@@ -1,6 +1,7 @@
 // Collision volumes (0x80179D08-0x8017B0B0): a physics object's set of collision shapes with its world
 // transform (and last frame's), plus the box volume ("box-volume" shapes). Some CollVolume virtuals live in
 // the neighbouring physics object unit. Names are guesses apart from the strings.
+#include "game/quat.h"
 #include "game/common.h"
 #include "game/mem.h"
 #include "game/vecmul.h"
@@ -147,60 +148,12 @@ void CollVolume::Transform(void) {
 // CollShape::UpdatePosition (inline, game/collshape.h): retail keeps its weak copy here (0x8017A800).
 
 s32 CollVolume::FillPacket(RPacket* p) {
-    f32 v[3];
-    f32 q[4];
-    f32* qp;
-    f32(*m)[3] = (f32(*)[3]) & mtx;
-    f32 tr;
-    f32 th;
-    f32 sn;
+    RVec3 v;
     p->pos = mtx.pos;
-    tr = mtx.rot.x.x + mtx.rot.y.y + m[2][2];  /* view choice unproven: only the Z diagonal reads through m */
-    if (tr > 0.0f) {
-        f32 r = sqrt(1.0f + tr);
-        f32 inv = 0.5f / r;
-        q[3] = 0.5f * r;
-        q[0] = inv * (m[1][2] - m[2][1]);
-        q[1] = inv * (m[2][0] - m[0][2]);
-        q[2] = inv * (m[0][1] - m[1][0]);
-    } else {
-        qp = q;
-        int axes[3];
-        f32 r;
-        f32 inv;
-        axes[2] = 2;
-        axes[1] = 1;
-        axes[0] = 0;
-        if (m[axes[1]][axes[1]] > m[axes[0]][axes[0]]) {
-            axes[0] = axes[1];
-        }
-        if (m[axes[2]][axes[2]] > m[axes[0]][axes[0]]) {
-            axes[0] = axes[2];
-        }
-        axes[1] = (axes[0] + 1) % 3;
-        axes[2] = (axes[1] + 1) % 3;
-        r = sqrt(1.0f + (m[axes[0]][axes[0]] - (m[axes[1]][axes[1]] + m[axes[2]][axes[2]])));
-        inv = 0.5f / r;
-        qp[axes[0]] = 0.5f * r;
-        qp[3] = inv * (m[axes[1]][axes[2]] - m[axes[2]][axes[1]]);
-        qp[axes[1]] = inv * (m[axes[0]][axes[1]] + m[axes[1]][axes[0]]);
-        qp[axes[2]] = inv * (m[axes[0]][axes[2]] + m[axes[2]][axes[0]]);
-    }
-    th = acos(q[3]);
-    sn = sin(th);
-    if ((f32)__fabs(sn) > __float_epsilon[0]) {
-        f32 f = 2.0f * th / sn;
-        v[0] = q[0] * f;
-        v[1] = q[1] * f;
-        v[2] = q[2] * f;
-    } else {
-        v[0] = 0.0f;
-        v[1] = 0.0f;
-        v[2] = 0.0f;
-    }
-    p->rot[0] = 0.5f + LerpRange(-6.2831855f, 6.2831855f, 0.0f, 65535.0f, v[0]);
-    p->rot[1] = 0.5f + LerpRange(-6.2831855f, 6.2831855f, 0.0f, 65535.0f, v[1]);
-    p->rot[2] = 0.5f + LerpRange(-6.2831855f, 6.2831855f, 0.0f, 65535.0f, v[2]);
+    MtxToRotVec(mtx.rot, &v);
+    p->rot[0] = 0.5f + LerpRange(-6.2831855f, 6.2831855f, 0.0f, 65535.0f, v.x);
+    p->rot[1] = 0.5f + LerpRange(-6.2831855f, 6.2831855f, 0.0f, 65535.0f, v.y);
+    p->rot[2] = 0.5f + LerpRange(-6.2831855f, 6.2831855f, 0.0f, 65535.0f, v.z);
     return 0x14;
 }
 

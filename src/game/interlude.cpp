@@ -385,45 +385,6 @@ enum InterludeInterpType {
     kInterpHermite = 1
 };
 
-static inline void RotToQuat(const Mat3* r, Quat* q) {
-    const f32(*m)[3] = (const f32(*)[3])r;
-    f32* v;
-    int i;
-    int j;
-    int k;
-    f32 tr = m[2][2] + (m[0][0] + m[1][1]);
-    if (tr > 0.0f) {
-        f32 s = sqrt(tr + 1.0f);
-        q->w = 0.5f * s;
-        s = 0.5f / s;
-        q->x = (m[1][2] - m[2][1]) * s;
-        q->y = (m[2][0] - m[0][2]) * s;
-        q->z = (m[0][1] - m[1][0]) * s;
-    } else {
-        // The largest diagonal entry picks the axis. Retail reads m[0][0] and m[1][1] again here, which MWCC does
-        // only through a pointer that is not const (interlude AddInterludeCameraEvent EXACT, 2026-11-17); one helper with m
-        // declared before v/i/j/k, not a nested one.
-        f32 (*a)[3] = (f32(*)[3])r;
-        v = &q->x;
-        i = 0;
-        if (a[1][1] > a[0][0]) {
-            i = 1;
-        }
-        if (a[2][2] > a[i][i]) {
-            i = 2;
-        }
-        j = (i + 1) % 3;
-        k = (j + 1) % 3;
-        f32 s = sqrt(a[i][i] - (a[j][j] + a[k][k]) + 1.0f);
-        v[i] = 0.5f * s;
-        s = 0.5f / s;
-        q->w = (a[j][k] - a[k][j]) * s;
-        v[j] = (a[i][j] + a[j][i]) * s;
-        v[k] = (a[i][k] + a[k][i]) * s;
-    }
-}
-
-static inline void FrameToQuat(const ValMatrix* f, Quat* q) { RotToQuat(&f->rot, q); }
 
 extern "C" {
 
@@ -454,8 +415,8 @@ void BlendInterludeCameras(ValMatrix* out, const ValMatrix* a, const ValMatrix* 
     Quat qb;
     Quat q;
     ValVec3 pos;
-    FrameToQuat(a, &qa);
-    FrameToQuat(b, &qb);
+    MtxToQuat(a->rot, &qa);
+    MtxToQuat(b->rot, &qb);
     QuatSlerp(&q, &qa, &qb, t);
     WriteQuaternionMatrix(out->rot, &q);
     pos.Set(Lerp(a->pos.x, b->pos.x, t), Lerp(a->pos.y, b->pos.y, t), Lerp(a->pos.z, b->pos.z, t));
@@ -1465,24 +1426,6 @@ void SetInterludeDestination(void) {
     SetInterludeTextInput(1);
 }
 
-// A rotation as axis * angle.
-static inline void RotToAxisAngle(const Mat3* m, ValVec3* out) {
-    Quat q;
-    RotToQuat(m, &q);
-    f32 ang = acos(q.w);
-    f32 sn = sin(ang);
-    if ((f32)__fabs(sn) > __float_epsilon[0]) {
-        f32 k = 2.0f * ang / sn;
-        out->x = q.x * k;
-        out->y = q.y * k;
-        out->z = q.z * k;
-    } else {
-        out->x = 0.0f;
-        out->y = 0.0f;
-        out->z = 0.0f;
-    }
-}
-
 static inline void InitCameraEvent(CamEvent* camera_event, ValMatrix* cur) {
     camera_event->fov = gInterludeCameraFov;
     camera_event->pos.x = cur->pos.x;
@@ -1498,7 +1441,7 @@ static inline void InitCameraEvent(CamEvent* camera_event, ValMatrix* cur) {
         TransposeMat3(&inv);
         Mat3Mul(&rel.rot, &gInterludeCameraEnd.rot, &inv);
         InverseTransformPoint(&rel.pos, gInterludeCameraEnd.pos, cur);
-        RotToAxisAngle(&rel.rot, &camera_event->av);
+        MtxToRotVec(rel.rot, &camera_event->av);
         f32 inv1 = 1.0f / gInterludeCamTransitionTime;
         camera_event->av.x *= inv1;
         camera_event->av.y *= inv1;
@@ -2417,7 +2360,7 @@ void WriteInterludeEvent(const InterludeEvent* event, int fd) {
         FilePrintf(fd, "\t\tfov\t%.2f\r\n", RadiansToDegrees(camera_event->fov));
         FilePrintf(fd, "\t\torigin\t%.2f, %.2f, %.2f\r\n", camera_event->pos.x, camera_event->pos.y, camera_event->pos.z);
         ValVec3 dir;
-        RotToAxisAngle(&camera_event->rot, &dir);
+        MtxToRotVec(camera_event->rot, &dir);
         FilePrintf(fd, "\t\tdir\t%.2f, %.2f, %.2f\r\n", dir.x, dir.y, dir.z);
         FilePrintf(fd, "\t\tv\t%.2f, %.2f, %.2f\r\n", camera_event->v.x, camera_event->v.y, camera_event->v.z);
         FilePrintf(fd, "\t\tav\t%.2f, %.2f, %.2f\r\n", camera_event->av.x, camera_event->av.y, camera_event->av.z);
@@ -2636,7 +2579,7 @@ void DrawInterludeEditor(void) {
     int bottom = (434 / h) * h;
     int lineH = h + 6;
     ValVec3 rot;
-    RotToAxisAngle(&gFreeCamPose.rot, &rot);
+    MtxToRotVec(gFreeCamPose.rot, &rot);
     BeginUIText();
     if (gInterludeEditorHidden) {
         DrawUIRect(5, 5, 135, h + 15, kHalfBlack);

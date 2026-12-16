@@ -277,27 +277,12 @@ void ApplyCarSetupToPhysics(int car, const CarSetup* setup) {
 
 // Sets a car's body from a matrix (rows + origin) and its linear/angular velocities: the rotation is
 // converted to a quaternion (Shoemake) and stored conjugated.
-// Matrix -> quaternion (Shoemake); the same inline helpers as interlude's RotToQuat (a shared header originally).
-static inline void MtxToQuat(const ValMatrix* r, MVec4* q) {
-    const f32(*m)[3] = (const f32(*)[3])r;
-    f32 tr = r->rot.x.x + r->rot.y.y + r->rot.z.z;
-    if (tr > 0.0f) {
-        f32 s = sqrt(1.0f + tr);
-        q->w = 0.5f * s;
-        s = 0.5f / s;
-        q->x = (m[1][2] - m[2][1]) * s;
-        q->y = (m[2][0] - m[0][2]) * s;
-        q->z = (m[0][1] - m[1][0]) * s;
-    } else {
-        MtxToQuatAxis((f32(*)[3])m, q);
-    }
-}
 
 void SetMassListMotion(int car, const ValMatrix* mtx, const ValVec3* vel, const ValVec3* avel) {
     MassSet* s = &gMassLists[car];
     MVec4 q;
     s->pos = MassVec(mtx->pos.x, mtx->pos.y, mtx->pos.z);
-    MtxToQuat(mtx, &q);
+    MtxToQuat(mtx->rot, &q);
     s->quat = MVec4(-q.x, -q.y, -q.z, q.w);
     s->vel = MassVec(vel->x, vel->y, vel->z);
     s->angular_velocity = MassVec(avel->x, avel->y, avel->z);
@@ -312,7 +297,7 @@ void ResetMassListCar(int car, const ValMatrix* mtx, f32 forward_speed) {
     CrossSet* x = &gCrossContactLists[car];
     MVec4 q;
     s->pos = MassVec(mtx->pos.x, mtx->pos.y, mtx->pos.z);
-    MtxToQuat(mtx, &q);
+    MtxToQuat(mtx->rot, &q);
     s->quat = MVec4(-q.x, -q.y, -q.z, q.w);
     s->rot[0] = mtx->rot.x;
     s->rot[1] = mtx->rot.y;

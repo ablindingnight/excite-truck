@@ -19,20 +19,6 @@
 #include "game/camrec.h"
 
 
-static inline void MtxToQuat(const ValMatrix* f, Quat* q) {
-    const f32(*m)[3] = (const f32(*)[3])f;
-    f32 tr = f->rot.x.x + f->rot.y.y + f->rot.z.z;
-    if (tr > 0.0f) {
-        f32 s = sqrt(tr + 1.0f);
-        q->w = 0.5f * s;
-        s = 0.5f / s;
-        q->x = (m[1][2] - m[2][1]) * s;
-        q->y = (m[2][0] - m[0][2]) * s;
-        q->z = (m[0][1] - m[1][0]) * s;
-    } else {
-        MtxToQuatAxis((f32(*)[3])f, q);
-    }
-}
 
 extern "C" {
 
@@ -42,8 +28,8 @@ void InterpolateCameraMatrix(ValMatrix* out, const ValMatrix* a, const ValMatrix
     Quat qb;
     Quat q;
     RVec3 pos;
-    MtxToQuat(a, &qa);
-    MtxToQuat(b, &qb);
+    MtxToQuat(a->rot, &qa);
+    MtxToQuat(b->rot, &qb);
     QuatSlerp(&q, &qa, &qb, t);
     WriteQuaternionMatrix(out->rot, &q);
     pos.Set(Lerp(a->pos.x, b->pos.x, t), Lerp(a->pos.y, b->pos.y, t), Lerp(a->pos.z, b->pos.z, t));

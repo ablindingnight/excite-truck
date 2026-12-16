@@ -279,55 +279,19 @@ extern "C" f32 InterpolatePacketRotation(Quat* out, const Packet* from_packet, c
     return k;
 }
 
-// Helper name unproven. Convert using the largest diagonal when the trace is nonpositive.
-// Helper name unproven. Convert using the largest diagonal when the trace is nonpositive.
-static inline void NetMtxToQuatAxis(const f32 (*m)[3], Quat* q) {
-    f32* c = &q->x;
-    int i = 0;
-    int j;
-    int l;
-    f32 s;
-    if (m[1][1] > m[0][0]) {
-        i = 1;
-    }
-    if (m[2][2] > m[i][i]) {
-        i = 2;
-    }
-    j = (i + 1) % 3;
-    l = (j + 1) % 3;
-    s = sqrt(1.0f + (m[i][i] - (m[j][j] + m[l][l])));
-    c[i] = 0.5f * s;
-    s = 0.5f / s;
-    q->w = s * (m[j][l] - m[l][j]);
-    c[j] = s * (m[i][j] + m[j][i]);
-    c[l] = s * (m[i][l] + m[l][i]);
-}
-
 void NetCar::Rotate(Blend* blend) {
     s32 now = gPhysicsFrame;
     Quat q1;
     Quat q2;
     Quat q;
     Quat cur;
-    f32 tr;
     f32 k;
     InterpolatePacketRotation(&q1, &ptab[1], &ptab[0], now);
     InterpolatePacketRotation(&q2, &ptab[2], &ptab[1], now);
     QuatSlerp(&q, &q2, &q1, t);
     k = blend->k;
     t += dt;
-    f32(*m)[3] = (f32(*)[3])&mtx;
-    tr = m[0][0] + m[1][1] + m[2][2];
-    if (tr > 0.0f) {
-        f32 s = sqrt(1.0f + tr);
-        f32 inv = 0.5f / s;
-        cur.w = 0.5f * s;
-        cur.x = inv * (m[1][2] - m[2][1]);
-        cur.y = inv * (m[2][0] - m[0][2]);
-        cur.z = inv * (m[0][1] - m[1][0]);
-    } else {
-        NetMtxToQuatAxis(m, &cur);
-    }
+    MtxToQuat(mtx.rot, &cur);
     QuatSlerp(&q, &cur, &q, k);
     ToMatrix(&mtx, q);
 }

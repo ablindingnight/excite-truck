@@ -276,36 +276,6 @@ template <> LinearPools* LinearPools::sInst = 0;
 template <> HermitePools* HermitePools::sInst = 0;
 
 
-static inline void MtxToQuat(const Mtx33* f, Quat* q) {
-    const f32(*m)[3] = (const f32(*)[3])f;
-    f32 tr = m[0][0] + m[1][1] + m[2][2];
-    if (tr > 0.0f) {
-        f32 s = sqrt(tr + 1.0f);
-        q->w = 0.5f * s;
-        s = 0.5f / s;
-        q->x = (m[1][2] - m[2][1]) * s;
-        q->y = (m[2][0] - m[0][2]) * s;
-        q->z = (m[0][1] - m[1][0]) * s;
-    } else {
-        f32 (*axis)[3] = (f32(*)[3])m;
-        f32* v = &q->x;
-        int i = 0;
-        if (axis[1][1] > axis[0][0]) {
-            i = 1;
-        }
-        if (axis[2][2] > axis[i][i]) {
-            i = 2;
-        }
-        int j = (i + 1) % 3;
-        int k = (j + 1) % 3;
-        f32 s = sqrt(axis[i][i] - (axis[j][j] + axis[k][k]) + 1.0f);
-        v[i] = 0.5f * s;
-        s = 0.5f / s;
-        v[3] = (axis[j][k] - axis[k][j]) * s;
-        v[j] = (axis[i][j] + axis[j][i]) * s;
-        v[k] = (axis[i][k] + axis[k][i]) * s;
-    }
-}
 
 extern "C" TrackMod* CreateLinearPathTMH(void) { return new ("LinearPathTMH") LinearPathTMH; }
 
@@ -636,7 +606,7 @@ void HermiteDrone::UpdateReverse(f32 dt) {
             WriteQuaternionMatrix((f32*)&m, &q1);
             WriteYRotation((f32*)&r, 3.1415927f);
             Mat3Mul(&m, &r, &m);
-            MtxToQuat(&m, &q1);
+            MtxToQuat(m, &q1);
         }
     }
     if (path_data->count - 1 != seg % path_data->count) {

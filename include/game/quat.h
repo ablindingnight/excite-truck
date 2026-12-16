@@ -116,24 +116,62 @@ static inline void LerpQ(Q* q, const Q* a, const Q* b, f32 f) {
     q->w=a->w*g+b->w*f;
 }
 
-// Nonpositive trace. Start with the largest diagonal and write x, y, z, w.
-template <class Q> static inline void MtxToQuatAxis(f32 (*m)[3], Q* q) {
-    f32* v = &q->x;
-    int i = 0;
-    if (m[1][1] > m[0][0]) {
-        i = 1;
+// The sum of the diagonal (name unproven). MtxToQuat reads the diagonal again after it, as retail does, because
+// these rows are const and its own are not.
+static inline f32 MatrixTrace(const f32 (*m)[3]) { return m[0][0] + m[1][1] + m[2][2]; }
+
+// The rotation of a matrix as a quaternion; the largest diagonal picks the axis when the trace is not positive
+// (names unproven).
+template <class Q> static inline void MtxToQuat(const Mat3& r, Q* q) {
+    f32 (*m)[3] = (f32(*)[3])&r;
+    f32 tr = MatrixTrace(m);
+    if (tr > 0.0f) {
+        f32 s = sqrt(tr + 1.0f);
+        q->w = 0.5f * s;
+        s = 0.5f / s;
+        q->x = (m[1][2] - m[2][1]) * s;
+        q->y = (m[2][0] - m[0][2]) * s;
+        q->z = (m[0][1] - m[1][0]) * s;
+    } else {
+        f32* v = &q->x;
+        int i = 0;
+        if (m[1][1] > m[0][0]) {
+            i = 1;
+        }
+        if (m[2][2] > m[i][i]) {
+            i = 2;
+        }
+        int j = (i + 1) % 3;
+        int k = (j + 1) % 3;
+        f32 s = sqrt(m[i][i] - (m[j][j] + m[k][k]) + 1.0f);
+        v[i] = 0.5f * s;
+        s = 0.5f / s;
+        v[3] = (m[j][k] - m[k][j]) * s;
+        v[j] = (m[i][j] + m[j][i]) * s;
+        v[k] = (m[i][k] + m[k][i]) * s;
     }
-    if (m[2][2] > m[i][i]) {
-        i = 2;
+}
+
+// A rotation as axis * angle (the inverse of rotvec.h's SetRotVec; names unproven).
+template <class Q> static inline void QuatToRotVec(const Q& q, ValVec3* out) {
+    f32 ang = acos(q.w);
+    f32 sn = sin(ang);
+    if ((f32)__fabs(sn) > __float_epsilon[0]) {
+        f32 k = 2.0f * ang / sn;
+        out->x = q.x * k;
+        out->y = q.y * k;
+        out->z = q.z * k;
+    } else {
+        out->x = 0.0f;
+        out->y = 0.0f;
+        out->z = 0.0f;
     }
-    int j = (i + 1) % 3;
-    int k = (j + 1) % 3;
-    f32 s = sqrt(m[i][i] - (m[j][j] + m[k][k]) + 1.0f);
-    v[i] = 0.5f * s;
-    s = 0.5f / s;
-    q->w = (m[j][k] - m[k][j]) * s;
-    v[j] = (m[i][j] + m[j][i]) * s;
-    v[k] = (m[i][k] + m[k][i]) * s;
+}
+
+static inline void MtxToRotVec(const Mat3& r, ValVec3* out) {
+    Quat q;
+    MtxToQuat(r, &q);
+    QuatToRotVec(q, out);
 }
 
 #endif

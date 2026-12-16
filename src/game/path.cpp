@@ -228,19 +228,8 @@ int EvalPathFollower(PathFollower* follower, ValMatrix* pose, V3* vel, V3* angve
         Quat dq;
         AddV3(&dq.x, &b->rot.x, &na.x);
         dq.w = b->rot.w + na.w;
-        f32 ang = acos(dq.w);
-        f32 s = sin(ang);
         V3 w;
-        if ((f32)__fabs(s) > __float_epsilon[0]) {
-            f32 k = 2.0f * ang / s;
-            w.x = dq.x * k;
-            w.y = dq.y * k;
-            w.z = dq.z * k;
-        } else {
-            w.x = 0.0f;
-            w.y = 0.0f;
-            w.z = 0.0f;
-        }
+        QuatToRotVec(dq, &w);
         angvel->x = w.x * rate;
         angvel->y = w.y * rate;
         angvel->z = w.z * rate;

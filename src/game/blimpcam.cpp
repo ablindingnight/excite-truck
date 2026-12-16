@@ -216,42 +216,7 @@ extern f32 gOrbitCamPitch;        // its pitch
 extern u32 gPadCamLastTime;        // the pad camera's last update time (ms)
 s32* GetJoyButtonMap(void);
 
-static __inline void MtxToQuatAxis(f32 (*m)[3], Quat* q) {
-    f32* v = &q->x;
-    int i = 0;
-    int j;
-    int k;
-    f32 s;
-    if (m[1][1] > m[0][0]) {
-        i = 1;
-    }
-    if (m[2][2] > m[i][i]) {
-        i = 2;
-    }
-    j = (i + 1) % 3;
-    k = (j + 1) % 3;
-    s = sqrt(1.0f + (m[i][i] - (m[j][j] + m[k][k])));
-    v[i] = 0.5f * s;
-    s = 0.5f / s;
-    v[3] = s * (m[j][k] - m[k][j]);
-    v[j] = s * (m[i][j] + m[j][i]);
-    v[k] = s * (m[i][k] + m[k][i]);
-}
 
-static __inline void MtxToQuat(const ValMatrix* f, Quat* q) {
-    f32(*m)[3] = (f32(*)[3])f;
-    f32 tr = f->rot.z.z + (f->rot.x.x + f->rot.y.y);
-    if (tr > 0.0f) {
-        f32 s = sqrt(1.0f + tr);
-        q->w = 0.5f * s;
-        s = 0.5f / s;
-        q->x = s * (m[1][2] - m[2][1]);
-        q->y = s * (m[2][0] - m[0][2]);
-        q->z = s * (m[0][1] - m[1][0]);
-    } else {
-        MtxToQuatAxis(m, q);
-    }
-}
 
 
 static __inline void CamScl(ValVec3* v, f32 k) {
@@ -609,7 +574,7 @@ void UpdateDebugCamera(int player) {
             tgt = car->mtx;
         } else if (car) {
             f = &car->mtx;
-            MtxToQuat(f, &q);
+            MtxToQuat(f->rot, &q);
             if (id == gBlimpCamState.car) {
                 ValVec3 p;
 
@@ -725,7 +690,7 @@ void SetDebugCameraMode(s32 mode) {
         car = GetRaceCarRec(gBlimpCamState.car);
         if (car) {
             const ValMatrix* f = &car->mtx;
-            MtxToQuat(f, &gBlimpCamState.rot);
+            MtxToQuat(f->rot, &gBlimpCamState.rot);
             gBlimpCamState.pos = car->mtx.pos;
         } else {
             gBlimpCamState.rot.x = 0.0f;

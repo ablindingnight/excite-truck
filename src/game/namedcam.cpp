@@ -3,6 +3,7 @@
 // Written partly against raw field offsets (the camera record layout is in game/camrec.h). Names are
 // guesses apart from the strings.
 // Talks to: cammgr, camframe, phystask, loading, ground.
+#include "game/quat.h"
 #include "game/physics.h"
 #include <stdio.h>
 #include "game/valmatrix_mul.h"
@@ -62,8 +63,8 @@ struct CamShot {
     CamShot(void) {}
     u8 active;       // offset 0x0
     u8 pad1[3];
-    f32 q0[4];       // offset 0x4
-    f32 q1[4];       // offset 0x14
+    Quat q0;       // offset 0x4
+    Quat q1;       // offset 0x14
     CamVec3 p0;      // offset 0x24
     CamVec3 p1;      // offset 0x30
     f32 fov0;        // offset 0x3C
@@ -92,42 +93,8 @@ int IsCameraModeAllowed(int mode) {
 }
 
 extern "C" void GetCamPose(int slot, int type, ValMatrix* pose, f32* fov);
-extern "C" void QuatSlerp(f32* out, const f32* a, const f32* b, f32 t);  // slerp
 extern "C" f32 GetCamTransitionProgress(int i);
 
-
-// The rotation of a pose as a quaternion (x, y, z, w).
-static inline void PoseToQuat(const ValMatrix* p, f32* q) {
-    const f32(*m)[3] = (const f32(*)[3])&p->rot.x.x;
-    f32 tr = m[0][0] + m[1][1] + m[2][2];
-    if (tr > 0.0f) {
-        f32 s = sqrt(1.0f + tr);
-        q[3] = 0.5f * s;
-        s = 0.5f / s;
-        q[0] = s * (m[1][2] - m[2][1]);
-        q[1] = s * (m[2][0] - m[0][2]);
-        q[2] = s * (m[0][1] - m[1][0]);
-    } else {
-        // The components are written by axis index here, through their own pointer.
-        f32* o = q;
-        int i = 0;
-        // Read the diagonal again after choosing the nonpositive-trace path.
-        if (const_cast<f32&>(m[1][1]) > const_cast<f32&>(m[0][0])) {
-            i = 1;
-        }
-        if (m[2][2] > m[i][i]) {
-            i = 2;
-        }
-        int j = (i + 1) % 3;
-        int k = (j + 1) % 3;
-        f32 s = sqrt(1.0f + (m[i][i] - (m[j][j] + m[k][k])));
-        o[i] = 0.5f * s;
-        s = 0.5f / s;
-        o[3] = s * (m[j][k] - m[k][j]);
-        o[j] = s * (m[i][j] + m[j][i]);
-        o[k] = s * (m[i][k] + m[k][i]);
-    }
-}
 
 // Starts transition `slot` from pose a to pose b over `dur` (nothing to do when they already match).
 void StartNamedCamTransition(const ValMatrix* from, const ValMatrix* to, int slot, int kind, f32 fovA, f32 fovB, f32 dur) {
@@ -148,12 +115,12 @@ void StartNamedCamTransition(const ValMatrix* from, const ValMatrix* to, int slo
     }
     gNamedCamTransitions[slot].dur = dur;
     gNamedCamTransitions[slot].start = gPhysicsTime;
-    PoseToQuat(from, gNamedCamTransitions[slot].q0);
+    MtxToQuat(from->rot, &gNamedCamTransitions[slot].q0);
     gNamedCamTransitions[slot].p0.x = from->pos.x;
     gNamedCamTransitions[slot].p0.y = from->pos.y;
     gNamedCamTransitions[slot].p0.z = from->pos.z;
     gNamedCamTransitions[slot].fov0 = fovA;
-    PoseToQuat(to, gNamedCamTransitions[slot].q1);
+    MtxToQuat(to->rot, &gNamedCamTransitions[slot].q1);
     gNamedCamTransitions[slot].p1.x = to->pos.x;
     gNamedCamTransitions[slot].p1.y = to->pos.y;
     gNamedCamTransitions[slot].p1.z = to->pos.z;
@@ -162,31 +129,6 @@ void StartNamedCamTransition(const ValMatrix* from, const ValMatrix* to, int slo
     gNamedCamTransitions[slot].active = 1;
 }
 
-// The rotation of a unit quaternion (x, y, z, w).
-static inline void QuatToPose(ValMatrix* p, const f32* q) {
-    f32(*m)[3] = (f32(*)[3])&p->rot.x.x;
-    f32 x2 = q[0] + q[0];
-    f32 y2 = q[1] + q[1];
-    f32 z2 = q[2] + q[2];
-    f32 xx = q[0] * x2;
-    f32 yy = q[1] * y2;
-    f32 zz = q[2] * z2;
-    f32 wx = q[3] * x2;
-    f32 yz = q[1] * z2;
-    f32 wy = q[3] * y2;
-    f32 xz = q[0] * z2;
-    f32 wz = q[3] * z2;
-    f32 xy = q[0] * y2;
-    m[0][0] = 1.0f - (yy + zz);
-    m[1][0] = xy - wz;
-    m[2][0] = xz + wy;
-    m[0][1] = xy + wz;
-    m[1][1] = 1.0f - (xx + zz);
-    m[2][1] = yz - wx;
-    m[0][2] = xz - wy;
-    m[1][2] = yz + wx;
-    m[2][2] = 1.0f - (xx + yy);
-}
 
 
 // The current pose and field of view of transition `slot`; follows a moving target unless the transition
@@ -201,7 +143,7 @@ void InterpolateCameraPose(ValMatrix* out, f32* fov, int slot) {
         ValMatrix p;
         f32 f;
         GetCamPose(slot, kind, &p, &f);
-        PoseToQuat(&p, gNamedCamTransitions[slot].q1);
+        MtxToQuat(p.rot, &gNamedCamTransitions[slot].q1);
         gNamedCamTransitions[slot].p1.x = p.pos.x;
         gNamedCamTransitions[slot].p1.y = p.pos.y;
         gNamedCamTransitions[slot].p1.z = p.pos.z;
@@ -211,7 +153,7 @@ void InterpolateCameraPose(ValMatrix* out, f32* fov, int slot) {
         if (t < 0.0f) {
             DebugPrint("physcam: Clock looped during camera transition!!!");
         }
-        QuatToPose(out, gNamedCamTransitions[slot].q1);
+        ToMatrix(out, gNamedCamTransitions[slot].q1);
         out->pos.x = gNamedCamTransitions[slot].p1.x;
         out->pos.y = gNamedCamTransitions[slot].p1.y;
         out->pos.z = gNamedCamTransitions[slot].p1.z;
@@ -220,10 +162,10 @@ void InterpolateCameraPose(ValMatrix* out, f32* fov, int slot) {
         return;
     }
     f32 e = Ease(t);
-    f32 q[4];
-    QuatSlerp(q, gNamedCamTransitions[slot].q0, gNamedCamTransitions[slot].q1, e);
+    Quat q;
+    QuatSlerp(&q, &gNamedCamTransitions[slot].q0, &gNamedCamTransitions[slot].q1, e);
     const CamShot* s = &gNamedCamTransitions[slot];
-    QuatToPose(out, q);
+    ToMatrix(out, q);
     // PROVISIONAL: the original vector type/copy boundary is unproven. This
     // uses the shared three-value Set and scalar Lerp helpers for the real pose.
     ValVec3 v;
