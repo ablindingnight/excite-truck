@@ -472,7 +472,7 @@ void gameloop_postrace(RaceStandings* res) {
     FinalizeRaceResults();
     if (res) {
         FillRaceStandings(res);
-        res->aborted = gRaceAborted;
+        res->unfinished = gRaceAborted;
         if (!gRaceAborted) {
             gConsecutiveRaces++;
         }
@@ -891,7 +891,7 @@ void RunRace(RaceSetup* setup, GameListener* listener) {
             if (listener) {
                 listener->End(&result);
             }
-            if (result.leader_done && !result.aborted) {
+            if (result.leader_done && !result.unfinished) {
                 SubmitAwards();
                 AchievementsCommitRace();
             } else {

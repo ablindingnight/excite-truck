@@ -14,14 +14,15 @@ struct RaceResultEntry {
     u8 pad11[3];
 };
 
-// Final race standings, filled by the arena masters, deity or recordmgr; gameloop adds the driver IDs and the abort flag.
+// Final race standings, filled by the arena masters, deity or recordmgr; gameloop adds the driver IDs and overwrites
+// unfinished.
 struct RaceStandings {
     s32 count;   // offset 0x0
     s32 player_count;    // offset 0x4
     s32 races;   // offset 0x8
     u8 unkC;     // offset 0xC
     u8 leader_done; // offset 0xD
-    u8 aborted;  // offset 0xE (deity: a player is still racing)
+    u8 unfinished;  // offset 0xE: a player is still racing (deity), then the race was aborted (gameloop)
     RaceResultEntry entries[8];  // offset 0x10
 };
 

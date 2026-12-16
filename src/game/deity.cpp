@@ -1008,7 +1008,7 @@ int InitializeDeitySnapshot(RaceStandings* snapshot) {
     snapshot->player_count = gDeityPlayerCount;
     snapshot->unkC = 0;
     snapshot->leader_done = gLeaderDone;
-    snapshot->aborted = gPlayerCarsFinished < gDeityPlayerCount;
+    snapshot->unfinished = gPlayerCarsFinished < gDeityPlayerCount;
     for (int i = 0; i < gDeityCarCount; i++) {
         RaceResultEntry* snap_car = &snapshot->entries[i];
         snap_car->place = gDeityProxyList[i].state.place;

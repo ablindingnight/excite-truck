@@ -1135,7 +1135,7 @@ inline void RingChalMaster::FillResults(RaceStandings* out_results) {
     out_results->count = players.count;
     out_results->player_count = GetPhysPlayerCount();
     out_results->leader_done = 1;
-    out_results->aborted = 0;
+    out_results->unfinished = 0;
     for (i = 0; i < players.count; i++) {
         out_results->entries[i].driver = i;
         out_results->entries[i].status = 0;
