@@ -1,5 +1,6 @@
 #ifndef GAME_WORLDSTATE_H
 #define GAME_WORLDSTATE_H
+#include "game/deity.h"
 #include "game/common.h"
 #include "game/statepacket.h"
 #include "game/raceprog.h"
@@ -37,7 +38,7 @@ struct WorldState {
     s32 numViews;        // offset 0x394
     s32 serial;            // offset 0x398
     u8 pad39C[0x3A0 - 0x39C];
-    u8 racers[8][0x38];  // offset 0x3A0
+    DState racers[8];    // offset 0x3A0
     RaceProgress progress; // offset 0x560: the race progress (GetRaceProgress)
     u8 pad574[0xDB0 - 0x574];
     s32 menuState;      // offset 0xDB0: tutorial menu gate            // offset 0xDB0

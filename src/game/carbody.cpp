@@ -259,8 +259,7 @@ void BuildEngineTorqueCurve(EngineCurve* curve, const f32* v) {
 }
 static f32 RpmFromRad(f32 angular_speed) { return angular_speed / (6.2831855f / 60.0f); } /* Helper name unproven */
 
-
-void BuildTorqueCurveFromConfig(EngineCurve* curve, const CbSetup* cfg, f32 power_scale, f32 torque_rpm_scale, f32 power_rpm_scale) {
+void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* cfg, f32 power_scale, f32 torque_rpm_scale, f32 power_rpm_scale) {
     f32 v[6];
     v[0] = cfg->powerMax * power_scale / 746.0f;
     v[2] = cfg->torqueMax * power_scale / (4.45f * 0.305f);
@@ -411,12 +410,9 @@ extern "C" {
 
 CarLayout* GetCarLayout(const char* car);  // carlayout.cpp
 CarStateBlock* FindVehicleBlockById(s32);
-void LoadCarChassisParams(CbSetup* setup, ValueTable* table);
-void ApplyTweakMultipliers(CbSetup* setup, const TweakMul* tune);
 void ApplyDamageFactor(s32 car, void* look);
 u8* InitDeityCarSlot(s32 car_index, CarBody* body);
 void RegisterRaceCar(CarBody* race_car, s32 car);
-void ApplyCarSetupToPhysics(s32 car, u8* setup);
 void GetMassListCx(s32 car, u8** out);
 void fn_801836DC(CarBody* p, CarDesc* desc);
 void InitializeCarDamage(CarBody* car, CarDesc* desc);
@@ -449,7 +445,7 @@ static inline s32 GetEnumOr(ValueNode* node, const char* key, const char* names,
 void CarBody::Init(BodyDesc* d) {
     CarDesc* cd = (CarDesc*)d;
     char path[0x50];
-    CbSetup setup;
+    CarSetup setup;
     f2680 = 0;
     model = cd->model;
     f5A4 = cd->fE8;
@@ -539,7 +535,7 @@ void CarBody::Init(BodyDesc* d) {
     }
     setupA = setup;
     setupB = setupA;
-    ApplyCarSetupToPhysics(index, (u8*)&setupA);
+    ApplyCarSetupToPhysics(index, &setupA);
     f32 (*points)[4] = 0;
     GetMassListCx(index, (u8**)&points);
     for (int w = 0; w < 4; w++) {
@@ -723,7 +719,6 @@ extern "C" {
 void SetCarBodyScale(CarBody* car, f32 scale);
 void SetCarLink(CarBody* car, u32 v);
 void InitCarStart(Respawn* pose, s32 car, s32 player);
-void ApplyCarSetupToPhysics(s32 id, u8* mass);
 void RestoreDamageState(CarBody* car, const CarState* q);
 void StartCarWipers(CarBody* car);
 
@@ -819,7 +814,7 @@ void ResetCarBody(CarBody* car) {
     car->push.x = 0.0f;
     car->push.y = 0.0f;
     car->push.z = 0.0f;
-    ApplyCarSetupToPhysics(car->index, (u8*)&car->setupA);
+    ApplyCarSetupToPhysics(car->index, &car->setupA);
     for (int i = 0; i < 162; i++) {
         memset(&car->goal[i], 0, sizeof(RVec3));
         car->goal[i].x = 0.0f;
@@ -2808,7 +2803,6 @@ void StartCarSpinout(CarBody* car) { car->spinout_time_left = 4.0f; }
 
 extern "C" {
 void RestoreDamageState(CarBody* car, const CarState* q);
-void ApplyCarSetupToPhysics(s32 id, u8* mass);
 
 // Re-applies the tuned body setup (mass, inertia, elements, gearing) after a change.
 /* Helper name unproven: unused, so MWCC drops it but keeps its string. */
@@ -2834,7 +2828,7 @@ void ApplyCarSetup(CarBody* car) {
                              car->setupA.mz / (0.4545f * 0.305f * 0.305f));
     car->mass = car->setupA.mass;
     car->invMass = 1.0f / car->setupA.mass;
-    ApplyCarSetupToPhysics(car->index, (u8*)&car->setupA);
+    ApplyCarSetupToPhysics(car->index, &car->setupA);
     gCarElems[car->index].Fetch(car->index);
     gCarGears[car->index].Fetch(car->index);
 }
@@ -2848,7 +2842,7 @@ struct TuneSink {
 
 // Registers the body's tunables (mass, moments, power, geometry, springs, damping, tires) with a tuning menu.
 void AddCarTuningEntries(CarBody* car, TuneSink* tune_sink) {
-    CbSetup* body = &car->setupA;
+    CarSetup* body = &car->setupA;
     const char* meters = " m";
     const char* kilograms = " kg";
     const char* inertia_units = " kg m2";

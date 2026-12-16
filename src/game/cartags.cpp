@@ -131,7 +131,7 @@ void DrawCarPlaceTags(void) {
         if (car_obj->flags & 0x40) {
             continue;
         }
-        if (car_info->params.state) {
+        if (car_info->params.mode) {
             continue;
         }
         {
@@ -144,7 +144,7 @@ void DrawCarPlaceTags(void) {
                 char buf[8];
                 u32 color = AlphaRGB(LerpRange(nearDist, farDist, 1.0f, 0.0f, distance_sq), 0xFFFFFF);
                 DrawOutlinedTextF(gCarTagFont, color, 0x44, "%s", scr.x, scr.y, 0.0f, 0.42000002f, 1.0f,
-                            FormatIntegerWithSuffix(car_info->params.pos, buf));
+                            FormatIntegerWithSuffix(car_info->params.place, buf));
             }
         }
         if (AreRivalsEnabled()) {

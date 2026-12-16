@@ -441,7 +441,7 @@ int IsPlayerFinished(int player) {
         return 1;
     }
     if (flags & 0x100) {
-        return r->params.state == 3 || r->params.impaired;
+        return r->params.mode == 3 || r->params.impaired;
     }
     return 0;
 }
@@ -458,7 +458,7 @@ int AreAllPlayersFinished(void) {
 
 int IsClosureOverlayDone(void) { return gOverlaySet.closure->IsDone(); }
 
-int IsRaceIntroPending(void) { return GetCarInfoByIndex(0)->params.state == 1; }
+int IsRaceIntroPending(void) { return GetCarInfoByIndex(0)->params.mode == 1; }
 
 void SetPlayerNextOverlay(int player, GameOverlay* overlay) { gOverlaySet.players[player].next = overlay; }
 
@@ -943,10 +943,10 @@ void ResultsOverlay::DrawTimes(void) {
         x = x0;
         x += 54.0f;
         if (r->params.flags & 1) {
-            DrawFormattedString(0xFFFFFF00, 0x41, "%d", 1.5f, x, y - 21.6f - 27.0f, r->params.x8);
+            DrawFormattedString(0xFFFFFF00, 0x41, "%d", 1.5f, x, y - 21.6f - 27.0f, r->params.score);
             x += 85.0f;
         } else if (r->params.flags & 2) {
-            t = r->params.xC;
+            t = r->params.time;
             if (t < 0.0f) {
                 SafeSprintf(buf, sizeof(buf), "--:--");
             } else {
@@ -959,7 +959,7 @@ void ResultsOverlay::DrawTimes(void) {
             DrawFormattedString(0xFFFFFF00, 0x41, "%s", 1.5f, x, y - 21.6f - 27.0f, FormatIntegerWithSuffix(i + 1, place));
             x += 85.0f;
         }
-        DrawFormattedString(0xFFFFFF00, 0x21, "%s", kOverlayFullScale, x, y - 21.6f - 27.0f, r->setup.name);
+        DrawFormattedString(0xFFFFFF00, 0x21, "%s", kOverlayFullScale, x, y - 21.6f - 27.0f, r->setup.driverName);
     }
 }
 

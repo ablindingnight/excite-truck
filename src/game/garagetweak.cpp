@@ -66,7 +66,7 @@ extern "C" {
 
 RaceCarRec* GetLocalRaceCar(void) { return gCarBodies[GetPlayerCarIndex(0)]; }
 
-CbSetup* GetLocalCarSetup(void) { return &GetLocalRaceCar()->setupA; }
+CarSetup* GetLocalCarSetup(void) { return &GetLocalRaceCar()->setupA; }
 
 void RegisterTweakVariable(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step) {
     Tweak* t = &gGarageTweaks[gGarageTweakCount++];
@@ -95,7 +95,7 @@ void CollectCarTweaks(void) {
 }
 
 // Wheel order is front left, front right, rear left, rear right.
-void CopyLeftWheelTuningToRight(CbSetup* t) {
+void CopyLeftWheelTuningToRight(CarSetup* t) {
     t->wheels[1] = t->wheels[0];
     t->wheels[3] = t->wheels[2];
 }

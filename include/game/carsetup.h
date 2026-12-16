@@ -6,6 +6,7 @@
 #include "game/valvec3.h"
 #include "game/wheelsetup.h"
 
+// A car's physics setup, read from its physics.val (the car body keeps it twice, setupA and setupB).
 struct CarSetup {
     f32 mass;             // offset 0x0
     f32 mx;               // offset 0x4
@@ -58,6 +59,13 @@ struct TweakMul {
     f32 slip;     // offset 0x20
 };
 
-extern "C" TweakMul* FindOrAddTweakMultiplier(const char* name);
+extern "C" {
+TweakMul* FindOrAddTweakMultiplier(const char* name);
+void LoadCarChassisParams(CarSetup* s, ValueTable* table);
+void ApplyTweakMultipliers(CarSetup* s, const TweakMul* m);
+// masslist.cpp
+void InitCarPhysicsParams(CarSetup* out);
+void ApplyCarSetupToPhysics(int car, const CarSetup* setup);
+}
 
 #endif

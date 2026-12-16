@@ -14,6 +14,7 @@
 #include "game/sqrtf.h"
 #include "game/rvec.h"
 #include "game/minworld.h"
+#include "game/carsetup.h"
 
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
@@ -33,8 +34,6 @@ struct MWSpeed {
 extern "C" {
 void FreeMassList(void);
 void AddMassListCar(void);
-void InitCarPhysicsParams(CarSetup* c);
-void ApplyCarSetupToPhysics(int car, const CarSetup* setup);
 void ResetMassListCar(int car, ValMatrix* mtx, f32 forward_speed);
 void GetMassListArrays(MassSet** bodies, ContactSet** wheels, CrossSet** contacts, CxEntry** d, int* n);
 void PostUpdateAllCars(void);

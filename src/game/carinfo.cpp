@@ -14,7 +14,7 @@ int IsRemoteCarConnected(int car);
 
 void* operator new(size_t size, const char* tag);
 
-// CarSetup, CarParams, CarInfo: game/carinfo.h.
+// CarInfo: game/carinfo.h.
 struct CarMgr {
     CarInfo cars[8];  // offset 0x0
     s32 count;        // offset 0x5E0
@@ -58,7 +58,7 @@ void FreeCarInfo(void) {
     gCarManagerInitialized = 0;
 }
 
-void InitializeCarInfo(int idx, CarDrawState* draw, const CarSetup* setup) {
+void InitializeCarInfo(int idx, CarDrawState* draw, const CarDef* setup) {
     CarInfo* car_info = &gCarManager->cars[idx];
     s32 type = setup->type;
     car_info->setup = *setup;
@@ -81,9 +81,9 @@ CarInfo* GetCarInfoByOrder(int i) { return &gCarManager->cars[gCarManager->order
 
 CarInfo* GetCarInfoByIndex(int i) { return &gCarManager->cars[i]; }
 
-void SetCarParamsAndOrder(int idx, const CarParams* p) {
+void SetCarParamsAndOrder(int idx, const DState* p) {
     gCarManager->cars[idx].params = *p;
-    int pos = p->pos - 1;
+    int pos = p->place - 1;
     if (pos < 0) {
         pos = gCarManager->count - 1;
     }

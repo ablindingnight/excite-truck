@@ -21,7 +21,7 @@ extern RaceCarRec* gCarBodies[8];
 
 #include "game/carelem.h"
 
-extern "C" void BuildTorqueCurveFromConfig(EngineCurve* curve, const CbSetup* src, f32 power_scale, f32 torque_rpm_scale, f32 power_rpm_scale);
+extern "C" void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* src, f32 power_scale, f32 torque_rpm_scale, f32 power_rpm_scale);
 
 class CarElemMgr : public Drawable {
 public:
@@ -43,7 +43,7 @@ void CarElem::Update(int car) { Fetch(car); }
 
 void CarElem::Fetch(int car) {
     RaceCarRec* race_car = gCarBodies[car];
-    CbSetup* src = &race_car->setupA;
+    CarSetup* src = &race_car->setupA;
     BuildTorqueCurveFromConfig(&curve, src, 1.25f * race_car->engine_power_factor, race_car->torque_rpm_factor, race_car->power_rpm_factor);
     redline = src->redline;
 }

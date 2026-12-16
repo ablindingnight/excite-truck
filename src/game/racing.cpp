@@ -386,7 +386,7 @@ void RacingOverlay::DrawLapInfo(void) {
         strcpy(label2, "LAST:");
         time2 = gRaceInfo->stats->last;
     }
-    if (gRaceInfo->stats->state == 3) {
+    if (gRaceInfo->stats->mode == 3) {
         if (gRaceInfo->mode != 1) {
             strcpy(title, "RACE  OVER");
         } else {
@@ -402,8 +402,8 @@ void RacingOverlay::DrawLapInfo(void) {
         showLaps = 0;
     }
     if (IsTimedLap()) {
-        time1 = gRaceInfo->stats->state == 3 ? gRaceInfo->stats->last
-                                                : gRaceInfo->stats->lapTime;
+        time1 = gRaceInfo->stats->mode == 3 ? gRaceInfo->stats->last
+                                                : gRaceInfo->stats->lap_time;
         strcpy(label1, "TIMED  LAP:");
     }
     DrawTimerBox(fade, title, showLaps, label1, time1, label2, time2);
@@ -411,8 +411,8 @@ void RacingOverlay::DrawLapInfo(void) {
 
 void RacingOverlay::DrawTimedLap(void) {
     DrawTimerBox(fade, "LAP  INFO", 0, "TIMED  LAP",
-                 gRaceInfo->stats->state == 3 ? gRaceInfo->stats->last
-                                                 : gRaceInfo->stats->lapTime,
+                 gRaceInfo->stats->mode == 3 ? gRaceInfo->stats->last
+                                                 : gRaceInfo->stats->lap_time,
                  "", 0.0f);
 }
 
@@ -423,7 +423,7 @@ int RacingOverlay::IsTimedLap(void) { return 0; }
 int RacingOverlay::ShowLapInfo(void) {
     RaceInfo* race = gRaceInfo;
     int q = (gRaceInfo->mode == 1 && gRaceInfo->stats->lap > 0);
-    return (((gRaceInfo->stats->last > 1.0f || gRaceInfo->stats->lap == gRaceInfo->info->laps) || q) && gRaceInfo->stats->lapTime < 5.0f) || race->stats->lap > race->info->laps;
+    return (((gRaceInfo->stats->last > 1.0f || gRaceInfo->stats->lap == gRaceInfo->info->laps) || q) && gRaceInfo->stats->lap_time < 5.0f) || race->stats->lap > race->info->laps;
 }
 
 enum { STATE_IDLE, STATE_LAP, STATE_TIMED };
@@ -508,8 +508,8 @@ void RacingOverlay::Draw(void) {
         }
     }
     if (gRaceInfo->flags & 2) {
-        DrawLayoutTextF(layout, "place_numerator", "%d", gRaceInfo->stats->pos);
-        DrawLayoutTextF(layout, "place_suffix", "%s", GetOrdinalSuffix(gRaceInfo->stats->pos));
+        DrawLayoutTextF(layout, "place_numerator", "%d", gRaceInfo->stats->place);
+        DrawLayoutTextF(layout, "place_suffix", "%s", GetOrdinalSuffix(gRaceInfo->stats->place));
     }
     if (gRaceInfo->flags & 1) {
         int total = gRaceInfo->info->laps;
@@ -631,7 +631,7 @@ void RacingOverlay::DrawProgress(void) {
 
 void RacingOverlay::DrawStandings(void) {
     int n = GetHumanPlayerCount();
-    int place = gRaceInfo->stats->pos;
+    int place = gRaceInfo->stats->place;
     int before = 2;
     int after = 2;
     int i;
@@ -648,16 +648,16 @@ void RacingOverlay::DrawStandings(void) {
     i = place - before;
     after = after < 0 ? 0 : after;
     y = 85.0f;
-    for (i = i < 1 ? 1 : i; i < gRaceInfo->stats->pos; i++) {
-        DrawFormattedString(-1, 9, "%d. %s", 1.0f, -280.0f, y, i, GetCarInfoByOrder(i - 1)->setup.name);
+    for (i = i < 1 ? 1 : i; i < gRaceInfo->stats->place; i++) {
+        DrawFormattedString(-1, 9, "%d. %s", 1.0f, -280.0f, y, i, GetCarInfoByOrder(i - 1)->setup.driverName);
         y -= 20.0f;
     }
-    DrawFormattedString(-0x100, 9, "%d. %s", 1.0f, -280.0f, y, gRaceInfo->stats->pos,
-                gRaceInfo->racer->setup.name);
+    DrawFormattedString(-0x100, 9, "%d. %s", 1.0f, -280.0f, y, gRaceInfo->stats->place,
+                gRaceInfo->racer->setup.driverName);
     y -= 20.0f;
-    for (i = gRaceInfo->stats->pos + 1; i <= gRaceInfo->stats->pos + after && i <= GetHumanPlayerCount();
+    for (i = gRaceInfo->stats->place + 1; i <= gRaceInfo->stats->place + after && i <= GetHumanPlayerCount();
          i++) {
-        DrawFormattedString(-1, 9, "%d. %s", 1.0f, -280.0f, y, i, GetCarInfoByOrder(i - 1)->setup.name);
+        DrawFormattedString(-1, 9, "%d. %s", 1.0f, -280.0f, y, i, GetCarInfoByOrder(i - 1)->setup.driverName);
         y -= 20.0f;
     }
 }

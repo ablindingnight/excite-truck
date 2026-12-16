@@ -200,7 +200,6 @@ void EndHeightDeforms(void);
 void FreeArenaBounds(void);
 void FreeTuneDash(void);
 WorldState* PhysicsGetStatePacked(void);
-void SetCarParamsAndOrder(int i, u8* racer);
 void fn_80176BA8(void);
 void EfxResetParticleTime(void);
 void UpdateAllEfx(void);
@@ -537,7 +536,7 @@ void UpdateWorld(void) {
         gWorldAnimObjects[i]->Update(w->anim);
     }
     for (i = 0; i < GetHumanPlayerCount(); i++) {
-        SetCarParamsAndOrder(i, gWorld->racers[i]);
+        SetCarParamsAndOrder(i, &gWorld->racers[i]);
     }
     fn_80176BA8();
     EfxResetParticleTime();

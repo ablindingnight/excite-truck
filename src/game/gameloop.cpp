@@ -672,7 +672,7 @@ void DispatchWorldPlayerButtonEvents(void) {
         if (PollWorldPlayerButtonEvent(i, &type, &arg)) {
             switch (type) {
             case 3:
-                if (GetCarInfo(GetViewTargetCar(i))->params.state != 3) {
+                if (GetCarInfo(GetViewTargetCar(i))->params.mode != 3) {
                     if (GetWorldViewMode(i)) {
                         SetWorldViewMode(i, 0);
                     } else {
@@ -681,7 +681,7 @@ void DispatchWorldPlayerButtonEvents(void) {
                 }
                 break;
             case 0:
-                if (GetCarInfo(GetViewTargetCar(i))->params.state != 3) {
+                if (GetCarInfo(GetViewTargetCar(i))->params.mode != 3) {
                     HandleCameraKey(i, 0, &view_cam->cam);
                 }
                 break;

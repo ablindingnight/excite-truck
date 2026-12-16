@@ -442,7 +442,7 @@ void LoadPlayerCarEffects(void) {
     for (int i = 0; i < GetHumanPlayerCount(); i++) {
         CarInfo* car_info = GetCarInfo(i);
         s32 model = GetCarSecondLodModel(CarAt(i));
-        LoadEffectFile(&gEfxCarTable[i], car_info->setup.paint, model, car_info->setup.flags);
+        LoadEffectFile(&gEfxCarTable[i], car_info->setup.vehicleName, model, car_info->setup.vehicle_groups);
     }
 }
 

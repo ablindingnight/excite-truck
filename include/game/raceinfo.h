@@ -7,7 +7,7 @@ struct RaceOpts;      // game/raceopts.h
 struct RaceProgress;  // game/raceprog.h
 struct CarInfo;       // game/carinfo.h
 struct CarDrawState;  // game/carbody.h
-struct CarParams;     // game/carinfo.h
+struct DState;        // game/deity.h
 
 // The current race's overlay info (overlay.cpp's gRaceInfoData, reached through gRaceInfo): the event, its
 // progress and the viewed player's car record (racer = GetCarInfo's CarInfo, truck = its draw state, stats = its
@@ -26,7 +26,7 @@ struct RaceInfo {
     s32 view;             // offset 0x24
     CarInfo* racer;       // offset 0x28
     CarDrawState* truck;  // offset 0x2C
-    CarParams* stats;     // offset 0x30
+    DState* stats;        // offset 0x30
 };
 
 extern RaceInfo* gRaceInfo;

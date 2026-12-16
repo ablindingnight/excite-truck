@@ -45,13 +45,13 @@ void CarGear::Fetch(int car) {
     CarElem* e = &gCarElems[car];
     final_drive = race_car->setupA.finalDrive;
     rpm_to_speed = (6.2831855f / 60.0f) * Lerp(race_car->wheels[0].radius, race_car->wheels[3].radius, race_car->setupA.torqueBalance) / final_drive;
-    CbSetup* src = &race_car->setupA;  // the tuned setup (CbSetup)
+    const CarSetup* src = &race_car->setupA;
     f32 max = e->redline;
     memset(gears, 0, sizeof(gears));
     count = src->numGears;
     int i;
     for (i = 0; i < src->numGears; i++) {
-        gears[i].ratio = src->gear_ratios[i];
+        gears[i].ratio = src->gears[i];
     }
     for (i = 0; i < count; i++) {
         Gear* gear_info = &gears[i];

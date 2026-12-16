@@ -258,7 +258,7 @@ StatsModule* gStatsModule;
 
 static inline int CarSlot(int car) {
     CarInfo* car_info = GetCarInfo(car);
-    return car_info->active ? (car_info->setup.slot & 3) : -1;
+    return car_info->active ? (car_info->setup.flags & 3) : -1;
 }
 
 static inline u8 CarOff(StatsModule* m, int car) {
@@ -770,7 +770,7 @@ static inline void CommitAndRecordScore(StatsModule* m) {
         for (int i = 0; i < GetHumanPlayerCount(); i++) {
             CarInfo* c = GetCarInfo(i);
             if (c->setup.type == kCarPlayer) {
-                StatsAddHighScore(IdentGetCurrentSlot(), m->event, m->difficulty, c->setup.name, m->score, m->grade,
+                StatsAddHighScore(IdentGetCurrentSlot(), m->event, m->difficulty, c->setup.driverName, m->score, m->grade,
                                   m->time);
                 break;
             }
@@ -975,7 +975,7 @@ void PushScoreAndGrade(int car, long score, long grade) {
         if (m->grade == 0) {
             AchievementsAdd(2, 1);
         }
-        const char* model = GetCarInfo(car)->setup.paint;
+        const char* model = GetCarInfo(car)->setup.vehicleName;
         AchievementsAddModelStat(0, model, 1);
         if (grade == 0) {
             AchievementsAddModelStat(1, model, 1);

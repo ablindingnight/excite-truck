@@ -7,7 +7,7 @@
 #include "game/respawn.h"
 #include "game/rigid.h"
 #include "game/carstate.h"
-#include "game/wheelsetup.h"
+#include "game/carsetup.h"
 
 // The car body (0x2700 bytes; vtable emitted by carbody.cpp): the rigid body every car, net car and trailer is.
 // One declaration for carbody, netcar, springcar and trailer (port ODR work, 2026-11-16). carbody.cpp reaches
@@ -53,18 +53,6 @@ struct CbWheel {
 // A plain 3-vector (carbody's physics tables).
 // Plain 3-vector without constructors: copies move words.
 typedef ValVec3 HVec;
-
-// Tuned car setup (0x138 bytes): read from the car's physics tables, kept twice in the body (0x32C, 0x464).
-struct CbSetup {
-    f32 mass;                                                           // 0x00
-    f32 mx, my, mz, ftrack, rtrack, wheelbase, balance, collideCmHeight, cmHeight, airDrag, torqueBalance, finalDrive;    // 0x04
-    s32 numGears;                                                            // 0x34
-    f32 gear_ratios[6];                                                         // 0x38
-    f32 torqueMax, powerMax, torqueRpm, powerRpm, drag, redline, idleSpeed, ebHeat, ebStrength, jbTime, fsway, rsway;    // 0x50
-    WheelSetup wheels[4];                                             // 0x80
-    f32 grip, slip, loadFactor, front_brake_bias, brake, speedSteering, wheelLock;                       // 0x110
-    HVec modelOffset;                                                   // 0x12C
-};
 
 // A body point (the spring goals and their eased copies; cardmg).
 struct DentVec : ValVec3 {
@@ -230,8 +218,8 @@ public:
     f32 environment_damage_factor;                    // offset 0x318
     u8 pad31C[0x328 - 0x31C];
     CarStateBlock* state_block;                    // offset 0x328
-    CbSetup setupA;              // offset 0x32C
-    CbSetup setupB;              // offset 0x464
+    CarSetup setupA;             // offset 0x32C, the tuned setup
+    CarSetup setupB;             // offset 0x464
     s32 model;                   // offset 0x59C
     s32 model_flags;                    // offset 0x5A0
     s32 f5A4;                    // offset 0x5A4
