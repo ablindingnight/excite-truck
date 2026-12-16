@@ -219,12 +219,6 @@ inline void ResourceSet::Unload(void) {
     loaded = 0;
 }
 
-// These two keep their messages in retail data order (their owners are still defined out of line).
-struct ResStrings {
-    static void NoTocEntry(const char* name) { GamePanic("res(%s): No toc entry.", name); }
-    static const char* ResidencySizeError(void) { return "res: resident size exceeded buf! (%d > %d)"; }
-};
-
 #include "game/asyncres.h"
 
 inline s32 AsyncResource::Start(void) const { return entry->offset + set->hdr.baseOffset; }
@@ -961,14 +955,7 @@ inline AsyncResourceSet::AsyncResourceSet(s32 size, const char* name) {
     fileSize = 0;
 }
 
-inline AsyncResourceSet::~AsyncResourceSet(void) {
-    Update();
-    Reset();
-    MemFreeType2(buf);
-    state = 0;
-}
-
-inline void AsyncResourceSet::Stop(void) {
+inline void AsyncResourceSet::Reset(void) {
     switch (state) {
     case 2:
         if (handle != -1) {
@@ -1005,7 +992,11 @@ inline int AsyncResourceSet::Open(const char* name, char* path) {
     return ok;
 }
 
-inline int AsyncResourceSet::Begin(const char* name) {
+inline int AsyncResourceSet::Ready(void) { return 1; }
+
+inline void AsyncResourceSet::CopyHeader(ResSetHeader* dest, const ResSetHeader* src) { *dest = *src; }
+
+inline int AsyncResourceSet::StartLoad(const char* name) {
     char path0[0x40];
     int ok = 0;
     do {
@@ -1017,6 +1008,72 @@ inline int AsyncResourceSet::Begin(const char* name) {
         tries++;
     } while (!ok);
     return ok;
+}
+
+inline void AsyncResourceSet::Update(void) {
+    if (state == 2 && IsStreamReadDone(handle) && Ready()) {
+        int ok;
+        CloseStreamFile(handle);
+        handle = -1;
+        CopyHeader(&set.hdr, (ResSetHeader*)buf);
+        SwapResSetHeader(&set.hdr);
+        set.mem = 0;
+        if (set.hdr.baseOffset + set.hdr.loadSize > bufSize) {
+            GamePanic("res: resident size exceeded buf! (%d > %d)", bufSize, set.hdr.loadSize);
+        }
+        if (set.hdr.flags & 1) {
+            set.entries = 0;
+            ok = ValidateResourceToc(&set, buf + set.hdr.baseOffset, fileSize - set.hdr.baseOffset);
+        } else {
+            set.entries = (ResEntry*)(buf + set.hdr.baseOffset);
+            ok = ValidateResourceSet(&set, fileSize - set.hdr.baseOffset);
+        }
+        if (ok) {
+            OnResSetOpened(&set);
+            set.next = gLoadedResourceSets;
+            gLoadedResourceSets = &set;
+            state = 3;
+        } else {
+            Reset();
+            LoadAsyncResourceFile(set.path);
+            tries++;
+            StartLoad(set.name);
+        }
+    }
+}
+
+inline int AsyncResourceSet::Restart(const char* name) {
+    Update();
+    Reset();
+    tries = 0;
+    return StartLoad(name);
+}
+
+inline int AsyncResourceSet::Reload(const char* name) { return Restart(name); }
+
+inline void AsyncResourceSet::Finish(void) {
+    Update();
+    Reset();
+}
+
+inline int AsyncResourceSet::Status(void) {
+    Update();
+    switch (state) {
+    case 1:
+        return 0;
+    case 2:
+        return 1;
+    case 3:
+        return 2;
+    }
+    return 0;
+}
+
+inline AsyncResourceSet::~AsyncResourceSet(void) {
+    Update();
+    Reset();
+    MemFreeType2(buf);
+    state = 0;
 }
 
 s32 gAsyncResourceSetPoolUsers;  // AsyncResourceSet count
@@ -1052,127 +1109,11 @@ ResourceSet::~ResourceSet(void) {
     }
 }
 
-extern "C" int RestartAsyncResourceSet(AsyncResourceSet* resource_set, const char* name) { return resource_set->Restart(name); }
+extern "C" int RestartAsyncResourceSet(AsyncResourceSet* resource_set, const char* name) { return resource_set->Reload(name); }
 
-int AsyncResourceSet::Restart(const char* name) {
-    if (state == 2 && IsStreamReadDone(handle) && Ready()) {
-        int ok;
-        CloseStreamFile(handle);
-        handle = -1;
-        CopyHeader(&set.hdr, (ResSetHeader*)buf);
-        SwapResSetHeader(&set.hdr);
-        set.mem = 0;
-        if (set.hdr.baseOffset + set.hdr.loadSize > bufSize) {
-            GamePanic(ResStrings::ResidencySizeError(), bufSize, set.hdr.loadSize);
-        }
-        if (set.hdr.flags & 1) {
-            set.entries = 0;
-            ok = ValidateResourceToc(&set, buf + set.hdr.baseOffset, fileSize - set.hdr.baseOffset);
-        } else {
-            set.entries = (ResEntry*)(buf + set.hdr.baseOffset);
-            ok = ValidateResourceSet(&set, fileSize - set.hdr.baseOffset);
-        }
-        if (ok) {
-            OnResSetOpened(&set);
-            set.next = gLoadedResourceSets;
-            gLoadedResourceSets = &set;
-            state = 3;
-        } else {
-            Reset();
-            LoadAsyncResourceFile(set.path);
-            tries++;
-            StartLoad(set.name);
-        }
-    }
-    switch (state) {
-    case 2:
-        if (handle != -1) {
-            CloseStreamFile(handle);
-            handle = -1;
-        }
-        set.Unload();
-        break;
-    case 3:
-        ValidateResourceSetReferences(&set);
-        RemoveResourceSetFromList(&gLoadedResourceSets, &set);
-        set.Unload();
-        break;
-    }
-    state = 1;
-    tries = 0;
-    return Begin(name);
-}
+extern "C" void FinishAsyncResourceSet(AsyncResourceSet* resource_set) { resource_set->Finish(); }
 
-int AsyncResourceSet::StartLoad(const char* name) {
-    char path0[0x40];
-    int ok = 0;
-    do {
-        char* path;
-        path = MakeResPath(name, path0, tries);
-        if (!path) {
-            break;
-        }
-        ok = Open(name, path);
-        tries++;
-    } while (!ok);
-    return ok;
-}
-
-void AsyncResourceSet::Reset(void) { Stop(); }
-
-void AsyncResourceSet::CopyHeader(ResSetHeader* dest, const ResSetHeader* src) { *dest = *src; }
-
-int AsyncResourceSet::Ready(void) { return 1; }
-
-void AsyncResourceSet::Finish(void) {
-    Update();
-    Reset();
-}
-
-void AsyncResourceSet::Update(void) {
-    if (state == 2 && IsStreamReadDone(handle)) {
-        int ok;
-        CloseStreamFile(handle);
-        handle = -1;
-        set.hdr = *(ResSetHeader*)buf;
-        SwapResSetHeader(&set.hdr);
-        set.mem = 0;
-        if (set.hdr.baseOffset + set.hdr.loadSize > bufSize) {
-            GamePanic(ResStrings::ResidencySizeError(), bufSize, set.hdr.loadSize);
-        }
-        if (set.hdr.flags & 1) {
-            set.entries = 0;
-            ok = ValidateResourceToc(&set, buf + set.hdr.baseOffset, fileSize - set.hdr.baseOffset);
-        } else {
-            set.entries = (ResEntry*)(buf + set.hdr.baseOffset);
-            ok = ValidateResourceSet(&set, fileSize - set.hdr.baseOffset);
-        }
-        if (ok) {
-            OnResSetOpened(&set);
-            set.next = gLoadedResourceSets;
-            gLoadedResourceSets = &set;
-            state = 3;
-        } else {
-            Stop();
-            LoadAsyncResourceFile(set.path);
-            tries++;
-            Begin(set.name);
-        }
-    }
-}
-
-int AsyncResourceSet::Status(void) {
-    Update();
-    switch (state) {
-    case 1:
-        return 0;
-    case 2:
-        return 1;
-    case 3:
-        return 2;
-    }
-    return 0;
-}
+extern "C" int GetAsyncResourceSetStatus(AsyncResourceSet* resource_set) { return resource_set->Status(); }
 
 extern "C" void DeleteAsyncResourceSet(AsyncResourceSet* resource_set) { delete resource_set; }
 
@@ -1183,14 +1124,48 @@ struct QueueNode {
     char name[0x40];          // offset 0xC
     AsyncResourceSet* async;  // offset 0x4C
 
-    void Init(const char* n, s32 size);
-    void Free(void);
+    void Init(const char* n, s32 size) {
+        SafeStrCopy(name, n, sizeof(name));
+        async = CreateAsyncResourceSet(size, n);
+        refs = 1;
+    }
+    void Free(void) {
+        FinishAsyncResourceSet(async);
+        DeleteAsyncResourceSet(async);
+        async = 0;
+        name[0] = 0;
+    }
 };
 
 struct NodePool {
-    QueueNode* Alloc(void);
-    QueueNode* Used(void);
-    void Free(QueueNode* n);
+    QueueNode* Alloc(void) {
+        QueueNode* n = free;
+        QueueNode* r = 0;
+        if (n) {
+            r = n;
+            free = n->link;
+            n->link = used;
+            used = n;
+        }
+        return r;
+    }
+    QueueNode* Used(void) { return used; }
+    void Free(QueueNode* n) {
+        int found = 0;
+        QueueNode** p = &used;
+        while (*p) {
+            if (*p == n) {
+                *p = (*p)->link;
+                found = 1;
+                break;
+            }
+            p = &(*p)->link;
+        }
+        if (found) {
+            n->link = free;
+            free = n;
+        }
+    }
 
     QueueNode* nodes;  // offset 0x0
     s32 cap;           // offset 0x4
@@ -1199,18 +1174,55 @@ struct NodePool {
 };
 
 struct NodeList {
-    void Append(QueueNode* n);
-    QueueNode* PopFront(void);
-    QueueNode* First(void);
+    void Append(QueueNode* n) {
+        *tail = n;
+        tail = &n->next;
+        n->next = 0;
+    }
+    QueueNode* PopFront(void) {
+        QueueNode* n = head;
+        QueueNode* r = 0;
+        if (n) {
+            r = n;
+            head = n->next;
+            if (!head) {
+                tail = &head;
+            }
+            n->next = 0;
+        }
+        return r;
+    }
+    QueueNode* First(void) { return head; }
 
     QueueNode* head;   // offset 0x0
     QueueNode** tail;  // offset 0x4
 };
 
 struct TocSizer {
-    s32 LoadSize(const char* name);
+    s32 LoadSize(const char* name) {
+        ResToc* toc = GetToc(name);
+        s32 size;
+        if (!toc) {
+            GamePanic("res(%s): No toc entry.", name);
+        }
+        size = toc->loadSize + 0x80;
+        ReleaseResource(toc);
+        return size;
+    }
 };
 
+// Whether a set's table of contents lists a resource.
+static inline int TocHas(ResToc* toc, const char* name) {
+    int in = 0;
+    u32 i;
+    for (i = 0; i < toc->count; i++) {
+        if (!strcasecmp(toc->entries[i].name, name)) {
+            in = 1;
+            break;
+        }
+    }
+    return in;
+}
 
 class AsyncSetQueue : public BgObject {
 public:
@@ -1234,7 +1246,7 @@ public:
     virtual ~AsyncSetQueue(void) { RemoveBgObject(this); }
     virtual void Update(void);
 
-    void Pump(void) {
+    void Process(void) {
         if (!busy) {
             int done;
             busy = 1;
@@ -1243,7 +1255,7 @@ public:
                 done = 0;
                 n = pending.First();
                 if (n) {
-                    switch (n->async->Status()) {
+                    switch (GetAsyncResourceSetStatus(n->async)) {
                     case 0:
                         n->async->Reload(n->name);
                         break;
@@ -1263,10 +1275,16 @@ public:
             busy = 0;
         }
     }
-    void Process(void);
-    void Flush(void);
-    void Wait(const char* name);
-    void WaitFirst(const char* name);
+    void Flush(void) {
+        QueueNode* n = pending.head;
+        if (n) {
+            while (GetAsyncResourceSetStatus(n->async) != 2) {
+                KeepSystemAlive();
+                BusyWaitMilliseconds(10);
+            }
+            Process();
+        }
+    }
     // Queues a set for loading (or counts another user of it).
     int Add(const char* name) {
         int found = 0;
@@ -1318,7 +1336,25 @@ public:
         }
         return found;
     }
-    void ClearPending(const char* name) {  /* Helper name unproven */
+    void Wait(const char* name) {
+        for (QueueNode* n = pending.First(); n; n = n->next) {
+            if (!strcasecmp(name, n->name)) {
+                s32 start = GetMilliseconds();
+                s32 next = start + 2000;
+                while (GetAsyncResourceSetStatus(n->async) != 2) {
+                    KeepSystemAlive();
+                    BusyWaitMilliseconds(10);
+                    s32 now = GetMilliseconds();
+                    if (now > next) {
+                        DebugPrint("res: waiting for %s...", n->name);
+                        next = now + 2000;
+                    }
+                }
+                Process();
+                DebugPrint("res: wait(%s) took %d msec", n->name, GetMilliseconds() - start);
+                break;
+            }
+        }
         ResourceSet* set = FindResourceByName(gLoadedResourceSets, name);
         if (set) {
             set->pending = 0;
@@ -1326,37 +1362,38 @@ public:
             DebugPrint("res: Someone was waiting for %s, but it just wasn't pending!", name);
         }
     }
-
-    void ReportWait(QueueNode* n, s32 start) {  /* Helper name unproven */
-        DebugPrint("res: wait(%s) took %d msec", n->name, GetMilliseconds() - start);
+    // Waits for the set that holds a resource.
+    void WaitForResource(const char* name) {
+        int idx;
+        ResourceSet* set = FindResourceEntry(name, &idx, 3);
+        if (!set) {
+            QueueNode* n = FindNodeFor(name);
+            if (n) {
+                Wait(n->name);
+            }
+        } else {
+            Wait(set->name);
+        }
     }
-
-    void SayWaiting(QueueNode* n) {  /* Helper name unproven */
-        DebugPrint("res: waiting for %s...", n->name);
-    }
-    void CheckGet(const char* name) {
+    QueueNode* FindNodeFor(const char* name) {
         QueueNode* found = 0;
         QueueNode* n = pending.head;
         while (n && !found) {
             ResToc* toc = NodeToc(n);
-            bool present = false;
-            for (u32 i = 0; i < toc->count; i++) {
-                if (!strcasecmp(toc->entries[i].name, name)) {
-                    present = true;
-                    break;
-                }
-            }
-            if (present) {
+            if (TocHas(toc, name)) {
                 found = n;
             }
             ReleaseResource(toc);
             n = n->next;
         }
+        return found;
+    }
+    void CheckGet(const char* name) {
+        QueueNode* found = FindNodeFor(name);
         if (found) {
             GamePanic("res-CRIP(%s/%s): Get-Before-Wait error! Must wait for set.", found->name, name);
         }
     }
-    QueueNode* FindNodeFor(const char* name);
 
     TocSizer sizer;          // offset 0x4
 
@@ -1367,19 +1404,6 @@ public:
 };
 
 AsyncSetQueue* gAsyncSetQueuePtr;
-
-// Whether a set's table of contents lists a resource.
-static inline int TocHas(ResToc* toc, const char* name) {
-    int in = 0;
-    u32 i;
-    for (i = 0; i < toc->count; i++) {
-        if (!strcasecmp(toc->entries[i].name, name)) {
-            in = 1;
-            break;
-        }
-    }
-    return in;
-}
 
 extern "C" void CheckPendingResourceGet(const char* name) {
     AsyncSetQueue* q = gAsyncSetQueuePtr;
@@ -1411,114 +1435,6 @@ extern "C" void QueueResourceSet(const char* name) {
     get_resource_set(name, &gLoadedResourceSets);
 }
 
-void AsyncSetQueue::Process(void) {
-    if (!busy) {
-        QueueNode* n;
-        int done;
-        busy = 1;
-        do {
-            n = pending.head;
-            done = 0;
-            if (n) {
-                switch (n->async->Status()) {
-                case 0:
-                    n->async->Restart(n->name);
-                    break;
-                case 1:
-                    break;
-                case 2: {
-                    ResourceSet* set = FindResourceByName(gLoadedResourceSets, n->name);
-                    set->refs = n->refs;
-                    set->pending = 1;
-                    {
-                        QueueNode* h = pending.head;
-                        if (h) {
-                            pending.head = h->next;
-                            if (!pending.head) {
-                                pending.tail = &pending.head;
-                            }
-                            h->next = 0;
-                        }
-                    }
-                    done = 1;
-                    break;
-                }
-                }
-            }
-        } while (done);
-        busy = 0;
-    }
-}
-
-void NodeList::Append(QueueNode* n) {
-    *tail = n;
-    tail = &n->next;
-    n->next = 0;
-}
-
-void QueueNode::Init(const char* n, s32 size) {
-    SafeStrCopy(name, n, sizeof(name));
-    async = CreateAsyncResourceSet(size, n);
-    refs = 1;
-}
-
-s32 TocSizer::LoadSize(const char* name) {
-    ResToc* toc = GetToc(name);
-    s32 size;
-    if (!toc) {
-        ResStrings::NoTocEntry(name);
-    }
-    size = toc->loadSize + 0x80;
-    ReleaseResource(toc);
-    return size;
-}
-
-void AsyncSetQueue::Flush(void) {
-    QueueNode* n = pending.head;
-    if (n) {
-        while (n->async->Status() != 2) {
-            KeepSystemAlive();
-            BusyWaitMilliseconds(10);
-        }
-        Pump();
-    }
-}
-
-QueueNode* NodeList::PopFront(void) {
-    QueueNode* n = head;
-    QueueNode* r = 0;
-    if (n) {
-        r = n;
-        head = n->next;
-        if (!head) {
-            tail = &head;
-        }
-        n->next = 0;
-    }
-    return r;
-}
-
-int AsyncResourceSet::Reload(const char* name) {
-    Update();
-    Reset();
-    tries = 0;
-    return StartLoad(name);
-}
-
-QueueNode* NodePool::Alloc(void) {
-    QueueNode* n = free;
-    QueueNode* r = 0;
-    if (n) {
-        r = n;
-        free = n->link;
-        n->link = used;
-        used = n;
-    }
-    return r;
-}
-
-QueueNode* NodeList::First(void) { return head; }
-
 extern "C" void ReleaseResourceSet(const char* name) {
     WaitForResourceSet(name);
     ResourceSet* set = FindResourceByName(gLoadedResourceSets, name);
@@ -1531,84 +1447,10 @@ extern "C" void ReleaseResourceSet(const char* name) {
     }
 }
 
-void NodePool::Free(QueueNode* n) {
-    int found = 0;
-    QueueNode** p = &used;
-    while (*p) {
-        if (*p == n) {
-            *p = (*p)->link;
-            found = 1;
-            break;
-        }
-        p = &(*p)->link;
-    }
-    if (found) {
-        n->link = free;
-        free = n;
-    }
-}
-
-void QueueNode::Free(void) {
-    async->Finish();
-    DeleteAsyncResourceSet(async);
-    async = 0;
-    name[0] = 0;
-}
-
-QueueNode* NodePool::Used(void) { return used; }
-
-void AsyncSetQueue::Wait(const char* name) {
-    QueueNode* n;
-    for (n = pending.head; n; n = n->next) {
-        if (!strcasecmp(name, n->name)) {
-            s32 start = GetMilliseconds();
-            s32 next = start + 2000;
-            while (n->async->Status() != 2) {
-                s32 now;
-                KeepSystemAlive();
-                BusyWaitMilliseconds(10);
-                now = GetMilliseconds();
-                if (now > next) {
-                    SayWaiting(n);
-                    next = now + 2000;
-                }
-            }
-            Pump();
-            ReportWait(n, start);
-            break;
-        }
-    }
-    ClearPending(name);
-}
-
-inline void AsyncSetQueue::WaitFirst(const char* name) {
-    QueueNode* n;
-    for (n = pending.First(); n; n = n->next) {
-        if (!strcasecmp(name, n->name)) {
-            s32 start = GetMilliseconds();
-            s32 next = start + 2000;
-            while (n->async->Status() != 2) {
-                s32 now;
-                KeepSystemAlive();
-                BusyWaitMilliseconds(10);
-                now = GetMilliseconds();
-                if (now > next) {
-                    SayWaiting(n);
-                    next = now + 2000;
-                }
-            }
-            Process();
-            ReportWait(n, start);
-            break;
-        }
-    }
-    ClearPending(name);
-}
-
 extern "C" void WaitForResourceSet(const char* name) {
     AsyncSetQueue* q = gAsyncSetQueuePtr;
     if (q) {
-        q->WaitFirst(name);
+        q->Wait(name);
     }
 }
 
@@ -1617,31 +1459,8 @@ extern "C" int IsResourceSetLoaded(const char* name) { return FindResourceByName
 extern "C" void WaitForAsyncResourceSet(const char* name) {
     AsyncSetQueue* q = gAsyncSetQueuePtr;
     if (q) {
-        int idx;
-        ResourceSet* set = FindResourceEntry(name, &idx, 3);
-        if (!set) {
-            QueueNode* n = q->FindNodeFor(name);
-            if (n) {
-                q->Wait(n->name);
-            }
-        } else {
-            q->Wait(set->name);
-        }
+        q->WaitForResource(name);
     }
-}
-
-QueueNode* AsyncSetQueue::FindNodeFor(const char* name) {
-    QueueNode* found = 0;
-    QueueNode* n = pending.head;
-    while (n && !found) {
-        ResToc* toc = NodeToc(n);
-        if (TocHas(toc, name)) {
-            found = n;
-        }
-        ReleaseResource(toc);
-        n = n->next;
-    }
-    return found;
 }
 
 struct StreamSlot {
@@ -1774,4 +1593,4 @@ extern "C" int ReadStreamBuf(StreamBuf* stream, void* dst, s32 bytes) {
     return 0;
 }
 
-void AsyncSetQueue::Update(void) { Pump(); }
+void AsyncSetQueue::Update(void) { Process(); }

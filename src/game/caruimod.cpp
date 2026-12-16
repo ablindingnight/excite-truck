@@ -386,6 +386,8 @@ void CarUIModel::DrawEfx(void) {
 extern "C" {
 AsyncResourceSet* CreateAsyncResourceSet(s32 size, const char* name);
 int RestartAsyncResourceSet(AsyncResourceSet* s, const char* name);
+void FinishAsyncResourceSet(AsyncResourceSet* s);
+int GetAsyncResourceSetStatus(AsyncResourceSet* s);
 void DeleteAsyncResourceSet(AsyncResourceSet* s);
 
 void CalculateBillboardFrame(ValMatrix* billboard_frame);
@@ -412,7 +414,7 @@ void DrawUIGround(void);
 // A named async resource set shared between car views.
 struct ResourceLoader {
     ResourceLoader(const char* const& name) { set = CreateAsyncResourceSet(0x16E360, name); }
-    int IsIdle(void) { return set->Status() == 0; }
+    int IsIdle(void) { return GetAsyncResourceSetStatus(set) == 0; }
     char name[0x20];        // offset 0x0
     AsyncResourceSet* set;  // offset 0x20
     s32 refs;               // offset 0x24
@@ -472,7 +474,7 @@ static inline void ReleaseLoader(const char* name) {
         if (!strcasecmp(gResourceLoaders[i]->name, name)) {
             ResourceLoader* loader = gResourceLoaders[i];
             if (--loader->refs == 0) {
-                loader->set->Finish();
+                FinishAsyncResourceSet(loader->set);
                 SafeStrCopy(loader->name, "", 0x20);
             }
             return;
@@ -510,7 +512,7 @@ static inline int LoaderReady(const char* name) {
     }
     for (int i = 0; i < gResourceLoaderCount; i++) {
         if (!strcasecmp(gResourceLoaders[i]->name, name)) {
-            return gResourceLoaders[i]->set->Status() == 2;
+            return GetAsyncResourceSetStatus(gResourceLoaders[i]->set) == 2;
         }
     }
     return 0;

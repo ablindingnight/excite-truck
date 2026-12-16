@@ -86,10 +86,8 @@ public:
     static void* operator new(size_t size, const char* name);
     static void operator delete(void* p);
 
-    inline void Stop(void);
     // Opens the file's sector into the buffer and starts the set.
     inline int Open(const char* name, char* path);
-    inline int Begin(const char* name);
 
     int Restart(const char* name);
     int StartLoad(const char* name);
