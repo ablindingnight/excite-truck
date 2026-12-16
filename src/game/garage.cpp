@@ -38,11 +38,12 @@
 #include "game/statbar.h"
 #include "game/roll_strings.h"
 #include "game/caricontable.h"
+#include "game/vehcolor.h"
 
 #include <string.h>
 
 
-u32* GetVehicleColor(VehicleInfo* vehicle, int i);
+VehicleColor* GetVehicleColor(VehicleInfo* vehicle, int slot);
 const char* GetSpecialChassis(const char* name);
 
 // The 3D car view (caruimod.cpp).
@@ -185,9 +186,9 @@ struct GarageSel {
 static inline u32 GetSelColor(u8* p) {
     VehicleInfo* vehicle = FindVehicleNamed((const char*)(p + 0x60), 0);
     if (gGarageSelections.alt) {
-        return GetVehicleColor(vehicle, 0)[0];
+        return GetVehicleColor(vehicle, 0)->body;
     }
-    return GetVehicleColor(vehicle, 0)[1];
+    return GetVehicleColor(vehicle, 0)->trim;
 }
 
 
@@ -452,9 +453,9 @@ static inline void ShowCarColor(u8* p) {
 static inline void SaveColor(ColorPick* cp, s32 color_index) {
     VehicleInfo* vehicle = FindVehicleNamed(cp->chassis, 0);
     if (gGarageSelections.alt) {
-        GetVehicleColor(vehicle, 0)[0] = color_index;
+        GetVehicleColor(vehicle, 0)->body = color_index;
     } else {
-        GetVehicleColor(vehicle, 0)[1] = color_index;
+        GetVehicleColor(vehicle, 0)->trim = color_index;
     }
 }
 
@@ -469,9 +470,9 @@ static inline void ShowSelColor(u8* p) {
     ColorPick* cp = (ColorPick*)p;
     VehicleInfo* vehicle = FindVehicleNamed(cp->chassis, 0);
     if (gGarageSelections.alt) {
-        GetVehicleColor(vehicle, 0)[0] = cp->sel;
+        GetVehicleColor(vehicle, 0)->body = cp->sel;
     } else {
-        GetVehicleColor(vehicle, 0)[1] = cp->sel;
+        GetVehicleColor(vehicle, 0)->trim = cp->sel;
     }
     DisplaySelectedColor(cp, vehicle);
 }
@@ -523,7 +524,7 @@ static inline void ShowCar(CarSlotList* car_list, s32 sel) {
     const char* name = car_list->list->Name(sel);
     VehicleInfo* info = FindVehicleNamed(name, 0);
     const char* base = name;
-    if (((u8*)GetVehicleColor(info, 0))[8] && car_list->list->IsExtreme(sel)) {
+    if (GetVehicleColor(info, 0)->unk8 && car_list->list->IsExtreme(sel)) {
         name = car_list->list->ExtremeName(sel);
     }
     VehicleInfo* vehicle = FindVehicleNamed(name, 0);
@@ -614,7 +615,7 @@ CarSlotList::CarSlotList(SessionScreen* list, s32* color, s32* car, StatPanel* p
             }
         }
         int on = 0;
-        if (((u8*)GetVehicleColor(e->vehicle, 0))[8] && e->extreme) {
+        if (GetVehicleColor(e->vehicle, 0)->unk8 && e->extreme) {
             on = 1;
         }
         SlotAnim* s = &slots[i];
@@ -858,7 +859,7 @@ extern "C" {
 int CarPick::Key(int key) {
     s32 sel = this->sel;
     CarEntry* entry = &entries[sel];
-    u8* paint = (u8*)GetVehicleColor(entry->vehicle, 0);
+    VehicleColor* paint = GetVehicleColor(entry->vehicle, 0);
     switch (key) {
     case kKeyLeft:
         if (sel > 0) {
@@ -887,10 +888,10 @@ int CarPick::Key(int key) {
         if (extreme) {
             if (NearZero(fmod(AbsFloat(slots[sel].t), 1.0))) {
                 int on = 0;
-                if (!paint[8] && extreme) {
+                if (!paint->unk8 && extreme) {
                     on = 1;
                 }
-                paint[8] = on;
+                paint->unk8 = on;
                 ShowCar(this, SelectedCar(this));
             } else {
                 SuppressKeySound();
@@ -940,8 +941,8 @@ void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alp
     f32 s, pw;           // the star pulse and its width
     f32 v2, u2, v1, u1;  // the icon's texture rectangle
     CarEntry* entry = &entries[i];
-    u32* sel = GetVehicleColor(entry->vehicle, 0);
-    u32 color = PaintColor(entry, gGarageSelections.alt ? sel[0] : sel[1]);
+    VehicleColor* paint = GetVehicleColor(entry->vehicle, 0);
+    u32 color = PaintColor(entry, gGarageSelections.alt ? paint->body : paint->trim);
     if (entry->value) {
         color = entry->value;
     }
@@ -992,7 +993,13 @@ void ColorPick::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha
 extern "C" {
 
 // Name unproven.
-static inline void SetVehicleColor(VehicleInfo* vehicle, int i, int color) { GetVehicleColor(vehicle, 0)[i] = color; }
+static inline void SetVehicleColor(VehicleInfo* vehicle, int i, int color) {
+    if (i == 0) {
+        GetVehicleColor(vehicle, 0)->body = color;
+    } else {
+        GetVehicleColor(vehicle, 0)->trim = color;
+    }
+}
 
 static inline void ShowChangedColor(ColorPick* cp) {
     VehicleInfo* vehicle = FindVehicleNamed(cp->chassis, 0);
@@ -1041,7 +1048,7 @@ void CarSlotList::Update(void) {
     for (i = 0; i < count; i++) {
         CarEntry* entry = &entries[i];
         on = 0;
-        if (((u8*)GetVehicleColor(entry->vehicle, 0))[8] && entry->extreme) {
+        if (GetVehicleColor(entry->vehicle, 0)->unk8 && entry->extreme) {
             on = 1;
         }
         SlotAnim* slot_anim = &slots[i];
