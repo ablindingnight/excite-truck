@@ -6,15 +6,16 @@
 // betarace); the others are defined once (amaster, modeinl, aiutil, aidriver).
 // Slot signatures take the widest argument list a caller passes (amaster's forwarders pass every register) and
 // the overrides' pointer types. One declaration for every unit (port ODR work, 2026-11-16). Names unproven, except FillResults (BetaMaster prints it).
+#include "game/amaster.h"
 #include "game/common.h"
 #include "game/respawn.h"
 
+struct StatePacket;
 struct RaceCarRec;
 class IDriver;
 class CSubTaskMgr;
 struct PlayerLook;
 struct RaceStandings;
-extern "C" int HasGreenFlagStarted(void);
 
 class GameMode {
 public:
@@ -22,7 +23,7 @@ public:
     virtual ~GameMode(void) {}
     virtual void Update(void);
     virtual void Reset(void);
-    virtual void FillStatus(int p) {}
+    virtual void FillStatus(StatePacket* p) {}
     virtual void OnGreenFlag(void) {}
     virtual int CanDriveCar(int car) { return IsCarActive(car); }
     virtual int IsCarActive(int car) const = 0;
@@ -53,7 +54,7 @@ public:
     virtual int DrawPostRace(void) { return 0; }
     virtual int DrawTimesPage(void) const { return 0; }
     virtual int HandleKey(int p, int key);
-    virtual void OnCarContact(RaceCarRec* a, RaceCarRec* b, void* p, const f32* hit) {}
+    virtual void OnCarContact(RaceCarRec* a, RaceCarRec* b, const ValVec3* p, const ValVec3* hit) {}
     virtual void OnCarFinish(RaceCarRec* rc, int i) {}
     virtual int Collide(int a, int b);
     virtual void OnCarHitVolume(RaceCarRec* rc, int type, void* other) {}

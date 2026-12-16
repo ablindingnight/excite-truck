@@ -6,6 +6,7 @@
 // mass lists and the rigid-body integrator, then applies drag, boost and air control; the player's truck
 // (type tag PCAR) gets its own steering response and speed limiting.
 // Talks to: rigid, masslist, unk_801BD620 (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
+#include "game/amaster.h"
 #include "game/driver.h"
 #include "game/cammgr.h"
 #include "game/joint.h"
@@ -394,7 +395,6 @@ CarBody::CarBody(void) {
 extern "C" {
 
 CarLayout* GetCarLayout(const char* car);  // carlayout.cpp
-void ApplyDamageFactor(int car, PlayerLook* look);
 u8* InitDeityCarSlot(s32 car_index, CarBody* body);
 void RegisterRaceCar(CarBody* race_car, s32 car);
 void fn_801836DC(CarBody* p, CarDesc* desc);
@@ -917,8 +917,6 @@ int IsCarInBoostArea(s32 id);
 f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z);  // heightfld; retail passes p + 0x6C first
 
 int GetBetaMeterTotal(s32 id);
-f32 GetCarRumbleLevel(s32 id);
-void SetCarRumbleLevel(s32 car_index, f32 rumble);
 void CrashCar(CarBody* car);
 f32 GetTerrainCarLightScale(s16 id, f32 x, f32 z);  // heightfld.cpp defines it with the same parameters (unused)
 }

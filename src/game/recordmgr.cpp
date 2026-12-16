@@ -5,6 +5,7 @@
 // to the podium and award bonus points. The record manager hooks ("RecordMgr") are stubs in this build.
 // Names are guesses apart from the allocation tags.
 // Talks to: deity, amaster, betarace, world, physics.
+#include "game/amaster.h"
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -24,10 +25,7 @@ s32 GetCarStartSlot(int i);          // racer id
 int GetTotalLaps(void);           // total laps
 void UpdateQualifyInfo(int, int, f32);
 void* GetLeagueIndex(void);
-int FillArenaResults(RaceStandings* results);
 int InitializeDeitySnapshot(RaceStandings* snapshot);
-void LockArenaResults(void);
-void UnlockArenaResults(void);
 }
 
 

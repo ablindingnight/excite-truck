@@ -1,3 +1,4 @@
+#include "game/amaster.h"
 #include "game/mem.h"
 #include "game/physics.h"
 #include "game/v2.h"
@@ -87,7 +88,6 @@ extern "C" {
 // Respawn, CarPlace: game/respawn.h.
 extern "C" {
 void UpdateRingSet(void);
-int HasGreenFlagStarted(void);
 }  // extern "C"
 extern "C" {
 void TeleportCarToTrack(int car_index);

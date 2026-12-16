@@ -1,3 +1,4 @@
+#include "game/amaster.h"
 #include "game/race.h"
 #include "game/mem.h"
 #include "game/bound.h"
@@ -37,7 +38,6 @@ extern "C" {
                 // laps
 }  // extern "C"
 extern "C" {
-int IsCarRacing(int id);
 }
 
 

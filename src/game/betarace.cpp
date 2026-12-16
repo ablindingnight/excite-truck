@@ -11,6 +11,7 @@
 // and its listener bases' vtables, with their literals pooled behind those vtables (the original
 // .data layout). Inline callees defined after their caller are called, not inlined, in the original
 // (LoadOverlays -> Setup, Load -> Pickup ctor, DrawEffects -> Draw); those callers are compiled without inlining.
+#include "game/amaster.h"
 #include "game/race.h"
 #include "game/mem.h"
 #include "game/matrixutil.h"
@@ -796,7 +797,6 @@ class Body;
 
 extern "C" {
 CoinFrame CollectPickups(int player);
-int HasGreenFlagStarted(void);
 f32 ActSeqGetResetTime(void* obj);
 void StartActionSequenceWithRumble(void* obj, int forward, int b, V3* pos);
 void AwardBetaCar(int id, int kind, f32 v);
@@ -964,7 +964,7 @@ public:
     virtual int GetOverlayFlags(int p);
     virtual void OnCarHitVolume(RaceCarRec* race_car, int type, void* other);
     virtual void OnCarCrash(RaceCarRec* race_car);
-    virtual void OnCarContact(RaceCarRec* race_car, RaceCarRec* other_race_car, void* p, const f32* hit);
+    virtual void OnCarContact(RaceCarRec* race_car, RaceCarRec* other_race_car, const ValVec3* p, const ValVec3* hit);
     virtual void OnCarFinish(RaceCarRec* race_car, int i);
     virtual int HandleKey(int p, int key);
     virtual void DrawGround(void);
@@ -2977,8 +2977,8 @@ inline void BetaMaster::OnCarCrash(RaceCarRec* race_car) {
     }
 }
 
-inline void BetaMaster::OnCarContact(RaceCarRec* race_car, RaceCarRec* other_race_car, void* p, const f32* hit) {
-    f32 mag = PSVECMag((const Vec*)hit);
+inline void BetaMaster::OnCarContact(RaceCarRec* race_car, RaceCarRec* other_race_car, const ValVec3* p, const ValVec3* hit) {
+    f32 mag = PSVECMag(hit);
     int fa = 1;
     int fb = 1;
     if (race_car->car_type == kCarPlayer && other_race_car->car_type == kCarPlayer) {

@@ -6,6 +6,7 @@
 // cameras, dispatches on the camera modes, adds shake and rumble, writes pose and FOV into the state
 // packet and sets the sound listener.
 // Talks to: phystask (packet), camstate, camfov, physcam, namedcam, cscript, mixer.
+#include "game/amaster.h"
 #include "game/event.h"
 #include "game/aidriver.h"
 #include "game/interlude.h"
@@ -525,7 +526,6 @@ CamRec* GetCameraRec(int i) { return GetCameraRecord(i); }
 void SetSoundListener(const Listener& l, int i);
 int SelectJumpCam(int target, int idx);
 int GetJumpCamBlend(int target, f32* out);
-f32 GetCarRumbleLevel(int car);
 void UpdateCameraMode(CamRec* c, u8* own, int idx);
 void UpdateChaseCameraShake(CamRec* c, int idx);
 

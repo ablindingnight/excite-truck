@@ -2,6 +2,7 @@
 // "CollisionSoundMan": picks and plays crash and scrape sounds from contacts, from pooled sound slots,
 // and registers replay message handlers so they replay too.
 // Talks to: sound, physreplay, deity, carbody.
+#include "game/amaster.h"
 #include "game/mem.h"
 #include "game/physics.h"
 #include <revolution/MTX/vec.h>
@@ -79,7 +80,6 @@ typedef char SurfaceMessageSize[(sizeof(SurfaceMessage)==0x20)?1:-1];
 typedef char TrailEventSize[(sizeof(TrailEvent)==0x30)?1:-1];
 typedef char SoundMessageSize[(sizeof(SoundMessage)==0x14)?1:-1];
 void PhysReplayRecordMessage(int,const void*,int);
-void HandleCarContact(CarBody*,CarBody*,const RVec3*,const RVec3*);
 void NotifyDeityCarContact(CarBody*,CarBody*,const RVec3*,const RVec3*);
 int IsCollisionSoundRecent(CollisionSoundManager*,const CollShape*,const CollShape*);
 void PlayCollisionSound(CollisionSoundManager*,const RVec3*,CollShape*,CollShape*,int,float);

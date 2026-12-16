@@ -5,6 +5,7 @@
 // InitEfxSystems, LoadAllEffects, UpdateAllEfx and DrawAllEfx fan out to every effect subsystem in a
 // fixed order.
 // Talks to: partman, sparks, skid, fire, partemit, birds, stuntpart, world.
+#include "game/amaster.h"
 #include "game/stuntpart.h"
 
 // Address-only name kept private until the function has a proven role.
@@ -51,8 +52,6 @@ struct EfxShort {
 };
 
 extern "C" {
-void DrawArenaModels(void);
-void DrawArenaEffects(void);
 void DrawTutorial3D(void);
 void DrawBoostAreas(void);
 int GetWorldViewMode(int a);

@@ -1,3 +1,4 @@
+#include "game/amaster.h"
 #include "game/tunedash.h"
 #include "game/race.h"
 #include "game/mem.h"
@@ -106,7 +107,6 @@ void AwardsCarCollision(int car, int a, int b);
 void SetRaceState(int a);
 }  // extern "C"
 extern "C" {
-void StartGreenFlag(void);
 f32 CalculateTimeDifference(const IdealFollower* a, const IdealFollower* b);
 
 int GetCarIdByPlace(int place);
@@ -864,7 +864,6 @@ int CompareCarQualities(const s32* pa, const s32* pb) {
 }  // extern "C"
 
 extern "C" {
-f32 GetArenaIntroTime(void);
 f32 GetAiQualifyValue(s32 car);  // AI qualifying time
 int CompareCarQualities(const s32* pa, const s32* pb);
 

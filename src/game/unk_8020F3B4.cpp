@@ -1,3 +1,4 @@
+#include "game/amaster.h"
 #include "game/musicplr.h"
 #include <string.h>
 #include "game/common.h"
@@ -433,7 +434,6 @@ extern "C" void ShutdownTrackMusic(void) {
 }
 extern "C" {
 extern long IsReplayScreenActive__Fv(void);
-extern int IsArenaDone(void);
 extern unsigned char gTrackMusicSongCountChanged;
 extern unsigned char gTrackMusicRequestSuppressionEnabled;
 extern long gTrackMusicRequestWindowStartTime;

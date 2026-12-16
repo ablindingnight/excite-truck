@@ -3,6 +3,7 @@
 // icon), and the START/FINISH labels at the ends of the bars. Names are guesses apart from the
 // keys and the texture name.
 // The truck icon is mpov_car.tex. Talks to: mrender, dashhelper, texture, world, amaster.
+#include "game/amaster.h"
 #include "game/common.h"
 #include "game/vidsetup.h"
 #include "game/idealline.h"
@@ -23,7 +24,7 @@
 // CarInfo: game/carinfo.h; its draw state: game/carbody.h (0x2C8 = distance along this lap).
 extern "C" {
 void FormatAndPrintText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
-int IsCarRacing(int car);   // car is racing
+   // car is racing
 }
 
 s32 gSplitScreenCarTexture;  // car icon texture

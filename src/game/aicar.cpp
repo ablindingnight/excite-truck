@@ -4,6 +4,7 @@
 // The AIDriver object is 0x30C bytes. Names are guesses apart from the strings.
 // Run each tick by UpdateAiDrivers, which StepCarBodies (carbody.cpp) calls through UpdateAiDriversHook.
 // Talks to: idealline, proxer (nearby cars), aiobst, orbit (rubber-banding), deity, carbody.
+#include "game/amaster.h"
 #include "game/ground.h"
 #include <revolution/MTX/vec.h>
 #include "game/buildquery.h"
@@ -52,7 +53,6 @@ struct SkillEntry;
 SkillEntry* GetSkillEntry(int i);
 int IsOrbitActive(void);
 void AttachCarToLines(s32 car);
-int IsCarRacing(s32 car);
 f32 GetTimeToGreenFlag(void);
 void ResetLineFollowerPosition(s32 car_index);
 // Kept private until tutorial's TCar view shares CarBody's type.
@@ -61,7 +61,6 @@ void SetCarThrottle(CarBody* car, f32 throttle);
 void SetCarBrake(CarBody* car, f32 brake);
 f32 GetAiRaceSkill(s32 car);
 f32 GetOrbitSpeedFactor(s32 car);
-int IsArenaOver(void);
 s32 GetRacerCount(void);
 s32 GetCarIdByPlace(s32 i);
 struct NearCar;

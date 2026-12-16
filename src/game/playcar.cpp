@@ -6,6 +6,7 @@
 // PlayerDriver and an AI or park driver. PlayerDriver adds arcade assists and negates steering and roll in
 // mirror mode; its input always goes through a Recorder that stores each tick's input for replays.
 // Talks to: carbody, physdriver, aidriver, physics, amaster, options.
+#include "game/amaster.h"
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/playertires.h"
@@ -79,7 +80,6 @@ class RecorderIface;
 struct Recorder;
 
 extern "C" {
-int HasArenaFinishDelayElapsed(void);
 void SpotterUpdate(void);
 void fn_801B6664(HybridDriver* p);
 void SwitchActiveDriver(HybridDriver* driver, IDriver* next);
@@ -536,11 +536,9 @@ u8* GetRecorderPacket(Recorder* recorder);
 int QuantizeTo16Bits(f32 x, f32 lo, f32 hi);
 int ConvertRangeToByte(f32 x, f32 lo, f32 hi);
 int QuantizeTo4Bits(f32 x, f32 lo, f32 hi);
-int IsPlayerDrivingCar(s32 car);
 int IsPlayerActive(s32 car);
 int IsPositionOffRoad(RVec3* p);
 int IsChalListOpen(void);
-void RespawnArenaCar(s32 car);
 
 
 void HybridDriver::v48(void) {

@@ -6,6 +6,7 @@
 // draws it. The 25-entry screen-mode table (gGameModeTable, SetGameMode) is unrelated to the GameMode
 // race-rules class.
 // Talks to: world, physics, overlay, escape, awards, cammgr, voldash, tedash and the other debug dashes.
+#include "game/amaster.h"
 #include "game/achieve.h"
 
 // Address-only name kept private until the function has a proven role.
@@ -168,11 +169,6 @@ int TerrEditModeKey(int key);
 void TerrEditModeUpdate(void);
 void TerrEditModeEnter(void);
 void TerrEditModeLeave(void);
-void DrawArenaPage(void);
-int HandleArenaPageKey(int key);
-void UpdateArenaPage(void);
-void EnterArenaPage(void);
-void LeaveArenaPage(void);
 void DrawArtAnimViewer(void);
 int HandleArtTimingKey(int key);
 void Stub16ModeDraw(void);

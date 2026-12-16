@@ -6,6 +6,7 @@
 // Types include PCAR, ACAR, TRLR, STAT, BALL and OBST. UpdatePhysicsTick is the tick; PackPhysicsState
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
+#include "game/amaster.h"
 #include "game/aidriver.h"
 #include "game/carbody.h"
 #include "game/updlist.h"
@@ -68,7 +69,6 @@ void UpdatePopupPause(void);
 void UpdateHeightDeforms(void);
 void SetWorldMorphWeight(int i, f32 weight);
 void ProcessAlarmEvents(void);
-void UpdateArenaMaster(void);
 void UpdateActionSequencesAndRumble(void);
 void UpdateAICarStates(void);
 void UpdateProxer(void);
@@ -118,7 +118,6 @@ void InitializeRumbleSound(void);
 void InitAwards(void);
 void LoadPopupDefinitions(void);
 void CreateBoostManager(void);
-void LoadArenaMaster(void);
 void FinishTrackObjects(void);
 void LoadTrackSolution(void);
 void InitializeCornerPool(void);
@@ -164,7 +163,6 @@ void SetGameSolGroup(void*);  // Group* (physcol.cpp)
 void ResetAllMorphGroups(void);
 void ClearAlarmEvents(void);
 void SavePopupSeenFlags(void);
-void ResetMasterState(void);
 void ResetCollisionSounds(void);
 void ClearJumpCamStates(void);
 void ResetTreeHits(void);
@@ -185,7 +183,6 @@ void EndReplayPlayback(void);
 void ResumeAwards(void);
 void UpdateCameraTracking(void* car, int i);
 void FillDeityStatus(StatePacket* status);
-void FillArenaStatus(void* p);
 void SetPlayerLightning(void* race);
 void* CopySizedBuffer(void* dst, const void* src);
 }

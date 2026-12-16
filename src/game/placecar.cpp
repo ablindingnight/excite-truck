@@ -3,6 +3,7 @@
 // heading - by sampling the ground under three points around the car to get its up vector and building
 // its basis from that. Names are guesses apart from the message.
 // Talks to: idealline, ground, amaster, league, deity.
+#include "game/amaster.h"
 #include "game/aidriver.h"
 #include <string.h>
 #include "game/common.h"

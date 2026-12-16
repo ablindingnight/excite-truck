@@ -6,6 +6,7 @@
 // effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
+#include "game/amaster.h"
 #include "game/texture.h"
 #include "game/aidriver.h"
 #include "game/physics.h"
@@ -129,7 +130,6 @@ void SetSoundPlayerId(int i, int a);
 void DrawEfxSystems(int a);
 void DrawTrackObjects(void);
 void SetMorphWeight(int i, f32 v);
-BOOL IsArenaOver(void);
 void ReflectWaterForView(int view);
 void ResetCameraProjection(void);
 void ClearEventHandlers(void);
@@ -147,7 +147,6 @@ void DriverModelBegin(void);
 }  // extern "C"
 void WaitForTrackResources(void);
 extern "C" {
-void InitializeArenaMaster(RaceSetup* setup);
 void BeginRacingLines(void);
 void InitTrackObjects(RaceSetup* race);
 void OnWorldBegin(RaceSetup* s);
@@ -172,7 +171,6 @@ void FreeAllEfx(void);
 void OnWorldEnd(void);
 void FreeFabricManagers(void);
 void ShutdownTrackObjects(void);
-void ShutdownArenaMaster(void);
 void HeightfieldEnd(void);
 void EndRaceResults(void);
 void FreeCarInfo(void);

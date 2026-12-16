@@ -4,6 +4,7 @@
 // the shake prompt and the white-out flash with crashlyt.val. Names are guesses apart from the
 // strings.
 // Talks to: betarace and amaster (race rules), tutorial, sound, ovlayout, locale.
+#include "game/amaster.h"
 #include "game/updlist.h"
 #include "game/mem.h"
 #include "game/vidsetup.h"
@@ -42,7 +43,6 @@
 
 extern "C" {
 void AwardBetaCar(int id, int kind, f32 v);
-int IsCarRacing(int car);
 extern RaceCarRec* gCarBodies[8];
 }
 

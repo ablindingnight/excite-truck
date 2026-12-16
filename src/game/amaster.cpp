@@ -4,6 +4,7 @@
 // InitializeArenaMaster creates it by event type (ZoneMaster, BetaMaster, ring challenge, crush) or a
 // NullArenaMaster; the forwarders include HandleCarRespawn, ApplyDamageFactor and DrawArenaTimesPage.
 // Talks to: zone, betarace, ringchal, crushmaster, tutorial, deity, awards.
+#include "game/amaster.h"
 #include "game/gameloop.h"
 #include "game/mem.h"
 #include "game/playerlook.h"
@@ -151,7 +152,7 @@ void UpdateArenaMaster(void) {
 
 void GameMode::Update(void) {}
 
-void FillArenaStatus(int p) { gCurrentArenaMaster->FillStatus(p); }
+void FillArenaStatus(StatePacket* p) { gCurrentArenaMaster->FillStatus(p); }
 
 void DrawArenaOverlay(int player) { gCurrentArenaMaster->DrawOverlay(player); }
 
@@ -181,7 +182,7 @@ int IsCarRacing(int car) { return gCurrentArenaMaster->IsCarRacing(car) && !GetT
 
 int IsArenaDone(void) { return gCurrentArenaMaster->IsDone(); }
 
-void HandleCarContact(int car, int other_car, int contact, int hit) { gCurrentArenaMaster->OnCarContact((RaceCarRec*)car, (RaceCarRec*)other_car, (void*)contact, (const f32*)hit); }
+void HandleCarContact(CarBody* car, CarBody* other_car, const ValVec3* contact, const ValVec3* hit) { gCurrentArenaMaster->OnCarContact((RaceCarRec*)car, (RaceCarRec*)other_car, contact, hit); }
 
 void NotifyCarsCollided(int a, int b) { gCurrentArenaMaster->Collide(a, b); }
 

@@ -7,6 +7,7 @@
 // ZoneHud and ZoneMaster live in an anonymous namespace and ZoneMaster's virtuals from Update on are inline:
 // CodeWarrior emits them at the end of the unit after the ZoneSubTask/ZoneMaster vtables, with their
 // literals pooled behind them (the original .data layout; see betarace.cpp).
+#include "game/amaster.h"
 #include "game/mem.h"
 #include <stdio.h>
 #include <string.h>
@@ -605,7 +606,7 @@ struct Wrap {
 };
 
 
-extern "C" int HasGreenFlagStarted(void);  // amaster.cpp: nonzero while the race is running
+  // amaster.cpp: nonzero while the race is running
 
 extern "C" Gate* FindGateBefore(ZoneLevel* level_data, f32 path_distance);
 extern "C" u32 GetZoneLevelColor(u32 i);

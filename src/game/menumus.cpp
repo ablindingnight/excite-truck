@@ -3,6 +3,7 @@
 // and the master volume fade. Names are guesses apart from the file names.
 // The pre-race song is "mus_prerace.sng".
 // Talks to: sound, unk_8020F3B4 (track music choices), loading, world.
+#include "game/amaster.h"
 #include "game/common.h"
 #include "game/res.h"
 #include "game/replay.h"
@@ -27,7 +28,7 @@ u8 HasTrackMusic(void);
 
 }  // extern "C"
 extern "C" {
-int IsArenaDone(void);   // race over
+   // race over
 void LoadSoundPackage(const char* package);
 }
 

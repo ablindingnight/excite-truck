@@ -3,6 +3,7 @@
 // thresholds in stunts.val / stuntdef.val, award points and drive the HUD's stunt pop-up. Names are guesses
 // apart from the strings.
 // Talks to: amaster and betarace (scoring), awards, tutorial, sound, locale.
+#include "game/amaster.h"
 #include "game/achieve.h"
 #include "game/mem.h"
 #include "game/physics.h"
@@ -57,7 +58,6 @@ void RecordAwardStat(u32 type, int car, f32 v);  // awards.cpp
 // Parenthesize (NearZero)(x) to call the function without expanding the macro.
 extern "C++" int NearZero(f32 x);
 int IsCarFinished(int id);
-int IsCarRacing(int id);
 int TutorialAllowsStunts(void);
 }
 

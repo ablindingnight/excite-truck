@@ -8,6 +8,7 @@
 // CodeWarrior emits an inline function right after the first function that references it (in
 // reverse order of first reference), and defers the rest to the end of the unit; the order of the
 // definitions below follows from that.
+#include "game/amaster.h"
 #include "game/loading.h"
 #include "game/interlude.h"
 #include "game/mem.h"
@@ -81,9 +82,7 @@ struct RetryFlags {
 extern "C" {
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
 int GetViewTargetCar(int player);
-int IsCarRacing(int index);
 int GetViewCar(int player);
-u32 GetArenaOverlayFlags(int player);
 extern u8 lbl_8055F024;
 void fn_80230DA0(void);
 int GetViewCount(void);
@@ -97,16 +96,11 @@ extern "C" {
 void DrawPlayerDashRows(int player);
 void FlushDashDrawing(void);
 void DrawPlayerNameBox(const char* text, int unk);
-int HasArenaPreRace(void);
-int HasArenaPostRace(void);
 void ShowMessageText(const char* text, int player);
-int DrawArenaIntro(int player);
 void UpdateDashHelper(void);
 void SetScreenViewports(int numPlayers);
-void DrawArenaOverlay(int player);
 
 void DrawAwards(void);
-int DrawArenaTimesPage(void);
 void PlayDashSounds(void);
 void PlayNextSound(void);
 int IsAwardRecordAnimationDone(void);
@@ -145,9 +139,6 @@ extern "C" {
 f32 GetDashScreenRight(void);
 f32 GetScreenBottom(void);
 void DrawContinueBackground(f32 x, f32 y, f32 scale);
-void DrawArenaReplayOverlay(int player);
-int DrawArenaPreRace(void);
-int DrawArenaPostRace(void);
 int HasEarnedGrade(void);
 }
 
