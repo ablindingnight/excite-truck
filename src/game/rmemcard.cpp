@@ -6,6 +6,7 @@
 // Talks to: mcsys (format), kernel, bg, locale, res.
 #include <string.h>
 #include "game/common.h"
+#include "game/mcdialog.h"
 #include "game/res.h"
 #include "game/rmemcard.h"
 #include "game/unk_80127398.h"
@@ -20,7 +21,6 @@
 #include <revolution/NAND/NANDOpenClose.h>
 #include <revolution/NAND/nand.h>
 
-
 extern "C" {
 void RegisterResetCallback(int (*cb)(int, int), const char* name);
 void RegisterBackgroundTask(void (*cb)(void), const char* name);
@@ -34,28 +34,6 @@ s32 NANDCreateAsync(const char* path, u8 perm, u8 attr, void (*cb)(s32, void*), 
 
 void* operator new[](size_t size, const char* name);
 void operator delete[](void* p);
-
-struct DialogButton {
-    const char* label;  // offset 0x0
-    s32 result;         // offset 0x4
-};
-
-struct Dialog {
-    const char* id;       // offset 0x0
-    const char* text;     // offset 0x4
-    const char* lyt;      // offset 0x8
-    s32 aC;               // offset 0xC
-    s32 a10;              // offset 0x10
-    s32 count;            // offset 0x14
-    DialogButton btn[4];  // offset 0x18
-};
-
-class DialogHost {
-public:
-    virtual void Open(void);           // 0x8
-    virtual void Close(void);          // 0xC
-    virtual int Run(Dialog* d);        // 0x10
-};
 
 // One asynchronous file write.
 // Writer::state: one NAND file write (create, open, write, close). Each NAND_START names the next
@@ -272,7 +250,7 @@ const char* gMemcardSavingText[] = {
     0,
 };
 
-Dialog gMemcardDialogs[8] = {
+McDialogCfg gMemcardDialogs[8] = {
     {"", "NAND:NOSAVING", "mc_savefile.lyt", 0, 0, 2, {{"NAND:YES", 1}, {"NAND:CANCEL", 0}}},
     {"", "NAND:CORRUPTED", 0, 0, 0, 2, {{"NAND:CONTINUE_NOLOAD", 0}, {"NAND:DELETE_FILE", 1}}},
     {"", "NAND:SYS_INSSPACE", 0, 0, 0, 2, {{"NAND:CONTINUE_NOSAVE", 0}, {"NAND:RETURN_TO_MENU", 1}}},
@@ -284,7 +262,7 @@ Dialog gMemcardDialogs[8] = {
 };
 
 u8* gMemcardAsyncBuffer;       // async buffer
-DialogHost* gNandDialogHost;
+IMcDialog* gNandDialogHost;
 u8 gNandDialogHostOpen;
 s32 gNandDialogDepth;       // dialog nesting
 const char* g_filename;  // file name
@@ -313,12 +291,12 @@ void CloseNandDialogHost(void) {
     gNandDialogHostOpen = 0;
 }
 
-int RunTranslatedNandDialog(const Dialog* dialog) {
-    Dialog translated_dialog = *dialog;
+int RunTranslatedNandDialog(const McDialogCfg* dialog) {
+    McDialogCfg translated_dialog = *dialog;
     translated_dialog.text = GetLocalizedString(translated_dialog.text);
     for (int i = 0; i < 4; i++) {
-        if (dialog->btn[i].label) {
-            translated_dialog.btn[i].label = GetLocalizedString(dialog->btn[i].label);
+        if (dialog->entries[i].title) {
+            translated_dialog.entries[i].title = GetLocalizedString(dialog->entries[i].title);
         }
     }
     return gNandDialogHost->Run(&translated_dialog);
@@ -494,7 +472,7 @@ void EndMemoryCardOperation(void) {
     gMemcardAsyncBuffer = 0;
 }
 
-void SetNandDialogHost(DialogHost* h) { gNandDialogHost = h; }
+void SetNandDialogHost(IMcDialog* h) { gNandDialogHost = h; }
 
 int IsMemCardPresent(void) { return 1; }
 
@@ -565,7 +543,6 @@ int ReadMemoryCardFile(const char* name, void* dst, s32 size) {
     }
     return 1;
 }
-
 
 inline void ProcessSaveTask(void) { gMemcardSaveTask.Update(); }
 
@@ -656,5 +633,3 @@ void MemCardSetOutOfRoomCallback(int (*callback)(void)) {}
 void MemCardSetCorruptSettingsCallback(void (*callback)(void)) {}
 
 }  // extern "C"
-
-

@@ -7,6 +7,7 @@
 // Talks to: gtext, gart, uidraw, image, res, kernel.
 #include <string.h>
 #include "game/common.h"
+#include "game/mcdialog.h"
 #include "game/gtext.h"
 #include "game/image.h"
 #include "game/uidraw.h"
@@ -29,13 +30,9 @@
 #include <math.h>
 #include "game/keycode.h"
 
-
-
-
 extern "C" {
 void UpdateUIPulse(int a);
 void gTextDraw(const char* text, GTextFont* font, f32 x, f32 y);
-
 
 int ReadKey(void);  // key
 int IsKeyWaiting(void);
@@ -87,33 +84,11 @@ struct McMsg {
     f32 frac;           // offset 0x8
 };
 
-// One dialog choice: its title and text.
-struct McChoice {
-    const char* title;  // offset 0x0
-    const char* text;   // offset 0x4
-};
-
 // A dialog: title, message, layout (0 = "mc_dialog.lyt"), the selection check, the default choice and the
 // choices.
-struct McDialogCfg {
-    const char* title;     // offset 0x0
-    const char* text;      // offset 0x4
-    const char* layout;    // offset 0x8
-    int (*check)(u8* p);   // offset 0xC
-    s32 select;            // offset 0x10
-    s32 count;             // offset 0x14
-    McChoice entries[1];   // offset 0x18
-};
 
 // The fallback background ("*uibig.res/backsplt.img") with its two fonts.
 // Four shared dialog slots. The all-pure base table is zero-filled.
-class IMcDialog {  /* Class name unproven */
-public:
-    virtual void Open(void) = 0;
-    virtual void Close(void) = 0;
-    virtual int Setup(const McDialogCfg* cfg) = 0;
-    virtual void ShowMsg(const McMsg* msg) = 0;
-};
 
 namespace {
 class MemCardDialogBg : public IMcDialog {
@@ -127,7 +102,7 @@ public:
     }
     virtual void Open(void);
     virtual void Close(void);
-    virtual int Setup(const McDialogCfg* cfg);
+    virtual int Run(const McDialogCfg* cfg);
     virtual void ShowMsg(const McMsg* message);
     virtual ~MemCardDialogBg(void) {}
 
@@ -151,7 +126,7 @@ public:
     }
     virtual void Open(void);
     virtual void Close(void);
-    virtual int Setup(const McDialogCfg* cfg);
+    virtual int Run(const McDialogCfg* cfg);
     virtual void ShowMsg(const McMsg* message);
     virtual ~MemCardDialogMgr(void);
 
@@ -165,11 +140,9 @@ public:
 
 }  // namespace
 
-
 void operator delete(void* p);
 
 extern "C" {
-void SetNandDialogHost(MemCardDialogMgr* dialog);  // sets the active memory card dialog
 }
 
 static MemCardDialogMgr gMemCardDialogs;
@@ -354,7 +327,7 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
                 break;
             case kKeyEnter:
                 PlayUISound(2);
-                return (int)cfg->entries[sel].text;
+                return (int)cfg->entries[sel].result;
             }
         }
         int (*check)(u8* p) = cfg->check;
@@ -370,12 +343,11 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
 
 #pragma push
 #pragma opt_lifetimes off  /* Pragma unproven: helps but not exact (PRAGMA_AUDIT_2026-11-15) */
-inline int MemCardDialogBg::Setup(const McDialogCfg* cfg) {
+inline int MemCardDialogBg::Run(const McDialogCfg* cfg) {
     int choiceIndex;
     return RunChoices(this, cfg, choiceIndex);
 }
 #pragma pop
-
 
 /* Helper name unproven */
 static inline void DrawDialog(MemCardDialogBg* bg, const McMsg* message, char*& p, int& n, f32& y, f32& frac) {
@@ -519,9 +491,9 @@ inline void MemCardDialogMgr::ShowMsg(const McMsg* message) {
 // Runs a memory card choice dialog (up to four options) on the layout, or on the plain background.
 
 // cfg is a pointer to const (retail loads through it float above the stores to this->cfg and the choice copies).
-inline int MemCardDialogMgr::Setup(const McDialogCfg* cfg) {
+inline int MemCardDialogMgr::Run(const McDialogCfg* cfg) {
     if (!layout) {
-        return bg.Setup(cfg);
+        return bg.Run(cfg);
     }
     this->cfg = cfg;
     McChoice choices[4];
@@ -531,7 +503,7 @@ inline int MemCardDialogMgr::Setup(const McDialogCfg* cfg) {
     }
     for (; i < 4; i++) {
         choices[i].title = 0;
-        choices[i].text = 0;
+        choices[i].result = 0;
     }
     McChoiceState state;
     if (cfg->layout) {
@@ -542,13 +514,13 @@ inline int MemCardDialogMgr::Setup(const McDialogCfg* cfg) {
         MenuItem(SetupMemCardMenuItems),
         MenuItem("#title", cfg->title, CaptionContext(strlen(cfg->title))),
         MenuItem("#msg", cfg->text, CaptionContext(strlen(cfg->text))),
-        MenuItem("#option_1", 0, 0, (int)choices[0].text, 0),
+        MenuItem("#option_1", 0, 0, (int)choices[0].result, 0),
         MenuItem("#option_1", choices[0].title),
-        MenuItem("#option_2", 0, 0, (int)choices[1].text, 0),
+        MenuItem("#option_2", 0, 0, (int)choices[1].result, 0),
         MenuItem("#option_2", choices[1].title),
-        MenuItem("#option_3", 0, 0, (int)choices[2].text, 0),
+        MenuItem("#option_3", 0, 0, (int)choices[2].result, 0),
         MenuItem("#option_3", choices[2].title),
-        MenuItem("#option_4", 0, 0, (int)choices[3].text, 0),
+        MenuItem("#option_4", 0, 0, (int)choices[3].result, 0),
         MenuItem("#option_4", choices[3].title),
         sMenuEnd,
     };
