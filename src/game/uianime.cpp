@@ -66,14 +66,7 @@ struct UiSpecial {
     f32 start;      // offset 0x30
 };
 
-class UiAnimBase {
-public:
-    virtual ~UiAnimBase(void) {}
-    virtual f32 Length(void) = 0;
-    virtual void Apply(f32 t) = 0;
-};
-
-class UiAnimList : public UiAnimBase {
+class UiAnimList {
 public:
     UiAnimList(ValueTable* t, const char* key);
     virtual ~UiAnimList(void);
@@ -85,7 +78,7 @@ public:
     f32 len;        // offset 0xC
 };
 
-class UiSpecialList : public UiAnimBase {
+class UiSpecialList {
 public:
     UiSpecialList(ValueTable* t);
     virtual ~UiSpecialList(void);
