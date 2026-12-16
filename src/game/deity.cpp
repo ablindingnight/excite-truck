@@ -48,14 +48,14 @@ void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void
 class DAI {
 public:
     virtual ~DAI(void);
-    virtual int v0C(void* a, void* b, int c, void* d, void* e);
-    virtual int v10(void* a, void* b, int c, void* d, void* e);
-    virtual int v14(int a, int b);
-    virtual void v18(int a, int b, int c, int d);
-    virtual void v1C(void);
+    virtual int v0C(void* pos, void* speed, int car, s32* ai, s32* flags);
+    virtual int v10(void* pos, void* speed, int car, s32* ai, s32* flags);
+    virtual int v14(int car, s32 ai);
+    virtual void v18(int a, int b, const RVec3* point, const RVec3* vector);
+    virtual int v1C(int x);  // Zone returns its argument. No call through gDeityAI is known.
     virtual void v20(void);
-    virtual int v24(void);
-    virtual int v28(void* a, int b, int c, int d);
+    virtual void v24(void);
+    virtual int v28(CarPlace* out, int car, s32 ai, int mode);
 };
 
 struct Crossing {
@@ -66,15 +66,6 @@ struct Crossing {
 struct CrossQueue {
     Crossing e[8];  // offset 0x0
     s32 n;          // offset 0x40
-};
-
-struct TeleportInfo {
-    u8 pad0[0x18];
-    ValVec3 dir;   // offset 0x18
-    ValVec3 pos;   // offset 0x24
-    ValVec3 vel;   // offset 0x30
-    s32 a3C;       // offset 0x3C
-    s16 a40;       // offset 0x40
 };
 
 BoundSet* gBadTeleportBounds;  // bad-teleport regions
@@ -100,7 +91,7 @@ CrossQueue gCrossingQueue;
 s32 gCarsByPlace[8];  // cars by place
 
 extern "C" {
-void PlaceCarAtLinePos(TeleportInfo* t, ILPos* at, f32 a);
+void PlaceCarAtLinePos(CarPlace* placement, const ILPos* line_pos, f32 side);
 int GetGroundHeightAndNormal(const f32* pos, f32* h, f32* outN, s32* outTri, int (*filter)(s32));
 void MarkCarPlacementTime(DCar* car);
 void RestoreCarDamage(DCar* car);
@@ -108,7 +99,6 @@ void SetCarLink(DCar* car, int mode);
   // physics.cpp: the race seed
 DAI* CreateSubTaskManager(int a);
 
-int GetMasterRespawn(int car, TeleportInfo* t, int a);
 int IsMovingBackward(IdealFollower* f, void* p, f32 k);
 void OnDeityCarUpdate(int car, f32 t);
 void RecordFinishPlace(int car, int place);
@@ -141,23 +131,23 @@ int IsTeleportSpotBlocked(const V2* pos, const V2* dir) {
     return 0;
 }
 
-void GetTeleportSpot(TeleportInfo* t, const ILPos* at) {
+void GetTeleportSpot(CarPlace* t, const ILPos* at) {
     ILPos p = *at;
     while (IsTeleportSpotBlocked(&p.seg->pos, &p.seg->dir)) {
         p.seg = p.seg->next;
     }
     PlaceCarAtLinePos(t, &p, 0.0f);
-    t->a3C = 0;
-    TScale(&t->vel, &t->dir, Mph(60.0f));
-    ValVec3 v = t->pos;
+    t->line_start_point = 0;
+    TScale(&t->vel, &t->place.rot.z, Mph(60.0f));
+    ValVec3 v = t->place.pos;
     if (gBridgeTeleportBounds && IsPointInBoundSet(gBridgeTeleportBounds, v.x, v.z)) {
         v.y += 200.0f;
         f32 h;
         if (GetGroundHeightAndNormal(&v.x, &h, 0, 0, 0)) {
-            t->pos.y = 0.6286f + h;
+            t->place.pos.y = 0.6286f + h;
         }
     }
-    t->pos.y += Ft(25.0f);
+    t->place.pos.y += Ft(25.0f);
     t->vel.y = -0.5f * 9.81f;
 }
 
@@ -215,7 +205,7 @@ inline void DeityCar::CountCrossing(IdealPoint* from, IdealPoint* to) {  /* Name
     }
 }
 
-void TeleportDeityCar(DeityCar* c, TeleportInfo* t) {
+void TeleportDeityCar(DeityCar* c, CarPlace* t) {
     IdealPoint* from = c->Ideal()->il.seg;
     c->Car()->Teleport(t);
     MarkCarPlacementTime(c->Car());
@@ -268,8 +258,8 @@ ILPos GetSafeLinePlace(LineFollower* follower) {
 
 void TeleportCarToTrack(int car_index) {
     DeityCar* c = &gDeityProxyList[car_index];
-    TeleportInfo teleport;
-    teleport.a40 = -1;
+    Respawn teleport;
+    teleport.surface_flags = -1;
     bool isPlayer = c->Car()->type == 'PCAR';
     if (isPlayer) {
         AttachCarToLines(car_index);
@@ -366,8 +356,8 @@ void TeleportCarNearPlace(int car_index, s32 place) {
     if (quick) {
         RestoreCarDamage(car);
     } else {
-        TeleportInfo t;
-        t.a40 = -1;
+        CarPlace t;
+        t.surface_flags = -1;
         GetTeleportSpot(&t, &p);
         TeleportDeityCar(c, &t);
     }
@@ -1103,9 +1093,9 @@ f32 GetTimeToGreenFlag(void) {  // until the "green flag!" message, not gGreenFl
 
 s32 GetLeaderLap(void) { return gLeaderLap; }
 
-void NotifyDeityCarContact(DCar* a, DCar* b, int c, int d) {
+void NotifyDeityCarContact(DCar* a, DCar* b, const RVec3* point, const RVec3* vector) {
     if (gDeityAI) {
-        gDeityAI->v18(a->car_index, b->car_index, c, d);
+        gDeityAI->v18(a->car_index, b->car_index, point, vector);
     }
 }
 

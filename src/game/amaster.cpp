@@ -19,7 +19,6 @@
 #include "game/gamedb.h"
 #include "game/eventtype.h"
 
-class CSubTaskMgr;  // existing factory implementation type in subtask.cpp
 
 extern "C" {
 void InitTutorial(void);
@@ -31,7 +30,6 @@ f32 GetTutorialTime(void);
 int HandleTutorialKey(int a, int b);
 int GetTutorialTaskState(void);
 int IsTutorialDone(int car);
-int QueryTutorialTask(int a, int b, int c);
 int IsTutorialTaskActive(void);
 void CareerAdjustDamage(int car, PlayerLook* look);
 int AwardsCarCollision(int a, int b, int c);
@@ -187,11 +185,11 @@ void HandleCarContact(int car, int other_car, int contact, int hit) { gCurrentAr
 
 void NotifyCarsCollided(int a, int b) { gCurrentArenaMaster->Collide(a, b); }
 
-int HandleCarRespawn(int a, int b, int c) {
-    if (QueryTutorialTask(a, b, c)) {
+int HandleCarRespawn(Respawn* out, int car, int mode) {
+    if (QueryTutorialTask(out, car, mode)) {
         return 1;
     }
-    return gCurrentArenaMaster->GetStartPosition((Respawn*)a, b, c);
+    return gCurrentArenaMaster->GetStartPosition(out, car, mode);
 }
 
 void RespawnArenaCar(int car) { gCurrentArenaMaster->RespawnCar(car); }
@@ -250,7 +248,7 @@ int HasArenaPostRace(void) { return gCurrentArenaMaster->HasPostRace(); }
 
 int HasArenaPreRace(void) { return gCurrentArenaMaster->HasPreRace(); }
 
-int GetMasterRespawn(int a, int b, int c) { return gCurrentArenaMaster->GetRespawn(a, (Respawn*)b, c); }
+int GetMasterRespawn(int car, Respawn* out, int mode) { return gCurrentArenaMaster->GetRespawn(car, out, mode); }
 
 f32 GetCarRumbleLevel(int i) { return gCarRumbleLevels[i]; }
 
@@ -294,4 +292,4 @@ void GameMode::RespawnCarNearPlace(int car_index, int place) { TeleportCarNearPl
 
 void GameMode::FillDefaultResults(RaceStandings* results) { InitializeDeitySnapshot(results); }
 
-void* GameMode::CreateSubTaskMgr(void) { return CreateSubTaskManager(0); }
+CSubTaskMgr* GameMode::CreateSubTaskMgr(void) { return CreateSubTaskManager(0); }

@@ -280,7 +280,7 @@ public:
     virtual int DrawClosure(int view) const;
     virtual int CanContinue(void) const;
     virtual int HandleKey(int p, int key);
-    virtual void* CreateDeityTaskMgr(void);
+    virtual CSubTaskMgr* CreateDeityTaskMgr(void);
     void DrawKills(int car) const;
     int AliveAI(void) const {
         int n = 0;
@@ -518,7 +518,7 @@ int CalculateKillRating(int killer, int victim) {
 
 }  // extern "C"
 
-void* CrushMaster::CreateDeityTaskMgr(void) {
+CSubTaskMgr* CrushMaster::CreateDeityTaskMgr(void) {
     return new ("subtaskmgr") CrushSubTaskMgr(this);
 }
 

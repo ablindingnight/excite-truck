@@ -640,7 +640,7 @@ public:
     virtual void LockResults(void);
     virtual void UnlockResults(void);
     virtual int GetOverlayFlags(int p);
-    virtual void* CreateDeityTaskMgr(void);
+    virtual CSubTaskMgr* CreateDeityTaskMgr(void);
     virtual int GetStartPosition(Respawn* respawn, int idx, int c);
     virtual void RespawnCar(int car);
     virtual void RespawnCarNearPlace(int car, int b);
@@ -2298,7 +2298,7 @@ inline void ZoneMaster::UnlockResults(void) { results_locked = 0; }
 
 inline int ZoneMaster::GetOverlayFlags(int p) { return 0x1008; }
 
-inline void* ZoneMaster::CreateDeityTaskMgr(void) { return CreateZoneSubTask(); }
+inline CSubTaskMgr* ZoneMaster::CreateDeityTaskMgr(void) { return CreateZoneSubTask(); }
 
 inline int ZoneMaster::GetStartPosition(Respawn* respawn, int idx, int c) {
     LineFollower it;

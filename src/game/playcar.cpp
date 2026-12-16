@@ -1059,15 +1059,15 @@ void PlayerDriver::vf48(void) {
     f32 az;
     RVec3 w;
     f32 lim;
-    f32 ib;
+    f32 targetSpeed;
     RVec3 u;
     int hold;
     f32 yaw;
     UpdatePlayerAutoReverse(this);
     f32 fwd;
-    f32 ia[2];
+    V2 target;
     lbl_8055E51C = PSVECMag((const Vec*)fn_8018AE5C(body));
-    f32 ic;
+    s32 flags;
     car = body;
     f32 rough;
     fwd = PSVECDotProduct(&car->vel, &car->mtx.rot.z);
@@ -1361,10 +1361,10 @@ void PlayerDriver::vf48(void) {
     jolt.x = 0.0f;
     jolt.y = 0.0f;
     jolt.z = 0.0f;
-    ia[0] = 0.0f;
-    ia[1] = 0.0f;
-    ib = 0.0f;
-    body->src->v28(ia, &ib, (s32*)&ic);
+    target.x = 0.0f;
+    target.y = 0.0f;
+    targetSpeed = 0.0f;
+    body->src->v28(&target, &targetSpeed, &flags);
 }
 
 

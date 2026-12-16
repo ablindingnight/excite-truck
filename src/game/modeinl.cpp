@@ -161,7 +161,7 @@ int GameMode::DrawIntro(int p) { return 0; }
 
 void GameMode::DrawReplayOverlay(int p) {}
 
-void* GameMode::CreateDeityTaskMgr(void) { return 0; }
+CSubTaskMgr* GameMode::CreateDeityTaskMgr(void) { return 0; }
 
 }  // extern "C"
 

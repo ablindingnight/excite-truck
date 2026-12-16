@@ -981,7 +981,7 @@ public:
     virtual f32 GetIntroTime(void);
     virtual void FillResults(RaceStandings* results);
     virtual int IsDone(void) const;
-    virtual void* CreateDeityTaskMgr(void);
+    virtual CSubTaskMgr* CreateDeityTaskMgr(void);
     virtual int UsesStuckTimer(void);
     virtual void RespawnCarNearPlace(int car_index, int place);
     virtual void DrawModels(void);
@@ -3472,7 +3472,6 @@ extern RaceCarRec* gCarBodies[];  // race cars
 
 extern "C" {
 int GetRacerCount(void);
-void* CreateChallengeSubTaskMgr(void);
 void TeleportCarNearPlace(int car_index, int b);
 void DrawPickups(void);
 }
@@ -3494,8 +3493,8 @@ inline int BetaMaster::IsDone(void) const {
     return r;
 }
 
-inline void* BetaMaster::CreateDeityTaskMgr(void) {
-    void* p = CreateChallengeSubTaskMgr();
+inline CSubTaskMgr* BetaMaster::CreateDeityTaskMgr(void) {
+    CSubTaskMgr* p = CreateChallengeSubTaskMgr();
     if (p) {
         return p;
     }

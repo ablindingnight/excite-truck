@@ -11,6 +11,7 @@
 
 struct RaceCarRec;
 class IDriver;
+class CSubTaskMgr;
 struct PlayerLook;
 struct RaceStandings;
 extern "C" int HasGreenFlagStarted(void);
@@ -80,7 +81,7 @@ public:
     virtual int UsesStuckTimer(void) { return 1; }
     virtual int CheckCarStuck(int car, u8* out) { return 0; }
     virtual int UsesDefaultResults(void) { return 0; }
-    virtual void* CreateDeityTaskMgr(void);
+    virtual CSubTaskMgr* CreateDeityTaskMgr(void);
     virtual IDriver* CreateDriver(void);  // the mode's AI driver (aidriver.cpp; GameMode's returns 0)
     virtual int vfF0(void) { return 0; }
     virtual void Load(void) {}
@@ -88,9 +89,10 @@ public:
     virtual void UnloadOverlays(void) {}
 
     void FillDefaultResults(RaceStandings* results);
-    void* CreateSubTaskMgr(void);
+    CSubTaskMgr* CreateSubTaskMgr(void);
 };
 
 extern "C" GameMode* GetGameMode(void);
+extern "C" CSubTaskMgr* CreateChallengeSubTaskMgr(void);
 
 #endif

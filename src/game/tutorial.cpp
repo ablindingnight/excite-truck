@@ -907,9 +907,9 @@ int IsTutorialDone(void) {
     return 0;
 }
 
-int QueryTutorialTask(int a, int b, int c) {
+int QueryTutorialTask(Respawn* out, int car, int mode) {
     if (gCurrentTutorialTask) {
-        return gCurrentTutorialTask->Query((void*)a, b, c);
+        return gCurrentTutorialTask->Query(out, car, mode);
     }
     return 0;
 }

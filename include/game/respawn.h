@@ -22,4 +22,8 @@ struct Respawn : CarPlace {
     ValueNode* ai_settings;  // offset 0x4C: the car's own AI values, or 0
 };
 
+extern "C" int HandleCarRespawn(Respawn* out, int car, int mode);
+extern "C" int QueryTutorialTask(Respawn* out, int car, int mode);
+extern "C" int GetMasterRespawn(int car, Respawn* out, int mode);
+
 #endif
