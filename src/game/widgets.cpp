@@ -1785,7 +1785,7 @@ ResourcePrefix::~ResourcePrefix(void) {
  ReleaseGTextFont(resource);
 }
 void ResourcePrefix::Draw(int x, int y, int, unsigned int) {
- float screen_x,screen_y;CalculateScreenPosition(&screen_x,&screen_y,x,y);float zero=(0.0f);PrintfGText(resource,-1,9,"%s",screen_x,screen_y,zero,text);
+ float screen_x,screen_y;CalculateScreenPosition(&screen_x,&screen_y,x,y);float zero=(0.0f);PrintfGText(resource,-1,9,screen_x,screen_y,zero,"%s",text);
 }
 void ResourcePrefix::Rect(int first, int second, int* left, int* top, int* right, int* bottom) {
  *left=first;*top=second;*right=first+(int)CalculateTextWidth(resource,text,(1.0f));*bottom=first+GetGTextFontHeight(resource);

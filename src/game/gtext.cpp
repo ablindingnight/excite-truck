@@ -848,36 +848,36 @@ void DrawTextScaled1(const char* text, GTextFont* font, u32 color, int align, f3
     }
 }
 
-void PrintfGText(GTextFont* font, u32 color, int align, const char* fmt, f32 x, f32 y, f32 z, ...) {
+void PrintfGText(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z, const char* fmt, ...) {
     char buf[128];
     va_list ap;
-    va_start(ap, z);
+    va_start(ap, fmt);
     vsprintf(buf, fmt, ap);
     DrawTextScaled1(buf, font, color, align, x, y, z);
 }
 
-void PrintFormattedText(GTextFont* font, u32 color, int align, const char* fmt, f32 x, f32 y, f32 z, f32 scale, f32 xs, ...) {
+void PrintFormattedText(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z, f32 scale, f32 xs, const char* fmt, ...) {
     char buf[128];
     va_list ap;
-    va_start(ap, xs);
+    va_start(ap, fmt);
     vsprintf(buf, fmt, ap);
     DrawColoredText(buf, font, x, y, color, align, scale, z, xs);
 }
 
-// PROVISIONAL-GTEXT-CROSSCLASS-SOURCE-ORDER: register-class sequences and last fixed vararg unchanged; original order unproven.
-void PrintfGTextXform(GTextFont* font, f32 x, f32 y, f32 z, u32 color, int align, const ValMatrix* xform, const char* fmt,
-                 f32 scale, f32 xs, ...) {
+// The caller proves that x, y, z come before the color, and the color before the scale. The rest of the order is open.
+void PrintfGTextXform(GTextFont* font, f32 x, f32 y, f32 z, u32 color, int align, const ValMatrix* xform, f32 scale, f32 xs,
+                      const char* fmt, ...) {
     char buf[128];
     va_list ap;
-    va_start(ap, xs);
+    va_start(ap, fmt);
     vsprintf(buf, fmt, ap);
     DrawGTextXform(buf, font, color, align, xform, x, y, scale, z, xs);
 }
 
-void DrawOutlinedTextF(GTextFont* font, u32 color, int align, const char* fmt, f32 x, f32 y, f32 z, f32 scale, f32 xs, ...) {
+void DrawOutlinedTextF(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z, f32 scale, f32 xs, const char* fmt, ...) {
     char buf[128];
     va_list ap;
-    va_start(ap, xs);
+    va_start(ap, fmt);
     vsprintf(buf, fmt, ap);
     DrawTextWithOutline(buf, font, color, align, x, y, scale, z, xs);
 }

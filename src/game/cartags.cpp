@@ -34,7 +34,7 @@ void TransformWorldToScreen(const ValVec3* p, ValVec3* out);
 int IsScreenPointVisible(ValVec3* p, f32 margin);
 ValMatrix* GetCameraPose(int view);
 const char* FormatIntegerWithSuffix(int place, char* buf);
-void DrawOutlinedTextF(GTextFont* font, u32 color, int flags, const char* fmt, f32 x, f32 y, f32 z, f32 scale, f32 alpha, ...);
+void DrawOutlinedTextF(GTextFont* font, u32 color, int flags, f32 x, f32 y, f32 z, f32 scale, f32 alpha, const char* fmt, ...);
 TagReg* FindCarRegEntry(s32 id);
 int IsRegUserActive(TagReg* r);
 s32 GetRegUserSlot(TagReg* r);
@@ -143,7 +143,7 @@ void DrawCarPlaceTags(void) {
             if (IsScreenPointVisible(&scr, 0.0f)) {
                 char buf[8];
                 u32 color = AlphaRGB(LerpRange(nearDist, farDist, 1.0f, 0.0f, distance_sq), 0xFFFFFF);
-                DrawOutlinedTextF(gCarTagFont, color, 0x44, "%s", scr.x, scr.y, 0.0f, 0.42000002f, 1.0f,
+                DrawOutlinedTextF(gCarTagFont, color, 0x44, scr.x, scr.y, 0.0f, 0.42000002f, 1.0f, "%s",
                             FormatIntegerWithSuffix(car_info->params.place, buf));
             }
         }

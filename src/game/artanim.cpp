@@ -125,9 +125,8 @@ struct ArtList : DynamicSimpleArray<ArtAnimEntry> {
 
 
 extern "C" {
-// PROVISIONAL-GTEXT-CROSSCLASS-SOURCE-ORDER: actual callee whole-equal; original relative class order unproven.
-void PrintfGTextXform(GTextFont* font, f32 x, f32 y, f32 z, u32 color, u32 justify, const ValMatrix* xform, const char* fmt, f32 scale,
-                 f32 xs, ...);
+void PrintfGTextXform(GTextFont* font, f32 x, f32 y, f32 z, u32 color, u32 justify, const ValMatrix* xform, f32 scale, f32 xs,
+                      const char* fmt, ...);
 void DrawUITextF(int x, int y, u32 color, const char* fmt, ...);
 }
 
@@ -608,8 +607,8 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
                     int text_alpha = ClampByte(Round(av));
                     PrintfGTextXform(e->fontHandle, 0.0f, 0.0f, 0.0f,
                                 ARGB(text_alpha, text_color >> 16, text_color >> 8, text_color),
-                                e->text.justify, &m, "%s", elem_scale * (parent_scale * (scale.x * e->text.scale)), 1.0f,
-                                e->text.text);
+                                e->text.justify, &m, elem_scale * (parent_scale * (scale.x * e->text.scale)), 1.0f,
+                                "%s", e->text.text);
                 }
                 break;
             }

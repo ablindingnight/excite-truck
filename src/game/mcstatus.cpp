@@ -202,9 +202,9 @@ static inline void DrawAccept(MemCardDialogBg* bg, f32 x, f32 y) {
     const char* label = "Accept";
     if (bg->image2) {
         DrawImageFrame(bg->image2, 0, 4.0f + (x + 0.5f * CalculateTextWidth(bg->font2, label, 1.0f)), 3.0f + y, 0.0f);
-        PrintFormattedText(bg->font2, 0xFFFFFFFF, 9, "%s", x, y, 0.0f, 0.5f, 1.0f, label);
+        PrintFormattedText(bg->font2, 0xFFFFFFFF, 9, x, y, 0.0f, 0.5f, 1.0f, "%s", label);
     } else {
-        PrintFormattedText(bg->font2, 0xFFFFFFFF, 0xC, "%s - Accept", x, y, 0.0f, 0.5f, 1.0f, "A");
+        PrintFormattedText(bg->font2, 0xFFFFFFFF, 0xC, x, y, 0.0f, 0.5f, 1.0f, "%s - Accept", "A");
     }
 }
 

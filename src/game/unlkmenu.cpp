@@ -95,7 +95,7 @@ public:
                 frame = 3;
             }
             DrawImageFrame(image, frame, lockX, lockY, 0.0f);
-            PrintFormattedText(font, -1, 10, "%d Pts", ptsX, ptsY, 0.0f, ptsScale, 1.0f, u->points);
+            PrintFormattedText(font, -1, 10, ptsX, ptsY, 0.0f, ptsScale, 1.0f, "%d Pts", u->points);
             DrawColoredText(buf, font, textX, textY, -1, 9, ptsScale, 0.0f, 1.0f);
             rowY -= 33.0f;
         }

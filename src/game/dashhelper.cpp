@@ -859,8 +859,8 @@ void DrawCenteredTextWithBackground(const char* text) {
         DrawSpriteWithSize(gDashFontArt, 0, bx, by, 0.0f, 0.0f);
         DrawSpriteWithSize(gDashFontArt, 1, bx + w0, by, 0.0f, 0.0f);
     }
-    PrintFormattedText(gDashFont, 0xFF000000, 12, "%s", 2.0f + x, y - 2.0f, 0.0f, scale, 1.0f, text);
-    PrintFormattedText(gDashFont, -1, 12, "%s", x, y, 0.0f, scale, 1.0f, text);
+    PrintFormattedText(gDashFont, 0xFF000000, 12, 2.0f + x, y - 2.0f, 0.0f, scale, 1.0f, "%s", text);
+    PrintFormattedText(gDashFont, -1, 12, x, y, 0.0f, scale, 1.0f, "%s", text);
 }
 
 void DrawCenteredText(const char* text) {
@@ -876,8 +876,8 @@ void DrawCenteredText(const char* text) {
         DrawSpriteWithSize(gDashFontArt, 2, 7.0f + (bx + w), by, 0.0f, 0.0f);
     }
     f32 ty = 2.0f + y;
-    PrintFormattedText(gDashFont2, 0xFF000000, 0x14, "%s", 1.0f + x, ty - 1.0f, 0.0f, scale, 1.0f, text);
-    PrintFormattedText(gDashFont2, -1, 0x14, "%s", x, ty, 0.0f, scale, 1.0f, text);
+    PrintFormattedText(gDashFont2, 0xFF000000, 0x14, 1.0f + x, ty - 1.0f, 0.0f, scale, 1.0f, "%s", text);
+    PrintFormattedText(gDashFont2, -1, 0x14, x, ty, 0.0f, scale, 1.0f, "%s", text);
 }
 
 void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...) {
@@ -918,7 +918,7 @@ void DrawFormattedTextElement(u32 color, int flags, const char* fmt, f32 scale, 
         if (strlen(buf) >= 0x200) {
             GamePanic("dashhelper: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
-        PrintFormattedText(gDashDigitFont, color, flags, "%s", x, y, 0.0f, scale, 1.0f, buf);
+        PrintFormattedText(gDashDigitFont, color, flags, x, y, 0.0f, scale, 1.0f, "%s", buf);
     }
 }
 
