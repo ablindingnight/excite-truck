@@ -49,9 +49,6 @@ const ValMatrix* GetCarExhaustFrame(EfxInfo* model, int exhaust_index);
 EfxInfo* GetEffectInfo(s32 i);
 void SpawnLargeFireSmoke(const ValVec3* p, const ValVec3* v);
 void SpawnSmallFireSmoke(const ValVec3* p, const ValVec3* v);
-void EndTexturedDraw(void);
-int BeginStripDraw(int n);
-void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
 void EndStripDraw(void);
 f32 SwapTexLodBias(f32 lod);
 }

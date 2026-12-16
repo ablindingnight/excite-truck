@@ -133,7 +133,6 @@ void SetScratchOwner(const char* name);
 void ClearScratchOwner(void);
 void CopyFromScratchBuffer(void* buf);
 void CopyToScratchBuffer(void* buf);
-void BeginTexturedDraw(s32 tex);
 int TestPointVisibility(const ValVec3* center, u8* visible, f32* depth, f32 radius);
 s32 GetTexturePriority(s32 id);
 s32 GetTexturePriority2(s32 id);

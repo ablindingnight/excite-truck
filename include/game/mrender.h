@@ -50,6 +50,10 @@ void DrawLetterboxBars(int bars);
 void End2DDraw(void);
 f32 GetWidescreenScale(void);
 
+int BeginShadowAlphaDraw(int color);
+void BeginTexturedDraw(int tex);
+void CopyScreenTexture(void);
+
 #ifdef __cplusplus
 }
 #endif

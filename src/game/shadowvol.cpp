@@ -17,8 +17,6 @@
 #include <math.h>
 
 extern "C" {
-int BeginShadowAlphaDraw(u32 color);
-void CopyScreenTexture(void);
 void SetModelMirrored(int flag);
 }
 

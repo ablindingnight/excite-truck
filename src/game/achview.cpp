@@ -1,6 +1,7 @@
 // Achievements viewer (0x80259148-0x8025C028): the trophy cabinet ("trophy", "cnt1".."cnt3",
 // "MenuDoAchievementsViewer: bad return value %d ...") with its camera orbit and trophy spin
 // helpers. Names are guesses apart from the strings.
+#include "game/mrender.h"
 #include "game/mem.h"
 #include "game/uiobjs.h"
 #include <revolution/MTX/vec.h>
@@ -636,7 +637,6 @@ extern "C" {
 f32 SquareFloat(f32 x);
 void NormalizeVec3(ValVec3* v);
 void CalculateVectorCrossProduct(ValVec3* out, const ValVec3* a, const ValVec3* b);
-const ValMatrix* GetCameraMatrix(void);
 inline void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
 inline f32 TrophyDotProduct(const ValVec3* a, const ValVec3* b);
 inline void smooth_trophy_view_direction(Mat3* rot, ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);

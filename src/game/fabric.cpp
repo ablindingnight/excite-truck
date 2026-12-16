@@ -166,10 +166,7 @@ int DecodeBase64String(u8* out, s32 size, const char* text);
 void GetWindVelocity(PVec* out);
 void GetWind(PVec* dir, f32* strength);
 f32 SwapTexLodBias(f32 lod);
-int BeginStripDraw(int n);
-void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int cont);
 void EndStripDraw(void);
-void EndTexturedDraw(void);
 int IsMListPieceVisible(void* ctx, s32 id);
 void AddMListObject(void* scene, TrackInst* inst);
 

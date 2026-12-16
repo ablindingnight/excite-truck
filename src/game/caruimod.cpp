@@ -420,8 +420,6 @@ void DrawUIGround(void);
 f32 GetModelRadius(s32 model);
 void ClearTextureRemaps(void);
 f32 GetCameraFovAngle(void);
-int BeginShadowAlphaDraw(u32 a);
-void CopyScreenTexture(void);
 }
 
 
