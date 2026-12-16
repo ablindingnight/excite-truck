@@ -41,8 +41,7 @@ typedef V2 ValPoint;
 typedef Mat3 MatRows;
 
 // The game's 0x30 pose: the rotation (a Mat3: three rows), then the origin. A whole pose copies as 9 words then 3, a
-// pose passed by value as 12 straight words, and a Mat3 alone a row at a time. Mat() is the rotation through a same-type
-// cast: gx (two MulVecT calls) and namedcam need it (retail evidence, spelling unproven). Everywhere else write .rot.
+// pose passed by value as 12 straight words, and a Mat3 alone a row at a time.
 struct ValMatrix {
     ValMatrix(void) {}
     // The x row. Name unproven; aiobst's gap search calls it.
@@ -54,7 +53,6 @@ struct ValMatrix {
         rot.Identity();
         pos.Set(0.0f, 0.0f, 0.0f);
     }
-    Mat3& Mat(void) { return *(Mat3*)&rot; }
 };
 
 // A node inside a .val table (an entry's key/value pairs).

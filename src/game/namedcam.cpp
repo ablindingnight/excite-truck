@@ -384,9 +384,6 @@ int GetNamedCameraPose(const char* name, ValMatrix* out, f32* fov) {
     return 0;
 }
 
-// Camera for slot `slot` in the chase modes: behind and above the car, swinging round with the
-// transition and pitched by the car's climb, blended from the slot's camera; the tips camera once the
-// race is over.
 // Moves a camera by a step along its own axes. Helper name unproven.
 static inline void MoveCamLocal(ValMatrix* cam, const CamVec3* step) {
     CamVec3 offset;
@@ -414,8 +411,8 @@ static inline void DropBehind(CamRec* camera, int slot, ValMatrix* frame) {
     CamVec3* vel = &camera->car->vel;
     f32 pitch = vel->y / MaxF(1.0f, PSVECMag(vel));
     if (camera->car->airborne == 0 && vel->y < 0.0f) {
-        f32 k = MaxF(MinF(1.0f, InvLerp(pitch, 0.0f, -(camera->carFrame.pos.y - GetGroundHeightNoHint(camera->carFrame.pos.x, camera->carFrame.pos.z)) / vel->y)), 0.0f);
-        pitch = Lerp(1.25f, 0.25f, k);
+        pitch = LerpRange(pitch, 0.0f, 1.25f, 0.25f,
+                          -(camera->carFrame.pos.y - GetGroundHeightNoHint(camera->carFrame.pos.x, camera->carFrame.pos.z)) / vel->y);
     }
     f32 s = gNamedCamPitch[slot];
     s = Lerp(s, pitch, 0.1f);
@@ -423,6 +420,9 @@ static inline void DropBehind(CamRec* camera, int slot, ValMatrix* frame) {
     frame->pos.y += 0.65f * (8.0f * s);
 }
 
+// Camera for slot `slot` in the chase modes: behind and above the car, swinging round with the
+// transition and pitched by the car's climb, blended from the slot's camera; the tips camera once the
+// race is over.
 void CalculateNamedCameraBlend(CamRec* camera, int slot) {
     ValMatrix blend;
     ValMatrix frame;
