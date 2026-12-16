@@ -3,6 +3,7 @@
 // reverse, braking...), defaults and per-controller resets, and the ControlsTable menu that shows them.
 // Main functions: ShowControlsMenu, InitDrivingOptions, ResetControls.
 // Talks to: options, inputbind, ident, uiapi, widgets, physdriver.
+#include "game/options.h"
 #include "game/mem.h"
 #include <string.h>
 #include "game/binding.h"
@@ -110,8 +111,8 @@ extern const char* gNothingText;
 extern ControlsTable* gControlsTable;
 extern const char* gControllerConfigNames[];
 
-void SetOptionBooleanValue(ControlValueTableHandle, const char*, int);
-void SyncOptionBool(ControlValueTableHandle, const char*, u8*);
+
+
 void ResetControls(int, int, int);
 void FillControlsTable(ControlsTable*);
 void UnhighlightControlsRow(ControlsTable*, int);
@@ -122,7 +123,7 @@ int GetControlCount(void*);
 int GetControllerConfig(void);
 void SetControllerConfig(int value);
 
-void SetOrSyncOptionBool(ControlValueTableHandle object, const char* key, int value, int write);
+void SetOrSyncOptionBool(ControlValueTableHandle object, const char* key, bool value, int write);
 
 // Snapshot/restore controller assignments, bounded by the saved controller count.
 void SaveControllerAssignments(void);
@@ -266,7 +267,7 @@ extern "C" void SetControllerConfig(int value) { gControllerConfig = value; }
 extern "C" void InitDrivingOptions(void) {
     for (int i = 0; i < 5; i++) {
         ControlValueTableHandle table = i < 4 ? i + 12 : 16;
-        u8 autoShifting = 1, stabilityHelp = 1, brakingHelp = 0, hardcore = 0, draftMeter = 1;
+        bool autoShifting = 1, stabilityHelp = 1, brakingHelp = 0, hardcore = 0, draftMeter = 1;
         SyncOptionBool(table, "auto_shifting", &autoShifting);
         SyncOptionBool(table, "arc_stability_help", &stabilityHelp);
         SyncOptionBool(table, "arcade_braking_help", &brakingHelp);
@@ -328,8 +329,8 @@ extern "C" void ResetAllControls(void) {
 // Explicit retention scaffolding; no historical body identity asserted.
 void MenuDoAdvanceCareerControls(void) { DebugPrint("MenuDoAdvanceCareerControls: Shouldn't this function do something?"); }
 
-extern "C" void SetOrSyncOptionBool(ControlValueTableHandle object, const char* key, int value, int write) {
-    u8 byteDefault = value;
+extern "C" void SetOrSyncOptionBool(ControlValueTableHandle object, const char* key, bool value, int write) {
+    bool byteDefault = value;
     if (write) SetOptionBooleanValue(object, key, value);
     else SyncOptionBool(object, key, &byteDefault);
 }
