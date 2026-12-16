@@ -3,6 +3,8 @@
 // Names are guesses apart from the value keys and messages.
 // Talks to: gmat, xlobj, objplace, tree, faninfo, mrender.
 #include "game/xlobj.h"
+
+struct UMat;
 #include "game/terrpick.h"
 #include "game/preload.h"
 #include "game/swlmap.h"
@@ -81,7 +83,6 @@ void ResolveSkagGrids(SetPlacer* o);
 void LoadUmat(void);
 void FreeUMats(void);
 void LoadUMats(void);
-UMat* GetUMat(int a);
 void LoadLayerWeightMaps(void);
 void ReleaseLayerWeightTextures(void);
 u32 GetLayerWeight(short x, short z, int layer);  // layer weight (lweight.cpp; defined there returning u8)

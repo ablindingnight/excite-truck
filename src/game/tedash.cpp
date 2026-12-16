@@ -1,4 +1,6 @@
 #include "game/terrpick.h"
+
+struct UMat;
 #include "game/faninfo.h"
 #include "game/cammgr.h"
 // Terrain editor dashboard (0x802B5B18-0x802B8E50): the debug overlay ("tedash.val") for painting the
@@ -109,7 +111,6 @@ struct Cmd2 {
 };
 
 extern "C" {
-UMat* GetUMat(s32 i);
 void ExtractTweakersFromLayer(FixedSimpleArray<ObjItem, 16>* list, u8** clump, SetPlacer* objs, s32 layer);
 s32 GetGroundObjectLayerCount(SetPlacer* objs);
 void UpdateSetPlacer(SetPlacer* objs);
