@@ -5,6 +5,7 @@
 // events are posted; knocked-over trees are moved below the world and restored on reset. Names are guesses
 // apart from the strings.
 // Talks to: tree, trackobj, phystask, actseq, random.
+#include "game/faninfo.h"
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -29,7 +30,7 @@ s32 AllocObjectHandles(int count);
 
 extern "C" {
 void ApplyEulerAngles(RMat33* out, const RVec3* axis);  // rotation from axis * angle
-void SetTreeShadowOn(ValMatrix* tree, int a);
+
 }
 
 

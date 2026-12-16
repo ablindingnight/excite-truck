@@ -40,4 +40,6 @@ extern "C" void ComputeFanCellMaterial(short x, short z, int size);
 
 extern "C" void SetFanCellTreeFade(FanCell* fan_cell, s16 lod, f32 blend);
 
+extern "C" void SetTreeShadowOn(ValMatrix* m, u8 on);
+
 #endif
