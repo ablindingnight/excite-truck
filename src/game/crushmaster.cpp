@@ -227,6 +227,10 @@ class CrushMaster;
 
 // Where an AI truck is headed.
 struct CrushTarget {
+    void PickTarget(int car, f32 base, f32 max_angle, f32 min_angle);
+    void PickSide(int i);
+    void Retarget(int i);
+
     u8 b0;        // offset 0x0
     u8 pad1[0xF];
     s32 f10;      // offset 0x10
@@ -1158,7 +1162,7 @@ void BreakOffDetachedParts(RaceCarRec* car);
 
 
 
-static inline void PickTarget(CrushTarget* t, int car, f32 base, f32 max_angle, f32 min_angle) {
+inline void CrushTarget::PickTarget(int car, f32 base, f32 max_angle, f32 min_angle) {
     f32 dur = 10.0f;
     f32 speed = base;
     f32 dist = 220.0f;
@@ -1197,10 +1201,10 @@ static inline void PickTarget(CrushTarget* t, int car, f32 base, f32 max_angle, 
         dist = 0.9f * dist;
         dist = MAX(dist, 40.0f);
     } while (tries-- > 0);
-    t->x = tgt.x;
-    t->y = tgt.y;
-    t->speed = speed;
-    t->until = dur + gPhysicsTime;
+    x = tgt.x;
+    y = tgt.y;
+    this->speed = speed;
+    until = dur + gPhysicsTime;
 }
 
 inline int CrushSubTaskMgr::GetDriveTarget(V2* pos, f32* speed, int car, int d, u32* flags) {
@@ -1223,8 +1227,8 @@ inline int CrushSubTaskMgr::vf10(V2* pos, f32* speed, int car, int d, u32* flags
     return 1;
 }
 
-// Helper name unproven: picks the left or right angle range for this car.
-static inline void PickSide(CrushTarget* t, int i) {
+// Name unproven: picks the left or right angle range for this car.
+inline void CrushTarget::PickSide(int i) {
     f32 a0;
     f32 a1;
     if (GetCarStartSlot(i) & 1) {
@@ -1234,13 +1238,13 @@ static inline void PickSide(CrushTarget* t, int i) {
         a0 = 0.0f;
         a1 = 20.0f;
     }
-    PickTarget(t, i, CalculateSpeedInterpolation(gPhysicsTime), a1, a0);
+    PickTarget(i, CalculateSpeedInterpolation(gPhysicsTime), a1, a0);
 }
 
 inline void CrushSubTaskMgr::Reset(void) {
     int i;
     for (i = 0; i < nCars; i++) {
-        PickSide(&targets[i], i);
+        targets[i].PickSide(i);
         targets[i].b0 = 0;
         targets[i].f10 = -1;
     }
@@ -1252,20 +1256,20 @@ static inline f32 RadSq(void) {
     return r * r;
 }
 
-static inline void Retarget(CrushTarget* t, int i) {
+inline void CrushTarget::Retarget(int i) {
     V2 here;
     RaceCarRec* rec = GetRaceCarRec(i);
     here.x = rec->mtx.pos.x;
     here.y = rec->mtx.pos.z;
     if (IsCrushPositionClear(here)) {
         f32 now = gPhysicsTime;
-        PickTarget(t, i, CalculateSpeedInterpolation(now), 20.0f, -20.0f);
+        PickTarget(i, CalculateSpeedInterpolation(now), 20.0f, -20.0f);
     } else {
         V2 p = FindClearCrushSpot(&here, 10, 5.0f, 5.0f);
-        t->x = p.x;
-        t->y = p.y;
-        t->speed = Mph(40.0f);
-        t->until = 5.0f + gPhysicsTime;
+        x = p.x;
+        y = p.y;
+        speed = Mph(40.0f);
+        until = 5.0f + gPhysicsTime;
     }
 }
 
@@ -1280,7 +1284,7 @@ inline void CrushSubTaskMgr::Update(void) {
             pos.y = rec->mtx.pos.z;
             V2C d(pos.x - t->x, pos.y - t->y);
             if (d.x * d.x + d.y * d.y < RadSq() || gPhysicsTime > t->until) {
-                Retarget(t, i);
+                t->Retarget(i);
             }
         }
     }
