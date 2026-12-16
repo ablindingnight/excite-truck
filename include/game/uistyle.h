@@ -22,4 +22,20 @@ void DrawStyledText(int style,int x,int y,int depth,int width,int height,const c
 
 extern "C" void DrawStyledLabel(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 unused,const char* text,u32 frame,u8 initialShadow);
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void CalculateTextBounds(int style, const char* text, f32 x, f32 y, f32* outLeft, f32* outTop, f32* outRight, f32* outBottom);
+void CalculateTextCursorPosition(int style, const char* text, int n, int* outX, int* outY);
+void ConvertTextRect(int style, const char* text, int x, int y, int* a, int* b, int* c, int* d);
+int GetUIStyleFlags(int i);
+void ReleaseUIStyleRecord(int i);
+int AllocUIStyle(const UIStyleInputFields* input);
+int CalculateStyleTextHeight(int style, const char* text);
+int CalculateStyleTextWidth(int style, const char* text);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

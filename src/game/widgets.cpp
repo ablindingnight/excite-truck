@@ -90,7 +90,6 @@ void AnimateWidgetFadeOut(UIWidget* self,float duration);
 
 
 void DrawStyledTextWithEffects(int,int,int,const char*,u32);
-void ConvertTextRect(int,const char*,int,int,int*,int*,int*,int*);
 void UpdateWidgetBounds(UILabel* self);
 
 // Window completion takes a signed result; callback contexts remain opaque.
@@ -201,7 +200,6 @@ void UpdateUIPulse(int);
 
 #include "game/uistyle.h"
 extern "C" {
-int AllocUIStyle(const UIStyleInputFields*);void ReleaseUIStyleRecord(int);
 }
 
 
@@ -215,7 +213,7 @@ static inline void SetListViewport(ObservedListViewport* view,int position){
 }
 static inline void SetListViewportValue(int position,ObservedListViewport* view){SetListViewport(view,position);}
 extern "C" {
-int CalculateStyleTextHeight(int,const char*);void UpdateListSelection(ListBox*);
+void UpdateListSelection(ListBox*);
 
 void UpdateListSelection(ListBox* self);
 }
@@ -311,14 +309,14 @@ inline float ModelFitBoundsNew::RadiusNew() const {
 
 extern "C" {
 
-int GetStyleMargin(int,int,int);float GetStyledTextWidth(int,const char*);int GetUIStyleFlags(int);
+int GetStyleMargin(int,int,int);float GetStyledTextWidth(int,const char*);
 }
 
 
 extern "C" {
 
 void SetCanvasClip(void*,int,int,int,int);void DrawClippedImageH(ObservedClipPrefix*,gArtSet*,int,int,int,int);
-void CalculateTextCursorPosition(int,const char*,int,int*,int*);void DrawCanvasLine(int,int,int,int,int);void ResetCanvasClip(void*);
+void DrawCanvasLine(int,int,int,int,int);void ResetCanvasClip(void*);
 int FindNearestCharacterIndex(int,const char*,int,int);extern const u32 gColorYellow;
 }
 
@@ -410,7 +408,6 @@ typedef UIContext FullDrawStatePrefix;
 typedef char DrawContextSize60_Normal392[sizeof(FullDrawStatePrefix)==60?1:-1];
 
 extern "C" {
-int CalculateStyleTextWidth(int,const char*);
 }
 
 extern "C" {

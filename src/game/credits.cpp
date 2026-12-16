@@ -273,8 +273,6 @@ static inline void CreditDrawFireGroupObservedNew(CreditFontGroupFields* self) {
 }
 extern "C" {
 
-void CalculateTextBounds(int,const char*,f32,f32,f32*,f32*,f32*,f32*);
-int GetUIStyleFlags(int);
 
 void SpawnCreditsFire(f32,f32);
 

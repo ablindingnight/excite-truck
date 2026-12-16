@@ -80,7 +80,6 @@ const char* gNullLayoutName = "__null";
 extern "C" void ShowOkDialogWithPoll(const char* title, const char* message, int (*poll)(int*));
 extern "C" int ShowYesNoDialog(const char* title, const char* message, int (*poll)(int*), int defaultNo);
 extern "C" s32 IsSoundActive(void);
-extern "C" void ConvertTextRect(int, const char*, int, int, int*, int*, int*, int*);
 extern "C" int gUISoundVoiceIndex;
 
 extern "C" s32 (*gUIDialogPoll)(s32 *);

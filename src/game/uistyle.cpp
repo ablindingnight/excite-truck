@@ -47,7 +47,6 @@ extern UIStyleNameFields gUIStyleNames[27];
 
 void FreeUIStyles(void);
 void InitUIStyle(UIStyleRecordFields*,const UIStyleInputFields*);
-void ReleaseUIStyleRecord(int);
 UIStyleRecordFields* GetUIStyle(int);
 f32 GetStyleTextScale(UIStyleRecordFields*);
 
@@ -78,11 +77,9 @@ void LoadInputFieldStyles(void);
 
 
 
-void CalculateTextCursorPosition(int,const char*,int,int*,int*);
 
 
 
-void CalculateTextBounds(int,const char*,f32,f32,f32*,f32*,f32*,f32*);
 
 
 
@@ -135,8 +132,6 @@ int IsImgFileName(const char* name);
 int IsArtFileName(const char* name);
 u32 FixLowColorAlpha(u32 color);
 void SetUIStyle(int i,const UIStyleInputFields* input);
-int AllocUIStyle(const UIStyleInputFields* input);
-int GetUIStyleFlags(int i);
 f32 GetStyledTextWidth(int i,const char* text);
 int GetStyleMargin(int i,int axis,int mode);
 int CountCharacterOccurrences(const signed char* text,signed char value);
@@ -146,20 +141,14 @@ UIStyleRecordFields* GetUIStyle(int i);
 f32 GetStyleTextScale(UIStyleRecordFields* style);
 int LookupStyleValue(const char* name);
 void InitUIStyles(void);
-void ReleaseUIStyleRecord(int i);
 void InitUIStyle(UIStyleRecordFields* style,const UIStyleInputFields* input);
 u32 ParseUIStyleColor(const char* text);
 int FindNearestCharacterIndex(int style,const char* text,int targetX,int targetY);
-void ConvertTextRect(int style,const char* text,int x,int y,int* a,int* b,int* c,int* d);
-void CalculateTextCursorPosition(int style,const char* text,int n,int* outX,int* outY);
 void CalculateScreenPositionF(f32* px,f32* py,f32 x,f32 y);
 u32 BlendStyleARGB(u32 a,u32 b,f32 t);
-int CalculateStyleTextWidth(int style,const char* text);
 void DrawStyledTextWithEffects(int style,int x,int y,const char* text,u32 frame);
-int CalculateStyleTextHeight(int style,const char* text);
 void ParseUIStyleColors(u32* out,ValueNode* node);
 void LoadInputFieldStyles(void);
-void CalculateTextBounds(int style,const char* text,f32 x,f32 y,f32* outLeft,f32* outTop,f32* outRight,f32* outBottom);
 
 void InitUIStyles(void) {
     memset(&gDefaultUIStyle,0,sizeof(gDefaultUIStyle));
