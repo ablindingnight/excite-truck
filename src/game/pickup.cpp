@@ -38,6 +38,7 @@ extern "C" {
 
 
 #include "game/bound.h"
+#include "game/vec3_inl.h"
 
 extern "C" {
 }
@@ -586,22 +587,6 @@ inline void PickupObjMan::UpdateGroups(void) {
 void UpdatePickups(void) { gPickupObjManager->UpdateGroups(); }
 
 
-static inline void RotVec(f32* out, const f32* m, const f32* in) {
-    f32 x = Dot3(in[0], m[0], in[1], m[1], in[2], m[2]);
-    f32 y = Dot3(in[0], m[3], in[1], m[4], in[2], m[5]);
-    f32 z = Dot3(in[0], m[6], in[1], m[7], in[2], m[8]);
-    out[0] = x;
-    out[1] = y;
-    out[2] = z;
-}
-
-/* Helper name unproven: out = a - b. */
-static inline void SubVec(f32* out, const f32* a, const f32* b) {
-    out[0] = a[0] - b[0];
-    out[1] = a[1] - b[1];
-    out[2] = a[2] - b[2];
-}
-
 PickupCounts CollectPickups(int player) {
     PickupCounts res;
     RaceCarRec* rec;
@@ -623,16 +608,15 @@ PickupCounts CollectPickups(int player) {
         hi.y = 0.0f;
         car = rec->nAdded > 0 ? (SphereGroup*)rec->sub[0] : 0;
         if (car) {
-            f32 l[3];
+            ValVec3 l;
             BoxShape* dims;
-            SubVec(l, &gPickupTracks[player].pos.x, &rec->mtx.pos.x);
-            RotVec(l, &rec->mtx.rot.x.x, l);
+            InverseTransformPoint(&l, gPickupTracks[player].pos, &rec->mtx);
             dims = (BoxShape*)car->child;
-            f32 x = l[0];
+            f32 x = l.x;
             lo.x = MinF(x, 0.0f) - 1.1f * dims->HalfX();
-            lo.y = MinF(l[2], 0.0f) - 1.1f * dims->HalfZ();
-            hi.x = MaxF(l[0], 0.0f) + 1.1f * dims->HalfX();
-            hi.y = MaxF(l[2], 0.0f) + 1.1f * dims->HalfZ();
+            lo.y = MinF(l.z, 0.0f) - 1.1f * dims->HalfZ();
+            hi.x = MaxF(l.x, 0.0f) + 1.1f * dims->HalfX();
+            hi.y = MaxF(l.z, 0.0f) + 1.1f * dims->HalfZ();
             const f32 len = dims->half.z;
             const f32 wid = dims->half.x;
             const f32 lengthSquared = len * len;
@@ -655,12 +639,11 @@ PickupCounts CollectPickups(int player) {
                     for (int j = 0; j < g->count; j++) {
                         if (gPickupObjManager->GroupPickup(i, j)->Live()) {
                             Pickup* pickup = gPickupObjManager->GroupPickup(i, j);
-                            f32 l[3];
+                            ValVec3 l;
                             f32 rad;
-                            SubVec(l, &pickup->pos.x, &rec->mtx.pos.x);
-                            RotVec(l, &rec->mtx.rot.x.x, l);
+                            InverseTransformPoint(&l, pickup->pos, &rec->mtx);
                             rad = pickup->type ? pickup->type->radius : 0.0f;
-                            if (l[0] + rad > lo.x && l[0] - rad < hi.x && l[2] + rad > lo.y && l[2] - rad < hi.y) {
+                            if (l.x + rad > lo.x && l.x - rad < hi.x && l.z + rad > lo.y && l.z - rad < hi.y) {
                                 pickup->taken = 1;
                                 res.n[pickup->type ? pickup->type->type : 6]++;
                                 break;
