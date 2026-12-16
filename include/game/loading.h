@@ -5,4 +5,14 @@
 
 BOOL IsLoadingActive(void);
 
+void GetTipsCamera(ValMatrix* out, f32* out_fov);
+void DrawLoadingFull(void);
+void DrawLoadingTextOnly(void);
+BOOL IsLoadingDone(void);
+BOOL IsLoadingFading(void);
+BOOL IsLoading(void);
+void LoadTipsSequence(void);
+int LoadingDraw(void);
+void LoadingFadeOut(void);
+
 #endif

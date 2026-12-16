@@ -1,3 +1,4 @@
+#include "game/loading.h"
 #include "game/mem.h"
 #include "game/partsys.h"
 // Precipitation (0x802A4A50-0x802A7BD8, users of the "weather" table): rain and snow particle
@@ -137,7 +138,6 @@ public:
     f32 alpha;        // offset 0x3C
 };
 
-int IsLoading(void);
 
 extern "C" {
 void RegisterEfxCallback(void (*cb)(const DropHit* hits, int n));

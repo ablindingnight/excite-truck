@@ -3,6 +3,7 @@
 // Written partly against raw field offsets (the camera record layout is in game/camrec.h). Names are
 // guesses apart from the strings.
 // Talks to: cammgr, camframe, phystask, loading, ground.
+#include "game/loading.h"
 #include "game/cammgr.h"
 #include "game/quat.h"
 #include "game/physics.h"
@@ -236,7 +237,6 @@ void ActivateNamedCamera(const char* name, int mode) {
 }  // extern "C"
 
 // loading.cpp's tips camera.
-void GetTipsCamera(ValMatrix* out, f32* fov);
 
 extern "C" {
 int IsArenaOver(void);

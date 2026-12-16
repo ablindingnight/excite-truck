@@ -202,7 +202,6 @@ void CloseTrackMusicMenu(void);
 void DrawRaceOverlay(void);
 int HandleRaceOverlayKey(int key);
 void DrawClearDashMode(void);
-int IsLoadingDone(void);
 void LoadingUpdate(void);
 void AchievementsClearRace(void);
 void AchievementsCommitRace(void);

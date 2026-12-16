@@ -17,7 +17,6 @@
 #include "game/sound.h"
 #include "game/mathutil.h"
 
-BOOL IsLoadingFading(void);
 
 extern "C" {
 void SetTrackMusicVolume(f32 volume);

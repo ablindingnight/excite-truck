@@ -1,5 +1,6 @@
 // Loading screen state (0x802445FC-0x8024497C): the menu state shown while a race loads; it fades
 // the music and the screen over its duration. Names are guesses apart from the layout name.
+#include "game/loading.h"
 #include "game/common.h"
 #include "game/uidraw.h"
 #include "game/res.h"
@@ -17,8 +18,6 @@ void LoadingBegin(const EventInfo* info, long difficulty);
 void LoadingStop3(void);
 void LoadingFinish(void);
 void LoadingNop(void);
-void DrawLoadingFull(void);
-void DrawLoadingTextOnly(void);
 
 
 // A menu state; most slots are empty defaults.

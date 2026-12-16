@@ -3,6 +3,7 @@
 // pop-ups and results screen, and the save-slot progress through the tutorial events. Names are guesses
 // apart from the strings.
 // Talks to: amaster (race rules), stunts, physics, ovlayout, dashhelper, eve, ident.
+#include "game/loading.h"
 #include "game/cammgr.h"
 #include "game/carbody.h"
 #include "game/v2.h"
@@ -189,7 +190,6 @@ void DrawLightWall(void* pts, int n, u32 color, s32 tex, int a);
 IOverlayCmd* CreateOverlayLayoutCmd(ILayout* layout, ValueNode* desc);
 }
 
-void GetTipsCamera(ValMatrix* cam, f32* fov);
 
 // A help page: its text and its optional overlay layout.
 struct HelpPage {

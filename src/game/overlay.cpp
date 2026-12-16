@@ -8,6 +8,7 @@
 // CodeWarrior emits an inline function right after the first function that references it (in
 // reverse order of first reference), and defers the rest to the end of the unit; the order of the
 // definitions below follows from that.
+#include "game/loading.h"
 #include "game/interlude.h"
 #include "game/mem.h"
 #include "game/vidsetup.h"
@@ -149,11 +150,8 @@ int DrawArenaPreRace(void);
 int DrawArenaPostRace(void);
 int HasEarnedGrade(void);
 }
-void LoadTipsSequence(void);
 void LoadingStop2(void);
-int LoadingDraw(void);
 int LoadingHandleKey(int key);
-void LoadingFadeOut(void);
 
 
 extern RetryFlags gResultsChoice;
