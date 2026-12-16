@@ -1057,16 +1057,7 @@ void BreakOffDetachedParts(CarBody* car) {
     DamagePart* part_desc = gDamageParts;
     for (int i = 0; i < 17; i++) {
         if ((part_state->attached && part_state->hp > 0 && !part_state->state) || part_state->state == 2) {
-            s32 bone = part_desc->bit;
-            LayoutBounds* b = &car->layout->bounds[bone];
-            ValVec3 center_offset;
-            center_offset.x = b->min.x + b->max.x;
-            center_offset.y = b->min.y + b->max.y;
-            center_offset.z = b->min.z + b->max.z;
-            center_offset.x *= -0.5f;
-            center_offset.y *= -0.5f;
-            center_offset.z *= -0.5f;
-            ShedPanel(car, 1 << bone, &center_offset, &b->min, &b->max, part_desc->num_anchors, &part_desc->x38);
+            BreakAtBox(car, part_desc);
             part_state->state = 3;
             part_state->valid = 0;
         }
