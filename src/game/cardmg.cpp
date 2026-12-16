@@ -331,11 +331,11 @@ void UpdateHingedParts(CarBody* car) {
 
 
 
-/* Helper name unproven: hides the parts that are gone (state 3) and lists the flying ones (states 2, 4) with their frame
+/* Name unproven: hides the parts that are gone (state 3) and lists the flying ones (states 2, 4) with their frame
    interpolated to the tick. */
-static inline void ListDamageParts(CarBody* car, CarDrawState* draw_state) {
+inline void CarBody::ListDamageParts(CarDrawState* draw_state) {
     int i;
-    CbJoint* joint_state = car->joints;
+    CbJoint* joint_state = joints;
     DamagePart* part_desc = gDamageParts;
     f32 t = gPhysicsTickAlpha;
     draw_state->nParts = 0;
@@ -397,7 +397,7 @@ void UpdateCarDamageModel(CarBody* car, CarDrawState* draw_state) {
         }
     }
     draw_state->model_flags |= car->damage_model_flags;
-    ListDamageParts(car, draw_state);
+    car->ListDamageParts(draw_state);
 }
 
 // A deformable point of the car body (0x34 bytes, from the model at car + 0x26C).
