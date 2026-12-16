@@ -353,7 +353,7 @@ void WriteScreenshotTile(s32 fd, int x, int y, int w, int h);
 void gxEndScreenshot(void);
 void ResetGraphicsState(void);
 void SetGxRenderFlags(u32 flags);
-void SetBlendMode(u16 blend);
+
 void DirtyAllGxState(void);
 void fn_802CF5D0(void);
 void ResetAlphaCompare(void);
@@ -899,7 +899,7 @@ void* AllocDynData(u32 size) {
 
 void* AllocFrameData(u32 size) { return AllocDynData(size); }
 
-void SetBlendMode(u16 blend) { gGxBlendMode = blend; }
+void SetBlendMode(u32 blend) { gGxBlendMode = blend; }
 
 void SetGxFogColor(u8 r, u8 g, u8 b) {
     GXColor col = CreateGXColor(r, g, b, 0);

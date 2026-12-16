@@ -7,6 +7,9 @@
 // race-rules class.
 // Talks to: world, physics, overlay, escape, awards, cammgr, voldash, tedash and the other debug dashes.
 #include "game/achieve.h"
+
+// Address-only name kept private until the function has a proven role.
+extern "C" void fn_802D08C4(int unk);
 #include "game/carbody.h"
 #include "game/uitext.h"
 #include "game/tunedash.h"
@@ -101,7 +104,7 @@ int DrawPopup(void);
 int IsPopupActive(void);
 void DrawWorld(int a, void (*draw)(void));
 void DrawWhiteout(void);
-void fn_802D08C4(int unk);
+
 void SetVolumeDashCallbacks(int (*fn)(int, int), void (*draw)(void));
 int HandleTutorialMenuChoice(int);
 int IsNetworkHost(void);

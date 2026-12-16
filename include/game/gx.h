@@ -36,4 +36,11 @@ extern "C" void ClearGxScreen(u32 color, u8 on);
 
 extern "C" void SetEnvMapActive(u8 on);
 
+extern "C" void SetBlendMode(u32 blend);
+
+extern "C" void SetDestinationAlpha(u8 a);
+
+extern "C" void SetScreenshotTiles(s32 tx, s32 ty, u8 raw);
+
+
 #endif

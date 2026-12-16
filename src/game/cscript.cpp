@@ -2,6 +2,7 @@
 // replays them by interpolation, and drives screenshot "movie" capture over a tick range. Names
 // are guesses apart from the messages and allocation tag.
 // Talks to: camframe, gx (screenshots), cammgr.
+#include "game/gx.h"
 #include "game/cammgr.h"
 #include "game/mem.h"
 #include "game/physics.h"
@@ -15,7 +16,7 @@
 #include "game/strcopy.h"
 
 extern "C" {
-void SetScreenshotTiles(int a, int b, int c);
+
 void TakeScreenshot(const char* name, int a);
 }
 

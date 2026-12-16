@@ -33,7 +33,7 @@ u32 __cvt_fp2unsigned(double v);
 void WaitGxFrame(void);
 void DirtyAllGxState(void);
 void SetGxRenderFlags(u32 flags);
-void SetBlendMode(u32 zhint);
+
 void UpdateGxDrawState(void);
 void ResetVertexFormatState(void);
 }

@@ -5,6 +5,10 @@
 // (github.com/orangedude27/excite-truck, CC0), where its functions match exactly.
 // CLEANUP: raw offsets and placeholder classes from an automated decompiler; replace with real types
 // (Window, Widget, MenuState) before the PC port. Tricks are tagged MATCHING-AID.
+#include "game/gx.h"
+
+// Address-only name kept private until the function has a proven role.
+extern "C" void fn_802D08C4(int);
 #include "game/eventq.h"
 #include "game/uitext.h"
 #include "game/musicplr.h"
@@ -1222,7 +1226,7 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
     }
 }
 
-extern "C" void fn_802D08C4(int);
+
 extern "C" void ClearKeyQueue(void);
 extern "C" void FocusWindowWidgetById(Window*, int);
 extern "C" void LoadUiAnimsForLayout(const char*);
