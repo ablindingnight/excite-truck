@@ -518,9 +518,9 @@ struct ReplayPkt {
     u8 throttle_pressed : 1;
 };
 
-extern "C" u32 GetRecorderPacket(u8* p);
+extern "C" u8* GetRecorderPacket(Recorder* recorder);
 
-static inline ReplayPkt* CurPkt(Recorder* recorder) { return (ReplayPkt*)GetRecorderPacket((u8*)recorder); }
+static inline ReplayPkt* CurPkt(Recorder* recorder) { return (ReplayPkt*)GetRecorderPacket(recorder); }
 static inline void SetThrottle(Recorder* recorder, int throttle) { CurPkt(recorder)->throttle = throttle; }
 static inline void SetV10(Recorder* recorder, int throttle_input) { CurPkt(recorder)->throttle_input = throttle_input; }
 static inline void SetV14(Recorder* recorder, int brake) { CurPkt(recorder)->brake = brake; }
@@ -538,7 +538,7 @@ static inline void SetV48(Recorder* recorder, int roll) { CurPkt(recorder)->roll
 extern u8 lbl_8055E529;
 
 extern "C" {
-u32 GetRecorderPacket(u8* p);
+u8* GetRecorderPacket(Recorder* recorder);
 int QuantizeTo16Bits(f32 x, f32 lo, f32 hi);
 int ConvertRangeToByte(f32 x, f32 lo, f32 hi);
 int QuantizeTo4Bits(f32 x, f32 lo, f32 hi);
@@ -704,7 +704,7 @@ int ConvertRangeToByte(f32 x, f32 lo, f32 hi) { return (int)(0.5f + LerpRange(lo
 
 int QuantizeTo16Bits(f32 x, f32 lo, f32 hi) { return (int)(0.5f + LerpRange(lo, hi, 0.0f, 65535.0f, x)); }
 
-u32 GetRecorderPacket(u8* p) { return U32(p, 0x8); }
+u8* GetRecorderPacket(Recorder* recorder) { return recorder->buf; }
 
 void UpdateHybridDriverControls(void) {
     HybridDriver** driver_slot = gHybridDrivers;
