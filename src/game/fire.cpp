@@ -1,4 +1,6 @@
 #include "game/event.h"
+
+struct EfxInfo;
 #include "game/ground.h"
 #include "game/dot.h"
 #include "game/mem.h"
@@ -39,12 +41,7 @@
 extern "C" {
 void BeginProfileZone(const char* a, const char* b);
 void EndProfileZone(void);
-int CheckEffectKeyExists(EfxInfo* model, const char* name);
-ValueNode* FindEffectNode(EfxInfo* model, const char* name);
-ValVec3 GetEffectNodeVector(const EfxInfo* model, const char* node, const char* key);
 ValVec3 GetNodeVector3(const EfxInfo* model, const char* node, const char* key, ValVec3 def);
-const ValMatrix* GetCarExhaustFrame(EfxInfo* model, int exhaust_index);
-EfxInfo* GetEffectInfo(s32 i);
 void SpawnLargeFireSmoke(const ValVec3* p, const ValVec3* v);
 void SpawnSmallFireSmoke(const ValVec3* p, const ValVec3* v);
 }

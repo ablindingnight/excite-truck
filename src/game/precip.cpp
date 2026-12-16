@@ -1,4 +1,6 @@
 #include "game/partman.h"
+
+struct EfxInfo;
 #include "game/ground.h"
 #include "game/loading.h"
 #include "game/mem.h"
@@ -146,9 +148,6 @@ void RegisterEfxCallback(void (*cb)(const DropHit* hits, int n));
 void ClearGxFogRange(void);
 
 void fn_8028E61C(PartParams* d);
-ValueNode* GetEffectInfo(int i);
-int CheckEffectKeyExists(ValueNode* model, const char* key);
-ValueNode* FindEffectNode(ValueNode* model, const char* key);
 ValueTable* GetTrackEffectTable(int i);
 int DidViewCut(int view);
 int BeginPrecipStrip(int n, const ValVec3* vel, f32 a, u8 alpha);
@@ -373,7 +372,7 @@ void InitializeRainEffects(void) {
     gRainDropletParticles = CreateParticleSystem(&pd, "droplets", "rain.tex");
     DropSource* s = gDropSources;
     for (int i = 0; i < GetEfxCarCount(); s++, i++) {
-        ValueNode* node = GetEffectInfo(i);
+        EfxInfo* node = GetEffectInfo(i);
         s->count = 0;
         if (CheckEffectKeyExists(node, "droplet")) {
             ValueNode* d = FindEffectNode(node, "droplet");

@@ -1,4 +1,6 @@
 #include "game/mem.h"
+
+struct EfxInfo;
 #include "game/partsys.h"
 // Car smoke (0x802888D8-0x8028A664): engine smoke by damage state, exhaust puffs from the
 // exhaust parts, fire smoke and radiator steam, plus the shared small/large fire smoke
@@ -15,10 +17,6 @@
 #include "macros.h"
 #include <revolution/MTX.h>
 
-struct SmokeModel {
-    u8 pad0[0x24];
-    s32 nParts;  // offset 0x24
-};
 
 #include "game/scolor.h"
 #include "game/mathutil.h"
@@ -29,11 +27,6 @@ struct SmokeModel {
 #include "game/valtable.h"
 
 extern "C" {
-int CheckEffectKeyExists(SmokeModel* model, const char* name);
-ValueNode* FindEffectNode(SmokeModel* model, const char* name);
-ValVec3 GetEffectNodeVector(SmokeModel* model, const char* node, const char* key);
-const ValMatrix* GetCarExhaustFrame(SmokeModel* model, int exhaust_index);
-SmokeModel* GetEffectInfo(s32 i);
 }
 
 
@@ -237,7 +230,7 @@ void EngineSmokeMan::Update(int i, int state) {
 void EngineSmokeMan::InitPos(void) {
     ValVec3* p = pos;
     for (int i = 0; i < GetEfxCarCount(); p++, i++) {
-        SmokeModel* model = GetEffectInfo(i);
+        EfxInfo* model = GetEffectInfo(i);
         if (CheckEffectKeyExists(model, "engine")) {
             *p = GetEffectNodeVector(model, "engine", "arm");
         } else {
@@ -373,7 +366,7 @@ void ExhaustSmokeMan::Clear(void) {
     memset(cars, 0, sizeof(cars));
     ExhaustState* s = cars;
     for (int i = 0; i < GetEfxCarCount(); i++, s++) {
-        s->count = GetEffectInfo(i)->nParts;
+        s->count = GetEffectInfo(i)->n;
     }
 }
 
@@ -570,7 +563,7 @@ void RadiatorSmokeMan::InitEmitter(void) {
 }
 
 void RadiatorSmokeMan::InitCars(void) {
-    SmokeModel* model;
+    EfxInfo* model;
     cars = new ("smoke car tab") RadiatorCar[GetEfxCarCount()];
     for (int i = 0; i < GetEfxCarCount(); i++) {
         model = GetEffectInfo(i);

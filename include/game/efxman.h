@@ -20,13 +20,6 @@ f32 EfxRandomFloat(f32 lo, f32 hi);
 s32 GetEfxCarCount(void);
 u32 EfxRandomMod(u32 n);
 
-#ifdef __cplusplus
-}
-#endif
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 void DrawRaceGroundMarkings(int unused);
 void DrawTrackObjectEffects(int mode);
@@ -36,6 +29,11 @@ void DrawEfxSystems(int unused);
 void EfxResetParticleTime(void);
 void EfxUpdateParticles(void);
 void FreeAllEfx(void);
+int CheckEffectKeyExists(EfxInfo* model, const char* key);
+ValueNode* FindEffectNode(EfxInfo* model, const char* key);
+EfxInfo* GetEffectInfo(s32 i);
+ValMatrix* GetCarExhaustFrame(EfxInfo* model, int exhaust_index);
+ValVec3 GetEffectNodeVector(const EfxInfo* model, const char* node, const char* key);
 #ifdef __cplusplus
 }
 #endif
