@@ -5,4 +5,15 @@
 
 int IsEscapeMenuActive(void);
 
+int CheckForMissingController(void);
+void DrawEscapeMenu(void);
+void EnterEscapeMenu(void);
+void FreeEscapeMenu(void);
+int HandleEscapeMenuKey(int key);
+void InitEscapeMenu(void);
+void LeaveEscapeMenu(void);
+void OpenEscapeMenu(int(*callback)(int), void(*draw)(void), int item);
+void ShowMissingControllerMenu(int(*callback)(int), void(*draw)(void), int item);
+void UpdateMissingController(void);
+
 #endif
