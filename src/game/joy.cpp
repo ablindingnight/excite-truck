@@ -2,6 +2,7 @@
 // turns button presses and stick directions into key events through two key maps, with key repeat.
 // Names are guesses.
 // Talks to: rjoy (Wii Remote), keybd (key queue), bg.
+#include "game/keybd.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/rjoy.h"
@@ -30,7 +31,7 @@ struct KeyMap {
 extern "C" {
 void UpdateRemoteControllerStatus(void);
 void GetRemoteStatus(JoyStatus* status, int chan);
-void QueueKey(int key);
+
 void InitializeWiiControllers(void);
 void ShutdownWpadControllers(void);
 void InitJoyButtonMap(s32* button_map);

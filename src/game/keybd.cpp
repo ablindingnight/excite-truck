@@ -78,7 +78,7 @@ void ClearKeyQueue(void) { memset(gKeyQueue, 0, sizeof(gKeyQueue)); }
 
 int ScanCodeToKey(int) { return 0; }
 
-void QueueKey(u16 key) {
+void QueueKey(int key) {
     if (IsHomeButtonActive()) {
         return;
     }

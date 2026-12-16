@@ -19,4 +19,6 @@ int IsKeyDown(int key);
 }
 #endif
 
+extern "C" void QueueKey(int key);
+
 #endif
