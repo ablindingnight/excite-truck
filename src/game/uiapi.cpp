@@ -129,7 +129,7 @@ extern "C" int gUIBegun;
 extern "C" int lbl_8055EF3C;
 extern "C" StringList* gGenericList;
 extern "C" StringList* gGenericMenuList;
-extern "C" void *gUIWidgetGroup;
+extern "C" int gUIWidgetGroup;
 extern "C" void LoadTimerEnd__FPCc(const char* name, int);
 void* operator new(unsigned long size, const char* tag);
 
@@ -251,7 +251,7 @@ extern "C" void UIBeginMode(int mode) {
         }
     }
     lbl_8055EF3C = -1;
-    gUIWidgetGroup = (void*)-1;
+    gUIWidgetGroup = -1;
     if (timer) {
         LoadTimerEnd__FPCc("-UIBegin", 0);
     }
@@ -484,7 +484,7 @@ extern "C" void FreeMappedLayouts(const UIMapping* map) {
 // in the window's style table (FindMenuItemByName). Cross-checked against the PS2 Test Drive: Eve of Destruction twin.
 extern "C" StringList* gGenericList;
 extern "C" StringList* gGenericMenuList;
-extern "C" void *gUIWidgetGroup;
+extern "C" int gUIWidgetGroup;
 extern "C" int gUIDefaultCheckValue;
 extern "C" int gUIDefaultIntValue;
 extern "C" int gUIDefaultFloatValue;
@@ -621,7 +621,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* desc, void* styles) {
     int count = 0;
     UIWidget* widgets[4] = {0, 0, 0, 0};
     UIWidget* p;
-    gUIWidgetGroup = (void*)desc->group;
+    gUIWidgetGroup = desc->group;
     switch (desc->type) {
     case 5: {
         UIStyle* text = FindStyle(styles, desc->style, 3);
@@ -1089,7 +1089,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* desc, void* styles) {
         }
         WidgetWindowAddWidget(window, widgets[i], desc->window);
     }
-    gUIWidgetGroup = (void*)-1;
+    gUIWidgetGroup = -1;
 }
 
 #include "game/window.h"
@@ -1164,7 +1164,7 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
                 gUIWidgetGroup = 0;
                 UICustom* custom = new ("Custom") UICustom(0, 0, 0, 0, 0, (UICustomHandler*)s->value);
                 WidgetWindowAddWidget(win, custom, -1);
-                gUIWidgetGroup = (void*)-1;
+                gUIWidgetGroup = -1;
             }
             break;
         }
@@ -1185,7 +1185,7 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
             gUIWidgetGroup = 0;
             UIHotKey* key = new ("HotKey") UIHotKey(s->arg1, (u16)(u32)s->arg2, s->value);
             WidgetWindowAddWidget(win, key, -1);
-            gUIWidgetGroup = (void*)-1;
+            gUIWidgetGroup = -1;
             break;
         }
         case 8:
@@ -1213,7 +1213,7 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
                 gUIWidgetGroup = 0;
                 UICustom* custom = new ("Custom") UICustom(0, 0, 0, 0, 0, (UICustomHandler*)s->value);
                 WidgetWindowAddWidget(win, custom, -1);
-                gUIWidgetGroup = (void*)-1;
+                gUIWidgetGroup = -1;
             }
             break;
         case 7:
@@ -1501,8 +1501,8 @@ extern "C" int ShowYesNoDialogSimple(const char* title, const char* message, int
 // Was the last layout UIBegin/UIDoMappedDialog saw the given one?
 extern "C" int IsFirstLayout(void) { return strcasecmp(gLastLayoutName, gFirstLayoutName) == 0; }
 
-extern "C" void *gUIWidgetGroup;
-extern "C" void* GetUIWidgetGroup(void) {
+extern "C" int gUIWidgetGroup;
+extern "C" int GetUIWidgetGroup(void) {
     return gUIWidgetGroup;
 }
 
@@ -1755,7 +1755,7 @@ StringList* gGenericMenuList;
 UITable* gGenericUITable;
 CycleList* gGenericButtonList;
 NameList* gGenericTabList;
-void * gUIWidgetGroup;
+int gUIWidgetGroup;
 int lbl_8055EF3C;
 int gUIMode;
 const char* gLastMappedLayoutName;
