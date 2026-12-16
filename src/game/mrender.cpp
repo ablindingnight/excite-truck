@@ -5,6 +5,7 @@
 // direction. Names are guesses apart from the messages.
 // BeginRenderFrame / FinishRenderFrame bracket each frame.
 // Talks to: gx, options ("display_type"), texture, model, drsurf; used by all drawing code.
+#include "game/gx.h"
 #include "game/drtex.h"
 #include "game/cmdline.h"
 #include "game/mem.h"
@@ -33,9 +34,9 @@ int RegisterOptionCallback(const char* name, void (*cb)(void));
 void RemoveOptionCallback(int handle, void (*cb)(void));
 void InitializeModelBuffers(void);
 void mrModelEnd(void);
-void SetGxFogColor(int r, int g, int b);
-void SetGxAmbientColor(int r, int g, int b);
-void SetGxLightColor(int r, int g, int b);
+
+
+
 void UseDefaultLightSet(void);
 void UseLightSetForFrame(const ValMatrix* frame);
 void ResetTextureCacheStats(void);
@@ -45,7 +46,7 @@ void UpdateTextureCache(void);
 void SetGxCamera(const ValMatrix* cam);
 void SetGxViewport(int x, int y, int w, int h);
 void SetTextureSizeScale(int w, f32 f);
-void ClearGxScreen(u32 color, int a);
+
 void BindTexture(s32);
 void ClearBoundTexture(void);
 struct ColVtx;

@@ -697,8 +697,8 @@ inline GXLightSet::GXLightSet(void) {}
 
 int HasCurrentFrameBuffer(void) { return gExternalFrameBuffer.cur != 0; }
 
-void SetGxLightColor(u8 r, u8 g, u8 b);
-void SetGxAmbientColor(u8 r, u8 g, u8 b);
+
+
 void SetGxTevAlpha(f32 a);
 void SetGxLightDirection(const V3* dir, f32 scale);
 void SetGxViewport(s32 x, s32 y, s32 w, s32 h);

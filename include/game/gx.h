@@ -26,4 +26,12 @@ void SetScanlineEffect(u8 on);
 }
 #endif
 
+extern "C" void SetGxFogColor(u8 r, u8 g, u8 b);
+
+extern "C" void SetGxAmbientColor(u8 r, u8 g, u8 b);
+
+extern "C" void SetGxLightColor(u8 r, u8 g, u8 b);
+
+extern "C" void ClearGxScreen(u32 color, u8 on);
+
 #endif
