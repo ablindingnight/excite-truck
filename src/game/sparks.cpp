@@ -525,18 +525,7 @@ SparkSys::~SparkSys(void) {
 void SparkSys::Reset(void) {
     count = 0;
     for (int i = 0; i < 4; i++) {
-        views[i].rot.x.x = 1.0f;
-        views[i].rot.x.y = 0.0f;
-        views[i].rot.x.z = 0.0f;
-        views[i].rot.y.x = 0.0f;
-        views[i].rot.y.y = 1.0f;
-        views[i].rot.y.z = 0.0f;
-        views[i].rot.z.x = 0.0f;
-        views[i].rot.z.y = 0.0f;
-        views[i].rot.z.z = 1.0f;
-        views[i].pos.x = 0.0f;
-        views[i].pos.y = 0.0f;
-        views[i].pos.z = 0.0f;
+        views[i].Identity();
     }
 }
 

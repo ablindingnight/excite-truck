@@ -4,42 +4,6 @@
 #include "game/rmtx.h"
 #include <revolution/MTX/vec.h>
 
-
-static inline void SetIdentityMatrix(f32 m[4][3]) {
-    m[0][0] = 1.0f;
-    m[0][1] = 0.0f;
-    m[0][2] = 0.0f;
-    m[1][0] = 0.0f;
-    m[1][1] = 1.0f;
-    m[1][2] = 0.0f;
-    m[2][0] = 0.0f;
-    m[2][1] = 0.0f;
-    m[2][2] = 1.0f;
-    m[3][0] = 0.0f;
-    m[3][1] = 0.0f;
-    m[3][2] = 0.0f;
-}
-
-// Set just the three axes. Some frames already have a position.
-template <class V> static inline void SetIdentityBasis(V* rows) {
-    rows[0].x = 1.0f;
-    rows[0].y = 0.0f;
-    rows[0].z = 0.0f;
-    rows[1].x = 0.0f;
-    rows[1].y = 1.0f;
-    rows[1].z = 0.0f;
-    rows[2].x = 0.0f;
-    rows[2].y = 0.0f;
-    rows[2].z = 1.0f;
-}
-
-template <class V> static inline void SetIdentityMatrix(V* rows, V& origin) {
-    SetIdentityBasis(rows);
-    origin.x = 0.0f;
-    origin.y = 0.0f;
-    origin.z = 0.0f;
-}
-
 // Rebuild an orthonormal basis from a forward direction and an up vector.
 static inline void OrthonormalizeBasis(Mat3& basis, const ValVec3& up) {
     RVec3 right;

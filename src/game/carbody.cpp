@@ -799,13 +799,8 @@ void ResetCarBody(CarBody* car) {
         j->angle = 0.0f;
         j->state = 0;
         j->valid = 0;
-        f32 (*q)[4] = (f32 (*)[4])&j->cur;  // both frames as six identity rows
-        for (int k = 0; k < 6; k++) {
-            q[k][0] = 1.0f;
-            q[k][1] = 0.0f;
-            q[k][2] = 0.0f;
-            q[k][3] = 0.0f;
-        }
+        j->cur.Identity();
+        j->prev.Identity();
     }
     car->broken_parts = 0;
     car->damage_model_flags = 0;

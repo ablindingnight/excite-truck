@@ -57,8 +57,7 @@ typedef ValVec3 HVec;
 
 typedef Vec EVec;
 
-// One body joint / detachable part slot (18 of them at 0x152C, 0x80 bytes; cardmg's damage parts). carbody resets
-// the two frames as six identity rows.
+// One body joint / detachable part slot (18 of them at 0x152C, 0x80 bytes; cardmg's damage parts).
 struct CbJoint {
     ValMatrix* on;     // offset 0x0, the part's bone frame (0: no such part)
     s32 point;      // offset 0x4

@@ -5,7 +5,6 @@
 // Compiled as C++ (2026-10-31): the original copies the pad struct member by member, which MWCC does only in C++.
 #include "game/vidsetup.h"
 #include "game/valmatrix_mul.h"
-#include "game/matrixutil.h"
 #include "types.h"
 
 #include "game/tscale.h"
@@ -62,11 +61,6 @@ static __inline void CamMove(ValMatrix* f, const ValVec3* local) {
     f->pos.x = f->pos.x + world_move.x;
     f->pos.y = f->pos.y + world_move.y;
     f->pos.z = f->pos.z + world_move.z;
-}
-
-static inline void RotReset(ValMatrix* fr) {  // name unproven
-    ValVec3* b = (ValVec3*)fr;
-    SetIdentityBasis(b);
 }
 
 // The free (debug) camera: stick yaw/pitch and movement, trigger boost, keys up/down, the pointer at a screen
@@ -167,7 +161,7 @@ void UpdateFlyCam(void) {
         gFreeCamPose.pos.z += fwd.z * (dt * (-py * pan));
     }
     gFreeCamPose.pos.y += h - (gFreeCamPose.pos.y - GetGroundHeightNoHint(gFreeCamPose.pos.x, gFreeCamPose.pos.z));
-    RotReset(&gFreeCamPose);
+    gFreeCamPose.rot.Identity();
     Vec3 yawE;
     yawE.Set(0.0f, gFreeCamYaw, 0.0f);
     Mat3FromEuler(&yawM, yawE);
@@ -436,7 +430,7 @@ void UpdateDebugCamera(int player) {
         yaw += yawRate * s;
         target = pad.y * DegToRad(60.0f);
         gOrbitCamPitch = target + 0.95f * (gOrbitCamPitch - target);
-        RotReset(&gFreeCamPose);
+        gFreeCamPose.rot.Identity();
         yawE.Set(0.0f, yaw, 0.0f);
         Mat3FromEuler(&yawM, yawE);
         Mat3Mul(&gFreeCamPose.rot, &yawM, &gFreeCamPose.rot);
@@ -579,7 +573,7 @@ void UpdateDebugCamera(int player) {
                 if (!((s32)gBlimpCamFlags & 2)) {
                     WriteQuaternionMatrix(tgt.rot, &smoothed_rot);
                 } else {
-                    SetIdentityBasis(&tgt.rot.x);
+                    tgt.rot.Identity();
                 }
                 p.Set(Lerp(gBlimpCamState.pos.x, car->mtx.pos.x, 0.5f), Lerp(gBlimpCamState.pos.y, car->mtx.pos.y, 0.5f), Lerp(gBlimpCamState.pos.z, car->mtx.pos.z, 0.5f));
                 tgt.pos = p;
@@ -699,8 +693,7 @@ void SetDebugCameraMode(s32 mode) {
             gBlimpCamState.pos.z = 0.0f;
         }
     } else if (IsIndependentBlimpCameraMode(mode) && !IsIndependentBlimpCameraMode(gBlimpCamMode)) {
-        ValVec3* b = (ValVec3*)&gFreeCamPose;
-        SetIdentityMatrix(b, b[3]);
+        gFreeCamPose.Identity();
     } else if (!IsIndependentBlimpCameraMode(mode) && IsIndependentBlimpCameraMode(gBlimpCamMode)) {
         CarBody* car = GetRaceCarRec(GetCameraTarget(0));
         if (car) {

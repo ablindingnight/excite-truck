@@ -122,9 +122,7 @@ void RigidBody::SetMass(f32 mass_lb, f32 ix, f32 iy, f32 iz) {
     siZ = Ft(Ft(Lb(iz)));
     inertia.Set(siX, siY, siZ);
     // Build the inverse diagonal from the SI moments.
-    invI.x.Set(1.0f, 0.0f, 0.0f);
-    invI.y.Set(0.0f, 1.0f, 0.0f);
-    invI.z.Set(0.0f, 0.0f, 1.0f);
+    invI.Identity();
     invMass = 1.0f / kilogramMass;
     invI.y.y = invI.y.y / siY;
     invI.x.x = invI.x.x / siX;

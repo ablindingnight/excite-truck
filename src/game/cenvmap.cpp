@@ -7,6 +7,7 @@
 #include "game/drtex.h"
 #include "game/v2.h"
 #include "game/common.h"
+#include "game/matrixutil.h"
 #include "game/mrender.h"
 #include "game/res.h"
 #include "game/heightfld.h"
@@ -176,18 +177,7 @@ void DrawEnvMapSky(const ValVec3* v, const ValMatrix* f, ValMatrix* out) {
     } else {
         SelectSkyTextureByElevation(ValV3(0.0f, 0.0f, 1.0f));
         BeginTexturedDrawWorld(gCarEnvMapTexture);
-        out->rot.x.x = 1.0f;
-        out->rot.x.y = 0.0f;
-        out->rot.x.z = 0.0f;
-        out->rot.y.x = 0.0f;
-        out->rot.y.y = 1.0f;
-        out->rot.y.z = 0.0f;
-        out->rot.z.x = 0.0f;
-        out->rot.z.y = 0.0f;
-        out->rot.z.z = 1.0f;
-        out->pos.x = 0.0f;
-        out->pos.y = 0.0f;
-        out->pos.z = 0.0f;
+        out->Identity();
     }
     if (BeginStripDraw(4)) {
         ValVec3* light_dir = GetLightDirection();
@@ -371,15 +361,7 @@ void RenderEnvMap(const ValMatrix* cam, const ValVec3* position, int objects) {
         view.pos.x = 0.0f;
         view.pos.y = 128.0f;
         view.pos.z = 0.0f;
-        view.rot.x.x = 1.0f;
-        view.rot.x.y = 0.0f;
-        view.rot.x.z = 0.0f;
-        view.rot.y.x = 0.0f;
-        view.rot.y.y = 0.0f;
-        view.rot.y.z = 1.0f;
-        view.rot.z.x = 0.0f;
-        view.rot.z.y = -1.0f;
-        view.rot.z.z = 0.0f;
+        SetOverheadBasis(view.rot);
         SetRenderCamera(&view);
         SetRenderViewport(0, 0, 0x100, 0x100);
         SetupCameraProjection(1.0f, 512.0f, 1.5707964f);

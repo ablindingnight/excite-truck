@@ -8,7 +8,6 @@
 #include "game/homebtn.h"
 #include "game/vidsetup.h"
 #include "game/valmatrix_mul.h"
-#include "game/matrixutil.h"
 #include <stdio.h>
 
 #include <string.h>
@@ -731,12 +730,8 @@ void InitializeGraphicsContext(void) {
     GXSetTevColorOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
     ResetAlphaCompare();
     GXSetZCompLoc((GXBool)0);
-    V3* a;
-    V3* b;
-    a = (V3*)&gGxCamera;
-    SetIdentityMatrix(a, a[3]);
-    b = (V3*)&gGxModelMatrix;
-    SetIdentityMatrix(b, b[3]);
+    gGxCamera.Identity();
+    gGxModelMatrix.Identity();
     gGxCameraSide.x = 1.0f;
     gGxCameraSide.y = 0.0f;
     gGxCameraSide.z = 0.0f;

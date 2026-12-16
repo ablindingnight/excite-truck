@@ -706,14 +706,7 @@ void HandleCrashCameraEffect(CamRec* c) {
 
 void ApplyFreeCamPose(CamRec* c) {
     if (c->reset) {
-        // Initialize each free-camera row to (1, 0, 0, 0).
-        f32 (*m)[4] = (f32 (*)[4])&gFreeCamPose;
-        for (int i = 0; i < 3; i++) {
-            m[i][0] = 1.0f;
-            m[i][1] = 0.0f;
-            m[i][2] = 0.0f;
-            m[i][3] = 0.0f;
-        }
+        gFreeCamPose.Identity();
     }
     MulPose(&c->pose, &gFreeCamPose, &c->carFrame);
     c->fov = gCameraFov;
