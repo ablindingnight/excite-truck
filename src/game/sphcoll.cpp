@@ -56,8 +56,6 @@ static inline RVec3 VMax(const ValVec3& a, const ValVec3& b) {
 
 extern "C" void OnCarHitStaticObject(u8* p, const RVec3* contact_point, void* f, const RVec3* impulse);
 
-class VEx;
-
 // A bounding plane: unit normal plus distance.
 
 extern "C" {
