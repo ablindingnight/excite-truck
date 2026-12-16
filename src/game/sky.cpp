@@ -3,6 +3,7 @@
 // The model is "sky.mod". Talks to: model, joint, res, mrender, sunflare, precip.
 #include "game/matrixutil.h"
 #include "game/common.h"
+#include "game/modelinfo.h"
 #include "game/joint.h"
 #include "game/mrender.h"
 
@@ -17,19 +18,13 @@
 #include <math.h>
 
 extern "C" {
-void* LoadModelInfo(const char* name);
-s32 GetOrCreateModelInstance(const char* name, void* model, int a, int b);
 void DrawLightning(void);
 }
-
-typedef void* (*ModelLoader)(const char* name);
 
 extern "C" {
 void SetRenderLightDirection(ValVec3* dir);
 void SetSunFlareDirection(ValVec3* dir);
-void* LoadModelWithLoader(ModelLoader f, const char* name);
 }
-
 
 s32 gCurrentSkyModel;                    // current sky instance
 s32 gLoadedSkyModel;                    // loaded sky instance
@@ -76,7 +71,7 @@ void LoadSkyModel(void) {
     gLoadedSkyModel = -1;
     if (ResourceExists("sky.mod")) {
         const char* name = "sky.mod";
-        void* model = LoadModelWithLoader(LoadModelInfo, name);
+        ModelInfo* model = LoadModelWithLoader(LoadModelInfo, name);
         gLoadedSkyModel = model ? GetOrCreateModelInstance(name, model, 0, 0) : -1;
     }
     SetCurrentSky(gLoadedSkyModel);

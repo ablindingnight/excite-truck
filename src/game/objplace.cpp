@@ -8,6 +8,9 @@
 #include "game/res.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/gndtex.h"
+#include "game/modelinfo.h"
+#include "game/model.h"
 #include "game/random.h"
 #include "game/rvec.h"
 #include "game/vec3_inl.h"
@@ -25,14 +28,8 @@
 #include <math.h>
 
 extern "C" {
-void* LoadModelInfo(const char* name);  // load a model
-void ReleaseModelInfo(void* model);
-const char* GetImageRefName(void* image_ref);  // texture name
 s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
 void CalculateBillboardFrame(ValMatrix* billboard_frame);                  // camera facing matrix
-void BeginGroundModelBatch(void* info, s32 tex);
-void DrawGroundModel(void* info, const ValMatrix* xf, f32 scale);
-void EndGroundModelBatch(void);
 }
 
 void* operator new(size_t size, const char* name);
@@ -125,8 +122,8 @@ struct ObjModel {
             ReleaseModelInfo(model);
         }
     }
-    void* model;  // offset 0x0
-    void* info;   // offset 0x4
+    ModelInfo* model;  // offset 0x0
+    Surf* info;        // offset 0x4
     s32 tex;      // offset 0x8
 };
 
@@ -221,7 +218,6 @@ struct ObjTweak {
 
 extern "C" {
 bool HasChildNode(ValueNode* node, const char* name);
-void* LoadModelWithLoader(void* (*f)(const char*), const char* a);
 }
 
 u32 gGroundObjectTriangleCount;  // triangles drawn
@@ -237,12 +233,12 @@ void ObjDebug(void) { DebugPrint("gmat_set"); }
 
 s32 LoadObjPlaceTexture(const char* name) { return LoadOptionalTexture(name); }
 
-s32 GetModelDataTriCount(s32* model) {
-    switch (model[0]) {
+s32 GetModelDataTriCount(const MPrim* model) {
+    switch (model->surface.magic) {
     case 'SIND':
-        return model[8];
+        return model->indexed.ntris;
     case 'NDL2':
-        return model[7] - 2;
+        return model->surface.nverts - 2;
     }
     return 1000;
 }
@@ -389,7 +385,7 @@ inline void ObjectPlacer::Spin(void) {
 }
 
 inline ObjModel::ObjModel(ValueNode* source) {
-    void* surf;
+    MPrim* surf;
     const char* file = source->GetValue("model");
     tex = -2;
     if (strcasecmp(file, "nul") == 0) {
@@ -397,16 +393,16 @@ inline ObjModel::ObjModel(ValueNode* source) {
     } else {
         model = LoadModelWithLoader(LoadModelInfo, file);
         if (model) {
-            void* info = ((void**)model)[1];
+            MElem* info = model->elems;
             const char* tex = GetImageRefName(info);
-            surf = ((void**)info)[3];
+            surf = info->prim;
             bool ok = false;
             if (surf) {
                 this->tex = LoadTextureWithLoader(LoadObjPlaceTexture, tex);
                 if (this->tex == -2) {
                     GamePanic("gobject: Can't find texture %s", tex);
                 }
-                this->info = surf;
+                this->info = &surf->surface;
                 ok = true;
             }
             if (!ok) {
@@ -439,7 +435,7 @@ ObjectPlacer::ObjectPlacer(ValueNode* node) {
 
 extern "C" {
 
-void* LoadModelWithLoader(void* (*f)(const char*), const char* a) { return f(a); }
+ModelInfo* LoadModelWithLoader(ModelLoader load, const char* name) { return load(name); }
 
 bool HasChildNode(ValueNode* node, const char* name) { return node->FindChild(name) != 0; }
 

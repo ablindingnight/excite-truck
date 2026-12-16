@@ -5,6 +5,7 @@
 // Talks to: phystask, idealline, league; used by aicar and aidriver.
 #include <string.h>
 #include "game/common.h"
+#include "game/model.h"
 #include "game/league.h"
 #include "game/mem.h"
 #include "game/idealline.h"
@@ -19,10 +20,6 @@
 #include "game/plainvec.h"
 #include "game/mathutil.h"
 #include "game/units.h"
-
-extern "C" {
-ModelInfo* GetModelInfo(int id);
-}
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);

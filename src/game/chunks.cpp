@@ -174,8 +174,6 @@ struct TexRemap {
 };
 
 extern "C" {
-ModelInfo* LoadModelInfo(const char* model);
-void ReleaseModelInfo(ModelInfo* model);
 void AddModelRemaps(TexRemap* r, int count);
 void BeginProfileZone(const char* a, const char* b);
 void EndProfileZone(void);

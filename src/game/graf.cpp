@@ -82,11 +82,6 @@ struct GrafFactory {
 };
 
 extern "C" {
-void mrModelFixup(ModelInfo* info, const char* name);
-s32 GetOrCreateModelInstance(const char* name, ModelInfo* model, s32 inst, const char* prefix);
-void BuildModelDisplayLists(ModelInfo* model);
-void FreeModelPrims(ModelInfo* model);
-void ReleaseModel(s32 h);
 void mrFullscreenAdd(u32 color);
 void SwapAndRelocateMList(void* l, void* base);
 void SortAndInitializeRenderBatches(void* l);

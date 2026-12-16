@@ -10,6 +10,8 @@
 #include "game/res.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/modelinfo.h"
+#include "game/model.h"
 #include "game/treehit.h"
 #include "game/trackobj.h"
 #include "game/mrender.h"
@@ -44,36 +46,14 @@ void InitializeTreeObstacles(void);
 int InitializeTreeClass(ValueNode* cfg);
 void UpdateTreeShakeAnimations(f32 time);
 int AreTreesEnabled(void);
-void BeginGroundModelBatch(s32 model, s32 tex);
-void EndGroundModelBatch(void);
 }
 
 void* operator new(size_t size, const char* tag);
 void operator delete(void* p);
 
-struct TModel {
-    u8 pad0[0x4];
-    struct TModelData* data;  // offset 0x4
-    u8 pad8[0x24];
-    f32 x0, x1;  // offset 0x2C: horizontal extent
-    f32 y0, y1;  // offset 0x34: vertical extent
-};
-
-struct TModelData {
-    u8 pad0[0xC];
-    s32 id;  // offset 0xC
-};
-
 extern "C" {
-const char* GetImageRefName(TModelData* image_ref);
 s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
-TModel* LoadModelWithLoader(void* (*load)(const char*), const char* name);
-struct ModelInfo;
-ModelInfo* LoadModelInfo(const char* name);
-void ReleaseModelInfo(TModel* model);
-s32 GetModelDataTriCount(s32 model);
 ValueTable* LoadTableWithLoader(ValueTable* (*loader)(const char*), const char* name);
-void DrawGroundModel(s32 model, const ValMatrix* m, f32 alpha);
 void CalculateBillboardFrame(ValMatrix* billboard_frame);
 }
 
@@ -140,12 +120,12 @@ struct TCyl {
 struct TreeType {
     const char* name;  // offset 0x0
     ValueNode* shadow; // offset 0x4
-    TModel* near;      // offset 0x8
-    s32 nearId;        // offset 0xC
+    ModelInfo* near;  // offset 0x8
+    MPrim* nearId;    // offset 0xC
     s32 nearTex;       // offset 0x10
     s32 nearTris;      // offset 0x14
-    TModel* far;       // offset 0x18
-    s32 farId;         // offset 0x1C
+    ModelInfo* far;   // offset 0x18
+    MPrim* farId;     // offset 0x1C
     s32 farTex;        // offset 0x20
     s32 farTris;       // offset 0x24
     s32 cls;           // offset 0x28
@@ -241,10 +221,10 @@ void LinkTreeCells(SimpleArray<TCell>* a) {
     }
 }
 
-s32 GetModelId(TModel* model) { return model->data->id; }
+MPrim* GetModelId(ModelInfo* model) { return model->elems->prim; }
 
-s32 GetTreeTexture(const TModel* model) {
-    const char* name = GetImageRefName(model->data);
+s32 GetTreeTexture(const ModelInfo* model) {
+    const char* name = GetImageRefName(model->elems);
     if (!ResourceExists(name)) {
         GamePanic("tree: Missing texture %s", name);
     }
@@ -380,11 +360,11 @@ void LoadTreeClassData(void) {
                 t = &gTreeTypes.data[gTreeTypes.count++];
                 t->name = node->GetValue("name");
                 t->shadow = node->FindChild("tree_shadow");
-                t->far = LoadModelWithLoader((void* (*)(const char*))LoadModelInfo, node->GetValue("far_model"));
+                t->far = LoadModelWithLoader(LoadModelInfo, node->GetValue("far_model"));
                 t->farId = GetModelId(t->far);
                 t->farTex = GetTreeTexture(t->far);
                 t->farTris = GetModelDataTriCount(t->farId);
-                t->near = LoadModelWithLoader((void* (*)(const char*))LoadModelInfo, node->GetValue("near_model"));
+                t->near = LoadModelWithLoader(LoadModelInfo, node->GetValue("near_model"));
                 t->nearId = GetModelId(t->near);
                 t->nearTex = GetTreeTexture(t->near);
                 t->nearTris = GetModelDataTriCount(t->nearId);
@@ -596,7 +576,7 @@ static inline void DrawTreeType(int i) {
     // t is a local of the helper, not its parameter.
     SimpleArray<TreeRec>* list;
     SimpleArray<TCell>* frames;
-    s32 id;
+    MPrim* id;
     int j;
     TCell* c;
     TCell* c2;
@@ -607,14 +587,14 @@ static inline void DrawTreeType(int i) {
     s32 tris;
     int n2;
     s32 tris2;
-    s32 id2;
+    MPrim* id2;
     int j2;
     t = &gTreeTypes.data[i];
     if (t->set) {
         frames = t->set->frames;
         list = t->set->list;
         BeginTexturedDrawWorld(GetSwlMapTexture());
-        BeginGroundModelBatch(t->nearId, t->nearTex);
+        BeginGroundModelBatch(&t->nearId->surface, t->nearTex);
         for (j = 0; j < frames->count; j++) {
             c = &frames->data[j];
             f32 a = LerpRange(0.375f, 0.475f, 0.0f, 1.0f, c->fade);
@@ -624,7 +604,7 @@ static inline void DrawTreeType(int i) {
                 for (n = c->first; n < c->first + c->count; n++) {
                     TreeRec* tr = &list->data[n];
                     Settle(tr);
-                    DrawGroundModel(id, &tr->mtx, a);
+                    DrawGroundModel(&id->surface, &tr->mtx, a);
                     gTreesDrawn++;
                     gTreeTriangleCount += tris;
                 }
@@ -637,7 +617,7 @@ static inline void DrawTreeType(int i) {
         list2 = t->set->list;
         if (t->farTris <= 10) {
             BeginTexturedDrawWorld(GetSwlMapTexture());
-            BeginGroundModelBatch(t->farId, t->farTex);
+            BeginGroundModelBatch(&t->farId->surface, t->farTex);
             ValMatrix cam;
             ValMatrix m;
             CalculateBillboardFrame(&cam);
@@ -662,7 +642,7 @@ static inline void DrawTreeType(int i) {
                             m.rot.z.x = cam.rot.z.x * s;
                             m.rot.z.y = cam.rot.z.y * s;
                             m.rot.z.z = cam.rot.z.z * s;
-                            DrawGroundModel(id2, &m, a);
+                            DrawGroundModel(&id2->surface, &m, a);
                             gTreesDrawn++;
                             gTreeTriangleCount += tris2;
                         }
@@ -742,7 +722,7 @@ static inline void DrawFarTrees(int i, f32 range) {
     TreeType* t;
     const ValVec3* eye;
     int j;
-    s32 id;
+    MPrim* id;
     int n;
     SimpleArray<TCell>* frames;
     SimpleArray<TreeRec>* list;
@@ -756,7 +736,7 @@ static inline void DrawFarTrees(int i, f32 range) {
         list = t->set->list;
         if (t->farTris <= 10) {
             BeginTexturedDrawWorld(GetSwlMapTexture());
-            BeginGroundModelBatch(t->farId, t->farTex);
+            BeginGroundModelBatch(&t->farId->surface, t->farTex);
             r2 = range * range;
             f32 in = range - fade;
             span = r2 - in * in;
@@ -785,7 +765,7 @@ static inline void DrawFarTrees(int i, f32 range) {
                             m.rot.z.x = cam.rot.z.x * s;
                             m.rot.z.y = cam.rot.z.y * s;
                             m.rot.z.z = cam.rot.z.z * s;
-                            DrawGroundModel(id, &m, a);
+                            DrawGroundModel(&id->surface, &m, a);
                         }
                     }
                 }
@@ -859,9 +839,9 @@ void ForEachNearbyTree(const RVec3* pos, TreeQuery cb) {
                 TreeType* t = FindTreeForCell(c);
                 if (t->set && t->farTris <= 10) {
                     TreeRec* tr = &t->set->list->data[c->first];
-                    TModel* m = t->far;
-                    f32 w = m->x1 - m->x0;
-                    f32 h = m->y1 - m->y0;
+                    ModelInfo* m = t->far;
+                    f32 w = m->box[1] - m->box[0];
+                    f32 h = m->box[3] - m->box[2];
                     cb(t->farTex, &tr->mtx.pos, sizeof(TreeRec), c->count, w / 2.0f, h);
                 }
             }

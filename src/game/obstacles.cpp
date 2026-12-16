@@ -6,6 +6,7 @@
 #include "game/rigid.h"
 #include "game/vecmul.h"
 #include "game/common.h"
+#include "game/model.h"
 #include "game/fence.h"
 
 #include "game/phystask.h"
@@ -225,8 +226,6 @@ struct ObPlane {
 // The other sphcoll shapes built here, likewise declared as far as their construction needs.
 struct PolyPlane;
 extern "C" {
-ModelInfo* LoadModelInfo(const char* name);
-void ReleaseModelInfo(ModelInfo* model);
 void RegisterPathClient(Obstacle* ob, const char* id, const char* path);
 }
 

@@ -3,16 +3,10 @@
 // Allocation tag "modpool". Talks to: loadpool, model.
 #include <string.h>
 #include "game/common.h"
+#include "game/modelinfo.h"
+#include "game/model.h"
 #include "game/log.h"
 #include "game/moduletag.h"
-
-extern "C" {
-void FreeModelPrims(s32 model);
-void ReleaseModel(s32 inst);
-void mrModelFixup(u8* info, const char* name);
-void BuildModelDisplayLists(s32 model);
-s32 GetOrCreateModelInstance(const char* name, s32 model, int a, int b);
-}
 
 #include "game/loadpool.h"
 
@@ -61,7 +55,7 @@ struct ModelSlot {
     char name[0x20];  // offset 0x8
     s32 arg;          // offset 0x28
     s32 handle;       // offset 0x2C
-    s32 model;        // offset 0x30
+    ModelInfo* model; // offset 0x30
     s32 inst;         // offset 0x34
     s32 state;        // offset 0x38 (0 free, 1 loading, 2 loaded, 3 unloading)
     s32 stamp;        // offset 0x3C
@@ -190,8 +184,8 @@ void RequestModelSlot(ModelSlot* slot, int) {
 void OnModelSlotLoaded(u8* data, s32 size, void* arg) {
     ModelSlot* s = (ModelSlot*)arg;
     if (s->used) {
-        s->model = (s32)data;
-        mrModelFixup(data, s->name);
+        s->model = (ModelInfo*)data;
+        mrModelFixup(s->model, s->name);
         BuildModelDisplayLists(s->model);
         s->inst = GetOrCreateModelInstance(s->name, s->model, 0, 0);
         s->state = 2;

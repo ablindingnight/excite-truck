@@ -59,6 +59,9 @@ struct ModelInfo {
     u32 pad44;
 };
 
+typedef ModelInfo* (*ModelLoader)(const char* name);
+extern "C" ModelInfo* LoadModelWithLoader(ModelLoader load, const char* name);
 extern "C" char* GetImageRefName(const MElem* elem);
+extern "C" s32 GetModelDataTriCount(const MPrim* model);
 
 #endif

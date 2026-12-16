@@ -21,6 +21,7 @@
 #include <math.h>
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/modelinfo.h"
 #include "game/gtext.h"
 #include "game/trackobj.h"
 #include "game/trigf.h"
@@ -2495,12 +2496,6 @@ inline void BetaMaster::LoadLevel(void) {
 
 inline void BetaMaster::Load(void) { LoadLevel(); }
 
-
-struct Model {
-    s32 nMats;  // offset 0x0
-    u8* mats;   // offset 0x4
-};
-
 struct TexOverride {
     char mat[0x10];  // offset 0x0
     s32 flag;        // offset 0x10
@@ -2510,10 +2505,7 @@ struct TexOverride {
 
 extern "C" {
 void* LoadActionSequence(const char* name);
-Model* LoadModelInfo(const char* name);
-const char* GetImageRefName(void* mat);
 void AddModelRemaps(TexOverride* o, int count);
-void ReleaseModelInfo(Model* model);
 int SnapToGround(Pickup* p);
 int SnapToGroundWithHint(s16* h, f32* pos);
 s32 AllocObjectHandles(int a);
@@ -2522,7 +2514,7 @@ s32 AllocObjectHandles(int a);
 static inline void SatModel(const char* name, const char* tex) {
     // PROVISIONAL actual material/copy workspace; original ownership unproven.
     struct CopyWork { char* dst; const char* src; int left; };
-    struct MaterialWork { Model* model; int index; CopyWork copy; };
+    struct MaterialWork { ModelInfo* model; int index; CopyWork copy; };
     MaterialWork work;
     TexOverride o;
     work.index = 0;
@@ -2538,8 +2530,8 @@ static inline void SatModel(const char* name, const char* tex) {
         }
     }
     o.flag = 1;
-    for (work.index = 0; work.index < work.model->nMats; work.index++) {
-        work.copy.src = GetImageRefName(work.model->mats + work.index * 0x10);
+    for (work.index = 0; work.index < work.model->nElems; work.index++) {
+        work.copy.src = GetImageRefName(&work.model->elems[work.index]);
         work.copy.left = 0x10;
         work.copy.dst = o.mat;
         while ((*work.copy.dst++ = *work.copy.src++) != 0) {

@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/modelinfo.h"
 #include "game/res.h"
 #include "game/world.h"
 #include "game/model.h"
@@ -30,23 +31,13 @@ void* operator new[](size_t size, const char* tag);
 class AnimObj;
 
 extern "C" {
-void DrawModelShadowVolume(int model, const ValMatrix* frame, int a, f32 height);  // shadow
 f32 GetSquaredDistanceToCamera(const ValVec3* point);  // squared distance to the camera
 int SnapToGroundKeepHint(s16* hint, ValVec3* p);  // ground below
 void RegisterShadowCaster(AnimObj* caster);
 }
 
 
-// A model's material list (LoadModelInfo).
-struct MatList {
-    s32 count;      // offset 0x0
-    char* names;    // offset 0x4: 0x10 bytes each
-};
-
 extern "C" {
-MatList* LoadModelInfo(const char* model);
-void ReleaseModelInfo(MatList* model);
-const char* GetImageRefName(const char* image_ref);
 void AddModelRemaps(Remap* r, int count);
 }
 
@@ -147,9 +138,9 @@ WheelMod* WheelModStripped0(const char* cls) { return new ("detached wheel") Whe
 
 // Adds the material remaps for 'model' listed in 't' to remap set 'remap'.
 void AddMaterialRemapsForModel(const char* model, s32 remap, ValueNode* t) {
-    MatList* l = LoadModelInfo(model);
-    for (int i = 0; i < l->count; i++) {
-        const char* name = GetImageRefName(l->names + i * 0x10);
+    ModelInfo* l = LoadModelInfo(model);
+    for (int i = 0; i < l->nElems; i++) {
+        const char* name = GetImageRefName(&l->elems[i]);
         if (t->Has(name)) {
             const char* to = t->GetValue(name);
             Remap r;

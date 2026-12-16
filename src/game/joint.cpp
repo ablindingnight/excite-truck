@@ -26,9 +26,6 @@ public:
     virtual ~JointPool(void) {}
 };
 
-
-extern "C" ModelInfo* GetModelInfo(int model);
-
 struct Joint {
     s32 inst;          // offset 0x0
     Joint* parent;     // offset 0x4

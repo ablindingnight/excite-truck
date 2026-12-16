@@ -9,6 +9,7 @@
 #include "game/vecmul.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/model.h"
 #include "game/trackobj.h"
 #include "game/difficulty.h"
 #include "game/random.h"
@@ -96,8 +97,6 @@ static const TypeList sTypes = {{
 }};
 
 extern "C" {
-void mrModelUnload(void* model);
-void* mrModelLoad(const char* model, int a, int b);
 void InitializeAnimationInstance(void* anim, void* stream, f32 t);
 void ReleaseAnimRes(void* stream);
 void FreeAnimationInstance(void* anim);
@@ -122,7 +121,7 @@ typedef int (*FacingFn)(const ValMatrix* f);
 struct StaticOb {
     StaticOb(ObstacleObjDesc* d, const ValMatrix* f, ValMatrix* v, s32 i);
     ~StaticOb(void) { mrModelUnload(model); }
-    void* model;       // offset 0x0
+    s32 model;         // offset 0x0
     ValMatrix frame;      // offset 0x4
     ValMatrix* vol;       // offset 0x34
     FacingFn facing;   // offset 0x38
@@ -195,7 +194,7 @@ public:
     AnimModel(const char* msg, const char* model);  // msg: the physics message block (animobj.cpp)
     virtual ~AnimModel(void);
     virtual void Draw(void);
-    void* model;  // offset 0x3C
+    s32 model;  // offset 0x3C
 };
 
 struct ShadowRef {
@@ -206,7 +205,7 @@ struct ShadowRef {
     }
     ~ShadowRef(void) {
         if (h != -1) {
-            mrModelUnload((void*)h);
+            mrModelUnload(h);
         }
     }
     s32 h;       // offset 0x0
@@ -224,7 +223,7 @@ public:
     virtual void DrawShadow(void);
     int InitShadow(const ShadowDesc* shadow_desc) {
         if (shadow_desc->model) {
-            shadow.h = (s32)mrModelLoad(shadow_desc->model, 0, 0);
+            shadow.h = mrModelLoad(shadow_desc->model, 0, 0);
             shadow.extend = shadow_desc->extend;
             shadow.cutoff = shadow_desc->cutoff;
             return 1;
@@ -249,7 +248,7 @@ inline ObjDesc::ObjDesc(int) {
     hasFrame = 1;
     memset(name, 'a', sizeof(name));
     memset(model, 'a', sizeof(model));
-    handle = (void*)-1;
+    handle = -1;
 }
 
 // The physical description of an obstacle (0x84).
@@ -360,10 +359,6 @@ struct EWState {
 
 extern "C" {
 int DecodeBase64String(void* out, int size, const char* text);
-ModelInfo* LoadModelInfo(const char* model);
-void ReleaseModelInfo(ModelInfo* model);
-void DrawModelMasked(void* model, const ValMatrix* mtx, int a, int mode);
-void DrawModelShadowVolume(void* model, const ValMatrix* frame, int a, f32 alpha);
 void OnObjectPlaced(ObjDesc* d, PlacedObj* o);
 void TerrainPickObjectProps(void* p, ValueNode* node, ValueNode* props);
 extern "C++" Settings* GetRaceEventInfo(void);
@@ -830,7 +825,7 @@ ObjDesc::ObjDesc(void) {
     hasFrame = 1;
     memset(name, 'a', sizeof(name));
     memset(model, 'a', sizeof(model));
-    handle = (void*)-1;
+    handle = -1;
 }
 
 extern "C" {
@@ -1827,6 +1822,6 @@ inline void StaticObject::DrawShadow(void) {
         a = shadow.extend;
     }
     if (!((f32)__fabs(a) <= __float_epsilon[0])) {
-        DrawModelShadowVolume((void*)shadow.h, &frame, -1, a);
+        DrawModelShadowVolume(shadow.h, &frame, -1, a);
     }
 }

@@ -6,6 +6,7 @@
 #include "game/res.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/modelinfo.h"
 
 #include "game/umat.h"
 #include "game/model.h"
@@ -21,18 +22,14 @@ extern "C" {
 void CreateGMaterial(ValueNode* n, ValueNode* ground);
 void AddSetPlacer(ValueNode* n);
 SetPlacer* FindSetPlacerByName(const char* name);
-void* LoadModelInfo(const char* name);
-s32 GetOrCreateModelInstance(const char* name, void* model, int a, int b);
 }
 
 typedef s32 (*TexLoader)(const char* name);
-typedef void* (*ModelLoader)(const char* name);
 typedef ValueTable* (*TableLoader)(const char* name);
 
 extern "C" {
 void ForgetRoadTexture(s32* tex);
 s32 LoadTextureWithLoader(TexLoader f, const char* name);
-void* LoadModelWithLoader(ModelLoader f, const char* name);
 }
 
 inline void UMat::Free(void) {
@@ -96,7 +93,7 @@ void InitUMatFromNode(UMat* material, ValueNode* node) {
         material->road[k].tex = LoadTextureWithLoader(LoadUMatRoadTexture, material->road[k].name);
     }
     const char* sky = node->GetString("sky_model", 0);
-    void* model = sky ? LoadModelWithLoader(LoadModelInfo, sky) : 0;
+    ModelInfo* model = sky ? LoadModelWithLoader(LoadModelInfo, sky) : 0;
     if (model) {
         material->sky = GetOrCreateModelInstance(sky, model, 0, 0);
     } else {

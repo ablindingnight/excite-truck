@@ -5,6 +5,8 @@
 // Talks to: model, animstream (poses), drivmod (rider skeleton).
 
 #include "game/common.h"
+#include "game/modelinfo.h"
+#include "game/model.h"
 #include "game/bonepose.h"
 
 #include "game/vecmul.h"
@@ -34,14 +36,7 @@ struct BoneSet {
     Bone bones[1]; // offset 0x10
 };
 
-struct ModelChunks {
-    u8 pad[0x10];
-    s32 count;      // offset 0x10
-    u32** chunks;   // offset 0x14
-};
-
 extern "C" {
-ModelChunks* GetModelInfo(s32 model);
 s32 NewBoneFrameCmd(int a, const ValMatrix* m, s32 n);
 }
 
@@ -85,10 +80,10 @@ extern "C" {
 
 
 BoneSet* GetModelBoneSet(s32 model) {
-    ModelChunks* model_info = GetModelInfo(model);
-    for (int i = 0; i < model_info->count; i++) {
-        u32* chunk = model_info->chunks[i];
-        if (*chunk == 'MRBN') {
+    ModelInfo* model_info = GetModelInfo(model);
+    for (int i = 0; i < model_info->nExtras; i++) {
+        MExtra* chunk = model_info->extras[i];
+        if (chunk->tag == 'MRBN') {
             return (BoneSet*)chunk;
         }
     }

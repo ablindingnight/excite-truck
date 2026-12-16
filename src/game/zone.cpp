@@ -181,7 +181,6 @@ struct Tune {
 #include "game/cartypes.h"
 
 extern Tune gZoneTuning;
-extern "C" ModelInfo* GetModelInfo(int id);
 struct Stats {
     s32 mult;     // offset 0x0
     s32 one;      // offset 0x4

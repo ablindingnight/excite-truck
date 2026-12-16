@@ -67,7 +67,6 @@ f32 GetTireRadius(WheelMod* w);
 void LoadCarPhysicsValues(CarSetup* s, const char* name);
 s32 mrCreateBoneVectorCommand(int a, Vec* p, s32 n);
 s32 mrCreateBoneVectorWordCommand(int a, Vec* p, s32 n, int b, s32* c, int d);
-void DrawModelShadowVolume(s32 model, const ValMatrix* frame, s32 mat, f32 t);
 void SetRenderLightDirection(const Vec* dir);
 }
 

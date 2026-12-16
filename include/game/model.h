@@ -3,15 +3,27 @@
 // model.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
+struct ModelInfo;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+ModelInfo* LoadModelInfo(const char* name);
+void ReleaseModelInfo(ModelInfo* model);
+ModelInfo* GetModelInfo(s32 i);
+void mrModelFixup(ModelInfo* info, const char* name);
+void BuildModelDisplayLists(ModelInfo* model);
+void FreeModelPrims(ModelInfo* model);
+s32 GetOrCreateModelInstance(const char* name, ModelInfo* model, s32 inst, const char* prefix);
+void ReleaseModel(s32 i);
 
 void mrModelUnload(s32 i);
 s32 mrModelLoad(const char* name, s32 inst, const char* prefix);
 void GetModelBox(s32 i, f32* box);
 void mrModelDraw(s32 i);
 void DrawModelMasked(s32 i, const ValMatrix* frame, u32 mat, u32 mask);
+void DrawModelShadowVolume(s32 i, const ValMatrix* frame, u32 mask, f32 t);
 void DrawWholeModel(s32 i, const ValMatrix* frame);
 void DrawModelWithTexture(s32 i, const ValMatrix* frame, s32 tex);
 // Draws a model with its textures scrolled by (a, b), only what is within range of the camera.

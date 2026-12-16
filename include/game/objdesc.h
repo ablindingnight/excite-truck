@@ -31,7 +31,7 @@ public:
     ValMatrix frame;       // offset 0x30
     u8 hasFrame;        // offset 0x60
     char model[0x10];   // offset 0x61
-    void* handle;       // offset 0x74
+    s32 handle;         // offset 0x74, model instance
     ShadowDesc shadow;  // offset 0x78
 
     ObjDesc(void);

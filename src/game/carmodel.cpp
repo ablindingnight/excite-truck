@@ -91,8 +91,6 @@ void RegisterShadowCaster(AnimObj* caster);
 void ApplyStuntFog(s32 index);
 void RestoreStuntFog(void);
 void* GetPhysMessagePhobs(void);
-ModelInfo* GetModelInfo(s32 model);
-void DrawModelShadowVolume(s32 model, const ValMatrix* frame, u32 mask, f32 t);
 s32 mrCreateBoneVectorCommand(int a, void* p, s32 n);
 s32 mrCreateBoneVectorWordCommand(int a, void* p, s32 n, int b, BoneArg* c, int d);
 f32 GetDistanceToCamera(const Vec* p);
