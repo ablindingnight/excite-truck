@@ -44,7 +44,7 @@ struct IconTable {
 // "car_icon" widget beside each event row: the car and colour its record was set with.
 // One car icon on the pick screen: a menu state (menu items "car_icon_N" point at it) that draws the chosen car's
 // icon in a frame. Its vtable is lbl_80345A30 (__vt__13CarIconWidget), followed in .data by the zero-filled space
-// of this unit's weak IMenuState copy.
+// of this unit's weak MenuState copy.
 #include "game/statchoice.h"
 class Statistic;
 class CarIconWidget : public MenuState {

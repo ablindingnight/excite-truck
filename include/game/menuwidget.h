@@ -17,8 +17,7 @@ static inline void SetItem(MenuWidgetBase* w, u8 selected, s32 player);
 // refers to the shared tables and emits none, like the original (KC 2026-11-04).
 class MenuWidgetBase {
 public:
-    MenuWidgetBase(void);
-    MenuWidgetBase(u8 f8);  // mroll ColorPick starts with flag8 set
+    MenuWidgetBase(u8 f8 = 0);  // mroll's ColorPick starts with flag8 set
 
     u8 selected;  // offset 0x0
     s32 id;    // offset 0x4
@@ -47,14 +46,9 @@ static inline void SetItem(MenuWidgetBase* w, u8 selected, s32 player) {
     w->id = player;
 }
 
-inline MenuWidgetBase::MenuWidgetBase(void) {
-    SetItem(this, 0, -1);
-    flag8 = 0;
-}
-
 inline MenuWidgetBase::MenuWidgetBase(u8 f8) {
-    flag8 = f8;
     SetItem(this, 0, -1);
+    flag8 = f8;
 }
 
 #endif

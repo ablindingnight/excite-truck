@@ -68,7 +68,7 @@ namespace {
 // A node on the challenge map (event or difficulty marker). The slot order is this base's; each derived class
 // declares its overrides in its own order, which is the order retail emits them in.
 // NOTE (verdict: legitimate source, user-approved 2026-12-02; see game/collshape.h): novtable - retail's unit has no
-// table for this abstract base (only the two nodes' and IMenuState's), and without it the compiler emits one through the
+// table for this abstract base (only the two nodes' and MenuState's), and without it the compiler emits one through the
 // nodes' inline constructors, which the link keeps (main.dol 0xA0 longer, chalpath-link lane).
 class __declspec(novtable) PathNode : public MenuState {
 public:
