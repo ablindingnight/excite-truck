@@ -320,12 +320,9 @@ void BuildFabricSticks(Fabric* f) {
     f->numSticks = n;
 }
 
-// PROVISIONAL: indexed point component ownership; helper name/type/layout remain unproven.
 static inline void SetAnchor(Anchor* anchor, const RVec3* vertices, int vertex_index) {
     anchor->index = vertex_index;
-    anchor->pos.x = vertices[vertex_index].x;
-    anchor->pos.y = vertices[vertex_index].y;
-    anchor->pos.z = vertices[vertex_index].z;
+    anchor->pos = vertices[vertex_index];
 }
 
 /* Name unproven */
