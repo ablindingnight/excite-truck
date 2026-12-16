@@ -24,6 +24,12 @@ Options after the type:
   addr=0x8xxxxxxx  select an entry when a label name is ambiguous
   count=N          use the first N elements or rows of the label
   group=N          group N struct rows in each inner array of a 2D initializer
+  call=A-B:K:F(J)  in rows A to B write field K as the call F(<field J>), for a table inside a function whose
+                   rows are completed when the function first runs (rows and fields count from 0; the DOL must
+                   hold zero there)
+
+A table that is a static inside a function is marked with its plain name; its symbols.txt name carries the
+compiler's number (name$123), which the script ignores.
 
 `--check-relocs` audits every marker against the dtk-split target objects
 (build/<ver>/obj). Each non-null pointer requires a matching R_PPC_ADDR32
@@ -51,8 +57,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SCAN_DIRS = ["src", "libs"]
 SCAN_EXT = {".c", ".cpp", ".h", ".hpp", ".inc"}
 MARKER_RE = re.compile(
-    r"^\s*//\s*DUMP_DATA\s+(\S+)\s+(\{[^}]*\}|\S+)((?:\s+(?:addr|count|group)=\w+)*)"
+    r"^\s*//\s*DUMP_DATA\s+(\S+)\s+(\{[^}]*\}|\S+)((?:\s+(?:addr|count|group)=\w+|\s+call=\S+)*)"
 )
+CALL_RE = re.compile(r"(\d+)-(\d+):(\d+):(\w+)\((\d+)\)")
 SYM_RE = re.compile(
     r"^(\S+)\s*=\s*(\.[\w.]+):(0x[0-9A-Fa-f]+);\s*//(.*)$"
 )
@@ -75,14 +82,32 @@ SCALARS = {
 }
 
 
+class FieldCall(NamedTuple):
+    """Rows first..last write `field` as function(<argument field>) instead of its (zero) value."""
+
+    first: int
+    last: int
+    field: int
+    function: str
+    argument: int
+
+
+def parse_call(text: str) -> FieldCall:
+    m = CALL_RE.fullmatch(text)
+    if not m:
+        raise ValueError(f"bad call option {text!r} (want FIRST-LAST:FIELD:Function(FIELD))")
+    return FieldCall(int(m.group(1)), int(m.group(2)), int(m.group(3)), m.group(4), int(m.group(5)))
+
+
 class Marker:
     def __init__(self, label: str, type_: str, addr: Optional[int], src: Path, line: int,
-                 count: Optional[int] = None, group: int = 0):
+                 count: Optional[int] = None, group: int = 0, call: Optional[FieldCall] = None):
         self.label = label
         self.type = type_
         self.addr = addr
         self.count = count
         self.group = group
+        self.call = call
         self.src = src
         self.line = line
 
@@ -108,9 +133,20 @@ def find_markers() -> List[Marker]:
                         addr = int(opts["addr"], 16) if "addr" in opts else None
                         count = int(opts["count"], 0) if "count" in opts else None
                         group = int(opts.get("group", "0"), 0)
-                        out.append(Marker(m.group(1), m.group(2), addr, p, i, count, group))
+                        call = parse_call(opts["call"]) if "call" in opts else None
+                        out.append(Marker(m.group(1), m.group(2), addr, p, i, count, group, call))
     out.sort(key=lambda m: (str(m.src), m.line))
     return out
+
+
+def find_named(table: dict, label: str):
+    """The entry called `label`, or the one for a static of that name inside a function (the compiler's name$123)."""
+    if label in table:
+        return table[label]
+    found = [value for name, value in table.items() if re.fullmatch(re.escape(label) + r"\$\d+", name)]
+    if len(found) > 1:
+        raise ValueError(f"{label}: {len(found)} functions have a static of that name")
+    return found[0] if found else None
 
 
 def load_symbols(path: Path) -> Dict[str, List[Tuple[int, int]]]:
@@ -245,6 +281,12 @@ def render(m: Marker, data: bytes, references: Dict[str, Dict[int, str]], dol: D
         raise ValueError(f"size 0x{len(data):X} is not a multiple of row size 0x{row:X}")
     n = len(data) // row
     is_struct = m.type.startswith("{")
+    call = m.call
+    if call:
+        if not is_struct or not call.first <= call.last < n or max(call.field, call.argument) >= len(fields):
+            raise ValueError("call= names a row or field outside the table")
+        if fields[call.field][1] or fields[call.argument][1]:
+            raise ValueError("call= works on plain fields, not on arrays")
     lines: List[str] = []
     if not is_struct:
         name = fields[0][0]
@@ -270,6 +312,11 @@ def render(m: Marker, data: bytes, references: Dict[str, Dict[int, str]], dol: D
                 parts.append("{" + ", ".join(sub) + "}")
             else:
                 parts.append(fmt_scalar(name, data[base + off : base + off + size], references, dol))
+        if call and call.first <= r <= call.last:
+            name, _, off = lay[call.field]
+            if any(data[base + off : base + off + SCALARS[name][0]]):
+                raise ValueError(f"row {r}: field {call.field} is written by {call.function} but is not zero in the DOL")
+            parts[call.field] = f"{call.function}({parts[call.argument]})"
         for i in range(row):
             if not covered[i] and data[base + i]:
                 raise ValueError(f"row {r}: padding byte +0x{i:X} is nonzero")
@@ -287,7 +334,7 @@ def render(m: Marker, data: bytes, references: Dict[str, Dict[int, str]], dol: D
 
 
 def resolve(m: Marker, syms: Dict[str, List[Tuple[int, int]]]) -> Tuple[int, int]:
-    cands = syms.get(m.label, [])
+    cands = find_named(syms, m.label) or []
     if m.addr is not None:
         cands = [c for c in cands if c[0] == m.addr]
     if len(cands) != 1:
@@ -427,8 +474,11 @@ def check_relocs(ver: str, markers: List[Marker], syms, dol: Dol) -> int:
         if not obj.exists():
             continue
         elf = ElfTables(obj)
-        for label in elf.defined.keys() & ranges.keys():
-            relocs = elf.relocations(elf.defined[label], ranges[label][1])
+        for name in elf.defined.keys():
+            label = name if name in ranges else re.sub(r"\$\d+$", "", name)
+            if label not in ranges:
+                continue
+            relocs = elf.relocations(elf.defined[name], ranges[label][1])
             seen.setdefault(label, []).extend((r.offset, r.type) for r in relocs)
     bad = 0
     for m in markers:
@@ -445,7 +495,7 @@ def check_relocs(ver: str, markers: List[Marker], syms, dol: Dol) -> int:
 
 
 def verify_table(elf: ElfTables, marker: Marker, expected: bytes, dol: Dol, references) -> None:
-    symbol = elf.defined.get(marker.label)
+    symbol = find_named(elf.defined, marker.label)
     if symbol is None:
         raise ValueError("symbol missing from compiled object")
     got = bytearray(elf.contents(symbol)[:len(expected)])

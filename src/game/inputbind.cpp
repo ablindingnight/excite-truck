@@ -55,17 +55,11 @@ extern "C" {
 extern const NamePair gBindingNameAliases[21] = {
 #include "dumpdata/gBindingNameAliases.inc"
 };
-
-// DUMP_DATA gBindEntries {cstr,cstr,s32,s32,u8,u8[3],u8,u8[3]}
-BindEntry gBindEntries[0x7A] = {
-#include "dumpdata/gBindEntries.inc"
-};
 }
 
 u8 gKeyboardBindingsDisabled;          // keyboard disabled
 BindEntry* gBindableControls;  // the bindable controls
 s32 gBindEntryCount;         // how many
-s8 gKeyCodesFilled;          // key codes filled in
 
 static JoyStatus gCurrentPads[4];  // current pads
 static JoyStatus gPreviousPads[4];  // last frame's
@@ -154,47 +148,17 @@ const NamePair* FindInputBindingByName(const char* name) {
 }
 
 void InitializeInputBindings(void) {
-    if (!gKeyCodesFilled) {
-        gBindEntries[73].key = ScanCodeToKey(0x1E);
-        gBindEntries[74].key = ScanCodeToKey(0x30);
-        gBindEntries[75].key = ScanCodeToKey(0x2E);
-        gBindEntries[76].key = ScanCodeToKey(0x20);
-        gBindEntries[77].key = ScanCodeToKey(0x12);
-        gBindEntries[78].key = ScanCodeToKey(0x21);
-        gBindEntries[79].key = ScanCodeToKey(0x22);
-        gBindEntries[80].key = ScanCodeToKey(0x23);
-        gBindEntries[81].key = ScanCodeToKey(0x17);
-        gBindEntries[82].key = ScanCodeToKey(0x24);
-        gBindEntries[83].key = ScanCodeToKey(0x25);
-        gBindEntries[84].key = ScanCodeToKey(0x26);
-        gBindEntries[85].key = ScanCodeToKey(0x32);
-        gBindEntries[86].key = ScanCodeToKey(0x31);
-        gBindEntries[87].key = ScanCodeToKey(0x18);
-        gBindEntries[88].key = ScanCodeToKey(0x10);
-        gBindEntries[89].key = ScanCodeToKey(0x13);
-        gBindEntries[90].key = ScanCodeToKey(0x1F);
-        gBindEntries[91].key = ScanCodeToKey(0x16);
-        gBindEntries[92].key = ScanCodeToKey(0x2F);
-        gBindEntries[93].key = ScanCodeToKey(0x11);
-        gBindEntries[94].key = ScanCodeToKey(0x2D);
-        gBindEntries[95].key = ScanCodeToKey(0x15);
-        gBindEntries[96].key = ScanCodeToKey(0x2C);
-        gBindEntries[97].key = ScanCodeToKey(0x7);
-        gBindEntries[98].key = ScanCodeToKey(0x8);
-        gBindEntries[99].key = ScanCodeToKey(0x9);
-        gBindEntries[100].key = ScanCodeToKey(0xA);
-        gBindEntries[101].key = ScanCodeToKey(0xB);
-        gBindEntries[102].key = ScanCodeToKey(0x1A);
-        gBindEntries[103].key = ScanCodeToKey(0x1B);
-        gBindEntries[104].key = ScanCodeToKey(0x27);
-        gBindEntries[105].key = ScanCodeToKey(0x28);
-        gBindEntries[106].key = ScanCodeToKey(0x33);
-        gBindEntries[107].key = ScanCodeToKey(0x34);
-        gBindEntries[108].key = ScanCodeToKey(0x35);
-        gBindEntries[109].key = ScanCodeToKey(0xC);
-        gBindEntries[110].key = ScanCodeToKey(0xD);
-        gKeyCodesFilled = 1;
+    // Every control that can be bound. The keyboard rows ask for their key when this first runs.
+    // DUMP_DATA gBindEntries {cstr,cstr,s32,s32,u8,u8[3],u8,u8[3]} call=73-110:4:ScanCodeToKey(3)
+    static BindEntry gBindEntries[0x7A] = {
+#include "dumpdata/gBindEntries.inc"
+    };
+#ifndef __MWERKS__
+    // PORT: the PC port reads the table from the game's own data, so the calls in the rows above never run there.
+    for (int i = 73; i <= 110; i++) {
+        gBindEntries[i].key = ScanCodeToKey(gBindEntries[i].code);
     }
+#endif
     gBindableControls = gBindEntries;
     gBindEntryCount = 0x7A;
 }
