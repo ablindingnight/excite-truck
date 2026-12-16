@@ -562,12 +562,9 @@ void DustTrail::Emit(const EfxEntry* racer, int wheel) {
 
 /* Helper name unproven */
 static inline void MadV3(ValVec3* o, const ValVec3* a, const ValVec3* b, f32 s) {
-    f32* d = &o->x;
-    const f32* p = &a->x;
-    const f32* q = &b->x;
-    d[0] = p[0] + q[0] * s;
-    d[1] = p[1] + q[1] * s;
-    d[2] = p[2] + q[2] * s;
+    o->x = a->x + b->x * s;
+    o->y = a->y + b->y * s;
+    o->z = a->z + b->z * s;
 }
 void DustTrail::Impact(const TrailEvent* trail_event) {
     f32 now = GetWorldTime();
