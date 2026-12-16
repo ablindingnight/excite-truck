@@ -3,6 +3,7 @@
 // typed; a few raw offsets remain. Names are guesses apart from the strings.
 // Also dents and crashes a car.
 // Talks to: carbody, rigid and joint (physics of loose parts), carstate, random.
+#include "game/wheel.h"
 #include "game/carstate.h"
 #include "game/physics.h"
 #include <string.h>
@@ -1005,7 +1006,6 @@ void StartCarWipers(CarBody* car) {
 }  // extern "C"
 
 extern "C" {
-void SpawnLooseWheel(int car, int index, const ValMatrix* m, const RVec3* v, const RVec3* av);
 
 // Knocks wheel i off the car: shrinks its radius in the solver to 15%, then launches it from
 // the hub with the car's velocity plus its own spin.

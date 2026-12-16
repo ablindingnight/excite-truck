@@ -27,4 +27,16 @@ public:
     u8 live;    // offset 0x1F8
 };
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void ClearLooseWheels(void);
+void ResetLooseWheels(void);
+void SpawnLooseWheel(int car, int index, const ValMatrix* pose, const RVec3* linear_velocity, const RVec3* angular_velocity);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

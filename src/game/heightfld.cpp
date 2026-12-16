@@ -5,6 +5,7 @@
 // layer weights move a point. Names are guesses apart from the strings.
 // The weighted displacement layers are the terrain morph.
 // Talks to: res, surftype; used by ground, physics and terrain drawing.
+#include "game/surftype.h"
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -82,8 +83,6 @@ struct Deform {
 
 extern "C" {
 void WaitForAsyncResourceSet(const char* name);
-void LoadSurfaceTypes(void);
-void ResetSurfaceTypes(void);
 }
 
 

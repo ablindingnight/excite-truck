@@ -16,4 +16,16 @@ public:
     LoadSlot* slots;  // offset 0xC
 };
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+int FreeLoadPoolSlot(LoadPool* pool, int i);
+LoadPool* InitializeLoadPool(LoadPool* pool, s32 count, s32 slotSize);
+void PollLoadPool(LoadPool* pool);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

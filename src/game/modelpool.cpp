@@ -14,11 +14,8 @@
 typedef void (*LoadCallback)(u8* data, s32 size, void* arg);
 
 extern "C" {
-LoadPool* InitializeLoadPool(LoadPool* pool, s32 count, s32 slotSize);
-void PollLoadPool(LoadPool* pool);
 int StartPoolLoad(LoadPool* pool, const char* name, u32 type, u32* info, LoadCallback cb, void* arg, s32 offset,
                 s32 size);
-int FreeLoadPoolSlot(LoadPool* pool, int i);
 }
 
 

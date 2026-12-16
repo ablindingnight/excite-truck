@@ -20,6 +20,10 @@ extern "C" {
 
 s32 GetSurfaceTypeId(const char* name);
 
+SurfType* GetSurfType(int i);
+void LoadSurfaceTypes(void);
+void ResetSurfaceTypes(void);
+
 #ifdef __cplusplus
 }
 #endif

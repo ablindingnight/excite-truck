@@ -16,7 +16,6 @@
 
 
 extern "C" {
-SurfType* GetSurfType(int surface);
 }
 
 

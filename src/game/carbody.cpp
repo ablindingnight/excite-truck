@@ -6,6 +6,7 @@
 // mass lists and the rigid-body integrator, then applies drag, boost and air control; the player's truck
 // (type tag PCAR) gets its own steering response and speed limiting.
 // Talks to: rigid, masslist, unk_801BD620 (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
+#include "game/wheel.h"
 #include "game/difficulty.h"
 #include "game/cmdline.h"
 #include "game/carstate.h"
@@ -150,7 +151,6 @@ struct HeatTune {
 
 extern "C" {
 void CarDamageEnd(void);
-void ClearLooseWheels(void);
 void SetMassListFlag(s32 car, u8 a);
 int IsCarFinished(s32 car);
 void ReleaseCarMesh(CarMesh* p);
@@ -160,7 +160,6 @@ void UpdateFlappingParts(CarBody* car);
 void CreateCarElemMgr(void);
 int GetPostRaceMode(void);
 void AllocMassLists(int n);
-void ResetLooseWheels(void);
 void RegisterCarBodyTunables(void);
 void CarDamageBegin(void);
 void SaveDamageState(CarBody* car, CarState* q);
@@ -898,7 +897,6 @@ extern "C" {
 void UpdatePlayerCarControls(void);
 void UpdateAiDriversHook(void);  // updates every AI driver
 void fn_801BF1B4(void);
-SurfType* GetSurfType(int i);
 int GetGroundSurfaceType(const f32* p);
 int IsPositionOffRoad(const RVec3* p);
 void UpdateHingedParts(CarBody* car);
