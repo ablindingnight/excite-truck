@@ -1211,17 +1211,15 @@ void DrawNineSliceBox(u32 color, f32 x, f32 y, f32 w, f32 h, gArtSet* art) {
     DrawArtPictureRect(art, pos.x, pos.y, 0.0f, pw, h - b - GetArtHeight(art, 2), 8, color);
 }
 
-static inline void ApplyRotation(V2* v, f32 x, f32 c, f32 s) {
-    v->x = v->x * c - v->y * s;
-    v->y = x * s + v->y * c;
-}
-
+// As v2.h's Rotate2D, but with c and s declared first: the shared one gives other registers here
+// (and this order breaks cenvmap and xlobj there). Which was typed is not known.
 static inline void Rotate(V2* v, f32 angle) {
-    f32 c;
+    f32 c, s;
     f32 x = v->x;
     c = cos(angle);
-    f32 s = sin(angle);
-    ApplyRotation(v, x, c, s);
+    s = sin(angle);
+    v->x = v->x * c - v->y * s;
+    v->y = x * s + v->y * c;
 }
 
 
@@ -1250,10 +1248,11 @@ void DrawArcSegment(u32 color, int segs, s32 tex, f32 x, f32 y, f32 w, f32 h, f3
     t = Lerp(v0, v1, ArcV(ratio * d.y));
     AddStripVertex(x + ratio * p.x, y + ratio * p.y, 0.0f, u, t, color, 0);
     for (i = 0; i < segs; i++) {
-        const f32 px = p.x;
-        const f32 c = cos(step);
-        const f32 s = sin(step);
-        ApplyRotation(&p, px, c, s);
+        f32 px = p.x;
+        f32 c = cos(step);
+        f32 s = sin(step);
+        p.x = p.x * c - p.y * s;
+        p.y = px * s + p.y * c;
         Rotate(&d, step);
         u = Lerp(u0, u1, ArcU(d.x));
         t = Lerp(v0, v1, ArcV(d.y));
