@@ -35,7 +35,6 @@
 #include "game/slideritem.h"
 #include "game/keycode.h"
 
-void IdentClearSlot(void);
 
 extern "C" {
 int IsChallengePathDone(int a);

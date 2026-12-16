@@ -483,7 +483,6 @@ class LocString;
 
 void ClearUnlockAll(void);
 void UnlockAll(void);
-BOOL IdentIsSlotEmpty(int slot);
 
 extern "C" {
 int ShowMainMenu(void);

@@ -35,9 +35,7 @@ char* FormatIntegerWithSuffix(s32 value, char* buf);
 
 VehicleInfo* GetPlayerVehicle(int slot);
 VehicleColor* GetVehicleColor(VehicleInfo* vehicle, int slot);
-void IdentMarkSlotUsed(void);
 typedef void (*IdentCallback)(int slot, int event);
-void IdentRegisterCallback(IdentCallback cb);
 
 #define NUM_IDENTITIES 4
 #define MAX_STATS_PER_IDENTITY 640

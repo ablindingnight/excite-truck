@@ -3,6 +3,7 @@
 // file names, keys and messages.
 // Settings "music_volume" and "player_music_vol"; runs as the "music" background task.
 // Talks to: sound, options, ident, bg.
+#include "game/ident.h"
 #include "game/mem.h"
 #include <stdio.h>
 #include "game/common.h"
@@ -17,7 +18,6 @@
 #include "game/mathutil.h"
 #include "game/identevent.h"
 
-void IdentRegisterCallback(void (*cb)(int, int));
 
 extern "C" {
 int RegisterOptionCallback(const char* name, void (*cb)(void));

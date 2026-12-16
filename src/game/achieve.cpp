@@ -22,8 +22,6 @@ void AddMemCardChunk(u32 code, u32, void* buf, s32 size, void (*cb)(int));
 
 const char* GetBaseChassisName(const char* chassis);
 
-void IdentMarkSlotUsed(void);
-void IdentRegisterCallback(void (*cb)(int slot, int event));
 s32 GetMaxExcitePoints(void);
 
 #define NUM_CATEGORIES 8

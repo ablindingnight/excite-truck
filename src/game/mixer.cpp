@@ -3,6 +3,7 @@
 // sound device. Names are guesses apart from the keys and messages.
 // Also the quality setting; the NullMixer is registered beside the real VoiceSoundMixer.
 // Talks to: voicesnd (real mixer), options, ident; used by soundmgr.
+#include "game/ident.h"
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -22,7 +23,6 @@ void RemoveOptionCallback(int handle, void (*cb)(void));
 void CreateVoiceSoundMixer(void);
 }
 
-void IdentRegisterCallback(void (*cb)(int, int));
 
 class LocString;
 

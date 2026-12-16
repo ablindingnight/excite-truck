@@ -56,10 +56,6 @@ typedef char CheckProfileTextSize[sizeof(ProfileTextState)==0x4C?1:-1];
 typedef char CheckProfileKeyboardSize[sizeof(ProfileKeyboardState)==0x8C?1:-1];
 
 
-int IdentIsSlotEmpty(int slot);
-int IdentIsSlotUsed(int);
-void IdentClearSlot(void);
-void IdentSetSlotName(const char* name);
 
 u32 AchievementsGetForSlot(int, int);
 

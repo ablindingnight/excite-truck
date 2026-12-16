@@ -13,7 +13,6 @@
 #include "game/red.h"
 
 
-void IdentSetDefaultName(const char* name, int slot);
 
 // The keyboard (keyboard.cpp).
 #include "game/namechooser.h"

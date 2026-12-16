@@ -20,8 +20,7 @@ void AddMemCardChunk(u32 code, u32, void* buf, s32 size, void (*cb)(int));
 int IsCareerModeActive(void);
 }
 
-typedef void (*IdentCallback)(int slot, int event);
-typedef void (*IdentFieldClear)(void);
+
 
 #define NUM_SLOTS 4
 #define NAME_LEN 0x12
@@ -57,7 +56,6 @@ IdentCallback gIdentCallbacks[10];
 IdentField gIdentFields[4];
 
 void IdentResetAll(void);
-void IdentClearSlot(void);
 void IdentNotify(int event);
 void IdentSaveEvent(int event);
 

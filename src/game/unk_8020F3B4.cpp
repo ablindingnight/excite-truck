@@ -395,7 +395,7 @@ extern "C" {
  
 extern void AddMemCardChunk(unsigned long, int, void *, unsigned long, void (*)(int));
 }  // extern "C"
-void IdentRegisterCallback(void (*cb)(int, int));  // ident.cpp
+  // ident.cpp
 extern "C" {
 void RegisterTrackMusicSaveData(void) {
     memset(&gTrackMusicSaveData, 0, 0x6400);

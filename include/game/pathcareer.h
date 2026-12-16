@@ -28,7 +28,6 @@ void TallyRunAchievements(void);
 
 #include "game/achquery.h"
 
-void IdentRegisterCallback(void (*cb)(int, int));
 int IsUnlockAll(void);
 int GetMaxExcitePoints(void);
 int CountVehiclesNamed(const char* name);
