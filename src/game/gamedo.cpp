@@ -76,7 +76,7 @@ void ReloadTocLibrary(void);
 int GetRollCallPlayerCount(void);
 void ResetRollCall(void);
 void GetRollCallPlayer(int i, u32* vehicle, u32* color, s32* pad);
-int MenuDoRollCall(int a);
+
 void LeagueClearPlayer(int slot);
 void AssignPlayerDriver(s32 id, int slot);
 void fn_8023B5E0(void);

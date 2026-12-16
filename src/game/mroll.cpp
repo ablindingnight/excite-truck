@@ -462,7 +462,7 @@ void AddCarSelectionItem(CarSel* p, CarSelItem* item);
 
 
 extern "C" {
-void SetStatPanelFlag(StatPanel* p, u8 v);
+void SetStatPanelFlag(StatPanel* p, int v);
 int PollRollCallDone(int* out);
 }
 
@@ -476,7 +476,7 @@ struct RollPanel {
     CarSel sel;          // offset 0x51C
     s32 colorIndex;      // offset 0x578
 
-    RollPanel(JoinSlot* s, u8 flag) : screen(0), color(&s->color, &colorIndex, &screen), stats(),
+    RollPanel(JoinSlot* s, int flag) : screen(0), color(&s->color, &colorIndex, &screen), stats(),
         picker((s32*)&s->unk4, (s32*)&s->car, &color, &stats, &screen), sel(&s->id, (u8*)&screen) {
         AddCarSelectionItem(&sel, &picker);
         AddCarSelectionItem(&sel, &color);
@@ -490,7 +490,7 @@ struct RollPanel {
 struct RollPanels {
     RollPanel p1;  // offset 0x0
     RollPanel p2;  // offset 0x57C
-    RollPanels(u8 flag) : p1(&gJoinSlots[0], flag), p2(&gJoinSlots[1], flag) {}
+    RollPanels(int flag) : p1(&gJoinSlots[0], flag), p2(&gJoinSlots[1], flag) {}
 };
 
 extern "C" {
@@ -536,7 +536,7 @@ struct RollItem {
     int arg1;
 };
 
-int MenuDoRollCall(u8 flag) {
+int MenuDoRollCall(int flag) {
     CarStatsInit();
     LoadCarClassFile();
     RollPanels pp(flag);
@@ -622,7 +622,7 @@ int MenuDoRollCall(u8 flag) {
 
 extern "C" {
 
-void SetStatPanelFlag(StatPanel* p, u8 v) { p->flag = v; }
+void SetStatPanelFlag(StatPanel* p, int v) { p->flag = v; }
 
 }  // extern "C"
 

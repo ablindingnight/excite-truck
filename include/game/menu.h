@@ -150,4 +150,6 @@ inline MenuItem SliderRow(const char* label, f32* value, f32 lo, f32 hi) {
 
 static MenuItem sMenuEnd;  // the end row
 
+extern "C" int MenuDoRollCall(int flag);
+
 #endif
