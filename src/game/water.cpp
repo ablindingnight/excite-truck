@@ -55,7 +55,7 @@ int GetViewCount(void);
 void EnableTextureMatrix(void);
 void DisableTextureMatrix(void);
 void LoadTextureMatrix(int slot, const TexMtx* m);
-s32 CreateRenderTargetTexture(int w, int h, int unused, int flags);
+
 void SkyDraw(void);
 void RenderFarTreeBatch(f32 dist);
 WVert* GroundAllocDrawData(int size);

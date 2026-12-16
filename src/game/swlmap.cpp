@@ -13,7 +13,7 @@
 
 extern "C" {
 
-int CreateRenderTargetTexture(int w, int h, int unused, int flags);
+
 void DrawMorphGroups(void);
 
 }  // extern "C"

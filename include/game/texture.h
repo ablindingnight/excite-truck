@@ -33,4 +33,10 @@ static inline void ForgetOptionalTexture(s32* tex) {
     }
 }
 
+extern "C" s32 CreateRenderTargetTexture(int w, int h, int unused, u32 flags);
+
+extern "C" void SetTexturePriorities(s32 id, u8 priority, u8 priority2);
+
+extern "C" void SetTextureCacheEnabled(int on);
+
 #endif

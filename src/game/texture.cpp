@@ -255,7 +255,7 @@ void DestroyTextureCache(void);
 void UnloadTextureMip(s32 id);
 void DropTextureRef(s32 id);
 TexListEntry* AllocTexListEntry(void);
-TTHeader* CreateTextureHeader(u16 w, u16 h, u8 fmt, u8 flags, u16 zhint, u8 wrapT);
+TTHeader* CreateTextureHeader(int w, int h, u8 fmt, u8 flags, u16 zhint, u8 wrapT);
 void ReleaseTexResources(GXTex* gx);
 void LogTextureEvent(const char* name, const char* what);
 void MoveMipLoad(MipLoad** to, MipLoad** from, MipLoad* load);
@@ -709,7 +709,7 @@ void TexGrabOpaque(s32 id) {
 
 void TexCopy(void) { GamePanic("gxCopyTexture not supported"); }
 
-s32 CreateRenderTargetTexture(u16 w, u16 h, int unused, u32 flags) {
+s32 CreateRenderTargetTexture(int w, int h, int unused, u32 flags) {
     const char* name = "rtarg";
     int z = kBlendAlpha;
     u8 wrap = 3;
@@ -758,7 +758,7 @@ void SetRenderTexture(s32 id) {
     }
 }
 
-TTHeader* CreateTextureHeader(u16 w, u16 h, u8 fmt, u8 flags, u16 zhint, u8 wrapT) {
+TTHeader* CreateTextureHeader(int w, int h, u8 fmt, u8 flags, u16 zhint, u8 wrapT) {
     TTHeader* header = new ("tt tex") TTHeader;
     header->w = w;
     header->h = h;
@@ -1228,7 +1228,7 @@ void ResetTextureCacheStats(void) {
 
 f32 gTextureSizeScale;     // size scale
 
-void SetTextureCacheEnabled(u8 on) { gTextureCacheEnabled = on; }
+void SetTextureCacheEnabled(int on) { gTextureCacheEnabled = on; }
 
 int IsTextureCacheEnabled(void) { return gTextureCacheEnabled; }
 

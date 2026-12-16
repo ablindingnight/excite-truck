@@ -6,6 +6,7 @@
 // effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
+#include "game/texture.h"
 #include "game/aidriver.h"
 #include "game/physics.h"
 
@@ -202,7 +203,7 @@ void fn_8000D7FC(void);
 void ApplyWeatherFog(void);
 void UpdateEnvMaps(const ValMatrix* cam, const ValVec3* position, int objects);
 void fn_8001A1F0(void);
-void SetTextureCacheEnabled(BOOL a);
+
 void DrawSplitScreenOverlay(void);
 void DrawSunAndFlares(void);
 void DrawWeatherEffects(void);

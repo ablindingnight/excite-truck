@@ -50,7 +50,7 @@
 struct CenterLine;
 extern "C" {
 void GetStartLine(Vec2* pos, Vec2* dir);
-int CreateRenderTargetTexture(int w, int h, int unused, int flags);
+
 void SetUIVertex(Vertex* vertex, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 void SetGxAlphaUpdate(int pass);
 }

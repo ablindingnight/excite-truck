@@ -39,8 +39,8 @@ extern "C" {
 void ForEachNearbyTree(const ValVec3* pos, void (*cb)(s32, ValVec3*, u32, int, f32, f32));
 ValVec3* GetLightDirection(void);
 void SetTextureName(s32 tex, const char* name);
-void SetTexturePriorities(s32 tex, int a, int b);
-s32 CreateRenderTargetTexture(int w, int h, int a, int b);
+
+
 void EndRenderTarget(s32 rt);
 void SetGxAmbientMap(struct GXTex* tex);
 void SetGxAlphaUpdate(int a);
