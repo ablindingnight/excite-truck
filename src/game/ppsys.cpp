@@ -154,14 +154,7 @@ static inline void AddLink(PSys* sys, s32 part_a, s32 part_b, f32 c, const RVec3
 // Anchors particle idx to frame m where it now is (at, in world space).
 static inline void AddAnchorAt(PSys* sys, s32 part_index, const ValMatrix* anchor_frame, const ValVec3* world_point) {
     RVec3 d;
-    SubVec(&d, world_point, &anchor_frame->pos);
-    // d = transpose of m's rotation applied to d.
-    f32 x = Dot3(d.x, anchor_frame->rot.x.x, d.y, anchor_frame->rot.x.y, d.z, anchor_frame->rot.x.z);
-    f32 y = Dot3(d.x, anchor_frame->rot.y.x, d.y, anchor_frame->rot.y.y, d.z, anchor_frame->rot.y.z);
-    f32 z = Dot3(d.x, anchor_frame->rot.z.x, d.y, anchor_frame->rot.z.y, d.z, anchor_frame->rot.z.z);
-    d.x = x;
-    d.y = y;
-    d.z = z;
+    InverseTransformPoint(&d, *world_point, anchor_frame);
     AddAnchor(sys, part_index, anchor_frame, &d);
 }
 

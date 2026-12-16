@@ -50,6 +50,7 @@ typedef RVec3 WPt;
 
 
 #include "game/worldstate.h"
+#include "game/vec3_inl.h"
 
 class SnowSystem {
 public:
@@ -739,10 +740,7 @@ void RainSystem::Update(void) {
     g.z = 0.0f;
     MulVecT(&dir, &g, &cam->rot);
     if (!DidViewCut(view)) {
-        d.x = lastPos.x - cam->pos.x;
-        d.y = lastPos.y - cam->pos.y;
-        d.z = lastPos.z - cam->pos.z;
-        MulTSelf(&cam->rot, &d);
+        InverseTransformPoint(&d, lastPos, cam);
         TAddS(&vel, &dir, &d, -1.5f);
         f32 inv = 1.0f / (f32)sqrt(PSVECDotProduct(&vel, &vel));
         vel.x = vel.x * (0.25f * inv);

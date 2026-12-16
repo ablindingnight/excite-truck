@@ -80,6 +80,7 @@
 #include "game/cartypes.h"
 #include "game/gamemode.h"
 #include "game/aicar.h"
+#include "game/vec3_inl.h"
 
 // Two tuning values set together.
 struct F32Pair {
@@ -2368,19 +2369,6 @@ void CarBody::FillDrawState(u8* buf) {
     }
 }
 
-// v in the frame's own space.
-static inline void ToBody(const ValMatrix& frame, RVec3* o, const RVec3* v) {
-    o->x = v->x - frame.pos.x;
-    o->y = v->y - frame.pos.y;
-    o->z = v->z - frame.pos.z;
-    f32 x = Dot3(o->x, frame.rot.x.x, o->y, frame.rot.x.y, o->z, frame.rot.x.z);
-    f32 y = Dot3(o->x, frame.rot.y.x, o->y, frame.rot.y.y, o->z, frame.rot.y.z);
-    f32 z = Dot3(o->x, frame.rot.z.x, o->y, frame.rot.z.y, o->z, frame.rot.z.z);
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
 extern "C" {
 
 // Kept private: sharing the array-backed damage snapshot with the caller still changes exact Wii bodies.
@@ -2413,7 +2401,7 @@ void CarBody::OnImpulse(const RVec3* imp, const RVec3* at, int kind, void* other
             } else if (speed_delta < -Mph(15.0f) && car_speed > 1.5f * other_speed) {
                 scale = MaxF(other_speed / MaxF(car_speed, 0.001f), 0.2f);
                 RVec3 local;
-                ToBody(world, &local, at);
+                InverseTransformPoint(&local, *at, &world);
                 if (local.z < -In(20.0f) && PSVECDotProduct(imp, &world.rot.z) > 0.0f) {
                     scale = 0.0f;
                 }
@@ -2759,7 +2747,7 @@ void FillCarFlappingParts(CarBody* car, CarDrawState* draw_state) {
         for (int i = 0; i < car->mesh->count; i++) {
             CarMesh* d = car->mesh;
             const ValMatrix& world = car->world;
-            ToBody(world, draw_state->meshPoints + (d->first + i), &pos[d->vert[i]]);
+            InverseTransformPoint(draw_state->meshPoints + (d->first + i), pos[d->vert[i]], &world);
         }
     }
     if (car->aerialSys) {
@@ -2770,7 +2758,7 @@ void FillCarFlappingParts(CarBody* car, CarDrawState* draw_state) {
         for (int i = 0; i < car->mesh->nAerials; i++) {
             CarMesh* d = car->mesh;
             const ValMatrix& world = car->world;
-            ToBody(world, draw_state->meshPoints + d->aerials[i].point, &pos[i * 2 + 1]);
+            InverseTransformPoint(draw_state->meshPoints + d->aerials[i].point, pos[i * 2 + 1], &world);
         }
     }
     CrossSet* x = 0;

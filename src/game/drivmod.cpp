@@ -25,6 +25,7 @@
 #include "game/rotvec.h"
 #include "game/mat3_inl.h"
 #include <math.h>
+#include "game/vec3_inl.h"
 
 extern "C" {
 }
@@ -330,15 +331,7 @@ void ComputeRiderBonePoses(ValMatrix* out, const BVec* pts, const BoneLink* link
         bone_pose->pos = v;
         if (link->child >= 0) {
             BVec c;
-            TSub(&c, &pts[link->child], &f->pos);
-            {
-                f32 x = Dot3(c.x, f->rot.x.x, c.y, f->rot.x.y, c.z, f->rot.x.z);
-                f32 y = Dot3(c.x, f->rot.y.x, c.y, f->rot.y.y, c.z, f->rot.y.z);
-                f32 z = Dot3(c.x, f->rot.z.x, c.y, f->rot.z.y, c.z, f->rot.z.z);
-                c.x = x;
-                c.y = y;
-                c.z = z;
-            }
+            InverseTransformPoint(&c, pts[link->child], f);
             BVec d;
             TSub(&d, &c, &v);
             f32 len = PSVECMag(&d);

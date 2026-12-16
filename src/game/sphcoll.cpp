@@ -57,6 +57,7 @@ static inline RVec3 VMax(const ValVec3& a, const ValVec3& b) {
 }
 
 #include "game/w3.h"
+#include "game/vec3_inl.h"
 
 extern "C" void OnCarHitStaticObject(u8* p, const RVec3* contact_point, void* f, const RVec3* impulse);
 
@@ -830,17 +831,7 @@ int collide_explicit_sphere_box(CollShape* shape, BoxShape* box, const RVec3* sp
     RVec3 local_point;
     RVec3 contact_point;
     RVec3 d;
-    {
-        local_point.x = sphere_center->x - f.pos.x;
-        local_point.y = sphere_center->y - f.pos.y;
-        local_point.z = sphere_center->z - f.pos.z;
-        f32 x = Dot3(local_point.x, f.rot.x.x, local_point.y, f.rot.x.y, local_point.z, f.rot.x.z);
-        f32 y = Dot3(local_point.x, f.rot.y.x, local_point.y, f.rot.y.y, local_point.z, f.rot.y.z);
-        f32 z = Dot3(local_point.x, f.rot.z.x, local_point.y, f.rot.z.y, local_point.z, f.rot.z.z);
-        local_point.x = x;
-        local_point.y = y;
-        local_point.z = z;
-    }
+    InverseTransformPoint(&local_point, *sphere_center, &f);
     if (debug) {
         DebugPrint("cesb: cp1: %f, %f, %f R:(%f, %f, %f)", local_point.x, local_point.y, local_point.z, box->HalfX(), box->HalfY(), box->HalfZ());
     }
@@ -880,17 +871,7 @@ int collide_explicit_sphere_box(CollShape* shape, BoxShape* box, const RVec3* sp
             RVec3 v;
             rb->VelAt(&v, sphere_center);
             MulAdd(&contact_point.x, &sphere_center->x, &v.x, 1.5f * 0.016683351f);
-            {
-                local_point.x = contact_point.x - f.pos.x;
-                local_point.y = contact_point.y - f.pos.y;
-                local_point.z = contact_point.z - f.pos.z;
-                f32 x = Dot3(local_point.x, f.rot.x.x, local_point.y, f.rot.x.y, local_point.z, f.rot.x.z);
-                f32 y = Dot3(local_point.x, f.rot.y.x, local_point.y, f.rot.y.y, local_point.z, f.rot.y.z);
-                f32 z = Dot3(local_point.x, f.rot.z.x, local_point.y, f.rot.z.y, local_point.z, f.rot.z.z);
-                local_point.x = x;
-                local_point.y = y;
-                local_point.z = z;
-            }
+            InverseTransformPoint(&local_point, contact_point, &f);
             if (debug) {
                 DebugPrint("cesb: cp1: %f, %f, %f R:(%f, %f, %f)", local_point.x, local_point.y, local_point.z, box->HalfX(), box->HalfY(), box->HalfZ());
             }
@@ -962,16 +943,6 @@ static inline void Clip(f32* v, f32 extent, u32* inside_mask, u32 bit) {
 
 // A tenth of a frame. Helper name unproven.
 static inline f32 TenthStep(void) { return 0.1f * 0.016683351f; }
-// In-place rotation shared by box and ring sphere collision tests.
-static inline void RotatePointInPlace(RVec3* v, const ValMatrix* m) {
-    f32 x = Dot3(v->x, m->rot.x.x, v->y, m->rot.x.y, v->z, m->rot.x.z);
-    f32 y = Dot3(v->x, m->rot.y.x, v->y, m->rot.y.y, v->z, m->rot.y.z);
-    f32 z = Dot3(v->x, m->rot.z.x, v->y, m->rot.z.y, v->z, m->rot.z.z);
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
 int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, const RVec3* dir) {
     ValMatrix f;
     RVec3 w;
@@ -1023,10 +994,7 @@ int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, c
     c.x = sphere->world_center.x;
     c.y = sphere->world_center.y;
     c.z = sphere->world_center.z;
-    local_point.x = c.x - f.pos.x;
-    local_point.y = c.y - f.pos.y;
-    local_point.z = c.z - f.pos.z;
-    RotatePointInPlace(&local_point, &f);
+    InverseTransformPoint(&local_point, c, &f);
     if (!dir || local_point.x * dir->x > 0.0f || (f32)__fabs(dir->y) > box->HalfY()) {
         f32* localX = &local_point.x;
         Clip(localX, box->half.x, &in, 1);
@@ -1125,10 +1093,7 @@ int CollideSphereRing(SphereShape* sphere, RingVol* ring) {
     RVec3 w;
     RVec3 world_normal;
     ValMatrix* f = ring->frame;
-    local_center.x = sphere->world_center.x - f->pos.x;
-    local_center.y = sphere->world_center.y - f->pos.y;
-    local_center.z = sphere->world_center.z - f->pos.z;
-    RotatePointInPlace(&local_center, f);
+    InverseTransformPoint(&local_center, sphere->world_center, f);
     f32 sphere_radius = sphere->radius;
     f32 R = ring->inner;
     f32 ring_radius = ring->ring;

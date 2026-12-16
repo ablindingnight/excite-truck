@@ -25,6 +25,7 @@
 #include "game/plainvec.h"
 #include "game/mathutil.h"
 #include "game/units.h"
+#include "game/vec3_inl.h"
 
 
 extern "C" {
@@ -233,10 +234,7 @@ inline void Trailer::Update(void) {
         CarBody* c = car;
         RVec3 l;
         RVec3 dv;
-        l.x = c->mtx.pos.x - mtx.pos.x;
-        l.y = c->mtx.pos.y - mtx.pos.y;
-        l.z = c->mtx.pos.z - mtx.pos.z;
-        MulVecTSelf(&l, &mtx.rot.x);
+        InverseTransformPoint(&l, c->mtx.pos, &mtx);
         dv.x = vel.x - c->vel.x;
         dv.y = vel.y - c->vel.y;
         dv.z = vel.z - c->vel.z;
