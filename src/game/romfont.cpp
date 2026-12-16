@@ -1,9 +1,9 @@
-#include "game/gxtex.h"
 // ROM font text (0x802DACD4-0x802DB2A0): loads the console's ROM font and draws boot-screen
 // messages with it straight onto a cleared screen. Names are guesses apart from the messages.
 // Also error messages ("dr: can't init ROM font!"). Talks to: gx, drtex, gxcanvas; used by discerr.
 #include <string.h>
 #include "game/common.h"
+#include "game/drtex.h"
 #include "game/mem.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -14,28 +14,8 @@
 
 #include "game/unkstatics16.h"
 
-// Unit-local (port ODR: other units define a different TexImage).
-namespace {
-struct TexImage {
-    u32 unk0;
-    void* data;  // offset 0x4
-    u8 pad8[0x18];
-};
-}  // namespace
-
-struct TexDesc {
-    u32 format;  // offset 0x0
-    u32 unk4;
-    u8 pad8[0x18];
-    u32 unk20;
-    u32 width;   // offset 0x24
-    u32 height;  // offset 0x28
-    TexImage* image;  // offset 0x2C
-    u8 pad30[0x4];
-};
-
 extern "C" {
-GXTex* drCreateTexture(const TexDesc* desc, const char* name);
+GXTex* drCreateTexture(const GXTexDesc* desc, const char* name);
 void ReleaseTextureResources(GXTex* tex);
 u16* GetFramebuffer(s32* width, s32* height);
 void UpdateFrameBuffer(void);
@@ -107,18 +87,18 @@ void InitializeRomFont(void) {
     u32 x = 0;
     u32 y = 0;
     OSGetFontTexture("A", &gRomFontSheet, &x, &y, &width);
-    TexDesc desc;
+    GXTexDesc desc;
     memset(&desc, 0, sizeof(desc));
-    desc.unk4 = 1;
+    desc.mode = 1;
     desc.format = 0x48;
-    desc.unk20 = 1;
-    desc.width = 512;
-    desc.height = 512;
+    desc.lods = 1;
+    desc.w = 512;
+    desc.h = 512;
     TexImage image;
     memset(&image, 0, sizeof(image));
-    image.unk0 = 0;
-    image.data = gRomFontSheet;
-    desc.image = &image;
+    image.pal = NULL;
+    image.tex = (u8*)gRomFontSheet;
+    desc.data = &image;
     gRomFontTexture = drCreateTexture(&desc, "rom_tex");
 }
 

@@ -7,6 +7,7 @@ struct TexImage {
     u32* pal;    // offset 0x0
     u8* tex;     // offset 0x4
     u8* alpha;   // offset 0x8
+    u8 padC[0x14];  // romfont clears 0x20 bytes
 };
 
 struct GXTexDesc {
