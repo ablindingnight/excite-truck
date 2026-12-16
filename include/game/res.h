@@ -3,6 +3,9 @@
 // res.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
+struct ResEntry;
+class ResourceSet;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -12,6 +15,8 @@ void*ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, 
 int ReleaseResource(void* res);
 void ResourceSetForget(const char* name);
 void LoadResourceSetNow(const char* name);
+void ForEachResourceInSet(int (*callback)(ResEntry*, u32, ResourceSet*, void*),
+                          void* context, const char* set_name);
 
 #ifdef __cplusplus
 }

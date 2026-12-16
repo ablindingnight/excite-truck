@@ -14,6 +14,7 @@
 // compiled as C++ with C names until the unit is renamed.
 #include "game/common.h"
 #include "game/res.h"
+#include "game/asyncresset.h"
 #include "game/mem.h"
 #include "game/discerr.h"
 #include "game/homebtn.h"
@@ -198,8 +199,7 @@ extern int gSpuCacheCount;
 extern struct SpuSample **gSpuCache;
 struct SpuSample *GetSpuSample(char *name);
 extern void LoadResourceSetNow(const char *name);
-extern void ForEachResourceInSet(void (*)(void), int, const char *name);
-extern void LoadSpuPackageSample(char *name);
+extern int LoadSpuPackageSample(ResEntry* entry, u32 type, ResourceSet* set, void* context);
 extern int LoadSpuSampleToCache(char *name);
 extern int gSpuActiveVoiceCount;
 void ReleaseSpuSample(void *sample);
@@ -569,9 +569,9 @@ int LoadSpuSampleToCache(char *name) {
     return 0;
 }
 
-// Resource callback: cache the sample named `name`.
-void LoadSpuPackageSample(char *name) {
-    LoadSpuSampleToCache(name);
+// Resource callback: continue while the sample named by this entry loads.
+int LoadSpuPackageSample(ResEntry* entry, u32, ResourceSet*, void*) {
+    return LoadSpuSampleToCache(entry->name);
 }
 
 extern char gSpuPackageNames[][0x20];  // names of the loaded sound packages
@@ -580,17 +580,16 @@ extern int gSpuCacheCount;
 extern struct SpuSample **gSpuCache;
 struct SpuSample *GetSpuSample(char *name);
 extern void LoadResourceSetNow(const char *name);
-extern void ForEachResourceInSet(void (*)(void), int, const char *name);
 extern int LoadSpuSampleToCache(char *name);
-int SpuResourceFilter(void *name, int type) {
-    if (type == 0x53465830) return LoadSpuSampleToCache((char *)name);
+int SpuResourceFilter(ResEntry* entry, u32 type, ResourceSet*, void*) {
+    if (type == 0x53465830) return LoadSpuSampleToCache(entry->name);
     return 1;
 }
 
 void LoadSpuSampleSet(char *name) {
     SafeStrCopy(gSpuPackageNames[gSpuPackageCount++], name, 0x20);
     LoadResourceSetNow(name);
-    ForEachResourceInSet((void (*)())LoadSpuPackageSample, 0, name);
+    ForEachResourceInSet(LoadSpuPackageSample, 0, name);
 }
 
 // Caches the sample named by format "*%s/%s" with (arg0, arg1).
@@ -606,7 +605,7 @@ void SpuCacheSample(int package, int sample) {
 void LoadSpuPackage(char *name) {
     SafeStrCopy(gSpuPackageNames[gSpuPackageCount++], name, 0x20);
     LoadResourceSetNow(name);
-    ForEachResourceInSet((void (*)())SpuResourceFilter, 0, name);
+    ForEachResourceInSet(SpuResourceFilter, 0, name);
 }
 
 // Releases every cached sample and unloads the sound packages.
