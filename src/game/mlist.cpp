@@ -511,12 +511,9 @@ void SwapAndRelocateMList(MList* list, u32 base) {
     Relocate(list->b.p, base);
     Relocate(list->c.p, base);
     Relocate(list->d.p, base);
-    // s declared before the strip counter (named locals number in reverse declaration order: retail's strip i takes
-    // r31); the batch loop has its own counter (retail r6, not the strip loop's r31).
-    MLStrip* s;
     int i;
     for (i = 0; i < list->d.n; i++) {
-        s = &list->d.p[i];
+        MLStrip* s = &list->d.p[i];
         SwapHalf(&s->ref);
         SwapHalf(&s->flags);
         SwapHalf(&s->mtx);
