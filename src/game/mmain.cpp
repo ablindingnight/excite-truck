@@ -32,7 +32,6 @@ char IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves th
 void ClearRaceAbortRequest(void);
 }
 
-void LoadDemoEves(void);
 
 
 extern "C" {

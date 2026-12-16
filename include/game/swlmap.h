@@ -9,6 +9,10 @@ extern "C" {
 
 s32 GetSwlMapTexture(void);
 
+void FreeSwlMap(void);
+void LoadSwlMapTexture(void);
+void RenderSwlMap(void);
+
 #ifdef __cplusplus
 }
 #endif

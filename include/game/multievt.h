@@ -4,4 +4,15 @@
 
 extern u8 gUseSoloRace;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+int ChooseSingleRaceEvent(s32* track, s32* eve, s32* diff);
+int ProcessMultiplayerEventChoice(s32* track, s32* eve, s32* extra);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

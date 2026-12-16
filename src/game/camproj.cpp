@@ -2,6 +2,7 @@
 // for the race, the menus and the intro. Names are guesses.
 // Also resets sky and fog.
 // Talks to: mrender (projection), world, eve (event settings), vidsetup.
+#include "game/eve.h"
 #include "game/common.h"
 #include "game/vidsetup.h"
 #include "game/world.h"
@@ -9,7 +10,6 @@
 #include "game/moduletag.h"
 #include "game/mathutil.h"
 
-int GetEventSizeClass(int type);
 
 extern "C" {
 f32 GetViewNearPlane(int cam);

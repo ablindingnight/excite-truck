@@ -2,6 +2,7 @@
 // keeps the active ground set, and walks the terrain quadtree to build per-frame visibility masks.
 // Names are guesses apart from the value keys and messages.
 // Talks to: gmat, xlobj, objplace, tree, faninfo, mrender.
+#include "game/swlmap.h"
 #include "game/water.h"
 #include "game/mem.h"
 #include <revolution/MTX/vec.h>
@@ -105,8 +106,6 @@ void LoadRoadOpacityTexture(void);
 void FreeRoadOpacity(void);
 void LoadBoatData(void);
 void UnloadBoatModels(void);
-void LoadSwlMapTexture(void);
-void FreeSwlMap(void);
 void LoadAllPreloaders(void);
 void ResetPreloaders(void);
 }

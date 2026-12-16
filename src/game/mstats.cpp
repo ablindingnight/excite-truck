@@ -17,7 +17,6 @@
 
 #include "game/statistic.h"
 
-void LoadCareerEves(void);
 u32 StatsGetTypeFromIndex(u32 index);
 
 extern "C" int IsCareerModeActive(void);  // career mode active

@@ -11,4 +11,8 @@ int GetNumTracks(void);
 void LoadArcadeEves(void);
 const char*GetEventDisplayName(int i);
 
+int GetEventSizeClass(int i);
+void LoadCareerEves(void);
+void LoadDemoEves(void);
+
 #endif
