@@ -27,7 +27,6 @@ s32 gSwlMapTexture;  // loaded texture
 // Computed at startup: MWCC does not fold a whole-number f32 constant.
 const f32 kMapWorldSize = 1024.0f * kMapCellSize;
 
-static const f32 MapTexelSize[] = { 1.0f / 512.0f };
 
 extern "C" {
 
@@ -48,8 +47,9 @@ void RenderSwlMap(void) {
     if (gSwlMapTexture == -2) {
         BeginRenderTarget(gSwlMapTarget);
         SetRenderToTexture(gSwlMapTarget, 0);
+        f32 scale = kMapWorldSize / 512.0f;
         cam.pos.x = 0.0f;
-        cam.pos.y = 512.0f * (kMapWorldSize * MapTexelSize[0]) / 2;
+        cam.pos.y = 512.0f * scale / 2;
         cam.pos.z = 0.0f;
         cam.rot.x.x = 1.0f;
         cam.rot.x.y = 0.0f;
