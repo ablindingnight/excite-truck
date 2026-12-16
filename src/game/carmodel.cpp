@@ -6,6 +6,9 @@
 // DrawCarModels draws all eight.
 // Talks to: animobj (base), wheelmod, drivmod, model, mrender, world, stuntpart.
 #include "game/stuntpart.h"
+
+struct CarDef;
+struct CarDrawState;
 #include "game/ground.h"
 #include "game/wheelmod.h"
 #include "game/mem.h"
@@ -66,7 +69,7 @@ struct BoneArg {
 extern "C" {
 s32 GetDashboardOverlayTexture(void);
 
-void InitializeCarInfo(s32 index, int a, CarDef* d);
+extern "C" void InitializeCarInfo(int idx, CarDrawState* draw, const CarDef* setup);
 void SetCarDrawState(int idx, CarDrawState* draw);  // carinfo.cpp
 void* CreateDriverModel(const char* name, s32 model, s32 inst);
 void FreeDriverModel(void* p);

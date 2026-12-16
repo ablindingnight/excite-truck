@@ -1,6 +1,8 @@
 #ifndef GAME_CARINFO_H
 #define GAME_CARINFO_H
 
+struct CarDef;
+
 #include "game/common.h"
 #include "game/deity.h"
 #include "game/racesetup.h"
@@ -23,13 +25,13 @@ struct CarInfo {
 extern "C" {
 #endif
 
-void InitializeCarInfo(int idx, CarDrawState* draw, const CarDef* setup);
 void SetCarSetupType(int idx, s32 type);
 void SetCarParamsAndOrder(int idx, const DState* p);
 CarInfo* GetCarInfo(int i);
 CarInfo* GetCarInfoByIndex(int i);  // the same record without the range check
 s32 GetHumanPlayerCount(void);
 
+void InitializeCarInfo(int idx, CarDrawState* draw, const CarDef* setup);
 #ifdef __cplusplus
 }
 #endif
