@@ -23,7 +23,6 @@
 #include "game/gamedb.h"
 #include "game/highscore.h"
 #include "game/menustate.h"
-#include "game/buildquery.h"
 #include "game/keycode.h"
 
 
@@ -120,55 +119,22 @@ s32 GetActiveWidgetWindow(void);
 // Whether a record row shows its car icon. MWCC: an enum-typed local that holds a constant is not propagated
 // by the front end, so it stays a variable and the back end gives it its own `li` (literals share one register:
 // FACTS 2026-11-17 G5 run 3). Retail loads a fresh zero for the five stores below. Names unproven.
-enum IconShow {
-    kIconHidden,  // 0
-    kIconShown
-};
 
 // The event records screen ("ep_records.lyt"): the five best scores of one event and difficulty with
 // their grades, times and cars, the event's best time and its location.
 // PROVISIONAL: helper/type names and original ownership of the score-row bounded-copy terminator are unproven.
-enum RecordCopyEnd { kRecordCopyEnd = 0 };
-struct RecordTextWriter {
-    RecordCopyEnd end;
-    RecordTextWriter() { RecordCopyEnd value = kRecordCopyEnd; end = value; }
-    void Copy(char* dst, const char* src, int n) const {
-        char* d = dst;
-        int left = n;
-        while ((*d++ = *src++) != 0) {
-            if (--left <= 0) {
-                d[-1] = end;
-                return;
-            }
-        }
-    }
-};
 
 void ShowEventRecordsMenu(int event, int difficulty) {
     CarIconTable::Acquire();
     CarIconTable* set = gCarIcons;
-    RecordTextWriter text;
     ScoreRow rows[5];
     RecordIcon icons[5];
-    IconShow hidden = kIconHidden;
-    // Helper name unproven; PROVISIONAL (game/buildquery.h): retail starts a new scheduling block after the last
-    // inlined ctor (the icons address and the hidden flag are formed there) with no instruction left of a test.
-    // The score-row copy operation owns its actual zero terminator across this join; the independent best-time copy does not.
-    BuildKind build = BuildMode();
-    if (build == kBuildRetail) {
-        icons[0].icons = set;
-        icons[0].visible = hidden;
-        icons[1].icons = set;
-        icons[1].visible = hidden;
-        icons[2].icons = set;
-        icons[2].visible = hidden;
-        icons[3].icons = set;
-        icons[3].visible = hidden;
-        icons[4].icons = set;
-        icons[4].visible = hidden;
+    for (int k = 0; k < sizeof(icons) / sizeof(icons[0]); k++) {
+        icons[k].icons = set;
+        icons[k].visible = 0;
     }
     for (int i = 0; i < 5; i++) {
-        text.Copy(rows[i].score, "-", 20);
+        SafeStrCopy(rows[i].score, "-", 20);
         rows[i].grade = "-";
         f32 time = -__float_max[0];
         HighScore* hs = StatsGetHighScore(IdentGetCurrentSlot(), event, difficulty, i);
