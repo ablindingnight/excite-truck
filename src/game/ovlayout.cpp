@@ -450,8 +450,8 @@ public:
     virtual void Drag(const V2* drag_delta, ElemBase* target) {
         TextElem* text_elem = (TextElem*)target;
         f32 scale = text_elem->scale + 0.01f * drag_delta->x;
-        scale = 5.0f < scale ? 5.0f : scale;
-        text_elem->scale = scale > 0.05f ? scale : 0.05f;
+        scale = MinF(5.0f, scale);
+        text_elem->scale = MaxF(scale, 0.05f);
     }
     virtual const char* Label(void) { return kLayoutScale; }
 };
@@ -470,8 +470,8 @@ public:
         u8* channel = (u8*)&((T*)target)->color + idx;
         f32 dx = drag_delta->x;
         f32 v = dx + *channel;
-        v = 255.0f < v ? 255.0f : v;
-        *channel = v > 0.0f ? v : 0.0f;
+        v = MinF(255.0f, v);
+        *channel = MaxF(v, 0.0f);
     }
     virtual const char* Label(void) {
         const char* names[4] = {kLayoutBlue, kLayoutGreen, kLayoutRed, kLayoutAlpha};

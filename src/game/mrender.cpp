@@ -406,7 +406,7 @@ void TransformWorldToScreen(const VecP* world_point, VecP* out) {
     out->x = vx;
     out->y = vy;
     out->z = vz;
-    f32 depth = gCameraNear > out->z ? gCameraNear : out->z;
+    f32 depth = MaxF(gCameraNear, out->z);
     f32 k = 1.0f / (gCameraTanHalfFov * depth);
     f32 sx = k * out->x;
     f32 sy = gViewportAspect * (k * -out->y);

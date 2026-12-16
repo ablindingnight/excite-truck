@@ -916,7 +916,7 @@ struct RaceTimer {
     /* Helper name unproven */
     f32 Left(void) const {
         f32 l = limit - now;
-        return 0.0f > l ? 0.0f : l;
+        return MaxF(0.0f, l);
     }
     int Expired(void) const { return now > limit; }
     int Extend(void) {
@@ -1499,7 +1499,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
     int over;
     RaceCarRec* race_car;
     V3 lastPos;
-    f32 cur = shown > 0.0f ? shown : 0.0f;
+    f32 cur = MaxF(shown, 0.0f);
     Coins* coins = &master->coins;
     int me = id;
     work.gain = coins->enabled;
@@ -1537,10 +1537,10 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
     flash[4] = MaxF(flash[4] - 0.016683351f, 0.0f);
     if (moving) {
         f32 t = (4.0f / 59.94f) + fade;
-        fade = 1.0f < t ? 1.0f : t;
+        fade = MinF(1.0f, t);
     } else {
         f32 t = fade - (4.0f / 59.94f);
-        fade = 0.0f > t ? 0.0f : t;
+        fade = MaxF(0.0f, t);
     }
     {
         f32 d = score - shown;
@@ -1582,7 +1582,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
         f32 rate = meterObj->Rate(race_car);
         rate *= k;
         f32 m = meter + 0.0004f * rate;
-        meter = 1.0f < m ? 1.0f : m;
+        meter = MinF(1.0f, m);
     }
     meterSmooth += 0.1f * (meter - meterSmooth);
     // PROVISIONAL clamp expression ownership; original spelling unproven.
@@ -1610,7 +1610,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
             const RVec3& pos = CarPos(race_car);
             if (Sq(pos.x - puddle->pos.x) + Sq(pos.z - puddle->pos.z) < Sq(puddle->r) ? race_car->airborne > 0 : 0) {
                 f32 v = race_car->engineHeat - 0.1f;
-                race_car->engineHeat = 0.0f > v ? 0.0f : v;
+                race_car->engineHeat = MaxF(0.0f, v);
             }
         }
         for (i = 0; i < stars->count; i++) {
@@ -1829,7 +1829,7 @@ void BetaCar::DrawHud(ILayout* layout, int view) const {
         f32 base = ideal->travel;
         f32 d = (info->lap - 1) * lapLen;
         d += base;
-        f32 y = d > 0.0f ? d : 0.0f;
+        f32 y = MaxF(d, 0.0f);
         f32 x = GetTotalLaps();
     }
     if (!out || IsCameraRacerSlotActive(view)) {
@@ -2058,7 +2058,7 @@ void BetaCar::Finish(const RaceCarRec* race_car) {
         DebugPrint("betarace: car %d finished at %d points", id, total);
         PushRaceScoreAndGrade(id, total, grade);
         left = master->timer.limit - master->timer.now;
-        left = 0.0f > left ? 0.0f : left;
+        left = MaxF(0.0f, left);
         RecordAwardRaceTime(id, 1, master->timer.limit - left);
     }
 }
@@ -2792,7 +2792,7 @@ inline void Pickup::Update(void) {  /* Helper name unproven */
     }
     if (!ActSeqCanStart(objs[which])) {
         f32 object_frame = respawn;
-        respawn = object_frame > 0.016683351f ? object_frame : 0.016683351f;
+        respawn = MaxF(object_frame, 0.016683351f);
     }
     if (kind == kPickupMulti) {
         switchLeft -= 0.016683351f;
@@ -2860,7 +2860,7 @@ inline void BetaMaster::Update(void) {
                             beta_car->result.SetFinish(timer.now);
                         } else {
                             f32 left = timer.limit - timer.now;
-                            left = 0.0f > left ? 0.0f : left;
+                            left = MaxF(0.0f, left);
                             beta_car->result.SetFinish(timer.Limit() - (Floor(left) - 0.1f));
                         }
                     }
@@ -2900,7 +2900,7 @@ inline void BetaMaster::Update(void) {
     }
     if (found) {
         f32 left = timer.limit - timer.now;
-        CheckTurtleEnabled(0.0f > left ? 0.0f : left);
+        CheckTurtleEnabled(MaxF(0.0f, left));
     }
 }
 

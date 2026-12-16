@@ -166,7 +166,7 @@ inline UiAnimList::UiAnimList(ValueTable* table, const char* key) {
                     tr->n = 0;
                     LoadTrack(tr, sub);
                     f32 last = LastTime(&tracks[n]);
-                    len = len > last ? len : last;
+                    len = MaxF(len, last);
                     n++;
                 }
             }
@@ -269,7 +269,7 @@ static inline UIContext* EvalTrack(UiAnimTrack* track, f32 time) {
             UiAnimKey* a = &track->keys[k];
             UiAnimKey* b = &track->keys[k + 1];
             f32 dt = b->t - a->t;
-            dt = dt > 0.0001f ? dt : 0.0001f;
+            dt = MaxF(dt, 0.0001f);
             f32 f = (time - a->t) / dt;
             obj = MakeObj(Lerp2(a->p, b->p, f), Lerp(a->scale, b->scale, f), Lerp(a->alpha, b->alpha, f));
         }

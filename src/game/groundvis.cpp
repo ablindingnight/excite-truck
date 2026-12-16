@@ -534,7 +534,7 @@ void InitGroundVis(void) {
         f32 size = *next;
         f32 d = (1.4142f * (0.5f * gGroundCellSize)) * (f32)(scale * 2 + scale);
         *out = sum;
-        sum += d > size ? d : size;
+        sum += MaxF(d, size);
         scale *= 2;
         out++;
         next++;
@@ -733,7 +733,7 @@ void BuildVisibleGround(const ValMatrix* cam) {
                 if (1.0f < f) {
                     f = 1.0f;
                 }
-                f = f > 0.0f ? f : 0.0f;
+                f = MaxF(f, 0.0f);
                 blend = Lerp(0.0f, 1.0f, f);
             }
         }

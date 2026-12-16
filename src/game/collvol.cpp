@@ -91,7 +91,7 @@ void CollVolume::AddShape(CollShape* shape) {
     nSub = nAdded = n + 1;
     {
         f32 r = shape->Radius();
-        radius = radius > r ? radius : r;
+        radius = MaxF(radius, r);
     }
 }
 

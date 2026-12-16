@@ -132,7 +132,7 @@ void KeepBodyOnRing(MassSet* body, f32 speed) {
         a.y = -2.5f * AddScaledF(zz.x * e.x, e.y, zz.y);
         h = GetHeightfieldHeight(&n, p.x, p.z);
         depth = p.y - h;
-        depth = 0.0f > depth ? 0.0f : depth;
+        depth = MaxF(0.0f, depth);
         if (depth > 1.5f) {
             f32 u = PSVECDotProduct(&n, &axisZ);
             f32 v = -PSVECDotProduct(&n, &axisX);

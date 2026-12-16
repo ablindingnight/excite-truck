@@ -704,7 +704,7 @@ inline f32 TrophyDotProduct(const ValVec3* a, const ValVec3* b) { return PSVECDo
 
 inline void smooth_trophy_view_direction(Mat3* rot, ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t) {
     f32 s = 4.1f * t;
-    f32 k = 1.0f < s ? 1.0f : s;
+    f32 k = MinF(1.0f, s);
     out->x = Lerp(a->x, b->x, k);
     out->y = Lerp(a->y, b->y, k);
     out->z = Lerp(a->z, b->z, k);
@@ -875,14 +875,14 @@ inline void AchView::Update(void) {
     if (gAchViewShown && tally >= 0.8f) {
         f32 next = shown + tallyRate * GetUIFrameTime();
         f32 best = q.total;
-        shown = best < next ? best : next;
+        shown = MinF(best, next);
     }
     u8 wasStarted = started;
     started = (s32)(shown + __float_epsilon[0]) < q.total;
     tally += GetUIFrameTime();
     if (started) {
         f32 x = gAchViewFade;
-        f32 vol = 1.0f < x ? 1.0f : x;
+        f32 vol = MinF(1.0f, x);
         gAchievementViewObjects->SetSoundVolume("achieve_tally", vol);
     } else if (wasStarted) {
         gAchievementViewObjects->StopSound("achieve_tally");

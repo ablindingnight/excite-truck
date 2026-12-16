@@ -284,7 +284,7 @@ void MeetAdjacentAngleWindows(AngleRef* a, AngleRef* b, f32 wrap) {
     }
     f32 v = *AngleLo(a);
     f32 mid = 0.5f * (hi + lo);
-    v = v > mid ? v : mid;
+    v = MaxF(v, mid);
     if (v >= wrap) {
         v -= wrap;
     }
@@ -687,7 +687,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
                 d[2] = r->carFrame.pos.z - r->pose.pos.z;
                 f32 focus = PSVECDotProduct((const Vec*)d, &r->pose.rot.z);
                 focus = gCamFocusDistance < 0.0f ? focus : gCamFocusDistance;
-                r->focus_distance = focus > 5.0f ? focus : 5.0f;
+                r->focus_distance = MaxF(focus, 5.0f);
             }
         } else if (idx != -10) {
             ValMatrix top;  // looking straight down from 1000 above the car (one 0x30 object in retail)

@@ -1377,10 +1377,10 @@ inline void EvCupBar::Update(void) {
         f32 fade = GetUIFrameTime() / 0.1f;
         if (this == gSelectedCupBar) {
             f32 t = timer + fade;
-            timer = 1.0f < t ? 1.0f : t;
+            timer = MinF(1.0f, t);
         } else {
             f32 t = timer - fade;
-            timer = 0.0f > t ? 0.0f : t;
+            timer = MaxF(0.0f, t);
         }
         if (this == gNextCupBar) {
             char buf[30];
@@ -1587,7 +1587,7 @@ inline int ScoreAccumulator::AnimsBusy(void) {
         }
     }
     f32 t = wait - GetUIFrameTime();
-    wait = 0.0f > t ? 0.0f : t;
+    wait = MaxF(0.0f, t);
     return wait > __float_epsilon[0];
 }
 extern "C" {

@@ -874,7 +874,7 @@ int CheckGateCrossing(ZoneCar* zone_car, int car) {
     f32 wa = nearA ? zone_car->gateWidth * 0.5f : 0.0f;
     f32 wb = !nearA ? zone_car->gateWidth * 0.5f : 0.0f;
     f32 len = sqrt(Len2(ab.x, ab.y));
-    len = 0.01f > len ? 0.01f : len;
+    len = MaxF(0.01f, len);
     Scale(ab, 1.0f / len);
     AddScaled(a, ab, 0.65f + wa);
     AddScaled(b, ab, -(0.65f + wb));
@@ -1411,7 +1411,7 @@ inline void GateSeg::Settle(s16* ground_hint) {
 inline void ZoneMaster::DrawGateBar(const PlainVec3& from, const PlainVec3& to, f32 t) {
     PlainVec3 a = from;
     PlainVec3 b = to;
-    f32 y = (a.y > b.y ? a.y : b.y) + 10.0f;
+    f32 y = (MaxF(a.y, b.y)) + 10.0f;
     const s32 currentLevel = level;
     int lo;
     int hi;

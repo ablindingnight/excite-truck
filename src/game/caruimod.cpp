@@ -638,7 +638,7 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
             }
             ax = MinF(ax, ay);
             f32 s = sin(0.5f * ax);
-            s = 0.01f > s ? 0.01f : s;
+            s = MaxF(0.01f, s);
             d = 3.190296f / s;
             f32 mx = 0.5f * (l + r);
             f32 my = 0.5f * (t + b);
@@ -1157,7 +1157,7 @@ void CarUIScreen::Draw(void) {
     if (gCarUITrackScene) {
         GetMinWorldSlot(index, &p);
         for (int i = 0; i < 4; i++) {
-            p.wheelY[i] = p.wheelY[i] < -In(12.0f) ? p.wheelY[i] : -In(12.0f);
+            p.wheelY[i] = MinF(p.wheelY[i], -In(12.0f));
         }
     } else {
         InitializeCarSlotView(&p, bg, model);

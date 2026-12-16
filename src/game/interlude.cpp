@@ -2592,7 +2592,7 @@ void DrawInterludeEditor(void) {
     DrawUIText(200, 65, buf, 0xFFFFFF00);
     if (gInterludeEventCount) {
         DrawUIRect(10, 90, 260, 105, 0x40000000);
-        f32 dur = gInterludeDuration > 0.01f ? gInterludeDuration : 0.01f;
+        f32 dur = MaxF(gInterludeDuration, 0.01f);
         f32 scale = 250.0f / dur;
         for (int i = 0; i < gInterludeEventCount; i++) {
             InterludeEvent* ev = gInterludeActionList;

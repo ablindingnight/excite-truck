@@ -425,7 +425,7 @@ void ResetEmitterSystems(void) {
 
 void CalculateSpawnParameters(SpawnParams* params, const EmitterDef* emitter, const Spawn* spawn) {
     f32 k = emitter->speedScale * PSVECMag(&spawn->vel);
-    k = 1.0f < k ? 1.0f : k;
+    k = MinF(1.0f, k);
     params->count = emitter->spewK + emitter->spewM * k;
     params->pos.x = spawn->pos.x + emitter->offset.x;
     params->pos.y = spawn->pos.y + emitter->offset.y;
@@ -485,7 +485,7 @@ void ApplyEmitterFog(const EmitterDef* emitter, const Spawn* spawn) {
             if (1.0f < t) {
                 t = 1.0f;
             }
-            t = t > 0.0f ? t : 0.0f;
+            t = MaxF(t, 0.0f);
             a = 255.0f * emitter->fogDensity;
             f32 f = Lerp(a, 0.0f, t);
             int add = f < 0.0f ? f - 0.5f : f + 0.5f;

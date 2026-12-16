@@ -413,7 +413,7 @@ void ProfileKeyboardState::Enter(void) {
     f32 textWidth = CalculateTextWidth(font.font, "BS", font.width_scale);
     textWidth=font.scale*textWidth;f32 fitWidth=(cellWidth-5.5f)/textWidth;
     int fontHeight=GetGTextFontHeight(font.font);f32 heightGap=cellHeight-5.5f;f32 fitHeight=heightGap/(f32)fontHeight;
-    font.scale = fitHeight < fitWidth ? fitHeight : fitWidth;
+    font.scale = MinF(fitHeight, fitWidth);
     upper=0;upper=!upper;
     const char* key = upper ? "UIKeyboard:SHIFT_UPPER" : "UIKeyboard:SHIFT_LOWER";
 const char* src;int n;char* dst;src=GetLocalizedString(key);dst=shiftLabel;n=10;

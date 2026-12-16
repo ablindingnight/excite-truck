@@ -60,7 +60,7 @@ int SolveQuadraticMotion(const Motion* m, f32* t, f32* miss) {
                 return 1;
             }
         } else if (miss) {
-            f32 x = -b > 0.0f ? -b : 0.0f;
+            f32 x = MaxF(-b, 0.0f);
             x = (x + b) * (2.0f * FAbs(a));
             *miss = (x * x - disc) / (2.0f * c);
         }

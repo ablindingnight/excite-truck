@@ -1302,7 +1302,7 @@ void PreStepCarBody(CarBody* car) {
             nosedive = 1;
         }
         f32 lean = MinF(1.0f, 6.0f * dive);
-        lean = lean > -1.0f ? lean : -1.0f;
+        lean = MaxF(lean, -1.0f);
         if (car->airTime > 1.0f) {
             StuntPowerEv ev;
             ev.index = car->index;
@@ -1849,7 +1849,7 @@ void StepCarBodies(void) {
             f32 k;
             f32 drag;
             f32 speed = PSVECMag(&car->vel);
-            speed = speed > 1.0f ? speed : 1.0f;
+            speed = MaxF(speed, 1.0f);
             drag = 9.81f * (-st->drag * car->Mass()) / speed;
             f32 force[3];
             force[0] = car->vel.x * drag;
@@ -1875,7 +1875,7 @@ void StepCarBodies(void) {
                 TAddS(force, &car->mtx.rot.x, k);
             }
             speed = PSVECMag(&car->vel);
-            speed = speed > 1.0f ? speed : 1.0f;
+            speed = MaxF(speed, 1.0f);
             k = 9.81f * (-1.5f * car->mass) * car->brake_input / speed;
             f32 dv[3];
             dv[0] = car->vel.x * k;
@@ -1997,7 +1997,7 @@ void StepCarBodies(void) {
             if (gr) {
                 f32 d = comp - 1.4f;
                 grounded++;
-                w->comp = d > 0.0f ? d : 0.0f;
+                w->comp = MaxF(d, 0.0f);
                 int sid = e->surface[j];
                 w->groundH = GetGroundSurfaceType(w->plane.ground);
                 w->sound = GetSurfType(sid)->sound;
@@ -2027,7 +2027,7 @@ void StepCarBodies(void) {
             car->damage_state = 10;
             if (car->speed > Mph(heatTune.v[11])) {
                 car->brake_input = MaxF(car->brake_input, heatTune.v[10]);
-                throttle = car->throttleInput < heatTune.v[9] ? car->throttleInput : heatTune.v[9];
+                throttle = MinF(car->throttleInput, heatTune.v[9]);
             }
         } else if ((GetPhysicsRaceOpts()->type & 0x80000) && car->engineHeat > 0.625f) {
             car->damage_state = 6;
@@ -2044,7 +2044,7 @@ void StepCarBodies(void) {
             sp = car->speed;
             if (sp > Mph(35.0f)) {
                 cl = sp;
-                cl = Mph(100.0f) < cl ? Mph(100.0f) : cl;
+                cl = MinF(Mph(100.0f), cl);
                 steerK = steerK * (Lerp(1.0f, 1.2692307f + -0.017307691f * cl, g));
             }
             if (sp > 0.0f) {
@@ -2080,7 +2080,7 @@ void StepCarBodies(void) {
         }
         hold = car->handbrake_input;
         bk = Clamp01((rpmT - 1000.0f - 2000.0f * throttle) / 2000.0f);
-        brake = bk < brake ? bk : brake;
+        brake = MinF(bk, brake);
         if (car->speed > Mph(10.0f) && car->driven_wheel_speed > Mph(10.0f) + 1.6f * car->speed) {
             throttle = 0.0f;
         }

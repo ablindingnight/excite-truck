@@ -480,7 +480,7 @@ void RecordLapCrossing(DeityCar* c, f32 t) {
                 f32 best = c->state.best;
                 c->state.last = dt;
                 if (best > 0.1f) {
-                    c->state.best = best < dt ? best : dt;
+                    c->state.best = MinF(best, dt);
                 } else {
                     c->state.best = dt;
                 }
@@ -679,7 +679,7 @@ void DeityCar::Update(void) {
             if (i != index && oc->type == 'PCAR') {
                 if (State()->place > (o->State()->place)) {
                     f32 d = CalculateRankDifference(i, index);
-                    lead = lead > d ? lead : d;
+                    lead = MaxF(lead, d);
                 }
             }
         }

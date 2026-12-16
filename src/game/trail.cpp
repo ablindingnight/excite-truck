@@ -63,8 +63,8 @@ struct PaintCurve {
     f32 At(f32 age) const {
         f32 hi = age - mid;
         f32 lo;
-        hi = 0.0f > hi ? 0.0f : hi;
-        lo = mid < age ? mid : age;
+        hi = MaxF(0.0f, hi);
+        lo = MinF(mid, age);
         return v0 + a * lo + b * hi;
     }
     f32 v0;   // offset 0x0
@@ -515,7 +515,7 @@ void DustTrail::Update(void) {
         }
         slip = 0.0005f * MaxF(b->wheels[2].compression, b->wheels[3].compression);
         r = b->speed * rate;
-        r = r > slip ? r : slip;
+        r = MaxF(r, slip);
         if (0.1f < r) {
             r = 0.1f;
         }
@@ -951,7 +951,7 @@ void WaterTrail::Emit(const EfxEntry* racer, int wheel) {
         v.y = body->vel.y + body->m.rot.x.y * k;
         v.z = body->vel.z + body->m.rot.x.z * k;
         up = 0.2f + 0.09f * body->speed;
-        up = 2.5f < up ? 2.5f : up;
+        up = MinF(2.5f, up);
         v.x = v.x + body->m.rot.y.x * up;
         v.y = v.y + body->m.rot.y.y * up;
         v.z = v.z + body->m.rot.y.z * up;
@@ -1013,7 +1013,7 @@ void MudTrail::Emit(const EfxEntry* racer, int wheel) {
         v.y = body->vel.y + body->m.rot.x.y * k;
         v.z = body->vel.z + body->m.rot.x.z * k;
         up = 0.2f + 0.09f * body->speed;
-        up = 2.5f < up ? 2.5f : up;
+        up = MinF(2.5f, up);
         v.x = v.x + body->m.rot.y.x * up;
         v.y = v.y + body->m.rot.y.y * up;
         v.z = v.z + body->m.rot.y.z * up;

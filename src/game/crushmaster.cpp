@@ -757,7 +757,7 @@ inline void CrushMaster::Update(void) {
         }
         {
             f32 left = endTime - now;
-            left = 0.0f > left ? 0.0f : left;
+            left = MaxF(0.0f, left);
             f32 mag = __fabs(left);
             if (mag <= __float_epsilon[0] && AliveAI() > 0) {
                 SafeStrCopy(results.complete, GetLocalizedString("ResultsOverlay:TIMED_OUT"), 0x14);
@@ -822,7 +822,7 @@ static inline void SpotDst(ValVec3* dst, const ValVec3* position) {
 
 static inline void NormV2(V2* d) {
     f32 len = sqrt(d->x * d->x + d->y * d->y);
-    len = 0.01f > len ? 0.01f : len;
+    len = MaxF(0.01f, len);
     d->x *= 1.0f / len;
     d->y *= 1.0f / len;
 }
@@ -1003,11 +1003,11 @@ inline void CrushMaster::DrawOverlay(int view) const {
         {
             if (gCrushTuningValues.timeInSeconds) {
                 f32 left = endTime - GetWorldTime();
-                left = 0.0f > left ? 0.0f : left;
+                left = MaxF(0.0f, left);
                 SafeSprintf(buf, 0x20, "%.0f", left);
             } else {
                 f32 left = endTime - GetWorldTime();
-                left = 0.0f > left ? 0.0f : left;
+                left = MaxF(0.0f, left);
                 FormatRaceTime(buf, 0x20, left);
             }
             if (AliveAI() > 0) {
@@ -1139,7 +1139,7 @@ inline int CrushMaster::DrawIntro(int view) {
                 DrawBlendedTextElement(text_elem, heading, Ease(k), GetLocalizedString("PreRaceOverlay:TIME_LIMIT"));
                 {
                     f32 left = endTime - GetWorldTime();
-                    left = 0.0f > left ? 0.0f : left;
+                    left = MaxF(0.0f, left);
                     FormatRaceTime(buf, sizeof(buf), left);
                 }
                 {
@@ -1313,7 +1313,7 @@ static inline void Punt(int attacker, int victim) {
     imp.y = tgt.y - victim_car->mtx.pos.y;
     imp.z = tgt.z - victim_car->mtx.pos.z;
     len = PSVECMag(&imp);
-    len = 0.01f > len ? 0.01f : len;
+    len = MaxF(0.01f, len);
     {
         f32 inv = 1.0f / len;
         imp.x *= inv;
@@ -1369,7 +1369,7 @@ inline void CrushSubTaskMgr::vf18(int a, int b) {
                 }
                 if (m->AliveAI() == 0) {
                     f32 left = m->endTime - now;
-                    left = 0.0f > left ? 0.0f : left;
+                    left = MaxF(0.0f, left);
                     f32 v = 0.5f + left;
                     m->cars[a].bonus = Round(v);
                 }

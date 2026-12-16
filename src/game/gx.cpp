@@ -975,7 +975,7 @@ void SetGxCamera(const ValMatrix* cam) {
     up.z = 0.0f;
     PSVECCrossProduct(&up, &cam->rot.z, &gGxCameraSide);
     f32 mag = PSVECMag(&gGxCameraSide);
-    mag = mag > 0.05f ? mag : 0.05f;
+    mag = MaxF(mag, 0.05f);
     f32 inv = 1.0f / mag;
     gGxModelViewDirty = 1;
     gGxCameraSide.x *= inv;
@@ -1389,7 +1389,7 @@ void SetupLightWithDirection(GXLightObj* l, const V3* pos, const V3* cam, GXColo
     d.y = pos->y + cam->y;
     d.z = pos->z + cam->z;
     f32 mag = PSVECMag(&d);
-    mag = mag > 0.001f ? mag : 0.001f;
+    mag = MaxF(mag, 0.001f);
     f32 inv = -1.0f / mag;
     d.x *= inv;
     d.y *= inv;
@@ -1404,7 +1404,7 @@ void SetupGxLights(void) {
     d.y = gGxModelMatrix.pos.y - gGxCamera.pos.y;
     d.z = gGxModelMatrix.pos.z - gGxCamera.pos.z;
     f32 mag = PSVECMag(&d);
-    mag = mag > 0.001f ? mag : 0.001f;
+    mag = MaxF(mag, 0.001f);
     f32 inv = 1.0f / mag;
     gGxLightCount = 0;
     d.x *= inv;

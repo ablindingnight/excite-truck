@@ -47,6 +47,7 @@
 #include "game/simplearray.h"
 #include "game/round.h"
 #include "game/keycode.h"
+#include "game/floatops.h"
 #include "game/dashhelper.h"
 
 struct ObjScale {
@@ -918,8 +919,8 @@ int AdjustObjScaleMin(int drag_delta, const char* s) {
         scale_range = it.scale;
         v = scale_range->max;
         n = scale_range->min + get_object_scale_delta(drag_delta);
-        v = v < n ? v : n;
-        v = v > 0.05f ? v : 0.05f;
+        v = MinF(v, n);
+        v = MaxF(v, 0.05f);
         if (v != scale_range->min) {
             scale_range->min = v;
             it.scale->dirty = 1;
@@ -939,8 +940,8 @@ int AdjustObjScaleMax(int drag_delta, const char* s) {
         scale_range = it.scale;
         lo = scale_range->min;
         f32 n = scale_range->max + get_object_scale_delta(drag_delta);
-        v = v < n ? v : n;
-        v = v > lo ? v : lo;
+        v = MinF(v, n);
+        v = MaxF(v, lo);
         if (v != scale_range->max) {
             scale_range->max = v;
             it.scale->dirty = 1;

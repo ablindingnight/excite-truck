@@ -560,7 +560,7 @@ void ApplyObstacleSpinFriction(Obstacle* ob) {
     f32 ad = (f32)AbsD(d);
     f32 lim = ob->spin_friction_limit;
     if (ad > lim) {
-        lim = lim < ad ? lim : ad;
+        lim = MinF(lim, ad);
         f32 sign = d > 0.0f ? 1.0f : (-1.0f);
         imp = -sign * lim;
     } else if (ad > 0.01f) {

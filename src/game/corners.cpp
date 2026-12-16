@@ -115,7 +115,7 @@ void Corner::Hit(RigidBody* body) {
             k = depth * spring * (vn < 0.0f ? 1.0f : 0.2f);
         } else {
             k = depth * spring - vn * damping;
-            k = 0.0f > k ? 0.0f : k;
+            k = MaxF(0.0f, k);
         }
         imp.x = n.x * k;
         imp.y = n.y * k;
@@ -149,7 +149,7 @@ void Corner::Hit(RigidBody* body) {
             normal_impulse.y = n.y * j;
             normal_impulse.z = n.z * j;
             CollShape* by = body->Shape();
-            f32 w = 0.001f > depth ? 0.001f : depth;
+            f32 w = MaxF(0.001f, depth);
             body->Push(by, 0, &normal_impulse, &world_pos, material, 0, 0, w);
             if (body->type == 'PCAR') {
                 DebugPrint("%08x: hit corner %f,%f,%f", gPhysicsFrame, world_pos.x, world_pos.y, world_pos.z);

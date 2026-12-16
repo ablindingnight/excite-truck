@@ -258,8 +258,8 @@ void CarSound::Update() {
         base = car->usingBoost == 0 ? 0.75f : 0.66f;
         t = MaxF(MinF(1.0f, InvLerp(base, 0.05f + base, car->engineHeat)), 0.0f);
         step = Lerp(0.0f, 1.0f, t) - boostLevel;
-        step = 0.1f < step ? 0.1f : step;
-        step = step > -0.1f ? step : -0.1f;
+        step = MinF(0.1f, step);
+        step = MaxF(step, -0.1f);
         boostLevel += step;
         if (boostLevel > 0.01f) {
             this->heatBeep->SetVolume(boostLevel);
@@ -275,7 +275,7 @@ void CarSound::Update() {
             flashLevel = 1.0f;
         } else {
             float f = flashLevel - 4.0f * 0.016683351f;
-            flashLevel = 0.0f > f ? 0.0f : f;
+            flashLevel = MaxF(0.0f, f);
         }
         if (hit || flashLevel > 0.001f) {
             if (!boostSound->playing) {
@@ -326,7 +326,7 @@ void CarSound::Update() {
         ground = GetGroundHeightKeepHint(vehicle->hint, vehicle->mtx.pos.x, vehicle->mtx.pos.z);
         HudVec dir = vehicle->vel;
         mag = PSVECMag(&dir);
-        mag = mag > 0.01f ? mag : 0.01f;
+        mag = MaxF(mag, 0.01f);
         inv = 1.0f / mag;
         dir.x *= inv;
         dir.y *= inv;
@@ -409,7 +409,7 @@ void CarSound::Update() {
             if (shown) {
                 float t = MaxF(MinF(1.0f, 5.0f * (dot / lim - 1.0f)), 0.0f);
                 float fade = 3.0f * driftTime;
-                fade = fade < 1.0f ? fade : 1.0f;
+                fade = MinF(fade, 1.0f);
                 dirtSkid->SetVolume(0.4f * (t * fade));
                 dirtSkid->PlayLoop();
                 driftTime += 0.016683351f;

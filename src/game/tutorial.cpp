@@ -1228,9 +1228,9 @@ inline void Challenge::Init(void) {
         GetModelBox(model, box);
         m = box[5] - box[4];
         w = box[3] - box[2];
-        m = w > m ? w : m;
+        m = MaxF(w, m);
         w = box[1] - box[0];
-        m = w > m ? w : m;
+        m = MaxF(w, m);
         radius = m / 2.0f;
     }
     tex = LoadTextureByName("zonelite.tex", 0);

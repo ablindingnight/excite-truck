@@ -204,8 +204,8 @@ f32 CalculateAiLookaheadTime(f32 t, f32 a, f32 b, f32 len) {
 f32 GetAITemperance(f32 t, f32 len) {
     f32 x = 1.0f - t / len;
     f32 lo = gAiMinTemperance;
-    x = 1.0f < x ? 1.0f : x;
-    return x > lo ? x : lo;
+    x = MinF(1.0f, x);
+    return MaxF(x, lo);
 }
 
 void TransformPoint2DToWorld(V2* out, const V2* in, const ValMatrix* frame) {
@@ -216,7 +216,7 @@ void TransformPoint2DToWorld(V2* out, const V2* in, const ValMatrix* frame) {
     dir.x = frame->rot.z.x;
     dir.y = frame->rot.z.z;
     f32 len = (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
-    len = 0.01f > len ? 0.01f : len;
+    len = MaxF(0.01f, len);
     f32 inv = 1.0f / len;
     dir.x *= inv;
     dir.y *= inv;
@@ -244,7 +244,7 @@ void TransformPointToLocalXZ(V2* out, const V2* in, const ValMatrix* frame) {
     dir.x = frame->rot.z.x;
     dir.y = frame->rot.z.z;
     f32 len = (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
-    len = 0.01f > len ? 0.01f : len;
+    len = MaxF(0.01f, len);
     f32 inv = 1.0f / len;
     dir.x *= inv;
     dir.y *= inv;
@@ -277,7 +277,7 @@ void AIDriver::OnImpulse(const RVec3* pt, const RVec3* imp, int a, u8* other) {
                 if (cur == id) {
                     CarBody* car = GetRaceCarRec(cur);
                     f32 up_impulse = 2000.0f + impulse_length_sq / 5000.0f;
-                    up_impulse = up_impulse > 5000.0f ? up_impulse : 5000.0f;
+                    up_impulse = MaxF(up_impulse, 5000.0f);
                     car->AddImpulse(1.0f, RVec3(500.0f, up_impulse, 500.0f), *imp);
                     rival = -1;
                 } else {
@@ -333,7 +333,7 @@ void AIDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {
     if (kind < 1000 && PSVECDotProduct(dir, &body->world.rot.z) < 0.0f) {
         RVec3 n = *dir;
         f32 m = PSVECMag(&n);
-        m = 0.01f > m ? 0.01f : m;
+        m = MaxF(0.01f, m);
         f32 inv = 1.0f / m;
         n.x *= inv;
         n.y *= inv;
@@ -696,7 +696,7 @@ void UpdateAiLostTime(AIDriver* driver) {
         driver->times.lost += 4.2375712f;
     } else {
         f32 v = driver->times.lost - 4.2375712f;
-        driver->times.lost = v > 0.0f ? v : 0.0f;
+        driver->times.lost = MaxF(v, 0.0f);
     }
 }
 
@@ -808,7 +808,7 @@ f32 GetAiSideOffset(AIDriver* driver, f32 t, int steer) {
     if (steer && driver->aim.valid) {
         f32 x = driver->aim.offset;
         f32 over = gain / 2.0f + AbsFloat(x) - driver->now.laneHalf;
-        over = over > 0.0f ? over : 0.0f;
+        over = MaxF(over, 0.0f);
         f32 sign = x > 0.0f ? 1.0f : -1.0f;
         push = -sign * over;
     }
@@ -822,8 +822,8 @@ f32 GetAiSideOffset(AIDriver* driver, f32 t, int steer) {
             f32 position = driver->aim.offset;
             lim[1] = width - position;
             lim[0] = -width - position;
-            f32 r = lim[1] < out ? lim[1] : out;
-            out = r > lim[0] ? r : lim[0];
+            f32 r = MinF(lim[1], out);
+            out = MaxF(r, lim[0]);
         } else {
             out = 0.0f;
         }
@@ -917,7 +917,7 @@ void ComputeAiGridTarget(AIDriver* driver, AITarget* target, f32 t) {
             target->speed = LerpRange(gap, 2.0f * gap, speed, Mph(10.0f) + speed, dist);
         } else {
             f32 lo = speed - Mph(10.0f);
-            lo = 0.0f > lo ? 0.0f : lo;
+            lo = MaxF(0.0f, lo);
             f32 k = Clamp01((dist - (Ft(2.0f) + gAiCarLength)) / (gap - (Ft(2.0f) + gAiCarLength)));
             target->speed = lo + k * (speed - lo);
         }
@@ -967,7 +967,7 @@ static inline f32 InitialTargetDistance(AIDriver* driver, AITarget* target) {
     target->k = driver->tuning.cur.lookahead * CalculateAiLookaheadTime(curvature, prm->params.minT,
                                                  prm->params.maxT, driver->ideal->GetLine()->Length(3));
     f32 ahead = target->k * driver->now.speed;
-    ahead = driver->line->params.minDist > ahead ? driver->line->params.minDist : ahead;
+    ahead = MaxF(driver->line->params.minDist, ahead);
     return ahead;
 }
 // Samples line position, speed and lateral offset without a transition blend; helper boundaries unproven.
@@ -1045,7 +1045,7 @@ static inline void ChaseLineTargets(AIDriver* driver, AITarget* target) {
                 target->speed = Mph(50.0f) + v;
             } else {
                 f32 v = car->driven_wheel_speed - Mph(10.0f);
-                target->speed = v > Mph(10.0f) ? v : Mph(10.0f);
+                target->speed = MaxF(v, Mph(10.0f));
             }
         }
     }
@@ -1151,7 +1151,7 @@ void UpdateAiDriveTarget(AIDriver* driver) {
     driver->drive.dir.x = x;
     driver->drive.dir.y = y;
     f32 l = (f32)sqrt(x * x + y * y);
-    l = 0.01f > l ? 0.01f : l;
+    l = MaxF(0.01f, l);
     f32 inv = 1.0f / l;
     driver->drive.dir.x = driver->drive.dir.x * inv;
     driver->drive.dir.y = driver->drive.dir.y * inv;
@@ -1543,7 +1543,7 @@ void FinishAiDriverUpdate(AIDriver* driver) {
         return;
     }
     f32 v = 0.01f + driver->f254;
-    driver->f254 = 1.0f < v ? 1.0f : v;
+    driver->f254 = MinF(1.0f, v);
 }
 
 }  // extern "C"
@@ -1836,7 +1836,7 @@ void SteerAIAroundObstacles(AIDriver* driver, V2* target_pos) {
         dir.x = car->world.rot.x.x;
         dir.y = car->world.rot.x.z;
         f32 l = (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
-        l = 0.01f > l ? 0.01f : l;
+        l = MaxF(0.01f, l);
         f32 inv = 1.0f / l;
         dir.x *= inv;
         dir.y *= inv;
@@ -1844,8 +1844,8 @@ void SteerAIAroundObstacles(AIDriver* driver, V2* target_pos) {
             f32 t = driver->now.time;
             f32 lo = t - 0.9f;
             f32 hi = 4.0f * 0.016683351f + driver->times.last_obstacle_time;
-            t = t < hi ? t : hi;
-            t = t > lo ? t : lo;
+            t = MinF(t, hi);
+            t = MaxF(t, lo);
             driver->times.last_obstacle_time = t;
             driver->obstacle_offset = DotVec2Difference(&dir, &hit, target_pos);
             target_pos->x = hit.x;
@@ -1914,7 +1914,7 @@ void ApplyAiSideClearance(AIDriver* driver, AITarget* target) {
             f32 relativeCenter = c0 + 0.5f * v0;
             f32 priorLimit = driver->avoid.hi;
             f32 hi = (driver->now.lateral + relativeCenter) - (Ft(2.0f) + gAiCarWidth);
-            driver->avoid.hi = priorLimit < hi ? priorLimit : hi;
+            driver->avoid.hi = MinF(priorLimit, hi);
         }
         if (driver->avoid.push > 0.0f) {
             driver->avoid.lo = MaxF(driver->avoid.lo, driver->now.lateral + driver->avoid.push);
@@ -2068,7 +2068,7 @@ int CheckFollowTarget(AIDriver* driver, const NearCar* nearby_car) {
         lim = driver->now.lateral + nearby_car->rel.x;
         dist = (f32)ax;
         w = 5.0f + driver->now.laneHalf;
-        dist = dist < lim ? dist : lim;
+        dist = MinF(dist, lim);
         if (dist < w) {
             ConsiderFollowTarget(driver, id, nearby_car->pair->time, v, nearby_car->vel.y);
             r = 1;
@@ -2292,8 +2292,8 @@ static inline void EaseAndNudge(AITarget* target, f32 b, AIDriver* driver, f32 l
         f32 span = hi - 1.0f;
         f32 lim = 4.0f * gAiCarWidth * gAiPushoutFactor;
         f32 r = span * ((x - driver->pass.CarSpeed()) - Mph(30.0f)) / Mph(60.0f);
-        r = span < r ? span : r;
-        r = r > 0.0f ? r : 0.0f;
+        r = MinF(span, r);
+        r = MaxF(r, 0.0f);
         r = 1.0f + r;
         int go = 0;
         if (driver->pass.nudgeTime < 0.0f || driver->now.time > driver->pass.nudgeTime) {
@@ -2305,8 +2305,8 @@ static inline void EaseAndNudge(AITarget* target, f32 b, AIDriver* driver, f32 l
             f32 sgn = driver->pass.side - Ft(2.0f * side) > 0.0f ? 1.0f : -1.0f;
             sgn = -sgn;
             f32 p = driver->pass.nudge + 0.08f * r * sgn;
-            p = lim < p ? lim : p;
-            p = p > -lim ? p : -lim;
+            p = MinF(lim, p);
+            p = MaxF(p, -lim);
             driver->pass.nudge = p;
         }
     }

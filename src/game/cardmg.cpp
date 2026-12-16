@@ -434,7 +434,7 @@ void DentBodyPoint(CarBody* car, int i, const ValVec3* push, int from, int depth
     d.x = push->x * k;
     d.y = push->y * k;
     d.z = push->z * k;
-    d.y = d.y < 0.0f ? d.y : 0.0f;
+    d.y = MinF(d.y, 0.0f);
     ValVec3* g = car->goal + pt->goal;
     g->AddScaled(d, 2.0f);
     if (PSVECDotProduct(g, &pt->pos) > 0.0f) {
@@ -619,7 +619,7 @@ static inline void PushGoal(u8* p, DentPoint* point, ValVec3& nd, ValVec3& c0, f
     r.y = w.y - c0.y;
     r.z = w.z - c0.z;
     f32 t = PSVECDotProduct(&nd, &r);
-    f32 a = t < moved ? t : moved;
+    f32 a = MinF(t, moved);
     if (a > 0.0f) {
         f32 r2 = PSVECDotProduct(&r, &r);
         if (0.1f > r2) {
@@ -802,8 +802,8 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
                                 joint_state->valid = 0;
                             }
                             if (joint_state->state == 2) {
-                                joint_state->angle = joint_state->angle > 0.01f ? joint_state->angle : 0.01f;
-                                joint_state->spin = joint_state->spin > 0.2f ? joint_state->spin : 0.2f;
+                                joint_state->angle = MaxF(joint_state->angle, 0.01f);
+                                joint_state->spin = MaxF(joint_state->spin, 0.2f);
                             }
                         }
                     } else {
@@ -851,7 +851,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
                             hood->state = 2;
                             hood->valid = 0;
                             hood->spin = 10.0f;
-                            hood->angle = hood->angle > 0.5f ? hood->angle : 0.5f;
+                            hood->angle = MaxF(hood->angle, 0.5f);
                         }
                     }
                 }
@@ -867,7 +867,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
             if (mag > 300.0f) {
                 f32 cap = kind != 0x70 ? 0.1f : 0.35f;
                 f32 add = (1.0f / 150000.0f) * mag;
-                add = add < cap ? add : cap;
+                add = MinF(add, cap);
                 f32 v = car->damage += add;
                 if (v > 0.6f || (v > 0.5f && add > 0.03f)) {
                     switch (RandomInt(4, 2)) {
@@ -887,10 +887,10 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
             if (mag > 300.0f) {
                 f32 cap = kind != 0x70 ? 0.1f : 0.35f;
                 f32 add = (1.0f / 150000.0f) * mag;
-                add = add < cap ? add : cap;
+                add = MinF(add, cap);
                 f32 v = car->damage += add;
                 if (kind == 0x70 && other == car->index && v > 0.9f) {
-                    car->damage = was > 0.9f ? was : 0.9f;
+                    car->damage = MaxF(was, 0.9f);
                 }
                 if (car->damage > 1.0f) {
                     car->damage = 1.0f;

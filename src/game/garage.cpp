@@ -707,12 +707,12 @@ public:
         }
         SetPanelCar(panel, model);
         f32 t = wait - GetUIFrameTime();
-        wait = 0.0f > t ? 0.0f : t;
+        wait = MaxF(0.0f, t);
         if (AbsFloat(wait) <= __float_epsilon[0]) {
             UIShowGroup(0x1F);
         }
         t = hold - GetUIFrameTime();
-        hold = 0.0f > t ? 0.0f : t;
+        hold = MaxF(0.0f, t);
         if (AbsFloat(hold) <= __float_epsilon[0]) {
             UIShowGroup(0x1F);
         }
@@ -1078,7 +1078,7 @@ void SlotStrip::Draw(void) {
     for (int i = 0; i < count; i++) {
         SlotAnim* slot_anim = &slots[i];
         f32 s = 1.0f - (f32)__fabs(slot_anim->t);
-        s = s < fade ? s : fade;
+        s = MinF(s, fade);
         f32 h = 48.0f * s;
         f32 x = 82.5f * (i - pos) - 41.25f;
         f32 y = top - 0.5f * (48.0f * (1.0f - s));
@@ -1086,7 +1086,7 @@ void SlotStrip::Draw(void) {
         if (1.0f < d) {
             d = 1.0f;
         }
-        d = d > 0.0f ? d : 0.0f;
+        d = MaxF(d, 0.0f);
         f32 alpha = 1.0f - d;
         DrawSlot(i, slot_anim->shown, x, y + 5.0f * s, 82.5f, h + 10.0f * s, alpha);
     }

@@ -11,6 +11,7 @@
 #include "game/soundsample.h"
 #include "game/strcopy.h"
 #include "game/keycode.h"
+#include "game/floatops.h"
 #include "game/file.h"
 #include "game/spu.h"
 
@@ -69,7 +70,7 @@ int HandleSoundControlInput(int key) {
             if (sel < GetSoundSampleCount()) {
                 SoundSample* s = GetSoundSample(sel);
                 f32 v = s->volume - 0.01f;
-                s->volume = v > 0.0f ? v : 0.0f;
+                s->volume = MaxF(v, 0.0f);
                 return 1;
             }
         }
@@ -80,7 +81,7 @@ int HandleSoundControlInput(int key) {
             if (sel < GetSoundSampleCount()) {
                 SoundSample* s = GetSoundSample(sel);
                 f32 v = 0.01f + s->volume;
-                s->volume = v < 2.0f ? v : 2.0f;
+                s->volume = MinF(v, 2.0f);
                 return 1;
             }
         }

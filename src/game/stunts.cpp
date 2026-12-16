@@ -601,7 +601,7 @@ class DriftTracker : public TimedTracker {
         f32 side = AbsD(PSVECDotProduct(&race_car->vel, &race_car->mtx.rot.x));
         f32 k = was ? 0.15f : 0.35f;
         f32 fade = 1.0f - 8.0f * ground;
-        fade = fade > 0.0f ? fade : 0.0f;
+        fade = MaxF(fade, 0.0f);
         f32 clamped = Clamp01(5.0f * (side / (spd * k) - 1.0f));
         return clamped * fade;
     }
@@ -708,7 +708,7 @@ public:
         int full;
         {
             f32 t = timer - 0.016683351f;
-            timer = 0.0f > t ? 0.0f : t;
+            timer = MaxF(0.0f, t);
         }
         if (race_car->airborne == 0 && !Grounded()) {
             timer = timer > 2.0f * 0.016683351f ? timer : 2.0f * 0.016683351f;
@@ -1165,7 +1165,7 @@ public:
             if (NearZero(h->timer)) {
                 h->mag = mag;
             } else {
-                h->mag = mag > h->mag ? mag : h->mag;
+                h->mag = MaxF(mag, h->mag);
             }
             h->timer = 0.3f;
         }

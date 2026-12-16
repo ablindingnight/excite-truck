@@ -459,7 +459,7 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
         ArtPath* path = &a->paths[i];
         f32 last = path->keys[path->nKeys - 1].t;
         f32 lengthv = a->length;
-        a->length = lengthv > last ? lengthv : last;
+        a->length = MaxF(lengthv, last);
     }
     ReadArtNodeFloat(named, "__anim_end__", &a->length);
     FreeValueTable(table);

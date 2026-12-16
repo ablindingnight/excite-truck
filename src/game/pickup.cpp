@@ -248,9 +248,9 @@ inline PickupObjMan::PickupObjMan(void) {
             GetModelBox(t->handle, box);
             m = box[5] - box[4];
             w = box[3] - box[2];
-            m = w > m ? w : m;
+            m = MaxF(w, m);
             w = box[1] - box[0];
-            m = w > m ? w : m;
+            m = MaxF(w, m);
             t->radius = 0.5f * m;
             t->yoff = -box[2];
         }

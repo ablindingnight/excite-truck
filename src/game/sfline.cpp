@@ -166,7 +166,7 @@ void InitSFLine(void) {
                 if (one < a) {
                     a = one;
                 }
-                a = a > zero ? a : zero;
+                a = MaxF(a, zero);
                 DrawSFLineSquare(&h, &q, &gSFLineAlong, &gSFLineAcross, 1.5f, one + a * negative, (i + j) & 1);
             }
         }

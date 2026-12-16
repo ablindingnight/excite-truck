@@ -197,8 +197,8 @@ void UpdateFunkyFov(FunkyFov* f, s32 now, int paused, int fresh, f32 fov) {
     f32 ease_start = gFunkyFovEaseStart;
     f32 hi = 1.0f;
     f32 x = (elapsed - ease_start) / (ease_end - ease_start);
-    x = hi < x ? hi : x;
-    x = x > 0.0f ? x : 0.0f;
+    x = MinF(hi, x);
+    x = MaxF(x, 0.0f);
     f->t = Ease(Lerp(0.0f, 1.0f, x));
 }
 
@@ -381,7 +381,7 @@ void AdjustCameraNearPlane(CamView* p) {
         world_corner.y += p->pose.pos.y;
         world_corner.z += p->pose.pos.z;
         f32 d = GetGroundHeightNoHint(world_corner.x, world_corner.z) - world_corner.y;
-        lift = lift > d ? lift : d;
+        lift = MaxF(lift, d);
     }
     if (p->modeB != 0x11 && p->modeB != 0x15) {
         p->pose.pos.y = p->pose.pos.y + lift;

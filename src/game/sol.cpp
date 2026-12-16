@@ -12,6 +12,7 @@
 #include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 #include "game/shapes.h"
+#include "game/maxf.h"
 
 
 
@@ -165,7 +166,7 @@ void add_object(StaticCollObject* phob, s32 index, QuadTree* tree, int depth, f3
     } else {
         f32 dx = x1 - x0;
         f32 dz = z1 - z0;
-        if ((dx > dz ? dx : dz) < 50.0f) {
+        if ((MaxF(dx, dz)) < 50.0f) {
             SolEntry* e = &gSolEntries[gSolEntriesUsed++];
             e->phob = phob;
             e->index = index;

@@ -306,7 +306,7 @@ static inline f32 ClampExt(f32 v, f32 e) {
     if (e < v) {
         v = e;
     }
-    return v > -e ? v : -e;
+    return MaxF(v, -e);
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
@@ -706,7 +706,7 @@ void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, 
         f.z = f.z + slip->z * m;
         f32 fm = PSVECMag(&f);
         f32 lim = k * shape->Skin();
-        lim = lim > 0.02f ? lim : 0.02f;
+        lim = MaxF(lim, 0.02f);
         if (fm > lim) {
             f32 s = lim / fm;
             f.x *= s;
@@ -1212,7 +1212,7 @@ void CollideSphereFlatSphere(SphereShape* sphere, FlatSphereShape* flat_sphere) 
     } else {
         f32 b = flat_sphere->along;
         f32 a = flat_sphere->across;
-        r = a > b ? a : b;
+        r = MaxF(a, b);
     }
     flat_sphere->radius = r;
     CollideSphereSphere(sphere, flat_sphere, 0, 0);
@@ -1237,7 +1237,7 @@ void CollideTubeFlatSphere(TubeShape* tube, FlatSphereShape* flat_sphere) {
     } else {
         f32 b = flat_sphere->along;
         f32 a = flat_sphere->across;
-        r = a > b ? a : b;
+        r = MaxF(a, b);
     }
     flat_sphere->radius = r;
     SphereCollideTube((u8*)flat_sphere, (u32)tube);
@@ -1264,7 +1264,7 @@ void CollideFlatSphereBox(FlatSphereShape* flat_sphere, BoxShape* box, const RVe
     } else {
         f32 hi = flat_sphere->along;
         f32 lo = flat_sphere->across;
-        r = lo > hi ? lo : hi;
+        r = MaxF(lo, hi);
     }
     flat_sphere->radius = r;
     CollideSphereWithBox(flat_sphere, box, off, dir);
@@ -1289,7 +1289,7 @@ static inline void FlatRadius(FlatSphereShape* flat_sphere, const RVec3* contact
     } else {
         f32 hi = flat_sphere->along;
         f32 lo = flat_sphere->across;
-        r = lo > hi ? lo : hi;
+        r = MaxF(lo, hi);
     }
     flat_sphere->radius = r;
 }
@@ -1320,7 +1320,7 @@ void CollideFlatSphereRing(FlatSphereShape* flat_sphere, RingVol* ring) {
     } else {
         f32 b = flat_sphere->along;
         f32 a = flat_sphere->across;
-        r = a > b ? a : b;
+        r = MaxF(a, b);
     }
     flat_sphere->radius = r;
     CollideSphereRing(flat_sphere, ring);
@@ -1556,7 +1556,7 @@ int IntersectRaySphere(const RVec3* from, const RVec3* dir, f32* t, RVec3* norma
             normal->z = m.z + dir->z * t0;
             f32 len = PSVECMag(normal);
             f32 k = 0.0001f;
-            f32 inv = 1.0f / (k > len ? k : len);
+            f32 inv = 1.0f / (MaxF(k, len));
             normal->x *= inv;
             normal->y *= inv;
             normal->z *= inv;
@@ -1600,7 +1600,7 @@ f32 CalculateContactImpulse(const RVec3* com, const RVec3* contact_velocity, con
         if ((f32)__fabs(denom) > 1e-7f) {
             f32 j = (-(1.0f + restitution) * PSVECDotProduct(&vel, (const Vec*)un.v)) / denom;
             f32 cap = 100000.0f;
-            cap = cap < j ? cap : j;
+            cap = MinF(cap, j);
             return cap;
         }
     }
@@ -1619,9 +1619,9 @@ int ClipRayToSlab(f32* tmin, f32* tmax, f32 origin, f32 direction, f32 half_exte
     }
     f32 t2 = (-half_extent - origin) / direction;
     f32 t1 = (half_extent - origin) / direction;
-    f32 lo = t2 < t1 ? t2 : t1;
+    f32 lo = MinF(t2, t1);
     *tmin = *tmin > lo ? *tmin : lo;
-    f32 hi = t2 > t1 ? t2 : t1;
+    f32 hi = MaxF(t2, t1);
     *tmax = *tmax < hi ? *tmax : hi;
     if (*tmin > *tmax) {
         return 0;
@@ -1744,8 +1744,8 @@ int CollideTubeWithBox(TubeShape* tube, BoxShape* box) {
     f32 h = tube->half;
     nh = -h;
     f32 s = -PSVECDotProduct(&fp.rot.z, &d);
-    f32 v = h < s ? h : s;
-    v = v > nh ? v : nh;
+    f32 v = MinF(h, s);
+    v = MaxF(v, nh);
     c.x = c.x + fp.rot.z.x * v;
     c.y = c.y + fp.rot.z.y * v;
     c.z = c.z + fp.rot.z.z * v;
@@ -1930,7 +1930,7 @@ void SphereShape::GetBounds(RVec3* lo, RVec3* hi) const {
 
 void SphereShape::DrawDebug(void) {
     f32 r = this->radius;
-    r = r > 0.2f ? r : 0.2f;
+    r = MaxF(r, 0.2f);
     DrawDebugSphere((u8*)&this->world_center.x, r, kRed);
 }
 
@@ -2130,7 +2130,7 @@ void BoxSphereShape::CollideGround(void) {
                         fr.x = nrm.x * b;
                         fr.y = nrm.y * b;
                         fr.z = nrm.z * b;
-                        f32 ww = 0.001f > depth ? 0.001f : depth;
+                        f32 ww = MaxF(0.001f, depth);
                         Push(0, fr, w, surf, 0, 0, ww);
                     }
                 } else {
@@ -2630,7 +2630,7 @@ int TubeBase::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n
                 n->z = hit.z - on.z;
                 f32 len = PSVECMag(n);
                 f32 k = 0.001f;
-                f32 inv = 1.0f / (k > len ? k : len);
+                f32 inv = 1.0f / (MaxF(k, len));
                 n->x *= inv;
                 n->y *= inv;
                 n->z *= inv;
@@ -2807,12 +2807,12 @@ void BoxShape::GetBounds(RVec3* lo, RVec3* hi) const {
         w.x = w.x + m->pos.x;
         w.y = w.y + m->pos.y;
         w.z = w.z + m->pos.z;
-        lo->x = lo->x < w.x ? lo->x : w.x;
-        lo->y = lo->y < w.y ? lo->y : w.y;
-        lo->z = lo->z < w.z ? lo->z : w.z;
+        lo->x = MinF(lo->x, w.x);
+        lo->y = MinF(lo->y, w.y);
+        lo->z = MinF(lo->z, w.z);
         hi->x = MaxF(hi->x, w.x);
-        hi->y = hi->y > w.y ? hi->y : w.y;
-        hi->z = hi->z > w.z ? hi->z : w.z;
+        hi->y = MaxF(hi->y, w.y);
+        hi->z = MaxF(hi->z, w.z);
     }
 }
 
@@ -3025,9 +3025,9 @@ void RingVol::GetBounds(RVec3* lo, RVec3* hi) const {
         w.x = w.x + m->pos.x;
         w.y = w.y + m->pos.y;
         w.z = w.z + m->pos.z;
-        lo->x = lo->x < w.x ? lo->x : w.x;
-        lo->y = lo->y < w.y ? lo->y : w.y;
-        lo->z = lo->z < w.z ? lo->z : w.z;
+        lo->x = MinF(lo->x, w.x);
+        lo->y = MinF(lo->y, w.y);
+        lo->z = MinF(lo->z, w.z);
         hi->x = MaxF(hi->x, w.x);
         hi->y = MaxF(hi->y, w.y);
         hi->z = MaxF(hi->z, w.z);
@@ -3111,14 +3111,14 @@ void PolyShape::GetBounds(RVec3* lo, RVec3* hi) const {
         output = lo;
     }
     f32 lx = lo->x;
-    lo->x = lx < b.x ? lx : b.x;
-    lo->y = lo->y < b.y ? lo->y : b.y;
-    lo->z = lo->z < b.z ? lo->z : b.z;
+    lo->x = MinF(lx, b.x);
+    lo->y = MinF(lo->y, b.y);
+    lo->z = MinF(lo->z, b.z);
     f32 bx = b.x;
     f32 hx = hi->x;
-    hi->x = hx > bx ? hx : bx;
-    hi->y = hi->y > b.y ? hi->y : b.y;
-    hi->z = hi->z > b.z ? hi->z : b.z;
+    hi->x = MaxF(hx, bx);
+    hi->y = MaxF(hi->y, b.y);
+    hi->z = MaxF(hi->z, b.z);
     hi->x += 1.5f;
     hi->z += 1.5f;
     lo->x -= 1.5f;
@@ -3128,7 +3128,7 @@ void PolyShape::GetBounds(RVec3* lo, RVec3* hi) const {
 f32 PolyShape::Radius(void) {
     f32 a = PSVECDotProduct(&this->hi, &this->hi);
     f32 b = PSVECDotProduct(&this->lo, &this->lo);
-    return (f32)sqrt(b > a ? b : a);
+    return (f32)sqrt(MaxF(b, a));
 }
 
 // Sphere (and flat sphere 'FLSR') against the world: each point attached to the owner body
@@ -3274,7 +3274,7 @@ void MeshShape::GetBounds(RVec3* lo, RVec3* hi) const {
 f32 MeshShape::Radius(void) {
     f32 a = PSVECDotProduct(&this->max, &this->max);
     f32 b = PSVECDotProduct(&this->min, &this->min);
-    return (f32)sqrt(b > a ? b : a);
+    return (f32)sqrt(MaxF(b, a));
 }
 
 void MeshShape::DrawDebug(void) {

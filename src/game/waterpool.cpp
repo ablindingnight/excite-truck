@@ -480,7 +480,7 @@ extern "C" void SplashCarInWater(EfxCar* car) {
         v.x = car->vel.x + car->m.rot.x.x * kick;
         v.y = car->vel.y + car->m.rot.x.y * kick;
         v.z = car->vel.z + car->m.rot.x.z * kick;
-        up = 5.0f < up ? 5.0f : up;
+        up = MinF(5.0f, up);
         ValPoint flat;
         TAddS(&v, &v, &car->m.rot.y, up);
         SetPt(&flat, car->vel.x, car->vel.z);
@@ -810,7 +810,7 @@ void SplashWheelInPool(WaterPool* pool, EfxCar* car, int wheel) {
         v.y = car->vel.y + car->m.rot.x.y * kick;
         v.z = car->vel.z + car->m.rot.x.z * kick;
         f32 up = 0.2f + 0.1f * car->speed;
-        up = 5.0f < up ? 5.0f : up;
+        up = MinF(5.0f, up);
         v.x = v.x + car->m.rot.y.x * up;
         v.y = v.y + car->m.rot.y.y * up;
         v.z = v.z + car->m.rot.y.z * up;
@@ -929,7 +929,7 @@ void SplashWheelInShallow(WaterShallow* shallow, EfxCar* car, int wheel) {
         v.y = car->vel.y + car->m.rot.x.y * kick;
         v.z = car->vel.z + car->m.rot.x.z * kick;
         f32 up = 0.2f + 0.1f * car->speed;
-        up = 5.0f < up ? 5.0f : up;
+        up = MinF(5.0f, up);
         v.x = v.x + car->m.rot.y.x * up;
         v.y = v.y + car->m.rot.y.y * up;
         v.z = v.z + car->m.rot.y.z * up;

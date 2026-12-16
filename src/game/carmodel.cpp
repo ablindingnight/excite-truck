@@ -161,8 +161,8 @@ void DrawGauge(Gauge* g, const ValMatrix* f) {
         f32 lo = g->min;
         f32 hi = g->max;
         f32 v = *g->src;
-        v = hi < v ? hi : v;
-        v = v > lo ? v : lo;
+        v = MinF(hi, v);
+        v = MaxF(v, lo);
         int i;
         for (i = 0; i < g->count - 2; i++) {
             if (g->pairs[i + 1].val > v) {
@@ -703,7 +703,7 @@ void CarModel::DrawShadow(void) {
     if (GetGroundAt(&q.flags, &p, &up, &q.hit)) {
         f32 d = -PSVECDotProduct(&up, GetLightDirection());
         h = frame.pos.y - p.y;
-        k = 1.0f / (0.1f > d ? 0.1f : d);
+        k = 1.0f / (MaxF(0.1f, d));
     } else {
         h = 0.0f;
         k = 1.5f;

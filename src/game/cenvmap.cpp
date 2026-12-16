@@ -116,13 +116,13 @@ void DrawEnvMapPreview(s32 rt) {
 extern "C" {
 void SelectSkyTextureByElevation(ValVec3 dir) {
     f32 m = PSVECMag(&dir);
-    m = m > 0.001f ? m : 0.001f;
+    m = MaxF(m, 0.001f);
     f32 s = 1.0f / m;
     dir.x *= s;
     dir.y *= s;
     dir.z *= s;
     f32 y = -dir.y;
-    f32 elev = 180.0f * (f32)asin(0.0f > y ? 0.0f : y) / 3.1415927f;
+    f32 elev = 180.0f * (f32)asin(MaxF(0.0f, y)) / 3.1415927f;
     GXTex* result = 0;
     EnvTex* texture_entry = gEnvTextures.data + 1;
     for (int i = 1; i < gEnvTextures.count; texture_entry++, i++) {
@@ -158,7 +158,7 @@ void DrawEnvMapSky(const ValVec3* v, const ValMatrix* f, ValMatrix* out) {
         m.pos.z = 0.0f;
         Flatten(&m.rot.z, &d, -1.0f);
         f32 len = PSVECMag(&m.rot.z);
-        len = 0.001f > len ? 0.001f : len;
+        len = MaxF(0.001f, len);
         m.rot.z.x *= (1.0f / len);
         m.rot.z.y *= (1.0f / len);
         m.rot.z.z *= (1.0f / len);
@@ -183,7 +183,7 @@ void DrawEnvMapSky(const ValVec3* v, const ValMatrix* f, ValMatrix* out) {
         h.x = light_dir->x;
         h.y = light_dir->z;
         f32 len = sqrt(h.x * h.x + h.y * h.y);
-        len = 0.01f > len ? 0.01f : len;
+        len = MaxF(0.01f, len);
         f32 s = 1.0f / len;
         h.x *= s;
         h.y *= s;

@@ -861,9 +861,9 @@ void ColorPick::Draw(void) {
                             0.0f);
             }
             f32 l = this->leftFlash - 1.0f;
-            this->leftFlash = 0.0f > l ? 0.0f : l;
+            this->leftFlash = MaxF(0.0f, l);
             f32 r = this->rightFlash - 1.0f;
-            this->rightFlash = 0.0f > r ? 0.0f : r;
+            this->rightFlash = MaxF(0.0f, r);
         }
     } else {
         f32 x = this->x;

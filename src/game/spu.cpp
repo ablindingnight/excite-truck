@@ -1067,13 +1067,13 @@ void UpdateSpuVoices(void) {
                     AXSetVoiceVe(v->vpb, &ve);
                     memset(&mix, 0, sizeof(mix));
                     float left = 1.0f - v->pan;
-                    left = left < 1.0f ? left : 1.0f;
+                    left = MinF(left, 1.0f);
                     float right = 1.0f + v->pan;
-                    right = right < 1.0f ? right : 1.0f;
+                    right = MinF(right, 1.0f);
                     float front = 1.0f + v->depth;
-                    front = front < 1.0f ? front : 1.0f;
+                    front = MinF(front, 1.0f);
                     float back = 1.0f - v->depth;
-                    back = back < 1.0f ? back : 1.0f;
+                    back = MinF(back, 1.0f);
                     mix.vL = 32767.0f * (left * front);
                     mix.vR = 32767.0f * (right * front);
                     mix.vS = 32767.0f * (left * back);

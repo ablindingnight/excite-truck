@@ -253,23 +253,23 @@ void LoadAnimationFrameData(AnimInst* a, f32 dt) {
                 k.bone = bone_code - 1;
                 u32 time_code = ((u32)(v >> 6) & 0x3FF) << 6;
                 f32 c = AMIN(1.0f, Dequant(time_code, 0.0f, 65535.0f));
-                c = c > 0.0f ? c : 0.0f;
+                c = MaxF(c, 0.0f);
                 k.t = Lerp(0.0f, 17.05f, c);
                 if (bone_code != 0) {
                     u32 qz = ((u32)(v >> 32) >> 4) & 0xFFF0;
                     u32 qy = ((u32)(v >> 28) & 0xFFF) << 4;
                     u32 qw = ((u32)(v >> 32) >> 16) & 0xFFF0;
                     c = AMIN(1.0f, Dequant((((u32)(v >> 16) & 0xFFF) << 4), 0.0f, 65535.0f));
-                    c = c > 0.0f ? c : 0.0f;
+                    c = MaxF(c, 0.0f);
                     k.q.x = Lerp(-1.0f, 1.0f, c);
                     c = AMIN(1.0f, Dequant(qy, 0.0f, 65535.0f));
-                    c = c > 0.0f ? c : 0.0f;
+                    c = MaxF(c, 0.0f);
                     k.q.y = Lerp(-1.0f, 1.0f, c);
                     c = AMIN(1.0f, Dequant(qz, 0.0f, 65535.0f));
-                    c = c > 0.0f ? c : 0.0f;
+                    c = MaxF(c, 0.0f);
                     k.q.z = Lerp(-1.0f, 1.0f, c);
                     c = AMIN(1.0f, Dequant(qw, 0.0f, 65535.0f));
-                    c = c > 0.0f ? c : 0.0f;
+                    c = MaxF(c, 0.0f);
                     k.q.w = Lerp(-1.0f, 1.0f, c);
                 } else {
                     u32 pz;
@@ -277,13 +277,13 @@ void LoadAnimationFrameData(AnimInst* a, f32 dt) {
                     pz = (u32)(v >> 32) >> 16;
                     u32 px = (u32)(v >> 16) & 0xFFFF;
                     c = AMIN(1.0f, Dequant(px, 0.0f, 65535.0f));
-                    c = c > 0.0f ? c : 0.0f;
+                    c = MaxF(c, 0.0f);
                     k.q.x = 20.0f * Lerp(-1.0f, 1.0f, c);
                     c = AMIN(1.0f, Dequant(py, 0.0f, 65535.0f));
-                    c = c > 0.0f ? c : 0.0f;
+                    c = MaxF(c, 0.0f);
                     k.q.y = 20.0f * Lerp(-1.0f, 1.0f, c);
                     c = AMIN(1.0f, Dequant(pz, 0.0f, 65535.0f));
-                    c = c > 0.0f ? c : 0.0f;
+                    c = MaxF(c, 0.0f);
                     k.q.z = 20.0f * Lerp(-1.0f, 1.0f, c);
                 }
                 a->cur = k;

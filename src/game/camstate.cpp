@@ -82,7 +82,7 @@ void CalculateCameraPoseFromCar(CamRec* c) {
         n.z = c->carFrame.rot.y.z;
     } else {
         f32 t = (PSVECDotProduct(&n, &c->carFrame.rot.y) - cosLimit) / (1.0f - cosLimit);
-        f32 s = 0.0f > t ? 0.0f : t;
+        f32 s = MaxF(0.0f, t);
         n.x = n.x * s;
         n.y = n.y * s;
         n.z = n.z * s;
@@ -232,8 +232,8 @@ void UpdateCameraOrientation(CamRec* cr, f32 fov, f32 dist, f32 zoom, f32 stiff)
     f32 inv = zoom > 0.1f ? 1.0f / zoom : 1.0f;
     f32 w = Ft(100.0f) * inv;
     f32 a = 2.0f * (f32)atan(w / d * (f32)tan(half / 2.0f));
-    v = v < a ? v : a;
-    v = v > lo ? v : lo;
+    v = MinF(v, a);
+    v = MaxF(v, lo);
     if (fov > 0.0f) {
         cr->fov = fov;
         cr->lastFov = fov;
@@ -276,7 +276,7 @@ void AdjustCameraForGround(CamRec* c, const CVec3* move) {
         n.z = c->carFrame.rot.y.z;
     } else {
         f32 t = (PSVECDotProduct(&n, &c->carFrame.rot.y) - cosLimit) / (1.0f - cosLimit);
-        f32 s = 0.0f > t ? 0.0f : t;
+        f32 s = MaxF(0.0f, t);
         n.x = n.x * s;
         n.y = n.y * s;
         n.z = n.z * s;

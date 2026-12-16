@@ -520,7 +520,7 @@ void DrawSkyAndLightning(void) {
             m.pos.z = camera_frame->pos.z;
             m.rot.SetRotY(view->ang);
             f32 k = 2.0f * view->lightning;
-            SetDrawAlpha(1.0f < k ? 1.0f : k);
+            SetDrawAlpha(MinF(1.0f, k));
             DrawWholeModel(gLightningModel, &m);
             ResetTevAlpha();
         }

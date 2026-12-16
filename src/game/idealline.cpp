@@ -233,7 +233,7 @@ int LineFollower::Step(V2* position) {
                 off.y = value;
                 a = (dir.x * offsetX + headingY * value) / s->len;
                 if (a < 1.0f) {
-                    t = t > a ? t : a;
+                    t = MaxF(t, a);
                     break;
                 }
             }

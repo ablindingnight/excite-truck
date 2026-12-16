@@ -142,8 +142,8 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
         v.z = acc->z + car->vel.z;
         d = PSVECDotProduct(&v, &n);
         t = time / ramp;
-        t = 1.0f < t ? 1.0f : t;
-        t = t > 0.0f ? t : 0.0f;
+        t = MinF(1.0f, t);
+        t = MaxF(t, 0.0f);
         target = vel + t * (depth - vel);
         TAddS(&p, &car->mtx.pos, &v, 0.016683351f);
         dist = PlaneDist(&n, &p, &owner->plane->origin);
@@ -160,7 +160,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
             RVec3 imp;
             RVec3 f;
             RVec3 pt;
-            pen = 0.0f > pen ? 0.0f : pen;
+            pen = MaxF(0.0f, pen);
             extra = 0.0f;
             if (d < 0.0f) {
                 extra = LerpRange(0.5f, 0.0f, 0.0f, Mph(15.0f) + -d, dist);
@@ -183,7 +183,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
             if (v.y > climbMax && car->airborne == 0) {
                 f32 mass = car->mass;
                 f32 q = 0.1f * v.y;
-                q = climbMax < q ? climbMax : q;
+                q = MinF(climbMax, q);
                 imp.y = -q * (mass / 0.016683351f);
             }
             pen += extra;
@@ -192,7 +192,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
             at.y = 0.0f;
             if (!(absPen <= __float_epsilon[0]) && PSVECDotProduct(&at, &n) < 0.0f && (f32)__fabs(car->avel.y) < 1.5707964f) {
                 f32 m = Mph(40.0f) / pen;
-                m = 1.0f < m ? 1.0f : m;
+                m = MinF(1.0f, m);
                 m = 0.8f * m;
                 pt.x = car->mtx.pos.x + at.x * m;
                 pt.y = car->mtx.pos.y + at.y * m;
@@ -234,8 +234,8 @@ void SpringWall::Set(WallObj* w, SpringCar* car, const RVec3* other) {
         dist = PlaneDist(&n, &p, &w->plane->origin);
         vel = PSVECDotProduct(&car->vel, &n);
         k = -vel;
-        k = Mph(40.0f) < k ? Mph(40.0f) : k;
-        k = k > Mph(2.0f) ? k : Mph(2.0f);
+        k = MinF(Mph(40.0f), k);
+        k = MaxF(k, Mph(2.0f));
         ramp = 0.2f;
         depth = 0.2f * k;
         time = 0.0f;
@@ -329,7 +329,7 @@ void Lift::Apply(SpringCar* car) {
     RVec3 at;
     if (car->avel.x > DegToRad(15.0f)) {
         f32 k = 2.0f * (-0.1f - car->mtx.rot.z.y);
-        k = 0.0f > k ? 0.0f : k;
+        k = MaxF(0.0f, k);
         at.x = car->mtx.pos.x + car->mtx.rot.z.x * k;
         at.y = car->mtx.pos.y + car->mtx.rot.z.y * k;
         at.z = car->mtx.pos.z + car->mtx.rot.z.z * k;

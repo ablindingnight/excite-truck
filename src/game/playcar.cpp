@@ -322,7 +322,7 @@ HybridDriver::HybridDriver(IDriver* ai_driver, PlayerDriver* player_driver) {
     f32 t = 0.001f * (f32)fn_801293A4();
     f32 v = t - 5.0f;
     lbl_8055A46C = t;
-    lbl_8055A468 = 0.5f > v ? 0.5f : v;
+    lbl_8055A468 = MaxF(0.5f, v);
 }
 
 

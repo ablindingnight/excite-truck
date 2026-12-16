@@ -52,10 +52,10 @@ inline void CarElem::ApplyCurve(f32 x, f32 k) {
     f32 t;
     if (x > curve.peak) {
         t = x - curve.falloffStart;
-        t = 0.0f > t ? 0.0f : t;
+        t = MaxF(0.0f, t);
         f32 sq = Sq(x);
         t = curve.hiC + (curve.hiB * x + curve.hiA * sq) - curve.falloffRate * t;
-        t = curve.floor > t ? curve.floor : t;
+        t = MaxF(curve.floor, t);
     } else {
         f32 sq = Sq(x);
         t = curve.loC + (curve.loB * x + curve.loA * sq);

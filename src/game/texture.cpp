@@ -18,6 +18,7 @@
 #include "game/asyncres.h"
 #include "game/byteswap.h"
 #include "game/strcopy.h"
+#include "game/floatops.h"
 
 
 // A tt_texture header ("TEX " resource, version 15).
@@ -1026,9 +1027,9 @@ void NoteTextureDrawSize(s32 id, f32 dist, f32 scale) {
     if (!entry->mip0Bytes) {
         return;
     }
-    f32 d = 1.0f > dist ? 1.0f : dist;
+    f32 d = MaxF(1.0f, dist);
     f32 v = scale * (gTextureSizeScale * d);
-    entry->size = entry->size < v ? entry->size : v;
+    entry->size = MinF(entry->size, v);
 }
 
 void TouchTexture(s32 id) {

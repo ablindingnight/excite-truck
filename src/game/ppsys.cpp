@@ -259,7 +259,7 @@ void RelaxPhysicsConstraints(PSys* sys) {
             TScale(&proj, &axis, dot);
             f32 len = PSVECMag(&proj);
             f32 den = len * (wb + wa);
-            den = den > 0.0001f ? den : 0.0001f;
+            den = MaxF(den, 0.0001f);
             f32 k = link->c * len / den;
             TAddS(pa, pa, &proj, wb * k);
             TAddS(pb, pb, &proj, -wa * k);
@@ -279,7 +279,7 @@ void RelaxPhysicsConstraints(PSys* sys) {
             SubVec(&d2, pb, pa);
             f32 len = PSVECMag(&d2);
             f32 den = len * (wb + wa);
-            den = den > 0.0001f ? den : 0.0001f;
+            den = MaxF(den, 0.0001f);
             f32 k = st->stiff * (len - st->rest) / den;
             if (!st->slack || k > 0.0f) {
                 TAddS(pa, pa, &d2, wb * k);
@@ -297,7 +297,7 @@ void RelaxPhysicsConstraints(PSys* sys) {
                 f32 vv = PSVECDotProduct(&v, &v);
                 if (vv > 0.00001f * 0.00001f) {
                     f32 f = 0.0050000004f / (f32)sqrt(vv);
-                    f = 1.0f < f ? 1.0f : f;
+                    f = MinF(1.0f, f);
                     TAddS(p, p, &v, -f);
                 } else {
                     SubVec(p, p, &v);

@@ -121,7 +121,7 @@ void CalculateCatchupValues(s32 n) {
     int cnt = Round(gCatchupSettings.compare);
     cnt = cnt > 1 ? cnt : 1;
     gCatchupPlaceFromLast = cnt < n - 1 ? cnt : n - 1;
-    gCatchupSettings.speed_factor = gCatchupSettings.speed_factor < 1.0f ? gCatchupSettings.speed_factor : 1.0f;
+    gCatchupSettings.speed_factor = MinF(gCatchupSettings.speed_factor, 1.0f);
 }
 
 void ResetCatchupState(void) {
