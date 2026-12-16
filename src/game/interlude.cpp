@@ -228,7 +228,6 @@ void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void
 void SetupViewProjection(int cam);
 void DrawCenteredTextWithBackground(const char* s);
 void DrawCenteredText(const char* s);
-int ValueFileLoadHumanReadable(const char* txt, const char* val, const char* qrs);
 void PlaceCarOnGround(void* placement, void* pos, const f32* dir);
 void PlaceCarOnLine(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);
 void StopInterludeSong(void);

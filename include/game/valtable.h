@@ -13,6 +13,7 @@ ValueTable* TryLoadValueTable(const char* name);  // the same, but quiet if it i
 void FreeValueTable(ValueTable* table);
 ValueNode* GetEmptyValueNode(void);
 
+ValueTable* ValueFileLoadHumanReadable(const char* name, const char*, const char*);
 #ifdef __cplusplus
 }
 #endif
