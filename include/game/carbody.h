@@ -179,7 +179,7 @@ public:
     virtual void Notify(const RVec3* v, const RVec3* at, int kind, void* c, void* by);  // 0x24
     virtual void FillDrawState(u8* buf);       // 0x28
     virtual s32 GetPacketSize(const RPacket* pk);    // 0x2C: 0x44 bytes
-    virtual void ApplyPackets(f32 t, const RPacket* a, const RPacket* b, s32* na, s32* nb);  // 0x30
+    virtual void ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb);  // 0x30
     virtual s32 FillPacket(RPacket* pk);    // 0x34
     virtual void OnHit(const RVec3* a, const RVec3* b, int c, void* d);  // 0x48
     virtual void OnImpulse(const RVec3* v, const RVec3* at, int kind, void* c, void* by);  // 0x4C

@@ -14,7 +14,7 @@ public:
     virtual void Update(void);
     virtual void FillDrawState(u8* buf);
     virtual s32 GetPacketSize(const RPacket* p);
-    virtual void ApplyPackets(f32 t, const RPacket* a, const RPacket* b, s32* na, s32* nb);
+    virtual void ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb);
     virtual s32 FillPacket(RPacket* p);
     virtual int IsActive(void);
     virtual void OnHit(const RVec3* f, const RVec3* at, int hit_kind, void* c);

@@ -81,7 +81,7 @@ public:
     virtual void PostRace(void);
     virtual void FillDrawState(u8* buf);
     virtual s32 GetPacketSize(const RPacket* packet);
-    virtual void ApplyPackets(f32 t, const RPacket* a, const RPacket* b, s32* na, s32* nb);
+    virtual void ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb);
     virtual s32 FillPacket(RPacket* packet);
     virtual void OnHit(const RVec3* applied_force, const RVec3* contact_point, int kind, void* c);  // 0x48
     virtual void OnImpulse(const RVec3* impulse, const RVec3* contact_point, int kind, void* c, void* by);  // 0x4C

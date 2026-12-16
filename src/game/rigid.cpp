@@ -470,11 +470,11 @@ void RigidBody::UpdateCell(void) {
 
 extern "C" void copy_replay_velocity_bytes(u8* dst, const u8* src, int n) { CopyBytesForward(dst, src, n); }
 
-void RigidBody::ApplyPackets(f32 t, const RPacket* a, const RPacket* b, s32* na, s32* nb) {
+void RigidBody::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb) {
     RVec3 va;
     RVec3 vb;
     nImp = 0;
-    CollVolume::ApplyPackets(t, a, b, na, nb);
+    CollVolume::ApplyPackets(a, b, t, na, nb);
     copy_replay_velocity_bytes((u8*)&va, (u8*)&a->vel, 12);
     copy_replay_velocity_bytes((u8*)&vb, (u8*)&b->vel, 12);
     vel.Set(Lerp(va.x, vb.x, t), Lerp(va.y, vb.y, t), Lerp(va.z, vb.z, t));

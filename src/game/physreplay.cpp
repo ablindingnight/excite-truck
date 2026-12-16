@@ -6,6 +6,7 @@
 #include <string.h>
 #include "game/common.h"
 #include "game/physreplay.h"
+#include "game/phob.h"
 #include "game/physics.h"
 #include "game/statepacket.h"
 #include "game/log.h"
@@ -31,29 +32,6 @@ public:
 };
 
 extern "C" PacketHeap* VirtualMemoryCreate(s32 size);
-
-class ReplayObj {
-public:
-    virtual void vf08(void) = 0;
-    virtual ~ReplayObj(void) {}  // 0x0C: the RigidBody family's destructor (Init at 0x08); two slots on the PC Itanium ABI
-    virtual void vf10(void) = 0;
-    virtual void vf14(void) = 0;
-    virtual void vf18(void) = 0;
-    virtual void vf1C(void) = 0;
-    virtual void vf20(void) = 0;
-    virtual void vf24(void) = 0;
-    virtual void vf28(void) = 0;
-    virtual void vf2C(void) = 0;
-#ifdef __MWERKS__
-    virtual void Play(u8* a, u8* b, f32 t, s32* sizeA, s32* sizeB) = 0;  // PPC: f32 travels in f1 whatever its position
-#else
-    virtual void Play(f32 t, u8* a, u8* b, s32* sizeA, s32* sizeB) = 0;  // retail ApplyPackets__9RigidBodyFfP7RPacketPC7RPacketPlPl order (x86 stack ABI)
-#endif
-    virtual void vf34(void) = 0;
-    virtual void vf38(void) = 0;
-    virtual void vf3C(void) = 0;
-    virtual int Replays(void) = 0;
-};
 
 // One recorded frame (0xC), an element of FramePool::mFrames (its allocation tag). Was "Frame", a name other units use for
 // 0x30 poses (port ODR). /* Helper name unproven */
@@ -311,7 +289,7 @@ void InterpolateHeaderPacket(PhysStats* header, const HeaderPacket* from, const 
 
 void ApplyReplayHeaderBlend(const HeaderPacket* from, const HeaderPacket* to, f32 t) { InterpolateHeaderPacket(GetPhysStats(), from, to, t); }
 
-void ProcessReplayData(ReplayObj** list, int n) {
+void ProcessReplayData(Phob** list, int n) {
     if (gPhysicsReplay == 0 || !HasReplayFrames(gPhysicsReplay)) {
         return;
     }
@@ -324,15 +302,11 @@ void ProcessReplayData(ReplayObj** list, int n) {
         frame_before += sizeof(HeaderPacket);
         frame_after += sizeof(HeaderPacket);
         for (int i = 0; i < n; i++) {
-            ReplayObj* replay_obj = list[i];
-            if (replay_obj && replay_obj->Replays()) {
+            Phob* replay_obj = list[i];
+            if (replay_obj && replay_obj->IsRigidBody()) {
                 s32 sizeA = -1;
                 s32 sizeB = -1;
-#ifdef __MWERKS__
-                replay_obj->Play(frame_before, frame_after, t, &sizeA, &sizeB);
-#else
-                replay_obj->Play(t, frame_before, frame_after, &sizeA, &sizeB);
-#endif
+                replay_obj->ApplyPackets((const RPacket*)frame_before, (const RPacket*)frame_after, t, &sizeA, &sizeB);
                 frame_before += sizeA;
                 frame_after += sizeB;
             }
@@ -384,7 +358,7 @@ void FreePhysReplay(void) {
 
 void EnablePhysicsReplay(void) { EnableReplay(gPhysicsReplay); }
 
-void PhysReplayRecordBodies(void* list, int n) {}
+void PhysReplayRecordBodies(Phob** list, int n) {}
 
 void PhysReplayRecordMessage(int, const void*, int) {}
 

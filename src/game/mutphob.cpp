@@ -385,7 +385,7 @@ void SwingMutPhobUpright(MutPhob* chunk, f32 now) {
 
 s32 MutPhob::GetPacketSize(const RPacket* p) { return 0; }
 
-void MutPhob::ApplyPackets(f32 t, const RPacket* a, const RPacket* b, s32* na, s32* nb) {
+void MutPhob::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb) {
     *nb = 0;
     *na = 0;
 }

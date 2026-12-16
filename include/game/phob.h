@@ -22,7 +22,7 @@ public:
     virtual void vf24(void);             // 0x24
     virtual void FillDrawState(u8* buf);          // 0x28
     virtual s32 GetPacketSize(const RPacket* p);        // 0x2C
-    virtual void ApplyPackets(void);             // 0x30
+    virtual void ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* size_a, s32* size_b);  // 0x30
     virtual void FillPacket(void);             // 0x34
     virtual void vf38(void);             // 0x38
     virtual PhobCar* GetRigidBody(void);         // 0x3C

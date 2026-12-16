@@ -302,10 +302,10 @@ void SpringCar::SetState(const CarPlace* body_state) {
 
 s32 SpringCar::GetPacketSize(const RPacket* packet) { return ctl->GetPacketSize((u8*)packet + 0x44) + 0x44; }
 
-void SpringCar::ApplyPackets(f32 t, const RPacket* a, const RPacket* b, s32* na, s32* nb) {
+void SpringCar::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb) {
     s32 x, y;
     int x2, y2;
-    CarBody::ApplyPackets(t, a, b, &x, &y);
+    CarBody::ApplyPackets(a, b, t, &x, &y);
     ctl->ApplyPackets(t, (int)a + x, (int)b + y, &x2, &y2);
     *na = x + x2;
     *nb = y + y2;

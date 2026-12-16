@@ -36,7 +36,7 @@ public:
     virtual void vf18(void) {}
     virtual void Update(void);
     virtual s32 GetPacketSize(const RPacket* p) { return 0x20; }
-    virtual void ApplyPackets(f32 t, const RPacket* a, const RPacket* b, s32* na, s32* nb);
+    virtual void ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb);
     virtual s32 FillPacket(RPacket* packet);
     virtual int IsRigidBody(void) { return 1; }
     virtual RigidBody* GetRigidBody(void) { return this; }

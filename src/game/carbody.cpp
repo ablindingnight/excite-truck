@@ -3162,12 +3162,12 @@ f32 GroundUpdateHeightHint(s16* surface, f32 x, f32 z);
 // CarBody::ApplyPackets: applies a state packet interpolated between `cur` and `prev` (t = 0 is cur): the rigid body
 // part, engine speed, steering, pedals, gear and the four wheels (suspension, spin with 2 pi wrap, slip, skid,
 // flags), then the ground lookup at prev's position. Both sizes read are 0x44 bytes.
-void ApplyPackets__7CarBodyFfPC7RPacketPC7RPacketPlPl(CarBody* car, f32 t, const CbPacket* cur, const CbPacket* prev, s32* cur_size, s32* prev_size) {
+void ApplyPackets__7CarBodyFPC7RPacketPC7RPacketfPlPl(CarBody* car, const CbPacket* cur, const CbPacket* prev, f32 t, s32* cur_size, s32* prev_size) {
     int teleport = (prev->flags >> 9) & 1;
     if (teleport) {
-        car->RigidBody::ApplyPackets(t, (const RPacket*)cur, (const RPacket*)cur, cur_size, prev_size);
+        car->RigidBody::ApplyPackets((const RPacket*)cur, (const RPacket*)cur, t, cur_size, prev_size);
     } else {
-        car->RigidBody::ApplyPackets(t, (const RPacket*)cur, (const RPacket*)prev, cur_size, prev_size);
+        car->RigidBody::ApplyPackets((const RPacket*)cur, (const RPacket*)prev, t, cur_size, prev_size);
     }
     car->speed = car->driven_wheel_speed = car->forwardSpeed = PSVECMag(&car->vel);
     f32 v0 = PkUnpack(prev->rpm, 65535.0f, -2000.0f, 12000.0f);

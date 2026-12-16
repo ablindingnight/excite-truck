@@ -109,7 +109,7 @@ public:
     ObstacleBody(void) {}
     virtual ~ObstacleBody(void) {}
     virtual s32 GetPacketSize(const RPacket* p) { return 0; }
-    virtual void ApplyPackets(f32 t, const RPacket* a, const RPacket* b, s32* na, s32* nb) {
+    virtual void ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb) {
         *nb = 0;
         *na = 0;
     }

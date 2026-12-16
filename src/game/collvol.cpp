@@ -108,7 +108,7 @@ static inline f32 Deq(u16 u, f32 lo, f32 hi) { return LerpRange(0.0f, 65535.0f, 
 
 extern "C" void LerpRMtx(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t);
 
-void CollVolume::ApplyPackets(f32 t, const RPacket* cur, const RPacket* b, s32* cur_size, s32* prev_size) {
+void CollVolume::ApplyPackets(const RPacket* cur, const RPacket* b, f32 t, s32* cur_size, s32* prev_size) {
     ValMatrix cur_frame;
     ValMatrix prev_frame;
     RVec3 cur_rotation;

@@ -230,14 +230,14 @@ s32 Wheel::FillPacket(RPacket* packet) {
     return 1;
 }
 
-void Wheel::ApplyPackets(f32 t, const RPacket* a, const RPacket* b, s32* na, s32* nb) {
+void Wheel::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb) {
     *na = GetPacketSize(a);
     *nb = GetPacketSize(b);
     if (*(const u8*)a && *(const u8*)b) {
         s32 sa;
         s32 sb;
         live = 1;
-        RigidBody::ApplyPackets(t, (const RPacket*)((const u8*)a + 1), (const RPacket*)((const u8*)b + 1), &sa, &sb);
+        RigidBody::ApplyPackets((const RPacket*)((const u8*)a + 1), (const RPacket*)((const u8*)b + 1), t, &sa, &sb);
     } else {
         live = 0;
         mtx.pos.y = -500.5f;
