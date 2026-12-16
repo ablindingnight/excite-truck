@@ -58,7 +58,7 @@ struct AnimInst {
     u8 loop;              // offset 0xC
     u8 streaming;         // offset 0xD
     AnimRes* res;         // offset 0x10
-    void* buf;            // offset 0x14
+    StreamBuf* buf;            // offset 0x14
     s32 frame;            // offset 0x18
     s32 lastFrame;        // offset 0x1C
     AnimKey cur;          // offset 0x20
@@ -68,12 +68,6 @@ struct AnimInst {
 };
 
 extern "C" {
-void* CreateResourceStreamBuf(u32 size);
-void FreeResourceStreamBuf(void* b);
-int OpenStreamBuf(void* b, const char* name, u32 type, u32* version);
-s32 GetStreamBufPosition(void* b);
-void UpdateStreamBuf(void* b);
-int ReadStreamBuf(void* b, void* dst, u32 n);
 BoneSet* GetModelBoneSet(s32 model);
 void ReleaseBoneSet(void* skel);
 s32 GetBoneCount(void* skel);
@@ -83,11 +77,11 @@ s32 GetBoneCount(void* skel);
 
 u8 gAnimStreamBufferUsed[8];  // buffer in use
 s32 gAnimLoadErrorCount;    // load error throttle
-void* gAnimStreamBuffers[8];
+StreamBuf* gAnimStreamBuffers[8];
 
 extern "C" {
 
-void* AllocAnimStreamBuffer(void) {
+StreamBuf* AllocAnimStreamBuffer(void) {
     for (int i = 0; i < 8; i++) {
         if (!gAnimStreamBufferUsed[i]) {
             gAnimStreamBufferUsed[i] = 1;
@@ -97,7 +91,7 @@ void* AllocAnimStreamBuffer(void) {
     return 0;
 }
 
-void release_buffer(void* buffer) {
+void release_buffer(StreamBuf* buffer) {
     for (int i = 0; i < 8; i++) {
         if (gAnimStreamBuffers[i] == buffer) {
             gAnimStreamBufferUsed[i] = 0;

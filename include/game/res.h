@@ -32,4 +32,14 @@ int IsResourceSetLoaded(const char* name);
 }
 #endif
 
+struct StreamBuf;
+extern "C" {
+StreamBuf* CreateResourceStreamBuf(s32 size);
+void FreeResourceStreamBuf(StreamBuf* stream);
+int OpenStreamBuf(StreamBuf* stream, const char* name, u32 type, u32* version);
+s32 GetStreamBufPosition(StreamBuf* stream);
+void UpdateStreamBuf(StreamBuf* stream);
+int ReadStreamBuf(StreamBuf* stream, void* destination, s32 bytes);
+}
+
 #endif
