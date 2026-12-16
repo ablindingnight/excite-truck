@@ -753,9 +753,9 @@ void RegisterAnimObj(AnimObj* anim_obj) {
     gWorldAnimObjects[gAnimObjectCount++] = anim_obj;
 }
 
-void SetWorldCallback(void (*f)(void)) { gWorldCallback = f; }
+void SetWorldCallback(void (*f)(void), const char*) { gWorldCallback = f; }
 
-void ClearWorldCallback(void) { gWorldCallback = 0; }
+void ClearWorldCallback(void (*)(void)) { gWorldCallback = 0; }
 
 void fn_801E882C(void) { lbl_8055EB08 = 1; }
 

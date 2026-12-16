@@ -74,8 +74,7 @@ extern f32 gDMADrawTime;  // last DMA draw time
 void SpuSetBankPauseVolume(int i, int x);
 int IsTerrainEditMode(void);
 void BeginWorld(RaceSetup* rs);
-void SetWorldCallback(void (*fn)(void), const char* name);
-void ClearWorldCallback(void (*fn)(void));
+
 void StartAwardRecordAnimation(void);
 void LoadTutorialAssets(void);
 void LoadCarTexture(void);

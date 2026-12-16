@@ -25,4 +25,8 @@ s32 GetWorldNumPlayers(void);
 }
 #endif
 
+extern "C" void SetWorldCallback(void (*callback)(void), const char* owner);
+
+extern "C" void ClearWorldCallback(void (*callback)(void));
+
 #endif
