@@ -2,7 +2,10 @@
 // multi-choice (Multi), list boxes, text input, art and 3D model views, MovieWidget (menu background movies,
 // "SW2Movie") - and their fade animations and notifications. Names are guesses apart from the strings.
 // Talks to: window, uiapi, uistyle, gtext, gart, image, gxcanvas, swfanim, movieinfo.
+#include "game/movieinfo.h"
 #include "game/mem.h"
+
+struct MovieInfo;
 
 class UIWidget;
 class Window;
@@ -328,7 +331,7 @@ void UpdateViewportDimensions(ModelWidget*,float);
 
 extern "C" {
 
-void BlitCanvasToScreen(gxCanvas*,int,int);void UpdateMovie(void*);void RenderMovieInfo(void*,float,float,float,float);
+void BlitCanvasToScreen(gxCanvas*,int,int);extern "C" void UpdateMovie(MovieInfo* movie);extern "C" void RenderMovieInfo(MovieInfo* movie, f32 x, f32 y, f32 w, f32 h);
 void UnlockSelectionPrefix(BottomBar*);
 void MarkParentWidgetDirty(MenuState* self);
 void MenuStateWatchValue(MenuState* self,int key,void* value,int size);
@@ -357,7 +360,7 @@ int CheckHitAreaBounds(Slider* self,int x,int y);
 
 
 extern "C" {
-void FreeMovieInfo(void*);
+extern "C" void FreeMovieInfo(MovieInfo* movie);
 }
 
 struct MenuRecord {char base[0x20];void* context;int(*callback)(void*);};
@@ -411,7 +414,7 @@ extern "C" {
 }
 
 extern "C" {
-void* OpenMoviePlayInfo(const char*,int);int IsMoviePlaybackFinished(void*);int MovieInfoMatchesName(void*,const char*);
+extern "C" MovieInfo* OpenMoviePlayInfo(const char* name, int flag);extern "C" int IsMoviePlaybackFinished(MovieInfo* movie);extern "C" int MovieInfoMatchesName(const char* want, const char* name);
 }
 
 extern "C" {
@@ -1948,7 +1951,7 @@ MovieWidget::MovieWidget(WidgetDesc* desc,const char* name) : UIWidget(desc) {th
  CalculateScreenPosition(&this->x,&this->y,this->left,this->top);this->width=(float)Width();this->height=(float)(bottom-this->top);
  if(name)this->name=name;else this->name=desc->name;bool flag=desc->fielda4!=0;movie=0;notify=flag;}
 MovieWidget::~MovieWidget(void) {if(movie)FreeMovieInfo(movie);}
-void MovieWidget::Update(void) {UIWidget::Update();if(!movie){if(name){movie=OpenMoviePlayInfo(name,!notify);if(!movie&&notify){if(!callback||callback(context))SetWidgetWindowResult(reinterpret_cast<int>(context));}}}else{if(notify&&IsMoviePlaybackFinished(movie)){if(!callback||callback(context))SetWidgetWindowResult(reinterpret_cast<int>(context));}if(name&&!MovieInfoMatchesName(movie,name)){FreeMovieInfo(movie);DebugPrint("MovieWidget: loading '%s'",name);movie=OpenMoviePlayInfo(name,!notify);}}if(movie)UpdateMovie(movie);}
+void MovieWidget::Update(void) {UIWidget::Update();if(!movie){if(name){movie=OpenMoviePlayInfo(name,!notify);if(!movie&&notify){if(!callback||callback(context))SetWidgetWindowResult(reinterpret_cast<int>(context));}}}else{if(notify&&IsMoviePlaybackFinished(movie)){if(!callback||callback(context))SetWidgetWindowResult(reinterpret_cast<int>(context));}if(name&&!MovieInfoMatchesName(movie->name,name)){FreeMovieInfo(movie);DebugPrint("MovieWidget: loading '%s'",name);movie=OpenMoviePlayInfo(name,!notify);}}if(movie)UpdateMovie(movie);}
 void MovieWidget::UpdateBackground(void) {UIWidget::UpdateBackground();if(movie)UpdateMovie(movie);}
 void MovieWidget::Draw(void) {if(movie)RenderMovieInfo(movie,x,y,width,height);}
 DynamicLoadBackground::DynamicLoadBackground(WidgetDesc* desc) : UIWidget(desc) {CalculateScreenPosition(&x,&y,desc->x,desc->y);width=(float)desc->dx;height=(float)desc->dy;char path[256];sprintf(path,"*uibig.res/%s",desc->name);image=gxGetImage(path);if(!image)DebugPrint("Couldn't load the image %s",path);}

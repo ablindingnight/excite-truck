@@ -811,6 +811,8 @@ public:
     UIContext* asset;            // 0x260
     CycleList* list;             // 0x264
 };
+struct MovieInfo;
+
 class MovieWidget : public UIWidget {  /* Class name unproven (allocation tag "MovieWidget"); vtable lbl_8033E350 */
 public:
     MovieWidget(struct WidgetDesc* desc, const char* name);  // fn_80223CF0
@@ -819,7 +821,7 @@ public:
     virtual void Update(void);                   // fn_80224028
     virtual void UpdateBackground(void);                   // fn_80224160
     float x, y, width, height;   // 0x244
-    void* movie;                 // 0x254
+    MovieInfo* movie;            // 0x254
     const char* name;            // 0x258
     bool notify;                 // 0x25C
     int (*callback)(void*);      // 0x260

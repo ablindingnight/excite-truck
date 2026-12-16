@@ -17,10 +17,6 @@ struct BinkMovie;
 }
 
 
-struct MovieInfo {
-    char name[0x40];  // offset 0x0
-    BinkMovie* handle;       // offset 0x40
-};
 
 struct MovieStackEntry : MovieInfo {
     MovieStackEntry* next;  // offset 0x44
