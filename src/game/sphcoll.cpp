@@ -2937,8 +2937,8 @@ void OrientedBoxShape::UpdatePosition(void) {
     this->pose.pos.z = this->pose.pos.z + f->pos.z;
 }
 
-RagdollShape::RagdollShape(const ValMatrix* frame, void* strip, CollVolume* owner, f32 r) : CollShape(frame, owner, 'RAGD', 1.0f, 1.0f) {
-    this->particle_system = (PSys*)strip;
+RagdollShape::RagdollShape(const ValMatrix* frame, PSys* strip, CollVolume* owner, f32 r) : CollShape(frame, owner, 'RAGD', 1.0f, 1.0f) {
+    this->particle_system = strip;
     SetRagdollShapeParams(this, r, 0, -1);
 }
 

@@ -281,7 +281,7 @@ public:
 // A ragdoll limb volume ('RAGD'; vtable 0x80333818; built by panelvol's strips). Class name unproven.
 class RagdollShape : public CollShape {
 public:
-    RagdollShape(const ValMatrix* frame, void* strip, CollVolume* owner, f32 r);
+    RagdollShape(const ValMatrix* frame, PSys* strip, CollVolume* owner, f32 r);
     virtual void Collide(u8* other);
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void);
