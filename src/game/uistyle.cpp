@@ -251,23 +251,6 @@ void ConvertTextRect(int style,const char* text,int x,int y,int* a,int* b,int* c
     *a=(int)fa; *b=(int)fb; *c=(int)fc; *d=(int)fd;
 }
 
-static inline void StyleMultilineWidth(UIStyleRecordFields* style,const char* text,int lines,f32& width) {
-    width=0.0f;
-    for(int i=0;i<lines;i++) {
-        const char* end=strchr(text,10);
-        int n=end?(int)(end-text):(int)strlen(text);
-        if(style->bitmap_font) width=StyleMaximum(width,(f32)CalculateFontStringWidth(style->bitmap_font,text,n));
-        if(style->TextFont()) {
-            if(style->height<1.0f) width=StyleMaximum(width,CalculateMultilineTextWidth(style->TextFont(),text,n));
-            else {
-                width=StyleMaximum(width,(style->height*CalculateMultilineTextWidth(style->text_font,text,n))/(f32)GetGTextFontHeight(style->text_font));
-            }
-        }
-        end=strchr(text,10);text=end;if(text)text++;
-    }
-}
-
-
 void CalculateTextBounds(int style,const char* text,f32 x,f32 y,f32* outLeft,f32* outTop,f32* outRight,f32* outBottom) {
     f32 width;
     UIStyleRecordFields* s=GetUIStyle(style);
@@ -295,7 +278,21 @@ void CalculateTextBounds(int style,const char* text,f32 x,f32 y,f32* outLeft,f32
             if(s->height<1.0f) height=(f32)lines*(f32)GetGTextFontHeight(font);
             else height=(s->height*(f32)(lines*GetGTextFontHeight(font)))/(f32)GetGTextFontHeight(font);
         }
-        StyleMultilineWidth(s,text,lines,width);
+        width=0.0f;
+        for(int i=0;i<lines;i++) {
+            const char* end=strchr(text,10);
+            int n;
+            if(end) n=(int)(end-text);
+            else n=(int)strlen(text);
+            if(s->bitmap_font) width=StyleMaximum(width,(f32)CalculateFontStringWidth(s->bitmap_font,text,n));
+            if(s->TextFont()) {
+                if(s->height<1.0f) width=StyleMaximum(width,CalculateMultilineTextWidth(s->TextFont(),text,n));
+                else {
+                    width=StyleMaximum(width,(s->height*CalculateMultilineTextWidth(s->text_font,text,n))/(f32)GetGTextFontHeight(s->text_font));
+                }
+            }
+            end=strchr(text,10);text=end;if(text)text++;
+        }
         dx=0.0f;dy=0.0f;
         if(s->alignment_flags&2) dx=-width;
         else if(s->alignment_flags&4) dx=(-width)/2.0f;

@@ -15,21 +15,6 @@
 
 
 
-static inline void WheelDefaults(WheelSetup* w, int front) {
-    w->rideHeight = In(5.0f);
-    w->spring = front ? Lbf(400.0f) / 0.0254f : Lbf(250.0f) / 0.0254f;
-    f32 reb;
-    f32 bmp = Lbf(130.0f) / 0.305f;
-    reb = Lbf(420.0f) / 0.305f;
-    w->bump = bmp;
-    w->rebound = reb;
-    w->bumpstopHeight = In(11.0f);
-    w->bumpstopRate = Lbf(600.0f) / 0.0254f;
-    w->contact_stiffness = Lbf(2000.0f) / 0.0254f;
-    w->contact_damping = 8754.098f;
-    w->radius = In(14.0f);
-}
-
 #include "game/carsetup.h"
 #include "game/mathutil.h"
 #include "game/tscale.h"
@@ -90,7 +75,19 @@ void InitializeVehiclePhysicsParams(CarSetup* s) {
     s->jbTime = 1.0f;
     // wheels 0/1 front, 2/3 rear
     for (int i = 0; i < 4; i++) {
-        WheelDefaults(&s->wheels[i], (i & 2) == 0);
+        WheelSetup* w = &s->wheels[i];
+        int front = (i & 2) == 0;
+        w->rideHeight = In(5.0f);
+        w->spring = front ? Lbf(400.0f) / 0.0254f : Lbf(250.0f) / 0.0254f;
+        f32 bmp = Lbf(130.0f) / 0.305f;
+        f32 reb = Lbf(420.0f) / 0.305f;
+        w->bump = bmp;
+        w->rebound = reb;
+        w->bumpstopHeight = In(11.0f);
+        w->bumpstopRate = Lbf(600.0f) / 0.0254f;
+        w->contact_stiffness = Lbf(2000.0f) / 0.0254f;
+        w->contact_damping = 8754.098f;
+        w->radius = In(14.0f);
     }
     s->grip = 1.0f;
     s->slip = 1.0f;
