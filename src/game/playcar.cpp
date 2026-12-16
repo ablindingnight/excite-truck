@@ -86,7 +86,7 @@ void SpotterUpdate(void);
 void fn_801B6664(HybridDriver* p);
 void SwitchActiveDriver(HybridDriver* driver, IDriver* next);
 void InitPlayerTires(HybridDriver* driver);
-int IsPhysicsPacketPlayback(HybridDriver* p);
+extern "C" int IsPhysicsPacketPlayback(void);
 void SpotterSetCar(CarBody* car);
 void ResetPlayerTires(s32 pad);
 IDriver* GetHybridPlayerDriver(HybridDriver* driver);
@@ -442,7 +442,7 @@ void HybridDriver::SetCar(CarBody* car) {
 }
 
 u32 HybridDriver::Flags(void) {
-    if (!IsPhysicsPacketPlayback(this)) {
+    if (!IsPhysicsPacketPlayback()) {
         if (rec && IsPhysicsPaused()) {
             rec->SetRumble(0);
         }

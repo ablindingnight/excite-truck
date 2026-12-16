@@ -31,7 +31,7 @@ int DrawTutorial(void);
 f32 GetTutorialTime(void);
 int HandleTutorialKey(int a, int b);
 int GetTutorialTaskState(void);
-int IsTutorialDone(int car);
+extern "C" int IsTutorialDone(void);
 int IsTutorialTaskActive(void);
 void CareerAdjustDamage(int car, PlayerLook* look);
 int AwardsCarCollision(int a, int b, int c);
@@ -170,7 +170,7 @@ void StartGreenFlag(void) {
 int HasGreenFlagStarted(void) { return gGreenFlagStarted; }
 
 int IsPlayerDrivingCar(int car) {
-    if (IsTutorialDone(car)) {
+    if (IsTutorialDone()) {
         return 0;
     }
     return gCurrentArenaMaster->IsPlayerDriving(car);

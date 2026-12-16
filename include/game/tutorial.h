@@ -10,10 +10,10 @@ extern "C" {
 #endif
 
 int IsTutorialTaskActive(void);
-int IsTutorialDone(void);
 void TutorialEvent(int a, int b, int c);
 
 EventInfo* FindTutorialEvent(int n);
+int IsTutorialDone(void);
 #ifdef __cplusplus
 }
 #endif

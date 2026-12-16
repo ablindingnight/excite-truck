@@ -7,8 +7,8 @@
 extern "C" {
 #endif
 
-int IsPhysicsPacketPlayback(void);
 
+int IsPhysicsPacketPlayback(void);
 #ifdef __cplusplus
 }
 #endif
