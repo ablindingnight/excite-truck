@@ -40,11 +40,9 @@ int SolveQuadraticMotion(const Motion* m, f32* t, f32* miss) {
     if (miss) {
         *miss = 0.0f;
     }
-    f32 a = m->a1;
-    f32 hi = m->a2;
-    a = (hi - a) / 2;
-    f32 b = m->v2 - m->v1;
-    f32 c = m->p2 - m->p1;
+    f32 a = m->Da() / 2;
+    f32 b = m->Dv();
+    f32 c = m->Dp();
     if (!IsCatchupNearZero(a)) {
         f32 disc = b * b - 4.0f * a * c;
         if (disc >= 0.0f) {
