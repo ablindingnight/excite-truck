@@ -60,8 +60,8 @@ double cos(double x);
 double sin(double x);
 }
 
-// The game's 3x3 matrix: three row vectors. Retail copies it a row at a time (RigidBody::Update and Flush), so the rows
-// are members of their own and not a float[3][3]; its functions walk the rows through one pointer. Names unproven.
+// Reconstructed 3x3 matrix, stored here as rows x, y and z. Row-pointer access preserves the CodeWarrior output;
+// it does not prove the original storage declaration or access spelling. Names unproven.
 struct Mat3 {
     void SetRotX(float a) {
         Vec* m = &x;

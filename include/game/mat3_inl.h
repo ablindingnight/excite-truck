@@ -61,8 +61,8 @@ inline void Mat3Mul(Mat3* o, const Mat3* ma, const Mat3* mb) {
     }
 }
 
-// Turns m by the Euler angles e (applied first).
-// Written in place it does not match. Name unproven.
+// Turns m by the Euler angles e (applied first). A direct expansion at DrawXraySuspensionSide changed CodeWarrior
+// output in a matching-build test; this does not prove the original helper boundary. Name unproven.
 inline void TurnEuler(Mat3* m, const Vec3& e) {
     Mat3 r;
     Mat3FromEuler(&r, e);

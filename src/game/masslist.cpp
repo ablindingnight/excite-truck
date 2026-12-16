@@ -23,8 +23,8 @@
 #include "game/mvec4.h"
 #include "game/masslist.h"
 
-// Retail made 0.0f, 1.0f and -1.0f (in this order) before the first function of this file: code that used them
-// stood here and the linker dropped it. Nothing calls the two functions; names and bodies unproven.
+// These uncalled, reconstructed functions retain 0.0f and 1.0f before -1.0f in this unit's constant order.
+// That order does not prove original functions, their bodies or their source placement. Names unproven.
 static f32 MassListZero(void) { return 0.0f; }
 static f32 MassListOne(void) { return 1.0f; }
 // A whole-number initialiser makes a real object at this place (the code is the same with -1.0f typed at the uses).

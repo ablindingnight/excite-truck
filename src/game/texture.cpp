@@ -917,8 +917,8 @@ static inline int QueueTextureMipDiscard(TexCache* cache, s32 id, s32 frame, Mip
 static inline int ScoreLess(const MipSlot* a, const MipSlot* b) { return a->score < b->score; }
 
 // Starts loading the mip0 of texture id, evicting resident ones from victim on if the heap is full. Returns whether
-// it started. The name is a guess, the function is not: the compiler keeps every call inside an inline of this depth
-// and writes the called inlines out after StartBestMipLoad in the reverse order of their use, as retail has them.
+// it started. This helper boundary preserves CodeWarrior inline emission order in the tested build;
+// the original helper boundary and name are unproven.
 static inline int StartMipLoad(TexCache* cache, s32 id, MipSlot* victim) {
     int started = 0;
     MipLoad* load = cache->freeLoads;
