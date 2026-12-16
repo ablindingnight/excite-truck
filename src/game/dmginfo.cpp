@@ -36,12 +36,6 @@ struct DmgCar {
             slots[j].age = 0.0f;
         }
     }
-    void Update(void) {
-        int j;
-        for (j = 0; j < 4; j++) {
-            slots[j].Update();
-        }
-    }
     DmgInfoSlot slots[4];
 };
 
@@ -64,12 +58,7 @@ void FreeDamageInfo(void) {
 
 void InitializeDamageSlots(void) {
     for (int i = 0; i < 8; i++) {
-        DmgCar* car_info = &gDamageCarInfo[i];
-        for (int j = 0; j < 4; j++) {
-            car_info->slots[j].id = -1;
-            car_info->slots[j].amount = 0.0f;
-            car_info->slots[j].age = 0.0f;
-        }
+        gDamageCarInfo[i].Reset();
     }
 }
 
@@ -77,19 +66,7 @@ void UpdateDamageSlots(void) {
     for (int i = 0; i < 8; i++) {
         DmgCar* car_info = &gDamageCarInfo[i];
         for (int j = 0; j < 4; j++) {
-            DmgInfoSlot* slot = &car_info->slots[j];
-            if (slot->id >= 0) {
-                slot->age += 0.016683351f;
-                if (slot->age > 1.5f) {
-                    slot->id = -1;
-                } else if (slot->age > 0.5f) {
-                    f32 a = slot->amount - 0.5f * 0.016683351f;
-                    if (0.0f > a) {
-                        a = 0.0f;
-                    }
-                    slot->amount = a;
-                }
-            }
+            car_info->slots[j].Update();
         }
     }
 }
