@@ -40,7 +40,7 @@ struct ContactSet {
     MassVec wheel[4];     // offset 0x40, wheel points
     MVec4 engine_state;            // offset 0x80
     MVec4 wheel_slip_state[4];         // offset 0x90
-    MassVec wheel_contact_forces[4];       // offset 0xD0
+    MassVec wheel_contact_forces[4];       // offset 0xD0, normal plus tyre force (the solver writes it)
     MVec4 nrm[4];         // offset 0x110, per-wheel contact plane normal
     MassVec ref[4];       // offset 0x150, per-wheel contact plane anchor
     MVec4 controls;           // offset 0x190

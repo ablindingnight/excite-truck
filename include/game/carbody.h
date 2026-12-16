@@ -20,11 +20,11 @@ struct CarStateBlock;  // carstate.cpp: saved per-vehicle damage state
 struct CarLayout;
 struct CarMesh;  // carmesh.h
 
-// The contact plane under a wheel.
+// The contact under a wheel: the force in the car's right and forward directions, and a point on the ground.
 struct CbPlane {
-    f32 nRight;     // offset 0x0, ground normal . body right
-    f32 nFwd;       // offset 0x4, ground normal . body forward
-    f32 ground[3];  // offset 0x8, contact plane anchor
+    f32 force_right;    // offset 0x0, contact force . body right
+    f32 force_forward;  // offset 0x4, contact force . body forward
+    f32 ground[3];      // offset 0x8, contact plane anchor
 };
 
 // A wheel's per-step state in the car body (4 of them at 0x23AC).

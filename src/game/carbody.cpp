@@ -849,8 +849,8 @@ void ResetCarBody(CarBody* car) {
         w->local[0] = 0.0f;
         w->local[1] = 0.0f;
         w->local[2] = 0.0f;
-        w->plane.nRight = 0.0f;
-        w->plane.nFwd = 0.0f;
+        w->plane.force_right = 0.0f;
+        w->plane.force_forward = 0.0f;
         w->plane.ground[0] = 0.0f;
         w->plane.ground[1] = 0.0f;
         w->plane.ground[2] = 0.0f;
@@ -2024,18 +2024,18 @@ void StepCarBodies(void) {
             w->steer = asin(steer * w4[j] + w3[j]);
             w->camber_angle = w5[j];
             SetVec(w->contact, c->wheel[j].x, c->wheel[j].y, c->wheel[j].z);
-            f32 nrm[3];
-            SetVec(nrm, c->wheel_contact_forces[j].x, c->wheel_contact_forces[j].y, c->wheel_contact_forces[j].z);
+            f32 force[3];
+            SetVec(force, c->wheel_contact_forces[j].x, c->wheel_contact_forces[j].y, c->wheel_contact_forces[j].z);
             SetVec(w->local, x->wheel_anchors[j].x, x->wheel_anchors[j].y, x->wheel_anchors[j].z);
             w->local[1] -= w6[j];
             u32 fl;
-            f32 up = PSVECDotProduct((const Vec*)nrm, &car->mtx.rot.z);
+            f32 up = PSVECDotProduct((const Vec*)force, &car->mtx.rot.z);
             V2 pl;
-            pl.x = PSVECDotProduct((const Vec*)nrm, RightOf(car));
+            pl.x = PSVECDotProduct((const Vec*)force, RightOf(car));
             pl.y = up;
-            w->plane.nRight = pl.x;
-            w->plane.nFwd = pl.y;
-            bool gr = nrm[1] > 0.01f;
+            w->plane.force_right = pl.x;
+            w->plane.force_forward = pl.y;
+            bool gr = force[1] > 0.01f;
             w->grounded = gr;
             f32 comp = c->wheel_slip_state[j].W();
             if (comp > 20000.0f) {
@@ -2384,8 +2384,8 @@ void CarBody::FillDrawState(u8* buf) {
         draw_wheel->angular_speed = wheel->load;
         draw_wheel->spin = wheel->spin + 0.016683351f * (wheel->load * (gPhysicsTickAlpha - 1.0f));
         draw_wheel->comp = wheel->comp;
-        draw_wheel->nRight = wheel->plane.nRight;
-        draw_wheel->nFwd = wheel->plane.nFwd;
+        draw_wheel->force_right = wheel->plane.force_right;
+        draw_wheel->force_forward = wheel->plane.force_forward;
         draw_wheel->v10 = wheel->v10;
         draw_wheel->f48[0] = 0.0f;
         draw_wheel->f48[3] = 0.0f;

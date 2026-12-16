@@ -15,8 +15,8 @@ struct CarDrawWheel {
     f32 angular_speed;       // offset 0x30
     f32 spin;       // offset 0x34
     f32 comp;       // offset 0x38
-    f32 nRight;     // offset 0x3C
-    f32 nFwd;       // offset 0x40
+    f32 force_right;    // offset 0x3C
+    f32 force_forward;  // offset 0x40
     f32 v10;        // offset 0x44
     f32 f48[6];     // offset 0x48
     s32 flags;      // offset 0x60
