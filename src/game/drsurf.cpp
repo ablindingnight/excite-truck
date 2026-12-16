@@ -945,15 +945,19 @@ void GetSurfVertexDescList(const Surf* s, void** dl, u32* size) {
     *size = e->size;
 }
 
-
-static inline void SwapHeader(u8* const& b) {
-    SwapWord(b + 0x1C);
-    SwapWord(b + 0x20);
-    SwapWord(b + 0x24);
-    SwapWord(b + 0x28);
-    SwapWord(b + 0x18);
-    SwapWord(b + 0xC);
-    SwapWord(b + 0x10);
+// The header: byte order first, then file offsets to pointers. Retail keeps the address of verts in a register. Name unproven.
+static inline void SwapHeader(Surf* s, u32 base) {
+    void*& verts = s->verts;
+    SwapWord(&s->nverts);
+    SwapWord(&verts);
+    SwapWord(&s->attr);
+    SwapWord(&s->uv);
+    SwapWord(&s->size);
+    SwapWord(&s->vfmt);
+    SwapWord(&s->fmtDL);
+    Relocate(verts, base);
+    Relocate(s->attr, base);
+    Relocate(s->uv, base);
 }
 
 #ifndef __MWERKS__
@@ -1013,10 +1017,7 @@ static void PortHostOrderSurf(Surf* s) {
 #endif
 
 void FixupSurfaceHeader(Surf* s, u32 base) {  // one surface: header swap, file offsets to pointers, format DL
-    SwapHeader((u8*)s);
-    Relocate(s->verts, base);
-    Relocate(s->attr, base);
-    Relocate(s->uv, base);
+    SwapHeader(s, base);
 #ifndef __MWERKS__
     PortHostOrderSurf(s);  // PORT: CPU-read vertex arrays to host byte order
 #endif
