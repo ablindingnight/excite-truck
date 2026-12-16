@@ -29,10 +29,6 @@ public:
     virtual ~AllocBuf(void) { buf = 0; }
     u8* buf;  // offset 0x4
     const char* name;  // offset 0x8
-    // Accessor names unproven: Alloc reads each field once directly and once through these, which gives
-    // retail's repeated loads (the fields used to be volatile to force them).
-    s32 Used(void) const { return used; }
-    s32 Size(void) const { return size; }
     s32 size;  // offset 0xC
     s32 used;  // offset 0x10
 };
@@ -41,13 +37,14 @@ class StackAlloc : public AllocBuf {
 public:
     StackAlloc(u8* b, const char* n, s32 s) : AllocBuf(n, s, b) {}
     virtual ~StackAlloc(void) { delete[] buf; }
+    bool Fits(s32 a) const { return a + used + 8 <= size; }  // the block and its two words
     void* Alloc(s32 n) {
         s32 a = (n + 3) & ~3;
-        if (a + used + 8 > size) {
-            GamePanic(gStackAllocOutOfMemoryFormat, name, n, Size() / 1024);
+        if (!Fits(a)) {
+            GamePanic(gStackAllocOutOfMemoryFormat, name, n, size / 1024);
             return 0;
         }
-        s32* h = (s32*)(buf + Used());
+        s32* h = (s32*)(buf + used);
         *h = 1;
         void* p = h + 1;
         *(s32*)(buf + used + (a + 4)) = a;
