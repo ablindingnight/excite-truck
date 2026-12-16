@@ -8,8 +8,8 @@
 
 // The track-model handler base (trackmod.cpp), shared by trackmod, drone and fabric, which each had their own copy.
 // Every slot is inline or pure (no key function): trackmod emits the table the linker keeps, and fabric and drone
-// keep their dead weak copies as zero blocks (FACTS 2026-11-17 08:29; WEAK-TABLE-FIRST-DEFINITION-WINS). graf.cpp's retail copies of the default slots sit
-// among graf's own functions, so graf declares the class without bodies and defines them in place.
+// keep their dead weak copies as zero blocks (FACTS 2026-11-17 08:29; WEAK-TABLE-FIRST-DEFINITION-WINS). graf calls them all, so the kept copies
+// of the default slots are graf's.
 // Slot names are guesses.
 struct TNode;
 

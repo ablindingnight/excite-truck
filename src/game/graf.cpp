@@ -21,6 +21,8 @@
 #include "game/mathutil.h"
 #include <math.h>
 
+class MList;  // mlist.cpp: the batched render lists
+
 struct GKid {
     s32 key;            // offset 0x0
     struct GNode* node; // offset 0x4
@@ -51,8 +53,8 @@ struct GNode {
 
 struct GrafRes {
     GNode* root;  // offset 0x0
-    void* list0;  // offset 0x4
-    void* list1;  // offset 0x8
+    MList* list0;  // offset 0x4
+    MList* list1;  // offset 0x8
 };
 
 class GrafVisitor {
@@ -60,22 +62,7 @@ public:
     virtual void Visit(TObj* m, ModelInfo* info, s32 model) = 0;  // 0x8
 };
 
-// The track-model handler base (game/trackmod.h), declared here without bodies: retail has the empty default slots
-// among graf's own functions, and graf emits no table for the class.
-struct TNode;
-class TrackMod {
-public:
-    virtual ~TrackMod(void);
-    virtual void Swap(TObj* o);                                // 0xC
-    virtual void Init(TObj* o);                                // 0x10
-    virtual void Release(TObj* o);                             // 0x14
-    virtual void Apply(void);                                  // 0x18
-    virtual void Update(void);                                 // 0x1C
-    virtual void Draw(TObj* list) = 0;                         // 0x20
-    virtual void DrawTree(TNode* tree);                        // 0x24
-    virtual void Add(void* scene, const TObj* o, s32 id);      // 0x28
-    virtual void Link(TObj* o, void* list0, s32 piece0, void* list1, s32 piece1);  // 0x2C
-};
+#include "game/trackmod.h"
 
 struct GrafFactory {
     const char* name;
@@ -83,10 +70,10 @@ struct GrafFactory {
 };
 
 extern "C" {
-void SwapAndRelocateMList(void* l, void* base);
-void SortAndInitializeRenderBatches(void* l);
-void ReleaseMList(void* l);
-void CalcMList(void* l, int a, int b, int c, f32 x, f32 y);
+void SwapAndRelocateMList(MList* l, u32 base);
+void SortAndInitializeRenderBatches(MList* l);
+void ReleaseMList(MList* l);
+void CalcMList(MList* l, int a, int b, int c, f32 x, f32 y);
 void FlushRenderQueue(int pass);
 void ClearDrawnMList(void);
 void DrawModelPriority(int a);
@@ -167,15 +154,21 @@ public:
     void Visit(TObj* m, ModelInfo* info, s32 model);
 };
 
+// Turns a file offset into a pointer: byte order first, then the base. Zero stays a null pointer.
+template <class T>
+void FixupGrafPointer(T*& p, u32 base) {
+    SwapWord(&p);
+    if (p) {
+        p = (T*)((u8*)p + base);
+    }
+}
+
 extern "C" {
 
 void fixup_display_list(GNode* n, u32 base);
-void FixupGrafPointer(void* p, u32 base);
-void FixupGrafModelPointer(void* p, u32 base);
 void init_display_list(GNode* n);
 void CreateGrafModelHandler(TrackMod** slot, TrackMod* (*create)(void));
 void DestroyGModelHandler(TrackMod** slot);
-void FixupGrafListPointer(u32* p, u32 base);
 
 s32 fn_801EAFD4(GNode* n) {
     if (n->type == 0x103) {
@@ -243,7 +236,7 @@ void fixup_display_list(GNode* root, u32 base) {
     GNode* n = root;
     while (n) {
         SwapWord(&n->type);
-        FixupGrafPointer(&n->next, base);
+        FixupGrafPointer(n->next, base);
         switch (n->type) {
         case 0:
             SwapWord(&n->group.a);
@@ -252,13 +245,13 @@ void fixup_display_list(GNode* root, u32 base) {
             SwapWord(&n->group.count);
             for (int i = 0; i < n->group.count; i++) {
                 SwapWord(&n->group.kids[i].key);
-                FixupGrafPointer(&n->group.kids[i].node, base);
+                FixupGrafPointer(n->group.kids[i].node, base);
                 fixup_display_list(n->group.kids[i].node, base);
             }
             break;
         case 0x101:
             SwapWord(&n->sub.a);
-            FixupGrafPointer(&n->sub.child, base);
+            FixupGrafPointer(n->sub.child, base);
             fixup_display_list(n->sub.child, base);
             break;
         case 0x102:
@@ -267,14 +260,14 @@ void fixup_display_list(GNode* root, u32 base) {
             SwapWord(&n->sub.b);
             SwapWord(&n->sub.c);
             SwapWord(&n->sub.d);
-            FixupGrafPointer(&n->sub.child, base);
+            FixupGrafPointer(n->sub.child, base);
             fixup_display_list(n->sub.child, base);
             if (n->type == 0x103) {
                 SwapWord(&n->sub.e);
             }
             break;
         case 4: {
-            FixupGrafModelPointer(&n->model, base);
+            FixupGrafPointer(n->model, base);
             SwapWord(&n->model->kind);
             FixupModelResources(n->model);
             if (n->model->info->nElems <= 0) {
@@ -299,25 +292,6 @@ void fixup_display_list(GNode* root, u32 base) {
     }
 }
 
-void FixupGrafPointer(void* p, u32 base) {
-    SwapWord(p);
-    if (*(u32*)p) {
-        *(u32*)p += base;
-    }
-}
-
-void FixupGrafModelPointer(void* p, u32 base) {
-    SwapWord(p);
-    if (*(u32*)p) {
-        *(u32*)p += base;
-    }
-}
-
-}  // extern "C"
-
-void TrackMod::Swap(TObj* o) {}
-
-extern "C" {
 
 void init_display_list(GNode* root) {
     GNode* n = root;
@@ -354,15 +328,6 @@ void init_display_list(GNode* root) {
     }
 }
 
-}  // extern "C"
-
-void TrackMod::Link(TObj* o, void* list0, s32 piece0, void* list1, s32 piece1) { Add(list0, o, piece0); }
-
-void TrackMod::Add(void* scene, const TObj* o, s32 id) {}
-
-void TrackMod::Init(TObj* o) {}
-
-extern "C" {
 
 void ReleaseGrafModels(GNode* root) {
     GrafReleaser releaser;
@@ -387,11 +352,6 @@ void StartModelHandlers(void) {
     }
 }
 
-}  // extern "C"
-
-void TrackMod::Apply(void) {}
-
-extern "C" {
 
 void CreateGrafModelHandler(TrackMod** slot, TrackMod* (*create)(void)) { *slot = create(); }
 
@@ -413,12 +373,12 @@ int LoadGrafResource(const char* name) {
             ResetGrafCullParameters();
             CreateGrafModelHandlers();
             if (swapped) {
-                FixupGrafPointer(gGrafResource, (u32)gGrafResource);
+                FixupGrafPointer(gGrafResource->root, (u32)gGrafResource);
                 fixup_display_list(gGrafResource->root, (u32)gGrafResource);
-                FixupGrafListPointer((u32*)&gGrafResource->list0, (u32)gGrafResource);
-                FixupGrafListPointer((u32*)&gGrafResource->list1, (u32)gGrafResource);
-                SwapAndRelocateMList(gGrafResource->list0, gGrafResource->list0);
-                SwapAndRelocateMList(gGrafResource->list1, gGrafResource->list1);
+                FixupGrafPointer(gGrafResource->list0, (u32)gGrafResource);
+                FixupGrafPointer(gGrafResource->list1, (u32)gGrafResource);
+                SwapAndRelocateMList(gGrafResource->list0, (u32)gGrafResource->list0);
+                SwapAndRelocateMList(gGrafResource->list1, (u32)gGrafResource->list1);
             }
             init_display_list(gGrafResource->root);
             StartModelHandlers();
@@ -442,13 +402,6 @@ int LoadGrafResource(const char* name) {
     }
     gLightningModel = mrModelLoad("litening.mod", 0, 0);
     return gGrafResource != 0;
-}
-
-void FixupGrafListPointer(u32* p, u32 base) {
-    SwapWord(p);
-    if (*p) {
-        *p += base;
-    }
 }
 
 void UnloadGrafResource(void) {
@@ -492,11 +445,6 @@ void UpdateModelHandlers(void) {
     }
 }
 
-}  // extern "C"
-
-void TrackMod::Update(void) {}
-
-extern "C" {
 
 void ReflectWaterForView(int view) {
     if (GetViewCount() > 1) {
@@ -607,6 +555,4 @@ void GrafReleaser::Visit(TObj* m, ModelInfo* info, s32 model) {
         GetModelHandler(m)->Release(m);
     }
 }
-
-void TrackMod::Release(TObj* o) {}
 
