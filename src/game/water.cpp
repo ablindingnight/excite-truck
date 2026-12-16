@@ -590,14 +590,11 @@ WaterBase* CreateWaterSystem(void) {
 }
 
 /* Helper names and scoped auto-inline setting unproven. */
-#pragma push
-#pragma auto_inline on
 static double WaterScrollOffset(f32 ticks) { return fmod(0.39999998f * ticks, 1.0); }
 // The linker drops both helpers once they are pasted in; only their constants stay in .sdata2. Which of the four
 // viewport conversions in Draw went through WaterCoordinate is not known: the height alone matches, and so do x and y
 // (but only with k declared early and a private dot product for the depth). Without any caller it also matches.
 static f32 WaterCoordinate(int index) { return (f32)index; }
-#pragma pop
 
 WaterSystem::WaterSystem(void) {
     const char* mskName = "watermsk.tex";
@@ -689,7 +686,7 @@ void WaterSystem::Draw(void) {
     WVert* verts = GroundAllocDrawData(0x6000);
     f32 vx = (f32)GetViewportX();
     f32 vy = (f32)GetViewportY();
-    f32 viewport_height = WaterCoordinate(GetViewportHeight());
+    f32 viewport_height = (f32)GetViewportHeight();
     f32 viewport_width = GetViewportWidth();
     f32 k = 640.0f / (viewport_width * env->Scale());
     PVec fwd;
@@ -761,7 +758,7 @@ void WaterSystem::Draw(void) {
     RVec3 anchor(cam.pos.x, 0.0f, cam.pos.z);
     BeginGroundDraw();
     TexMtx m = {{{0.04f, 0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.04f, 0.0f}}};
-    m.m[0][3] = WaterScrollOffset(GetWorldTime());
+    m.m[0][3] = fmod(0.39999998f * GetWorldTime(), 1.0);
     LoadTextureMatrix(2, &m);
     f32 sh = cam.pos.y;
     sh = MaxF(0.25f * sh, 1.0f);
