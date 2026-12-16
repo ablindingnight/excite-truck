@@ -1,5 +1,7 @@
 #ifndef GAME_UIAPI_H
 #define GAME_UIAPI_H
+
+struct gArtSet;
 // uiapi.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
@@ -74,6 +76,10 @@ void UIPlayTransitionIn(const char* filename);
 void UIPlayTransitionOut(const char* filename);
 #ifdef __cplusplus
 }
+#endif
+
+#ifdef __cplusplus
+extern "C++" gArtSet* GetBlinkerArt(s32 arg0);
 #endif
 
 #endif

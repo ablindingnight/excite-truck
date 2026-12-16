@@ -3,6 +3,8 @@
 // "SW2Movie") - and their fade animations and notifications. Names are guesses apart from the strings.
 // Talks to: window, uiapi, uistyle, gtext, gart, image, gxcanvas, swfanim, movieinfo.
 #include "game/movieinfo.h"
+
+struct gArtSet;
 #include "game/mem.h"
 
 struct MovieInfo;
@@ -46,7 +48,7 @@ class Window;
 #include "game/clamp01.h"
 #include "game/round.h"
 #include "game/random.h"
-void* GetBlinkerArt(long i);  // uiapi.cpp
+  // uiapi.cpp
 // Saves the viewport and sets a new one; the destructor restores it (mrender.cpp).
 #include "game/viewport.h"
 
