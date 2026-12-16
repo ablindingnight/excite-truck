@@ -279,9 +279,9 @@ void ClearRenderScreen(int a) { ClearGxScreen(gRenderClearColor, a & 1); }
 
 void mrClearColorAndDepth(u32 color) { ClearGxScreen(color, 1); }
 
-f32 GetDistanceToCamera(const VecP* point) { return PSVECDistance(&gRenderCamera.pos, point); }
+f32 GetDistanceToCamera(const ValVec3* point) { return PSVECDistance(&gRenderCamera.pos, point); }
 
-f32 GetSquaredDistanceToCamera(const VecP* point) { return PSVECSquareDistance(&gRenderCamera.pos, point); }
+f32 GetSquaredDistanceToCamera(const ValVec3* point) { return PSVECSquareDistance(&gRenderCamera.pos, point); }
 
 }  // extern "C"
 

@@ -371,7 +371,6 @@ void BeginModelQueue(void);
 void DrawAllTexPriorities(void);
 void mrDrawFinalPriority(void);
 PVec* GetLightDirection(void);
-f32 GetSquaredDistanceToCamera(const PVec* point);
 void* BuildStaticCollisionTable(SolBuilder* b);
 void PhysTaskSetSolGroup(void*);
 SolFile* LoadSolFile(const char* name);

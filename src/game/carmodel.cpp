@@ -93,8 +93,6 @@ void RestoreStuntFog(void);
 void* GetPhysMessagePhobs(void);
 s32 mrCreateBoneVectorCommand(int a, void* p, s32 n);
 s32 mrCreateBoneVectorWordCommand(int a, void* p, s32 n, int b, BoneArg* c, int d);
-f32 GetDistanceToCamera(const Vec* p);
-f32 GetSquaredDistanceToCamera(const Vec* p);
 const Vec* GetLightDirection(void);
 void MarkBoneMgrDirty(void);
 }

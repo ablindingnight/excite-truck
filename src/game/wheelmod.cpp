@@ -4,6 +4,7 @@
 // state, LOD/shadow drawing, and an animation object that draws an attached car wheel. Names are
 // guesses apart from the strings.
 // Talks to: carmodel, model, res, world, ground.
+#include "game/mrender.h"
 #include "game/mem.h"
 #include <stdio.h>
 #include <string.h>
@@ -30,7 +31,7 @@
 class AnimObj;
 
 extern "C" {
-f32 GetSquaredDistanceToCamera(const ValVec3* point);  // squared distance to the camera
+  // squared distance to the camera
 int SnapToGroundKeepHint(s16* hint, ValVec3* p);  // ground below
 void RegisterShadowCaster(AnimObj* caster);
 }

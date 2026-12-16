@@ -75,7 +75,7 @@ public:
     f32 dxz;           // offset 0x48
     f32 dyx;           // offset 0x4C
     f32 dyz;           // offset 0x50
-    Vec center;        // offset 0x54
+    ValVec3 center;        // offset 0x54
     f32 radius;        // offset 0x60
     Vec eye;           // offset 0x64
     PoolVtx* verts;    // offset 0x70
@@ -88,7 +88,7 @@ public:
     ~WaterShallow(void);
 
     Vec corners[4];  // offset 0x0
-    Vec center;      // offset 0x30
+    ValVec3 center;      // offset 0x30
     f32 radius;      // offset 0x3C
     s32 tex;         // offset 0x40
 };
@@ -139,8 +139,6 @@ s32 GetCarSecondLodModel(CarModel* model);
 int EfxRandomInt(int lo, int hi);
 void mrSetWaterWavePeriod(f32 a);
 void mrSetWaterWaveAmplitude(f32 a);
-f32 GetDistanceToCamera(const Vec* point);
-f32 GetSquaredDistanceToCamera(const Vec* point);
 int IsSphereOnScreen(const Vec* center, f32 radius);
 }
 

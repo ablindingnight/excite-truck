@@ -74,7 +74,7 @@ public:
 };
 
 struct XFade {
-    f32 pos[3];    // offset 0x0
+    ValVec3 pos;    // offset 0x0
     s32 model;     // offset 0xC
     f32 scale;     // offset 0x10
     f32 start;     // offset 0x14
@@ -278,7 +278,7 @@ public:
 // One cross-fading model (0x1C).
 
 struct XFader {
-    f32 pos[3];   // offset 0x0
+    ValVec3 pos;   // offset 0x0
     s32 model;    // offset 0xC
     f32 scale;    // offset 0x10
     f32 start;    // offset 0x14
@@ -352,7 +352,6 @@ void SetShadowColor(u32 color);
 void SetSunFlareIntensity(f32 intensity);
 void AddMListObject(void* scene, TrackInst* inst);
 void SetMListPieceVisible(void* list, int piece_index, int on);
-f32 GetDistanceToCamera(const void* point);
 ValueNode* FindTrackEffectNode(void* data);
 void UpdateMatrixSlot(void* ctx, s32 id, ValMatrix* m);
 int IsMListPieceVisible(void* list, s32 piece_index);
@@ -849,7 +848,7 @@ inline void XFaderTMH::Draw(TObj* list) {
         s32 i = list->slot;
         if (i >= 0 && i < 48) {
             XFader* f = &faders[i];
-            f32 d = GetDistanceToCamera(f);
+            f32 d = GetDistanceToCamera(&f->pos);
             if (d > f->start) {
                 SetDrawAlpha(Clamp01(f->scale * (d - f->start)));
                 mrModelDraw(f->model);
@@ -874,9 +873,9 @@ inline void XFaderTMH::Add(void* scene, const TObj* o, s32 id) {
     }
     f = &l->fades[l->count];
     GetModelBox(o->model, b);
-    f->pos[0] = o->pos.x + MidOf(b[0], b[1], 0.5f);
-    f->pos[1] = o->pos.y + MidOf(b[2], b[3], 0.5f);
-    f->pos[2] = o->pos.z + MidOf(b[4], b[5], 0.5f);
+    f->pos.x = o->pos.x + MidOf(b[0], b[1], 0.5f);
+    f->pos.y = o->pos.y + MidOf(b[2], b[3], 0.5f);
+    f->pos.z = o->pos.z + MidOf(b[4], b[5], 0.5f);
     f->model = o->model;
     f->scale = 1.0f / (*(const f32*)&o->d2C - o->d30);
     f->start = o->d30;
@@ -983,7 +982,7 @@ inline void XFadeList::Update(void* ctx) {}
 
 inline void XFadeList::DrawFade(XFade** vis, int i) {
     XFade* f = vis[i];
-    f32 d = GetDistanceToCamera(f);
+    f32 d = GetDistanceToCamera(&f->pos);
     if (d > f->start) {
         SetDrawAlpha(Clamp01(f->scale * (d - f->start)));
         mrModelDraw(f->model);

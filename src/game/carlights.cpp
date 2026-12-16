@@ -47,7 +47,6 @@ int CheckEffectKeyExists(EfxInfo* model, const char* name);
 ValueNode* FindEffectNode(EfxInfo* model, const char* name);
 int FindEfxCarJoint(EfxInfo* model, const char* name, const ValMatrix** frame);
 EfxInfo* GetEffectInfo(s32 i);
-f32 GetSquaredDistanceToCamera(const Vec* p);
 }
 
 
