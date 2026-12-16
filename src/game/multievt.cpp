@@ -228,8 +228,7 @@ public:
 class StatsPage : public StatsTable, public MenuState {
 public:
     EvPicker* picker;  // offset 0x4C
-    // This page owns its inherited widget-link reset after display construction.
-    StatsPage(EvPicker* p) : MenuState(0) { widget = 0; picker = p; }
+    StatsPage(EvPicker* p) { picker = p; }
     virtual ~StatsPage(void) {}
     virtual void Update(void) {
         s32 a;
@@ -241,7 +240,7 @@ public:
 
 /* Class name unproven */
 // Course texture page: a DynoTex of the event pictures plus the chosen course.
-class CourseTex : public DynoTex, public InitializedMenuState {
+class CourseTex : public DynoTex, public MenuState {
 public:
     CourseTex(const PathEventList* unlocks);
     virtual ~CourseTex(void) {}
@@ -271,7 +270,7 @@ struct GroupEntry {
 
 /* Class name unproven */
 // Location (country) screen of the multiplayer course choice ("multi_country.lyt").
-class CountryScreen : public InitializedMenuState {
+class CountryScreen : public MenuState {
 public:
     CountryScreen(PathEventList* l);
     virtual ~CountryScreen(void) {}
@@ -293,7 +292,7 @@ public:
 
 /* Class name unproven */
 // Course screen of one location ("multi_course.lyt").
-class CourseScreen : public InitializedMenuState {
+class CourseScreen : public MenuState {
 public:
     CourseScreen(const char* group, PathEventList* l);
     virtual ~CourseScreen(void) {}

@@ -18,9 +18,6 @@ extern "C" void MarkParentWidgetDirty(MenuState*);
 class MenuState {
 public:
     MenuState(void) { widget = 0; }
-protected:
-    MenuState(int) {}  // no widget-link clear: InitializedMenuState and StatsPage clear it themselves (overload unproven)
-public:
     virtual ~MenuState(void) {}
     virtual void Enter(void) {}   // 0x0C
     virtual void Exit(void) {}    // 0x10
@@ -51,12 +48,6 @@ public:
     s32 w;      // offset 0xC
     s32 h;      // offset 0x10
     int widget;  // offset 0x14, a UIWidget* (as a pointer, chalpath inlines its nodes differently)
-};
-
-// Initializes the inherited widget link before derived members; class name unproven.
-class __declspec(novtable) InitializedMenuState : public MenuState {
-public:
-    InitializedMenuState(void) : MenuState(0) { widget = 0; }
 };
 
 #endif
