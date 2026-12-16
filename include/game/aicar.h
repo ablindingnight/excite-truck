@@ -258,6 +258,7 @@ extern "C" {
 
 void OnAiCarThrown(int car);
 void UpdateAiDriversHook(void);
+void TransformPoint2DToWorld(V2* out, const V2* in, const ValMatrix* frame);
 #ifdef __cplusplus
 }
 #endif

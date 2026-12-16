@@ -38,7 +38,6 @@ void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void
 inline ValMatrix* RaceCarRec::Mtx(void) { return &mtx; }
 
 extern "C" {
-void TransformPoint2DToWorld(V2C* out, const V2C* local, ValMatrix* frame);
 }
 
 struct Obst {
