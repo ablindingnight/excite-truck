@@ -59,8 +59,6 @@ static f32 FarClip(void) { return 2250.0f; }
 extern "C" {
 void* LoadCarMesh(const char* name);
 void ReleaseCarMesh(void* p);
-void DrawWheelModel(WheelMod* w, const ValMatrix* f);
-void DrawWheelShadow(WheelMod* w, const ValMatrix* f, f32 a);
 s32 mrCreateBoneVectorCommand(int a, Vec* p, s32 n);
 s32 mrCreateBoneVectorWordCommand(int a, Vec* p, s32 n, int b, s32* c, int d);
 }

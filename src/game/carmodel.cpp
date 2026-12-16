@@ -74,10 +74,6 @@ int ViewShowsDashboard(s32 a);
 int GetGroundAt(void* a, Vec* p, Vec* n, s32* c);
 void InitializeCarInfo(s32 index, int a, CarDef* d);
 void SetCarDrawState(int idx, CarDrawState* draw);  // carinfo.cpp
-void PoseWheelFromState(void* w, CarDrawWheel* s, const ValMatrix* f, f32 scale);
-void DrawSpinningWheel(void* w, f32 spin, int mine);
-void UpdateWheelSpin(void* w, f32 spin);
-void DrawWheelShadowLod(void* w, f32 a, f32 b);
 void* CreateDriverModel(const char* name, s32 model, s32 inst);
 void FreeDriverModel(void* p);
 void DrawDriverModel(void* p, CarDrawState* c, int a);

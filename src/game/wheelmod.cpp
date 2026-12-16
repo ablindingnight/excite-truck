@@ -91,7 +91,6 @@ int GetWheelLODFromDistance(WheelMod* w, const ValVec3* pos);
 void RotateWheelForSpin(WheelMod* w, int lod, f32 spin);
 s32 GetWheelSlotIndex(s32 car, s32 index);
 u32 CreateModelMaskFromState(u32 state);
-void DrawWheelModel(WheelMod* wheel, const ValMatrix* wheel_frame);
 void DrawWheelGroundShadow(WheelMod* wheel, const ValMatrix* wheel_frame, s16 hint);
 WheelMod* GetWheelMod(s32 car, s32 index);
 

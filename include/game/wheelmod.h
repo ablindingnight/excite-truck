@@ -31,6 +31,8 @@ public:
     WheelMod* wheel;    // offset 0x80
 };
 
+struct CarDrawWheel;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -43,6 +45,13 @@ WheelMod* CreateWheelModIn(const char* cls, void* mem);
 WheelMod* CreateWheelMod(const char* cls, s32 car, s32 index);
 void DeleteWheelMod(WheelMod* w);
 void UnloadWheelMod(WheelMod* w);
+
+void DrawSpinningWheel(WheelMod* w, f32 unused, int lod0);
+void DrawWheelModel(WheelMod* wheel, const ValMatrix* wheel_frame);
+void DrawWheelShadowLod(WheelMod* wheel, f32 d2, f32 height);
+void DrawWheelShadow(WheelMod* wheel, const ValMatrix* wheel_frame, f32 height);
+void PoseWheelFromState(WheelMod* wheel, const CarDrawWheel* state, const ValMatrix* car_frame, f32 scale);
+void UpdateWheelSpin(WheelMod* w, f32 unused);
 
 #ifdef __cplusplus
 }
