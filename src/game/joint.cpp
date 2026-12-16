@@ -35,21 +35,6 @@ struct Joint {
 
 JointPool* gJointPoolPtr;  // joint pool
 
-static inline void RotZ(Mat3* m, f32 angle) {
-    ValVec3* b = (ValVec3*)m;
-    f32 c = cos(angle);
-    f32 s = sin(angle);
-    b[0].x = c;
-    b[0].y = s;
-    b[0].z = 0.0f;
-    b[1].x = -s;
-    b[1].y = c;
-    b[1].z = 0.0f;
-    b[2].x = 0.0f;
-    b[2].y = 0.0f;
-    b[2].z = 1.0f;
-}
-
 extern "C" {
 
 int FindJointEntry(int model, int index, JointEntry** entry, ValMatrix** mtx) {
@@ -209,7 +194,7 @@ s32 GetJointInstance(const Joint* j) { return j->inst; }
 
 void SetJointRotationZ(Joint* j, f32 angle) {
     Mat3 r;
-    RotZ(&r, angle);
+    r.SetRotZ(angle);
     SetJointRotation(j, &r);
 }
 
