@@ -31,34 +31,34 @@ public:
     virtual ~Widget(void);
     virtual void Open(void);                // 0x0C
     virtual void Close(void);               // 0x10
-    virtual void Attach(void);              // 0x14
-    virtual int Id(void);                   // 0x18
+    virtual void OnAddedToWindow(void);              // 0x14
+    virtual int FocusId(void);                   // 0x18
     virtual void MoveTo(void);
     virtual void MoveBy(int a, int b);       // 0x20
-    virtual void Unk24(void);
+    virtual void DrawCanvas(void);
     virtual void Draw(void);                // 0x28
     virtual void DrawText(void);            // 0x2C
     virtual void Unk30(void);
     virtual void Focus(void);               // 0x34
     virtual void Blur(void);                // 0x38
-    virtual void PressA(s32 x, s32 y);      // 0x3C
-    virtual void ReleaseA(s32 x, s32 y);    // 0x40
-    virtual void PressB(s32 x, s32 y);      // 0x44
-    virtual void ReleaseB(s32 x, s32 y);    // 0x48
-    virtual void Move(s32 x, s32 y);        // 0x4C
+    virtual void PressPrimary(s32 x, s32 y);      // 0x3C
+    virtual void ReleasePrimary(s32 x, s32 y);    // 0x40
+    virtual void PressSecondary(s32 x, s32 y);      // 0x44
+    virtual void ReleaseSecondary(s32 x, s32 y);    // 0x48
+    virtual void PointerMove(s32 x, s32 y);        // 0x4C
     virtual void Unk50(s32 x, s32 y);
     virtual void Unk54(s32 x, s32 y);
     virtual void Hover(void);               // 0x58
     virtual void Unhover(void);             // 0x5C
-    virtual int Cursor(void);               // 0x60
-    virtual int Key(u32 key);               // 0x64
-    virtual int Focusable(void);            // 0x68
+    virtual int CursorImage(void);               // 0x60
+    virtual int HandleKey(u32 key);               // 0x64
+    virtual int CanFocus(void);            // 0x68
     virtual void Unk6C(void);
     virtual int HitTest(s32 x, s32 y);          // 0x70
     virtual void PropertyChanged(void);
     virtual s32 Width(void);               // 0x78
     virtual void Update(void);                // 0x7C
-    virtual void Tick2(void);               // 0x80
+    virtual void UpdateBackground(void);               // 0x80
 
     s32 x;          // offset 0x4
     s32 y;          // offset 0x8
@@ -247,7 +247,7 @@ void HandleWindowPress(Window* win, s32 x, s32 y) {
             pressed_widget = win->widgets[i];
         }
         win->pressed = pressed_widget;
-        if (pressed_widget && pressed_widget->Focusable()) {
+        if (pressed_widget && pressed_widget->CanFocus()) {
             if (win->focus != pressed_widget) {
                 UpdateWindowFocus(win, pressed_widget);
             }
@@ -255,7 +255,7 @@ void HandleWindowPress(Window* win, s32 x, s32 y) {
             UpdateWindowFocus(win, 0);
         }
         if (pressed_widget) {
-            pressed_widget->PressA(lx, ly);
+            pressed_widget->PressPrimary(lx, ly);
         }
     }
 }
@@ -265,7 +265,7 @@ void HandleWindowPressRelease(Window* win, s32 x, s32 y) {
     x -= win->x;
     y -= win->y;
     if (pressed_widget) {
-        pressed_widget->ReleaseA(x, y);
+        pressed_widget->ReleasePrimary(x, y);
     }
     win->pressed = 0;
 }
@@ -280,11 +280,11 @@ void WindowPressB(Window* win, s32 x, s32 y) {
             pressed_widget = win->widgets[i];
         }
         win->pressed = pressed_widget;
-        if (pressed_widget && win->focus != pressed_widget && pressed_widget->Focusable()) {
+        if (pressed_widget && win->focus != pressed_widget && pressed_widget->CanFocus()) {
             UpdateWindowFocus(win, pressed_widget);
         }
         if (pressed_widget) {
-            pressed_widget->PressB(lx, ly);
+            pressed_widget->PressSecondary(lx, ly);
         }
     }
 }
@@ -294,7 +294,7 @@ void HandleWindowRelease(Window* win, s32 x, s32 y) {
     x -= win->x;
     y -= win->y;
     if (pressed_widget) {
-        pressed_widget->ReleaseB(x, y);
+        pressed_widget->ReleaseSecondary(x, y);
     }
     win->pressed = 0;
 }
@@ -323,7 +323,7 @@ void UpdateWindowPointer(Window* win, s32 x, s32 y) {
         hover_widget = win->pressed;
     }
     if (hover_widget) {
-        hover_widget->Move(lx, ly);
+        hover_widget->PointerMove(lx, ly);
     }
 }
 
@@ -342,13 +342,13 @@ void ForwardPointerToHover(Window* win, s32 x, s32 y) {
 void ProcessWindowInput(Window* win, u32 key) {
     AllowKeySound();
     if (!win->pressed) {
-        if (win->focus && win->focus->Key(key)) {
+        if (win->focus && win->focus->HandleKey(key)) {
             PlayWindowKeySound(win, key);
             return;
         }
         for (int i = 0; i < win->count; i++) {
             Widget* widget = win->widgets[i];
-            if (widget != win->focus && Visible(widget) && widget->enabled && widget->Key(key)) {
+            if (widget != win->focus && Visible(widget) && widget->enabled && widget->HandleKey(key)) {
                 PlayWindowKeySound(win, key);
                 return;
             }
@@ -362,7 +362,7 @@ void FocusNextWidget(Window* win) {
         for (int n = 0; n < win->count - 1; n++) {
             i++;
             Widget* widget = win->widgets[i % win->count];
-            if (Visible(widget) && widget->Focusable() && widget->enabled) {
+            if (Visible(widget) && widget->CanFocus() && widget->enabled) {
                 UpdateWindowFocus(win, widget);
                 return;
             }
@@ -377,7 +377,7 @@ void FocusPrevWidget(Window* win) {
     for (int n = 0; n < win->count - 1; n++) {
         i--;
         Widget* widget = win->widgets[(i + win->count) % win->count];
-        if (Visible(widget) && widget->Focusable() && widget->enabled) {
+        if (Visible(widget) && widget->CanFocus() && widget->enabled) {
             UpdateWindowFocus(win, widget);
             return;
         }
@@ -589,10 +589,10 @@ int FindWindowWidgetIndex(Window* win, Widget* widget) {
 
 int GetWindowCursor(Window* win) {
     if (win->pressed) {
-        return win->pressed->Cursor();
+        return win->pressed->CursorImage();
     }
     if (win->hover) {
-        return win->hover->Cursor();
+        return win->hover->CursorImage();
     }
     return 0;
 }
@@ -619,7 +619,7 @@ void UpdateWindowWidgets(Window* win) {
 
 void TickWindowWidgets(Window* win) {
     for (int i = 0; i < win->count; i++) {
-        win->widgets[i]->Tick2();
+        win->widgets[i]->UpdateBackground();
     }
 }
 
@@ -761,17 +761,17 @@ void SetWindowStyle(Window* win, int style_index, const Style* style) { win->sty
 
 void AddWidgetToWindow(Window* win, Widget* widget, int group) {
     win->widgets[win->count++] = widget;
-    if (widget->Focusable() && !win->focus && win->noSound) {
+    if (widget->CanFocus() && !win->focus && win->noSound) {
         UpdateWindowFocus(win, widget);
     }
     widget->mask = GetWidgetGroupMask(group);
     widget->window = win;
-    widget->Attach();
+    widget->OnAddedToWindow();
 }
 
 void FocusWindowWidgetById(Window* win, int id) {
     for (int i = 0; i < win->count; i++) {
-        if (win->widgets[i]->Focusable() && id == win->widgets[i]->Id()) {
+        if (win->widgets[i]->CanFocus() && id == win->widgets[i]->FocusId()) {
             UpdateWindowFocus(win, win->widgets[i]);
             return;
         }

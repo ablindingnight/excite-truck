@@ -429,9 +429,9 @@ void SetRemoteRumble(s32 chan, f32 strength, f32 b) {
     gRemoteControllers[chan].rumble = x < 0xFFFF ? x : 0xFFFF;
 }
 
-void fn_802E85A8(int, f32, f32, f32) {}
+void SetControllerRumbleB(int, f32, f32, f32) {}
 
-void fn_802E85AC(int, f32, f32) {}
+void SetControllerRumbleA(int, f32, f32) {}
 
 int GetControllerInputKind(s32) { return 3; }
 

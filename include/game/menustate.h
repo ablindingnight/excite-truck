@@ -19,7 +19,7 @@ public:
     virtual void Changed(int key, void* value) = 0;
     virtual void Update(void) = 0;
     virtual void Unk20(void) = 0;
-    virtual void Unk24(gxCanvas*) = 0;
+    virtual void DrawCanvas(gxCanvas*) = 0;
     virtual void Draw(void) = 0;
     virtual void Unk2C(void) = 0;
     virtual void Unk30(void) = 0;
@@ -27,13 +27,13 @@ public:
     virtual void Unk38(void) = 0;
     virtual void Unk3C(void) = 0;
     virtual void Unk40(void) = 0;
-    virtual void Unk44(void) = 0;
-    virtual void Unk48(void) = 0;
-    virtual void Unk4C(void) = 0;
-    virtual void Unk50(void) = 0;
-    virtual int Unk54(void) = 0;
+    virtual void OnHover(void) = 0;
+    virtual void OnUnhover(void) = 0;
+    virtual void OnFocus(void) = 0;
+    virtual void OnBlur(void) = 0;
+    virtual int CursorImage(void) = 0;
     virtual int Key(int key) = 0;
-    virtual int Unk5C(void) = 0;
+    virtual int CanFocus(void) = 0;
 };
 
 inline IMenuState::~IMenuState(void) {}
@@ -57,7 +57,7 @@ public:
     virtual void Changed(int key, void* value) { MarkParentWidgetDirty(this); }  // 0x18: a property changed (UICustom::PropertyChanged forwards here)
     virtual void Update(void) {}  // 0x1C
     virtual void Unk20(void) {}
-    virtual void Unk24(gxCanvas*) {}  // 0x24: draw hook, given the canvas (UICustomHandler fills its rect)
+    virtual void DrawCanvas(gxCanvas*) {}  // 0x24: draw hook, given the canvas (UICustomHandler fills its rect)
     virtual void Draw(void) {}    // 0x28
     virtual void Unk2C(void) {}
     virtual void Unk30(void) {}
@@ -65,13 +65,13 @@ public:
     virtual void Unk38(void) {}
     virtual void Unk3C(void) {}
     virtual void Unk40(void) {}
-    virtual void Unk44(void) {}
-    virtual void Unk48(void) {}
-    virtual void Unk4C(void) {}
-    virtual void Unk50(void) {}
-    virtual int Unk54(void) { return 0; }
+    virtual void OnHover(void) {}
+    virtual void OnUnhover(void) {}
+    virtual void OnFocus(void) {}
+    virtual void OnBlur(void) {}
+    virtual int CursorImage(void) { return 0; }
     virtual int Key(int key) { return 0; }   // 0x58
-    virtual int Unk5C(void) { return 0; }
+    virtual int CanFocus(void) { return 0; }
 
     void Finish(int result);
 

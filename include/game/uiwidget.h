@@ -26,14 +26,14 @@ public:
     UIWidget(int left, int top, int right, int bottom, int kind);  // widgets fn_80218F34
     UIWidget(struct WidgetDesc* desc);                              // widgets fn_80218F80
     virtual ~UIWidget(void);                                         // widgets fn_8021915C
-    virtual void Slot0C(void) {}             // 0x0C
-    virtual void Slot10(void) {}             // 0x10
-    virtual void Slot14(void) {}             // 0x14
-    virtual int Slot18(void) { return -1; }  // 0x18
+    virtual void Open(void) {}             // 0x0C
+    virtual void Close(void) {}             // 0x10
+    virtual void OnAddedToWindow(void) {}             // 0x14
+    virtual int FocusId(void) { return -1; }  // 0x18
     virtual void MoveTo(int x, int y);       // 0x1C: move to (x, y)
     virtual void MoveBy(int dx, int dy);     // 0x20: move by (dx, dy)
-    virtual void Slot24(void* context);      // 0x24
-    virtual void Slot28(void) {}             // 0x28
+    virtual void DrawCanvas(void* context);      // 0x24
+    virtual void Draw(void) {}             // 0x28
     virtual void Slot2C(void) {}             // 0x2C
     virtual void Slot30(void) {}             // 0x30
     virtual void Focus(void) {              // 0x34
@@ -48,18 +48,18 @@ public:
             dirty = 1;
         }
     }
-    virtual void Slot3C(int a, int b) {}     // 0x3C
-    virtual void Slot40(int a, int b) {}     // 0x40
-    virtual void Slot44(void) {}             // 0x44
-    virtual void Slot48(void) {}             // 0x48
-    virtual void Slot4C(int x, int y) {}     // 0x4C
+    virtual void PressPrimary(int a, int b) {}     // 0x3C
+    virtual void ReleasePrimary(int a, int b) {}     // 0x40
+    virtual void PressSecondary(void) {}             // 0x44
+    virtual void ReleaseSecondary(void) {}             // 0x48
+    virtual void PointerMove(int x, int y) {}     // 0x4C
     virtual void Slot50(void) {}             // 0x50
     virtual void Slot54(void) {}             // 0x54
     virtual void Hover(void) { hovered = 1; }  // 0x58
     virtual void Unhover(void) { hovered = 0; }  // 0x5C
-    virtual void* Slot60(void) { return 0; }   // 0x60
-    virtual int Slot64(int key);             // 0x64
-    virtual int Slot68(void) { return 0; }   // 0x68
+    virtual void* CursorImage(void) { return 0; }   // 0x60
+    virtual int HandleKey(int key);             // 0x64
+    virtual int CanFocus(void) { return 0; }   // 0x68
     virtual int Slot6C(int key) { return 0; }  // 0x6C
     virtual int HitTest(int x, int y) {       // 0x70: hit test
         int hit = 0;
@@ -75,7 +75,7 @@ public:
     }
     virtual int Width(void) { return right - left; }  // 0x78: width
     virtual void Update(void);               // 0x7C: per-frame update
-    virtual void Slot80(void);               // 0x80
+    virtual void UpdateBackground(void);               // 0x80
 
     int left, top, right, bottom, kind;           // 0x04
     unsigned char hovered, focused, shown, enabled;           // 0x18
@@ -93,9 +93,9 @@ public:
 // table is emitted for its key function). Class name unproven; declared before UILabel (its vtable follows UILabel's).
 class UIDragArea : public UIWidget {  /* Class name unproven */
 public:
-    virtual void Slot3C(int x, int y);           // fn_80219510 (implicit dtor fn_802295AC)
-    virtual void Slot40(int a, int b) { enabled = 0; }  // inline: TU-end copy fn_80229604
-    virtual void Slot4C(int x, int y);           // fn_8021952C
+    virtual void PressPrimary(int x, int y);           // fn_80219510 (implicit dtor fn_802295AC)
+    virtual void ReleasePrimary(int a, int b) { enabled = 0; }  // inline: TU-end copy fn_80229604
+    virtual void PointerMove(int x, int y);           // fn_8021952C
     int offsetX, offsetY;        // 0x244
     unsigned char enabled;       // 0x24C
 };
@@ -106,8 +106,8 @@ class UILabel : public UIWidget {  /* Class name unproven */
 public:
     UILabel(int x, int y, int width, int height, int dx, int dy);  // fn_80219568
     virtual ~UILabel(void) {}                 // inline: out-of-line copy fn_80219900
-    virtual void Slot24(void* context);       // fn_802195DC
-    virtual void Slot28(void);                // fn_80219660
+    virtual void DrawCanvas(void* context);       // fn_802195DC
+    virtual void Draw(void);                // fn_80219660
     virtual int Slot84(void);                 // fn_80219658: frame
     virtual const char* Slot88(void) = 0;     // text
     int textX, textY, textWidth, textStyle;   // 0x244 (widgets.cpp views: x, y, width, height)
@@ -115,10 +115,10 @@ public:
 
 // uiapi's key binding widget (lbl_8033D590): calls its mapped action when the key is pressed. Declared before UIImage
 // because its vtable follows UIImage's in uiapi .data (vtables come out in reverse declaration order).
-// No declared destructor (implicit: 0x80215348, in uiapi's implicit-destructor run); Slot64 is an inline of uiapi.cpp.
+// No declared destructor (implicit: 0x80215348, in uiapi's implicit-destructor run); HandleKey is an inline of uiapi.cpp.
 class UIHotKey : public UIWidget {  /* Class name unproven */
 public:
-    virtual int Slot64(int key);
+    virtual int HandleKey(int key);
     unsigned short key;            // 0x244
     void* action;       // 0x248
     void* param;        // 0x24C
@@ -210,7 +210,7 @@ public:
     virtual ~UIImageButton(void);                // fn_802223C4: deletes the child
     virtual void MoveTo(int x, int y);           // fn_80222468
     virtual int HitTest(int x, int y);            // inline fn_80229AE4
-    virtual void Slot28(void);                   // inline fn_802299FC
+    virtual void Draw(void);                   // inline fn_802299FC
     virtual void MoveBy(int dx, int dy);         // inline fn_80229B0C
     virtual void Slot84(void);                   // fn_80222450
     virtual int Slot88(void);                    // fn_8021AB88: the draw state
@@ -222,8 +222,8 @@ class IButton : public UIImageButton {  /* Class name unproven (allocation tag "
 public:
     IButton(void* context, int x, int y, int dx, int dy, UIImage* child, int (*callback)(void*), unsigned char a, unsigned char b);  // fn_802224B4
     virtual ~IButton(void) {}                    // inline: out-of-line copy fn_802266B0
-    virtual void Slot3C(int a, int b);           // inline fn_80229628
-    virtual void Slot40(int a, int b);           // inline fn_80229640
+    virtual void PressPrimary(int a, int b);           // inline fn_80229628
+    virtual void ReleasePrimary(int a, int b);           // inline fn_80229640
     virtual int Slot88(void);                    // inline fn_802296C0
     virtual void Hover(void);                   // inline fn_80229750
     virtual void Unhover(void);                   // inline fn_80229790
@@ -236,10 +236,10 @@ public:
 class MenuBtn : public IButton {  /* Class name unproven (allocation tag "MenuBtn"); vtable lbl_8033F7F4 */
 public:
     MenuBtn(void* context, int x, int y, int dx, int dy, UIImage* child, int (*callback)(void*));  // fn_80226630 (implicit dtor fn_80229550)
-    virtual void Slot14(void);                   // fn_80226708
-    virtual void Slot3C(int a, int b);           // fn_80226758
-    virtual void Slot40(int a, int b);           // fn_80226768
-    virtual int Slot64(int key);                 // fn_802267C4
+    virtual void OnAddedToWindow(void);                   // fn_80226708
+    virtual void PressPrimary(int a, int b);           // fn_80226758
+    virtual void ReleasePrimary(int a, int b);           // fn_80226768
+    virtual int HandleKey(int key);                 // fn_802267C4
     virtual int Slot6C(int key);                 // fn_802268A0
     virtual int Slot88(void);                    // fn_802268E8
     int token;                   // 0x260
@@ -250,10 +250,10 @@ public:
 class CheckBox : public UILabel {  /* Class name unproven (allocation tag "CheckBox"); vtable lbl_8033F768 */
 public:
     CheckBox(int x, int y, const char* text, unsigned char* flag, int height);  // fn_80219870 (no dtor: implicit fn_802294F4)
-    virtual void Slot3C(int a, int b) { *(bool*)flag = !*(bool*)flag; }   // inline: fn_8022984C
+    virtual void PressPrimary(int a, int b) { *(bool*)flag = !*(bool*)flag; }   // inline: fn_8022984C
     virtual void Hover(void) { if (shown) dirty = 1; hovered = 1; }      // inline: fn_80229864
     virtual void Unhover(void) { if (shown) dirty = 1; hovered = 0; }      // inline: fn_80229884
-    virtual int Slot64(int key);                                           // fn_80219958
+    virtual int HandleKey(int key);                                           // fn_80219958
     virtual const char* Slot88(void) { return text; }                      // inline: fn_802298A4
     virtual int Slot84(void) { int mode = 0; if (hovered) mode = 2; return (flag[0] != 0) | mode; }  // inline: fn_802298AC
     unsigned char* flag;         // 0x254
@@ -265,15 +265,15 @@ struct ObservedValueProvider;
 class UITable;
 
 // Animated arrow/step button (vtable lbl_8033F6E0; abstract: Slot84 is the press action). Class name unproven.
-// Its in-class-declared Slot3C/40/58/5C/70 are inline, defined in widgets.cpp (TU-end copies fn_80229CB4..D3C).
+// Its in-class-declared PressPrimary/40/58/5C/70 are inline, defined in widgets.cpp (TU-end copies fn_80229CB4..D3C).
 class UIArrowButton : public UIWidget {  /* Class name unproven; vtable lbl_8033F6E0 */
 public:
     UIArrowButton(int x, int y, void* handle);   // fn_8021AC24
     virtual ~UIArrowButton(void) {}              // inline: out-of-line copy fn_8021AF9C
-    virtual void Slot24(void* context);          // fn_8021ACC0
-    virtual void Slot28(void);                   // fn_8021AD10
-    virtual void Slot3C(int a, int b);           // inline fn_80229CB4
-    virtual void Slot40(int a, int b);           // inline fn_80229CD8
+    virtual void DrawCanvas(void* context);          // fn_8021ACC0
+    virtual void Draw(void);                   // fn_8021AD10
+    virtual void PressPrimary(int a, int b);           // inline fn_80229CB4
+    virtual void ReleasePrimary(int a, int b);           // inline fn_80229CD8
     virtual void Hover(void);                   // inline fn_80229CF8
     virtual void Unhover(void);                   // inline fn_80229D1C
     virtual int HitTest(int x, int y);            // inline fn_80229D3C
@@ -336,8 +336,8 @@ class ArtWidget : public UIWidget {  /* Class name unproven (allocation tag "Art
 public:
     ArtWidget(struct WidgetDesc* desc, const char* text, int value);  // fn_80219A28
     virtual ~ArtWidget(void);                    // fn_80219E44
-    virtual void Slot24(void* context) {}        // inline: TU-end copy fn_802298F8
-    virtual void Slot28(void);                   // fn_80219FE0
+    virtual void DrawCanvas(void* context) {}        // inline: TU-end copy fn_802298F8
+    virtual void Draw(void);                   // fn_80219FE0
     virtual void Update(void);                   // fn_80219F14
     int mode;                    // 0x244
     union {                      // 0x248
@@ -357,10 +357,10 @@ class BackWidget : public UIWidget {  /* Class name unproven (allocation tag "Ba
 public:
     BackWidget(const char* textureName, unsigned char a, unsigned char b, int option, float amount);  // fn_8021A5B8
     virtual ~BackWidget(void);                   // fn_8021A650 (empty: no vptr store)
-    virtual void Slot0C(void);                   // fn_8021A6EC
-    virtual void Slot10(void);                   // fn_8021A744
-    virtual void Slot24(void* context) {}        // inline: TU-end copy fn_802298FC
-    virtual void Slot28(void);                   // fn_8021A6A8
+    virtual void Open(void);                   // fn_8021A6EC
+    virtual void Close(void);                   // fn_8021A744
+    virtual void DrawCanvas(void* context) {}        // inline: TU-end copy fn_802298FC
+    virtual void Draw(void);                   // fn_8021A6A8
     Background* active;          // 0x244
     const char* textureName;     // 0x248
     float amount;                // 0x24C
@@ -371,11 +371,11 @@ public:
 class RadioButton : public UIImageButton {  /* Class name unproven (allocation tags "RadioButton"/"BRadioButton"); vtable lbl_8033F324 */
 public:
     RadioButton(int x, int y, int kind, void* watched, UIImage* child);  // fn_8021A77C (implicit dtor fn_80229388)
-    virtual void Slot0C(void);                   // inline fn_80229900
+    virtual void Open(void);                   // inline fn_80229900
     virtual void Hover(void);                   // inline fn_80229918
     virtual void Unhover(void);                   // inline fn_80229958
-    virtual void Slot3C(int a, int b);           // inline fn_80229998
-    virtual int Slot64(int key);                 // fn_8021A804
+    virtual void PressPrimary(int a, int b);           // inline fn_80229998
+    virtual int HandleKey(int key);                 // fn_8021A804
     virtual int Slot88(void);                    // inline fn_802299B0
     int* watched;                // 0x254
     int value;                   // 0x258
@@ -384,12 +384,12 @@ public:
 class TabButton : public UIImageButton {  /* Class name unproven (allocation tags "TabButton"/"BTabButton"); vtable lbl_8033F298 */
 public:
     TabButton(int x, int y, int kind, void* watched, UIImage* child);  // fn_8021A808 (implicit dtor fn_80229330)
-    virtual void Slot0C(void);                   // fn_8021A8A8
-    virtual void Slot28(void);                   // fn_8021AA18
+    virtual void Open(void);                   // fn_8021A8A8
+    virtual void Draw(void);                   // fn_8021AA18
     virtual void Focus(void);                   // inline fn_80229A94
-    virtual void Slot3C(int a, int b);           // inline fn_80229AC4
-    virtual int Slot64(int key);                 // fn_8021AB90
-    virtual int Slot68(void);                    // inline fn_80229ADC
+    virtual void PressPrimary(int a, int b);           // inline fn_80229AC4
+    virtual int HandleKey(int key);                 // fn_8021AB90
+    virtual int CanFocus(void);                    // inline fn_80229ADC
     virtual void PropertyChanged(int key, void* data);    // fn_8021A910
     virtual int Slot88(void);                    // fn_8021A9A4
     int* watched;                // 0x254
@@ -415,7 +415,7 @@ public:
     CustomText(int x, int y, const char* label, int* value, int width);  // stripped
     CustomText(RotatingChoiceDescriptorNew* desc, const char* label, int* value);  // fn_8021B460
     virtual ~CustomText(void);                              // fn_8021B8AC
-    virtual void Slot28(void);                              // fn_8021B944
+    virtual void Draw(void);                              // fn_8021B944
     virtual int Width(void) { return 0; }                  // inline: fn_80229B68
     int resource;                // 0x368
     unsigned char mode;          // 0x36C
@@ -429,7 +429,7 @@ class Column : public UIWidget {  /* Class name unproven (allocation tag "Column
 public:
     Column(FormattedChoiceDescriptor* desc, UITable* provider, int column);  // fn_8021B9AC
     virtual ~Column(void);  // fn_8021BBA0
-    virtual void Slot28(void);  // fn_8021BC20
+    virtual void Draw(void);  // fn_8021BC20
     int font;                    // 0x244
     unsigned char gap248[8];     // 0x248
     int rowHeight;               // 0x250
@@ -440,7 +440,7 @@ public:
 
 class ColorRect : public UIWidget {  /* Class name unproven; vtable lbl_8033F078 (no constructor in widgets.cpp) */
 public:
-    virtual void Slot24(void* context);          // fn_8021B3BC (implicit dtor fn_802292D8)
+    virtual void DrawCanvas(void* context);          // fn_8021B3BC (implicit dtor fn_802292D8)
     int rectX, rectY, rectW, rectH;              // 0x244
     int color;                                   // 0x254
 };
@@ -449,7 +449,7 @@ struct Font;
 class RichCaption : public UIWidget {  /* Class name unproven; vtable lbl_8033EFF4 (no constructor in widgets.cpp) */
 public:
     inline virtual ~RichCaption(void);           // defined in widgets.cpp: TU-end copy fn_80229B78
-    virtual void Slot24(void* context);          // fn_8021BD48
+    virtual void DrawCanvas(void* context);          // fn_8021BD48
     inline virtual void Update(void);            // defined in widgets.cpp: TU-end copy fn_80229BE8
     const char* label;                           // 0x244
     char text[256];                              // 0x248
@@ -471,9 +471,9 @@ struct FullFormatDispatch;
 class SpinCtl : public UILabel {  /* Class name unproven (allocation tag "SpinCtl"); vtable lbl_8033EEDC */
 public:
     SpinCtl(int x, int y, FullFormatDispatch* target, int height, int left, int right, int lineY);  // fn_8021BEC0 (implicit dtor fn_80229220)
-    virtual void Slot14(void);                             // fn_8021BF90
-    virtual void Slot28(void);                             // fn_8021BFEC
-    virtual int Slot64(int key);                           // fn_8021C18C
+    virtual void OnAddedToWindow(void);                             // fn_8021BF90
+    virtual void Draw(void);                             // fn_8021BFEC
+    virtual int HandleKey(int key);                           // fn_8021C18C
     virtual void PropertyChanged(int key, void* data);              // fn_8021C128
     virtual int Slot84(void);                              // fn_8021C318
     virtual const char* Slot88(void) { return text; }      // inline: fn_80229CA4
@@ -486,9 +486,9 @@ public:
 class SpinText : public UILabel {  /* Class name unproven (allocation tag "SpinText"); vtable lbl_8033EE50 */
 public:
     SpinText(int x, int y, FullFormatDispatch* target, int height, int left, int right, int lineY, const char* label, int alignment);  // fn_8021C344 (implicit dtor fn_802291C4)
-    virtual void Slot14(void);                             // fn_8021C478
-    virtual void Slot28(void);                             // fn_8021C4D4
-    virtual int Slot64(int key);                           // fn_8021C730
+    virtual void OnAddedToWindow(void);                             // fn_8021C478
+    virtual void Draw(void);                             // fn_8021C4D4
+    virtual int HandleKey(int key);                           // fn_8021C730
     virtual void PropertyChanged(int key, void* data);              // fn_8021C6CC
     virtual int Slot84(void);                              // fn_8021C974
     virtual const char* Slot88(void) { return text; }      // inline: fn_80229CAC
@@ -515,11 +515,11 @@ class SpinSldr : public UIWidget {  /* Class name unproven (allocation tag "Spin
 public:
     SpinSldr(int x, int y, int dx, int dy, ObservedValueProvider* provider);  // fn_8021CA0C
     virtual ~SpinSldr(void);  // fn_8021CAD4
-    virtual void Slot24(void* context);  // fn_8021CB4C
-    virtual void Slot28(void);  // fn_8021CBBC
-    virtual void Slot3C(int a, int b);  // fn_8021CD04
-    virtual void Slot40(int a, int b);  // fn_8021CEAC
-    virtual void Slot4C(int x, int y);  // fn_8021CE8C
+    virtual void DrawCanvas(void* context);  // fn_8021CB4C
+    virtual void Draw(void);  // fn_8021CBBC
+    virtual void PressPrimary(int a, int b);  // fn_8021CD04
+    virtual void ReleasePrimary(int a, int b);  // fn_8021CEAC
+    virtual void PointerMove(int x, int y);  // fn_8021CE8C
     unsigned char active;        // 0x244
     ObservedValueProvider* provider;  // 0x248
     void* background;            // 0x24C
@@ -544,9 +544,9 @@ class MutableMulti : public UILabel {  /* Class name unproven (allocation tag "M
 public:
     MutableMulti(int x, int y, int dx, int dy, int height, ChoiceProviderDispatch* provider);  // fn_8021D7C8
     virtual ~MutableMulti(void) {}                         // inline: TU-end copy fn_80229D64
-    virtual void Slot14(void);                             // fn_8021D878
-    virtual void Slot28(void);                             // fn_8021DB58
-    virtual int Slot64(int key);                           // fn_8021D97C
+    virtual void OnAddedToWindow(void);                             // fn_8021D878
+    virtual void Draw(void);                             // fn_8021DB58
+    virtual int HandleKey(int key);                           // fn_8021D97C
     virtual int Slot84(void);                              // fn_8021D8D4
     virtual const char* Slot88(void);                      // fn_8021D864
     ChoiceProviderDispatch* provider;  // 0x254
@@ -560,11 +560,11 @@ class Multi : public UILabel {  /* Class name unproven (allocation tag "Multi");
 public:
     Multi(int x, int y, int* value, const char* list, int height, int first, int second, int style);  // fn_8021D044
     virtual ~Multi(void);                                   // fn_8021D300
-    virtual void Slot14(void);                              // fn_8021D154
-    virtual void Slot24(void* context);                     // fn_8021D568
-    virtual void Slot28(void);                              // fn_8021D378
-    virtual void Slot3C(int a, int b);                      // fn_8021D614
-    virtual int Slot64(int key);                            // fn_8021D1F0
+    virtual void OnAddedToWindow(void);                              // fn_8021D154
+    virtual void DrawCanvas(void* context);                     // fn_8021D568
+    virtual void Draw(void);                              // fn_8021D378
+    virtual void PressPrimary(int a, int b);                      // fn_8021D614
+    virtual int HandleKey(int key);                            // fn_8021D1F0
     virtual void PropertyChanged(int key, void* data);               // fn_8021D618
     virtual int Slot84(void);                               // fn_8021D1B0
     virtual const char* Slot88(void) { return text; }       // inline: fn_80229DC0
@@ -590,15 +590,15 @@ class ListBox : public UIWidget {  /* Class name unproven (allocation tag "ListB
 public:
     ListBox(int x, int y, int width, int height, StringList* list, int* selected, ObservedListViewport* view);  // fn_8021E0C0
     virtual ~ListBox(void) {}                  // inline: out-of-line copy fn_8021E884
-    virtual void Slot24(void* context);          // fn_8021E3BC
-    virtual void Slot28(void);                   // fn_8021E51C
-    virtual void Slot3C(int x, int y);           // inline fn_80229DC8
+    virtual void DrawCanvas(void* context);          // fn_8021E3BC
+    virtual void Draw(void);                   // fn_8021E51C
+    virtual void PressPrimary(int x, int y);           // inline fn_80229DC8
     virtual void Slot54(void);                   // inline fn_80229E34
-    virtual void Slot4C(int x, int y);           // fn_8021E1C8
+    virtual void PointerMove(int x, int y);           // fn_8021E1C8
     virtual void Slot50(void);                   // inline fn_80229E74
-    virtual void Slot40(int x, int y);           // inline fn_80229EB4
-    virtual int Slot64(int key);                 // fn_8021E620
-    virtual int Slot68(void);                    // inline fn_80229EC4
+    virtual void ReleasePrimary(int x, int y);           // inline fn_80229EB4
+    virtual int HandleKey(int key);                 // fn_8021E620
+    virtual int CanFocus(void);                    // inline fn_80229EC4
     virtual void Update(void);                   // fn_8021E2A0
     StringList* list;            // 0x244
     ObservedListViewport* view;  // 0x248
@@ -612,9 +612,9 @@ public:
 class DropdownList : public ListBox {  /* Class name unproven; vtable lbl_8033EA0C (no constructor in widgets.cpp) */
 public:
     DropdownList(int x, int y, int w, int h, StringList* list, int* selected);  // stripped
-    virtual void Slot24(void* context);          // fn_8021E8DC (implicit dtor fn_802290B0)
-    virtual void Slot3C(int x, int y);           // inline fn_80229DE8
-    virtual void Slot4C(int x, int y);           // inline fn_80229E1C
+    virtual void DrawCanvas(void* context);          // fn_8021E8DC (implicit dtor fn_802290B0)
+    virtual void PressPrimary(int x, int y);           // inline fn_80229DE8
+    virtual void PointerMove(int x, int y);           // inline fn_80229E1C
     int width, height;           // 0x26C
 };
 
@@ -622,14 +622,14 @@ class Input : public UIWidget {  /* Class name unproven (allocation tag "Input")
 public:
     Input(int x, int y, int width, int height, char* buffer, int capacity, int stride, int font, bool clear);  // fn_8021EA64
     virtual ~Input(void);                        // fn_8021EB9C
-    virtual void Slot24(void* context);          // fn_8021EC1C
-    virtual void Slot28(void);                   // fn_8021EDA4
-    virtual void Slot3C(int x, int y);           // fn_8021EFE0
-    virtual int Slot68(void);                    // inline fn_80229ECC
+    virtual void DrawCanvas(void* context);          // fn_8021EC1C
+    virtual void Draw(void);                   // fn_8021EDA4
+    virtual void PressPrimary(int x, int y);           // fn_8021EFE0
+    virtual int CanFocus(void);                    // inline fn_80229ECC
     virtual void Hover(void);                   // inline fn_80229ED4
     virtual void Unhover(void);                   // inline fn_80229EF4
-    virtual void* Slot60(void);                  // inline fn_80229F14
-    virtual int Slot64(int key);                 // fn_8021F06C
+    virtual void* CursorImage(void);                  // inline fn_80229F14
+    virtual int HandleKey(int key);                 // fn_8021F06C
     virtual void PropertyChanged(int key, void* data);    // fn_8021F044
     int state, capacity, stride, cursor;  // 0x244
     char unknown254[0x800];      // 0x254
@@ -643,7 +643,7 @@ struct Binding;
 class CDetect : public UILabel {  /* Class name unproven (allocation tag "CDetect"); vtable lbl_8033E8FC */
 public:
     CDetect(int x, int y, int parameter, Binding* value, int height);  // fn_8021F394 (implicit dtor fn_80229054)
-    virtual void Slot40(int x, int y);           // fn_8021F4F0
+    virtual void ReleasePrimary(int x, int y);           // fn_8021F4F0
     virtual void Hover(void);                   // inline fn_80229F1C
     virtual void Unhover(void);                   // inline fn_80229F38
     virtual void PropertyChanged(int key, void* data);    // fn_8021F42C
@@ -658,15 +658,15 @@ class Slider : public UIWidget {  /* Class name unproven (allocation tag "Slider
 public:
     Slider(int x, int y, int width, int height, float* value, float minimum, int rate, float maximum);  // fn_8021F678
     virtual ~Slider(void) { ReleaseImage(background); ReleaseImage(marker); }  // inline: TU-end copy fn_80229F78
-    virtual void Slot14(void);                        // fn_8021F7EC
-    virtual void Slot24(void* context);               // fn_8021FC40
-    virtual void Slot28(void);                        // fn_8021FD68
-    virtual void Slot3C(int x, int y) { dragging = 1; Slot4C(x, y); }  // inline: fn_80229FF0
-    virtual void Slot40(int a, int b) { dragging = 0; }                // inline: fn_8022A008
-    virtual void Slot4C(int x, int y);                // fn_8021FA98
+    virtual void OnAddedToWindow(void);                        // fn_8021F7EC
+    virtual void DrawCanvas(void* context);               // fn_8021FC40
+    virtual void Draw(void);                        // fn_8021FD68
+    virtual void PressPrimary(int x, int y) { dragging = 1; PointerMove(x, y); }  // inline: fn_80229FF0
+    virtual void ReleasePrimary(int a, int b) { dragging = 0; }                // inline: fn_8022A008
+    virtual void PointerMove(int x, int y);                // fn_8021FA98
     virtual void Hover(void) { if (shown) dirty = 1; hovered = 1; }   // inline: fn_8022A014
     virtual void Unhover(void) { if (shown) dirty = 1; hovered = 0; }   // inline: fn_8022A034
-    virtual int Slot64(int key);                      // fn_8021F848
+    virtual int HandleKey(int key);                      // fn_8021F848
     bool dragging;               // 0x244
     unsigned char gap245[3];
     float minimum, maximum;      // 0x248
@@ -685,9 +685,9 @@ class SimpleSlider : public UIWidget {  /* Class name unproven (allocation tag "
 public:
     SimpleSlider(struct WidgetDesc* desc, float* value, int divisions, float minimum, float maximum);  // fn_8021FF34
     virtual ~SimpleSlider(void);   // fn_8022003C
-    virtual void Slot14(void);     // fn_8022071C
-    virtual void Slot28(void);     // fn_802200AC
-    virtual int Slot64(int key);   // fn_802205AC
+    virtual void OnAddedToWindow(void);     // fn_8022071C
+    virtual void Draw(void);     // fn_802200AC
+    virtual int HandleKey(int key);   // fn_802205AC
     float* value;                // 0x244
     float minimum, maximum, step;  // 0x248
     void* image;                 // 0x254
@@ -700,11 +700,11 @@ class ScrollBar : public UIWidget {  /* Class name unproven (allocation tags "VS
 public:
     ScrollBar(int x, int y, int width, int height, void* view, int vertical);  // fn_80220E48
     virtual ~ScrollBar(void) { ReleaseImage(track); ReleaseImage(marker); }  // inline: TU-end copy fn_8022A054
-    virtual void Slot24(void* context);  // fn_80221544
-    virtual void Slot28(void);           // fn_80221970
-    virtual void Slot3C(int a, int b);   // fn_80220F90
-    virtual void Slot40(int a, int b);   // fn_80221538
-    virtual void Slot4C(int x, int y);   // fn_802213A4
+    virtual void DrawCanvas(void* context);  // fn_80221544
+    virtual void Draw(void);           // fn_80221970
+    virtual void PressPrimary(int a, int b);   // fn_80220F90
+    virtual void ReleasePrimary(int a, int b);   // fn_80221538
+    virtual void PointerMove(int x, int y);   // fn_802213A4
     ObservedListViewport* view;  // 0x244
     void* track;                 // 0x248
     void* marker;                // 0x24C
@@ -716,7 +716,7 @@ public:
 struct gxCanvas;
 class CanvasWidget : public UIWidget {  /* Class name unproven; vtable lbl_8033E6EC (no constructor in widgets.cpp) */
 public:
-    virtual void Slot24(void* context);          // fn_80220E08 (implicit dtor fn_80228FFC)
+    virtual void DrawCanvas(void* context);          // fn_80220E08 (implicit dtor fn_80228FFC)
     gxCanvas* canvas;                            // 0x244
 };
 
@@ -724,13 +724,13 @@ class IntSlider : public UIWidget {  /* Class name unproven (allocation tag "Int
 public:
     IntSlider(int x, int y, int width, int height, int* value, int minimum, int maximum);  // fn_80220778
     virtual ~IntSlider(void);                    // fn_80220874
-    virtual void Slot14(void);                   // fn_802208EC
-    virtual void Slot24(void* context);          // fn_80220B5C
-    virtual void Slot28(void);                   // fn_80220C54
-    virtual void Slot3C(int x, int y);           // fn_80220A50
-    virtual void Slot40(int x, int y);           // fn_80220AFC
-    virtual void Slot4C(int x, int y);           // fn_80220B3C
-    virtual int Slot64(int key);                 // fn_80220948
+    virtual void OnAddedToWindow(void);                   // fn_802208EC
+    virtual void DrawCanvas(void* context);          // fn_80220B5C
+    virtual void Draw(void);                   // fn_80220C54
+    virtual void PressPrimary(int x, int y);           // fn_80220A50
+    virtual void ReleasePrimary(int x, int y);           // fn_80220AFC
+    virtual void PointerMove(int x, int y);           // fn_80220B3C
+    virtual int HandleKey(int key);                 // fn_80220948
     int Limit(void) const { return maximum - 1; }  // the highest value the slider can take
     int* value;                  // 0x244
     void* background;            // 0x248
@@ -744,10 +744,10 @@ public:
 
 class MenuGrid : public UIWidget {  /* Class name unproven; vtable lbl_8033E5E4 (no constructor in widgets.cpp) */
 public:
-    virtual void Slot24(void* context);          // fn_80221F9C (implicit dtor fn_80228FA4)
-    virtual void Slot3C(int x, int y);           // fn_80222120
-    virtual void Slot40(int x, int y);           // fn_80222178
-    virtual void Slot4C(int x, int y);           // fn_80222234
+    virtual void DrawCanvas(void* context);          // fn_80221F9C (implicit dtor fn_80228FA4)
+    virtual void PressPrimary(int x, int y);           // fn_80222120
+    virtual void ReleasePrimary(int x, int y);           // fn_80222178
+    virtual void PointerMove(int x, int y);           // fn_80222234
     MenuHitTableNew* table;      // 0x244
     unsigned char active;        // 0x248
     int row, column;             // 0x24C
@@ -757,7 +757,7 @@ class CircleList : public UIWidget {  /* Class name unproven (allocation tag "Ci
 public:
     CircleList(struct WidgetDesc* desc, void* context);  // fn_80222BDC
     virtual ~CircleList(void);                   // fn_80222C8C
-    virtual void Slot28(void);                   // fn_80222CFC
+    virtual void Draw(void);                   // fn_80222CFC
     StringList* list;            // 0x244
     GTextFont* font;             // 0x248
     unsigned int color;          // 0x24C
@@ -769,8 +769,8 @@ class BottomBar : public UIWidget {  /* Class name unproven (allocation tag "Bot
 public:
     BottomBar(int x, int y, const StringList* list, int* selected);  // fn_802230A4
     virtual ~BottomBar(void);      // fn_80223208
-    virtual void Slot28(void);     // fn_80223280
-    virtual int Slot64(int key);   // fn_80223760
+    virtual void Draw(void);     // fn_80223280
+    virtual int HandleKey(int key);   // fn_80223760
     virtual void Update(void);     // fn_80223728
     const char* labels[33];        // 0x244
     int count;                     // 0x2C8
@@ -788,10 +788,10 @@ public:
 class BarTab : public BottomBar {  /* Class name unproven (allocation tag "BarTab"); vtable lbl_8033E458 */
 public:
     BarTab(int x, int y, void* model, int* watched);  // fn_80223800 (implicit dtor fn_80228F4C)
-    virtual void Slot0C(void);                   // fn_80223880
-    virtual void Slot28(void);                   // fn_80223A58
-    virtual int Slot64(int key);                 // fn_802239C8
-    virtual int Slot68(void);                    // fn_80223AAC
+    virtual void Open(void);                   // fn_80223880
+    virtual void Draw(void);                   // fn_80223A58
+    virtual int HandleKey(int key);                 // fn_802239C8
+    virtual int CanFocus(void);                    // fn_80223AAC
     virtual void PropertyChanged(int key, void* data);    // fn_802238D0
     int* watched;                // 0x420
 };
@@ -801,7 +801,7 @@ class MenuImage : public UIWidget {  /* Class name unproven (allocation tag "Men
 public:
     MenuImage(WidgetDesc* desc, void* context);  // fn_80223AB4
     virtual ~MenuImage(void);  // fn_80223B94
-    virtual void Slot28(void);  // fn_80223C20
+    virtual void Draw(void);  // fn_80223C20
     virtual void Update(void);  // fn_80223CC4
     float x, y;                  // 0x244
     int selected;                // 0x24C
@@ -814,9 +814,9 @@ class MovieWidget : public UIWidget {  /* Class name unproven (allocation tag "M
 public:
     MovieWidget(struct WidgetDesc* desc, const char* name);  // fn_80223CF0
     virtual ~MovieWidget(void);                  // fn_80223FAC
-    virtual void Slot28(void);                   // fn_8022419C
+    virtual void Draw(void);                   // fn_8022419C
     virtual void Update(void);                   // fn_80224028
-    virtual void Slot80(void);                   // fn_80224160
+    virtual void UpdateBackground(void);                   // fn_80224160
     float x, y, width, height;   // 0x244
     void* movie;                 // 0x254
     const char* name;            // 0x258
@@ -829,7 +829,7 @@ class DynamicLoadBackground : public UIWidget {  /* Class name unproven (allocat
 public:
     DynamicLoadBackground(WidgetDesc* desc);  // fn_802241C8
     virtual ~DynamicLoadBackground(void);  // fn_802242A4
-    virtual void Slot28(void);  // fn_80224328
+    virtual void Draw(void);  // fn_80224328
     float x, y, width, height;   // 0x244
     void* image;                 // 0x254
 };
@@ -837,9 +837,9 @@ class FadeButton : public UIWidget {  /* Class name unproven (allocation tag "Fa
 public:
     FadeButton(void* context, WidgetDesc* desc, int (*callback)(void*) , int* frame);  // fn_8022435C
     virtual ~FadeButton(void);  // fn_802244C8
-    virtual void Slot14(void);  // fn_8022455C
-    virtual void Slot28(void);  // fn_802248FC
-    virtual int Slot64(int key);  // fn_80224A38
+    virtual void OnAddedToWindow(void);  // fn_8022455C
+    virtual void Draw(void);  // fn_802248FC
+    virtual int HandleKey(int key);  // fn_80224A38
     virtual int Slot6C(int key);  // fn_80224B0C
     virtual void PropertyChanged(int key, void* value);  // fn_80224864
     virtual void Update(void);  // fn_802245C8
@@ -862,7 +862,7 @@ class TextBox : public UIWidget {  /* Class name unproven (allocation tag "TextB
 public:
     TextBox(int context, WidgetDesc* desc);  // fn_80224B54
     virtual ~TextBox(void);  // fn_80224D40
-    virtual void Slot28(void);  // fn_80224E74
+    virtual void Draw(void);  // fn_80224E74
     int context;                 // 0x244
     GTextFont* font;             // 0x248
     int style, flags;            // 0x24C
@@ -877,9 +877,9 @@ class ButtonList : public UIWidget {  /* Class name unproven (allocation tag "Bu
 public:
     ButtonList(CycleList* list, struct WidgetDesc* desc);  // fn_8022553C
     virtual ~ButtonList(void);     // fn_80225828
-    virtual void Slot14(void);     // fn_802258C8
-    virtual void Slot28(void);     // fn_80225B6C
-    virtual int Slot64(int key);   // fn_802263CC
+    virtual void OnAddedToWindow(void);     // fn_802258C8
+    virtual void Draw(void);     // fn_80225B6C
+    virtual int HandleKey(int key);   // fn_802263CC
     virtual int Slot6C(int key);   // fn_80226528
     virtual void Update(void);     // fn_80225918
     CycleList* list;       // 0x244
@@ -898,7 +898,7 @@ class RotImage : public UIWidget {  /* Class name unproven (allocation tag "RotI
 public:
     RotImage(WidgetDesc* desc);  // fn_802269A8
     virtual ~RotImage(void);  // fn_80226AD0
-    virtual void Slot28(void);  // fn_80226B6C
+    virtual void Draw(void);  // fn_80226B6C
     void* image;                 // 0x244
     UIContext* asset;            // 0x248
     float x, y, height, width;   // 0x24C
@@ -908,7 +908,7 @@ class ControlButton : public UIWidget {  /* Class name unproven (allocation tag 
 public:
     ControlButton(struct WidgetDesc* desc);  // fn_80226CBC
     virtual ~ControlButton(void);            // fn_80226F00
-    virtual void Slot28(void);               // fn_80226F94
+    virtual void Draw(void);               // fn_80226F94
     gArtSet* image;              // 0x244
     float x, y, height, width;   // 0x248
     int mode;                    // 0x258
@@ -920,7 +920,7 @@ class ColorBackground : public UIWidget {  /* Class name unproven (allocation ta
 public:
     ColorBackground(WidgetDesc* desc);  // fn_802270DC
     virtual ~ColorBackground(void);  // fn_80227244
-    virtual void Slot28(void);  // fn_802272D4
+    virtual void Draw(void);  // fn_802272D4
     float x, y, width, height;   // 0x244
     int texture;                 // 0x254
     float rate, stamp;           // 0x258
@@ -933,7 +933,7 @@ class TopTabDisplay : public UIWidget {  /* Class name unproven (allocation tag 
 public:
     TopTabDisplay(void* first, struct WidgetDesc* desc, void* second);  // fn_80227E84
     virtual ~TopTabDisplay(void);  // fn_80227F5C
-    virtual void Slot28(void);     // fn_80228010
+    virtual void Draw(void);     // fn_80228010
     bool fixedOrigin;            // 0x244
     NameList* list;              // 0x248
     const char* title;           // 0x24C
@@ -946,7 +946,7 @@ class TabBox : public UIWidget {  /* Class name unproven (allocation tag "TabBox
 public:
     TabBox(WidgetDesc* desc);  // fn_80227D00
     virtual ~TabBox(void);  // fn_80227D64
-    virtual void Slot28(void);  // fn_80227DE8
+    virtual void Draw(void);  // fn_80227DE8
     gArtSet* image;              // 0x244
 };
 
@@ -956,7 +956,7 @@ class UISW2Movie : public UIWidget {  /* Class name unproven (allocation tag "UI
 public:
     UISW2Movie(struct WidgetDesc* desc, SwfAnim* movie);  // fn_80228418
     virtual ~UISW2Movie(void);   // fn_802284BC
-    virtual void Slot28(void);   // fn_8022854C
+    virtual void Draw(void);   // fn_8022854C
     virtual void Update(void);   // fn_80228554
     SwfAnim* animation;          // 0x244
     unsigned char owned;         // 0x248
@@ -966,7 +966,7 @@ class DynoTexWidget : public UIWidget {  /* Class name unproven (allocation tag 
 public:
     DynoTexWidget(struct WidgetDesc* desc, DynoTex* texture, int* frame);  // fn_8022855C
     virtual ~DynoTexWidget(void) {}  // inline: its copy fn_8022A0CC follows the TU's code
-    virtual void Slot28(void);       // fn_802285B8
+    virtual void Draw(void);       // fn_802285B8
     DynoTex* texture;                // 0x244
     int* frame;                      // 0x248
 };
@@ -977,13 +977,13 @@ public:
     ModelWidget(struct WidgetDesc* desc, const char* name);                          // fn_802286E4: builds a default view
     ModelWidget(struct WidgetDesc* desc, MenuCustomView* target, const char* name);  // fn_8022886C
     virtual ~ModelWidget(void);  // fn_802288E0
-    virtual void Slot0C(void);   // fn_8022897C
-    virtual void Slot10(void);   // fn_80228DAC
-    virtual void Slot28(void);   // fn_80228A84
+    virtual void Open(void);   // fn_8022897C
+    virtual void Close(void);   // fn_80228DAC
+    virtual void Draw(void);   // fn_80228A84
     virtual void Slot2C(void);   // fn_80228A6C
-    virtual int Slot64(int key); // fn_80228D90
+    virtual int HandleKey(int key); // fn_80228D90
     virtual void Update(void);   // fn_80228994
-    virtual void Slot80(void);   // fn_80228A38
+    virtual void UpdateBackground(void);   // fn_80228A38
     const char* name;            // 0x244
     char lastName[32];           // 0x248
     MenuCustomView* target;      // 0x268

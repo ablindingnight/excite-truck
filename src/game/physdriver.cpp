@@ -24,8 +24,8 @@ void* operator new(size_t size, const char* tag);
 extern "C" {
 void SetControllerForceFeedbackEnabled(int a, int ch);
 void SetRemoteRumble(int ch, f32 a, f32 b);
-void fn_802E85A8(int ch, f32 a, f32 b, f32 c);
-void fn_802E85AC(int ch, f32 a, f32 b);
+void SetControllerRumbleB(int ch, f32 a, f32 b, f32 c);
+void SetControllerRumbleA(int ch, f32 a, f32 b);
 void PushRemoteTiltHistory(int ch);
 int IsDigitalBinding(void* binding);  // button held
 int IsBindingJustPressed(void* binding);  // button pressed
@@ -527,9 +527,9 @@ extern "C" {
 inline void UpdateRumbleEffects(PhysDriver* driver) {
     f32 k = gForceFeedbackTorqueGain;
     if (!IsPhysicsPaused() && !IsPhysicsPacketPlayback() && !IsInterludePlaying() && driver->force_feedback_enabled && driver->rumble) {
-        fn_802E85AC(driver->ch, driver->rumA[2] + driver->rumA[0] * k, driver->rumA[1] * k);
+        SetControllerRumbleA(driver->ch, driver->rumA[2] + driver->rumA[0] * k, driver->rumA[1] * k);
         f32 b1 = driver->rumB[1];
-        fn_802E85A8(driver->ch, driver->rumB[0] * k, b1, driver->rumB[2] * k);
+        SetControllerRumbleB(driver->ch, driver->rumB[0] * k, b1, driver->rumB[2] * k);
         SetRemoteRumble(driver->ch, 0.4f * AbsFloat(driver->rumC[0] * k), AbsFloat(driver->rumC[1]));
     } else {
         StopRumble(driver->ch);

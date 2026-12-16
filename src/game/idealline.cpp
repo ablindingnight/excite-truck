@@ -118,14 +118,14 @@ IdealPoint* FindClosestIdealPoint(V2* position, V2* d, CenterLine* line) {
     return found;
 }
 
-int fn_801355B8(const LineFollower* f, V2* p, IdealPoint** seg, f32* t) { return 0; }
+int TryLocateIdealLinePosition(const LineFollower* f, V2* p, IdealPoint** seg, f32* t) { return 0; }
 
 }  // extern "C"
 
 
 void LineFollower::Locate(V2* position, V2* input_dir, ILPos* out, int unused) const {
     out->mode = il.mode;
-    if (fn_801355B8(this, position, &out->seg, &out->t)) {
+    if (TryLocateIdealLinePosition(this, position, &out->seg, &out->t)) {
         return;
     }
     if (!out->seg) {
@@ -201,7 +201,7 @@ int LineFollower::Step(V2* position) {
         return 0;
     }
 #endif
-    if (!fn_801355B8(this, position, &il.seg, &il.t)) {
+    if (!TryLocateIdealLinePosition(this, position, &il.seg, &il.t)) {
         int r;
         IdealPoint* s = il.seg;
         f32 t = il.t;

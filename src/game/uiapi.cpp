@@ -1,7 +1,7 @@
 // UI API layer (0x8021165C-0x802160AC): UIShowGroup/UIHideGroup/UIMoveGroup/UIGetMenuIndex... on the
 // active window, plus menu-state glue. The unit ends with __sinit and the weak inline functions it emits after it
 // (MenuWidget/UICustomHandler/OptionPair/FloatValue dtors, OptionPair and MenuWidget(Base) virtuals,
-// UICustomHandler::Unk24), up to 0x802160AC where widgetwin.cpp starts. Imported verbatim from the upstream project
+// UICustomHandler::DrawCanvas), up to 0x802160AC where widgetwin.cpp starts. Imported verbatim from the upstream project
 // (github.com/orangedude27/excite-truck, CC0), where its functions match exactly.
 // CLEANUP: raw offsets and placeholder classes from an automated decompiler; replace with real types
 // (Window, Widget, MenuState) before the PC port. Tricks are tagged MATCHING-AID.
@@ -81,7 +81,7 @@ public:
       virtual void vf16();
   virtual void vf17();
   virtual void vf18();
-  virtual void* vf19();  // UICustom::Slot60 forwards its result (x86: it must be returned explicitly)
+  virtual void* vf19();  // UICustom::CursorImage forwards its result (x86: it must be returned explicitly)
   virtual void vf20();
   virtual int vf21();     // vtable 0x5C
 };
@@ -561,14 +561,14 @@ public:
 };
 
 // Handler state a "Custom" widget reports its rectangle to: x, y, w, h, with the associated widget.
-// Its Unk24 fills that rectangle on the canvas in the custom-widget colour.
+// Its DrawCanvas fills that rectangle on the canvas in the custom-widget colour.
 
 extern "C" void FillCanvasRect(s32 x0, s32 y0, s32 x1, s32 y1, s32 a);
 class UICustomHandler : public MenuState {
 public:
     UICustomHandler(void) {}
     virtual ~UICustomHandler(void) {}
-    virtual void Unk24(gxCanvas* canvas) {
+    virtual void DrawCanvas(gxCanvas* canvas) {
         SetCurrentCanvas(canvas);
         FillCanvasRect(x, y, x + w, y + h, gColorGray);
     }
@@ -577,26 +577,26 @@ public:
 // No declared destructor: the implicit one leads the implicit-destructor run (0x802152F0, before UIHotKey's).
 class UICustom : public UIWidget {  /* Class name unproven */
 public:
-    virtual void Slot0C(void);
-    virtual void Slot10(void);
-    virtual void Slot14(void);
+    virtual void Open(void);
+    virtual void Close(void);
+    virtual void OnAddedToWindow(void);
     virtual void Update(void);
-    virtual void Slot80(void);
-    virtual void Slot3C(int a, int b);
-    virtual void Slot40(int a, int b);
-    virtual void Slot44(void);
-    virtual void Slot48(void);
-    virtual void* Slot60(void);
+    virtual void UpdateBackground(void);
+    virtual void PressPrimary(int a, int b);
+    virtual void ReleasePrimary(int a, int b);
+    virtual void PressSecondary(void);
+    virtual void ReleaseSecondary(void);
+    virtual void* CursorImage(void);
     virtual void PropertyChanged(int key, void* value);
-    virtual void Slot4C(int x, int y);
+    virtual void PointerMove(int x, int y);
     virtual void Hover(void);
     virtual void Unhover(void);
     virtual void Focus(void);
     virtual void Blur(void);
-    virtual int Slot64(int key);
-    virtual int Slot68(void);
-    virtual void Slot24(void* context);
-    virtual void Slot28(void);
+    virtual int HandleKey(int key);
+    virtual int CanFocus(void);
+    virtual void DrawCanvas(void* context);
+    virtual void Draw(void);
     virtual void Slot30(void);
     virtual void MoveTo(int x, int y);
 
@@ -1584,7 +1584,7 @@ extern "C" s32 default_ok_dialog_poll(void) {
 // header-inline defaults of MenuState (menustate.h), UIWidget and UIImage (uiwidget.h) come out here in two
 // groups each, around the classes below, whose bodies declare their members in retail's emission order.
 // The definitions below follow the class bodies; their own order has no effect.
-inline int UIHotKey::Slot64(int pressed) {
+inline int UIHotKey::HandleKey(int pressed) {
     if ((u32)pressed == key) {
         s32 (*callback)(s32) = (s32 (*)(s32))action;
         if (callback == 0 || callback((s32)param) != 0) {
@@ -1663,15 +1663,15 @@ inline int CvsImage::Frames(void) {
 }
 
 
-inline void UICustom::Slot0C(void) {
+inline void UICustom::Open(void) {
     handler->Enter();
 }
 
-inline void UICustom::Slot10(void) {
+inline void UICustom::Close(void) {
     handler->Exit();
 }
 
-inline void UICustom::Slot14(void) {
+inline void UICustom::OnAddedToWindow(void) {
     handler->Unk14();
 }
 
@@ -1680,72 +1680,72 @@ inline void UICustom::Update(void) {
     handler->Update();
 }
 
-inline void UICustom::Slot80(void) {
-    UIWidget::Slot80();
+inline void UICustom::UpdateBackground(void) {
+    UIWidget::UpdateBackground();
     handler->Unk20();
 }
 
-inline void UICustom::Slot3C(int x, int y) {
+inline void UICustom::PressPrimary(int x, int y) {
     ((VfObj*)handler)->vf10(x, y);
 }
 
-inline void UICustom::Slot40(int x, int y) {
+inline void UICustom::ReleasePrimary(int x, int y) {
     ((VfObj*)handler)->vf11(x, y);
 }
 
-inline void UICustom::Slot44(void) {
+inline void UICustom::PressSecondary(void) {
     handler->Unk3C();
 }
 
-inline void UICustom::Slot48(void) {
+inline void UICustom::ReleaseSecondary(void) {
     handler->Unk40();
 }
 
-inline void* UICustom::Slot60(void) {
-    return (void*)handler->Unk54();
+inline void* UICustom::CursorImage(void) {
+    return (void*)handler->CursorImage();
 }
 
 inline void UICustom::PropertyChanged(int key, void* value) {
     handler->Changed(key, value);
 }
 
-inline void UICustom::Slot4C(int x, int y) {
+inline void UICustom::PointerMove(int x, int y) {
     ((VfObj*)handler)->vf12(x, y);
 }
 
 inline void UICustom::Hover(void) {
     UIWidget::Hover();
-    handler->Unk44();
+    handler->OnHover();
 }
 
 inline void UICustom::Unhover(void) {
     UIWidget::Unhover();
-    handler->Unk48();
+    handler->OnUnhover();
 }
 
 inline void UICustom::Focus(void) {
     UIWidget::Focus();
-    handler->Unk4C();
+    handler->OnFocus();
 }
 
 inline void UICustom::Blur(void) {
     UIWidget::Blur();
-    handler->Unk50();
+    handler->OnBlur();
 }
-inline int UICustom::Slot64(int key) {
+inline int UICustom::HandleKey(int key) {
     if (handler->Key(key) != 0) return 1;
-    return UIWidget::Slot64(key);
+    return UIWidget::HandleKey(key);
 }
 
-inline int UICustom::Slot68(void) {
-    return handler->Unk5C();
+inline int UICustom::CanFocus(void) {
+    return handler->CanFocus();
 }
 
-inline void UICustom::Slot24(void* context) {
-    handler->Unk24((gxCanvas*)context);
+inline void UICustom::DrawCanvas(void* context) {
+    handler->DrawCanvas((gxCanvas*)context);
 }
 
-inline void UICustom::Slot28(void) {
+inline void UICustom::Draw(void) {
     handler->Draw();
 }
 
@@ -1815,19 +1815,12 @@ void Exit__9MenuStateFv(void);
 void Unk14__9MenuStateFv(void);
 void Changed__9MenuStateFiPv(void);
 void Unk20__9MenuStateFv(void);
-void Unk24__9MenuStateFP8gxCanvas(void);
 void Unk2C__9MenuStateFv(void);
 void Unk30__9MenuStateFv(void);
 void Unk34__9MenuStateFv(void);
 void Unk38__9MenuStateFv(void);
 void Unk3C__9MenuStateFv(void);
 void Unk40__9MenuStateFv(void);
-void Unk44__9MenuStateFv(void);
-void Unk48__9MenuStateFv(void);
-void Unk4C__9MenuStateFv(void);
-void Unk50__9MenuStateFv(void);
-void Unk54__9MenuStateFv(void);
-void Unk5C__9MenuStateFv(void);
 void Update__9MenuStateFv(void);
 }
 

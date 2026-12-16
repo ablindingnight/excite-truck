@@ -65,7 +65,7 @@ public:
     }
     virtual void Enter(void);
     virtual void Changed(int item, void* value);
-    virtual void Unk24(gxCanvas*);
+    virtual void DrawCanvas(gxCanvas*);
     // Restarts the announcer preview at the announcer volume. The menu calls it only when a sample is loaded; right
     // after construction none is, so MWCC turns the caller's test into a branch over the (kept) body, as in the target.
     // param is the menu's music volume; on this (dead) path retail stores the register that holds it.
@@ -228,7 +228,7 @@ extern "C" void ShowSoundOptions(void) {
     gSoundMenuOpenMode = 2;
 }
 
-void SoundOptions::Unk24(gxCanvas*) {}
+void SoundOptions::DrawCanvas(gxCanvas*) {}
 
 void SoundOptions::Enter(void) {
     MenuStateWatchValue(this, 2, mixer, 4);
