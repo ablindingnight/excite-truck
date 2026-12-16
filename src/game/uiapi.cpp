@@ -59,35 +59,6 @@ extern "C" void WidgetWindowMoveGroup(Window* window, s32 group, s32 a, s32 b);
 
 extern "C" s32 SetMenuIndex(s32, s32);
 
-
-class VfObj {
-public:
-    virtual ~VfObj();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();     // vtable 0x24
-    virtual void vf10(int x, int y);    // vtable 0x28
-    virtual void vf11(int x, int y);    // vtable 0x2C
-    virtual void vf12(int x, int y);
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-      virtual void vf16();
-  virtual void vf17();
-  virtual void vf18();
-  virtual void* vf19();  // UICustom::CursorImage forwards its result (x86: it must be returned explicitly)
-  virtual void vf20();
-  virtual int vf21();     // vtable 0x5C
-};
-
-
-
 extern "C" void* GetUIArrowImage(int, int);
 s32 StartsWithDollar(u8* text);
 // Name of the last layout UIBegin saw (first .data object of the unit).
@@ -1679,11 +1650,11 @@ inline void UICustom::UpdateBackground(void) {
 }
 
 inline void UICustom::PressPrimary(int x, int y) {
-    ((VfObj*)handler)->vf10(x, y);
+    handler->PressPrimary(x, y);
 }
 
 inline void UICustom::ReleasePrimary(int x, int y) {
-    ((VfObj*)handler)->vf11(x, y);
+    handler->ReleasePrimary(x, y);
 }
 
 inline void UICustom::PressSecondary(void) {
@@ -1703,7 +1674,7 @@ inline void UICustom::PropertyChanged(int key, void* value) {
 }
 
 inline void UICustom::PointerMove(int x, int y) {
-    ((VfObj*)handler)->vf12(x, y);
+    handler->PointerMove(x, y);
 }
 
 inline void UICustom::Hover(void) {

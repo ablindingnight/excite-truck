@@ -22,9 +22,9 @@ public:
     virtual void DrawCanvas(gxCanvas*) = 0;
     virtual void Draw(void) = 0;
     virtual void Unk2C(void) = 0;
-    virtual void Unk30(void) = 0;
-    virtual void Unk34(void) = 0;
-    virtual void Unk38(void) = 0;
+    virtual void PressPrimary(int x, int y) = 0;
+    virtual void ReleasePrimary(int x, int y) = 0;
+    virtual void PointerMove(int x, int y) = 0;
     virtual void Unk3C(void) = 0;
     virtual void Unk40(void) = 0;
     virtual void OnHover(void) = 0;
@@ -60,9 +60,9 @@ public:
     virtual void DrawCanvas(gxCanvas*) {}  // 0x24: draw hook, given the canvas (UICustomHandler fills its rect)
     virtual void Draw(void) {}    // 0x28
     virtual void Unk2C(void) {}
-    virtual void Unk30(void) {}
-    virtual void Unk34(void) {}
-    virtual void Unk38(void) {}
+    virtual void PressPrimary(int x, int y) {}
+    virtual void ReleasePrimary(int x, int y) {}
+    virtual void PointerMove(int x, int y) {}
     virtual void Unk3C(void) {}
     virtual void Unk40(void) {}
     virtual void OnHover(void) {}

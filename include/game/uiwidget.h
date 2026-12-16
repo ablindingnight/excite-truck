@@ -8,7 +8,7 @@
 // Retail's mangled names use unsigned int (Ui). The u32 in types.h is unsigned long (Ul).
 
 // The menu widget framework shared by uiapi.cpp and widgets.cpp.
-// Class and slot names are unproven; the slot names follow widgets.cpp's WidgetDispatch view. Every widget
+// Class and slot names are unproven; the slot names follow the calls in widgets.cpp. Every widget
 // vtable in the two units (uiapi lbl_8033D480/D590, widgets lbl_8033DD20..lbl_8033F90C) derives from UIWidget,
 // whose own vtable (lbl_8033FB38) is emitted by widgets.cpp (its destructor, the key function, is defined there).
 // The default slots are in-class inlines: every unit emits weak copies of the ones its tables need, and the linker

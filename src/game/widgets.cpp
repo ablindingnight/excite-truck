@@ -47,9 +47,6 @@ static inline float MapScopeNew(float screen,float value,float span){float fract
 // Anonymous widget-class fragment; no recovered TU or data ownership claim.
 #include "game/binding.h"
 typedef char BindingSize16[sizeof(Binding)==16?1:-1];
-struct WidgetDispatch {virtual ~WidgetDispatch();virtual void Open();virtual void Close();virtual void OnAddedToWindow();virtual void FocusId();virtual void MoveTo(int,int);virtual void MoveBy();virtual void DrawCanvas(void*);virtual void Draw();virtual void Slot2c();virtual void Slot30();virtual void Focus();virtual void Blur();virtual void PressPrimary(int,int);virtual void ReleasePrimary(int,int);virtual void PressSecondary();virtual void ReleaseSecondary();virtual void PointerMove();virtual void Slot50();virtual void Slot54();virtual void Hover();virtual void Unhover();virtual void CursorImage();virtual int HandleKey(int);virtual void CanFocus();virtual void Slot6c();virtual int HitTest(int,int);virtual void PropertyChanged(int,void*);virtual int Width();virtual void Update();virtual void UpdateBackground();virtual int Slot84();virtual const char* Slot88();};
-
-
 
 // The factory identifies type/style and two separate integers at +0x88/+0x8c.
 // name marks the start of string storage; its capacity is not established here.
@@ -2498,7 +2495,7 @@ void UpdateViewportDimensions(UIWidget* source, float opacity) {MapViewportRecei
     int mapped_x=(int)MapScopeNew((float)gScreenWidth,(float)viewport->left,640.0f);viewport->x=MinI(mapped_x,gScreenWidth-2);
     int mapped_y=(int)MapScopeNew((float)gScreenHeight,(float)viewport->top,480.0f);viewport->y=MinI(mapped_y,gScreenHeight-2);
     displayWidth = gScreenWidth;
-    scaledWidth = ((float) displayWidth * (float) ((WidgetDispatch*)source)->Width()) / 640.0f;
+    scaledWidth = ((float) displayWidth * (float) source->Width()) / 640.0f;
     if (scaledWidth < (0.0f)) {
         roundedWidth = scaledWidth - (0.5f);
     } else {
