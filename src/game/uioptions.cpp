@@ -56,7 +56,6 @@ void ShowStatsMenu(void);
 int HasMp3Tracks(void);
 s32 GetTrackMusicMode(void);
 void SetTrackMusicMode(s32 mode);
-void SetDisplayType(s32 mode);
 void MixerSetSoundMode(s32 mode);
 u8 IsCareerPathFullyUnlocked(int a);
 void MenuDoControlUnified(void);

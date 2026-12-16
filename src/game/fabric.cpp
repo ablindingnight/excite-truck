@@ -165,7 +165,6 @@ extern "C" {
 int DecodeBase64String(u8* out, s32 size, const char* text);
 void GetWindVelocity(PVec* out);
 void GetWind(PVec* dir, f32* strength);
-f32 SwapTexLodBias(f32 lod);
 int IsMListPieceVisible(void* ctx, s32 id);
 void AddMListObject(void* scene, TrackInst* inst);
 

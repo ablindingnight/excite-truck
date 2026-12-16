@@ -143,9 +143,6 @@ extern "C" {
 void RegisterEfxCallback(void (*cb)(const DropHit* hits, int n));
 void ClearGxFogRange(void);
 
-void BeginWeatherDraw(s32 tex);
-void DrawTexturedScreenRect(int x0, int y0, int x1, int y1, f32 u0, f32 v0, f32 u1, f32 v1, u32 color);
-void EndWeatherDraw(void);
 void fn_8028E61C(PartParams* d);
 PartSys* CreateParticleSystem(const PartParams* params, const void* owner, const char* tex);
 ValueNode* GetEffectInfo(int i);

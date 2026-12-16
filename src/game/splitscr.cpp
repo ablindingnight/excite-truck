@@ -22,7 +22,6 @@
 
 // CarInfo: game/carinfo.h; its draw state: game/carbody.h (0x2C8 = distance along this lap).
 extern "C" {
-void Begin2DDrawUnscaled(int tex);
 void GetScreenCameraFrame(ValMatrix* m);
 void FormatAndPrintText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 int IsCarRacing(int car);   // car is racing

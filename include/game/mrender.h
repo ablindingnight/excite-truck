@@ -60,6 +60,12 @@ s32 GetViewportWidth(void);
 int IsLetterbox(void);
 int IsOutsideScene(void);
 
+void SetDisplayType(int type);
+void Begin2DDrawUnscaled(int tex);
+void BeginWeatherDraw(int tex);
+void DrawTexturedScreenRect(int x0, int y0, int x1, int y1, f32 u0, f32 v0, f32 u1, f32 v1, u32 color);
+void EndWeatherDraw(void);
+
 #ifdef __cplusplus
 }
 #endif
