@@ -1,6 +1,8 @@
 #ifndef GAME_IDEALLINE_H
 #define GAME_IDEALLINE_H
 
+struct ILPos;
+
 #include "game/common.h"
 #include "game/v2.h"
 #include "game/centerline.h"
@@ -108,6 +110,7 @@ ILPos LocateOnRacingLine(LineFollower* follower, V2* position);
 ILPos DecodePackedLinePosition(const LineFollower* follower, u32 packed_position);
 ILPos convert_meters_to_ilpos(LineFollower* follower, f32 distance);
 
+void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* outDir, f32* outSpeed, ILPos* outIl);
 #ifdef __cplusplus
 }
 #endif

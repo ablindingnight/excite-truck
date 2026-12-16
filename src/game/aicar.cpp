@@ -5,6 +5,8 @@
 // Run each tick by UpdateAiDrivers, which StepCarBodies (carbody.cpp) calls through UpdateAiDriversHook.
 // Talks to: idealline, proxer (nearby cars), aiobst, orbit (rubber-banding), deity, carbody.
 #include "game/orbit.h"
+
+struct ILPos;
 #include "game/amaster.h"
 #include "game/ground.h"
 #include <revolution/MTX/vec.h>
@@ -862,7 +864,6 @@ f32 PingPongSmoothStep(f32 a, f32 b, f32 p, f32 x) {
 extern "C" {
 f32 GetGreenFlagTime(void);
 class LineFollower;
-void SampleIdealLineAhead(LineFollower* f, f32 dist, V2* outPos, V2* outDir, f32* outSpeed, ILPos* outIl);
 
 void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 t);
 }

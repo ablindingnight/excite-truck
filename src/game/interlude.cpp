@@ -5,6 +5,9 @@
 // gInterludePlayer is still addressed by offsets in places. Names are guesses apart from the strings.
 // Talks to: phystask (car placement), cammgr (camera takeover), world, dashhelper, file.
 #include "game/mrender.h"
+
+struct ILPos;
+class LineFollower;
 #include "game/valmatrix_mul.h"
 #include "game/matrixutil.h"
 #include "game/mat3_inl.h"
@@ -843,7 +846,6 @@ extern "C" {
   // gas
 // Kept private until tutorial's TCar view shares CarBody's type.
   // brake
-void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* outDir, f32* outSpeed, void* outIl);
 f32 CalculateCatchupAcceleration(IMotion* m);
 }
 
