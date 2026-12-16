@@ -11,7 +11,7 @@
 
 extern "C" {
 
-extern void PlatExitProcess(s32);
+extern "C" void PlatExitProcess(int code);
 #include "game/callbacklist.h"
 
 extern u8 gRaceAbortRequested;

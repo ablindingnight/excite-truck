@@ -399,7 +399,6 @@ extern s32 DVDConvertPathToEntrynum(const char *);
 extern int DVDFastOpen(s32, DVDFileInfo *);
 void UpdateSystem(void);
 extern void RunCallbackList(s32);
-extern void PlatExitProcess(s32);
 #include "game/callbacklist.h"
 extern const s32 gBinkIntraQuant[];
 extern u8 gBinkError[];
@@ -629,5 +628,13 @@ void pushmalloc(void **slot, u32 amount);
 extern u32 gBinkCriticalBands[];  // critical band frequencies (Hz)
 
 void RADCB_free_handler(void *handler);
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void PlatExitProcess(int code);
+#ifdef __cplusplus
+}
+#endif
 
 #endif
