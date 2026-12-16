@@ -1,3 +1,4 @@
+#include "game/kernel.h"
 #include "game/spu.h"
 #include <stdio.h>
 #include <string.h>
@@ -172,7 +173,7 @@ extern void SpuHandleWpadConnect(int, int);
 extern float gRemoteSpeakerVolumes[];
 extern void fn_802E7770(void);
 extern int CallFunctionPointer(void (*arg0)(void));
-extern void RegisterResetCallback(int (*arg0)(int), const char *name);
+
 int gSpuAppliedOutputMode = -1;  // output mode last applied
 extern void AXQuit(void);
 extern float GetWpadSpeakerVolume(void);
@@ -426,7 +427,7 @@ void SendRemoteSpeakerAudio(void) {
     }
 }
 
-int QuitSpu(int arg0) {
+int QuitSpu(int arg0, int) {
     if (arg0 == 1) AXQuit();
     return 0;
 }
@@ -1131,7 +1132,7 @@ void OnDtkReset(void) {
     lbl_8055FFB5 = 1;
 }
 
-int DtkResetHandler(int arg0) {
+int DtkResetHandler(int arg0, int) {
     if (arg0 == 1) {
         CallFunctionPointer(OnDtkReset);
     }

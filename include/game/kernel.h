@@ -29,4 +29,6 @@ void ResetSystem(int mode);
 }
 #endif
 
+extern "C" void RegisterResetCallback(int (*callback)(int phase, int mode), const char* name);
+
 #endif

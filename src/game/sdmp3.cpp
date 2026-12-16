@@ -44,7 +44,7 @@ void SetSpuVoiceVolume(void* voice, f32 volume);
 void SetSpuVoicePan(void* voice, f32 pan);
 void SetSpuVoiceDepth(void* voice, f32 depth);
 void SetSpuVoicePitch(void* voice, f32 pitch);
-void RegisterResetCallback(int (*fn)(int), const char* name);
+
 void RegisterBackgroundTask(void (*fn)(void), const char* name);
 void RemoveBackgroundFunction(void (*fn)(void));
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, int flags, u8* swapped);
@@ -1006,7 +1006,7 @@ void WaitForMp3Thread(void) {
     DebugPrint("mp3: thread ended");
 }
 
-int Mp3ResetHandler(int ev) {
+int Mp3ResetHandler(int ev, int) {
     if (ev == 1) {
         WaitForMp3Thread();
     }

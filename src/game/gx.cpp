@@ -66,7 +66,7 @@ u32 __cvt_fp2unsigned(f64 v);
 void UpdateSystemNow(void);
 void RegisterBackgroundTask(void (*cb)(void), const char* name);
 void RemoveBackgroundFunction(void (*cb)(void));
-void RegisterResetCallback(int (*cb)(int), const char* name);
+
 int IsProgressiveMode(void);
 void ClearPostRetraceCallback(void);
 void SetupSystemCallbacks(void);
@@ -357,7 +357,7 @@ void SetBlendMode(u16 blend);
 void DirtyAllGxState(void);
 void fn_802CF5D0(void);
 void ResetAlphaCompare(void);
-int ResetDisplayAndFlush(int reset);
+int ResetDisplayAndFlush(int reset, int);
 void OnGxDrawDone(void);
 void OnGxDrawSync(u16 token);
 static inline int DarkenPixel(int pixel) {
@@ -421,7 +421,7 @@ void InitializeVideoMode(void) {
     gOverscanRenderMode.viXOrigin -= 5;
 }
 
-int ResetDisplayAndFlush(int reset) {
+int ResetDisplayAndFlush(int reset, int) {
     if (reset == 1) {
         ClearPostRetraceCallback();
         GXDrawDone();

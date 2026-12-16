@@ -22,7 +22,7 @@
 #include <revolution/NAND/nand.h>
 
 extern "C" {
-void RegisterResetCallback(int (*cb)(int, int), const char* name);
+
 void RegisterBackgroundTask(void (*cb)(void), const char* name);
 void RemoveBackgroundFunction(void (*cb)(void));
 void ResetMemCardChunks(void);
