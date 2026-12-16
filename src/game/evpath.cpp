@@ -75,13 +75,14 @@ u8 gCareerUnlockSoundPlayed;
 namespace {
 class EvCupBar;
 class EvEventBar;
+class ScoreAccumulator;
 }  // namespace
 EvCupBar* gSelectedCupBar;
 EvCupBar* gLastUngatedCupBar;
 EvCupBar* gLastGatedCupBar;
 EvCupBar* gNextCupBar;
 EvEventBar* gSelectedEventBar;
-s32 gScoreAccumulator;
+ScoreAccumulator* gScoreAccumulator;
 u8 gAdvanceToNextCup;  // first showing of the cup screen: advance to the next cup
 static EventUnlockFx gEventUnlockFx;            // unlock flash widget
 static FixedSimpleArray<EvCupBar*, 5> gCupBars;      // events of the current path
@@ -324,6 +325,95 @@ void ShowCareerDifficultyUnlocked(int level) {
 
 }  // extern "C"
 
+struct ScoreTally {
+    s32 from;   // offset 0x0
+    s32 to;     // offset 0x4
+    f32 rate;   // offset 0x8: points per second
+    u8 unlocks; // offset 0xC: announce unlocks passed on the way
+    f32 acc;    // offset 0x10: counted so far
+
+    ScoreTally(int from, int to) {
+        this->from = from;
+        this->to = to;
+        unlocks = 0;
+        rate = 30.0f;
+    }
+    ~ScoreTally(void) {}
+
+    // The current value, at most the target.
+    s32 Value(void) const {
+        s32 m = to;
+        s32 v = (s32)((f32)from + acc);
+        return v < m ? v : m;
+    }
+};
+
+namespace {
+class ScoreAccumulator : public IContest, public MenuState {
+public:
+    ScoreAccumulator(void) {
+        gScoreAccumulator = this;
+        inner = 0;
+        tally = 0;
+        sel = -1;
+        next = -1;
+        showCup = 0;
+        nextCup = 0;
+        cup = 0;
+        showUnlock = 0;
+        unlockLevel = 0;
+        quit = 0;
+    }
+    virtual ~ScoreAccumulator(void) {
+        gScoreAccumulator = 0;
+        delete tally;
+    }
+
+    virtual const char* TrackName(void) const { return inner->TrackName(); }
+    virtual const char* Name(void) const { return inner->Name(); }
+    virtual const char* TypeName(void) const { return inner->TypeName(); }
+    virtual const char* TypeDisplayName(void) const { return inner->TypeDisplayName(); }
+    virtual const char* FriendlyName(void) const { return inner->FriendlyName(); }
+    virtual int EventId(void) { return inner->EventId(); }
+    virtual int Difficulty(void) { return inner->Difficulty(); }
+    virtual int Best(void) const;
+    virtual int BestGrade(void) { return GradeOf(Best()); }
+    virtual int GradeOf(int score) { return inner->GradeOf(score); }
+    virtual int Threshold(int grade) { return inner->Threshold(grade); }
+    virtual int Passing(void) { return inner->Passing(); }
+    virtual int PassScore(void) { return inner->PassScore(); }
+    virtual int Unlocked(void) {
+        int pass_score = PassScore();
+        return pass_score <= Best();
+    }
+    virtual int Open(void) { return inner->Open(); }
+    virtual int Done(void) {
+        int max_grade = MaxGrade();
+        return max_grade <= Best();
+    }
+    virtual int MaxGrade(void) { return inner->MaxGrade(); }
+    virtual void Enter(void);
+    virtual void Update(void);
+    virtual int Key(int key);
+
+    IContest* inner;          // offset 0x1C
+    ScoreTally* tally;         // offset 0x20
+    s32 sel;                   // offset 0x24
+    u8 perfect;                // offset 0x28
+    u8 counted;                // offset 0x29
+    u8 shown;                  // offset 0x2A
+    u8 showCup;                // offset 0x2B: then the cup-completed box
+    IBracket* cup;            // offset 0x2C
+    IBracket* nextCup;        // offset 0x30
+    u8 showUnlock;             // offset 0x34: then the difficulty-unlocked box
+    s32 unlockLevel;           // offset 0x38
+    u8 quit;                   // offset 0x3C: then leave the screen
+    FixedSimpleArray<AnimName, 10> anims;  // offset 0x40
+    f32 wait;                  // offset 0x178
+    s32 next;                  // offset 0x17C: event to select afterwards
+    int AnimsBusy(void);       // name unproven
+};
+}
 
 extern "C" {
 
@@ -360,11 +450,11 @@ static inline int TapLeftLeftRightRight(void) {
 }
 
 void add_anim_to_wait_for(const char* name) {
-    u8* l = (u8*)gScoreAccumulator;
+    ScoreAccumulator* l = gScoreAccumulator;
     if (!l) {
         return;
     }
-    SimpleArray<AnimName>* anims = (SimpleArray<AnimName>*)(l + 0x40);  // ScoreAccumulator::anims (class defined below)
+    SimpleArray<AnimName>* anims = &l->anims;
     if (anims->HasRoom()) {
         SafeStrCopy(anims->Add()->name, name, 30);
         return;
@@ -725,99 +815,12 @@ static inline void SelectBar(int i, bool select = true) {
 // Copies s to d, at most n bytes in all, always terminating.
 
 // The score being counted up (object at ScoreAccumulator + 0x20).
-struct ScoreTally {
-    s32 from;   // offset 0x0
-    s32 to;     // offset 0x4
-    f32 rate;   // offset 0x8: points per second
-    u8 unlocks; // offset 0xC: announce unlocks passed on the way
-    f32 acc;    // offset 0x10: counted so far
-
-    ScoreTally(int from, int to) {
-        this->from = from;
-        this->to = to;
-        unlocks = 0;
-        rate = 30.0f;
-    }
-    ~ScoreTally(void) {}
-
-    // The current value, at most the target.
-    s32 Value(void) const {
-        s32 m = to;
-        s32 v = (s32)((f32)from + acc);
-        return v < m ? v : m;
-    }
-};
-
 
 namespace {
 
 // The finished event's score while it counts up (vtable __vt__ScoreAccumulator; menu item type 5 through its
 // MenuState part at +4). It stands in for the event on the bracket screen, reporting the counted value
 // as the best; queued animations (add_anim_to_wait_for) are waited for before the follow-up boxes.
-class ScoreAccumulator : public IContest, public MenuState {
-public:
-    ScoreAccumulator(void) {
-        gScoreAccumulator = (s32)this;
-        inner = 0;
-        tally = 0;
-        sel = -1;
-        next = -1;
-        showCup = 0;
-        nextCup = 0;
-        cup = 0;
-        showUnlock = 0;
-        unlockLevel = 0;
-        quit = 0;
-    }
-    virtual ~ScoreAccumulator(void) {
-        gScoreAccumulator = 0;
-        delete tally;
-    }
-
-    virtual const char* TrackName(void) const { return inner->TrackName(); }
-    virtual const char* Name(void) const { return inner->Name(); }
-    virtual const char* TypeName(void) const { return inner->TypeName(); }
-    virtual const char* TypeDisplayName(void) const { return inner->TypeDisplayName(); }
-    virtual const char* FriendlyName(void) const { return inner->FriendlyName(); }
-    virtual int EventId(void) { return inner->EventId(); }
-    virtual int Difficulty(void) { return inner->Difficulty(); }
-    virtual int Best(void) const;
-    virtual int BestGrade(void) { return GradeOf(Best()); }
-    virtual int GradeOf(int score) { return inner->GradeOf(score); }
-    virtual int Threshold(int grade) { return inner->Threshold(grade); }
-    virtual int Passing(void) { return inner->Passing(); }
-    virtual int PassScore(void) { return inner->PassScore(); }
-    virtual int Unlocked(void) {
-        int pass_score = PassScore();
-        return pass_score <= Best();
-    }
-    virtual int Open(void) { return inner->Open(); }
-    virtual int Done(void) {
-        int max_grade = MaxGrade();
-        return max_grade <= Best();
-    }
-    virtual int MaxGrade(void) { return inner->MaxGrade(); }
-    virtual void Enter(void);
-    virtual void Update(void);
-    virtual int Key(int key);
-
-    IContest* inner;          // offset 0x1C
-    ScoreTally* tally;         // offset 0x20
-    s32 sel;                   // offset 0x24
-    u8 perfect;                // offset 0x28
-    u8 counted;                // offset 0x29
-    u8 shown;                  // offset 0x2A
-    u8 showCup;                // offset 0x2B: then the cup-completed box
-    IBracket* cup;            // offset 0x2C
-    IBracket* nextCup;        // offset 0x30
-    u8 showUnlock;             // offset 0x34: then the difficulty-unlocked box
-    s32 unlockLevel;           // offset 0x38
-    u8 quit;                   // offset 0x3C: then leave the screen
-    FixedSimpleArray<AnimName, 10> anims;  // offset 0x40
-    f32 wait;                  // offset 0x178
-    s32 next;                  // offset 0x17C: event to select afterwards
-    int AnimsBusy(void);       // name unproven
-};
 
 // The bar's caption without animations: "best/pass", whether it is passed, its best grade.
 inline void EvEventBar::Reset(void) {
