@@ -37,7 +37,7 @@ extern "C" {
 void BeginProfileZone(const char* a, const char* b);
 void EndProfileZone(void);
 int SnapToGroundWithHint(s16* h, Vec* pos);
-s32 GetCarSecondLodModel(void* model);
+s32 GetCarSecondLodModel(CarModel* model);
 void RegisterEventHandler(int (*h)(const void* ev), u8 type);
 void EventUnInstallHandler(int (*h)(const void* ev));
 int CheckEffectKeyExists(EfxInfo* model, const char* name);
@@ -997,7 +997,7 @@ void GroundFire::Corners(Vec* center, Vec* e1, Vec* e2) {
 void GroundFire::Start(int idx) {
     f32 box[6];
     const EfxCar* c = GetEfxCar(idx);
-    GetModelBox(GetCarSecondLodModel((u32)idx < 8 ? gCarModels[idx] : 0), box);
+    GetModelBox(GetCarSecondLodModel(CarAt(idx)), box);
     m = c->m;
     off = ValV3(box[0], box[2], box[4]);
     car = idx;
