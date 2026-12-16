@@ -23,6 +23,7 @@
 #include "game/mathutil.h"
 #include "game/vecmul.h"
 #include "game/rotvec.h"
+#include "game/mat3_inl.h"
 #include <math.h>
 
 extern "C" {
@@ -309,38 +310,6 @@ struct BoneLink {
 };
 
 
-static inline void MulM(f32* out, const f32* a, const f32* b) {
-    if (out == b || out == a) {
-        f32 m0 = Dot(a[0], b[0], a[3], b[1], a[6], b[2]);
-        f32 m3 = Dot(a[0], b[3], a[3], b[4], a[6], b[5]);
-        f32 m6 = Dot(a[0], b[6], a[3], b[7], a[6], b[8]);
-        f32 m1 = Dot(a[1], b[0], a[4], b[1], a[7], b[2]);
-        f32 m4 = Dot(a[1], b[3], a[4], b[4], a[7], b[5]);
-        f32 m7 = Dot(a[1], b[6], a[4], b[7], a[7], b[8]);
-        f32 m2 = Dot(a[2], b[0], a[5], b[1], a[8], b[2]);
-        f32 m5 = Dot(a[2], b[3], a[5], b[4], a[8], b[5]);
-        f32 m8 = Dot(a[2], b[6], a[5], b[7], a[8], b[8]);
-        out[0] = m0;
-        out[3] = m3;
-        out[6] = m6;
-        out[1] = m1;
-        out[4] = m4;
-        out[7] = m7;
-        out[2] = m2;
-        out[5] = m5;
-        out[8] = m8;
-    } else {
-        out[0] = Dot(a[0], b[0], a[3], b[1], a[6], b[2]);
-        out[3] = Dot(a[0], b[3], a[3], b[4], a[6], b[5]);
-        out[6] = Dot(a[0], b[6], a[3], b[7], a[6], b[8]);
-        out[1] = Dot(a[1], b[0], a[4], b[1], a[7], b[2]);
-        out[4] = Dot(a[1], b[3], a[4], b[4], a[7], b[5]);
-        out[7] = Dot(a[1], b[6], a[4], b[7], a[7], b[8]);
-        out[2] = Dot(a[2], b[0], a[5], b[1], a[8], b[2]);
-        out[5] = Dot(a[2], b[3], a[5], b[4], a[8], b[5]);
-        out[8] = Dot(a[2], b[6], a[5], b[7], a[8], b[8]);
-    }
-}
 
 extern "C" {
 
@@ -392,7 +361,7 @@ void ComputeRiderBonePoses(ValMatrix* out, const BVec* pts, const BoneLink* link
                 PSVECCrossProduct(&bind_rotation->x, &m.x, &axis);
                 RMat33 r;
                 SetRotVec(r, axis);
-                MulM(&m.x.x, &bind_rotation->x.x, &r.x.x);
+                Mat3Mul(&m, &r, bind_rotation);
             } else {
                 m.Identity();
             }
@@ -434,8 +403,6 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     BRot rot;
     ValMatrix m2;
     ValMatrix rm;
-    BRot tilt;
-    BRot turn;
     s32 cnt;
     s32 n;
     if (!show || !d) {
@@ -502,7 +469,7 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     }
     roll = MaxF(roll, -lim);
     SetRotVec(rot, RVec3(car->sway_angle_z + d->yaw, 0.0f, roll));
-    MulM(&d->rest.Mat().x.x, &d->body.Mat().x.x, &rot.x.x);
+    Mat3Mul(&d->rest.rot, &rot, &d->body.rot);
     d->rest.pos = d->body.pos;
     ComputeJointWorldMatrix(&d->wheelMtx, d->wheel, &m);
     StepPSysAndGetPoints(d->sys, (RVec3*)pts, &cnt, RVec3(0.0f, -1000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
@@ -518,7 +485,7 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     Bone* bone = bones;
     for (int k = 0; k < n; bone++, bone_pose++, k++) {
         if (k) {
-            MulM(&bone_pose->rot.x.x, &bone->rest.rot.x.x, &rot.x.x);
+            Mat3Mul(&bone_pose->rot, &rot, &bone->rest.rot);
             MulVecM(&bone_pose->pos, &bone->rest.pos, &rot);
         } else {
             *bone_pose = bone->rest;
@@ -534,14 +501,12 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     z += car->steer_amount * DegToRad(-10.0f);
     f32 y = car->steer_amount * DegToRad(15.0f);
     f32 lean = MaxF(MinF(DegToRad(15.0f), 8.0f * car->sway_angle_y), -DegToRad(15.0f));
-    Mat3FromEuler(&tilt, RVec3(1.5f * car->sway_angle_z - lean, y, z));
-    Mat3Mul(&pose[3].rot, &tilt, &pose[3].rot);
+    TurnEuler(&pose[3].rot, RVec3(1.5f * car->sway_angle_z - lean, y, z));
     links = gRiderLinks;
     ComputeRiderBonePoses(pose, pts, links.l, 6, bones, &m);
     TAddS(&pose[9].pos, &pose[9].pos, &pose[8].rot.x, In(3.0f));
     TAddS(&pose[6].pos, &pose[6].pos, &pose[5].rot.x, In(3.0f));
-    Mat3FromEuler(&turn, RVec3(d->yaw, 0.0f, 0.0f));
-    Mat3Mul(&pose[0].rot, &turn, &pose[0].rot);
+    TurnEuler(&pose[0].rot, RVec3(d->yaw, 0.0f, 0.0f));
     BVec root = pose[0].pos;
     for (int i = 0; i < n; i++) {
         pose[i].pos.x -= root.x;
