@@ -32,9 +32,7 @@
 
 extern "C" {
 int GetSystemAspectRatio(void);                   // console widescreen setting
-int AreOptionsLoaded(void);                   // prefs loaded
-int RegisterOptionCallback(const char* name, void (*cb)(void));
-void RemoveOptionCallback(int handle, void (*cb)(void));
+                                  
 void mrModelEnd(void);
 
 

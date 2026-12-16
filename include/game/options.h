@@ -18,4 +18,19 @@ void SetOptionBooleanValue(int section, const char* name, bool setting);
 }
 #endif
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+int RegisterOptionCallback(const char* name, void(*fn)(void));
+void RemoveOptionCallback(int i, void(*fn)(void));
+int AreOptionsLoaded(void);
+void CheckForLeakedCallbacks(void);
+void LoadOptionString(int section, const char* name, char* buf, int size);
+void LoadOptionsFile(void);
+void OptionsDefault(int section);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

@@ -31,7 +31,6 @@ inline MenuItem::MenuItem(const char* label, f32* volume, const MenuRange& range
 
 extern "C" {
 
-void OptionsDefault(int section);
                 
 void SetCurrentMixerIndex(s32 i);
 void MenuStateWatchValue(MenuState* m, int item, void* value, int kind);

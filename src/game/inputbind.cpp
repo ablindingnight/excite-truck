@@ -15,6 +15,7 @@
 #include "game/locstring.h"
 #include "game/joy.h"
 #include "game/strcopy.h"
+#include "game/options.h"
 
 
 struct Mouse {
@@ -44,7 +45,6 @@ struct NamePair {
 extern "C" {
 u8 ScanCodeToKey(int key);
 int ReadBindingJoyStatus(JoyStatus* out, int chan);
-void LoadOptionString(int section, const char* key, char* out, int len);
 void SetOptionString(int section, const char* name, const char* text);
 }
 

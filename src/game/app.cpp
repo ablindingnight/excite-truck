@@ -40,6 +40,7 @@
 #include "game/gamedb.h"
 #include "game/sound.h"
 #include "game/gtext.h"
+#include "game/options.h"
 
 void FlagsInit(void);
 void FlagsShutdown(void);
@@ -59,7 +60,6 @@ void SeedRandomGenerator(int id, u32 seed_hi, u32 seed_lo);
 int PlayMovieFile(const char* movie);
 
 
-void LoadOptionsFile(void);
 void InitializeUIDrawingContext(void);
 void InstallMemCardDialogs(void);
 void LoadEscapeSequenceData(void);
@@ -83,7 +83,6 @@ void FreeLeagues(void);
 void RemoveMemCardDialogs(void);
 void CleanupUIResources(void);
 void ShutdownSound(void);
-void CheckForLeakedCallbacks(void);
 void fn_8000D878(void);
 
 

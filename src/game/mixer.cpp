@@ -18,8 +18,6 @@
 
 extern "C" {
 int GetConsoleSoundMode(void);                   // sound mode
-int RegisterOptionCallback(const char* name, void (*cb)(void));
-void RemoveOptionCallback(int handle, void (*cb)(void));
 void CreateVoiceSoundMixer(void);
 }
 

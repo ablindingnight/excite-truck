@@ -21,8 +21,6 @@
 
 
 extern "C" {
-int RegisterOptionCallback(const char* name, void (*cb)(void));
-void RemoveOptionCallback(int handle, void (*cb)(void));
 }
 
 
