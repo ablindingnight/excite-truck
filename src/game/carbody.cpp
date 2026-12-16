@@ -201,30 +201,28 @@ inline void EngineCurve::SetFalloff(f32 start, f32 gradient) {
 // Builds the engine torque curve from v = {hp, hp rpm, peak torque, torque rpm, redline rpm, idle torque}: a
 // parabola through the torque peak and the hp point below it, another from the peak down to 30% at redline.
 void BuildEngineTorqueCurve(EngineCurve* curve, const f32* v) {
+    f32 tq, idle, lin, top, red;  // names unproven
+    f32 r0, peak, hp, d, a, slope, con, low, peak2, b;
     curve->falloffStart = v[1];
     curve->drag = 1.3515152f * (v[5]);
     curve->peak = v[3];
-    f32 tq = 5252.0f * v[0] / MaxF(v[1], 0.00001f);  // torque at the hp point (names unproven)
-    f32 idle;  /* idle and lin declared before top/red (form unproven): they must number above them */
-    f32 lin;
-    f32 top;
-    f32 red;
-    f32 r0 = v[3];
-    f32 peak = 1.3515152f * v[2];
-    f32 hp = 1.3515152f * tq;
+    tq = 5252.0f * v[0] / MaxF(v[1], 0.00001f);  // torque at the hp point
+    r0 = v[3];
+    peak = 1.3515152f * v[2];
+    hp = 1.3515152f * tq;
     curve->floor = 0.0f;
-    f32 d = curve->falloffStart;  /* Span from r0 to the falloff start. */
+    d = curve->falloffStart;  /* Span from r0 to the falloff start. */
     d = d - r0;
-    f32 a = (hp - peak) / MaxF(Sq(d), 0.00001f);
+    a = (hp - peak) / MaxF(Sq(d), 0.00001f);
     // MATCHING-AID (unproven form): unused -2a establishes the TU float-pool order.
     // GC3.0a5 emits its literal load/multiply at ISEL and removes them before pass 1;
     // the -2.0f pool entry remains before 8000 and 0.3. Natural source origin stays OPEN.
-    f32 slope = -2.0f * a;
+    slope = -2.0f * a;
     // Preserve the ramp threshold while setting its normalized falloff rate.
     curve->SetFalloff(curve->falloffStart, hp / 8000.0f);
-    f32 con = a * Sq(r0);
-    f32 low = 0.3f * v[2];
-    f32 peak2 = 1.3515152f * v[2];
+    con = a * Sq(r0);
+    low = 0.3f * v[2];
+    peak2 = 1.3515152f * v[2];
     lin = -2.0f * a;
     lin = lin * r0;
     curve->hiA = a;
@@ -236,7 +234,7 @@ void BuildEngineTorqueCurve(EngineCurve* curve, const f32* v) {
     top = curve->peak;
     red = v[4];
     d = red - top;
-    f32 b = (low - peak2) / MaxF(Sq(d), 0.0001f);
+    b = (low - peak2) / MaxF(Sq(d), 0.0001f);
     curve->loA = b;
     curve->loB = curve->drag + -2.0f * b * top;
     curve->loC = peak2 + b * Sq(top);
