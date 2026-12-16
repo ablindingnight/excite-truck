@@ -77,18 +77,6 @@ struct Mat3 {
         m[2].y = -s;
         m[2].z = c;
     }
-    void SetScale(float s) {
-        Vec* m = &x;
-        m[0].x = s;
-        m[0].y = 0.0f;
-        m[0].z = 0.0f;
-        m[1].x = 0.0f;
-        m[1].y = s;
-        m[1].z = 0.0f;
-        m[2].x = 0.0f;
-        m[2].y = 0.0f;
-        m[2].z = s;
-    }
     void SetScale(float sx, float sy, float sz) {
         Vec* m = &x;
         m[0].x = sx;
@@ -101,6 +89,7 @@ struct Mat3 {
         m[2].y = 0.0f;
         m[2].z = sz;
     }
+    void SetScale(float s) { SetScale(s, s, s); }
     void SetRotY(float a) {
         Vec* m = &x;
         float c = cos(a);

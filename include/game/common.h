@@ -51,18 +51,8 @@ struct ValMatrix {
     RVec3 pos;  // offset 0x24
     // No rotation, at the origin.
     void Identity(void) {
-        rot.x.x = 1.0f;
-        rot.x.y = 0.0f;
-        rot.x.z = 0.0f;
-        rot.y.x = 0.0f;
-        rot.y.y = 1.0f;
-        rot.y.z = 0.0f;
-        rot.z.x = 0.0f;
-        rot.z.y = 0.0f;
-        rot.z.z = 1.0f;
-        pos.x = 0.0f;
-        pos.y = 0.0f;
-        pos.z = 0.0f;
+        rot.Identity();
+        pos.Set(0.0f, 0.0f, 0.0f);
     }
     Mat3& Mat(void) { return *(Mat3*)&rot; }
     const Mat3& Mat(void) const { return *(const Mat3*)&rot; }
