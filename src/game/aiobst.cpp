@@ -34,10 +34,6 @@ f32 PSVECDotProduct(const void* a, const void* b);
 void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));  // qsort
 }
 
-
-#define CLAMP01(x) ((x) = MIN(kFullFraction, (x)), (x) = MAX((x), 0.0f))
-#define LERP(a, b, t) ((a) + (t) * ((b) - (a)))
-
 // The racer's frame accessor (carbody.h's RaceCarRec; retail keeps its weak copy here).
 inline ValMatrix* RaceCarRec::Mtx(void) { return &mtx; }
 
@@ -242,16 +238,10 @@ void InitAiObstacles(SolGroup** groups, int n) {
     }
 }
 
-extern const f32 kBinQuarter = 0.25f;
-const f32 kFullFraction = 1;
-
 // The lateral bin (-n/2..n/2) that the car's velocity points at.
 int GetLateralVelocityBin(int n, const Vec3* vel, const Vec3* right) {
-    const f32& quarter = kBinQuarter;
-    f32 half = n * quarter;
-    f32 t = (PSVECDotProduct(vel, right) - -Mph(30.0f)) / Mph(60.0f);
-    CLAMP01(t);
-    return LERP(-half, half, t);
+    f32 half = n / 4.0f;
+    return LerpRange(-Mph(30.0f), Mph(30.0f), -half, half, PSVECDotProduct(vel, right));
 }
 
 }  // extern "C"
@@ -367,15 +357,6 @@ struct Opts {
     u8 side;
 };
 
-// PROVISIONAL: original circle-bin helper API/input and output ownership is unproven.
-static inline void FinishCircleBins(f32 lowerFraction, f32 expandedRight, int& lo, int& hi) {
-    lo = Lerp(0.0f, 64.0f, lowerFraction);
-    f32 upperFraction = MIN(kFullFraction,
-                            (expandedRight - -kWidth / 2.0f) /
-                            (kWidth / 2.0f - -kWidth / 2.0f));
-    upperFraction = MAX(upperFraction, 0.0f);
-    hi = Lerp(0.0f, 64.0f, upperFraction);
-}
 struct Bins {
     // Marks the bins an obstacle covers with its distance ahead.
     void Add(Obst* obstacle, View* view, u8 side, f32 range) {
@@ -389,23 +370,18 @@ struct Bins {
                 int k;
                 switch (obstacle->type) {
                 case 0: {
-                    f32 t = (side_distance - obstacle->rad - -kWidth / 2.0f) / (kWidth / 2.0f - -kWidth / 2.0f);
-                    CLAMP01(t);
-                    FinishCircleBins(t, gObstBinWidth + (side_distance + obstacle->rad), lo, hi);
+                    lo = LerpRange(-kWidth / 2.0f, kWidth / 2.0f, 0.0f, 64.0f, side_distance - obstacle->rad);
+                    hi = LerpRange(-kWidth / 2.0f, kWidth / 2.0f, 0.0f, 64.0f, gObstBinWidth + (side_distance + obstacle->rad));
                     break;
                 }
                 case 2: {
-                    f32 t = (side_distance + gObstBinWidth - -kWidth / 2.0f) / (kWidth / 2.0f - -kWidth / 2.0f);
                     lo = 0;
-                    CLAMP01(t);
-                    hi = Lerp(0.0f, 64.0f, t);
+                    hi = LerpRange(-kWidth / 2.0f, kWidth / 2.0f, 0.0f, 64.0f, side_distance + gObstBinWidth);
                     break;
                 }
                 case 1: {
-                    f32 t = (side_distance - -kWidth / 2.0f) / (kWidth / 2.0f - -kWidth / 2.0f);
-                    CLAMP01(t);
+                    lo = LerpRange(-kWidth / 2.0f, kWidth / 2.0f, 0.0f, 64.0f, side_distance);
                     hi = 64;
-                    lo = Lerp(0.0f, 64.0f, t);
                     break;
                 }
                 default:
@@ -580,7 +556,7 @@ inline View::View(const ValMatrix& f) {
     fwd.x = f.rot.z.x;
     fwd.y = f.rot.z.z;
     len = sqrt(fwd.x * fwd.x + fwd.y * fwd.y);
-    inv = kFullFraction / MAX(0.01f, len);
+    inv = 1.0f / MAX(0.01f, len);
     fwd.x *= inv;
     fwd.y *= inv;
     at.x = f.pos.x;

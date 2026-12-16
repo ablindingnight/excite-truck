@@ -37,12 +37,8 @@ inline int MinI(int a, int b) { return a < b ? a : b; }
 // an int limited to 0..255 (a colour channel)
 inline int ClampByte(int v) { return MinI(MaxI(v, 0), 0xFF); }
 
-// x limited to lo..hi. betarace.cpp holds the copies of Clamp and LerpRange the linker kept.
+// x limited to lo..hi. betarace.cpp holds the copy the linker kept. LerpClamped and LerpRange: game/floatops.h.
 inline f32 Clamp(f32 x, f32 lo, f32 hi) { return MaxF(MinF(hi, x), lo); }
-
-// the blend with t clamped to 0..1, and with t worked out from x in lo..hi (names unproven)
-inline f32 LerpClamped(f32 a, f32 b, f32 t) { return Lerp(a, b, MaxF(MinF(1.0f, t), 0.0f)); }
-inline f32 LerpRange(f32 lo, f32 hi, f32 a, f32 b, f32 x) { return Lerp(a, b, MaxF(MinF(1.0f, (x - lo) / (hi - lo)), 0.0f)); }
 
 inline double AbsD(double x) { return __fabs(x); }
 // |x| of a float through AbsD. physdriver.cpp holds the copy the linker kept.
