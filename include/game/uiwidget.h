@@ -290,9 +290,9 @@ public:
 
 class ArrowBtn : public UIArrowButton {  /* Class name unproven (allocation tag "ArrowBtn"); vtable lbl_8033F658 */
 public:
-    ArrowBtn(int x, int y, void* watched, int option, int mode, gArtSet* handle, float low, float high);  // fn_8021AF0C (implicit dtor fn_80229498)
+    ArrowBtn(int x, int y, float* watched, int option, int mode, gArtSet* handle, float low, float high);  // fn_8021AF0C (implicit dtor fn_80229498)
     virtual void Slot84(void);                   // fn_8021AFF4
-    void* watched;               // 0x254
+    float* watched;              // 0x254
     float low, high;             // 0x258
     int option, mode;            // 0x260
 };

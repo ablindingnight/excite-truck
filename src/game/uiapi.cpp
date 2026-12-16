@@ -487,7 +487,7 @@ extern "C" StringList* gGenericMenuList;
 extern "C" int gUIWidgetGroup;
 extern "C" int gUIDefaultCheckValue;
 extern "C" int gUIDefaultIntValue;
-extern "C" int gUIDefaultFloatValue;
+extern "C" float gUIDefaultFloatValue;
 extern "C" int gUIDefaultTabValue;
 extern "C" int gUICustomHandlerIndex;
 // Default option list (NUL-separated) for Multi widgets without a style.
@@ -605,7 +605,7 @@ LocString sYes("UI:Yes");
 LocString sNo("UI:No");
 LocString sDrat("UI:Drat");
 LocString sReturn("UI:Return");
-static FloatValue sDefaultSpin((f32*)&gUIDefaultFloatValue, 0.0f, 100.0f, 1.0f, 0.0f, 1.0f);
+static FloatValue sDefaultSpin(&gUIDefaultFloatValue, 0.0f, 100.0f, 1.0f, 0.0f, 1.0f);
 static OptionPair sDefaultMulti;
 static char sDefaultInput[0x40];
 static UIBox sDefaultControl;
@@ -795,20 +795,20 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* desc, void* styles) {
         }
         if (desc->dx - 37 > 10) {
             p = new ("Slider") Slider(desc->x + 21, desc->y, desc->dx - 37, desc->dy,
-                                   (float*)(range ? range->value : &gUIDefaultFloatValue), low, desc->field9c, high);
+                                   range ? (float*)range->value : &gUIDefaultFloatValue, low, desc->field9c, high);
             widgets[count++] = p;
         }
-        p = new ("ArrowBtn") ArrowBtn(desc->x, desc->y + 1, range ? range->value : &gUIDefaultFloatValue,
+        p = new ("ArrowBtn") ArrowBtn(desc->x, desc->y + 1, range ? (float*)range->value : &gUIDefaultFloatValue,
                                                        abs((int)desc->field9c), -1, GetUIArrowImage(0, 1), low, high);
         widgets[count++] = p;
-        p = new ("ArrowBtn") ArrowBtn(desc->x + desc->dx - 14, desc->y + 1, range ? range->value : &gUIDefaultFloatValue,
+        p = new ("ArrowBtn") ArrowBtn(desc->x + desc->dx - 14, desc->y + 1, range ? (float*)range->value : &gUIDefaultFloatValue,
                                                        abs((int)desc->field9c), 1, GetUIArrowImage(1, 1), low, high);
         widgets[count++] = p;
         break;
     }
     case 6: {
         value = FindStyle(styles, desc->style, 9);
-        p = new ("Numeric") Numeric(desc->x, desc->y, (float*)(value ? value->value : &gUIDefaultFloatValue), 100.0f, desc->name, 0.0f, desc->flags);
+        p = new ("Numeric") Numeric(desc->x, desc->y, value ? (float*)value->value : &gUIDefaultFloatValue, 100.0f, desc->name, 0.0f, desc->flags);
         widgets[count++] = p;
         break;
     }
@@ -1761,7 +1761,7 @@ int gUIMode;
 const char* gLastMappedLayoutName;
 int gUIDefaultCheckValue;
 int gUIDefaultIntValue;
-int gUIDefaultFloatValue;
+float gUIDefaultFloatValue;
 int gUIDefaultTabValue;
 int gUICustomHandlerIndex;
 int gUISoundVoiceIndex;

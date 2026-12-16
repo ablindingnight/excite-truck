@@ -927,15 +927,15 @@ void UIArrowButton::Update(void) {
   }
  }else{elapsed=(0.0f);period=(0.3f);}
 }
-ArrowBtn::ArrowBtn(int x,int y,void* watched,int option,int mode,gArtSet* handle,float low,float high) : UIArrowButton(x,y,handle) {
+ArrowBtn::ArrowBtn(int x,int y,float* watched,int option,int mode,gArtSet* handle,float low,float high) : UIArrowButton(x,y,handle) {
  this->watched=watched;this->low=low;this->high=high;this->option=option;this->mode=mode;}
 
 void ArrowBtn::Slot84(void) {
  float step=(high-low)/(float)(option-1);
- *(float*)watched+=(float)mode*step;
- *(float*)watched=step*(float)(int)((0.5f)+*(float*)watched/step);
- if(*(float*)watched<low)*(float*)watched=low;
- if(*(float*)watched>high)*(float*)watched=high;
+ *watched+=(float)mode*step;
+ *watched=step*(float)(int)((0.5f)+*watched/step);
+ if(*watched<low)*watched=low;
+ if(*watched>high)*watched=high;
 }
 IntArrowBtn::IntArrowBtn(int x,int y,int* watched,int low,int high,int step,gArtSet* handle) : UIArrowButton(x,y,handle) {
  this->watched=watched;this->low=low;this->high=high;this->step=step;}
