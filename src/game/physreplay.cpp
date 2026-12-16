@@ -282,9 +282,9 @@ const f32 kReplayXSpan = 600.0f;
 void InterpolateHeaderPacket(PhysStats* header, const HeaderPacket* from, const HeaderPacket* to, f32 t) {
     header->unk0 = from->unk0;
     header->lap = from->lap;
-    header->wheelSpeed = LerpScaleFirst(UnpackX(from->x), UnpackX(to->x), t);
-    header->bounceX = LerpScaleFirst(Unpack(from->y, -4.0f, 4.0f), Unpack(to->y, -4.0f, 4.0f), t);
-    header->bounceZ = LerpScaleFirst(Unpack(from->z, -4.0f, 4.0f), Unpack(to->z, -4.0f, 4.0f), t);
+    header->driven_wheel_speed = LerpScaleFirst(UnpackX(from->x), UnpackX(to->x), t);
+    header->bounce_x = LerpScaleFirst(Unpack(from->y, -4.0f, 4.0f), Unpack(to->y, -4.0f, 4.0f), t);
+    header->bounce_z = LerpScaleFirst(Unpack(from->z, -4.0f, 4.0f), Unpack(to->z, -4.0f, 4.0f), t);
 }
 
 void ApplyReplayHeaderBlend(const HeaderPacket* from, const HeaderPacket* to, f32 t) { InterpolateHeaderPacket(GetPhysStats(), from, to, t); }

@@ -1426,11 +1426,11 @@ void PlayerDriver::Update(void) {
     s32 v = GetDeityCarLap(index);
     GetPhysStats()->lap = v;
     f32 a = body->driven_wheel_speed;
-    GetPhysStats()->wheelSpeed = a;
+    GetPhysStats()->driven_wheel_speed = a;
     f32 b = GetCarBounceX(body);
-    GetPhysStats()->bounceX = b;
+    GetPhysStats()->bounce_x = b;
     f32 c = GetCarBounceZ(body);
-    GetPhysStats()->bounceZ = c;
+    GetPhysStats()->bounce_z = c;
 }
 
 u32 PlayerDriver::Flags(void) { return 0x20; }

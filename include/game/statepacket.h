@@ -29,11 +29,11 @@ struct CarStateOut {
 
 // What the player's driver reports each frame (playcar's PlayerDriver::Update), kept in the replay too.
 struct PhysStats {
-    s32 unk0;        // offset 0x0 (always 0)
-    s32 lap;         // offset 0x4
-    f32 wheelSpeed;  // offset 0x8 (driven wheels)
-    f32 bounceX;     // offset 0xC
-    f32 bounceZ;     // offset 0x10
+    s32 unk0;                // offset 0x0 (always 0)
+    s32 lap;                 // offset 0x4
+    f32 driven_wheel_speed;  // offset 0x8
+    f32 bounce_x;            // offset 0xC
+    f32 bounce_z;            // offset 0x10
 };
 
 // The physics state packet (phystask.cpp allocates it as "PhysMessage"; PackPhysicsState / PhysicsGetStatePacked hand it
