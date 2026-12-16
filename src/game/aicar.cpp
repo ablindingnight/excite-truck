@@ -1043,7 +1043,7 @@ static inline f32 InitialTargetDistance(AIDriver* driver, AITarget* target) {
     ahead = driver->line->params.minDist > ahead ? driver->line->params.minDist : ahead;
     return ahead;
 }
-// PROVISIONAL actual non-blending position/speed/lateral-offset query.
+// Samples line position, speed and lateral offset without a transition blend; helper boundaries unproven.
 
 static inline void QueryLinePositionSpeedAndOffset(LineFollower* follower, f32 ahead, V2* pos, f32* speed, f32* lateral_offset) {
     ILPos point;

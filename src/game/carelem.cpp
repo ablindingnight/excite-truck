@@ -51,8 +51,7 @@ void CarElem::Fetch(int car) {
 void CarElem::Clear(int car) { engine_torque = 0.0f; }
 
 // Evaluates the element curve at x (two quadratic pieces) scaled by k.
-// Inline boundary supported by MWCC register allocation: pasted plainly, x/k are numbered first (40 rows off);
-// retail needs them created after the curve temporaries (colwhy window scan; 28 helper-free forms miss).
+// This helper form is retained only for the match.
 // Original helper structure and name unconfirmed.
 inline void CarElem::ApplyCurve(f32 x, f32 k) {
     f32 t;

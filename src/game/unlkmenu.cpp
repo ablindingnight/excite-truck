@@ -117,7 +117,8 @@ public:
 
 extern "C" int UnlockMenuForward(int) { return AdvanceMenu(); }
 
-// Inline boundary supported by MWCC register allocation: capacity is created between the first item and caption operands (window 58.5..62.5); helper-free forms miss 14/16/120 rows.
+// Build the rating caption from the title buffer and its capacity.
+// This helper form is retained only for the match.
 // Original helper structure and name unconfirmed.
 static inline MenuItem MakeRatingLabel(const UnlockList& list) {
     const CaptionContext context(sizeof(list.title));

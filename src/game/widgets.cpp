@@ -273,8 +273,7 @@ int MakeWidgetToken(int x,int y);
 
 extern "C" {
 
-// Forward declarations of functions defined further down (all decompiled; they were empty placeholders
-// before 2026-11).
+// Initialize a widget resource from its kind, name and style options.
 void InitializeArtWidget(UIWidget*,int,const char*,int,int,int,bool);
 }
 

@@ -662,8 +662,8 @@ Shadow* AddTreeShadow(ValueNode* node, const V2* pos, f32 scale) {
     return s;
 }
 
-// Inline boundary supported by MWCC register allocation: the plain paste numbers ax/ay first
-// (26 rows off); retail needs them created where the matrix math starts (colwhy window scan).
+// Allocate and fill a shadow, then link it into its texture list.
+// This helper form is retained only for the match.
 // Original helper structure and name unconfirmed.
 Shadow* CreateShadowEntry(ValueNode* node, const ValMatrix* object_frame) {
     Shadow* shadow = &gTreeShadowList->data[gTreeShadowList->count++];

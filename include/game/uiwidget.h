@@ -101,7 +101,7 @@ public:
 };
 
 // Text label base of the "choice"/caption widgets (vtable lbl_8033FA28; abstract): draws Slot88()'s text with
-// Slot84()'s frame. Class and slot names unproven. The widgets still written as C call it by its linker names.
+// Slot84()'s frame. Class and slot names unproven; widgets call the native UILabel methods.
 class UILabel : public UIWidget {  /* Class name unproven */
 public:
     UILabel(int x, int y, int width, int style_id, int dx, int dy);  // fn_80219568
@@ -110,7 +110,7 @@ public:
     virtual void Draw(void);                // fn_80219660
     virtual int Slot84(void);                 // fn_80219658: frame
     virtual const char* Slot88(void) = 0;     // text
-    int textX, textY, background_depth, textStyle;   // 0x244 (widgets.cpp views: x, y, width, height)
+    int textX, textY, background_depth, textStyle;   // 0x244: text x/y offsets, background depth, style ID
 };
 
 // uiapi's key binding widget (lbl_8033D590): calls its mapped action when the key is pressed. Declared before UIImage

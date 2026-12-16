@@ -1801,7 +1801,7 @@ int gUICustomHandlerIndex;
 int gUISoundVoiceIndex;
 }
 
-// MenuState slots the hand-built tables reuse (referenced by their linker names).
+// Legacy MenuState linker-name declarations; native classes now provide the methods and vtables.
 extern "C" {
 void Draw__9MenuStateFv(void);
 void Exit__9MenuStateFv(void);
@@ -1817,5 +1817,4 @@ void Unk40__9MenuStateFv(void);
 void Update__9MenuStateFv(void);
 }
 
-// Virtual tables of the raw-offset handler/widget objects above (vptrs stored by hand), in .data order.
-// CLEANUP: become real classes once the slot functions are methods.
+// Handler and widget vtables are emitted from the native C++ classes.

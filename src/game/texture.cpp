@@ -866,7 +866,8 @@ void DestroyTextureCache(void) {
     gTextureCache = 0;
 }
 
-// Inline boundary supported by MWCC register allocation: l expansion v54 is inside window 41.5..63.5; five helper-free forms miss (68-71 rows).
+// Cancel the pending load for this texture and detach its discard references.
+// This helper form is retained only for the match.
 // Original helper structure and name unconfirmed.
 static inline void CancelMipLoads(TexCache* cache, s32 id, HeapBlock**& cursor) {
     for (MipLoad* load = cache->loads; load; load = load->next) {
@@ -1295,7 +1296,8 @@ static inline void RankVisibleTexture(int i) {
     }
 }
 
-// Inline boundary supported by MWCC register allocation: s expansion v68 is inside window 66.5..121.5; five helper-free forms miss (52-59 rows).
+// Try to discard one state-2 resident slot, stopping after the first candidate.
+// This helper form is retained only for the match.
 // Original helper structure and name unconfirmed.
 static inline void DiscardOneResident(TexCache* cache, HeapBlock**& cursor, int& ok) {
     for (MipSlot* slot = cache->resident; slot; slot = slot->next) {

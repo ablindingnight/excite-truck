@@ -2,9 +2,8 @@
 #define GAME_HUDTEXTELEM_H
 // The text element as the race modes use it (betarace, crushmaster and ringchal carried their own copies): the
 // layout's record, flat, with a member-wise copy. Retail's kept weak copy constructor (0x8014C920) is betarace's.
-// textelem.h declares the same record for ovlayout and the overlay units as a class derived from ElemBase; the
-// flat form loses the array constructor at 0x80146148. Adding the base emits extra constructors in betarace's
-// DrawHud. Keep the two definitions apart. Field names unproven.
+// textelem.h uses an ElemBase-derived TextElem; this flat form has different constructor emission.
+// Keep the definitions apart. The separate forms are retained only for the match. Field names unproven.
 #include "game/common.h"
 #include "game/v2.h"
 

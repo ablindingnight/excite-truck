@@ -1,7 +1,7 @@
 // Code 0x8020DE74-0x8020F3AC, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
 // CC0; file src/auto/text_8020DE74_.c), where its functions match exactly.
-// CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
-// before the PC port. Tricks are tagged MATCHING-AID.
+// The attribution above describes the imported starting point; this file now uses typed CarSound members.
+// Remaining helper and slot names are unproven.
 #include "game/physics.h"
 #include <string.h>
 #include "types.h"
@@ -21,7 +21,7 @@
 #include "game/mathutil.h"
 
 // Compiled as C++ (2026-11-03): the unit owns a ModuleTag, registered by its static initializer (the 8-byte
-// function after the code, formerly the separate split unk_8020F3AC). The functions keep C linkage.
+// function after the code, formerly the separate split unk_8020F3AC). Free exports retain C linkage; CarSound members use C++ linkage.
 
 extern "C" {
 

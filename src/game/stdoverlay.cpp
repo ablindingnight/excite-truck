@@ -291,7 +291,7 @@ inline void OverheatOverlay::Draw(int player, int unused) {
     } else {
         s->level = s->level - 2.0f * 0.016683351f;
     }
-    s->engine_heat = truck->engineHeat;  // heat rate
+    s->engine_heat = truck->engineHeat;  // current engine heat for the warning threshold
     layout = GetLayout();
     if (layout) {
         if (s->level > 0.01f) {

@@ -204,10 +204,8 @@ static inline f32 GroundAt(const s16* hint, f32 x, f32 y, f32 z) {
     return h;
 }
 
-/* Helper name unproven: the ground height averaged over four corners around a point that arrives BY VALUE. The caller
-   passes the components of its const local: x (offset 0 of an unreferenced local) is pasted by the inliner as a
-   converted read, which is generated before the 10.0 constant in the two sums; y and z get parameter objects.
-   This replaces the (f32)c.x casts and the y/z locals (FACTS 2026-11-17 12:06). */
+// Average ground height at the four corners 10 units from this point in x/z; helper name unproven.
+// This helper form is retained only for the match.
 static inline f32 GroundAvg(const s16* hint, f32 x, f32 y, f32 z) {
     f32 h0 = GroundAt(hint, x + 10.0f, y, z + 10.0f);
     f32 h1 = GroundAt(hint, x - 10.0f, y, z + 10.0f);

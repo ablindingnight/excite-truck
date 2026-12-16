@@ -1,6 +1,6 @@
 // AI catch-up (0x8013B7B4-0x8013BC90): reads catchup.val per league difficulty (begin_t, effect_t,
 // speed_factor, compare_car_pct), blends it by AI strength, and every eighth frame measures the gap
-// between the leader and the compared car to scale the AI's speed. Names are guesses apart from the keys.
+// between player zero and the selected comparison car to derive a speed factor. Names are guesses apart from the keys.
 // Talks to: aiskill, deity (positions), phystask, aidriver.
 #include <string.h>
 #include "game/common.h"
