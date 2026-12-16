@@ -76,7 +76,6 @@ void ResetRingSystem(void);
 void ShutdownRings(void);
 void ResetTrackMapMarker(s32 h);
 void SetXLItemOn(void* obj, u8 on);
-void StopGameSound(GameSound* sound);
 }
 
 extern "C" {

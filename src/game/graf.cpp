@@ -3,6 +3,7 @@
 // handlers ("Simple Model", "Sky", ...) created from a factory table, the parallax sky model and the
 // lightning flash overlay. Names are guesses apart from the strings.
 // Talks to: model, mlist, mrender, groundvis, res, efxman, world.
+#include "game/water.h"
 #include "game/common.h"
 #include "game/joint.h"
 #include "game/model.h"
@@ -98,7 +99,6 @@ void DrawShadowVolumePass(int a);
 void DrawManualFabric(void);
 void DrawRaceGroundMarkings(int a);
 void DrawTrackObjectEffects(int a);
-void ReflectWaterCamera(const ValMatrix* cam, f32 fov);
 
 void InitGroundVis(void);
 void ShutdownGroundVis(void);

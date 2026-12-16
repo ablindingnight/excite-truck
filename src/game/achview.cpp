@@ -1,6 +1,7 @@
 // Achievements viewer (0x80259148-0x8025C028): the trophy cabinet ("trophy", "cnt1".."cnt3",
 // "MenuDoAchievementsViewer: bad return value %d ...") with its camera orbit and trophy spin
 // helpers. Names are guesses apart from the strings.
+#include "game/modeinl.h"
 #include "game/mrender.h"
 #include "game/mem.h"
 #include "game/uiobjs.h"
@@ -634,7 +635,6 @@ extern f32 gTrophyAngle;     // trophy spin angle
 extern ValVec3 gTrophyViewDir;  // smoothed view direction
 
 extern "C" {
-f32 SquareFloat(f32 x);
 void NormalizeVec3(ValVec3* v);
 void CalculateVectorCrossProduct(ValVec3* out, const ValVec3* a, const ValVec3* b);
 inline void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
@@ -730,7 +730,6 @@ extern "C" {
 inline const Mat3* fn_8025B134(const Mat3* m);
 inline void CopyTrophyRotation(Mat3* d, const Mat3* s);
 inline f32 GetRangeMidpoint(f32* r);
-void SetScaleMtx33(Mat3* m, f32 x, f32 y, f32 z);
 ValVec3* GetLightDirection(void);
 void SetEnvMapActive(int on);
 void LoadEnvironmentMapTexture(void*);

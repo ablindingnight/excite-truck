@@ -2,6 +2,7 @@
 // keeps the active ground set, and walks the terrain quadtree to build per-frame visibility masks.
 // Names are guesses apart from the value keys and messages.
 // Talks to: gmat, xlobj, objplace, tree, faninfo, mrender.
+#include "game/water.h"
 #include "game/mem.h"
 #include <revolution/MTX/vec.h>
 #include <string.h>
@@ -96,8 +97,6 @@ void InitFanGround(void);
 void EndFanGround(void);
 void FillDefaultFanCells(void);
 void FanInfoSetVisibilityMasks(void);
-void InitWater(void);
-void FreeWaterSystems(void);
 void InitSky(void);
 void SkyUnload(void);
 void SkyDraw(void);

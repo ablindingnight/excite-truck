@@ -6,6 +6,7 @@
 // effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
+#include "game/water.h"
 #include "game/difficulty.h"
 #include "game/tunedash.h"
 #include "game/mem.h"
@@ -218,7 +219,6 @@ void EfxUpdateParticles(void);
 void DrawSkyAndTrack(const ValMatrix* cam, int a);
 void fn_80203EC0(void);
 void DrawOneSidedAnimObjects(void);
-void DrawWater(void);
 void DrawBoats(void);
 void DrawWorldTrees(void);
 void DrawGroundPlacers(void);

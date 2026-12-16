@@ -10,6 +10,11 @@ extern "C" {
 f32 GetWaterHeight(void);
 int HasWater(void);
 
+void DrawWater(void);
+void FreeWaterSystems(void);
+void InitWater(void);
+void ReflectWaterCamera(const ValMatrix* cam, f32 fov);
+
 #ifdef __cplusplus
 }
 #endif
