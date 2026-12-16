@@ -37,6 +37,11 @@ struct MeshStrip {
 };
 
 struct MeshBone {
+    void Swap(void) {
+        for (int i = 0; i < sizeof(w) / sizeof(w[0]); i++) {
+            SwapWord(&w[i]);
+        }
+    }
     u32 w[7];
 };
 
@@ -100,9 +105,7 @@ void FixMeshHeaders(MeshHeader* m, u32 base) {
     }
     for (lb = 0; lb < m->numBones; lb++) {
         bone = &m->bones[lb];
-        for (int i = 0; i < sizeof(bone->w) / sizeof(bone->w[0]); i++) {
-            SwapWord(&bone->w[i]);
-        }
+        bone->Swap();
     }
 }
 
