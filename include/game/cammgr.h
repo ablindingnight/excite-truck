@@ -47,4 +47,8 @@ void UpdateCamMode(CamRec* c, u8* own, int idx);
 }
 #endif
 
+extern "C" void SetForceCameraMovie(u8 v);
+
+extern "C" void SetFreezeRequested(u8 v);
+
 #endif

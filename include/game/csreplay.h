@@ -14,4 +14,6 @@ int IsReplayRecording(void);
 }
 #endif
 
+extern "C" void SetReplayRecording(u8 on);
+
 #endif

@@ -2,6 +2,7 @@
 // replays them by interpolation, and drives screenshot "movie" capture over a tick range. Names
 // are guesses apart from the messages and allocation tag.
 // Talks to: camframe, gx (screenshots), cammgr.
+#include "game/cammgr.h"
 #include "game/gx.h"
 #include "game/cammgr.h"
 #include "game/mem.h"
