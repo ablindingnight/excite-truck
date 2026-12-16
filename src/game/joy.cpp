@@ -3,6 +3,8 @@
 // Names are guesses.
 // Talks to: rjoy (Wii Remote), keybd (key queue), bg.
 #include "game/bg.h"
+
+struct JoyStatus;
 #include "game/keybd.h"
 #include <string.h>
 #include "game/common.h"
@@ -30,7 +32,6 @@ struct KeyMap {
 };
 
 extern "C" {
-void GetRemoteStatus(JoyStatus* status, int chan);
 
 void ShutdownWpadControllers(void);
 }

@@ -1,6 +1,8 @@
 #ifndef GAME_RJOY_H
 #define GAME_RJOY_H
 
+struct JoyStatus;
+
 struct KStatus;
 // rjoy.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
@@ -22,6 +24,7 @@ int HasNunchuk(s32 chan);
 void InitJoyButtonMap(s32* button_map);
 void InitializeWiiControllers(void);
 KStatus* GetRemoteKpadStatus(s32 chan);
+u8 GetRemoteStatus(JoyStatus* out, s32 chan);
 #ifdef __cplusplus
 }
 #endif
