@@ -7,6 +7,7 @@
 #include "game/mrender.h"
 #include "game/valmatrix_mul.h"
 #include "game/matrixutil.h"
+#include "game/mat3_inl.h"
 #include "game/heading.h"
 #include <stdlib.h>
 
@@ -521,9 +522,7 @@ void PlaceInterludeCar(CarPlace* placement, f32 line_offset, f32 yaw) {
     }
     f32 y = start_point ? start_point->dist : 0.0f;
     PlaceCarOnLine(placement, centerline, 0.0f, y + line_offset);
-    Mat3 r;
-    Mat3FromEuler(&r, RVec3(0.0f, yaw, 0.0f));
-    Mat3Mul(&placement->place.rot, &r, &placement->place.rot);
+    TurnEuler(&placement->place.rot, RVec3(0.0f, yaw, 0.0f));
 }
 
 void PlaceCarWithYaw(void* a, void* b, f32 ang) {
@@ -1033,9 +1032,7 @@ void debug_event(void) {
                     } else {
                         ValMatrix f;
                         f = car->block.place;
-                        Mat3 r;
-                        Mat3FromEuler(&r, RVec3(0.0f, tp->yaw, 0.0f));
-                        Mat3Mul(&f.rot, &r, &f.rot);
+                        TurnEuler(&f.rot, RVec3(0.0f, tp->yaw, 0.0f));
                         f32 ox = off.x;
                         f32 oy = off.y;
                         f.pos.x += f.rot.x.x * ox;
@@ -1305,7 +1302,7 @@ int ApplyInterludeCamera(CamView* view, int idx) {
     turn.z = gInterludePlayer.play.av.z * dt;
     Mat3 r;
     SetRotVec(&r, turn);
-    MultiplyMat3(&view->pose.rot, &r, &view->pose.rot);
+    Mat3Mul(&view->pose.rot, &r, &view->pose.rot);
     if (gInterludePlayer.play.target >= 0) {
         ValMatrix rel;
         rel = view->pose;
@@ -1328,7 +1325,7 @@ int ApplyInterludeCamera(CamView* view, int idx) {
             MulPose(&view->pose, &rel, &f);
         } else {
             view->pose.pos = f.pos;
-            MultiplyMat3(&view->pose.rot, &rel.rot, &f.rot);
+            Mat3Mul(&view->pose.rot, &rel.rot, &f.rot);
             AddRotated(&view->pose.pos, &rel.pos, &view->pose.rot);
         }
     }
@@ -1437,21 +1434,31 @@ void SetInterludeDestination(void) {
     SetInterludeTextInput(1);
 }
 
-static inline void InitCameraEvent(CamEvent* camera_event, ValMatrix* cur) {
+// out = pose a seen from pose b (panelvol's CalculateRelativeTransform, which turns its matrix over in place).
+// Name unproven.
+static inline void RelativePose(ValMatrix* out, const ValMatrix* a, const ValMatrix* b) {
+    Mat3 t = b->rot;
+    TransposeMat3(&t);
+    Mat3Mul(&out->rot, &a->rot, &t);
+    InverseTransformPoint(&out->pos, a->pos, b);
+}
+
+// Add camera: a move from the current editor camera to the destination one over the transition time,
+// stored as linear and angular velocities in the current camera's frame.
+void AddInterludeCameraEvent(void) {
+    gInterludeCamTransitionTime = atof(gInterludeInputLine);
+    CamEvent* camera_event = (CamEvent*)AddInterludeEvent();
+    camera_event->type = 1;
     camera_event->fov = gInterludeCameraFov;
-    camera_event->pos.x = cur->pos.x;
-    camera_event->pos.y = cur->pos.y;
-    camera_event->pos.z = cur->pos.z;
-    camera_event->rot = cur->rot;
+    camera_event->pos.x = gInterludeCameraStart.pos.x;
+    camera_event->pos.y = gInterludeCameraStart.pos.y;
+    camera_event->pos.z = gInterludeCameraStart.pos.z;
+    camera_event->rot = gInterludeCameraStart.rot;
     camera_event->end = camera_event->time + gInterludeCamTransitionTime;
     camera_event->accel = 1;
     if (gInterludeCamTransitionTime > 0.01f) {
-        Mat3 inv;
         ValMatrix rel;  // the destination pose in the current camera's frame (one 0x30 object in retail)
-        inv = cur->rot;
-        TransposeMat3(&inv);
-        Mat3Mul(&rel.rot, &gInterludeCameraEnd.rot, &inv);
-        InverseTransformPoint(&rel.pos, gInterludeCameraEnd.pos, cur);
+        RelativePose(&rel, &gInterludeCameraEnd, &gInterludeCameraStart);
         MtxToRotVec(rel.rot, &camera_event->av);
         f32 inv1 = 1.0f / gInterludeCamTransitionTime;
         camera_event->av.x *= inv1;
@@ -1469,15 +1476,6 @@ static inline void InitCameraEvent(CamEvent* camera_event, ValMatrix* cur) {
         camera_event->v.y = 0.0f;
         camera_event->v.z = 0.0f;
     }
-}
-
-// Add camera: a move from the current editor camera to the destination one over the transition time,
-// stored as linear and angular velocities in the current camera's frame.
-void AddInterludeCameraEvent(void) {
-    gInterludeCamTransitionTime = atof(gInterludeInputLine);
-    CamEvent* camera_event = (CamEvent*)AddInterludeEvent();
-    camera_event->type = 1;
-    InitCameraEvent(camera_event, &gInterludeCameraStart);
     sprintf(gInterludeStatusLine, "Camera added at %.2f seconds", camera_event->time);
     qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
     SetInterludeTextInput(0);
