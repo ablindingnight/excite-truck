@@ -39,12 +39,10 @@ namespace {
 
 static inline bool Retry(int& t, int n) { return t++ < n; }
 
-// Number of points in a root bag.
-static inline int RootCount(ValueNode* node) {
-    int lo = node->GetIntValue("min_elems");
-    lo = (lo * 2 - lo) / 10;
-    int hi = node->GetIntValue("max_elems");
-    hi = (hi * 2 - hi) / 10;
+// Number of points in a bag: the table gives tenths of a point per unit of area. A root bag has radius 1.
+static inline int ChildCount(ValueNode* node, int rad) {
+    int lo = rad * (rad * node->GetIntValue("min_elems")) / 10;
+    int hi = rad * (rad * node->GetIntValue("max_elems")) / 10;
     return RandomIntInRange(0, lo, hi + 1);
 }
 
@@ -72,7 +70,7 @@ inline void SkagBag::Scatter(SkagPoint* point, int j) {
     }
 
 inline SkagBag::SkagBag(ValueNode* node)
-        : DynamicSimpleArray<SkagPoint>(RootCount(node)) {
+        : DynamicSimpleArray<SkagPoint>(ChildCount(node, 1)) {
         int j = 0;
         if (j < cap)
         for (; j < cap; j++) {
@@ -263,12 +261,6 @@ void LoadSkagBags(void) {
 SkagBag* GetRandomSkagBag(const DynamicSimpleArray<SkagBag*>* v) { return v->data[RandomIntInRange(0, 0, v->count)]; }
 
 }  // extern "C"
-
-static inline int ChildCount(ValueNode* node, int rad) {
-    int lo = rad * (rad * node->GetIntValue("min_elems")) / 10;
-    int hi = rad * (rad * node->GetIntValue("max_elems")) / 10;
-    return RandomIntInRange(0, lo, hi + 1);
-}
 
 SkagBag::SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used)
     : DynamicSimpleArray<SkagPoint>(ChildCount(node, rad)) {
