@@ -2,6 +2,7 @@
 // confirmation dialog and the "missing controller" popup, drawn from esclyt.val. "escape:" in its
 // debug message suggests escape.cpp; function names are guesses.
 // Talks to: gameloop, overlay, ovlayout, dashhelper, locale, mixer.
+#include "game/overlay.h"
 #include "game/common.h"
 #include "game/layoutart.h"
 #include "game/tutorial.h"
@@ -34,7 +35,6 @@ void PlayNextSound(void);
 void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);
 void FlushDashDrawing(void);
 }  // extern "C"
-int PlayerOverlayAllowsEscapeMenu(int);
 extern "C" {
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
 void SetPrimaryOnlyFlag(void);

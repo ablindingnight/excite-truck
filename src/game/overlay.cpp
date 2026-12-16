@@ -8,6 +8,7 @@
 // CodeWarrior emits an inline function right after the first function that references it (in
 // reverse order of first reference), and defers the rest to the end of the unit; the order of the
 // definitions below follows from that.
+#include "game/overlay.h"
 #include "game/amaster.h"
 #include "game/loading.h"
 #include "game/interlude.h"
@@ -956,7 +957,6 @@ void KioskDeadDriverOverlay::Draw(void) {
     }
 }
 
-void ResetRaceOverlays(void);
 
 void InitRaceOverlays(void) {
     LoadTipsSequence();
@@ -1120,7 +1120,6 @@ int IsReplayChosen(void) { return gResultsChoice.active && gResultsChoice.restar
 
 int IsRetryChosen(void) { return gResultsChoice.active && gResultsChoice.retry; }
 
-int SendOverlayKey(int player, u32 type, int key);
 
 int HandleRaceOverlayKey(int key) {
     if (LoadingHandleKey(key)) {

@@ -3,6 +3,7 @@
 // movie tool. Names come from the "Replay:" / "replay:" strings; function names are guesses.
 // Replays re-run the physics (RestartPhysics) on the recorded input (playcar's Recorder).
 // Talks to: gameloop (caller), physics, playcar, world, cscript, blimpcam.
+#include "game/overlay.h"
 #include "game/cscript.h"
 #include "game/csreplay.h"
 #include <stdio.h>
@@ -64,9 +65,6 @@ void fn_801E882C(void);
 void PlayNextSound(void);
 }
 void DrawFade2(f32 t);
-void ResetOverlaysForReplay(void);
-void DrawReplayResultsMenu(int selection);
-void DrawReplayOverlay(int unk);
 
 struct ActionPrompt {
     s32 action;         // offset 0x0

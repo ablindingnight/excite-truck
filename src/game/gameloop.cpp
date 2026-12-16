@@ -6,6 +6,7 @@
 // draws it. The 25-entry screen-mode table (gGameModeTable, SetGameMode) is unrelated to the GameMode
 // race-rules class.
 // Talks to: world, physics, overlay, escape, awards, cammgr, voldash, tedash and the other debug dashes.
+#include "game/overlay.h"
 #include "game/trackmusic.h"
 #include "game/terrpick.h"
 #include "game/amaster.h"
@@ -136,13 +137,6 @@ void FlushDashDrawing(void);
 // overlay.cpp / escape.cpp / replay.cpp / raceload.cpp (C++ linkage; this part of the file sits in an extern "C" block)
 extern "C++" {
 void CheckRaceWeather(void);
-void ResetRaceOverlays(void);
-int PlayerOverlayAllowsEscapeMenu(int player);
-int SendOverlayKey(int player, u32 type, int key);
-void InitRaceOverlays(void);
-void ShutdownRaceOverlays(void);
-int IsRetryChosen(void);
-int IsReplayChosen(void);
 void ReplayRun(void);
 int TakeRestartRequest(void);
 int TakeReplayRequest(void);
@@ -186,9 +180,6 @@ void OvEditModeEnter(void);
 void OvEditModeLeave(void);
 }
 
-void DrawRaceOverlay(void);
-int HandleRaceOverlayKey(int key);
-void DrawClearDashMode(void);
 
 void fn_8000AC98(void);
 int fn_8000AC9C(int key);
