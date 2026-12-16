@@ -3316,7 +3316,7 @@ inline void BetaMaster::DrawPlayerClosure(int view) {
 inline int BetaMaster::DrawTimesPage(void) const { return 1; }
 
 extern "C" {
-s32 GetCurrentGradeThreshold(void);  // stars needed
+                 
 }  // extern "C"
 TextElem* GetLapBody(int);
 TextElem* GetLapBody1(int);

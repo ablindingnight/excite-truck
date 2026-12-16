@@ -70,8 +70,6 @@ void BeginRaceCarStates(RaceSetup* rs, DAVMap* dav, int a, int b);
 void EndRaceCarStates(RaceSetup* rs, DAVMap* dav);
 void FinishLoadingScreen(void);
 void UIBegin(void);
-int HasPushedMovie(void);
-void ReplaceWithSingleMovie(void);
 void ReloadTocLibrary(void);
 int GetRollCallPlayerCount(void);
 void ResetRollCall(void);

@@ -25,14 +25,13 @@
 #include "game/raceopts.h"
 #include "game/gamedb.h"
 #include "game/springcar.h"
+#include "game/gradesched.h"
 
 extern "C" {
 void CreateProxer(s32 count);
 void CalculateCatchupValues(s32 count);
 void OnAiGridSetup(int n);
 void AiObstaclesBeginRace(void);
-void LoadGradeSchedule(void);
-void EndGradeSchedule(void);
 void FreeAiObstacles(void);
 void OnAiRaceDataFreed(void);
 void ClearAiSkillActive(void);

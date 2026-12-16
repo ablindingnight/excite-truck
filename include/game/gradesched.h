@@ -15,4 +15,16 @@ int GetGradeScoreThreshold(int grade);
 }
 #endif
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+int GetCurrentGradeThreshold(void);
+int GetNeededGrade(void);
+void EndGradeSchedule(void);
+void LoadGradeSchedule(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

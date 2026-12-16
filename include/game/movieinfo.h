@@ -16,9 +16,16 @@ int PopSingleMovie(void);
 }
 #endif
 
+#ifdef __cplusplus
+extern "C" {
+#endif
 
-
-
-
+int HasPushedMovie(void);
+void ReplaceWithSingleMovie(void);
+int PopMovie(void);
+int PushMovie(const char* name);
+#ifdef __cplusplus
+}
+#endif
 
 #endif

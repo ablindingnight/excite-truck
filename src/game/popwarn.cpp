@@ -80,7 +80,6 @@ s32 GetControlGroup(u8* p);
 f32 GetUIFrameTime(void);
 void PlayUISound(int sound_index);
 void UIMoveGroup(int i, int dx, int dy);
-void ReplaceWithSingleMovie(void);
 void DisplayThankYouScreen(void);
 gArtSet* gArtGet(const char* art);
 }

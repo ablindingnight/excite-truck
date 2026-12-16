@@ -114,7 +114,6 @@ int GetPassingGrade(void) {
     return 2;
 }
 
-int GetNeededGrade(void);
 
 int GetCurrentGradeThreshold(void) { return GetGradeScoreThreshold(GetNeededGrade()); }
 

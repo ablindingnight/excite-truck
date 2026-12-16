@@ -7,6 +7,7 @@
 // (Window, Widget, MenuState) before the PC port. Tricks are tagged MATCHING-AID.
 #include "game/bink.h"
 #include "game/gx.h"
+#include "game/movieinfo.h"
 
 // Address-only name kept private until the function has a proven role.
 extern "C" void fn_802D08C4(int);
@@ -1264,7 +1265,6 @@ extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
     return result;
 }
 
-extern "C" s32 HasPushedMovie(void);
 // Plays a movie inside the playvid layout (skipped while a movie cannot play).
 extern "C" void UIPlayVideo(const char* movie) {
     if (HasPushedMovie() == 0) {

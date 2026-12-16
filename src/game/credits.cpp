@@ -24,6 +24,7 @@
 #include "game/menustate.h"
 #include "game/mathutil.h"
 #include <math.h>
+#include "game/movieinfo.h"
 
 
 
@@ -196,8 +197,6 @@ inline CreditFontGroupFields::CreditFontGroupFields(const CreditTextDescFields& 
 extern "C" {
 
 // Imported calls only; no reconstruction in the held AX/SPU range.
-int PushMovie(const char*);
-int PopMovie(void);
 extern const char* gCreditsMovie;
 
 }

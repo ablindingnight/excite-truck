@@ -42,9 +42,9 @@
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 #include "game/clamp01.h"
+#include "game/gradesched.h"
 
 extern "C" {
-int GetNeededGrade(void);
 extern f32 __float_max[];  // FLT_MAX (MSL)
 }
 
