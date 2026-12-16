@@ -24,6 +24,8 @@ extern "C" void QueueKey(int key);
 extern "C" {
 #endif
 int GetLastKeyChannel(void);
+int MatchKeySequence(const u16* seq);
+int ScanCodeToKey(int);
 #ifdef __cplusplus
 }
 #endif

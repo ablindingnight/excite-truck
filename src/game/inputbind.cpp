@@ -43,7 +43,6 @@ struct NamePair {
 };
 
 extern "C" {
-u8 ScanCodeToKey(int key);
 int ReadBindingJoyStatus(JoyStatus* out, int chan);
 }
 

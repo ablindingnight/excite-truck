@@ -74,7 +74,7 @@ int IsCareerPathDone(int i);
 void UIEnableGroup(int group);
 s32 UIGetMenuIndex(void);
 int AreFirstTwoControllersConnected(void);
-int MatchKeySequence(u16* keys);
+extern "C" int MatchKeySequence(const u16* seq);
 void fn_8020C918(int a);
 s32 GetControlGroup(u8* p);
 f32 GetUIFrameTime(void);

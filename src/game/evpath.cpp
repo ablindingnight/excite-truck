@@ -439,7 +439,7 @@ void ShowCareerDifficultyUnlockMessage(int difficulty) {
 
 s32 gEvPathTrackMapEvent = -1;  // the browsed event's id (trackmap), -1 for none
 
-int MatchKeySequence(u16* keys);
+extern "C" int MatchKeySequence(const u16* seq);
 
 // Key sequences on the path screens (left/right twice; left, left, right, right). Unused.
 static inline int TapLeftRight(void) {

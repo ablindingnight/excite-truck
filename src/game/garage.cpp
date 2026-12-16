@@ -80,7 +80,7 @@ struct GarageFlags {
 
 extern "C" {
 void PollFrontEndSelectionMenu(u8* p);
-int GetButtonState(u32 ch, int feature);
+extern "C" int GetButtonState(int chan, int button);
 f32 GetWidgetWindowFade(void);  // menu fade-in (0..1)
 }
 

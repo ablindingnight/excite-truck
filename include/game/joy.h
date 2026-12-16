@@ -33,6 +33,7 @@ int ReadJoyStatus(JoyStatus* out, int chan);
 void SetInputChannel(s32 chan);
 void UpdateMenuJoyPads(void);
 
+int GetButtonState(int chan, int button);
 #ifdef __cplusplus
 }
 #endif
