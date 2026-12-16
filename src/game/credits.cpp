@@ -27,6 +27,7 @@ void* operator new[](unsigned long,const char*);
 
 
 class CreditsFade;
+class CreditBackgroundFields;
 class CreditsKeyEnabler;
 
 
@@ -43,7 +44,7 @@ extern f32 gCreditsHoldTime;
 // Unsized address view reproduces original absolute access to the known 4-byte object.
 
 extern CreditsFade* gCreditsFade;
-extern void* gCreditBackground;
+extern CreditBackgroundFields* gCreditBackground;
 extern CreditsKeyEnabler* gCreditsKeyEnabler;
 extern u8 gCreditsSkippable;
 
@@ -51,8 +52,8 @@ int GetSpecialUiAnimeState(const char*);
 int CanSkipCredits(void);
 
 void SetCreditItemType(CreditItemFields* self, int kind);
-void* GetCreditsFade(void);
-void* GetCreditBackground(void);
+CreditsFade* GetCreditsFade(void);
+CreditBackgroundFields* GetCreditBackground(void);
 void SetupCreditAnimeItem(CreditItemFields* self);
 void SetupCreditBackgroundItem(CreditItemFields* self);
 void SetupCreditFadeItem(CreditItemFields* self);
@@ -76,7 +77,7 @@ void FadeOutCredits(void);
 // The actual startup stores identify a 20-byte sentinel, rather than 24.
 FixedSimpleArray<MenuState*, 50> gCreditStates;
 CreditsFade* gCreditsFade;
-void* gCreditBackground;
+CreditBackgroundFields* gCreditBackground;
 CreditsKeyEnabler* gCreditsKeyEnabler;
 u8 gCreditsSkippable;
 
@@ -389,7 +390,7 @@ CreditsFade::CreditsFade(void) { gCreditsFade = this; }
 
 CreditsFade::~CreditsFade(void) { gCreditsFade = 0; }
 
-extern "C" void* GetCreditsFade(void) { return gCreditsFade; }
+extern "C" CreditsFade* GetCreditsFade(void) { return gCreditsFade; }
 
 extern "C" f32 GetCreditsTextElapsedTime(void) {
     if (IsCreditsTextDelayOver()) return gCreditsFade->result;
@@ -423,16 +424,16 @@ CreditBackgroundFields::CreditBackgroundFields():fire(gCreditsFire),smoke(gCredi
 inline CreditFontGroupFields::~CreditFontGroupFields(){if(resource){gArtForget(resource);resource=0;}}
 CreditBackgroundFields::~CreditBackgroundFields(){gCreditBackground=0;}
 
-extern "C" void* GetCreditBackground(void) { return gCreditBackground; }
+extern "C" CreditBackgroundFields* GetCreditBackground(void) { return gCreditBackground; }
 
 extern "C" void SpawnCreditsFire(f32 x,f32 y) {
     if((f32)__fabs((f64)GetUIFrameTime())<=__float_epsilon[0])return;
     f32 screenX,screenY;
     CalculateScreenPosition(&screenX,&screenY,(int)x,(int)y);
     screenX+=x-(f32)(int)x;screenY-=y-(f32)(int)y;
-    CreditBackgroundFields* self=(CreditBackgroundFields*)gCreditBackground;
+    CreditBackgroundFields* self=gCreditBackground;
     ValPoint firePosition={screenX,screenY};self->fire.Spawn(firePosition);
-    self=(CreditBackgroundFields*)gCreditBackground;
+    self=gCreditBackground;
     ValPoint smokePosition={screenX,(5.0f)+screenY};self->smoke.Spawn(smokePosition);
 }
 
