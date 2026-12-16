@@ -245,7 +245,7 @@ static inline f32 SplinePD(const f32* p, int stride, f32 t, f32* deriv) {
     f32 d, t2, t3, p3, p2, p1, p0, k, m1, m2, c3, c2;
     k = 0.5f;
     p2 = p[stride * 2]; p0 = p[0]; p1 = p[stride]; p3 = p[stride * 3];
-    d = p2 - p1;
+    d = HeightCoefficientDifference(p2, p1);
     t2 = Sq(t);
     t3 = HeightPowerBasis(t, t2);
     m1 = k * (p2 - p0);
@@ -261,25 +261,6 @@ static inline f32 SplinePD(const f32* p, int stride, f32 t, f32* deriv) {
 }
 
 
-
-// PROVISIONAL: complete signed X/Z normal query; name/API unproven.
-static inline f32 HeightNormalXZ(const f32* p, int stride, f32 t, const f32& zSlope, f32& normalZ) {
-    f32 d, t2, t3, p3, p2, p1, p0, k, m1, m2, c3, c2;
-    k = 0.5f;
-    p2 = p[stride * 2]; p0 = p[0]; p1 = p[stride]; p3 = p[stride * 3];
-    d = p2 - p1;
-    t2 = t * t;
-    t3 = t2 * t;
-    m1 = k * (p2 - p0);
-    m2 = k * (p3 - p1);
-    f32 tangentSum = m1 + m2;
-    f32 twiceChord = 2.0f * d;
-    c3 = HeightCoefficientDifference(tangentSum, twiceChord);
-    c2 = 3.0f * d - 2.0f * m1 - m2;
-    f32 negativeZ = -zSlope;
-    normalZ = negativeZ;
-    return -(p1 + (m1 * t + (c3 * t3 + c2 * t2)));
-}
 
 // PROVISIONAL indexed float grid read; same-unit TileH accessor donor.
 
@@ -310,12 +291,8 @@ f32 EvalSplineHeightNormal(const f32 g[4][4], ValVec3* normal, f32 fx, f32 fz) {
     }
     f32 dz;
     f32 h = SplinePD(col, 1, fz, &dz);
-    f32 n_z;
     ValVec3 n;
-    f32 n_x = HeightNormalXZ(dcol, 1, fz, dz, n_z);
-    n.y = 1.0f / gTrackGround->scaleX;
-    n.z = n_z;
-    n.x = n_x;
+    n.Set(-SplinePD(dcol, 1, fz, 0), 1.0f / gTrackGround->scaleX, -dz);
     PSVECNormalize(&n, &n);
     *normal = n;
     return h;
