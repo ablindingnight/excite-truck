@@ -6,6 +6,7 @@
 // Types include PCAR, ACAR, TRLR, STAT, BALL and OBST. UpdatePhysicsTick is the tick; PackPhysicsState
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
+#include "game/aidriver.h"
 #include "game/carbody.h"
 #include "game/updlist.h"
 #include "game/carelem.h"
@@ -167,14 +168,12 @@ void ResetMasterState(void);
 void ResetCollisionSounds(void);
 void ClearJumpCamStates(void);
 void ResetTreeHits(void);
-void ResetRaceAi(void);
 void ResetDeity(void);
 void ResetRecordManagers(void);
 void EnableTrackCollision(void);
 void ResetDeityRace(void);
 void fn_80265D60(void);
 void InitializeDamageSlots(void);
-void ActivateAiCars(void);
 void ResetAwardsForRace(void);
 void StopActionSequencesAndRumble(void);
 void ResetRaceMusic(void);

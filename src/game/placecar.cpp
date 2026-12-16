@@ -3,6 +3,7 @@
 // heading - by sampling the ground under three points around the car to get its up vector and building
 // its basis from that. Names are guesses apart from the message.
 // Talks to: idealline, ground, amaster, league, deity.
+#include "game/aidriver.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/aiwidth.h"
@@ -38,7 +39,6 @@ struct GroundInfo {
 extern "C" {
 ILPos GetILPosAtDistance(const LineFollower* follower, f32 distance);
 int GetCarStartSlot(int car);
-f32 GetAiPitSpeed(void);
 int SnapToGroundWithHint(s16* h, const V3* pos);
 int GetGroundAt(s16* h, V3* pos, V3* normal, GroundInfo* info);
 int HandleCarRespawn(Respawn* r, int car, int mode);

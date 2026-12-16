@@ -46,7 +46,6 @@
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
 
 extern "C" {
-char* GetCarNumberString(int car, char* out);
 void SetAISpeedFactor(s32 car, f32 speed_factor);
 struct SkillEntry;
 SkillEntry* GetSkillEntry(int i);
@@ -873,7 +872,6 @@ f32 PingPongSmoothStep(f32 a, f32 b, f32 p, f32 x) {
 
 
 extern "C" {
-f32 GetAiPitSpeed(void);
 f32 GetGreenFlagTime(void);
 class LineFollower;
 void SampleIdealLineAhead(LineFollower* f, f32 dist, V2* outPos, V2* outDir, f32* outSpeed, ILPos* outIl);

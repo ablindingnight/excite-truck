@@ -6,6 +6,7 @@
 // cameras, dispatches on the camera modes, adds shake and rumble, writes pose and FOV into the state
 // packet and sets the sound listener.
 // Talks to: phystask (packet), camstate, camfov, physcam, namedcam, cscript, mixer.
+#include "game/aidriver.h"
 #include "game/interlude.h"
 #include "game/vidsetup.h"
 #include "game/raceopts.h"
@@ -55,7 +56,7 @@ class CenterLine;
 #include "game/ilpos.h"
 
 extern "C" {
-f32 GetGridStartLongitude(f32 dist);  // Start longitude on the ideal line; a negative argument selects the default lead time.
+  // Start longitude on the ideal line; a negative argument selects the default lead time.
 void BuildFixedCameraFrame(ValMatrix* rec, const IdealPoint* seg, f32 t, f32 k);
 }
 
