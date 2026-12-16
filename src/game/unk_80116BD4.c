@@ -520,7 +520,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     *p->reader_thread_time_history = 0;
     if (fromMemory) {
         p->audioMaxSize = (u32 *)((u8 *)name + 0x2C);
-        p->audioFlags = (BinkAudioFlags8011 *)((u8 *)name + p->numAudio * 4 + 0x2C);
+        p->audioFlags = (u32 *)((u8 *)name + p->numAudio * 4 + 0x2C);
         p->audioIds = (s32 *)((u8 *)name + p->numAudio * 8 + 0x2C);
         p->setIndex = (s32 *)((u8 *)name + p->numAudio * 12 + 0x2C);
     } else {
@@ -644,22 +644,16 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     gBinkSoundTrackIds[0] = 0;
     for (track = 0; track < p->numTracks;) {
         StreamTrack *t;
-        BinkAudioFlags8011 af;
-        /* MATCHING-AID: at the first place that copies a whole flags word, the track id is written through a cast of
-           its own address. That emits no code but makes the id a real value numbered below the audioFlags
-           load, as in retail (trackIds in r4, audioFlags in r3). The original form is unproven. */
-        s32 idx;
         p->tracks[track].ringStart = 0;
-#define AF (p->audioFlags[p->trackIds[track]])
-        *(s32 *)&idx = p->trackIds[track];
-        af = p->audioFlags[idx];
-        if ((af.valid || af.dct) && gBinkSoundTrackOpen != 0) {
-            u32 rate = af.rate;
+        if ((AUDIO_VALID(p->audioFlags[p->trackIds[track]]) || AUDIO_DCT(p->audioFlags[p->trackIds[track]])) &&
+            gBinkSoundTrackOpen != 0) {
+            u32 rate = AUDIO_RATE(p->audioFlags[p->trackIds[track]]);
             if (local.fpsNum != 0 && local.fpsDen != 0) {
                 rate = (s32)((f64)(s32)local.rateDen * ((f64)(s32)rate * (f64)(s32)local.fpsNum) /
                              ((f64)(s32)local.fpsDen * (f64)(s32)local.rateNum));
             }
-            if (((BinkSoundOpen8011)gBinkSoundTrackOpen)(&p->tracks[track], rate, af.is16 * 8 + 8, af.stereo + 1, p->flags, p)) {
+            if (((BinkSoundOpen8011)gBinkSoundTrackOpen)(&p->tracks[track], rate, AUDIO_16BIT(p->audioFlags[p->trackIds[track]]) * 8 + 8,
+                                                         AUDIO_STEREO(p->audioFlags[p->trackIds[track]]) + 1, p->flags, p)) {
                 s32 latency;
                 if (p->tracks[track].blockMask == 0) {
                     p->tracks[track].blockMask = -1;
@@ -674,24 +668,17 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
                     if (latency < 0) {
                         latency = 0;
                     }
-                    t->eightBit = AF.is16 * 8 + 8 == 8;
+                    t->eightBit = AUDIO_16BIT(p->audioFlags[p->trackIds[track]]) * 8 + 8 == 8;
                     p->tracks[track].ringEnd = p->tracks[track].ringStart + p->tracks[track].ringSize;
                     p->tracks[track].writePtr = p->tracks[track].ringStart;
                     p->tracks[track].readPtr = p->tracks[track].ringStart;
-                    p->tracks[track].fillTarget = mult64anddiv(rate * (AF.stereo + 1) * 2, latency, 1000) & ~3;
+                    p->tracks[track].fillTarget = mult64anddiv(rate * (AUDIO_STEREO(p->audioFlags[p->trackIds[track]]) + 1) * 2, latency, 1000) & ~3;
                     if (p->tracks[track].fillTarget > p->tracks[track].ringSize) {
                         p->tracks[track].fillTarget = p->tracks[track].ringSize;
                     }
-                    {
-                        BinkAudioFlags8011 f;
-                        int dct = 0;
-                        idx = p->trackIds[track];
-                        f = p->audioFlags[idx];
-                        if (!f.valid && f.dct) {
-                            dct = 1;
-                        }
-                        p->tracks[track].handle = (s32)BinkAudioDecompressOpen(f.rate, f.stereo + 1, dct);
-                    }
+                    p->tracks[track].handle = (s32)BinkAudioDecompressOpen(
+                        AUDIO_RATE(p->audioFlags[p->trackIds[track]]), AUDIO_STEREO(p->audioFlags[p->trackIds[track]]) + 1,
+                        !AUDIO_VALID(p->audioFlags[p->trackIds[track]]) && AUDIO_DCT(p->audioFlags[p->trackIds[track]]));
                     if (p->tracks[track].handle == 0) {
                         p->tracks[track].Close(&p->tracks[track]);
                         p->tracks[track].ringStart = 0;
@@ -702,7 +689,6 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
                 }
             }
         }
-#undef AF
         if (p->tracks[track].gain == 0) {
             p->tracks[track].gain = 0x10000;
         }

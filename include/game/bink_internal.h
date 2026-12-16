@@ -179,15 +179,12 @@ typedef struct StreamTrack {
 } StreamTrack;
 #define STREAM_TRACKS(p) (*(StreamTrack **)((u8 *)(p) + 0x2F0))
 
-// Per-track audio description in the Bink header.
-typedef struct BinkAudioFlags8011 {
-    u32 valid : 1;
-    u32 is16 : 1;
-    u32 stereo : 1;
-    u32 dct : 1;   // DCT codec (else RDFT)
-    u32 pad : 12;
-    u32 rate : 16;
-} BinkAudioFlags8011;
+// An audio track's type word in the Bink header (StreamPlayer::audioFlags). Macro names unproven.
+#define AUDIO_VALID(type) ((type) >> 31)
+#define AUDIO_16BIT(type) (((type) >> 30) & 1)
+#define AUDIO_STEREO(type) (((type) >> 29) & 1)
+#define AUDIO_DCT(type) (((type) >> 28) & 1)  // DCT codec (else RDFT)
+#define AUDIO_RATE(type) ((type) & 0xFFFF)
 
 // A streamed music/voice player (0x388 bytes). Only the fields named here are understood.
 typedef struct StreamPlayer {
@@ -246,7 +243,7 @@ typedef struct StreamPlayer {
     u32 height2;                        // 0x240
     s32 *trackIds;                      // 0x244  audio track number of each track
     u32 *audioMaxSize;                  // 0x248  per audio track
-    struct BinkAudioFlags8011 *audioFlags;  // 0x24C
+    u32 *audioFlags;  // 0x24C
     s32 *audioIds;                      // 0x250
     u8 pad254[0x258 - 0x254];
     s32 decoded_frame_count;                         // 0x258  frames decoded
