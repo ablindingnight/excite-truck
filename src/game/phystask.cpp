@@ -841,9 +841,9 @@ s32 GetPhysViewCount(void) { return gPhysViewCount; }
 void SwapCarControllers(int a, int b) {
     s32 ma;
     s32 mb;
-    Controller* xa;
+    IDriver* xa;
     int i;
-    Controller* xb;
+    IDriver* xb;
     s32* slot;
     SpringCar* race_car;
     SpringCar* rb;

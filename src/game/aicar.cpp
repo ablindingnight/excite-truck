@@ -183,7 +183,7 @@ AIVec lbl_80434A10;
 // line-switch blends and the steering scale. Name unproven.
 static inline f32 AiRamp(f32 v, f32 lo, f32 range) { return (v - lo) / range; }
 
-#include "game/idriver.h"
+#include "game/idriver_inl.h"
 
 /* Class name unproven */
 // A driver that keeps itself in gAiDriverList: its out-of-line destructor (retail fn_80198DD0) unregisters it, which
@@ -323,7 +323,7 @@ void TransformPointToLocalXZ(V2* out, const V2* in, const ValMatrix* frame) {
 
 void ToAiCarLocalXZ(AIDriver* driver, V2* v) { TransformPointToLocalXZ(v, v, &driver->body->world); }
 
-void AIDriver::OnImpulse(const RVec3* pt, RVec3* imp, int a, u8* other) {
+void AIDriver::OnImpulse(const RVec3* pt, const RVec3* imp, int a, u8* other) {
     int isCar = 0;
     if (other && ((RigidBody*)other)->type == 'PCAR') {
         isCar = 1;
@@ -368,8 +368,7 @@ void AIDriver::OnPlaced(void) {
     wander.t0 = gPhysicsTime;
 }
 
-
-void AIDriver::OnHit(const RVec3* dir, RVec3* b, int kind, u8* other) {
+void AIDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {
     if (other) {
         RigidBody* other_body = (RigidBody*)other;
         if (other_body->type == 'PCAR') {

@@ -17,6 +17,7 @@
 #include "game/collvol.h"
 #include "game/rigid.h"
 #include "game/springcar.h"
+#include "game/idriver.h"
 #include "game/deity.h"
 #include "game/idealline.h"
 #include "game/centerline.h"
@@ -41,8 +42,7 @@ extern u8 gSpringCarLiftEnabled;
 
 static f32 PlaneDist(const RVec3* n, const RVec3* p, const RVec3* o);
 
-
-SpringCar::SpringCar(Controller* controller) { ctl = controller; }
+SpringCar::SpringCar(IDriver* controller) { ctl = controller; }
 
 void SpringCar::Init(BodyDesc* desc) {
     CarBody::Init(desc);
@@ -51,25 +51,25 @@ void SpringCar::Init(BodyDesc* desc) {
     dead = 0;
     lost = 0;
     ctl->Init(this, desc);
-    ctl->Reset();
+    ctl->Connect();
     lift.Reset();
     lifting = 0;
 }
 
-void SpringCar::SetController(Controller* controller) {
+void SpringCar::SetController(IDriver* controller) {
     if (ctl) {
-        ctl->Detach();
+        ctl->Stop();
     }
     ctl = controller;
     if (controller) {
-        controller->Attach(this);
-        ctl->Reset();
+        controller->SetCar(this);
+        ctl->Connect();
     }
 }
 
 SpringCar::~SpringCar(void) {
     SpringCarDestroy(this);
-    ctl->Detach();
+    ctl->Stop();
     delete ctl;
     ctl = 0;
 }
@@ -115,8 +115,8 @@ void SpringCar::Reset(void) {
     CarBody::Reset();
     ClearWalls();
     lift.Reset();
-    ctl->Detach();
-    ctl->Reset();
+    ctl->Stop();
+    ctl->Connect();
     lost = 0;
     dead = 0;
 }
@@ -271,7 +271,7 @@ void SpringCar::HitWall(WallObj* w) {
 
 void SpringCar::OnHit(const RVec3* applied_force, const RVec3* contact_point, int kind, void* c) {
     CarBody::OnHit(applied_force, contact_point, kind, c);
-    ctl->OnHit(applied_force, contact_point, kind, (int)c);
+    ctl->OnHit(applied_force, contact_point, kind, (u8*)c);
     if (kind == 0x6D) {
         lift.Reset();
     }
@@ -279,7 +279,7 @@ void SpringCar::OnHit(const RVec3* applied_force, const RVec3* contact_point, in
 
 void SpringCar::OnImpulse(const RVec3* impulse, const RVec3* contact_point, int kind, void* c, void* by) {
     CarBody::OnImpulse(impulse, contact_point, kind, c, by);
-    ctl->OnImpulse(impulse, contact_point, kind, (int)c);
+    ctl->OnImpulse(impulse, contact_point, kind, (u8*)c);
     if (kind == 0x6D) {
         lift.Reset();
     }
@@ -300,13 +300,13 @@ void SpringCar::SetState(const CarPlace* body_state) {
     }
 }
 
-s32 SpringCar::GetPacketSize(const RPacket* packet) { return ctl->GetPacketSize((u8*)packet + 0x44) + 0x44; }
+s32 SpringCar::GetPacketSize(const RPacket* packet) { return ctl->GetPacketSize((const u8*)packet + 0x44) + 0x44; }
 
 void SpringCar::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb) {
     s32 x, y;
     int x2, y2;
     CarBody::ApplyPackets(a, b, t, &x, &y);
-    ctl->ApplyPackets(t, (int)a + x, (int)b + y, &x2, &y2);
+    ctl->ApplyPackets((const u8*)a + x, (const u8*)b + y, t, &x2, &y2);
     *na = x + x2;
     *nb = y + y2;
 }

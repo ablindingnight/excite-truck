@@ -62,8 +62,8 @@ public:
     virtual void Connect(void);
     virtual void Stop(void);
     virtual void Reset(void);
-    virtual void OnHit(const RVec3* dir, RVec3* b, int kind, u8* other);
-    virtual void OnImpulse(const RVec3* pt, RVec3* imp, int a, u8* other);
+    virtual void OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other);
+    virtual void OnImpulse(const RVec3* pt, const RVec3* imp, int a, u8* other);
     virtual void OnPlaced(void);
     // Some code reaches the body through the const accessor, whose read MWCC does not merge with a plain one.
     CarBody* Body(void) const { return body; }

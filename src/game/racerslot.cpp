@@ -13,6 +13,7 @@
 #include "game/camrec.h"
 #include "game/carbody.h"
 #include "game/springcar.h"
+#include "game/idriver.h"
 #include "macros.h"
 #include <string.h>
 #include <math.h>
@@ -110,7 +111,7 @@ int UpdateCrashOrbitCamera(u8* camera, int i) {
     CameraRacerSlot* s = &gCameraRacerSlots[i];
     int ok = 1;
     if (car->type == 'PCAR') {
-        Controller* ctl = ((SpringCar*)car)->ctl;
+        IDriver* ctl = ((SpringCar*)car)->ctl;
         if (ctl->Flags() & 0x20) {
             ok = 0;
         }

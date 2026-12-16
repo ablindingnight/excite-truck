@@ -50,6 +50,7 @@
 #include "game/respawn.h"
 #include <revolution/MTX/vec.h>
 #include "game/springcar.h"
+#include "game/idriver.h"
 #include "game/sound.h"
 #include "game/clamp01.h"
 #include "game/haschild.h"

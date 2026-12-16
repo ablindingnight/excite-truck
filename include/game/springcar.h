@@ -4,31 +4,11 @@
 #include "game/common.h"
 #include "game/carbody.h"
 
-// The player/AI-driven car body (springcar.cpp; vtable there): a CarBody steered by a Controller, kept on the track
+// The player/AI-driven car body (springcar.cpp; vtable there): a CarBody steered by an IDriver, kept on the track
 // by spring walls and a lift. One declaration for every unit (port ODR work, 2026-11-16). Names unproven.
 
 class SpringCar;
-
-// The object steering the car (vtable at 0x0).
-class Controller {
-public:
-    virtual ~Controller(void);
-    virtual void Init(SpringCar* car, void* desc);                       // 0x0C
-    virtual void Attach(SpringCar* car);                                 // 0x10
-    virtual int Flags(void);                                              // 0x14
-    virtual int GetPacketSize(u8* buf);                                           // 0x18
-    virtual void ApplyPackets(f32 t, int a, int b, int* na, int* nb);            // 0x1C
-    virtual int FillPacket(u8* p);                                             // 0x20
-    virtual void Reset(void);                                            // 0x24
-    virtual void Detach(void);                                           // 0x28
-    virtual void Update(void);                                           // 0x2C
-    virtual void vf30(void);
-    virtual void PostRace(void);                                             // 0x34
-    virtual void OnHit(const RVec3* a, const RVec3* b, int kind, int c);    // 0x38
-    virtual void OnImpulse(const RVec3* a, const RVec3* b, int kind, int c);    // 0x3C
-    virtual void vf40(void);                                             // 0x40
-    virtual void OnPlaced(void);                                             // 0x44
-};
+class IDriver;  // idriver.h
 
 struct WallPlane {
     u8 pad0[0x24];
@@ -74,7 +54,7 @@ public:
 
 class SpringCar : public CarBody {
 public:
-    SpringCar(Controller* c);
+    SpringCar(IDriver* c);
     virtual void Init(BodyDesc* desc);
     virtual ~SpringCar(void);
     virtual void Reset(void);
@@ -88,7 +68,7 @@ public:
     virtual void SetState(const CarPlace* body_state);  // 0x54
     virtual void vf58(void);
     virtual void PostStep(void);  // 0x5C: one frame (the controller's update)
-    void SetController(Controller* controller);
+    void SetController(IDriver* controller);
     void CheckLost(void);
     void HitWall(WallObj* w);
     void ClearWalls(void) {
@@ -101,7 +81,7 @@ public:
     s32 lost;              // offset 0x2700
     u8 dead;               // offset 0x2704
     s32 f2708;             // offset 0x2708
-    Controller* ctl;       // offset 0x270C
+    IDriver* ctl;       // offset 0x270C
     u8 lifting;            // offset 0x2710
     Lift lift;             // offset 0x2714
     SpringWall walls[8];   // offset 0x2724

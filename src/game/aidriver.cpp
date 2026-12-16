@@ -62,7 +62,7 @@ struct AICarInfo {
     u8 active;  // offset 0x4
 };
 
-#include "game/idriver.h"
+#include "game/idriver_inl.h"
 #include "game/eventtype.h"
 #include "game/cartypes.h"
 
@@ -363,7 +363,7 @@ void* CreateAICar(void) {
     } else {
         driver = CreateNullDriver();
     }
-    return new ("LocalCar (ai)") SpringCar((Controller*)driver);
+    return new ("LocalCar (ai)") SpringCar(driver);
 }
 
 IDriver* CreateNullDriver(void) { return new ("NullDriver") NullDriver; }

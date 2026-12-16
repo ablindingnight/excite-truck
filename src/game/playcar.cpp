@@ -166,7 +166,7 @@ public:
 
 inline RecorderIface::~RecorderIface(void) {}
 
-#include "game/idriver.h"
+#include "game/idriver_inl.h"
 #include "game/nearzero.h"
 
 class FieldSaver;
@@ -180,16 +180,16 @@ public:
     virtual void Init(void* car_, void* q_);
     virtual void SetCar(void* car_);
     virtual u32 Flags(void);
-    virtual int GetPacketSize(int x);
-    virtual void ApplyPackets(int x, int y, int* outx, int* outy, f32 t);
-    virtual int FillPacket(int x);
+    virtual int GetPacketSize(const u8* packet);
+    virtual void ApplyPackets(const u8* a, const u8* b, f32 t, int* size_a, int* size_b);
+    virtual int FillPacket(u8* packet);
     virtual void Connect(void);
     virtual void Stop(void);
     virtual void Update(void);
     virtual void Reset(void);
     virtual void PostRace(void);
-    virtual void OnHit(const RVec3* dir, RVec3* b, int kind, u8* other);
-    virtual void OnImpulse(const RVec3* a_, RVec3* b_, int c, u8* d_);
+    virtual void OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other);
+    virtual void OnImpulse(const RVec3* a_, const RVec3* b_, int c, u8* d_);
     virtual void vf40(void);
     virtual void OnPlaced(void);
     virtual void v48(void);
@@ -226,8 +226,8 @@ public:
     virtual void Stop(void);
     virtual void Update(void);
     virtual void Reset(void);
-    virtual void OnHit(const RVec3* dir, RVec3* b, int kind, u8* other);
-    virtual void OnImpulse(const RVec3* impulse, RVec3* imp_, int a_, u8* other_);
+    virtual void OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other);
+    virtual void OnImpulse(const RVec3* impulse, const RVec3* imp_, int a_, u8* other_);
     virtual void OnPlaced(void);
     virtual void vf48(void);
     virtual void vf4C(FieldSaver* saver);
@@ -274,7 +274,7 @@ SpringCar* BuildLocalPlayerCar(void) {
     }
     drv = new ("PlayerDriver") PlayerDriver;
     hyb = new ("Hybrid") HybridDriver(ctl, drv);
-    return new ("LocalCar (player)") SpringCar((Controller*)hyb);
+    return new ("LocalCar (player)") SpringCar(hyb);
 }
 
 void AllocateReplayBuffers(void) {
@@ -749,10 +749,10 @@ void HybridDriver::Reset(void) {
 void HybridDriver::PostRace(void) {
     InitPlayerTires(this); }
 
-void HybridDriver::OnHit(const RVec3* dir, RVec3* b, int kind, u8* other) {
+void HybridDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {
     active->OnHit(dir, b, kind, other); }
 
-void HybridDriver::OnImpulse(const RVec3* a_, RVec3* b_, int c, u8* d_) {
+void HybridDriver::OnImpulse(const RVec3* a_, const RVec3* b_, int c, u8* d_) {
     if (!active) {
         return;
     }
@@ -789,28 +789,28 @@ void SwitchActiveDriver(HybridDriver* driver, IDriver* next) {
 
 IDriver* GetHybridPlayerDriver(HybridDriver* driver) { return driver->player; }
 
-int HybridDriver::GetPacketSize(int x) {
-    int a = player->GetPacketSize(x);
-    return a + ai->GetPacketSize(x + a);
+int HybridDriver::GetPacketSize(const u8* packet) {
+    int size = player->GetPacketSize(packet);
+    return size + ai->GetPacketSize(packet + size);
 }
 
-void HybridDriver::ApplyPackets(int x, int y, int* outx, int* outy, f32 t) {
+void HybridDriver::ApplyPackets(const u8* a, const u8* b, f32 t, int* size_a, int* size_b) {
     int ax;
     int ay;
     int bx;
     int by;
-    player->ApplyPackets(x, y, &ax, &ay, t);
-    ai->ApplyPackets(x + ax, y + ay, &bx, &by, t);
-    *outx = ax + bx;
-    *outy = ay + by;
+    player->ApplyPackets(a, b, t, &ax, &ay);
+    ai->ApplyPackets(a + ax, b + ay, t, &bx, &by);
+    *size_a = ax + bx;
+    *size_b = ay + by;
     fn_801B6660();
     body->look_back = 0;
 }
 
-int HybridDriver::FillPacket(int x) {
-    int a = x + player->FillPacket(x);
-    a = a + ai->FillPacket(a);
-    return a - x;
+int HybridDriver::FillPacket(u8* packet) {
+    u8* p = packet + player->FillPacket(packet);
+    p += ai->FillPacket(p);
+    return p - packet;
 }
 
 PlayerDriver::PlayerDriver(void) {
@@ -1427,7 +1427,7 @@ void Recorder::SetMaxGear(int gear) {
 int Recorder::vf64(void) {
     return cfg[1]; }
 
-void PlayerDriver::OnHit(const RVec3* dir, RVec3* b, int kind, u8* other) {
+void PlayerDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {
     last_hit_frame = gPhysicsFrame; }
 
 void PlayerDriver::Update(void) {
@@ -1444,7 +1444,7 @@ void PlayerDriver::Update(void) {
 
 u32 PlayerDriver::Flags(void) { return 0x20; }
 
-void PlayerDriver::OnImpulse(const RVec3* impulse, RVec3* imp_, int a_, u8* other_) {
+void PlayerDriver::OnImpulse(const RVec3* impulse, const RVec3* imp_, int a_, u8* other_) {
     jolt += *impulse;
 }
 
