@@ -6,6 +6,7 @@
 // What it holds: the volume dash ("volume-dash", vollyt.val), the in-race music and effects volume overlay
 // that gameloop opens (InitVolumeDash, SetVolumeDashCallbacks), saved to the options.
 // Talks to: gameloop, mixer, ovlayout, dashhelper, uidraw, physics.
+#include "game/trackmusic.h"
 #include "game/gameloop.h"
 
 #include "game/common.h"
@@ -47,7 +48,6 @@ extern void PlayNextSound(void);
 extern void IncreaseVolumeDashValue(int);
 extern void ClearSoundPrimaryOnly(void);
 extern void SetPrimaryOnlyFlag(void);
-extern int HasMp3Tracks(void);
 
 int CanSelectSdMusicVolume(void) {
     return HasMp3Tracks();

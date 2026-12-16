@@ -5,6 +5,7 @@
 // AppMain picks the run mode from command-line switches (GX test, model viewer, "PA" playlist, direct
 // to track, or the normal RunFrontEnd menus).
 // Talks to nearly every subsystem; notably cmdline, mmain, gamedo, eve, driver, achieve, mcdialog.
+#include "game/trackmusic.h"
 #include "game/achieve.h"
 #include "game/driver.h"
 #include "game/loading.h"
@@ -65,7 +66,6 @@ void InitializeLeagueData(void);
 void LoadDebugGeometry(void);
 void ZoneInit(void);
 void RegisterCareerCallbacks(void);
-void RegisterTrackMusicSaveData(void);
 void RecordManagerBegin(void);
 void fn_802789A8(void);
 void RoadSoundInit(void);

@@ -4,6 +4,7 @@
 // sound effect sliders, the track music choice, the icon set and the erase-data button. Names are
 // guesses apart from the strings.
 // Talks to: options, opsound, ident, unk_8020F3B4 (track music), eventpath, locale, gtext.
+#include "game/trackmusic.h"
 #include "game/mrender.h"
 #include "game/mem.h"
 #include "game/common.h"
@@ -53,9 +54,6 @@ void ShowUnlockMenu(void);
 void ShowUnitsMenu(void);
 void fn_8024C370(void);
 void ShowStatsMenu(void);
-int HasMp3Tracks(void);
-s32 GetTrackMusicMode(void);
-void SetTrackMusicMode(s32 mode);
 void MixerSetSoundMode(s32 mode);
 u8 IsCareerPathFullyUnlocked(int a);
 void MenuDoControlUnified(void);

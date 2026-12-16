@@ -2,6 +2,7 @@
 // CC0; file src/auto/text_8020DE74_.c), where its functions match exactly.
 // The attribution above describes the imported starting point; this file now uses typed CarSound members.
 // Remaining helper and slot names are unproven.
+#include "game/trackmusic.h"
 #include "game/mem.h"
 #include "game/physics.h"
 #include <string.h>
@@ -201,8 +202,6 @@ typedef ValVec3 HudVec;
 
 extern "C" int IsChalListOpen(void);
 extern "C" void SetRaceMusicFadeTarget(float);
-extern "C" long HasTrackMusic(void);
-extern "C" long HasNoTrackMusic(void);
 
 static inline void HudXform(HudVec *out, const HudVec *in, const float *m) {
     if (out == in) {

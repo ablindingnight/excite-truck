@@ -6,6 +6,7 @@
 // draws it. The 25-entry screen-mode table (gGameModeTable, SetGameMode) is unrelated to the GameMode
 // race-rules class.
 // Talks to: world, physics, overlay, escape, awards, cammgr, voldash, tedash and the other debug dashes.
+#include "game/trackmusic.h"
 #include "game/terrpick.h"
 #include "game/amaster.h"
 #include "game/achieve.h"
@@ -83,7 +84,6 @@ void StartAwardRecordAnimation(void);
 void LoadTutorialAssets(void);
 void LoadCarTexture(void);
 void InitVolumeDash(void);
-void InitTrackMusicDash(void);
 void LoadTedashValues(void);
 void fn_80265D74(void);
 void ClearSoundPrimaryOnly(void);
@@ -92,7 +92,6 @@ void ResetProf(void);
 u32 ProfGetMilliseconds(void);
 void fn_80265D78(void);
 void FreeTedash(void);
-void FreeTrackMusicDash(void);
 void FreeVolumeDash(void);
 void ForgetSplitScreenCarTexture(void);
 void UnloadTutorialAssets(void);
@@ -112,7 +111,6 @@ int IsNetworkHost(void);
 void NetworkRequestRaceRestart(int unk);
 void NetworkRequestRaceExit(void);
 void DisableHumanAwards(void);
-void SetTrackMusicCallbacks(int (*fn)(int), void (*draw)(void));
 int HandlePopupInput(int key);
 void SetViewTargetCar(int index, int player);
 int PollWorldPlayerButtonEvent(int player, s32* type, s32* arg);
@@ -186,11 +184,6 @@ int OvEditModeKey(int key);
 void OvEditModeUpdate(void);
 void OvEditModeEnter(void);
 void OvEditModeLeave(void);
-void DrawTrackMusicMenu(void);
-int HandleTrackMusicKey(int key);
-void UpdateTrackMusicMenu(void);
-void OpenTrackMusicMenu(void);
-void CloseTrackMusicMenu(void);
 }
 
 void DrawRaceOverlay(void);

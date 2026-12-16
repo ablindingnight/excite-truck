@@ -1,3 +1,4 @@
+#include "game/trackmusic.h"
 #include "game/amaster.h"
 #include "game/musicplr.h"
 #include <string.h>
@@ -414,7 +415,7 @@ void InitTrackMusic(void) {
     SelectEventTrackMusic();
 }
  
-void MarkRaceMusicReady(void* a0) {
+void MarkRaceMusicReady(RaceSetup* setup) {
     MarkRaceMusicLoaded();
 }
 
@@ -786,7 +787,7 @@ extern "C" {
 extern void ChangeTrackMusicPage(long);
 extern void SaveTrackMusicChoice(void);
 extern long PlayNextSound(void);
-long HandleTrackMusicKey(long key) {
+int HandleTrackMusicKey(int key) {
     switch (key) {
     case kKeyUp:
         ChangeTrackMusicSelection(-1);

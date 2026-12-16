@@ -1,6 +1,7 @@
 #ifndef GAME_MUSICPLR_H
 #define GAME_MUSICPLR_H
 // musicplr.cpp's functions that other files call, as it defines them. Names are guesses.
+#include "game/trackmusic.h"
 #include "game/common.h"
 
 #ifdef __cplusplus
@@ -26,6 +27,5 @@ void UpdateMusicTrackIndex(int song);
 
 extern "C" void SetPauseState(u8 paused);
 
-extern "C" void UpdateTrackMusic(unsigned char muted);
 
 #endif
