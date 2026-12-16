@@ -47,7 +47,14 @@ typedef void (*EfxCallback)(const EfxEntry* e, int n);
 
 extern "C" {
 EfxCar* GetEfxCar(s32 i);
-void RegisterEfxCallback(EfxCallback cb);
 }
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void RegisterEfxCallback(EfxCallback cb);
+#ifdef __cplusplus
+}
+#endif
 
 #endif

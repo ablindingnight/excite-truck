@@ -1,3 +1,4 @@
+#include "game/efxcar.h"
 #include "game/partman.h"
 
 struct EfxInfo;
@@ -46,18 +47,7 @@ struct PartSys;
 typedef RVec3 WPt;
 
 // A track object carrying droplet sources.
-struct DropObj {
-    ValMatrix frame;  // offset 0x0
-    u8 pad30[4];
-    ValVec3 vel;   // offset 0x34
-};
 
-struct DropHit {
-    DropObj* obj;  // offset 0x0
-    s32 source;    // offset 0x4
-    f32 dist;      // offset 0x8
-    u8 enabled;    // offset 0xC
-};
 
 #include "game/worldstate.h"
 
@@ -144,7 +134,7 @@ public:
 
 
 extern "C" {
-void RegisterEfxCallback(void (*cb)(const DropHit* hits, int n));
+extern "C" void RegisterEfxCallback(EfxCallback cb);
 void ClearGxFogRange(void);
 
 void fn_8028E61C(PartParams* d);
@@ -211,7 +201,7 @@ f32 CalculateDeltaTime(void) {
 f32 GetPrecipDeltaTime(void) { return gPrecipDeltaTime; }
 
 void InitPrecipitation(WeatherDef* config);
-void SplashRainOnCars(const DropHit* hits, int n);
+void SplashRainOnCars(const EfxEntry* hits, int n);
 void InitializeMistEffects(void);
 
 void InitializeWeatherEffects(void) {
@@ -410,7 +400,7 @@ void InitPrecipitation(WeatherDef* config) {
     }
 }
 
-void SplashRainOnCars(const DropHit* hits, int n) {
+void SplashRainOnCars(const EfxEntry* hits, int n) {
     int m;
     int k2;
     Droplet* d;
@@ -425,15 +415,15 @@ void SplashRainOnCars(const DropHit* hits, int n) {
     dir.y = r->vel.y * inv;
     dir.z = r->vel.z * inv;
     for (int i = 0; i < n; hits++, i++) {
-        DropSource* s = &gDropSources[hits->source];
-        if (hits->dist > maxDist || !hits->enabled || s->count < 1) {
+        DropSource* s = &gDropSources[hits->index];
+        if (hits->dist > maxDist || !hits->active || s->count < 1) {
             continue;
         }
-        DropObj* o = hits->obj;
+        EfxCar* o = hits->car;
         int j = 0;
         if (s->count > 0) for (d = s->drops; j < s->count; d++, j++) {
             ValVec3 nrm;
-            MulVecM(&nrm, &d->n, &o->frame.rot);
+            MulVecM(&nrm, &d->n, &o->m.rot);
             f32 dot = PSVECDotProduct(&dir, &nrm);
             ValVec3 vel;
             PVec c;
@@ -443,7 +433,7 @@ void SplashRainOnCars(const DropHit* hits, int n) {
                 continue;
             }
             TAddS(&vel, &dir, &nrm, -2.0f * dot);
-            TAddS(&vel, &hits->obj->vel, &vel, 3.0f);
+            TAddS(&vel, &hits->car->vel, &vel, 3.0f);
             {
                 m = EfxRandomMod(cnt) + 1;
                 k2 = 0;
@@ -453,10 +443,10 @@ void SplashRainOnCars(const DropHit* hits, int n) {
                     ValVec3 p;
                     TAddS(&p, &d->origin, &d->sv, a);
                     TAddSTo(&p, &d->tv, b);
-                    MulVecM(&p, &p, &o->frame.rot);
-                    p.x = p.x + o->frame.pos.x;
-                    p.y = p.y + o->frame.pos.y;
-                    p.z = p.z + o->frame.pos.z;
+                    MulVecM(&p, &p, &o->m.rot);
+                    p.x = p.x + o->m.pos.x;
+                    p.y = p.y + o->m.pos.y;
+                    p.z = p.z + o->m.pos.z;
                     EmitParticles(gRainDropletParticles, &p, &vel);
                 }
             }
