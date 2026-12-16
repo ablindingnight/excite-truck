@@ -56,7 +56,7 @@ public:
     virtual int HandleKey(int p, int key);
     virtual void OnCarContact(RaceCarRec* a, RaceCarRec* b, const ValVec3* p, const ValVec3* hit) {}
     virtual void OnCarFinish(RaceCarRec* rc, int i) {}
-    virtual int Collide(int a, int b);
+    virtual void Collide(int a, int b);
     virtual void OnCarHitVolume(RaceCarRec* rc, int type, void* other) {}
     virtual int GetStartPosition(Respawn* out, int idx, int c) { return 0; }
     virtual void OnCarCrash(RaceCarRec* rc) {}

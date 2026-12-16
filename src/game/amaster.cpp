@@ -34,7 +34,7 @@ int GetTutorialTaskState(void);
 extern "C" int IsTutorialDone(void);
 int IsTutorialTaskActive(void);
 void CareerAdjustDamage(int car, PlayerLook* look);
-int AwardsCarCollision(int a, int b, int c);
+void AwardsCarCollision(int a, int b, int c);
 CSubTaskMgr* CreateSubTaskManager(int a);
 }
 
@@ -53,12 +53,7 @@ public:
     virtual void FillResults(RaceStandings* r) {}
     virtual void LockResults(void) {}
     virtual void UnlockResults(void) {}
-    virtual int Collide(int a, int b) {
-#ifndef __MWERKS__
-        // PORT: retail's body is a bare blr, so the (unused) result is r3 = this; give the PC the same value.
-        return (int)(size_t)this;
-#endif
-    }
+    virtual void Collide(int, int) {}
     virtual f32 GetIntroTime(void) { return 4.0f; }
     virtual int GetOverlayFlags(int p) { return (GetNumPlayers() > 1) ? 0x160B : 0x564B; }
     virtual int vf100(void) { return 1; }
@@ -269,7 +264,7 @@ int IsArenaOver(void) { return gTimeSinceArenaDone > 4.0f; }
 
 }  // extern "C"
 
-int GameMode::Collide(int a, int b) { return AwardsCarCollision(a, b, 2); }
+void GameMode::Collide(int a, int b) { AwardsCarCollision(a, b, 2); }
 
 int GameMode::IsPlayerDriving(int car) {
     if (gGreenFlagStarted) {
