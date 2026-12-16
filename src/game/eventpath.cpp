@@ -30,7 +30,6 @@
 // HighScore: game/highscore.h.
 HighScore* StatsGetHighScore(int slot, long event, long difficulty, int a);
 void StatsAddHighScore(int slot, long event, long difficulty, const char* name, long score, long grade, f32 time);
-void SetPlayerDriver(long a, int b);
 
 // The oracle's index entries.
 struct ContestRef {

@@ -3,6 +3,7 @@
 // speeds across that range in a shuffled order, with per-driver overrides. Names are guesses apart from
 // the value keys and messages.
 // Talks to: difficulty and eve (event values), driver, aidriver, random, valtable.
+#include "game/driver.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
@@ -25,7 +26,6 @@ s32 GetRacingCarCount(void);
 void GetWorldRaceSetup(void);
 }
 
-int GetNumDrivers(void);
 
 
 struct SkillEntry {

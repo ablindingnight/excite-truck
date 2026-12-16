@@ -25,10 +25,6 @@
 
 
 DriverInfo* GetPlayerDriver(int slot);
-void SetDriverColor(s32 id, u32 color);
-int GetNumDrivers(void);
-int GetNumVehicles(void);
-void SetListDriverColor(s32 id, u32 color);
 
 typedef FixedSimpleArray<s32, MAX_LIST> IdList;
 typedef FixedSimpleArray<u32, MAX_LIST> ColorList;

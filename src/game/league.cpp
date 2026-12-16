@@ -13,7 +13,6 @@
 
 
 
-void SetPlayerDriver(s32 player, int driver);
 
 #include "game/league.h"
 

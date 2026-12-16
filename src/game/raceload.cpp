@@ -3,6 +3,7 @@
 // loads/unloads the track, car and overlay resources. Names are guesses.
 // PreloadRace is the entry point; it also queues the sound resources, then waits for and unloads them.
 // Talks to: gamedo (caller), res, driver, spubank, menumus, loadtimer, heightfld.
+#include "game/driver.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/res.h"
@@ -34,7 +35,6 @@ void LoadTrackMusic(RaceSetup* rs);
 void MarkRaceMusicReady(RaceSetup* rs);
 }
 VehicleInfo* FindVehicleByFlags(u32 flags, int n);
-int IsPlayerDriver(long id, int player);
 
 
 static char gTrackFileName[64];  // track

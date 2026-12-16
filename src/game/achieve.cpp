@@ -4,6 +4,7 @@
 // other names are guesses.
 // Totals are committed after a finished race (AchievementsCommitRace / CommitSession).
 // Talks to: ident (profiles), mcsys (save chunk), locale (category names), driver and unlocks.
+#include "game/driver.h"
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -20,7 +21,6 @@ extern "C" {
 void AddMemCardChunk(u32 code, u32, void* buf, s32 size, void (*cb)(int));
 }
 
-const char* GetBaseChassisName(const char* chassis);
 
 s32 GetMaxExcitePoints(void);
 
