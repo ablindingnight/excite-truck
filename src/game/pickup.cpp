@@ -69,6 +69,7 @@ struct Pickup {
     Pickup(void) { type = 0; }
     ~Pickup(void) { type = 0; }
     int Live(void) { return type && !taken; }
+    void Draw(void);
     PickupType* type;  // offset 0x0
     ValVec3 pos;        // offset 0x4
     f32 hover;         // offset 0x10
@@ -522,20 +523,20 @@ void ResetPickups(void) {
     }
 }
 
-/* Helper name unproven */
-static inline void DrawPickup(Pickup* pickup) {
-    if (pickup->type && pickup->type->handle && !pickup->taken) {
-        u32 col = pickup->type ? pickup->type->color : 0xFFFFFFFF;
+/* Name unproven */
+inline void Pickup::Draw(void) {
+    if (type && type->handle && !taken) {
+        u32 col = type ? type->color : 0xFFFFFFFF;
         int o1 = SetRenderLightColor(col);
         u32 o2 = SetRenderAmbientColor(((col >> 24) >> 1) << 24 | (((col >> 16) & 0xFF) >> 1) << 16 |
                              (((col >> 8) & 0xFF) >> 1) << 8 | ((col & 0xFF) >> 1));
         ValMatrix* x;
         SetDrawAlpha((f32)(col >> 24) / 255.0f);
-        x = &gPickupSpinFrames[((s32)pickup->type / 12) & 15];
-        x->pos.x = pickup->pos.x;
-        x->pos.y = pickup->pos.y;
-        x->pos.z = pickup->pos.z;
-        DrawWholeModel(pickup->type->handle, x);
+        x = &gPickupSpinFrames[((s32)type / 12) & 15];
+        x->pos.x = pos.x;
+        x->pos.y = pos.y;
+        x->pos.z = pos.z;
+        DrawWholeModel(type->handle, x);
         SetRenderLightColor(o1);
         SetRenderAmbientColor(o2);
         ResetTevAlpha();
@@ -562,7 +563,7 @@ void DrawPickups(void) {
             }
             // The const count read is not shared with the body's group read (retail reloads the manager).
             for (j = 0; j < gPickupObjManager->GroupSize(i); j++) {
-                DrawPickup(gPickupObjManager->GroupPickup(i, j));
+                gPickupObjManager->GroupPickup(i, j)->Draw();
             }
         }
     }
