@@ -46,7 +46,6 @@
 extern "C" {
 
 void UpdateWorld(void);
-void DrawWorld(int a, int b);
 void UpdateUIFrameTime(void);
 
 void QueueNextViewTarget(int unk);

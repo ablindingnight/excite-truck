@@ -104,7 +104,6 @@ void FillRaceStandings(RaceStandings* res);
 int fn_80231504(int unk);
 int DrawPopup(void);
 int IsPopupActive(void);
-void DrawWorld(int a, void (*draw)(void));
 void DrawWhiteout(void);
 
 void SetVolumeDashCallbacks(int (*fn)(int, int), void (*draw)(void));

@@ -41,6 +41,7 @@ u32 ViewShowsDashboard(int view);
 u32 ViewShowsCarSuspension(int view);
 u32 ViewShowsTargetCarShadow(int view);
 RaceSetup* GetWorldRaceSetup(void);
+void DrawWorld(int unused, void (*cb)(void));
 #ifdef __cplusplus
 }
 #endif
