@@ -20,6 +20,7 @@
 #include "game/byteswap.h"
 #include "game/mathutil.h"
 #include <math.h>
+#include "game/groundvis.h"
 
 class MList;  // mlist.cpp: the batched render lists
 
@@ -87,12 +88,7 @@ void DrawManualFabric(void);
 void DrawRaceGroundMarkings(int a);
 void DrawTrackObjectEffects(int a);
 
-void InitGroundVis(void);
-void ShutdownGroundVis(void);
-void PrepareGroundSceneResources(void);
 void LoadGroundTrees(void);
-void BuildGroundForCurrentView(void);
-void DrawGround(void);
 void DrawGroundSky(void);
 }
 

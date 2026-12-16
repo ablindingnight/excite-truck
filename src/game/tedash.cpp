@@ -114,8 +114,6 @@ s32 GetGroundObjectLayerCount(SetPlacer* objs);
 void UpdateSetPlacer(SetPlacer* objs);
 void ResolveSkagGrids(SetPlacer* objs);
 void SetSkagOwnerFilter(s32 layer);
-s32 GetWaterLayer(void);
-void SetCurrentGroundSet(UMat*);
 s32 GetLayerCount(GMat* layers);
 const char* GetGMatLayerName(GMat* layers, s32 layer_index);
 void WriteRacingLine(int fd, void* obj);

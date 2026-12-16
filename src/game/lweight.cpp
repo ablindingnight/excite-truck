@@ -22,7 +22,6 @@
 #include "game/strcopy.h"
 
 extern "C" {
-int GetWaterLayer(void);
 }
 
 u8 gLayerWeightsFixed;        // weights fixed (one layer everywhere)

@@ -42,6 +42,7 @@
 #include <revolution/MTX.h>
 #include "game/strcopy.h"
 #include <math.h>
+#include "game/groundvis.h"
 /* Helper unproven: retail creates 2250.0f (the far clip passed in CarUIScreen::Draw) as the FIRST .sdata2 entry, so an
    unused static function with that literal was compiled before any other code (the linker drops it; the constant
    stays). A one-field const struct read in Draw gives the same pool. */
@@ -397,8 +398,6 @@ void ReleaseMinWorld(void);
 void UpdateMinWorld(f32 dt);
 void SetupMinWorldCar(s32 index, CarSetup* s);
 void EmitUIStuntSpin(const ValMatrix* f, const Vec* off, f32 a, f32 b, f32 c);
-void ShutdownGroundVis(void);
-void BuildVisibleGround(const ValMatrix* f);
 void DrawUIGround(void);
 f32 GetModelRadius(s32 model);
 void ClearTextureRemaps(void);

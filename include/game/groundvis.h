@@ -3,6 +3,10 @@
 
 #include "game/common.h"
 
+#ifdef __cplusplus
+struct UMat;
+#endif
+
 // groundvis.cpp: whether a point is over water.
 extern "C" int IsOverWater(const ValVec3& p);
 
@@ -13,6 +17,22 @@ extern "C" {
 
 int HasSwlmap(void);
 
+#ifdef __cplusplus
+}
+#endif
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void ShutdownGroundVis(void);
+s32 GetWaterLayer(void);
+void InitGroundVis(void);
+void PrepareGroundSceneResources(void);
+void SetCurrentGroundSet(UMat* g);
+void BuildGroundForCurrentView(void);
+void BuildVisibleGround(const ValMatrix* cam);
+void DrawGround(void);
 #ifdef __cplusplus
 }
 #endif

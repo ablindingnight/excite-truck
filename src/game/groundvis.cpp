@@ -160,9 +160,6 @@ f32 GetHorizontalDistance(const Vec* a, const Vec* b);
 void DrawGroundObjects(void);
 void LoadXLObjects(void);
 void SetGroundLightColors(void);
-void InitGroundVis(void);
-void ShutdownGroundVis(void);
-void PrepareGroundSceneResources(void);
 void ApplyActiveGroundSet(void);
 
 // Mask level for a node of size n: log2(n) for powers of two, from the float exponent.
@@ -580,7 +577,6 @@ void PrepareGroundSceneResources(void) {
 
 void LoadGroundTrees(void) { LoadTrees(); }
 
-void SetCurrentGroundSet(UMat* g);
 
 void ApplyActiveGroundSet(void) {
     if (!gActiveGroundSet) {
