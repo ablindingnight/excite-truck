@@ -1,0 +1,58 @@
+#ifndef GAME_MASSLIST_H
+#define GAME_MASSLIST_H
+#include "game/mvec4.h"
+
+struct MassVec : MVec4 {
+    MassVec(void) {}
+    MassVec(f32 x_, f32 y_, f32 z_) {
+        x = x_;
+        y = y_;
+        z = z_;
+    }
+    MassVec& operator=(const ValVec3& v) {
+        *this = MassVec(v.x, v.y, v.z);
+        return *this;
+    }
+};
+
+struct MassSet {
+    MassSet(void);
+    MassVec pos;    // offset 0x0
+    MassVec rot[3]; // offset 0x10 (rows)
+    MVec4 quat;     // offset 0x40
+    MassVec vel;    // offset 0x50
+    MassVec angular_velocity;    // offset 0x60
+    MVec4 mass;     // offset 0x70 (inertia x, y, z, mass)
+    MVec4 invMass;  // offset 0x80 (reciprocals)
+    MassVec force_accumulator;    // offset 0x90
+    MassVec torque_accumulator;    // offset 0xA0
+};
+
+struct ContactSet {
+    ContactSet(void);
+    MVec4 suspension_travel;             // offset 0x0
+    MVec4 wheel_angles;            // offset 0x10
+    MVec4 suspension_velocity;            // offset 0x20
+    MVec4 wheel_angular_speeds;            // offset 0x30
+    MassVec wheel[4];     // offset 0x40, wheel points
+    MVec4 engine_state;            // offset 0x80
+    MVec4 wheel_slip_state[4];         // offset 0x90
+    MassVec wheel_contact_forces[4];       // offset 0xD0
+    MVec4 nrm[4];         // offset 0x110, per-wheel contact plane normal
+    MassVec ref[4];       // offset 0x150, per-wheel contact plane anchor
+    MVec4 controls;           // offset 0x190
+    MVec4 wheel_brake_inputs;           // offset 0x1A0
+    u8 pad1B0[0x40];
+};
+
+struct CrossSet {
+    CrossSet(void);
+    MVec4 row[25];   // offset 0x0, the integrator's per-car parameter rows (IntegrateCarDynamics t[]): 0-3 wheel anchors
+                     // (body space), 7-9 and 12-17 per-wheel suspension lanes, 10-11 tyre force fit, ...
+};
+
+struct CxEntry {
+    s16 hint[2];
+    s32 surface[4];  // offset 0x4, per wheel
+};
+#endif
