@@ -11,6 +11,7 @@
 // and its listener bases' vtables, with their literals pooled behind those vtables (the original
 // .data layout). Inline callees defined after their caller are called, not inlined, in the original
 // (LoadOverlays -> Setup, Load -> Pickup ctor, DrawEffects -> Draw); those callers are compiled without inlining.
+#include "game/orbit.h"
 #include "game/ring.h"
 #include "game/amaster.h"
 #include "game/race.h"
@@ -2725,7 +2726,6 @@ void UpdatePickups(void);
 int IsCarFinished(int id);
 void EnablePickupGroups(int a);
 void fn_80167840(RaceCarRec* rc);
-void CheckTurtleEnabled(f32 left);
 }
 
 extern f32 gSpinTriggerWobbleSpeed;  // spin trigger wobble speed

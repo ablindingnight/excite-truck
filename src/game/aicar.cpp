@@ -4,6 +4,7 @@
 // The AIDriver object is 0x30C bytes. Names are guesses apart from the strings.
 // Run each tick by UpdateAiDrivers, which StepCarBodies (carbody.cpp) calls through UpdateAiDriversHook.
 // Talks to: idealline, proxer (nearby cars), aiobst, orbit (rubber-banding), deity, carbody.
+#include "game/orbit.h"
 #include "game/amaster.h"
 #include "game/ground.h"
 #include <revolution/MTX/vec.h>
@@ -51,7 +52,6 @@ extern "C" {
 void SetAISpeedFactor(s32 car, f32 speed_factor);
 struct SkillEntry;
 SkillEntry* GetSkillEntry(int i);
-int IsOrbitActive(void);
 void AttachCarToLines(s32 car);
 f32 GetTimeToGreenFlag(void);
 void ResetLineFollowerPosition(s32 car_index);
@@ -60,15 +60,12 @@ void SetCarThrottle(CarBody* car, f32 throttle);
 // Kept private until tutorial's TCar view shares CarBody's type.
 void SetCarBrake(CarBody* car, f32 brake);
 f32 GetAiRaceSkill(s32 car);
-f32 GetOrbitSpeedFactor(s32 car);
 s32 GetRacerCount(void);
 s32 GetCarIdByPlace(s32 i);
 struct NearCar;
 f32 GetPredictedLineX(const NearCar* p);
 struct DeityBlob;
-s32 GetOrbitSuicide(s32 car);
 
-int GetOrbitPark(s32 car);
 }
 
 
@@ -797,7 +794,6 @@ void RefreshAiDrivingState(AIDriver* driver) {
 }
 
 
-f32 GetOrbitSideOffset(int i, f32* wander);
 
 // Target lateral offset: the lane blend (plus the wander), scaled by the throttle response, pushed back when
 // the car is over the lane edge and finally clamped to the track width.
@@ -2372,12 +2368,6 @@ void CheckAiCrowdedSides(AIDriver* driver) {
     }
 }
 
-int HasOrbitInfTurbo(int i);
-int HasOrbitTree(int i);
-int GetOrbitLowGravity(int i);
-int IsWithinOrbitRjDistance(int i);
-int GetOrbitTurboTap(void);
-int IsAboveOrbitThrottle(f32 throttle);
 
 
 

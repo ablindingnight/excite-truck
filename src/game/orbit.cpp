@@ -1,3 +1,4 @@
+#include "game/orbit.h"
 #include "game/amaster.h"
 #include "game/race.h"
 #include "game/mem.h"
