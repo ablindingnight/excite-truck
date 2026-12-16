@@ -94,7 +94,6 @@ void ForgetSplitScreenCarTexture(void);
 void UnloadTutorialAssets(void);
 void ClearAwardDisplay(void);
 void EndWorld(RaceSetup* rs);
-void StartPostRacePhysics(int unk);
 void FinalizeRaceResults(void);
 void FillRaceStandings(RaceStandings* res);
 int fn_80231504(int unk);

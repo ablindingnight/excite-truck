@@ -6,6 +6,10 @@
 // effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
+#include "game/physics.h"
+
+// Address-only name kept private until the function has a proven role.
+extern "C" void fn_80176BA8(void);
 #include "game/carrival.h"
 #include "game/swlmap.h"
 #include "game/water.h"
@@ -157,7 +161,6 @@ void LoadEventTable(EventInfo* ev);
 void EnsureTrackObjectsLoaded(RaceSetup* s);
 void LoadTrackTrees(void);
 void LoadAllEffects(RaceSetup* s);
-void FinishPhysicsInit(void);
 void LoadTrackObjectVolumes(void);
 void InitAllDashboardGauges(void);
 void fn_802C6C30(void);
@@ -169,7 +172,6 @@ void TerrainPickBegin(void);
 void TerrainPickEnd(void);
 void FreeTerChunks(void);
 void ReleaseTrackGrafLists(void);
-void EndPhysics(void);
 void FreeAllEfx(void);
 void FreeAIRaceData(void);
 void OnWorldEnd(void);
@@ -188,13 +190,11 @@ void UnloadTrackGrafForRace(void);
 void ShutdownEfxSystems(void);
 void OnWorldTeardown(RaceSetup* s);
 void EndRacingLines(void);
-void ShutdownPhysics(void);
 void EventEndWorld(void);
 void CamProjectionEnd(void);
 void EndHeightDeforms(void);
 void FreeArenaBounds(void);
 WorldState* PhysicsGetStatePacked(void);
-void fn_80176BA8(void);
 void EfxResetParticleTime(void);
 void UpdateAllEfx(void);
 void UpdateTrackModels(void);

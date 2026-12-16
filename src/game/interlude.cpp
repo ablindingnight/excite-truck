@@ -851,7 +851,6 @@ extern "C" {
 int CountLoadingTerChunks(void);
 void PhobPrint(const char* fmt, ...);
 s32 GetPhysMessageSerial(void);
-void PhysicsFadeOutResume(void);
 void SpuPlayBankSpeech(u32 sample, int a);
 void PlayInterludeSong(u32 sample);
 void InitCarStart(Respawn* respawn, int car, s32 mode);

@@ -30,6 +30,14 @@ void SetSlowMotionScale(f32 scale);
 void PhysicsUpdate(void);
 void UpdatePhysicsDeltaTime(void);
 
+void EndPhysics(void);
+void FinishPhysicsInit(void);
+void NotifyPhysicsPaused(void);
+void PhysicsFadeOutResume(void);
+void PhysicsUpdateFade(void);
+void ShutdownPhysics(void);
+void StartPostRacePhysics(int arg);
+
 #ifdef __cplusplus
 }
 #endif
