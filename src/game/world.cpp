@@ -6,6 +6,7 @@
 // effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
+#include "game/event.h"
 #include "game/terrpick.h"
 #include "game/drsurf.h"
 #include "game/amaster.h"
@@ -133,7 +134,6 @@ void DrawEfxSystems(int a);
 void DrawTrackObjects(void);
 void ReflectWaterForView(int view);
 void ResetCameraProjection(void);
-void ClearEventHandlers(void);
 void LoadEnvironmentMaps(int a);
 void InitializeCarManager(void);
 void BeginRaceResults(RaceSetup* setup);
@@ -181,7 +181,6 @@ void UnloadTrackGrafForRace(void);
 void ShutdownEfxSystems(void);
 void OnWorldTeardown(RaceSetup* s);
 void EndRacingLines(void);
-void EventEndWorld(void);
 void CamProjectionEnd(void);
 void EndHeightDeforms(void);
 void FreeArenaBounds(void);
@@ -189,7 +188,6 @@ WorldState* PhysicsGetStatePacked(void);
 void EfxResetParticleTime(void);
 void UpdateAllEfx(void);
 void UpdateTrackModels(void);
-void DispatchEventQueue(u8* buf);
 void UpdateTrackAnimsAndSounds(void);
 void UpdateManualFabric(void);
 void RequestTerChunkPrefetch(const ValVec3* pos);
@@ -517,8 +515,8 @@ void UpdateWorld(void) {
     EfxResetParticleTime();
     UpdateAllEfx();
     UpdateTrackModels();
-    DispatchEventQueue(w->msgs);
-    DispatchEventQueue(w->events);
+    DispatchEventQueue(&w->msgs);
+    DispatchEventQueue(&w->events);
     UpdateWind();
     UpdateTrackAnimsAndSounds();
     UpdateManualFabric();

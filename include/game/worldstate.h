@@ -43,8 +43,8 @@ struct WorldState {
     u8 pad574[0xDB0 - 0x574];
     s32 menuState;      // offset 0xDB0: tutorial menu gate            // offset 0xDB0
     f32 morph_weights[75];        // offset 0xDB4
-    u8 msgs[0x1004];   // offset 0xEE0
-    u8 events[0x1004];  // offset 0x1EE4
+    EventQueue msgs;   // offset 0xEE0
+    EventQueue events;  // offset 0x1EE4
     u8 anim[4];          // offset 0x2EE8
 };
 

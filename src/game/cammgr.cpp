@@ -66,7 +66,6 @@ extern ValMatrix gTracksideCamFrame;  // trackside camera frames
 extern ValMatrix gFixedCameraFrame;
 
 extern "C" {
-void EventUnInstallHandler(EventHandler handler);
 void FreeCameraScript(void);
 void PhysCameraEnd(void);
 void SetPrimaryCameraCycleRequest(int i, u8 b);
@@ -395,7 +394,6 @@ void UpdateIdealFollower(void);
 void InitializeScriptNodeVariables(void);
 void InitCamCycles(void);
 void ResetCameraHeightParameters(void);
-void RegisterEventHandler(EventHandler handler, u8 type);
 int HandleCameraZoomEvent(const void* event_data);
 
 // Camera manager start-up: initialises the four camera records, the named/fixed cameras, the crash

@@ -23,8 +23,6 @@ struct FenceVtx {
 
 
 extern "C" {
-void RegisterEventHandler(EventHandler handler, u8 type);
-void EventUnInstallHandler(EventHandler handler);
 }
 
 s32 gFencePoleTexture = -2;  // fence texture

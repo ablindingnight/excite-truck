@@ -42,8 +42,6 @@ public:
 
 extern "C" {
 int DidViewCut(int view);
-void RegisterEventHandler(EventHandler handler, u8 type);
-void EventUnInstallHandler(EventHandler handler);
 int EfxRandomInt(int lo, int hi);
 void fn_80288A70(const void* ev, const Vec* v, f32 x);
 Chunks* CreateDefaultChunkSystem(int type, const char* base, int inst, const char* remap);

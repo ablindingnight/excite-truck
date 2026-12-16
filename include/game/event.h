@@ -1,3 +1,4 @@
+// Event storage, handler registration, and dispatch.
 #ifndef GAME_EVENT_H
 #define GAME_EVENT_H
 
@@ -5,6 +6,12 @@
 
 // DispatchEventQueue supplies a read-only byte payload; handlers return its size.
 typedef int (*EventHandler)(const void* event_data);
+
+// StatePacket stores a length followed by up to 0x1000 payload bytes.
+struct EventQueue {
+    s32 size;
+    u8 data[0x1000];
+};
 
 // The event registry in eve.cpp. The enabled flag follows the settings pointer.
 // The full entry is 0x28 bytes, including tail padding.
@@ -37,5 +44,15 @@ struct Track {
     ValueNode* chassis; // offset 0x7C
     ValueNode* node;    // offset 0x80
 };
+
+struct EventQueue;
+
+extern "C" {
+void ClearEventHandlers(void);
+void RegisterEventHandler(EventHandler h, u8 type);
+void EventUnInstallHandler(EventHandler h);
+void DispatchEventQueue(EventQueue* q);
+void EventEndWorld(void);
+}
 
 #endif

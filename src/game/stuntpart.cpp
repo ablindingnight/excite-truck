@@ -39,8 +39,6 @@
 
 extern "C" {
 s32 GetCarSecondLodModel(CarModel* model);
-void RegisterEventHandler(EventHandler handler, u8 type);
-void EventUnInstallHandler(EventHandler handler);
 
 // The stunt effects hand the emitters copies of the position and velocity (the Wii passes them as
 // by-value aggregates); partman takes const pointers.

@@ -354,8 +354,6 @@ int DecodeBase64String(void* out, int size, const char* text);
 extern "C++" Settings* GetRaceEventInfo(void);
 void fn_80204050(void);
 void fn_80203FF8(void);
-void RegisterEventHandler(EventHandler handler, u8 type);
-void EventUnInstallHandler(EventHandler handler);
 
 
 

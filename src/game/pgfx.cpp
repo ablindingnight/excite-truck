@@ -44,8 +44,6 @@ void DrawCameraFacingTriangle(const ValVec3* p, f32 size, s32 color);
 void TransformWorldToScreen(const ValVec3* world_point, ValVec3* out);
 int IsScreenPointVisible(ValVec3* screen_point, f32 margin);
 void DrawTextWithBackground(int x, int y, const char* text);
-void RegisterEventHandler(EventHandler handler, u8 type);
-void EventUnInstallHandler(EventHandler handler);
 
 int pgfx_handler(const void* event_data) {
     const PGfxEvent* ev = (const PGfxEvent*)event_data;

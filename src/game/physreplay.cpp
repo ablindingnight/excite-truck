@@ -71,13 +71,13 @@ struct HeaderPacket {
     u16 z;     // offset 0xA
 };
 
-typedef s32 (*EventHandler)(u8* data, s32 arg);
+typedef s32 (*ReplayEventHandler)(u8* data, s32 arg);
 
 struct ReplayEvents {
     u8 unk0[0x200];             // offset 0x0
     s32 unk200;                 // offset 0x200
     s32 unk204;                 // offset 0x204
-    EventHandler handlers[16];  // offset 0x208
+    ReplayEventHandler handlers[16];  // offset 0x208
 };
 
 ReplayEvents gReplayEvents;
@@ -313,7 +313,7 @@ void ProcessReplayData(Phob** list, int n) {
                 if (*frame_before >= 16) {
                     break;
                 }
-                EventHandler h = gReplayEvents.handlers[*frame_before];
+                ReplayEventHandler h = gReplayEvents.handlers[*frame_before];
                 if (!h) {
                     break;
                 }
@@ -359,9 +359,9 @@ void PhysReplayRecordBodies(Phob** list, int n) {}
 
 void PhysReplayRecordMessage(int, const void*, int) {}
 
-void SetEventHandler(int type, EventHandler handler) { gReplayEvents.handlers[type] = handler; }
+void SetEventHandler(int type, ReplayEventHandler handler) { gReplayEvents.handlers[type] = handler; }
 
-void PhysReplayUninstallEventHandler(EventHandler handler) {
+void PhysReplayUninstallEventHandler(ReplayEventHandler handler) {
     for (int i = 0; i < 16; i++) {
         if (gReplayEvents.handlers[i] == handler) {
             gReplayEvents.handlers[i] = 0;

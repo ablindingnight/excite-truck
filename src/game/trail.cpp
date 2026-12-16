@@ -109,8 +109,6 @@ struct Paint {
 
 
 extern "C" {
-void RegisterEventHandler(EventHandler handler, u8 type);
-void EventUnInstallHandler(EventHandler handler);
 int BeginBillboards(int n);
 void EndBillboards(void);
 void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z);

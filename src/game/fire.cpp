@@ -40,8 +40,6 @@ extern "C" {
 void BeginProfileZone(const char* a, const char* b);
 void EndProfileZone(void);
 s32 GetCarSecondLodModel(CarModel* model);
-void RegisterEventHandler(EventHandler handler, u8 type);
-void EventUnInstallHandler(EventHandler handler);
 int CheckEffectKeyExists(EfxInfo* model, const char* name);
 ValueNode* FindEffectNode(EfxInfo* model, const char* name);
 ValVec3 GetEffectNodeVector(const EfxInfo* model, const char* node, const char* key);

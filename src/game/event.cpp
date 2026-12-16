@@ -11,10 +11,7 @@
 
 
 
-struct EventQueue {
-    s32 size;     // offset 0x0
-    u8 data[1];   // offset 0x4
-};
+;
 
 static EventHandler gEventHandlers[18][4];
 

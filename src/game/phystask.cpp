@@ -1203,8 +1203,8 @@ StatePacket* PackPhysicsState(void) {
     for (i = 0; i < 75; i++) {
         p->morph_weights[i] = gWorldMorphWeights[i];
     }
-    CopySizedBuffer(p->msgs, &gPhysMsgBuffer);
-    CopySizedBuffer(p->events, &gPhysEventBuffer);
+    CopySizedBuffer(&p->msgs, &gPhysMsgBuffer);
+    CopySizedBuffer(&p->events, &gPhysEventBuffer);
     gPhysEventBuffer.len = 0;
     return p;
 }

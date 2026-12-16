@@ -1,5 +1,6 @@
 #ifndef GAME_STATEPACKET_H
 #define GAME_STATEPACKET_H
+#include "game/event.h"
 
 #include "game/common.h"
 #include "game/deity.h"
@@ -58,8 +59,8 @@ struct StatePacket {
     u8 pad590[0xDB0 - 0x590];
     s32 fade;                  // offset 0xDB0
     f32 morph_weights[75];            // offset 0xDB4
-    u8 msgs[0x1004];           // offset 0xEE0
-    u8 events[0x1004];         // offset 0x1EE4
+    EventQueue msgs;           // offset 0xEE0
+    EventQueue events;         // offset 0x1EE4
     u8 phobs[1];               // offset 0x2EE8
 };
 
