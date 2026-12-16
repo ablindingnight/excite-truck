@@ -1,6 +1,7 @@
 // Achievements viewer (0x80259148-0x8025C028): the trophy cabinet ("trophy", "cnt1".."cnt3",
 // "MenuDoAchievementsViewer: bad return value %d ...") with its camera orbit and trophy spin
 // helpers. Names are guesses apart from the strings.
+#include "game/achieve.h"
 #include "game/drtex.h"
 #include "game/modeinl.h"
 #include "game/mrender.h"
@@ -83,7 +84,6 @@ AchCategoryRef gAchievementCategories[7] = {
     {5, "ach_drft.art"}, {7, "ach_hits.art"}, {6, "ach_ring.art"},
 };
 
-s32 AchievementsGetLevelThreshold(int category, int level);
 
 // Trophy size per level.
 struct TrophySizes {
@@ -96,8 +96,6 @@ extern const MenuDesc gTrophyPopupMenu = {"ep_trophy.lyt", 0, 0, 0, 0};
 #include "game/menucustomview.h"
 
 void AchievementsQuery(AchQuery* q);
-int AchievementsGetLevel(int category, s32 value);
-int AchievementsGetLevelCount(int category);
 extern "C" void StopSpecialUiAnime(const char* name);
 extern u8 gAchievementDemo;     // demo: show every category one step ahead
 extern f32 gTrophyAngle;     // trophy spin angle
@@ -401,7 +399,6 @@ static inline void TrophyViewShow(AchievementTrophyModel* v, AchView* row) {
     }
 }
 
-int AchievementsGetLevel(int category, s32 value);
 
 extern "C" {
 void SetUiAnimFile(const char* name);

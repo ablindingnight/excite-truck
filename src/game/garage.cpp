@@ -4,6 +4,7 @@
 // guesses apart from the strings.
 // Also saves the chosen colour; UnlockScreen shows the unlocks.
 // Talks to: caruimod (3D truck), driver, carstats, carclass, unlocks, gart, uiobjs.
+#include "game/achieve.h"
 #include "game/driver.h"
 #include "game/vidsetup.h"
 #include "game/uiobjs.h"
@@ -154,7 +155,6 @@ struct CarEntry {
 #include "game/keycode.h"
 
 BOOL GetUnlockReq(const char* name, s32* races_run, s32* aaas);
-s32 AchievementsGetModelStat(int category, const char* model);
 
 // The stat panel: the car's stats, one bar and caption per stat.
 struct StatPanel {

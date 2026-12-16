@@ -5,4 +5,12 @@
 
 void AchievementsClearSession(void);
 
+void AchievementsAdd(int category, s32 value);
+int AchievementsGetLevel(int category, s32 value);
+s32 AchievementsGetModelStat(int category, const char* model);
+s32 AchievementsGetForSlot(int category, int slot);
+s32 AchievementsGetLevelCount(int category);
+s32 AchievementsGetLevelThreshold(int category, int level);
+s32 AchievementsGet(int category);
+
 #endif

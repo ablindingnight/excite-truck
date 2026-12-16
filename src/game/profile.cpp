@@ -1,5 +1,6 @@
 // Isolated profile research: 26 owning functions; initialized-data ownership
 // and full-source placement remain incomplete. Native component proofs are separate.
+#include "game/achieve.h"
 #include "game/mem.h"
 #include <stdio.h>
 #include <string.h>
@@ -57,7 +58,6 @@ typedef char CheckProfileKeyboardSize[sizeof(ProfileKeyboardState)==0x8C?1:-1];
 
 
 
-u32 AchievementsGetForSlot(int, int);
 
 extern "C" {
 int RunNameEntryMenu(char*, int);

@@ -3,6 +3,7 @@
 // thresholds in stunts.val / stuntdef.val, award points and drive the HUD's stunt pop-up. Names are guesses
 // apart from the strings.
 // Talks to: amaster and betarace (scoring), awards, tutorial, sound, locale.
+#include "game/achieve.h"
 #include "game/mem.h"
 #include "game/physics.h"
 #include <string.h>
@@ -61,7 +62,6 @@ int IsCarRacing(int id);
 int TutorialAllowsStunts(void);
 }
 
-void AchievementsAdd(int category, s32 value);
 
 #define NearZero(x) ((f32)__fabs(x) <= __float_epsilon[0])
 // SpinTracker::Rate tests its angle through the float abs inline FAbs (mathutil.h; the call copy gives fabs its own register);

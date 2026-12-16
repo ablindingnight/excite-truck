@@ -116,7 +116,6 @@ void AchievementsAdd(int category, s32 value) {
     AchAddValue(category, value);
 }
 
-s32 AchievementsGetForSlot(int category, int slot);
 
 s32 AchievementsGet(int category) {
     return AchievementsGetForSlot(category, IdentGetCurrentSlot());

@@ -2,6 +2,7 @@
 // special chassis unlocked by races run / AAA grades, from common.res/unlock.val, plus the event
 // paths that explain an unlock. Names are guesses except where the messages give them.
 // Talks to: achieve, locale; read by garage, evpath, unlkmenu, popwarn.
+#include "game/achieve.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/valtable.h"
@@ -17,8 +18,6 @@ s32 GetCurrentSlotPoints(void);
 int IsCareerDone(int);
 }  // extern "C"
 
-s32 AchievementsGet(int);
-s32 AchievementsGetModelStat(int, const char*);
 
 struct UnlockReq {
     s32 races_run;        // offset 0x0
