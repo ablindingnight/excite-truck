@@ -28,8 +28,13 @@
 typedef FixedSimpleArray<s32, MAX_LIST> IdList;
 typedef FixedSimpleArray<u32, MAX_LIST> ColorList;
 
-void ShuffleIds(IdList* list);
-void ShuffleColors(ColorList* list);
+template <class T, int N>
+void Shuffle(FixedSimpleArray<T, N>* list) {
+    for (int i = 0; i < list->count; i++) {
+        int j = RandomInt(1, list->count);
+        Swap(list->data[i], list->data[j]);
+    }
+}
 
 s32 gForcedRacers;           // forced racer count
 u8 gUseDefaultColors;            // -default_colors
@@ -99,14 +104,7 @@ void CollectDrivers(IdList* list, DAVMap* map) {
             list->Push(id);
         }
     }
-    ShuffleIds(list);
-}
-
-void ShuffleIds(IdList* list) {
-    for (int i = 0; i < list->count; i++) {
-        int j = RandomInt(1, list->count);
-        Swap(list->data[i], list->data[j]);
-    }
+    Shuffle(list);
 }
 
 void CollectVehicles(IdList* list, DAVMap* map) {
@@ -123,7 +121,7 @@ void CollectVehicles(IdList* list, DAVMap* map) {
             list->Push(id);
         }
     }
-    ShuffleIds(list);
+    Shuffle(list);
 }
 
 void CollectColors(ColorList* list, DAVMap* map) {
@@ -139,14 +137,7 @@ void CollectColors(ColorList* list, DAVMap* map) {
             list->RemoveAt(k);
         }
     }
-    ShuffleColors(list);
-}
-
-void ShuffleColors(ColorList* list) {
-    for (int i = 0; i < list->count; i++) {
-        int j = RandomInt(1, list->count);
-        Swap(list->data[i], list->data[j]);
-    }
+    Shuffle(list);
 }
 
 void BuildAIMap(DAVMap* map, int n, DAVMap* players) {
