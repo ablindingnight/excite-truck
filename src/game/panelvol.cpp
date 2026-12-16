@@ -7,7 +7,6 @@
 #include "game/phystask.h"
 #include "game/physics.h"
 #include "game/lerpmtx.h"
-#include "game/matrixutil.h"
 #include <string.h>
 
 #include "game/common.h"
@@ -203,7 +202,7 @@ inline void CalculatePanelMatrix(PanelVol* panel, ValMatrix* out, const RVec3* p
 inline void CalculateRelativeTransform(ValMatrix* out, const ValMatrix* a, const ValMatrix* b) {
     RMat33 t = b->rot;
     t.Transpose();
-    MultiplyMat3(&out->rot, &a->rot, &t);
+    Mat3Mul(&out->rot, &a->rot, &t);
     InverseTransformPoint(&out->pos, a->pos, b);
 }
 
