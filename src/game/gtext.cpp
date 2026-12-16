@@ -864,7 +864,8 @@ void PrintFormattedText(GTextFont* font, u32 color, int align, f32 x, f32 y, f32
     DrawColoredText(buf, font, x, y, color, align, scale, z, xs);
 }
 
-// The caller proves that x, y, z come before the color, and the color before the scale. The rest of the order is open.
+// The caller proves that x, y, z come before the color, and the color before the scale. The format
+// last is a choice, not a proof, like the rest of the order.
 void PrintfGTextXform(GTextFont* font, f32 x, f32 y, f32 z, u32 color, int align, const ValMatrix* xform, f32 scale, f32 xs,
                       const char* fmt, ...) {
     char buf[128];
