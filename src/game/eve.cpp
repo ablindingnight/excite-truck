@@ -208,7 +208,7 @@ int GetTrackSizeClass(f32 size) {
 }
 
 int GetEventSizeClass(int i) {
-    return GetTrackSizeClass(GetTrack(GetEvent(i)->track)->unk78);
+    return GetTrackSizeClass(GetTrack(GetEvent(i)->track)->size);
 }
 
 void LoadEves(int mode) {
@@ -304,7 +304,7 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
     } else {
         t->car_class = 1;
     }
-    t->unk78 = 12.0f;
+    t->size = 12.0f;
     t->chassis = node->FindChild("chassis_allowed");
     if (t->chassis != NULL) {
         for (i = 0; t->chassis->GetPair(i, &chassis, &value); i++) {

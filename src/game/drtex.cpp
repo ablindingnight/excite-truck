@@ -555,7 +555,7 @@ void LoadEnvironmentMapTexture(GXTex* t) {
     if (t->hasAlpha) {
         GXLoadTexObj((const GXTexObj*)&t->obj2, (GXTexMapID)4);
     }
-    gGxTexState.bB = t->hasAlpha;
+    gGxTexState.env_has_alpha = t->hasAlpha;
 }
 
 void drReloadEnvMap(void) { LoadEnvironmentMapTexture(gBoundEnvMap); }

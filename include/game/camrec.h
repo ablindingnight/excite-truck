@@ -102,7 +102,7 @@ struct CamRec {
     f32 f190;           // offset 0x190
     f32 lastFov;           // offset 0x194
     f32 headingEase;    // offset 0x198, eased weight for turning the trailing frame
-    f32 f19C;           // offset 0x19C
+    f32 view_direction_state;           // offset 0x19C
     f32 focus_distance;           // offset 0x1A0
     ValMatrix saved;      // offset 0x1A4, the saved pose (GetCurrentNamedCamPose)
     f32 saved_fov;           // offset 0x1D4

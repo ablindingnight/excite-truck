@@ -500,9 +500,9 @@ void UpdatePhysicsChaseCamera(int mode, int prev, CamRec* c) {
         if (c->car->look_back) {
             on *= -1.0f;
         }
-        c->f19C = c->f19C + 0.1f * (on - c->f19C);
+        c->view_direction_state = c->view_direction_state + 0.1f * (on - c->view_direction_state);
         CVec3* forward;
-        int reverse = c->f19C < 0.0f;
+        int reverse = c->view_direction_state < 0.0f;
         int back = PSVECDotProduct(&c->trailPose.rot.z, &c->carVel) < 0.0f;
         if (PSVECDotProduct(&c->trailPose.rot.z, &c->carFrame.rot.z) < 0.0f) {
             back = !back;
@@ -626,7 +626,7 @@ void UpdateChaseCameraView(CamRec* c) {
     c->fov = CalculateViewAngleScale(c, &dist);
     CVec3 target = c->carFrame.pos;
     target.y += (wide ? 2.5f : 2.0f) * CarScale(c->car);
-    if ((f32)__fabs(on - c->f19C) <= __float_epsilon[0]) {
+    if ((f32)__fabs(on - c->view_direction_state) <= __float_epsilon[0]) {
         f32 altitude = c->car->forwardSpeed;
         int below = altitude < -0.1f;
         int moving = !((f32)__fabs(on) <= __float_epsilon[0]);
@@ -688,7 +688,7 @@ void UpdateChaseCameraView(CamRec* c) {
     }
     UpdateCameraHeightTracking(c, &eye.x, &target.x);
     SetupCameraLookAt(eye, target, c, RVec3(0.0f, 1.0f, 0.0f));
-    c->f19C = on;
+    c->view_direction_state = on;
 }
 
 }  // extern "C"

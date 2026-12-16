@@ -355,8 +355,8 @@ public:
     CarMesh* mesh;               // offset 0x26C0
     PSysObj* body_particle_system;                   // offset 0x26C4
     PSysObj* aerialSys;                   // offset 0x26C8
-    f32 f26CC;                   // offset 0x26CC
-    f32 f26D0;                   // offset 0x26D0
+    f32 light_scale;                   // offset 0x26CC
+    f32 target_light_scale;                   // offset 0x26D0
     s32 placement_serial;                   // offset 0x26D4
     f32 placement_time;                   // offset 0x26D8
     f32 last_hit_time;                   // offset 0x26DC

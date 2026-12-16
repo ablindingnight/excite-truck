@@ -915,8 +915,8 @@ void ResetCarBody(CarBody* car) {
     if (GetWeatherDef()->precip == 1) {
         StartCarWipers(car);
     }
-    car->f26CC = 1.0f;
-    car->f26D0 = 1.0f;
+    car->light_scale = 1.0f;
+    car->target_light_scale = 1.0f;
     car->placement_serial = 0;
     car->placement_time = -1000.0f;
     car->last_hit_time = -1000.0f;
@@ -1095,7 +1095,7 @@ int GetBetaMeterTotal(s32 id);
 f32 GetCarRumbleLevel(s32 id);
 void SetCarRumbleLevel(s32 car_index, f32 rumble);
 void CrashCar(CarBody* car);
-f32 fn_801DCEC0(s16 id, f32 x, f32 z);  // heightfld.cpp defines it with the same parameters (unused)
+f32 GetTerrainCarLightScale(s16 id, f32 x, f32 z);  // heightfld.cpp defines it with the same parameters (unused)
 }
 
 extern "C" {
@@ -1850,8 +1850,8 @@ void PreStepCarBody(CarBody* car) {
         LiftUp(car, airLift * (9.81f * -car->mass));
         car->air_gravity = 9.81f * (1.0f + airLift);
     }
-    car->f26D0 = fn_801DCEC0(*car->hint, car->mtx.pos.x, car->mtx.pos.z);
-    car->f26CC = Lerp(car->f26CC, car->f26D0, 0.1f);
+    car->target_light_scale = GetTerrainCarLightScale(*car->hint, car->mtx.pos.x, car->mtx.pos.z);
+    car->light_scale = Lerp(car->light_scale, car->target_light_scale, 0.1f);
     f32 speed = car->speed;
     if (speed < 0.5f && car->drive_throttle < 0.1f && car->brake_input > 0.9f) {
         car->stuckTime += 0.016683351f;
@@ -2544,7 +2544,7 @@ void CarBody::FillDrawState(u8* buf) {
         draw_wheel++;
     }
     draw_state->lapDist = this->src->Ideal()->travel;
-    draw_state->alpha = this->f26CC;
+    draw_state->alpha = this->light_scale;
     draw_state->scale = this->scale;
     draw_state->placement_serial = this->placement_serial;
     UpdateCarDamageModel(this, draw_state);

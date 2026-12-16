@@ -10,7 +10,7 @@ struct TexState {
     u8 base2;   // offset 0x8
     u8 lmap;    // offset 0x9
     u8 envA;    // offset 0xA
-    u8 bB;      // offset 0xB
+    u8 env_has_alpha;      // offset 0xB
     u8 texMtx;  // offset 0xC
     u8 ind;     // offset 0xD
 };

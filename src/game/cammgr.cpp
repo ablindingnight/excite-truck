@@ -520,7 +520,7 @@ void ResetCameraManager(void) {
         c->shakeStartTime = -100.0f;
         c->orbitAngle = i;
         c->headingEase = 0.0f;
-        c->f19C = 0.0f;
+        c->view_direction_state = 0.0f;
         c->region_index = -1;
         c->last_region_index = -1;
         if (!IsPhysicsFrozen()) {

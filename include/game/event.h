@@ -28,7 +28,7 @@ struct Track {
     s32 sort_minor;     // offset 0x6C
     s32 events;         // offset 0x70
     s32 car_class;      // offset 0x74
-    f32 unk78;          // offset 0x78
+    f32 size;          // offset 0x78
     ValueNode* chassis; // offset 0x7C
     ValueNode* node;    // offset 0x80
 };
