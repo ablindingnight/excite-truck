@@ -326,8 +326,7 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
         }
     }
     f32 t = 1.6f * c->blendTime;
-    t = MinF(1.0f, t);
-    t = MaxF(t, 0.0f);
+    t = Clamp(t, 0.0f, 1.0f);
     f32 ease = Ease(t);
     if (mode == 23) {
         if (!IsPhysicsPaused()) {
@@ -434,8 +433,7 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
         c->eyeLift *= 0.97f;
     }
     f32 bumpv = c->eyeLift;
-    f32 v = MinF(Ft(30.0f), bumpv);
-    v = MaxF(v, 0.0f);
+    f32 v = Clamp(bumpv, 0.0f, Ft(30.0f));
     c->eyeLift = v;
     c->pose.pos.y = c->pose.pos.y + c->eyeLift;
     UpdateCameraHeightTracking(c, &c->pose.pos.x, &tgt.x);

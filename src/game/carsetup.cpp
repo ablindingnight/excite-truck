@@ -136,7 +136,7 @@ void LoadCarChassisParams(CarSetup* s, ValueTable* table) {
     s->ebStrength = engine->GetFloat("eb_strength_factor", 1.0f);
     s->jbTime = engine->GetFloat("jb_time_factor", 1.0f);
 
-    s->grip = 1.5f * MaxF(MinF(1.2f, node->GetFloat("grip", 1.1f)), 0.05f);
+    s->grip = 1.5f * Clamp(node->GetFloat("grip", 1.1f), 0.05f, 1.2f);
     s->slip = 2.0f * node->GetFloat("slip", 1.0f);
     s->loadFactor = node->GetFloat("load_factor", 1.0f);
     s->brake *= node->GetFloat("brake_factor", 1.0f);

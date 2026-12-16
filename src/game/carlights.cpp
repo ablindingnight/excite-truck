@@ -188,8 +188,7 @@ void DrawCarLights(void) {
                 Vec dir;
                 MulVecM(&dir, &light->off, axes);
                 f32 t = PSVECDotProduct(&d, &dir);
-                t = MinF(1.0f, t);
-                t = MaxF(t, 0.0f);
+                t = Clamp(t, 0.0f, 1.0f);
                 f32 k = 1.0f - t;
                 Vec a;
                 Rotate(&a, axes, 0.0f, 0.0f, 1.0f);
@@ -236,8 +235,7 @@ void DrawCarLights(void) {
                 Vec dir;
                 MulVecM(&dir, &light->off, axes);
                 f32 t = PSVECDotProduct(&d, &dir);
-                t = MinF(1.0f, t);
-                t = MaxF(t, 0.0f);
+                t = Clamp(t, 0.0f, 1.0f);
                 f32 k = 1.0f - t;
                 DrawCarLightQuad(&position, &right, &up, (light->w + k * light->w) / 2.0f, (light->h + k * light->h) / 2.0f,
                             0x80000000 | light->r << 16 | light->g << 8 | light->b, -1);

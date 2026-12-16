@@ -56,8 +56,7 @@ extern "C" {
 
 f32 ApplyDeadzoneAndOvershoot(f32 x, f32 dead, f32 over) {
     f32 t = (1.0f + dead + over) * AbsFloat(x) - dead;
-    t = MinF(1.0f, t);
-    t = MaxF(t, 0.0f);
+    t = Clamp(t, 0.0f, 1.0f);
     if (x >= 0.0f) {
         return t;
     }
@@ -726,8 +725,7 @@ s32 PhysDriver::Gear(void) { return gear; }
 void PhysDriver::SetGear(s32 requested_gear) { gear = requested_gear; }
 
 void PhysDriver::SetThrottle(f32 throttle_input) {
-    throttle_input = MinF(1.0f, throttle_input);
-    throttle_input = MaxF(throttle_input, 0.0f);
+    throttle_input = Clamp(throttle_input, 0.0f, 1.0f);
     throttle = throttle_input;
 }
 

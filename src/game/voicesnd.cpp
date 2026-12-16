@@ -219,11 +219,11 @@ public:
         }
         if (handle1 != 0) {
             side = 1.0f + -pan;
-            side = MaxF(MinF(1.0f, side), 0.0f);
+            side = Clamp(side, 0.0f, 1.0f);
             SetSpuVoiceVolume(handle0, gain * side);
             SetSpuVoicePan(handle0, -1.0f);
             side = 1.0f + pan;
-            side = MaxF(MinF(1.0f, side), 0.0f);
+            side = Clamp(side, 0.0f, 1.0f);
             SetSpuVoiceVolume(handle1, gain * side);
             SetSpuVoicePan(handle1, 1.0f);
         } else {
@@ -452,11 +452,11 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
                 }
                 if (p->handle1) {
                     x = 1.0f + -p->pan;
-                    x = MaxF(MinF(1.0f, x), 0.0f);
+                    x = Clamp(x, 0.0f, 1.0f);
                     SetSpuVoiceVolume(handle, volume * x);
                     SetSpuVoicePan(p->handle0, -1.0f);
                     x = 1.0f + p->pan;
-                    x = MaxF(MinF(1.0f, x), 0.0f);
+                    x = Clamp(x, 0.0f, 1.0f);
                     SetSpuVoiceVolume(p->handle1, volume * x);
                     SetSpuVoicePan(p->handle1, 1.0f);
                 } else {

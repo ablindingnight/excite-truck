@@ -256,10 +256,9 @@ void CarSound::Update() {
         float step;
         car = vehicle;
         base = car->usingBoost == 0 ? 0.75f : 0.66f;
-        t = MaxF(MinF(1.0f, InvLerp(base, 0.05f + base, car->engineHeat)), 0.0f);
+        t = Clamp(InvLerp(base, 0.05f + base, car->engineHeat), 0.0f, 1.0f);
         step = Lerp(0.0f, 1.0f, t) - boostLevel;
-        step = MinF(0.1f, step);
-        step = MaxF(step, -0.1f);
+        step = Clamp(step, -0.1f, 0.1f);
         boostLevel += step;
         if (boostLevel > 0.01f) {
             this->heatBeep->SetVolume(boostLevel);
@@ -407,7 +406,7 @@ void CarSound::Update() {
             float lim = spd * (FAbs(driftTime) <= __float_epsilon[0] ? 0.35f : 0.15f);
             shown = dot > lim;
             if (shown) {
-                float t = MaxF(MinF(1.0f, 5.0f * (dot / lim - 1.0f)), 0.0f);
+                float t = Clamp(5.0f * (dot / lim - 1.0f), 0.0f, 1.0f);
                 float fade = 3.0f * driftTime;
                 fade = MinF(fade, 1.0f);
                 dirtSkid->SetVolume(0.4f * (t * fade));

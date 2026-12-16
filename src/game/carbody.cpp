@@ -1301,8 +1301,7 @@ void PreStepCarBody(CarBody* car) {
             dive = Lerp(0.9f, -0.5f, Ramp(car->stallTime, 0.5f, 1.0f));
             nosedive = 1;
         }
-        f32 lean = MinF(1.0f, 6.0f * dive);
-        lean = MaxF(lean, -1.0f);
+        f32 lean = Clamp(6.0f * dive, -1.0f, 1.0f);
         if (car->airTime > 1.0f) {
             StuntPowerEv ev;
             ev.index = car->index;
@@ -1513,7 +1512,7 @@ void PreStepCarBody(CarBody* car) {
     f32 vol = GetCarRumbleLevel(car->index);
     bool loud = car->OnGas() && car->IsBoosting();
     f32 want = loud ? 1.0f : 0.0f;
-    f32 dvc = MaxF(MinF(2.0f * 0.016683351f, want - vol), -2.0f * 0.016683351f);
+    f32 dvc = Clamp(want - vol, -2.0f * 0.016683351f, 2.0f * 0.016683351f);
     SetCarRumbleLevel(car->index, vol + dvc);
     int trick = 0;
     if (NearZero(car->damage) && NearZero(car->spinout_time_left)) {
@@ -1819,7 +1818,7 @@ void StepCarBodies(void) {
         e = &cx[i];
         GVec4 grip4 = GVec4(x->base_tyre_force_fit);
         f32 lb = 0.0f;
-        air = MaxF(MinF(1.0f, 1.0f - car->speed), lb);
+        air = Clamp(1.0f - car->speed, lb, 1.0f);
         f32 ds;
         f32 grip;
         airK = AddScaledF(1.0f, air, 3.0f);
@@ -3030,7 +3029,7 @@ void CarBody::ApplyPackets(const RPacket* cur_, const RPacket* prev_, f32 t, s32
 
 // Quantises x from [lo, hi] to 0..range (rounded).
 static inline int Pack(f32 x, f32 lo, f32 hi, f32 range) {
-    return (int)(0.5f + Lerp(0.0f, range, MaxF(MinF(1.0f, (x - lo) / (hi - lo)), 0.0f)));
+    return (int)(0.5f + Lerp(0.0f, range, Clamp((x - lo) / (hi - lo), 0.0f, 1.0f)));
 }
 
 extern "C" {

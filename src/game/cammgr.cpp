@@ -197,8 +197,7 @@ void UpdateFunkyFov(FunkyFov* f, s32 now, int paused, int fresh, f32 fov) {
     f32 ease_start = gFunkyFovEaseStart;
     f32 hi = 1.0f;
     f32 x = (elapsed - ease_start) / (ease_end - ease_start);
-    x = MinF(hi, x);
-    x = MaxF(x, 0.0f);
+    x = Clamp(x, 0.0f, hi);
     f->t = Ease(Lerp(0.0f, 1.0f, x));
 }
 

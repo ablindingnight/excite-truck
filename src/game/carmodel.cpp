@@ -161,8 +161,7 @@ void DrawGauge(Gauge* g, const ValMatrix* f) {
         f32 lo = g->min;
         f32 hi = g->max;
         f32 v = *g->src;
-        v = MinF(hi, v);
-        v = MaxF(v, lo);
+        v = Clamp(v, lo, hi);
         int i;
         for (i = 0; i < g->count - 2; i++) {
             if (g->pairs[i + 1].val > v) {

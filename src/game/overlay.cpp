@@ -796,8 +796,7 @@ int ResultsOverlay::HandleMenuKey(int player, u32 type, int key) {
 }
 
 static inline f32 Clamp01(f32 x) {
-    f32 v = MinF(kOverlayFullScale, x);
-    return MaxF(v, 0.0f);
+    return Clamp(x, 0.0f, kOverlayFullScale);
 }
 
 static inline f32 SlideIn(f32 t, f32 delay) {

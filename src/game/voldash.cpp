@@ -165,8 +165,7 @@ static inline unsigned long HalveAlpha(unsigned long color) {
 /* Helper name unproven */
 static inline float Ramp(float now, float start, float delay, float len) {
     float t = (now - start - delay) / len;
-    t = MinF(1.0f, t);
-    return MaxF(t, 0.0f);
+    return Clamp(t, 0.0f, 1.0f);
 }
 void DrawVolumeDash(void) {
     ValMatrix camera;

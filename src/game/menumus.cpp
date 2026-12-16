@@ -225,12 +225,12 @@ void UpdateMusicState(void) {
         if (now >= gRaceMusicEndTime && now < gRaceMusicEndTime + 4000) {
             track = 0;
             f32 k = InvLerp(0.0f, 1000.0f, now - gRaceMusicEndTime);
-            k = MaxF(MinF(1.0f, k), 0.0f);
+            k = Clamp(k, 0.0f, 1.0f);
             gPostRaceMusicDuck = Lerp(1.0f, 0.0f, k);
         }
     }
-    f32 d = MaxF(MinF(0.2f, gRaceMusicFadeTarget - gRaceMusicFade), -0.2f);
-    gRaceMusicFade = MaxF(MinF(1.0f, gRaceMusicFade + d), 0.0f);
+    f32 d = Clamp(gRaceMusicFadeTarget - gRaceMusicFade, -0.2f, 0.2f);
+    gRaceMusicFade = Clamp(gRaceMusicFade + d, 0.0f, 1.0f);
     UpdateMusicVolume();
     t = gRaceMusicTracks;
     for (int i = 0; i < 3; i++, t++) {

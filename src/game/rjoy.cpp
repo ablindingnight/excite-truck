@@ -109,10 +109,10 @@ f32 ApplyDeadzoneAndClamp(f32 x, f32 dead) {
     f32 k = 1.0f / (1.0f - dead);
     if (x >= 0.0f) {
         f32 v = k * (x - dead);
-        return MaxF(MinF(1.5f, v), 0.0f);
+        return Clamp(v, 0.0f, 1.5f);
     }
     f32 v = k * (x + dead);
-    return MaxF(MinF(0.0f, v), -1.5f);
+    return Clamp(v, -1.5f, 0.0f);
 }
 
 
@@ -253,7 +253,7 @@ const f32 kMinAxis = -1;
 }  // namespace
 
 static inline f32 Clamp1(f32 x) {
-    return MaxF(MinF(1.0f, x), kMinAxis);
+    return Clamp(x, kMinAxis, 1.0f);
 }
 
 void UpdateJoystickInput(Remote* remote, const KStatus* status) {
@@ -441,8 +441,7 @@ void PushRemoteTiltHistory(s32 chan) {
     Remote* r = &gRemoteControllers[chan];
     f32 lo = -DegToRad(30.0f);
     f32 hi = DegToRad(15.0f);
-    f32 a = MinF(hi, r->angle);
-    a = MaxF(a, lo);
+    f32 a = Clamp(r->angle, lo, hi);
     r->hist[r->histPos] = a;
     r->histPos = (r->histPos + 1) % 16;
 }

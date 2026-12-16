@@ -204,8 +204,7 @@ f32 CalculateAiLookaheadTime(f32 t, f32 a, f32 b, f32 len) {
 f32 GetAITemperance(f32 t, f32 len) {
     f32 x = 1.0f - t / len;
     f32 lo = gAiMinTemperance;
-    x = MinF(1.0f, x);
-    return MaxF(x, lo);
+    return Clamp(x, lo, 1.0f);
 }
 
 void TransformPoint2DToWorld(V2* out, const V2* in, const ValMatrix* frame) {
@@ -1512,8 +1511,7 @@ void UpdateAiTruckAttitude(AIDriver* driver) {
         SetCarRollInput(driver->body, MaxF(a, -1.0f));
     } else {
         f32 range = 1.0f;
-        f32 k = MinF(1.0f, AiRamp((f32)__fabs(driver->ctl.steer), 0.0f, range));
-        k = MaxF(k, 0.0f);
+        f32 k = Clamp(AiRamp((f32)__fabs(driver->ctl.steer), 0.0f, range), 0.0f, 1.0f);
         f32 a = gain * (driver->body->mtx.rot.z.y - Lerp(0.7f, -0.4f, k));
         a = MinF(1.0f, a);
         SetCarPitchInput(driver->body, MaxF(a, -1.0f));
@@ -1644,8 +1642,7 @@ void UpdateAiStuckRecovery(AIDriver* driver) {
         ay = driver->drive.dir.y;
         ax = driver->drive.dir.x;
         f32 s = -(v.y * ax + -v.x * ay);
-        s = MinF(1.0f, s);
-        s = MaxF(s, -1.0f);
+        s = Clamp(s, -1.0f, 1.0f);
         SetCarSteerInput(driver->body, s);
         RequestCarGear(driver->body, -1);
         SetCarBrake(driver->body, 0.0f);
@@ -2292,8 +2289,7 @@ static inline void EaseAndNudge(AITarget* target, f32 b, AIDriver* driver, f32 l
         f32 span = hi - 1.0f;
         f32 lim = 4.0f * gAiCarWidth * gAiPushoutFactor;
         f32 r = span * ((x - driver->pass.CarSpeed()) - Mph(30.0f)) / Mph(60.0f);
-        r = MinF(span, r);
-        r = MaxF(r, 0.0f);
+        r = Clamp(r, 0.0f, span);
         r = 1.0f + r;
         int go = 0;
         if (driver->pass.nudgeTime < 0.0f || driver->now.time > driver->pass.nudgeTime) {
@@ -2305,8 +2301,7 @@ static inline void EaseAndNudge(AITarget* target, f32 b, AIDriver* driver, f32 l
             f32 sgn = driver->pass.side - Ft(2.0f * side) > 0.0f ? 1.0f : -1.0f;
             sgn = -sgn;
             f32 p = driver->pass.nudge + 0.08f * r * sgn;
-            p = MinF(lim, p);
-            p = MaxF(p, -lim);
+            p = Clamp(p, -lim, lim);
             driver->pass.nudge = p;
         }
     }
@@ -2379,15 +2374,13 @@ void UpdateAiCarControls(AIDriver* d) {
             f32 t = Clamp01(InvLerp(0.0f, 0.05f, (f32)__fabs(stopped)));
             throttle = Lerp(1.0f, 0.0f, t);
             steer = (lat + 0.9f * d->body->avel.y) / d->wheel_lock;
-            steer = MinF(1.0f, steer);
-            steer = MaxF(steer, -1.0f);
+            steer = Clamp(steer, -1.0f, 1.0f);
         } else {
             steer = lat / d->wheel_lock;
         }
     } else {
         steer = d->drive.target.x;
-        steer = MinF(1.0f, steer);
-        steer = MaxF(steer, -1.0f);
+        steer = Clamp(steer, -1.0f, 1.0f);
         d->times.f1D4 = d->now.time;
         if (d->now.lateral > 0.0f) {
             d->times.f1E0 = -1000.0f;
@@ -2532,8 +2525,7 @@ void UpdateAiCarControls(AIDriver* d) {
     }
     f32 v = d->now.speed;
     if (v > Mph(100.0f)) {
-        f32 over = MinF(Mph(120.0f) * 0.016683351f, d->drive.target.speed - v);
-        over = MaxF(over, 0.0f);
+        f32 over = Clamp(d->drive.target.speed - v, 0.0f, Mph(120.0f) * 0.016683351f);
         if (over > 0.0f && (f32)__fabs(steer) < 0.05f && IsWithinOrbitRjDistance(d->index)) {
             CarBody*& downhillCar = car;
             downhillCar = d->body;

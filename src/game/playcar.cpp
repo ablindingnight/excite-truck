@@ -1103,24 +1103,23 @@ void PlayerDriver::vf48(void) {
         f32 g;
         f32 steer;
         f32 k;
-        steer = MaxF(MinF(1.0f, body->SteerAmount()), kNegOne);
+        steer = Clamp(body->SteerAmount(), kNegOne, 1.0f);
         CarBody* c2;
         c2 = body;
-        boost = MinF(1.0f, (c2->speed - Mph(4.0f)) / Mph(8.0f));
-        boost = MaxF(boost, 0.0f);
+        boost = Clamp((c2->speed - Mph(4.0f)) / Mph(8.0f), 0.0f, 1.0f);
         f32 low;
         f32 high;
         high = 1.0f;
         low = 0.0f;
         f32 range = high - low;
         f32 pr = steer * -c2->avel.y;
-        roll = MaxF(MinF(1.0f, pr * -20.0f), 0.0f);
+        roll = Clamp(pr * -20.0f, 0.0f, 1.0f);
         k = 1.0f - (range * roll) * (steer * steer);
         rx.x *= k;
         rx.y *= k;
         f32 slow;
         rx.z *= k;
-        slow = MaxF(MinF(1.0f, 1.0f - body->speed / Mph(40.0f)), 0.0f);
+        slow = Clamp(1.0f - body->speed / Mph(40.0f), 0.0f, 1.0f);
         g = slow * (-0.1f * (steer * FAbs(steer)));
         rx.x += car->mtx.rot.x.x * g;
         rx.y = rx.y + car->mtx.rot.x.y * g;
@@ -1273,7 +1272,7 @@ void PlayerDriver::vf48(void) {
     lim = MinF(1.0f, 10.0f * lim);
     ga = 0.033000004f * rough + lim;
     roughness_rumble = 0.8f * roughness_rumble + 0.0039600004f * rough;
-    gb = roughness_rumble + 0.2f * MaxF(MinF(1.0f, grip), 0.0f);
+    gb = roughness_rumble + 0.2f * Clamp(grip, 0.0f, 1.0f);
     fn_8018AE54(body);
     odd = (gPhysicsFrame >> 1) & 1;
     if (!IsPhysicsFrozen() && IsReplayRecording() && !IsChalListOpen() &&
@@ -1289,7 +1288,7 @@ void PlayerDriver::vf48(void) {
         f32 turn;
         c5 = body;
         str = 1.0f;
-        str *= MaxF(MinF(1.0f, c5->speed / Mph(10.0f)), 0.0f);
+        str *= Clamp(c5->speed / Mph(10.0f), 0.0f, 1.0f);
         TScale(&w, &c5->avel, -0.05f);
         /* The spin vector's length reuses mag (the wobble sum above is finished): a second lifetime of a reused
            variable is numbered above every named local, which is where retail colours it (f24, obtained before
@@ -1337,9 +1336,9 @@ void PlayerDriver::vf48(void) {
         ref = 0.1f;
         ref = MaxF(ref, body->speed);
         turn = PSVECDotProduct(&body->vel, &u) / ref;
-        turn = MaxF(MinF(0.9f, 10.0f * turn), -0.9f);
+        turn = Clamp(10.0f * turn, -0.9f, 0.9f);
         c6 = body;
-        sl = MaxF(MinF(1.0f, (f32)__fabs(c6->SteerAmount()) / 0.25f), 0.0f);
+        sl = Clamp((f32)__fabs(c6->SteerAmount()) / 0.25f, 0.0f, 1.0f);
         turn *= sl;
         f32 coefficient = 0.9f;
         airt = MaxF(c6->wheels[0].slip, 0.0f) + MaxF(c6->wheels[1].slip, 0.0f);

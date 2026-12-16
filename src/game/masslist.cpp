@@ -320,8 +320,7 @@ void BlendCarContact(int car, int i, const RVec3* pt, const RVec3* n) {
         return;
     }
     f32 k = 2.5f * (0.2f + pen);
-    k = MinF(1.0f, k);
-    k = MaxF(k, 0.0f);
+    k = Clamp(k, 0.0f, 1.0f);
     RVec3 nn(Lerp(n->x, nrm.x, k), Lerp(n->y, nrm.y, k), Lerp(n->z, nrm.z, k));
     nrm = nn;
     PSVECNormalize(&nrm, &nrm);

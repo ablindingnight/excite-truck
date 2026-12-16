@@ -75,7 +75,7 @@ static inline void ReadFlyPad(JoyStatus& pad, f32 dt, f32 turn, f32 speed, ValVe
     } else if (gFreeCamYaw < -6.2831855f) {
         gFreeCamYaw += 6.2831855f;
     }
-    gFreeCamPitch = MaxF(MinF(DegToRad(60.0f), gFreeCamPitch + turn * (dt * ApplyFlyPadDeadzone(pad.y))), -DegToRad(60.0f));
+    gFreeCamPitch = Clamp(gFreeCamPitch + turn * (dt * ApplyFlyPadDeadzone(pad.y)), -DegToRad(60.0f), DegToRad(60.0f));
     z = speed * (dt * -ApplyFlyPadDeadzone(pad.ax2));
     x = speed * (dt * ApplyFlyPadDeadzone(pad.ax3));
     local_move.x = x;
@@ -139,7 +139,7 @@ void UpdateFlyCam(void) {
     }
     h = gFreeCamPose.pos.y - GetGroundHeightNoHint(gFreeCamPose.pos.x, gFreeCamPose.pos.z);
     if (free) {
-        f32 t = MaxF(MinF(1.0f, InvLerp(20.0f, 500.0f, h)), 0.0f);
+        f32 t = Clamp(InvLerp(20.0f, 500.0f, h), 0.0f, 1.0f);
         f32 px = 0.0f;
         f32 py = 0.0f;
         f32 pan = 50.0f * Lerp(1.0f, 20.0f, t);
@@ -365,7 +365,7 @@ void UpdateDebugCamera(int player) {
             } else if (IsKeyDown(0xB5)) {
                 gCameraFov -= step;
             }
-            gCameraFov = MaxF(MinF(hi, gCameraFov), lo);
+            gCameraFov = Clamp(gCameraFov, lo, hi);
         }
         if (!CamIsZero(&spin)) {
             lastSpin = spin;
@@ -415,7 +415,7 @@ void UpdateDebugCamera(int player) {
             if (pad.dir & 4) {
                 dir = 1.0f;
             }
-            gCameraFov = MaxF(MinF(hi, gCameraFov + dir * fovRate), lo);
+            gCameraFov = Clamp(gCameraFov + dir * fovRate, lo, hi);
         } else if (pad.buttons[5]) {
             speed *= 0.2f;
         } else if (pad.buttons[2]) {
@@ -423,9 +423,9 @@ void UpdateDebugCamera(int player) {
         }
         yaw = gOrbitCamYaw;
         if (pad.x > 0.0f) {
-            s = MaxF(MinF(1.0f, 1.2f * pad.x - 0.2f), 0.0f);
+            s = Clamp(1.2f * pad.x - 0.2f, 0.0f, 1.0f);
         } else {
-            s = MaxF(MinF(0.0f, 0.2f + 1.2f * pad.x), -1.0f);
+            s = Clamp(0.2f + 1.2f * pad.x, -1.0f, 0.0f);
         }
         yaw += yawRate * s;
         target = pad.y * DegToRad(60.0f);
@@ -484,7 +484,7 @@ void UpdateDebugCamera(int player) {
             lift = (-1.0f * speed);
         }
         if (pad.buttons[5]) {
-            gCameraFov = MaxF(MinF(hi, gCameraFov + pad.y * fovRate), lo);
+            gCameraFov = Clamp(gCameraFov + pad.y * fovRate, lo, hi);
         } else {
             switch (gBlimpCamMode) {
             case 0:

@@ -500,7 +500,7 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     f32 z = 2.5f * -car->sway_angle_x;
     z += car->steer_amount * DegToRad(-10.0f);
     f32 y = car->steer_amount * DegToRad(15.0f);
-    f32 lean = MaxF(MinF(DegToRad(15.0f), 8.0f * car->sway_angle_y), -DegToRad(15.0f));
+    f32 lean = Clamp(8.0f * car->sway_angle_y, -DegToRad(15.0f), DegToRad(15.0f));
     TurnEuler(&pose[3].rot, RVec3(1.5f * car->sway_angle_z - lean, y, z));
     links = gRiderLinks;
     ComputeRiderBonePoses(pose, pts, links.l, 6, bones, &m);

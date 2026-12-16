@@ -275,7 +275,7 @@ void DrawWhiteout(void) {
         left = (left > x) ? left : x;
         if (!((f32)__fabs(left) <= __float_epsilon[0])) {
             whiteout = m->layout->FindBox("whiteout");
-            f32 t = MaxF(MinF(1.0f, (left - dur / 2.0f) / (0.1f - dur / 2.0f)), 0.0f);
+            f32 t = Clamp((left - dur / 2.0f) / (0.1f - dur / 2.0f), 0.0f, 1.0f);
             whiteout->color = ((int)Lerp(0.0f, 255.0f, t) << 24) | 0xFFFFFF;
             whiteout->w = (f32)gScreenWidth / GetWidescreenScale();
             DrawGartElemSolid(whiteout);

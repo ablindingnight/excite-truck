@@ -474,7 +474,7 @@ void UpdateWorld(void) {
     int i;
     start = GetMicroseconds();
     w = PhysicsGetStatePacked();
-    f64 dt = MaxF(MinF(0.5f, w->time - gLastWorldTime), -0.5f);
+    f64 dt = Clamp(w->time - gLastWorldTime, -0.5f, 0.5f);
     gWorldFrameTime = MaxF(dt, 0.0f);
     gLastWorldTime = w->time;
     gWorld = w;
@@ -855,7 +855,7 @@ void UpdateWind(void) {
         gWind[2] += e * Sign(gWind[2]);
     }
     PSVECNormalize((ValVec3*)gWind, (ValVec3*)gWind);
-    gWind[3] = MaxF(MinF(3.0f, gWind[3] + GetRandomFloatInRange(0, -0.2f, 0.2f)), 0.0f);
+    gWind[3] = Clamp(gWind[3] + GetRandomFloatInRange(0, -0.2f, 0.2f), 0.0f, 3.0f);
 }
 
 void GetWindVelocity(ValVec3* out) {

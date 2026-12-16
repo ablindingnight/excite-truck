@@ -940,8 +940,7 @@ static inline u8 PackDent(f32 v) {
 
 // A packed dent byte back to its offset.
 static inline f32 UnpackDent(u32 b, f32 span, f32 lo, f32 hi) {
-    f32 t = MinF(1.0f, (b - lo) / (hi - lo));
-    t = MaxF(t, lo);
+    f32 t = Clamp((b - lo) / (hi - lo), lo, 1.0f);
     return -In(20.0f) + t * span;
 }
 

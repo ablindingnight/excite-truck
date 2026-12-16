@@ -381,8 +381,8 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
     pq.y = contact_point->y;
     pq.z = contact_point->z;
     if (pb && qb) {
-        f32 ha = MaxF(MinF(In(60.0f), shape->frame->pos.y - contact_point->y), -In(60.0f));
-        f32 hb = MaxF(MinF(In(60.0f), other_shape->frame->pos.y - contact_point->y), -In(60.0f));
+        f32 ha = Clamp(shape->frame->pos.y - contact_point->y, -In(60.0f), In(60.0f));
+        f32 hb = Clamp(other_shape->frame->pos.y - contact_point->y, -In(60.0f), In(60.0f));
         pa.y = contact_point->y + 0.95f * ha;
         pq.y = contact_point->y + 0.95f * hb;
     }
@@ -816,9 +816,9 @@ static inline void ToBoxSpace(RVec3* local_point, const RVec3* world_point, cons
 
 // Clamps box-space point l into the box of half extents ext.
 static inline void ClampToBox(RVec3* local_point, const RVec3* ext) {
-    local_point->x = MaxF(MinF(ext->x, local_point->x), -ext->x);
-    local_point->y = MaxF(MinF(ext->y, local_point->y), -ext->y);
-    local_point->z = MaxF(MinF(ext->z, local_point->z), -ext->z);
+    local_point->x = Clamp(local_point->x, -ext->x, ext->x);
+    local_point->y = Clamp(local_point->y, -ext->y, ext->y);
+    local_point->z = Clamp(local_point->z, -ext->z, ext->z);
 }
 
 // collide_explicit_sphere_box: sphere p (centre c, radius r) against box q (half extents at 0x24). The closest
@@ -1096,7 +1096,7 @@ int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, c
             if ((qa && IsCarObj((u8*)pb)) || (pa && IsCarObj((u8*)qb))) {
                 fr = gCarOnCarFriction;
                 t = 2.8f * (PSVECDotProduct(&pb->mtx.rot.z, &qb->mtx.rot.z) - 0.5f);
-                fr *= MaxF(MinF(1.0f, t), 0.0f);
+                fr *= Clamp(t, 0.0f, 1.0f);
                 if (pa) {
                     fp = fr;
                 }
@@ -1744,8 +1744,7 @@ int CollideTubeWithBox(TubeShape* tube, BoxShape* box) {
     f32 h = tube->half;
     nh = -h;
     f32 s = -PSVECDotProduct(&fp.rot.z, &d);
-    f32 v = MinF(h, s);
-    v = MaxF(v, nh);
+    f32 v = Clamp(s, nh, h);
     c.x = c.x + fp.rot.z.x * v;
     c.y = c.y + fp.rot.z.y * v;
     c.z = c.z + fp.rot.z.z * v;

@@ -926,8 +926,7 @@ extern "C" {
 // Attract-mode cursor drift: x eases in with a sway 1.5 s after gThankYouStartTime; y follows a fixed curve over x.
 void CalculateAttractModeCursorDrift(f32 x, f32 y, f32* outX, f32* outY) {
     int ms = GetMilliseconds() - gThankYouStartTime - 1500;
-    f32 t = MinF(1.0f, (f32)ms / 1000.0f);
-    t = MaxF(t, 0.0f);
+    f32 t = Clamp((f32)ms / 1000.0f, 0.0f, 1.0f);
     f32 u = 1.0f - t;
     f32 sway = (f32)sin(956.0f * u);
     *outX = x + 3.0f * sway;
@@ -1102,8 +1101,7 @@ inline void MenuTimer::Update(void) {
         int t = now - start;
         if (t > dur - 400) {
             f32 f = (f32)(dur - t) / 400.0f;
-            f = MinF(1.0f, f);
-            f = MaxF(f, 0.0f);
+            f = Clamp(f, 0.0f, 1.0f);
             SetMenuMusicScale(f);
         }
     }

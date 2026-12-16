@@ -347,8 +347,7 @@ void RacingOverlay::UpdateSpeed(void) {
     f32 k;
     engine_rpm = gRaceInfo->truck->engine_rpm;
     k = 0.44444445f * ((f32)fabs(speed - gRaceInfo->truck->speedXZ) / 10.0f);
-    k = MinF(1.0f, k);
-    k = MaxF(k, 0.05f);
+    k = Clamp(k, 0.05f, 1.0f);
     speed = Lerp(speed, gRaceInfo->truck->speedXZ, k);
 }
 

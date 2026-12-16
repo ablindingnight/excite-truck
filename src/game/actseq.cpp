@@ -220,11 +220,11 @@ inline void ASText::Draw(void) {
         if (duration > 0.5f) {
             f32 elapsed = now - start;
             if (elapsed < 0.25f) {
-                alpha = Lerp(0.0f, 1.0f, MaxF(MinF(1.0f, elapsed / ((start + 0.25f) - start)), 0.0f));
+                alpha = Lerp(0.0f, 1.0f, Clamp(elapsed / ((start + 0.25f) - start), 0.0f, 1.0f));
             } else {
                 f32 out = (start + duration) - 0.25f;
                 if (now > out) {
-                    alpha = Lerp(1.0f, 0.0f, MaxF(MinF(1.0f, (now - out) / ((start + duration) - out)), 0.0f));
+                    alpha = Lerp(1.0f, 0.0f, Clamp((now - out) / ((start + duration) - out), 0.0f, 1.0f));
                 }
             }
         }

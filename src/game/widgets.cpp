@@ -1002,7 +1002,7 @@ void SpinSldr::PressPrimary(int x, int y) {
  else{
   int left=this->left,knob=markerWidth;int width=Width();
   float denominator=(float)(width-knob);float ratio=(float)(x-left-knob/2)/denominator;
-  provider->SetFrac(MaxF(MinF(1.0f,ratio),0.0f));
+  provider->SetFrac(Clamp(ratio, 0.0f, 1.0f));
  }
 }
 void SpinSldr::PointerMove(int x, int y) {

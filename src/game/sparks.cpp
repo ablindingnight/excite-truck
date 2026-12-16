@@ -408,8 +408,7 @@ int ProcessImpactEffects(const void* evp) {
     s16 hint = GetEfxCar(ev->car)->hint;
     if (n > 0) {
         f32 k = 0.0003f * mag;
-        f32 lift = MinF(7.0f, k);
-        lift = MaxF(lift, 3.0f);
+        f32 lift = Clamp(k, 3.0f, 7.0f);
         f32 spread = MinF(k, 5.0f);
         f32 cap = 0.0f;
         if (ev->terrain == 0x6E || ev->terrain < 8) {
@@ -423,8 +422,7 @@ int ProcessImpactEffects(const void* evp) {
             d.z = d.z + EfxRandomFloat(-spread, spread);
             f32 dot = PSVECDotProduct(&ev->normal, &d);
             f32 s = -dot + EfxRandomFloat(-1.5f, 3.0f);
-            s = MinF(cap, s);
-            s = MaxF(s, 0.0f);
+            s = Clamp(s, 0.0f, cap);
             TAddS(&d, &d, &ev->normal, s);
             gDebrisChunks->Spawn(&ev->pos, &d, hint, ev->car);
         }

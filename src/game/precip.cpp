@@ -389,14 +389,14 @@ void InitializeRainEffects(void) {
 }
 
 void InitializeRainSystem(f32 density) {
-    f32 d = MaxF(MinF(1.0f, density), 0.0f);
+    f32 d = Clamp(density, 0.0f, 1.0f);
     int n = 512.0f * d;
     gRainSystemPtr = new ("rain system") RainSystem(n, 0);
     InitializeRainEffects();
 }
 
 void InitializeSnowSystem(f32 density) {
-    f32 d = MaxF(MinF(1.0f, density), 0.0f);
+    f32 d = Clamp(density, 0.0f, 1.0f);
     int n = 512.0f * d;
     gSnowSystemPtr = new ("snow system") SnowSystem(n, 0);
 }

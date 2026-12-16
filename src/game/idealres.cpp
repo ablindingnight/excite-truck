@@ -229,7 +229,7 @@ f32 GetLapDistanceFalloff(f32 a, f32 lap, f32 b, f32 radius) {
     if ((f32)__fabs(d) > lap / 2) {
         d -= lap * (d > 0.0f ? 1.0f : -1.0f);
     }
-    x = MaxF(MinF(1.0f, 1.0f - (f32)__fabs(d) / radius), 0.0f);
+    x = Clamp(1.0f - (f32)__fabs(d) / radius, 0.0f, 1.0f);
     return Ease(x);
 }
 

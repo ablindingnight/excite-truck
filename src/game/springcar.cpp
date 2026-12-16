@@ -142,8 +142,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
         v.z = acc->z + car->vel.z;
         d = PSVECDotProduct(&v, &n);
         t = time / ramp;
-        t = MinF(1.0f, t);
-        t = MaxF(t, 0.0f);
+        t = Clamp(t, 0.0f, 1.0f);
         target = vel + t * (depth - vel);
         TAddS(&p, &car->mtx.pos, &v, 0.016683351f);
         dist = PlaneDist(&n, &p, &owner->plane->origin);
@@ -234,8 +233,7 @@ void SpringWall::Set(WallObj* w, SpringCar* car, const RVec3* other) {
         dist = PlaneDist(&n, &p, &w->plane->origin);
         vel = PSVECDotProduct(&car->vel, &n);
         k = -vel;
-        k = MinF(Mph(40.0f), k);
-        k = MaxF(k, Mph(2.0f));
+        k = Clamp(k, Mph(2.0f), Mph(40.0f));
         ramp = 0.2f;
         depth = 0.2f * k;
         time = 0.0f;
@@ -349,7 +347,7 @@ void Lift::Step(SpringCar* car, f32 rate) {
             if (r > 0.6f && car->vel.y > 0.0f && car->vel.y < 0.5f * car->speed) {
                 if (++count > 4) {
                     t = gPhysicsTime;
-                    f32 m = MaxF(MinF(1.0f, 1.0f - r), 0.0f);
+                    f32 m = Clamp(1.0f - r, 0.0f, 1.0f);
                     f = 9.81f * (m * car->mass);
                     state = 0;
                     while (--count) {
