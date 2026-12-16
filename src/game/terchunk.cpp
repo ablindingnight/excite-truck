@@ -24,7 +24,6 @@
 #include <math.h>
 
 extern "C" {
-void DrawModelWithMask(s32 inst, int a);
 s32 mrCreateTextureScrollCommand(f32 a, f32 b, f32 c);
 void fn_801DCEF0(int a);
 }

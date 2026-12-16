@@ -58,6 +58,7 @@ void DrawModelPriority(int pri);
 f32 GetModelRadius(s32 i);
 void InitializeModelBuffers(void);
 void AddModelRemaps(const Remap* src, int count);
+void DrawModelWithMask(s32 i, u32 mask);
 #ifdef __cplusplus
 }
 #endif
