@@ -33,7 +33,6 @@ extern "C" const s32 kStatLevelThresholds[3] = {0, 4, 7};  // stat level thresho
 #include <string.h>
 
 
-#include "game/vdel.h"
 #include "game/sessionscreen.h"
 
 extern "C" {
@@ -285,7 +284,7 @@ struct StatPanel {
 class CarPicker : public MenuWidget {  /* Class name unproven */
 public:
     CarPicker(s32* unk9COut, s32* idOut, ColorPick* colors, StatPanel* stats, CarUIScreen* screen);
-    virtual ~CarPicker(void) { delete (VDel*)list; }
+    virtual ~CarPicker(void) { delete list; }
     virtual const char* Current(void);
     virtual void Prev(void);
     virtual void Next(void);

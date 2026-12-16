@@ -48,7 +48,6 @@ const char* GetSpecialChassis(const char* name);
 // The 3D car view (caruimod.cpp).
 #include "game/caruimod.h"
 
-#include "game/vdel.h"
 
 // Two (0, 2) value pairs built by the constructor.
 struct GaragePair {
@@ -297,7 +296,7 @@ public:
     virtual int Key(int key);
     virtual void DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha);
 
-    VDel* colors;       // offset 0xD4
+    SessionScreen* colors;  // offset 0xD4
     CarUIScreen* ui2;   // offset 0xD8
     u32* out;           // offset 0xDC
     char colorText[0x100];  // offset 0xE0: the "UICar:COLOR%d" label
@@ -335,7 +334,7 @@ struct SlotIter {
 inline ColorPick::ColorPick(SessionScreen* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui, u32* out)
     : CarSlotList(list, color, car, panel, ui) {
     ui2 = ui;
-    colors = (VDel*)list;
+    colors = list;
     this->out = out;
     SetCarSlotSelection((u8*)this, GetGarageSelectedColor((u8*)this), 1);
     SlotIter it = {(u8*)this};
