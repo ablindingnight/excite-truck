@@ -1762,7 +1762,7 @@ void InvertCameraMatrix(void) {
     ValMatrix* out = &gGxInverseCamera;
     out->rot = m->rot;
     out->rot.Transpose();
-    MulVecT(&out->pos, &m->pos, &m->Mat());
+    MulVecT(&out->pos, &m->pos, &m->rot);
     out->pos.x *= -1.0f;
     out->pos.y *= -1.0f;
     out->pos.z *= -1.0f;

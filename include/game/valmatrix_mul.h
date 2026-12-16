@@ -6,6 +6,7 @@
 #include "game/common.h"
 #include "game/math_types.h"
 #include "game/mathutil.h"
+#include "game/vecmul.h"
 
 extern "C" {
 void AddVec3(ValVec3* out, const ValVec3& a, const ValVec3& b);
@@ -25,29 +26,12 @@ inline void MulPose(ValMatrix* out, const ValMatrix* a, const ValMatrix* f) {
     Mat3Mul(&out->rot, &a->rot, &f->rot);
 }
 
-// The product with the transposed matrix, as in vecmul.h; gx needs the pointer by reference, sphcoll's calls need
-// vecmul.h's form. Spelling unproven.
-static inline void MulVecT(ValVec3* out, const ValVec3* in, const Mat3* const& m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->x.x, in->y, m->x.y, in->z, m->x.z);
-        f32 y = Dot3(in->x, m->y.x, in->y, m->y.y, in->z, m->y.z);
-        f32 z = Dot3(in->x, m->z.x, in->y, m->z.y, in->z, m->z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->x.x, in->y, m->x.y, in->z, m->x.z);
-        out->y = Dot3(in->x, m->y.x, in->y, m->y.y, in->z, m->y.z);
-        out->z = Dot3(in->x, m->z.x, in->y, m->z.y, in->z, m->z.z);
-    }
-}
-
 // The inverse of a pose: the rotation turned over, the position carried back. Name unproven.
 // Input and output must be distinct: translation reads the input rotation after the output transpose.
 static inline void Invert(ValMatrix* out, const ValMatrix* m) {
     out->rot = m->rot;
     out->rot.Transpose();
-    MulVecT(&out->pos, &m->pos, &m->Mat());
+    MulVecT(&out->pos, &m->pos, &m->rot);
     out->pos.x *= -1.0f;
     out->pos.y *= -1.0f;
     out->pos.z *= -1.0f;

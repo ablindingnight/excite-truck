@@ -62,17 +62,18 @@ template <class O, class I> static inline void MulVecM(O* out, const I* in, cons
 // identical copies (MulVecR, MulVecT).
 /* Helper name unproven */
 template <class O, class I, class M> static inline void MulVecT(O* out, const I* in, const M* m) {
+    const Vec* r = &m->x;
     if (out == in) {
-        f32 x = Dot3(in->x, m->x.x, in->y, m->x.y, in->z, m->x.z);
-        f32 y = Dot3(in->x, m->y.x, in->y, m->y.y, in->z, m->y.z);
-        f32 z = Dot3(in->x, m->z.x, in->y, m->z.y, in->z, m->z.z);
+        f32 x = Dot3(in->x, r[0].x, in->y, r[0].y, in->z, r[0].z);
+        f32 y = Dot3(in->x, r[1].x, in->y, r[1].y, in->z, r[1].z);
+        f32 z = Dot3(in->x, r[2].x, in->y, r[2].y, in->z, r[2].z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3(in->x, m->x.x, in->y, m->x.y, in->z, m->x.z);
-        out->y = Dot3(in->x, m->y.x, in->y, m->y.y, in->z, m->y.z);
-        out->z = Dot3(in->x, m->z.x, in->y, m->z.y, in->z, m->z.z);
+        out->x = Dot3(in->x, r[0].x, in->y, r[0].y, in->z, r[0].z);
+        out->y = Dot3(in->x, r[1].x, in->y, r[1].y, in->z, r[1].z);
+        out->z = Dot3(in->x, r[2].x, in->y, r[2].y, in->z, r[2].z);
     }
 }
 /* Helper name unproven */

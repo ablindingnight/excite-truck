@@ -55,7 +55,6 @@ struct ValMatrix {
         pos.Set(0.0f, 0.0f, 0.0f);
     }
     Mat3& Mat(void) { return *(Mat3*)&rot; }
-    const Mat3& Mat(void) const { return *(const Mat3*)&rot; }
 };
 
 // A node inside a .val table (an entry's key/value pairs).
