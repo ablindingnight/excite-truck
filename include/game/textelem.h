@@ -9,13 +9,6 @@
 #include "game/ilayout.h"
 #include "game/v2.h"
 
-struct ElemBase {
-    ElemBase(void) {}
-    const char* name;  // offset 0x0
-    V2 pos;            // offset 0x4
-    s32 elemJust;      // offset 0xC
-};
-
 struct TextElem;
 extern "C" void ParseTextElem(TextElem* text_elem, ValueNode* node);  // ovlayout: reads a text element
 

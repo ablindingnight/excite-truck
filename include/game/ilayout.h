@@ -4,15 +4,19 @@
 // elements, and the in-game layout editor. One declaration for every unit (port ODR work, 2026-11-16).
 #include "game/common.h"
 
-struct BoxElem {
-    BoxElem(void) {}
+// What every layout element has.
+struct ElemBase {
+    ElemBase(void) {}
     const char* name;  // offset 0x0
     V2 pos;            // offset 0x4
     s32 elemJust;      // offset 0xC
+};
+
+// An element with a size (art and boxes).
+struct BoxElem : ElemBase {
     f32 w;  // offset 0x10
     f32 h;  // offset 0x14
 };
-
 
 struct TextElem;
 struct ArtElem;

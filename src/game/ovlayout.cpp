@@ -233,7 +233,7 @@ void ParseElementPosition(ElemBase* elem, ValueNode* node) {
 }
 
 void LoadArtElementDimensions(ArtElem* art_elem, ValueNode* node) {
-    ParseElementPosition((ElemBase*)art_elem, node);
+    ParseElementPosition(art_elem, node);
     art_elem->w = node->GetFloat("wid");
     art_elem->h = node->GetFloat("hit");
     art_elem->u0 = ParseFraction(node, "u0");
@@ -251,7 +251,7 @@ u32 ParseColorHexValue(ValueNode* node, const char* key) {
 }
 
 void ParseGartElem(GartElem* elem, ValueNode* node) {
-    ParseElementPosition((ElemBase*)elem, node);
+    ParseElementPosition(elem, node);
     elem->w = node->GetFloat("wid");
     elem->h = node->GetFloat("hit");
     elem->color = ParseColorHexValue(node, "color");
@@ -403,7 +403,7 @@ namespace { class Layout; }
 // Something the overlay editor can drag, click and label.
 class EditHandler {
 public:
-    virtual void Drag(const V2* d, void* target) {}
+    virtual void Drag(const V2* d, ElemBase* target) {}
     virtual u32 HoverColor(void) { return 0xFFFFFFFF; }
     virtual u32 Color(void) { return 0xFF808080; }
     virtual void Click(void) {}
@@ -436,10 +436,9 @@ public:
 class MoveHandler : public EditHandler {
 public:
     virtual u32 Color(void) { return 0xFF00FF00; }
-    virtual void Drag(const V2* drag_delta, void* target) {
-        ElemBase* elem = (ElemBase*)target;
-        elem->pos.x += drag_delta->x;
-        elem->pos.y += drag_delta->y;
+    virtual void Drag(const V2* drag_delta, ElemBase* target) {
+        target->pos.x += drag_delta->x;
+        target->pos.y += drag_delta->y;
     }
     virtual const char* Label(void) { return kLayoutMove; }
 };
@@ -447,7 +446,7 @@ public:
 class ResizeHandler : public EditHandler {
 public:
     virtual u32 Color(void) { return 0xFF0000FF; }
-    virtual void Drag(const V2* drag_delta, void* target) {
+    virtual void Drag(const V2* drag_delta, ElemBase* target) {
         ArtElem* art_elem = (ArtElem*)target;
         art_elem->pos.x += drag_delta->x;
         art_elem->pos.y += drag_delta->y;
@@ -460,7 +459,7 @@ public:
 class ScaleHandler : public EditHandler {
 public:
     virtual u32 Color(void) { return 0xFFC0D9D9; }
-    virtual void Drag(const V2* drag_delta, void* target) {
+    virtual void Drag(const V2* drag_delta, ElemBase* target) {
         TextElem* text_elem = (TextElem*)target;
         f32 scale = text_elem->scale + 0.01f * drag_delta->x;
         scale = 5.0f < scale ? 5.0f : scale;
@@ -479,7 +478,7 @@ public:
         return colors[idx];
     }
     virtual u32 HoverColor(void) { return Color() & 0xFF7F7F7F; }
-    virtual void Drag(const V2* drag_delta, void* target) {
+    virtual void Drag(const V2* drag_delta, ElemBase* target) {
         u8* channel = (u8*)&((T*)target)->color + idx;
         f32 dx = drag_delta->x;
         f32 v = dx + *channel;
@@ -495,7 +494,7 @@ public:
 
 struct EditRect {
     Rect r;                // offset 0x0
-    void* target;          // offset 0x10
+    ElemBase* target;      // offset 0x10
     EditHandler* handler;  // offset 0x14
     void Set(int handle_index) { SetRectPosition(&r, handle_index); }
 };
@@ -515,7 +514,7 @@ struct EditContext {
         for (i = 0; i < rects->count; i++) {
             EditRect* edit_rect = rects->At(i);
             if (edit_rect->handler) {
-                const ElemBase* target_elem = edit_rect->target ? (const ElemBase*)edit_rect->target : &none;
+                const ElemBase* target_elem = edit_rect->target ? edit_rect->target : &none;
                 if (point.x >= edit_rect->r.x + target_elem->pos.x && point.x < edit_rect->r.x + target_elem->pos.x + edit_rect->r.w && point.y >= edit_rect->r.y + target_elem->pos.y &&
                     point.y < edit_rect->r.y + target_elem->pos.y + edit_rect->r.h) {
                     hits.Push(edit_rect);
@@ -697,8 +696,8 @@ public:
                 col = selected->handler->Color();
             }
             if (selected->target) {
-                QueueColoredRectangle(OverlayToScreenX(((ElemBase*)selected->target)->pos.x + selected->r.x, 4),
-                            OverlayToScreenY(((ElemBase*)selected->target)->pos.y + selected->r.y), selected->r.w, selected->r.h, col);
+                QueueColoredRectangle(OverlayToScreenX(selected->target->pos.x + selected->r.x, 4),
+                            OverlayToScreenY(selected->target->pos.y + selected->r.y), selected->r.w, selected->r.h, col);
             } else {
                 QueueColoredRectangle(OverlayToScreenX(selected->r.x, 4), OverlayToScreenY(selected->r.y), selected->r.w, selected->r.h, col);
             }
@@ -709,12 +708,12 @@ public:
                                         OverlayToScreenY(selected->r.y), LayoutTextFormat(), label);
                 } else if (selected == edit_context->hover) {
                     DrawFormattedString(0.6f, -1, 12,
-                                        OverlayToScreenX(selected->r.x + ((ElemBase*)selected->target)->pos.x, 4),
-                                        OverlayToScreenY(selected->r.y + ((ElemBase*)selected->target)->pos.y - 10.0f),
+                                        OverlayToScreenX(selected->r.x + selected->target->pos.x, 4),
+                                        OverlayToScreenY(selected->r.y + selected->target->pos.y - 10.0f),
                                         LayoutTextFormat(), label);
                     QueueColoredRectangle(OverlayToScreenX(20.0f, 4), OverlayToScreenY(60.0f), 150.0f, 15.0f, 0x40000000);
                     DrawFormattedString(0.6f, -1, 9, OverlayToScreenX(20.0f, 4), OverlayToScreenY(60.0f),
-                                        LayoutTextFormat(), ((ElemBase*)selected->target)->name);
+                                        LayoutTextFormat(), selected->target->name);
                 }
             }
         }
