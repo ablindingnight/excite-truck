@@ -17,7 +17,7 @@
 
 extern "C" {
 int HasTextBuffer(void);
-void SetGTextDrawing(int drawing);
+
 void QueueText(const char* text, u32 color, int flags, int unk, f32 x, f32 y, f32 scale);
 void RenderTextWithOutline(void);
 }

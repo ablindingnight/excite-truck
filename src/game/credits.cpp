@@ -2,6 +2,7 @@
 // What it holds: the credits screen (ShowCredits) - pages and items from credits.val with fades, a
 // background movie (credits.bik), "fire text" and smoke art, extra delays and a quit hotkey.
 // Talks to: widgetwin (runs it as a menu), uistyle, gart, uidraw, musicplr, random.
+#include "game/uistyle.h"
 #include "game/musicplr.h"
 #include "game/mem.h"
 #include <string.h>
@@ -274,7 +275,7 @@ extern "C" {
 
 void CalculateTextBounds(int,const char*,f32,f32,f32*,f32*,f32*,f32*);
 int GetUIStyleFlags(int);
-void DrawStyledLabel(int,f32,f32,f32,f32,f32,f32,const char*,int,int);
+
 void SpawnCreditsFire(f32,f32);
 
 

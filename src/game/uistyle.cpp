@@ -83,7 +83,7 @@ void CalculateTextCursorPosition(int,const char*,int,int*,int*);
 
 
 void CalculateTextBounds(int,const char*,f32,f32,f32*,f32*,f32*,f32*);
-void DrawStyledLabel(int,f32,f32,f32,f32,f32,f32,const char*,u32,u8);
+
 
 
 
@@ -160,7 +160,7 @@ int CalculateStyleTextHeight(int style,const char* text);
 void ParseUIStyleColors(u32* out,ValueNode* node);
 void LoadInputFieldStyles(void);
 void CalculateTextBounds(int style,const char* text,f32 x,f32 y,f32* outLeft,f32* outTop,f32* outRight,f32* outBottom);
-void DrawStyledLabel(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 unused,const char* text,u32 frame,u8 initialShadow);
+
 void InitUIStyles(void) {
     memset(&gDefaultUIStyle,0,sizeof(gDefaultUIStyle));
     gDefaultUIStyle.alignment_flags=9;

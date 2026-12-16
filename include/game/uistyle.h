@@ -20,4 +20,6 @@ void DrawStyledText(int style,int x,int y,int depth,int width,int height,const c
 }
 #endif
 
+extern "C" void DrawStyledLabel(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 unused,const char* text,u32 frame,u8 initialShadow);
+
 #endif

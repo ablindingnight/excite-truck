@@ -61,4 +61,6 @@ void DrawTextFormatted(GTextStyle* style, f32 x, f32 y, const char* fmt, ...);
 }
 #endif
 
+extern "C" void SetGTextDrawing(u8 drawing);
+
 #endif

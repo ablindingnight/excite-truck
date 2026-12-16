@@ -4,6 +4,7 @@
 // Roll call: MenuDoRollCall, CarPicker, ColorPick.
 // Talks to: carstats, driver, carclass, gart, gtext, interlude.
 #include "game/driver.h"
+#include "game/uistyle.h"
 #include "game/mem.h"
 #include "game/mrender.h"
 #include "game/common.h"
@@ -798,7 +799,7 @@ int ColorPick::Key(int key) {
 }  // extern "C"
 gArtSet* GetBlinkerArt(long i);  // uiapi.cpp: the lite-mode blinker art
 extern "C" {
-void DrawStyledLabel(int font, f32 x, f32 y, f32 z, f32 w, f32 h, f32 scale, const char* text, int a, int b);
+
 
 // Colour chooser: a sliding strip of colour swatches (faded and clipped at the edges) with arrows that
 // flash when stepped; without a car (or hidden) it shows its label instead.
