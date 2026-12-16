@@ -6,7 +6,7 @@
 // Inline bodies of the menu widget base virtuals (see menuwidget.h for who includes this and why).
 extern "C" int GetLastKeyChannel(void);
 
-inline u8 MenuWidgetBase::vf08(void) { return flag8; }
+inline int MenuWidgetBase::vf08(void) { return flag8; }
 
 inline int MenuWidgetBase::IsSelected(void) { return selected; }
 

@@ -216,12 +216,6 @@ void* UIGetArrowImage(int,int);
 void FillCanvasRect(int,int,int,int,int);
 }
 
-
-struct ChoiceProviderData {u32 words[3];};
-struct ChoiceProviderDispatch :ChoiceProviderData {
- virtual int Modal();virtual int Selected();virtual int AcceptsKeys();virtual void Slot14();virtual ~ChoiceProviderDispatch();virtual const char* Text();
- virtual void Previous();virtual void Next();virtual int HasPrevious();virtual int HasNext();
-};
 // Console layout witness: pointer fields are typed; prefix ownership and a 64-bit layout remain open.
 extern "C" {
 float GetElapsedSeconds();void SuppressKeySound();void UpdateUIPulse(int);
@@ -1163,11 +1157,11 @@ CustomMulti::CustomMulti(int x,int y,int* value,const char* list,const char* fir
  int resource=AllocUIStyle(&spec);this->resource=resource;textStyle=resource;
  UpdateWidgetBounds(this);}
 CustomMulti::~CustomMulti(void) {ReleaseUIStyleRecord(resource);}
-MutableMulti::MutableMulti(int x,int y,int dx,int dy,int text_style_id,ChoiceProviderDispatch* provider) : UILabel(x,y,0,text_style_id,dx,dy) {
+MutableMulti::MutableMulti(int x,int y,int dx,int dy,int text_style_id,MenuWidget* provider) : UILabel(x,y,0,text_style_id,dx,dy) {
  float time=GetElapsedSeconds()-(0.3f);
  this->provider=provider;style_id=text_style_id;nextTime=time;previousTime=time;focus=0;
  token=MakeWidgetToken(x,y);}
-const char* MutableMulti::Slot88(void) {return provider->Text();}
+const char* MutableMulti::Slot88(void) {return provider->Current();}
 void MutableMulti::OnAddedToWindow(void) {
  if(JoyUsesMenuFocus()){
   focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);
@@ -1176,27 +1170,27 @@ void MutableMulti::OnAddedToWindow(void) {
 int MutableMulti::Slot84(void) {
 
  if(!focus)return 0;
- if(enabled){int status;if(provider->Modal())status=provider->Selected();else status=(*focus==token);return status!=0;}
+ if(enabled){int status;if(provider->vf08())status=provider->IsSelected();else status=(*focus==token);return status!=0;}
  return 4;
 }
 int MutableMulti::HandleKey(int key) {
 
- if(provider->Modal()){if(!provider->AcceptsKeys())return 0;}
+ if(provider->vf08()){if(!provider->IsSelectedForKeyChannel())return 0;}
  else{if(!focus)return 0;if(token!=*focus)return 0;}
  switch(key){
  case kKeyRight:
   if(provider->HasNext()){provider->Next();nextTime=GetElapsedSeconds();}else SuppressKeySound();return 1;
  case kKeyLeft:
-  if(provider->HasPrevious()){provider->Previous();previousTime=GetElapsedSeconds();}else SuppressKeySound();return 1;
+  if(provider->HasPrevious()){provider->Prev();previousTime=GetElapsedSeconds();}else SuppressKeySound();return 1;
  case kKeyUp:
-  if(!provider->Modal()&&window->menuCount>1){UpdateWindowMenuSelection(window);UpdateUIPulse(0);return 1;}break;
+  if(!provider->vf08()&&window->menuCount>1){UpdateWindowMenuSelection(window);UpdateUIPulse(0);return 1;}break;
  case kKeyDown:
-  if(!provider->Modal()&&window->menuCount>1){UpdateMenuSelection(window);UpdateUIPulse(0);return 1;}break;
+  if(!provider->vf08()&&window->menuCount>1){UpdateMenuSelection(window);UpdateUIPulse(0);return 1;}break;
  }return 0;
 }
 void MutableMulti::Draw(void) {
  int selected;
- if(provider->Modal())selected=provider->Selected();
+ if(provider->vf08())selected=provider->IsSelected();
  else{selected=0;if(focus&&token==*focus)selected=1;}
  float x=(0.0f),y=(0.0f);CalculateScreenPosition(&x,&y,left,top);
  float available=(float)Width()+gCurrentUnits.sys.ui.conv;
@@ -1209,7 +1203,7 @@ void MutableMulti::Draw(void) {
  gArtSet* previousArrow=static_cast<gArtSet*>(GetBlinkerArt(0));gArtSet* nextArrow=static_cast<gArtSet*>(GetBlinkerArt(1));
  float previousOffset=ObservedArrowOffset(&previousTime),nextOffset=ObservedArrowOffset(&nextTime);
  float baseX=x+(float)GetStyleMargin(style_id,0,3);
- GetStyledTextWidth(style_id,provider->Text());
+ GetStyledTextWidth(style_id,provider->Current());
  y-=(float)GetStyleMargin(style_id,1,3);
  float previousX=baseX-GetPictureWidth(previousArrow,previousFrame)-previousOffset;float nextX=baseX;
  nextX+=nextOffset;

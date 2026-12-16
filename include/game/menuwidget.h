@@ -24,7 +24,7 @@ public:
     s32 id;    // offset 0x4
     u8 flag8;  // offset 0x8
 
-    virtual u8 vf08(void);
+    virtual int vf08(void);
     virtual int IsSelected(void);  // returns selected (mroll tests the result as an int)
     virtual int IsSelectedForKeyChannel(void) const;
     virtual int vf14(void);

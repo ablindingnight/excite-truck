@@ -889,7 +889,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* desc, void* styles) {
         s32 left, x, right, line;
         GetSpinCtlLayout(&left, &x, &right, &line, desc->x, desc->y, desc->dx);
         p = new ("MutableMulti") MutableMulti(desc->x, desc->y, desc->dx, desc->dy, desc->flags,
-                               (ChoiceProviderDispatch*)(list ? list->arg1 : (void*)&sDefaultMulti));
+                               (MenuWidget*)(list ? list->arg1 : (void*)&sDefaultMulti));
         widgets[count++] = p;
         break;
     }

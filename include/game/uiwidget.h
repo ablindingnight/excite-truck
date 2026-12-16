@@ -3,6 +3,7 @@
 
 #include "game/image.h"
 #include "game/optionvalue.h"
+#include "game/menuwidget.h"
 
 // Retail's mangled names use unsigned int (Ui). The u32 in types.h is unsigned long (Ul).
 
@@ -537,17 +538,16 @@ public:
     char text[0x50];             // 0x264
 };
 
-struct ChoiceProviderDispatch;
 class MutableMulti : public UILabel {  /* Class name unproven (allocation tag "MutableMulti"); vtable lbl_8033EC2C */
 public:
-    MutableMulti(int x, int y, int dx, int dy, int text_style_id, ChoiceProviderDispatch* provider);  // fn_8021D7C8
+    MutableMulti(int x, int y, int dx, int dy, int text_style_id, MenuWidget* provider);  // fn_8021D7C8
     virtual ~MutableMulti(void) {}                         // inline: TU-end copy fn_80229D64
     virtual void OnAddedToWindow(void);                             // fn_8021D878
     virtual void Draw(void);                             // fn_8021DB58
     virtual int HandleKey(int key);                           // fn_8021D97C
     virtual int Slot84(void);                              // fn_8021D8D4
     virtual const char* Slot88(void);                      // fn_8021D864
-    ChoiceProviderDispatch* provider;  // 0x254
+    MenuWidget* provider;  // 0x254
     int* focus;                  // 0x258
     int token;                   // 0x25C
     float previousTime, nextTime;  // 0x260
