@@ -10,6 +10,7 @@ extern "C" {
 void PushRaceScoreAndGrade(int car, long score, long grade);
 void RecordAwardRaceTime(int car, int valid, f32 t);
 
+void RecordFinishPlace(int car, long place);
 #ifdef __cplusplus
 }
 #endif

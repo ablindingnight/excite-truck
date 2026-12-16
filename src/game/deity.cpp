@@ -99,7 +99,7 @@ DAI* CreateSubTaskManager(int a);
 
 int IsMovingBackward(IdealFollower* f, void* p, f32 k);
 void OnDeityCarUpdate(int car, f32 t);
-void RecordFinishPlace(int car, int place);
+extern "C" void RecordFinishPlace(int car, long place);
 void DisableAwardsForCar(int car);
 void EnableAwardsForCar(int car);
 void AwardsCarCollision(int car, int a, int b);
