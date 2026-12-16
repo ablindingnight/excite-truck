@@ -138,9 +138,9 @@ public:
     CreditsFireText(void);
     virtual ~CreditsFireText(void);
     virtual void Draw(void);
-    void Set(void* f, const char* src_text, f32 delay);
+    void Set(int style, const char* src_text, f32 delay);
 
-    void* style_id;      // offset 0x18
+    int style_id;    // offset 0x18
     char text[150];  // offset 0x1C
     int length;      // offset 0xB4
     f32 offset;      // offset 0xB8: seconds before typing starts
@@ -276,9 +276,9 @@ static inline void CreditDrawFireGroupObservedNew(CreditFontGroupFields* self) {
 }
 extern "C" {
 
-void CalculateTextBounds(void*,const char*,f32,f32,f32*,f32*,f32*,f32*);
-u32 GetUIStyleFlags(void*);
-void DrawStyledLabel(void*,f32,f32,f32,f32,f32,f32,const char*,int,int);
+void CalculateTextBounds(int,const char*,f32,f32,f32*,f32*,f32*,f32*);
+int GetUIStyleFlags(int);
+void DrawStyledLabel(int,f32,f32,f32,f32,f32,f32,const char*,int,int);
 void SpawnCreditsFire(f32,f32);
 
 
@@ -345,7 +345,7 @@ extern "C" void ParseCreditItem(CreditItemFields* self,ValueNode* node) {
         self->data=(void*)node->GetValue("text");self->arg0=0;
     } else if(!strcasecmp(type,"firetext")) {
         CreditsFireText* state=new("TextWoot") CreditsFireText;
-        state->Set((void*)node->GetIntValue("style"),node->GetValue("text"),node->GetFloat("timer",(0.0f)));
+        state->Set(node->GetIntValue("style"),node->GetValue("text"),node->GetFloat("timer",(0.0f)));
         gCreditStates.Push(state);
         self->name=node->GetValue("name");SetCreditItemType(self,5);self->data=state;
     } else if(!strcasecmp(type,"extra_delay")) {
@@ -453,8 +453,8 @@ CreditsFireText::CreditsFireText(void) {
     text[0]=0;length=0;offset=(0.0f);
 }
 
-void CreditsFireText::Set(void* f,const char* src_text,f32 delay) {
-    style_id=f;int n=150;char* dst=text;
+void CreditsFireText::Set(int style,const char* src_text,f32 delay) {
+    style_id=style;int n=150;char* dst=text;
     while((*dst++=*src_text++)!=0) {if(--n<=0){dst[-1]=0;break;}}
     length=strlen(text);offset=delay;
 }
