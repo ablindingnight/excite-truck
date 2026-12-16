@@ -448,23 +448,21 @@ void HermiteDrone::Start(const HermiteEntry* path_entry) {
     WriteQuaternionMatrix(frame.rot, &path_data->keys[0].rot);
 }
 
-// PROVISIONAL: complete actual Hermite-position operation; original name/API unproven.
-// Real component read results and coefficient declarations are distinct from read stages.
+// Interpolate position from endpoint positions and tangents; helper name/API unproven.
 static inline void HermitePosition(PVec* out, const PVec* p1, const PVec* p2,
                                   const PVec* m0, const PVec* m1, f32 u) {
-    f32 u3, p1x, threeSquare, h00, twiceCube, p1z, u2, h10;
-    u2 = u * u;
-    u3 = u * u2;
-    twiceCube = 2.0f * u3;
-    threeSquare = 3.0f * u2;
-    h00 = 1.0f + (twiceCube - threeSquare);
+    f32 u2 = u * u;
+    f32 u3 = u * u2;
+    f32 twiceCube = 2.0f * u3;
+    f32 threeSquare = 3.0f * u2;
+    f32 h00 = 1.0f + (twiceCube - threeSquare);
     PVec a;
-    p1x = p1->x;
+    f32 p1x = p1->x;
     a.x = p1x * h00;
     a.y = p1->y * h00;
-    p1z = p1->z;
+    f32 p1z = p1->z;
     a.z = p1z * h00;
-    h10 = 0.5f * (u + (u3 - 2.0f * u2));
+    f32 h10 = 0.5f * (u + (u3 - 2.0f * u2));
     TAddSTo(&a, m0, h10);
     TAddSTo(&a, m1, 0.5f * (u3 - u2));
     out->x = a.x + p2->x * (-2.0f * u3 + threeSquare);
