@@ -46,8 +46,8 @@ ValVec3 GetEffectNodeVector(const EfxInfo* model, const char* node, const char* 
 ValVec3 GetNodeVector3(const EfxInfo* model, const char* node, const char* key, ValVec3 def);
 const ValMatrix* GetCarExhaustFrame(EfxInfo* model, int exhaust_index);
 EfxInfo* GetEffectInfo(s32 i);
-void SpawnLargeFireSmoke(const Vec* p, const Vec* v);
-void SpawnSmallFireSmoke(const Vec* p, const Vec* v);
+void SpawnLargeFireSmoke(const ValVec3* p, const ValVec3* v);
+void SpawnSmallFireSmoke(const ValVec3* p, const ValVec3* v);
 void EndTexturedDraw(void);
 int BeginStripDraw(int n);
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
@@ -468,9 +468,9 @@ void UpdateFireEffects(void) {
 
 void SpawnBigRing(const EfxCar* m, f32 radius) { gBigRingMan->Spawn(m, radius); }
 
-void SpawnFireAt(const Vec* pos) {
+void SpawnFireAt(const ValVec3* pos) {
     RVec3 velocity(0.0f, 1.0f, 0.0f);
-    EmitParticles(gTorchFireParticles, (const ValVec3*)pos, &velocity);
+    EmitParticles(gTorchFireParticles, pos, &velocity);
     SpawnLargeFireSmoke(pos, &velocity);
 }
 
@@ -526,7 +526,7 @@ void RingFireMan::Move(int ring_index, const Vec* pos, const Vec* e1, const Vec*
 }
 
 int RingFireMan::Snap(FireRing* ring, const Vec* pos, const Vec* d1, const Vec* d2, s16* hint) {
-    ValVec3 p = *(const ValVec3*)pos;
+    Vec p = *pos;
     Vec first_end;
     Vec second_end;
     Vec e1;

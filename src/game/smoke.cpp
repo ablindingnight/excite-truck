@@ -167,9 +167,13 @@ void UpdateSmoke(void) {
     }
 }
 
-void SpawnLargeFireSmoke(const Vec* position, const Vec* velocity) { EmitParticles(gMiscSmokeManager->large, (const ValVec3*)position, (const ValVec3*)velocity); }
+void SpawnLargeFireSmoke(const ValVec3* position, const ValVec3* velocity) {
+    EmitParticles(gMiscSmokeManager->large, position, velocity);
+}
 
-void SpawnSmallFireSmoke(const Vec* position, const Vec* velocity) { EmitParticles(gMiscSmokeManager->small, (const ValVec3*)position, (const ValVec3*)velocity); }
+void SpawnSmallFireSmoke(const ValVec3* position, const ValVec3* velocity) {
+    EmitParticles(gMiscSmokeManager->small, position, velocity);
+}
 
 void fn_80288A70(const void*, const Vec*, f32) {}
 

@@ -1401,7 +1401,7 @@ extern "C" void ZoneSetHumanRating(ZoneMaster* master, int car) {
 extern "C" {
 void DrawGateBarSegment(PlainVec3* a, PlainVec3* b, s32 tex, f32 t, int d, int e, int f, int g);
 void SnapToGroundWithHint(s16* h, ZoneVec3* p);
-void SpawnFireAt(ZoneVec3* pos);
+void SpawnFireAt(const ValVec3* pos);
 }  // extern "C"
 extern "C" {
 void DrawFormattedString(f32 scale, u32 color, int size, f32 x, f32 y, const char* text, ...);
