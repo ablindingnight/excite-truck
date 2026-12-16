@@ -721,7 +721,6 @@ public:
 };
 
 
-#include "game/stunts.h"
 
 // Still in the race: not finished (state 3) and not knocked out.
 static inline bool StillRacing(DState* state) {

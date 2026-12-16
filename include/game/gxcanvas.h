@@ -27,4 +27,12 @@ s32 GetStampFrameCount(gxStamp* st);
 void GetStampOffset(gxStamp* st, s32* ox, s32* oy);
 }
 
+// Software canvas colors (defined in gxcanvas.cpp).
+extern "C" {
+extern const u32 gColorBlack;  // debug text shadow color (fonttext)
+extern const u32 gColorWhite;  // debug text color (fonttext)
+extern const u32 gColorGray;
+extern const u32 gColorDarkGray;
+}
+
 #endif

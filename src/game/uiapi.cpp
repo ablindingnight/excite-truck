@@ -5,7 +5,6 @@
 // (github.com/orangedude27/excite-truck, CC0), where its functions match exactly.
 // CLEANUP: raw offsets and placeholder classes from an automated decompiler; replace with real types
 // (Window, Widget, MenuState) before the PC port. Tricks are tagged MATCHING-AID.
-#include "game/gxcolors.h"
 #include "game/vidsetup.h"
 #include <stdlib.h>
 #include <stdio.h>

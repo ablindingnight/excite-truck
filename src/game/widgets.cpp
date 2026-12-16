@@ -2,7 +2,6 @@
 // multi-choice (Multi), list boxes, text input, art and 3D model views, MovieWidget (menu background movies,
 // "SW2Movie") - and their fade animations and notifications. Names are guesses apart from the strings.
 // Talks to: window, uiapi, uistyle, gtext, gart, image, gxcanvas, swfanim, movieinfo.
-#include "game/gxcolors.h"
 #include "game/menustate.h"
 #include "game/vidsetup.h"
 #include "game/locale.h"

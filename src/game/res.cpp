@@ -48,7 +48,7 @@ void RemoveBgObject(BgObject* obj);
 
 struct ResEntry;
 
-#include "game/resourceset.h"
+#include "game/asyncresset.h"
 
 
 
@@ -954,7 +954,6 @@ extern "C" void DeleteAsyncResource(AsyncResource* resource) {
     delete resource;
 }
 
-#include "game/asyncresset.h"
 
 inline AsyncResourceSet::AsyncResourceSet(s32 size, const char* name) {
     state = 1;

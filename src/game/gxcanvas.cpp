@@ -4,7 +4,6 @@
 // RLE-encoded "STMP" stamps drawn through a 256-entry palette. Colours are passed as a pair of 16-bit
 // values (565 in the high half, 555 in the low half). Names are guesses apart from the strings.
 // Talks to: res.
-#include "game/gxcolors.h"
 #include <stdlib.h>
 #include <string.h>
 #include "game/common.h"
