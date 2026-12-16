@@ -68,12 +68,6 @@ struct AnimInst {
     RVec4 pose[32];       // offset 0x53C
 };
 
-extern "C" {
-BoneSet* GetModelBoneSet(s32 model);
-void ReleaseBoneSet(void* skel);
-s32 GetBoneCount(void* skel);
-}
-
 #define AMIN(a, b) ((a) < (b) ? (a) : (b))
 
 u8 gAnimStreamBufferUsed[8];  // buffer in use

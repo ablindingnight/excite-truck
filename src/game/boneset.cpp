@@ -21,21 +21,6 @@
 #include "game/mtx33.h"
 #include "game/quat.h"
 
-
-struct Bone {
-    ValMatrix rest;  // offset 0x0
-    s32 parent;   // offset 0x30
-    s32 dest;     // offset 0x34
-};
-
-struct BoneSet {
-    u32 tag;       // offset 0x0
-    u32 pad4;      // offset 0x4
-    s32 numBones;  // offset 0x8
-    s32 numDest;   // offset 0xC
-    Bone bones[1]; // offset 0x10
-};
-
 extern "C" {
 s32 NewBoneFrameCmd(int a, const ValMatrix* m, s32 n);
 }
@@ -92,10 +77,10 @@ BoneSet* GetModelBoneSet(s32 model) {
 
 void ReleaseBoneSet(BoneSet* set) {}
 
-s32 GetBoneCount(BoneSet* set) { return set->numBones; }
+s32 GetBoneCount(BoneSet* set) { return set->n; }
 
 void CopyBoneSet(const BoneSet* set, Bone* out, s32* n) {
-    int nb = set->numBones;
+    int nb = set->n;
     for (int i = 0; i < nb; i++) {
         out[i] = set->bones[i];
     }

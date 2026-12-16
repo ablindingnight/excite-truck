@@ -6,6 +6,7 @@
 #include "game/dot.h"
 #include "game/mem.h"
 #include "game/common.h"
+#include "game/bonepose.h"
 #include "game/joint.h"
 #include "game/model.h"
 #include "game/log.h"
@@ -25,7 +26,6 @@
 #include <math.h>
 
 extern "C" {
-void ReleaseBoneSet(u8* p);
 }
 
 
@@ -53,12 +53,6 @@ void DriverModelEnd(void) {}
 
 }  // extern "C"
 
-// One posed skeleton bone (CopyBoneSet output, 0x38 bytes).
-struct DBone {
-    ValMatrix m;        // offset 0x0
-    u8 pad30[0x8];
-};
-
 // Particle-system descriptors (ppsys.cpp).
 
 // The driver model: its ragdoll, model, skeleton and the bike helpers it hangs from.
@@ -66,7 +60,7 @@ struct DriverModel {
     PSysObj* sys;    // offset 0x0, the ragdoll particle system
     u8 active;       // offset 0x4
     s32 model;       // offset 0x8
-    u8* skel;        // offset 0xC
+    BoneSet* skel;   // offset 0xC
     ValVec3 butt;      // offset 0x10, seat offset from the root bone
     Joint* wheel;       // offset 0x1C
     Joint* lhand;       // offset 0x20
@@ -83,8 +77,6 @@ struct DriverModel {
 };
 
 extern "C" {
-u8* GetModelBoneSet(s32 model);
-void CopyBoneSet(u8* skel, DBone* out, int* n);
 }
 
 // out = in * m (row vector), safe when out aliases in.
@@ -136,8 +128,8 @@ DriverModel* CreateFullBodyDriverModel(const char* name, int skel, u8* opt) {
     rfoot.x = right_hand.x;
     rfoot.y = right_hand.y;
     rfoot.z = right_hand.z;
-    DBone bones[32];
-    int n = 32;
+    Bone bones[32];
+    s32 n = 32;
     CopyBoneSet(driver_model->skel, bones, &n);
     ValMatrix* butt;
     if (!FindJointMatrixByName(skel, "butt", &butt)) {
@@ -147,19 +139,19 @@ DriverModel* CreateFullBodyDriverModel(const char* name, int skel, u8* opt) {
     f32 by = butt->rot.y.y;
     f32 bz = butt->rot.y.z;
     driver_model->yaw = atan2(bz, by);
-    driver_model->butt.x -= bones[0].m.pos.x;
-    driver_model->butt.y -= bones[0].m.pos.y;
-    driver_model->butt.z -= bones[0].m.pos.z;
+    driver_model->butt.x -= bones[0].rest.pos.x;
+    driver_model->butt.y -= bones[0].rest.pos.y;
+    driver_model->butt.z -= bones[0].rest.pos.z;
     // The four joints are copied from their bones first, then each is offset by the seat; the foot positions are
     // copied from their bones and then replaced by the foot-knee midpoints.
     ValVec3 lhip;
     ValVec3 lknee;
     ValVec3 rhip;
     ValVec3 rknee;
-    lhip = bones[7].m.pos;
-    rhip = bones[4].m.pos;
-    lknee = bones[8].m.pos;
-    rknee = bones[5].m.pos;
+    lhip = bones[7].rest.pos;
+    rhip = bones[4].rest.pos;
+    lknee = bones[8].rest.pos;
+    rknee = bones[5].rest.pos;
     lhip.x += driver_model->butt.x;
     lhip.y += driver_model->butt.y;
     lhip.z += driver_model->butt.z;
@@ -172,13 +164,13 @@ DriverModel* CreateFullBodyDriverModel(const char* name, int skel, u8* opt) {
     rknee.x += driver_model->butt.x;
     rknee.y += driver_model->butt.y;
     rknee.z += driver_model->butt.z;
-    lfoot = bones[9].m.pos;
+    lfoot = bones[9].rest.pos;
     ValVec3 pelvis;
     ValVec3 left_leg_mid;
     LerpS(&left_leg_mid, lfoot, lknee, 0.5f);
     lfoot = left_leg_mid;
     ValVec3 right_leg_mid;
-    rfoot = bones[6].m.pos;
+    rfoot = bones[6].rest.pos;
     LerpS(&right_leg_mid, rfoot, rknee, 0.5f);
     rfoot = right_leg_mid;
     MidPoint(&pelvis, &lhip, &rhip);
@@ -249,12 +241,12 @@ DriverModel* CreateDriverModel(const char* name, int skel, u8* opt) {
     ValVec3 chest;
     MidPoint(&chest, &left_shoulder, &right_shoulder);
     chest.y -= In(50.0f);
-    DBone bones[32];
-    int n = 32;
+    Bone bones[32];
+    s32 n = 32;
     CopyBoneSet(driver_model->skel, bones, &n);
-    driver_model->butt.x = right_shoulder.x - bones[4].m.pos.x;
-    driver_model->butt.y = right_shoulder.y - bones[4].m.pos.y;
-    driver_model->butt.z = right_shoulder.z - bones[4].m.pos.z;
+    driver_model->butt.x = right_shoulder.x - bones[4].rest.pos.x;
+    driver_model->butt.y = right_shoulder.y - bones[4].rest.pos.y;
+    driver_model->butt.z = right_shoulder.z - bones[4].rest.pos.z;
     driver_model->butt.y += In(3.0f);
     driver_model->body.Identity();
     ValVec3 off;
@@ -358,11 +350,11 @@ extern "C" {
 template <class O, class A, class B> static inline void TSub(O* o, const A* a, const B* b) { o->x = a->x - b->x; o->y = a->y - b->y; o->z = a->z - b->z; }  // Shared point and bone-direction subtraction.
 extern "C" {
 
-void ComputeRiderBonePoses(ValMatrix* out, const BVec* pts, const BoneLink* links, int n, const u8* bind, const ValMatrix* f) {
+void ComputeRiderBonePoses(ValMatrix* out, const BVec* pts, const BoneLink* links, int n, const Bone* bind, const ValMatrix* f) {
     for (int i = 0; i < n; i++) {
         const BoneLink* link = &links[i];
         ValMatrix* bone_pose = &out[link->index];
-        const BRot* bind_rotation = (const BRot*)(bind + link->index * 0x38);
+        const BRot* bind_rotation = &bind[link->index].rest.rot;
         BVec v;
         const ValVec3* origin = &f->pos;
         TSub(&v, &pts[link->point], origin);
@@ -420,7 +412,6 @@ struct RiderLinks {
 
 extern "C" {
 extern const RiderLinks gRiderLinks;
-s32 UpdateBoneTransforms(u8* skel, ValMatrix* bones, int n, int x);
 
 // Per-frame rider update for car state `car`: steering lean, seat frame, the body twist from yaw and roll,
 // the ragdoll step, then the posed skeleton (legs aimed by the ragdoll, hands slid along the arms, upper body
@@ -436,7 +427,7 @@ static inline void OffsetOrigin(ValMatrix* m, const ValVec3* p) {
 }
 void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     ValMatrix pose[32];
-    DBone bones[32];
+    Bone bones[32];
     BVec pts[32];
     RiderLinks links;
     ValMatrix m;
@@ -446,7 +437,7 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     BRot tilt;
     BRot turn;
     s32 cnt;
-    int n;
+    s32 n;
     if (!show || !d) {
         return;
     }
@@ -524,13 +515,13 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     rm.pos.y = 0.0f;
     rm.pos.z = 0.0f;
     ValMatrix* bone_pose = pose;
-    DBone* bone = bones;
+    Bone* bone = bones;
     for (int k = 0; k < n; bone++, bone_pose++, k++) {
         if (k) {
-            MulM(&bone_pose->rot.x.x, &bone->m.rot.x.x, &rot.x.x);
-            MulVecM(&bone_pose->pos, &bone->m.pos, &rot);
+            MulM(&bone_pose->rot.x.x, &bone->rest.rot.x.x, &rot.x.x);
+            MulVecM(&bone_pose->pos, &bone->rest.pos, &rot);
         } else {
-            *bone_pose = bone->m;
+            *bone_pose = bone->rest;
         }
         f32 xv = bone_pose->pos.x;
         bone_pose->pos.x = xv + d->butt.x;
@@ -546,7 +537,7 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     Mat3FromEuler(&tilt, RVec3(1.5f * car->sway_angle_z - lean, y, z));
     Mat3Mul(&pose[3].rot, &tilt, &pose[3].rot);
     links = gRiderLinks;
-    ComputeRiderBonePoses(pose, pts, links.l, 6, (u8*)bones, &m);
+    ComputeRiderBonePoses(pose, pts, links.l, 6, bones, &m);
     TAddS(&pose[9].pos, &pose[9].pos, &pose[8].rot.x, In(3.0f));
     TAddS(&pose[6].pos, &pose[6].pos, &pose[5].rot.x, In(3.0f));
     Mat3FromEuler(&turn, RVec3(d->yaw, 0.0f, 0.0f));
