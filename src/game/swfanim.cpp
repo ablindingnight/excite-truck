@@ -15,14 +15,9 @@
 #include "game/halfblack.h"
 #include "game/mathutil.h"
 #include "game/byteswap.h"
-
-
-struct SwfVtx {
-    f32 data[6];
-};
+#include "game/uivertex.h"
 
 extern "C" {
-void SetUIVertex(SwfVtx* vertex, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 }
 
 struct Sw2Texture {
@@ -73,7 +68,7 @@ struct Sw2 {
 
 void SwfAnim::DrawItem(const Sw2Item* item) {
     ValVec3 pts[4];
-    SwfVtx v[4] __attribute__((aligned(16)));
+    UIVertex v[4] __attribute__((aligned(16)));
     Sw2Shape* sh = &data->shapes[item->shape];
     const Sw2Cxform* cx = &data->cxforms[item->cxform];
     for (int i = 0; i < sh->numPts; i++) {
