@@ -37,10 +37,9 @@
 
 extern "C" {
 
-extern void *gBlimpCamMode;
-extern void *gBlimpCamFlags;
-extern void *gFlyCamGate;
-
+extern s32 gBlimpCamMode;
+extern u32 gBlimpCamFlags;
+extern CamGate gFlyCamGate;
 
 f32 ApplyFlyPadDeadzone(f32 f) {
     if (f > 0.0f) {
@@ -50,8 +49,6 @@ f32 ApplyFlyPadDeadzone(f32 f) {
 }
 
 extern s32 gBlimpCamCar;       // the car the replay camera follows (-1: none)
-
-typedef int (*CamGate)(s32 x, s32 y);
 
 extern u32 gFreeCamLastTime;        // the free camera's last update time (ms)
 extern f32 gFreeCamYaw;        // its yaw
@@ -109,7 +106,7 @@ void UpdateFlyCam(void) {
     CamGate gate;
 
     GetMouseState(&mouse_x, &mouse_y, &buttons);
-    gate = (CamGate)gFlyCamGate;
+    gate = gFlyCamGate;
     free = 1;
     if (gate && !gate(mouse_x, mouse_y)) {
         free = 0;
@@ -197,9 +194,9 @@ typedef struct BlimpCam {
     u8 pad54[4];
 } BlimpCam;
 
-void *gBlimpCamMode;
-void *gBlimpCamFlags;
-void *gFlyCamGate;
+s32 gBlimpCamMode;
+u32 gBlimpCamFlags;
+CamGate gFlyCamGate;
 s32 gDebugCamControlMode;
 s32 gBlimpCamCar;
 f32 gFreeCamYaw;
@@ -495,7 +492,7 @@ void UpdateDebugCamera(int player) {
         if (pad.buttons[5]) {
             gCameraFov = MaxF(MinF(hi, gCameraFov + pad.y * fovRate), lo);
         } else {
-            switch ((s32)gBlimpCamMode) {
+            switch (gBlimpCamMode) {
             case 0:
             case 4:
                 {
@@ -551,7 +548,7 @@ void UpdateDebugCamera(int player) {
             }
         }
     }
-    if ((s32)gBlimpCamMode == 1 && player) {
+    if (gBlimpCamMode == 1 && player) {
         CarBody* car = GetRaceCarRec(GetCameraTarget(0));
         if (!car) {
             return;
@@ -566,7 +563,7 @@ void UpdateDebugCamera(int player) {
             PSVECCrossProduct(&frame->rot.z, &frame->rot.x, &frame->rot.y);
             Orthonormalize(frame);
         }
-    } else if ((s32)gBlimpCamMode == 2 && player) {
+    } else if (gBlimpCamMode == 2 && player) {
         const ValMatrix* f;
         s32 id = GetCameraTarget(0);
         CarBody* car = GetRaceCarRec(id);
@@ -610,17 +607,17 @@ void UpdateDebugCamera(int player) {
             gFreeCamPose.pos.y = MaxF(gFreeCamPose.pos.y, floor);
         }
         gBlimpCamState.car = id;
-    } else if ((s32)gBlimpCamMode == 3 && player && gBlimpCamCar >= 0) {
+    } else if (gBlimpCamMode == 3 && player && gBlimpCamCar >= 0) {
         gBlimpCamState.car = GetCameraTarget(0);
     }
 }
 
 void UpdateBlimpCamera(CamRec* c) {
-    if (c->reset && !IsIndependentBlimpCameraMode((s32)gBlimpCamMode)) {
+    if (c->reset && !IsIndependentBlimpCameraMode(gBlimpCamMode)) {
         gFreeCamPose = c->pose;
         gCameraFov = c->lastFov;
     }
-    switch ((s32)gBlimpCamMode) {
+    switch (gBlimpCamMode) {
     case 3:
         if (gBlimpCamCar >= 0) {
             s32 idx;
@@ -655,12 +652,12 @@ void UpdateBlimpCamera(CamRec* c) {
     gBlimpCamFrame = c->pose;
 }
 
-void* GetBlimpCamMode(void) {
+s32 GetBlimpCamMode(void) {
     return gBlimpCamMode;
 }
 
 void SetDebugCameraMode(s32 mode) {
-    if (mode == 3 || (s32)gBlimpCamMode == mode) {
+    if (mode == 3 || gBlimpCamMode == mode) {
         s32 first = GetCameraTarget(0);
         if (!GetRaceCarRec(++gBlimpCamCar)) {
             gBlimpCamCar = 0;
@@ -672,7 +669,7 @@ void SetDebugCameraMode(s32 mode) {
         }
         DebugPrint("blimpcam: car %d look at car %d", gBlimpCamCar, first);
     }
-    if ((s32)gBlimpCamMode == mode) {
+    if (gBlimpCamMode == mode) {
         return;
     }
     if (mode == 2) {
@@ -701,35 +698,35 @@ void SetDebugCameraMode(s32 mode) {
             gBlimpCamState.pos.y = 0.0f;
             gBlimpCamState.pos.z = 0.0f;
         }
-    } else if (IsIndependentBlimpCameraMode(mode) && !IsIndependentBlimpCameraMode((s32)gBlimpCamMode)) {
+    } else if (IsIndependentBlimpCameraMode(mode) && !IsIndependentBlimpCameraMode(gBlimpCamMode)) {
         ValVec3* b = (ValVec3*)&gFreeCamPose;
         SetIdentityMatrix(b, b[3]);
-    } else if (!IsIndependentBlimpCameraMode(mode) && IsIndependentBlimpCameraMode((s32)gBlimpCamMode)) {
+    } else if (!IsIndependentBlimpCameraMode(mode) && IsIndependentBlimpCameraMode(gBlimpCamMode)) {
         CarBody* car = GetRaceCarRec(GetCameraTarget(0));
         if (car) {
             gFreeCamPose = car->mtx;
         }
     }
-    gBlimpCamMode = (void*)mode;
+    gBlimpCamMode = mode;
     ResetGroundHint(&gBlimpCamState.hint);
 }
 
-void SetBlimpCamFlags(void* hi) {
+void SetBlimpCamFlags(u32 hi) {
     gBlimpCamFlags = hi;
 }
 
-extern void *gBlimpCamFlags;
-void* GetBlimpCamFlags(void) {
+extern u32 gBlimpCamFlags;
+u32 GetBlimpCamFlags(void) {
     return gBlimpCamFlags;
 }
 
-void* SetFlyCamGate(void* value) {
-    void* old = gFlyCamGate;
+CamGate SetFlyCamGate(CamGate value) {
+    CamGate old = gFlyCamGate;
     gFlyCamGate = value;
     return old;
 }
 
-extern void *gFlyCamGate;
+extern CamGate gFlyCamGate;
 
 }  // extern "C"
 

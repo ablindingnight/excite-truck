@@ -1,3 +1,4 @@
+#include "game/cammgr.h"
 // Terrain editor dashboard (0x802B5B18-0x802B8E50): the debug overlay ("tedash.val") for painting the
 // track's material and road-opacity maps with .tga brushes, browsing object layers and their densities
 // and scales, dumping the world model, and the stats columns other units register. Names are guesses
@@ -129,7 +130,6 @@ void TerrainExcavateCell(s32 v, f32 x, f32 z);
 int PickTerrainAtScreen(V3* out, int a, int b, void* cam, s32 x, s32 y);
 void ComputeFanCellMaterial(s16 x, s16 z, s16 size);
 int PaintLayerWeight(s32 x, s32 z, s32 layer, s32 a, f32 t);
-s32 SetFlyCamGate(void* fn);
 void DrawPlayerDashRows(int a);
 void FlushDashDrawing(void);
 void __register_global_object(void* obj, void* dtor, void* chain);
@@ -137,7 +137,7 @@ void __register_global_object(void* obj, void* dtor, void* chain);
 
 inline f32 Cooldown::Now(void) { return (f32)GetMilliseconds() / 1000.0f; }
 
-s32 gTedashSavedFlyCamGate;
+CamGate gTedashSavedFlyCamGate;
 extern "C" const f32 lbl_80564C88;
 Cooldown gLayerListCooldown(lbl_80564C88);  // layer list
 Cooldown gBrushListCooldown(lbl_80564C88);  // brush list
@@ -1065,18 +1065,18 @@ void ClearTedashHover(void) {
     }
 }
 
-int CanFlyCameraFromTedash(void) { return gTedashCursor.hover[0] == 0; }
+int CanFlyCameraFromTedash(s32, s32) { return gTedashCursor.hover[0] == 0; }
 
 void LoadTedashValues(void) {
     gTedashLayout = LoadOverlayLayout("tedash.val");
     gTedashObjectLayer = 6;
     gTedashBrushes.count = 0;
-    gTedashSavedFlyCamGate = SetFlyCamGate((void*)CanFlyCameraFromTedash);
+    gTedashSavedFlyCamGate = SetFlyCamGate(CanFlyCameraFromTedash);
     gTedashWorldMapModel = -1;
 }
 
 void FreeTedash(void) {
-    SetFlyCamGate((void*)gTedashSavedFlyCamGate);
+    SetFlyCamGate(gTedashSavedFlyCamGate);
     SafeDelete(gTedashLayout);
     if (gTedashWorldMapModel != -1) {
         mrModelUnload(gTedashWorldMapModel);

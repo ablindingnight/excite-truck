@@ -38,8 +38,6 @@
 #include "game/keycode.h"
 
 extern "C" {
-u32 GetBlimpCamFlags(void);
-void SetBlimpCamFlags(u32 flags);
 void FlushDashDrawing(void);
 void SetForceCameraMovie(int unk);
 void StartRecordingOnTick(void);
@@ -61,7 +59,6 @@ void SetFreezeRequested(int unk);
 void QueueNextViewTarget(int unk);
 void QueuePrevViewTarget(int unk);
 void SetDebugCameraMode(int cam);
-int GetBlimpCamMode(void);
 void SetReplayRecording(int unk);
 void SetViewTargetCar(int index, int unk);
 void StartReplayAndPauseAwards(void);
