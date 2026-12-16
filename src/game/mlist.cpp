@@ -102,8 +102,7 @@ struct MLArray {
     void SwapEndian(void) {
         u8* bytes = (u8*)this;
         for (int word = 0; word < 2; word++) {
-            Swap(bytes[word * 4], bytes[word * 4 + 3]);
-            Swap(bytes[word * 4 + 1], bytes[word * 4 + 2]);
+            SwapWord(bytes + word * 4);
         }
     }
 
@@ -164,19 +163,6 @@ f32 gLastCullDistance;      // last cull distance
 f32 gMListNearZ = 0.1f;
 f32 gMListFarZ = 1000.0f;
 
-
-// Helper name unproven: Swap one and two inline levels deeper. Nested inline calls are expanded after every
-// top-level one, so their temporaries are numbered later (SwapAndRelocateMList's header: retail colours the three outer-pair
-// temps first, then the inner pairs of words 0, 2, 1).
-template <class T>
-static inline void SwapItems2(T& a, T& b) {
-    Swap(a, b);
-}
-
-template <class T>
-static inline void SwapItems3(T& a, T& b) {
-    SwapItems2(a, b);
-}
 
 // Cull is two inlines: retail's frame has both ValVec3 c objects below every other 16-byte local, i.e. created by
 // a nested inline expanded after the first level (stackfit 2026-11-24). Names unproven.
@@ -345,21 +331,10 @@ void SetMListPieceVisible(MList* list, int piece_index, int on) {
 }
 
 
-// opt_lifetimes off comes from the unit-wide flag in configure.py (per-file flag rule, FACTS 2026-11-16)
-// gx.cpp's Invert, except that each swap has its own temporary (one shared t serialises the swaps), declared xz, yz, xy
-// (numbering, 2026-11-24).
+// The inverse of a camera pose: the rotation turned over, the position carried back. As in gx.cpp.
 static inline void Invert(ValMatrix* out, const ValMatrix* m) {
     out->rot = m->rot;
-    f32 xz, yz, xy;
-    xy = out->rot.x.y;
-    out->rot.x.y = out->rot.y.x;
-    out->rot.y.x = xy;
-    xz = out->rot.x.z;
-    out->rot.x.z = out->rot.z.x;
-    out->rot.z.x = xz;
-    yz = out->rot.y.z;
-    out->rot.y.z = out->rot.z.y;
-    out->rot.z.y = yz;
+    out->rot.Transpose();
     MulVecT(&out->pos, &m->pos, &m->rot);
     out->pos.x *= -1.0f;
     out->pos.y *= -1.0f;
@@ -533,16 +508,9 @@ void FlushRenderQueue(int pri) {
 }
 
 void SwapAndRelocateMList(MList* list, u32 base) {
-    // Header words: one temporary per byte pair (retail loads all twelve bytes before any store; SwapWord's one t
-    // serialises them, FACTS ONE-SHARED-SWAP-TEMP-SERIALISES). The inner pairs go through deeper inlines so their
-    // temps are created after the outer ones, word 1's last (retail colour order h0,h4,h8,h1,h9,h5).
-    u8* h = (u8*)list;
-    Swap(h[0], h[3]);
-    SwapItems2(h[1], h[2]);
-    Swap(h[4], h[7]);
-    SwapItems3(h[5], h[6]);
-    Swap(h[8], h[11]);
-    SwapItems2(h[9], h[10]);
+    SwapWord(&list->magic);
+    SwapWord(&list->version);
+    SwapWord(&list->flags);
     list->a.SwapEndian();
     list->b.SwapEndian();
     list->c.SwapEndian();
