@@ -7,6 +7,8 @@
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
 #include "game/actseq.h"
+
+struct StatePacket;
 #include "game/sphcoll.h"
 #include "game/cscript.h"
 #include "game/amaster.h"
@@ -173,7 +175,7 @@ void PauseAwardsIfEnabled(void);
 void EndReplayPlayback(void);
 void ResumeAwards(void);
 void UpdateCameraTracking(void* car, int i);
-void SetPlayerLightning(void* race);
+extern "C" void SetPlayerLightning(StatePacket* race);
 void* CopySizedBuffer(void* dst, const void* src);
 }
 

@@ -1,6 +1,8 @@
 #ifndef GAME_WEATHER_H
 #define GAME_WEATHER_H
 
+struct StatePacket;
+
 #include "game/common.h"
 
 // The race's weather settings (weather.cpp; GetWeatherDef returns the current one). Shared by its readers
@@ -23,6 +25,7 @@ extern "C" {
 
 WeatherDef*GetWeatherDef(void);
 
+void SetPlayerLightning(StatePacket* race);
 #ifdef __cplusplus
 }
 #endif
