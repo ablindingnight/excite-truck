@@ -38,8 +38,6 @@ struct RPacket;
 
 #include "game/rpacket.h"
 
-#define CLAMP01(x) ((x) = MIN(1.0f, (x)), (x) = MAX((x), 0.0f))
-
 
 CollVolume::CollVolume(void) {
     desc = 0;
