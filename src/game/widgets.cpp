@@ -287,7 +287,7 @@ static inline void PaletteFillCenters391(float* out,float origin,float height){o
 
 
 void DrawTabFrame(gArtSet*,float,float,float,float);
-void UpdateViewportDimensions(UIWidget*,float);
+void UpdateViewportDimensions(ModelWidget*,float);
 }
 struct ModelAxisRangeNew {
  float minimum, maximum;
@@ -329,7 +329,7 @@ int FindNearestCharacterIndex(int,const char*,int,int);extern const u32 gColorYe
 
 
 extern "C" {
-void UpdateViewportDimensions(UIWidget*,float);
+void UpdateViewportDimensions(ModelWidget*,float);
 }
 
 
@@ -570,15 +570,8 @@ typedef char MenuHitTablePrefixSizeCheckNew[(sizeof(MenuHitTableNew)==292)?1:-1]
 
 }
 
-typedef struct MapViewportReceiverNew MapViewportReceiverNew;typedef struct MapRendererNew MapRendererNew;
-typedef struct MapReceiverTableNew {void* prefix[30];int(*Width)(MapViewportReceiverNew*);} MapReceiverTableNew;
-typedef struct MapRendererTableNew {void* prefix[5];void(*Draw)(MapRendererNew*,int,int,int,int,float);} MapRendererTableNew;
-struct MapRendererNew {MapRendererTableNew* vtable;};
-struct MapViewportReceiverNew {MapReceiverTableNew* vtable;int left,top,right,bottom,kind;unsigned char hovered,focused,shown,enabled;char gap1c[0x24c];MapRendererNew* renderer;unsigned char owned;char gap26d[3];int x,y,width,height;};
-struct MapRendererDispatchCppNew {virtual ~MapRendererDispatchCppNew();virtual void Slot0c();virtual void Slot10();virtual void Draw(int,int,int,int,float);};
-
 extern "C" {
-void UpdateViewportDimensions(UIWidget* source, float opacity);
+void UpdateViewportDimensions(ModelWidget* widget, float dt);
 }
 
 typedef struct ImageFillPaintNew ImageFillPaintNew;typedef struct ImageFillPaintTableNew {void* prefix[30];int(*Width)(ImageFillPaintNew*);} ImageFillPaintTableNew;
@@ -2401,43 +2394,19 @@ void ModelWidget::Update(void){
 void ModelWidget::UpdateBackground(void){UpdateViewportDimensions(this,GetUIFrameTime());}
 void ModelWidget::Slot2C(void){target->Unk18();}
 void ModelWidget::Draw(void){
-Viewport saved(viewLeft,viewTop,viewRight,viewBottom);
+Viewport saved(viewX,viewY,viewWidth,viewHeight);
  ClearRenderScreen(2);target->Draw();
 }
-void UpdateViewportDimensions(UIWidget* source, float opacity) {MapViewportReceiverNew* viewport=(MapViewportReceiverNew*)source;
-    MapRendererNew *renderer;
-    float scaledWidth;
-    float scaledHeight;
-    float roundedWidth;
-    float roundedHeight;
-    int height;
-    int displayWidth;
-    int clippedHeight;
-
-    int mapped_x=(int)MapScopeNew((float)gScreenWidth,(float)viewport->left,640.0f);viewport->x=MinI(mapped_x,gScreenWidth-2);
-    int mapped_y=(int)MapScopeNew((float)gScreenHeight,(float)viewport->top,480.0f);viewport->y=MinI(mapped_y,gScreenHeight-2);
-    displayWidth = gScreenWidth;
-    scaledWidth = ((float) displayWidth * (float) source->Width()) / 640.0f;
-    if (scaledWidth < (0.0f)) {
-        roundedWidth = scaledWidth - (0.5f);
-    } else {
-        roundedWidth = (0.5f) + scaledWidth;
-    }
-int boundWidth=displayWidth-viewport->x;int resultWidth=(int)roundedWidth;if(resultWidth<boundWidth)boundWidth=resultWidth;viewport->width=boundWidth;
-    scaledHeight = ((float) gScreenHeight * (float) (viewport->bottom - viewport->top)) / 480.0f;
-    if (scaledHeight < (0.0f)) {
-        roundedHeight = scaledHeight - (0.5f);
-    } else {
-        roundedHeight = (0.5f) + scaledHeight;
-    }
-    clippedHeight = gScreenHeight - viewport->y;
-    height = (int) roundedHeight;
-    if (height < clippedHeight) {
-        clippedHeight = height;
-    }
-    viewport->height = clippedHeight;
-    renderer = viewport->renderer;
-    ((MapRendererDispatchCppNew*)renderer)->Draw( viewport->x, viewport->y, viewport->width, clippedHeight, opacity);
+void UpdateViewportDimensions(ModelWidget* widget, float dt) {
+    int x = (int)MapScopeNew((float)gScreenWidth, (float)widget->left, 640.0f);
+    widget->viewX = MinI(x, gScreenWidth - 2);
+    int y = (int)MapScopeNew((float)gScreenHeight, (float)widget->top, 480.0f);
+    widget->viewY = MinI(y, gScreenHeight - 2);
+    int width = Round((float)gScreenWidth * (float)widget->Width() / 640.0f);
+    widget->viewWidth = MinI(width, gScreenWidth - widget->viewX);
+    int height = Round((float)gScreenHeight * (float)(widget->bottom - widget->top) / 480.0f);
+    widget->viewHeight = MinI(height, gScreenHeight - widget->viewY);
+    widget->target->Update(widget->viewX, widget->viewY, widget->viewWidth, widget->viewHeight, dt);
 }
 int ModelWidget::HandleKey(int){return target->Unk20();}
 void ModelWidget::Close(void){target->Unk24();}

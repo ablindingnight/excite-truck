@@ -990,7 +990,7 @@ public:
     MenuCustomView* target;      // 0x268
     unsigned char owned;         // 0x26C
     unsigned char pad26D[3];
-    int viewLeft, viewTop, viewRight, viewBottom;  // 0x270
+    int viewX, viewY, viewWidth, viewHeight;  // 0x270: the widget's place in screen pixels
 };
 
 #endif
