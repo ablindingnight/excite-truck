@@ -106,8 +106,8 @@ public:
     virtual void ShowMsg(const McMsg* message);
     virtual ~MemCardDialogBg(void) {}
 
-    void* image;   // offset 0x4
-    u8* image2;  // offset 0x8
+    gArtSet* image;   // offset 0x4
+    gArtSet* image2;  // offset 0x8
     GTextFont* font;    // offset 0xC
     GTextFont* font2;   // offset 0x10
     f32 fade;    // offset 0x14

@@ -59,7 +59,7 @@ extern "C" void WidgetWindowMoveGroup(Window* window, s32 group, s32 a, s32 b);
 
 extern "C" s32 SetMenuIndex(s32, s32);
 
-extern "C" void* GetUIArrowImage(int, int);
+extern "C" gArtSet* GetUIArrowImage(int, int);
 s32 StartsWithDollar(u8* text);
 // Name of the last layout UIBegin saw (first .data object of the unit).
 extern "C" char gLastLayoutName[100];
@@ -76,7 +76,7 @@ extern "C" void ConvertTextRect(int, const char*, int, int, int*, int*, int*, in
 extern "C" int gUISoundVoiceIndex;
 
 extern "C" s32 (*gUIDialogPoll)(s32 *);
-extern "C" void* UIGetArrowImage(int dir, int set) {
+extern "C" gArtSet* UIGetArrowImage(int dir, int set) {
     return GetUIArrowImage(dir, set);
 }
 
@@ -106,7 +106,7 @@ struct UISoundSlot {
     GameSound* voices[4];
 };
 extern "C" UISoundSlot gUISounds[8];
-extern "C" void* gUIArrowImages[3][4];
+extern "C" gArtSet* gUIArrowImages[3][4];
 extern "C" StringList* gGenericList;
 extern "C" StringList* gGenericMenuList;
 extern "C" UITable* gGenericUITable;
@@ -495,7 +495,7 @@ extern "C" const char* gUIDefaultChoices;
 const char* gUIDefaultChoices = "MIN\0LOW\0MEDIUM\0HIGH\0MAX\0";
 
 void* operator new(unsigned long size, const char* tag);
-extern "C" void* GetUIArrowImage(int, int);
+extern "C" gArtSet* GetUIArrowImage(int, int);
 extern "C" int JoyUsesMenuFocus(void);
 extern "C" unsigned int CountNullTerminatedStrings(const char*);
 extern "C" void WidgetWindowAddWidget(void*, UIWidget*, int);
@@ -545,7 +545,7 @@ public:
     virtual void ReleasePrimary(int a, int b);
     virtual void PressSecondary(int x, int y);
     virtual void ReleaseSecondary(int x, int y);
-    virtual void* CursorImage(void);
+    virtual gArtSet* CursorImage(void);
     virtual void PropertyChanged(int key, void* value);
     virtual void PointerMove(int x, int y);
     virtual void Hover(void);
@@ -597,7 +597,7 @@ public:
     u32 pad[5];
 };
 
-void* gUIArrowImages[3][4];
+gArtSet* gUIArrowImages[3][4];
 UISoundSlot gUISounds[8];
 LocString sOk("UI:Ok");
 LocString sCancel("UI:Cancel");
@@ -1127,7 +1127,7 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
     int h = gScreenHeight;
     const char* background = map->layout->name;
     if (background && strstr(background, ".img") && ResourceExists(background)) {
-        void* image = gxGetImage(background);
+        gArtSet* image = gxGetImage(background);
         if (GetImageWidth(image) > 0 && GetImageHeight(image) > 0) {
             w = GetImageWidth(image);
             h = GetImageHeight(image);
@@ -1511,7 +1511,7 @@ extern "C" const char* GetLastLayoutName(void) {
 }
 
 // Arrow/scroll button art: [set][direction], sets 0-2 (out-of-range sets fall back to set 1).
-extern "C" void* GetUIArrowImage(int dir, int set) {
+extern "C" gArtSet* GetUIArrowImage(int dir, int set) {
     if (set >= 3) {
         set = 1;
     }
@@ -1660,8 +1660,8 @@ inline void UICustom::ReleaseSecondary(int x, int y) {
     handler->ReleaseSecondary(x, y);
 }
 
-inline void* UICustom::CursorImage(void) {
-    return (void*)handler->CursorImage();
+inline gArtSet* UICustom::CursorImage(void) {
+    return handler->CursorImage();
 }
 
 inline void UICustom::PropertyChanged(int key, void* value) {

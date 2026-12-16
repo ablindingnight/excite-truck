@@ -22,7 +22,7 @@ u8 gImageNameWarned;
 
 extern "C" {
 
-void* gxGetImage(const char* name) {
+gArtSet* gxGetImage(const char* name) {
     if (strlen(name) > 15) {
         if (!gImageNameWarned) {
             DebugPrint("image: gxGetImage(\"%s\"): Name is too long. Won't report again.", name);
@@ -33,36 +33,36 @@ void* gxGetImage(const char* name) {
     return gArtGet(name);
 }
 
-void ReleaseImage(void* img) {
+void ReleaseImage(gArtSet* img) {
     if (img) {
-        gArtForget(static_cast<gArtSet*>(img));
+        gArtForget(img);
     }
 }
 
-int GetImagePictureCount(void* img) {
+int GetImagePictureCount(gArtSet* img) {
     if (img) {
-        return CountArtSetPictures(static_cast<gArtSet*>(img));
+        return CountArtSetPictures(img);
     }
     return 1;
 }
 
-int GetImageWidth(void* img) {
+int GetImageWidth(gArtSet* img) {
     if (img) {
-        f32 f = GetPictureWidth(static_cast<gArtSet*>(img), 0);
+        f32 f = GetPictureWidth(img, 0);
         return f < 0.0f ? f - 0.5f : 0.5f + f;
     }
     return 1;
 }
 
-int GetImageHeight(void* img) {
+int GetImageHeight(gArtSet* img) {
     if (img) {
-        f32 f = GetArtHeight(static_cast<gArtSet*>(img), 0);
+        f32 f = GetArtHeight(img, 0);
         return f < 0.0f ? f - 0.5f : 0.5f + f;
     }
     return 1;
 }
 
-int IsPixelInBounds(void* img, int x, int y, int) {
+int IsPixelInBounds(gArtSet* img, int x, int y, int) {
     int r;
     if (img) {
         r = 0;
@@ -75,22 +75,22 @@ int IsPixelInBounds(void* img, int x, int y, int) {
     return r;
 }
 
-void DrawImageFrame(void* img, int frame, f32 x, f32 y, f32 z) {
+void DrawImageFrame(gArtSet* img, int frame, f32 x, f32 y, f32 z) {
     if (img) {
-        DrawArtPictureAtPosition(static_cast<gArtSet*>(img), frame, x, y, z);
+        DrawArtPictureAtPosition(img, frame, x, y, z);
     }
 }
 
-void DrawImageWithParams(void* img, int frame, f32 x, f32 y, f32 z, f32 width, f32 height) {
+void DrawImageWithParams(gArtSet* img, int frame, f32 x, f32 y, f32 z, f32 width, f32 height) {
     if (img) {
-        DrawArtPictureRect(static_cast<gArtSet*>(img), x, y, z, width, height, frame, -1);
+        DrawArtPictureRect(img, x, y, z, width, height, frame, -1);
     }
 }
 
-void DrawCroppedImage(void* img, int frame, f32 x, f32 y, f32 unusedZ,
+void DrawCroppedImage(gArtSet* img, int frame, f32 x, f32 y, f32 unusedZ,
                  f32 width, f32 height, f32 left, f32 top, f32 right, f32 bottom) {
     if (img) {
-        DrawCroppedPicture(static_cast<gArtSet*>(img), frame, x, y, width, height,
+        DrawCroppedPicture(img, frame, x, y, width, height,
                      left, top, right, bottom, -1);
     }
 }

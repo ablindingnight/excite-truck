@@ -189,8 +189,7 @@ void UpdateChoiceWidgetText(Multi* self);
 
 
 extern "C" {
-void* UIGetArrowImage(int,int);
-
+gArtSet* UIGetArrowImage(int,int);
 
 void FillCanvasRect(int,int,int,int,int);
 }
@@ -251,7 +250,7 @@ static inline float ObservedArrowOffset(const float* stamp){float now=GetElapsed
 static inline u32 ObservedArrowColor(const float* stamp){float now=GetElapsedSeconds();float fraction=Ramp(now-*stamp,0.0f,0.15f);int alpha=(int)Lerp(255.0f,0.0f,fraction);return((u32)alpha<<24)|0x00ffffffu;}
 extern "C" {
 
-void DrawClippedImageV(ObservedClipPrefix*,void*,int,int,int,int);void DrawClippedImageH(ObservedClipPrefix*,void*,int,int,int,int);
+void DrawClippedImageV(ObservedClipPrefix*,gArtSet*,int,int,int,int);void DrawClippedImageH(ObservedClipPrefix*,gArtSet*,int,int,int,int);
 
 typedef UIContext CircularPoseTypedNew;
 
@@ -321,7 +320,7 @@ int GetStyleMargin(int,int,int);float GetStyledTextWidth(int,const char*);int Ge
 
 extern "C" {
 
-void SetCanvasClip(void*,int,int,int,int);void DrawClippedImageH(ObservedClipPrefix*,void*,int,int,int,int);
+void SetCanvasClip(void*,int,int,int,int);void DrawClippedImageH(ObservedClipPrefix*,gArtSet*,int,int,int,int);
 void CalculateTextCursorPosition(int,const char*,int,int*,int*);void DrawCanvasLine(int,int,int,int,int);void ResetCanvasClip(void*);
 int FindNearestCharacterIndex(int,const char*,int,int);extern const u32 gColorYellow;
 }
@@ -427,11 +426,11 @@ void* OpenMoviePlayInfo(const char*,int);int IsMoviePlaybackFinished(void*);int 
 
 extern "C" {
 
-void DrawClippedImageV(ObservedClipPrefix* context,void* image,int x,int y,int height,int);
+void DrawClippedImageV(ObservedClipPrefix* context,gArtSet* image,int x,int y,int height,int);
 }
 
 extern "C" {
-void DrawClippedImageH(ObservedClipPrefix* context,void* image,int x,int y,int width,int);
+void DrawClippedImageH(ObservedClipPrefix* context,gArtSet* image,int x,int y,int width,int);
 }
 
 
@@ -583,7 +582,7 @@ void UpdateViewportDimensions(UIWidget* source, float opacity);
 }
 
 typedef struct ImageFillPaintNew ImageFillPaintNew;typedef struct ImageFillPaintTableNew {void* prefix[30];int(*Width)(ImageFillPaintNew*);} ImageFillPaintTableNew;
-struct ImageFillPaintNew {ImageFillPaintTableNew* vtable;int left,top,right,bottom,kind;char gap18[0x22c];int mode;union {void* image;GTextFont* font;};int* watched;int index;unsigned int color;const char* text;char gap25c[0x20];float scale;unsigned char nativeSize;};
+struct ImageFillPaintNew {ImageFillPaintTableNew* vtable;int left,top,right,bottom,kind;char gap18[0x22c];int mode;union {gArtSet* image;GTextFont* font;};int* watched;int index;unsigned int color;const char* text;char gap25c[0x20];float scale;unsigned char nativeSize;};
 
 extern "C" {
 // Shared UIDraw declarations use one consistent source contract.
@@ -898,7 +897,7 @@ void TabButton::Draw(void) {
     FullDrawStatePrefix state;const FullDrawStatePrefix* live=GetTopUIContext();state.xf=live->xf;state.alpha=live->alpha;state.height_scale=live->height_scale;state.scale=live->scale;int selected=watched&&*watched==value;if(!*GetUiWindowOpenedFlag()&&!selected)state.alpha*=(0.3f);AppendNodeToUIList(&state);int height=bottom-top;child->Draw(posX,posY,UIImageButton::kind,Width(),height,Slot88());PopUIContext();}
 int UIImageButton::Slot88(void) {return 0;}
 int TabButton::HandleKey(int key) {if(*GetUiWindowOpenedFlag()){switch(key){case kKeyUp:FocusPrevWidget(window);return 1;case kKeyDown:FocusNextWidget(window);return 1;}}return UIWidget::HandleKey(key);}
-UIArrowButton::UIArrowButton(int x,int y,void* handle) : UIWidget(x,y,x+GetImageWidth(handle),y+GetImageHeight(handle),0) {
+UIArrowButton::UIArrowButton(int x,int y,gArtSet* handle) : UIWidget(x,y,x+GetImageWidth(handle),y+GetImageHeight(handle),0) {
  this->handle=handle;active=0;elapsed=(0.0f);period=(0.3f);
 }
 void UIArrowButton::DrawCanvas(void* context) {
@@ -928,7 +927,7 @@ void UIArrowButton::Update(void) {
   }
  }else{elapsed=(0.0f);period=(0.3f);}
 }
-ArrowBtn::ArrowBtn(int x,int y,void* watched,int option,int mode,void* handle,float low,float high) : UIArrowButton(x,y,handle) {
+ArrowBtn::ArrowBtn(int x,int y,void* watched,int option,int mode,gArtSet* handle,float low,float high) : UIArrowButton(x,y,handle) {
  this->watched=watched;this->low=low;this->high=high;this->option=option;this->mode=mode;}
 
 void ArrowBtn::Slot84(void) {
@@ -938,7 +937,7 @@ void ArrowBtn::Slot84(void) {
  if(*(float*)watched<low)*(float*)watched=low;
  if(*(float*)watched>high)*(float*)watched=high;
 }
-IntArrowBtn::IntArrowBtn(int x,int y,int* watched,int low,int high,int step,void* handle) : UIArrowButton(x,y,handle) {
+IntArrowBtn::IntArrowBtn(int x,int y,int* watched,int low,int high,int step,gArtSet* handle) : UIArrowButton(x,y,handle) {
  this->watched=watched;this->low=low;this->high=high;this->step=step;}
 void IntArrowBtn::Slot84(void) {
  bool wrap=high-low==2;
@@ -946,7 +945,7 @@ void IntArrowBtn::Slot84(void) {
  if(*watched>=high){if(wrap)*watched=low;else *watched=high-1;}
  if(*watched<low){if(wrap)*watched=high-1;else *watched=low;}
 }
-ScrollBtn::ScrollBtn(int x,int y,ObservedScrollState* state,int direction,void* handle) : UIArrowButton(x,y,handle) {
+ScrollBtn::ScrollBtn(int x,int y,ObservedScrollState* state,int direction,gArtSet* handle) : UIArrowButton(x,y,handle) {
  this->direction=direction;this->state=state;}
 void ScrollBtn::Slot84(void) {
  if(direction==1){
@@ -987,19 +986,19 @@ void UpdateFloatWidgetText(Numeric* self){sprintf(self->text,self->format,*self-
 void Numeric::PropertyChanged(int, void*) {UpdateFloatWidgetText(this);}
 SpinCtl::SpinCtl(int x,int y,OptionValue* target,int style_id,int left,int right,int lineY) : UILabel(x,y,0,style_id,0,0), target(target) {this->left=left;this->right=right;this->lineY=lineY;void* buffer;int size;target->GetPtr(&buffer,&size);if(size>0)AddWidgetNotify(this,0,buffer,size);RefreshSpinCtlText(this);focus=0;token=MakeWidgetToken(x,y);}
 void SpinCtl::OnAddedToWindow(void) {if(JoyUsesMenuFocus()){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
-void SpinCtl::Draw(void) {UILabel::Draw();if(this->left!=this->right){int selected=0;if(focus&&token==*focus)selected=1;void* left=UIGetArrowImage(0,2);void* right=UIGetArrowImage(1,2);float zero=(0.0f);float x=zero,y=zero;CalculateScreenPosition(&x,&y,this->left,lineY);if(target->CanDec())DrawImageFrame(left,selected,x,y,zero);CalculateScreenPosition(&x,&y,this->right,lineY);if(target->CanInc())DrawImageFrame(right,selected,x,y,zero);}}
+void SpinCtl::Draw(void) {UILabel::Draw();if(this->left!=this->right){int selected=0;if(focus&&token==*focus)selected=1;gArtSet* left=UIGetArrowImage(0,2);gArtSet* right=UIGetArrowImage(1,2);float zero=(0.0f);float x=zero,y=zero;CalculateScreenPosition(&x,&y,this->left,lineY);if(target->CanDec())DrawImageFrame(left,selected,x,y,zero);CalculateScreenPosition(&x,&y,this->right,lineY);if(target->CanInc())DrawImageFrame(right,selected,x,y,zero);}}
 void SpinCtl::PropertyChanged(int, void*) {RefreshSpinCtlText(this);}
 void RefreshSpinCtlText(SpinCtl* self){self->target->Format(self->text,80);UpdateWidgetBounds(self);WidgetMarkDirty(self);}
 int SpinCtl::HandleKey(int key) {if(!focus)return 0;if(token!=*focus)return 0;float old=target->GetFrac();switch(key){case kKeyRight:target->Inc();if(FAbs(old-target->GetFrac())<=__float_epsilon[0])SuppressKeySound();return 1;case kKeyLeft:target->Dec();if(FAbs(old-target->GetFrac())<=__float_epsilon[0])SuppressKeySound();return 1;case kKeyUp:if(window->menuCount>1){UpdateWindowMenuSelection(window);return 1;}break;case kKeyDown:if(window->menuCount>1){UpdateMenuSelection(window);return 1;}break;}return 0;}
 int SpinCtl::Slot84(void) {return !focus?0:*focus==token;}
 SpinText::SpinText(int x,int y,OptionValue* target,int style_id,int left,int right,int lineY,const char* label,int alignment) : UILabel(x,y,0,style_id,0,0), target(target) {this->left=left;this->right=right;this->lineY=lineY;this->label=label;if(alignment==1)side=0;else side=1;labelLeft=left;label_style_id=8;int labelEnd=right+GetImageWidth(UIGetArrowImage(1,2));labelRight=labelEnd-CalculateStyleTextWidth(label_style_id,label);showArrows=0;void* buffer;int size;target->GetPtr(&buffer,&size);if(size>0)AddWidgetNotify(this,0,buffer,size);UpdateFormatWidgetText(this);focus=0;token=MakeWidgetToken(x,y);}
 void SpinText::OnAddedToWindow(void) {if(JoyUsesMenuFocus()){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
-void SpinText::Draw(void) {UILabel::Draw();int selected=0;if(focus&&*focus==token)selected=1;unsigned int flags=selected!=0;if(side==0&&label)DrawStyledText(label_style_id,labelLeft,lineY-3,0,0,0,label,flags,1,(0.0f));else if(side==1&&label)DrawStyledText(label_style_id,labelRight,lineY-3,0,0,0,label,flags,1,(0.0f));if(this->left!=this->right&&showArrows){selected=0;if(focus&&token==*focus)selected=1;void* left=UIGetArrowImage(0,2);void* right=UIGetArrowImage(1,2);float x=(0.0f),y=(0.0f);CalculateScreenPosition(&x,&y,this->left,lineY);if(target->CanDec())DrawImageFrame(left,selected,x,y,(0.0f));CalculateScreenPosition(&x,&y,this->right,lineY);if(target->CanInc())DrawImageFrame(right,selected,x,y,(0.0f));}}
+void SpinText::Draw(void) {UILabel::Draw();int selected=0;if(focus&&*focus==token)selected=1;unsigned int flags=selected!=0;if(side==0&&label)DrawStyledText(label_style_id,labelLeft,lineY-3,0,0,0,label,flags,1,(0.0f));else if(side==1&&label)DrawStyledText(label_style_id,labelRight,lineY-3,0,0,0,label,flags,1,(0.0f));if(this->left!=this->right&&showArrows){selected=0;if(focus&&token==*focus)selected=1;gArtSet* left=UIGetArrowImage(0,2);gArtSet* right=UIGetArrowImage(1,2);float x=(0.0f),y=(0.0f);CalculateScreenPosition(&x,&y,this->left,lineY);if(target->CanDec())DrawImageFrame(left,selected,x,y,(0.0f));CalculateScreenPosition(&x,&y,this->right,lineY);if(target->CanInc())DrawImageFrame(right,selected,x,y,(0.0f));}}
 void SpinText::PropertyChanged(int, void*) {UpdateFormatWidgetText(this);}
 void UpdateFormatWidgetText(SpinText* self){self->target->Format(self->text,80);UpdateWidgetBounds(self);WidgetMarkDirty(self);}
 int SpinText::HandleKey(int key) {if(!focus)return 0;if(token!=*focus)return 0;float old=target->GetFrac();switch(key){case kKeyRight:if(showArrows){target->Inc();if(FAbs(old-target->GetFrac())<=__float_epsilon[0])SuppressKeySound();return 1;}else if(window->menuCount>1){MoveMenuHorizontalBack(window);return 1;}break;case kKeyLeft:if(showArrows){target->Dec();if(FAbs(old-target->GetFrac())<=__float_epsilon[0])SuppressKeySound();return 1;}else if(window->menuCount>1){MoveMenuHorizontal(window);return 1;}break;case kKeyUp:if(!showArrows&&window->menuCount>1){MoveMenuVertical(window);return 1;}break;case kKeyDown:if(!showArrows&&window->menuCount>1){MoveMenuVerticalBack(window);return 1;}break;case kKeyEnter:showArrows=!showArrows;return 1;case kKeyEscape:if(showArrows){showArrows=0;return 1;}return 0;}return 0;}
 int SpinText::Slot84(void) {return 0;}
-SpinArrow::SpinArrow(int x,int y,void* handle,int direction,OptionValue* target) : UIArrowButton(x,y,handle), direction(direction) {this->target=target;}
+SpinArrow::SpinArrow(int x,int y,gArtSet* handle,int direction,OptionValue* target) : UIArrowButton(x,y,handle), direction(direction) {this->target=target;}
 void SpinArrow::Slot84(void) {if(direction>0)target->Inc();else target->Dec();}
 SpinSldr::SpinSldr(int x, int y, int dx, int dy, OptionValue* provider) : UIWidget(x,y,x+dx,y+dy,0) {
  this->provider=provider;active=0;
@@ -1080,8 +1079,8 @@ void Multi::Draw(void) {
     float y;
     int *focus;
     int selected;
-    void *firstImage;
-    void *secondImage;
+    gArtSet* firstImage;
+    gArtSet* secondImage;
     float zero;
     float firstWidth;
     float secondWidth;
@@ -1478,7 +1477,7 @@ int CheckHitAreaBounds(Slider* self,int x,int y){int result=0,insideY=0,insideX=
 void Slider::DrawCanvas(void* context) {SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));UIWidget::DrawCanvas(context);int top,left;int span=Width()-11;int fill;int selected=0;fill=(int)((float)span*(*value-minimum)/(maximum-minimum));if(focus&&*focus==token)selected=1;top=this->top;left=this->left;int width=Width();DrawClippedImageH((ObservedClipPrefix*)context,background,left,top,width,selected);DrawClippedImageH((ObservedClipPrefix*)context,marker,this->left+5,this->top+5,fill,selected);}
 void Slider::Draw(void) {int span=Width()-11;int fill;int selected=0;fill=(int)((float)span*(*value-minimum)/(maximum-minimum));if(focus&&*focus==token)selected=1;float width=(float)Width();float height=(float)(bottom-top);float x=(float)(left-gLayoutWidth/2),y=(float)(gLayoutHeight/2-top);DrawImageWithParams(background,selected,x,y,(0.0f),width,height);DrawCroppedImage(marker,selected,x,y,(0.0f),(float)fill,height,(0.0f),(0.0f),(float)fill/width,(1.0f));}
 SimpleSlider::SimpleSlider(WidgetDesc* desc,float* value,int divisions,float minimum,float maximum) : UIWidget(desc->x,desc->y,desc->x+desc->dx,desc->y+desc->dy,0) {this->value=value;this->minimum=minimum;this->maximum=maximum;step=(maximum-minimum)/(float)divisions;image=gxGetImage("slider2.img");focus=0;token=MakeWidgetToken(desc->x,desc->y);nextTime=GetElapsedSeconds()-(0.3f);previousTime=nextTime;}
-SimpleSlider::~SimpleSlider(void) {ReleaseImage((void*)image);}
+SimpleSlider::~SimpleSlider(void) {ReleaseImage(image);}
 void SimpleSlider::Draw(void) {int previousFrame;
  int nextFrame;
  gArtSet* previousArrow;
@@ -1591,7 +1590,7 @@ void ScrollBar::DrawCanvas(void* context) {
       int bottom = Top() + (int)(ratio * (float)(view->start + view->page)) - 5;
       if (bottom - 1 > top + 1 && right - 1 > left + 1) {
         if (marker) {
-          void* image = marker;
+          gArtSet* image = marker;
           int trackWidth = GetImageWidth(track);
           int width = GetImageWidth(image);
           DrawClippedImageV((ObservedClipPrefix*)context, marker, left + (trackWidth - width) / 2, top, bottom - top, 0);
@@ -1614,7 +1613,7 @@ void ScrollBar::DrawCanvas(void* context) {
       int right = Left() + (int)(ratio * (float)(view->start + view->page)) - 5;
       if (right - 1 > left + 1 && bottom - 1 > top + 1) {
         if (marker) {
-          void* image = marker;
+          gArtSet* image = marker;
           int trackHeight = GetImageHeight(track);
           int height = GetImageHeight(image);
           DrawClippedImageH((ObservedClipPrefix*)context, marker, left, top + (trackHeight - height) / 2, right - left, 0);
@@ -1646,7 +1645,7 @@ void ScrollBar::Draw(void) {
       int bottom = Top() + (int)(ratio * (float)(view->start + view->page)) - 5;
       if (bottom - 1 > top + 1 && right - 1 > left + 1) {
         if (marker) {
-          void* image = marker;
+          gArtSet* image = marker;
           int trackWidth = GetImageWidth(track);
           int width = GetImageWidth(image);
           CalculateScreenPosition(&x, &y, left + (trackWidth - width) / 2, top);
@@ -1672,7 +1671,7 @@ void ScrollBar::Draw(void) {
       int right = Left() + (int)(ratio * (float)(view->start + view->page)) - 5;
       if (right - 1 > left + 1 && bottom - 1 > top + 1) {
         if (marker) {
-          void* image = marker;
+          gArtSet* image = marker;
           int trackHeight = GetImageHeight(track);
           int height = GetImageHeight(image);
           CalculateScreenPosition(&x, &y, left, top + (trackHeight - height) / 2);
@@ -2446,8 +2445,8 @@ int ModelWidget::HandleKey(int){return target->Unk20();}
 int MenuCustomView::Unk20(void){return 0;}
 void ModelWidget::Close(void){target->Unk24();}
 void MenuCustomView::Unk24(void){}
-void DrawClippedImageH(ObservedClipPrefix* context,void* image,int x,int y,int width,int){SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));ObservedClipRect saved;CopyClipBounds(context,&saved);GetImageWidth(image);int height=GetImageHeight(image);int bottom=y+height;int middle=x+width/2;ClampBoundsToRegion(context,x,y,middle,bottom);SetBoundsFromRect(context,&saved);ClampBoundsToRegion(context,middle,y,x+width,bottom);SetBoundsFromRect(context,&saved);}
-void DrawClippedImageV(ObservedClipPrefix* context,void* image,int x,int y,int height,int){SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));ObservedClipRect saved;CopyClipBounds(context,&saved);int width=GetImageWidth(image);int imageHeight=GetImageHeight(image);int middle=y+height/2;ClampBoundsToRegion(context,x,y,x+imageHeight,middle);SetBoundsFromRect(context,&saved);ClampBoundsToRegion(context,x,middle,x+width,y+height);SetBoundsFromRect(context,&saved);}
+void DrawClippedImageH(ObservedClipPrefix* context,gArtSet* image,int x,int y,int width,int){SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));ObservedClipRect saved;CopyClipBounds(context,&saved);GetImageWidth(image);int height=GetImageHeight(image);int bottom=y+height;int middle=x+width/2;ClampBoundsToRegion(context,x,y,middle,bottom);SetBoundsFromRect(context,&saved);ClampBoundsToRegion(context,middle,y,x+width,bottom);SetBoundsFromRect(context,&saved);}
+void DrawClippedImageV(ObservedClipPrefix* context,gArtSet* image,int x,int y,int height,int){SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));ObservedClipRect saved;CopyClipBounds(context,&saved);int width=GetImageWidth(image);int imageHeight=GetImageHeight(image);int middle=y+height/2;ClampBoundsToRegion(context,x,y,x+imageHeight,middle);SetBoundsFromRect(context,&saved);ClampBoundsToRegion(context,x,middle,x+width,y+height);SetBoundsFromRect(context,&saved);}
 int MakeWidgetToken(int x,int y){return x+1000*y;}
 
 
@@ -2511,7 +2510,7 @@ inline int ListBox::CanFocus(void) {return 1;}
 inline int Input::CanFocus(void) {return 1;}
 inline void Input::Hover(void) {WidgetMarkDirty(this);hovered=1;}
 inline void Input::Unhover(void) {WidgetMarkDirty(this);hovered=0;}
-inline void* Input::CursorImage(void) {return first;}
+inline gArtSet* Input::CursorImage(void) {return first;}
 inline void CDetect::Hover(void) {hovered=1;WidgetMarkDirty(this);}
 inline void CDetect::Unhover(void) {hovered=0;WidgetMarkDirty(this);}
 inline const char* CDetect::Slot88(void) {return(char*)this+0x254;}

@@ -535,7 +535,7 @@ int FindWindowWidgetIndex(Window* win, UIWidget* widget) {
     return -1;
 }
 
-void* GetWindowCursor(Window* win) {
+gArtSet* GetWindowCursor(Window* win) {
     if (win->pressed) {
         return win->pressed->CursorImage();
     }

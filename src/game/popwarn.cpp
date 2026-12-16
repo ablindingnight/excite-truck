@@ -369,7 +369,7 @@ public:
 
     gArtSet* tileSel;     // offset 0x18
     gArtSet* tile;        // offset 0x1C
-    void* tracks;      // offset 0x20
+    gArtSet* tracks;      // offset 0x20
     s32 count;       // offset 0x24
     s32 sel;         // offset 0x28
     f32 pos;         // offset 0x2C: eases toward sel

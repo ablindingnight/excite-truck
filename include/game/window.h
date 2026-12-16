@@ -1,6 +1,8 @@
 #ifndef GAME_WINDOW_H
 #define GAME_WINDOW_H
 
+struct gArtSet;
+
 // The menu window (window.cpp 0x80216D14-0x80218E98), shared by window.cpp, widgetwin.cpp and uiapi.cpp (each had its own
 // view of the 0xDE8 class). Field names are guesses apart from the strings.
 #include "game/common.h"
@@ -33,7 +35,7 @@ public:
 
     void* stamp;                // offset 0x0
     void* canvas;                // offset 0x4
-    void* image;             // offset 0x8
+    gArtSet* image;             // offset 0x8
     u8 canvas_storage[0x30 - 0xC];       // offset 0xC
     UIWidget* widgets[256];    // offset 0x30
     s32 count;               // offset 0x430

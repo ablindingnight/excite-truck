@@ -31,7 +31,7 @@ struct UIStyleRecordFields {
     u32 off_text_effect,on_text_effect,off_offset_x,off_offset_y,on_offset_x,on_offset_y,ext_art,button_picture;
     f32 button_x,button_y;
     gxStamp* stamp;
-    void* image;
+    gArtSet* image;
     gArtSet* art;  // art sets (gArt)
     gArtSet* button_art;
 };

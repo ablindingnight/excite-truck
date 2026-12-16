@@ -44,7 +44,7 @@ class UIWidget;
 
 extern "C" {
 
-void* GetWindowCursor(Window* w);
+gArtSet* GetWindowCursor(Window* w);
 void ProcessWidgetWindowUpdate(void);
 void TickWindowWidgets(Window* w);
 void DrawVisibleWidgets(Window* w);
@@ -100,7 +100,7 @@ static Window* gOpenWindows[16];
 u8 gWidgetWindowHasResult;   // the active window reported a result
 s32 gWidgetWindowResult;  // that result
 s32 gWidgetWindowDepth;  // run depth
-void* gDefaultWindowCursor;
+gArtSet* gDefaultWindowCursor;
 s32 gPointerX;  // pointer x
 s32 gPointerY;  // pointer y
 Window* gActiveWindow;  // the active window
@@ -138,7 +138,7 @@ static f32 CursorCoord(int n) { if (n < 0) return 0.0f; return (f32)n; }
 extern "C" {
 
 void DrawWindowCursor(void) {
-    void* cursor = gActiveWindow ? GetWindowCursor(gActiveWindow) : 0;
+    gArtSet* cursor = gActiveWindow ? GetWindowCursor(gActiveWindow) : 0;
     if (cursor || gDefaultWindowCursor) {
         ValMatrix m;
         f32 x;

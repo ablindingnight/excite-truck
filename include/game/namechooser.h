@@ -1,5 +1,7 @@
 #ifndef GAME_NAMECHOOSER_H
 #define GAME_NAMECHOOSER_H
+
+struct gArtSet;
 // The on-screen keyboard that edits a name (keyboard.cpp; nameent runs it). Names unproven.
 #include "game/common.h"
 #include "game/menustate.h"
@@ -24,7 +26,7 @@ public:
     char* buf;    // offset 0x18
     int max;      // offset 0x1C
     GTextFont* font;  // offset 0x20
-    void* box;    // offset 0x24
+    gArtSet* box;    // offset 0x24
     u8 done;      // offset 0x28
     bool caps;    // offset 0x29
     int row;      // offset 0x2C

@@ -59,7 +59,7 @@ public:
     virtual void ScrollDown(int x, int y) {}     // 0x54
     virtual void Hover(void) { hovered = 1; }  // 0x58
     virtual void Unhover(void) { hovered = 0; }  // 0x5C
-    virtual void* CursorImage(void) { return 0; }   // 0x60
+    virtual gArtSet* CursorImage(void) { return 0; }   // 0x60
     virtual int HandleKey(int key);             // 0x64
     virtual int CanFocus(void) { return 0; }   // 0x68
     virtual int Slot6C(int key) { return 0; }  // 0x6C
@@ -202,7 +202,7 @@ public:
     virtual int Frames(void);
     virtual int PictureCount(void);  /* Helper name unproven */
 
-    void* handle;  // 0x4
+    gArtSet* handle;  // 0x4
     float width;     // 0x8
     float height;    // 0xC
 };
@@ -272,7 +272,7 @@ class UITable;
 // Its in-class-declared PressPrimary/40/58/5C/70 are inline, defined in widgets.cpp (TU-end copies fn_80229CB4..D3C).
 class UIArrowButton : public UIWidget {  /* Class name unproven; vtable lbl_8033F6E0 */
 public:
-    UIArrowButton(int x, int y, void* handle);   // fn_8021AC24
+    UIArrowButton(int x, int y, gArtSet* handle);   // fn_8021AC24
     virtual ~UIArrowButton(void) {}              // inline: out-of-line copy fn_8021AF9C
     virtual void DrawCanvas(void* context);          // fn_8021ACC0
     virtual void Draw(void);                   // fn_8021AD10
@@ -285,12 +285,12 @@ public:
     virtual void Slot84(void) = 0;               // the press action
     unsigned char active, pad245[3];             // 0x244
     float elapsed, period;                       // 0x248
-    void* handle;                                // 0x250
+    gArtSet* handle;                                // 0x250
 };
 
 class ArrowBtn : public UIArrowButton {  /* Class name unproven (allocation tag "ArrowBtn"); vtable lbl_8033F658 */
 public:
-    ArrowBtn(int x, int y, void* watched, int option, int mode, void* handle, float low, float high);  // fn_8021AF0C (implicit dtor fn_80229498)
+    ArrowBtn(int x, int y, void* watched, int option, int mode, gArtSet* handle, float low, float high);  // fn_8021AF0C (implicit dtor fn_80229498)
     virtual void Slot84(void);                   // fn_8021AFF4
     void* watched;               // 0x254
     float low, high;             // 0x258
@@ -299,7 +299,7 @@ public:
 
 class IntArrowBtn : public UIArrowButton {  /* Class name unproven (allocation tag "IntArrowBtn"); vtable lbl_8033F5D0 */
 public:
-    IntArrowBtn(int x, int y, int* watched, int low, int high, int step, void* handle);  // fn_8021B0CC (implicit dtor fn_8022943C)
+    IntArrowBtn(int x, int y, int* watched, int low, int high, int step, gArtSet* handle);  // fn_8021B0CC (implicit dtor fn_8022943C)
     virtual void Slot84(void);                   // fn_8021B134
     int* watched;                // 0x254
     int low, high, step;         // 0x258
@@ -308,7 +308,7 @@ public:
 struct ObservedScrollState;
 class ScrollBtn : public UIArrowButton {  /* Class name unproven (allocation tag "ScrollBtn"); vtable lbl_8033F548 */
 public:
-    ScrollBtn(int x, int y, ObservedScrollState* state, int direction, void* handle);  // fn_8021B1C4 (implicit dtor fn_802293E0)
+    ScrollBtn(int x, int y, ObservedScrollState* state, int direction, gArtSet* handle);  // fn_8021B1C4 (implicit dtor fn_802293E0)
     virtual void Slot84(void);                   // fn_8021B224
     int direction;               // 0x254
     ObservedScrollState* state;  // 0x258
@@ -438,7 +438,7 @@ public:
     unsigned char gap248[8];     // 0x248
     int rowHeight;               // 0x250
     UITable* list;               // 0x254
-    void* image;                 // 0x258
+    gArtSet* image;                 // 0x258
     int column, iconOffset;      // 0x25C
 };
 
@@ -507,7 +507,7 @@ public:
 
 class SpinArrow : public UIArrowButton {  /* Class name unproven (allocation tag "SpinArrow"); vtable lbl_8033EDC8 */
 public:
-    SpinArrow(int x, int y, void* handle, int direction, OptionValue* target);  // fn_8021C97C (implicit dtor fn_80229168)
+    SpinArrow(int x, int y, gArtSet* handle, int direction, OptionValue* target);  // fn_8021C97C (implicit dtor fn_80229168)
     virtual void Slot84(void);                   // fn_8021C9D8
     OptionValue* target;        // 0x254
     int direction;               // 0x258
@@ -524,8 +524,8 @@ public:
     virtual void PointerMove(int x, int y);  // fn_8021CE8C
     unsigned char active;        // 0x244
     OptionValue* provider;  // 0x248
-    void* background;            // 0x24C
-    void* marker;                // 0x250
+    gArtSet* background;            // 0x24C
+    gArtSet* marker;                // 0x250
     int markerWidth;             // 0x254
     float elapsed;               // 0x258
 };
@@ -629,15 +629,15 @@ public:
     virtual int CanFocus(void);                    // inline fn_80229ECC
     virtual void Hover(void);                   // inline fn_80229ED4
     virtual void Unhover(void);                   // inline fn_80229EF4
-    virtual void* CursorImage(void);                  // inline fn_80229F14
+    virtual gArtSet* CursorImage(void);                  // inline fn_80229F14
     virtual int HandleKey(int key);                 // fn_8021F06C
     virtual void PropertyChanged(int key, void* data);    // fn_8021F044
     int state, capacity, stride, cursor;  // 0x244
     char unknown254[0x800];      // 0x254
     char* buffer;                // 0xA54
     int font;                    // 0xA58
-    void* first;                 // 0xA5C
-    void* second;                // 0xA60
+    gArtSet* first;                 // 0xA5C
+    gArtSet* second;                // 0xA60
 };
 
 struct Binding;
@@ -675,8 +675,8 @@ public:
     int rate;                    // 0x254
     bool negative;               // 0x258
     unsigned char gap259[3];
-    void* background;            // 0x25C
-    void* marker;                // 0x260
+    gArtSet* background;            // 0x25C
+    gArtSet* marker;                // 0x260
     int oldX, oldY, oldWidth, oldHeight;  // 0x264
     int* focus;                  // 0x274
     int token;                   // 0x278
@@ -691,7 +691,7 @@ public:
     virtual int HandleKey(int key);   // fn_802205AC
     float* value;                // 0x244
     float minimum, maximum, step;  // 0x248
-    void* image;                 // 0x254
+    gArtSet* image;                 // 0x254
     int* focus;                  // 0x258
     int token;                   // 0x25C
     float previousTime, nextTime;  // 0x260
@@ -707,8 +707,8 @@ public:
     virtual void ReleasePrimary(int a, int b);   // fn_80221538
     virtual void PointerMove(int x, int y);   // fn_802213A4
     ObservedListViewport* view;  // 0x244
-    void* track;                 // 0x248
-    void* marker;                // 0x24C
+    gArtSet* track;                 // 0x248
+    gArtSet* marker;                // 0x24C
     bool dragging;               // 0x250
     int horizontal;                // 0x254
     int grabX, grabY;            // 0x258
@@ -734,8 +734,8 @@ public:
     virtual int HandleKey(int key);                 // fn_80220948
     int Limit(void) const { return maximum - 1; }  // the highest value the slider can take
     int* value;                  // 0x244
-    void* background;            // 0x248
-    void* marker;                // 0x24C
+    gArtSet* background;            // 0x248
+    gArtSet* marker;                // 0x24C
     int minimum, maximum;        // 0x250
     bool dragging;               // 0x258
     unsigned char gap259[3];
@@ -806,7 +806,7 @@ public:
     virtual void Update(void);  // fn_80223CC4
     float x, y;                  // 0x244
     int selected;                // 0x24C
-    void* image;                 // 0x250
+    gArtSet* image;                 // 0x250
     float width, height, alpha;  // 0x254
     UIContext* asset;            // 0x260
     CycleList* list;             // 0x264
@@ -832,7 +832,7 @@ public:
     virtual ~DynamicLoadBackground(void);  // fn_802242A4
     virtual void Draw(void);  // fn_80224328
     float x, y, width, height;   // 0x244
-    void* image;                 // 0x254
+    gArtSet* image;                 // 0x254
 };
 class FadeButton : public UIWidget {  /* Class name unproven (allocation tag "FadeButton"); vtable lbl_8033E248 */
 public:
@@ -854,7 +854,7 @@ public:
     int speed;                   // 0x264
     float alpha, blend;          // 0x268
     float x, y, width, height;   // 0x270
-    void* image;                 // 0x280
+    gArtSet* image;                 // 0x280
     UIContext* asset;            // 0x284
     UIContext* scope;            // 0x288
 };
@@ -900,7 +900,7 @@ public:
     RotImage(WidgetDesc* desc);  // fn_802269A8
     virtual ~RotImage(void);  // fn_80226AD0
     virtual void Draw(void);  // fn_80226B6C
-    void* image;                 // 0x244
+    gArtSet* image;                 // 0x244
     UIContext* asset;            // 0x248
     float x, y, height, width;   // 0x24C
     int value;                   // 0x25C

@@ -109,7 +109,7 @@ public:
     s32 upTime;      // offset 0xA8
     s32 downTime;    // offset 0xAC
     GTextFont* font; // offset 0xB0
-    void* image;    // offset 0xB4
+    gArtSet* image;    // offset 0xB4
 };
 
 }  // namespace

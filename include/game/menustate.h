@@ -4,6 +4,7 @@
 #include "game/common.h"
 
 struct gxCanvas;
+struct gArtSet;
 
 class MenuState;
 extern "C" void MarkParentWidgetDirty(MenuState*);
@@ -31,7 +32,7 @@ public:
     virtual void OnUnhover(void) = 0;
     virtual void OnFocus(void) = 0;
     virtual void OnBlur(void) = 0;
-    virtual int CursorImage(void) = 0;
+    virtual gArtSet* CursorImage(void) = 0;
     virtual int Key(int key) = 0;
     virtual int CanFocus(void) = 0;
 };
@@ -69,7 +70,7 @@ public:
     virtual void OnUnhover(void) {}
     virtual void OnFocus(void) {}
     virtual void OnBlur(void) {}
-    virtual int CursorImage(void) { return 0; }
+    virtual gArtSet* CursorImage(void) { return 0; }
     virtual int Key(int key) { return 0; }   // 0x58
     virtual int CanFocus(void) { return 0; }
 
