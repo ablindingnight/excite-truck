@@ -49,9 +49,6 @@ void AchievementsShutdown(void);
 void AchievementsInit(void);
 void UnlocksShutdown(void);
 void UnlocksInit(void);
-void ParseOptions(const char* cmdline);
-BOOL OptModelTest(void);
-BOOL OptGxTest(void);
 void LoadTimerShutdown(void);
 void LoadTimerInit(void);
 

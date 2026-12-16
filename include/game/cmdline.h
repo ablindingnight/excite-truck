@@ -8,4 +8,12 @@ BOOL OptE3Demo(void);
 BOOL OptPaTest(void);
 BOOL OptProfile(void);
 
+BOOL OptCarIcon(void);
+BOOL OptCarImage(void);
+BOOL OptGxTest(void);
+BOOL OptModelTest(void);
+BOOL OptNoSound(void);
+BOOL OptWidescreen(void);
+void ParseOptions(const char* cmdline);
+
 #endif

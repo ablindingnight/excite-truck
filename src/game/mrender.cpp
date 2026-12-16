@@ -5,6 +5,7 @@
 // direction. Names are guesses apart from the messages.
 // BeginRenderFrame / FinishRenderFrame bracket each frame.
 // Talks to: gx, options ("display_type"), texture, model, drsurf; used by all drawing code.
+#include "game/cmdline.h"
 #include "game/mem.h"
 #include "game/vidsetup.h"
 #include "game/matrixutil.h"
@@ -23,7 +24,6 @@
 #include "game/mathutil.h"
 #include <math.h>
 
-BOOL OptWidescreen(void);
 
 extern "C" {
 int GetSystemAspectRatio(void);                   // console widescreen setting

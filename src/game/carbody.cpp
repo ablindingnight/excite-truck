@@ -6,6 +6,7 @@
 // mass lists and the rigid-body integrator, then applies drag, boost and air control; the player's truck
 // (type tag PCAR) gets its own steering response and speed limiting.
 // Talks to: rigid, masslist, unk_801BD620 (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
+#include "game/cmdline.h"
 #include "game/carstate.h"
 #include "game/mem.h"
 #include "game/physics.h"
@@ -301,7 +302,7 @@ f32 GetLandingBoostTime(void) {
 
 f32 GetDriveBoostScale(void) { return driveTune.v[3]; }
 
-extern "C++" int OptE3Demo(void);  // cmdline.cpp (C++ linkage; this part of the file sits in an extern "C" block)
+  // cmdline.cpp (C++ linkage; this part of the file sits in an extern "C" block)
 extern "C" {
 int GetDifficultyTuningBool(const char* name);                                       // debug switch
 }

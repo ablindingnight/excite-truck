@@ -90,8 +90,6 @@ u32 StatsGetValue(int identity, u32 type, s32 event, int slot, u32 def);
 char* StatsFormatValue(u32 type, u32 value, char* buf, int size);
 HighScore* StatsGetHighScore(int identity, s32 event, s32 key, int index);
 const char* GetGradeDisplayName(int grade);
-BOOL OptCarImage(void);
-BOOL OptCarIcon(void);
 
 #define MAX_TIP_CAMS 8
 #define NO_TEXTURE -2
