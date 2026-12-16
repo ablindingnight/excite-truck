@@ -23,4 +23,18 @@ public:
     s32 count;            // offset 0x180
 };
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void DrawCarLightEffects(int view_index);
+void FreeCarLights(void);
+void InitializeCarLights(void);
+void ResetCarLights(void);
+void UpdateCarLights(void);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

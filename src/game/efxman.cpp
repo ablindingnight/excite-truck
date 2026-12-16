@@ -5,6 +5,7 @@
 // InitEfxSystems, LoadAllEffects, UpdateAllEfx and DrawAllEfx fan out to every effect subsystem in a
 // fixed order.
 // Talks to: partman, sparks, skid, fire, partemit, birds, stuntpart, world.
+#include "game/carlights.h"
 #include "game/mem.h"
 #include <stdio.h>
 #include <string.h>
@@ -87,11 +88,6 @@ void ResetChunkSystemList(void);
 void ResetChunkSystems(void);
 void UpdateSpinRotations(void);
 void DrawAllChunkSystems(void);
-void InitializeCarLights(void);
-void FreeCarLights(void);
-void ResetCarLights(void);
-void UpdateCarLights(void);
-void DrawCarLightEffects(int mode);
 void fn_8029605C(void);
 void fn_80296060(void);
 void fn_80296064(void);
