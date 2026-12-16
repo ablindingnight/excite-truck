@@ -392,12 +392,6 @@ void DrawArcSegment(u32 color, int segs, s32 tex, f32 x, f32 y, f32 w, f32 h, f3
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
-class IOverlayCmd {
-public:
-    virtual ~IOverlayCmd(void) {}
-    virtual void Draw(void) = 0;
-};
-
 namespace { class Layout; }
 
 // Something the overlay editor can drag, click and label.
@@ -1000,7 +994,7 @@ inline OverlayCmd::OverlayCmd(ILayout* source_layout, ValueNode* node) {
     boxes = ReadCommandArray<BoxCmd>(node, "box_cmd");
 }
 
-extern "C" OverlayCmd* CreateOverlayLayoutCmd(ILayout* layout, ValueNode* desc) { return new ("OverlayLayoutCmd") OverlayCmd(layout, desc); }
+extern "C" IOverlayCmd* CreateOverlayLayoutCmd(ILayout* layout, ValueNode* desc) { return new ("OverlayLayoutCmd") OverlayCmd(layout, desc); }
 
 extern "C" {
 

@@ -27,12 +27,6 @@
 #include "game/v2.h"
 #include "game/simplearray.h"
 
-class PopupDrawer {
-public:
-    virtual ~PopupDrawer(void);  // 0x08 (an OverlayCmd: slot 0 is __dt__10OverlayCmd)
-    virtual void Draw(void);  // 0x0C
-};
-
 typedef void (*PopupDrawFn)(const char* arg, const char* text);
 
 namespace {
@@ -50,7 +44,7 @@ struct PopupDef {
     const char* text;     // offset 0x4
     const char* arg;      // offset 0x8
     ILayout* layout;      // offset 0xC
-    PopupDrawer* drawer;  // offset 0x10
+    IOverlayCmd* drawer;  // offset 0x10
     s32 tex;              // offset 0x14
     PopupDrawFn draw;     // offset 0x18
 };
@@ -318,7 +312,7 @@ int HandlePopupInput(int key) {
     return 0;
 }
 
-void QueuePopup(const char* arg, const char* text, PopupDrawFn draw, PopupDrawer* drawer) {
+void QueuePopup(const char* arg, const char* text, PopupDrawFn draw, IOverlayCmd* drawer) {
     PopupDef* d = &gQueuedPopups.data[gQueuedPopups.count++];
     d->draw = draw;
     d->drawer = drawer;

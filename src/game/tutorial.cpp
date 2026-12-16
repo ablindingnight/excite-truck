@@ -175,7 +175,7 @@ void PlaceCarOnGround(TCar* placement, TVec2* pos, TVec2* dir);
 extern TCar* gCarBodies[];  // race cars
 
 extern "C" {
-void QueuePopup(const char* title, const char* msg, void (*cb)(const char*, const char*), void* arg);
+void QueuePopup(const char* title, const char* msg, void (*cb)(const char*, const char*), IOverlayCmd* drawer);
 int GetRacerCount(void);
 int IsCarInBound(TCar* car, TPath* path);
 void StartReturnToCarCam(int a);
@@ -186,7 +186,7 @@ TPath* ParseBoundPoints(ValueNode* node);
 }  // extern "C"
 extern "C" {
 void DrawLightWall(void* pts, int n, u32 color, s32 tex, int a);
-ILayout* CreateOverlayLayoutCmd(ILayout* layout, ValueNode* desc);
+IOverlayCmd* CreateOverlayLayoutCmd(ILayout* layout, ValueNode* desc);
 }
 
 void GetTipsCamera(ValMatrix* cam, f32* fov);
@@ -195,7 +195,7 @@ extern "C" void SetSavedCameraPose(ValMatrix* pose, int view_index, f32 fov);
 // A help page: its text and its optional overlay layout.
 struct HelpPage {
     const char* desc;  // offset 0x0
-    ILayout* lyt;       // offset 0x4
+    IOverlayCmd* lyt;   // offset 0x4
 };
 
 // A token to collect: a point (coin) or a line to cross.

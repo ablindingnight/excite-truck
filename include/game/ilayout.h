@@ -37,4 +37,11 @@ public:
     virtual void Save(void) = 0;
 };
 
+// A group of drawing commands for a layout (ovlayout.cpp's OverlayCmd). Name unproven.
+class IOverlayCmd {
+public:
+    virtual ~IOverlayCmd(void) {}
+    virtual void Draw(void) = 0;
+};
+
 #endif
