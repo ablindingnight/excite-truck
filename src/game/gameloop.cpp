@@ -467,7 +467,6 @@ void gameloop_end(RaceSetup* setup) {
 }
 
 void gameloop_postrace(RaceStandings* res) {
-    RaceResultEntry* entry;
     int i;
     StartPostRacePhysics(1);
     FinalizeRaceResults();
@@ -479,8 +478,8 @@ void gameloop_postrace(RaceStandings* res) {
         }
         res->races = gConsecutiveRaces;
         DebugPrint("gameloop_postrace: Player ran %i consecutive races.", gConsecutiveRaces);
-        for (i = 0, entry = (RaceResultEntry*)res; i < res->count; i++, entry++) {
-            entry->value = GetCarInfo(i)->setup.driver;
+        for (i = 0; i < res->count; i++) {
+            res->entries[i].driver = GetCarInfo(i)->setup.driver;
         }
     }
 }
@@ -762,7 +761,6 @@ int IsPlayerSnoozing(void) {
     return 0;
 }
 
-
 void game_loop(void) {
     ViewCam* view_cam;
     int i;
@@ -893,7 +891,7 @@ void RunRace(RaceSetup* setup, GameListener* listener) {
             if (listener) {
                 listener->End(&result);
             }
-            if (result.finished && !result.aborted) {
+            if (result.leader_done && !result.aborted) {
                 SubmitAwards();
                 AchievementsCommitRace();
             } else {

@@ -7,6 +7,8 @@
 // Talks to: deity, amaster, betarace, world, physics.
 #include <string.h>
 #include "game/common.h"
+#include "game/gamelistener.h"
+#include "game/racesetup.h"
 #include "game/carinfo.h"
 #include "game/recordmgr.h"
 #include "game/physics.h"
@@ -31,7 +33,6 @@ void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 void operator delete(void* p);
 void operator delete[](void* p);
-
 
 // A car's race result (0x1C).
 struct RaceResult {
@@ -122,45 +123,10 @@ struct CarLapTable {
     s32 n;                 // offset 0x20
 };
 
-// A race entry (0x78), copied from the race setup.
-// The part of an entry that describes the driver; copied as a unit (offsets below are within RaceEntry).
-struct RaceDriver {
-    RaceDriver(void) {}
-    char name[0x40]; // offset 0x4
-    char tag[0x20];  // offset 0x44
-    s32 x64;         // offset 0x64
-    s32 x68;         // offset 0x68
-    s32 x6C;         // offset 0x6C
-    u8 player_slot_flags;          // offset 0x70
-    s32 x74;         // offset 0x74
-};
-
-struct RaceEntry {
-    s32 type;          // offset 0x0
-    RaceDriver driver; // offset 0x4
-};
-
-// A view of racesetup.h's RaceSetup (its CarDefs read as RaceEntry, whose driver block copies as one unit;
-// reading the real RaceSetup changes BeginRaceResults). Own name for the port (ODR).
-struct RecordSetup {
-    u8 pad0[0x20];
-    RaceEntry e[8];  // offset 0x20
-    s32 n;           // offset 0x3E0
-    RaceOpts opts;   // offset 0x3E4
-};
-
 struct Lap2 {
     f32 a;  // offset 0x0
     f32 b;  // offset 0x4
 };
-
-struct RaceEntries {
-    s32 Count(void) { return n; }
-    RaceEntry e[8];      // offset 0x0
-    s32 n;               // offset 0x3C0
-    u8 pad3C4[0x4];
-};
-
 
 class RecordMgr {
 public:
@@ -181,12 +147,11 @@ f32 gRecordTimeScale;  // time scale
 u8 gRaceResultsLocked;
 u8 gRaceResultsActive;
 Lap2 gRaceBestLaps[8];
-RaceEntries gRaceEntries;
+RaceCars gRaceEntries;
 // Sorted entry indices; separate owner inferred from actual pooled address operation.
 static s32 sRaceOrder[8];
 // Four 16-byte race scratch slots; name/ownership provisional from reset use.
 static u8 sRaceScratch[4][0x10];
-
 
 struct Leaders {
     s32 n;
@@ -209,7 +174,7 @@ void CalculateRaceBonuses(void* p) {
     int i;
     l.best = -1;
     l.n = 0;
-    for (i = 0; i < gRaceEntries.n; i++) {
+    for (i = 0; i < gRaceEntries.count; i++) {
         RaceResult* r = &gRaceResults->r[i];
         if (IsRaceResultFinished(r) && r->points >= l.best) {
             if (r->points > l.best) {
@@ -219,7 +184,7 @@ void CalculateRaceBonuses(void* p) {
             l.best = r->points;
         }
     }
-    for (i = 0; i < gRaceEntries.n; i++) {
+    for (i = 0; i < gRaceEntries.count; i++) {
         RaceResult* r = &gRaceResults->r[i];
         if (IsRaceResultFinished(r)) {
             r->x10 = fn_801AE610(p, r->place);
@@ -236,16 +201,16 @@ void CalculateRaceBonuses(void* p) {
     }
 }
 
-int GetEntryPlayerIndex(RaceEntry* entry) { return entry->driver.player_slot_flags & 3; }
+int GetEntryPlayerIndex(CarDef* entry) { return entry->flags & 3; }
 
 RaceResult* GetFinishedRaceResult(int i);
 
 void CheckAndApplyBonus(int mode) {
-    int ok = mode == 2 && gRaceEntries.n > 10;
+    int ok = mode == 2 && gRaceEntries.count > 10;
     if (ok) {
         int best = 0;
-        for (int i = 0; i < gRaceEntries.n; i++) {
-            RaceEntry* e = &gRaceEntries.e[i];
+        for (int i = 0; i < gRaceEntries.count; i++) {
+            CarDef* e = &gRaceEntries.defs[i];
             if (e->type == kCarPlayer && GetEntryPlayerIndex(e) == 0) {
                 RaceResult* r = GetFinishedRaceResult(i);
                 if (r) {
@@ -354,12 +319,12 @@ int CompareBestLapOrder(const void* pa, const void* pb) {
 
 void DistributeLeftoverPoints(void) {
     int left = gRecordTotalLaps;
-    for (int i = 0; i < gRaceEntries.n; i++) {
+    for (int i = 0; i < gRaceEntries.count; i++) {
         left -= gRaceResults->r[i].points;
     }
     int share = left / 3;
     int rest = left % 3;
-    for (int i = 0; i < gRaceEntries.n; i++) {
+    for (int i = 0; i < gRaceEntries.count; i++) {
         RaceResult* r = &gRaceResults->r[i];
         s16 place = r->place;
         if (place < 4) {
@@ -393,29 +358,28 @@ void ResetRecordManagers(void) {
     gRecordTotalLaps = GetTotalLaps();
 }
 
-RecordMgr* CreateRecordManager(RecordSetup* s);
+RecordMgr* CreateRecordManager(RaceSetup* s);
 
-void BeginRaceResults(const RecordSetup* setup) {
+void BeginRaceResults(const RaceSetup* setup) {
     int i;
     gRaceResultsActive = 1;
     gCarLapTable = new ("CarLapTable") CarLapTable;
     gRaceResults = new ("RaceResultTable") RaceResultTable;
-    gRecordManager = CreateRecordManager((RecordSetup*)setup);
-    gRaceEntries.n = 0;
-    for (i = 0; i < setup->n; i++) {
-        s32 type = setup->e[i].type;
+    gRecordManager = CreateRecordManager((RaceSetup*)setup);
+    gRaceEntries.count = 0;
+    for (i = 0; i < setup->cars.count; i++) {
+        s32 type = setup->cars.defs[i].type;
         if (!CarTypeIsReal(type, &setup->opts)) {
             break;
         }
-        gRaceEntries.e[i].type = setup->e[i].type;
-        gRaceEntries.e[i].driver = setup->e[i].driver;
+        gRaceEntries.defs[i] = setup->cars.defs[i];
         sRaceOrder[i] = i;
-        gRaceEntries.n++;
+        gRaceEntries.count++;
         if (IsHumanDriverType(type)) {
             gCarLapTable->CreateLapTable(i);
         }
     }
-    for (int i = 0; i < gRaceEntries.n; i++) {
+    for (int i = 0; i < gRaceEntries.count; i++) {
         gRaceBestLaps[i].a = -1.0f;
         gRaceBestLaps[i].b = 1.0f;
     }
@@ -440,7 +404,7 @@ void EndRaceResults(void) {
 }
 
 void MarkFinishedActiveResults(void) {
-    for (int i = 0; i < gRaceEntries.n; i++) {
+    for (int i = 0; i < gRaceEntries.count; i++) {
         RaceResult* r = &gRaceResults->r[i];
         if (IsRaceResultFinished(r) && GetCarInfo(i)->active) {
             r->flags |= 2;
@@ -466,12 +430,12 @@ void FinalizeRaceResults(void) {
         gRecordManager->Results(gRaceResults->r, gRaceResults->n);
     }
     if (mode == 1) {
-        for (int i = 0; i < gRaceEntries.n; i++) {
+        for (int i = 0; i < gRaceEntries.count; i++) {
             gRaceBestLaps[i].a = GetRaceBestLap(i, &gRaceBestLaps[i].b);
         }
     }
-    qsort(sRaceOrder, gRaceEntries.n, 4, (mode == 1) ? CompareBestLapOrder : CompareRaceResults);
-    for (int i = 0; i < gRaceEntries.n; i++) {
+    qsort(sRaceOrder, gRaceEntries.count, 4, (mode == 1) ? CompareBestLapOrder : CompareRaceResults);
+    for (int i = 0; i < gRaceEntries.count; i++) {
         gRaceResults->r[sRaceOrder[i]].place = i + 1;
     }
     DistributeLeftoverPoints();
@@ -481,7 +445,7 @@ void FinalizeRaceResults(void) {
     }
     CheckAndApplyBonus(mode);
     if (mode == 1) {
-        for (int i = 0; i < gRaceEntries.n; i++) {
+        for (int i = 0; i < gRaceEntries.count; i++) {
             int idx = sRaceOrder[i];
             UpdateQualifyInfo(idx, i, GetRaceEntryBestLap(idx, 0));
         }
@@ -499,42 +463,24 @@ RaceResult* GetFinishedRaceResult(int i) {
     return r;
 }
 
-struct StandingRow {
-    u8 pad0[0x4];
-    s32 place;  // offset 0x4
-    s32 x8;     // offset 0x8
-    u8 padC[0x4];
-    u8 x10;     // offset 0x10
-};
-
-struct Standings {
-    s32 n;     // offset 0x0
-    s32 player_count;    // offset 0x4
-    u8 pad8[0x4];
-    u8 xC;     // offset 0xC
-    u8 leader_done;     // offset 0xD
-    u8 padE[0x2];
-    StandingRow rows[8];  // offset 0x10
-};
-
-void FillRaceStandings(Standings* standings) {
+void FillRaceStandings(RaceStandings* standings) {
     if (FillArenaResults(standings) == 0 && InitializeDeitySnapshot(standings) == 0) {
-        int n = gRaceEntries.n;
-        standings->n = n;
+        int n = gRaceEntries.count;
+        standings->count = n;
         standings->player_count = 0;
-        standings->xC = 0;
+        standings->unkC = 0;
         standings->leader_done = 1;
         for (int i = 0; i < n; i++) {
-            StandingRow* row = &standings->rows[i];
+            RaceResultEntry* row = &standings->entries[i];
             RaceResult* r = GetFinishedRaceResult(i);
             if (r) {
                 row->place = r->place;
-                row->x8 = 0;
-                row->x10 = 0;
+                row->score = 0;
+                row->status = 0;
             } else {
                 row->place = -1;
-                row->x8 = 0;
-                row->x10 = 0;
+                row->score = 0;
+                row->status = 0;
             }
         }
     }
@@ -547,7 +493,7 @@ f32 GetRaceEntryBestLap(int i, f32* b) {
     return gRaceBestLaps[i].a;
 }
 
-RecordMgr* CreateRecordManager(RecordSetup* s) { return new ("RecordMgr") RecordMgr(-1); }
+RecordMgr* CreateRecordManager(RaceSetup* s) { return new ("RecordMgr") RecordMgr(-1); }
 
 void DeleteRecordManager(RecordMgr* manager) { delete manager; }
 
