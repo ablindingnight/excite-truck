@@ -125,14 +125,11 @@ void LoadDashFonts(const char* name);
 void LoadDashboardAssets(void);
 void CreateDashSoundPlayer(void);
 }  // extern "C"
-void InitOverlays(void);
-void ShutdownOverlays(void);
 extern "C" {
 void FreeDashHelper(void);
 void DeleteDashSoundPlayer(void);
 void FreeDashText(void);
 }  // extern "C"
-void ResetOverlays(void);
 extern "C" {
 void ClearDashDrawing(void);
 f32 GetWorldTime(void);

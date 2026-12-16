@@ -12,4 +12,11 @@ static inline f32 SinePulse(s32 frame, int period) {
     return 0.5f + 0.5f * s;
 }
 
+void DrawLapTitleOverlay(int player);
+void DrawOutOfTimeOverlay(void);
+void DrawOverheatOverlay(int player);
+void InitOverlays(void);
+void ResetOverlays(void);
+void ShutdownOverlays(void);
+
 #endif

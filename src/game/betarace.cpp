@@ -1727,14 +1727,12 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
     }
 }
 
-void DrawOutOfTimeOverlay(void);
 
 
 extern "C" {
 int GetTotalLaps(void);
 int DrawBoostGauge(int view);
 }  // extern "C"
-void DrawLapTitleOverlay(int);
 extern ILayout* gBetaLayout;
 extern ILayout* gBetaLayout2Player;
 
