@@ -1034,28 +1034,18 @@ struct StuntCIter {
     StuntCIter(StuntQueue* queue, int reverse) {
         list = queue;
         if (!reverse) {
-            cur = queue->head;
-            if (cur) {
-                next = cur->next;
-                prev = cur->prev;
-            } else {
-                prev = 0;
-                next = 0;
-            }
+            Set(queue->head);
         } else {
-            cur = queue->tail;
-            if (cur) {
-                next = cur->next;
-                prev = cur->prev;
-            } else {
-                prev = 0;
-                next = 0;
-            }
+            Set(queue->tail);
         }
     }
     StuntEvent* operator->(void) { return cur; }
     int Next(void) {
-        cur = next;
+        Set(next);
+        return cur != 0;
+    }
+    void Set(StuntEvent* event) {
+        cur = event;
         if (cur) {
             next = cur->next;
             prev = cur->prev;
@@ -1063,7 +1053,6 @@ struct StuntCIter {
             prev = 0;
             next = 0;
         }
-        return cur != 0;
     }
     StuntEvent* Valid(void) { return cur; }
 
