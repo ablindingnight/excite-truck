@@ -506,7 +506,7 @@ AIDriver::~AIDriver(void) {
     gLiveAiDriverCount--;
 }
 
-void AIDriver::Init(CarBody* car, BodyDesc* desc) {
+void AIDriver::Init(CarBody* car, CarDesc* desc) {
     body = car;
     nextStep = 2;
     connected = 0;

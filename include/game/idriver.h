@@ -10,12 +10,12 @@
 
 struct RVec3;
 class CarBody;
-struct BodyDesc;
+struct CarDesc;
 
 class IDriver {
 public:
     virtual ~IDriver(void);
-    virtual void Init(CarBody* car, BodyDesc* desc) = 0;
+    virtual void Init(CarBody* car, CarDesc* desc) = 0;
     virtual void SetCar(CarBody* car);
     virtual u32 Flags(void);
     virtual int GetPacketSize(const u8* packet);

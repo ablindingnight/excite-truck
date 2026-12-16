@@ -171,7 +171,7 @@ class HybridDriver : public IDriver {
 public:
     HybridDriver(IDriver* ai_driver, PlayerDriver* player_driver);
     virtual ~HybridDriver(void);
-    virtual void Init(CarBody* car, BodyDesc* desc);
+    virtual void Init(CarBody* car, CarDesc* desc);
     virtual void SetCar(CarBody* car);
     virtual u32 Flags(void);
     virtual int GetPacketSize(const u8* packet);
@@ -214,7 +214,7 @@ public:
     PlayerDriver(void);
     virtual ~PlayerDriver(void);
     virtual u32 Flags(void);
-    virtual void Init(CarBody* car, BodyDesc* desc);
+    virtual void Init(CarBody* car, CarDesc* desc);
     virtual void SetCar(CarBody* car);
     virtual void Connect(void);
     virtual void Stop(void);
@@ -413,13 +413,13 @@ Recorder::~Recorder(void) {}
 
 extern "C" {
 
-void HybridDriver::Init(CarBody* car, BodyDesc* desc) {
+void HybridDriver::Init(CarBody* car, CarDesc* desc) {
     pad = car->ident.player_slot_flags & 3;
     Recorder* recorder = new ("repl_di") Recorder(pad);
     rec = recorder;
     player->input = recorder;
-    f25 = ((CarDesc*)desc)->block.mode == 0;
-    f26 = ((CarDesc*)desc)->block.mode != 0;
+    f25 = desc->block.mode == 0;
+    f26 = desc->block.mode != 0;
     body = car;
     index = car->index;
     deity = GetDeityCarByIndex(index);
@@ -880,7 +880,7 @@ void PlayerDriver::Stop(void) {
     padIndex = -1;
 }
 
-void PlayerDriver::Init(CarBody* car, BodyDesc* desc) {
+void PlayerDriver::Init(CarBody* car, CarDesc* desc) {
     body = car;
     index = car->index;
     Connect();

@@ -72,7 +72,7 @@ struct AICarInfo {
 class NullDriver : public IDriver {
 public:
     virtual ~NullDriver(void);
-    virtual void Init(CarBody* car, BodyDesc* desc) {}
+    virtual void Init(CarBody* car, CarDesc* desc) {}
     virtual void Connect(void) {}
     virtual void Stop(void) {}
 };
@@ -81,7 +81,7 @@ class ParkDriver : public IDriver {
 public:
     ParkDriver(bool f) { flag = f; }
     virtual ~ParkDriver(void);
-    virtual void Init(CarBody* car, BodyDesc* desc) { SetCar(car); }
+    virtual void Init(CarBody* car, CarDesc* desc) { SetCar(car); }
     virtual void SetCar(CarBody* c) { car = c; }
     virtual void Connect(void) {
         SetCarBrake(car, 1.0f);

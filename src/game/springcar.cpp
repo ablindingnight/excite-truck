@@ -50,7 +50,7 @@ void SpringCar::Init(BodyDesc* desc) {
     f2708 = 0;
     dead = 0;
     lost = 0;
-    ctl->Init(this, desc);
+    ctl->Init(this, (CarDesc*)desc);
     ctl->Connect();
     lift.Reset();
     lifting = 0;

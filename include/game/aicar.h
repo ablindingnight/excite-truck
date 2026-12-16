@@ -57,7 +57,7 @@ class AIDriver : public IDriver {
 public:
     AIDriver(void);
     virtual ~AIDriver(void);
-    virtual void Init(CarBody* car, BodyDesc* desc);
+    virtual void Init(CarBody* car, CarDesc* desc);
     virtual u32 Flags(void);
     virtual void Connect(void);
     virtual void Stop(void);
