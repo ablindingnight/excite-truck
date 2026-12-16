@@ -103,7 +103,7 @@ inline void RotateBoneVector(RVec3* out, const RVec3* in, const ValMatrix* m) {
 // Carries a model vertex from its rest pose to the bone's world pose: out = inverse(rest) * world. Name unproven.
 static inline void MakeSkinPose(ValMatrix* out, ValMatrix world, const ValMatrix& rest) {
     Mtx33 l = rest.rot;
-    TransposeMat3(&l);
+    l.Transpose();
     Mat3Mul(&out->rot, &world.rot, &l);
     RVec3 tmp;
     RotateBoneVector(&tmp, &rest.pos, out);

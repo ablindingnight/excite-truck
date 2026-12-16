@@ -1473,19 +1473,6 @@ void AddInterludeCameraEvent(void) {
     SetInterludeTextInput(0);
 }
 
-void TransposeMat3(Mat3* m) {
-    f32 s;
-    s = m->x.y;
-    m->x.y = m->y.x;
-    m->y.x = s;
-    s = m->x.z;
-    m->x.z = m->z.x;
-    m->z.x = s;
-    s = m->y.z;
-    m->y.z = m->z.y;
-    m->z.y = s;
-}
-
 void CancelInterludeEditorMenu(void) { SetInterludeTextInput(0); }
 
 void AddInterludeFadeEvent(void) {

@@ -19,8 +19,6 @@
 
 #include "game/dot.h"
 
-extern "C" void TransposeMat3(Mat3* m);  // in place (interlude.cpp)
-
 inline void Mat3RotX(Mat3* m, f32 a) { m->SetRotX(a); }
 
 inline void Mat3RotY(Mat3* m, f32 a) { m->SetRotY(a); }
@@ -66,7 +64,7 @@ inline void Mat3Mul(Mat3* o, const Mat3* ma, const Mat3* mb) {
 // out = a times the inverse of the rotation b (its transpose). Name unproven.
 inline void Mat3MulInv(Mat3* out, const Mat3* a, const Mat3* b) {
     Mat3 t = *b;
-    TransposeMat3(&t);
+    t.Transpose();
     Mat3Mul(out, a, &t);
 }
 
