@@ -173,7 +173,6 @@ void EndStripDraw(void);
 void EndTexturedDraw(void);
 int IsMListPieceVisible(void* ctx, s32 id);
 void AddMListObject(void* scene, TrackInst* inst);
-void* GetImageRefName(void* model);
 
 }
 

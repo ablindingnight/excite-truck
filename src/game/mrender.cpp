@@ -8,6 +8,7 @@
 #include "game/vidsetup.h"
 #include "game/matrixutil.h"
 #include "game/common.h"
+#include "game/modelinfo.h"
 
 #include "game/options.h"
 #include "game/tristrip.h"
@@ -680,17 +681,7 @@ void DrawLetterboxBars(int bars) {
     gIgnoreScreenScale = 0;
 }
 
-struct ImageData {
-    u8 pad[4];
-    u8** data;  // offset 0x4
-};
-
-struct ImageRef {
-    u8 pad[8];
-    ImageData* img;  // offset 0x8
-};
-
-u8* GetImageRefName(ImageRef* image_ref) { return *image_ref->img->data + 4; }
+char* GetImageRefName(const MElem* elem) { return elem->list->surfs[0]->name; }
 
 s32 GetViewportHeight(void) { return gViewportHeight; }
 

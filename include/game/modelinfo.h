@@ -4,10 +4,41 @@
 // elements, surface lists, extras, bounding sphere and box. One declaration for every unit (port ODR work,
 // 2026-11-16; carmodel/waterpool radius+center and chunks count/texs were views). Names unproven.
 #include "game/common.h"
+#include "game/surf.h"
 #include "game/valvec3.h"
 
-struct MElem;
-struct MSurfList;
+struct TexNode;
+
+// Indexed models store the triangle count where an NDL2 surface stores its vertex pointer.
+struct IndexedSurface {
+    u32 magic;
+    u8 pad4[0x1C];
+    s32 ntris;  // offset 0x20
+};
+
+union MPrim {
+    Surf surface;           // NDL2
+    IndexedSurface indexed; // SIND
+};
+
+struct MSurf {
+    u32 type;           // offset 0x0
+    char name[16];      // offset 0x4
+    TexNode* tex[1];    // offset 0x14 (one per instance)
+};
+
+struct MSurfList {
+    s32 n;           // offset 0x0
+    MSurf** surfs;   // offset 0x4
+};
+
+struct MElem {
+    s32 bit;          // offset 0x0
+    u32 flags;        // offset 0x4
+    MSurfList* list;  // offset 0x8
+    MPrim* prim;      // offset 0xC
+};
+
 struct MExtra;
 
 struct ModelInfo {
@@ -23,5 +54,7 @@ struct ModelInfo {
     f32 box[6];           // offset 0x2C
     u32 pad44;
 };
+
+extern "C" char* GetImageRefName(const MElem* elem);
 
 #endif

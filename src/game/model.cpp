@@ -34,13 +34,6 @@ struct MSphere {
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 
-struct MPrim {
-    u8 pad[0x18];
-    f32 size;  // offset 0x18
-};
-
-struct TexNode;
-
 // One render request: a prim queued on a texture node (0x14).
 struct RNode {
     MPrim* prim;   // offset 0x0
@@ -57,24 +50,6 @@ struct TexNode {
     s16 prio;      // offset 0x6
     RNode* list;   // offset 0x8
     s32 key;       // offset 0xC
-};
-
-struct MSurf {
-    u32 type;           // offset 0x0
-    char name[16];      // offset 0x4
-    TexNode* tex[1];    // offset 0x14 (one per instance)
-};
-
-struct MSurfList {
-    s32 n;           // offset 0x0
-    MSurf** surfs;   // offset 0x4
-};
-
-struct MElem {
-    s32 bit;          // offset 0x0
-    u32 flags;        // offset 0x4
-    MSurfList* list;  // offset 0x8
-    MPrim* prim;      // offset 0xC
 };
 
 struct MExtra {
@@ -143,8 +118,8 @@ int HasTextureZHint(s32 id);
 s32 GetTexturePriority(s32 id);
 s32 GetTexturePriority2(s32 id);
 void NoteTextureDrawSize(s32 id, f32 dist, f32 scale);
-void DrawSurfWithState(MPrim* p);
-void FixupSurf(MPrim* p, u32 base, const char* name);
+void DrawSurfWithState(Surf* p);
+void FixupSurf(Surf* p, u32 base, const char* name);
 void drFreeSurface(MPrim* p);
 void drBuildSurfaceDisplayList(MPrim* p);
 void SetShadowExtrusion(f32 f);
@@ -291,7 +266,7 @@ void DrawTexNodeList(TexNode* texture_node) {
                 ApplyBoneCmd(n->mat);
             }
             SetModelClip(n->clip);
-            DrawSurfWithState(n->prim);
+            DrawSurfWithState(&n->prim->surface);
         }
         EndTexturedDraw();
         texture_node->list = 0;
@@ -326,7 +301,7 @@ static inline void DrawElemSurfs(MElem* elem, int inst, u32 mtx, u32 mat, u8 cl,
         if (IsQueued(sl->surfs[j]->type)) {
             TexNode* texture_node = sl->surfs[j]->tex[inst];
             SetupRenderNode(elem, texture_node, mtx, mat, cl);
-            NoteTextureDrawSize(texture_node->tex, dist, fn_802C57B0(elem->prim)->size);
+            NoteTextureDrawSize(texture_node->tex, dist, fn_802C57B0(elem->prim)->surface.size);
         }
     }
 }
@@ -643,7 +618,7 @@ void mrModelFixup(ModelInfo* info, const char* name) {
         SwapWord(&elem->list);
         SwapWord(&elem->prim);
         Relocate(elem->prim, base);
-        FixupSurf(elem->prim, base, name);
+        FixupSurf(&elem->prim->surface, base, name);
         Relocate(elem->list, base);
     }
     Relocate(info->extras, base);
@@ -928,7 +903,7 @@ void DrawModelWithTexture(s32 i, const ValMatrix* frame, s32 tex) {
             BeginTexturedDrawWithMatrix(tex, frame);
             SetModelClip(clip);
             for (int e = 0; e < info->nElems; e++) {
-                DrawSurfWithState(info->elems[e].prim);
+                DrawSurfWithState(&info->elems[e].prim->surface);
             }
             EndTexturedDraw();
         }
@@ -1030,7 +1005,7 @@ void DrawModelShadowVolume(s32 i, const ValMatrix* frame, u32 mask, f32 t) {
         ModelInfo* info = GetModelInfo(i);
         for (int e = 0; e < info->nElems; e++) {
             if (mask & (1 << info->elems[e].bit)) {
-                DrawSurfWithState(info->elems[e].prim);
+                DrawSurfWithState(&info->elems[e].prim->surface);
             }
         }
     }

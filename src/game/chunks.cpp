@@ -176,7 +176,6 @@ struct TexRemap {
 extern "C" {
 ModelInfo* LoadModelInfo(const char* model);
 void ReleaseModelInfo(ModelInfo* model);
-const char* GetImageRefName(const u8* tex);
 void AddModelRemaps(TexRemap* r, int count);
 void BeginProfileZone(const char* a, const char* b);
 void EndProfileZone(void);
@@ -323,7 +322,7 @@ void RemapModelTexture(const char* model, int id, const char* tex) {
     SafeStrCopy(remap.newName, tex, 16);
     remap.id = id;
     for (int i = 0; i < info->nElems; i++) {
-        SafeStrCopy(remap.name, GetImageRefName((u8*)info->elems + i * 0x10), 16);
+        SafeStrCopy(remap.name, GetImageRefName(&info->elems[i]), 16);
         AddModelRemaps(&remap, 1);
     }
     ReleaseModelInfo(info);

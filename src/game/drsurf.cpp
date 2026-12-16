@@ -16,6 +16,7 @@
 #include "game/vecmul.h"
 #include "game/moduletag.h"
 #include "game/surf.h"
+#include "game/modelinfo.h"
 #include "game/texstate.h"
 #include <revolution/GX/GXAttr.h>
 #include <revolution/GX/GXDisplayList.h>
@@ -1192,9 +1193,9 @@ void FixupSurf(Surf* s, u32 base, const char* name) {
     }
 }
 
-void drFreeSurface(void*) {}
+void drFreeSurface(MPrim*) {}
 
-void drBuildSurfaceDisplayList(void*) {}
+void drBuildSurfaceDisplayList(MPrim*) {}
 
 void SetShadowExtrusion(f32 x) { gShadowExtrusion = x; }
 
