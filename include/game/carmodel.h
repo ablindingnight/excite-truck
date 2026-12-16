@@ -10,6 +10,7 @@
 struct Racer;
 struct CarDef;
 struct Joint;
+struct WheelMod;
 struct CarDrawState;
 struct CarLayout;
 struct AnimSlot;
@@ -111,7 +112,7 @@ public:
     u32 xrayMask;           // offset 0x49C
     ValMatrix scaled;           // offset 0x4A0
     f32 scale;              // offset 0x4D0
-    void* wheels[4];        // offset 0x4D4
+    WheelMod* wheels[4];        // offset 0x4D4
 };
 
 class PlayerCarModel : public CarModel {

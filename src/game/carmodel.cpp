@@ -5,6 +5,7 @@
 // car last. Names are guesses apart from the strings.
 // DrawCarModels draws all eight.
 // Talks to: animobj (base), wheelmod, drivmod, model, mrender, world, stuntpart.
+#include "game/wheelmod.h"
 #include "game/mem.h"
 #include <revolution/MTX/vec.h>
 #include <stdio.h>
@@ -73,13 +74,10 @@ int ViewShowsDashboard(s32 a);
 int GetGroundAt(void* a, Vec* p, Vec* n, s32* c);
 void InitializeCarInfo(s32 index, int a, CarDef* d);
 void SetCarDrawState(int idx, CarDrawState* draw);  // carinfo.cpp
-void* CreateWheelMod(const char* cls, s32 index, int i);
-void DeleteWheelMod(void* w);
 void PoseWheelFromState(void* w, CarDrawWheel* s, const ValMatrix* f, f32 scale);
 void DrawSpinningWheel(void* w, f32 spin, int mine);
 void UpdateWheelSpin(void* w, f32 spin);
 void DrawWheelShadowLod(void* w, f32 a, f32 b);
-f32 GetTireRadius(void* w);
 void* CreateDriverModel(const char* name, s32 model, s32 inst);
 void FreeDriverModel(void* p);
 void DrawDriverModel(void* p, CarDrawState* c, int a);

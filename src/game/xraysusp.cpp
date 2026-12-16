@@ -4,6 +4,7 @@
 // mounts are aimed at the wheel, the shock and shaft follow, and the spring is stretched between its
 // ends. Names are guesses apart from the strings.
 // Talks to: joint, model, carmodel.
+#include "game/wheelmod.h"
 #include "game/joint.h"
 #include "game/dot.h"
 #include "game/mem.h"
@@ -27,7 +28,6 @@ struct Joint;
 
 extern "C" {
 int mrCreateBoneVectorCommand(int start, const ValVec3* bone_vectors, int n);
-f32 GetTireRadius(void* w);
 }  // extern "C"
 
 #include "game/mat3_inl.h"
@@ -190,12 +190,9 @@ void DrawXraySuspensionSide(XraySide* suspension_side, const ValMatrix* root, co
 
 }  // extern "C"
 
-struct XrayWheel {
-    u8 pad0[0x18];
-    ValMatrix mtx;  // offset 0x18
-};
 
-extern "C" void DrawXraySusp(XraySusp* x, const CarDrawState* car, void* const* wheels) {
+
+extern "C" void DrawXraySusp(XraySusp* x, const CarDrawState* car, WheelMod* const* wheels) {
     XrayContext*& ctx = x->ctx;
     f32 back = car->wheels[1].pos.z - In(55.0f);
     ValMatrix m = car->pose;
@@ -215,6 +212,6 @@ extern "C" void DrawXraySusp(XraySusp* x, const CarDrawState* car, void* const* 
     ends[1].y = 0.0f;
     ends[1].z = 0.0f;
     DrawModelMasked(ctx->model, &m, mrCreateBoneVectorCommand(1, ends, 2), -1);
-    DrawXraySuspensionSide(&ctx->sides[0], &left, &((XrayWheel*)wheels[0])->mtx);
-    DrawXraySuspensionSide(&ctx->sides[1], &right, &((XrayWheel*)wheels[1])->mtx);
+    DrawXraySuspensionSide(&ctx->sides[0], &left, &wheels[0]->mtx);
+    DrawXraySuspensionSide(&ctx->sides[1], &right, &wheels[1]->mtx);
 }

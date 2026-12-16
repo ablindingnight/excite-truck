@@ -4,6 +4,7 @@
 // state, LOD/shadow drawing, and an animation object that draws an attached car wheel. Names are
 // guesses apart from the strings.
 // Talks to: carmodel, model, res, world, ground.
+#include "game/wheelmod.h"
 #include "game/mrender.h"
 #include "game/mem.h"
 #include <stdio.h>
@@ -71,20 +72,7 @@ struct WheelClass {
 };
 
 // The wheel model this unit builds and draws (0x4C, alloc tag "wheel"); class name unproven. Was named Wheel, the name of wheel.cpp's 0x1FC physics wheel.
-struct WheelMod {
-    WheelMod(const char* cls, s32 car, s32 index);
-    WheelMod(const char* cls);
-    ~WheelMod(void);
 
-    WheelClass* cls;  // offset 0x0
-    u32 state;        // offset 0x4: 3 = hidden, 0x10 = fast
-    s32 car;          // offset 0x8
-    s32 index;        // offset 0xC
-    s32 side;         // offset 0x10: 0 left, 1 right
-    u8 detached;      // offset 0x14
-    ValMatrix mtx;    // offset 0x18
-    f32 spin;         // offset 0x48
-};
 
 WheelClass* gWheelClasses;  // class table
 s32 gWheelClassCount;          // classes loaded
@@ -103,7 +91,6 @@ int GetWheelLODFromDistance(WheelMod* w, const ValVec3* pos);
 void RotateWheelForSpin(WheelMod* w, int lod, f32 spin);
 s32 GetWheelSlotIndex(s32 car, s32 index);
 u32 CreateModelMaskFromState(u32 state);
-f32 GetTireRadius(WheelMod* w);
 void DrawWheelModel(WheelMod* wheel, const ValMatrix* wheel_frame);
 void DrawWheelGroundShadow(WheelMod* wheel, const ValMatrix* wheel_frame, s16 hint);
 WheelMod* GetWheelMod(s32 car, s32 index);
@@ -129,7 +116,7 @@ void UnloadWheelMod(WheelMod* w) { w->~WheelMod(); }
 s32 GetWheelModSize(void) { return sizeof(WheelMod); }
 
 // A detached wheel built in 'mem'.
-WheelMod* CreateWheelModIn(const char* cls, WheelMod* mem) {
+WheelMod* CreateWheelModIn(const char* cls, void* mem) {
     return new (mem) WheelMod(cls);
 }
 
@@ -556,7 +543,6 @@ u32 CreateModelMaskFromState(u32 state) {
 #include "game/animobj.h"
 
 
-#include "game/wheelmod.h"
 
 WheelAnim::WheelAnim(const char* name) {
     Bind(name);

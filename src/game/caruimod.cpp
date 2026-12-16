@@ -59,12 +59,8 @@ static f32 FarClip(void) { return 2250.0f; }
 extern "C" {
 void* LoadCarMesh(const char* name);
 void ReleaseCarMesh(void* p);
-void UnloadWheelMod(WheelMod* w);
-int GetWheelModSize(void);
-WheelMod* CreateWheelModIn(const char* cls, WheelMod* buf);
 void DrawWheelModel(WheelMod* w, const ValMatrix* f);
 void DrawWheelShadow(WheelMod* w, const ValMatrix* f, f32 a);
-f32 GetTireRadius(WheelMod* w);
 s32 mrCreateBoneVectorCommand(int a, Vec* p, s32 n);
 s32 mrCreateBoneVectorWordCommand(int a, Vec* p, s32 n, int b, s32* c, int d);
 }
@@ -114,8 +110,8 @@ public:
     s32 shadow;        // offset 0x14
     WheelMod* fwheels;    // offset 0x18
     WheelMod* rwheels;    // offset 0x1C
-    WheelMod* fwheelBuf;  // offset 0x20
-    WheelMod* rwheelBuf;  // offset 0x24
+    void* fwheelBuf;  // offset 0x20
+    void* rwheelBuf;  // offset 0x24
     s32 efx;           // offset 0x28
     s32 facingPos;     // offset 0x2C
     s32 facingNeg;     // offset 0x30
@@ -171,8 +167,8 @@ CarUIModel::CarUIModel(void) {
     start = GetElapsedSeconds();
     animSet = 0;
     anim = 0;
-    fwheelBuf = (WheelMod*)MemAlloc("fwheelbuf", GetWheelModSize());
-    rwheelBuf = (WheelMod*)MemAlloc("rwheelbuf", GetWheelModSize());
+    fwheelBuf = MemAlloc("fwheelbuf", GetWheelModSize());
+    rwheelBuf = MemAlloc("rwheelbuf", GetWheelModSize());
 }
 
 CarUIModel::~CarUIModel(void) {
@@ -392,8 +388,6 @@ AsyncResourceSet* CreateAsyncResourceSet(s32 size, const char* name);
 int RestartAsyncResourceSet(AsyncResourceSet* s, const char* name);
 void DeleteAsyncResourceSet(AsyncResourceSet* s);
 
-void InitWheelMods(void);
-void FreeWheelMods(void);
 void CalculateBillboardFrame(ValMatrix* billboard_frame);
 void LoadEnvironmentMaps(int a);
 void FreeEnvMaps(void);
