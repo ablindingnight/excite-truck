@@ -327,20 +327,7 @@ int DrawAchievementTrophyView(AchView* av) {
     } else {
         ctl = new ("trophycontroller") TrophyController(&view, TrophyRow(av));
     }
-    s32 level = av->level;
-    s32 cat = av->q.category;
-    view.levelNum = level;
-    const char* model = AchievementsGetLevelModel(cat, level);
-    if (model) {
-        SafeStrCopy(view.model, model, 50);
-    } else {
-        view.model[0] = 0;
-    }
-    if (level > 0) {
-        SafeSprintf(view.level, 20, "Level %d", level);
-    } else {
-        view.level[0] = 0;
-    }
+    SetTrophy(&view, av->q.category, av->level);
     view.shown = 1;
     char counts[32][5];
     for (int i = 1; i <= 5; i++) {
@@ -378,26 +365,6 @@ void AchViewTick(int x, f32* out, f32 v) {
 
 }  // extern "C"
 
-// Shows the row's current trophy model and level on a view.
-/* Helper name unproven */
-static inline void TrophyViewShow(AchievementTrophyModel* v, AchView* row) {
-    s32 lvl = row->level;
-    s32 cat = row->q.category;
-    v->levelNum = lvl;
-    const char* model = AchievementsGetLevelModel(cat, lvl);
-    if (model) {
-        SafeStrCopy(v->model, model, 50);
-    } else {
-        v->model[0] = 0;
-    }
-    if (lvl > 0) {
-        SafeSprintf(v->level, 20, "Level %d", lvl);
-    } else {
-        v->level[0] = 0;
-    }
-}
-
-
 extern "C" {
 void SetUiAnimFile(const char* name);
 
@@ -412,8 +379,8 @@ int RenderAchievementViewer(AchView* av) {
     back.shown = !av->counting;
     TrophyFace frontFace(&front, av);
     TrophyFace backFace(&back, av);
-    TrophyViewShow(&front, av);
-    TrophyViewShow(&back, av);
+    SetTrophy(&front, av->q.category, av->level);
+    SetTrophy(&back, av->q.category, av->level);
     char toNext[0x20];
     SafeSprintf(toNext, 0x20, "%d %s", av->q.total - av->q.profile, GetLocalizedString("Achievements:UP") + 1);
     s32 iconColor[7];
