@@ -1,6 +1,7 @@
 // Primitive-graphics event handler (0x801B64B4-0x801B664C): replays queued debug-draw events (lines, boxes,
 // text at a projected point, ...) and returns each event's size. Names are guesses apart from the message.
 // The handler is pgfx_handler; the events come from physics. Talks to: event, dbgdraw, mrender, dashhelper.
+#include "game/event.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/dbgdraw.h"
@@ -43,10 +44,11 @@ void DrawCameraFacingTriangle(const ValVec3* p, f32 size, s32 color);
 void TransformWorldToScreen(const ValVec3* world_point, ValVec3* out);
 int IsScreenPointVisible(ValVec3* screen_point, f32 margin);
 void DrawTextWithBackground(int x, int y, const char* text);
-void RegisterEventHandler(int (*handler)(const PGfxEvent*), int kind);
-void EventUnInstallHandler(int (*handler)(const PGfxEvent*));
+void RegisterEventHandler(EventHandler handler, u8 type);
+void EventUnInstallHandler(EventHandler handler);
 
-int pgfx_handler(const PGfxEvent* ev) {
+int pgfx_handler(const void* event_data) {
+    const PGfxEvent* ev = (const PGfxEvent*)event_data;
     switch (ev->type) {
     case 0:
         DrawDebugArrow(&ev->pos, &ev->a.to, ev->a.size, ev->a.color);

@@ -4,6 +4,7 @@
 // object lists with their collision volumes, animated and sound objects, and drawing. Names are
 // guesses apart from the strings.
 // Talks to: world, animobj, animstream, model, sphcoll, event, carmodel, base64.
+#include "game/event.h"
 #include "game/mem.h"
 #include <stdio.h>
 #include "game/valmatrix_mul.h"
@@ -357,8 +358,8 @@ void TerrainPickEndObjects(void);
 int IsTrackObjectsLoaded(void);
 void fn_80204050(void);
 void fn_80203FF8(void);
-void RegisterEventHandler(int (*cb)(ObjMsg*), int type);
-void EventUnInstallHandler(int (*cb)(ObjMsg*));
+void RegisterEventHandler(EventHandler handler, u8 type);
+void EventUnInstallHandler(EventHandler handler);
 
 
 
@@ -1034,7 +1035,8 @@ void CountAndSortStaticObjects(void) {
     }
 }
 
-int UpdateStaticObjectVisibility(ObjMsg* visibility_msg) {
+int UpdateStaticObjectVisibility(const void* event_data) {
+    const ObjMsg* visibility_msg = (const ObjMsg*)event_data;
     if (gSortedStaticObjects) {
         int lo = 0;
         int hi = gStaticObjectCount - 1;

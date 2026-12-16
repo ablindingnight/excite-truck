@@ -95,7 +95,7 @@ inline void Trailer::Reglue(void) {
         d.z -= 2.0f;
     }
     CarPlace s;
-    s.hint = -1;
+    s.surface_flags = -1;
     CarBody* c = car;
     MulVec(&s.place.pos, &d, &c->world.rot.x);
     s.place.pos.x += c->world.pos.x;
@@ -107,7 +107,7 @@ inline void Trailer::Reglue(void) {
     s.vel.y = s.place.rot.z.y * v;
     s.vel.z = s.place.rot.z.z * v;
     s.line_start_point = 0;
-    s.hint = car->hint[0];
+    s.surface_flags = car->hint[0];
     SetState(&s);
     hitch.owner = this;
     if (!low) {

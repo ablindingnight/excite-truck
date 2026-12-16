@@ -393,7 +393,7 @@ void CreateCarManagers(void) {
 }  // extern "C"
 
 CarBody::CarBody(void) {
-    block.hint = -1;
+    block.surface_flags = -1;
     AddMassListCar();
     gCarBodies[gCarBodyCount++] = this;
 }
@@ -2597,7 +2597,7 @@ void CarBody::SetState(const CarPlace* state) {
     push.x = 0.0f;
     push.y = 0.0f;
     push.z = 0.0f;
-    *hint = state->hint;
+    *hint = state->surface_flags;
     GroundUpdateHeightHint(hint, frame.pos.x, frame.pos.z);
     gCarGears[index].Clear(index);
     f32 speed = driven_wheel_speed;

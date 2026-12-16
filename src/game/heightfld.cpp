@@ -478,7 +478,7 @@ int ProjectToGround(s16* flags, const ValVec3* in, ValVec3* out, ValVec3* normal
     return 0;
 }
 
-f32 GetTerrainCarLightScale(s16, f32, f32) { return 1.0f; }  // carbody passes (hint id, x, z); retail ignores them
+f32 GetTerrainCarLightScale(s16, f32, f32) { return 1.0f; }  // carbody passes (surface flags, x, z); retail ignores them
 
 void SetHeightMorphWeight(int i, f32 w) { gHeightMorphWeights[i] = w; }
 

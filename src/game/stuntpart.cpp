@@ -2,6 +2,7 @@
 // re-entry puffs, the invincible-car sparks and the stunt fog colour, plus the menu copies of
 // the emitter setup. Names are guesses apart from the allocation tags and file names.
 // Registers world event handlers. Talks to: efxman, partman, event, mrender, world.
+#include "game/event.h"
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/stuntpart.h"
@@ -37,8 +38,8 @@
 
 extern "C" {
 s32 GetCarSecondLodModel(CarModel* model);
-void RegisterEventHandler(int (*h)(const void* ev), u8 type);
-void EventUnInstallHandler(int (*h)(const void* ev));
+void RegisterEventHandler(EventHandler handler, u8 type);
+void EventUnInstallHandler(EventHandler handler);
 
 void BeginMenuParticles(void);
 void SortPartSystems(void);

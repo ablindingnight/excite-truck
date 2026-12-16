@@ -20,6 +20,8 @@ int OSReport(const char* fmt, ...);
 s32 VFInit(u32 config);
 s32 VFSetMediaCallback(s32 drive, void (*ins)(int), void (*rem)(int));
 s32 VFAttachDrive(s32 a, s32 b, s32 c, void* drive);
+// Excite Truck links vf_et_api.c's (drive letter, mode) entry point.
+// d_vf.h describes the different (path) SDK interface and cannot replace this declaration.
 s32 VFUnmountDrive(char drive, s32 mode);
 s32 VFDetachDrive(char drive);
 void* VFOpenFile(const char* path, const char* mode);

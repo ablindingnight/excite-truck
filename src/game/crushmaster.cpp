@@ -840,8 +840,8 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
         V2 fwd;
         rec = GetRaceCarRec(car);
         RestoreCarDamage(rec);
-        placement.hint = -1;
-        ResetGroundHint(&placement.hint);
+        placement.surface_flags = -1;
+        ResetGroundHint(&placement.surface_flags);
         placement.line_start_point = 0;
         pos = &rec->mtx.pos;
         placement.place = rec->mtx;

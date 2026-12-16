@@ -17,7 +17,7 @@ void AddHeightDeform(f32* out, int fixed, f32 x, f32 z);
 void ApplyHeightDeforms(void);
 }
 
-extern const s16 kAnimObjectInitialFlags = -2;  // shared "no hint" value
+extern const s16 kAnimObjectInitialFlags = -2;  // initial signed surface state for animation slots
 
 
 extern "C" {

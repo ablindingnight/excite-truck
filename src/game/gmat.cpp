@@ -33,7 +33,7 @@ int IsCrystalMode(void);
 void* AllocFrameData(u32 size);  // frame allocation
 void ResetXLStrips(void);
 void AddStripToCellItems(FanCell* cell, u16** strip);
-  // u8 prepass in gndtex.cpp: retail passes IsCrystalMode's int without truncating
+// BeginGroundMaterial accepts IsCrystalMode's word result; gndtex stores it in a byte.
 void EndGroundMaterial(void);
 s32 GetWeightTexture(int layer);
 void DrawGroundLayer(void* verts, int nverts, const u16* idx, int n, int first, int layer);

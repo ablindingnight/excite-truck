@@ -234,7 +234,7 @@ void NetCar::Extrapolate(Blend* blend) {
 // Puts the car at the newest packet's pose, at rest.
 void NetCar::Snap(void) {
     CarPlace s;
-    s.hint = -1;
+    s.surface_flags = -1;
     ValMatrix* m = (ValMatrix*)&s.place;
     ToMatrix(m, ptab[0].pose.rot);
     const RVec3* p = &ptab[0].pose.pos;
@@ -245,7 +245,7 @@ void NetCar::Snap(void) {
     s.vel.y = 0.0f;
     s.vel.z = 0.0f;
     s.line_start_point = 0;
-    ResetGroundHint(&s.hint);
+    ResetGroundHint(&s.surface_flags);
     SetState(&s);
     ptab[1] = ptab[2] = ptab[0];
     {

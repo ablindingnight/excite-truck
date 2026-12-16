@@ -1,3 +1,4 @@
+#include "game/event.h"
 #include "game/mem.h"
 #include "game/partsys.h"
 #include "game/partparams.h"
@@ -103,13 +104,12 @@ struct SpawnParams {
 #include "game/simplearray.h"
 
 
-typedef int (*EventHandler)(const void* e);
 
 extern "C" {
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 void* search_sorted_array(const void* key, const void* base, u32 count, u32 size, int (*compare)(const void*, const void*));  // bsearch
-void RegisterEventHandler(EventHandler h, u8 type);
-void EventUnInstallHandler(EventHandler h);
+void RegisterEventHandler(EventHandler handler, u8 type);
+void EventUnInstallHandler(EventHandler handler);
 void DrawVisibleTerChunks(void);
 PartSys* LoadParticleSystem(const char* name);
 void ProcessPartSystemRelease(PartSys* sys);

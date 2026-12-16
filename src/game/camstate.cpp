@@ -73,9 +73,9 @@ void CalculateCameraPoseFromCar(CamRec* c) {
     c->pose.pos.x = c->pose.pos.x + w.x;
     c->pose.pos.y = c->pose.pos.y + w.y;
     c->pose.pos.z = c->pose.pos.z + w.z;
-    s32 flags = 0;
+    s32 material = 0;
     static f32 cosLimit = (f32)cos(DegToRad(30.0f));
-    if (!GetGroundAtXZ(c->car->hint, &pos, &n, &flags, c->carFrame.pos.x, c->carFrame.pos.z)) {
+    if (!GetGroundAtXZ(c->car->hint, &pos, &n, &material, c->carFrame.pos.x, c->carFrame.pos.z)) {
         n.x = c->carFrame.rot.y.x;
         n.y = c->carFrame.rot.y.y;
         n.z = c->carFrame.rot.y.z;
@@ -268,9 +268,9 @@ void AdjustCameraForGround(CamRec* c, const CVec3* move) {
     c->pose.pos.x = c->pose.pos.x + w.x;
     c->pose.pos.y = c->pose.pos.y + w.y;
     c->pose.pos.z = c->pose.pos.z + w.z;
-    s32 flags = 0;
+    s32 material = 0;
     static f32 cosLimit = (f32)cos(DegToRad(30.0f));
-    if (!GetGroundAtXZ(c->car->hint, &pos, &n, &flags, c->carFrame.pos.x, c->carFrame.pos.z)) {
+    if (!GetGroundAtXZ(c->car->hint, &pos, &n, &material, c->carFrame.pos.x, c->carFrame.pos.z)) {
         n.x = c->carFrame.rot.y.x;
         n.y = c->carFrame.rot.y.y;
         n.z = c->carFrame.rot.y.z;

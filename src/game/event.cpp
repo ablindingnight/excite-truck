@@ -3,13 +3,13 @@
 // Names are guesses apart from the messages.
 // Main functions: RegisterEventHandler, DispatchEventQueue. Effects such as sparks, fire and fences
 // register handlers; world is the caller.
+#include "game/event.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 
 
-typedef int (*EventHandler)(void* ev);
 
 struct EventQueue {
     s32 size;     // offset 0x0

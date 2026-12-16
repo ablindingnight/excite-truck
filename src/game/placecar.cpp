@@ -225,16 +225,16 @@ void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
     Add2(&b, &b, &n, -1.0f);
     FromGround(&pts[2], &b);
     GroundInfo info;
-    ResetGroundHint(&placement->hint);
+    ResetGroundHint(&placement->surface_flags);
     int fail = 0;
     for (int i = 0; i < 3; i++) {
-        if (!SnapToGroundWithHint(&placement->hint, &pts[i])) {
+        if (!SnapToGroundWithHint(&placement->surface_flags, &pts[i])) {
             fail = 1;
             break;
         }
     }
     if (!fail) {
-        GetGroundAt(&placement->hint, &m.pos, &up, &info.a);
+        GetGroundAt(&placement->surface_flags, &m.pos, &up, &info.a);
         V3 e1;
         e1.x = pts[1].x - pts[0].x;
         e1.y = pts[1].y - pts[0].y;
@@ -246,8 +246,8 @@ void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
         PSVECCrossProduct(&e2, &e1, &up);
         PSVECNormalize(&up, &up);
     } else {
-        ResetGroundHint(&placement->hint);
-        GetGroundAt(&placement->hint, &m.pos, &up, &info.a);
+        ResetGroundHint(&placement->surface_flags);
+        GetGroundAt(&placement->surface_flags, &m.pos, &up, &info.a);
     }
     BuildOrthonormalBasis(&m, &up, dir);
     TAddS(&m.pos, &m.pos, &m.rot.y, 0.6286f);

@@ -70,7 +70,7 @@ void Corner::Hit(RigidBody* body) {
     RVec3 imp;
     RVec3 fr;
     RVec3 normal_impulse;
-    s32 flags;
+    s32 material;
     if (Dot3(c.x, body->mtx.rot.x.y, c.y, body->mtx.rot.y.y, c.z, body->mtx.rot.z.y) > 0.0f) {
         return;
     }
@@ -79,8 +79,8 @@ void Corner::Hit(RigidBody* body) {
     world_pos.y = world_pos.y + body->mtx.pos.y;
     world_pos.z = world_pos.z + body->mtx.pos.z;
     f32 depth = 0.0f;
-    flags = 0;
-    int found = QueryGroundAt(body->hint, &hit, &n, &flags, world_pos.x, world_pos.z);
+    material = 0;
+    int found = QueryGroundAt(body->hint, &hit, &n, &material, world_pos.x, world_pos.z);
     if (found) {
         d.x = hit.x - world_pos.x;
         d.y = hit.y - world_pos.y;
@@ -141,7 +141,7 @@ void Corner::Hit(RigidBody* body) {
         imp.x = imp.x + fr.x;
         imp.y = imp.y + fr.y;
         imp.z = imp.z + fr.z;
-        body->OnHit(&imp, &world_pos, flags, 0);
+        body->OnHit(&imp, &world_pos, material, 0);
         f32 j = CalculateContactImpulse(&body->mtx.pos, &point_velocity, &body->worldInvI, &world_pos, &n, body->mass, 0.0f);
         if (j > 0.0f) {
             normal_impulse.x = n.x * j;
@@ -149,7 +149,7 @@ void Corner::Hit(RigidBody* body) {
             normal_impulse.z = n.z * j;
             CollShape* by = body->Shape();
             f32 w = 0.001f > depth ? 0.001f : depth;
-            body->Push(by, 0, &normal_impulse, &world_pos, flags, 0, 0, w);
+            body->Push(by, 0, &normal_impulse, &world_pos, material, 0, 0, w);
             if (body->type == 'PCAR') {
                 DebugPrint("%08x: hit corner %f,%f,%f", gPhysicsFrame, world_pos.x, world_pos.y, world_pos.z);
             }

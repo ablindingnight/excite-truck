@@ -6,6 +6,7 @@
 // cameras, dispatches on the camera modes, adds shake and rumble, writes pose and FOV into the state
 // packet and sets the sound listener.
 // Talks to: phystask (packet), camstate, camfov, physcam, namedcam, cscript, mixer.
+#include "game/event.h"
 #include "game/aidriver.h"
 #include "game/interlude.h"
 #include "game/vidsetup.h"
@@ -65,7 +66,7 @@ extern ValMatrix gFixedCameraFrame;
 
 
 extern "C" {
-void EventUnInstallHandler(void* cb);
+void EventUnInstallHandler(EventHandler handler);
 void FreeCameraScript(void);
 void PhysCameraEnd(void);
 void SetPrimaryCameraCycleRequest(int i, u8 b);
@@ -74,7 +75,7 @@ int GetCamModeFlags(int mode);
 void ResetCamShake(CamShake* s);
 void ResetFunkyFov(FunkyFov* f);
 CamRec* GetCameraRecord(int i);
-int HandleCameraZoomEvent(s32* car_index);
+int HandleCameraZoomEvent(const void* event_data);
 }
 
 // One random shake sample.
@@ -402,8 +403,8 @@ void UpdateIdealFollower(void);
 void InitializeScriptNodeVariables(void);
 void InitCamCycles(void);
 void ResetCameraHeightParameters(void);
-void RegisterEventHandler(void* handler, int type);
-int HandleCameraZoomEvent(s32* car_index);
+void RegisterEventHandler(EventHandler handler, u8 type);
+int HandleCameraZoomEvent(const void* event_data);
 
 // Camera manager start-up: initialises the four camera records, the named/fixed cameras, the crash
 /// volume handle and the cheer sound, then resets. phob's start-up passes the view count (the clamp result is built
@@ -453,7 +454,7 @@ void InitializeCameraManager(int nViews) {
     ResetCameraHeightParameters();
     gCrashVolumeHandle = AllocateVolumeHandle("crash_vol");
     gCameraCheerSound = CreateSound2D("cheer3.sfx", 0);
-    RegisterEventHandler((void*)HandleCameraZoomEvent, 13);
+    RegisterEventHandler(HandleCameraZoomEvent, 13);
     ResetCameraManager();
 }
 
@@ -517,7 +518,7 @@ void ResetCameraManager(void) {
 }
 
 void CleanupCameraManager(void) {
-    EventUnInstallHandler((void*)HandleCameraZoomEvent);
+    EventUnInstallHandler(HandleCameraZoomEvent);
     FreeCameraScript();
     PhysCameraEnd();
     if (gCameraCheerSound) {
@@ -1299,7 +1300,8 @@ f32 GetCamZoomTimer(int i) {
 
 void SetCameraFarPlane(f32 farPlane) { gCameraFarPlane = farPlane; }
 
-int HandleCameraZoomEvent(s32* car_index) {
+int HandleCameraZoomEvent(const void* event_data) {
+    const s32* car_index = (const s32*)event_data;
     s32 i = *car_index;
     if (i >= 0 && (u32)i < 8) {
         gCamZoomTimers[i] = 0.5f;

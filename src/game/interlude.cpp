@@ -1007,7 +1007,7 @@ void debug_event(void) {
                 if (!car) {
                     break;
                 }
-                place.hint = -1;  // no line hint: find one
+                place.surface_flags = -1;  // reset the surface-state flags
                 place.place.Identity();
                 switch (tp->where) {
                 case kIlWhereEntry:

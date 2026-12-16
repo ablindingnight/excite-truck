@@ -1,3 +1,4 @@
+#include "game/event.h"
 #include "game/dot.h"
 #include "game/mem.h"
 #include "game/partsys.h"
@@ -41,8 +42,8 @@ public:
 
 extern "C" {
 int DidViewCut(int view);
-void RegisterEventHandler(int (*h)(const void* ev), u8 type);
-void EventUnInstallHandler(int (*h)(const void* ev));
+void RegisterEventHandler(EventHandler handler, u8 type);
+void EventUnInstallHandler(EventHandler handler);
 int EfxRandomInt(int lo, int hi);
 void fn_80288A70(const void* ev, const Vec* v, f32 x);
 Chunks* CreateDefaultChunkSystem(int type, const char* base, int inst, const char* remap);

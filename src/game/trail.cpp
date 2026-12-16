@@ -1,3 +1,4 @@
+#include "game/event.h"
 #include "game/dot.h"
 #include "game/mem.h"
 #include "game/partsys.h"
@@ -105,11 +106,10 @@ struct Paint {
     f32 pointSize;   // offset 0x64
 };
 
-typedef int (*EventHandler)(const TrailEvent* e);
 
 extern "C" {
-void RegisterEventHandler(EventHandler h, u8 type);
-void EventUnInstallHandler(EventHandler h);
+void RegisterEventHandler(EventHandler handler, u8 type);
+void EventUnInstallHandler(EventHandler handler);
 PartSys* CreateParticleSystem(const PartParams* params, const void* owner, const char* tex);
 void EmitDustTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 size);
 int BeginBillboards(int n);
@@ -274,7 +274,7 @@ extern "C" {
 
 TrailSys* CreateTrailSystem(ValueNode* cfg);
 void EmitWheelTrails(const EfxEntry* racers, int n);
-int HandleTrailSurfaceInteraction(const TrailEvent* trail_event);
+int HandleTrailSurfaceInteraction(const void* event_data);
 void CreatePaintTrailEffects(void);
 void FreeTrailParticles(void);
 
@@ -409,7 +409,8 @@ void EmitWheelTrails(const EfxEntry* racers, int n) {
     }
 }
 
-int HandleTrailSurfaceInteraction(const TrailEvent* trail_event) {
+int HandleTrailSurfaceInteraction(const void* event_data) {
+    const TrailEvent* trail_event = (const TrailEvent*)event_data;
     if (trail_event->surface >= 0 && trail_event->surface < 8 && gTerrainTrails[trail_event->surface]) {
         TrailSys* trail_sys = gTerrainTrails[trail_event->surface];
         if (trail_event->force > 200.0f) {

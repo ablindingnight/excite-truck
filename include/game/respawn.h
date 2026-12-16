@@ -6,13 +6,13 @@
 struct IdealPoint;
 class ValueNode;
 
-// Where a car is put (placecar.cpp): its frame, velocity and line-hint node (-1 = find one). The place-only
+// Where a car is put (placecar.cpp): frame, velocity, optional ideal-line point and signed surface flags. The place-only
 // functions (PlaceCarOnGround, CalculateCarPositionAndDirection, PlaceCarAtTeleport, ...) fill just this part.
 struct CarPlace {  /* Helper name unproven */
     ValMatrix place;       // offset 0x0
     ValVec3 vel;      // offset 0x30
     IdealPoint* line_start_point;        // offset 0x3C
-    s16 hint;         // offset 0x40
+    s16 surface_flags; // offset 0x40: signed surface flags
 };
 
 // A car's start pose (InitCarStart): the place plus how the car starts.

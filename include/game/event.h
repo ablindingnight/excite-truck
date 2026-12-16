@@ -3,6 +3,9 @@
 
 #include "game/common.h"
 
+// DispatchEventQueue supplies a read-only byte payload; handlers return its size.
+typedef int (*EventHandler)(const void* event_data);
+
 // The event registry in eve.cpp. The enabled flag follows the settings pointer.
 // The full entry is 0x28 bytes, including tail padding.
 struct EventInfo {

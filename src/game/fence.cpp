@@ -1,6 +1,7 @@
 // Chainlink fences (0x802A0944-0x802A0D60): fence posts arrive as world events and are drawn as
 // textured strips between the posts. Names are guesses apart from the allocation tag and texture.
 // Allocation tag "chainlink", texture fencepol.tex. Talks to: event (handler), mrender, texture.
+#include "game/event.h"
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/fence.h"
@@ -20,11 +21,10 @@ struct FenceVtx {
 };
 
 
-typedef int (*EventHandler)(const Fence* e);
 
 extern "C" {
-void RegisterEventHandler(EventHandler h, u8 type);
-void EventUnInstallHandler(EventHandler h);
+void RegisterEventHandler(EventHandler handler, u8 type);
+void EventUnInstallHandler(EventHandler handler);
 }
 
 s32 gFencePoleTexture = -2;  // fence texture
@@ -33,7 +33,8 @@ Fence* gChainLinkFences;
 
 extern "C" {
 
-int HandleFenceEvent(const Fence* e) {
+int HandleFenceEvent(const void* event_data) {
+    const Fence* e = (const Fence*)event_data;
     int i;
     if (e->type != 1) {
         i = e->id;
