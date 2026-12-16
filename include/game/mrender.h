@@ -1,5 +1,7 @@
 #ifndef GAME_MRENDER_H
 #define GAME_MRENDER_H
+
+struct DrawListWrapper;
 // mrender.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
@@ -101,6 +103,10 @@ int IsScreenPointVisible(const ValVec3* screen_point, f32 margin);
 int IsSphereOnScreen(const ValVec3* center, f32 radius);
 int TestPointVisibility(const ValVec3* center, u8* visible, f32* depth, f32 radius);
 int TestSphereVisibility(const ValVec3* center, u8* visible, f32 radius);
+void AddMrDrawListVertex(DrawListWrapper* draw_list, int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t);
+DrawListWrapper* CreateMrDrawList(int id);
+void DeleteMrDrawList(DrawListWrapper* draw_list);
+void DrawMrDrawList(DrawListWrapper* draw_list);
 #ifdef __cplusplus
 }
 #endif

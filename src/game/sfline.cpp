@@ -3,6 +3,8 @@
 // guesses apart from the config key and texture.
 // Texture sfsquare.tex, switch "show_ground_sfline". Talks to: idealline, ground, mrender, texture.
 #include "game/common.h"
+
+struct DrawListWrapper;
 #include "game/pathset.h"
 #include "game/configroot.h"
 #include "game/tutorial.h"
@@ -22,14 +24,10 @@
 struct V2;
 struct CenterLine;
 
-struct DrawList;
+struct DrawListWrapper;
 
 extern "C" {
 
-DrawList* CreateMrDrawList(int n);
-void DeleteMrDrawList(DrawList* draw_list);
-void AddMrDrawListVertex(DrawList* draw_list, u32 color, int flag, f32 x, f32 y, f32 z, f32 u, f32 v);
-void DrawMrDrawList(DrawList* draw_list);
 void InitLapBanner(void);
 void UnloadLapModels(void);
 void UpdateAndDrawLapBanner(void);
@@ -44,7 +42,7 @@ static inline void SFCorner(V2* q, V2* o, const V2* a, const V2* b, f32 s, f32 t
     q->y += b->y * t;
 }
 
-DrawList* gSFLineDrawList;
+DrawListWrapper* gSFLineDrawList;
 s32 gSFLineSquareTexture;
 f32 gSFLineLodBias;
 V2 gSFLineCenter;  // line centre
