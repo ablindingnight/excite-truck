@@ -46,7 +46,6 @@ void SetGxAlphaUpdate(int a);
 void SetDestinationAlpha(int a);
 void SetBoundEnvMapTex(struct GXTex* tex);
 void SetGxBlendMode(u16 a);
-void BlendTextures(void* dst, void* a, void* b, f32 t);
 }
 
 s32 gEnvMapRenderTarget;  // render target
@@ -131,8 +130,8 @@ void SelectSkyTextureByElevation(ValVec3 dir) {
             EnvTex* to_texture = &gEnvTextures.data[i];
             EnvTex* from_texture = &gEnvTextures.data[i - 1];
             f32 t = LerpRange(from_texture->idx, to_texture->idx, 0.0f, 1.0f, elev);
-            void* tb = GetGxTexture(to_texture->tex);
-            void* ta = GetGxTexture(from_texture->tex);
+            GXTex* tb = GetGxTexture(to_texture->tex);
+            GXTex* ta = GetGxTexture(from_texture->tex);
             BlendTextures(GetGxTexture(gImapTexture), ta, tb, t);
             result = GetGxTexture(gImapTexture);
             break;

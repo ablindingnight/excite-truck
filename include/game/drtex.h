@@ -41,6 +41,16 @@ int HasFreeTextureSlot(void);
 void drReleaseTexture(GXTex* t);
 void SwizzlePalettedTexture(GXTexDesc* d, const char* name);
 
+void BlendTextures(GXTex* dst, GXTex* a, GXTex* b, f32 t);
+void CopyEfbToRenderTarget(void);
+void FreeTextureMemory(void);
+void InitializeTextureArray(void);
+void LoadTextureObject(GXTex* t, int unused);
+u32 ReadTexturePixel(GXTex* t, int x, int y);
+void SetRenderTargetTexture(GXTex* t);
+f32 drGetTextureLodBias(void);
+void drReloadEnvMap(void);
+
 #ifdef __cplusplus
 }
 #endif

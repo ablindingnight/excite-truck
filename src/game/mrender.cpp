@@ -5,6 +5,7 @@
 // direction. Names are guesses apart from the messages.
 // BeginRenderFrame / FinishRenderFrame bracket each frame.
 // Talks to: gx, options ("display_type"), texture, model, drsurf; used by all drawing code.
+#include "game/drtex.h"
 #include "game/cmdline.h"
 #include "game/mem.h"
 #include "game/vidsetup.h"
@@ -53,7 +54,6 @@ void SetRenderTexture(int a);
 void SetGxProjection(f32 a, f32 b, f32 fov, f32 aspect);
 void SetGxTevAlpha(f32 a);
 void SetGxLightDirection(const ValVec3* dir, f32 scale);
-f32 drGetTextureLodBias(void);
 int BeginShadowAlphaPass(int a);
 void DrawShadowAlphaBuffer(int a);
 void SetupRenderState(void);

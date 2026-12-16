@@ -21,7 +21,6 @@
 #include "game/strcopy.h"
 
 extern "C" {
-u32 ReadTexturePixel(GXTex* tex, int x, int y);
 int GetWaterLayer(void);
 }
 

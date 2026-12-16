@@ -524,7 +524,7 @@ GXTex* LoadTextureHandle(void) { return AllocateTextureSlot("handle"); }
 
 void drReleaseTexture(GXTex* t) { ReleaseTexture(t); }
 
-void LoadTextureObject(GXTex* t, int) {
+void LoadTextureObject(GXTex* t, int unused) {
     ResetVertexFormatState();
     gBoundBaseTex = t;
     SetGxRenderFlags(t->flags | (gGxRenderFlags & ~0x14E));
