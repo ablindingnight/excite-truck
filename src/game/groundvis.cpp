@@ -20,6 +20,7 @@
 #include "game/red.h"
 #include "game/sunelev.h"
 #include "game/faninfo.h"
+#include "game/skagbag.h"
 #include "game/groundvis.h"
 #include "game/raceopts.h"
 #include <revolution/MTX.h>
@@ -56,20 +57,6 @@ struct GroundSet {
     u32 objects;           // offset 0x8
     GroundLayer layers[4];  // offset 0xC
     u32 sky;               // offset 0x2C
-};
-
-struct GroundList {
-    void* items;  // offset 0x0
-    u32 count;    // offset 0x4
-};
-
-// An object scattered over a cell, placed between the cell centre and one of its corners.
-struct GroundItem {
-    f32 t0;           // offset 0x0
-    f32 t1;           // offset 0x4
-    u16 kind;         // offset 0x8
-    u16 corner;       // offset 0xA
-    void* lists[6];   // offset 0xC, one object list per terrain material layer
 };
 
 #include "game/scopetimer.h"
@@ -220,9 +207,9 @@ int BeginGroundBatch(GMat* t, GBatch* out, FanCell* cell, s16 half);
 void EndGroundBatch(GMat* t, FanCell* cell, GBatch* batch, s16 half, f32 alpha);
 void GetGMatVertex(GMat* t, ValVec3* out, int vertex_index);
 void SetFanCellTreeFade(FanCell* cell, s16 lod, f32 blend);
-GroundList* GetSkagBag(s32* used, s16 x, s16 y, s16 size, int lod);
+SkagBag* GetSkagBag(s32* used, s16 x, s16 y, s16 size, int lod);
 void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
-void QueueObjLoc(void* list, const ValVec3* pos, u16 kind, f32 scale);
+void QueueObjLoc(ObjList* list, const ValVec3* pos, u16 kind, f32 scale);
 }
 
 extern "C" {
@@ -283,9 +270,9 @@ inline void AddGroundIndex(GBatch* b, u16 vertex_index) { b->Add(vertex_index); 
 
 inline void StoreGroundBatchCount(GBatch* b) { b->idx[0] = b->used - 1; }
 
-inline void* GetGroundListItem(GroundList* l, int item_index) { return (u8*)l->items + item_index * 0x24; }
+inline SkagPoint* GetSkagPoint(SkagBag* l, int item_index) { return &l->data[item_index]; }
 
-inline int GetGroundListCount(GroundList* l) { return l->count; }
+inline int GetSkagPointCount(SkagBag* l) { return l->count; }
 
 inline u16* GetGroundEdgeBuffer(int n) {
     u16* p = gGroundWeightTable + gGroundMaskOffsets[MaskLevel(n)];
@@ -329,7 +316,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
         SetFanCellTreeFade(cell, GetGroundNodeHalfSize(n), n->scale);
     }
     s32 used = 0;
-    GroundList* bag = 0;
+    SkagBag* bag = 0;
     int i;
     if (!FanCellSkipsGroundObjects(cell)) {
         s16 bx = n->x - step;
@@ -460,16 +447,16 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
 
     if (bag && (GetGroundNodeHalfSize(n) < 8 || (GetGroundNodeHalfSize(n) == 8 && n->scale > 0.5f))) {
         int material_index = GetFanCellMaterialIndex(cell);
-        for (int j = 0; j < GetGroundListCount(bag); j++) {
-            GroundItem* ground_item = (GroundItem*)GetGroundListItem(bag, j);
-            if (ground_item->lists[material_index]) {
+        for (int j = 0; j < GetSkagPointCount(bag); j++) {
+            SkagPoint* ground_item = GetSkagPoint(bag, j);
+            if (ground_item->slots[material_index]) {
                 RVec3 pos;
-                AddScaledVec3(&pos, corner[4], corner[ground_item->corner], ground_item->t0);
-                AddScaledVec3(&pos, pos, corner[(ground_item->corner + 1) & 3], ground_item->t1);
+                AddScaledVec3(&pos, corner[4], corner[ground_item->quad], ground_item->x);
+                AddScaledVec3(&pos, pos, corner[(ground_item->quad + 1) & 3], ground_item->y);
                 if (j < used) {
-                    QueueObjLoc(ground_item->lists[material_index], &pos, ground_item->kind, 1.0f);
+                    QueueObjLoc(ground_item->slots[material_index], &pos, ground_item->id, 1.0f);
                 } else {
-                    QueueObjLoc(ground_item->lists[material_index], &pos, ground_item->kind, alpha);
+                    QueueObjLoc(ground_item->slots[material_index], &pos, ground_item->id, alpha);
                 }
             }
         }

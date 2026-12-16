@@ -5,6 +5,7 @@
 // ids for the caller. Names are guesses apart from the strings.
 #include <string.h>
 #include "game/simplearray.h"
+#include "game/skagbag.h"
 #include "game/common.h"
 #include "game/random.h"
 #include "game/valtable.h"
@@ -15,7 +16,7 @@
 #include "game/safedelete.h"
 
 extern "C" {
-s32 GetPlacedObjectList(void* ctx, u16 id, int slot);
+ObjList* GetPlacedObjectList(SetPlacer* ctx, u16 id, int slot);
 }
 
 void* operator new(size_t size, const char* name);
@@ -24,19 +25,6 @@ void operator delete(void* p);
 void operator delete[](void* p);
 
 namespace {
-
-// A point in a bag.
-struct SkagPoint {
-    SkagPoint(void);
-    f32 x;         // offset 0x0
-    f32 y;         // offset 0x4
-    u16 id;        // offset 0x8
-    u16 quad;      // offset 0xA
-    s32 slots[6];  // offset 0xC
-
-    void Place(const f32* pt, f32 size, f32 mid);
-    void Unplace(f32* out, f32 size) const;
-};
 
 // Side of the root square. A whole number, so MWCC keeps the load.
 const f32 kSkagRootSpan = 2;
@@ -63,9 +51,9 @@ static inline int RootCount(ValueNode* node) {
     return RandomIntInRange(0, lo, hi + 1);
 }
 
-struct SkagBag : DynamicSimpleArray<SkagPoint> {
-    // One random point, kept apart from the others (name unproven).
-    void Scatter(SkagPoint* point, int j) {
+}  // namespace
+
+inline void SkagBag::Scatter(SkagPoint* point, int j) {
         int tries = 0;
         while (Retry(tries, 500)) {
             point->x = GetRandomFloatInRange(0, 0.0f, kSkagRootSpan);
@@ -85,8 +73,8 @@ struct SkagBag : DynamicSimpleArray<SkagPoint> {
         point->id = GetNextSkagPointId();
         memset(point->slots, 0, sizeof(point->slots));
     }
-    // A root bag: random points in a 2x2 square, kept apart.
-    SkagBag(ValueNode* node)
+
+inline SkagBag::SkagBag(ValueNode* node)
         : DynamicSimpleArray<SkagPoint>(RootCount(node)) {
         int j = 0;
         if (j < cap)
@@ -98,8 +86,8 @@ struct SkagBag : DynamicSimpleArray<SkagPoint> {
             point->Place(&data[k].x, kSkagRootSpan, 0.5f);  // centre as a fraction of the size (parameter unproven)
         }
     }
-    SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used);
-};
+
+namespace {
 
 struct SkagCell {
     SkagBag* bag;  // offset 0x0
@@ -337,7 +325,7 @@ void ClearSkagOwnerFilter(void) { gSkagOwnerFilter = -1; }
 
 void SetSkagOwnerFilter(s32 owner) { gSkagOwnerFilter = owner; }
 
-static inline void ResolveBag(SkagBag* bag, void* ctx) {
+static inline void ResolveBag(SkagBag* bag, SetPlacer* ctx) {
     for (int i = 0; i < bag->count; i++) {
         SkagPoint* p = &bag->data[i];
         for (int s = 0; s < 6; s++) {
@@ -346,7 +334,7 @@ static inline void ResolveBag(SkagBag* bag, void* ctx) {
     }
 }
 
-static inline void ResolveGrid(SkagGrid* grid, void* ctx) {
+static inline void ResolveGrid(SkagGrid* grid, SetPlacer* ctx) {
     SkagCell* cell = grid->cells[0];
     for (u32 k = 0; k < 1024; k++, cell++) {
         if (cell->bag) {
@@ -355,7 +343,7 @@ static inline void ResolveGrid(SkagGrid* grid, void* ctx) {
     }
 }
 
-void ResolveSkagGrids(void* ctx) {
+void ResolveSkagGrids(SetPlacer* ctx) {
     for (u32 r = 0; r < 128; r++) {
         if (gSkagGrids[r]) {
             ResolveGrid(gSkagGrids[r], ctx);

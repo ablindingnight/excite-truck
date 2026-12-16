@@ -49,6 +49,12 @@ struct ObjLoc {
     f32 scale;  // offset 0x10
 };
 
+}  // namespace
+
+struct ObjList : BlockList<ObjLoc, 64> {};
+
+namespace {
+
 // The placer lists: a FixedSimpleArray whose Push(), Count() and At() are kept out of line. Retail calls them inside the
 // MatPlacer constructor and DrawSetPlacer, as if both were over the inline limit; with the shared class ours come out
 // about 47 short of it (REPORT_R5P2.md, objplace).
@@ -106,7 +112,6 @@ void Shuffle(T* a, int n) {
 namespace {
 
 typedef BlockAllocator<ObjLoc, 64> ObjAllocator;
-typedef BlockList<ObjLoc, 64> ObjList;
 
 struct ObjModel {
     ObjModel(void) { tex = -2; }
@@ -184,6 +189,8 @@ struct MatPlacer {
     InlineVec<ObjectPlacer*, 16> placers;     // offset 0x408
 };
 
+}  // namespace
+
 struct SetPlacer : InlineVec<MatPlacer*, 6> {
     SetPlacer(void);
     void ClearLists(void);
@@ -196,6 +203,8 @@ struct SetPlacer : InlineVec<MatPlacer*, 6> {
 
     const char* name;  // offset 0x24
 };
+
+namespace {
 
 // A SetPlacer read from a node's mat1, mat2, ... children; the base constructor stays out of line.
 struct NodeSetPlacer : SetPlacer {
@@ -225,7 +234,6 @@ extern "C" {
 
 // Only its string survives in the game.
 void ObjDebug(void) { DebugPrint("gmat_set"); }
-
 
 s32 LoadObjPlaceTexture(const char* name) { return LoadOptionalTexture(name); }
 
@@ -617,7 +625,7 @@ void MatPlacer::Update(void) {
 
 extern "C" {
 
-ObjList* GetPlacedObjectList(InlineVec<MatPlacer*, 6>* set, u16 id, int layer) {
+ObjList* GetPlacedObjectList(SetPlacer* set, u16 id, int layer) {
     ObjList* r = 0;
     if (layer >= 0 && layer < set->count) {
         ObjectPlacer* p = set->data[layer]->slots[id & 127];
@@ -644,6 +652,5 @@ void QueueObjLoc(ObjList* list, const ValVec3* pos, u16 kind, f32 scale) {
 }
 
 }  // extern "C"
-
 
 extern "C" int GetGroundObjectLayerCount(FixedSimpleArray<SetPlacer*, 16>* v) { return v->count; }
