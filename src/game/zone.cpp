@@ -1503,7 +1503,6 @@ inline void ZoneMaster::MarkHitGates(FixedSimpleArray<GateHit, 8>& hits) {
             }
         }
     }
-    DrawHits(&hits);
 }
 
 void ZoneMaster::DrawEffects(void) {
@@ -1553,6 +1552,7 @@ void ZoneMaster::DrawEffects(void) {
     }
     if (hits.count > 0) {
         MarkHitGates(hits);
+        DrawHits(&hits);
     }
 }
 

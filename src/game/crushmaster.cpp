@@ -976,22 +976,15 @@ static inline void UpdateTextElementFormat(ILayout* layout, const char* from, co
 
 // Helper name unproven: the kill icon column (its locals colour as an inlined body).
 inline void CrushMaster::DrawKills(int car) const {
-    const CrushCar* cc;
-    int n;
-    Box* icon;
-    Box* hit;
-    TextElem* col;
-    int i;
-    cc = &cars[car];
-    n = nCars - 1;
-    icon = (Box*)layout.p->FindBox("ring_set_icon");
-    hit = (Box*)layout.p->FindBox("ring_set_hit");
+    const CrushCar* cc = &cars[car];
+    int n = nCars - 1;
+    Box* icon = (Box*)layout.p->FindBox("ring_set_icon");
+    Box* hit = (Box*)layout.p->FindBox("ring_set_hit");
     if (!hit) {
         hit = icon;
     }
-    col = layout.p->Find("score_column");
-    for (i = 0; i < n; i++) {
-        int pts;
+    TextElem* col = layout.p->Find("score_column");
+    for (int i = 0; i < n; i++) {
         Box b = *icon;
         b.pos.y += i * hit->h;
         bool killed = i < cc->kill_count;
@@ -1006,7 +999,7 @@ inline void CrushMaster::DrawKills(int car) const {
             DrawLayoutArtPart(layout.p, &b, "star_art", 0);
             b.pos = save;
         }
-        pts = killed ? gCrushTuningValues.pointsPerKill * (cc->awesome_kill[i] + 1) : 0;
+        int pts = killed ? gCrushTuningValues.pointsPerKill * (cc->awesome_kill[i] + 1) : 0;
         if (pts) {
             TextElem t = *col;
             f32 xv = b.pos.x;

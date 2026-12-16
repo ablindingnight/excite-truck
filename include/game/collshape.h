@@ -64,6 +64,8 @@ inline CollShapeIface::~CollShapeIface(void) {}
 class CollShape : public CollShapeIface {
 public:
     RigidBody* Body(void) { return (RigidBody*)owner; }
+    f32 Stiff(void) const { return stiff; }  // Names of the getters unproven
+    f32 Skin(void) const { return skin; }
     CollShape(void) {}  // fields set by the builder (betarace's spin box)
     CollShape(u32 data, u32 swap);  // from file data, byte-swapped when `swap`
     // Parameter form, inlined into every builder; store order as mutphob's copy (the only order that keeps

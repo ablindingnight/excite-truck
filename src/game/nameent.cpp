@@ -20,16 +20,12 @@ void IdentSetDefaultName(const char* name, int slot);
 
 #include "game/stringlist.h"
 #include "game/keycode.h"
+#include "game/menucaption.h"
 
 extern "C" {
 void ShowWirelessWarning(void);
 
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
-}
-
-/* Helper name unproven */
-static inline MenuItem Text(const char* name, const char* text, const CaptionContext& context) {
-    return MenuItem(context, name, text);
 }
 
 NameChooser* gNameChooserPtr;
@@ -60,7 +56,7 @@ int RunNameEntryMenu(char* name, int maxLen) {
     }
     MenuItem items[] = {
         MenuItem(ShowNameEntryWarning),
-        Text("player", "", CaptionContext(4)),
+        CaptionItem("player", "", 4),
         MenuItem("namechooser", 5, gNameChooserPtr, 0, 0),
         MenuItem("circle_list", 10, &list, 0, 0),
         MenuItem(UiAnimeTick),

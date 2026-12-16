@@ -54,10 +54,7 @@ int PollMemCardInserted(int* result);
 int PollMemCardReinserted(int* result);
 int ConfirmDontEverSave(int);
 
-static inline MenuItem MakeSavingTitle(CardTask* task) {
-    const struct { int length; } label = {(int)strlen(task->Title())};
-    return MenuItem("title", task->Title(), CaptionContext(label.length));
-}
+#include "game/menucaption.h"
 
 void InitializeSaveMenu(CardTask* task) {
     s32 now = GetMilliseconds();
@@ -73,7 +70,7 @@ void InitializeSaveMenu(CardTask* task) {
     MenuItem items[] = {
         MenuItem(saving_dialog_enter),
         MenuItem(saving_dialog_exit),
-        MakeSavingTitle(task),
+        CaptionItem("title", task->Title(), strlen(task->Title())),
         MenuItem("circle_list", 10, strings.list, 0, 0),
         MenuItem(UiAnimeTick),
         sMenuEnd,

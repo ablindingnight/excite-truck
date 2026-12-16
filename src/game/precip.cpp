@@ -590,8 +590,8 @@ void SnowSystem::Update(void) {
     lastDir = cam.rot.z;
 }
 
-static inline int GridYLimit(s32 height, int edge) {
-    return height < edge ? height : edge;
+static inline int ClipGridEdge(s32 limit, int edge) {
+    return limit < edge ? limit : edge;
 }
 
 void SnowSystem::Draw(void) {
@@ -615,7 +615,7 @@ void SnowSystem::Draw(void) {
     for (int gx = 0; gx < gScreenWidth / 64 + 1; gx++) {
         for (int gy = 0; gy < gScreenHeight / 64 + 1; gy++) {
             int y1 = (gy + 1) * 64;
-            DrawTexturedScreenRect(gx * 64, gy * 64, gScreenWidth < ((gx + 1) * 64) ? gScreenWidth : ((gx + 1) * 64), GridYLimit(gScreenHeight, y1),
+            DrawTexturedScreenRect(gx * 64, gy * 64, ClipGridEdge(gScreenWidth, (gx + 1) * 64), ClipGridEdge(gScreenHeight, y1),
                         driftX + (f32)(gx * 7) / 3.0f, driftY + (f32)(gy * 7) / 5.0f, (1.0f + driftX) + (f32)(gx * 7) / 3.0f, (1.0f + driftY) + (f32)(gy * 7) / 5.0f, 0x6EFFFFFF);
         }
     }

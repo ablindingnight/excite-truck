@@ -530,10 +530,7 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     }
     roll = MaxF(roll, -lim);
     SetRotVec(rot, RVec3(car->sway_angle_z + d->yaw, 0.0f, roll));
-    // Named references: retail keeps both matrix addresses in saved registers through MulM's Dot calls.
-    const ValMatrix& body = d->body;
-    ValMatrix& rest = d->rest;
-    MulM(&rest.rot.x.x, &body.rot.x.x, &rot.x.x);
+    MulM(&d->rest.Mat().x.x, &d->body.Mat().x.x, &rot.x.x);
     d->rest.pos = d->body.pos;
     ComputeJointWorldMatrix(&d->wheelMtx, d->wheel, &m);
     StepPSysAndGetPoints(d->sys, (RVec3*)pts, &cnt, RVec3(0.0f, -1000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));

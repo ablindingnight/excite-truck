@@ -14,6 +14,7 @@
 #include "game/plainvec.h"
 #include "game/byteswap.h"
 #include "game/mathutil.h"
+#include "game/tadds.h"
 
 struct PCell {
     PVec3 center;  // offset 0x0
@@ -38,6 +39,10 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 
 
 extern "C" {
+
+static inline PVec3* TriNormal(PTri* triangle) {
+    return &triangle->n;
+}
 
 // Contact points of a sphere (pos, radius) with the mesh placed at xf (or untransformed). Writes up to
 // *count points to out and returns the number written in *count.
@@ -68,15 +73,13 @@ void FindSphereMeshContacts(PMesh* mesh, const PVec3* pos, RVec3* out, int* coun
         int j;
         for (j = c->first; j < c->end; j++) {
             PTri* t = &mesh->tris[j];
-            f32 dist = t->d - PSVECDotProduct(&lp, &t->n);
+            f32 dist = t->d - PSVECDotProduct(&lp, TriNormal(t));
             if (-dist > radius || -dist < 0.0f) {
                 continue;
             }
             PVec3* edge = t->edge;
             PVec3 proj;
-            proj.x = lp.x + t->n.x * dist;
-            proj.y = lp.y + t->n.y * dist;
-            proj.z = lp.z + t->n.z * dist;
+            TAddS(&proj, &lp, TriNormal(t), dist);
             PVec3 tv[3];
             tv[0] = mesh->verts[t->v[0]];
             tv[1] = mesh->verts[t->v[1]];
@@ -183,9 +186,7 @@ f32 GetSquaredDistanceToLine(const PVec3* point, const PVec3* origin, const PVec
 }
 
 // Ray against the mesh; *t holds the current best distance and is lowered on a hit.
-static inline PVec3* TriNormal(PTri* triangle) {
-    return &triangle->n;
-}
+
 
 int RaycastPMesh(PMesh* mesh, const PVec3* org, const PVec3* dir, f32* t, PVec3* nrm) {
     PVec3* n;
@@ -268,7 +269,7 @@ void SwapPMesh(PMesh* mesh) {
             SwapHalf(&t->v[k]);
             SwapWords(&t->edge[k], 3);
         }
-        SwapWords(&t->n, 3);
+        SwapWords(TriNormal(t), 3);
         SwapWord(&t->d);
     }
 }

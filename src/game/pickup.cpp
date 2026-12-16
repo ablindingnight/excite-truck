@@ -597,9 +597,6 @@ static inline void RotVec(f32* out, const f32* m, const f32* in) {
     out[2] = z;
 }
 
-// Helper names unproven: the size is an inline argument (target loads it before the compare).
-static inline f32 LoEdge(f32 v, f32 size) { return MIN(v, 0.0f) - 1.1f * size; }
-static inline f32 HiEdge(f32 v, f32 size) { f32 m = MAX(v, 0.0f); return m + 1.1f * size; }
 /* Helper name unproven: out = a - b. */
 static inline void SubVec(f32* out, const f32* a, const f32* b) {
     out[0] = a[0] - b[0];
@@ -634,11 +631,10 @@ PickupCounts CollectPickups(int player) {
             RotVec(l, &rec->mtx.rot.x.x, l);
             dims = (BoxShape*)car->child;
             f32 x = l[0];
-            f32 w = dims->half.x;
-            lo.x = LoEdge(x, w);
-            lo.y = LoEdge(l[2], dims->half.z);
-            hi.x = HiEdge(l[0], dims->half.x);
-            hi.y = HiEdge(l[2], dims->half.z);
+            lo.x = MIN(x, 0.0f) - 1.1f * dims->HalfX();
+            lo.y = MIN(l[2], 0.0f) - 1.1f * dims->HalfZ();
+            hi.x = MAX(l[0], 0.0f) + 1.1f * dims->HalfX();
+            hi.y = MAX(l[2], 0.0f) + 1.1f * dims->HalfZ();
             const f32 len = dims->half.z;
             const f32 wid = dims->half.x;
             const f32 lengthSquared = len * len;

@@ -57,6 +57,7 @@ public:
     virtual f32 Radius(void);
     virtual void DrawDebug(void);
     virtual ~SphereShape(void) {}
+    f32 Rad(void) const { return radius; }  // Name of the getter unproven
     f32 radius;    // offset 0x24
     RVec3 center;  // offset 0x28
     RVec3 world_center;     // offset 0x34: world centre
@@ -176,6 +177,8 @@ public:
     virtual f32 Radius(void);
     virtual void DrawDebug(void);
     virtual ~TubeBase(void) {}
+    f32 Rad(void) const { return rad; }    // Names of the getters unproven
+    f32 Half(void) const { return half; }
     f32 rad;   // offset 0x24
     f32 half;  // offset 0x28: half the length between the end spheres
 };
@@ -253,6 +256,11 @@ public:
     virtual void DrawDebug(void);
     virtual ~BoxShape(void) {}
     virtual ValMatrix* vf50(void);  // the frame it collides in
+    f32 HalfX(void) const { return half.x; }  // Names of the getters unproven
+    f32 HalfY(void) const { return half.y; }
+    f32 HalfZ(void) const { return half.z; }
+    f32 Rad(void) const { return radius; }
+    RVec3 HalfSize(void) const { return RVec3(HalfX(), HalfY(), HalfZ()); }
     RVec3 half;  // offset 0x24
     f32 radius;  // offset 0x30
     s32 linked_ends;     // offset 0x34
