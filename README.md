@@ -27,15 +27,22 @@ steers code generation, statements in an unnatural order, or an optimisation `#p
 function. Ordinary code that the original could have had (an unused function, a real helper, a project-wide
 compiler setting) is not a trick.
 
-**1,005** such sites have been found so far: 736 in the first audits and 269 more since, 45 of them from an outside
-review on 2026-12-09. As of 2026-12-16, **798 are fixed and 201 are open**, and none wait on a decision. The other 6 were cleared on 2026-12-15 as real functions: the shipped code shows a separate function at those places, and a second check could not write them any ordinary way without one. Their names are ours. The open number went up from 188 because more than 130 newly found sites were added to the list, not because the code got worse: 55 of them came from reading every helper that is used only once and was not on the list yet. Of the open ones, 149 are tricks and 52 are
-suspected: mostly helpers used only once, with no proof either way. On 2026-12-09 an outside re-read of every site we had marked fixed
-reopened 18, and our own re-read of every site we had cleared as real code moved 147 back: 30 whose own comments admit they shape the
-compiler output, and 117 one-use helpers we had cleared without proof (2 of those have since been proven real from Excitebots). One helper we had counted as a trick, in drone.cpp, turned out to be a real function: Excitebike: World Rally, built on the same engine, has it as a function of its own. Casts between our own look-alike vector and matrix types, counted separately by a project script that is not published, went from 983 to 278 the same day. Seven more are approved for
-now but still artificial. There are likely a few more not yet listed. These numbers were
-corrected after an outside audit: our first count said 179 open, because the tool took a trick as fixed when its
-line changed, even if the trick was still there. The audit list is not published yet.
-Fixing these, without changing a single byte of the built game, is the remaining work.
+**984** such sites have been found so far. As of 2026-12-16, **754 are fixed, 200 are open** and 30 were cleared after a second look.
+Of the open ones, 157 are tricks and 43 are suspected: mostly helpers used only once, with no proof either way. Seven more are
+approved for now but still artificial, and there are likely a few more that are not listed yet.
+
+The 30 cleared sites are not tricks: 23 are real functions (the shipped code, or a failed attempt to write it any ordinary way
+without them, shows that a separate function was there; their names are ours), and at 7 places the shipped game itself does
+something odd, such as storing a value that nothing reads.
+
+Our count has been wrong before, so here is how. Until 2026-12-16 this page said 798 fixed of 1,005. That was too high: the tool
+took a site as fixed when its line had moved or been reworded, and some sites were listed twice. Reading the doubtful ones again put
+the number at 749 of 983; the work since then is on top of that. Earlier checks on 2026-12-09 reopened 18 sites we had called fixed
+and 147 we had called real code. The audit list is not published yet.
+
+Casts between our own look-alike vector and matrix types are counted separately: 983 became 278 on 2026-12-09.
+
+Fixing the open sites, without changing a single byte of the built game, is the remaining work.
 
 PC port: [Nice Crash](https://github.com/ablindingnight/nice-crash) builds this source as a native Windows game
 (you supply your own disc). Its latest release is [v0.4.8](https://github.com/ablindingnight/nice-crash/releases/tag/v0.4.8).
