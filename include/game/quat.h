@@ -83,6 +83,7 @@ static inline void WriteQuaternionMatrix(f32* dst, const Quat* q) {
 // Rotation in a frame basis or bone matrix.
 template <class Q>
 static inline void WriteQuaternionMatrix(Mat3& m, const Q* q) {
+    Vec* r = &m.x;
     f32 x2 = q->x + q->x;
     f32 y2 = q->y + q->y;
     f32 z2 = q->z + q->z;
@@ -95,15 +96,15 @@ static inline void WriteQuaternionMatrix(Mat3& m, const Q* q) {
     f32 yz = q->y * z2;
     f32 wz = q->w * z2;
     f32 xy = q->x * y2;
-    m.x.x = 1.0f - (yy + zz);
-    m.y.x = xy - wz;
-    m.z.x = xz + wy;
-    m.x.y = xy + wz;
-    m.y.y = 1.0f - (xx + zz);
-    m.z.y = yz - wx;
-    m.x.z = xz - wy;
-    m.y.z = yz + wx;
-    m.z.z = 1.0f - (xx + yy);
+    r[0].x = 1.0f - (yy + zz);
+    r[1].x = xy - wz;
+    r[2].x = xz + wy;
+    r[0].y = xy + wz;
+    r[1].y = 1.0f - (xx + zz);
+    r[2].y = yz - wx;
+    r[0].z = xz - wy;
+    r[1].z = yz + wx;
+    r[2].z = 1.0f - (xx + yy);
 }
 
 // Component-wise quaternion blend, shared by paths and skeletal animation.

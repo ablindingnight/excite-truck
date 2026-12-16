@@ -743,6 +743,7 @@ struct Pickup {
     }
     void Draw(Color col);
     void DrawModel(Color col, bool spin);  // Name unproven
+    void DrawQuestion(Color col);          // Name unproven
     Palette* GetPalette(void);
     void Update(void);
     ValMatrix* Frame(void) { return solid_object; }
@@ -3096,28 +3097,26 @@ inline void Pickup::DrawModel(Color col, bool spin) {
     }
 }
 
+// The turning question mark of a multi pickup.
+inline void Pickup::DrawQuestion(Color col) {
+    Color old_ambient = SetRenderAmbientColor(col);
+    int old_light = SetRenderLightColor(0);
+    RVec3 at;
+    at = RVec3(pos.x, 1.25f + pos.y, pos.z);
+    f32 angle = 6.2831855f * (f32)fmod(0.5f * GetWorldTime(), 1.0);
+    ValMatrix m;
+    m.pos = at;
+    m.rot.SetRotY(angle);
+    DrawWholeModel(gMorphQstModel, &m);
+    SetRenderLightColor(old_light);
+    SetRenderAmbientColor(old_ambient);
+}
+
 inline void Pickup::Draw(Color col) {
     if (kind == kPickupSpin) {
         DrawModel(col, true);
     } else if (kind == kPickupMulti) {
-        int old_light;
-        Color old_ambient;
-        V3 p;
-        old_ambient = SetRenderAmbientColor(col);
-        old_light = SetRenderLightColor(0);
-        V3 at;
-        ValMatrix m;
-        p.Set(pos.x, 1.25f + pos.y, pos.z);
-        at = p;
-        const f32& angle = 6.2831855f * (f32)fmod(0.5f * GetWorldTime(), 1.0);
-        Mat3* rotation = (Mat3*)&m;
-        m.pos.y = at.y;
-        m.pos.x = at.x;
-        m.pos.z = at.z;
-        rotation->SetRotY(angle);
-        DrawWholeModel(gMorphQstModel, &m);
-        SetRenderLightColor(old_light);
-        SetRenderAmbientColor(old_ambient);
+        DrawQuestion(col);
     } else {
         int old_light;
         Color old_ambient = SetRenderAmbientColor(col);

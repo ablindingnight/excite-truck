@@ -60,58 +60,74 @@ double cos(double x);
 double sin(double x);
 }
 
-// The game's 3x3 matrix: its x, y and z rows (it copies a row at a time, as retail does). One class for what used
-// to be Mat3 (float m[3][3]), MatRows and Mtx33 (xx..zz). Names unproven.
+// The game's 3x3 matrix: three row vectors. Retail copies it a row at a time (RigidBody::Update and Flush), so the rows
+// are members of their own and not a float[3][3]; its functions walk the rows through one pointer. Names unproven.
 struct Mat3 {
     void SetRotX(float a) {
+        Vec* m = &x;
         float c = cos(a);
         float s = sin(a);
-        x.x = 1.0f;
-        x.y = 0.0f;
-        x.z = 0.0f;
-        y.x = 0.0f;
-        y.y = c;
-        y.z = s;
-        z.x = 0.0f;
-        z.y = -s;
-        z.z = c;
+        m[0].x = 1.0f;
+        m[0].y = 0.0f;
+        m[0].z = 0.0f;
+        m[1].x = 0.0f;
+        m[1].y = c;
+        m[1].z = s;
+        m[2].x = 0.0f;
+        m[2].y = -s;
+        m[2].z = c;
     }
     void SetScale(float s) {
-        x.x = s;
-        x.y = 0.0f;
-        x.z = 0.0f;
-        y.x = 0.0f;
-        y.y = s;
-        y.z = 0.0f;
-        z.x = 0.0f;
-        z.y = 0.0f;
-        z.z = s;
+        Vec* m = &x;
+        m[0].x = s;
+        m[0].y = 0.0f;
+        m[0].z = 0.0f;
+        m[1].x = 0.0f;
+        m[1].y = s;
+        m[1].z = 0.0f;
+        m[2].x = 0.0f;
+        m[2].y = 0.0f;
+        m[2].z = s;
+    }
+    void SetScale(float sx, float sy, float sz) {
+        Vec* m = &x;
+        m[0].x = sx;
+        m[0].y = 0.0f;
+        m[0].z = 0.0f;
+        m[1].x = 0.0f;
+        m[1].y = sy;
+        m[1].z = 0.0f;
+        m[2].x = 0.0f;
+        m[2].y = 0.0f;
+        m[2].z = sz;
     }
     void SetRotY(float a) {
+        Vec* m = &x;
         float c = cos(a);
         float s = sin(a);
-        x.x = c;
-        x.y = 0.0f;
-        x.z = -s;
-        y.x = 0.0f;
-        y.y = 1.0f;
-        y.z = 0.0f;
-        z.x = s;
-        z.y = 0.0f;
-        z.z = c;
+        m[0].x = c;
+        m[0].y = 0.0f;
+        m[0].z = -s;
+        m[1].x = 0.0f;
+        m[1].y = 1.0f;
+        m[1].z = 0.0f;
+        m[2].x = s;
+        m[2].y = 0.0f;
+        m[2].z = c;
     }
     void SetRotZ(float a) {
+        Vec* m = &x;
         float c = cos(a);
         float s = sin(a);
-        x.x = c;
-        x.y = s;
-        x.z = 0.0f;
-        y.x = -s;
-        y.y = c;
-        y.z = 0.0f;
-        z.x = 0.0f;
-        z.y = 0.0f;
-        z.z = 1.0f;
+        m[0].x = c;
+        m[0].y = s;
+        m[0].z = 0.0f;
+        m[1].x = -s;
+        m[1].y = c;
+        m[1].z = 0.0f;
+        m[2].x = 0.0f;
+        m[2].y = 0.0f;
+        m[2].z = 1.0f;
     }
     static Mat3 RotX(float a) {
         Mat3 m;
@@ -125,28 +141,29 @@ struct Mat3 {
     }
     void SetEuler(float y, float x, float z);
     void Identity(void) {
-        float (*m)[3] = (float(*)[3])this;
-        m[0][0] = 1.0f;
-        m[0][1] = 0.0f;
-        m[0][2] = 0.0f;
-        m[1][0] = 0.0f;
-        m[1][1] = 1.0f;
-        m[1][2] = 0.0f;
-        m[2][0] = 0.0f;
-        m[2][1] = 0.0f;
-        m[2][2] = 1.0f;
+        Vec* m = &x;
+        m[0].x = 1.0f;
+        m[0].y = 0.0f;
+        m[0].z = 0.0f;
+        m[1].x = 0.0f;
+        m[1].y = 1.0f;
+        m[1].z = 0.0f;
+        m[2].x = 0.0f;
+        m[2].y = 0.0f;
+        m[2].z = 1.0f;
     }
     Mat3& Transpose(void) {
+        Vec* m = &x;
         float t;
-        t = x.y;
-        x.y = y.x;
-        y.x = t;
-        t = x.z;
-        x.z = z.x;
-        z.x = t;
-        t = y.z;
-        y.z = z.y;
-        z.y = t;
+        t = m[0].y;
+        m[0].y = m[1].x;
+        m[1].x = t;
+        t = m[0].z;
+        m[0].z = m[2].x;
+        m[2].x = t;
+        t = m[1].z;
+        m[1].z = m[2].y;
+        m[2].y = t;
         return *this;
     }
     ValVec3 x;

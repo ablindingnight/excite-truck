@@ -891,20 +891,13 @@ void BigRingMan::Make(BigRing* ring, const EfxCar* car, f32 radius) {
     ring->emitter = CreateParticleSystem(&particles, "ring fire", gFireTextureName);
     int n = MIN((int)(4.0f * radius), 12);
     n = MAX(n, 1);
-    Mat3* rp = &rot;
     rot.SetRotZ(6.2831855f / n);
     Mat3 basis = car->m.rot;
-    // MATCHING-AID: named byte walker over the ring points; the compiler walker ranks below rp.
-    u8* q;
-    int i = 0;
-    if (n > 0) {
-        q = (u8*)ring;
-        for (; i < n; q += 12, i++) {
-            *(f32*)(q + 4) = car->m.pos.x + basis.y.x * radius;
-            *(f32*)(q + 8) = car->m.pos.y + basis.y.y * radius;
-            *(f32*)(q + 12) = car->m.pos.z + basis.y.z * radius;
-            Mat3Mul(&basis, rp, &basis);
-        }
+    for (int i = 0; i < n; i++) {
+        ring->pts[i].x = car->m.pos.x + basis.y.x * radius;
+        ring->pts[i].y = car->m.pos.y + basis.y.y * radius;
+        ring->pts[i].z = car->m.pos.z + basis.y.z * radius;
+        Mat3Mul(&basis, &rot, &basis);
     }
     ring->count = n;
     ring->t = 0.0f;

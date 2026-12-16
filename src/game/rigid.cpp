@@ -235,20 +235,6 @@ void RigidBody::AccelAt(RVec3* out, const RVec3* point) {
     out->z += accel.z;
 }
 
-
-
-
-
-/* Helper name unproven: the body rotation matrix. */
-inline RMat33* RigidBody::Rot(void) {
-    return &mtx.rot;
-}
-
-/* Helper name unproven: the inverse inertia matrix. */
-inline RMat33* RigidBody::InvInertia(void) {
-    return &invI;
-}
-
 /* Helper name unproven: hands each pending impulse, scaled by the total weight, to its object. */
 inline void RigidBody::NotifyAll(void) {
     int i;
@@ -269,12 +255,9 @@ inline void RigidBody::NotifyAll(void) {
 void RigidBody::Update(void) {
     int i;
     ImpRec* p;
-    RMat33* wi;
     f32 k;
-    RMat33* ii;
     Corner* c;
     int j;
-    RMat33* rr;
     f32 inv;
     ImpRec* q;
     RVec3 g;
@@ -350,28 +333,15 @@ void RigidBody::Update(void) {
 
         TScale(&dr, &avel, 0.0166833512f);
         SetRotVec(r.rot, dr);
-        {
-            rr = Rot();
-            RMat33* rotation = &r.rot;
-            Mat3Mul(rr, rr, rotation);
-        }
+        Mat3Mul(&mtx.rot, &mtx.rot, &r.rot);
     }
     {
         RMat33 tmp;
         RMat33 rt;
         rt = mtx.rot;
         rt.Transpose();
-        {
-            ii = InvInertia();
-            RMat33* rtp = &rt;
-            RMat33* tp = &tmp;
-            Mat3Mul(tp, rtp, ii);
-        }
-        {
-            wi = &worldInvI;
-            rr = Rot();
-            Mat3Mul(wi, &tmp, rr);
-        }
+        Mat3Mul(&tmp, &rt, &invI);
+        Mat3Mul(&worldInvI, &tmp, &mtx.rot);
     }
     force.x = 0.0f;
     force.y = 0.0f;
@@ -390,9 +360,6 @@ void RigidBody::Update(void) {
 
 
 void RigidBody::Flush(RVec3* out_force, RVec3* out_torque) {
-    RMat33* ii;
-    RMat33* wi;
-    RMat33* rr;
     if ((nAdded > 0 ? sub[0] : 0) && ground_collision_enabled && uses_ground_collision) {
         (nAdded > 0 ? sub[0] : 0)->CollideGround();
     }
@@ -431,17 +398,8 @@ void RigidBody::Flush(RVec3* out_force, RVec3* out_torque) {
         RMat33 rt;
         rt = mtx.rot;
         rt.Transpose();
-        {
-            ii = InvInertia();
-            RMat33* rtp = &rt;
-            RMat33* tp = &tmp;
-            Mat3Mul(tp, rtp, ii);
-        }
-        {
-            wi = &worldInvI;
-            rr = Rot();
-            Mat3Mul(wi, &tmp, rr);
-        }
+        Mat3Mul(&tmp, &rt, &invI);
+        Mat3Mul(&worldInvI, &tmp, &mtx.rot);
     }
     CollVolume::Update();
     UpdateCell();

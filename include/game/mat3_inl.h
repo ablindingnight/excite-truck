@@ -25,36 +25,39 @@ inline void Mat3RotY(Mat3* m, f32 a) { m->SetRotY(a); }
 
 inline void Mat3RotZ(Mat3* m, f32 a) { m->SetRotZ(a); }
 
-inline void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b) {
+inline void Mat3Mul(Mat3* o, const Mat3* ma, const Mat3* mb) {
+    Vec* out = &o->x;
+    const Vec* a = &ma->x;
+    const Vec* b = &mb->x;
     if (out == a || out == b) {
-        f32 m00 = Dot(b->x.x, a->x.x, b->y.x, a->x.y, b->z.x, a->x.z);
-        f32 m10 = Dot(b->x.x, a->y.x, b->y.x, a->y.y, b->z.x, a->y.z);
-        f32 m20 = Dot(b->x.x, a->z.x, b->y.x, a->z.y, b->z.x, a->z.z);
-        f32 m01 = Dot(b->x.y, a->x.x, b->y.y, a->x.y, b->z.y, a->x.z);
-        f32 m11 = Dot(b->x.y, a->y.x, b->y.y, a->y.y, b->z.y, a->y.z);
-        f32 m21 = Dot(b->x.y, a->z.x, b->y.y, a->z.y, b->z.y, a->z.z);
-        f32 m02 = Dot(b->x.z, a->x.x, b->y.z, a->x.y, b->z.z, a->x.z);
-        f32 m12 = Dot(b->x.z, a->y.x, b->y.z, a->y.y, b->z.z, a->y.z);
-        f32 m22 = Dot(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
-        out->x.x = m00;
-        out->y.x = m10;
-        out->z.x = m20;
-        out->x.y = m01;
-        out->y.y = m11;
-        out->z.y = m21;
-        out->x.z = m02;
-        out->y.z = m12;
-        out->z.z = m22;
+        f32 m00 = Dot(b[0].x, a[0].x, b[1].x, a[0].y, b[2].x, a[0].z);
+        f32 m10 = Dot(b[0].x, a[1].x, b[1].x, a[1].y, b[2].x, a[1].z);
+        f32 m20 = Dot(b[0].x, a[2].x, b[1].x, a[2].y, b[2].x, a[2].z);
+        f32 m01 = Dot(b[0].y, a[0].x, b[1].y, a[0].y, b[2].y, a[0].z);
+        f32 m11 = Dot(b[0].y, a[1].x, b[1].y, a[1].y, b[2].y, a[1].z);
+        f32 m21 = Dot(b[0].y, a[2].x, b[1].y, a[2].y, b[2].y, a[2].z);
+        f32 m02 = Dot(b[0].z, a[0].x, b[1].z, a[0].y, b[2].z, a[0].z);
+        f32 m12 = Dot(b[0].z, a[1].x, b[1].z, a[1].y, b[2].z, a[1].z);
+        f32 m22 = Dot(b[0].z, a[2].x, b[1].z, a[2].y, b[2].z, a[2].z);
+        out[0].x = m00;
+        out[1].x = m10;
+        out[2].x = m20;
+        out[0].y = m01;
+        out[1].y = m11;
+        out[2].y = m21;
+        out[0].z = m02;
+        out[1].z = m12;
+        out[2].z = m22;
     } else {
-        out->x.x = Dot(b->x.x, a->x.x, b->y.x, a->x.y, b->z.x, a->x.z);
-        out->y.x = Dot(b->x.x, a->y.x, b->y.x, a->y.y, b->z.x, a->y.z);
-        out->z.x = Dot(b->x.x, a->z.x, b->y.x, a->z.y, b->z.x, a->z.z);
-        out->x.y = Dot(b->x.y, a->x.x, b->y.y, a->x.y, b->z.y, a->x.z);
-        out->y.y = Dot(b->x.y, a->y.x, b->y.y, a->y.y, b->z.y, a->y.z);
-        out->z.y = Dot(b->x.y, a->z.x, b->y.y, a->z.y, b->z.y, a->z.z);
-        out->x.z = Dot(b->x.z, a->x.x, b->y.z, a->x.y, b->z.z, a->x.z);
-        out->y.z = Dot(b->x.z, a->y.x, b->y.z, a->y.y, b->z.z, a->y.z);
-        out->z.z = Dot(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
+        out[0].x = Dot(b[0].x, a[0].x, b[1].x, a[0].y, b[2].x, a[0].z);
+        out[1].x = Dot(b[0].x, a[1].x, b[1].x, a[1].y, b[2].x, a[1].z);
+        out[2].x = Dot(b[0].x, a[2].x, b[1].x, a[2].y, b[2].x, a[2].z);
+        out[0].y = Dot(b[0].y, a[0].x, b[1].y, a[0].y, b[2].y, a[0].z);
+        out[1].y = Dot(b[0].y, a[1].x, b[1].y, a[1].y, b[2].y, a[1].z);
+        out[2].y = Dot(b[0].y, a[2].x, b[1].y, a[2].y, b[2].y, a[2].z);
+        out[0].z = Dot(b[0].z, a[0].x, b[1].z, a[0].y, b[2].z, a[0].z);
+        out[1].z = Dot(b[0].z, a[1].x, b[1].z, a[1].y, b[2].z, a[1].z);
+        out[2].z = Dot(b[0].z, a[2].x, b[1].z, a[2].y, b[2].z, a[2].z);
     }
 }
 

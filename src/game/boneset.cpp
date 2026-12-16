@@ -25,44 +25,7 @@ extern "C" {
 s32 NewBoneFrameCmd(int a, const ValMatrix* m, s32 n);
 }
 
-
-
-// d = a * b
-static inline void MtxMul(Mtx33& d, const Mtx33& a, const Mtx33& b) {
-    if (&d == &a || &d == &b) {
-        f32 t00 = Dot(b.x.x, a.x.x, b.y.x, a.x.y, b.z.x, a.x.z);
-        f32 t10 = Dot(b.x.x, a.y.x, b.y.x, a.y.y, b.z.x, a.y.z);
-        f32 t20 = Dot(b.x.x, a.z.x, b.y.x, a.z.y, b.z.x, a.z.z);
-        f32 t01 = Dot(b.x.y, a.x.x, b.y.y, a.x.y, b.z.y, a.x.z);
-        f32 t11 = Dot(b.x.y, a.y.x, b.y.y, a.y.y, b.z.y, a.y.z);
-        f32 t21 = Dot(b.x.y, a.z.x, b.y.y, a.z.y, b.z.y, a.z.z);
-        f32 t02 = Dot(b.x.z, a.x.x, b.y.z, a.x.y, b.z.z, a.x.z);
-        f32 t12 = Dot(b.x.z, a.y.x, b.y.z, a.y.y, b.z.z, a.y.z);
-        f32 t22 = Dot(b.x.z, a.z.x, b.y.z, a.z.y, b.z.z, a.z.z);
-        d.x.x = t00;
-        d.y.x = t10;
-        d.z.x = t20;
-        d.x.y = t01;
-        d.y.y = t11;
-        d.z.y = t21;
-        d.x.z = t02;
-        d.y.z = t12;
-        d.z.z = t22;
-    } else {
-        d.x.x = Dot(b.x.x, a.x.x, b.y.x, a.x.y, b.z.x, a.x.z);
-        d.y.x = Dot(b.x.x, a.y.x, b.y.x, a.y.y, b.z.x, a.y.z);
-        d.z.x = Dot(b.x.x, a.z.x, b.y.x, a.z.y, b.z.x, a.z.z);
-        d.x.y = Dot(b.x.y, a.x.x, b.y.y, a.x.y, b.z.y, a.x.z);
-        d.y.y = Dot(b.x.y, a.y.x, b.y.y, a.y.y, b.z.y, a.y.z);
-        d.z.y = Dot(b.x.y, a.z.x, b.y.y, a.z.y, b.z.y, a.z.z);
-        d.x.z = Dot(b.x.z, a.x.x, b.y.z, a.x.y, b.z.z, a.x.z);
-        d.y.z = Dot(b.x.z, a.y.x, b.y.z, a.y.y, b.z.z, a.y.z);
-        d.z.z = Dot(b.x.z, a.z.x, b.y.z, a.z.y, b.z.z, a.z.z);
-    }
-}
-
 extern "C" {
-
 
 BoneSet* GetModelBoneSet(s32 model) {
     ModelInfo* model_info = GetModelInfo(model);
@@ -87,47 +50,35 @@ void CopyBoneSet(const BoneSet* set, Bone* out, s32* n) {
     *n = nb;
 }
 
-// PROVISIONAL: scratch storage/address ownership and names. The loop and all
-// emitted bytes match retail; original author declarations remain unknown.
+// Each bone turns about its own joint (the rest position) and then follows its parent.
 s32 ComputeBoneTransforms(const BoneSet* set, const RVec4* pose, int n, ValMatrix* root) {
     ValMatrix world[32];
     ValMatrix skin[32];
-    Mtx33* rotation;
-    Mtx33* inverse;
-    Mtx33* product;
-    const Bone* bone;
-    const RVec4* q;
-    ValMatrix* world_pose;
     ValMatrix local;
     ValMatrix parent;
     Mtx33 rot;
     ValMatrix t;
     Mtx33 m;
     ValMatrix a;
-    int i = 0;
-    if (n > 0) {
-        q = pose;
-        rotation = &rot;
-        inverse = &m;
-        product = &t.rot;
-        for (bone = set->bones, world_pose = world; i < n; bone++, q++, world_pose++, i++) {
-            local = bone->rest;
-            if (bone->parent < 1) {
-                parent.Identity();
-            } else {
-                parent = world[bone->parent];
-            }
-            WriteQuaternionMatrix(*rotation, q + 1);
-            *inverse = local.rot;
-            inverse->Transpose();
-            MtxMul(*product, *inverse, *rotation);
-            MulVecM(&t.pos, &local.pos, product);
-            t.pos.x *= -1.0f;
-            t.pos.y *= -1.0f;
-            t.pos.z *= -1.0f;
-            MulPose(&a, &t, &local);
-            MulPose(world_pose, &a, &parent);
+    int i;
+    for (i = 0; i < n; i++) {
+        const Bone* bone = &set->bones[i];
+        local = bone->rest;
+        if (bone->parent < 1) {
+            parent.Identity();
+        } else {
+            parent = world[bone->parent];
         }
+        WriteQuaternionMatrix(rot, &pose[i + 1]);
+        m = local.rot;
+        m.Transpose();
+        Mat3Mul(&t.rot, &m, &rot);
+        MulVecM(&t.pos, &local.pos, &t.rot);
+        t.pos.x *= -1.0f;
+        t.pos.y *= -1.0f;
+        t.pos.z *= -1.0f;
+        MulPose(&a, &t, &local);
+        MulPose(&world[i], &a, &parent);
     }
     world[0].pos.x = pose[0].x;
     world[0].pos.y = pose[0].y;

@@ -8,9 +8,8 @@
 // The rigid body (vtable emitted by rigid.cpp, which defines Init, its first non-inline virtual): a collision
 // volume with mass, inertia, velocities, accumulated forces and the impulses other shapes pushed on it this
 // step. One declaration for every unit (port ODR work, 2026-11-16). The empty or constant virtuals (vf18, vf2C,
-// vf40, vf3C) are inline: retail keeps them as weak copies. Rot, InvInertia and NotifyAll are inline members
-// whose bodies sit in rigid.cpp after their first use (MWCC places their code by that order); other units do
-// not call them. Field and method names unproven unless a string names them.
+// vf40, vf3C) are inline: retail keeps them as weak copies. NotifyAll is an inline member
+// whose body sits in rigid.cpp; other units do not call it. Field and method names unproven unless a string names them.
 
 class CollShape;
 struct Corner;  // a contact point (corners.cpp)
@@ -25,10 +24,6 @@ struct RigidDesc : BodyDesc {
 };
 
 class RigidBody : public CollVolume {
-public:
-    RMat33* InvInertia(void);  // inline, defined in rigid.cpp
-public:
-    RMat33* Rot(void);  // inline, defined in rigid.cpp
 public:
     RigidBody(void);
     virtual void Init(BodyDesc* d);
