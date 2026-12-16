@@ -1918,13 +1918,11 @@ void ApplyAiSideClearance(AIDriver* driver, AITarget* target) {
     if (any) {
         CheckAiCrowdedSides(driver);
         if (driver->avoid.left.valid) {
-            // PROVISIONAL: names for real neighbor-center and previous-bound values.
             f32 c0 = driver->avoid.left.hit.rel.x;
             f32 v0 = driver->avoid.left.hit.vel.x;
             f32 relativeCenter = c0 + 0.5f * v0;
-            f32 priorLimit = driver->avoid.lo;
             f32 lo = (Ft(2.0f) + gAiCarWidth) + (driver->now.lateral + relativeCenter);
-            driver->avoid.lo = priorLimit > lo ? priorLimit : lo;
+            driver->avoid.lo = MaxF(driver->avoid.lo, lo);
         }
         if (driver->avoid.right.valid) {
             // PROVISIONAL: names for real neighbor-center and previous-bound values.
