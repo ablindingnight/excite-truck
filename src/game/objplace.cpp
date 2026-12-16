@@ -567,7 +567,7 @@ inline void MatPlacer::GetTweakers(FixedSimpleArray<ObjTweak, 1>* out, u8** clum
 }
 
 extern "C" {
-void ExtractTweakersFromLayer(FixedSimpleArray<ObjTweak, 1>* out, u8** clumpy, InlineVec<MatPlacer*, 6>* set, int layer) {
+void ExtractTweakersFromLayer(FixedSimpleArray<ObjTweak, 1>* out, u8** clumpy, SetPlacer* set, int layer) {
     if (layer >= 0 && layer < set->count) {
         set->data[layer]->GetTweakers(out, clumpy);
     } else {
@@ -653,4 +653,4 @@ void QueueObjLoc(ObjList* list, const ValVec3* pos, u16 kind, f32 scale) {
 
 }  // extern "C"
 
-extern "C" int GetGroundObjectLayerCount(FixedSimpleArray<SetPlacer*, 16>* v) { return v->count; }
+extern "C" int GetGroundObjectLayerCount(SetPlacer* v) { return v->count; }

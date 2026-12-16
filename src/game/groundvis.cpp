@@ -46,19 +46,6 @@ struct GroundStack {
     GroundNode& Pop(void) { return nodes[--count]; }
 };
 
-struct GroundLayer {
-    u32 a;  // offset 0x0
-    u32 b;  // offset 0x4
-};
-
-struct GroundSet {
-    u8 pad0[0x4];
-    GMat* terrain;           // offset 0x4
-    u32 objects;           // offset 0x8
-    GroundLayer layers[4];  // offset 0xC
-    u32 sky;               // offset 0x2C
-};
-
 #include "game/scopetimer.h"
 #include "game/mathutil.h"
 
@@ -81,21 +68,21 @@ u16 AddGMatVertex(GMat* t, const ValVec3* p);  /* PORT: the definition's width (
 void DrawGMatLayers(GMat* t);
 void InitGroundObjects(void);
 void FreeObjectPlacerSets(void);
-void DrawSetPlacer(u32 o);
+void DrawSetPlacer(SetPlacer* o);
 void LoadSkagBags(void);
 void FreeSkagBags(void);
 void ClearSkagOwnerFilter(void);
-void ResolveSkagGrids(u32 o);
+void ResolveSkagGrids(SetPlacer* o);
 void LoadUmat(void);
 void FreeUMats(void);
 void LoadUMats(void);
-GroundSet* GetUMat(int a);
+UMat* GetUMat(int a);
 void InitXLObjects(void);
 void ShutdownXLObjects(void);
 void ClearXLObjects(void);
 void XLAddRacingLines(void);
 void XLEndAddObjects(void);
-void SetDecalTextureName(u32 a, int i);
+void SetDecalTextureName(const char* a, int i);
 void LoadLayerWeightMaps(void);
 void ReleaseLayerWeightTextures(void);
 u32 GetLayerWeight(short x, short z, int layer);  // layer weight (lweight.cpp; defined there returning u8)
@@ -126,9 +113,9 @@ void ResetPreloaders(void);
 
 void* operator new[](size_t size, const char* name);
 
-GroundSet* gActiveGroundSet;   // active ground set
+UMat* gActiveGroundSet;   // active ground set
 GMat* gGroundMaterial;          // terrain
-u32 gGroundSetPlacer;          // objects
+SetPlacer* gGroundSetPlacer;          // objects
 s32 gWaterLayerThreshold;
 u8 gHasSwellMap;           // has a swell map
 u8 crystalMode;           // crystal mode
@@ -202,7 +189,7 @@ f32 GetTerrainPickDistanceBias(void);
 f32 GetViewportAspect(void);
 f32 GetEffectiveFov(void);
 void ResetGMatGeometry(GMat* t);
-void ResetSetPlacer(u32 o);
+void ResetSetPlacer(SetPlacer* o);
 int BeginGroundBatch(GMat* t, GBatch* out, FanCell* cell, s16 half);
 void EndGroundBatch(GMat* t, FanCell* cell, GBatch* batch, s16 half, f32 alpha);
 void GetGMatVertex(GMat* t, ValVec3* out, int vertex_index);
@@ -603,16 +590,16 @@ void PrepareGroundSceneResources(void) {
 
 void LoadGroundTrees(void) { LoadTrees(); }
 
-void SetCurrentGroundSet(GroundSet* g);
+void SetCurrentGroundSet(UMat* g);
 
 void ApplyActiveGroundSet(void) {
     if (!gActiveGroundSet) {
         SetCurrentGroundSet(GetUMat(0));
     }
-    gGroundMaterial = gActiveGroundSet->terrain;
-    gGroundSetPlacer = gActiveGroundSet->objects;
+    gGroundMaterial = gActiveGroundSet->material;
+    gGroundSetPlacer = gActiveGroundSet->set_placer;
     for (int i = 0; i < 4; i++) {
-        SetDecalTextureName(gActiveGroundSet->layers[i].a, i);
+        SetDecalTextureName(gActiveGroundSet->road[i].name, i);
     }
     SetSkyOrDefault(gActiveGroundSet->sky);
 }
@@ -825,9 +812,9 @@ void DrawWorldTrees(void) {
     }
 }
 
-void SetCurrentGroundSet(GroundSet* g) {
+void SetCurrentGroundSet(UMat* g) {
     if (gActiveGroundSet != g) {
-        ResolveSkagGrids(g->objects);
+        ResolveSkagGrids(g->set_placer);
     }
     gActiveGroundSet = g;
 }
@@ -864,7 +851,7 @@ int GetGroundSurfaceType(const ValVec3* p) {
     if (HasGroundWeightTable() && gActiveGroundSet) {
         if (InWorld(p)) {
             u32 f = CellAt(p)->bits;
-            r = GetGMatLayerSurface(gActiveGroundSet->terrain, (f >> 6) & 7, ((f >> 24) & 1) ^ 1);
+            r = GetGMatLayerSurface(gActiveGroundSet->material, (f >> 6) & 7, ((f >> 24) & 1) ^ 1);
         }
     }
     return r;

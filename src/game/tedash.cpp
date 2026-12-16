@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include "game/strcat.h"
 #include "game/common.h"
+#include "game/umat.h"
 #include "game/ovlayout.h"
 #include "game/eventq.h"
 #include "game/layoutart.h"
@@ -56,12 +57,6 @@ struct ObjItem {
     ObjScale* scale;   // offset 0x8
 };
 
-struct World {
-    const char* name;  // offset 0x0
-    void* layers;      // offset 0x4
-    void* objs;        // offset 0x8
-};
-
 struct Brush {
     char name[0x20];  // offset 0x0
     u32 w;            // offset 0x20
@@ -74,8 +69,6 @@ struct Stat {
     u32* value;       // offset 0x20
     u32 peak;         // offset 0x24
 };
-
-
 
 struct Cursor {
     CursorState s;        // offset 0x0
@@ -111,16 +104,16 @@ struct Cmd2 {
 };
 
 extern "C" {
-World* GetUMat(s32 i);
-void ExtractTweakersFromLayer(FixedSimpleArray<ObjItem, 16>* list, u8** clump, void* objs, s32 layer);
-s32 GetGroundObjectLayerCount(void* objs);
-void UpdateSetPlacer(void* objs);
-void ResolveSkagGrids(void* objs);
+UMat* GetUMat(s32 i);
+void ExtractTweakersFromLayer(FixedSimpleArray<ObjItem, 16>* list, u8** clump, SetPlacer* objs, s32 layer);
+s32 GetGroundObjectLayerCount(SetPlacer* objs);
+void UpdateSetPlacer(SetPlacer* objs);
+void ResolveSkagGrids(SetPlacer* objs);
 void SetSkagOwnerFilter(s32 layer);
 s32 GetWaterLayer(void);
-void SetCurrentGroundSet(void*);  // GroundSet*
-s32 GetLayerCount(void* layers);
-const char* GetGMatLayerName(void* layers, s32 layer_index);
+void SetCurrentGroundSet(UMat*);
+s32 GetLayerCount(GMat* layers);
+const char* GetGMatLayerName(GMat* layers, s32 layer_index);
 void WriteRacingLine(int fd, void* obj);
 int FindFirstFile(const char* pattern, char* name, int n);
 int FileFindNext(int h, char* name, int n);
@@ -142,9 +135,7 @@ void FlushDashDrawing(void);
 void __register_global_object(void* obj, void* dtor, void* chain);
 }
 
-
 inline f32 Cooldown::Now(void) { return (f32)GetMilliseconds() / 1000.0f; }
-
 
 s32 gTedashSavedFlyCamGate;
 extern "C" const f32 lbl_80564C88;
@@ -189,11 +180,11 @@ const char* GetTedashModeName(int mode) {
     return "<unk>";
 }
 
-World* GetTedashMaterial(void) { return GetUMat(gTedashMaterialIndex); }
+UMat* GetTedashMaterial(void) { return GetUMat(gTedashMaterialIndex); }
 
 int GetTedashSelectedObject(ObjItem* out) {
     FixedSimpleArray<ObjItem, 16> list;
-    ExtractTweakersFromLayer(&list, 0, GetTedashMaterial()->objs, gTedashObjectLayer);
+    ExtractTweakersFromLayer(&list, 0, GetTedashMaterial()->set_placer, gTedashObjectLayer);
     int ok = gTedashSelection >= 0 && gTedashSelection < list.count;
     if (ok) {
         *out = list.data[gTedashSelection];
@@ -204,7 +195,7 @@ int GetTedashSelectedObject(ObjItem* out) {
 void CycleTedashObjectLayer(int step) {
     do {
         gTedashObjectLayer = (gTedashObjectLayer + step + 7) % 7;
-    } while (gTedashObjectLayer >= GetGroundObjectLayerCount(GetTedashMaterial()->objs) && gTedashObjectLayer != 6);
+    } while (gTedashObjectLayer >= GetGroundObjectLayerCount(GetTedashMaterial()->set_placer) && gTedashObjectLayer != 6);
 }
 
 void TedashObjectsCommand(const char* name) { CycleTedashObjectLayer(1); }
@@ -215,10 +206,10 @@ void TedashCurMaterialCommand(const char* name) { ChangeTedashMaterial(1); }
 
 void ToggleClumpFlag(const char* name) {
     bool* clump;
-    ExtractTweakersFromLayer(0, (u8**)&clump, GetTedashMaterial()->objs, gTedashObjectLayer);
+    ExtractTweakersFromLayer(0, (u8**)&clump, GetTedashMaterial()->set_placer, gTedashObjectLayer);
     *clump = !*clump;
-    UpdateSetPlacer(GetTedashMaterial()->objs);
-    ResolveSkagGrids(GetTedashMaterial()->objs);
+    UpdateSetPlacer(GetTedashMaterial()->set_placer);
+    ResolveSkagGrids(GetTedashMaterial()->set_placer);
 }
 
 int ParsePrefixedInteger(const char* prefix, const char* text) {
@@ -444,7 +435,7 @@ void DrawTedashText(TextElem* text_elem, const char* fmt, ...) {
 }
 
 void UpdateTedashMaterialText(void) {
-    World* w = GetTedashMaterial();
+    UMat* w = GetTedashMaterial();
     DrawTedashText(gTedashLayout->Find("cur_material"), "Material: %s", w->name);
 }
 
@@ -588,14 +579,12 @@ s16 GetBrushGridX(s16 base, int i, u32 n) { return base + (i - n / 2) * (s16)Get
 
 s16 GetBrushGridZ(s16 base, int i, u32 n) { return base + (i - n / 2) * (s16)GetBrushGridSpacing(); }
 
-
 extern const f32 lbl_80564C88;
 s32 gTedashBrushScale = 1;  // brush scale (.sdata: defined after the brush-list strings)
 
 // PROVISIONAL: shared-query identity/cut locations and setup-value ownership/order are inferred.
 // PROVISIONAL: coordinate/corner record, scalarization and quotient/remainder ownership/order are inferred; source origin is unproven.
 struct BrushCellValues { u32 bi; u32 bj; u32 ri; u32 rj; u8 a; };
-
 
 void ApplyTerrainBrush(V3* pos, Brush* b, void (*cb)(s16, s16, int)) {
     if (b->w == 0) {
@@ -834,7 +823,7 @@ void PopulateLayerDropdown(void) {
     TextElem t = *gTedashLayout->Find("layer_col");
     char item_name[0x20];
     if (gLayerListCooldown.Waiting()) {
-        void* layers = GetTedashMaterial()->layers;
+        GMat* layers = GetTedashMaterial()->material;
         if (GetLayerCount(layers) > 0) {
             for (int i = 0; i < GetLayerCount(layers); i++) {
                 SafeSprintf(item_name, 0x20, "layer:%d", i);
@@ -846,7 +835,7 @@ void PopulateLayerDropdown(void) {
             DrawTextElementf(&t, "No Layers");
         }
     } else {
-        DrawTextElementf(&t, "%s", GetGMatLayerName(GetTedashMaterial()->layers, gTedashLayer));
+        DrawTextElementf(&t, "%s", GetGMatLayerName(GetTedashMaterial()->material, gTedashLayer));
     }
 }
 
@@ -868,10 +857,10 @@ void UpdateObjectStatistics(void) {
         DrawTedashText(gTedashLayout->Find("objects"), "All Objects");
         return;
     }
-    World* world = GetTedashMaterial();
+    UMat* world = GetTedashMaterial();
     FixedSimpleArray<ObjItem, 16> list;
     u8* clump = 0;
-    ExtractTweakersFromLayer(&list, &clump, world->objs, gTedashObjectLayer);
+    ExtractTweakersFromLayer(&list, &clump, world->set_placer, gTedashObjectLayer);
     const char* clump_name = "Dispersed";
     if (*clump) {
         clump_name = "Clumpy";
@@ -908,9 +897,9 @@ void UpdateObjectStatistics(void) {
 int AdjustItemDensity(int drag_delta, const char* name) {
     int changed = 0;
     int idx = ParseObjectIndex(name);
-    World* world = GetTedashMaterial();
+    UMat* world = GetTedashMaterial();
     FixedSimpleArray<ObjItem, 16> list;
-    ExtractTweakersFromLayer(&list, 0, world->objs, gTedashObjectLayer);
+    ExtractTweakersFromLayer(&list, 0, world->set_placer, gTedashObjectLayer);
     int v;
     s32* density = list.data[idx].density;
     v = *density + drag_delta / 2;
@@ -918,8 +907,8 @@ int AdjustItemDensity(int drag_delta, const char* name) {
     if (*density != (c < 0x80 ? c : 0x80)) {
         c = v > 0 ? v : 0;
         *density = c < 0x80 ? c : 0x80;
-        UpdateSetPlacer(world->objs);
-        ResolveSkagGrids(world->objs);
+        UpdateSetPlacer(world->set_placer);
+        ResolveSkagGrids(world->set_placer);
         changed = 1;
     }
     return changed;
@@ -1105,7 +1094,6 @@ void UpdateTedash(void) {
         }
     }
 }
-
 
 void DrawTedash(void) {
     ValMatrix m;

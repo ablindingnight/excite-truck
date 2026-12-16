@@ -20,7 +20,7 @@
 extern "C" {
 void CreateGMaterial(ValueNode* n, ValueNode* ground);
 void AddSetPlacer(ValueNode* n);
-s32 FindSetPlacerByName(const char* name);
+SetPlacer* FindSetPlacerByName(const char* name);
 void* LoadModelInfo(const char* name);
 s32 GetOrCreateModelInstance(const char* name, void* model, int a, int b);
 }
@@ -35,13 +35,7 @@ s32 LoadTextureWithLoader(TexLoader f, const char* name);
 void* LoadModelWithLoader(ModelLoader f, const char* name);
 }
 
-struct UMatTex {
-    const char* name;  // offset 0x0
-    s32 tex;           // offset 0x4
-};
-
-struct UMat {
-    void Free(void) {
+inline void UMat::Free(void) {
         int k;
         for (k = 0; k < 4; k++) {
             ForgetRoadTexture(&road[k].tex);
@@ -50,19 +44,12 @@ struct UMat {
             mrModelUnload(sky);
         }
     }
-    const char* name;  // offset 0x0
-    GMat* material;            // offset 0x4
-    s32 set_placer;            // offset 0x8
-    UMatTex road[4];   // offset 0xC
-    s32 sky;           // offset 0x2C
-};
 
 ValueNode* gUMatGlobalParams;  // global_parameters
 FixedSimpleArray<ValueTable*, 16> gUMatTables;
 FixedSimpleArray<UMat, 16> gUMats;
 
 extern "C" {
-
 
 s32 LoadUMatRoadTexture(const char* name) { return LoadOptionalTexture(name); }
 
