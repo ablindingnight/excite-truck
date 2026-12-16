@@ -3,6 +3,7 @@
 // to make the bloom/glare streaks. Names are guesses apart from the strings.
 // Talks to: gx, tevbink (texture environment setup).
 #include "game/common.h"
+#include "revolution/MTX.h"
 #include "game/gx.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"
@@ -183,7 +184,6 @@ void DrawGlare(void) {
     }
 }
 
-
 // One vertex of a streak quad: position and texture coordinate at fraction (fx, fy) of the streak,
 // with the texture inset by (du, dv).
 static inline void GlareVtx(GVtx* buf, int* n, Streak* s, f32 fx, f32 fy, u32 color, f32 du, f32 dv) {
@@ -253,7 +253,7 @@ void SetupGlareDraw(void) {
     f32 proj[4][4] = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f, -0.5f},
                       {0.0f, 0.0f, 0.0f, 1.0f}};
     GXSetProjection(proj, (GXProjectionType)1);
-    f32 m[3][4] = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}};
+    Mtx m = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}};
     GXLoadPosMtxImm(m, 0);
     GXSetCurrentMtx(0);
     GXSetNumChans(1);

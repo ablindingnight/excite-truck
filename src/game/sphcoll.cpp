@@ -55,10 +55,6 @@ static inline RVec3 VMax(const ValVec3& a, const ValVec3& b) {
     return RVec3(MaxF(a.x, b.x), MaxF(a.y, b.y), MaxF(a.z, b.z));
 }
 
-
-
-
-
 #include "game/w3.h"
 
 extern "C" void OnCarHitStaticObject(u8* p, const RVec3* contact_point, void* f, const RVec3* impulse);
@@ -112,7 +108,6 @@ public:
 
 #define VE(p) ((VEx*)(p))
 
-
 extern "C" {
 void DrawDebugSphere(u8* c, f32 r, u32 color);
 void ScaleAndDrawDebugFrame(const ValMatrix* m, f32 a, f32 b, f32 c, u32 color);
@@ -139,13 +134,11 @@ PMesh* gTrackCollisionMesh;  // track collision mesh
 u8 gRingVsBoxWarned;
 u8 gRingVsRagdollWarned;
 
-
 // One penetrated face or edge: push direction and depth.
 struct PolyPush {
     RVec3 n;  // offset 0x0
     f32 d;    // offset 0xC
 };
-
 
 extern "C" {
 
@@ -601,7 +594,6 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
 u32 CollShape::GetData(void) {
     return (u32)this->data; }
 
-
 // Contact between p and q along n; volumes without an owner hand the test to q with the normal flipped.
 void DispatchSphereContact(CollShape* shape, CollShape* other_shape, const RVec3* contact_point, const RVec3* normal, u32 a, u32 b, f32 penetration, f32 u, f32 v) {
     if (shape->owner || a) {
@@ -660,7 +652,6 @@ void SphereCollidePoint(SphereShape* sphere, const RVec3* contact_point, u32 b, 
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
-
 
 // Sphere (c, r) of p against sphere (d, s) of q: reports the contact (normal flattened in y) to the
 // volume that has an owner.
@@ -863,7 +854,6 @@ int CollideSphereTubeSide(CollShape* shape, const RVec3* sphere_center, TubeShap
     }
     return 0;
 }
-
 
 // l = (p - frame origin) in the frame's axes.
 static inline void ToBoxSpace(RVec3* local_point, const RVec3* world_point, const ValMatrix* box_frame) {
@@ -1254,7 +1244,6 @@ int CollideSphereCapsule(CollShape* shape, const RVec3* sphere_center, TubeShape
 
 void SphereCollideTube(u8* sphere, u32 tube) { CollideSphereCapsule((CollShape*)sphere, &((SphereShape*)sphere)->world_center, (TubeShape*)tube, ((SphereShape*)sphere)->radius); }
 
-
 // Sets flat sphere q's radius from how edge-on it is to sphere p, then collides them.
 void CollideSphereFlatSphere(SphereShape* sphere, FlatSphereShape* flat_sphere) {
     RVec3* c = &sphere->world_center;
@@ -1279,7 +1268,6 @@ void CollideSphereFlatSphere(SphereShape* sphere, FlatSphereShape* flat_sphere) 
     flat_sphere->radius = r;
     CollideSphereSphere(sphere, flat_sphere, 0, 0);
 }
-
 
 // Sets flat sphere q's radius from how edge-on it is to p, then collides them.
 void CollideTubeFlatSphere(TubeShape* tube, FlatSphereShape* flat_sphere) {
@@ -1389,15 +1377,14 @@ void CollideFlatSphereRing(FlatSphereShape* flat_sphere, RingVol* ring) {
     CollideSphereRing(flat_sphere, ring);
 }
 
-
-static inline f32 Det33(f32 m[3][3]) {
-    return m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) + m[0][1] * (m[1][2] * m[2][0] - m[1][0] * m[2][2]) +
-           m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+static inline f32 Det33(const Mat3& m) {
+    return m.x.x * (m.y.y * m.z.z - m.y.z * m.z.y) + m.x.y * (m.y.z * m.z.x - m.y.x * m.z.z) +
+           m.x.z * (m.y.x * m.z.y - m.y.y * m.z.x);
 }
 
 // Closest approach of the lines p0 + t*d0 and p1 + s*d1; 0 when they are parallel.
 int ClosestApproachOfLines(const ValVec3* p0, const ValVec3* d0, const ValVec3* p1, const ValVec3* d1, f32* t, f32* s) {
-    f32 m[3][3];
+    Mat3 m;
     RVec3 w;
     RVec3 n;
     w.x = p1->x - p0->x;
@@ -1406,25 +1393,24 @@ int ClosestApproachOfLines(const ValVec3* p0, const ValVec3* d0, const ValVec3* 
     PSVECCrossProduct(d0, d1, &n);
     f32 nn = PSVECDotProduct(&n, &n);
     if (nn > 0.001f * 0.001f) {
-        m[0][0] = w.x;
-        m[0][1] = d1->x;
-        m[0][2] = n.x;
-        m[1][0] = w.y;
-        m[1][1] = d1->y;
-        m[1][2] = n.y;
-        m[2][0] = w.z;
-        m[2][1] = d1->z;
-        m[2][2] = n.z;
+        m.x.x = w.x;
+        m.x.y = d1->x;
+        m.x.z = n.x;
+        m.y.x = w.y;
+        m.y.y = d1->y;
+        m.y.z = n.y;
+        m.z.x = w.z;
+        m.z.y = d1->z;
+        m.z.z = n.z;
         *t = Det33(m) / nn;
-        m[0][1] = d0->x;
-        m[1][1] = d0->y;
-        m[2][1] = d0->z;
+        m.x.y = d0->x;
+        m.y.y = d0->y;
+        m.z.y = d0->z;
         *s = Det33(m) / nn;
         return 1;
     }
     return 0;
 }
-
 
 // Tube p against tube q: closest points of the two axes (parameters clamped to the half lengths when
 // `clamp`, else out-of-range is a miss); overlapping radii report one contact at the midpoint.
@@ -1442,7 +1428,7 @@ static inline RVec3 Midpoint(const RVec3& a, const RVec3& b) {
 }
 
 int CollideTubes(TubeShape* tube, TubeShape* other_tube, int clamp, CollShape* who) {
-    f32 m[3][3];
+    Mat3 m;
     RVec3 ca;
     RVec3 cb;
     RVec3 pa;
@@ -1484,19 +1470,19 @@ int CollideTubes(TubeShape* tube, TubeShape* other_tube, int clamp, CollShape* w
         t = PSVECDotProduct(&db, &w);
     } else {
         if (!((f32)__fabs(nn) <= __float_epsilon[0])) {
-        m[0][0] = d.x;
-        m[0][1] = db.x;
-        m[0][2] = n.x;
-        m[1][0] = d.y;
-        m[1][1] = db.y;
-        m[1][2] = n.y;
-        m[2][0] = d.z;
-        m[2][1] = db.z;
-        m[2][2] = n.z;
+        m.x.x = d.x;
+        m.x.y = db.x;
+        m.x.z = n.x;
+        m.y.x = d.y;
+        m.y.y = db.y;
+        m.y.z = n.y;
+        m.z.x = d.z;
+        m.z.y = db.z;
+        m.z.z = n.z;
         s = Det33(m) / nn;
-        m[0][1] = da.x;
-        m[1][1] = da.y;
-        m[2][1] = da.z;
+        m.x.y = da.x;
+        m.y.y = da.y;
+        m.z.y = da.z;
         t = Det33(m) / nn;
         } else {
             return 0;
@@ -1602,7 +1588,6 @@ int CollideCapsuleCapsule(TubeShape* tube, TubeShape* other_tube) {
 
 f32 TubeBase::Radius(void) {
     return this->rad + this->half; }
-
 
 // Ray from + t*dir against the sphere (c, r): the nearer hit if it lies in [0, *t), with its normal.
 int IntersectRaySphere(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal, const RVec3* sphere_center, f32 sphere_radius) {
@@ -1939,7 +1924,6 @@ void SphereShape::Reset(void) {
     this->world_center.z = 0.0f;
 }
 
-
 // Collides sphere `p` against volume `o` by its type tag.
 void SphereShape::Collide(u8* other) {
     switch (((CollShape*)other)->type) {
@@ -2001,7 +1985,6 @@ void SphereShape::DrawDebug(void) {
     r = r > 0.2f ? r : 0.2f;
     DrawDebugSphere((u8*)&this->world_center.x, r, kRed);
 }
-
 
 // Collides this flat sphere against volume `o` by its type tag.
 void FlatSphereShape::Collide(u8* other) {
@@ -2361,7 +2344,6 @@ void SetSphereGroupBox(CollShape* grp, CollShape* box) {
     ((SphereGroup*)grp)->box_half_y = ((BoxShape*)box)->half.y;
     ((SphereGroup*)grp)->box_half_z = ((BoxShape*)box)->half.z;
 }
-
 
 // Squared distance between the frame centres of p and q.
 static inline f32 CentreDist2(SphereGroup* group, SphereGroup* other_group) {
@@ -2741,7 +2723,6 @@ struct TubeSeg {
 
 void DrawLineSegment(f32* a, f32* b, u32 color, f32 r);
 
-
 // Debug-draws the tube as a capsule.
 void TubeBase::DrawDebug(void) {
     TubeSeg s = *(TubeSeg*)&this->frame->rot.z;
@@ -2767,7 +2748,6 @@ void TubeShape::GetBounds(RVec3* lo, RVec3* hi) const {
     *lo = VMin(RVec3(a.x - k, a.y - k, a.z - k), RVec3(b.x - k, b.y - k, b.z - k));
     *hi = VMax(RVec3(a.x + k, a.y + k, a.z + k), RVec3(b.x + k, b.y + k, b.z + k));
 }
-
 
 // Collides this tube against volume `o` by its type tag.
 void TubeShape::Collide(u8* o) {
@@ -2981,7 +2961,6 @@ static inline void Shift(ValMatrix* x, const RVec3* c) {
 // Particle sphere against an object: a group collides its box-shaped body (moving with the car, if any), a
 // box itself; the particle system resolves the contact and a hard push plays the hit sound.
 
-
 void RagdollShape::Collide(u8* other) {
     if (((CollShape*)other)->type == 'GRUP') {
         f32 dd = DistSq(&this->frame->pos, &((CollShape*)other)->frame->pos);
@@ -3066,7 +3045,6 @@ RingVol::RingVol(u32 a, u32 swap) : CollShape(a, swap) {
     }
 }
 
-
 // Collides this ring against volume `o` by its type tag.
 void RingVol::Collide(u8* other) {
     switch (((CollShape*)other)->type) {
@@ -3145,7 +3123,6 @@ PolyShape::PolyShape(const ValMatrix* a, const PolyPlane* planes, s32 n, const R
     this->hi.y = hi->y;
     this->hi.z = hi->z;
 }
-
 
 // Polyhedron volume ('POLY') from the named table: extents, then its "plane" (n, k) and
 // "curve" (center, axis, radius) entries.
@@ -3275,7 +3252,6 @@ void PolyShape::Collide(u8* other) {
         }
     }
 }
-
 
 // Debug draw: a line from the frame origin along each of the volume's rays (direction * length, frame space).
 void PolyShape::DrawDebug(void) {
@@ -3473,7 +3449,6 @@ void SetStaticCollEnabled(StaticCollObject* obj, u32 enabled) {
 void StaticCollObject::vf0C(void) {
     VE(this->vol)->v18("dyno", "unknown"); }
 
-
 // Refreshes the attached volume and drops it (and the anchor) onto the ground.
 void DropAttachedVolumeToGround(StaticCollObject* obj) {
     obj->enabled = 1;
@@ -3646,6 +3621,4 @@ void StaticCollObject::vf28(u32 v) {
 
 u8 gSpringCarLiftEnabled = 1;  // read by springcar.cpp; last object of .sdata
 
-
 }  // extern "C"
-

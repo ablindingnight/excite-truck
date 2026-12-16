@@ -33,7 +33,6 @@ int SnapToGroundWithHint(s16* h, void* pos);
 void* operator new(size_t size, const char* name);
 void operator delete(void* p);
 
-
 // Struct boundary unproven: 16-byte copied movement configuration; position is separate.
 struct BoidDesc {
     f32 radius;    // offset 0x0
@@ -47,7 +46,6 @@ struct Boid {
     RVec3 vel;      // offset 0xC
     BoidDesc desc;  // offset 0x18
 };
-
 
 namespace {
 struct Flock {
@@ -92,7 +90,6 @@ static inline void InitBoid(Boid* bird, const BoidDesc* d, const RVec3& pos) {
 }
 
 extern "C" {
-
 
 inline Flock::Flock(ValueNode* node) {
     int i;
@@ -162,7 +159,6 @@ void FreeFlocks(void) {
 }
 
 }
-
 
 extern "C" {
 
@@ -244,17 +240,17 @@ inline void UpdateBoid(Boid* bird, const RVec3* target) {
     steer = gBirdFrameTime * (LerpRange(Sq(bird->desc.radius / 3.0f), Sq(bird->desc.radius), 0.0f, steer, d2) * (DegToRad(bird->desc.turn)));
     f32 c = cos(steer);
     f32 s = sin(steer);
-    f32 m[9];
-    m[0] = c;
-    m[1] = 0.0f;
-    m[2] = -s;
-    m[3] = 0.0f;
-    m[4] = 1.0f;
-    m[5] = 0.0f;
-    m[6] = s;
-    m[7] = 0.0f;
-    m[8] = c;
-    RotateVector(&bird->vel, m, &bird->vel);
+    Mat3 m;
+    m.x.x = c;
+    m.x.y = 0.0f;
+    m.x.z = -s;
+    m.y.x = 0.0f;
+    m.y.y = 1.0f;
+    m.y.z = 0.0f;
+    m.z.x = s;
+    m.z.y = 0.0f;
+    m.z.z = c;
+    RotateVector(&bird->vel, (const f32*)&m, &bird->vel);
     PSVECNormalize(&bird->vel, &bird->vel);
     f32 spd = LerpClamped(bird->desc.speedMin, bird->desc.speedMax, InvLerp(0.0f, Sq(bird->desc.radius), d2));
     bird->vel.x *= spd;

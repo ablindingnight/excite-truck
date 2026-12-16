@@ -151,7 +151,7 @@ void SetMassListFlag(s32 car, u8 a);
 int IsCarFinished(s32 car);
 void ReleaseCarMesh(CarMesh* p);
 f32 GetDriveBoostScale(void);
-void DrawPSysSticks(PSys* sys, f32* frame);
+void DrawPSysSticks(PSys* sys, const ValMatrix* frame);
 void UpdateFlappingParts(CarBody* car);
 void CreateCarElemMgr(void);
 f32 GetCarStateTime(CarStateBlock* state);
@@ -3151,22 +3151,22 @@ s32 CarBody::FillPacket(RPacket* pk_) {
 
 
 void CarBody::Notify(const RVec3* v, const RVec3* at, int kind, void* c, void* by) {
-    f32 m[12];
-    f32* mtx = m;
+    ValMatrix m;
+    const ValMatrix* mtx = &m;
     f32 z = 0.0f;
     f32 one = 1.0f;
-    m[1] = z;
-    m[0] = one;
-    m[2] = z;
-    m[3] = z;
-    m[4] = one;
-    m[5] = z;
-    m[6] = z;
-    m[7] = z;
-    m[8] = one;
-    m[9] = z;
-    m[10] = z;
-    m[11] = z;
+    m.rot.x.y = z;
+    m.rot.x.x = one;
+    m.rot.x.z = z;
+    m.rot.y.x = z;
+    m.rot.y.y = one;
+    m.rot.y.z = z;
+    m.rot.z.x = z;
+    m.rot.z.y = z;
+    m.rot.z.z = one;
+    m.pos.x = z;
+    m.pos.y = z;
+    m.pos.z = z;
     if (body_particle_system) {
         DrawPSysSticks(body_particle_system, mtx);
     }

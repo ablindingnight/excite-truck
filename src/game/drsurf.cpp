@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "game/common.h"
+#include "revolution/MTX.h"
 #include "game/valvec4.h"
 #include "game/mem.h"
 #include "game/gx.h"
@@ -639,7 +640,7 @@ void DrawShadowVolumeSurf(Surf* s) {
 }
 
 void DrawOffsetMatrixSurf(Surf* s) {
-    f32 m[3][4];
+    Mtx m;
     GXSetArray((GXAttr)9, (const void*)s->verts, (u8)0xC);
     GXSetArray((GXAttr)0xB, (const void*)s->attr, (u8)2);
     GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);

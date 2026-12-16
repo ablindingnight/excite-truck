@@ -11,6 +11,7 @@
 
 #include <string.h>
 #include "game/common.h"
+#include "revolution/MTX.h"
 #include "game/file.h"
 #include "game/kernel.h"
 #include "game/mem.h"
@@ -336,7 +337,6 @@ s32 gScreenshotFrameWait;
 s32 gScreenshotStartTime;   // screenshot start
 s32 gGxPointLightCount;   // point lights
 s32 gGxLightCount;
-
 
 extern "C" {
 
@@ -1232,7 +1232,7 @@ void CopyDisplayToFrameBuffer(void) {
     DirtyAllGxState();
 }
 
-void ConvertMatrixToOpenGLFormat(f32 out[3][4], const ValMatrix* m) {
+void ConvertMatrixToOpenGLFormat(Mtx out, const ValMatrix* m) {
     out[0][0] = m->rot.x.x;
     out[1][0] = m->rot.x.y;
     out[2][0] = -m->rot.x.z;
@@ -1276,7 +1276,6 @@ static inline void ApplyBlend(void) {
         GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)(ConvertBlendMode(hi)), (GXBlendFactor)(ConvertBlendMode(lo)), (GXLogicOp)5);
     }
 }
-
 
 static inline GXColor ScaleColor(const GXColor& c, f32 s) {
     GXColor out;
@@ -1501,14 +1500,14 @@ void UpdateModelViewMatrix(void) {
     case 2:
     case 3: {
         // Projected texture: express the model frame in the projector's look-at frame.
-        f32 b[3][4];
+        Mtx b;
         ValMatrix look;
         ValMatrix li;
         ValMatrix lw;
-        f32 m[3][4];
-        f32 t[3][4];
-        f32 s[3][4];
-        f32 st[3][4];
+        Mtx m;
+        Mtx t;
+        Mtx s;
+        Mtx st;
         SetupCameraOrientation(&look, &gGxCamera.pos, &gGxModelMatrix.pos);
         Invert(&li, &look);
         MulPose(&lw, &gGxModelMatrix, &li);
@@ -1539,7 +1538,7 @@ void UpdateModelViewMatrix(void) {
         SetupGxLights();
         break;
     }
-    f32 n[3][4];
+    Mtx n;
     ConvertMatrixToOpenGLFormat(n, &gGxModelMatrix);
     n[0][3] = n[1][3] = n[2][3] = 0.0f;
     GXLoadNrmMtxImm((const f32 (*)[4])(n), (u32)0);
@@ -1556,7 +1555,7 @@ void DrawGxClearQuad(void) {
     ValMatrix id;
     ValMatrix* const identity = &id;
     identity->Identity();
-    f32 pm[3][4];
+    Mtx pm;
     ConvertMatrixToOpenGLFormat(pm, identity);
     GXLoadPosMtxImm((const f32 (*)[4])(pm), (u32)0);
     f32 hw = 0.5f * gGxViewSetup.vw;
@@ -1899,7 +1898,7 @@ void DrawFullScreenQuad(void) {
     ValMatrix id;
     ValMatrix* const identity = &id;
     identity->Identity();
-    f32 pm[3][4];
+    Mtx pm;
     ConvertMatrixToOpenGLFormat(pm, identity);
     GXLoadPosMtxImm((const f32 (*)[4])(pm), (u32)0);
     f32 o[4][4];
@@ -2009,7 +2008,6 @@ VisTest* AllocateVisibilityTest(void*, f32 rate) {
 }
 
 void FreeVisTest(VisTest* t) { t->used = 0; }
-
 
 int UpdateVisTest(VisTest* t, const V3* p) {
     int x = p->x;
