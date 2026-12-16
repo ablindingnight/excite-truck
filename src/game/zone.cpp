@@ -109,6 +109,7 @@ static inline int ClampI(int x, int lo, int hi) {
     return hi;
 }
 #include "game/floor.h"
+#include "game/vec3_inl.h"
 
 // One gate: two posts on the ground plane, an optional ring height.
 // The end points: retail copies them as one 24-byte block in Gate::operator=, so they form one struct.
@@ -857,10 +858,7 @@ int CheckGateCrossing(ZoneCar* zone_car, int car) {
     V2 a;
     V2 b;
     V2 ab;
-    f32 dt = truck->dt;
-    pos.x = truck->pos.x + truck->vel.x * dt;
-    pos.y = truck->pos.y + truck->vel.y * dt;
-    pos.z = truck->pos.z + truck->vel.z * dt;
+    AddScaledVec3(&pos, truck->pos, truck->vel, truck->dt);
     p.x = pos.x;
     p.y = pos.z;
     TailPoint(q, p, truck);
@@ -909,10 +907,7 @@ int CheckGateCrossing(ZoneCar* zone_car, int car) {
         f32 zv = mid.z;
         ring.x = mid.x;
         ring.z = zv;
-        f32 dtv = truck->dt;
-        at.x = truck->pos.x + truck->vel.x * dtv;
-        at.y = truck->pos.y + truck->vel.y * dtv;
-        at.z = truck->pos.z + truck->vel.z * dtv;
+        AddScaledVec3(&at, truck->pos, truck->vel, truck->dt);
         if (PSVECSquareDistance(&at, &ring) > half * half) {
             r = 1;
         }
@@ -1262,14 +1257,12 @@ void Gate::Init(ValueNode* node, f32 width) {
     V2C tangent = node->GetPoint("tan");
     ValPoint q;
     Perpendicular(&tangent);
-    q.x = center.x + tangent.x * width;
-    q.y = center.y + tangent.y * width;
+    Offset(q, center, tangent, width);
     b.y = 0.0f;
     a.y = 0.0f;
     b.x = q.x;
     b.z = q.y;
-    q.x = center.x + tangent.x * -width;
-    q.y = center.y + tangent.y * -width;
+    Offset(q, center, tangent, -width);
     a.x = q.x;
     a.z = q.y;
     ResetGroundHint(&h);
