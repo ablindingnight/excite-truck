@@ -33,6 +33,7 @@
 #include "game/carbody.h"
 #include "game/stopsound.h"
 #include "game/deity.h"
+#include "game/aicar.h"
 
 inline f32 RaceCarRec::Speed(void) const { return speed; }
 
@@ -974,7 +975,6 @@ inline void CloseCallTracker::Bump(const RaceCarRec* race_car, int kind, void* o
 }
 
 extern "C" {
-void OnAiCarThrown(int car);
 f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z);
 int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 min_height, int capacity);
 }  // extern "C"

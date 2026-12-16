@@ -252,4 +252,14 @@ public:
 
 extern "C" int FindAIObstacleGap(CarBody* race_car, V2* steer, u8 side, int flatten);
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void OnAiCarThrown(int car);
+void UpdateAiDriversHook(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

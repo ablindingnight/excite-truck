@@ -128,4 +128,15 @@ extern CarModel* gCarModels[8];  // the race's cars
 // Car i's model, or 0 past the last one. Helper name unproven
 inline CarModel* CarAt(int i) { return (u32)i < 8 ? gCarModels[i] : 0; }
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+s32 GetCarSecondLodModel(CarModel* m);
+f32 GetWheelTireRadius(CarModel* m, int wheel_index);
+void InitAllDashboardGauges(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

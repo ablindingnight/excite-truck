@@ -79,6 +79,7 @@
 #include "game/eventtype.h"
 #include "game/cartypes.h"
 #include "game/gamemode.h"
+#include "game/aicar.h"
 
 template <class O, class P, class V> static inline void CbProbe(O* a, O* b, const P* pos, const V* vel, f32 ka, f32 kb) { a->x = pos->x + vel->x * ka; a->y = pos->y + vel->y * ka; a->z = pos->z + vel->z * ka; b->x = pos->x + vel->x * kb; b->y = pos->y + vel->y * kb; b->z = pos->z + vel->z * kb; }
 
@@ -866,7 +867,7 @@ void CarBody::PostRace(void) {
 
 extern "C" {
 void UpdatePlayerCarControls(void);
-void UpdateAiDriversHook(void);  // updates every AI driver
+                            
 void fn_801BF1B4(void);
 int GetGroundSurfaceType(const f32* p);
 int IsPositionOffRoad(const RVec3* p);

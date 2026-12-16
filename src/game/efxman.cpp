@@ -57,8 +57,6 @@ void DrawTutorial3D(void);
 void DrawBoostAreas(void);
 int GetWorldViewMode(int a);
 int ViewShowsCarBody(int view);
-s32 GetCarSecondLodModel(CarModel* model);
-f32 GetWheelTireRadius(CarModel* model, int wheel_index);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 
 void InitializeSparkEffects(void);

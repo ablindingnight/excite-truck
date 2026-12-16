@@ -158,7 +158,6 @@ void EnsureTrackObjectsLoaded(RaceSetup* s);
 void LoadTrackTrees(void);
 void LoadAllEffects(RaceSetup* s);
 void LoadTrackObjectVolumes(void);
-void InitAllDashboardGauges(void);
 void fn_802C6C30(void);
 void InitWorldRenderBatches(void);
 void InitTerrainChunks(void);

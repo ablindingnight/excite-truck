@@ -136,8 +136,6 @@ public:
     virtual void v48(void) = 0;  // called on every listed driver (slot 0x48); name unproven
 };
 
-extern "C" void GetPairRelativePos(Pair* pair, int car, V2* out);
-extern "C" void GetProxerPairVelocity(Pair* pair, int car, V2* out);
 
 // The drive targets passed to the control sink.
 
@@ -943,7 +941,6 @@ f32 GetAiDriverSkill(AIDriver* driver) { return GetAiRaceSkill(driver->index); }
 f32 CalculateAiLookaheadTime(f32 t, f32 a, f32 b, f32 len);
 f32 GetAiSideOffset(AIDriver* driver, f32 t, int steer);
 f32 GetAiDriverSkill(AIDriver* driver);
-extern "C" void GetPairRelativePos(Pair* pair, int car, V2* out);
 
 
 extern "C" {
@@ -1704,8 +1701,6 @@ void DecayAiPassNudge(AIDriver* driver) {
     driver->pass.lastNudge = driver->pass.nudge;
 }
 
-extern "C" void GetPairRelativePos(Pair* pair, int car, V2* out);
-void GetProxerPairVelocity(Pair* pair, int car, V2* out);
 int CheckFollowTarget(AIDriver* driver, const NearCar* nearby_car);
 int ConsiderAvoidTarget(AIDriver* driver, const NearCar* nearby_car);
 int ConsiderPassTarget(AIDriver* driver, const NearCar* nearby_car);

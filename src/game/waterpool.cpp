@@ -135,7 +135,6 @@ public:
 
 extern "C" {
 void AddBetaRacePuddle(const Vec* c, f32 radius);
-s32 GetCarSecondLodModel(CarModel* model);
 int EfxRandomInt(int lo, int hi);
 void mrSetWaterWavePeriod(f32 a);
 void mrSetWaterWaveAmplitude(f32 a);

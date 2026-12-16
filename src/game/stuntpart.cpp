@@ -38,7 +38,6 @@
 #include "game/eventtype.h"
 
 extern "C" {
-s32 GetCarSecondLodModel(CarModel* model);
 
 // The stunt effects hand the emitters copies of the position and velocity (the Wii passes them as
 // by-value aggregates); partman takes const pointers.
