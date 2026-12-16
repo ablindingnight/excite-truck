@@ -5,6 +5,7 @@
 // direction. Names are guesses apart from the messages.
 // BeginRenderFrame / FinishRenderFrame bracket each frame.
 // Talks to: gx, options ("display_type"), texture, model, drsurf; used by all drawing code.
+#include "game/drsurf.h"
 #include "game/gx.h"
 #include "game/drtex.h"
 #include "game/cmdline.h"
@@ -49,8 +50,6 @@ void SetTextureSizeScale(int w, f32 f);
 
 void BindTexture(s32);
 void ClearBoundTexture(void);
-struct ColVtx;
-void DrawColVtxTriangles(const ColVtx* verts, int unused, const u16* idx, int n);
 void SetRenderTexture(int a);
 void SetGxProjection(f32 a, f32 b, f32 fov, f32 aspect);
 void SetGxTevAlpha(f32 a);
@@ -364,7 +363,7 @@ void EndTexturedDraw(void) {
     gRenderCameraSaved = 0;
 }
 
-void mrDrawIndexedColorTriangles(const void* vertices, int vertex_count, const u16* idx, int index_count) { DrawColVtxTriangles((const ColVtx*)vertices, vertex_count, idx, index_count); }
+void mrDrawIndexedColorTriangles(const void* vertices, int vertex_count, const u16* idx, int index_count) { DrawColVtxTriangles(vertices, vertex_count, idx, index_count); }
 
 int BeginStripDraw(int prim) {
     if (BeginTriStrip(prim)) {

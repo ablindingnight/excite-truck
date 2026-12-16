@@ -6,6 +6,7 @@
 // effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
+#include "game/drsurf.h"
 #include "game/amaster.h"
 #include "game/texture.h"
 #include "game/aidriver.h"
@@ -129,7 +130,6 @@ void SetSoundPlayerCount(int a);
 void SetSoundPlayerId(int i, int a);
 void DrawEfxSystems(int a);
 void DrawTrackObjects(void);
-void SetMorphWeight(int i, f32 v);
 void ReflectWaterForView(int view);
 void ResetCameraProjection(void);
 void ClearEventHandlers(void);

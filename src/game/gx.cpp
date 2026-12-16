@@ -4,6 +4,7 @@
 // texture-environment presets, region screenshots, visibility (z peek) tests and a couple of debug
 // helpers. Names are guesses apart from the strings.
 // Talks to: kernel, drsurf, drtex, tevbink, discerr; called by mrender and vidsetup.
+#include "game/drsurf.h"
 #include "game/tev.h"
 #include "game/drtex.h"
 #include "game/homebtn.h"
@@ -71,11 +72,6 @@ int IsProgressiveMode(void);
 void ClearPostRetraceCallback(void);
 void SetupSystemCallbacks(void);
 void drIdle(void);
-void InitVertexFormats(void);
-void ShutdownVertexFormats(void);
-void ResetVertexFormatState(void);
-void ProcessDeformQueues(void);
-void DrawColVtxTriangles(void* verts, int unused, const u16* idx, int n);
 void InitializeRomFont(void);
 void InitializeBoneManager(void);
 void FreeBoneMgr(void);

@@ -3,6 +3,7 @@
 // with alpha along the curve). Names are guesses apart from the string.
 // FlushTriStrip sends the buffer. Talks to: drsurf; used by skid, dashhelper, billboard, precip, lightwall,
 // racing and mrender.
+#include "game/drsurf.h"
 #include "game/mrender.h"
 #include "game/mathutil.h"
 #include "game/common.h"
@@ -29,7 +30,6 @@ struct SkidSpline {
 };
 
 extern "C" {
-void DrawColVtxTriangles(TVtx* v, int nv, const u16* idx, int ni);
 }
 
 s32 gTriStripVertexCount;  // vertices

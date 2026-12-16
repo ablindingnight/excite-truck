@@ -4,6 +4,7 @@
 // textures to TEXMAP0/1 (base), 2/4 (envmap) and 3 (lightmap), render-target copies, and texel
 // peek/poke. Names are guesses apart from the strings.
 // Talks to: gx, texture (caller), drsurf.
+#include "game/drsurf.h"
 #include "game/drtex.h"
 #include "game/texstate.h"
 #include "game/gx.h"
@@ -35,7 +36,6 @@ void DirtyAllGxState(void);
 void SetGxRenderFlags(u32 flags);
 
 void UpdateGxDrawState(void);
-void ResetVertexFormatState(void);
 }
 
 

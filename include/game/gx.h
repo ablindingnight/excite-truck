@@ -1,6 +1,7 @@
 #ifndef GAME_GX_H
 #define GAME_GX_H
 // gx.cpp's functions that other files call, as it defines them. Names are guesses.
+#include "game/drsurf.h"
 #include "game/common.h"
 
 extern u8 gGxAlphaRef;
@@ -34,7 +35,6 @@ extern "C" void SetGxLightColor(u8 r, u8 g, u8 b);
 
 extern "C" void ClearGxScreen(u32 color, u8 on);
 
-extern "C" void SetEnvMapActive(u8 on);
 
 extern "C" void SetBlendMode(u32 blend);
 

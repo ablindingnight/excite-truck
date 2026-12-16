@@ -4,6 +4,7 @@
 // meshes are queued and run through the locked cache in one batch. Also loads (byte-swaps and relocates)
 // surfaces and builds and caches the per-format vertex descriptor display lists. Names are guesses apart
 // from the strings.
+#include "game/drsurf.h"
 #include "game/byteswap.h"
 #include <string.h>
 
@@ -1103,7 +1104,6 @@ void FixupVertexSurf(Surf* s, u32 base, const char* name) {
     }
 }
 
-void ResetVertexFormatState(void);
 
 void InitVertexFormats(void) {
     gVertexFormatCount = 0;
@@ -1127,7 +1127,8 @@ struct ColVtx {
     f32 u, v;     // offset 0x10
 };
 
-void DrawColVtxTriangles(const ColVtx* verts, int unused, const u16* idx, int n) {
+void DrawColVtxTriangles(const void* vertices, int unused, const u16* idx, int n) {
+    const ColVtx* verts = (const ColVtx*)vertices;
     gGxLightingOn = 0;
     gGxTexState.lmap = 0;
     gGxTexState.mode = 0;

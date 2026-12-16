@@ -3,6 +3,7 @@
 // with per-instance texture nodes, and the render queue: surfaces are bucketed per texture node, sorted by
 // priority band and drawn texture by texture. Names are guesses apart from the strings.
 // Talks to: texture, drsurf, bonemgr, mrender, gx, res; used by nearly every drawn object.
+#include "game/drsurf.h"
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -109,11 +110,6 @@ s32 GetTexturePriority(s32 id);
 s32 GetTexturePriority2(s32 id);
 void NoteTextureDrawSize(s32 id, f32 dist, f32 scale);
 void DrawSurfWithState(Surf* p);
-void FixupSurf(Surf* p, u32 base, const char* name);
-void drFreeSurface(MPrim* p);
-void drBuildSurfaceDisplayList(MPrim* p);
-void SetShadowExtrusion(f32 f);
-void SetDrawMirrored(u8 on);
 struct BoneCmd;
 struct BVec;
 BoneCmd* NewBoneVectorCmdWithWords(int start, const BVec* v, int n, int wstart, const u32* w, int wn);
