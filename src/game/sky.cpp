@@ -22,7 +22,6 @@ void DrawLightning(void);
 }
 
 extern "C" {
-void SetRenderLightDirection(ValVec3* dir);
 void SetSunFlareDirection(ValVec3* dir);
 }
 

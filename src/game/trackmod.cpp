@@ -346,7 +346,6 @@ void Mat3RotY(Mat3* m, f32 a);
 void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b);
 extern "C" {
 void SetSunColor(u32 color);
-void SetRenderLightDirection(TVec* dir);
 void SetSunFlareDirection(f32* dir);
 void SetShadowColor(u32 color);
 void SetSunFlareIntensity(f32 intensity);
@@ -646,7 +645,7 @@ inline void SunTMH::Apply(void) {
     ny = -d.y;
     DebugPrint("suntmh: sun envmap coords are %.3f %.3f", 0.5f + (1.0f / 3.46f) * -d.x / (1.0f + ny),
                 0.5f + (1.0f / 3.46f) * -d.z / (1.0f + ny));
-    SetRenderLightDirection((TVec*)&d);
+    SetRenderLightDirection(&d);
 }
 
 /* Helper name unproven */

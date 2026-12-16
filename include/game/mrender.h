@@ -83,6 +83,8 @@ void mrFullscreenAdd(u32 color);
 f32 GetDistanceToCamera(const ValVec3* point);
 f32 GetSquaredDistanceToCamera(const ValVec3* point);
 
+void SetRenderLightDirection(const ValVec3* dir);
+
 #ifdef __cplusplus
 }
 #endif

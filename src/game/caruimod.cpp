@@ -67,7 +67,6 @@ f32 GetTireRadius(WheelMod* w);
 void LoadCarPhysicsValues(CarSetup* s, const char* name);
 s32 mrCreateBoneVectorCommand(int a, Vec* p, s32 n);
 s32 mrCreateBoneVectorWordCommand(int a, Vec* p, s32 n, int b, s32* c, int d);
-void SetRenderLightDirection(const Vec* dir);
 }
 
 
@@ -137,7 +136,7 @@ public:
 extern "C" {
 
 void SetCarUiLight(void) {
-    Vec d;
+    ValVec3 d;
     Vec v;
     SetVec(&v, 0.0f, 250.0f, -150.0f);
     TScale(&d, &v, -1.0f);
@@ -1031,7 +1030,7 @@ struct LightDirs {
 void CarUIScreen::DrawLights(void) {
     LightDirs dirs = {{{0.7f, -0.7f, 0.0f}, {0.0f, -0.7f, 0.7f}, {-0.7f, -0.7f, 0.0f}}};
     ValMatrix f;
-    Vec l;
+    ValVec3 l;
     Vec up;
     ValVec3 z;
     ValVec3 y;

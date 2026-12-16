@@ -636,7 +636,7 @@ f32 SetRenderLightScale(f32 scale) {
     return old;
 }
 
-void SetRenderLightDirection(const RVec3* dir) {
+void SetRenderLightDirection(const ValVec3* dir) {
     gRenderLightDir = *dir;
     ApplyRenderLightScale();
 }

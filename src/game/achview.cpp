@@ -732,7 +732,6 @@ inline void CopyTrophyRotation(Mat3* d, const Mat3* s);
 inline f32 GetRangeMidpoint(f32* r);
 void SetScaleMtx33(Mat3* m, f32 x, f32 y, f32 z);
 ValVec3* GetLightDirection(void);
-void SetRenderLightDirection(const ValVec3* d);
 void SetEnvMapActive(int on);
 void LoadEnvironmentMapTexture(void*);
 
