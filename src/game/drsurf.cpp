@@ -945,7 +945,6 @@ void GetSurfVertexDescList(const Surf* s, void** dl, u32* size) {
     *size = e->size;
 }
 
-void RelocatePointer(u32* p, u32 base);
 
 static inline void SwapHeader(u8* const& b) {
     SwapWord(b + 0x1C);
@@ -1015,9 +1014,9 @@ static void PortHostOrderSurf(Surf* s) {
 
 void FixupSurfaceHeader(Surf* s, u32 base) {  // one surface: header swap, file offsets to pointers, format DL
     SwapHeader((u8*)s);
-    RelocatePointer((u32*)&s->verts, base);
-    RelocatePointer((u32*)&s->attr, base);
-    RelocatePointer((u32*)&s->uv, base);
+    Relocate(s->verts, base);
+    Relocate(s->attr, base);
+    Relocate(s->uv, base);
 #ifndef __MWERKS__
     PortHostOrderSurf(s);  // PORT: CPU-read vertex arrays to host byte order
 #endif
@@ -1026,8 +1025,6 @@ void FixupSurfaceHeader(Surf* s, u32 base) {  // one surface: header swap, file 
     size >>= 5;
     s->dlBlocks = size;
 }
-
-void RelocatePointer(u32* p, u32 base) { RelocateOffset(p, base); }
 
 void SwapSurfaceFacingData(u8* s) {
     u8 a = s[0x34];
@@ -1051,7 +1048,7 @@ void FixupVertexSurf(Surf* s, u32 base, const char* name) {
     FixupSurfaceHeader(s, base);
     SwapWord(&s->dlSize);
     SwapWord((u8*)s + 0x30);
-    RelocatePointer((u32*)&s->dl, base);
+    Relocate(s->dl, base);
     if ((SurfFmt)s->fmt == SURF_FMT_FACING) {
         SwapSurfaceFacingData((u8*)s);
     }

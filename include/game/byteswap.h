@@ -95,15 +95,7 @@ static inline void SwapVectorPairs(unsigned char* p, int n) {
     }
 }
 
-// A zero offset denotes a null reference in the loaded data.
-template <class T>
-static inline void RelocateOffset(T* p, T base) {
-    if (*p) {
-        *p += base;
-    }
-}
-
-// Convert a non-null file offset to a pointer into the loaded model.
+// Turns a file offset into a pointer into the loaded data. Zero stays a null pointer.
 template <class T>
 void Relocate(T*& p, u32 base) {
     if (p) {
