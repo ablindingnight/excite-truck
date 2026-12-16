@@ -15,4 +15,15 @@ int RandomIntInRange(int index, int lo, int hi);
 }
 #endif
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void ResetRandomGenerator(int index);
+void RandomEnd(void);
+void ResetAllRandomGenerators(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

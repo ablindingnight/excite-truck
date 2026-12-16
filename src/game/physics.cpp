@@ -24,6 +24,7 @@
 #include "game/locstring.h"
 #include "game/raceopts.h"
 #include "game/physstate.h"
+#include "game/physdriver.h"
 
 extern "C" {
 void ClearWeatherLoaded(void);
@@ -38,7 +39,6 @@ void WriteValueToStream(s32 stream, s32 v);
 s32 GetStreamPosition(s32 stream);
 void MemStreamWrite(s32 stream, void* src, s32 bytes);
 void ResetPhysicsFlagsAndState(void);
-void FreePhysDrivers(void);
 void OnPhysicsInit(void);
 void OnPhysicsShutdown(void);
 void InstallPgfxHandler(void);
@@ -49,7 +49,6 @@ s32 GetMessageSizeOfType(s32 a);
 void OnAiPhysicsResumed(void);
 f32 GetPhysicsTimeDeviation(void);
 struct StatePacket* PackPhysicsState(void);
-void PhysDriverUpdate(f32 dt);
 void fn_802E4C14(int a);
 void SwapCarControllers(s32 a, s32 b);
 void InitializeRacePhysics(s32 s);

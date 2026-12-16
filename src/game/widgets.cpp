@@ -39,6 +39,7 @@
 #include <math.h>
 #include "game/clamp01.h"
 #include "game/round.h"
+#include "game/random.h"
 void* GetBlinkerArt(long i);  // uiapi.cpp
 // Saves the viewport and sets a new one; the destructor restores it (mrender.cpp).
 #include "game/viewport.h"
@@ -448,7 +449,6 @@ struct FormattedChoiceDescriptor {int unknown0,font,x,y,kind,width,height;float 
 
 
 extern "C" {
-int RandomIntInRange(int,int,int);
 }
 
 

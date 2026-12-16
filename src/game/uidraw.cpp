@@ -22,12 +22,12 @@
 #include "game/mathutil.h"
 #include "game/clamp01.h"
 #include "game/round.h"
+#include "game/random.h"
 
 void UIContextBegin(void);
 void UIContextEnd(void);
 
 extern "C" {
-void ResetRandomGenerator(int a);
 UIContext* CreateUIContext(const ValMatrix* xform, f32 alpha = 1.0f);
 
 

@@ -25,7 +25,6 @@ Ranmar gRandomGenerators[7];
 
 extern "C" {
 
-void ResetRandomGenerator(int index);
 void InitializeRandomGenerator(Ranmar* generator, int ij, int kl);
 f32 RanmarNextFloat(Ranmar* generator);
 

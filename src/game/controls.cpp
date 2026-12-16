@@ -207,8 +207,6 @@ void SetRemoteHorizontalGrip(int);
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.
 void ResetPhysicsFlagsAndState(void);
-void FreePhysDrivers(void);
-void InitDriverInput(void);
 int ShowControlPopup(int);
 
 

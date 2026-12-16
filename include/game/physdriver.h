@@ -176,4 +176,16 @@ public:
 
 extern "C" PhysDriver* GetOrCreatePhysDriver(int i);
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void FreePhysDrivers(void);
+void InitDriverInput(void);
+void PhysDriverUpdate(f32 dt);
+void UpdatePhysDrivers(f32 dt);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

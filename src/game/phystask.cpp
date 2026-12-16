@@ -52,6 +52,7 @@
 #include <math.h>
 #include "game/cartypes.h"
 #include "game/deity.h"
+#include "game/physdriver.h"
 
 
 
@@ -74,7 +75,6 @@ void UpdateHeightDeforms(void);
 void ProcessAlarmEvents(void);
 void UpdateAICarStates(void);
 void UpdateProxer(void);
-void UpdatePhysDrivers(f32 dt);
 void CollidePhobs(void* list, int n);
 void UpdateWeatherEffects(void);
 void ProcessLapCrossings(void);

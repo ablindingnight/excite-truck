@@ -28,7 +28,6 @@ void SetControllerRumbleB(int ch, f32 a, f32 b, f32 c);
 void SetControllerRumbleA(int ch, f32 a, f32 b);
 void PushRemoteTiltHistory(int ch);
 void PostPlayerButtonEvent(int car, u32 kind, u32 idx);
-void InitDriverInput(void);
 void BindInputKey(const char* a, const char* b, int section);
 void InitializeJoyStatus(int a);
 int GetFramesSincePause(void);
