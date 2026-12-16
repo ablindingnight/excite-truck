@@ -19,16 +19,11 @@
 #include "game/mathutil.h"
 #include "game/mvec4.h"
 #include "game/masslist.h"
+#include "game/carsetup.h"
 #include <math.h>
 
 // Ring radius (name unproven). A whole number, so MWCC keeps the load.
 const f32 kMWRingRadius = 325;
-
-struct MWCar {
-    u8 pad0[0x12C];
-    ValVec3 model_offset;  // offset 0x12C
-    
-};
 
 struct MWSpeed {
     s32 f0;
@@ -38,8 +33,8 @@ struct MWSpeed {
 extern "C" {
 void FreeMassList(void);
 void AddMassListCar(void);
-void InitCarPhysicsParams(MWCar* c);
-void ApplyCarSetupToPhysics(int car, const MWCar* setup);
+void InitCarPhysicsParams(CarSetup* c);
+void ApplyCarSetupToPhysics(int car, const CarSetup* setup);
 void ResetMassListCar(int car, ValMatrix* mtx, f32 forward_speed);
 void GetMassListArrays(MassSet** bodies, ContactSet** wheels, CrossSet** contacts, CxEntry** d, int* n);
 void PostUpdateAllCars(void);
@@ -178,7 +173,7 @@ void CreateMinWorldCar(void) {
     int i = gMinWorldBodyCount++;
     AddMassListCar();
     {
-        MWCar c;
+        CarSetup c;
         InitCarPhysicsParams(&c);
         ApplyCarSetupToPhysics(i, &c);
     }
@@ -252,8 +247,8 @@ void UpdateMinWorld(f32 dt) {
 
 void GetMinWorldSlot(int i, MinWorldSlot* out) { *out = gMinWorldSlots[i]; }
 
-void SetupMinWorldCar(int i, const MWCar* car) {
-    gMinWorldSlots[i].model_offset = car->model_offset;
+void SetupMinWorldCar(int i, const CarSetup* car) {
+    gMinWorldSlots[i].model_offset = car->modelOffset;
     ApplyCarSetupToPhysics(i, car);
     if (!gMinWorldSlots[i].valid) {
         ResetMinWorldCar(i);

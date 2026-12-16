@@ -41,30 +41,6 @@ public:
     virtual void Add(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step) = 0;
 };
 
-struct Params {
-    Params& operator=(const Params& o) {
-        a = o.a;
-        b = o.b;
-        c = o.c;
-        d = o.d;
-        e = o.e;
-        f = o.f;
-        g = o.g;
-        h = o.h;
-        i = o.i;
-        return *this;
-    }
-    f32 a, b, c, d, e, f, g, h, i;
-};
-
-struct CarTune {
-    u8 pad0[0x80];
-    Params cur0;    // offset 0x80
-    Params saved0;  // offset 0xA4
-    Params cur1;    // offset 0xC8
-    Params saved1;  // offset 0xEC
-};
-
 extern "C" {
 void AddCarTuningEntries(RaceCarRec* car, TweakVisitor* tune_sink);  // visit the car's tweaks
 void FlushDashDrawing(void);
@@ -86,12 +62,11 @@ public:
     }
 };
 
-
 extern "C" {
 
 RaceCarRec* GetLocalRaceCar(void) { return gCarBodies[GetPlayerCarIndex(0)]; }
 
-CarTune* GetLocalCarTune(void) { return (CarTune*)&GetLocalRaceCar()->setupA; }  // the tuned setup (CbSetup)
+CbSetup* GetLocalCarSetup(void) { return &GetLocalRaceCar()->setupA; }
 
 void RegisterTweakVariable(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step) {
     Tweak* t = &gGarageTweaks[gGarageTweakCount++];
@@ -119,9 +94,10 @@ void CollectCarTweaks(void) {
     }
 }
 
-void SaveCarTune(CarTune* t) {
-    t->saved0 = t->cur0;
-    t->saved1 = t->cur1;
+// Wheel order is front left, front right, rear left, rear right.
+void CopyLeftWheelTuningToRight(CbSetup* t) {
+    t->wheels[1] = t->wheels[0];
+    t->wheels[3] = t->wheels[2];
 }
 
 void LoadGarageValues(void) {
@@ -221,7 +197,7 @@ int HandleGarageInput(int key) {
             } else {
                 *t->value = MaxF(t->min, *t->value - t->step);
             }
-            SaveCarTune(GetLocalCarTune());
+            CopyLeftWheelTuningToRight(GetLocalCarSetup());
             ApplyCarSetup(car);
         }
         break;

@@ -12,27 +12,15 @@
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
-
 #include "game/updatable.h"
 
 #include "game/drawable.h"
-
-struct GearSrc {
-    u8 pad0[0x2C];
-    f32 torque_balance;        // offset 0x2C
-    f32 wheel;      // offset 0x30
-    s32 count;      // offset 0x34
-    f32 ratio[7];   // offset 0x38
-};
 
 extern RaceCarRec* gCarBodies[8];
 
 #include "game/carelem.h"
 
-
-
 #include "game/cargear.h"
-
 
 class CarGearMgr : public Drawable {
 public:
@@ -52,19 +40,18 @@ extern "C" void CreateCarGearMgr(void) { new ("carelmgr") CarGearMgr; }
 
 void CarGear::Update(int car) { Fetch(car); }
 
-
 void CarGear::Fetch(int car) {
     RaceCarRec* race_car = gCarBodies[car];
     CarElem* e = &gCarElems[car];
-    final_drive = ((GearSrc*)&race_car->setupA)->wheel;
-    rpm_to_speed = (6.2831855f / 60.0f) * Lerp(race_car->wheels[0].radius, race_car->wheels[3].radius, ((GearSrc*)&race_car->setupA)->torque_balance) / final_drive;
-    GearSrc* src = (GearSrc*)&race_car->setupA;  // the tuned setup (CbSetup)
+    final_drive = race_car->setupA.finalDrive;
+    rpm_to_speed = (6.2831855f / 60.0f) * Lerp(race_car->wheels[0].radius, race_car->wheels[3].radius, race_car->setupA.torqueBalance) / final_drive;
+    CbSetup* src = &race_car->setupA;  // the tuned setup (CbSetup)
     f32 max = e->redline;
     memset(gears, 0, sizeof(gears));
-    count = src->count;
+    count = src->numGears;
     int i;
-    for (i = 0; i < src->count; i++) {
-        gears[i].ratio = src->ratio[i];
+    for (i = 0; i < src->numGears; i++) {
+        gears[i].ratio = src->gear_ratios[i];
     }
     for (i = 0; i < count; i++) {
         Gear* gear_info = &gears[i];
