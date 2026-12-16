@@ -3290,60 +3290,46 @@ void NotifySolGroupRemoved(void* resource, void* user) {
 
 void ReleaseSolGroup(void* resource) { ReleaseResourceWithCallback(resource, NotifySolGroupRemoved, 0); }
 
-void fn_801A4768(s32* p, s32 base);
-void fn_801A4780(s32* p, s32 base);
-void fn_801A4798(s32* p, s32 base);
-void fn_801A47B0(s32* p, s32 base);
-
-// Inline boundary supported by MWCC register allocation: objs expansion v83 is inside window 81.5..110.5; five helper-free forms miss (44-45 rows).
-// Original helper structure and name unconfirmed.
-static inline void SwapStaticObjectHeader(u8* l) {
-    u8* objs = l + 0x4;
-    SwapWord(l + 0x0);
-    SwapWord(l + 0x8);
-    SwapWord(objs);
-    SwapWord(l + 0xC);
-    SwapWord(l + 0x10);
-    fn_801A4768((s32*)objs, (s32)l);
-    fn_801A4780((s32*)(l + 0x10), (s32)l);
-    fn_801A4798((s32*)(l + 0xC), (s32)l);
+// The header: byte order first, then file offsets to pointers. Name unproven.
+static inline void SwapStaticObjectHeader(SolGroup* g) {
+    StaticCollObject**& items = g->items;
+    SwapWord(&g->count);
+    SwapWord(&g->index_count);
+    SwapWord(&items);
+    SwapWord(&g->index);
+    SwapWord(&g->nodes);
+    Relocate(items, (u32)g);
+    Relocate(g->nodes, (u32)g);
+    Relocate(g->index, (u32)g);
 }
 
 // Loads the static-object list resource ('SOBL'): on first load byte-swaps it, turns its offsets into
 // pointers and sets up each object.
-u8* LoadSolFile(const char* name) {
+SolGroup* LoadSolFile(const char* name) {
     u32 info;
     bool swapped = 0;
-    u8* resource = (u8*)ResourceGet(name, 'SOBL', &info, 0, 0, &swapped);
-    if (resource && swapped) {
-        SwapStaticObjectHeader(resource);
+    SolGroup* group = (SolGroup*)ResourceGet(name, 'SOBL', &info, 0, 0, &swapped);
+    if (group && swapped) {
+        SwapStaticObjectHeader(group);
         int i;
-        for (i = 0; i < ((SolGroup*)resource)->count; i++) {
-            SwapWord(&((SolGroup*)resource)->items[i]);
-            fn_801A47B0((s32*)&((SolGroup*)resource)->items[i], (s32)resource);
+        for (i = 0; i < group->count; i++) {
+            SwapWord(&group->items[i]);
+            Relocate(group->items[i], (u32)group);
         }
-        for (i = 0; i < (s32)((SolGroup*)resource)->index_count; i++) {
-            SwapHalf(&((SolGroup*)resource)->index[i]);
+        for (i = 0; i < (s32)group->index_count; i++) {
+            SwapHalf(&group->index[i]);
         }
-        SwapQuadtreeNodeBytes((u8*)((SolGroup*)resource)->nodes, 0);
-        for (i = 0; i < ((SolGroup*)resource)->count; i++) {
-            u8* object_mem = (u8*)((SolGroup*)resource)->items[i];
+        SwapQuadtreeNodeBytes((u8*)group->nodes, 0);
+        for (i = 0; i < group->count; i++) {
+            u8* object_mem = (u8*)group->items[i];
             bool sw = swapped;
             u8* vol = object_mem + 0x4C;
             new (object_mem) StaticCollObject(sw, vol);
         }
-        ((SolGroup*)resource)->release = (void (*)(SolGroup*))ReleaseSolGroup;
+        group->release = (void (*)(SolGroup*))ReleaseSolGroup;
     }
-    return resource;
+    return group;
 }
-
-void fn_801A4768(s32* p, s32 base) { RelocateOffset(p, base); }
-
-void fn_801A4780(s32* p, s32 base) { RelocateOffset(p, base); }
-
-void fn_801A4798(s32* p, s32 base) { RelocateOffset(p, base); }
-
-void fn_801A47B0(s32* p, s32 base) { RelocateOffset(p, base); }
 
 void EnableAllStaticColl(SolGroup* group) {
     for (int i = 0; i < group->count; i++) {
