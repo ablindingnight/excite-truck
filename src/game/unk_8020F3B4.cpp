@@ -772,7 +772,6 @@ extern "C" {
 
 extern void ChangeTrackMusicPage(long);
 extern void SaveTrackMusicChoice(void);
-extern long PlayNextSound(void);
 int HandleTrackMusicKey(int key) {
     switch (key) {
     case kKeyUp:

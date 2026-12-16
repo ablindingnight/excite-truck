@@ -60,7 +60,6 @@ void SetWorldViewMode(int a, int b);
 int IsPlaybackFinished(void);
 void SelectNextViewCar(int unk);
 void fn_801E882C(void);
-void PlayNextSound(void);
 }
 void DrawFade2(f32 t);
 

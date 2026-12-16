@@ -1,5 +1,7 @@
 #ifndef GAME_CARMODEL_H
 #define GAME_CARMODEL_H
+
+struct CarTint;
 // A race car as the world draws it (carmodel.cpp): its LOD models, the dashboard gauges and needle sliders, the
 // shadow LODs and the deform/x-ray state; gCarModels holds the eight. One declaration for every unit (port ODR
 // work, 2026-11-16). NeedleSlider was carmodel.cpp's Slider (uiwidget.h's UI Slider owns that name). Names
@@ -135,6 +137,8 @@ extern "C" {
 s32 GetCarSecondLodModel(CarModel* m);
 f32 GetWheelTireRadius(CarModel* m, int wheel_index);
 void InitAllDashboardGauges(void);
+u32* GetCarDiffuseLightColor(void);
+CarTint* GetCarLighting(void);
 #ifdef __cplusplus
 }
 #endif

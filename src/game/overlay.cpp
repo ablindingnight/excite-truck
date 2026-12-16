@@ -98,7 +98,6 @@ void ShowMessageText(const char* text, int player);
 void SetScreenViewports(int numPlayers);
 
 void DrawAwards(void);
-void PlayNextSound(void);
 int IsAwardRecordAnimationDone(void);
 }  // extern "C"
 extern "C" {

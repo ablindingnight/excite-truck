@@ -38,7 +38,6 @@ void DeleteMemStream(s32 stream);
 void WriteValueToStream(s32 stream, s32 v);
 s32 GetStreamPosition(s32 stream);
 void MemStreamWrite(s32 stream, void* src, s32 bytes);
-void ResetPhysicsFlagsAndState(void);
 void OnPhysicsInit(void);
 void OnPhysicsShutdown(void);
 void InstallPgfxHandler(void);

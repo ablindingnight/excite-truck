@@ -46,7 +46,6 @@ extern char gVolumeDashOpen;
 extern float gVolumeDashStartMusicVolume, gVolumeDashStartEffectsVolume,
     gVolumeDashMusicVolume, gVolumeDashEffectsVolume, gVolumeDashLeftTime, gVolumeDashRightTime;
 
-extern void PlayNextSound(void);
 extern void IncreaseVolumeDashValue(int);
 
 int CanSelectSdMusicVolume(void) {

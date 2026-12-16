@@ -184,6 +184,7 @@ void FreePhysDrivers(void);
 void InitDriverInput(void);
 void PhysDriverUpdate(f32 dt);
 void UpdatePhysDrivers(f32 dt);
+int ResetPhysicsFlagsAndState(void);
 #ifdef __cplusplus
 }
 #endif

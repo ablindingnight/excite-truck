@@ -206,7 +206,6 @@ void SetRemoteHorizontalGrip(int);
 // CaptionContext: game/menu.h.
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.
-void ResetPhysicsFlagsAndState(void);
 int ShowControlPopup(int);
 
 

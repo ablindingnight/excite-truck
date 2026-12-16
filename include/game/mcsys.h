@@ -11,6 +11,7 @@ int MemCardSystemSave(void);
 int SaveMemCard(void);
 void fn_802E712C(void);
 
+int MemCardSystemLoad(void);
 #ifdef __cplusplus
 }
 #endif
