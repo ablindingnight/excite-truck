@@ -26,13 +26,14 @@ struct PartSys;
 
 void* operator new[](size_t size, const char* tag);
 
+// chunks.cpp's class, with its slots.
 class Chunks {
 public:
-    virtual ~Chunks(void);
-    virtual void Update(void);                                                   // 0xC
-    virtual void vf10(void);
-    virtual void vf14(void);
-    virtual void Spawn(const RVec3* pos, const RVec3* vel, int slot, int a);      // 0x18
+    virtual ~Chunks(void) {}
+    virtual void Reset(void) = 0;
+    virtual void Update(void) = 0;
+    virtual void Draw(void) = 0;
+    virtual void Spawn(const RVec3* pos, const RVec3* vel, int slot, int a) = 0;
 };
 
 struct ParticleRef {
@@ -419,7 +420,7 @@ void UpdateEmitterSystems(void) {
     EmitterDef* d = gEmitterDefs;
     for (int i = 0; i < gEmitterDefCount; d++, i++) {
         if (d->chunk.sys) {
-            d->chunk.sys->Update();
+            d->chunk.sys->Reset();
         }
     }
 }
