@@ -8,6 +8,7 @@
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/camblend.h"
+#include "game/camrec.h"
 #include "macros.h"
 #include "game/strcopy.h"
 
@@ -25,20 +26,8 @@ struct ScriptNode {
     s32 tick;        // offset 0x34
 };
 
-struct ScriptCam {
-    u8 pad0[0x58];
-    ValMatrix frame;  // offset 0x58
-    u8 pad88[0xBC - 0x88];
-    f32 fov;  // offset 0xBC
-};
-
-struct ScriptPlayer {
-    u8 pad0[0x10];
-    s32 mode;  // offset 0x10
-};
-
 extern "C" {
-ScriptPlayer* GetCameraRec(int player);
+CamRec* GetCameraRec(int player);
 }
 
 
@@ -101,7 +90,7 @@ void EndRecordingOnTick(void) {
 
 int IsScriptRecording(void) { return gCamScriptRecording; }
 
-void PushScriptCamNode(const ScriptCam* cam) {
+void PushScriptCamNode(const CamRec* cam) {
     if (gCamScriptRecording && gScriptCamNodeCount == 0 && gPhysicsFrame > 10) {
         return;
     }
@@ -112,7 +101,7 @@ void PushScriptCamNode(const ScriptCam* cam) {
         }
         n = &gScriptCamNodes[gScriptCamNodeCount++];
         n->tick = gPhysicsFrame;
-        n->frame = cam->frame;
+        n->frame = cam->pose;
         n->fov = cam->fov;
     } else if (!gCamScriptNodesWarned) {
         gCamScriptNodesWarned = 1;
@@ -120,7 +109,7 @@ void PushScriptCamNode(const ScriptCam* cam) {
     }
 }
 
-void InterpolateCameraAnimation(ScriptCam* cam) {
+void InterpolateCameraAnimation(CamRec* cam) {
     int i;
     for (i = 0; i + 2 < gScriptCamNodeCount; i++) {
         if (gScriptCamNodes[i + 1].tick > gPhysicsFrame) {
@@ -134,7 +123,7 @@ void InterpolateCameraAnimation(ScriptCam* cam) {
         f32 t = (f32)(gPhysicsFrame - from_node->tick) / span;
         t = MIN(1.0f, t);
         t = MAX(t, 0.0f);
-        InterpolateCameraMatrix(&cam->frame, &from_node->frame, &to_node->frame, t);
+        InterpolateCameraMatrix(&cam->pose, &from_node->frame, &to_node->frame, t);
         cam->fov = from_node->fov + t * (to_node->fov - from_node->fov);
         if (gScriptMovieArmed && !gCameraMovieRunning && gPhysicsFrame >= gScriptMovieStartFrame && gPhysicsFrame < gScriptMovieStartFrame + 10) {
             gScriptMovieArmed = 0;
@@ -159,7 +148,7 @@ void InterpolateCameraAnimation(ScriptCam* cam) {
             }
         }
     } else {
-        cam->frame.Identity();
+        cam->pose.Identity();
         cam->fov = 1.5707964f;
     }
 }
