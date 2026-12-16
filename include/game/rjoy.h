@@ -14,4 +14,20 @@ void StopRumble(s32 chan);
 }
 #endif
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+const char* GetControllerSocketName(s32 chan);
+void SetRemoteRumble(s32 chan, f32 strength, f32 b);
+void UpdateRemoteControllerStatus(void);
+int GetControllerInputKind(s32 unused);
+u8 GetRemoteSensitivity(s32 chan);
+int HasNunchuk(s32 chan);
+void InitJoyButtonMap(s32* button_map);
+void InitializeWiiControllers(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

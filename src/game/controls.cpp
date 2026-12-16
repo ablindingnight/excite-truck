@@ -22,6 +22,7 @@
 #include "game/uitable.h"
 #include "game/keycode.h"
 #include "game/physdriver.h"
+#include "game/rjoy.h"
 
 extern "C" {
 struct ControlActionInfoFields { const char* displayName; const char* key; };
@@ -207,7 +208,6 @@ void SetRemoteHorizontalGrip(int);
 // MenuDesc: game/menu.h.
 void ResetPhysicsFlagsAndState(void);
 void FreePhysDrivers(void);
-const char* GetControllerSocketName(int);
 void InitDriverInput(void);
 int ShowControlPopup(int);
 

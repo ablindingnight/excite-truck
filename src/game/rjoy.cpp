@@ -414,7 +414,6 @@ u8 GetRemoteStatus(JoyStatus* out, s32 chan) {
 
 int GetControllerConnectionStatus(s32 chan) { return gRemoteControllers[chan].connected; }
 
-void SetRemoteRumble(s32 chan, f32 strength, f32 b);
 
 void StopRumble(s32 chan) { SetRemoteRumble(chan, 0.0f, 0.0f); }
 

@@ -34,7 +34,6 @@ static inline void DrawText(const MenuState& menu, int style, int dx, int dy, co
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.
 extern "C" {
-void SetRemoteRumble(int ch, f32 a, f32 b);
 int CountActiveControllers(void);
 }
 

@@ -22,6 +22,7 @@
 #include "game/byteswap.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
+#include "game/rjoy.h"
 
 // Compiled as C++ (2026-11-03): the unit owns a ModuleTag registered by its static initializer (the 8-byte function
 // after the code, formerly the separate split unk_802E6B48) and the globals after it (.sbss 0x8055FF70..0x8055FFB8,
@@ -387,7 +388,6 @@ void SpuHandleWpadConnect(int channel, int result) {
 
 extern int OSRestoreInterrupts(int);
 
-extern unsigned char GetRemoteSensitivity(int);
 extern int AXRmtGetSamples(int, short *, int);
 extern void WENCGetEncodeData(void *, int, short *, int, void *);
 

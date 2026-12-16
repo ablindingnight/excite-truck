@@ -119,7 +119,6 @@ typedef MenuWidgetBase CarSelItem;
 
 
 extern "C" {
-const char* GetControllerSocketName(s32 slot);
 }
 
 
@@ -627,7 +626,6 @@ void SetStatPanelFlag(StatPanel* p, int v) { p->flag = v; }
 }  // extern "C"
 
 extern "C" {
-const char* GetControllerSocketName(s32 slot);
 
 void AddCarSelectionItem(CarSel* p, CarSelItem* item) {
     int n = p->count;

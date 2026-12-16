@@ -30,12 +30,9 @@ struct KeyMap {
 };
 
 extern "C" {
-void UpdateRemoteControllerStatus(void);
 void GetRemoteStatus(JoyStatus* status, int chan);
 
-void InitializeWiiControllers(void);
 void ShutdownWpadControllers(void);
-void InitJoyButtonMap(s32* button_map);
 }
 
 JoyPad gJoyPads[4];

@@ -41,6 +41,7 @@
 #include <string.h>
 #include <math.h>
 #include "game/keycode.h"
+#include "game/rjoy.h"
 
 struct gArtSet;
 
@@ -76,7 +77,6 @@ int AreFirstTwoControllersConnected(void);
 int MatchKeySequence(u16* keys);
 void fn_8020C918(int a);
 s32 GetControlGroup(u8* p);
-int HasNunchuk(s32 chan);
 f32 GetUIFrameTime(void);
 void PlayUISound(int sound_index);
 void UIMoveGroup(int i, int dx, int dy);

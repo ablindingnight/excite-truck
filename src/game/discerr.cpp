@@ -19,13 +19,13 @@
 #include <revolution/OS/OSInterrupt.h>
 #include <revolution/OS/OSStateTM.h>
 #include <revolution/VI/vi.h>
+#include "game/rjoy.h"
 
 extern "C" {
 typedef void (*VIRetraceCallback)(u32 count);
 typedef void (*OSStateCallback)(void);
 void HandleGxFifoOverflow(void);
 void UpdateSpuVoices(void);
-void UpdateRemoteControllerStatus(void);
 int HasCurrentFrameBuffer(void);
 void DisplayMessageCentered(const char* msg);  // shows a message on the ROM-font screen
 
