@@ -56,7 +56,6 @@ void LoadTimerInit(void);
 extern "C" {
 
 
-void SeedRandomGenerator(int id, u32 seed_hi, u32 seed_lo);
 int PlayMovieFile(const char* movie);
 
 

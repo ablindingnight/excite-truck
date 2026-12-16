@@ -96,7 +96,7 @@ void ResetWorldMorphs(void);
 void InitializeCrashMode(void);
 void InitializePathManager(void);
 void InitReplayFlags(void);
-void SeedRandomGenerator(int a, s32 b, s32 c);
+extern "C" void SeedRandomGenerator(int index, int ij, int kl);
 void ResetPhysReplay(void);
 void InitPhobList(void);
 void InitializeCollisionSoundManager(void);

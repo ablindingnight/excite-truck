@@ -11,17 +11,11 @@ f32 GetRandomFloatInRange(int index, f32 lo, f32 hi);
 int RandomInt(int index, int n);
 int RandomIntInRange(int index, int lo, int hi);
 
-#ifdef __cplusplus
-}
-#endif
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 void ResetRandomGenerator(int index);
 void RandomEnd(void);
 void ResetAllRandomGenerators(void);
+void SeedRandomGenerator(int index, int ij, int kl);
 #ifdef __cplusplus
 }
 #endif
