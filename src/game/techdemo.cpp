@@ -21,7 +21,7 @@ s32 LoadActionSequence(const char* name);      // sequence by name
 void StartActionSequenceWithRumble(s32 seq, int forward, int b, const f32* pos);
 int GetRacerCount(void);                  // car count
 int GetDeityCarLap(int car);               // lap
-void SnapToGroundWithHint(s16* h, f32* pos);
+
 }
 
 
@@ -146,7 +146,7 @@ inline void TechDemoMaster::Start(void) {
     int k;
     int start;
     ActZone* zone;
-    f32* p;
+    ValVec3* p;
     ValueNode* vals = GetEvent(GetPhysicsRaceOpts()->event)->node;
     int i;
     ValueNode* node;
@@ -176,14 +176,14 @@ inline void TechDemoMaster::Start(void) {
                 }
             }
             ResetGroundHint(h);
-            p = &zone->pt[0].x;
+            p = &zone->pt[0];
             for (k = 0; k < 2; k++) {
                 BoundPt* q = &zone->bound->pts[(start + k) % 3];
-                p[0] = q->x;
-                p[1] = 0.0f;
-                p[2] = q->y;
+                p->x = q->x;
+                p->y = 0.0f;
+                p->z = q->y;
                 SnapToGroundWithHint(h, p);
-                p += 3;
+                p++;
             }
         }
     }

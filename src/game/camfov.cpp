@@ -286,7 +286,7 @@ void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
 
 int IsCamGroundType(s32 n) { return n <= 8; }
 
-int SnapToGroundKeepHint(const s16* hint, f32* pos);
+
 
 
 // Extra eye distance by mode (wider on a wide screen).
@@ -432,7 +432,7 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
     }
     c->f190 = gPhysicsTime;
     y = c->pose.pos.y;
-    if (!SnapToGroundKeepHint(c->car->hint, &c->pose.pos.x)) {
+    if (!SnapToGroundKeepHint(c->car->hint, &c->pose.pos)) {
         c->pose.pos.y = y;
         c->eyeLift = Ft(30.0f) - 0.97f * (Ft(30.0f) - c->eyeLift);
     } else {
@@ -572,7 +572,7 @@ void UpdatePhysicsChaseCamera(int mode, int prev, CamRec* c) {
         f32 viewZ = c->carFrame.pos.z + fw.z * out;
         c->pose.pos.z = viewZ;
         CVec3 eye = c->pose.pos;
-        if (SnapToGroundKeepHint(c->car->hint, &eye.x)) {
+        if (SnapToGroundKeepHint(c->car->hint, &eye)) {
             f32 g = 0.5f + eye.y;
             eye.y = c->pose.pos.y > g ? c->pose.pos.y : g;
         } else {
@@ -678,7 +678,7 @@ void UpdateChaseCameraView(CamRec* c) {
     c->pose.pos.z = c->carFrame.pos.z + c->trailPose.rot.z.z * out;
     c->pose.pos.y = c->pose.pos.y + lift * c->car->scale;
     CVec3 eye = c->pose.pos;
-    if (SnapToGroundKeepHint(c->car->hint, &eye.x)) {
+    if (SnapToGroundKeepHint(c->car->hint, &eye)) {
         f32 g = (0.5f + eye.y) * CarScale(c->car);
         eye.y = c->pose.pos.y > g ? c->pose.pos.y : g;
     } else {

@@ -367,7 +367,7 @@ void SetViewClipPlanes(CamView* p) {
 }
 
 
-f32 GetGroundHeightNoHint(f32 x, f32 z);  // ground height
+  // ground height
 
 // Keeps the camera's near plane above the ground: lifts it by the deepest corner (not in modes 17/21).
 void AdjustCameraNearPlane(CamView* p) {
@@ -733,7 +733,7 @@ void ApplyFreeCamPose(CamRec* c) {
     c->fov = gCameraFov;
 }
 
-int GetGroundAt(void* ground, ValVec3* p, ValVec3* n, s32* hit);
+
 extern f32 gCamMountBlendTime;  // mount blend time (aim, up, fov)
 extern f32 gCamMountPosBlendTime;  // mount blend time (position)
 
@@ -890,7 +890,7 @@ int IsPushShakeCamMode(int mode) {
     return r;
 }
 
-int SnapToGround(f32* pos);  // drop onto the ground
+  // drop onto the ground
 
 
 // Builds a fixed camera frame (rows right/up/forward + position) beside the track at path position
@@ -920,7 +920,7 @@ void BuildFixedCameraFrame(ValMatrix* rec, const IdealPoint* seg, f32 t, f32 ang
     rec->pos.y = 0.0f;
     rec->pos.x = pt.x;
     rec->pos.z = pt.y;
-    SnapToGround(&rec->pos.x);
+    SnapToGround(&rec->pos);
     px = d.x;
     rec->pos.y += 2.0f;
     c = (f32)cos(angle);

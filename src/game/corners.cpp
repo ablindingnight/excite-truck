@@ -2,6 +2,7 @@
 // the ground with spring/friction impulses, allocated from a pooled free store. Names are
 // guesses apart from the messages.
 // Allocation tag "corner-alloc". Talks to: rigid, ground, sphcoll.
+#include "game/ground.h"
 #include "game/mem.h"
 #include "game/physics.h"
 #include "game/common.h"
@@ -20,7 +21,7 @@
 #include "game/mathutil.h"
 
 extern "C" {
-int QueryGroundAt(s16* hint, RVec3* hit, RVec3* n, u32* flags, f32 x, f32 z);  // ground contact under a point
+  // ground contact under a point
 f32 CalculateContactImpulse(const RVec3* pos, const RVec3* vel, const RMat33* invI, const RVec3* at, const RVec3* n, f32 mass, f32 e);  // contact impulse
 }
 
@@ -69,7 +70,7 @@ void Corner::Hit(RigidBody* body) {
     RVec3 imp;
     RVec3 fr;
     RVec3 normal_impulse;
-    u32 flags;
+    s32 flags;
     if (Dot3(c.x, body->mtx.rot.x.y, c.y, body->mtx.rot.y.y, c.z, body->mtx.rot.z.y) > 0.0f) {
         return;
     }

@@ -332,13 +332,13 @@ public:
         const RVec3* p;
         body = b;
         p = b->Position();
-        pos[0] = p->x;
-        pos[1] = p->y;
-        pos[2] = p->z;
+        pos.x = p->x;
+        pos.y = p->y;
+        pos.z = p->z;
     }
     Body* body;      // offset 0x0
     u8 active;       // offset 0x4
-    f32 pos[3];      // offset 0x8
+    ValVec3 pos;      // offset 0x8
     f32 start;       // offset 0x14
     void Hide(void) {
         ValMatrix frame;
@@ -353,9 +353,9 @@ public:
         ValMatrix frame;
         frame.rot.Identity();
         frame.pos.Set(0.0f, 0.0f, 0.0f);
-        frame.pos.x = pos[0];
-        frame.pos.y = pos[1];
-        frame.pos.z = pos[2];
+        frame.pos.x = pos.x;
+        frame.pos.y = pos.y;
+        frame.pos.z = pos.z;
         body->SetState(&frame, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
     }
     virtual int Ready(void) { return 0; }  // vptr at 0x18
@@ -746,13 +746,13 @@ struct Pickup {
     void Update(void);
     ValMatrix* Frame(void) { return solid_object; }
 
-    f32 pos[3];            // offset 0x0
+    ValVec3 pos;            // offset 0x0
     void* objs[2];         // offset 0xC
     s32 which;             // offset 0x14
     f32 switchLeft;        // offset 0x18
     f32 switchTime;        // offset 0x1C
     TexRef tex;            // offset 0x20
-    f32 mid[3];            // offset 0x24
+    ValVec3 mid;            // offset 0x24
     s16 track[2];          // offset 0x30
     f32 respawn;           // offset 0x34
     s32 kind;              // offset 0x38
@@ -783,7 +783,7 @@ struct Puddle {
 };
 
 struct PickupEvent {
-    f32 pos[3];   // offset 0x0
+    ValVec3 pos;   // offset 0x0
     f32 vel[3];   // offset 0xC
     s16 heading;  // offset 0x18
     s32 sfx;      // offset 0x1C
@@ -1636,12 +1636,13 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
             if (pickup->kind == kPickupSpin) {
                 // PROVISIONAL saved hit-index ownership; original spelling unproven.
                 int mineIndex;
+                // __fabs returns double; convert its magnitude to f32 before the float tolerance test.
                 if ((f32)__fabs(pickup->respawn) <= __float_epsilon[0] && (mineIndex = race_car->index, pickup->hit[mineIndex])) {
                     if (pickup->big) {
                         PickupEvent ev;
-                        ev.pos[0] = pickup->pos[0];
-                        ev.pos[1] = pickup->pos[1];
-                        ev.pos[2] = pickup->pos[2];
+                        ev.pos.x = pickup->pos.x;
+                        ev.pos.y = pickup->pos.y;
+                        ev.pos.z = pickup->pos.z;
                         ev.vel[0] = race_car->vel.x;
                         ev.vel[1] = race_car->vel.y;
                         ev.vel[2] = race_car->vel.z;
@@ -1655,7 +1656,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
                 } else {
                     got = 0;
                 }
-            } else if ((f32)__fabs(pickup->respawn) <= __float_epsilon[0] && PSVECSquareDistance(&CarPos(race_car), (const Vec*)pickup->pos) < 25.0f) {
+            } else if ((f32)__fabs(pickup->respawn) <= __float_epsilon[0] && PSVECSquareDistance(&CarPos(race_car), &pickup->pos) < 25.0f) {
                 pickup->respawn = ActSeqGetResetTime(pickup->objs[pickup->which]);
                 got = 1;
             } else {
@@ -1670,9 +1671,9 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
                         snd->stop = 0;
                     }
                 }
-                lastPos.x = pickup->pos[0];
-                lastPos.y = pickup->pos[1];
-                lastPos.z = pickup->pos[2];
+                lastPos.x = pickup->pos.x;
+                lastPos.y = pickup->pos.y;
+                lastPos.z = pickup->pos.z;
                 star = pickup->objs[pickup->which];
                 meter = 0.0f;
                 TutorialEvent(4, id, 0);
@@ -2434,7 +2435,7 @@ inline void BetaMaster::LoadLevel(void) {
         for (int puddleIndex = 0; (n = puddleFile->GetChild(puddleIndex)) != 0; puddleIndex++) {
             V2 pts[32];
             char buf[0x20];
-            f32 pos[3];
+            ValVec3 pos;
             V2 d;
             V2 c;
             int k;
@@ -2470,16 +2471,16 @@ inline void BetaMaster::LoadLevel(void) {
             r = sqrt(maxd);
             f32 z = c.y;
             h = GetGroundHeightNoHint(c.x, z);
-            pos[0] = c.x;
-            pos[1] = h;
-            pos[2] = z;
+            pos.x = c.x;
+            pos.y = h;
+            pos.z = z;
             // Puddle's constructor and Push are written out: inside this big inlined body they would stay calls,
             // and the target has them expanded here.
             Puddle* puddle = (Puddle*)operator new(sizeof(Puddle), "puddle");
             if (puddle) {
-                puddle->pos.x = pos[0];
-                puddle->pos.y = pos[1];
-                puddle->pos.z = pos[2];
+                puddle->pos.x = pos.x;
+                puddle->pos.y = pos.y;
+                puddle->pos.z = pos.z;
                 puddle->r = r;
                 puddle->from_file = 1;
             }
@@ -2502,8 +2503,7 @@ struct TexOverride {
 extern "C" {
 void* LoadActionSequence(const char* name);
 void AddModelRemaps(TexOverride* o, int count);
-int SnapToGround(Pickup* p);
-int SnapToGroundWithHint(s16* h, f32* pos);
+
 s32 AllocObjectHandles(int a);
 }
 
@@ -2600,17 +2600,17 @@ inline Pickup::Pickup(ValueNode* node) {
         }
     }
     c[0] *= 1.0f / k;
-    pos[0] = c[0];
+    pos.x = c[0];
     c[1] *= 1.0f / k;
-    pos[2] = c[1];
-    pos[1] = 0.0f;
-    SnapToGround(this);
-    GetGroundHeightAt(pos[0], pos[2], &pos[1], 1);
-    mid[0] = c[0];
-    mid[1] = 0.0f;
-    mid[2] = c[1];
+    pos.z = c[1];
+    pos.y = 0.0f;
+    SnapToGround(&pos);
+    GetGroundHeightAt(pos.x, pos.z, &pos.y, 1);
+    mid.x = c[0];
+    mid.y = 0.0f;
+    mid.z = c[1];
     ResetGroundHint(track);
-    SnapToGroundWithHint(track, mid);
+    SnapToGroundWithHint(track, &mid);
     angle = 0.0f;
     colors[0] = 0xFF00FF00;
     colors[1] = 0xFF64FF64;
@@ -2652,10 +2652,10 @@ inline Pickup::Pickup(ValueNode* node) {
         f32 hy;
         GetModelBox(gPickupBubbleModel, box);
         m.Identity();
-        m.pos.x = pos[0];
-        m.pos.y = pos[1];
-        m.pos.z = pos[2];
-        V2C xz(pos[0], pos[2]);
+        m.pos.x = pos.x;
+        m.pos.y = pos.y;
+        m.pos.z = pos.z;
+        V2C xz(pos.x, pos.z);
         const ILPos& ts = LocateOnRacingLine(trk, &xz);
         {
             IdealPoint* s0 = ts.seg;
@@ -2761,9 +2761,9 @@ static inline void LaunchBump(Token* token) {
     token->active = 1;
     frame.rot.Identity();
     frame.pos.Set(0.0f, 0.0f, 0.0f);
-    frame.pos.x = token->pos[0];
-    frame.pos.y = token->pos[1];
-    frame.pos.z = token->pos[2];
+    frame.pos.x = token->pos.x;
+    frame.pos.y = token->pos.y;
+    frame.pos.z = token->pos.z;
     token->body->SetState((&frame), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
 }
 
@@ -2777,9 +2777,9 @@ static inline void UpdateBump(Token* token) {
         f32 c;
         f32 s;
         frame.Identity();
-        frame.pos.x = token->pos[0];
-        frame.pos.y = token->pos[1];
-        frame.pos.z = token->pos[2];
+        frame.pos.x = token->pos.x;
+        frame.pos.y = token->pos.y;
+        frame.pos.z = token->pos.z;
         angle = BumpAngle(3.1415927f, gPhysicsTime);
         c = cosf(angle);
         s = sin(angle);
@@ -2817,9 +2817,9 @@ inline void Pickup::Update(void) {  /* Helper name unproven */
           w = (f32)sin(6.2831855f * (f32)fmod(gSpinTriggerWobbleSpeed * time, 1.0));
           w *= DegToRad(30.0f);
           ang = w + this->angle;
-          body->pos.x = this->pos[0];
-          body->pos.y = this->pos[1];
-          body->pos.z = this->pos[2];
+          body->pos.x = this->pos.x;
+          body->pos.y = this->pos.y;
+          body->pos.z = this->pos.z;
           Frame()->rot.SetRotY(ang);
     }
     if (ActSeqTriggerResets(objs[which]) || ActSeqOutsideActiveLaps(objs[which])) {
@@ -3089,9 +3089,9 @@ inline void Pickup::DrawModel(Color col, bool spin) {
     if (spin) {
         Color tmp = col;
         UseColor(tmp);
-        DrawSpin(RVec3(pos[0], pos[1], pos[2]), solid_object);
+        DrawSpin(RVec3(pos.x, pos.y, pos.z), solid_object);
     } else {
-        DrawMorph(RVec3(pos[0], 1.25f + pos[1], pos[2]), 0, 0);
+        DrawMorph(RVec3(pos.x, 1.25f + pos.y, pos.z), 0, 0);
     }
 }
 
@@ -3106,7 +3106,7 @@ inline void Pickup::Draw(Color col) {
         old_light = SetRenderLightColor(0);
         V3 at;
         ValMatrix m;
-        p.Set(pos[0], 1.25f + pos[1], pos[2]);
+        p.Set(pos.x, 1.25f + pos.y, pos.z);
         at = p;
         const f32& angle = 6.2831855f * (f32)fmod(0.5f * GetWorldTime(), 1.0);
         Mat3* rotation = (Mat3*)&m;
@@ -3760,11 +3760,11 @@ inline void BetaMaster::Start(void) {
     }
     for (i = 0; i < bumps.count; i++) {
         Token* t = bumps.data[i];
-        GetGroundHeightAt(t->pos[0], t->pos[2], &t->pos[1], 1);
+        GetGroundHeightAt(t->pos.x, t->pos.z, &t->pos.y, 1);
     }
     for (i = 0; i < bumps2.count; i++) {
         Token* t = bumps2.data[i];
-        GetGroundHeightAt(t->pos[0], t->pos[2], &t->pos[1], 1);
+        GetGroundHeightAt(t->pos.x, t->pos.z, &t->pos.y, 1);
     }
     {
         EventDesc* d = GetPhysicsRaceOpts();
@@ -3792,6 +3792,7 @@ inline void BetaMaster::b2Body(StuntEvt* event, int car) {
             h = stars.data[i]->object_handle;
             if (h == event->Id()) {
                 pickup = stars.data[i];
+                // __fabs returns double; convert its magnitude to f32 before the float tolerance test.
                 if ((f32)__fabs(pickup->respawn) <= __float_epsilon[0] &&
                     FAbs(gCarBodies[car]->damage) <= __float_epsilon[0] && !IsTutorialDone()) {
                     pickup->hit[car] = 1;
@@ -3842,9 +3843,9 @@ inline int Token::TakeInv(Body* collider, int car) {
         if (race_car) {
             PickupEvent ev;
             const RVec3* position = collider->Position();
-            ev.pos[0] = position->x;
-            ev.pos[1] = position->y;
-            ev.pos[2] = position->z;
+            ev.pos.x = position->x;
+            ev.pos.y = position->y;
+            ev.pos.z = position->z;
             ev.vel[0] = race_car->vel.x;
             ev.vel[1] = race_car->vel.y;
             ev.vel[2] = race_car->vel.z;

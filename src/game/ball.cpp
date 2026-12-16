@@ -40,7 +40,7 @@
 #include <math.h>
 
 extern "C" {
-int SnapToGroundWithHint(s16* h, const f32* pos);
+
 void AddAssocEntry(void* l, int car, int a);  // register listener
 void RemoveAssocValue(void* l);                  // unregister listener
 f32 PSVECDotProduct(const RVec3* a, const RVec3* b);
@@ -109,7 +109,7 @@ public:
     }
     void CheckBounds(void) {
         RVec3 position = mtx.pos;
-        if (!SnapToGroundWithHint(hint, &position.x)) {
+        if (!SnapToGroundWithHint(hint, &position)) {
             resetPending = 1;
         }
     }
@@ -206,7 +206,7 @@ public:
             p.y = 0.0f;
             p.z = xz[1];
             ResetGroundHint(h);
-            if (!SnapToGroundWithHint(h, &p.x)) {
+            if (!SnapToGroundWithHint(h, &p)) {
                 PlaceBall(pp, xz, 0.0f);
                 ResetGroundHint(h);
             }

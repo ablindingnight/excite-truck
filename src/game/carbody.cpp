@@ -2546,7 +2546,7 @@ void ClearCarStuck(CarBody* car) {
 // A 3x4 frame: rotation rows, then the position.
 
 
-f32 GroundUpdateHeightHint(s16* surface, f32 x, f32 z);
+
 void ResetCarLineFollowers(s32 car, s32 reset, IdealPoint* start);
 void BuildSpringSystem(CarBody* car);
 
@@ -2993,7 +2993,7 @@ static inline void PkCopy(void* dst, const void* src, int n) {
 void SetCarThrottle(CarBody* car, f32 throttle);
 // Kept private until tutorial's TCar view shares CarBody's type.
 void SetCarBrake(CarBody* car, f32 brake);
-f32 GroundUpdateHeightHint(s16* surface, f32 x, f32 z);
+
 
 }  // extern "C"
 
@@ -3082,7 +3082,7 @@ void CarBody::ApplyPackets(const RPacket* cur_, const RPacket* prev_, f32 t, s32
     f32 x, z;
     PkCopy(&x, prev->x, 4);
     PkCopy(&z, prev->z, 4);
-    GroundUpdateHeightHint((s16*)&hint, x, z);
+    GroundUpdateHeightHint(hint, x, z);
 }
 
 // Quantises x from [lo, hi] to 0..range (rounded).

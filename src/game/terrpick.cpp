@@ -13,7 +13,7 @@
 #include <revolution/MTX/vec.h>
 
 extern "C" {
-int GetGroundAt(s16* h, ValVec3* pos, ValVec3* normal, void* info);
+
 }
 
 // The track object class (trackobj.cpp); its default Props/Draw slots are defined here.
@@ -57,7 +57,7 @@ int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* hint, const ValMa
     ValVec3 hit;
     ValVec3 normal;
     ValVec3 p;
-    u32 info;
+    s32 info;
     s16 localHint[2];
     int halfW = gScreenWidth / 2;
     f32 depth = halfW / gProjectionScale;

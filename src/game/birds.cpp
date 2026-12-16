@@ -28,7 +28,7 @@
 #include "game/v2.h"
 
 extern "C" {
-int SnapToGroundWithHint(s16* h, void* pos);
+
 }
 
 

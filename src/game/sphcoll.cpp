@@ -644,7 +644,7 @@ int CollideSpheresAt(CollShape* shape, const RVec3* sphere_center, CollShape* ot
     return hit;
 }
 
-extern "C" int ProjectPointToGround(s16* hint, const f32* at, RVec3* pos, RVec3* n, int* surf, f32 maxDist);
+
 
 // Sphere (centre c, radius r) on the ground: every track-mesh hit pushes via CollideSphereWithPoint; then the
 // ground contact gives a spring impulse, a clamped friction force (with d, the slip accumulator, nudged
@@ -661,7 +661,7 @@ void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, 
     RVec3 t;
     RVec3 fr;
     int n;
-    int surf;
+    s32 surf;
     RigidBody* o = (RigidBody*)shape->owner;
     if (gTrackCollisionMesh) {
         n = 64;
@@ -671,7 +671,7 @@ void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, 
             CollideSphereWithPoint(shape, sphere_center, h, 0x6E, 0, sphere_radius);
         }
     }
-    if (ProjectPointToGround(o->hint, &sphere_center->x, &pt, &nrm, &surf, sphere_radius)) {
+    if (ProjectPointToGround(o->hint, sphere_center, &pt, &nrm, &surf, sphere_radius)) {
         f32 dx = sphere_center->x - pt.x;
         f32 dy = sphere_center->y - pt.y;
         f32 dz = sphere_center->z - pt.z;
@@ -2046,11 +2046,11 @@ void BoxSphereShape::CollideGround(void) {
     RVec3 pos;
     RVec3 nrm;
     RVec3 v;
-    int surf;
+    s32 surf;
     at.x = this->world_center.x;
     at.y = this->world_center.y;
     at.z = this->world_center.z;
-    if (ProjectPointToGround(rb->hint, &at.x, &pos, &nrm, &surf, GetRadius() + 1.5f)) {
+    if (ProjectPointToGround(rb->hint, &at, &pos, &nrm, &surf, GetRadius() + 1.5f)) {
         if (surf == 7) {
             if (!this->in_water) {
                 rb->VelAt(&v, &pos);

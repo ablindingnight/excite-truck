@@ -4,6 +4,7 @@
 // apart from the strings.
 // Talks to: amaster (race rules), stunts, physics, ovlayout, dashhelper, eve, ident.
 #include "game/loading.h"
+#include "game/ground.h"
 #include "game/cammgr.h"
 #include "game/carbody.h"
 #include "game/v2.h"
@@ -182,7 +183,7 @@ void QueuePopup(const char* title, const char* msg, void (*cb)(const char*, cons
 int GetRacerCount(void);
 int IsCarInBound(TCar* car, TPath* path);
 void StartReturnToCarCam(int a);
-void SnapToGround(void* p);
+
 void SetLapBannerLine(const void* a, const void* b);
 void SetZoneLiteFreeLaps(int a);
 TPath* ParseBoundPoints(ValueNode* node);
@@ -205,7 +206,7 @@ struct TutorialToken {
     void SetLine(TPath* p, const TVec2* points);
     // Puts the token on the ground and arms it (name unproven).
     void Place(void) {
-        SnapToGround(this);
+        SnapToGround(&pos);
         pos.y += bob;
         if (path) {
             for (int j = 0; j < sizeof(ends) / sizeof(ends[0]); j++) {

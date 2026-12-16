@@ -5,6 +5,7 @@
 // tinted with a dimmed copy of each car's colour. Names are guesses apart from the strings.
 // Main types: CarChunks, TerrainChunks, WoodChunks.
 // Talks to: efxman, trkefx, model, ground, random.
+#include "game/ground.h"
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -177,7 +178,7 @@ extern "C" {
 void AddModelRemaps(TexRemap* r, int count);
 void BeginProfileZone(const char* a, const char* b);
 void EndProfileZone(void);
-int GetGroundAt(s16* slot, PVec* hit, PVec* n, s32* id);
+
 }
 
 

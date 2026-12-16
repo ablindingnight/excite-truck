@@ -477,7 +477,7 @@ f32 GetTvCameraFov(TvCamera* tv) {
 extern "C" {
 void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam);
 
-int SnapToGroundWithHint(s16* h, f32* pos);
+
 void UpdateCameraRumble(u8* rumble, int a, f32* frame, u8* tv, CarBody* car);
 void UpdateTracksideCamera(CamRec* p, const f32* w, const f32* eye, f32 fov);
 void UpdateCameraOrientation(CamRec* p, f32 fov, f32 dist, f32 zoom, f32 stiff);
@@ -712,7 +712,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
         r->pose.pos.x = 100.041f * ((f32)(int)(0.5f + (50.0f + r->carFrame.pos.x / 100.041f)) - 50.0f);
         r->pose.pos.z = 100.041f * ((f32)(int)(0.5f + (50.0f + r->carFrame.pos.z / 100.041f)) - 50.0f);
         ResetGroundHint(&r->camGroundHint);
-        if (!SnapToGroundWithHint(&r->camGroundHint, (f32*)&r->pose.pos)) {
+        if (!SnapToGroundWithHint(&r->camGroundHint, &r->pose.pos)) {
             r->pose.pos.y = GetGroundHeightWithHint(&r->camGroundHint, r->carFrame.pos.x, r->carFrame.pos.z);
         }
         r->pose.pos.y += 1.5f;

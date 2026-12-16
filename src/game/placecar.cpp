@@ -39,8 +39,7 @@ struct GroundInfo {
 extern "C" {
 ILPos GetILPosAtDistance(const LineFollower* follower, f32 distance);
 int GetCarStartSlot(int car);
-int SnapToGroundWithHint(s16* h, const V3* pos);
-int GetGroundAt(s16* h, V3* pos, V3* normal, GroundInfo* info);
+
 int HandleCarRespawn(Respawn* r, int car, int mode);
 void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir);
 void PlaceCarOnLine(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);
@@ -235,7 +234,7 @@ void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
         }
     }
     if (!fail) {
-        GetGroundAt(&placement->hint, &m.pos, &up, &info);
+        GetGroundAt(&placement->hint, &m.pos, &up, &info.a);
         V3 e1;
         e1.x = pts[1].x - pts[0].x;
         e1.y = pts[1].y - pts[0].y;
@@ -248,7 +247,7 @@ void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
         PSVECNormalize(&up, &up);
     } else {
         ResetGroundHint(&placement->hint);
-        GetGroundAt(&placement->hint, &m.pos, &up, &info);
+        GetGroundAt(&placement->hint, &m.pos, &up, &info.a);
     }
     BuildOrthonormalBasis(&m, &up, dir);
     TAddS(&m.pos, &m.pos, &m.rot.y, 0.6286f);

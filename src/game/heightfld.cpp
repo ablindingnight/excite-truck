@@ -116,12 +116,12 @@ static inline GTile* TileAt(GroundHeader* ground, int tx, int tz) {
     return &ground->tiles[i];
 }
 
-extern "C" int SampleFakeHeightfield(int x, int z, f32* out, s32* mat, u16* unused);
+extern "C" int SampleFakeHeightfield(int x, int z, f32* out, s32* mat, s16* unused);
 
 // TileH: name unproven.
 static inline u16 TileH(const GTile* t, int local_x, int local_z) { return t->h[local_x][local_z]; }
 
-static inline int Sample(int x, int z, f32* out, s32* mat, u16* unused) {
+static inline int Sample(int x, int z, f32* out, s32* mat, s16* unused) {
     if (x < 0 || z < 0) {
         return 0;
     }
@@ -190,7 +190,7 @@ static inline f32 HeightPowerBasis(f32 value, f32& square) {
 
 extern "C" {
 
-int SampleFakeHeightfield(int x, int z, f32* out, s32* mat, u16* unused) {
+int SampleFakeHeightfield(int x, int z, f32* out, s32* mat, s16* unused) {
     if (mat) {
         *mat = 0;
     }
@@ -259,7 +259,7 @@ f32 EvalSplineHeightNormal(const f32 g[4][4], ValVec3* normal, f32 fx, f32 fz) {
     return h;
 }
 
-int SampleHeightPatch(int x, int z, f32* out, s32* mat, u16* unused, ValVec3* normal, f32 fx, f32 fz) {
+int SampleHeightPatch(int x, int z, f32* out, s32* mat, s16* unused, ValVec3* normal, f32 fx, f32 fz) {
     f32 fallback_height;
     if (!Sample(x, z, &fallback_height, mat, unused) && !Sample(x + 1, z, &fallback_height, mat, unused) && !Sample(x, z + 1, &fallback_height, mat, unused) &&
         !Sample(x + 1, z + 1, &fallback_height, mat, unused)) {
@@ -282,7 +282,7 @@ int SampleHeightPatch(int x, int z, f32* out, s32* mat, u16* unused, ValVec3* no
     return 1;
 }
 
-int QueryGroundAtWorldPos(f32* out, s32* mat, u16* unused, ValVec3* normal, f32 x, f32 z) {
+int QueryGroundAtWorldPos(f32* out, s32* mat, s16* unused, ValVec3* normal, f32 x, f32 z) {
     GroundHeader* g = gTrackGround;
     f32 fx = g->scaleX * (x + g->offX);
     f32 ix;
@@ -460,7 +460,7 @@ void HeightfieldBegin(int fake) { load_ground(fake); }
 
 void HeightfieldEnd(void) {}
 
-int ProjectToGround(u16* flags, const ValVec3* in, ValVec3* out, ValVec3* normal, s32* mat) {
+int ProjectToGround(s16* flags, const ValVec3* in, ValVec3* out, ValVec3* normal, s32* mat) {
     if (flags) {
         *flags = 0;
     }

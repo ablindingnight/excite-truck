@@ -1,3 +1,4 @@
+#include "game/ground.h"
 #include "game/dot.h"
 #include "game/mem.h"
 #include "game/partsys.h"
@@ -37,7 +38,6 @@
 extern "C" {
 void BeginProfileZone(const char* a, const char* b);
 void EndProfileZone(void);
-int SnapToGroundWithHint(s16* h, Vec* pos);
 s32 GetCarSecondLodModel(CarModel* model);
 void RegisterEventHandler(int (*h)(const void* ev), u8 type);
 void EventUnInstallHandler(int (*h)(const void* ev));
@@ -63,9 +63,9 @@ void SpawnSmallFireSmoke(const ValVec3* p, const ValVec3* v);
 
 // Ground fire patches: a parallelogram of flames snapped to the ground.
 struct FireRing {
-    Vec patch_center;     // offset 0x0
-    Vec e1;     // offset 0xC
-    Vec e2;     // offset 0x18
+    ValVec3 patch_center;     // offset 0x0
+    ValVec3 e1;     // offset 0xC
+    ValVec3 e2;     // offset 0x18
     f32 life;   // offset 0x24
     u8 active;  // offset 0x28
 };
@@ -75,10 +75,10 @@ public:
     ~RingFireMan(void);
     void Reset(void);
     void Update(void);
-    int Add(const Vec* p, const Vec* e1, const Vec* e2, s16 hint, f32 life);
+    int Add(const ValVec3* p, const ValVec3* e1, const ValVec3* e2, s16 hint, f32 life);
     void Remove(int ring_index);
-    void Move(int ring_index, const Vec* pos, const Vec* e1, const Vec* e2, s16 hint);
-    int Snap(FireRing* ring, const Vec* pos, const Vec* d1, const Vec* d2, s16* hint);
+    void Move(int ring_index, const ValVec3* pos, const ValVec3* e1, const ValVec3* e2, s16 hint);
+    int Snap(FireRing* ring, const ValVec3* pos, const ValVec3* d1, const ValVec3* d2, s16* hint);
     void Tick(FireRing* ring, f32 dt);
     FireRing* FindFree(void);
 
@@ -89,7 +89,7 @@ public:
 // The scorch decals left by the ground fires.
 struct RingSlot {
     s32 id;      // offset 0x0
-    Vec pts[4];  // offset 0x4
+    ValVec3 pts[4];  // offset 0x4
     s32 state;   // offset 0x34
     f32 time;    // offset 0x38
     f32 alpha;   // offset 0x3C
@@ -98,7 +98,7 @@ struct RingSlot {
 class RingSlots {
 public:
     ~RingSlots(void);
-    void Add(int id, const Vec* p, const Vec* e1, const Vec* e2, s16 hint);
+    void Add(int id, const ValVec3* p, const ValVec3* e1, const ValVec3* e2, s16 hint);
     void Remove(int id);
     void Reset(void);
     void Update(void);
@@ -137,7 +137,7 @@ public:
 
 struct BigRing {
     PartSys* emitter;  // offset 0x0
-    Vec pts[12];    // offset 0x4
+    ValVec3 pts[12];    // offset 0x4
     s32 count;      // offset 0x94
     f32 t;          // offset 0x98
 };
@@ -163,18 +163,18 @@ public:
     void Update(void);
     void Toggle(int car_index, int on);
     int Moved(const EfxCar* c);
-    void Corners(Vec* center, Vec* e1, Vec* e2);
+    void Corners(ValVec3* center, ValVec3* e1, ValVec3* e2);
     void Start(int idx);
     void Refresh(const EfxCar* c);
 
     ValMatrix m;  // offset 0x0
-    Vec off;    // offset 0x30
+    ValVec3 off;    // offset 0x30
     s32 car;    // offset 0x3C
     s32 ring;   // offset 0x40
 };
 
 struct BoostEntry {
-    Vec pts[2];  // offset 0x0
+    ValVec3 pts[2];  // offset 0x0
     u8 pad18[0x24 - 0x18];
     f32 t;      // offset 0x24
     u8 active;  // offset 0x28
@@ -214,7 +214,7 @@ public:
     void Set(int car_index, const ValMatrix* part);
     void CellUV(int idx, f32* u0, f32* u1, f32* v0, f32* v1);
     void Load(void);
-    void DrawEdge(const Vec* center, int frame, const Vec* right, const Vec* up, f32 len);
+    void DrawEdge(const ValVec3* center, int frame, const ValVec3* right, const ValVec3* up, f32 len);
     void DrawFace(const TorchEntry* torch_entry, int frame, f32 len);
     void DrawEdges(void);
     void DrawFaces(void);
@@ -493,7 +493,7 @@ void RingFireMan::Update(void) {
     }
 }
 
-int RingFireMan::Add(const Vec* p, const Vec* e1, const Vec* e2, s16 hint, f32 life) {
+int RingFireMan::Add(const ValVec3* p, const ValVec3* e1, const ValVec3* e2, s16 hint, f32 life) {
     int idx;
     FireRing* ring = FindFree();
     if (ring == 0 || !Snap(ring, p, e1, e2, &hint)) {
@@ -511,7 +511,7 @@ void RingFireMan::Remove(int ring_index) {
     rings[ring_index].active = 0;
 }
 
-void RingFireMan::Move(int ring_index, const Vec* pos, const Vec* e1, const Vec* e2, s16 hint) {
+void RingFireMan::Move(int ring_index, const ValVec3* pos, const ValVec3* e1, const ValVec3* e2, s16 hint) {
     FireRing* ring = &rings[ring_index];
     if (Snap(ring, pos, e1, e2, &hint)) {
         gRingSlots->Remove(ring_index);
@@ -519,12 +519,12 @@ void RingFireMan::Move(int ring_index, const Vec* pos, const Vec* e1, const Vec*
     }
 }
 
-int RingFireMan::Snap(FireRing* ring, const Vec* pos, const Vec* d1, const Vec* d2, s16* hint) {
-    Vec p = *pos;
-    Vec first_end;
-    Vec second_end;
-    Vec e1;
-    Vec e2;
+int RingFireMan::Snap(FireRing* ring, const ValVec3* pos, const ValVec3* d1, const ValVec3* d2, s16* hint) {
+    ValVec3 p = *pos;
+    ValVec3 first_end;
+    ValVec3 second_end;
+    ValVec3 e1;
+    ValVec3 e2;
     first_end.x = p.x + d1->x;
     first_end.y = p.y + d1->y;
     first_end.z = p.z + d1->z;
@@ -725,7 +725,7 @@ RingSlots::~RingSlots(void) {
     tex = -1;
 }
 
-void RingSlots::Add(int id, const Vec* p, const Vec* e1, const Vec* e2, s16 hint) {
+void RingSlots::Add(int id, const ValVec3* p, const ValVec3* e1, const ValVec3* e2, s16 hint) {
     int idx;
     if (FindSlot(&idx)) {
         RingSlot* slot = &slots[idx];
@@ -733,7 +733,7 @@ void RingSlots::Add(int id, const Vec* p, const Vec* e1, const Vec* e2, s16 hint
         slot->state = 1;
         slot->time = GetWorldTime();
         slot->alpha = 0.0f;
-        Vec corners[4];
+        ValVec3 corners[4];
         corners[0].x = p->x + e1->x;
         corners[0].y = p->y + e1->y;
         corners[0].z = p->z + e1->z;
@@ -914,7 +914,7 @@ void BigRingMan::Free(BigRing* ring) {
     ring->emitter = 0;
 }
 
-static inline void MixVec(Vec* o, const Vec* a, const Vec* b, f32 t) {
+static inline void MixVec(ValVec3* o, const ValVec3* a, const ValVec3* b, f32 t) {
     SetVec(o, Lerp(a->x, b->x, t), Lerp(a->y, b->y, t), Lerp(a->z, b->z, t));
 }
 
@@ -967,7 +967,7 @@ void GroundFire::Toggle(int car_index, int on) {
 
 
 // The car turned more than 15 degrees from axis a.
-static inline int Turned(const Vec* a, const Vec* b) { return PSVECDotProduct(a, b) < 0.9659f; }
+static inline int Turned(const ValVec3* a, const ValVec3* b) { return PSVECDotProduct(a, b) < 0.9659f; }
 
 int GroundFire::Moved(const EfxCar* c) {
     f32 lim = 0.25f;
@@ -978,7 +978,7 @@ int GroundFire::Moved(const EfxCar* c) {
     return moved;
 }
 
-void GroundFire::Corners(Vec* center, Vec* e1, Vec* e2) {
+void GroundFire::Corners(ValVec3* center, ValVec3* e1, ValVec3* e2) {
     const Mat3& rows = m.rot;
     MulVecM(center, &off, &rows);
     center->x = center->x + m.pos.x;
@@ -995,9 +995,9 @@ void GroundFire::Start(int idx) {
     m = c->m;
     off = ValV3(box[0], box[2], box[4]);
     car = idx;
-    Vec center;
-    Vec e1;
-    Vec e2;
+    ValVec3 center;
+    ValVec3 e1;
+    ValVec3 e2;
     center.x = 0.0f;
     center.y = 0.0f;
     center.z = 0.0f;
@@ -1012,9 +1012,9 @@ void GroundFire::Start(int idx) {
 }
 
 void GroundFire::Refresh(const EfxCar* c) {
-    Vec center;
-    Vec e1;
-    Vec e2;
+    ValVec3 center;
+    ValVec3 e1;
+    ValVec3 e2;
     center.x = 0.0f;
     center.y = 0.0f;
     center.z = 0.0f;
@@ -1095,7 +1095,7 @@ void BoostFireMan::Update(int car_index, const EfxCar* car, f32 dt, f32 dist) {
             f32 step = dt / n;
             for (int k = 0; k < n; k++) {
                 f32 time_offset = -k * step;
-                Vec off;
+                ValVec3 off;
                 SetVec(&off, vel->x * time_offset, vel->y * time_offset + -0.5f * Sq(time_offset), vel->z * time_offset);
                 for (u32 j = 0; j < 2; j++) {
                     ValVec3 emit_pos;
@@ -1212,10 +1212,10 @@ void ExhaustTorchMan::Load(void) {
     cell = 1.0f / grid;
 }
 
-static inline void Vertex(u32 color, int idx, const Vec& pos, f32 u, f32 v) { AddStripDrawVertex(pos.x, pos.y, pos.z, u, v, color, idx); }  /* Helper name unproven */
+static inline void Vertex(u32 color, int idx, const ValVec3& pos, f32 u, f32 v) { AddStripDrawVertex(pos.x, pos.y, pos.z, u, v, color, idx); }  /* Helper name unproven */
 
-void ExhaustTorchMan::DrawEdge(const Vec* center, int frame, const Vec* right, const Vec* up, f32 len) {
-    Vec corners[4];
+void ExhaustTorchMan::DrawEdge(const ValVec3* center, int frame, const ValVec3* right, const ValVec3* up, f32 len) {
+    ValVec3 corners[4];
     f32 u0;
     f32 u1;
     f32 v0;
@@ -1233,7 +1233,7 @@ void ExhaustTorchMan::DrawEdge(const Vec* center, int frame, const Vec* right, c
 }
 
 void ExhaustTorchMan::DrawFace(const TorchEntry* torch_entry, int frame, f32 len) {
-    Vec corners[4];
+    ValVec3 corners[4];
     f32 u0;
     f32 u1;
     f32 v0;
@@ -1270,7 +1270,7 @@ void ExhaustTorchMan::DrawEdges(void) {
             for (int k = 0; k < n; k++) {
                 const ValMatrix* part = GetCarExhaustFrame(model, k);
                 TransformTorchPart(i, part);
-                Vec p;
+                ValVec3 p;
                 TAddS(&p, &entries[i].pose.pos, &entries[i].pose.rot.y, entry->len);
                 DrawEdge(&p, entry->frame, right, up, 0.4f * entry->len);
             }
@@ -1288,7 +1288,7 @@ void ExhaustTorchMan::DrawFaces(void) {
             for (int k = 0; k < n; k++) {
                 const ValMatrix* part = GetCarExhaustFrame(model, k);
                 TransformTorchPart(i, part);
-                Vec p;
+                ValVec3 p;
                 const f32 length = entry->len;
                 TAddS(&p, &entries[i].pose.pos, &entries[i].pose.rot.y, length);
                 DrawFace(entry, entry->frame, length);

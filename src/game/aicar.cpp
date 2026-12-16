@@ -4,6 +4,7 @@
 // The AIDriver object is 0x30C bytes. Names are guesses apart from the strings.
 // Run each tick by UpdateAiDrivers, which StepCarBodies (carbody.cpp) calls through UpdateAiDriversHook.
 // Talks to: idealline, proxer (nearby cars), aiobst, orbit (rubber-banding), deity, carbody.
+#include "game/ground.h"
 #include <revolution/MTX/vec.h>
 #include "game/buildquery.h"
 #include "game/lerpv2.h"
@@ -1499,7 +1500,7 @@ void ReactToAICarThrown(AIDriver* driver) {
     }
 }
 
-int GetGroundPointAndNormal(RVec3* pos, RVec3* normal, int flags);
+
 
 
 // Steers the truck's attitude: in the air level it against up; on the ground pitch from height and speed.

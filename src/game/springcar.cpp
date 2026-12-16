@@ -5,6 +5,7 @@
 // Names are guesses apart from the message.
 // SpringCar is the class of both player and computer trucks; created by playcar and aidriver.
 // Talks to: carbody (base), rigid, ground.
+#include "game/ground.h"
 #include "game/physics.h"
 #include "game/common.h"
 #include "game/gamemode.h"
@@ -32,7 +33,7 @@ struct RPacket;
 struct BodyDesc;
 
 extern "C" {
-int SnapToGroundWithHint(s16* h, RVec3* pos);
+
 void SpringCarInit(CarBody* b, s32 i);
 void SpringCarDestroy(CarBody* b);
 }

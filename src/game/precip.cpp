@@ -1,3 +1,4 @@
+#include "game/ground.h"
 #include "game/loading.h"
 #include "game/mem.h"
 #include "game/partsys.h"
@@ -156,7 +157,7 @@ void EndTriStripSprites(void);
 f32 GetViewNearPlane(int view);
 f32 GetViewFarPlane(int view);
 void GetWindVelocity(PVec* wind);
-int SnapToGround(ValVec3* p);
+
 int BeginBillboards(int n);
 void DrawBillboardQuad(u32 color, int i, f32 size, f32 x, f32 y, f32 z);
 void EndBillboards(void);

@@ -59,7 +59,7 @@ MVec4 gMassListWork[0x100];
 #include "game/mathutil.h"
 
 extern "C" {
-int GetGroundAt(void* h, ValVec3* p, ValVec3* n, s32* surface);
+
 void IntegrateCarDynamics(void* t, s16 a, s16 b, s16 c);
 s32 gMassListUpdatingCar = -1;
 }
@@ -339,7 +339,7 @@ void GetMassListArrays(MassSet** m, ContactSet** cs, CrossSet** cc, CxEntry** cx
     *n = gMassListUsed;
 }
 
-static inline void GetGroundPointOrDefault(ValVec3* point, ValVec3* normal, void* ground_hint, s32* surface) {
+static inline void GetGroundPointOrDefault(ValVec3* point, ValVec3* normal, s16* ground_hint, s32* surface) {
     if (!GetGroundAt(ground_hint, point, normal, surface)) {
         normal->x = 0.0f;
         normal->y = 1.0f;
@@ -386,7 +386,7 @@ static inline void CarPostUpdate(int car) {
         CopyMassVectorXYZ(&pt, &cs->wheel[i]);
         surface = 0xFF;
         RVec3 n(0.0f, 1.0f, 0.0f);
-        GetGroundPointOrDefault(&pt, &n, cx, &surface);
+        GetGroundPointOrDefault(&pt, &n, cx->hint, &surface);
         cx->surface[i] = surface;
         cs->nrm[i] = MVec4(n.x, n.y, n.z, pt.y);
         cs->ref[i] = MassVec(pt.x, pt.y, pt.z);

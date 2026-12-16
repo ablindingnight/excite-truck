@@ -6,6 +6,7 @@
 // out between 0.525 and 0.625) and the shadow pass, plus the preload job. Names are guesses apart from
 // the strings.
 // Talks to: treehit, gndtex, faninfo, surftype, mrender, texture, res.
+#include "game/ground.h"
 #include "game/mem.h"
 #include "game/texture.h"
 #include "game/res.h"
@@ -254,7 +255,7 @@ static inline void MulVec(ValVec3* out, const ValMatrix* mtx, const RVec3* v) {
 
 extern "C" {
 
-int GetGroundPointAndNormal(ValVec3* pos, ValVec3* normal, int a);
+
 
 void TransformTreeMatrix(ValMatrix* src, ValMatrix* dst, RVec3* normal, const TRot* placement, const TreeType* tree_type) {
     src->pos.x = placement->x;

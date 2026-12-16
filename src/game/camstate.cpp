@@ -1,5 +1,6 @@
 // Camera states (0x80273B4C-0x80276068): the physics camera's per-mode state objects and their
 // update routines. Names are guesses.
+#include "game/ground.h"
 #include "game/physics.h"
 #include "game/valmatrix_mul.h"
 #include "game/rmtx.h"
@@ -43,7 +44,7 @@ void fn_80273B4C(CamRec* cr) {
 }
 
 
-int GetGroundAtXZ(const s16* hint, f32* pos, f32* normal, int* flags, f32 x, f32 z);
+
 
 
 
@@ -72,9 +73,9 @@ void CalculateCameraPoseFromCar(CamRec* c) {
     c->pose.pos.x = c->pose.pos.x + w.x;
     c->pose.pos.y = c->pose.pos.y + w.y;
     c->pose.pos.z = c->pose.pos.z + w.z;
-    int flags = 0;
+    s32 flags = 0;
     static f32 cosLimit = (f32)cos(DegToRad(30.0f));
-    if (!GetGroundAtXZ(c->car->hint, &pos.x, &n.x, &flags, c->carFrame.pos.x, c->carFrame.pos.z)) {
+    if (!GetGroundAtXZ(c->car->hint, &pos, &n, &flags, c->carFrame.pos.x, c->carFrame.pos.z)) {
         n.x = c->carFrame.rot.y.x;
         n.y = c->carFrame.rot.y.y;
         n.z = c->carFrame.rot.y.z;
@@ -267,9 +268,9 @@ void AdjustCameraForGround(CamRec* c, const CVec3* move) {
     c->pose.pos.x = c->pose.pos.x + w.x;
     c->pose.pos.y = c->pose.pos.y + w.y;
     c->pose.pos.z = c->pose.pos.z + w.z;
-    int flags = 0;
+    s32 flags = 0;
     static f32 cosLimit = (f32)cos(DegToRad(30.0f));
-    if (!GetGroundAtXZ(c->car->hint, &pos.x, &n.x, &flags, c->carFrame.pos.x, c->carFrame.pos.z)) {
+    if (!GetGroundAtXZ(c->car->hint, &pos, &n, &flags, c->carFrame.pos.x, c->carFrame.pos.z)) {
         n.x = c->carFrame.rot.y.x;
         n.y = c->carFrame.rot.y.y;
         n.z = c->carFrame.rot.y.z;
@@ -401,7 +402,7 @@ void SetupButtCameraPose(CamRec* cr) {
     cr->fov = 0.017453292f * fovv;
 }
 
-int SnapToGroundWithHint(s16* hint, f32* pos);
+
 f32 gOrbitCamGroundY;
 
 
@@ -414,7 +415,7 @@ void OrbitCameraAroundCar(CamRec* cr, f32 radius, f32 height, f32 speed) {
     pos.x = cr->carFrame.pos.x + off.x;
     pos.y = cr->carFrame.pos.y + off.y;
     pos.z = cr->carFrame.pos.z + off.z;
-    if (!SnapToGroundWithHint(&cr->camGroundHint, &pos.x)) {
+    if (!SnapToGroundWithHint(&cr->camGroundHint, &pos)) {
         pos.y = 2.0f + gOrbitCamGroundY;
         RVec3 t(Lerp(pos.x, cr->carFrame.pos.x, 0.5f), Lerp(pos.y, cr->carFrame.pos.y, 0.5f),
                 Lerp(pos.z, cr->carFrame.pos.z, 0.5f));

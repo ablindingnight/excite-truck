@@ -30,7 +30,7 @@
 #include <math.h>
 
 extern "C" {
-int SnapToGroundWithHint(s16* h, f32* pos);
+
 }
 
 
@@ -70,7 +70,7 @@ struct Pickup {
     ~Pickup(void) { type = 0; }
     int Live(void) { return type && !taken; }
     PickupType* type;  // offset 0x0
-    f32 pos[3];        // offset 0x4
+    ValVec3 pos;        // offset 0x4
     f32 hover;         // offset 0x10
     u8 taken;          // offset 0x14
 };
@@ -90,7 +90,7 @@ struct PickupGroup {
 struct PickupTrack {
     PickupTrack(void) {}
     s32 frame;   // offset 0x0
-    f32 pos[3];  // offset 0x4
+    ValVec3 pos;  // offset 0x4
 };
 
 struct PickupCounts {
@@ -165,15 +165,15 @@ inline void PickupObjMan::Add(int type, const V2& pos, f32 hover) {
     Pickup* pickup = &objs.data[objs.count++];
     pickup->type = 0;
     pickup->type = get_pickup_type_info(type);
-    pickup->pos[0] = pos.x;
-    pickup->pos[1] = 0.0f;
-    pickup->pos[2] = pos.y;
+    pickup->pos.x = pos.x;
+    pickup->pos.y = 0.0f;
+    pickup->pos.z = pos.y;
     pickup->hover = hover;
-    SnapToGroundWithHint(0, pickup->pos);
-    pickup->pos[1] += pickup->type->yoff;
-    pickup->pos[1] += pickup->hover;
+    SnapToGroundWithHint(0, &pickup->pos);
+    pickup->pos.y += pickup->type->yoff;
+    pickup->pos.y += pickup->hover;
     pickup->taken = 0;
-    GetGroundHeightAt(pickup->pos[0], pickup->pos[2], &pickup->pos[1], 1);
+    GetGroundHeightAt(pickup->pos.x, pickup->pos.z, &pickup->pos.y, 1);
     get_pickup_type_info(type)->count++;
     if (grouping) {
         groups.Back().count++;
@@ -506,9 +506,9 @@ inline void PickupObjMan::Reset(void) {
     Pickup* pickup;
     for (int i = 0; i < objs.count; i++) {
         pickup = &objs.data[i];
-        SnapToGroundWithHint(0, pickup->pos);
-        pickup->pos[1] += pickup->type->yoff;
-        pickup->pos[1] += pickup->hover;
+        SnapToGroundWithHint(0, &pickup->pos);
+        pickup->pos.y += pickup->type->yoff;
+        pickup->pos.y += pickup->hover;
         pickup->taken = 0;
     }
     ResetGroups();
@@ -532,9 +532,9 @@ static inline void DrawPickup(Pickup* pickup) {
         ValMatrix* x;
         SetDrawAlpha((f32)(col >> 24) / 255.0f);
         x = &gPickupSpinFrames[((s32)pickup->type / 12) & 15];
-        x->pos.x = pickup->pos[0];
-        x->pos.y = pickup->pos[1];
-        x->pos.z = pickup->pos[2];
+        x->pos.x = pickup->pos.x;
+        x->pos.y = pickup->pos.y;
+        x->pos.z = pickup->pos.z;
         DrawWholeModel(pickup->type->handle, x);
         SetRenderLightColor(o1);
         SetRenderAmbientColor(o2);
@@ -627,7 +627,7 @@ PickupCounts CollectPickups(int player) {
         if (car) {
             f32 l[3];
             BoxShape* dims;
-            SubVec(l, gPickupTracks[player].pos, &rec->mtx.pos.x);
+            SubVec(l, &gPickupTracks[player].pos.x, &rec->mtx.pos.x);
             RotVec(l, &rec->mtx.rot.x.x, l);
             dims = (BoxShape*)car->child;
             f32 x = l[0];
@@ -659,7 +659,7 @@ PickupCounts CollectPickups(int player) {
                             Pickup* pickup = gPickupObjManager->GroupPickup(i, j);
                             f32 l[3];
                             f32 rad;
-                            SubVec(l, pickup->pos, &rec->mtx.pos.x);
+                            SubVec(l, &pickup->pos.x, &rec->mtx.pos.x);
                             RotVec(l, &rec->mtx.rot.x.x, l);
                             rad = pickup->type ? pickup->type->radius : 0.0f;
                             if (l[0] + rad > lo.x && l[0] - rad < hi.x && l[2] + rad > lo.y && l[2] - rad < hi.y) {
@@ -674,9 +674,9 @@ PickupCounts CollectPickups(int player) {
         }
         res.n[5] = done;
     }
-    gPickupTracks[player].pos[0] = rec->mtx.pos.x;
-    gPickupTracks[player].pos[1] = rec->mtx.pos.y;
-    gPickupTracks[player].pos[2] = rec->mtx.pos.z;
+    gPickupTracks[player].pos.x = rec->mtx.pos.x;
+    gPickupTracks[player].pos.y = rec->mtx.pos.y;
+    gPickupTracks[player].pos.z = rec->mtx.pos.z;
     gPickupTracks[player].frame = gPhysicsFrame;
     return res;
 }

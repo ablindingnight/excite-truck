@@ -6,6 +6,7 @@
 // DrawCarModels draws all eight.
 // Talks to: animobj (base), wheelmod, drivmod, model, mrender, world, stuntpart.
 #include "game/stuntpart.h"
+#include "game/ground.h"
 #include "game/wheelmod.h"
 #include "game/mem.h"
 #include <revolution/MTX/vec.h>
@@ -72,7 +73,7 @@ int ViewShowsCarBody(s32 a);
 int ViewShowsCarSuspension(s32 a);
 int ViewShowsTargetCarShadow(s32 a);
 int ViewShowsDashboard(s32 a);
-int GetGroundAt(void* a, Vec* p, Vec* n, s32* c);
+
 void InitializeCarInfo(s32 index, int a, CarDef* d);
 void SetCarDrawState(int idx, CarDrawState* draw);  // carinfo.cpp
 void* CreateDriverModel(const char* name, s32 model, s32 inst);
@@ -698,17 +699,17 @@ void CarModel::DrawShadow(void) {
     if (i < 0 || (index == GetViewCar(-1) && !ViewShowsTargetCarShadow(-1))) {
         return;
     }
-    Vec p = frame.pos;
+    ValVec3 p = frame.pos;
     ShadowQuery q;
     q.flags = Flags();
-    Vec up;
+    ValVec3 up;
     up.x = 0.0f;
     up.y = 1.0f;
     up.z = 0.0f;
     q.hit = 0;
     f32 k;
     f32 h;
-    if (GetGroundAt(&q, &p, &up, &q.hit)) {
+    if (GetGroundAt(&q.flags, &p, &up, &q.hit)) {
         f32 d = -PSVECDotProduct(&up, GetLightDirection());
         h = frame.pos.y - p.y;
         k = 1.0f / (0.1f > d ? 0.1f : d);

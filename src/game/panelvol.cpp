@@ -91,7 +91,7 @@ extern "C" {
 inline f32 SquareFloat(f32 x) { return x * x; }
 void SetRMtxIdentity(ValMatrix* m);
 
-int GetGroundAt(s16* h, RVec3* p, RVec3* n, s32* id);
+
 
 }
 
