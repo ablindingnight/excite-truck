@@ -39,9 +39,9 @@
 #include "game/clamp01.h"
 #include "game/joydir.h"
 #include "game/keycode.h"
+#include "game/dashhelper.h"
 
 extern "C" {
-void FlushDashDrawing(void);
 
 void ClearSoundPrimaryOnly(void);
 void SetPrimaryOnlyFlag(void);

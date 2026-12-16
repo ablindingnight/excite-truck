@@ -30,6 +30,7 @@
 #include "game/textelem.h"
 #include <math.h>
 #include "game/keycode.h"
+#include "game/dashhelper.h"
 
 // gameloop.cpp (C++ linkage in retail: GetGameModeName__Fv etc., found by linkcheck).
 
@@ -154,7 +155,6 @@ typedef struct VolumeDashLabels {
 
 const VolumeDashLabels gVolumeDashLabels = {{"Volume:MUSIC", "Volume:EFFECTS", "Volume:SD_CARD"}};
 extern void DrawDashSolidRect(unsigned long, float, float, float, float);
-extern void FlushDashDrawing(void);
 
 /* Helper name unproven */
 static inline unsigned long HalveAlpha(unsigned long color) {

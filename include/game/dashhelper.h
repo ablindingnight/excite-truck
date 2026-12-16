@@ -10,4 +10,20 @@ void DrawSpriteWithSize(gArtSet* art, int part, f32 x, f32 y, f32 w, f32 h);
 void DrawNineSliceBox(u32 color, f32 x, f32 y, f32 w, f32 h, gArtSet* art);
 }
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void FlushDashDrawing(void);
+void DrawFormattedString(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
+void UpdateDashHelper(void);
+f32 CalculateDashTextWidth(const char* text, f32 scale);
+void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
+void DrawColoredTextWithShadow(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
+f32 GetScreenBottom(void);
+void PlayDashSounds(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

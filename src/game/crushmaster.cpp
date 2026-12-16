@@ -64,6 +64,7 @@
 #include <stdarg.h>
 #include <math.h>
 #include "game/stopsound.h"
+#include "game/dashhelper.h"
 
 // Art animation player (artanim.cpp).
 struct ArtXform;  // artanim.cpp
@@ -693,7 +694,6 @@ inline int CrushMaster::IsPlayerDriving(int car) { return AliveAI() != 0; }
 
 
 extern "C" {
-void UpdateDashHelper(void);
 }  // extern "C"
 extern "C" {
 void DrawRadar(ILayout* layout, s32 tex, int car, f32 size);  // radar

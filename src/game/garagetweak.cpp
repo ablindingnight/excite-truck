@@ -21,6 +21,7 @@
 #include "game/mathutil.h"
 #include "game/round.h"
 #include "game/keycode.h"
+#include "game/dashhelper.h"
 
 // A tunable value of the car.
 // Unit-local (port ODR: other units define a different Tweak).
@@ -38,7 +39,6 @@ struct Tweak {
 
 extern "C" {
 void AddCarTuningEntries(CarBody* car, TweakVisitor* tune_sink);  // visit the car's tweaks
-void FlushDashDrawing(void);
 extern CarBody* gCarBodies[8];
 void RegisterTweakVariable(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step);
 }

@@ -47,6 +47,7 @@
 #include "game/simplearray.h"
 #include "game/round.h"
 #include "game/keycode.h"
+#include "game/dashhelper.h"
 
 struct ObjScale {
     f32 min;   // offset 0x0
@@ -124,11 +125,9 @@ void FileFindClose(int h);
 void SaveMaterialMapTgas(void);
 void SaveRoadOpacityTga(void);
 void SetRoadOpacityPixel(s32 x, s32 z, s32 opacity);
-f32 CalculateDashTextWidth(const char* text, f32 scale);
 f32 GetDashTextHeight(f32 scale);
 
 void DrawPlayerDashRows(int a);
-void FlushDashDrawing(void);
 void __register_global_object(void* obj, void* dtor, void* chain);
 }
 

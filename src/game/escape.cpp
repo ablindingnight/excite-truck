@@ -29,11 +29,11 @@
 #include "game/textelem.h"
 #include "game/gart.h"
 #include "game/keycode.h"
+#include "game/dashhelper.h"
 
 extern "C" {
 void PlayNextSound(void);
 void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);
-void FlushDashDrawing(void);
 }  // extern "C"
 extern "C" {
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);

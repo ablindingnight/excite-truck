@@ -33,7 +33,6 @@
 extern "C" {
   // screen height
   // screen width
-void DrawFormattedString(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 void DrawFormattedColoredText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 void DrawFormattedTextElement(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 }
@@ -382,8 +381,6 @@ void DrawGartElemPart(const GartElem* elem, gArtSet* art, int part) {
 }  // extern "C"
 
 extern "C" {
-f32 CalculateDashTextWidth(const char* text, f32 scale);
-void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
 void DrawNiceBox(u32 color, f32 x, f32 y, f32 w, f32 h);
 void DrawArcSegment(u32 color, int segs, s32 tex, f32 x, f32 y, f32 w, f32 h, f32 start, f32 step, f32 u0, f32 v0,
                  f32 u1, f32 v1);

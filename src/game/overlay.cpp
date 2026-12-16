@@ -81,7 +81,6 @@ struct RetryFlags {
 };
 
 extern "C" {
-void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
 int GetViewTargetCar(int player);
 int GetViewCar(int player);
 extern u8 lbl_8055F024;
@@ -95,14 +94,11 @@ int GetRaceState(void);
 }  // extern "C"
 extern "C" {
 void DrawPlayerDashRows(int player);
-void FlushDashDrawing(void);
 void DrawPlayerNameBox(const char* text, int unk);
 void ShowMessageText(const char* text, int player);
-void UpdateDashHelper(void);
 void SetScreenViewports(int numPlayers);
 
 void DrawAwards(void);
-void PlayDashSounds(void);
 void PlayNextSound(void);
 int IsAwardRecordAnimationDone(void);
 f32 GetCenterX(void);
@@ -113,9 +109,7 @@ extern "C" {
 f32 GetScreenLeft(void);
 f32 GetDashScreenTop(void);
 CarInfo* GetCarInfoByOrder(int index);
-void DrawFormattedString(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 const char* FormatIntegerWithSuffix(int place, char* buf);
-void DrawColoredTextWithShadow(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 void EnableKeyboardBindings(void);
 void LoadDashFonts(const char* name);
 void LoadDashboardAssets(void);
@@ -138,7 +132,6 @@ void StartReturnToCarCam(int player);
 }  // extern "C"
 extern "C" {
 f32 GetDashScreenRight(void);
-f32 GetScreenBottom(void);
 void DrawContinueBackground(f32 x, f32 y, f32 scale);
 int HasEarnedGrade(void);
 }

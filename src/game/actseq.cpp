@@ -38,6 +38,7 @@
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 #include "game/nearzero.h"
+#include "game/dashhelper.h"
 
 
 extern "C" {
@@ -190,7 +191,6 @@ void StartActionSequenceWithRumble(ActionSequence* s, int forward, int rumble, c
 }  // extern "C"
 
 extern "C" {
-void DrawFormattedString(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 f32 GetActionSequenceResetTime(ActionSequence* s);
 int GetActSeqTriggerResets(ActionSequence* s);
 int IsActionSequenceRunning(ActionSequence* s);

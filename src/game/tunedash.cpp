@@ -20,9 +20,9 @@
 #include "game/gart.h"
 #include "game/mathutil.h"
 #include "game/keycode.h"
+#include "game/dashhelper.h"
 
 extern "C" {
-void FlushDashDrawing(void);
 }
 
 

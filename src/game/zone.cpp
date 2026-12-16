@@ -67,6 +67,7 @@
 #include "game/clamp01.h"
 #include "game/round.h"
 #include "game/stopsound.h"
+#include "game/dashhelper.h"
 
 const char* GetTrackResourceFileName(void);
 extern "C" {
@@ -1395,7 +1396,6 @@ void DrawGateBarSegment(PlainVec3* a, PlainVec3* b, s32 tex, f32 t, int d, int e
 void SpawnFireAt(const ValVec3* pos);
 }  // extern "C"
 extern "C" {
-void DrawFormattedString(f32 scale, u32 color, int size, f32 x, f32 y, const char* text, ...);
 }
 
 /* Helper name unproven: puts both posts on the ground, half a unit up. */
@@ -2048,7 +2048,6 @@ extern "C" {
 void fn_801352B8(void* it);
 int fn_80135D60(void* it, int index);
 void fn_8013530C(void* it, int unk);
-void UpdateDashHelper(void);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 
 }

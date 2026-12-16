@@ -59,13 +59,13 @@
 #include "game/gamemode.h"
 #include <math.h>
 #include "game/haschild.h"
+#include "game/dashhelper.h"
 
 extern "C" {
 int FindStuntTypeByName(const char* name);  // stunt type by name
 void AddStuntWatcher(class StuntWatcher* w);          // add stunt watcher
 void SyncOptionInt(void* section, const char* name, s32* setting);
 void SetOptionInt(void* section, const char* name, s32 setting);
-void PlayDashSounds(void);
 void LeagueSetPlayerCount(int a);
 void* GetLastKeyChannel(void);
 void SetPlayerController(void* a, int b);

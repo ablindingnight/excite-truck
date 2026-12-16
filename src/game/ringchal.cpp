@@ -61,6 +61,7 @@
 #include "game/ease.h"
 #include "game/stopsound.h"
 #include "game/strcopy.h"
+#include "game/dashhelper.h"
 
 // Art animation player (artanim.cpp).
 struct ArtXform;  // artanim.cpp
@@ -75,7 +76,6 @@ void ResetTrackMapMarker(s32 h);
 }
 
 extern "C" {
-void UpdateDashHelper(void);
 }  // extern "C"
 extern "C" {
 }

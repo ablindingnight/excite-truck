@@ -36,6 +36,7 @@
 #include "game/strcopy.h"
 #include "game/keycode.h"
 #include "game/simplearray.h"
+#include "game/dashhelper.h"
 extern "C" {
 extern FixedSimpleArray<const char*, 128> gTrackMusicSongs;
 extern unsigned char gRaceMusicLoaded;
@@ -598,9 +599,7 @@ void SetTrackMusicCallbacks(int (*key_callback)(int), void (*draw_callback)(void
 }
 }  // extern "C"
 extern "C" void DrawDashSolidRect(unsigned long, float, float, float, float);
-extern "C" void FlushDashDrawing(void);
 extern "C" float GetUIPulse(int);
-extern "C" float CalculateDashTextWidth(const char *, float);
 
 // Draws the custom-course menu: a page of 10 names with their numbers, the cursor, the option buttons,
 // the page counter and the page arrows.

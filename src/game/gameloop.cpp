@@ -11,6 +11,7 @@
 #include "game/terrpick.h"
 #include "game/amaster.h"
 #include "game/achieve.h"
+#include "game/dashhelper.h"
 
 // Address-only name kept private until the function has a proven role.
 extern "C" void fn_802D08C4(int unk);
@@ -131,8 +132,6 @@ int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC calle
 char IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 void SubmitAwards(void);
-void DrawColoredTextWithShadow(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
-void FlushDashDrawing(void);
 
 // overlay.cpp / escape.cpp / replay.cpp / raceload.cpp (C++ linkage; this part of the file sits in an extern "C" block)
 extern "C++" {

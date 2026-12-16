@@ -87,6 +87,7 @@
 #include "game/plainvec.h"
 
 #define ARRAY_COUNT(a) (sizeof(a) / sizeof((a)[0]))
+#include "game/dashhelper.h"
 
 
 // The results-screen art animation player.
@@ -3321,7 +3322,6 @@ inline void BetaMaster::DrawPlayerClosure(int view) {
 inline int BetaMaster::DrawTimesPage(void) const { return 1; }
 
 extern "C" {
-void UpdateDashHelper(void);
 s32 GetCurrentGradeThreshold(void);  // stars needed
 }  // extern "C"
 TextElem* GetLapBody(int);

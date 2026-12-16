@@ -55,7 +55,6 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h);
 }  // extern "C"
 extern "C" {
 int DrawBoostGauge(int player);
-void UpdateDashHelper(void);
 int ViewShowsDashboard(int player);
 }  // extern "C"
 extern "C" {
@@ -64,10 +63,7 @@ void AddDashboardRow(const char* text, int a, int b, int flags, f32 scale);
 
 int IsScoreShown(void);
 int RecordsGetScore(int view, int team, u8* out);
-f32 GetScreenBottom(void);
-void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
 CarInfo* GetCarInfoByOrder(int index);
-void DrawFormattedString(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 f32 GetPlayerViewRight(int player);
 f32 GetPlayerViewTop(int player);
 f32 GetPlayerViewCenterX(int unk);
