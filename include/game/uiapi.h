@@ -70,6 +70,8 @@ void UISetMenuIndex(s32 menu_index);
 s32 UIGetMenuIndex(void);
 void UIDisableGroup(s32 group);
 
+void UIPlayTransitionIn(const char* filename);
+void UIPlayTransitionOut(const char* filename);
 #ifdef __cplusplus
 }
 #endif

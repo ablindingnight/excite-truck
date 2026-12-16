@@ -1277,21 +1277,21 @@ extern "C" void UIPlayVideo(const char* movie) {
     }
 }
 
-extern "C" void MakeTransitionName(const char *directory, s32 filename, char *dest, s32 capacity) {
-    s32 end = (s32)strrchr((const char *)filename, 0x2e);
+extern "C" void MakeTransitionName(const char *directory, const char* filename, char *dest, s32 capacity) {
+    const char* end = strrchr(filename, 0x2e);
     if (end == 0) {
-        end = (s32)((const char *)filename + strlen((const char *)filename));
+        end = filename + strlen(filename);
     }
-    SafeSprintf(dest, capacity, "%s\\%.*s", directory, end - filename, (const char *)filename);
+    SafeSprintf(dest, capacity, "%s\\%.*s", directory, end - filename, filename);
 }
 
-extern "C" void UIPlayTransitionIn(s32 filename) {
+extern "C" void UIPlayTransitionIn(const char* filename) {
     char transition_name[0x64];
     MakeTransitionName("transin", filename, transition_name, 0x64);
     UIPlayVideo(transition_name);
 }
 extern "C" void SetWindowStyle(Window*, int, s32);
-extern "C" void UIPlayTransitionOut(s32 filename) {
+extern "C" void UIPlayTransitionOut(const char* filename) {
     char transition_name[0x64];
     MakeTransitionName("transout", filename, transition_name, 0x64);
     UIPlayVideo(transition_name);

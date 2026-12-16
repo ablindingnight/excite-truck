@@ -207,6 +207,7 @@ void LogSoundGrabFailure(const char* name);
 void ReleaseSoundSamples(void);
 void UpdateGameSound(GameSound* sound, Listener* listeners, int n);
 void UpdateSoundActive(GameSound* sound, Listener* listeners, int n);
+void LoadSoundPackage(const char* package);
 #ifdef __cplusplus
 }
 #endif

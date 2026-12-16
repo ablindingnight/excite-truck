@@ -90,7 +90,7 @@ void Mixer::LoadSamples(int a) {}
 
 void Mixer::CacheSample(int a, int b) {}
 
-extern "C" void LoadSoundPackage(int package) { GetMixerByIndex(GetCurrentMixerIndex())->LoadPackage((void*)package); }
+extern "C" void LoadSoundPackage(const char* package) { GetMixerByIndex(GetCurrentMixerIndex())->LoadPackage((void*)package); }
 
 void Mixer::LoadPackage(void* a) {}
 

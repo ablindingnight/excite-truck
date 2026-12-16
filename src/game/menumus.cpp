@@ -25,7 +25,6 @@ extern "C" {
 }  // extern "C"
 extern "C" {
    // race over
-void LoadSoundPackage(const char* package);
 }
 
 // Unit-local (port ODR: other units define a different MusicTrack).

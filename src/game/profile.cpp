@@ -123,8 +123,6 @@ u8 gProfileMenuTransitionInEnabled;
 
 
 // Menu records preserve five-word physical layout; callback source types remain provisional.
-void UIPlayTransitionIn(const char*);
-void UIPlayTransitionOut(const char*);
 
 
 }
