@@ -1002,7 +1002,7 @@ config.libs.append(
             Object(Matching, "game/prof.cpp"),
             Object(Matching, "game/eventq.cpp"),
             Object(Matching, "game/bg.cpp"),
-            Object(Matching, "game/mem.cpp", extra_cflags=["-opt nopropagation"]),
+            Object(Matching, "game/mem.cpp"),
             Object(Matching, "game/spubank.cpp"),
             Object(Matching, "game/sndrate.cpp"),
             Object(Matching, "game/scratch.cpp"),

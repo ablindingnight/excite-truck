@@ -364,7 +364,7 @@ void* StackHeap::Alloc(s32 size, const char* name, int type) {
     used += size + 64;
     if (used < this->size) {
         u32* c = (u32*)&b->data[AlignUp(b->request, 4)];
-        *c = STACK_COOKIE;
+        *c++ = STACK_COOKIE;
     }
     peak = peak < used ? used : peak;
     {
@@ -513,9 +513,9 @@ void* LightStack::Alloc(s32 s, const char* name, int type) {
     u8* data = blk + 0x10;
     {
         u8* end = Top();
-        u32* foot = (u32*)(end + aligned);
-        foot[4] = 0xFEEDFACE;
-        foot[5] = aligned;
+        end += aligned;
+        ((u32*)end)[4] = 0xFEEDFACE;
+        ((u32*)end)[5] = aligned;
     }
     used += total;
     memset(data, FILL_BYTE, aligned);
