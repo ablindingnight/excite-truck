@@ -2533,7 +2533,6 @@ void AddModelRemaps(TexOverride* o, int count);
 void ReleaseModelInfo(Model* model);
 int SnapToGround(Pickup* p);
 int SnapToGroundWithHint(s16* h, f32* pos);
-ILPos LocateOnRacingLine(LineFollower* f, V2* p);  // idealline: where on the line p is
 s32 AllocObjectHandles(int a);
 }
 

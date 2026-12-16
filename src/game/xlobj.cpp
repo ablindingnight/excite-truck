@@ -42,17 +42,6 @@ s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
 RVec3* GetLightDirection(void);
 void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));  // qsort
 struct XSeg* FindNextIdealLineExtType2(void* line, struct XSeg* prev);
-#ifdef __MWERKS__
-void DecodePackedLinePosition(struct XSample* out, void* it, int idx);
-#else
-// PORT: idealline's DecodePackedLinePosition returns its 12-byte ILPos by value (the PPC passes the result slot first, as above;
-// the i386 host ABI uses a hidden result pointer). Call the by-value function under its C name and copy.
-PortILPos12 port_ro_DecodePackedLinePosition(void* it, int idx) __asm__("_DecodePackedLinePosition");
-static inline void DecodePackedLinePosition(struct XSample* out, void* it, int idx) {
-    PortILPos12 r = port_ro_DecodePackedLinePosition(it, idx);
-    __builtin_memcpy(out, &r, sizeof(r));
-}
-#endif
 s32 GetRoadOpacityTexture(void);
 void SetGroundLayerTexture(s32 tex, int stage);
 void LoadTextureMatrix(int i, const f32 m[2][4]);
@@ -68,36 +57,6 @@ void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 void operator delete(void* p);
 void operator delete[](void* p);
-
-
-struct XNode {
-    f32 x;        // offset 0x0
-    f32 y;        // offset 0x4
-    f32 dx;       // offset 0x8
-    f32 dz;       // offset 0xC
-    u8 pad10[4];
-    XNode* next;  // offset 0x14
-    f32 len;      // offset 0x18
-    f32 dist;     // offset 0x1C
-};
-
-struct XSample {
-    void Pos(V2* out) {
-        XNode* n = node;
-        f32 u = t;
-        out->x = Lerp(n->x, n->next->x, u);
-        out->y = Lerp(n->y, n->next->y, u);
-    }
-    void Dir(V2* out) {
-        XNode* n = node;
-        f32 u = t;
-        out->x = Lerp(n->dx, n->next->dx, u);
-        out->y = Lerp(n->dz, n->next->dz, u);
-    }
-    XNode* node;  // offset 0x0
-    f32 t;        // offset 0x4
-    s32 seg;      // offset 0x8
-};
 
 struct XPoint {
     s16 x;    // offset 0x0
@@ -576,7 +535,6 @@ void ClearXLObjects(void) { gXLObjectCount = 0; }
 void AddRacingLine(void* line, int idx) {
     Obj* o;
     XPoint* pt;
-    XSample smp;
     ScopeTimer timer("XLAddRacingLine");
     if (!line) {
         line = GetRacingLines()->GetRacingLine(0);
@@ -593,7 +551,7 @@ void AddRacingLine(void* line, int idx) {
             if (te) {
                 pt = s->pts;
                 for (int k = 0; k < s->count; k++, pt++) {
-                    DecodePackedLinePosition(&smp, &it, pt->idx);
+                    const ILPos& smp = DecodePackedLinePosition(&it, pt->idx);
                     o = &gRoadObjects->data[gRoadObjects->count++];
                     o->Init(pt->x, pt->y, sc);
                     smp.Pos(&o->pos);
@@ -601,7 +559,7 @@ void AddRacingLine(void* line, int idx) {
                     f32 inv = 1.0f / (f32)sqrt(o->dir.x * o->dir.x + o->dir.y * o->dir.y);
                     o->dir.x *= inv;
                     o->dir.y *= inv;
-                    o->v = fmod(sc->v * (smp.node->dist + smp.node->len * smp.t), 1.0);
+                    o->v = fmod(sc->v * smp.Dist(), 1.0);
                     o->SetMtx();
                     o->next = te->head;
                     te->head = o;

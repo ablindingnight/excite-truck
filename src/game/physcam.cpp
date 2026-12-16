@@ -35,7 +35,6 @@
 #include "game/ilpos.h"
 
 extern "C" {
-ILPos convert_meters_to_ilpos(LineFollower* follower, f32 distance);  // idealline: returns the ILPos by value
 void TileCamRegionLongitudes(LineFollower* line, u32 id);
 void LoadCameraFile(const char* path);
 void UpdateTvCamera(int mode, CamRec* p);
@@ -339,7 +338,6 @@ void TileCamRegionLongitudes(LineFollower* line, u32 id) {
     }
 }
 
-ILPos DecodePackedLinePosition(const LineFollower* follower, u32 packed_position);  // idealline: returns the ILPos by value
 u32 GetAbsoluteIlpos(LineFollower* follower, const ILPos* position);
 
 // find_best_region: the camera record (index into gCamRegionSpheres) whose region suits `car` best for
@@ -866,8 +864,7 @@ f32 FindTrackCircleIntersection(LineFollower* track, const f32* center, f32 a, f
         }
     }
     const ILPos& pa = convert_meters_to_ilpos(track, a);
-    qa.x = ILerpT(pa.t, pa.seg->pos.x, pa.seg->next->pos.x);
-    qa.y = ILerpT(pa.t, pa.seg->pos.y, pa.seg->next->pos.y);
+    pa.Pos(&qa);
     da.y = qa.y - center[1];
     da.x = qa.x - center[0];
     f32 ea = (f32)AbsD(radius_squared - (da.x * da.x + da.y * da.y));
@@ -875,8 +872,7 @@ f32 FindTrackCircleIntersection(LineFollower* track, const f32* center, f32 a, f
         return a;
     }
     const ILPos& pb = convert_meters_to_ilpos(track, b);
-    qb.x = ILerpT(pb.t, pb.seg->pos.x, pb.seg->next->pos.x);
-    qb.y = ILerpT(pb.t, pb.seg->pos.y, pb.seg->next->pos.y);
+    pb.Pos(&qb);
     db.y = qb.y - center[1];
     db.x = qb.x - center[0];
     f32 eb = (f32)AbsD(radius_squared - (db.x * db.x + db.y * db.y));
@@ -950,10 +946,8 @@ void CamRegion::Prepare(LineFollower* line) {
         int n = 0;
         double d;
         f32 m;
-        s.x = ILerpT(0.0f, seg->pos.x, seg->next->pos.x);
-        s.y = ILerpT(0.0f, seg->pos.y, seg->next->pos.y);
-        e.x = ILerpT(1.0f, seg->pos.x, seg->next->pos.x);
-        e.y = ILerpT(1.0f, seg->pos.y, seg->next->pos.y);
+        seg->PosAt(0.0f, &s);
+        seg->PosAt(1.0f, &e);
         dir.x = e.x - s.x;
         dir.y = e.y - s.y;
         f32 a = Sq(dir.x) + Sq(dir.y);

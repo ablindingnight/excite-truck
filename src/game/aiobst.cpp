@@ -53,7 +53,6 @@ struct Delta {
 inline ValMatrix* RaceCarRec::Mtx(void) { return &mtx; }
 
 extern "C" {
-ILPos LocateOnRacingLine(IdealFollower* trk, const V2C* xz);  // idealline: returns the ILPos by value
 void TransformPoint2DToWorld(V2C* out, const V2C* local, ValMatrix* frame);
 }
 

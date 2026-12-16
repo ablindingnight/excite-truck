@@ -1447,7 +1447,7 @@ void UpdateAiLineState(AIDriver* driver) {
     if (driver->drive.ahead.seg->type == 3) {
         driver->drive.line_speed_ahead = 40.0f;
     }
-    if (il.seg) {
+    if (il.Valid()) {
         V2 pos;
         V2 dir;
         il.Pos(&pos);

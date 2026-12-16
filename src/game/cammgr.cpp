@@ -7,6 +7,7 @@
 // packet and sets the sound listener.
 // Talks to: phystask (packet), camstate, camfov, physcam, namedcam, cscript, mixer.
 #include "game/vidsetup.h"
+#include "game/raceopts.h"
 #include "game/mrender.h"
 #include "game/valmatrix_mul.h"
 #include "game/matrixutil.h"
@@ -54,7 +55,6 @@ class CenterLine;
 
 extern "C" {
 f32 GetGridStartLongitude(f32 dist);  // Start longitude on the ideal line; a negative argument selects the default lead time.
-ILPos convert_meters_to_ilpos(LineFollower* f, f32 m);  // idealline: returns the ILPos by value
 void BuildFixedCameraFrame(ValMatrix* rec, const IdealPoint* seg, f32 t, f32 k);
 }
 
@@ -226,29 +226,6 @@ inline f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
 
 extern "C" {
 
-struct CamTrackPos {
-    IdealPoint* seg;  // offset 0x0
-    f32 t;         // offset 0x4
-    u8 pad8[0x4];  // offset 0x8
-};
-
-struct CamXZ {
-    CamXZ(f32 ax, f32 az) : x(ax), z(az) {}
-    f32 x, z;
-};
-
-#ifdef __MWERKS__
-void LocateOnRacingLine(CamTrackPos* out, LineFollower* trk, const CamXZ* xz);  // PORT: idealline returns the ILPos by value (a by-value form here is not code-identical)
-#else
-// PORT: idealline's LocateOnRacingLine returns its 12-byte ILPos by value; the PPC passes the result slot as the first
-// argument (the form above), the host ABI does not (i386: hidden result pointer the callee pops). Call the by-value
-// function under its C name and copy the result into the caller's slot.
-PortILPos12 port_ro_LocateOnRacingLine(LineFollower* trk, const CamXZ* xz) __asm__("_LocateOnRacingLine");
-static inline void LocateOnRacingLine(CamTrackPos* out, LineFollower* trk, const CamXZ* xz) {
-    PortILPos12 r = port_ro_LocateOnRacingLine(trk, xz);
-    __builtin_memcpy(out, &r, sizeof(*out) < sizeof(r) ? sizeof(*out) : sizeof(r));
-}
-#endif
 int GetCamPlayerCount(void);
 extern f32 gPassByRangeSq;  // pass-by range squared
 extern u8 gShakeCamPosition;   // shake position
@@ -267,20 +244,18 @@ void UpdateCameraRumble(u8* self, int paused, ValMatrix* pose, const f32* eye, C
     }
     const f32* car_pos;
     IdealFollower* trk = ((DeityCar*)car->src)->Ideal();  // CarBody::src (0x270): the car's DeityCar
-    CamXZ xz(pose->pos.x, pose->pos.z);
-    CamTrackPos at;
-    LocateOnRacingLine(&at, trk, &xz);
-    f32 camDist = gCamTrackLookahead + (at.seg->dist + at.seg->len * at.t);
+    V2C xz(pose->pos.x, pose->pos.z);
+    const ILPos& at = LocateOnRacingLine(trk, &xz);
+    f32 camDist = gCamTrackLookahead + at.Dist();
     int n = GetCamPlayerCount();
     f32 best = gPassByRangeSq;
     CarBody* near = 0;
     for (int i = 0; i < n; i++) {
         CarBody* other_car = (CarBody*)GetDeityCarByIndex(i)->Car();
         car_pos = (const f32*)&other_car->mtx.pos;
-        CamXZ rxz(car_pos[0], car_pos[2]);
-        CamTrackPos rat;
-        LocateOnRacingLine(&rat, trk, &rxz);
-        f32 d = (rat.seg->dist + rat.seg->len * rat.t) - camDist;
+        V2C rxz(car_pos[0], car_pos[2]);
+        const ILPos& rat = LocateOnRacingLine(trk, &rxz);
+        f32 d = rat.Dist() - camDist;
         if (d < 0.0f) {
             u32 lap = trk->il.seg ? trk->il.seg->type : 3;
             d += trk->line->len[lap];
@@ -323,20 +298,18 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
     }
     const f32* car_pos;
     IdealFollower* trk = ((DeityCar*)c->car->src)->Ideal();
-    CamXZ xz(c->pose.pos.x, c->pose.pos.z);
-    CamTrackPos at;
-    LocateOnRacingLine(&at, trk, &xz);
-    f32 camDist = gCamTrackLookahead + (at.seg->dist + at.seg->len * at.t);
+    V2C xz(c->pose.pos.x, c->pose.pos.z);
+    const ILPos& at = LocateOnRacingLine(trk, &xz);
+    f32 camDist = gCamTrackLookahead + at.Dist();
     int n = GetCamPlayerCount();
     f32 best = gPassByRangeSq;
     CarBody* near = 0;
     for (int i = 0; i < n; i++) {
         CarBody* car = (CarBody*)GetDeityCarByIndex(i)->Car();
         car_pos = (const f32*)&car->mtx.pos;
-        CamXZ rxz(car_pos[0], car_pos[2]);
-        CamTrackPos rat;
-        LocateOnRacingLine(&rat, trk, &rxz);
-        f32 d = (rat.seg->dist + rat.seg->len * rat.t) - camDist;
+        V2C rxz(car_pos[0], car_pos[2]);
+        const ILPos& rat = LocateOnRacingLine(trk, &rxz);
+        f32 d = rat.Dist() - camDist;
         if (d < 0.0f) {
             u32 lap = trk->il.seg ? trk->il.seg->type : 3;
             d += trk->line->len[lap];
@@ -423,7 +396,6 @@ void AdjustCameraNearPlane(CamView* p) {
     }
 }
 
-void GetPhysicsRaceOpts(void);
 void ClearNamedCamTransitions(void);
 void InitFixedCameraFrame(void);
 void UpdateIdealFollower(void);

@@ -77,20 +77,6 @@ void* operator new[](size_t size, const char* tag);
 extern "C" f32 GetZonePhysicsTime(void);
 extern u8 gZoneSuddenDeath;
 
-class TruckPath {
-public:
-    virtual void vf08(void);
-    virtual void vf0C(void);
-    virtual void vf10(void);
-    virtual void vf14(void);
-    virtual struct TrackPos* GetPos(void);  // 0x18
-};
-
-struct TrackPos {
-    u8 pad0[0x48];
-    f32 dist;  // offset 0x48
-};
-
 struct Truck {
     u8 pad0[0x54];
     ZoneVec3 vel;  // offset 0x54
@@ -102,7 +88,7 @@ struct Truck {
     u8 pad11C[0x4];
     f32 dirZ;  // offset 0x120
     u8 pad124[0x270 - 0x124];
-    TruckPath* path;  // offset 0x270
+    DeityBlob* src;  // offset 0x270
     u8 pad274[0x59C - 0x274];
     s32 model;  // offset 0x59C
     u8 pad5A0[0x5BC - 0x5A0];
@@ -704,7 +690,7 @@ public:
     ZoneLevel* CurLevel(void) const { return &levels->levels[level]; }
     Gate* FirstGate(int car) const {
         Truck* truck = GetRaceCarRec(car);
-        f32 path_distance = truck->path->GetPos()->dist;
+        f32 path_distance = truck->src->Ideal()->travel;
         return NextGate(FindGateBefore(CurLevel(), path_distance));
     }
     int NextLevel(void) {
@@ -2076,8 +2062,6 @@ void UpdateDashHelper(void);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 
 }
-
-extern "C" ILPos LocateOnRacingLine(LineFollower* follower, V2* position);
 
 extern "C" void ZoneInit(void) {}
 

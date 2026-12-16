@@ -1611,22 +1611,6 @@ inline int ChalList::Draw(int a) {
 struct V2;
 namespace {
 
-struct LineNode {
-    f32 x;   // offset 0x0
-    f32 z;   // offset 0x4
-    f32 dx;  // offset 0x8
-    f32 dz;  // offset 0xC
-    u8 pad10[0x14 - 0x10];
-    LineNode* next;  // offset 0x14
-};
-
-struct LineHit {
-    LineNode* node;  // offset 0x0
-    f32 t;           // offset 0x4
-    s32 max;         // offset 0x8
-};
-
-
 inline int ChallengeBase::Query(void* carp, int idx, int c) {
     speed[idx] = 0.0f;
     if (node) {
@@ -1662,19 +1646,12 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
             }
             if (place->GetBool("on_racingline", 1)) {
                 LineFollower it;
-                LineHit h;
-                LineNode* n;
                 f32 inv;
                 it.SetLine((CenterLine*)GetRacingLines()->GetRacingLine(0));
-                h.node = 0;
-                h.max = 10000;
-                h.t = 0.0f;
-                it.Locate(&pos, 0, (ILPos*)&h, 0);
-                n = h.node;
-                pos.x = Lerp(n->x, n->next->x, h.t);
-                pos.y = Lerp(n->z, n->next->z, h.t);
-                dir.x = Lerp(n->dx, n->next->dx, h.t);
-                dir.y = Lerp(n->dz, n->next->dz, h.t);
+                ILPos h;
+                it.Locate(&pos, 0, &h, 0);
+                h.Pos(&pos);
+                h.Dir(&dir);
                 inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
                 dir.x *= inv;
                 dir.y *= inv;

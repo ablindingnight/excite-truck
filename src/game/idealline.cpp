@@ -128,11 +128,11 @@ void LineFollower::Locate(V2* position, V2* input_dir, ILPos* out, int unused) c
     if (TryLocateIdealLinePosition(this, position, &out->seg, &out->t)) {
         return;
     }
-    if (!out->seg) {
+    if (!out->Valid()) {
         out->seg = FindClosestIdealPoint(position, input_dir, line);
         out->t = 0.0f;
     }
-    if (out->seg) {
+    if (out->Valid()) {
         for (int i = 0; i < 10; i++) {
             V2 pt;
             V2 dv;

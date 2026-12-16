@@ -104,6 +104,9 @@ extern "C" {
 #endif
 
 f32 GetCenterLineLength(void);
+ILPos LocateOnRacingLine(LineFollower* follower, V2* position);
+ILPos DecodePackedLinePosition(const LineFollower* follower, u32 packed_position);
+ILPos convert_meters_to_ilpos(LineFollower* follower, f32 distance);
 
 #ifdef __cplusplus
 }

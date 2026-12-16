@@ -26,34 +26,6 @@ ModelInfo* GetModelInfo(int id);
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
-struct ProxBody {
-    u8 pad0[0x18];
-    V3 vel;  // offset 0x18
-    V3 pos;  // offset 0x24
-};
-
-
-struct IdealPointP {
-    u8 pad0[0x14];
-    IdealPointP* next;  // offset 0x14
-    u8 pad18[0x14];
-    f32 lat;            // offset 0x2C
-    f32 lon;            // offset 0x30
-    u8 pad34;
-    u8 section;         // offset 0x35
-};
-
-struct Follower {
-    u8 pad0[4];
-    IdealPointP* seg;  // offset 0x4
-    f32 t;             // offset 0x8
-    u8 padC[0x34];
-    f32 lateral;       // offset 0x40
-    f32 latSpeed;      // offset 0x44
-    f32 travel;        // offset 0x48
-    f32 speed;         // offset 0x4C
-};
-
 struct CarPhys {
     u8 pad0[0x60];
     f32 x;   // offset 0x60
@@ -133,19 +105,19 @@ void Proxer::Activate(int i) {
 
 void Proxer::Update(int i) {
     CarRec* r = Rec(i);
-    Follower* f = (Follower*)GetDeityCar(i)->Ideal();
+    IdealFollower* f = GetDeityCar(i)->Ideal();
     if (r->active) {
-        IdealPointP* s;
+        IdealPoint* s;
         f32 y;
         f32 x;
         f32 old;
         u8 sec;
         r->flipped = 0;
         int direction = r->flipped;
-        s = f->seg;
-        f32 base = s->lat;
-        f32 next = s->next->lat;
-        f32 fraction = f->t;
+        s = f->il.seg;
+        f32 base = s->lateral_offset;
+        f32 next = s->next->lateral_offset;
+        f32 fraction = f->il.t;
         f32 lateral = f->lateral;
         x = lateral + (base + fraction * (next - base));
         if (direction) {
@@ -166,9 +138,9 @@ void Proxer::Update(int i) {
             r->vel.y *= -1.0f;
         }
         r->accel = Lerp(r->accel, (r->vel.y - old) / (1.0f / 59.94f), 0.8f);
-        sec = f->seg->section;
+        sec = f->il.seg->section;
         r->sec = sec;
-        if ((sec & ~1) && (sec & 1) && !(f->seg->next->section & 1)) {
+        if ((sec & ~1) && (sec & 1) && !(f->il.seg->next->section & 1)) {
             r->sec &= ~1;
         }
     } else {
@@ -213,20 +185,20 @@ extern "C" {
 
 bool HasSameSign(f32 a, f32 b) { return a * b >= 0.0f; }
 
-bool WillBeAhead(const ProxBody* a, const ProxBody* b, f32 ta, f32 tb) {
+bool WillBeAhead(const ValMatrix* a, const ValMatrix* b, f32 ta, f32 tb) {
     V3 pa;
     V3 pb;
     V3 d;
-    pa.x = a->pos.x + a->vel.x * ta;
-    pa.y = a->pos.y + a->vel.y * ta;
-    pa.z = a->pos.z + a->vel.z * ta;
-    pb.x = b->pos.x + b->vel.x * tb;
-    pb.y = b->pos.y + b->vel.y * tb;
-    pb.z = b->pos.z + b->vel.z * tb;
+    pa.x = a->pos.x + a->rot.z.x * ta;
+    pa.y = a->pos.y + a->rot.z.y * ta;
+    pa.z = a->pos.z + a->rot.z.z * ta;
+    pb.x = b->pos.x + b->rot.z.x * tb;
+    pb.y = b->pos.y + b->rot.z.y * tb;
+    pb.z = b->pos.z + b->rot.z.z * tb;
     d.x = pa.x - pb.x;
     d.y = pa.y - pb.y;
     d.z = pa.z - pb.z;
-    return PSVECDotProduct(&d, &b->vel) > 0.0f;
+    return PSVECDotProduct(&d, &b->rot.z) > 0.0f;
 }
 
 int DoCarsOverlap(int i, int j) {
@@ -235,8 +207,8 @@ int DoCarsOverlap(int i, int j) {
     const ModelInfo* info = GetModelInfo(car->model);
     const ModelInfo* mb = GetModelInfo(cb->model);
     int r = 0;
-    if (WillBeAhead((ProxBody*)&car->mtx, (ProxBody*)&cb->mtx, info->box[5], mb->box[4]) &&
-        WillBeAhead((ProxBody*)&cb->mtx, (ProxBody*)&car->mtx, mb->box[5], info->box[4])) {
+    if (WillBeAhead(&car->mtx, &cb->mtx, info->box[5], mb->box[4]) &&
+        WillBeAhead(&cb->mtx, &car->mtx, mb->box[5], info->box[4])) {
         r = 1;
     }
     return r;

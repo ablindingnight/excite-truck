@@ -247,19 +247,11 @@ IdealFollower* DeityCar::Ideal(void) { return follower; }
 
 extern "C" {
 
-struct LinePlace {
-    IdealPoint* seg;
-    f32 t;
-    s32 mode;
-};
-
-void GetSafeLinePlace(LinePlace* out, LineFollower* follower) {
-    IdealPoint* seg = follower->il.seg;
-    out->seg = seg;
-    out->t = follower->il.t;
-    out->mode = follower->il.mode;
+// Where the follower is on its line, moved back when that is too close to the finish line.
+ILPos GetSafeLinePlace(LineFollower* follower) {
+    ILPos place = follower->il;
     f32 max_distance = follower->line->len[0] - 100.0f;
-    if (seg->dist > max_distance) {
+    if (place.seg->dist > max_distance) {
         DebugPrint("deity: would have teleported too close to sfline, rewinding");
         IdealPoint* p = follower->line->points;
         IdealPoint* found = 0;
@@ -273,9 +265,10 @@ void GetSafeLinePlace(LinePlace* out, LineFollower* follower) {
             p = p->next;
         }
         if (found) {
-            out->seg = found;
+            place.seg = found;
         }
     }
+    return place;
 }
 
 void TeleportCarToTrack(int car_index) {
@@ -289,20 +282,13 @@ void TeleportCarToTrack(int car_index) {
     }
     if (!GetMasterRespawn(car_index, &teleport, 0)) {
         if (!gDeityAI || !gDeityAI->v28(&teleport, car_index, gDeityProxyList->ai, 0)) {
-            LinePlace line_place;
-            line_place.seg = 0;
-            line_place.mode = 10000;
-            line_place.t = 0.0f;
+            ILPos line_place;
             if (isPlayer) {
-                LinePlace safe_place;
-                GetSafeLinePlace(&safe_place, c->Line());
-                line_place = safe_place;
+                line_place = GetSafeLinePlace(c->Line());
             } else {
-                line_place.seg = c->racing.seg;
-                line_place.t = c->racing.t;
-                line_place.mode = c->racing.mode;
+                line_place = c->racing;
             }
-            GetTeleportSpot(&teleport, (ILPos*)&line_place);
+            GetTeleportSpot(&teleport, &line_place);
         }
     }
     TeleportDeityCar(c, &teleport);
@@ -351,20 +337,13 @@ void TeleportCarNearPlace(int car_index, s32 place) {
     DeityCar* c = &gDeityProxyList[car_index];
     DCar* car = c->Car();
     bool isPlayer = car->type == 'PCAR';
-    LinePlace p;
-    p.seg = 0;
-    p.t = 0.0f;
-    p.mode = 10000;
+    ILPos p(0, 0.0f, 10000);
     if (isPlayer) {
         AttachCarToLines(car_index);
         ResetLineFollowerPosition(car_index);
-        LinePlace q;
-        GetSafeLinePlace(&q, c->Line());
-        p = q;
+        p = GetSafeLinePlace(c->Line());
     } else {
-        p.seg = c->racing.seg;
-        p.t = c->racing.t;
-        p.mode = c->racing.mode;
+        p = c->racing;
     }
     int quick = 0;
     if (!isPlayer) {
@@ -394,7 +373,7 @@ void TeleportCarNearPlace(int car_index, s32 place) {
     } else {
         TeleportInfo t;
         t.a40 = -1;
-        GetTeleportSpot(&t, (ILPos*)&p);
+        GetTeleportSpot(&t, &p);
         TeleportDeityCar(c, &t);
     }
 }

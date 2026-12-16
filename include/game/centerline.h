@@ -9,7 +9,18 @@
 
 struct ResExt;  // idealres.cpp: an extension block chained after the points
 
+static inline f32 ILerpT(f32 t, f32 a, f32 b) { return a + t * (b - a); }
+
 struct IdealPoint {
+    // Point and heading at fraction t of the way to the next point (names unproven).
+    void PosAt(f32 t, V2* o) const {
+        o->x = ILerpT(t, pos.x, next->pos.x);
+        o->y = ILerpT(t, pos.y, next->pos.y);
+    }
+    void DirAt(f32 t, V2* o) const {
+        o->x = ILerpT(t, dir.x, next->dir.x);
+        o->y = ILerpT(t, dir.y, next->dir.y);
+    }
     V2 pos;            // offset 0x0
     V2 dir;            // offset 0x8
     u32 ilpos;         // offset 0x10 (16.16)
