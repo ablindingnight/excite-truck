@@ -88,12 +88,6 @@ struct ElemList {
     s32 count;  // offset 0x4
 };
 
-struct IPoint {
-    u8 pad0[0x4];
-    s32 x;  // offset 0x4
-    s32 y;  // offset 0x8
-};
-
 struct Rect {
     f32 x;  // offset 0x0
     f32 y;  // offset 0x4
@@ -349,7 +343,7 @@ f32 RemapRange(f32 a, f32 b, f32 c, f32 d, f32 x) {
     return Lerp(c, d, InvLerp(a, b, x));
 }
 
-ValPoint ScreenToLayoutPoint(const IPoint* screen_point) {
+ValPoint ScreenToLayoutPoint(const CursorState* screen_point) {
     ValPoint r;
     f32 x = RemapRange(0.0f, GetViewportWidth(), 0.0f, 640.0f, screen_point->x);
     f32 top = GetViewportHeight() / 2 - 0.75f * GetViewportWidth() / 2.0f;
@@ -738,7 +732,7 @@ public:
                 CursorState ev;
                 while (PollQueuedEvent(&ev)) {
                     edit_context = ctx;
-                    ValPoint t = ScreenToLayoutPoint((IPoint*)&ev);
+                    ValPoint t = ScreenToLayoutPoint(&ev);
                     V2 drag_delta;
                     ValPoint p = t;
                     if (edit_context->active) {
