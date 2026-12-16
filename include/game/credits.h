@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-void ShowCredits(int before,u8 allowSkip,int after);
+void ShowCredits(int before, int allowSkip, int after);
 
 #ifdef __cplusplus
 }

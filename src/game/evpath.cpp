@@ -3,6 +3,7 @@
 // bracket/contest selection lists and the animation wait list ("add_anim_to_wait_for"). Names are
 // guesses apart from the strings.
 // Talks to: eventpath, unlocks, recscreen, uiobjs, locale, difficulty.
+#include "game/credits.h"
 #include "game/difficulty.h"
 #include "game/mem.h"
 #include "game/uiobjs.h"
@@ -1146,7 +1147,7 @@ const char* GetCareerCompletedChassis(void);
 const char* GetCareerCompletedReason(void);
 
 extern "C" {
-void ShowCredits(int lastTier, int finalTier, int a);
+
 int ShowCupSelectionScreen(s32* bracket, IPath* path);
 int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath* path);
 

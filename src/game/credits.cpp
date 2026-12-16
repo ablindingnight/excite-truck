@@ -307,7 +307,7 @@ f32 gCreditsHoldTime=1.5f;
 }
 
 // Definitions ordered by validated original identity, not pair position.
-extern "C" void ShowCredits(int before,u8 allowSkip,int after) {
+extern "C" void ShowCredits(int before, int allowSkip, int after) {
     gCreditsSkippable=allowSkip;
     int previous=GetCurrentSong();UpdateMusicTrackIndex(1);
     if(before)FadeOutCredits();
