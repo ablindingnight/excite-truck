@@ -331,20 +331,6 @@ void UpdateHingedParts(CarBody* car) {
 
 
 
-// Fills the model's damage pose: eases the wheel offsets toward their targets, bends the body points by the
-// lean/twist (when the deformation is on), hides the parts that are gone and lists the flying ones with their
-// frame interpolated to the tick.
-static inline void EaseV(ValVec3* e, const ValVec3* g, f32 a, f32 b) {
-    e->x *= a;
-    e->y *= a;
-    e->z *= a;
-    e->x += g->x * b;
-    e->y += g->y * b;
-    e->z += g->z * b;
-}
-
-
-
 /* Helper name unproven: hides the parts that are gone (state 3) and lists the flying ones (states 2, 4) with their frame
    interpolated to the tick. */
 static inline void ListDamageParts(CarBody* car, CarDrawState* draw_state) {
@@ -376,10 +362,16 @@ static inline void ListDamageParts(CarBody* car, CarDrawState* draw_state) {
     }
 }
 
+// Fills the model's damage pose: eases the wheel offsets toward their targets, bends the body points by the
+// lean/twist (when the deformation is on), hides the parts that are gone and lists the flying ones with their
+// frame interpolated to the tick.
 void UpdateCarDamageModel(CarBody* car, CarDrawState* draw_state) {
     ValVec3* eased_points = car->ease;
     for (int i = 0; i < car->nPoints; i++) {
-        EaseV(&car->ease[i], &car->goal[i], 0.8f, 1.0f - 0.8f);
+        car->ease[i].x *= 0.8f;
+        car->ease[i].y *= 0.8f;
+        car->ease[i].z *= 0.8f;
+        car->ease[i].AddScaled(car->goal[i], 1.0f - 0.8f);
         draw_state->dents[i] = eased_points[i];
     }
     if (car->squishy) {
