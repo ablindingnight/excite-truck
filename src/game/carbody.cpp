@@ -2690,14 +2690,8 @@ void ApplyCarSetup(CarBody* car) {
 }
 
 
-// Physics tuning sliders: a sink taking (label, value, units, min, max, step).
-struct TuneSink {
-    virtual void Add(const char* name, void* value, const char* units, float lo, float hi, float step);
-};
-
-
 // Registers the body's tunables (mass, moments, power, geometry, springs, damping, tires) with a tuning menu.
-void AddCarTuningEntries(CarBody* car, TuneSink* tune_sink) {
+void AddCarTuningEntries(CarBody* car, TweakVisitor* tune_sink) {
     CarSetup* body = &car->setupA;
     const char* meters = " m";
     const char* kilograms = " kg";

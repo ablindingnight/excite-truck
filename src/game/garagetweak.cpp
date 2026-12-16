@@ -36,13 +36,8 @@ struct Tweak {
 };
 }  // namespace
 
-class TweakVisitor {
-public:
-    virtual void Add(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step) = 0;
-};
-
 extern "C" {
-void AddCarTuningEntries(RaceCarRec* car, TweakVisitor* tune_sink);  // visit the car's tweaks
+void AddCarTuningEntries(CarBody* car, TweakVisitor* tune_sink);  // visit the car's tweaks
 void FlushDashDrawing(void);
 extern RaceCarRec* gCarBodies[8];
 void RegisterTweakVariable(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step);

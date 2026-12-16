@@ -382,4 +382,10 @@ f32 GetCarBounceZ(CarBody*);
 
 extern s32 gCarBodyCount;
 
+// Takes the car's tunables one by one (AddCarTuningEntries; garagetweak's Collector). Name unproven.
+class TweakVisitor {
+public:
+    virtual void Add(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step) = 0;
+};
+
 #endif
