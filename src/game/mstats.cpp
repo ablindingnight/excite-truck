@@ -25,21 +25,6 @@ extern "C" int IsCareerModeActive(void);  // career mode active
 // A text grid shown by a menu list element.
 #include "game/uitable.h"
 
-// Retail callers pass the style in a full register (Set stores its low byte): they call retail's symbols by
-// name with an int style (PC: the members).
-#ifdef __MWERKS__
-extern "C" {
-void Set__7UITableFiiPCcc(UITable*, int, int, const char*, int);
-}
-#endif
-static inline void SetCell(UITable* t, int row, int col, const char* text, int style) {
-#ifdef __MWERKS__
-    Set__7UITableFiiPCcc(t, row, col, text, style);
-#else
-    t->Set(row, col, text, (char)style);
-#endif
-}
-
 #include "game/statstable.h"
 
 // A menu state; most slots are empty defaults.
@@ -133,21 +118,21 @@ void RecordsState::Enter(void) {
             }
             if (!listed) {
                 row = tracks.used;
-                SetCell(&tracks, row, 1, env, 0);
-                SetCell(&tracks, row, 0, GetTrackFriendlyName(track->name), 0);
+                tracks.Set(row, 1, env, 0);
+                tracks.Set(row, 0, GetTrackFriendlyName(track->name), 0);
             }
         }
     }
     trackSel = 0;
-    SetCell(&tracks, trackSel, 0, tracks.Get(trackSel, 0, 0), 1);
+    tracks.Set(trackSel, 0, tracks.Get(trackSel, 0, 0), 1);
     tracksDirty = 1;
 }
 
 static inline void AddEventRow(RecordsState* s, EventInfo* ev, const char* env) {
     if (strcasecmp(GetTrackEnviron(ev->node->GetString("track", GetTrack(ev->track)->name)), env) == 0) {
         int row = s->events.used;
-        SetCell(&s->events, row, 0, GetEventTypeDisplayName(ev->type), 0);
-        SetCell(&s->events, row, 1, GetEventTypeName(ev->type), 0);
+        s->events.Set(row, 0, GetEventTypeDisplayName(ev->type), 0);
+        s->events.Set(row, 1, GetEventTypeName(ev->type), 0);
         s->eventIds[row] = ev->id;
     }
 }
@@ -177,9 +162,9 @@ void RecordsState::Update(void) {
         }
         eventsDirty = 0;
     }
-    SetCell(&tracks, trackSel, 0, tracks.Get(trackSel, 0, 0), focus == 0 ? 1 : 2);
+    tracks.Set(trackSel, 0, tracks.Get(trackSel, 0, 0), focus == 0 ? 1 : 2);
     if (events.used > 0) {
-        SetCell(&events, eventSel, 0, events.Get(eventSel, 0, 0), focus == 1 ? 1 : 2);
+        events.Set(eventSel, 0, events.Get(eventSel, 0, 0), focus == 1 ? 1 : 2);
     }
 }
 
@@ -202,12 +187,12 @@ int RecordsState::Key(int k) {
     case kKeyDown:
         switch (focus) {
         case 0:
-            SetCell(&tracks, trackSel, 0, tracks.Get(trackSel, 0, 0), 0);
+            tracks.Set(trackSel, 0, tracks.Get(trackSel, 0, 0), 0);
             Wrap(&trackSel, key == kKeyDown ? 1 : -1, tracks.Rows());
             tracksDirty = 1;
             break;
         case 1:
-            SetCell(&events, eventSel, 0, events.Get(eventSel, 0, 0), 0);
+            events.Set(eventSel, 0, events.Get(eventSel, 0, 0), 0);
             Wrap(&eventSel, key == kKeyDown ? 1 : -1, events.Rows());
             eventsDirty = 1;
             break;
@@ -225,13 +210,13 @@ void StatsTable::Refresh(void) {
     Clear();
     for (int i = 0; i < 7; i++) {
         u32 type = StatsGetTypeFromIndex(i + 1);
-        SetCell(this, i, 0, StatsGetLabel(type), 0);
+        Set(i, 0, StatsGetLabel(type), 0);
         Statistic stat(IdentGetCurrentSlot(), type, event, 0);
         if (stat.HasValue()) {
             char buf[20];
-            SetCell(this, i, 1, stat.Format(buf, 20), 0);
+            Set(i, 1, stat.Format(buf, 20), 0);
         } else {
-            SetCell(this, i, 1, "Not set!", 0);
+            Set(i, 1, "Not set!", 0);
         }
     }
 }

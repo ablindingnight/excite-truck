@@ -134,13 +134,6 @@ struct UISoundSlot {
     float volume;
     GameSound* voices[4];
 };
-// uitable.cpp defines Set(int, int, const char*, char) but this caller passes the flag unconverted (no extsb):
-// call retail's symbol directly with an int flag (PC: the member).
-#ifdef __MWERKS__
-extern "C" void Set__7UITableFiiPCcc(UITable*, int, int, const char*, int);
-#else
-static inline void Set__7UITableFiiPCcc(UITable* table, int row, int col, const char* text, int flag) { table->Set(row, col, text, (char)flag); }
-#endif
 extern "C" UISoundSlot gUISounds[8];
 extern "C" void* gUIArrowImages[3][4];
 extern "C" StringList* gGenericList;
@@ -249,7 +242,7 @@ extern "C" void UIBeginMode(int mode) {
         for (i = 0; i < gGenericUITable->rows; i++) {
             char entry[0x20];
             sprintf(entry, "Entry %d", i + 1);
-            Set__7UITableFiiPCcc(gGenericUITable, i, 0, entry, i % 3);
+            gGenericUITable->Set(i, 0, entry, i % 3);
         }
         gGenericButtonList = new ("generic_button_list") CycleList(sItemNames, sItemValues, 8, 0);
         const char* tabs[3] = {"Menu1", "Menu2", "Menu3"};

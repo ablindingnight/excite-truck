@@ -157,7 +157,7 @@ char* UITable::Get(int row, int col, int* flag) {
     return p + 1;
 }
 
-void UITable::Set(int row, int col, const char* text, char flag) {
+void UITable::Set(int row, int col, const char* text, int flag) {
     char* cell = At(row, col);
     if (row + 1 > used) {
         used = row + 1;
