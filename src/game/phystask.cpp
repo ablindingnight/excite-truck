@@ -6,6 +6,7 @@
 // Types include PCAR, ACAR, TRLR, STAT, BALL and OBST. UpdatePhysicsTick is the tick; PackPhysicsState
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
+#include "game/cscript.h"
 #include "game/amaster.h"
 #include "game/aidriver.h"
 #include "game/carbody.h"
@@ -89,8 +90,6 @@ void SetMemoryStreamPosition(s32 stream, s32 pos);
 s32 CreateMemStream(s32 buffer);
 void ResetMemStreamPosition(s32 stream);
 void DeleteMemStream(s32 stream);
-int ShouldFastForwardScriptPhysics(void);
-int UseScriptMovieTickRate(void);
 s64 __div2i(s64 a, s64 b);
 void SetCarSetupType(int car, s32 kind);
 void ResetWorldMorphs(void);

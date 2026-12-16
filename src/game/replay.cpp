@@ -3,6 +3,7 @@
 // movie tool. Names come from the "Replay:" / "replay:" strings; function names are guesses.
 // Replays re-run the physics (RestartPhysics) on the recorded input (playcar's Recorder).
 // Talks to: gameloop (caller), physics, playcar, world, cscript, blimpcam.
+#include "game/cscript.h"
 #include "game/csreplay.h"
 #include <stdio.h>
 #include "game/simplearray.h"
@@ -41,21 +42,12 @@
 extern "C" {
 void FlushDashDrawing(void);
 
-void StartRecordingOnTick(void);
 void ClearSoundPrimaryOnly(void);
 void SetPrimaryOnlyFlag(void);
 void UpdateWorld(void);
 void DrawWorld(int a, int b);
-int GetScriptMovieRange(f32* a, f32* b);
-int IsScriptMovieRunning(void);
 void FormatAndPrintText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
-int IsScriptRecording(void);
 void UpdateUIFrameTime(void);
-void SetScriptMovieStart(f32 t);
-void SetMovieEndFrame(f32 t);
-void CancelScriptMovie(void);
-void EndRecordingOnTick(void);
-void StartMovieRecording(const char* name);
 
 void QueueNextViewTarget(int unk);
 void QueuePrevViewTarget(int unk);

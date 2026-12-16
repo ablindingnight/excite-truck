@@ -6,6 +6,7 @@
 // cameras, dispatches on the camera modes, adds shake and rumble, writes pose and FOV into the state
 // packet and sets the sound listener.
 // Talks to: phystask (packet), camstate, camfov, physcam, namedcam, cscript, mixer.
+#include "game/cscript.h"
 #include "game/camstate.h"
 #include "game/amaster.h"
 #include "game/event.h"
@@ -66,7 +67,6 @@ extern ValMatrix gTracksideCamFrame;  // trackside camera frames
 extern ValMatrix gFixedCameraFrame;
 
 extern "C" {
-void FreeCameraScript(void);
 void PhysCameraEnd(void);
 void SetPrimaryCameraCycleRequest(int i, u8 b);
 int GetCameraModeFlags(int mode);
@@ -391,7 +391,6 @@ void AdjustCameraNearPlane(CamView* p) {
 void ClearNamedCamTransitions(void);
 void InitFixedCameraFrame(void);
 void UpdateIdealFollower(void);
-void InitializeScriptNodeVariables(void);
 void InitCamCycles(void);
 void ResetCameraHeightParameters(void);
 int HandleCameraZoomEvent(const void* event_data);
@@ -957,13 +956,11 @@ void UpdateChaseCameraShake(CamRec* c, int idx) {
 void AdvanceCameraCycle(CamRec* c);
 void UpdateChaseCameraUsingPreviousMode(int type, CamRec* c);
 int UpdateCrashOrbitCamera(CamRec* c, int idx);
-void InterpolateCameraAnimation(CamRec* c);
 void UpdateChaseCameraView(CamRec* c);
 void UpdateBlimpCamera(CamRec* c);
 void UpdateTvCameraMode(int type, CamRec* c);
 void camera_car(CamRec* c, int which);
 void CalculateNamedCameraBlend(CamRec* c, int idx);
-void PushScriptCamNode(CamRec* c);
 int IsPushShakeCamMode(int mode);
 void ApplyFreeCamPose(CamRec* c);
 void UpdateIdealLineCamera(CamRec* c);

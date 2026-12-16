@@ -1,6 +1,7 @@
 #ifndef GAME_CAMMGR_H
 #define GAME_CAMMGR_H
 // cammgr.cpp's functions that other files call, as it defines them. Names are guesses.
+#include "game/cscript.h"
 #include "game/common.h"
 
 typedef int (*CamGate)(s32 x, s32 y);
@@ -47,8 +48,6 @@ void UpdateCamMode(CamRec* c, u8* own, int idx);
 }
 #endif
 
-extern "C" void SetForceCameraMovie(u8 v);
 
-extern "C" void SetFreezeRequested(u8 v);
 
 #endif
