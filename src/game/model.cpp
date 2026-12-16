@@ -104,11 +104,6 @@ int TestPointVisibility(const ValVec3* center, u8* visible, f32* depth, f32 radi
 int TestSphereVisibility(const ValVec3* center, u8* visible, f32 radius);
 const ValVec3* GetLightDirection(void);
 s32 LoadTextureKind(const char* name, s32 kind);
-const char* GetTextureName(s32 id);
-int HasTextureZHint(s32 id);
-s32 GetTexturePriority(s32 id);
-s32 GetTexturePriority2(s32 id);
-void NoteTextureDrawSize(s32 id, f32 dist, f32 scale);
 void DrawSurfWithState(Surf* p);
 struct BoneCmd;
 struct BVec;

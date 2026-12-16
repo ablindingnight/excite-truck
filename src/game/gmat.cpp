@@ -29,7 +29,7 @@
 #include "game/safedelete.h"
 
 extern "C" {
-int HasTextureZHint(s32 tex);  // texture has alpha
+                      
 int IsCrystalMode(void);
 void* AllocFrameData(u32 size);  // frame allocation
 // BeginGroundMaterial accepts IsCrystalMode's word result; gndtex stores it in a byte.

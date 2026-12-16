@@ -26,6 +26,7 @@
 #include "game/plainvec.h"
 #include "game/mathutil.h"
 #include <math.h>
+#include "game/texture.h"
 
 
 extern "C" {
@@ -44,8 +45,6 @@ void ResetTextureCacheStats(void);
 void UpdateTextureCache(void);
 void SetTextureSizeScale(int w, f32 f);
 
-void BindTexture(s32);
-void ClearBoundTexture(void);
 void SetRenderTexture(int a);
 void SetGxLightDirection(const ValVec3* dir, f32 scale);
 int BeginShadowAlphaPass(int a);

@@ -42,7 +42,6 @@ ValVec3* GetLightDirection(void);
 void SetTextureName(s32 tex, const char* name);
 
 
-void EndRenderTarget(s32 rt);
 void SetGxAmbientMap(struct GXTex* tex);
 
 void SetBoundEnvMapTex(struct GXTex* tex);

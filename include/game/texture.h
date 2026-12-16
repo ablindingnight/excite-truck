@@ -39,4 +39,20 @@ extern "C" void SetTexturePriorities(s32 id, u8 priority, u8 priority2);
 
 extern "C" void SetTextureCacheEnabled(int on);
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+int GetTexturePriority(s32 id);
+int GetTexturePriority2(s32 id);
+int HasTextureZHint(s32 id);
+void NoteTextureDrawSize(s32 id, f32 dist, f32 scale);
+void BindTexture(s32 id);
+void ClearBoundTexture(void);
+void EndRenderTarget(s32 id);
+const char* GetTextureName(s32 id);
+#ifdef __cplusplus
+}
+#endif
+
 #endif
