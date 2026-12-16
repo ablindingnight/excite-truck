@@ -7,12 +7,11 @@
 #include "game/gamemode.h"
 #include "game/v2.h"
 #include "game/simplearray.h"
+#include "game/mathutil.h"
 #include <math.h>
 
 
 FixedSimpleArray<void*, 20> lbl_8042FD84;
-
-static inline f32 Len(f32 x, f32 y) { return sqrt(x * x + y * y); }
 
 extern "C" {
 
@@ -21,7 +20,7 @@ void FreeArenaBound(void* p) { MemFreeType1(p); }
 }  // extern "C"
 
 void NormalizeVector(V2* v) {
-    f32 inv = 1.0f / Len(v->x, v->y);
+    f32 inv = 1.0f / (f32)sqrt(Len2(v->x, v->y));
     v->x *= inv;
     v->y *= inv;
 }
