@@ -96,8 +96,8 @@ static const TypeList sTypes = {{
 }};
 
 extern "C" {
-void InitializeAnimationInstance(void* anim, void* stream, f32 t);
-void ReleaseAnimRes(void* stream);
+
+
 void FreeAnimationInstance(void* anim);
 }
 
@@ -140,8 +140,8 @@ struct TrackAnimObj {
         FreeAnimationInstance(anim);
     }
     ValMatrix frame;       // offset 0x0
-    void* anim;         // offset 0x30
-    void* streams[8];   // offset 0x34
+    AnimInst* anim;         // offset 0x30
+    AnimRes* streams[8];   // offset 0x34
     s32 count;          // offset 0x54
     u8 tag;             // offset 0x58
     u8 live;            // offset 0x59
@@ -359,12 +359,12 @@ void fn_80204050(void);
 void fn_80203FF8(void);
 void RegisterEventHandler(int (*cb)(ObjMsg*), int type);
 void EventUnInstallHandler(int (*cb)(ObjMsg*));
-void* CreateAnimationInstance(const char* model, int streaming, int c);
-void* LoadAnimationResource(const char* stream);
-void SetAnimationLoopMode(void* anim, int once);
-void LoadAnimationFrameData(void* anim, f32 dt);
-int IsAnimInstFinished(void* anim);
-void DrawAnimInst(void* anim, TrackAnimObj* a);
+
+
+
+
+
+
 int GetMaxStreamedAnims(void);
 void RegisterAnimObj(AnimObj* anim_obj);
 void BeginModelQueue(void);
@@ -1241,7 +1241,7 @@ void DrawTrackObjects(void) {
     }
     for (anim_obj = gTrackAnimObjects; anim_obj; anim_obj = anim_obj->next) {
         if (IsTrackObjDrawEnabled() && anim_obj->tag == gTrackObjectViewTags.view) {
-            DrawAnimInst(anim_obj->anim, anim_obj);
+            DrawAnimInst(anim_obj->anim, &anim_obj->frame);
         }
     }
 }

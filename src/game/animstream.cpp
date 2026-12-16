@@ -3,6 +3,7 @@
 // eight 16K buffers, played on a model's bone set by blending each bone between its last two keys.
 // Names are guesses apart from the strings.
 // Talks to: res (resources), boneset and model (applying the pose).
+#include "game/trackobj.h"
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -188,7 +189,7 @@ AnimRes* LoadAnimationResource(const char* name) {
 
 void ReleaseAnimRes(AnimRes* r) { ReleaseResource(r); }
 
-void SetAnimationLoopMode(AnimInst* a, u8 loop) { a->loop = loop; }
+void SetAnimationLoopMode(AnimInst* a, int loop) { a->loop = loop; }
 
 void InitializeAnimationInstance(AnimInst* a, AnimRes* r, f32 t) {
     a->res = r;
