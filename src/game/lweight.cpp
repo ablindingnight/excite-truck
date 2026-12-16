@@ -1,3 +1,4 @@
+#include "game/faninfo.h"
 #include "game/drtex.h"
 #include "game/gxtex.h"
 // Layer weights (0x802BB87C-0x802BC328): the six terrain material weight maps (matmap_b/g/r and

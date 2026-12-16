@@ -1,3 +1,4 @@
+#include "game/faninfo.h"
 #include "game/cammgr.h"
 // Terrain editor dashboard (0x802B5B18-0x802B8E50): the debug overlay ("tedash.val") for painting the
 // track's material and road-opacity maps with .tga brushes, browsing object layers and their densities
@@ -128,8 +129,8 @@ void TerrainExcavateBegin(V2* a, V2* b);
 void TerrainExcavateEnd(void);
 void TerrainExcavateCell(s32 v, f32 x, f32 z);
 int PickTerrainAtScreen(V3* out, int a, int b, void* cam, s32 x, s32 y);
-void ComputeFanCellMaterial(s16 x, s16 z, s16 size);
-int PaintLayerWeight(s32 x, s32 z, s32 layer, s32 a, f32 t);
+
+
 void DrawPlayerDashRows(int a);
 void FlushDashDrawing(void);
 void __register_global_object(void* obj, void* dtor, void* chain);

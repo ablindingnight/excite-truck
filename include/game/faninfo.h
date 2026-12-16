@@ -34,4 +34,8 @@ FanCell*GetFanCell(short x, short z, int size);
 }
 #endif
 
+extern "C" int PaintLayerWeight(short x, short z, int layer, u8 value, f32 strength);
+
+extern "C" void ComputeFanCellMaterial(short x, short z, int size);
+
 #endif
