@@ -561,23 +561,6 @@ static inline HermiteKey* FirstPingKey(HermitePathData* path, int count, int i, 
     return &keys[-i];
 }
 
-// Helper name/API unproven: write the complete Y rotation through its three rows.
-static inline void WriteYRotation(f32* dst, f32 angle) {
-    f32 c = cos(angle);
-    f32 s = sin(angle);
-    dst[0] = c;
-    dst[1] = 0.0f;
-    dst[2] = -s;
-    dst += 3;
-    dst[0] = 0.0f;
-    dst[1] = 1.0f;
-    dst[2] = 0.0f;
-    dst += 3;
-    dst[0] = s;
-    dst[1] = 0.0f;
-    dst[2] = c;
-}
-
 void HermiteDrone::UpdateReverse(f32 dt) {
     HermitePathData* path_data = PathData();
     HermiteKey* k = path_data->Ping(seg);
@@ -601,8 +584,8 @@ void HermiteDrone::UpdateReverse(f32 dt) {
         if (next >= path_data->count && next < path_data->count * 2) {
             Mtx33 m;
             Mtx33 r;
-            WriteQuaternionMatrix((f32*)&m, &q1);
-            WriteYRotation((f32*)&r, 3.1415927f);
+            WriteQuaternionMatrix(m, &q1);
+            r.SetRotY(3.1415927f);
             Mat3Mul(&m, &r, &m);
             MtxToQuat(m, &q1);
         }
