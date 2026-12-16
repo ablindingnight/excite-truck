@@ -104,12 +104,6 @@ struct PickupObjMan {
     void Reset(void);
     ~PickupObjMan(void);
     void BeginGroup(Bound* bound, int id);
-    void ResetGroups(void) {
-        int i;
-        for (i = 0; i < groups.count; i++) {
-            groups.data[i].done = 0;
-        }
-    }
     void EnableGroups(int id) {
         int i;
         for (i = 0; i < groups.count; i++) {
@@ -503,15 +497,19 @@ extern "C" {
 void FreePickupObjMan(void) { delete gPickupObjManager; }
 
 inline void PickupObjMan::Reset(void) {
+    int groupIndex;
     Pickup* pickup;
-    for (int i = 0; i < objs.count; i++) {
+    int i;
+    for (i = 0; i < objs.count; i++) {
         pickup = &objs.data[i];
         SnapToGroundWithHint(0, &pickup->pos);
         pickup->pos.y += pickup->type->yoff;
         pickup->pos.y += pickup->hover;
         pickup->taken = 0;
     }
-    ResetGroups();
+    for (groupIndex = 0; groupIndex < groups.count; groupIndex++) {
+        groups.data[groupIndex].done = 0;
+    }
 }
 
 void ResetPickups(void) {
