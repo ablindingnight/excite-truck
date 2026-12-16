@@ -4,6 +4,7 @@
 // The rider figure in the truck; its pose blends from the car's motion.
 // Talks to: boneset, joint, model, carmodel (owner).
 #include "game/common.h"
+#include "game/joint.h"
 #include "game/model.h"
 #include "game/log.h"
 #include "game/tadds.h"
@@ -23,7 +24,6 @@
 
 
 extern "C" {
-int FindJointMatrixByName(u8* skel, const char* name, ValMatrix** bone);
 void FreeJoint(u8* p);
 void ReleaseBoneSet(u8* p);
 }
@@ -46,7 +46,7 @@ ZeroPos gMissingHelperPos;
 
 extern "C" {
 
-f32* GetDriverHelperPos(u8* skel, const char* name) {
+f32* GetDriverHelperPos(int skel, const char* name) {
     ValMatrix* bone;
     if (!FindJointMatrixByName(skel, name, &bone)) {
         DebugPrint("drivmod: can't find helper %s in %s", name, gDriverModelName);
@@ -92,8 +92,7 @@ struct DriverModel {
 };
 
 extern "C" {
-int ModelHasJoint(u8* skel, const char* name);
-u8* CreateJoint(u8* skel, const char* name, int a);
+u8* CreateJoint(int skel, const char* name, int a);
 u8* CreateChildJoint(u8* node, const char* name, int a);
 u8* GetModelBoneSet(s32 model);
 void CopyBoneSet(u8* skel, DBone* out, int* n);
@@ -124,7 +123,7 @@ static inline void MidPoint(ValVec3* out, const ValVec3* a, const ValVec3* b) {
 static inline void LerpS(ValVec3* out, const ValVec3& a, const ValVec3& b, f32 t) {
     out->Set(Lerp(a.x, b.x, t), Lerp(a.y, b.y, t), Lerp(a.z, b.z, t));
 }
-DriverModel* CreateFullBodyDriverModel(const char* name, u8* skel, u8* opt) {
+DriverModel* CreateFullBodyDriverModel(const char* name, int skel, u8* opt) {
     gDriverModelName = name;
     if (!ModelHasJoint(skel, "butt")) {
         DebugPrint("drivmod: %s has no butt!", name);
@@ -233,7 +232,7 @@ DriverModel* CreateFullBodyDriverModel(const char* name, u8* skel, u8* opt) {
 
 // The upper-body driver (skeletons with a "neck" and no "butt"; others use CreateFullBodyDriverModel): shoulders, hands and the
 // points between them make the 7-point ragdoll.
-DriverModel* CreateDriverModel(const char* name, u8* skel, u8* opt) {
+DriverModel* CreateDriverModel(const char* name, int skel, u8* opt) {
     gDriverModelName = name;
     if (ModelHasJoint(skel, "butt")) {
         return CreateFullBodyDriverModel(name, skel, opt);

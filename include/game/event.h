@@ -3,19 +3,34 @@
 
 #include "game/common.h"
 
-// An event-table entry (eve.cpp; ring reaches the current one through GetRaceEventInfo for its .val node). Names are
-// guesses.
-struct Event {
-    s32 index;        // offset 0x0
+// The event registry in eve.cpp. The enabled flag follows the settings pointer.
+// The full entry is 0x28 bytes, including tail padding.
+struct EventInfo {
+    s32 id;           // offset 0x0
     s32 track;        // offset 0x4
     u32 type;         // offset 0x8
     s32 laps;         // offset 0xC
-    s32 drivers;      // offset 0x10
+    s32 drivers;      // offset 0x10: number of racers
     u32 terrain;      // offset 0x14
     s32 rounds;       // offset 0x18
     s32 purse;        // offset 0x1C
-    ValueNode* node;  // offset 0x20
+    ValueNode* node;  // offset 0x20: the event's settings
     u8 enabled;       // offset 0x24
+};
+
+// ParseTrack reads the track file name and the display title separately.
+struct Track {
+    s32 index;          // offset 0x0
+    s32 league;         // offset 0x4
+    char name[0x20];    // offset 0x8
+    char title[0x40];   // offset 0x28
+    s32 sort_major;     // offset 0x68
+    s32 sort_minor;     // offset 0x6C
+    s32 events;         // offset 0x70
+    s32 car_class;      // offset 0x74
+    f32 unk78;          // offset 0x78
+    ValueNode* chassis; // offset 0x7C
+    ValueNode* node;    // offset 0x80
 };
 
 #endif

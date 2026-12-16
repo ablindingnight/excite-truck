@@ -7,6 +7,8 @@
 #include <revolution/MTX/vec.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/mrender.h"
+#include "game/texture.h"
 #include "game/efxman.h"
 #include "game/trkefx.h"
 #include "game/world.h"
@@ -68,7 +70,7 @@ struct Fabric {
     s32 numSticks;    // offset 0x18
     Anchor* anchors;  // offset 0x1C
     s32 numAnchors;   // offset 0x20
-    void* tex;        // offset 0x24
+    s32 tex;        // offset 0x24
     f32 lod;          // offset 0x28
     s32 cols;         // offset 0x2C
     s32 rows;         // offset 0x30
@@ -160,12 +162,9 @@ public:
 
 extern "C" {
 int DecodeBase64String(u8* out, s32 size, const char* text);
-void* LoadTextureByName(const char* name, int a);
-void gxForgetTexture(void* tex);
 void GetWindVelocity(PVec* out);
 void GetWind(PVec* dir, f32* strength);
 f32 SwapTexLodBias(f32 lod);
-void BeginTexturedDrawWorld(void* tex);
 int BeginStripDraw(int n);
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int cont);
 void EndStripDraw(void);

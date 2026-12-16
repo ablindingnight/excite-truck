@@ -5,6 +5,7 @@
 #include <string.h>
 #include <stddef.h>
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/model.h"
 #include "game/mrender.h"
 #include "game/uiapi.h"
@@ -289,7 +290,6 @@ extern "C" {
 
 extern const u32 gColorDarkGray,gColorWhite;void DrawClippedImageV(ObservedClipPrefix*,void*,int,int,int,int);void DrawClippedImageH(ObservedClipPrefix*,void*,int,int,int,int);
 
-extern "C" {}
 typedef UIContext CircularPoseTypedNew;
 
 
@@ -414,7 +414,7 @@ struct MenuRowPrefix {void* handle;char rest[32];};
 struct MenuSelectionPrefix {char base[0x244];MenuRowPrefix* rows;unsigned char active;char pad249[3];int row,column;};
 extern "C" {
 
-void gxForgetTexture(int);int ResourceExists(const char*);MenuRecord* GetTableEntry(void*,int);
+int ResourceExists(const char*);MenuRecord* GetTableEntry(void*,int);
 }
 
 struct KeyDetect {char label[24];Binding* binding;};
@@ -559,10 +559,6 @@ public:
 };
 
 // Observed timed-image prefix: byte 0x264 is the fade direction, and 0x270 reverses angular motion.
-extern "C" {
-int LoadTextureByName(const char*,int);
-
-}
 
 extern "C" {
 extern unsigned char gControlButtonHackWarned;

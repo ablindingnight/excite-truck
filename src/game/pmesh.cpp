@@ -3,6 +3,8 @@
 // the endian swap/relocation on load and a back-face-culled wireframe debug draw. Names are guesses.
 // Talks to: res, sphcoll.
 #include "game/common.h"
+#include "game/shapes.h"
+#include "game/res.h"
 #include "game/mrender.h"
 #include "game/dbgdraw.h"
 #include "game/vecmul.h"
@@ -29,19 +31,6 @@ struct PTri {
     PVec3 edge[3];   // offset 0x18
 };
 
-struct PMesh {
-    PCell* cells;    // offset 0x0
-    s32 numCells;    // offset 0x4
-    PVec3* verts;    // offset 0x8
-    s32 numVerts;    // offset 0xC
-    PTri* tris;      // offset 0x10
-    s32 numTris;     // offset 0x14
-};
-
-extern "C" {
-void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
-void ReleaseResource(void* res);
-}
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
@@ -52,7 +41,7 @@ extern "C" {
 
 // Contact points of a sphere (pos, radius) with the mesh placed at xf (or untransformed). Writes up to
 // *count points to out and returns the number written in *count.
-void FindSphereMeshContacts(PMesh* mesh, const PVec3* pos, PVec3* out, int* count, const ValMatrix* mesh_frame, f32 radius) {
+void FindSphereMeshContacts(PMesh* mesh, const PVec3* pos, RVec3* out, int* count, const ValMatrix* mesh_frame, f32 radius) {
     PVec3 lp;
     if (mesh_frame) {
         lp.x = pos->x - mesh_frame->pos.x;
@@ -286,7 +275,7 @@ void SwapPMesh(PMesh* mesh) {
 
 PMesh* LoadPMesh(const char* name) {
     u32 ver = 1;
-    u8 swapped = 0;
+    bool swapped = 0;
     PMesh* m = (PMesh*)ResourceGet(name, 'PMsh', &ver, 0, 0, &swapped);
     if (swapped) {
         SwapPMesh(m);

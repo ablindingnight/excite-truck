@@ -1,34 +1,13 @@
 #ifndef GAME_GAMEDB_H
 #define GAME_GAMEDB_H
 // The game database records (events, tracks, unlockables, vehicles, drivers) and their getters (events and
-// tracks: pathcareer.cpp; vehicles and drivers: driver.cpp). One declaration for every unit (port ODR work,
+// tracks: eve.cpp; vehicles and drivers: driver.cpp). One declaration for every unit (port ODR work,
 // 2026-11-16); fields are the union of what the units read. Field names unproven.
 #include "game/common.h"
 
-// An event (also what FindTrackEvent returns: the track's i-th event record).
-struct EventInfo {
-    s32 id;           // offset 0x0
-    s32 track;        // offset 0x4
-    u32 type;         // offset 0x8
-    s32 laps;         // offset 0xC
-    s32 drivers;      // offset 0x10: number of racers
-    u32 terrain;      // offset 0x14
-    s32 rounds;       // offset 0x18
-    s32 purse;        // offset 0x1C
-    ValueNode* node;  // offset 0x20: the event's settings
-};
+#include "game/event.h"
 
-struct TrackInfo {
-    s32 index;         // offset 0x0
-    s32 league;        // offset 0x4
-    char name[0x20];   // offset 0x8: the track's file name (GetTrackFriendlyName/GetTrackEnviron key)
-    char title[0x40];  // offset 0x28
-    s32 sort_major;    // offset 0x68
-    s32 sort_minor;    // offset 0x6C
-    s32 events;        // offset 0x70: number of events on the track
-    u8 pad74[0x80 - 0x74];
-    ValueNode* node;   // offset 0x80: the track's settings
-};
+typedef Track TrackInfo;
 
 struct Unlockable {
     const char* type;  // offset 0x0

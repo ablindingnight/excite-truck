@@ -2,6 +2,8 @@
 // car icons ("caricona.art", "caricons0.tex", ...). Names are guesses apart from the strings.
 #include <string.h>
 #include "game/common.h"
+#include "game/texture.h"
+#include "game/uidraw.h"
 #include "game/vehchoice.h"
 #include "game/uiapi.h"
 #include "game/stats.h"
@@ -51,8 +53,6 @@ struct RecordLine {
 void* operator new(size_t n, const char* tag);
 void* operator new[](size_t n, const char* tag);
 void operator delete[](void* p);
-extern "C" u8* LoadTextureByName(const char* name, int flags);
-extern "C" void gxForgetTexture(u8* tex);
 
 struct CarIconTable;
 extern s32 gCarIconsRefCount;
@@ -241,8 +241,6 @@ void FindBestRecordLine(RecordLine* r, u32 type) {
 
 
 extern "C" {
-void CalculateScreenPosition(f32* x, f32* y, s32 lx, s32 ly);
-void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, u8* tex, f32 u0, f32 v0, f32 u1, f32 v1, u32 color);
 
 // The chosen car icon in a frame, the overlay tinted with the player's colour.
 void RecordIcon::Draw(void) {

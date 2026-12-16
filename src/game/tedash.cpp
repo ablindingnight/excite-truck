@@ -7,6 +7,8 @@
 #include "game/strcat.h"
 #include "game/common.h"
 #include "game/eventq.h"
+#include "game/layoutart.h"
+#include "game/pathset.h"
 #include "game/mrender.h"
 #include "game/uidraw.h"
 #include "game/simpletga.h"
@@ -94,12 +96,6 @@ struct Cooldown {
     f32 period;  // offset 0x4
 };
 
-class ObjSrc {
-public:
-    virtual ~ObjSrc(void);
-    virtual void* Get(int i);
-};
-
 struct DashCmd {
     const char* name;
     int (*pred)(const char* name);
@@ -123,7 +119,6 @@ s32 GetWaterLayer(void);
 void SetCurrentGroundSet(void*);  // GroundSet*
 s32 GetLayerCount(void* layers);
 const char* GetGMatLayerName(void* layers, s32 layer_index);
-ObjSrc* GetRacingLines(void);
 void WriteRacingLine(int fd, void* obj);
 int FindFirstFile(const char* pattern, char* name, int n);
 int FileFindNext(int h, char* name, int n);
@@ -135,7 +130,6 @@ f32 CalculateDashTextWidth(const char* text, f32 scale);
 f32 GetDashTextHeight(f32 scale);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
 void DrawGartElemBox(GartElem* elem, u32 color);
-void DrawTextElemDefault(TextElem* item);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 ILayout* LoadOverlayLayout(const char* name);
 void TerrainExcavateBegin(V2* a, V2* b);
@@ -145,7 +139,6 @@ int PickTerrainAtScreen(V3* out, int a, int b, void* cam, s32 x, s32 y);
 void ComputeFanCellMaterial(s16 x, s16 z, s16 size);
 int PaintLayerWeight(s32 x, s32 z, s32 layer, s32 a, f32 t);
 s32 SetFlyCamGate(void* fn);
-void SetupCameraProjection(f32 a, f32 b, f32 c);
 void DrawPlayerDashRows(int a);
 void FlushDashDrawing(void);
 void __register_global_object(void* obj, void* dtor, void* chain);
@@ -283,7 +276,7 @@ void NextTedashMode(const char* s) {
 void SaveRacingLines(int fd) {
     MemAllowWhenDisabled();
     for (int i = 0; i < 10; i++) {
-        void* obj = GetRacingLines()->Get(0);
+        void* obj = GetRacingLines()->GetRacingLine(0);
         if (!obj) {
             break;
         }

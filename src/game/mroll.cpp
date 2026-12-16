@@ -4,6 +4,8 @@
 // Roll call: MenuDoRollCall, CarPicker, ColorPick.
 // Talks to: carstats, driver, carclass, gart, gtext, interlude.
 #include "game/common.h"
+#include "game/gtext.h"
+#include "game/uidraw.h"
 #include "game/uiapi.h"
 #include "game/carclass.h"
 #include "game/rjoy.h"
@@ -44,8 +46,6 @@ public:
 
 extern "C" {
 int GetLastKeyChannel(void);
-void ReleaseGTextFont(u8* font);
-u8* gTextGetFont(const char* name);
 void __construct_array(void* p, void* ctor, void* dtor, u32 size, u32 n);
 }
 
@@ -763,8 +763,6 @@ void StatBarRefresh(StatBar* stat_bar) {
 
 extern "C" {
 
-void CalculateScreenPosition(f32* x, f32* y, s32 a, s32 b);
-void DrawColoredText(const char* text, u8* font, f32 x, f32 y, s32 color, int align, f32 size, f32 a, f32 b);
 
 // Draws the text for one car stat at its level ("UICar:STAT_%i_TEXT_%i").
 }  // extern "C"

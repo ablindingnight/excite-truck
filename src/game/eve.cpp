@@ -50,20 +50,6 @@ struct ModeInfo {
     u8 check_names;    // offset 0x11
 };
 
-struct Track {
-    s32 index;              // offset 0x0
-    s32 league;             // offset 0x4
-    char track[0x20];       // offset 0x8
-    char name[0x40];        // offset 0x28
-    s32 sort_major;         // offset 0x68
-    s32 sort_minor;         // offset 0x6C
-    s32 num_contests;       // offset 0x70
-    s32 car_class;          // offset 0x74
-    f32 unk78;              // offset 0x78
-    ValueNode* chassis;     // offset 0x7C
-    ValueNode* node;        // offset 0x80
-};
-
 struct MyoTrack {
     Track track;   // offset 0x0
     s32 num_contests;     // offset 0x84
@@ -101,7 +87,7 @@ s32 lbl_8055D51C;
 
 ValFiles gEveTables;
 Track gTrackTable[MAX_TRACKS];
-Event gEventTable[MAX_EVENTS];
+EventInfo gEventTable[MAX_EVENTS];
 MyoTrack gMakeYourOwnTracks[MAX_TRACKS];
 // Nothing uses it (its users were stripped); the linker keeps it because this unit addresses its .bss from the
 // section start. MAX_TRACKS entries of 0x8C bytes fill the room up to racing's .bss.
@@ -173,12 +159,12 @@ int GetNumEvents(void) {
     return gEventCount;
 }
 
-Event* GetEvent(int i) {
+EventInfo* GetEvent(int i) {
     return &gEventTable[i];
 }
 
 // Stripped from ET; only its strings remain.
-Event* FindReserveEvent(int track, int n) {
+EventInfo* FindReserveEvent(int track, int n) {
     int k = 0;
     int i;
 
@@ -194,7 +180,7 @@ Event* FindReserveEvent(int track, int n) {
     return NULL;
 }
 
-Event* FindTrackEvent(int track, int n) {
+EventInfo* FindTrackEvent(int track, int n) {
     int k = 0;
     int i;
 
@@ -254,7 +240,7 @@ void LoadEves(int mode) {
         for (i = 0; i < gLoadedEventCount; i++) {
             char buf[0x80];
             SafeSprintf(buf, sizeof(buf), "%s %s: %s contest has no name value", info->name,
-                        gTrackTable[gEventTable[i].track].track, GetEventTypeName(gEventTable[i].type));
+                        gTrackTable[gEventTable[i].track].name, GetEventTypeName(gEventTable[i].type));
         }
     }
     FixupMyoEves();
@@ -302,18 +288,18 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
         const char* key = "league";
         t->league = node->Has(key) ? node->GetEnum(key, leagues) : 0;
     }
-    SafeStrCopy(t->track, node->GetValue("track"), sizeof(t->track));
-    if (FindTrack(t->track) == -1) {
-        GamePanic("Eve(%s):  I don't know track '%s'", file, t->track);
+    SafeStrCopy(t->name, node->GetValue("track"), sizeof(t->name));
+    if (FindTrack(t->name) == -1) {
+        GamePanic("Eve(%s):  I don't know track '%s'", file, t->name);
     }
     t->sort_minor = 1;
     t->sort_major = 1;
-    strncpy(t->name, node->Has("name2") ? node->GetValue("name2") : node->GetValue("name"), sizeof(t->name));
-    t->name[sizeof(t->name) - 1] = '\0';
+    strncpy(t->title, node->Has("name2") ? node->GetValue("name2") : node->GetValue("name"), sizeof(t->title));
+    t->title[sizeof(t->title) - 1] = '\0';
     if (node->Has("car_class")) {
         t->car_class = GetCarClassIdByName(node->GetValue("car_class"));
         if (t->car_class == 6) {
-            GamePanic("Eve(%s): Invalid car_class name for eve %s", file, t->name);
+            GamePanic("Eve(%s): Invalid car_class name for eve %s", file, t->title);
         }
     } else {
         t->car_class = 1;
@@ -323,51 +309,51 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
     if (t->chassis != NULL) {
         for (i = 0; t->chassis->GetPair(i, &chassis, &value); i++) {
             if (FindCarClassByChassis(chassis) == 6) {
-                GamePanic("Eve: %s chassis allowed has invalid chassis %s", t->name, chassis);
+                GamePanic("Eve: %s chassis allowed has invalid chassis %s", t->title, chassis);
             }
         }
         if (i > MAX_CHASSIS_ALLOWED) {
-            GamePanic("Eve: %s has too many chassis allowed (%d requested, %d max)", t->name, i,
+            GamePanic("Eve: %s has too many chassis allowed (%d requested, %d max)", t->title, i,
                         MAX_CHASSIS_ALLOWED);
         }
     }
     t->node = node;
-    CheckNoField("event_type", node, t->name);
-    CheckNoField("laps", node, t->name);
-    CheckNoField("drivers", node, t->name);
-    CheckNoField("opt_terrain", node, t->name);
-    CheckNoField("max_cars", node, t->name);
-    CheckNoField("purse", node, t->name);
+    CheckNoField("event_type", node, t->title);
+    CheckNoField("laps", node, t->title);
+    CheckNoField("drivers", node, t->title);
+    CheckNoField("opt_terrain", node, t->title);
+    CheckNoField("max_cars", node, t->title);
+    CheckNoField("purse", node, t->title);
     if (node->Has("speed_factor") || node->Has("skill_range")) {
         if (!node->Has("speed_factor") || !node->Has("skill_range")) {
-            GamePanic("eve: Eve %s must have both speed_factor and skill_range or neither", t->name);
+            GamePanic("eve: Eve %s must have both speed_factor and skill_range or neither", t->title);
         }
     }
     terrain = node->GetInt("terrain_mask", 0);
     for (j = 0; (child = node->GetChildAt(j)) != NULL; j++) {
         if (strcasecmp(child->GetName(), "contest") == 0) {
-            Event* event;
+            EventInfo* event;
 
             if (gEventCount >= MAX_EVENTS) {
                 GamePanic("Eve: too many overall contests (%d), ask a programmer to increase", gEventCount);
             }
-            if (t->num_contests >= MAX_CONTESTS) {
-                GamePanic("Eve: %s has too many contests (%d), ask a programmer to increase", t->name,
-                            t->num_contests);
+            if (t->events >= MAX_CONTESTS) {
+                GamePanic("Eve: %s has too many contests (%d), ask a programmer to increase", t->title,
+                            t->events);
             }
             event = &gEventTable[gEventCount];
-            event->index = gEventCount;
+            event->id = gEventCount;
             event->track = t->index;
             event->enabled = 1;
             if (child->Has("event_type")) {
                 event->type = FindEventType(child->GetValue("event_type"));
                 if (event->type == 0) {
-                    GamePanic("Eve %s, contest %d has bad event_type", t->name, gEventCount + 1);
+                    GamePanic("Eve %s, contest %d has bad event_type", t->title, gEventCount + 1);
                 }
             } else {
-                GamePanic("Eve %s, contest %d has no event_type", t->name, gEventCount + 1);
+                GamePanic("Eve %s, contest %d has no event_type", t->title, gEventCount + 1);
             }
-            sprintf(title, "%s: %s", t->name, GetEventTypeDisplayName(event->type));
+            sprintf(title, "%s: %s", t->title, GetEventTypeDisplayName(event->type));
             event->laps = child->GetInt("laps", 0);
             event->drivers = child->GetInt("max_cars", MAX_CARS);
             if (event->drivers > MAX_CARS) {
@@ -400,11 +386,11 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
                             event->drivers, MAX_CARS);
             }
             gEventCount++;
-            t->num_contests++;
+            t->events++;
         }
     }
-    if (t->num_contests <= 0) {
-        GamePanic("Eve: eve %s has no contests!", t->name);
+    if (t->events <= 0) {
+        GamePanic("Eve: eve %s has no contests!", t->title);
     }
 }
 
@@ -476,7 +462,7 @@ const char* GetTrackDisplayName(int i) {
     if (i < 0) {
         return "Make Your Own";
     }
-    return GetTrack(i)->name;
+    return GetTrack(i)->title;
 }
 
 int CompareSortKeys(const void* a, const void* b) {
@@ -535,12 +521,12 @@ void FixupMyoEves(void) {
     {
         MyoTrack* t = gMakeYourOwnTracks;
         for (i = 0; i < gMakeYourOwnTrackCount; i++, t++) {
-            t->num_contests += t->track.num_contests;
-            t->track.num_contests = 0;
+            t->num_contests += t->track.events;
+            t->track.events = 0;
         }
     }
     for (i = 0; i < gEventCount; i++) {
-        Event* event = &gEventTable[i];
+        EventInfo* event = &gEventTable[i];
         for (j = 0; j < gMakeYourOwnTrackCount; j++) {
             if (event->track == gMakeYourOwnTracks[j].track.index) {
                 event->enabled = 0;

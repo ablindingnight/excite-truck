@@ -7,10 +7,12 @@
 // Talks to: deity, amaster, betarace, world, physics.
 #include <string.h>
 #include "game/common.h"
+#include "game/carinfo.h"
 #include "game/recordmgr.h"
 #include "game/physics.h"
 #include "game/moduletag.h"
 #include "game/cartypes.h"
+#include "game/raceopts.h"
 
 extern "C" {
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
@@ -18,10 +20,7 @@ int GetRacerCount(void);           // racer count
 s32 GetCarStartSlot(int i);          // racer id
 int GetTotalLaps(void);           // total laps
 void UpdateQualifyInfo(int, int, f32);
-int GetHumanPlayerCount(void);           // human count
-u8* GetCarInfo(int i);          // car info (first byte: still racing)
 void* GetLeagueIndex(void);
-int CarTypeIsReal(s32 type, void* car);
 int FillArenaResults(void* results);
 int InitializeDeitySnapshot(void* snapshot);
 void LockArenaResults(void);
@@ -149,7 +148,7 @@ struct RecordSetup {
     u8 pad0[0x20];
     RaceEntry e[8];  // offset 0x20
     s32 n;           // offset 0x3E0
-    u8 car[1];       // offset 0x3E4
+    RaceOpts opts;   // offset 0x3E4
 };
 
 struct Lap2 {
@@ -407,7 +406,7 @@ void BeginRaceResults(const RecordSetup* setup) {
     gRaceEntries.n = 0;
     for (i = 0; i < setup->n; i++) {
         s32 type = setup->e[i].type;
-        if (!CarTypeIsReal(type, (void*)setup->car)) {
+        if (!CarTypeIsReal(type, &setup->opts)) {
             break;
         }
         gRaceEntries.e[i].type = setup->e[i].type;
@@ -445,7 +444,7 @@ void EndRaceResults(void) {
 void MarkFinishedActiveResults(void) {
     for (int i = 0; i < gRaceEntries.n; i++) {
         RaceResult* r = &gRaceResults->r[i];
-        if (IsRaceResultFinished(r) && *GetCarInfo(i)) {
+        if (IsRaceResultFinished(r) && GetCarInfo(i)->active) {
             r->flags |= 2;
         }
     }

@@ -8,6 +8,7 @@
 #include "game/res.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/vidsetup.h"
 
 #include "game/tedash.h"
 #include "game/groundvis.h"
@@ -29,7 +30,6 @@ int IsCrystalMode(void);
 void* AllocFrameData(u32 size);  // frame allocation
 void ResetXLStrips(void);
 void AddStripToCellItems(void* ctx, void* batch);
-s32 SetFogEnabled(s32 mode);
 void BeginGroundMaterial(int);  // u8 prepass in gndtex.cpp: retail passes IsCrystalMode's int without truncating
 void EndGroundMaterial(void);
 s32 GetWeightTexture(int layer);

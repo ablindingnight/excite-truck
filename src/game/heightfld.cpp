@@ -7,6 +7,7 @@
 // Talks to: res, surftype; used by ground, physics and terrain drawing.
 #include <string.h>
 #include "game/common.h"
+#include "game/res.h"
 #include "game/heightfld.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -81,8 +82,6 @@ struct Deform {
 };
 
 extern "C" {
-void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
-int ReleaseResource(void* res);
 void WaitForAsyncResourceSet(const char* name);
 void LoadSurfaceTypes(void);
 void ResetSurfaceTypes(void);
@@ -435,7 +434,7 @@ void FixupGround(GroundHeader* g) {
 
 GroundHeader* LoadGroundHeader(void) {
     u32 ver = 0;
-    u8 swapped;
+    bool swapped;
     const char* name = "track.gnd";
     WaitForAsyncResourceSet(name);
     GroundHeader* g = (GroundHeader*)ResourceGet(name, 'Grnd', &ver, 0, 0, &swapped);

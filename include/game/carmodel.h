@@ -11,7 +11,7 @@ struct Racer;
 struct CarDef;
 struct Joint;
 struct CarDrawState;
-struct CarRes;
+struct CarLayout;
 struct AnimSlot;
 
 struct GaugePair {
@@ -85,7 +85,7 @@ public:
     Joint* wheelBone;       // offset 0x17C
     Joint* shiftLight;      // offset 0x180
     void* rider;            // offset 0x184
-    CarRes* res;            // offset 0x188
+    CarLayout* res;            // offset 0x188
     Gauge speedometer;      // offset 0x18C
     Gauge tachometer;       // offset 0x1E0
     Gauge oilPressure;      // offset 0x234
@@ -97,7 +97,7 @@ public:
     u32 GetColor(void) const { return color; }  // name unproven
     s32 color;              // offset 0x3EC
     struct XraySusp* xraySusp;  // offset 0x3F0
-    u8 drawWheel;           // offset 0x3F4
+    bool drawWheel;           // offset 0x3F4
     s32 curLod;             // offset 0x3F8
     s32 minLod;             // offset 0x3FC
     ShadowLod shadows[16];  // offset 0x400

@@ -38,7 +38,6 @@ ILayout* LoadOverlayLayout(const char* name);
 GameSound* CreateSound2D(const char* name, int flags);
 void DrawLayoutArtByName(ILayout* layout, const char* name, const char* set, int index);
 
-void DrawTextElemDefault(TextElem* item);
 int GetCurrentGradeThreshold(void);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);

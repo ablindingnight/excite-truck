@@ -9,6 +9,9 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/image.h"
+#include "game/res.h"
+#include "game/strfunc.h"
 #include "game/uiapi.h"
 #include "game/mixer.h"
 #include "game/file.h"
@@ -41,10 +44,6 @@ inline UIImage::~UIImage(void) {}
 #include "game/locstring.h"
 
 extern "C" s32 SetWindowStyle(s32, s32, s32);
-extern "C" void MakeTransitionName(const void *, s32, void *, s32);
-extern "C" s32 SafeSprintf(void *, s32, const char *, ...);
-extern "C" s32 GetStampFrameCount(s32);
-extern "C" s32 DrawStampFrame(s32, s32, s32, s32, s32);
 extern "C" void UIPlayVideo(const char*);
 
 extern "C" s32 GetActiveWidgetWindow(void);
@@ -88,8 +87,6 @@ public:
 
 extern "C" void MarkParentWidgetDirty(void*);
 extern "C" void* GetUIArrowImage(int, int);
-extern "C" void ReleaseLytFile(s32);
-extern "C" void FreeLytFile(s32);
 s32 StartsWithDollar(u8* text);
 // Name of the last layout UIBegin saw (first .data object of the unit).
 extern "C" char gLastLayoutName[100];
@@ -157,15 +154,12 @@ extern "C" int gUIStartMemory;
 extern "C" void WidgetWindowsEnd(void);
 extern "C" void UIStyleEnd(void);
 extern "C" void ReleaseMusicPlayer(void);
-extern "C" void ReleaseImage(void*);
 extern "C" void FreeUIText(void);
-extern "C" void ResourceSetForget(const char*);
 extern "C" void FreeBinkMemory(void);
 extern "C" void InitializeBinkAudioMemory(void);
 extern "C" void LoadResourceSetNow(const char*);
 extern "C" void InitializeMusicPlayer(void);
 extern "C" void LoadUiFont(void);
-extern "C" void* gxGetImage(const char*);
 extern "C" void InitUIStyles(void);
 extern "C" void InitWidgetWindows(void);
 
@@ -405,7 +399,6 @@ extern "C" void PollMappedDialog(void) {
 }
 
 extern "C" int ResourceExists(const char*);
-extern "C" s32 LoadStampWithVersionCheck(s32);
 extern "C" gxCanvas* gxCanvasGet(const char*);
 // Image/text reference handed to buttons ("StyleImage", "rimg", "timg").
 // The three image classes and UICustom declare their virtuals in retail's emission order (see the note at
@@ -429,12 +422,12 @@ public:
 // make_image's drawers (class names unproven): "stp" sprite tables and "cvs" canvases.
 class StpImage : public UIImage {
 public:
-    StpImage(s32 name) { value = LoadStampWithVersionCheck(name); }
+    StpImage(const char* name) { value = LoadStampWithVersionCheck(name); }
     virtual ~StpImage(void);
     virtual void DrawFrame(int x, int y, int frame);
     virtual void Rect(int x, int y, int* left, int* top, int* right, int* bottom);
     virtual int Frames(void);
-    s32 value;  // 0x4
+    gxStamp* value;  // 0x4
 };
 
 class CvsImage : public UIImage {
@@ -464,7 +457,7 @@ extern "C" UIImage* make_image(char *path, s32 arg1, s32 width, s32 height) {
     char *name = strrchr(path, 0x2e);
     static char canvasSuffix[] = "cvs";
     if (strcasecmp(name + 1, "stp") == 0) {
-        return new ("simg") StpImage((s32)path);
+        return new ("simg") StpImage(path);
     }
     if (strcasecmp(name + 1, canvasSuffix) == 0) {
         return new ("cimg") CvsImage(path, arg1);
@@ -494,8 +487,6 @@ extern "C" float IntBitsToFloat(s32 bits) {
     return value;
 }
 
-extern "C" void ReleaseLytFile(s32);
-extern "C" void FreeLytFile(s32);
 extern "C" void *FindMenuItemByName(void *entry, const char *name, s32 type) {
     char buf[0x100];
     if (*name == '#') {
@@ -512,50 +503,24 @@ extern "C" void *FindMenuItemByName(void *entry, const char *name, s32 type) {
 
 extern "C" s32 default_button_action(void) { return 0; }
 
-extern "C" void FreeMappedLayouts(const void *layout_map) {
-    s32 *p = (s32 *)layout_map;
-    s32 first = p[4];
-    if (first != 0) {
-        ReleaseLytFile(first);
-        p[4] = 0;
+extern "C" void FreeMappedLayouts(const UIMapping* map) {
+    if (map->back) {
+        ReleaseLytFile(map->back);
+        map->back = 0;
     }
-    u8 *name = *(u8 **)layout_map;
-    if (name != 0) {
-        if (StartsWithDollar(name) == 0) {
-            ReleaseLytFile(p[3]);
+    if (map->name) {
+        if (StartsWithDollar((u8*)map->name) == 0) {
+            ReleaseLytFile(map->layout);
         } else {
-            FreeLytFile(p[3]);
+            FreeLytFile(map->layout);
         }
-        p[3] = 0;
+        map->layout = 0;
     }
 }
 
 // Widget factory: builds the widget(s) for one parsed UI descriptor and adds them to the window.
 // Constructors live in widgets.cpp (plain functions returning the object); styles are looked up by name and kind
 // in the window's style table (FindMenuItemByName). Cross-checked against the PS2 Test Drive: Eve of Destruction twin.
-struct UIDesc {
-    u32 type;           // 0x00 widget kind (switch below)
-    int flags;          // 0x04
-    int x, y;           // 0x08
-    int kind;           // 0x10
-    int dx, dy;         // 0x14 size
-    float scale;        // 0x1C
-    char style[0x20];   // 0x20 style name
-    char name[0x48];    // 0x40 text / resource name ('#' = style reference)
-    int window;         // 0x88
-    int group;          // 0x8C
-    int field90, field94, field98;
-    u32 field9c;        // 0x9C
-    int fielda0;        // 0xA0
-    u8 rest[0x90];      // 0xA4 (descriptor stride 0x134)
-};
-struct UIStyle {
-    const char* name;
-    int kind;
-    void* value;        // 0x08
-    void* arg1;         // 0x0C
-    void* arg2;         // 0x10
-};
 struct UIWidgetView {
     u8 pad[0x240];
     void* style;        // 0x240
@@ -1172,30 +1137,9 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* desc, void* styles) {
     gUIWidgetGroup = (void*)-1;
 }
 
-// Layout + mapping a window is built from (UIDoMappedDialog and friends).
-struct UILayout {
-    u8 pad0[4];
-    char name[0x20];    // 0x04 layout / background image name
-    s8 hasBack;         // 0x24 also build back.lyt
-    s8 hasCamera;       // 0x25
-    u8 pad26[2];
-    char camera[0x3C];  // 0x28
-    UIDesc* descs;      // 0x64 widget descriptors, terminated by type 0
-};
-struct UIMapping {
-    const char* name;   // 0x00 layout name ('$' = built in)
-    UIStyle* styles;    // 0x04 style table, terminated by kind 0x7B
-    int field8;
-    mutable UILayout* layout;   // 0x0C cached foreground layout
-    mutable UILayout* back;     // 0x10 cached background layout
-};
 #include "game/window.h"
 
-extern "C" UILayout* LoadLayoutFile(const char*);
-extern "C" UILayout* BuildMenuLayout(const UIMapping*);
 extern "C" void ActivateNamedCamera(const char*, int);
-extern "C" int GetImageWidth(void*);
-extern "C" int GetImageHeight(void*);
 extern "C" Window* CreateWidgetWindow(const char*, int, int, int, int, int);
 extern "C" const char* gLastMappedLayoutName;
 extern "C" int gScreenWidth;
@@ -1341,7 +1285,8 @@ extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
     fn_802D08C4(1);
     int mem = GetHeapUsedBytes(0);
     Window* win;
-    OpenMappedWindow(&win, (const UIMapping*)desc, x, y, modal, 0);
+    const UIMapping* map = (const UIMapping*)desc;
+    OpenMappedWindow(&win, map, x, y, modal, 0);
     ResetEventQueue();
     ClearKeyQueue();
     s32 (*poll)(s32*) = gUIDialogPoll;
@@ -1357,7 +1302,7 @@ extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
     fn_80236950();
     DeleteUnmanagedWindow(win);
     gUIDialogPoll = poll;
-    FreeMappedLayouts(desc);
+    FreeMappedLayouts(map);
     int now = GetHeapUsedBytes(0);
     if (now != mem) {
         DebugPrint("UIDoMappedDialog overlap %s, %d != %d", desc->layout, now, mem);
@@ -1383,12 +1328,12 @@ extern "C" void UIPlayVideo(const char* movie) {
     }
 }
 
-extern "C" void MakeTransitionName(const void *directory, s32 filename, void *dest, s32 capacity) {
+extern "C" void MakeTransitionName(const char *directory, s32 filename, char *dest, s32 capacity) {
     s32 end = (s32)strrchr((const char *)filename, 0x2e);
     if (end == 0) {
         end = (s32)((const char *)filename + strlen((const char *)filename));
     }
-    SafeSprintf(dest, capacity, "%s\\%.*s", (s32)directory, end - filename, (const char *)filename);
+    SafeSprintf(dest, capacity, "%s\\%.*s", directory, end - filename, (const char *)filename);
 }
 
 extern "C" void UIPlayTransitionIn(s32 filename) {
@@ -1397,7 +1342,6 @@ extern "C" void UIPlayTransitionIn(s32 filename) {
     UIPlayVideo(transition_name);
 }
 extern "C" s32 SetWindowStyle(s32, s32, s32);
-extern "C" void MakeTransitionName(const void*, s32, void*, s32);
 extern "C" void UIPlayTransitionOut(s32 filename) {
     char transition_name[0x64];
     MakeTransitionName("transout", filename, transition_name, 0x64);
@@ -1678,26 +1622,19 @@ inline int UIImageRef::Frames(void) {
     return 4;
 }
 
-extern "C" void FreeStamp(void*);
 inline StpImage::~StpImage(void) {
-    FreeStamp((void*)value);
+    FreeStamp(value);
 }
 
-extern "C" s32 SafeSprintf(void *, s32, const char *, ...);
-extern "C" s32 GetStampFrameCount(s32);
-extern "C" s32 DrawStampFrame(s32, s32, s32, s32, s32);
 inline void StpImage::DrawFrame(int x, int y, int frame) {
     s32 rem = frame % GetStampFrameCount(value);
     DrawStampFrame(value, x, y, rem, 0);
 }
 
-extern "C" void GetStampOffset(int, int *, int *);
-extern "C" int GetStampWidth(int);
-extern "C" int GetStampHeight(int);
 // Screen rectangle of an image drawn at (x, y), allowing for the image's origin.
 inline void StpImage::Rect(int x, int y, int* left, int* top, int* right, int* bottom) {
-    int ox = 0;
-    int oy = 0;
+    s32 ox = 0;
+    s32 oy = 0;
     GetStampOffset(value, &ox, &oy);
     *left = x - ox;
     *top = y - oy;
@@ -1710,9 +1647,6 @@ inline int StpImage::Frames(void) {
 }
 
 extern "C" void DrawCanvasRegion(gxCanvas*, int, int);
-extern "C" void GetStampOffset(int, int *, int *);
-extern "C" int GetStampWidth(int);
-extern "C" int GetStampHeight(int);
 extern "C" void ReleaseCanvas(gxCanvas*);
 inline CvsImage::~CvsImage(void) {
     if (value != 0) ReleaseCanvas(value);

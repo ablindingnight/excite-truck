@@ -12,6 +12,7 @@
 #include <math.h>
 #include "game/simplearray.h"
 #include "game/common.h"
+#include "game/layoutart.h"
 #include "game/modelinfo.h"
 #include "game/mrender.h"
 #include "game/replay.h"
@@ -1428,8 +1429,6 @@ void SpawnFireAt(ZoneVec3* pos);
 }  // extern "C"
 extern "C" {
 void ScaleArtElemAroundCenter(ArtElem* art_elem, f32 scale);
-void DrawArtElem(ArtElem* art, u32 color, s32 tex);
-void DrawTextElemDefault(TextElem* item);
 void DrawBlendedTextElement(TextElem* orig, TextElem* item, const char* fmt, f32 alpha, ...);
 void DrawLerpedArtElem(ArtElem* from, ArtElem* to, int c0, int c1, s32 tex, f32 alpha);
 void DrawFormattedString(u32 color, int size, const char* text, f32 scale, f32 x, f32 y, ...);

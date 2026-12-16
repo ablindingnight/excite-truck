@@ -5,6 +5,7 @@
 // Talks to: amaster and betarace (scoring), awards, tutorial, sound, locale.
 #include <string.h>
 #include "game/common.h"
+#include "game/ground.h"
 #include "game/replay.h"
 #include "game/csreplay.h"
 #include "game/tutorial.h"
@@ -1005,7 +1006,6 @@ RaceCarRec* GetRaceCarRec(int id);
 void OnAiCarThrown(int car);
 int ActSeqIsRunning(s32 handle);
 int ActSeqFindHandle(s32 handle, const int* ids, int n);
-void ResetGroundHint(void* q);
 f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z);
 int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 min_height, int capacity);
 }  // extern "C"
@@ -1472,7 +1472,7 @@ inline void ThrowTracker::RateTarget(int i, int alive) {
                 break;
             case 3:
                 if (!air) {
-                    u8 q[8];
+                    s16 q[4];
                     int at[7];
                     targets[i].state = 2;
                     ResetGroundHint(q);

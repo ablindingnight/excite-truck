@@ -15,6 +15,7 @@
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include <revolution/GX/GXAttr.h>
+#include <revolution/GX/GXFrameBuf.h>
 #include <revolution/GX/GXLight.h>
 #include <revolution/GX/GXPixel.h>
 #include <revolution/GX/GXTev.h>
@@ -29,7 +30,7 @@ void UpdateWpadSettings(void);
 void UpdateRumbleAllowed(void);
 void SpuResetRemoteVolumes(void);
 void WPADControlMotor(s32 chan, u32 cmd);
-void* GetGxRenderMode(void);  // render mode
+GXRenderModeObj* GetGxRenderMode(void);  // render mode
 void BeginGxFrame(void);
 void ClearGxScreen(u32 color, int a);
 struct ColVtx;
@@ -78,12 +79,6 @@ struct HBMController {
     f32 x;           // offset 0x4
     f32 y;           // offset 0x8
     u32 devType;     // offset 0xC
-};
-
-struct RenderMode {
-    u32 tvMode;      // offset 0x0
-    u16 fbWidth;     // offset 0x4
-    u16 efbHeight;   // offset 0x6
 };
 
 static u8* gHomeMenuSoundHeap;    // sound heap
@@ -284,7 +279,7 @@ void DrawHomeMenu(void) {
     GXSetVtxAttrFmt((GXVtxFmt)4, (GXAttr)11, (GXCompCnt)0, (GXCompType)1, 0);
     GXSetVtxDesc((GXAttr)9, (GXAttrType)1);
     GXSetVtxDesc((GXAttr)11, (GXAttrType)1);
-    RenderMode* rm = (RenderMode*)GetGxRenderMode();
+    GXRenderModeObj* rm = GetGxRenderMode();
     GXSetViewport(0.0f, 0.0f, rm->fbWidth, rm->efbHeight, 0.0f, 1.0f);
     GXSetScissor(0, 0, rm->fbWidth, rm->efbHeight);
     GXSetNumChans(1);

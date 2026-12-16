@@ -6,6 +6,8 @@
 // Main function: MenuDoChallengeMode (map, unlock messages, vehicle choice, launching the event).
 // Talks to: eve, driver, ident, recscreen, gtext, gart, uidraw.
 #include "game/common.h"
+#include "game/gtext.h"
+#include "game/uidraw.h"
 #include "game/gamelistener.h"
 #include "game/eventpath.h"
 #include "game/uiapi.h"
@@ -41,7 +43,6 @@
 extern "C" {
 void UpdateUIPulse(int a);
 void ShowEventRecordsMenu(int event, int difficulty);
-void ReleaseGTextFont(u8* font);
 }
 
 void operator delete(void* p);
@@ -118,7 +119,6 @@ public:
 };
 
 class ChalLevel;
-extern "C" u8* gTextGetFont(const char* name);
 
 namespace {
 
@@ -174,7 +174,7 @@ public:
     u8 open;    // offset 0x1D
     u8 pulse_pending;     // offset 0x1E
     gArtSet* art;    // offset 0x20
-    u8* font;   // offset 0x24
+    GTextFont* font;   // offset 0x24
 };
 
 /* Class name unproven */
@@ -223,7 +223,7 @@ public:
     u8 pulse_pending;         // offset 0x1F
     s32 index;      // offset 0x20
     gArtSet* art;        // offset 0x24
-    u8* font;       // offset 0x28
+    GTextFont* font;       // offset 0x28
 };
 
 }  // namespace
@@ -260,7 +260,6 @@ extern ChalPath* gChallengePath;
 }
 
 extern "C" {
-u8* gTextGetFont(const char* name);
 GameSound* CreateSound2D(const char* name, int flags);
 }
 
@@ -736,9 +735,7 @@ void EventNode::Update(void) {
 
 
 extern "C" {
-void CalculateScreenPosition(f32* x, f32* y, s32 lx, s32 ly);
 void GetUIPulseGlow(u8* alpha, f32* grow, u32* color, int a);
-void DrawColoredText(const char* text, u8* font, f32 x, f32 y, u32 color, int align, f32 scale, f32 z, f32 xs);
 
 #define EV ((ChalEvent*)ev)
 

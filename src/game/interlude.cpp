@@ -12,12 +12,14 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/league.h"
 #include "game/interlude.h"
 #include "game/race.h"
 #include "game/aiwidth.h"
 #include "game/phystask.h"
 #include "game/physics.h"
 #include "game/raceopts.h"
+#include "game/cartypes.h"
 #include "game/file.h"
 #include "game/mem.h"
 #include "game/res.h"
@@ -931,11 +933,6 @@ f32 CalculateCatchupAcceleration(IMotion* m);
 }
 
 
-struct RaceLen {
-    u8 pad0[4];
-    f32 len;  // offset 0x4
-};
-
 extern "C" {
 int CountLoadingTerChunks(void);
 void PhobPrint(const char* fmt, ...);
@@ -943,9 +940,7 @@ s32 GetPhysMessageSerial(void);
 void PhysicsFadeOutResume(void);
 void SpuPlayBankSpeech(u32 sample, int a);
 void PlayInterludeSong(u32 sample);
-int CarTypeIsReal(int type, RaceOpts* car);
 void InitCarStart(Respawn* respawn, int car, s32 mode);
-RaceLen* GetLeague(int i);
 void PlaceCarAtLineOffset(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);
 void ResetTrailer(int car);
 }
@@ -1118,7 +1113,7 @@ void debug_event(void) {
                         InitCarStart(&pose, i, car->car_type);
                         place = pose;
                     } else if (GetPhysicsRaceOpts()->type & 0x100) {
-                        f32 spacing = 0.61f + (GetLeague(-1)->len + GetAiCarHalfLength());
+                        f32 spacing = 0.61f + (GetLeague(-1)->carLen + GetAiCarHalfLength());
                         PlaceCarAtLineOffset(pl, GetDeityCar(i)->Follower(), 0.0f, off.y + -spacing * (f32)k);
                     } else {
                         ValMatrix f;

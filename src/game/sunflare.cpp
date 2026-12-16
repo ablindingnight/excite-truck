@@ -2,6 +2,7 @@
 // sprites strung along a rod through the screen centre, shown only on clear days. Names are guesses.
 // Talks to: weather, trkefx, mrender, texture, gx, sky.
 #include "game/common.h"
+#include "game/vidsetup.h"
 #include "game/random.h"
 #include "game/trkefx.h"
 #include "game/mrender.h"
@@ -46,7 +47,6 @@ struct FlareSet {
 
 extern "C" {
 f32 GetSkyParallaxScale(void);
-int SetFogEnabled(int on);
 void TransformWorldToScreen(const RVec3* world_point, RVec3* out);
 int IsScreenPointVisible(const RVec3* screen_point, f32 margin);
 VisTest* AllocateVisibilityTest(void* tex, f32 scale);

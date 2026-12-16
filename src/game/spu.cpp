@@ -10,6 +10,7 @@
 // This is the game's Spu sound layer. It was C++ (it uses delete[], and bool results are stored unmasked), so it is
 // compiled as C++ with C names until the unit is renamed.
 #include "game/common.h"
+#include "game/res.h"
 #include "game/mem.h"
 #include "game/discerr.h"
 #include "game/homebtn.h"
@@ -197,9 +198,7 @@ extern void ForEachResourceInSet(void (*)(void), int, const char *name);
 extern void LoadSpuPackageSample(char *name);
 extern int LoadSpuSampleToCache(char *name);
 extern int gSpuActiveVoiceCount;
-extern void ReleaseResource(void *res);
 void ReleaseSpuSample(void *sample);
-extern void ResourceSetForget(void *);
 extern void DCFlushRange(void *, unsigned int);
 extern void DCInvalidateRange(void *, unsigned int);
 extern "C++" void operator delete[](void* p);
@@ -221,8 +220,7 @@ extern int OSRestoreInterrupts(int);
 
 // Copies at most n - 1 characters of src to dst and terminates it.
 
-extern void *ResourceGet(const char *name, unsigned int type, unsigned int *version, unsigned int *size,
-                         unsigned char *first, unsigned char *swapped);
+
 
 // NOTE (legitimate source: invented name and body, linker-stripped in retail) (unproven names and bodies): retail keeps the messages of linker-stripped ARAM allocator functions
 // at the start of this unit's .data; a never-called global helper (the linker strips it, as in retail) creates them at this point.
@@ -236,9 +234,9 @@ void SpuAramMessages(int i, char *name, int size, unsigned int base, unsigned in
 // Looks up the SFX0 resource `name` (version 3); the first time a byte-swapped copy is seen its header and
 // 16-bit PCM data are swapped, its data offset becomes a pointer and the data is flushed for the DSP.
 SpuSampleRes *SpuGetSampleResource(char *name) {
-    unsigned int version;
-    unsigned char first;
-    unsigned char swapped;
+    u32 version;
+    bool first;
+    bool swapped;
     SpuSampleRes *res;
     unsigned short *p;
 

@@ -9,6 +9,7 @@
 // (fabric, drone) build on. Talks to: graf (creates them), mrender, mlist, model, sunflare, texture.
 #include "game/matrixutil.h"
 #include "game/common.h"
+#include "game/weather.h"
 #include "game/model.h"
 #include "game/mrender.h"
 #include "game/tscale.h"
@@ -65,6 +66,7 @@ struct Rot {
     f32 speed;     // offset 0x14
 };
 
+namespace {
 class RotList : public TrackInst {
 public:
     RotList(void);
@@ -126,6 +128,7 @@ public:
     u8* data;  // offset 0x4
     s32 id;    // offset 0x8
 };
+}  // namespace
 
 class GenericTMH : public TrackMod {
 public:
@@ -348,7 +351,6 @@ public:
 void Mat3RotY(Mat3* m, f32 a);
 void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b);
 extern "C" {
-s32* GetWeatherDef(void);
 void SetSunColor(u32 color);
 void SetRenderLightDirection(TVec* dir);
 void SetSunFlareDirection(f32* dir);
@@ -631,7 +633,7 @@ inline void SunTMH::Apply(void) {
     f32 ny;
     f32 h;
     Default();
-    if (*GetWeatherDef() == 1) {
+    if (GetWeatherDef()->precip == 1) {
         color = 0x75889B;
         dir[0] = 0.0f;
         dir[1] = 100.0f;
@@ -679,7 +681,7 @@ inline void AmbientColorTMH::Init(TObj* track_obj) {
 }
 
 inline void AmbientColorTMH::Apply(void) {
-    if (*GetWeatherDef() == 1) {
+    if (GetWeatherDef()->precip == 1) {
         SetRenderAmbientColor(0xFF646464);
     } else {
         SetRenderAmbientColor(0xFF909090);
@@ -1044,22 +1046,13 @@ inline void FacingTestInst::Update(void* ctx) {
 }
 
 
-static inline Rot* AllocateRotatorTable(const char* tag = "rotator tab") {
-    return new (tag) Rot[16];
-}
-
 inline RotList::RotList(void) {
-    rots = AllocateRotatorTable();
+    rots = new ("rotator tab") Rot[16];
     count = 0;
-}
-
-/* Helper name unproven */
-static inline void ReportRotatorLimit(void) {
-    GamePanic("trackmod: exceeded rotator limit");
 }
 
 inline void RotList::Check(void) {
     if (count >= 16) {
-        ReportRotatorLimit();
+        GamePanic("trackmod: exceeded rotator limit");
     }
 }

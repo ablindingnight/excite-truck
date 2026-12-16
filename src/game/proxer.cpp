@@ -5,6 +5,7 @@
 // Talks to: phystask, idealline, league; used by aicar and aidriver.
 #include <string.h>
 #include "game/common.h"
+#include "game/league.h"
 #include "game/mem.h"
 #include "game/idealline.h"
 #include "game/moduletag.h"
@@ -32,12 +33,6 @@ struct ProxBody {
     V3 pos;  // offset 0x24
 };
 
-struct TuneParams {
-    u8 pad0[4];
-    f32 gap;  // offset 0x4
-};
-
-extern "C" TuneParams* GetLeague(int i);
 
 struct IdealPointP {
     u8 pad0[0x14];
@@ -255,7 +250,7 @@ int DoCarsOverlap(int i, int j) {
 /* Helper name unproven */
 void Proxer::Process(void) {
     f32 d;
-    f32 gap = GetLeague(-1)->gap;
+    f32 gap = GetLeague(-1)->carLen;
     int k;
     int n;
     GetLeague(-1);

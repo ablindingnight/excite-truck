@@ -8,6 +8,9 @@
 #include <stdio.h>
 #include "game/mat3_inl.h"
 #include "game/common.h"
+#include "game/carbody.h"
+#include "game/carinfo.h"
+#include "game/vidsetup.h"
 #include "game/mrender.h"
 #include "game/gndtex.h"
 #include "game/res.h"
@@ -45,8 +48,7 @@ struct TexMtx {
 };
 
 extern "C" {
-void* GetViewCar(int view);
-u8* GetCarInfo(void* cam);
+int GetViewCar(int view);
 f32 GetWorldFrameTime(void);
 f32 GetWorldTime(void);
 int GetWorldNumPlayers(void);
@@ -55,7 +57,6 @@ int GetViewCount(void);
 void EnableTextureMatrix(void);
 void DisableTextureMatrix(void);
 void LoadTextureMatrix(int slot, const TexMtx* m);
-int SetFogEnabled(int mode);
 s32 CreateRenderTargetTexture(int w, int h, int unused, int flags);
 void SkyDraw(void);
 void RenderFarTreeBatch(f32 dist);
@@ -246,8 +247,8 @@ void LoadWaterGraphicsSettings(void) {
 }
 
 f32 GetWaterSpeedScale(void) {
-    u8* c = GetCarInfo(GetViewCar(-1));
-    f32 h = *(f32*)(*(u8**)(c + 8) + 0x64);
+    CarInfo* c = GetCarInfo(GetViewCar(-1));
+    f32 h = c->draw->speed;
     return LerpRange(Mph(50.0f), Mph(150.0f), 0.7f, 2.0f, h);
 }
 

@@ -3,6 +3,8 @@
 // Assets: uifnt_o.gtx, mapgems.art.
 // Talks to: gtext, gart, mrender, carreg, dashhelper.
 #include "game/common.h"
+#include "game/carbody.h"
+#include "game/carinfo.h"
 #include "game/gtext.h"
 #include "game/csreplay.h"
 #include "game/interlude.h"
@@ -17,24 +19,6 @@
 #include "macros.h"
 #include "game/eventtype.h"
 
-struct TagObj {
-    u8 pad0[0x24];
-    ValVec3 pos;  // offset 0x24
-    u8 pad30[0x6E - 0x30];
-    u16 flags;  // offset 0x6E
-};
-
-struct TagCar {
-    u8 pad0[0x8];
-    TagObj* obj;  // offset 0x8
-    u8 padC[0x10 - 0xC];
-    s32 place;  // offset 0x10
-    u8 pad14[0x30 - 0x14];
-    s32 hidden;  // offset 0x30
-    u8 pad34[0xAC - 0x34];
-    s32 regId;  // offset 0xAC
-};
-
 struct TagReg {
     u8 pad0[0xE8];
     s32 regId;  // offset 0xE8
@@ -46,8 +30,6 @@ struct TagSlot {
 };
 
 extern "C" {
-TagCar* GetCarInfo(int car);
-int GetHumanPlayerCount(void);
 void TransformWorldToScreen(const ValVec3* p, ValVec3* out);
 int IsScreenPointVisible(ValVec3* p, f32 margin);
 ValMatrix* GetCameraPose(int view);
@@ -89,8 +71,8 @@ void DrawCarTags(void) {
 }
 
 void DrawCarGemIcon(int car, int gem, f32 t) {
-    TagObj* car_obj = GetCarInfo(car)->obj;
-    ValVec3 position = car_obj->pos;
+    CarDrawState* car_obj = GetCarInfo(car)->draw;
+    ValVec3 position = car_obj->pose.pos;
     ValVec3 scr;
     u32 color;
     f32 size;
@@ -105,11 +87,11 @@ void DrawCarGemIcon(int car, int gem, f32 t) {
 
 int CompareCameraDistances(const void* pa, const void* pb) {
     ValMatrix* cam = GetCameraPose(GetCurrentViewIndex());
-    ValVec3 p = GetCarInfo(*(const int*)pa)->obj->pos;
+    ValVec3 p = GetCarInfo(*(const int*)pa)->draw->pose.pos;
     f32 da;
     p.y += 2.0f;
     da = PSVECSquareDistance(&p, &cam->pos);
-    p = GetCarInfo(*(const int*)pb)->obj->pos;
+    p = GetCarInfo(*(const int*)pb)->draw->pose.pos;
     p.y += 2.0f;
     if (da > PSVECSquareDistance(&p, &cam->pos)) {
         return -1;
@@ -138,22 +120,22 @@ void DrawCarPlaceTags(void) {
     int j;
     for (j = 0, q = order; j < GetHumanPlayerCount(); q++, j++) {
         car = *q;
-        TagCar* car_info;
-        TagObj* car_obj;
+        CarInfo* car_info;
+        CarDrawState* car_obj;
         f32 distance_sq;
         if (car == GetViewCar(-1)) {
             continue;
         }
         car_info = GetCarInfo(car);
-        car_obj = car_info->obj;
+        car_obj = car_info->draw;
         if (car_obj->flags & 0x40) {
             continue;
         }
-        if (car_info->hidden) {
+        if (car_info->params.state) {
             continue;
         }
         {
-            ValVec3 p = car_obj->pos;
+            ValVec3 p = car_obj->pose.pos;
             ValVec3 scr;
             p.y += lift;
             TransformWorldToScreen(&p, &scr);
@@ -162,15 +144,15 @@ void DrawCarPlaceTags(void) {
                 char buf[8];
                 u32 color = AlphaRGB(LerpRange(nearDist, farDist, 1.0f, 0.0f, distance_sq), 0xFFFFFF);
                 DrawOutlinedTextF(gCarTagFont, color, 0x44, "%s", scr.x, scr.y, 0.0f, 0.42000002f, 1.0f,
-                            FormatIntegerWithSuffix(car_info->place, buf));
+                            FormatIntegerWithSuffix(car_info->params.pos, buf));
             }
         }
         if (AreRivalsEnabled()) {
             f32 b = LerpRange(farDist, 3.0f * farDist, 1.0f, 0.0f, distance_sq);
             s32 id;
             s32 me;
-            id = car_info->regId;
-            me = GetCarInfo(GetViewCar(-1))->regId;
+            id = car_info->setup.driver;
+            me = GetCarInfo(GetViewCar(-1))->setup.driver;
             if (IsRegUserActive(FindCarRegEntry(me))) {
                 if (id == GetRegUserSlot(FindCarRegEntry(me))) {
                     DrawCarGemIcon(car, 3, b);

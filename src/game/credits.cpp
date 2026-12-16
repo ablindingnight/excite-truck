@@ -5,6 +5,7 @@
 #include <string.h>
 #include "game/simplearray.h"
 #include "game/common.h"
+#include "game/uidraw.h"
 #include "game/credits.h"
 #include "game/uiapi.h"
 #include "game/random.h"
@@ -282,7 +283,6 @@ u32 GetUIStyleFlags(void*);
 void DrawStyledLabel(void*,f32,f32,f32,f32,f32,f32,const char*,int,int);
 void SpawnCreditsFire(f32,f32);
 
-void CalculateScreenPosition(f32*,f32*,int,int);
 
 }
 inline void CreditFontGroupFields::Spawn(const ValPoint& position) {CreditFontGroupFields* self=this;

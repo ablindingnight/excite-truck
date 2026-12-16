@@ -5,6 +5,7 @@
 // Talks to: texture, drsurf, bonemgr, mrender, gx, res; used by nearly every drawn object.
 #include <string.h>
 #include "game/common.h"
+#include "game/res.h"
 #include "game/model.h"
 #include "game/mrender.h"
 #include "game/gx.h"
@@ -126,7 +127,6 @@ struct ItemPool {
 };
 
 extern "C" {
-void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
 int ReleaseResourceWithCallback(void* res, void (*cb)(void*, void*), void* user);
 const char* GetResourceName(void* res);
 int ResourceExists(const char* name);
@@ -697,9 +697,9 @@ void mrModelFixup(ModelInfo* info, const char* name) {
 }
 
 ModelInfo* LoadModelInfo(const char* name) {
-    u8 swapped;
-    u8 first;
-    u32 size;
+    bool swapped;
+    bool first;
+    s32 size;
     u32 ver;
     ModelInfo* m = (ModelInfo*)ResourceGet(name, 'MODL', &ver, &size, &first, &swapped);
     if (m) {

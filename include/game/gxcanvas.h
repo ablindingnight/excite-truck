@@ -15,4 +15,16 @@ struct gxCanvas {
     s32 cy1;    // offset 0x20
 };
 extern "C" gxCanvas* SetCurrentCanvas(gxCanvas* canvas);
+// Sprite stamps are owned by gxcanvas.cpp.
+struct gxStamp;
+extern "C" {
+gxStamp* LoadStampWithVersionCheck(const char* name);
+void FreeStamp(gxStamp* st);
+void DrawStampFrame(gxStamp* st, int x, int y, int frame, u16* pal);
+s32 GetStampWidth(gxStamp* st);
+s32 GetStampHeight(gxStamp* st);
+s32 GetStampFrameCount(gxStamp* st);
+void GetStampOffset(gxStamp* st, s32* ox, s32* oy);
+}
+
 #endif

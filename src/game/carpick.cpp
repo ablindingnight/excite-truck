@@ -2,6 +2,8 @@
 // with the chassis/uv fields. Names are guesses apart from the strings.
 #include <string.h>
 #include "game/common.h"
+#include "game/texture.h"
+#include "game/uidraw.h"
 #include "game/uiapi.h"
 #include "game/eve.h"
 #include "game/ident.h"
@@ -70,13 +72,9 @@ struct EventRecordRow {
     s32 best;           // offset 0x54 difficulty the time was set on
 };
 
-// One icon row entry from the car icon table (0x38 bytes; the name comes first).
-struct IconRow {
-    char name[0x20];
-    u8 pad20[0x18];
-};
+// The widget takes the icon array and count.
 struct IconTable {
-    IconRow* data;  // offset 0x0
+    CarIcon* data;  // offset 0x0
     s32 count;      // offset 0x4
 };
 
@@ -144,14 +142,12 @@ extern f32 __float_max[];  // FLT_MAX (MSL)
 
 #include "game/strcopy.h"
 
-extern "C" void gxForgetTexture(u8* tex);
 void operator delete[](void* p);
 
 typedef char CarIconNameSize32[(sizeof(IconName<32>) == 32) ? 1 : -1];
 
 void* operator new(size_t n, const char* tag);
 void* operator new[](size_t n, const char* tag);
-extern "C" u8* LoadTextureByName(const char* name, int flags);
 
 extern s32 gCarIconsRefCount;
 
@@ -434,31 +430,14 @@ CarIconTable* LoadCarIconTable(void) { return CarIconTable::Acquire(); }
 
 }  // extern "C"
 
-// One car icon's texture rectangles.
-struct IconEntry {
-    u8 pad0[0x20];  // offset 0x0
-    u8* tex;        // offset 0x20
-    u8* overlay;    // offset 0x24
-    f32 u0;         // offset 0x28
-    f32 v0;         // offset 0x2C
-    f32 u1;         // offset 0x30
-    f32 v1;         // offset 0x34
-};
-
-
-extern "C" {
-void CalculateScreenPosition(f32* x, f32* y, s32 lx, s32 ly);
-void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, u8* tex, f32 u0, f32 v0, f32 u1, f32 v1, u32 color);
 
 // The chosen car icon in a frame, the overlay tinted with the player's colour.
-}  // extern "C"
-
 void CarIconWidget::Draw(void) {
     if (!visible) {
         return;
     }
     u32 c;
-    IconEntry* icon;
+    CarIcon* icon;
     f32 sx;
     f32 sy;
     f32 x;
@@ -475,13 +454,13 @@ void CarIconWidget::Draw(void) {
     fh = (f32)h;
     f32 shadowY = 3.0f + sy;
     DrawArtPictureRect(art, sx - 3.0f, shadowY, 0.0f, 6.0f + fw, 6.0f + fh, c, -1);
-    icon = &(*(IconEntry**)set)[index];
+    icon = &set->data[index];
     y = sy;
     x = sx;
-    u0 = icon->u0;
-    v0 = icon->v0;
-    u1 = icon->u1;
-    v1 = icon->v1;
+    u0 = icon->u1;
+    v0 = icon->v1;
+    u1 = icon->u2;
+    v1 = icon->v2;
     c = tint;
     DrawTexturedQuad(x, y, fw, fh, icon->tex, u0, v0, u1, v1, -1);
     DrawTexturedQuad(x, y, fw, fh, icon->overlay, u0, v0, u1, v1, DimColor(c));

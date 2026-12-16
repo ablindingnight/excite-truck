@@ -8,6 +8,7 @@
 #include "game/buildquery.h"
 #include "game/lerpv2.h"
 #include "game/common.h"
+#include "game/league.h"
 #include "game/controls.h"
 #include "game/aiwidth.h"
 #include "game/aidriver.h"
@@ -144,7 +145,6 @@ public:
 extern "C" {
 CarBody* GetRaceCarRec(s32 id);
 char* GetCarNumberString(int car, char* out);
-f32* GetLeague(int a);
 void SetAISpeedFactor(s32 car, f32 speed_factor);
 s32 GetSkillEntry(s32 car);
 int IsOrbitActive(void);
@@ -800,8 +800,8 @@ void AIDriver::Init(void* carp, void* q) {
     deity = x;
     ideal = x->Ideal();
     if (gLiveAiDriverCount++ == 0) {
-        gAiCarWidth = GetLeague(-1)[0];
-        gAiCarLength = GetLeague(-1)[1];
+        gAiCarWidth = GetLeague(-1)->carWid;
+        gAiCarLength = GetLeague(-1)->carLen;
         lbl_8055E580 = 1;
         gAiDisabledMode = GetPhysicsRaceOpts()->type != kEventCrush;
         gAiLineLength = ideal->line->len[0];

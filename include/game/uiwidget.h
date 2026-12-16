@@ -1,8 +1,9 @@
 #ifndef GAME_UIWIDGET_H
 #define GAME_UIWIDGET_H
 
-// Self-contained (built-in types only): retail's mangled names use unsigned int (Ui), and types.h's u32 is
-// unsigned long (Ul).
+#include "game/image.h"
+
+// Retail's mangled names use unsigned int (Ui). The u32 in types.h is unsigned long (Ul).
 
 // The menu widget framework shared by uiapi.cpp and widgets.cpp.
 // Class and slot names are unproven; the slot names follow widgets.cpp's WidgetDispatch view. Every widget
@@ -653,7 +654,6 @@ public:
     Binding* value;              // 0x270
 };
 
-extern "C" void ReleaseImage(void*);
 class Slider : public UIWidget {  /* Class name unproven (allocation tag "Slider"); vtable lbl_8033E878 */
 public:
     Slider(int x, int y, int width, int height, float* value, float minimum, int rate, float maximum);  // fn_8021F678

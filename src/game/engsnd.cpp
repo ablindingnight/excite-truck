@@ -30,8 +30,6 @@ Sound2D* CreateSound2D(const char* name, int cls);
 }
 
 
-// The car resource the car holds at 0x26C: carmodel.cpp's CarRes (its value table at 0x2134); was named
-// CarSetup here, the 0x138 setup record of carsetup/caruimod/masslist.
 #include "game/carres.h"
 #include "game/cartypes.h"
 
@@ -44,7 +42,7 @@ struct Car {
     u8 pad1F4[0x6C];
     u8 flags;           // offset 0x260
     u8 pad261[0xB];
-    CarRes* setup;    // offset 0x26C
+    CarLayout* layout;    // offset 0x26C
     u8 pad270[0x2360];
     f32 rpm;            // offset 0x25D0
     u8 pad25D4[0x28];
@@ -101,7 +99,7 @@ public:
         this->car = car;
         count = 0;
         ValueTable* table = LoadValueTable(
-            car->setup->values->FindChild("EngineNormal")->GetString("engine_sound", gDefaultEngineSoundName));
+            car->layout->physics->FindChild("EngineNormal")->GetString("engine_sound", gDefaultEngineSoundName));
         ValueNode* global = table->FindChild("global");
         rpmFactor = global->GetFloat("rpm_factor", 1.0f);
         focusVolume = global->GetFloat("focus_volume");

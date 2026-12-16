@@ -7,6 +7,8 @@
 // Talks to: gtext, gart, uidraw, image, res, kernel.
 #include <string.h>
 #include "game/common.h"
+#include "game/gtext.h"
+#include "game/image.h"
 #include "game/uidraw.h"
 #include "game/uiapi.h"
 #include "game/joy.h"
@@ -32,21 +34,12 @@
 
 extern "C" {
 void UpdateUIPulse(int a);
-void ReleaseImage(u8* p);
-void ReleaseGTextFont(u8* font);
-u8* gxGetImage(const char* name);
-u8* gTextGetFont(const char* name);
-void DrawImageWithParams(u8* img, int a, f32 x, f32 y, f32 z, f32 w, f32 h);
-void DrawColoredText(const char* text, u8* font, f32 x, f32 y, u32 color, int align, f32 scale, f32 z, f32 xs);
-f32 CalculateTextWidth(u8* font, const char* text, f32 scale);
-void gTextDraw(const char* text, u8* font, f32 x, f32 y);
+void gTextDraw(const char* text, GTextFont* font, f32 x, f32 y);
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
 extern s32 gLayoutWidth;  // screen width
 extern s32 gLayoutHeight;  // screen height
 extern f32 __float_epsilon[];  // FLT_EPSILON
-void DrawImageFrame(u8* img, int a, f32 x, f32 y, f32 z);
-void PrintFormattedText(u8* font, u32 color, int flags, const char* fmt, f32 x, f32 y, f32 z, f32 scale, f32 alpha, ...);
 int ReadKey(void);  // key
 int IsKeyWaiting(void);
 }
@@ -141,10 +134,10 @@ public:
     virtual void ShowMsg(const McMsg* message);
     virtual ~MemCardDialogBg(void) {}
 
-    u8* image;   // offset 0x4
+    void* image;   // offset 0x4
     u8* image2;  // offset 0x8
-    u8* font;    // offset 0xC
-    u8* font2;   // offset 0x10
+    GTextFont* font;    // offset 0xC
+    GTextFont* font2;   // offset 0x10
     f32 fade;    // offset 0x14
 };
 

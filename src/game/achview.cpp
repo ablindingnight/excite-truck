@@ -3,6 +3,7 @@
 // helpers. Names are guesses apart from the strings.
 #include <revolution/MTX/vec.h>
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/bonepose.h"
 #include "game/vecmul.h"
 #include "game/achquery.h"
@@ -54,9 +55,6 @@ public:
 };
 
 
-extern "C" {
-void gxForgetTexture(u8* p);
-}
 
 const char* AchievementsGetLevelModel(int cat, int level);
 
@@ -101,9 +99,6 @@ AchCategoryRef gAchievementCategories[7] = {
 
 void* operator new(unsigned long n, const char* tag);
 s32 AchievementsGetLevelThreshold(int category, int level);
-extern "C" {
-u8* LoadTextureByName(const char* name, int a);
-}
 
 // Trophy size per level.
 struct TrophySizes {
@@ -207,7 +202,7 @@ public:
     s32 handle;        // offset 0x50
     ValMatrix xform;        // offset 0x54
     Mat3 rot;          // offset 0x84
-    u8* env;           // offset 0xA8
+    s32 env;           // offset 0xA8
 };
 
 // Shows one trophy: its model name and its level caption.
@@ -786,7 +781,6 @@ f32 SetRenderLightScale(f32 v);
 ValVec3* GetLightDirection(void);
 void SetRenderLightDirection(const ValVec3* d);
 void SetEnvMapActive(int on);
-void* GetGxTexture(s32 tex);
 void LoadEnvironmentMapTexture(void*);
 
 }  // extern "C"
@@ -833,7 +827,7 @@ inline void AchievementTrophyModel::Draw(void) {
     ValVec3 saved = *GetLightDirection();
     SetRenderLightDirection(&dir);
     SetEnvMapActive(1);
-    LoadEnvironmentMapTexture(GetGxTexture((s32)env));
+    LoadEnvironmentMapTexture(GetGxTexture(env));
     Perspective persp(0.1f, 100.0f, kTrophyViewFov);
     DrawWholeModel(handle, &xform);
     SetEnvMapActive(0);

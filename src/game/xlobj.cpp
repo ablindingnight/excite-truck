@@ -10,6 +10,7 @@
 #include "game/v2.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/pathset.h"
 #include "game/kernel.h"
 #include "game/mem.h"
 
@@ -70,13 +71,6 @@ void* operator new[](size_t size, const char* tag);
 void operator delete(void* p);
 void operator delete[](void* p);
 
-class XPathSet {
-public:
-    virtual void f8(void);
-    virtual void* Get(int i);  // 0xC
-};
-
-extern "C" XPathSet* GetRacingLines(void);
 
 struct XNode {
     f32 x;        // offset 0x0
@@ -587,7 +581,7 @@ void AddRacingLine(void* line, int idx) {
     XSample smp;
     ScopeTimer timer("XLAddRacingLine");
     if (!line) {
-        line = GetRacingLines()->Get(0);
+        line = GetRacingLines()->GetRacingLine(0);
     }
     LineFollower it;
     it.SetLine((CenterLine*)line);
@@ -624,7 +618,7 @@ void AddRacingLine(void* line, int idx) {
 void XLAddRacingLines(void) {
     ScopeTimer timer("XLAddRacingLines");
     FixedSimpleArray<void*, 4> lines;
-    void* first = GetRacingLines()->Get(0);
+    void* first = GetRacingLines()->GetRacingLine(0);
     void* l = first;
     int i = 0;
     while (lines.count + 1 <= lines.cap && i < 3) {
@@ -633,7 +627,7 @@ void XLAddRacingLines(void) {
             slot = l;
         }
         i++;
-        l = GetRacingLines()->Get(i);
+        l = GetRacingLines()->GetRacingLine(i);
         if (l == first || !l) {
             break;
         }

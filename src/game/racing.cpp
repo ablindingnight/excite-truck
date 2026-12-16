@@ -6,6 +6,8 @@
 #include <string.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/layoutart.h"
+#include "game/options.h"
 #include "game/carrival.h"
 #include "game/racerslot.h"
 #include "game/driver.h"
@@ -44,11 +46,9 @@
 class TrackMap;
 
 extern "C" {
-void DrawTextElemDefault(TextElem* item);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
 f32 GetPlayerViewBoxRight(int player);
-void SyncOptionBool(int section, const char* name, bool* setting);
 TrackMap* CreateTrackMap(int player);
 void FreeTrackMap(TrackMap* map);
 void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h);

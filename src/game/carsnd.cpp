@@ -5,6 +5,7 @@
 #include <string.h>
 #include "types.h"
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/phystask.h"
 #include "game/random.h"
 #include "game/ground.h"
@@ -25,7 +26,6 @@ extern "C" {
 
 
 extern "C++" void *operator new(unsigned long size, const char *tag);
-extern "C" void SafeSprintf(char *, int, const char *, ...);
 extern "C" GameSound *Create3DSound(const char *name, int cls, void *vel, void *pos);
 extern "C" GameSound *CreateSoundDash(const char *name, int cls, s32 player, int on);
 

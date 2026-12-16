@@ -4,6 +4,7 @@
 // runs it until it reports a result and fades it out again. Names are guesses apart from the strings.
 // RunWindow is the modal loop. Talks to: window, uianime, mrender, uidraw, eventq, keybd.
 #include "game/common.h"
+#include "game/image.h"
 #include "game/mrender.h"
 #include "game/uiapi.h"
 #include "game/joy.h"
@@ -44,7 +45,6 @@ class Widget;
 extern "C" {
 
 Window* GetWindowCursor(Window* w);
-void DrawImageFrame(Window* w, int a, f32 x, f32 y, f32 z);
 void ProcessWidgetWindowUpdate(void);
 void TickWindowWidgets(Window* w);
 void DrawVisibleWidgets(Window* w);

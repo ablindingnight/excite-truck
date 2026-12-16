@@ -5,6 +5,7 @@
 // Talks to: res, texture, uidraw, mrender.
 #include "game/uicontext.h"
 #include "game/common.h"
+#include "game/res.h"
 #include "game/kernel.h"
 #include "game/mrender.h"
 #include "game/texture.h"
@@ -15,10 +16,6 @@
 #include "game/mathutil.h"
 #include "game/byteswap.h"
 
-extern "C" {
-void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
-void ReleaseResource(void* res);
-}
 
 struct SwfVtx {
     f32 data[6];
@@ -136,9 +133,9 @@ void SwfAnim::Reset() {
 
 
 void SwfAnim::LoadFile(const char* name) {
-    u32 size = 0;
-    u8 firstLoad = 0;
-    u8 swapped = 0;
+    s32 size = 0;
+    bool firstLoad = 0;
+    bool swapped = 0;
     u32 ver = 1;
     Sw2* res = (Sw2*)ResourceGet(name, 'SWF2', &ver, &size, &firstLoad, &swapped);
     data = res;

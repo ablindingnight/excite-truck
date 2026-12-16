@@ -32,15 +32,13 @@ public:
     virtual void Play(f32 t, const ValVec3* pos) = 0;
 };
 
-/* Helper name unproven */
-static inline FlipBook* LoadBook(ValueNode* node) {
-    const char* resource = node->GetValue("resource");
-    return LoadFlipBookResource(resource, node->FindChild("config"));
-}
-
+namespace {
 class FlipBookElem : public FXElem {
 public:
-    FlipBookElem(ValueNode* node) { book = LoadBook(node); }
+    FlipBookElem(ValueNode* node) {
+        const char* resource = node->GetValue("resource");
+        book = LoadFlipBookResource(resource, node->FindChild("config"));
+    }
     virtual ~FlipBookElem(void) {
         if (book) {
             ForgetFlipBook(book);
@@ -53,6 +51,7 @@ public:
 
     FlipBook* book;  // offset 0x4
 };
+}  // namespace
 
 typedef FXElem* (*FXElemFactory)(ValueNode* node);
 

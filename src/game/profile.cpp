@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/gtext.h"
+#include "game/uidraw.h"
 #include "game/uiapi.h"
 #include "game/ident.h"
 #include "game/rmemcard.h"
@@ -22,13 +24,12 @@
 const f32 lbl_80563930 = 1;
 
 
-extern "C" void ReleaseGTextFont(int);
 // Physical font payload and release sequence are observed at +0x34/+0x78.
 // No held base-method implementation is reconstructed by these declarations.
 class ProfileFontState {
 public:
     ~ProfileFontState(void) { ReleaseGTextFont(font); font=0; }
-    int font; u32 color; int alignment; f32 scale,widthScale;inline void DrawCoordinatesNew(const void* text,f32 x,f32 y)const;
+    GTextFont* font; u32 color; int alignment; f32 scale,widthScale;inline void DrawCoordinatesNew(const char* text,f32 x,f32 y)const;
 };
 // Both states are file-local (unnamed namespace): retail's Key reaches its keyboard rows from the .data section base
 // (ordinary pooled literals, not weak @STRING@ objects), and those rows sit after the vtables, i.e. Key is compiled in
@@ -40,7 +41,7 @@ public:
     virtual void Enter(void);
     virtual void Draw(void);
     virtual int Key(int key);
-    u8 displayed[20]; // Physical span; original field semantics remain unknown.
+    char displayed[20]; // Physical span; original field semantics remain unknown.
     char* text; int cursor;
     ProfileFontState font;
     bool active;
@@ -78,11 +79,7 @@ extern int gProfileMenuIcons[4];
 extern char* gSelectedSlotName;
 void MemCardSystemLoad(void);
 int ShowYesNoDialogWithPoll(const char* title, const char* message, int (*poll)(int*));
-int GetGTextFontHeight(int font);
-void CalculateScreenPosition(f32*, f32*, int, int);
 void DrawColoredQuad(u32, f32, f32, f32, f32, f32);
-void DrawColoredText(const void*, int, f32, f32, u32, int, f32, f32, f32);
-f32 CalculateTextWidth(int font, const char* text, f32 widthScale);
 
 // Forward declarations for bodies defined below.
 void UpdateSlotLabels(void);
@@ -108,12 +105,11 @@ void SetNameText(void* w, const char* fmt, ...);
 }
 
 
-inline void ProfileFontState::DrawCoordinatesNew(const void* text,f32 x,f32 y)const{DrawColoredText(text, font, x, y, color, alignment, scale, lbl_80563930, widthScale);}
+inline void ProfileFontState::DrawCoordinatesNew(const char* text,f32 x,f32 y)const{DrawColoredText(text, font, x, y, color, alignment, scale, lbl_80563930, widthScale);}
 
 extern "C" {
 
 
-void ReleaseGTextFont(int);
 extern "C++" void operator delete(void* p);
 }
 

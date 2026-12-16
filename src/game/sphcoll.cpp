@@ -46,11 +46,11 @@ static inline void MulAdd(f32* o, const f32* c, const f32* d, f32 k) {
     o[2] = c[2] + d[2] * k;
 }
 
-static inline RVec3 VMin(const RVec3& a, const RVec3& b) {
+static inline RVec3 VMin(const ValVec3& a, const ValVec3& b) {
     return RVec3(MinF(a.x, b.x), MinF(a.y, b.y), MinF(a.z, b.z));
 }
 
-static inline RVec3 VMax(const RVec3& a, const RVec3& b) {
+static inline RVec3 VMax(const ValVec3& a, const ValVec3& b) {
     return RVec3(MaxF(a.x, b.x), MaxF(a.y, b.y), MaxF(a.z, b.z));
 }
 
@@ -67,7 +67,6 @@ class VEx;
 // A bounding plane: unit normal plus distance.
 
 extern "C" {
-void FindSphereMeshContacts(u8* mesh, const RVec3* pos, RVec3* hits, int* count, u32 mesh_frame, f32 radius);
 void DropAttachedVolumeToGround(StaticCollObject* obj);
 }
 
@@ -116,11 +115,6 @@ public:
 extern "C" {
 void DrawDebugSphere(u8* c, f32 r, u32 color);
 void ScaleAndDrawDebugFrame(const ValMatrix* m, f32 a, f32 b, f32 c, u32 color);
-void SwapPMesh(u8* mesh);
-void ReleasePMesh(u8* mesh);
-void DrawPMeshWireframe(u8* mesh, u32 xf);
-u8* LoadPMesh(const char* name);
-int RaycastPMesh(u8* m, const RVec3* org, const RVec3* dir, f32* t, RVec3* nrm);  // pmesh.cpp (PMesh*, PVec3: same layouts)
 int ReleaseResourceWithCallback(void* a, void (*fn)(void*, void*), void* b);
 void NotifyListenersObjectAdded(u8* p);
 void NotifyListenersObjectRemoved(u8* p);
@@ -140,7 +134,7 @@ void SetStaticCollEnabled(StaticCollObject* obj, u32 enabled);
 void* operator new(size_t size, const char* tag);
 void operator delete(void* p);
 
-u8* gTrackCollisionMesh;  // track collision mesh
+PMesh* gTrackCollisionMesh;  // track collision mesh
 u8 gRingVsBoxWarned;
 u8 gRingVsRagdollWarned;
 
@@ -2603,7 +2597,7 @@ void SphereGroup::Collide(u8* q) {
                 c = wp;
                 MulAdd(c.v, c.v, &((CarBody*)car)->mtx.rot.y.x, 1.1f);
                 n = 64;
-                FindSphereMeshContacts(((MeshShape*)q)->mesh, (RVec3*)c.v, hits, &n, (u32)((MeshShape*)q)->frame, 2.0f);
+                FindSphereMeshContacts(((MeshShape*)q)->mesh, (RVec3*)c.v, hits, &n, ((MeshShape*)q)->frame, 2.0f);
                 for (int k = 0; k < n; k++) {
                     h = &hits[k];
                     d.x = c.v[0] - h->x;
@@ -3364,31 +3358,23 @@ void PolyShape::DrawDebug(void) {
     }
 }
 
-// Mesh resource (LoadPMesh): its vertices.
-struct MeshRes {
-    u8 pad0[0x8];
-    RVec3* verts;  // offset 0x8
-    s32 count;     // offset 0xC
-};
-
 // Mesh volume ('PMSH') from the named mesh: bounding box min (0x28) / max (0x34) over its vertices.
 MeshShape::MeshShape(const ValMatrix* id, const char* name, CollVolume* owner) : CollShape(id, owner, 'PMSH', 1.0f, 1.0f) {
-    MeshRes* m = (MeshRes*)LoadPMesh(name);
-    this->mesh = (u8*)m;
+    this->mesh = LoadPMesh(name);
     RVec3* mn = &this->min;
     RVec3* mx = &this->max;
-    *mx = m->verts[0];
+    *mx = this->mesh->verts[0];
     *mn = *mx;
-    for (int i = 1; i < ((MeshRes*)this->mesh)->count; i++) {
-        *mn = VMin(*mn, ((MeshRes*)this->mesh)->verts[i]);
-        *mx = VMax(*mx, ((MeshRes*)this->mesh)->verts[i]);
+    for (int i = 1; i < this->mesh->numVerts; i++) {
+        *mn = VMin(*mn, this->mesh->verts[i]);
+        *mx = VMax(*mx, this->mesh->verts[i]);
     }
 }
 
 MeshShape::MeshShape(u32 a, u32 b) : CollShape(a, b) {
     if (b) {
-        this->mesh = (u8*)(this + 1);
-        SwapPMesh((u8*)(this + 1));
+        this->mesh = (PMesh*)(this + 1);
+        SwapPMesh(this->mesh);
     }
 }
 
@@ -3404,7 +3390,7 @@ void MeshShape::Collide(u8* other) {
         int n = 64;
         SphereShape* sph = (SphereShape*)other;
         f32 r = sph->radius;
-        FindSphereMeshContacts(this->mesh, &sph->world_center, hits, &n, (u32)this->frame, 2.0f * r);
+        FindSphereMeshContacts(this->mesh, &sph->world_center, hits, &n, this->frame, 2.0f * r);
         for (int i = 0; i < n; i++) {
             SphereCollidePoint(sph, &hits[i], 0x6E, (u32)((u8*)this));
         }
@@ -3449,7 +3435,7 @@ f32 MeshShape::Radius(void) {
 }
 
 void MeshShape::DrawDebug(void) {
-    DrawPMeshWireframe(this->mesh, (u32)this->frame); }
+    DrawPMeshWireframe(this->mesh, this->frame); }
 
 void NotifySolGroupRemoved(void* resource, void* user) {
     SolGroup* group = (SolGroup*)resource;

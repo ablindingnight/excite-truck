@@ -4,6 +4,7 @@
 // Talks to: gart, gtext, sound, res.
 #include <string.h>
 #include "game/common.h"
+#include "game/gtext.h"
 #include "game/mixer.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -16,12 +17,6 @@
 
 void* operator new(size_t size, const char* tag);
 
-extern "C" {
-struct GTextFont;
-GTextFont* gTextGetFont(const char* name);  // load font
-void ReleaseGTextFont(GTextFont* font);
-int GetGTextFontHeight(GTextFont* font);  // font height
-}
 
 extern "C" Sound2D* CreateSound2D(const char* name, int flags);
 

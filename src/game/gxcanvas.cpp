@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/res.h"
 #include "game/mem.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -15,8 +16,6 @@
 #include "game/byteswap.h"
 
 extern "C" {
-void* ResourceGet(const char* name, u32 tag, u32* version, u32* size, int flags, u8* swapped);
-int ReleaseResource(void* res);
 void BlitCanvasToDisplay(void* src, int x, int y);
 }
 
@@ -96,8 +95,8 @@ void FreeCanvasPixels(gxCanvas* c) {
 
 gxCanvas* gxCanvasGet(const char* name) {
     u32 ver;
-    u32 size;
-    u8 swapped;
+    s32 size;
+    bool swapped;
     gxCanvas* c = (gxCanvas*)ResourceGet(name, 'CANV', &ver, &size, 0, &swapped);
     if (c) {
         if (ver == 1) {
@@ -745,8 +744,8 @@ void DrawCanvasLine(int x0, int y0, int x1, int y1, u32 color) {
 }
 
 gxStamp* LoadStampWithVersionCheck(const char* name) {
-    u8 swapped = 0;
-    u32 size = 0;
+    bool swapped = 0;
+    s32 size = 0;
     u32 ver;
     gxStamp* st = (gxStamp*)ResourceGet(name, 'STMP', &ver, &size, 0, &swapped);
     if (st) {

@@ -6,6 +6,7 @@
 // Talks to: drtex (hardware objects), res, gndtex; used by all drawing code.
 #include <string.h>
 #include "game/common.h"
+#include "game/res.h"
 #include "game/mem.h"
 #include "game/kernel.h"
 #include "game/texture.h"
@@ -69,8 +70,6 @@ struct TexListEntry {
 };
 
 extern "C" {
-void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
-int ReleaseResource(void* res);
 AsyncResource* ResourceGetStream(const char* name, u32 type, u32* version);
 void DeleteAsyncResource(AsyncResource* resource);
 int IsOutsideScene(void);
@@ -420,9 +419,9 @@ void FixupTextureHeader(TTHeader* header, const char* name, u32 data, s32 kind) 
 
 TTHeader* LoadTextureHeader(const char* name, s32 kind) {
     u32 ver;
-    u32 size;
-    u8 first = 0;
-    u8 swapped = 0;
+    s32 size;
+    bool first = 0;
+    bool swapped = 0;
     TTHeader* h = (TTHeader*)ResourceGet(name, 'TEX ', &ver, &size, &first, &swapped);
     if (h) {
         if ((u32)h & 0x7F) {

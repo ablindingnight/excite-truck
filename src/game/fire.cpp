@@ -7,6 +7,7 @@
 #include "game/valmatrix_mul.h"
 #include "game/efxcar.h"
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/efxman.h"
 #include "game/random.h"
 #include "game/world.h"
@@ -57,8 +58,6 @@ void SpawnSmallFireSmoke(const Vec* p, const Vec* v);
 void* CreateParticleSystem(PartParams* desc, const char* name, const char* tex);
 void DestroyParticleSystem(void* e);
 void EmitParticles(void* e, const Vec* p, const Vec* v);
-const ValMatrix* GetCameraMatrix(void);
-void BeginTexturedDrawWorld(s32 tex);
 void EndTexturedDraw(void);
 int BeginStripDraw(int n);
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);

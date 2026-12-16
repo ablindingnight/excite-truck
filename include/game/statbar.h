@@ -3,6 +3,8 @@
 
 #include <string.h>
 #include "game/common.h"
+#include "game/uidraw.h"
+#include "game/gtext.h"
 #include "game/carstat.h"
 #include "game/strcopy.h"
 #include "game/locale.h"
@@ -10,10 +12,6 @@
 #include "game/menustate.h"
 
 extern "C" {
-void ReleaseGTextFont(u8* font);
-u8* gTextGetFont(const char* name);
-void CalculateScreenPosition(f32* x, f32* y, s32 a, s32 b);
-void DrawColoredText(const char* text, u8* font, f32 x, f32 y, s32 color, int align, f32 size, f32 a, f32 b);
 extern const s32 kStatLevelThresholds[3];  // stat level thresholds (mroll.cpp)
 }
 
@@ -66,7 +64,7 @@ public:
         flag = f;
     }
 
-    u8* font;    // offset 0x18
+    GTextFont* font;    // offset 0x18
     s32 index;        // offset 0x1C: stat number + 1 (-1 = none)
     u8* flag;         // offset 0x20
     s32* value;       // offset 0x24
@@ -94,6 +92,5 @@ template <class Panel> static inline void SetPanelCar(Panel* panel, const char* 
         }
     }
 }
-
 
 #endif

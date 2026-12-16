@@ -6,6 +6,7 @@
 // Talks to: mcsys (format), kernel, bg, locale, res.
 #include <string.h>
 #include "game/common.h"
+#include "game/res.h"
 #include "game/rmemcard.h"
 #include "game/unk_80127398.h"
 #include "game/kernel.h"
@@ -42,9 +43,7 @@ void RegisterBackgroundTask(void (*cb)(void), const char* name);
 void RemoveBackgroundFunction(void (*cb)(void));
 void ResetMemCardChunks(void);
 void MemCardSystemEndOperation(void);
-void ReleaseResource(void* res);
 void WaitForResourceSet(const char* name);
-void* ResourceGet(const char* name, u32 type, void* a, s32* size, int b, int c);
 
 s32 NANDCreateAsync(const char* path, u8 perm, u8 attr, void (*cb)(s32, void*), void* block);
 }
@@ -591,9 +590,9 @@ int BlockOnSaveTask(const char* what, void (*poll)(void)) {
 }
 
 inline void* LoadBanner(s32* size) {
-    u8 tmp[8];
+    u32 version;
     WaitForResourceSet(kBannerResource);
-    return ResourceGet(kPackBanner, 'RVBN', tmp, size, 0, 0);
+    return ResourceGet(kPackBanner, 'RVBN', &version, size, 0, 0);
 }
 
 int SaveGameFile(const char* name, const void* data, s32 size) {

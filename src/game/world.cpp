@@ -11,6 +11,8 @@
 
 #include <string.h>
 #include "game/common.h"
+#include "game/carinfo.h"
+#include "game/ground.h"
 #include "game/trackobj.h"
 #include "game/mrender.h"
 #include "game/res.h"
@@ -73,7 +75,6 @@ struct CarTypeMap {
 };
 
 extern "C" CarTypeMap* FindCarTypeMap(int type);
-extern "C" void ResetGroundHint(void* p);
 
 class WheelAnim : public AnimObj {
 public:
@@ -137,7 +138,6 @@ void ReflectWaterForView(int view);
 void QueuePrevCameraTarget(int view);
 void QueueNextCameraTarget(int view);
 int GetCamPlayerCount(void);
-u8* GetCarInfo(int i);
 void InitTuneDash(void);
 void ResetCameraProjection(void);
 void ClearEventHandlers(void);
@@ -210,7 +210,6 @@ void EndHeightDeforms(void);
 void FreeArenaBounds(void);
 void FreeTuneDash(void);
 WorldState* PhysicsGetStatePacked(void);
-int GetHumanPlayerCount(void);
 void SetCarParamsAndOrder(int i, u8* racer);
 void fn_80176BA8(void);
 void EfxResetParticleTime(void);
@@ -712,7 +711,7 @@ void SelectNextViewCar(int view) {
     do {
         i++;
         i %= GetCamPlayerCount();
-    } while (!*GetCarInfo(i) && i != start);
+    } while (!GetCarInfo(i)->active && i != start);
     SetCameraNextTarget(i, view);
 }
 
@@ -1018,8 +1017,8 @@ void CreateRaceCars(const RaceSetup* setup) {
             CarTypeMap* typeMap = FindCarTypeMap(d->type);
             rp->model = typeMap->model;
             rp->tag = typeMap->tag;
-            memset(rp->zero, 0, sizeof(rp->zero));
-            ResetGroundHint(rp->zero + 0x40);
+            memset(&rp->zero, 0, sizeof(rp->zero));
+            ResetGroundHint(rp->zero.hint);
             switch (d->type) {
             case 'S':
                 m = new ("GhostCarObject") PlayerCarModel(rp, (CarDef*)d);

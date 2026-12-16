@@ -8,6 +8,7 @@
 
 #include <math.h>
 #include "game/common.h"
+#include "game/vidsetup.h"
 #include "game/res.h"
 #include "game/uidraw.h"
 #include "game/world.h"
@@ -53,10 +54,8 @@ RaceCarRec* GetRaceCarRec(int index);
 CamRec* GetCameraRec(int player);
 ILPos convert_meters_to_ilpos(LineFollower* follower, f32 distance);  // idealline: returns the ILPos by value
 void SetUIVertex(Vertex* vertex, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
-PathSet* GetRacingLines(void);
 void SetGxAlphaUpdate(int pass);
 void mrClearColorAndDepth(u32 color);
-int SetFogEnabled(int mode);
 }
 
 

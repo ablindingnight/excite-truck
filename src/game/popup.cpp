@@ -6,6 +6,7 @@
 // Talks to: ovlayout, dashhelper, options, mixer, sound, tutorial.
 #include <string.h>
 #include "game/common.h"
+#include "game/layoutart.h"
 #include "game/physics.h"
 #include "game/ident.h"
 #include "game/options.h"
@@ -56,7 +57,6 @@ struct PopupDef {
 extern "C" {
 ILayout* LoadOverlayLayout(const char* name);  // load layout
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
-void DrawArtElem(ArtElem* art, u32 color, s32 tex);
 void DrawBetaPopupStub(int x, int y, int size);
 Sound2D* CreateSound2D(const char* name, int flags);
 s32 AllocateVolumeHandle(const char* name);

@@ -11,7 +11,11 @@ struct Racer {
     s32 tag;          // offset 0x0: 'PCAR' for the player's car (AnimObj::Bind name)
     s32 model;        // offset 0x4
     u8 pad8[0x10];
-    u8 zero[0x50];    // offset 0x18
+    struct {             // offset 0x18
+        u8 pad0[0x40];
+        s16 hint[2];     // offset 0x58 in Racer
+        u8 pad44[0xC];
+    } zero;
     CarDef def;       // offset 0x68
     s32 index;        // offset 0xE0
     s32 lodModel;     // offset 0xE4

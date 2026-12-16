@@ -27,7 +27,7 @@ void CarTypeEnd(void) {
     LightSetEnd();
 }
 
-int CarTypeIsReal(int type, RaceOpts* car) {
+int CarTypeIsReal(int type, const RaceOpts* opts) {
     switch (type) {
     case kCarPlayer:
     case kCarComputer:
@@ -36,10 +36,10 @@ int CarTypeIsReal(int type, RaceOpts* car) {
     case kCarTrailer:
         return 0;
     case kCarExtra:
-        if (!car) {
-            car = GetWorldRaceOpts();
+        if (!opts) {
+            opts = GetWorldRaceOpts();
         }
-        return car->flags & 1;
+        return opts->flags & 1;
     default:
         GamePanic("CarTypeIsReal: Unrecognized CarType: %d", type);
         return 0;

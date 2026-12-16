@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/image.h"
 #include "game/gtime.h"
 #include "game/uidraw.h"
 #include "game/valtable.h"
@@ -26,7 +27,8 @@ struct UIStyleRecordFields {
     int alignment_flags;
     u32 off_text_effect,on_text_effect,off_offset_x,off_offset_y,on_offset_x,on_offset_y,ext_art,button_picture;
     f32 button_x,button_y;
-    u32 stamp,image;
+    u32 stamp;
+    void* image;
     gArtSet* art;  // art sets (gArt)
     gArtSet* button_art;
 };
@@ -53,8 +55,6 @@ void LoadInputFieldStyles(void);
 
 
 void FreeStamp(int);
-void ReleaseImage(int);
-int gxGetImage(const char*);
 int LoadStampWithVersionCheck(const char*);
 
 
@@ -83,7 +83,6 @@ void CalculateTextCursorPosition(int,const char*,int,int*,int*);
 
 void CalculateTextBounds(int,const char*,f32,f32,f32*,f32*,f32*,f32*);
 void DrawStyledLabel(int,f32,f32,f32,f32,f32,f32,const char*,u32,u8);
-void CalculateScreenPosition(f32*,f32*,int,int);
 
 
 
@@ -97,17 +96,14 @@ void CalculateScreenPosition(f32*,f32*,int,int);
 
 
 int GetStampWidth(u32);
-int GetImageWidth(u32);
 u32 GetStampFrameCount(u32);
 void DrawStampFrame(u32,int,int,u32,int);
-u32 GetImagePictureCount(u32);
 
 
 
 
 
 int GetStampHeight(u32);
-int GetImageHeight(u32);
 
 
 
@@ -134,7 +130,6 @@ struct StyleViewport { u8 pad[0x70];f32 horizontalBias; };
 struct StyleViewportStorage { StyleViewport* active;u32 unknownTail; };
 typedef char CheckStyleViewportStorage[sizeof(StyleViewportStorage)==8?1:-1];
 extern StyleViewportStorage gCurrentUnits;
-void DrawImageFrame(u32,u32,f32,f32,f32);
 void DrawColoredQuad(u32,f32,f32,f32,f32,f32);
 
 

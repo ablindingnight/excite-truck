@@ -9,6 +9,7 @@
 #include "game/rigid.h"
 #include "game/common.h"
 #include "game/stuntpart.h"
+#include "game/weather.h"
 #include "game/rvec4.h"
 #include "game/carsetup.h"
 #include "game/csreplay.h"
@@ -813,7 +814,6 @@ void InitCarStart(Respawn* pose, s32 car, s32 player);
 void ClearCarStuck(CarBody* car);
 void ApplyCarSetupToPhysics(s32 id, u8* mass);
 void RestoreDamageState(CarBody* car, const CarState* q);
-s32* GetWeatherDef(void);
 void StartCarWipers(CarBody* car);
 
 // Puts the body back to its start state: clears the suspension/sway/damage state, the joints and the
@@ -971,7 +971,7 @@ void ResetCarBody(CarBody* car) {
     f->ClearFlag();
     RestoreDamageState(car, !IsReplayPlaying() ? &car->state : &car->saved);
     car->body_shape->Reset();
-    if (*GetWeatherDef() == 1) {
+    if (GetWeatherDef()->precip == 1) {
         StartCarWipers(car);
     }
     car->f26CC = 1.0f;
@@ -3185,7 +3185,6 @@ void CarBody::vf58(void) {
 
 
 extern "C" {
-s32* GetWeatherDef(void);
 void GetMassListCx(s32 car, u8** out);
 void StartCarWipers(CarBody* car);
 
@@ -3211,7 +3210,7 @@ void RestoreCarDamage(CarBody* car) {
         car->damaged_wheel = -1;
     }
     car->damage_model_flags = 0;
-    if (*GetWeatherDef() == 1) {
+    if (GetWeatherDef()->precip == 1) {
         StartCarWipers(car);
     }
     car->spinout_time_left = 0.0f;

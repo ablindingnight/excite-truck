@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/layoutart.h"
 #include "game/vecmul.h"
 #include "game/replay.h"
 #include "game/tutorial.h"
@@ -721,7 +722,6 @@ extern "C" {
 void DrawRadar(ILayout* layout, s32 tex, int car, f32 size);  // radar
 void DrawLayoutArtPart(ILayout* layout, Box* b, const char* art, int part);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
-void DrawTextElemDefault(TextElem* item);
 void InterpolateTextElement(TextElem* out, const TextElem* from, const TextElem* to, f32 t);
 void PrintLayoutText(ILayout* layout, const char* name, const char* fmt, ...);
 void DrawLayoutArtByName(ILayout* layout, const char* box, const char* set, int part);

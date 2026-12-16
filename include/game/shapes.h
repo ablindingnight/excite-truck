@@ -335,6 +335,27 @@ public:
     s32 num_curves;         // offset 0xDC: curves
 };
 
+// The collision mesh used by the track and by mesh shapes (pmesh.cpp).
+struct PCell;
+struct PTri;
+struct PMesh {
+    PCell* cells;    // offset 0x0
+    s32 numCells;    // offset 0x4
+    ValVec3* verts;    // offset 0x8
+    s32 numVerts;    // offset 0xC
+    PTri* tris;      // offset 0x10
+    s32 numTris;     // offset 0x14
+};
+
+extern "C" {
+void SwapPMesh(PMesh* mesh);
+PMesh* LoadPMesh(const char* name);
+void ReleasePMesh(PMesh* mesh);
+void DrawPMeshWireframe(PMesh* mesh, const ValMatrix* xf);
+void FindSphereMeshContacts(PMesh* mesh, const ValVec3* pos, RVec3* out, int* count, const ValMatrix* mesh_frame, f32 radius);
+int RaycastPMesh(PMesh* mesh, const ValVec3* org, const ValVec3* dir, f32* t, ValVec3* nrm);
+}
+
 // A mesh volume ('PMSH'; vtable 0x80333728; built from a named mesh by obstacles, or from file data); owns its mesh
 // at 0x24. Class name unproven.
 class MeshShape : public CollShape {
@@ -347,7 +368,7 @@ public:
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void);
     virtual void DrawDebug(void);
-    u8* mesh;  // offset 0x24: its mesh (built in place at 0x40 from file data)
+    PMesh* mesh;  // offset 0x24: its mesh (built in place at 0x40 from file data)
     RVec3 min;  // offset 0x28: the mesh's bounds
     RVec3 max;  // offset 0x34
 };

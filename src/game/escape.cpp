@@ -3,6 +3,7 @@
 // debug message suggests escape.cpp; function names are guesses.
 // Talks to: gameloop, overlay, ovlayout, dashhelper, locale, mixer.
 #include "game/common.h"
+#include "game/layoutart.h"
 #include "game/tutorial.h"
 #include "game/league.h"
 #include "game/physics.h"
@@ -34,7 +35,6 @@ void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int index);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
-void DrawTextElemDefault(TextElem* item);
 void FlushDashDrawing(void);
 }  // extern "C"
 int PlayerOverlayAllowsEscapeMenu(int);

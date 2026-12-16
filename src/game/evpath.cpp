@@ -4,6 +4,7 @@
 // guesses apart from the strings.
 // Talks to: eventpath, unlocks, recscreen, uiobjs, locale, difficulty.
 #include "game/common.h"
+#include "game/uidraw.h"
 #include "game/eventpath.h"
 #include "game/grades.h"
 #include "game/race.h"
@@ -1449,7 +1450,6 @@ inline void EvCupBar::Update(void) {
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 extern "C" {
-void CalculateScreenPosition(f32* x, f32* y, s32 lx, s32 ly);
 
 // The fill level of each of an event icon's stars.
 // Draws the event's stars on an arc under its icon: full, empty, or empty with the fill fading in.

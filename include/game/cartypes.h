@@ -11,4 +11,7 @@ enum CarType {
     kCarTrailer = 'T'    // a trailer ("Trailer" driver)
 };
 
+struct RaceOpts;
+extern "C" int CarTypeIsReal(int type, const RaceOpts* opts);
+
 #endif

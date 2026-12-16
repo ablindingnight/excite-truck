@@ -40,7 +40,6 @@ ILPos GetILPosAtDistance(const LineFollower* follower, f32 distance);
 ILPos convert_meters_to_ilpos(LineFollower* follower, f32 distance);
 DeityCar* GetDeityCar(int id);
 int GetCarStartSlot(int car);
-PathSet* GetRacingLines(void);
 f32 GetAiPitSpeed(void);
 int SnapToGroundWithHint(s16* h, const V3* pos);
 int GetGroundAt(s16* h, V3* pos, V3* normal, GroundInfo* info);

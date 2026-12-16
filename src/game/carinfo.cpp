@@ -10,7 +10,6 @@
 
 extern "C" {
 int IsRemoteCarConnected(int car);
-int CarTypeIsReal(u32 type, void* car);
 }
 
 void* operator new(size_t size, const char* tag);

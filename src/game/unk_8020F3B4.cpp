@@ -1,5 +1,8 @@
 #include <string.h>
 #include "game/common.h"
+#include "game/hudtextelem.h"
+#include "game/layoutart.h"
+#include "game/strfunc.h"
 #include "game/mrender.h"
 #include "game/uidraw.h"
 #include "game/res.h"
@@ -61,7 +64,6 @@ struct Unk_804902C4 {
 };
 extern "C" {
 extern Unk_804900AC gTrackMusicSongs;
-extern void SafeSprintf(void *, ...);
 extern unsigned char gRaceMusicLoaded;
 extern unsigned char gPostRaceMusicLoaded;
 extern unsigned char gPreRaceMusicLoaded;
@@ -87,16 +89,16 @@ unsigned char gTrackMusicMuted = 1;
 long GetTrackMusicPresetIndex(long slot) { return -1; }
  
 // Builds a song's stream file name ("<name>.mp3") in buf.
-long FormatMp3FileName(long stem, long dest, long capacity) {
-    long result = dest;
-    SafeSprintf((void *)dest, capacity, "%s.mp3", stem);
+char* FormatMp3FileName(const char* stem, char* dest, long capacity) {
+    char* result = dest;
+    SafeSprintf(dest, capacity, "%s.mp3", stem);
     return result;
 }
  
 // Builds a song's description file name ("<name>.sng") in buf.
-long FormatSongFileName(long stem, long dest, long capacity) {
-    long result = dest;
-    SafeSprintf((void *)dest, capacity, "%s.sng", stem);
+char* FormatSongFileName(const char* stem, char* dest, long capacity) {
+    char* result = dest;
+    SafeSprintf(dest, capacity, "%s.sng", stem);
     return result;
 }
 
@@ -105,21 +107,21 @@ extern void LoadMp3Resource(int slot, const char *name);
 
 void LoadTrackMusicFiles(void) {
     char buf[0x40];
-    if (!gRaceMusicLoaded && IsResourceSetLoaded((const char *)FormatSongFileName((long)gRaceSongName, (long)buf, sizeof(buf)))) {
-        WaitForResourceSet((const char *)FormatSongFileName((long)gRaceSongName, (long)buf, sizeof(buf)));
-        LoadMp3Resource(0, (const char *)FormatMp3FileName((long)gRaceSongName, (long)buf, sizeof(buf)));
+    if (!gRaceMusicLoaded && IsResourceSetLoaded(FormatSongFileName(gRaceSongName, buf, sizeof(buf)))) {
+        WaitForResourceSet(FormatSongFileName(gRaceSongName, buf, sizeof(buf)));
+        LoadMp3Resource(0, FormatMp3FileName(gRaceSongName, buf, sizeof(buf)));
         DebugPrint("Tried to load %s!", buf);
         gRaceMusicLoaded = 1;
     }
-    if (!gPostRaceMusicLoaded && IsResourceSetLoaded((const char *)FormatSongFileName((long)gPostRaceMusicName, (long)buf, sizeof(buf)))) {
-        WaitForResourceSet((const char *)FormatSongFileName((long)gPostRaceMusicName, (long)buf, sizeof(buf)));
-        LoadMp3Resource(1, (const char *)FormatMp3FileName((long)gPostRaceMusicName, (long)buf, sizeof(buf)));
+    if (!gPostRaceMusicLoaded && IsResourceSetLoaded(FormatSongFileName(gPostRaceMusicName, buf, sizeof(buf)))) {
+        WaitForResourceSet(FormatSongFileName(gPostRaceMusicName, buf, sizeof(buf)));
+        LoadMp3Resource(1, FormatMp3FileName(gPostRaceMusicName, buf, sizeof(buf)));
         DebugPrint("Tried to load %s!", buf);
         gPostRaceMusicLoaded = 1;
     }
-    if (!gPreRaceMusicLoaded && IsResourceSetLoaded((const char *)FormatSongFileName((long)gPreRaceMusicName, (long)buf, sizeof(buf)))) {
-        WaitForResourceSet((const char *)FormatSongFileName((long)gPreRaceMusicName, (long)buf, sizeof(buf)));
-        LoadMp3Resource(2, (const char *)FormatMp3FileName((long)gPreRaceMusicName, (long)buf, sizeof(buf)));
+    if (!gPreRaceMusicLoaded && IsResourceSetLoaded(FormatSongFileName(gPreRaceMusicName, buf, sizeof(buf)))) {
+        WaitForResourceSet(FormatSongFileName(gPreRaceMusicName, buf, sizeof(buf)));
+        LoadMp3Resource(2, FormatMp3FileName(gPreRaceMusicName, buf, sizeof(buf)));
         DebugPrint("Tried to load %s!", buf);
         gPreRaceMusicLoaded = 1;
     }
@@ -426,20 +428,10 @@ struct PanelBox {
 
 }  // extern "C"
 // A UI widget; slot 0x18 returns its font.
-// A text box from the layout (0x20 bytes); color at 0x18.
-struct TextBox {
-    long unk00;
-    PanelPos pos;   /* 0x04 */
-    float size;     /* 0x10 */
-    long unk14;
-    long color;     /* 0x18 */
-    long unk1C;
-};
-
 class PanelWidget {
 public:
     virtual ~PanelWidget(void) {}  // 0x08: the layout's destructor (ILayout); two slots on the PC Itanium ABI
-    virtual TextBox *FindText(const char *name);
+    virtual TextElem *FindText(const char *name);
     virtual void vf10(void);
     virtual PanelBox *FindPane(const char *name);
     virtual gArtSet* GetFont(const char* set);  // Layout::FindSet: the panel's art set by name (gart.h)
@@ -698,7 +690,6 @@ void SetTrackMusicCallbacks(void *key_callback, void *draw_callback) {
 
 
 }  // extern "C"
-extern "C" void SetupCameraProjection(float, float, float);
 extern "C" void DrawDashSolidRect(unsigned long, float, float, float, float);
 extern "C" void FlushDashDrawing(void);
 extern "C" void ResetTevAlpha(void);
@@ -706,7 +697,6 @@ extern "C" float GetUIPulse(int);
 extern "C" float CalculateDashTextWidth(const char *, float);
 extern "C" void DrawTextElementf(void *, const char *, ...);
 extern "C" void DrawLayoutTextF(PanelWidget *, const char *, const char *, ...);
-extern "C" void DrawTextElemDefault(void *);
 extern "C" void DrawLayoutArtByName(PanelWidget *, const char *, const char *, int);
 
 // Draws the custom-course menu: a page of 10 names with their numbers, the cursor, the option buttons,
@@ -728,9 +718,9 @@ extern "C" void DrawTrackMusicMenu(void) {
         V2 step;
         V2 cursor;
         long hilite;
-        TextBox *name;
-        TextBox *num;
-        TextBox *next;
+        TextElem *name;
+        TextElem *num;
+        TextElem *next;
         PanelBox *mark;
         long base;
         long i;
@@ -760,8 +750,8 @@ extern "C" void DrawTrackMusicMenu(void) {
         base = gTrackMusicPage * 10;
         for (i = base; i < gTrackMusicSongs.m_count && i < base + 10; i++) {
             long row = i - base;
-            TextBox nameBox;
-            TextBox numBox;
+            TextElem nameBox;
+            TextElem numBox;
             char buf[0xFF];
             nameBox = *name;
             nameBox.pos.x = nameBox.pos.x + step.x * (float)row;
@@ -783,18 +773,18 @@ extern "C" void DrawTrackMusicMenu(void) {
             }
             memset(buf, 0, sizeof(buf));
             strncpy(buf, ((char **)gTrackMusicSongs.m_entries)[i], sizeof(buf) - 1);
-            while (strlen(buf) > 4 && CalculateDashTextWidth(buf, nameBox.size) > 385.0f) {
+            while (strlen(buf) > 4 && CalculateDashTextWidth(buf, nameBox.scale) > 385.0f) {
                 buf[strlen(buf) - 1] = 0;
             }
             DrawTextElementf(&nameBox, "%s", buf);
             DrawTextElementf(&numBox, "%d.", i + 1);
         }
         {
-            TextBox *opt = COURSE_LAYOUT->FindText("default_item");
+            TextElem *opt = COURSE_LAYOUT->FindText("default_item");
             if (opt != 0) {
                 long selected = 0;
                 long style;
-                TextBox box;
+                TextElem box;
                 if (gTrackMusicSelection == -2 && gTrackMusicDefaultAll == 0) {
                     selected = 1;
                 }
@@ -808,11 +798,11 @@ extern "C" void DrawTrackMusicMenu(void) {
             }
         }
         {
-            TextBox *opt = COURSE_LAYOUT->FindText("default_all_item");
+            TextElem *opt = COURSE_LAYOUT->FindText("default_all_item");
             if (opt != 0) {
                 long selected = 0;
                 long style;
-                TextBox box;
+                TextElem box;
                 if (gTrackMusicSelection == -2 && gTrackMusicDefaultAll == 1) {
                     selected = 1;
                 }
@@ -827,11 +817,11 @@ extern "C" void DrawTrackMusicMenu(void) {
         }
         if (CountMp3Tracks() > 0) {
             {
-                TextBox *opt = COURSE_LAYOUT->FindText("random_item");
+                TextElem *opt = COURSE_LAYOUT->FindText("random_item");
                 if (opt != 0) {
                     long selected = 0;
                     long style;
-                    TextBox box;
+                    TextElem box;
                     if (gTrackMusicSelection == -1 && gTrackMusicRandomAll == 0) {
                         selected = 1;
                     }
@@ -845,11 +835,11 @@ extern "C" void DrawTrackMusicMenu(void) {
                 }
             }
             {
-                TextBox *opt = COURSE_LAYOUT->FindText("random_all_item");
+                TextElem *opt = COURSE_LAYOUT->FindText("random_all_item");
                 if (opt != 0) {
                     long selected = 0;
                     long style;
-                    TextBox box;
+                    TextElem box;
                     if (gTrackMusicSelection == -1 && gTrackMusicRandomAll == 1) {
                         selected = 1;
                     }
@@ -990,7 +980,6 @@ void CloseTrackMusicMenu(void) {
     ResumePhysics();
 }
 
-extern void SafeSprintf(void *, ...);
 extern unsigned char gRaceMusicLoaded;
 extern unsigned char gPostRaceMusicLoaded;
 extern unsigned char gPreRaceMusicLoaded;

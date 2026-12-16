@@ -8,6 +8,7 @@
 #include <math.h>
 #include "game/uicontext.h"
 #include "game/common.h"
+#include "game/gtext.h"
 #include "game/league.h"
 #include "game/driver.h"
 #include "game/options.h"
@@ -90,17 +91,11 @@ struct ViewLayout {
 #include "game/clamp01.h"
 
 extern "C" {
-int LoadTextFont(const char* font);  // gtext.cpp: returns the loaded font (GTextFont*)
+GTextFont* LoadTextFont(const char* font);  // gtext.cpp: returns the loaded font (GTextFont*)
 void FreeTextBuffer(void);
-int GetGTextFontHeight(int font);
-int gTextGetFont(const char* name);
-void ReleaseGTextFont(int font);
-f32 CalculateTextWidth(int font, const char* text, f32 scale);
 void QueueText(const char* text, u32 color, int flags, int unk, f32 x, f32 y, f32 scale);
-void DrawColoredText(const char* text, int font, f32 x, f32 y, u32 color, int flags, f32 scale, f32 z, f32 alpha);
-void DrawWrappedText(const char* text, int font, u32 color, int flags, int wrap, f32 x, f32 y, f32 w, f32 scale, f32 z, f32 alpha);
-void PrintFormattedText(int font, u32 color, int flags, const char* fmt, f32 x, f32 y, f32 z, f32 scale,
-                 f32 alpha, ...);
+void DrawWrappedText(const char* text, GTextFont* font, u32 color, int flags, int wrap, f32 x, f32 y, f32 w, f32 scale, f32 z, f32 alpha);
+
 GameSound* CreateSound2D(const char* name, int flags);
 ILayout* LoadOverlayLayout(const char* name);
 void SetOutlineColor(u32 color);
@@ -263,9 +258,9 @@ DashRowList gDashRightRows;  // right rows
 DashRowList gDashCenterRows;  // centre rows
 BoxInfo gDashCenterBox;
 
-int gDashTextFont;  // font
-int gDashDigitFont;  // digit font
-int gDashBigTextFont;  // big text font
+GTextFont* gDashTextFont;  // font
+GTextFont* gDashDigitFont;  // digit font
+GTextFont* gDashBigTextFont;  // big text font
 f32 gDashDigitWidth;  // digit width
 s32 gDashViewCount;  // number of views
 u8 gScreenViewportsSet;
@@ -276,8 +271,8 @@ GameSound* gDashCountdownLowSound;
 GameSound* gDashCountdownHighSound;
 gArtSet* gDashCountdownArt;
 gArtSet* gDashFontArt;
-int gDashFont;
-int gDashFont2;
+GTextFont* gDashFont;
+GTextFont* gDashFont2;
 gArtSet* gReplayButtonArt;
 gArtSet* gDashUIElemsArt;
 gArtSet* gNiceBoxArt;

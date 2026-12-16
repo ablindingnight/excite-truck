@@ -4,6 +4,7 @@
 // lightning flash overlay. Names are guesses apart from the strings.
 // Talks to: model, mlist, mrender, groundvis, res, efxman, world.
 #include "game/common.h"
+#include "game/joint.h"
 #include "game/model.h"
 #include "game/res.h"
 #include "game/world.h"
@@ -110,7 +111,6 @@ s32 GetOrCreateModelInstance(const char* tag, void* model, int a, int b);
 void BuildModelDisplayLists(void* model);
 void FreeModelPrims(void* model);
 void ReleaseModel(s32 h);
-int FindJointMatrixByName(s32 model, const char* name, f32** out);
 void mrFullscreenAdd(u32 color);
 void SwapAndRelocateMList(void* l, void* base);
 void SortAndInitializeRenderBatches(void* l);
@@ -460,11 +460,11 @@ int LoadGrafResource(const char* name) {
     gParallaxScale = 0.5f;
     const char* sky = "psky.mod";
     if (ResourceExists(sky)) {
-        f32* parallax_scale;
+        ValMatrix* parallax_scale;
         s32 model = gSkyModel = mrModelLoad(sky, 0, 0);
         parallax_scale = 0;
         if (FindJointMatrixByName(model, "parallax_scale", &parallax_scale)) {
-            gParallaxScale = *parallax_scale;
+            gParallaxScale = parallax_scale->rot.x.x;
         }
     } else {
         gSkyModel = -1;

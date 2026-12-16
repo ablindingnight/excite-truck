@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/options.h"
 #include "game/model.h"
 #include "game/mrender.h"
 #include "game/joint.h"
@@ -86,12 +87,9 @@ f32 GetTireRadius(void* w);
 void* CreateDriverModel(const char* name, s32 model, s32 inst);
 void FreeDriverModel(void* p);
 void DrawDriverModel(void* p, CarDrawState* c, int a);
-void* GetCarLayout(const char* name);
-void DecrementLayoutReference(void* p);
 void RegisterShadowCaster(CarModel* m);
 void ApplyStuntFog(s32 index);
 void RestoreStuntFog(void);
-int SyncOptionBool(int a, const char* name, u8* flag);
 void* GetPhysMessagePhobs(void);
 ModelInfo* GetModelInfo(s32 model);
 void DrawModelShadowVolume(s32 model, const ValMatrix* frame, u32 mask, f32 t);
@@ -251,7 +249,7 @@ CarModel::CarModel(Racer* r, const CarDef* d) {
     SafeStrCopy(buf, d->vehicleName, 64);
     StrNCat(buf, ".car", 64);
     WaitForResourceSet(buf);
-    res = (CarRes*)GetCarLayout(d->vehicleName);
+    res = GetCarLayout(d->vehicleName);
     InitializeCarInfo(r->index, 0, (CarDef*)d);
     models = drawModels;
     lods = lodTable;
@@ -881,9 +879,9 @@ void CreateCarWheels(CarModel* m, Racer* r) {
         int front = i == 0 || i == 1;
         const char* cls;
         if (front) {
-            cls = m->res->values->FindChild("Front")->GetValue("wheel_class");
+            cls = m->res->physics->FindChild("Front")->GetValue("wheel_class");
         } else {
-            cls = m->res->values->FindChild("Rear")->GetValue("wheel_class");
+            cls = m->res->physics->FindChild("Rear")->GetValue("wheel_class");
         }
         m->wheels[i] = CreateWheelMod(cls, m->index, i);
         r->wheelSize[i] = GetTireRadius(m->wheels[i]);
@@ -929,7 +927,7 @@ f32 gVoltGaugeValue = 12.3f;  // battery volts
 void InitializeDashboardGauges(CarModel* m, u8* data) {
     m->car = (CarDrawState*)(data + m->offset);
     SetCarDrawState(m->index, m->car);
-    ValueNode* node = m->res->values->FindChild("Chassis");
+    ValueNode* node = m->res->physics->FindChild("Chassis");
     ParseGaugeDefinition(&m->volts, node, m->chassis, "volt_gauge", 1.0f, 0.0f, &gVoltGaugeValue);
     ParseGaugeDefinition(&m->speedometer, node, m->chassis, "speedometer", Mph(1.0f), Mph(0.0f), &m->car->speedXZ);
     SetupNeedleSliderFromNodes(&m->speedoSlider, node, "speedo_slider", &m->car->speedXZ, Mph(1.0f), Mph(0.0f));

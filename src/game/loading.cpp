@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "game/common.h"
+#include "game/gtext.h"
 #include "game/uidraw.h"
 #include "game/highscore.h"
 #include "game/res.h"
@@ -69,13 +70,8 @@ class LocString;
 extern "C" {
 extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
-void* gTextGetFont(const char* name);  // load font
-void ReleaseGTextFont(void* font);
-void DrawColoredText(const char* text, void* font, f32 x, f32 y, u32 color, int align, f32 scale, f32 a, f32 b);
-f32 CalculateTextWidth(void* font, const char* text, f32 scale);
-void DrawWrappedText(const char* text, void* font, u32 color, int align, int unk, f32 x, f32 y, f32 width,
+void DrawWrappedText(const char* text, GTextFont* font, u32 color, int align, int unk, f32 x, f32 y, f32 width,
                  f32 scale, f32 a, f32 b);
-void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, s32 tex, f32 u0, f32 v0, f32 u1, f32 v1, u32 color);
 int GetNamedCameraPose(const char* name, ValMatrix* frame, f32* fov);
 void GetStartLine(f32* center, f32* dir);
 void SetSavedCameraPose(ValMatrix* pose, int view_index, f32 fov);
@@ -140,8 +136,8 @@ bool gLoadingSkipping;  // skipping
 u8 gLoadingTutorial;    // tutorial
 bool gShowLoadingTip;  // show tip
 bool gLoadingFadingOut;  // fading out
-void* gLoadingFont;  // uifnt_o.gtx
-void* gLoadingDigitFont;  // digiface.gtx
+GTextFont* gLoadingFont;  // uifnt_o.gtx
+GTextFont* gLoadingDigitFont;  // digiface.gtx
 gArtSet* gLoadingBackArt;  // loadback.img
 gArtSet* gLoadingTipsBoxArt;  // tips_box.art
 const char* gLoadingTipText;  // tip text

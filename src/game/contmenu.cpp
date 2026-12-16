@@ -4,6 +4,7 @@
 // Main function: MenuDoControlUnified.
 // Talks to: options, locale, gtext, uidraw, sound, rjoy.
 #include "game/common.h"
+#include "game/gtext.h"
 #include "game/options.h"
 #include "game/rmemcard.h"
 #include "game/mcsys.h"
@@ -66,8 +67,6 @@ public:
 // MenuDesc: game/menu.h.
 extern "C" {
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
-s32 gTextGetFont(const char* name);  // load font
-void ReleaseGTextFont(s32 font);
 Sound* CreateSound2D(const char* name, int flags);
 void SetRemoteRumble(int ch, f32 a, f32 b);
 int CountActiveControllers(void);
@@ -165,7 +164,7 @@ public:
         DrawText(*this, 0xCA, 445, 2, "UIOptions:DISABLE", off);
     }
 
-    s32 font;      // offset 0x18
+    GTextFont* font;      // offset 0x18
     int selected;  // offset 0x1C
     int index;     // offset 0x20
     int pad;       // offset 0x24 (the controller)

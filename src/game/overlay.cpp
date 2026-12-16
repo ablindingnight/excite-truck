@@ -12,6 +12,7 @@
 #include <string.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/layoutart.h"
 #include "game/replay.h"
 #include "game/league.h"
 #include "game/carrival.h"
@@ -112,7 +113,6 @@ f32 GetScreenCenterY(void);
 void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);
 void DrawLayoutArtByName(ILayout* layout, const char* name, const char* set, int index);
 void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int part);
-void DrawTextElemDefault(TextElem* item);
 }  // extern "C"
 extern "C" {
 f32 GetScreenLeft(void);

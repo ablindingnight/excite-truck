@@ -9,6 +9,7 @@
 
 #include "game/vecmul.h"
 #include "game/common.h"
+#include "game/ground.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -96,7 +97,7 @@ struct CrossSet {
 };
 
 struct CxEntry {
-    u8 data[0x4];
+    s16 hint[2];
     s32 surface[4];  // offset 0x4, per wheel
 };
 
@@ -114,7 +115,6 @@ MVec4 gMassListWork[0x100];
 #include "game/mathutil.h"
 
 extern "C" {
-void ResetGroundHint(CxEntry* e);
 void InitCarPhysicsParams(CarSetup* out);
 void ApplyCarSetupToPhysics(int car, const CarSetup* setup);
 int GetGroundAt(void* h, ValVec3* p, ValVec3* n, s32* surface);
@@ -182,7 +182,7 @@ void AddMassListCar(void) {
     memset(c, 0, sizeof(ContactSet));
     memset(x, 0, sizeof(CrossSet));
     memset(e, 0, sizeof(CxEntry));
-    ResetGroundHint(e);
+    ResetGroundHint(e->hint);
     m->pos = MassVec(0.0f, 2.0f, 0.0f);
     m->vel = MassVec(0.0f, 0.0f, 0.0f);
     m->angular_velocity = MassVec(0.0f, 0.0f, 0.0001f);
@@ -356,7 +356,7 @@ void ResetMassListCar(int car, const ValMatrix* mtx, f32 forward_speed) {
         c->wheel[i] = out;
     }
     memset(e, 0, sizeof(CxEntry));
-    ResetGroundHint(e);
+    ResetGroundHint(e->hint);
     lbl_8055E7A8 = 1;
 }
 

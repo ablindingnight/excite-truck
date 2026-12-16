@@ -96,7 +96,6 @@ f32 GetTextElemWidth(const TextElem* item, const char* text);
 void DrawLayoutArtByName(ILayout* layout, const char* box, const char* set, int part);
 void DrawLayoutArtPart(ILayout* layout, Box* item, const char* set, int part);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
-void DrawTextElemDefault(TextElem* item);
 void PrintLayoutText(ILayout* layout, const char* name, const char* fmt, ...);
 }
 
@@ -117,7 +116,6 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 struct CenterLine;
 
 extern "C" {
-PathSet* GetRacingLines(void);
 void PlaceCarOnGround(CarPlace* placement, V2* pos, V2* dir);
 }
 

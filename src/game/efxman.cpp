@@ -8,6 +8,8 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/joint.h"
+#include "game/valtable.h"
 #include "game/efxman.h"
 #include "game/efxcar.h"
 #include "game/res.h"
@@ -24,30 +26,6 @@
 #include "game/tscale.h"
 #include "game/mathutil.h"
 #include <math.h>
-
-class ValueNodeV {
-public:
-    virtual const char* GetName(void);
-    virtual int Has(const char* key);
-    virtual int GetPair(int index, const char** key, const char** value);
-    virtual const char* GetValue(const char* key);
-    virtual const char* GetString(const char* key, const char* def);
-    virtual s32 GetIntValue(const char* key);
-    virtual s32 GetInt(const char* key, s32 def);
-    virtual f32 GetFloat(const char* key);
-    virtual f32 GetFloat(const char* key, f32 def);
-    virtual s32 GetBoolValue(const char* key);
-    virtual int GetBool(const char* key, int def);
-    virtual ValVec3 GetVec3(const char* key);
-    virtual ValVec3 GetVec3Or(const char* key, ValVec3 def);
-};
-
-class EfxTable {
-public:
-    virtual ValueNodeV* Find(const char* name);
-    virtual void Unk0C(void);
-    virtual int Has(const char* name);
-};
 
 
 struct EfxGlobals {
@@ -89,11 +67,8 @@ Viewer* GetGameMode(void);
 void DrawArenaModels(void);
 void DrawArenaEffects(void);
 void DrawTutorial3D(void);
-EfxTable* LoadValueTable(const char* name);
-void FreeValueTable(EfxTable* table);
 void CopyWithUnderscores(char* buf, int size, const char* s);
 void DrawBoostAreas(void);
-int FindJointMatrixByName(s32 model, const char* name, void** out);
 int GetWorldViewMode(int a);
 int ViewShowsCarBody(int view);
 s32 GetCarSecondLodModel(CarModel* model);
@@ -450,34 +425,34 @@ int CheckEffectKeyExists(EfxInfo* model, const char* key) {
     char buf[64];
     CopyWithUnderscores(buf, 64, key);
     if (model->node) {
-        return model->node->Has(buf);
+        return model->node->HasChild(buf);
     }
     return 0;
 }
 
-ValueNodeV* FindEffectNode(EfxInfo* model, const char* key) {
+ValueNode* FindEffectNode(EfxInfo* model, const char* key) {
     char buf[64];
     CopyWithUnderscores(buf, 64, key);
-    return model->node->Find(buf);
+    return model->node->FindChild(buf);
 }
 
 ValVec3 GetEffectNodeVector(const EfxInfo* model, const char* node, const char* key) {
-    if (!model->node || !model->node->Find(node)) {
+    if (!model->node || !model->node->FindChild(node)) {
         GamePanic("efx: this model doesn't support '%s'", node);
     }
-    return model->node->Find(node)->GetVec3(key);
+    return model->node->FindChild(node)->GetVec3(key);
 }
 
 ValVec3 GetNodeVector3(const EfxInfo* model, const char* node, const char* key, ValVec3 def) {
-    if (!model->node || !model->node->Find(node)) {
+    if (!model->node || !model->node->FindChild(node)) {
         GamePanic("efx: this model doesn't support '%s'", node);
     }
-    return model->node->Find(node)->GetVec3Or(key, def);
+    return model->node->FindChild(node)->GetVec3Or(key, def);
 }
 
-void* GetCarExhaustFrame(EfxInfo* model, int exhaust_index) { return model->ex[exhaust_index]; }
+ValMatrix* GetCarExhaustFrame(EfxInfo* model, int exhaust_index) { return model->ex[exhaust_index]; }
 
-int FindEfxCarJoint(EfxInfo* model, const char* name, void** out) {
+int FindEfxCarJoint(EfxInfo* model, const char* name, ValMatrix** out) {
     u32 idx = model - gEfxCarTable;
     return FindJointMatrixByName(GetCarSecondLodModel(CarAt(idx)), name, out);
 }

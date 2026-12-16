@@ -855,20 +855,14 @@ void* Mp3ThreadMain(void* arg) {
                     const s32 pcm = info.pcmBytes;
                     if (gMp3SampleRate != gMp3PlayRate || gMp3Channels != gMp3RingChannels || gMp3FadingOut) {
                         DebugPrint("mp3: waiting for channel to starve");
-                        goto starveWaitTest;
-                        for (;;) {
+                        for (int w = 0; gMp3Underruns[1] < 4 && !gMp3RestartRequested && gMp3Enabled; w++) {
                             OSSleepTicks((s64)(OSMillisecondsToTicks(5)));
-starveWaitTest:
-                            if (gMp3Underruns[1] >= 4 || gMp3RestartRequested || !gMp3Enabled) break;
                         }
                         gMp3RingChannels = gMp3Channels;
                         gMp3WantedRate = gMp3SampleRate;
                         DebugPrint("mp3: waiting for sample rate change");
-                        goto rateWaitTest;
-                        for (;;) {
+                        for (int w = 0; gMp3PlayRate != gMp3WantedRate && !gMp3RestartRequested && gMp3Enabled; w++) {
                             OSSleepTicks((s64)(OSMillisecondsToTicks(5)));
-rateWaitTest:
-                            if (gMp3PlayRate == gMp3WantedRate || gMp3RestartRequested || !gMp3Enabled) break;
                         }
                         DebugPrint("mp3: completed sample rate change");
                         OSSleepTicks((s64)(OSMillisecondsToTicks(50)));

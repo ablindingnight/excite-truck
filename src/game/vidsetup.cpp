@@ -124,7 +124,7 @@ void GetFogRange(f32* r, f32* g, f32* b) {
     }
 }
 
-int SetFogEnabled(u8 on) {
+int SetFogEnabled(int on) {
     u8 old = gFogSettings.on;
     gFogSettings.on = on;
     SetFogRange(gFogSettings.r, gFogSettings.g, gFogSettings.on ? gFogSettings.b : 0.0f);

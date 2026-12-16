@@ -7,6 +7,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/image.h"
+#include "game/uidraw.h"
 #include "game/uiapi.h"
 #include "game/res.h"
 #include "game/mrender.h"
@@ -82,12 +84,10 @@ u32 GetWidgetGroupMask(int group);
 void AllowKeySound(void);
 void SetCanvasSize(void* p, int a, int b);
 void FreeCanvasPixels(void* p);
-void* gxGetImage(const char* name);
 const Style* CreateIdentityUIContext(void);
 void DeleteUIContext(const Style*);  // UIContext* (uictx.cpp); deletes what CreateIdentityUIContext made
 void FreeStamp(void* p);
 void ReleaseCanvas(void* p);
-void ReleaseImage(void* p);
 void UiAnimeMarkWidgetStyle(s32 style);
 int FindWidgetAtPosition(Window* win, s32 x, s32 y);
 void UpdateWindowFocus(Window* win, Widget* widget);
@@ -96,8 +96,6 @@ int FindWindowWidgetIndex(Window* win, Widget* widget);
 void UpdateMenuSelection(Window* win);
 void UpdateWindowMenuSelection(Window* win);
 void MoveWindowMenuCursor(Window* win, int horizontal, int negative);
-void CalculateScreenPosition(f32* x, f32* y, int a, int b);
-void DrawImageFrame(void* p, int a, f32 x, f32 y, f32 z);
 int IsFirstLayout(void);
 void PopUIContext(void);
 void AppendNodeToUIList(const Style* s);

@@ -21,6 +21,7 @@
 #include <math.h>
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/gtext.h"
 #include "game/trackobj.h"
 #include "game/trigf.h"
 #include "game/options.h"
@@ -129,8 +130,6 @@ struct GartElem : BoxElem {
 };
 
 extern "C" {
-void DrawTextElemDefault(TextElem* item);
-void DrawArtElem(const ArtElem* art, u32 color, s32 tex);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 void DrawLayoutArtByName(ILayout* layout, const char* box, const char* set, int part);
@@ -667,6 +666,27 @@ public:
     virtual ~CarHud(void);
     virtual StuntEvent* Alloc(void);
     f32 Advance(void);
+    // Method name unproven. Ends the stunts on show and returns the points to add: a finish banks the finished ones,
+    // a crash throws away the running ones and returns 0 (retail's Wipe adds that 0.0f to the score).
+    f32 EndStunts(bool crashed) {
+        f32 add = 0.0f;
+        if (!crashed && current) {
+            add += current->points;
+            free.PushBack(current);
+            current = 0;
+        }
+        StuntIter it(&pending, 0);
+        for (; it.Valid(); it.Next()) {
+            if ((it->running != 0) == crashed) {
+                if (!crashed && it->ready) {
+                    add += it->points;
+                }
+                it.Remove();
+                free.PushBack(it.Get());
+            }
+        }
+        return add;
+    }
     StuntEvent pool[16];   // offset 0x4
     StuntQueue free;       // offset 0x1244
     StuntQueue pending;    // offset 0x124C
@@ -873,8 +893,6 @@ extern s32 gBetaTurboMode;
 // What the race keeps about one car (0xC0, eight of them in BetaMaster).
 class BetaCar {
 public:
-    void BankStunts(const RaceCarRec* race_car);
-public:
     void Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles);
     void DrawHud(ILayout* layout, int view) const;
     int IsMeterFull(void) const;
@@ -885,22 +903,10 @@ public:
     void DrawWinner(ILayout* layout) const;
     void Reset(void);
     void Wipe(void) {
-        f32 add = 0.0f;
-        CarHud* car_hud;
         fullFlash = 0.0f;
         meter = 0.5f * meter;
         star = 0;
-        car_hud = hud;
-        {
-            StuntIter it(&car_hud->pending, 0);
-            for (; it.Valid(); it.Next()) {
-                if (it->running) {
-                    it.Remove();
-                    car_hud->free.PushBack(it.Get());
-                }
-            }
-        }
-        score += add;
+        score += hud->EndStunts(true);
         meterObj->Reset();
         if (boosts > 1) {
             flash[0] = 1.5f;
@@ -1201,7 +1207,7 @@ ILayout* gBetaMultiLayout;
 ILayout* gBetaResultsLayout;
 ILayout* gBetaResultsLayout2Player;
 f32 hispeedThresh;  // high-speed threshold
-s32 gBetaDigitFont;
+GTextFont* gBetaDigitFont;
 s32 gSpinTriggerModel = NoModel();  // the spin-trigger model, loaded on first use
 s32 gPickupsAlive;  // pickups alive
 
@@ -2157,35 +2163,9 @@ void BetaCar::Retire(void) {
     RecordAwardRaceTime(id, 0, master->timer.limit - left);
 }
 
-/* Helper name unproven: stops the meter and adds the points of finished stunts to the score. */
-inline void BetaCar::BankStunts(const RaceCarRec* race_car) {
-    f32 add;
-    CarHud* car_hud;
-    meterObj->Stop(race_car);
-    car_hud = hud;
-    add = 0.0f;
-    if (car_hud->current) {
-        add += car_hud->current->points;
-        car_hud->free.PushBack(car_hud->current);
-        car_hud->current = 0;
-    }
-    {
-        StuntIter it(&car_hud->pending, 0);
-        for (; it.Valid(); it.Next()) {
-            if (!it->running) {
-                if (it->ready) {
-                    add += it->points;
-                }
-                it.Remove();
-                car_hud->free.PushBack(it.Get());
-            }
-        }
-    }
-    score += add;
-}
-
 void BetaCar::Finish(const RaceCarRec* race_car) {
-    BankStunts(race_car);
+    meterObj->Stop(race_car);
+    score += hud->EndStunts(false);
     overtime = gPhysicsTime;
     result.Finish(this);
     if (!result.dnf) {
@@ -2204,7 +2184,6 @@ extern "C" {
 void AddPhysicsListener(IRaceListener* l);
 void AddCarListener(IStuntListener* l);
 void AddRaceListener(IPickupListener* l);
-s32 gTextGetFont(const char* name);  // load font
 void fn_80167834(void);
 void InitRings(void);
 }
@@ -2215,7 +2194,7 @@ extern ILayout* gBetaLayout2Player;
 extern ILayout* gBetaMultiLayout;
 extern ILayout* gBetaResultsLayout;
 extern ILayout* gBetaResultsLayout2Player;
-extern s32 gBetaDigitFont;
+extern GTextFont* gBetaDigitFont;
 
 static inline void InitBeta(BetaMaster* master) {
     gBetaMaster = master;
@@ -2341,7 +2320,6 @@ f32 CalculateTimeLimit(int event, int difficulty) {
 }  // extern "C"
 
 extern "C" {
-void ReleaseGTextFont(s32 font);
 void RemoveRaceListener(IPickupListener* l);
 void RemoveCarListener(IStuntListener* l);
 void RemovePhysicsListener(IRaceListener* l);

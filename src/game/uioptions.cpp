@@ -5,6 +5,7 @@
 // guesses apart from the strings.
 // Talks to: options, opsound, ident, unk_8020F3B4 (track music), eventpath, locale, gtext.
 #include "game/common.h"
+#include "game/gtext.h"
 #include "game/credits.h"
 #include "game/uiapi.h"
 #include "game/eventpath.h"
@@ -60,8 +61,6 @@ void MixerSetSoundMode(s32 mode);
 s32 GetDisplayType(void);
 u8 IsCareerPathFullyUnlocked(int a);
 void MenuDoControlUnified(void);
-void* gTextGetFont(const char* font);
-void ReleaseGTextFont(void* font);
 int ConfirmEraseBody(int unused);
 int AreSpecialIconsUnlocked(void);
 }
@@ -124,7 +123,7 @@ public:
     const char** strs;  // offset 0x18
     s32 count;          // offset 0x1C
     s32* value;         // offset 0x20
-    void* font;         // offset 0x24
+    GTextFont* font;         // offset 0x24
     u8 dirty;           // offset 0x28
 };
 

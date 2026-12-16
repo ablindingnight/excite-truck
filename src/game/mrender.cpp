@@ -49,16 +49,17 @@ void DrawColVtxTriangles(const ColVtx* verts, int unused, const u16* idx, int n)
 void SetRenderTexture(int a);
 void SetGxProjection(f32 a, f32 b, f32 fov, f32 aspect);
 void SetGxTevAlpha(f32 a);
-void SetGxLightDirection(void* v, f32 a);
+void SetGxLightDirection(const ValVec3* dir, f32 scale);
 f32 drGetTextureLodBias(void);
 int BeginShadowAlphaPass(int a);
 void DrawShadowAlphaBuffer(int a);
 void SetupRenderState(void);
 void SetCullMode(int a);
-void* CreateGenericDrawList(int a);
-void DeleteGenericDrawList(void* p);
-void AddTriangleStrip(void* p, f32 x, f32 y, f32 z, int a, f32 s, f32 t, int b);
-void DrawGenericDrawList(void* p);
+class GenericDrawList;
+GenericDrawList* CreateGenericDrawList(s32 max);
+void DeleteGenericDrawList(GenericDrawList* list);
+void AddTriangleStrip(GenericDrawList* list, f32 x, f32 y, f32 z, u32 color, f32 u, f32 v, int strip);
+void DrawGenericDrawList(GenericDrawList* list);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -79,7 +80,7 @@ struct DrawListWrapper {
     void Add(int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t);
     void Draw(void);
 
-    void* fx;    // offset 0x0
+    GenericDrawList* fx;  // offset 0x0
     VecP pos;    // offset 0x4
     f32 radius;  // offset 0x10
     s32 count;   // offset 0x14

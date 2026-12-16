@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-int SetFogEnabled(u8 on);
+int SetFogEnabled(int on);
 void FinishVideoFrame(void);
 void StoreAndSetFogRange(f32 r, f32 g, f32 b);
 

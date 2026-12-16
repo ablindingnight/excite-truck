@@ -9,6 +9,7 @@
 #include <string.h>
 #include "game/simplearray.h"
 #include "game/common.h"
+#include "game/layoutart.h"
 #include "game/valvec4.h"
 #include "game/tutorial.h"
 #include "game/awards.h"
@@ -566,7 +567,6 @@ StatHandler* StatHandler_Create(u32 type, const StatDesc* desc) {
 extern "C" {
 void DrawOverlayBox(GartElem* box, u32 color, gArtSet* art);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
-void DrawTextElemDefault(TextElem* item);
 }
 
 // The live update element for the current difficulty.

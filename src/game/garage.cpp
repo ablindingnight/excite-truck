@@ -6,6 +6,8 @@
 // Talks to: caruimod (3D truck), driver, carstats, carclass, unlocks, gart, uiobjs.
 #include "game/simplearray.h"
 #include "game/common.h"
+#include "game/texture.h"
+#include "game/uidraw.h"
 #include "game/uiapi.h"
 #include "game/carclass.h"
 #include "game/ident.h"
@@ -96,7 +98,6 @@ struct GarageFlags {
 extern "C" {
 void PollFrontEndSelectionMenu(u8* p);
 int GetButtonState(u32 ch, int feature);
-void gxForgetTexture(u8* p);
 f32 GetWidgetWindowFade(void);  // menu fade-in (0..1)
 }
 
@@ -113,7 +114,6 @@ class CarPick;
 }
 
 
-extern "C" u8* LoadTextureByName(const char* name, int flags);
 
 // The car icon table (caricons.val): two icons per Car entry, plain and "_e"; shared by the car lists and
 // released with the last one.
@@ -247,7 +247,7 @@ public:
 
     SlotAnim* slots;  // offset 0x18
     s32 count;        // offset 0x1C
-    u8* tex;          // offset 0x20
+    s32 tex;          // offset 0x20
     gArtSet* art;          // offset 0x24
     f32 pos;          // offset 0x28: eased toward sel
     s32 sel;          // offset 0x2C
@@ -961,9 +961,6 @@ int CarPick::Key(int key) {
 }
 
 
-extern "C" {
-void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, u8* tex, f32 u0, f32 v0, f32 u1, f32 v1, u32 color);
-}
 
 // A car's paint `i`, or white when out of range.
 static inline u32 PaintColor(CarEntry* entry, s32 color_index) {
@@ -1122,7 +1119,6 @@ extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
 
 extern "C" {
-void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, u8* tex, f32 u0, f32 v0, f32 u1, f32 v1, u32 color);
 
 
 // Draws the slot strip: the backdrop, each slot sliding/fading by its distance from the cursor, and the frame.

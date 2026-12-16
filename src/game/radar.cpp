@@ -3,6 +3,7 @@
 // distance. Names are guesses apart from the art names.
 // Used by the crush mode. Talks to: mrender, ovlayout, phystask, world, crushmaster.
 #include "game/common.h"
+#include "game/layoutart.h"
 #include "game/world.h"
 #include "game/ovlayout.h"
 #include "game/mrender.h"
@@ -31,7 +32,6 @@ int IsCarRacing(int i);
 extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
 extern s32 gCarBodyCount;    // car count
 
-extern "C" void DrawArtElem(const ArtElem* art, u32 color, s32 tex);
 
 
 

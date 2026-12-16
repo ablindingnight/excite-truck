@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/uidraw.h"
 #include "game/carclass.h"
 #include "game/kernel.h"
 #include "game/uianime.h"
@@ -25,7 +26,6 @@ extern "C" {
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 int RepGetRating(void);                   // reputation rating
 const char* GetCarClassNameById(s32 id);
-void CalculateScreenPosition(f32* x, f32* y, int a, int b);  // element position
 
 }
 

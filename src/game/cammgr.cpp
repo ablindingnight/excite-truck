@@ -9,6 +9,7 @@
 #include "game/valmatrix_mul.h"
 #include "game/matrixutil.h"
 #include "game/common.h"
+#include "game/ground.h"
 #include "game/cammgr.h"
 #include "game/racerslot.h"
 #include "game/carinfo.h"
@@ -63,7 +64,6 @@ void EventUnInstallHandler(void* cb);
 void FreeCameraScript(void);
 void PhysCameraEnd(void);
 void FreeVolumeHandle(void* p);
-void ResetGroundHint(void* p);
 void SetPrimaryCameraCycleRequest(int i, u8 b);
 int GetCameraModeFlags(int mode);
 int GetCamModeFlags(int mode);
@@ -94,7 +94,7 @@ extern GameSound* gCameraCheerSound;
 extern u32 gCrashVolumeHandle;
 extern s32 gCamMountFrom;
 extern s32 gCamMountTo;
-extern u8 gCamGroundHint[8];
+extern s16 gCamGroundHint[4];
 extern CamRec gCameraRecords[4];
 extern s32 gPendingCameraOffsets[];
 extern f32 gCamZoomTimers[];
@@ -543,7 +543,7 @@ void ResetCameraManager(void) {
             id.pos.Set(0.0f, 0.0f, 0.0f);
             GetCurrentNamedCamPose(&c->saved, &c->saved_fov);
         }
-        ResetGroundHint((u8*)&c->camGroundHint);
+        ResetGroundHint(&c->camGroundHint);
         c->prev.pose.rot.Identity();
         c->prev.pose.pos.Set(0.0f, 0.0f, 0.0f);
         c->prev.fov = 1.5707964f;
@@ -815,7 +815,7 @@ s32 gPendingCameraOffsets[4];
 f32 gPassByRangeSq = Sq(30.0f);
 s32 gCamMountFrom;
 s32 gCamMountTo;
-u8 gCamGroundHint[8];
+s16 gCamGroundHint[4];
 extern const CamMount gCamMounts[3] = {
     {{0.0f, 0.7f, 0.0f}, {0.0f, 0.8f, 9.0f}, DegToRad(42.5f), 1},
     {{0.0f, -0.5f, -30.5f}, {0.0f, 2.1f, 1.0f}, DegToRad(55.0f), 1},
@@ -867,7 +867,7 @@ void UpdateIdealLineCamera(CamRec* c) {
             v.z = xz.y;
             ValVec3 n;
             hit = 0;
-            GetGroundAt(&gCamGroundHint, &v, &n, &hit);
+            GetGroundAt(gCamGroundHint, &v, &n, &hit);
             r = &fr[j];
             r->rot.z.Set(f.dir.x, 0.0f, f.dir.y);
             PSVECNormalize(&r->rot.z, &r->rot.z);
@@ -925,7 +925,7 @@ void UpdateIdealLineCamera(CamRec* c) {
 void ResetCameraMountSelection(s32 mount_index) {
     gCamMountFrom = mount_index;
     gCamMountTo = mount_index;
-    ResetGroundHint(&gCamGroundHint);
+    ResetGroundHint(gCamGroundHint);
 }
 
 // Mode set as a bit mask over modes 4..23 (the original tests a mask, not a switch).

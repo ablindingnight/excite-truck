@@ -11,6 +11,7 @@
 #include "game/lerpv2.h"
 #include "game/units.h"
 #include "game/common.h"
+#include "game/layoutart.h"
 #include "game/interlude.h"
 #include "game/tutorial.h"
 #include "game/achieve.h"
@@ -66,7 +67,6 @@ void RunEventByIndex(int event, void* out);
 void DrawOverlayBox(GartElem* elem, u32 color, gArtSet* art);
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
 void DrawLayoutTextF(void* layout, const char* elem, const char* fmt, ...);
-void DrawTextElemDefault(TextElem* item);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -192,7 +192,6 @@ void StartReturnToCarCam(int a);
 void SnapToGround(void* p);
 void SetLapBannerLine(const void* a, const void* b);
 void SetZoneLiteFreeLaps(int a);
-void DrawArtElem(void* art, s32 color, s32 tex);
 void PrintLayoutText(ILayout* layout, const char* elem, const char* fmt, ...);
 GameSound* CreateSound2D(const char* name, int flags);
 TPath* ParseBoundPoints(ValueNode* node);
@@ -1644,9 +1643,6 @@ inline int ChalList::Draw(int a) {
 
 // Ideal-line walker (idealline.cpp).
 struct V2;
-extern "C" {
-PathSet* GetRacingLines(void);
-}
 namespace {
 
 struct LineNode {

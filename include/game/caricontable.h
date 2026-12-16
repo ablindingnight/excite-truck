@@ -5,17 +5,12 @@
 // for every unit (port ODR work, 2026-11-16). Class and helper names unproven; field names follow the .val keys.
 #include <string.h>
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/strcopy.h"
 #include "game/valtable.h"
-#include "game/strcopy.h"
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
-
-extern "C" {
-u8* LoadTextureByName(const char* name, int flags);  // load a texture
-void gxForgetTexture(u8* tex);
-}
 
 // A fixed-size name with a bounded append.
 template <int N> struct IconName {
@@ -33,8 +28,8 @@ template <int N> struct IconName {
 // One icon (0x38).
 struct CarIcon {
     IconName<32> name;  // offset 0x0 (the "chassis" key, "_e" appended for the second icon)
-    u8* tex;            // offset 0x20
-    u8* overlay;        // offset 0x24
+    s32 tex;            // offset 0x20
+    s32 overlay;        // offset 0x24
     f32 u1;             // offset 0x28
     f32 v1;             // offset 0x2C
     f32 u2;             // offset 0x30
@@ -64,7 +59,6 @@ struct CarIconTable {
         }
         return -1;
     }
-
 
     CarIcon* icons;  // offset 0x0
     s32 count;       // offset 0x4

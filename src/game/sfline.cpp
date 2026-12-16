@@ -3,6 +3,7 @@
 // guesses apart from the config key and texture.
 // Texture sfsquare.tex, switch "show_ground_sfline". Talks to: idealline, ground, mrender, texture.
 #include "game/common.h"
+#include "game/pathset.h"
 #include "game/configroot.h"
 #include "game/tutorial.h"
 #include "game/sfline.h"
@@ -17,18 +18,6 @@
 #include <math.h>
 #include "game/eventtype.h"
 
-struct SFPath {
-    u8 pad0[0x18];
-    u32 flags;  // offset 0x18: node count in the high half
-    IdealPoint* nodes;  // offset 0x1C
-};
-
-class SFPathSet {
-public:
-    virtual SFPath* GetPath(int i);  // 0x08
-    virtual SFPath* GetLine(int i);  // 0x0C
-};
-
 // Ideal-line walker (idealline.cpp).
 struct V2;
 struct CenterLine;
@@ -36,7 +25,6 @@ struct CenterLine;
 struct DrawList;
 
 extern "C" {
-SFPathSet* GetRacingLines(void);
 int SnapToGroundWithHint(s16* h, ValVec3* pos);
 DrawList* CreateMrDrawList(int n);
 void DeleteMrDrawList(DrawList* draw_list);
@@ -102,7 +90,7 @@ int ShouldShowGroundSFLine(void) {
     return show && mode != kEventCrush && (mode & kEventRaceFlag) && !IsTutorialTaskActive();
 }
 
-IdealPoint* FindStartLineSegment(IdealPoint* first, IdealPoint* n, SFPath* path) {
+IdealPoint* FindStartLineSegment(IdealPoint* first, IdealPoint* n, IdealLineRes* path) {
     int i = 0;
     do {
         f32 d0 = ProjectVectorOntoDirection(&first->dir, &n->pos, &first->pos);
@@ -113,8 +101,8 @@ IdealPoint* FindStartLineSegment(IdealPoint* first, IdealPoint* n, SFPath* path)
         if (d0 < 0.0f) {
             n = n->next;
         } else if (d0 > 0.0f) {
-            if (n == path->nodes) {
-                n = path->nodes + (path->flags >> 16) - 1;
+            if (n == path->points) {
+                n = path->points + (path->total >> 16) - 1;
             } else {
                 n--;
             }
@@ -124,20 +112,20 @@ IdealPoint* FindStartLineSegment(IdealPoint* first, IdealPoint* n, SFPath* path)
 }
 
 void GetStartLine(V2* pos, V2* dir) {
-    SFPath* path = GetRacingLines()->GetPath(0);
-    IdealPoint* f = path->nodes;
+    IdealLineRes* path = GetRacingLines()->GetLine(0);
+    IdealPoint* f = path->points;
     dir->x = f->dir.x;
     dir->y = f->dir.y;
     LineFollower it;
-    SFPath* line = GetRacingLines()->GetLine(0);
+    IdealLineRes* line = GetRacingLines()->GetRacingLine(0);
     it.SetLine((CenterLine*)line);
     ILPos h;
-    it.Locate((V2*)path->nodes, 0, &h, 0);
-    IdealPoint* n = FindStartLineSegment(path->nodes, h.seg, line);
+    it.Locate((V2*)path->points, 0, &h, 0);
+    IdealPoint* n = FindStartLineSegment(path->points, h.seg, line);
     for (f32 t = 0.0f; t < 1.0f; t += 0.025f) {
         pos->x = n->pos.x + t * (n->next->pos.x - n->pos.x);
         pos->y = n->pos.y + t * (n->next->pos.y - n->pos.y);
-        if (ProjectVectorOntoDirection(&path->nodes->dir, pos, &path->nodes->pos) >= 0.0f) {
+        if (ProjectVectorOntoDirection(&path->points->dir, pos, &path->points->pos) >= 0.0f) {
             break;
         }
     }

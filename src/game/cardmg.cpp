@@ -5,6 +5,7 @@
 // Talks to: carbody, rigid and joint (physics of loose parts), carstate, random.
 #include <string.h>
 #include "game/common.h"
+#include "game/joint.h"
 #include "game/phystask.h"
 #include "game/random.h"
 #include "game/log.h"
@@ -128,7 +129,6 @@ int FindNearestDamagePoint(CarBody* car, const f32* pos) {
 // The car's paint/flag state block (carstate.cpp).
 
 extern "C" {
-int FindJointMatrixByName(s32 model, const char* name, ValMatrix** bone);
 void CopyCarStateBlock(const CarStateBlock* block, CarState* out);
 void CarStateReset(CarState* s);
 }

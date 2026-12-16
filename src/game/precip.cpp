@@ -8,6 +8,7 @@
 #include "game/vecmul.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/weather.h"
 #include "game/mrender.h"
 
 struct PartSys;
@@ -51,14 +52,6 @@ struct DropHit {
     s32 source;    // offset 0x4
     f32 dist;      // offset 0x8
     u8 enabled;    // offset 0xC
-};
-
-struct WeatherCfg {
-    s32 type;     // offset 0x0
-    u8 pad4[4];
-    u32 color;    // offset 0x8
-    f32 fog[3];   // offset 0xC
-    u8 fogOn;     // offset 0x18
 };
 
 #include "game/worldstate.h"
@@ -147,7 +140,6 @@ public:
 int IsLoading(void);
 
 extern "C" {
-WeatherCfg* GetWeatherDef(void);
 void RegisterEfxCallback(void (*cb)(const DropHit* hits, int n));
 void DestroyParticleSystem(PartSys* sys);
 void ClearGxFogRange(void);
@@ -231,12 +223,12 @@ f32 CalculateDeltaTime(void) {
 
 f32 GetPrecipDeltaTime(void) { return gPrecipDeltaTime; }
 
-void InitPrecipitation(WeatherCfg* config);
+void InitPrecipitation(WeatherDef* config);
 void SplashRainOnCars(const DropHit* hits, int n);
 void InitializeMistEffects(void);
 
 void InitializeWeatherEffects(void) {
-    WeatherCfg* c = GetWeatherDef();
+    WeatherDef* c = GetWeatherDef();
     if (GetNumPlayers() == 1) {
         InitPrecipitation(c);
     }
@@ -300,20 +292,20 @@ void UpdatePrecip(void) {
 }
 
 void ApplyWeatherFog(void) {
-    WeatherCfg* c = GetWeatherDef();
-    if (c->fogOn) {
+    WeatherDef* c = GetWeatherDef();
+    if (c->hasFog) {
         SetFogEnabled(1);
-        SetFogColor(c->color);
-        StoreAndSetFogRange(c->fog[0], c->fog[1], c->fog[2]);
+        SetFogColor(c->fogColor);
+        StoreAndSetFogRange(c->fogStart, c->fogStop, c->fogDensity);
     }
 }
 
 void DisableFog(void) { SetFogEnabled(0); }
 
 void DrawWeatherEffects(void) {
-    WeatherCfg* c = GetWeatherDef();
+    WeatherDef* c = GetWeatherDef();
     DrawMists();
-    if (c->fogOn) {
+    if (c->hasFog) {
         ClearGxFogRange();
     }
     if (gRainSystemPtr) {
@@ -421,8 +413,8 @@ void InitializeSnowSystem(f32 density) {
     gSnowSystemPtr = new ("snow system") SnowSystem(n, 0);
 }
 
-void InitPrecipitation(WeatherCfg* config) {
-    switch (config->type) {
+void InitPrecipitation(WeatherDef* config) {
+    switch (config->precip) {
     case 1:
         InitializeRainSystem(1.0f);
         break;

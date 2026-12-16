@@ -10,6 +10,8 @@
 #include <string.h>
 #include "game/simplearray.h"
 #include "game/common.h"
+#include "game/gtext.h"
+#include "game/vidsetup.h"
 #include "game/kernel.h"
 #include "game/uitext.h"
 #include "game/model.h"
@@ -69,7 +71,10 @@ struct AnimElem {
     s32 type;     // offset 0x0
     s32* dst;     // offset 0x4, receives each key's signal
     ArtXform* xform;  // offset 0x8, attach transform
-    s32 handle;   // offset 0xC, model or font
+    union {  // offset 0xC
+        s32 modelHandle;
+        GTextFont* fontHandle;
+    };
     union {
         struct {
             f32 scale;   // offset 0x10
@@ -135,12 +140,9 @@ struct ArtList : DynamicSimpleArray<ArtAnimEntry> {
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 extern "C" {
-s32 SetFogEnabled(s32 mode);
 // PROVISIONAL-GTEXT-CROSSCLASS-SOURCE-ORDER: actual callee whole-equal; original relative class order unproven.
-void PrintfGTextXform(s32 font, f32 x, f32 y, f32 z, u32 color, u32 justify, const ValMatrix* xform, const char* fmt, f32 scale,
+void PrintfGTextXform(GTextFont* font, f32 x, f32 y, f32 z, u32 color, u32 justify, const ValMatrix* xform, const char* fmt, f32 scale,
                  f32 xs, ...);
-s32 gTextGetFont(const char* name);
-void ReleaseGTextFont(s32 font);
 void DrawUITextF(int x, int y, u32 color, const char* fmt, ...);
 }
 
@@ -324,7 +326,7 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
             if (m) {
                 model = (const char*)m->value;
             }
-            e->handle = mrModelLoad(model, 0, 0);
+            e->modelHandle = mrModelLoad(model, 0, 0);
             e->model.scale = node->GetFloat("scale", 1.0f);
             const ValVec3& off = node->GetVec3Or("offset", ValV3(0.0f, 0.0f, 0.0f));
             e->model.off.x = off.x;
@@ -354,10 +356,10 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
         } else if (!strcmp(type, "text")) {
             e->type = 1;
             if (strcmp("overlay.gtx", node->GetValue("font"))) {
-                e->handle = gTextGetFont(node->GetValue("font"));
+                e->fontHandle = gTextGetFont(node->GetValue("font"));
                 e->text.scale = node->GetFloat("scale", 1.0f);
             } else {
-                e->handle = gTextGetFont("uifnt_o.gtx");
+                e->fontHandle = gTextGetFont("uifnt_o.gtx");
                 e->text.scale = 0.73333335f * node->GetFloat("scale", 1.0f);
             }
             e->text.color = ParseHexColor(node->GetString("color", ""));
@@ -507,9 +509,9 @@ void ReleaseArtAnim(ArtAnim* a) {
     for (i = 0; i < a->nElems; i++) {
         AnimElem* elem = &a->elems[i];
         if (elem->type == 1) {
-            ReleaseGTextFont(elem->handle);
+            ReleaseGTextFont(elem->fontHandle);
         } else if (elem->type == 2) {
-            mrModelUnload(elem->handle);
+            mrModelUnload(elem->modelHandle);
         }
     }
     for (i = 0; i < a->nPaths; i++) {
@@ -619,16 +621,16 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
                     SetDrawAlpha(alpha);
                     s32 group = e->model.mapped ? *e->model.mapped : e->model.group;
                     if (group < 0) {
-                        DrawWholeModel(e->handle, &m);
+                        DrawWholeModel(e->modelHandle, &m);
                     } else {
-                        DrawModelMasked(e->handle, &m, -1, 1 << group);
+                        DrawModelMasked(e->modelHandle, &m, -1, 1 << group);
                     }
                     ResetTevAlpha();
                 } else if (e->type == 1) {
                     u32 text_color = e->text.color;
                     f32 av = alpha * (f32)(text_color >> 24);
                     int text_alpha = ClampByte(Round(av));
-                    PrintfGTextXform(e->handle, 0.0f, 0.0f, 0.0f,
+                    PrintfGTextXform(e->fontHandle, 0.0f, 0.0f, 0.0f,
                                 ARGB(text_alpha, text_color >> 16, text_color >> 8, text_color),
                                 e->text.justify, &m, "%s", elem_scale * (parent_scale * (scale.x * e->text.scale)), 1.0f,
                                 e->text.text);

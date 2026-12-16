@@ -5,6 +5,7 @@
 // Main type: PathFollower. Talks to: res; used by pathman.
 #include <string.h>
 #include "game/common.h"
+#include "game/res.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/rmtx.h"
@@ -15,8 +16,6 @@
 #include <math.h>
 
 extern "C" {
-void* ResourceGet(const char* name, u32 magic, s32* version, int a, int b, u8* swapped);  // load resource
-void ReleaseResource(void* res);                                                               // free resource
 extern f32 __float_epsilon[];
 }
 
@@ -42,8 +41,8 @@ struct PathKey {
 extern "C" {
 
 PathFile* LoadPathFile(const char* name) {
-    s32 version = 0;
-    u8 swapped = 0;
+    u32 version = 0;
+    bool swapped = 0;
     PathFile* f = (PathFile*)ResourceGet(name, 'PPth', &version, 0, 0, &swapped);
     if (!f) {
         GamePanic("path: can't find %s", name);

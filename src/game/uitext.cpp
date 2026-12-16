@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/gtext.h"
 #include "game/uidraw.h"
 #include "game/res.h"
 #include "game/uitext.h"
@@ -18,17 +19,13 @@ int HasTextBuffer(void);
 void SetGTextDrawing(int drawing);
 void QueueText(const char* text, u32 color, int flags, int unk, f32 x, f32 y, f32 scale);
 void RenderTextWithOutline(void);
-void DrawColoredText(const char* text, int font, f32 x, f32 y, u32 color, int flags, f32 scale, f32 z, f32 alpha);
-s32 gTextGetFont(const char* name);  // load font
-void ReleaseGTextFont(s32 font);
-int GetGTextFontHeight(int font);
 }
 
 extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
 extern f32 gProjectionScale;
 
-s32 gUiFont;  // font
+GTextFont* gUiFont;  // font
 u8 gUITextDrawing;
 u8 gUITextInitialized;
 

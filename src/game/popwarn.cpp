@@ -6,6 +6,9 @@
 // Talks to: mmain (caller), eve, unlocks, ident, profile, tutorial, gart, gtext.
 #include "game/simplearray.h"
 #include "game/common.h"
+#include "game/gtext.h"
+#include "game/image.h"
+#include "game/uidraw.h"
 #include "game/credits.h"
 #include "game/controls.h"
 #include "game/eve.h"
@@ -37,7 +40,6 @@
 #include "game/keycode.h"
 
 struct gArtSet;
-struct GTextFont;
 
 #define S32(p, o) (*(s32*)((u8*)(p) + (o)))
 #define U8(p, o) (*(u8*)((u8*)(p) + (o)))
@@ -64,8 +66,6 @@ void UIHideGroup(int group);
 void UISetMenuIndex(s32 menu_index);
 void UIDisableGroup(int group);
 void gArtForget(gArtSet* art_set);
-void ReleaseImage(u8* p);
-void ReleaseGTextFont(GTextFont* font);
 int IsChallengePathDone(int i);
 int IsCareerPathFullyUnlocked(int a);
 int IsCareerPathDone(int i);
@@ -82,8 +82,6 @@ void UIMoveGroup(int i, int dx, int dy);
 int IsMusicTrackPlaying(void);
 void ReplaceWithSingleMovie(void);
 void DisplayThankYouScreen(void);
-GTextFont* gTextGetFont(const char* name);
-u8* gxGetImage(const char* name);
 gArtSet* gArtGet(const char* art);
 }
 
@@ -324,7 +322,7 @@ extern "C" {
 
 f32 GetPictureWidth(gArtSet* art_set, int part);
 void DrawArtPictureAtPosition(gArtSet* art_set, int part, f32 x, f32 y, f32 z);
-void DrawArtPictureRect(u8* art_set, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, u32 color);
+void DrawArtPictureRect(void* art_set, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, u32 color);
 #ifdef __MWERKS__
 void DrawTextFormatted(CupText* style, f32 x, f32 y, const char* fmt, ...);
 #else
@@ -374,7 +372,7 @@ public:
 
     gArtSet* tileSel;     // offset 0x18
     gArtSet* tile;        // offset 0x1C
-    u8* tracks;      // offset 0x20
+    void* tracks;      // offset 0x20
     s32 count;       // offset 0x24
     s32 sel;         // offset 0x28
     f32 pos;         // offset 0x2C: eases toward sel
@@ -1086,7 +1084,6 @@ void MenuArt::Update(void) {
     scroll = scroll + (f32)rate * dt;
 }
 
-extern "C" void CalculateScreenPosition(f32* x, f32* y, s32 a, s32 b);
 extern "C" f32 GetArtHeight(gArtSet* art_set, int flag);
 extern "C" void DrawArtPictureAtPosition(gArtSet* art_set, int flag, f32 x, f32 y, f32 z);
 

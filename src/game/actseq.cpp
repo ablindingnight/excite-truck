@@ -126,6 +126,7 @@ struct ASText {
         start = -999.0f;
         duration = 0.0f;
     }
+    void Draw(void);
     f32 start;       // offset 0x0
     f32 duration;    // offset 0x4
     char text[0x40];   // offset 0x8
@@ -219,46 +220,42 @@ int ActSeqFindHandle(ActionSequence* s, const int* ids, int n) { return FindActi
 
 }  // extern "C"
 
-
-/* Helper name unproven */
-inline void DrawTitle(u32 color, const char* text) { DrawFormattedString(color, 12, "%s", 1.2f, 0.0f, 130.0f, text); }
-/* Helper name unproven */
-inline void DrawLine(u32 color, f32 y, const char* text) { DrawFormattedString(color, 12, "%s", 1.0f, 0.0f, y, text); }
-
-extern "C" void DrawActionText(void) {
-    f32 dur = gActionText.duration;
-    f32 start = gActionText.start;
+// Method name unproven.
+inline void ASText::Draw(void) {
     f32 now = gPhysicsTime;
-    if (now < start + dur) {
+    if (now < start + duration) {
         f32 alpha = 1.0f;
-        if (dur > 0.5f) {
+        if (duration > 0.5f) {
             f32 elapsed = now - start;
             if (elapsed < 0.25f) {
                 alpha = Lerp(0.0f, 1.0f, MaxF(MinF(1.0f, elapsed / ((start + 0.25f) - start)), 0.0f));
             } else {
-                f32 out = (start + dur) - 0.25f;
+                f32 out = (start + duration) - 0.25f;
                 if (now > out) {
-                    alpha = Lerp(1.0f, 0.0f, MaxF(MinF(1.0f, (now - out) / ((start + dur) - out)), 0.0f));
+                    alpha = Lerp(1.0f, 0.0f, MaxF(MinF(1.0f, (now - out) / ((start + duration) - out)), 0.0f));
                 }
             }
         }
-        char* line;
         u32 color = AlphaRGB(alpha, 0xFFFFFF) & ~0xFF;
-        DrawTitle(color, gActionText.title);
+        DrawFormattedString(color, 12, "%s", 1.2f, 0.0f, 130.0f, title);
         char buf[0x40];
-        SafeStrCopy(buf, gActionText.text, 0x40);
+        SafeStrCopy(buf, text, 0x40);
         f32 y = 100.0f;
-        line = buf;
+        char* line = buf;
         while (line && *line) {
             char* line_end = strchr(line, '^');
             if (line_end) {
                 *line_end = 0;
             }
-            DrawLine(color, y, line);
+            DrawFormattedString(color, 12, "%s", 1.0f, 0.0f, y, line);
             line = line_end ? line_end + 1 : NULL;
             y -= 15.0f;
         }
     }
+}
+
+extern "C" void DrawActionText(void) {
+    gActionText.Draw();
 }
 
 ActionSequence::ActionSequence(void) : state(0) {}

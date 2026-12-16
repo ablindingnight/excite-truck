@@ -3,6 +3,7 @@
 // The model is "sky.mod". Talks to: model, joint, res, mrender, sunflare, precip.
 #include "game/matrixutil.h"
 #include "game/common.h"
+#include "game/joint.h"
 #include "game/mrender.h"
 
 #include "game/res.h"
@@ -24,7 +25,6 @@ void DrawLightning(void);
 typedef void* (*ModelLoader)(const char* name);
 
 extern "C" {
-int FindJointMatrixByName(s32 inst, const char* name, ValMatrix** out);
 void SetRenderLightDirection(ValVec3* dir);
 void SetSunFlareDirection(ValVec3* dir);
 void* LoadModelWithLoader(ModelLoader f, const char* name);
