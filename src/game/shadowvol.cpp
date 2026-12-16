@@ -17,7 +17,7 @@
 #include <math.h>
 
 extern "C" {
-void SetModelMirrored(int flag);
+
 }
 
 

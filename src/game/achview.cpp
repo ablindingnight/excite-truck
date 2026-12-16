@@ -1,6 +1,7 @@
 // Achievements viewer (0x80259148-0x8025C028): the trophy cabinet ("trophy", "cnt1".."cnt3",
 // "MenuDoAchievementsViewer: bad return value %d ...") with its camera orbit and trophy spin
 // helpers. Names are guesses apart from the strings.
+#include "game/gx.h"
 #include "game/achieve.h"
 #include "game/drtex.h"
 #include "game/modeinl.h"
@@ -725,7 +726,7 @@ inline const Mat3* fn_8025B134(const Mat3* m);
 inline void CopyTrophyRotation(Mat3* d, const Mat3* s);
 inline f32 GetRangeMidpoint(f32* r);
 ValVec3* GetLightDirection(void);
-void SetEnvMapActive(int on);
+
 
 }  // extern "C"
 

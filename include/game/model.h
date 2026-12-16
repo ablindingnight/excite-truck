@@ -47,3 +47,5 @@ static inline void UnloadModelHandle(s32* inst) {
 }
 
 #endif
+extern "C" void SetModelMirrored(u8 on);
+

@@ -34,4 +34,6 @@ extern "C" void SetGxLightColor(u8 r, u8 g, u8 b);
 
 extern "C" void ClearGxScreen(u32 color, u8 on);
 
+extern "C" void SetEnvMapActive(u8 on);
+
 #endif
