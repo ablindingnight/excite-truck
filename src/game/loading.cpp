@@ -4,6 +4,8 @@
 // LoadingUpdate keeps it animating while the race starts.
 // Talks to: gtext, gart, uidraw, stats, grades, gameloop, locale.
 #include "game/cammgr.h"
+
+struct HighScore;
 #include "game/vidsetup.h"
 #include "game/matrixutil.h"
 #include <string.h>
@@ -85,7 +87,6 @@ f32 CalculateTimeLimit(s32 event, s32 difficulty);
 
 u32 StatsGetValue(int identity, u32 type, s32 event, int slot, u32 def);
 char* StatsFormatValue(u32 type, u32 value, char* buf, int size);
-HighScore* StatsGetHighScore(int identity, s32 event, s32 key, int index);
 
 #define MAX_TIP_CAMS 8
 #define NO_TEXTURE -2

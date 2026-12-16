@@ -13,6 +13,8 @@
 // (LoadOverlays -> Setup, Load -> Pickup ctor, DrawEffects -> Draw); those callers are compiled without inlining.
 #include "game/actseq.h"
 
+struct HighScore;
+
 class CarBody;
 #include "game/orbit.h"
 #include "game/ring.h"
@@ -3459,7 +3461,7 @@ void RouteSoundToPlayer(GameSound* s, int car, SoundRoute route);
 
 
 // HighScore: game/highscore.h.
-HighScore* StatsGetHighScore(int slot, long event, long track, int a);
+extern "C++" HighScore* StatsGetHighScore(int identity, s32 event, s32 key, int index);
 
 extern f32 gAcarStartMeter;  // starting meter of the ACAR
 

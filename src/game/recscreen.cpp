@@ -4,6 +4,8 @@
 // Picks between achievements, tricks and times and opens the matching screen.
 // Talks to: achview, frname, carpick, stats, locale, uidraw.
 #include "game/mem.h"
+
+struct HighScore;
 #include <string.h>
 #include "game/common.h"
 #include "game/texture.h"
@@ -105,7 +107,7 @@ struct ScoreRow {
 #include "game/eventtype.h"
 
 
-HighScore* StatsGetHighScore(int slot, long event, long difficulty, int rank);
+extern "C++" HighScore* StatsGetHighScore(int identity, s32 event, s32 key, int index);
 VehicleChoice StatsUnpackChoice(u32 packed);
 extern f32 __float_max[];  // FLT_MAX (MSL)
 

@@ -6,6 +6,8 @@
 // strings.
 // Talks to: eve, ident, stats, grades, driver; pathcareer adds the concrete classes.
 #include "game/grades.h"
+
+struct HighScore;
 #include "game/mem.h"
 #include <string.h>
 #include "game/pathevent.h"
@@ -28,8 +30,8 @@
 
 
 // HighScore: game/highscore.h.
-HighScore* StatsGetHighScore(int slot, long event, long difficulty, int a);
-void StatsAddHighScore(int slot, long event, long difficulty, const char* name, long score, long grade, f32 time);
+extern "C++" HighScore* StatsGetHighScore(int identity, s32 event, s32 key, int index);
+extern "C++" int StatsAddHighScore(int identity, s32 event, s32 key, const char* player, s32 score, s32 grade, f32 time);
 
 // The oracle's index entries.
 struct ContestRef {
