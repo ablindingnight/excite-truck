@@ -1,3 +1,4 @@
+#include "game/bound.h"
 // Action sequences (0x801D4734-0x801D8FF8): scripted track events from actseq.val (and the event's own
 // action_sequence_file). A sequence holds up to 64 events (obstacles, camera shakes, track effects,
 // sounds, text, ring masters, world morphs, physics paths, surface changes, embedded effects,
@@ -631,8 +632,8 @@ inline void Obstacle_ASE::Added(Body* body) {
 }  // namespace
 
 extern "C" {
-void* ParseBoundPoints(ValueNode* node);  // load a bound volume
-int IsCarInBound(CarBody* car, void* bound);  // car inside bound
+Bound* ParseBoundPoints(ValueNode* node);  // load a bound volume
+int IsCarInBound(CarBody* car, Bound* bound);  // car inside bound
 }
 
 extern "C" {
@@ -873,7 +874,7 @@ public:
     s32 delay;          // offset 0x30
     s32 startFrame;     // offset 0x34
     s32 dir;            // offset 0x38
-    void* killBound;    // offset 0x3C
+    Bound* killBound;    // offset 0x3C
     s32 state;          // offset 0x40
 };
 
@@ -899,7 +900,7 @@ public:
     s32 delay;       // offset 0x8
     s32 length;      // offset 0xC
     f32 amount;      // offset 0x10
-    void* bound;     // offset 0x14
+    Bound* bound;     // offset 0x14
     u8 runSolo;      // offset 0x18
     s32 startFrame;  // offset 0x1C
 };
