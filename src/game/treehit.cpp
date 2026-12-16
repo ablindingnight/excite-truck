@@ -17,7 +17,8 @@
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/carbody.h"
-#include "game/rmtx.h"
+#include "game/common.h"
+#include "game/valmatrix_mul.h"
 #include "game/math_types.h"
 #include "game/body.h"
 #include "game/strcopy.h"
@@ -29,7 +30,6 @@ s32 AllocObjectHandles(int count);
 
 
 extern "C" {
-void ApplyEulerAngles(RMat33* out, const RVec3* axis);  // rotation from axis * angle
 
 }
 
@@ -321,15 +321,13 @@ void UpdateTreeShakeAnimations(f32 time) {
             f32 t = gTreeShakeTime - s->start;
             if (t >= -0.01f && t < 2.0f) {
                 ValMatrix m = s->mtx;
-                RMat33 r;
                 RVec3 a;
                 f32 w = (f32)sin(9.0f * MAX(t, 0.0f));
                 f32 k = (1.0f - t / 2.0f) * (10.0f * 0.017453292f * w);
                 a.x = s->axis.x * k;
                 a.y = s->axis.y * k;
                 a.z = s->axis.z * k;
-                ApplyEulerAngles(&r, &a);
-                Mat3Mul(&m.rot, &m.rot, &r);
+                TurnOuter(&m.rot, a);
                 *s->tree = m;
             } else {
                 EndTreeShake(s);

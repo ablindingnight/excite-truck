@@ -17,6 +17,7 @@ f32 GetVec3SquaredLength(const ValVec3& v);
 void TransposeMat3(Mat3* m);  // in place (interlude.cpp)
 void TransformPointByMtx(ValVec3* out, const ValVec3& v, const ValMatrix* m);
 void InverseTransformPoint(ValVec3* out, const ValVec3& p, const ValMatrix* m);
+void ApplyEulerAngles(Mat3* out, const ValVec3* a);  // a rotation from three angles (gback.cpp)
 }
 
 // out = pose a placed in frame f: the position through TransformPointByMtx, the rotation through Mat3Mul.
@@ -24,6 +25,13 @@ void InverseTransformPoint(ValVec3* out, const ValVec3& p, const ValMatrix* m);
 inline void MulPose(ValMatrix* out, const ValMatrix* a, const ValMatrix* f) {
     TransformPointByMtx(&out->pos, a->pos, f);
     Mat3Mul(&out->rot, &a->rot, &f->rot);
+}
+
+// Turns m by the angles a around the outer axes (TurnEuler turns around m's own). Name unproven.
+inline void TurnOuter(Mat3* m, const ValVec3& a) {
+    Mat3 r;
+    ApplyEulerAngles(&r, &a);
+    Mat3Mul(m, m, &r);
 }
 
 // The inverse of a pose: the rotation turned over, the position carried back. Name unproven.

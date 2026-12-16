@@ -289,7 +289,6 @@ void UpdateBackgroundMotion(Background* bg) {
     }
 }
 
-void ApplyEulerAngles(Mat3* out, const ValVec3* a);
 
 
 static inline void Orthonormalize(Mat3* m) {
@@ -313,9 +312,7 @@ void UpdateBackgroundMatrix(Background* bg, f32 dt) {
     turn.y = 0.0f;
     turn.z = bg->spin * dt;
     if (bg->spins) {
-        Mat3 r;
-        ApplyEulerAngles(&r, &turn);
-        Mat3Mul(&bg->mtx.rot, &bg->mtx.rot, &r);
+        TurnOuter(&bg->mtx.rot, turn);
     }
     ValVec3 drift;
     drift.x = bg->vx * dt;

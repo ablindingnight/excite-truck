@@ -14,6 +14,7 @@
 #include "game/mrender.h"
 #include "game/valmatrix_mul.h"
 #include "game/matrixutil.h"
+#include "game/mat3_inl.h"
 #include "game/common.h"
 #include "game/mixer.h"
 #include "game/ground.h"
@@ -277,7 +278,7 @@ void UpdateCameraRumble(u8* self, int paused, ValMatrix* pose, const f32* eye, C
             RVec3 w(GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn));
             Mat3 rot;
             SetRotVec(&rot, w);
-            MultiplyMat3(&pose->rot, &pose->rot, &rot);
+            Mat3Mul(&pose->rot, &pose->rot, &rot);
         }
     }
 }
@@ -331,7 +332,7 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
             RVec3 w(GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn));
             Mat3 rot;
             SetRotVec(&rot, w);
-            MultiplyMat3(&c->pose.rot, &c->pose.rot, &rot);
+            Mat3Mul(&c->pose.rot, &c->pose.rot, &rot);
         }
     }
 }
@@ -651,7 +652,6 @@ CamRec* GetCameraRecord(int i) { return &gCameraRecords[i]; }
 
 }  // extern "C"
 extern "C" {
-void ApplyEulerAngles(Mat3* out, const ValVec3* euler);
 extern f32 gCrashCameraStartTime;
 
 // Crash camera: for three seconds after a crash, fade the crash volume out and back in (the cheer the
@@ -696,9 +696,7 @@ void HandleCrashCameraEffect(CamRec* c) {
     euler.x = 0.0f;
     euler.y = ang;
     euler.z = 0.0f;
-    Mat3 rot;
-    ApplyEulerAngles(&rot, &euler);
-    Mat3Mul(&f.rot, &f.rot, &rot);
+    TurnOuter(&f.rot, euler);
     f32 back = -dist;
     f.pos.x += f.rot.z.x * back;
     f.pos.y += f.rot.z.y * back;
@@ -957,7 +955,7 @@ void UpdateChaseCameraShake(CamRec* c, int idx) {
                             amp * (GetRandomFloatInRange(0, -DegToRad(3.0f), DegToRad(3.0f)) + sinf(1.2f * (6.2831855f * t) * twoPi) * DegToRad(7.0f)));
                     Mat3 rot;
                     SetRotVec(&rot, w);
-                    MultiplyMat3(&c->pose.rot, &c->pose.rot, &rot);
+                    Mat3Mul(&c->pose.rot, &c->pose.rot, &rot);
                 }
             }
         }
