@@ -23,8 +23,6 @@
 extern "C" {
 u8 IsRumbleEnabled(void);
 void RegisterResetCallback(int (*cb)(int, int), const char* name);
-void RequestHomeMenu(void);
-void HandleHomeButtonActivation(void);
 void SpuNotifyRemoteConnection(s32 channel, s32 result);
 
 typedef void (*WPADConnectCallback)(s32 chan, s32 result);

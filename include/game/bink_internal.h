@@ -6,6 +6,7 @@
 // CC0; file src/auto/text_801166C8_.c), where its functions match exactly. Unit name is provisional.
 // CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
 // before the PC port. Tricks are tagged MATCHING-AID.
+#include "game/homebtn.h"
 #include <string.h>
 #include <types.h>
 #include <revolution/AX/AXPB.h>
@@ -381,7 +382,6 @@ void dctsub(int n, f32 *a, int nc, f32 *c);             // dctsub
 
 #define M2C_FIELD(base, type, offset) (*(type)((u8 *)(base) + (offset)))
 
-extern void RunHomeMenu(void);
 extern void *radmalloc(s32);
 extern f32 gBinkFxpScales[];
 extern void CancelReadRequests(void *);

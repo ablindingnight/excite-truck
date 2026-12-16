@@ -1,7 +1,7 @@
 #ifndef GAME_HOMEBTN_H
 #define GAME_HOMEBTN_H
 // homebtn.cpp's functions that other files call, as it defines them. Names are guesses.
-#include "game/common.h"
+#include <types.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -9,6 +9,13 @@ extern "C" {
 
 int IsHomeButtonActive(void);
 void SetUIActive(u8 idle);
+
+void CleanupHomeButtonResources(void);
+void DrawHomeMenu(void);
+void HandleHomeButtonActivation(void);
+void InitializeHomeButtonMenu(void);
+void RequestHomeMenu(void);
+void RunHomeMenu(void);
 
 #ifdef __cplusplus
 }
