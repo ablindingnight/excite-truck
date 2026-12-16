@@ -242,18 +242,15 @@ static inline void SwapWords(void* p, int count) {
         SwapWord(&w[j]);
     }
 }
-// PROVISIONAL resource-slice API: returned table starts and the updated cursor are all consumed.
-static inline u8* TakeTableBytes(u8*& cursor, u32 bytes) {
-    u8* start = cursor;
-    cursor += bytes;
-    return start;
-}
+
 void SwapPMesh(PMesh* mesh) {
     int i;
     SwapWords(mesh, sizeof(PMesh) / sizeof(u32));
     u8* tableCursor = (u8*)(mesh + 1);
-    mesh->cells = (PCell*)TakeTableBytes(tableCursor, mesh->numCells * sizeof(PCell));
-    mesh->verts = (PVec3*)TakeTableBytes(tableCursor, mesh->numVerts * sizeof(PVec3));
+    mesh->cells = (PCell*)tableCursor;
+    tableCursor += mesh->numCells * sizeof(PCell);
+    mesh->verts = (PVec3*)tableCursor;
+    tableCursor += mesh->numVerts * sizeof(PVec3);
     mesh->tris = (PTri*)tableCursor;
     for (i = 0; i < mesh->numCells; i++) {
         SwapWords(&mesh->cells[i], sizeof(PCell) / sizeof(u32));
