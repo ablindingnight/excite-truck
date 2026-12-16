@@ -150,7 +150,8 @@ struct SimpleHeap {
     }
     void Free(void* p) {
         HeapBlock* block = (HeapBlock*)((u8*)p - (align + 1));
-        for (HeapBlock** link = &used; *link; link = &(*link)->next) {
+        HeapBlock** link;  // one cursor for both loops
+        for (link = &used; *link; link = &(*link)->next) {
             if (*link == block) {
                 *link = block->next;
                 break;
@@ -159,7 +160,7 @@ struct SimpleHeap {
         block->next = free;
         free = block;
         // Joins the block with its neighbours until none is left.
-        HeapBlock** link = &free;
+        link = &free;
         int merged;
         do {
             merged = 0;

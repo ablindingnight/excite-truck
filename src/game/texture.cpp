@@ -746,49 +746,10 @@ void DestroyTextureCache(void) {
     gTextureCache = 0;
 }
 
-// The work of SimpleHeap::Free with the list cursor lent by the caller. Only for the match: with Free itself the
-// registers of the heap and the cursor trade places in UnloadTextureMip, QueueTextureMipDiscard and UpdateTextureCache.
-static inline void FreeAtCursor(SimpleHeap* heap, void* p, HeapBlock**& link) {
-    HeapBlock* block = (HeapBlock*)((u8*)p - (heap->align + 1));
-    for (HeapBlock** walk = &heap->used; *walk; walk = &(*walk)->next) {
-        if (*walk == block) {
-            *walk = block->next;
-            break;
-        }
-    }
-    block->next = heap->free;
-    heap->free = block;
-    // Joins the block with its neighbours until none is left.
-    link = &heap->free;
-    int merged;
-    do {
-        merged = 0;
-        HeapBlock* other;
-        for (HeapBlock** walk = &heap->free; (other = *walk) != 0; walk = &other->next) {
-            int adjacent = 1;
-            if (heap->End(*link) != other && heap->End(other) != *link) {
-                adjacent = 0;
-            }
-            if (adjacent) {
-                HeapBlock** first = link;
-                if (heap->End(other) == *link) {
-                    first = walk;
-                    walk = link;
-                }
-                (*first)->size += (*walk)->size + heap->RoundUp(sizeof(HeapBlock));
-                *walk = (*walk)->next;
-                link = first;
-                merged = 1;
-                break;
-            }
-        }
-    } while (merged);
-}
-
 // Cancel the pending load for this texture and detach its discard references.
 // This helper form is retained only for the match.
 // Original helper structure and name unconfirmed.
-static inline void CancelMipLoads(TexCache* cache, s32 id, HeapBlock**& cursor) {
+static inline void CancelMipLoads(TexCache* cache, s32 id) {
     for (MipLoad* load = cache->loads; load; load = load->next) {
         if (load->tex == id) {
             for (MipDiscard* discard = cache->discards; discard; discard = discard->next) {
@@ -803,7 +764,7 @@ static inline void CancelMipLoads(TexCache* cache, s32 id, HeapBlock**& cursor) 
             load->res = 0;
             drReleaseTexture(load->gx);
             load->gx = 0;
-            FreeAtCursor(cache->Heap(), load->mem, cursor);
+            cache->Heap()->Free(load->mem);
             load->mem = 0;
             MoveMipLoad(&cache->freeLoads, &cache->loads, load);
             break;
@@ -813,18 +774,17 @@ static inline void CancelMipLoads(TexCache* cache, s32 id, HeapBlock**& cursor) 
 
 
 void UnloadTextureMip(s32 id) {
-    HeapBlock** cursor;
     TexCache* cache = gTextureCache;
     MipSlot* slot = &cache->slots[id];
     if (slot->state == 2) {
         TexListEntry* entry = &gTextureList[id];
         ReleaseTexResources(entry->mip0);
         entry->mip0 = 0;
-        FreeAtCursor(cache->Heap(), entry->mip0Mem, cursor);
+        cache->Heap()->Free(entry->mip0Mem);
         entry->mip0Mem = 0;
         LogTextureEvent(entry->name, "quick-unload");
     } else if (slot->state == 1) {
-        CancelMipLoads(cache, id, cursor);
+        CancelMipLoads(cache, id);
     }
     slot->state = 0;
 }
@@ -929,7 +889,7 @@ static inline void LoadTextureResource(TexCache* cache, MipLoad* load, s32 id) {
     MoveMipLoad(&cache->loads, &cache->freeLoads, load);
 }
 
-static inline void DiscardMip(TexCache* cache, s32 id, s32 frame, MipLoad* load, HeapBlock**& cursor, int& ok) {
+static inline void DiscardMip(TexCache* cache, s32 id, s32 frame, MipLoad* load, int& ok) {
     ok = 0;
     MipDiscard* discard = cache->freeDiscards;
     if (discard) {
@@ -940,7 +900,7 @@ static inline void DiscardMip(TexCache* cache, s32 id, s32 frame, MipLoad* load,
         discard->name = entry->name;
         MoveMipDiscard(&cache->discards, &cache->freeDiscards, discard);
         entry->mip0 = 0;
-        FreeAtCursor(cache->Heap(), entry->mip0Mem, cursor);
+        cache->Heap()->Free(entry->mip0Mem);
         entry->mip0Mem = 0;
         ok = 1;
         LogTextureEvent(entry->name, "DISCARDING");
@@ -948,9 +908,8 @@ static inline void DiscardMip(TexCache* cache, s32 id, s32 frame, MipLoad* load,
 }
 
 static inline int QueueTextureMipDiscard(TexCache* cache, s32 id, s32 frame, MipLoad* load) {
-    HeapBlock** cursor;
     int ok;
-    DiscardMip(cache, id, frame, load, cursor, ok);
+    DiscardMip(cache, id, frame, load, ok);
     return ok;
 }
 
@@ -1155,10 +1114,10 @@ static inline void RankVisibleTexture(int i) {
 // Try to discard one state-2 resident slot, stopping after the first candidate.
 // This helper form is retained only for the match.
 // Original helper structure and name unconfirmed.
-static inline void DiscardOneResident(TexCache* cache, HeapBlock**& cursor, int& ok) {
+static inline void DiscardOneResident(TexCache* cache, int& ok) {
     for (MipSlot* slot = cache->resident; slot; slot = slot->next) {
         if (slot->state == 2) {
-            DiscardMip(cache, slot->tex, slot->frame + 2, 0, cursor, ok);
+            DiscardMip(cache, slot->tex, slot->frame + 2, 0, ok);
             if (ok) {
                 slot->state = 0;
             }
@@ -1173,9 +1132,8 @@ void UpdateTextureCache(void) {
     }
     if (!gTextureCacheEnabled) {
         TexCache* cache = gTextureCache;
-        HeapBlock** cursor;
         int ok;
-        DiscardOneResident(cache, cursor, ok);
+        DiscardOneResident(cache, ok);
     }
     TexCache* cache = gTextureCache;
     ProcessTextureLoadCompletion(cache);
