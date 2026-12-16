@@ -9,7 +9,6 @@
 
 
 extern "C" {
-void RegisterUpdatable(class Updatable* u);  // register
 }
 
 #include "game/updatable.h"

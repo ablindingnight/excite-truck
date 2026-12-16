@@ -6,7 +6,6 @@
 #include "game/moduletag.h"
 
 extern "C" {
-void RegisterUpdatable(class Updatable* u);  // register
 }
 
 #include "game/updatable.h"

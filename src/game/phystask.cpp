@@ -6,6 +6,7 @@
 // Types include PCAR, ACAR, TRLR, STAT, BALL and OBST. UpdatePhysicsTick is the tick; PackPhysicsState
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
+#include "game/updlist.h"
 #include "game/carelem.h"
 #include <string.h>
 #include "game/common.h"
@@ -53,7 +54,6 @@ void SetHeightMorphSpeed(int i, f32 v);
 int IsPlaybackFinished(void);
 void SampleFenceRopes(void);
 void StepCarBodies(void);
-void UpdateUpdatables(void);
 void PhysReplayRecordBodies(Phob** list, int n);
 void ProcessReplayData(Phob** list, int n);
 void PhysicsUpdateFade(void);
@@ -96,12 +96,10 @@ int UseScriptMovieTickRate(void);
 s64 __div2i(s64 a, s64 b);
 void SetCarSetupType(int car, s32 kind);
 void ResetWorldMorphs(void);
-void ClearUpdateList(void);
 s32* GetPhysicsSeed(void);
 void CreateCarManagers(void);
 void InitializeCrashMode(void);
 void InitializePathManager(void);
-void InitUpdatables(void);
 void InitReplayFlags(void);
 void SeedRandomGenerator(int a, s32 b, s32 c);
 void ResetPhysReplay(void);
@@ -171,8 +169,6 @@ void FreePhobList(void);
 void FreePhysReplay(void);
 void ClearReplayFlags(void);
 void SetSoundListenerCount(int a);
-void EndUpdatables(void);
-void DeleteAllUpdatables(void);
 void SetGameSolGroup(void*);  // Group* (physcol.cpp)
 void ResetAllMorphGroups(void);
 void ClearAlarmEvents(void);
@@ -194,7 +190,6 @@ void ResetAwardsForRace(void);
 void StopActionSequencesAndRumble(void);
 void ResetRaceMusic(void);
 void ResetLightning(void);
-void ResetUpdatables(void);
 void fn_802E4C18(int a);
 void StartReplayPlayback(void);
 void PauseAwardsIfEnabled(void);

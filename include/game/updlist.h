@@ -9,6 +9,14 @@ extern "C" {
 
 void DecrementUpdatableCount(class Updatable* updatable);
 
+void RegisterUpdatable(Updatable* updatable);
+void ClearUpdateList(void);
+void DeleteAllUpdatables(void);
+void EndUpdatables(void);
+void InitUpdatables(void);
+void ResetUpdatables(void);
+void UpdateUpdatables(void);
+
 #ifdef __cplusplus
 }
 #endif
