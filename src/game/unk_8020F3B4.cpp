@@ -31,51 +31,15 @@
 #include "game/mathutil.h"
 #include "game/strcopy.h"
 #include "game/keycode.h"
-// Fixed list with its storage inline: two instances, each its own class (their weak dtors are distinct).
-struct Unk_804900AC {
-    Unk_804900AC(void) {
-        m_entries = m_storage;
-        m_capacity = 0x80;
-        m_count = 0;
-    }
-    ~Unk_804900AC(void) {
-        if (this != 0) {
-            m_entries = 0;
-            m_count = 0;
-            m_capacity = 0;
-        }
-    }
-    long *m_entries;
-    long m_count;
-    long m_capacity;
-    long m_storage[0x80];
-};
-struct Unk_804902C4 {
-    Unk_804902C4(void) {
-        m_entries = m_storage;
-        m_capacity = 0x80;
-        m_count = 0;
-    }
-    ~Unk_804902C4(void) {
-        if (this != 0) {
-            m_entries = 0;
-            m_count = 0;
-            m_capacity = 0;
-        }
-    }
-    long *m_entries;
-    long m_count;
-    long m_capacity;
-    long m_storage[0x80];
-};
+#include "game/simplearray.h"
 extern "C" {
-extern Unk_804900AC gTrackMusicSongs;
+extern FixedSimpleArray<const char*, 128> gTrackMusicSongs;
 extern unsigned char gRaceMusicLoaded;
 extern unsigned char gPostRaceMusicLoaded;
 extern unsigned char gPreRaceMusicLoaded;
 extern char gTrackMusicSaveData[0x6400];
 extern long SetAllTrackMusic(long, long);
-extern Unk_804902C4 gTrackMusicShuffle;
+extern FixedSimpleArray<long, 128> gTrackMusicShuffle;
 extern long gTrackMusicShuffleIndex;
 extern GameSound *gTrackMusicGoalLineSound;
 extern ILayout *gTrackMusicLayout;
@@ -176,42 +140,41 @@ long CountMp3Tracks(void) {
 }
  
 long NextRandomSong(void) {
-    long value = gTrackMusicShuffle.m_entries[gTrackMusicShuffleIndex];
-    gTrackMusicShuffleIndex = (gTrackMusicShuffleIndex + 1) % gTrackMusicShuffle.m_count;
+    long value = gTrackMusicShuffle.data[gTrackMusicShuffleIndex];
+    gTrackMusicShuffleIndex = (gTrackMusicShuffleIndex + 1) % gTrackMusicShuffle.count;
     return value;
 }
 
 
 void ShuffleTrackMusic(void) {
-    long count = gTrackMusicSongs.m_count;
+    long count = gTrackMusicSongs.count;
     long i;
-    gTrackMusicShuffle.m_count = 0;
+    gTrackMusicShuffle.Clear();
     if (count == 0) {
         return;
     }
     for (i = 0; i < count; i++) {
-        long *slot = &gTrackMusicShuffle.m_entries[gTrackMusicShuffle.m_count++];
-        *slot = i;
+        gTrackMusicShuffle.Push(i);
     }
-    for (i = 0; i < gTrackMusicShuffle.m_count; i++) {
-        long index = RandomInt(6, gTrackMusicShuffle.m_count);
-        Swap(gTrackMusicShuffle.m_entries[i], gTrackMusicShuffle.m_entries[index]);
+    for (i = 0; i < gTrackMusicShuffle.count; i++) {
+        long index = RandomInt(6, gTrackMusicShuffle.count);
+        Swap(gTrackMusicShuffle.data[i], gTrackMusicShuffle.data[index]);
     }
     gTrackMusicShuffleIndex = 0;
 }
 
-extern long GetMp3TrackName(long index);
+const char *GetMp3TrackName(int index);
 void LoadTrackMusicSongs(void) {
-    long cap = gTrackMusicSongs.m_capacity;
+    long cap = gTrackMusicSongs.cap;
     long n;
     long i;
-    gTrackMusicSongs.m_count = 0;
+    gTrackMusicSongs.Clear();
     n = GetMp3TrackCount();
     if (cap < n) {
         n = cap;
     }
     for (i = 0; i < n; i++) {
-        gTrackMusicSongs.m_entries[gTrackMusicSongs.m_count++] = GetMp3TrackName(i);
+        gTrackMusicSongs.Push(GetMp3TrackName(i));
     }
     ShuffleTrackMusic();
 }
@@ -244,33 +207,33 @@ void *FindTrackMusicEntry(const char *name) {
 
 long FindSongIndex(const char *name) {
     long i;
-    for (i = 0; i < gTrackMusicSongs.m_count; i++) {
-        if (strncasecmp(((char **)gTrackMusicSongs.m_entries)[i], name, 0x3F) == 0) {
+    for (i = 0; i < gTrackMusicSongs.count; i++) {
+        if (strncasecmp(gTrackMusicSongs.data[i], name, 0x3F) == 0) {
             return i;
         }
     }
     return GetTrackMusicPresetIndex(0);
 }
 
-long GetContestSongName(const char *name) {
+const char *GetContestSongName(const char *name) {
     long *p = (long *)FindTrackMusicEntry(name);
     if (p != 0) {
         if (*p == 0) {
             return 0;
         }
         if (*p == 1) {
-            return gTrackMusicSongs.m_entries[NextRandomSong()];
+            return gTrackMusicSongs.data[NextRandomSong()];
         }
-        return (long)(p + 9);
+        return (const char *)(p + 9);
     }
     return 0;
 }
 
 long GetContestSongIndex(const char *name) {
     const char *found;
-    if (gTrackMusicSongs.m_count == 0) {
+    if (gTrackMusicSongs.count == 0) {
         return GetTrackMusicPresetIndex(0);
-    } else if ((found = (const char *)GetContestSongName(name)) != 0) {
+    } else if ((found = GetContestSongName(name)) != 0) {
         return FindSongIndex(found);
     } else {
         return GetTrackMusicPresetIndex(0);
@@ -287,8 +250,8 @@ extern "C" void SelectEventTrackMusic(void) {
     ValueNode *object = GetEvent(GetPhysicsRaceOpts()->event)->node;
     const char *name = object->GetString("name", "invalid_contest");
     long idx = GetContestSongIndex(name);
-    if (idx >= 0 && idx < gTrackMusicSongs.m_count) {
-        DebugPrint("TrackMusic: Found song %d (%s) for event %s", idx, ((char **)gTrackMusicSongs.m_entries)[idx], name);
+    if (idx >= 0 && idx < gTrackMusicSongs.count) {
+        DebugPrint("TrackMusic: Found song %d (%s) for event %s", idx, gTrackMusicSongs.data[idx], name);
     }
     if (idx == GetTrackMusicPresetIndex(0) && gTrackMusicIndex == GetTrackMusicPresetIndex(1)) {
         idx = GetTrackMusicPresetIndex(1);
@@ -399,7 +362,7 @@ extern "C" void SaveTrackMusicChoice(void) {
     } else {
         long idx = gTrackMusicSelection + gTrackMusicPage * 10;
         ev = GetEvent(GetPhysicsRaceOpts()->event)->node;
-        SetTrackMusicEntry(2, ((char **)gTrackMusicSongs.m_entries)[idx], ev->GetString("name", "invalid_contest"));
+        SetTrackMusicEntry(2, gTrackMusicSongs.data[idx], ev->GetString("name", "invalid_contest"));
         gTrackMusicIndex = idx;
     }
 }
@@ -699,7 +662,7 @@ extern "C" void DrawTrackMusicMenu(void) {
             cursor.y = mark->pos.y - name->pos.y;
         }
         base = gTrackMusicPage * 10;
-        for (i = base; i < gTrackMusicSongs.m_count && i < base + 10; i++) {
+        for (i = base; i < gTrackMusicSongs.count && i < base + 10; i++) {
             long row = i - base;
             TextElem nameBox;
             TextElem numBox;
@@ -723,7 +686,7 @@ extern "C" void DrawTrackMusicMenu(void) {
                 numBox.color = hilite;
             }
             memset(buf, 0, sizeof(buf));
-            strncpy(buf, ((char **)gTrackMusicSongs.m_entries)[i], sizeof(buf) - 1);
+            strncpy(buf, gTrackMusicSongs.data[i], sizeof(buf) - 1);
             while (strlen(buf) > 4 && CalculateDashTextWidth(buf, nameBox.scale) > 385.0f) {
                 buf[strlen(buf) - 1] = 0;
             }
@@ -934,7 +897,6 @@ extern unsigned char gPreRaceMusicLoaded;
 // Code of main that had no source file yet: decomp.wtf gave it this one.
  // split_file divides it into the game's real files (file_status shows its range).
 
-    extern long GetMp3TrackName(long);
 extern void ShuffleTrackMusic(void);
 extern long FindFreeTrackMusicEntry(void);
 extern int stricmp(const char *, const char *);
@@ -944,8 +906,8 @@ extern int stricmp(const char *, const char *);
 }  // extern "C"
 // ModuleTag comes from game/common.h (via game/ilayout.h).
 char gTrackMusicSaveData[0x6400];
-Unk_804900AC gTrackMusicSongs;
-Unk_804902C4 gTrackMusicShuffle;
+FixedSimpleArray<const char*, 128> gTrackMusicSongs;
+FixedSimpleArray<long, 128> gTrackMusicShuffle;
 char gRaceSongName[0x40];
 extern "C" {
 
