@@ -6,6 +6,7 @@
 // Types include PCAR, ACAR, TRLR, STAT, BALL and OBST. UpdatePhysicsTick is the tick; PackPhysicsState
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
+#include "game/actseq.h"
 #include "game/sphcoll.h"
 #include "game/cscript.h"
 #include "game/amaster.h"
@@ -71,7 +72,6 @@ void UpdatePopupPause(void);
 void UpdateHeightDeforms(void);
 void SetWorldMorphWeight(int i, f32 weight);
 void ProcessAlarmEvents(void);
-void UpdateActionSequencesAndRumble(void);
 void UpdateAICarStates(void);
 void UpdateProxer(void);
 void UpdatePhysDrivers(f32 dt);
@@ -113,7 +113,6 @@ void PSysBegin(void);
 void LoadSoEvents(void);
 void ClearMutPhobs(void);
 void LoadMorphAndRegionData(void);
-void InitializeRumbleSound(void);
 void InitAwards(void);
 void LoadPopupDefinitions(void);
 void CreateBoostManager(void);
@@ -126,7 +125,6 @@ void StartTrackCollision(void);
 void InitObstacleParticles(void);
 void StoreCenterLineLength(void);
 void InitializeWeatherSounds(void);
-void ActSeqResetAll(void);
 void SetEventHandler(int type, s32 (*handler)(void*));
 void ResetRacePhysics(void);
 void DeityEnterPostRace(void);
@@ -139,7 +137,6 @@ void ReleaseSolGroups(void);
 void ClearBoostManager(void);
 void ClearPopupResources(void);
 void ShutdownAwards(void);
-void ShutdownActionSequences(void);
 void UnloadMorphGroups(void);
 void MutPhobEnd(void);
 void SoEventEnd(void);
@@ -171,7 +168,6 @@ void ResetDeityRace(void);
 void fn_80265D60(void);
 void InitializeDamageSlots(void);
 void ResetAwardsForRace(void);
-void StopActionSequencesAndRumble(void);
 void ResetRaceMusic(void);
 void ResetLightning(void);
 void fn_802E4C18(int a);

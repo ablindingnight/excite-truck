@@ -11,6 +11,7 @@
 // and its listener bases' vtables, with their literals pooled behind those vtables (the original
 // .data layout). Inline callees defined after their caller are called, not inlined, in the original
 // (LoadOverlays -> Setup, Load -> Pickup ctor, DrawEffects -> Draw); those callers are compiled without inlining.
+#include "game/actseq.h"
 #include "game/orbit.h"
 #include "game/ring.h"
 #include "game/amaster.h"
@@ -732,7 +733,7 @@ struct Pickup {
     ValMatrix* Frame(void) { return solid_object; }
 
     ValVec3 pos;            // offset 0x0
-    void* objs[2];         // offset 0xC
+    ActionSequence* objs[2];         // offset 0xC
     s32 which;             // offset 0x14
     f32 switchLeft;        // offset 0x18
     f32 switchTime;        // offset 0x1C
@@ -778,8 +779,6 @@ class Body;
 
 extern "C" {
 CoinFrame CollectPickups(int player);
-f32 ActSeqGetResetTime(void* obj);
-void StartActionSequenceWithRumble(void* obj, int forward, int b, V3* pos);
 void AwardBetaCar(int id, int kind, f32 v);
 
 void StartCarDriveBoost(RaceCarRec* car, f32 duration);
@@ -843,7 +842,7 @@ public:
     f32 overtime;        // offset 0x64
     BetaMaster* master;  // offset 0x68
     CarResult result;    // offset 0x6C
-    void* star;          // offset 0xA4
+    ActionSequence* star;          // offset 0xA4
     u8 crash_affects_meter;              // offset 0xA8
     u8 crash_penalty_enabled;              // offset 0xA9
     u8 meter_fill_disabled;              // offset 0xAA
@@ -2479,7 +2478,6 @@ struct TexOverride {
 };
 
 extern "C" {
-void* LoadActionSequence(const char* name);
 void AddModelRemaps(TexOverride* o, int count);
 
 s32 AllocObjectHandles(int a);
@@ -2712,13 +2710,6 @@ inline void BetaMaster::Reset(void) {
 
 
 extern "C" {
-#ifdef __MWERKS__
-int ActSeqTriggerResets(void* seq);  // defined u8 in actseq.cpp (its tail call needs the clrlwi); narrowing this caller drops BetaMaster::Update
-#else
-u8 ActSeqTriggerResets(void* seq);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
-#endif
-int ActSeqOutsideActiveLaps(void* seq);
-int ActSeqCanStart(void* seq);
 f32 GetTimeToGreenFlag(void);
 }  // extern "C"
 extern "C" {

@@ -3,6 +3,7 @@
 // the arena score, the track map and the engine temperature gauge with its 3D needle. Names are
 // guesses.
 // Talks to: overlay, ovlayout, dashhelper, gart, trackmap, world.
+#include "game/actseq.h"
 #include "game/stdoverlay.h"
 #include <string.h>
 #include <math.h>
@@ -63,7 +64,6 @@ void AddDashboardRow(const char* text, int a, int b, int flags, f32 scale);
 
 int IsScoreShown(void);
 int RecordsGetScore(int view, int team, u8* out);
-void DrawActionText(void);
 f32 GetScreenBottom(void);
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
 CarInfo* GetCarInfoByOrder(int index);

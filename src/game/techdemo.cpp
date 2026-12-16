@@ -2,6 +2,7 @@
 // on at least the given lap drives into them, fire their "act_seq" sequence at the midpoint of the bound's
 // longest edge. Registered as a race listener. Names are guesses apart from the strings.
 // Main type: TriggerMaster. Talks to: actseq, arenabnd, ground, phystask, eve.
+#include "game/actseq.h"
 #include "game/arenabnd.h"
 #include <string.h>
 #include "game/common.h"
@@ -18,8 +19,7 @@
 #include "game/gamedb.h"
 
 extern "C" {
-s32 LoadActionSequence(const char* name);      // sequence by name
-void StartActionSequenceWithRumble(s32 seq, int forward, int b, const f32* pos);
+      // sequence by name
 int GetRacerCount(void);                  // car count
 int GetDeityCarLap(int car);               // lap
 
@@ -57,7 +57,7 @@ struct ActZone {
     }
     ZoneVec3 pt[2];    // offset 0x0
     Bound* bound;  // offset 0x18
-    s32 seq;       // offset 0x1C
+    ActionSequence* seq;       // offset 0x1C
     s32 lap;       // offset 0x20
     u8 done;       // offset 0x24
     u8 draw;       // offset 0x25
@@ -104,14 +104,14 @@ inline void TechDemoMaster::End(void) {}
 
 inline void ActZone::Check(int car) {
     if (!done && GetDeityCarLap(car) >= lap && IsCarInBound(GetRaceCarRec(car), bound)) {
-        f32 m[3];
-        m[0] = pt[0].x + pt[1].x;
-        m[1] = pt[0].y + pt[1].y;
-        m[2] = pt[0].z + pt[1].z;
-        m[0] *= 0.5f;
-        m[1] *= 0.5f;
-        m[2] *= 0.5f;
-        StartActionSequenceWithRumble(seq, 1, 1, m);
+        ValVec3 m;
+        m.x = pt[0].x + pt[1].x;
+        m.y = pt[0].y + pt[1].y;
+        m.z = pt[0].z + pt[1].z;
+        m.x *= 0.5f;
+        m.y *= 0.5f;
+        m.z *= 0.5f;
+        StartActionSequenceWithRumble(seq, 1, 1, &m);
         done = 1;
     }
 }

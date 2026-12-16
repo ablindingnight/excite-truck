@@ -3,6 +3,7 @@
 // thresholds in stunts.val / stuntdef.val, award points and drive the HUD's stunt pop-up. Names are guesses
 // apart from the strings.
 // Talks to: amaster and betarace (scoring), awards, tutorial, sound, locale.
+#include "game/actseq.h"
 #include "game/amaster.h"
 #include "game/achieve.h"
 #include "game/mem.h"
@@ -974,8 +975,6 @@ inline void CloseCallTracker::Bump(const RaceCarRec* race_car, int kind, void* o
 
 extern "C" {
 void OnAiCarThrown(int car);
-int ActSeqIsRunning(s32 handle);
-int ActSeqFindHandle(s32 handle, const int* ids, int n);
 f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z);
 int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 min_height, int capacity);
 }  // extern "C"
@@ -1012,10 +1011,10 @@ public:
     virtual void Award(f32 v, RaceCarRec* race_car, int kind) {
         if (kind == 3) {
             int i;
-            union { f32 value; s32 word; } payload;
+            union { f32 value; ActionSequence* sequence; } payload;
             payload.value = v;
             active = 1;
-            handle = payload.word;
+            handle = payload.sequence;
             for (i = 0; i < 8; i++) {
                 if (i == race_car->index) {
                     targets[i].car = -1;
@@ -1030,7 +1029,7 @@ public:
         }
     }
 
-    s32 handle;              // offset 0x26C
+    ActionSequence* handle;              // offset 0x26C
     ThrowTarget targets[8];  // offset 0x270
     u8 active;               // offset 0x2F0
 };
@@ -1411,7 +1410,7 @@ inline f32 JumpComboTracker::Rate(const RaceCarRec* race_car) {
 
 /* Helper name unproven: updates and scores one throw target. */
 inline void ThrowTracker::RateTarget(int i, int alive) {
-    s32 h = handle;
+    ActionSequence* h = handle;
     int hit;
     targets[i].prev = targets[i].state;
     if (targets[i].state == 0) {

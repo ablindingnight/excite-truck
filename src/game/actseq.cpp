@@ -1,3 +1,4 @@
+#include "game/actseq.h"
 #include "game/arenabnd.h"
 #include "game/ring.h"
 #include "game/bound.h"
@@ -109,7 +110,7 @@ struct Rumble {
     Sound3D* snd;  // offset 0x0
     f32 time;      // offset 0x4
     ValV3 vel;       // offset 0x8
-    ValV3 pos;       // offset 0x14
+    ValVec3 pos;     // offset 0x14
 };
 }  // namespace
 
@@ -141,7 +142,7 @@ void ResetActionSequences(void);
 ActionSequence* FindActionSequenceByName(const char* name);
 void StartActionSequence(ActionSequence* s, int forward);
 int HasActionSequenceRumble(ActionSequence* s);
-void AddRumbleSoundTime(ActionSequence* s, const ValV3* pos);
+void AddRumbleSoundTime(ActionSequence* s, const ValVec3* pos);
 
 void InitializeRumbleSound(void) {
     gActionSequencesStarted = 1;
@@ -179,7 +180,7 @@ void ShutdownActionSequences(void) {
 
 ActionSequence* LoadActionSequence(const char* name) { return FindActionSequenceByName(name); }
 
-void StartActionSequenceWithRumble(ActionSequence* s, int forward, int rumble, const ValV3* pos) {
+void StartActionSequenceWithRumble(ActionSequence* s, int forward, int rumble, const ValVec3* pos) {
     StartActionSequence(s, forward);
     if (rumble && HasActionSequenceRumble(s)) {
         AddRumbleSoundTime(s, pos);
@@ -191,7 +192,7 @@ void StartActionSequenceWithRumble(ActionSequence* s, int forward, int rumble, c
 extern "C" {
 void DrawFormattedString(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 f32 GetActionSequenceResetTime(ActionSequence* s);
-u8 GetActSeqTriggerResets(ActionSequence* s);
+int GetActSeqTriggerResets(ActionSequence* s);
 int IsActionSequenceRunning(ActionSequence* s);
 int IsActionSequenceReady(ActionSequence* s);
 int IsActionSequenceOutsideActiveLaps(ActionSequence* s);
@@ -199,7 +200,7 @@ int FindActionSequenceHandle(ActionSequence* s, const int* ids, int n);
 
 f32 ActSeqGetResetTime(ActionSequence* s) { return GetActionSequenceResetTime(s); }
 
-u8 ActSeqTriggerResets(ActionSequence* s) { return GetActSeqTriggerResets(s); }
+int ActSeqTriggerResets(ActionSequence* s) { return GetActSeqTriggerResets(s); }
 
 int ActSeqIsRunning(ActionSequence* s) { return IsActionSequenceRunning(s); }
 
@@ -395,7 +396,7 @@ void ActionSequence::Start(int forward_direction) {
 
 extern "C" {
 
-void AddRumbleSoundTime(ActionSequence* s, const ValV3* pos) {
+void AddRumbleSoundTime(ActionSequence* s, const ValVec3* pos) {
     gRumbleSound.pos = *pos;
     gRumbleSound.time += 3.0f;
 }
@@ -487,7 +488,7 @@ f32 GetActionSequenceResetTime(ActionSequence* s) {
     return 10.0f;
 }
 
-u8 GetActSeqTriggerResets(ActionSequence* s) {
+int GetActSeqTriggerResets(ActionSequence* s) {
     if (!s) {
         return 0;
     }
