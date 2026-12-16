@@ -45,57 +45,6 @@
 
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
 
-// A mixed view: the car's DeityCar (car + 0x270, GetDeityCar; slot 0x08 = Reset) and the car's value table
-// (car + 0x2C0). Its 0x08 is NOT a destructor.
-class VIface {
-public:
-    virtual void v08(void);
-    virtual void v0C(int a);
-    virtual u8* v10(void);
-    virtual void v14(void);
-    virtual u8* v18(void);
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual f32 v28(const char* k);
-    virtual void v2C(void);
-    virtual void v30(int a);
-    virtual void v34(void);
-    virtual void v38(void);
-    virtual void v3C(void);
-    virtual void v40(void);
-    virtual void v44(void);
-    virtual void v48(void);
-    virtual void v4C(void);
-    virtual void v50(void);
-    virtual void v54(void);
-    virtual void v58(void);
-    virtual void v5C(void);
-    virtual void v60(void);
-    virtual void v64(void);
-    virtual void v68(void);
-    virtual void v6C(void);
-    virtual void v70(void);
-    virtual void v74(void);
-    virtual void v78(void);
-    virtual void v7C(void);
-    virtual void v80(void);
-    virtual void v84(void);
-    virtual void v88(void);
-    virtual void v8C(void);
-    virtual void v90(void);
-    virtual void v94(void);
-    virtual void v98(void);
-    virtual void v9C(void);
-    virtual void vA0(void);
-    virtual void vA4(void);
-    virtual void vA8(void);
-    virtual void vAC(s32 a);
-};
-
-#define VI(p) ((VIface*)(p))
-
-
 extern "C" {
 char* GetCarNumberString(int car, char* out);
 void SetAISpeedFactor(s32 car, f32 speed_factor);
@@ -595,23 +544,17 @@ void AIDriver::Reset(void) {
     asleep = on;
     wasAirborne = 0;
     memset(&now, 0, sizeof(now));
-    DeityBlob* p = deity;
-    now.state = p->State();
-    CarBody* car = body;
-    f32 fullControl = 1.0f;
-    f32 defaultSpeed = Mph(10.0f);
-    f32 clearControl = 0.0f;
-    pitBlend = clearControl;
-    pass.nudge = clearControl;
-    pass.lastNudge = clearControl;
-    pass.nudgeDecay = fullControl;
-    pass.nudgeTime = clearControl;
+    now.state = deity->State();
+    pitBlend = 0.0f;
+    pass.nudge = 0.0f;
+    pass.lastNudge = 0.0f;
+    pass.nudgeDecay = 1.0f;
+    pass.nudgeTime = 0.0f;
     pass.hold = 0;
-    lineSpeed = defaultSpeed;
+    lineSpeed = Mph(10.0f);
     startBlend = 6.0f;
-    u8* x = (u8*)car->block.ai_settings;
-    if (x) {
-        SetAISpeedFactor(index, VI(x)->v28("speed_factor"));
+    if (body->block.ai_settings) {
+        SetAISpeedFactor(index, body->block.ai_settings->GetFloat("speed_factor", 1.0f));
     }
     skill = GetSkillEntry(index);
     if (IsOrbitActive()) {
@@ -791,8 +734,7 @@ void UpdateAiDisabledState(AIDriver* driver) {
             AiDriverSleep(driver);
             break;
         }
-        DeityBlob* p = driver->deity;
-        VI(p)->v30(-1);
+        driver->deity->Impair(-1);
     } else {
         driver->times.held = -1.0f;
     }
