@@ -42,4 +42,20 @@ f32 GetPlayerViewTop(int player);
 }
 #endif
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+f32 GetScreenCenterY(void);
+f32 GetScreenLeft(void);
+void WrapAndAddTextRows(const char* text, int type);
+void AddDashboardRow(const char* text, s32 a, s32 b, s32 type, f32 slide);
+void AddDashboardTextRow(const char* text, s32 a, s32 b, s32 c, s32 type, f32 slide);
+void ClearDashDrawing(void);
+void ClearDashRows(void);
+void CreateDashSoundPlayer(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

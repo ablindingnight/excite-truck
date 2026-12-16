@@ -101,10 +101,8 @@ void SetUIVertex(Vertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 void CalculateScreenMargins(int* top, int* bottom, int* left, int* right);
 
 f32 GetPlayerViewTopEdge(int player);
-f32 GetScreenLeft(void);
 f32 GetDashViewLeft(int player);
 f32 GetPlayerViewCenterY(int player);
-f32 GetScreenCenterY(void);
 f32 GetMaxDigitWidth(void);
 void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);
 void DrawGradientRectangle(f32 x, f32 y, f32 w, f32 h, u32 color0, u32 color1);
@@ -112,7 +110,6 @@ void BeginDashTexDraw(void);
 void EndDashTexDraw(void);
 void QueueDashHorizontalLine(f32 x, f32 y, f32 w);
 void QueueVerticalBevelLine(f32 x, f32 y, f32 h);
-void WrapAndAddTextRows(const char* text, int type);
 int CalculateTextWidthForSize(int size, const char* text);
 int ScaleDashTextSize(int size);
 f32 GetTextScaleForSize(int size);

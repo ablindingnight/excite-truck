@@ -87,7 +87,6 @@ int GetViewCar(int player);
 extern u8 lbl_8055F024;
 void fn_80230DA0(void);
 int GetViewCount(void);
-void ClearDashRows(void);
 
 
 void GetViewRect(s32* x, s32* y, s32* w, s32* h, int player);
@@ -101,17 +100,14 @@ void SetScreenViewports(int numPlayers);
 void DrawAwards(void);
 void PlayNextSound(void);
 int IsAwardRecordAnimationDone(void);
-f32 GetScreenCenterY(void);
 void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);
 }  // extern "C"
 extern "C" {
-f32 GetScreenLeft(void);
 CarInfo* GetCarInfoByOrder(int index);
 const char* FormatIntegerWithSuffix(int place, char* buf);
 void EnableKeyboardBindings(void);
 void LoadDashFonts(const char* name);
 void LoadDashboardAssets(void);
-void CreateDashSoundPlayer(void);
 }  // extern "C"
 extern "C" {
 void FreeDashHelper(void);
@@ -119,7 +115,6 @@ void DeleteDashSoundPlayer(void);
 void FreeDashText(void);
 }  // extern "C"
 extern "C" {
-void ClearDashDrawing(void);
 f32 GetWorldTime(void);
 void UpdateTutorialCamera(void);
 int DrawPopup(void);

@@ -58,13 +58,10 @@ int DrawBoostGauge(int player);
 int ViewShowsDashboard(int player);
 }  // extern "C"
 extern "C" {
-void AddDashboardTextRow(const char* text, int a, int b, int c, int flags, f32 scale);
-void AddDashboardRow(const char* text, int a, int b, int flags, f32 scale);
 
 int IsScoreShown(void);
 int RecordsGetScore(int view, int team, u8* out);
 CarInfo* GetCarInfoByOrder(int index);
-void WrapAndAddTextRows(const char* text, int flags);
 extern u8 gDriverWarningShown;
 }
 
