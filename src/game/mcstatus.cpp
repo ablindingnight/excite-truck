@@ -246,7 +246,7 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
             DrawColoredText(p, bg->font, 2.0f + bg->fade, y - 2.0f, 0xFF000000, 0xC, 1.0f, 0.0f, 1.0f);
             DrawColoredText(p, bg->font, bg->fade, y, 0xFFFFFFFF, 0xC, 1.0f, 0.0f, 1.0f);
         }
-        y = y - 40.0f;
+        y -= 40.0f;
         strcpy(text, brk);
         p = text;
         // Break positions in this loop always refer to the local copy.
@@ -341,7 +341,7 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
 }
 
 #pragma push
-#pragma opt_lifetimes off  /* Unproven. */
+#pragma opt_lifetimes off  /* Stays: retail holds both jobs of p (title, then text cursor) and of brk in one place each; with splitting on, each job gets its own. */
 inline int MemCardDialogBg::Run(const McDialogCfg* cfg) {
     int choiceIndex;
     return RunChoices(this, cfg, choiceIndex);
