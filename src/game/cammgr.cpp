@@ -981,20 +981,6 @@ void UpdateIdealFollower(void) {
 }
 
 
-// One axis of the hit shake: a sine wave of the given phase plus jitter, scaled by the amplitude.
-// PROVISIONAL: shared per-axis sine/jitter workspace ownership and lifetime are inferred.
-static inline f32 ShakeAxisOwned(f32& sample, f32 amp, f32 phase, f32 twoPi) {
-    sample = (f32)sin(phase * twoPi);
-    f32 r = GetRandomFloatInRange(0, -DegToRad(3.0f), DegToRad(3.0f));
-    return amp * (r + sample * DegToRad(7.0f));
-}
-
-static inline f32 ShakeAxis(f32 amp, f32 phase, f32 twoPi) {
-    f32 s = (f32)sin(phase * twoPi);
-    f32 r = GetRandomFloatInRange(0, -DegToRad(3.0f), DegToRad(3.0f));
-    return amp * (r + s * DegToRad(7.0f));
-}
-
 // Hit shake for chase cameras: for half a second after a bump the camera wobbles about all three axes
 // (a sine wave per axis plus jitter), easing out with the time since the hit.
 void UpdateChaseCameraShake(CamRec* c, int idx) {
@@ -1010,10 +996,11 @@ void UpdateChaseCameraShake(CamRec* c, int idx) {
             if (t < 0.5f) {
                 amp = c->shake_strength * Ease((0.5f - t) / 0.5f);
                 if (amp > 0.05f) {
-                    f32 sample;
                     twoPi = 9.0f;
-                    RVec3 w(ShakeAxisOwned(sample, amp, 6.2831855f * t, twoPi), ShakeAxis(amp, 0.8f * (6.2831855f * t), twoPi),
-                               ShakeAxisOwned(sample, amp, 1.2f * (6.2831855f * t), twoPi));
+                    // Each axis: jitter plus a sine wave, the three waves at slightly different rates.
+                    RVec3 w(amp * (GetRandomFloatInRange(0, -DegToRad(3.0f), DegToRad(3.0f)) + sinf(6.2831855f * t * twoPi) * DegToRad(7.0f)),
+                            amp * (GetRandomFloatInRange(0, -DegToRad(3.0f), DegToRad(3.0f)) + sinf(0.8f * (6.2831855f * t) * twoPi) * DegToRad(7.0f)),
+                            amp * (GetRandomFloatInRange(0, -DegToRad(3.0f), DegToRad(3.0f)) + sinf(1.2f * (6.2831855f * t) * twoPi) * DegToRad(7.0f)));
                     Mat3 rot;
                     SetRotVec(&rot, w);
                     MultiplyMat3(&c->pose.rot, &c->pose.rot, &rot);
