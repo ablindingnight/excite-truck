@@ -123,7 +123,7 @@ struct ObjModel {
         }
     }
     ModelInfo* model;  // offset 0x0
-    Surf* info;        // offset 0x4
+    Surf* surf;        // offset 0x4
     s32 tex;      // offset 0x8
 };
 
@@ -385,7 +385,7 @@ inline void ObjectPlacer::Spin(void) {
 }
 
 inline ObjModel::ObjModel(ValueNode* source) {
-    MPrim* surf;
+    MPrim* prim;
     const char* file = source->GetValue("model");
     tex = -2;
     if (strcasecmp(file, "nul") == 0) {
@@ -393,16 +393,16 @@ inline ObjModel::ObjModel(ValueNode* source) {
     } else {
         model = LoadModelWithLoader(LoadModelInfo, file);
         if (model) {
-            MElem* info = model->elems;
-            const char* tex = GetImageRefName(info);
-            surf = info->prim;
+            MElem* elem = model->elems;
+            const char* tex = GetImageRefName(elem);
+            prim = elem->prim;
             bool ok = false;
-            if (surf) {
+            if (prim) {
                 this->tex = LoadTextureWithLoader(LoadObjPlaceTexture, tex);
                 if (this->tex == -2) {
                     GamePanic("gobject: Can't find texture %s", tex);
                 }
-                this->info = &surf->surface;
+                surf = &prim->surface;
                 ok = true;
             }
             if (!ok) {
@@ -519,7 +519,7 @@ inline void ObjectPlacer::Draw(ValMatrix* x) {
         }
     }
     BeginTexturedDrawWorld(GetSwlMapTexture());
-    BeginGroundModelBatch(this->model->info, this->model->tex);
+    BeginGroundModelBatch(this->model->surf, this->model->tex);
     do {
         int n = b->count;
         for (int k = 0; k < n; k++) {
@@ -528,7 +528,7 @@ inline void ObjectPlacer::Draw(ValMatrix* x) {
             x->pos.y = l->pos.y;
             x->pos.z = l->pos.z;
             x->rot = *(const ObjRows*)this->rots[l->kind & 15].m;
-            DrawGroundModel(this->model->info, x, l->scale);
+            DrawGroundModel(this->model->surf, x, l->scale);
         }
         b = b->next;
     } while (b);

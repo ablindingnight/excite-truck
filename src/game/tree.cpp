@@ -120,12 +120,12 @@ struct TCyl {
 struct TreeType {
     const char* name;  // offset 0x0
     ValueNode* shadow; // offset 0x4
-    ModelInfo* near;  // offset 0x8
-    MPrim* nearId;    // offset 0xC
+    ModelInfo* near;   // offset 0x8
+    MPrim* nearPrim;   // offset 0xC
     s32 nearTex;       // offset 0x10
     s32 nearTris;      // offset 0x14
-    ModelInfo* far;   // offset 0x18
-    MPrim* farId;     // offset 0x1C
+    ModelInfo* far;    // offset 0x18
+    MPrim* farPrim;    // offset 0x1C
     s32 farTex;        // offset 0x20
     s32 farTris;       // offset 0x24
     s32 cls;           // offset 0x28
@@ -221,7 +221,7 @@ void LinkTreeCells(SimpleArray<TCell>* a) {
     }
 }
 
-MPrim* GetModelId(ModelInfo* model) { return model->elems->prim; }
+MPrim* GetModelPrim(ModelInfo* model) { return model->elems->prim; }
 
 s32 GetTreeTexture(const ModelInfo* model) {
     const char* name = GetImageRefName(model->elems);
@@ -361,13 +361,13 @@ void LoadTreeClassData(void) {
                 t->name = node->GetValue("name");
                 t->shadow = node->FindChild("tree_shadow");
                 t->far = LoadModelWithLoader(LoadModelInfo, node->GetValue("far_model"));
-                t->farId = GetModelId(t->far);
+                t->farPrim = GetModelPrim(t->far);
                 t->farTex = GetTreeTexture(t->far);
-                t->farTris = GetModelDataTriCount(t->farId);
+                t->farTris = GetModelDataTriCount(t->farPrim);
                 t->near = LoadModelWithLoader(LoadModelInfo, node->GetValue("near_model"));
-                t->nearId = GetModelId(t->near);
+                t->nearPrim = GetModelPrim(t->near);
                 t->nearTex = GetTreeTexture(t->near);
-                t->nearTris = GetModelDataTriCount(t->nearId);
+                t->nearTris = GetModelDataTriCount(t->nearPrim);
                 t->sway = node->GetFloat("sway_radius", 0.0f);
                 t->run = node->GetBool("tree_run", 1);
                 t->surf = GetSurfaceTypeId(node->GetString("surf_type", "tree"));
@@ -576,7 +576,7 @@ static inline void DrawTreeType(int i) {
     // t is a local of the helper, not its parameter.
     SimpleArray<TreeRec>* list;
     SimpleArray<TCell>* frames;
-    MPrim* id;
+    MPrim* prim;
     int j;
     TCell* c;
     TCell* c2;
@@ -587,24 +587,24 @@ static inline void DrawTreeType(int i) {
     s32 tris;
     int n2;
     s32 tris2;
-    MPrim* id2;
+    MPrim* prim2;
     int j2;
     t = &gTreeTypes.data[i];
     if (t->set) {
         frames = t->set->frames;
         list = t->set->list;
         BeginTexturedDrawWorld(GetSwlMapTexture());
-        BeginGroundModelBatch(&t->nearId->surface, t->nearTex);
+        BeginGroundModelBatch(&t->nearPrim->surface, t->nearTex);
         for (j = 0; j < frames->count; j++) {
             c = &frames->data[j];
             f32 a = LerpRange(0.375f, 0.475f, 0.0f, 1.0f, c->fade);
             if (Live(c) && a > 0.1f) {
-                id = t->nearId;
+                prim = t->nearPrim;
                 tris = t->nearTris;
                 for (n = c->first; n < c->first + c->count; n++) {
                     TreeRec* tr = &list->data[n];
                     Settle(tr);
-                    DrawGroundModel(&id->surface, &tr->mtx, a);
+                    DrawGroundModel(&prim->surface, &tr->mtx, a);
                     gTreesDrawn++;
                     gTreeTriangleCount += tris;
                 }
@@ -617,7 +617,7 @@ static inline void DrawTreeType(int i) {
         list2 = t->set->list;
         if (t->farTris <= 10) {
             BeginTexturedDrawWorld(GetSwlMapTexture());
-            BeginGroundModelBatch(&t->farId->surface, t->farTex);
+            BeginGroundModelBatch(&t->farPrim->surface, t->farTex);
             ValMatrix cam;
             ValMatrix m;
             CalculateBillboardFrame(&cam);
@@ -626,7 +626,7 @@ static inline void DrawTreeType(int i) {
                 if (Live(c2)) {
                     f32 a = LerpRange(0.525f, 0.625f, 1.0f, 0.0f, c2->fade);
                     if (a > 0.1f) {
-                        id2 = t->farId;
+                        prim2 = t->farPrim;
                         tris2 = t->farTris;
                         for (n2 = c2->first; n2 < c2->first + c2->count; n2++) {
                             TreeRec* tr = &list2->data[n2];
@@ -642,7 +642,7 @@ static inline void DrawTreeType(int i) {
                             m.rot.z.x = cam.rot.z.x * s;
                             m.rot.z.y = cam.rot.z.y * s;
                             m.rot.z.z = cam.rot.z.z * s;
-                            DrawGroundModel(&id2->surface, &m, a);
+                            DrawGroundModel(&prim2->surface, &m, a);
                             gTreesDrawn++;
                             gTreeTriangleCount += tris2;
                         }
@@ -722,7 +722,7 @@ static inline void DrawFarTrees(int i, f32 range) {
     TreeType* t;
     const ValVec3* eye;
     int j;
-    MPrim* id;
+    MPrim* prim;
     int n;
     SimpleArray<TCell>* frames;
     SimpleArray<TreeRec>* list;
@@ -736,7 +736,7 @@ static inline void DrawFarTrees(int i, f32 range) {
         list = t->set->list;
         if (t->farTris <= 10) {
             BeginTexturedDrawWorld(GetSwlMapTexture());
-            BeginGroundModelBatch(&t->farId->surface, t->farTex);
+            BeginGroundModelBatch(&t->farPrim->surface, t->farTex);
             r2 = range * range;
             f32 in = range - fade;
             span = r2 - in * in;
@@ -746,7 +746,7 @@ static inline void DrawFarTrees(int i, f32 range) {
             for (j = 0; j < frames->count; j++) {
                 c = &frames->data[j];
                 if (Live(c)) {
-                    id = t->farId;
+                    prim = t->farPrim;
                     for (n = c->first; n < c->first + c->count; n++) {
                         TreeRec* tr = &list->data[n];
                         f32 d = PSVECSquareDistance(&tr->mtx.pos, eye);
@@ -765,7 +765,7 @@ static inline void DrawFarTrees(int i, f32 range) {
                             m.rot.z.x = cam.rot.z.x * s;
                             m.rot.z.y = cam.rot.z.y * s;
                             m.rot.z.z = cam.rot.z.z * s;
-                            DrawGroundModel(&id->surface, &m, a);
+                            DrawGroundModel(&prim->surface, &m, a);
                         }
                     }
                 }
