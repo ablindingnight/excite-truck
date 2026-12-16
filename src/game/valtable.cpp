@@ -47,7 +47,7 @@ public:
         ValuePair* r = 0;
         int i;
         for (i = 0; i < count; i++) {
-            if (!strcasecmp(key, pairs[i].key)) {
+            if (!strcasecmp(key, Key(i))) {
                 r = &pairs[i];
                 break;
             }
@@ -207,11 +207,11 @@ public:
         int i;
         for (i = 0; i < count; i++) {
             const char* s;
-            for (s = pairs[i].key; *s; s++) {
+            for (s = Key(i); *s; s++) {
                 h += *s;
                 h += 0xBAF;
             }
-            for (s = pairs[i].value; *s; s++) {
+            for (s = Value(i); *s; s++) {
                 h += *s;
                 h += 0xFABACAB;
             }

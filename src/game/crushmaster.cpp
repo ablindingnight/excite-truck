@@ -565,20 +565,17 @@ void CrushResults::Update(int score, int kills, int bonus) {
     }
 }
 
-// Loads the crush assets: forbidden zones, zone and radar textures, the pre-race sound.
-static inline void CrushSetup(CrushMaster* m) {
+inline CrushMaster::CrushMaster(void) : win_message_timer(0.0f), kill_message_timer(2.0f), lame_kill_message_timer(1.5f), awesome_kill_message_timer(1.5f) {
     const char* nogo = "crush_nogo.val";
     gCrushNoGoBounds = LoadBoundSet(nogo);
     gCrushWhiteTexture = LoadTextureByName("white_zr.tex", 0);
-    m->radarTex = LoadTextureByName("ovradar.tex", 0);
+    radarTex = LoadTextureByName("ovradar.tex", 0);
     if (gCrushNoGoBounds) {
         DebugPrint("crush: Loaded forbidden zones from %s", nogo);
     }
-    m->sPreRace = CreateSound2D("chal_prerace.sfx", 1);
-    m->prerace_sound_started = 0;
+    sPreRace = CreateSound2D("chal_prerace.sfx", 1);
+    prerace_sound_started = 0;
 }
-
-inline CrushMaster::CrushMaster(void) : win_message_timer(0.0f), kill_message_timer(2.0f), lame_kill_message_timer(1.5f), awesome_kill_message_timer(1.5f) { CrushSetup(this); }
 
 extern "C" CrushMaster* CreateCrushMaster(void*) { return new ("crushmaster") CrushMaster; }
 

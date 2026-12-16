@@ -125,7 +125,6 @@ extern f32 gNormalFov;  // normal fov
 
 // Mul: a product whose constant arrives as an inline parameter (a literal written in a multiply is always the
 // first operand; retail has the variable first at these sites). AddScaledF: o = a + d * s; retail loads the scale once.
-static inline int Above(f32 v, f32 k) { return v > k; }
 
 // The view angle for the camera: blended from the last one (0x194) toward the speed-based angle, or
 // toward the boost angle while boosting (not while an AI driver is in mode 1).
@@ -137,7 +136,7 @@ f32 CalculateCameraFieldOfView(const CamRec* cr) {
     CarBody* car = cr->car;
     int boost = 0;
     int on = car->IsBoosting() || car->usingBoost;
-    if (on && Above(car->throttleInput, 0.5f)) {
+    if (on && car->OnGas()) {
         boost = 1;
     }
     if (cr->prevMode != cr->mode) {

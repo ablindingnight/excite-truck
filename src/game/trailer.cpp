@@ -152,10 +152,6 @@ void ResetTrailer(int slot) {
     MarkCarPlacementTime(t);
 }
 
-// PROVISIONAL: accessor name/ownership for the real attachment input.
-static inline f32 TrailerAttachmentValue(const CarBody& body) {
-    return body.display_damage;
-}
 
 void FillTrailerDamageEntries(StatePacket* damage_entries) {
     Trailer* t;
@@ -183,8 +179,9 @@ void FillTrailerDamageEntries(StatePacket* damage_entries) {
                 e->hits[0].id = id;
                 e->hits[0].age = 0.5f;
                 e->hits[0].damage = t->damage;
-                e->hits[0].display_damage = TrailerAttachmentValue(*t);
-                e->hits[0].amount = e->hits[0].damage - e->hits[0].display_damage;
+                f32 shown = t->display_damage;
+                e->hits[0].display_damage = shown;
+                e->hits[0].amount = e->hits[0].damage - shown;
                 e->hits[0].damage_state = t->damage_state;
             }
         }

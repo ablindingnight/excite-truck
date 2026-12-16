@@ -1000,14 +1000,14 @@ void UnlinkMipDiscardNode(MipDiscard** list, MipDiscard* discard) {
 
 // Starts loading the best candidate mip0, evicting resident ones that score worse if needed.
 // Slot a scores lower than b (so a can be evicted for b).
-static inline int Below(MipSlot* a, MipSlot* b) { return a->score < b->score; }
+static inline int ScoreLess(const MipSlot* a, const MipSlot* b) { return a->score < b->score; }
 
 void StartBestMipLoad(TexCache* cache) {
     if (cache->best && cache->freeLoads) {
         MipSlot* slot;
         MipSlot** resident_link;
         for (resident_link = &cache->resident; (slot = *resident_link) != 0; resident_link = &slot->next) {
-            if (Below(slot, cache->best)) {
+            if (ScoreLess(slot, cache->best)) {
                 cache->cut = slot;
                 *resident_link = 0;
                 break;
@@ -1266,7 +1266,6 @@ int HasFreeMipLoads(void) {
     return 1;
 }
 
-static inline int ScoreLess(const MipSlot* a, const MipSlot* b) { return a->score < b->score; }
 
 static inline void Rank(TexCache* cache, MipSlot* slot, f32 score) {
     if (slot->state == 0 && score < 0.75f && (!cache->best || ScoreLess(slot, cache->best))) {

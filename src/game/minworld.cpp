@@ -262,7 +262,7 @@ void UpdateMinWorldSlots(void) {
             RVec3 p(c[j].pos.x, c[j].pos.y, c[j].pos.z);
             s->wheelY[j] = drop[j] + p.y;
         }
-        w->spin = s->spin.Sol();
+        w->spin = MVec4(s->spin.x, s->spin.y, s->spin.z, s->spin.w);
         s->valid = 1;
     }
     fn_801BF1B4();

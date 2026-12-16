@@ -1166,7 +1166,6 @@ static inline void KickUp(CarBody* car, f32 k) {
 static inline void LiftUp(CarBody* car, f32 k) {
     car->AddForceAt(RVec3(0.0f, k, 0.0f), car->mtx.pos);
 }
-static inline bool CarOnGas(CarBody* car) { return car->throttleInput > 0.5f; }
 /* Helper name unproven: the roll torque gain (speed ramp times the mass torque) */
 // PROVISIONAL: named roll-blend factor ownership is unproven.
 // PROVISIONAL: clock query name and temporary-reference ownership are unproven.
@@ -1735,7 +1734,7 @@ void PreStepCarBody(CarBody* car) {
             if (!car->IsBoosting() && !car->usingBoost) {
                 boosting = 0;
             }
-            if (!boosting || !CarOnGas(car)) {
+            if (!boosting || !car->OnGas()) {
                 if (car->speed > car->speed_limit) {
                     f32 over = Ramp(car->speed, car->speed_limit, Mph(5.0f) + car->speed_limit);
                     // PROVISIONAL: named speed-cap blend ownership is unproven.
@@ -1759,7 +1758,7 @@ void PreStepCarBody(CarBody* car) {
         }
     }
     f32 vol = GetCarRumbleLevel(car->index);
-    bool loud = CarOnGas(car) && car->IsBoosting();
+    bool loud = car->OnGas() && car->IsBoosting();
     f32 want = loud ? 1.0f : 0.0f;
     f32 dvc = MaxF(MinF(2.0f * 0.016683351f, want - vol), -2.0f * 0.016683351f);
     SetCarRumbleLevel(car->index, vol + dvc);
@@ -2354,7 +2353,7 @@ void StepCarBodies(void) {
         if (!car->IsBoosting() && !car->usingBoost) {
             boosting = 0;
         }
-        if (boosting && CarOnGas(car)) {
+        if (boosting && car->OnGas()) {
             vmax = Mph(GetCarTopSpeed(car)) - Mph(10.0f);
         }
         vmax += Mph(Mul(gExtraSpeedBoostTuning[0], car->f5EC));

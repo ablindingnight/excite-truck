@@ -131,9 +131,7 @@ struct Item : BlockList<u16*, 4> {
         type = 3;
         on = 1;
     }
-    int Type(void) { return type; }
-    // The kind word through a getter: its value is a late temporary, not a named local (FillFanCellItems registers).
-    u32 Kind(void) { return type; }  // name unproven
+    u32 Type(void) { return type; }
     struct Shadow* AsShadow(void) { return (struct Shadow*)this; }
     struct Obj* AsObj(void) { return (struct Obj*)this; }
     // Helper unproven: retail has "road_inhibits_skags" as a weak string after Grid's, so it lives in an in-class
@@ -479,7 +477,7 @@ static inline void FillCoarseGrid(Grid& grid) {
                 FixedSimpleArray<Item*, 64> near;
                 for (int k = 0; k < 4; k++) {
                     for (Item** pp = GetFanChildCell(x, y, cell_size, k)->items; *pp; pp++) {
-                        u32 t = (*pp)->Kind();
+                        u32 t = (*pp)->Type();
                         if (t <= 1) {
                             if (near.Find(*pp) == -1 && near.HasRoom()) {
                                 if (t != 1 || grid.size <= 4) {

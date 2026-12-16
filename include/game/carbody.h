@@ -200,6 +200,7 @@ public:
     virtual void PostStep(void);          // 0x5C
 
     bool IsBoosting(void) const { return boostTime > 0.001f; }  // Name unproven
+    bool OnGas(void) const { return throttleInput > 0.5f; }  // Name unproven
 
     s32 index;                   // offset 0x1EC
     s32 car_type;                    // offset 0x1F0

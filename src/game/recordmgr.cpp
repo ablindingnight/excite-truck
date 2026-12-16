@@ -78,7 +78,6 @@ struct LapResult {
 };
 
 struct LapResultTable {
-    static LapResultTable* Create(void) { return new ("LapResultTable") LapResultTable; }
     LapResultTable(void) {
         n = 501;
         laps = new ("LapResultTable") LapResult[n];
@@ -118,7 +117,7 @@ struct CarLapTable {
         }
     }
     void CreateLapTable(int i) {
-        t[i] = LapResultTable::Create();
+        t[i] = new ("LapResultTable") LapResultTable;
     }
     LapResultTable* t[8];  // offset 0x0
     s32 n;                 // offset 0x20

@@ -55,7 +55,7 @@
 
 extern "C" {
 int FindStuntTypeByName(const char* name);  // stunt type by name
-void AddStuntWatcher(void* w);          // add stunt watcher
+void AddStuntWatcher(class StuntWatcher* w);          // add stunt watcher
 void SyncOptionInt(void* section, const char* name, s32* setting);
 void SetOptionInt(void* section, const char* name, s32 setting);
 void PlayDashSounds(void);
@@ -263,9 +263,6 @@ namespace {
 class Challenge;
 class StuntChallenge;
 class FreestyleChallenge;
-static inline void SetupChallenge(Challenge* c, ValueNode* n);
-static inline void SetupStunt(StuntChallenge* c, ValueNode* n);
-static inline void SetupFreestyle(FreestyleChallenge* c, ValueNode* n);
 
 // The challenges' common part: help pages, the result and place targets.
 class ChallengeBase : public Task {
@@ -362,7 +359,11 @@ public:
 // A timed challenge: collect the tokens (and, in the subclasses, do the stunts) before the time runs out.
 class Challenge : public ChallengeBase {
 public:
-    Challenge(ValueNode* n) : ChallengeBase(n) { SetupChallenge(this, n); }
+    Challenge(ValueNode* n) : ChallengeBase(n) {
+        needed = 0;
+        limit = n->GetFloat("time_limit", 10.0f);
+        radius = 5.5f;
+    }
     virtual ~Challenge(void) {}
     virtual void Init(void);
     virtual void Shutdown(void);
@@ -465,7 +466,34 @@ public:
 // A stunt challenge: also do the listed stunts (only stunts: the stunts alone pass it).
 class StuntChallenge : public Challenge, public StuntWatcher {
 public:
-    StuntChallenge(ValueNode* n) : Challenge(n) { SetupStunt(this, n); }
+    StuntChallenge(ValueNode* n) : Challenge(n) {
+        StuntReq* r;
+        const char* type;
+        int k;
+        int i;
+        ValueNode* s;
+        onlyStunts = n->GetBool("only_stunts", 0);
+        i = 0;
+        for (s = n->GetChildAt(0); s; s = n->GetChildAt(++i)) {
+            if (strcasecmp(s->GetName(), "stunt") == 0) {
+                const char* names[4] = {"nice_landing", "turbo_jump", "pow_item", "morph_trigger"};
+                r = &stunts.data[stunts.count++];
+                type = s->GetValue("type");
+                r->type = -1;
+                for (k = 0; k < 4; k++) {
+                    if (strcasecmp(type, names[k]) == 0) {
+                        r->type = k + 0x10;
+                    }
+                }
+                if (r->type == -1) {
+                    r->type = FindStuntTypeByName(type);
+                }
+                r->rank = s->GetIntValue("rank");
+            }
+        }
+        finishDelay = n->GetFloat("finish_delay", 1.0f);
+        AddStuntWatcher(this);
+    }
     virtual ~StuntChallenge(void) { RemoveStuntWatcher(this); }
     virtual void Start(void) {
         int i;
@@ -555,7 +583,16 @@ public:
 // A freestyle challenge: reach a score in the time.
 class FreestyleChallenge : public Challenge {
 public:
-    FreestyleChallenge(ValueNode* n) : Challenge(n) { SetupFreestyle(this, n); }
+    FreestyleChallenge(ValueNode* n) : Challenge(n) {
+        ValueNode* s;
+        int i;
+        threshold = 0;
+        for (i = 0; (s = n->GetChildAt(i)) != 0; i++) {
+            if (strcasecmp(s->GetName(), "stunt") == 0) {
+                threshold = s->GetIntValue("score_threshold");
+            }
+        }
+    }
     virtual ~FreestyleChallenge(void) {}
     virtual void Start(void) {
         Challenge::Start();
@@ -668,54 +705,6 @@ public:
 }  // namespace
 
 namespace {
-
-static inline void SetupChallenge(Challenge* c, ValueNode* n) {
-    c->needed = 0;
-    c->limit = n->GetFloat("time_limit", 10.0f);
-    c->radius = 5.5f;
-}
-
-static inline void SetupStunt(StuntChallenge* c, ValueNode* n) {
-    StuntReq* r;
-    const char* type;
-    int k;
-    int i;
-    ValueNode* s;
-    c->onlyStunts = n->GetBool("only_stunts", 0);
-    i = 0;
-    for (s = n->GetChildAt(0); s; s = n->GetChildAt(++i)) {
-        if (strcasecmp(s->GetName(), "stunt") == 0) {
-            const char* names[4] = {"nice_landing", "turbo_jump", "pow_item", "morph_trigger"};
-            r = &c->stunts.data[c->stunts.count++];
-            type = s->GetValue("type");
-            r->type = -1;
-            for (k = 0; k < 4; k++) {
-                if (strcasecmp(type, names[k]) == 0) {
-                    r->type = k + 0x10;
-                }
-            }
-            if (r->type == -1) {
-                r->type = FindStuntTypeByName(type);
-            }
-            r->rank = s->GetIntValue("rank");
-        }
-    }
-    c->finishDelay = n->GetFloat("finish_delay", 1.0f);
-    AddStuntWatcher((StuntWatcher*)c);
-
-}
-
-static inline void SetupFreestyle(FreestyleChallenge* c, ValueNode* n) {
-    ValueNode* s;
-    int i;
-    c->threshold = 0;
-    for (i = 0; (s = n->GetChildAt(i)) != 0; i++) {
-        if (strcasecmp(s->GetName(), "stunt") == 0) {
-            c->threshold = s->GetIntValue("score_threshold");
-        }
-    }
-
-}
 
 }  // namespace
 
@@ -1184,8 +1173,8 @@ static inline int InitWrappedBoundaryIndex(const TPath* boundary, int index) {
 // Name unproven: squared length of the boundary edge ending at point index (wrapped).
 // The Delta2 is a memory object here, so the count is re-read every iteration like retail.
 static inline f32 InitBoundaryEdgeSquaredLength(const TVec2* pts, const TPath* boundary, int index) {
-    const TVec2* c = &pts[index % boundary->n];
-    const TVec2* b = &pts[(index - 1) % boundary->n];
+    const TVec2* c = &pts[InitWrappedBoundaryIndex(boundary, index)];
+    const TVec2* b = &pts[InitWrappedBoundaryIndex(boundary, index - 1)];
     Delta2 d;
     d.z = b->y - c->y;
     d.x = b->x - c->x;

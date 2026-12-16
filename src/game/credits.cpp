@@ -187,15 +187,12 @@ extern const CreditTextDescFields gCreditsFire;
 extern CreditTextDescFields gCreditsSmoke;
 
 }
-static inline void CreditGroupInit(CreditFontGroupFields* self,int capacity) {
-
-    self->inverseX=(1.0f)/MaxF((0.001f),self->desc.lifetime);
-    self->inverseY=(255.0f)/MaxF((0.001f),self->desc.lifetime);
-    self->inverseZ=(1.0f)/MaxF((0.001f),self->desc.fadeTime);
-    self->glyphs.Clear();self->elapsed=(0.0f);
+inline CreditFontGroupFields::CreditFontGroupFields(const CreditTextDescFields& d):desc(d),resource(gArtGet(desc.resource)),glyphs(d.capacity){
+    inverseX=(1.0f)/MaxF((0.001f),desc.lifetime);
+    inverseY=(255.0f)/MaxF((0.001f),desc.lifetime);
+    inverseZ=(1.0f)/MaxF((0.001f),desc.fadeTime);
+    glyphs.Clear();elapsed=(0.0f);
 }
-
-inline CreditFontGroupFields::CreditFontGroupFields(const CreditTextDescFields& d):desc(d),resource(gArtGet(desc.resource)),glyphs(d.capacity){CreditGroupInit(this,d.capacity);}
 extern "C" {
 
 // Imported calls only; no reconstruction in the held AX/SPU range.
@@ -222,7 +219,7 @@ static inline void CreditUpdateGroup(CreditFontGroupFields* self,f32 delta) {
     }
 }
 static inline f32 CreditDrawScaleObservedNew(const CreditFontGroupFields* self,const CreditGlyphFields* glyph){return self->desc.size+self->desc.sizeDelta*((1.0f)-glyph->remaining*self->inverseX);}
-static inline void CreditDrawGroup(CreditFontGroupFields* self,int index=0) {f32 lowerFadeBound;
+static inline void CreditDrawGroup(CreditFontGroupFields* self) {f32 lowerFadeBound;int index=0;
 
   
   while (index < self->glyphs.count)

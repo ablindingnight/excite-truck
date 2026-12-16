@@ -29,7 +29,7 @@ const f32 lbl_80563930 = 1;
 class ProfileFontState {
 public:
     ~ProfileFontState(void) { ReleaseGTextFont(font); font=0; }
-    GTextFont* font; u32 color; int alignment; f32 scale,widthScale;inline void DrawCoordinatesNew(const char* text,f32 x,f32 y)const;
+    GTextFont* font; u32 color; int alignment; f32 scale,widthScale;
 };
 // Both states are file-local (unnamed namespace): retail's Key reaches its keyboard rows from the .data section base
 // (ordinary pooled literals, not weak @STRING@ objects), and those rows sit after the vtables, i.e. Key is compiled in
@@ -105,7 +105,6 @@ void SetNameText(void* w, const char* fmt, ...);
 }
 
 
-inline void ProfileFontState::DrawCoordinatesNew(const char* text,f32 x,f32 y)const{DrawColoredText(text, font, x, y, color, alignment, scale, lbl_80563930, widthScale);}
 
 extern "C" {
 
@@ -421,9 +420,8 @@ void ProfileTextState::Draw(void) {
         f32 width = CalculateTextWidth(font.font, text, font.widthScale);
         width=font.scale*width;DrawColoredQuad(0xFFFFFFFF, x, y, x+width, y - (f32)height, 0.0f);
     }
-    // Use the observed font payload through a typed inline call.
-    // The original method name and inline boundary remain unknown.
-    f32 callY=y;f32 callX=x;font.DrawCoordinatesNew(displayed,callX,callY);
+    f32 callY=y;f32 callX=x;
+    DrawColoredText(displayed, font.font, callX, callY, font.color, font.alignment, font.scale, lbl_80563930, font.widthScale);
     // Original prefix starts at sp+0x10; capacity 18 is inferred from slot names,
     // not independently recoverable from the non-bounds-checked sprintf call.
     char prefix[18];

@@ -1213,7 +1213,6 @@ void EnsureTrackObjectsLoaded(void*) {
     }
 }
 
-static inline int IsLive(TrackAnimObj* anim_obj, int near) { return anim_obj->live && near; }
 
 void UpdateTrackAnimsAndSounds(void) {
     Sound3D* snd;
@@ -1226,7 +1225,8 @@ void UpdateTrackAnimsAndSounds(void) {
         int state = anim_obj->state;
         if (state != 2) {
             act = 0;
-            if (IsLive(anim_obj, near) && anim_obj->tag == gTrackObjectViewTags.view) {
+            int live = anim_obj->live && near;
+            if (live && anim_obj->tag == gTrackObjectViewTags.view) {
                 act = 1;
             }
             switch (state) {

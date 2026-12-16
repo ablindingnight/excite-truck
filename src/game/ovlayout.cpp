@@ -576,9 +576,6 @@ DynamicSimpleArray<T>* LoadElems(ValueTable* table, const char* name) {
     return a;
 }
 
-namespace { class Layout; }
-static inline void LoadLayout(Layout* layout);
-
 template <typename T>
 T* FindIn(const char* name, DynamicSimpleArray<T>* a) {
     int i;
@@ -611,7 +608,15 @@ public:
         copy_overlay_layout_name(this->name, name, 0x20, 0);
         table = TryLoadValueTable(name);
         if (table) {
-            LoadLayout(this);
+            gCenterOverlayElems = 1;
+            if (table->HasChild("info")) {
+                gCenterOverlayElems = table->FindChild("info")->GetInt("version", 1) < 1;
+            }
+            arts = LoadElems<ArtElem>(table, "art");
+            texts = LoadElems<TextElem>(table, "text");
+            garts = LoadElems<GartElem>(table, "gart");
+            sets = LoadElems<GartSet>(table, "gart_set");
+            BuildEditRects();
         }
         AddEditorLayout(this);
     }
@@ -785,18 +790,6 @@ public:
 };
 }  // namespace
 
-static inline void LoadLayout(Layout* layout) {
-    gCenterOverlayElems = 1;
-    if (layout->table->HasChild("info")) {
-        gCenterOverlayElems = layout->table->FindChild("info")->GetInt("version", 1) < 1;
-    }
-    layout->arts = LoadElems<ArtElem>(layout->table, "art");
-    layout->texts = LoadElems<TextElem>(layout->table, "text");
-    layout->garts = LoadElems<GartElem>(layout->table, "gart");
-    layout->sets = LoadElems<GartSet>(layout->table, "gart_set");
-    layout->BuildEditRects();
-}
-
 
 extern "C" {
 
@@ -937,8 +930,6 @@ struct BoxCmd {
 // A list of text/gart/box draw commands against a layout, read from a .val node.
 namespace {
 class OverlayCmd : public IOverlayCmd {
-public:
-    BoxCmd* BoxAt(int i);
 public:
     OverlayCmd(ILayout* l, ValueNode* n);
     virtual ~OverlayCmd(void) {
@@ -1303,10 +1294,6 @@ extern "C" void OvEditModeEnter(void) {}
 
 extern "C" void OvEditModeLeave(void) {}
 
-inline BoxCmd* OverlayCmd::BoxAt(int i) {
-    return &boxes->data[i];
-}
-
 inline void OverlayCmd::Draw(void) {
     BoxCmd* c;
     int i;
@@ -1314,7 +1301,7 @@ inline void OverlayCmd::Draw(void) {
         return;
     }
     for (i = 0; i < boxes->count; i++) {
-        c = BoxAt(i);
+        c = boxes->At(i);
         gArtSet* art = layout->FindSet(c->art);
         GartElem* b = layout->FindBox(c->elem);
         if (b && art) {

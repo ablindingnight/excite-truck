@@ -111,6 +111,7 @@ void TeleportCarToTrack(int car_index);
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
+#include "game/nearzero.h"
 #define NearZeroF(x) ((f32)__fabs(x) <= __float_epsilon[0])
 
 struct CenterLine;
@@ -1408,7 +1409,6 @@ inline void RingChalMaster::UnloadOverlays(void) {
     delete layout;
 }
 
-static inline int Stopped(f32 speed) { return NearZeroF(speed); }
 
 // The teleport test: 1 when the car is at or facing away from the current teleport (out = held long enough),
 // 0 otherwise; reaching the last teleport clears it. Its 'return 0' paths share one block in retail.
@@ -1477,7 +1477,7 @@ inline int RingChalMaster::CheckCarStuck(int car, u8* out) {
     int r = 0;
     f32 now = gPhysicsTime;
     if (now > GetIntroTime() && !arena.complete) {
-        if (Stopped(GetRaceCarRec(players.data[car]->index)->damage)) {
+        if (NearZero(GetRaceCarRec(players.data[car]->index)->damage)) {
             r = TeleCheck(arena, players.data[car], out);
             if (!r) {
                 if ((u32)GetRaceCarRec(players.data[car]->index)->type == 'PCAR') {

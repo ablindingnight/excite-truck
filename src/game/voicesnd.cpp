@@ -155,7 +155,7 @@ public:
     virtual void Resume(void) {
         if (paused) {
             paused = 0;
-            if (state == 1 && handle0 == 0) {
+            if (Playing() && handle0 == 0) {
                 Open();
                 if (handle0 != 0) {
                     Apply();
@@ -486,7 +486,7 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
                     }
                 }
             }
-            if (p->state == 1) {
+            if (p->Playing()) {
                 p->frames++;
                 if (!p->paused && !((f32)__fabs(p->pitch) <= __float_epsilon[0])) p->elapsed += gVoiceDeltaTime;
                 if (!p->looped && p->elapsed > p->maxTime) p->Stop();

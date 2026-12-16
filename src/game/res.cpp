@@ -1297,8 +1297,7 @@ struct TocSizer {
 
 class AsyncSetQueue : public BgObject {
 public:
-    ResToc* NodeToc(QueueNode* n);
-public:
+    ResToc* NodeToc(QueueNode* n) { return GetToc(n->name); }
     AsyncSetQueue(void) {
         int i;
         pool.cap = 32;
@@ -1422,7 +1421,7 @@ public:
         QueueNode* found = 0;
         QueueNode* n = pending.head;
         while (n && !found) {
-            ResToc* toc = GetToc(n->name);
+            ResToc* toc = NodeToc(n);
             bool present = false;
             for (u32 i = 0; i < toc->count; i++) {
                 if (!strcasecmp(toc->entries[i].name, name)) {
@@ -1712,10 +1711,6 @@ extern "C" void WaitForAsyncResourceSet(const char* name) {
             q->Wait(set->name);
         }
     }
-}
-
-inline ResToc* AsyncSetQueue::NodeToc(QueueNode* n) {
-    return GetToc(n->name);
 }
 
 QueueNode* AsyncSetQueue::FindNodeFor(const char* name) {

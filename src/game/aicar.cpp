@@ -1134,11 +1134,6 @@ f32 GetOrbitSideOffset(int i, f32* wander);
 
 // Target lateral offset: the lane blend (plus the wander), scaled by the throttle response, pushed back when
 // the car is over the lane edge and finally clamped to the track width.
-static inline void LaneLimits(f32* limits, f32 width, f32 position) {
-    limits[1] = width-position;
-    limits[0] = -width-position;
-}
-
 // Same body as mathutil's AbsFloat; with AbsFloat at its one use, GetAiSideOffset differs in 9 of 162 rows (gain's register).
 static inline f32 AbsF(f32 v) { double a = __fabs(v); return a; }
 
@@ -1167,7 +1162,10 @@ f32 GetAiSideOffset(AIDriver* driver, f32 t, int steer) {
     out += bias * driver->tuning.cur.passout;
     if (steer) {
         if ((f32)__fabs(driver->now.lateral) < 2.0f + driver->now.trackHalf) {
-            LaneLimits(lim, driver->now.laneHalf, driver->aim.offset);
+            f32 width = driver->now.laneHalf;
+            f32 position = driver->aim.offset;
+            lim[1] = width - position;
+            lim[0] = -width - position;
             f32 r = lim[1] < out ? lim[1] : out;
             out = r > lim[0] ? r : lim[0];
         } else {

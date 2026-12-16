@@ -62,9 +62,10 @@ u8 gSlotPathsLoaded;
 Oracle* gEventPathOracle;
 s32 gEventPathOracleRefs;
 
-static inline int FindContestIdx(Oracle* o, const char* name) {
-    for (int i = 0; i < o->contests.count; i++) {
-        if (SameName(name, o->contests.data[i].name)) {
+template <class A>
+static inline int FindByName(const A& items, const char* name) {
+    for (int i = 0; i < items.count; i++) {
+        if (SameName(name, items.data[i].name)) {
             return i;
         }
     }
@@ -422,23 +423,15 @@ void InitBracketRef(BracketRef* r, s32 type, ValueNode* n) {
 }
 
 ContestRef* GetContestByString(Oracle* o, const char* name) {
-    int idx = FindContestIdx(o, name);
+    int idx = FindByName(o->contests, name);
     if (idx < 0) {
         return 0;
     }
     return &o->contests.data[idx];
 }
 
-static inline int FindBracketIdx(Oracle* o, const char* name) {
-    for (int i = 0; i < o->brackets.count; i++) {
-        if (SameName(name, o->brackets.data[i].name)) {
-            return i;
-        }
-    }
-    return -1;
-}
 int FindEventPathBracketIndex(Oracle* o, const char* name) {
-    return FindBracketIdx(o, name);
+    return FindByName(o->brackets, name);
 }
 
 BracketRef* GetBracketRefByIndex(Oracle* o, int i) { return &o->brackets.data[i]; }

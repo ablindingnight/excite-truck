@@ -181,11 +181,6 @@ static inline f32 HeightCoefficientDifference(f32 tangentSum, f32 twiceChord) {
 static inline f32 HeightSplineQuadratic(f32 first, f32 second, f32 delta) {
     return 3.0f * delta - 2.0f * first - second;
 }
-static inline f32 HeightCube(f32 value) {
-    f32 square = value * value;
-    f32 cube = square * value;
-    return cube;
-}
 
 
 // PROVISIONAL: existing actual immutable square/cube basis; original API unproven.
@@ -253,7 +248,7 @@ static inline f32 SplinePD(const f32* p, int stride, f32 t, f32* deriv) {
     p2 = p[stride * 2]; p0 = p[0]; p1 = p[stride]; p3 = p[stride * 3];
     d = p2 - p1;
     t2 = Sq(t);
-    t3 = HeightCube(t);
+    t3 = HeightPowerBasis(t, t2);
     m1 = k * (p2 - p0);
     m2 = k * (p3 - p1);
     f32 tangentSum = m1 + m2;
