@@ -104,6 +104,8 @@ public:
         memcpy(command->Data(), src, size);
         return command;
     }
+    BoneWords* NewWords(int start, const u32* w, int n);
+    BoneCmd* CmdOrRest(BoneCmd* c);
     StackAlloc alloc;    // offset 0x0
     BoneCmd* Rest(void) {
         if (rest == (BoneCmd*)-1) {
@@ -173,10 +175,10 @@ void ResetBoneMgr(void) {
 }
 
 /* Helper NewWords unproven */
-static inline BoneWords* NewWords(BoneMgr* m, int start, const u32* w, int n) {
+inline BoneWords* BoneMgr::NewWords(int start, const u32* w, int n) {
     int bytes = n * 4;
     s32 total = sizeof(BoneWords) - 4 + bytes;
-    BoneWords* words = (BoneWords*)m->alloc.Alloc(total);
+    BoneWords* words = (BoneWords*)alloc.Alloc(total);
     words->start = start;
     words->count = n;
     memcpy(words->data, w, bytes);
@@ -185,7 +187,7 @@ static inline BoneWords* NewWords(BoneMgr* m, int start, const u32* w, int n) {
 
 BoneCmd* NewBoneVectorCmdWithWords(int start, const BVec* v, int n, int wstart, const u32* w, int wn) {
     BoneMgr* m = gBoneManager;
-    BoneWords* words = NewWords(m, wstart, w, wn);
+    BoneWords* words = m->NewWords(wstart, w, wn);
     return m->NewCmd(start, v, n, sizeof(BVec), 0, words);
 }
 
@@ -208,15 +210,9 @@ BoneCmd* NewTextureScrollCmd(f32 a, f32 b, f32 c) {
     return m->NewCmd(1, v, 1, sizeof(v), 0, 0);
 }
 
-static inline BoneCmd* CmdOrRest(BoneCmd* c, BoneMgr* m) {
+inline BoneCmd* BoneMgr::CmdOrRest(BoneCmd* c) {
     if (!c) {
-        if (m->rest == (BoneCmd*)-1) {
-            f32 zero[80][3];
-            memset(zero, 0, sizeof(zero));
-            m->dirty = 1;
-            m->rest = m->NewCmd(0, zero, 80, sizeof(zero[0]), 0, 0);
-        }
-        c = m->rest;
+        c = Rest();
     }
     return c;
 }
@@ -224,7 +220,7 @@ static inline BoneCmd* CmdOrRest(BoneCmd* c, BoneMgr* m) {
 void ApplyBoneCmd(BoneCmd* c) {
     gLastBoneCmd = c;
     BoneMgr* m = gBoneManager;
-    c = CmdOrRest(c, m);
+    c = m->CmdOrRest(c);
     if (c->mtx == 0) {
         m->copyVec(c->start, c->Data(), c->count);
     } else {
