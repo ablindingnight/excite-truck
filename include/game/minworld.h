@@ -1,5 +1,7 @@
 #ifndef GAME_MINWORLD_H
 #define GAME_MINWORLD_H
+
+struct CarSetup;
 // The menu's small driving world (minworld.cpp) and what it hands to the car viewer (caruimod.cpp). Names unproven.
 #include "game/common.h"
 #include "game/gvec4.h"
@@ -19,5 +21,13 @@ struct MinWorldSlot {
 extern "C" {
 void GetMinWorldSlot(int index, MinWorldSlot* out);
 }
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void SetupMinWorldCar(int i, const CarSetup* car);
+#ifdef __cplusplus
+}
+#endif
 
 #endif

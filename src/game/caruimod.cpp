@@ -4,6 +4,8 @@
 // Main types: CarUIModel, CarUIScreen; the resource loaders are asynchronous.
 // Talks to: model, wheelmod, mrender, cenvmap, res (loading); used by garage and other menu screens.
 #include "game/stuntpart.h"
+
+struct CarSetup;
 #include "game/carbody.h"
 #include "game/dot.h"
 #include <stdio.h>
@@ -392,7 +394,6 @@ void ShutdownMinWorld(void);
 void CreateMinWorldCar(void);
 void ReleaseMinWorld(void);
 void UpdateMinWorld(f32 dt);
-void SetupMinWorldCar(s32 index, CarSetup* s);
 void EmitUIStuntSpin(const ValMatrix* f, const Vec* off, f32 a, f32 b, f32 c);
 void DrawUIGround(void);
 }
