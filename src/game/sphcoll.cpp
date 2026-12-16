@@ -2271,14 +2271,11 @@ void SetSphereGroupBox(CollShape* grp, CollShape* box) {
     ((SphereGroup*)grp)->box_half_z = ((BoxShape*)box)->half.z;
 }
 
-// Squared distance between the frame centres of p and q.
-static inline f32 CentreDist2(SphereGroup* group, SphereGroup* other_group) {
+static inline f32 DistSq(const RVec3* a, const RVec3* b) {
     RVec3 d;
-    ValMatrix* fq = other_group->frame;
-    ValMatrix* fp = group->frame;
-    d.x = fp->pos.x - fq->pos.x;
-    d.y = fp->pos.y - fq->pos.y;
-    d.z = fp->pos.z - fq->pos.z;
+    d.x = a->x - b->x;
+    d.y = a->y - b->y;
+    d.z = a->z - b->z;
     return PSVECDotProduct(&d, &d);
 }
 
@@ -2303,7 +2300,7 @@ static inline void HitGroup(SphereGroup* group, SphereGroup* other_group) {
         ((CollShape*)other_group)->Collide((u8*)group);
         return;
     }
-    f32 dd = CentreDist2(group, other_group);
+    f32 dd = DistSq(&group->frame->pos, &other_group->frame->pos);
     f32 r = group->radius + other_group->radius;
     if (dd < r * r) {
         UpdateSphereGroup(other_group);
@@ -2866,14 +2863,6 @@ void RagdollShape::GetBounds(RVec3* lo, RVec3* hi) const {
 }
 
 void GetPSysParticles(PSys* sys, s32* part_count, RVec3** points, RVec3** old);
-
-static inline f32 DistSq(const RVec3* a, const RVec3* b) {
-    RVec3 d;
-    d.x = a->x - b->x;
-    d.y = a->y - b->y;
-    d.z = a->z - b->z;
-    return PSVECDotProduct(&d, &d);
-}
 
 // Moves frame x by c, given in its own axes.
 static inline void Shift(ValMatrix* x, const RVec3* c) {
