@@ -5,6 +5,7 @@
 // FinishPhysicsInit, PhysicsAddMessage (the init stream world objects bind through), RestartPhysics and
 // PhysicsGetStatePacked, whose wait for the next tick paces the game in normal play.
 // Talks to: phystask, animobj (binding), world, recordmgr, physdriver, mixer.
+#include "game/interlude.h"
 #include "game/phystask.h"
 #include <string.h>
 #include "game/common.h"
@@ -48,7 +49,6 @@ s32 GetMessageSizeOfType(s32 a);
 void OnAiPhysicsResumed(void);
 f32 GetPhysicsTimeDeviation(void);
 struct StatePacket* PackPhysicsState(void);
-void ApplyInterludeFade(s32* p);
 void PhysDriverUpdate(f32 dt);
 void ResetRacePhysics(void);
 void fn_802E4C14(int a);

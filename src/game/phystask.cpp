@@ -116,7 +116,6 @@ void InitializeDamageInfo(void);
 void InitCarBodyModule(void);
 void LoadGarageValues(void);
 void InitDeity(EventDesc* race_desc);  // deity.cpp
-void ClearInterludeState(void);
 void LoadGoalLineSound(void);
 void InitializeSoundEffects(void);
 void PSysBegin(void);
@@ -163,7 +162,6 @@ void FreeJumpCams(void);
 void FreeDeity(void);
 void FreeTireList(void);
 void fn_801B06CC(void);
-void FreeInterludeActionList(void);
 void FreeRaceMusic(void);
 void FreeGarageTweak(void);
 void ShutdownCarBodyModule(void);

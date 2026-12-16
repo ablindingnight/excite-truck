@@ -6,6 +6,7 @@
 // cameras, dispatches on the camera modes, adds shake and rumble, writes pose and FOV into the state
 // packet and sets the sound listener.
 // Talks to: phystask (packet), camstate, camfov, physcam, namedcam, cscript, mixer.
+#include "game/interlude.h"
 #include "game/vidsetup.h"
 #include "game/raceopts.h"
 #include "game/mrender.h"
@@ -533,7 +534,6 @@ ValMatrix* GetCameraPose(int i) { return &GetCameraRecord(i)->pose; }
 CamRec* GetCameraRec(int i) { return GetCameraRecord(i); }
 
 void SetSoundListener(const Listener& l, int i);
-int ApplyInterludeCamera(CamView* view, int idx);
 int SelectJumpCam(int target, int idx);
 int GetJumpCamBlend(int target, f32* out);
 f32 GetCarRumbleLevel(int car);

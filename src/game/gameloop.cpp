@@ -6,6 +6,7 @@
 // draws it. The 25-entry screen-mode table (gGameModeTable, SetGameMode) is unrelated to the GameMode
 // race-rules class.
 // Talks to: world, physics, overlay, escape, awards, cammgr, voldash, tedash and the other debug dashes.
+#include "game/interlude.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/uidraw.h"
@@ -174,8 +175,6 @@ int TerrEditModeKey(int key);
 void TerrEditModeUpdate(void);
 void TerrEditModeEnter(void);
 void TerrEditModeLeave(void);
-void DrawInterludeEditor(void);
-int HandleInterludeKey(int key);
 void DrawArenaPage(void);
 int HandleArenaPageKey(int key);
 void UpdateArenaPage(void);
