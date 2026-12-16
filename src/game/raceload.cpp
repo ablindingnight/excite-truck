@@ -26,8 +26,8 @@ extern "C" {
 void fn_801DCDA0(void);
 void FreeTrackHeightfield(void);
 void LoadSoundSamples(const char* name);
-void* SpuQueueLoadBank(const char* name);
-void UnloadAudioBankQueue(void* p);
+s32 SpuQueueLoadBank(const char* name);
+void UnloadAudioBankQueue(s32 p);
 void ReleaseSoundSamples(void);
 void RoadSoundRaceLoad(void);
 void LoadTrackMusic(RaceSetup* rs);
@@ -40,7 +40,7 @@ int IsPlayerDriver(long id, int player);
 static char gTrackFileName[64];  // track
 char gRaceTrackResource[64];         // track resource
 static char gTrackWeatherFileName[64];  // track weather
-void* gRaceSpeechBank;            // race sounds
+s32 gRaceSpeechBank;            // race sounds
 u8 gHasTrackResource;               // resource track used
 u8 gHasTrackWeather;               // weather track used
 EventInfo* gRaceEventInfo;
