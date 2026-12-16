@@ -23,6 +23,7 @@
 #include "game/mathutil.h"
 #include <math.h>
 #include "game/clamp01.h"
+#include "game/vec3_inl.h"
 
 
 
@@ -818,13 +819,9 @@ void PartSys::Integrate(V3* out, const Particle* particle, f32 age) {
     f32 fall;
     V3 v;
     fall = 0.5f * age * (1.0f + (1.5f * drag * a) * (a * 0.33f - 8.0f / 9.0f));
-    v.x = particle->vel.x * damp;
-    v.y = particle->vel.y * damp;
-    v.z = particle->vel.z * damp;
+    ScaleVector(&v, particle->vel, damp);
     v.y -= 9.81f * gravity * fall;
-    out->x = particle->pos.x + v.x * age;
-    out->y = particle->pos.y + v.y * age;
-    out->z = particle->pos.z + v.z * age;
+    AddScaledVec3(out, particle->pos, v, age);
 }
 
 
@@ -835,12 +832,6 @@ static inline u8 Byte(f32 x) {
 }
 
 
-/* Helper name unproven */
-static inline void SetSpriteCorner(V3& out, f32 scale, const V3& corner_offset, const V3& center) {
-    out.x = center.x + corner_offset.x * scale;
-    out.y = center.y + corner_offset.y * scale;
-    out.z = center.z + corner_offset.z * scale;
-}
 
 void PartSys::DrawSprites(Particle* particle, int n) {
     f32 t0;
@@ -887,10 +878,10 @@ void PartSys::DrawSprites(Particle* particle, int n) {
         int rot = particle->rot;
         int turn[2] = {(rot >> 1) & 1, ((rot + 1) & 2) >> 1};
         PVtx q[4];
-        SetSpriteCorner(q[0].pos, size, d1, pos);
-        SetSpriteCorner(q[1].pos, size, d2, pos);
-        SetSpriteCorner(q[2].pos, -size, d1, pos);
-        SetSpriteCorner(q[3].pos, -size, d2, pos);
+        AddScaledVec3(&q[0].pos, pos, d1, size);
+        AddScaledVec3(&q[1].pos, pos, d2, size);
+        AddScaledVec3(&q[2].pos, pos, d1, -size);
+        AddScaledVec3(&q[3].pos, pos, d2, -size);
         q[0].color = q[1].color = q[2].color = q[3].color = color;
         q[0].u = q[1].v = turn[1];
         q[0].v = q[3].u = turn[0];
@@ -933,10 +924,10 @@ void PartSys::DrawAnimated(Particle* particle, int n) {
         u8 a = Byte(particle->size * (fade * (255.0f * (alphaConst + alphaRamp * t))));
         u32 color = ARGB(a, r, g, b);
         PVtx q[4];
-        SetSpriteCorner(q[0].pos, size, d1, pos);
-        SetSpriteCorner(q[1].pos, size, d2, pos);
-        SetSpriteCorner(q[2].pos, -size, d1, pos);
-        SetSpriteCorner(q[3].pos, -size, d2, pos);
+        AddScaledVec3(&q[0].pos, pos, d1, size);
+        AddScaledVec3(&q[1].pos, pos, d2, size);
+        AddScaledVec3(&q[2].pos, pos, d1, -size);
+        AddScaledVec3(&q[3].pos, pos, d2, -size);
         q[0].color = q[1].color = q[2].color = q[3].color = color;
         q[0].u = q[3].u = CellOf(frame % grid);
         q[1].u = q[2].u = CellOf(frame % grid + 1);
