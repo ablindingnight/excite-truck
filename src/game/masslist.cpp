@@ -22,14 +22,12 @@
 #include "game/mvec4.h"
 #include "game/masslist.h"
 
-// Scalar accessor names and original operation/storage boundaries unproven.
-// These values are consumed by the existing vector and arithmetic expressions.
-extern const f32 kMassListMinusOne;
-// Nothing calls these two: they only keep 0.0f and 1.0f in their place in the data. Names unproven.
+// Retail made 0.0f, 1.0f and -1.0f (in this order) before the first function of this file: code that used them
+// stood here and the linker dropped it. Nothing calls the two functions; names and bodies unproven.
 static f32 MassListZero(void) { return 0.0f; }
 static f32 MassListOne(void) { return 1.0f; }
-static inline const f32& MassListMinusOne(void) { return kMassListMinusOne; }
-const f32 kMassListMinusOne = -1.0f;
+// A whole-number initialiser makes a real object at this place (the code is the same with -1.0f typed at the uses).
+static const f32 kMassListMinusOne = -1;
 
 // Game-side view of an MVec4 solver record. Unlike GVec4, Set takes the weight as FloatVal;
 // substituting GVec4 changes ResetMassListCar. Name unproven.
@@ -160,8 +158,8 @@ void ApplyCarSetupToPhysics(int car, const CarSetup* setup) {
     x->inverse_wheel_mass = MVec4(1.0f / Lb(50.0f), 1.0f / Lb(50.0f), 1.0f / Lb(50.0f), 1.0f / Lb(50.0f));
     x->inverse_wheel_inertia = MVec4(k5, k5, k5, k5);
     for (i = 0; i < 4; i++) {
-        x->wheel_anchors[i] = MVec4(In(30.0f) * ((i & 1) ? 1.0f : MassListMinusOne()), -In(5.0f) - ((i & 1) ? 0.0f : 0.0f),
-                          In(54.0f) * ((i & 2) ? MassListMinusOne() : 1.0f));
+        x->wheel_anchors[i] = MVec4(In(30.0f) * ((i & 1) ? 1.0f : kMassListMinusOne), -In(5.0f) - ((i & 1) ? 0.0f : 0.0f),
+                          In(54.0f) * ((i & 2) ? kMassListMinusOne : 1.0f));
     }
     f32 lock = sin(setup->wheelLock);
     x->steering_limits = MVec4(lock, lock, 0.0f, 0.0f);
@@ -197,9 +195,9 @@ void ApplyCarSetupToPhysics(int car, const CarSetup* setup) {
         f32 share = front ? setup->balance : 1.0f - setup->balance;
         f32 load = 9.81f * (0.5f * share * setup->mass);
         f32 t = front ? setup->ftrack : setup->rtrack;
-        f32 px = 0.5f * t * (left ? MassListMinusOne() : 1.0f);
+        f32 px = 0.5f * t * (left ? kMassListMinusOne : 1.0f);
         x->wheel_anchors[i] = MVec4(px, w->radius - w->rideHeight - setup->collideCmHeight - load / w->spring - load / w->contact_stiffness,
-                          (1.0f - share) * setup->wheelbase * (front ? 1.0f : MassListMinusOne()));
+                          (1.0f - share) * setup->wheelbase * (front ? 1.0f : kMassListMinusOne));
     }
     x->spring_rates = MVec4(setup->wheels[0].spring, setup->wheels[1].spring, setup->wheels[2].spring, setup->wheels[3].spring);
     x->bump_damping = MVec4(setup->wheels[0].bump, setup->wheels[1].bump, setup->wheels[2].bump, setup->wheels[3].bump);
