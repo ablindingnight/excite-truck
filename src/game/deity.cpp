@@ -109,7 +109,6 @@ void SetCarLink(DCar* car, int mode);
 DAI* CreateSubTaskManager(int a);
 
 int GetMasterRespawn(int car, TeleportInfo* t, int a);
-int TakePendingCameraOffset(int slot);
 int IsMovingBackward(IdealFollower* f, void* p, f32 k);
 void OnDeityCarUpdate(int car, f32 t);
 void RecordFinishPlace(int car, int place);

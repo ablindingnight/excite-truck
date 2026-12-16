@@ -239,7 +239,6 @@ void ActivateNamedCamera(const char* name, int mode) {
 void GetTipsCamera(ValMatrix* out, f32* fov);
 
 extern "C" {
-void UpdateCamMode(CamRec* c, u8* own, int idx);
 int IsArenaOver(void);
 f32 GetCameraPitchOffset(int mode, f32 t);
 

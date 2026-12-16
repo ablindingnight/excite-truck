@@ -33,6 +33,16 @@ void GetCameraPoseAndFov(int view_index, ValMatrix* out, f32* fov);
 void GetCamPose(int idx, int type, ValMatrix* pose, f32* fov);
 f32 GetCamZoomTimer(int i);
 
+void CleanupCameraManager(void);
+void InitializeCameraManager(int nViews);
+int IsCrashCameraActive(void);
+void QueueNextCameraTarget(int i);
+void QueuePrevCameraTarget(int i);
+void SetCameraFarPlane(f32 farPlane);
+void StartCameraTransition(CarBody* car);
+s32 TakePendingCameraOffset(int i);
+void UpdateCamMode(CamRec* c, u8* own, int idx);
+
 #ifdef __cplusplus
 }
 #endif

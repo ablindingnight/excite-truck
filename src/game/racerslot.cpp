@@ -1,5 +1,6 @@
 // Racer slots (0x8026A63C-0x8026B118): the four per-racer records built at start-up, the slot
 // constructor and the distance-along-axis helper. Names are guesses.
+#include "game/cammgr.h"
 #include "game/common.h"
 #include "game/csreplay.h"
 #include "game/racerslot.h"
@@ -29,7 +30,6 @@ const f32 kRacerSlotSlowMotionScale = 3;
 
 extern "C" {
 int IsCarRacing(int car);
-int IsCrashCameraActive(void);
 int CheckRayActivePhobs(const ValVec3* from, const ValVec3* to, ValVec3* hit, ValVec3* n, void* a, void* b, int (*filter)(s32));
 int SnapToGroundKeepHint(const s16* hint, ValVec3* p);
 }

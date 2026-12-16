@@ -6,6 +6,7 @@
 // mass lists and the rigid-body integrator, then applies drag, boost and air control; the player's truck
 // (type tag PCAR) gets its own steering response and speed limiting.
 // Talks to: rigid, masslist, unk_801BD620 (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
+#include "game/cammgr.h"
 #include "game/joint.h"
 #include "game/wheel.h"
 #include "game/difficulty.h"
@@ -2547,7 +2548,6 @@ void ClearCarStuck(CarBody* car) {
 
 f32 GroundUpdateHeightHint(s16* surface, f32 x, f32 z);
 void ResetCarLineFollowers(s32 car, s32 reset, IdealPoint* start);
-void StartCameraTransition(CarBody* car);
 void BuildSpringSystem(CarBody* car);
 
 }  // extern "C"

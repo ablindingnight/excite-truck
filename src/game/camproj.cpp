@@ -2,6 +2,7 @@
 // for the race, the menus and the intro. Names are guesses.
 // Also resets sky and fog.
 // Talks to: mrender (projection), world, eve (event settings), vidsetup.
+#include "game/cammgr.h"
 #include "game/eve.h"
 #include "game/common.h"
 #include "game/vidsetup.h"
@@ -14,7 +15,6 @@
 extern "C" {
 f32 GetViewNearPlane(int cam);
 f32 GetViewFarPlane(int cam);
-void SetCameraFarPlane(f32 farPlane);
 void PrepareTrackRenderResources(void);
 void ClearGrafLists(void);
 void UpdateModelHandlers(void);

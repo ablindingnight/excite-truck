@@ -407,7 +407,7 @@ int HandleCameraZoomEvent(s32* car_index);
 // Camera manager start-up: initialises the four camera records, the named/fixed cameras, the crash
 /// volume handle and the cheer sound, then resets. phob's start-up passes the view count (the clamp result is built
 // in r3 there); nothing here reads it.
-void InitializeCameraManager(int /* nViews */) {
+void InitializeCameraManager(int nViews) {
     GetPhysicsRaceOpts();
     CamRec* c = gCameraRecords;
     for (int i = 0; i < 4;) {

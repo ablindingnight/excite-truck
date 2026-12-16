@@ -130,8 +130,6 @@ void DrawTrackObjects(void);
 void SetMorphWeight(int i, f32 v);
 BOOL IsArenaOver(void);
 void ReflectWaterForView(int view);
-void QueuePrevCameraTarget(int view);
-void QueueNextCameraTarget(int view);
 void ResetCameraProjection(void);
 void ClearEventHandlers(void);
 void LoadEnvironmentMaps(int a);
