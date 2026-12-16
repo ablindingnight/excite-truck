@@ -81,8 +81,6 @@
 #include "game/gamemode.h"
 #include "game/aicar.h"
 
-template <class O, class P, class V> static inline void CbProbe(O* a, O* b, const P* pos, const V* vel, f32 ka, f32 kb) { a->x = pos->x + vel->x * ka; a->y = pos->y + vel->y * ka; a->z = pos->z + vel->z * ka; b->x = pos->x + vel->x * kb; b->y = pos->y + vel->y * kb; b->z = pos->z + vel->z * kb; }
-
 // Two tuning values set together.
 struct F32Pair {
     f32 a;  // offset 0x0
@@ -1128,7 +1126,8 @@ void PreStepCarBody(CarBody* car) {
         RVec3 slope;
         RVec3 ahead;
         RVec3 behind;
-        CbProbe(&ahead, &behind, &car->mtx.pos, &car->vel, 0.5f, -2.0f);
+        TAddS(&ahead, &car->mtx.pos, &car->vel, 0.5f);
+        TAddS(&behind, &car->mtx.pos, &car->vel, -2.0f);
         ahead.y = GetGroundHeightKeepHint(car->hint, ahead.x, ahead.z);
         behind.y = GetGroundHeightKeepHint(car->hint, behind.x, behind.z);
         slope.x = ahead.x - behind.x;
