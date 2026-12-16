@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include "game/strcat.h"
 #include "game/common.h"
+#include "game/ovlayout.h"
 #include "game/eventq.h"
 #include "game/layoutart.h"
 #include "game/pathset.h"
@@ -129,10 +130,6 @@ void SaveRoadOpacityTga(void);
 void SetRoadOpacityPixel(s32 x, s32 z, s32 opacity);
 f32 CalculateDashTextWidth(const char* text, f32 scale);
 f32 GetDashTextHeight(f32 scale);
-void DrawTextElementf(TextElem* item, const char* fmt, ...);
-void DrawGartElemBox(GartElem* elem, u32 color);
-void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
-ILayout* LoadOverlayLayout(const char* name);
 void TerrainExcavateBegin(V2* a, V2* b);
 void TerrainExcavateEnd(void);
 void TerrainExcavateCell(s32 v, f32 x, f32 z);

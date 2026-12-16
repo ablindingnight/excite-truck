@@ -3,6 +3,7 @@
 // are guesses apart from the file names, element names and messages.
 // Talks to: ovlayout, dashhelper, uidraw, joy.
 #include "game/common.h"
+#include "game/ovlayout.h"
 #include "game/layoutart.h"
 #include "game/uidraw.h"
 #include "game/kernel.h"
@@ -21,9 +22,6 @@
 #include "game/keycode.h"
 
 extern "C" {
-ILayout* LoadOverlayLayout(const char* name);
-void DrawTextElementf(TextElem* item, const char* fmt, ...);
-void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 void FlushDashDrawing(void);
 }
 

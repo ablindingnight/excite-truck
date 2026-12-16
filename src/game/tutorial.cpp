@@ -65,17 +65,13 @@ void* GetLastKeyChannel(void);
 void SetPlayerController(void* a, int b);
 void LeagueClearPlayer(int a);
 void RunEventByIndex(int event, void* out);
-void DrawOverlayBox(GartElem* elem, u32 color, gArtSet* art);
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
-void DrawLayoutTextF(void* layout, const char* elem, const char* fmt, ...);
 }
 
 void* operator new(size_t size, const char* tag);
 
 
 VehicleInfo* GetDriverVehicle(long driver);
-
-extern "C" ILayout* LoadOverlayLayout(const char* name);
 
 // Something told about every awarded stunt. These interfaces come before Task because the
 // compiler emits vtables in reverse declaration order (target .data: Task, ISubTaskMgr, StuntWatcher).
@@ -172,7 +168,6 @@ void StartRingChalSet(int a, int b, int c);
 
 void SetChalListOpenRequest(int requested);
 void SetNamedCamera(const char* name, int a);
-void DrawTextElementf(void* item, const char* fmt, ...);
 void SetCarBrake(TCar* car, f32 brake);
 void SetCarThrottle(TCar* car, f32 throttle);
 void SetCarSteering(TCar* car, f32 steer);
@@ -189,7 +184,6 @@ void StartReturnToCarCam(int a);
 void SnapToGround(void* p);
 void SetLapBannerLine(const void* a, const void* b);
 void SetZoneLiteFreeLaps(int a);
-void PrintLayoutText(ILayout* layout, const char* elem, const char* fmt, ...);
 GameSound* CreateSound2D(const char* name, int flags);
 TPath* ParseBoundPoints(ValueNode* node);
 }  // extern "C"
@@ -1065,12 +1059,8 @@ int CountEventChallenges(int event) {
 
 int HandleTutorialMenuChoice(int key) { return handle_tutorial_restart_key(key); }
 
-
 }  // extern "C"
 
-extern "C" {
-void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int part);
-}
 namespace {
 
 struct Delta2 {

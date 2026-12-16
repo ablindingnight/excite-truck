@@ -4,7 +4,26 @@
 #include "game/common.h"
 
 #ifdef __cplusplus
+#include "game/ilayout.h"
 extern "C" {
+ILayout* LoadOverlayLayout(const char* name);
+
+void DrawTextElementf(TextElem* item, const char* fmt, ...);
+void PrintTextElem(TextElem* item, const char* fmt, ...);
+f32 GetTextElemWidth(const TextElem* item, const char* text);
+void InterpolateTextElement(TextElem* out, const TextElem* from, const TextElem* to, f32 t);
+void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, const char* fmt, f32 t, ...);
+void DrawBlendedColoredTextElement(const TextElem* orig, const TextElem* item, const char* fmt, f32 t, ...);
+void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
+void PrintLayoutText(ILayout* layout, const char* name, const char* fmt, ...);
+
+void DrawLayoutArtByName(ILayout* layout, const char* box, const char* set, int part);
+void DrawLayoutArt(ILayout* layout, const char* box, gArtSet* art, int part);
+void DrawGartElemSolid(const GartElem* elem);
+void DrawGartElemBox(const GartElem* elem, u32 color);
+void DrawOverlayBox(const GartElem* elem, u32 color, gArtSet* art);
+void ScaleArtElemAroundCenter(ArtElem* art_elem, f32 scale);
+void DrawLerpedArtElem(const ArtElem* from, const ArtElem* to, u32 c0, u32 c1, s32 tex, f32 t);
 #endif
 
 u32 LerpPackedColor(u32 a, u32 b, f32 t);

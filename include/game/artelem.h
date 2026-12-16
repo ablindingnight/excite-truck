@@ -24,6 +24,6 @@ struct GartElem : BoxElem {
     u32 color;  // offset 0x18
 };
 
-
+extern "C" void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int part);
 
 #endif

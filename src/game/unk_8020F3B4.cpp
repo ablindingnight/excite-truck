@@ -1,5 +1,7 @@
 #include <string.h>
 #include "game/common.h"
+#include "game/artelem.h"
+#include "game/ovlayout.h"
 #include "game/hudtextelem.h"
 #include "game/layoutart.h"
 #include "game/strfunc.h"
@@ -72,7 +74,7 @@ extern long SetAllTrackMusic(long, long);
 extern Unk_804902C4 gTrackMusicShuffle;
 extern long gTrackMusicShuffleIndex;
 extern long gTrackMusicGoalLineSound;
-extern long gTrackMusicLayout;
+extern ILayout *gTrackMusicLayout;
 extern long GetPhysicsRaceOpts();
 extern void SetMp3Volume(float vol);
 extern long GetMp3TrackCount(void);
@@ -409,52 +411,23 @@ extern "C" void SaveTrackMusicChoice(void) {
         gTrackMusicIndex = idx;
     }
 }
-extern "C" {
-
-extern void DrawLayoutArtPart(void *, void *, long, long);
-struct PanelPos {
-    float x;
-    float y;
-    float z;
-};
-
-struct PanelBox {
-    long color;     /* 0x00 */
-    PanelPos pos;   /* 0x04 */
-    float w;        /* 0x10 */
-    float h;        /* 0x14 */
-    long unk18;     /* 0x18 */
-};
-
-}  // extern "C"
-// A UI widget; slot 0x18 returns its font.
-class PanelWidget {
-public:
-    virtual ~PanelWidget(void) {}  // 0x08: the layout's destructor (ILayout); two slots on the PC Itanium ABI
-    virtual TextElem *FindText(const char *name);
-    virtual void vf10(void);
-    virtual PanelBox *FindPane(const char *name);
-    virtual gArtSet* GetFont(const char* set);  // Layout::FindSet: the panel's art set by name (gart.h)
-};
-
-extern "C" void DrawThreePartBar(PanelWidget *panel, long art_name, long first_picture, void *box) {
-    PanelBox *src = (PanelBox *)box;
-    PanelBox b;
-    gArtSet* font;
+extern "C" void DrawThreePartBar(ILayout *panel, const char *art_name, long first_picture, const GartElem *src) {
+    GartElem b;
+    gArtSet* art;
     long i;
 
     if (panel == 0 || src == 0) return;
     {
-        font = panel->GetFont((const char*)art_name);  // retail leaves arg1 in r4
+        art = panel->FindSet(art_name);
         i = 0;
         b = *src;
         do {
             long idx = first_picture + i;
             if (i == 1) {
-                float right = GetPictureWidth(font, first_picture + 2);
-                b.w = (src->w - GetPictureWidth(font, first_picture)) - right;
+                float right = GetPictureWidth(art, first_picture + 2);
+                b.w = (src->w - GetPictureWidth(art, first_picture)) - right;
             } else {
-                b.w = GetPictureWidth(font, idx);
+                b.w = GetPictureWidth(art, idx);
             }
             DrawLayoutArtPart(panel, &b, art_name, idx);
             i++;
@@ -497,7 +470,7 @@ extern "C" void ShutdownTrackMusic(void) {
     SetMp3Volume(0.0f);
     ClearMp3TrackRequest();
     WaitForMp3TrackAbort();
-    delete (ILayout *)gTrackMusicLayout;
+    delete gTrackMusicLayout;
     gTrackMusicLayout = 0;
     gTrackMusicIndex = -1;
     ClearRaceMusicLoaded();
@@ -575,10 +548,8 @@ long GetTrackMusicMode(void) {
     return 0;
 }
  
-extern long LoadOverlayLayout(const char *);
 extern long AllocateVolumeHandle(const char *);
 extern long FreeVolumeHandle(void *);
-extern long gTrackMusicLayout;
 extern long gTrackMusicVolumeHandle;
 extern long IsLoadingActive__Fv(void);
 extern long GetRequestedMp3Track(void);
@@ -674,7 +645,7 @@ extern "C" void FreeTrackMusicDash(void) {
     FreeVolumeHandle(&gTrackMusicVolumeHandle);
     // Retail calls the layout's deleting destructor. Spelled as a delete through the real type: an explicit call of
     // the first slot on a view class only destroyed it on the PC (Itanium splits complete/deleting dtors).
-    delete (ILayout *)gTrackMusicLayout;
+    delete gTrackMusicLayout;
     gTrackMusicLayout = 0;
 }
 extern "C" {
@@ -684,20 +655,12 @@ void SetTrackMusicCallbacks(void *key_callback, void *draw_callback) {
     gTrackMusicKeyCallback = key_callback;
     gTrackMusicDrawCallback = draw_callback;
 }
-
-// The menu layout object, read fresh from its global at every use.
-#define COURSE_LAYOUT ((PanelWidget *)gTrackMusicLayout)
-
-
 }  // extern "C"
 extern "C" void DrawDashSolidRect(unsigned long, float, float, float, float);
 extern "C" void FlushDashDrawing(void);
 extern "C" void ResetTevAlpha(void);
 extern "C" float GetUIPulse(int);
 extern "C" float CalculateDashTextWidth(const char *, float);
-extern "C" void DrawTextElementf(void *, const char *, ...);
-extern "C" void DrawLayoutTextF(PanelWidget *, const char *, const char *, ...);
-extern "C" void DrawLayoutArtByName(PanelWidget *, const char *, const char *, int);
 
 // Draws the custom-course menu: a page of 10 names with their numbers, the cursor, the option buttons,
 // the page counter and the page arrows.
@@ -721,11 +684,11 @@ extern "C" void DrawTrackMusicMenu(void) {
         TextElem *name;
         TextElem *num;
         TextElem *next;
-        PanelBox *mark;
+        GartElem *mark;
         long base;
         long i;
 
-        DrawThreePartBar(COURSE_LAYOUT, (long)"sdbar_art", 0, COURSE_LAYOUT->FindPane("main_box"));
+        DrawThreePartBar(gTrackMusicLayout, "sdbar_art", 0, gTrackMusicLayout->FindBox("main_box"));
         hilite = AlphaRGB(GetUIPulse(1), 0xFFFF00);
         col.x = 0.0f;
         col.y = 0.0f;
@@ -733,16 +696,16 @@ extern "C" void DrawTrackMusicMenu(void) {
         step.y = 0.0f;
         cursor.x = 0.0f;
         cursor.y = 0.0f;
-        name = COURSE_LAYOUT->FindText("item0");
-        num = COURSE_LAYOUT->FindText("num0");
-        next = COURSE_LAYOUT->FindText("item1");
+        name = gTrackMusicLayout->Find("item0");
+        num = gTrackMusicLayout->Find("num0");
+        next = gTrackMusicLayout->Find("item1");
         if (name != 0 && num != 0 && next != 0) {
             col.x = num->pos.x - name->pos.x;
             col.y = num->pos.y - name->pos.y;
             step.x = next->pos.x - name->pos.x;
             step.y = next->pos.y - name->pos.y;
         }
-        mark = COURSE_LAYOUT->FindPane("item0_box");
+        mark = gTrackMusicLayout->FindBox("item0_box");
         if (mark != 0 && name != 0) {
             cursor.x = mark->pos.x - name->pos.x;
             cursor.y = mark->pos.y - name->pos.y;
@@ -760,13 +723,13 @@ extern "C" void DrawTrackMusicMenu(void) {
             numBox.pos.x = nameBox.pos.x + col.x;
             numBox.pos.y = nameBox.pos.y + col.y;
             if (row == gTrackMusicSelection) {
-                PanelBox *cur = COURSE_LAYOUT->FindPane("item0_box");
+                GartElem *cur = gTrackMusicLayout->FindBox("item0_box");
                 if (cur != 0) {
-                    PanelBox b;
+                    GartElem b;
                     b = *cur;
                     b.pos.x = nameBox.pos.x + cursor.x;
                     b.pos.y = nameBox.pos.y + cursor.y;
-                    DrawThreePartBar(COURSE_LAYOUT, (long)"sdbar_art", 9, &b);
+                    DrawThreePartBar(gTrackMusicLayout, "sdbar_art", 9, &b);
                 }
                 nameBox.color = hilite;
                 numBox.color = hilite;
@@ -780,7 +743,7 @@ extern "C" void DrawTrackMusicMenu(void) {
             DrawTextElementf(&numBox, "%d.", i + 1);
         }
         {
-            TextElem *opt = COURSE_LAYOUT->FindText("default_item");
+            TextElem *opt = gTrackMusicLayout->Find("default_item");
             if (opt != 0) {
                 long selected = 0;
                 long style;
@@ -789,7 +752,7 @@ extern "C" void DrawTrackMusicMenu(void) {
                     selected = 1;
                 }
                 style = selected ? 3 : 6;
-                DrawThreePartBar(COURSE_LAYOUT, (long)"sdbar_art", style, COURSE_LAYOUT->FindPane("default_box"));
+                DrawThreePartBar(gTrackMusicLayout, "sdbar_art", style, gTrackMusicLayout->FindBox("default_box"));
                 box = *opt;
                 if (selected) {
                     box.color = hilite;
@@ -798,7 +761,7 @@ extern "C" void DrawTrackMusicMenu(void) {
             }
         }
         {
-            TextElem *opt = COURSE_LAYOUT->FindText("default_all_item");
+            TextElem *opt = gTrackMusicLayout->Find("default_all_item");
             if (opt != 0) {
                 long selected = 0;
                 long style;
@@ -807,7 +770,7 @@ extern "C" void DrawTrackMusicMenu(void) {
                     selected = 1;
                 }
                 style = selected ? 3 : 6;
-                DrawThreePartBar(COURSE_LAYOUT, (long)"sdbar_art", style, COURSE_LAYOUT->FindPane("default_all_box"));
+                DrawThreePartBar(gTrackMusicLayout, "sdbar_art", style, gTrackMusicLayout->FindBox("default_all_box"));
                 box = *opt;
                 if (selected) {
                     box.color = hilite;
@@ -817,7 +780,7 @@ extern "C" void DrawTrackMusicMenu(void) {
         }
         if (CountMp3Tracks() > 0) {
             {
-                TextElem *opt = COURSE_LAYOUT->FindText("random_item");
+                TextElem *opt = gTrackMusicLayout->Find("random_item");
                 if (opt != 0) {
                     long selected = 0;
                     long style;
@@ -826,7 +789,7 @@ extern "C" void DrawTrackMusicMenu(void) {
                         selected = 1;
                     }
                     style = selected ? 3 : 6;
-                    DrawThreePartBar(COURSE_LAYOUT, (long)"sdbar_art", style, COURSE_LAYOUT->FindPane("random_box"));
+                    DrawThreePartBar(gTrackMusicLayout, "sdbar_art", style, gTrackMusicLayout->FindBox("random_box"));
                     box = *opt;
                     if (selected) {
                         box.color = hilite;
@@ -835,7 +798,7 @@ extern "C" void DrawTrackMusicMenu(void) {
                 }
             }
             {
-                TextElem *opt = COURSE_LAYOUT->FindText("random_all_item");
+                TextElem *opt = gTrackMusicLayout->Find("random_all_item");
                 if (opt != 0) {
                     long selected = 0;
                     long style;
@@ -844,7 +807,7 @@ extern "C" void DrawTrackMusicMenu(void) {
                         selected = 1;
                     }
                     style = selected ? 3 : 6;
-                    DrawThreePartBar(COURSE_LAYOUT, (long)"sdbar_art", style, COURSE_LAYOUT->FindPane("random_all_box"));
+                    DrawThreePartBar(gTrackMusicLayout, "sdbar_art", style, gTrackMusicLayout->FindBox("random_all_box"));
                     box = *opt;
                     if (selected) {
                         box.color = hilite;
@@ -853,16 +816,16 @@ extern "C" void DrawTrackMusicMenu(void) {
                 }
             }
         }
-        DrawTextElemDefault(COURSE_LAYOUT->FindText("select_song_prompt"));
-        DrawLayoutTextF(COURSE_LAYOUT, "page_count", "%d / %d", gTrackMusicPage + 1, gTrackMusicPageCount);
-        DrawTextElemDefault(COURSE_LAYOUT->FindText("page_label"));
+        DrawTextElemDefault(gTrackMusicLayout->Find("select_song_prompt"));
+        DrawLayoutTextF(gTrackMusicLayout, "page_count", "%d / %d", gTrackMusicPage + 1, gTrackMusicPageCount);
+        DrawTextElemDefault(gTrackMusicLayout->Find("page_label"));
         if (gTrackMusicPage < gTrackMusicPageCount - 1 && gTrackMusicSelection >= 0) {
-            DrawLayoutArtByName(COURSE_LAYOUT, "next_arrow", "right_arrow_art", 1);
+            DrawLayoutArtByName(gTrackMusicLayout, "next_arrow", "right_arrow_art", 1);
         }
         if (gTrackMusicPage > 0 && gTrackMusicSelection >= 0) {
-            DrawLayoutArtByName(COURSE_LAYOUT, "prev_arrow", "left_arrow_art", 1);
+            DrawLayoutArtByName(gTrackMusicLayout, "prev_arrow", "left_arrow_art", 1);
         }
-        DrawTextElemDefault(COURSE_LAYOUT->FindText("cancel_prompt"));
+        DrawTextElemDefault(gTrackMusicLayout->Find("cancel_prompt"));
     }
     FlushDashDrawing();
     ResetTevAlpha();
@@ -1008,7 +971,7 @@ long gTrackMusicShuffleIndex;
 unsigned char gTrackMusicRequestSuppressionEnabled;
 long gTrackMusicRequestWindowStartTime;
 long gTrackMusicGoalLineSound;
-long gTrackMusicLayout;
+ILayout *gTrackMusicLayout;
 void * gTrackMusicKeyCallback;
 void * gTrackMusicDrawCallback;
 long gTrackMusicSelection;

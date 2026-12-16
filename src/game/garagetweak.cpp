@@ -5,6 +5,7 @@
 // strings.
 // Talks to: carbody (tweak visitor), phystask, ovlayout, dashhelper, uidraw.
 #include "game/common.h"
+#include "game/ovlayout.h"
 #include "game/uidraw.h"
 #include "game/phystask.h"
 #include "game/kernel.h"
@@ -65,8 +66,6 @@ struct CarTune {
 };
 
 extern "C" {
-ILayout* LoadOverlayLayout(const char* name);  // load layout
-void DrawTextElementf(TextElem* item, const char* fmt, ...);
 void AddCarTuningEntries(RaceCarRec* car, TweakVisitor* tune_sink);  // visit the car's tweaks
 void FlushDashDrawing(void);
 extern RaceCarRec* gCarBodies[8];

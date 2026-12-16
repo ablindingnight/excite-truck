@@ -13,6 +13,8 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/artelem.h"
+#include "game/ovlayout.h"
 #include "game/layoutart.h"
 #include "game/vecmul.h"
 #include "game/replay.h"
@@ -66,10 +68,6 @@ struct ArtXform;  // artanim.cpp
 #include "game/resultscreen.h"
 
 class GameSound;
-
-extern "C" {
-s32 LoadOverlayLayout(const char* name);
-}
 
 // JoyStatus: game/joy.h.
 extern "C" {
@@ -192,16 +190,6 @@ public:
     void Init(void);
 };
 }
-
-struct Box {
-    Box(void) {}
-    const char* name;  // offset 0x0
-    V2 pos;            // offset 0x4
-    s32 c;             // offset 0xC
-    f32 w;             // offset 0x10
-    f32 h;             // offset 0x14
-    u32 color;         // offset 0x18
-};
 
 // Owns the mode's HUD layout.
 struct LayoutRef {
@@ -608,7 +596,7 @@ inline void CrushResults::Init(void) {
 inline void CrushMaster::LoadOverlays(void) {
     int i;
     ValueNode* node;
-    layout.p = (ILayout*)LoadOverlayLayout("crushlyt.val");
+    layout.p = LoadOverlayLayout("crushlyt.val");
     nCars = GetHumanPlayerCount();
     for (i = 0; i < nCars; i++) {
         cars[i].human = IsPlayerCar(i);
@@ -710,16 +698,9 @@ inline int CrushMaster::IsPlayerDriving(int car) { return AliveAI() != 0; }
 
 extern "C" {
 void UpdateDashHelper(void);
-void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, const char* fmt, f32 t, ...);
-f32 GetTextElemWidth(const TextElem* item, const char* text);
 }  // extern "C"
 extern "C" {
 void DrawRadar(ILayout* layout, s32 tex, int car, f32 size);  // radar
-void DrawLayoutArtPart(ILayout* layout, Box* b, const char* art, int part);
-void DrawTextElementf(TextElem* item, const char* fmt, ...);
-void InterpolateTextElement(TextElem* out, const TextElem* from, const TextElem* to, f32 t);
-void PrintLayoutText(ILayout* layout, const char* name, const char* fmt, ...);
-void DrawLayoutArtByName(ILayout* layout, const char* box, const char* set, int part);
 }  // extern "C"
 
 extern "C" {
@@ -977,14 +958,14 @@ static inline void UpdateTextElementFormat(ILayout* layout, const char* from, co
 inline void CrushMaster::DrawKills(int car) const {
     const CrushCar* cc = &cars[car];
     int n = nCars - 1;
-    Box* icon = (Box*)layout.p->FindBox("ring_set_icon");
-    Box* hit = (Box*)layout.p->FindBox("ring_set_hit");
+    GartElem* icon = layout.p->FindBox("ring_set_icon");
+    GartElem* hit = layout.p->FindBox("ring_set_hit");
     if (!hit) {
         hit = icon;
     }
     TextElem* col = layout.p->Find("score_column");
     for (int i = 0; i < n; i++) {
-        Box b = *icon;
+        GartElem b = *icon;
         b.pos.y += i * hit->h;
         bool killed = i < cc->kill_count;
         if (!killed) {

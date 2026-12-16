@@ -9,6 +9,7 @@
 #include <string.h>
 #include "game/simplearray.h"
 #include "game/common.h"
+#include "game/ovlayout.h"
 #include "game/layoutart.h"
 #include "game/valvec4.h"
 #include "game/tutorial.h"
@@ -40,7 +41,6 @@
 #include "game/clamp01.h"
 
 extern "C" {
-void* LoadOverlayLayout(const char* name);  // layout
 int GetNeededGrade(void);
 void* CreateSound2D(const char* name, int a);
 extern f32 __float_max[];  // FLT_MAX (MSL)
@@ -550,12 +550,6 @@ StatHandler* StatHandler_Create(u32 type, const StatDesc* desc) {
 
 }  // extern "C"
 
-
-extern "C" {
-void DrawOverlayBox(GartElem* box, u32 color, gArtSet* art);
-void DrawTextElementf(TextElem* item, const char* fmt, ...);
-}
-
 // The live update element for the current difficulty.
 static inline const char* LiveValueName(void) {
     const char* names[3] = {
@@ -742,8 +736,8 @@ inline void StatsModule::Reset(void) {
 }
 
 inline StatsModule::StatsModule(void) {
-    layout = (ILayout*)LoadOverlayLayout("awards_lyt.val");
-    recLayout = (ILayout*)LoadOverlayLayout("awards_pr.val");
+    layout = LoadOverlayLayout("awards_lyt.val");
+    recLayout = LoadOverlayLayout("awards_pr.val");
     paused = 0;
     EventDesc* race_opts = GetPhysicsRaceOpts();
     event = race_opts->event;

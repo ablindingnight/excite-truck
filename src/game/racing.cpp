@@ -46,13 +46,10 @@
 class TrackMap;
 
 extern "C" {
-void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
-void DrawTextElementf(TextElem* item, const char* fmt, ...);
 f32 GetPlayerViewBoxRight(int player);
 TrackMap* CreateTrackMap(int player);
 void FreeTrackMap(TrackMap* map);
 void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h);
-ILayout* LoadOverlayLayout(const char* name);
 }  // extern "C"
 extern "C" {
 int DrawBoostGauge(int player);
@@ -73,7 +70,6 @@ CarInfo* GetCarInfoByOrder(int index);
 void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
 f32 GetPlayerViewRight(int player);
 f32 GetPlayerViewTop(int player);
-void DrawLayoutArt(ILayout* layout, const char* name, gArtSet* art, int frame);
 f32 GetPlayerViewCenterX(int unk);
 void WrapAndAddTextRows(const char* text, int flags);
 extern u8 gDriverWarningShown;

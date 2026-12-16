@@ -32,18 +32,13 @@
 extern "C" {
 void PlayNextSound(void);
 void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);
-void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
-void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int index);
-void DrawTextElementf(TextElem* item, const char* fmt, ...);
 void FlushDashDrawing(void);
 }  // extern "C"
 int PlayerOverlayAllowsEscapeMenu(int);
 extern "C" {
-void DrawOverlayBox(GartElem* item, u32 color, gArtSet* set);
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
 void* AllocateVolumeHandle(const char* name);
 void SetVolumeClamped(void* p, f32 value);
-ILayout* LoadOverlayLayout(const char* name);
 Sound2D* CreateSound2D(const char* name, int flags);
 void FreeVolumeHandle(void** p);
 void SetPrimaryOnlyFlag(void);

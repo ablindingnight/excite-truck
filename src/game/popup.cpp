@@ -56,8 +56,6 @@ struct PopupDef {
 }  // namespace
 
 extern "C" {
-ILayout* LoadOverlayLayout(const char* name);  // load layout
-void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 void DrawBetaPopupStub(int x, int y, int size);
 Sound2D* CreateSound2D(const char* name, int flags);
 s32 AllocateVolumeHandle(const char* name);

@@ -275,7 +275,7 @@ void ParseGartElem(GartElem* elem, ValueNode* node) {
 }
 
 void ParseTextElem(TextElem* text_elem, ValueNode* node) {
-    ParseElementPosition((ElemBase*)text_elem, node);
+    ParseElementPosition(text_elem, node);
     text_elem->just = ParseFlagNames(node->GetValue("just"), gJustNames);
     text_elem->scale = node->GetFloat("scale");
     text_elem->color = ParseColorHexValue(node, "color");
@@ -806,7 +806,7 @@ void RemoveLayoutFromContainer(Layout* layout) {
     }
 }
 
-Layout* LoadOverlayLayout(const char* name) { return CheckOverlayLayout(new ("OverlayLayout") Layout(name)); }
+ILayout* LoadOverlayLayout(const char* name) { return CheckOverlayLayout(new ("OverlayLayout") Layout(name)); }
 
 }  // extern "C"
 
@@ -1162,7 +1162,6 @@ static inline V2 MakeLayoutPoint(f32 x, f32 y) {
     return p;
 }
 
-void InterpolateTextElement(TextElem* out, const TextElem* from, const TextElem* to, f32 t);
 void InterpolateArtElement(ArtElem* out, const ArtElem* from, const ArtElem* to, f32 t);
 
 void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, const char* fmt, f32 t, ...) {

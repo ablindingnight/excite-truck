@@ -77,9 +77,6 @@ void* operator new[](size_t size, const char* tag);
 extern "C" f32 GetZonePhysicsTime(void);
 extern u8 gZoneSuddenDeath;
 
-
-extern "C" ILayout* LoadOverlayLayout(const char* name);
-
 extern "C" GameSound* CreateSound2D(const char* name, int flags);
 
 class TruckPath {
@@ -1424,9 +1421,6 @@ void SnapToGroundWithHint(s16* h, ZoneVec3* p);
 void SpawnFireAt(ZoneVec3* pos);
 }  // extern "C"
 extern "C" {
-void ScaleArtElemAroundCenter(ArtElem* art_elem, f32 scale);
-void DrawBlendedTextElement(TextElem* orig, TextElem* item, const char* fmt, f32 alpha, ...);
-void DrawLerpedArtElem(ArtElem* from, ArtElem* to, int c0, int c1, s32 tex, f32 alpha);
 void DrawFormattedString(u32 color, int size, const char* text, f32 scale, f32 x, f32 y, ...);
 }
 
@@ -1581,8 +1575,6 @@ int ZoneMaster::DrawClosure(int view) const {
 int ZoneMaster::CanContinue(void) const { return hud.state == 2; }
 
 void ZoneMaster::DrawOverlay(int view) const { DrawHud(view); }
-
-extern "C" void PrintLayoutText(ILayout* layout, const char* name, const char* fmt, ...);
 
 // Stripped by the linker; keep their literals in place.
 extern "C" void fn_zone_TextElem(int len, const char* fmt) {
@@ -1767,12 +1759,6 @@ int ZoneMaster::IsCarActive(int car) const {
 }
 
 extern "C" {
-void DrawLayoutArtByName(ILayout* layout, const char* name, const char* set, int index);
-void InterpolateTextElement(TextElem* out, TextElem* from, TextElem* to, f32 t);
-void PrintTextElem(TextElem* item, const char* fmt, ...);
-}  // extern "C"
-extern "C" {
-void DrawBlendedColoredTextElement(TextElem* orig, TextElem* item, const char* fmt, f32 alpha, ...);
 void DrawLightWall(ZoneVec3* pts, int n, int c, s32 lite, s32 glow);
 }
 
@@ -2089,7 +2075,6 @@ void fn_801352B8(void* it);
 int fn_80135D60(void* it, int index);
 void fn_8013530C(void* it, int unk);
 void UpdateDashHelper(void);
-f32 GetTextElemWidth(const TextElem* item, const char* text);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 
 }

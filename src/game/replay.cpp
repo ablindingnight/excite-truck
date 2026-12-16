@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include "game/simplearray.h"
 #include "game/common.h"
+#include "game/ovlayout.h"
 #include "game/replay.h"
 #include "game/league.h"
 #include "game/cammgr.h"
@@ -37,7 +38,6 @@
 #include "game/keycode.h"
 
 extern "C" {
-void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 u32 GetBlimpCamFlags(void);
 void SetBlimpCamFlags(u32 flags);
 void FlushDashDrawing(void);
@@ -64,7 +64,6 @@ void SetDebugCameraMode(int cam);
 int GetBlimpCamMode(void);
 void SetReplayRecording(int unk);
 void SetViewTargetCar(int index, int unk);
-ILayout* LoadOverlayLayout(const char* name);
 void StartReplayAndPauseAwards(void);
 void EndReplayAndResumeAwards(void);
 int HasEarnedGrade(void);

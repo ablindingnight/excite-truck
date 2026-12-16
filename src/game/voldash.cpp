@@ -8,6 +8,7 @@
 // Talks to: gameloop, mixer, ovlayout, dashhelper, uidraw, physics.
 
 #include "game/common.h"
+#include "game/ovlayout.h"
 #include "game/layoutart.h"
 #include "game/strfunc.h"
 #include "game/mrender.h"
@@ -48,7 +49,6 @@ extern void SetVolumeClamped(int, float);
 extern void ClearSoundPrimaryOnly(void);
 extern void SetPrimaryOnlyFlag(void);
 extern void *AllocateVolumeHandle(const char *);
-extern ILayout *LoadOverlayLayout(const char *);
 extern void FreeVolumeHandle(void *);
 extern int HasMp3Tracks(void);
 
@@ -157,9 +157,6 @@ typedef struct VolumeDashLabels {
 
 const VolumeDashLabels gVolumeDashLabels = {{"Volume:MUSIC", "Volume:EFFECTS", "Volume:SD_CARD"}};
 extern void DrawDashSolidRect(unsigned long, float, float, float, float);
-extern void DrawLayoutTextF(ILayout *, const char *, const char *, ...);
-extern void DrawLayoutArtPart(ILayout *, GartElem *, const char *, int);
-extern void DrawTextElementf(TextElem *, const char *, ...);
 extern void FlushDashDrawing(void);
 extern void ResetTevAlpha(void);
 

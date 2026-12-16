@@ -13,6 +13,7 @@
 #include <string.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/ovlayout.h"
 #include "game/layoutart.h"
 #include "game/replay.h"
 #include "game/league.h"
@@ -95,7 +96,6 @@ void FlushDashDrawing(void);
 void DrawPlayerNameBox(const char* text, int unk);
 int HasArenaPreRace(void);
 int HasArenaPostRace(void);
-ILayout* LoadOverlayLayout(const char* name);
 void ShowMessageText(const char* text, int player);
 int DrawArenaIntro(int player);
 void UpdateDashHelper(void);
@@ -111,8 +111,6 @@ int IsAwardRecordAnimationDone(void);
 f32 GetCenterX(void);
 f32 GetScreenCenterY(void);
 void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);
-void DrawLayoutArtByName(ILayout* layout, const char* name, const char* set, int index);
-void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int part);
 }  // extern "C"
 extern "C" {
 f32 GetScreenLeft(void);

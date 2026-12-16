@@ -39,10 +39,7 @@
 #include <math.h>
 
 extern "C" {
-ILayout* LoadOverlayLayout(const char* name);    // load layout
 Sound2D* CreateSound2D(const char* name, int flags);
-void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, const char* fmt, f32 t, ...);  // t is named in ovlayout's definition
-void DrawGartElemSolid(const GartElem* e);
 void AwardBetaCar(int id, int kind, f32 v);
 int IsCarRacing(int car);
 void RegisterUpdatable(class Updatable* u);  // register

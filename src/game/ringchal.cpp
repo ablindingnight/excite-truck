@@ -10,6 +10,7 @@
 // scores rings by size and difficulty. Names are guesses apart from the strings.
 // The Freestyle GameMode. Talks to: amaster, ring, gradesched, ovlayout, artanim, locale, model.
 #include "game/common.h"
+#include "game/ovlayout.h"
 #include "game/carbody.h"
 #include "game/replay.h"
 #include "game/modeinl.h"
@@ -74,7 +75,6 @@ void ShutdownRings(void);
 void ResetTrackMapMarker(s32 h);
 void SetXLItemOn(void* obj, u8 on);
 void StopGameSound(GameSound* sound);
-s32 LoadOverlayLayout(const char* name);
 }
 
 struct Box {
@@ -92,12 +92,7 @@ extern "C" {
 void UpdateDashHelper(void);
 }  // extern "C"
 extern "C" {
-void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, const char* fmt, f32 t, ...);
-f32 GetTextElemWidth(const TextElem* item, const char* text);
-void DrawLayoutArtByName(ILayout* layout, const char* box, const char* set, int part);
 void DrawLayoutArtPart(ILayout* layout, Box* item, const char* set, int part);
-void DrawTextElementf(TextElem* item, const char* fmt, ...);
-void PrintLayoutText(ILayout* layout, const char* name, const char* fmt, ...);
 }
 
 // Respawn, CarPlace: game/respawn.h.
@@ -1187,7 +1182,7 @@ inline void RingResults::Open(void) {
 }
 
 inline void RingChalMaster::LoadOverlays(void) {
-    layout = (ILayout*)LoadOverlayLayout("freestyle.val");
+    layout = LoadOverlayLayout("freestyle.val");
     results.Open();
 }
 

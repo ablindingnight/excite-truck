@@ -9,6 +9,7 @@
 #include <math.h>
 #include "game/uicontext.h"
 #include "game/common.h"
+#include "game/ovlayout.h"
 #include "game/gtext.h"
 #include "game/league.h"
 #include "game/driver.h"
@@ -98,10 +99,8 @@ void QueueText(const char* text, u32 color, int flags, int unk, f32 x, f32 y, f3
 void DrawWrappedText(const char* text, GTextFont* font, u32 color, int flags, int wrap, f32 x, f32 y, f32 w, f32 scale, f32 z, f32 alpha);
 
 GameSound* CreateSound2D(const char* name, int flags);
-ILayout* LoadOverlayLayout(const char* name);
 void SetOutlineColor(u32 color);
 void SetDefaultOutlineColor(void);
-void DrawBlendedColoredTextElement(TextElem* orig, TextElem* item, const char* fmt, f32 t, ...);
 void SetUIVertex(Vertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 void RenderTextWithOutline(void);
 void ClearIngameText(void);

@@ -33,23 +33,12 @@
 
 void* operator new(size_t size, const char* tag);
 
-
 extern "C" {
-ILayout* LoadOverlayLayout(const char* name);
 GameSound* CreateSound2D(const char* name, int flags);
-void DrawLayoutArtByName(ILayout* layout, const char* name, const char* set, int index);
 
 int GetCurrentGradeThreshold(void);
-void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
-void DrawTextElementf(TextElem* item, const char* fmt, ...);
-void InterpolateTextElement(TextElem* out, TextElem* from, TextElem* to, f32 t);
 void SetOutlineColor(u32 color);
-void DrawBlendedColoredTextElement(TextElem* orig, TextElem* item, const char* fmt, f32 t, ...);
 }
-
-
-
-
 
 // Interval timer on the race clock; its inline methods are shared with zone and crushmaster.
 #include "game/timer.h"

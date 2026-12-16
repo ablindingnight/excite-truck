@@ -93,9 +93,6 @@ static inline s32 NoModel(void) { return -1; }
 
 struct TextElem;
 
-extern "C" void PrintTextElem(TextElem* item, const char* fmt, ...);
-
-
 template <typename T>
 static inline void SafeDelete(T*& p) {
     if (p) {
@@ -117,16 +114,6 @@ static inline void SafeDelete(T*& p) {
 
 // Layout elements (see ovlayout.cpp).
 #include "game/artelem.h"
-
-
-extern "C" {
-void DrawTextElementf(TextElem* item, const char* fmt, ...);
-void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
-void DrawLayoutArtByName(ILayout* layout, const char* box, const char* set, int part);
-void DrawLayoutArtPart(ILayout* layout, GartElem* b, const char* set, int part);
-void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, const char* fmt, f32 t, ...);
-ILayout* LoadOverlayLayout(const char* name);
-}
 
 struct ResultEntry {
     u8 pad0[0x10];
@@ -1152,9 +1139,7 @@ extern "C" {
 void SetOutlineColor(u32 color);
 void SetDefaultOutlineColor(void);
 int RoundToNearestInt(f32 x);
-void ScaleArtElemAroundCenter(ArtElem* art_elem, f32 s);
 }  // extern "C"
-
 
 // .sbss in address order: these come before the stunt-text local statics' guard bytes.
 ILayout* gBetaLayout;
@@ -1785,9 +1770,6 @@ int GetTotalLaps(void);
 int DrawBoostGauge(int view);
 }  // extern "C"
 void DrawLapTitleOverlay(int);
-extern "C" {
-void InterpolateTextElement(TextElem* out, const TextElem* from, const TextElem* to, f32 t);
-}
 extern ILayout* gBetaLayout;
 extern ILayout* gBetaLayout2Player;
 
@@ -3442,10 +3424,6 @@ s32 GetCurrentGradeThreshold(void);  // stars needed
 TextElem* GetLapBody(int);
 TextElem* GetLapBody1(int);
 void DrawPlayerLapCounter(int, int, int);
-extern "C" {
-f32 GetTextElemWidth(const TextElem* item, const char* text);  // text width
-}
-
 
 static inline ILayout* Overlay(void) { return GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout; }
 
