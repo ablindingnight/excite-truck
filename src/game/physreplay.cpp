@@ -7,6 +7,7 @@
 #include "game/common.h"
 #include "game/physreplay.h"
 #include "game/physics.h"
+#include "game/statepacket.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"
@@ -94,16 +95,6 @@ struct HeaderPacket {
     u16 y;     // offset 0x8
     u16 z;     // offset 0xA
 };
-
-struct Header {
-    s32 unk0;  // offset 0x0
-    s32 lap;  // offset 0x4
-    f32 x;     // offset 0x8
-    f32 y;     // offset 0xC
-    f32 z;     // offset 0x10
-};
-
-extern "C" Header* GetPhysStats(void);
 
 typedef s32 (*EventHandler)(u8* data, s32 arg);
 
@@ -310,12 +301,12 @@ const f32 kReplayXSpan = 600.0f;
 
 }  // namespace
 
-void InterpolateHeaderPacket(Header* header, const HeaderPacket* from, const HeaderPacket* to, f32 t) {
+void InterpolateHeaderPacket(PhysStats* header, const HeaderPacket* from, const HeaderPacket* to, f32 t) {
     header->unk0 = from->unk0;
     header->lap = from->lap;
-    header->x = LerpScaleFirst(UnpackX(from->x), UnpackX(to->x), t);
-    header->y = LerpScaleFirst(Unpack(from->y, -4.0f, 4.0f), Unpack(to->y, -4.0f, 4.0f), t);
-    header->z = LerpScaleFirst(Unpack(from->z, -4.0f, 4.0f), Unpack(to->z, -4.0f, 4.0f), t);
+    header->wheelSpeed = LerpScaleFirst(UnpackX(from->x), UnpackX(to->x), t);
+    header->bounceX = LerpScaleFirst(Unpack(from->y, -4.0f, 4.0f), Unpack(to->y, -4.0f, 4.0f), t);
+    header->bounceZ = LerpScaleFirst(Unpack(from->z, -4.0f, 4.0f), Unpack(to->z, -4.0f, 4.0f), t);
 }
 
 void ApplyReplayHeaderBlend(const HeaderPacket* from, const HeaderPacket* to, f32 t) { InterpolateHeaderPacket(GetPhysStats(), from, to, t); }

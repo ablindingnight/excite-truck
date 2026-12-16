@@ -27,6 +27,7 @@
 #include "game/carbody.h"
 #include "game/deity.h"
 #include "game/idealline.h"
+#include "game/statepacket.h"
 #include <string.h>
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
@@ -93,7 +94,6 @@ int IsSpotterStarted(void);
 void SpotterEnd(void);
 void SpotterBegin(void);
 s32 fn_801293A4(void);
-u8* GetPhysStats(void);
 s32 GetDeityCarLap(s32 car);
 }
 
@@ -1494,15 +1494,15 @@ void PlayerDriver::OnHit(const RVec3* dir, RVec3* b, int kind, u8* other) {
     last_hit_frame = gPhysicsFrame; }
 
 void PlayerDriver::Update(void) {
-    U32(GetPhysStats(), 0x0) = 0;
+    GetPhysStats()->unk0 = 0;
     s32 v = GetDeityCarLap(index);
-    S32(GetPhysStats(), 0x4) = v;
+    GetPhysStats()->lap = v;
     f32 a = body->driven_wheel_speed;
-    F32(GetPhysStats(), 0x8) = a;
+    GetPhysStats()->wheelSpeed = a;
     f32 b = GetCarBounceX(body);
-    F32(GetPhysStats(), 0xC) = b;
+    GetPhysStats()->bounceX = b;
     f32 c = GetCarBounceZ(body);
-    F32(GetPhysStats(), 0x10) = c;
+    GetPhysStats()->bounceZ = c;
 }
 
 u32 PlayerDriver::Flags(void) { return 0x20; }
