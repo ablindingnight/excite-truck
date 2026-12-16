@@ -96,7 +96,7 @@ HeldEffect gHeldEffects[8];
 SoEvent gSoEvents[32];
 
 // Starts holding effect 'e' until 't' at world point 'p', kept in the car's frame.
-extern CarBody* gCarBodies[];
+extern CarBody* gCarBodies[8];
 
 extern "C" {
 

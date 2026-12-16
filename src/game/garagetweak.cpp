@@ -39,14 +39,14 @@ struct Tweak {
 extern "C" {
 void AddCarTuningEntries(CarBody* car, TweakVisitor* tune_sink);  // visit the car's tweaks
 void FlushDashDrawing(void);
-extern RaceCarRec* gCarBodies[8];
+extern CarBody* gCarBodies[8];
 void RegisterTweakVariable(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step);
 }
 
 s32 gGarageTweakSelection;      // selected row (-1: restore defaults)
 ILayout* gGarageLayout;  // garage.val
 s32 gGarageTweakCount;      // tweak count
-RaceCarRec* gGarageTweakCar;  // car the list was built for
+CarBody* gGarageTweakCar;  // car the list was built for
 s32 gTweakInputTime;      // time of the last input
 Tweak gGarageTweaks[32];
 
@@ -59,7 +59,7 @@ public:
 
 extern "C" {
 
-RaceCarRec* GetLocalRaceCar(void) { return gCarBodies[GetPlayerCarIndex(0)]; }
+CarBody* GetLocalRaceCar(void) { return gCarBodies[GetPlayerCarIndex(0)]; }
 
 CarSetup* GetLocalCarSetup(void) { return &GetLocalRaceCar()->setupA; }
 
@@ -75,7 +75,7 @@ void RegisterTweakVariable(const char* name, f32* value, const char* unit, f32 m
 }
 
 void CollectCarTweaks(void) {
-    RaceCarRec* car = GetLocalRaceCar();
+    CarBody* car = GetLocalRaceCar();
     if (car != gGarageTweakCar) {
         gGarageTweakCar = car;
         Collector collector;
@@ -185,7 +185,7 @@ int HandleGarageInput(int key) {
     case kKeyRight:
         handled = 1;
         if (gGarageTweakSelection >= 0 && gGarageTweakSelection < gGarageTweakCount) {
-            RaceCarRec* car = GetLocalRaceCar();
+            CarBody* car = GetLocalRaceCar();
             Tweak* t = &gGarageTweaks[gGarageTweakSelection];
             if ((u32)key == kKeyRight) {
                 *t->value = MinF(t->max, *t->value + t->step);
@@ -199,7 +199,7 @@ int HandleGarageInput(int key) {
     case 0x58:
         if (gGarageTweakSelection == -1) {
             handled = 1;
-            RaceCarRec* car = GetLocalRaceCar();
+            CarBody* car = GetLocalRaceCar();
             for (int i = 0; i < gGarageTweakCount; i++) {
                 *gGarageTweaks[i].value = gGarageTweaks[i].def;
             }

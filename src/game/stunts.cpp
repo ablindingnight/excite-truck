@@ -37,7 +37,7 @@ inline s32 RaceCarRec::Air(void) const { return airborne; }
 
 #define ARRAY_COUNT(a) (sizeof(a) / sizeof((a)[0]))
 
-extern RaceCarRec* gCarBodies[];
+extern CarBody* gCarBodies[8];
 
 // The HUD's stunt pop-up and a results line (StuntDisplay), and what hands them out (StuntFactory: the HUD,
 // the results list).

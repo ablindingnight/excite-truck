@@ -15,7 +15,7 @@
 
 #include "game/drawable.h"
 
-extern RaceCarRec* gCarBodies[8];
+extern CarBody* gCarBodies[8];
 
 #include "game/carelem.h"
 
@@ -40,7 +40,7 @@ extern "C" void CreateCarGearMgr(void) { new ("carelmgr") CarGearMgr; }
 void CarGear::Update(int car) { Fetch(car); }
 
 void CarGear::Fetch(int car) {
-    RaceCarRec* race_car = gCarBodies[car];
+    CarBody* race_car = gCarBodies[car];
     CarElem* e = &gCarElems[car];
     final_drive = race_car->setupA.finalDrive;
     rpm_to_speed = (6.2831855f / 60.0f) * Lerp(race_car->wheels[0].radius, race_car->wheels[3].radius, race_car->setupA.torqueBalance) / final_drive;
@@ -97,7 +97,7 @@ void CarGear::Clear(int car) {
 }
 
 void CarGear::Compute(int car) {
-    RaceCarRec* race_car = gCarBodies[car];
+    CarBody* race_car = gCarBodies[car];
     f32 load = race_car->drive_throttle;
     shift_throttle_adjustment = 0.0f;
     if (request == -10) {

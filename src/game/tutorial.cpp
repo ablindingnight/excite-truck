@@ -148,18 +148,6 @@ typedef V2 TVec2; // Shared actual ParseBoundPoints point storage.
 
 typedef Bound TPath; // Shared actual producer: n at0, cap at4, points at8.
 
-struct TCar {
-    u8 pad0[0x10];
-    u32 model;  // offset 0x10
-    u8 pad14[0x18 - 0x14];
-    ValVec3 fwd;  // offset 0x18
-    u8 pad24[0x30 - 0x24];
-    ValVec3 placement_velocity;  // offset 0x30 (CarPlace velocity)
-    ValMatrix frame;  // offset 0x3C (origin = position, 0x60)
-    u8 pad6C[0x118 - 0x6C];
-    ValVec3 linear_velocity;  // offset 0x118
-};
-
 extern "C" {
 void DrawTutorialPopup(const char* title, const char* msg);
 int GetTutorialLevelInEvent(void);
@@ -169,21 +157,18 @@ void StartRingChalSet(int a, int b, int c);
 
 
 void SetNamedCamera(const char* name, int a);
-// Kept private until tutorial's TCar view shares CarBody's type.
-void SetCarBrake(TCar* car, f32 brake);
-// Kept private until tutorial's TCar view shares CarBody's type.
-void SetCarThrottle(TCar* car, f32 throttle);
-// Kept private until tutorial's TCar view shares CarBody's type.
-void SetCarSteering(TCar* car, f32 steer);
-void PlaceCarOnGround(TCar* placement, TVec2* pos, TVec2* dir);
+void SetCarBrake(CarBody* car, f32 brake);
+void SetCarThrottle(CarBody* car, f32 throttle);
+void SetCarSteering(CarBody* car, f32 steer);
+void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir);
 }
 
-extern TCar* gCarBodies[];  // race cars
+extern CarBody* gCarBodies[8];  // race cars
 
 extern "C" {
 void QueuePopup(const char* title, const char* msg, void (*cb)(const char*, const char*), IOverlayCmd* drawer);
 int GetRacerCount(void);
-int IsCarInBound(TCar* car, TPath* path);
+int IsCarInBound(CarBody* car, TPath* path);
 void StartReturnToCarCam(int a);
 
 void SetLapBannerLine(const void* a, const void* b);
@@ -389,7 +374,7 @@ public:
         if (!IsDone()) {
             switch (a) {
             case 0:
-                if (gCarBodies[b]->model == 'PCAR') {
+                if (gCarBodies[b]->type == 'PCAR') {
                     SetResult(2);
                     crashed = 1;
                 }
@@ -543,7 +528,7 @@ public:
     virtual int Draw(int a);
     virtual int DrawResults(int a);
     virtual void Notify(s32 type, int car, int rank) {
-        if (gCarBodies[car]->model == 'PCAR' && done < stunts.count && !IsDone()) {
+        if (gCarBodies[car]->type == 'PCAR' && done < stunts.count && !IsDone()) {
             int i;
             for (i = 0; i < stunts.count; i++) {
                 StuntReq* r = &stunts.data[i];
@@ -1065,13 +1050,13 @@ namespace {
 // Takes the tokens the player's car touches (name unproven).
 inline void Challenge::Collect(void) {
     int n;
-    TCar* car;
+    CarBody* car;
     TutorialToken* t;
     int j;
     for (n = 0; n < GetRacerCount(); n++) {
         // The test reads the table and the car pointer is taken inside. MWCC merges the two loads into one
         // late temporary, so the car is coloured after both loop walkers (retail r23).
-        if (gCarBodies[n]->model == 'PCAR') {
+        if (gCarBodies[n]->type == 'PCAR') {
             car = gCarBodies[n];
             for (j = 0; j < tokens.count; j++) {
                 t = &tokens.data[j];
@@ -1080,8 +1065,8 @@ inline void Challenge::Collect(void) {
                         if (IsCarInBound(car, t->path)) {
                             if (!t->crossed[n]) {
                                 V2 v;
-                                v.x = car->linear_velocity.x;
-                                v.y = car->linear_velocity.z;
+                                v.x = car->vel.x;
+                                v.y = car->vel.z;
                                 if (v.x * v.x + v.y * v.y > 0.001f) {
                                     f32 inv = 1.0f / (f32)sqrt(v.x * v.x + v.y * v.y);
                                     v.x *= inv;
@@ -1098,7 +1083,7 @@ inline void Challenge::Collect(void) {
                         } else if (t->active) {
                             t->crossed[n] = 0;
                         }
-                    } else if (PSVECSquareDistance((const Vec*)t, &car->frame.pos) < radius * radius) {
+                    } else if (PSVECSquareDistance((const Vec*)t, &car->mtx.pos) < radius * radius) {
                         got++;
                         t->active = 0;
                         snd->Play();
@@ -1472,12 +1457,12 @@ inline void ChalList::Update(void) {
         told = 1;
     }
     for (i = 0; i < gCarBodyCount; i++) {
-        TCar* car = gCarBodies[i];
+        CarBody* car = gCarBodies[i];
         ValMatrix m;
         SetCarBrake(car, 1.0f);
         SetCarThrottle(car, 0.0f);
         SetCarSteering(car, 0.0f);
-        m = car->frame;
+        m = car->mtx;
         m.pos.x = 0.0f;
         m.pos.y = 999.0f + 20.0f * (f32)i;
         m.pos.z = 0.0f;
@@ -1649,12 +1634,12 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
                 dir.x *= inv;
                 dir.y *= inv;
             }
-            PlaceCarOnGround((TCar*)carp, &pos, &dir);
+            CarPlace* placement = (CarPlace*)carp;
+            PlaceCarOnGround(placement, &pos, &dir);
             spd = Mph(place->GetFloat("speed", 0.0f));
-            TCar* car = (TCar*)carp;
-            car->placement_velocity.x = car->fwd.x * spd;
-            car->placement_velocity.y = car->fwd.y * spd;
-            car->placement_velocity.z = car->fwd.z * spd;
+            placement->vel.x = placement->place.rot.z.x * spd;
+            placement->vel.y = placement->place.rot.z.y * spd;
+            placement->vel.z = placement->place.rot.z.z * spd;
             speed[idx] = spd;
             return 1;
         }

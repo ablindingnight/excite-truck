@@ -15,7 +15,7 @@ extern "C" {
 
 #include "game/drawable.h"
 
-extern RaceCarRec* gCarBodies[8];
+extern CarBody* gCarBodies[8];
 
 #include "game/carelem.h"
 
@@ -40,7 +40,7 @@ extern "C" void CreateCarElemMgr(void) { new ("carelmgr") CarElemMgr; }
 void CarElem::Update(int car) { Fetch(car); }
 
 void CarElem::Fetch(int car) {
-    RaceCarRec* race_car = gCarBodies[car];
+    CarBody* race_car = gCarBodies[car];
     CarSetup* src = &race_car->setupA;
     BuildTorqueCurveFromConfig(&curve, src, 1.25f * race_car->look.engine_power_factor, race_car->look.torque_rpm_factor, race_car->look.power_rpm_factor);
     redline = src->redline;
@@ -67,7 +67,7 @@ inline void CarElem::ApplyCurve(f32 x, f32 k) {
 }
 
 void CarElem::Compute(int car) {
-    RaceCarRec* race_car = gCarBodies[car];
+    CarBody* race_car = gCarBodies[car];
     ApplyCurve(race_car->engineRpm, race_car->drive_throttle);  // rpm, load
 }
 
