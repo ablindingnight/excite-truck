@@ -482,16 +482,17 @@ void Obstacle::Init(BodyDesc* d) {
         break;
     }
     case 21: {
-        JointChunk* chunk;
+        MExtra* extra;
         ModelInfo* m;
         int i;
         int j;
         corners = 0;
         m = LoadModelInfo((const char*)&q->f);
         for (i = 0; i < m->nExtras; i++) {
-            chunk = (JointChunk*)m->extras[i];
-            if (chunk->tag == 'MRJT') {
-                for (j = 0; j < chunk->count; j++) {
+            extra = m->extras[i];
+            if (extra->tag == 'MRJT') {
+                JointChunk* chunk = (JointChunk*)extra;
+                for (j = 0; j < chunk->n; j++) {
                     AddBodyCorner(this, chunk->entries[j].mtx.pos, spring);
                 }
             }

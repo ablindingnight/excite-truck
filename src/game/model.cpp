@@ -52,12 +52,6 @@ struct TexNode {
     s32 key;       // offset 0xC
 };
 
-struct MExtra {
-    u32 tag;     // offset 0x0
-    u32 size;    // offset 0x4
-    s32 n;       // offset 0x8
-};
-
 struct ModelNode {
     ModelNode(void) { refs = 0; }
     ModelInfo* Info(void) const { return info; }
@@ -508,6 +502,8 @@ void mrModelEnd(void) {
 #define MSWAP4(p) {}  // PC: the little-endian file data is already native (see byteswap.h)
 #endif
 // Names unproven: the joint and bone tables of a model file.
+// The swap loop starts at the first matrix, 0x20 bytes past the first joint name.
+// The decoded JointEntry in jointdata.h starts at the name. Both advance by 0x50.
 struct MJoint {
     u32 words[12];  // offset 0x0
     u8 rest[0x20];  // offset 0x30

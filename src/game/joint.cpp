@@ -58,8 +58,9 @@ extern "C" {
 int FindJointEntry(int model, int index, JointEntry** entry, ValMatrix** mtx) {
     ModelInfo* info = GetModelInfo(model);
     for (int i = 0; i < info->nExtras; i++) {
-        JointChunk* c = (JointChunk*)info->extras[i];
-        if (c->tag == 'MRJT' && index >= 0 && index < c->count) {
+        MExtra* extra = info->extras[i];
+        if (extra->tag == 'MRJT' && index >= 0 && index < extra->n) {
+            JointChunk* c = (JointChunk*)extra;
             *entry = &c->entries[index];
             *mtx = &c->entries[index].mtx;
             return 1;
@@ -95,10 +96,11 @@ JointEntry* FindJointByName(int model, const char* name, char* modelName) {
     JointEntry* e;
     ModelInfo* info = GetModelInfo(model);
     for (int i = 0; i < info->nExtras; i++) {
-        JointChunk* c = (JointChunk*)info->extras[i];
-        if (c->tag == 'MRJT') {
+        MExtra* extra = info->extras[i];
+        if (extra->tag == 'MRJT') {
+            JointChunk* c = (JointChunk*)extra;
             e = c->entries;
-            for (int k = 0; k < c->count; e++, k++) {
+            for (int k = 0; k < c->n; e++, k++) {
                 char jointName[0x20];
                 char other[0x20] = {0};
                 if (sscanf(e->name, "%s %s", jointName, other) >= 1 && strcasecmp(jointName, name) == 0) {

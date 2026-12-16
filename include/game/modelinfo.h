@@ -39,7 +39,11 @@ struct MElem {
     MPrim* prim;      // offset 0xC
 };
 
-struct MExtra;
+struct MExtra {
+    u32 tag;     // offset 0x0
+    u32 size;    // offset 0x4
+    s32 n;       // offset 0x8
+};
 
 struct ModelInfo {
     s32 nElems;           // offset 0x0
