@@ -85,6 +85,7 @@ struct PartSys : PartParams {
     void Reset(void);
     void Update(f32 time);
     void Draw(void);
+    s32 Tex(void) const { return tex; }  // Name of the getter unproven
     void Add(const V3* pos, const V3* vel, f32 angVel, f32 size);
     void Integrate(V3* out, const Particle* particle, f32 age);
     void DrawSprites(Particle* particle, int n);
@@ -243,15 +244,13 @@ void UpdateParticleSystems(void) {
     }
 }
 
-static inline s32 TexOf(const PartSys* sys) { return sys->tex; } // name unproven
-
 void DrawParticleSystems(int) {
     if (gFirstPartSys) {
         f32 old = SwapTexLodBias(0.0f);
-        s32 tex = gFirstPartSys->tex;
+        s32 tex = gFirstPartSys->Tex();
         BeginTexturedDrawWorld(tex);
         for (int i = 0; i < gPartSysList.count; i++) {
-            s32 t = TexOf(gPartSysList.items[i]);
+            s32 t = gPartSysList.items[i]->Tex();
             if (t != tex) {
                 EndTexturedDraw();
                 BeginTexturedDrawWorld(t);
@@ -478,7 +477,7 @@ s32 FindSharedParticleTexture(SysList* first_bucket, SysList* second_bucket, s32
             n = second_bucket->count;
             system_cursor = second_bucket->items;
             while (!found && j < n) {
-                found = texture == (*system_cursor)->tex;
+                found = texture == (*system_cursor)->Tex();
                 system_cursor++;
                 j++;
             }
@@ -502,7 +501,7 @@ s32 FindNextBucketTexture(SysList* buckets, int bucket_index, s32 tex) {
 static inline bool ContainsTexture(PartSys* const* items, int n, s32 tex) {
     bool found = false;
     for (int k = 0; !found && k < n; ++k) {
-        found = items[k]->tex == tex;
+        found = items[k]->Tex() == tex;
     }
     return found;
 }
@@ -529,7 +528,7 @@ void SortPartSysByTexture(SysList* systems, s32 first, s32 last) {
     }
     if (last != -2) {
         for (int j = 0; j < systems->count; j++) {
-            const s32 tex = systems->items[j]->tex;
+            const s32 tex = systems->items[j]->Tex();
             if (tex == last) {
                 out[systems->count - nLast - 1] = systems->items[j];
                 nLast++;
@@ -539,7 +538,7 @@ void SortPartSysByTexture(SysList* systems, s32 first, s32 last) {
     PartSys* s;
     for (int j = 0; j < systems->count; j++) {
         s = systems->items[j];
-        t = TexOf(s);
+        t = s->Tex();
         if (t != first && t != last) {
             bool found = ContainsTexture(out + nFirst, nMid, t);
             if (!found) {

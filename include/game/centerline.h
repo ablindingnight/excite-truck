@@ -34,6 +34,9 @@ struct ResHeader {
 
 // The resource as loaded and relocated (idealres.cpp's messages name it: "ideal: bad IdealLineRes version").
 struct IdealLineRes {
+    f32 Length(int type) const { return len[type]; }
+    IdealPoint* Points(void) const { return points; }  // the ring's first point; name of the getter unproven
+
     ResHeader hdr;       // offset 0x0
     f32 len[4];          // offset 0x8 (per point type)
     u32 total;           // offset 0x18 (16.16)

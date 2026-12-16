@@ -33,7 +33,6 @@
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/halfblack.h"
-#include "game/buildquery.h"
 #include "game/carbody.h"
 #include "game/camview.h"
 #include "game/gamedb.h"
@@ -2745,17 +2744,11 @@ void DrawInterludeEditor(void) {
         DrawInterludeText(10, 125, "[ and ] Scroll", 0xE6969696);
         yy = rowStart + 125;
         int first = gInterludeListPage * 10;
-        /* PROVISIONAL (game/buildquery.h, FACTS 2026-11-17 02:20 and 13:40): retail scheduled the loop setup apart
-           from the statements before it, as in achview's tally run (its `li r25,0` for i comes after the name table
-           load). 99.28 -> 99.45 with the query. What the original tested here is unknown. */
-        BuildKind build = BuildMode();
-        if (build == kBuildRetail) {
-            for (int i = 0; i < 10 && first + i < gInterludeEventCount; i++) {
-                int k = first + i;
-                sprintf(buf, "%5.2f   %4d   %s", gInterludeActionList[k].time, gInterludeActionList[k].order, GetNthPackedString(gInterludeEventTypeNames, gInterludeActionList[k].type));
-                DrawInterludeText(10, yy, buf, k == gSelectedInterludeEvent ? 0xFFFFFF00 : -1);
-                yy += h;
-            }
+        for (int i = 0; i < 10 && first + i < gInterludeEventCount; i++) {
+            int k = first + i;
+            sprintf(buf, "%5.2f   %4d   %s", gInterludeActionList[k].time, gInterludeActionList[k].order, GetNthPackedString(gInterludeEventTypeNames, gInterludeActionList[k].type));
+            DrawInterludeText(10, yy, buf, k == gSelectedInterludeEvent ? 0xFFFFFF00 : -1);
+            yy += h;
         }
         if (first < gInterludeEventCount - 10) {
             DrawInterludeText(10, yy, "  v", -1);

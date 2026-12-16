@@ -364,6 +364,10 @@ public:
     RVec3 squish_offset;                 // offset 0x26E4
     RVec3 squish_velocity;                 // offset 0x26F0
     f32 squish_pitch_input;                   // offset 0x26FC
+
+    f32 GetSpeed(void) const { return speed; }  // Names of the getters unproven
+    f32 RollInput(void) const { return rollInput; }
+    f32 SteerAmount(void) const { return steerAmount; }
 };
 
 // The car body as the race sees it (GetRaceCarRec(id) returns it): the same object, with the accessors other units

@@ -245,7 +245,7 @@ extern "C" f32 GetBallPhysicsTime(void) { return gPhysicsTime; }
 
 RVec3 Home(int car) {
     IdealFollower* t = GetUtilCenterline();
-    IdealPoint* point = t->line->points;
+    IdealPoint* point = t->line->Points();
     RVec3 v;
     v.x = point->pos.x;
     v.y = 0.0f;

@@ -1069,9 +1069,8 @@ static inline void Clip(f32* v, f32 extent, u32* inside_mask, u32 bit) {
     }
 }
 
-// A tenth of a frame, as a one-element const array defined here: CollideSphereWithBox loads it like a global (velocity first,
-// then the constant), and it sits at this spot of .sdata2 in retail. Name and array form unproven.
-static const f32 kTenthStep[1] = {0.1f * 0.016683351f};
+// A tenth of a frame. Helper name unproven.
+static inline f32 TenthStep(void) { return 0.1f * 0.016683351f; }
 // In-place rotation shared by box and ring sphere collision tests.
 static inline void RotatePointInPlace(RVec3* v, const ValMatrix* m) {
     f32 x = Dot3(v->x, m->rot.x.x, v->y, m->rot.x.y, v->z, m->rot.x.z);
@@ -1168,9 +1167,9 @@ int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, c
         relative_velocity.x = sphere_velocity.x - box_velocity.x;
         relative_velocity.y = sphere_velocity.y - box_velocity.y;
         relative_velocity.z = sphere_velocity.z - box_velocity.z;
-        back.x = c.x + relative_velocity.x * kTenthStep[0];
-        back.y = c.y + relative_velocity.y * kTenthStep[0];
-        back.z = c.z + relative_velocity.z * kTenthStep[0];
+        back.x = c.x + relative_velocity.x * TenthStep();
+        back.y = c.y + relative_velocity.y * TenthStep();
+        back.z = c.z + relative_velocity.z * TenthStep();
         dd.x = f.pos.x - c.x;
         dd.y = f.pos.y - c.y;
         dd.z = f.pos.z - c.z;

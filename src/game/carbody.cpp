@@ -68,7 +68,6 @@
 
 
 template <class O, class P, class V> static inline void CbProbe(O* a, O* b, const P* pos, const V* vel, f32 ka, f32 kb) { a->x = pos->x + vel->x * ka; a->y = pos->y + vel->y * ka; a->z = pos->z + vel->z * ka; b->x = pos->x + vel->x * kb; b->y = pos->y + vel->y * kb; b->z = pos->z + vel->z * kb; }
-static inline f32 CbAdd(f32 a, f32 b) { return a + b; }
 static inline f32 CbSub(const f32& a, const f32& b) { f32 r = a - b; return r; }  // name unproven
 
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
@@ -1167,11 +1166,9 @@ static inline void LiftUp(CarBody* car, f32 k) {
 }
 /* Helper name unproven: the roll torque gain (speed ramp times the mass torque) */
 // PROVISIONAL: named roll-blend factor ownership is unproven.
-// PROVISIONAL: clock query name and temporary-reference ownership are unproven.
+// Helper name unproven.
 static inline f32 PhysicsTime() { return gPhysicsTime; }
 
-// Roll control feeds both airborne attitude and the body sway response.
-static inline f32 BodyRollInput(CarBody* car) { return car->rollInput; }
 // Inline boundary supported by MWCC register allocation: single-value wantP window 435.5..437.5;
 // six distinct helper-free bodies miss 76/78/84/104/160/758 rows (distinct raw words and call sites).
 // Original helper structure and name unconfirmed.
@@ -1261,11 +1258,11 @@ void PreStepCarBody(CarBody* car) {
     if (still && (car->type != 'PCAR' || car->src->v14())) {
         if (car->airborne <= 2 && car->mtx.rot.y.y < 0.35f) {
             if (car->airborne == 0 || !(FAbs(car->self_right_time) <= __float_epsilon[0]) || car->mtx.rot.y.y < 0.0f) {
-                f32 t = CbAdd(car->self_right_time, 0.016683351f);
-                car->self_right_time = t;
+                car->self_right_time += 0.016683351f;
+                f32 t = car->self_right_time;
                 f32 speed = car->speed;
                 if (speed < 8.0f) {
-                    car->self_right_time = CbAdd(t, 1.5f * 0.016683351f);
+                    car->self_right_time += 1.5f * 0.016683351f;
                 }
             } else {
                 car->self_right_time = 0.0f;
@@ -1471,7 +1468,7 @@ void PreStepCarBody(CarBody* car) {
         f32 stall = MinF(1.0f, 10.0f * car->stallTime);
         const f32 inputPitch = car->pitchInput;
         f32 pitch = inputPitch + 0.75f * stall * GetRandomFloatInRange(4, -1.0f, 1.0f);
-        f32 roll = BodyRollInput(car);
+        f32 roll = car->RollInput();
         HVec fl = car->vel;
         fl.y = 0.0f;
         f32 m = MaxF(1.0f, PSVECMag(&fl));
@@ -1926,7 +1923,7 @@ void PreStepCarBody(CarBody* car) {
         ScaleTo(&a.x, &car->squish_offset.x, -30.0f);
         TAddS(&a, &a, &car->squish_velocity, -3.0f);
         if (car->airborne > 0) {
-            f32 s = BodyRollInput(car);
+            f32 s = car->RollInput();
             car->squish_pitch_input = car->pitchInput;
             a.x = a.x + 2.0f * s;
         }
@@ -1961,11 +1958,6 @@ extern "C" {
 // air-control forces, read the solved pose and velocities back, rebuild the four wheels' contact state, and work
 // out the throttle/brake/steer limits (water, offroad, airborne, boost) before the drive model update.
 
-// Name unproven.
-static inline f32 ForwardBrakingForce(f32 forward, f32 mass, f32 amount) {
-    f32 force = 0.55181247f * (-forward * mass);
-    return force * amount;
-}
 
 /* Helper name unproven: one solver vector from three floats. */
 static inline void SolSet(RVec4* d, f32 x, f32 y, f32 z) { *d = RVec4(x, y, z); }
@@ -1982,7 +1974,9 @@ static inline void CbMotion(u8* car, const RVec3& vel, const RVec3& avel, f32 ox
     ((CarBody*)car)->accel.z = vel.z * k + Mul(((CarBody*)car)->vel.z, nk);
     ((CarBody*)car)->aaccel.x = avel.x * k + Mul(((CarBody*)car)->avel.x, nk);
     ((CarBody*)car)->aaccel.y = avel.y * k + Mul(((CarBody*)car)->avel.y, nk);
-    ((CarBody*)car)->aaccel.z = CbAdd(avel.z * k, Mul(((CarBody*)car)->avel.z, nk));
+    f32 az = Mul(avel.z, k);
+    az += Mul(((CarBody*)car)->avel.z, nk);
+    ((CarBody*)car)->aaccel.z = az;
     ((CarBody*)car)->vel.x = vel.x;
     ((CarBody*)car)->vel.y = vel.y;
     ((CarBody*)car)->vel.z = vel.z;
@@ -2099,7 +2093,7 @@ void StepCarBodies(void) {
         f32 gas;
         f32 steerK;
         landing = 0;
-        if (gPhysicsTime - car->last_hit_time < 0.5f && car->speed < Mph(20.0f)) {
+        if (PhysicsTime() - car->last_hit_time < 0.5f && car->speed < Mph(20.0f)) {
             landing = 1;
         }
         if (car->airborne >= 3 && !landing) {
@@ -2128,7 +2122,7 @@ void StepCarBodies(void) {
             if (car->boostTime > -2.0f || car->brake_input > 0.25f || car->f5EC > 0.01f) {
                 f32 fwd = PSVECDotProduct(RightOf(car), &car->vel);
                 f32 b = MaxF(2.0f + car->boostTime, car->brake_input);
-                f32 k = ForwardBrakingForce(fwd, car->mass, Clamp01(b));
+                f32 k = 0.55181247f * (-fwd * car->Mass()) * Clamp01(b);
                 TAddS(force, &car->mtx.rot.x, k);
             }
             speed = PSVECMag(&car->vel);
@@ -2214,7 +2208,7 @@ void StepCarBodies(void) {
         car->forwardSpeed = PSVECDotProduct(&car->vel, &car->mtx.rot.z);
         car->driven_wheel_speed = rpm.y;
         steer = car->steerAmount;
-        f32* water;
+        CarGear* gear;
         grounded = 0;
         for (int j = 0; j < 4; j++) {
             CbWheel* w = &car->wheels[j];
@@ -2272,9 +2266,10 @@ void StepCarBodies(void) {
         }
         ds = MaxF(ds, -lim);
         car->steerAmount = car->steerAmount + ds;
-        water = (f32*)&gCarGears[i];
+        gear = &gCarGears[i];
         f32* ground = &gCarElems[i].engine_torque;
-        throttle = Clamp01(CbAdd(car->throttleInput, water[1]));
+        f32 adjustment = gear->shift_throttle_adjustment;
+        throttle = Clamp01(car->throttleInput + adjustment);
         if (!(GetPhysicsRaceOpts()->type & 0x4000) && !NearZero(car->damage)) {
             throttle = 0.0f;
             car->brake_input = 1.0f;
@@ -2343,7 +2338,7 @@ void StepCarBodies(void) {
         if (!NearZero(car->spinout_time_left)) {
             throttle = 0.0f;
         }
-        if ((f32)!NearZero(water[6])) {  // a bool converted to float
+        if ((f32)!NearZero(gear->shiftTime)) {  // a bool converted to float
             brake = 0.0f;
         }
         boosting = 1;
@@ -2407,7 +2402,7 @@ void StepCarBodies(void) {
         rpm.x = rx;
         rpm.w = gw;
         c->pts[4] = rpm.Sol();
-        wa = water[0];
+        wa = gear->drive_ratio;
         c->controls = RVec4(steerK, rpmT < 9500.0f ? out : 0.0f, brake, wa);
         bk2 = car->brake_input;
         hb = 8.0f * hold;
@@ -2874,7 +2869,7 @@ extern "C" {
 // CollShape::vf48 (empty; slot 0x48 of the sphcoll shape tables), by its linker name: carbody only forward-declares CollShape.
 extern "C" void vf48__9CollShapeFv(void) {}
 
-void MarkCarPlacementTime(CarBody* car) { car->placement_time = gPhysicsTime; }
+void MarkCarPlacementTime(CarBody* car) { car->placement_time = PhysicsTime(); }
 
 void StartCarDriveBoost(CarBody* car, f32 duration) {
     car->driveBoostActive = 1;
@@ -3045,7 +3040,7 @@ void UpdateFlappingParts(CarBody* car) {
     RVec3 up(0.0f, 1.0f, 0.0f);
     RVec3 zero(0.0f, 0.0f, 0.0f);
     if (car->body_particle_system) {
-        f32 t = gPhysicsTime;
+        f32 t = PhysicsTime();
         RVec3 wind(1681.65f * (fmodf(t, 0.16f) - 0.08f), 1954.35f * (fmodf(t, 0.14f) - 0.07f),
                   1363.5f * (fmodf(t, 0.2f) - 0.1f));
         StepPSysWithForce(car->body_particle_system, gravity, up, wind, zero);
@@ -3213,7 +3208,7 @@ u32 GetCarGearCount(CarBody* car) { return gCarGears[car->index].count; }
 
 void CarBody::OnHit(const RVec3* a, const RVec3* b, int c, void* d) {
     RigidBody::OnHit(a, b, c, d);
-    last_hit_time = gPhysicsTime;
+    last_hit_time = PhysicsTime();
 }
 
 extern "C" {

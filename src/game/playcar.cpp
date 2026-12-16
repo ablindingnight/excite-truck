@@ -1104,41 +1104,6 @@ Rumble* FindAssocEntry(s32 car, int a);
    the lean read is scheduled in a block of its own, air is still live there, and air takes f28 instead of sharing
    lean's f30 (every saved FPR after it follows). 1100/1100, same opcodes as retail. What the original tested is
    unknown (checked with a native compiler replay). */
-/* Helper name unproven: the nose-down push while boosting, as its own inline. Retail colours `lean` second of all
-   saved FPRs (f30, before dir): an inline's objects number above the caller's locals, and lean is the first one
-   declared here. The -3000 * air factor is written in each product: retail's factor is a code-generation temporary
-   (f2), not a named value. Open: retail also keeps `air` alive up to the lean load (native
-   compiler replay). */
-static inline void NoseDown(PlayerDriver* driver, f32 air, f32 fwd, RVec3& f, RVec3& at2) {
-    // Coefficient name unproven: this named scale preserves retail's first-pass load order.
-    f32 forceScale = -3000.0f;
-    f32 lean;
-    f32 q;
-    CarBody* car;
-    car = driver->body;
-    lean = car->steerAmount;
-    BuildKind build = BuildMode();
-    if (build == kBuildRetail) {
-        PcAddScaled(&f, &car->mtx.rot.z.x, &car->mtx.rot.y.x, 0.0f);
-        f32 b;
-        f.x *= forceScale * air;
-        f.y *= forceScale * air;
-        f.z *= forceScale * air;
-        b = driver->input->Brake();
-        q = lean * lean;
-        f.x *= b;
-        f.y *= b;
-        f.z *= b;
-        q = 1.0f - q;
-        f.x *= q;
-        f.y *= q;
-        f.z *= q;
-        PcAddScaled(&at2, &car->mtx.pos.x, &car->mtx.rot.z.x, -2.0f);
-        if (fwd > -Mph(8.0f)) {
-            driver->body->AddForceAt(f, at2);
-        }
-    }
-}
 void PlayerDriver::vf48(void) {
     RVec3 rx;
     f32 cl;
@@ -1213,7 +1178,7 @@ void PlayerDriver::vf48(void) {
         f32 g;
         f32 steer;
         f32 k;
-        steer = MaxF(MinF(1.0f, body->steerAmount), kNegOne);
+        steer = MaxF(MinF(1.0f, body->SteerAmount()), kNegOne);
         CarBody* c2;
         c2 = body;
         boost = MinF(1.0f, (c2->speed - Mph(4.0f)) / Mph(8.0f));
@@ -1255,7 +1220,30 @@ void PlayerDriver::vf48(void) {
         body->AddForceAt(rx, at);
     }
     if (body->airborne >= 3 && input->Brake() > 0.1f) {
-        NoseDown(this, air, fwd, f, at2);
+        // Pushes the nose down; the push fades as the car steers.
+        f32 forceScale = -3000.0f;
+        CarBody* pushed = body;
+        f32 lean = pushed->SteerAmount();
+        BuildKind build = BuildMode();
+        if (build == kBuildRetail) {
+            PcAddScaled(&f, &pushed->mtx.rot.z.x, &pushed->mtx.rot.y.x, 0.0f);
+            f.x *= forceScale * air;
+            f.y *= forceScale * air;
+            f.z *= forceScale * air;
+            f32 b = input->Brake();
+            f32 q = lean * lean;
+            f.x *= b;
+            f.y *= b;
+            f.z *= b;
+            q = 1.0f - q;
+            f.x *= q;
+            f.y *= q;
+            f.z *= q;
+            PcAddScaled(&at2, &pushed->mtx.pos.x, &pushed->mtx.rot.z.x, -2.0f);
+            if (fwd > -Mph(8.0f)) {
+                body->AddForceAt(f, at2);
+            }
+        }
     }
     if (auto_reverse_state != 3) {
         SetCarBrake(body, input->Brake());
@@ -1426,7 +1414,7 @@ void PlayerDriver::vf48(void) {
         turn = PSVECDotProduct(&body->vel, &u) / ref;
         turn = MaxF(MinF(0.9f, 10.0f * turn), -0.9f);
         c6 = body;
-        sl = MaxF(MinF(1.0f, (f32)__fabs(c6->steerAmount) / 0.25f), 0.0f);
+        sl = MaxF(MinF(1.0f, (f32)__fabs(c6->SteerAmount()) / 0.25f), 0.0f);
         turn *= sl;
         f32 coefficient = 0.9f;
         airt = MaxF(c6->wheels[0].slip, 0.0f) + MaxF(c6->wheels[1].slip, 0.0f);

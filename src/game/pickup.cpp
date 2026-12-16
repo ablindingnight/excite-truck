@@ -128,6 +128,7 @@ struct PickupObjMan {
         }
     }
     int GroupSize(int i) const { return groups.data[i].count; }  /* Helper name unproven */
+    Pickup* GroupPickup(int i, int j) { return &objs.data[groups.data[i].first + j]; }
     void UpdateGroups(void);
     void Add(int type, const V2& pos, f32 hover);
     FixedSimpleArray<Pickup, 5000> objs;       // offset 0x0
@@ -523,8 +524,7 @@ void ResetPickups(void) {
 }
 
 /* Helper name unproven */
-static inline void DrawPickup(int k) {
-    Pickup* pickup = &gPickupObjManager->objs.data[k];
+static inline void DrawPickup(Pickup* pickup) {
     if (pickup->type && pickup->type->handle && !pickup->taken) {
         u32 col = pickup->type ? pickup->type->color : 0xFFFFFFFF;
         int o1 = SetRenderLightColor(col);
@@ -563,7 +563,7 @@ void DrawPickups(void) {
             }
             // The const count read is not shared with the body's group read (retail reloads the manager).
             for (j = 0; j < gPickupObjManager->GroupSize(i); j++) {
-                DrawPickup(gPickupObjManager->groups.data[i].first + j);
+                DrawPickup(gPickupObjManager->GroupPickup(i, j));
             }
         }
     }
@@ -656,8 +656,8 @@ PickupCounts CollectPickups(int player) {
                 }
                 {
                     for (int j = 0; j < g->count; j++) {
-                        if (gPickupObjManager->objs.data[gPickupObjManager->groups.data[i].first + j].Live()) {
-                            Pickup* pickup = &gPickupObjManager->objs.data[gPickupObjManager->groups.data[i].first + j];
+                        if (gPickupObjManager->GroupPickup(i, j)->Live()) {
+                            Pickup* pickup = gPickupObjManager->GroupPickup(i, j);
                             f32 l[3];
                             f32 rad;
                             SubVec(l, pickup->pos, &rec->mtx.pos.x);

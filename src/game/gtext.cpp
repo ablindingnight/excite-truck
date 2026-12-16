@@ -52,6 +52,8 @@ struct EscSeq {
     int artIdx;        // offset 0x10
     u8 takeColor;      // offset 0x14
     f32 postspace;     // offset 0x18
+
+    const char* Name(void) const { return name; }  // Name of the getter unproven
 };
 
 struct ArtItem {
@@ -305,14 +307,12 @@ void DrawUiArtItems(const ValMatrix* xform) {
 
 void ClearEscArtQueue(void) { gUiArtItems.count = 0; }
 
-static inline const char* EName(const EscSeq* escape) { return escape->name; }
-
 static inline int EscDraw(const char* text, f32 x, f32 y, f32 z, f32 h, u32 color, f32* adv) {
     if (*text == '\\') {
         ArtItem* art_item;
         for (int i = 0; i < gTextEscapeSequences.count; i++) {
-            EscSeq* escape = &gTextEscapeSequences.data[i];
-            if (strncasecmp(text + 1, EName(escape), strlen(gTextEscapeSequences.data[i].name)) == 0) {
+            EscSeq* escape = &gTextEscapeSequences[i];
+            if (strncasecmp(text + 1, escape->Name(), strlen(gTextEscapeSequences[i].Name())) == 0) {
                 art_item = gUiArtItems.Add();
                 f32 post = 0.0f;
                 art_item->esc = i;
@@ -333,7 +333,7 @@ static inline int EscDraw(const char* text, f32 x, f32 y, f32 z, f32 h, u32 colo
                 if (adv) {
                     *adv = art_item->w + post;
                 }
-                return strlen(escape->name) + 1;
+                return strlen(escape->Name()) + 1;
             }
         }
     }
@@ -342,13 +342,13 @@ static inline int EscDraw(const char* text, f32 x, f32 y, f32 z, f32 h, u32 colo
 
 static inline const char* EscName(const int& i) { return gTextEscapeSequences.data[i].name; }
 
-static inline EscSeq* GetEscapeEntry(int i) { return &gTextEscapeSequences.data[i]; }
+static inline EscSeq* GetEscapeEntry(int i) { return &gTextEscapeSequences[i]; }
 
 static inline int EscAdv(const char* const& text, f32 h, double& adv, EscSeq*& escape) {
     if (*text == '\\') {
         int i;
         for (i = 0; i < gTextEscapeSequences.count; i++) {
-            if (strncasecmp(text + 1, gTextEscapeSequences.data[i].name, strlen(gTextEscapeSequences.data[i].name)) == 0) {
+            if (strncasecmp(text + 1, gTextEscapeSequences[i].Name(), strlen(gTextEscapeSequences[i].Name())) == 0) {
                 escape = GetEscapeEntry(i);
                 if (escape->art) {
                     f32 art_scale = h / GetArtHeight(escape->art, escape->artIdx);
@@ -604,7 +604,7 @@ static inline int EscWidth(const char* text, const int& i, f32 h, double& adv) {
     EscSeq* escape;
     if ((s8)text[i] == '\\') {
         for (int j = 0; j < gTextEscapeSequences.count; j++) {
-            if (strncasecmp(text + i + 1, gTextEscapeSequences.data[j].name, strlen(gTextEscapeSequences.data[j].name)) == 0) {
+            if (strncasecmp(text + i + 1, gTextEscapeSequences[j].Name(), strlen(gTextEscapeSequences[j].Name())) == 0) {
                 escape = GetEscapeEntry(j);
                 if (escape->art) {
                     h /= (GetArtHeight(escape->art, escape->artIdx));

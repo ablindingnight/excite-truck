@@ -238,6 +238,7 @@ struct TexCache {
     s32 loadedBytes;         // offset 0x18
     u32 startTime;           // offset 0x1C
     MipHeap mip;             // offset 0x20
+    SimpleHeap* Heap(void) const { return heapRef->heap; }  // Name of the getter unproven
     MipHeap* heapRef;        // offset 0x38
     MipSlot slots[512];      // offset 0x3C
     MipSlot* resident;       // offset 0x283C
@@ -882,8 +883,8 @@ static inline void CancelMipLoads(TexCache* cache, s32 id, HeapBlock**& cursor) 
             load->res = 0;
             drReleaseTexture(load->gx);
             load->gx = 0;
-            SimpleHeap* heap = cache->heapRef->heap;
-            cursor = cache->heapRef->heap->ReleaseBlock(load->mem);
+            SimpleHeap* heap = cache->Heap();
+            cursor = cache->Heap()->ReleaseBlock(load->mem);
             heap->CoalesceFreeBlocks(cursor);
             load->mem = 0;
             MoveMipLoad(&cache->freeLoads, &cache->loads, load);
@@ -892,7 +893,6 @@ static inline void CancelMipLoads(TexCache* cache, s32 id, HeapBlock**& cursor) 
     }
 }
 
-static inline SimpleHeap* TextureHeap(TexCache* cache) { return cache->heapRef->heap; }
 
 void UnloadTextureMip(s32 id) {
     HeapBlock** cursor;
@@ -902,7 +902,7 @@ void UnloadTextureMip(s32 id) {
         TexListEntry* entry = &gTextureList[id];
         ReleaseTexResources(entry->mip0);
         entry->mip0 = 0;
-        SimpleHeap* heap = TextureHeap(cache);
+        SimpleHeap* heap = cache->Heap();
         cursor = heap->ReleaseBlock(entry->mip0Mem);
         heap->CoalesceFreeBlocks(cursor);
         entry->mip0Mem = 0;
@@ -1082,7 +1082,7 @@ static inline void DiscardMip(TexCache* cache, s32 id, s32 frame, MipLoad* load,
         discard->name = entry->name;
         MoveMipDiscard(&cache->discards, &cache->freeDiscards, discard);
         entry->mip0 = 0;
-        SimpleHeap* heap = TextureHeap(cache);
+        SimpleHeap* heap = cache->Heap();
         cursor = heap->ReleaseBlock(entry->mip0Mem);
         heap->CoalesceFreeBlocks(cursor);
         entry->mip0Mem = 0;

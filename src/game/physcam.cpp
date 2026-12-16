@@ -319,7 +319,7 @@ void TileCamRegionLongitudes(LineFollower* line, u32 id) {
             }
             if (n > 0) {
                 qsort(refs, n, sizeof(AngleRef), CompareAngleRefs);
-                f32 wrap = line->line->len[g];
+                f32 wrap = line->GetLine()->Length(g);
                 for (i = 0; i < n - 1; i++) {
                     MeetAdjacentAngleWindows(&refs[i], &refs[i + 1], wrap);
                 }
@@ -853,7 +853,7 @@ f32 FindTrackCircleIntersection(LineFollower* track, const f32* center, f32 a, f
     V2 qb;
     V2 da;
     V2 db;
-    f32 wrap = track->line->len[0];
+    f32 wrap = track->line->Length(0);
     if (a > b) {
         f32 span = b - (a - wrap);
         if (span * span < kRegionEpsilonSq) {
@@ -926,12 +926,6 @@ void LogCamLongitude(const char* name, LineFollower* src, f32 x);
 
 // Works out this region's heading windows on `line`: where the sphere's circle crosses the line
 // (two crossings = one window, four = two), falling back to the nearest line point +- radius.
-// Actual ring-head query: reads the required line and points fields.
-// Name/original source API unproven; no identity-only pointer wrapper.
-static inline IdealPoint* RegionRingHead(LineFollower* follower) {
-    return follower->line->points;
-}
-
 void CamRegion::Prepare(LineFollower* line) {
     V2C center(cam->pos[0], cam->pos[2]);
     V2 s;
@@ -944,10 +938,10 @@ void CamRegion::Prepare(LineFollower* line) {
     V2 d2;
     f32 wrap;
     f32 rad = cam->radius;
-    wrap = line->line->len[0];
+    wrap = line->GetLine()->Length(0);
     f32 r2 = rad * rad;
     line->il.mode = camera_group_to_line_mode(cam->group);
-    IdealPoint* first = RegionRingHead(line);
+    IdealPoint* first = line->GetLine()->Points();
     IdealPoint* seg;
     int k = 0;
     int done = 0;

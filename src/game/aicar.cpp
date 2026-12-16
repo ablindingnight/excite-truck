@@ -571,7 +571,7 @@ void AIDriver::Init(void* carp, void* q) {
         gAiCarLength = GetLeague(-1)->carLen;
         lbl_8055E580 = 1;
         gAiDisabledMode = GetPhysicsRaceOpts()->type != kEventCrush;
-        gAiLineLength = ideal->line->len[0];
+        gAiLineLength = ideal->line->Length(0);
         gAiMoveoutTimerFactor = GetAiTunable("moveout_timer_f", 1.0f);
         gAiYellowMoveoutFactor = GetAiTunable("yellow_moveout_f", 1.0f);
         gAiPushoutFactor = GetAiTunable("pushout_factor", 1.0f);
@@ -753,7 +753,7 @@ static inline s32 SignBit(f32 x) { return *(s32*)&x & 0x80000000; }
 void ApplySmoothedAiSteering(AIDriver* driver, f32 steer) {
     f32 steer_delta = Clamp(steer - driver->ctl.steer, -0.2f, 0.2f);
     driver->ctl.steer += steer_delta;
-    if (driver->steerDamp < 2.0f && SignBit(driver->body->steerAmount) != SignBit(driver->ctl.steer)) {
+    if (driver->steerDamp < 2.0f && SignBit(driver->body->SteerAmount()) != SignBit(driver->ctl.steer)) {
         driver->steerDamp += 0.1f;
     }
     f32 damping = Clamp01(driver->steerDamp);
@@ -1080,17 +1080,13 @@ static inline f32 InitialLineCurvature(AIDriver* driver, LineInfo* prm) {
     SampleIdealLineAhead(driver->ideal, prm->params.curvDist + prm->params.curvT * driver->now.speed, 0, 0, 0, &point);
     return Lerp(point.seg->unk24, NextPositionCurvature(&point), point.t);
 }
-// PROVISIONAL: real readonly follower-resource query of its fourth span value.
-static inline f32 FollowerResourceSpan3(const LineFollower* follower) {
-    return follower->line->len[3];
-}
 
 // PROVISIONAL: target-speed output and clamped first lookahead distance.
 static inline f32 InitialTargetDistance(AIDriver* driver, AITarget* target) {
     LineInfo* prm = driver->line;
     f32 curvature = InitialLineCurvature(driver, prm);
     target->k = driver->tuning.cur.lookahead * CalculateAiLookaheadTime(curvature, prm->params.minT,
-                                                 prm->params.maxT, FollowerResourceSpan3(driver->ideal));
+                                                 prm->params.maxT, driver->ideal->GetLine()->Length(3));
     f32 ahead = target->k * driver->now.speed;
     ahead = driver->line->params.minDist > ahead ? driver->line->params.minDist : ahead;
     return ahead;
@@ -1440,7 +1436,7 @@ static inline bool SegChanged(AIDriver* driver, CenterLine* seg) { return driver
 
 void UpdateAiLinePosition(AIDriver* driver, f32 at_time) {
     LineFollower* pos = driver->deity->Line();
-    driver->line_length = pos->line->len[3];
+    driver->line_length = pos->line->Length(3);
     driver->line = (LineInfo*)pos->line->blips;
     driver->turn = IdealPointTurnsCounterclockwise(pos->il.seg);
     CarBody* car = driver->body;
@@ -2412,7 +2408,6 @@ void SetAiPassTarget(AIDriver* driver, const NearCar* nearby_car, f32 distance, 
 // bounds 72, direct length 50, shared AddScaledF bound 20 (asmcmp rows).
 // Original helper structure and name unconfirmed.
 static inline f32 PassingEaseLow(void) { return gAiCarLength; }
-static inline f32 PassingBaseSpeed(const AIDriver* driver) { return driver->pass.carSpeed; }
 
 static inline void EaseAndNudge(AITarget* target, f32 b, AIDriver* driver, f32 lo, f32 hi, f32 x) {
     f32 y = target->k;
@@ -2425,7 +2420,7 @@ static inline void EaseAndNudge(AITarget* target, f32 b, AIDriver* driver, f32 l
         f32 hi = 10.0f;
         f32 span = hi - 1.0f;
         f32 lim = 4.0f * gAiCarWidth * gAiPushoutFactor;
-        f32 r = span * ((x - driver->pass.carSpeed) - Mph(30.0f)) / Mph(60.0f);
+        f32 r = span * ((x - driver->pass.CarSpeed()) - Mph(30.0f)) / Mph(60.0f);
         r = span < r ? span : r;
         r = r > 0.0f ? r : 0.0f;
         r = 1.0f + r;
@@ -2465,7 +2460,7 @@ void UpdateAiPass(AIDriver* driver, AITarget* target) {
         if (driver->pass.car != driver->rival && ok) {
             if ((f32)AbsD(driver->pass.side) < gAiPushLatSensitivity * gAiCarWidth) {
                 f32 target_speed = target->speed;
-                base_speed = PassingBaseSpeed(driver);
+                base_speed = driver->pass.CarSpeed();
                 f32 k = Clamp01((driver->pass.nextDist - lo) / (hi - lo));
                 // PROVISIONAL: shared result name/scope unproven; both real stores consume it.
                 f32 easedSpeed = base_speed + (target_speed - base_speed) * k;

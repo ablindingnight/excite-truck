@@ -588,9 +588,6 @@ static inline int Boosting(const CarBody* car) { return car->turboTimeLeft > __f
 // The delay is a variable: its constant is created on its own (FACTS 17:10), before the time read.
 static inline int HitTooSoon(const u8* car) { f32 k = 3.0f; return gPhysicsTime < k + ((const CarBody*)car)->placement_time; }
 
-/* Helper name unproven: a car's speed field read through one accessor for both cars. */
-static inline f32 CarSpeed(const CarBody* c) { return c->speed; }
-
 // Which corner of the car a body-space point is nearest: 0/1 front left/right, 3/2 rear left/right.
 // Retail bug: the rear branch tests `front` again (false there) instead of `left`, so a rear hit is always
 // corner 3 (retail keeps the dead li 2 behind a beq on the front flag).
@@ -727,7 +724,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
             hm *= 0.3f;
             if (car->car_type != kCarPlayer && !Boosting(car)) {
                 if (Boosting(GetRaceCarRec(other)) || hm > 15000.0f) {
-                    if (CarSpeed(GetRaceCarRec(other)) > CarSpeed(car)) {
+                    if (GetRaceCarRec(other)->GetSpeed() > car->GetSpeed()) {
                         StartCarSpinout(car);
                     }
                 }
@@ -739,7 +736,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
             if (hm < 30000.0f) {
                 return;
             }
-            if (other < 0 && car->speed < Mph(30.0f) && hm < 300000.0f) {
+            if (other < 0 && car->GetSpeed() < Mph(30.0f) && hm < 300000.0f) {
                 return;
             }
         }

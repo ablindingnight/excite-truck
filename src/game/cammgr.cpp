@@ -971,14 +971,14 @@ void BuildFixedCameraFrame(ValMatrix* rec, const IdealPoint* seg, f32 t, f32 ang
 
 void InitFixedCameraFrame(void) {
     IdealFollower f(0, 0);
-    BuildFixedCameraFrame(&gFixedCameraFrame, f.line->points, 0.0f, 2.088f);
+    BuildFixedCameraFrame(&gFixedCameraFrame, f.line->Points(), 0.0f, 2.088f);
 }
 
 void UpdateIdealFollower(void) {
     IdealFollower f(0, 0);
     ILPos pos = convert_meters_to_ilpos(&f, GetGridStartLongitude(-1.0f));
     if (!pos.seg) {
-        pos.seg = f.line->points;
+        pos.seg = f.line->Points();
     }
     BuildFixedCameraFrame(&gTracksideCamFrame, pos.seg, pos.t, 4.176f);
 }

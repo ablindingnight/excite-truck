@@ -145,7 +145,7 @@ void PlaceCarOnGrid(Respawn* respawn, int car, int mode) {
     }
     row = -GetLeagueCarLength() / 2.0f - (f32)(car / 2) * row;
     f32 back = 100.0f;
-    IdealPoint* first = ((CenterLine*)GetRacingLines()->GetRacingLine(0))->points;
+    IdealPoint* first = ((CenterLine*)GetRacingLines()->GetRacingLine(0))->Points();
     IdealPoint* p = first;
     IdealPoint* best = first;
     do {

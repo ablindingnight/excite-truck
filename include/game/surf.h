@@ -25,6 +25,8 @@ struct Surf {
     s32 nfacing;   // offset 0x34: facing entries (4 bytes each from 0x38; SwapSurfaceFacingData swaps them)
     f32 off0;      // offset 0x38
     f32 off1;      // offset 0x3C
+
+    u32 VFmt(void) const { return vfmt; }  // Name of the getter unproven
 };
 
 #endif
