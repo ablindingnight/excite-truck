@@ -26,14 +26,6 @@
 #include "game/rvec.h"
 #include <math.h>
 
-
-
-struct FireOpts {
-    s32 unk0;
-    u32 mode;  // offset 0x4
-};
-
-
 #include "game/fxseq.h"
 #include "game/clamp01.h"
 #include "game/tscale.h"
@@ -41,7 +33,6 @@ struct FireOpts {
 
 f32 Dot(float, float, float, float, float, float);
 extern "C" {
-FireOpts* GetWorldRaceOpts(void);
 void BeginProfileZone(const char* a, const char* b);
 void EndProfileZone(void);
 int SnapToGroundWithHint(s16* h, Vec* pos);
@@ -76,6 +67,7 @@ void* operator new[](size_t size, const char* name);
 
 #include "game/mat3_inl.h"
 #include "game/eventtype.h"
+#include "game/raceopts.h"
 
 // Ground fire patches: a parallelogram of flames snapped to the ground.
 struct FireRing {
@@ -386,7 +378,7 @@ void InitializeFireSystems(void) {
     gBackfireManager = new ("BackfireMan") BackfireMan;
     gTorchFireManager = new ("TorchFireMan") TorchFireMan;
     gBoostFireManager = new ("BoostFireMan") BoostFireMan;
-    if (GetWorldRaceOpts()->mode == kEventZone) {
+    if (GetWorldRaceOpts()->type == kEventZone) {
         InitializeTorchFire();
     } else {
         gTorchFireParticles = 0;

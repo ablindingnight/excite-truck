@@ -170,8 +170,6 @@ struct ObjInfo {
 
 #include "game/objteleport.h"
 
-struct Race;
-
 namespace {
 struct ObjSet {
     ObjSet(void) {
@@ -337,11 +335,12 @@ public:
 #include "game/zoneresults.h"
 #include "game/tscale.h"
 #include "game/readbound.h"
+#include "game/racesetup.h"
 
 namespace {
 class RingChalMaster : public GameMode {
 public:
-    RingChalMaster(Race* race);
+    RingChalMaster(const RaceSetup* race);
     virtual ~RingChalMaster(void);
     virtual void Reset(void);
     virtual int IsCarActive(int car) const;
@@ -381,11 +380,6 @@ public:
 };
 
 }  // namespace
-
-struct Race {
-    u8 pad0[0x3E0];
-    s32 nCars;  // offset 0x3E0
-};
 
 extern RingChalMaster* gRingChalMaster;
 
@@ -681,11 +675,11 @@ inline void Arena::Setup(void) {
 
 inline void Arena::Init(void) { Setup(); }
 
-inline RingChalMaster::RingChalMaster(Race* race) {
+inline RingChalMaster::RingChalMaster(const RaceSetup* race) {
     int i;
     gRingChalMaster = this;
     players.Clear();
-    for (i = 0; i < race->nCars; i++) {
+    for (i = 0; i < race->cars.count; i++) {
         PlayerData* p = new ("playerdata") PlayerData(i);
         players.Push(p);
     }
@@ -698,8 +692,7 @@ inline RingChalMaster::RingChalMaster(Race* race) {
     prerace_sound_started = 0;
 }
 
-extern "C" RingChalMaster* CreateRingChalMaster(Race* race) { return new ("ringchalmaster") RingChalMaster(race); }
-
+extern "C" RingChalMaster* CreateRingChalMaster(const RaceSetup* race) { return new ("ringchalmaster") RingChalMaster(race); }
 
 /* Helper name unproven */
 static inline int CountDynos(const ObjSet& set) {
