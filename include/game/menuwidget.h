@@ -8,7 +8,7 @@ static inline void SetItem(MenuWidgetBase* w, u8 selected, s32 player);
 
 // A menu value widget: an option cycler shown on a menu row (the vptr follows the base data, at +0xC).
 // MenuWidgetBase's virtuals vf08..vf14 (its 0x18 vtable is __vt__14MenuWidgetBase, 0x8033D750) and MenuWidget's
-// HasPrevious/HasNext are the weak copies uiapi.cpp emits after its __sinit (vf10 is const); __vt__10MenuWidget is at 0x8033D720. Derived widgets:
+// HasPrevious/HasNext are the weak copies uiapi.cpp emits after its __sinit (IsSelectedForKeyChannel is const); __vt__10MenuWidget is at 0x8033D720. Derived widgets:
 // controls' ControlsChoiceFields, popwarn's ValueLabel, setmenu's StringMulti, unitmenu's ValueMulti.
 //
 // This header only DECLARES the virtuals. A unit that also includes menuwidget_inl.h sees their inline bodies and
@@ -25,8 +25,8 @@ public:
     u8 flag8;  // offset 0x8
 
     virtual u8 vf08(void);
-    virtual int vf0C(void);  // returns selected (mroll tests the result as an int)
-    virtual int vf10(void) const;
+    virtual int IsSelected(void);  // returns selected (mroll tests the result as an int)
+    virtual int IsSelectedForKeyChannel(void) const;
     virtual int vf14(void);
 };
 

@@ -761,7 +761,7 @@ extern "C" {
 // Colour chooser input: right/left step through the car's colours; bumping an end leaves the menu.
 int ColorPick::Key(int key) {
     int handled = 0;
-    if (this->vf10()) {
+    if (this->IsSelectedForKeyChannel()) {
         handled = 1;
         switch (key) {
         case kKeyRight: {
@@ -815,7 +815,7 @@ void DrawStyledLabel(int font, f32 x, f32 y, f32 z, f32 w, f32 h, f32 scale, con
 // flash when stepped; without a car (or hidden) it shows its label instead.
 
 void ColorPick::Draw(void) {
-    if (this->vehicle && this->vf0C()) {
+    if (this->vehicle && this->IsSelected()) {
         f32 x;
         f32 y;
         CalculateScreenPosition(&x, &y, this->x, this->y);
@@ -856,7 +856,7 @@ void ColorPick::Draw(void) {
                 }
             }
         }
-        if (this->vf0C()) {
+        if (this->IsSelected()) {
             if (this->color > 0) {
                 gArtSet* art = GetBlinkerArt(0);
                 f32 ah = GetArtHeight(art, 1);

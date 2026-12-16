@@ -476,7 +476,7 @@ extern "C" UIImage* make_image(char *path, s32 arg1, s32 width, s32 height) {
 
 
 extern s32 (*gUIDialogPoll)(s32 *);
-extern "C" s32 fn_80212214(s32 arg0) {
+extern "C" s32 UICopyArgumentWord(s32 arg0) {
     s32 value;
     memcpy(&value, &arg0, 4);
     return value;
@@ -584,25 +584,25 @@ public:
     virtual void Slot0C(void);
     virtual void Slot10(void);
     virtual void Slot14(void);
-    virtual void Slot7C(void);
+    virtual void Update(void);
     virtual void Slot80(void);
     virtual void Slot3C(int a, int b);
     virtual void Slot40(int a, int b);
     virtual void Slot44(void);
     virtual void Slot48(void);
     virtual void* Slot60(void);
-    virtual void Slot74(int key, void* value);
+    virtual void PropertyChanged(int key, void* value);
     virtual void Slot4C(int x, int y);
-    virtual void Slot58(void);
-    virtual void Slot5C(void);
-    virtual void Slot34(void);
-    virtual void Slot38(void);
+    virtual void Hover(void);
+    virtual void Unhover(void);
+    virtual void Focus(void);
+    virtual void Blur(void);
     virtual int Slot64(int key);
     virtual int Slot68(void);
     virtual void Slot24(void* context);
     virtual void Slot28(void);
     virtual void Slot30(void);
-    virtual void Slot1C(int x, int y);
+    virtual void MoveTo(int x, int y);
 
     MenuState* handler;  // 0x244
     UICustom(int x, int y, int dx, int dy, int kind, UICustomHandler* h) : UIWidget(x, y, x + dx, y + dy, kind) {
@@ -694,8 +694,8 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* desc, void* styles) {
             if (!text) {
                 text = FindStyle(styles, desc->name + 1, 7);
                 if (text) {
-                    int first = fn_80212214(desc->field9c);
-                    int second = fn_80212214(desc->fielda0);
+                    int first = UICopyArgumentWord(desc->field9c);
+                    int second = UICopyArgumentWord(desc->fielda0);
                     p = new ("CustomMulti") CustomMulti(desc->x, desc->y, (int*)text->value, (const char*)text->arg1, desc->style, desc->flags, first, second);
                     widgets[count++] = p;
                     break;
@@ -1684,8 +1684,8 @@ inline void UICustom::Slot14(void) {
     handler->Unk14();
 }
 
-inline void UICustom::Slot7C(void) {
-    UIWidget::Slot7C();
+inline void UICustom::Update(void) {
+    UIWidget::Update();
     handler->Update();
 }
 
@@ -1714,7 +1714,7 @@ inline void* UICustom::Slot60(void) {
     return (void*)handler->Unk54();
 }
 
-inline void UICustom::Slot74(int key, void* value) {
+inline void UICustom::PropertyChanged(int key, void* value) {
     handler->Changed(key, value);
 }
 
@@ -1722,23 +1722,23 @@ inline void UICustom::Slot4C(int x, int y) {
     ((VfObj*)handler)->vf12(x, y);
 }
 
-inline void UICustom::Slot58(void) {
-    UIWidget::Slot58();
+inline void UICustom::Hover(void) {
+    UIWidget::Hover();
     handler->Unk44();
 }
 
-inline void UICustom::Slot5C(void) {
-    UIWidget::Slot5C();
+inline void UICustom::Unhover(void) {
+    UIWidget::Unhover();
     handler->Unk48();
 }
 
-inline void UICustom::Slot34(void) {
-    UIWidget::Slot34();
+inline void UICustom::Focus(void) {
+    UIWidget::Focus();
     handler->Unk4C();
 }
 
-inline void UICustom::Slot38(void) {
-    UIWidget::Slot38();
+inline void UICustom::Blur(void) {
+    UIWidget::Blur();
     handler->Unk50();
 }
 inline int UICustom::Slot64(int key) {
@@ -1762,8 +1762,8 @@ inline void UICustom::Slot30(void) {
     handler->Unk2C();
 }
 
-inline void UICustom::Slot1C(int x, int y) {
-    UIWidget::Slot1C(x, y);
+inline void UICustom::MoveTo(int x, int y) {
+    UIWidget::MoveTo(x, y);
     handler->x = x;
     handler->y = y;
 }

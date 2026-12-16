@@ -26,7 +26,7 @@ public:
     NameList(const char** src, int n, int a);
     ~NameList(void);
     int Count(void);
-    int Unk44(void);
+    int SelectedIndex(void);
     char* Name(int i);
 
     char names[4][0x10];  // offset 0x0

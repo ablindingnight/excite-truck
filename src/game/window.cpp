@@ -33,8 +33,8 @@ public:
     virtual void Close(void);               // 0x10
     virtual void Attach(void);              // 0x14
     virtual int Id(void);                   // 0x18
-    virtual void Unk1C(void);
-    virtual void Group(int a, int b);       // 0x20
+    virtual void MoveTo(void);
+    virtual void MoveBy(int a, int b);       // 0x20
     virtual void Unk24(void);
     virtual void Draw(void);                // 0x28
     virtual void DrawText(void);            // 0x2C
@@ -54,10 +54,10 @@ public:
     virtual int Key(u32 key);               // 0x64
     virtual int Focusable(void);            // 0x68
     virtual void Unk6C(void);
-    virtual int Hit(s32 x, s32 y);          // 0x70
-    virtual void Unk74(void);
-    virtual s32 Height(void);               // 0x78
-    virtual void Tick(void);                // 0x7C
+    virtual int HitTest(s32 x, s32 y);          // 0x70
+    virtual void PropertyChanged(void);
+    virtual s32 Width(void);               // 0x78
+    virtual void Update(void);                // 0x7C
     virtual void Tick2(void);               // 0x80
 
     s32 x;          // offset 0x4
@@ -571,7 +571,7 @@ void UpdateWindowFocus(Window* win, Widget* widget) {
 int FindWidgetAtPosition(Window* win, s32 x, s32 y) {
     for (int i = win->count - 1; i >= 0; i--) {
         Widget* widget = win->widgets[i];
-        if (widget->enabled && Visible(widget) && widget->Hit(x, y)) {
+        if (widget->enabled && Visible(widget) && widget->HitTest(x, y)) {
             return i;
         }
     }
@@ -600,7 +600,7 @@ int GetWindowCursor(Window* win) {
 void UpdateWindowWidgets(Window* win) {
     Widget* widget;
     for (int i = 0; i < win->count; i++) {
-        win->widgets[i]->Tick();
+        win->widgets[i]->Update();
     }
     BOOL found = 0;
     for (int i = 0; i < win->menuCount; i++) {
@@ -668,7 +668,7 @@ void DrawWindowContent(Window* win) {
                 y = widget->y;
                 x = widget->x;
                 mask = widget->mask;
-                win->fadeStyle(&tmp, mask, x, y, widget->Height(), widget->bottom - y, 0, a);
+                win->fadeStyle(&tmp, mask, x, y, widget->Width(), widget->bottom - y, 0, a);
             }
             AppendNodeToUIList(&tmp);
         }
@@ -752,7 +752,7 @@ void MoveWindowGroup(Window* win, int group, int a, int b) {
     u32 group_mask = GetWidgetGroupMask(group);
     for (int i = 0; i < win->count; i++) {
         if (group_mask & win->widgets[i]->mask) {
-            win->widgets[i]->Group(a, b);
+            win->widgets[i]->MoveBy(a, b);
         }
     }
 }

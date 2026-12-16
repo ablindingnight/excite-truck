@@ -8,9 +8,9 @@ extern "C" int GetLastKeyChannel(void);
 
 inline u8 MenuWidgetBase::vf08(void) { return flag8; }
 
-inline int MenuWidgetBase::vf0C(void) { return selected; }
+inline int MenuWidgetBase::IsSelected(void) { return selected; }
 
-inline int MenuWidgetBase::vf10(void) const {
+inline int MenuWidgetBase::IsSelectedForKeyChannel(void) const {
     int result = 0;
     if (selected != 0 && id == GetLastKeyChannel()) {
         result = 1;

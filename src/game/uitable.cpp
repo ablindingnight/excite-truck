@@ -274,7 +274,7 @@ NameList::~NameList(void) { count = 0; }
 
 int NameList::Count(void) { return count; }
 
-int NameList::Unk44(void) { return selected_index; }
+int NameList::SelectedIndex(void) { return selected_index; }
 
 char* NameList::Name(int i) { return names[i]; }
 
