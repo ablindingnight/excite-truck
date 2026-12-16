@@ -62,7 +62,7 @@
 struct ArtXform;  // artanim.cpp
 #include "game/artplayer.h"
 #include "game/resultscreen.h"
-#include "game/hudtextelem.h"
+#include "game/textelem.h"
 #include "game/layoutart.h"
 
 

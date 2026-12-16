@@ -4,7 +4,7 @@
 #include "game/sound.h"
 #include "game/artelem.h"
 #include "game/ovlayout.h"
-#include "game/hudtextelem.h"
+#include "game/textelem.h"
 #include "game/layoutart.h"
 #include "game/strfunc.h"
 #include "game/mrender.h"

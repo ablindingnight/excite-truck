@@ -103,7 +103,7 @@ void DetachWheelFromCar(RaceCarRec* car, int wheel_index);
 #include "game/round.h"
 #include "game/tadds.h"
 #include "game/tscale.h"
-#include "game/hudtextelem.h"
+#include "game/textelem.h"
 
 // Arrow/marker vertex.
 struct MarkVtx {

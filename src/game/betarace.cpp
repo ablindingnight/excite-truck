@@ -105,7 +105,7 @@ static inline void SafeDelete(T*& p) {
 #include "game/fixedstr.h"
 #include "game/clamp01.h"
 #include "game/round.h"
-#include "game/hudtextelem.h"
+#include "game/textelem.h"
 #include "game/layoutart.h"
 #include "game/cartypes.h"
 #include "game/stunttype.h"
@@ -1823,7 +1823,7 @@ inline void DrawBonanza(Coins* coins, CoinCar* car) {
 
 }  // namespace
 
-#pragma inline_depth(1)
+#pragma inline_depth(2)
 
 void BetaCar::DrawHud(ILayout* layout, int view) const {
     RaceCarRec* race_car = GetRaceCarRec(id);
