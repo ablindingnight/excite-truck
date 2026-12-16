@@ -2,6 +2,7 @@
 // replays them by interpolation, and drives screenshot "movie" capture over a tick range. Names
 // are guesses apart from the messages and allocation tag.
 // Talks to: camframe, gx (screenshots), cammgr.
+#include "game/physics.h"
 #include "game/common.h"
 #include "game/log.h"
 #include "game/strfunc.h"
@@ -43,7 +44,6 @@ ScriptPlayer* GetCameraRec(int player);
 
 #define ROUND(x) ((x) < 0.0f ? (x) - 0.5f : (x) + 0.5f)
 
-extern s32 gPhysicsFrame;  // frame tick
 
 ScriptNode* gScriptCamNodes;  // nodes
 s32 gScriptCamNodeCount;          // node count

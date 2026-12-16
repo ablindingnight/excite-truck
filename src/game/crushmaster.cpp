@@ -9,6 +9,7 @@
 // ~CrushMaster on are inline, so CodeWarrior emits them at the end of the unit after the two vtables, with
 // their literals pooled behind them (the original .data layout; see betarace.cpp). LoadOverlays calls Reset/Load
 // instead of inlining them, so it is compiled without inlining.
+#include "game/physics.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
@@ -65,7 +66,6 @@ struct ArtXform;  // artanim.cpp
 #include "game/resultscreen.h"
 
 class GameSound;
-extern f32 gPhysicsTime;  // time
 
 extern "C" {
 s32 LoadOverlayLayout(const char* name);
@@ -84,7 +84,7 @@ void DeleteBoundSet(BoundSet* s);
 int IsPointInBoundSet(BoundSet* s, f32 x, f32 y);
 }
 
-extern const ValueBinding gBindingEnd;
+
 
 
 void* operator new(size_t size, const char* tag);
@@ -124,7 +124,6 @@ struct MarkVtx {
 };
 
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 static inline void SetLen(ValVec3* v, f32 len) {
     f32 m = PSVECMag(v);

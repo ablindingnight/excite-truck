@@ -183,7 +183,7 @@ void EndProfileZone(void);
 int GetGroundAt(s16* slot, PVec* hit, PVec* n, s32* id);
 }
 
-extern f32 __float_epsilon[];
+
 
 // Passed with the system name to BeginProfileZone, an empty stub in this build (ground.cpp), so
 // "owner" is read from the string itself (a developer's name), not from any use.

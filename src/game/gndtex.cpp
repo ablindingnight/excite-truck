@@ -68,9 +68,9 @@ union WGPipe {
 
 #define WGPIPE (*(volatile WGPipe*)0xCC008000)
 
-extern BVec gBoneVectors[81];
-extern u8 gGxAlphaRef;
-extern u32 gGxFrame;
+
+
+
 extern "C" GXTex* GetBoundBaseTexture(void);
 
 #include "game/simplearray.h"

@@ -11,7 +11,7 @@
 #include "game/menu.h"
 
 extern "C" {
-extern f32 __float_epsilon[];
+
 }
 
 void* operator new[](size_t size, const char* tag);

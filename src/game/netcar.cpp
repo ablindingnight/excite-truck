@@ -4,6 +4,7 @@
 // blended towards that each frame and snapped when a packet asks for it. Names are guesses apart
 // from the allocation tag.
 // Talks to: carbody (base), masslist, kernel (clock).
+#include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/deity.h"
@@ -77,8 +78,7 @@ void NetCarDestroy(CarBody* b);
 void Transform__10CollVolumeFv(CarBody* b);
 }
 
-extern s32 gPhysicsFrame;  // frame counter
-extern Proxer* gProxerPtr;
+
 
 
 extern "C" {

@@ -40,9 +40,6 @@ void* operator new[](size_t size, const char* name);
 void operator delete(void* p);
 void operator delete[](void* p);
 
-extern f32 gPhysicsTime;    // time
-extern s32 gPhysicsFrame;    // frame
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 // The AI sub-task manager (CreateSubTaskManager, CSubTaskMgr family: destructor at 0x08).
 class DAI {

@@ -99,4 +99,6 @@ public:
     virtual u32 Checksum(void) { return 0; }                          // 0x64
 };
 
+extern "C" f32 __float_epsilon[];
+
 #endif

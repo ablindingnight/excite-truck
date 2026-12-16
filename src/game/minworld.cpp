@@ -75,7 +75,6 @@ void PostUpdateAllCars(void);
 void fn_801BF1B4(void);
 }
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 #define NearZero(x) ((f32)__fabs(x) <= __float_epsilon[0])
 

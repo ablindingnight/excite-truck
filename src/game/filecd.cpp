@@ -2,6 +2,7 @@
 // read through an aligned bounce buffer with retries while the drive reports a problem. Names are
 // guesses apart from the messages.
 // Talks to: file (registered there).
+#include "game/file.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/unk_80127398.h"
@@ -21,32 +22,7 @@ class FileSystem;
 
 // The file interface: all pure apart from the empty destructor.
 // NOTE (natural form, user-approved 2026-12-01): this unit emits a dead weak table the retail linker strips, as retail did; main.dol is byte-identical, only this object's .data score in objdiff drops.
-class File {
-public:
-    virtual s32 Read(void* dst, s32 len) = 0;
-    virtual s32 Write(const void* src, s32 len) = 0;
-    virtual int ReadAsync(void* dst, s32 len) = 0;
-    virtual int IsDone(void) = 0;
-    virtual s32 Size(void) = 0;
-    virtual s32 Tell(void) = 0;
-    virtual int Seek(s32 pos) = 0;
-    virtual int Skip(s32 n) = 0;
-    virtual void Flush(void) = 0;
-    virtual FileSystem* Disk(void) = 0;
-    virtual ~File(void) {}
-};
 
-class FileSystem {
-public:
-    virtual ~FileSystem(void) {}
-    virtual File* Create(const char* name) = 0;
-    virtual File* Open(const char* name) = 0;
-    virtual File* OpenWrite(const char* name) = 0;
-    virtual File* OpenAppend(const char* name) = 0;
-    virtual void Close(File* f) = 0;
-    virtual void Print(const char* s) = 0;
-    virtual class FileFinder* Finder(void);
-};
 
 extern u8 gDiscReadBuffer[0x20000];  // read buffer
 

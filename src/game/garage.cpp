@@ -4,6 +4,9 @@
 // guesses apart from the strings.
 // Also saves the chosen colour; UnlockScreen shows the unlocks.
 // Talks to: caruimod (3D truck), driver, carstats, carclass, unlocks, gart, uiobjs.
+#include "game/vidsetup.h"
+#include "game/uiobjs.h"
+#include "game/mrender.h"
 #include "game/simplearray.h"
 #include "game/common.h"
 #include "game/texture.h"
@@ -46,25 +49,7 @@ u32* GetVehicleColor(VehicleInfo* vehicle, int i);
 const char* GetSpecialChassis(const char* name);
 
 // The 3D car view (caruimod.cpp).
-class CarUIScreen {
-public:
-    CarUIScreen(int mode);
-    virtual ~CarUIScreen(void);
-    void UnloadModel(void);
-    int ModelLoaded(void);
-    void SetAnim(u32 anim);
-    void SetShine(u8 a);
-
-    u8 pad4[0xD4];
-    u32 channel;      // offset 0xD8
-    u8 tint;          // offset 0xDC
-    bool nextTint;    // offset 0xDD
-    u8 padDE[0x1E];
-    u8 state[0x1C];   // offset 0xFC, the view's menu widget
-    u8 shine;         // offset 0x118
-    f32 floor_effect_phase;       // offset 0x11C
-    s32 mode;         // offset 0x120
-};
+#include "game/caruimod.h"
 
 #include "game/vdel.h"
 
@@ -106,7 +91,7 @@ void operator delete[](void* p);
 void* operator new(unsigned long n, const char* tag);
 void* operator new[](unsigned long n, const char* tag);
 
-extern s32 gCarIconsRefCount;
+
 static GarageFlags gGarageSelections;
 static char gGarageUnlockPointsText[0x70];  // "#unlock_pts" text; its own object (third in .bss, so the menu shares one base)
 namespace {
@@ -133,8 +118,7 @@ static inline void FreeIconPool(CarIconTable* pool) {
         operator delete(pool);
     }
 }
-extern s32 gCarIconsRefCount;
-extern f32 __float_epsilon[];  // FLT_EPSILON
+
 
 
 #include "game/strcopy.h"
@@ -222,7 +206,6 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
 }
 void CarStatsInit(void);
 void CarStatsShutdown(void);
-extern u8 gWidescreenDisplay;            // widescreen
 
 #include "game/heapmark.h"
 #include "game/strcopy.h"
@@ -371,7 +354,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
     int dialog_result = -1;
     {
         CarUIScreen ui(0);
-        ui.channel = GetLastKeyChannel();
+        ui.slot = GetLastKeyChannel();
         StatPanel panel;
         panel.Clear();
         s32* sel = gGarageSelections.alt ? &gGarageSelections.pairs[slot].d : &gGarageSelections.pairs[slot].b;
@@ -382,7 +365,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
                     MenuItem("#car_model", 0x13, &ui, 0, 0),
                     MenuItem("#car_model", 3, cars.Chassis(), 0, 0),
                     MenuItem("#car_name", 3, cars.Name(), 0, 0),
-                    MenuItem("#car_position", 5, ui.state, 0, 0),
+                    MenuItem("#car_position", 5, &ui.state, 0, 0),
                     MenuItem("#stat_text_1", panel.text[0], NoCaption()),
                     MenuItem("#stat_art_1", 2, &panel.stats.stats[0].value, 0, 0),
                     MenuItem("#stat_text_2", panel.text[1], NoCaption()),
@@ -420,7 +403,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
                     MenuItem("#car_model", cars.Chassis(), NoCaption()),
                     MenuItem("#car_name", cars.Name(), NoCaption()),
                     MenuItem("#color_name", (char*)&paint + 0xE0, NoCaption()),
-                    MenuItem("#car_position", 5, ui.state, 0, 0),
+                    MenuItem("#car_position", 5, &ui.state, 0, 0),
                     MenuItem("#locker", 2, (u8*)&cars + 0xC0, 0, 0),
                     MenuItem("#car_bar_color", BarArt(bar), NoCaption()),
                     MenuItem("#races_run", cars.racesText, NoCaption()),
@@ -648,26 +631,8 @@ CarSlotList::CarSlotList(GarageList* list, s32* color, s32* car, StatPanel* pane
 
 
 // The menu screens' shared UI objects (uiobjs.cpp).
-class UIObjects {
-public:
-    virtual ~UIObjects(void);
-    virtual void AddImage(const char* name, const char* file, int frame);
-    virtual void AddFont(const char* name, const char* file);
-    virtual void AddSound(const char* name, const char* file, u8 loop);  // 0x14
-    virtual void DrawImage(const char* name, f32 x, f32 y, int z, int frame);
-    virtual void DrawImageFade(const char* name, f32 x, f32 y, f32 a, int z, int frame);
-    virtual void s20(void);
-    virtual void s24(void);
-    virtual const char* GetString(u32 id);
-    virtual s32 GetInt(u32 id);
-    virtual void s30(void);
-    virtual void s34(void);
-    virtual void PlaySound(const char* name);  // 0x38
-    virtual void s3C(void);
-    virtual void SetVolume(const char* name, f32 v);  // 0x40
-};
 
-extern "C" UIObjects* CreateUIObjects(void);
+extern "C" UIObjectsImpl* CreateUIObjects(void);
 
 // The car unlock screen's state (vtable __vt__12UnlockScreen): walks `list`, revealing each unlocked car with the
 // trophy cue.
@@ -690,7 +655,7 @@ public:
         objects = CreateUIObjects();
         if (objects) {
             objects->AddSound("trophy_snd", "a_trophy1.sfx", 0);
-            objects->SetVolume("trophy_snd", 1.0f);
+            objects->SetSoundVolume("trophy_snd", 1.0f);
         }
     }
     virtual ~UnlockScreen(void) {
@@ -759,7 +724,7 @@ public:
     char name[0x40];       // offset 0x48
     char message[0x80];    // offset 0x88
     char title[0x80];      // offset 0x108
-    UIObjects* objects;    // offset 0x188
+    UIObjectsImpl* objects;    // offset 0x188
     s32 index;             // offset 0x18C
     s32 shown;             // offset 0x190
     f32 wait;              // offset 0x194
@@ -774,7 +739,7 @@ void DisplayCarUnlockScreen(GarageList* list, u32* color) {
     LoadCarClassFile();
     CarStatsInit();
     CarUIScreen ui(1);
-    ui.channel = GetLastKeyChannel();
+    ui.slot = GetLastKeyChannel();
     StatPanel panel;
     panel.Clear();
     UnlockScreen screen(list, &ui, &panel, color);
@@ -783,7 +748,7 @@ void DisplayCarUnlockScreen(GarageList* list, u32* color) {
         MenuItem("#title", screen.title, NoCaption()),
         MenuItem("#car_model", 0x13, &ui, 0, 0),
         MenuItem("#car_model", screen.model, NoCaption()),
-        MenuItem("#car_position", 5, ui.state, 0, 0),
+        MenuItem("#car_position", 5, &ui.state, 0, 0),
         MenuItem("#unlock_msg", screen.message, NoCaption()),
         MenuItem("#chassis", screen.name, NoCaption()),
         MenuItem("#stat_text_1", panel.text[0], NoCaption()),
@@ -1114,8 +1079,6 @@ void CarSlotList::Update(void) {
 
 
 
-extern s32 gScreenWidth;  // screen width
-extern s32 gScreenHeight;  // screen height
 
 extern "C" {
 

@@ -2,6 +2,7 @@
 // and either a single ghost line or a "racingline_set" of lines with per-car switching between them, inside
 // "legal_transition_regions", every min_change_t..max_change_t seconds. Names are guesses apart from the strings.
 // Talks to: idealres, idealline, arenabnd, random.
+#include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/res.h"
@@ -41,7 +42,6 @@ V2* FindClosestIdealPoint(V2* position, int d, IdealLineRes* line);  // closest 
 
 void* operator new(size_t size, const char* tag);
 
-extern f32 gPhysicsTime;  // race clock
 
 
 static inline void StrCatN(char* dest, int capacity, const char* src) {

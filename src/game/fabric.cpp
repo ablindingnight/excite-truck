@@ -173,7 +173,7 @@ void EndTexturedDraw(void);
 int IsMListPieceVisible(void* ctx, s32 id);
 void AddMListObject(void* scene, TrackInst* inst);
 void* GetImageRefName(void* model);
-extern f32 __float_epsilon[];
+
 }
 
 UniformFabricMan* gUniformFabricManager;

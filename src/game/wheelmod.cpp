@@ -34,7 +34,6 @@ int SnapToGroundKeepHint(s16* hint, ValVec3* p);  // ground below
 void RegisterShadowCaster(void* caster);
 }
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 // A model's material list (LoadModelInfo).
 struct MatList {
@@ -595,40 +594,10 @@ u32 CreateModelMaskFromState(u32 state) {
 
 #include "game/animslot.h"
 
-class WObj {
-public:
-    virtual ~WObj(void) {}
-    virtual void Update(void) {}    // 0xC
-    virtual void Draw(void) = 0;    // 0x10
-    virtual void PostDraw(void) {}  // 0x14
-};
+#include "game/animobj.h"
 
-class AnimObj : public WObj {
-public:
-    AnimObj(void);
-    virtual ~AnimObj(void) {}
-    virtual void Draw(void) = 0;
-    virtual f32 Depth(void);
-    virtual void DrawShadow(void);
-    virtual void Set(const AnimSlot* s);
-    void Bind(const char* name);
-    s16 Flags(void);
 
-    ValMatrix frame;  // offset 0x4
-    s32 offset;       // offset 0x34
-    s16 flags;        // offset 0x38
-};
-
-class WheelAnim : public AnimObj {
-public:
-    WheelAnim(const char* name);
-    virtual ~WheelAnim(void);
-    virtual void Draw(void);
-    virtual void DrawShadow(void);
-    virtual void Set(const AnimSlot* anim_slot);
-    WheelPose slot;  // offset 0x3C
-    WheelMod* wheel;    // offset 0x80
-};
+#include "game/wheelmod.h"
 
 WheelAnim::WheelAnim(const char* name) {
     Bind(name);

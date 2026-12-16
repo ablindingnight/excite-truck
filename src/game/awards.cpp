@@ -44,7 +44,6 @@ void* LoadOverlayLayout(const char* name);  // layout
 int GetNeededGrade(void);
 void* CreateSound2D(const char* name, int a);
 extern f32 __float_max[];  // FLT_MAX (MSL)
-extern f32 __float_epsilon[];  // FLT_EPSILON
 }
 
 u32 StatsGetTypeFromIndex(u32 i);
@@ -174,11 +173,7 @@ struct RecordRow {
 };
 
 // One ArtAnimManager binding: what a named layout element shows.
-struct Cmd {
-    s32 op;           // 1 text, 3 int, 5 scale
-    const char* name;
-    void* ptr;
-};
+#include "game/valuebinding.h"
 
 // The records animation (awards_pr.val, "records_anim").
 struct Results {
@@ -576,14 +571,14 @@ static inline const char* LiveValueName(void) {
 extern "C" {
 
 
-Cmd MakeVec4Cmd(const char* name, ValVec4* v);
+ValueBinding MakeVec4Cmd(const char* name, ValVec4* v);
 const char* GetNameStr(FixedStr<18>* s);
 const char* GetHeadingStr(FixedStr<64>* s);
 const char* GetTitleStr(FixedStr<100>* s);
-Cmd CreateCommandWithText(const char* name, const char* text);
+ValueBinding CreateCommandWithText(const char* name, const char* text);
 const char* GetFieldStr(FixedStr<20>* s);
-Cmd MakeIntCmd(const char* name, s32* v);
-extern const Cmd gBindingEnd;  // list terminator
+ValueBinding MakeIntCmd(const char* name, s32* v);
+
 
 
 // Records animation update: fills the texts once, then plays the bar in, pauses it at the new place and
@@ -1168,7 +1163,7 @@ void StartRecordAnimation(void) {
 
 // Binds the record texts and scales to a_records.val; returns the animation id.
 static inline int BindRecords(Results* r, int diff) {
-    Cmd bindings[36] = {
+    ValueBinding bindings[36] = {
         MakeIntCmd("player_score", &r->n),
         CreateCommandWithText("record_score_1", GetFieldStr(&r->rows[0].score)),
         CreateCommandWithText("record_grade_1", GetFieldStr(&r->rows[0].grade)),
@@ -1220,9 +1215,9 @@ void SetupRecordAnimation(Results* r) {
     r->Reset();
 }
 
-Cmd MakeVec4Cmd(const char* name, ValVec4* v) {
-    Cmd command;
-    command.op = 5;
+ValueBinding MakeVec4Cmd(const char* name, ValVec4* v) {
+    ValueBinding command;
+    command.type = 5;
     command.name = name;
     command.ptr = v;
     return command;
@@ -1234,19 +1229,19 @@ const char* GetHeadingStr(FixedStr<64>* s) { return s->s; }
 
 const char* GetTitleStr(FixedStr<100>* s) { return s->s; }
 
-Cmd CreateCommandWithText(const char* name, const char* text) {
-    Cmd command;
-    command.op = 1;
+ValueBinding CreateCommandWithText(const char* name, const char* text) {
+    ValueBinding command;
+    command.type = 1;
     command.name = name;
-    command.ptr = (void*)text;
+    command.ptr = text;
     return command;
 }
 
 const char* GetFieldStr(FixedStr<20>* s) { return s->s; }
 
-Cmd MakeIntCmd(const char* name, s32* v) {
-    Cmd command;
-    command.op = 3;
+ValueBinding MakeIntCmd(const char* name, s32* v) {
+    ValueBinding command;
+    command.type = 3;
     command.name = name;
     command.ptr = v;
     return command;

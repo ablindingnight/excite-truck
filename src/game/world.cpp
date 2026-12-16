@@ -6,6 +6,7 @@
 // effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
+#include "game/vidsetup.h"
 #include "game/matrixutil.h"
 #include <stdio.h>
 
@@ -77,19 +78,9 @@ struct CarTypeMap {
 
 extern "C" CarTypeMap* FindCarTypeMap(int type);
 
-class WheelAnim : public AnimObj {
-public:
-    WheelAnim(const char* name);
-    virtual void Draw(void);  // wheelmod.cpp
-    u8 pad3C[0x84 - 0x3C];
-};
+#include "game/wheelmod.h"
 
-class AnimPoint : public AnimObj {
-public:
-    AnimPoint(const char* msg);  // msg: the physics message block (animobj.cpp)
-    virtual void Draw(void);  // animobj.cpp
-    u8 pad3C[0x7C - 0x3C];
-};
+#include "game/animpoint.h"
 
 // Unit-local (port ODR: other units define a different WheelSlot).
 namespace {
@@ -254,8 +245,8 @@ void fn_802C1A08(void);
 f32 GetRaceWallTextureHeight(void);
 }
 
-extern s32 gScreenWidth;
-extern s32 gScreenHeight;
+
+
 extern char lbl_80339BA0[];
 extern char lbl_80339CB4[];
 extern char lbl_80339CFC[];

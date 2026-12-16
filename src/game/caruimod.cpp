@@ -385,11 +385,7 @@ void CarUIModel::DrawEfx(void) {
     }
 }
 
-class AsyncResourceSet {
-public:
-    void Finish(void);
-    int Status(void);
-};
+#include "game/asyncresset.h"
 
 
 f32 Dot(float, float, float, float, float, float);
@@ -431,37 +427,16 @@ void CopyScreenTexture(void);
 
 void* operator new(size_t size, const char* name);
 
-extern s32 gScreenWidth;  // screen width
-extern s32 gScreenHeight;  // screen height
 
 // The custom-view interface (as in achview): its all-pure vtable is the 0x28 zero bytes after IMenuState's in .data.
 // Declared first: MWCC emits a unit's weak vtables in reverse declaration order.
-class IMenuCustomView {
-public:
-    virtual ~IMenuCustomView(void) = 0;
-    virtual void SetCar(const char* name) = 0;
-    virtual void Unk10(void) = 0;
-    virtual void Update(int x, int y, int w, int h, f32 dt) = 0;  // 0x14, menucustomview.h order
-    virtual void SetupCamera(void) = 0;
-    virtual void Draw(void) = 0;
-    virtual int Unk20(void) = 0;
-    virtual void Unk24(void) = 0;
-};
+#include "game/imenucustomview.h"
 
-inline IMenuCustomView::~IMenuCustomView(void) {}
+
 
 
 // The menu state the car view sits in; it only tracks whether it is active.
-class CarUIState : public MenuState {
-public:
-    CarUIState(void) { active = 0; }
-    virtual ~CarUIState(void) {}
-    virtual void Enter(void);
-    virtual void Exit(void);
-    virtual void Draw(void);
-
-    u8 active;  // offset 0x18
-};
+#include "game/caruimod.h"
 
 // A named async resource set shared between car views.
 struct ResourceLoader {
@@ -472,56 +447,6 @@ struct ResourceLoader {
     s32 refs;               // offset 0x24
 };
 
-class CarUIScreen : public IMenuCustomView {
-public:
-    CarUIScreen(int mode);
-    virtual ~CarUIScreen(void);
-    virtual void SetCar(const char* name);
-    virtual void Unk10(void);
-    virtual void Update(int x, int y, int w, int h, f32 dt);
-    virtual void SetupCamera(void);
-    virtual void Draw(void);
-    virtual int Unk20(void);
-    virtual void Unk24(void);
-    void Init(const char* view);
-    void LoadView(const char* view);
-    void Camera(int x, int y, int w, int h, f32 yaw, f32 pitch);
-    void Activate(void);
-    void Deactivate(void);
-    void UnloadModel(void);
-    int ModelLoaded(void);
-    void SetAnim(u32 a);
-    void SetShine(u8 a);
-    void DrawLights(void);
-    void DrawFloor(f32 a, u32 color);
-
-    s32 index;            // offset 0x4
-    CarUIModel* model;    // offset 0x8
-    u32 anim;             // offset 0xC
-    char carName[0x20];   // offset 0x10
-    u8 pending;           // offset 0x30
-    f32 requestTime;      // offset 0x34
-    char loadName[0x20];  // offset 0x38
-    char loading[0x20];   // offset 0x58
-    char loaded[0x20];    // offset 0x78
-    f32 time;             // offset 0x98
-    f32 pitch;            // offset 0x9C
-    f32 yaw;              // offset 0xA0
-    f32 unkA4;            // offset 0xA4
-    ValMatrix cam;            // offset 0xA8
-    s32 unkD8;            // offset 0xD8
-    u8 tint;              // offset 0xDC
-    u8 nextTint;          // offset 0xDD
-    s32 unkE0;            // offset 0xE0
-    s32 bg;               // offset 0xE4
-    s32 tex;              // offset 0xE8
-    f32 dist;             // offset 0xEC
-    Vec camOffset;        // offset 0xF0
-    CarUIState state;     // offset 0xFC
-    u8 shine;             // offset 0x118
-    f32 floor_effect_phase;           // offset 0x11C
-    s32 mode;             // offset 0x120
-};
 
 struct WheelHit {
     const char* name;  // offset 0x0
@@ -809,7 +734,7 @@ void CarUIScreen::Init(const char* view) {
     pending = 0;
     time = 1.5f;
     cam.Identity();
-    unkD8 = -1;
+    slot = -1;
     dist = 6.0f;
     camOffset.x = 0.0f;
     camOffset.y = 0.0f;
@@ -907,7 +832,7 @@ void CarUIScreen::SetAnim(u32 a) { anim = a; }
 
 void CarUIScreen::SetShine(u8 a) { shine = a; }
 
-void CarUIScreen::SetCar(const char* name) {
+void CarUIScreen::Load(const char* name) {
     if (loading[0]) {
         ReleaseLoader(loading);
         loading[0] = 0;
@@ -921,7 +846,7 @@ void CarUIScreen::SetCar(const char* name) {
     }
 }
 
-void CarUIScreen::Unk10(void) {}
+void CarUIScreen::Reset(void) {}
 
 void CarUIScreen::Unk24(void) {}
 
@@ -1079,7 +1004,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
     }
 }
 
-void CarUIScreen::SetupCamera(void) {
+void CarUIScreen::Unk18(void) {
     ValVec3 t;
     t.x = 0.0f;
     t.y = 0.0f;

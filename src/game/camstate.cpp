@@ -1,5 +1,6 @@
 // Camera states (0x80273B4C-0x80276068): the physics camera's per-mode state objects and their
 // update routines. Names are guesses.
+#include "game/physics.h"
 #include "game/valmatrix_mul.h"
 #include "game/rmtx.h"
 #include "game/common.h"
@@ -192,7 +193,6 @@ void UpdateOverheadCamera(u8* unused, CamRec* cr) {
     cr->vel.y = 0.0f;
 }
 
-extern f32 __float_epsilon[];  // epsilon
 
 // Aims the camera frame (0x58) from its position (0x7C) at the look point (0x4C), with world y as up
 // (the car's forward axis when looking straight down). A positive `dist` pulls the camera toward that
@@ -402,7 +402,6 @@ void SetupButtCameraPose(CamRec* cr) {
 }
 
 int SnapToGroundWithHint(s16* hint, f32* pos);
-extern f32 gPhysicsTime;         // game time
 f32 gOrbitCamGroundY;
 
 

@@ -3,6 +3,7 @@
 // apart from the value keys and sound names.
 // Updated in the physics tick (phystask calls UpdateWeatherEffects).
 // Talks to: phystask, trkefx, sound, random; precip and sunflare read it.
+#include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/random.h"
@@ -41,8 +42,6 @@ struct WeatherRace {
     s32 numPlayers;  // offset 0x394
 };
 
-extern f32 gPhysicsTime;     // race clock
-extern f32 __float_epsilon[];   // FLT_EPSILON
 
 #define NearZero(x) (FAbs(x) <= __float_epsilon[0])
 

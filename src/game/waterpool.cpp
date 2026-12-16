@@ -150,7 +150,6 @@ int IsSphereOnScreen(const Vec* center, f32 radius);
 void* operator new(size_t size, const char* name);
 void* operator new[](size_t size, const char* name);
 
-extern f32 __float_epsilon[];    // FLT_EPSILON
 
 
 static inline int InRange(f32 v, f32 lo, f32 hi) {

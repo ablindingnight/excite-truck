@@ -120,7 +120,6 @@ s32 gReplayEventArgument;
 Replay* gPhysicsReplay;
 u8* gLastReplayData;
 
-extern s32 gPhysicsFrame;  // game time
 
 #define RP_MIN(a, b) (((a) < (b)) ? (a) : (b))
 

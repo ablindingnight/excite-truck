@@ -4,6 +4,7 @@
 // texture-environment presets, region screenshots, visibility (z peek) tests and a couple of debug
 // helpers. Names are guesses apart from the strings.
 // Talks to: kernel, drsurf, drtex, tevbink, discerr; called by mrender and vidsetup.
+#include "game/vidsetup.h"
 #include "game/valmatrix_mul.h"
 #include "game/matrixutil.h"
 #include <stdio.h>
@@ -233,8 +234,6 @@ struct PointLight {
     f32 radius;     // offset 0x10
 };
 
-extern s32 gScreenWidth;  // screen width
-extern s32 gScreenHeight;  // screen height
 extern u8 gBoneWordsChanged;
 extern GXTex* gBoundEnvMap;
 extern void* gBoundLightmapTex;
@@ -280,7 +279,6 @@ GPMetric gGPMetrics[6] = {
     {5, "XF XFrm", 0x15, "Clock", 1},        {6, "XF Lit", 0x15, "Clock", 1},
 };
 
-extern s32 __float_epsilon[];  // FLT_EPSILON
 #define FEPS (*(f32*)__float_epsilon)
 
 PointLight gGxPointLights[7];

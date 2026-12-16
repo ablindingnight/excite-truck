@@ -1,5 +1,6 @@
 // Bitmap font text (0x801E4A2C-0x801E4E44): string widths, line heights and aligned, formatted
 // drawing, with a debug-text fallback when no font is loaded. Names are guesses.
+#include "game/gxcolors.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
@@ -17,8 +18,6 @@ int GetStampHeight(s32 tex);
 void DrawCanvasText(int x, int y, const char* s, u32 color);  // debug text
 }
 
-extern const u32 gColorBlack;  // debug text shadow color
-extern const u32 gColorWhite;  // debug text color
 
 struct Font {
     ~Font(void) { FreeStamp(tex); }

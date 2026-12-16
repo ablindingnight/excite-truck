@@ -58,7 +58,6 @@ void GetFogRange(f32* a, f32* b, f32* c);
 void* operator new(size_t size, const char* name);
 void* operator new[](size_t size, const char* name);
 
-extern f32 __float_epsilon[];    // FLT_EPSILON
 
 
 

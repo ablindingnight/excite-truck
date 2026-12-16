@@ -288,10 +288,8 @@ void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
 
 int IsCamGroundType(s32 n) { return n <= 8; }
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 int SnapToGroundKeepHint(const s16* hint, f32* pos);
 
-extern f32 gPhysicsTime;        // race time
 
 // Extra eye distance by mode (wider on a wide screen).
 static inline f32 BackOffset(int mode, int wide) {

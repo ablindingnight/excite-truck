@@ -24,8 +24,7 @@
 const f32 kRacerSlotSlowMotionScale = 3;
 
 
-extern s32 gPhysicsFrame;  // frame counter
-extern f32 __float_epsilon[];
+
 
 extern "C" {
 void SetSlowMotionScale(f32 scale);

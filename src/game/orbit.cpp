@@ -6,6 +6,7 @@
 // and when the player cannot finish in time the "turtle" mode turns it all off. Names are guesses apart
 // from the strings.
 // Talks to: aicar, phystask, amaster, arenabnd, random.
+#include "game/physics.h"
 #include <stdlib.h>
 #include <string.h>
 #include "game/common.h"
@@ -42,8 +43,6 @@ void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
 
-extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
-extern f32 gPhysicsTime;    // race time
 
 
 

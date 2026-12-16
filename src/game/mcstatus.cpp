@@ -35,11 +35,8 @@
 extern "C" {
 void UpdateUIPulse(int a);
 void gTextDraw(const char* text, GTextFont* font, f32 x, f32 y);
-extern s32 gScreenWidth;
-extern s32 gScreenHeight;
-extern s32 gLayoutWidth;  // screen width
-extern s32 gLayoutHeight;  // screen height
-extern f32 __float_epsilon[];  // FLT_EPSILON
+
+
 int ReadKey(void);  // key
 int IsKeyWaiting(void);
 }

@@ -3,6 +3,32 @@
 // locale.cpp: the language file, localized strings, and the number, time and unit formatters. Names are guesses.
 #include "game/common.h"
 
+struct Unit {
+    const char* name;   // offset 0x0
+    const char* sname;  // offset 0x4
+    f32 conv;           // offset 0x8
+    s32 precis;         // offset 0xC
+};
+
+struct UnitSystem {
+    Unit s_dist;    // offset 0x0
+    Unit l_dist;    // offset 0x10
+    Unit speed;     // offset 0x20
+    Unit liquid;    // offset 0x30
+    Unit eng;       // offset 0x40
+    Unit mass;      // offset 0x50
+    Unit ui;        // offset 0x60
+    bool metric;    // offset 0x70
+};
+
+struct CurUnits {
+    char sep;        // offset 0x0 (decimal separator)
+    u8 pad[7];
+    UnitSystem sys;  // offset 0x8
+};
+
+extern CurUnits& gCurrentUnits;
+
 #ifdef __cplusplus
 extern "C" {
 #endif

@@ -3,6 +3,7 @@
 // and scales, dumping the world model, and the stats columns other units register. Names are guesses
 // apart from the strings.
 // Talks to: lweight, roadopac, objplace, simpletga, ovlayout, dashhelper, file.
+#include "game/vidsetup.h"
 #include <stdio.h>
 #include "game/strcat.h"
 #include "game/common.h"
@@ -144,8 +145,6 @@ void FlushDashDrawing(void);
 void __register_global_object(void* obj, void* dtor, void* chain);
 }
 
-extern s32 gScreenWidth;  // screen width
-extern s32 gScreenHeight;  // screen height
 
 inline f32 Cooldown::Now(void) { return (f32)GetMilliseconds() / 1000.0f; }
 

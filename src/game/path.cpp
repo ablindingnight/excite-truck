@@ -16,7 +16,7 @@
 #include <math.h>
 
 extern "C" {
-extern f32 __float_epsilon[];
+
 }
 
 #include "game/quat.h"

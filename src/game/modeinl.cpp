@@ -31,14 +31,7 @@ public:
     virtual void vf10(void) = 0;
 };
 
-class IRaceListener {
-public:
-    virtual void vf08(void) = 0;
-    virtual void vf0C(void) = 0;
-    virtual void vf10(void) = 0;
-    virtual void vf14(void) = 0;
-    virtual void vf18(void) = 0;
-};
+#include "game/physlistener.h"
 
 // MWCC only: dead constructors whose vptr stores make this unit emit the two interface tables (retail strips them).
 // LongImpl/ShortImpl are placeholders with no defined virtuals, so a PC build would need their vtables; it gets the
@@ -47,11 +40,11 @@ public:
 class LongImpl : public IRaceListener {
 public:
     LongImpl(void);
-    virtual void vf08(void);
-    virtual void vf0C(void);
-    virtual void vf10(void);
-    virtual void vf14(void);
-    virtual void vf18(void);
+    virtual void a0(void);
+    virtual void a1(void);
+    virtual void a2(void);
+    virtual void a3(void);
+    virtual void a4(void);
 };
 
 class ShortImpl : public IHitListener {

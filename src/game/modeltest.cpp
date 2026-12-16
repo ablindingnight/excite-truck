@@ -16,8 +16,8 @@
 #include "game/keycode.h"
 
 extern "C" {
-extern s32 gScreenWidth;
-extern s32 gScreenHeight;
+
+
 }
 
 

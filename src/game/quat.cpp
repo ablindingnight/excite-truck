@@ -5,7 +5,6 @@
 
 #include <math.h>
 
-extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
 
 #include "game/quat.h"
 #include "game/mathutil.h"

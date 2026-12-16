@@ -167,9 +167,9 @@ void DrawBillboardQuad(u32 color, int i, f32 size, f32 x, f32 y, f32 z);
 void EndBillboards(void);
 }
 
-extern f32 __float_epsilon[];
-extern s32 gScreenWidth;
-extern s32 gScreenHeight;
+
+
+
 
 const char* gSnowQuadTexName = "snowquad.tex";
 const char* gSnowTexName = "snow.tex";

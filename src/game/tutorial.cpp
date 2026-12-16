@@ -3,6 +3,7 @@
 // pop-ups and results screen, and the save-slot progress through the tutorial events. Names are guesses
 // apart from the strings.
 // Talks to: amaster (race rules), stunts, physics, ovlayout, dashhelper, eve, ident.
+#include "game/carbody.h"
 #include "game/v2.h"
 #include <string.h>
 
@@ -178,11 +179,8 @@ void SetCarThrottle(TCar* car, f32 throttle);
 void SetCarSteering(TCar* car, f32 steer);
 void PlaceCarOnGround(TCar* placement, TVec2* pos, TVec2* dir);
 }
-extern s32 gCarBodyCount;  // car count
 
 extern TCar* gCarBodies[];  // race cars
-extern f32 gPhysicsTime;      // race clock
-extern f32 __float_epsilon[];    // FLT_EPSILON
 
 extern "C" {
 void QueuePopup(const char* title, const char* msg, void (*cb)(const char*, const char*), void* arg);

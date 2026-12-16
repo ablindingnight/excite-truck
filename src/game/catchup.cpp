@@ -7,7 +7,6 @@
 #include <math.h>
 
 
-extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
 
 struct Motion {
     f32 p1;  // offset 0x0

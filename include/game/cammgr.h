@@ -3,6 +3,8 @@
 // cammgr.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
+extern u8 gTvCamInCar;
+
 #ifdef __cplusplus
 class CarBody;
 extern "C" {

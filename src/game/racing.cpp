@@ -81,7 +81,7 @@ extern u8 gDriverWarningShown;
 }
 
 
-extern RaceInfo* gRaceInfo;
+
 extern const f32 kRaceStartLeadTime;
 
 #include "game/gameoverlay.h"

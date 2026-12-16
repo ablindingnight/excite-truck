@@ -1,6 +1,7 @@
 // Achievements viewer (0x80259148-0x8025C028): the trophy cabinet ("trophy", "cnt1".."cnt3",
 // "MenuDoAchievementsViewer: bad return value %d ...") with its camera orbit and trophy spin
 // helpers. Names are guesses apart from the strings.
+#include "game/uiobjs.h"
 #include <revolution/MTX/vec.h>
 #include "game/common.h"
 #include "game/texture.h"
@@ -35,24 +36,6 @@
 
 
 // Interface of UIObjectsImpl (uiobjs.cpp).
-class UIObjects {
-public:
-    virtual ~UIObjects(void);
-    virtual void AddImage(const char* name, const char* file, int frame);
-    virtual void AddFont(const char* name, const char* file);
-    virtual void AddSound(const char* name, const char* file, u8 loop);
-    virtual void s18(void);
-    virtual void s1C(void);
-    virtual void s20(void);
-    virtual void s24(void);
-    virtual void s28(void);
-    virtual void s2C(void);
-    virtual void s30(void);
-    virtual void s34(void);
-    virtual void PlaySound(const char* name);               // 0x38
-    virtual void StopSound(const char* name);               // 0x3C
-    virtual void SetSoundVolume(const char* name, f32 v);   // 0x40
-};
 
 
 
@@ -64,8 +47,8 @@ const char* AchievementsGetLevelModel(int cat, int level);
 #include "game/keycode.h"
 #include "game/joy.h"
 
-extern UIObjects* gAchievementViewObjects;
-extern "C" UIObjects* CreateUIObjects(void);
+extern UIObjectsImpl* gAchievementViewObjects;
+extern "C" UIObjectsImpl* CreateUIObjects(void);
 extern bool gAchViewShown;
 extern f32 gAchViewFade;
 
@@ -110,19 +93,9 @@ extern const MenuDesc gTrophyPopupMenu = {"ep_trophy.lyt", 0, 0, 0, 0};
 
 // Item type 0x13 draws one of these. The all-pure interface's vtable (0x28 zero bytes) and IMenuState's (0x60) are what
 // follow the vtables below in .data, the same pattern as IMenuState/MenuState. Class names here are reconstructed.
-class IMenuCustomView {
-public:
-    virtual ~IMenuCustomView(void) = 0;
-    virtual void Load(const char* name) = 0;  // 0x0C
-    virtual void Reset(void) = 0;             // 0x10
-    virtual void Update(int x, int y, int w, int h, f32 dt) = 0;  // 0x14, menucustomview.h signature
-    virtual void Unk18(void) = 0;
-    virtual void Draw(void) = 0;              // 0x1C
-    virtual int Unk20(void) = 0;
-    virtual void Unk24(void) = 0;
-};
+#include "game/imenucustomview.h"
 
-inline IMenuCustomView::~IMenuCustomView(void) {}
+
 
 // Defaults in widgets.cpp (Unk18, Unk20); the vtable with the pure slots left open is at 0x8033FBC0.
 class MenuCustomView : public IMenuCustomView {
@@ -139,7 +112,6 @@ public:
 void AchievementsQuery(AchQuery* q);
 int AchievementsGetLevel(int category, s32 value);
 int AchievementsGetLevelCount(int category);
-extern f32 __float_epsilon[];  // FLT_EPSILON
 extern "C" void StopSpecialUiAnime(const char* name);
 extern u8 gAchievementDemo;     // demo: show every category one step ahead
 extern f32 gTrophyAngle;     // trophy spin angle
@@ -763,7 +735,7 @@ inline void smooth_trophy_view_direction(Mat3* rot, ValVec3* out, const ValVec3*
 
 #include "game/viewport.h"
 
-UIObjects* gAchievementViewObjects;
+UIObjectsImpl* gAchievementViewObjects;
 f32 gTrophyAngle;
 extern const f32 kTrophyViewFov = DegToRad(15.0f);  // trophy view field of view
 bool gAchViewShown;

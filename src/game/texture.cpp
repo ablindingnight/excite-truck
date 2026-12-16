@@ -4,6 +4,7 @@
 // on-screen size, discarding the least useful ones a couple of frames later. Names are guesses apart
 // from the strings.
 // Talks to: drtex (hardware objects), res, gndtex; used by all drawing code.
+#include "game/drtex.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/res.h"
@@ -38,21 +39,6 @@ struct TTHeader {
 };
 
 // What the GX layer gets to build a texture object (0x34).
-struct GXTexDesc {
-    s32 format;   // offset 0x0
-    s32 mode;     // offset 0x4
-    s32 flags;    // offset 0x8
-    s32 zhint;    // offset 0xC
-    s32 wrapS;    // offset 0x10
-    s32 wrapT;    // offset 0x14
-    s32 mips;     // offset 0x18
-    u8 alpha_ref;     // offset 0x1C
-    s32 fmt;      // offset 0x20
-    s32 w;        // offset 0x24
-    s32 h;        // offset 0x28
-    struct TexImage* data;  // offset 0x2C (relocated TTHeader::data)
-    struct GXTex* user;     // offset 0x30
-};
 
 struct TexListEntry {
     s32 refs;         // offset 0x0
@@ -375,12 +361,12 @@ void InitializeTextureDescriptor(GXTexDesc* desc, const TTHeader* header, s32 mo
     desc->flags = header->mips & 1;
     desc->format = header->flags & 0x7F;
     desc->wrapT = header->wrapT;
-    desc->wrapS = header->wrapS;
+    desc->wrap = header->wrapS;
     desc->zhint = header->zhint;
     desc->mips = header->mips;
     desc->alpha_ref = header->alpha_ref;
     desc->mode = mode;
-    desc->fmt = header->fmt;
+    desc->lods = header->fmt;
     desc->w = header->w;
     desc->h = header->h;
     desc->data = (struct TexImage*)header->data;

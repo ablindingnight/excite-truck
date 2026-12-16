@@ -3,6 +3,7 @@
 // "tips:" messages give the subject; the names are guesses.
 // LoadingUpdate keeps it animating while the race starts.
 // Talks to: gtext, gart, uidraw, stats, grades, gameloop, locale.
+#include "game/vidsetup.h"
 #include "game/matrixutil.h"
 #include <string.h>
 
@@ -68,8 +69,6 @@ struct RaceGoals {
 class LocString;
 
 extern "C" {
-extern s32 gScreenWidth;  // screen width
-extern s32 gScreenHeight;  // screen height
 void DrawWrappedText(const char* text, GTextFont* font, u32 color, int align, int unk, f32 x, f32 y, f32 width,
                  f32 scale, f32 a, f32 b);
 int GetNamedCameraPose(const char* name, ValMatrix* frame, f32* fov);

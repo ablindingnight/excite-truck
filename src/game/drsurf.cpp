@@ -146,11 +146,11 @@ extern Mat3 gGxPositionMatrix[1];
 extern ValMatrix gGxModelMatrix;
 extern ValMatrix gGxCamera;
 extern V3 gGxCameraSide;
-extern TexState gGxTexState;
-extern BVec gBoneVectors[81];
+
+
 extern ValMatrix gBoneMatrices[22];
 extern u8 gGxResetCurrentMtx;
-extern u32 gGxRenderFlags;
+
 extern u32 gGxDirtyBits;
 extern u8 gGxLightingOn;
 extern u32 gGxTevColor2;

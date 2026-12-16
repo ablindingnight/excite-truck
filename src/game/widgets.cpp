@@ -2,6 +2,10 @@
 // multi-choice (Multi), list boxes, text input, art and 3D model views, MovieWidget (menu background movies,
 // "SW2Movie") - and their fade animations and notifications. Names are guesses apart from the strings.
 // Talks to: window, uiapi, uistyle, gtext, gart, image, gxcanvas, swfanim, movieinfo.
+#include "game/gxcolors.h"
+#include "game/menustate.h"
+#include "game/vidsetup.h"
+#include "game/locale.h"
 #include <string.h>
 #include <stddef.h>
 #include "game/common.h"
@@ -153,7 +157,7 @@ void ShowWindowGroup(void*,int,float);void HideWindowGroup(void*,int,float);
 
 
 extern "C" {
-extern int gLayoutWidth,gLayoutHeight;
+
 
 }
 
@@ -215,7 +219,7 @@ void UpdateChoiceWidgetText(Multi* self);
 extern "C" {
 void* UIGetArrowImage(int,int);
 
-extern const u32 gColorBlack;
+
 void FillCanvasRect(int,int,int,int,int);
 }
 
@@ -259,7 +263,7 @@ void UpdateListSelection(ListBox* self);
 
 
 extern "C" {
-extern const u32 gColorGray;
+
 
 }
 
@@ -282,19 +286,19 @@ static inline void ChoiceApplyOffsetNew(ValMatrix* pose,const Vec* input){Vec3 t
 }
 
 extern "C" {
-extern float __float_epsilon[];
+
 }
 static inline float ObservedArrowOffset(const float* stamp){float now=GetElapsedSeconds();float fraction=Ramp(0.3f+*stamp-now,0.0f,0.3f);return Lerp(0.0f,10.0f,fraction);}
 static inline u32 ObservedArrowColor(const float* stamp){float now=GetElapsedSeconds();float fraction=Ramp(now-*stamp,0.0f,0.15f);int alpha=(int)Lerp(255.0f,0.0f,fraction);return((u32)alpha<<24)|0x00ffffffu;}
 extern "C" {
 
-extern const u32 gColorDarkGray,gColorWhite;void DrawClippedImageV(ObservedClipPrefix*,void*,int,int,int,int);void DrawClippedImageH(ObservedClipPrefix*,void*,int,int,int,int);
+void DrawClippedImageV(ObservedClipPrefix*,void*,int,int,int,int);void DrawClippedImageH(ObservedClipPrefix*,void*,int,int,int,int);
 
 typedef UIContext CircularPoseTypedNew;
 
 
 
-extern "C" {u32 GetSelectionColor(BottomBar*,int);extern int gLayoutWidth,gLayoutHeight;}
+extern "C" {u32 GetSelectionColor(BottomBar*,int);}
 extern "C" {
 // Selection half widths use ordinary load-before-product locals.
 }
@@ -302,7 +306,7 @@ extern "C" {
 void RefreshNavSelection(UIWidget*);
 
 
-extern int gScreenWidth,gScreenHeight;
+
 int IsWidescreen();
 struct RollingRow;
 #include "game/uilists.h"
@@ -350,9 +354,8 @@ inline float ModelFitBoundsNew::RadiusNew() const {
 
 
 
-struct ProviderDrawMetrics {char unknown[0x70];float margin;};
 extern "C" {
-extern ProviderDrawMetrics* gCurrentUnits;extern float __float_epsilon[];
+
 int GetStyleMargin(int,int,int);float GetStyledTextWidth(int,const char*);int GetUIStyleFlags(int);
 }
 
@@ -377,7 +380,7 @@ extern "C" {
 
 void GetBindingText(char*,int,Binding*);void BlitCanvasToScreen(gxCanvas*,int,int);void UpdateMovie(void*);void RenderMovieInfo(void*,float,float,float,float);
 void UnlockSelectionPrefix(BottomBar*);
-void MarkParentWidgetDirty(WidgetFragment* self);
+void MarkParentWidgetDirty(MenuState* self);
 void MenuStateWatchValue(WidgetFragment* self,int key,void* value,int size);
 void LockSelectionPrefix(BottomBar* self);
 void UnlockSelectionPrefix(BottomBar* self);
@@ -626,7 +629,6 @@ void UpdateViewportDimensions(UIWidget* source, float opacity);
 
 typedef struct ImageFillPaintNew ImageFillPaintNew;typedef struct ImageFillPaintTableNew {void* prefix[30];int(*Width)(ImageFillPaintNew*);} ImageFillPaintTableNew;
 struct ImageFillPaintNew {ImageFillPaintTableNew* vtable;int left,top,right,bottom,kind;char gap18[0x22c];int mode;union {void* image;GTextFont* font;};int* watched;int index;unsigned int color;const char* text;char gap25c[0x20];float scale;unsigned char nativeSize;};
-typedef struct ImageFillGlobalNew {char gap0[0x70];float padding;} ImageFillGlobalNew;
 
 extern "C" {
 // Shared UIDraw declarations use one consistent source contract.
@@ -635,7 +637,7 @@ extern "C" {
 
 
 
-extern "C" {extern const u32 gColorDarkGray,gColorWhite;
+extern "C" {
 
 }
 
@@ -819,7 +821,7 @@ void ArtWidget::Slot28(void) {
         case 9:
             borderImage = this->image;
             if (borderImage != 0) {
-                borderWidth = ((ImageFillGlobalNew*)gCurrentUnits)->padding + (float) Slot78();
+                borderWidth = gCurrentUnits.sys.ui.conv + (float) Slot78();
                 borderX = x - (borderWidth / 2.0f);
                 x = borderX;
                 borderHeight = (float) (bottom - top);
@@ -1213,7 +1215,7 @@ void MutableMulti::Slot28(void) {
  if(provider->Modal())selected=provider->Selected();
  else{selected=0;if(focus&&token==*focus)selected=1;}
  float x=(0.0f),y=(0.0f);CalculateScreenPosition(&x,&y,left,top);
- float available=(float)Slot78()+gCurrentUnits->margin;
+ float available=(float)Slot78()+gCurrentUnits.sys.ui.conv;
 // Reconstructed unused int-to-float conversion work observed in the original.
 // MWCC retains integer conversion setup/stores; the original spelling and purpose are unknown.
  float unusedHeight=(float)(this->bottom-this->top);
@@ -1790,18 +1792,13 @@ void ScrollBar::Slot28(void) {
   }
 }
 // In these two, self is a MenuState (game/menustate.h), not a widget: its widget field sits at kind.
-void MarkParentWidgetDirty(WidgetFragment* self){UIWidget* parent=(UIWidget*)self->kind;if(parent)WidgetMarkDirty(parent);}
+void MarkParentWidgetDirty(MenuState* self){UIWidget* parent=(UIWidget*)self->widget;if(parent)WidgetMarkDirty(parent);}
 void MenuStateWatchValue(WidgetFragment* self,int key,void* value,int size){AddWidgetNotify((UIWidget*)self->kind,key,value,size);}
 int GetControlGroup(GroupSearchProxyNew* self){GroupSearchWordNew group=self->context->group;for(int index=0;index<32;index++){if(group==(1u<<index))return index;}GamePanic("UICustomControl::GetGroup can't find group for %x!",group);return 0;}
 }  // extern "C"
 
 // MenuState::Finish (loadscrn and the menu states call it as a member): ends the running menu with result r.
-// The full class is in game/menustate.h; widgets.cpp cannot include it (its own u32 typedef clashes with
-// common.h), so the member is declared here on its own. Same mangled name, same class.
-class MenuState {
-public:
-    void Finish(int result);
-};
+// Its shared class declaration is in game/menustate.h.
 
 void MenuState::Finish(int result) { SetWidgetWindowResult(result); }
 

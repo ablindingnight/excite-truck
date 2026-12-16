@@ -87,7 +87,6 @@ void LoadSurfaceTypes(void);
 void ResetSurfaceTypes(void);
 }
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 f32 gHeightMorphWeights[75];          // layer weights
 f32 gHeightMorphSpeeds[75];          // Layer-weight changes per second, used to calculate vertical terrain speed.

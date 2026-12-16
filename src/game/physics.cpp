@@ -5,6 +5,7 @@
 // FinishPhysicsInit, PhysicsAddMessage (the init stream world objects bind through), RestartPhysics and
 // PhysicsGetStatePacked, whose wait for the next tick paces the game in normal play.
 // Talks to: phystask, animobj (binding), world, recordmgr, physdriver, mixer.
+#include "game/phystask.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/csreplay.h"
@@ -91,14 +92,7 @@ struct Fader {
     u8 alpha;           // offset 0x14
 };
 
-class PhysListener {
-public:
-    virtual void Init(void);     // 0x8
-    virtual void Start(void);    // 0xC
-    virtual void Restart(void);  // 0x10
-    virtual void Pause(void);    // 0x14
-    virtual void End(void);      // 0x18
-};
+#include "game/physlistener.h"
 
 u8 gPhysicsActive;
 u8 gPhysicsPaused;
@@ -131,10 +125,10 @@ PendingCall gPendingControllerSwap;
 LocString gDnfText("High_Scores:DNF");
 u8 lbl_80430454[0x104];  // unreferenced bytes after the DNF string (symbols.txt had them inside gDnfText)
 Fader gPhysFader;
-PhysListener* gPhysicsListeners[8];
+IRaceListener* gPhysicsListeners[8];
 
 extern f32 lbl_8055A3A0;
-extern f32 gPhysicsTickAlpha;
+
 
 extern "C" {
 
@@ -600,23 +594,23 @@ void SetPhysFaderOpaque(void) {
     gPhysFader.state = 3;
 }
 
-void InitPhysListener(PhysListener* listener) { listener->Init(); }
+void InitPhysListener(IRaceListener* listener) { listener->a0(); }
 
-void StartPhysListener(PhysListener* listener) { listener->Start(); }
+void StartPhysListener(IRaceListener* listener) { listener->a1(); }
 
-void RestartPhysListener(PhysListener* listener) { listener->Restart(); }
+void RestartPhysListener(IRaceListener* listener) { listener->a2(); }
 
-void PausePhysicsListener(PhysListener* listener) { listener->Pause(); }
+void PausePhysicsListener(IRaceListener* listener) { listener->a3(); }
 
-void EndPhysListener(PhysListener* listener) { listener->End(); }
+void EndPhysListener(IRaceListener* listener) { listener->a4(); }
 
-void InvokePhysicsListeners(void (*fn)(PhysListener*)) {
+void InvokePhysicsListeners(void (*fn)(IRaceListener*)) {
     for (int i = 0; i < gPhysicsListenerCount; i++) {
         fn(gPhysicsListeners[i]);
     }
 }
 
-void RegisterPhysicsListener(PhysListener* listener) {
+void RegisterPhysicsListener(IRaceListener* listener) {
     int n = gPhysicsListenerCount;
     for (int i = 0; i < n; i++) {
         if (listener == gPhysicsListeners[i]) {
@@ -628,7 +622,7 @@ void RegisterPhysicsListener(PhysListener* listener) {
     gPhysicsListenerCount++;
 }
 
-void UnregisterPhysicsListener(PhysListener* listener) {
+void UnregisterPhysicsListener(IRaceListener* listener) {
     int n = gPhysicsListenerCount;
     for (int i = 0; i < n; i++) {
         if (listener == gPhysicsListeners[i]) {
@@ -650,8 +644,8 @@ void NotifyPhysicsPaused(void) { InvokePhysicsListeners(PausePhysicsListener); }
 
 void EndPhysListeners(void) { InvokePhysicsListeners(EndPhysListener); }
 
-void AddPhysicsListener(PhysListener* l) { RegisterPhysicsListener(l); }
+void AddPhysicsListener(IRaceListener* l) { RegisterPhysicsListener(l); }
 
-void RemovePhysicsListener(PhysListener* listener) { UnregisterPhysicsListener(listener); }
+void RemovePhysicsListener(IRaceListener* listener) { UnregisterPhysicsListener(listener); }
 
 }  // extern "C"

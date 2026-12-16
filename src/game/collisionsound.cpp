@@ -2,6 +2,7 @@
 // "CollisionSoundMan": picks and plays crash and scrape sounds from contacts, from pooled sound slots,
 // and registers replay message handlers so they replay too.
 // Talks to: sound, physreplay, deity, carbody.
+#include "game/physics.h"
 #include <revolution/MTX/vec.h>
 #include <string.h>
 #include "game/common.h"
@@ -13,7 +14,7 @@
 #include "game/mathutil.h"
 
 // The rigid body (rigid.cpp), declared as far as the contact velocity needs.
-class RigidBody {public:void VelAt(RVec3* out,const RVec3* at);};
+#include "game/rigid.h"
 
 void* operator new(size_t, const char*);
 struct OwnedSound { virtual ~OwnedSound(); };
@@ -77,7 +78,7 @@ extern "C" {
 extern const SoundInfo gCollisionSoundInfo[13];
 extern const KeyInfo gCollisionKeyInfo[43];
 
-extern float gPhysicsTime;extern int gPhysicsFrame;
+
 extern "C++" void* operator new[](unsigned long size, const char* tag);
 extern "C++" void operator delete[](void* p);
 extern "C++" void operator delete(void* p);

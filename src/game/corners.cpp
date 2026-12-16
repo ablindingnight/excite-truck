@@ -2,6 +2,7 @@
 // the ground with spring/friction impulses, allocated from a pooled free store. Names are
 // guesses apart from the messages.
 // Allocation tag "corner-alloc". Talks to: rigid, ground, sphcoll.
+#include "game/physics.h"
 #include "game/common.h"
 #include "game/log.h"
 #include "game/vecmul.h"
@@ -22,8 +23,6 @@ int QueryGroundAt(s16* hint, RVec3* hit, RVec3* n, u32* flags, f32 x, f32 z);  /
 f32 CalculateContactImpulse(const RVec3* pos, const RVec3* vel, const RMat33* invI, const RVec3* at, const RVec3* n, f32 mass, f32 e);  // contact impulse
 }
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
-extern s32 gPhysicsFrame;    // frame counter
 
 
 

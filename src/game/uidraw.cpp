@@ -45,11 +45,6 @@ void ResetUiAnime(void);
 
 int UseNarrowScreenMargins(void);
 int IsLetterbox(void);
-extern s32 gScreenWidth;  // screen width
-extern s32 gScreenHeight;  // screen height
-extern s32 gLayoutWidth;  // layout width
-extern s32 gLayoutHeight;  // layout height
-extern f32 gWidescreenScale;  // aspect
 }
 
 s32 lbl_8055F024;

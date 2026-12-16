@@ -1,0 +1,23 @@
+#ifndef GAME_ANIMPOINT_H
+#define GAME_ANIMPOINT_H
+#include "game/animobj.h"
+
+struct PointSlot {
+    ValMatrix frame;    // offset 0x0
+    s16 flags;      // offset 0x30
+    s32 sprite;     // offset 0x34
+    s32 size;       // offset 0x38
+    u32 color;      // offset 0x3C
+};
+
+class AnimPoint : public AnimObj {
+public:
+    AnimPoint(const char* msg);
+    virtual ~AnimPoint(void);
+    virtual void Draw(void);
+    virtual void Set(const AnimSlot* s);
+
+    PointSlot point;  // offset 0x3C
+};
+
+#endif

@@ -3,6 +3,7 @@
 // thresholds in stunts.val / stuntdef.val, award points and drive the HUD's stunt pop-up. Names are guesses
 // apart from the strings.
 // Talks to: amaster and betarace (scoring), awards, tutorial, sound, locale.
+#include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/ground.h"
@@ -62,7 +63,6 @@ int TutorialAllowsStunts(void);
 
 void AchievementsAdd(int category, s32 value);
 
-extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
 #define NearZero(x) ((f32)__fabs(x) <= __float_epsilon[0])
 // SpinTracker::Rate tests its angle through the float abs inline FAbs (mathutil.h; the call copy gives fabs its own register);
 // the other trackers use the macro above. Exact original spelling unknown.
@@ -103,27 +103,7 @@ static FixedSimpleArray<StuntWatcher*, 8> gStuntWatchers;
 
 
 // One car's stunt meter (betarace's Meter): the tracker array below and every tracker implement it.
-class Meter {
-public:
-    Meter(void) {}
-    virtual ~Meter(void) {}                       // 0x08
-    virtual void Init(void) = 0;                  // 0x0C
-    virtual void Reset(void) {}                   // 0x10
-    virtual f32 Rate(const RaceCarRec* rc) = 0;         // 0x14
-    virtual void Dump(void) = 0;                  // 0x18
-    virtual void SetActive(u8 on) {}              // 0x1C
-    virtual void Hit(f32 mag, int other) {}       // 0x20
-    virtual void Bump(const RaceCarRec* rc, int kind, void* other) {}  // 0x24
-    virtual void Stop(const RaceCarRec* rc) {}          // 0x28
-    virtual void Award(f32 v, RaceCarRec* rc, int kind) {}  // 0x2C
-    virtual void Start(const RaceCarRec* rc) {}         // 0x30
-    virtual void Land(const RaceCarRec* rc) {}          // 0x34
-    virtual s32 Total(void) const { return 0; }         // 0x38
-    virtual void Crash(const RaceCarRec* rc) = 0;       // 0x3C
-    virtual int Pending(f32* out) const { return 0; }   // 0x40
-    virtual int Count(void) const { return 0; }         // 0x44
-    virtual void Fill(StuntFactory* l) const = 0;          // 0x48
-};
+#include "game/stunts.h"
 
 struct Rank {
     Rank(void) { memset(this, 0, 4); }
@@ -706,7 +686,6 @@ struct CloseCallSlot {
     u8 done;      // offset 0x8
 };
 
-extern f32 gPhysicsTime;  // race clock
 extern f32 gCloseCallSpeed;  // close-call speed
 
 // Near misses with other cars ("close call", "turbo close call" while boosting).

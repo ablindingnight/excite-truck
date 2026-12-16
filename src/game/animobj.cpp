@@ -26,49 +26,11 @@ extern u8 gAnimPointColorTexBuffer[];
 
 #include "game/animslot.h"
 
-struct PointSlot {
-    ValMatrix frame;    // offset 0x0
-    s16 flags;      // offset 0x30
-    s32 sprite;     // offset 0x34
-    s32 size;       // offset 0x38
-    u32 color;      // offset 0x3C
-};
 
 // The world object base (world.cpp); its empty Update/PostDraw live there.
-class WObj {
-public:
-    virtual ~WObj(void) {}
-    virtual void Update(void);    // 0xC
-    virtual void Draw(void) = 0;  // 0x10
-    virtual void PostDraw(void);  // 0x14
-};
+#include "game/animobj.h"
 
-// An animated object's frame: a pose that starts as the identity. Retail writes the identity twice (rot.x.x is
-// stored before and again after), so the member has a constructor of its own. Name unproven.
-struct AnimFrame : ValMatrix {
-    AnimFrame(void) { Identity(); }
-    AnimFrame& operator=(const ValMatrix& m) {
-        ValMatrix::operator=(m);
-        return *this;
-    }
-};
 
-class AnimObj : public WObj {
-public:
-    AnimObj(void);
-    virtual ~AnimObj(void) {}
-    virtual void Draw(void) = 0;
-    virtual f32 Depth(void);
-    virtual void DrawShadow(void);
-    virtual void Set(const AnimSlot* s);
-    void Bind(const char* msg);
-    void Update(u8* data);
-    s16 Flags(void);
-
-    AnimFrame frame;  // offset 0x4
-    s32 offset;   // offset 0x34
-    s16 flags;    // offset 0x38
-};
 
 class AnimModel : public AnimObj {
 public:
@@ -79,15 +41,7 @@ public:
     s32 model;    // offset 0x3C
 };
 
-class AnimPoint : public AnimObj {
-public:
-    AnimPoint(const char* msg);
-    virtual ~AnimPoint(void);
-    virtual void Draw(void);
-    virtual void Set(const AnimSlot* s);
-
-    PointSlot point;  // offset 0x3C
-};
+#include "game/animpoint.h"
 
 AnimObj::AnimObj(void) {
     frame.Identity();

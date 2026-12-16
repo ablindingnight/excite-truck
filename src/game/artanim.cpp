@@ -5,6 +5,7 @@
 // between them and draws the element; the loader defines the element/key layouts.
 // ArtAnimManager is the per-screen player list.
 // Talks to: valtable, model, gtext/uitext; used by awards, crushmaster and other HUD and menu code.
+#include "game/physics.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -46,14 +47,10 @@ public:
 };
 
 // A name -> value mapping table entry, terminated by id 0.
-struct ArtMap {
-    s32 id;            // offset 0x0
-    const char* name;  // offset 0x4
-    s32 value;         // offset 0x8
-};
+#include "game/valuebinding.h"
 
 // The shared end entry of a name -> value table (id 0); the game modes copy it as their tables' last row.
-extern const ArtMap gBindingEnd = {0, 0, 0};
+extern const ValueBinding gBindingEnd = {0, 0, 0};
 
 struct ArtJustify {
     const char* name;  // offset 0x0
@@ -138,7 +135,6 @@ struct ArtList : DynamicSimpleArray<ArtAnimEntry> {
 #include "game/ease.h"
 #include "game/round.h"
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 extern "C" {
 // PROVISIONAL-GTEXT-CROSSCLASS-SOURCE-ORDER: actual callee whole-equal; original relative class order unproven.
@@ -148,7 +144,6 @@ void DrawUITextF(int x, int y, u32 color, const char* fmt, ...);
 }
 
 
-extern f32 gPhysicsTime;  // race clock
 
 // Copies at most n - 1 characters and always terminates.
 
@@ -161,12 +156,12 @@ ArtAnim* gArtAnims[64];
 
 extern "C" {
 
-ArtMap* FindArtMapEntry(ArtMap* tab, const char* name, int id) {
+ValueBinding* FindArtMapEntry(ValueBinding* tab, const char* name, int id) {
     if (!tab) {
         return 0;
     }
-    for (; tab->id; tab++) {
-        if (tab->id == id && !strcmp(tab->name, name)) {
+    for (; tab->type; tab++) {
+        if (tab->type == id && !strcmp(tab->name, name)) {
             return tab;
         }
     }
@@ -279,7 +274,7 @@ static inline void AxisQuat(Quat* q, const ValVec3& axis) {
 
 #include "game/getenum.h"
 
-ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
+ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
     ValueNode* elems[64];
     ValueNode* paths[64];
     ValueNode* frames[128];
@@ -315,9 +310,9 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
         if (!strcmp(type, "model")) {
             e->type = 2;
             const char* model = node->GetValue("model");
-            ArtMap* m = FindArtMapEntry(map, model, 4);
+            ValueBinding* m = FindArtMapEntry(map, model, 4);
             if (m) {
-                model = (const char*)m->value;
+                model = (const char*)m->ptr;
             }
             e->modelHandle = mrModelLoad(model, 0, 0);
             e->model.scale = node->GetFloat("scale", 1.0f);
@@ -335,13 +330,13 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
             const char* group_mapping = node->GetString("group_mapping", 0);
             if (group_mapping) {
                 if ((m = FindArtMapEntry(map, group_mapping, 3)) != 0) {
-                    e->dst = (s32*)m->value;
+                    e->dst = (s32*)m->ptr;
                 }
                 if ((m = FindArtMapEntry(map, group_mapping, 5)) != 0) {
-                    e->xform = (ArtXform*)m->value;
+                    e->xform = (ArtXform*)m->ptr;
                 }
                 if ((m = FindArtMapEntry(map, group_mapping, 2)) != 0) {
-                    e->model.mapped = (s32*)m->value;
+                    e->model.mapped = (s32*)m->ptr;
                 } else {
                     DebugPrint("artanim: unmapped integer %s", group_mapping);
                 }
@@ -359,15 +354,15 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
             e->text.justify = ParseJustifyFlags(node->GetString("justify", "center_middle"));
             e->text.text = node->GetValue("text");
             if (e->text.text[0] == '#') {
-                ArtMap* m;
+                ValueBinding* m;
                 if ((m = FindArtMapEntry(map, e->text.text + 1, 3)) != 0) {
-                    e->dst = (s32*)m->value;
+                    e->dst = (s32*)m->ptr;
                 }
                 if ((m = FindArtMapEntry(map, e->text.text + 1, 5)) != 0) {
-                    e->xform = (ArtXform*)m->value;
+                    e->xform = (ArtXform*)m->ptr;
                 }
                 if ((m = FindArtMapEntry(map, e->text.text + 1, 1)) != 0) {
-                    e->text.text = (const char*)m->value;
+                    e->text.text = (const char*)m->ptr;
                 } else {
                     DebugPrint("artanim: unmapped string %s", e->text.text + 1);
                 }
@@ -698,7 +693,7 @@ ArtAnimManager::~ArtAnimManager(void) {
 }
 
 int ArtAnimManager::Add(const char* name, int map) {
-    ArtAnim* anim = LoadArtAnim(name, (ArtMap*)map);
+    ArtAnim* anim = LoadArtAnim(name, (ValueBinding*)map);
     if (anim) {
         ArtAnimEntry* item = list->Add();
         SafeStrCopy(item->name, name, 100);

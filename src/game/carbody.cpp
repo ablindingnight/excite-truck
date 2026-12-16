@@ -6,6 +6,7 @@
 // mass lists and the rigid-body integrator, then applies drag, boost and air control; the player's truck
 // (type tag PCAR) gets its own steering response and speed limiting.
 // Talks to: rigid, masslist, unk_801BD620 (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
+#include "game/physics.h"
 #include "game/rigid.h"
 #include "game/common.h"
 #include "game/stuntpart.h"
@@ -232,10 +233,10 @@ static LandingTune landingTune;  // 0x80434908
 static DriveTune driveTune;      // 0x80434930
 static HeatTune heatTune;        // 0x80434950
 extern u8 gHeatMode;
-extern f32 gPhysicsTime;
+
 extern F32Pair gTurboTimes;
 extern CarGear* gCarGears;
-extern s32 gCarBodyCount;
+
 extern s32 lbl_8055E4D4;
 f32 lbl_8055A3A0 = 1.0f;  // physics writes it
 f32 gOffroadSpeedFactor = 0.9f;  // offroad speed factor
@@ -244,7 +245,6 @@ u8 gEnableStalling = 1;      // enable stalling
 f32 gCarGlideLiftGain = 1.5f;
 u8 gEnableAirSpin = 1;
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 static inline int Positive(f32 x) { return x > __float_epsilon[0]; }
 
@@ -1105,7 +1105,6 @@ SurfType* GetSurfType(int i);
 int GetGroundSurfaceType(const f32* p);
 int IsPositionOffRoad(const RVec3* p);
 void UpdateHingedParts(CarBody* car);
-extern CarElem* gCarElems;  // carelem.cpp: one per car
 }
 
 static inline void TAddS(f32* f, const ValVec3* dir, f32 k) {
@@ -1147,7 +1146,7 @@ void AwardBetaCar(s32 id, int kind, f32 v);
 int HasCarReachedJumpAirTime(CarBody* car);
 int IsCarInBoostArea(s32 id);
 f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z);  // heightfld; retail passes p + 0x6C first
-extern s32 gPhysicsFrame;
+
 int GetBetaMeterTotal(s32 id);
 f32 GetCarRumbleLevel(s32 id);
 void SetCarRumbleLevel(s32 car_index, f32 rumble);
@@ -2491,8 +2490,6 @@ void CarBody::PostUpdate(void) {
 extern "C" {
 
 
-extern f32 gPhysicsTickAlpha;  // render interpolation factor between the last two physics steps
-extern s32 gPhysicsFrame;  // frame counter
 void UpdateCarDamageModel(CarBody* body, CarDrawState* draw_state);
 void FillCarFlappingParts(CarBody* car, CarDrawState* draw_state);
 
@@ -2896,10 +2893,7 @@ void StartCarTurbo(CarBody* car) {
 
 void StartCarSpinout(CarBody* car) { car->spinout_time_left = 4.0f; }
 
-}  // extern "C"
-
-
-extern CarElem* gCarElems;  // carelem.cpp: one per car
+}  //   // carelem.cpp: one per car
 
 extern "C" {
 void RestoreDamageState(CarBody* car, const CarState* q);

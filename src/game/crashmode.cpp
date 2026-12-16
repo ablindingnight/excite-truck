@@ -4,6 +4,7 @@
 // the shake prompt and the white-out flash with crashlyt.val. Names are guesses apart from the
 // strings.
 // Talks to: betarace and amaster (race rules), tutorial, sound, ovlayout, locale.
+#include "game/vidsetup.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/replay.h"
@@ -29,7 +30,7 @@
 #include "game/nearzero.h"
 #include "game/mathutil.h"
 #include "game/layoutart.h"
-#include "game/artelemcopy.h"
+#include "game/artelem.h"
 #include "game/raceopts.h"
 #include "game/gart.h"
 #include <revolution/MTX/vec.h>
@@ -48,9 +49,6 @@ GameUI* GetGameMode(void);
 void RegisterUpdatable(class Updatable* u);  // register
 void DecrementUpdatableCount(class Updatable* u);  // unregister
 extern RaceCarRec* gCarBodies[8];
-extern s32 gCarBodyCount;  // number of cars
-extern f32 gPhysicsTime;  // race time
-extern s32 gScreenWidth;  // screen width
 }
 
 void* operator new(size_t size, const char* tag);

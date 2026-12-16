@@ -68,20 +68,7 @@ struct AICarInfo {
 #include "game/cartypes.h"
 
 // Defined in aicar.cpp (its key function ~AIDriver and the table live there); same overrides declared here.
-class AIDriver : public IDriver {
-public:
-    AIDriver(void);
-    virtual ~AIDriver(void);
-    virtual void Init(void* car, void* q);
-    virtual u32 Flags(void);
-    virtual void Connect(void);
-    virtual void Stop(void);
-    virtual void Reset(void);
-    virtual void OnHit(const RVec3* dir, RVec3* b, int kind, u8* other);
-    virtual void OnImpulse(const RVec3* pt, RVec3* imp, int a, u8* other);
-    virtual void OnPlaced(void);
-    u8 pad[0x308];
-};
+#include "game/aicar.h"
 
 class NullDriver : public IDriver {
 public:
@@ -112,7 +99,7 @@ public:
 extern const f32 lbl_80560108;
 extern const f32 kGridRowStartDelay;
 extern Proxer* gProxer;  // AI system
-extern u32 gPhysicsFrame;
+
 
 f32 gGreenFlagLon;  // green flag distance
 f32 gAiRttGreenFlagLon;  // green flag distance (reverse)

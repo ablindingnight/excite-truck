@@ -2,6 +2,7 @@
 // cam/radius/group/event/fov/shakey/rumble fields, camera region lookup ("find_best_region"),
 // pit-mode checks and the angle/range helpers. Names are guesses apart from the strings.
 // Also the TV camera views. Talks to: cammgr, camstate, namedcam, idealline, ground, res.
+#include "game/cammgr.h"
 #include "game/valmatrix_mul.h"
 #include "game/matrixutil.h"
 #include <stdio.h>
@@ -479,7 +480,7 @@ f32 GetTvCameraFov(TvCamera* tv) {
 #include "game/ease.h"
 extern "C" {
 void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam);
-extern u8 gTvCamInCar;
+
 int SnapToGroundWithHint(s16* h, f32* pos);
 void UpdateCameraRumble(u8* rumble, int a, f32* frame, u8* tv, CarBody* car);
 void UpdateTracksideCamera(CamRec* p, const f32* w, const f32* eye, f32 fov);
@@ -921,7 +922,6 @@ extern "C" {
 int IsBetweenInclusive(f32 x, f32 a, f32 b);
 void GetLinePointAt(LineFollower* src, f32* out, f32 at);
 void LogCamLongitude(const char* name, LineFollower* src, f32 x);
-extern f32 __float_epsilon[];  // epsilon
 }
 
 // Works out this region's heading windows on `line`: where the sphere's circle crosses the line
@@ -1266,7 +1266,7 @@ int CameraModeToCycleIndex(int x) {
     }
 }
 
-extern u8 gTvCamInCar;
+
 
 // HUD/feature flags for the camera used in `mode`.
 u32 GetCameraModeFlags(int mode) {

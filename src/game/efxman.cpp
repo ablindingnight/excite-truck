@@ -176,7 +176,6 @@ void FreeTrackEffectTables(void);
 
 void* operator new[](size_t size, const char* name);
 
-extern f32 __float_epsilon[];    // FLT_EPSILON
 
 
 u8 gEfxSecondaryPassEnabled;

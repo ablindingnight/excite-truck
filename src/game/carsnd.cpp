@@ -2,6 +2,7 @@
 // CC0; file src/auto/text_8020DE74_.c), where its functions match exactly.
 // CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
 // before the PC port. Tricks are tagged MATCHING-AID.
+#include "game/physics.h"
 #include <string.h>
 #include "types.h"
 #include "game/common.h"
@@ -198,8 +199,8 @@ CarSound::~CarSound() {
 
 typedef ValVec3 HudVec;
 
-extern float __float_epsilon[];
-extern float gPhysicsTime;
+
+
 extern "C" int IsChalListOpen(void);
 extern "C" void SetRaceMusicFadeTarget(float);
 extern "C" long HasTrackMusic(void);

@@ -29,4 +29,6 @@ struct RaceInfo {
     CarParams* stats;     // offset 0x30
 };
 
+extern RaceInfo* gRaceInfo;
+
 #endif

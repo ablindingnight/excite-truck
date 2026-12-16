@@ -3,6 +3,7 @@
 // typed; a few raw offsets remain. Names are guesses apart from the strings.
 // Also dents and crashes a car.
 // Talks to: carbody, rigid and joint (physics of loose parts), carstate, random.
+#include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/joint.h"
@@ -328,7 +329,6 @@ void UpdateHingedParts(CarBody* car) {
 }
 
 
-extern f32 gPhysicsTickAlpha;    // tick alpha
 
 // Fills the model's damage pose: eases the wheel offsets toward their targets, bends the body points by the
 // lean/twist (when the deformation is on), hides the parts that are gone and lists the flying ones with their
@@ -530,7 +530,7 @@ extern "C" {
 GameMode* GetGameMode(void);
 void TutorialEvent(int a, int car, int b);
 void InitCrashState(int car);
-extern f32 gPhysicsTime;
+
 
 void CrashCar(CarBody* car) {
     static_cast<GameUI*>(GetGameMode())->OnCarCrash((RaceCarRec*)car);  // reset the car, through the mode interface (retail emits no GameMode inline here)

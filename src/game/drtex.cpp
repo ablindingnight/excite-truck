@@ -4,6 +4,9 @@
 // textures to TEXMAP0/1 (base), 2/4 (envmap) and 3 (lightmap), render-target copies, and texel
 // peek/poke. Names are guesses apart from the strings.
 // Talks to: gx, texture (caller), drsurf.
+#include "game/drtex.h"
+#include "game/texstate.h"
+#include "game/gx.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/mem.h"
@@ -36,44 +39,14 @@ void UpdateGxDrawState(void);
 void ResetVertexFormatState(void);
 }
 
-// Unit-local (port ODR: other units define a different TexImage).
-namespace {
-struct TexImage {
-    u32* pal;    // offset 0x0
-    u8* tex;     // offset 0x4
-    u8* alpha;   // offset 0x8
-};
-}  // namespace
 
 // What texture.cpp hands over (0x34).
-struct GXTexDesc {
-    u32 format;      // offset 0x0
-    u32 mode;        // offset 0x4
-    u32 flags;       // offset 0x8
-    u32 zhint;       // offset 0xC
-    u32 wrap;        // offset 0x10
-    u32 wrapT;       // offset 0x14
-    u32 mips;        // offset 0x18
-    u8 alpha_ref;        // offset 0x1C
-    s32 lods;        // offset 0x20
-    s32 w;           // offset 0x24
-    s32 h;           // offset 0x28
-    TexImage* data;  // offset 0x2C
-    struct GXTex* user;  // offset 0x30
-};
 
-struct TexBind {
-    u8 pad[8];
-    u8 base2;   // offset 0x8
-    u8 pad9[2];
-    u8 env2;    // offset 0xB
-};
 
-extern u32 gGxRenderFlags;  // render flags
-extern u8 gGxAlphaRef;
+
 extern u32 gLastFinishedFrame;  // frame
-extern u32 gGxFrame;
-extern TexBind gGxTexState;
+
+
 
 GXTex* gBoundBaseTex;  // bound base texture
 GXTex* gBoundEnvMap;  // bound envmap
@@ -582,7 +555,7 @@ void LoadEnvironmentMapTexture(GXTex* t) {
     if (t->hasAlpha) {
         GXLoadTexObj((const GXTexObj*)&t->obj2, (GXTexMapID)4);
     }
-    gGxTexState.env2 = t->hasAlpha;
+    gGxTexState.bB = t->hasAlpha;
 }
 
 void drReloadEnvMap(void) { LoadEnvironmentMapTexture(gBoundEnvMap); }

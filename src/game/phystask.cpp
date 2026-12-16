@@ -6,6 +6,7 @@
 // Types include PCAR, ACAR, TRLR, STAT, BALL and OBST. UpdatePhysicsTick is the tick; PackPhysicsState
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
+#include "game/carelem.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/vecmul.h"
@@ -216,13 +217,10 @@ void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
 extern s32 gPhysicsPauseRequest;
-extern s32 gPhysicsFrame;  // frame
-extern f32 gPhysicsTime;  // time
 extern s32 gPhysMessageSize;
 extern u8 gPhysicsPaused;
 extern s32 gExternalImpulseCount;
-extern s32 gCarElemCount;
-extern f32 __float_epsilon[];  // FLT_EPSILON
+
 
 struct PhobMsg {
     u32 type;  // offset 0x0
@@ -277,12 +275,7 @@ struct PhobType {
 class CenterLine;
 
 // The utility line follower (idealline.cpp, 0x68).
-class IdealFollower {
-public:
-    IdealFollower(int withTimes, CenterLine* line);
-    virtual ~IdealFollower(void);
-    u8 pad4[0x64];
-};
+#include "game/idealline.h"
 
 #include "game/netcar.h"
 
@@ -291,12 +284,7 @@ public:
 struct BodyDesc;
 
 // A rigid body whose shape can be mutated at run time (mutphob.cpp).
-class MutPhob : public RigidBody {
-public:
-    MutPhob(void) {}
-    virtual ~MutPhob(void);
-    u8 pad1EC[0x29C - 0x1EC];  // MutPhob's own fields (mutphob.cpp)
-};
+#include "game/mutphob.h"
 
 IdealFollower* gUtilCenterLine;
 s32 gRandomSeeds4[2];

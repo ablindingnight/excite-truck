@@ -15,4 +15,6 @@ struct TexState {
     u8 ind;     // offset 0xD
 };
 
+extern TexState gGxTexState;
+
 #endif

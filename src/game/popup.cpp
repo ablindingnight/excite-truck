@@ -4,6 +4,7 @@
 // music ducked while one is up and an instruction sound per press. Names are guesses apart from the
 // strings.
 // Talks to: ovlayout, dashhelper, options, mixer, sound, tutorial.
+#include "game/vidsetup.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/layoutart.h"
@@ -67,7 +68,6 @@ void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, con
 void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
 void PlayDashSounds(void);
 void FlushDashDrawing(void);
-extern s32 gScreenWidth;  // screen width
 void fn_801DE88C(int id);
 void DrawBuiltinPopup(int id);
 void DismissPopup(void);

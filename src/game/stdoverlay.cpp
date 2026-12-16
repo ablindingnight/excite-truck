@@ -2,6 +2,7 @@
 // warning, grade, lap title, continue prompt and out-of-time text, drawn from the betalyt/betares/laptitle
 // layout sets. Class and function names are guesses.
 // Talks to: ovlayout, gradesched, locale, sound, phystask; used by the race modes.
+#include "game/physics.h"
 #include <math.h>
 #include "game/common.h"
 #include "game/grades.h"
@@ -47,9 +48,7 @@ void DrawBlendedColoredTextElement(TextElem* orig, TextElem* item, const char* f
 }
 
 
-extern s32 gPhysicsFrame;  // frame counter
-extern f32 gPhysicsTime;  // current time
-extern f32 __float_epsilon[];
+
 
 
 // Interval timer on the race clock; its inline methods are shared with zone and crushmaster.

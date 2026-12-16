@@ -35,7 +35,6 @@ void UnloadLapModels(void);
 void UpdateAndDrawLapBanner(void);
 }
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 
 static inline void SFCorner(V2* q, V2* o, const V2* a, const V2* b, f32 s, f32 t) {

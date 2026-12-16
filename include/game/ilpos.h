@@ -33,4 +33,9 @@ struct ILPos {
     s32 mode;         // offset 0x8
 };
 
+// Plain return storage used by the PC ABI shims in cammgr and xlobj.
+struct PortILPos12 {
+    u32 w[3];
+};
+
 #endif

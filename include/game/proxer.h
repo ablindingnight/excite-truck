@@ -71,4 +71,7 @@ public:
     f32 lapLen;   // offset 0x14
 };
 
+class Proxer;
+extern Proxer* gProxerPtr;
+
 #endif

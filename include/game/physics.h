@@ -3,6 +3,10 @@
 // physics.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
+extern f32 gPhysicsTime;
+
+extern s32 gPhysicsFrame;
+
 #ifdef __cplusplus
 extern "C" {
 #endif

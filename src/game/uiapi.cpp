@@ -5,6 +5,8 @@
 // (github.com/orangedude27/excite-truck, CC0), where its functions match exactly.
 // CLEANUP: raw offsets and placeholder classes from an automated decompiler; replace with real types
 // (Window, Widget, MenuState) before the PC port. Tricks are tagged MATCHING-AID.
+#include "game/gxcolors.h"
+#include "game/vidsetup.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -85,7 +87,7 @@ public:
 };
 
 
-extern "C" void MarkParentWidgetDirty(void*);
+
 extern "C" void* GetUIArrowImage(int, int);
 s32 StartsWithDollar(u8* text);
 // Name of the last layout UIBegin saw (first .data object of the unit).
@@ -526,7 +528,6 @@ struct UIWidgetView {
     void* style;        // 0x240
 };
 
-extern "C" f32 __float_epsilon[];  // FLT_EPSILON
 extern "C" StringList* gGenericList;
 extern "C" StringList* gGenericMenuList;
 extern "C" void *gUIWidgetGroup;
@@ -566,7 +567,7 @@ public:
 
 // Handler state a "Custom" widget reports its rectangle to: x, y, w, h, with the associated widget.
 // Its Unk24 fills that rectangle on the canvas in the custom-widget colour.
-extern "C" const u32 gColorGray;
+
 extern "C" void FillCanvasRect(s32 x0, s32 y0, s32 x1, s32 y1, s32 a);
 class UICustomHandler : public MenuState {
 public:
@@ -1142,8 +1143,8 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* desc, void* styles) {
 extern "C" void ActivateNamedCamera(const char*, int);
 extern "C" Window* CreateWidgetWindow(const char*, int, int, int, int, int);
 extern "C" const char* gLastMappedLayoutName;
-extern "C" int gScreenWidth;
-extern "C" int gScreenHeight;
+
+
 
 // Builds a window from a mapping: layout widgets, the optional back layout, hot keys and mapped functions.
 extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int y, int flags, int widgetWindow) {

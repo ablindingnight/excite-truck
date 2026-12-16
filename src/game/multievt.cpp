@@ -4,6 +4,7 @@
 // The pickers and pages are real classes (names unproven): their vtables, the inline members emitted after
 // ChooseMultiplayerEvent and at the end of the unit, and the two this-adjust thunk pairs (0x8024BDDC..) are the compiler's.
 // Talks to: eve, race, options, eventpath, mroll, gart.
+#include "game/multievt.h"
 #include "game/pathevent.h"
 #include "game/common.h"
 #include "game/controls.h"
@@ -362,7 +363,7 @@ inline CourseTex::CourseTex(const PathEventList* unlocks) : DynoTex(unlocks->cou
     }
 }
 
-extern u8 gUseSoloRace;
+
 
 extern "C" {
 void SortArray(void* base, int n, int size, int (*cmp)(u8*, u8*));

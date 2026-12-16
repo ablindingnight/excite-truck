@@ -5,6 +5,7 @@
 // AppMain picks the run mode from command-line switches (GX test, model viewer, "PA" playlist, direct
 // to track, or the normal RunFrontEnd menus).
 // Talks to nearly every subsystem; notably cmdline, mmain, gamedo, eve, driver, achieve, mcdialog.
+#include "game/dbgflag.h"
 #include <types.h>
 #include <string.h>
 #include <stdio.h>
@@ -116,7 +117,7 @@ void GameDoEve(int eve, int track);
 }
 
 
-extern u32 gGameFlags;
+
 extern u8 gInterludeOption;
 
 

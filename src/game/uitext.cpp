@@ -1,6 +1,7 @@
 // UI text overlay (0x8023875C-0x80238BF4): screen-space text and rectangles in pixel coordinates,
 // drawn through the SWF text path when available, else with the uifnt bitmap font. Names are guesses.
 // Talks to: gtext, mrender, res, uidraw.
+#include "game/vidsetup.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
@@ -21,9 +22,7 @@ void QueueText(const char* text, u32 color, int flags, int unk, f32 x, f32 y, f3
 void RenderTextWithOutline(void);
 }
 
-extern s32 gScreenWidth;  // screen width
-extern s32 gScreenHeight;  // screen height
-extern f32 gProjectionScale;
+
 
 GTextFont* gUiFont;  // font
 u8 gUITextDrawing;

@@ -4,6 +4,8 @@
 // coins. Pickups are kept in groups (one per table, with a bounding circle) and drawn spinning; a car
 // collects a pickup when it falls in the car's footprint. Names are guesses apart from the strings.
 // Talks to: betarace (scoring), arenabnd, ground, model, mrender.
+#include "game/phystask.h"
+#include "game/physics.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/rmtx.h"
@@ -231,8 +233,7 @@ PickupObjMan* gPickupObjManager;
 ValMatrix gPickupSpinFrames[16];
 PickupTrack gPickupTracks[8];
 
-extern s32 gPhysicsFrame;  // frame
-extern f32 gPhysicsTickAlpha;
+
 
 inline PickupObjMan::PickupObjMan(void) {
     PickupType* t = gPickupTypes;

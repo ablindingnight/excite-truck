@@ -404,11 +404,7 @@ extern int DVDFastOpen(s32, DVDFileInfo *);
 void UpdateSystem(void);
 extern void RunCallbackList(s32);
 extern void PlatExitProcess(s32);
-typedef struct CallbackList {
-    s32 count;
-    void (*fns[4])(void);
-} CallbackList;
-extern CallbackList gCallbackLists[];
+#include "game/callbacklist.h"
 extern const s32 gBinkIntraQuant[];
 extern u8 gBinkError[];
 extern u32 gPushedCapacity;

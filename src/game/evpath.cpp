@@ -3,6 +3,7 @@
 // bracket/contest selection lists and the animation wait list ("add_anim_to_wait_for"). Names are
 // guesses apart from the strings.
 // Talks to: eventpath, unlocks, recscreen, uiobjs, locale, difficulty.
+#include "game/uiobjs.h"
 #include "game/common.h"
 #include "game/uidraw.h"
 #include "game/eventpath.h"
@@ -35,24 +36,7 @@
 #include "game/strcopy.h"
 #include "game/strcat.h"
 
-// The screen's image/font/sound set (shared UIObjects implementation, see uiobjs.cpp).
-class UIObjects {
-public:
-    virtual ~UIObjects(void);
-    virtual void AddImage(const char* name, const char* file, int frame);
-    virtual void AddFont(const char* name, const char* file);
-    virtual void AddSound(const char* name, const char* file, u8 loop);
-    virtual void DrawImage(const char* name, f32 x, f32 y, int z, int frame);                // 0x18
-    virtual void DrawImageFade(const char* name, f32 x, f32 y, f32 a, int z, int frame);     // 0x1C
-    virtual void s20(void);
-    virtual void s24(void);
-    virtual const char* GetFile(const char* name);  // 0x28
-    virtual int GetFrame(const char* name);         // 0x2C
-    virtual void s30(void);
-    virtual void s34(void);
-    virtual void PlaySound(const char* name);  // 0x38
-    virtual void StopSound(const char* name);  // 0x3C
-};
+// The screen's image/font/sound set (shared UIObjectsImpl implementation, see uiobjs.cpp).
 
 // A list with an inline buffer; the base destructor clears the header.
 #include "game/simplearray.h"
@@ -64,7 +48,7 @@ void ShowEventRecordsMenu(int event, int difficulty);
 void UIHideGroup(int s);
 void UIShowGroup(int s);
 void LoadScreenAssets(void);
-UIObjects* CreateUIObjects(void);
+UIObjectsImpl* CreateUIObjects(void);
 }
 
 void operator delete(void* p);
@@ -85,7 +69,7 @@ public:
 };
 
 u8 gAchievementDemo;
-UIObjects* gEventPathObjects;
+UIObjectsImpl* gEventPathObjects;
 bool gEvPathScreenShown;
 u8 gCareerUnlockSoundPlayed;
 namespace {
@@ -248,7 +232,7 @@ void FreeEvPathUIObjects(void) {
     gEventPathObjects = 0;
 }
 
-UIObjects* GetUIObjects(void) { return gEventPathObjects; }
+UIObjectsImpl* GetUIObjects(void) { return gEventPathObjects; }
 
 }  // extern "C"
 
@@ -1447,7 +1431,6 @@ inline void EvCupBar::Update(void) {
 }
 
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 extern "C" {
 
@@ -1473,13 +1456,13 @@ inline void EvCupBar::Draw(void) {
         y = cy + radius * (f32)sin(a);
         if (cup->Get(i)->Unlocked()) {
             if (!((f32)__fabs(fill[i] - 1.0f) <= __float_epsilon[0])) {
-                GetUIObjects()->DrawImage("star_small_empty", x, y, 20, -1);
-                GetUIObjects()->DrawImageFade("star_small_full", x, y, 2.0f - fill[i], 20, -1);
+                GetUIObjects()->DrawImage("star_small_empty", 20, -1, x, y);
+                GetUIObjects()->DrawImageScaled("star_small_full", 20, -1, x, y, 2.0f - fill[i]);
             } else {
-                GetUIObjects()->DrawImage("star_small_full", x, y, 20, -1);
+                GetUIObjects()->DrawImage("star_small_full", 20, -1, x, y);
             }
         } else {
-            GetUIObjects()->DrawImage("star_small_empty", x, y, 20, -1);
+            GetUIObjects()->DrawImage("star_small_empty", 20, -1, x, y);
         }
     }
 }

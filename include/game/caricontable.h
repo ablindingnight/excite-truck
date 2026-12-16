@@ -38,7 +38,7 @@ struct CarIcon {
 
 class CarIconTable;
 extern CarIconTable* gCarIcons;  // the shared table
-extern s32 gCarIconsRefCount;            // its reference count
+extern s32 gCarIconsRefCount;  // its reference count
 
 struct CarIconTable {
     ~CarIconTable(void) {
@@ -109,5 +109,6 @@ inline CarIconTable* CarIconTable::Acquire(void) {
     IconPool pool;
     return gCarIcons;
 }
+
 
 #endif

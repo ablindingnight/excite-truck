@@ -26,11 +26,10 @@ struct GearSrc {
 };
 
 extern RaceCarRec* gCarBodies[8];
-extern s32 gCarElemCount;  // number of cars
 
 #include "game/carelem.h"
 
-extern CarElem* gCarElems;
+
 
 #include "game/cargear.h"
 

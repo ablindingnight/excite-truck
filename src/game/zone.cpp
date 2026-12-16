@@ -50,7 +50,7 @@
 #include "game/sound.h"
 #include "game/ilayout.h"
 #include "game/textelem.h"
-#include "game/artelemcopy.h"
+#include "game/artelem.h"
 #include "game/v2.h"
 #include "game/locstring.h"
 #include "game/raceopts.h"
@@ -77,8 +77,6 @@ void* operator new[](size_t size, const char* tag);
 extern "C" f32 GetZonePhysicsTime(void);
 extern u8 gZoneSuddenDeath;
 
-extern f32 gPhysicsTime;     // current race time
-extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
 
 extern "C" ILayout* LoadOverlayLayout(const char* name);
 
@@ -2093,7 +2091,7 @@ void fn_8013530C(void* it, int unk);
 void UpdateDashHelper(void);
 f32 GetTextElemWidth(const TextElem* item, const char* text);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-extern s32 gPhysicsFrame;
+
 }
 
 extern "C" ILPos LocateOnRacingLine(LineFollower* follower, V2* position);
@@ -2506,24 +2504,13 @@ inline void ZoneMaster::LoadOverlays(void) { hud.Open(); }
 
 inline void ZoneHud::Reset(void) { ResetState(); }
 
-struct HudBinding {
-    s32 type;
-    const char* name;
-    void* ptr;
-};
+#include "game/valuebinding.h"
 // A HUD value binding for ArtAnimManager::Add, built by value: the array is zero-filled and each entry copied in.
 /* Helper name unproven: the by-value builder is what the target shows (EXACT 2026-11-08); its name is a guess. */
-static inline HudBinding Bind(s32 type, const char* name, void* ptr) {
-    HudBinding b;
-    b.type = type;
-    b.name = name;
-    b.ptr = ptr;
-    return b;
-}
-extern const HudBinding gBindingEnd;  // list terminator
+
 
 inline void ZoneHud::Init(void) {
-    HudBinding b[] = {
+    ValueBinding b[] = {
         Bind(3, "time_left", &show_time_left),
         Bind(3, "time_bonus", &show_time_bonus),
         Bind(3, "grade", &show_grade),

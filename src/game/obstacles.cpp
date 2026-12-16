@@ -2,6 +2,7 @@
 // static and dynamic obstacle rigid bodies, the extents/plane/polyvol/pmshvol readers and the
 // fence-pole binding ("fencepole: binding to %p"). Some names are descriptive.
 // Talks to: rigid, corners, sphcoll, carlisten, pathman, model.
+#include "game/physics.h"
 #include "game/rigid.h"
 #include "game/vecmul.h"
 #include "game/common.h"
@@ -55,7 +56,7 @@ public:
     virtual void v48(const f32* push, const f32* at, int force, int flags);
 };
 
-extern s32 gPhysicsFrame;
+
 
 
 // A visitor called for each obstacle in a linked chain.
@@ -183,7 +184,7 @@ void* operator new(unsigned long n, const char* tag);
 
 FencePole* gFencePoles[64];
 
-extern f32 gPhysicsTime;
+
 
 Obstacle* gLastChainedObstacle;
 s32 gLastObstacleChainGroup;
@@ -267,7 +268,6 @@ struct ObPlane {
     f32 x, y, z, d;
 };
 
-extern f32 __float_epsilon[];      // FLT_EPSILON
 
 // The other sphcoll shapes built here, likewise declared as far as their construction needs.
 struct PolyPlane;
@@ -992,8 +992,6 @@ void FencePole::Update(void) {
 }
 
 
-extern f32 gPhysicsTickAlpha;    // draw interpolation factor (1 = current frame)
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 // A fence pole's draw state in the frame buffer (FencePole::FillDrawState writes it). Name unproven.
 struct FencePose {

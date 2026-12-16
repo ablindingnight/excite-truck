@@ -101,7 +101,7 @@ void operator delete(void* p);
 void operator delete[](void* p);
 void* operator new[](unsigned long n, const char* tag);
 
-extern s32 gPhysicsFrame;
+
 
 HybridDriver* gHybridDrivers[4];
 u8* gReplayPacketBuffers[4];
@@ -598,9 +598,7 @@ static inline void SetV30(Recorder* recorder, u8 throttle_pressed) { CurPkt(reco
 static inline void SetV44(Recorder* recorder, int pitch) { CurPkt(recorder)->pitch = pitch; }
 static inline void SetV48(Recorder* recorder, int roll) { CurPkt(recorder)->roll = roll; }
 
-extern f32 gPhysicsTime;  // race time
 extern u8 lbl_8055E529;
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 extern "C" {
 u32 GetRecorderPacket(u8* p);
@@ -1082,12 +1080,10 @@ struct RumbleMsg {
     u8 pad;
 };
 
-extern Proxer* gProxerPtr;
+
 extern u8 gDisableLowSpeedSteeringAssist;
 extern u8 gAirliftEnabled;
 extern u8 gAirliftHeld;
-extern f32 gPhysicsTime;  // race time
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 extern "C" {
 f32* fn_8018AE5C(CarBody* car);

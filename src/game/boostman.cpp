@@ -97,15 +97,7 @@ struct PlayerBoost {
     u32 color1;  // offset 0x14: lines
 };
 
-class IRaceListener {
-public:
-    IRaceListener(void) {}
-    virtual void a0(void) = 0;
-    virtual void a1(void) = 0;
-    virtual void a2(void) = 0;
-    virtual void a3(void) = 0;
-    virtual void a4(void) = 0;
-};
+#include "game/physlistener.h"
 
 namespace {
 class BoostMan;

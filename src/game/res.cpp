@@ -48,57 +48,15 @@ void RemoveBgObject(BgObject* obj);
 
 struct ResEntry;
 
-struct ResData {
-    ResEntry* entry;  // offset 0x0
-    u32 magic;        // offset 0x4 ('MGI!')
-    u8 body[4];       // offset 0x8
-};
+#include "game/resourceset.h"
 
-struct ResEntry {
-    char name[0x20];  // offset 0x0
-    u32 type;         // offset 0x20
-    u32 info;         // offset 0x24
-    s32 size;         // offset 0x28
-    s32 offset;       // offset 0x2C
-    u32 crc;          // offset 0x30
-    u32 flags;        // offset 0x34 (1 got, 2 referenced, 4 extracted, 8 resident)
-    s32 refs;         // offset 0x38
-    ResData* data;    // offset 0x3C
-    void* mem;        // offset 0x40
-};
 
-struct ResTocHeader {
-    u32 version;     // offset 0x0
-    u32 size;        // offset 0x4
-    u32 createTime;  // offset 0x8
-    u32 count;       // offset 0xC
-    u32 loadSize;    // offset 0x10
-};
 
-struct ResToc {
-    u32 version;          // offset 0x0
-    u32 size;             // offset 0x4
-    u32 createTime;       // offset 0x8
-    u32 count;            // offset 0xC
-    u32 loadSize;         // offset 0x10
-    ResEntry entries[1];  // offset 0x14
-};
 
-struct ResSetHeader {
-    u32 magic;         // offset 0x0 ('RST0')
-    u32 headerSize;    // offset 0x4
-    u32 version;       // offset 0x8
-    u32 flags;         // offset 0xC (1: TOC in the library)
-    u32 fileSize;      // offset 0x10
-    u32 createTime;    // offset 0x14
-    s32 baseOffset;    // offset 0x18
-    u32 unk1C;
-    s32 resCount;      // offset 0x20
-    s32 loadSize;      // offset 0x24
-    u32 unk28;
-    u32 tocCrc;        // offset 0x2C
-    u32 unk30;
-};
+
+
+
+
 
 class ResourceSet;
 
@@ -223,16 +181,14 @@ inline void TocLib::Reload(void) {
     }
 }
 
-class ResourceSet {
-public:
-    ResourceSet(void) { loaded = 0; }
-    ResourceSet(const char* set_name, const char* set_path, ResSetHeader* header, int file) {
+inline ResourceSet::ResourceSet(void) { loaded = 0; }
+
+inline ResourceSet::ResourceSet(const char* set_name, const char* set_path, ResSetHeader* header, int file) {
         loaded = 0;
         Init(set_name, set_path, header, file);
     }
-    ~ResourceSet(void);
 
-    void Init(const char* set_name, const char* set_path, ResSetHeader* header, int file) {
+inline void ResourceSet::Init(const char* set_name, const char* set_path, ResSetHeader* header, int file) {
         SafeStrCopy(name, set_name, sizeof(name));
         SafeStrCopy(path, set_path, sizeof(path));
         next = 0;
@@ -250,7 +206,7 @@ public:
         pending = 0;
     }
 
-    void Unload(void) {
+inline void ResourceSet::Unload(void) {
         int i;
         for (i = 0; i < hdr.resCount; i++) {
             if (entries[i].flags & 4) {
@@ -266,19 +222,6 @@ public:
         }
         loaded = 0;
     }
-
-    char name[0x20];     // offset 0x0
-    char path[0x40];     // offset 0x20
-    ResEntry* entries;   // offset 0x60
-    ResToc* toc;         // offset 0x64
-    ResSetHeader hdr;    // offset 0x68
-    s32 refs;            // offset 0x9C
-    void* mem;           // offset 0xA0
-    s32 fd;              // offset 0xA4 (first sector)
-    ResourceSet* next;   // offset 0xA8
-    u8 loaded;           // offset 0xAC
-    u8 pending;          // offset 0xAD
-};
 
 // These two keep their messages in retail data order (their owners are still defined out of line).
 struct ResStrings {
@@ -1011,9 +954,9 @@ extern "C" void DeleteAsyncResource(AsyncResource* resource) {
     delete resource;
 }
 
-class AsyncResourceSet {
-public:
-    AsyncResourceSet(s32 size, const char* name) {
+#include "game/asyncresset.h"
+
+inline AsyncResourceSet::AsyncResourceSet(s32 size, const char* name) {
         state = 1;
         handle = -1;
         bufSize = (size + 0x7FF) & ~0x7FF;
@@ -1022,16 +965,15 @@ public:
         buf = (u8*)MemAllocPhys(name, bufSize);
         fileSize = 0;
     }
-    ~AsyncResourceSet(void) {
+
+inline AsyncResourceSet::~AsyncResourceSet(void) {
         Update();
         Reset();
         MemFreeType2(buf);
         state = 0;
     }
-    static void* operator new(size_t size, const char* name);
-    static void operator delete(void* p);
 
-    void Stop(void) {
+inline void AsyncResourceSet::Stop(void) {
         switch (state) {
         case 2:
             if (handle != -1) {
@@ -1048,8 +990,8 @@ public:
         }
         state = 1;
     }
-    // Opens the file's sector into the buffer and starts the set.
-    int Open(const char* name, char* path) {
+
+inline int AsyncResourceSet::Open(const char* name, char* path) {
         int ok = 0;
         s32 size;
         int sector = FindResourceSector(path, &size);
@@ -1067,7 +1009,8 @@ public:
         }
         return ok;
     }
-    int Begin(const char* name) {
+
+inline int AsyncResourceSet::Begin(const char* name) {
         char path0[0x40];
         int ok = 0;
         do {
@@ -1080,27 +1023,6 @@ public:
         } while (!ok);
         return ok;
     }
-
-    int Restart(const char* name);
-    int StartLoad(const char* name);
-    void Reset(void);
-    static void CopyHeader(ResSetHeader* dest, const ResSetHeader* src);
-    int Ready(void);
-    void Finish(void);
-    void Update(void);
-    int Status(void);
-    int Reload(const char* name);
-
-    s32 deadline;     // offset 0x0
-    ResourceSet set;  // offset 0x4
-    s32 handle;       // offset 0xB4
-    s32 state;        // offset 0xB8
-    s32 tries;        // offset 0xBC
-    s32 fileSize;     // offset 0xC0
-    s32 unkC4;
-    u8* buf;          // offset 0xC8
-    s32 bufSize;      // offset 0xCC
-};
 
 s32 gAsyncResourceSetPoolUsers;  // AsyncResourceSet count
 Pool* gAsyncResourceSetPool;

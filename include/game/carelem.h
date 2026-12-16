@@ -54,4 +54,9 @@ public:
     f32 redline;            // offset 0x30
 };
 
+extern s32 gCarElemCount;
+
+struct CarElem;
+extern CarElem* gCarElems;
+
 #endif

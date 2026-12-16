@@ -35,7 +35,6 @@ struct RPacket;
 #include "game/phobstatic.h"
 
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 #include "game/rpacket.h"
 

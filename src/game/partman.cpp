@@ -26,7 +26,6 @@ void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 void operator delete(void* p);
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 struct Particle {
     Particle(void);

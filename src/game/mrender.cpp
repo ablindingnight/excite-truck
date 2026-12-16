@@ -5,6 +5,7 @@
 // direction. Names are guesses apart from the messages.
 // BeginRenderFrame / FinishRenderFrame bracket each frame.
 // Talks to: gx, options ("display_type"), texture, model, drsurf; used by all drawing code.
+#include "game/vidsetup.h"
 #include "game/matrixutil.h"
 #include "game/common.h"
 
@@ -64,9 +65,6 @@ void DrawGenericDrawList(GenericDrawList* list);
 
 void* operator new(size_t size, const char* tag);
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
-extern s32 gScreenWidth;  // screen width
-extern s32 gScreenHeight;  // screen height
 
 #include "game/viewport.h"
 

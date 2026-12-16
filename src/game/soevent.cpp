@@ -4,6 +4,7 @@
 // mutable physics objects ("chunk%d", see mutphob) thrown off the object. Names are guesses apart
 // from the strings.
 // Talks to: mutphob, sphcoll, model, random, eve.
+#include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/model.h"
@@ -28,8 +29,6 @@ void SetStaticCollEnabled(void* obj, int enabled);
 int GetRacerCount(void);  // racer count
 }
 
-extern f32 gPhysicsTime;      // race time
-extern f32 __float_epsilon[];    // FLT_EPSILON
 
 // The scripted object that was hit.
 struct SObj {

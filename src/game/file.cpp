@@ -24,32 +24,7 @@ public:
     virtual void FindClose(void* a);
 };
 
-class File {
-public:
-    virtual s32 Read(void* dst, s32 len) = 0;
-    virtual s32 Write(const void* src, s32 len) = 0;
-    virtual int ReadAsync(void* dst, s32 len) = 0;
-    virtual int IsDone(void) = 0;
-    virtual s32 Size(void) = 0;
-    virtual s32 Tell(void) = 0;
-    virtual int Seek(s32 pos) = 0;
-    virtual int Skip(s32 n) = 0;
-    virtual void Flush(void) = 0;
-    virtual FileSystem* Disk(void) = 0;
-    virtual ~File(void);
-};
 
-class FileSystem {
-public:
-    virtual ~FileSystem(void);
-    virtual File* Create(const char* name) = 0;
-    virtual File* Open(const char* name) = 0;
-    virtual File* OpenWrite(const char* name) = 0;
-    virtual File* OpenAppend(const char* name) = 0;
-    virtual void Close(File* f) = 0;
-    virtual void Print(const char* s) = 0;
-    virtual FileFinder* Finder(void);
-};
 
 extern "C" {
 FileSystem* CreateFileDisk(void);  // disc file system

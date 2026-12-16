@@ -2,6 +2,7 @@
 // What it holds: UI styles ("styles.val") - text and box styles for menus, their margins and text width
 // measuring, including multi-line text ("UIStyle: too many styles").
 // Talks to: gtext, fonttext, gart, image, gxcanvas, uidraw.
+#include "game/locale.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -120,10 +121,8 @@ extern "C" {
 
 
 
-struct StyleViewport { u8 pad[0x70];f32 horizontalBias; };
-struct StyleViewportStorage { StyleViewport* active;u32 unknownTail; };
-typedef char CheckStyleViewportStorage[sizeof(StyleViewportStorage)==8?1:-1];
-extern StyleViewportStorage gCurrentUnits;
+
+
 void DrawColoredQuad(u32,f32,f32,f32,f32,f32);
 
 
@@ -514,14 +513,14 @@ void DrawStyledLabel(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 un
         u32 current=frame%CountArtSetPictures(s->art);
         if(s->alignment_flags&16)py+=GetArtHeight(s->art,current) / 2.0f;
         else if(s->alignment_flags&64)py+=GetArtHeight(s->art,current);
-        if(s->alignment_flags&4)px-=(gCurrentUnits.active->horizontalBias+GetPictureWidth(s->art,current)) / 2.0f;
+        if(s->alignment_flags&4)px-=(gCurrentUnits.sys.ui.conv+GetPictureWidth(s->art,current)) / 2.0f;
         else if((s->alignment_flags&2)&&text&&s->text_font) {
             f32 scale=GetStyleTextScale(s);
             f32 width=CalculateTextWidth(s->text_font,text,1.0f);
             width*=scale;
             px-=width;
         }
-        f32 imageWidth=gCurrentUnits.active->horizontalBias+GetPictureWidth(s->art,current);
+        f32 imageWidth=gCurrentUnits.sys.ui.conv+GetPictureWidth(s->art,current);
         f32 imageHeight=GetArtHeight(s->art,current);
         DrawArtPictureRect(s->art, px, py, 0.0f, imageWidth, imageHeight, current, 0xFFFFFFFF);
         switch(effect) {
@@ -553,8 +552,8 @@ void DrawStyledLabel(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 un
         CalculateScreenPositionF(&px,&py,x,y);
         if(s->alignment_flags&16)py+=height / 2.0f;
         else if(s->alignment_flags&64)py+=height;
-        if(s->alignment_flags&4)px-=(gCurrentUnits.active->horizontalBias+width) / 2.0f;
-        else if(s->alignment_flags&2)px-=gCurrentUnits.active->horizontalBias+width;
+        if(s->alignment_flags&4)px-=(gCurrentUnits.sys.ui.conv+width) / 2.0f;
+        else if(s->alignment_flags&2)px-=gCurrentUnits.sys.ui.conv+width;
         DrawColoredQuad(s->background_colors[frame],px,py,px+width,py-height,depth);
     }
     if(text&&s->text_font) {

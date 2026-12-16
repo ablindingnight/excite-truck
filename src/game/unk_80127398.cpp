@@ -13,11 +13,7 @@ extern void RunHomeMenu(void);
 extern void UpdateBackgroundTasksNow(void);
 extern void UpdateBackgroundTasksIfDue(void);
 extern void PlatExitProcess(s32);
-typedef struct CallbackList {
-    s32 count;
-    void (*fns[4])(void);
-} CallbackList;
-extern CallbackList gCallbackLists[];
+#include "game/callbacklist.h"
 
 extern char gRaceAbortRequested;
 // Callback list `id` (-1..3), or 0.

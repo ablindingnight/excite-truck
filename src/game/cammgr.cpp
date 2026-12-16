@@ -6,6 +6,8 @@
 // cameras, dispatches on the camera modes, adds shake and rumble, writes pose and FOV into the state
 // packet and sets the sound listener.
 // Talks to: phystask (packet), camstate, camfov, physcam, namedcam, cscript, mixer.
+#include "game/vidsetup.h"
+#include "game/mrender.h"
 #include "game/valmatrix_mul.h"
 #include "game/matrixutil.h"
 #include "game/common.h"
@@ -82,13 +84,13 @@ struct ShakeEntry {
 
 extern f32 gMaxFunkyFov;
 
-extern f32 gPhysicsTime;
+
 extern f32 gCamShakeMaxX;
 extern f32 gCamShakeMaxY;
 extern s32 gCamShakeMinTime;
 extern s32 gCamShakeMaxTime;
-extern s32 gScreenWidth;
-extern s32 gScreenHeight;
+
+
 extern ShakeEntry gCamShakeTable[];
 extern GameSound* gCameraCheerSound;
 extern u32 gCrashVolumeHandle;
@@ -241,9 +243,6 @@ void LocateOnRacingLine(CamTrackPos* out, LineFollower* trk, const CamXZ* xz);  
 // PORT: idealline's LocateOnRacingLine returns its 12-byte ILPos by value; the PPC passes the result slot as the first
 // argument (the form above), the host ABI does not (i386: hidden result pointer the callee pops). Call the by-value
 // function under its C name and copy the result into the caller's slot.
-struct PortILPos12 {
-    u32 w[3];
-};
 PortILPos12 port_ro_LocateOnRacingLine(LineFollower* trk, const CamXZ* xz) __asm__("_LocateOnRacingLine");
 static inline void LocateOnRacingLine(CamTrackPos* out, LineFollower* trk, const CamXZ* xz) {
     PortILPos12 r = port_ro_LocateOnRacingLine(trk, xz);
@@ -396,7 +395,6 @@ void SetViewClipPlanes(CamView* p) {
 
 
 f32 GetGroundHeightNoHint(f32 x, f32 z);  // ground height
-extern f32 gWidescreenScale;        // aspect
 
 // Keeps the camera's near plane above the ground: lifts it by the deepest corner (not in modes 17/21).
 void AdjustCameraNearPlane(CamView* p) {
@@ -572,9 +570,7 @@ int GetJumpCamBlend(int target, f32* out);
 f32 GetCarRumbleLevel(int car);
 void UpdateCameraMode(CamRec* c, u8* own, int idx);
 void UpdateChaseCameraShake(CamRec* c, int idx);
-extern s32 gPhysicsFrame;  // frame counter
-extern f32 gPhysicsTickAlpha;  // tick alpha
-extern u8 gTvCamInCar;
+
 
 // Blends two camera poses float by float, like the LerpMtx helpers other files have. Name unproven.
 static inline void LerpPose(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t) {

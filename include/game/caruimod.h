@@ -1,0 +1,72 @@
+#ifndef GAME_CARUIMOD_H
+#define GAME_CARUIMOD_H
+#include "game/common.h"
+#include "game/imenucustomview.h"
+#include "game/menustate.h"
+#include "revolution/MTX/mtxtypes.h"
+
+class CarUIModel;
+
+class CarUIState : public MenuState {
+public:
+    CarUIState(void) { active = 0; }
+    virtual ~CarUIState(void) {}
+    virtual void Enter(void);
+    virtual void Exit(void);
+    virtual void Draw(void);
+
+    u8 active;  // offset 0x18
+};
+
+class CarUIScreen : public IMenuCustomView {
+public:
+    CarUIScreen(int mode);
+    virtual ~CarUIScreen(void);
+    virtual void Load(const char* name);
+    virtual void Reset(void);
+    virtual void Update(int x, int y, int w, int h, f32 dt);
+    virtual void Unk18(void);
+    virtual void Draw(void);
+    virtual int Unk20(void);
+    virtual void Unk24(void);
+    void Init(const char* view);
+    void LoadView(const char* view);
+    void Camera(int x, int y, int w, int h, f32 yaw, f32 pitch);
+    void Activate(void);
+    void Deactivate(void);
+    void UnloadModel(void);
+    int ModelLoaded(void);
+    void SetAnim(u32 a);
+    void SetShine(u8 a);
+    void DrawLights(void);
+    void DrawFloor(f32 a, u32 color);
+
+    s32 index;            // offset 0x4
+    CarUIModel* model;    // offset 0x8
+    u32 anim;             // offset 0xC
+    char carName[0x20];   // offset 0x10
+    u8 pending;           // offset 0x30
+    f32 requestTime;      // offset 0x34
+    char loadName[0x20];  // offset 0x38
+    char loading[0x20];   // offset 0x58
+    char loaded[0x20];    // offset 0x78
+    f32 time;             // offset 0x98
+    f32 pitch;            // offset 0x9C
+    f32 yaw;              // offset 0xA0
+    f32 unkA4;            // offset 0xA4
+    ValMatrix cam;            // offset 0xA8
+    s32 slot;            // offset 0xD8
+    u8 tint;              // offset 0xDC
+    bool nextTint;          // offset 0xDD
+    s32 unkE0;            // offset 0xE0
+    s32 bg;               // offset 0xE4
+    s32 tex;              // offset 0xE8
+    f32 dist;             // offset 0xEC
+    Vec camOffset;        // offset 0xF0
+    CarUIState state;     // offset 0xFC
+    u8 shine;             // offset 0x118
+    f32 floor_effect_phase;           // offset 0x11C
+    s32 mode;             // offset 0x120
+};
+
+#endif

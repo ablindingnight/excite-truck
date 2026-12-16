@@ -2,6 +2,7 @@
 #define GAME_LERPMTX_H
 // Blends two 3x4 frames word by word (panelvol, wheel, mutphob, ball). One definition for the port (aids audit 2,
 // 2026-11-17: the units carried identical copies).
+#include "game/common.h"
 #include "game/rmtx.h"
 #include "game/mathutil.h"
 
@@ -15,7 +16,6 @@ template <class Frame> static inline void LerpMtx(Frame* out, const Frame* a, co
     }
 }
 
-extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
 
 // Use the current physics pose directly at the end of the tick.
 template <class Frame> static inline void InterpolateDrawPose(Frame& out, const Frame& prev, const Frame& world, f32 alpha) {

@@ -28,7 +28,7 @@ int ReleaseStringTable(StringTable* t);
 int GetStringTableCount(StringTable* t);
 const char* GetStringTableEntry(StringTable* t, int row, int col);
 void TouchTexture(s32 tex);
-extern f32 __float_epsilon[];
+
 }
 
 static inline int NearZero(f32 x) {

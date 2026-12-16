@@ -1,3 +1,4 @@
+#include "game/physics.h"
 #include "game/v2.h"
 #include <string.h>
 
@@ -62,7 +63,6 @@ struct ArtXform;  // artanim.cpp
 #include "game/hudtextelem.h"
 #include "game/layoutart.h"
 
-extern f32 gPhysicsTime;  // time
 
 extern "C" {
 void* CreateShadowEntry(void* node, const ValMatrix* object_frame);
@@ -86,7 +86,7 @@ struct Box {
     u32 color;         // offset 0x18
 };
 
-extern const ValueBinding gBindingEnd;
+
 
 extern "C" {
 void UpdateDashHelper(void);
@@ -109,7 +109,6 @@ extern "C" {
 void TeleportCarToTrack(int car_index);
 }
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 #include "game/nearzero.h"
 #define NearZeroF(x) ((f32)__fabs(x) <= __float_epsilon[0])
@@ -146,7 +145,6 @@ void* operator new[](size_t size, const char* tag);
 
 #include "game/configroot.h"
 
-extern f32 gPhysicsTime;  // time
 
 extern "C" GameSound* CreateSoundDash(const char* name, int cls, int player, int on);
 extern "C" GameSound* CreateSound2D(const char* name, int a);

@@ -1,3 +1,4 @@
+#include "game/spu.h"
 #include <stdio.h>
 #include <string.h>
 #include <revolution/AX/AXPB.h>
@@ -277,7 +278,7 @@ typedef struct SpuAdpcmLoop {
 
 extern volatile unsigned char gSpuUpdatePending;
 extern volatile unsigned char gSpuUpdating;
-extern volatile unsigned char gSpuRefilling;
+
 extern void AXSetVoiceAdpcmLoop(AXVPB *vpb, SpuAdpcmLoop *loop);
 
 // NOTE (legitimate source: invented name and body, linker-stripped in retail) (unproven names and bodies): messages of linker-stripped ARQ and Spu test functions, kept by

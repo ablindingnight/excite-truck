@@ -139,7 +139,6 @@ void DrawGround(void);
 void DrawGroundSky(void);
 }
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 
 

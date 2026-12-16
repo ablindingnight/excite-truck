@@ -28,8 +28,6 @@ extern "C" {
 int IsCarRacing(int i);
 }
 
-extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
-extern s32 gCarBodyCount;    // car count
 
 
 

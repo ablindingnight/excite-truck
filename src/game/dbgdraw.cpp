@@ -21,7 +21,6 @@ struct DVtx {
 };
 
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 
 static inline void SetLength(ValVec3* v, f32 len) {

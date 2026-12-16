@@ -269,7 +269,7 @@ void AddMListObject(void* scene, TrackInst* inst);
 
 #include "game/mat3_inl.h"
 
-extern f32 __float_epsilon[];
+
 
 
 template <> LinearPools* LinearPools::sInst = 0;

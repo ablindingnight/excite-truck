@@ -30,7 +30,6 @@ void AddPhobNodeToCell(void* cell, void* body);                             // c
 
 void* operator new[](size_t size, const char* tag);
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 
 #include "game/mat3_inl.h"

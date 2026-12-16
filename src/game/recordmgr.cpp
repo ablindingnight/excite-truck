@@ -32,7 +32,6 @@ void* operator new[](size_t size, const char* tag);
 void operator delete(void* p);
 void operator delete[](void* p);
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 // A car's race result (0x1C).
 struct RaceResult {

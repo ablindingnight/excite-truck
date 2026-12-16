@@ -88,8 +88,6 @@ struct ArtXform;  // artanim.cpp
 #include "game/stopsound.h"
 
 
-extern s32 gPhysicsFrame;  // frame counter
-extern f32 gPhysicsTime;  // race clock
 
 static inline s32 NoModel(void) { return -1; }
 
@@ -118,16 +116,8 @@ static inline void SafeDelete(T*& p) {
 
 
 // Layout elements (see ovlayout.cpp).
-struct ArtElem : BoxElem {
-    f32 u0;  // offset 0x18
-    f32 v0;  // offset 0x1C
-    f32 u1;  // offset 0x20
-    f32 v1;  // offset 0x24
-};
+#include "game/artelem.h"
 
-struct GartElem : BoxElem {
-    u32 color;  // offset 0x18
-};
 
 extern "C" {
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
@@ -148,7 +138,6 @@ struct RaceResults {
     ResultEntry e[8];  // offset 0x8
 };
 
-extern s32 gCarBodyCount;  // cars in the race
 
 // Race event listeners BetaMaster registers itself with.
 
@@ -180,14 +169,7 @@ public:
     virtual void c3(void) = 0;
 };
 
-class IRaceListener {
-public:
-    virtual void a0(void) = 0;
-    virtual void a1(void) = 0;
-    virtual void a2(void) = 0;
-    virtual void a3(void) = 0;
-    virtual void a4(void) = 0;
-};
+#include "game/physlistener.h"
 
 struct CoinCar {
     u8 active;     // offset 0x0
@@ -502,7 +484,6 @@ static inline int SlowMotion(void) { return GetPhysicsSpeedMode() == 2; }
 static inline f32 FrameDt(void) { return (SlowMotion() ? GetSlowMotionScale() : 1.0f) * 0.016683351f; }
 
 #include "game/floor.h"
-extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
 
 class StuntEvent : public StuntDisplay {
 public:
@@ -740,26 +721,7 @@ public:
 };
 
 
-class Meter {
-public:
-    virtual ~Meter(void) {}                                            // 0x08
-    virtual void vf0C(void);                                           // 0x0C
-    virtual void Reset(void) {}                                        // 0x10
-    virtual f32 Rate(RaceCarRec* rc);                                  // 0x14
-    virtual void vf18(void);                                           // 0x18
-    virtual void SetActive(u8 on) {}                                   // 0x1C
-    virtual void Hit(f32 mag, int other) {}                            // 0x20
-    virtual void Bump(const RaceCarRec* rc, int kind, void* other) {}  // 0x24
-    virtual void Stop(const RaceCarRec* rc) {}                         // 0x28
-    virtual void Award(f32 v, RaceCarRec* rc, int kind) {}             // 0x2C
-    virtual void Start(const RaceCarRec* rc) {}                        // 0x30
-    virtual void Land(const RaceCarRec* rc) {}                         // 0x34
-    virtual s32 Total(void) const { return 0; }                        // 0x38
-    virtual void Crash(RaceCarRec* rc);                                // 0x3C
-    virtual int Pending(f32* out) const { return 0; }                  // 0x40
-    virtual int Count(void) const { return 0; }                        // 0x44
-    virtual void Fill(StuntList* l);                                   // 0x48
-};
+#include "game/stunts.h"
 
 // Still in the race: not finished (state 3) and not knocked out.
 static inline bool StillRacing(DState* state) {
@@ -2378,24 +2340,13 @@ inline BetaMaster::~BetaMaster(void) {
 }
 
 // One named value the results animation can show: 1 = text, 2 = int, 3 = signal, 4 = model.
-struct AnimBinding {
-    s32 type;         // offset 0x0
-    const char* name;  // offset 0x4
-    const void* ptr;   // offset 0x8
-};
+#include "game/valuebinding.h"
 
-extern const AnimBinding gBindingEnd;  // end of a binding table
+
 
 static inline const char* OptNot(int off, const char* str) { return off ? "" : str; }
 static inline const char* Opt(int on, const char* str) { return on ? str : ""; }
 
-static inline AnimBinding Bind(s32 t, const char* n, const void* p) {
-    AnimBinding binding;
-    binding.type = t;
-    binding.name = n;
-    binding.ptr = p;
-    return binding;
-}
 
 
 // Helper name unproven: creates one finish animation. Setup stays a call because this inlined body, with Setup
@@ -2417,7 +2368,7 @@ inline void FinishAnimation::Setup(void) {
     bool multi = GetPhysPlayerCount() > 1;
     int ws = IsWidescreen();
     int i;
-    AnimBinding table[40] = {
+    ValueBinding table[40] = {
         Bind(3, "place_bonus", &signal[0]),
         Bind(3, "grade", &signal[1]),
         Bind(3, "total_score", &signal[2]),
@@ -2875,7 +2826,6 @@ s32 CountPlayerRingEffects(int id);
 void CheckTurtleEnabled(f32 left);
 }
 
-extern s32 gCarBodyCount;  // cars in the race
 extern f32 gSpinTriggerWobbleSpeed;  // spin trigger wobble speed
 
 
@@ -3711,7 +3661,7 @@ inline void BetaCar::Reset(void) {
     boosts = 1;
     f58 = 0.0f;
     maxBoosts = 1;
-    meterObj->vf0C();
+    meterObj->Init();
     {
         CarHud* car_hud = hud;
         SoundRoute pan;
@@ -3786,7 +3736,7 @@ inline void BetaMaster::a2(void) {
 
 extern "C" {
 GameSound* CreateSoundDash(const char* name, int flags, int car, int pan);  // 3D sound
-Meter* CreateTrackerArray(CarHud* hud, int car, f32* hispeed);
+Meter* CreateTrackerArray(StuntFactory* hud, int car, f32* hispeed);
 }
 
 

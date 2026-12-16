@@ -120,7 +120,6 @@ void EndBillboards(void);
 void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z);
 }
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 #define NearZero(x) ((f32)__fabs(x) <= __float_epsilon[0])
 

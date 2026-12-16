@@ -3,6 +3,7 @@
 // Written partly against raw field offsets (the camera record layout is in game/camrec.h). Names are
 // guesses apart from the strings.
 // Talks to: cammgr, camframe, phystask, loading, ground.
+#include "game/physics.h"
 #include <stdio.h>
 #include "game/valmatrix_mul.h"
 #include "game/common.h"
@@ -79,8 +80,7 @@ static NamedCam gNamedCams[48];
 static CamRec gReturnCamRecords[4];
 static ValMatrix gReturnToCarCamFrames[4];
 
-extern f32 gPhysicsTime;
-extern f32 __float_epsilon[];  // FLT_EPSILON
+
 NamedCam* gDefaultCam;
 NamedCam* gHouseNamedCam;
 s32 gNamedCamCount;

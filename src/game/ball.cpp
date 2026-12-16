@@ -2,6 +2,7 @@
 // track per car. A player drops or throws it ("Arming" -> "Press" status), and it explodes on a hard enough
 // hit, pushing every body within range away ("explode.sfx"). Also registered as a status/input listener for
 // its car. Names are guesses apart from the strings.
+#include "game/physics.h"
 #include "game/lerpmtx.h"
 #include "game/idealline.h"
 
@@ -54,9 +55,6 @@ RVec3 Home(int car);
 
 void* operator new(size_t size, const char* tag);
 
-extern f32 gPhysicsTime;    // time
-extern f32 gPhysicsTickAlpha;    // tick alpha
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 struct BVec2 {
     BVec2(void) {}

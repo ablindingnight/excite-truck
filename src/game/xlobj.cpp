@@ -5,6 +5,7 @@
 // decals over it, which then draw them with their own texture matrix. Names are guesses apart from the
 // strings.
 // Talks to: gndtex, groundvis, idealline, texture, mrender.
+#include "game/ilpos.h"
 #include "game/texture.h"
 #include "game/res.h"
 #include "game/v2.h"
@@ -46,9 +47,6 @@ void DecodePackedLinePosition(struct XSample* out, void* it, int idx);
 #else
 // PORT: idealline's DecodePackedLinePosition returns its 12-byte ILPos by value (the PPC passes the result slot first, as above;
 // the i386 host ABI uses a hidden result pointer). Call the by-value function under its C name and copy.
-struct PortILPos12 {
-    u32 w[3];
-};
 PortILPos12 port_ro_DecodePackedLinePosition(void* it, int idx) __asm__("_DecodePackedLinePosition");
 static inline void DecodePackedLinePosition(struct XSample* out, void* it, int idx) {
     PortILPos12 r = port_ro_DecodePackedLinePosition(it, idx);

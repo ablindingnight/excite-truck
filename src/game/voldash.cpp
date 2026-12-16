@@ -41,7 +41,7 @@ extern void *gVolumeDashKeyCallback, *gVolumeDashDrawCallback;
 extern char gVolumeDashOpen;
 extern float gVolumeDashStartMusicVolume, gVolumeDashStartEffectsVolume,
     gVolumeDashMusicVolume, gVolumeDashEffectsVolume, gVolumeDashLeftTime, gVolumeDashRightTime;
-extern float __float_epsilon[];
+
 extern void PlayNextSound(void);
 extern void IncreaseVolumeDashValue(int);
 extern void SetVolumeClamped(int, float);

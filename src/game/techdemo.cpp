@@ -35,14 +35,7 @@ int IsCarInBound(RaceCarRec* car, Bound* b);  // inside bound
 }
 
 // NOTE (natural form, user-approved 2026-12-01): this unit emits a dead weak table the retail linker strips, as retail did; main.dol is byte-identical, only this object's .data score in objdiff drops.
-class IRaceListener {
-public:
-    virtual void a0(void) = 0;
-    virtual void a1(void) = 0;
-    virtual void a2(void) = 0;
-    virtual void a3(void) = 0;
-    virtual void a4(void) = 0;
-};
+#include "game/physlistener.h"
 
 extern "C" {
 void AddPhysicsListener(IRaceListener* l);

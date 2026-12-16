@@ -37,8 +37,6 @@
 #include "game/keycode.h"
 
 extern "C" {
-extern s32 gScreenWidth;  // screen width
-extern s32 gScreenHeight;  // screen height
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 u32 GetBlimpCamFlags(void);
 void SetBlimpCamFlags(u32 flags);

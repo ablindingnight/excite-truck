@@ -6,6 +6,7 @@
 // and an on-screen text line are shared. Names are guesses apart from the strings.
 // Main type: ActionSequence, with one *_ASE class per event kind.
 // Talks to: phystask (runs inside the physics tick), mgroup (morphs), crushmaster, sound, valtable.
+#include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/cartypes.h"
@@ -134,7 +135,6 @@ struct ASText {
     char title[0x40];  // offset 0x48
 };
 
-extern f32 gPhysicsTime;  // race time
 
 Rumble gRumbleSound;
 ASText gActionText;
@@ -558,11 +558,7 @@ int HasActionSequenceRumble(ActionSequence* s) {
     return 0;
 }
 
-}  // extern "C"
-
-
-extern s32 gPhysicsFrame;  // frame counter
-extern f32 __float_epsilon[];  // FLT_EPSILON
+}  //   // frame counter
 
 
 // A thrown or knocked object on the track.

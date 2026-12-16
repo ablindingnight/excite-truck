@@ -54,7 +54,6 @@ void FreeVisTest(VisTest* obj);
 int UpdateVisTest(VisTest* obj, const ValVec3* p);
 void fn_802D3BB0(void* obj);
 void DrawVisTestQuad(VisTest* obj, f32 radius, const ValVec3* p, const ValVec3* u, const ValVec3* v, u32 color);
-extern s32 gScreenWidth;  // screen width
 }
 
 static u8 gSunFlareEnabled;

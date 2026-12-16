@@ -149,7 +149,7 @@ typedef char CarIconNameSize32[(sizeof(IconName<32>) == 32) ? 1 : -1];
 void* operator new(size_t n, const char* tag);
 void* operator new[](size_t n, const char* tag);
 
-extern s32 gCarIconsRefCount;
+
 
 
 

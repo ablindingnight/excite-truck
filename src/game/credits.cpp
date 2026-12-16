@@ -41,7 +41,7 @@ struct CreditItemFields : MenuItem {
 extern f32 gCreditsHoldTime;
 
 // Unsized address view reproduces original absolute access to the known 4-byte object.
-extern f32 __float_epsilon[];
+
 extern CreditsFade* gCreditsFade;
 extern void* gCreditBackground;
 extern CreditsKeyEnabler* gCreditsKeyEnabler;

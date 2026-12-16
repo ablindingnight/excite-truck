@@ -19,7 +19,6 @@ int BeginShadowAlphaDraw(u32 color);
 void CopyScreenTexture(void);
 void SetModelMirrored(int flag);
 void DrawModelShadowVolume(s32 inst, const ValMatrix* frame, u32 color, f32 alpha);
-extern f32 __float_epsilon[];  // FLT_EPSILON
 }
 
 void* operator new[](size_t size, const char* tag);

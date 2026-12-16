@@ -3,6 +3,7 @@
 // and the list selection state. Names are guesses apart from the strings.
 // Roll call: MenuDoRollCall, CarPicker, ColorPick.
 // Talks to: carstats, driver, carclass, gart, gtext, interlude.
+#include "game/mrender.h"
 #include "game/common.h"
 #include "game/gtext.h"
 #include "game/uidraw.h"
@@ -140,19 +141,7 @@ const char* GetControllerSocketName(s32 slot);
 #include "game/strcopy.h"
 #include "game/keycode.h"
 
-class CarUIScreen {
-public:
-    CarUIScreen(int mode);
-    virtual ~CarUIScreen(void);
-    void SetAnim(u32 a);
-    u8 pad4[0xD4];
-    s32 slot;         // offset 0xD8, the player's controller slot
-    u8 tint;          // offset 0xDC
-    bool nextTint;    // offset 0xDD
-    u8 padDE[0x1E];
-    u8 state[0x1C];   // offset 0xFC, the view's menu widget
-    u8 pad118[0xC];
-};
+#include "game/caruimod.h"
 
 VehicleColor* GetVehicleColor(VehicleInfo* vehicle, int slot);
 
@@ -472,7 +461,6 @@ static inline void AddFocus(JoinLeaveWidget* w, CarSel* s, int join, int car, in
     GamePanic("JoinLeaveWidget: tried to add too many focii! (%d is the max)", 2);
 }
 
-extern u8 gWidescreenDisplay;  // wide-screen layout
 void CarStatsInit(void);
 void CarStatsShutdown(void);
 extern "C" {
@@ -577,7 +565,7 @@ int MenuDoRollCall(u8 flag) {
         RollItem(5, static_cast<MenuState*>(&pp.p1.color), 0, 0, "#color_1"),
         RollItem(2, &pp.p1.picker.item, 0, 0, "#locker_1"),
         RollItem(pp.p1.sel.name, NoCaption(), "#controller_1"),
-        RollItem(5, pp.p1.screen.state, 0, 0, "#car_position_1"),
+        RollItem(5, &pp.p1.screen.state, 0, 0, "#car_position_1"),
         RollItem(pp.p1.stats.text[0], NoCaption(), "#stat_text_1_p1"),
         RollItem(2, &pp.p1.stats.stats.stats[0].value, 0, 0, "#stat_art_1_p1"),
         RollItem(pp.p1.stats.text[1], NoCaption(), "#stat_text_2_p1"),
@@ -595,7 +583,7 @@ int MenuDoRollCall(u8 flag) {
         RollItem(5, static_cast<MenuState*>(&pp.p2.color), 0, 0, "#color_2"),
         RollItem(2, &pp.p2.picker.item, 0, 0, "#locker_2"),
         RollItem(pp.p2.sel.name, NoCaption(), "#controller_2"),
-        RollItem(5, pp.p2.screen.state, 0, 0, "#car_position_2"),
+        RollItem(5, &pp.p2.screen.state, 0, 0, "#car_position_2"),
         RollItem((text2 = pp.p2.stats.text)[0], NoCaption(), "#stat_text_1_p2"),
         RollItem(2, sv2, &pp.p2.stats.stats.stats[0].value, 0, 0, "#stat_art_1_p2"),
         RollItem(text2[1], NoCaption(), "#stat_text_2_p2"),

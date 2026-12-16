@@ -18,7 +18,6 @@ void RegisterUpdatable(class Updatable* u);  // register
 #include "game/drawable.h"
 
 extern RaceCarRec* gCarBodies[8];
-extern s32 gCarElemCount;  // number of cars
 
 #include "game/carelem.h"
 

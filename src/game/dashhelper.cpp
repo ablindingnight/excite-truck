@@ -2,6 +2,7 @@
 // right and centre text-row lists, the 3-2-1-GO countdown, text/rect/line/nine-slice drawing helpers,
 // the per-view screen layout and the menu sound player. Names are guesses.
 // Talks to: gtext, gart, uidraw, mrender, model; used by the race HUDs, escape, cartags and the debug dashes.
+#include "game/vidsetup.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdarg.h>
@@ -136,8 +137,8 @@ char* FormatIntegerWithSuffix(s32 value, char* out);
 void DrawGoText(void);
 void DrawQueuedRectangles(void);
 
-extern s32 gScreenWidth;
-extern s32 gScreenHeight;
+
+
 }
 
 // Art box with eight measured parts (init_box_info).

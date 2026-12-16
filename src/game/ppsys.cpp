@@ -43,7 +43,6 @@ struct PLink {
     const ValMatrix* g;    // offset 0x18
 };
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 void* operator new(size_t size, const char* name);
 void* operator new[](size_t size, const char* name);

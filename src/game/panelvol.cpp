@@ -3,6 +3,8 @@
 // simulation (CreatePSysObj handle) and is re-fitted to the simulated corners every update. A body
 // is reused when free, else the oldest one is taken. Names are guesses apart from the strings.
 // Talks to: ppsys (cloth solver), rigid, sphcoll, collvol, ground.
+#include "game/phystask.h"
+#include "game/physics.h"
 #include "game/lerpmtx.h"
 #include "game/matrixutil.h"
 #include <string.h>
@@ -83,9 +85,6 @@ struct Vec3C {
 s32 gPanelVolCount;  // bodies in the pool
 PanelVol* gPanelVols[16];
 
-extern f32 gPhysicsTime;    // time
-extern f32 gPhysicsTickAlpha;    // tick alpha
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 // DUMP_DATA kPanelEdges {s32,s32,s32,s32}
 static const PEdgeDesc kPanelEdges[6] = {

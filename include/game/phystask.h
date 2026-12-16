@@ -3,6 +3,8 @@
 // phystask.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
+extern f32 gPhysicsTickAlpha;  // render interpolation factor between the last two physics steps (1 = current frame)
+
 #ifdef __cplusplus
 extern "C" {
 #endif

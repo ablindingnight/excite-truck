@@ -90,12 +90,11 @@ void CloseWindowWidgets(Window* w);
 void fn_80217478(Window* w);
 void PopAnimState(void);
 void PauseGameTime(void);
-extern s32 gScreenWidth;
-extern s32 gScreenHeight;
+
+
 extern u8 lbl_8055F024;
 }
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 static Window* gOpenWindows[16];
 u8 gWidgetWindowHasResult;   // the active window reported a result

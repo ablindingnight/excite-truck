@@ -52,7 +52,6 @@ struct JumpState {
     s32 jump;    // offset 0xC
 };
 
-extern f32 gPhysicsTime;  // race clock
 
 f32 gJumpCamEffectsVolume = 1.0f;  // effects volume
 

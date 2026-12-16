@@ -5,6 +5,7 @@
 // Names are guesses apart from the message.
 // SpringCar is the class of both player and computer trucks; created by playcar and aidriver.
 // Talks to: carbody (base), rigid, ground.
+#include "game/physics.h"
 #include "game/common.h"
 #include "game/log.h"
 #include "game/tadds.h"
@@ -88,10 +89,7 @@ void SpringCarInit(CarBody* b, s32 i);
 void SpringCarDestroy(CarBody* b);
 }
 
-extern s32 gPhysicsFrame;    // frame counter
-extern f32 gPhysicsTime;    // race clock
 extern u8 gSpringCarLiftEnabled;
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 
 static f32 PlaneDist(const RVec3* n, const RVec3* p, const RVec3* o);

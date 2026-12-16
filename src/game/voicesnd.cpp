@@ -63,7 +63,7 @@ extern unsigned int gVoiceDeltaTime;
 extern s32 gSoundSampleCount;
 extern int gVoiceSoundPoolUsers;
 extern Pool* gVoiceSoundPool;
-extern f32 __float_epsilon[];
+
 extern SoundSample gSoundSamples[64];
 }
 

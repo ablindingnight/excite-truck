@@ -28,28 +28,6 @@ struct TextElem : ElemBase {
     const char* defText;  // offset 0x1C
 };
 
-struct ArtElem;
-struct GartElem;
-extern "C" void LoadArtElementDimensions(ArtElem* art_elem, ValueNode* node);   // ovlayout: reads an art element
-extern "C" void ParseGartElem(GartElem* elem, ValueNode* node);  // ovlayout: reads a gart element
-
-// Elements with a size (art and boxes).
-// Art element (0x28): a textured quad.
-struct ArtElem : BoxElem {
-    ArtElem(void) {}
-    ArtElem(const ArtElem& o);              // defined in game/artelemcopy.h
-    ArtElem& operator=(const ArtElem& o);  // defined in game/artelemcopy.h
-    void Read(ValueNode* n) { LoadArtElementDimensions(this, n); }
-    f32 u0;  // offset 0x18
-    f32 v0;  // offset 0x1C
-    f32 u1;  // offset 0x20
-    f32 v1;  // offset 0x24
-};
-
-// Gart element (0x1C): a coloured box.
-struct GartElem : BoxElem {
-    void Read(ValueNode* n) { ParseGartElem(this, n); }
-    u32 color;  // offset 0x18
-};
+#include "game/artelem.h"
 
 #endif

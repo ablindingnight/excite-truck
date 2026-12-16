@@ -3,6 +3,12 @@
 // mrender.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
+extern f32 gProjectionScale;
+
+extern u8 gWidescreenDisplay;
+
+extern f32 gWidescreenScale;  // widescreen x stretch
+
 #ifdef __cplusplus
 extern "C" {
 #endif

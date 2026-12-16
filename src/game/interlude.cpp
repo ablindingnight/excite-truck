@@ -216,13 +216,7 @@ struct Menu {
     s32 padC;
 };
 
-class ValueNodeV {
-public:
-    virtual const char* GetName(void);
-    virtual int Has(const char* key);
-    virtual int GetPair(int index, const char** key, const char** value);
-    virtual const char* GetValue(const char* key);
-};
+#include "game/valtable.h"
 
 void* operator new[](size_t size, const char* name);
 void operator delete[](void* p);
@@ -243,8 +237,6 @@ int GetUITextHeight(void);
 int FileCreate(const char* name);
 }
 
-extern f32 gPhysicsTime;    // time
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 extern bool gInterludeEditorHidden;     // hidden
 extern u8 gInterludePausePending;
@@ -631,7 +623,7 @@ InterludeEvent* AddInterludeEvent(void) {
     return event;
 }
 
-ValueNodeV* GetInterludeEventNode(void) { return (ValueNodeV*)GetEvent(GetPhysicsRaceOpts()->event)->node; }
+ValueNode* GetInterludeEventNode(void) { return GetEvent(GetPhysicsRaceOpts()->event)->node; }
 
 #include "game/getenum.h"
 

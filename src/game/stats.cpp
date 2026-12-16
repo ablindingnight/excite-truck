@@ -30,12 +30,8 @@ void* operator new(size_t size, const char* tag);
 #include "game/mcchunk.h"
 #include "game/eventtype.h"
 
-struct Units {
-    u8 unk0[0x10];
-    f32 speed_scale;  // offset 0x10
-};
 
-extern "C" Units* gCurrentUnits;
+
 
 VehicleInfo* GetPlayerVehicle(int slot);
 VehicleColor* GetVehicleColor(VehicleInfo* vehicle, int slot);
@@ -652,7 +648,7 @@ BOOL GetDefaultStat(u32 type, const char* name, u32* out) {
             f32 v = node->GetFloat(info->key);
             switch (type & STF_UNIT_MASK) {
             case 0x800:
-                v = v / gCurrentUnits->speed_scale;
+                v = v / gCurrentUnits.sys.s_dist.conv;
                 break;
             }
             *out = *(u32*)&v;

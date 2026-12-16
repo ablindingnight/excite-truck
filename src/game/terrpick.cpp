@@ -1,5 +1,7 @@
 // Terrain picking (0x80203FE0-0x80204330): a set of stub hooks, plus the screen-to-terrain pick that
 // walks a ray from the camera until it lands on the ground. Names are guesses apart from the message.
+#include "game/vidsetup.h"
+#include "game/mrender.h"
 #include "game/common.h"
 #include "game/ground.h"
 #include "game/log.h"
@@ -12,9 +14,6 @@
 
 extern "C" {
 int GetGroundAt(s16* h, ValVec3* pos, ValVec3* normal, void* info);
-extern s32 gScreenWidth;  // screen width
-extern s32 gScreenHeight;  // screen height
-extern f32 gProjectionScale;  // projection scale
 }
 
 // The track object class (trackobj.cpp); its default Props/Draw slots are defined here.

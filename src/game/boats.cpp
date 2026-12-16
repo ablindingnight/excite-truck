@@ -1,6 +1,7 @@
 // Background boats (0x802C2298-0x802C26F0): reads boat models and positions from _boat.val and
 // draws them bobbing and rolling. Names are guesses apart from the value keys.
 // Talks to: model, valtable, random; drawn from world.cpp.
+#include "game/physics.h"
 #include "game/common.h"
 #include "game/random.h"
 #include "game/model.h"
@@ -21,7 +22,6 @@ struct Boat {
     f32 phase;    // offset 0x10
 };
 
-extern f32 gPhysicsTime;  // race clock
 
 FixedSimpleArray<Boat, 32> gBoats;
 

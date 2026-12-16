@@ -5,7 +5,8 @@
 
 struct gxCanvas;
 
-extern "C" void MarkParentWidgetDirty(void*);
+class MenuState;
+extern "C" void MarkParentWidgetDirty(MenuState*);
 
 // The handler interface: all pure apart from the empty destructor, and novtable (no table in any retail unit and
 // no vptr store in MenuState's constructor or destructor).

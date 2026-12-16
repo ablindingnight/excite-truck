@@ -2,6 +2,7 @@
 #define GAME_RESULTSCREEN_H
 
 #include <string.h>
+#include "game/physics.h"
 #include "game/artplayer.h"
 #include "game/stopsound.h"
 #include "game/grades.h"
@@ -9,7 +10,7 @@
 #include "game/locale.h"
 #include "game/strcopy.h"
 
-extern f32 gPhysicsTime;
+
 
 namespace {
 

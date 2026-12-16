@@ -1,0 +1,28 @@
+#ifndef GAME_DRTEX_H
+#define GAME_DRTEX_H
+#include "game/common.h"
+#include "game/gxtex.h"
+
+struct TexImage {
+    u32* pal;    // offset 0x0
+    u8* tex;     // offset 0x4
+    u8* alpha;   // offset 0x8
+};
+
+struct GXTexDesc {
+    u32 format;      // offset 0x0
+    u32 mode;        // offset 0x4
+    u32 flags;       // offset 0x8
+    u32 zhint;       // offset 0xC
+    u32 wrap;        // offset 0x10
+    u32 wrapT;       // offset 0x14
+    u32 mips;        // offset 0x18
+    u8 alpha_ref;        // offset 0x1C
+    s32 lods;        // offset 0x20
+    s32 w;           // offset 0x24
+    s32 h;           // offset 0x28
+    TexImage* data;  // offset 0x2C
+    struct GXTex* user;  // offset 0x30
+};
+
+#endif

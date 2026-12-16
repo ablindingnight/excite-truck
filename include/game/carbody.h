@@ -404,4 +404,6 @@ f32 GetCarBounceY(CarBody*);
 f32 GetCarBounceZ(CarBody*);
 }
 
+extern s32 gCarBodyCount;
+
 #endif

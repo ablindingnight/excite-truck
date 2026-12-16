@@ -8,6 +8,7 @@
 // CodeWarrior emits an inline function right after the first function that references it (in
 // reverse order of first reference), and defers the rest to the end of the unit; the order of the
 // definitions below follows from that.
+#include "game/vidsetup.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -83,8 +84,8 @@ extern u8 lbl_8055F024;
 void fn_80230DA0(void);
 int GetViewCount(void);
 void ClearDashRows(void);
-extern s32 gScreenWidth;
-extern s32 gScreenHeight;
+
+
 void GetViewRect(s32* x, s32* y, s32* w, s32* h, int player);
 int GetRaceState(void);
 }  // extern "C"
@@ -162,7 +163,7 @@ int LoadingDraw(void);
 int LoadingHandleKey(int key);
 void LoadingFadeOut(void);
 
-extern RaceInfo* gRaceInfo;
+
 extern RetryFlags gResultsChoice;
 extern s32 gOverlayLastTime;
 

@@ -3,6 +3,7 @@
 // CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
 // before the PC port. Tricks are tagged MATCHING-AID.
 // Compiled as C++ (2026-10-31): the original copies the pad struct member by member, which MWCC does only in C++.
+#include "game/vidsetup.h"
 #include "game/valmatrix_mul.h"
 #include "game/matrixutil.h"
 #include "types.h"
@@ -55,8 +56,6 @@ typedef int (*CamGate)(s32 x, s32 y);
 extern u32 gFreeCamLastTime;        // the free camera's last update time (ms)
 extern f32 gFreeCamYaw;        // its yaw
 extern f32 gFreeCamPitch;        // its pitch
-extern s32 gScreenWidth;        // screen width
-extern s32 gScreenHeight;        // screen height
 
 // Moves a frame by a vector in its own axes.
 static __inline void CamMove(ValMatrix* f, const ValVec3* local) {

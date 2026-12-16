@@ -101,7 +101,6 @@ const Vec* GetLightDirection(void);
 void MarkBoneMgrDirty(void);
 }
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 extern u8 gSkipLeftoverMaskedDraw;
 
 CarModel* gCarModels[8];

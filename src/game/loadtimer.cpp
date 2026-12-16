@@ -2,6 +2,7 @@
 // LoadTimerBegin("app_begin", ...) / LoadTimerProgress(). Names are guesses.
 // LoadTimerMark and LoadTimerProgress drive the loading bars from hard-coded expected durations.
 // Talks to: mrender, kernel; used by app and raceload.
+#include "game/vidsetup.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/kernel.h"
@@ -12,8 +13,6 @@
 #include "game/halfblack.h"
 
 
-extern s32 gLayoutWidth;  // screen width
-extern s32 gLayoutHeight;  // screen height
 
 struct LoadTimer {
     u8 active;       // offset 0x0

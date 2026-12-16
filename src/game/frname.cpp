@@ -55,8 +55,8 @@ void* operator new[](size_t n, const char* tag);
 void operator delete[](void* p);
 
 struct CarIconTable;
-extern s32 gCarIconsRefCount;
-extern s32 gCarIconsRefCount;
+
+
 
 #include "game/simplearray.h"
 #include "game/evemode.h"

@@ -24,36 +24,11 @@ struct SmokeModel {
 #include "game/tscale.h"
 #include "game/vecmul.h"
 
-class ValueNodeV {
-public:
-    virtual const char* GetName(void);
-    virtual int Has(const char* key);
-    virtual int GetPair(int index, const char** key, const char** value);
-    virtual const char* GetValue(const char* key);
-    virtual const char* GetString(const char* key, const char* def);
-    virtual s32 GetIntValue(const char* key);
-    virtual s32 GetInt(const char* key, s32 def);
-    virtual f32 GetFloat(const char* key);
-    virtual f32 GetFloat(const char* key, f32 def);
-    virtual s32 GetBoolValue(const char* key);
-    virtual int GetBool(const char* key, int def);
-    virtual ValVec3 GetVec3(const char* key);
-    virtual ValVec3 GetVec3Or(const char* key, ValVec3 def);
-    virtual void Unk3C(void);
-    virtual void Unk40(void);
-    virtual void Unk44(void);
-    virtual void Unk48(void);
-    virtual void Unk4C(void);
-    virtual void Unk50(void);
-    virtual void Unk54(void);
-    virtual void Unk58(void);
-    virtual void Unk5C(void);
-    virtual ValueNodeV* GetChild(int i);
-};
+#include "game/valtable.h"
 
 extern "C" {
 int CheckEffectKeyExists(SmokeModel* model, const char* name);
-ValueNodeV* FindEffectNode(SmokeModel* model, const char* name);
+ValueNode* FindEffectNode(SmokeModel* model, const char* name);
 ValVec3 GetEffectNodeVector(SmokeModel* model, const char* node, const char* key);
 const ValMatrix* GetCarExhaustFrame(SmokeModel* model, int exhaust_index);
 SmokeModel* GetEffectInfo(s32 i);
@@ -65,7 +40,6 @@ void EmitParticles(void* sys, const Vec* pos, const Vec* dir);
 void* operator new(size_t size, const char* name);
 void* operator new[](size_t size, const char* name);
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 
 
@@ -602,11 +576,11 @@ void RadiatorSmokeMan::InitCars(void) {
         RadiatorCar* c = &cars[i];
         if (CheckEffectKeyExists(model, "radiator")) {
             RadiatorPoint* p;
-            ValueNodeV* node = FindEffectNode(model, "radiator");
+            ValueNode* node = FindEffectNode(model, "radiator");
             c->count = node->GetIntValue("count");
             p = c->pts;
             for (int k = 0; k < c->count; k++, p++) {
-                ValueNodeV* sub = node->GetChild(k);
+                ValueNode* sub = node->GetChildAt(k);
                 p->pos = sub->GetVec3("arm");
                 p->dir = sub->GetVec3("dir");
             }

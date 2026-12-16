@@ -3,6 +3,14 @@
 // gx.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
+extern u8 gGxAlphaRef;
+
+extern s32 gGxFrame;
+
+extern u32 gGxRenderFlags;  // render flags
+
+extern RVec3 gBoneVectors[81];
+
 #ifdef __cplusplus
 extern "C" {
 #endif

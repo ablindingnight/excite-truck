@@ -33,7 +33,6 @@ struct PTri {
 };
 
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 
 

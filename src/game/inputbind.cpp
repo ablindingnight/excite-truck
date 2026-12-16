@@ -3,6 +3,7 @@
 // writing them as option strings and finding the control the player is pressing. Names are guesses
 // apart from the strings.
 // Talks to: options, eventq; used by controls.
+#include "game/vidsetup.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/keybd.h"
@@ -45,8 +46,6 @@ u8 ScanCodeToKey(int key);
 int ReadBindingJoyStatus(JoyStatus* out, int chan);
 void LoadOptionString(int section, const char* key, char* out, int len);
 void SetOptionString(int section, const char* name, const char* text);
-extern s32 gScreenWidth;  // screen width
-extern s32 gScreenHeight;  // screen height
 }
 
 // This unit's data, in the target's order (names from the symbol map).

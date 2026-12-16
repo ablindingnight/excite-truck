@@ -189,25 +189,8 @@ struct SolFile {
 
 struct AnimSlot;
 
-class WObj {
-public:
-    virtual ~WObj(void) {}
-    virtual void Update(void);
-    virtual void Draw(void) = 0;
-    virtual void PostDraw(void);
-};
+#include "game/animobj.h"
 
-class AnimObj : public WObj {
-public:
-    virtual ~AnimObj(void);
-    virtual void Draw(void) = 0;
-    virtual f32 Depth(void);
-    virtual void DrawShadow(void);
-    virtual void Set(const AnimSlot* s);
-    ValMatrix frame;  // offset 0x4
-    s32 offset;    // offset 0x34
-    s16 flags;     // offset 0x38
-};
 
 class AnimModel : public AnimObj {
 public:
@@ -421,7 +404,7 @@ inline StaticCollObject* NewSolObj(s32 id, s32 event, CollShape* shape, const Va
     return new ("StaticObject") StaticCollObject(id, event, shape, placement_frame, node);
 }
 
-extern f32 __float_epsilon[];
+
 
 #include "game/sunelev.h"
 RVec3 gZeroSoundVelocity(0.0f, 0.0f, 0.0f);

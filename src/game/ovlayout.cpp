@@ -23,7 +23,7 @@
 #include "game/gart.h"
 #include "game/ilayout.h"
 #include "game/textelem.h"
-#include "game/artelemcopy.h"
+#include "game/artelem.h"
 #include "game/v2.h"
 #include "game/simplearray.h"
 #include "game/dashhelper.h"
@@ -49,7 +49,6 @@ void DrawFormattedTextElement(u32 color, int flags, const char* fmt, f32 scale, 
 #endif
 }
 
-extern f32 gWidescreenScale;  // widescreen x stretch
 
 struct FlagName {
     const char* name;
@@ -587,7 +586,6 @@ T* FindIn(const char* name, DynamicSimpleArray<T>* a) {
     return 0;
 }
 
-extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
 
 
 

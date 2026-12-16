@@ -84,7 +84,7 @@ void* operator new(size_t n, const char* tag);
 void* operator new[](size_t n, const char* tag);
 void operator delete[](void* p);
 
-extern s32 gCarIconsRefCount;
+
 
 // A car icon in a records row: a menu state (vtable lbl_803453B8 = __vt__10RecordIcon, followed in .data by the
 // zero-filled space of this unit's weak IMenuState copy). Constructed and destroyed inline as the stack array in

@@ -3,6 +3,7 @@
 // textured cross quads, and event-driven torch fires. Names are guesses apart from the
 // allocation tags, value keys, file names and messages.
 // Talks to: efxman, event, partman, mrender, texture, ground.
+#include "game/carmodel.h"
 #include <string.h>
 #include "game/valmatrix_mul.h"
 #include "game/efxcar.h"
@@ -67,8 +68,6 @@ f32 SwapTexLodBias(f32 lod);
 void* operator new(size_t size, const char* name);
 void* operator new[](size_t size, const char* name);
 
-extern void* gCarModels[];  // car models
-extern f32 __float_epsilon[];    // FLT_EPSILON
 
 
 

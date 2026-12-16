@@ -51,8 +51,8 @@ void ClearGlareStreaks(void);
 
 }  // extern "C"
 
-u32 gScreenWidth = 640;  // screen width
-u32 gScreenHeight = 480;  // screen height
+s32 gScreenWidth = 640;  // screen width
+s32 gScreenHeight = 480;  // screen height
 extern u8 gCanvasDefaultFormat;
 
 u32 gScreenStride;
