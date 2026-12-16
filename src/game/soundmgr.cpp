@@ -5,6 +5,9 @@
 // Runs as the "SoundManager::Update" background task; also cleans up one-shot sounds.
 // Talks to: sound, mixer, voicesnd, bg, kernel.
 #include "game/bg.h"
+
+class GameSound;
+struct Listener;
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -29,8 +32,6 @@ extern "C" {
 }
 
 extern "C" {
-void UpdateSoundActive(GameSound* sound, void* listeners, s32 n);
-void UpdateGameSound(GameSound* sound, void* listeners, s32 n);
 }
 
 #include "game/listener.h"

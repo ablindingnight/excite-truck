@@ -205,6 +205,8 @@ int InitializeSoundManager(void);
 int IsSoundActive(void);
 void LogSoundGrabFailure(const char* name);
 void ReleaseSoundSamples(void);
+void UpdateGameSound(GameSound* sound, Listener* listeners, int n);
+void UpdateSoundActive(GameSound* sound, Listener* listeners, int n);
 #ifdef __cplusplus
 }
 #endif
