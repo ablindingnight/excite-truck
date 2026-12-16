@@ -2,6 +2,7 @@
 // re-entry puffs, the invincible-car sparks and the stunt fog colour, plus the menu copies of
 // the emitter setup. Names are guesses apart from the allocation tags and file names.
 // Registers world event handlers. Talks to: efxman, partman, event, mrender, world.
+#include "game/partman.h"
 #include "game/event.h"
 #include "game/mem.h"
 #include "game/common.h"
@@ -41,19 +42,10 @@ s32 GetCarSecondLodModel(CarModel* model);
 void RegisterEventHandler(EventHandler handler, u8 type);
 void EventUnInstallHandler(EventHandler handler);
 
-void BeginMenuParticles(void);
-void SortPartSystems(void);
-void SetParticleTimeStep(f32 time);
-void UpdateAllItems(void);
-void DrawParticleSystems(int a);
-void* CreateParticleSystem(PartParams* params, const char* owner, const char* tex);
-void DestroyParticleSystem(void* sys);
-void EmitParticles(void* sys, const ValVec3* pos, const ValVec3* dir);
-void EmitParticleTrail(void* sys, const ValVec3* pos, const ValVec3* dir, f32 angVel);
 // The stunt effects hand the emitters copies of the position and velocity (the Wii passes them as
 // by-value aggregates); partman takes const pointers.
-static inline void EmitCopy(void* emitter, ValVec3 position, ValVec3 velocity) { EmitParticles(emitter, &position, &velocity); }
-static inline void EmitCopySpin(void* emitter, ValVec3 position, ValVec3 velocity, f32 spin) { EmitParticleTrail(emitter, &position, &velocity, spin); }
+static inline void EmitCopy(PartSys* emitter, ValVec3 position, ValVec3 velocity) { EmitParticles(emitter, &position, &velocity); }
+static inline void EmitCopySpin(PartSys* emitter, ValVec3 position, ValVec3 velocity, f32 spin) { EmitParticleTrail(emitter, &position, &velocity, spin); }
 }
 
 
@@ -168,8 +160,8 @@ struct StuntEmitters {
         DestroyParticleSystem(e0);
         DestroyParticleSystem(e1);
     }
-    void* e0;  // offset 0x0
-    void* e1;  // offset 0x4
+    PartSys* e0;  // offset 0x0
+    PartSys* e1;  // offset 0x4
 };
 
 struct SavedFog {

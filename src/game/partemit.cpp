@@ -1,3 +1,4 @@
+#include "game/partman.h"
 #include "game/event.h"
 #include "game/mem.h"
 #include "game/partsys.h"
@@ -111,8 +112,6 @@ void* search_sorted_array(const void* key, const void* base, u32 count, u32 size
 void RegisterEventHandler(EventHandler handler, u8 type);
 void EventUnInstallHandler(EventHandler handler);
 void DrawVisibleTerChunks(void);
-PartSys* LoadParticleSystem(const char* name);
-void ProcessPartSystemRelease(PartSys* sys);
 Chunks* GetOrCreateChunkSystem(const char* name);
 void ReleaseChunkSystem(Chunks* c);
 ValueTable* GetTrackEffectTable(int i);

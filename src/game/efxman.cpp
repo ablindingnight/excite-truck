@@ -5,6 +5,7 @@
 // InitEfxSystems, LoadAllEffects, UpdateAllEfx and DrawAllEfx fan out to every effect subsystem in a
 // fixed order.
 // Talks to: partman, sparks, skid, fire, partemit, birds, stuntpart, world.
+#include "game/partman.h"
 #include "game/amaster.h"
 #include "game/stuntpart.h"
 
@@ -71,13 +72,6 @@ void ShutdownSkidMarks(void);
 void ResetSkidMarks(void);
 void CompactActiveSkidStrips(void);
 void DrawSkidMarks(void);
-void ResetParticleGlobals(void);
-void SortParticleSystems(void);
-void InitParticleManager(void);
-void ResetAllItems(void);
-void ResetParticleTime(void);
-void UpdateParticleSystems(void);
-void DrawParticleSystems(int mode);
 void InitializeSmokeSystems(void);
 void CleanUpSmokeEffects(void);
 void DrawSmoke(int mode);

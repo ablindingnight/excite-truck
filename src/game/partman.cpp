@@ -1,3 +1,4 @@
+#include "game/partman.h"
 #include "game/mem.h"
 #include "game/partsys.h"
 // Particle manager (0x8028DF58-0x80291784): particle systems built from .val tables ("Max_particles",
@@ -168,7 +169,7 @@ void ResetTypeTableCount(TypeTable* types);
 void ClearTypeTable(TypeTable* types);
 int FindPartTypeByName(TypeTable* types, const char* name, s32* idx);
 void SortPartSysByPriority(SysList* l);
-void OnPartSysCreated(const void* owner, PartSys* s);
+void OnPartSysCreated(const char* name, PartSys* s);
 void fn_8028F5A4(void);
 void EmitSizedParticle(PartSys* sys, const V3* pos, const V3* dir, f32 size);
 void EmitParticleEffect(PartSys* sys, const V3* pos, const V3* dir, f32 scale);
@@ -264,11 +265,11 @@ void DrawParticleSystems(int) {
 
 static const char* gParticleTypeNames[3] = {"Simple", "Animated", "Rotating"};
 
-PartSys* CreateParticleSystem(const PartParams* params, const void* owner, const char* tex) {
+PartSys* CreateParticleSystem(const PartParams* params, const char* name, const char* tex) {
     PartSys* sys = new ("partman") PartSys(params, tex);
     AddToPartSysList(&gParamPartSysList, sys);
     AddToPartSysList(&gPartSysList, sys);
-    OnPartSysCreated(owner, sys);
+    OnPartSysCreated(name, sys);
     return sys;
 }
 
@@ -589,7 +590,7 @@ int PowerOf4Sqrt(int n) {
     return 0;
 }
 
-void OnPartSysCreated(const void* owner, PartSys* s) {}
+void OnPartSysCreated(const char* name, PartSys* s) {}
 
 void fn_8028F5A4(void) {}
 

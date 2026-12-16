@@ -1,3 +1,4 @@
+#include "game/partman.h"
 #include "game/ground.h"
 #include "game/loading.h"
 #include "game/mem.h"
@@ -145,7 +146,6 @@ void RegisterEfxCallback(void (*cb)(const DropHit* hits, int n));
 void ClearGxFogRange(void);
 
 void fn_8028E61C(PartParams* d);
-PartSys* CreateParticleSystem(const PartParams* params, const void* owner, const char* tex);
 ValueNode* GetEffectInfo(int i);
 int CheckEffectKeyExists(ValueNode* model, const char* key);
 ValueNode* FindEffectNode(ValueNode* model, const char* key);

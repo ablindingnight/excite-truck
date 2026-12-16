@@ -1,3 +1,4 @@
+#include "game/partman.h"
 #include "game/event.h"
 #include "game/dot.h"
 #include "game/mem.h"
@@ -110,8 +111,6 @@ struct Paint {
 extern "C" {
 void RegisterEventHandler(EventHandler handler, u8 type);
 void EventUnInstallHandler(EventHandler handler);
-PartSys* CreateParticleSystem(const PartParams* params, const void* owner, const char* tex);
-void EmitDustTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 size);
 int BeginBillboards(int n);
 void EndBillboards(void);
 void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z);
