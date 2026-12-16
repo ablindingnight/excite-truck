@@ -42,8 +42,6 @@
 
 struct gArtSet;
 
-#define S32(p, o) (*(s32*)((u8*)(p) + (o)))
-#define U8(p, o) (*(u8*)((u8*)(p) + (o)))
 
 // A popup that waits for the card, then counts down before closing.
 struct WaitPopup {
@@ -89,7 +87,7 @@ gArtSet* gArtGet(const char* art);
 void operator delete(void* p);
 
 extern "C" const ModeEntry gMainMenuModes[5];  // defined inside the extern "C" block below
-extern s32 gThankYouRampDelay;
+extern s32 gThankYouSlideOffset;
 
 extern "C" s32 gChallengeMenuMode;
 extern "C" s32 gMainMenuLastSlot;
@@ -159,7 +157,6 @@ int DisplayControllerTypeWarning(int) {
 
 
 char gKioskVersionText[0x40];  // version text buffer
-
 
 
 // A read-only menu value: shows the string-table name of the int it points at; Prev/Next do nothing (vtable
@@ -514,7 +511,6 @@ u32 PollFrontEndSelectionMenu(u8* p) { return 0; }
 class LocString;
 
 
-
 #include "game/flagguard.h"
 
 void ClearUnlockAll(void);
@@ -641,7 +637,7 @@ s32 gMainMenuMode;
 u8 gInCareerDifficultyMenu;
 u8 gInChallengeDifficultyMenu;
 s32 gThankYouStartTime;
-u8* gThankYouLogo;
+LogoMover* gThankYouLogo;
 
 extern "C" {
 
@@ -944,7 +940,6 @@ int ShowMainMenu(void) {
 }
 
 
-
 }  // extern "C"
 
 // y of the drift curve at x, scaled by the remaining ease u.
@@ -977,32 +972,20 @@ void CalculateAttractModeCursorDrift(f32 x, f32 y, f32* outX, f32* outY) {
 
 }  // extern "C"
 
-// Starts a {start, dur, on} ramp.
-static inline void SetRamp(u8* ramp, s32 start, s32 dur) {
-    U8(ramp, 0x8) = 1;
-    S32(ramp, 0x0) = start;
-    S32(ramp, 0x4) = dur;
-}
 
-s32 gThankYouRampDelay = 0x352;
+// Initial horizontal displacement of the thank-you logo.
+s32 gThankYouSlideOffset = 0x352;
 f32 gThankYouLogoTime = 0.7f;
 
-static inline void RestartRamps(u8* logo) {
-    s32 b;
-    s32 a;
-    a = S32(logo, 0x4);
-    b = S32(logo, 0x8);
-    SetRamp(logo + 0x48, gThankYouRampDelay + a, b);
-    u8* logo_state = gThankYouLogo;
-    SetRamp(logo_state + 0x54, a, b);
-    U8(logo_state, 0x44) = 0;
-}
 
 extern "C" {
 
 void RestartThankYouLogo(void) {
     if (gThankYouLogo) {
-        RestartRamps(gThankYouLogo);
+        s32 x = gThankYouLogo->GetX();
+        s32 y = gThankYouLogo->GetY();
+        gThankYouLogo->JumpTo(gThankYouSlideOffset + x, y);
+        gThankYouLogo->MoveTo(x, y);
     }
 }
 
@@ -1026,7 +1009,7 @@ void DisplayThankYouScreen(void) {
         sMenuEnd,
     };
     gThankYouStartTime = GetMilliseconds();
-    gThankYouLogo = (u8*)&logo;
+    gThankYouLogo = &logo;
     MenuDesc desc = {"thankyou.lyt", 0, 0, 0, 0};
     desc.items = items;
     SetTextTransform(CalculateAttractModeCursorDrift);

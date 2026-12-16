@@ -77,6 +77,19 @@ public:
         m.vis = 0;
         m.hide_when_done = 0;
     }
+    void JumpTo(s32 px, s32 py) {
+        m.jumpOn = 1;
+        m.jumpX = px;
+        m.jumpY = py;
+    }
+    void MoveTo(s32 px, s32 py) {
+        m.moveOn = 1;
+        m.moveX = px;
+        m.moveY = py;
+        m.hide_when_done = 0;
+    }
+    s32 GetX(void) const { return x; }
+    s32 GetY(void) const { return y; }
     // Enter/Exit/Update are defined in logomover_inl.h (out of line in popwarn.cpp, as in retail).
     virtual void Enter(void);
     virtual void Exit(void);

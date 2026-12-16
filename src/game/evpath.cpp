@@ -1286,13 +1286,8 @@ inline void EvCupBar::Enter(void) {
     }
     if (cup) {
         m.vis = 0;
-        m.jumpOn = 1;
-        s32 y;
-        s32 x = this->x;
-        y = this->y;
-        m.jumpX = x;
-        m.jumpY = y;
-        f6C = x;
+        JumpTo(GetX(), GetY());
+        f6C = GetX();
         timer = 0.0f;
         if (cup) {
             if (cup->AllDone() && !perfect) {
@@ -1531,13 +1526,8 @@ inline void EvEventBar::Enter(void) {
     m.idx = GetControlGroup((u8*)this);
     if (contest) {
         m.vis = 0;
-        m.jumpOn = 1;
-        s32 y;
-        s32 x = this->x;
-        y = this->y;
-        m.jumpX = x;
-        m.jumpY = y;
-        baseX = x;
+        JumpTo(GetX(), GetY());
+        baseX = GetX();
         slide = 0.0f;
         passed = contest->Unlocked();
         perfected = contest->Done();
@@ -1560,11 +1550,7 @@ inline void EvEventBar::Update(void) {
         f32 d = GetUIFrameTime() / 0.1f;
         slide = Clamp01(slide + (this == gSelectedEventBar ? d : -d));
         int dx = (int)(-27.0f * slide);
-        s32 y = this->y;
-        s32 baseX = this->baseX;
-        m.jumpX = baseX + dx;
-        m.jumpY = y;
-        m.jumpOn = 1;
+        JumpTo(this->baseX + dx, GetY());
         UIMoveGroup(gEventBars.Find(this) + 11, dx - was, 0);
         UIMoveGroup(gEventBars.Find(this) + 21, dx - was, 0);
         if (passed) {
