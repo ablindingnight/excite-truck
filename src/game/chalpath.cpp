@@ -62,30 +62,6 @@ extern u8 gChallengeUnlockSoundPlayed;
 extern u8 gShowingChallengeRecords;
 extern u8 gChallengePickingEvent;
 
-// A challenge event as the map shows it.
-class ChalEvent {
-public:
-    virtual ~ChalEvent(void);
-    virtual const char* Name(void);  // 0x0C
-    virtual void s10(void);
-    virtual void s14(void);
-    virtual void s18(void);
-    virtual void s1C(void);
-    virtual s32 Id(void);            // 0x20
-    virtual void s24(void);
-    virtual s32 Score(void);         // 0x28
-    virtual s32 Grade(void);         // 0x2C
-    virtual void s30(void);
-    virtual void s34(void);
-    virtual void s38(void);
-    virtual s32 Target(void);        // 0x3C
-    virtual void s40(void);
-    virtual void s44(void);
-    virtual int Complete(void);      // 0x48
-};
-
-class ChalLevel;
-
 namespace {
 
 /* Class name unproven */
@@ -106,8 +82,8 @@ public:
 // An event marker ("eventcontrol").
 class EventNode : public PathNode {
 public:
-    EventNode(void* e) {
-        ev = e;
+    EventNode(IContest* e) {
+        event = e;
         pulse_pending = 0;
         sel = 0;
         open = 1;
@@ -135,7 +111,7 @@ public:
     virtual void Refresh(void) { sel = 0; }
     virtual void Dim(void) { open = 1; }
 
-    void* ev;   // offset 0x18
+    IContest* event;   // offset 0x18
     u8 sel;     // offset 0x1C
     u8 open;    // offset 0x1D
     u8 pulse_pending;     // offset 0x1E
@@ -147,7 +123,7 @@ public:
 // A difficulty marker ("pathcontrol").
 class LevelNode : public PathNode {
 public:
-    LevelNode(ChalLevel* l, int i) {
+    LevelNode(IBracket* l, int i) {
         index = i;
         lv = l;
         sel = 0;
@@ -182,7 +158,7 @@ public:
         }
     }
 
-    ChalLevel* lv;  // offset 0x18
+    IBracket* lv;  // offset 0x18
     u8 sel;         // offset 0x1C
     u8 open;        // offset 0x1D
     u8 focus_shown;         // offset 0x1E
@@ -194,35 +170,14 @@ public:
 
 }  // namespace
 
-
-
-// A challenge difficulty: its events.
-class ChalLevel {
-public:
-    virtual ~ChalLevel(void);
-    virtual void s0C(void);
-    virtual void s10(void);
-    virtual void s14(void);
-    virtual int NumEvents(void);       // 0x18
-    virtual void* GetEvent(int i);     // 0x1C
-};
-
-// The challenge path (gChallengePath): up to three difficulties.
-class ChalPath {
-public:
-    virtual ~ChalPath(void);
-    virtual int NumLevels(void);       // 0x0C
-    virtual ChalLevel* GetLevel(int i);  // 0x10
-};
-
 int IsSpecialChassisUnlocked(const char* name);
 
 void* operator new(size_t size, const char* tag);
 
 extern "C" {
-ChalPath* GetChallengePath(int a);
+IPath* GetChallengePath(int a);
 extern u8 gChallengeUnlockPending;
-extern ChalPath* gChallengePath;
+extern IPath* gChallengePath;
 }
 
 void* operator new(size_t size, const char* tag);
@@ -248,7 +203,7 @@ public:
 };
 
 extern "C" int ResetPathFlags(int*);
-ChalPath* gChallengePath;  // the challenge path
+IPath* gChallengePath;  // the challenge path
 u8 gChallengeUnlockPending;
 bool gChallengeScreenShown;
 u8 gShowingChallengeRecords;
@@ -309,7 +264,7 @@ struct PathScreenBuf {
     // Whether every event of the path is complete.
     bool AllComplete(void) const {
         for (int i = 0; i < numEvents; i++) {
-            if (!((ChalEvent*)evObjs[i])->Complete()) {
+            if (!evObjs[i]->Done()) {
                 return false;
             }
         }
@@ -364,17 +319,17 @@ struct PathScreenBuf {
         int i;
         int j;
         numEvents = 0;
-        numLevels = gChallengePath->NumLevels();
+        numLevels = gChallengePath->Count();
         memset(evObjs, 0, sizeof(evObjs));
         memset(lvObjs, 0, sizeof(lvObjs));
         events.count = 0;
         levels.count = 0;
-        for (i = 0; i < MinI(gChallengePath->NumLevels(), 3); i++) {
-            lvObjs[i] = gChallengePath->GetLevel(i);
-            levels.Push(new ("pathcontrol") LevelNode(gChallengePath->GetLevel(i), i));
-            for (j = 0; j < MinI(lvObjs[i]->NumEvents(), 6); j++) {
-                evObjs[numEvents] = lvObjs[i]->GetEvent(j);
-                events.Push(new ("eventcontrol") EventNode(gChallengePath->GetLevel(i)->GetEvent(j)));
+        for (i = 0; i < MinI(gChallengePath->Count(), 3); i++) {
+            lvObjs[i] = gChallengePath->Get(i);
+            levels.Push(new ("pathcontrol") LevelNode(gChallengePath->Get(i), i));
+            for (j = 0; j < MinI(lvObjs[i]->Count(), 6); j++) {
+                evObjs[numEvents] = lvObjs[i]->Get(j);
+                events.Push(new ("eventcontrol") EventNode(gChallengePath->Get(i)->Get(j)));
                 numEvents++;
             }
         }
@@ -441,8 +396,8 @@ struct PathScreenBuf {
         if (gChallengePickingEvent) {
             gShowingChallengeRecords = 1;
             UIHideGroup(0x1E);
-            s32 difficulty = ((IContest*)gChallengeScreen->evObjs[gChallengeScreen->event])->Difficulty();
-            ShowEventRecordsMenu(((IContest*)gChallengeScreen->evObjs[gChallengeScreen->event])->EventId(), difficulty);
+            s32 difficulty = gChallengeScreen->evObjs[gChallengeScreen->event]->Difficulty();
+            ShowEventRecordsMenu(gChallengeScreen->evObjs[gChallengeScreen->event]->EventId(), difficulty);
             UIShowGroup(0x1E);
             UpdateUIPulse(0);
             gShowingChallengeRecords = 0;
@@ -530,8 +485,8 @@ struct PathScreenBuf {
     GameSound* sound;        // offset 0x14: "a_levelup.sfx"
     FixedSimpleArray<EventNode*, 6> events;  // offset 0x18
     FixedSimpleArray<LevelNode*, 3> levels;  // offset 0x3C
-    ChalLevel* lvObjs[3];  // offset 0x54
-    void* evObjs[6];       // offset 0x60
+    IBracket* lvObjs[3];  // offset 0x54
+    IContest* evObjs[6];      // offset 0x60
 };
 
 }  // namespace
@@ -619,7 +574,7 @@ void RunChallengeEvent(void) {
     driver = GetDriver(0)->id;
     s32 vehicle = GetVehicle(GetDriver(0)->vehicle)->id;
     u32 color = GetDriver(0)->color;
-    event = ((ChalEvent*)gChallengeScreen->evObjs[gChallengeScreen->event])->Id();
+    event = gChallengeScreen->evObjs[gChallengeScreen->event]->EventId();
     track = GetEvent(event)->track;
     arg = gChallengeScreen->arg;
     if (ChooseChallengeVehicle(&vehicle, &color, track, arg)) {
@@ -697,8 +652,6 @@ void EventNode::Update(void) {
 extern "C" {
 void GetUIPulseGlow(u8* alpha, f32* grow, u32* color, int a);
 
-#define EV ((ChalEvent*)ev)
-
 // Event node: its tile (pulsing while selected), name, grade and "score/target".
 }  // extern "C"
 
@@ -740,14 +693,14 @@ void EventNode::Draw(void) {
         f32 ny = y + grow * hh;
         DrawArtPictureRect(art, nx, ny, 0.0f, (1.0f + grow) * (f32)w, (1.0f + grow) * (f32)h, part, draw_color);
     }
-    DrawColoredText(EV->Name(), font, 15.0f + x, y + sTextY, color, 0x11, 0.65f, 0.0f, 1.0f);
-    const char* grade = EV->Grade() != -1 ? GetGradeDisplayName(EV->Grade()) : "-";
+    DrawColoredText(event->TrackName(), font, 15.0f + x, y + sTextY, color, 0x11, 0.65f, 0.0f, 1.0f);
+    const char* grade = event->BestGrade() != -1 ? GetGradeDisplayName(event->BestGrade()) : "-";
     DrawColoredText(grade, font, 205.0f + x, y + sTextY, gradeColor, 0x14, 0.65f, 0.0f, 1.0f);
-    FormatIntegerBuffer(target, 30, EV->Target());
-    if (EV->Score() <= 0) {
+    FormatIntegerBuffer(target, 30, event->PassScore());
+    if (event->Best() <= 0) {
         SafeSprintf(line, 30, "0/%s", target + 1);
     } else {
-        FormatIntegerBuffer(line, 30, EV->Score());
+        FormatIntegerBuffer(line, 30, event->Best());
         SafeSprintf(line, 30, "%s/%s", line, target + 1);
     }
     DrawColoredText(line, font, 350.0f + x, y + sTextY, color, 0x12, 0.65f, 0.0f, 1.0f);
@@ -770,7 +723,7 @@ void LevelNode::Update(void) {
 // The node's label source (slot 0xC returns the text).
 class NodeText {
 public:
-    virtual ~NodeText(void);  // 0x08 (the level's Bracket (ChalLevel): slot 0 is __dt__7Bracket)
+    virtual ~NodeText(void);  // 0x08 (the level's Bracket (IBracket): slot 0 is __dt__7Bracket)
     virtual const char* GetText(void);  // 0xC
 };
 

@@ -17,46 +17,9 @@
 #include "game/gamedb.h"
 #include "game/menustate.h"
 #include "game/evemode.h"
-
-
+#include "game/eventpath.h"
 
 void operator delete(void* p);
-
-
-
-// An event of a cup.
-class EventChoice {
-public:
-    virtual ~EventChoice(void);  // 0x08 (pathclass Contest: slot 0 is __dt__7Contest)
-    virtual const char* Name(void);    // 0x0C
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual const char* Course(void);  // 0x1C
-    virtual long Event(void);          // 0x20
-};
-
-// A cup in one of the career paths.
-class CupChoice {
-public:
-    virtual ~CupChoice(void);  // 0x08 (pathclass Bracket: slot 0 is __dt__7Bracket)
-    virtual const char* Name(void);  // 0x0C
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual int EventCount(void);    // 0x18
-    virtual EventChoice* Get(int i);   // 0x1C
-    virtual void v20(void);
-    virtual int Unlocked(void);  // 0x24
-    virtual void v28(void);
-    virtual int Hidden(void);    // 0x2C
-};
-
-class CupChoiceList {
-public:
-    virtual ~CupChoiceList(void);  // 0x08 (pathclass Path: slot 0 is __dt__4Path)
-    virtual int Count(void);            // 0x0C
-    virtual CupChoice* Get(int i);      // 0x10
-};
 
 // One cup name in the header.
 struct CupNameSlot {
@@ -103,8 +66,8 @@ public:
 };
 
 struct CarPickScreen {
-    CupChoiceList* all;       // offset 0x0
-    CupChoiceList* lists[3];  // offset 0x4
+    IPath* all;       // offset 0x0
+    IPath* lists[3];  // offset 0x4
     s32 cur;                  // offset 0x10
     struct CarIconTable* set;   // offset 0x14
     CupNameSlot names[6];     // offset 0x18
@@ -117,8 +80,8 @@ CarPickScreen* gCarPickScreen;
 static inline int AnyShown(int i) {
     for (int j = 0; j < 3; j++) {
         if (i < gCarPickScreen->lists[j]->Count()) {
-            CupChoice* cup = gCarPickScreen->lists[j]->Get(i);
-            if (cup->Unlocked() || !cup->Hidden()) {
+            IBracket* cup = gCarPickScreen->lists[j]->Get(i);
+            if (cup->Open() || !cup->Gated()) {
                 return 1;
             }
         }
@@ -126,10 +89,10 @@ static inline int AnyShown(int i) {
     return 0;
 }
 
-static inline int AnyUnlocked(int i) {
+static inline int AnyOpen(int i) {
     for (int j = 0; j < 3; j++) {
         if (i < gCarPickScreen->lists[j]->Count()) {
-            if (gCarPickScreen->lists[j]->Get(i)->Unlocked()) {
+            if (gCarPickScreen->lists[j]->Get(i)->Open()) {
                 return 1;
             }
         }
@@ -170,7 +133,7 @@ static inline int FindIcon(IconTable* icons, const char* name) {
     return -1;
 }
 
-extern "C" CupChoiceList* GetCareerPath(int i);
+extern "C" IPath* GetCareerPath(int i);
 extern "C" CarIconTable* LoadCarIconTable(void);
 extern "C" int SelectNextRecordsCup(int);
 extern "C" int SelectPreviousRecordsCup(int);
@@ -299,7 +262,7 @@ inline void FillTimeRecordRows(CarPickScreen* s) {
     }
     int unlocked = 0;
     for (int j = 0; j < 3; j++) {
-        if (s->lists[j]->Count() > s->cur && s->lists[j]->Get(s->cur)->Unlocked()) {
+        if (s->lists[j]->Count() > s->cur && s->lists[j]->Get(s->cur)->Open()) {
             unlocked = 1;
         }
     }
@@ -307,14 +270,14 @@ inline void FillTimeRecordRows(CarPickScreen* s) {
         s->icons[k]->visible = 0;
     }
     if (unlocked) {
-        CupChoice* cup = s->all->Get(s->cur);
-        for (int k = 0; k < MinI(cup->EventCount(), 6); k++) {
-            EventChoice* event = cup->Get(k);
-            SafeStrCopy(s->rows[k].name, event->Name(), 0x20);
-            SafeStrCopy(s->rows[k].course, event->Course(), 0x20);
-            Statistic s0(IdentGetCurrentSlot(), 0x20507, event->Event(), 0);
-            Statistic s1(IdentGetCurrentSlot(), 0x20507, event->Event(), 1);
-            Statistic s2(IdentGetCurrentSlot(), 0x20507, event->Event(), 2);
+        IBracket* cup = s->all->Get(s->cur);
+        for (int k = 0; k < MinI(cup->Count(), 6); k++) {
+            IContest* event = cup->Get(k);
+            SafeStrCopy(s->rows[k].name, event->TrackName(), 0x20);
+            SafeStrCopy(s->rows[k].course, event->FriendlyName(), 0x20);
+            Statistic s0(IdentGetCurrentSlot(), 0x20507, event->EventId(), 0);
+            Statistic s1(IdentGetCurrentSlot(), 0x20507, event->EventId(), 1);
+            Statistic s2(IdentGetCurrentSlot(), 0x20507, event->EventId(), 2);
             s->icons[k]->visible = 1;
             if (s0.IsBetterThan(&s1)) {
                 if (s0.IsBetterThan(&s2)) {
@@ -368,7 +331,7 @@ void HideUnavailableCups(void) {
         if (!AnyShown(i)) {
             UIHideGroup(i + 0x10);
         }
-        if (!AnyUnlocked(i)) {
+        if (!AnyOpen(i)) {
             UIHideGroup(i + 0x1A);
         }
     }
@@ -402,7 +365,7 @@ int SelectPreviousRecordsCup(int) {
 
 // "Next cup" on the records screen: moves to the next cup any list has unlocked.
 int SelectNextRecordsCup(int) {
-    if (AnyUnlocked(gCarPickScreen->cur + 1)) {
+    if (AnyOpen(gCarPickScreen->cur + 1)) {
         gCarPickScreen->cur++;
         FillTimeRecordRows(gCarPickScreen);
         HighlightBest();
