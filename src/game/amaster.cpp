@@ -4,6 +4,7 @@
 // InitializeArenaMaster creates it by event type (ZoneMaster, BetaMaster, ring challenge, crush) or a
 // NullArenaMaster; the forwarders include HandleCarRespawn, ApplyDamageFactor and DrawArenaTimesPage.
 // Talks to: zone, betarace, ringchal, crushmaster, tutorial, deity, awards.
+#include "game/gameloop.h"
 #include "game/mem.h"
 #include "game/playerlook.h"
 #include "game/raceresultentry.h"
@@ -210,7 +211,7 @@ void LockArenaResults(void) { gCurrentArenaMaster->LockResults(); }
 
 void UnlockArenaResults(void) { gCurrentArenaMaster->UnlockResults(); }
 
-int HandleMasterKey(int p, int key) {
+int HandleMasterKey(int p, u16 key) {
     if (HandleTutorialKey(p, key)) {
         return 1;
     }

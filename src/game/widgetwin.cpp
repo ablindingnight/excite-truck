@@ -61,7 +61,7 @@ void WindowPressB(Window* win, s32 x, s32 y);
 void UpdateWindowPointer(Window* win, s32 x, s32 y);
 void ScrollWindowHoverUp(Window* w, s32 x, s32 y);
 void ForwardPointerToHover(Window* w, s32 x, s32 y);
-void ProcessWindowInput(Window* win, u16 key);
+
 void UpdateUIFrameTime(void);
 void UpdateWindowWidgets(Window* win);
 void HandleMemcardAsyncError(void);

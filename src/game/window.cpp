@@ -287,7 +287,7 @@ void ForwardPointerToHover(Window* win, s32 x, s32 y) {
     }
 }
 
-void ProcessWindowInput(Window* win, u32 key) {
+void ProcessWindowInput(Window* win, u16 key) {
     AllowKeySound();
     if (!win->pressed) {
         if (win->focus && win->focus->HandleKey(key)) {

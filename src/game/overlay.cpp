@@ -104,7 +104,7 @@ int DrawArenaIntro(int player);
 void UpdateDashHelper(void);
 void SetScreenViewports(int numPlayers);
 void DrawArenaOverlay(int player);
-int HandleMasterKey(int player, u16 key);
+
 void DrawAwards(void);
 int DrawArenaTimesPage(void);
 void PlayDashSounds(void);

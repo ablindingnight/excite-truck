@@ -15,4 +15,6 @@ void PrevEditMode(void);
 void RunRace(RaceSetup* setup, GameListener* listener);
 void RunSoloRace(RaceSetup* setup);
 
+extern "C" int HandleMasterKey(int p, u16 key);
+
 #endif

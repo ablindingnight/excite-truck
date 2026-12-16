@@ -76,4 +76,6 @@ void SuppressKeySound(void);
 }
 #endif
 
+extern "C" void ProcessWindowInput(Window* win, u16 key);
+
 #endif
