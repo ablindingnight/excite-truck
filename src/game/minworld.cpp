@@ -200,7 +200,7 @@ void UpdateMinWorldSlots(void) {
         s = &gMinWorldSlots[i];
         b = &bodies[i];
         w = &wheels[i];
-        c = cross[i].row;
+        c = cross[i].wheel_anchors;
         int j;
         s->frame.pos.Set(b->pos.x, b->pos.y, b->pos.z);
         s->frame.rot.x.Set(b->rot[0].x, b->rot[0].y, b->rot[0].z);

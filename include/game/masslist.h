@@ -1,7 +1,6 @@
 #ifndef GAME_MASSLIST_H
 #define GAME_MASSLIST_H
-// The car physics solver's per-car records (masslist.cpp owns them, GetMassListArrays hands them out) and its functions.
-// carbody.cpp still has its own view of them (CbSolMass...): its vector type is not code-identical. Names are guesses.
+// The car physics solver's per-car records (masslist.cpp owns them, GetMassListArrays hands them out) and its functions. Names are guesses.
 #include "game/common.h"
 #include "game/mvec4.h"
 
@@ -49,10 +48,32 @@ struct ContactSet {
     u8 pad1B0[0x40];
 };
 
+// A car's integrator parameters (IntegrateCarDynamics' rows). Four-wheel lanes are front left, front right, rear left,
+// rear right.
 struct CrossSet {
     CrossSet(void);
-    MVec4 row[25];   // offset 0x0, the integrator's per-car parameter rows (IntegrateCarDynamics t[]): 0-3 wheel anchors
-                     // (body space), 7-9 and 12-17 per-wheel suspension lanes, 10-11 tyre force fit, ...
+    MVec4 wheel_anchors[4];  // offset 0x0, in body space
+    MVec4 inverse_wheel_mass;  // offset 0x40
+    MVec4 inverse_wheel_inertia;  // offset 0x50
+    MVec4 drag_params;  // offset 0x60, air drag in x, collision height in w
+    MVec4 wheel_radii;  // offset 0x70
+    MVec4 contact_stiffness;  // offset 0x80
+    MVec4 contact_damping;  // offset 0x90
+    MVec4 tyre_force_fit;  // offset 0xA0
+    MVec4 base_tyre_force_fit;  // offset 0xB0, as set up; StepCarBodies scales the copy above
+    MVec4 spring_rates;  // offset 0xC0
+    MVec4 bump_damping;  // offset 0xD0
+    MVec4 rebound_damping;  // offset 0xE0
+    MVec4 sway_rates;  // offset 0xF0
+    MVec4 bump_stop_heights;  // offset 0x100
+    MVec4 bump_stop_rates;  // offset 0x110
+    MVec4 steering_limits;  // offset 0x120
+    MVec4 toe_offsets;  // offset 0x130
+    MVec4 camber_angles;  // offset 0x140
+    MVec4 drive_split;  // offset 0x150
+    MVec4 brake_torque;  // offset 0x160
+    MVec4 rear_coupling;  // offset 0x170
+    MVec4 unk180;  // offset 0x180
 };
 
 struct CxEntry {
@@ -65,6 +86,7 @@ void FreeMassList(void);
 void AddMassListCar(void);
 void ResetMassListCar(int car, const ValMatrix* mtx, f32 forward_speed);
 void PostUpdateAllCars(void);
+void GetMassListCx(int car, CrossSet** out);
 void GetMassListArrays(MassSet** m, ContactSet** cs, CrossSet** cc, CxEntry** cx, s32* n);
 }
 

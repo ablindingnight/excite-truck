@@ -18,6 +18,7 @@
 #include "game/mtx33.h"
 #include "game/rvec.h"
 #include "game/mvec4.h"
+#include "game/masslist.h"
 #include "game/gvec4.h"
 #include "game/raceopts.h"
 #include "game/gamedb.h"
@@ -1014,22 +1015,21 @@ void StartCarWipers(CarBody* car) {
 }  // extern "C"
 
 extern "C" {
-void GetMassListCx(s32 car, u8** out);
 void SpawnLooseWheel(int car, int index, const ValMatrix* m, const RVec3* v, const RVec3* av);
 
-// Knocks wheel i off the car: dims its channel in the car's cross-link colour, then launches it from
+// Knocks wheel i off the car: shrinks its radius in the solver to 15%, then launches it from
 // the hub with the car's velocity plus its own spin.
 void DetachWheelFromCar(CarBody* car, int wheel_index) {
     CbWheel* w = &car->wheels[wheel_index];
     if (w->flags & 8) {
         DebugPrint("cardmg: wheel %d is already missing from car %d", wheel_index, car->index);
     }
-    MVec4* x;  // the car's solver rows (masslist.cpp's CrossSet)
+    CrossSet* x;
     ValMatrix frame;
-    GetMassListCx(car->index, (u8**)&x);
-    GVec4 c(x[7]);
+    GetMassListCx(car->index, &x);
+    GVec4 c(x->wheel_radii);
     c[wheel_index] *= 0.15f;
-    x[7] = MVec4(c.x, c.y, c.z, c.w);
+    x->wheel_radii = MVec4(c.x, c.y, c.z, c.w);
     frame.rot = car->mtx.rot;
     frame.pos = *(RVec3*)w->contact;
     TAddS(&frame.pos, &frame.pos, &frame.rot.y, 0.3f);

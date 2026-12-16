@@ -15,12 +15,12 @@ struct GVec4 {
         z = c;
         w = d;
     }
-    GVec4(MVec4 s) { Set(RVec3(s.x, s.y, s.z), s.W()); }
+    GVec4(MVec4 s) { Set(s.W(), RVec3(s.x, s.y, s.z)); }
     GVec4& operator=(MVec4 s) {
-        Set(RVec3(s.x, s.y, s.z), s.W());
+        Set(s.W(), RVec3(s.x, s.y, s.z));
         return *this;
     }
-    void Set(const RVec3& p, f32 w_) {
+    void Set(f32 w_, const RVec3& p) {
         x = p.x;
         y = p.y;
         z = p.z;
