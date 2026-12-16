@@ -83,6 +83,7 @@ GXTexObj* gxGetTwoStageEnvMap(void);
 GXTexObj* gxPrepareAmbientIndirectMap(void);
 GXTexObj* gxPrepareThreeStageIndirectMap(void);
 GXTexObj* gxPrepareTwoStageIndirectMap(void);
+void LoadGxPosMtx0(const ValMatrix* m);
 #ifdef __cplusplus
 }
 #endif

@@ -79,7 +79,7 @@ void FreeRomFont(void);
 void RenderLoadingScreen(void);
 void InitializeBlurTexture(void);
 void ClearBlurTexture(void);
-void SetupCameraOrientation(void* out, const V3* a, const V3* b);
+extern "C" void SetupCameraOrientation(ValMatrix* cam, const ValVec3* eye, const ValVec3* target);
 
 extern GXRenderModeObj GXNtsc480IntDf;
 extern GXRenderModeObj GXNtsc480Prog;

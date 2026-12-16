@@ -107,6 +107,7 @@ void AddMrDrawListVertex(DrawListWrapper* draw_list, int a, int b, f32 x, f32 y,
 DrawListWrapper* CreateMrDrawList(int id);
 void DeleteMrDrawList(DrawListWrapper* draw_list);
 void DrawMrDrawList(DrawListWrapper* draw_list);
+void SetupCameraOrientation(ValMatrix* cam, const ValVec3* eye, const ValVec3* target);
 #ifdef __cplusplus
 }
 #endif
