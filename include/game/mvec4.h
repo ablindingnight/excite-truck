@@ -28,6 +28,7 @@ struct MVec4 : ValVec3 {
         z = z_;
         w = w_;
     }
+    void Set(f32 x, f32 y, f32 z);
     FloatVal W(void) const { return FloatVal(w); }
     f32 w;
 };

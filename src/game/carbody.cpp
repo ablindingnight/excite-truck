@@ -1751,8 +1751,8 @@ extern "C" {
 // out the throttle/brake/steer limits (water, offroad, airborne, boost) before the drive model update.
 
 
-/* Helper name unproven: one solver vector from three floats. */
-static inline void SolSet(MVec4* d, f32 x, f32 y, f32 z) { *d = MVec4(x, y, z); }
+/* Name unproven: one solver vector from three floats. */
+inline void MVec4::Set(f32 x, f32 y, f32 z) { *this = MVec4(x, y, z); }
 
 static inline void CbMotion(u8* car, const RVec3& vel, const RVec3& avel, f32 ox, f32 oy, const HVec& o, f32 k, f32 nk) {  // name unproven
     f32 ax = vel.x * k + *(f32*)(car + 0x118) * nk;
@@ -2029,7 +2029,7 @@ void StepCarBodies(void) {
             f32 comp = c->wheel_slip_state[j].W();
             if (comp > 20000.0f) {
                 RVec3 zero(0.0f, 0.0f, 0.0f);
-                SolSet(&c->wheel_slip_state[j], zero.x, zero.y, zero.z);
+                c->wheel_slip_state[j].Set(zero.x, zero.y, zero.z);
                 GVec4 half = GVec4(c->wheel_angular_speeds);
                 half[j] *= 0.5f;
                 c->wheel_angular_speeds = MVec4(half.x, half.y, half.z, half.w);
