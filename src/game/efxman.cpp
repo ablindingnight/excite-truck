@@ -311,8 +311,7 @@ void DrawTrackObjectEffects(int mode) {
 void DrawRaceGroundMarkings(int) {
     DrawBoostAreas();
     DrawSFLine();
-    GameUI* mode = GetGameMode();
-    mode->DrawGround();
+    GetGameMode()->DrawGround();
 }
 
 void DrawAllEfx(int mode) {

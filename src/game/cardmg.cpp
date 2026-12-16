@@ -533,8 +533,7 @@ void InitCrashState(int car);
 
 
 void CrashCar(CarBody* car) {
-    GameUI* mode = GetGameMode();
-    mode->OnCarCrash((RaceCarRec*)car);  // reset the car, through the mode interface (retail emits no GameMode inline here)
+    GetGameMode()->OnCarCrash((RaceCarRec*)car);
     TutorialEvent(0, car->index, 0);
     InitCrashState(car->index);
     f32 zero = 0.0f;
