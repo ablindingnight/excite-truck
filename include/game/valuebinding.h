@@ -4,19 +4,53 @@
 // 4 model name, 5 scale (xform), as LoadArtAnim looks them up; a table ends with gBindingEnd.
 #include "game/common.h"
 
+struct ValVec4;
+
 struct ValueBinding {
     s32 type;          // offset 0x0
     const char* name;  // offset 0x4
     const void* ptr;         // offset 0x8
 };
 
-/* Helper name unproven */
-static inline ValueBinding Bind(s32 t, const char* n, const void* p) {
-    ValueBinding b;
-    b.type = t;
-    b.name = n;
-    b.ptr = p;
-    return b;
+// One function for each type of value. Names unproven.
+inline ValueBinding CreateCommandWithText(const char* name, const char* text) {
+    ValueBinding command;
+    command.type = 1;
+    command.name = name;
+    command.ptr = text;
+    return command;
+}
+
+inline ValueBinding MakeModelIntCmd(const char* name, s32* v) {
+    ValueBinding command;
+    command.type = 2;
+    command.name = name;
+    command.ptr = v;
+    return command;
+}
+
+inline ValueBinding MakeIntCmd(const char* name, s32* v) {
+    ValueBinding command;
+    command.type = 3;
+    command.name = name;
+    command.ptr = v;
+    return command;
+}
+
+inline ValueBinding MakeModelNameCmd(const char* name, const char* model) {
+    ValueBinding command;
+    command.type = 4;
+    command.name = name;
+    command.ptr = model;
+    return command;
+}
+
+inline ValueBinding MakeVec4Cmd(const char* name, ValVec4* v) {
+    ValueBinding command;
+    command.type = 5;
+    command.name = name;
+    command.ptr = v;
+    return command;
 }
 
 extern const ValueBinding gBindingEnd;

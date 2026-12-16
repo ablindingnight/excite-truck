@@ -13,6 +13,7 @@ struct FixedStr {
         s[3] = 0;
     }
     void Set(const char* t) { SafeStrCopy(s, t, N); }
+    const char* Get(void) const { return s; }
     char s[N];
 };
 

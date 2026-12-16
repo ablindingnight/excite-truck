@@ -544,13 +544,6 @@ static inline const char* LiveValueName(void) {
 extern "C" {
 
 
-ValueBinding MakeVec4Cmd(const char* name, ValVec4* v);
-const char* GetNameStr(FixedStr<18>* s);
-const char* GetHeadingStr(FixedStr<64>* s);
-const char* GetTitleStr(FixedStr<100>* s);
-ValueBinding CreateCommandWithText(const char* name, const char* text);
-const char* GetFieldStr(FixedStr<20>* s);
-ValueBinding MakeIntCmd(const char* name, s32* v);
 
 
 
@@ -1129,31 +1122,31 @@ void StartRecordAnimation(void) {
 static inline int BindRecords(Results* r, int diff) {
     ValueBinding bindings[36] = {
         MakeIntCmd("player_score", &r->n),
-        CreateCommandWithText("record_score_1", GetFieldStr(&r->rows[0].score)),
-        CreateCommandWithText("record_grade_1", GetFieldStr(&r->rows[0].grade)),
-        CreateCommandWithText("record_time_1", GetFieldStr(&r->rows[0].time)),
-        CreateCommandWithText("record_score_2", GetFieldStr(&r->rows[1].score)),
-        CreateCommandWithText("record_grade_2", GetFieldStr(&r->rows[1].grade)),
-        CreateCommandWithText("record_time_2", GetFieldStr(&r->rows[1].time)),
-        CreateCommandWithText("record_score_3", GetFieldStr(&r->rows[2].score)),
-        CreateCommandWithText("record_grade_3", GetFieldStr(&r->rows[2].grade)),
-        CreateCommandWithText("record_time_3", GetFieldStr(&r->rows[2].time)),
-        CreateCommandWithText("record_score_4", GetFieldStr(&r->rows[3].score)),
-        CreateCommandWithText("record_grade_4", GetFieldStr(&r->rows[3].grade)),
-        CreateCommandWithText("record_time_4", GetFieldStr(&r->rows[3].time)),
-        CreateCommandWithText("record_score_5", GetFieldStr(&r->rows[4].score)),
-        CreateCommandWithText("record_grade_5", GetFieldStr(&r->rows[4].grade)),
-        CreateCommandWithText("record_time_5", GetFieldStr(&r->rows[4].time)),
-        CreateCommandWithText("player_score", GetFieldStr(&r->score)),
-        CreateCommandWithText("player_grade", GetFieldStr(&r->grade)),
-        CreateCommandWithText("player_time", GetFieldStr(&r->time)),
-        CreateCommandWithText("time_record_excite", diff == 0 ? GetFieldStr(&r->recordTime) : ""),
-        CreateCommandWithText("time_record_super", diff == 1 ? GetFieldStr(&r->recordTime) : ""),
-        CreateCommandWithText("time_record_mirror", diff == 2 ? GetFieldStr(&r->recordTime) : ""),
-        CreateCommandWithText("time_record_title", GetTitleStr(&r->recordTitle)),
-        CreateCommandWithText("new_time_record_title", GetTitleStr(&r->newRecordTitle)),
-        CreateCommandWithText("time_heading", GetHeadingStr(&r->timeHeading)),
-        CreateCommandWithText("player_name", GetNameStr(&r->name)),
+        CreateCommandWithText("record_score_1", r->rows[0].score.Get()),
+        CreateCommandWithText("record_grade_1", r->rows[0].grade.Get()),
+        CreateCommandWithText("record_time_1", r->rows[0].time.Get()),
+        CreateCommandWithText("record_score_2", r->rows[1].score.Get()),
+        CreateCommandWithText("record_grade_2", r->rows[1].grade.Get()),
+        CreateCommandWithText("record_time_2", r->rows[1].time.Get()),
+        CreateCommandWithText("record_score_3", r->rows[2].score.Get()),
+        CreateCommandWithText("record_grade_3", r->rows[2].grade.Get()),
+        CreateCommandWithText("record_time_3", r->rows[2].time.Get()),
+        CreateCommandWithText("record_score_4", r->rows[3].score.Get()),
+        CreateCommandWithText("record_grade_4", r->rows[3].grade.Get()),
+        CreateCommandWithText("record_time_4", r->rows[3].time.Get()),
+        CreateCommandWithText("record_score_5", r->rows[4].score.Get()),
+        CreateCommandWithText("record_grade_5", r->rows[4].grade.Get()),
+        CreateCommandWithText("record_time_5", r->rows[4].time.Get()),
+        CreateCommandWithText("player_score", r->score.Get()),
+        CreateCommandWithText("player_grade", r->grade.Get()),
+        CreateCommandWithText("player_time", r->time.Get()),
+        CreateCommandWithText("time_record_excite", diff == 0 ? r->recordTime.Get() : ""),
+        CreateCommandWithText("time_record_super", diff == 1 ? r->recordTime.Get() : ""),
+        CreateCommandWithText("time_record_mirror", diff == 2 ? r->recordTime.Get() : ""),
+        CreateCommandWithText("time_record_title", r->recordTitle.Get()),
+        CreateCommandWithText("new_time_record_title", r->newRecordTitle.Get()),
+        CreateCommandWithText("time_heading", r->timeHeading.Get()),
+        CreateCommandWithText("player_name", r->name.Get()),
         MakeVec4Cmd("player_bar", &r->scales[0]),
         MakeVec4Cmd("player_score", &r->scales[1]),
         MakeVec4Cmd("player_grade", &r->scales[2]),
@@ -1177,38 +1170,6 @@ void SetupRecordAnimation(Results* r) {
     r->landSfx = CreateSound2D("pr_recordland.sfx", 1);
     r->failSfx = CreateSound2D("pr_fail.sfx", 1);
     r->Reset();
-}
-
-ValueBinding MakeVec4Cmd(const char* name, ValVec4* v) {
-    ValueBinding command;
-    command.type = 5;
-    command.name = name;
-    command.ptr = v;
-    return command;
-}
-
-const char* GetNameStr(FixedStr<18>* s) { return s->s; }
-
-const char* GetHeadingStr(FixedStr<64>* s) { return s->s; }
-
-const char* GetTitleStr(FixedStr<100>* s) { return s->s; }
-
-ValueBinding CreateCommandWithText(const char* name, const char* text) {
-    ValueBinding command;
-    command.type = 1;
-    command.name = name;
-    command.ptr = text;
-    return command;
-}
-
-const char* GetFieldStr(FixedStr<20>* s) { return s->s; }
-
-ValueBinding MakeIntCmd(const char* name, s32* v) {
-    ValueBinding command;
-    command.type = 3;
-    command.name = name;
-    command.ptr = v;
-    return command;
 }
 
 void DrawAwardResults(void) {
