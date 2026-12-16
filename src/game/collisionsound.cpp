@@ -39,7 +39,7 @@ typedef char EntrySize[(sizeof(Entry)==0x2c)?1:-1];
 typedef char ManagerSize[(sizeof(CollisionSoundManager)==0x5c0)?1:-1];
 struct SoundInfo { const char* name; int pool; float gain; };
 struct SoundTuple { const char* name; float gain; };
-struct KeyInfo { int pool,first,second; };
+struct KeyInfo { u32 Key(void) const; int pool,first,second; };
 
 extern "C" {
 extern const SoundInfo gCollisionSoundInfo[13];
@@ -231,9 +231,9 @@ extern "C" {
 
 void InitializeSoundPools(CollisionSoundManager* self){int pool=0;unsigned int at=0;for(;pool<6;pool++){int first=at;while(at<13&&gCollisionSoundInfo[at].pool==pool)at++;int count=at-first;if(count<1)GamePanic("collide: sound pool %d is empty!",pool);self->pools[pool].items=(SoundTuple*)operator new[](count*8,"sound pool");self->pools[pool].count=count;self->pools[pool].index=0;for(int i=0;i<count;i++){SoundTuple* item=self->pools[pool].items+i;item->name=gCollisionSoundInfo[first+i].name;item->gain=gCollisionSoundInfo[first+i].gain;}}}
 
-inline u32 NodeKeyFromInfoNew(const KeyInfo* row){int second=row->second;int first=row->first;if(first<0||second<0)return (u32)-1;u32 key=(second<<16)|(first&0xffff);if(first<second)key=(first<<16)|(second&0xffff);return key;}
+inline u32 KeyInfo::Key(void) const{int second=this->second;int first=this->first;if(first<0||second<0)return (u32)-1;u32 key=(second<<16)|(first&0xffff);if(first<second)key=(first<<16)|(second&0xffff);return key;}
 
-void BuildCollisionSoundTree(CollisionSoundManager* self){for(int i=0;i<43;i++){self->nodes[i].key=NodeKeyFromInfoNew(gCollisionKeyInfo+i);self->nodes[i].pool=self->pools+gCollisionKeyInfo[i].pool;self->nodes[i].left=0;self->nodes[i].right=0;}qsort(self->nodes,43,16,(int(*)(const void*,const void*))CompareNodeKeys);self->root=BuildCollisionSoundSubtree(self,self->nodes,43);}
+void BuildCollisionSoundTree(CollisionSoundManager* self){for(int i=0;i<43;i++){self->nodes[i].key=gCollisionKeyInfo[i].Key();self->nodes[i].pool=self->pools+gCollisionKeyInfo[i].pool;self->nodes[i].left=0;self->nodes[i].right=0;}qsort(self->nodes,43,16,(int(*)(const void*,const void*))CompareNodeKeys);self->root=BuildCollisionSoundSubtree(self,self->nodes,43);}
 
 void InitializeCollisionSounds(CollisionSoundManager* self){const char* name=gCollisionSoundInfo[0].name;for(int i=0;i<16;i++){Entry* entry=&self->entries[i].value;entry->sound=Create3DSound(name,kSndClassCrash,&entry->vel,&entry->pos);entry->key1=0;entry->key2=0;entry->time=-5.0f;}self->next=0;}
 
