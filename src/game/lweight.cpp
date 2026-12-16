@@ -1,3 +1,4 @@
+#include "game/gxtex.h"
 // Layer weights (0x802BB87C-0x802BC328): the six terrain material weight maps (matmap_b/g/r and
 // matmap2_b/g/r), editor painting into them, and saving them back as two .tga images. Names are
 // guesses apart from the file names and messages.
@@ -19,16 +20,15 @@
 #include "game/strcopy.h"
 
 extern "C" {
-u32 ReadTexturePixel(void* tex, int x, int y);
-void SetTexturePixelI4(void* tex, int x, int y, u32 color);
+u32 ReadTexturePixel(GXTex* tex, int x, int y);
+void SetTexturePixelI4(GXTex* tex, int x, int y, u32 color);
 int GetWaterLayer(void);
 }
 
 
 u8 gLayerWeightsFixed;        // weights fixed (one layer everywhere)
 s32 gLayerWeightTextureHandles[6];    // weight texture handles
-void* gGroundWeightTextures[6];  // weight textures
-
+GXTex* gGroundWeightTextures[6];  // weight textures
 
 extern "C" {
 

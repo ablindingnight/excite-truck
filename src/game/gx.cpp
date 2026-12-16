@@ -85,7 +85,7 @@ void InitializeBlurTexture(void);
 void ClearBlurTexture(void);
 void DrawHomeMenu(void);
 void LoadEnvironmentMapTexture(struct GXTex* tex);
-void BindLightmapTexture(void* tex);
+void BindLightmapTexture(GXTex* tex);
 void drReloadEnvMap(void);
 void SetupTevSwapModes(void);
 void ConfigureTextureStage0(void);
@@ -236,7 +236,7 @@ struct PointLight {
 
 extern u8 gBoneWordsChanged;
 extern GXTex* gBoundEnvMap;
-extern void* gBoundLightmapTex;
+extern GXTex* gBoundLightmapTex;
 #include "game/gxtex.h"
 extern GXTex* gRenderTargetTex;  // drtex.cpp's render target (null when drawing to the frame buffer)
 extern volatile u8 gGxFrameInProgress;

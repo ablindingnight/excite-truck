@@ -1,3 +1,4 @@
+#include "game/gxtex.h"
 // ROM font text (0x802DACD4-0x802DB2A0): loads the console's ROM font and draws boot-screen
 // messages with it straight onto a cleared screen. Names are guesses apart from the messages.
 // Also error messages ("dr: can't init ROM font!"). Talks to: gx, drtex, gxcanvas; used by discerr.
@@ -34,8 +35,8 @@ struct TexDesc {
 };
 
 extern "C" {
-void* drCreateTexture(TexDesc* desc, const char* name);
-void ReleaseTextureResources(void* tex);
+GXTex* drCreateTexture(const TexDesc* desc, const char* name);
+void ReleaseTextureResources(GXTex* tex);
 u16* GetFramebuffer(s32* width, s32* height);
 void UpdateFrameBuffer(void);
 
@@ -45,7 +46,7 @@ void StartGxBlink(int x, int y, int w, int h);
 
 void* gRomFontData;  // font data
 void* gRomFontSheet;  // font sheet
-void* gRomFontTexture;  // font texture
+GXTex* gRomFontTexture;  // font texture
 
 static inline u8* ClearScreen(void) {
     s32 height;
