@@ -2110,12 +2110,13 @@ void SetGxBlendMode(u16 blend) { gGxBlendMode = blend; }
 
 }  // extern "C"
 
+struct SimpleHeap;
 
 struct HeapBlock {
     u32 magic;        // offset 0x0
     s32 size;         // offset 0x4
     HeapBlock* next;  // offset 0x8
-    void* heap;       // offset 0xC
+    SimpleHeap* heap;       // offset 0xC
 };
 
 struct SimpleHeap {
