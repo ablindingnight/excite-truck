@@ -114,8 +114,6 @@ struct MutSlot {
 
 // The track walls are shapes.h's BoxShape (wall form).
 
-static inline double DMax(f32 a, f32 b) { return a > b ? a : b; }
-
 void LoadTimerMark(const char* name, f32 step);
 void LoadTimerEnd(const char* name);
 
@@ -511,7 +509,8 @@ void UpdateWorld(void) {
     int i;
     start = GetMicroseconds();
     w = PhysicsGetStatePacked();
-    gWorldFrameTime = MaxF(DMax(MinF(0.5f, w->time - gLastWorldTime), -0.5f), 0.0f);
+    f64 dt = MaxF(MinF(0.5f, w->time - gLastWorldTime), -0.5f);
+    gWorldFrameTime = MaxF(dt, 0.0f);
     gLastWorldTime = w->time;
     gWorld = w;
     if (gViewCount != w->numViews) {

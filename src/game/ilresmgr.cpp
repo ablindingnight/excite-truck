@@ -170,14 +170,13 @@ public:
         }
         return 0;
     }
-    // Picks line k, or the next one when it is empty.
-    // Inline boundary supported by MWCC register allocation: pasted plainly, l is numbered first (r26, 8 rows off);
-    // retail needs it created inside the InRegion loop values (colwhy window 40.5..41.5; 11 helper-free forms miss).
-    // Original helper structure and name unconfirmed.
-    IdealLineRes* SelectLine(int k) {
-        IdealLineRes* l = lines.data[k].line;
-        if (!l) {
-            l = lines.data[(k + 1) % lines.count].line;
+    // A random line, or the one after it when that is `skip` (name unproven).
+    // Get skips an empty slot, Switch the current line.
+    IdealLineRes* PickLine(IdealLineRes* skip) {
+        int k = RandomIntInRange(4, 0, lines.count);
+        IdealLineRes* l = lines.At(k)->line;
+        if (l == skip) {
+            l = lines.At((k + 1) % lines.count)->line;
         }
         return l;
     }
@@ -186,8 +185,7 @@ public:
         f32 now = gPhysicsTime;
         if (now >= c->next) {
             if (InRegion(GetRaceCarRec(car))) {
-                int k = RandomIntInRange(4, 0, lines.count);
-                IdealLineRes* l = SelectLine(k);
+                IdealLineRes* l = PickLine(0);
                 c->next = now + GetRandomFloatInRange(4, minT, maxT);
                 cars[car].line = l;
             } else {
@@ -202,18 +200,9 @@ public:
         cars[car].next = now + GetRandomFloatInRange(4, minT, maxT);
         cars[car].line = line;
     }
-    // A random line, or the one after it when that is the current one (name unproven).
-    IdealLineRes* OtherLine(IdealLineRes* cur) {
-        int k = RandomIntInRange(4, 0, lines.count);
-        IdealLineRes* l = lines.At(k)->line;
-        if (l == cur) {
-            l = lines.At((k + 1) % lines.count)->line;
-        }
-        return l;
-    }
     virtual void Switch(int car) {
         f32 now = gPhysicsTime;
-        IdealLineRes* l = OtherLine(cars[car].line);
+        IdealLineRes* l = PickLine(cars[car].line);
         cars[car].next = now + GetRandomFloatInRange(4, minT, maxT);
         cars[car].line = l;
     }

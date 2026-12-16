@@ -129,6 +129,23 @@ struct SlotAnim {
     s32 shown;  // offset 0x0
     s32 sel;    // offset 0x4
     f32 t;      // offset 0x8
+
+    // One step of the press animation (name unproven).
+    void Step(f32 dt) {
+        if (sel != shown) {
+            t = t + 6.0f * dt;
+            if (t >= 1.0f) {
+                shown = sel;
+                t = t - 2.0f;
+            }
+        } else {
+            f32 next = t + 6.0f * dt;
+            if (0.0f < next) {
+                next = 0.0f;
+            }
+            t = next;
+        }
+    }
 };
 
 
@@ -828,19 +845,7 @@ static inline void UpdateSlotAnims(SlotStrip* cp) {
     cp->pos = cp->pos + 0.2f * ((f32)cp->sel - cp->pos);
     for (i = 0; i < cp->count; i++) {
         slot_anim = &cp->slots[i];
-        if (slot_anim->sel != slot_anim->shown) {
-            slot_anim->t = slot_anim->t + 6.0f * dt;
-            if (slot_anim->t >= 1.0f) {
-                slot_anim->shown = slot_anim->sel;
-                slot_anim->t = slot_anim->t - 2.0f;
-            }
-        } else {
-            f32 t = slot_anim->t + 6.0f * dt;
-            if (0.0f < t) {
-                t = 0.0f;
-            }
-            slot_anim->t = t;
-        }
+        slot_anim->Step(dt);
     }
 }
 
@@ -851,19 +856,7 @@ void SlotStrip::Update(void) {
     pos = pos + 0.2f * ((f32)sel - pos);
     for (int i = 0; i < count; i++) {
         SlotAnim* slot_anim = &slots[i];
-        if (slot_anim->sel != slot_anim->shown) {
-            slot_anim->t = slot_anim->t + 6.0f * dt;
-            if (slot_anim->t >= 1.0f) {
-                slot_anim->shown = slot_anim->sel;
-                slot_anim->t = slot_anim->t - 2.0f;
-            }
-        } else {
-            f32 t = slot_anim->t + 6.0f * dt;
-            if (0.0f < t) {
-                t = 0.0f;
-            }
-            slot_anim->t = t;
-        }
+        slot_anim->Step(dt);
     }
 }
 

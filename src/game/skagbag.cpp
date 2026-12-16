@@ -303,14 +303,13 @@ SkagBag::SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used)
         SkagPoint* p = Add();
         p->id = s->id;
         memcpy(p->slots, s->slots, sizeof(p->slots));
-        f32 at[2];
-        f32 pt[2];
-        s->Unplace(pt, half);
-        at[0] = pt[0];  // copy, then offset in place (the overwritten stores shape retail's schedule)
-        at[1] = pt[1];
-        at[0] += half * kDx[q];
-        at[1] += half * kDy[q];
-        p->Place(at, size, 0.5f);
+        V2 at;
+        V2 pt;
+        s->Unplace(&pt.x, half);
+        at = pt;
+        at.x += half * kDx[q];
+        at.y += half * kDy[q];
+        p->Place(&at.x, size, 0.5f);
         taken[q]++;
     }
     for (int k = 0; k < 4; k++) {

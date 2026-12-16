@@ -380,13 +380,8 @@ inline void ObjectPlacer::Spin(void) {
     }
 }
 
-// PROVISIONAL readonly query of the loaded element's drawable surface.
-static inline void* QueryGroundSurface(void* element) {
-    void* surface = ((void**)element)[3];
-    return surface;
-}
-
 inline ObjModel::ObjModel(ValueNode* source) {
+    void* surf;
     const char* file = source->GetValue("model");
     tex = -2;
     if (strcasecmp(file, "nul") == 0) {
@@ -396,7 +391,7 @@ inline ObjModel::ObjModel(ValueNode* source) {
         if (model) {
             void* info = ((void**)model)[1];
             const char* tex = GetImageRefName(info);
-            void* surf = QueryGroundSurface(info);
+            surf = ((void**)info)[3];
             bool ok = false;
             if (surf) {
                 this->tex = LoadTextureWithLoader(LoadObjPlaceTexture, tex);

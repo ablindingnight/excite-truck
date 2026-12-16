@@ -344,7 +344,8 @@ static inline const char* EscName(const int& i) { return gTextEscapeSequences.da
 
 static inline EscSeq* GetEscapeEntry(int i) { return &gTextEscapeSequences[i]; }
 
-static inline int EscAdv(const char* const& text, f32 h, double& adv, EscSeq*& escape) {
+static inline int EscAdv(const char* const& text, f32 h, double& adv) {
+    EscSeq* escape;
     if (*text == '\\') {
         int i;
         for (i = 0; i < gTextEscapeSequences.count; i++) {
@@ -370,9 +371,8 @@ void DrawFormattedTextWithEscapes(const char* text, GTextFont* font, f32 x, f32 
     const char* text_cursor = text;
     strlen(text_cursor);
     while (*text_cursor) {
-        EscSeq* escape;
         double adv = h;
-        int skip = EscAdv(text_cursor, h, adv, escape);
+        int skip = EscAdv(text_cursor, h, adv);
         if (skip > 0) {
             text_cursor += skip;
             x += (f32)adv;

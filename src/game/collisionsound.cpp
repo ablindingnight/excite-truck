@@ -126,7 +126,6 @@ void* NextCollisionSound(CollisionSoundManager*,u32);
 inline void ScaleVInto(const RVec3& p,float f,RVec3& result){result.x=p.x*f;result.y=p.y*f;result.z=p.z*f;}
 
 
-inline bool CollisionAbove(float value,float threshold){return value>threshold;}
 int IsCarAgainstWorld(const Contact* self,int kind){int result=0;int kinds[2];kinds[0]=self->kind;int selected=-1;kinds[1]=kind;if(kinds[0]==109)selected=0;else if(kinds[1]==109)selected=1; if(selected!=-1)switch(kinds[!selected]){case 1:case 110:result=1;break;}return result;}
 
 Body* GetCarBodyFromContact(Contact* self) {
@@ -199,11 +198,14 @@ void ProcessCollisionResponse(Contact* first,Contact* second,const RVec3& positi
  }
  if(firstCar&&kind==109){Body* other=GetCarBodyFromContact(second);HandleCarContact(firstCar,other,&position,&vectorA);NotifyDeityCarContact(firstCar,other,&position,&vectorA);}
  RVec3 magnitudeVector;if(kind==110)ScaleVInto(vectorA,0.65f,magnitudeVector);else magnitudeVector=vectorA;
- if(!IsCollisionSoundRecent(gCollisionSoundManagerPtr,(u32)first,(u32)second)&&CollisionAbove(PSVECDotProduct(&magnitudeVector,&magnitudeVector),250000.0f)){
+ if(!IsCollisionSoundRecent(gCollisionSoundManagerPtr,(u32)first,(u32)second)){
+  bool loud=PSVECDotProduct(&magnitudeVector,&magnitudeVector)>250000.0f;
+  if(loud){
   float magnitude=PSVECMag(&magnitudeVector);float capped=MinF(35000.0f,magnitude);
   float amplitude=0.3f+0.7f*(capped/35000.0f);
   SoundMessage message(1234,position,amplitude);PhysReplayRecordMessage(1,&message,0x14);
   PlayCollisionSound(gCollisionSoundManagerPtr,&position,first,second,kind,amplitude);
+ }
  }
 }
 
