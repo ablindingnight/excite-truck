@@ -42,14 +42,11 @@ void UseDefaultLightSet(void);
 void UseLightSetForFrame(const ValMatrix* frame);
 void ResetTextureCacheStats(void);
 void UpdateTextureCache(void);
-void SetGxCamera(const ValMatrix* cam);
-void SetGxViewport(int x, int y, int w, int h);
 void SetTextureSizeScale(int w, f32 f);
 
 void BindTexture(s32);
 void ClearBoundTexture(void);
 void SetRenderTexture(int a);
-void SetGxProjection(f32 a, f32 b, f32 fov, f32 aspect);
 void SetGxLightDirection(const ValVec3* dir, f32 scale);
 int BeginShadowAlphaPass(int a);
 void DrawShadowAlphaBuffer(int a);

@@ -10,9 +10,10 @@
 #include "game/homebtn.h"
 #include "game/moduletag.h"
 #include "game/keycode.h"
+#include "game/gx.h"
 
 extern "C" {
-void TakeScreenshot(const char* name, int full);  // save screenshot
+                    
 }
 
 u16 gKeyQueue[4];   // queued keys

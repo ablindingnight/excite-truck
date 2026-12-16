@@ -332,7 +332,6 @@ void ResetVisTests(void);
 void AssertNoActiveVisibilityTests(void);
 void WriteScreenshotTile(s32 fd, int x, int y, int w, int h);
 void gxEndScreenshot(void);
-void SetGxRenderFlags(u32 flags);
 
 void fn_802CF5D0(void);
 void ResetAlphaCompare(void);
@@ -679,9 +678,6 @@ int HasCurrentFrameBuffer(void) { return gExternalFrameBuffer.cur != 0; }
 
 
 void SetGxLightDirection(const V3* dir, f32 scale);
-void SetGxViewport(s32 x, s32 y, s32 w, s32 h);
-void SetGxProjection(f32 n, f32 f, f32 fovy, f32 zoom);
-void SetGxCamera(const ValMatrix* cam);
 
 void InitializeGraphicsContext(void) {
     EnableGpHangMetrics();

@@ -61,4 +61,20 @@ void SetGxAlphaUpdate(int on);
 }
 #endif
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void SetGxCamera(const ValMatrix* cam);
+void SetGxProjection(f32 n, f32 f, f32 fovy, f32 zoom);
+void SetGxRenderFlags(u32 flags);
+void SetGxViewport(s32 x, s32 y, s32 w, s32 h);
+void StartGxBlink(s32 x, s32 y, s32 w, s32 h);
+void TakeScreenshot(const char* name, int announce);
+void UpdateGxDrawState(void);
+void ApplyGxBlendMode(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

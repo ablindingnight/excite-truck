@@ -12,13 +12,13 @@
 #include "game/gxcanvas.h"
 
 #include "game/unkstatics16.h"
+#include "game/gx.h"
 
 extern "C" {
 u16* GetFramebuffer(s32* width, s32* height);
 void UpdateFrameBuffer(void);
 
 void gxPoint(int x, int y, u32 color);
-void StartGxBlink(int x, int y, int w, int h);
 }
 
 OSFontHeader* gRomFontData;  // font data

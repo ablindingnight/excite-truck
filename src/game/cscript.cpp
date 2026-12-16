@@ -19,7 +19,6 @@
 
 extern "C" {
 
-void TakeScreenshot(const char* name, int a);
 }
 
 

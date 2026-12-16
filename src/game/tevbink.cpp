@@ -40,7 +40,6 @@ GXTexObj* gxPrepareAmbientIndirectMap(void);
 GXTexObj* gxPrepareTwoStageIndirectMap(void);
 GXTexObj* gxPrepareThreeStageIndirectMap(void);
 GXTexObj* gxGetEnvATexture(void);
-void ApplyGxBlendMode(void);
 void* BinkOpen(const char* name, u32 flags);  // BinkOpen
 void BinkGetFrameBuffersInfo(void* player, void* frame_buffers);
 void BinkRegisterFrameBuffers(void* player, void* frame_buffers);
