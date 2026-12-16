@@ -1,7 +1,7 @@
 #ifndef GAME_MAT3_INL_H
 #define GAME_MAT3_INL_H
 
-// Mat3Mul as the header inline it is in the retail build (opt-in per unit until every caller is converted).
+// Mat3Mul as the header inline it is in the retail build. math_types.h includes this file everywhere.
 //
 // Proof that it is an inline: drivmod ComputeRiderBonePoses / DrawDriverModel and interlude ApplyInterludeCamera contain its whole body
 // expanded in place, with the eighteen 6-argument dot products left as calls to the weak Dot__Fffffff. That is what
@@ -14,7 +14,6 @@
 // inline_max_size pragma is needed. See FACTS.md "2026-11-17 (fable-rules2)".
 //
 // Units that include this get a weak copy of Mat3Mul after its first caller; the linker drops it for racing.cpp's.
-// The PC build gets it everywhere: math_types.h includes this file there.
 #include "game/math_types.h"
 
 #include "game/dot.h"

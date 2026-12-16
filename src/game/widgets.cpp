@@ -475,9 +475,7 @@ public:
     angle += speed * delta;
     matrix = *GetCameraMatrix();
     Vec3 center;
-    Mat3 tmp;
-    Mat3FromEuler(&tmp, RVec3(0.0f, angle, 0.0f));
-    Mat3Mul(&matrix.rot, &tmp, &matrix.rot);
+    TurnEuler(&matrix.rot, RVec3(0.0f, angle, 0.0f));
     ModelFitBoundsNew bounds;
     GetModelBox(resource, &bounds.x.minimum);
     float radius = bounds.RadiusNew();
@@ -956,7 +954,7 @@ int resource=AllocUIStyle(&spec);this->resource=resource;textStyle=resource;Upda
 ValMatrix pose;pose.Identity();
 Vec input={(float)desc->x-(320.0f),(240.0f)-(float)desc->y,0.0f};ChoiceApplyOffsetNew(&pose,&input);
 float x,y,z;memcpy(&x,&desc->rx,4);memcpy(&y,&desc->ry,4);memcpy(&z,&desc->rz,4);
-if((0.0f)==x&&(0.0f)==y&&(0.0f)==z)this->pose=0;else{Vec3 rotation;rotation.x=(0.017453292f)*x;rotation.y=(0.017453292f)*y;rotation.z=(0.017453292f)*z;Mat3 matrix;Mat3FromEuler(&matrix,rotation);Mat3Mul(&pose.rot,&matrix,&pose.rot);input.x=-input.x;input.y=-input.y;ChoiceApplyOffsetNew(&pose,&input);this->pose=CreateUIContext(&pose,(1.0f));}}
+if((0.0f)==x&&(0.0f)==y&&(0.0f)==z)this->pose=0;else{Vec3 rotation;rotation.x=(0.017453292f)*x;rotation.y=(0.017453292f)*y;rotation.z=(0.017453292f)*z;TurnEuler(&pose.rot, rotation);input.x=-input.x;input.y=-input.y;ChoiceApplyOffsetNew(&pose,&input);this->pose=CreateUIContext(&pose,(1.0f));}}
 CustomText::~CustomText(void) {if(pose){DeleteUIContext(pose);pose=0;}ReleaseUIStyleRecord(resource);}
 void CustomText::Draw(void) {FullDrawStatePrefix scope;/* The context stack retains this record through drawing and pop. */if(pose){const UIContext* context=GetTopUIContext();CombineUIContexts(&scope,pose,context);AppendNodeToUIList(&scope);}UILabel::Draw();if(pose)PopUIContext();}
 Column::Column(FormattedChoiceDescriptor* desc, UITable* provider, int column) : UIWidget((WidgetDesc*)desc) {InitColumnWidget(this,desc->width,desc->height,provider,column,desc->name,desc->font,desc->option90,desc->optiona4,desc->option94,desc->option98,(int)desc->lineHeight,desc->option84);}
@@ -1828,7 +1826,6 @@ void CircleList::Draw(void) {
     float spacing;
     float scale;
     float pos;
-    Mat3 m;
     float x;
     float y;
     char one[4];
@@ -1853,8 +1850,7 @@ void CircleList::Draw(void) {
                 Vec input = {x, y, 0.0f};
                 ChoiceApplyOffsetNew(&dst->xf, &input);
                 float angleProduct = scale * pos; Vec rotation={0.0f, 0.0f, angleProduct + base};
-                Mat3FromEuler(&m, *(const Vec3*)&rotation);
-                Mat3Mul(&dst->xf.rot, &m, &dst->xf.rot);
+                TurnEuler(&dst->xf.rot, *(const Vec3*)&rotation);
                 AppendNodeToUIList(dst);
                 DrawColoredText(one, font, (0.0f), radius, color, 9, (1.0f), (0.0f), (1.0f));
                 PopUIContext();
@@ -1976,7 +1972,7 @@ int FadeButton::Slot6C(int key) {
  int* focus=(int*)this->focus;if(focus&&(int)token!=*focus)return 0;return key==kKeyEnter||(unsigned int)key==kKeyUp||(unsigned int)key==kKeyDown;}
 TextBox::TextBox(int context, WidgetDesc* desc) : UIWidget(desc) {strcpy(text,"");localized=0;switch(desc->fielda0){case 0:localized=1;strcpy(text,"");break;case 1:{int second=RandomIntInRange(1,1,8);int first=RandomIntInRange(1,0x42,0x45);sprintf(text,"Continued on %c%d",first,second);break;}}if(context)this->context=context;else this->context=(int)GetLocalizedString(desc->style);font=gTextGetFont(desc->name);style=desc->style90;flags=desc->flags;scale=desc->scale/(float)GetGTextFontHeight(font);owned=0;asset=0;float x,y,z;memcpy(&x,(const char*)desc+0xa4,4);memcpy(&y,(const char*)desc+0xa8,4);memcpy(&z,(const char*)desc+0xac,4);if(!(FAbs(x)<=__float_epsilon[0]&&FAbs(y)<=__float_epsilon[0]&&FAbs(z)<=__float_epsilon[0]))InitTextBoxRotation(this,x,y,z);}
 TextBox::~TextBox(void) {if(owned)DeleteUIContext(asset);ReleaseGTextFont(font);font=0;context=0;strcpy(text,"");}
-void InitTextBoxRotation(TextBox* self,float x,float y,float z){self->owned=1;self->asset=CreateIdentityUIContext();Vec3 rotation;rotation.x=DegToRad(x);rotation.y=DegToRad(y);rotation.z=DegToRad(z);Mat3 matrix;Mat3* target=&self->asset->xf.rot;Mat3FromEuler(&matrix,rotation);Mat3Mul(target,&matrix,target);}
+void InitTextBoxRotation(TextBox* self,float x,float y,float z){self->owned=1;self->asset=CreateIdentityUIContext();Vec3 rotation;rotation.x=DegToRad(x);rotation.y=DegToRad(y);rotation.z=DegToRad(z);TurnEuler(&self->asset->xf.rot, rotation);}
 static inline const char* NextResourceTextGlyphNew(const char* text){const unsigned char* utf8=(const unsigned char*)text;if((*utf8&0xf0)==0xe0)return text+3;if((*utf8&0xe0)==0xc0)return text+2;return text+1;}
 /* Helper name unproven */
 struct ResourceOrigin{float y;};
@@ -2163,10 +2159,7 @@ void RotImage::Draw(void) {
     asset->xf.Identity();
     Vec3 rotation;
     rotation.Set(0.0f, 0.0f, time / 30.0f * value);
-    Mat3 matrix;
-    Mat3* target = &asset->xf.rot;
-    Mat3FromEuler(&matrix, rotation);
-    Mat3Mul(target, &matrix, target);
+    TurnEuler(&asset->xf.rot, rotation);
     asset->xf.pos.x = x + width / 2.0f;
     asset->xf.pos.y = y - height / 2.0f;
     if (image) {
@@ -2191,7 +2184,7 @@ ControlButton::ControlButton(WidgetDesc* desc) : UIWidget(desc) {
 ControlButton::~ControlButton(void) {if(owned)DeleteUIContext(matrix);if(image)gArtForget(image);image=0;}
 void ControlButton::Draw(void) {
  FullDrawStatePrefix scope;/* The context stack retains this record through drawing and pop. */if(owned){const UIContext* context=GetTopUIContext();CombineUIContexts(&scope,matrix,context);AppendNodeToUIList(&scope);}CalculateScreenPosition(&x,&y,left,top);if(image&&mode>=0&&mode<15)DrawArtPictureRect(image, x, y, (0.0f), width, height, mode, 0xffffffffu);if(owned)PopUIContext();}
-void SetAssetRotation(ControlButton* self,float x,float y,float z){self->owned=1;self->matrix=CreateIdentityUIContext();Vec3 rotation;rotation.x=DegToRad(x);rotation.y=DegToRad(y);rotation.z=DegToRad(z);Mat3 matrix;Mat3* target=&self->matrix->xf.rot;Mat3FromEuler(&matrix,rotation);Mat3Mul(target,&matrix,target);}
+void SetAssetRotation(ControlButton* self,float x,float y,float z){self->owned=1;self->matrix=CreateIdentityUIContext();Vec3 rotation;rotation.x=DegToRad(x);rotation.y=DegToRad(y);rotation.z=DegToRad(z);TurnEuler(&self->matrix->xf.rot, rotation);}
 ColorBackground::ColorBackground(WidgetDesc* desc) : UIWidget(desc) {
  CalculateScreenPosition(&x,&y,left,top);height=(float)(bottom-top);width=(float)Width();
  const char* name=desc->name;texture=-1;if(name)texture=LoadTextureByName(name,0);
@@ -2231,10 +2224,7 @@ void ColorBackground::Draw(void) {
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = angle;
-        Mat3 rotation;
-        Mat3* m = &asset->xf.rot;
-        Mat3FromEuler(&rotation, v);
-        Mat3Mul(m, &rotation, m);
+        TurnEuler(&asset->xf.rot, v);
         v.x = gLayoutWidth / 2.0f;
         v.y = gLayoutHeight / 2.0f;
         v.z = 0.0f;

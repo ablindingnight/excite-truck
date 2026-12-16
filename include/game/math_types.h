@@ -12,13 +12,6 @@ typedef char Vec3Size12[sizeof(Vec3)==12?1:-1];
 typedef char Mat3Size36[sizeof(Mat3)==36?1:-1];
 
 void Mat3FromEuler(Mat3* m, const Vec3& r);
-#ifdef __MWERKS__
-void Mat3RotY(Mat3* m, float a);
-void Mat3RotX(Mat3* m, float a);
-void Mat3RotZ(Mat3* m, float a);
-void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b);
-#else
 #include "game/mat3_inl.h"
-#endif
 
 #endif

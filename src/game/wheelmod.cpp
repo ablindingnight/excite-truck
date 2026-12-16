@@ -373,12 +373,8 @@ void PoseWheelFromState(WheelMod* wheel, const CarDrawWheel* state, const ValMat
     wheel->mtx.pos.y += car_frame->pos.y;
     wheel->mtx.pos.z += car_frame->pos.z;
     wheel->mtx.rot = car_frame->rot;
-    Mat3 r;
-    Mat3FromEuler(&r, RVec3(0.0f, 0.0f, state->camber_angle));
-    Mat3Mul(&wheel->mtx.rot, &r, &wheel->mtx.rot);
-    Mat3 r2;
-    Mat3FromEuler(&r2, RVec3(0.0f, state->steer + (left ? 0.0f : 3.1415927f), 0.0f));
-    Mat3Mul(&wheel->mtx.rot, &r2, &wheel->mtx.rot);
+    TurnEuler(&wheel->mtx.rot, RVec3(0.0f, 0.0f, state->camber_angle));
+    TurnEuler(&wheel->mtx.rot, RVec3(0.0f, state->steer + (left ? 0.0f : 3.1415927f), 0.0f));
     if (!((f32)__fabs(scale - 1.0f) <= __float_epsilon[0])) {
         wheel->mtx.rot.x.x *= scale;
         wheel->mtx.rot.x.y *= scale;
@@ -467,9 +463,7 @@ void RotateWheelForSpin(WheelMod* w, int lod, f32 spin) {
     WheelLod* l = &w->cls->lods[lod];
     ValMatrix m = w->mtx;
     if (l->spin) {
-        Mat3 r;
-        Mat3FromEuler(&r, RVec3(spin * (left ? 1.0f : -1.0f), 0.0f, 0.0f));
-        Mat3Mul(&m.rot, &r, &m.rot);
+        TurnEuler(&m.rot, RVec3(spin * (left ? 1.0f : -1.0f), 0.0f, 0.0f));
     }
     f32 k = w->cls->scale;
     m.rot.x.x *= k;

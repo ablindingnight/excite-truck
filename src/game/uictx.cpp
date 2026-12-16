@@ -11,10 +11,8 @@
 
 
 
-// Kept here because including dot.h changes CombineUIContexts on Wii.
-f32 Dot(f32 a0, f32 b0, f32 a1, f32 b1, f32 a2, f32 b2);  // a0*b0 + a1*b1 + a2*b2 (modeinl.cpp)
-
 #include "game/uicontext.h"
+#include "game/vec3_inl.h"
 
 
 class cnode {
@@ -184,39 +182,8 @@ void CombineUIContexts(UIContext* out, const UIContext* l, const UIContext* r) {
     out->alpha = l->alpha * r->alpha;
     out->height_scale = l->height_scale * r->height_scale;
     out->scale = l->scale * r->scale;
-    if (out == l || out == r) {
-        f32 m00 = Dot(r->xf.rot.x.x, l->xf.rot.x.x, r->xf.rot.y.x, l->xf.rot.x.y, r->xf.rot.z.x, l->xf.rot.x.z);
-        f32 m10 = Dot(r->xf.rot.x.x, l->xf.rot.y.x, r->xf.rot.y.x, l->xf.rot.y.y, r->xf.rot.z.x, l->xf.rot.y.z);
-        f32 m20 = Dot(r->xf.rot.x.x, l->xf.rot.z.x, r->xf.rot.y.x, l->xf.rot.z.y, r->xf.rot.z.x, l->xf.rot.z.z);
-        f32 m01 = Dot(r->xf.rot.x.y, l->xf.rot.x.x, r->xf.rot.y.y, l->xf.rot.x.y, r->xf.rot.z.y, l->xf.rot.x.z);
-        f32 m11 = Dot(r->xf.rot.x.y, l->xf.rot.y.x, r->xf.rot.y.y, l->xf.rot.y.y, r->xf.rot.z.y, l->xf.rot.y.z);
-        f32 m21 = Dot(r->xf.rot.x.y, l->xf.rot.z.x, r->xf.rot.y.y, l->xf.rot.z.y, r->xf.rot.z.y, l->xf.rot.z.z);
-        f32 m02 = Dot(r->xf.rot.x.z, l->xf.rot.x.x, r->xf.rot.y.z, l->xf.rot.x.y, r->xf.rot.z.z, l->xf.rot.x.z);
-        f32 m12 = Dot(r->xf.rot.x.z, l->xf.rot.y.x, r->xf.rot.y.z, l->xf.rot.y.y, r->xf.rot.z.z, l->xf.rot.y.z);
-        f32 m22 = Dot(r->xf.rot.x.z, l->xf.rot.z.x, r->xf.rot.y.z, l->xf.rot.z.y, r->xf.rot.z.z, l->xf.rot.z.z);
-        out->xf.rot.x.x = m00;
-        out->xf.rot.y.x = m10;
-        out->xf.rot.z.x = m20;
-        out->xf.rot.x.y = m01;
-        out->xf.rot.y.y = m11;
-        out->xf.rot.z.y = m21;
-        out->xf.rot.x.z = m02;
-        out->xf.rot.y.z = m12;
-        out->xf.rot.z.z = m22;
-    } else {
-        out->xf.rot.x.x = Dot(r->xf.rot.x.x, l->xf.rot.x.x, r->xf.rot.y.x, l->xf.rot.x.y, r->xf.rot.z.x, l->xf.rot.x.z);
-        out->xf.rot.y.x = Dot(r->xf.rot.x.x, l->xf.rot.y.x, r->xf.rot.y.x, l->xf.rot.y.y, r->xf.rot.z.x, l->xf.rot.y.z);
-        out->xf.rot.z.x = Dot(r->xf.rot.x.x, l->xf.rot.z.x, r->xf.rot.y.x, l->xf.rot.z.y, r->xf.rot.z.x, l->xf.rot.z.z);
-        out->xf.rot.x.y = Dot(r->xf.rot.x.y, l->xf.rot.x.x, r->xf.rot.y.y, l->xf.rot.x.y, r->xf.rot.z.y, l->xf.rot.x.z);
-        out->xf.rot.y.y = Dot(r->xf.rot.x.y, l->xf.rot.y.x, r->xf.rot.y.y, l->xf.rot.y.y, r->xf.rot.z.y, l->xf.rot.y.z);
-        out->xf.rot.z.y = Dot(r->xf.rot.x.y, l->xf.rot.z.x, r->xf.rot.y.y, l->xf.rot.z.y, r->xf.rot.z.y, l->xf.rot.z.z);
-        out->xf.rot.x.z = Dot(r->xf.rot.x.z, l->xf.rot.x.x, r->xf.rot.y.z, l->xf.rot.x.y, r->xf.rot.z.z, l->xf.rot.x.z);
-        out->xf.rot.y.z = Dot(r->xf.rot.x.z, l->xf.rot.y.x, r->xf.rot.y.z, l->xf.rot.y.y, r->xf.rot.z.z, l->xf.rot.y.z);
-        out->xf.rot.z.z = Dot(r->xf.rot.x.z, l->xf.rot.z.x, r->xf.rot.y.z, l->xf.rot.z.y, r->xf.rot.z.z, l->xf.rot.z.z);
-    }
-    out->xf.pos.x = l->xf.pos.x + r->xf.pos.x;
-    out->xf.pos.y = l->xf.pos.y + r->xf.pos.y;
-    out->xf.pos.z = l->xf.pos.z + r->xf.pos.z;
+    Mat3Mul(&out->xf.rot, &l->xf.rot, &r->xf.rot);
+    AddVec3(&out->xf.pos, l->xf.pos, r->xf.pos);
 }
 
 }  // extern "C"

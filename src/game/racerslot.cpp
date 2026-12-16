@@ -71,20 +71,6 @@ f32 DistanceAlongAxis(const f32* a, const f32* b, const f32* axis) {
 }
 extern "C" {
 
-static inline void FollowStep(CameraRacerSlot* slot, const ValVec3& target_velocity) {  // name unproven
-    ValVec3 v;
-    v.Set(Lerp(slot->vel.x, target_velocity.x, 0.2f), Lerp(slot->vel.y, target_velocity.y, 0.2f), Lerp(slot->vel.z, target_velocity.z, 0.2f));
-    slot->vel = v;
-    TAddSTo(&slot->pos, &v, 1.0f);
-}
-
-// name unproven
-static inline void Turn(Mat3* m, f32 x, f32 y, f32 z) {
-    Mat3 r;
-    Mat3FromEuler(&r, RVec3(x, y, z));
-    Mat3Mul(m, &r, m);
-}
-
 // name unproven
 static inline void AddRotated(ValVec3* o, const Mat3& m, const ValVec3& v) {
     ValVec3 off;
@@ -93,17 +79,6 @@ static inline void AddRotated(ValVec3* o, const Mat3& m, const ValVec3& v) {
     o->y += off.y;
     o->z += off.z;
 }
-
-// name unproven
-static inline void Push(ValMatrix& f, f32 x, f32 y, f32 z) {
-    ValVec3 back;
-    back.x = x;
-    back.y = y;
-    back.z = z;
-    AddRotated(&f.pos, f.rot, back);
-}
-
-struct MatRef { Mat3* m; };  // name unproven
 
 int UpdateCrashOrbitCamera(CamRec* cam, int i) {
     CarBody* car = cam->car;
@@ -213,21 +188,21 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
         d.y = at.y - s->pos.y;
         d.z = at.z - s->pos.z;
         s->target = at;
-        FollowStep(s, d);
+        s->vel = RVec3(Lerp(s->vel.x, d.x, 0.2f), Lerp(s->vel.y, d.y, 0.2f), Lerp(s->vel.z, d.z, 0.2f));
+        s->pos.AddScaled(s->vel, 1.0f);
     }
     ValMatrix f;
     f.pos = s->pos;
     f.rot.Identity();
-    MatRef fr = {&f.rot};
-    Turn(fr.m, 0.0f, s->yaw + s->t * s->spin, 0.0f);
-    Turn(fr.m, DegToRad(15.0f), 0.0f, 0.0f);
-    Push(f, 0.0f, 0.0f, -6.0f);
+    TurnEuler(&f.rot, RVec3(0.0f, s->yaw + s->t * s->spin, 0.0f));
+    TurnEuler(&f.rot, RVec3(DegToRad(15.0f), 0.0f, 0.0f));
+    AddRotated(&f.pos, f.rot, RVec3(0.0f, 0.0f, -6.0f));
     ValVec3 g = f.pos;
     if (SnapToGroundKeepHint(cam->car->hint, &g)) {
         g.y += 1.0f;
         f32 up = MaxF(0.0f, g.y - f.pos.y);
         f.pos.y += up;
-        Turn(&f.rot, (f32)atan(up / 6.0f), 0.0f, 0.0f);
+        TurnEuler(&f.rot, RVec3((f32)atan(up / 6.0f), 0.0f, 0.0f));
     }
     SetSlowMotionScale(kRacerSlotSlowMotionScale);
     SetPhysicsSpeedMode(2);
