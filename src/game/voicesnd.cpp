@@ -172,7 +172,7 @@ public:
     virtual void vf48(f32 v) { param30 = v; }
     virtual void vf4C(f32 v) { param34 = v; }
     virtual void SetRemotes(u32 mask) { remote_mask = mask; }
-    virtual void Set3D(void* vel, void* pos) { GamePanic("SndVoice::Set3D"); }
+    virtual void Set3D(const ValVec3* vel, const ValVec3* pos) { GamePanic("SndVoice::Set3D"); }
     virtual f32 GetLength(void) { return length; }
     virtual void vf58(void) {}
     virtual void Event(s32* ev) {}

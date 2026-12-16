@@ -26,33 +26,7 @@ void* operator new(size_t size, const char* tag);
 
 class LocString;
 
-class Sound {
-public:
-    Sound(void) {}
-    virtual ~Sound(void) {}
-    virtual void Destroy(void) { delete this; }
-    virtual int IsValid(void) = 0;
-    virtual int Rebind(void) { return 0; }
-    virtual void Play(void) = 0;
-    virtual void PlayLooped(void) = 0;
-    virtual void Stop(void) = 0;
-    virtual int State(void) = 0;
-    virtual void Pause(void) = 0;
-    virtual void Resume(void) = 0;
-    virtual void SetPitch(void) = 0;
-    virtual void SetVolume(void) = 0;
-    virtual int Has3D(void) = 0;
-    virtual void SetPan(void) = 0;
-    virtual void SetDepth(void) = 0;
-    virtual void vf44(f32 v) {}
-    virtual void vf48(f32 v) {}
-    virtual void vf4C(f32 v) {}
-    virtual void SetRemotes(u32 mask) {}
-    virtual void Set3D(void) = 0;
-    virtual void vf58(void) = 0;
-    virtual void Event(void) = 0;
-    virtual f32 GetLength(void) { return 0.0f; }
-};
+#include "game/sound.h"
 
 // A sound that only keeps its state.
 class NullSound : public Sound {
@@ -77,14 +51,14 @@ public:
         }
         return state;
     }
-    virtual void SetPitch(void) {}
-    virtual void SetPan(void) {}
-    virtual void SetDepth(void) {}
-    virtual void SetVolume(void) {}
+    virtual void SetPitch(f32 v) {}
+    virtual void SetPan(f32 v) {}
+    virtual void SetDepth(f32 v) {}
+    virtual void SetVolume(f32 v) {}
     virtual int Has3D(void) { return 0; }
-    virtual void Set3D(void) {}
+    virtual void Set3D(const ValVec3* vel, const ValVec3* pos) {}
     virtual void vf58(void) {}
-    virtual void Event(void) {}
+    virtual void Event(s32* ev) {}
 
     s32 start;  // offset 0x4
     s32 state;  // offset 0x8

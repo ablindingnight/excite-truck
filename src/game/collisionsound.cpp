@@ -15,21 +15,18 @@
 
 // The rigid body (rigid.cpp); only VelAt is used here.
 #include "game/rigid.h"
+#include "game/sound.h"
 
 void* operator new(size_t, const char*);
-struct OwnedSound { virtual ~OwnedSound(); };
-struct Channel {virtual ~Channel();virtual void Slot0c();virtual void Slot10();virtual int Start(const char*);virtual void Slot18();virtual void Slot1c();virtual void Stop();virtual int Status();};
-struct SoundHandle: OwnedSound {f32 pitch;float gain;Channel* channel;char pad[0x39];u8 start_requested,stop_requested,loop_requested,restart_requested,dirty;};
 struct Body { char pad[0x10]; u32 tag; char pad14[0x6c-0x14]; short material; char pad6e[0x1ec-0x6e]; int id; };
 struct Contact { void* vtable; Body* body; char pad[0x18]; int kind; };
 struct Message { u32 words[14]; };
-struct OwnedSound;
 // A collision-sound value (vtable lbl_80335DAC; class name unproven).
 struct Entry {
     inline Entry(void);  // inline member constructor
     virtual inline ~Entry(void);
-    float a,b,c,d,e,f;
-    void* sound;
+    ValVec3 pos,vel;
+    Sound3D* sound;
     u32 key1,key2;
     float time;
 };
@@ -43,36 +40,6 @@ typedef char ManagerSize[(sizeof(CollisionSoundManager)==0x5c0)?1:-1];
 struct SoundInfo { const char* name; int pool; float gain; };
 struct SoundTuple { const char* name; float gain; };
 struct KeyInfo { int pool,first,second; };
-// The sound interface (declared like mixer.cpp). Only its shared `return 0` slot 0x14 is defined in
-// this unit, at its original place below.
-class Sound {
-public:
-    Sound(void);
-    virtual ~Sound(void);
-    virtual void Destroy(void);
-    virtual int IsValid(void) = 0;
-    virtual int Rebind(void);
-    virtual void Play(void) = 0;
-    virtual void PlayLooped(void) = 0;
-    virtual void Stop(void) = 0;
-    virtual int State(void) = 0;
-    virtual void Pause(void) = 0;
-    virtual void Resume(void) = 0;
-    virtual void SetPitch(void) = 0;
-    virtual void SetVolume(void) = 0;
-    virtual int Has3D(void) = 0;
-    virtual void SetPan(void) = 0;
-    virtual void SetDepth(void) = 0;
-    virtual void vf44(float v);
-    virtual void vf48(float v);
-    virtual void vf4C(float v);
-    virtual void SetRemotes(u32 mask);
-    virtual void Set3D(void) = 0;
-    virtual void vf58(void) = 0;
-    virtual void Event(void) = 0;
-    virtual float GetLength(void);
-};
-
 
 extern "C" {
 extern const SoundInfo gCollisionSoundInfo[13];
@@ -83,7 +50,6 @@ extern "C++" void* operator new[](unsigned long size, const char* tag);
 extern "C++" void operator delete[](void* p);
 extern "C++" void operator delete(void* p);
 void __destroy_arr(void*,void*,int,int);
-void* Create3DSound(const char*,int,void*,void*);
 void qsort(void*,unsigned long,unsigned long,int(*)(const void*,const void*));
 extern int gCollisionEffectFrames[8];
 extern CollisionSoundManager* gCollisionSoundManagerPtr;
@@ -213,8 +179,8 @@ void CollisionSoundWaterEntry(u8*, void*, void*){}
 
 void UninstallCollisionSoundHandlers(){PhysReplayUninstallEventHandler((void*)SkipCollisionSoundEvent);PhysReplayUninstallEventHandler((void*)SendCollisionMessage);delete gCollisionSoundManagerPtr;gCollisionSoundManagerPtr=0;}
 
-inline Entry::Entry(void){a=0.0f;b=0.0f;c=0.0f;d=0.0f;e=0.0f;f=0.0f;sound=0;}
-inline Entry::~Entry(void){if(sound){delete (OwnedSound*)sound;sound=0;}}
+inline Entry::Entry(void){pos.x=0.0f;pos.y=0.0f;pos.z=0.0f;vel.x=0.0f;vel.y=0.0f;vel.z=0.0f;sound=0;}
+inline Entry::~Entry(void){if(sound){delete sound;sound=0;}}
 
 CollisionSoundManager::CollisionSoundManager(void){InitializeSoundPools(this);BuildCollisionSoundTree(this);InitializeCollisionSounds(this);}
 
@@ -247,32 +213,23 @@ void PlayCollisionSound(CollisionSoundManager* self,const RVec3* position,Contac
  SoundTuple* choice=(SoundTuple*)NextCollisionSound(self,key);
  Entry* entry=&self->entries[self->next].value;
  const char* name=choice->name;
- Channel* channel=((SoundHandle*)entry->sound)->channel;
- if(channel->Status()!=3)channel->Stop();
- if(channel->Start(name)){
+ Sound* device=entry->sound->dev;
+ if(device->State()!=3)device->Stop();
+ if(device->Rebind(name)){
   entry->key1=(u32)first;entry->key2=(u32)second;entry->time=gPhysicsTime;
   float gain=MinF(1.0f,amplitude*choice->gain);
   RVec3 zero;zero.x=0.0f;zero.y=0.0f;zero.z=0.0f;
-  entry->d=zero.x;entry->e=zero.y;entry->f=zero.z;
-  entry->a=position->x;entry->b=position->y;entry->c=position->z;
-  SoundHandle* sound=(SoundHandle*)entry->sound;
-  if (sound) {
-   if (gain != sound->gain) {
-    sound->dirty = 1;
-    sound->gain = gain;
-   }
-   SoundHandle* active = (SoundHandle*)entry->sound;
-   active->start_requested = 1;
-   active->loop_requested = 0;
-   active->stop_requested = 0;
+  entry->vel.x=zero.x;entry->vel.y=zero.y;entry->vel.z=zero.z;
+  entry->pos.x=position->x;entry->pos.y=position->y;entry->pos.z=position->z;
+  if (entry->sound) {
+   entry->sound->SetVolume(gain);
+   entry->sound->Play();
   }
   self->next=(self->next+1)%16;
  }
 }
 
 }  // extern "C"
-
-int Sound::Rebind(void) { return 0; }
 
 extern "C" {
 
@@ -282,7 +239,7 @@ inline u32 NodeKeyFromInfoNew(const KeyInfo* row){int second=row->second;int fir
 
 void BuildCollisionSoundTree(CollisionSoundManager* self){for(int i=0;i<43;i++){self->nodes[i].key=NodeKeyFromInfoNew(gCollisionKeyInfo+i);self->nodes[i].pool=self->pools+gCollisionKeyInfo[i].pool;self->nodes[i].left=0;self->nodes[i].right=0;}qsort(self->nodes,43,16,(int(*)(const void*,const void*))CompareNodeKeys);self->root=BuildCollisionSoundSubtree(self,self->nodes,43);}
 
-void InitializeCollisionSounds(CollisionSoundManager* self){const char* name=gCollisionSoundInfo[0].name;for(int i=0;i<16;i++){Entry* entry=&self->entries[i].value;entry->sound=Create3DSound(name,5,&entry->d,&entry->a);entry->key1=0;entry->key2=0;entry->time=-5.0f;}self->next=0;}
+void InitializeCollisionSounds(CollisionSoundManager* self){const char* name=gCollisionSoundInfo[0].name;for(int i=0;i<16;i++){Entry* entry=&self->entries[i].value;entry->sound=Create3DSound(name,kSndClassCrash,&entry->vel,&entry->pos);entry->key1=0;entry->key2=0;entry->time=-5.0f;}self->next=0;}
 
 void ClearCollisionEntries(CollisionSoundManager* self){for(int i=0;i<16;i++){self->entries[i].value.key1=0;self->entries[i].value.key2=0;self->entries[i].value.time=-5.0f;}}
 

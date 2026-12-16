@@ -248,12 +248,6 @@ void GameSound::Apply(Listener* l, int n) {
     }
 }
 
-void Sound::vf4C(f32 v) {}
-
-void Sound::vf48(f32 v) {}
-
-void Sound::vf44(f32 v) {}
-
 void GameSound::Update(Listener* listeners, int n) {
     if (volumeDirty) {
         volumeDirty = 0;
@@ -269,8 +263,6 @@ void GameSound::Update(Listener* listeners, int n) {
     }
     Apply(listeners, n);
 }
-
-void Sound::SetRemotes(u32 mask) {}
 
 void* Sound3D::operator new(size_t size, const char* tag) {
     if (gSound3DPoolUsers == 0) {
@@ -406,8 +398,6 @@ Sound3D::Sound3D(const char* name, int cls, ValVec3* vel, ValVec3* pos) : GameSo
     }
     length = dev ? dev->GetLength() : 0.0f;
 }
-
-f32 Sound::GetLength(void) { return 0.0f; }
 
 Sound2D::Sound2D(const char* name, int cls) : GameSound(name, cls) {
     pan = 0.0f;

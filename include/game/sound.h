@@ -2,10 +2,9 @@
 #define GAME_SOUND_H
 // A device sound: one voice a Mixer creates (mixer.cpp's NullSound, voicesnd's VoiceSound). sound.cpp's game
 // sounds drive one through this interface. One declaration for every unit (port ODR work, 2026-11-16). The vfXX
-// names are unproven; vf14 rebinds the voice to another sample (VoiceSound's "voicesnd: Can't rebind to %s"), the
-// base returns 0 (collisionsound.cpp's Sound::Rebind). mixer.cpp and collisionsound.cpp still declare their own
-// copies: retail's local __vt__5Sound in mixer needs every virtual inline there, while this declaration's
-// out-of-line vf14/vf44.. would make collisionsound emit the vtable (see handoff PORT_ODR_NAMES).
+// names are unproven; Rebind moves the voice to another sample (VoiceSound's "voicesnd: Can't rebind to %s").
+// The defaults are written here: the compiler emits a copy in the file that calls one, and that is where retail has
+// them (Rebind in collisionsound, vf44 to GetLength in sound, Destroy in soundmgr, the table in mixer).
 //
 // A game sound (sound.cpp): the named, class-filtered sound the game code holds, driving a device Sound each frame
 // from its pitch/volume/flags. Sound2D adds pan and depth, Sound3D a position and velocity heard from the
@@ -18,7 +17,7 @@ public:
     virtual ~Sound(void) {}
     virtual void Destroy(void) { delete this; }
     virtual int IsValid(void) = 0;
-    virtual int Rebind(const char* name);
+    virtual int Rebind(const char* name) { return 0; }
     virtual void Play(void) = 0;
     virtual void PlayLooped(void) = 0;
     virtual void Stop(void) = 0;
@@ -30,14 +29,14 @@ public:
     virtual int Has3D(void) = 0;
     virtual void SetPan(f32 v) = 0;
     virtual void SetDepth(f32 v) = 0;
-    virtual void vf44(f32 v);
-    virtual void vf48(f32 v);
-    virtual void vf4C(f32 v);
-    virtual void SetRemotes(u32 mask);
-    virtual void Set3D(void* vel, void* pos) = 0;
+    virtual void vf44(f32 v) {}
+    virtual void vf48(f32 v) {}
+    virtual void vf4C(f32 v) {}
+    virtual void SetRemotes(u32 mask) {}
+    virtual void Set3D(const ValVec3* vel, const ValVec3* pos) = 0;
     virtual void vf58(void) = 0;
     virtual void Event(s32* ev) = 0;
-    virtual f32 GetLength(void);
+    virtual f32 GetLength(void) { return 0.0f; }
 };
 
 struct Listener;
