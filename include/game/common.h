@@ -23,9 +23,9 @@ class ValueNode;
 // A parsed .val file (root): its entries are ValueNodes. Slot names are guesses.
 class ValueTable {
 public:
-    virtual ValueNode* FindChild(const char* name);  // 0x8
-    virtual ValueNode* GetChild(int index);          // 0xC
-    virtual int HasChild(const char* name);          // 0x10
+    virtual ValueNode* FindChild(const char* name) = 0;  // 0x8
+    virtual ValueNode* GetChild(int index) = 0;          // 0xC
+    virtual int HasChild(const char* name) = 0;          // 0x10
 };
 
 // ValVec3: game/valvec3.h.

@@ -7,9 +7,9 @@
 
 class GameListener {
 public:
-    virtual void Begin(void);              // 0x8
-    virtual void End(RaceStandings* result);  // 0xC
-    virtual void Finish(void);             // 0x10
+    virtual void Begin(void) = 0;              // 0x8
+    virtual void End(RaceStandings* result) = 0;  // 0xC
+    virtual void Finish(void) = 0;             // 0x10
 };
 
 #endif
