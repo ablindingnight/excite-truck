@@ -6,6 +6,8 @@
 #include "game/common.h"
 #include "game/joint.h"
 #include "game/model.h"
+#include "game/modelinfo.h"
+#include "game/tobj.h"
 #include "game/res.h"
 #include "game/world.h"
 #include "game/mrender.h"
@@ -17,20 +19,6 @@
 #include "game/byteswap.h"
 #include "game/mathutil.h"
 #include <math.h>
-
-struct GModel {
-    s32 kind;    // offset 0x0 (1: typed model)
-    s32 handle;  // offset 0x4
-    void* res;   // offset 0x8
-    s32 unkC;    // offset 0xC
-    s32 type;    // offset 0x10
-    s32 unk14;   // offset 0x14
-    s32 unk18;   // offset 0x18
-    s32 unk1C;   // offset 0x1C
-    s32 unk20;   // offset 0x20
-    s32 unk24;   // offset 0x24
-    s32 unk28;   // offset 0x28
-};
 
 struct GKid {
     s32 key;            // offset 0x0
@@ -56,7 +44,7 @@ struct GNode {
             s32 d;        // offset 0x18
             s32 e;        // offset 0x1C
         } sub;
-        GModel* model;    // offset 0x8
+        TObj* model;    // offset 0x8
     };
 };
 
@@ -66,50 +54,38 @@ struct GrafRes {
     void* list1;  // offset 0x8
 };
 
-class GModelHandler {
-public:
-    virtual ~GModelHandler(void);                                            // 0x8
-    virtual void Fixup(GModel* m);                                           // 0xC
-    virtual void Init(GModel* m);                                            // 0x10
-    virtual void Release(GModel* m);                                         // 0x14
-    virtual void Start(void);                                                // 0x18
-    virtual void Update(void);                                               // 0x1C
-    virtual void Draw(int a);                                                // 0x20
-    virtual void vf24(void);
-    virtual void vf28(void* a, void* b);                                     // 0x28
-    virtual void Attach(GModel* m, void* l0, s32 a, void* l1, s32 b);        // 0x2C
-};
-
 class GrafVisitor {
 public:
-    virtual void Visit(GModel* m, void* res, s32 handle) = 0;  // 0x8
+    virtual void Visit(TObj* m, ModelInfo* info, s32 model) = 0;  // 0x8
+};
+
+// The track-model handler base (game/trackmod.h), declared here without bodies: retail has the empty default slots
+// among graf's own functions, and graf emits no table for the class.
+struct TNode;
+class TrackMod {
+public:
+    virtual ~TrackMod(void);
+    virtual void Swap(TObj* o);                                // 0xC
+    virtual void Init(TObj* o);                                // 0x10
+    virtual void Release(TObj* o);                             // 0x14
+    virtual void Apply(void);                                  // 0x18
+    virtual void Update(void);                                 // 0x1C
+    virtual void Draw(TObj* list) = 0;                         // 0x20
+    virtual void DrawTree(TNode* tree);                        // 0x24
+    virtual void Add(void* scene, const TObj* o, s32 id);      // 0x28
+    virtual void Link(TObj* o, void* list0, s32 piece0, void* list1, s32 piece1);  // 0x2C
 };
 
 struct GrafFactory {
     const char* name;
-    GModelHandler* (*create)(void);
-};
-
-// The track-model handler base (trackmod.cpp's TrackMod, the same class as GModelHandler above): graf defines its
-// empty default slots in place. Declared here as far as those definitions need, without virtuals: retail graf emits
-// no TrackMod table (its copies are the linker-blanked weak tables in drone/fabric). Port: same member names.
-struct TObj;
-class TrackMod {
-public:
-    void Swap(TObj* o);
-    void Init(TObj* o);
-    void Unk14(void);
-    void Apply(void);
-    void Unk1C(void);
-    void Add(void* scene, const TObj* o, s32 id);
-    void Link(int a, void* b, int c, void* d, int e);
+    TrackMod* (*create)(void);
 };
 
 extern "C" {
-void mrModelFixup(void* info, const char* name);
-s32 GetOrCreateModelInstance(const char* tag, void* model, int a, int b);
-void BuildModelDisplayLists(void* model);
-void FreeModelPrims(void* model);
+void mrModelFixup(ModelInfo* info, const char* name);
+s32 GetOrCreateModelInstance(const char* name, ModelInfo* model, s32 inst, const char* prefix);
+void BuildModelDisplayLists(ModelInfo* model);
+void FreeModelPrims(ModelInfo* model);
 void ReleaseModel(s32 h);
 void mrFullscreenAdd(u32 color);
 void SwapAndRelocateMList(void* l, void* base);
@@ -143,30 +119,30 @@ void DrawGroundSky(void);
 
 
 extern "C" {
-GModelHandler* CreateGenericTrackModifier(void);
-GModelHandler* CreatePointFacingHandler(void);
-GModelHandler* CreateAxisFacingTrackModifier(void);
-GModelHandler* CreateSkyTrackModifier(void);
-GModelHandler* CreateMultiFacingTrackModifier(void);
-GModelHandler* CreateRotatorTrackModifier(void);
-GModelHandler* CreateSunTMH(void);
-GModelHandler* CreatePinkTriangleManager(void);
-GModelHandler* CreateAmbientColorModifier(void);
-GModelHandler* CreateShadowColorTrackModifier(void);
-GModelHandler* CreateSunIntensityHandler(void);
-GModelHandler* CreateFogColorHandler(void);
-GModelHandler* CreateOptTerrain(void);
-GModelHandler* CreateLinearPathTMH(void);
-GModelHandler* CreateLinearDroneTMH(void);
-GModelHandler* CreateXfaderTrackModifier(void);
-GModelHandler* CreateFlareSource(void);
-GModelHandler* CreateWaterTrackModifier(void);
-GModelHandler* CreateHermitePathTMH(void);
-GModelHandler* CreateHermiteDroneTMH(void);
-GModelHandler* CreateFabricTMH(void);
-GModelHandler* CreateFacingTestTrackModifier(void);
-GModelHandler* CreateScrollingTrackModifier(void);
-GModelHandler* CreateSanityTMH(void);
+TrackMod* CreateGenericTrackModifier(void);
+TrackMod* CreatePointFacingHandler(void);
+TrackMod* CreateAxisFacingTrackModifier(void);
+TrackMod* CreateSkyTrackModifier(void);
+TrackMod* CreateMultiFacingTrackModifier(void);
+TrackMod* CreateRotatorTrackModifier(void);
+TrackMod* CreateSunTMH(void);
+TrackMod* CreatePinkTriangleManager(void);
+TrackMod* CreateAmbientColorModifier(void);
+TrackMod* CreateShadowColorTrackModifier(void);
+TrackMod* CreateSunIntensityHandler(void);
+TrackMod* CreateFogColorHandler(void);
+TrackMod* CreateOptTerrain(void);
+TrackMod* CreateLinearPathTMH(void);
+TrackMod* CreateLinearDroneTMH(void);
+TrackMod* CreateXfaderTrackModifier(void);
+TrackMod* CreateFlareSource(void);
+TrackMod* CreateWaterTrackModifier(void);
+TrackMod* CreateHermitePathTMH(void);
+TrackMod* CreateHermiteDroneTMH(void);
+TrackMod* CreateFabricTMH(void);
+TrackMod* CreateFacingTestTrackModifier(void);
+TrackMod* CreateScrollingTrackModifier(void);
+TrackMod* CreateSanityTMH(void);
 }
 
 const GrafFactory gTrackModifierFactories[25] = {
@@ -188,11 +164,11 @@ f32 gGrafBoxCullParams[2];  // Box-cull distance parameters: squared distance bi
 GrafRes* gGrafResource;
 f32 gParallaxScale;      // parallax scale
 
-GModelHandler* gModelHandlers[24];
+TrackMod* gModelHandlers[24];
 
 class GrafReleaser : public GrafVisitor {
 public:
-    void Visit(GModel* m, void* res, s32 handle);
+    void Visit(TObj* m, ModelInfo* info, s32 model);
 };
 
 extern "C" {
@@ -201,8 +177,8 @@ void fixup_display_list(GNode* n, u32 base);
 void FixupGrafPointer(void* p, u32 base);
 void FixupGrafModelPointer(void* p, u32 base);
 void init_display_list(GNode* n);
-void CreateGrafModelHandler(GModelHandler** slot, GModelHandler* (*create)(void));
-void DestroyGModelHandler(GModelHandler** slot);
+void CreateGrafModelHandler(TrackMod** slot, TrackMod* (*create)(void));
+void DestroyGModelHandler(TrackMod** slot);
 void FixupGrafListPointer(u32* p, u32 base);
 
 s32 fn_801EAFD4(GNode* n) {
@@ -230,7 +206,7 @@ void TraverseGrafTree(GNode* root, GrafVisitor* visitor) {
                 break;
             case 4:
                 if (n->model) {
-                    visitor->Visit(n->model, n->model->res, n->model->handle);
+                    visitor->Visit(n->model, n->model->info, n->model->model);
                 }
                 break;
             }
@@ -239,30 +215,30 @@ void TraverseGrafTree(GNode* root, GrafVisitor* visitor) {
     }
 }
 
-GModelHandler* CreateSanityTMH(void) { return 0; }
+TrackMod* CreateSanityTMH(void) { return 0; }
 
 int ValidateDisplayType(int type) { return type >= 0 && type < 24; }
 
-GModelHandler* GetModelHandler(GModel* m) { return gModelHandlers[m->type]; }
+TrackMod* GetModelHandler(TObj* m) { return gModelHandlers[m->type]; }
 
 void ResetGrafCullParameters(void) {
     gGrafBoxCullParams[0] = 1.0f;
     gGrafBoxCullParams[1] = 1.0f;
 }
 
-void FixupModelResources(GModel* m) {
-    SwapWord(&m->handle);
-    SwapWord(&m->res);
-    SwapWord(&m->unkC);
-    m->res = (u8*)m + (u32)m->res;
-    mrModelFixup(m->res, "simple_model");
+void FixupModelResources(TObj* m) {
+    SwapWord(&m->model);
+    SwapWord(&m->info);
+    SwapWord(&m->next);
+    m->info = (ModelInfo*)((u8*)m + (u32)m->info);
+    mrModelFixup(m->info, "simple_model");
     if (m->kind == 1) {
         SwapWord(&m->type);
-        SwapWord(&m->unk14);
-        SwapWord(&m->unk18);
-        SwapWord(&m->unk1C);
+        SwapWord(&m->slot);
+        SwapWord(&m->piece1);
+        SwapWord(&m->piece0);
         for (int i = 0; i < 3; ++i) {
-            SwapWord((u8*)m + 32 + 4 * i);
+            SwapWord(&(&m->pos.x)[i]);
         }
     }
 }
@@ -305,13 +281,13 @@ void fixup_display_list(GNode* root, u32 base) {
             FixupGrafModelPointer(&n->model, base);
             SwapWord(&n->model->kind);
             FixupModelResources(n->model);
-            if (*(s32*)n->model->res <= 0) {
+            if (n->model->info->nElems <= 0) {
                 n->model = 0;
             }
-            GModel* m = n->model;
+            TObj* m = n->model;
             if (m && m->kind == 1) {
                 if (ValidateDisplayType(m->type)) {
-                    GetModelHandler(m)->Fixup(m);
+                    GetModelHandler(m)->Swap(m);
                 } else {
                     DebugPrint("graf: unrecognized model type %d", m->type);
                     m->type = 8;
@@ -363,13 +339,13 @@ void init_display_list(GNode* root) {
             init_display_list(n->sub.child);
             break;
         case 4: {
-            GModel* m = n->model;
+            TObj* m = n->model;
             if (m) {
-                m->handle = GetOrCreateModelInstance("graf", m->res, 0, 0);
-                BuildModelDisplayLists(m->res);
+                m->model = GetOrCreateModelInstance("graf", m->info, 0, 0);
+                BuildModelDisplayLists(m->info);
                 if (m->kind == 1) {
                     GetModelHandler(m)->Init(m);
-                    GetModelHandler(m)->Attach(m, gGrafResource->list0, m->unk1C, gGrafResource->list1, m->unk18);
+                    GetModelHandler(m)->Link(m, gGrafResource->list0, m->piece0, gGrafResource->list1, m->piece1);
                 }
             }
             break;
@@ -384,7 +360,7 @@ void init_display_list(GNode* root) {
 
 }  // extern "C"
 
-void TrackMod::Link(int a, void* b, int c, void* d, int e) { ((GModelHandler*)this)->vf28(b, (void*)a); }
+void TrackMod::Link(TObj* o, void* list0, s32 piece0, void* list1, s32 piece1) { Add(list0, o, piece0); }
 
 void TrackMod::Add(void* scene, const TObj* o, s32 id) {}
 
@@ -411,7 +387,7 @@ void DeleteGrafModelHandlers(void) {
 
 void StartModelHandlers(void) {
     for (u32 i = 0; i < 24; i++) {
-        gModelHandlers[i]->Start();
+        gModelHandlers[i]->Apply();
     }
 }
 
@@ -421,9 +397,9 @@ void TrackMod::Apply(void) {}
 
 extern "C" {
 
-void CreateGrafModelHandler(GModelHandler** slot, GModelHandler* (*create)(void)) { *slot = create(); }
+void CreateGrafModelHandler(TrackMod** slot, TrackMod* (*create)(void)) { *slot = create(); }
 
-void DestroyGModelHandler(GModelHandler** slot) {
+void DestroyGModelHandler(TrackMod** slot) {
     if (*slot) {
         delete *slot;
     }
@@ -522,7 +498,7 @@ void UpdateModelHandlers(void) {
 
 }  // extern "C"
 
-void TrackMod::Unk1C(void) {}
+void TrackMod::Update(void) {}
 
 extern "C" {
 
@@ -626,15 +602,15 @@ void LoadTrackTrees(void) {
 
 }  // extern "C"
 
-void GrafReleaser::Visit(GModel* m, void* res, s32 handle) {
-    if (m->handle != -1) {
-        FreeModelPrims(res);
-        ReleaseModel(m->handle);
+void GrafReleaser::Visit(TObj* m, ModelInfo* info, s32 model) {
+    if (m->model != -1) {
+        FreeModelPrims(info);
+        ReleaseModel(m->model);
     }
     if (m->kind == 1) {
         GetModelHandler(m)->Release(m);
     }
 }
 
-void TrackMod::Unk14(void) {}
+void TrackMod::Release(TObj* o) {}
 

@@ -133,6 +133,7 @@ public:
 };
 
 // fabric keeps its dead weak TrackMod and TrackInst tables (zero blocks after its own; FACTS 2026-11-17 08:29).
+#include "game/modelinfo.h"
 #include "game/trackmod.h"
 #include "game/trackinst.h"
 
@@ -891,7 +892,7 @@ void AddFabricMesh(TObj* track_obj, const void* data, void* scene, s32 id) {
     if (!node) {
         GamePanic("mesh: could not find table %s", data);
     }
-    tex = GetImageRefName(track_obj->models[1]);
+    tex = GetImageRefName(track_obj->info->elems);
     ReadFabricQuad(&quad, data, node);
     if (!(ParseFabricFlags(node) & 1)) {
         gUniformFabricManager->Add(&quad, tex, node, id);

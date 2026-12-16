@@ -225,7 +225,7 @@ public:
     virtual ~LinearPathTMH(void);
     virtual void Swap(TObj* track_obj);
     virtual void Init(TObj* track_obj);
-    virtual void Unk1C(void);
+    virtual void Update(void);
     virtual void Draw(TObj* list);
 
     LinearPathSlot paths[6];  // offset 0x4
@@ -239,7 +239,7 @@ public:
     virtual void Swap(TObj* track_obj);
     virtual void Init(TObj* track_obj);
     virtual void Apply(void);
-    virtual void Unk1C(void);
+    virtual void Update(void);
     virtual void Draw(TObj* list) {}
 
     HermiteEntry paths[4];  // offset 0x4
@@ -252,7 +252,7 @@ public:
     virtual ~DroneTMH(void);
     virtual void Swap(TObj* o);
     virtual void Init(TObj* o);
-    virtual void Unk1C(void);
+    virtual void Update(void);
     virtual void Draw(TObj* list);
     virtual void Add(void* scene, const TObj* o, s32 id);
 
@@ -676,8 +676,7 @@ void LinearPathTMH::Init(TObj* track_obj) {
     count++;
 }
 
-
-void LinearPathTMH::Unk1C(void) {
+void LinearPathTMH::Update(void) {
     f32 dt = GetWorldFrameTime();
     if ((f32)__fabs(dt) <= __float_epsilon[0]) {
         return;
@@ -725,7 +724,7 @@ void HermitePathTMH::Apply(void) {
     }
 }
 
-void HermitePathTMH::Unk1C(void) {
+void HermitePathTMH::Update(void) {
     HermiteEntry* path_entry = paths;
     for (int i = 0; i < count; path_entry++, i++) {
         if (path_entry->start == kDroneStartInterval) {
@@ -815,7 +814,7 @@ template <class MAN, class P> void DroneTMH<MAN, P>::Draw(TObj* list) {
     }
 }
 
-template <class MAN, class P> void DroneTMH<MAN, P>::Unk1C(void) {}
+template <class MAN, class P> void DroneTMH<MAN, P>::Update(void) {}
 
 template <class MAN, class P> void DroneTMH<MAN, P>::Init(TObj* o) {}
 

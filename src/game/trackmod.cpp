@@ -273,7 +273,7 @@ public:
     virtual void Unk30(void);  // 0x30
     virtual void Swap(TObj* track_obj);
     virtual void Draw(TObj* list);
-    virtual void Link(int a, void* first_list, int first_piece, void* second_list, int second_piece);
+    virtual void Link(TObj* o, void* list0, s32 piece0, void* list1, s32 piece1);
 };
 
 // One cross-fading model (0x1C).
@@ -822,9 +822,9 @@ inline void OptTerrainTMH::Swap(TObj* track_obj) {
 
 inline void OptTerrainTMH::Draw(TObj* list) {}
 
-inline void OptTerrainTMH::Link(int a, void* first_list, int first_piece, void* second_list, int second_piece) {
-    SetMListPieceVisible(first_list, first_piece, 0);
-    SetMListPieceVisible(second_list, second_piece, 0);
+inline void OptTerrainTMH::Link(TObj* o, void* list0, s32 piece0, void* list1, s32 piece1) {
+    SetMListPieceVisible(list0, piece0, 0);
+    SetMListPieceVisible(list1, piece1, 0);
 }
 
 // The release build compiles this destructor's debug report out, as in JSystem's JSUInputStream::~JSUInputStream
