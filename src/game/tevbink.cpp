@@ -537,48 +537,7 @@ void DeleteBinkMovie(BinkMovie* m) { operator delete(fn_802E0BA4(m)); }
 
 void* AllocateMemory(u32 size) { return gBinkHeap->Alloc(size); }
 
-void FreeHeapBlock(void* p) {
-    SimpleHeap* h = gBinkHeap;
-    HeapBlock* b = (HeapBlock*)((u8*)p - (h->align + 1));
-    int merged;
-    HeapBlock** m;
-    int adj;
-    HeapBlock* c;
-    HeapBlock* a;
-    for (HeapBlock** used = &h->used; *used; used = &(*used)->next) {
-        if (*used == b) {
-            *used = b->next;
-            break;
-        }
-    }
-    HeapBlock** seed = &h->free;
-    b->next = *seed;
-    *seed = b;
-    HeapBlock** l = seed;
-    do {
-        merged = 0;
-        for (m = &h->free; (c = *m) != 0; m = &c->next) {
-            a = *l;
-            u32 al = h->align;
-            adj = 1;
-            if ((u8*)a + al + 1 + a->size != (u8*)c && (u8*)c + al + 1 + c->size != (u8*)a) {
-                adj = 0;
-            }
-            if (adj) {
-                HeapBlock** dst = l;
-                if ((u8*)c + al + 1 + c->size == (u8*)a) {
-                    dst = m;
-                    m = l;
-                }
-                (*dst)->size = (*dst)->size + (*m)->size + ((al + 0x10) & ~al);
-                *m = (*m)->next;
-                l = dst;
-                merged = 1;
-                break;
-            }
-        }
-    } while (merged);
-}
+void FreeHeapBlock(void* p) { gBinkHeap->Free(p); }
 
 void CloseBinkMovie(BinkMovie* m) {
     if (m->bink) {

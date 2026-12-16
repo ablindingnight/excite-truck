@@ -83,6 +83,7 @@ struct SimpleHeap {
     }
     s32 RoundUp(s32 size) { return (size + align) & ~align; }
     void* Data(HeapBlock* block) { return (u8*)block + align + 1; }
+    void* End(HeapBlock* block) { return (u8*)Data(block) + block->size; }
     void InitBlock(HeapBlock* block, s32 size) {
         block->magic = 0xABCFEED0;
         block->next = 0;
@@ -147,53 +148,41 @@ struct SimpleHeap {
         }
         DebugPrint("\t%dK total", nfree >> 10);
     }
-    void UnlinkUsedBlock(HeapBlock* block) {
-        HeapBlock* used_block;
-        for (HeapBlock** used_link = &used; (used_block = *used_link) != 0; used_link = &used_block->next) {
-            if (used_block == block) {
-                *used_link = block->next;
+    void Free(void* p) {
+        HeapBlock* block = (HeapBlock*)((u8*)p - (align + 1));
+        for (HeapBlock** link = &used; *link; link = &(*link)->next) {
+            if (*link == block) {
+                *link = block->next;
                 break;
             }
         }
-    }
-    HeapBlock** ReleaseBlock(void* allocation) {
-        HeapBlock* block = (HeapBlock*)((u8*)allocation - (align + 1));
-        UnlinkUsedBlock(block);
         block->next = free;
         free = block;
-        return &free;
-    }
-    void CoalesceFreeBlocks(HeapBlock**& block_link) {
+        // Joins the block with its neighbours until none is left.
+        HeapBlock** link = &free;
         int merged;
         do {
             merged = 0;
-            HeapBlock* block;
-            HeapBlock* other_block;
-            for (HeapBlock** free_link = &free; (other_block = *free_link) != 0; free_link = &other_block->next) {
-                block = *block_link;
+            HeapBlock* other;
+            for (HeapBlock** walk = &free; (other = *walk) != 0; walk = &other->next) {
                 int adjacent = 1;
-                if ((1 + ((u8*)block + align) + block->size) != (u8*)other_block &&
-                    (1 + ((u8*)other_block + align) + other_block->size) != (u8*)block) {
+                if (End(*link) != other && End(other) != *link) {
                     adjacent = 0;
                 }
                 if (adjacent) {
-                    HeapBlock** first = block_link;
-                    if ((1 + ((u8*)other_block + align) + other_block->size) == (u8*)block) {
-                        first = free_link;
-                        free_link = block_link;
+                    HeapBlock** first = link;
+                    if (End(other) == *link) {
+                        first = walk;
+                        walk = link;
                     }
-                    (*first)->size += (*free_link)->size + ((align + 0x10) & ~align);
-                    *free_link = (*free_link)->next;
-                    block_link = first;
+                    (*first)->size += (*walk)->size + RoundUp(sizeof(HeapBlock));
+                    *walk = (*walk)->next;
+                    link = first;
                     merged = 1;
                     break;
                 }
             }
         } while (merged);
-    }
-    void Free(void* allocation) {
-        HeapBlock** block_link = ReleaseBlock(allocation);
-        CoalesceFreeBlocks(block_link);
     }
 
     u8 active;        // offset 0x0
