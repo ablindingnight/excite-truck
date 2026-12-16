@@ -225,7 +225,7 @@ inline void ResourceSet::Unload(void) {
 
 // These two keep their messages in retail data order (their owners are still defined out of line).
 struct ResStrings {
-    static const char* NoTocEntryError(void) { return "res(%s): No toc entry."; }
+    static void NoTocEntry(const char* name) { GamePanic("res(%s): No toc entry.", name); }
     static const char* ResidencySizeError(void) { return "res: resident size exceeded buf! (%d > %d)"; }
 };
 
@@ -1470,7 +1470,7 @@ s32 TocSizer::LoadSize(const char* name) {
     ResToc* toc = GetToc(name);
     s32 size;
     if (!toc) {
-        GamePanic(ResStrings::NoTocEntryError(), name);
+        ResStrings::NoTocEntry(name);
     }
     size = toc->loadSize + 0x80;
     ReleaseResource(toc);
