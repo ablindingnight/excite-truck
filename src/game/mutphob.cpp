@@ -198,12 +198,8 @@ void MutPhob::Reset(void) {
     shapeType = 0;
     SetActive(1);
     new (shape) SphereShape(this, &mtx, 1.0f, 1.0f, 1.0f, RVec3(0.0f, 0.0f, 0.0f));
-    home.pos.z = 0.0f;
     SetActive(0);
-    f32 one = 1.0f;  // keeps 0.0 in f1 and 1.0 in f2, as in the target
-    home.rot.x.Set(one, 0.0f, 0.0f);
-    home.rot.y.Set(0.0f, 1.0f, 0.0f);
-    home.rot.z.Set(0.0f, 0.0f, 1.0f);
+    home.Identity();
     home.pos.Set(0.0f, -1000.0f, 0.0f);
     offset = RVec3(0.0f, 0.0f, 0.0f);
     CollVolume::PostUpdate();
@@ -299,16 +295,13 @@ void ParkMutPhob(MutPhob* chunk) {
     if (chunk->kind == MP_HINGED && chunk->src) {
         SetStaticCollEnabled(chunk->src, 1);
     }
-    chunk->home.pos.z = 0.0f;
     chunk->vel.Set(0.0f, 0.0f, 0.0f);
     chunk->avel.Set(0.0f, 0.0f, 0.0f);
     chunk->force.Set(0.0f, 0.0f, 0.0f);
     chunk->torque.Set(0.0f, 0.0f, 0.0f);
     chunk->accel.Set(0.0f, 0.0f, 0.0f);
     chunk->aaccel.Set(0.0f, 0.0f, 0.0f);
-    chunk->home.rot.x.Set(1.0f, 0.0f, 0.0f);
-    chunk->home.rot.y.Set(0.0f, 1.0f, 0.0f);
-    chunk->home.rot.z.Set(0.0f, 0.0f, 1.0f);
+    chunk->home.Identity();
     chunk->home.pos.Set(0.0f, -1000.0f, 0.0f);
     chunk->offset = RVec3(0.0f, 0.0f, 0.0f);
     chunk->CollVolume::PostUpdate();
