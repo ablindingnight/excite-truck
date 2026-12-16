@@ -4,6 +4,8 @@
 // guesses apart from the strings.
 // Talks to: eventpath, unlocks, recscreen, uiobjs, locale, difficulty.
 #include "game/credits.h"
+
+class Window;
 #include "game/difficulty.h"
 #include "game/mem.h"
 #include "game/uiobjs.h"
@@ -463,7 +465,6 @@ void add_anim_to_wait_for(const char* name) {
     DebugPrint("add_anim_to_wait_for: can't add, there are %d already!", anims->Count());
 }
 
-s32 GetActiveWidgetWindow(void);
 
 // "Cup completed" box: congratulations and the next cup (or what this one unlocked), with the cup's
 // marker easing in.
@@ -476,7 +477,7 @@ void ShowCupCompletionScreen(IBracket* cup, IBracket* next) {
     } else {
         SafeSprintf(msg, 100, "EventPath:%s_COMPLETED_NONEXT_PASSED", cup->Id());
     }
-    s32 shown = GetActiveWidgetWindow();
+    Window* shown = GetActiveWidgetWindow();
     if (shown) {
         UIHideGroup(0x1F);
     }

@@ -3,6 +3,9 @@
 // "SW2Movie") - and their fade animations and notifications. Names are guesses apart from the strings.
 // Talks to: window, uiapi, uistyle, gtext, gart, image, gxcanvas, swfanim, movieinfo.
 #include "game/mem.h"
+
+class UIWidget;
+class Window;
 #include "game/menustate.h"
 #include "game/vidsetup.h"
 #include "game/locale.h"
@@ -75,7 +78,6 @@ void InitializeWidgetFragment(UIWidget* self,int left,int top,int right,int bott
 void UpdateWidgetFadeAnimation(UIWidget*);
 int memcmp(const void*,const void*,unsigned long);
 
-void FocusNextWidget(void*);void UpdateWindowFocus(void*,void*);void FocusPrevWidget(void*);
 void SetWidgetSize(UIWidget* self,int width,int height);
 int AddWidgetNotify(UIWidget* self,int key,void* value,int bytes);
 void FocusNextFromWidget(UIWidget* self);
@@ -120,13 +122,11 @@ unsigned char* GetUiWindowOpenedFlag();
 
 
 extern "C" {
-void ResetMenuCursor(void*);
 }
 
 
 extern "C" {
 Background* CreateBackgroundWithTexture(const char*,unsigned char,unsigned char,int,float);
-void ShowWindowGroup(void*,int,float);void HideWindowGroup(void*,int,float);
 }
 
 
@@ -164,12 +164,11 @@ void UpdateNumericDisplay(IntNumeric* self);
 
 extern "C" {
 
-int JoyUsesMenuFocus(void);int* UpdateMenuEntries(void*,int,UIWidget*);
+int JoyUsesMenuFocus(void);
 }
 
 
 extern "C" {
-void UpdateWindowMenuSelection(void*);void UpdateMenuSelection(void*);
 }
 
 
@@ -342,7 +341,7 @@ int GetSelectionGroup(BottomBar* self,int index);
 
 extern "C" {
 
-int sprintf(char*,const char*,...);void ResetMenuCursor(void*);
+int sprintf(char*,const char*,...);
 void UpdateFloatWidgetText(Numeric* self);
 void RefreshSpinCtlText(SpinCtl* self);
 void UpdateFormatWidgetText(SpinText* self);
@@ -410,7 +409,6 @@ extern "C" {
 }
 
 extern "C" {
-void MoveMenuHorizontalBack(void*);void MoveMenuHorizontal(void*);void MoveMenuVertical(void*);void MoveMenuVerticalBack(void*);
 }
 
 extern "C" {
@@ -1931,7 +1929,7 @@ int GetSelectionCount(BottomBar* self){return self->count;}
 int GetSelectionGroup(BottomBar* self,int index){return self->icons[index];}
 BarTab::BarTab(int x,int y,void* model,int* watched) : BottomBar(x,y,(const StringList*)model,watched), watched(watched) {if(watched)AddWidgetNotify(this,0,watched,4);AddWidgetNotify(this,1,GetUiWindowOpenedFlag(),1);}
 void BarTab::Open(void) {PropertyChanged(2,0);UnlockSelectionPrefix(this);ResetMenuCursor(window);}
-void BarTab::PropertyChanged(int mode, void*) {void* window;for(int i=0;i<GetSelectionCount(this);i++){if(i==*watched){float duration=mode==2?(0.0f):(0.3f);window=this->window;int item=GetSelectionGroup(this,i);ShowWindowGroup(window,item,duration);}else{float duration=mode==2?(0.0f):(0.3f);window=this->window;int item=GetSelectionGroup(this,i);HideWindowGroup(window,item,duration);}}WidgetMarkDirty(this);}
+void BarTab::PropertyChanged(int mode, void*) {Window* window;for(int i=0;i<GetSelectionCount(this);i++){if(i==*watched){float duration=mode==2?(0.0f):(0.3f);window=this->window;int item=GetSelectionGroup(this,i);ShowWindowGroup(window,item,duration);}else{float duration=mode==2?(0.0f):(0.3f);window=this->window;int item=GetSelectionGroup(this,i);HideWindowGroup(window,item,duration);}}WidgetMarkDirty(this);}
 int BarTab::HandleKey(int key) {if(*GetUiWindowOpenedFlag()){switch(key){case kKeyRight:SelectNextNavItem(this);return 1;case kKeyLeft:UpdateNavigationSelection(this);return 1;}}return UIWidget::HandleKey(key);}
 void BarTab::Draw(void) {if(*GetUiWindowOpenedFlag())UnlockSelectionPrefix(this);else LockSelectionPrefix(this);BottomBar::Draw();}
 int BarTab::CanFocus(void) {return 1;}

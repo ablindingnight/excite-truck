@@ -5,6 +5,8 @@
 // Names are guesses apart from the strings.
 // Main type: Window, built from a .lyt layout. Talks to: widgets, uiapi, uianime, uictx, image, res.
 #include <stdlib.h>
+
+class UIWidget;
 #include <string.h>
 #include "game/common.h"
 #include "game/image.h"
@@ -38,11 +40,8 @@ void FreeStamp(void* p);
 void ReleaseCanvas(void* p);
 void UiAnimeMarkWidgetStyle(s32 style);
 int FindWidgetAtPosition(Window* win, s32 x, s32 y);
-void UpdateWindowFocus(Window* win, UIWidget* widget);
 void PlayWindowKeySound(Window* w, int key);
 int FindWindowWidgetIndex(Window* win, UIWidget* widget);
-void UpdateMenuSelection(Window* win);
-void UpdateWindowMenuSelection(Window* win);
 void MoveWindowMenuCursor(Window* win, int horizontal, int negative);
 int IsFirstLayout(void);
 void PopUIContext(void);
@@ -334,7 +333,7 @@ void FocusPrevWidget(Window* win) {
 
 int CompareMenuEntryIds(const void* a, const void* b) { return *(const s32*)a - *(const s32*)b; }
 
-s32* UpdateMenuEntries(Window* win, s32 id, UIWidget* widget) {
+int* UpdateMenuEntries(Window* win, s32 id, UIWidget* widget) {
     win->menu[win->menuCount].id = id;
     win->menu[win->menuCount].w = widget;
     win->menuCount++;

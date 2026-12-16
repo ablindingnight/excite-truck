@@ -110,7 +110,7 @@ VehicleChoice StatsUnpackChoice(u32 packed);
 extern f32 __float_max[];  // FLT_MAX (MSL)
 
 extern "C" {
-s32 GetActiveWidgetWindow(void);
+extern "C" Window* GetActiveWidgetWindow(void);
 
 
 
@@ -192,7 +192,7 @@ void ShowEventRecordsMenu(int event, int difficulty) {
         sMenuEnd,
     };
     MenuDesc desc = {"ep_records.lyt", items, NULL, 0, 0};
-    s32 music = GetActiveWidgetWindow();
+    Window* music = GetActiveWidgetWindow();
     if (music) {
         UIHideGroup(0x1F);
     }

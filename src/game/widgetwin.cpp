@@ -69,8 +69,6 @@ void RenderWidgetWindows(void);
 void DrawWindowCursor(void);
 int UIIsLite(void);
 void fn_80230DA0(void);
-void HideWindowGroup(Window* win, int group, f32 t);
-void ShowWindowGroup(Window* win, int group, f32 t);
 int IsWidgetGroupVisible(Window* win, int group);
 void EnableWidgetGroup(Window* win, int group);
 void DisableWidgetGroup(Window* win, int group);

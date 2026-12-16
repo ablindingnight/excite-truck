@@ -6,6 +6,8 @@
 // CLEANUP: raw offsets and placeholder classes from an automated decompiler; replace with real types
 // (Window, Widget, MenuState) before the PC port. Tricks are tagged MATCHING-AID.
 #include "game/bink.h"
+
+class UIWidget;
 #include "game/gx.h"
 #include "game/movieinfo.h"
 
@@ -54,10 +56,9 @@ inline UIImage::~UIImage(void) {}
 
 #include "game/locstring.h"
 
-extern "C" s32 SetWindowStyle(s32, s32, s32);
+extern "C" void SetWindowStyle(Window*, int, s32);
 extern "C" void UIPlayVideo(const char*);
 
-extern "C" s32 GetActiveWidgetWindow(void);
 class Window;
 extern "C" void HideWidgetGroup(Window* window, s32 group, f32 time);
 extern "C" void ShowWidgetGroup(Window* window, s32 group, f32 time);
@@ -66,7 +67,7 @@ extern "C" void WidgetWindowEnableGroup(Window* window, s32 group);
 extern "C" void WidgetWindowDisableGroup(Window* window, s32 group);
 extern "C" void WidgetWindowMoveGroup(Window* window, s32 group, s32 a, s32 b);
 
-extern "C" s32 SetMenuIndex(s32, s32);
+extern "C" void SetMenuIndex(Window* win, int i);
 
 extern "C" gArtSet* GetUIArrowImage(int, int);
 s32 StartsWithDollar(u8* text);
@@ -495,7 +496,6 @@ const char* gUIDefaultChoices = "MIN\0LOW\0MEDIUM\0HIGH\0MAX\0";
 extern "C" gArtSet* GetUIArrowImage(int, int);
 extern "C" int JoyUsesMenuFocus(void);
 extern "C" unsigned int CountNullTerminatedStrings(const char*);
-extern "C" void WidgetWindowAddWidget(void*, UIWidget*, int);
 extern "C" void GetSpinCtlLayout(s32 *, s32 *, s32 *, s32 *, s32, s32, s32);
 // Float parameter positions follow the call site's evaluation order (scale is read after the value pointer).
 
@@ -613,7 +613,7 @@ static inline UIStyle* FindStyle(void* styles, const char* name, s32 kind) {
     return (UIStyle*)FindMenuItemByName(styles, (char*)name, kind);
 }
 
-extern "C" void CreateWidgetFromDesc(void* window, UIDesc* desc, void* styles) {
+extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
     UIStyle* value = 0;
     int count = 0;
     UIWidget* widgets[4] = {0, 0, 0, 0};
@@ -1291,7 +1291,7 @@ extern "C" void UIPlayTransitionIn(s32 filename) {
     MakeTransitionName("transin", filename, transition_name, 0x64);
     UIPlayVideo(transition_name);
 }
-extern "C" s32 SetWindowStyle(s32, s32, s32);
+extern "C" void SetWindowStyle(Window*, int, s32);
 extern "C" void UIPlayTransitionOut(s32 filename) {
     char transition_name[0x64];
     MakeTransitionName("transout", filename, transition_name, 0x64);
@@ -1300,41 +1300,41 @@ extern "C" void UIPlayTransitionOut(s32 filename) {
 
 extern "C" s32 UIGroupIsVisible(s32 group) {
     s32 result = 0;
-    s32 check = GetActiveWidgetWindow();
-    if (check != 0) result = WidgetWindowIsGroupVisible((Window*)check, group);
+    Window* check = GetActiveWidgetWindow();
+    if (check != 0) result = WidgetWindowIsGroupVisible(check, group);
     else GamePanic("UIGroupIsVisible(): No active window");
     return result;
 }
 
 extern "C" void UIHideGroup(s32 group) {
-    s32 temp = GetActiveWidgetWindow();
+    Window* temp = GetActiveWidgetWindow();
     if (temp != 0) {
-        HideWidgetGroup((Window*)temp, group, 0.0f);
+        HideWidgetGroup(temp, group, 0.0f);
     } else {
         GamePanic("UIHideGroup(): No active window");
     }
 }
 extern "C" void UIShowGroup(s32 group) {
-    s32 temp = GetActiveWidgetWindow();
+    Window* temp = GetActiveWidgetWindow();
     if (temp != 0) {
-        ShowWidgetGroup((Window*)temp, group, 0.0f);
+        ShowWidgetGroup(temp, group, 0.0f);
     } else {
         GamePanic("UIShowGroup(): No active window");
     }
 }
 
 extern "C" void UIDisableGroup(s32 group) {
-    s32 temp = GetActiveWidgetWindow();
+    Window* temp = GetActiveWidgetWindow();
     if (temp != 0) {
-        WidgetWindowDisableGroup((Window*)temp, group);
+        WidgetWindowDisableGroup(temp, group);
     } else {
         GamePanic("UIDisableGroup(): No active window");
     }
 }
 extern "C" void UIEnableGroup(s32 group) {
-    s32 temp = GetActiveWidgetWindow();
+    Window* temp = GetActiveWidgetWindow();
     if (temp != 0) {
-        WidgetWindowEnableGroup((Window*)temp, group);
+        WidgetWindowEnableGroup(temp, group);
     } else {
         GamePanic("UIEnableGroup(): No active window");
     }
@@ -1342,9 +1342,9 @@ extern "C" void UIEnableGroup(s32 group) {
 
 // UIMoveGroup
 extern "C" void UIMoveGroup(s32 group, s32 x, s32 y) {
-    s32 temp = GetActiveWidgetWindow();
+    Window* temp = GetActiveWidgetWindow();
     if (temp != 0) {
-        WidgetWindowMoveGroup((Window*)temp, group, x, y);
+        WidgetWindowMoveGroup(temp, group, x, y);
     } else {
         GamePanic("UIMoveGroup(): No active window");
     }
@@ -1366,7 +1366,7 @@ static void UIRefocus(void) {
 }
 
 extern "C" void UIUpdateAnimeContext(s32 style_index, s32 style) {
-    s32 w = GetActiveWidgetWindow();
+    Window* w = GetActiveWidgetWindow();
     if (w != 0) {
         SetWindowStyle(w, style_index, style);
     } else {
@@ -1375,18 +1375,16 @@ extern "C" void UIUpdateAnimeContext(s32 style_index, s32 style) {
 }
 
 extern "C" void UISetMenuIndex(s32 menu_index) {
-    s32 temp = GetActiveWidgetWindow();
+    Window* temp = GetActiveWidgetWindow();
     if (temp != 0) {
-        ((s32 (*)(s32, s32))SetMenuIndex)(temp, menu_index);
+        SetMenuIndex(temp, menu_index);
     } else {
         GamePanic("UISetMenuIndex: No active window");
     }
 }
 
-extern "C" s32 GetActiveWidgetWindow(void);
-extern "C" s32 GetWindowMenuIndex(s32);
 extern "C" s32 UIGetMenuIndex(void) {
-    s32 w = GetActiveWidgetWindow();
+    Window* w = GetActiveWidgetWindow();
     if (w != 0) {
         return GetWindowMenuIndex(w);
     }

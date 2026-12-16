@@ -58,7 +58,7 @@ public:
     u8 pad48D[0x490 - 0x48D];
     s32 f490;                // offset 0x490
     s32 menuCount;           // offset 0x494
-    s32 menuCur;             // offset 0x498
+    int menuCur;             // offset 0x498
     u8 pad49C[0x4A0 - 0x49C];
     MenuEntry menu[64];      // offset 0x4A0
     Style styles[31];        // offset 0x6A0
@@ -77,5 +77,27 @@ void SuppressKeySound(void);
 #endif
 
 extern "C" void ProcessWindowInput(Window* win, u16 key);
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void HideWindowGroup(Window* win, int group, f32 t);
+void ResetMenuCursor(Window* win);
+void ShowWindowGroup(Window* win, int group, f32 t);
+void UpdateMenuSelection(Window* win);
+void UpdateWindowFocus(Window* win, UIWidget* widget);
+void UpdateWindowMenuSelection(Window* win);
+void FocusNextWidget(Window* win);
+void FocusPrevWidget(Window* win);
+int GetWindowMenuIndex(Window* win);
+void MoveMenuHorizontal(Window* win);
+void MoveMenuHorizontalBack(Window* win);
+void MoveMenuVertical(Window* win);
+void MoveMenuVerticalBack(Window* win);
+void SetMenuIndex(Window* win, int i);
+int* UpdateMenuEntries(Window* win, s32 id, UIWidget* widget);
+#ifdef __cplusplus
+}
+#endif
 
 #endif
