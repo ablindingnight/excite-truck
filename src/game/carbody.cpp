@@ -2643,11 +2643,6 @@ extern "C" {
 void RestoreDamageState(CarBody* car, const CarState* q);
 
 // Re-applies the tuned body setup (mass, inertia, elements, gearing) after a change.
-/* Helper name unproven: unused, so MWCC drops it but keeps its string. */
-static void KickReport(int id, f32 mph, f32 terr) {
-    DebugPrint("%d: terrain morph pants-kick: %.2f MPH, terr %.2f MPH", id, mph, terr);
-}
-
 void ApplyCarSetup(CarBody* car) {
     if (car->state_block) {
         CopyCarStateBlock(car->state_block, &car->state);
