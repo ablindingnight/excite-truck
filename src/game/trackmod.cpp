@@ -88,8 +88,8 @@ public:
 public:
     XFadeList(void) { count = 0; }
     virtual void Update(void* ctx);
-    virtual void Draw2(void* ctx);
-    virtual int Kind(void);
+    virtual void Draw(void* ctx);
+    virtual int DrawPass(void);
 
     XFade fades[48];  // offset 0x4
     s32 count;        // offset 0x544
@@ -105,9 +105,9 @@ struct Scroll {
 class ScrollList : public TrackInst {
 public:
     ScrollList(void) { count = 0; }
-    virtual int Kind(void);
+    virtual int DrawPass(void);
     virtual void Update(void* ctx);
-    virtual void Draw2(void* ctx);
+    virtual void Draw(void* ctx);
 
     Scroll scrolls[16];  // offset 0x4
     s32 count;           // offset 0x104
@@ -992,7 +992,7 @@ inline void XFadeList::DrawFade(XFade** vis, int i) {
     }
 }
 
-inline void XFadeList::Draw2(void* ctx) {
+inline void XFadeList::Draw(void* ctx) {
     XFade* vis[48];
     int n = 0;
     int i;
@@ -1006,13 +1006,13 @@ inline void XFadeList::Draw2(void* ctx) {
     }
 }
 
-inline int XFadeList::Kind(void) { return 4; }
+inline int XFadeList::DrawPass(void) { return 4; }
 
-inline int ScrollList::Kind(void) { return 3; }
+inline int ScrollList::DrawPass(void) { return 3; }
 
 inline void ScrollList::Update(void* ctx) {}
 
-inline void ScrollList::Draw2(void* ctx) {
+inline void ScrollList::Draw(void* ctx) {
     f32 uv[2];
     ValMatrix m;
     f32 t = GetWorldTime();

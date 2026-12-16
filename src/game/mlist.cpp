@@ -236,10 +236,10 @@ int CompareMLBatches(const void* pa, const void* pb) {
     return strcasecmp(a->name, b->name);
 }
 
-int SortByPriority(const void* pa, const void* pb) {
+int SortByDrawPass(const void* pa, const void* pb) {
     TrackInst* a = *(TrackInst**)pa;
     TrackInst* b = *(TrackInst**)pb;
-    return a->Kind() - b->Kind();
+    return a->DrawPass() - b->DrawPass();
 }
 
 void SortAndInitializeRenderBatches(MList* list) {
@@ -256,7 +256,7 @@ void SortAndInitializeRenderBatches(MList* list) {
             Swap(strip[j], strip[n - j - 1]);
         }
     }
-    qsort(list->objs, list->numObjs, sizeof(TrackInst*), SortByPriority);
+    qsort(list->objs, list->numObjs, sizeof(TrackInst*), SortByDrawPass);
     memset(list->ranges, 0, sizeof(list->ranges));
     for (int p = 0; p < 5; p++) {
         list->ranges[p].lo = list->e.n;
@@ -264,12 +264,12 @@ void SortAndInitializeRenderBatches(MList* list) {
         list->ranges[p].first = 0;
         list->ranges[p].end = 0;
         for (int j = 0; j < list->numObjs; j++) {
-            if (list->objs[j]->Kind() == p) {
+            if (list->objs[j]->DrawPass() == p) {
                 list->ranges[p].first = j;
                 j++;
                 list->ranges[p].end = j;
                 for (; j < list->numObjs; j++) {
-                    if (list->objs[j]->Kind() != p) {
+                    if (list->objs[j]->DrawPass() != p) {
                         break;
                     }
                     list->ranges[p].end++;
@@ -486,7 +486,7 @@ void FlushRenderQueue(int pri) {
     fn_802DB2A0();
     ClearScratchOwner();
     for (o = r.first; o < r.end; o++) {
-        m->objs[o]->Draw2(m);
+        m->objs[o]->Draw(m);
     }
 }
 

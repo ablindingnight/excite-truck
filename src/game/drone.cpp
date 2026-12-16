@@ -197,8 +197,8 @@ public:
     DroneMan(void) : count(0) {}
     virtual ~DroneMan(void) {}
     virtual void Update(void* ctx);
-    virtual int Kind(void);
-    virtual void Draw2(void* ctx) { pools.Draw(); }
+    virtual int DrawPass(void);
+    virtual void Draw(void* ctx) { pools.Draw(); }
     void AddDrone(TObj* o, P* d);
 
     D drones[M];
@@ -810,7 +810,7 @@ template <class MAN, class P> void DroneTMH<MAN, P>::Add(void* scene, const TObj
 
 template <class MAN, class P> void DroneTMH<MAN, P>::Draw(TObj* list) {
     if (man) {
-        man->Draw2(0);
+        man->Draw(0);
     }
 }
 
@@ -839,7 +839,7 @@ template <class D, class P, class PL, int M> void DroneMan<D, P, PL, M>::Update(
     pools.Update(dt);
 }
 
-template <class D, class P, class PL, int M> int DroneMan<D, P, PL, M>::Kind(void) { return 3; }
+template <class D, class P, class PL, int M> int DroneMan<D, P, PL, M>::DrawPass(void) { return 3; }
 
 template <class D, class P, class PL, int M> void DroneMan<D, P, PL, M>::AddDrone(TObj* track_obj, P* path_data) {
     if (count >= M) {

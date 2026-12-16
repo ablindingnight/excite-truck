@@ -12,8 +12,8 @@ class TrackInst {
 public:
     virtual ~TrackInst(void) {}
     virtual void Update(void* ctx) = 0;           // 0x0C
-    virtual int Kind(void) { return -1; }         // 0x10
-    virtual void Draw2(void* ctx) {}              // 0x14
+    virtual int DrawPass(void) { return -1; }     // 0x10: which of the list's five passes draws it
+    virtual void Draw(void* ctx) {}               // 0x14
 };
 
 #endif

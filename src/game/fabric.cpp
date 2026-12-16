@@ -141,16 +141,16 @@ class UniformFabricInst : public TrackInst {
 public:
     virtual ~UniformFabricInst(void);
     virtual void Update(void* ctx);
-    virtual int Kind(void);
-    virtual void Draw2(void* ctx);
+    virtual int DrawPass(void);
+    virtual void Draw(void* ctx);
 };
 
 class NonUniformFabricInst : public TrackInst {
 public:
     virtual ~NonUniformFabricInst(void);
     virtual void Update(void* ctx);
-    virtual int Kind(void);
-    virtual void Draw2(void* ctx);
+    virtual int DrawPass(void);
+    virtual void Draw(void* ctx);
 };
 
 class FabricTMH : public TrackMod {
@@ -852,11 +852,11 @@ void ManualFabricMan::Add(ValueNode* node, ValMatrix* frame) {
 
 void UniformFabricInst::Update(void* ctx) { gUniformFabricManager->Update(ctx); }
 
-void UniformFabricInst::Draw2(void* ctx) { gUniformFabricManager->Draw(); }
+void UniformFabricInst::Draw(void* ctx) { gUniformFabricManager->Draw(); }
 
 void NonUniformFabricInst::Update(void* ctx) { gNonUniformFabricManager->Update(ctx); }
 
-void NonUniformFabricInst::Draw2(void* ctx) { gNonUniformFabricManager->Draw(); }
+void NonUniformFabricInst::Draw(void* ctx) { gNonUniformFabricManager->Draw(); }
 
 extern "C" {
 
@@ -931,8 +931,8 @@ NonUniformFabricInst::~NonUniformFabricInst(void) {}
 
 UniformFabricInst::~UniformFabricInst(void) {}
 
-int UniformFabricInst::Kind(void) { return 3; }
+int UniformFabricInst::DrawPass(void) { return 3; }
 
-int NonUniformFabricInst::Kind(void) { return 3; }
+int NonUniformFabricInst::DrawPass(void) { return 3; }
 
 void FabricTMH::Draw(TObj* list) {}
