@@ -2,6 +2,7 @@
 // tables, a strip of quad points per wheel and type, appended while a wheel slides and
 // compacted as the marks fade. Names are guesses apart from the value keys and tags.
 // Talks to: efxman, mrender, tristrip, eve.
+#include "game/mem.h"
 #include <math.h>
 #include "game/common.h"
 #include "game/efxcar.h"
@@ -53,7 +54,6 @@ void AddSkidRibbonSegment(const Vec* p, const Vec* a, const Vec* b, int on, f32 
 void EndTriStripMode(void);
 }
 
-void* operator new[](size_t size, const char* name);
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
 

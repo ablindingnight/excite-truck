@@ -4,6 +4,7 @@
 // from the layout names and labels.
 // The cyclers (StringMulti) pick standard or widescreen and mono or stereo; the screen-adjust page is
 // "s_adjust.lyt". Talks to: locale, mrender, opsound.
+#include "game/mem.h"
 #include <stdarg.h>
 #include "game/common.h"
 #include "game/uiapi.h"
@@ -18,7 +19,6 @@
 #include "game/menuwidget_inl.h"
 #include "game/keycode.h"
 
-void* operator new[](size_t size, const char* tag);
 
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.

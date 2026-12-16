@@ -6,6 +6,7 @@
 // effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
+#include "game/mem.h"
 #include "game/vidsetup.h"
 #include "game/matrixutil.h"
 #include <stdio.h>
@@ -49,8 +50,6 @@
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 #include "game/worldstate.h"
 #include "game/cartypes.h"

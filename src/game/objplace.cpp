@@ -4,6 +4,7 @@
 // queued per frame into blocks from a shared allocator and drawn with 16 random rotations per object,
 // swaying or facing the camera. Names are guesses apart from the strings.
 // Talks to: gndtex, groundvis, model, texture, res, tedash.
+#include "game/mem.h"
 #include "game/texture.h"
 #include "game/res.h"
 #include <string.h>
@@ -32,10 +33,6 @@ s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
 void CalculateBillboardFrame(ValMatrix* billboard_frame);                  // camera facing matrix
 }
 
-void* operator new(size_t size, const char* name);
-void* operator new[](size_t size, const char* name);
-void operator delete(void* p);
-void operator delete[](void* p);
 
 namespace {
 

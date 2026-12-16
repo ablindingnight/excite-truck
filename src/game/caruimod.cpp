@@ -425,7 +425,6 @@ int BeginShadowAlphaDraw(u32 a);
 void CopyScreenTexture(void);
 }
 
-void* operator new(size_t size, const char* name);
 
 // The custom view: the zero-filled copy of its table is the 0x28 bytes after MenuState's in .data.
 // Declared first: MWCC emits a unit's weak vtables in reverse declaration order.

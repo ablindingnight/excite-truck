@@ -1,5 +1,6 @@
 // Isolated profile research: 26 owning functions; initialized-data ownership
 // and full-source placement remain incomplete. Native component proofs are separate.
+#include "game/mem.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
@@ -102,7 +103,6 @@ void SetNameText(void* w, const char* fmt, ...);
 extern "C" {
 
 
-extern "C++" void operator delete(void* p);
 }
 
 

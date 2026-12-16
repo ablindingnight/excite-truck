@@ -1,3 +1,4 @@
+#include "game/mem.h"
 #include "game/partsys.h"
 // Fire effects (0x80297D5C-0x8029C1C4): engine fires, ground (ring) fires under burning cars,
 // the big ring fires, boost flames from the rear wheels, exhaust backfire torches drawn as
@@ -54,8 +55,6 @@ void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
 void EndStripDraw(void);
 f32 SwapTexLodBias(f32 lod);
 }
-void* operator new(size_t size, const char* name);
-void* operator new[](size_t size, const char* name);
 
 
 

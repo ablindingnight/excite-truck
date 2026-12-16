@@ -4,6 +4,7 @@
 // mounts are aimed at the wheel, the shock and shaft follow, and the spring is stretched between its
 // ends. Names are guesses apart from the strings.
 // Talks to: joint, model, carmodel.
+#include "game/mem.h"
 #include "game/common.h"
 #include "game/carbody.h"
 #include "game/vecmul.h"
@@ -19,7 +20,6 @@
 #include "game/tadds.h"
 #include <math.h>
 
-void* operator new(size_t size, const char* tag);
 
 struct Joint;
 

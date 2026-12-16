@@ -4,6 +4,7 @@
 // are guesses apart from the strings.
 // Also boxes and meshes; the collide dispatch produces contacts and friction impulses.
 // Talks to: pmesh, rigid, collvol, carlisten, masslist, ground, dbgdraw.
+#include "game/mem.h"
 #include "game/common.h"
 #include "game/gamemode.h"
 #include "game/phystask.h"
@@ -89,8 +90,6 @@ void NotifySolGroupRemoved(void* resource, void* user);
 void SetStaticCollEnabled(StaticCollObject* obj, u32 enabled);
 }
 
-void* operator new(size_t size, const char* tag);
-void operator delete(void* p);
 
 PMesh* gTrackCollisionMesh;  // track collision mesh
 u8 gRingVsBoxWarned;

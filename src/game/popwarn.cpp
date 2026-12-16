@@ -4,6 +4,7 @@
 // Also MenuDoDemo, the real main-menu loop; boot logos and the Wii strap screen; the kiosk attract loop
 // (HandleKioskAttractLoop).
 // Talks to: mmain (caller), eve, unlocks, ident, profile, tutorial, gart, gtext.
+#include "game/mem.h"
 #include "game/dbgflag.h"
 #include "game/simplearray.h"
 #include "game/common.h"
@@ -85,7 +86,6 @@ void DisplayThankYouScreen(void);
 gArtSet* gArtGet(const char* art);
 }
 
-void operator delete(void* p);
 
 extern "C" const ModeEntry gMainMenuModes[5];  // defined inside the extern "C" block below
 extern s32 gThankYouSlideOffset;
@@ -293,7 +293,6 @@ void ShowWiiStrap(void) {
 
 }  // extern "C"
 
-void* operator new(size_t size, const char* tag);
 
 extern "C" {
 

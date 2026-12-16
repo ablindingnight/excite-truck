@@ -1,3 +1,4 @@
+#include "game/mem.h"
 #include "game/partsys.h"
 // Particle manager (0x8028DF58-0x80291784): particle systems built from .val tables ("Max_particles",
 // "Spew_rate", colour/size/alpha ramps...), shared by name with a reference count, kept in a ring buffer
@@ -23,9 +24,6 @@
 #include "game/clamp01.h"
 
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
-void operator delete(void* p);
 
 
 struct Particle {

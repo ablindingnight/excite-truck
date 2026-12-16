@@ -2,6 +2,7 @@
 // terchunk.val, streamed in a window around the nearest chunk to the camera, plus the far
 // models. Names are guesses apart from the file names, keys and messages.
 // Talks to: model, res, mrender.
+#include "game/mem.h"
 #include <stdio.h>
 #include "game/common.h"
 #include "game/res.h"
@@ -42,7 +43,6 @@ void RequestModelSlot(ModelSlot* slot, int a);
 int GetModelSlotState(ModelSlot* slot);
 }
 
-void* operator new[](size_t size, const char* tag);
 
 // CarInfo: game/carinfo.h.
 

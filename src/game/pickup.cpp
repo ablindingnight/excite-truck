@@ -33,7 +33,6 @@ extern "C" {
 int SnapToGroundWithHint(s16* h, f32* pos);
 }
 
-void* operator new(size_t size, const char* tag);
 
 
 

@@ -5,6 +5,7 @@
 // to the podium and award bonus points. The record manager hooks ("RecordMgr") are stubs in this build.
 // Names are guesses apart from the allocation tags.
 // Talks to: deity, amaster, betarace, world, physics.
+#include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/gamelistener.h"
@@ -29,10 +30,6 @@ void LockArenaResults(void);
 void UnlockArenaResults(void);
 }
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
-void operator delete(void* p);
-void operator delete[](void* p);
 
 // A car's race result (0x1C).
 struct RaceResult {

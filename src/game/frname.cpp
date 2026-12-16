@@ -1,5 +1,6 @@
 // Friendly name screen (0x8025CE78-0x8025E034): the player name entry ("friendly_name") with the
 // car icons ("caricona.art", "caricons0.tex", ...). Names are guesses apart from the strings.
+#include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/texture.h"
@@ -22,7 +23,6 @@
 
 
 
-void operator delete(void* p);
 
 
 // Copies at most n - 1 characters and always terminates.
@@ -50,9 +50,6 @@ struct RecordLine {
     RecordIcon widget;     // offset 0x40C
 };
 
-void* operator new(size_t n, const char* tag);
-void* operator new[](size_t n, const char* tag);
-void operator delete[](void* p);
 
 struct CarIconTable;
 

@@ -3,6 +3,7 @@
 // 2x2 square, split into four quadrants. Root bags are random; a child bag at radius r is built from the four
 // parent bags around it, taking points quadrant by quadrant and rescaling them. Each point then looks up six
 // ids for the caller. Names are guesses apart from the strings.
+#include "game/mem.h"
 #include <string.h>
 #include "game/simplearray.h"
 #include "game/skagbag.h"
@@ -19,10 +20,6 @@ extern "C" {
 ObjList* GetPlacedObjectList(SetPlacer* ctx, u16 id, int slot);
 }
 
-void* operator new(size_t size, const char* name);
-void* operator new[](size_t size, const char* name);
-void operator delete(void* p);
-void operator delete[](void* p);
 
 namespace {
 

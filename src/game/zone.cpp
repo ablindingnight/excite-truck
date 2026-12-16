@@ -7,6 +7,7 @@
 // ZoneHud and ZoneMaster live in an anonymous namespace and ZoneMaster's virtuals from Update on are inline:
 // CodeWarrior emits them at the end of the unit after the ZoneSubTask/ZoneMaster vtables, with their
 // literals pooled behind them (the original .data layout; see betarace.cpp).
+#include "game/mem.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -72,8 +73,6 @@ void* CreateTriggerMaster(void);
 }
 
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 extern "C" f32 GetZonePhysicsTime(void);
 extern u8 gZoneSuddenDeath;
 

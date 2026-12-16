@@ -1,3 +1,4 @@
+#include "game/mem.h"
 #include "game/bound.h"
 // Orbit (0x801659D0-0x80167834): the computer trucks' rubber band around the player. orbit.val (the
 // "orbit_table" tuning subtable) lists "role"s, target distances to the player that cycle smoothly between
@@ -38,8 +39,6 @@ extern "C" {
 int IsCarRacing(int id);
 }
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 
 

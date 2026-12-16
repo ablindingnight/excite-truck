@@ -4,6 +4,7 @@
 // blended towards that each frame and snapped when a packet asks for it. Names are guesses apart
 // from the allocation tag.
 // Talks to: carbody (base), masslist, kernel (clock).
+#include "game/mem.h"
 #include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
@@ -22,7 +23,6 @@
 #include "game/quat.h"
 #include <math.h>
 
-void* operator new[](size_t size, const char* tag);
 
 #include "game/netcar.h"
 #include "game/stub16.h"

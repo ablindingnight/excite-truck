@@ -3,6 +3,7 @@
 // apart from the strings.
 // Prompts cover out of room, corrupt, not found and the like.
 // Talks to: kernel, uitable, opsound.
+#include "game/mem.h"
 #include "game/common.h"
 #include "game/uiapi.h"
 #include "game/rmemcard.h"
@@ -27,7 +28,6 @@ public:
 };
 
 extern "C" {
-extern "C++" void* operator new(unsigned long size, const char* tag);
 
 int ShowYesNoDialogWithPoll(const char* title, const char* msg, int (*poll)(int*));
 }

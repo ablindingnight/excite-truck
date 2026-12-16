@@ -2,6 +2,7 @@
 // What it holds: the credits screen (ShowCredits) - pages and items from credits.val with fades, a
 // background movie (credits.bik), "fire text" and smoke art, extra delays and a quit hotkey.
 // Talks to: widgetwin (runs it as a menu), uistyle, gart, uidraw, musicplr, random.
+#include "game/mem.h"
 #include <string.h>
 #include "game/simplearray.h"
 #include "game/common.h"
@@ -21,8 +22,6 @@
 #include "game/menustate.h"
 #include "game/mathutil.h"
 #include <math.h>
-void* operator new(unsigned long size, const char* tag);
-void* operator new[](unsigned long,const char*);
 
 
 
@@ -66,7 +65,6 @@ void StartCreditsFadeOut(void);
 void CreditsFadeOutTick(int which, f32* out, f32 t);
 int CanSkipCredits(void);
 
-extern "C++" void operator delete(void* p);
 void AddCreditsQuitHotkey(CreditItemFields* self);
 }
 extern "C" {
@@ -83,7 +81,6 @@ u8 gCreditsSkippable;
 
 
 void* __construct_new_array(void*,void*,void*,unsigned long,unsigned long);
-extern "C++" void operator delete[](void* p);
 void ParseCreditItem(CreditItemFields*,ValueNode*);
 void SetUiAnimFile(const char*);
 }

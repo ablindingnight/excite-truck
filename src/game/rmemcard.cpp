@@ -32,8 +32,6 @@ void WaitForResourceSet(const char* name);
 s32 NANDCreateAsync(const char* path, u8 perm, u8 attr, void (*cb)(s32, void*), void* block);
 }
 
-void* operator new[](size_t size, const char* name);
-void operator delete[](void* p);
 
 // One asynchronous file write.
 // Writer::state: one NAND file write (create, open, write, close). Each NAND_START names the next

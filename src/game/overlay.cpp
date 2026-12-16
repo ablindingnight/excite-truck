@@ -8,6 +8,7 @@
 // CodeWarrior emits an inline function right after the first function that references it (in
 // reverse order of first reference), and defers the rest to the end of the unit; the order of the
 // definitions below follows from that.
+#include "game/mem.h"
 #include "game/vidsetup.h"
 #include <stdio.h>
 #include <string.h>
@@ -47,7 +48,6 @@
 #include "game/dashhelper.h"
 #include "macros.h"
 
-void* operator new(size_t size, const char* tag);
 
 // Two AI tuning constants defined here (first in this unit's .sdata2) and read by aidriver.
 extern const f32 lbl_80560108 = 4.0f;

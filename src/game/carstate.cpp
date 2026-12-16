@@ -1,6 +1,7 @@
 // Per-vehicle state blocks (0x802795E8-0x80279CE4): a 164-entry colour table that fades back to
 // neutral, a timer and a flag block, looked up by vehicle id. Names are guesses apart from the
 // allocation tag and message.
+#include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/log.h"
@@ -10,7 +11,6 @@
 #include "game/mathutil.h"
 
 
-void* operator new[](size_t size, const char* tag);
 
 struct CarStateBlock {
     s32 id;          // offset 0x0

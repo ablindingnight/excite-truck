@@ -5,6 +5,7 @@
 // Hermite curves with slerped key orientations that loop, reverse (turning the key rotations around)
 // or restock at the end. Names are guesses apart from the strings.
 // Talks to: trkefx (track model handlers), model, mrender, random.
+#include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/model.h"
@@ -21,7 +22,6 @@
 #include "game/byteswap.h"
 #include <math.h>
 
-void* operator new(size_t size, const char* tag);
 
 extern "C" {
 void* __construct_array(void* p, void* ctor, void* dtor, u32 size, u32 n);

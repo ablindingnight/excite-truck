@@ -2,6 +2,7 @@
 // builds a plain fallback layout from a menu description. Names are guesses apart from the
 // messages.
 // Talks to: res (loading), locale; called from uiapi when a menu window opens.
+#include "game/mem.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
@@ -14,8 +15,6 @@
 #include "game/byteswap.h"
 #include "game/uiapi.h"
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 extern "C" {
 

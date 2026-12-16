@@ -2,6 +2,7 @@
 // multi-choice (Multi), list boxes, text input, art and 3D model views, MovieWidget (menu background movies,
 // "SW2Movie") - and their fade animations and notifications. Names are guesses apart from the strings.
 // Talks to: window, uiapi, uistyle, gtext, gart, image, gxcanvas, swfanim, movieinfo.
+#include "game/mem.h"
 #include "game/menustate.h"
 #include "game/vidsetup.h"
 #include "game/locale.h"
@@ -64,16 +65,14 @@ extern "C" {
 void DrawTabBoxBackground(float,float,float,float);
 void SelectNextNavItem(UIWidget*);void UpdateNavigationSelection(UIWidget*);
 
-int GetUIWidgetGroup();extern "C++" void operator delete[](void* p);
+int GetUIWidgetGroup();
 void InitializeWidgetFragment(UIWidget*,int,int,int,int,int);
 void UpdateWidgetBounds(UILabel*);
-extern "C++" void operator delete(void* p);
 
 void InitializeWidgetFragment(UIWidget* self,int left,int top,int right,int bottom,int kind);
 
 void UpdateWidgetFadeAnimation(UIWidget*);
 int memcmp(const void*,const void*,unsigned long);
-extern "C++" void* operator new[](unsigned long size, const char* tag);
 
 void FocusNextWidget(void*);void UpdateWindowFocus(void*,void*);void FocusPrevWidget(void*);
 void SetWidgetSize(UIWidget* self,int width,int height);
@@ -146,7 +145,6 @@ struct ObservedScrollState {int size,visible,offset;};
 #include "game/swfanim.h"
 #include "game/dynotex.h"
 #include "game/keycode.h"
-void* operator new(unsigned long,const char*);
 
 
 struct ObservedClipRect {int left,top,right,bottom;};
@@ -196,7 +194,8 @@ void FillCanvasRect(int,int,int,int,int);
 
 // Console layout witness: pointer fields are typed; prefix ownership and a 64-bit layout remain open.
 extern "C" {
-float GetElapsedSeconds();void SuppressKeySound();void UpdateUIPulse(int);
+float GetElapsedSeconds();void SuppressKeySound();
+void UpdateUIPulse(int);
 }
 
 

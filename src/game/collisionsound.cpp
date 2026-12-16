@@ -2,6 +2,7 @@
 // "CollisionSoundMan": picks and plays crash and scrape sounds from contacts, from pooled sound slots,
 // and registers replay message handlers so they replay too.
 // Talks to: sound, physreplay, deity, carbody.
+#include "game/mem.h"
 #include "game/physics.h"
 #include <revolution/MTX/vec.h>
 #include <string.h>
@@ -18,7 +19,6 @@
 #include "game/collshape.h"
 #include "game/sound.h"
 
-void* operator new(size_t, const char*);
 struct Message { u32 words[14]; };
 // A collision-sound value (vtable lbl_80335DAC; class name unproven).
 struct Entry {
@@ -46,9 +46,6 @@ extern const SoundInfo gCollisionSoundInfo[13];
 extern const KeyInfo gCollisionKeyInfo[43];
 
 
-extern "C++" void* operator new[](unsigned long size, const char* tag);
-extern "C++" void operator delete[](void* p);
-extern "C++" void operator delete(void* p);
 void __destroy_arr(void*,void*,int,int);
 void qsort(void*,unsigned long,unsigned long,int(*)(const void*,const void*));
 extern int gCollisionEffectFrames[8];

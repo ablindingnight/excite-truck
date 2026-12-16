@@ -5,6 +5,7 @@
 // direction. Names are guesses apart from the messages.
 // BeginRenderFrame / FinishRenderFrame bracket each frame.
 // Talks to: gx, options ("display_type"), texture, model, drsurf; used by all drawing code.
+#include "game/mem.h"
 #include "game/vidsetup.h"
 #include "game/matrixutil.h"
 #include "game/common.h"
@@ -64,7 +65,6 @@ void AddTriangleStrip(GenericDrawList* list, f32 x, f32 y, f32 z, u32 color, f32
 void DrawGenericDrawList(GenericDrawList* list);
 }
 
-void* operator new(size_t size, const char* tag);
 
 
 #include "game/viewport.h"

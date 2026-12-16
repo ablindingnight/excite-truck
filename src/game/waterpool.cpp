@@ -1,3 +1,4 @@
+#include "game/mem.h"
 #include "game/partsys.h"
 // Water pools (0x8029C1C4-0x8029EF70): the flat water plane, rippling 3D pools (a damped wave
 // height field drawn as an environment-mapped strip mesh) and flat shallows, with wheel and body
@@ -143,8 +144,6 @@ f32 GetSquaredDistanceToCamera(const Vec* point);
 int IsSphereOnScreen(const Vec* center, f32 radius);
 }
 
-void* operator new(size_t size, const char* name);
-void* operator new[](size_t size, const char* name);
 
 
 

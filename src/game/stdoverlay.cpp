@@ -2,6 +2,7 @@
 // warning, grade, lap title, continue prompt and out-of-time text, drawn from the betalyt/betares/laptitle
 // layout sets. Class and function names are guesses.
 // Talks to: ovlayout, gradesched, locale, sound, phystask; used by the race modes.
+#include "game/mem.h"
 #include "game/physics.h"
 #include <math.h>
 #include "game/common.h"
@@ -31,7 +32,6 @@
 #include "game/mathutil.h"
 #include "game/layoutart.h"
 
-void* operator new(size_t size, const char* tag);
 
 extern "C" {
 

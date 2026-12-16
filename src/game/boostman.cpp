@@ -28,8 +28,6 @@
 #include "game/mathutil.h"
 #include <math.h>
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 
 #include "game/bound.h"

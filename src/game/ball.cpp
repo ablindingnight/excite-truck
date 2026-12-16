@@ -2,6 +2,7 @@
 // track per car. A player drops or throws it ("Arming" -> "Press" status), and it explodes on a hard enough
 // hit, pushing every body within range away ("explode.sfx"). Also registered as a status/input listener for
 // its car. Names are guesses apart from the strings.
+#include "game/mem.h"
 #include "game/physics.h"
 #include "game/lerpmtx.h"
 #include "game/idealline.h"
@@ -53,7 +54,6 @@ extern "C" inline void SetRMtxIdentity(ValMatrix* m) {
 extern "C" f32 GetBallPhysicsTime(void);
 RVec3 Home(int car);
 
-void* operator new(size_t size, const char* tag);
 
 static inline void PlaceBall(const ILPos& pos, f32* xz, f32 off) {
     V2C dir;

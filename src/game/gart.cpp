@@ -1,3 +1,4 @@
+#include "game/mem.h"
 #include <stdlib.h>
 #include "game/gart.h"
 // gArt (0x80234D44-0x80236550): reference-counted 2D art sets. An art set is a texture plus a ".tab"
@@ -21,8 +22,6 @@
 struct StringTable;
 
 extern "C" {
-extern "C++" void* operator new(unsigned long size, const char* tag);
-extern "C++" void* operator new[](unsigned long size, const char* tag);
 StringTable* LoadStringTable(const char* name);
 int ReleaseStringTable(StringTable* t);
 int GetStringTableCount(StringTable* t);

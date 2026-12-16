@@ -4,6 +4,7 @@
 // state, LOD/shadow drawing, and an animation object that draws an attached car wheel. Names are
 // guesses apart from the strings.
 // Talks to: carmodel, model, res, world, ground.
+#include "game/mem.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
@@ -25,8 +26,6 @@
 #include "game/mathutil.h"
 #include "game/units.h"
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 class AnimObj;
 

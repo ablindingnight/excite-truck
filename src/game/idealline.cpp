@@ -4,6 +4,7 @@
 // guesses apart from CenterLine::convert_meters_to_ilpos (from its message).
 // Main types: IdealFollower, LineFollower.
 // Talks to: ilresmgr and idealres (line data); used by aicar, deity, aiobst.
+#include "game/mem.h"
 #include "game/common.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -21,7 +22,6 @@ void LoadRacingLines(void);
 void FreeRacingLines(void);
 }
 
-void* operator new[](size_t size, const char* tag);
 
 extern f32 gPhysicsTime;  // current race time
 

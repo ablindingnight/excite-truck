@@ -5,6 +5,7 @@
 // between them and draws the element; the loader defines the element/key layouts.
 // ArtAnimManager is the per-screen player list.
 // Talks to: valtable, model, gtext/uitext; used by awards, crushmaster and other HUD and menu code.
+#include "game/mem.h"
 #include "game/physics.h"
 #include <stdlib.h>
 #include <stdio.h>
@@ -32,8 +33,6 @@
 #include "game/mathutil.h"
 #include <math.h>
 
-void* operator new(size_t size, const char* name);
-void* operator new[](size_t size, const char* name);
 
 // A name -> value mapping table entry, terminated by id 0.
 #include "game/valuebinding.h"

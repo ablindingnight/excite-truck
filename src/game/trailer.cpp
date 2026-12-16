@@ -4,6 +4,7 @@
 // for 5 seconds while the car is moving it is reglued behind the car. Names are guesses apart from
 // the strings.
 // Talks to: carbody (base), joint, rigid, phystask, obstacles.
+#include "game/mem.h"
 #include "game/common.h"
 #include "game/fence.h"
 #include "game/joint.h"
@@ -25,7 +26,6 @@
 #include "game/mathutil.h"
 #include "game/units.h"
 
-void* operator new(size_t size, const char* tag);
 
 extern "C" {
 const char* GetModelName(int model);      // model name

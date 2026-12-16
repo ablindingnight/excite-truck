@@ -2,6 +2,7 @@
 // as up to four soft-edged quads (one per screen quadrant or half) at growing scales over five passes
 // to make the bloom/glare streaks. Names are guesses apart from the strings.
 // Talks to: gx, tevbink (texture environment setup).
+#include "game/mem.h"
 #include "game/common.h"
 #include "revolution/MTX.h"
 #include "game/gx.h"
@@ -23,10 +24,6 @@ void SetupTextureStage0(void);
 void EndGlareTev(void);
 }
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
-void operator delete(void* p);
-void operator delete[](void* p);
 
 #define WGPIPE (*(volatile u8*)0xCC008000)
 

@@ -2,6 +2,7 @@
 // re-entry puffs, the invincible-car sparks and the stunt fog colour, plus the menu copies of
 // the emitter setup. Names are guesses apart from the allocation tags and file names.
 // Registers world event handlers. Talks to: efxman, partman, event, mrender, world.
+#include "game/mem.h"
 #include "game/common.h"
 #include "game/stuntpart.h"
 #include "game/efxman.h"
@@ -55,8 +56,6 @@ static inline void EmitCopySpin(void* emitter, ValVec3 position, ValVec3 velocit
 void GetFogRange(f32* a, f32* b, f32* c);
 }
 
-void* operator new(size_t size, const char* name);
-void* operator new[](size_t size, const char* name);
 
 
 

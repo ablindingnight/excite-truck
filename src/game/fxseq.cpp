@@ -2,6 +2,7 @@
 // books so far), each placed at an offset and played over its time window. Names are guesses
 // apart from the keys and messages.
 // Talks to: flipbook, res.
+#include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/res.h"
@@ -13,8 +14,6 @@
 struct FlipBook;
 
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 extern "C" {
 FlipBook* LoadFlipBookResource(const char* resource, ValueNode* config);

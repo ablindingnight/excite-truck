@@ -1,6 +1,7 @@
 // Road sounds (0x8020CA30-0x8020CF68): per-surface rolling sounds from roadsnd.val, blended by
 // speed with the surface under the car's wheels. Names are guesses apart from the keys and messages.
 // Talks to: sound, surftype.
+#include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/sound.h"
@@ -13,7 +14,6 @@
 #include "game/clamp01.h"
 #include "game/surftype.h"
 
-void* operator new(size_t size, const char* tag);
 
 extern "C" {
 SurfType* GetSurfType(int surface);

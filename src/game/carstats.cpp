@@ -3,6 +3,7 @@
 // others are guesses.
 // Shown in the truck select and garage screens; CarStatsInit and CarStatsShutdown wrap the table.
 // Called from: garage and mroll.
+#include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/valtable.h"
@@ -11,7 +12,6 @@
 #include "game/moduletag.h"
 
 
-void* operator new[](size_t size, const char* tag);
 
 #define MAX_CAR_STATS 5
 

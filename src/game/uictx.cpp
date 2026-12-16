@@ -2,13 +2,13 @@
 // values) pushed while menus draw, with pooled allocation for the contexts and stack nodes. Names
 // are guesses apart from the messages.
 // Pool "UIContext::pool". Talks to: uidraw, gtext, gart, uianime.
+#include "game/mem.h"
 #include "game/common.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
 #include "game/pool.h"
 
-void* operator new(size_t size, const char* tag);
 
 
 f32 Dot(f32 a0, f32 b0, f32 a1, f32 b1, f32 a2, f32 b2);  // a0*b0 + a1*b1 + a2*b2 (modeinl.cpp)

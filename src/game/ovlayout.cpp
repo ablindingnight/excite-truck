@@ -3,6 +3,7 @@
 // overlay editor ("OVEdit"), element lookup and the drawing helpers built on them. Names are guesses
 // apart from the keys, messages and allocation tags.
 // Talks to: gart, dashhelper, locale, mrender, file; used by betarace, racing, escape, awards and more.
+#include "game/mem.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -389,8 +390,6 @@ void DrawArcSegment(u32 color, int segs, s32 tex, f32 x, f32 y, f32 w, f32 h, f3
                  f32 u1, f32 v1);
 }
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 namespace { class Layout; }
 

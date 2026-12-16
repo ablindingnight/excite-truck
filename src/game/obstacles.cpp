@@ -2,6 +2,7 @@
 // static and dynamic obstacle rigid bodies, the extents/plane/polyvol/pmshvol readers and the
 // fence-pole binding ("fencepole: binding to %p"). Some names are descriptive.
 // Talks to: rigid, corners, sphcoll, carlisten, pathman, model.
+#include "game/mem.h"
 #include "game/physics.h"
 #include "game/rigid.h"
 #include "game/vecmul.h"
@@ -133,8 +134,6 @@ void SampleFenceRopePoints(void);
 void NotifyObstacleHitByCar(Body* p, s32 id);
 }
 
-void operator delete(void* p);
-void* operator new(unsigned long n, const char* tag);
 
 FencePole* gFencePoles[64];
 

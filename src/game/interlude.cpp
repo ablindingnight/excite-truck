@@ -217,8 +217,6 @@ struct Menu {
 
 #include "game/valtable.h"
 
-void* operator new[](size_t size, const char* name);
-void operator delete[](void* p);
 
 extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));

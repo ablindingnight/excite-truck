@@ -114,8 +114,6 @@ void GXSetGPMetric(int a, int b);
 // GXFogType: the SDK's.
 }
 
-void* operator new[](size_t size, const char* tag);
-void operator delete[](void* p);
 
 union WGPipe {
     u8 uc;

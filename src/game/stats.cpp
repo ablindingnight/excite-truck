@@ -3,6 +3,7 @@
 // strings live in a small interned pool. Defaults come from stats.val. The "Stats:",
 // "RealStatistic" and "IntStatistic" messages give the names; the rest are guesses.
 // Talks to: ident, mcsys, driver, locale; read by the records screens, awards and loading.
+#include "game/mem.h"
 #include <string.h>
 #include "game/simplearray.h"
 #include "game/common.h"
@@ -23,7 +24,6 @@ void AddMemCardChunk(u32 code, int unk, void* buf, u32 size, void (*cb)(int));
 char* FormatIntegerWithSuffix(s32 value, char* buf);
 }
 
-void* operator new(size_t size, const char* tag);
 
 #include "game/vehcolor.h"
 #include "game/identevent.h"

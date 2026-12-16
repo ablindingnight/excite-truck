@@ -3,6 +3,7 @@
 // simulation (CreatePSysObj handle) and is re-fitted to the simulated corners every update. A body
 // is reused when free, else the oldest one is taken. Names are guesses apart from the strings.
 // Talks to: ppsys (cloth solver), rigid, sphcoll, collvol, ground.
+#include "game/mem.h"
 #include "game/phystask.h"
 #include "game/physics.h"
 #include "game/lerpmtx.h"
@@ -79,8 +80,6 @@ PanelVol* gPanelVols[16];
 static const PEdgeDesc kPanelEdges[6] = {
 #include "dumpdata/kPanelEdges.inc"
 };
-void* operator new(size_t size, const char* name);
-void operator delete(void* p);
 
 namespace {
 extern const f32 kPanelShapeRadius;

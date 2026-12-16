@@ -5,6 +5,7 @@
 // contests are passed by a grade (career) or a passing grade (challenge). Names are guesses apart from the
 // strings.
 // Talks to: eve, ident, stats, grades, driver; pathcareer adds the concrete classes.
+#include "game/mem.h"
 #include <string.h>
 #include "game/pathevent.h"
 #include "game/common.h"
@@ -30,8 +31,6 @@ int FindGrade(const char* name);
 HighScore* StatsGetHighScore(int slot, long event, long difficulty, int a);
 void StatsAddHighScore(int slot, long event, long difficulty, const char* name, long score, long grade, f32 time);
 void SetPlayerDriver(long a, int b);
-void* operator new(size_t size, const char* name);
-void operator delete(void* p);
 
 // The oracle's index entries.
 struct ContestRef {

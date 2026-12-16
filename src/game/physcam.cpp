@@ -2,6 +2,7 @@
 // cam/radius/group/event/fov/shakey/rumble fields, camera region lookup ("find_best_region"),
 // pit-mode checks and the angle/range helpers. Names are guesses apart from the strings.
 // Also the TV camera views. Talks to: cammgr, camstate, namedcam, idealline, ground, res.
+#include "game/mem.h"
 #include "game/cammgr.h"
 #include "game/valmatrix_mul.h"
 #include "game/matrixutil.h"
@@ -40,7 +41,6 @@ void LoadCameraFile(const char* path);
 void UpdateTvCamera(int mode, CamRec* p);
 }
 
-void operator delete(void* p);
 
 // One selectable camera view.
 struct CamCycleView {

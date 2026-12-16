@@ -24,7 +24,6 @@ int GetDeityCarLap(int car);               // lap
 void SnapToGroundWithHint(s16* h, f32* pos);
 }
 
-void* operator new(size_t size, const char* tag);
 
 #include "game/bound.h"
 

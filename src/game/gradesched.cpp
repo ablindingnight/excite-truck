@@ -2,6 +2,7 @@
 // event's own grade table, else grades.val, else built-in defaults. Names are guesses apart from the strings.
 // Main functions: GetGradeScoreThreshold, FindGradeForScore.
 // Talks to: grades, eve; used by betarace, crushmaster, ringchal, zone and stdoverlay.
+#include "game/mem.h"
 #include "game/common.h"
 #include "game/gradesched.h"
 #include "game/difficulty.h"
@@ -17,7 +18,6 @@ extern "C" {
 int GetCareerPassingGrade(void);
 }
 
-void* operator new(size_t size, const char* tag);
 
 
 #include "game/grades.h"

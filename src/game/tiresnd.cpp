@@ -1,6 +1,7 @@
 // Tire sounds (0x80209D4C-0x80209FFC): the squeal voice, loud with the wheels' slip past a
 // threshold, plus the car's road sounds. Names are guesses apart from the file names.
 // TireSound plays "squeal.sfx"; created per truck by carbody. Talks to: sound.
+#include "game/mem.h"
 #include "game/common.h"
 #include "game/sound.h"
 #include "game/moduletag.h"
@@ -8,7 +9,6 @@
 
 #include "game/roadsound.h"
 
-void* operator new(size_t size, const char* tag);
 
 class TireSound {
 public:

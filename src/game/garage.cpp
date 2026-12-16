@@ -83,10 +83,6 @@ int GetButtonState(u32 ch, int feature);
 f32 GetWidgetWindowFade(void);  // menu fade-in (0..1)
 }
 
-void operator delete(void* p);
-void operator delete[](void* p);
-void* operator new(unsigned long n, const char* tag);
-void* operator new[](unsigned long n, const char* tag);
 
 
 static GarageFlags gGarageSelections;

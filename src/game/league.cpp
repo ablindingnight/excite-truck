@@ -2,6 +2,7 @@
 // loading "<name>.val" for its car width/length, the current league selection, and the player-to-driver
 // table. Names are guesses.
 // Talks to: driver; used by aiwidth and the AI.
+#include "game/mem.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
@@ -11,7 +12,6 @@
 #include "game/moduletag.h"
 
 
-void* operator new(size_t size, const char* tag);
 
 void SetPlayerDriver(s32 player, int driver);
 

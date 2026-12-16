@@ -1,3 +1,4 @@
+#include "game/mem.h"
 #include "game/physics.h"
 #include "game/v2.h"
 #include <string.h>
@@ -119,8 +120,6 @@ extern "C" V2 FindRingPosition(const char* name, int n);
 extern "C" int AddTrackMapIcon(const V2* pos, gArtSet* art, int part);
 extern "C" void PlaceCarAtTeleport(CarPlace* placement, struct ObjTeleport* teleport);
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 #include "game/configroot.h"
 

@@ -202,11 +202,9 @@ extern int gSpuActiveVoiceCount;
 void ReleaseSpuSample(void *sample);
 extern void DCFlushRange(void *, unsigned int);
 extern void DCInvalidateRange(void *, unsigned int);
-extern "C++" void operator delete[](void* p);
 extern char gSpuAlarm[];  // the Spu alarm
 extern void *gSpuAramBuffer;
 extern unsigned int gSpuAramBufferSize;  // ARAM buffer size
-extern "C++" void* operator new[](unsigned long size, const char* tag);
 extern int OSDisableInterrupts(void);
 // Copies `size` bytes to "ARAM" (main memory here) and flushes them.
 void CopyToAram(void *dst, void *src, int size, int dir) {

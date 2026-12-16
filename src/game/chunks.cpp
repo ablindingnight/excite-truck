@@ -5,6 +5,7 @@
 // tinted with a dimmed copy of each car's colour. Names are guesses apart from the strings.
 // Main types: CarChunks, TerrainChunks, WoodChunks.
 // Talks to: efxman, trkefx, model, ground, random.
+#include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/efxman.h"
@@ -27,7 +28,6 @@
 #include "game/rotvec.h"
 #include <math.h>
 
-void* operator new(size_t size, const char* tag);
 
 
 

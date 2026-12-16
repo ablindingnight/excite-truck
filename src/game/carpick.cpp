@@ -1,5 +1,6 @@
 // Car pick screen (0x8025E034-0x8025FE8C): the car icon grid ("caricona.art", "caricons0.tex", ...)
 // with the chassis/uv fields. Names are guesses apart from the strings.
+#include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/texture.h"
@@ -19,7 +20,6 @@
 #include "game/evemode.h"
 #include "game/eventpath.h"
 
-void operator delete(void* p);
 
 // One cup name in the header.
 struct CupNameSlot {
@@ -105,12 +105,9 @@ extern f32 __float_max[];  // FLT_MAX (MSL)
 
 #include "game/strcopy.h"
 
-void operator delete[](void* p);
 
 typedef char CarIconNameSize32[(sizeof(IconName<32>) == 32) ? 1 : -1];
 
-void* operator new(size_t n, const char* tag);
-void* operator new[](size_t n, const char* tag);
 
 
 

@@ -3,6 +3,7 @@
 // (offset, alpha, scale over time) and named "special" one-shot animations, and applies them to the UI
 // objects by anim_index as the screen transitions in or out. Names are guesses apart from the strings.
 // Talks to: uictx, widgetwin, window.
+#include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/gtime.h"
@@ -22,8 +23,6 @@
 
 
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 extern "C" {
 void UIUpdateAnimeContext(s32 style_index, void* style);

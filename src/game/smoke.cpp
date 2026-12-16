@@ -1,3 +1,4 @@
+#include "game/mem.h"
 #include "game/partsys.h"
 // Car smoke (0x802888D8-0x8028A664): engine smoke by damage state, exhaust puffs from the
 // exhaust parts, fire smoke and radiator steam, plus the shared small/large fire smoke
@@ -35,8 +36,6 @@ const ValMatrix* GetCarExhaustFrame(SmokeModel* model, int exhaust_index);
 SmokeModel* GetEffectInfo(s32 i);
 }
 
-void* operator new(size_t size, const char* name);
-void* operator new[](size_t size, const char* name);
 
 
 

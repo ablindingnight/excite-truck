@@ -1,3 +1,4 @@
+#include "game/mem.h"
 #include "game/simplearray.h"
 // Challenge event path screen (0x8025FE8C-0x80262FCC): the challenge map
 // ("EventPath:CHALLENGE_DIFFICULTY_%d_UNLOCKED", "EventPath:CONGRATULATIONS"), its title/message
@@ -47,7 +48,6 @@ void UpdateUIPulse(int a);
 void ShowEventRecordsMenu(int event, int difficulty);
 }
 
-void operator delete(void* p);
 
 
 namespace {
@@ -160,7 +160,6 @@ public:
 
 int IsSpecialChassisUnlocked(const char* name);
 
-void* operator new(size_t size, const char* tag);
 
 extern "C" {
 IPath* GetChallengePath(int a);
@@ -168,7 +167,6 @@ extern u8 gChallengeUnlockPending;
 extern IPath* gChallengePath;
 }
 
-void* operator new(size_t size, const char* tag);
 
 /* Class name unproven */
 // The unlock animation shown in the challenge unlock box: it flashes briefly, then lets the box continue. Its

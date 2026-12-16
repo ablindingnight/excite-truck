@@ -3,14 +3,13 @@
 // The car icon table (caricons.val): two icons per "Car" entry, plain and "_e", each a texture, an overlay texture
 // and a UV rectangle. Shared, reference-counted, by the car menus (garage, carpick, frname, recscreen). One declaration
 // for every unit (port ODR work, 2026-11-16). Class and helper names unproven; field names follow the .val keys.
+#include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/texture.h"
 #include "game/strcopy.h"
 #include "game/valtable.h"
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 // A fixed-size name with a bounded append.
 template <int N> struct IconName {

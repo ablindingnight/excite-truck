@@ -5,6 +5,7 @@
 // InitEfxSystems, LoadAllEffects, UpdateAllEfx and DrawAllEfx fan out to every effect subsystem in a
 // fixed order.
 // Talks to: partman, sparks, skid, fire, partemit, birds, stuntpart, world.
+#include "game/mem.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
@@ -153,7 +154,6 @@ void InitTrackEffectTables(void);
 void FreeTrackEffectTables(void);
 }
 
-void* operator new[](size_t size, const char* name);
 
 
 

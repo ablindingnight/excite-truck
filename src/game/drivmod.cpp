@@ -3,6 +3,7 @@
 // Names are guesses apart from the strings.
 // The rider figure in the truck; its pose blends from the car's motion.
 // Talks to: boneset, joint, model, carmodel (owner).
+#include "game/mem.h"
 #include "game/common.h"
 #include "game/joint.h"
 #include "game/model.h"
@@ -27,7 +28,6 @@ void FreeJoint(u8* p);
 void ReleaseBoneSet(u8* p);
 }
 
-void operator delete(void* p);
 
 // A position that starts at the origin.
 
@@ -90,7 +90,6 @@ void CopyBoneSet(u8* skel, DBone* out, int* n);
 void GetJointPosition(ValVec3* out, u8* helper);
 void GetJointMatrix(ValMatrix* out, u8* helper);
 }
-void* operator new(size_t size, const char* name);
 
 // out = in * m (row vector), safe when out aliases in.
 

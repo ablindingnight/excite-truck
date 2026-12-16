@@ -3,6 +3,7 @@
 // thresholds in stunts.val / stuntdef.val, award points and drive the HUD's stunt pop-up. Names are guesses
 // apart from the strings.
 // Talks to: amaster and betarace (scoring), awards, tutorial, sound, locale.
+#include "game/mem.h"
 #include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
@@ -1625,7 +1626,6 @@ struct CountSound {
     s32 wasOn;  // offset 0xC
 };
 
-void* operator new(size_t size, const char* tag);
 
 
 // All of a car's trackers behind one Meter.
@@ -1909,7 +1909,6 @@ public:
 }  // namespace
 
 
-void* operator new(size_t size, const char* tag);
 
 extern "C" {
 

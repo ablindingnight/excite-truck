@@ -4,6 +4,7 @@
 // the shake prompt and the white-out flash with crashlyt.val. Names are guesses apart from the
 // strings.
 // Talks to: betarace and amaster (race rules), tutorial, sound, ovlayout, locale.
+#include "game/mem.h"
 #include "game/vidsetup.h"
 #include <string.h>
 #include "game/common.h"
@@ -45,7 +46,6 @@ void RegisterUpdatable(class Updatable* u);  // register
 extern RaceCarRec* gCarBodies[8];
 }
 
-void* operator new(size_t size, const char* tag);
 
 #include "game/updatable.h"
 

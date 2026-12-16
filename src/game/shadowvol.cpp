@@ -2,6 +2,7 @@
 // camera, and the registered shadow casters drawn each frame. Names are guesses apart from the
 // messages.
 // Talks to: model, mrender, world.
+#include "game/mem.h"
 #include "game/common.h"
 #include "game/mrender.h"
 #include "game/model.h"
@@ -21,7 +22,6 @@ void CopyScreenTexture(void);
 void SetModelMirrored(int flag);
 }
 
-void* operator new[](size_t size, const char* tag);
 
 class StaticShadow {
 public:

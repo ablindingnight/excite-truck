@@ -3,6 +3,7 @@
 // optionally with a list of extra words - and applied by copying them into the shared bone vector / matrix /
 // word tables. Applying no command applies the default pose (80 zero vectors). Names are guesses apart from
 // the strings.
+#include "game/mem.h"
 #include "game/gx.h"
 #include <string.h>
 #include "game/common.h"
@@ -13,10 +14,6 @@
 #include "game/rmtx.h"
 
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
-void operator delete(void* p);
-void operator delete[](void* p);
 
 extern char gStackAllocOutOfMemoryFormat[];  // defined in stub16.cpp (.data, not const in retail)
 

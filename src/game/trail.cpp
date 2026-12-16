@@ -1,3 +1,4 @@
+#include "game/mem.h"
 #include "game/partsys.h"
 // Tyre trails (0x802A1590-0x802A4A50): per-terrain trail systems built from the "trail" child of each
 // track "terrain_%d" table (dust, asphalt smoke, grass, sand, water and mud spray), fed every frame
@@ -29,8 +30,6 @@ struct PartSys;
 #include "game/mathutil.h"
 #include <math.h>
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 #include "game/mtx33.h"
 #include "game/tscale.h"

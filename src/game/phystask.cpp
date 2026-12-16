@@ -213,8 +213,6 @@ void SetPlayerLightning(void* race);
 void* CopySizedBuffer(void* dst, const void* src);
 }
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 extern s32 gPhysicsPauseRequest;
 extern s32 gPhysMessageSize;

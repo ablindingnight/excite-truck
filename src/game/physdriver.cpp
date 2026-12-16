@@ -2,6 +2,7 @@
 // input (dead spots, overshoot, smoothing) into steering/throttle/brake for the physics, plus rumble and
 // the button event messages. Names are guesses apart from the strings.
 // Talks to: rjoy, joy, inputbind, options, playcar, phystask.
+#include "game/mem.h"
 #include <stdio.h>
 #include "game/common.h"
 #include "game/options.h"
@@ -19,7 +20,6 @@
 
 struct DButton;
 
-void* operator new(size_t size, const char* tag);
 
 extern "C" {
 void SetControllerForceFeedbackEnabled(int a, int ch);

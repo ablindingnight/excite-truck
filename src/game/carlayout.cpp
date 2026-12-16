@@ -3,6 +3,7 @@
 // from the keys and messages.
 // Also holds PlayMovieFile, the full-screen movie call, a stub returning 0 on retail.
 // Talks to: res; used by cardmg and carmodel.
+#include "game/mem.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
@@ -14,8 +15,6 @@
 #include "game/units.h"
 
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 CarLayout* gCarLayouts;  // loaded layouts
 

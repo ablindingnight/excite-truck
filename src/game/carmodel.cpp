@@ -5,6 +5,7 @@
 // car last. Names are guesses apart from the strings.
 // DrawCarModels draws all eight.
 // Talks to: animobj (base), wheelmod, drivmod, model, mrender, world, stuntpart.
+#include "game/mem.h"
 #include <revolution/MTX/vec.h>
 #include <stdio.h>
 #include <string.h>
@@ -36,7 +37,6 @@
 #include <math.h>
 
 
-void* operator new(size_t size, const char* tag);
 
 #include "game/animslot.h"
 #include "game/carbody.h"

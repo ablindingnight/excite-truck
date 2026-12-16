@@ -28,7 +28,6 @@ void RemovePhobFromCell(void* cell, void* phob);                             // 
 void AddPhobNodeToCell(void* cell, void* body);                             // cell add
 }
 
-void* operator new[](size_t size, const char* tag);
 
 
 

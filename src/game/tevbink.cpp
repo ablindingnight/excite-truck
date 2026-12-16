@@ -56,10 +56,6 @@ void FlushVideoLumaPlane(void* video);
 void DrawVideoFrame(void* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f32 alpha);
 }
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
-void operator delete(void* p);
-void operator delete[](void* p);
 
 extern "C" {
 

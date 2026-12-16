@@ -7,6 +7,7 @@
 // byte-swapped on load. Names are guesses apart from the strings.
 // Also fog, ambient and shadow colours. TrackMod and TrackInst are the base classes other handlers
 // (fabric, drone) build on. Talks to: graf (creates them), mrender, mlist, model, sunflare, texture.
+#include "game/mem.h"
 #include "game/matrixutil.h"
 #include "game/common.h"
 #include "game/weather.h"
@@ -34,8 +35,6 @@
 #include "game/vec3_inl.h"
 #include <math.h>
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 typedef RVec3 TVec;
 

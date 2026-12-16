@@ -1,3 +1,4 @@
+#include "game/mem.h"
 #include "game/partsys.h"
 #include "game/partparams.h"
 // Track particle emitters (0x8029F03C-0x802A0940): "trkeffect_*" emitter definitions from the track
@@ -24,7 +25,6 @@ struct PartSys;
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 
-void* operator new[](size_t size, const char* tag);
 
 // chunks.cpp's class, with its slots.
 class Chunks {

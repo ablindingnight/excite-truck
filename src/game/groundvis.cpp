@@ -2,6 +2,7 @@
 // keeps the active ground set, and walks the terrain quadtree to build per-frame visibility masks.
 // Names are guesses apart from the value keys and messages.
 // Talks to: gmat, xlobj, objplace, tree, faninfo, mrender.
+#include "game/mem.h"
 #include <revolution/MTX/vec.h>
 #include <string.h>
 #include "game/valmatrix_mul.h"
@@ -111,7 +112,6 @@ void LoadAllPreloaders(void);
 void ResetPreloaders(void);
 }
 
-void* operator new[](size_t size, const char* name);
 
 UMat* gActiveGroundSet;   // active ground set
 GMat* gGroundMaterial;          // terrain

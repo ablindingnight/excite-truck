@@ -1,3 +1,4 @@
+#include "game/mem.h"
 #include "game/bound.h"
 // Deity (0x801B06D8-0x801B32C8): the race overseer. One DeityCar (0x80 bytes) per car tracks its centre-line
 // and racing-line followers, laps and finish; it teleports cars back onto the track (avoiding the start/finish
@@ -39,10 +40,6 @@ extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 }
 
-void* operator new(size_t size, const char* name);
-void* operator new[](size_t size, const char* name);
-void operator delete(void* p);
-void operator delete[](void* p);
 
 
 // The AI sub-task manager (CreateSubTaskManager, CSubTaskMgr family: destructor at 0x08).

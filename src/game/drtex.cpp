@@ -22,7 +22,6 @@
 #include "game/byteswap.h"
 #include "game/strcopy.h"
 
-void* operator new[](size_t size, const char* tag);
 
 // GXTexObj: the SDK's.
 

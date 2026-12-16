@@ -3,6 +3,7 @@
 // last freed background is kept so that one created again with the same texture carries on where it
 // left off. Names are guesses apart from the strings.
 // Talks to: texture, res, uidraw, mrender.
+#include "game/mem.h"
 #include <string.h>
 #include "game/valmatrix_mul.h"
 #include "game/common.h"
@@ -21,7 +22,6 @@
 #include "game/math_types.h"
 #include "game/uivertex.h"
 
-void* operator new(size_t size, const char* tag);
 
 
 

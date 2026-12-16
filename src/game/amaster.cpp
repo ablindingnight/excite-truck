@@ -4,6 +4,7 @@
 // InitializeArenaMaster creates it by event type (ZoneMaster, BetaMaster, ring challenge, crush) or a
 // NullArenaMaster; the forwarders include HandleCarRespawn, ApplyDamageFactor and DrawArenaTimesPage.
 // Talks to: zone, betarace, ringchal, crushmaster, tutorial, deity, awards.
+#include "game/mem.h"
 #include "game/playerlook.h"
 #include "game/raceresultentry.h"
 #include "game/common.h"
@@ -40,7 +41,6 @@ CSubTaskMgr* CreateSubTaskManager(int a);
 }
 
 
-void* operator new(size_t size, const char* tag);
 
 // The master for events without one of their own.
 class NullArenaMaster : public GameMode {

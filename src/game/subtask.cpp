@@ -2,6 +2,7 @@
 // whose virtual methods all do nothing. Names are guesses apart from the allocation tag.
 // Main function: CreateSubTaskManager (CSubTaskMgr). Race modes such as crushmaster, tutorial, zone and
 // betarace supply their own manager instead.
+#include "game/mem.h"
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -9,7 +10,6 @@
 #include "game/halfblack.h"
 #include "game/red2.h"
 
-void* operator new(size_t size, const char* tag);
 
 class CSubTaskMgr {
 public:

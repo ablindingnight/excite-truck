@@ -6,6 +6,7 @@
 // animation setup (SetupRecordAnimation) and the pop-up draw are decompiled. Names are guesses apart from the strings.
 // Handlers: IntStatHandler / RealStatHandler.
 // Talks to: stats, achieve, betarace, ovlayout and artanim (pop-ups), ident.
+#include "game/mem.h"
 #include <string.h>
 #include "game/simplearray.h"
 #include "game/common.h"
@@ -51,8 +52,6 @@ void AchievementsAdd(int category, long value);
 void AchievementsAddModelStat(int category, const char* model, long value);
 s32 StatsGetHighScoreRank(int slot, long event, long difficulty, long score, f32 time);
 void StatsAddHighScore(int slot, long event, long difficulty, const char* name, long score, long grade, f32 time);
-void* operator new(size_t size, const char* name);
-void operator delete(void* p);
 
 int StatsGetHighScoreCount(int slot, long event, long difficulty);
 

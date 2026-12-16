@@ -6,6 +6,7 @@
 // PlayerDriver and an AI or park driver. PlayerDriver adds arcade assists and negates steering and roll in
 // mirror mode; its input always goes through a Recorder that stores each tick's input for replays.
 // Talks to: carbody, physdriver, aidriver, physics, amaster, options.
+#include "game/mem.h"
 #include "game/common.h"
 #include "game/playertires.h"
 #include "game/csreplay.h"
@@ -96,9 +97,6 @@ s32 fn_801293A4(void);
 s32 GetDeityCarLap(s32 car);
 }
 
-void operator delete(void* p);
-void operator delete[](void* p);
-void* operator new[](unsigned long n, const char* tag);
 
 
 
@@ -121,7 +119,6 @@ u8 gAirliftHeld;
 #include "game/springcar.h"
 #include "game/eventtype.h"
 
-void* operator new(unsigned long n, const char* tag);
 
 /* Class name unproven */
 // The car's input (physdriver.cpp's PhysDriver) and the replay Recorder that stands in for it, seen through one

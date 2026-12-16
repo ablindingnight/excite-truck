@@ -5,6 +5,7 @@
 // the mirrored world and a shared sky cube ("skybox") into a 256x256 target. A gen_surf model adds
 // animated surface rings. Names are guesses apart from the strings.
 // Talks to: world (reflection pass), mrender, gndtex, model, texture.
+#include "game/mem.h"
 #include <stdio.h>
 #include "game/mat3_inl.h"
 #include "game/common.h"
@@ -35,7 +36,6 @@
 #include "game/rmtx.h"
 #include "game/viewport.h"
 
-void* operator new(size_t size, const char* tag);
 
 // A coloured, textured vertex (0x18).
 #include "game/wvert.h"

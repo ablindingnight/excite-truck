@@ -1,6 +1,7 @@
 // Achievements viewer (0x80259148-0x8025C028): the trophy cabinet ("trophy", "cnt1".."cnt3",
 // "MenuDoAchievementsViewer: bad return value %d ...") with its camera orbit and trophy spin
 // helpers. Names are guesses apart from the strings.
+#include "game/mem.h"
 #include "game/uiobjs.h"
 #include <revolution/MTX/vec.h>
 #include "game/common.h"
@@ -80,7 +81,6 @@ AchCategoryRef gAchievementCategories[7] = {
     {5, "ach_drft.art"}, {7, "ach_hits.art"}, {6, "ach_ring.art"},
 };
 
-void* operator new(unsigned long n, const char* tag);
 s32 AchievementsGetLevelThreshold(int category, int level);
 
 // Trophy size per level.

@@ -2,6 +2,7 @@
 // cells), with a separate list for large objects, built from a fixed node pool. Names are guesses
 // apart from the messages and allocation tags.
 // physcol uses it to find nearby objects. Talks to: physcol, phystask.
+#include "game/mem.h"
 #include "game/common.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -9,8 +10,6 @@
 #include "game/red2.h"
 
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 #include "game/phobnode.h"
 

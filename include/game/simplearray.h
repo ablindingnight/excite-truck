@@ -6,8 +6,6 @@
 #include "game/common.h"
 #include "game/mem.h"
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 // A counted view over storage owned by someone else. The capacity never grows.
 template <class T>

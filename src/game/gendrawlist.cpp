@@ -1,11 +1,10 @@
 // GenericDrawList (0x801E76A8-0x801E78A0): a growable triangle-strip vertex/index buffer with a
 // C-style API. Names are guesses apart from the allocation tags.
 // Allocation tags "DrawList verts" and "DrawList idxs". Talks to: drsurf (drawing).
+#include "game/mem.h"
 #include "game/common.h"
 #include "game/moduletag.h"
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 struct DrawVtx {
     f32 x, y, z;  // offset 0x0

@@ -4,6 +4,7 @@
 // a value table. FabricTMH is the track model handler that creates them from track objects. Names
 // are guesses apart from the strings.
 // Talks to: world, trkefx, efxman, mrender, texture, base64.
+#include "game/mem.h"
 #include <revolution/MTX/vec.h>
 #include <string.h>
 #include "game/common.h"
@@ -25,8 +26,6 @@
 #include "game/vecmul.h"
 #include <math.h>
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 
 // One corner of a fabric quad (0x18).

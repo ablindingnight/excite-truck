@@ -4,6 +4,7 @@
 // triangle batches into 65 lists keyed by layer mask; drawing walks the layers and their lists, then draws
 // the world map tint and the ocean quad. Names are guesses apart from the strings.
 // Talks to: gndtex (drawing), groundvis, xlobj, texture, res.
+#include "game/mem.h"
 #include "game/texture.h"
 #include "game/res.h"
 #include <string.h>
@@ -46,10 +47,6 @@ void EndOceanMaterial(void);
 s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
 }
 
-void* operator new(size_t size, const char* name);
-void* operator new[](size_t size, const char* name);
-void operator delete(void* p);
-void operator delete[](void* p);
 
 extern "C" void FreeU16Array(s16** p);
 

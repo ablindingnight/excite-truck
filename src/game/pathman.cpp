@@ -4,6 +4,7 @@
 // command: "<object> <path>" or "<path>"). Every frame the active clients step along their path and
 // their pose, velocity and spin are pushed to the object. Names are guesses apart from the strings.
 // Talks to: path, actseq, obstacles, ground.
+#include "game/mem.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
@@ -39,8 +40,6 @@ void AttachEffectEmitter(const char* name, void* obj);
 void RegisterUpdatable(class Updatable* updatable);  // register
 }
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 #include "game/pathmover.h"
 

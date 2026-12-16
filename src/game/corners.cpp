@@ -2,6 +2,7 @@
 // the ground with spring/friction impulses, allocated from a pooled free store. Names are
 // guesses apart from the messages.
 // Allocation tag "corner-alloc". Talks to: rigid, ground, sphcoll.
+#include "game/mem.h"
 #include "game/physics.h"
 #include "game/common.h"
 #include "game/log.h"
@@ -54,7 +55,6 @@ struct CornerPool {
     const char* name;   // offset 0x4
 };
 
-void* operator new(size_t size, const char* name);
 
 CornerPool* gCornerAllocator;
 

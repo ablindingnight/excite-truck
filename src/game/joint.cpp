@@ -2,6 +2,7 @@
 // with a local and a base transform, and their world matrices. Names are guesses apart from the
 // messages.
 // Pool "Joint Pool". Talks to: model, res; used by cardmg, carmodel and drivmod.
+#include "game/mem.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
@@ -18,7 +19,6 @@
 #include <math.h>
 
 
-void* operator new(size_t size, const char* tag);
 
 class JointPool : public Pool {
 public:

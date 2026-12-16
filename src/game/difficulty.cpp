@@ -2,6 +2,7 @@
 // difficulty.val, with per-event overrides (the event's own node, then "<mode>_<key>" keys).
 // Names are guesses apart from the file names, level names and messages.
 // Talks to: eve (event values); read by the AI and race code.
+#include "game/mem.h"
 #include <string.h>
 #include <stdlib.h>
 #include "game/common.h"
@@ -19,7 +20,6 @@
 
 
 
-void* operator new(size_t size, const char* tag);
 
 struct DiffLevel {
     const char* name;     // offset 0x0

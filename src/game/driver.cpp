@@ -2,6 +2,7 @@
 // dirt.val, the four player slots, and the per-profile vehicle body colours registered with the
 // ident system as 'Drvr'. Names are guesses except where the messages give them.
 // Talks to: ident (profiles), carclass, locale, eve; read by davmap, the menus and the AI.
+#include "game/mem.h"
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
@@ -17,7 +18,6 @@
 #include "game/mathutil.h"
 #include "game/gamedb.h"
 
-void* operator new[](size_t size, const char* tag);
 typedef void (*IdentFieldClear)(void);
 void IdentRegisterField(s32 a, s32 b, void** ptr, u32 size, IdentFieldClear clear);
 

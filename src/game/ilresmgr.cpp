@@ -40,7 +40,6 @@ int GetRacerCount(void);
 V2* FindClosestIdealPoint(V2* position, int d, IdealLineRes* line);  // closest point on a line
 }
 
-void* operator new(size_t size, const char* tag);
 
 
 

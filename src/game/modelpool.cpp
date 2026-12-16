@@ -1,6 +1,7 @@
 // Model pool (0x802CE3A4-0x802CE860): a fixed set of model slots streamed in through a LoadPool,
 // evicting the least recently used loaded model when every slot is busy. Names are guesses.
 // Allocation tag "modpool". Talks to: loadpool, model.
+#include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/modelinfo.h"
@@ -20,8 +21,6 @@ int StartPoolLoad(LoadPool* pool, const char* name, u32 type, u32* info, LoadCal
 int FreeLoadPoolSlot(LoadPool* pool, int i);
 }
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 namespace {
 extern char kModelPoolTag[];

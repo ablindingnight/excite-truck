@@ -6,6 +6,7 @@
 // out between 0.525 and 0.625) and the shadow pass, plus the preload job. Names are guesses apart from
 // the strings.
 // Talks to: treehit, gndtex, faninfo, surftype, mrender, texture, res.
+#include "game/mem.h"
 #include "game/texture.h"
 #include "game/res.h"
 #include <string.h>
@@ -48,8 +49,6 @@ void UpdateTreeShakeAnimations(f32 time);
 int AreTreesEnabled(void);
 }
 
-void* operator new(size_t size, const char* tag);
-void operator delete(void* p);
 
 extern "C" {
 s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);

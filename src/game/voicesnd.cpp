@@ -4,6 +4,7 @@
 // Class names follow the unit's own strings ("VoiceSoundMixer::End", "VoiceSound::pool"); the rest are guesses.
 // VoiceSoundMixer is the real mixer, registered in mixer.cpp; VoiceSound is its device sound.
 // Talks to: spu, mixer, kernel; used by soundmgr and sounddash.
+#include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/kernel.h"
@@ -50,8 +51,6 @@ void SpuSetVoiceRemotes(void* voice, int remotes);
 }
 
 int OptNoSound(void);
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 #include "game/soundsample.h"
 

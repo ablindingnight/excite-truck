@@ -4,6 +4,7 @@
 // Entry points: InitRaceAi / ResetRaceAi and CreateAICar ("LocalCar (ai)"), which builds an AIDriver,
 // ParkDriver, the event type's own arena driver or a NullDriver.
 // Talks to: aicar, playcar, orbit, catchupval, proxer, valtable (event tables).
+#include "game/mem.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -53,7 +54,6 @@ void SetCarSteering(CarBody* car, f32 steer);
 
 
 class IDriver;
-void* operator new(size_t size, const char* tag);
 
 struct AICarInfo {
     AICarInfo(s32 i);

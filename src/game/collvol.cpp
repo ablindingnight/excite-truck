@@ -18,7 +18,6 @@
 #include <math.h>
 
 
-void* operator new(size_t size, const char* tag);
 
 // The 3x3 rotation block: copied as one 36-byte struct (word copy), indexed like an array.
 /* Type shape from the target (one 9-word copy in CollVolume::Update, 2026-11-08); name and the conversion operator are guesses. */

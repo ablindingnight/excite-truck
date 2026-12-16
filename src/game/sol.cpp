@@ -13,8 +13,6 @@
 #include "game/shapes.h"
 
 
-void* operator new[](size_t size, const char* tag);
-void operator delete[](void* p);
 
 extern "C" void NotifyStaticObjectRemoved(StaticCollObject* obj);
 

@@ -36,7 +36,6 @@
 #include "game/mathutil.h"
 #include "game/nearzero.h"
 
-void* operator new(size_t size, const char* tag);
 
 extern "C" {
 int GetRacerCount(void);  // racer count

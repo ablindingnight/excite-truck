@@ -19,7 +19,6 @@
 
 const char* GetTrackResourceFileName(void);
 
-void* operator new(size_t size, const char* tag);
 
 #include "game/bound.h"
 

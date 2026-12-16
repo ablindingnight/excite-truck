@@ -3,6 +3,7 @@
 // "ring"s (radius + frame64). Sets are switched on and off by name; a car passes a ring by getting within its
 // radius, and rings fade in, flash and fade out. Names are guesses apart from the strings.
 // Talks to: ringchal and betarace (scoring), model, res, phystask.
+#include "game/mem.h"
 #include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
@@ -25,7 +26,6 @@
 #include "game/mathutil.h"
 
 
-void* operator new[](size_t size, const char* tag);
 
 
 

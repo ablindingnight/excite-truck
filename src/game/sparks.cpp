@@ -1,3 +1,4 @@
+#include "game/mem.h"
 #include "game/partsys.h"
 // Sparks and debris (0x8028A664-0x8028CED8): short and long impact sparks drawn as streaks,
 // glass shards, terrain chunks thrown up by skidding or fast wheels, the debris chunk system,
@@ -48,8 +49,6 @@ Chunks* CreateDefaultChunkSystem(int type, const char* base, int inst, const cha
 const Vec* GetLightDirection(void);
 }
 
-void* operator new(size_t size, const char* name);
-void* operator new[](size_t size, const char* name);
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
 

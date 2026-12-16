@@ -3,6 +3,7 @@
 // bracket/contest selection lists and the animation wait list ("add_anim_to_wait_for"). Names are
 // guesses apart from the strings.
 // Talks to: eventpath, unlocks, recscreen, uiobjs, locale, difficulty.
+#include "game/mem.h"
 #include "game/uiobjs.h"
 #include "game/common.h"
 #include "game/uidraw.h"
@@ -51,7 +52,6 @@ void LoadScreenAssets(void);
 UIObjectsImpl* CreateUIObjects(void);
 }
 
-void operator delete(void* p);
 
 
 struct AnimName {
@@ -912,7 +912,6 @@ public:
 extern "C" int GetDifficultyBool(const char* key, int level, int event);
 
 
-void* operator new(unsigned long n, const char* tag);
 
 extern "C" {
 int ShowSelectedEventRecords(int);

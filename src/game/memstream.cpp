@@ -1,12 +1,11 @@
 // Memory streams (0x8012F31C-0x8012F57C): a heap byte buffer plus a cursor that reads and writes words,
 // blocks and in-place pointers. Names are guesses.
+#include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/moduletag.h"
 
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 class MemBuffer {
 public:

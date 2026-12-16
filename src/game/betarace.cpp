@@ -11,6 +11,7 @@
 // and its listener bases' vtables, with their literals pooled behind those vtables (the original
 // .data layout). Inline callees defined after their caller are called, not inlined, in the original
 // (LoadOverlays -> Setup, Load -> Pickup ctor, DrawEffects -> Draw); those callers are compiled without inlining.
+#include "game/mem.h"
 #include "game/matrixutil.h"
 #include <stdio.h>
 #include <string.h>
@@ -213,8 +214,6 @@ class BetaCar;
 
 
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 // Points for each finishing place, read from place_bonus.val (multiplayer: base + rate per second).
 namespace {

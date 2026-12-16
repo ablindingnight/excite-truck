@@ -2,6 +2,7 @@
 // each in a fixed list of 32 entries looked up by case-insensitive name, with drawing at an anchored
 // position, text style setup and sound playback. Names are guesses apart from the tags.
 // Talks to: gart, gtext, sound, res.
+#include "game/mem.h"
 #include "game/uiobjs.h"
 #include <string.h>
 #include "game/common.h"
@@ -16,7 +17,6 @@
 #include "game/strcopy.h"
 #include "game/strfunc.h"
 
-void* operator new(size_t size, const char* tag);
 
 // A named image resource (not uiwidget.h's UIImage widget). Name unproven.
 

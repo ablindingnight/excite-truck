@@ -54,8 +54,6 @@ void HBMCreateSound(const char* file, void* buf, u32 size);
 void HBMSetAdjustFlag(bool on);
 int LoadingFrame(void);
 
-void* operator new[](size_t size, const char* name);
-void operator delete[](void* p);
 
 struct HBMDataInfo {
     void* layoutBuf;    // offset 0x0

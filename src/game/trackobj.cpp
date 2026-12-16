@@ -4,6 +4,7 @@
 // object lists with their collision volumes, animated and sound objects, and drawing. Names are
 // guesses apart from the strings.
 // Talks to: world, animobj, animstream, model, sphcoll, event, carmodel, base64.
+#include "game/mem.h"
 #include <stdio.h>
 #include "game/valmatrix_mul.h"
 #include "game/vecmul.h"
@@ -35,8 +36,6 @@
 #include <stdarg.h>
 #include "game/byteswap.h"
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 extern "C" {
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));

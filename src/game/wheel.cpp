@@ -4,6 +4,7 @@
 // with a small torque, and is parked below the world (y -500) when idle or off the ground. Also packs its
 // pose into the render buffer and its state into replay packets. Names are guesses apart from the string.
 // Talks to: rigid, sphcoll, collvol, phystask, ground, cardmg.
+#include "game/mem.h"
 #include "game/phystask.h"
 #include "game/physics.h"
 #include "game/lerpmtx.h"
@@ -28,7 +29,6 @@ extern "C" {
 int SnapToGroundWithHint(s16* h, const void* pos);  // still on the ground
 }
 
-void* operator new(size_t size, const char* tag);
 
 
 struct RPacket;

@@ -3,6 +3,7 @@
 // Names are guesses apart from the strings.
 // Picks between achievements, tricks and times and opens the matching screen.
 // Talks to: achview, frname, carpick, stats, locale, uidraw.
+#include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/texture.h"
@@ -27,7 +28,6 @@
 
 
 
-void operator delete(void* p);
 
 s32 gRecordsMenuIndex = -1;
 
@@ -79,9 +79,6 @@ void HandleRecordsMenu(void) {
 
 // Copies at most n - 1 characters and always terminates.
 
-void* operator new(size_t n, const char* tag);
-void* operator new[](size_t n, const char* tag);
-void operator delete[](void* p);
 
 
 

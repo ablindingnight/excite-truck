@@ -2,6 +2,7 @@
 // (trackmap.val settings), then draws it as a speed-zoomed, heading-up disc with the other trucks,
 // placed markers, the player's truck and the start/finish marker on top. Names are guesses.
 // Talks to: idealline, sfline, mrender, texture, gart, world; drawn by racing.
+#include "game/mem.h"
 #include "game/matrixutil.h"
 #include "game/rvec.h"
 #include <string.h>
@@ -33,7 +34,6 @@
 #include "game/ease.h"
 #include "game/vecmul.h"
 
-void* operator new(size_t size, const char* tag);
 
 // Vec2: the SDK's (revolution/MTX/mtxtypes.h, same x/y layout).
 

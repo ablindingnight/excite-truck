@@ -2,6 +2,7 @@
 // dominant material, the materials present and a height), loaded from faninfo.fnf or computed from the
 // layer weights and terrain heights. Names are guesses apart from the file name and messages.
 // Talks to: heightfld, lweight, res.
+#include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/heightfld.h"
@@ -20,7 +21,6 @@ int ReleaseResource(void* res);
 int GetLayerWeight(short x, short z, int layer);  // layer weight
 }
 
-void* operator new[](size_t size, const char* tag);
 
 u32 gEmptyFanItems;
 

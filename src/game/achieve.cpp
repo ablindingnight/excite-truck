@@ -4,6 +4,7 @@
 // other names are guesses.
 // Totals are committed after a finished race (AchievementsCommitRace / CommitSession).
 // Talks to: ident (profiles), mcsys (save chunk), locale (category names), driver and unlocks.
+#include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/achieve.h"
@@ -20,8 +21,6 @@ void AddMemCardChunk(u32 code, u32, void* buf, s32 size, void (*cb)(int));
 }
 
 const char* GetBaseChassisName(const char* chassis);
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 void IdentMarkSlotUsed(void);
 void IdentRegisterCallback(void (*cb)(int slot, int event));

@@ -3,6 +3,7 @@
 // drawing every window with the pointer on top, and the modal run loop that fades a window in,
 // runs it until it reports a result and fades it out again. Names are guesses apart from the strings.
 // RunWindow is the modal loop. Talks to: window, uianime, mrender, uidraw, eventq, keybd.
+#include "game/mem.h"
 #include "game/common.h"
 #include "game/image.h"
 #include "game/mrender.h"
@@ -24,7 +25,6 @@
 #include "game/gxcanvas.h"
 #include <math.h>
 
-void* operator new(size_t size, const char* tag);
 
 #include "game/uicontext.h"
 #include "game/plainvec.h"

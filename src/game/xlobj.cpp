@@ -53,10 +53,6 @@ void DrawXLObjectFans(void* verts, int nverts, const u16* idx, int n);
 void DrawVertexStrip(void* verts, int nverts, const u16* idx, int n);
 }
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
-void operator delete(void* p);
-void operator delete[](void* p);
 
 struct XPoint {
     s16 x;    // offset 0x0

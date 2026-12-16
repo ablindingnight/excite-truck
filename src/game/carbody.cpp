@@ -6,6 +6,7 @@
 // mass lists and the rigid-body integrator, then applies drag, boost and air control; the player's truck
 // (type tag PCAR) gets its own steering response and speed limiting.
 // Talks to: rigid, masslist, unk_801BD620 (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
+#include "game/mem.h"
 #include "game/physics.h"
 #include "game/rigid.h"
 #include "game/common.h"
@@ -568,7 +569,6 @@ Joint* CreateJoint(int model, const char* name, int flags);
 ValVec3* GetJointBaseOrigin(Joint* joint);
 void FreeJoint(Joint* joint);
 }  // extern "C"
-void* operator new(unsigned long n, const char* tag);
 extern "C" {
 
 

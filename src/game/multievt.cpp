@@ -55,7 +55,6 @@ int AreFirstTwoControllersConnected(void);
 int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing);
 }
 
-void operator delete(void* p);
 
 // The difficulty names (Difficulty picker page and the replay movie path).
 extern const NameEntry gMultiDifficultyNames[3] = {{0, "Easy"}, {1, "Medium"}, {2, "Hard"}};

@@ -3,6 +3,7 @@
 // with per-instance texture nodes, and the render queue: surfaces are bucketed per texture node, sorted by
 // priority band and drawn texture by texture. Names are guesses apart from the strings.
 // Talks to: texture, drsurf, bonemgr, mrender, gx, res; used by nearly every drawn object.
+#include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/res.h"
@@ -18,7 +19,6 @@
 #include "game/modelinfo.h"
 #include "game/byteswap.h"
 
-void* operator new[](size_t size, const char* tag);
 
 extern "C" {
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));

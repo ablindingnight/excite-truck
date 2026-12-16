@@ -1,3 +1,4 @@
+#include "game/mem.h"
 #include "game/partsys.h"
 // Precipitation (0x802A4A50-0x802A7BD8, users of the "weather" table): rain and snow particle
 // volumes that follow the camera (points kept inside the view frustum, refilled as they fall out,
@@ -35,8 +36,6 @@ struct PartSys;
 #include "game/tscale.h"
 #include <math.h>
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 // A point in a particle array (constructed by new[]).
 typedef RVec3 WPt;

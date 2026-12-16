@@ -4,6 +4,7 @@
 // from the strings.
 // The contact lists feed the rigid-body integrator each tick.
 // Talks to: carbody (StepCarBodies), carsetup, ground, unk_801BD620 (integrator).
+#include "game/mem.h"
 #include "game/quat.h"
 #include <string.h>
 
@@ -64,8 +65,6 @@ void IntegrateCarDynamics(void* t, s16 a, s16 b, s16 c);
 s32 gMassListUpdatingCar = -1;
 }
 
-void* operator new[](size_t size, const char* name);
-void operator delete[](void* p);
 
 extern "C" {
 

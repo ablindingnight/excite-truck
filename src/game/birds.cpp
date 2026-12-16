@@ -4,6 +4,7 @@
 // from the strings.
 // Part of the effects systems (InitBirdFlocks, UpdateFlocks, DrawBirds).
 // Talks to: efxman (driven from there), ground, model, valtable.
+#include "game/mem.h"
 #include "game/physics.h"
 #include "game/simplearray.h"
 #include "game/vecmul.h"
@@ -30,8 +31,6 @@ extern "C" {
 int SnapToGroundWithHint(s16* h, void* pos);
 }
 
-void* operator new(size_t size, const char* name);
-void operator delete(void* p);
 
 // Struct boundary unproven: 16-byte copied movement configuration; position is separate.
 struct BoidDesc {

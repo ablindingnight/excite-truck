@@ -1,3 +1,4 @@
+#include "game/mem.h"
 #include "game/bound.h"
 // Crush challenge master (0x80171D38-0x80176460): the "crushmaster" game mode. The player hunts AI trucks
 // in an arena before the clock runs out; kills are graded by distance and speed ("cr_kill_ok"/"cr_awesome"),
@@ -83,7 +84,6 @@ extern "C" {
 
 
 
-void* operator new(size_t size, const char* tag);
 
 #include "game/configroot.h"
 #include "game/strcopy.h"

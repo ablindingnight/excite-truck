@@ -5,6 +5,7 @@
 // strings share the file's pool.
 // Main types: MemCardDialogMgr, MemCardDialogBg.
 // Talks to: gtext, gart, uidraw, image, res, kernel.
+#include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/mcdialog.h"
@@ -140,7 +141,6 @@ public:
 
 }  // namespace
 
-void operator delete(void* p);
 
 extern "C" {
 }

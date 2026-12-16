@@ -3,6 +3,7 @@
 // eight 16K buffers, played on a model's bone set by blending each bone between its last two keys.
 // Names are guesses apart from the strings.
 // Talks to: res (resources), boneset and model (applying the pose).
+#include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/bonepose.h"
@@ -18,7 +19,6 @@
 #include "game/quat.h"
 #include <math.h>
 
-void* operator new(size_t size, const char* tag);
 
 
 // One bone's interpolation state (0x28).

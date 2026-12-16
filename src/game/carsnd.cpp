@@ -2,6 +2,7 @@
 // CC0; file src/auto/text_8020DE74_.c), where its functions match exactly.
 // The attribution above describes the imported starting point; this file now uses typed CarSound members.
 // Remaining helper and slot names are unproven.
+#include "game/mem.h"
 #include "game/physics.h"
 #include <string.h>
 #include "types.h"
@@ -26,7 +27,6 @@
 extern "C" {
 
 
-extern "C++" void *operator new(unsigned long size, const char *tag);
 
 namespace {  // private to this file: CarBody reaches it only through CreateCarSound and CarSoundBase
 class CarSound : public CarSoundBase {  /* Helper name unproven */

@@ -1,6 +1,7 @@
 // Load pool (0x8013420C-0x801345D8): fixed-size buffer slots filled by asynchronous resource streams
 // (at most three in flight), with a completion callback per slot. Names are guesses.
 // Talks to: res.
+#include "game/mem.h"
 #include "game/common.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -12,7 +13,6 @@ AsyncResource* ResourceGetStream(const char* name, u32 type, u32* info);  // Res
 void DeleteAsyncResource(AsyncResource* resource);                                 // ResourceStreamClose
 }
 
-void* operator new[](size_t size, const char* tag);
 
 typedef void (*LoadCallback)(u8* data, s32 size, void* arg);
 

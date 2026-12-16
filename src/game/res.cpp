@@ -38,8 +38,6 @@ void MemFreeType2(void* p);                      // MemFree
 void ExitWithCallbacks(int exit_code);
 }
 
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 extern "C" {
 void RegisterBgTaskObject(BgObject* obj, const char* name);

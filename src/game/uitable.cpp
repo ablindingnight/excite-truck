@@ -3,6 +3,7 @@
 // values the menus edit (a float slider shown with "%1.*f" and an integer value), all with clamped
 // stepping and 0..1 fractions for sliders. Names are guesses apart from the allocation tags.
 // Talks to: stats; used by uiapi and many menu screens.
+#include "game/mem.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
@@ -14,7 +15,6 @@ extern "C" {
 
 }
 
-void* operator new[](size_t size, const char* tag);
 
 #include "game/stringlist.h"
 

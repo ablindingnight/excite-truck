@@ -68,7 +68,6 @@ void RunEventByIndex(int event, void* out);
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
 }
 
-void* operator new(size_t size, const char* tag);
 
 VehicleInfo* GetDriverVehicle(long driver);
 

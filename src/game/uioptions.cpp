@@ -4,6 +4,7 @@
 // sound effect sliders, the track music choice, the icon set and the erase-data button. Names are
 // guesses apart from the strings.
 // Talks to: options, opsound, ident, unk_8020F3B4 (track music), eventpath, locale, gtext.
+#include "game/mem.h"
 #include "game/common.h"
 #include "game/gtext.h"
 #include "game/credits.h"
@@ -28,7 +29,6 @@
 #include "game/menuwidget.h"
 #include "game/menuwidget_inl.h"
 
-void* operator new[](size_t size, const char* tag);
 
 #include "game/menustate.h"
 

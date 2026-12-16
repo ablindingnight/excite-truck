@@ -3,6 +3,7 @@
 // free flag) are joined by distance sticks and pinned to moving frames by anchors; a step integrates,
 // relaxes the constraints and resets the accelerations to gravity. Names are guesses apart from the strings.
 // Talks to: panelvol (the user) and modeinl's shared helpers.
+#include "game/mem.h"
 #include "game/common.h"
 #include "game/vec3_inl.h"
 #include "game/dbgdraw.h"
@@ -44,10 +45,6 @@ struct PLink {
 };
 
 
-void* operator new(size_t size, const char* name);
-void* operator new[](size_t size, const char* name);
-void operator delete(void* p);
-void operator delete[](void* p);
 
 extern "C" {
 void IntegratePSys(PSys* sys);

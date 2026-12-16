@@ -2,6 +2,7 @@
 // cars, plus the race order. Names are guesses apart from the allocation tag.
 // Allocation tag "CarMgr::info"; read by the HUD and effects.
 // Talks to: cartype; filled from world.cpp each frame (SetCarParamsAndOrder).
+#include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/moduletag.h"
@@ -12,7 +13,6 @@ extern "C" {
 int IsRemoteCarConnected(int car);
 }
 
-void* operator new(size_t size, const char* tag);
 
 // CarInfo: game/carinfo.h.
 struct CarMgr {

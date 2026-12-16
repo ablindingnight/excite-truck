@@ -1,3 +1,4 @@
+#include "game/mem.h"
 #include <stdio.h>
 #include "game/vecmul.h"
 #include "game/gart.h"
@@ -93,8 +94,6 @@ typedef void (*XformFn)(f32 x, f32 y, f32* ox, f32* oy);
 typedef void (*DrawFn)(const char* s, GTextFont* f, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs, f32 spacing);
 
 extern "C" {
-extern "C++" void* operator new(unsigned long size, const char* tag);
-extern "C++" void* operator new[](unsigned long size, const char* tag);
 s32 LoadTextureResourceHeader(const char* name, const char* data);
 
   // width

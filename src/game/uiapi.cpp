@@ -131,7 +131,6 @@ extern "C" StringList* gGenericList;
 extern "C" StringList* gGenericMenuList;
 extern "C" int gUIWidgetGroup;
 extern "C" void LoadTimerEnd__FPCc(const char* name, int);
-void* operator new(unsigned long size, const char* tag);
 
 static inline void SetSound(UISoundSlot* slot, const char* bank, float volume) {
     slot->bank = bank;
@@ -494,7 +493,6 @@ extern "C" int gUICustomHandlerIndex;
 extern "C" const char* gUIDefaultChoices;
 const char* gUIDefaultChoices = "MIN\0LOW\0MEDIUM\0HIGH\0MAX\0";
 
-void* operator new(unsigned long size, const char* tag);
 extern "C" gArtSet* GetUIArrowImage(int, int);
 extern "C" int JoyUsesMenuFocus(void);
 extern "C" unsigned int CountNullTerminatedStrings(const char*);

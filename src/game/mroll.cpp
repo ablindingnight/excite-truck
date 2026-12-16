@@ -3,6 +3,7 @@
 // and the list selection state. Names are guesses apart from the strings.
 // Roll call: MenuDoRollCall, CarPicker, ColorPick.
 // Talks to: carstats, driver, carclass, gart, gtext, interlude.
+#include "game/mem.h"
 #include "game/mrender.h"
 #include "game/common.h"
 #include "game/gtext.h"
@@ -40,7 +41,6 @@ int GetLastKeyChannel(void);
 void __construct_array(void* p, void* ctor, void* dtor, u32 size, u32 n);
 }
 
-void operator delete(void* p);
 
 // One player's joined slot ("get_player_info").
 struct JoinSlot {

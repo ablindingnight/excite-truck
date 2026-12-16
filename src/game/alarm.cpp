@@ -1,11 +1,11 @@
 // Alarm events (0x801B8B84-0x801B8CC0): a queue of up to 64 timed callbacks, sorted by due time, fired once
 // per physics tick from UpdatePhysicsTick (phystask.cpp). Names are guesses apart from the "alarm_event"
 // allocation tag. Main functions: InitializeAlarmEvents, ProcessAlarmEvents, FreeAlarmEvents.
+#include "game/mem.h"
 #include "game/physics.h"
 #include "game/common.h"
 #include "game/moduletag.h"
 
-void* operator new[](size_t size, const char* tag);
 
 struct AlarmEvent {
     s32 time;                         // offset 0x0
