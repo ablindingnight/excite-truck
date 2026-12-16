@@ -171,22 +171,19 @@ static inline void AccumulateMaterialVote(int& total, int material, int weight, 
     }
 }
 
-// PROVISIONAL: one complete child geometry, lookup and material-vote operation.
-static inline void AccumulateChildMaterial(short x, short z, int parentSize, int corner,
-                                          int (&counts)[6], u32& presence) {
-    int childSize = parentSize / 2;
-    short px = x + ((corner & 1) ? childSize : -childSize);
-    short pz = z + ((corner & 2) ? childSize : -childSize);
-    FanCell* cell = GetFanCell(px, pz, childSize);
-    presence |= cell->bits & 0x3F;
-    counts[(cell->bits >> 6) & 7]++;
-}
-
 // PROVISIONAL: query a real material layer, then apply its weighted vote.
 static inline void SampleMaterialLayer(short px, short pz, int layer,
                                       int (&counts)[6], u32& presence) {
     int weight = GetLayerWeight(px, pz, layer);
     AccumulateMaterialVote(counts[layer], layer, weight, presence);
+}
+
+// The child cell in one corner (bit 0: right, bit 1: below) of a cell. Name unproven.
+static inline FanCell* GetChildCell(short x, short z, int size, int corner) {
+    int half = size / 2;
+    short px = x + ((corner & 1) ? half : -half);
+    short pz = z + ((corner & 2) ? half : -half);
+    return GetFanCell(px, pz, half);
 }
 
 void ComputeFanCellMaterial(short x, short z, int size) {
@@ -204,7 +201,9 @@ void ComputeFanCellMaterial(short x, short z, int size) {
         }
     } else {
         for (int k = 0; k < 4; k++) {
-            AccumulateChildMaterial(x, z, size, k, counts, mask);
+            FanCell* cell = GetChildCell(x, z, size, k);
+            mask |= cell->bits & 0x3F;
+            counts[(cell->bits >> 6) & 7]++;
         }
     }
     int best = 0;
