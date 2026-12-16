@@ -1,3 +1,4 @@
+#include "game/cardmg.h"
 #include "game/mem.h"
 #include "game/bound.h"
 // Crush challenge master (0x80171D38-0x80176460): the "crushmaster" game mode. The player hunts AI trucks
@@ -93,7 +94,6 @@ extern "C" {
 #include "game/raceresultentry.h"
 
 extern "C" {
-void DetachWheelFromCar(RaceCarRec* car, int wheel_index);
 }
 
 // Interval timer on the race clock (0x8001DAE0..), shared with zone and stdoverlay.
@@ -1156,7 +1156,6 @@ inline int CrushMaster::DrawIntro(int view) {
 struct RVec3;
 extern "C" {
 s32 GetCarStartSlot(int car);
-void BreakOffDetachedParts(RaceCarRec* car);
 }
 
 

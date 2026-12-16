@@ -3,6 +3,7 @@
 // typed; a few raw offsets remain. Names are guesses apart from the strings.
 // Also dents and crashes a car.
 // Talks to: carbody, rigid and joint (physics of loose parts), carstate, random.
+#include "game/cardmg.h"
 #include "game/amaster.h"
 #include "game/wheel.h"
 #include "game/carstate.h"
@@ -574,7 +575,6 @@ struct GlassMsg {
 int ShedPanel(RigidBody* car, u32 mask, ValVec3* center, ValVec3* lo, ValVec3* hi, s32 kind, const s32* fx);
 f32 gImpactDamageMultiplier = 4.0f;  // kind 0x73 hits only
 int CanCarBeDamaged(u8* car);
-void DetachWheelFromCar(CarBody* car, int wheel_index);
 
 // Which corner of the car a body-space point is nearest: 0/1 front left/right, 3/2 rear left/right.
 // Retail bug: the rear branch tests `front` again (false there) instead of `left`, so a rear hit is always

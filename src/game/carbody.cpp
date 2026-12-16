@@ -6,6 +6,7 @@
 // mass lists and the rigid-body integrator, then applies drag, boost and air control; the player's truck
 // (type tag PCAR) gets its own steering response and speed limiting.
 // Talks to: rigid, masslist, unk_801BD620 (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
+#include "game/cardmg.h"
 #include "game/sphcoll.h"
 #include "game/amaster.h"
 #include "game/driver.h"
@@ -150,7 +151,6 @@ struct HeatTune {
 };
 
 extern "C" {
-void CarDamageEnd(void);
 void SetMassListFlag(s32 car, u8 a);
 int IsCarFinished(s32 car);
 void ReleaseCarMesh(CarMesh* p);
@@ -159,8 +159,6 @@ void DrawPSysSticks(PSys* sys, const ValMatrix* frame);
 void UpdateFlappingParts(CarBody* car);
 void AllocMassLists(int n);
 void RegisterCarBodyTunables(void);
-void CarDamageBegin(void);
-void SaveDamageState(CarBody* car, CarState* q);
 }
 
 CarBody* gCarBodies[8];             // the live car bodies (aicar and betarace read them too)
@@ -398,7 +396,6 @@ CarLayout* GetCarLayout(const char* car);  // carlayout.cpp
 u8* InitDeityCarSlot(s32 car_index, CarBody* body);
 void RegisterRaceCar(CarBody* race_car, s32 car);
 void fn_801836DC(CarBody* p, CarDesc* desc);
-void InitializeCarDamage(CarBody* car, CarDesc* desc);
 void LoadCarBodyMesh(CarBody* car, const CarDesc* cfg);
 u8* CreateEngineSound(CarBody* p);
 u8* CreateTireSound(CarBody* p);
@@ -688,8 +685,6 @@ extern "C" {
 void SetCarBodyScale(CarBody* car, f32 scale);
 void SetCarLink(CarBody* car, u32 v);
 void InitCarStart(Respawn* pose, s32 car, s32 player);
-void RestoreDamageState(CarBody* car, const CarState* q);
-void StartCarWipers(CarBody* car);
 
 // Puts the body back to its start state: clears the suspension/sway/damage state, the joints and the
 // wheels, re-places the car on its start pose and reapplies the tuned setup.
@@ -876,7 +871,6 @@ void UpdateAiDriversHook(void);  // updates every AI driver
 void fn_801BF1B4(void);
 int GetGroundSurfaceType(const f32* p);
 int IsPositionOffRoad(const RVec3* p);
-void UpdateHingedParts(CarBody* car);
 }
 
 static inline void TAddS(f32* f, const ValVec3* dir, f32 k) {
@@ -917,7 +911,6 @@ int IsCarInBoostArea(s32 id);
 f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z);  // heightfld; retail passes p + 0x6C first
 
 int GetBetaMeterTotal(s32 id);
-void CrashCar(CarBody* car);
 f32 GetTerrainCarLightScale(s16 id, f32 x, f32 z);  // heightfld.cpp defines it with the same parameters (unused)
 }
 
@@ -2239,7 +2232,7 @@ void CarBody::PostUpdate(void) {
 
 extern "C" {
 
-void UpdateCarDamageModel(CarBody* body, CarDrawState* draw_state);
+
 void FillCarFlappingParts(CarBody* car, CarDrawState* draw_state);
 
 // Fills this car's render snapshot (0xFA8 bytes at buf + 0x8): the body pose interpolated between the last
@@ -2382,6 +2375,7 @@ void CarBody::FillDrawState(u8* buf) {
 
 extern "C" {
 
+// Kept private: sharing the array-backed damage snapshot with the caller still changes exact Wii bodies.
 void ApplyCarImpactDamage(CarBody* p, const HVec* imp, const HVec* at, int a, s32 id, int kind, u8* other, int c);
 
 }  // extern "C"
@@ -2607,7 +2601,6 @@ void StartCarSpinout(CarBody* car) { car->spinout_time_left = 4.0f; }
 }  // extern "C"
 
 extern "C" {
-void RestoreDamageState(CarBody* car, const CarState* q);
 
 // Re-applies the tuned body setup (mass, inertia, elements, gearing) after a change.
 void ApplyCarSetup(CarBody* car) {
@@ -2866,7 +2859,6 @@ void CarBody::vf58(void) {
     }
 
 extern "C" {
-void StartCarWipers(CarBody* car);
 
 // Puts the car back in one piece: restores the saved damage state (the alternate copy when IsReplayPlaying says so),
 // clears the wheels' detached flags and resets the matching cross-link state.
