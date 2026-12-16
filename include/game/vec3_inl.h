@@ -6,14 +6,12 @@
 // A function whose inlined body passes MWCC's 512-unit budget keeps its inner inlines as calls, and the compiler
 // then emits their weak copies after it in reverse first-call order (trackmod MultiFacingTMH::Draw, ppsys
 // PushPSysFromBox, panelvol ShedPanel). The linker keeps the first copy. Names unproven.
-// The PC build keeps plain declarations.
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
 #include "game/vecmul.h"
 #include "game/valmatrix_mul.h"
 
 extern "C" {
-#ifdef __MWERKS__
 inline void AddVec3(ValVec3* out, const ValVec3& a, const ValVec3& b) { AddVec(out, &a, &b); }
 
 inline void SubtractVec3(ValVec3* out, const ValVec3& a, const ValVec3& b) { SubVec(out, &a, &b); }
@@ -50,7 +48,6 @@ inline void InverseTransformPoint(ValVec3* out, const ValVec3& p, const ValMatri
     out->y = y;
     out->z = z;
 }
-#endif
 }
 
 #endif
