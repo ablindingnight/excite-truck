@@ -251,11 +251,6 @@ static inline void SetListViewport(ObservedListViewport* view,int position){
 static inline void SetListViewportValue(int position,ObservedListViewport* view){SetListViewport(view,position);}
 extern "C" {
 int CalculateStyleTextHeight(int,const char*);void UpdateListSelection(ListBox*);
-typedef struct RowInputListNew {int unknown0,unknown4,count,version;} RowInputListNew;
-typedef struct RowInputViewNew {int total,page,start;} RowInputViewNew;
-typedef struct RowInputReceiverNew {void* vtable;int left,top,right,bottom,kind;unsigned char hovered,focused,shown,enabled;char gap1c[0x218];unsigned char dirty;char gap235[15];RowInputListNew* list;RowInputViewNew* view;int unknown24c,columns,rows,rowHeight;int* selected;int direction;float elapsed;unsigned char active;} RowInputReceiverNew;
-typedef char RowInputAddressWordSizeCheckNew[(sizeof(void*)==sizeof(int))?1:-1];
-typedef char RowInputReceiverPrefixSizeCheckNew[(sizeof(RowInputReceiverNew)==0x26c)?1:-1];
 
 void UpdateListSelection(ListBox* self);
 }
@@ -1263,55 +1258,55 @@ ListBox::ListBox(int x,int y,int width,int height,StringList* list,int* selected
   AddWidgetNotify(this, 0, selected, 4);
   AddWidgetNotify(this, 0, &list->added, 4);
   }
-void ListBox::PointerMove(int unusedX, int y) {RowInputReceiverNew* fields=(RowInputReceiverNew*)this;
-    RowInputViewNew *initialView;
+void ListBox::PointerMove(int unusedX, int y) {
+    ObservedListViewport* initialView;
     int page;
     int scratch;
     int row;
     int start;
 
-    fields->direction = 0;
-    if ((int) fields->active != 0) {
-        if ((int) fields->shown != 0) {
-            fields->dirty = 1;
+    direction = 0;
+    if (active) {
+        if (shown) {
+            dirty = 1;
         }
-        initialView = fields->view;
+        initialView = view;
         start = 0;
         if (initialView != 0) {
             start = initialView->start;
         }
-        scratch = fields->top;
+        scratch = top;
         scratch = y - scratch;
         scratch -= 2;
-        row = start + (scratch / (int) fields->rowHeight);
+        row = start + (scratch / rowHeight);
         if (row < 0) {
             row = 0;
         }
-        scratch = fields->list->count;
+        scratch = list->used;
         if (row >= scratch) {
             row = scratch - 1;
         }
         if (initialView != 0) {
             scratch = initialView->start;
             if (row < scratch) {
-                fields->direction = -1;
+                direction = -1;
                 row = scratch;
             }
-            // Preserve the original 32-bit address/integer register lifetime.
-            // The typed pointer alternative is retained in the research review for a movable PC build.
-            scratch = (int) fields->view;
-            page = ((RowInputViewNew*)scratch)->page;
-            scratch = ((RowInputViewNew*)scratch)->start;
+            // The address kept in an int: a typed pointer gives other registers (3 words), spelling unproven. A
+            // 64-bit compiler refuses the cast.
+            scratch = (int) view;
+            page = ((ObservedListViewport*)scratch)->page;
+            scratch = ((ObservedListViewport*)scratch)->start;
             scratch += page;
             if (row >= scratch) {
-                fields->direction = 1;
+                direction = 1;
                 row = scratch - 1;
             }
         }
         if (row >= 0) {
-            RowInputListNew* currentList=fields->list;
-            if (row < currentList->count) {
-                *fields->selected = row;
+            StringList* currentList = list;
+            if (row < currentList->used) {
+                *selected = row;
             }
         }
     }
