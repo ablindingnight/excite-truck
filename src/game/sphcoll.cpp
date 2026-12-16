@@ -72,7 +72,7 @@ void DropAttachedVolumeToGround(StaticCollObject* obj);
 }
 
 extern "C" {
-void HandleCarHitSObj(u8*, const RVec3*, void*);  // (SObj*, const Vec*, Car*) in soevent.cpp
+void HandleCarHitSObj(StaticCollObject* obj, const RVec3* pos, CarBody* car);
 void ProcessCarEvent(u8* p, const RVec3* c, void* f, const RVec3* b);
 }
 
@@ -356,7 +356,7 @@ static inline f32 ClampExt(f32 v, f32 e) {
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
-void ProcessCollisionResponse(u8* p, u8* q, const PlainRVec3& at, const PlainRVec3& f, const PlainRVec3& n, u32 a);  // collision sound
+void ProcessCollisionResponse(CollShape* a, CollShape* b, const PlainRVec3& at, const PlainRVec3& f, const PlainRVec3& n, int surface);  // collision sound
 
 // The current-player context a volume's owner exposes (v30): read, switched to a car, restored.
 class PlayerCtx {
@@ -586,9 +586,9 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
         J.z *= -1.0f;
         VE(other_shape)->v20((u32)shape, J, pq, shape->surface, (u32)contact_point, (u32)pb, w);
         if (a) {
-            ProcessCollisionResponse((u8*)a, (u8*)b, *contact_point, J, *normal, other_shape->surface);
+            ProcessCollisionResponse((CollShape*)a, (CollShape*)b, *contact_point, J, *normal, other_shape->surface);
         } else {
-            ProcessCollisionResponse((u8*)shape, (u8*)other_shape, *contact_point, J, *normal, other_shape->surface);
+            ProcessCollisionResponse(shape, other_shape, *contact_point, J, *normal, other_shape->surface);
         }
     }
     VE(shape)->v1C(imp, pa, other_shape->surface, (u32)qb);
@@ -614,7 +614,7 @@ void DispatchSphereContact(CollShape* shape, CollShape* other_shape, const RVec3
 }
 
 f32 CalculateContactImpulse(const RVec3* com, const RVec3* contact_velocity, const Mat3* iinv, const RVec3* contact_point, const RVec3* normal, f32 mass, f32 restitution);
-void ProcessCollisionResponse(u8* p, u8* q, const PlainRVec3& at, const PlainRVec3& f, const PlainRVec3& n, u32 a);  // collision sound
+void ProcessCollisionResponse(CollShape* a, CollShape* b, const PlainRVec3& at, const PlainRVec3& f, const PlainRVec3& n, int surface);  // collision sound
 
 // Sphere (c, r) of p against the point at: a spring push along the normal, then friction from the body.
 int CollideSphereWithPoint(CollShape* shape, const RVec3* sphere_center, const RVec3* contact_point, u32 a, u32 b, f32 sphere_radius) {
@@ -648,7 +648,7 @@ int CollideSphereWithPoint(CollShape* shape, const RVec3* sphere_center, const R
             fr.z = n.z * f;
             f32 w = MaxF(0.001f, pen);
             VE(shape)->v20(b, fr, *contact_point, a, 0, 0, w);
-            ProcessCollisionResponse((u8*)shape, 0, *contact_point, fr, n, a);
+            ProcessCollisionResponse(shape, 0, *contact_point, fr, n, a);
         }
         return 1;
     }
@@ -790,7 +790,7 @@ void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, 
             fr.z = nrm.z * e;
             f32 ww = MaxF(0.001f, depth);
             VE(shape)->v20(0, fr, pt, surf, 0, 0, ww);
-            ProcessCollisionResponse((u8*)shape, 0, pt, fr, nrm, surf);
+            ProcessCollisionResponse(shape, 0, pt, fr, nrm, surf);
         }
     } else {
         slip->x = 0.0f;
@@ -3012,7 +3012,7 @@ void RagdollShape::Collide(u8* other) {
             RVec3 push;
             PushPSysFromBox(this->particle_system, &x, ((BoxShape*)box)->HalfSize(), vel, spin, this->first_particle, this->particle_end, &at, &push);
             if (PSVECDotProduct(&push, &push) > 10.0f) {
-                ProcessCollisionResponse(other, 0, at, push, RVec3(0.0f, 1.0f, 0.0f), this->surface);
+                ProcessCollisionResponse((CollShape*)other, 0, at, push, RVec3(0.0f, 1.0f, 0.0f), this->surface);
             }
         }
     } else if (((CollShape*)other)->type == 'BOX ') {
@@ -3510,7 +3510,7 @@ void NotifyStaticObjectRemoved(StaticCollObject* obj) {
 
 void OnCarHitStaticObject(u8* p, const RVec3* contact_point, void* f, const RVec3* impulse) {
     if (((StaticCollObject*)p)->enabled) {
-        HandleCarHitSObj(p, contact_point, f);
+        HandleCarHitSObj((StaticCollObject*)p, contact_point, (CarBody*)f);
         if (((StaticCollObject*)p)->vol) {
             ProcessCarEvent(p, contact_point, f, impulse);
         }
@@ -3520,7 +3520,7 @@ void OnCarHitStaticObject(u8* p, const RVec3* contact_point, void* f, const RVec
 StaticCollObject::StaticCollObject(u32 a, u32 b, CollShape* s, const ValMatrix* f, ValueNode* node) {
     id = a;
     vol = (u8*)node;
-    f34 = b;
+    event_id = b;
     shape = s;
     pose = *f;
     s->SetData((u8*)this);
@@ -3531,7 +3531,7 @@ StaticCollObject::StaticCollObject(u32 a, u32 b, CollShape* s, const ValMatrix* 
 // vol according to the volume's tag.
 StaticCollObject::StaticCollObject(bool swap, u8* vol) {
     if (swap) {
-        SwapWord(&this->f34);
+        SwapWord(&this->event_id);
         SwapWord(&this->id);
         f32* w = &this->pose.rot.x.x;
         for (int i = 0; i < 12; i++) {
@@ -3639,10 +3639,10 @@ s32 StaticCollObject::GetSurface(void) {
 }
 
 u32 StaticCollObject::vf24(void) {
-    return this->f34; }
+    return this->event_id; }
 
 void StaticCollObject::vf28(u32 v) {
-    this->f34 = v; }
+    this->event_id = v; }
 
 u8 gSpringCarLiftEnabled = 1;  // read by springcar.cpp; last object of .sdata
 

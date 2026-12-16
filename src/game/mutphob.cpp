@@ -31,7 +31,7 @@
 #include "game/tscale.h"
 
 extern "C" {
-void SetStaticCollEnabled(void* obj, int enabled);
+void SetStaticCollEnabled(StaticCollObject* obj, u32 enabled);
 }
 
 
@@ -65,7 +65,7 @@ MutPhob* gMutPhobs[64];
 extern "C" {
 
 MutPhob* GetFreeOrOldestMutPhob(void);
-void PlaceChunkWithSettings(MutPhob* chunk, int model, int mask, const ValMatrix* xf, const RVec3* offset, const PhobConfig* config, void* src);
+void PlaceChunkWithSettings(MutPhob* chunk, int model, int mask, const ValMatrix* xf, const RVec3* offset, const PhobConfig* config, StaticCollObject* src);
 void ParkMutPhob(MutPhob* chunk);
 void InitializePhobShape(MutPhob* chunk, const PhobConfig* config);
 void SwingMutPhobUpright(MutPhob* chunk, f32 now);
@@ -75,7 +75,7 @@ void ClearMutPhobs(void) { gMutPhobCount = 0; }
 
 void MutPhobEnd(void) {}
 
-MutPhob* SpawnMutPhob(int model, int mask, const ValMatrix* xf, const RVec3* offset, const PhobConfig* config, void* src) {
+MutPhob* SpawnMutPhob(int model, int mask, const ValMatrix* xf, const RVec3* offset, const PhobConfig* config, StaticCollObject* src) {
     MutPhob* chunk = GetFreeOrOldestMutPhob();
     PlaceChunkWithSettings(chunk, model, mask, xf, offset, config, src);
     return chunk;
@@ -280,7 +280,7 @@ void MutPhob::OnHit(const RVec3* f, const RVec3* at, int hit_kind, void* c) {
 extern "C" {
 
 // Places chunk 'p' at 'xf' with the settings in 'c'.
-void PlaceChunkWithSettings(MutPhob* chunk, int model, int mask, const ValMatrix* xf, const RVec3* offset, const PhobConfig* config, void* src) {
+void PlaceChunkWithSettings(MutPhob* chunk, int model, int mask, const ValMatrix* xf, const RVec3* offset, const PhobConfig* config, StaticCollObject* src) {
     chunk->model = model;
     chunk->mask = mask;
     chunk->home = *xf;

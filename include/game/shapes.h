@@ -399,7 +399,7 @@ public:
     virtual void vf28(u32 v);
     virtual ~StaticCollObject(void);
     ValMatrix pose;     // offset 0x4
-    u32 f34;                 // offset 0x34
+    s32 event_id;            // offset 0x34, the scripted event it starts when hit (soevent)
     u32 id;                 // offset 0x38
     CollShape* shape;        // offset 0x3C
     u8 enabled;                  // offset 0x40

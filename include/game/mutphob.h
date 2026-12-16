@@ -5,6 +5,7 @@
 
 struct CollVolume;
 struct CollShape;
+class StaticCollObject;
 
 class MutPhob : public RigidBody {
 public:
@@ -22,7 +23,7 @@ public:
     s32 mask;         // offset 0x1F0
     ValMatrix home;        // offset 0x1F4
     f32 time;         // offset 0x224
-    void* src;        // offset 0x228: the scripted object
+    StaticCollObject* src;  // offset 0x228: the scripted object
     CollVolume* car;  // offset 0x22C: the car that hit a hinged chunk
     s32 kind;         // offset 0x230
     f32 maxLife;      // offset 0x234

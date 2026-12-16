@@ -230,11 +230,6 @@ struct PhobMsg {
 };
 
 struct RPacket;
-struct PhobCar {
-    u8 pad0[0x1E4];
-    s32 f1E4;  // offset 0x1E4
-};
-
 struct MsgBuf {
     s32 len;          // offset 0x0
     u8 data[0x1000];  // offset 0x4
@@ -526,9 +521,9 @@ void UpdatePhysicsTick(void) {
         }
         UpdatePhobs();
         for (int i = 0; i < gPhobCount; i++) {
-            PhobCar* c = gPhobArray[i]->GetRigidBody();
+            RigidBody* c = gPhobArray[i]->GetRigidBody();
             if (c) {
-                c->f1E4 = 0;
+                c->nImp = 0;
             }
         }
         gExternalImpulseCount = 0;

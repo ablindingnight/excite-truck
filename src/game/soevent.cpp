@@ -17,6 +17,8 @@
 #include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/carbody.h"
+#include "game/mutphob.h"
+#include "game/shapes.h"
 #include "game/phobconfig.h"
 #include <revolution/MTX/vec.h>
 #include "game/plainvec.h"
@@ -25,47 +27,14 @@
 extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 void* search_sorted_array(const void* key, const void* base, u32 count, u32 size, int (*compare)(const void*, const void*));  // bsearch
-void SetStaticCollEnabled(void* obj, int enabled);
 int GetRacerCount(void);  // racer count
 }
 
-
-// The scripted object that was hit.
-struct SObj {
-    u8 pad0[0x4];
-    ValMatrix xf;  // offset 0x4
-    s32 id;    // offset 0x34
-};
-
-// A spawned physics object (mutphob).
-class SpawnPhob {
-public:
-    virtual void vf08(void);
-    virtual ~SpawnPhob(void);  // 0x0C (CarBody/RigidBody family: Init at 0x08, destructor at 0x0C)
-    virtual void vf10(void);
-    virtual void vf14(void);
-    virtual void vf18(void);
-    virtual void vf1C(void);
-    virtual void vf20(void);
-    virtual void vf24(void);
-    virtual void vf28(void);
-    virtual void vf2C(void);
-    virtual void vf30(void);
-    virtual void vf34(void);
-    virtual void vf38(void);
-    virtual void vf3C(void);
-    virtual void vf40(void);
-    virtual void vf44(void);
-    virtual void Push(const RVec3* force, const RVec3* at, int surf, int a);  // 0x48
-
-    u8 pad[0xD4 - 0x4];
-    f32 mass;  // offset 0xD4
-};
-
 extern "C" {
+void SetStaticCollEnabled(StaticCollObject* obj, u32 enabled);
 void LoadPhobConfig(PhobConfig* config, ValueNode* node);
 void LoadPhobConfigByName(PhobConfig* config, const char* name);
-SpawnPhob* SpawnMutPhob(int model, int mask, const ValMatrix* xf, const RVec3* offset, const PhobConfig* config, SObj* src);
+MutPhob* SpawnMutPhob(int model, int mask, const ValMatrix* xf, const RVec3* offset, const PhobConfig* config, StaticCollObject* src);
 }
 
 struct HitMsg {
@@ -136,7 +105,7 @@ void UnloadSpawnedModels(void);
 void SortEventList(void);
 SoEvent* FindSoEvent(int id);
 void PlayHitEffects(const SoEffects* effects, const RVec3* pos, CarBody* car, int id);
-void SpawnEventChunks(SoSpawn* spawn_config, SObj* obj, const RVec3* pos, const RVec3* vel, f32 mass);
+void SpawnEventChunks(SoSpawn* spawn_config, StaticCollObject* obj, const RVec3* pos, const RVec3* vel, f32 mass);
 
 void LoadSoEvents(void) {
     gSoEventCount = 0;
@@ -174,20 +143,20 @@ void ReplayHeldEffects(void) {
 }
 
 // A car hit scripted object 'obj' at 'pos'.
-void HandleCarHitSObj(SObj* obj, const RVec3* pos, CarBody* car) {
+void HandleCarHitSObj(StaticCollObject* obj, const RVec3* pos, CarBody* car) {
     if (IsCar(car)) {
-        SoEvent* e = FindSoEvent(obj->id);
+        SoEvent* e = FindSoEvent(obj->event_id);
         if (e) {
             f32 speed = PSVECMag(&car->vel);
             if (e->effect.enabled && speed > e->effect.minSpeed) {
-                PlayHitEffects(&e->effect, pos, car, obj->id);
+                PlayHitEffects(&e->effect, pos, car, obj->event_id);
             }
             if (e->spawn.enabled && speed > e->spawn.minSpeed) {
                 SpawnEventChunks(&e->spawn, obj, pos, &car->vel, car->mass);
                 SetStaticCollEnabled(obj, 0);
             }
-        } else if (obj->id > 0) {
-            GamePanic("soevent: no such event class (%d)", obj->id);
+        } else if (obj->event_id > 0) {
+            GamePanic("soevent: no such event class (%d)", obj->event_id);
         }
     }
 }
@@ -333,9 +302,9 @@ void PlayHitEffects(const SoEffects* effects, const RVec3* pos, CarBody* car, in
 }
 
 // Spawns the event's chunks at the object and throws them.
-void SpawnEventChunks(SoSpawn* spawn_config, SObj* obj, const RVec3* pos, const RVec3* vel, f32 mass) {
+void SpawnEventChunks(SoSpawn* spawn_config, StaticCollObject* obj, const RVec3* pos, const RVec3* vel, f32 mass) {
     ValMatrix xf;
-    xf.rot = obj->xf.rot;
+    xf.rot = obj->pose.rot;
     RVec3 v;
     v = *vel;
     TScale(&v, &v, mass / 0.016683351f);
@@ -343,23 +312,23 @@ void SpawnEventChunks(SoSpawn* spawn_config, SObj* obj, const RVec3* pos, const 
         SoChunk* chunk = &spawn_config->chunks[i];
         RVec3 at;
         TScale(&at, &chunk->offset, -1.0f);
-        MulVec(&xf.pos, &chunk->offset, &obj->xf.rot.x);
-        const RVec3& origin = obj->xf.pos;
+        MulVec(&xf.pos, &chunk->offset, &obj->pose.rot.x);
+        const RVec3& origin = obj->pose.pos;
         xf.pos.x += origin.x;
         xf.pos.y += origin.y;
         xf.pos.z += origin.z;
         const PhobConfig* cfg = chunk->ownConfig ? &chunk->config : &spawn_config->config;
         int surf = chunk->ownConfig ? chunk->config.surf : spawn_config->config.surf;
-        SpawnPhob* p = SpawnMutPhob(spawn_config->model, chunk->mask, &xf, &at, cfg, obj);
+        MutPhob* p = SpawnMutPhob(spawn_config->model, chunk->mask, &xf, &at, cfg, obj);
         RVec3 f;
         TScale(&f, &v, chunk->forceScale);
         RVec3 hit = *pos;
-        p->Push(&f, &hit, surf, 0);
+        p->OnHit(&f, &hit, surf, 0);
         f32 pm = p->mass / 0.016683351f;
         f.x = chunk->throwVel.x * pm;
         f.y = chunk->throwVel.y * pm;
         f.z = chunk->throwVel.z * pm;
-        p->Push(&f, &xf.pos, surf, 0);
+        p->OnHit(&f, &xf.pos, surf, 0);
         f.Set(GetRandomFloatInRange(4, 0.0f, 1.0f), GetRandomFloatInRange(4, 0.0f, 1.0f), GetRandomFloatInRange(4, 0.0f, 1.0f));
         if (!((f32)__fabs(PSVECDotProduct(&f, &f)) <= __float_epsilon[0])) {
             PSVECNormalize(&f, &f);
@@ -367,7 +336,7 @@ void SpawnEventChunks(SoSpawn* spawn_config, SObj* obj, const RVec3* pos, const 
             f.x *= r;
             f.y *= r;
             f.z *= r;
-            p->Push(&f, &xf.pos, surf, 0);
+            p->OnHit(&f, &xf.pos, surf, 0);
         }
     }
 }

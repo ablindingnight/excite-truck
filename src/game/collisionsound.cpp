@@ -13,13 +13,12 @@
 #include "game/rvec.h"
 #include "game/mathutil.h"
 
-// The rigid body (rigid.cpp); only VelAt is used here.
 #include "game/rigid.h"
+#include "game/carbody.h"
+#include "game/collshape.h"
 #include "game/sound.h"
 
 void* operator new(size_t, const char*);
-struct Body { char pad[0x10]; u32 tag; char pad14[0x6c-0x14]; short material; char pad6e[0x1ec-0x6e]; int id; };
-struct Contact { void* vtable; Body* body; char pad[0x18]; int kind; };
 struct Message { u32 words[14]; };
 // A collision-sound value (vtable lbl_80335DAC; class name unproven).
 struct Entry {
@@ -27,7 +26,7 @@ struct Entry {
     virtual inline ~Entry(void);
     ValVec3 pos,vel;
     Sound3D* sound;
-    u32 key1,key2;
+    const CollShape *key1,*key2;
     float time;
 };
 struct SndPool { void* items; int count,index; };
@@ -82,23 +81,22 @@ typedef char SurfaceMessageSize[(sizeof(SurfaceMessage)==0x20)?1:-1];
 typedef char TrailEventSize[(sizeof(TrailEvent)==0x30)?1:-1];
 typedef char SoundMessageSize[(sizeof(SoundMessage)==0x14)?1:-1];
 void PhysReplayRecordMessage(int,const void*,int);
-void HandleCarContact(Body*,Body*,const RVec3*,const RVec3*);
-void NotifyDeityCarContact(Body*,Body*,const RVec3*,const RVec3*);
-int IsCollisionSoundRecent(CollisionSoundManager*,u32,u32);
-void PlayCollisionSound(CollisionSoundManager*,const RVec3*,Contact*,Contact*,int,float);
+void HandleCarContact(CarBody*,CarBody*,const RVec3*,const RVec3*);
+void NotifyDeityCarContact(CarBody*,CarBody*,const RVec3*,const RVec3*);
+int IsCollisionSoundRecent(CollisionSoundManager*,const CollShape*,const CollShape*);
+void PlayCollisionSound(CollisionSoundManager*,const RVec3*,CollShape*,CollShape*,int,float);
 int CompareNodeKeys(const Node*,const Node*);
 Node* BuildCollisionSoundSubtree(CollisionSoundManager*,Node*,int);
 void* NextCollisionSound(CollisionSoundManager*,u32);
 inline void ScaleVInto(const RVec3& p,float f,RVec3& result){result.x=p.x*f;result.y=p.y*f;result.z=p.z*f;}
 
+int IsCarAgainstWorld(const CollShape* self,int kind){int result=0;int kinds[2];kinds[0]=self->surface;int selected=-1;kinds[1]=kind;if(kinds[0]==109)selected=0;else if(kinds[1]==109)selected=1; if(selected!=-1)switch(kinds[!selected]){case 1:case 110:result=1;break;}return result;}
 
-int IsCarAgainstWorld(const Contact* self,int kind){int result=0;int kinds[2];kinds[0]=self->kind;int selected=-1;kinds[1]=kind;if(kinds[0]==109)selected=0;else if(kinds[1]==109)selected=1; if(selected!=-1)switch(kinds[!selected]){case 1:case 110:result=1;break;}return result;}
-
-Body* GetCarBodyFromContact(Contact* self) {
- Body* p=self->body;
- if(p){bool car=false;u32 tag=p->tag;
- if(tag==0x43415220||tag==0x50434152||tag==0x41434152||tag==0x4e434152)car=true;
- if(car)return p;}
+CarBody* GetCarBodyFromContact(CollShape* self) {
+ CollVolume* p=self->owner;
+ if(p){bool car=false;int tag=p->type;
+ if(tag=='CAR '||tag=='PCAR'||tag=='ACAR'||tag=='NCAR')car=true;
+ if(car)return (CarBody*)p;}
  return 0;
 }
 
@@ -114,19 +112,19 @@ void InitializeCollisionSoundManager(){CollisionSoundManager* manager=new ("Coll
 
 void ResetCollisionSounds(){ResetCollisionSoundHistory(gCollisionSoundManagerPtr);memset(gCollisionEffectFrames,0,0x20);}
 
-void ProcessCollisionResponse(Contact* first,Contact* second,const RVec3& position,const RVec3& inputA,const RVec3& inputB,int kind){
+void ProcessCollisionResponse(CollShape* first,CollShape* second,const RVec3& position,const RVec3& inputA,const RVec3& inputB,int kind){
  RVec3 vectorA=inputA;RVec3 vectorB=inputB;
- if(!first->body){Contact* temp=first;first=second;second=temp;ScaleVInto(vectorA,-1.0f,vectorA);ScaleVInto(vectorB,-1.0f,vectorB);if(second)kind=second->kind;}
+ if(!first->owner){CollShape* temp=first;first=second;second=temp;ScaleVInto(vectorA,-1.0f,vectorA);ScaleVInto(vectorB,-1.0f,vectorB);if(second)kind=second->surface;}
  RVec3 firstVelocity,relative,secondVelocity;
- ((RigidBody*)first->body)->VelAt(&firstVelocity,&position);
- if(second&&second->body)((RigidBody*)second->body)->VelAt(&secondVelocity,&position);
+ ((RigidBody*)first->owner)->VelAt(&firstVelocity,&position);
+ if(second&&second->owner)((RigidBody*)second->owner)->VelAt(&secondVelocity,&position);
  else{secondVelocity.x=0.0f;secondVelocity.y=0.0f;secondVelocity.z=0.0f;}
  relative.x=firstVelocity.x-secondVelocity.x;relative.y=firstVelocity.y-secondVelocity.y;relative.z=firstVelocity.z-secondVelocity.z;
  float impact=PSVECDotProduct(&vectorB,&vectorA);
  bool allowed=true;int special=0;u32 offset=(u32)kind-107u;if(offset<=3u){if((1u<<offset)&13u)special=1;}if(!special&&kind>=8)allowed=false;
- Body* firstCar=GetCarBodyFromContact(first);
+ CarBody* firstCar=GetCarBodyFromContact(first);
  if(firstCar&&allowed&&impact*impact>25000000.0f&&PSVECDotProduct(&relative,&relative)>64.0f){
-  Body* secondCar=second?GetCarBodyFromContact(second):0;
+  CarBody* secondCar=second?GetCarBodyFromContact(second):0;
   CollisionMessage message;
   float ay;
   float ax;
@@ -151,20 +149,20 @@ void ProcessCollisionResponse(Contact* first,Contact* second,const RVec3& positi
   message.velocity.x = sumx;
   message.velocity.y = sumy;
   message.velocity.z = sumz;
-  message.vectorA=vectorA;message.position=position;message.vectorB=vectorB;message.kind=kind;message.car=firstCar->id;
+  message.vectorA=vectorA;message.position=position;message.vectorB=vectorB;message.kind=kind;message.car=firstCar->index;
   AppendPhysMsg(1,&message,0x38);
   CollisionMessage queued=message;PhysReplayRecordMessage(15,&queued,0x38);
-  if(secondCar){ScaleVInto(message.velocity,-1.0f,message.velocity);message.car=secondCar->id;AppendPhysMsg(1,&message,0x38);CollisionMessage queuedOther=message;PhysReplayRecordMessage(15,&queuedOther,0x38);}
+  if(secondCar){ScaleVInto(message.velocity,-1.0f,message.velocity);message.car=secondCar->index;AppendPhysMsg(1,&message,0x38);CollisionMessage queuedOther=message;PhysReplayRecordMessage(15,&queuedOther,0x38);}
  }
  if(PSVECDotProduct(&firstVelocity,&firstVelocity)>25.0f&&IsCarAgainstWorld(first,kind)){
-  SurfaceMessage surface;surface.position=position;surface.velocity=firstVelocity;surface.material=first->body->material;surface.car=firstCar?firstCar->id:-1;AppendPhysMsg(0,&surface,0x20);
+  SurfaceMessage surface;surface.position=position;surface.velocity=firstVelocity;surface.material=first->owner->hint[0];surface.car=firstCar?firstCar->index:-1;AppendPhysMsg(0,&surface,0x20);
  }
- if(firstCar&&kind<8&&gCollisionEffectFrames[firstCar->id]<gPhysicsFrame){
-  TrailEvent effect;effect.pos=position;effect.vel=firstVelocity;effect.dir=vectorB;effect.force=impact;effect.who=firstCar->id;effect.surface=kind;AppendPhysMsg(5,&effect,0x30);gCollisionEffectFrames[firstCar->id]=gPhysicsFrame;
+ if(firstCar&&kind<8&&gCollisionEffectFrames[firstCar->index]<gPhysicsFrame){
+  TrailEvent effect;effect.pos=position;effect.vel=firstVelocity;effect.dir=vectorB;effect.force=impact;effect.who=firstCar->index;effect.surface=kind;AppendPhysMsg(5,&effect,0x30);gCollisionEffectFrames[firstCar->index]=gPhysicsFrame;
  }
- if(firstCar&&kind==109){Body* other=GetCarBodyFromContact(second);HandleCarContact(firstCar,other,&position,&vectorA);NotifyDeityCarContact(firstCar,other,&position,&vectorA);}
+ if(firstCar&&kind==109){CarBody* other=GetCarBodyFromContact(second);HandleCarContact(firstCar,other,&position,&vectorA);NotifyDeityCarContact(firstCar,other,&position,&vectorA);}
  RVec3 magnitudeVector;if(kind==110)ScaleVInto(vectorA,0.65f,magnitudeVector);else magnitudeVector=vectorA;
- if(!IsCollisionSoundRecent(gCollisionSoundManagerPtr,(u32)first,(u32)second)){
+ if(!IsCollisionSoundRecent(gCollisionSoundManagerPtr,first,second)){
   bool loud=PSVECDotProduct(&magnitudeVector,&magnitudeVector)>250000.0f;
   if(loud){
   float magnitude=PSVECMag(&magnitudeVector);float capped=MinF(35000.0f,magnitude);
@@ -193,7 +191,7 @@ CollisionSoundManager::~CollisionSoundManager(void){for(int i=0;i<6;i++)operator
 
 void ResetCollisionSoundHistory(CollisionSoundManager* self){ClearCollisionEntries(self);}
 
-int IsCollisionSoundRecent(CollisionSoundManager* self,u32 first,u32 second){
+int IsCollisionSoundRecent(CollisionSoundManager* self,const CollShape* first,const CollShape* second){
  CollisionSoundSlot* entry=self->entries;
  int found=0;
  int i=0;
@@ -208,15 +206,15 @@ int IsCollisionSoundRecent(CollisionSoundManager* self,u32 first,u32 second){
 
 inline u32 PairKey(int first,int second){if(first<0||second<0)return (u32)-1;u32 key=(second<<16)|(first&0xffff);if(first<second)key=(first<<16)|(second&0xffff);return key;}
 
-void PlayCollisionSound(CollisionSoundManager* self,const RVec3* position,Contact* first,Contact* second,int secondKind,float amplitude){
- u32 key=PairKey(first->kind,secondKind);
+void PlayCollisionSound(CollisionSoundManager* self,const RVec3* position,CollShape* first,CollShape* second,int secondKind,float amplitude){
+ u32 key=PairKey(first->surface,secondKind);
  SoundTuple* choice=(SoundTuple*)NextCollisionSound(self,key);
  Entry* entry=&self->entries[self->next].value;
  const char* name=choice->name;
  Sound* device=entry->sound->dev;
  if(device->State()!=3)device->Stop();
  if(device->Rebind(name)){
-  entry->key1=(u32)first;entry->key2=(u32)second;entry->time=gPhysicsTime;
+  entry->key1=first;entry->key2=second;entry->time=gPhysicsTime;
   float gain=MinF(1.0f,amplitude*choice->gain);
   RVec3 zero;zero.x=0.0f;zero.y=0.0f;zero.z=0.0f;
   entry->vel.x=zero.x;entry->vel.y=zero.y;entry->vel.z=zero.z;
