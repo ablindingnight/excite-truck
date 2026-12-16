@@ -44,7 +44,6 @@ void InstallPgfxHandler(void);
 void UninstallPgfxHandler(void);
 void ResetAssocEntries(void);
 void ShutdownAssocTable(void);
-s32 GetMessageSizeOfType(s32 a);
 void OnAiPhysicsResumed(void);
 f32 GetPhysicsTimeDeviation(void);
 struct StatePacket* PackPhysicsState(void);

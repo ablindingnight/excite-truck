@@ -35,6 +35,8 @@ void ResetRacePhysics(void);
 void BumpPhysMessageSerial(void);
 void CleanupRaceSession(void);
 void EndReplayAndResumeAwards(void);
+s32 GetMessageSizeOfType(u32 type);
+u8* GetPhysMessagePhobs(void);
 #ifdef __cplusplus
 }
 #endif
