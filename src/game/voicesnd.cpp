@@ -18,16 +18,11 @@
 #include "game/mathutil.h"
 #include "game/strcat.h"
 #include "game/strcopy.h"
+#include "game/spu.h"
 
 extern "C" {
-void SetSpuOutputMode(int mode);
-void UpdateSpuVoices(void);
-void InitDtk(void);
-void DtkEnd(void);
 void LoadSpuSampleSet(int a);
-void SpuCacheSample(int package, int sample);
 void LoadSpuPackage(void* a);
-void ReleaseSpuSamplesAndPackages(void);
 void fn_802E5824(void);
 void fn_802E5828(void);
 void* GetSpuSample(const char* name);

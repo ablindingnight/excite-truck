@@ -449,7 +449,6 @@ extern void AXSetMode(int);
 extern void AXSetVoiceState(AXVPB *vpb, u16 state);
 extern void AXSetVoiceType(AXVPB *vpb, u16 type);
 extern void AXRegisterCallback(void (*)(void));
-extern void InitDtk(void);
 
 extern long long OSGetTime(void);
 
@@ -517,7 +516,6 @@ extern unsigned char gSpuRunning;
 
 extern void AXQuit(void);
 extern void AIReset(void);
-extern void DtkEnd(void);
 // Shuts the Spu down: stops its alarm, frees the 32 voices (reporting any still playing), reports samples still
 // referenced, frees the tables and quits AX.
 void SpuShutdown(void) {

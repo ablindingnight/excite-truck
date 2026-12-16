@@ -12,11 +12,11 @@
 #include "game/strcopy.h"
 #include "game/keycode.h"
 #include "game/file.h"
+#include "game/spu.h"
 
 extern "C" {
 s32 GetSoundSampleCount(void);
 SoundSample* GetSoundSample(int i);
-void SpuFormatVoiceStatus(int i, char* buf);
 }
 
 
