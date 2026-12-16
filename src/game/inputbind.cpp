@@ -126,14 +126,9 @@ static LocString s_unknown("ControlStrings:Unknown\0");
 extern "C" {
 
 void InitializeInputBindings(void);
-f32 GetJoystickAxisValue(const Binding* binding);
 f32 GetPrevBindingAxis(const Binding* binding);
 int WasBindingPressed(const Binding* binding);
-int IsBindingPressed(const Binding* binding);
-int IsDigitalBinding(Binding* binding);
-int ControlExists(const Binding* binding);
 void GetBindingName(char* out, int len, Binding* binding);
-void BindInputToDevice(Binding* binding, const char* name);
 void CopyBindingEntry(Binding* binding, BindEntry* entry);
 BindEntry* FindMatchingBindingEntry(Binding* binding);
 
@@ -342,7 +337,7 @@ f32 GetJoystickAxisValue(const Binding* binding) {
         }
         break;
     case 4:
-        return (pad_state->dir & binding->code) ? 1.0f : 0.0f;
+        return (pad_state->dir & binding->bits) ? 1.0f : 0.0f;
     case 5:
         switch (binding->code) {
         case 0:

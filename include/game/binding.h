@@ -11,9 +11,23 @@ struct Binding {
     int pad;   // offset 0x4
     union {
         int code;
+        unsigned int bits;  // kind 4: the direction bits
         unsigned char key;
     };                     // offset 0x8
     unsigned char latched;  // offset 0xC
 };
+
+extern "C" {
+void GetBindingText(char* out, int len, Binding* binding);
+void BindInputByIndex(Binding* binding, int i);  // the i-th input the controls screen offers
+void BindInputToDevice(Binding* binding, const char* name);
+void SaveInputBinding(Binding* binding, const char* key, int section);
+void SaveBinding(Binding* binding, const char* key, int section);
+int ControlExists(const Binding* binding);
+int IsBindingPressed(const Binding* binding);
+int IsBindingJustPressed(Binding* binding);
+int IsDigitalBinding(Binding* binding);
+float GetJoystickAxisValue(const Binding* binding);
+}
 
 #endif

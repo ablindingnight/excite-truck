@@ -371,7 +371,7 @@ void UpdateViewportDimensions(UIWidget*,float);
 
 extern "C" {
 
-void GetBindingText(char*,int,Binding*);void BlitCanvasToScreen(gxCanvas*,int,int);void UpdateMovie(void*);void RenderMovieInfo(void*,float,float,float,float);
+void BlitCanvasToScreen(gxCanvas*,int,int);void UpdateMovie(void*);void RenderMovieInfo(void*,float,float,float,float);
 void UnlockSelectionPrefix(BottomBar*);
 void MarkParentWidgetDirty(MenuState* self);
 void MenuStateWatchValue(WidgetFragment* self,int key,void* value,int size);

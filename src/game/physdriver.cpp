@@ -27,18 +27,11 @@ void SetRemoteRumble(int ch, f32 a, f32 b);
 void SetControllerRumbleB(int ch, f32 a, f32 b, f32 c);
 void SetControllerRumbleA(int ch, f32 a, f32 b);
 void PushRemoteTiltHistory(int ch);
-int IsDigitalBinding(void* binding);  // button held
-int IsBindingJustPressed(void* binding);  // button pressed
 void PostPlayerButtonEvent(int car, u32 kind, u32 idx);
 s32 GetCameraMode(int car);
 void InitDriverInput(void);
 void BindInputKey(const char* a, const char* b, int section);
-void SaveInputBinding(DButton* binding, const char* key, int section);
-void BindInputToDevice(DButton* binding, const char* name);
 void InitializeJoyStatus(int a);
-int IsBindingPressed(void* binding);  // button down
-int ControlExists(void* binding);  // button bound
-f32 GetJoystickAxisValue(void* binding);  // button analog value
 int GetControllerInputKind(s32 ch);
 int GetFramesSincePause(void);
 }
@@ -118,7 +111,7 @@ inline void PhysDriver::Update(f32 dt) {
     steering_gain_boost = 0;
     linear_steering = 0;
     {
-        s32 c = throttleButton.ch;
+        s32 c = throttleButton.pad;
         JoyStatus info;
         if (GetControllerInputKind(c) == 4) {
             linear_steering = 1;
@@ -479,41 +472,41 @@ inline void PhysDriver::Init(void) {
     SaveInputBinding((&freeRev), "free_reverse", option_section);
     {
         s32 c = ch;
-        steerLeftButton.ch = c;
-        steerRightButton.ch = c;
-        steer2LeftButton.ch = c;
-        steer2RightButton.ch = c;
-        throttleButton.ch = c;
-        brakingButton.ch = c;
-        eBrakeButton.ch = c;
-        throttle2Button.ch = c;
-        braking2Button.ch = c;
-        digThrottleButton.ch = c;
-        digBrakingButton.ch = c;
-        reverseButton.ch = c;
-        altReverseButton.ch = c;
-        upshiftButton.ch = c;
-        downshiftButton.ch = c;
-        clutchButton.ch = c;
-        hornButton.ch = c;
-        horn2Button.ch = c;
-        airliftButton.ch = c;
-        viewButton.ch = c;
-        raceInfoButton.ch = c;
-        carInfoButton.ch = c;
-        mirrorControlButton.ch = c;
-        helpButton.ch = c;
-        lookLeftButton.ch = c;
-        lookRightButton.ch = c;
-        lookBackButton.ch = c;
-        pitchUpButton.ch = c;
-        pitchDownButton.ch = c;
-        rollLeftButton.ch = c;
-        rollRightButton.ch = c;
-        dpad[0].ch = c;
-        dpad[1].ch = c;
-        dpad[2].ch = c;
-        dpad[3].ch = c;
+        steerLeftButton.pad = c;
+        steerRightButton.pad = c;
+        steer2LeftButton.pad = c;
+        steer2RightButton.pad = c;
+        throttleButton.pad = c;
+        brakingButton.pad = c;
+        eBrakeButton.pad = c;
+        throttle2Button.pad = c;
+        braking2Button.pad = c;
+        digThrottleButton.pad = c;
+        digBrakingButton.pad = c;
+        reverseButton.pad = c;
+        altReverseButton.pad = c;
+        upshiftButton.pad = c;
+        downshiftButton.pad = c;
+        clutchButton.pad = c;
+        hornButton.pad = c;
+        horn2Button.pad = c;
+        airliftButton.pad = c;
+        viewButton.pad = c;
+        raceInfoButton.pad = c;
+        carInfoButton.pad = c;
+        mirrorControlButton.pad = c;
+        helpButton.pad = c;
+        lookLeftButton.pad = c;
+        lookRightButton.pad = c;
+        lookBackButton.pad = c;
+        pitchUpButton.pad = c;
+        pitchDownButton.pad = c;
+        rollLeftButton.pad = c;
+        rollRightButton.pad = c;
+        dpad[0].pad = c;
+        dpad[1].pad = c;
+        dpad[2].pad = c;
+        dpad[3].pad = c;
         b344 = 0;
         if (ReadJoyStatus(&info, c) && (info.info.b & 0x10)) {
             b344 = 1;
@@ -668,8 +661,8 @@ extern "C" PhysDriver* GetOrCreatePhysDriver(int i) {
 }
 
 DButton::DButton(s32 channel) {
-    ch = channel;
-    bC = 0;
+    pad = channel;
+    latched = 0;
 }
 
 DriverInterface::DriverInterface(void) {}

@@ -4,14 +4,11 @@
 // Existing physical-input driver records and interface, shared with their real controls-menu consumer.
 // Reconstructed member names; option flags match the boolean option API.
 #include "game/common.h"
+#include "game/binding.h"
 
-struct DButton {
+// A binding that knows its controller from the start.
+struct DButton : Binding {
     DButton(s32 c = 0);
-    u8 pad0[0x4];
-    s32 ch;  // offset 0x4
-    u8 pad8[0x4];
-    u8 bC;   // offset 0xC
-    u8 padD[3];
 };
 
 struct ValTable;

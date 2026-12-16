@@ -4,6 +4,7 @@
 // Main functions: ShowControlsMenu, InitDrivingOptions, ResetControls.
 // Talks to: options, inputbind, ident, uiapi, widgets, physdriver.
 #include <string.h>
+#include "game/binding.h"
 #include "game/common.h"
 #include "game/controls.h"
 #include "game/league.h"
@@ -102,11 +103,9 @@ public:
     int controller;     // offset 0x30
     PhysDriver* inputConfig;  // offset 0x34
 };
-struct ControlInputFields { int id, controller; u32 modifiers; u8 flag; };
 extern const int gControlsTableWidths[2];
 extern const char* gNothingText;
 
-void GetBindingText(char*, int, const ControlInputFields*);
 extern ControlsTable* gControlsTable;
 extern const char* gControllerConfigNames[];
 
@@ -118,7 +117,6 @@ void UnhighlightControlsRow(ControlsTable*, int);
 void HighlightControlsRow(ControlsTable*, int);
 void UpdateControlChoiceLabel(void*);
 int GetControlCount(void*);
-void BindInputByIndex(ControlInputFields*, int);
 
 int GetControllerConfig(void);
 void SetControllerConfig(int value);
@@ -138,7 +136,7 @@ int SelectNextControl(int);
 // these): steps through the control types GetControlCount counts, -1 = none.
 class ControlsChoiceFields : public MenuWidget {
 public:
-    ControlsChoiceFields(const ControlInputFields* value);
+    ControlsChoiceFields(const Binding* value);
     virtual ~ControlsChoiceFields(void) {}
     virtual const char* Current(void);
     virtual void Prev(void);
@@ -148,7 +146,7 @@ public:
 };
 typedef char CheckChoiceSize[sizeof(ControlsChoiceFields)==0x28?1:-1];
 void StepControlsChoice(ControlsChoiceFields* self, int direction);
-void GetControlChoiceBinding(ControlsChoiceFields* self, ControlInputFields* out);
+void GetControlChoiceBinding(ControlsChoiceFields* self, Binding* out);
 }
 
 
@@ -162,7 +160,6 @@ void UpdateControlChoiceLabel(void* pointer);
 
 extern const ControlActionDescriptorFields gDefaultControls[17];
 ControlActionInfoFields* get_control_info(const char*);
-void SaveInputBinding(ControlInputFields*, const char*, ControlValueTableHandle);
 typedef ControlValueTableHandle (*ControlConfigMapGetter)(void*);
 
 
@@ -214,7 +211,6 @@ int UIDoMappedDialog(MenuDesc*, int, int, int);
 void ResetPhysicsFlagsAndState(void);
 void FreePhysDrivers(void);
 const char* GetControllerSocketName(int);
-void SaveBinding(ControlInputFields*, const char*, ControlValueTableHandle);
 void InitDriverInput(void);
 int ShowControlPopup(int);
 
@@ -340,19 +336,19 @@ extern "C" void SetOrSyncOptionBool(ControlValueTableHandle object, const char* 
 
 extern "C" void ResetControls(int controller, int reset, int write) {
 const ControlKeyDefaultFields* value;
-ControlInputFields input;
+Binding input;
 const ControlActionInfoFields* info;
 ControlValueTableHandle table;
-input.controller=controller;
-input.flag=0;
+input.pad=controller;
+input.latched=0;
 table=controller+8;
 info=all_controls;
     for (int i = 0; i < 29; i++, info++) {
         const ControlActionDescriptorFields* defaults = FindDefaultControl(info->key);
         if (defaults) {
-            input.id = 0;
+            input.type = 0;
             if (!reset) SaveInputBinding(&input, info->key, table);
-            if (input.id == 0) SetOptionString(table, info->key, defaults->defaultValue);
+            if (input.type == 0) SetOptionString(table, info->key, defaults->defaultValue);
         } else SetOptionString(table, info->key, "");
     }
     value = gDefaultControlOptions;
@@ -397,9 +393,9 @@ extern "C" void ResetControlsToDefault(void) {
 
 extern "C" int ShowControlPopup(int) {
     if (gSelectedControl >= 17) { ResetControlsToDefault(); return 0; }
-    ControlInputFields initial;
-    initial.controller = gControlsController;
-    initial.flag = 0;
+    Binding initial;
+    initial.pad = gControlsController;
+    initial.latched = 0;
     ControlValueTableHandle table = gControlsDriver->vf70();
     SaveInputBinding(&initial, gDefaultControls[gSelectedControl].key, table);
     ControlsChoiceFields choice(&initial);
@@ -413,9 +409,9 @@ extern "C" int ShowControlPopup(int) {
     MenuDesc desc = {"controlpop.lyt", 0, 0, 0, 0};
     desc.items = items;
     if (UIDoMappedDialog(&desc, -999, -999, 1) != -1) {
-        ControlInputFields selected;
-        selected.controller = gControlsController;
-        selected.flag = 0;
+        Binding selected;
+        selected.pad = gControlsController;
+        selected.latched = 0;
         GetControlChoiceBinding(&choice, &selected);
         table = gControlsDriver->vf70();
         SaveBinding(&selected, gDefaultControls[gSelectedControl].key, table);
@@ -470,9 +466,9 @@ extern "C" void UnhighlightControlsRow(ControlsTable* self, int selectedRow) {
 
 extern "C" void FillControlsTable(ControlsTable* self) {
     self->Clear();
-    ControlInputFields input;
-    input.controller = self->controller;
-    input.flag = 0;
+    Binding input;
+    input.pad = self->controller;
+    input.latched = 0;
     const ControlActionDescriptorFields* action = gDefaultControls;
     for (int row = 0; row < 17; row++, action++) {
         const char* title = get_control_info(action->key)->displayName;
@@ -482,7 +478,7 @@ extern "C" void FillControlsTable(ControlsTable* self) {
         ControlValueTableHandle map = self->inputConfig->vf70();
         SaveInputBinding(&input, action->key, map);
         char text[20];
-        if (input.id == 0) {
+        if (input.type == 0) {
             const char* src = gNothingText;
             int n = 20;
             char* dst = text;
@@ -505,9 +501,9 @@ extern "C" void UpdateControlChoiceLabel(void* pointer) {
             if (--n <= 0) { dst[-1] = 0; break; }
         }
     } else {
-        ControlInputFields input;
-        input.controller = 0;
-        input.flag = 0;
+        Binding input;
+        input.pad = 0;
+        input.latched = 0;
         BindInputByIndex(&input, self->selected);
         GetBindingText(self->label, 20, &input);
     }
@@ -515,22 +511,22 @@ extern "C" void UpdateControlChoiceLabel(void* pointer) {
 
 extern "C" void StepControlsChoice(ControlsChoiceFields* self, int direction){int count=GetControlCount(self)+1;int next=count+direction;++self->selected;self->selected=(self->selected+next)%count-1;UpdateControlChoiceLabel(self);}
 
-ControlsChoiceFields::ControlsChoiceFields(const ControlInputFields* value) {
+ControlsChoiceFields::ControlsChoiceFields(const Binding* value) {
     ControlsChoiceFields* self=this;
     self->selected = -1;
     int i = GetControlCount(self);
     while (i-- > 0) {
-        ControlInputFields candidate;
-        candidate.controller = 0;
-        candidate.flag = 0;
+        Binding candidate;
+        candidate.pad = 0;
+        candidate.latched = 0;
         BindInputByIndex(&candidate, i);
-        if (candidate.id == value->id && candidate.modifiers == value->modifiers) self->selected = i;
+        if (candidate.type == value->type && candidate.bits == value->bits) self->selected = i;
     }
     UpdateControlChoiceLabel(self);
 }
 
-extern "C" void GetControlChoiceBinding(ControlsChoiceFields* self, ControlInputFields* out) {
-    if (self->selected == -1) { out->id = 0; return; }
+extern "C" void GetControlChoiceBinding(ControlsChoiceFields* self, Binding* out) {
+    if (self->selected == -1) { out->type = 0; return; }
     BindInputByIndex(out, self->selected);
 }
 
