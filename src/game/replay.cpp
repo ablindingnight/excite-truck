@@ -40,11 +40,10 @@
 #include "game/joydir.h"
 #include "game/keycode.h"
 #include "game/dashhelper.h"
+#include "game/sound.h"
 
 extern "C" {
 
-void ClearSoundPrimaryOnly(void);
-void SetPrimaryOnlyFlag(void);
 void UpdateWorld(void);
 void DrawWorld(int a, int b);
 void FormatAndPrintText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);

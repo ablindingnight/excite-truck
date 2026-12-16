@@ -36,7 +36,6 @@ void ReleaseSpuSample(void* sample);
 f32 GetSpuSampleLength(void* sample);
 void* SpuAllocVoice(void* sample);
 const char* SpuGetSampleName(void* stream);
-void LogSoundGrabFailure(const char*);
 void FreeSpuVoice(void* voice);
 void PlaySpuVoice(void* voice);
 void PlaySpuVoiceLooped(void* voice);

@@ -31,6 +31,7 @@
 #include <math.h>
 #include "game/keycode.h"
 #include "game/dashhelper.h"
+#include "game/sound.h"
 
 // gameloop.cpp (C++ linkage in retail: GetGameModeName__Fv etc., found by linkcheck).
 
@@ -47,8 +48,6 @@ extern float gVolumeDashStartMusicVolume, gVolumeDashStartEffectsVolume,
 
 extern void PlayNextSound(void);
 extern void IncreaseVolumeDashValue(int);
-extern void ClearSoundPrimaryOnly(void);
-extern void SetPrimaryOnlyFlag(void);
 
 int CanSelectSdMusicVolume(void) {
     return HasMp3Tracks();

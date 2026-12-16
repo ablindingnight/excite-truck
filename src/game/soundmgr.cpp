@@ -21,7 +21,7 @@
 
 extern "C" {
 s32 GetSoundQuality(void);                   // sound quality
-const char* GetSoundClassName(int cls);        // sound class name
+        // sound class name
 }
 
 

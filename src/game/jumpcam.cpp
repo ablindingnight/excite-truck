@@ -34,8 +34,6 @@ extern "C" void fn_802C2C68(int a, int b);
 
 extern "C" {
 
-void SetPrimaryOnlyFlag(void);
-void ClearSoundPrimaryOnly(void);
 }
 
 struct JumpPt {

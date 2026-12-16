@@ -804,7 +804,6 @@ int HandleTrackMusicKey(int key) {
     return 1;
 }
 
-extern void SetPrimaryOnlyFlag(void);
 extern unsigned char gTrackMusicDefaultAll;
 extern unsigned char gTrackMusicRandomAll;
 }  // extern "C"
@@ -872,7 +871,6 @@ extern "C" void OpenTrackMusicMenu(void) {
 }
 extern "C" {
 
-extern void ClearSoundPrimaryOnly(void);
 void CloseTrackMusicMenu(void) {
     SetVolumeClamped(gTrackMusicVolumeHandle, 1.0f);
     ClearSoundPrimaryOnly();

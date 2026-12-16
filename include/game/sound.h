@@ -193,4 +193,20 @@ enum SoundClass {
     kSndClassCount = 9
 };
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void ClearSoundPrimaryOnly(void);
+void SetPrimaryOnlyFlag(void);
+void DestroyGameSound(GameSound* sound);
+const char* GetSoundClassName(int cls);
+int InitializeSoundManager(void);
+int IsSoundActive(void);
+void LogSoundGrabFailure(const char* name);
+void ReleaseSoundSamples(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

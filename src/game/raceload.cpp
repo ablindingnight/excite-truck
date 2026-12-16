@@ -23,6 +23,7 @@
 #include "game/configroot.h"
 #include "game/strcopy.h"
 #include "game/cartypes.h"
+#include "game/sound.h"
 
 extern "C" {
 void fn_801DCDA0(void);
@@ -30,7 +31,6 @@ void FreeTrackHeightfield(void);
 void LoadSoundSamples(const char* name);
 s32 SpuQueueLoadBank(const char* name);
 void UnloadAudioBankQueue(s32 p);
-void ReleaseSoundSamples(void);
 void RoadSoundRaceLoad(void);
 void LoadTrackMusic(RaceSetup* rs);
 }

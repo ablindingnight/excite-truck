@@ -12,6 +12,7 @@
 #include "game/amaster.h"
 #include "game/achieve.h"
 #include "game/dashhelper.h"
+#include "game/sound.h"
 
 // Address-only name kept private until the function has a proven role.
 extern "C" void fn_802D08C4(int unk);
@@ -88,8 +89,6 @@ void LoadCarTexture(void);
 void InitVolumeDash(void);
 void LoadTedashValues(void);
 void fn_80265D74(void);
-void ClearSoundPrimaryOnly(void);
-void SetPrimaryOnlyFlag(void);
 void ResetProf(void);
 u32 ProfGetMilliseconds(void);
 void fn_80265D78(void);

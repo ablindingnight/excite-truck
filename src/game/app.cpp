@@ -38,6 +38,7 @@
 #include "game/halfblack.h"
 #include "game/strcopy.h"
 #include "game/gamedb.h"
+#include "game/sound.h"
 
 void FlagsInit(void);
 void FlagsShutdown(void);
@@ -58,7 +59,6 @@ int PlayMovieFile(const char* movie);
 
 
 void LoadOptionsFile(void);
-int InitializeSoundManager(void);
 void InitializeUIDrawingContext(void);
 void InstallMemCardDialogs(void);
 void LoadEscapeSequenceData(void);
