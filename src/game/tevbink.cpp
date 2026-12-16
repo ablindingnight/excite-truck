@@ -5,6 +5,8 @@
 // The movie player opens any name as "video/<name>.bik"; the TEV setups also cover the glare pass.
 // Talks to: gx, kernel (DrawVideoFrame), file, movieinfo; the Bink library is in the unk_8011*.c units.
 #include "game/bink.h"
+
+struct Video;
 #include "game/tev.h"
 #include "game/movieinfo.h"
 #include <string.h>
@@ -42,11 +44,6 @@ void BinkSetMemory(void* (*malloc_callback)(u32), void (*free_callback)(void*));
 void BinkSetSoundSystem(void* fn, void* arg);
 struct StreamAllocator;
 void* BinkOpenAX(StreamAllocator *allocator);
-void FreeVideoMemory(void* video);
-int AllocateVideoFrames(void* video);
-void ClearNextVideoBusy(void* video);
-void FlushVideoLumaPlane(void* video);
-void DrawVideoFrame(void* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f32 alpha);
 }
 
 
@@ -508,8 +505,7 @@ struct BinkMovie {
     u8 loop;          // offset 0x48
     u8 pad49[3];
     s32 time;         // offset 0x4C
-    u8 tex[0x100];    // offset 0x50
-    u8 info[0xD8];    // offset 0x150
+    Video video;      // offset 0x50
 };
 
 SimpleHeap* gBinkHeap;
@@ -533,7 +529,7 @@ void FreeHeapBlock(void* p) { gBinkHeap->Free(p); }
 
 void CloseBinkMovie(BinkMovie* m) {
     if (m->bink) {
-        FreeVideoMemory(m->tex);
+        FreeVideoMemory(&m->video);
         BinkClose(m->bink);
         m->bink = 0;
     }
@@ -550,12 +546,12 @@ void LoadBinkMovie(BinkMovie* m) {
     m->bink = (u32*)BinkOpen(m->name, 0x100400);
     if (m->bink) {
         DebugPrint("bink: opened %s", m->name);
-        BinkGetFrameBuffersInfo(m->bink, m->info);
-        BinkGetFrameBuffersInfo(m->bink, m->info);
-        if (!AllocateVideoFrames(m->tex)) {
+        BinkGetFrameBuffersInfo(m->bink, &m->video.info);
+        BinkGetFrameBuffersInfo(m->bink, &m->video.info);
+        if (!AllocateVideoFrames(&m->video)) {
             GamePanic("bmovie: can't create bink texture set");
         }
-        BinkRegisterFrameBuffers(m->bink, m->info);
+        BinkRegisterFrameBuffers(m->bink, &m->video.info);
         m->time = GetMilliseconds();
     } else {
         DebugPrint("bink: can't open %s", m->name);
@@ -613,7 +609,7 @@ void UpdateBinkMovie(BinkMovie* r) {
         LoadBinkMovie(m);
     }
     if (m->bink) {
-        ClearNextVideoBusy(m->tex);
+        ClearNextVideoBusy(&m->video);
         BinkDoFrame(m->bink);
         int now = GetMilliseconds();
         if (now - m->time > 0x96) {
@@ -626,7 +622,7 @@ void UpdateBinkMovie(BinkMovie* r) {
             }
             m->time += 0x20;
         }
-        FlushVideoLumaPlane(m->tex);
+        FlushVideoLumaPlane(&m->video);
     }
 }
 
@@ -665,7 +661,7 @@ void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
     GXSetZMode((GXBool)0, (GXCompare)7, (GXBool)0);
     GXSetColorUpdate((GXBool)1);
     GXSetAlphaCompare((GXCompare)7, 0, (GXAlphaOp)1, (GXCompare)0, 0);
-    DrawVideoFrame(m->tex, m->bink[0], m->bink[1], x, y, sx, sy, 1.0f);
+    DrawVideoFrame(&m->video, m->bink[0], m->bink[1], x, y, sx, sy, 1.0f);
     SetGxTevAlpha(1.0f);
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevSwapMode((GXTevStageID)1, (GXTevSwapSel)0, (GXTevSwapSel)0);
