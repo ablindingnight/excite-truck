@@ -23,8 +23,8 @@ s32 GetCarStartSlot(int i);          // racer id
 int GetTotalLaps(void);           // total laps
 void UpdateQualifyInfo(int, int, f32);
 void* GetLeagueIndex(void);
-int FillArenaResults(void* results);
-int InitializeDeitySnapshot(void* snapshot);
+int FillArenaResults(RaceStandings* results);
+int InitializeDeitySnapshot(RaceStandings* snapshot);
 void LockArenaResults(void);
 void UnlockArenaResults(void);
 }

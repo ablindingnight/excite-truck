@@ -92,8 +92,7 @@ void* operator new(size_t size, const char* tag);
 #include "game/mathutil.h"
 
 // Respawn, CarPlace: game/respawn.h.
-#include "game/zoneresults.h"
-
+#include "game/raceresultentry.h"
 
 extern "C" {
 void DetachWheelFromCar(RaceCarRec* car, int wheel_index);
@@ -268,7 +267,7 @@ public:
     virtual int IsDone(void) const;
     virtual int GetOverlayFlags(int p);
     virtual void RespawnCarNearPlace(int car, int b);
-    virtual void FillResults(ZoneResults* r);
+    virtual void FillResults(RaceStandings* r);
     virtual void DrawEffects(void);
     virtual int GetStartPosition(Respawn* out, int idx, int c);
     virtual void DrawOverlay(int p) const;
@@ -900,15 +899,15 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
     }
 }
 
-inline void CrushMaster::FillResults(ZoneResults* r) {
-    ZoneResults::Entry* entry;
+inline void CrushMaster::FillResults(RaceStandings* r) {
+    RaceResultEntry* entry;
     int i;
-    r->nCars = nCars;
-    r->nHumans = 1;
-    r->done = IsDone();
-    r->bC = 0;
-    for (i = 0, entry = r->entries; i < r->nCars; entry++, i++) {
-        entry->b10 = IsPlayerCar(i) == 0;
+    r->count = nCars;
+    r->player_count = 1;
+    r->leader_done = IsDone();
+    r->unkC = 0;
+    for (i = 0, entry = r->entries; i < r->count; entry++, i++) {
+        entry->status = IsPlayerCar(i) == 0;
         entry->place = i;
         entry->score = cars[i].Score();
     }

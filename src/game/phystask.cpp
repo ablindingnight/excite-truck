@@ -207,7 +207,7 @@ void EndReplayPlayback(void);
 void ResumeAwards(void);
 s32 GetCameraMode(int a);
 void UpdateCameraTracking(void* car, int i);
-void FillDeityStatus(void* status);
+void FillDeityStatus(StatePacket* status);
 void FillArenaStatus(void* p);
 void SetPlayerLightning(void* race);
 void* CopySizedBuffer(void* dst, const void* src);

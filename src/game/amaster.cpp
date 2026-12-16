@@ -5,6 +5,7 @@
 // NullArenaMaster; the forwarders include HandleCarRespawn, ApplyDamageFactor and DrawArenaTimesPage.
 // Talks to: zone, betarace, ringchal, crushmaster, tutorial, deity, awards.
 #include "game/playerlook.h"
+#include "game/raceresultentry.h"
 #include "game/common.h"
 #include "game/driver.h"
 #include "game/log.h"
@@ -34,7 +35,7 @@ void CareerAdjustDamage(int car, PlayerLook* look);
 int AwardsCarCollision(int a, int b, int c);
 void TeleportCarToTrack(int car_index);
 void TeleportCarNearPlace(int car_index, int b);
-int InitializeDeitySnapshot(void* snapshot);
+int InitializeDeitySnapshot(RaceStandings* snapshot);
 CSubTaskMgr* CreateSubTaskManager(int a);
 }
 
@@ -51,7 +52,7 @@ public:
     virtual int IsCarActive(int car) const { return 1; }
     virtual int IsDone(void) const { return 0; }
     virtual void DrawOverlay(int p) const {}
-    virtual void FillResults(ZoneResults* r) {}
+    virtual void FillResults(RaceStandings* r) {}
     virtual void LockResults(void) {}
     virtual void UnlockResults(void) {}
     virtual int Collide(int a, int b) {
@@ -200,8 +201,8 @@ void ApplyDamageFactor(int car, PlayerLook* look) {
     CareerAdjustDamage(car, look);
 }
 
-int FillArenaResults(int results) {
-    gCurrentArenaMaster->FillResults((ZoneResults*)results);
+int FillArenaResults(RaceStandings* results) {
+    gCurrentArenaMaster->FillResults(results);
     return gCurrentArenaMaster->UsesDefaultResults() == 0;
 }
 
@@ -290,6 +291,6 @@ void GameMode::RespawnCar(int car) { TeleportCarToTrack(car); }
 
 void GameMode::RespawnCarNearPlace(int car_index, int place) { TeleportCarNearPlace(car_index, place); }
 
-void GameMode::FillDefaultResults(void* results) { InitializeDeitySnapshot(results); }
+void GameMode::FillDefaultResults(RaceStandings* results) { InitializeDeitySnapshot(results); }
 
 void* GameMode::CreateSubTaskMgr(void) { return CreateSubTaskManager(0); }

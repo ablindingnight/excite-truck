@@ -31,6 +31,8 @@
 #include "game/units.h"
 #include "game/startgrid.h"
 #include "game/cartypes.h"
+#include "game/raceresultentry.h"
+#include "game/statepacket.h"
 
 extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
@@ -1003,38 +1005,18 @@ extern "C" {
 
 void DeityEnterPostRace(void) {}
 
-struct DeitySnapCar {
-    s32 a0;
-    s32 place;
-    s32 a8;
-    s32 aC;
-    u8 b10;
-    u8 pad11[3];
-};
-
-struct DeitySnap {
-    s32 cars;     // offset 0x0
-    s32 players;  // offset 0x4
-    u8 pad8[4];
-    u8 bC;
-    u8 leaderDone;  // offset 0xD
-    u8 anyRacing;   // offset 0xE
-    u8 padF;
-    DeitySnapCar car[8];  // offset 0x10
-};
-
-int InitializeDeitySnapshot(DeitySnap* snapshot) {
-    memset(snapshot, 0, sizeof(DeitySnap));
-    snapshot->cars = gDeityCarCount;
-    snapshot->players = gDeityPlayerCount;
-    snapshot->bC = 0;
-    snapshot->leaderDone = gLeaderDone;
-    snapshot->anyRacing = gPlayerCarsFinished < gDeityPlayerCount;
+int InitializeDeitySnapshot(RaceStandings* snapshot) {
+    memset(snapshot, 0, sizeof(RaceStandings));
+    snapshot->count = gDeityCarCount;
+    snapshot->player_count = gDeityPlayerCount;
+    snapshot->unkC = 0;
+    snapshot->leader_done = gLeaderDone;
+    snapshot->aborted = gPlayerCarsFinished < gDeityPlayerCount;
     for (int i = 0; i < gDeityCarCount; i++) {
-        DeitySnapCar* snap_car = &snapshot->car[i];
+        RaceResultEntry* snap_car = &snapshot->entries[i];
         snap_car->place = gDeityProxyList[i].state.place;
-        snap_car->a8 = 0;
-        snap_car->b10 = 0;
+        snap_car->score = 0;
+        snap_car->status = 0;
     }
     return 1;
 }
@@ -1042,20 +1024,7 @@ int InitializeDeitySnapshot(DeitySnap* snapshot) {
 s32 GetLeaderLap(void);
 f32 GetTimeToGreenFlag(void);
 
-struct DeityStatus {
-    u8 pad0[0x39C];
-    s32 countdown;  // offset 0x39C
-    DState cars[8];  // offset 0x3A0
-    s32 leaderLap;  // offset 0x560
-    s32 first;      // offset 0x564
-    s32 laps;       // offset 0x568
-    f32 green;      // offset 0x56C
-    f32 left;       // offset 0x570
-    s32 a574;       // offset 0x574
-    s32 a578;       // offset 0x578
-};
-
-void FillDeityStatus(DeityStatus* status) {
+void FillDeityStatus(StatePacket* status) {
     memset(&status->leaderLap, 0, 0x1C);
     status->leaderLap = GetLeaderLap();
     status->first = GetCarIdByPlace(0);
@@ -1069,7 +1038,7 @@ void FillDeityStatus(DeityStatus* status) {
     status->left = GetTimeToGreenFlag();
     status->laps = gTotalLaps;
     for (int i = 0; i < gDeityCarCount; i++) {
-        status->cars[i] = *gDeityProxyList[i].State();
+        status->race_states[i] = *gDeityProxyList[i].State();
     }
     if (!GetRaceState()) {
         if (gGreenFlagTimeSet) {

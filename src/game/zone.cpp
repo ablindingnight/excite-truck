@@ -620,8 +620,7 @@ extern "C" int HasGreenFlagStarted(void);  // amaster.cpp: nonzero while the rac
 extern "C" Gate* FindGateBefore(ZoneLevel* level_data, f32 path_distance);
 extern "C" u32 GetZoneLevelColor(u32 i);
 
-
-#include "game/zoneresults.h"
+#include "game/raceresultentry.h"
 #include "game/ease.h"
 #include "game/tscale.h"
 
@@ -647,7 +646,7 @@ public:
     virtual void Update(void);
     virtual void Reset(void);
     virtual void DrawReplayOverlay(int view);
-    virtual void FillResults(ZoneResults* results);
+    virtual void FillResults(RaceStandings* results);
     virtual void LockResults(void);
     virtual void UnlockResults(void);
     virtual int GetOverlayFlags(int p);
@@ -2289,15 +2288,15 @@ inline void ZoneMaster::Reset(void) {
 
 inline void ZoneMaster::DrawReplayOverlay(int view) { DrawOverlay(view); }
 
-inline void ZoneMaster::FillResults(ZoneResults* results) {
+inline void ZoneMaster::FillResults(RaceStandings* results) {
     int i;
-    results->nCars = nCars;
-    results->nHumans = nHumans;
-    results->done = IsDone();
-    results->bC = 0;
+    results->count = nCars;
+    results->player_count = nHumans;
+    results->leader_done = IsDone();
+    results->unkC = 0;
     for (i = 0; i < nCars; i++) {
-        ZoneResults::Entry* entry = &results->entries[i];
-        entry->b10 = 0;
+        RaceResultEntry* entry = &results->entries[i];
+        entry->status = 0;
         entry->place = GetDeityCarByIndex(i)->State()->place;
         entry->score = cars[i].score;
     }

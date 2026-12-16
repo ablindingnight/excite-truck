@@ -114,17 +114,7 @@ static inline void SafeDelete(T*& p) {
 
 // Layout elements (see ovlayout.cpp).
 #include "game/artelem.h"
-
-struct ResultEntry {
-    u8 pad0[0x10];
-    s32 score;  // offset 0x10
-};
-
-struct RaceResults {
-    u8 pad0[0x8];
-    ResultEntry e[8];  // offset 0x8
-};
-
+#include "game/raceresultentry.h"
 
 // Race event listeners BetaMaster registers itself with.
 
@@ -989,7 +979,7 @@ public:
     virtual int DrawTimesPage(void) const;
     virtual int DrawIntro(int p);
     virtual f32 GetIntroTime(void);
-    virtual void FillResults(ZoneResults* results);
+    virtual void FillResults(RaceStandings* results);
     virtual int IsDone(void) const;
     virtual void* CreateDeityTaskMgr(void);
     virtual int UsesStuckTimer(void);
@@ -3483,8 +3473,7 @@ inline int BetaMaster::DrawIntro(int view) {
 
 inline f32 BetaMaster::GetIntroTime(void) { return GetNumPlayers() == 2 ? 5.0f : 9.0f; }
 
-inline void BetaMaster::FillResults(ZoneResults* results) {
-    RaceResults* res = (RaceResults*)results;
+inline void BetaMaster::FillResults(RaceStandings* results) {
     BetaCar* beta_car;
     int i;
     GameMode::FillDefaultResults(results);
@@ -3492,7 +3481,7 @@ inline void BetaMaster::FillResults(ZoneResults* results) {
     beta_car = cars;
     for (i = 0; i < gCarBodyCount; i++) {
         s32 t = beta_car->result.total;
-        res->e[i].score = t;
+        results->entries[i].score = t;
         DebugPrint("  car %d scored %d", i, t);
         beta_car++;
     }

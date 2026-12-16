@@ -316,7 +316,7 @@ public:
 
 }  // namespace
 
-#include "game/zoneresults.h"
+#include "game/raceresultentry.h"
 #include "game/tscale.h"
 #include "game/readbound.h"
 #include "game/racesetup.h"
@@ -331,7 +331,7 @@ public:
     virtual int IsCarActive(int car) const;
     virtual int DrawIntro(int view);
     virtual f32 GetIntroTime(void);
-    virtual void FillResults(ZoneResults* out_results);
+    virtual void FillResults(RaceStandings* out_results);
     virtual void LoadOverlays(void);
     virtual void UnloadOverlays(void);
     virtual void DrawOverlay(int p) const;
@@ -1130,18 +1130,18 @@ inline void ArenaTimer::Reset(void) { t = limit; }
 
 inline int RingChalMaster::IsCarActive(int car) const { return active; }
 
-inline void RingChalMaster::FillResults(ZoneResults* out_results) {
+inline void RingChalMaster::FillResults(RaceStandings* out_results) {
     int i;
-    out_results->nCars = players.count;
-    out_results->nHumans = GetPhysPlayerCount();
-    out_results->done = 1;
-    out_results->bE = 0;
+    out_results->count = players.count;
+    out_results->player_count = GetPhysPlayerCount();
+    out_results->leader_done = 1;
+    out_results->aborted = 0;
     for (i = 0; i < players.count; i++) {
-        out_results->entries[i].car = i;
-        out_results->entries[i].b10 = 0;
+        out_results->entries[i].driver = i;
+        out_results->entries[i].status = 0;
         out_results->entries[i].score = players.data[i]->score;
         out_results->entries[i].place = 1;
-        out_results->bC = 1;
+        out_results->unkC = 1;
     }
 }
 

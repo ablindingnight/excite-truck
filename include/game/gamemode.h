@@ -12,7 +12,7 @@
 struct RaceCarRec;
 class IDriver;
 struct PlayerLook;
-struct ZoneResults;
+struct RaceStandings;
 extern "C" int HasGreenFlagStarted(void);
 
 class GameUI {
@@ -61,7 +61,7 @@ public:
     virtual void RespawnCar(int car);
     virtual int GetRespawn(int car, Respawn* r, int c);
     virtual void AdjustDamage(int car, PlayerLook* look);
-    virtual void FillResults(ZoneResults* r);
+    virtual void FillResults(RaceStandings* r);
     virtual int vfBC(void);
     virtual void LockResults(void);
     virtual void UnlockResults(void);
@@ -123,7 +123,7 @@ public:
     virtual void RespawnCar(int car);
     virtual int GetRespawn(int car, Respawn* r, int c) { return 0; }
     virtual void AdjustDamage(int car, PlayerLook* look) {}
-    virtual void FillResults(ZoneResults* r) = 0;
+    virtual void FillResults(RaceStandings* r) = 0;
     virtual int vfBC(void) { return 0; }
     virtual void LockResults(void) {}
     virtual void UnlockResults(void) {}
@@ -146,7 +146,7 @@ public:
     virtual int vfF0(void) { return 0; }
     virtual void Load(void) {}
 
-    void FillDefaultResults(void* results);
+    void FillDefaultResults(RaceStandings* results);
     void* CreateSubTaskMgr(void);
 };
 

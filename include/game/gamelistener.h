@@ -5,17 +5,6 @@
 #include "game/common.h"
 #include "game/raceresultentry.h"
 
-// Final race standings; gameloop adds the driver IDs and final abort flag.
-struct RaceStandings {
-    s32 count;   // offset 0x0
-    s32 player_count;    // offset 0x4
-    s32 races;   // offset 0x8
-    u8 unkC;     // offset 0xC
-    u8 leader_done; // offset 0xD
-    u8 aborted;  // offset 0xE
-    RaceResultEntry entries[8];  // offset 0x10
-};
-
 class GameListener {
 public:
     virtual void Begin(void);              // 0x8
