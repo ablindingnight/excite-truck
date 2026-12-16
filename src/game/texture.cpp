@@ -62,109 +62,6 @@ void EndTextureRenderTarget(void* gx);
 void SetGroundTextureSlot(int i, GXTex* gx);
 }
 
-struct SimpleHeap;
-
-struct HeapBlock {
-    u32 magic;         // offset 0x0
-    s32 size;          // offset 0x4
-    HeapBlock* next;   // offset 0x8
-    SimpleHeap* owner; // offset 0xC
-};
-
-struct SimpleHeap {
-    SimpleHeap(void* mem, s32 heap_bytes, u32 alignment) {
-        used = 0;
-        align = alignment - 1;
-        HeapBlock* initial_block = (HeapBlock*)mem;
-        initial_block->magic = 0xABCFEED0;
-        initial_block->next = 0;
-        initial_block->size = heap_bytes - ((align + 0x10) & ~align);
-        initial_block->owner = this;
-        free = initial_block;
-        strict = 1;
-    }
-    ~SimpleHeap(void) {
-        if (used) {
-            Dump("~SimpleHeap");
-            GamePanic("SimpleHeap Destroyed with pending allocations");
-        }
-    }
-    void* Alloc(s32 n);
-    static void ReportAllocationFailure(s32 size) {
-        GamePanic("SimpleHeap: out of memory for %d byte allocation.", size);
-    }
-    void Dump(const char* who) {
-        DebugPrint("SimpleHeap dump: %s", who);
-        DebugPrint("Allocated:");
-        u32 total = 0;
-        for (HeapBlock* b = used; b; b = b->next) {
-            DebugPrint("\tuser ptr %8.8p: %d", b + 1, b->size);
-            total += b->size;
-        }
-        DebugPrint("\t%dK total", total >> 10);
-        u32 total2 = 0;
-        DebugPrint("Free:");
-        for (HeapBlock* b = free; b; b = b->next) {
-            DebugPrint("\tuser ptr %8.8p: %d", b + 1, b->size);
-            total2 += b->size;
-        }
-        DebugPrint("\t%dK total", total2 >> 10);
-    }
-    void UnlinkUsedBlock(HeapBlock* block) {
-        HeapBlock* used_block;
-        for (HeapBlock** used_link = &used; (used_block = *used_link) != 0; used_link = &used_block->next) {
-            if (used_block == block) {
-                *used_link = block->next;
-                break;
-            }
-        }
-    }
-    HeapBlock** ReleaseBlock(void* allocation) {
-        HeapBlock* block = (HeapBlock*)((u8*)allocation - (align + 1));
-        UnlinkUsedBlock(block);
-        block->next = free;
-        free = block;
-        return &free;
-    }
-    void CoalesceFreeBlocks(HeapBlock**& block_link) {
-        int merged;
-        do {
-            merged = 0;
-            HeapBlock* block;
-            HeapBlock* other_block;
-            for (HeapBlock** free_link = &free; (other_block = *free_link) != 0; free_link = &other_block->next) {
-                block = *block_link;
-                int adjacent = 1;
-                if ((1 + ((u8*)block + align) + block->size) != (u8*)other_block &&
-                    (1 + ((u8*)other_block + align) + other_block->size) != (u8*)block) {
-                    adjacent = 0;
-                }
-                if (adjacent) {
-                    HeapBlock** first = block_link;
-                    if ((1 + ((u8*)other_block + align) + other_block->size) == (u8*)block) {
-                        first = free_link;
-                        free_link = block_link;
-                    }
-                    (*first)->size += (*free_link)->size + ((align + 0x10) & ~align);
-                    *free_link = (*free_link)->next;
-                    block_link = first;
-                    merged = 1;
-                    break;
-                }
-            }
-        } while (merged);
-    }
-    void Free(void* allocation) {
-        HeapBlock** block_link = ReleaseBlock(allocation);
-        CoalesceFreeBlocks(block_link);
-    }
-
-    u8 strict;         // offset 0x0
-    s32 align;         // offset 0x4
-    HeapBlock* free;   // offset 0x8
-    HeapBlock* used;   // offset 0xC
-};
-
 namespace {
 
 // A streaming load of one mip0 (0x18).
@@ -262,11 +159,6 @@ void MoveMipLoad(MipLoad** to, MipLoad** from, MipLoad* load);
 void UnlinkMipLoadNode(MipLoad** list, MipLoad* load);
 void MoveMipDiscard(MipDiscard** to, MipDiscard** from, MipDiscard* discard);
 void UnlinkMipDiscardNode(MipDiscard** list, MipDiscard* discard);
-void ForgetMipLoadInDiscards(TexCache* cache, MipLoad* load);
-void LoadTextureMipmap(TexCache* cache, MipLoad* load);
-void LoadTextureResource(TexCache* cache, MipLoad* load, s32 id);
-static int QueueTextureMipDiscard(TexCache* cache, s32 id, s32 frame, MipLoad* load);
-SimpleHeap* GetTexCacheHeap(TexCache* cache);
 
 // Stripped from the DOL; only their strings remain.
 int TexBitsPerTexel(int fmt) {
@@ -810,7 +702,7 @@ inline TexCache::TexCache(void) {
     UseMem2ForNextAlloc();
     mip.mem = new ("mip0-memory") u8[0x177000];
     mip.heap = new ("mip0-allocator") SimpleHeap(mip.mem, 0x177000, 0x80);
-    mip.heap->strict = 0;
+    mip.heap->active = 0;
     heapRef = &mip;
     loadPool = new ("mip0-ic[]") MipLoad[2];
     freeLoads = loadPool;
@@ -973,65 +865,7 @@ void UnlinkMipDiscardNode(MipDiscard** list, MipDiscard* discard) {
     }
 }
 
-// Starts loading the best candidate mip0, evicting resident ones that score worse if needed.
-// Slot a scores lower than b (so a can be evicted for b).
-static inline int ScoreLess(const MipSlot* a, const MipSlot* b) { return a->score < b->score; }
-
-void StartBestMipLoad(TexCache* cache) {
-    if (cache->best && cache->freeLoads) {
-        MipSlot* slot;
-        MipSlot** resident_link;
-        for (resident_link = &cache->resident; (slot = *resident_link) != 0; resident_link = &slot->next) {
-            if (ScoreLess(slot, cache->best)) {
-                cache->cut = slot;
-                *resident_link = 0;
-                break;
-            }
-        }
-        s32 id = cache->best->tex;
-        int started = 0;
-        MipSlot* victim = cache->resident;
-        TexListEntry* t;
-        MipLoad* load = cache->freeLoads;
-        if (load) {
-            if (HasFreeTextureSlot()) {
-                t = &gTextureList[id];
-                load->wait = 0;
-                for (;;) {
-                    load->mem = GetTexCacheHeap(cache)->Alloc(t->mip0Bytes);
-                    if (load->mem || !victim) {
-                        break;
-                    }
-                    if (!QueueTextureMipDiscard(cache, victim->tex, victim->frame + 2, load)) {
-                        break;
-                    }
-                    victim->state = 0;
-                    victim = victim->next;
-                    load->wait++;
-                }
-                if (load->mem) {
-                    LoadTextureResource(cache, load, id);
-                    if (load->wait == 0) {
-                        LoadTextureMipmap(cache, load);
-                    }
-                    started = 1;
-                } else {
-                    ForgetMipLoadInDiscards(cache, load);
-                    load->wait = 0;
-                }
-            } else if (victim && gTextureList[victim->tex].mip0Mem) {
-                if (QueueTextureMipDiscard(cache, victim->tex, victim->frame + 2, 0)) {
-                    victim->state = 0;
-                }
-            }
-        }
-        if (started) {
-            cache->best->state = 1;
-        }
-    }
-}
-
-void ForgetMipLoadInDiscards(TexCache* cache, MipLoad* load) {
+static inline void ForgetMipLoadInDiscards(TexCache* cache, MipLoad* load) {
     for (MipDiscard* discard = cache->discards; discard; discard = discard->next) {
         if (discard->load == load) {
             discard->load = 0;
@@ -1039,13 +873,13 @@ void ForgetMipLoadInDiscards(TexCache* cache, MipLoad* load) {
     }
 }
 
-void LoadTextureMipmap(TexCache* cache, MipLoad* load) {
+static inline void LoadTextureMipmap(TexCache* cache, MipLoad* load) {
     load->wait = -1;
     load->res->Load((u8*)load->mem, gTextureList[load->tex].mip0Bytes, 0);
     LogTextureEvent(gTextureList[load->tex].name, "LOADING");
 }
 
-void LoadTextureResource(TexCache* cache, MipLoad* load, s32 id) {
+static inline void LoadTextureResource(TexCache* cache, MipLoad* load, s32 id) {
     char buf[32];
     u32 ver;
     load->res = ResourceGetStream(StripExtensionAndAddTm0(buf, 32, gTextureList[id].name), 'TEX ', &ver);
@@ -1087,6 +921,67 @@ static inline int QueueTextureMipDiscard(TexCache* cache, s32 id, s32 frame, Mip
     return ok;
 }
 
+// Slot a scores lower than b (so a can be evicted for b).
+static inline int ScoreLess(const MipSlot* a, const MipSlot* b) { return a->score < b->score; }
+
+// Starts loading the mip0 of texture id, evicting resident ones from victim on if the heap is full. Returns whether
+// it started. The name is a guess, the function is not: the compiler keeps every call inside an inline of this depth
+// and writes the called inlines out after StartBestMipLoad in the reverse order of their use, as retail has them.
+static inline int StartMipLoad(TexCache* cache, s32 id, MipSlot* victim) {
+    int started = 0;
+    MipLoad* load = cache->freeLoads;
+    if (load) {
+        if (HasFreeTextureSlot()) {
+            TexListEntry* t = &gTextureList[id];
+            load->wait = 0;
+            for (;;) {
+                load->mem = cache->Heap()->Alloc(t->mip0Bytes);
+                if (load->mem || !victim) {
+                    break;
+                }
+                if (!QueueTextureMipDiscard(cache, victim->tex, victim->frame + 2, load)) {
+                    break;
+                }
+                victim->state = 0;
+                victim = victim->next;
+                load->wait++;
+            }
+            if (load->mem) {
+                LoadTextureResource(cache, load, id);
+                if (load->wait == 0) {
+                    LoadTextureMipmap(cache, load);
+                }
+                started = 1;
+            } else {
+                ForgetMipLoadInDiscards(cache, load);
+                load->wait = 0;
+            }
+        } else if (victim && gTextureList[victim->tex].mip0Mem) {
+            if (QueueTextureMipDiscard(cache, victim->tex, victim->frame + 2, 0)) {
+                victim->state = 0;
+            }
+        }
+    }
+    return started;
+}
+
+// Starts loading the best candidate mip0, evicting resident ones that score worse if needed.
+void StartBestMipLoad(TexCache* cache) {
+    if (cache->best && cache->freeLoads) {
+        MipSlot* slot;
+        MipSlot** resident_link;
+        for (resident_link = &cache->resident; (slot = *resident_link) != 0; resident_link = &slot->next) {
+            if (ScoreLess(slot, cache->best)) {
+                cache->cut = slot;
+                *resident_link = 0;
+                break;
+            }
+        }
+        if (StartMipLoad(cache, cache->best->tex, cache->resident)) {
+            cache->best->state = 1;
+        }
+    }
+}
 
 void TexCacheInflate(s32 kilobytes) { DebugPrint("texcache: won't inflate cache to %dK", kilobytes); }
 
@@ -1097,63 +992,7 @@ void TexZHint(s32 id) {
 
 }  // extern "C"
 
-inline void* SimpleHeap::Alloc(s32 size) {
-    s32 mask;
-    s32 bestSize;
-    HeapBlock** l;
-    s32 spacing;
-    spacing = align;
-    mask = ~spacing;
-    s32 n = (size + spacing) & mask;
-    void* res;
-    HeapBlock* split;
-    HeapBlock** best;
-    HeapBlock* s;
-    s32 rest;
-    res = 0;
-    best = 0;
-    bestSize = 0x7FFFFFFF;
-    for (l = &free; *l; l = &(*l)->next) {
-        HeapBlock* b = *l;
-        if (b->size >= n && bestSize > b->size) {
-            best = l;
-            bestSize = b->size;
-        }
-    }
-    if (best) {
-        HeapBlock* b = *best;
-        split = 0;
-        HeapBlock* next = b->next;
-        rest = b->size - n;
-        s32 hdr = mask & (spacing + 0x10);
-        if (rest > hdr + 0x20) {
-            s = (HeapBlock*)((u8*)b + spacing + (n + 1));
-            s->magic = 0xABCFEED0;
-            s->next = 0;
-            s->size = rest - ((align + 0x10) & ~align);
-            s->owner = this;
-            b->size = n;
-            split = s;
-        }
-        if (split) {
-            split->next = next;
-            *best = split;
-        } else {
-            *best = next;
-        }
-        b->next = used;
-        used = b;
-        res = (u8*)b + align + 1;
-    }
-    if (!res && strict) {
-        ReportAllocationFailure(n);
-    }
-    return res;
-}
-
 extern "C" {
-
-SimpleHeap* GetTexCacheHeap(TexCache* cache) { return cache->heapRef->heap; }
 
 void ProcessTextureLoadCompletion(TexCache* cache) {
     for (;;) {
