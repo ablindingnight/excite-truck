@@ -947,21 +947,8 @@ struct CbSolCx {
 };
 
 #include "game/surftype.h"
-
-class CbFlagsV {
-public:
-    virtual ~CbFlagsV(void);  // 0x08 (the car's Controller (0x270C, Hybrid/IDriver): slot 0 is its destructor)
-    virtual void v0C(void);
-    virtual void v10(void);
-    virtual u32 Flags(void);  // 0x14
-};
-
-class CbStepV {
-public:
-    virtual void v08(void);
-    virtual void Step(void);  // 0xC
-};
-
+#include "game/springcar.h"
+#include "game/idriver.h"
 
 // Game-side view accepting ValVec4 and returning RVec4; GVec4 accepts and returns MVec4.
 // The xyz input still goes through CbV3R and the weight through FloatVal. These conversion boundaries
@@ -1968,7 +1955,6 @@ void StepCarBodies(void) {
         int grounded;
         f32 airK;
         f32 hold;
-        u8 player;
         f32 slide;
         int surf;
         f32 s6;
@@ -2084,7 +2070,7 @@ void StepCarBodies(void) {
             x->toe_offsets = RVec4(s1[0], s1[1], s1[2], s1[3]);
             x->camber_angles = RVec4(s0[0], s0[1], s0[2], s0[3]);
         }
-        player = U32(car, 0x10) == 'PCAR' && ((*(CbFlagsV**)((u8*)car + 0x270C))->Flags() & 0x20);
+        bool player = car->type == 'PCAR' && (((SpringCar*)car)->ctl->Flags() & 0x20);
         ValMatrix fr;
         fr.pos.Set(m->pos.x, m->pos.y, m->pos.z);
         fr.rot.x.Set(m->rot[0].x, m->rot[0].y, m->rot[0].z);
@@ -2271,7 +2257,7 @@ void StepCarBodies(void) {
         } else if (off) {
             vmax = vmax * gOffroadSpeedFactor;
         }
-        if (car->speed > vmax && brake > 0.5f && U32(car, 0x10) == 'PCAR') {
+        if (car->speed > vmax && brake > 0.5f && car->type == 'PCAR') {
             out = 1.0f - 0.225f * (car->speed - vmax);
             if (0.0f > out) {
                 out = 0.0f;
@@ -2322,7 +2308,7 @@ void StepCarBodies(void) {
         c->wheel_brake_inputs = RVec4(MaxF(0.0f, bk2), MaxF(0.0f, bk2), MaxF(0.0f, hb),
                              MaxF(0.0f, hb));
         UpdateHingedParts(car);
-        ((CbStepV*)((u8*&)car->src))->Step();
+        car->src->Update();
         car->PostStep();
     }
     fn_801BF1B4();
@@ -2663,40 +2649,6 @@ void ClearCarStuck(CarBody* car) {
     car->stuckTime = 0.0f;
 }
 
-// A collision shape of the body (slots at 0x14, count at 0x24).
-class CbShape {
-public:
-    virtual ~CbShape(void);  // 0x08 (a CollShape: slot 0 is __dt__9CollShape)
-    virtual void v0C(void);
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual void v28(void);
-    virtual void v2C(void);
-    virtual void v30(void);
-    virtual void v34(void);
-    virtual void v38(void);
-    virtual void v3C(void);
-    virtual void v40(void);
-    virtual void v44(void);
-    virtual void Reset(void);  // 0x48
-};
-
-struct CbShapeList {
-    u8 pad[0x14];
-    CbShape* shapes[4];  // offset 0x14
-};
-
-static inline CbShape* ShapeAt(CarBody* car, int shape_index) {
-    if (shape_index >= 0 && shape_index < car->nAdded) {
-        return ((CbShapeList*)car)->shapes[shape_index];
-    }
-    return 0;
-}
-
 // A 3x4 frame: rotation rows, then the position.
 
 
@@ -2760,7 +2712,7 @@ void CarBody::SetState(const CarPlace* state) {
     ResetMassListCar(index, &frame, speed);
     ResetCarLineFollowers(index, 0, state->line_start_point);
     for (int i = 0; i < nAdded; i++) {
-        ShapeAt(this, i)->Reset();
+        Shape(i)->vf48();
     }
     for (int w = 0; w < 4; w++) {
         wheels[w].load = 0.0f;
@@ -3159,23 +3111,27 @@ void SetCarThrottle(CarBody* car, f32 throttle);
 void SetCarBrake(CarBody* car, f32 brake);
 f32 GroundUpdateHeightHint(s16* surface, f32 x, f32 z);
 
+}  // extern "C"
+
 // CarBody::ApplyPackets: applies a state packet interpolated between `cur` and `prev` (t = 0 is cur): the rigid body
 // part, engine speed, steering, pedals, gear and the four wheels (suspension, spin with 2 pi wrap, slip, skid,
 // flags), then the ground lookup at prev's position. Both sizes read are 0x44 bytes.
-void ApplyPackets__7CarBodyFPC7RPacketPC7RPacketfPlPl(CarBody* car, const CbPacket* cur, const CbPacket* prev, f32 t, s32* cur_size, s32* prev_size) {
+void CarBody::ApplyPackets(const RPacket* cur_, const RPacket* prev_, f32 t, s32* cur_size, s32* prev_size) {
+    const CbPacket* cur = (const CbPacket*)cur_;
+    const CbPacket* prev = (const CbPacket*)prev_;
     int teleport = (prev->flags >> 9) & 1;
     if (teleport) {
-        car->RigidBody::ApplyPackets((const RPacket*)cur, (const RPacket*)cur, t, cur_size, prev_size);
+        RigidBody::ApplyPackets(cur_, cur_, t, cur_size, prev_size);
     } else {
-        car->RigidBody::ApplyPackets((const RPacket*)cur, (const RPacket*)prev, t, cur_size, prev_size);
+        RigidBody::ApplyPackets(cur_, prev_, t, cur_size, prev_size);
     }
-    car->speed = car->driven_wheel_speed = car->forwardSpeed = PSVECMag(&car->vel);
+    speed = driven_wheel_speed = forwardSpeed = PSVECMag(&vel);
     f32 v0 = PkUnpack(prev->rpm, 65535.0f, -2000.0f, 12000.0f);
     f32 v1 = PkUnpack(cur->rpm, 65535.0f, -2000.0f, 12000.0f);
-    car->engineRpm = Lerp(v1, v0, t);
+    engineRpm = Lerp(v1, v0, t);
     v0 = PkUnpack(prev->steer, 255.0f, -1.2f, 1.2f);
     v1 = PkUnpack(cur->steer, 255.0f, -1.2f, 1.2f);
-    car->steerInput = car->steerAmount = Lerp(v1, v0, t);
+    steerInput = steerAmount = Lerp(v1, v0, t);
     if (cur->boost) {
         f32 boost;
         if (teleport) {
@@ -3186,21 +3142,21 @@ void ApplyPackets__7CarBodyFPC7RPacketPC7RPacketfPlPl(CarBody* car, const CbPack
             boost = Lerp(v1, v0, t);
         }
     }
-    f32 steer = car->steerAmount * car->wheel_lock;
-    car->wheels[2].steer = 0.0f;
-    car->wheels[3].steer = 0.0f;
-    car->drive_brake = 1.0f;
-    car->wheels[1].steer = car->wheels[0].steer = steer;
-    car->clutch_engagement = 1.0f;
+    f32 steer = steerAmount * wheel_lock;
+    wheels[2].steer = 0.0f;
+    wheels[3].steer = 0.0f;
+    drive_brake = 1.0f;
+    wheels[1].steer = wheels[0].steer = steer;
+    clutch_engagement = 1.0f;
     v0 = PkUnpack(prev->throttle, 255.0f, 0.0f, 1.0f);
     v1 = PkUnpack(cur->throttle, 255.0f, 0.0f, 1.0f);
-    SetCarThrottle(car, Lerp(v1, v0, t));
+    SetCarThrottle(this, Lerp(v1, v0, t));
     v0 = PkUnpack(prev->brake, 255.0f, 0.0f, 1.0f);
     v1 = PkUnpack(cur->brake, 255.0f, 0.0f, 1.0f);
-    SetCarBrake(car, Lerp(v1, v0, t));
-    car->packet_flags = cur->flags | prev->flags;
-    car->boostHeld = (cur->flags >> 8) & 1;
-    CbWheel* w = car->wheels;
+    SetCarBrake(this, Lerp(v1, v0, t));
+    packet_flags = cur->flags | prev->flags;
+    boostHeld = (cur->flags >> 8) & 1;
+    CbWheel* w = wheels;
     const u8* cur_wheel = cur->wheel[0];
     const u8* prev_wheel = prev->wheel[0];
     for (int i = 0; i < 4; i++) {
@@ -3233,20 +3189,17 @@ void ApplyPackets__7CarBodyFPC7RPacketPC7RPacketfPlPl(CarBody* car, const CbPack
         cur_wheel += 5;
         prev_wheel += 5;
     }
-    CarGear* rec = &gCarGears[car->index];
+    CarGear* rec = &gCarGears[index];
     rec->gear = cur->gear;
     rec->request = cur->gear;
-    car->ilpos = cur->ilpos;
+    ilpos = cur->ilpos;
     *prev_size = 0x44;
     *cur_size = 0x44;
     f32 x, z;
     PkCopy(&x, prev->x, 4);
     PkCopy(&z, prev->z, 4);
-    GroundUpdateHeightHint((s16*)&car->hint, x, z);
+    GroundUpdateHeightHint((s16*)&hint, x, z);
 }
-
-}  // extern "C"
-
 
 // Quantises x from [lo, hi] to 0..range (rounded).
 static inline int Pack(f32 x, f32 lo, f32 hi, f32 range) {
