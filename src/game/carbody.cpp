@@ -6,6 +6,7 @@
 // mass lists and the rigid-body integrator, then applies drag, boost and air control; the player's truck
 // (type tag PCAR) gets its own steering response and speed limiting.
 // Talks to: rigid, masslist, unk_801BD620 (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
+#include "game/difficulty.h"
 #include "game/cmdline.h"
 #include "game/carstate.h"
 #include "game/mem.h"
@@ -303,7 +304,7 @@ f32 GetDriveBoostScale(void) { return driveTune.v[3]; }
 
   // cmdline.cpp (C++ linkage; this part of the file sits in an extern "C" block)
 extern "C" {
-int GetDifficultyTuningBool(const char* name);                                       // debug switch
+                                       // debug switch
 }
 
 // Resets the car body tunables (when asked) and registers them with the debug tuner.
@@ -411,7 +412,6 @@ u8* CreateEngineSound(CarBody* p);
 u8* CreateTireSound(CarBody* p);
 u8* CreateCarSound(CarBody* p);
 void NotifyCarInit(s32 car);
-int GetDifficultyTuningBool(const char* name);
 void BuildCarBodyCollision(CarBody* car, CarDesc* desc);
 }  // extern "C"
 struct BodyDesc;

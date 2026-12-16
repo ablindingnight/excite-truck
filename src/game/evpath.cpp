@@ -3,6 +3,7 @@
 // bracket/contest selection lists and the animation wait list ("add_anim_to_wait_for"). Names are
 // guesses apart from the strings.
 // Talks to: eventpath, unlocks, recscreen, uiobjs, locale, difficulty.
+#include "game/difficulty.h"
 #include "game/mem.h"
 #include "game/uiobjs.h"
 #include "game/common.h"
@@ -909,7 +910,6 @@ public:
 // A set of named textures, one of which is drawn at a time (gart.cpp).
 #include "game/dynotex.h"
 
-extern "C" int GetDifficultyBool(const char* key, int level, int event);
 
 
 

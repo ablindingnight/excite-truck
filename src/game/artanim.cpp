@@ -126,7 +126,6 @@ struct ArtList : DynamicSimpleArray<ArtAnimEntry> {
 extern "C" {
 void PrintfGTextXform(GTextFont* font, f32 x, f32 y, f32 z, u32 color, u32 justify, const ValMatrix* xform, f32 scale, f32 xs,
                       const char* fmt, ...);
-void DrawUITextF(int x, int y, u32 color, const char* fmt, ...);
 }
 
 

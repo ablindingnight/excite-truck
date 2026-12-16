@@ -6,6 +6,7 @@
 // effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
+#include "game/difficulty.h"
 #include "game/tunedash.h"
 #include "game/mem.h"
 #include "game/vidsetup.h"
@@ -127,7 +128,6 @@ void QueueNextCameraTarget(int view);
 int GetCamPlayerCount(void);
 void ResetCameraProjection(void);
 void ClearEventHandlers(void);
-void InitializeDifficulty(void);
 void LoadEnvironmentMaps(int a);
 void InitWheelMods(void);
 void InitializeCarManager(void);
@@ -187,7 +187,6 @@ void ShutdownEfxSystems(void);
 void OnWorldTeardown(RaceSetup* s);
 void EndRacingLines(void);
 void ShutdownPhysics(void);
-void FreeDifficulty(void);
 void EventEndWorld(void);
 void CamProjectionEnd(void);
 void EndHeightDeforms(void);

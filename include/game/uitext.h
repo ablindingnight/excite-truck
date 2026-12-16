@@ -12,6 +12,11 @@ void DrawUIRect(int x0, int y0, int x1, int y1, u32 color);
 void EndUITextDraw(void);
 void DrawUIText(int x, int y, const char* text, u32 color);
 
+void DrawUITextF(int x, int y, u32 color, const char* fmt, ...);
+void FreeUIText(void);
+int GetUITextHeight(void);
+void LoadUiFont(void);
+
 #ifdef __cplusplus
 }
 #endif

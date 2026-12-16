@@ -6,6 +6,7 @@
 // draws it. The 25-entry screen-mode table (gGameModeTable, SetGameMode) is unrelated to the GameMode
 // race-rules class.
 // Talks to: world, physics, overlay, escape, awards, cammgr, voldash, tedash and the other debug dashes.
+#include "game/uitext.h"
 #include "game/tunedash.h"
 #include "game/interlude.h"
 #include <string.h>
@@ -73,7 +74,6 @@ int IsTerrainEditMode(void);
 void BeginWorld(RaceSetup* rs);
 void SetWorldCallback(void (*fn)(void), const char* name);
 void ClearWorldCallback(void (*fn)(void));
-void LoadUiFont(void);
 void StartAwardRecordAnimation(void);
 void LoadTutorialAssets(void);
 void LoadCarTexture(void);
@@ -92,7 +92,6 @@ void FreeVolumeDash(void);
 void ForgetSplitScreenCarTexture(void);
 void UnloadTutorialAssets(void);
 void ClearAwardDisplay(void);
-void FreeUIText(void);
 void EndWorld(RaceSetup* rs);
 void StartPostRacePhysics(int unk);
 void FinalizeRaceResults(void);

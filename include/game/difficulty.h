@@ -13,6 +13,11 @@ f32 GetDifficultyFloat(const char* key);
 int GetDifficultyLevelIndex(const char* name);
 const char*GetDifficultyString(const char* key, int level, int event);
 
+void FreeDifficulty(void);
+int GetDifficultyBool(const char* key, int level, int event);
+int GetDifficultyTuningBool(const char* key);
+void InitializeDifficulty(void);
+
 #ifdef __cplusplus
 }
 #endif

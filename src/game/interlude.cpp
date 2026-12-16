@@ -230,7 +230,6 @@ void PlaceCarOnGround(void* placement, void* pos, const f32* dir);
 void PlaceCarOnLine(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);
 void StopInterludeSong(void);
 void fn_8020C8FC(void);
-int GetUITextHeight(void);
 int FileCreate(const char* name);
 }
 

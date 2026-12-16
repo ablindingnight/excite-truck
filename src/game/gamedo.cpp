@@ -3,6 +3,7 @@
 // SetupGameDo, RunSinglePlayerEvent and ReturnFromRace: the loading screen, RaceSetup, the driver and
 // vehicle map, PreloadRace, RunRace and unload. Also mirror mode ("Enabling Mirror Mode!!").
 // Talks to: raceload, gameloop, davmap, eve, driver, ident, eventpath.
+#include "game/difficulty.h"
 #include "game/gameloop.h"
 #include "game/multievt.h"
 #include <stdlib.h>
@@ -61,7 +62,6 @@ public:
 
 
 extern "C" {
-int GetDifficultyBool(const char* key, int track, int eve);
 void StartGxBlink(int x, int y, int w, int h);
 void ShowKioskLoadScreen(int track, int eve, int difficulty);
 void UIEnd(void);
