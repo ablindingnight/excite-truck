@@ -1,3 +1,4 @@
+#include "game/musicplr.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/mixer.h"

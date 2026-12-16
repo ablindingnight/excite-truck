@@ -24,7 +24,7 @@ void InitTrackMusic(void);
 void ShutdownTrackMusic(void);
 void ResetTrackMusic(void);
 u8 HasTrackMusic(void);
-void UpdateTrackMusic(int muted);
+
 }  // extern "C"
 extern "C" {
 int IsArenaDone(void);   // race over

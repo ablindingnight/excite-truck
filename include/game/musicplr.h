@@ -24,4 +24,8 @@ void UpdateMusicTrackIndex(int song);
 }
 #endif
 
+extern "C" void SetPauseState(u8 paused);
+
+extern "C" void UpdateTrackMusic(unsigned char muted);
+
 #endif
