@@ -153,7 +153,6 @@ static inline s32 LoadTex(const char* name) { return *name ? LoadTextureWithLoad
 
 // FillA/FillB are (non-static) inlines defined before Grid: retail's weak strings come out in reverse creation
 // order, FillA ("size", "rot"), FillB ("size"), then Grid's ctor ("tmp"), each function its own "size" (G9).
-extern "C" {
 inline void Shadow::SetMatrix(const V2* side, const V2* along, const V2* origin) {
     f32 ax = origin->x;
     f32 ay = origin->y;
@@ -181,6 +180,7 @@ inline void Shadow::SetFrame(const V2* side, const V2* along, const V2* origin) 
     hi.y = MaxF(origin->y, MaxF(origin->y + side->y, MaxF(origin->y + along->y, along->y + (origin->y + side->y))));
 }
 
+extern "C" {
 inline void RotateV2By90(V2* v) {
     f32 x = v->x;
     v->x = v->y;
