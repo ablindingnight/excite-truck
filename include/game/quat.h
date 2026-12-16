@@ -89,15 +89,12 @@ static inline void LerpQ(Q* q, const Q* a, const Q* b, f32 f) {
     q->w=a->w*g+b->w*f;
 }
 
-// The sum of the diagonal (name unproven). This helper and its constness preserve MWCC code generation;
-// they do not require a PC compiler to reload the diagonal.
-static inline f32 MatrixTrace(const f32 (*m)[3]) { return m[0][0] + m[1][1] + m[2][2]; }
 
 // The rotation of a matrix as a quaternion; the largest diagonal picks the axis when the trace is not positive
 // (names unproven).
 template <class Q> static inline void MtxToQuat(const Mat3& r, Q* q) {
     f32 (*m)[3] = (f32(*)[3])&r;
-    f32 tr = MatrixTrace(m);
+    f32 tr = r.Trace();
     if (tr > 0.0f) {
         f32 s = sqrt(tr + 1.0f);
         q->w = 0.5f * s;

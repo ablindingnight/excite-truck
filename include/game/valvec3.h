@@ -63,6 +63,10 @@ double sin(double x);
 // Reconstructed 3x3 matrix, stored here as rows x, y and z. Row-pointer access preserves the CodeWarrior output;
 // it does not prove the original storage declaration or access spelling. Names unproven.
 struct Mat3 {
+    float Trace(void) const {
+        const Vec* m = &x;
+        return m[0].x + m[1].y + m[2].z;
+    }
     void SetRotX(float a) {
         Vec* m = &x;
         float c = cos(a);
