@@ -135,9 +135,9 @@ inline void SkagPoint::Place(const f32* pt, f32 size, f32 mid) {
     f32 dx = pt[0] - size * mid;
     f32 dy = pt[1] - size * mid;
     u16 q = 0;
-    int a = dx + dy > 0.0f;  // int flags (form unproven): bool gives retail's code but another value kind
+    bool a = dx + dy > 0.0f;
     f32 ndx = -dx;  /* named local (form unproven): one more low-numbered value keeps size * mid out of f31 */
-    int b = ndx + dy > 0.0f;
+    bool b = ndx + dy > 0.0f;
     if (a) {
         q |= 1;
     }
