@@ -53,7 +53,6 @@ struct PopupDef {
 
 extern "C" {
 void DrawBetaPopupStub(int x, int y, int size);
-void DrawNiceBox(u32 color, f32 x, f32 y, f32 w, f32 h);
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
 void fn_801DE88C(int id);
 void DrawBuiltinPopup(int id);

@@ -94,7 +94,6 @@ void GetViewRect(s32* x, s32* y, s32* w, s32* h, int player);
 int GetRaceState(void);
 }  // extern "C"
 extern "C" {
-void DrawPlayerDashRows(int player);
 void DrawPlayerNameBox(const char* text, int unk);
 void ShowMessageText(const char* text, int player);
 void SetScreenViewports(int numPlayers);
@@ -102,13 +101,11 @@ void SetScreenViewports(int numPlayers);
 void DrawAwards(void);
 void PlayNextSound(void);
 int IsAwardRecordAnimationDone(void);
-f32 GetCenterX(void);
 f32 GetScreenCenterY(void);
 void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);
 }  // extern "C"
 extern "C" {
 f32 GetScreenLeft(void);
-f32 GetDashScreenTop(void);
 CarInfo* GetCarInfoByOrder(int index);
 const char* FormatIntegerWithSuffix(int place, char* buf);
 void EnableKeyboardBindings(void);

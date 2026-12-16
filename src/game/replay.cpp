@@ -46,7 +46,6 @@ extern "C" {
 
 void UpdateWorld(void);
 void DrawWorld(int a, int b);
-void FormatAndPrintText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 void UpdateUIFrameTime(void);
 
 void QueueNextViewTarget(int unk);

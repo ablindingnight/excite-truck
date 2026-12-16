@@ -105,15 +105,10 @@ void RenderTextWithOutline(void);
 void ClearIngameText(void);
 void CalculateScreenMargins(int* top, int* bottom, int* left, int* right);
 
-f32 GetDashScreenTop(void);
-f32 GetPlayerViewTop(int player);
 f32 GetPlayerViewTopEdge(int player);
 f32 GetScreenLeft(void);
 f32 GetDashViewLeft(int player);
-f32 GetPlayerViewRight(int player);
-f32 GetPlayerViewCenterX(int player);
 f32 GetPlayerViewCenterY(int player);
-f32 GetCenterX(void);
 f32 GetScreenCenterY(void);
 f32 GetMaxDigitWidth(void);
 void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);

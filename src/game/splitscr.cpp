@@ -20,10 +20,10 @@
 #include "game/plainvec.h"
 #include "game/mathutil.h"
 #include "game/clamp01.h"
+#include "game/dashhelper.h"
 
 // CarInfo: game/carinfo.h; its draw state: game/carbody.h (0x2C8 = distance along this lap).
 extern "C" {
-void FormatAndPrintText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
    // car is racing
 }
 

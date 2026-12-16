@@ -64,9 +64,6 @@ void AddDashboardRow(const char* text, int a, int b, int flags, f32 scale);
 int IsScoreShown(void);
 int RecordsGetScore(int view, int team, u8* out);
 CarInfo* GetCarInfoByOrder(int index);
-f32 GetPlayerViewRight(int player);
-f32 GetPlayerViewTop(int player);
-f32 GetPlayerViewCenterX(int unk);
 void WrapAndAddTextRows(const char* text, int flags);
 extern u8 gDriverWarningShown;
 }

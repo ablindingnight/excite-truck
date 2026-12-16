@@ -26,4 +26,20 @@ void PlayDashSounds(void);
 }
 #endif
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void DrawNiceBox(u32 color, f32 x, f32 y, f32 w, f32 h);
+void DrawPlayerDashRows(int player);
+void FormatAndPrintText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
+f32 GetCenterX(void);
+f32 GetDashScreenTop(void);
+f32 GetPlayerViewCenterX(int player);
+f32 GetPlayerViewRight(int player);
+f32 GetPlayerViewTop(int player);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

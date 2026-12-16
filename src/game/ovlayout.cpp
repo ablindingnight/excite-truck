@@ -381,7 +381,6 @@ void DrawGartElemPart(const GartElem* elem, gArtSet* art, int part) {
 }  // extern "C"
 
 extern "C" {
-void DrawNiceBox(u32 color, f32 x, f32 y, f32 w, f32 h);
 void DrawArcSegment(u32 color, int segs, s32 tex, f32 x, f32 y, f32 w, f32 h, f32 start, f32 step, f32 u0, f32 v0,
                  f32 u1, f32 v1);
 }
