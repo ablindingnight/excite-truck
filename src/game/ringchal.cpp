@@ -1,3 +1,4 @@
+#include "game/xlobj.h"
 #include "game/ring.h"
 #include "game/amaster.h"
 #include "game/mem.h"
@@ -70,11 +71,7 @@ struct ArtXform;  // artanim.cpp
 
 
 extern "C" {
-void* CreateShadowEntry(void* node, const ValMatrix* object_frame);
-  // activate ring set
-  // deactivate ring set
 void ResetTrackMapMarker(s32 h);
-void SetXLItemOn(void* obj, u8 on);
 }
 
 extern "C" {
@@ -135,7 +132,7 @@ struct ObjInfo {
         }
     }
     s32 model;      // offset 0x0
-    void* obj;      // offset 0x4
+    Shadow* obj;      // offset 0x4
     ValueNode* xlo;  // offset 0x8
     s32 type;       // offset 0xC
     u8 loaded;      // offset 0x10
@@ -179,7 +176,7 @@ struct ObjSet {
     void Reset(void);
     void DisableObjects(void) {
         for (int j = 0; j < infos->count; j++) {
-            void* h = infos->data[j].obj;
+            Shadow* h = infos->data[j].obj;
             if (h) {
                 SetXLItemOn(h, 0);
             }

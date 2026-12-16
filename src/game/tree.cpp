@@ -6,6 +6,7 @@
 // out between 0.525 and 0.625) and the shadow pass, plus the preload job. Names are guesses apart from
 // the strings.
 // Talks to: treehit, gndtex, faninfo, surftype, mrender, texture, res.
+#include "game/xlobj.h"
 #include "game/terrpick.h"
 #include "game/ground.h"
 #include "game/mem.h"
@@ -79,7 +80,7 @@ struct Tree {
 
 struct TreeRec {
     u8 pad0[0x4];
-    void* hit;      // offset 0x4
+    Shadow* hit;      // offset 0x4
     u8 pad8[0x4];
     ValMatrix mtx;       // offset 0xC
     ValMatrix* vol;   // offset 0x3C
@@ -166,8 +167,6 @@ struct TRot {
     f32 scale;  // offset 0x10
 };
 
-extern "C" void* AddTreeShadow(ValueNode* cfg, const V2* p, f32 r);
-extern "C" void SetXLItemOn(void* p, u8 on);
 
 #include "game/preload.h"
 #include "game/tscale.h"

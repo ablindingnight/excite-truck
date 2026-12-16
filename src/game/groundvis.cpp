@@ -2,6 +2,7 @@
 // keeps the active ground set, and walks the terrain quadtree to build per-frame visibility masks.
 // Names are guesses apart from the value keys and messages.
 // Talks to: gmat, xlobj, objplace, tree, faninfo, mrender.
+#include "game/xlobj.h"
 #include "game/terrpick.h"
 #include "game/preload.h"
 #include "game/swlmap.h"
@@ -82,12 +83,6 @@ void LoadUmat(void);
 void FreeUMats(void);
 void LoadUMats(void);
 UMat* GetUMat(int a);
-void InitXLObjects(void);
-void ShutdownXLObjects(void);
-void ClearXLObjects(void);
-void XLAddRacingLines(void);
-void XLEndAddObjects(void);
-void SetDecalTextureName(const char* a, int i);
 void LoadLayerWeightMaps(void);
 void ReleaseLayerWeightTextures(void);
 u32 GetLayerWeight(short x, short z, int layer);  // layer weight (lweight.cpp; defined there returning u8)

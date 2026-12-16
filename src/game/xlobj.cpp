@@ -76,36 +76,9 @@ static inline void LoadRoadTexMtx(void) {
     LoadTextureMatrix(2, m);
 }
 
-struct Item : BlockList<u16*, 4> {
-    Item(void) {
-        Clear();
-        type = 3;
-        on = 1;
-    }
-    u32 Type(void) { return type; }
-    struct Shadow* AsShadow(void) { return (struct Shadow*)this; }
-    struct Obj* AsObj(void) { return (struct Obj*)this; }
-    // Helper unproven: retail has "road_inhibits_skags" as a weak string after Grid's, so it lives in an in-class
-    // inline member of a global class; Item is the likeliest owner.
-    int InhibitsSkags(void) { return GetUMatGlobalParams()->GetBool("road_inhibits_skags", 1); }
-    u32 type;    // offset 0x8
-    u8 on;       // offset 0xC
-    Item* next;  // offset 0x10
-};
+#include "game/xlobj.h"
 
-struct Shadow : Item {
-    void GetBounds(V2* lo, V2* hi) {
-        lo->x = this->lo.x;
-        lo->y = this->lo.y;
-        hi->x = this->hi.x;
-        hi->y = this->hi.y;
-    }
-    void SetMatrix(const V2* side, const V2* along, const V2* origin);
-    void SetFrame(const V2* side, const V2* along, const V2* origin);
-    V2 lo;           // offset 0x14
-    V2 hi;           // offset 0x1C
-    f32 mtx[2][4];   // offset 0x24
-};
+
 
 struct XScale {
     f32 u;     // offset 0x0
@@ -694,7 +667,7 @@ static inline void DrawEntryStrips(Item* it, void* verts, int nverts) {
     }
 }
 
-void DrawPrio999Decals(void* verts, int nverts) {
+void DrawPrio999Decals(ValVec3* verts, int nverts) {
     u16 **d;
     Block<u16*> *c;
     Item* head;
@@ -763,7 +736,7 @@ void DrawPrio999Decals(void* verts, int nverts) {
     }
 }
 
-void DrawTransparentObjects(void* verts, int nverts) {
+void DrawTransparentObjects(ValVec3* verts, int nverts) {
     Item* head;
     Block<u16*> *c;
     u16* st;
