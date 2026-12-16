@@ -74,14 +74,12 @@ DECL_WEAK GameMode::GameMode(void) {}
 DECL_WEAK f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { return e * f + (a * b + c * d); }
 
 DECL_WEAK void Mat3::SetEuler(f32 y, f32 x, f32 z) {
-    f32 t[9];
+    Mat3 r;
     SetRotY(y);
-    Mtx33* rx = (Mtx33*)t;
-    rx->SetRotX(x);
-    MultiplyMat3(this, rx, this);
-    Mtx33* rz = (Mtx33*)t;
-    rz->SetRotZ(z);
-    MultiplyMat3(this, rz, this);
+    r.SetRotX(x);
+    MultiplyMat3(this, &r, this);
+    r.SetRotZ(z);
+    MultiplyMat3(this, &r, this);
 }
 
 // RVec3's and ValMatrix's own members. The compiler writes most of them itself, and the rest are inline in the class, so
