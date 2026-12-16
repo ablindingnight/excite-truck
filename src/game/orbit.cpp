@@ -1,3 +1,4 @@
+#include "game/race.h"
 #include "game/mem.h"
 #include "game/bound.h"
 // Orbit (0x801659D0-0x80167834): the computer trucks' rubber band around the player. orbit.val (the
@@ -33,7 +34,7 @@
 #include "game/cartypes.h"
 
 extern "C" {
-s32 GetEventLaps(const RaceOpts* race);                // laps
+                // laps
 }  // extern "C"
 extern "C" {
 int IsCarRacing(int id);

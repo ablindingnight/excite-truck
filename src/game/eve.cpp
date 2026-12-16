@@ -30,8 +30,6 @@ void AppendStringToList(char* buf, int size, const char* s);
 #include "game/evemode.h"
 
 
-int FindTrack(const char* name);
-u32 FindEventType(const char* name);
 
 #define MAX_TRACKS 35
 #define MAX_EVENTS 250

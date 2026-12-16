@@ -1,3 +1,4 @@
+#include "game/race.h"
 #include "game/mem.h"
 #include "game/bound.h"
 // Deity (0x801B06D8-0x801B32C8): the race overseer. One DeityCar (0x80 bytes) per car tracks its centre-line
@@ -104,7 +105,6 @@ void MarkCarPlacementTime(DCar* car);
 void RestoreCarDamage(DCar* car);
 void SetCarLink(DCar* car, int mode);
 s32* GetPhysicsSeed(void);  // physics.cpp: the race seed
-s32 GetEventLaps(const RaceOpts* race);
 DAI* CreateSubTaskManager(int a);
 void AddTuneSwitch(const char* key, u8* out);
 

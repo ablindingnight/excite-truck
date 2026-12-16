@@ -8,4 +8,22 @@ const char*GetTrackFriendlyName(const char* name);
 const char*GetEventTypeDisplayName(u32 type);
 const char*GetTrackEnviron(const char* name);
 
+struct RaceOpts;
+
+u32 FindEventType(const char* name);
+int FindTrack(const char* name);
+void RaceInit(void);
+void RaceShutdown(void);
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+s32 GetEventLaps(const RaceOpts* obj);
+void SetEventRefFromId(RaceOpts* obj, s32 id);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

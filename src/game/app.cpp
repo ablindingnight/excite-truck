@@ -5,6 +5,7 @@
 // AppMain picks the run mode from command-line switches (GX test, model viewer, "PA" playlist, direct
 // to track, or the normal RunFrontEnd menus).
 // Talks to nearly every subsystem; notably cmdline, mmain, gamedo, eve, driver, achieve, mcdialog.
+#include "game/race.h"
 #include "game/vidsetup.h"
 #include "game/ident.h"
 #include "game/dbgflag.h"
@@ -50,8 +51,6 @@ void UnlocksInit(void);
 void ParseOptions(const char* cmdline);
 BOOL OptModelTest(void);
 BOOL OptGxTest(void);
-void RaceShutdown(void);
-void RaceInit(void);
 void LoadTimerShutdown(void);
 void LoadTimerInit(void);
 

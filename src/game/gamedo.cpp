@@ -83,7 +83,6 @@ int ChooseSingleRaceEvent(s32* track, s32* eve, s32* difficulty);
 void LeagueClearPlayer(int slot);
 void AssignPlayerDriver(s32 id, int slot);
 void fn_8023B5E0(void);
-void SetEventRefFromId(RaceOpts* opts, s32 index);
 
 }
 
