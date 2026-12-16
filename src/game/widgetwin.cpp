@@ -52,7 +52,7 @@ gArtSet* GetWindowCursor(Window* w);
 void ProcessWidgetWindowUpdate(void);
 void TickWindowWidgets(Window* w);
 void DrawVisibleWidgets(Window* w);
-void SetUIPulseEnabled(int active);
+
 void DrawWindowContent(Window* win);
 void HandleWindowPressRelease(Window* win, s32 x, s32 y);
 void HandleWindowRelease(Window* win, s32 x, s32 y);

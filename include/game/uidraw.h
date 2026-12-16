@@ -31,4 +31,6 @@ u32 ApplyTopUIAlpha(u32 color);
 }
 #endif
 
+extern "C" void SetUIPulseEnabled(int on);
+
 #endif

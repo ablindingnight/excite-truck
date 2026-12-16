@@ -401,7 +401,7 @@ void GetUIPulseGlow(u8* alpha, f32* grow, u32* color, int real) {
     GetUIHighlightColor(color);
 }
 
-void SetUIPulseEnabled(u8 on) { gUIPulseEnabled = on; }
+void SetUIPulseEnabled(int on) { gUIPulseEnabled = on; }
 
 
 void CalculateScreenMargins(int* top, int* bottom, int* left, int* right) {

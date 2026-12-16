@@ -26,4 +26,6 @@ void SetEventRefFromId(RaceOpts* obj, s32 id);
 }
 #endif
 
+extern "C" void SetZoneLiteFreeLaps(u8 on);
+
 #endif

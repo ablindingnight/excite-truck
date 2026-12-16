@@ -3,6 +3,7 @@
 // to the current lap of the viewed car, with a short hold after each lap change. Names are guesses apart
 // from the strings.
 // Talks to: sfline, ground, model, world.
+#include "game/race.h"
 #include "game/common.h"
 #include "game/v2.h"
 #include "game/carinfo.h"

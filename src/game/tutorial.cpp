@@ -4,6 +4,8 @@
 // apart from the strings.
 // Talks to: amaster (race rules), stunts, physics, ovlayout, dashhelper, eve, ident.
 #include "game/loading.h"
+#include "game/race.h"
+#include "game/phystask.h"
 #include "game/ground.h"
 #include "game/cammgr.h"
 #include "game/carbody.h"
@@ -165,7 +167,7 @@ int CountMandatoryChallenges(void);
 void RemoveStuntWatcher(class StuntWatcher* w);  // remove stunt watcher
 void StartRingChalSet(int a, int b, int c);
 
-void SetChalListOpenRequest(int requested);
+
 void SetNamedCamera(const char* name, int a);
 // Kept private until tutorial's TCar view shares CarBody's type.
 void SetCarBrake(TCar* car, f32 brake);
@@ -185,7 +187,7 @@ int IsCarInBound(TCar* car, TPath* path);
 void StartReturnToCarCam(int a);
 
 void SetLapBannerLine(const void* a, const void* b);
-void SetZoneLiteFreeLaps(int a);
+
 TPath* ParseBoundPoints(ValueNode* node);
 }  // extern "C"
 extern "C" {

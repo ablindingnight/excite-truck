@@ -21,4 +21,6 @@ int IsPhysicsFrozen(void);
 }
 #endif
 
+extern "C" void SetChalListOpenRequest(u8 requested);
+
 #endif
