@@ -84,6 +84,33 @@ struct MipDiscard {
     MipDiscard* next;   // offset 0x10
 };
 
+// Takes a node out of a list; the name is in its error text.
+template <class T>
+void unlink_node(T** list, T* node) {
+    int found = 0;
+    T* cursor;
+    while ((cursor = *list) != 0) {
+        if (cursor == node) {
+            *list = node->next;
+            node->next = 0;
+            found = 1;
+            break;
+        }
+        list = &cursor->next;
+    }
+    if (!found) {
+        GamePanic("tex:unlink_node: can't find node!");
+    }
+}
+
+// Moves a node from one list to the front of another.
+template <class T>
+void move_node(T** to, T** from, T* node) {
+    unlink_node(from, node);
+    node->next = *to;
+    *to = node;
+}
+
 struct MipSlot {
     void Init(s32 i) { tex = i; }
     s32 tex;         // offset 0x0
@@ -156,10 +183,6 @@ TexListEntry* AllocTexListEntry(void);
 TTHeader* CreateTextureHeader(int w, int h, u8 fmt, u8 flags, u16 zhint, u8 wrapT);
 void ReleaseTexResources(GXTex* gx);
 void LogTextureEvent(const char* name, const char* what);
-void MoveMipLoad(MipLoad** to, MipLoad** from, MipLoad* load);
-void UnlinkMipLoadNode(MipLoad** list, MipLoad* load);
-void MoveMipDiscard(MipDiscard** to, MipDiscard** from, MipDiscard* discard);
-void UnlinkMipDiscardNode(MipDiscard** list, MipDiscard* discard);
 
 // Stripped from the DOL; only their strings remain.
 int TexBitsPerTexel(int fmt) {
@@ -767,7 +790,7 @@ static inline void CancelMipLoads(TexCache* cache, s32 id) {
             load->gx = 0;
             cache->Heap()->Free(load->mem);
             load->mem = 0;
-            MoveMipLoad(&cache->freeLoads, &cache->loads, load);
+            move_node(&cache->freeLoads, &cache->loads, load);
             break;
         }
     }
@@ -790,29 +813,6 @@ void UnloadTextureMip(s32 id) {
     slot->state = 0;
 }
 
-void MoveMipLoad(MipLoad** to, MipLoad** from, MipLoad* load) {
-    UnlinkMipLoadNode(from, load);
-    load->next = *to;
-    *to = load;
-}
-
-void UnlinkMipLoadNode(MipLoad** list, MipLoad* load) {
-    int found = 0;
-    MipLoad* cursor;
-    while ((cursor = *list) != 0) {
-        if (cursor == load) {
-            *list = load->next;
-            load->next = 0;
-            found = 1;
-            break;
-        }
-        list = &cursor->next;
-    }
-    if (!found) {
-        GamePanic("tex:unlink_node: can't find node!");
-    }
-}
-
 void ProcessTextureDiscards(TexCache* cache, s32 frame) {
     MipLoad* load;
     MipDiscard* discard = cache->discards;
@@ -821,7 +821,7 @@ void ProcessTextureDiscards(TexCache* cache, s32 frame) {
             LogTextureEvent(discard->name, "DISCARDED");
             ReleaseTexResources(discard->gx);
             discard->gx = 0;
-            MoveMipDiscard(&cache->freeDiscards, &cache->discards, discard);
+            move_node(&cache->freeDiscards, &cache->discards, discard);
             load = discard->load;
             if (load) {
                 if (--load->wait == 0) {
@@ -835,29 +835,6 @@ void ProcessTextureDiscards(TexCache* cache, s32 frame) {
         } else {
             discard = discard->next;
         }
-    }
-}
-
-void MoveMipDiscard(MipDiscard** to, MipDiscard** from, MipDiscard* discard) {
-    UnlinkMipDiscardNode(from, discard);
-    discard->next = *to;
-    *to = discard;
-}
-
-void UnlinkMipDiscardNode(MipDiscard** list, MipDiscard* discard) {
-    int found = 0;
-    MipDiscard* cursor;
-    while ((cursor = *list) != 0) {
-        if (cursor == discard) {
-            *list = discard->next;
-            discard->next = 0;
-            found = 1;
-            break;
-        }
-        list = &cursor->next;
-    }
-    if (!found) {
-        GamePanic("tex:unlink_node: can't find node!");
     }
 }
 
@@ -887,7 +864,7 @@ static inline void LoadTextureResource(TexCache* cache, MipLoad* load, s32 id) {
     if (ver != 15) {
         GamePanic("tex: bad tex version on %s (%d != %d)", buf, ver, 15);
     }
-    MoveMipLoad(&cache->loads, &cache->freeLoads, load);
+    move_node(&cache->loads, &cache->freeLoads, load);
 }
 
 static inline void DiscardMip(TexCache* cache, s32 id, s32 frame, MipLoad* load, int& ok) {
@@ -899,7 +876,7 @@ static inline void DiscardMip(TexCache* cache, s32 id, s32 frame, MipLoad* load,
         discard->frame = frame;
         discard->load = load;
         discard->name = entry->name;
-        MoveMipDiscard(&cache->discards, &cache->freeDiscards, discard);
+        move_node(&cache->discards, &cache->freeDiscards, discard);
         entry->mip0 = 0;
         cache->Heap()->Free(entry->mip0Mem);
         entry->mip0Mem = 0;
@@ -999,7 +976,7 @@ void ProcessTextureLoadCompletion(TexCache* cache) {
                     DeleteAsyncResource(load->res);
                     load->res = 0;
                     load->mem = 0;
-                    MoveMipLoad(&cache->freeLoads, &cache->loads, load);
+                    move_node(&cache->freeLoads, &cache->loads, load);
                     LogTextureEvent(entry->name, "LOADED");
                     cache->loadedBytes += entry->mip0Bytes;
                     done = load->tex;
