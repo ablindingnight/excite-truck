@@ -43,9 +43,7 @@ void UpdateTvCamera(int mode, CamRec* p);
 void operator delete(void* p);
 
 // One selectable camera view.
-// Unit-local (port ODR: other units define a different CamView).
-namespace {
-struct CamView {
+struct CamCycleView {
     s32 type;       // offset 0x0
     u8 pad4[0x4];
     f32 off[3];     // offset 0x8, mount offset in the car frame
@@ -55,7 +53,6 @@ struct CamView {
     u8 b25;         // offset 0x25
     u8 pad26[0x2];
 };
-}  // namespace
 
 const char* gTvCameraSetNames[3] = {"TV Set 1", "TV Set 2", "TV Set 3"};
 
@@ -98,7 +95,7 @@ const char* gCameraTypeNames[19] = {
 };
 
 // DUMP_DATA gCamCycleViews {s32,u8[4],f32[3],f32[3],f32,u8,u8,u8[2]}
-CamView gCamCycleViews[8] = {
+CamCycleView gCamCycleViews[8] = {
 #include "dumpdata/gCamCycleViews.inc"
 };
 
@@ -1264,7 +1261,7 @@ u32 GetCameraModeFlags(int mode) {
         f |= 8;
     } else if (t != 6 && t != 0) {
         CamCycle* c = &gCamCycles[t];
-        CamView* v = &gCamCycleViews[c->cur + c->first];
+        CamCycleView* v = &gCamCycleViews[c->cur + c->first];
         if (!v->b24) {
             f |= 1;
         } else if (v->type == 2) {
@@ -1306,7 +1303,7 @@ void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam);
 // Applies the current view of camera cycle `ci` to camera `p`.
 void camera_car(CamRec* camera, int ci) {
     CamCycle* cyc = &gCamCycles[ci];
-    CamView* v = &gCamCycleViews[cyc->first + cyc->cur];
+    CamCycleView* v = &gCamCycleViews[cyc->first + cyc->cur];
     switch (v->type) {
     case 34: {
         camera->pose = camera->carFrame;
