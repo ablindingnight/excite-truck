@@ -38,4 +38,6 @@ extern "C" int PaintLayerWeight(short x, short z, int layer, u8 value, f32 stren
 
 extern "C" void ComputeFanCellMaterial(short x, short z, int size);
 
+extern "C" void SetFanCellTreeFade(FanCell* fan_cell, s16 lod, f32 blend);
+
 #endif

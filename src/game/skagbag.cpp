@@ -348,7 +348,7 @@ void ResolveSkagGrids(SetPlacer* ctx) {
     }
 }
 
-SkagBag* GetSkagBag(s32* used, int x, int y, int rad, int owner) {
+SkagBag* GetSkagBag(s32* used, s16 x, s16 y, s16 rad, int owner) {
     SkagBag* bag = 0;
     SkagGrid* g = GetSkagGrid(rad, owner);
     if (g) {

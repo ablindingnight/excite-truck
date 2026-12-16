@@ -788,7 +788,7 @@ void RenderFarTreeBatch(f32 range) {
     EndGroundDraw();
 }
 
-void SetFanCellTreeFade(FanCell* fan_cell, int lod, f32 blend) {
+void SetFanCellTreeFade(FanCell* fan_cell, s16 lod, f32 blend) {
     f32 v;
     if (lod < 8) {
         v = 1.0f;

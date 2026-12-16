@@ -185,11 +185,11 @@ static inline int MaskLevel(int n) {
 f32 GetTerrainPickDistanceBias(void);
 void ResetGMatGeometry(GMat* t);
 void ResetSetPlacer(SetPlacer* o);
-int BeginGroundBatch(GMat* t, GBatch* out, FanCell* cell, s16 half);
-void EndGroundBatch(GMat* t, FanCell* cell, GBatch* batch, s16 half, f32 alpha);
+
+
 void GetGMatVertex(GMat* t, ValVec3* out, int vertex_index);
-void SetFanCellTreeFade(FanCell* cell, s16 lod, f32 blend);
-SkagBag* GetSkagBag(s32* used, s16 x, s16 y, s16 size, int lod);
+
+
 void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
 void QueueObjLoc(ObjList* list, const ValVec3* pos, u16 kind, f32 scale);
 }

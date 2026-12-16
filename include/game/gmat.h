@@ -22,4 +22,8 @@ GMat* FindGMatByName(const char* name);
 s32 GetGMatLayerSurface(GMat* material, int layer, int offroad);
 }
 
+extern "C" int BeginGroundBatch(GMat* g, GBatch* out, FanCell* in, s16 layer);
+
+extern "C" void EndGroundBatch(GMat* g, FanCell* ctx, GBatch* batch, s16 layer, f32 alpha);
+
 #endif

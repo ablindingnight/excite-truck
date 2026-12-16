@@ -369,7 +369,7 @@ u16 AddGMatVertex(GMat* g, const ValVec3* v) {
     return g->verts.count - 1;
 }
 
-int BeginGroundBatch(GMat* g, GBatch* out, FanCell* in, int layer) {
+int BeginGroundBatch(GMat* g, GBatch* out, FanCell* in, s16 layer) {
     if (!g) {
         return false;
     }
@@ -404,7 +404,7 @@ int BeginGroundBatch(GMat* g, GBatch* out, FanCell* in, int layer) {
     return ok;
 }
 
-void EndGroundBatch(GMat* g, FanCell* ctx, GBatch* batch, int layer, f32 alpha) {
+void EndGroundBatch(GMat* g, FanCell* ctx, GBatch* batch, s16 layer, f32 alpha) {
     if (!g) {
         return;
     }
