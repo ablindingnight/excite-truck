@@ -41,7 +41,7 @@ void* operator new(size_t size, const char* tag);
 
 extern "C" {
 Bound* ParseBoundPoints(ValueNode* node);
-V2C CalculateBoundCenter(Bound* b);
+V2C CalculateBoundCenter(const Bound* b);
 }
 
 
