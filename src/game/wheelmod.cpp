@@ -27,11 +27,13 @@
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
+class AnimObj;
+
 extern "C" {
 void DrawModelShadowVolume(int model, const ValMatrix* frame, int a, f32 height);  // shadow
 f32 GetSquaredDistanceToCamera(const ValVec3* point);  // squared distance to the camera
 int SnapToGroundKeepHint(s16* hint, ValVec3* p);  // ground below
-void RegisterShadowCaster(void* caster);
+void RegisterShadowCaster(AnimObj* caster);
 }
 
 

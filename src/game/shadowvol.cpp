@@ -6,6 +6,7 @@
 #include "game/mrender.h"
 #include "game/model.h"
 #include "game/world.h"
+#include "game/animobj.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/sunelev.h"
@@ -22,17 +23,6 @@ void DrawModelShadowVolume(s32 inst, const ValMatrix* frame, u32 color, f32 alph
 }
 
 void* operator new[](size_t size, const char* tag);
-
-
-class ShadowCaster {
-public:
-    virtual ~ShadowCaster(void);  // 0x08 (a WObj (CarModel/StaticObject/WheelAnim): slot 0 is its destructor)
-    virtual void Unk0C(void);
-    virtual void Unk10(void);
-    virtual void Unk14(void);
-    virtual void Unk18(void);
-    virtual void Draw(void);  // 0x1C
-};
 
 class StaticShadow {
 public:
@@ -54,7 +44,7 @@ StaticShadow* gStaticShadows;  // static shadows
 int gStaticShadowCount;            // static shadow count
 u32 gShadowColor;            // shadow colour
 u8 gShadowVolumesFailed;             // failure reported
-ShadowCaster* gShadowCasters[64];
+AnimObj* gShadowCasters[64];
 
 extern "C" {
 
@@ -63,7 +53,7 @@ void InitializeStaticShadows(void);
 void UnloadModelInstances(void);
 void UpdateShadowAlpha(void);
 void DrawShadowVolumes(void);
-void AddShadowCaster(ShadowCaster* c);
+void AddShadowCaster(AnimObj* c);
 void StoreStaticShadow(const char* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius);
 
 void InitShadowVolumes(void*) {
@@ -93,7 +83,7 @@ void UpdateShadowVolumes(void) {}
 
 void ResetShadowVolumes(void) {}
 
-void RegisterShadowCaster(ShadowCaster* caster) { AddShadowCaster(caster); }
+void RegisterShadowCaster(AnimObj* caster) { AddShadowCaster(caster); }
 
 void AddStaticShadow(const char* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius) {
     StoreStaticShadow(model, mtx, color, alpha, radius);
@@ -105,11 +95,11 @@ void ClearShadowVolumes(void) { gShadowCasterCount = 0; }
 
 void DrawShadowVolumes(void) {
     for (int i = 0; i < gShadowCasterCount; i++) {
-        gShadowCasters[i]->Draw();
+        gShadowCasters[i]->DrawShadow();
     }
 }
 
-void AddShadowCaster(ShadowCaster* c) {
+void AddShadowCaster(AnimObj* c) {
     if (gShadowCasterCount < 64) {
         gShadowCasters[gShadowCasterCount] = c;
         gShadowCasterCount++;

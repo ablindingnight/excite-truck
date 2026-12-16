@@ -761,7 +761,7 @@ RaceOpts* GetWorldRaceOpts(void) { return &gWorldRaceSetup.opts; }
 void AddWorldObject(WObj* o) { gWorldObjects[gWorldObjectCount++] = o; }
 
 void RegisterAnimObj(AnimObj* anim_obj) {
-    AddWorldObject((WObj*)anim_obj);
+    AddWorldObject(anim_obj);
     gWorldAnimObjects[gAnimObjectCount++] = anim_obj;
 }
 
