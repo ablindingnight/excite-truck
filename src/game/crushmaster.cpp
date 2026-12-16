@@ -1113,12 +1113,12 @@ inline int CrushMaster::DrawIntro(int view) {
             DrawScoreOverlays(GetViewCar(view), 0);
             if (text_elem && heading && body && denom) {
                 char buf[0x14];
-                DrawBlendedTextElement(text_elem, heading, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(k));
+                DrawBlendedTextElement(text_elem, heading, Ease(k), GetLocalizedString("PreRaceOverlay:STARS_NEEDED"));
                 FormatIntegerBuffer(buf, sizeof(buf), GetGradeScoreThreshold(GetPassingGrade()));
                 {
                     TextElem e = *body;
                     e.pos.x -= 0.5f * GetTextElemWidth(&e, buf);
-                    DrawBlendedTextElement(&e, denom, buf, Ease(k));
+                    DrawBlendedTextElement(&e, denom, Ease(k), buf);
                 }
             }
         }
@@ -1132,7 +1132,7 @@ inline int CrushMaster::DrawIntro(int view) {
             timer = layout.p->Find("timer");
             if (text_elem && heading && body && timer) {
                 char buf[0x14];
-                DrawBlendedTextElement(text_elem, heading, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(k));
+                DrawBlendedTextElement(text_elem, heading, Ease(k), GetLocalizedString("PreRaceOverlay:TIME_LIMIT"));
                 {
                     f32 left = endTime - GetWorldTime();
                     left = 0.0f > left ? 0.0f : left;
@@ -1141,7 +1141,7 @@ inline int CrushMaster::DrawIntro(int view) {
                 {
                     TextElem e = *body;
                     e.pos.x += 0.5f * GetTextElemWidth(&e, buf);
-                    DrawBlendedTextElement(&e, timer, buf, Ease(k));
+                    DrawBlendedTextElement(&e, timer, Ease(k), buf);
                 }
             }
         }

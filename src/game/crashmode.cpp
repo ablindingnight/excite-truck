@@ -237,7 +237,7 @@ inline int CrashMode::DrawGauge(int view) {
         TextElem* text = layout->Find("boost_text");
         TextElem* out = layout->Find("boost_out");
         if (text && out) {
-            DrawBlendedTextElement(text, out, GetLocalizedString("Crash:BOOST"), k);
+            DrawBlendedTextElement(text, out, k, GetLocalizedString("Crash:BOOST"));
         }
     }
     GetPhysicsRaceOpts();

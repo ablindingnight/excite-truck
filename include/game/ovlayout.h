@@ -12,8 +12,8 @@ void DrawTextElementf(TextElem* item, const char* fmt, ...);
 void PrintTextElem(TextElem* item, const char* fmt, ...);
 f32 GetTextElemWidth(const TextElem* item, const char* text);
 void InterpolateTextElement(TextElem* out, const TextElem* from, const TextElem* to, f32 t);
-void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, const char* fmt, f32 t, ...);
-void DrawBlendedColoredTextElement(const TextElem* orig, const TextElem* item, const char* fmt, f32 t, ...);
+void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, f32 t, const char* fmt, ...);
+void DrawBlendedColoredTextElement(const TextElem* orig, const TextElem* item, f32 t, const char* fmt, ...);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 void PrintLayoutText(ILayout* layout, const char* name, const char* fmt, ...);
 

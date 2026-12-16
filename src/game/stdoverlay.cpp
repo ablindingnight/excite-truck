@@ -463,8 +463,8 @@ inline void LapTitleOverlay::Draw(int player, int unused) {
             }
             t = LerpRange(keys[seg], keys[seg + 1], 0.0f, 1.0f, elapsed);
             SetOutlineColor(0xFFFFFFFF);
-            DrawBlendedColoredTextElement(left[seg], left[seg + 1], "%s", t, leftText);
-            DrawBlendedColoredTextElement(right[seg], right[seg + 1], "%s", t, rightText);
+            DrawBlendedColoredTextElement(left[seg], left[seg + 1], t, "%s", leftText);
+            DrawBlendedColoredTextElement(right[seg], right[seg + 1], t, "%s", rightText);
             SetDefaultOutlineColor();
         }
     }

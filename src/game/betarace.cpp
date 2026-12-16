@@ -1231,7 +1231,7 @@ inline void DrawStunts(const BetaCar* beta_car, ILayout* layout, int view) {
                         TextElem e2 = *t2;
                         e1.color = PackRgba(ColR(e1.color), ColG(c0), ColB(c0), ColA(c0));
                         e2.color = PackRgba(ColR(e2.color), ColG(c0), ColB(c0), ColA(c0));
-                        DrawBlendedTextElement(&e1, &e2, "%s", p, names[2]);
+                        DrawBlendedTextElement(&e1, &e2, p, "%s", names[2]);
                     }
                 }
                 SetDefaultOutlineColor();
@@ -1239,7 +1239,7 @@ inline void DrawStunts(const BetaCar* beta_car, ILayout* layout, int view) {
                 TextElem* t1 = layout->Find(names[0]);
                 TextElem* t2 = layout->Find(names[1]);
                 if (t1 && t2) {
-                    DrawBlendedTextElement(t1, t2, "%s", a, names[2]);
+                    DrawBlendedTextElement(t1, t2, a, "%s", names[2]);
                 }
             }
             stars = layout->FindArt("hi_score_stars");
@@ -3393,7 +3393,7 @@ void DrawPlayerLapCounter(int, int, int);
 static inline ILayout* Overlay(void) { return GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout; }
 
 static inline void Blend(const TextElem* text_elem, const TextElem* other_text_elem, const char* text, f32 t, ILayout* l) {
-    DrawBlendedTextElement(text_elem, other_text_elem, text, t);
+    DrawBlendedTextElement(text_elem, other_text_elem, t, text);
 }
 static inline f32 Width(TextElem* text_elem, const char* text, ILayout* l) { return GetTextElemWidth(text_elem, text); }
 

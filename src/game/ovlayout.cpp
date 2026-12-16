@@ -1152,11 +1152,11 @@ static inline V2 MakeLayoutPoint(f32 x, f32 y) {
 
 void InterpolateArtElement(ArtElem* out, const ArtElem* from, const ArtElem* to, f32 t);
 
-void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, const char* fmt, f32 t, ...) {
+void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, f32 t, const char* fmt, ...) {
     va_list args;
     char buf[0x200];
     TextElem blended_elem;
-    va_start(args, t);
+    va_start(args, fmt);
     vsprintf(buf, fmt, args);
     va_end(args);
     if (strlen(buf) >= 0x200) {
@@ -1166,11 +1166,11 @@ void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, const ch
     DrawTextElementf(&blended_elem, LayoutTextFormat(), buf);
 }
 
-void DrawBlendedColoredTextElement(const TextElem* orig, const TextElem* item, const char* fmt, f32 t, ...) {
+void DrawBlendedColoredTextElement(const TextElem* orig, const TextElem* item, f32 t, const char* fmt, ...) {
     va_list args;
     char buf[0x200];
     TextElem blended_elem;
-    va_start(args, t);
+    va_start(args, fmt);
     vsprintf(buf, fmt, args);
     va_end(args);
     if (strlen(buf) >= 0x200) {
