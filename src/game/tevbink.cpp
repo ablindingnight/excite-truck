@@ -4,6 +4,7 @@
 // per-frame decode, and drawing the frame as a YUV quad. Names are guesses apart from the strings.
 // The movie player opens any name as "video/<name>.bik"; the TEV setups also cover the glare pass.
 // Talks to: gx, kernel (DrawVideoFrame), file, movieinfo; the Bink library is in the unk_8011*.c units.
+#include "game/bink.h"
 #include "game/tev.h"
 #include "game/movieinfo.h"
 #include <string.h>

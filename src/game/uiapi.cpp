@@ -5,6 +5,7 @@
 // (github.com/orangedude27/excite-truck, CC0), where its functions match exactly.
 // CLEANUP: raw offsets and placeholder classes from an automated decompiler; replace with real types
 // (Window, Widget, MenuState) before the PC port. Tricks are tagged MATCHING-AID.
+#include "game/bink.h"
 #include "game/gx.h"
 
 // Address-only name kept private until the function has a proven role.
@@ -122,8 +123,6 @@ extern "C" NameList* gGenericTabList;
 extern "C" int gUIStartMemory;
 extern "C" void WidgetWindowsEnd(void);
 extern "C" void UIStyleEnd(void);
-extern "C" void FreeBinkMemory(void);
-extern "C" void InitializeBinkAudioMemory(void);
 extern "C" void LoadResourceSetNow(const char*);
 extern "C" void InitUIStyles(void);
 extern "C" void InitWidgetWindows(void);
