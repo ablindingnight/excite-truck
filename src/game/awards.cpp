@@ -73,12 +73,10 @@ struct StatDesc {
     s32 difficulty;
 };
 
-struct StatHolder {
-    Statistic* stat;  // offset 0x0
-};
-
-class StatHandler : public StatHolder {
+class StatHandler {
 public:
+    Statistic* stat;  // offset 0x0
+
     StatHandler(Statistic* s) { stat = s; }
     virtual ~StatHandler(void) { SafeDelete(stat); }
     virtual int PushInt(long v);
