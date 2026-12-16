@@ -109,7 +109,6 @@ extern "C" {
 f32 CalculateTimeDifference(const IdealFollower* a, const IdealFollower* b);
 
 int IsDeityCarPlayer(int car);
-void ResetLineFollowerPosition(int car_index);
 
 int IsTeleportSpotBlocked(const V2* pos, const V2* dir) {
     for (f32 distance = 0.0f; distance < 33.333332f; distance += 6.0f) {

@@ -51,6 +51,7 @@
 #include "game/swap.h"
 #include <math.h>
 #include "game/cartypes.h"
+#include "game/deity.h"
 
 
 
@@ -124,7 +125,6 @@ void InitObstacleParticles(void);
 void StoreCenterLineLength(void);
 void InitializeWeatherSounds(void);
 void SetEventHandler(int type, s32 (*handler)(void*));
-void DeityEnterPostRace(void);
 void EnablePhysicsReplay(void);
 void StopAllRumble(void);
 void PhysReplayUninstallEventHandler(s32 (*handler)(void*));
@@ -173,7 +173,6 @@ void PauseAwardsIfEnabled(void);
 void EndReplayPlayback(void);
 void ResumeAwards(void);
 void UpdateCameraTracking(void* car, int i);
-void FillDeityStatus(StatePacket* status);
 void SetPlayerLightning(void* race);
 void* CopySizedBuffer(void* dst, const void* src);
 }

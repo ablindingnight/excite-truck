@@ -13,6 +13,7 @@
 #include "game/achieve.h"
 #include "game/dashhelper.h"
 #include "game/sound.h"
+#include "game/deity.h"
 
 // Address-only name kept private until the function has a proven role.
 extern "C" void fn_802D08C4(int unk);
@@ -146,8 +147,6 @@ void Stub6ModeDraw(void);
 int Stub6ModeKey(int key);
 void DrawLodDebugInfo(void);
 int HandleDebugInput(int key);
-void DeityModeDraw(void);
-int DeityModeKey(int key);
 void ProfModeDraw(void);
 int ProfModeKey(int key);
 void DrawSoundDashMenu(void);

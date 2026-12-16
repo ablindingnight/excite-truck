@@ -85,7 +85,6 @@ extern "C" {
 extern "C" {
 }  // extern "C"
 extern "C" {
-void TeleportCarToTrack(int car_index);
 }
 
 

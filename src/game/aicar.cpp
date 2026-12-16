@@ -52,7 +52,6 @@ extern "C" {
 void SetAISpeedFactor(s32 car, f32 speed_factor);
 struct SkillEntry;
 SkillEntry* GetSkillEntry(int i);
-void ResetLineFollowerPosition(s32 car_index);
 // Kept private until tutorial's TCar view shares CarBody's type.
 // Kept private until tutorial's TCar view shares CarBody's type.
 f32 GetAiRaceSkill(s32 car);

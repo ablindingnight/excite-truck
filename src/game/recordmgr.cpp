@@ -26,7 +26,6 @@ void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
            // total laps
 void UpdateQualifyInfo(int, int, f32);
 void* GetLeagueIndex(void);
-int InitializeDeitySnapshot(RaceStandings* snapshot);
 }
 
 

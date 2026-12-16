@@ -3422,7 +3422,6 @@ inline void BetaMaster::FillResults(RaceStandings* results) {
 extern RaceCarRec* gCarBodies[];  // race cars
 
 extern "C" {
-void TeleportCarNearPlace(int car_index, int b);
 void DrawPickups(void);
 }
 

@@ -19,6 +19,7 @@
 #include "game/racesetup.h"
 #include "game/gamedb.h"
 #include "game/eventtype.h"
+#include "game/deity.h"
 
 
 extern "C" {
@@ -34,9 +35,6 @@ int IsTutorialDone(int car);
 int IsTutorialTaskActive(void);
 void CareerAdjustDamage(int car, PlayerLook* look);
 int AwardsCarCollision(int a, int b, int c);
-void TeleportCarToTrack(int car_index);
-void TeleportCarNearPlace(int car_index, int b);
-int InitializeDeitySnapshot(RaceStandings* snapshot);
 CSubTaskMgr* CreateSubTaskManager(int a);
 }
 

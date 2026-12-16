@@ -7,6 +7,11 @@
 #include "game/centerline.h"
 #include "game/ilpos.h"
 
+#ifdef __cplusplus
+struct RaceStandings;
+struct StatePacket;
+#endif
+
 class LineFollower;
 class IdealFollower;
 class DCar;
@@ -155,6 +160,22 @@ int IsCarFinished(int i);
 void AttachCarToLines(int i);
 f32 CalculateRankDifference(int a, int b);
 s32 GetTotalLaps(void);
+#ifdef __cplusplus
+}
+#endif
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+int InitializeDeitySnapshot(RaceStandings* snapshot);
+void ResetLineFollowerPosition(int car_index);
+void TeleportCarNearPlace(int car_index, s32 place);
+void TeleportCarToTrack(int car_index);
+void DeityEnterPostRace(void);
+void DeityModeDraw(void);
+int DeityModeKey(int unused);
+void FillDeityStatus(StatePacket* status);
 #ifdef __cplusplus
 }
 #endif
