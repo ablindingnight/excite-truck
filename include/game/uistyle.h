@@ -38,4 +38,18 @@ int CalculateStyleTextWidth(int style, const char* text);
 }
 #endif
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void DrawStyledTextWithEffects(int style, int x, int y, const char* text, u32 frame);
+int FindNearestCharacterIndex(int style, const char* text, int targetX, int targetY);
+int GetStyleMargin(int i, int axis, int mode);
+f32 GetStyledTextWidth(int i, const char* text);
+void InitUIStyles(void);
+void UIStyleEnd(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

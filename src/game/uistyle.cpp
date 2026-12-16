@@ -127,26 +127,20 @@ void DrawColoredQuad(u32,f32,f32,f32,f32,f32);
 
 
 
-void UIStyleEnd(void);
 int IsImgFileName(const char* name);
 int IsArtFileName(const char* name);
 u32 FixLowColorAlpha(u32 color);
 void SetUIStyle(int i,const UIStyleInputFields* input);
-f32 GetStyledTextWidth(int i,const char* text);
-int GetStyleMargin(int i,int axis,int mode);
 int CountCharacterOccurrences(const signed char* text,signed char value);
 f32 CalculateMultilineTextWidth(GTextFont* font,const char* text,int n);
 void FreeUIStyles(void);
 UIStyleRecordFields* GetUIStyle(int i);
 f32 GetStyleTextScale(UIStyleRecordFields* style);
 int LookupStyleValue(const char* name);
-void InitUIStyles(void);
 void InitUIStyle(UIStyleRecordFields* style,const UIStyleInputFields* input);
 u32 ParseUIStyleColor(const char* text);
-int FindNearestCharacterIndex(int style,const char* text,int targetX,int targetY);
 void CalculateScreenPositionF(f32* px,f32* py,f32 x,f32 y);
 u32 BlendStyleARGB(u32 a,u32 b,f32 t);
-void DrawStyledTextWithEffects(int style,int x,int y,const char* text,u32 frame);
 void ParseUIStyleColors(u32* out,ValueNode* node);
 void LoadInputFieldStyles(void);
 

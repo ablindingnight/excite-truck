@@ -89,7 +89,6 @@ void FadeInWidget(UIWidget* self,float duration);
 void AnimateWidgetFadeOut(UIWidget* self,float duration);
 
 
-void DrawStyledTextWithEffects(int,int,int,const char*,u32);
 void UpdateWidgetBounds(UILabel* self);
 
 // Window completion takes a signed result; callback contexts remain opaque.
@@ -309,7 +308,6 @@ inline float ModelFitBoundsNew::RadiusNew() const {
 
 extern "C" {
 
-int GetStyleMargin(int,int,int);float GetStyledTextWidth(int,const char*);
 }
 
 
@@ -317,7 +315,7 @@ extern "C" {
 
 void SetCanvasClip(void*,int,int,int,int);void DrawClippedImageH(ObservedClipPrefix*,gArtSet*,int,int,int,int);
 void DrawCanvasLine(int,int,int,int,int);void ResetCanvasClip(void*);
-int FindNearestCharacterIndex(int,const char*,int,int);extern const u32 gColorYellow;
+extern const u32 gColorYellow;
 }
 
 

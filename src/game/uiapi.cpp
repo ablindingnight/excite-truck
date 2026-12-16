@@ -121,9 +121,7 @@ extern "C" CycleList* gGenericButtonList;
 extern "C" NameList* gGenericTabList;
 extern "C" int gUIStartMemory;
 extern "C" void WidgetWindowsEnd(void);
-extern "C" void UIStyleEnd(void);
 extern "C" void LoadResourceSetNow(const char*);
-extern "C" void InitUIStyles(void);
 extern "C" void InitWidgetWindows(void);
 
 extern "C" int gUIBegun;
