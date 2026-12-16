@@ -53,8 +53,7 @@ extern CarBody* gCarBodies[8];
 #include "game/cartypes.h"
 #include "game/stunttype.h"
 
-// True when x is 0 but for rounding. nearzero.h has the same function in another spelling; with that one the
-// tests below come out different from the game (2026-12-16).
+// True when x is 0 but for rounding. nearzero.h has the same test in another spelling; both exist in the game.
 inline int NearZero(f32 x) {
     f64 d = __fabs(x);
     if ((f32)d <= __float_epsilon[0]) {
