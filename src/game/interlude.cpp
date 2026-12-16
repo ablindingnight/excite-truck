@@ -243,8 +243,6 @@ extern u8 gInterludeActive;     // active
 extern u8 gInterludeDone;
 extern f32 gInterludeTimeOffset;    // start offset
 extern u8 gInterludeFading;
-extern s8 lbl_8055E818;
-extern s8 lbl_8055E819;
 extern s32 gInterludeFadeFrame;  // fade frame
 extern u8 gInterludeSongNonOverlapping;
 extern s32 gInterludeEventCount;    // events
@@ -304,30 +302,34 @@ struct PlayerState {
     ValMatrix prev;  // offset 0x68: the pose blended from
     f32 prevFov;   // offset 0x98
 };
+bool gInterludeEditorHidden;     // hidden
+u8 gInterludePausePending;
+u8 gInterludeActive;     // active
+u8 gInterludeDone;
+f32 gInterludeTimeOffset;    // start offset
+u8 gInterludeFading;
+u8 gInterludeSongNonOverlapping;
+s32 gInterludeFadeFrame;  // fade frame
+s32 gInterludeEventCount;    // events
+s32 gInterludeEventIndex;
+InterludeEvent* gInterludeActionList; // the event list
+u8 gInterludeResetting;
+s32 gInterludeResetFrames;
+s32 gInterludeCarCount;    // cars
+s32 gInterludeLeaderIndex;
+bool gInterludeCameraOff;
+u8 gGlobalEventTimeOn;     // global event time on
+f32 gInterludeGlobalEventTime;    // global event time
+s32 gInterludeNameOverride;
+
 PlayerState gInterludePlayer;
 Message gInterludeMessage;
 AIOrder gInterludeCarOrders[8];       // each car's standing order
-// Constructor-free storage for the four views' last camera poses; ownership unproven.
-struct InterludePoses {
-    ValMatrix pose[4];
+// Each view's car heading. Retail guards this static as an object with a constructor. Names unproven.
+struct CarHeadings {
+    ValVec3 heading[4];
+    CarHeadings(void) {}
 };
-InterludePoses gInterludeLastCamPoses;       // each view's last camera pose
-ValVec3 gInterludeCarHeadings[4];         // each view's car heading
-char gInterludeStatusLine[0x130];      // status line
-char gInterludeInputLine[0x100];      // input line
-ValMatrix gInterludeCameraStart;
-ValMatrix gInterludeCameraEnd;
-ValVec3 gInterludeSavedCursor;
-ValVec3 gInterludeLastTeleportPoint;
-ValVec3 gInterludeCursor;            // cursor
-ValVec3 lbl_80438274;
-char gInterludeWaitWho[0x100];      // wait: who
-char gInterludeWaitExcept[0x100];      // wait: except
-ValVec3 gInterludeTeleportPoint;
-ValVec3 gInterludeTeleportFacePoint;
-ValVec3 gInterludeTeleportOffset;
-char gInterludeThinkWho[0x100];      // think: who
-char gInterludeThinkExcept[0x100];      // think: except
 extern "C" u8 gInterludeEditorKeys[];
 
 static const char* const gInterludeEventTypeNames = "debug\0camera\0effect\0sound\0teleport\0think\0wait\0text\0\0\0\0";
@@ -1268,12 +1270,8 @@ int ApplyInterludeCamera(CamView* view, int idx) {
     if (!IsInterludePlaying() || gInterludeCameraOff) {
         return 0;
     }
-    if (!lbl_8055E818) {
-        lbl_8055E818 = 1;
-    }
-    if (!lbl_8055E819) {
-        lbl_8055E819 = 1;
-    }
+    static ValMatrix lastPoses[4];    // each view's last camera pose
+    static CarHeadings cars;          // each view's car heading
     memset(view, 0, sizeof(CamView));
     int car = GetPlayerCarIndex(idx);
     if (gInterludePlayer.play.target >= 0) {
@@ -1350,19 +1348,35 @@ int ApplyInterludeCamera(CamView* view, int idx) {
         gInterludePlayer.prevFov = fovv;
     }
     view->fov = gInterludePlayer.play.fov;
-    gInterludeLastCamPoses.pose[idx] = view->pose;
-    gInterludeCarHeadings[idx] = camera_car->vel;
+    lastPoses[idx] = view->pose;
+    cars.heading[idx] = camera_car->vel;
     view->car = car;
     view->modeA = 0xB;
     view->modeB = 0xB;
     view->carId = camera_car->hint[0];
     CamListen listener;
     listener.car = car;
-    listener.pose = &gInterludeLastCamPoses.pose[idx];
-    listener.heading = &gInterludeCarHeadings[idx];
+    listener.pose = &lastPoses[idx];
+    listener.heading = &cars.heading[idx];
     SetSoundListener(&listener, 0);
     return 1;
 }
+
+char gInterludeStatusLine[0x130];      // status line
+char gInterludeInputLine[0x100];      // input line
+ValMatrix gInterludeCameraStart;
+ValMatrix gInterludeCameraEnd;
+ValVec3 gInterludeSavedCursor;
+ValVec3 gInterludeLastTeleportPoint;
+ValVec3 gInterludeCursor;            // cursor
+ValVec3 lbl_80438274;
+char gInterludeWaitWho[0x100];      // wait: who
+char gInterludeWaitExcept[0x100];      // wait: except
+ValVec3 gInterludeTeleportPoint;
+ValVec3 gInterludeTeleportFacePoint;
+ValVec3 gInterludeTeleportOffset;
+char gInterludeThinkWho[0x100];      // think: who
+char gInterludeThinkExcept[0x100];      // think: except
 
 void ApplyInterludeFade(s32* alpha) {
     if (gInterludeActive) {
@@ -2804,27 +2818,6 @@ int HandleInterludeKey(int key) {
 
 }  // extern "C"
 
-bool gInterludeEditorHidden;     // hidden
-u8 gInterludePausePending;
-u8 gInterludeActive;     // active
-u8 gInterludeDone;
-f32 gInterludeTimeOffset;    // start offset
-u8 gInterludeFading;
-u8 gInterludeSongNonOverlapping;
-s32 gInterludeFadeFrame;  // fade frame
-s32 gInterludeEventCount;    // events
-s32 gInterludeEventIndex;
-InterludeEvent* gInterludeActionList; // the event list
-u8 gInterludeResetting;
-s32 gInterludeResetFrames;
-s32 gInterludeCarCount;    // cars
-s32 gInterludeLeaderIndex;
-bool gInterludeCameraOff;
-u8 gGlobalEventTimeOn;     // global event time on
-f32 gInterludeGlobalEventTime;    // global event time
-s32 gInterludeNameOverride;
-s8 lbl_8055E818;
-s8 lbl_8055E819;
 s32 gInterludeMenuIndex;    // current menu
 s32 gInterludeMenuItemIndex;    // current item
 s32 gInterludeEditorKeySlot;    // editor key slot

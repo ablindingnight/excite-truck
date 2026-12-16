@@ -197,18 +197,24 @@ typedef struct BlimpCam {
     u8 pad54[4];
 } BlimpCam;
 
+void *gBlimpCamMode;
+void *gBlimpCamFlags;
+void *gFlyCamGate;
+s32 gDebugCamControlMode;
+s32 gBlimpCamCar;
+f32 gFreeCamYaw;
+f32 gFreeCamPitch;
+u32 gFreeCamLastTime;
+u8 gDebugCamModeButtonHeld;
+
 BlimpCam gBlimpCamState;
 // The applied frame and the keyboard camera's motion: three separate objects (with the blimp camera the unit's
 // functions reference three or more, so they share one base register as in the original).
 ValMatrix gBlimpCamFrame;
-ValVec3 gFreeCamVelocity;  // velocity
-ValVec3 gFreeCamSpin;  // spin
 
 
 extern s32 gDebugCamControlMode;        // the debug camera's control mode (0 keyboard, 1 pad, 2 free camera)
 extern u8 gDebugCamModeButtonHeld;         // the mode button last frame
-extern s8 gKeyCamVelocityCleared;         // keyboard velocity cleared
-extern s8 gKeyCamSpinCleared;         // keyboard spin cleared
 extern s32 gKeyCamLastTime;        // the keyboard camera's last update time (ms)
 extern u32 gOrbitCamLastTime;        // the orbit camera's last update time (ms)
 extern f32 gOrbitCamYaw;        // its yaw
@@ -306,18 +312,12 @@ void UpdateDebugCamera(int player) {
         spin.x = 0.0f;
         spin.y = 0.0f;
         spin.z = 0.0f;
-        if (!gKeyCamVelocityCleared) {
-            gFreeCamVelocity.Set(0.0f, 0.0f, 0.0f);
-            gKeyCamVelocityCleared = 1;
-        }
-        if (!gKeyCamSpinCleared) {
-            gFreeCamSpin.Set(0.0f, 0.0f, 0.0f);
-            gKeyCamSpinCleared = 1;
-        }
+        static RVec3 velocity(0.0f, 0.0f, 0.0f);
+        static RVec3 lastSpin(0.0f, 0.0f, 0.0f);
         dt = MinF((f32)(s32)(GetMilliseconds() - gKeyCamLastTime) / 1000.0f, 1.0f / 30.0f);
         gKeyCamLastTime = GetMilliseconds();
-        CamScl(&gFreeCamVelocity, 0.7f);
-        CamScl(&gFreeCamSpin, 0.7f);
+        CamScl(&velocity, 0.7f);
+        CamScl(&lastSpin, 0.7f);
         shift = IsKeyDown(0xFD);
         ctrl = IsKeyDown(0xFE) || IsKeyDown(0x3A);
         {
@@ -377,13 +377,13 @@ void UpdateDebugCamera(int player) {
             gCameraFov = MaxF(MinF(hi, gCameraFov), lo);
         }
         if (!CamIsZero(&spin)) {
-            gFreeCamSpin = spin;
+            lastSpin = spin;
         }
         if (!CamIsZero(&move)) {
-            gFreeCamVelocity = move;
+            velocity = move;
         }
-        CamMove(&gFreeCamPose, &gFreeCamVelocity);
-        Mat3FromEuler(&m, gFreeCamSpin);
+        CamMove(&gFreeCamPose, &velocity);
+        Mat3FromEuler(&m, lastSpin);
         Mat3Mul(&gFreeCamPose.rot, &m, &gFreeCamPose.rot);
     } else if (pad.info.b & 0x10) {
         // Orbit: the left stick turns about the vertical and tilts, the d-pad moves.
@@ -734,17 +734,6 @@ extern void *gFlyCamGate;
 }  // extern "C"
 
 // .sbss owned by this unit (0x8055F4E0-0x8055F518), in address order.
-void *gBlimpCamMode;
-void *gBlimpCamFlags;
-void *gFlyCamGate;
-s32 gDebugCamControlMode;
-s32 gBlimpCamCar;
-f32 gFreeCamYaw;
-f32 gFreeCamPitch;
-u32 gFreeCamLastTime;
-u8 gDebugCamModeButtonHeld;
-s8 gKeyCamVelocityCleared;
-s8 gKeyCamSpinCleared;
 s8 lbl_8055F503;
 s32 gKeyCamLastTime;
 u32 gOrbitCamLastTime;

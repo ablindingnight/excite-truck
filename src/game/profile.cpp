@@ -89,9 +89,10 @@ int ShowProfileSelectionMenu(int* slot, int (*confirm)(int), int create);
 extern u8 gProfileSlotAvailable[8];
 extern u8 gDemoProfileMenuShown;
 extern u8 gProfileMenuTransitionInEnabled;
-extern s8 gProfileMenuShownInitialized;
-struct ProfileMenuShown { u8 shown; };  // names unproven
-extern ProfileMenuShown gProfileMenuShown;
+struct ProfileMenuShown {  // names unproven
+    u8 shown;
+    ProfileMenuShown(u8 value) { shown = value; }
+};
 
 
 // The name entry screen's setup (dead in the shipped build; only its strings remain).
@@ -140,11 +141,6 @@ char gProfileSelectInfo[4][100];
 char* gSelectedSlotName;
 u8 gDemoProfileMenuShown;
 u8 gProfileMenuTransitionInEnabled;
-s8 gProfileMenuShownInitialized;
-// An aggregate: small-data aggregates are 4-aligned, which leaves retail's byte gap at 0x8055F2CB (a plain unused u8
-// there is dead-stripped by the linker and the flag moves down; flipdiff, G9 2026-11-17). Shape PROVISIONAL.
-ProfileMenuShown gProfileMenuShown;
-u8 gProfileSlotAvailable[8];
 
 
 // Menu records preserve five-word physical layout; callback source types remain provisional.
@@ -267,19 +263,16 @@ int DisplayProfileMenu(void) {
     MenuDesc desc={"demoprofile.lyt",0,0,0,0};
     desc.items=items;
     UpdateSlotLabels();
-    if (!gProfileMenuShownInitialized) {
-        gProfileMenuShown.shown=1;
-        gProfileMenuShownInitialized=1;
-    }
+    static ProfileMenuShown menu(1);
     int done=0;
     int result=-1;
     while (!done) {
-        if (gProfileMenuShown.shown && gProfileMenuTransitionInEnabled) UIPlayTransitionIn(desc.layout);
+        if (menu.shown && gProfileMenuTransitionInEnabled) UIPlayTransitionIn(desc.layout);
         result=UIDoMappedDialog(&desc,-999,-999,1);
         if (result==-1) {
-            gProfileMenuShown.shown=1;
+            menu.shown=1;
             UIPlayTransitionOut(desc.layout);
-        } else gProfileMenuShown.shown=0;
+        } else menu.shown=0;
         switch(result) {
         case -1: done=1; break;
         case 4: LoadProfileData(); break;
@@ -289,6 +282,8 @@ int DisplayProfileMenu(void) {
     }
     return result!=-1;
 }
+
+u8 gProfileSlotAvailable[8];
 
 void InitializePlayerProfiles(int emptyAvailable) {
     for (int slot = 0; slot < 4; slot++) {
