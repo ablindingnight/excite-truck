@@ -944,20 +944,6 @@ void GetSurfVertexDescList(const Surf* s, void** dl, u32* size) {
     *size = e->size;
 }
 
-// The header: byte order first, then file offsets to pointers. Name unproven.
-static inline void SwapHeader(Surf* s, u32 base) {
-    SwapWordLocal(&s->nverts);
-    SwapWordLocal(&s->verts);
-    SwapWordLocal(&s->attr);
-    SwapWordLocal(&s->uv);
-    SwapWordLocal(&s->size);
-    SwapWordLocal(&s->vfmt);
-    SwapWordLocal(&s->fmtDL);
-    Relocate(s->verts, base);
-    Relocate(s->attr, base);
-    Relocate(s->uv, base);
-}
-
 #ifndef __MWERKS__
 // PORT: model files carry their vertex arrays big-endian (GX-ready; the CPU-side header fields are little-endian and
 // the Wii swaps those). Skinned, morphing and wind-swayed surfaces are read by the CPU (Skin2, morph and bone-delta
@@ -1015,7 +1001,17 @@ static void PortHostOrderSurf(Surf* s) {
 #endif
 
 void FixupSurfaceHeader(Surf* s, u32 base) {  // one surface: header swap, file offsets to pointers, format DL
-    SwapHeader(s, base);
+    // Byte order first, then file offsets to pointers.
+    SwapWordLocal(&s->nverts);
+    SwapWordLocal(&s->verts);
+    SwapWordLocal(&s->attr);
+    SwapWordLocal(&s->uv);
+    SwapWordLocal(&s->size);
+    SwapWordLocal(&s->vfmt);
+    SwapWordLocal(&s->fmtDL);
+    Relocate(s->verts, base);
+    Relocate(s->attr, base);
+    Relocate(s->uv, base);
 #ifndef __MWERKS__
     PortHostOrderSurf(s);  // PORT: CPU-read vertex arrays to host byte order
 #endif

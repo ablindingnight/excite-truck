@@ -3289,18 +3289,6 @@ void NotifySolGroupRemoved(void* resource, void* user) {
 
 void ReleaseSolGroup(void* resource) { ReleaseResourceWithCallback(resource, NotifySolGroupRemoved, 0); }
 
-// The header: byte order first, then file offsets to pointers. Name unproven.
-static inline void SwapStaticObjectHeader(SolGroup* g) {
-    SwapWordLocal(&g->count);
-    SwapWordLocal(&g->index_count);
-    SwapWordLocal(&g->items);
-    SwapWordLocal(&g->index);
-    SwapWordLocal(&g->nodes);
-    Relocate(g->items, (u32)g);
-    Relocate(g->nodes, (u32)g);
-    Relocate(g->index, (u32)g);
-}
-
 // Loads the static-object list resource ('SOBL'): on first load byte-swaps it, turns its offsets into
 // pointers and sets up each object.
 SolGroup* LoadSolFile(const char* name) {
@@ -3308,7 +3296,15 @@ SolGroup* LoadSolFile(const char* name) {
     bool swapped = 0;
     SolGroup* group = (SolGroup*)ResourceGet(name, 'SOBL', &info, 0, 0, &swapped);
     if (group && swapped) {
-        SwapStaticObjectHeader(group);
+        // Byte order first, then file offsets to pointers.
+        SwapWordLocal(&group->count);
+        SwapWordLocal(&group->index_count);
+        SwapWordLocal(&group->items);
+        SwapWordLocal(&group->index);
+        SwapWordLocal(&group->nodes);
+        Relocate(group->items, (u32)group);
+        Relocate(group->nodes, (u32)group);
+        Relocate(group->index, (u32)group);
         int i;
         for (i = 0; i < group->count; i++) {
             SwapWord(&group->items[i]);
