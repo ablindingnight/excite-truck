@@ -5,6 +5,7 @@
 // car last. Names are guesses apart from the strings.
 // DrawCarModels draws all eight.
 // Talks to: animobj (base), wheelmod, drivmod, model, mrender, world, stuntpart.
+#include "game/stuntpart.h"
 #include "game/wheelmod.h"
 #include "game/mem.h"
 #include <revolution/MTX/vec.h>
@@ -78,7 +79,6 @@ void* CreateDriverModel(const char* name, s32 model, s32 inst);
 void FreeDriverModel(void* p);
 void DrawDriverModel(void* p, CarDrawState* c, int a);
 void RegisterShadowCaster(AnimObj* caster);
-void ApplyStuntFog(s32 index);
 void RestoreStuntFog(void);
 void* GetPhysMessagePhobs(void);
 s32 mrCreateBoneVectorCommand(int a, void* p, s32 n);

@@ -471,7 +471,6 @@ void DrawStuntSparks(void* cam, const StuntPart* stunt_part, const EfxCar* car) 
     }
 }
 
-void ResetStuntParts(void);
 
 void InitializeStuntEffects(void) {
     gStuntParts = new ("efxstuntcar") StuntPart[8];

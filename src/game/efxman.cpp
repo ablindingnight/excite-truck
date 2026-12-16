@@ -5,6 +5,7 @@
 // InitEfxSystems, LoadAllEffects, UpdateAllEfx and DrawAllEfx fan out to every effect subsystem in a
 // fixed order.
 // Talks to: partman, sparks, skid, fire, partemit, birds, stuntpart, world.
+#include "game/stuntpart.h"
 #include "game/strfunc.h"
 #include "game/fence.h"
 #include "game/carlights.h"
@@ -135,12 +136,8 @@ void InitBirdFlocks(void);
 void UpdateFlocks(void);
 void DrawBirds(void);
 void ResetLapStates(void);
-void InitializeStuntEffects(void);
-void FreeStuntParts(void);
-void ResetStuntParts(void);
 void UpdateStuntParts(f32 dt);
 void fn_802AB6D0(void);
-void DrawAllStuntParts(void);
 void ResetArtTiming(void);
 void ClearArtAnims(void);
 void InitTrackEffectTables(void);

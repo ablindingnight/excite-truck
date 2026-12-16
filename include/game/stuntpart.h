@@ -16,4 +16,21 @@ struct StuntSparkEv {
     bool flip;
 };
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void ApplyStuntFog(int idx);
+void DrawAllStuntParts(void);
+void DrawMenuParticles(void);
+void FreeStuntParts(void);
+void FreeUIStuntEmitters(void);
+void InitUIStuntEmitters(void);
+void InitializeStuntEffects(void);
+void ResetStuntParts(void);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

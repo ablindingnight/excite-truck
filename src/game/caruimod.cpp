@@ -3,6 +3,7 @@
 // draws it. Names are guesses apart from the file names, value keys and messages.
 // Main types: CarUIModel, CarUIScreen; the resource loaders are asynchronous.
 // Talks to: model, wheelmod, mrender, cenvmap, res (loading); used by garage and other menu screens.
+#include "game/stuntpart.h"
 #include "game/carbody.h"
 #include "game/dot.h"
 #include <stdio.h>
@@ -397,10 +398,7 @@ void UpdateMinWorld(f32 dt);
 void SetupMinWorldCar(s32 index, CarSetup* s);
 void SetMenuParticleTimeStep(f32 t);
 void UpdateMenuParticles(void);
-void InitUIStuntEmitters(void);
-void FreeUIStuntEmitters(void);
 void EmitUIStuntSpin(const ValMatrix* f, const Vec* off, f32 a, f32 b, f32 c);
-void DrawMenuParticles(void);
 void UpdateMenuStuntFloorEffect(f32* p, f32* a, u32* b, f32 dt);
 void SetStuntFog(f32 b, u32 a);
 void RestoreUIStuntFog(void);
