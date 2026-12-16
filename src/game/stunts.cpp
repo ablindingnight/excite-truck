@@ -640,7 +640,6 @@ extern f32 gCloseCallSpeed;  // close-call speed
 namespace {
 class CountTracker : public Tracker {
 public:
-    f32 RateCount(const RaceCarRec* race_car);
     CountTracker(StuntFactory* h, int c, f32 w, s32 fx) : Tracker(h, c) {
         effect = fx;
         window = w;
@@ -658,33 +657,22 @@ public:
     }
     virtual f32 Rate(const RaceCarRec* race_car) {
         f32 r;
-        int n;
         int full;
-        {
-            f32 t = timer - 0.016683351f;
-            timer = MaxF(0.0f, t);
-        }
-        if (race_car->airborne == 0 && !Grounded()) {
-            timer = timer > 2.0f * 0.016683351f ? timer : 2.0f * 0.016683351f;
+        timer = MaxF(0.0f, timer - 0.016683351f);
+        if (!race_car->Air() && !Grounded()) {
+            timer = MaxF(timer, 2.0f * 0.016683351f);
         }
         r = 0.0f;
         full = 0;
-        if (Capped()) {
-            n = ranks.count;
-            int k = Rank();
-            if (k == n - 1) {
-                full = 1;
-            }
+        if (Capped() && Rank() == NumRanks() - 1) {
+            full = 1;
         }
         if (NearZero(timer) || full) {
             if (count > 0) {
                 r = Collect(race_car);
             }
-            if (!full && playing > 0) {
-                if (effect) {
-                    AddAwardIntStat(effect, car, playing);
-                }
-                playing = 0;
+            if (!full) {
+                StopEffect();
             }
         } else if (count > 0) {
             Refresh();
@@ -742,31 +730,6 @@ public:
     s32 count;    // offset 0x264
     Blip* blip;   // offset 0x268
 };
-// Helper name unproven: shared inline body inferred from retail call and emission order.
-inline f32 CountTracker::RateCount(const RaceCarRec* race_car) {
-    f32 r;
-    int full;
-    timer = MaxF(0.0f, timer - 0.016683351f);
-    if (!race_car->Air() && !Grounded()) {
-        timer = MaxF(timer, 2.0f * 0.016683351f);
-    }
-    r = 0.0f;
-    full = 0;
-    if (Capped() && Rank() == NumRanks() - 1) {
-        full = 1;
-    }
-    if (NearZero(timer) || full) {
-        if (count > 0) {
-            r = Collect(race_car);
-        }
-        if (!full) {
-            StopEffect();
-        }
-    } else if (count > 0) {
-        Refresh();
-    }
-    return r;
-}
 
 }  // namespace
 
@@ -883,7 +846,7 @@ inline f32 CloseCallTracker::Rate(const RaceCarRec* race_car) {
     if (count > 0 && Rank() > 0) {
         flags |= 1;
     }
-    r = CountTracker::RateCount(race_car);
+    r = CountTracker::Rate(race_car);
     n = ranks.count;
     int rankValue = Rank();
     if (rankValue == n - 1) {
@@ -1358,7 +1321,7 @@ inline f32 JumpComboTracker::Rate(const RaceCarRec* race_car) {
         }
     }
     jumped = 0;
-    r = CountTracker::RateCount(race_car);
+    r = CountTracker::Rate(race_car);
     return r;
 }
 
@@ -1455,7 +1418,7 @@ inline f32 ThrowTracker::Rate(const RaceCarRec* race_car) {
             handle = 0;
         }
     }
-    r = CountTracker::RateCount(race_car);
+    r = CountTracker::Rate(race_car);
     return r;
 }
 
@@ -1475,7 +1438,7 @@ inline f32 SpinTracker::Rate(const RaceCarRec* race_car) {
             }
         }
     }
-    r = CountTracker::RateCount(race_car);
+    r = CountTracker::Rate(race_car);
     if (rolls > 0) {
         Crash(race_car);
     }
@@ -1527,7 +1490,7 @@ inline f32 RingTracker::Rate(const RaceCarRec* race_car) {
         queued--;
         PlaySound(snd);
     }
-    r = CountTracker::RateCount(race_car);
+    r = CountTracker::Rate(race_car);
     return r;
 }
 
