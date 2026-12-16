@@ -30,36 +30,11 @@ public:
     virtual void Spawn(const Vec* pos, const Vec* vel, int slot, int a) = 0;
 };
 
-class SparkNode {
-public:
-    virtual const char* GetName(void);
-    virtual int Has(const char* key);
-    virtual int GetPair(int index, const char** key, const char** value);
-    virtual const char* GetValue(const char* key);
-    virtual const char* GetString(const char* key, const char* def);
-    virtual s32 GetIntValue(const char* key);
-    virtual s32 GetInt(const char* key, s32 def);
-    virtual f32 GetFloat(const char* key);
-    virtual f32 GetFloat(const char* key, f32 def);
-    virtual s32 GetBoolValue(const char* key);
-    virtual int GetBool(const char* key, int def);
-    virtual ValVec3 GetVec3(const char* key);
-    virtual ValVec3 GetVec3Or(const char* key, ValVec3 def);
-    virtual void Unk3C(void);
-    virtual void Unk40(void);
-    virtual void Unk44(void);
-    virtual void Unk48(void);
-    virtual void Unk4C(void);
-    virtual void Unk50(void);
-    virtual void Unk54(void);
-    virtual void Unk58(void);
-    virtual SparkNode* Find(const char* name);
-};
-
 #include "game/fxseq.h"
 #include "game/tadds.h"
 #include "game/tscale.h"
 #include "game/vecmul.h"
+#include "game/trkefx.h"
 
 f32 Dot(float, float, float, float, float, float);
 extern "C" {
@@ -72,7 +47,6 @@ void* CreateParticleSystem(PartParams* params, const char* owner, const char* te
 void DestroyParticleSystem(void* sys);
 void EmitParticles(void* sys, const void* pos, const void* dir);
 Chunks* CreateDefaultChunkSystem(int type, const char* base, int inst, const char* remap);
-SparkNode* FindTrackEffectNode(const char* name);
 const Vec* GetLightDirection(void);
 }
 
@@ -298,9 +272,9 @@ void LoadTerrainChunkData(void) {
         TerChunk* tc = &gTerChunkSystems[i];
         char buf[32];
         SafeSprintf(buf, sizeof(buf), "terrain_%d", i);
-        SparkNode* node = FindTrackEffectNode(buf);
+        ValueNode* node = FindTrackEffectNode(buf);
         if (node) {
-            node = node->Find("chunk");
+            node = node->FindChild("chunk");
         }
         if (node) {
             tc->sys = CreateDefaultChunkSystem(2, "terchunk", n, node->GetString("texture", ""));

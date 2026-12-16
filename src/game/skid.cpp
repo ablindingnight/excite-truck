@@ -15,6 +15,7 @@
 #include "macros.h"
 #include <revolution/MTX.h>
 #include "game/tscale.h"
+#include "game/trkefx.h"
 
 struct SkidPt {
     SkidPt(void);
@@ -46,37 +47,10 @@ struct SkidSlot {
     f32 time;  // offset 0x4
 };
 
-class SkidNode {
-public:
-    virtual const char* GetName(void);
-    virtual int Has(const char* key);
-    virtual int GetPair(int index, const char** key, const char** value);
-    virtual const char* GetValue(const char* key);
-    virtual const char* GetString(const char* key, const char* def);
-    virtual s32 GetIntValue(const char* key);
-    virtual s32 GetInt(const char* key, s32 def);
-    virtual f32 GetFloat(const char* key);
-    virtual f32 GetFloat(const char* key, f32 def);
-    virtual s32 GetBoolValue(const char* key);
-    virtual int GetBool(const char* key, int def);
-    virtual ValVec3 GetVec3(const char* key);
-    virtual ValVec3 GetVec3Or(const char* key, ValVec3 def);
-    virtual void Unk3C(void);
-    virtual void Unk40(void);
-    virtual void Unk44(void);
-    virtual void Unk48(void);
-    virtual void Unk4C(void);
-    virtual void Unk50(void);
-    virtual void Unk54(void);
-    virtual void Unk58(void);
-    virtual SkidNode* Find(const char* name);
-};
-
 extern "C" {
 int InitSkidSpline(int n, int k, f32 w);
 void AddSkidRibbonSegment(const Vec* p, const Vec* a, const Vec* b, int on, f32 alpha);
 void EndTriStripMode(void);
-SkidNode* FindTrackEffectNode(const char* name);
 }
 
 void* operator new[](size_t size, const char* name);
@@ -155,7 +129,7 @@ void DrawSkidMarks(void) {
     }
 }
 
-void ParseSkidParameters(SkidType* t, SkidNode* n) {
+void ParseSkidParameters(SkidType* t, ValueNode* n) {
     t->tex = LoadTextureByName(n->GetValue("texture"), 0);
     t->bias = n->GetFloat("alpha_bias");
     t->slope = n->GetFloat("alpha_slope");
@@ -171,9 +145,9 @@ int LoadTerrainSkidData(void) {
     for (int i = 0; i < 8; i++) {
         char buf[32];
         SafeSprintf(buf, 32, "terrain_%d", i);
-        SkidNode* n = FindTrackEffectNode(buf);
+        ValueNode* n = FindTrackEffectNode(buf);
         if (n) {
-            n = n->Find("skid");
+            n = n->FindChild("skid");
         }
         if (n) {
             ParseSkidParameters(&gSkidTypes[gSkidTypeCount], n);

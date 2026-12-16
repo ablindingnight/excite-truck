@@ -40,18 +40,6 @@ struct NamedCam {
 };
 
 // Camera definition reader (only the slot used here is named).
-class CamReader {
-public:
-    virtual const char* Tag(void);  // 0x08
-    virtual void v0C(void);
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual const char* GetString(const char* key, const char* def);  // 0x18
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual f32 GetFloat(const char* key);  // 0x24
-};
-
 extern "C" {
 void GetCameraPoseAndFov(int view_index, ValMatrix* pose, f32* fov);
 }
@@ -189,11 +177,11 @@ NamedCam* FindNamedCamera(const char* name) {
     return 0;
 }
 
-void LoadCameraPose(NamedCam* camera, CamReader* reader, int n);
+void LoadCameraPose(NamedCam* camera, ValueNode* reader, int n);
 extern const char* gDefaultNamedCamName;
 
 // Reads one named camera and remembers the special "house" and default ones.
-void ReadNamedCamera(CamReader* reader, const char* def) {
+void ReadNamedCamera(ValueNode* reader, const char* def) {
     const char* name = reader->GetString("name", def);
     NamedCam* camera = &gNamedCams[gNamedCamCount++];
     LoadCameraPose(camera, reader, gNamedCamCount);
@@ -355,12 +343,12 @@ void ClearNamedCams(void) {
 }
 
 // Handles one camera-file block; returns whether the tag was recognised.
-int ReadNamedCameraBlock(CamReader* reader) {
-    if (!strcasecmp(reader->Tag(), "raceday")) {
+int ReadNamedCameraBlock(ValueNode* reader) {
+    if (!strcasecmp(reader->GetName(), "raceday")) {
         ReadNamedCamera(reader, gDefaultNamedCamName);
-    } else if (!strcasecmp(reader->Tag(), "house")) {
+    } else if (!strcasecmp(reader->GetName(), "house")) {
         ReadNamedCamera(reader, "house");
-    } else if (!strcasecmp(reader->Tag(), "namedcam")) {
+    } else if (!strcasecmp(reader->GetName(), "namedcam")) {
         ReadNamedCamera(reader, "def_name");
     } else {
         return 0;
@@ -525,7 +513,7 @@ static void NamedCamWrite(const NamedCam* camera) {
     DebugPrint("\tfov\t%1.3f\r\n", camera->fov);
 }
 
-void LoadCameraPose(NamedCam* camera, CamReader* reader, int n) {
+void LoadCameraPose(NamedCam* camera, ValueNode* reader, int n) {
     camera->pose.pos.x = reader->GetFloat("location_x");
     camera->pose.pos.y = reader->GetFloat("location_y");
     camera->pose.pos.z = reader->GetFloat("location_z");

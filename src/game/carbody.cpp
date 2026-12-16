@@ -9,6 +9,7 @@
 #include "game/physics.h"
 #include "game/rigid.h"
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/stuntpart.h"
 #include "game/weather.h"
 #include "game/rvec4.h"
@@ -408,40 +409,9 @@ CarBody::CarBody(void) {
 
 extern "C" {
 
-class CbValueNode {
-public:
-    virtual const char* GetName(void);
-    virtual int Has(const char* key);
-    virtual int GetPair(int index, const char** key, const char** value);
-    virtual const char* GetValue(const char* key);
-    virtual const char* GetString(const char* key, const char* def);
-    virtual s32 GetIntValue(const char* key);
-    virtual s32 GetInt(const char* key, s32 def);
-    virtual f32 GetFloat(const char* key);
-    virtual f32 GetFloat(const char* key, f32 def);
-    virtual s32 GetBoolValue(const char* key);
-    virtual int GetBool(const char* key, int def);
-    virtual ValVec3 GetVec3(const char* key);
-    virtual ValVec3 GetVec3Or(const char* key, ValVec3 def);
-    virtual void v3C(void);
-    virtual void v40(void);
-    virtual void v44(void);
-    virtual void v48(void);
-    virtual void v4C(void);
-    virtual void v50(void);
-    virtual s32 GetEnum(const char* key, const char* def);  // 0x54
-};
-
-class CbValueTable {
-public:
-    virtual CbValueNode* FindChild(const char* name);  // 0x8
-};
-
-CbValueTable* LoadValueTable(const char* name);
-void FreeValueTable(CbValueTable* table);
 CarLayout* GetCarLayout(const char* car);  // carlayout.cpp
 CarStateBlock* FindVehicleBlockById(s32);
-void LoadCarChassisParams(CbSetup* setup, CbValueTable* table);
+void LoadCarChassisParams(CbSetup* setup, ValueTable* table);
 void ApplyTweakMultipliers(CbSetup* setup, const TweakMul* tune);
 void ApplyDamageFactor(s32 car, void* look);
 u8* InitDeityCarSlot(s32 car_index, CarBody* body);
@@ -471,7 +441,7 @@ extern "C" {
    The CarDesc view cd of the descriptor is passed to the four (p, desc) calls: those argument moves keep cd's copy alive into
    scheduling pass 1 as a user of d's entry copy, so d's copy (mr r28,r4) is scheduled before this's (mr r27,r3). */
 /* Helper name unproven (interlude has the same one for ValueNode) */
-static inline s32 GetEnumOr(CbValueNode* node, const char* key, const char* names, s32 def) {
+static inline s32 GetEnumOr(ValueNode* node, const char* key, const char* names, s32 def) {
     return node->Has(key) ? node->GetEnum(key, names) : def;
 }
 }  // extern "C"
@@ -501,8 +471,8 @@ void CarBody::Init(BodyDesc* d) {
         state_block = 0;
     }
     SafeSprintf(path, 0x50, "%s.car/physics.val", ident.model);
-    CbValueTable* table = LoadValueTable(path);
-    CbValueNode* chassis = table->FindChild("Chassis");
+    ValueTable* table = LoadValueTable(path);
+    ValueNode* chassis = table->FindChild("Chassis");
     chase_camera_dist = chassis->GetFloat("chase_camera_dist", 0.0f);
     chase_camera_height = chassis->GetFloat("chase_camera_height", 0.0f);
     const ValVec3& head = chassis->GetVec3("head_pos");
@@ -536,7 +506,7 @@ void CarBody::Init(BodyDesc* d) {
     setup.grip = setup.grip * (0.5f * (f2F4 + f2F8));
     setup.slip = setup.slip * tire_slip_factor;
     for (s32 i = 0; i < 4; i++) {
-        CbValueNode* axle = table->FindChild((i == 0 || i == 1) ? "Front" : "Rear");
+        ValueNode* axle = table->FindChild((i == 0 || i == 1) ? "Front" : "Rear");
         wheels[i].radius = cd->wheel[i];
         wheels[i].compression_limit_y = In(axle->GetFloat("max_compression", 8.0f)) - wheels[i].radius;
         setup.wheels[i].radius = wheels[i].radius;

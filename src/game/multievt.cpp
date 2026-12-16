@@ -50,15 +50,6 @@ struct NameEntry {
     const char* name;
 };
 
-
-class VN {
-public:
-    virtual void v08(void);
-    virtual void v0C(void);
-    virtual void v10(void);
-    virtual const char* v14(const char* key);
-};
-
 extern "C" {
 int AreFirstTwoControllersConnected(void);
 int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing);
@@ -341,7 +332,7 @@ inline void CourseTex::Pick(void) {
         c->Get(&track, &eve);
         EventInfo* ev = FindTrackEvent(track, eve);
         id = ev->id;
-        const char* name_ = ((VN*)ev->node)->v14("friendly_name");
+        const char* name_ = ev->node->GetValue("friendly_name");
         SafeStrCopy(name, name_, 100);
     } else {
         id = -1;
@@ -353,7 +344,7 @@ inline void CourseTex::Pick(void) {
 inline CourseTex::CourseTex(const PathEventList* unlocks) : DynoTex(unlocks->count, 0) {
     for (int i = 0; i < unlocks->count; i++) {
         char buf[0x21];
-        const char* name = ((VN*)GetEvent(unlocks->data[i].id)->node)->v14("name");
+        const char* name = GetEvent(unlocks->data[i].id)->node->GetValue("name");
         const char* const prefix = "career_";
         if (!strncmp(name, prefix, strlen(prefix))) {
             name += strlen(prefix);
@@ -738,7 +729,7 @@ int ChooseMultiplayerCourse(s32* key, const PathEventList* list) {
 }
 
 const char* LoadCareerEventTexture(int event_id) {
-    const char* name = ((VN*)GetEvent(event_id)->node)->v14("name");
+    const char* name = GetEvent(event_id)->node->GetValue("name");
     const char* prefix = "career_";
     if (!strncmp(name, prefix, strlen(prefix))) {
         name += strlen(prefix);

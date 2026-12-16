@@ -35,18 +35,6 @@
 void* operator new(size_t size, const char* name);
 void* operator new[](size_t size, const char* name);
 
-class ArtNode {
-public:
-    virtual const char* GetName(void);
-    virtual int Has(const char* key);
-    virtual int GetPair(int index, const char** key, const char** value);
-    virtual const char* GetValue(const char* key);
-    virtual const char* GetString(const char* key, const char* def);
-    virtual s32 GetIntValue(const char* key);
-    virtual s32 GetInt(const char* key, s32 def);
-    virtual f32 GetFloat(const char* key);
-};
-
 // A name -> value mapping table entry, terminated by id 0.
 #include "game/valuebinding.h"
 
@@ -201,7 +189,7 @@ u32 ParseJustifyFlags(const char* text) {
     return flags;
 }
 
-int ReadArtNodeFloat(ArtNode* n, const char* key, f32* out) {
+int ReadArtNodeFloat(ValueNode* n, const char* key, f32* out) {
     if (n && n->Has(key)) {
         if (out) {
             *out = n->GetFloat(key);
@@ -211,7 +199,7 @@ int ReadArtNodeFloat(ArtNode* n, const char* key, f32* out) {
     return 0;
 }
 
-f32 GetArtNodeTime(ArtNode* n, ArtNode* named, const f32* base) {
+f32 GetArtNodeTime(ValueNode* n, ValueNode* named, const f32* base) {
     f32 base_time = base ? *base : 0.0f;
     if (n->Has("t")) {
         const char* time_text = n->GetValue("t");
@@ -230,7 +218,7 @@ f32 GetArtNodeTime(ArtNode* n, ArtNode* named, const f32* base) {
     return base_time;
 }
 
-f32 ArtGetKeyTime(ArtNode* n, ArtNode* named, const f32* base) { return GetArtNodeTime(n, named, base); }
+f32 ArtGetKeyTime(ValueNode* n, ValueNode* named, const f32* base) { return GetArtNodeTime(n, named, base); }
 
 void ResetArtTiming(void) {
     gArtAnimCount = 0;
@@ -380,7 +368,7 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
         int k;
         path->elem = path_node->GetIntValue("elem_idx");
         const V2C pxy = path_node->GetPointOr("xy", ValPoint(V2C(0.0f, 0.0f)));
-        f32 t0 = GetArtNodeTime((ArtNode*)path_node, (ArtNode*)named, 0);
+        f32 t0 = GetArtNodeTime(path_node, named, 0);
         nFrames = 0;
         ValueNode* c;
         for (int j = 0; (c = path_node->GetChildAt(j)) != 0; j++) {
@@ -395,7 +383,7 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
             ArtKey* key = &path->keys[k];
             ArtKey* prev = k > 0 ? &path->keys[k - 1] : 0;
             n = frames[k];
-            key->t = t0 + ArtGetKeyTime((ArtNode*)n, (ArtNode*)named, &prev->t);
+            key->t = t0 + ArtGetKeyTime(n, named, &prev->t);
             if (n->Has("spin")) {
                 AxisQuat(&key->q, ValV3(0.0f, 0.0f, -(0.017453292f * n->GetFloat("spin", 0.0f))));
             } else {
@@ -476,7 +464,7 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
         f32 lengthv = a->length;
         a->length = lengthv > last ? lengthv : last;
     }
-    ReadArtNodeFloat((ArtNode*)named, "__anim_end__", &a->length);
+    ReadArtNodeFloat(named, "__anim_end__", &a->length);
     FreeValueTable(table);
     gArtAnims[gArtAnimCount++] = a;
     return a;

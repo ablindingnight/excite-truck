@@ -18,6 +18,8 @@
 #include "game/kernel.h"
 #include "game/log.h"
 #include "game/moduletag.h"
+#include "game/gamedb.h"
+#include "game/raceopts.h"
 // Code 0x8020F3B4-0x802114F4, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
 // CC0; file src/auto/text_8020F3B4_.c), where its functions match exactly. Unit name is provisional.
 // CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
@@ -77,7 +79,6 @@ extern Unk_804902C4 gTrackMusicShuffle;
 extern long gTrackMusicShuffleIndex;
 extern GameSound *gTrackMusicGoalLineSound;
 extern ILayout *gTrackMusicLayout;
-extern long GetPhysicsRaceOpts();
 extern void SetMp3Volume(float vol);
 extern long GetMp3TrackCount(void);
 extern void WaitForMp3TrackAbort();
@@ -280,21 +281,10 @@ extern long gTrackMusicSongCount;
 extern long gTrackMusicSelection;
 extern long gTrackMusicPage;
 extern long gTrackMusicPageCount;
-extern void *GetEvent__Fi(long);
 extern long RequestMp3Abort(void);
 }  // extern "C"
-// The current event's info object (event + 0x20); slot 0x18 looks up a string by key.
-class EventInfo {
-public:
-    virtual void vf08(void);
-    virtual void vf0C(void);
-    virtual void vf10(void);
-    virtual void vf14(void);
-    virtual const char *GetString(const char *key, const char *fallback);
-};
-
 extern "C" void SelectEventTrackMusic(void) {
-    EventInfo *object = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
+    ValueNode *object = GetEvent(GetPhysicsRaceOpts()->event)->node;
     const char *name = object->GetString("name", "invalid_contest");
     long idx = GetContestSongIndex(name);
     if (idx >= 0 && idx < gTrackMusicSongs.m_count) {
@@ -392,23 +382,23 @@ extern unsigned char gTrackMusicDefaultAll;
 extern unsigned char gTrackMusicRandomAll;
 }  // extern "C"
 extern "C" void SaveTrackMusicChoice(void) {
-    EventInfo *ev;
+    ValueNode *ev;
     ClearMp3TrackRequest();
     if (gTrackMusicSelection == -2) {
-        ev = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
+        ev = GetEvent(GetPhysicsRaceOpts()->event)->node;
         SetTrackMusicEntry(0, "", ev->GetString("name", "invalid_contest"));
         if (gTrackMusicDefaultAll) {
             SetAllTrackMusic(0, IdentGetCurrentSlot());
         }
     } else if (gTrackMusicSelection == -1) {
-        ev = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
+        ev = GetEvent(GetPhysicsRaceOpts()->event)->node;
         SetTrackMusicEntry(1, "", ev->GetString("name", "invalid_contest"));
         if (gTrackMusicRandomAll) {
             SetAllTrackMusic(1, IdentGetCurrentSlot());
         }
     } else {
         long idx = gTrackMusicSelection + gTrackMusicPage * 10;
-        ev = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
+        ev = GetEvent(GetPhysicsRaceOpts()->event)->node;
         SetTrackMusicEntry(2, ((char **)gTrackMusicSongs.m_entries)[idx], ev->GetString("name", "invalid_contest"));
         gTrackMusicIndex = idx;
     }
@@ -563,7 +553,7 @@ extern "C" void UpdateTrackMusic(unsigned char muted) {
     long busy;
     long now;
     long inWindow;
-    EventInfo *object;
+    ValueNode *object;
 
     if (!gRaceMusicLoaded || !gPostRaceMusicLoaded || !gPreRaceMusicLoaded) {
         LoadTrackMusicFiles();
@@ -615,7 +605,7 @@ extern "C" void UpdateTrackMusic(unsigned char muted) {
     if (GetRequestedMp3Track() == -1 && !inWindow) {
         RequestMp3Track(gTrackMusicIndex);
         EnableMp3();
-        object = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
+        object = GetEvent(GetPhysicsRaceOpts()->event)->node;
         if (*(long *)FindTrackMusicEntry(object->GetString("name", "invalid_contest")) == 1 &&
             gTrackMusicSongCount > 0) {
             gTrackMusicIndex = NextRandomSong();
@@ -864,21 +854,19 @@ long HandleTrackMusicKey(long key) {
 }
 
 extern void SetPrimaryOnlyFlag(void);
-extern long GetPhysicsRaceOpts(void);
-extern void *GetEvent__Fi(long);
 extern unsigned char gTrackMusicDefaultAll;
 extern unsigned char gTrackMusicRandomAll;
 }  // extern "C"
 extern "C" void UpdateTrackMusicMenu(void) {
     long mode;
     long count;
-    EventInfo *object;
+    ValueNode *object;
 
     if (gTrackMusicSongCountChanged) {
         gTrackMusicSelection = -2;
         if (gTrackMusicSongCount > 0) {
             SelectEventTrackMusic();
-            object = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
+            object = GetEvent(GetPhysicsRaceOpts()->event)->node;
             mode = *(long *)FindTrackMusicEntry(object->GetString("name", "invalid_contest"));
             if (mode == 1) {
                 gTrackMusicSelection = -1;
@@ -905,7 +893,7 @@ extern "C" void OpenTrackMusicMenu(void) {
     long n;
     long q;
     long r;
-    EventInfo *object;
+    ValueNode *object;
 
     if (IsNetworkSessionActive() == 0) {
         PausePhysics();
@@ -917,7 +905,7 @@ extern "C" void OpenTrackMusicMenu(void) {
     gTrackMusicPrevIndex = gTrackMusicIndex;
     gTrackMusicDefaultAll = 0;
     gTrackMusicRandomAll = 0;
-    object = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
+    object = GetEvent(GetPhysicsRaceOpts()->event)->node;
     mode = *(long *)FindTrackMusicEntry(object->GetString("name", "invalid_contest"));
     if (mode == 1) {
         gTrackMusicSelection = -1;
