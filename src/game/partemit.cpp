@@ -148,7 +148,7 @@ void SortEmitterDefinitions(void);
 void LoadParticleEmitters(void);
 void ClearEmitterInsts(void);
 void ReleaseEmitterDefSystems(void);
-void UpdateEmitterSystems(void);
+void ResetEmitterSystems(void);
 int HandleEmitterSpawnEvent(const void* ev);
 int HandleEmitterFxEvent(const void* ev);
 void FireEmitterInst(EmitterInst* instance);
@@ -179,7 +179,7 @@ void CleanupParticleEffects(void) {
 }
 
 void ResetEmittersAndTints(void) {
-    UpdateEmitterSystems();
+    ResetEmitterSystems();
     for (int i = 0; i < GetViewCount(); i++) {
         gFullScreenTints[i] = 0;
     }
@@ -416,7 +416,7 @@ void ReleaseEmitterDefSystems(void) {
     }
 }
 
-void UpdateEmitterSystems(void) {
+void ResetEmitterSystems(void) {
     EmitterDef* d = gEmitterDefs;
     for (int i = 0; i < gEmitterDefCount; d++, i++) {
         if (d->chunk.sys) {
