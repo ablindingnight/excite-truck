@@ -2715,14 +2715,8 @@ extern f32 gSpinTriggerWobbleSpeed;  // spin trigger wobble speed
 
 
 static inline void LaunchBump(Token* token) {
-    ValMatrix frame;
     token->active = 1;
-    frame.rot.Identity();
-    frame.pos.Set(0.0f, 0.0f, 0.0f);
-    frame.pos.x = token->pos.x;
-    frame.pos.y = token->pos.y;
-    frame.pos.z = token->pos.z;
-    token->body->SetState((&frame), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
+    token->Show();
 }
 
 /* Helper name unproven */
