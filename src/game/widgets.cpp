@@ -282,7 +282,6 @@ static inline unsigned int PaletteGrayColorObservedNew(int r,int g,int b,int a){
 extern "C" {void UpdateRollingRows(ButtonList*);
 static inline float PaletteFractionObservedNew(float current,float low,float high){float extent=high-low;float offset=current-low;return(float)AbsD(offset)/(float)AbsD(extent);}
 }
-static inline void PaletteFillCenters391(float* out,float origin,float height){out[0]=origin+(4.0f)*height;out[1]=origin+(3.0f)*height;out[2]=origin+(2.0f)*height;out[3]=origin+height;out[4]=origin;out[5]=origin-height;out[6]=origin-(2.0f)*height;out[7]=origin-(3.0f)*height;out[8]=origin-(4.0f)*height;}
 
 
 
@@ -2084,7 +2083,16 @@ void ButtonList::Draw(void) {
     }
 
 
-    float positions[9];PaletteFillCenters391(positions,this->y,this->lineHeight);
+    float positions[9];
+    positions[0] = this->y + 4.0f * this->lineHeight;
+    positions[1] = this->y + 3.0f * this->lineHeight;
+    positions[2] = this->y + 2.0f * this->lineHeight;
+    positions[3] = this->y + this->lineHeight;
+    positions[4] = this->y;
+    positions[5] = this->y - this->lineHeight;
+    positions[6] = this->y - 2.0f * this->lineHeight;
+    positions[7] = this->y - 3.0f * this->lineHeight;
+    positions[8] = this->y - 4.0f * this->lineHeight;
 
 
     float normal[9]={0.0f,0.0f,0.0f,0.0f,1.0f,0.0f,0.0f,0.0f,0.0f};
