@@ -102,6 +102,8 @@ struct Shadow : Item {
         hi->x = this->hi.x;
         hi->y = this->hi.y;
     }
+    void SetMatrix(const V2* side, const V2* along, const V2* origin);
+    void SetFrame(const V2* side, const V2* along, const V2* origin);
     V2 lo;           // offset 0x14
     V2 hi;           // offset 0x1C
     f32 mtx[2][4];   // offset 0x24
@@ -152,31 +154,31 @@ static inline s32 LoadTex(const char* name) { return *name ? LoadTextureWithLoad
 // FillA/FillB are (non-static) inlines defined before Grid: retail's weak strings come out in reverse creation
 // order, FillA ("size", "rot"), FillB ("size"), then Grid's ctor ("tmp"), each function its own "size" (G9).
 extern "C" {
-static inline void SetShadowMatrix(Shadow* shadow, const V2* side, const V2* along, const V2* origin) {
+inline void Shadow::SetMatrix(const V2* side, const V2* along, const V2* origin) {
     f32 ax = origin->x;
     f32 ay = origin->y;
     f32 det = side->x * along->y - along->x * side->y;
-    shadow->mtx[0][0] = along->y / det;
-    shadow->mtx[0][1] = 0.0f;
-    shadow->mtx[0][2] = -along->x / det;
-    shadow->mtx[1][0] = -side->y / det;
-    shadow->mtx[1][1] = 0.0f;
-    shadow->mtx[1][2] = side->x / det;
-    shadow->mtx[0][3] = -(ax * shadow->mtx[0][0] + ay * shadow->mtx[0][2]);
-    shadow->mtx[1][3] = -(ay * shadow->mtx[1][2] + ax * shadow->mtx[1][0]);
-    shadow->mtx[1][0] *= -1.0f;
-    shadow->mtx[1][1] *= -1.0f;
-    shadow->mtx[1][2] *= -1.0f;
-    shadow->mtx[1][3] *= -1.0f;
-    shadow->mtx[1][3] += 1.0f;
+    mtx[0][0] = along->y / det;
+    mtx[0][1] = 0.0f;
+    mtx[0][2] = -along->x / det;
+    mtx[1][0] = -side->y / det;
+    mtx[1][1] = 0.0f;
+    mtx[1][2] = side->x / det;
+    mtx[0][3] = -(ax * mtx[0][0] + ay * mtx[0][2]);
+    mtx[1][3] = -(ay * mtx[1][2] + ax * mtx[1][0]);
+    mtx[1][0] *= -1.0f;
+    mtx[1][1] *= -1.0f;
+    mtx[1][2] *= -1.0f;
+    mtx[1][3] *= -1.0f;
+    mtx[1][3] += 1.0f;
 }
 
-inline void SetXLShadowFrame(Shadow* shadow, const V2* side, const V2* along, const V2* origin) {
-    SetShadowMatrix(shadow, side, along, origin);
-    shadow->lo.x = MinF(origin->x, MinF(origin->x + side->x, MinF(origin->x + along->x, along->x + (origin->x + side->x))));
-    shadow->lo.y = MinF(origin->y, MinF(origin->y + side->y, MinF(origin->y + along->y, along->y + (origin->y + side->y))));
-    shadow->hi.x = MaxF(origin->x, MaxF(origin->x + side->x, MaxF(origin->x + along->x, along->x + (origin->x + side->x))));
-    shadow->hi.y = MaxF(origin->y, MaxF(origin->y + side->y, MaxF(origin->y + along->y, along->y + (origin->y + side->y))));
+inline void Shadow::SetFrame(const V2* side, const V2* along, const V2* origin) {
+    SetMatrix(side, along, origin);
+    lo.x = MinF(origin->x, MinF(origin->x + side->x, MinF(origin->x + along->x, along->x + (origin->x + side->x))));
+    lo.y = MinF(origin->y, MinF(origin->y + side->y, MinF(origin->y + along->y, along->y + (origin->y + side->y))));
+    hi.x = MaxF(origin->x, MaxF(origin->x + side->x, MaxF(origin->x + along->x, along->x + (origin->x + side->x))));
+    hi.y = MaxF(origin->y, MaxF(origin->y + side->y, MaxF(origin->y + along->y, along->y + (origin->y + side->y))));
 }
 
 inline void RotateV2By90(V2* v) {
@@ -207,7 +209,7 @@ inline void FillA(Shadow* shadow, ValueNode* node, const ValMatrix* object_frame
     RotateVector2D(&side, rot);
     AddScaled(&org, &org, -0.5f, &side);
     AddScaled(&org, &org, -0.5f, &along);
-    SetXLShadowFrame(shadow, &side, &along, &org);
+    shadow->SetFrame(&side, &along, &org);
     shadow->type = 0;
 }
 
@@ -234,7 +236,7 @@ inline void FillB(Shadow* shadow, ValueNode* node, const V2* pos, f32 scale) {
         f32 k = LerpRange(-0.6f, -0.1f, 0.4f, 1.0f, Dot(&n2, &dir));
         ScaleVector2f(&along, &along, k);
     }
-    SetXLShadowFrame(shadow, &side, &along, &org);
+    shadow->SetFrame(&side, &along, &org);
     shadow->type = 1;
 }
 }  // extern "C"
@@ -602,7 +604,6 @@ void XLAddRacingLines(void) {
     }
 }
 
-void SetXLShadowFrame(Shadow* shadow, const V2* side, const V2* along, const V2* origin);
 void RotateV2By90(V2* v);
 
 
