@@ -53,19 +53,23 @@ extern CarBody* gCarBodies[8];
 #include "game/cartypes.h"
 #include "game/stunttype.h"
 
+// True when x is 0 but for rounding. nearzero.h has the same function in another spelling; with that one the
+// tests below come out different from the game (2026-12-16).
+inline int NearZero(f32 x) {
+    f64 d = __fabs(x);
+    if ((f32)d <= __float_epsilon[0]) {
+        return 1;
+    }
+    return 0;
+}
+
 extern "C" {
 char* FormatNumberWithCommas(char* buf, int size, u32 value);  // format a score
 void AddAwardIntStat(u32 type, int car, long v);  // stop a rumble effect (awards.cpp)
 void RecordAwardStat(u32 type, int car, f32 v);  // awards.cpp
-// Some trackers call the out-of-line NearZero; others use the macro below.
-// Parenthesize (NearZero)(x) to call the function without expanding the macro.
-extern "C++" int NearZero(f32 x);
 int TutorialAllowsStunts(void);
 }
 
-#define NearZero(x) ((f32)__fabs(x) <= __float_epsilon[0])
-// SpinTracker::Rate tests its angle through the float abs inline FAbs (mathutil.h; the call copy gives fabs its own register);
-// the other trackers use the macro above. Exact original spelling unknown.
 
 const char* gStuntNames[15] = {
     "air", "nice_landing", "offroad", "drift", "close_call", "turbo_close_call", "high_speed", "360",
@@ -350,7 +354,7 @@ public:
     }
     virtual void Stop(const RaceCarRec* rc) {
         if (dur > 0.0f) {
-            End();
+            Finish(rc);
         }
     }
     void StopEffect(void) {
@@ -387,30 +391,14 @@ public:
     virtual int Airborne(const RaceCarRec* rc) = 0;  // 0x94
     virtual void Ended(f32 d) {}               // 0x98
 
-    f32 End(void) {
-        f32 pts = 0.0f;
-        if (dur > minT && Rank() > 0) {
-            pts = Points(Rank()) * mult;
-            Score(&pts);
-            Hide();
-        }
-        if (!(NearZero)(pts)) {
-            Ended(dur);
-        }
-        dur = 0.0f;
-        f264 = 0.0f;
-        since += 0.016683351f;
-        return pts;
-    }
     virtual f32 Rate(const RaceCarRec* race_car) {
         f32 r = 0.0f;
-        if (NearZero(race_car->damage) && Airborne(race_car)) {
+        if (NearZero(((RaceCarRec*)race_car)->F2690()) && Airborne(race_car)) {
             if (dur > minT) {
                 Show();
             }
             {
-                f32 s = race_car->speed;
-                f32 d = 0.016683351f * s;
+                f32 d = 0.016683351f * race_car->Speed();
                 dur += d;
                 unreported_distance += d;
                 f264 += d;
@@ -419,25 +407,23 @@ public:
             if (dur > minT && Rank() > 0) {
                 since = 0.0f;
                 if (blip) {
-                    blip->x8 = 0;
+                    blip->Clear();
                 }
             }
             r = 0.0f;
         } else if (NearZero(since)) {
-            r = End();
+            r = Finish(race_car);
         } else {
             Hide();
             since += 0.016683351f;
             StopEffect();
         }
-        int n = ranks.count;
-        int k = Rank();
-        if (k == n - 1) {
-            r = End();
+        if (Rank() == NumRanks() - 1) {
+            r = Finish(race_car);
         }
         return r;
     }
-    virtual void Crash(const RaceCarRec* rc) { End(); }
+    virtual void Crash(const RaceCarRec* rc) { Finish(rc); }
 
     f32 minT;    // offset 0x24C
     f32 mult;    // offset 0x250
@@ -484,7 +470,6 @@ public:
         ended = 0;
         TimedTracker::Init();
     }
-    f32 RateBody(const RaceCarRec* race_car);
     virtual f32 Rate(const RaceCarRec* race_car);
     virtual void Stop(const RaceCarRec* race_car);
     virtual void Award(f32 v, RaceCarRec* rc, int kind) {
@@ -524,44 +509,14 @@ void Unused2(f32** p);
 // class in member declaration order, and that order is also the order their constants enter .sdata2. The members
 // of each class are declared in retail's text order (new virtuals keep their vtable slots); AirTracker, ThrowTracker
 // and CarHitTracker have no destructor of their own (retail emits theirs first, as implicit ones).
-// Helper name unproven: shared inline body inferred from retail call and emission order.
-inline f32 AirTracker::RateBody(const RaceCarRec* race_car) {
-    f32 r = 0.0f;
+inline f32 AirTracker::Rate(const RaceCarRec* race_car) {
     ended = 0;
-    if ((NearZero)(((RaceCarRec*)race_car)->F2690()) && Airborne(race_car)) {
-        if (dur > minT) {
-            Show();
-        }
-        {
-            f32 d = 0.016683351f * race_car->Speed();
-            dur += d;
-            unreported_distance += d;
-            f264 += d;
-        }
-        Refresh();
-        if (dur > minT && Rank() > 0) {
-            since = 0.0f;
-            if (blip) {
-                blip->Clear();
-            }
-        }
-        r = 0.0f;
-    } else if ((NearZero)(since)) {
-        r = Finish(race_car);
-    } else {
-        Hide();
-        since += 0.016683351f;
-        StopEffect();
-    }
-    if (Rank() == NumRanks() - 1) {
-        r = Finish(race_car);
-    }
+    f32 r = TimedTracker::Rate(race_car);
     pending = ended && landed_in_boost_area;
     landing_bonus = 0;
     landed_in_boost_area = 0;
     return r;
 }
-inline f32 AirTracker::Rate(const RaceCarRec* race_car) { return RateBody(race_car); }
 
 // Ends the stunt, then adds its best rank to an achievement. Function name unproven.
 inline void TimedTracker::StopTimed(const RaceCarRec* race_car, int achievement) {
@@ -801,7 +756,7 @@ inline f32 CountTracker::RateCount(const RaceCarRec* race_car) {
     if (Capped() && Rank() == NumRanks() - 1) {
         full = 1;
     }
-    if ((NearZero)(timer) || full) {
+    if (NearZero(timer) || full) {
         if (count > 0) {
             r = Collect(race_car);
         }

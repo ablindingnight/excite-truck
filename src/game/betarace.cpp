@@ -193,9 +193,6 @@ class BetaMaster;
 class CarHud;
 }
 
-// The racer's F2690 accessor (carbody.h's RaceCarRec; retail keeps its weak copy here).
-inline f32 RaceCarRec::F2690(void) { return damage; }
-
 class BetaCar;
 
 

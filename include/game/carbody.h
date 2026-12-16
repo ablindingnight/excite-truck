@@ -340,8 +340,8 @@ public:
 
 // The car body as the race sees it (GetRaceCarRec(id) returns it): the same object, with the accessors other units
 // call on it. A shared view so every unit uses one declaration; the mangled names keep RaceCarRec (no symbol churn).
-// The accessors are inline, defined in the unit retail keeps their weak copy in (Mtx: aiobst, F2690: betarace,
-// Rings: ringchal; Speed/Air: stunts). Names unproven.
+// The accessors are inline, defined in the unit retail keeps their weak copy in (Mtx: aiobst,
+// Rings: ringchal; Speed/Air: stunts); F2690 has more users and stands below. Names unproven.
 struct RaceCarRec : CarBody {
     ValMatrix* Mtx(void);           // the car's frame (&mtx)
     f32 F2690(void);           // damage, at 0x2690 (non-const in retail)
@@ -349,6 +349,8 @@ struct RaceCarRec : CarBody {
     s32 Air(void) const;       // airborne (0 while airborne)
     s32 Rings(void);           // player index used by ring counters (ringchal)
 };
+
+inline f32 RaceCarRec::F2690(void) { return damage; }
 
 extern "C" {
 RaceCarRec* GetRaceCarRec(int i);
