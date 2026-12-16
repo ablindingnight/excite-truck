@@ -49,7 +49,7 @@ struct IdentField {
 
 s32 gIdentCallbackCount;
 s32 gIdentFieldCount;
-void* gIdentInfoPtr;
+IdentInfo* gIdentInfoPtr;
 IdentInfo* gIdentInfoData;
 u8 gIdentInitialized;
 u32 gIdentInfoSize = sizeof(IdentInfo);
@@ -76,9 +76,9 @@ void IdentRegisterField(s32 a, s32 b, void** ptr, u32 size, IdentFieldClear clea
 
 void IdentInit(void) {
     gIdentInitialized = 1;
-    gIdentInfoPtr = MemAlloc("IdentInfo", gIdentInfoSize);
+    gIdentInfoPtr = (IdentInfo*)MemAlloc("IdentInfo", gIdentInfoSize);
     AddMemCardChunk('Idnt', 2, gIdentInfoPtr, gIdentInfoSize, IdentSaveEvent);
-    gIdentInfoData = (IdentInfo*)gIdentInfoPtr;
+    gIdentInfoData = gIdentInfoPtr;
     IdentResetAll();
     for (int i = NUM_SLOTS - 1; i >= 0; i--) {
         IdentSelectSlot(i);
