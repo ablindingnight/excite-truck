@@ -38,9 +38,7 @@ void fn_80273B4C(CamRec* cr) {
         f32 side = car->look_back ? -1.0f : 1.0f;
         f32 zero = 0.0f;
         f32 ang = zero * DegToRad(45.0f);
-        Mat3 rot;
-        Mat3FromEuler(&rot, RVec3(zero, ang * side, zero));
-        Mat3Mul(&cr->pose.rot, &rot, &cr->pose.rot);
+        TurnEuler(&cr->pose.rot, RVec3(zero, ang * side, zero));
     }
 }
 
@@ -52,8 +50,6 @@ void fn_80273B4C(CamRec* cr) {
 // Chase camera: follows the car's camera mount (the second one when the car is flipped), levels the
 // up vector like AdjustCameraForGround, and adds the car's bounce unless snapping.
 void CalculateCameraPoseFromCar(CamRec* c) {
-    Mat3 rot;
-    Mat3 flip;
     CVec3 n;
     CVec3 pos;
     RVec3 bounce;
@@ -119,14 +115,12 @@ void CalculateCameraPoseFromCar(CamRec* c) {
     euler.x = c->car->head_pitch;
     euler.y = 0.0f;
     euler.z = 0.0f;
-    Mat3FromEuler(&rot, euler);
-    Mat3Mul(&c->pose.rot, &rot, &c->pose.rot);
+    TurnEuler(&c->pose.rot, euler);
     if (c->car->look_back) {
         flipEuler.x = 0.0f;
         flipEuler.y = 3.1415927f;
         flipEuler.z = 0.0f;
-        Mat3FromEuler(&flip, flipEuler);
-        Mat3Mul(&c->pose.rot, &flip, &c->pose.rot);
+        TurnEuler(&c->pose.rot, flipEuler);
     }
 }
 
@@ -157,7 +151,6 @@ void UpdateCarMountedCamera(CamRec* p) { UpdateCameraFrame(p); }
 
 // Camera frame (0x58) = the car-relative frame (0xC0) turned about y by pi and lifted.
 void UpdateCameraFrameFromCar(CamRec* cr) {
-    Mat3 rot;
     f32 euler[3];
     CVec3 local_offset;
     CVec3 world_offset;
@@ -165,8 +158,7 @@ void UpdateCameraFrameFromCar(CamRec* cr) {
     euler[0] = 0.0f;
     euler[1] = 3.1415927f;
     euler[2] = 0.0f;
-    Mat3FromEuler(&rot, *(const Vec3*)euler);
-    Mat3Mul(&cr->pose.rot, &rot, &cr->pose.rot);
+    TurnEuler(&cr->pose.rot, *(const Vec3*)euler);
     local_offset.x = 0.0f;
     local_offset.y = 0.8f;
     local_offset.z = 0.0f;
@@ -178,9 +170,7 @@ void UpdateCameraFrameFromCar(CamRec* cr) {
 
 void UpdateOverheadCamera(int unused, CamRec* cr) {
     cr->pose.Identity();
-    Mat3 rot;
-    Mat3FromEuler(&rot, RVec3(1.5707964f, 0.0f, 0.0f));
-    Mat3Mul(&cr->pose.rot, &rot, &cr->pose.rot);
+    TurnEuler(&cr->pose.rot, RVec3(1.5707964f, 0.0f, 0.0f));
     cr->pose.pos.x = cr->carFrame.pos.x;
     cr->pose.pos.y = cr->carFrame.pos.y;
     cr->pose.pos.z = cr->carFrame.pos.z;
@@ -355,7 +345,7 @@ void SetupFixedCameraPose(CamRec* cr) {
     ValMatrix local_frame;
     local_frame.pos.Set(preset.off.x, preset.off.y, preset.off.z);
     SetRotVec(&local_frame.rot, RVec3(DegToRad(preset.rot.x), DegToRad(preset.rot.y), DegToRad(preset.rot.z)));
-    MulPose(&cr->pose, &local_frame, &cr->carFrame);
+    MulRigidMtx(&cr->pose, local_frame, &cr->carFrame);
     f32 fovv = preset.fov;
     cr->fov = 0.017453292f * fovv;
 }
@@ -371,7 +361,7 @@ void SetupWheelCameraPose(CamRec* cr) {
     local_frame.pos = point;
     local_frame.pos += RVec3(0.8f, 0.65f, -1.75f);
     SetRotVec(&local_frame.rot, RVec3(DegToRad(preset.rot.x), DegToRad(preset.rot.y), DegToRad(preset.rot.z)));
-    MulPose(&cr->pose, &local_frame, &cr->carFrame);
+    MulRigidMtx(&cr->pose, local_frame, &cr->carFrame);
     f32 fovv = preset.fov;
     cr->fov = 0.017453292f * fovv;
 }
@@ -386,7 +376,7 @@ void SetupReverseWheelCameraPose(CamRec* cr) {
     local_frame.pos = point;
     local_frame.pos += RVec3(0.85f, 0.9f, 2.0f);
     SetRotVec(&local_frame.rot, RVec3(DegToRad(preset.rot.x), DegToRad(preset.rot.y), DegToRad(preset.rot.z)));
-    MulPose(&cr->pose, &local_frame, &cr->carFrame);
+    MulRigidMtx(&cr->pose, local_frame, &cr->carFrame);
     f32 fovv = preset.fov;
     cr->fov = 0.017453292f * fovv;
 }
@@ -397,7 +387,7 @@ void SetupButtCameraPose(CamRec* cr) {
     ValMatrix local_frame;
     local_frame.pos.Set(preset.off.x, preset.off.y, preset.off.z);
     SetRotVec(&local_frame.rot, RVec3(DegToRad(preset.rot.x), DegToRad(preset.rot.y), DegToRad(preset.rot.z)));
-    MulPose(&cr->pose, &local_frame, &cr->carFrame);
+    MulRigidMtx(&cr->pose, local_frame, &cr->carFrame);
     f32 fovv = preset.fov;
     cr->fov = 0.017453292f * fovv;
 }
@@ -449,7 +439,7 @@ void CalculateCameraPoseFromCarFrame(CamRec* cr) {
     PSVECCrossProduct(&f.rot.z, &f.rot.x, &f.rot.y);
     local_frame.pos.Set(preset.off.x, preset.off.y, preset.off.z);
     SetRotVec(&local_frame.rot, RVec3(DegToRad(preset.rot.x), DegToRad(preset.rot.y), DegToRad(preset.rot.z)));
-    MulPose(&cr->pose, &local_frame, &f);
+    MulRigidMtx(&cr->pose, local_frame, &f);
     f32 fovv = preset.fov;
     cr->fov = 0.017453292f * fovv;
 }

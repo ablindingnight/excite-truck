@@ -77,8 +77,8 @@ s32 ComputeBoneTransforms(const BoneSet* set, const RVec4* pose, int n, ValMatri
         t.pos.x *= -1.0f;
         t.pos.y *= -1.0f;
         t.pos.z *= -1.0f;
-        MulPose(&a, &t, &local);
-        MulPose(&world[i], &a, &parent);
+        MulRigidMtx(&a, t, &local);
+        MulRigidMtx(&world[i], a, &parent);
     }
     world[0].pos.x = pose[0].x;
     world[0].pos.y = pose[0].y;

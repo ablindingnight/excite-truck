@@ -705,7 +705,7 @@ void ApplyFreeCamPose(CamRec* c) {
     if (c->reset) {
         gFreeCamPose.Identity();
     }
-    MulPose(&c->pose, &gFreeCamPose, &c->carFrame);
+    MulRigidMtx(&c->pose, gFreeCamPose, &c->carFrame);
     c->fov = gCameraFov;
 }
 

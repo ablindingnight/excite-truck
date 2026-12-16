@@ -336,7 +336,7 @@ void DrawAnimInst(AnimInst* a, const ValMatrix* m) {
     ValMatrix mat;
     ValMatrix out;
     s32 bone_command = ComputeBoneTransforms(a->skel, a->pose, a->numBones, &mat);
-    MulPose(&out, &mat, m);
+    MulRigidMtx(&out, mat, m);
     DrawModelMasked(a->model, &out, bone_command, -1);
 }
 

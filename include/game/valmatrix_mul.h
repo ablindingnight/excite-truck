@@ -1,30 +1,42 @@
 #ifndef GAME_VALMATRIX_MUL_H
 #define GAME_VALMATRIX_MUL_H
 
-// The vector and frame helpers (panelvol.cpp and modeinl.cpp keep their copies). The inputs are const references:
-// boneset UpdateBoneTransforms matches only that way. vec3_inl.h gives them their inline bodies. Names unproven.
+// Poses placed in frames, as the header inlines they are in the retail build: panelvol.cpp holds the copies the linker
+// kept, and no function before it calls them. Names unproven.
 #include "game/common.h"
 #include "game/math_types.h"
 #include "game/mathutil.h"
 #include "game/vecmul.h"
+#include "game/mat3_inl.h"
+#include "game/vec3_inl.h"
 
 extern "C" {
-void AddVec3(ValVec3* out, const ValVec3& a, const ValVec3& b);
-void SubtractVec3(ValVec3* out, const ValVec3& a, const ValVec3& b);
-void AddScaledVec3(ValVec3* out, const ValVec3& a, const ValVec3& d, f32 k);
-void ScaleVector(ValVec3* out, const ValVec3& v, f32 s);
-f32 GetVec3SquaredLength(const ValVec3& v);
-void TransformPointByMtx(ValVec3* out, const ValVec3& v, const ValMatrix* m);
-void InverseTransformPoint(ValVec3* out, const ValVec3& p, const ValMatrix* m);
-void ApplyEulerAngles(Mat3* out, const ValVec3* a);  // a rotation from three angles (gback.cpp)
+// out = the pose a placed in the frame b.
+inline void MulRigidMtx(ValMatrix* out, const ValMatrix& a, const ValMatrix* b) {
+    TransformPointByMtx(&out->pos, a.pos, b);
+    Mat3Mul(&out->rot, &a.rot, &b->rot);
 }
 
-// out = pose a placed in frame f: the position through TransformPointByMtx, the rotation through Mat3Mul.
-// The same two lines stood written out in fifteen places. Name unproven.
-inline void MulPose(ValMatrix* out, const ValMatrix* a, const ValMatrix* f) {
-    TransformPointByMtx(&out->pos, a->pos, f);
-    Mat3Mul(&out->rot, &a->rot, &f->rot);
+// out = the pose a as seen from the frame b.
+inline void CalculateRelativeTransform(ValMatrix* out, const ValMatrix& a, const ValMatrix* b) {
+    Mat3 t = b->rot;
+    t.Transpose();
+    Mat3Mul(&out->rot, &a.rot, &t);
+    InverseTransformPoint(&out->pos, a.pos, b);
 }
+}
+
+// A rotation from three angles: about y, then x, then z. Names unproven.
+inline void Mat3SetEulerOuter(Mat3* m, f32 x, f32 y, f32 z) {
+    Mat3 t;
+    Mat3RotY(m, y);
+    Mat3RotX(&t, x);
+    Mat3Mul(m, m, &t);
+    Mat3RotZ(&t, z);
+    Mat3Mul(m, m, &t);
+}
+
+extern "C" inline void ApplyEulerAngles(Mat3* out, const ValVec3* a) { Mat3SetEulerOuter(out, a->x, a->y, a->z); }
 
 // Turns m by the angles a around the outer axes (TurnEuler turns around m's own). Name unproven.
 inline void TurnOuter(Mat3* m, const ValVec3& a) {

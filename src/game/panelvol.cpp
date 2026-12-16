@@ -11,7 +11,7 @@
 
 #include "game/common.h"
 #include "game/ground.h"
-#include "game/vec3_inl.h"
+#include "game/valmatrix_mul.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 
@@ -179,11 +179,6 @@ inline void OrthonormalizeMatrix(Mat3* m) { Orthonormalize(m); }
 
 inline void ResetMat3Scale(Mat3* m) { m->SetScale(1.0f); }
 
-inline void MulRigidMtx(ValMatrix* out, const ValMatrix* a, const ValMatrix* b) {
-    TransformPointByMtx(&out->pos, a->pos, b);
-    Mat3Mul(&out->rot, &a->rot, &b->rot);
-}
-
 inline void CalculatePanelMatrix(PanelVol* panel, ValMatrix* out, const RVec3* pts) {
     ValMatrix m;
     m.pos = pts[panel->org];
@@ -195,15 +190,7 @@ inline void CalculatePanelMatrix(PanelVol* panel, ValMatrix* out, const RVec3* p
     } else {
         ResetMat3Scale(&m.rot);
     }
-    MulRigidMtx(out, &panel->rest, &m);
-}
-
-// out = a relative to b: a's basis times b's transposed basis, and a's position in b's frame.
-inline void CalculateRelativeTransform(ValMatrix* out, const ValMatrix* a, const ValMatrix* b) {
-    RMat33 t = b->rot;
-    t.Transpose();
-    Mat3Mul(&out->rot, &a->rot, &t);
-    InverseTransformPoint(&out->pos, a->pos, b);
+    MulRigidMtx(out, panel->rest, &m);
 }
 
 inline const RVec3* GetBodyAngVel(RigidBody* car) { return &car->avel; }
@@ -263,7 +250,7 @@ static inline void SetupPanel(PanelVol* panel, RigidBody* car, s32 part, const R
     }
     ValMatrix frame;
     CalculatePanelMatrix(panel, &frame, pts);
-    CalculateRelativeTransform(&panel->rest, &m, &frame);
+    CalculateRelativeTransform(&panel->rest, m, &frame);
     PPinDesc links[2];
     for (i = 0; i < n; ids++, i++) {
         links[i].idx = *ids;

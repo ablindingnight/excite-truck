@@ -155,9 +155,9 @@ void ComputeJointWorldMatrix(ValMatrix* out, const Joint* j, const ValMatrix* ro
         m = *root;
     }
     ValMatrix b;
-    MulPose(&b, &j->base, &m);
+    MulRigidMtx(&b, j->base, &m);
     ValMatrix d;
-    MulPose(&d, &j->local, &b);
+    MulRigidMtx(&d, j->local, &b);
     *out = d;
 }
 

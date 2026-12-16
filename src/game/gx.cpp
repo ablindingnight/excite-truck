@@ -1451,7 +1451,7 @@ void UpdateModelViewMatrix(void) {
     ValMatrix inv;
     Invert(&inv, &gGxCamera);
     ValMatrix w;
-    MulPose(&w, &gGxModelMatrix, &inv);
+    MulRigidMtx(&w, gGxModelMatrix, &inv);
     ConvertMatrixToOpenGLFormat(gGxPositionMatrix, &w);
     GXLoadPosMtxImm((const f32 (*)[4])(gGxPositionMatrix), (u32)0);
     if (gGxResetCurrentMtx) {
@@ -1472,7 +1472,7 @@ void UpdateModelViewMatrix(void) {
         Mtx st;
         SetupCameraOrientation(&look, &gGxCamera.pos, &gGxModelMatrix.pos);
         Invert(&li, &look);
-        MulPose(&lw, &gGxModelMatrix, &li);
+        MulRigidMtx(&lw, gGxModelMatrix, &li);
         ConvertMatrixToOpenGLFormat(m, &lw);
         PSMTXInvXpose((const f32 (*)[4])(m), (f32 (*)[4])(b));
         PSMTXScale((f32 (*)[4])(s), 0.5f, -0.5f, 0.0f);
@@ -1743,7 +1743,7 @@ void LoadGxPositionMatrix(const ValMatrix* m, int slot) {
         gGxLightSet = -1;
     }
     ValMatrix t;
-    MulPose(&t, m, &gGxInverseCamera);
+    MulRigidMtx(&t, *m, &gGxInverseCamera);
     ConvertMatrixToOpenGLFormat(gGxPositionMatrix, &t);
     GXLoadPosMtxImm((const f32 (*)[4])(gGxPositionMatrix), (u32)(slot * 3));
 }

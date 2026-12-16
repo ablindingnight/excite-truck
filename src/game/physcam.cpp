@@ -695,7 +695,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
             top.pos.y = 1000.0f;
             top.pos.z = 0.0f;
             SetOverheadBasis(top.rot);
-            MulPose(&r->pose, &top, &r->carFrame);
+            MulRigidMtx(&r->pose, top, &r->carFrame);
             gFreeCamPose = r->pose;
         }
     } else {
@@ -1300,7 +1300,7 @@ void camera_car(CamRec* camera, int ci) {
         f.pos.y = v->off[1];
         f.pos.z = v->off[2];
         SetRotVec(&f.rot, RVec3(DegToRad(v->rot[0]), DegToRad(v->rot[1]), DegToRad(v->rot[2])));
-        MulPose(&camera->pose, &f, &camera->carFrame);
+        MulRigidMtx(&camera->pose, f, &camera->carFrame);
         camera->fov = DegToRad(v->fov);
         break;
     }

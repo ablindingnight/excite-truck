@@ -225,7 +225,7 @@ void FreeBackground(Background* bg) {
 
 // m in camera space.
 void TransformCameraSpaceMatrix(ValMatrix* out, ValMatrix m) {
-    MulPose(out, &m, &GetTopUIContext()->xf);
+    MulRigidMtx(out, m, &GetTopUIContext()->xf);
 }
 
 
@@ -324,18 +324,6 @@ void UpdateBackgroundMatrix(Background* bg, f32 dt) {
         bg->mtx.pos.z += drift.z;
     }
     Orthonormalize(&bg->mtx.rot);
-}
-
-void ApplyEulerAngles(Mat3* out, const ValVec3* a) {
-    f32 ry = a->y;
-    f32 rx = a->x;
-    f32 rz = a->z;
-    Mat3 t;
-    Mat3RotY(out, ry);
-    Mat3RotX(&t, rx);
-    Mat3Mul(out, out, &t);
-    Mat3RotZ(&t, rz);
-    Mat3Mul(out, out, &t);
 }
 
 void InitializeBackgroundMatrix(Background* bg) {

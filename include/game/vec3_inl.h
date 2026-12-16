@@ -1,7 +1,7 @@
 #ifndef GAME_VEC3_INL_H
 #define GAME_VEC3_INL_H
 
-// The vector and frame helpers as the header inlines they are in the retail build (opt-in per unit, like mat3_inl.h).
+// The vector and frame helpers as the header inlines they are in the retail build.
 //
 // A function whose inlined body passes MWCC's 512-unit budget keeps its inner inlines as calls, and the compiler
 // then emits their weak copies after it in reverse first-call order (trackmod MultiFacingTMH::Draw, ppsys
@@ -9,7 +9,6 @@
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
 #include "game/vecmul.h"
-#include "game/valmatrix_mul.h"
 
 extern "C" {
 inline void AddVec3(ValVec3* out, const ValVec3& a, const ValVec3& b) { AddVec(out, &a, &b); }

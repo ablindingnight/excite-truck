@@ -1322,7 +1322,7 @@ int ApplyInterludeCamera(CamView* view, int idx) {
             break;
         }
         if (gInterludePlayer.play.camType != kIlCamStart) {
-            MulPose(&view->pose, &rel, &f);
+            MulRigidMtx(&view->pose, rel, &f);
         } else {
             view->pose.pos = f.pos;
             Mat3Mul(&view->pose.rot, &rel.rot, &f.rot);
@@ -1449,8 +1449,7 @@ void AddInterludeCameraEvent(void) {
     camera_event->accel = 1;
     if (gInterludeCamTransitionTime > 0.01f) {
         ValMatrix rel;  // the destination pose in the current camera's frame (one 0x30 object in retail)
-        Mat3MulInv(&rel.rot, &gInterludeCameraEnd.rot, &gInterludeCameraStart.rot);
-        InverseTransformPoint(&rel.pos, gInterludeCameraEnd.pos, &gInterludeCameraStart);
+        CalculateRelativeTransform(&rel, gInterludeCameraEnd, &gInterludeCameraStart);
         MtxToRotVec(rel.rot, &camera_event->av);
         f32 inv1 = 1.0f / gInterludeCamTransitionTime;
         camera_event->av.x *= inv1;

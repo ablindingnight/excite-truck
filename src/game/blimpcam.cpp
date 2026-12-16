@@ -87,8 +87,6 @@ static inline void ReadFlyPad(JoyStatus& pad, f32 dt, f32 turn, f32 speed, ValVe
 // Helpers: the shared Lerp / InvLerp (mathutil.h) give retail's constant creation order where a plain literal does not.
 void UpdateFlyCam(void) {
     JoyStatus pad;
-    Mat3 yawM;
-    Mat3 pitchM;
     s32 mouse_x;
     s32 mouse_y;
     s32 buttons;
@@ -164,12 +162,10 @@ void UpdateFlyCam(void) {
     gFreeCamPose.rot.Identity();
     Vec3 yawE;
     yawE.Set(0.0f, gFreeCamYaw, 0.0f);
-    Mat3FromEuler(&yawM, yawE);
-    Mat3Mul(&gFreeCamPose.rot, &yawM, &gFreeCamPose.rot);
+    TurnEuler(&gFreeCamPose.rot, yawE);
     Vec3 pitchE;
     pitchE.Set(-gFreeCamPitch, 0.0f, 0.0f);
-    Mat3FromEuler(&pitchM, pitchE);
-    Mat3Mul(&gFreeCamPose.rot, &pitchM, &gFreeCamPose.rot);
+    TurnEuler(&gFreeCamPose.rot, pitchE);
 }
 
 BOOL IsIndependentBlimpCameraMode(s32 x) {
@@ -291,7 +287,6 @@ void UpdateDebugCamera(int player) {
         return;
     }
     if (gDebugCamControlMode == 0) {
-        Mat3 m;
         f32 dt;
         int shift;
         int ctrl;
@@ -374,13 +369,10 @@ void UpdateDebugCamera(int player) {
             velocity = move;
         }
         CamMove(&gFreeCamPose, &velocity);
-        Mat3FromEuler(&m, lastSpin);
-        Mat3Mul(&gFreeCamPose.rot, &m, &gFreeCamPose.rot);
+        TurnEuler(&gFreeCamPose.rot, lastSpin);
     } else if (pad.info.b & 0x10) {
         // Orbit: the left stick turns about the vertical and tilts, the d-pad moves.
         const f32 yawUnit = 30.0f * 0.017453292f;
-        Mat3 yawM;
-        Mat3 pitchM;
         ValVec3 yawE;
         ValVec3 pitchE;
         ValVec3 v;
@@ -432,11 +424,9 @@ void UpdateDebugCamera(int player) {
         gOrbitCamPitch = target + 0.95f * (gOrbitCamPitch - target);
         gFreeCamPose.rot.Identity();
         yawE.Set(0.0f, yaw, 0.0f);
-        Mat3FromEuler(&yawM, yawE);
-        Mat3Mul(&gFreeCamPose.rot, &yawM, &gFreeCamPose.rot);
+        TurnEuler(&gFreeCamPose.rot, yawE);
         pitchE.Set(-gOrbitCamPitch, 0.0f, 0.0f);
-        Mat3FromEuler(&pitchM, pitchE);
-        Mat3Mul(&gFreeCamPose.rot, &pitchM, &gFreeCamPose.rot);
+        TurnEuler(&gFreeCamPose.rot, pitchE);
         x = OrbitKeys(pad, 0.0f, speed, z);
         v.Set(x, ZeroN(), z);
         CamMove(&gFreeCamPose, &v);
@@ -490,12 +480,10 @@ void UpdateDebugCamera(int player) {
             case 0:
             case 4:
                 {
-                    Mat3 m;
                     ValVec3 e;
                     ValVec3 v;
                     e.Set(turn * -ApplyFlyPadDeadzone(pad.y), turn * ApplyFlyPadDeadzone(pad.x), roll * turn);
-                    Mat3FromEuler(&m, e);
-                    Mat3Mul(&(&gFreeCamPose)->rot, &m, &(&gFreeCamPose)->rot);
+                    TurnEuler(&(&gFreeCamPose)->rot, e);
                     v.Set(pad.ax3 * speed, 0.1f * (lift * speed), -pad.ax2 * speed);
                     CamMove((&gFreeCamPose), &v);
                 }
@@ -526,12 +514,10 @@ void UpdateDebugCamera(int player) {
             }
             case 2:
                 {
-                    Mat3 m;
                     ValVec3 e;
                     ValVec3 v;
                     e.Set(turn * -ApplyFlyPadDeadzone(pad.y), turn * ApplyFlyPadDeadzone(pad.x), roll * turn);
-                    Mat3FromEuler(&m, e);
-                    Mat3Mul(&gBlimpCamState.pose.rot, &m, &gBlimpCamState.pose.rot);
+                    TurnEuler(&gBlimpCamState.pose.rot, e);
                     v.Set(pad.ax3 * speed, 0.1f * (lift * speed), -pad.ax2 * speed);
                     CamMove(&gBlimpCamState.pose, &v);
                 }
@@ -594,8 +580,7 @@ void UpdateDebugCamera(int player) {
             gBlimpCamState.pos.y = 0.0f;
             gBlimpCamState.pos.z = 0.0f;
         }
-        TransformPointByMtx(&gFreeCamPose.pos, gBlimpCamState.pose.pos, &tgt);
-        Mat3Mul(&gFreeCamPose.rot, &gBlimpCamState.pose.rot, &tgt.rot);
+        MulRigidMtx(&gFreeCamPose, gBlimpCamState.pose, &tgt);
         if ((s32)gBlimpCamFlags & 1) {
             f32 floor = 1.0f + GetGroundHeightWithHint(&gBlimpCamState.hint, gFreeCamPose.pos.x, gFreeCamPose.pos.z);
             gFreeCamPose.pos.y = MaxF(gFreeCamPose.pos.y, floor);
@@ -632,7 +617,7 @@ void UpdateBlimpCamera(CamRec* c) {
         break;
     case 4: {
         ValMatrix* car = &GetRaceCarRec(GetCameraTarget(0))->mtx;
-        MulPose(&c->pose, &gFreeCamPose, car);
+        MulRigidMtx(&c->pose, gFreeCamPose, car);
         break;
     }
     default:

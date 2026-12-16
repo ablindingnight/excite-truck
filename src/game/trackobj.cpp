@@ -498,7 +498,7 @@ int InitializeFrameFromLocal(ValMatrix* object_frame, ValueNode* node, const Val
         object_frame->Identity();
     }
     if (parent) {
-        MulPose(object_frame, object_frame, parent);
+        MulRigidMtx(object_frame, *object_frame, parent);
     }
     return local_frame || parent;
 }
@@ -898,7 +898,7 @@ void CreatePlacedObject(ObjDesc* object_desc, const PlacedObj* parent, u32 flags
         }
         for (sibling_desc = object_desc; sibling_desc; sibling_desc = sibling_desc->sibling) {
             PlacedObj placed_obj;
-            MulPose(&placed_obj.frame, &sibling_desc->frame, &parent->frame);
+            MulRigidMtx(&placed_obj.frame, sibling_desc->frame, &parent->frame);
             ValueNode* node = parent->node;
             placed_obj.flags = placement_flags;
             placed_obj.node = node;

@@ -306,11 +306,8 @@ void StartReturnToCarCam(int slot) {
     rel.pos.y *= scale;
     rel.pos.z *= scale;
     SetRotVec(&rel.rot, RVec3(DegToRad(o.rot.x), DegToRad(o.rot.y), DegToRad(o.rot.z)));
-    ValMatrix* frame = &gReturnToCarCamFrames[slot];
-    CamVec3* framePos = &frame->pos;
-    MulPose(frame, &rel, &car);
-    Mat3MulInv(&frame->rot, &frame->rot, &look.rot);
-    InverseTransformPoint(framePos, *framePos, &look);
+    MulRigidMtx(&gReturnToCarCamFrames[slot], rel, &car);
+    CalculateRelativeTransform(&gReturnToCarCamFrames[slot], gReturnToCarCamFrames[slot], &look);
     StartNamedCamTransition(&src->pose, &rel, slot, 0x22, src->fov, DegToRad(o.fov), 2.0f);
 }
 
