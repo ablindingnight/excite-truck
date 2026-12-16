@@ -161,7 +161,6 @@ int GetPostRaceMode(void);
 void AllocMassLists(int n);
 void ResetLooseWheels(void);
 void RegisterCarBodyTunables(void);
-void AddTuneSwitch(const char* name, u8* flag);
 void CarDamageBegin(void);
 void SaveDamageState(CarBody* car, CarState* q);
 void CreateCarGearMgr(void);

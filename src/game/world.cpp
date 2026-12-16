@@ -6,6 +6,7 @@
 // effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
+#include "game/tunedash.h"
 #include "game/mem.h"
 #include "game/vidsetup.h"
 #include "game/matrixutil.h"
@@ -124,7 +125,6 @@ void ReflectWaterForView(int view);
 void QueuePrevCameraTarget(int view);
 void QueueNextCameraTarget(int view);
 int GetCamPlayerCount(void);
-void InitTuneDash(void);
 void ResetCameraProjection(void);
 void ClearEventHandlers(void);
 void InitializeDifficulty(void);
@@ -192,7 +192,6 @@ void EventEndWorld(void);
 void CamProjectionEnd(void);
 void EndHeightDeforms(void);
 void FreeArenaBounds(void);
-void FreeTuneDash(void);
 WorldState* PhysicsGetStatePacked(void);
 void fn_80176BA8(void);
 void EfxResetParticleTime(void);

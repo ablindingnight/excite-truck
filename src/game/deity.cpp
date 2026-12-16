@@ -1,3 +1,4 @@
+#include "game/tunedash.h"
 #include "game/race.h"
 #include "game/mem.h"
 #include "game/bound.h"
@@ -106,7 +107,6 @@ void RestoreCarDamage(DCar* car);
 void SetCarLink(DCar* car, int mode);
 s32* GetPhysicsSeed(void);  // physics.cpp: the race seed
 DAI* CreateSubTaskManager(int a);
-void AddTuneSwitch(const char* key, u8* out);
 
 int GetMasterRespawn(int car, TeleportInfo* t, int a);
 int TakePendingCameraOffset(int slot);
