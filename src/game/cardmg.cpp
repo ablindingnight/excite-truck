@@ -40,9 +40,9 @@ struct DamagePart {
     s32 kind;          // offset 0x0
     const char* name;  // offset 0x4
     s32 bit;           // offset 0x8, the part model visibility bit
-    EVec axis;         // offset 0xC, hinge axis
-    EVec pivot;        // offset 0x18
-    EVec anchor;       // offset 0x24
+    Vec axis;         // offset 0xC, hinge axis
+    Vec pivot;        // offset 0x18
+    Vec anchor;       // offset 0x24
     f32 size;          // offset 0x30
     s32 num_anchors;           // offset 0x34
     s32 x38;           // offset 0x38
@@ -85,10 +85,11 @@ LightPart gDamagePointHelpers[13] = {
 #include "game/cartypes.h"
 #include "game/vecmul.h"
 #include "game/lerpmtx.h"
+#include "game/vec3_inl.h"
 
 
 // A point of frame f in its parent's space.
-static inline void ToWorld(EVec* out, const EVec* in, const ValMatrix* f) {
+static inline void ToWorld(ValVec3* out, const Vec* in, const ValMatrix* f) {
     MulVecM(out, in, &f->rot);
     out->x += f->pos.x;
     out->y += f->pos.y;
@@ -101,11 +102,11 @@ extern "C" {
 void ComposeFrameTransform(ValMatrix* resultFrame, const ValMatrix* parentFrame, const ValMatrix* childFrame) {
     f32 tempVector[3];
     Mat3Mul(&resultFrame->rot, &childFrame->rot, &parentFrame->rot);
-    MulVecM((EVec*)tempVector, &childFrame->pos, &parentFrame->rot);
+    MulVecM((ValVec3*)tempVector, &childFrame->pos, &parentFrame->rot);
     resultFrame->pos.x = parentFrame->pos.x + tempVector[0];
     resultFrame->pos.y = parentFrame->pos.y + tempVector[1];
     resultFrame->pos.z = parentFrame->pos.z + tempVector[2];
-    MulVecM((EVec*)tempVector, &childFrame->pos, &resultFrame->rot);
+    MulVecM((ValVec3*)tempVector, &childFrame->pos, &resultFrame->rot);
     resultFrame->pos.x = resultFrame->pos.x - tempVector[0];
     resultFrame->pos.y = resultFrame->pos.y - tempVector[1];
     resultFrame->pos.z = resultFrame->pos.z - tempVector[2];
@@ -148,14 +149,14 @@ void InitializeCarDamage(CarBody* car, CarDesc* desc) {
     CbJoint* joint_state = car->joints;
     for (int i = 0; i < 17; i++, part_desc++, joint_state++) {
         if (FindJointMatrixByName(car->model, part_desc->name, &joint_state->on)) {
-            EVec v;
+            ValVec3 v;
             ToWorld(&v, &part_desc->anchor, joint_state->on);
             joint_state->point = FindNearestDamagePoint(car, &v.x);
-            EVec o;
+            ValVec3 o;
             o.x = 0.0f;
             o.y = 0.0f;
             o.z = 0.0f;
-            ToWorld(&v, &o, joint_state->on);
+            TransformPointByMtx(&v, o, joint_state->on);
             joint_state->hub = FindNearestDamagePoint(car, &v.x);
             joint_state->limit = 1.5707964f;
         }
@@ -222,39 +223,28 @@ void UpdateHingedParts(CarBody* car) {
             Vec3 ang;
             TScale(&ang, &part_desc->axis, joint_state->angle);
             TurnEuler(&f.rot, ang);
-            EVec hinge;
-            MulVecM(&hinge, &part_desc->pivot, &f.rot);
-            hinge.x += f.pos.x;
-            hinge.y += f.pos.y;
-            hinge.z += f.pos.z;
-            EVec at;
-            MulVecM(&at, &joint_state->on->pos, &car->mtx.rot);
-            at.x += car->mtx.pos.x;
-            at.y += car->mtx.pos.y;
-            at.z += car->mtx.pos.z;
-            EVec h;
-            MulVecM(&h, &hinge, &car->mtx.rot);
-            h.x += car->mtx.pos.x;
-            h.y += car->mtx.pos.y;
-            h.z += car->mtx.pos.z;
-            EVec point_velocity;
-            car->VelAt((RVec3*)&point_velocity, (RVec3*)&h);
-            EVec point_accel;
-            car->AccelAt((RVec3*)&point_accel, (RVec3*)&at);
-            EVec arm;
-            arm.x = h.x - at.x;
-            arm.y = h.y - at.y;
-            arm.z = h.z - at.z;
+            ValVec3 hinge;
+            ToWorld(&hinge, &part_desc->pivot, &f);
+            RVec3 at;
+            TransformPointByMtx(&at, joint_state->on->pos, &car->mtx);
+            RVec3 h;
+            TransformPointByMtx(&h, hinge, &car->mtx);
+            RVec3 point_velocity;
+            car->VelAt(&point_velocity, &h);
+            RVec3 point_accel;
+            car->AccelAt(&point_accel, &at);
+            ValVec3 arm;
+            SubtractVec3(&arm, h, at);
             point_accel.y += 0.5f * 9.81f;
             TScale(&point_accel, &point_accel, 0.4f);
             if (RandomInt(4, 4) < 3) {
                 TAddS(&point_accel, &point_accel, &point_velocity, 0.3f);
             }
-            EVec torque;
+            ValVec3 torque;
             PSVECCrossProduct(&arm, &point_accel, &torque);
-            EVec ax;
+            ValVec3 ax;
             MulVecM(&ax, &part_desc->axis, &joint_state->on->rot);
-            EVec axw;
+            ValVec3 axw;
             MulVecM(&axw, &ax, &car->mtx.rot);
             f32 t = -PSVECDotProduct(&torque, &axw);
             t = Clamp(t, -5.0f, 5.0f);
@@ -277,13 +267,13 @@ void UpdateHingedParts(CarBody* car) {
             joint_state->angle = MaxF(joint_state->angle, -0.044999998f);
             ValMatrix m;
             m.pos = joint_state->on->pos;
-            EVec* hub = car->ease + joint_state->hub;
+            ValVec3* hub = car->ease + joint_state->hub;
             m.pos.x += hub->x;
             m.pos.y += hub->y;
             m.pos.z += hub->z;
-            EVec e;
+            ValVec3 e;
             TScale(&e, &part_desc->axis, joint_state->angle);
-            EVec er;
+            ValVec3 er;
             MulVecM(&er, &e, &joint_state->on->rot);
             m.rot.SetEuler(er.y, er.x, er.z);
             joint_state->prev = joint_state->cur;
@@ -301,13 +291,13 @@ void UpdateHingedParts(CarBody* car) {
             }
             ValMatrix m;
             m.pos = joint_state->on->pos;
-            EVec* hub = car->ease + joint_state->hub;
+            ValVec3* hub = car->ease + joint_state->hub;
             m.pos.x += hub->x;
             m.pos.y += hub->y;
             m.pos.z += hub->z;
-            EVec e;
+            ValVec3 e;
             TScale(&e, &part_desc->axis, joint_state->angle);
-            EVec er;
+            ValVec3 er;
             MulVecM(&er, &e, &joint_state->on->rot);
             m.rot.SetEuler(er.y, er.x, er.z);
             joint_state->prev = joint_state->cur;
@@ -567,8 +557,8 @@ struct DentNode {
 
 // A breaking-glass event: where, how fast, which car.
 struct GlassMsg {
-    EVec pos;  // offset 0x0
-    EVec vel;  // offset 0xC
+    RVec3 pos;  // offset 0x0
+    RVec3 vel;  // offset 0xC
     s16 car;   // offset 0x18
 };
 
@@ -832,8 +822,8 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
                     }
                     if (idx >= 2 && idx <= 7) {
                         DentPoint* q = (DentPoint*)((u8*&)car->layout) + p[0x1E2C + idx];
-                        ToWorld(&msg.pos, (EVec*)&q->pos, &car->mtx);
-                        car->VelAt((RVec3*)&msg.vel, (RVec3*)&msg.pos);
+                        TransformPointByMtx(&msg.pos, q->pos, &car->mtx);
+                        car->VelAt(&msg.vel, &msg.pos);
                         msg.car = *(s16*)&car->hint;
                         AppendPhysMsg(7, &msg, sizeof(GlassMsg));
                     }
