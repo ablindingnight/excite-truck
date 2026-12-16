@@ -171,7 +171,7 @@ void ApplyCarSetupToPhysics(int car, const CarSetup* setup) {
     x->camber_angles = MVec4(0.0f, 0.0f, 0.0f, 0.0f);
     x->drive_split = MVec4(0.0f, 0.0f, 0.5f, 0.5f);
     f32 drag = 0.5f * setup->airDrag * 1.29f;
-    x->drag_params = MVec4(drag, 0.0f, 0.0f, setup->collideCmHeight - setup->cmHeight);
+    x->drag_and_height = MVec4(drag, 0.0f, 0.0f, setup->collideCmHeight - setup->cmHeight);
     x->brake_torque = MVec4(setup->brake * setup->front_brake_bias, setup->brake * setup->front_brake_bias, setup->brake * (1.0f - setup->front_brake_bias),
                        setup->brake * (1.0f - setup->front_brake_bias));
     {

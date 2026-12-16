@@ -55,7 +55,7 @@ struct CrossSet {
     MVec4 wheel_anchors[4];  // offset 0x0, in body space
     MVec4 inverse_wheel_mass;  // offset 0x40
     MVec4 inverse_wheel_inertia;  // offset 0x50
-    MVec4 drag_params;  // offset 0x60, air drag in x, collision height in w
+    MVec4 drag_and_height;  // offset 0x60: x the drag factor, w the height added where the contact force acts
     MVec4 wheel_radii;  // offset 0x70
     MVec4 contact_stiffness;  // offset 0x80
     MVec4 contact_damping;  // offset 0x90

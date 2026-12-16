@@ -44,7 +44,7 @@ enum SolverWheelParamRowIndex {
     kWheelAnchorRow = 0,
     kInverseWheelMassRow = 4,
     kInverseWheelInertiaRow = 5,
-    kDragParamsRow = 6,
+    kDragAndHeightRow = 6,
     kWheelRadiusRow = 7,
     kContactStiffnessRow = 8,
     kContactDampingRow = 9,
@@ -83,7 +83,7 @@ struct SolverEngineRow {
     f32 angularSpeed, drivenWheelSpeed, unusedZ, torque;
 };
 
-struct SolverDragRow {
+struct SolverDragAndHeightRow {
     f32 coefficient, unusedY, unusedZ, forceHeightOffset;
 };
 
@@ -112,7 +112,7 @@ typedef char SolverRowSizeCheck[
     sizeof(MVec4) == 16 && sizeof(SolverVector) == 16 &&
     sizeof(SolverControlRow) == 16 && sizeof(SolverSlipRow) == 16 &&
     sizeof(SolverTyreFitRow) == 16 && sizeof(SolverContactPlaneRow) == 16 &&
-    sizeof(SolverEngineRow) == 16 && sizeof(SolverDragRow) == 16 &&
+    sizeof(SolverEngineRow) == 16 && sizeof(SolverDragAndHeightRow) == 16 &&
     sizeof(SolverInverseMassRow) == 16 && sizeof(SolverWheelRow) == 16 ? 1 : -1];
 typedef char SolverRowLaneCheck[
     offsetof(SolverControlRow, gearRatio) == 12 &&
@@ -120,7 +120,7 @@ typedef char SolverRowLaneCheck[
     offsetof(SolverTyreFitRow, stiffnessLoadSlope) == 12 &&
     offsetof(SolverContactPlaneRow, height) == 12 &&
     offsetof(SolverEngineRow, torque) == 12 &&
-    offsetof(SolverDragRow, forceHeightOffset) == 12 &&
+    offsetof(SolverDragAndHeightRow, forceHeightOffset) == 12 &&
     offsetof(SolverInverseMassRow, inverseMass) == 12 &&
     offsetof(SolverWheelRow, rearRight) == 12 ? 1 : -1];
 
@@ -774,7 +774,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         suspensionTravelInput.w = suspensionTravelRow->w;
         suspensionTravel.x = suspensionTravelInput.x;
         suspensionTravel.y = suspensionTravelInput.y;
-        SolverDragRow* dragParamsRow = (SolverDragRow*)&solverRows[wheelParamRowBase + kDragParamsRow];
+        SolverDragAndHeightRow* dragAndHeightRow = (SolverDragAndHeightRow*)&solverRows[wheelParamRowBase + kDragAndHeightRow];
         suspensionTravel.z = suspensionTravelInput.z;
         suspensionTravel.w = suspensionTravelInput.w;
         dragVelocityInput.x = velocityRow->x;
@@ -791,7 +791,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         bodySpeedSquared.x += dotScratch.y;
         bodySpeedSquared.x += dotScratch.z;
         bodySpeed.x = zero + SolverSqrt(bodySpeedSquared.x);
-        dragCoefficientInput.x = dragParamsRow->coefficient;
+        dragCoefficientInput.x = dragAndHeightRow->coefficient;
         dragCoefficient.x = dragCoefficientInput.x;
         dragScaleValue.x = bodySpeed.x * dragCoefficient.x;
         dragForce.x = dragVelocity.x * dragScaleValue.x;
@@ -1627,11 +1627,11 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             bodyUpProjection.x = dotScratch.x;
             bodyUpProjection.x += dotScratch.y;
             bodyUpProjection.x += dotScratch.z;
-            int dragParamRowIndex = wheelParamRowBase + kDragParamsRow;
+            int dragAndHeightRowIndex = wheelParamRowBase + kDragAndHeightRow;
             SolverVector forceHeightOffsetInput;
-            forceHeightOffsetInput.w = solverRows[dragParamRowIndex].w;
+            forceHeightOffsetInput.w = solverRows[dragAndHeightRowIndex].w;
             SolverVector forceHeightOffset;
-            forceHeightOffset.w = solverRows[dragParamRowIndex].w;
+            forceHeightOffset.w = solverRows[dragAndHeightRowIndex].w;
             SolverVector contactHeightCorrection;
             contactHeightCorrection.w = (forceHeightOffset.w + bodyUpProjection.x);
             SCALE_XYZ_LOCAL(contactHeightOffset, wheelBodyUp, contactHeightCorrection.w);

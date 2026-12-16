@@ -1948,15 +1948,15 @@ void StepCarBodies(void) {
             }
             car->AddForceAt(*(const RVec3*)force, car->mtx.pos);
         }
-        GVec4 v = GVec4(x->drag_params);
+        GVec4 v = GVec4(x->drag_and_height);
         f32 brake;
         if (car->airTime > 0.25f) {
             s6 = v.w * heatTune.v[4];
         } else {
             s6 = v.w;
         }
-        v.x = s6;
-        x->drag_params = MVec4(v.x, v.y, v.z, v.w);
+        v.x = s6;  // the drag factor becomes the height: CarSetup::airDrag is lost here
+        x->drag_and_height = MVec4(v.x, v.y, v.z, v.w);
         grip4.x = grip4.x * grip;
         grip4.y = grip4.y * grip;
         grip4.z = grip4.z * (airK * slip);
@@ -2183,7 +2183,7 @@ void StepCarBodies(void) {
         out = throttle;
         car->drive_throttle = out;
         car->drive_brake = brake;
-        GVec4 a = GVec4(x->drag_params);
+        GVec4 a = GVec4(x->drag_and_height);
         a.w = car->setupA.collideCmHeight - car->setupA.cmHeight;
         f32 zeroMagnitude = (f32)__fabs(car->spinout_time_left);
         int isZero = zeroMagnitude <= __float_epsilon[0];
@@ -2191,7 +2191,7 @@ void StepCarBodies(void) {
             f32 off = 0.0f;
             a.w = a.w * off;
         }
-        x->drag_params = MVec4(a.x, a.y, a.z, a.w);
+        x->drag_and_height = MVec4(a.x, a.y, a.z, a.w);
         f32 wa;
         f32 gw = ground[0];
         f32 rx;
