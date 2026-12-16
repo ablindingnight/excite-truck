@@ -609,7 +609,6 @@ void SetTrackMusicCallbacks(int (*key_callback)(int), void (*draw_callback)(void
 }  // extern "C"
 extern "C" void DrawDashSolidRect(unsigned long, float, float, float, float);
 extern "C" void FlushDashDrawing(void);
-extern "C" void ResetTevAlpha(void);
 extern "C" float GetUIPulse(int);
 extern "C" float CalculateDashTextWidth(const char *, float);
 

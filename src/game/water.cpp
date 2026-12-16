@@ -61,8 +61,6 @@ void RenderFarTreeBatch(f32 dist);
 WVert* GroundAllocDrawData(int size);
 int GetViewportX(void);
 int GetViewportY(void);
-int GetViewportHeight(void);
-int GetViewportWidth(void);
 void TransformWorldToScreen(const PVec* world_point, PVec* out);
 void BeginWaterMaterial(s32 target, s32 dtex, f32 a, f32 b, s32 mask, u32 color);
 void DrawWaterGeometry(WVert* v, int nv, const u16* idx, int ni);

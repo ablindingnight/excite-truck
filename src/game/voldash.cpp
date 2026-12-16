@@ -155,7 +155,6 @@ typedef struct VolumeDashLabels {
 const VolumeDashLabels gVolumeDashLabels = {{"Volume:MUSIC", "Volume:EFFECTS", "Volume:SD_CARD"}};
 extern void DrawDashSolidRect(unsigned long, float, float, float, float);
 extern void FlushDashDrawing(void);
-extern void ResetTevAlpha(void);
 
 /* Helper name unproven */
 static inline unsigned long HalveAlpha(unsigned long color) {

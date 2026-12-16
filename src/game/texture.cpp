@@ -4,6 +4,7 @@
 // on-screen size, discarding the least useful ones a couple of frames later. Names are guesses apart
 // from the strings.
 // Talks to: drtex (hardware objects), res, gndtex; used by all drawing code.
+#include "game/mrender.h"
 #include "game/drtex.h"
 #include <string.h>
 #include "game/common.h"
@@ -56,7 +57,6 @@ struct TexListEntry {
 extern "C" {
 AsyncResource* ResourceGetStream(const char* name, u32 type, u32* version);
 void DeleteAsyncResource(AsyncResource* resource);
-int IsOutsideScene(void);
 void SwizzlePalettedTexture(GXTexDesc* d, const char* name);
 GXTex* drCreateTexture(const GXTexDesc* d, const char* name);
 void ReleaseTextureResources(GXTex* gx);

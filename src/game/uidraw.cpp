@@ -43,7 +43,6 @@ void ResetUiAnime(void);
 
 
 int UseNarrowScreenMargins(void);
-int IsLetterbox(void);
 }
 
 s32 lbl_8055F024;

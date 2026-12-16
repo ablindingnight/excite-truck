@@ -4,6 +4,7 @@
 // from the layout names and labels.
 // The cyclers (StringMulti) pick standard or widescreen and mono or stereo; the screen-adjust page is
 // "s_adjust.lyt". Talks to: locale, mrender, opsound.
+#include "game/mrender.h"
 #include "game/mem.h"
 #include <stdarg.h>
 #include "game/common.h"
@@ -56,7 +57,7 @@ public:
 extern "C" {
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 void UIMoveGroup(s32 group, s32 x, s32 y);
-int GetDisplayType(void);                     // widescreen mode
+                     // widescreen mode
 void SetDisplayType(int mode);
 void MixerSetSoundMode(int mode);
 }

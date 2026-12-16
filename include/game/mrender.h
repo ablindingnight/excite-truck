@@ -54,6 +54,12 @@ int BeginShadowAlphaDraw(int color);
 void BeginTexturedDraw(int tex);
 void CopyScreenTexture(void);
 
+s32 GetDisplayType(void);
+s32 GetViewportHeight(void);
+s32 GetViewportWidth(void);
+int IsLetterbox(void);
+int IsOutsideScene(void);
+
 #ifdef __cplusplus
 }
 #endif

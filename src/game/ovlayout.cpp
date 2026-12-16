@@ -31,9 +31,8 @@
 #include "game/lerpv2.h"
 
 extern "C" {
-int IsLetterbox(void);
-s32 GetViewportHeight(void);  // screen height
-s32 GetViewportWidth(void);  // screen width
+  // screen height
+  // screen width
 void DrawFormattedString(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 void DrawFormattedColoredText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 void DrawFormattedTextElement(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
