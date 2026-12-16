@@ -47,7 +47,6 @@ struct BodyDesc;
 
 extern "C" {
 // Kept private until tutorial's TCar view shares CarBody's type.
-void SetCarSteering(CarBody* car, f32 steer);
 }
 
 class Trailer : public CarBody {

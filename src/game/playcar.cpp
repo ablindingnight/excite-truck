@@ -1015,11 +1015,8 @@ extern "C" {
 f32* fn_8018AE5C(CarBody* car);
 int GetCarGearCount(CarBody* car);
 // Kept private until tutorial's TCar view shares CarBody's type.
-void SetCarSteering(CarBody* car, f32 steer);
 // Kept private until tutorial's TCar view shares CarBody's type.
-void SetCarThrottle(CarBody* car, f32 throttle);
 // Kept private until tutorial's TCar view shares CarBody's type.
-void SetCarBrake(CarBody* car, f32 brake);
 f32 fn_8018AE54(CarBody* car);
 Rumble* FindAssocEntry(s32 car, int a);
 

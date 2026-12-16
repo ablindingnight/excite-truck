@@ -38,7 +38,7 @@ struct Tweak {
 }  // namespace
 
 extern "C" {
-void AddCarTuningEntries(CarBody* car, TweakVisitor* tune_sink);  // visit the car's tweaks
+  // visit the car's tweaks
 extern CarBody* gCarBodies[8];
 void RegisterTweakVariable(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step);
 }

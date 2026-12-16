@@ -18,7 +18,6 @@ extern CarBody* gCarBodies[8];
 
 #include "game/carelem.h"
 
-extern "C" void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* src, f32 power_scale, f32 torque_rpm_scale, f32 power_rpm_scale);
 
 class CarElemMgr : public Drawable {
 public:

@@ -10,6 +10,10 @@
 #include "game/carstate.h"
 #include "game/carsetup.h"
 
+#ifdef __cplusplus
+struct EngineCurve;
+#endif
+
 // The car body (0x2700 bytes; vtable emitted by carbody.cpp): the rigid body every car, net car and trailer is.
 // One declaration for carbody, netcar, springcar and trailer (port ODR work, 2026-11-16). carbody.cpp reaches
 // the body through these fields (a few raw offsets remain); the fields from 0x1EC are the census of carbody's own accesses
@@ -392,6 +396,20 @@ int CarBodyModeKey(int key);
 void CarBodyModeDraw(void);
 void SetDefaultCarModelMask(u32* flags);
 
+#ifdef __cplusplus
+}
+#endif
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void SetCarBrake(CarBody* car, f32 brake);
+void SetCarThrottle(CarBody* car, f32 throttle);
+void SetCarSteering(CarBody* car, f32 steer);
+void AddCarTuningEntries(CarBody* car, TweakVisitor* tune_sink);
+void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* cfg, f32 power_scale, f32 torque_rpm_scale, f32 power_rpm_scale);
+f32 GetTreeHitImpulseScale(CarBody* car);
 #ifdef __cplusplus
 }
 #endif

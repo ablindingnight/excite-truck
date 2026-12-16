@@ -64,11 +64,8 @@ struct BodyDesc;
 
 extern "C" {
 // Kept private until tutorial's TCar view shares CarBody's type.
-void SetCarSteering(CarBody* car, f32 steer);
 // Kept private until tutorial's TCar view shares CarBody's type.
-void SetCarThrottle(CarBody* car, f32 throttle);
 // Kept private until tutorial's TCar view shares CarBody's type.
-void SetCarBrake(CarBody* car, f32 brake);
 void SetMassListMotion(int car, ValMatrix* m, RVec3* vel, RVec3* avel);
 void NetCarInit(CarBody* b, s32 i);
 void NetCarDestroy(CarBody* b);

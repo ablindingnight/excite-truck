@@ -159,9 +159,6 @@ void StartRingChalSet(int a, int b, int c);
 
 
 void SetNamedCamera(const char* name, int a);
-void SetCarBrake(CarBody* car, f32 brake);
-void SetCarThrottle(CarBody* car, f32 throttle);
-void SetCarSteering(CarBody* car, f32 steer);
 void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir);
 }
 

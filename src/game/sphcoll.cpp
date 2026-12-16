@@ -36,6 +36,7 @@
 #include "game/psys.h"
 #include "game/units.h"
 #include "game/tscale.h"
+#include "game/carbody.h"
 
 // o = c + d * k
 // Helpers unproven (names and existence): one constant load for three products, variable-first operands.
@@ -312,7 +313,6 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 void ProcessCollisionResponse(CollShape* a, CollShape* b, const PlainRVec3& at, const PlainRVec3& f, const PlainRVec3& n, int surface);  // collision sound
 
 extern "C" {
-f32 GetTreeHitImpulseScale(CarBody* car);
 void DestroyTree(SurfBody* tree, int car);
 }
 

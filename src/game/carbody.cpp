@@ -2935,9 +2935,7 @@ static inline void PkCopy(void* dst, const void* src, int n) {
 }
 
 // Kept private until tutorial's TCar view shares CarBody's type.
-void SetCarThrottle(CarBody* car, f32 throttle);
 // Kept private until tutorial's TCar view shares CarBody's type.
-void SetCarBrake(CarBody* car, f32 brake);
 
 }  // extern "C"
 
