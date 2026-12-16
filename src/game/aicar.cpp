@@ -1024,15 +1024,13 @@ extern "C" {
 // The position is constructed before its distance expression is evaluated.
 // Original helper APIs, boundaries, constness, and local ownership are unproven.
 // GENUINE_DEBT: all inherited raw-layout, type, scope, and helper debt is retained.
-// PROVISIONAL: real readonly line-position query for its following endpoint.
-static inline f32 NextPositionCurvature(const ILPos* position) {
-    return position->seg->next->unk24;
-}
+// The line point after a position. Name unproven.
+static inline const IdealPoint* NextPoint(const ILPos* position) { return position->seg->next; }
 
 static inline f32 InitialLineCurvature(AIDriver* driver, LineInfo* prm) {
     ILPos point;
     SampleIdealLineAhead(driver->ideal, prm->params.curvDist + prm->params.curvT * driver->now.speed, 0, 0, 0, &point);
-    return Lerp(point.seg->unk24, NextPositionCurvature(&point), point.t);
+    return Lerp(point.seg->unk24, NextPoint(&point)->unk24, point.t);
 }
 
 // PROVISIONAL: target-speed output and clamped first lookahead distance.
@@ -1046,15 +1044,11 @@ static inline f32 InitialTargetDistance(AIDriver* driver, AITarget* target) {
     return ahead;
 }
 // PROVISIONAL actual non-blending position/speed/height query.
-// PROVISIONAL: readonly position owns its real following height endpoint query.
-static inline f32 NextPositionHeight(const ILPos* position) {
-    return position->seg->next->height;
-}
 
 static inline void QueryLineHeight(LineFollower* follower, f32 ahead, V2* pos, f32* speed, f32* height) {
     ILPos point;
     SampleIdealLineAhead(follower, ahead, pos, 0, speed, &point);
-    *height = Lerp(point.seg->height, NextPositionHeight(&point), point.t);
+    *height = Lerp(point.seg->height, NextPoint(&point)->height, point.t);
 }
 
 // PROVISIONAL: two real line samples and their actual conditional speed result.
@@ -1093,7 +1087,7 @@ static inline void TargetLineAhead(AIDriver* driver, f32 ahead, V2* pos, f32* sp
             IdealPoint* oldPoint = prev_il.seg;
             IdealPoint* newNext = newPoint->next;
             f32 newHeight = Lerp(newPoint->height, newNext->height, cur_il.t);
-            f32 oldHeight = Lerp(oldPoint->height, NextPositionHeight(&prev_il), prev_il.t);
+            f32 oldHeight = Lerp(oldPoint->height, NextPoint(&prev_il)->height, prev_il.t);
             *height = Lerp(oldHeight, newHeight, k);
         }
     } else if (height) {
