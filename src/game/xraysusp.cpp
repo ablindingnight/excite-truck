@@ -4,6 +4,7 @@
 // mounts are aimed at the wheel, the shock and shaft follow, and the spring is stretched between its
 // ends. Names are guesses apart from the strings.
 // Talks to: joint, model, carmodel.
+#include "game/joint.h"
 #include "game/dot.h"
 #include "game/mem.h"
 #include "game/common.h"
@@ -26,13 +27,7 @@ struct Joint;
 
 extern "C" {
 int mrCreateBoneVectorCommand(int start, const ValVec3* bone_vectors, int n);
-Joint* CreateJoint(int model, const char* name, int flags);
-Joint* CreateChildJoint(Joint* parent, const char* name, int flags);
-void FreeJoint(Joint* j);
 void GetJointWorldPosition(ValVec3* out, const Joint* j, const ValMatrix* root);
-void DrawJointModel(const Joint* j, const ValMatrix* root);
-int GetJointInstance(const Joint* j);
-void SetJointRotationZ(Joint* j, f32 angle);
 void SetJointRotation(Joint* joint, const Mat3* rotation);
 f32 GetTireRadius(void* w);
 }  // extern "C"

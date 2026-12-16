@@ -65,10 +65,6 @@ struct BoneArg {
 };
 
 extern "C" {
-Joint* CreateJoint(s32 model, const char* name, s32 a);
-void FreeJoint(Joint* bone);
-void DrawJointModel(Joint* bone, const ValMatrix* f);
-void SetJointRotationZ(Joint* bone, f32 angle);
 s32 GetDashboardOverlayTexture(void);
 int ViewShowsCarBody(s32 a);
 int ViewShowsCarSuspension(s32 a);

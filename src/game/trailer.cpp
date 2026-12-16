@@ -30,9 +30,7 @@
 extern "C" {
 const char* GetModelName(int model);      // model name
 struct Joint;
-Joint* CreateJoint(int model, const char* name, int flags);
-void GetJointPosition(struct RVec3* out, const Joint* j);  // joint position
-void FreeJoint(Joint* j);
+  // joint position
 }
 
 class CarBody;

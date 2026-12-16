@@ -25,7 +25,6 @@
 #include <math.h>
 
 extern "C" {
-void FreeJoint(u8* p);
 void ReleaseBoneSet(u8* p);
 }
 
@@ -69,10 +68,10 @@ struct DriverModel {
     s32 model;       // offset 0x8
     u8* skel;        // offset 0xC
     ValVec3 butt;      // offset 0x10, seat offset from the root bone
-    u8* wheel;       // offset 0x1C
-    u8* lhand;       // offset 0x20
-    u8* rhand;       // offset 0x24
-    u8* hand;        // offset 0x28
+    Joint* wheel;       // offset 0x1C
+    Joint* lhand;       // offset 0x20
+    Joint* rhand;       // offset 0x24
+    Joint* hand;        // offset 0x28
     u8 pad2C[0x4];
     f32 yaw;         // offset 0x30
     ValMatrix body;       // offset 0x34
@@ -84,12 +83,8 @@ struct DriverModel {
 };
 
 extern "C" {
-u8* CreateJoint(int skel, const char* name, int a);
-u8* CreateChildJoint(u8* node, const char* name, int a);
 u8* GetModelBoneSet(s32 model);
 void CopyBoneSet(u8* skel, DBone* out, int* n);
-void GetJointPosition(ValVec3* out, u8* helper);
-void GetJointMatrix(ValMatrix* out, u8* helper);
 }
 
 // out = in * m (row vector), safe when out aliases in.
@@ -425,9 +420,6 @@ struct RiderLinks {
 
 extern "C" {
 extern const RiderLinks gRiderLinks;
-void SetJointRotationZ(u8* helper, f32 angle);
-void DrawJointModel(u8* helper, ValMatrix* m);
-void ComputeJointWorldMatrix(ValMatrix* out, u8* helper, const ValMatrix* frame);
 s32 UpdateBoneTransforms(u8* skel, ValMatrix* bones, int n, int x);
 
 // Per-frame rider update for car state `car`: steering lean, seat frame, the body twist from yaw and roll,

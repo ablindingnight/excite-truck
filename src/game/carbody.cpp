@@ -6,6 +6,7 @@
 // mass lists and the rigid-body integrator, then applies drag, boost and air control; the player's truck
 // (type tag PCAR) gets its own steering response and speed limiting.
 // Talks to: rigid, masslist, unk_801BD620 (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
+#include "game/joint.h"
 #include "game/wheel.h"
 #include "game/difficulty.h"
 #include "game/cmdline.h"
@@ -558,9 +559,6 @@ struct Joint;
 extern "C" {
 
 Corner* AllocateCornerFromPool(void);
-Joint* CreateJoint(int model, const char* name, int flags);
-ValVec3* GetJointBaseOrigin(Joint* joint);
-void FreeJoint(Joint* joint);
 }  // extern "C"
 extern "C" {
 
