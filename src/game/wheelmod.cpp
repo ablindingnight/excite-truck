@@ -50,40 +50,6 @@ const char* GetImageRefName(const char* image_ref);
 void AddModelRemaps(Remap* r, int count);
 }
 
-// A ValueNode without inline bodies (no weak copies here).
-class WNode {
-public:
-    virtual const char* GetName(void);
-    virtual int Has(const char* key);
-    virtual int GetPair(int index, const char** key, const char** value);
-    virtual const char* GetValue(const char* key);
-    virtual const char* GetString(const char* key, const char* def);
-    virtual s32 GetIntValue(const char* key);
-    virtual s32 GetInt(const char* key, s32 def);
-    virtual f32 GetFloat(const char* key);
-    virtual f32 GetFloat(const char* key, f32 def);
-    virtual s32 GetBoolValue(const char* key);
-    virtual int GetBool(const char* key, int def);
-    virtual ValVec3 GetVec3(const char* key);
-    virtual ValVec3 GetVec3Or(const char* key, ValVec3 def);
-    virtual ValPoint GetPoint(const char* key);
-    virtual ValPoint GetPointOr(const char* key, ValPoint def);
-    virtual ValMatrix GetMatrix(const char* key);
-    virtual ValMatrix GetMatrixOr(const char* key, const ValMatrix& def);
-    virtual f32 GetReal(const char* key);
-    virtual f32 GetRealOr(const char* key, f32 def);
-    virtual int GetEnum(const char* key, const char* names);
-    virtual f32 GetScale(const char* key, f32 t);
-    virtual WNode* FindChild(const char* name);
-};
-
-class WTable {
-public:
-    virtual WNode* FindChild(const char* name);  // 0x8
-    virtual WNode* GetChild(int index);          // 0xC
-    virtual int HasChild(const char* name);      // 0x10
-};
-
 struct WheelLod {
     s32 slow[2];  // offset 0x0: left/right model, slow-spin remap
     s32 fast[2];  // offset 0x8: left/right model, fast-spin remap
@@ -180,7 +146,7 @@ WheelMod* CreateWheelModIn(const char* cls, WheelMod* mem) {
 WheelMod* WheelModStripped0(const char* cls) { return new ("detached wheel") WheelMod(cls); }
 
 // Adds the material remaps for 'model' listed in 't' to remap set 'remap'.
-void AddMaterialRemapsForModel(const char* model, s32 remap, WNode* t) {
+void AddMaterialRemapsForModel(const char* model, s32 remap, ValueNode* t) {
     MatList* l = LoadModelInfo(model);
     for (int i = 0; i < l->count; i++) {
         const char* name = GetImageRefName(l->names + i * 0x10);
@@ -199,14 +165,14 @@ void AddMaterialRemapsForModel(const char* model, s32 remap, WNode* t) {
     ReleaseModelInfo(l);
 }
 
-void InitializeWheelDimensions(WheelClass* wheel_class, WNode* node) {
+void InitializeWheelDimensions(WheelClass* wheel_class, ValueNode* node) {
     wheel_class->tireRadius = In(node->GetFloat("tire_diameter")) / 2;
     wheel_class->rimRadius = In(node->GetFloat("rim_diameter")) / 2;
     wheel_class->width = In(node->GetFloat("width"));
     wheel_class->scale = 1.0f;
 }
 
-void ParseWheelLodEntries(WheelClass* wheel_class, WNode* node, const char* file) {
+void ParseWheelLodEntries(WheelClass* wheel_class, ValueNode* node, const char* file) {
     WheelLod* lod = wheel_class->lods;
     int i;
     for (i = 0; i < 8; i++) {
@@ -227,7 +193,7 @@ void ParseWheelLodEntries(WheelClass* wheel_class, WNode* node, const char* file
     wheel_class->numLods = i;
 }
 
-void LoadWheelModelFiles(WheelClass* wheel_class, WNode* node) {
+void LoadWheelModelFiles(WheelClass* wheel_class, ValueNode* node) {
     const char* base = node->GetValue("base");
     int first = 0;
     for (int i = 0; i < wheel_class->numLods; i++) {
@@ -264,7 +230,7 @@ void LoadWheelModelFiles(WheelClass* wheel_class, WNode* node) {
     }
 }
 
-void LoadWheelShadowModels(WheelShadow* shadow, WNode* node) {
+void LoadWheelShadowModels(WheelShadow* shadow, ValueNode* node) {
     if (node->Has("model_base")) {
         const char* base = node->GetValue("model_base");
         for (shadow->count = 0; shadow->count < 8; shadow->count++) {
@@ -298,7 +264,7 @@ void LoadWheelClassData(WheelClass* wheel_class, const char* name) {
     if (!ResourceExists(file)) {
         GamePanic("wheelmod: invalid wheel class '%s'", name);
     }
-    WTable* t = (WTable*)LoadValueTable(file);
+    ValueTable* t = LoadValueTable(file);
     InitializeWheelDimensions(wheel_class, t->FindChild("dimensions"));
     ParseWheelLodEntries(wheel_class, t->FindChild("lod"), file);
     LoadWheelModelFiles(wheel_class, t->FindChild("model"));
@@ -307,7 +273,7 @@ void LoadWheelClassData(WheelClass* wheel_class, const char* name) {
     } else {
         wheel_class->shadow.count = 0;
     }
-    FreeValueTable((ValueTable*)t);
+    FreeValueTable(t);
 }
 
 WheelClass* FindOrCreateWheel(const char* name) {
