@@ -2370,6 +2370,19 @@ void CarBody::FillDrawState(u8* buf) {
     }
 }
 
+// v in the frame's own space.
+static inline void ToBody(const ValMatrix& frame, RVec3* o, const RVec3* v) {
+    o->x = v->x - frame.pos.x;
+    o->y = v->y - frame.pos.y;
+    o->z = v->z - frame.pos.z;
+    f32 x = Dot3(o->x, frame.rot.x.x, o->y, frame.rot.x.y, o->z, frame.rot.x.z);
+    f32 y = Dot3(o->x, frame.rot.y.x, o->y, frame.rot.y.y, o->z, frame.rot.y.z);
+    f32 z = Dot3(o->x, frame.rot.z.x, o->y, frame.rot.z.y, o->z, frame.rot.z.z);
+    o->x = x;
+    o->y = y;
+    o->z = z;
+}
+
 extern "C" {
 
 // Kept private: sharing the array-backed damage snapshot with the caller still changes exact Wii bodies.
@@ -2401,16 +2414,8 @@ void CarBody::OnImpulse(const RVec3* imp, const RVec3* at, int kind, void* other
                 scale = MinF(other_speed / MaxF(car_speed, 0.001f), 5.0f);
             } else if (speed_delta < -Mph(15.0f) && car_speed > 1.5f * other_speed) {
                 scale = MaxF(other_speed / MaxF(car_speed, 0.001f), 0.2f);
-                HVec local;
-                local.x = at->x - world.pos.x;
-                local.y = at->y - world.pos.y;
-                local.z = at->z - world.pos.z;
-                f32 x = Dot3(local.x, world.rot.x.x, local.y, world.rot.x.y, local.z, world.rot.x.z);
-                f32 y = Dot3(local.x, world.rot.y.x, local.y, world.rot.y.y, local.z, world.rot.y.z);
-                f32 z = Dot3(local.x, world.rot.z.x, local.y, world.rot.z.y, local.z, world.rot.z.z);
-                local.x = x;
-                local.y = y;
-                local.z = z;
+                RVec3 local;
+                ToBody(world, &local, at);
                 if (local.z < -In(20.0f) && PSVECDotProduct(imp, &world.rot.z) > 0.0f) {
                     scale = 0.0f;
                 }
@@ -2743,19 +2748,6 @@ void UpdateFlappingParts(CarBody* car) {
         TScale(&v, &car->vel, -227.25f);
         StepPSysWithForce(car->aerialSys, gravity, up, v, zero);
     }
-}
-
-// v in the frame's own space.
-static inline void ToBody(const ValMatrix& frame, RVec3* o, const RVec3* v) {
-    o->x = v->x - frame.pos.x;
-    o->y = v->y - frame.pos.y;
-    o->z = v->z - frame.pos.z;
-    f32 x = Dot3(o->x, frame.rot.x.x, o->y, frame.rot.x.y, o->z, frame.rot.x.z);
-    f32 y = Dot3(o->x, frame.rot.y.x, o->y, frame.rot.y.y, o->z, frame.rot.y.z);
-    f32 z = Dot3(o->x, frame.rot.z.x, o->y, frame.rot.z.y, o->z, frame.rot.z.z);
-    o->x = x;
-    o->y = y;
-    o->z = z;
 }
 
 // Copies the flapping parts' simulated points (0x26C4 flag, 0x26C8 aerial) into the car model's point
