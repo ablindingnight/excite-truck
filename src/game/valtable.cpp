@@ -40,10 +40,9 @@ public:
     virtual ~ValueNodeImpl(void) {}
 
     ValuePair* FindPair(const char* key) {
-        struct {
-            const char* key;
-            s32 unk;
-        } k = {key, 0};
+        // A search key that is filled in and never read: retail stores the name and a null value on the stack here
+        // (and again in every pasted-in copy), and then compares with the parameter.
+        ValuePair k = {key, 0};
         ValuePair* r = 0;
         int i;
         for (i = 0; i < count; i++) {
@@ -385,10 +384,7 @@ inline int ValueNodeImpl::Has(const char* key) {
 // Searches this table, then the parents. The search is written out here rather than through FindPair so the recursion
 // inlines one level deeper; defined after the class so its callers make a real call.
 inline ValuePair* ValueNodeImpl::FindPairInherited(const char* key) {
-    struct {
-        const char* key;
-        s32 unk;
-    } k = {key, 0};
+    ValuePair k = {key, 0};  // filled in and never read, as in FindPair
     ValuePair* r = 0;
     int i;
     for (i = 0; i < count; i++) {
