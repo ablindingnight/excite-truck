@@ -1168,19 +1168,6 @@ static inline f32 InitBoundaryEdgeSquaredLength(const TVec2* pts, const TPath* b
     return d.x * d.x + d.z * d.z;
 }
 
-// PROVISIONAL complete perpendicular unit-direction operation; all original math retained.
-static inline void InitPerpendicularUnit(TVec2& dir) {
-    f32 x;
-    f32 z = dir.x;
-    f32 inv;
-    dir.x = -dir.y;
-    dir.y = z;
-    x = dir.x;
-    inv = 1.0f / (f32)sqrt(x * x + dir.y * dir.y);
-    dir.x *= inv;
-    dir.y *= inv;
-}
-
 }  // namespace
 
 inline void TutorialToken::SetLine(TPath* p, const TVec2* points) {
@@ -1238,7 +1225,13 @@ inline void TutorialToken::SetLine(TPath* p, const TVec2* points) {
         dir.x = b.x - mid.x;
         dir.y = b.y - mid.y;
     }
-    InitPerpendicularUnit(dir);
+    // Turn the direction a quarter turn and make it one long.
+    f32 z = dir.x;
+    dir.x = -dir.y;
+    dir.y = z;
+    f32 inv = 1.0f / (f32)sqrt(Len2(dir.x, dir.y));
+    dir.x *= inv;
+    dir.y *= inv;
     for (int i = 0; i < 8; i++) {
         crossed[i] = 0;
     }
