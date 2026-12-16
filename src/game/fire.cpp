@@ -1,3 +1,4 @@
+#include "game/partsys.h"
 // Fire effects (0x80297D5C-0x8029C1C4): engine fires, ground (ring) fires under burning cars,
 // the big ring fires, boost flames from the rear wheels, exhaust backfire torches drawn as
 // textured cross quads, and event-driven torch fires. Names are guesses apart from the
@@ -47,9 +48,6 @@ const ValMatrix* GetCarExhaustFrame(EfxInfo* model, int exhaust_index);
 EfxInfo* GetEffectInfo(s32 i);
 void SpawnLargeFireSmoke(const Vec* p, const Vec* v);
 void SpawnSmallFireSmoke(const Vec* p, const Vec* v);
-void* CreateParticleSystem(PartParams* desc, const char* name, const char* tex);
-void DestroyParticleSystem(void* e);
-void EmitParticles(void* e, const Vec* p, const Vec* v);
 void EndTexturedDraw(void);
 int BeginStripDraw(int n);
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
@@ -91,7 +89,7 @@ public:
     FireRing* FindFree(void);
 
     FireRing rings[4];  // offset 0x0
-    void* emitter;      // offset 0xB0
+    PartSys* emitter;      // offset 0xB0
 };
 
 // The scorch decals left by the ground fires.
@@ -139,12 +137,12 @@ public:
     void Emit(EngineEntry* engine);
 
     EngineEntry* cars;  // offset 0x0
-    void* emitter;      // offset 0x4
+    PartSys* emitter;      // offset 0x4
     FXSequence* seq;    // offset 0x8
 };
 
 struct BigRing {
-    void* emitter;  // offset 0x0
+    PartSys* emitter;  // offset 0x0
     Vec pts[12];    // offset 0x4
     s32 count;      // offset 0x94
     f32 t;          // offset 0x98
@@ -200,7 +198,7 @@ public:
     void Calc(int car_index, const EfxCar* car);
 
     BoostEntry entries[8];  // offset 0x0
-    void* emitter;          // offset 0x160
+    PartSys* emitter;          // offset 0x160
 };
 
 struct TorchEntry {
@@ -284,7 +282,7 @@ public:
     void Add(const TorchFire* ev);
     void InitEmitter(void);
 
-    void* emitter;          // offset 0x0
+    PartSys* emitter;          // offset 0x0
     TorchFire entries[8];   // offset 0x4
     s32 count;              // offset 0xA4
 };
@@ -297,7 +295,7 @@ GroundFire* gGroundFire;
 BoostFireMan* gBoostFireManager;
 BackfireMan* gBackfireManager;
 TorchFireMan* gTorchFireManager;
-void* gTorchFireParticles;  // torch emitter
+PartSys* gTorchFireParticles;  // torch emitter
 
 // Passed with the system name to BeginProfileZone, an empty stub in this build (ground.cpp), so
 // "owner" is read from the string itself (a developer's name), not from any use.
@@ -472,7 +470,7 @@ void SpawnBigRing(const EfxCar* m, f32 radius) { gBigRingMan->Spawn(m, radius); 
 
 void SpawnFireAt(const Vec* pos) {
     RVec3 velocity(0.0f, 1.0f, 0.0f);
-    EmitParticles(gTorchFireParticles, pos, &velocity);
+    EmitParticles(gTorchFireParticles, (const ValVec3*)pos, &velocity);
     SpawnLargeFireSmoke(pos, &velocity);
 }
 
@@ -579,7 +577,7 @@ void RingFireMan::Tick(FireRing* ring, f32 dt) {
     f32 s = sqrt(1.0f - a * a);
     f32 b = GetRandomFloatInRange(0, -s, s);
     RVec3 velocity(0.0f, 0.0f, 0.0f);
-    Vec emit_pos;
+    ValVec3 emit_pos;
     TAddS(&emit_pos, &ring->patch_center, &ring->e1, a);
     TAddS(&emit_pos, &emit_pos, &ring->e2, b);
     emit_pos.y += 0.125f;
@@ -665,7 +663,7 @@ void EngineFireMan::Set(int car_index, u8 on) {
         if (on) {
             cars[car_index].t = GetWorldTime();
             const EfxCar* car = GetEfxCar(car_index);
-            Vec emit_pos;
+            ValVec3 emit_pos;
             MulVecM(&emit_pos, &cars[car_index].pos, &car->m.rot);
             emit_pos.x = emit_pos.x + car->m.pos.x;
             emit_pos.y = emit_pos.y + car->m.pos.y;
@@ -677,7 +675,7 @@ void EngineFireMan::Set(int car_index, u8 on) {
 
 void EngineFireMan::Emit(EngineEntry* engine) {
     const EfxCar* car = GetEfxCar(engine - cars);
-    Vec emit_pos;
+    ValVec3 emit_pos;
     MulVecM(&emit_pos, &engine->pos, &car->m.rot);
     emit_pos.x = emit_pos.x + car->m.pos.x;
     emit_pos.y = emit_pos.y + car->m.pos.y;
@@ -931,7 +929,7 @@ void BigRingMan::Tick(BigRing* ring, f32 now) {
         RVec3 velocity(0.0f, 0.0f, 0.0f);
         for (int i = 0; i < ring->count; i++) {
             f32 f = GetRandomFloatInRange(0, 0.0f, 1.0f);
-            Vec emit_pos;
+            ValVec3 emit_pos;
             MixVec(&emit_pos, &ring->pts[i], &ring->pts[(i + 1) % ring->count], f);
             EmitParticles(ring->emitter, &emit_pos, &velocity);
             SpawnSmallFireSmoke(&emit_pos, &velocity);
@@ -1096,7 +1094,7 @@ void BoostFireMan::Update(int car_index, const EfxCar* car, f32 dt, f32 dist) {
     if (boost_entry->active || boost_entry->t > 0.0f) {
         if (dist < 40000.0f) {
             Calc(car_index, car);
-            const Vec* vel = &car->vel;
+            const ValVec3* vel = &car->vel;
             int n = (int)(dt * car->speed);
             n = MAX(n, 1);
             n = MIN(n, 4);
@@ -1106,7 +1104,7 @@ void BoostFireMan::Update(int car_index, const EfxCar* car, f32 dt, f32 dist) {
                 Vec off;
                 SetVec(&off, vel->x * time_offset, vel->y * time_offset + -0.5f * Sq(time_offset), vel->z * time_offset);
                 for (u32 j = 0; j < 2; j++) {
-                    Vec emit_pos;
+                    ValVec3 emit_pos;
                     AddVec(&emit_pos, &boost_entry->pts[j], &off);
                     EmitParticles(emitter, &emit_pos, vel);
                 }
@@ -1411,7 +1409,7 @@ TorchFireMan::~TorchFireMan(void) {
 void TorchFireMan::Reset(void) { count = 0; }
 
 void TorchFireMan::Update(void) {
-    Vec velocity;
+    ValVec3 velocity;
     velocity.x = 0.0f;
     velocity.y = 0.0f;
     velocity.z = 0.0f;

@@ -1,3 +1,4 @@
+#include "game/partsys.h"
 // Car smoke (0x802888D8-0x8028A664): engine smoke by damage state, exhaust puffs from the
 // exhaust parts, fire smoke and radiator steam, plus the shared small/large fire smoke
 // emitters. Names are guesses apart from the allocation tags, emitter names and value keys.
@@ -32,9 +33,6 @@ ValueNode* FindEffectNode(SmokeModel* model, const char* name);
 ValVec3 GetEffectNodeVector(SmokeModel* model, const char* node, const char* key);
 const ValMatrix* GetCarExhaustFrame(SmokeModel* model, int exhaust_index);
 SmokeModel* GetEffectInfo(s32 i);
-void* CreateParticleSystem(PartParams* params, const char* owner, const char* tex);
-void DestroyParticleSystem(void* sys);
-void EmitParticles(void* sys, const Vec* pos, const Vec* dir);
 }
 
 void* operator new(size_t size, const char* name);
@@ -56,9 +54,9 @@ public:
     void InitFire(void);
 
     ValVec3 pos[8];  // offset 0x0
-    void* light;     // offset 0x60
-    void* heavy;     // offset 0x64
-    void* fire;      // offset 0x68
+    PartSys* light;     // offset 0x60
+    PartSys* heavy;     // offset 0x64
+    PartSys* fire;      // offset 0x68
 };
 
 struct ExhaustState {
@@ -78,11 +76,11 @@ public:
     void Clear(void);
     void InitLight(void);
     void InitDark(void);
-    void Emit(void* emitter, int car, int part);
+    void Emit(PartSys* emitter, int car, int part);
 
     ExhaustState cars[8];  // offset 0x0
-    void* light;           // offset 0xA0
-    void* dark;            // offset 0xA4
+    PartSys* light;           // offset 0xA0
+    PartSys* dark;            // offset 0xA4
 };
 
 class MiscSmokeMan {
@@ -92,8 +90,8 @@ public:
     void InitSmall(void);
     void InitLarge(void);
 
-    void* small;  // offset 0x0
-    void* large;  // offset 0x4
+    PartSys* small;  // offset 0x0
+    PartSys* large;  // offset 0x4
 };
 
 struct RadiatorPoint {
@@ -119,7 +117,7 @@ public:
     void Emit(int i);
 
     RadiatorCar* cars;  // offset 0x0
-    void* emitter;      // offset 0x4
+    PartSys* emitter;      // offset 0x4
 };
 
 EngineSmokeMan* gEngineSmokeManager;
@@ -169,9 +167,9 @@ void UpdateSmoke(void) {
     }
 }
 
-void SpawnLargeFireSmoke(const Vec* position, const Vec* velocity) { EmitParticles(gMiscSmokeManager->large, position, velocity); }
+void SpawnLargeFireSmoke(const Vec* position, const Vec* velocity) { EmitParticles(gMiscSmokeManager->large, (const ValVec3*)position, (const ValVec3*)velocity); }
 
-void SpawnSmallFireSmoke(const Vec* position, const Vec* velocity) { EmitParticles(gMiscSmokeManager->small, position, velocity); }
+void SpawnSmallFireSmoke(const Vec* position, const Vec* velocity) { EmitParticles(gMiscSmokeManager->small, (const ValVec3*)position, (const ValVec3*)velocity); }
 
 void fn_80288A70(const void*, const Vec*, f32) {}
 
@@ -208,7 +206,7 @@ EngineSmokeMan::~EngineSmokeMan(void) {
 void EngineSmokeMan::Update(int i, int state) {
     if (state == 2) {
         const EfxCar* c = GetEfxCar(i);
-        Vec p;
+        ValVec3 p;
         MulVecM(&p, &pos[i], &c->m.rot);
         p.x = p.x + c->m.pos.x;
         p.y = p.y + c->m.pos.y;
@@ -216,7 +214,7 @@ void EngineSmokeMan::Update(int i, int state) {
         EmitParticles(light, &p, &c->vel);
     } else if (state == 6 || state == 7) {
         const EfxCar* c = GetEfxCar(i);
-        Vec p;
+        ValVec3 p;
         MulVecM(&p, &pos[i], &c->m.rot);
         p.x = p.x + c->m.pos.x;
         p.y = p.y + c->m.pos.y;
@@ -224,7 +222,7 @@ void EngineSmokeMan::Update(int i, int state) {
         EmitParticles(heavy, &p, &c->vel);
     } else if (state == 10 || state == 11) {
         const EfxCar* c = GetEfxCar(i);
-        Vec p;
+        ValVec3 p;
         MulVecM(&p, &pos[i], &c->m.rot);
         p.x = p.x + c->m.pos.x;
         p.y = p.y + c->m.pos.y;
@@ -427,11 +425,11 @@ void ExhaustSmokeMan::InitDark(void) {
     dark = CreateParticleSystem(&e, "dark exhaust", gSmokeTextureName);
 }
 
-void ExhaustSmokeMan::Emit(void* emitter, int car, int part) {
+void ExhaustSmokeMan::Emit(PartSys* emitter, int car, int part) {
     const EfxCar* smoke_car = GetEfxCar(car);
     const ValMatrix* exhaust_frame = GetCarExhaustFrame(GetEffectInfo(car), part);
-    Vec p;
-    Vec d;
+    ValVec3 p;
+    ValVec3 d;
     MulVecM(&p, &exhaust_frame->pos, &smoke_car->m.rot);
     p.x = p.x + smoke_car->m.pos.x;
     p.y = p.y + smoke_car->m.pos.y;
@@ -595,8 +593,8 @@ RadiatorCar::RadiatorCar(void) {}
 void RadiatorSmokeMan::Emit(int i) {
     const EfxCar* c = GetEfxCar(i);
     const RadiatorPoint* pt = cars[i].cur;
-    Vec p;
-    Vec d;
+    ValVec3 p;
+    ValVec3 d;
     MulVecM(&p, &pt->pos, &c->m.rot);
     p.x = p.x + c->m.pos.x;
     p.y = p.y + c->m.pos.y;

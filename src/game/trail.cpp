@@ -1,3 +1,4 @@
+#include "game/partsys.h"
 // Tyre trails (0x802A1590-0x802A4A50): per-terrain trail systems built from the "trail" child of each
 // track "terrain_%d" table (dust, asphalt smoke, grass, sand, water and mud spray), fed every frame
 // for each wheel in contact with the ground and by landing events, plus the "bilinear partsys"
@@ -111,10 +112,7 @@ extern "C" {
 void RegisterEventHandler(EventHandler h, u8 type);
 void EventUnInstallHandler(EventHandler h);
 PartSys* CreateParticleSystem(const PartParams* params, const void* owner, const char* tex);
-void DestroyParticleSystem(PartSys* sys);
-void EmitParticles(PartSys* sys, const ValVec3* pos, const ValVec3* dir);
 void EmitDustTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 size);
-void EmitParticleTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 angVel);
 int BeginBillboards(int n);
 void EndBillboards(void);
 void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z);

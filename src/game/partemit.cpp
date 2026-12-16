@@ -1,3 +1,5 @@
+#include "game/partsys.h"
+#include "game/partparams.h"
 // Track particle emitters (0x8029F03C-0x802A0940): "trkeffect_*" emitter definitions from the track
 // tables (spew counts, spread points, offsets, particle system and/or chunk spawner, fog fade near the
 // camera), the "emitter" instances placed by "partemit.val" (optionally attached to moving objects and
@@ -110,8 +112,6 @@ void EventUnInstallHandler(EventHandler h);
 void DrawVisibleTerChunks(void);
 PartSys* LoadParticleSystem(const char* name);
 void ProcessPartSystemRelease(PartSys* sys);
-void EmitParticles(PartSys* sys, const ValVec3* pos, const ValVec3* dir);
-void EmitParticleTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 angVel);
 Chunks* GetOrCreateChunkSystem(const char* name);
 void ReleaseChunkSystem(Chunks* c);
 ValueTable* GetTrackEffectTable(int i);

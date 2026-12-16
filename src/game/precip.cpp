@@ -1,3 +1,4 @@
+#include "game/partsys.h"
 // Precipitation (0x802A4A50-0x802A7BD8, users of the "weather" table): rain and snow particle
 // volumes that follow the camera (points kept inside the view frustum, refilled as they fall out,
 // pushed by wind and camera motion), rain splashes spawned from "droplet" sources on track objects,
@@ -141,7 +142,6 @@ int IsLoading(void);
 
 extern "C" {
 void RegisterEfxCallback(void (*cb)(const DropHit* hits, int n));
-void DestroyParticleSystem(PartSys* sys);
 void ClearGxFogRange(void);
 
 void BeginWeatherDraw(s32 tex);
@@ -152,7 +152,6 @@ PartSys* CreateParticleSystem(const PartParams* params, const void* owner, const
 ValueNode* GetEffectInfo(int i);
 int CheckEffectKeyExists(ValueNode* model, const char* key);
 ValueNode* FindEffectNode(ValueNode* model, const char* key);
-void EmitParticles(PartSys* sys, const PVec* pos, const ValVec3* dir);
 ValueTable* GetTrackEffectTable(int i);
 int DidViewCut(int view);
 int BeginPrecipStrip(int n, const ValVec3* vel, f32 a, u8 alpha);

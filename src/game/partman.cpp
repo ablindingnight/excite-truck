@@ -1,3 +1,4 @@
+#include "game/partsys.h"
 // Particle manager (0x8028DF58-0x80291784): particle systems built from .val tables ("Max_particles",
 // "Spew_rate", colour/size/alpha ramps...), shared by name with a reference count, kept in a ring buffer
 // of particles per system, sorted by priority bucket and texture for drawing, and drawn as camera-facing
@@ -307,12 +308,11 @@ void ProcessPartSystemRelease(PartSys* sys) {
     }
 }
 
-void EmitParticles(PartSys* sys, const V3* pos, const V3* dir) { EmitParticleEffect(sys, pos, dir, 1.0f); }
+void EmitParticles(PartSys* sys, const ValVec3* pos, const ValVec3* dir) { EmitParticleEffect(sys, pos, dir, 1.0f); }
 
 void EmitDustTrail(PartSys* sys, const V3* pos, const V3* dir, f32 size) { EmitSizedParticle(sys, pos, dir, size); }
 
-void EmitParticleTrail(PartSys* sys, const V3* pos, const V3* dir, f32 angVel) { EmitSpinningParticle(sys, pos, dir, angVel); }
-
+void EmitParticleTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 angVel) { EmitSpinningParticle(sys, pos, dir, angVel); }
 
 int FindParticleTypeIndex(const char* name) {
     for (int i = 0; i < 3; i++) {

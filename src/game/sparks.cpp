@@ -1,3 +1,4 @@
+#include "game/partsys.h"
 // Sparks and debris (0x8028A664-0x8028CED8): short and long impact sparks drawn as streaks,
 // glass shards, terrain chunks thrown up by skidding or fast wheels, the debris chunk system,
 // paint splats and the explosion sequences. Names are guesses apart from the allocation tags,
@@ -43,9 +44,6 @@ void RegisterEventHandler(int (*h)(const void* ev), u8 type);
 void EventUnInstallHandler(int (*h)(const void* ev));
 int EfxRandomInt(int lo, int hi);
 void fn_80288A70(const void* ev, const Vec* v, f32 x);
-void* CreateParticleSystem(PartParams* params, const char* owner, const char* tex);
-void DestroyParticleSystem(void* sys);
-void EmitParticles(void* sys, const void* pos, const void* dir);
 Chunks* CreateDefaultChunkSystem(int type, const char* base, int inst, const char* remap);
 const Vec* GetLightDirection(void);
 }
@@ -85,8 +83,8 @@ struct ImpactEv {
 };
 
 struct SparkEv {
-    Vec vel;  // offset 0x0
-    Vec pos;  // offset 0xC
+    ValVec3 vel;  // offset 0x0
+    ValVec3 pos;  // offset 0xC
     u8 pad18[0x20 - 0x18];
 };
 
@@ -148,7 +146,7 @@ SparkSys* gLongSparks;    // long sparks
 ShardSys* gGlassShards;    // glass shards
 Chunks* gDebrisChunks;      // debris
 FXSequence* gExplosionSequencePtr;  // explosion sequence
-void* gPaintSplatParticles;        // paint splat emitter
+PartSys* gPaintSplatParticles;        // paint splat emitter
 TerChunk gTerChunkSystems[8];
 ExplosionSet gExplosions;
 
