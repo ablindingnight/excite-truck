@@ -19,7 +19,7 @@ struct IdealPoint {
     f32 speed;         // offset 0x20
     f32 unk24;         // offset 0x24
     f32 width;         // offset 0x28
-    f32 height;        // offset 0x2C (idealres: lateral)
+    f32 lateral_offset;        // offset 0x2C (idealres: lateral)
     f32 lon;           // offset 0x30
     u8 type;           // offset 0x34
     u8 section;        // offset 0x35

@@ -45,7 +45,7 @@ void SwapIdealPointData(IdealPoint* point, IdealLineRes* res) {
     SwapWord(&point->speed);
     SwapWord(&point->unk24);
     SwapWord(&point->width);
-    SwapWord(&point->height);
+    SwapWord(&point->lateral_offset);
     SwapWord(&point->lon);
 }
 
@@ -198,7 +198,7 @@ void UpdateIdealLineFollower(IdealLineRes* line, IdealLineRes* ref) {
     p = line->points;
     do {
         f.Track(&p->pos, 0);
-        p->height = f.lateral;
+        p->lateral_offset = f.lateral;
         p->ilpos = f.il.seg->ilpos;
         p = p->next;
     } while (p != line->points);
@@ -238,24 +238,24 @@ static inline f32 NextDist(const IdealPoint* point) {
     return sqrt(d.x * d.x + d.y * d.y);
 }
 
-int OffsetIdealLine(IdealLineRes* line, f32 at, f32 amount, f32 radius) {
+int OffsetIdealLine(IdealLineRes* line, f32 lateral_displacement, f32 lap_center, f32 radius) {
     IdealPoint* p;
     f32 t = 0.0f;
     int fail = 0;
     do {
-        f32 step = MinF(at - t, 0.02f);
+        f32 step = MinF(lateral_displacement - t, 0.02f);
         IdealPoint* q = line->points;
         f32 lap = line->len[0];
         p = q->next;
         IdealPoint* end;
         f32 acc;
         do {
-            f32 w = GetLapDistanceFalloff(p->dist, lap, amount, radius);
+            f32 w = GetLapDistanceFalloff(p->dist, lap, lap_center, radius);
             if (w > 0.0f) {
                 V2 m = V2C(Lerp(q->dir.x, p->dir.x, 0.5f), Lerp(q->dir.y, p->dir.y, 0.5f));
                 V2 n = m;
                 Perpendicular(&n);
-                p->height += w * step;
+                p->lateral_offset += w * step;
                 p->pos.x += n.x * (w * step);
                 p->pos.y += n.y * (w * step);
             }
@@ -285,7 +285,7 @@ int OffsetIdealLine(IdealLineRes* line, f32 at, f32 amount, f32 radius) {
             q = q->next;
         } while (q != line->points && !fail);
         t += step;
-    } while (t < at && !fail);
+    } while (t < lateral_displacement && !fail);
     return !fail;
 }
 

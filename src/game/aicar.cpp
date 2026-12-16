@@ -1043,12 +1043,12 @@ static inline f32 InitialTargetDistance(AIDriver* driver, AITarget* target) {
     ahead = driver->line->params.minDist > ahead ? driver->line->params.minDist : ahead;
     return ahead;
 }
-// PROVISIONAL actual non-blending position/speed/height query.
+// PROVISIONAL actual non-blending position/speed/lateral-offset query.
 
-static inline void QueryLineHeight(LineFollower* follower, f32 ahead, V2* pos, f32* speed, f32* height) {
+static inline void QueryLinePositionSpeedAndOffset(LineFollower* follower, f32 ahead, V2* pos, f32* speed, f32* lateral_offset) {
     ILPos point;
     SampleIdealLineAhead(follower, ahead, pos, 0, speed, &point);
-    *height = Lerp(point.seg->height, NextPoint(&point)->height, point.t);
+    *lateral_offset = Lerp(point.seg->lateral_offset, NextPoint(&point)->lateral_offset, point.t);
 }
 
 // PROVISIONAL: two real line samples and their actual conditional speed result.
@@ -1068,7 +1068,7 @@ static inline void QueryTransitionTargets(AIDriver* driver, f32 ahead, f32 at,
     }
 }
 
-static inline void TargetLineAhead(AIDriver* driver, f32 ahead, V2* pos, f32* speed, f32* height) {
+static inline void TargetLineAhead(AIDriver* driver, f32 ahead, V2* pos, f32* speed, f32* lateral_offset) {
     f32 at = driver->now.time;
     int blend = at - driver->lines.switchTime < 1.5f;
     if (blend) {
@@ -1079,19 +1079,19 @@ static inline void TargetLineAhead(AIDriver* driver, f32 ahead, V2* pos, f32* sp
         V2 prev_dir;
         V2 cur_dir;
         QueryTransitionTargets(driver, ahead, at, &prev_pos, &prev_dir, &prev_il, &cur_pos, &cur_dir, &cur_il, speed, pos);
-        if (height) {
+        if (lateral_offset) {
             // Same complete new-sample/old-sample blend as exact ComputeAiDriveTarget.
             // Original helper boundaries and local names remain unproven.
             f32 k = AiRamp(at, driver->lines.switchTime, 1.5f);
             IdealPoint* newPoint = cur_il.seg;
             IdealPoint* oldPoint = prev_il.seg;
             IdealPoint* newNext = newPoint->next;
-            f32 newHeight = Lerp(newPoint->height, newNext->height, cur_il.t);
-            f32 oldHeight = Lerp(oldPoint->height, NextPoint(&prev_il)->height, prev_il.t);
-            *height = Lerp(oldHeight, newHeight, k);
+            f32 new_offset = Lerp(newPoint->lateral_offset, newNext->lateral_offset, cur_il.t);
+            f32 old_offset = Lerp(oldPoint->lateral_offset, NextPoint(&prev_il)->lateral_offset, prev_il.t);
+            *lateral_offset = Lerp(old_offset, new_offset, k);
         }
-    } else if (height) {
-        QueryLineHeight(&driver->lines.cur, ahead, pos, speed, height);
+    } else if (lateral_offset) {
+        QueryLinePositionSpeedAndOffset(&driver->lines.cur, ahead, pos, speed, lateral_offset);
     } else {
         SampleIdealLineAhead(&driver->lines.cur, ahead, pos, 0, speed, 0);
     }
