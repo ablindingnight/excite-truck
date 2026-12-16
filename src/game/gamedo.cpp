@@ -3,6 +3,7 @@
 // SetupGameDo, RunSinglePlayerEvent and ReturnFromRace: the loading screen, RaceSetup, the driver and
 // vehicle map, PreloadRace, RunRace and unload. Also mirror mode ("Enabling Mirror Mode!!").
 // Talks to: raceload, gameloop, davmap, eve, driver, ident, eventpath.
+#include "game/gameloop.h"
 #include "game/multievt.h"
 #include <stdlib.h>
 #include "game/common.h"
@@ -89,8 +90,6 @@ void fn_8023B5E0(void);
 // gameloop.cpp / raceload.cpp (C++ linkage)
 void PreloadRace(RaceSetup* rs, DAVMap* dav);
 void UnloadRace(RaceSetup* rs);
-void RunRace(RaceSetup* setup, GameListener* listener);
-void RunSoloRace(RaceSetup* setup);
 
 
 int gDirectToTrackPlayers = 1;  // players for direct-to-track starts

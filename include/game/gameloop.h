@@ -5,4 +5,14 @@
 
 void SetRacingCamera(s32 cam, int player);
 
+class RaceSetup;
+class GameListener;
+
+void EnterVolumeDash(u8 replay);
+const char* GetGameModeName(void);
+void NextEditMode(void);
+void PrevEditMode(void);
+void RunRace(RaceSetup* setup, GameListener* listener);
+void RunSoloRace(RaceSetup* setup);
+
 #endif

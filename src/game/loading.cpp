@@ -75,7 +75,6 @@ int GetNamedCameraPose(const char* name, ValMatrix* frame, f32* fov);
 void GetStartLine(f32* center, f32* dir);
 void SetSavedCameraPose(ValMatrix* pose, int view_index, f32 fov);
 }  // extern "C"
-void EnterVolumeDash(unsigned char);
 extern "C" {
 #ifdef __MWERKS__
 int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend r3, retail callers read it whole

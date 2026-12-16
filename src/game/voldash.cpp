@@ -6,6 +6,7 @@
 // What it holds: the volume dash ("volume-dash", vollyt.val), the in-race music and effects volume overlay
 // that gameloop opens (InitVolumeDash, SetVolumeDashCallbacks), saved to the options.
 // Talks to: gameloop, mixer, ovlayout, dashhelper, uidraw, physics.
+#include "game/gameloop.h"
 
 #include "game/common.h"
 #include "game/ovlayout.h"
@@ -30,9 +31,6 @@
 #include "game/keycode.h"
 
 // gameloop.cpp (C++ linkage in retail: GetGameModeName__Fv etc., found by linkcheck).
-const char* GetGameModeName(void);
-void NextEditMode(void);
-void PrevEditMode(void);
 
 extern "C" {
 
