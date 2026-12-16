@@ -33,8 +33,7 @@ int ReadStreamSector(s32 sector, void* buf, s32 size);  // start read
 int IsStreamReadDone(int h);                            // read done
 void CloseStreamFile(int file);                           // finish read
 char* strlwr(char* s);
-void* MemAllocPhys(const char* name, u32 size);
-void MemFreeType2(void* p);                      // MemFree
+                      // MemFree
 void ExitWithCallbacks(int exit_code);
 }
 

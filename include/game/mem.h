@@ -17,6 +17,11 @@ s32 GetHeapUsedBytes(int arena);
 int IsMemAllowedWhenDisabled(void);
 void ShrinkStackBlock(void* p, u32 amount);
 
+int InitializeMemorySystem(u32 unused);
+void* MemAllocPhys(const char* name, u32 size);
+void MemFreeType2(void* p);
+void ShutdownMemorySystems(void);
+
 #ifdef __cplusplus
 }
 #endif

@@ -147,7 +147,7 @@ u32 MemAlignUp(u32 x, u32 a) { return (x + a - 1) & ~(a - 1); }
 
 void fn_80128208(const char* name) {}
 
-int InitializeMemorySystem(u32) {
+int InitializeMemorySystem(u32 unused) {
     void* base0;
     void* base1;
     u32 size0;

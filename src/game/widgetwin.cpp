@@ -4,6 +4,9 @@
 // runs it until it reports a result and fades it out again. Names are guesses apart from the strings.
 // RunWindow is the modal loop. Talks to: window, uianime, mrender, uidraw, eventq, keybd.
 #include "game/gtime.h"
+
+// Address-only name kept private until the function has a proven role.
+extern "C" void fn_801282E8(void);
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/image.h"
@@ -81,7 +84,6 @@ char IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves th
 void PushUiAnimeState(void);
 void OpenWindowWidgets(Window* w);
 void CallWindowFade(Window* w, int phase, WinFade* fade, f32 t);
-void fn_801282E8(void);
 void RunWidgetWindowFrame(void);
 void SetUiAnimeReverse(void);
 void PresentWindowCloseFrames(void);

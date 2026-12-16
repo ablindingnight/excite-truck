@@ -5,6 +5,7 @@
 // KernelInit's bring-up order: OS, memory, files, save storage, pads, SPU, MP3, GX, HOME menu.
 // DrawVideoFrame is the YUV movie frame overlay; "check_stack" is the stack guard.
 // Talks to: app, mem, file, bg, rmemcard, strmfile, gx.
+#include "game/mem.h"
 #include "game/homebtn.h"
 #include "game/common.h"
 #include "game/kernel.h"
@@ -510,7 +511,6 @@ void fn_802E2A58(void) {}
 void CallHooksBegin(void);
 void FileInit(void);
 void InitScratchBuffer(void);
-int InitializeMemorySystem(u32 size);
 void InitializeSystemConfig(void);
 void InitStreamFile(void);
 void KeyboardInit(void);
@@ -533,7 +533,6 @@ void CheckForUnfreedHooks(void);
 void ResetKeyboardChannel(void);
 void StrmEnd(void);
 void SystemConfigEnd(void);
-void ShutdownMemorySystems(void);
 void ScratchEnd(void);
 void FileShutdown(void);
 void CallHooksEnd(void);
