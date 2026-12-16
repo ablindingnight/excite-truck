@@ -637,9 +637,9 @@ extern "C" void FreeTrackMusicDash(void) {
     gTrackMusicLayout = 0;
 }
 extern "C" {
-extern void *gTrackMusicKeyCallback;
-extern void *gTrackMusicDrawCallback;
-void SetTrackMusicCallbacks(void *key_callback, void *draw_callback) {
+extern int (*gTrackMusicKeyCallback)(int);
+extern void (*gTrackMusicDrawCallback)(void);
+void SetTrackMusicCallbacks(int (*key_callback)(int), void (*draw_callback)(void)) {
     gTrackMusicKeyCallback = key_callback;
     gTrackMusicDrawCallback = draw_callback;
 }
@@ -657,7 +657,7 @@ extern "C" void DrawTrackMusicMenu(void) {
     ValMatrix camera;
 
     if (gTrackMusicDrawCallback != 0) {
-        ((void (*)(void))gTrackMusicDrawCallback)();
+        gTrackMusicDrawCallback();
     }
     ResetTransformMatrix(&camera);
     SetRenderCamera(&camera);
@@ -838,7 +838,7 @@ long HandleTrackMusicKey(long key) {
         ChangeTrackMusicPage(-1);
         break;
     case 0x53: {
-        long (*hook)(long) = (long (*)(long))gTrackMusicKeyCallback;
+        int (*hook)(int) = gTrackMusicKeyCallback;
         hook(key == 0x58);
         SaveTrackMusicChoice();
         break;
@@ -957,8 +957,8 @@ unsigned char gTrackMusicRequestSuppressionEnabled;
 long gTrackMusicRequestWindowStartTime;
 GameSound *gTrackMusicGoalLineSound;
 ILayout *gTrackMusicLayout;
-void * gTrackMusicKeyCallback;
-void * gTrackMusicDrawCallback;
+int (*gTrackMusicKeyCallback)(int);
+void (*gTrackMusicDrawCallback)(void);
 long gTrackMusicSelection;
 long gTrackMusicPage;
 long gTrackMusicPageCount;

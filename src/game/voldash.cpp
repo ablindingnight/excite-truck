@@ -39,7 +39,8 @@ extern "C" {
 extern VolumeHandle* gVolumeDashHandle;
 extern int gVolumeDashSelection;
 extern ILayout *gVolumeDashLayout;
-extern void *gVolumeDashKeyCallback, *gVolumeDashDrawCallback;
+extern int (*gVolumeDashKeyCallback)(int, int);
+extern void (*gVolumeDashDrawCallback)(void);
 extern char gVolumeDashOpen;
 extern float gVolumeDashStartMusicVolume, gVolumeDashStartEffectsVolume,
     gVolumeDashMusicVolume, gVolumeDashEffectsVolume, gVolumeDashLeftTime, gVolumeDashRightTime;
@@ -175,7 +176,7 @@ void DrawVolumeDash(void) {
     ValMatrix camera;
 
     if (gVolumeDashDrawCallback != 0) {
-        ((void (*)(void))gVolumeDashDrawCallback)();
+        gVolumeDashDrawCallback();
     }
     ResetTransformMatrix(&camera);
     SetRenderCamera(&camera);
@@ -374,14 +375,14 @@ int HandleVolumeDashKey(int key) {
     case 0x58:
     case kKeyEnter:
         if (gVolumeDashKeyCallback != 0 && gVolumeDashSelection == 2) {
-            ((void (*)(int, int))gVolumeDashKeyCallback)(gVolumeDashSelection, key);
+            gVolumeDashKeyCallback(gVolumeDashSelection, key);
             SaveVolumeDashVolumes();
             break;
         }
         return 0;
     case 0x53:
         if (gVolumeDashKeyCallback != 0) {
-            ((void (*)(int, int))gVolumeDashKeyCallback)(gVolumeDashSelection, key);
+            gVolumeDashKeyCallback(gVolumeDashSelection, key);
             SaveVolumeDashVolumes();
         }
         break;
@@ -397,9 +398,9 @@ int HandleVolumeDashKey(int key) {
     }
     return 1;
 }
-extern void *gVolumeDashKeyCallback;
-extern void *gVolumeDashDrawCallback;
-void SetVolumeDashCallbacks(void *key_callback, void *draw_callback) {
+extern int (*gVolumeDashKeyCallback)(int, int);
+extern void (*gVolumeDashDrawCallback)(void);
+void SetVolumeDashCallbacks(int (*key_callback)(int, int), void (*draw_callback)(void)) {
     gVolumeDashKeyCallback = key_callback;
     gVolumeDashDrawCallback = draw_callback;
 }
@@ -414,8 +415,8 @@ char IsVolumeDashOpen(void) {
 
 VolumeHandle* gVolumeDashHandle;
 int gVolumeDashSelection;
-void *gVolumeDashKeyCallback;
-void *gVolumeDashDrawCallback;
+int (*gVolumeDashKeyCallback)(int, int);
+void (*gVolumeDashDrawCallback)(void);
 float gVolumeDashStartMusicVolume;
 float gVolumeDashStartEffectsVolume;
 float gVolumeDashMusicVolume;

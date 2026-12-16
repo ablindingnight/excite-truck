@@ -109,7 +109,7 @@ int IsNetworkHost(void);
 void NetworkRequestRaceRestart(int unk);
 void NetworkRequestRaceExit(void);
 void DisableHumanAwards(void);
-void SetTrackMusicCallbacks(int (*fn)(int), int unk);
+void SetTrackMusicCallbacks(int (*fn)(int), void (*draw)(void));
 int HandlePopupInput(int key);
 void SetViewTargetCar(int index, int player);
 int PollWorldPlayerButtonEvent(int player, s32* type, s32* arg);
