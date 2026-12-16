@@ -294,14 +294,6 @@ static inline f32 MapTextureV(f32 one, f32 half, f32 value, f32 hs, const TrackM
     return one - (half + hs * value) + map->origin.y / texSize;
 }
 
-// Name unproven: initialize the real right row via its first float member.
-static inline void SetMapRightRow(f32* first, f32 x, f32 y, f32 z) {
-    Vec3* row = (Vec3*)first;
-    row->x = x;
-    row->y = y;
-    row->z = z;
-}
-
 // Name unproven: prepare the actual truck-icon output, including relative heading.
 static inline void PrepareTruckIcons(TruckDraw* draw, int me, int view) {
     int i;
@@ -413,7 +405,6 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     int view;
     int i;
     f32 scale;
-    u32 color;
 
     if (!map) {
         return;
@@ -445,7 +436,8 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         }
         tpos.x = tr->mtx.pos.x;
         tpos.y = tr->mtx.pos.z;
-        SetMapRightRow(&basis.rot.x.x, 1.0f, 0.0f, 0.0f);
+        ValVec3& right = basis.rot.x;
+        right.Set(1.0f, 0.0f, 0.0f);
         basis.rot.z.x = 0.0f;
         basis.rot.z.y = 0.0f;
         basis.rot.z.z = 1.0f;
@@ -467,7 +459,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         basis.rot.x.y *= -1.0f;
         basis.rot.x.z *= -1.0f;
     }
-    color = ApplyTopUIAlpha(-1);
+    u32 color = ApplyTopUIAlpha(-1);
     f32 zero = 0.0f;
     for (i = 0; i < 21; i++) {
         Vec3 c = gTrackMapCircle[i];
