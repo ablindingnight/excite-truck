@@ -79,7 +79,7 @@ struct StartOpts {
 struct CarTypeMap {
     s32 tag;
     s32 type;
-    s32 model;
+    s32 size;  // of the start message
 };
 
 extern "C" CarTypeMap* FindCarTypeMap(int type);
@@ -938,10 +938,10 @@ void CreateMutableWob(void) {
 }
 
 CarTypeMap gCarTypeMaps[] = {
-    {'PCAR', 0x50, 0x11C},
-    {'ACAR', 0x51, 0x11C},
-    {'NCAR', 0x52, 0x11C},
-    {'TRLR', 0x54, 0x11C},
+    {'PCAR', 0x50, sizeof(Racer)},
+    {'ACAR', 0x51, sizeof(Racer)},
+    {'NCAR', 0x52, sizeof(Racer)},
+    {'TRLR', 0x54, sizeof(Racer)},
     {0, 0, 0},
 };
 
@@ -959,11 +959,8 @@ CarTypeMap* FindCarTypeMap(int type) {
     return m;
 }
 
-// Helper name unproven (form unproven): fills the Racer through a pointer. Retail reaches the stack Racer through a
-// pointer set up once before the loop (rp below): its member addresses stay &r + offset (addi r1,8 then +24/+88) and
-// &r is formed before d in both CarModel calls. Built in place with the inline ctor, &r + k folds to one offset; a
-// pointer assigned inside the loop is hoisted by LICM and adds a guarded preheader; placement new adds a null check.
-
+// Form unproven: retail reaches the Racer on the stack through a pointer set up once before the loop (rp). Its member
+// addresses stay &racer + offset (addi r1,8 then +24/+88), and it is passed before d in both CarModel calls.
 void CreateRaceCars(const RaceSetup* setup) {
     const RaceCars* cars;
     const CarDef* d;
@@ -984,10 +981,10 @@ void CreateRaceCars(const RaceSetup* setup) {
             rp->def = *d;
             rp->index = i;
             CarTypeMap* typeMap = FindCarTypeMap(d->type);
-            rp->model = typeMap->model;
-            rp->tag = typeMap->tag;
-            memset(&rp->zero, 0, sizeof(rp->zero));
-            ResetGroundHint(rp->zero.hint);
+            rp->size = typeMap->size;
+            rp->kind = typeMap->tag;
+            memset(&rp->start, 0, sizeof(rp->start));
+            ResetGroundHint(&rp->start.surface_flags);
             switch (d->type) {
             case 'S':
                 m = new ("GhostCarObject") PlayerCarModel(rp, (CarDef*)d);

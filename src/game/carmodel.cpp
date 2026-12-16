@@ -243,12 +243,12 @@ CarModel::CarModel(Racer* r, const CarDef* d) {
     s32 c = FindDriver(drv)->color;
     color = c;
     r->color = c;
-    Bind((const char*)&r->tag);
+    Bind((const char*)&r->kind);
     drawWheel = 1;
-    if (r->tag == 'PCAR') {
+    if (r->kind == 'PCAR') {
         SyncOptionBool(1, "draw_player_wheel", &drawWheel);
     }
-    if (r->tag == 'PCAR' && GetWorldRaceOpts()->type == kEventCrush) {
+    if (r->kind == 'PCAR' && GetWorldRaceOpts()->type == kEventCrush) {
         gPlayerCarModel = this;
     }
 }
