@@ -6,6 +6,7 @@
 #include <string.h>
 #include <ctype.h>
 #include "game/common.h"
+#include "game/playerlook.h"
 #include "game/driver.h"
 #include "game/carclass.h"
 #include "game/valtable.h"
@@ -15,7 +16,6 @@
 #include "game/moduletag.h"
 #include "game/mathutil.h"
 #include "game/gamedb.h"
-
 
 void* operator new[](size_t size, const char* tag);
 typedef void (*IdentFieldClear)(void);
@@ -34,34 +34,6 @@ void IdentRegisterField(s32 a, s32 b, void** ptr, u32 size, IdentFieldClear clea
 #define VEHICLE_NO_AI 8
 
 #include "game/vehcolor.h"
-
-struct PlayerLook {
-    u8 unk0;  // offset 0x0
-    f32 speed_limiter_offset;  // offset 0x4
-    f32 boost_duration_factor;  // offset 0x8
-    f32 boost_top_speed;  // offset 0xC
-    f32 boost_heat_factor;  // offset 0x10
-    f32 boost_strength_factor;  // offset 0x14
-    f32 engine_power_factor;  // offset 0x18
-    f32 f1C;  // offset 0x1C
-    f32 torque_rpm_factor;  // offset 0x20
-    f32 power_rpm_factor;  // offset 0x24
-    f32 mass_factor;  // offset 0x28
-    f32 f2C;  // offset 0x2C
-    f32 f30;  // offset 0x30
-    f32 f34;  // offset 0x34
-    f32 tire_slip_factor;  // offset 0x38
-    f32 f3C;  // offset 0x3C
-    f32 f40;  // offset 0x40
-    f32 f44;  // offset 0x44
-    f32 f48;  // offset 0x48
-    f32 f4C;  // offset 0x4C
-    f32 damage_tweak;  // offset 0x50
-    f32 environment_damage_factor;  // offset 0x54
-    f32 f58;  // offset 0x58
-    f32 f5C;  // offset 0x5C
-    f32 f60;  // offset 0x60
-};
 
 struct PlayerLookSlot {
     u8 valid;         // offset 0x0
@@ -594,7 +566,6 @@ void PickVehicleColor(const VehicleInfo* vehicle, int slot, VehicleColor* out) {
         out->trim = color_index;
     }
 }
-
 
 void ResetVehicleColors(void) {
     int i;

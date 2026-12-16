@@ -2,41 +2,34 @@
 // Names are guesses.
 #include <string.h>
 #include "game/common.h"
+#include "game/playerlook.h"
 #include "game/moduletag.h"
 
-
-struct ParamBlock {
-    u8 on;     // offset 0x0
-    u8 pad1[3];
-    f32 f[24];  // offset 0x4
-};
-
-
-extern "C" void SetDefaultPlayerLook(ParamBlock* p) {
-    memset(p, 0, 0x64);
-    p->on = 1;
-    p->f[0] = 0.0f;
-    p->f[1] = 1.0f;
-    p->f[2] = 0.0f;
-    p->f[3] = 1.0f;
-    p->f[4] = 1.0f;
-    p->f[5] = 1.0f;
-    p->f[6] = 1.0f;
-    p->f[7] = 1.0f;
-    p->f[8] = 1.0f;
-    p->f[9] = 1.0f;
-    p->f[10] = 1.0f;
-    p->f[11] = 1.0f;
-    p->f[12] = 1.0f;
-    p->f[13] = 1.0f;
-    p->f[14] = 0.0f;
-    p->f[15] = 0.0f;
-    p->f[16] = 0.0f;
-    p->f[17] = 0.0f;
-    p->f[18] = 1.0f;
-    p->f[19] = 1.0f;
-    p->f[20] = 1.0f;
-    p->f[21] = 1.0f;
-    p->f[22] = 1.0f;
-    p->f[23] = 1.0f;
+extern "C" void SetDefaultPlayerLook(PlayerLook* p) {
+    memset(p, 0, sizeof(*p));
+    p->unk0 = 1;
+    p->speed_limiter_offset = 0.0f;
+    p->boost_duration_factor = 1.0f;
+    p->boost_top_speed = 0.0f;
+    p->boost_heat_factor = 1.0f;
+    p->boost_strength_factor = 1.0f;
+    p->engine_power_factor = 1.0f;
+    p->f1C = 1.0f;
+    p->torque_rpm_factor = 1.0f;
+    p->power_rpm_factor = 1.0f;
+    p->mass_factor = 1.0f;
+    p->f2C = 1.0f;
+    p->f30 = 1.0f;
+    p->f34 = 1.0f;
+    p->tire_slip_factor = 1.0f;
+    p->f3C = 0.0f;
+    p->f40 = 0.0f;
+    p->f44 = 0.0f;
+    p->f48 = 0.0f;
+    p->f4C = 1.0f;
+    p->damage_tweak = 1.0f;
+    p->environment_damage_factor = 1.0f;
+    p->f58 = 1.0f;
+    p->f5C = 1.0f;
+    p->f60 = 1.0f;
 }
