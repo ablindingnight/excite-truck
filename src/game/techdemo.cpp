@@ -69,11 +69,11 @@ public:
     TechDemoMaster(void);
     virtual ~TechDemoMaster(void);
     virtual void Draw(void);
-    virtual void a0(void) {}
-    virtual void a4(void);
-    virtual void a1(void);
-    virtual void a2(void);
-    virtual void a3(void);
+    virtual void Init(void) {}
+    virtual void End(void);
+    virtual void Start(void);
+    virtual void Restart(void);
+    virtual void Pause(void);
     FixedSimpleArray<ActZone, 64> zones;  // offset 0x8
     Glow glow;                    // offset 0xA14
 };
@@ -101,7 +101,7 @@ inline void TechDemoMaster::Draw(void) {
     }
 }
 
-inline void TechDemoMaster::a4(void) {}
+inline void TechDemoMaster::End(void) {}
 
 inline void ActZone::Check(int car) {
     if (!done && GetDeityCarLap(car) >= lap && IsCarInBound(GetRaceCarRec(car), bound)) {
@@ -117,7 +117,7 @@ inline void ActZone::Check(int car) {
     }
 }
 
-inline void TechDemoMaster::a3(void) {
+inline void TechDemoMaster::Pause(void) {
     int n = GetRacerCount();
     int c;
     for (c = 0; c < n; c++) {
@@ -128,7 +128,7 @@ inline void TechDemoMaster::a3(void) {
     }
 }
 
-inline void TechDemoMaster::a2(void) {
+inline void TechDemoMaster::Restart(void) {
     int i;
     for (i = 0; i < zones.count; i++) {
         zones.data[i].done = 0;
@@ -140,7 +140,7 @@ static char SequenceKey[] = "act_seq";
 static char LapKey[] = "lap";
 static char BoundsTag[] = "bound";
 
-inline void TechDemoMaster::a1(void) {
+inline void TechDemoMaster::Start(void) {
     f32 dy;
     f32 dx;
     f32 best;

@@ -40,11 +40,11 @@ public:
 class LongImpl : public IRaceListener {
 public:
     LongImpl(void);
-    virtual void a0(void);
-    virtual void a1(void);
-    virtual void a2(void);
-    virtual void a3(void);
-    virtual void a4(void);
+    virtual void Init(void);
+    virtual void Start(void);
+    virtual void Restart(void);
+    virtual void Pause(void);
+    virtual void End(void);
 };
 
 class ShortImpl : public IHitListener {

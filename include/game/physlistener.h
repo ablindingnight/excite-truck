@@ -4,11 +4,11 @@
 
 class IRaceListener {
 public:
-    virtual void a0(void) = 0;  // Init in physics.cpp's dispatch
-    virtual void a1(void) = 0;  // Start in physics.cpp's dispatch
-    virtual void a2(void) = 0;  // Restart in physics.cpp's dispatch
-    virtual void a3(void) = 0;  // Pause in physics.cpp's dispatch
-    virtual void a4(void) = 0;  // End in physics.cpp's dispatch
+    virtual void Init(void) = 0;  // Init in physics.cpp's dispatch
+    virtual void Start(void) = 0;  // Start in physics.cpp's dispatch
+    virtual void Restart(void) = 0;  // Restart in physics.cpp's dispatch
+    virtual void Pause(void) = 0;  // Pause in physics.cpp's dispatch
+    virtual void End(void) = 0;  // End in physics.cpp's dispatch
 };
 
 #endif

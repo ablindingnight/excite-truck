@@ -154,11 +154,11 @@ public:
         cars[i] = -1;
         players[i].Reset();
     }
-    virtual void a0(void);
-    virtual void a1(void);
-    virtual void a2(void);
-    virtual void a3(void);
-    virtual void a4(void);
+    virtual void Init(void);
+    virtual void Start(void);
+    virtual void Restart(void);
+    virtual void Pause(void);
+    virtual void End(void);
     virtual ~BoostMan(void);
     void Clear(void) {
         for (int i = 0; i < areas.count; i++) {
@@ -411,11 +411,11 @@ BoostMan::~BoostMan(void) {
     }
 }
 
-void BoostMan::a0(void) {}
+void BoostMan::Init(void) {}
 
-void BoostMan::a1(void) {}
+void BoostMan::Start(void) {}
 
-void BoostMan::a2(void) {
+void BoostMan::Restart(void) {
     int i;
     for (i = 0; i < 4; i++) {
         cars[i] = -1;
@@ -432,7 +432,7 @@ static inline int Boosting(const CarBody* rec) {
     return r;
 }
 
-void BoostMan::a3(void) {
+void BoostMan::Pause(void) {
     int i;
     for (i = 0; i < GetViewCount(); i++) {
         int car = cars[i];
@@ -464,4 +464,4 @@ void BoostMan::a3(void) {
     }
 }
 
-void BoostMan::a4(void) {}
+void BoostMan::End(void) {}

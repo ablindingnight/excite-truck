@@ -2888,7 +2888,7 @@ void StartCarTurbo(CarBody* car) {
 
 void StartCarSpinout(CarBody* car) { car->spinout_time_left = 4.0f; }
 
-}  //   // carelem.cpp: one per car
+}  // extern "C"
 
 extern "C" {
 void RestoreDamageState(CarBody* car, const CarState* q);

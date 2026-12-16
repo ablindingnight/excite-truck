@@ -102,7 +102,7 @@ f32 gStuntScoreScale[8];  // per-car score scale
 static FixedSimpleArray<StuntWatcher*, 8> gStuntWatchers;
 
 
-// One car's stunt meter (betarace's Meter): the tracker array below and every tracker implement it.
+// One car's stunt meter (game/stunts.h): the tracker array below and every tracker implement it.
 #include "game/stunts.h"
 
 struct Rank {

@@ -13,7 +13,7 @@
 #include "game/rvec.h"
 #include "game/mathutil.h"
 
-// The rigid body (rigid.cpp), declared as far as the contact velocity needs.
+// The rigid body (rigid.cpp); only VelAt is used here.
 #include "game/rigid.h"
 
 void* operator new(size_t, const char*);

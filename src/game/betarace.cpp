@@ -1033,11 +1033,11 @@ public:
     virtual int UsesStuckTimer(void);
     virtual void RespawnCarNearPlace(int car_index, int place);
     virtual void DrawModels(void);
-    virtual void a0(void);
-    virtual void a4(void);
-    virtual void a1(void);
-    virtual void a2(void);
-    virtual void a3(void);
+    virtual void Init(void);
+    virtual void End(void);
+    virtual void Start(void);
+    virtual void Restart(void);
+    virtual void Pause(void);
     virtual void b0(void);
     virtual void b1(void);
     virtual void b2(StuntEvt* event, int car);
@@ -3591,9 +3591,9 @@ inline void BetaMaster::DrawModels(void) {
 }
 
 
-inline void BetaMaster::a4(void) {}
+inline void BetaMaster::End(void) {}
 
-inline void BetaMaster::a0(void) {}
+inline void BetaMaster::Init(void) {}
 
 inline void BetaMaster::b0(void) {}
 
@@ -3603,7 +3603,7 @@ inline void BetaMaster::c1(void) {}
 
 inline void BetaMaster::c3(void) {}
 
-inline void BetaMaster::a3(void) {}
+inline void BetaMaster::Pause(void) {}
 
 
 extern "C" {
@@ -3694,7 +3694,7 @@ inline void BetaCar::Reset(void) {
     }
 }
 
-inline void BetaMaster::a2(void) {
+inline void BetaMaster::Restart(void) {
     int i;
     for (i = 0; i < nCars; i++) {
         cars[i].Reset();
@@ -3832,7 +3832,7 @@ inline void BetaMaster::InitCar(int i) {
         }
 }
 
-inline void BetaMaster::a1(void) {
+inline void BetaMaster::Start(void) {
     int i = 0;
     nCars = gCarBodyCount;
     for (; i < nCars; i++) {

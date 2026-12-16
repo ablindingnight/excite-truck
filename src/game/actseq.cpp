@@ -558,7 +558,7 @@ int HasActionSequenceRumble(ActionSequence* s) {
     return 0;
 }
 
-}  //   // frame counter
+}  // extern "C"
 
 
 // A thrown or knocked object on the track.

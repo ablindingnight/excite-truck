@@ -184,44 +184,44 @@ inline void TocLib::Reload(void) {
 inline ResourceSet::ResourceSet(void) { loaded = 0; }
 
 inline ResourceSet::ResourceSet(const char* set_name, const char* set_path, ResSetHeader* header, int file) {
-        loaded = 0;
-        Init(set_name, set_path, header, file);
-    }
+    loaded = 0;
+    Init(set_name, set_path, header, file);
+}
 
 inline void ResourceSet::Init(const char* set_name, const char* set_path, ResSetHeader* header, int file) {
-        SafeStrCopy(name, set_name, sizeof(name));
-        SafeStrCopy(path, set_path, sizeof(path));
-        next = 0;
-        entries = 0;
-        if (header != 0) {
-            hdr = *header;
-        } else {
-            memset(&hdr, 0, sizeof(hdr));
-        }
-        refs = 1;
-        mem = 0;
-        fd = file;
-        loaded = 1;
-        toc = 0;
-        pending = 0;
+    SafeStrCopy(name, set_name, sizeof(name));
+    SafeStrCopy(path, set_path, sizeof(path));
+    next = 0;
+    entries = 0;
+    if (header != 0) {
+        hdr = *header;
+    } else {
+        memset(&hdr, 0, sizeof(hdr));
     }
+    refs = 1;
+    mem = 0;
+    fd = file;
+    loaded = 1;
+    toc = 0;
+    pending = 0;
+}
 
 inline void ResourceSet::Unload(void) {
-        int i;
-        for (i = 0; i < hdr.resCount; i++) {
-            if (entries[i].flags & 4) {
-                GamePanic("res: extracted resource memory not freed until set unload. (%s)", &entries[i]);
-            }
-            entries[i].flags &= ~0xF;
+    int i;
+    for (i = 0; i < hdr.resCount; i++) {
+        if (entries[i].flags & 4) {
+            GamePanic("res: extracted resource memory not freed until set unload. (%s)", &entries[i]);
         }
-        if (toc) {
-            ReleaseResource(toc);
-        }
-        if (mem) {
-            MemFreeType2(mem);
-        }
-        loaded = 0;
+        entries[i].flags &= ~0xF;
     }
+    if (toc) {
+        ReleaseResource(toc);
+    }
+    if (mem) {
+        MemFreeType2(mem);
+    }
+    loaded = 0;
+}
 
 // These two keep their messages in retail data order (their owners are still defined out of line).
 struct ResStrings {
@@ -957,72 +957,72 @@ extern "C" void DeleteAsyncResource(AsyncResource* resource) {
 #include "game/asyncresset.h"
 
 inline AsyncResourceSet::AsyncResourceSet(s32 size, const char* name) {
-        state = 1;
-        handle = -1;
-        bufSize = (size + 0x7FF) & ~0x7FF;
-        UseMem2ForNextAlloc();
-        SetMemAlignment(0x80);
-        buf = (u8*)MemAllocPhys(name, bufSize);
-        fileSize = 0;
-    }
+    state = 1;
+    handle = -1;
+    bufSize = (size + 0x7FF) & ~0x7FF;
+    UseMem2ForNextAlloc();
+    SetMemAlignment(0x80);
+    buf = (u8*)MemAllocPhys(name, bufSize);
+    fileSize = 0;
+}
 
 inline AsyncResourceSet::~AsyncResourceSet(void) {
-        Update();
-        Reset();
-        MemFreeType2(buf);
-        state = 0;
-    }
+    Update();
+    Reset();
+    MemFreeType2(buf);
+    state = 0;
+}
 
 inline void AsyncResourceSet::Stop(void) {
-        switch (state) {
-        case 2:
-            if (handle != -1) {
-                CloseStreamFile(handle);
-                handle = -1;
-            }
-            set.Unload();
-            break;
-        case 3:
-            ValidateResourceSetReferences(&set);
-            RemoveResourceSetFromList(&gLoadedResourceSets, &set);
-            set.Unload();
-            break;
+    switch (state) {
+    case 2:
+        if (handle != -1) {
+            CloseStreamFile(handle);
+            handle = -1;
         }
-        state = 1;
+        set.Unload();
+        break;
+    case 3:
+        ValidateResourceSetReferences(&set);
+        RemoveResourceSetFromList(&gLoadedResourceSets, &set);
+        set.Unload();
+        break;
     }
+    state = 1;
+}
 
 inline int AsyncResourceSet::Open(const char* name, char* path) {
-        int ok = 0;
-        s32 size;
-        int sector = FindResourceSector(path, &size);
-        if (sector != -1) {
-            fileSize = bufSize;
-            if (fileSize <= bufSize) {
-                handle = ReadStreamSector(sector, buf, fileSize);
-                if (handle != -1) {
-                    state = 2;
-                    set.Init(name, path, 0, sector);
-                    ok = 1;
-                    deadline = GetMilliseconds() + 500 + fileSize / 3000;
-                }
+    int ok = 0;
+    s32 size;
+    int sector = FindResourceSector(path, &size);
+    if (sector != -1) {
+        fileSize = bufSize;
+        if (fileSize <= bufSize) {
+            handle = ReadStreamSector(sector, buf, fileSize);
+            if (handle != -1) {
+                state = 2;
+                set.Init(name, path, 0, sector);
+                ok = 1;
+                deadline = GetMilliseconds() + 500 + fileSize / 3000;
             }
         }
-        return ok;
     }
+    return ok;
+}
 
 inline int AsyncResourceSet::Begin(const char* name) {
-        char path0[0x40];
-        int ok = 0;
-        do {
-            char* path = MakeResPath(name, path0, tries);
-            if (!path) {
-                break;
-            }
-            ok = Open(name, path);
-            tries++;
-        } while (!ok);
-        return ok;
-    }
+    char path0[0x40];
+    int ok = 0;
+    do {
+        char* path = MakeResPath(name, path0, tries);
+        if (!path) {
+            break;
+        }
+        ok = Open(name, path);
+        tries++;
+    } while (!ok);
+    return ok;
+}
 
 s32 gAsyncResourceSetPoolUsers;  // AsyncResourceSet count
 Pool* gAsyncResourceSetPool;

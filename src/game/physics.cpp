@@ -594,15 +594,15 @@ void SetPhysFaderOpaque(void) {
     gPhysFader.state = 3;
 }
 
-void InitPhysListener(IRaceListener* listener) { listener->a0(); }
+void InitPhysListener(IRaceListener* listener) { listener->Init(); }
 
-void StartPhysListener(IRaceListener* listener) { listener->a1(); }
+void StartPhysListener(IRaceListener* listener) { listener->Start(); }
 
-void RestartPhysListener(IRaceListener* listener) { listener->a2(); }
+void RestartPhysListener(IRaceListener* listener) { listener->Restart(); }
 
-void PausePhysicsListener(IRaceListener* listener) { listener->a3(); }
+void PausePhysicsListener(IRaceListener* listener) { listener->Pause(); }
 
-void EndPhysListener(IRaceListener* listener) { listener->a4(); }
+void EndPhysListener(IRaceListener* listener) { listener->End(); }
 
 void InvokePhysicsListeners(void (*fn)(IRaceListener*)) {
     for (int i = 0; i < gPhysicsListenerCount; i++) {
