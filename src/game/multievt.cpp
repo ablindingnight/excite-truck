@@ -354,7 +354,6 @@ inline CourseTex::CourseTex(const PathEventList* unlocks) : DynoTex(unlocks->cou
 
 extern "C" {
 void SortArray(void* base, int n, int size, int (*cmp)(u8*, u8*));
-int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal);
 int CompareStrings(const char** a, const char** b);
 }
 

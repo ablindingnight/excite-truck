@@ -2065,7 +2065,6 @@ void BetaCar::Finish(const RaceCarRec* race_car) {
 }
 
 extern "C" {
-void AddPhysicsListener(IRaceListener* l);
 void fn_80167834(void);
 }
 
@@ -2199,7 +2198,6 @@ f32 CalculateTimeLimit(int event, int difficulty) {
 }  // extern "C"
 
 extern "C" {
-void RemovePhysicsListener(IRaceListener* l);
 void fn_80167838(void);
 }
 

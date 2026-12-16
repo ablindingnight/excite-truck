@@ -13,9 +13,10 @@
 #include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 #include <revolution/MTX/mtxtypes.h>  // Vec
+#include "game/physics.h"
 
 extern "C" {
-void PhysicsAddMessage(s32* data, s32* pos);  // physics.cpp: adds the block to the init stream, returns its packet offset
+  // physics.cpp: adds the block to the init stream, returns its packet offset
 void MarkBoneMgrDirty(void);
 s32 mrCreateBoneVectorWordCommand(int a, void* buf, int size, int b, const void* src, int c);
 }

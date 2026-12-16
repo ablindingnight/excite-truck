@@ -21,7 +21,6 @@
 extern "C" {
 void fn_802E6CA4(int a);
 void MemCardSystemLoad(void);
-void InitDrivingOptions(void);
 void MenuDoDemo(void);
 void HandleKioskAttractLoop(void);
 #ifdef __MWERKS__

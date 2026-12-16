@@ -18,6 +18,7 @@
 #include "game/raceopts.h"
 #include "game/gamedb.h"
 #include "game/deity.h"
+#include "game/physics.h"
 
 extern "C" {
       // sequence by name
@@ -38,8 +39,6 @@ extern "C" {
 #include "game/physlistener.h"
 
 extern "C" {
-void AddPhysicsListener(IRaceListener* l);
-void RemovePhysicsListener(IRaceListener* listener);
 }
 
 // NOTE (natural form, user-approved 2026-12-01): this unit emits a dead weak table the retail linker strips, as retail did; main.dol is byte-identical, only this object's .data score in objdiff drops.

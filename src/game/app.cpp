@@ -96,7 +96,6 @@ void CleanUpResources(void);
 void fn_80265D4C(void);
 
 void ClearRaceAbortRequest(void);
-void InitDrivingOptions(void);
 void GameDoEve(int eve, int track);
 }
 

@@ -120,8 +120,6 @@ void HighlightControlsRow(ControlsTable*, int);
 void UpdateControlChoiceLabel(void*);
 int GetControlCount(void*);
 
-int GetControllerConfig(void);
-void SetControllerConfig(int value);
 
 void SetOrSyncOptionBool(ControlValueTableHandle object, const char* key, bool value, int write);
 
@@ -186,7 +184,6 @@ ControlActionDescriptorFields* FindDefaultControl(const char*);
 
 // Reading a missing boolean creates it from the supplied byte default. The five
 // returned bytes are intentionally unused here; materialization is the effect.
-void InitDrivingOptions(void);
 
 void ResetControls(int controller, int reset, int write);
 
@@ -208,14 +205,12 @@ void SetRemoteHorizontalGrip(int);
 // CaptionContext: game/menu.h.
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.
-int UIDoMappedDialog(MenuDesc*, int, int, int);
 void ResetPhysicsFlagsAndState(void);
 void FreePhysDrivers(void);
 const char* GetControllerSocketName(int);
 void InitDriverInput(void);
 int ShowControlPopup(int);
 
-void ShowControlsMenu(int controller);
 
 int ShowControlPopup(int);
 

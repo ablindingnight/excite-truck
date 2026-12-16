@@ -389,7 +389,6 @@ void FadeOutMenuMusic(void) {
 
 
 extern "C" {
-void SetControllerConfig(int a);
 void ClearKeyQueue(void);
 int ShowKioskMenuScreen(void);
 int PlayMovieFile(const char* movie);

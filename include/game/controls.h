@@ -14,4 +14,16 @@ void ResetAllControls(void);
 }
 #endif
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void InitDrivingOptions(void);
+void ShowControlsMenu(int controller);
+int GetControllerConfig(void);
+void SetControllerConfig(int value);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

@@ -51,7 +51,6 @@ public:
 };
 
 extern "C" {
-int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 }
 
 static const int gTrackRecordsWidths[2] = {32, 32};

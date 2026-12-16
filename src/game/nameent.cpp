@@ -24,7 +24,6 @@
 extern "C" {
 void ShowWirelessWarning(void);
 
-int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 }
 
 NameChooser* gNameChooserPtr;

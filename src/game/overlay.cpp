@@ -51,6 +51,7 @@
 #include "game/gamedb.h"
 #include "game/dashhelper.h"
 #include "macros.h"
+#include "game/controls.h"
 
 
 // Two AI tuning constants defined here (first in this unit's .sdata2) and read by aidriver.
@@ -126,7 +127,6 @@ f32 GetWorldTime(void);
 void UpdateTutorialCamera(void);
 int DrawPopup(void);
 int DrawTutorial(void);
-int GetControllerConfig(void);
 int HandlePopupInput(int key);
 void StartReturnToCarCam(int player);
 }  // extern "C"

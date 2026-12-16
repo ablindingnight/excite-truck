@@ -3,6 +3,10 @@
 // physics.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
+#ifdef __cplusplus
+class IRaceListener;
+#endif
+
 extern f32 gPhysicsTime;
 
 extern s32 gPhysicsFrame;
@@ -38,6 +42,18 @@ void PhysicsUpdateFade(void);
 void ShutdownPhysics(void);
 void StartPostRacePhysics(int arg);
 
+#ifdef __cplusplus
+}
+#endif
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void AddPhysicsListener(IRaceListener* l);
+void RemovePhysicsListener(IRaceListener* listener);
+void PhysicsAddMessage(s32* data, s32* pos);
+void RestartPhysListeners(void);
 #ifdef __cplusplus
 }
 #endif

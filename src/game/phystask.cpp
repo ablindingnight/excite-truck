@@ -79,7 +79,6 @@ void CollidePhobs(void* list, int n);
 void UpdateWeatherEffects(void);
 void ProcessLapCrossings(void);
 void fn_80265D88(void);
-void RestartPhysListeners(void);
 s32 ProfAdvancePhysicsTick(void);
 void SetPhobStatePacketOffset(void* p, s32 offset);
 int PhysCollideCheckRay(const f32* a, const f32* b, f32* hit, f32* n, s32* tri, s32* x, void* list, int count, int (*g)(s32));

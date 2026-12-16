@@ -47,7 +47,6 @@ public:
 };
 
 extern "C" {
-int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 }
 
 #pragma push

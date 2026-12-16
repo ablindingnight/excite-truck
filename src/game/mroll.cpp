@@ -25,6 +25,7 @@
 #include "game/gart.h"
 #include "game/gamedb.h"
 #include "game/clamp01.h"
+#include "game/controls.h"
 
 // Stat level thresholds (defined first: its .rodata precedes the unit's initialiser templates).
 extern "C" const s32 kStatLevelThresholds[3] = {0, 4, 7};  // stat level thresholds
@@ -455,7 +456,6 @@ void CarStatsInit(void);
 void CarStatsShutdown(void);
 extern "C" {
 int GetLastKeyChannel(void);
-void ShowControlsMenu(s32 ch);
 void __destroy_arr(void* p, void* dtor, u32 size, u32 n);
 void AddCarSelectionItem(CarSel* p, CarSelItem* item);
 }  // extern "C"

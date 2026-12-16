@@ -36,6 +36,7 @@
 
 #include "game/slideritem.h"
 #include "game/keycode.h"
+#include "game/controls.h"
 
 
 extern "C" {
@@ -47,7 +48,6 @@ void EditDefaultPlayerName(int slot);
 void ShowSoundOptions(void);
 void LoadDisplayLayout(void);
 void LoadAudioLayout(void);
-void ShowControlsMenu(int);
 void ShowAdjustMenu(void);
 void fn_80278A24(void);
 void ShowUnlockMenu(void);

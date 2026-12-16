@@ -65,7 +65,6 @@ public:
 
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.
-extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 
 
 extern "C" void ShowKioskLoadScreen(int track, int eve, int difficulty) {

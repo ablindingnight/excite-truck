@@ -55,7 +55,6 @@ public:
 };
 
 extern "C" {
-int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 void UIMoveGroup(s32 group, s32 x, s32 y);
                      // widescreen mode
 void MixerSetSoundMode(int mode);

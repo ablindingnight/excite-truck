@@ -23,7 +23,6 @@ struct TutorialChoice {
 };
 
 extern "C" {
-int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 int GetTutorialLevel(void);       // lessons passed
 int CountTutorialEvents(void);       // set count
 void* FindTutorialEvent(int set);

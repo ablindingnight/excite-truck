@@ -23,7 +23,6 @@
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.
 extern "C" {
-int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 int RepGetRating(void);                   // reputation rating
 
 }
