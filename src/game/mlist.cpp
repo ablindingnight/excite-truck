@@ -26,17 +26,10 @@ void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 #include "game/mtx33.h"
 #include "game/mathutil.h"
 #include "game/swap.h"
+#include "game/trackinst.h"
 
 
 class MList;
-
-class MLObj {
-public:
-    virtual ~MLObj(void);
-    virtual void Calc(MList* m);
-    virtual int Priority(void);
-    virtual void Flush(MList* m);
-};
 
 // A (0x10): bounding sphere of a group.
 struct MLSphere {
@@ -125,7 +118,7 @@ public:
     MLRange ranges[5];         // offset 0x38
     s32 numObjs;               // offset 0x88
     s32 maxObjs;               // offset 0x8C
-    MLObj** objs;              // offset 0x90
+    TrackInst** objs;          // offset 0x90
 };
 
 struct RenderCtx {
@@ -244,9 +237,9 @@ int CompareMLBatches(const void* pa, const void* pb) {
 }
 
 int SortByPriority(const void* pa, const void* pb) {
-    MLObj* a = *(MLObj**)pa;
-    MLObj* b = *(MLObj**)pb;
-    return a->Priority() - b->Priority();
+    TrackInst* a = *(TrackInst**)pa;
+    TrackInst* b = *(TrackInst**)pb;
+    return a->Kind() - b->Kind();
 }
 
 void SortAndInitializeRenderBatches(MList* list) {
@@ -263,7 +256,7 @@ void SortAndInitializeRenderBatches(MList* list) {
             Swap(strip[j], strip[n - j - 1]);
         }
     }
-    qsort(list->objs, list->numObjs, sizeof(MLObj*), SortByPriority);
+    qsort(list->objs, list->numObjs, sizeof(TrackInst*), SortByPriority);
     memset(list->ranges, 0, sizeof(list->ranges));
     for (int p = 0; p < 5; p++) {
         list->ranges[p].lo = list->e.n;
@@ -271,12 +264,12 @@ void SortAndInitializeRenderBatches(MList* list) {
         list->ranges[p].first = 0;
         list->ranges[p].end = 0;
         for (int j = 0; j < list->numObjs; j++) {
-            if (list->objs[j]->Priority() == p) {
+            if (list->objs[j]->Kind() == p) {
                 list->ranges[p].first = j;
                 j++;
                 list->ranges[p].end = j;
                 for (; j < list->numObjs; j++) {
-                    if (list->objs[j]->Priority() != p) {
+                    if (list->objs[j]->Kind() != p) {
                         break;
                     }
                     list->ranges[p].end++;
@@ -321,7 +314,7 @@ void ReleaseMList(MList* list) {
     list->flags &= ~2;
 }
 
-void AddMListObject(MList* m, MLObj* o) { m->objs[m->numObjs++] = o; }
+void AddMListObject(MList* m, TrackInst* o) { m->objs[m->numObjs++] = o; }
 
 void SetMListPieceVisible(MList* list, int piece_index, int on) {
     if (on) {
@@ -397,7 +390,7 @@ void CalcMList(MList* list, int unused, const ValMatrix* mats, int n, f32 a, f32
         cp++;
     }
     for (int i = 0; i < list->numObjs; i++) {
-        list->objs[i]->Calc(list);
+        list->objs[i]->Update(list);
     }
     CopyFromScratchBuffer(gMListScratch);
     ClearScratchOwner();
@@ -493,7 +486,7 @@ void FlushRenderQueue(int pri) {
     fn_802DB2A0();
     ClearScratchOwner();
     for (o = r.first; o < r.end; o++) {
-        m->objs[o]->Flush(m);
+        m->objs[o]->Draw2(m);
     }
 }
 
