@@ -1,3 +1,4 @@
+#include "game/bound.h"
 // Deity (0x801B06D8-0x801B32C8): the race overseer. One DeityCar (0x80 bytes) per car tracks its centre-line
 // and racing-line followers, laps and finish; it teleports cars back onto the track (avoiding the start/finish
 // line and the "bad_teleport" regions, lifting cars onto bridges), queues lap crossings in time order, ranks the
@@ -58,7 +59,6 @@ public:
     virtual int v28(void* a, int b, int c, int d);
 };
 
-
 struct Crossing {
     s32 car;
     f32 time;
@@ -78,8 +78,8 @@ struct TeleportInfo {
     s16 a40;       // offset 0x40
 };
 
-void* gBadTeleportBounds;  // bad-teleport regions
-void* gBridgeTeleportBounds;  // bridge-teleport regions
+BoundSet* gBadTeleportBounds;  // bad-teleport regions
+BoundSet* gBridgeTeleportBounds;  // bridge-teleport regions
 u8 gForcePlayerCrossing;
 s32 gDeityCarCount;    // cars
 s32 gDeityPlayerCount;    // player cars
@@ -101,9 +101,6 @@ CrossQueue gCrossingQueue;
 s32 gCarsByPlace[8];  // cars by place
 
 extern "C" {
-int IsPointInBoundSet(void* regions, f32 x, f32 z);
-void* LoadBoundSet(const char* name);
-void DeleteBoundSet(void* regions);
 void PlaceCarAtLinePos(TeleportInfo* t, ILPos* at, f32 a);
 int GetGroundHeightAndNormal(const f32* pos, f32* h, f32* outN, s32* outTri, int (*filter)(s32));
 void MarkCarPlacementTime(DCar* car);

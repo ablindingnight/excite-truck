@@ -1,3 +1,4 @@
+#include "game/bound.h"
 // Orbit (0x801659D0-0x80167834): the computer trucks' rubber band around the player. orbit.val (the
 // "orbit_table" tuning subtable) lists "role"s, target distances to the player that cycle smoothly between
 // min_lon and max_lon, and a "config" block. Each computer truck takes a free role and steers its speed
@@ -35,8 +36,6 @@ s32 GetEventLaps(const RaceOpts* race);                // laps
 }  // extern "C"
 extern "C" {
 int IsCarRacing(int id);
-void DeleteBoundSet(void* b);
-int IsPointInBoundSet(void* b, f32 x, f32 z);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -351,7 +350,7 @@ void LogSpeedFactorDebugInfo(void) {
     }
 }
 
-void* gOrbitBoostBounds;  // boost bounds
+BoundSet* gOrbitBoostBounds;  // boost bounds
 
 void InitializeOrbitParameters(int n, const CarDef* cars, const RaceOpts* race) {
     gOrbitRaceLength = GetOrbitRaceLength(race);
