@@ -12,6 +12,8 @@
 // .data layout). Inline callees defined after their caller are called, not inlined, in the original
 // (LoadOverlays -> Setup, Load -> Pickup ctor, DrawEffects -> Draw); those callers are compiled without inlining.
 #include "game/actseq.h"
+
+class CarBody;
 #include "game/orbit.h"
 #include "game/ring.h"
 #include "game/amaster.h"
@@ -779,7 +781,6 @@ extern "C" {
 CoinFrame CollectPickups(int player);
 void AwardBetaCar(int id, int kind, f32 v);
 
-void StartCarDriveBoost(RaceCarRec* car, f32 duration);
 }
 
 extern f32 gAiMeterFillScale;
@@ -3454,7 +3455,6 @@ extern "C" {
 // Where a car's sound plays: shared mix (0) or routed to that player's own output (2); sound.cpp tests it as a flag.
 enum SoundRoute { SOUND_ROUTE_MIX = 0, SOUND_ROUTE_PLAYER = 2 };
 void RouteSoundToPlayer(GameSound* s, int car, SoundRoute route);
-void StartCarTurbo(RaceCarRec* car);
 }
 
 

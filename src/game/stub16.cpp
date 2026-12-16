@@ -1,5 +1,7 @@
 // A stripped unit (0x80265D38-0x80265DCC): 21 empty virtual stubs and its statics. Names are guesses.
 #include "game/common.h"
+
+class CarBody;
 #include "game/stub16.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
@@ -11,13 +13,13 @@ extern char gStackAllocOutOfMemoryFormat[] = "StackAlloc(%s:%d)::insufficient me
 
 extern "C" {
 
-void SpringCarInit(void*, s32) {}
+void SpringCarInit(CarBody*, s32) {}
 
-void SpringCarDestroy(void*) {}
+void SpringCarDestroy(CarBody*) {}
 
-void NetCarInit(void*, s32) {}
+void NetCarInit(CarBody*, s32) {}
 
-void NetCarDestroy(void*) {}
+void NetCarDestroy(CarBody*) {}
 
 void fn_80265D48(void) {}
 

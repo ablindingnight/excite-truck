@@ -7,6 +7,8 @@
 // mirror mode; its input always goes through a Recorder that stores each tick's input for replays.
 // Talks to: carbody, physdriver, aidriver, physics, amaster, options.
 #include "game/amaster.h"
+
+class CarBody;
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/playertires.h"
@@ -1012,7 +1014,6 @@ extern u8 gAirliftHeld;
 
 extern "C" {
 f32* fn_8018AE5C(CarBody* car);
-int GetCarGearCount(CarBody* car);
 // Kept private until tutorial's TCar view shares CarBody's type.
 // Kept private until tutorial's TCar view shares CarBody's type.
 // Kept private until tutorial's TCar view shares CarBody's type.

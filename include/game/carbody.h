@@ -398,13 +398,6 @@ int CarBodyModeKey(int key);
 void CarBodyModeDraw(void);
 void SetDefaultCarModelMask(u32* flags);
 
-#ifdef __cplusplus
-}
-#endif
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 void SetCarBrake(CarBody* car, f32 brake);
 void SetCarThrottle(CarBody* car, f32 throttle);
@@ -412,6 +405,9 @@ void SetCarSteering(CarBody* car, f32 steer);
 void AddCarTuningEntries(CarBody* car, TweakVisitor* tune_sink);
 void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* cfg, f32 power_scale, f32 torque_rpm_scale, f32 power_rpm_scale);
 f32 GetTreeHitImpulseScale(CarBody* car);
+u32 GetCarGearCount(CarBody* car);
+void StartCarDriveBoost(CarBody* car, f32 duration);
+void StartCarTurbo(CarBody* car);
 #ifdef __cplusplus
 }
 #endif

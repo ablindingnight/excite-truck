@@ -5,6 +5,8 @@
 // from the allocation tag.
 // Talks to: carbody (base), masslist, kernel (clock).
 #include "game/mem.h"
+
+class CarBody;
 #include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
@@ -67,8 +69,6 @@ extern "C" {
 // Kept private until tutorial's TCar view shares CarBody's type.
 // Kept private until tutorial's TCar view shares CarBody's type.
 extern "C" void SetMassListMotion(int car, const ValMatrix* mtx, const ValVec3* vel, const ValVec3* avel);
-void NetCarInit(CarBody* b, s32 i);
-void NetCarDestroy(CarBody* b);
 void Transform__10CollVolumeFv(CarBody* b);
 }
 
