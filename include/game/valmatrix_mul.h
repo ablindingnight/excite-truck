@@ -43,6 +43,7 @@ static inline void MulVecT(ValVec3* out, const ValVec3* in, const Mat3* const& m
 }
 
 // The inverse of a pose: the rotation turned over, the position carried back. Name unproven.
+// Input and output must be distinct: translation reads the input rotation after the output transpose.
 static inline void Invert(ValMatrix* out, const ValMatrix* m) {
     out->rot = m->rot;
     out->rot.Transpose();
