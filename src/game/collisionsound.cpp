@@ -29,7 +29,8 @@ struct Entry {
     const CollShape *key1,*key2;
     float time;
 };
-struct SndPool { void* items; int count,index; };
+struct SoundTuple;
+struct SndPool { SoundTuple* items; int count,index; };
 struct Node { u32 key; SndPool* pool; Node* left; Node* right; };
 // PROVISIONAL natural containment hypothesis; original type names unknown.
 struct CollisionSoundSlot { Entry value; };
@@ -87,7 +88,7 @@ int IsCollisionSoundRecent(CollisionSoundManager*,const CollShape*,const CollSha
 void PlayCollisionSound(CollisionSoundManager*,const RVec3*,CollShape*,CollShape*,int,float);
 int CompareNodeKeys(const Node*,const Node*);
 Node* BuildCollisionSoundSubtree(CollisionSoundManager*,Node*,int);
-void* NextCollisionSound(CollisionSoundManager*,u32);
+SoundTuple* NextCollisionSound(CollisionSoundManager*,u32);
 inline void ScaleVInto(const RVec3& p,float f,RVec3& result){result.x=p.x*f;result.y=p.y*f;result.z=p.z*f;}
 
 int IsCarAgainstWorld(const CollShape* self,int kind){int result=0;int kinds[2];kinds[0]=self->surface;int selected=-1;kinds[1]=kind;if(kinds[0]==109)selected=0;else if(kinds[1]==109)selected=1; if(selected!=-1)switch(kinds[!selected]){case 1:case 110:result=1;break;}return result;}
@@ -208,7 +209,7 @@ inline u32 PairKey(int first,int second){if(first<0||second<0)return (u32)-1;u32
 
 void PlayCollisionSound(CollisionSoundManager* self,const RVec3* position,CollShape* first,CollShape* second,int secondKind,float amplitude){
  u32 key=PairKey(first->surface,secondKind);
- SoundTuple* choice=(SoundTuple*)NextCollisionSound(self,key);
+ SoundTuple* choice=NextCollisionSound(self,key);
  Entry* entry=&self->entries[self->next].value;
  const char* name=choice->name;
  Sound* device=entry->sound->dev;
@@ -231,7 +232,7 @@ void PlayCollisionSound(CollisionSoundManager* self,const RVec3* position,CollSh
 
 extern "C" {
 
-void InitializeSoundPools(CollisionSoundManager* self){int pool=0;unsigned int at=0;for(;pool<6;pool++){int first=at;while(at<13&&gCollisionSoundInfo[at].pool==pool)at++;int count=at-first;if(count<1)GamePanic("collide: sound pool %d is empty!",pool);self->pools[pool].items=operator new[](count*8,"sound pool");self->pools[pool].count=count;self->pools[pool].index=0;for(int i=0;i<count;i++){SoundTuple* item=(SoundTuple*)self->pools[pool].items+i;item->name=gCollisionSoundInfo[first+i].name;item->gain=gCollisionSoundInfo[first+i].gain;}}}
+void InitializeSoundPools(CollisionSoundManager* self){int pool=0;unsigned int at=0;for(;pool<6;pool++){int first=at;while(at<13&&gCollisionSoundInfo[at].pool==pool)at++;int count=at-first;if(count<1)GamePanic("collide: sound pool %d is empty!",pool);self->pools[pool].items=(SoundTuple*)operator new[](count*8,"sound pool");self->pools[pool].count=count;self->pools[pool].index=0;for(int i=0;i<count;i++){SoundTuple* item=self->pools[pool].items+i;item->name=gCollisionSoundInfo[first+i].name;item->gain=gCollisionSoundInfo[first+i].gain;}}}
 
 inline u32 NodeKeyFromInfoNew(const KeyInfo* row){int second=row->second;int first=row->first;if(first<0||second<0)return (u32)-1;u32 key=(second<<16)|(first&0xffff);if(first<second)key=(first<<16)|(second&0xffff);return key;}
 
@@ -247,7 +248,7 @@ Node* BuildCollisionSoundSubtree(CollisionSoundManager* self,Node* nodes,int cou
 
 Node* FindNodeByKey(CollisionSoundManager* self,Node* node,u32 key){if(key<node->key){if(node->left)return FindNodeByKey(self,node->left,key);return 0;}if(key>node->key){if(node->right)return FindNodeByKey(self,node->right,key);return 0;}return node;}
 
-void* NextCollisionSound(CollisionSoundManager* self,u32 key){SndPool* pool=(SndPool*)self;Node* node=FindNodeByKey(self,self->root,key);if(node)pool=node->pool;SoundTuple* result=(SoundTuple*)pool->items+pool->index;pool->index=(pool->index+1)%pool->count;return result;}
+SoundTuple* NextCollisionSound(CollisionSoundManager* self,u32 key){SndPool* pool=(SndPool*)self;Node* node=FindNodeByKey(self,self->root,key);if(node)pool=node->pool;SoundTuple* result=pool->items+pool->index;pool->index=(pool->index+1)%pool->count;return result;}
 
 }  // extern "C"
 
