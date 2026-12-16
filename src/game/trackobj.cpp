@@ -359,9 +359,6 @@ void fn_80203FF8(void);
 
 int GetMaxStreamedAnims(void);
 void RegisterAnimObj(AnimObj* anim_obj);
-void BeginModelQueue(void);
-void DrawAllTexPriorities(void);
-void mrDrawFinalPriority(void);
 PVec* GetLightDirection(void);
 void* BuildStaticCollisionTable(SolBuilder* b);
 void PhysTaskSetSolGroup(void*);

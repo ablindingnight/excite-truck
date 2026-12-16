@@ -78,8 +78,6 @@ void ReleaseMList(MList* l);
 void CalcMList(MList* l, int a, int b, int c, f32 x, f32 y);
 void FlushRenderQueue(int pass);
 void ClearDrawnMList(void);
-void DrawModelPriority(int a);
-void mrDrawFinalPriority(void);
 void DrawTerChunks(void);
 void CalculateBillboardFrame(ValMatrix* f);
 int IsFixedNearFar(void);

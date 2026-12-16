@@ -174,7 +174,6 @@ void FreeCarInfo(void);
 void ResetSkyAndFog(void);
 void DriverModelEnd(void);
 void FreeEnvMaps(void);
-void ClearTextureRemaps(void);
 void UnloadTrackGrafForRace(void);
 void ShutdownEfxSystems(void);
 void OnWorldTeardown(RaceSetup* s);

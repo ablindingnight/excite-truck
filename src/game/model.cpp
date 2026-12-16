@@ -451,7 +451,6 @@ void InitializeModelBuffers(void) {
     lbl_8055D00C = 1;
 }
 
-const char* GetModelName(s32 i);
 
 void mrModelEnd(void) {
     for (int i = 0; i < gModelNodes.count; i++) {

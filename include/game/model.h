@@ -46,6 +46,19 @@ static inline void UnloadModelHandle(s32* inst) {
     }
 }
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void ClearTextureRemaps(void);
+const char* GetModelName(s32 i);
+void DrawModelPriority(int pri);
+f32 GetModelRadius(s32 i);
+void InitializeModelBuffers(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif
 extern "C" void SetModelMirrored(u8 on);
 

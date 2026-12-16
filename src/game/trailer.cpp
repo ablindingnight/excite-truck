@@ -28,7 +28,7 @@
 
 
 extern "C" {
-const char* GetModelName(int model);      // model name
+                   
 struct Joint;
   // joint position
 }
