@@ -97,6 +97,20 @@ struct TFileArray {
     T* data; // offset 0x4
 };
 
+// A copy of a file array, allocated with tag.
+template <class T>
+SimpleArray<T>* CopyFileArray(const char* tag, TFileArray<T>* f) {
+    SimpleArray<T>* a = new (tag) SimpleArray<T>(f->data, f->n);
+    a->count += f->n;
+    return a;
+}
+
+// Turns a file offset into a pointer.
+template <class T>
+T* Rebase(T* off, u8* base) {
+    return (T*)((u8*)off + (u32)base);
+}
+
 struct TreeSet {
     ~TreeSet(void) {
         SafeDelete(near);
@@ -426,8 +440,6 @@ TListEntry* FindListEntryByName(TListFile* list_file, const char* name) {
     return 0;
 }
 
-SimpleArray<TreeRec>* CopyTreeRecArray(const char* tag, TFileArray<TreeRec>* f);
-SimpleArray<TCell>* CopyTreeFileArray(const char* tag, TFileArray<TCell>* f);
 void LoadListFile(TListFile* list_file, u8* base);
 void InitTreeRec(TreeRec* tr, const TRot* placement, const TreeType* tree_type);
 
@@ -437,9 +449,9 @@ static inline void LoadTreeSet(TListEntry* entry, TreeType* tree_type) {
     if (entry) {
         TreeSet* s = new ("treelist") TreeSet;
         if (s) {
-            s->list = CopyTreeRecArray("tree:frame_list", &entry->list);
-            s->frames = CopyTreeFileArray("tree:near_list", &entry->frames);
-            s->near = CopyTreeFileArray("tree:near_list", &entry->near);
+            s->list = CopyFileArray("tree:frame_list", &entry->list);
+            s->frames = CopyFileArray("tree:near_list", &entry->frames);
+            s->near = CopyFileArray("tree:near_list", &entry->near);
             int n = s->list->count;
             for (int j = 0; j < n; j++) {
                 tr = &s->list->data[j];
@@ -486,19 +498,6 @@ void LoadTreeListFile(void) {
     }
 }
 
-SimpleArray<TreeRec>* CopyTreeRecArray(const char* tag, TFileArray<TreeRec>* f) {
-    SimpleArray<TreeRec>* a = new (tag) SimpleArray<TreeRec>(f->data, f->n);
-    a->count += f->n;
-    return a;
-}
-
-SimpleArray<TCell>* CopyTreeFileArray(const char* tag, TFileArray<TCell>* f) {
-    SimpleArray<TCell>* a = new (tag) SimpleArray<TCell>(f->data, f->n);
-    a->count += f->n;
-    return a;
-}
-
-TListEntry* RebaseTreeListEntry(TListEntry* off, u8* base);
 void FixFileArrayHeader(TFileArray<TCell>* a, u8* base);
 void FixTreeArray(TFileArray<TreeRec>* a, u8* base);
 
@@ -511,7 +510,7 @@ static inline void FixEntry(TListEntry* entry, u8* base) {
 void LoadListFile(TListFile* list_file, u8* base) {
     SwapWord(&list_file->n);
     SwapWord(&list_file->entries);
-    list_file->entries = RebaseTreeListEntry(list_file->entries, base);
+    list_file->entries = Rebase(list_file->entries, base);
     for (u32 i = 0; i < list_file->n; i++) {
         FixEntry(&list_file->entries[i], base);
     }
@@ -526,28 +525,20 @@ inline void TCell::Swap() {
     fade = -1.0f;
 }
 
-TListEntry* RebaseTreeListEntry(TListEntry* off, u8* base) { return (TListEntry*)((u8*)off + (u32)base); }
-
-TCell* RelocateTCells(TCell* off, u8* base);
-
 void FixFileArrayHeader(TFileArray<TCell>* a, u8* base) {
     TCell* c;
     SwapWord(&a->n);
     SwapWord(&a->data);
-    a->data = RelocateTCells(a->data, base);
+    a->data = Rebase(a->data, base);
     for (u32 i = 0; i < a->n; i++) {
         a->data[i].Swap();
     }
 }
 
-TCell* RelocateTCells(TCell* off, u8* base) { return (TCell*)((u8*)off + (u32)base); }
-
-TreeRec* RelocateTreeRecs(TreeRec* off, u8* base);
-
 void FixTreeArray(TFileArray<TreeRec>* a, u8* base) {
     SwapWord(&a->n);
     SwapWord(&a->data);
-    a->data = RelocateTreeRecs(a->data, base);
+    a->data = Rebase(a->data, base);
     for (u32 i = 0; i < a->n; i++) {
         f32* m = (f32*)&a->data[i].mtx;
         for (int k = 0; k < sizeof(a->data[i].mtx) / sizeof(f32); k++) {
@@ -555,8 +546,6 @@ void FixTreeArray(TFileArray<TreeRec>* a, u8* base) {
         }
     }
 }
-
-TreeRec* RelocateTreeRecs(TreeRec* off, u8* base) { return (TreeRec*)((u8*)off + (u32)base); }
 
 static inline bool Live(TCell* cell) { return cell->fade >= 0.0f; }
 
