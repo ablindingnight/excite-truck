@@ -1080,28 +1080,15 @@ void BreakOffDetachedParts(CarBody* car) {
 }  // extern "C"
 
 // PROVISIONAL: original module-initializer class name and ownership.
-// The base registers the real tag; the same initializer fills computed angles.
-// Addressable damage angles occur here in the retail constant pool; original names unproven.
-// PROVISIONAL: the initializer type and local pointer ownership are reconstructed.
-extern const f32 kHoodHingeDamageAngle = -40.0f * 0.017453292f;
-extern const f32 kDecklidHingeDamageAngle = 40.0f * 0.017453292f;
-extern const f32 kLeftMirrorDamageAngle = 70.0f * 0.017453292f;
-extern const f32 kRightMirrorDamageAngle = -70.0f * 0.017453292f;
+// The base registers the real tag; the same initializer fills the hinge and mirror angles.
 class CarDamageModuleTag : public ModuleTag {
 public:
     CarDamageModuleTag() {
-        const f32* hoodHinge = &kHoodHingeDamageAngle;
-        const f32* decklidHinge = &kDecklidHingeDamageAngle;
-        const f32* leftMirror = &kLeftMirrorDamageAngle;
-        const f32* rightMirror = &kRightMirrorDamageAngle;
-        gDamageParts[0].axis.x = *hoodHinge;
-        gDamageParts[1].axis.x = *decklidHinge;
-        gDamageParts[8].axis.y = *leftMirror;
-        gDamageParts[9].axis.y = *rightMirror;
+        gDamageParts[0].axis.x = -40.0f * 0.017453292f;
+        gDamageParts[1].axis.x = 40.0f * 0.017453292f;
+        gDamageParts[8].axis.y = 70.0f * 0.017453292f;
+        gDamageParts[9].axis.y = -70.0f * 0.017453292f;
     }
 };
 CarDamageModuleTag gCarDamageModuleTag;
 
-// The race-start lead time (seconds). Defined here, read by racing (RacingOverlay::ChooseCamera): retail keeps it as the
-// last entry of this unit's .sdata2 and racing loads it from here. Name unproven (ours).
-extern const f32 kRaceStartLeadTime = 3.0f;

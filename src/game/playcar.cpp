@@ -47,6 +47,10 @@ struct PFlags {
 
 #define PF(p) ((PFlags*)((u8*)(p) + 7))
 
+// The race-start lead time (seconds), read by racing (RacingOverlay::ChooseCamera). Retail has it right before this
+// unit's first double, after cardmg's start-up constants: the first object of this file. Name unproven (ours).
+extern const f32 kRaceStartLeadTime = 3.0f;
+
 f32 lbl_8055A468 = 7.5f;
 f32 lbl_8055A46C = 12.5f;
 

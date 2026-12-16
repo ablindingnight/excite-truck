@@ -2631,7 +2631,7 @@ game/cardmg.cpp:
 	.data       start:0x80332758 end:0x80332E70
 	.sdata      start:0x8055A430 end:0x8055A468
 	.sbss       start:0x8055E500 end:0x8055E508
-	.sdata2     start:0x80561F70 end:0x80562070
+	.sdata2     start:0x80561F70 end:0x80562068
 
 game/playcar.cpp:
 	.text       start:0x8018FB18 end:0x8019309C
@@ -2641,7 +2641,7 @@ game/playcar.cpp:
 	.bss        start:0x804349A0 end:0x804349C0
 	.sdata      start:0x8055A468 end:0x8055A488
 	.sbss       start:0x8055E508 end:0x8055E530
-	.sdata2     start:0x80562070 end:0x80562140
+	.sdata2     start:0x80562068 end:0x80562140
 
 game/aicar.cpp:
 	.text       start:0x8019309C end:0x80198F64
