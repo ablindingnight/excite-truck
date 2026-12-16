@@ -20,6 +20,8 @@ int PollQueuedEvent(CursorState* out);
 
 void GetMouseState(s32* mouse_x, s32* mouse_y, s32* buttons);
 
+void ResetEventQueue(void);
+
 #ifdef __cplusplus
 }
 #endif

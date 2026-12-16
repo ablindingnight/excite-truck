@@ -1,3 +1,4 @@
+#include "game/dot.h"
 #include "game/mem.h"
 #include "game/partsys.h"
 // Fire effects (0x80297D5C-0x8029C1C4): engine fires, ground (ring) fires under burning cars,
@@ -33,7 +34,6 @@
 #include "game/tscale.h"
 #include "game/vecmul.h"
 
-f32 Dot(float, float, float, float, float, float);
 extern "C" {
 void BeginProfileZone(const char* a, const char* b);
 void EndProfileZone(void);

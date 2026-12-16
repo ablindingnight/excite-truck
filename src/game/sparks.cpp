@@ -1,3 +1,4 @@
+#include "game/dot.h"
 #include "game/mem.h"
 #include "game/partsys.h"
 // Sparks and debris (0x8028A664-0x8028CED8): short and long impact sparks drawn as streaks,
@@ -38,7 +39,6 @@ public:
 #include "game/vecmul.h"
 #include "game/trkefx.h"
 
-f32 Dot(float, float, float, float, float, float);
 extern "C" {
 int DidViewCut(int view);
 void RegisterEventHandler(int (*h)(const void* ev), u8 type);

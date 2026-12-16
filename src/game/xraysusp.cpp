@@ -4,6 +4,7 @@
 // mounts are aimed at the wheel, the shock and shaft follow, and the spring is stretched between its
 // ends. Names are guesses apart from the strings.
 // Talks to: joint, model, carmodel.
+#include "game/dot.h"
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/carbody.h"
@@ -35,7 +36,6 @@ void SetJointRotationZ(Joint* j, f32 angle);
 void SetJointRotation(Joint* joint, const Mat3* rotation);
 f32 GetTireRadius(void* w);
 }  // extern "C"
-f32 Dot(float, float, float, float, float, float);
 
 #include "game/mat3_inl.h"
 

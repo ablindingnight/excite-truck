@@ -3,6 +3,7 @@
 // draws it. Names are guesses apart from the file names, value keys and messages.
 // Main types: CarUIModel, CarUIScreen; the resource loaders are asynchronous.
 // Talks to: model, wheelmod, mrender, cenvmap, res (loading); used by garage and other menu screens.
+#include "game/dot.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
@@ -386,7 +387,6 @@ void CarUIModel::DrawEfx(void) {
 #include "game/asyncresset.h"
 
 
-f32 Dot(float, float, float, float, float, float);
 extern "C" {
 AsyncResourceSet* CreateAsyncResourceSet(s32 size, const char* name);
 int RestartAsyncResourceSet(AsyncResourceSet* s, const char* name);

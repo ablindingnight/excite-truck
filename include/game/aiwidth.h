@@ -9,6 +9,9 @@ extern "C" {
 
 f32 GetAiCarHalfLength(void);
 
+struct RaceOpts;
+void AiWidthBeginRace(const RaceOpts* race_options);
+
 #ifdef __cplusplus
 }
 #endif

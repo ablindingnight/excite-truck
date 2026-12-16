@@ -9,6 +9,8 @@ extern "C" {
 
 int AreRivalsEnabled(void);
 
+void AssignRivalCars(void);
+
 #ifdef __cplusplus
 }
 #endif

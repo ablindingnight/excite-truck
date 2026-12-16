@@ -129,7 +129,6 @@ void LoadTrackSolution(void);
 void InitializeCornerPool(void);
 void CreateReplay(void);
 void StartTrackCollision(void);
-void AllocExternalImpulseTable(int n);
 void InitializeCameraManager(int nViews);  // camera manager start-up; retail passes the view count, the callee ignores it
 void InitObstacleParticles(void);
 void StoreCenterLineLength(void);
@@ -143,7 +142,6 @@ void StopAllRumble(void);
 void PhysReplayUninstallEventHandler(s32 (*handler)(void*));
 void ClearWeatherEffects(void);
 void CleanupCameraManager(void);
-void FreeExternalImpulseTable(void);
 void DestroyCornerPool(void);
 void ReleaseSolGroups(void);
 void ClearBoostManager(void);

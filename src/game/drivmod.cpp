@@ -3,6 +3,7 @@
 // Names are guesses apart from the strings.
 // The rider figure in the truck; its pose blends from the car's motion.
 // Talks to: boneset, joint, model, carmodel (owner).
+#include "game/dot.h"
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/joint.h"
@@ -320,7 +321,6 @@ struct BoneLink {
     s32 child;  // offset 0x8, -1: none
 };
 
-f32 Dot(f32 ax, f32 bx, f32 ay, f32 by, f32 az, f32 bz);
 
 static inline void MulM(f32* out, const f32* a, const f32* b) {
     if (out == b || out == a) {

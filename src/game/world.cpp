@@ -6,6 +6,7 @@
 // effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
+#include "game/carrival.h"
 #include "game/swlmap.h"
 #include "game/water.h"
 #include "game/difficulty.h"
@@ -157,7 +158,6 @@ void EnsureTrackObjectsLoaded(RaceSetup* s);
 void LoadTrackTrees(void);
 void LoadAllEffects(RaceSetup* s);
 void FinishPhysicsInit(void);
-void AssignRivalCars(void);
 void LoadTrackObjectVolumes(void);
 void InitAllDashboardGauges(void);
 void fn_802C6C30(void);

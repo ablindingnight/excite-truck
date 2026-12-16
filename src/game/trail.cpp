@@ -1,3 +1,4 @@
+#include "game/dot.h"
 #include "game/mem.h"
 #include "game/partsys.h"
 // Tyre trails (0x802A1590-0x802A4A50): per-terrain trail systems built from the "trail" child of each
@@ -106,7 +107,6 @@ struct Paint {
 
 typedef int (*EventHandler)(const TrailEvent* e);
 
-f32 Dot(float, float, float, float, float, float);
 extern "C" {
 void RegisterEventHandler(EventHandler h, u8 type);
 void EventUnInstallHandler(EventHandler h);

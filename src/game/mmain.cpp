@@ -3,6 +3,7 @@
 // RunFrontEnd loads the save file (MemCardSystemLoad), sets up the front-end options and calls MenuDoDemo
 // (the real main menu, in popwarn.cpp) or the E3 kiosk loop ("mmain: e3 demo mode!").
 // Talks to: popwarn, mcsys, eventpath, eve.
+#include "game/eventq.h"
 #include "game/common.h"
 #include "game/controls.h"
 #include "game/eventpath.h"
@@ -23,7 +24,6 @@ void MemCardSystemLoad(void);
 void InitDrivingOptions(void);
 void MenuDoDemo(void);
 void HandleKioskAttractLoop(void);
-void ResetEventQueue(void);
 #ifdef __MWERKS__
 int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
 #else

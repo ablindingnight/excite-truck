@@ -100,4 +100,15 @@ static inline void AddBodyCorner(RigidBody* body, const Point& pos, f32 spring) 
     body->contacts = c;
 }
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void AllocExternalImpulseTable(int n);
+void FreeExternalImpulseTable(void);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

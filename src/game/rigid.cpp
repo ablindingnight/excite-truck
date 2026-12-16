@@ -4,6 +4,7 @@
 // unpacks the velocity into the state packet and keeps the body in its collision-grid cell. Names are guesses
 // apart from the strings.
 // Base of trucks, obstacles, panels and debris. Talks to: collvol, sphcoll, phoblist.
+#include "game/dot.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/mem.h"
@@ -21,7 +22,6 @@
 #include "game/units.h"
 #include <math.h>
 
-f32 Dot(float, float, float, float, float, float);
 extern "C" {
 void* GetPhobCell(const void* pos, f32 r);                            // grid cell at
 void RemovePhobFromCell(void* cell, void* phob);                             // cell remove

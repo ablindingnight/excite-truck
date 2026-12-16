@@ -97,4 +97,14 @@ public:
     FixedSimpleArray<UISound, 32> sounds;  // offset 0xD9C
 };
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+UIObjectsImpl* CreateUIObjects(void);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

@@ -223,7 +223,6 @@ void CalculateEasedPosition(FunkyFov* f, f32* out, const f32* from, const f32* d
 
 }  // extern "C"
 
-inline f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
 
 extern "C" {
 

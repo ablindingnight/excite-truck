@@ -51,7 +51,6 @@ const char* AchievementsGetLevelModel(int cat, int level);
 #include "game/joy.h"
 
 extern UIObjectsImpl* gAchievementViewObjects;
-extern "C" UIObjectsImpl* CreateUIObjects(void);
 extern bool gAchViewShown;
 extern f32 gAchViewFade;
 

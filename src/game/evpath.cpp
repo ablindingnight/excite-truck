@@ -50,7 +50,6 @@ void ShowEventRecordsMenu(int event, int difficulty);
 void UIHideGroup(int s);
 void UIShowGroup(int s);
 void LoadScreenAssets(void);
-UIObjectsImpl* CreateUIObjects(void);
 }
 
 

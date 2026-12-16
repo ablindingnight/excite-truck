@@ -4,6 +4,7 @@
 // Entry points: InitRaceAi / ResetRaceAi and CreateAICar ("LocalCar (ai)"), which builds an AIDriver,
 // ParkDriver, the event type's own arena driver or a NullDriver.
 // Talks to: aicar, playcar, orbit, catchupval, proxer, valtable (event tables).
+#include "game/aiwidth.h"
 #include "game/mem.h"
 #include <stdlib.h>
 #include <stdio.h>
@@ -26,7 +27,6 @@
 
 extern "C" {
 void CreateProxer(s32 count);
-void AiWidthBeginRace(int* p);
 void CalculateCatchupValues(s32 count);
 void InitializeOrbitParameters(int count, const CarDef* cars, const RaceOpts* race);
 void OnAiGridSetup(int n);
@@ -152,7 +152,7 @@ void InitRaceAi(RaceSetup* race) {
     DebugPrint("ai: pit_speed = %1.1f mph", gAiPitSpeed / 0.44444445f);
     gAiRttGreenFlagLon = GetAiTunable("rtt_greenflag_lon", GetCenterLineLength() / 2);
     CreateProxer(gRacingCarCount);
-    AiWidthBeginRace((int*)GetWorldRaceOpts());
+    AiWidthBeginRace(GetWorldRaceOpts());
     CalculateCatchupValues(gRacingCarCount);
     InitializeOrbitParameters(gRacingCarCount, grid->defs, &race->opts);
     for (i = 0; i < grid->count; i++) {

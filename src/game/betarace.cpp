@@ -3127,7 +3127,6 @@ inline void Pickup::Draw(Color col) {
     }
 }
 
-inline f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
 
 // The morph gadget: two rings turning against each other, each step 0.75 times smaller.
 inline void DrawMorph(const RVec3& pos, int tex, int realClock) {

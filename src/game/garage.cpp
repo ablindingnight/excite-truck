@@ -635,7 +635,6 @@ CarSlotList::CarSlotList(SessionScreen* list, s32* color, s32* car, StatPanel* p
 
 // The menu screens' shared UI objects (uiobjs.cpp).
 
-extern "C" UIObjectsImpl* CreateUIObjects(void);
 
 // The car unlock screen's state (vtable __vt__12UnlockScreen): walks `list`, revealing each unlocked car with the
 // trophy cue.

@@ -2,6 +2,7 @@
 // keeps the active ground set, and walks the terrain quadtree to build per-frame visibility masks.
 // Names are guesses apart from the value keys and messages.
 // Talks to: gmat, xlobj, objplace, tree, faninfo, mrender.
+#include "game/preload.h"
 #include "game/swlmap.h"
 #include "game/water.h"
 #include "game/mem.h"
@@ -106,8 +107,6 @@ void LoadRoadOpacityTexture(void);
 void FreeRoadOpacity(void);
 void LoadBoatData(void);
 void UnloadBoatModels(void);
-void LoadAllPreloaders(void);
-void ResetPreloaders(void);
 }
 
 

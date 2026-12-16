@@ -15,4 +15,15 @@ public:
     virtual ~Preloader(void);     // 0x10
 };
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void LoadAllPreloaders(void);
+void ResetPreloaders(void);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

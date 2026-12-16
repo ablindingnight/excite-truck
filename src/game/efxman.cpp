@@ -5,6 +5,7 @@
 // InitEfxSystems, LoadAllEffects, UpdateAllEfx and DrawAllEfx fan out to every effect subsystem in a
 // fixed order.
 // Talks to: partman, sparks, skid, fire, partemit, birds, stuntpart, world.
+#include "game/strfunc.h"
 #include "game/fence.h"
 #include "game/carlights.h"
 #include "game/mem.h"
@@ -49,7 +50,6 @@ extern "C" {
 void DrawArenaModels(void);
 void DrawArenaEffects(void);
 void DrawTutorial3D(void);
-void CopyWithUnderscores(char* buf, int size, const char* s);
 void DrawBoostAreas(void);
 int GetWorldViewMode(int a);
 int ViewShowsCarBody(int view);
