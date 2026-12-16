@@ -15,6 +15,7 @@
 #include "game/vidsetup.h"
 #include "game/kernel.h"
 #include "game/uitext.h"
+#include "game/timedkey.h"
 #include "game/model.h"
 #include "game/vecmul.h"
 #include "game/mrender.h"
@@ -90,9 +91,8 @@ struct AnimElem {
 };
 
 // One timed key of a path.
-struct ArtKey {
+struct ArtKey : TimedKey {
     ArtKey(void);
-    f32 t;         // offset 0x0
     f32 scale[3];  // offset 0x4
     f32 alpha;     // offset 0x10
     f32 pos[3];    // offset 0x14

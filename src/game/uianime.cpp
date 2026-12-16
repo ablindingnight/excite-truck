@@ -18,6 +18,7 @@
 #include "game/strcat.h"
 #include "game/uicontext.h"
 #include "game/haschild.h"
+#include "game/timedkey.h"
 
 
 
@@ -31,13 +32,7 @@ const char* GetLastLayoutName(void);
 
 extern char gUiAnimFileName[100];  // anim file for the next push (defined after sMenuEnd)
 
-// Its empty ctor makes UiAnimKey's implicit ctor non-trivial: the array new passes a real (weak) ctor, `def` inlines it.
-struct KeyBase {
-    KeyBase(void) {}
-};
-
-struct UiAnimKey : KeyBase {
-    f32 t;        // offset 0x0
+struct UiAnimKey : TimedKey {
     f32 alpha;    // offset 0x4
     f32 scale;    // offset 0x8
     ValPoint p;   // offset 0xC
