@@ -45,6 +45,7 @@ struct BoundSet {
         }
         table = 0;
     }
+    int Contains(f32 x, f32 y);
     ValueTable* table;                // offset 0x0
     FixedSimpleArray<Bound*, 32> bounds;  // offset 0x4
 };
@@ -183,10 +184,10 @@ BoundSet* LoadBoundSet(const char* name) {
 
 void DeleteBoundSet(BoundSet* s) { delete s; }
 
-static inline int AnyBoundHit(BoundSet* s, f32 x, f32 y) {
+inline int BoundSet::Contains(f32 x, f32 y) {
     int i;
-    for (i = 0; i < s->bounds.count; i++) {
-        if (IsPointInBound(s->bounds.data[i], x, y)) {
+    for (i = 0; i < bounds.count; i++) {
+        if (IsPointInBound(bounds.data[i], x, y)) {
             return 1;
         }
     }
@@ -194,7 +195,7 @@ static inline int AnyBoundHit(BoundSet* s, f32 x, f32 y) {
 }
 
 int IsPointInBoundSet(BoundSet* s, f32 x, f32 y) {
-    return AnyBoundHit(s, x, y);
+    return s->Contains(x, y);
 }
 
 void LoadEventTable(EventInfo* ev) {
