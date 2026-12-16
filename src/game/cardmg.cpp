@@ -584,9 +584,6 @@ int CanCarBeDamaged(u8* car);
 void NotifyCarsCollided(s32 car, s32 by);
 void DetachWheelFromCar(CarBody* car, int wheel_index);
 
-// The delay is a variable: its constant is created on its own (FACTS 17:10), before the time read.
-static inline int HitTooSoon(const u8* car) { f32 k = 3.0f; return gPhysicsTime < k + ((const CarBody*)car)->placement_time; }
-
 // Which corner of the car a body-space point is nearest: 0/1 front left/right, 3/2 rear left/right.
 // Retail bug: the rear branch tests `front` again (false there) instead of `left`, so a rear hit is always
 // corner 3 (retail keeps the dead li 2 behind a beq on the front flag).
@@ -709,7 +706,9 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         if (mag < 1500.0f) {
             return;
         }
-        if (HitTooSoon(p)) {
+        f32 delay = 3.0f;  // seconds after the car was placed
+        bool tooSoon = gPhysicsTime < delay + car->placement_time;
+        if (tooSoon) {
             return;
         }
         if (other >= 0 && car->IsTurboOn()) {
