@@ -153,17 +153,7 @@ float sqrt_float_value(double x);  // sqrtf wrapper (out of line in the original
 static inline f32 ScalarAbs(f32 v) { return abs_float_value(v); }  // by-value inline wrapper: shape retail-required (fmr f1,f0), name unproven
 static inline f32 SolverSqrt(f32 v) { return sqrt_float_value(v); }  // same shape (name unproven); NOT game/sqrtf.h's SqrtF ((f32)sqrt) - port trap
 static inline void SetRowXYZ(MVec4& d, const SolverVector& s) { d.x = s.x; d.y = s.y; d.z = s.z; }  // helper name unproven
-static inline void StoreBasisRows(MVec4& d0, MVec4& d1, MVec4& d2, const SolverVector& s0, const SolverVector& s1, const SolverVector& s2) {
-    d0.x = s0.x;
-    d0.y = s0.y;
-    d0.z = s0.z;
-    d1.x = s1.x;
-    d1.y = s1.y;
-    d1.z = s1.z;
-    d2.x = s2.x;
-    d2.y = s2.y;
-    d2.z = s2.z;
-}  // whole 3x3 basis publication; provisional API name; w untouched
+
 // Row bases index the shared 16-byte scratch table.
 void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStart, s16 wheelParamRowStart) {
     u8* solverBytes = (u8*)solverData;
@@ -517,7 +507,15 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         quaternionRow->w = quaternionOutput.w;
         SolverVector forceClearValues;
         forceClearValues.x = zeroAndOne.y;
-        StoreBasisRows(*basisXRow, *basisYRow, *basisZRow, basisXOutput, basisYOutput, basisZOutput);
+        basisXRow->x = basisXOutput.x;
+        basisXRow->y = basisXOutput.y;
+        basisXRow->z = basisXOutput.z;
+        basisYRow->x = basisYOutput.x;
+        basisYRow->y = basisYOutput.y;
+        basisYRow->z = basisYOutput.z;
+        basisZRow->x = basisZOutput.x;
+        basisZRow->y = basisZOutput.y;
+        basisZRow->z = basisZOutput.z;
         forceClearValues.y = forceClearValues.x;
         SolverVector torqueClearValues;
         forceClearValues.z = zeroAndOne.y;
