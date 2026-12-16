@@ -53,7 +53,6 @@ void SetCarSteering(void* car, f32 steer);
 
 
 class IDriver;
-extern "C" GameMode* GetGameMode(void);
 void* operator new(size_t size, const char* tag);
 
 struct AICarInfo {

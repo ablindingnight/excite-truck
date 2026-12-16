@@ -96,7 +96,6 @@ void DrawPlayerNameBox(const char* text, int unk);
 int HasArenaPreRace(void);
 int HasArenaPostRace(void);
 ILayout* LoadOverlayLayout(const char* name);
-GameUI* GetGameMode(void);
 void ShowMessageText(const char* text, int player);
 int DrawArenaIntro(int player);
 void UpdateDashHelper(void);

@@ -169,7 +169,6 @@ int GetTutorialLevelInEvent(void);
 int CountMandatoryChallenges(void);
 void RemoveStuntWatcher(class StuntWatcher* w);  // remove stunt watcher
 void StartRingChalSet(int a, int b, int c);
-GameMode* GetGameMode(void);
 
 void SetChalListOpenRequest(int requested);
 void SetNamedCamera(const char* name, int a);

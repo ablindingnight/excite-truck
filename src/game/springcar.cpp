@@ -7,6 +7,7 @@
 // Talks to: carbody (base), rigid, ground.
 #include "game/physics.h"
 #include "game/common.h"
+#include "game/gamemode.h"
 #include "game/log.h"
 #include "game/tadds.h"
 #include "game/tscale.h"
@@ -28,53 +29,6 @@ struct SaveRec {
     s32 ctl;  // offset 0x2C0
 };
 
-// The game mode (GetGameMode, GameMode family: destructor at 0x08).
-class Course {
-public:
-    virtual ~Course(void);
-    virtual void vf0C(void);
-    virtual void vf10(void);
-    virtual void vf14(void);
-    virtual void vf18(void);
-    virtual void vf1C(void);
-    virtual void vf20(void);
-    virtual void vf24(void);
-    virtual void vf28(void);
-    virtual void vf2C(void);
-    virtual void vf30(void);
-    virtual void vf34(void);
-    virtual void vf38(void);
-    virtual RigidBody* vf3C(void);
-    virtual void vf40(void);
-    virtual void vf44(void);
-    virtual void vf48(void);
-    virtual void vf4C(void);
-    virtual void vf50(void);
-    virtual void vf54(void);
-    virtual void vf58(void);
-    virtual void vf5C(void);
-    virtual void vf60(void);
-    virtual void vf64(void);
-    virtual void vf68(void);
-    virtual void vf6C(void);
-    virtual void vf70(void);
-    virtual void vf74(void);
-    virtual void vf78(void);
-    virtual void vf7C(void);
-    virtual void vf80(void);
-    virtual void vf84(void);
-    virtual void vf88(void);
-    virtual void vf8C(void);
-    virtual void vf90(void);
-    virtual void vf94(void);
-    virtual void vf98(void);
-    virtual void vf9C(void);
-    virtual void vfA0(void);
-    virtual void vfA4(void);
-    virtual void vfA8(void);
-    virtual void Respawn(s32 player);  // 0xAC
-};
-
 // The rigid body a car body is (rigid.cpp); CarBody below is still declared flat.
 struct RVec3;
 
@@ -83,7 +37,6 @@ struct RPacket;
 struct BodyDesc;
 
 extern "C" {
-Course* GetGameMode(void);
 int SnapToGroundWithHint(s16* h, RVec3* pos);
 void SpringCarInit(CarBody* b, s32 i);
 void SpringCarDestroy(CarBody* b);
@@ -140,7 +93,7 @@ void SpringCar::CheckLost(void) {
         }
     }
     if (lost > 10) {
-        GetGameMode()->Respawn(index);
+        GetGameMode()->RespawnCar(index);
         lost = 0;
     }
 }

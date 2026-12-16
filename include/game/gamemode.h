@@ -52,7 +52,7 @@ public:
     virtual int DrawTimesPage(void) const;
     virtual int HandleKey(int p, int key);
     virtual void OnCarContact(RaceCarRec* a, RaceCarRec* b, void* p, const f32* hit);
-    virtual void OnCarFinish(RaceCarRec* rc, int i);  // i: the car's index (tutorial passes it)
+    virtual void OnCarFinish(RaceCarRec* rc, int i);  // Tutorial passes the car index, deity passes the finishing place.
     virtual int Collide(int a, int b);
     virtual void OnCarHitVolume(RaceCarRec* rc, int type, void* other);
     virtual int GetStartPosition(Respawn* out, int idx, int c);
@@ -149,5 +149,7 @@ public:
     void FillDefaultResults(void* results);
     void* CreateSubTaskMgr(void);
 };
+
+extern "C" GameMode* GetGameMode(void);
 
 #endif

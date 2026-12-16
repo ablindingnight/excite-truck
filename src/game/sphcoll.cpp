@@ -5,6 +5,7 @@
 // Also boxes and meshes; the collide dispatch produces contacts and friction impulses.
 // Talks to: pmesh, rigid, collvol, carlisten, masslist, ground, dbgdraw.
 #include "game/common.h"
+#include "game/gamemode.h"
 #include "game/phystask.h"
 #include "game/res.h"
 #include "game/ground.h"
@@ -357,49 +358,6 @@ static inline f32 ClampExt(f32 v, f32 e) {
 extern f32 __float_epsilon[];  // FLT_EPSILON
 void ProcessCollisionResponse(u8* p, u8* q, const PlainRVec3& at, const PlainRVec3& f, const PlainRVec3& n, u32 a);  // collision sound
 
-// The race rules object (GetGameMode) seen through its car-hit hook.
-class HitRules {
-public:
-    virtual ~HitRules(void);  // 0x08 (the arena master GameMode: slot 0 is its destructor)
-    virtual void vf0C(void);
-    virtual void vf10(void);
-    virtual void vf14(void);
-    virtual void vf18(void);
-    virtual void vf1C(void);
-    virtual void vf20(void);
-    virtual void vf24(void);
-    virtual void vf28(void);
-    virtual void vf2C(void);
-    virtual void vf30(void);
-    virtual void vf34(void);
-    virtual void vf38(void);
-    virtual void vf3C(void);
-    virtual void vf40(void);
-    virtual void vf44(void);
-    virtual void vf48(void);
-    virtual void vf4C(void);
-    virtual void vf50(void);
-    virtual void vf54(void);
-    virtual void vf58(void);
-    virtual void vf5C(void);
-    virtual void vf60(void);
-    virtual void vf64(void);
-    virtual void vf68(void);
-    virtual void vf6C(void);
-    virtual void vf70(void);
-    virtual void vf74(void);
-    virtual void vf78(void);
-    virtual void vf7C(void);
-    virtual void vf80(void);
-    virtual void vf84(void);
-    virtual void vf88(void);
-    virtual void vf8C(void);
-    virtual void vf90(void);
-    virtual void vf94(void);
-    virtual void vf98(void);
-    virtual void CarHit(u8* car, s32 kind, u8* vol);  // 0x9C
-};
-
 // The current-player context a volume's owner exposes (v30): read, switched to a car, restored.
 class PlayerCtx {
 public:
@@ -411,7 +369,6 @@ public:
 };
 
 extern "C" {
-HitRules* GetGameMode(void);
 f32 GetTreeHitImpulseScale(CarBody* car);
 void DestroyTree(PlayerCtx* tree, int car);
 }
@@ -465,7 +422,8 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
         return;
     }
     if (other_surface >= 1000 && pb && IsCarObj((u8*)pb)) {
-        GetGameMode()->CarHit((u8*)pb, other_surface, (u8*)other_shape);
+        GameUI* mode = GetGameMode();
+        mode->OnCarHitVolume((RaceCarRec*)pb, other_surface, other_shape);
     }
     if (other_surface >= 1000 || shape_surface >= 1000) {
         VE(shape)->v1C(RVec3(0.0f, 0.0f, 0.0f), *contact_point, other_surface, (u32)qb);

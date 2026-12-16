@@ -783,7 +783,6 @@ public:
 
 extern "C" {
 PathMover* CreatePathGroup(const char* object, const char* path);
-GameMode* GetGameMode(void);
 }
 
 namespace {

@@ -8,6 +8,7 @@
 #include "game/buildquery.h"
 #include "game/lerpv2.h"
 #include "game/common.h"
+#include "game/gamemode.h"
 #include "game/league.h"
 #include "game/controls.h"
 #include "game/aiwidth.h"
@@ -45,7 +46,7 @@
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
 
 // A mixed view: the car's DeityCar (car + 0x270, GetDeityCar; slot 0x08 = Reset) and the car's value table
-// (car + 0x2C0). Its 0x08 is NOT a destructor; VMode below is destructor-first.
+// (car + 0x2C0). Its 0x08 is NOT a destructor.
 class VIface {
 public:
     virtual void v08(void);
@@ -59,53 +60,6 @@ public:
     virtual f32 v28(const char* k);
     virtual void v2C(void);
     virtual void v30(int a);
-    virtual void v34(void);
-    virtual void v38(void);
-    virtual void v3C(void);
-    virtual void v40(void);
-    virtual void v44(void);
-    virtual void v48(void);
-    virtual void v4C(void);
-    virtual void v50(void);
-    virtual void v54(void);
-    virtual void v58(void);
-    virtual void v5C(void);
-    virtual void v60(void);
-    virtual void v64(void);
-    virtual void v68(void);
-    virtual void v6C(void);
-    virtual void v70(void);
-    virtual void v74(void);
-    virtual void v78(void);
-    virtual void v7C(void);
-    virtual void v80(void);
-    virtual void v84(void);
-    virtual void v88(void);
-    virtual void v8C(void);
-    virtual void v90(void);
-    virtual void v94(void);
-    virtual void v98(void);
-    virtual void v9C(void);
-    virtual void vA0(void);
-    virtual void vA4(void);
-    virtual void vA8(void);
-    virtual void vAC(s32 a);
-};
-
-// The game mode (GetGameMode, GameMode family: destructor at 0x08).
-class VMode {
-public:
-    virtual ~VMode(void);
-    virtual void v0C(void);
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual void v28(void);
-    virtual void v2C(void);
-    virtual void v30(void);
     virtual void v34(void);
     virtual void v38(void);
     virtual void v3C(void);
@@ -153,7 +107,6 @@ f32 GetTimeToGreenFlag(void);
 void ResetLineFollowerPosition(s32 car_index);
 void SetCarThrottle(void* car, f32 throttle);
 void SetCarBrake(void* car, f32 brake);
-void* GetGameMode(void);
 f32 GetAiRaceSkill(s32 car);
 f32 GetOrbitSpeedFactor(s32 car);
 int IsArenaOver(void);
@@ -804,8 +757,7 @@ void UpdateAiLostTime(AIDriver* driver) {
             ok = (f32)__fabs(v) < lateral_limit;
         }
         if (!ok && driver->times.lost >= lost_limit) {
-            void* w = GetGameMode();
-            ((VMode*)w)->vAC(driver->index);
+            GetGameMode()->RespawnCar(driver->index);
             driver->times.lost = 0.0f;
         }
     }

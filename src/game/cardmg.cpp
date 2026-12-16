@@ -527,13 +527,13 @@ void DentBodyPoint(CarBody* car, int i, const DentVec* push, int from, int depth
 #include "game/deity.h"
 
 extern "C" {
-GameMode* GetGameMode(void);
 void TutorialEvent(int a, int car, int b);
 void InitCrashState(int car);
 
 
 void CrashCar(CarBody* car) {
-    static_cast<GameUI*>(GetGameMode())->OnCarCrash((RaceCarRec*)car);  // reset the car, through the mode interface (retail emits no GameMode inline here)
+    GameUI* mode = GetGameMode();
+    mode->OnCarCrash((RaceCarRec*)car);  // reset the car, through the mode interface (retail emits no GameMode inline here)
     TutorialEvent(0, car->index, 0);
     InitCrashState(car->index);
     f32 zero = 0.0f;

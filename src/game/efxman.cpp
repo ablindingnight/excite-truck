@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/gamemode.h"
 #include "game/joint.h"
 #include "game/valtable.h"
 #include "game/efxman.h"
@@ -41,29 +42,7 @@ struct EfxShort {
     s16 x;
 };
 
-class Viewer {
-public:
-    virtual ~Viewer(void);  // 0x08 (the arena master GameMode: slot 0 is its destructor)
-    virtual void v0C(void);
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual void v28(void);
-    virtual void v2C(void);
-    virtual void v30(void);
-    virtual void v34(void);
-    virtual void v38(void);
-    virtual void v3C(void);
-    virtual void v40(void);
-    virtual void v44(void);
-    virtual void Draw(void);
-};
-
 extern "C" {
-Viewer* GetGameMode(void);
 void DrawArenaModels(void);
 void DrawArenaEffects(void);
 void DrawTutorial3D(void);
@@ -332,7 +311,8 @@ void DrawTrackObjectEffects(int mode) {
 void DrawRaceGroundMarkings(int) {
     DrawBoostAreas();
     DrawSFLine();
-    GetGameMode()->Draw();
+    GameUI* mode = GetGameMode();
+    mode->DrawGround();
 }
 
 void DrawAllEfx(int mode) {

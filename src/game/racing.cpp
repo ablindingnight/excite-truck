@@ -55,7 +55,6 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h);
 ILayout* LoadOverlayLayout(const char* name);
 }  // extern "C"
 extern "C" {
-GameUI* GetGameMode(void);
 int DrawBoostGauge(int player);
 void UpdateDashHelper(void);
 int ViewShowsDashboard(int player);

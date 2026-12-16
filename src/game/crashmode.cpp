@@ -45,7 +45,6 @@ void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, const ch
 void DrawGartElemSolid(const GartElem* e);
 void AwardBetaCar(int id, int kind, f32 v);
 int IsCarRacing(int car);
-GameUI* GetGameMode(void);
 void RegisterUpdatable(class Updatable* u);  // register
 void DecrementUpdatableCount(class Updatable* u);  // unregister
 extern RaceCarRec* gCarBodies[8];
