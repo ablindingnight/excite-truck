@@ -7,6 +7,7 @@
 struct Records {
     u8 pad0[0x1514];
     s32 score[1][8];  // offset 0x1514
+    s32 GetScore(int i, int level, u8* best);  // Name unproven
 };
 
 u8 gShowScore;
@@ -14,25 +15,23 @@ Records* gRecords;
 
 extern "C" {
 
-static inline s32 ScoreIsBest(u8* best, int level, int i) {
-    Records* r = gRecords;
+inline s32 Records::GetScore(int i, int level, u8* best) {
     if (best) {
         *best = 1;
     }
     if (best) {
-        int k;
         *best = 1;
-        for (k = 0; k < 8; k++) {
-            if (r->score[level][k] > r->score[level][i]) {
+        for (int k = 0; k < 8; k++) {
+            if (score[level][k] > score[level][i]) {
                 *best = 0;
             }
         }
     }
-    return r->score[level][i];
+    return score[level][i];
 }
 
 s32 CheckIfScoreIsBest(int i, int level, u8* best) {
-    return ScoreIsBest(best, level, i);
+    return gRecords->GetScore(i, level, best);
 }
 
 int IsScoreShown(void) { return gShowScore; }
