@@ -11,6 +11,7 @@
 #include "game/gx.h"
 #include "game/log.h"
 #include "game/vecmul.h"
+#include "game/valmatrix_mul.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include <revolution/MTX/vec.h>
@@ -328,17 +329,6 @@ void SetMListPieceVisible(MList* list, int piece_index, int on) {
     } else {
         list->c.p[piece_index].flags |= 0x40;
     }
-}
-
-
-// The inverse of a camera pose: the rotation turned over, the position carried back. As in gx.cpp.
-static inline void Invert(ValMatrix* out, const ValMatrix* m) {
-    out->rot = m->rot;
-    out->rot.Transpose();
-    MulVecT(&out->pos, &m->pos, &m->rot);
-    out->pos.x *= -1.0f;
-    out->pos.y *= -1.0f;
-    out->pos.z *= -1.0f;
 }
 
 static inline u8 CullBox(const MLBox* box, const u8* vis, const ValVec4& eye, f32 a, f32 b) {  // name unproven

@@ -1482,31 +1482,6 @@ void LoadVerticalTexMatrix(void) {
     GXLoadTexMtxImm((const f32 (*)[4])(m), (u32)0x21, (GXMtxType)1);
 }
 
-
-static inline void MulVecT(V3* out, const V3* in, const Mat3* const& m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->x.x, in->y, m->x.y, in->z, m->x.z);
-        f32 y = Dot3(in->x, m->y.x, in->y, m->y.y, in->z, m->y.z);
-        f32 z = Dot3(in->x, m->z.x, in->y, m->z.y, in->z, m->z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->x.x, in->y, m->x.y, in->z, m->x.z);
-        out->y = Dot3(in->x, m->y.x, in->y, m->y.y, in->z, m->y.z);
-        out->z = Dot3(in->x, m->z.x, in->y, m->z.y, in->z, m->z.z);
-    }
-}
-
-static inline void Invert(ValMatrix* out, const ValMatrix* m) {
-    out->rot = m->rot;
-    out->rot.Transpose();
-    MulVecT(&out->pos, &m->pos, &m->Mat());
-    out->pos.x *= -1.0f;
-    out->pos.y *= -1.0f;
-    out->pos.z *= -1.0f;
-}
-
 void UpdateModelViewMatrix(void) {
     if (!gGxModelViewDirty) {
         return;
