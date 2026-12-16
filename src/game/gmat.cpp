@@ -15,6 +15,7 @@
 #include "game/heightfld.h"
 #include "game/umat.h"
 #include "game/gmat.h"
+#include "game/faninfo.h"
 #include "game/swlmap.h"
 #include "game/mrender.h"
 
@@ -29,7 +30,7 @@ int HasTextureZHint(s32 tex);  // texture has alpha
 int IsCrystalMode(void);
 void* AllocFrameData(u32 size);  // frame allocation
 void ResetXLStrips(void);
-void AddStripToCellItems(void* ctx, void* batch);
+void AddStripToCellItems(FanCell* cell, u16** strip);
 void BeginGroundMaterial(int);  // u8 prepass in gndtex.cpp: retail passes IsCrystalMode's int without truncating
 void EndGroundMaterial(void);
 s32 GetWeightTexture(int layer);
@@ -149,13 +150,6 @@ struct GVerts : SimpleArray<ValVec3> {
     }
 };
 
-struct GBatch {
-    u16* idx;    // offset 0x0
-    u16 used;    // offset 0x4
-    u16 count;   // offset 0x6
-    u32 flags;   // offset 0x8
-};
-
 }  // namespace
 
 struct GMat {
@@ -180,7 +174,6 @@ struct GMat {
     const char* name;                 // offset 0xA3C
 };
 
-
 u32 gGmatTriangleCount;  // gmat triangles
 u32 gWorldMapTriangleCount;  // world map triangles
 GAllocator* gGmatAllocator;
@@ -189,9 +182,7 @@ FixedSimpleArray<GMat*, 32> gGroundMaterials;
 static ValVec3 gOceanCorners[8];  // ocean corners
 const f32 kWorldScale = 2;
 
-
 extern "C" {
-
 
 s32 LoadGroundTexture(const char* name) { return LoadOptionalTexture(name); }
 
@@ -381,13 +372,13 @@ u16 AddGMatVertex(GMat* g, const ValVec3* v) {
     return g->verts.count - 1;
 }
 
-int BeginGroundBatch(GMat* g, GBatch* out, GBatch* in, int layer) {
+int BeginGroundBatch(GMat* g, GBatch* out, FanCell* in, int layer) {
     if (!g) {
         return false;
     }
     int key;
     if (layer <= 4 || g->merged) {
-        key = in->flags & 63;
+        key = in->bits & 63;
     } else {
         key = 0;
     }
@@ -416,7 +407,7 @@ int BeginGroundBatch(GMat* g, GBatch* out, GBatch* in, int layer) {
     return ok;
 }
 
-void EndGroundBatch(GMat* g, void* ctx, GBatch* batch, int layer, f32 alpha) {
+void EndGroundBatch(GMat* g, FanCell* ctx, GBatch* batch, int layer, f32 alpha) {
     if (!g) {
         return;
     }

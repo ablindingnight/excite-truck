@@ -28,7 +28,6 @@
 // Cell size in world units: retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
 const f32 gGroundCellSize = 2;
 
-
 // A quadtree node waiting to be visited.
 struct GroundNode {
     s16 x;      // offset 0x0
@@ -72,18 +71,6 @@ struct GroundItem {
     u16 corner;       // offset 0xA
     void* lists[6];   // offset 0xC, one object list per terrain material layer
 };
-
-struct GroundBuf {
-    u16* data;  // offset 0x0
-    u16 count;  // offset 0x4
-    u16 cap;    // offset 0x6
-    void Add(u16 v) {
-        if (count < cap) {
-            data[count++] = v;
-        }
-    }
-};
-
 
 #include "game/scopetimer.h"
 #include "game/mathutil.h"
@@ -151,7 +138,6 @@ void ResetPreloaders(void);
 }
 
 void* operator new[](size_t size, const char* name);
-
 
 GroundSet* gActiveGroundSet;   // active ground set
 GMat* gGroundMaterial;          // terrain
@@ -225,14 +211,13 @@ static inline int MaskLevel(int n) {
     return 0;
 }
 
-
 f32 GetTerrainPickDistanceBias(void);
 f32 GetViewportAspect(void);
 f32 GetEffectiveFov(void);
 void ResetGMatGeometry(GMat* t);
 void ResetSetPlacer(u32 o);
-int BeginGroundBatch(GMat* t, GroundBuf* out, FanCell* cell, s16 half);
-void EndGroundBatch(GMat* t, FanCell* cell, GroundBuf* batch, s16 half, f32 alpha);
+int BeginGroundBatch(GMat* t, GBatch* out, FanCell* cell, s16 half);
+void EndGroundBatch(GMat* t, FanCell* cell, GBatch* batch, s16 half, f32 alpha);
 void GetGMatVertex(GMat* t, ValVec3* out, int vertex_index);
 void SetFanCellTreeFade(FanCell* cell, s16 lod, f32 blend);
 GroundList* GetSkagBag(s32* used, s16 x, s16 y, s16 size, int lod);
@@ -280,8 +265,8 @@ inline void GroundCellToWorld(ValVec3* out, int a, s16 x, s16 y) {
 
 inline u16 AddGroundVertex(const ValVec3* p) { return AddGMatVertex(gGroundMaterial, p); }
 
-inline void InitGroundBuf(GroundBuf* b, u16 vertex_index) {
-    b->count = 0;
+inline void InitGroundBatch(GBatch* b, u16 vertex_index) {
+    b->used = 0;
     b->Add(0);
     b->Add(vertex_index);
 }
@@ -294,9 +279,9 @@ inline u16 AddGroundVertexAt(s16 x, s16 y) {
     return AddGMatVertex(gGroundMaterial, &p);
 }
 
-inline void AddGroundIndex(GroundBuf* b, u16 vertex_index) { b->Add(vertex_index); }
+inline void AddGroundIndex(GBatch* b, u16 vertex_index) { b->Add(vertex_index); }
 
-inline void StoreGroundBufCount(GroundBuf* b) { b->data[0] = b->count - 1; }
+inline void StoreGroundBatchCount(GBatch* b) { b->idx[0] = b->used - 1; }
 
 inline void* GetGroundListItem(GroundList* l, int item_index) { return (u8*)l->items + item_index * 0x24; }
 
@@ -328,7 +313,7 @@ inline void PushGroundNode(GroundStack* s, s16 x, s16 y, s16 size, int unk6, f32
 
 // Builds the triangle fan of one visible node and places its scattered objects.
 static inline void DrawNode(GroundNode* n, FanCell* cell) {
-    GroundBuf buf;
+    GBatch buf;
     if (!BeginGroundBatch(gGroundMaterial, &buf, cell, GetGroundNodeHalfSize(n))) {
         return;
     }
@@ -381,7 +366,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
     } else {
         id = AddGroundVertex(&here);
     }
-    InitGroundBuf(&buf, id);
+    InitGroundBatch(&buf, id);
 
     u16 prev = n->edge[3][0];
     for (i = 0; i < 4; i++) {
@@ -470,7 +455,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
         prev = *last;
     }
     AddGroundIndex(&buf, prev);
-    StoreGroundBufCount(&buf);
+    StoreGroundBatchCount(&buf);
     EndGroundBatch(gGroundMaterial, cell, &buf, GetGroundNodeHalfSize(n), alpha);
 
     if (bag && (GetGroundNodeHalfSize(n) < 8 || (GetGroundNodeHalfSize(n) == 8 && n->scale > 0.5f))) {
@@ -535,7 +520,6 @@ void DrawGroundObjects(void) {
     ResetTevAlpha();
     DrawOneSidedStaticObjects();
 }
-
 
 void LoadXLObjects(void) {
     ClearXLObjects();
@@ -923,4 +907,3 @@ int HasSwlmap(void) { return gHasSwellMap; }
 int IsCrystalMode(void) { return crystalMode; }
 
 }  // extern "C"
-
