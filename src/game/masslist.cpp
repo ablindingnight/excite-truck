@@ -60,7 +60,6 @@ MVec4 gMassListWork[0x100];
 
 extern "C" {
 int GetGroundAt(void* h, ValVec3* p, ValVec3* n, s32* surface);
-void InitializeVehiclePhysicsParams(CarSetup* out);
 void IntegrateCarDynamics(void* t, s16 a, s16 b, s16 c);
 s32 gMassListUpdatingCar = -1;
 }

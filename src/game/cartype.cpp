@@ -1,5 +1,6 @@
 // Car type helpers (0x80279464-0x8027953C): subsystem start/stop and CarTypeIsReal. Names are guesses apart
 // from the message.
+#include "game/carsetup.h"
 #include "game/common.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -9,8 +10,6 @@
 extern "C" {
 void ResetAllPlayerTires(void);
 void LightSetEnd(void);
-void ClearCarTweaks(void);
-void CarSetupEnd(void);
 }
 
 

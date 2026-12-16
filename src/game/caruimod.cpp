@@ -64,7 +64,6 @@ WheelMod* CreateWheelModIn(const char* cls, WheelMod* buf);
 void DrawWheelModel(WheelMod* w, const ValMatrix* f);
 void DrawWheelShadow(WheelMod* w, const ValMatrix* f, f32 a);
 f32 GetTireRadius(WheelMod* w);
-void LoadCarPhysicsValues(CarSetup* s, const char* name);
 s32 mrCreateBoneVectorCommand(int a, Vec* p, s32 n);
 s32 mrCreateBoneVectorWordCommand(int a, Vec* p, s32 n, int b, s32* c, int d);
 }

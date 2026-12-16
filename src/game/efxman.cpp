@@ -5,6 +5,7 @@
 // InitEfxSystems, LoadAllEffects, UpdateAllEfx and DrawAllEfx fan out to every effect subsystem in a
 // fixed order.
 // Talks to: partman, sparks, skid, fire, partemit, birds, stuntpart, world.
+#include "game/fence.h"
 #include "game/carlights.h"
 #include "game/mem.h"
 #include <stdio.h>
@@ -111,10 +112,6 @@ void CleanupParticleEffects(void);
 void ResetEmittersAndTints(void);
 void UpdateParticleEmitters(void);
 void DrawScreenTints(void);
-void InitializeFenceArray(void);
-void CleanupFenceResources(void);
-void UpdateFences(void);
-void DrawFences(void);
 void InitSFLine(void);
 void FreeSFLine(void);
 void DrawSFLine(void);

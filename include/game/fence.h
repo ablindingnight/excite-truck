@@ -11,4 +11,17 @@ struct Fence {
     RVec3 posts[6];  // offset 0xC
 };
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void CleanupFenceResources(void);
+void DrawFences(void);
+void InitializeFenceArray(void);
+void UpdateFences(void);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

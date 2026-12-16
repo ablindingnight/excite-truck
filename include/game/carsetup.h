@@ -68,4 +68,17 @@ void InitCarPhysicsParams(CarSetup* out);
 void ApplyCarSetupToPhysics(int car, const CarSetup* setup);
 }
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void CarSetupEnd(void);
+void ClearCarTweaks(void);
+void InitializeVehiclePhysicsParams(CarSetup* s);
+void LoadCarPhysicsValues(CarSetup* s, const char* name);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif
