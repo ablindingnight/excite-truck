@@ -211,6 +211,7 @@ struct HelpPage {
 // A token to collect: a point (coin) or a line to cross.
 struct TutorialToken {
     TutorialToken(void) {}
+    void SetLine(TPath* p, const TVec2* points);
     // Puts the token on the ground and arms it (name unproven).
     void Place(void) {
         SnapToGround(this);
@@ -1179,21 +1180,6 @@ static inline f32 InitBoundaryEdgeSquaredLength(const TVec2* pts, const TPath* b
     return d.x * d.x + d.z * d.z;
 }
 
-// Name unproven: index of the longest boundary edge. The point base comes in from the caller's own local, so it
-// stays a named value (coloured after the per-iteration count load: retail count r8, base r9).
-static inline int InitLongestPathEdge(const TVec2* points, TPath* p) {
-    int best = -1;
-    f32 max = -999.0f;
-    for (int i = 1; i <= p->n; i++) {
-        f32 length = InitBoundaryEdgeSquaredLength(points, p, i);
-        if (length > max) {
-            max = length;
-            best = i;
-        }
-    }
-    return best;
-}
-
 // PROVISIONAL complete perpendicular unit-direction operation; all original math retained.
 static inline void InitPerpendicularUnit(TVec2& dir) {
     f32 x;
@@ -1206,6 +1192,72 @@ static inline void InitPerpendicularUnit(TVec2& dir) {
     dir.x *= inv;
     dir.y *= inv;
 }
+
+}  // namespace
+
+inline void TutorialToken::SetLine(TPath* p, const TVec2* points) {
+    path = p;
+    int best = -1;
+    f32 max = -999.0f;
+    for (int k = 1; k <= p->n; k++) {
+        f32 length = InitBoundaryEdgeSquaredLength(points, p, k);
+        if (length > max) {
+            max = length;
+            best = k;
+        }
+    }
+    TVec2* pa = &p->pts[InitWrappedBoundaryIndex(p, best - 1)];
+    ends[0].x = pa->x;
+    ends[0].y = 0.0f;
+    ends[0].z = pa->y;
+    TVec2* pb = &path->pts[best % path->n];
+    ends[1].x = pb->x;
+    ends[1].y = 0.0f;
+    ends[1].z = pb->y;
+    TVec2 a;
+    a.x = ends[0].x;
+    a.y = ends[0].z;
+    TVec2 b;
+    b.x = ends[1].x;
+    b.y = ends[1].z;
+    mid.x = a.x + b.x;
+    mid.y = a.y + b.y;
+    mid.x *= 0.5f;
+    mid.y *= 0.5f;
+    TVec2* c = &path->pts[(best + 1) % path->n];
+    Delta2 d1;
+    d1.x = c->x - b.x;
+    d1.z = c->y - b.y;
+    Delta2 d2;
+    d2.x = a.x - b.x;
+    d2.z = a.y - b.y;
+    ValVec3 e1;
+    e1.x = d1.x;
+    e1.y = 0.0f;
+    e1.z = d1.z;
+    ValVec3 e2;
+    e2.x = d2.x;
+    e2.y = 0.0f;
+    e2.z = d2.z;
+    PSVECNormalize(&e1, &e1);
+    PSVECNormalize(&e2, &e2);
+    ValVec3 n3;
+    PSVECCrossProduct(&e1, &e2, &n3);
+    if (n3.y > 0.0f) {
+        dir.x = a.x - mid.x;
+        dir.y = a.y - mid.y;
+    } else {
+        dir.x = b.x - mid.x;
+        dir.y = b.y - mid.y;
+    }
+    InitPerpendicularUnit(dir);
+    for (int i = 0; i < 8; i++) {
+        crossed[i] = 0;
+    }
+    active = 1;
+}
+
+namespace {
 
 inline void Challenge::Init(void) {
     ValueNode* n;
@@ -1236,63 +1288,9 @@ inline void Challenge::Init(void) {
         tokens.count = 0;
         if (n && HasChild(n, "end")) {
             TutorialToken* t = &tokens.data[tokens.count++];
-            TPath* p;
-            int i;
-            t->path = p = ParseBoundPoints(n->FindChild("end"));
+            TPath* p = ParseBoundPoints(n->FindChild("end"));
             const TVec2* points = p->pts;
-            int best = InitLongestPathEdge(points, p);
-            {
-                // PROVISIONAL working-set declaration order, predicted from actual stack-list allocation.
-                ValVec3 n3;
-                ValVec3 e2;
-                ValVec3 e1;
-                Delta2 d2;
-                Delta2 d1;
-                TVec2 b;
-                TVec2 a;
-                TVec2* pa = &p->pts[InitWrappedBoundaryIndex(p, best - 1)];
-                t->ends[0].x = pa->x;
-                t->ends[0].y = 0.0f;
-                t->ends[0].z = pa->y;
-                TVec2* pb = &t->path->pts[best % t->path->n];
-                t->ends[1].x = pb->x;
-                t->ends[1].y = 0.0f;
-                t->ends[1].z = pb->y;
-                a.x = t->ends[0].x;
-                a.y = t->ends[0].z;
-                b.x = t->ends[1].x;
-                b.y = t->ends[1].z;
-                t->mid.x = a.x + b.x;
-                t->mid.y = a.y + b.y;
-                t->mid.x *= 0.5f;
-                t->mid.y *= 0.5f;
-                TVec2* c = &t->path->pts[(best + 1) % t->path->n];
-                d1.x = c->x - b.x;
-                d1.z = c->y - b.y;
-                d2.x = a.x - b.x;
-                d2.z = a.y - b.y;
-                e1.x = d1.x;
-                e1.y = 0.0f;
-                e1.z = d1.z;
-                e2.x = d2.x;
-                e2.y = 0.0f;
-                e2.z = d2.z;
-                PSVECNormalize(&e1, &e1);
-                PSVECNormalize(&e2, &e2);
-                PSVECCrossProduct(&e1, &e2, &n3);
-                if (n3.y > 0.0f) {
-                    t->dir.x = a.x - t->mid.x;
-                    t->dir.y = a.y - t->mid.y;
-                } else {
-                    t->dir.x = b.x - t->mid.x;
-                    t->dir.y = b.y - t->mid.y;
-                }
-            }
-            InitPerpendicularUnit(t->dir);
-            for (i = 0; i < 8; i++) {
-                t->crossed[i] = 0;
-            }
-            t->active = 1;
+            t->SetLine(p, points);
             needed++;
         }
     }
