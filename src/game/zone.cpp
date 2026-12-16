@@ -399,20 +399,6 @@ struct ArtXform;  // artanim.cpp
 #include "game/artplayer.h"
 #include "game/resultscreen.h"
 
-// Result panel animation item.
-class AnimItem {
-public:
-    virtual ~AnimItem(void);
-    u8 pad4[0x19 - 0x4];
-    u8 active;  // offset 0x19
-    u8 pad1A[0x49 - 0x1A];
-    u8 play;  // offset 0x49
-    u8 b4A;   // offset 0x4A
-    u8 b4B;   // offset 0x4B
-};
-
-
-
 static inline void InitText(char* text) {
     memset(text, 'z', 3);
     text[3] = 0;
