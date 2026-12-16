@@ -58,22 +58,8 @@ struct WidgetDesc {
 };
 // Observed canvas member only; this prefix does not establish the complete widget size.
 struct gxCanvas;
-struct WidgetFragment {inline int ProjectX(float scale,int index){return left+(int)(scale*(float)index);}inline int Left() const{return left;}inline int Top() const{return top;}
- void* vtable;
- int left,top,right,bottom,kind;
- unsigned char hovered,focused,shown,enabled;
- float fade_out_remaining,fade_in_remaining,fade_out_rate,fade_in_rate;
- void* window;
- UIWidgetProperty properties[32];
- int propertyCount;unsigned char dirty,pad235[3];u32 group;int style;void* stylePtr;
- int x,y,background_depth,style_id;
- const char* label;
- u32 unknown258,unknown25c,unknown260;
- int* value;
-};
 // Prefix only. Factory allocation is 0x368 for StaticText and 0x374 for CustomText.
 // String storage starts at +0x268; its declared capacity and the unknown fields remain unproved.
-typedef char WidgetPrefixSizeCheck[(sizeof(WidgetFragment)==0x268)?1:-1];
 extern "C" {
 void DrawTabBoxBackground(float,float,float,float);
 void SelectNextNavItem(UIWidget*);void UpdateNavigationSelection(UIWidget*);
@@ -1589,124 +1575,84 @@ void ScrollBar::PointerMove(int x, int y) {
 void ScrollBar::ReleasePrimary(int, int) {
  dragging=0;}
 void ScrollBar::DrawCanvas(void* context) {
-  WidgetFragment* bounds = (WidgetFragment*)this;
-  int imageExtent;
-
-  int trackWidth;
-
   SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
-
-  if (this->horizontal == 0)
-  {
-    DrawClippedImageV((ObservedClipPrefix *) context, this->track, bounds->left, bounds->top, bounds->bottom - bounds->top, 0);
-
+  if (horizontal == 0) {
+    DrawClippedImageV((ObservedClipPrefix*)context, track, left, top, bottom - top, 0);
+  } else {
+    DrawClippedImageH((ObservedClipPrefix*)context, track, Left(), Top(), Width(), 0);
   }
-  else
-  {
-    int y=bounds->Top();
-
-    int x=bounds->Left();
-
-    int width = this->Width();
-
-    DrawClippedImageH((ObservedClipPrefix *) context, this->track, x, y, width, 0);
-
-  }
-  int total=this->view->Total();
-
-  if (this->view->page < total)
-  {
-  if (this->horizontal == 0) { int left;
- int right;
- int top;
- int bottom;
- int x=bounds->Left();
- left = x + 1;
- float ratio = ((float) (bounds->bottom - bounds->top)) / ((float) total);
- trackWidth = this->Width();
- int rightEdge = x + trackWidth;
- right = rightEdge - 1;
- top=(bounds->top + ((int) (ratio * ((float) this->view->start))))+5;
-bottom=(bounds->top + ((int) (ratio * ((float) (this->view->start + this->view->page)))))-5;
- if (((bottom - 1) > (top + 1)) && ((right - 1) > (left + 1))) { if (this->marker) { void *image = this->marker;
- imageExtent = GetImageWidth(this->track);
- int tw = GetImageWidth(image);
- DrawClippedImageV((ObservedClipPrefix *) context, this->marker, left + ((imageExtent - tw) / 2), top, bottom - top, 0);
- }
-else { FillCanvasRect(left, top, right, bottom, gColorGray);
- const u32 dark = gColorDarkGray;
- FillCanvasRect(left, bottom - 1, right, bottom, dark);
- FillCanvasRect(right - 1, top, right, bottom, dark);
- const u32 light = gColorWhite;
- FillCanvasRect(left, top, right, top + 1, light);
- FillCanvasRect(left, top, left + 1, bottom, light);
- } } }
-else { int left;
- int right;
- int top;
- int bottom;
- int width = this->Width();
- float ratio = ((float) width) / ((float) total);
- int start = this->view->start;
- int edge = bounds->bottom;
- int y=bounds->Top();
- top = y + 1;
- bottom = edge - 1;
- int low = bounds->left + ((int) (ratio * ((float) start)));
- int high=bounds->ProjectX(ratio,start+this->view->page);
- left = low + 5;
- right = high - 5;
- if (((right - 1) > (left + 1)) && ((bottom - 1) > (top + 1))) { if (this->marker) { void *image = this->marker;
- imageExtent = GetImageHeight(this->track);
- int th = GetImageHeight(image);
- DrawClippedImageH((ObservedClipPrefix *) context, this->marker, left, top + ((imageExtent - th) / 2), right - left, 0);
- }
-else { FillCanvasRect(left, top, right, bottom, gColorGray);
- const u32 dark = gColorDarkGray;
- FillCanvasRect(left, bottom - 1, right, bottom, dark);
- FillCanvasRect(right - 1, top, right, bottom, dark);
- const u32 light = gColorWhite;
- FillCanvasRect(left, top, right, top + 1, light);
- FillCanvasRect(left, top, left + 1, bottom, light);
- } } }
+  int total = view->Total();
+  if (view->page < total) {
+    if (horizontal == 0) {
+      int left = Left() + 1;
+      float ratio = (float)(this->bottom - Top()) / (float)total;
+      int right = Left() + Width() - 1;
+      int top = Top() + (int)(ratio * (float)view->start) + 5;
+      int bottom = Top() + (int)(ratio * (float)(view->start + view->page)) - 5;
+      if (bottom - 1 > top + 1 && right - 1 > left + 1) {
+        if (marker) {
+          void* image = marker;
+          int trackWidth = GetImageWidth(track);
+          int width = GetImageWidth(image);
+          DrawClippedImageV((ObservedClipPrefix*)context, marker, left + (trackWidth - width) / 2, top, bottom - top, 0);
+        } else {
+          FillCanvasRect(left, top, right, bottom, gColorGray);
+          const u32 dark = gColorDarkGray;
+          FillCanvasRect(left, bottom - 1, right, bottom, dark);
+          FillCanvasRect(right - 1, top, right, bottom, dark);
+          const u32 light = gColorWhite;
+          FillCanvasRect(left, top, right, top + 1, light);
+          FillCanvasRect(left, top, left + 1, bottom, light);
+        }
+      }
+    } else {
+      int width = Width();
+      float ratio = (float)width / (float)total;
+      int top = Top() + 1;
+      int bottom = this->bottom - 1;
+      int left = Left() + (int)(ratio * (float)view->start) + 5;
+      int right = Left() + (int)(ratio * (float)(view->start + view->page)) - 5;
+      if (right - 1 > left + 1 && bottom - 1 > top + 1) {
+        if (marker) {
+          void* image = marker;
+          int trackHeight = GetImageHeight(track);
+          int height = GetImageHeight(image);
+          DrawClippedImageH((ObservedClipPrefix*)context, marker, left, top + (trackHeight - height) / 2, right - left, 0);
+        } else {
+          FillCanvasRect(left, top, right, bottom, gColorGray);
+          const u32 dark = gColorDarkGray;
+          FillCanvasRect(left, bottom - 1, right, bottom, dark);
+          FillCanvasRect(right - 1, top, right, bottom, dark);
+          const u32 light = gColorWhite;
+          FillCanvasRect(left, top, right, top + 1, light);
+          FillCanvasRect(left, top, left + 1, bottom, light);
+        }
+      }
+    }
   }
 }
 void ScrollBar::Draw(void) {
-  WidgetFragment* bounds = (WidgetFragment*)this;
-  int imageExtent;
-  int trackWidth;
-
-  float x=(float)(bounds->left-(gLayoutWidth/2));
-  float y=(float)((gLayoutHeight/2)-bounds->top);
-  float initialWidth=(float)this->Width();
-  // Width is measured before these height reads, as in the original call sequence.
-  DrawImageWithParams(this->track,0,x,y,(0.0f),initialWidth,(float)(bounds->bottom-bounds->top));
-  int total=this->view->Total();
-  if (this->view->page < total) {
-    if (this->horizontal == 0) {
-      int left;
-      int right;
-      int top;
-      int bottom;
-      int originX=bounds->Left();
-      left = originX + 1;
-      float ratio = ((float) (bounds->bottom - bounds->top)) / ((float) total);
-      trackWidth = this->Width();
-      int rightEdge = originX + trackWidth;
-      right = rightEdge - 1;
-      top=(bounds->top + ((int) (ratio * ((float) this->view->start))))+5;
-      bottom=(bounds->top + ((int) (ratio * ((float) (this->view->start + this->view->page)))))-5;
-      if (((bottom - 1) > (top + 1)) && ((right - 1) > (left + 1))) {
-        if (this->marker) {
-          void *image = this->marker;
-          imageExtent = GetImageWidth(this->track);
-          int tw = GetImageWidth(image);
-          CalculateScreenPosition(&x,&y,left+((imageExtent-tw)/2),top);
-          float imageMetric=(float)GetImageWidth(this->marker);
-          DrawImageWithParams(this->marker,0,x,y,(0.0f),imageMetric,(float)(bottom-top));
+  float x = (float)(left - gLayoutWidth / 2);
+  float y = (float)(gLayoutHeight / 2 - top);
+  float width = (float)Width();
+  DrawImageWithParams(track, 0, x, y, 0.0f, width, (float)(bottom - top));
+  int total = view->Total();
+  if (view->page < total) {
+    if (horizontal == 0) {
+      int left = Left() + 1;
+      float ratio = (float)(this->bottom - Top()) / (float)total;
+      int right = Left() + Width() - 1;
+      int top = Top() + (int)(ratio * (float)view->start) + 5;
+      int bottom = Top() + (int)(ratio * (float)(view->start + view->page)) - 5;
+      if (bottom - 1 > top + 1 && right - 1 > left + 1) {
+        if (marker) {
+          void* image = marker;
+          int trackWidth = GetImageWidth(track);
+          int width = GetImageWidth(image);
+          CalculateScreenPosition(&x, &y, left + (trackWidth - width) / 2, top);
+          DrawImageWithParams(marker, 0, x, y, 0.0f, (float)GetImageWidth(marker), (float)(bottom - top));
           return;
-        }
-        else {
+        } else {
           DebugPrint("_wid: ScrollBar, no slider(thumb), using 2D Draw");
           FillCanvasRect(left, top, right, bottom, gColorGray);
           const u32 dark = gColorDarkGray;
@@ -1717,34 +1663,22 @@ void ScrollBar::Draw(void) {
           FillCanvasRect(left, top, left + 1, bottom, light);
         }
       }
-    }
-    else {
-      int top;
-      int left;
-      int bottom;
-      int right;
-      int width = this->Width();
-      float ratio = ((float) width) / ((float) total);
-      int start = this->view->start;
-      int edge = bounds->bottom;
-      int originY=bounds->Top();
-      top = originY + 1;
-      bottom = edge - 1;
-      int low = bounds->left + ((int) (ratio * ((float) start)));
-      int high=bounds->ProjectX(ratio,start+this->view->page);
-      left = low + 5;
-      right = high - 5;
-      if (((right - 1) > (left + 1)) && ((bottom - 1) > (top + 1))) {
-        if (this->marker) {
-          void *image = this->marker;
-          imageExtent = GetImageHeight(this->track);
-          int th = GetImageHeight(image);
-          CalculateScreenPosition(&x,&y,left,top+((imageExtent-th)/2));
-          float imageMetric=(float)GetImageHeight(this->marker);
-          DrawImageWithParams(this->marker,0,x,y,(0.0f),(float)(right-left),imageMetric);
+    } else {
+      int width = Width();
+      float ratio = (float)width / (float)total;
+      int top = Top() + 1;
+      int bottom = this->bottom - 1;
+      int left = Left() + (int)(ratio * (float)view->start) + 5;
+      int right = Left() + (int)(ratio * (float)(view->start + view->page)) - 5;
+      if (right - 1 > left + 1 && bottom - 1 > top + 1) {
+        if (marker) {
+          void* image = marker;
+          int trackHeight = GetImageHeight(track);
+          int height = GetImageHeight(image);
+          CalculateScreenPosition(&x, &y, left, top + (trackHeight - height) / 2);
+          DrawImageWithParams(marker, 0, x, y, 0.0f, (float)(right - left), (float)GetImageHeight(marker));
           return;
-        }
-        else {
+        } else {
           DebugPrint("_wid: ScrollBar, no slider(thumb), using 2D Draw");
           FillCanvasRect(left, top, right, bottom, gColorGray);
           const u32 dark = gColorDarkGray;
@@ -1758,7 +1692,6 @@ void ScrollBar::Draw(void) {
     }
   }
 }
-// In these two, self is a MenuState (game/menustate.h), not a widget: its widget field sits at kind.
 void MarkParentWidgetDirty(MenuState* self){UIWidget* parent=(UIWidget*)self->widget;if(parent)WidgetMarkDirty(parent);}
 void MenuStateWatchValue(MenuState* self,int key,void* value,int size){AddWidgetNotify((UIWidget*)self->widget,key,value,size);}
 int GetControlGroup(GroupSearchProxyNew* self){GroupSearchWordNew group=self->context->group;for(int index=0;index<32;index++){if(group==(1u<<index))return index;}GamePanic("UICustomControl::GetGroup can't find group for %x!",group);return 0;}

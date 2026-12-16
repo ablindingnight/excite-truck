@@ -79,6 +79,9 @@ public:
     virtual void Update(void);               // 0x7C: per-frame update
     virtual void UpdateBackground(void);               // 0x80
 
+    int Left(void) const { return left; }
+    int Top(void) const { return top; }
+
     int left, top, right, bottom, kind;           // 0x04
     unsigned char hovered, focused, shown, enabled;           // 0x18
     float fade_out_remaining, fade_in_remaining, fade_out_rate, fade_in_rate;       // 0x1C
