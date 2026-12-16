@@ -15,8 +15,6 @@
 #include "game/unkstatics16.h"
 
 extern "C" {
-GXTex* drCreateTexture(const GXTexDesc* desc, const char* name);
-void ReleaseTextureResources(GXTex* tex);
 u16* GetFramebuffer(s32* width, s32* height);
 void UpdateFrameBuffer(void);
 

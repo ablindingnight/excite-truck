@@ -3,6 +3,7 @@
 // "cenvmap.tex"/"shwenv.tex" texture, and, in mode 2, the surrounding terrain silhouette and objects
 // projected onto the same hemisphere map. Names are guesses apart from the strings.
 // Talks to: mrender, texture and drtex, heightfld, tree, gx.
+#include "game/drtex.h"
 #include "game/v2.h"
 #include "game/common.h"
 #include "game/mrender.h"
@@ -45,7 +46,6 @@ void SetGxAlphaUpdate(int a);
 void SetDestinationAlpha(int a);
 void SetBoundEnvMapTex(struct GXTex* tex);
 void SetGxBlendMode(u16 a);
-void LoadEnvironmentMapTexture(struct GXTex* tex);
 void BlendTextures(void* dst, void* a, void* b, f32 t);
 }
 

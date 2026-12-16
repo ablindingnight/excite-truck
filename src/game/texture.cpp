@@ -57,14 +57,7 @@ struct TexListEntry {
 extern "C" {
 AsyncResource* ResourceGetStream(const char* name, u32 type, u32* version);
 void DeleteAsyncResource(AsyncResource* resource);
-void SwizzlePalettedTexture(GXTexDesc* d, const char* name);
-GXTex* drCreateTexture(const GXTexDesc* d, const char* name);
-void ReleaseTextureResources(GXTex* gx);
-int HasFreeTextureSlot(void);
-GXTex* LoadTextureHandle(void);
-void drReleaseTexture(GXTex* gx);
 void LoadTextureObject(GXTex* gx, int map);
-void BindLightmapTexture(GXTex* gx);
 void SetRenderTargetTexture(GXTex* gx);
 void CopyEfbToRenderTarget(void);
 void BeginTextureRenderTarget(void* gx);

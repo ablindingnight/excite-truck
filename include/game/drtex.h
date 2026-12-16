@@ -26,4 +26,23 @@ struct GXTexDesc {
     struct GXTex* user;  // offset 0x30
 };
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void LoadEnvironmentMapTexture(GXTex* t);
+void BindLightmapTexture(GXTex* t);
+void ReleaseTextureResources(GXTex* t);
+GXTex* drCreateTexture(const GXTexDesc* d, const char* name);
+void SetTexturePixelI4(GXTex* t, int x, int y, u32 color);
+GXTex* GetBoundBaseTexture(void);
+GXTex* LoadTextureHandle(void);
+int HasFreeTextureSlot(void);
+void drReleaseTexture(GXTex* t);
+void SwizzlePalettedTexture(GXTexDesc* d, const char* name);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

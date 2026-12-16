@@ -4,6 +4,7 @@
 // texture-environment presets, region screenshots, visibility (z peek) tests and a couple of debug
 // helpers. Names are guesses apart from the strings.
 // Talks to: kernel, drsurf, drtex, tevbink, discerr; called by mrender and vidsetup.
+#include "game/drtex.h"
 #include "game/homebtn.h"
 #include "game/vidsetup.h"
 #include "game/valmatrix_mul.h"
@@ -85,8 +86,6 @@ void FreeRomFont(void);
 void RenderLoadingScreen(void);
 void InitializeBlurTexture(void);
 void ClearBlurTexture(void);
-void LoadEnvironmentMapTexture(struct GXTex* tex);
-void BindLightmapTexture(GXTex* tex);
 void drReloadEnvMap(void);
 void SetupTevSwapModes(void);
 void ConfigureTextureStage0(void);

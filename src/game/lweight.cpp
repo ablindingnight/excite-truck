@@ -1,3 +1,4 @@
+#include "game/drtex.h"
 #include "game/gxtex.h"
 // Layer weights (0x802BB87C-0x802BC328): the six terrain material weight maps (matmap_b/g/r and
 // matmap2_b/g/r), editor painting into them, and saving them back as two .tga images. Names are
@@ -21,7 +22,6 @@
 
 extern "C" {
 u32 ReadTexturePixel(GXTex* tex, int x, int y);
-void SetTexturePixelI4(GXTex* tex, int x, int y, u32 color);
 int GetWaterLayer(void);
 }
 

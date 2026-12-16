@@ -4,6 +4,7 @@
 // (a CPU texel fetch from the 512x512 RGBA8 layer or a per-model texture matrix) and the indirect
 // ripple pass. Names are guesses apart from the strings.
 // Talks to: gx, tevbink, texture, drsurf, gmat.
+#include "game/drtex.h"
 #include "game/common.h"
 #include "game/gndtex.h"
 #include "game/gx.h"
@@ -71,7 +72,6 @@ union WGPipe {
 
 
 
-extern "C" GXTex* GetBoundBaseTexture(void);
 
 #include "game/simplearray.h"
 #include "game/round.h"
