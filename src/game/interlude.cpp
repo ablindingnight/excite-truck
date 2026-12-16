@@ -2606,17 +2606,12 @@ void DrawInterludeEditor(void) {
         int x = (int)(0.5f + t * scale) + 10 > 260 ? 260 : (int)(0.5f + t * scale) + 10;
         DrawUIRect(x, 90, x + 1, 105, 0xFFFFFF00);
     }
-    int y;
-    // PROVISIONAL: original panel-coordinate enum/local declaration unproven.
-    enum MenuPanelTop { kMenuPanelTop = 8 };
-    MenuPanelTop panelTop = kMenuPanelTop;
+    int y = 10;
     Menu* m = &gInterludeMenus[gInterludeMenuIndex];
-    // PROVISIONAL: original panel-bottom geometry spelling/ownership unproven.
-    // Bottom is the top plus all menu rows and the two-pixel bottom margin.
-    DrawInterludeRect(398, panelTop, 600, panelTop + lineH * (m->count + 1) + 2, bg);
-    DrawInterludeRect(398, 8, 600, h + 10, 0x32000000);
-    DrawInterludeText(400, 10, m->title, -1);
-    y = lineH + 10;
+    DrawInterludeRect(398, y - 2, 600, y + lineH * (m->count + 1), bg);
+    DrawInterludeRect(398, y - 2, 600, y + h, 0x32000000);
+    DrawInterludeText(400, y, m->title, -1);
+    y += lineH;
     for (int i = 0; i < m->count; i++) {
         DebugMenuEntry* it = &m->items[i];
         char line[0x100];
