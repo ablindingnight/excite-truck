@@ -65,22 +65,8 @@ extern u8 gChallengePickingEvent;
 namespace {
 
 /* Class name unproven */
-// A node on the challenge map (event or difficulty marker). The slot order is this base's; each derived class
-// declares its overrides in its own order, which is the order retail emits them in.
-// NOTE (verdict: legitimate source, user-approved 2026-12-02; see game/collshape.h): novtable - retail's unit has no
-// table for this abstract base (only the two nodes' and MenuState's), and without it the compiler emits one through the
-// nodes' inline constructors, which the link keeps (main.dol 0xA0 longer, chalpath-link lane).
-class __declspec(novtable) PathNode : public MenuState {
-public:
-    virtual void Dim(void) = 0;      // 0x60
-    virtual void Open(void) = 0;     // 0x64
-    virtual void Select(void) = 0;   // 0x68
-    virtual void Refresh(void) = 0;  // 0x6C
-};
-
-/* Class name unproven */
-// An event marker ("eventcontrol").
-class EventNode : public PathNode {
+// An event marker on the challenge map ("eventcontrol").
+class EventNode : public MenuState {
 public:
     EventNode(IContest* e) {
         event = e;
@@ -101,6 +87,8 @@ public:
     virtual void Update(void);
     virtual void Draw(void);
     virtual int Key(int key);
+    // New slots, 0x60 on.
+    virtual void Dim(void) { open = 1; }
     virtual void Open(void) { open = 0; }
     virtual void Select(void) {
         if (!sel) {
@@ -109,7 +97,6 @@ public:
         }
     }
     virtual void Refresh(void) { sel = 0; }
-    virtual void Dim(void) { open = 1; }
 
     IContest* event;   // offset 0x18
     u8 sel;     // offset 0x1C
@@ -121,7 +108,7 @@ public:
 
 /* Class name unproven */
 // A difficulty marker ("pathcontrol").
-class LevelNode : public PathNode {
+class LevelNode : public MenuState {
 public:
     LevelNode(IBracket* l, int i) {
         index = i;
@@ -144,12 +131,8 @@ public:
     virtual void Update(void);
     virtual void Draw(void);
     virtual int Key(int key);
+    // New slots, 0x60 on.
     virtual void Dim(void) { open = 1; }
-    virtual void Focus(void) { focus_shown = 1; }  // 0x70
-    virtual void Refresh(void) {
-        focus_shown = 0;
-        sel = 0;
-    }
     virtual void Open(void) { open = 0; }
     virtual void Select(void) {
         if (!sel) {
@@ -157,6 +140,11 @@ public:
             pulse_pending = 1;
         }
     }
+    virtual void Refresh(void) {
+        focus_shown = 0;
+        sel = 0;
+    }
+    virtual void Focus(void) { focus_shown = 1; }
 
     IBracket* lv;  // offset 0x18
     u8 sel;         // offset 0x1C
