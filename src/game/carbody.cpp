@@ -1525,9 +1525,7 @@ void PreStepCarBody(CarBody* car) {
             if (!boosting || !car->OnGas()) {
                 if (car->speed > car->speed_limit) {
                     f32 over = Ramp(car->speed, car->speed_limit, Mph(5.0f) + car->speed_limit);
-                    // PROVISIONAL: named speed-cap blend ownership is unproven.
-                    f32 dragBlend = -Lerp(0.0f, 1.0f, over);
-                    f32 k = heatTune.v[12] * (9.81f * (dragBlend * car->Mass())) / car->speed;
+                    f32 k = heatTune.v[12] * (9.81f * (-Lerp(0.0f, 1.0f, over) * car->Mass())) / car->speed;
                     RVec3 f;
                     f.x = car->vel.x * k;
                     f.y = car->vel.y * k;
