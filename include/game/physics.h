@@ -23,6 +23,13 @@ void StartPhysicsMode(int mode, const u8* extra);
 s32 GetPhysicsSpeedMode(void);
 f32 GetSlowMotionScale(void);
 
+s32* GetPhysicsSeed(void);
+s32 GetPostRaceMode(void);
+void SetPhysicsFrame(s32 frame);
+void SetSlowMotionScale(f32 scale);
+void PhysicsUpdate(void);
+void UpdatePhysicsDeltaTime(void);
+
 #ifdef __cplusplus
 }
 #endif

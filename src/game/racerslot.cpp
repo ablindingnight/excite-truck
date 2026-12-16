@@ -28,7 +28,6 @@ const f32 kRacerSlotSlowMotionScale = 3;
 
 
 extern "C" {
-void SetSlowMotionScale(f32 scale);
 int IsCarRacing(int car);
 int IsCrashCameraActive(void);
 int CheckRayActivePhobs(const ValVec3* from, const ValVec3* to, ValVec3* hit, ValVec3* n, void* a, void* b, int (*filter)(s32));

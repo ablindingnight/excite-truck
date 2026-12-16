@@ -158,7 +158,6 @@ void ReleaseCarMesh(CarMesh* p);
 f32 GetDriveBoostScale(void);
 void DrawPSysSticks(PSys* sys, const ValMatrix* frame);
 void UpdateFlappingParts(CarBody* car);
-int GetPostRaceMode(void);
 void AllocMassLists(int n);
 void RegisterCarBodyTunables(void);
 void CarDamageBegin(void);

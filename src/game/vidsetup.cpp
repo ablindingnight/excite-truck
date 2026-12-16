@@ -2,6 +2,7 @@
 // graphics modules, and keeps the clear color. Names are guesses.
 // Also the fog range, and FinishVideoFrame, which shows the frame and runs the HOME menu logic and the
 // background tasks (UpdateSystemNow). Talks to: gx, mrender, texture, glare, unk_80127398, bg.
+#include "game/joint.h"
 #include "game/common.h"
 #include "game/vidsetup.h"
 #include "game/mrender.h"
@@ -31,10 +32,8 @@ extern "C" {
 VidModeInfo* VidGetVideoModeInfo(int mode);
 void fn_802CF5F8(u32 x);
 void InitializeTextureList(void);
-void CreateJointPool(void);
 void AllocAnimStreamBuffers(void);
 void FreeAnimStreamBuffers(void);
-void DeleteJointPool(void);
 void ReleaseTextureCache(void);
 void fn_802CF5FC(void);
 void ResetGraphicsState(void);

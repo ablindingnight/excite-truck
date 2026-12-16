@@ -23,6 +23,11 @@ void ComputeJointWorldMatrix(ValMatrix* out, const Joint* j, const ValMatrix* ro
 ValVec3* GetJointBaseOrigin(Joint* j);
 s32 GetJointInstance(const Joint* j);
 
+void CreateJointPool(void);
+void DeleteJointPool(void);
+void GetJointWorldPosition(ValVec3* out, const Joint* j, const ValMatrix* root);
+void SetJointRotation(Joint* joint, const Mat3* rotation);
+
 #ifdef __cplusplus
 }
 #endif

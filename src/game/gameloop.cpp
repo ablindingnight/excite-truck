@@ -123,7 +123,6 @@ int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend
 char IsVolumeDashOpen(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 void UpdateWorld(void);
-void UpdatePhysicsDeltaTime(void);
 #ifdef __MWERKS__
 int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
 #else

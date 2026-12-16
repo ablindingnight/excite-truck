@@ -130,8 +130,6 @@ extern f32 lbl_8055A3A0;
 
 extern "C" {
 
-void PhysicsUpdate(void);
-void SetPhysicsFrame(s32 frame);
 void UpdatePhysicsState(void);
 void PhysicsFadeIn(void);
 int IsPhysFaderActive(void);

@@ -536,7 +536,6 @@ u8* GetRecorderPacket(Recorder* recorder);
 int QuantizeTo16Bits(f32 x, f32 lo, f32 hi);
 int ConvertRangeToByte(f32 x, f32 lo, f32 hi);
 int QuantizeTo4Bits(f32 x, f32 lo, f32 hi);
-void SetPhysicsFrame(s32 frame);
 int IsPlayerDrivingCar(s32 car);
 int IsPlayerActive(s32 car);
 int IsPositionOffRoad(RVec3* p);

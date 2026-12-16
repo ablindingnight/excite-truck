@@ -105,7 +105,7 @@ int GetGroundHeightAndNormal(const f32* pos, f32* h, f32* outN, s32* outTri, int
 void MarkCarPlacementTime(DCar* car);
 void RestoreCarDamage(DCar* car);
 void SetCarLink(DCar* car, int mode);
-s32* GetPhysicsSeed(void);  // physics.cpp: the race seed
+  // physics.cpp: the race seed
 DAI* CreateSubTaskManager(int a);
 
 int GetMasterRespawn(int car, TeleportInfo* t, int a);

@@ -27,8 +27,6 @@ struct Joint;
 
 extern "C" {
 int mrCreateBoneVectorCommand(int start, const ValVec3* bone_vectors, int n);
-void GetJointWorldPosition(ValVec3* out, const Joint* j, const ValMatrix* root);
-void SetJointRotation(Joint* joint, const Mat3* rotation);
 f32 GetTireRadius(void* w);
 }  // extern "C"
 
