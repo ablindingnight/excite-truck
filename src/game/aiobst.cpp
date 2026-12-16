@@ -4,6 +4,7 @@
 // a driver projects the obstacles ahead into 64 lateral bins and picks the nearest free gap. Names are
 // guesses apart from the strings.
 // Talks to: aicar (the user), idealline (segments), solgroup and shapes (object shapes).
+#include "game/aicar.h"
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -433,7 +434,7 @@ inline void Spot::From(const V2C& v) {
 
 inline int Abs(int x) { return x < 0 ? -x : x; }
 inline int MinI(int a, int b) { return b < a ? b : a; }
-inline IdealFollower* GetTrack(RaceCarRec* rc) { return rc->src->Ideal(); }
+inline IdealFollower* GetTrack(CarBody* rc) { return rc->src->Ideal(); }
 
 // Inline boundary supported by MWCC inline size budget: FindGap=513 (>512), expanded at pass 7.
 // Helper-free bodies inline Bins::Add x2, DynamicSimpleArray::At x2/Count, Mtx, Right, V2C constructors x4,
@@ -443,7 +444,7 @@ inline IdealFollower* GetTrack(RaceCarRec* rc) { return rc->src->Ideal(); }
 // Locals take stack slots in declaration order (target below dir). found and the actual velocity-input pointer
 // are caller-owned workspaces lent by reference; their original ownership remains PROVISIONAL.
 // Width / 2 keeps retail's actual width-then-half reference roles.
-static inline void FindGap(RaceCarRec* race_car, V2* steer, u8 side, int flatten, int seg, int& found, const Vec3*& vel) {
+static inline void FindGap(CarBody* race_car, V2* steer, u8 side, int flatten, int seg, int& found, const Vec3*& vel) {
     ValMatrix f = CopyFrameAhead(race_car->mtx);
     Opts opts;
     Bins bins;
@@ -542,7 +543,7 @@ static inline void FindGap(RaceCarRec* race_car, V2* steer, u8 side, int flatten
 extern "C" {
 
 // Picks a gap for the car to steer into; returns whether it had to.
-int FindAIObstacleGap(RaceCarRec* race_car, V2* steer, u8 side, int flatten) {
+int FindAIObstacleGap(CarBody* race_car, V2* steer, u8 side, int flatten) {
     int found = 0;
     const Vec3* vel;
     if (gAiObstacleIndex) {

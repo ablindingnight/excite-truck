@@ -246,4 +246,6 @@ public:
     u8 pad308[0x30C - 0x308];
 };
 
+extern "C" int FindAIObstacleGap(CarBody* race_car, V2* steer, u8 side, int flatten);
+
 #endif

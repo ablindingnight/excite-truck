@@ -11,6 +11,7 @@
 // and its listener bases' vtables, with their literals pooled behind those vtables (the original
 // .data layout). Inline callees defined after their caller are called, not inlined, in the original
 // (LoadOverlays -> Setup, Load -> Pickup ctor, DrawEffects -> Draw); those callers are compiled without inlining.
+#include "game/race.h"
 #include "game/mem.h"
 #include "game/matrixutil.h"
 #include <stdio.h>
@@ -797,7 +798,7 @@ int HasGreenFlagStarted(void);
 f32 ActSeqGetResetTime(void* obj);
 void StartActionSequenceWithRumble(void* obj, int forward, int b, V3* pos);
 void AwardBetaCar(int id, int kind, f32 v);
-void SetPlayerBoostFlag(int id, int n);
+
 void StartCarDriveBoost(RaceCarRec* car, f32 duration);
 }
 

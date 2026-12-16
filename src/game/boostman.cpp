@@ -5,6 +5,7 @@
 // the strings.
 // IsCarInBoostArea is the wheel test.
 // Talks to: arenabnd (area shapes), ground, mrender and texture (drawing), the race rules (betarace).
+#include "game/race.h"
 #include "game/common.h"
 #include "game/vecmul.h"
 #include "game/mem.h"
@@ -313,7 +314,7 @@ int IsCarInBoostArea(int car) {
     return r;
 }
 
-void SetPlayerBoostFlag(int car, u8 on) {
+void SetPlayerBoostFlag(int car, int on) {
     BoostMan* m = gBoostManager;
     if (m) {
         int i;

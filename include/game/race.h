@@ -28,4 +28,6 @@ void SetEventRefFromId(RaceOpts* obj, s32 id);
 
 extern "C" void SetZoneLiteFreeLaps(u8 on);
 
+extern "C" void SetPlayerBoostFlag(int car, int on);
+
 #endif

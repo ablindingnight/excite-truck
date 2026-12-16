@@ -68,7 +68,7 @@ struct NearCar;
 f32 GetPredictedLineX(const NearCar* p);
 struct DeityBlob;
 s32 GetOrbitSuicide(s32 car);
-int FindAIObstacleGap(void* race_car, V2* out, int a, s32 o);
+
 int GetOrbitPark(s32 car);
 }
 
