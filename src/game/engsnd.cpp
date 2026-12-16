@@ -27,24 +27,8 @@ void* operator new(size_t size, const char* tag);
 
 #include "game/carres.h"
 #include "game/cartypes.h"
+#include "game/carbody.h"
 
-struct Car {
-    u8 pad0[0x60];
-    ValVec3 pos;        // offset 0x60
-    u8 pad6C[0xAC];
-    ValVec3 vel;        // offset 0x118
-    u8 pad124[0xC8];
-    s32 player;         // offset 0x1EC
-    s32 kind;           // offset 0x1F0
-    u8 pad1F4[0x6C];
-    u8 flags;           // offset 0x260
-    u8 pad261[0xB];
-    CarLayout* layout;    // offset 0x26C
-    u8 pad270[0x2360];
-    f32 rpm;            // offset 0x25D0
-    u8 pad25D4[0x28];
-    f32 throttle;       // offset 0x25FC
-};
 
 // A fade window: full between lo and hi, fading out over 1/invLo below and 1/invHi above.
 struct FadeWindow {
@@ -87,7 +71,7 @@ s32 gEngineSoundCount;  // engine sounds
 class EngineSound {
 public:
     void UpdateSample(f32 engine_rpm, EngineSample* sample, f32 t, f32 vol);
-    EngineSound(Car* car) {
+    EngineSound(CarBody* car) {
         if (gEngineSoundCount == 0) {
             StartFadeTask();
         }
@@ -106,13 +90,13 @@ public:
                 EngineSample* sample = &samples[count++];
                 memset(sample, 0, sizeof(EngineSample));
                 const char* name = child->GetValue("sound");
-                if (this->car->kind != kCarPlayer) {
-                    sample->snd = Create3DSound(name, 3, &this->car->vel, &car->pos);
+                if (this->car->car_type != kCarPlayer) {
+                    sample->snd = Create3DSound(name, 3, &this->car->vel, &car->mtx.pos);
                 } else {
                     Sound2D* sound = CreateSound2D(name, 2);
                     if (sound) {
                         if (LeagueGetPlayerCount() == 2) {
-                            if (!(this->car->flags & 3)) {
+                            if (!(this->car->ident.player_slot_flags & 3)) {
                                 sound->SetPan(-1.0f);
                             } else {
                                 sound->SetPan(1.0f);
@@ -127,7 +111,7 @@ public:
                     DebugPrint("engsnd: skipping %s", name);
                     count--;
                 } else {
-                    sample->snd->player = car->player;
+                    sample->snd->player = car->index;
                     LoadWindow(&sample->throttle, child->FindChild("throttle"));
                     LoadWindow(&sample->rpm, child->FindChild("rpm"));
                     sample->invRpm = 1.0f / child->GetFloat("sample_rpm");
@@ -144,7 +128,7 @@ public:
 
     EngineSample samples[6];  // offset 0x4
     s32 count;                // offset 0x13C
-    Car* car;                 // offset 0x140
+    CarBody* car;             // offset 0x140
     f32 focusVolume;          // offset 0x144
     f32 otherVolume;          // offset 0x148
     f32 rpmFactor;            // offset 0x14C
@@ -165,7 +149,7 @@ static inline f32 Smooth(f32 a) {
 
 extern "C" {
 
-EngineSound* CreateEngineSound(Car* car) { return new ("eng_snd") EngineSound(car); }
+EngineSound* CreateEngineSound(CarBody* car) { return new ("eng_snd") EngineSound(car); }
 
 void UpdateEngineSoundFade(void) {
     int quiet = 0;
@@ -224,16 +208,16 @@ void EngineSound::Update(int muted) {
     f32 engine_rpm;
     f32 t;
     s32 car_index;
-    f32 rpmv = car->rpm;
+    f32 rpmv = car->engineRpm;
     f32 rScaled = rpmFactor * rpmv;
     rpm = rScaled;
     fadeIn = Lerp(fadeIn, 1.0f, 0.05f);
     engine_rpm = rpm;
-    t = car->throttle;
+    t = car->requested_drive_throttle;
     int local = 0;
     int n = GetPhysViewCount();
     for (int i = 0; i < n; i++) {
-        car_index = car->player;
+        car_index = car->index;
         int owner = GetCameraTarget(i);
         if (owner == car_index) {
             local = 1;
