@@ -482,28 +482,24 @@ const char* GetBrushPath(int mode) {
     return "";
 }
 
-// PROVISIONAL: image-pixel getter boundary, inputs, row local, and returned-value ownership are inferred.
-
-// PROVISIONAL: column-worker inputs/boundary and column-owned borrowed row-counter lifetime are inferred.
-static inline void CopyBrushColumn(Brush* brush, SimpleTGA* img, u32 x, u32& y) {
-    for (y = 0; y < brush->h; y++) {
-        u32 row = img->height - 1 - y;
-        u32 px = img->pixels[row * img->width + x];
-        u32 m = (px >> 8) & 0xFF;
-        u32 c0 = px & 0xFF;
-        if (c0 > m) {
-            m = c0;
-        }
-        u32 c2 = (px >> 16) & 0xFF;
-        if (c2 > m) {
-            m = c2;
-        }
-        u32 c3 = px >> 24;
-        if (c3 > m) {
-            m = c3;
-        }
-        brush->data[y * brush->w + x] = m;
+// The strongest of a pixel's four channels; the image is stored bottom row first. /* Helper name unproven */
+static inline u32 BrushLevel(SimpleTGA* img, u32 x, u32 y) {
+    u32 row = img->height - 1 - y;
+    u32 px = img->pixels[row * img->width + x];
+    u32 m = (px >> 8) & 0xFF;
+    u32 c0 = px & 0xFF;
+    if (c0 > m) {
+        m = c0;
     }
+    u32 c2 = (px >> 16) & 0xFF;
+    if (c2 > m) {
+        m = c2;
+    }
+    u32 c3 = px >> 24;
+    if (c3 > m) {
+        m = c3;
+    }
+    return m;
 }
 
 // Load the brush directory while temporarily allowing image allocation.
@@ -528,8 +524,9 @@ static inline void LoadBrushFiles(char* name, char* path, const char* dir, int f
                     brush->h = brush->h > 16 ? 16 : brush->h;
                 }
                 for (u32 x = 0; x < brush->w; x++) {
-                    u32 y;
-                    CopyBrushColumn(brush, img, x, y);
+                    for (u32 y = 0; y < brush->h; y++) {
+                        brush->data[y * brush->w + x] = BrushLevel(img, x, y);
+                    }
                 }
                 FreeSimpleTGA(img);
             }
