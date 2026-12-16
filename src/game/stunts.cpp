@@ -849,7 +849,7 @@ public:
     virtual void Stop(const RaceCarRec* race_car);
     virtual void Bump(const RaceCarRec* race_car, int kind, void* other);
     virtual void Land(const RaceCarRec* race_car) {
-        if (!turbo && (race_car->turboTimeLeft > __float_epsilon[0]) != 0) {
+        if (!turbo && race_car->IsTurboOn()) {
             turbo = 1;
             turboTime = gPhysicsTime;
         }
@@ -873,7 +873,7 @@ inline f32 CloseCallTracker::Rate(const RaceCarRec* race_car) {
     int n;
     if (turbo) {
         f32 turboLimit = 10.0f;
-        if ((now - turboTime) > turboLimit || (race_car->turboTimeLeft > __float_epsilon[0]) == 0) {
+        if ((now - turboTime) > turboLimit || !race_car->IsTurboOn()) {
             turbo = 0;
         }
     }

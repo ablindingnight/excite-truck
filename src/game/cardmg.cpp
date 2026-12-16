@@ -584,7 +584,6 @@ int CanCarBeDamaged(u8* car);
 void NotifyCarsCollided(s32 car, s32 by);
 void DetachWheelFromCar(CarBody* car, int wheel_index);
 
-static inline int Boosting(const CarBody* car) { return car->turboTimeLeft > __float_epsilon[0]; }
 // The delay is a variable: its constant is created on its own (FACTS 17:10), before the time read.
 static inline int HitTooSoon(const u8* car) { f32 k = 3.0f; return gPhysicsTime < k + ((const CarBody*)car)->placement_time; }
 
@@ -684,7 +683,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         }
     }
     if (kind == 0x73) {
-        int fast = car->destroys_trees || Boosting(car);
+        int fast = car->destroys_trees || car->IsTurboOn();
         if (fast) {
             return;
         }
@@ -713,7 +712,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         if (HitTooSoon(p)) {
             return;
         }
-        if (other >= 0 && Boosting(car)) {
+        if (other >= 0 && car->IsTurboOn()) {
             return;
         }
         h = di;
@@ -722,8 +721,8 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         f32 boost = gImpactDamageMultiplier;
         if (other >= 0) {
             hm *= 0.3f;
-            if (car->car_type != kCarPlayer && !Boosting(car)) {
-                if (Boosting(GetRaceCarRec(other)) || hm > 15000.0f) {
+            if (car->car_type != kCarPlayer && !car->IsTurboOn()) {
+                if (GetRaceCarRec(other)->IsTurboOn() || hm > 15000.0f) {
                     if (GetRaceCarRec(other)->GetSpeed() > car->GetSpeed()) {
                         StartCarSpinout(car);
                     }
@@ -732,7 +731,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         } else if (kind == 0x73) {
             hm *= boost;
         }
-        if (other < 0 || !Boosting(GetRaceCarRec(other))) {
+        if (other < 0 || !GetRaceCarRec(other)->IsTurboOn()) {
             if (hm < 30000.0f) {
                 return;
             }

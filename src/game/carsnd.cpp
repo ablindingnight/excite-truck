@@ -246,7 +246,7 @@ void CarSound::Update() {
                 startPending = 0;
             }
         } else {
-            int moving = vehicle->turboTimeLeft > __float_epsilon[0];
+            int moving = vehicle->IsTurboOn();
             if (!moving) {
                 started = 0;
                 invulnerable->Stop();

@@ -191,7 +191,6 @@ f32 gCarGlideLiftGain = 1.5f;
 u8 gEnableAirSpin = 1;
 
 
-static inline int Positive(f32 x) { return x > __float_epsilon[0]; }
 
 s32 gCarBodyCount;
 s32 lbl_8055E4D4;
@@ -2476,7 +2475,8 @@ void CarBody::FillDrawState(u8* buf) {
     draw_state->damage[2] = this->f2698;
     draw_state->damage_state = this->damage_state;
     f32 turbo_time = this->turboTimeLeft;
-    if (Positive(turbo_time)) {
+    bool turbo = turbo_time > __float_epsilon[0];
+    if (turbo) {
         draw_state->turbo_time_left = turbo_time;
     } else {
         draw_state->turbo_time_left = 0.0f;
@@ -3097,7 +3097,7 @@ f32 GetTreeHitImpulseScale(CarBody* car) {
     if (GetPhysicsRaceOpts()->type == kEventCrush) {
         return 0.15f;
     }
-    if (Positive(car->turboTimeLeft)) {
+    if (car->IsTurboOn()) {
         return 0.15f;
     }
     if (car->mass > Lb(3000.0f)) {

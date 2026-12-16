@@ -1754,7 +1754,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
         }
     }
     {
-        int turbo = race_car->turboTimeLeft > __float_epsilon[0];
+        int turbo = race_car->IsTurboOn();
         if (gBetaTurboMode < 0 || gBetaTurboMode >= 4) {
             gBetaTurboMode = 0;
         }
@@ -3881,7 +3881,7 @@ inline void BetaMaster::b2Body(StuntEvt* event, int car) {
     if (event->Type() == 's') {
         beta_car = &cars[car];
         f = &beta_car->crash_affects_meter;
-        turbo = gCarBodies[car]->turboTimeLeft > __float_epsilon[0];
+        turbo = gCarBodies[car]->IsTurboOn();
         if (f[0]) {
             beta_car->meterObj->Crash(gCarBodies[beta_car->id]);
         }

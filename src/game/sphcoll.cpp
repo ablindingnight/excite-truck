@@ -561,13 +561,7 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
         }
         f32 w = 1.0f;
         if (pb && IsCarObj((u8*)pb) && (u32)(other_surface - 0x73) <= 1) {
-            int fast = 1;
-            if (!((CarBody*)pb)->destroys_trees) {
-                bool big = ((CarBody*)pb)->turboTimeLeft > __float_epsilon[0];
-                if (!big) {
-                    fast = 0;
-                }
-            }
+            int fast = ((CarBody*)pb)->destroys_trees || ((CarBody*)pb)->IsTurboOn();
             if ((fast || other_surface == 0x74) && PSVECDotProduct(&J, &J) >= 10000.0f &&
                 ((CarBody*)pb)->speed > Mph(15.0f) && other_shape->GetData()) {
                 CarBody* car = (CarBody*)pb;
