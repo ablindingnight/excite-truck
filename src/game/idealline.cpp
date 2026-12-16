@@ -161,35 +161,34 @@ void LineFollower::Locate(V2* position, V2* input_dir, ILPos* out, int unused) c
     }
 }
 
-/* Helper name unproven */
-extern const f32 kIdealLaneMargin;
-
 inline f32 LineFollower::Project(IdealPoint* segment, f32 t, V2* position) {
+    f32 len, one, inv;
+    f32 dx, dy, ox, oy;
+    f32 x, half, width, margin;
     pos.x = segment->pos.x + t * (segment->next->pos.x - segment->pos.x);
     pos.y = segment->pos.y + t * (segment->next->pos.y - segment->pos.y);
     dir.x = segment->dir.x + t * (segment->next->dir.x - segment->dir.x);
     dir.y = segment->dir.y + t * (segment->next->dir.y - segment->dir.y);
-    f32 len = (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
-    f32 one = 1.0f;
-    f32 inv = one / len;
-    f32 dx = dir.x * inv;
-    f32 dy = dir.y;
+    len = (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
+    one = 1.0f;
+    inv = one / len;
+    dx = dir.x * inv;
+    dy = dir.y;
     dy *= inv;
-    f32 ox = position->x - pos.x;
-    f32 oy = position->y - pos.y;
+    ox = position->x - pos.x;
+    oy = position->y - pos.y;
     dir.x = dx;
     dir.y = dy;
     off.x = ox;
     off.y = oy;
-    f32 x = (f32)AbsD(oy * dx + -ox * dy);
-    f32 half = 0.5f;
-    f32 width = il.seg->width * half;
-    f32 margin = kIdealLaneMargin;
+    x = (f32)AbsD(oy * dx + -ox * dy);
+    margin = Ft(15.0f);
+    half = 0.5f;
+    width = il.seg->width * half;
     wide = x > margin + width;
     return (dx * ox + dy * oy) / segment->len;
 }
 
-extern const f32 kIdealLaneMargin = Ft(15.0f);
 
 
 #pragma push
