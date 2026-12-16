@@ -328,7 +328,7 @@ void BlendCarContact(int car, int i, const RVec3* pt, const RVec3* n) {
     RVec3 r(Lerp(pt->x, ref.x, k), Lerp(pt->y, ref.y, k), Lerp(pt->z, ref.z, k));
     ref = r;
     cs->ref[i] = MassVec(ref.x, ref.y, ref.z);
-    cs->nrm[i] = MVec4(nrm.x, nrm.y, nrm.z);
+    cs->nrm[i] = nrm;
 }
 
 void GetMassListArrays(MassSet** m, ContactSet** cs, CrossSet** cc, CxEntry** cx, s32* n) {
