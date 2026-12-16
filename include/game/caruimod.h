@@ -1,7 +1,7 @@
 #ifndef GAME_CARUIMOD_H
 #define GAME_CARUIMOD_H
 #include "game/common.h"
-#include "game/imenucustomview.h"
+#include "game/menucustomview.h"
 #include "game/menustate.h"
 #include "revolution/MTX/mtxtypes.h"
 
@@ -18,7 +18,7 @@ public:
     u8 active;  // offset 0x18
 };
 
-class CarUIScreen : public IMenuCustomView {
+class CarUIScreen : public MenuCustomView {
 public:
     CarUIScreen(int mode);
     virtual ~CarUIScreen(void);

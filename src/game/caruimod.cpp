@@ -427,13 +427,9 @@ void CopyScreenTexture(void);
 
 void* operator new(size_t size, const char* name);
 
-
-// The custom-view interface (as in achview): its all-pure vtable is the 0x28 zero bytes after IMenuState's in .data.
+// The custom view: the zero-filled copy of its table is the 0x28 bytes after MenuState's in .data.
 // Declared first: MWCC emits a unit's weak vtables in reverse declaration order.
-#include "game/imenucustomview.h"
-
-
-
+#include "game/menucustomview.h"
 
 // The menu state the car view sits in; it only tracks whether it is active.
 #include "game/caruimod.h"

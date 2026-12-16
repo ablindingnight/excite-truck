@@ -2391,7 +2391,6 @@ ModelWidget::~ModelWidget(void) {
  if(owned){delete target;target=0;}
 }
 void ModelWidget::Open(void){target->Reset();}
-void MenuCustomView::Reset(void){}
 void ModelWidget::Update(void){
  if(name&&strcasecmp(lastName,name)!=0){
   SafeStrCopy(lastName,name,32);
@@ -2401,7 +2400,6 @@ void ModelWidget::Update(void){
 }
 void ModelWidget::UpdateBackground(void){UpdateViewportDimensions(this,GetUIFrameTime());}
 void ModelWidget::Slot2C(void){target->Unk18();}
-void MenuCustomView::Unk18(void){}
 void ModelWidget::Draw(void){
 Viewport saved(viewLeft,viewTop,viewRight,viewBottom);
  ClearRenderScreen(2);target->Draw();
@@ -2442,9 +2440,7 @@ int boundWidth=displayWidth-viewport->x;int resultWidth=(int)roundedWidth;if(res
     ((MapRendererDispatchCppNew*)renderer)->Draw( viewport->x, viewport->y, viewport->width, clippedHeight, opacity);
 }
 int ModelWidget::HandleKey(int){return target->Unk20();}
-int MenuCustomView::Unk20(void){return 0;}
 void ModelWidget::Close(void){target->Unk24();}
-void MenuCustomView::Unk24(void){}
 void DrawClippedImageH(ObservedClipPrefix* context,gArtSet* image,int x,int y,int width,int){SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));ObservedClipRect saved;CopyClipBounds(context,&saved);GetImageWidth(image);int height=GetImageHeight(image);int bottom=y+height;int middle=x+width/2;ClampBoundsToRegion(context,x,y,middle,bottom);SetBoundsFromRect(context,&saved);ClampBoundsToRegion(context,middle,y,x+width,bottom);SetBoundsFromRect(context,&saved);}
 void DrawClippedImageV(ObservedClipPrefix* context,gArtSet* image,int x,int y,int height,int){SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));ObservedClipRect saved;CopyClipBounds(context,&saved);int width=GetImageWidth(image);int imageHeight=GetImageHeight(image);int middle=y+height/2;ClampBoundsToRegion(context,x,y,x+imageHeight,middle);SetBoundsFromRect(context,&saved);ClampBoundsToRegion(context,x,middle,x+width,y+height);SetBoundsFromRect(context,&saved);}
 int MakeWidgetToken(int x,int y){return x+1000*y;}

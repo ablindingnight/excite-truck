@@ -91,23 +91,7 @@ struct TrophySizes {
 extern const TrophySizes gTrophySizes = {0.75f, 0.8f, 0.85f, 0.95f, 1.0f};
 extern const MenuDesc gTrophyPopupMenu = {"ep_trophy.lyt", 0, 0, 0, 0};
 
-// Item type 0x13 draws one of these. The all-pure interface's vtable (0x28 zero bytes) and IMenuState's (0x60) are what
-// follow the vtables below in .data, the same pattern as IMenuState/MenuState. Class names here are reconstructed.
-#include "game/imenucustomview.h"
-
-
-
-// Defaults in widgets.cpp (Unk18, Unk20); the vtable with the pure slots left open is at 0x8033FBC0.
-class MenuCustomView : public IMenuCustomView {
-public:
-    MenuCustomView(void) {}
-    virtual ~MenuCustomView(void) {}
-    virtual void Reset(void);
-    virtual void Unk18(void);
-    virtual int Unk20(void);
-    virtual void Unk24(void);
-};
-
+#include "game/menucustomview.h"
 
 void AchievementsQuery(AchQuery* q);
 int AchievementsGetLevel(int category, s32 value);
