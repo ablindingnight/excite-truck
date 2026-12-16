@@ -132,8 +132,12 @@ public:
     f32 ringY;  // offset 0x20
 };
 
+namespace {
+
 struct ZoneLevel {
     ~ZoneLevel(void);
+    void Build(ZoneLevel* prev, ValueNode* child);
+    void ReadScore(ValueNode* node, int lvl);
 
     s32 n;         // offset 0x0
     Gate* gates;   // offset 0x4
@@ -141,6 +145,8 @@ struct ZoneLevel {
     s32 mult;      // offset 0xC
     s32 score;     // offset 0x10
 };
+
+}  // namespace
 
 struct ZoneLevels {
     ZoneLevels(ValueTable* t);
@@ -1092,52 +1098,52 @@ f32 V2Length(const V2* v);
 /* Helper name unproven */
 
 
-/* Helper names unproven (BuildLevel, ReadScore): the level pointer is each helper's parameter, passed as
-   &levels[lvl], so it is numbered as an inline object instead of a function local (retail r22 / r18). */
-static inline void BuildLevel(ZoneLevel* level_data, ZoneLevel* prev, ValueNode* child) {
+/* Names unproven (Build, ReadScore). Their texts are shared with the rest of the file, so the class stands in the
+   unnamed namespace, like ZoneMaster. */
+inline void ZoneLevel::Build(ZoneLevel* prev, ValueNode* child) {
     if (prev) {
         s32 j;
-        level_data->n = prev->n;
-        level_data->gates = new ("zone[]") Gate[level_data->n];
+        n = prev->n;
+        gates = new ("zone[]") Gate[n];
         ValPoint pt = child->FindChild("Zone")->GetPoint("tan");
         f32 w = V2Length(&pt) * 2.0f * GetDifficultyFloat("zone_gate_scale");
-        for (j = 0; j < level_data->n; j++) {
-            level_data->gates[j] = prev->gates[j];
-            level_data->gates[j].Scale(w);
+        for (j = 0; j < n; j++) {
+            gates[j] = prev->gates[j];
+            gates[j].Scale(w);
         }
     } else {
         s32 j;
         int k;
         f32 w;
         ValueNode* node;
-        level_data->n = CountZoneChildren(child, "Zone");
-        level_data->gates = new ("Zone[]") Gate[level_data->n];
+        n = CountZoneChildren(child, "Zone");
+        gates = new ("Zone[]") Gate[n];
         w = GetDifficultyFloat("zone_gate_scale") * child->FindChild("config")->GetFloat("gate_scale", 1.0f);
         k = 0;
         for (j = 0; child->GetChildAt(j) != 0; j++) {
             node = child->GetChildAt(j);
             if (IsZoneNodeNamed("Zone", node)) {
-                level_data->gates[k].Init(node, w);
+                gates[k].Init(node, w);
                 k++;
             }
         }
     }
     s32 j;
-    for (j = 0; j < level_data->n; j++) {
-        Gate* gate = &level_data->gates[j];
+    for (j = 0; j < n; j++) {
+        Gate* gate = &gates[j];
         if (gate->ring) {
-            int gate_count = level_data->n;
+            int gate_count = n;
             Gate* a = 0;
             int k;
             for (k = 1; k < gate_count; k++) {
-                a = &level_data->gates[(gate_count + (j - k)) % gate_count];
+                a = &gates[(gate_count + (j - k)) % gate_count];
                 if (!a->ring) {
                     break;
                 }
             }
             Gate* b = 0;
             for (k = 1; k < gate_count; k++) {
-                b = &level_data->gates[(j + (gate_count + k)) % gate_count];
+                b = &gates[(j + (gate_count + k)) % gate_count];
                 if (!b->ring) {
                     break;
                 }
@@ -1145,19 +1151,19 @@ static inline void BuildLevel(ZoneLevel* level_data, ZoneLevel* prev, ValueNode*
             ProjectGateOntoLine(gate, a, b);
         }
     }
-    level_data->timeScale = GetDifficultyFloat("zone_time_scale");
-    level_data->mult = 1;
-    level_data->score = 10;
+    timeScale = GetDifficultyFloat("zone_time_scale");
+    mult = 1;
+    score = 10;
 }
-static inline void ReadScore(ZoneLevel* level_data, ValueNode* node, int lvl) {
+inline void ZoneLevel::ReadScore(ValueNode* node, int lvl) {
     if (node) {
-        level_data->mult = node->GetInt("m", lvl + 1);
-        level_data->score = node->GetInt("flag", 10);
+        mult = node->GetInt("m", lvl + 1);
+        score = node->GetInt("flag", 10);
     } else {
-        level_data->mult = lvl + 1;
-        level_data->score = 10;
+        mult = lvl + 1;
+        score = 10;
     }
-    level_data->score = level_data->score * GetDifficultyFloat("score_scale");
+    score = score * GetDifficultyFloat("score_scale");
 }
 ZoneLevels::ZoneLevels(ValueTable* table) {
     int i;
@@ -1171,12 +1177,12 @@ ZoneLevels::ZoneLevels(ValueTable* table) {
         child = table->GetChild(i);
         if (IsZoneNodeNamed("ZoneLevel", child)) {
             char buf[32];
-            BuildLevel(&levels[lvl], lvl > 0 ? levels : 0, child);
+            levels[lvl].Build(lvl > 0 ? levels : 0, child);
             sprintf(buf, "scoring_level%d", lvl + 1);
             if (table->HasChild(buf)) {
-                ReadScore(&levels[lvl], table->FindChild(buf), lvl);
+                levels[lvl].ReadScore(table->FindChild(buf), lvl);
             } else {
-                ReadScore(&levels[lvl], 0, lvl);
+                levels[lvl].ReadScore(0, lvl);
             }
             lvl++;
         }
