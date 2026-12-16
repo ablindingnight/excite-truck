@@ -350,10 +350,10 @@ void UpdateStuntTrail(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
 }
 
 /* Helper name unproven. */
-static inline RVec3 CarEllipsePoint(const EfxCar* car, f32 ang, f32 rx, f32 rz) {
-    Vec x = car->m.rot.x;
-    Vec z = car->m.rot.z;
-    RVec3 pos = car->m.pos;
+static inline RVec3 MtxEllipsePoint(const ValMatrix* m, f32 ang, f32 rx, f32 rz) {
+    ValVec3 x = m->rot.x;
+    ValVec3 z = m->rot.z;
+    RVec3 pos = m->pos;
     TAddS(&pos, &pos, &x, rx * (f32)cos(ang));
     TAddS(&pos, &pos, &z, rz * (f32)sin(ang));
     return pos;
@@ -374,7 +374,7 @@ void UpdateStuntReentry(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
     }
     if (EfxRandomFloat(0.0f, 1.0f) < stunt_part->reentryAmt) {
         f32 ang = EfxRandomFloat(-3.1415927f, 3.1415927f);
-        RVec3 pos = CarEllipsePoint(car, ang, hx, hz);
+        RVec3 pos = MtxEllipsePoint(&car->m, ang, hx, hz);
         TAddS(&pos, &pos, &car->m.rot.y, EfxRandomFloat(0.0f, 2.0f * hy));
         ValVec3 vel = car->vel;
         if (car->turbo_time_left >= 1.5f - __float_epsilon[0]) {
@@ -612,16 +612,6 @@ void FreeUIStuntEmitters(void) {
         delete gStuntEmittersPtr;
         gStuntEmittersPtr = 0;
     }
-}
-
-/* Helper name unproven. */
-static inline RVec3 MtxEllipsePoint(const ValMatrix* m, f32 ang, f32 rx, f32 rz) {
-    ValVec3 x = m->rot.x;
-    ValVec3 z = m->rot.z;
-    RVec3 pos = m->pos;
-    TAddS(&pos, &pos, &x, rx * (f32)cos(ang));
-    TAddS(&pos, &pos, &z, rz * (f32)sin(ang));
-    return pos;
 }
 
 void EmitUIStuntSpin(const ValMatrix* frame, const ValVec3* vel, f32 radius_x, f32 radius_z, f32 half_height) {
