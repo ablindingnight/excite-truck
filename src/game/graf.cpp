@@ -82,7 +82,6 @@ struct GrafFactory {
 };
 
 extern "C" {
-void mrFullscreenAdd(u32 color);
 void SwapAndRelocateMList(void* l, void* base);
 void SortAndInitializeRenderBatches(void* l);
 void ReleaseMList(void* l);

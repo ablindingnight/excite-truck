@@ -75,6 +75,11 @@ s32 GetViewportY(void);
 
 void InitializeRenderer(void);
 
+void ShutdownRenderState(void);
+int UseNarrowScreenMargins(void);
+void mrClearColorAndDepth(u32 color);
+void mrFullscreenAdd(u32 color);
+
 #ifdef __cplusplus
 }
 #endif

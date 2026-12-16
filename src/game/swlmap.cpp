@@ -14,8 +14,6 @@
 extern "C" {
 
 int CreateRenderTargetTexture(int w, int h, int unused, int flags);
-void SetRenderToTexture(int tex, int b);
-void SetRenderViewport(int x, int y, int w, int h);
 void DrawMorphGroups(void);
 
 }  // extern "C"

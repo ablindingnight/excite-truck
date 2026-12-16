@@ -42,7 +42,6 @@ void ResetUiAnime(void);
 
 
 
-int UseNarrowScreenMargins(void);
 }
 
 s32 lbl_8055F024;

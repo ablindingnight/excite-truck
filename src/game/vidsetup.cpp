@@ -34,7 +34,6 @@ void InitializeTextureList(void);
 void CreateJointPool(void);
 void AllocAnimStreamBuffers(void);
 void FreeAnimStreamBuffers(void);
-void ShutdownRenderState(void);
 void DeleteJointPool(void);
 void ReleaseTextureCache(void);
 void fn_802CF5FC(void);

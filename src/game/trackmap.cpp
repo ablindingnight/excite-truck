@@ -53,7 +53,6 @@ int CreateRenderTargetTexture(int w, int h, int unused, int flags);
 CamRec* GetCameraRec(int player);
 void SetUIVertex(Vertex* vertex, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 void SetGxAlphaUpdate(int pass);
-void mrClearColorAndDepth(u32 color);
 }
 
 
