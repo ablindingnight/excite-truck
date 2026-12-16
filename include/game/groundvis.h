@@ -17,13 +17,6 @@ extern "C" {
 
 int HasSwlmap(void);
 
-#ifdef __cplusplus
-}
-#endif
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 void ShutdownGroundVis(void);
 s32 GetWaterLayer(void);
@@ -33,6 +26,7 @@ void SetCurrentGroundSet(UMat* g);
 void BuildGroundForCurrentView(void);
 void BuildVisibleGround(const ValMatrix* cam);
 void DrawGround(void);
+int IsPositionOffRoad(const ValVec3* p);
 #ifdef __cplusplus
 }
 #endif

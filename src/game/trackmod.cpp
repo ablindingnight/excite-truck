@@ -504,7 +504,7 @@ inline void CopyVector3Components(f32* dst, const PlainRVec3& src) {
 
 inline f32 TrackAtan2(f32 y, f32 x) { return atan2(y, x); }
 
-inline void NormalizeVec3(TVec* v) { PSVECNormalize(v, v); }
+inline void NormalizeVec3(ValVec3* v) { PSVECNormalize(v, v); }
 }
 
 // One sprite, showing whichever of the atlas's 32 facings looks at the camera. Name unproven.

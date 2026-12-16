@@ -866,7 +866,6 @@ void UpdatePlayerCarControls(void);
                             
 void fn_801BF1B4(void);
 int GetGroundSurfaceType(const f32* p);
-int IsPositionOffRoad(const RVec3* p);
 }
 
 static inline void TAddS(f32* f, const ValVec3* dir, f32 k) {

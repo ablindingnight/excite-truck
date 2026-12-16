@@ -29,4 +29,13 @@ extern "C" void SetWorldCallback(void (*callback)(void), const char* owner);
 
 extern "C" void ClearWorldCallback(void (*callback)(void));
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+void GetWindVelocity(ValVec3* out);
+void GetWind(ValVec3* dir, f32* strength);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

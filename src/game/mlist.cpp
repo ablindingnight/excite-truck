@@ -133,7 +133,6 @@ void SetScratchOwner(const char* name);
 void ClearScratchOwner(void);
 void CopyFromScratchBuffer(void* buf);
 void CopyToScratchBuffer(void* buf);
-int TestPointVisibility(const ValVec3* center, u8* visible, f32* depth, f32 radius);
 void DrawSurfWithState(MLPrim* p);
 void fn_802DB2A0(void);
 u8* AllocMListDL(s32 n);

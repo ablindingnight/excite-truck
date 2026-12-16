@@ -36,4 +36,12 @@ protected:
     }
 };
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+void NormalizeVec3(ValVec3* v);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

@@ -47,13 +47,11 @@ struct FlareSet {
 
 extern "C" {
 f32 GetSkyParallaxScale(void);
-void TransformWorldToScreen(const RVec3* world_point, RVec3* out);
-int IsScreenPointVisible(const RVec3* screen_point, f32 margin);
 VisTest* AllocateVisibilityTest(void* tex, f32 scale);
 void FreeVisTest(VisTest* obj);
-int UpdateVisTest(VisTest* obj, const ValVec3* p);
+extern "C" int UpdateVisTest(VisTest* t, const ValVec3* p);
 void fn_802D3BB0(void* obj);
-void DrawVisTestQuad(VisTest* obj, f32 radius, const ValVec3* p, const ValVec3* u, const ValVec3* v, u32 color);
+extern "C" void DrawVisTestQuad(VisTest* t, f32 r, const ValVec3* c, const ValVec3* a, const ValVec3* b, u32 color);
 }
 
 static u8 gSunFlareEnabled;

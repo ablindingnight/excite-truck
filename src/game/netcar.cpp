@@ -66,7 +66,7 @@ extern "C" {
 // Kept private until tutorial's TCar view shares CarBody's type.
 // Kept private until tutorial's TCar view shares CarBody's type.
 // Kept private until tutorial's TCar view shares CarBody's type.
-void SetMassListMotion(int car, ValMatrix* m, RVec3* vel, RVec3* avel);
+extern "C" void SetMassListMotion(int car, const ValMatrix* mtx, const ValVec3* vel, const ValVec3* avel);
 void NetCarInit(CarBody* b, s32 i);
 void NetCarDestroy(CarBody* b);
 void Transform__10CollVolumeFv(CarBody* b);

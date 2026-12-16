@@ -44,7 +44,6 @@ void UpdateTextureCache(void);
 void SetTextureSizeScale(int w, f32 f);
 
 void SetRenderTexture(int a);
-void SetGxLightDirection(const ValVec3* dir, f32 scale);
 int BeginShadowAlphaPass(int a);
 void DrawShadowAlphaBuffer(int a);
 void SetupRenderState(void);
@@ -130,7 +129,6 @@ FovState gCameraProjection;
 
 extern "C" {
 void ApplyRenderLightScale(void);
-int IsSphereOnScreen(const VecP* center, f32 radius);
 }
 
 extern "C" {

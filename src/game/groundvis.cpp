@@ -57,7 +57,7 @@ struct GroundStack {
 #include "game/mathutil.h"
 
 extern "C" {
-f32 GetHeightfieldHeight(int a, f32 x, f32 z);
+extern "C" f32 GetHeightfieldHeight(ValVec3* normal, f32 x, f32 z);
 ValMatrix* GetViewCamera(s32 a);
 void DrawStaticObList(void);
 void DrawOneSidedStaticObjects(void);
@@ -217,7 +217,7 @@ inline u32 FanCellSkipsGroundObjects(const FanCell* c) { return (c->bits >> 23) 
 
 inline u32 GetFanCellMaterialIndex(const FanCell* c) { return (c->bits >> 6) & 7; }
 
-inline void GroundCellToWorld(ValVec3* out, int a, s16 x, s16 y) {
+inline void GroundCellToWorld(ValVec3* out, ValVec3* a, s16 x, s16 y) {
     out->x = x * gGroundCellSize;
     out->z = y * gGroundCellSize;
     out->y = GetHeightfieldHeight(a, out->x, out->z);

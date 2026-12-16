@@ -90,4 +90,12 @@ void GetMassListCx(int car, CrossSet** out);
 void GetMassListArrays(MassSet** m, ContactSet** cs, CrossSet** cc, CxEntry** cx, s32* n);
 }
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+void SetMassListMotion(int car, const ValMatrix* mtx, const ValVec3* vel, const ValVec3* avel);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

@@ -100,9 +100,6 @@ extern "C" {
 int ReleaseResourceWithCallback(void* res, void (*cb)(void*, void*), void* user);
 const char* GetResourceName(void* res);
 int ResourceExists(const char* name);
-int TestPointVisibility(const ValVec3* center, u8* visible, f32* depth, f32 radius);
-int TestSphereVisibility(const ValVec3* center, u8* visible, f32 radius);
-const ValVec3* GetLightDirection(void);
 s32 LoadTextureKind(const char* name, s32 kind);
 void DrawSurfWithState(Surf* p);
 struct BoneCmd;

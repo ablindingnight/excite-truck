@@ -1,5 +1,7 @@
 #ifndef GAME_GX_H
 #define GAME_GX_H
+
+struct VisTest;
 // gx.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/drsurf.h"
 #include "game/common.h"
@@ -57,13 +59,6 @@ void FinishGxFrame(void);
 GXRenderModeObj* GetGxRenderMode(void);
 void SetAlphaPassState(int pass);
 void SetGxAlphaUpdate(int on);
-#ifdef __cplusplus
-}
-#endif
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 void SetGxCamera(const ValMatrix* cam);
 void SetGxProjection(f32 n, f32 f, f32 fovy, f32 zoom);
@@ -73,6 +68,10 @@ void StartGxBlink(s32 x, s32 y, s32 w, s32 h);
 void TakeScreenshot(const char* name, int announce);
 void UpdateGxDrawState(void);
 void ApplyGxBlendMode(void);
+void SetGxLightDirection(const ValVec3* dir, f32 scale);
+void DrawVisTestQuad(VisTest* t, f32 r, const ValVec3* c, const ValVec3* a, const ValVec3* b, u32 color);
+ValVec3* GetGxLightDir(void);
+int UpdateVisTest(VisTest* t, const ValVec3* p);
 #ifdef __cplusplus
 }
 #endif

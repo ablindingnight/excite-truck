@@ -359,7 +359,6 @@ void fn_80203FF8(void);
 
 int GetMaxStreamedAnims(void);
 void RegisterAnimObj(AnimObj* anim_obj);
-PVec* GetLightDirection(void);
 void* BuildStaticCollisionTable(SolBuilder* b);
 void PhysTaskSetSolGroup(void*);
 void AddStaticShadow(const char* model, const ValMatrix* f, u32 mask, f32 extend, f32 cutoff);

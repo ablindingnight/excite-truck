@@ -537,7 +537,7 @@ int QuantizeTo16Bits(f32 x, f32 lo, f32 hi);
 int ConvertRangeToByte(f32 x, f32 lo, f32 hi);
 int QuantizeTo4Bits(f32 x, f32 lo, f32 hi);
 int IsPlayerActive(s32 car);
-int IsPositionOffRoad(RVec3* p);
+extern "C" int IsPositionOffRoad(const ValVec3* p);
 
 
 void HybridDriver::v48(void) {

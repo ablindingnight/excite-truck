@@ -75,7 +75,7 @@ extern s32 gPhysicsFrame;
 
 
 extern "C" {
-void DrawDebugSphere(u8* c, f32 r, u32 color);
+extern "C" void DrawDebugSphere(const ValVec3* pos, f32 radius, u32);
 void ScaleAndDrawDebugFrame(const ValMatrix* m, f32 a, f32 b, f32 c, u32 color);
 int ReleaseResourceWithCallback(void* a, void (*fn)(void*, void*), void* b);
 int CollideSphereWithPoint(CollShape* shape, const RVec3* sphere_center, const RVec3* contact_point, int surface, CollShape* other_shape, f32 sphere_radius);
@@ -1930,7 +1930,7 @@ void SphereShape::GetBounds(RVec3* lo, RVec3* hi) const {
 void SphereShape::DrawDebug(void) {
     f32 r = this->radius;
     r = MaxF(r, 0.2f);
-    DrawDebugSphere((u8*)&this->world_center.x, r, kRed);
+    DrawDebugSphere(&this->world_center, r, kRed);
 }
 
 // Collides this flat sphere against volume `o` by its type tag.
@@ -2951,7 +2951,7 @@ f32 SphereGroup::Radius(void) {
     return this->radius; }
 
 void RagdollShape::DrawDebug(void) {
-    DrawDebugSphere((u8*)&this->frame->pos, this->radius, kRed); }
+    DrawDebugSphere(&this->frame->pos, this->radius, kRed); }
 
 RingVol::RingVol(u32 a, u32 swap) : CollShape(a, swap) {
     if (swap) {
@@ -3023,7 +3023,7 @@ void RingVol::GetBounds(RVec3* lo, RVec3* hi) const {
 }
 
 void RingVol::DrawDebug(void) {
-    DrawDebugSphere((u8*)&this->frame->pos, this->inner + this->ring, kRed); }
+    DrawDebugSphere(&this->frame->pos, this->inner + this->ring, kRed); }
 
 PolyShape::PolyShape(const ValMatrix* a, const PolyPlane* planes, s32 n, const RVec3* lo, const RVec3* hi, f32 f1, f32 f2) : CollShape(a, (CollVolume*)0, 'POLY', f1, f2) {
     this->num_curves = 0;

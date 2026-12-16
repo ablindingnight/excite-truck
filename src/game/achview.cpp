@@ -597,7 +597,7 @@ extern f32 gTrophyAngle;     // trophy spin angle
 extern ValVec3 gTrophyViewDir;  // smoothed view direction
 
 extern "C" {
-void NormalizeVec3(ValVec3* v);
+extern "C" void NormalizeVec3(ValVec3* v);
 void CalculateVectorCrossProduct(ValVec3* out, const ValVec3* a, const ValVec3* b);
 inline void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
 inline f32 TrophyDotProduct(const ValVec3* a, const ValVec3* b);
@@ -692,7 +692,6 @@ extern "C" {
 inline const Mat3* fn_8025B134(const Mat3* m);
 inline void CopyTrophyRotation(Mat3* d, const Mat3* s);
 inline f32 GetRangeMidpoint(f32* r);
-ValVec3* GetLightDirection(void);
 
 
 }  // extern "C"

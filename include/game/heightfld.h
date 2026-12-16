@@ -9,8 +9,8 @@ extern "C" {
 
 int ProjectToGround(s16* flags, const ValVec3* in, ValVec3* out, ValVec3* normal, s32* material);
 
-f32 GetHeightfieldHeight(ValVec3* normal, f32 x, f32 z);
 
+f32 GetHeightfieldHeight(ValVec3* normal, f32 x, f32 z);
 #ifdef __cplusplus
 }
 #endif

@@ -79,7 +79,6 @@ void RegisterShadowCaster(AnimObj* caster);
 void* GetPhysMessagePhobs(void);
 s32 mrCreateBoneVectorCommand(int a, void* p, s32 n);
 s32 mrCreateBoneVectorWordCommand(int a, void* p, s32 n, int b, BoneArg* c, int d);
-const Vec* GetLightDirection(void);
 void MarkBoneMgrDirty(void);
 }
 

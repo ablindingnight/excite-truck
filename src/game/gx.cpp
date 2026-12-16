@@ -677,7 +677,6 @@ int HasCurrentFrameBuffer(void) { return gExternalFrameBuffer.cur != 0; }
 
 
 
-void SetGxLightDirection(const V3* dir, f32 scale);
 
 void InitializeGraphicsContext(void) {
     EnableGpHangMetrics();

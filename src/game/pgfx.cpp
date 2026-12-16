@@ -38,11 +38,8 @@ struct PGfxAxisEvent {
 };
 
 extern "C" {
-void DrawDebugArrow(const ValVec3* p, const ValVec3* q, f32 size, s32 color);
-void DrawDebugBox(const ValVec3* p, const ValVec3* q, f32 size, s32 color, s32 extra);
-void DrawCameraFacingTriangle(const ValVec3* p, f32 size, s32 color);
-void TransformWorldToScreen(const ValVec3* world_point, ValVec3* out);
-int IsScreenPointVisible(ValVec3* screen_point, f32 margin);
+extern "C" void TransformWorldToScreen(const ValVec3* world_point, ValVec3* out);
+extern "C" int IsScreenPointVisible(const ValVec3* screen_point, f32 margin);
 void DrawTextWithBackground(int x, int y, const char* text);
 
 int pgfx_handler(const void* event_data) {

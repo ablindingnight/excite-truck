@@ -38,7 +38,6 @@
 
 extern "C" {
 s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
-RVec3* GetLightDirection(void);
 void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));  // qsort
 struct XSeg* FindNextIdealLineExtType2(void* line, struct XSeg* prev);
 s32 GetRoadOpacityTexture(void);

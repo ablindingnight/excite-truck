@@ -92,4 +92,17 @@ void SetRenderLightDirection(const ValVec3* dir);
 // Current camera origin, shared by gate and vehicle-marker rendering.
 static inline ValVec3* WatcherPos(void) { return &GetCameraMatrix()->pos; }
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+RVec3* GetLightDirection(void);
+void TransformWorldToScreen(const ValVec3* world_point, ValVec3* out);
+int IsScreenPointVisible(const ValVec3* screen_point, f32 margin);
+int IsSphereOnScreen(const ValVec3* center, f32 radius);
+int TestPointVisibility(const ValVec3* center, u8* visible, f32* depth, f32 radius);
+int TestSphereVisibility(const ValVec3* center, u8* visible, f32 radius);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

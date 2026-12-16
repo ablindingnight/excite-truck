@@ -38,7 +38,6 @@ struct EnvTex {
 
 extern "C" {
 void ForEachNearbyTree(const ValVec3* pos, void (*cb)(s32, ValVec3*, u32, int, f32, f32));
-ValVec3* GetLightDirection(void);
 void SetTextureName(s32 tex, const char* name);
 
 

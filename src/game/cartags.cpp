@@ -31,8 +31,8 @@ struct TagSlot {
 };
 
 extern "C" {
-void TransformWorldToScreen(const ValVec3* p, ValVec3* out);
-int IsScreenPointVisible(ValVec3* p, f32 margin);
+extern "C" void TransformWorldToScreen(const ValVec3* world_point, ValVec3* out);
+extern "C" int IsScreenPointVisible(const ValVec3* screen_point, f32 margin);
 const char* FormatIntegerWithSuffix(int place, char* buf);
 TagReg* FindCarRegEntry(s32 id);
 int IsRegUserActive(TagReg* r);
