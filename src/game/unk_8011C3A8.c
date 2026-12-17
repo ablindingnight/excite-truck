@@ -1231,7 +1231,7 @@ u32 *ExpandPlane(void *dstIn, void *prevIn, u32 width, u32 height, s32 pitch, u3
     u8 *prev;
     u32 idx;
     u32 skipCount;
-    void (*readColors)(void *b, void *bits, void *trees);
+    void (*readColors)(Bundle8011 *b, BitReader8011 *bits, BinkColorTrees8011 *trees);
     s32 rowSkip;
     s32 i;
 
@@ -1246,9 +1246,9 @@ u32 *ExpandPlane(void *dstIn, void *prevIn, u32 width, u32 height, s32 pitch, u3
     bits.count = 0;
     bits.value = 0;
     if (flags & 0x8000) {
-        readColors = (void (*)(void *, void *, void *))CheckReadHuff8Bundle;
+        readColors = CheckReadHuff8Bundle;
     } else {
-        readColors = (void (*)(void *, void *, void *))NewCheckReadHuff8Bundle;
+        readColors = NewCheckReadHuff8Bundle;
     }
     OpenReadBundle(bufs[0], &types, 0x200, width, 4, 1, 0);
     OpenReadBundle(bufs[1], &subTypes, 0x200, width >> 1, 4, 1, 0);
