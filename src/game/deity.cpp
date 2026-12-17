@@ -32,6 +32,7 @@
 #include "game/mathutil.h"
 #include "game/groundvis.h"
 #include "game/rvec.h"
+#include "game/rigid.h"
 #include "game/units.h"
 #include "game/startgrid.h"
 #include "game/cartypes.h"
@@ -98,7 +99,6 @@ void SetCarLink(DCar* car, int mode);
   // physics.cpp: the race seed
 DAI* CreateSubTaskManager(int a);
 
-int IsMovingBackward(IdealFollower* f, void* p, f32 k);
 void OnDeityCarUpdate(int , f32 );
 }  // extern "C"
 extern "C" {
@@ -445,7 +445,7 @@ void SetFlagBit(u32* flags, u32 bit, int on) {
 }
 
 void UpdateStuckTimer(DeityCar* c) {
-    if (IsMovingBackward(c->follower, (u8*)c->car + 0x118, 16.0f / 3.6f)) {
+    if (IsMovingBackward(c->follower, &((RigidBody*)c->car)->vel, 16.0f / 3.6f)) {
         c->stuck++;
     } else {
         c->stuck = 0;
@@ -557,7 +557,7 @@ void ResetDeityLineFollowers(DeityCar* c, int reset, IdealPoint* start) {
 
 void AttachDeityCarToLines(DeityCar* c) {
     DCar* car = c->car;
-    GetRacingLines()->Snap(car->car_index, (const f32*)((u8*)car + 0x60));
+    GetRacingLines()->Snap(car->car_index, &((CollVolume*)car)->mtx.pos.x);
     DCar* k = c->car;
     f32 q[3];
     f32 a = k->ahead;

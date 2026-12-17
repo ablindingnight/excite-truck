@@ -105,6 +105,7 @@ extern "C" IdealFollower* GetUtilCenterline(void);
 extern "C" {
 #endif
 
+int IsMovingBackward(LineFollower* follower, ValVec3* velocity, f32 threshold);
 f32 GetCenterLineLength(void);
 ILPos LocateOnRacingLine(LineFollower* follower, V2* position);
 ILPos DecodePackedLinePosition(const LineFollower* follower, u32 packed_position);
