@@ -1103,8 +1103,8 @@ const u32 bink_smasks0[4] = {
 
 void ReadBPLossless(s16 *block, BitReader8011 *bits);
 void ReadBPLossyWithMotion(u8 *dst, s32 dstStride, BitReader8011 *bits, u32 limit, u8 *src, s32 srcStride);
-void IntraIdct8x8(void *dest, void *stride, void *block, s32 quant_index);
-void IntraIdct8x8d(void *dest, void *stride, void *block, s32 quant_index);
+void IntraIdct8x8(void *dest, s32 stride, void *block, s32 quant_index);
+void IntraIdct8x8d(void *dest, s32 stride, void *block, s32 quant_index);
 void FastmIDCT8x8WithMotion(u8 *dst, s32 stride, s16 *block, s32 q, u8 *src, s32 srcStride);
 
 // Reads `width` bits from reader *br into v.
@@ -1361,7 +1361,7 @@ u32 *ExpandPlane(void *dstIn, void *prevIn, u32 width, u32 height, s32 pitch, u3
                         intraDC.cur += 2;
                         ReadBPLossless(block, &bits);
                         BINK_BR_GETBITS(&bits, quant, 4);
-                        IntraIdct8x8d(dst, (void *)pitch, block, quant);
+                        IntraIdct8x8d(dst, pitch, block, quant);
                         break;
                     }
                     case 6: {
@@ -1557,7 +1557,7 @@ u32 *ExpandPlane(void *dstIn, void *prevIn, u32 width, u32 height, s32 pitch, u3
                 intraDC.cur += 2;
                 ReadBPLossless(block, &bits);
                 BINK_BR_GETBITS(&bits, quant, 4);
-                IntraIdct8x8(dst, (void *)pitch, block, quant);
+                IntraIdct8x8(dst, pitch, block, quant);
                 break;
             }
             case 6: {  // fill with one color
@@ -4088,12 +4088,12 @@ void fastidct8x8d(u8 *dst, s32 stride, s16 *block, s32 *quant) {
     }
 }
 
-void IntraIdct8x8(void *dest, void *stride, void *block, s32 quant_index) {
-    fastidct8x8(dest, (s32)stride, block, (s32 *)((u8 *)&gBinkIntraQuant + (quant_index << 8)));
+void IntraIdct8x8(void *dest, s32 stride, void *block, s32 quant_index) {
+    fastidct8x8(dest, stride, block, (s32 *)((u8 *)&gBinkIntraQuant + (quant_index << 8)));
 }
 
-void IntraIdct8x8d(void *dest, void *stride, void *block, s32 quant_index) {
-    fastidct8x8d(dest, (s32)stride, block, (s32 *)((u8 *)&gBinkIntraQuant + (quant_index << 8)));
+void IntraIdct8x8d(void *dest, s32 stride, void *block, s32 quant_index) {
+    fastidct8x8d(dest, stride, block, (s32 *)((u8 *)&gBinkIntraQuant + (quant_index << 8)));
 }
 
 extern const s32 gBinkInterQuant[];
