@@ -114,11 +114,7 @@ public:
     virtual ValMatrix GetMatrix(const char* key) {
         ValMatrix m;
         if (DecodeBase64String(&m, sizeof(m), GetValue(key))) {
-            int i;
-            u32* w = (u32*)&m;
-            for (i = 0; i < 12; i++) {
-                SwapWord(&w[i]);
-            }
+            SwapWords(&m, sizeof(ValMatrix) / sizeof(u32));
         } else {
             m.rot.x = GetVec3("basis_x");
             m.rot.y = GetVec3("basis_y");

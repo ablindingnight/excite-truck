@@ -1753,10 +1753,7 @@ CollShape::CollShape(u32 a, u32 swap) {
 SphereShape::SphereShape(u32 a, u32 swap) : CollShape(a, swap) {
     if (swap) {
         SwapWord(&this->radius);
-        f32* w = (f32*)&this->center;
-        for (int i = 0; i < 3; i++) {
-            SwapWord(&w[i]);
-        }
+        SwapWords(&this->center, 3);
         if (this->surface == 0x3EB) {
             this->radius += 3.35f;
         }
@@ -3294,10 +3291,7 @@ StaticCollObject::StaticCollObject(bool swap, u8* vol) {
     if (swap) {
         SwapWord(&this->event_id);
         SwapWord(&this->id);
-        f32* w = &this->pose.rot.x.x;
-        for (int i = 0; i < 12; i++) {
-            SwapWord(&w[i]);
-        }
+        SwapWords(&this->pose, sizeof(ValMatrix) / sizeof(u32));
     }
     node = 0;
     s32 tag = ((CollShape*)vol)->type;

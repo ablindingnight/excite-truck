@@ -415,11 +415,7 @@ int ReadValueForKey(ValueNode* node, const char* key, void* out, int size) {
 
 void ReadOFrameTransform(ValMatrix* object_frame, ValueNode* node, const char* key) {
     if (ReadValueForKey(node, key, object_frame, sizeof(ValMatrix))) {
-        int i;
-        u32* w = (u32*)object_frame;
-        for (i = 0; i < 12; i++) {
-            SwapWord(&w[i]);
-        }
+        SwapWords(object_frame, sizeof(ValMatrix) / sizeof(u32));
     } else {
         object_frame->rot.x.Set(node->GetVec3("basis_x"));
         object_frame->rot.y.Set(node->GetVec3("basis_y"));

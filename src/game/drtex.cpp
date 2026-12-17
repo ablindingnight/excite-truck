@@ -319,10 +319,7 @@ void SwizzlePal4Texture(GXTexDesc* d, const char*) {
         *pixel_byte = indices >> 4 | indices << 4;
         pixel_byte++;
     }
-    u32* pal = img->pal;
-    for (i = 0; i < 16; i++) {
-        SwapWord(&pal[i]);
-    }
+    SwapWords(img->pal, 16);
     int row = w / 2;
     SetMemAlignment(0x20);
     u8* tmp = new ("tmp_tx8") u8[row * h];
@@ -342,10 +339,7 @@ void SwizzlePal8Texture(GXTexDesc* d, const char*) {
     int w = d->w;
     int h = d->h;
     u8* tex = img->tex;
-    u32* pal = img->pal;
-    for (int i = 0; i < 256; i++) {
-        SwapWord(&pal[i]);
-    }
+    SwapWords(img->pal, 256);
     SetMemAlignment(0x20);
     u8* tmp = new ("pal8_tmp") u8[w * h];
     memcpy(tmp, tex, w * h);

@@ -769,9 +769,7 @@ gxStamp* LoadStampWithVersionCheck(const char* name) {
                 SwapWord(&st->rows[i]);
                 st->rows[i] += (u32)st->runs;
             }
-            for (int i = 0; i < 256; i++) {
-                SwapWord(&st->pal8888[i]);
-            }
+            SwapWords(st->pal8888, 256);
         }
         return st;
     }

@@ -186,9 +186,7 @@ void SwfAnim::LoadFile(const char* name) {
             Sw2Item* it = &f->items[j];
             SwapHalf(&it->shape);
             SwapHalf(&it->cxform);
-            for (int k = 0; k < 6; k++) {
-                SwapWord(&it->m[k]);
-            }
+            SwapWords(it->m, 6);
         }
     }
 }

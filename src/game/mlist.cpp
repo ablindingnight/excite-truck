@@ -495,13 +495,8 @@ void SwapAndRelocateMList(MList* list, u32 base) {
     list->c.SwapEndian();
     list->d.SwapEndian();
     list->e.SwapEndian();
-    u32* w = (u32*)list->ranges;
-    for (int i = 0; i < 20; i++) {
-        SwapWord(&w[i]);
-    }
-    for (int word = 0; word < 3; word++) {
-        SwapWord((u8*)&list->numObjs + word * 4);
-    }
+    SwapWords(list->ranges, sizeof(list->ranges) / sizeof(u32));
+    SwapWords(&list->numObjs, 3);
     Relocate(list->a.p, base);
     Relocate(list->b.p, base);
     Relocate(list->c.p, base);

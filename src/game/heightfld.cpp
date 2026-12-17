@@ -301,10 +301,7 @@ int QueryGroundAtWorldPos(f32* out, s32* mat, s16* unused, ValVec3* normal, f32 
 
 // The 32x32 height swaps are plain loops.
 void FixupGround(GroundHeader* g) {
-    u32* w = (u32*)g;
-    for (int k = 0; k < sizeof(GroundHeader) / sizeof(u32); k++) {
-        SwapWord(&w[k]);
-    }
+    SwapWords(g, sizeof(GroundHeader) / sizeof(u32));
     g->tiles = (GTile*)((u8*)g + (u32)g->tiles);
     g->layers = (GLayer*)((u8*)g + (u32)g->layers);
     g->items = (GItem*)((u8*)g + (u32)g->items);
@@ -328,9 +325,7 @@ void FixupGround(GroundHeader* g) {
         }
         SwapWord(&t->x);
         SwapWord(&t->z);
-        for (int r = 0; r < sizeof(t->rows) / sizeof(t->rows[0]); r++) {
-            SwapWord(&t->rows[r]);
-        }
+        SwapWords(t->rows, sizeof(t->rows) / sizeof(t->rows[0]));
         SwapWord(&t->layer);
         if (i == 0) {
             gGroundTileOriginX = minX = maxX = t->x;
@@ -365,10 +360,7 @@ void FixupGround(GroundHeader* g) {
         SwapWord(&l->next);
     }
     for (i = 0; i < g->numItems; i++) {
-        GItem* it = &g->items[i];
-        for (int k = 0; k < sizeof(it->w) / sizeof(it->w[0]); k++) {
-            SwapWord(&it->w[k]);
-        }
+        SwapWords(&g->items[i], sizeof(GItem) / sizeof(u32));
     }
 }
 

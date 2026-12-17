@@ -227,14 +227,6 @@ int RaycastPMesh(PMesh* mesh, const PVec3* org, const PVec3* dir, f32* t, PVec3*
 }
 
 
-/* Helper name unproven: byte-swaps a run of 32-bit fields in place. */
-static inline void SwapWords(void* p, int count) {
-    u32* w = (u32*)p;
-    for (int j = 0; j < count; j++) {
-        SwapWord(&w[j]);
-    }
-}
-
 void SwapPMesh(PMesh* mesh) {
     int i;
     SwapWords(mesh, sizeof(PMesh) / sizeof(u32));

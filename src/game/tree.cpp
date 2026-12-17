@@ -519,10 +519,7 @@ void FixTreeArray(TFileArray<TreeRec>* a, u8* base) {
     SwapWord(&a->data);
     a->data = Rebase(a->data, base);
     for (u32 i = 0; i < a->n; i++) {
-        f32* m = (f32*)&a->data[i].mtx;
-        for (int k = 0; k < sizeof(a->data[i].mtx) / sizeof(f32); k++) {
-            SwapWord(&m[k]);
-        }
+        SwapWords(&a->data[i].mtx, sizeof(a->data[i].mtx) / sizeof(u32));
     }
 }
 

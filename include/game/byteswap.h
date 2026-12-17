@@ -40,6 +40,14 @@ static inline void SwapWordLocal(void* p) {
     ReverseWordBytes(b);
 }
 
+// Reverses `count` words. Helper name unproven.
+static inline void SwapWords(void* p, int count) {
+    u32* w = (u32*)p;
+    for (int j = 0; j < count; j++) {
+        SwapWord(&w[j]);
+    }
+}
+
 // N bytes.
 static inline void SwapBytesN(unsigned char* p, int n) {
     int i;
@@ -64,6 +72,7 @@ static inline void SwapBytes16(unsigned char* p) {
 static inline void SwapWord(void*) {}
 static inline void SwapWordLocal(void*) {}
 static inline void SwapHalf(void*) {}
+static inline void SwapWords(void*, int) {}
 static inline void SwapBytesN(unsigned char*, int) {}
 static inline void SwapBytes16(unsigned char*) {}
 

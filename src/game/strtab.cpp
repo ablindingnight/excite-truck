@@ -32,9 +32,7 @@ StringTable* LoadStringTable(const char* name) {
     if (swap) {
         SwapWord(&t->count);
         SwapWord(&t->unk4);
-        for (int i = 0; i < 16; i++) {
-            SwapWord(&t->column[i]);
-        }
+        SwapWords(t->column, 16);
         SwapWord(&t->stride);
     }
     return t;

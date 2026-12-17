@@ -123,9 +123,7 @@ void SwapIdealLineRes(IdealLineRes* res) {
     IdealPoint* p;
     SwapWord(&res->hdr.resSize);
     SwapWord(&res->hdr.segSize);
-    for (int j = 0; j < 3; j++) {
-        SwapWord(&res->len[j]);
-    }
+    SwapWords(res->len, 3);
     SwapWord(&res->len[3]);
     SwapWord(&res->total);
     SwapWord(&res->nrelocs);

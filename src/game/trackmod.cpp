@@ -585,10 +585,7 @@ public:
         }
     }
     virtual void Swap(TObj* track_obj) {
-        u8* p = (u8*)&track_obj->d2C;
-        for (int i = 0; i < 2; i++) {
-            SwapWord(p + i * 4);
-        }
+        SwapWords(&track_obj->d2C, 2);
     }
     virtual void Init(TObj* o) {}
     virtual void Draw(TObj* list) {
@@ -644,10 +641,7 @@ class FlareSourceTMH : public TrackMod {
 public:
     virtual ~FlareSourceTMH(void);
     virtual void Swap(TObj* track_obj) {
-        u8* p = (u8*)&track_obj->d2C;
-        for (int i = 0; i < 5; i++) {
-            SwapWord(p + i * 4);
-        }
+        SwapWords(&track_obj->d2C, 5);
     }
     virtual void Init(TObj* o) { GamePanic("trackmod: local flare sources not support"); }
     virtual void Draw(TObj* list) {}
@@ -866,10 +860,7 @@ void MultiFacingTMH::Draw(TObj* list) {
 SkyTMH::~SkyTMH(void) { obj = 0; }
 
 void SkyTMH::Swap(TObj* track_obj) {
-    u32* words = (u32*)&track_obj->d2C;
-    for (int i = 0; i < 128; i++) {
-        SwapWord(&words[i]);
-    }
+    SwapWords(&track_obj->d2C, 128);
 }
 
 void SkyTMH::Init(TObj* track_obj) { obj = track_obj; }
