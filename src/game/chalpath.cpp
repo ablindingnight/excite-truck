@@ -239,10 +239,10 @@ struct PathScreenBuf {
         }
         gChallengeUnlockSoundPlayed = 0;
         for (int i = 0; i < numEvents; i++) {
-            delete events.data[i];
+            delete events[i];
         }
         for (int i = 0; i < numLevels; i++) {
-            delete levels.data[i];
+            delete levels[i];
         }
     }
     // Whether every event of the path is complete.

@@ -110,8 +110,8 @@ void SelectSkyTextureByElevation(ValVec3 dir) {
     EnvTex* texture_entry = gEnvTextures.data + 1;
     for (int i = 1; i < gEnvTextures.count; texture_entry++, i++) {
         if (texture_entry->idx > elev) {
-            EnvTex* to_texture = &gEnvTextures.data[i];
-            EnvTex* from_texture = &gEnvTextures.data[i - 1];
+            EnvTex* to_texture = &gEnvTextures[i];
+            EnvTex* from_texture = &gEnvTextures[i - 1];
             f32 t = LerpRange(from_texture->idx, to_texture->idx, 0.0f, 1.0f, elev);
             GXTex* tb = GetGxTexture(to_texture->tex);
             GXTex* ta = GetGxTexture(from_texture->tex);
@@ -122,7 +122,7 @@ void SelectSkyTextureByElevation(ValVec3 dir) {
     }
     if (!result) {
         int last = gEnvTextures.count - 1;
-        result = GetGxTexture(gEnvTextures.data[last].tex);
+        result = GetGxTexture(gEnvTextures[last].tex);
     }
     SetBoundEnvMapTex(result);
 }
@@ -391,7 +391,7 @@ void FreeEnvMaps(void) {
     SetGxAmbientMap(0);
     SetBoundEnvMapTex(0);
     for (int i = 0; i < gEnvTextures.count; i++) {
-        ForgetEnvMapTexture(&gEnvTextures.data[i].tex);
+        ForgetEnvMapTexture(&gEnvTextures[i].tex);
     }
     gEnvTextures.count = 0;
 }

@@ -20,13 +20,13 @@ void RemoveCarListener(IHitListener* l) { gCarListeners.Remove(l); }
 
 void NotifyListenersObjectAdded(SurfBody* a) {
     for (int i = 0; i < gCarListeners.count; i++) {
-        gCarListeners.data[i]->Added(a);
+        gCarListeners[i]->Added(a);
     }
 }
 
 void NotifyListenersObjectRemoved(SurfBody* a) {
     for (int i = 0; i < gCarListeners.count; i++) {
-        gCarListeners.data[i]->Removed(a);
+        gCarListeners[i]->Removed(a);
     }
 }
 
@@ -35,7 +35,7 @@ void ProcessCarEvent(SurfBody* a, const RVec3* unused, CollVolume* body, const R
         CarBody* car = (CarBody*)body;
         s32 id = car->index;
         for (int i = 0; i < gCarListeners.count; i++) {
-            gCarListeners.data[i]->Hit(a, id, b);
+            gCarListeners[i]->Hit(a, id, b);
         }
     }
 }
@@ -46,25 +46,25 @@ void RemoveRaceListener(IPickupListener* l) { gRaceListeners.Remove(l); }
 
 void NotifyAllListeners(Body* a) {
     for (int i = 0; i < gRaceListeners.count; i++) {
-        gRaceListeners.data[i]->Added(a);
+        gRaceListeners[i]->Added(a);
     }
 }
 
 void NotifyObstacleRemoved(Body* a) {
     for (int i = 0; i < gRaceListeners.count; i++) {
-        gRaceListeners.data[i]->Removed(a);
+        gRaceListeners[i]->Removed(a);
     }
 }
 
 void NotifyObstacleHitByCar(Body* a, int b) {
     for (int i = 0; i < gRaceListeners.count; i++) {
-        gRaceListeners.data[i]->Hit(a, b);
+        gRaceListeners[i]->Hit(a, b);
     }
 }
 
 void NotifyObstacleImpulse(Body* a, const RVec3* b) {
     for (int i = 0; i < gRaceListeners.count; i++) {
-        gRaceListeners.data[i]->Impulse(a, b);
+        gRaceListeners[i]->Impulse(a, b);
     }
 }
 

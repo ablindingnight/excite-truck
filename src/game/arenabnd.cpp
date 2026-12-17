@@ -37,7 +37,7 @@ struct BoundSet {
     ~BoundSet(void) {
         int i;
         for (i = 0; i < bounds.count; i++) {
-            MemFreeType1(bounds.data[i]);
+            MemFreeType1(bounds[i]);
         }
         bounds.Clear();
         if (table) {
@@ -186,7 +186,7 @@ void DeleteBoundSet(BoundSet* s) { delete s; }
 inline int BoundSet::Contains(f32 x, f32 y) {
     int i;
     for (i = 0; i < bounds.count; i++) {
-        if (IsPointInBound(bounds.data[i], x, y)) {
+        if (IsPointInBound(bounds[i], x, y)) {
             return 1;
         }
     }

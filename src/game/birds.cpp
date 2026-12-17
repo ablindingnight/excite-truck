@@ -144,7 +144,7 @@ void LoadBirdFlocks(void) {
 
 inline Flock::~Flock(void) {
     for (int j = 0; j < models.count; j++) {
-        mrModelUnload(models.data[j]);
+        mrModelUnload(models[j]);
     }
     models.Clear();
     birds.Clear();
@@ -152,7 +152,7 @@ inline Flock::~Flock(void) {
 
 void FreeFlocks(void) {
     for (int i = 0; i < gBirdFlocks.count; i++) {
-        delete gBirdFlocks.data[i];
+        delete gBirdFlocks[i];
     }
     gBirdFlocks.Clear();
 }
@@ -190,7 +190,7 @@ inline void Flock::Init(void) {
     desc.speedMin = birdSpeedMin;
     f32 r = birdRad / 4.0f;
     for (int j = 0; j < birds.count; j++) {
-        bird = &birds.data[j];
+        bird = &birds[j];
         RVec3 off(EfxRandomFloat(-r, r), EfxRandomFloat(-r, r), EfxRandomFloat(-r, r));
         AddPosition(&pos, lead.pos, off);
         InitBoid(bird, &desc, pos);
@@ -201,7 +201,7 @@ extern "C" {
 
 void InitBirdFlocks(void) {
     for (int i = 0; i < gBirdFlocks.count; i++) {
-        gBirdFlocks.data[i]->Init();
+        gBirdFlocks[i]->Init();
     }
 }
 
@@ -281,7 +281,7 @@ void UpdateFlocks(void) {
     }
     gBirdLastTime = now;
     for (int i = 0; i < gBirdFlocks.count; i++) {
-        gBirdFlocks.data[i]->Update();
+        gBirdFlocks[i]->Update();
     }
 }
 
@@ -289,7 +289,7 @@ void UpdateFlocks(void) {
 inline void Flock::Draw(void) {
     Boid* bird;
     for (int j = 0; j < birds.count; j++) {
-        bird = &birds.data[j];
+        bird = &birds[j];
         ValMatrix frame;
         frame.pos.x = bird->pos.x;
         frame.pos.y = bird->pos.y;
@@ -307,14 +307,14 @@ inline void Flock::Draw(void) {
         frame.rot.y.y = 1.0f;
         frame.rot.y.z = 0.0f;
         PSVECCrossProduct(&frame.rot.y, &frame.rot.z, &frame.rot.x);
-        DrawWholeModel(models.data[j % models.count], &frame);
+        DrawWholeModel(models[j % models.count], &frame);
     }
 }
 
 extern "C" {
 void DrawBirds(void) {
     for (int i = 0; i < gBirdFlocks.count; i++) {
-        gBirdFlocks.data[i]->Draw();
+        gBirdFlocks[i]->Draw();
     }
 }
 

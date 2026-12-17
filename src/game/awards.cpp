@@ -674,8 +674,8 @@ inline void SetGameSoundVolume(GameSound* sound, f32 volume) {
 inline void StatsModule::Reset(void) {
     if (!paused) {
         for (int i = 0; i < handlers.count; i++) {
-            if (handlers.data[i]) {
-                handlers.data[i]->stat->Revert();
+            if (handlers[i]) {
+                handlers[i]->stat->Revert();
             }
         }
         q.head = 0;
@@ -742,8 +742,8 @@ void ResumeStatsModule(void) { gStatsModule->paused = 0; }
 
 static inline void CommitAndRecordScore(StatsModule* m) {
     for (int i = 0; i < m->handlers.count; i++) {
-        if (m->handlers.data[i]) {
-            m->handlers.data[i]->stat->Commit();
+        if (m->handlers[i]) {
+            m->handlers[i]->stat->Commit();
         }
     }
     if (!IsMultiplayer() && m->score != 0) {
@@ -776,7 +776,7 @@ inline StatsModule::~StatsModule(void) {
     SafeDelete<ILayout>(layout);
     SafeDelete<ILayout>(recLayout);
     for (int i = 0; i < handlers.count; i++) {
-        delete handlers.data[i];
+        delete handlers[i];
     }
     handlers.Clear();
 }
@@ -788,7 +788,7 @@ void FreeStatsModule(void) {
 
 static inline int FindHandlerIndex(StatsModule* m, StatType type) {
     for (int i = 0; i < m->handlers.count; i++) {
-        if (IsStatHandlerOfType(m->handlers.data[i], type)) {
+        if (IsStatHandlerOfType(m->handlers[i], type)) {
             return i;
         }
     }
@@ -861,7 +861,7 @@ void PushAwardIntStat(StatType type, int car, long v) {
     if (CarOff(m, car)) {
         return;
     }
-    StatHandler* handler = m->handlers.data[FindHandler(m, type)];
+    StatHandler* handler = m->handlers[FindHandler(m, type)];
     if (handler && handler->PushInt(v)) {
         ShowPopup(m, handler);
     }
@@ -887,7 +887,7 @@ void PushStatReal(StatType type, int car, f32 v) {
     if (CarOff(m, car)) {
         return;
     }
-    StatHandler* handler = m->handlers.data[FindHandler(m, type)];
+    StatHandler* handler = m->handlers[FindHandler(m, type)];
     if (handler && handler->PushReal(v)) {
         ShowPopup(m, handler);
     }
@@ -989,7 +989,7 @@ void GetAwardScoreAndGrade(s32* score, s32* grade) {
 static inline void PushRaceTime(StatsModule* m, f32 t) {
     if (m->time < 0.0f) {
         StatType type = kStatRaceTime;
-        m->handlers.data[FindHandler(m, type)]->PushReal(t);
+        m->handlers[FindHandler(m, type)]->PushReal(t);
         m->time = t;
         m->hasTime = 1;
         UpdateRank(m);

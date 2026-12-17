@@ -258,7 +258,7 @@ ActionSequence::~ActionSequence(void) {
         int i = events.count;
         state = 0;
         while (i-- > 0) {
-            ActionSequenceEvent* event = events.data[i];
+            ActionSequenceEvent* event = events[i];
             events.RemoveAt(i);
             delete event;
         }
@@ -295,19 +295,19 @@ int ActionSequence::Load(ValueNode* node) {
 
 void ActionSequence::Unload(void) {
     for (int i = 0; i < events.count; i++) {
-        events.data[i]->Unload();
+        events[i]->Unload();
     }
 }
 
 void ActionSequence::Reset(void) {
     for (int i = 0; i < events.count; i++) {
-        events.data[i]->Reset();
+        events[i]->Reset();
     }
 }
 
 int ActionSequence::Handles(const int* ids, int n) {
     for (int i = 0; i < events.count; i++) {
-        if (events.data[i]->Handles(ids, n)) {
+        if (events[i]->Handles(ids, n)) {
             return 1;
         }
     }
@@ -322,7 +322,7 @@ void ActionSequence::Update(void) {
     if (state == 2) {
         int busy = 0;
         for (int i = 0; i < events.count; i++) {
-            ActionSequenceEvent* event = events.data[i];
+            ActionSequenceEvent* event = events[i];
             if (event->State() == 2) {
                 busy = 1;
                 event->Update();
@@ -332,7 +332,7 @@ void ActionSequence::Update(void) {
         if (!busy) {
             if (autoReset) {
                 for (int i = 0; i < events.count; i++) {
-                    events.data[i]->Rearm();
+                    events[i]->Rearm();
                 }
                 state = 1;
             } else {
@@ -366,7 +366,7 @@ void ActionSequence::Update(void) {
 void ActionSequence::Stop(void) {
     if (state) {
         for (int i = 0; i < events.count; i++) {
-            events.data[i]->Stop();
+            events[i]->Stop();
         }
         state = 1;
     }
@@ -378,14 +378,14 @@ void ActionSequence::Start(int forward_direction) {
         int reverse = forward == 0;
         int started = 0;
         for (int i = 0; i < events.count; i++) {
-            ActionSequenceEvent* event = events.data[i];
+            ActionSequenceEvent* event = events[i];
             if (!event->IsTrigger() && event->Begin(reverse)) {
                 started = 1;
             }
         }
         if (started) {
             for (int i = 0; i < events.count; i++) {
-                ActionSequenceEvent* event = events.data[i];
+                ActionSequenceEvent* event = events[i];
                 if (event->IsTrigger()) {
                     event->Begin(reverse);
                 }
@@ -438,20 +438,20 @@ void LoadActionSequences(const char* file) {
 
 void UpdateActionSequences(void) {
     for (int i = 0; i < gActionSequences.count; i++) {
-        gActionSequences.data[i]->Update();
+        gActionSequences[i]->Update();
     }
 }
 
 void StopActionSequences(void) {
     for (int i = 0; i < gActionSequences.count; i++) {
-        gActionSequences.data[i]->Stop();
+        gActionSequences[i]->Stop();
     }
 }
 
 void ClearActionSequences(void) {
     int i = gActionSequences.count;
     while (i-- > 0) {
-        ActionSequence* sequence = gActionSequences.data[i];
+        ActionSequence* sequence = gActionSequences[i];
         sequence->Unload();
         gActionSequences.RemoveAt(i);
         delete sequence;
@@ -460,7 +460,7 @@ void ClearActionSequences(void) {
 
 void ResetActionSequences(void) {
     for (int i = 0; i < gActionSequences.count; i++) {
-        gActionSequences.data[i]->Reset();
+        gActionSequences[i]->Reset();
     }
 }
 
@@ -482,7 +482,7 @@ f32 GetActionSequenceResetTime(ActionSequence* s) {
         return 10.0f;
     }
     for (int i = 0; i < gActionSequences.count; i++) {
-        if (gActionSequences.data[i] == s) {
+        if (gActionSequences[i] == s) {
             return s->resetTime;
         }
     }
@@ -494,7 +494,7 @@ int GetActSeqTriggerResets(ActionSequence* s) {
         return 0;
     }
     for (int i = 0; i < gActionSequences.count; i++) {
-        if (gActionSequences.data[i] == s) {
+        if (gActionSequences[i] == s) {
             return s->triggerResets;
         }
     }
@@ -506,7 +506,7 @@ void StartActionSequence(ActionSequence* s, int forward) {
         return;
     }
     for (int i = 0; i < gActionSequences.count; i++) {
-        if (gActionSequences.data[i] == s) {
+        if (gActionSequences[i] == s) {
             if (forward) {
                 ActSeqStartForward(s);
             } else {
@@ -519,7 +519,7 @@ void StartActionSequence(ActionSequence* s, int forward) {
 
 int CheckActionSequenceState(ActionSequence* s, int state) {
     for (int i = 0; i < gActionSequences.count; i++) {
-        if (gActionSequences.data[i] == s) {
+        if (gActionSequences[i] == s) {
             return state == s->state;
         }
     }
@@ -534,7 +534,7 @@ int IsActionSequenceOutsideActiveLaps(ActionSequence* s) { return CheckActionSeq
 
 int FindActionSequenceHandle(ActionSequence* s, const int* ids, int n) {
     for (int i = 0; i < gActionSequences.count; i++) {
-        if (gActionSequences.data[i] == s) {
+        if (gActionSequences[i] == s) {
             return s->Handles(ids, n);
         }
     }
@@ -543,7 +543,7 @@ int FindActionSequenceHandle(ActionSequence* s, const int* ids, int n) {
 
 int HasActionSequenceRumble(ActionSequence* s) {
     for (int i = 0; i < gActionSequences.count; i++) {
-        if (gActionSequences.data[i] == s) {
+        if (gActionSequences[i] == s) {
             return s->hasRumble;
         }
     }
@@ -1112,7 +1112,7 @@ public:
     virtual void Stop(void) {
         state = 1;
         for (int i = 0; i < entries.count; i++) {
-            entries.data[i].obj->SetEventId(-1);
+            entries[i].obj->SetEventId(-1);
         }
     }
     virtual void Added(SurfBody* body);
@@ -1131,7 +1131,7 @@ public:
 
 inline void SurfaceChange_ASE::Removed(SurfBody* body) {
     for (int i = 0; i < entries.Count(); i++) {
-        if (entries.data[i].obj == body) {
+        if (entries[i].obj == body) {
             entries.RemoveAt(i);
         }
     }
@@ -1377,13 +1377,13 @@ int Obstacle_ASE::Begin(int reverse) {
             ValV3 vel(0.0f, 0.0f, 0.0f);
             if (FAbs(PSVECDotProduct(&dir, &dir)) <= __float_epsilon[0] ||
                 FAbs(speed) <= __float_epsilon[0]) {
-                bodies.data[i]->SetAwake(1);
+                bodies[i]->SetAwake(1);
             } else {
                 PSVECNormalize(&dir, &dir);
                 vel.x = dir.x * speed;
                 vel.y = dir.y * speed;
                 vel.z = dir.z * speed;
-                bodies.data[i]->Push(&vel, &throwPt);
+                bodies[i]->Push(&vel, &throwPt);
             }
         }
         if (resetTimeout > 0) {
@@ -1400,7 +1400,7 @@ int Obstacle_ASE::Begin(int reverse) {
 void Obstacle_ASE::Update(void) {
     if (state == 2 && gPhysicsFrame - startFrame >= resetTimeout) {
         for (int i = 0; i < bodies.count; i++) {
-            bodies.data[i]->Respawn();
+            bodies[i]->Respawn();
         }
         state = 3;
     }
@@ -1414,7 +1414,7 @@ void Obstacle_ASE::Impulse(Body* body, const RVec3* pos) {
         message.slot = body->GroundHint();
         f32 speed_sq = PSVECDotProduct(&message.vel, &message.vel);
         for (int i = 0; i < effects.count; i++) {
-            ObstacleEffect* e = &effects.data[i];
+            ObstacleEffect* e = &effects[i];
             if (speed_sq < e->minV2) {
                 return;
             }
@@ -1801,7 +1801,7 @@ extern "C" void ActionSequenceCommand(const char* name) {
         DebugPrint("actseq is unknown; known sequences listed below");
         for (int i = 0; i < gActionSequences.count; i++) {
             DebugPrint(
-                gActionSequences.data[i]->name); // no "%s": the game has no third "%s" here (this function is stripped)
+                gActionSequences[i]->name); // no "%s": the game has no third "%s" here (this function is stripped)
         }
     } else {
         DebugPrint("starting actseq %s", name);

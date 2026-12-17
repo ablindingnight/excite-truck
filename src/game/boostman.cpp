@@ -163,7 +163,7 @@ public:
     virtual ~BoostMan(void);
     void Clear(void) {
         for (int i = 0; i < areas.count; i++) {
-            areas.data[i].Free();
+            areas[i].Free();
         }
         areas.count = 0;
     }
@@ -293,7 +293,7 @@ static inline int InArea(BoostMan* m, CarBody* rec) {
             p.x += rec->mtx.pos.x;
             p.y += rec->mtx.pos.y;
             p.z += rec->mtx.pos.z;
-            BoostArea* area = &m->areas.data[i];
+            BoostArea* area = &m->areas[i];
             hit = area->bound && IsPointInBound(area->bound, p.x, p.z);
             if (hit) {
                 return 1;

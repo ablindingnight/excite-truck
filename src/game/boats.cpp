@@ -53,14 +53,14 @@ void LoadBoatData(void) {
 void UnloadBoatModels(void) {
     int i;
     for (i = 0; i < gBoats.count; i++) {
-        mrModelUnload(gBoats.data[i].model);
+        mrModelUnload(gBoats[i].model);
     }
     gBoats.count = 0;
 }
 
 void DrawBoats(void) {
     for (int i = 0; i < gBoats.count; i++) {
-        Boat boat = gBoats.data[i];
+        Boat boat = gBoats[i];
         ValMatrix frame;
         Mtx33 rot;
         ValVec3 ang;

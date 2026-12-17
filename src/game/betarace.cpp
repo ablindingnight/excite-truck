@@ -2210,16 +2210,16 @@ inline BetaMaster::~BetaMaster(void) {
         cars[i].hud = 0;
     }
     for (int i = 0; i < stars.count; i++) {
-        delete stars.data[i];
+        delete stars[i];
     }
     for (int i = 0; i < puddles.count; i++) {
-        delete puddles.data[i];
+        delete puddles[i];
     }
     for (int i = 0; i < bumps.count; i++) {
-        delete bumps.data[i];
+        delete bumps[i];
     }
     for (int i = 0; i < bumps2.count; i++) {
-        delete bumps2.data[i];
+        delete bumps2[i];
     }
     if (preraceSnd) {
         delete preraceSnd;
@@ -2740,7 +2740,7 @@ inline void BetaMaster::Update(void) {
     int found;
     f32 lead;
     for (int i = 0; i < stars.count; i++) {
-        stars.data[i]->Update();
+        stars[i]->Update();
     }
     found = 0;
     lead = GetTimeToGreenFlag();
@@ -2802,10 +2802,10 @@ inline void BetaMaster::Update(void) {
         }
     }
     for (int k = 0; k < bumps.count; k++) {
-        UpdateBump(bumps.data[k]);
+        UpdateBump(bumps[k]);
     }
     for (int k = 0; k < bumps2.count; k++) {
-        UpdateBump(bumps2.data[k]);
+        UpdateBump(bumps2[k]);
     }
     if (skipAt > 0.0f && gPhysicsTime > skipAt) {
         timer.running = 1;
@@ -2927,7 +2927,7 @@ inline void BetaMaster::DrawGround(void) {
     }
     u32 col = kRed;
     for (int i = 0; i < puddles.count; i++) {
-        Puddle* puddle = puddles.data[i];
+        Puddle* puddle = puddles[i];
         if (puddle->from_file) {
             ValVec3 endpoints[2] = {puddle->pos, puddle->pos};
             endpoints[0].y -= 0.75f;
@@ -3498,7 +3498,7 @@ inline void BetaMaster::Restart(void) {
         cars[i].Reset();
     }
     for (i = 0; i < stars.count; i++) {
-        Pickup* t = stars.data[i];
+        Pickup* t = stars[i];
         t->respawn = 0.0f;
         for (int j = 0; j < sizeof(t->hit) / sizeof(t->hit[0]); j++) {
             t->hit[j] = 0;
@@ -3509,13 +3509,13 @@ inline void BetaMaster::Restart(void) {
         }
     }
     for (i = 0; i < bumps.count; i++) {
-        Token* t = bumps.data[i];
+        Token* t = bumps[i];
         t->active = 1;
         t->start = -999.0f;
         t->Show();
     }
     for (i = 0; i < bumps2.count; i++) {
-        Token* t = bumps2.data[i];
+        Token* t = bumps2[i];
         t->active = 1;
         t->start = -999.0f;
         t->Show();
@@ -3636,11 +3636,11 @@ inline void BetaMaster::Start(void) {
         InitCar(i);
     }
     for (i = 0; i < bumps.count; i++) {
-        Token* t = bumps.data[i];
+        Token* t = bumps[i];
         GetGroundHeightAt(t->pos.x, t->pos.z, &t->pos.y, 1);
     }
     for (i = 0; i < bumps2.count; i++) {
-        Token* t = bumps2.data[i];
+        Token* t = bumps2[i];
         GetGroundHeightAt(t->pos.x, t->pos.z, &t->pos.y, 1);
     }
     {
@@ -3736,7 +3736,7 @@ inline void BetaMaster::Hit(Body* body, int car) {
     if (race_car && (f32)__fabs(race_car->damage) <= __float_epsilon[0] && IsCarActive(car) && !IsTutorialDone() &&
         race_car->def.type == kCarPlayer) {
         for (i = 0; i < bumps.count; i++) {
-            f32 pts = bumps.data[i]->TakePoints(body);
+            f32 pts = bumps[i]->TakePoints(body);
             if (pts > 0.5f) {
                 if (coinSnd) {
                     RouteSoundToPlayer(coinSnd, car, SOUND_ROUTE_MIX);
@@ -3747,7 +3747,7 @@ inline void BetaMaster::Hit(Body* body, int car) {
         }
         int j;
         for (j = 0; j < bumps2.count; j++) {
-            if (bumps2.data[j]->TakeInv(body, car)) {
+            if (bumps2[j]->TakeInv(body, car)) {
                 if (starSnd) {
                     RouteSoundToPlayer(starSnd, car, IsReplayScreenActive() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER);
                     starSnd->Play();
