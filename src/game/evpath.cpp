@@ -519,12 +519,10 @@ void PlaySlotUnlockAnimation(void);
 
 // A path's cup screen: a marker per cup (at most five) with its name and progress, coloured and titled for
 // the path's difficulty. Returns 1 with the picked cup in *sel, 0 when backed out.
-/* Helper name unproven: the path difficulty arrives as an inline value. Its extra copy at instruction selection puts the
-   >100-pcode statement cut (CodeGen.c newstatement) before bars[1].title like retail (FACTS STATEMENT-BLOCK-CUT-100). */
-static inline int PathDifficultyValueOf(const int& v) { return v; }
 
 int ShowCupSelectionScreen(s32* sel, IPath* path) {
-    int diff = PathDifficultyValueOf(path->Get(0)->Difficulty());
+    int diff = path->Get(0)->Difficulty();
+    CareerLevel level = (CareerLevel)diff;
     EvCupBar bars[5];
     int count = path->Count();
     int n = count < 5 ? count : 5;
@@ -554,9 +552,9 @@ int ShowCupSelectionScreen(s32* sel, IPath* path) {
         MenuItem("cup_bar_5", 2, &bars[4].style, 0, 0),
         MenuItem("cup_name_5", bars[4].cup ? bars[4].cup->Name() : ""),
         MenuItem("cup_events_passed_5", bars[4].progress),
-        MenuItem("#bar4_top_color", BarTop(diff)),
-        MenuItem("#bar4_bot_color", BarBottom(diff)),
-        MenuItem("#screen_title", GetLocalizedString(CupTitle(diff))),
+        MenuItem("#bar4_top_color", BarTop(level)),
+        MenuItem("#bar4_bot_color", BarBottom(level)),
+        MenuItem("#screen_title", GetLocalizedString(CupTitle(level))),
         MenuItem(kKeyLeft, 0, SelectPrevCupOfSameState),
         MenuItem(kKeyRight, 0, SelectNextCupOfSameState),
         MenuItem(kKeyDown, 0, SelectGatedCup),
