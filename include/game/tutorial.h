@@ -26,7 +26,7 @@ int TutorialAllowsPause(void);
 s32 GetTutorialLevel(void);
 int CountMandatoryChallenges(void);
 void CompleteAllTutorials(void);
-EventInfo* FindTutorialEvent(int n);
+int FindTutorialEvent(int n);
 int CountTutorialEvents(void);
 void RunTutorialEvent(int n);
 int HandleTutorialMenuChoice(int key);

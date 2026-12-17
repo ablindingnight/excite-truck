@@ -740,7 +740,7 @@ int CountChallengesBeforeSet(int n) {
     int total = 0;
     int i;
     for (i = 0; i < n; i++) {
-        total += CountEventChallenges((int)FindTutorialEvent(i));
+        total += CountEventChallenges(FindTutorialEvent(i));
     }
     return total;
 }
@@ -938,7 +938,7 @@ int CountMandatoryChallenges(void) {
     int total = 0;
     int i;
     for (i = 0; i < n; i++) {
-        EventInfo* e = GetEvent((int)FindTutorialEvent(i));
+        EventInfo* e = GetEvent(FindTutorialEvent(i));
         if (e->node->GetBool("mandatory", 0)) {
             total += CountEventChallenges(e->id);
         }
@@ -950,24 +950,24 @@ void CompleteAllTutorials(void) {
     int n;
     int bonus;
     n = CountChallengesBeforeSet(CountTutorialEvents() - 1);
-    bonus = CountEventChallenges((int)FindTutorialEvent(CountTutorialEvents() - 1));
+    bonus = CountEventChallenges(FindTutorialEvent(CountTutorialEvents() - 1));
     bonus += n;
     SetOptionInt(IdentGetCurrentSlot() + 0xC, gTutorialLevelKey, bonus + 1);
 }
 
-EventInfo* FindTutorialEvent(int n) {
+int FindTutorialEvent(int n) {
     int i;
     for (i = 0; i < GetNumEvents(); i++) {
         if (n == GetEvent(i)->node->GetInt("tutorial", -999)) {
-            return (EventInfo*)i;
+            return i;
         }
     }
-    return (EventInfo*)-1;
+    return -1;
 }
 
 int CountTutorialEvents(void) {
     int n = 0;
-    while ((int)FindTutorialEvent(n) >= 0) {
+    while (FindTutorialEvent(n) >= 0) {
         n++;
     }
     return n;
@@ -984,7 +984,7 @@ void RunTutorialEvent(int n) {
     s32 vehicle;
     u8 buf[0xB8];
     GetTutorialLevel();
-    ev = (int)FindTutorialEvent(n);
+    ev = FindTutorialEvent(n);
     e = GetEvent(ev);
     int playerCount = 1;
     LeagueSetPlayerCount(playerCount);
