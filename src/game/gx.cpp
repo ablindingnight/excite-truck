@@ -1525,10 +1525,9 @@ void DrawGxClearQuad(void) {
     }
     UpdateViewportSettings();
     ValMatrix id;
-    ValMatrix* const identity = &id;
-    identity->Identity();
+    id.Identity();
     Mtx pm;
-    ConvertMatrixToOpenGLFormat(pm, identity);
+    ConvertMatrixToOpenGLFormat(pm, &id);
     GXLoadPosMtxImm((const f32 (*)[4])(pm), (u32)0);
     f32 hw = 0.5f * gGxViewSetup.vw;
     f32 hh = 0.5f * gGxViewSetup.vh;
@@ -1868,10 +1867,9 @@ void ResetGxState(void) {
 
 void DrawFullScreenQuad(void) {
     ValMatrix id;
-    ValMatrix* const identity = &id;
-    identity->Identity();
+    id.Identity();
     Mtx pm;
-    ConvertMatrixToOpenGLFormat(pm, identity);
+    ConvertMatrixToOpenGLFormat(pm, &id);
     GXLoadPosMtxImm((const f32 (*)[4])(pm), (u32)0);
     f32 o[4][4];
     C_MTXOrtho((f32 (*)[4])(o), 0.0f, 480.0f, 0.0f, 640.0f, 1.0f, 2.0f);
