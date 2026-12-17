@@ -13,6 +13,7 @@
 #include "game/moduletag.h"
 #include "game/carres.h"
 #include "game/units.h"
+#include "game/carlayout.h"
 
 
 

@@ -48,6 +48,7 @@
 #include "game/league.h"
 #include "game/recordmgr.h"
 #include "game/dbgdraw.h"
+#include "game/carlayout.h"
 #include "game/roadsound.h"
 
 void FlagsInit(void);
@@ -60,7 +61,6 @@ void UnlocksInit(void);
 extern "C" {
 
 
-int PlayMovieFile(const char* movie);
 
 
 void InstallMemCardDialogs(void);

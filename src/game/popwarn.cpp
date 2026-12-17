@@ -47,6 +47,7 @@
 #include "game/keybd.h"
 #include "game/pathcareer.h"
 #include "game/eventpath.h"
+#include "game/carlayout.h"
 
 struct gArtSet;
 
@@ -378,7 +379,6 @@ void FadeOutMenuMusic(void) {
 
 extern "C" {
 int ShowKioskMenuScreen(void);
-int PlayMovieFile(const char* movie);
 void PlayMenuSong(int song);
 void GameDoEve(int track, int eve);
 

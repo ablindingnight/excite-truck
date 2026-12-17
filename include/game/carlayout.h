@@ -49,4 +49,14 @@ struct CarLayout {
     CarLayout* next;            // offset 0x2460
 };
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+int PlayMovieFile(const char*);
+CarLayout* GetCarLayout(const char* car);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

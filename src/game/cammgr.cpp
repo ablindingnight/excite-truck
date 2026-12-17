@@ -954,7 +954,6 @@ void UpdateChaseCameraShake(CamRec* c, int idx) {
 
 void AdvanceCameraCycle(CamRec* c);
 void UpdateChaseCameraUsingPreviousMode(int type, CamRec* c);
-int UpdateCrashOrbitCamera(CamRec* c, int idx);
 void UpdateChaseCameraView(CamRec* c);
 void UpdateBlimpCamera(CamRec* c);
 void UpdateTvCameraMode(int type, CamRec* c);

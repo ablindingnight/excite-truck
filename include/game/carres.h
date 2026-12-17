@@ -5,7 +5,7 @@
 
 // Shared vehicle layouts are reference counted by carlayout.cpp.
 extern "C" {
-CarLayout* GetCarLayout(const char* name);
+CarLayout* GetCarLayout(const char* car);
 void DecrementLayoutReference(CarLayout* layout);
 }
 

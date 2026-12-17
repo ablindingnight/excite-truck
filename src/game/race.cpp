@@ -16,11 +16,10 @@
 #include "game/locstring.h"
 #include "game/gamedb.h"
 #include "game/eventtype.h"
+#include "game/cartypes.h"
 
 extern "C" {
 void qsort(void* base, size_t num, size_t size, int (*cmp)(const void*, const void*));
-void ResetTiresAndTweaks(void);
-void CarTypeEnd(void);
 }
 
 struct EventType {

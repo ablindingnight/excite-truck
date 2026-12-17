@@ -78,6 +78,7 @@
 #include "game/gamemode.h"
 #include "game/aicar.h"
 #include "game/vec3_inl.h"
+#include "game/carlayout.h"
 
 // Two tuning values set together.
 struct F32Pair {
@@ -384,7 +385,7 @@ CarBody::CarBody(void) {
 
 extern "C" {
 
-CarLayout* GetCarLayout(const char* car);  // carlayout.cpp
+  // carlayout.cpp
 u8* InitDeityCarSlot(s32 car_index, CarBody* body);
 void RegisterRaceCar(CarBody* race_car, s32 car);
 void fn_801836DC(CarBody* p, CarDesc* desc);

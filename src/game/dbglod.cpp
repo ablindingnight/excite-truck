@@ -3,6 +3,7 @@
 // Talks to: uitext, texture.
 #include <stdio.h>
 #include "game/texture.h"
+#include "game/carmodel.h"
 
 struct CarTint;
 #include "game/common.h"
@@ -15,8 +16,6 @@ struct CarTint;
 #include "game/halfblack.h"
 
 extern "C" {
-extern "C" CarTint* GetCarLighting(void);
-extern "C" u32* GetCarDiffuseLightColor(void);
 void fn_802E4CDC(void);
 }
 
