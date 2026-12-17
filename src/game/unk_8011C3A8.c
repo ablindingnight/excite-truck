@@ -1223,18 +1223,15 @@ u32 *ExpandPlane(void *dstIn, void *prevIn, u32 width, u32 height, s32 pitch, u3
     BitReader8011 bits;
     s32 x;
     u32 y;
-    u8 *dst;
-    u8 *blockMap;
-    u8 *prev;
+    u8 *dst = dstIn;
+    u8 *blockMap = blockMapIn;
+    u8 *prev = prevIn;
     u32 idx;
     u32 skipCount;
     void (*readColors)(Bundle8011 *b, BitReader8011 *bits, BinkColorTrees8011 *trees);
     s32 rowSkip;
     s32 i;
 
-    dst = dstIn;
-    prev = prevIn;
-    blockMap = blockMapIn;
     rowSkip = pitch * 8 - width;
     idx = 0;
     skipCount = 0;
