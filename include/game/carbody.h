@@ -36,6 +36,9 @@ struct DeityBlob;  // deity.h: the car's AI/race controller interface (CarBody::
 class SphereGroup;
 struct CarLayout;
 struct CarMesh;  // carmesh.h
+class CbPart;        // carbody.cpp: the engine sound (engsnd.cpp)
+class TireSound;     // roadsound.h
+class CarSoundBase;  // carsound.h
 
 // The contact under a wheel: the force in the car's right and forward directions, and a point on the ground.
 struct CbPlane {
@@ -211,9 +214,9 @@ public:
     CarState state;              // offset 0x1E44: live damage snapshot
     CarState saved;              // offset 0x20F8: saved copy (cardmg)
     CbWheel wheels[4];           // offset 0x23AC
-    u8* engineSound;                   // offset 0x257C
-    u8* tireSound;                   // offset 0x2580
-    u8* car_sound;                   // offset 0x2584
+    CbPart* engineSound;            // offset 0x257C
+    TireSound* tireSound;           // offset 0x2580, player cars only
+    CarSoundBase* car_sound;        // offset 0x2584
     f32 overheatTime;                   // offset 0x2588
     f32 boostTime;                   // offset 0x258C
     f32 bad_landing_bounce_time;                   // offset 0x2590

@@ -10,26 +10,17 @@
 #include "game/roadsound.h"
 
 
-class TireSound {
-public:
-    TireSound(char* car) {
-        this->car = (CarBody*)car;
-        squeal = Create3DSound("squeal.sfx", kSndClassTireSqueal, &this->car->vel, &this->car->mtx.pos);
-        if (squeal) {
-            squeal->player = this->car->index;
-        }
-        road = CreateRoadSound(car);
+inline TireSound::TireSound(CarBody* car) {
+    this->car = car;
+    squeal = Create3DSound("squeal.sfx", kSndClassTireSqueal, &this->car->vel, &this->car->mtx.pos);
+    if (squeal) {
+        squeal->player = this->car->index;
     }
-    virtual ~TireSound(void);
-    virtual void Update(void);
-
-    CarBody* car;          // offset 0x4
-    GameSound* squeal;  // offset 0x8
-    RoadSound* road;    // offset 0xC
-};
+    road = CreateRoadSound(car);
+}
 
 
-extern "C" TireSound* CreateTireSound(char* car) { return new ("tiresnd") TireSound(car); }
+extern "C" TireSound* CreateTireSound(CarBody* car) { return new ("tiresnd") TireSound(car); }
 
 TireSound::~TireSound(void) {
     if (squeal) {

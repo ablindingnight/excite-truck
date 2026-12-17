@@ -170,7 +170,7 @@ inline CarSound::CarSound(CarBody *vehicle) {
     this->is_magical_car = (FindVehicle(vehicle->def.vehicle)->flags >> 2) & 1;
 }
 
-extern "C" void *CreateCarSound(CarBody *vehicle) {
+extern "C" CarSoundBase* CreateCarSound(CarBody* vehicle) {
     return new ("carsnd") CarSound(vehicle);
 }
 

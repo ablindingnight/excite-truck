@@ -6,6 +6,7 @@
 #include "game/common.h"
 
 class GameSound;
+class CarBody;
 
 struct RoadSoundEntry {
     GameSound* voice;      // offset 0x0
@@ -21,21 +22,33 @@ struct RoadSoundEntry {
 
 class RoadSound {
 public:
-    RoadSound(char* car);  // inline in roadsnd.cpp
+    RoadSound(CarBody* car);  // inline in roadsnd.cpp
     virtual ~RoadSound(void);
     virtual void Update(void);
     void AddSound(ValueNode* node);  // inline in roadsnd.cpp; name unproven
 
-    char* car;                    // offset 0x4
+    CarBody* car;                 // offset 0x4
     int count;                    // offset 0x8
     RoadSoundEntry entries[8];    // offset 0xC
+};
+
+// A player car's tyre sounds (tiresnd.cpp): the squeal, loud with the wheels' slip, and the road sounds.
+class TireSound {
+public:
+    TireSound(CarBody* car);  // inline in tiresnd.cpp
+    virtual ~TireSound(void);
+    virtual void Update(void);
+
+    CarBody* car;       // offset 0x4
+    GameSound* squeal;  // offset 0x8
+    RoadSound* road;    // offset 0xC
 };
 
 extern "C" {
 void RoadSoundInit(void);
 void RoadSoundShutdown(void);
 void RoadSoundRaceLoad(void);
-RoadSound* CreateRoadSound(char* car);
+RoadSound* CreateRoadSound(CarBody* car);
 }
 
 #endif

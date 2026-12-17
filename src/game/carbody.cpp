@@ -81,6 +81,7 @@
 #include "game/carlayout.h"
 #include "game/rpacket.h"
 #include "game/trailevent.h"
+#include "game/roadsound.h"
 
 // Two tuning values set together.
 struct F32Pair {
@@ -391,9 +392,9 @@ u8* InitDeityCarSlot(s32 car_index, CarBody* body);
 void RegisterRaceCar(CarBody* race_car, s32 car);
 void fn_801836DC(CarBody* p, CarDesc* desc);
 void LoadCarBodyMesh(CarBody* car, const CarDesc* cfg);
-u8* CreateEngineSound(CarBody* p);
-u8* CreateTireSound(CarBody* p);
-u8* CreateCarSound(CarBody* p);
+CbPart* CreateEngineSound(CarBody* p);
+TireSound* CreateTireSound(CarBody* p);
+CarSoundBase* CreateCarSound(CarBody* p);
 void NotifyCarInit(s32 car);
 void BuildCarBodyCollision(CarBody* car, CarDesc* desc);
 }  // extern "C"
@@ -630,18 +631,11 @@ void fn_801836DC(CarBody* p, CarDesc* desc) {}
 
 }  // extern "C"
 
-// A sub-object owned by the body, destroyed through its virtual destructor.
+// The engine sound as the body sees it (engsnd.cpp's EngineSound).
 class CbPart {
 public:
     virtual ~CbPart(void);
     virtual void Update(int impaired);  // 0x0C
-};
-
-// The tyre sound at 0x2580, updated every frame.
-class CbFx {
-public:
-    virtual ~CbFx(void);
-    virtual void Update(void);  // 0x0C
 };
 
 extern "C" void NotifyCarDestroyed(s32 car);
@@ -650,13 +644,13 @@ extern "C" void FreeCarFlappingParts(CarBody* car);
 
 CarBody::~CarBody(void) {
     NotifyCarDestroyed(index);
-    if ((CbPart*)this->engineSound) {
-        delete (CbPart*)this->engineSound;
+    if (engineSound) {
+        delete engineSound;
     }
-    if ((CbPart*)this->tireSound) {
-        delete (CbPart*)this->tireSound;
+    if (tireSound) {
+        delete tireSound;
     }
-    delete (CarSoundBase*)this->car_sound;
+    delete car_sound;
     FreeCarFlappingParts(this);
     DecrementLayoutReference(((u8*&)this->layout));
     gCarBodyCount--;
@@ -833,7 +827,7 @@ void ResetCarBody(CarBody* car) {
     car->placement_time = -1000.0f;
     car->last_hit_time = -1000.0f;
     car->air_gravity = 9.81f;
-    ((CarSoundBase*)car->car_sound)->Reset();
+    car->car_sound->Reset();
 }
 
 }  // extern "C"
@@ -954,7 +948,7 @@ void PreStepCarBody(CarBody* car) {
     if (car->smoothed_throttle - car->throttleInput > 0.2f) {
         car->smoothed_throttle = 0.0f;
         if (RandomInt(4, 10) < 3) {
-            ((CarSoundBase*)car->car_sound)->vf1C();
+            car->car_sound->vf1C();
             BackfireEvt ev;
             ev.car = car->index;
             ev.x = 1.0f;
@@ -1119,7 +1113,7 @@ void PreStepCarBody(CarBody* car) {
             if (ramp) {
                 if (tilt < 0.9f && car->airTime > 0.5f) {
                     if (!((f32)__fabs(gBadLandingBounceTime) <= __float_epsilon[0])) {
-                        ((CarSoundBase*)car->car_sound)->vf24();
+                        car->car_sound->vf24();
                     }
                     car->bad_landing_bounce_time = gBadLandingBounceTime;
                     AwardBetaCar(car->index, 2, 0.9f - tilt);
@@ -1132,9 +1126,9 @@ void PreStepCarBody(CarBody* car) {
                     car->boostTime = car->setupA.jbTime * boost;
                     AwardBetaCar(car->index, 1, sink);
                     TutorialEvent(2, car->index, 0);
-                    ((CarSoundBase*)car->car_sound)->vf20();
+                    car->car_sound->vf20();
                 } else {
-                    ((CarSoundBase*)car->car_sound)->Land(sink);
+                    car->car_sound->Land(sink);
                 }
             }
             if (jump && HasCarReachedJumpAirTime(car) && IsCarInBoostArea(car->index)) {
@@ -1249,7 +1243,7 @@ void PreStepCarBody(CarBody* car) {
                 car->jump_boost_active = 1;
                 s32 id = car->index;
                 AppendPhysEvent(13, &id, 4);
-                ((CarSoundBase*)car->car_sound)->vf28();
+                car->car_sound->vf28();
                 AwardBetaCar(car->index, 6, 0.0f);
                 TutorialEvent(1, car->index, 0);
                 KickUp(car, car->mass);
@@ -1380,7 +1374,7 @@ void PreStepCarBody(CarBody* car) {
     }
     if (car->timeInWater > 0.01f || (car->airborne > 0 && IsOverWater(car->mtx.pos) && deep)) {
         if ((f32)__fabs(car->timeInWater) <= __float_epsilon[0]) {
-            ((CarSoundBase*)car->car_sound)->vf30();
+            car->car_sound->vf30();
             if (NearZero(car->damage)) {
                 CrashCar(car);
             }
@@ -1467,7 +1461,7 @@ void PreStepCarBody(CarBody* car) {
             car->engineHeat = heatTune.v[6];
             car->overheatTime = heatTune.v[8];
             TryShowPopup(6, 1);
-            ((CarSoundBase*)car->car_sound)->vf14();
+            car->car_sound->vf14();
         }
     }
     f32 vol = GetCarRumbleLevel(car->index);
@@ -2130,14 +2124,14 @@ void CarBody::PostUpdate(void) {
     RVec3 local_accel;
     RVec3 force;
     CollVolume::PostUpdate();
-    if ((CbPart*)engineSound) {
-        ((CbPart*)engineSound)->Update(src->IsImpaired());
+    if (engineSound) {
+        engineSound->Update(src->IsImpaired());
     }
-    if ((CbFx*)tireSound) {
-        ((CbFx*)tireSound)->Update();
+    if (tireSound) {
+        tireSound->Update();
     }
     if (car_sound) {
-        ((CarSoundBase*)car_sound)->Update();
+        car_sound->Update();
     }
     if (damage_display_delay < 0.5f) {
         damage_display_delay += 0.016683351f;
@@ -2489,7 +2483,7 @@ int HasCarReachedJumpAirTime(CarBody* car) { return car->airTime > driveTune.v[1
 void StartCarTurbo(CarBody* car) {
     if (!IsCarFinished(car->index)) {
         car->turboTimeLeft = gTurboTimes.a;
-        ((CarSoundBase*)car->car_sound)->vf38();
+        car->car_sound->vf38();
     }
 }
 

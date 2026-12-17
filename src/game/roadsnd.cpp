@@ -28,7 +28,7 @@ static char RoadSoundType[] = "sound";
 inline void RoadSound::AddSound(ValueNode* node) {
     RoadSoundEntry* e;
     const char* name;
-    CarBody* c = (CarBody*)car;
+    CarBody* c = car;
     e = &entries[count++];
     name = node->GetValue("sound");
     e->voice = Create3DSound(name, kSndClassTireSqueal, &c->vel, &c->mtx.pos);
@@ -45,7 +45,7 @@ inline void RoadSound::AddSound(ValueNode* node) {
     e->pitch3 = node->GetFloat("pitch3");
 }
 
-inline RoadSound::RoadSound(char* car) {
+inline RoadSound::RoadSound(CarBody* car) {
     ValueTable* table;
     ValueNode* node;
     int i;
@@ -69,7 +69,7 @@ void RoadSoundShutdown(void) {}
 
 void RoadSoundRaceLoad(void) {}
 
-RoadSound* CreateRoadSound(char* car) { return new (RoadSoundTag) RoadSound(car); }
+RoadSound* CreateRoadSound(CarBody* car) { return new (RoadSoundTag) RoadSound(car); }
 
 }  // extern "C"
 
@@ -86,7 +86,7 @@ static inline f32 BlendRoadVolume(f32 speed, f32 lo, f32 hi, f32 firstVol, f32 l
 }
 
 void RoadSound::Update(void) {
-    CarBody* c = (CarBody*)car;
+    CarBody* c = car;
     f32 hi;
     f32 speed;
     f32 gain;
