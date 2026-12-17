@@ -353,6 +353,7 @@ public:
         return 1;
     }
     virtual int AllowExit(void) { return endTime < 0.5f; }
+    void DrawResultsText(const char* body);
     virtual void Camera(void);
     virtual void Draw3D(void);
     virtual int Key(int k) {
@@ -1241,20 +1242,42 @@ static inline void DrawBars(void) {
     DrawArtElem(gChallengeListLayout->FindArt("bar_bot"), -1, gTutorialBarBottomTexture);
 }
 
+// The heads of the results screen: the picture and its title.
+static inline void DrawPassedHead(void) {
+    DrawArtElem(gChallengeListLayout->FindArt("results_art"), -1, gTutorialPassTexture);
+    DrawLayoutTextF(gChallengeListLayout, "results1", GetLocalizedString("Tutorial:PASSED_HEAD"));
+}
+
+static inline void DrawFailedHead(void) {
+    DrawArtElem(gChallengeListLayout->FindArt("results_art"), -1, gTutorialFailTexture);
+    DrawLayoutTextF(gChallengeListLayout, "results1", GetLocalizedString("Tutorial:FAILED_HEAD"));
+}
+
+// The text of the results screen, and "continue" once it can be left.
+inline void Challenge::DrawResultsText(const char* body) {
+    TextElem* t = gChallengeListLayout->Find("results2");
+    ArtElem* art = gChallengeListLayout->FindArt("results_art");
+    if (t && art) {
+        f32 y;
+        f32 x;
+        LayoutToScreenPos(&x, &y, t->pos.x, t->pos.y, t->elemJust);
+        DrawFormattedText(t->scale, t->color, t->just, x, y, art->w - 100.0f, "%s", body);
+    }
+    if (endTime > 0.5f) {
+        DrawTextElemDefault(gChallengeListLayout->Find("continue"));
+    }
+}
+
 inline int StuntChallenge::Draw(int a) { return Challenge::Draw(a); }
 
 inline int StuntChallenge::DrawResults(int a) {
     const char* body;
-    TextElem* t;
-    ArtElem* art;
     DrawBars();
     if (IsPassed()) {
-        DrawArtElem(gChallengeListLayout->FindArt("results_art"), -1, gTutorialPassTexture);
-        DrawLayoutTextF(gChallengeListLayout, "results1", GetLocalizedString("Tutorial:PASSED_HEAD"));
+        DrawPassedHead();
         body = GetLocalizedString("Tutorial:PASSED_BODY");
     } else {
-        DrawArtElem(gChallengeListLayout->FindArt("results_art"), -1, gTutorialFailTexture);
-        DrawLayoutTextF(gChallengeListLayout, "results1", GetLocalizedString("Tutorial:FAILED_HEAD"));
+        DrawFailedHead();
         if (result == 4) {
             body = GetLocalizedString("Tutorial:FAILED_BODY_STUNT");
         } else if (result == 2) {
@@ -1263,32 +1286,18 @@ inline int StuntChallenge::DrawResults(int a) {
             body = GetLocalizedString("Tutorial:FAILED_BODY_TIME");
         }
     }
-    t = gChallengeListLayout->Find("results2");
-    art = gChallengeListLayout->FindArt("results_art");
-    if (t && art) {
-        f32 px;
-        f32 py;
-        LayoutToScreenPos(&px, &py, t->pos.x, t->pos.y, t->elemJust);
-        DrawFormattedText(t->scale, t->color, t->just, px, py, art->w - 100.0f, "%s", body);
-    }
-    if (endTime > 0.5f) {
-        DrawTextElemDefault(gChallengeListLayout->Find("continue"));
-    }
+    DrawResultsText(body);
     return 1;
 }
 
 inline int FreestyleChallenge::DrawResults(int a) {
     const char* body;
-    TextElem* t;
-    ArtElem* art;
     DrawBars();
     if (IsPassed()) {
-        DrawArtElem(gChallengeListLayout->FindArt("results_art"), -1, gTutorialPassTexture);
-        DrawLayoutTextF(gChallengeListLayout, "results1", GetLocalizedString("Tutorial:PASSED_HEAD"));
+        DrawPassedHead();
         body = GetLocalizedString("Tutorial:PASSED_BODY");
     } else {
-        DrawArtElem(gChallengeListLayout->FindArt("results_art"), -1, gTutorialFailTexture);
-        DrawLayoutTextF(gChallengeListLayout, "results1", GetLocalizedString("Tutorial:FAILED_HEAD"));
+        DrawFailedHead();
         if (OutOfTime()) {
             body = GetLocalizedString("Tutorial:FAILED_BODY_TIME");
         } else if (crashed) {
@@ -1297,17 +1306,7 @@ inline int FreestyleChallenge::DrawResults(int a) {
             body = GetLocalizedString("Tutorial:FAILED_BODY_STUNT");
         }
     }
-    t = gChallengeListLayout->Find("results2");
-    art = gChallengeListLayout->FindArt("results_art");
-    if (t && art) {
-        f32 px;
-        f32 py;
-        LayoutToScreenPos(&px, &py, t->pos.x, t->pos.y, t->elemJust);
-        DrawFormattedText(t->scale, t->color, t->just, px, py, art->w - 100.0f, "%s", body);
-    }
-    if (endTime > 0.5f) {
-        DrawTextElemDefault(gChallengeListLayout->Find("continue"));
-    }
+    DrawResultsText(body);
     return 1;
 }
 
