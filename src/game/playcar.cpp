@@ -43,16 +43,27 @@ class CarBody;
 #include "game/vecmul.h"
 #include <math.h>
 
-struct PFlags {
-    u8 lvl : 3;
+// One recorded replay frame (8 bytes).
+struct ReplayPkt {
+    u16 steer;
+    u8 throttle;
+    u8 brake;
+    u8 pitch;
+    u8 roll;
+    union {
+        u8 pedals;
+        struct {
+            u8 clutch : 4;
+            u8 ebrake : 4;
+        } input;
+    };
+    u8 gear : 3;
     u8 reverse : 1;
     u8 help : 1;
     u8 airlift : 1;
     u8 horn : 1;
     u8 throttle_pressed : 1;
 };
-
-#define PF(p) ((PFlags*)((u8*)(p) + 7))
 
 // The race-start lead time (seconds), read by racing (RacingOverlay::ChooseCamera). Retail has it right before this
 // unit's first double, after cardmg's start-up constants: the first object of this file. Name unproven (ours).
@@ -104,7 +115,7 @@ s32 GetDeityCarLap(s32 car);
 
 
 HybridDriver* gHybridDrivers[kLocalPlayerSlots];
-u8* gReplayPacketBuffers[kLocalPlayerSlots];
+ReplayPkt* gReplayPacketBuffers[kLocalPlayerSlots];
 
 s32 gHybridDriverCount;
 f32 lbl_8055E51C;
@@ -240,7 +251,7 @@ public:
     f32 joltHist[4];   // offset 0x20
     s32 auto_reverse_state;           // offset 0x30: 0 without automatic shifting, 3 reversing, 4 driving, 5 and up about to reverse
     CarBody* body;     // offset 0x34
-    RecorderIface* input;    // offset 0x38
+    Recorder* input;         // offset 0x38
     s32 index;         // offset 0x3C
     f32 roughness_rumble;           // offset 0x40
 };
@@ -276,14 +287,14 @@ SpringCar* BuildLocalPlayerCar(void) {
 void AllocateReplayBuffers(void) {
     s32 n = LeagueGetPlayerCount();
     for (int i = 0; i < n; i++) {
-        gReplayPacketBuffers[i] = (u8*)operator new[](0x46500, "replaypkt");
+        gReplayPacketBuffers[i] = new ("replaypkt") ReplayPkt[36000];
     }
-    DebugPrint("playcar: allocating %dK for replay", (u32)(n * 0x8CA0) * 8 / 1024);
+    DebugPrint("playcar: allocating %dK for replay", n * 36000 * sizeof(ReplayPkt) / 1024);
 }
 
 void FreeReplayPktBuffers(void) {
     s32 n = LeagueGetPlayerCount();
-    u8** a = gReplayPacketBuffers;
+    ReplayPkt** a = gReplayPacketBuffers;
     for (int i = 0; i < n; i++) {
         delete[] * a;
         *a = 0;
@@ -332,12 +343,12 @@ RecorderIface* GetOrCreatePhysDriver(s32 id);
 // The car's replay recorder (0x24): writes packets into the car's replay buffer.
 struct Recorder : public RecorderIface {
     RecorderIface* src;
-    u8* buf;
+    ReplayPkt* buf;
     s32 pos;
     u8 pad10;
     u8 cfg[4];
     u8 pad15[3];
-    u8* start;
+    ReplayPkt* start;
     s32 cap;
     s32 id;
 
@@ -485,44 +496,26 @@ int is_road_surface(int surface) {
 
 }  // extern "C"
 
-// One recorded replay frame (8 bytes).
-struct ReplayPkt {
-    u16 throttle;
-    u8 throttle_input;
-    u8 brake;
-    u8 pitch;
-    u8 roll;
-    u8 clutch : 4;
-    u8 ebrake : 4;
-    u8 gear : 3;
-    u8 reverse : 1;
-    u8 help : 1;
-    u8 airlift : 1;
-    u8 horn : 1;
-    u8 throttle_pressed : 1;
-};
+extern "C" ReplayPkt* GetRecorderPacket(Recorder* recorder);
 
-extern "C" u8* GetRecorderPacket(Recorder* recorder);
-
-static inline ReplayPkt* CurPkt(Recorder* recorder) { return (ReplayPkt*)GetRecorderPacket(recorder); }
-static inline void SetThrottle(Recorder* recorder, int throttle) { CurPkt(recorder)->throttle = throttle; }
-static inline void SetV10(Recorder* recorder, int throttle_input) { CurPkt(recorder)->throttle_input = throttle_input; }
-static inline void SetV14(Recorder* recorder, int brake) { CurPkt(recorder)->brake = brake; }
-static inline void SetV18(Recorder* recorder, int clutch) { CurPkt(recorder)->clutch = clutch; }
-static inline void SetV1C(Recorder* recorder, int ebrake) { CurPkt(recorder)->ebrake = ebrake; }
-static inline void SetGear(Recorder* recorder, u8 gear) { CurPkt(recorder)->gear = gear; }
-static inline void SetV34(Recorder* recorder, u8 reverse) { CurPkt(recorder)->reverse = reverse; }
-static inline void SetV38(Recorder* recorder, u8 help) { CurPkt(recorder)->help = help; }
-static inline void SetV3C(Recorder* recorder, u8 airlift) { CurPkt(recorder)->airlift = airlift; }
-static inline void SetV2C(Recorder* recorder, u8 horn) { CurPkt(recorder)->horn = horn; }
-static inline void SetV30(Recorder* recorder, u8 throttle_pressed) { CurPkt(recorder)->throttle_pressed = throttle_pressed; }
-static inline void SetV44(Recorder* recorder, int pitch) { CurPkt(recorder)->pitch = pitch; }
-static inline void SetV48(Recorder* recorder, int roll) { CurPkt(recorder)->roll = roll; }
+static inline ReplayPkt& CurPkt(Recorder* recorder) { return *GetRecorderPacket(recorder); }
+static inline void SetSteer(Recorder* recorder, int steer) { CurPkt(recorder).steer = steer; }
+static inline void SetV10(Recorder* recorder, int throttle_input) { CurPkt(recorder).throttle = throttle_input; }
+static inline void SetV14(Recorder* recorder, int brake) { CurPkt(recorder).brake = brake; }
+static inline void SetV18(Recorder* recorder, int clutch) { CurPkt(recorder).input.clutch = clutch; }
+static inline void SetV1C(Recorder* recorder, int ebrake) { CurPkt(recorder).input.ebrake = ebrake; }
+static inline void SetGear(Recorder* recorder, u8 gear) { CurPkt(recorder).gear = gear; }
+static inline void SetV34(Recorder* recorder, u8 reverse) { CurPkt(recorder).reverse = reverse; }
+static inline void SetV38(Recorder* recorder, u8 help) { CurPkt(recorder).help = help; }
+static inline void SetV3C(Recorder* recorder, u8 airlift) { CurPkt(recorder).airlift = airlift; }
+static inline void SetV2C(Recorder* recorder, u8 horn) { CurPkt(recorder).horn = horn; }
+static inline void SetV30(Recorder* recorder, u8 throttle_pressed) { CurPkt(recorder).throttle_pressed = throttle_pressed; }
+static inline void SetV44(Recorder* recorder, int pitch) { CurPkt(recorder).pitch = pitch; }
+static inline void SetV48(Recorder* recorder, int roll) { CurPkt(recorder).roll = roll; }
 
 extern u8 lbl_8055E529;
 
 extern "C" {
-u8* GetRecorderPacket(Recorder* recorder);
 int QuantizeTo16Bits(f32 x, f32 lo, f32 hi);
 int ConvertRangeToByte(f32 x, f32 lo, f32 hi);
 int QuantizeTo4Bits(f32 x, f32 lo, f32 hi);
@@ -538,12 +531,12 @@ void HybridDriver::v48(void) {
     if (frame >= rec->cap) {
         frame = rec->cap - 1;
     }
-    rec->buf = rec->start + frame * 8;
+    rec->buf = rec->start + frame;
     if (IsReplayRecording()) {
         if (frame >= rec->pos) {
             gRecordedFrameCount = rec->pos = frame + 1;
         }
-        SetThrottle(rec, QuantizeTo16Bits(rec->src->Steer(speed), kNegThree, 3.0f));
+        SetSteer(rec, QuantizeTo16Bits(rec->src->Steer(speed), kNegThree, 3.0f));
         SetV14(rec, ConvertRangeToByte(rec->src->Brake(), 0.0f, 1.0f));
         SetV10(rec, ConvertRangeToByte(rec->src->Throttle(), 0.0f, 1.0f));
         SetV18(rec, QuantizeTo4Bits(rec->src->ClutchEngagement(), 0.0f, 1.0f));
@@ -658,18 +651,18 @@ void HybridDriver::v48(void) {
 }
 
 int Recorder::Reverse(void) {
-    return PF(buf)->reverse != 0; }
+    return buf->reverse != 0; }
 
 f32 Recorder::Throttle(void) {
-    return PadRange(buf[2], 0.0f, 255.0f, 0.0f, 1.0f);
+    return PadRange(buf->throttle, 0.0f, 255.0f, 0.0f, 1.0f);
 }
 
 f32 Recorder::Brake(void) {
-    return PadRange(buf[3], 0.0f, 255.0f, 0.0f, 1.0f);
+    return PadRange(buf->brake, 0.0f, 255.0f, 0.0f, 1.0f);
 }
 
 int Recorder::Help(void) {
-    return PF(buf)->help != 0; }
+    return buf->help != 0; }
 
 void Recorder::PushTiltHistory(void) {
     src->PushTiltHistory(); }
@@ -683,7 +676,7 @@ int ConvertRangeToByte(f32 x, f32 lo, f32 hi) { return (int)(0.5f + LerpRange(lo
 
 int QuantizeTo16Bits(f32 x, f32 lo, f32 hi) { return (int)(0.5f + LerpRange(lo, hi, 0.0f, 65535.0f, x)); }
 
-u8* GetRecorderPacket(Recorder* recorder) { return recorder->buf; }
+ReplayPkt* GetRecorderPacket(Recorder* recorder) { return recorder->buf; }
 
 void UpdateHybridDriverControls(void) {
     HybridDriver** driver_slot = gHybridDrivers;
@@ -836,7 +829,7 @@ void PlayerDriver::Connect(void) {
     }
     input->SetGear(GetCarGear(body));
     input->SetThrottle(body->drive_throttle);
-    padIndex = ((Recorder*)input)->id;
+    padIndex = input->id;
     jolt.x = 0.0f;
     jolt.y = 0.0f;
     jolt.z = 0.0f;
@@ -848,7 +841,7 @@ void Recorder::SetThrottle(f32 throttle) {
 
 void Recorder::SetGear(int gear) {
     src->SetGear(gear);
-    PF(buf)->lvl = gear + 1;
+    buf->gear = gear + 1;
 }
 
 int Recorder::vf6C(void) {
@@ -979,7 +972,7 @@ void UpdatePlayerAutoReverse(PlayerDriver* driver) {
 }
 
 int Recorder::Horn(void) {
-    return PF(buf)->horn != 0; }
+    return buf->horn != 0; }
 
 }  // extern "C"
 
@@ -1366,34 +1359,34 @@ void Recorder::SetRumbleA(f32 a, f32 b, f32 c) {
     src->SetRumbleA(a, b, c); }
 
 int Recorder::Airlift(void) {
-    return PF(buf)->airlift != 0; }
+    return buf->airlift != 0; }
 
 int Recorder::Gear(void) {
-    return PF(buf)->lvl - 1; }
+    return buf->gear - 1; }
 
 f32 Recorder::ClutchEngagement(void) {
-    u8 b = buf[6];
+    u8 b = buf->pedals;
     return PadRange((u8)((b & 0xF0) | ((b >> 4) & 0xF)), 0.0f, 255.0f, 0.0f, 1.0f);
 }
 
 f32 Recorder::Roll(void) {
-    return PadRange(buf[5], 0.0f, 255.0f, -1.0f, 1.0f);
+    return PadRange(buf->roll, 0.0f, 255.0f, -1.0f, 1.0f);
 }
 
 f32 Recorder::Pitch(void) {
-    return PadRange(buf[4], 0.0f, 255.0f, -1.0f, 1.0f);
+    return PadRange(buf->pitch, 0.0f, 255.0f, -1.0f, 1.0f);
 }
 
 int Recorder::ThrottlePressed(void) {
-    return PF(buf)->throttle_pressed != 0; }
+    return buf->throttle_pressed != 0; }
 
 f32 Recorder::EBrake(void) {
-    u8 b = buf[6];
+    u8 b = buf->pedals;
     return PadRange((u8)(((b << 4) & 0xF0) | (b & 0xF)), 0.0f, 255.0f, 0.0f, 1.0f);
 }
 
 f32 Recorder::Steer(f32 speed) {
-    return PadRange(*(u16*)buf, 0.0f, 65535.0f, -3.0f, 3.0f);
+    return PadRange(buf->steer, 0.0f, 65535.0f, -3.0f, 3.0f);
 }
 
 void Recorder::SetMaxGear(int gear) {
