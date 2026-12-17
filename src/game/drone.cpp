@@ -42,8 +42,8 @@ void __destroy_arr(void* p, void* dtor, u32 size, u32 n);
 
 // One key of a linear path (0x20).
 struct LinearKey {
-    PVec pos;    // offset 0x0
-    PVec up;     // offset 0xC
+    ValVec3 pos;  // offset 0x0
+    ValVec3 up;  // offset 0xC
     f32 speed0;  // offset 0x18
     f32 speed1;  // offset 0x1C
 };
@@ -59,7 +59,7 @@ struct LinearPathData {
 
 // One key of a Hermite path (0x24).
 struct HermiteKey {
-    PVec pos;   // offset 0x0
+    ValVec3 pos;  // offset 0x0
     Quat rot;   // offset 0xC
     f32 v;      // offset 0x1C
     f32 rate;   // offset 0x20
@@ -316,18 +316,18 @@ void LinearDrone::Start(LinearPathData* path_data) {
 void LinearDrone::Advance(f32 dt) {
     const LinearKey* p0 = &path->keys[seg];
     const LinearKey* p1 = &path->keys[seg] + 1;
-    PVec d;
+    ValVec3 d;
     d.x = p1->pos.x - p0->pos.x;
     d.y = p1->pos.y - p0->pos.y;
     d.z = p1->pos.z - p0->pos.z;
     f32 inv = 1.0f / PSVECMag(&d);
     f32 s = inv * PSVECDistance(&frame.pos, &p0->pos);
     f32 step = inv * (dt * (p0->speed0 + s * (p0->speed1 - p0->speed0)));
-    PVec next_pos;
+    ValVec3 next_pos;
     next_pos.x = frame.pos.x + d.x * step;
     next_pos.y = frame.pos.y + d.y * step;
     next_pos.z = frame.pos.z + d.z * step;
-    PVec rem;
+    ValVec3 rem;
     rem.x = p1->pos.x - next_pos.x;
     rem.y = p1->pos.y - next_pos.y;
     rem.z = p1->pos.z - next_pos.z;
@@ -352,16 +352,16 @@ void LinearDrone::Advance(f32 dt) {
         frame.pos = next_pos;
     }
     if (seg + 2 < path->count) {
-        const PVec* p2 = &path->keys[seg + 2].pos;
-        PVec d2;
+        const ValVec3* p2 = &path->keys[seg + 2].pos;
+        ValVec3 d2;
         d2.x = p2->x - p1->pos.x;
         d2.y = p2->y - p1->pos.y;
         d2.z = p2->z - p1->pos.z;
         f32 u = inv * PSVECDistance(&frame.pos, &p0->pos);
-        PVec up;
+        ValVec3 up;
         up.Set(Lerp(p0->up.x, p1->up.x, u), Lerp(p0->up.y, p1->up.y, u), Lerp(p0->up.z, p1->up.z, u));
         frame.rot.x = up;
-        PVec dir;
+        ValVec3 dir;
         dir.Set(Lerp(d.x, d2.x, u), Lerp(d.y, d2.y, u), Lerp(d.z, d2.z, u));
         frame.rot.z = dir;
         PSVECNormalize(&frame.rot.z, &frame.rot.z);
@@ -442,8 +442,8 @@ void HermiteDrone::Start(const HermiteEntry* path_entry) {
 
 void HermiteDrone::Curve(const HermiteKey* k0, const HermiteKey* k1, const HermiteKey* k2, const HermiteKey* k3,
                          f32 u) {
-    PVec m0;
-    PVec m1;
+    ValVec3 m0;
+    ValVec3 m1;
     if (k0) {
         m0.x = k2->pos.x - k0->pos.x;
         m0.y = k2->pos.y - k0->pos.y;
@@ -464,7 +464,7 @@ void HermiteDrone::Curve(const HermiteKey* k0, const HermiteKey* k1, const Hermi
     }
     f32 u2 = u * u;
     f32 u3 = u * u2;
-    PVec a;
+    ValVec3 a;
     ScaleVector(&a, k1->pos, 2.0f * u3 - 3.0f * u2 + 1.0f);
     AddScaledVec3(&a, a, m0, 0.5f * (u3 - 2.0f * u2 + u));
     AddScaledVec3(&a, a, m1, 0.5f * (u3 - u2));

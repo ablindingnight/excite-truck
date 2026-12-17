@@ -172,7 +172,7 @@ struct EWSound {
         }
         snd = 0;
     }
-    PVec pos;        // offset 0x0
+    ValVec3 pos;     // offset 0x0
     u8 tag;          // offset 0xC
     Sound3D* snd;    // offset 0x10
     EWSound* next;   // offset 0x14
@@ -380,9 +380,9 @@ static inline void StartAnim(TrackAnimObj* anim_obj) {
     }
 }
 
-static inline int FacingMode(const ValMatrix* object_frame, const PVec* axis) {
+static inline int FacingMode(const ValMatrix* object_frame, const ValVec3* axis) {
     ValMatrix* cam = GetCameraMatrix();
-    PVec d;
+    ValVec3 d;
     d.x = object_frame->pos.x - cam->pos.x;
     d.y = object_frame->pos.y - cam->pos.y;
     d.z = object_frame->pos.z - cam->pos.z;
@@ -396,7 +396,7 @@ int IsTrackObjDrawEnabled(void) { return 1; }
 
 // Make the basis right-handed.
 void FixRightHandedBasis(ValMatrix* object_frame) {
-    PVec c;
+    ValVec3 c;
     PSVECCrossProduct(&object_frame->rot.x, &object_frame->rot.y, &c);
     if (PSVECDotProduct(&c, &object_frame->rot.z) < 0.0f) {
         object_frame->rot.x.x *= -1.0f;
@@ -699,7 +699,7 @@ static inline void ReadShape(ObstacleDesc* obstacle_desc, ValueNode* node) {
         obstacle_desc->shape.f[0] = node->GetFloat("dx");
         obstacle_desc->shape.f[1] = node->GetFloat("dy");
         obstacle_desc->shape.f[2] = node->GetFloat("dz");
-        ((PVec*)&obstacle_desc->shape.f[3])->Set(node->GetVec3("fire_offset"));
+        ((ValVec3*)&obstacle_desc->shape.f[3])->Set(node->GetVec3("fire_offset"));
         break;
     }
     case kObstCornerBall: {
@@ -1375,7 +1375,7 @@ void ParseObstacleShapeData(ObstacleDesc* obstacle_desc, ValueNode* node) {
         obstacle_desc->shape.f[0] = node->GetFloat("dx");
         obstacle_desc->shape.f[1] = node->GetFloat("dy");
         obstacle_desc->shape.f[2] = node->GetFloat("dz");
-        ((PVec*)&obstacle_desc->shape.f[3])->Set(node->GetVec3("fire_offset"));
+        ((ValVec3*)&obstacle_desc->shape.f[3])->Set(node->GetVec3("fire_offset"));
         break;
     }
     case kObstCornerBall: {
@@ -1451,12 +1451,12 @@ inline StaticOb::StaticOb(ObstacleObjDesc* obstacle_desc, const ValMatrix* place
     facing = fn;
     id = object_id;
     if (obstacle_desc->shadow.model) {
-        PVec* light = GetLightDirection();
+        ValVec3* light = GetLightDirection();
         u32 mask = -1;
         int j = 0;
         if (obstacle_desc->shadow.count > 0) {
             for (; j < obstacle_desc->shadow.count; j++) {
-                PVec n;
+                ValVec3 n;
                 MulVecM(&n, &obstacle_desc->shadow.groups[j].normal, &frame.rot);
                 if (PSVECDotProduct(light, &n) < 0.0f) {
                     mask &= ~(1 << obstacle_desc->shadow.groups[j].id);

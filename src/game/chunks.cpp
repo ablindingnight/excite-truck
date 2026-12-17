@@ -40,7 +40,7 @@ struct Remap;
 // A random tumble: an axis, a speed and this frame's rotation (0x34).
 struct Spin {
     Spin(void) {}
-    PVec axis;  // offset 0x0
+    ValVec3 axis;  // offset 0x0
     f32 speed;  // offset 0xC
     RMat33 rot;   // offset 0x10
 };
@@ -51,7 +51,7 @@ enum ChunkState { CHUNK_RESTING = 1, CHUNK_BOUNCING = 2, CHUNK_FALLING = 3 };
 // A car or terrain chunk (0x4C).
 struct Chunk {
     ValMatrix frame;   // offset 0x0
-    PVec vel;     // offset 0x30
+    ValVec3 vel;  // offset 0x30
     f32 age;      // offset 0x3C
     s16 slot;     // offset 0x40
     s32 state;    // offset 0x44
@@ -63,7 +63,7 @@ struct Chunk {
 // A wood chunk (0x44).
 struct WoodChunk {
     ValMatrix frame;  // offset 0x0
-    PVec vel;   // offset 0x30
+    ValVec3 vel;  // offset 0x30
     f32 age;    // offset 0x3C
     u8 model;   // offset 0x40
     u8 spin;    // offset 0x41
@@ -75,7 +75,7 @@ public:
     virtual void Reset(void) = 0;
     virtual void Update(void) = 0;
     virtual void Draw(void) = 0;
-    virtual void Spawn(const PVec* pos, const PVec* vel, int slot, int a) = 0;
+    virtual void Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int a) = 0;
 };
 
 struct CarColor {
@@ -90,7 +90,7 @@ public: CarChunks(ValueNode* node, const char* base);
     virtual void Reset(void);
     virtual void Update(void);
     virtual void Draw(void);
-    virtual void Spawn(const PVec* pos, const PVec* vel, int slot, int color);
+    virtual void Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int color);
     void LoadModels(const char* base);
     void FreeModels(void);
     void InitColors(void);
@@ -111,7 +111,7 @@ public:
     virtual void Reset(void);
     virtual void Update(void);
     virtual void Draw(void);
-    virtual void Spawn(const PVec* pos, const PVec* vel, int slot, int a);
+    virtual void Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int a);
     void LoadModels(const char* base, int inst, const char* remap);
     void FreeModels(void);
     void Step(void);
@@ -130,7 +130,7 @@ public:
     virtual void Reset(void);
     virtual void Update(void);
     virtual void Draw(void);
-    virtual void Spawn(const PVec* pos, const PVec* vel, int slot, int a);
+    virtual void Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int a);
     void LoadModels(const char* base, int inst, const char* remap);
     void FreeModels(void);
     void Step(void);
@@ -202,7 +202,7 @@ void InitChunkSpins(void) {
         f32 y = Rand(-(f32)Rest(x, 0.0f), r);
         f32 z = Rest(x, Sq(y));
         f32 sign = Rand(-1.0f, 1.0f) > 0.0f ? 1.0f : -1.0f;
-        PVec a;
+        ValVec3 a;
         a.x = x;
         a.y = y;
         a.z = z * sign;
@@ -225,7 +225,7 @@ void UpdateSpinRotations(void) {
     f32 t = GetWorldTime();
     Spin* spin = gChunkSpins;
     for (int i = 0; i < 6; i++, spin++) {
-        PVec v;
+        ValVec3 v;
         v.x = spin->axis.x * (t * spin->speed);
         v.y = spin->axis.y * (t * spin->speed);
         v.z = spin->axis.z * (t * spin->speed);
@@ -286,8 +286,8 @@ void ReleaseChunkSystem(Chunks* sys) {
     }
 }
 
-int BounceChunkOffPlane(PVec* pos, PVec* vel, const PVec* hit, const PVec* normal) {
-    PVec d;
+int BounceChunkOffPlane(ValVec3* pos, ValVec3* vel, const ValVec3* hit, const ValVec3* normal) {
+    ValVec3 d;
     d.x = pos->x - hit->x;
     d.y = pos->y - hit->y;
     d.z = pos->z - hit->z;
@@ -399,7 +399,7 @@ void CarChunks::Draw(void) {
     SetRenderAmbientColor(old_ambient);
 }
 
-void CarChunks::Spawn(const PVec* pos, const PVec* vel, int slot, int color) {
+void CarChunks::Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int color) {
     if (count >= 160 || !numModels) {
         return;
     }
@@ -468,19 +468,19 @@ void CarChunks::Step(void) {
         f32 nage = age + dt;
         u8 spin = src_chunk->spin;
         s32 state = src_chunk->state;
-        PVec velocity;
+        ValVec3 velocity;
         velocity.x = src_chunk->vel.x * drag;
         velocity.y = src_chunk->vel.y * drag;
         velocity.z = src_chunk->vel.z * drag;
         velocity.y = velocity.y - 9.81f * dt * grav;
-        PVec position = src_chunk->frame.pos;
+        ValVec3 position = src_chunk->frame.pos;
         s16 slot = src_chunk->slot;
         if (state == 2) {
             position.x = position.x + velocity.x * dt;
             position.y = position.y + velocity.y * dt;
             position.z = position.z + velocity.z * dt;
-            PVec hit = position;
-            PVec nrm;
+            ValVec3 hit = position;
+            ValVec3 nrm;
             nrm.x = 0.0f;
             nrm.y = 1.0f;
             nrm.z = 0.0f;
@@ -558,7 +558,7 @@ void TerrainChunks::Draw(void) {
     }
 }
 
-void TerrainChunks::Spawn(const PVec* pos, const PVec* vel, int slot, int a) {
+void TerrainChunks::Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int a) {
     if (count >= 256) {
         return;
     }
@@ -614,19 +614,19 @@ void TerrainChunks::Step(void) {
         f32 nage = age + dt;
         u8 spin = src_chunk->spin;
         s32 state = src_chunk->state;
-        PVec velocity;
+        ValVec3 velocity;
         velocity.x = src_chunk->vel.x * drag;
         velocity.y = src_chunk->vel.y * drag;
         velocity.z = src_chunk->vel.z * drag;
         velocity.y = velocity.y - 9.81f * dt * grav;
-        PVec position = src_chunk->frame.pos;
+        ValVec3 position = src_chunk->frame.pos;
         s16 slot = src_chunk->slot;
         if (state == 2) {
             position.x = position.x + velocity.x * dt;
             position.y = position.y + velocity.y * dt;
             position.z = position.z + velocity.z * dt;
-            PVec hit = position;
-            PVec nrm;
+            ValVec3 hit = position;
+            ValVec3 nrm;
             nrm.x = 0.0f;
             nrm.y = 1.0f;
             nrm.z = 0.0f;
@@ -701,7 +701,7 @@ void WoodChunks::Draw(void) {
     }
 }
 
-void WoodChunks::Spawn(const PVec* pos, const PVec* vel, int slot, int a) {
+void WoodChunks::Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int a) {
     if (count >= 128 || !numModels) {
         return;
     }
@@ -749,7 +749,7 @@ void WoodChunks::Step(void) {
         if (src_chunk->age < 0.0f || src_chunk->age >= 5.0f) {
             continue;
         }
-        PVec velocity;
+        ValVec3 velocity;
         velocity.x = src_chunk->vel.x * drag;
         velocity.y = src_chunk->vel.y * drag;
         velocity.z = src_chunk->vel.z * drag;

@@ -96,7 +96,7 @@ public:
     virtual s32 Target(void) = 0;
     virtual int IsValid(void) = 0;
     virtual f32 Scale(void) = 0;
-    virtual void Mirror(ValMatrix* out, const ValMatrix* in, const PVec& up);
+    virtual void Mirror(ValMatrix* out, const ValMatrix* in, const ValVec3& up);
 };
 
 class WaterBase {
@@ -187,7 +187,7 @@ u32 ParseWaterColor(const char* text, u32 def) {
     return def;
 }
 
-void NormalizePVec(PVec* v) {
+void NormalizePVec(ValVec3* v) {
     f32 s = 1.0f / MaxF(0.001f, PSVECMag(v));
     v->x *= s;
     v->y *= s;
@@ -322,7 +322,7 @@ void ReflectWaterCamera(const ValMatrix* cam, f32 fov) {
 }
 }
 
-void EnvBase::Mirror(ValMatrix* out, const ValMatrix* in, const PVec& up) {
+void EnvBase::Mirror(ValMatrix* out, const ValMatrix* in, const ValVec3& up) {
     *out = *in;
     out->rot.x.y *= -1.0f;
     out->rot.y.y *= -1.0f;
@@ -660,7 +660,7 @@ void WaterSystem::Draw(void) {
     f32 viewport_height = (f32)GetViewportHeight();
     f32 viewport_width = GetViewportWidth();
     f32 k = 640.0f / (viewport_width * env->Scale());
-    PVec fwd;
+    ValVec3 fwd;
     if (FAbs(cam.rot.z.y) < 0.99f) {
         fwd = cam.rot.z;
     } else {
@@ -671,11 +671,11 @@ void WaterSystem::Draw(void) {
     fwd.x *= inv;
     fwd.y *= inv;
     fwd.z *= inv;
-    PVec side;
+    ValVec3 side;
     CalculateVectorCrossProduct(&side, fwd, RVec3(0.0f, 1.0f, 0.0f));
     for (int r = 0; r < 64; r++) {
         f32 t = (f32)r / 63.0f * ((f32)r / 63.0f);
-        PVec p = cam.pos;
+        ValVec3 p = cam.pos;
         p.y = gWaterHeight;
         if (r == 63) {
             p.y = cam.pos.y;
@@ -686,7 +686,7 @@ void WaterSystem::Draw(void) {
         p.y += fwd.y * dist;
         p.z += fwd.z * dist;
         // The row point in camera space: its offset from the camera, turned by the camera's three rows.
-        PVec lc;
+        ValVec3 lc;
         lc.x = p.x - cam.pos.x;
         lc.y = p.y - cam.pos.y;
         lc.z = p.z - cam.pos.z;
@@ -696,7 +696,7 @@ void WaterSystem::Draw(void) {
         lc.x = x;
         lc.y = y;
         lc.z = z;
-        PVec rel;
+        ValVec3 rel;
         rel.x = p.x - cam.pos.x;
         rel.y = p.y - cam.pos.y;
         rel.z = p.z - cam.pos.z;
@@ -707,13 +707,13 @@ void WaterSystem::Draw(void) {
         for (int c = 0; c < 16; c++) {
             TVtx* v = &verts[r * 16 + c];
             f32 u = (2.0f * (f32)c / 15.0f - 1.0f) * depth * sx;
-            PVec wp;
+            ValVec3 wp;
             wp.x = p.x + side.x * u;
             wp.y = p.y + side.y * u;
             wp.z = p.z + side.z * u;
             v->pos = wp;
             v->color = col;
-            PVec s;
+            ValVec3 s;
             TransformWorldToScreen(&v->pos, &s);
             // The viewport centring offsets are written inline here.
             f32 su = s.x - vx;
@@ -745,17 +745,17 @@ void WaterSystem::Draw(void) {
     f32 dummy;
     GetProjectionParams(&dummy, &nz, &dummy, &dummy);
     nz += 0.001f;
-    PVec c;
+    ValVec3 c;
     AddScaledVec3(&c, cam2.pos, cam2.rot.z, nz);
     f32 sc = (gWaterHeight - c.y) / MaxF(0.001f, cam2.rot.y.y);
-    PVec q;
+    ValVec3 q;
     AddScaledVec3(&q, c, cam2.rot.y, sc);
-    PVec ax = cam2.rot.z;
+    ValVec3 ax = cam2.rot.z;
     ax.y = 0.0f;
-    PVec fw;
+    ValVec3 fw;
     CalculateVectorCrossProduct(&fw, RVec3(0.0f, 1.0f, 0.0f), ax);
-    PVec e0;
-    PVec e1;
+    ValVec3 e0;
+    ValVec3 e1;
     AddScaledVec3(&e0, q, fw, -10.0f);
     AddScaledVec3(&e1, q, fw, 10.0f);
     IdxTable qi = {{0, 1, 2, 2, 1, 3}};

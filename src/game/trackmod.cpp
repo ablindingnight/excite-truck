@@ -319,7 +319,7 @@ public:
     virtual void Swap(TObj* track_obj);
     virtual void Init(TObj* track_obj);
     virtual void Apply(void) {
-        PVec d;
+        ValVec3 d;
         f32 ny;
         f32 h;
         Default();
@@ -742,7 +742,7 @@ u8* GetTObjData(TObj* track_obj) { return (u8*)&track_obj->d2C; }
 
 // Whether the frame's forward normal points toward the camera.
 int IsFaceFacingCamera(const ValMatrix* face_frame) {
-    PVec v;
+    ValVec3 v;
     ValMatrix* cam = GetCameraMatrix();
     f32 x = face_frame->pos.x;
     f32 y = face_frame->pos.y;

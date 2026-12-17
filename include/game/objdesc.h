@@ -8,7 +8,7 @@
 struct PlacedObj;
 
 struct ShadowGroup {
-    PVec normal;  // offset 0x0
+    ValVec3 normal;  // offset 0x0
     s32 id;       // offset 0xC
 };
 

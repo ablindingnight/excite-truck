@@ -40,7 +40,7 @@ struct Stick {
 struct Anchor {
     Anchor(void);
     u16 index;  // offset 0x0
-    PVec pos;   // offset 0x4
+    ValVec3 pos;  // offset 0x4
 };
 
 struct DrawVert {
@@ -78,7 +78,7 @@ struct Fabric {
 
 struct WindFabric {
     Fabric f;     // offset 0x0
-    PVec random;  // offset 0x48
+    ValVec3 random;  // offset 0x48
 };
 
 #include "game/tobj.h"
@@ -239,7 +239,7 @@ u32 ParseFabricFlags(ValueNode* node) {
 }
 
 void CalculateFabricCorner(TVtx* out, ValueNode* node, const ValMatrix* frame) {
-    PVec offset = node->GetVec3("offset");
+    ValVec3 offset = node->GetVec3("offset");
     V2C uv = node->GetPoint("uv");
     ValVec3 c = node->GetVec3Or("color", ValV3(1.0f, 1.0f, 1.0f));
     MulVecM(&out->pos, &offset, &frame->rot);
@@ -497,12 +497,12 @@ void DeleteFabricResources(Fabric* f) {
 }
 
 // Verlet step with one force for every particle.
-void IntegrateFabric(Fabric* f, const PVec* force, f32 drag) {
+void IntegrateFabric(Fabric* f, const ValVec3* force, f32 drag) {
     f32 k1;
-    PVec a;
+    ValVec3 a;
     RVec3* cur_vertex;
     RVec3* prev_vertex;
-    PVec t;
+    ValVec3 t;
     f32 k2;
     int i;
     k2 = -(1.0f - drag);
@@ -527,11 +527,11 @@ void IntegrateFabric(Fabric* f, const PVec* force, f32 drag) {
 }
 
 // Verlet step with a force per particle.
-void IntegrateFabricVerlet(Fabric* f, const PVec* forces, f32 drag) {
+void IntegrateFabricVerlet(Fabric* f, const ValVec3* forces, f32 drag) {
     f32 k1 = 2.0f - drag;
     f32 k2 = -(1.0f - drag);
     f32 step = (1.0f / 60.0f) * (1.0f / 60.0f);
-    PVec t;
+    ValVec3 t;
     int i;
     for (i = 0; i < f->count; i++, forces++) {
         RVec3* prev_vertex;
@@ -557,7 +557,7 @@ void RelaxFabricSticks(Fabric* f) {
         Stick* stick = &f->sticks[i];
         RVec3* first_vertex = &f->cur[stick->a];
         RVec3* second_vertex = &f->cur[stick->b];
-        PVec d;
+        ValVec3 d;
         f32 k;
         f32 kb;
         f32 ka;
@@ -585,9 +585,9 @@ void UpdateFabricAnchors(Fabric* f) {
     }
 }
 
-void GenerateFabricForces(PVec* out, int n, f32 gravity, f32 wind, const PVec* random) {
+void GenerateFabricForces(ValVec3* out, int n, f32 gravity, f32 wind, const ValVec3* random) {
     f32 wind_speed = 0.0f;
-    PVec dir;
+    ValVec3 dir;
     f32 wx;
     f32 wy;
     f32 wz;
@@ -662,8 +662,8 @@ void UniformFabricMan::Update(MList* ctx) {
         if (run) {
             f32 wind = f->wind;
             gravity = f->gravity;
-            PVec force;
-            PVec w;
+            ValVec3 force;
+            ValVec3 w;
             GetWindVelocity(&w);
             force.x = w.x * wind;
             force.y = w.y * wind;
@@ -723,7 +723,7 @@ void NonUniformFabricMan::Update(MList* ctx) {
     int i;
     for (i = 0; i < count; f++, i++) {
         if (run) {
-            PVec forces[32];
+            ValVec3 forces[32];
             GenerateFabricForces(forces, f->f.count, f->f.gravity, f->f.wind, &f->random);
             IntegrateFabricVerlet(&f->f, forces, f->f.drag);
             RelaxFabricSticks(&f->f);
@@ -785,8 +785,8 @@ void ManualFabricMan::Update(void) {
     for (i = 0; i < count; f++, i++) {
         f32 wind = f->wind;
         gravity = f->gravity;
-        PVec force;
-        PVec w;
+        ValVec3 force;
+        ValVec3 w;
         GetWindVelocity(&w);
         force.x = w.x * wind;
         force.y = w.y * wind;

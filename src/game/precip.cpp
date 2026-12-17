@@ -58,8 +58,8 @@ public:
     void Wobble(void);
     void Frustum(void);
     void Drift(void);
-    void Move(f32 turn, const ValMatrix* cam, const PVec* d);
-    void Add(const PVec* p);
+    void Move(f32 turn, const ValMatrix* cam, const ValVec3* d);
+    void Add(const ValVec3* p);
     void Fill(void);
     void Spawn(void);
 
@@ -78,7 +78,7 @@ public:
     ValVec3 lastDir;  // offset 0x38
     ValVec3 vel;      // offset 0x44
     ValVec3 grav;     // offset 0x50
-    PVec wob[8];      // offset 0x5C
+    ValVec3 wob[8];   // offset 0x5C
 };
 
 class RainSystem {
@@ -89,8 +89,8 @@ public:
     void Update(void);
     void Draw(void);
     void Frustum(void);
-    void Move(const PVec* d);
-    void Add(const PVec* p);
+    void Move(const ValVec3* d);
+    void Add(const ValVec3* p);
     void Fill(void);
     void Spawn(void);
 
@@ -307,7 +307,7 @@ void DrawLightning(void) {
 }
 
 static inline f32 Area(const ValVec3* a, const ValVec3* b) {
-    PVec c;
+    ValVec3 c;
     PSVECCrossProduct(a, b, &c);
     return PSVECMag(&c);
 }
@@ -415,7 +415,7 @@ void SplashRainOnCars(const EfxEntry* hits, int n) {
             MulVecM(&nrm, &d->n, &o->m.rot);
             f32 dot = PSVECDotProduct(&dir, &nrm);
             ValVec3 vel;
-            PVec c;
+            ValVec3 c;
             PSVECCrossProduct(&d->sv, &d->tv, &c);
             int cnt = -dot * (2.5f * PSVECMag(&c));
             if (cnt < 1) {
@@ -531,7 +531,7 @@ void SnowSystem::Update(void) {
     cam = *GetViewCamera(view);
     Frustum();
     ValVec3 d;
-    PVec c;
+    ValVec3 c;
     ValVec3 g;
     g.x = 0.0f;
     g.y = -1.0f;
@@ -619,7 +619,7 @@ void SnowSystem::Drift(void) {
     driftY = EfxRandomFloat(-1.5f, 1.5f);
 }
 
-void SnowSystem::Move(f32 turn, const ValMatrix* cam, const PVec* d) {
+void SnowSystem::Move(f32 turn, const ValMatrix* cam, const ValVec3* d) {
     f32 tx = tanHalf / GetWidescreenScale();
     f32 ty = tanHalf;
     f32 dt = GetPrecipDeltaTime();
@@ -636,8 +636,8 @@ void SnowSystem::Move(f32 turn, const ValMatrix* cam, const PVec* d) {
     RVec3* out = pts;
     for (int i = 0; i < count; i++) {
         RVec3* p = &pts[i];
-        PVec* w = &wob[i % 8];
-        PVec v;
+        ValVec3* w = &wob[i % 8];
+        ValVec3 v;
         v.x = p->x + wind.x;
         v.y = p->y + wind.y;
         v.z = p->z + wind.z;
@@ -655,7 +655,7 @@ void SnowSystem::Move(f32 turn, const ValMatrix* cam, const PVec* d) {
     count = out - pts;
 }
 
-void SnowSystem::Add(const PVec* p) {
+void SnowSystem::Add(const ValVec3* p) {
     pts[count] = *p;
     count++;
 }
@@ -666,7 +666,7 @@ void SnowSystem::Fill(void) {
         f32 z = EfxRandomFloat(near, far);
         f32 r = tanHalf * z;
         f32 x = EfxRandomFloat(-r, r);
-        PVec p;
+        ValVec3 p;
         p.Set(x, EfxRandomFloat(-r, r), z);
         Add(&p);
     }
@@ -686,7 +686,7 @@ void SnowSystem::Spawn(void) {
         f32 rx = EfxRandomFloat(-ax, ax);
         f32 ry = EfxRandomFloat(-ay, ay);
         f32 z = near + r * (far - near);
-        PVec p;
+        ValVec3 p;
         p.Set(tx * z * (g.x + rx), ty * z * (g.y + ry), z);
         Add(&p);
     }
@@ -778,18 +778,18 @@ void RainSystem::Frustum(void) {
     far = (-b + (f32)sqrt(Sq(b) - 4.0f * s * c)) / (2.0f * s);
 }
 
-void RainSystem::Move(const PVec* d) {
+void RainSystem::Move(const ValVec3* d) {
     f32 tx = tanHalf / GetWidescreenScale();
     f32 ty = tanHalf;
     f32 k = -10.0f * GetPrecipDeltaTime();
-    PVec m;
+    ValVec3 m;
     m.x = d->x + dir.x * k;
     m.y = d->y + dir.y * k;
     m.z = d->z + dir.z * k;
     RVec3* out = pts;
     for (int i = 0; i < count; i++) {
         RVec3* p = &pts[i];
-        PVec v;
+        ValVec3 v;
         v.x = p->x + m.x;
         v.y = p->y + m.y;
         v.z = p->z + m.z;
@@ -804,7 +804,7 @@ void RainSystem::Move(const PVec* d) {
     count = out - pts;
 }
 
-void RainSystem::Add(const PVec* p) {
+void RainSystem::Add(const ValVec3* p) {
     pts[count] = *p;
     count++;
 }
@@ -815,7 +815,7 @@ void RainSystem::Fill(void) {
         f32 z = EfxRandomFloat(near, far);
         f32 r = tanHalf * z;
         f32 x = EfxRandomFloat(-r, r);
-        PVec p;
+        ValVec3 p;
         p.Set(x, EfxRandomFloat(-r, r), z);
         Add(&p);
     }
@@ -836,7 +836,7 @@ void RainSystem::Spawn(void) {
             f32 rx = EfxRandomFloat(-ax, ax);
             f32 ry = EfxRandomFloat(-ay, ay);
             f32 z = near + r * (far - near);
-            PVec p;
+            ValVec3 p;
             p.Set(tx * z * (g.x + rx), ty * z * (g.y + ry), z);
             Add(&p);
         }
@@ -846,7 +846,7 @@ void RainSystem::Spawn(void) {
             f32 z = Lerp(near, far, r + -vel.z * (Sq(r) - r));
             f32 a = EfxRandomFloat(-z, z);
             f32 b = EfxRandomFloat(-z, z);
-            PVec p;
+            ValVec3 p;
             p.Set(tx * a, ty * b, z);
             Add(&p);
         }
