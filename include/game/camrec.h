@@ -7,8 +7,6 @@ class CarBody;
 
 // The per-player camera record kept by cammgr (four of them) and copied by namedcam.
 
-typedef ValVec3 CamVec3;
-
 // Mount camera timing (plain data; copied word by word).
 struct CamMountTime {
     u32 w[4];   // offset 0x0

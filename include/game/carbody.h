@@ -71,10 +71,6 @@ struct CbWheel {
     u32 flags;       // offset 0x70
 };
 
-// A plain 3-vector (carbody's physics tables).
-// Plain 3-vector without constructors: copies move words.
-typedef ValVec3 HVec;
-
 // One body joint / detachable part slot (18 of them at 0x152C, 0x80 bytes; cardmg's damage parts).
 struct CbJoint {
     ValMatrix* on;     // offset 0x0, the part's bone frame (0: no such part)

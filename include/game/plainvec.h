@@ -3,17 +3,6 @@
 
 #include "game/common.h"
 
-// The plain 3-float vector spellings the game units use, one declaration each. They are kept apart from RVec3/Vec3
-// because their copies and constructors differ (a struct with a constructor copies with floats). Names unproven.
-
-// The plain 3-vector spellings the units used are all ValVec3 (vector unification, 2026-11-16).
-typedef ValVec3 V3;
-typedef ValVec3 PVec;
-typedef ValVec3 PVec3;
-typedef ValVec3 CVec3;
-typedef ValVec3 BVec;
-typedef ValVec3 VecP;
-
 // A ValVec3 built from three floats.
 struct ValV3 : RVec3 {
     ValV3(void) {}
