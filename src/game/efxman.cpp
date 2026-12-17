@@ -6,6 +6,7 @@
 // fixed order.
 // Talks to: partman, sparks, skid, fire, partemit, birds, stuntpart, world.
 #include "game/partman.h"
+#include "game/tutorial.h"
 
 struct RaceSetup;
 #include "game/amaster.h"
@@ -55,7 +56,6 @@ struct EfxShort {
 };
 
 extern "C" {
-void DrawTutorial3D(void);
 void DrawBoostAreas(void);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 

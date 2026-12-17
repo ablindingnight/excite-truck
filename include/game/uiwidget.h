@@ -123,7 +123,7 @@ public:
 // No declared destructor (implicit: 0x80215348, in uiapi's implicit-destructor run); HandleKey is an inline of uiapi.cpp.
 class UIHotKey : public UIWidget {  /* Class name unproven */
 public:
-    virtual int HandleKey(int key);
+    virtual int HandleKey(int pressed);
     unsigned short key;            // 0x244
     void* action;       // 0x248
     void* param;        // 0x24C

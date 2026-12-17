@@ -30,7 +30,7 @@ struct MenuEntry {
 
 class Window {
 public:
-    Window(const char* bg, s32 x, s32 y, s32 w, s32 h, s32 f490);
+    Window(const char* bg, s32 x, s32 y, s32 w, s32 h, s32 f);
     ~Window(void);
 
     void* stamp;                // offset 0x0
@@ -96,6 +96,34 @@ void MoveMenuVertical(Window* win);
 void MoveMenuVerticalBack(Window* win);
 void SetMenuIndex(Window* win, int i);
 int* UpdateMenuEntries(Window* win, s32 id, UIWidget* widget);
+#ifdef __cplusplus
+}
+#endif
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void AddWidgetToWindow(Window* win, UIWidget* widget, int group);
+void CloseWindowWidgets(Window* win);
+void DisableWidgetGroup(Window* win, int group);
+void DrawVisibleWidgets(Window* win);
+void DrawWindowContent(Window* win);
+void EnableWidgetGroup(Window* win, int group);
+void FocusWindowWidgetById(Window* win, int id);
+void ForwardPointerToHover(Window* win, s32 x, s32 y);
+gArtSet* GetWindowCursor(Window* win);
+void HandleWindowPress(Window* win, s32 x, s32 y);
+void HandleWindowPressRelease(Window* win, s32 x, s32 y);
+void HandleWindowRelease(Window* win, s32 x, s32 y);
+int IsWidgetGroupVisible(Window* win, int group);
+void MoveWindowGroup(Window* win, int group, int a, int b);
+void OpenWindowWidgets(Window* win);
+void ScrollWindowHoverUp(Window* win, s32 x, s32 y);
+void TickWindowWidgets(Window* win);
+void UpdateWindowPointer(Window* win, s32 x, s32 y);
+void UpdateWindowWidgets(Window* win);
+void WindowPressB(Window* win, s32 x, s32 y);
 #ifdef __cplusplus
 }
 #endif

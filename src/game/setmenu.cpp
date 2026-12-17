@@ -55,7 +55,6 @@ public:
 };
 
 extern "C" {
-void UIMoveGroup(s32 group, s32 x, s32 y);
                      // widescreen mode
 }
 

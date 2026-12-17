@@ -53,6 +53,7 @@
 #include "macros.h"
 #include "game/controls.h"
 #include "game/world.h"
+#include "game/tutorial.h"
 
 
 // Two AI tuning constants defined here (first in this unit's .sdata2) and read by aidriver.
@@ -108,9 +109,7 @@ void DeleteDashSoundPlayer(void);
 void FreeDashText(void);
 }  // extern "C"
 extern "C" {
-void UpdateTutorialCamera(void);
 int DrawPopup(void);
-int DrawTutorial(void);
 int HandlePopupInput(int key);
 void StartReturnToCarCam(int player);
 }  // extern "C"

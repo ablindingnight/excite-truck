@@ -705,7 +705,6 @@ int DisplayCourseSelectionMenu(s32* key, const char* sel, PathEventList* list) {
     return 0;
 }
 
-int IsFirstLayout(void);
 
 int ChooseMultiplayerCourse(s32* key, const PathEventList* list) {
     int i = list->Find(*key);

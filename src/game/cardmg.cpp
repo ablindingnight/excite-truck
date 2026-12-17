@@ -31,6 +31,7 @@
 #include "game/carbody.h"
 #include "game/plainvec.h"
 #include "macros.h"
+#include "game/tutorial.h"
 
 
 // One entry of the damageable part table.
@@ -510,7 +511,6 @@ void DentBodyPoint(CarBody* car, int i, const ValVec3* push, int from, int depth
 #include "game/deity.h"
 
 extern "C" {
-void TutorialEvent(int a, int car, int b);
 void InitCrashState(int car);
 
 

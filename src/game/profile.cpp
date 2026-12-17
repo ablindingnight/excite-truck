@@ -66,7 +66,6 @@ int IsChallengePathDoneInSlot(int, int);
 extern char gProfileMenuSlotNames[4][18];
 extern int gProfileMenuIcons[4];
 extern char* gSelectedSlotName;
-int ShowYesNoDialogWithPoll(const char* title, const char* message, int (*poll)(int*));
 
 // Forward declarations for bodies defined below.
 void UpdateSlotLabels(void);

@@ -20,19 +20,10 @@
 #include "game/gamedb.h"
 #include "game/eventtype.h"
 #include "game/deity.h"
+#include "game/tutorial.h"
 
 
 extern "C" {
-void InitTutorial(void);
-void ShutdownTutorialChallenges(void);
-void StartTutorialChallenge(void);
-void UpdateTutorial(void);
-int DrawTutorial(void);
-f32 GetTutorialTime(void);
-int HandleTutorialKey(int a, int b);
-int GetTutorialTaskState(void);
-extern "C" int IsTutorialDone(void);
-int IsTutorialTaskActive(void);
 void CareerAdjustDamage(int car, PlayerLook* look);
 void AwardsCarCollision(int a, int b, int c);
 CSubTaskMgr* CreateSubTaskManager(int a);

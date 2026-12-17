@@ -30,7 +30,6 @@ public:
 
 extern "C" {
 
-int ShowYesNoDialogWithPoll(const char* title, const char* msg, int (*poll)(int*));
 }
 
 u8 gSaveSpinnerLit[3];       // which circles are lit

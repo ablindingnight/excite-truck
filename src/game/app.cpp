@@ -41,6 +41,7 @@
 #include "game/sound.h"
 #include "game/gtext.h"
 #include "game/options.h"
+#include "game/uiapi.h"
 
 void FlagsInit(void);
 void FlagsShutdown(void);
@@ -69,10 +70,8 @@ void RegisterCareerCallbacks(void);
 void RecordManagerBegin(void);
 void fn_802789A8(void);
 void RoadSoundInit(void);
-void UIBegin(void);
 void fn_802789AC(void);
 
-void UIEnd(void);
 void RoadSoundShutdown(void);
 void fn_802789B0(void);
 void HandleAppShutdown(void);

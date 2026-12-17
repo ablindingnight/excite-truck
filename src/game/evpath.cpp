@@ -4,6 +4,7 @@
 // guesses apart from the strings.
 // Talks to: eventpath, unlocks, recscreen, uiobjs, locale, difficulty.
 #include "game/credits.h"
+#include "game/uiapi.h"
 
 class Window;
 #include "game/difficulty.h"
@@ -50,8 +51,6 @@ class Window;
 
 extern "C" {
 void ShowEventRecordsMenu(int event, int difficulty);
-void UIHideGroup(int s);
-void UIShowGroup(int s);
 void LoadScreenAssets(void);
 }
 
@@ -611,7 +610,6 @@ int CanLeaveCupScreen(int) {
 int IsUnlockAll(void);
 
 extern "C" {
-void PlayUISound(int s);
 
 // Moves the cursor to the current event's slot; returns whether it is selectable.
 int ConfirmCup(int) {

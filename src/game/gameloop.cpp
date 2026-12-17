@@ -14,6 +14,7 @@
 #include "game/dashhelper.h"
 #include "game/sound.h"
 #include "game/deity.h"
+#include "game/tutorial.h"
 
 // Address-only name kept private until the function has a proven role.
 extern "C" void fn_802D08C4(int unk);
@@ -84,7 +85,6 @@ extern f32 gDMADrawTime;  // last DMA draw time
 void SpuSetBankPauseVolume(int i, int x);
 
 void StartAwardRecordAnimation(void);
-void LoadTutorialAssets(void);
 void LoadCarTexture(void);
 void InitVolumeDash(void);
 void LoadTedashValues(void);
@@ -95,7 +95,6 @@ void fn_80265D78(void);
 void FreeTedash(void);
 void FreeVolumeDash(void);
 void ForgetSplitScreenCarTexture(void);
-void UnloadTutorialAssets(void);
 void ClearAwardDisplay(void);
 void FinalizeRaceResults(void);
 void FillRaceStandings(RaceStandings* res);
@@ -105,13 +104,11 @@ int IsPopupActive(void);
 void DrawWhiteout(void);
 
 void SetVolumeDashCallbacks(int (*fn)(int, int), void (*draw)(void));
-int HandleTutorialMenuChoice(int);
 int IsNetworkHost(void);
 void NetworkRequestRaceRestart(int unk);
 void NetworkRequestRaceExit(void);
 void DisableHumanAwards(void);
 int HandlePopupInput(int key);
-int TutorialAllowsPause(void);
 void ProcessPlayerInput(void);
 #ifdef __MWERKS__
 int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend r3, retail callers read it whole

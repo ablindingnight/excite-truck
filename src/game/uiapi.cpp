@@ -57,7 +57,7 @@ inline UIImage::~UIImage(void) {}
 #include "game/locstring.h"
 
 extern "C" void SetWindowStyle(Window*, int, s32);
-extern "C" void UIPlayVideo(const char*);
+extern "C" void UIPlayVideo(const char* movie);
 
 class Window;
 extern "C" void HideWidgetGroup(Window* window, s32 group, f32 time);
@@ -67,9 +67,8 @@ extern "C" void WidgetWindowEnableGroup(Window* window, s32 group);
 extern "C" void WidgetWindowDisableGroup(Window* window, s32 group);
 extern "C" void WidgetWindowMoveGroup(Window* window, s32 group, s32 a, s32 b);
 
-extern "C" void SetMenuIndex(Window* win, int i);
 
-extern "C" gArtSet* GetUIArrowImage(int, int);
+extern "C" gArtSet* GetUIArrowImage(int dir, int set);
 s32 StartsWithDollar(u8* text);
 // Name of the last layout UIBegin saw (first .data object of the unit).
 extern "C" char gLastLayoutName[100];
@@ -99,8 +98,8 @@ s32 StartsWithDollar(u8 *text) {
     return ((s8) *text - 0x24) == 0;
 }
 
-extern "C" void UIBeginMode(int);
-extern "C" void UIEndMode(int);
+extern "C" void UIBeginMode(int mode);
+extern "C" void UIEndMode(int mode);
 extern "C" int gUILastFrameTime;
 extern "C" float gUIFrameTime;
 extern "C" int gUIMode;
@@ -371,8 +370,8 @@ public:
     }
     virtual ~UIImageRef(void);
     virtual void Extra(void);  /* Helper name unproven */
-    virtual void Draw(int x, int y, int a, int b, int c, int frame);
-    virtual void Rect(int x, int y, int* left, int* top, int* right, int* bottom);
+    virtual void Draw(int arg1, int arg2, int arg3, int arg4, int arg5, int arg6);
+    virtual void Rect(int arg1, int arg2, int* arg3, int* arg4, int* arg5, int* arg6);
     virtual int Frames(void);
 
     const char* name;  // 0x4
@@ -493,10 +492,10 @@ extern "C" int gUICustomHandlerIndex;
 extern "C" const char* gUIDefaultChoices;
 const char* gUIDefaultChoices = "MIN\0LOW\0MEDIUM\0HIGH\0MAX\0";
 
-extern "C" gArtSet* GetUIArrowImage(int, int);
+extern "C" gArtSet* GetUIArrowImage(int dir, int set);
 extern "C" int JoyUsesMenuFocus(void);
 extern "C" unsigned int CountNullTerminatedStrings(const char*);
-extern "C" void GetSpinCtlLayout(s32 *, s32 *, s32 *, s32 *, s32, s32, s32);
+extern "C" void GetSpinCtlLayout(s32 * arg0, s32 * arg1, s32 * arg2, s32 * arg3, s32 arg4, s32 arg5, s32 arg6);
 // Float parameter positions follow the call site's evaluation order (scale is read after the value pointer).
 
 
@@ -537,8 +536,8 @@ public:
     virtual void OnAddedToWindow(void);
     virtual void Update(void);
     virtual void UpdateBackground(void);
-    virtual void PressPrimary(int a, int b);
-    virtual void ReleasePrimary(int a, int b);
+    virtual void PressPrimary(int x, int y);
+    virtual void ReleasePrimary(int x, int y);
     virtual void PressSecondary(int x, int y);
     virtual void ReleaseSecondary(int x, int y);
     virtual gArtSet* CursorImage(void);
@@ -1223,7 +1222,6 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
 
 
 extern "C" void ClearKeyQueue(void);
-extern "C" void FocusWindowWidgetById(Window*, int);
 extern "C" void LoadUiAnimsForLayout(const char*);
 extern "C" int RunWindow(Window*);
 extern "C" void fn_80236950(void);

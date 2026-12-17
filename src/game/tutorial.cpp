@@ -156,7 +156,6 @@ typedef Bound TPath; // Shared actual producer: n at0, cap at4, points at8.
 extern "C" {
 void DrawTutorialPopup(const char* title, const char* msg);
 int GetTutorialLevelInEvent(void);
-int CountMandatoryChallenges(void);
 void RemoveStuntWatcher(class StuntWatcher* w);  // remove stunt watcher
 void StartRingChalSet(int a, int b, int c);
 
@@ -938,7 +937,6 @@ s32 GetTutorialLevel(void) {
     return v;
 }
 
-int CountTutorialEvents(void);
 
 int CountMandatoryChallenges(void) {
     int n = CountTutorialEvents();

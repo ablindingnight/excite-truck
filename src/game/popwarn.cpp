@@ -42,6 +42,8 @@
 #include <math.h>
 #include "game/keycode.h"
 #include "game/rjoy.h"
+#include "game/uiapi.h"
+#include "game/tutorial.h"
 
 struct gArtSet;
 
@@ -63,23 +65,14 @@ struct ModeEntry {
 extern "C" {
 void gArtForget(gArtSet* art_set);
 void ShowBootLogoLayout(const char* lyt);
-void UIShowGroup(int group);
-void UIHideGroup(int group);
-void UISetMenuIndex(s32 menu_index);
-void UIDisableGroup(int group);
 void gArtForget(gArtSet* art_set);
 int IsChallengePathDone(int i);
 int IsCareerPathFullyUnlocked(int a);
 int IsCareerPathDone(int i);
-void UIEnableGroup(int group);
-s32 UIGetMenuIndex(void);
 int AreFirstTwoControllersConnected(void);
 extern "C" int MatchKeySequence(const u16* seq);
 void fn_8020C918(int a);
 s32 GetControlGroup(u8* p);
-f32 GetUIFrameTime(void);
-void PlayUISound(int sound_index);
-void UIMoveGroup(int i, int dx, int dy);
 void DisplayThankYouScreen(void);
 gArtSet* gArtGet(const char* art);
 }
@@ -490,12 +483,10 @@ void SelectAndLoadProfile(void);
 void RunCareer(int a);
 void MenuDoChallengeMode(int a);
 void StartHeadToHeadMode(void);
-void ShowOkDialog(const char* title, const char* text);
 void ShowOptionsMenu(void);
 void RunPlayerRace(void);
 void HandleTutorialMenu(void);
 void HandleRecordsMenu(void);
-void CompleteAllTutorials(void);
 void AddSneakerScores(void);
 int RunDemoProfileMenu(void);
 
@@ -812,8 +803,6 @@ public:
 int IsUnlockAll(void);
 
 extern "C" {
-int CountMandatoryChallenges(void);
-int GetTutorialLevel(void);
 int IsCareerDone(int a);
 
 // The demo main menu: works out which modes are open, then runs the menu (career and challenge go

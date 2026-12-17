@@ -4,10 +4,10 @@
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/joy.h"
+#include "game/uiapi.h"
 
 extern "C" {
 s32 GetInputChannel(void);
-void ShowOkDialog(const char* title, const char* msg);
 }
 
 

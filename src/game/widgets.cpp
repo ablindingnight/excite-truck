@@ -74,7 +74,6 @@ extern "C" {
 void DrawTabBoxBackground(float,float,float,float);
 void SelectNextNavItem(UIWidget*);void UpdateNavigationSelection(UIWidget*);
 
-int GetUIWidgetGroup();
 void InitializeWidgetFragment(UIWidget*,int,int,int,int,int);
 void UpdateWidgetBounds(UILabel*);
 
@@ -190,13 +189,11 @@ void UpdateChoiceWidgetText(Multi* self);
 
 
 extern "C" {
-gArtSet* UIGetArrowImage(int,int);
 
 }
 
 // Console layout witness: pointer fields are typed; prefix ownership and a 64-bit layout remain open.
 extern "C" {
-void SuppressKeySound();
 void UpdateUIPulse(int);
 }
 

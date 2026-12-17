@@ -48,45 +48,24 @@ class UIWidget;
 
 extern "C" {
 
-gArtSet* GetWindowCursor(Window* w);
 void ProcessWidgetWindowUpdate(void);
-void TickWindowWidgets(Window* w);
-void DrawVisibleWidgets(Window* w);
 
-void DrawWindowContent(Window* win);
-void HandleWindowPressRelease(Window* win, s32 x, s32 y);
-void HandleWindowRelease(Window* win, s32 x, s32 y);
-void HandleWindowPress(Window* win, s32 x, s32 y);
-void WindowPressB(Window* win, s32 x, s32 y);
-void UpdateWindowPointer(Window* win, s32 x, s32 y);
-void ScrollWindowHoverUp(Window* w, s32 x, s32 y);
-void ForwardPointerToHover(Window* w, s32 x, s32 y);
 
-void UpdateUIFrameTime(void);
-void UpdateWindowWidgets(Window* win);
 void HandleMemcardAsyncError(void);
 void RenderWidgetWindows(void);
 void DrawWindowCursor(void);
-int UIIsLite(void);
 void fn_80230DA0(void);
-int IsWidgetGroupVisible(Window* win, int group);
-void EnableWidgetGroup(Window* win, int group);
-void DisableWidgetGroup(Window* win, int group);
-void MoveWindowGroup(Window* win, int group, int a, int b);
-void AddWidgetToWindow(Window* win, UIWidget* widget, int group);
 #ifdef __MWERKS__
 extern "C" int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
 #else
 extern "C" int IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 void PushUiAnimeState(void);
-void OpenWindowWidgets(Window* w);
 void CallWindowFade(Window* w, int phase, WinFade* fade, f32 t);
 void RunWidgetWindowFrame(void);
 void SetUiAnimeReverse(void);
 void PresentWindowCloseFrames(void);
-void CloseWindowWidgets(Window* w);
-void fn_80217478(Window* w);
+void fn_80217478(Window* win);
 void PopAnimState(void);
 
 

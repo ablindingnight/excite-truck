@@ -41,9 +41,6 @@
 
 extern "C" {
 int IsChallengePathDone(int a);
-int UIGroupIsVisible(int group);
-void UIEnableGroup(int group);
-int ShowYesNoDialogSimple(const char* head, const char* body, int a);
 void EditDefaultPlayerName(int slot);
 void ShowSoundOptions(void);
 void LoadDisplayLayout(void);

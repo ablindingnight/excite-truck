@@ -4,9 +4,9 @@
 #include "game/menustate.h"
 
 extern "C" {
-void UIHideGroup(int group);
-void UIShowGroup(int group);
-void UIMoveGroup(int i, int dx, int dy);
+void UIHideGroup(s32 group);
+void UIShowGroup(s32 group);
+void UIMoveGroup(s32 group, s32 x, s32 y);
 f32 GetUIFrameTime(void);
 s32 GetControlGroup(u8* item);  // the menu item index of a widget
 }

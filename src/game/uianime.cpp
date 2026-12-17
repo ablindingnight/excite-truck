@@ -20,13 +20,13 @@
 #include "game/uicontext.h"
 #include "game/haschild.h"
 #include "game/timedkey.h"
+#include "game/uiapi.h"
 
 
 
 
 extern "C" {
 void UIUpdateAnimeContext(s32 style_index, void* style);
-const char* GetLastLayoutName(void);
 }
 
 extern char gUiAnimFileName[100];  // anim file for the next push (defined after sMenuEnd)

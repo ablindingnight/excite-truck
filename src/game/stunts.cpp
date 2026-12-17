@@ -66,7 +66,6 @@ extern "C" {
 char* FormatNumberWithCommas(char* buf, int size, u32 value);  // format a score
 void AddAwardIntStat(u32 type, int car, long v);  // stop a rumble effect (awards.cpp)
 void RecordAwardStat(u32 type, int car, f32 v);  // awards.cpp
-int TutorialAllowsStunts(void);
 }
 
 

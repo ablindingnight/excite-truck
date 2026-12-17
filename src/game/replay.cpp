@@ -42,10 +42,10 @@
 #include "game/dashhelper.h"
 #include "game/sound.h"
 #include "game/phystask.h"
+#include "game/uiapi.h"
 
 extern "C" {
 
-void UpdateUIFrameTime(void);
 
 void SetDebugCameraMode(int cam);
 

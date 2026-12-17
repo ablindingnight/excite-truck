@@ -2,6 +2,7 @@
 // passed, the current one and the locked ones. Names are guesses apart from the element names.
 // Layout "tutorial.lyt"; the sets are set1 to set4. Talks to: tutorial, ident, opsound.
 #include "game/common.h"
+#include "game/tutorial.h"
 
 struct EventInfo;
 #include "game/uiapi.h"
@@ -25,11 +26,9 @@ struct TutorialChoice {
 };
 
 extern "C" {
-int GetTutorialLevel(void);       // lessons passed
-int CountTutorialEvents(void);       // set count
-extern "C" EventInfo* FindTutorialEvent(int n);
+       // lessons passed
+       // set count
 int CountEventChallenges(void* set);  // lessons in a set
-void RunTutorialEvent(int set);
 }
 
 int gNextLessonSet;  // set holding the next lesson

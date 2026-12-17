@@ -85,4 +85,26 @@ void UIPlayTransitionOut(const char* filename);
 extern "C++" gArtSet* GetBlinkerArt(s32 arg0);
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+int IsFirstLayout(void);
+void ShowOkDialog(const char* title, const char* message);
+int ShowYesNoDialogWithPoll(const char* title, const char* message, int (*poll)(int*));
+void UIBegin(void);
+void UIEnableGroup(s32 group);
+void UIEnd(void);
+void UIMoveGroup(s32 group, s32 x, s32 y);
+void UpdateUIFrameTime(void);
+const char* GetLastLayoutName(void);
+int GetUIWidgetGroup(void);
+int ShowYesNoDialogSimple(const char* title, const char* message, int defaultNo);
+gArtSet* UIGetArrowImage(int dir, int set);
+s32 UIGroupIsVisible(s32 group);
+int UIIsLite(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif
