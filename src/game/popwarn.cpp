@@ -66,15 +66,12 @@ struct ModeEntry {
 };
 
 extern "C" {
-void gArtForget(gArtSet* art_set);
 void ShowBootLogoLayout(const char* lyt);
-void gArtForget(gArtSet* art_set);
 int IsCareerPathFullyUnlocked(int a);
 int AreFirstTwoControllersConnected(void);
 void fn_8020C918(int a);
 s32 GetControlGroup(u8* p);
 void DisplayThankYouScreen(void);
-gArtSet* gArtGet(const char* art);
 }
 
 
@@ -1014,8 +1011,6 @@ void MenuArt::Update(void) {
     scroll = scroll + (f32)rate * dt;
 }
 
-extern "C" f32 GetArtHeight(gArtSet* art_set, int flag);
-extern "C" void DrawArtPictureAtPosition(gArtSet* art_set, int flag, f32 x, f32 y, f32 z);
 
 // Draws the scrolling warning text, wrapping the scroll offset at the box width.
 void MenuArt::Draw(void) {

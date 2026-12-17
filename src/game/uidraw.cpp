@@ -25,8 +25,6 @@
 #include "game/random.h"
 #include "game/uianime.h"
 
-void UIContextBegin(void);
-void UIContextEnd(void);
 
 extern "C" {
 UIContext* CreateUIContext(const ValMatrix* xform, f32 alpha = 1.0f);

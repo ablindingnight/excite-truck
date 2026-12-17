@@ -90,7 +90,6 @@ TrackNode* gArtSetTrackerList;  // the open art sets
 extern "C" {
 
 
-void DrawArtPictureRect(gArtSet* art_set, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, int color);
 
 void TrackArtSet(gArtSet* art_set) {
     if (art_set) {

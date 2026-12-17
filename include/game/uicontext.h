@@ -6,8 +6,8 @@
 #include "game/math_types.h"
 class UIContext {
 public:
- static void* operator new(unsigned long,const char*);
- static void operator delete(void*);
+ static void* operator new(unsigned long size,const char* tag);
+ static void operator delete(void* p);
  ValMatrix xf;
  float alpha;
  float height_scale;
@@ -19,10 +19,19 @@ extern "C" {
 void AppendNodeToUIList(UIContext*);
 void PopUIContext(void);
 UIContext* GetTopUIContext(void);
-UIContext* CreateUIContext(const ValMatrix*,float);
+UIContext* CreateUIContext(const ValMatrix* xform,float alpha);
 void DeleteUIContext(UIContext*);
 UIContext* CreateIdentityUIContext(void);
 // Either input may alias out; the producer explicitly handles those cases.
-void CombineUIContexts(UIContext*,const UIContext*,const UIContext*);
+void CombineUIContexts(UIContext* out,const UIContext* l,const UIContext* r);
 }
+
+#ifdef __cplusplus
+void UIContextBegin(void);
+#endif
+
+#ifdef __cplusplus
+void UIContextEnd(void);
+#endif
+
 #endif
