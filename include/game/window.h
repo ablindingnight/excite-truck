@@ -6,19 +6,7 @@ struct gArtSet;
 // The menu window (window.cpp 0x80216D14-0x80218E98), shared by window.cpp, widgetwin.cpp and uiapi.cpp (each had its own
 // view of the 0xDE8 class). Field names are guesses apart from the strings.
 #include "game/common.h"
-
-// A text style (0x3C): copied memberwise, so the floats go through lfs/stfs.
-struct StyleBody {
-    u32 w[12];
-};
-
-struct Style {
-    Style(void) {}
-    StyleBody body;  // offset 0x0
-    f32 f30;         // offset 0x30
-    f32 f34;         // offset 0x34
-    f32 f38;         // offset 0x38
-};
+#include "game/uicontext.h"
 
 class UIWidget;
 class Window;
@@ -43,7 +31,7 @@ public:
     void (*open)(void);      // offset 0x438
     void (*close)(void);     // offset 0x43C
     void (*fade)(int phase, void* fade, f32 t);  // offset 0x440
-    void (*fadeStyle)(Style* s, u32 mask, s32 x, s32 y, s32 h, s32 dh, int a, f32 t);  // offset 0x444
+    void (*fadeStyle)(UIContext* s, u32 mask, s32 x, s32 y, s32 h, s32 dh, int a, f32 t);  // offset 0x444
     UIWidget* hover;           // offset 0x448
     UIWidget* pressed;         // offset 0x44C
     UIWidget* focus;           // offset 0x450
@@ -61,7 +49,7 @@ public:
     int menuCur;             // offset 0x498
     u8 pad49C[0x4A0 - 0x49C];
     MenuEntry menu[64];      // offset 0x4A0
-    Style styles[31];        // offset 0x6A0
+    UIContext styles[31];        // offset 0x6A0
     u8 noSound;              // offset 0xDE4
 };
 

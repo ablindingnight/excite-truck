@@ -57,7 +57,7 @@ inline UIImage::~UIImage(void) {}
 
 #include "game/locstring.h"
 
-extern "C" void SetWindowStyle(Window*, int, s32);
+extern "C" void SetWindowStyle(Window* win, int style_index, const UIContext* style);
 extern "C" void UIPlayVideo(const char* movie);
 
 class Window;
@@ -1213,7 +1213,7 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
                 win->fade = (void (*)(int, void*, f32))s->value;
                 break;
             case kMenuCallbackStyleFade:
-                win->fadeStyle = (void (*)(Style*, u32, s32, s32, s32, s32, int, f32))s->value;
+                win->fadeStyle = (void (*)(UIContext*, u32, s32, s32, s32, s32, int, f32))s->value;
                 break;
             default:
                 GamePanic("UIMAP_FUNC: bad func %d", s->arg1);
@@ -1301,7 +1301,6 @@ extern "C" void UIPlayTransitionIn(const char* filename) {
     MakeTransitionName("transin", filename, transition_name, 0x64);
     UIPlayVideo(transition_name);
 }
-extern "C" void SetWindowStyle(Window*, int, s32);
 extern "C" void UIPlayTransitionOut(const char* filename) {
     char transition_name[0x64];
     MakeTransitionName("transout", filename, transition_name, 0x64);
@@ -1375,7 +1374,7 @@ static void UIRefocus(void) {
     }
 }
 
-extern "C" void UIUpdateAnimeContext(s32 style_index, s32 style) {
+extern "C" void UIUpdateAnimeContext(s32 style_index, const UIContext* style) {
     Window* w = GetActiveWidgetWindow();
     if (w != 0) {
         SetWindowStyle(w, style_index, style);

@@ -35,17 +35,12 @@ u32 GetWidgetGroupMask(int group);
 void AllowKeySound(void);
 void SetCanvasSize(void* p, int a, int b);
 void FreeCanvasPixels(void* p);
-const Style* CreateIdentityUIContext(void);
-void DeleteUIContext(const Style*);  // UIContext* (uictx.cpp); deletes what CreateIdentityUIContext made
 void FreeStamp(void* p);
 void ReleaseCanvas(void* p);
 int FindWidgetAtPosition(Window* win, s32 x, s32 y);
 void PlayWindowKeySound(Window* win, int key);
 int FindWindowWidgetIndex(Window* win, UIWidget* widget);
 void MoveWindowMenuCursor(Window* win, int horizontal, int negative);
-void PopUIContext(void);
-void AppendNodeToUIList(const Style* s);
-const Style* GetTopUIContext(void);
 void AnimateWidgetFadeOut(UIWidget* self, f32 duration);
 void FadeInWidget(UIWidget* self, f32 duration);
 }
@@ -89,7 +84,7 @@ void AllowKeySound(void) { gKeySoundSuppressed = 0; }
 }
 
 Window::Window(const char* bg, s32 x, s32 y, s32 w, s32 h, s32 f) {
-    const Style* s;
+    UIContext* s;
     this->x = x;
     f490 = f;
     this->y = y;
@@ -605,7 +600,8 @@ void DrawWindowContent(Window* win) {
         BOOL pushed = 0;
         if (alpha < 0.9f && win->fadeStyle) {
             pushed = 1;
-            Style tmp = *GetTopUIContext();
+            UIContext tmp;
+            tmp = *GetTopUIContext();
             f32 a = Alpha(widget);
             {
                 s32 x;
@@ -703,7 +699,7 @@ void MoveWindowGroup(Window* win, int group, int a, int b) {
     }
 }
 
-void SetWindowStyle(Window* win, int style_index, const Style* style) { win->styles[style_index] = *style; }
+void SetWindowStyle(Window* win, int style_index, const UIContext* style) { win->styles[style_index] = *style; }
 
 void AddWidgetToWindow(Window* win, UIWidget* widget, int group) {
     win->widgets[win->count++] = widget;
