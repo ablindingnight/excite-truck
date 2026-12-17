@@ -33,7 +33,6 @@ struct StatePacket;
 #include <string.h>
 #include "game/common.h"
 #include "game/vecmul.h"
-#include "game/lerpmtx.h"
 #include "game/physreplay.h"
 #include "game/csreplay.h"
 #include "game/interlude.h"

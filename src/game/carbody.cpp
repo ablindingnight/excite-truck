@@ -72,7 +72,6 @@
 #include "game/psys.h"
 #include "game/units.h"
 #include <math.h>
-#include "game/lerpmtx.h"
 #include "game/eventtype.h"
 #include "game/cartypes.h"
 #include "game/gamemode.h"
@@ -2155,9 +2154,7 @@ void FillCarFlappingParts(CarBody* car, CarDrawState* draw_state);
 void CarBody::FillDrawState(u8* buf) {
     CarDrawState* draw_state = (CarDrawState*)(buf + this->draw_state_offset);
     memset(draw_state, 0, sizeof(CarDrawState));
-    ValMatrix* pose = &((CarDrawState*)(buf + this->draw_state_offset))->pose;
-    InterpolateDrawPose(*pose, this->prev, this->world, gPhysicsTickAlpha);
-    ((CarDrawState*)pose)->hint = this->hint[0];
+    RigidBody::FillDrawState(buf);
     u16 flags = 0;
     if (this->src->IsImpaired()) {
         flags |= 0x40;

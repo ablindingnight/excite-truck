@@ -8,7 +8,6 @@
 #include "game/mem.h"
 #include "game/phystask.h"
 #include "game/physics.h"
-#include "game/lerpmtx.h"
 #include "game/common.h"
 
 #include "game/moduletag.h"
@@ -125,10 +124,8 @@ static inline RVec3 LerpV(const RVec3& a, const RVec3& b, f32 t) {
 
 
 void Wheel::FillDrawState(u8* buf) {
+    RigidBody::FillDrawState(buf);
     WheelPose* p = (WheelPose*)(buf + draw_state_offset);
-    InterpolateDrawPose(p->mtx, prev, world, gPhysicsTickAlpha);
-    p->hint = hint[0];
-    p = (WheelPose*)(buf + draw_state_offset);
     p->car = car;
     p->index = index;
     p->spin = PSVECDotProduct(&avel, &mtx.rot.x);

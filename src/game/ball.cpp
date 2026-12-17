@@ -4,7 +4,6 @@
 // its car. Names are guesses apart from the strings.
 #include "game/mem.h"
 #include "game/physics.h"
-#include "game/lerpmtx.h"
 #include "game/idealline.h"
 
 #include "game/vecmul.h"

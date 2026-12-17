@@ -6,7 +6,6 @@
 #include "game/mem.h"
 #include "game/phystask.h"
 #include "game/physics.h"
-#include "game/lerpmtx.h"
 #include <string.h>
 
 #include "game/common.h"
@@ -407,13 +406,11 @@ void PanelVol::Update(void) {
 }
 
 void PanelVol::FillDrawState(u8* buf) {
-    PanelPose* out = (PanelPose*)(buf + draw_state_offset);
-    InterpolateDrawPose(out->mtx, prev, world, gPhysicsTickAlpha);
-    out->hint = hint[0];
-    PanelPose* q = (PanelPose*)(buf + draw_state_offset);
-    q->model = model;
-    q->part = part;
-    q->car = car;
+    RigidBody::FillDrawState(buf);
+    PanelPose* draw_state = (PanelPose*)(buf + draw_state_offset);
+    draw_state->model = model;
+    draw_state->part = part;
+    draw_state->car = car;
 }
 
 namespace {

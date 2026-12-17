@@ -32,7 +32,6 @@
 #include "game/mathutil.h"
 #include "game/psys.h"
 #include <math.h>
-#include "game/lerpmtx.h"
 #include "game/jointdata.h"
 #include "game/modelinfo.h"
 #include "game/obstshape.h"
@@ -913,9 +912,7 @@ void FencePole::Update(void) {
 // Writes this obstacle's draw state into the frame buffer: its pose (blended from the previous one when the
 // draw falls between physics steps) and part id; links also work out both anchor points.
 void FencePole::FillDrawState(u8* buf) {
-    PhobPose* out = (PhobPose*)(buf + draw_state_offset);
-    InterpolateDrawPose(out->mtx, CollVolume::prev, world, gPhysicsTickAlpha);
-    out->hint = hint[0];
+    RigidBody::FillDrawState(buf);
     if (prev) {
         ValVec3 a;
         ToWorld(&a, &mtx, &anchor);
