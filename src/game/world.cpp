@@ -178,12 +178,6 @@ void ResetSmoke(void);
 void fn_802C1A08(void);
 }
 
-struct Float4 {
-    f32 v[4];
-};
-
-extern const Float4 kSplitAspectScale = {{1.0f, 1.0f, 2.0f, 2.0f}};  // aspect scale per split count
-
 StatePacket* gWorld;  // the world being run
 u8 lbl_8055EB08;
 s32 gLastWorldSerial;
@@ -750,14 +744,13 @@ void GetViewRect(s32* x, s32* y, s32* w, s32* h, int view) {
 }
 
 f32 GetViewAspectScale(int view) {
-    Float4 k;
-    int n;
     if (view < 0) {
         view = gDrawnViewIndex;
     }
-    k = kSplitAspectScale;
-    n = gViewCount - 1;
-    return gWorld->views[view].tanHalf * k.v[n];
+    // By the number of views on the screen, less one.
+    f32 aspect_scale[4] = {1.0f, 1.0f, 2.0f, 2.0f};
+    int split = gViewCount - 1;
+    return gWorld->views[view].tanHalf * aspect_scale[split];
 }
 
 u32 ViewShowsCarBody(int view) {
