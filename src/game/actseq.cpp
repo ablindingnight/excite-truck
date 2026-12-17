@@ -632,9 +632,10 @@ extern "C" {
 }
 
 extern "C" {
-void* FindMorphGroupByName(const char* name);     // find morph group
-void SetMorphGroupPosition(void* group, f32 t);    // set morph group position
-int CheckRegionExists(void* group, int index);  // morph group contains index
+struct MorphGroup;  // mgroup.cpp
+MorphGroup* FindMorphGroupByName(const char* name);     // find morph group
+void SetMorphGroupPosition(MorphGroup* group, f32 t);    // set morph group position
+int CheckRegionExists(MorphGroup* group, int index);  // morph group contains index
                                  
 }
 
@@ -750,7 +751,7 @@ public:
         }
     }
 
-    void* group;     // offset 0x4
+    MorphGroup* group;  // offset 0x4
     s32 index;       // offset 0x8
     s32 length;      // offset 0xC
     s32 delay;       // offset 0x10
