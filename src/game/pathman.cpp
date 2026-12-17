@@ -27,7 +27,7 @@ struct RVec3;
 extern "C" {
 void PrintConsoleMessage(const char* fmt, ...);  // console print
   // ground height
-void AttachEffectEmitter(const char* name, void* obj);
+void AttachEffectEmitter(const char* name, CollVolume* obj);
 }
 
 
@@ -50,7 +50,7 @@ struct PathClient {
     u8 active;               // offset 0x18
     u8 loop;                 // offset 0x19
     f32 speed;               // offset 0x1C
-    void* obj;               // offset 0x20
+    RigidBody* obj;          // offset 0x20
     PathFile* file;          // offset 0x24
     PathFollower* follower;  // offset 0x28
 };
@@ -110,7 +110,7 @@ extern "C" {
 
 void InitializePathManager(void) { new ("pathman") PathMan(); }
 
-void RegisterPathClient(void* obj, const char* name, const char* file) {
+void RegisterPathClient(RigidBody* obj, const char* name, const char* file) {
     int i;
     PathMan* m = gPathMan;
     PathClient* c = &m->clients[m->count++];
@@ -259,7 +259,7 @@ inline void PathMan::Update(void) {
                 if (c->grounded) {
                     mtx.pos.y = GetGroundHeightNoHint(mtx.pos.x, mtx.pos.z) + c->groundOffset;
                 }
-                ((RigidBody*)c->obj)->SetState(&mtx, vel, spin);
+                c->obj->SetState(&mtx, vel, spin);
             } else if (!gPathMemoryWarned) {
                 gPathMemoryWarned = 1;
                 DebugPrint("%s", "pathman: would have used uninitialized memory before");

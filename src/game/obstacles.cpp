@@ -195,7 +195,7 @@ void CreateBoxCollisionCorners(RigidBody* body, f32 x, f32 y, f32 z, f32 spring)
 
 // The other sphcoll shapes built here, likewise declared as far as their construction needs.
 extern "C" {
-void RegisterPathClient(Obstacle* ob, const char* id, const char* path);
+void RegisterPathClient(RigidBody* obj, const char* id, const char* path);
 }
 
 

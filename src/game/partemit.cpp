@@ -10,6 +10,7 @@
 // always on), and the world events that fire them. Names are guesses apart from the strings.
 // Also screen tints. Talks to: efxman, partman, chunks, event, trkefx, terchunk, world.
 #include <string.h>
+#include "game/collvol.h"
 #include "game/common.h"
 #include "game/trkefx.h"
 
@@ -87,12 +88,7 @@ struct EmitterInst {
     s32 emitter;     // offset 0x28
     s16 slot;        // offset 0x2C
     u8 alwaysOn;     // offset 0x2E
-    struct EmitterObj* obj; // offset 0x30
-};
-
-struct EmitterObj {
-    u8 pad[0x60];
-    RVec3 pos;  // offset 0x60
+    CollVolume* obj;        // offset 0x30: the physics object it moves with
 };
 
 // Spawn parameters for one firing.
@@ -191,15 +187,15 @@ void UpdateParticleEmitters(void) {
     for (int i = 0; i < gEmitterInsts.count; i++) {
         // Move each emitter instance with its object and derive its velocity.
         EmitterInst* in = &gEmitterInsts[i];
-        EmitterObj* o = in->obj;
+        CollVolume* o = in->obj;
         if (o) {
-            in->vel.x = o->pos.x - in->pos.x;
-            in->vel.y = o->pos.y - in->pos.y;
-            in->vel.z = o->pos.z - in->pos.z;
+            in->vel.x = o->mtx.pos.x - in->pos.x;
+            in->vel.y = o->mtx.pos.y - in->pos.y;
+            in->vel.z = o->mtx.pos.z - in->pos.z;
             ScaleAdd(&in->vel, 0.016683351f, &in->v);
-            in->pos.x = o->pos.x;
-            in->pos.y = o->pos.y;
-            in->pos.z = o->pos.z;
+            in->pos.x = o->mtx.pos.x;
+            in->pos.y = o->mtx.pos.y;
+            in->pos.z = o->mtx.pos.z;
         } else {
             in->vel.x = in->v.x;
             in->vel.y = in->v.y;
@@ -237,7 +233,7 @@ s32 FindParticleIdByName(const char* name) {
 }
 
 // Attaches the emitters of an effect ("$name" or "name") to a moving object.
-void AttachEffectEmitter(const char* name, EmitterObj* obj) {
+void AttachEffectEmitter(const char* name, CollVolume* obj) {
     char buf[32];
     if (*name == '$') {
         name++;
