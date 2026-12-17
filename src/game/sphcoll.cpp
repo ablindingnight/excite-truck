@@ -1127,7 +1127,9 @@ int CollideSphereCapsule(CollShape* shape, const RVec3* sphere_center, TubeShape
     return hit;
 }
 
-void SphereCollideTube(u8* sphere, u32 tube) { CollideSphereCapsule((CollShape*)sphere, &((SphereShape*)sphere)->world_center, (TubeShape*)tube, ((SphereShape*)sphere)->radius); }
+void SphereCollideTube(SphereShape* sphere, TubeShape* tube) {
+    CollideSphereCapsule(sphere, &sphere->world_center, tube, sphere->radius);
+}
 
 // Sets flat sphere q's radius from how edge-on it is to sphere p, then collides them.
 void CollideSphereFlatSphere(SphereShape* sphere, FlatSphereShape* flat_sphere) {
@@ -1176,7 +1178,7 @@ void CollideTubeFlatSphere(TubeShape* tube, FlatSphereShape* flat_sphere) {
         r = MaxF(a, b);
     }
     flat_sphere->radius = r;
-    SphereCollideTube((u8*)flat_sphere, (u32)tube);
+    SphereCollideTube(flat_sphere, tube);
 }
 
 RVec3 GetShapePosition(BoxShape* box);
@@ -1794,9 +1796,9 @@ void SphereShape::Reset(void) {
     this->world_center.z = 0.0f;
 }
 
-// Collides sphere `p` against volume `o` by its type tag.
-void SphereShape::Collide(u8* other) {
-    switch (((CollShape*)other)->type) {
+// Collides this sphere against `other` by its type tag.
+void SphereShape::Collide(CollShape* other) {
+    switch (other->type) {
     case 'RAGD':
         break;
     case 'FLSR':
@@ -1806,25 +1808,25 @@ void SphereShape::Collide(u8* other) {
         CollideSphereSphere(this, (SphereShape*)other, 0, 0);
         break;
     case 'TUBE':
-        SphereCollideTube((u8*)this, (u32)other);
+        SphereCollideTube(this, (TubeShape*)other);
         break;
     case 'BOX ':
         CollideSphereWithBox(this, (BoxShape*)other, 0, 0);
         break;
     case 'GRUP':
-        ((CollShape*)other)->Collide((u8*)this);
+        other->Collide(this);
         break;
     case 'RING':
         CollideSphereRing(this, (RingVol*)other);
         break;
     case 'POLY':
-        ((CollShape*)other)->Collide((u8*)this);
+        other->Collide(this);
         break;
     case 'PMSH':
-        ((CollShape*)other)->Collide((u8*)this);
+        other->Collide(this);
         break;
     default:
-        GamePanic("Unsupported collision type: Sphere-%x", ((CollShape*)other)->type);
+        GamePanic("Unsupported collision type: Sphere-%x", other->type);
         break;
     }
 }
@@ -1856,9 +1858,9 @@ void SphereShape::DrawDebug(void) {
     DrawDebugSphere(&this->world_center, r, kRed);
 }
 
-// Collides this flat sphere against volume `o` by its type tag.
-void FlatSphereShape::Collide(u8* other) {
-    switch (((CollShape*)other)->type) {
+// Collides this flat sphere against `other` by its type tag.
+void FlatSphereShape::Collide(CollShape* other) {
+    switch (other->type) {
     case 'RAGD':
         break;
     case 'FLSR':
@@ -1875,14 +1877,14 @@ void FlatSphereShape::Collide(u8* other) {
         break;
     case 'GRUP':
     case 'POLY':
-        ((CollShape*)other)->Collide((u8*)this);
+        other->Collide(this);
         break;
     case 'RING':
         CollideFlatSphereRing(this, (RingVol*)other);
         break;
     default: {
         char tag[5] = "fooo";
-        *(s32*)tag = ((CollShape*)other)->type;
+        *(s32*)tag = other->type;
         DebugPrint("flatsphere: Can't collide with type %s", tag);
         break;
     }
@@ -2207,7 +2209,7 @@ static inline void FromBoxCentre(RVec3* d, SphereGroup* group, BoxShape* box) {
     d->z = fp->pos.z - c.z;
 }
 
-// Collides sphere group p against volume q by q's type tag: groups (the heavier side drives), boxes (each member
+// Collides a sphere group against another shape by that shape's type tag: groups (the heavier side drives), boxes (each member
 // in box space, then the owning car's wheels clamped onto the box), spheres, tubes, rings, ragdolls, polygon
 // volumes and polygon meshes (each member, then the car's wheels against the volume or mesh).
 
@@ -2216,7 +2218,7 @@ static inline void HitGroup(SphereGroup* group, SphereGroup* other_group) {
     u8* pb;
     u8* qb = (u8*)other_group->owner;
     if (qb && (pb = (u8*)group->owner) != 0 && GroupBodyMass(pb) < GroupBodyMass(qb)) {
-        ((CollShape*)other_group)->Collide((u8*)group);
+        other_group->Collide(group);
         return;
     }
     f32 dd = DistSq(&group->frame->pos, &other_group->frame->pos);
@@ -2229,26 +2231,26 @@ static inline void HitGroup(SphereGroup* group, SphereGroup* other_group) {
     }
 }
 
-void SphereGroup::Collide(u8* q) {
+void SphereGroup::Collide(CollShape* other) {
     RVec3* h;
-    s32 type = ((CollShape*)q)->type;
+    s32 type = other->type;
     if (type == 'GRUP') {
-        HitGroup(this, (SphereGroup*)q);
+        HitGroup(this, (SphereGroup*)other);
     } else if (type == 'BOX ') {
         RVec3 d;
-        FromBoxCentre(&d, this, (BoxShape*)q);
-        f32 xDistance = __fabs(PSVECDotProduct(&d, &((BoxShape*)q)->frame->rot.x));
-        f32 xExtent = ((BoxShape*)q)->half.x;
+        FromBoxCentre(&d, this, (BoxShape*)other);
+        f32 xDistance = __fabs(PSVECDotProduct(&d, &((BoxShape*)other)->frame->rot.x));
+        f32 xExtent = ((BoxShape*)other)->half.x;
         f32 xLimit = this->radius + xExtent;
         if (!(xDistance < xLimit)) {
             return;
         }
-        f32 zDistance = __fabs(PSVECDotProduct(&d, &((BoxShape*)q)->frame->rot.z));
-        f32 zExtent = ((BoxShape*)q)->half.z;
+        f32 zDistance = __fabs(PSVECDotProduct(&d, &((BoxShape*)other)->frame->rot.z));
+        f32 zExtent = ((BoxShape*)other)->half.z;
         f32 zLimit = this->radius + zExtent;
         if (zDistance < zLimit) {
             u8* pb;
-            const ValMatrix* f = ((BoxShape*)q)->frame;
+            const ValMatrix* f = ((BoxShape*)other)->frame;
             pb = (u8*)this->owner;
             RVec3 l;
             l.x = ((RigidBody*)pb)->mtx.pos.x - f->pos.x;
@@ -2262,10 +2264,10 @@ void SphereGroup::Collide(u8* q) {
             l.z = z;
             UpdateSphereGroup(this);
             for (int i = 0; i < this->count; i++) {
-                CollideSphereWithBox((SphereShape*)this->vols[i], (BoxShape*)q, 0, &l);
+                CollideSphereWithBox((SphereShape*)this->vols[i], (BoxShape*)other, 0, &l);
             }
             u8* car;
-            if (((BoxShape*)q)->surface < 8 && IsCarObj(car = (u8*)this->owner)) {
+            if (((BoxShape*)other)->surface < 8 && IsCarObj(car = (u8*)this->owner)) {
                 int id = ((CarBody*)car)->index;
                 for (int w = 0; w < 4; w++) {
                     ValVec3 wp;
@@ -2273,7 +2275,7 @@ void SphereGroup::Collide(u8* q) {
                     RVec3 bw;
                     RVec3 n;
                     GetMassListWheelPos(id, w, &wp);
-                    const ValMatrix* m = ((BoxShape*)q)->frame;
+                    const ValMatrix* m = ((BoxShape*)other)->frame;
                     bl.x = wp.x - m->pos.x;
                     bl.y = wp.y - m->pos.y;
                     bl.z = wp.z - m->pos.z;
@@ -2283,13 +2285,13 @@ void SphereGroup::Collide(u8* q) {
                     bl.x = bx;
                     bl.y = by;
                     bl.z = bz;
-                    f32 ex = ((BoxShape*)q)->half.x;
-                    f32 ey = ((BoxShape*)q)->half.y;
-                    f32 ez = ((BoxShape*)q)->half.z;
+                    f32 ex = ((BoxShape*)other)->half.x;
+                    f32 ey = ((BoxShape*)other)->half.y;
+                    f32 ez = ((BoxShape*)other)->half.z;
                     bl.x = ClampExt(bl.x, ex);
                     bl.y = ClampExt(bl.y, ey);
                     bl.z = ClampExt(bl.z, ez);
-                    m = ((BoxShape*)q)->frame;
+                    m = ((BoxShape*)other)->frame;
                     MulVecM(&bw, &bl, &m->rot);
                     bw.x = bw.x + m->pos.x;
                     bw.y = bw.y + m->pos.y;
@@ -2316,26 +2318,26 @@ void SphereGroup::Collide(u8* q) {
             c.y = c.y + ((CollVolume*)pb)->offset.y;
             c.z = c.z + ((CollVolume*)pb)->offset.z;
         }
-        if (((CollShape*)q)->type == 'SPHR') {
-            CollideSphereWithBox((SphereShape*)q, (BoxShape*)this->child, &c, 0);
+        if (other->type == 'SPHR') {
+            CollideSphereWithBox((SphereShape*)other, (BoxShape*)this->child, &c, 0);
         } else {
-            CollideFlatSphereBox((FlatSphereShape*)q, (BoxShape*)this->child, &c, 0);
+            CollideFlatSphereBox((FlatSphereShape*)other, (BoxShape*)this->child, &c, 0);
         }
     } else if (type == 'TUBE') {
-        CollideTubeBox((TubeShape*)q, (BoxShape*)this->child);
+        CollideTubeBox((TubeShape*)other, (BoxShape*)this->child);
     } else if (type == 'RING') {
         UpdateSphereGroup(this);
         for (int i = 0; i < this->count; i++) {
-            CollideSphereRing((SphereShape*)this->vols[i], (RingVol*)q);
+            CollideSphereRing((SphereShape*)this->vols[i], (RingVol*)other);
         }
     } else if (type == 'RAGD') {
-        ((CollShape*)q)->Collide((u8*)this);
+        other->Collide(this);
     } else if (type == 'POLY') {
         int id;
         u8* car;
         UpdateSphereGroup(this);
         for (int i = 0; i < this->count; i++) {
-            ((CollShape*)q)->Collide((u8*)this->vols[i]);
+            other->Collide(this->vols[i]);
         }
         car = (u8*)this->owner;
         if (IsCarObj(car)) {
@@ -2348,7 +2350,7 @@ void SphereGroup::Collide(u8* q) {
                 f32 depth;
                 GetMassListWheelPos(id, w, &wp);
                 ScaleVector(&vel, ((CarBody*)car)->mtx.rot.x, 0.3048f);
-                if (CollideSpherePolyhedron(&wp, (PolyShape*)q, &hit, &depth, &n, vel, 1.0f)) {
+                if (CollideSpherePolyhedron(&wp, (PolyShape*)other, &hit, &depth, &n, vel, 1.0f)) {
                     BlendCarContact(id, w, &hit, &n);
                 }
             }
@@ -2357,7 +2359,7 @@ void SphereGroup::Collide(u8* q) {
         u8* car;
         UpdateSphereGroup(this);
         for (int i = 0; i < this->count; i++) {
-            ((CollShape*)q)->Collide((u8*)this->vols[i]);
+            other->Collide(this->vols[i]);
         }
         car = (u8*)this->owner;
         if (IsCarObj(car)) {
@@ -2369,7 +2371,7 @@ void SphereGroup::Collide(u8* q) {
                 ValVec3 c = wp;
                 AddScaledVec3(&c, c, ((CarBody*)car)->mtx.rot.y, 1.1f);
                 int n = 64;
-                FindSphereMeshContacts(((MeshShape*)q)->mesh, &c, hits, &n, ((MeshShape*)q)->frame, 2.0f);
+                FindSphereMeshContacts(((MeshShape*)other)->mesh, &c, hits, &n, ((MeshShape*)other)->frame, 2.0f);
                 for (int k = 0; k < n; k++) {
                     h = &hits[k];
                     RVec3 d;
@@ -2583,30 +2585,30 @@ void TubeShape::GetBounds(RVec3* lo, RVec3* hi) const {
     *hi = VMax(RVec3(a.x + k, a.y + k, a.z + k), RVec3(b.x + k, b.y + k, b.z + k));
 }
 
-// Collides this tube against volume `o` by its type tag.
-void TubeShape::Collide(u8* o) {
-    switch (((CollShape*)o)->type) {
+// Collides this tube against `other` by its type tag.
+void TubeShape::Collide(CollShape* other) {
+    switch (other->type) {
     case 'RAGD':
     case 'POLY':
     case 'RING':
         break;
     case 'FLSR':
-        CollideTubeFlatSphere(this, (FlatSphereShape*)o);
+        CollideTubeFlatSphere(this, (FlatSphereShape*)other);
         break;
     case 'SPHR':
-        SphereCollideTube(o, (u32)this);
+        SphereCollideTube((SphereShape*)other, this);
         break;
     case 'BOX ':
-        CollideTubeBox(this, (BoxShape*)o);
+        CollideTubeBox(this, (BoxShape*)other);
         break;
     case 'TUBE':
-        CollideCapsuleCapsule(this, (TubeShape*)o);
+        CollideCapsuleCapsule(this, (TubeShape*)other);
         break;
     case 'GRUP':
-        CollideTubeBox(this, (BoxShape*)((SphereGroup*)o)->child);
+        CollideTubeBox(this, (BoxShape*)((SphereGroup*)other)->child);
         break;
     default:
-        DebugPrint("Unsupported collision type: Tube-%x", ((CollShape*)o)->type);
+        DebugPrint("Unsupported collision type: Tube-%x", other->type);
         break;
     }
 }
@@ -2649,19 +2651,19 @@ BoxShape::BoxShape(u32 a, u32 swap) : CollShape(a, swap) {
     }
 }
 
-void BoxShape::Collide(u8* obj) {
-    switch (((CollShape*)obj)->type) {
+void BoxShape::Collide(CollShape* other) {
+    switch (other->type) {
     case 'FLSR':
-        CollideFlatSphereBox((FlatSphereShape*)obj, this, 0, 0);
+        CollideFlatSphereBox((FlatSphereShape*)other, this, 0, 0);
         break;
     case 'SPHR':
-        CollideSphereWithBox((SphereShape*)obj, this, 0, 0);
+        CollideSphereWithBox((SphereShape*)other, this, 0, 0);
         break;
     case 'TUBE':
-        CollideTubeBox((TubeShape*)obj, this);
+        CollideTubeBox((TubeShape*)other, this);
         break;
     case 'GRUP':
-        ((CollShape*)obj)->Collide((u8*)this);
+        other->Collide(this);
         break;
     }
 }
@@ -2775,10 +2777,10 @@ static inline void Shift(ValMatrix* x, const RVec3* c) {
 // Particle sphere against an object: a group collides its box-shaped body (moving with the car, if any), a
 // box itself; the particle system resolves the contact and a hard push plays the hit sound.
 
-void RagdollShape::Collide(u8* other) {
-    if (((CollShape*)other)->type == 'GRUP') {
-        f32 dd = DistSq(&this->frame->pos, &((CollShape*)other)->frame->pos);
-        f32 r = this->radius + ((CollShape*)other)->Radius();
+void RagdollShape::Collide(CollShape* other) {
+    if (other->type == 'GRUP') {
+        f32 dd = DistSq(&this->frame->pos, &other->frame->pos);
+        f32 r = this->radius + other->Radius();
         if (dd < r * r) {
             u8* box = ((SphereGroup*)other)->child;
             RVec3 c = ((OrientedBoxShape*)box)->centre;
@@ -2791,7 +2793,7 @@ void RagdollShape::Collide(u8* other) {
             spin.y = 0.0f;
             spin.z = 0.0f;
             ValMatrix x;
-            RigidBody* body = (RigidBody*)((CollShape*)other)->owner;
+            RigidBody* body = (RigidBody*)other->owner;
             if (body) {
                 vel = body->vel;
                 spin = body->avel;
@@ -2805,10 +2807,10 @@ void RagdollShape::Collide(u8* other) {
             RVec3 push;
             PushPSysFromBox(this->particle_system, &x, ((BoxShape*)box)->HalfSize(), vel, spin, this->first_particle, this->particle_end, &at, &push);
             if (PSVECDotProduct(&push, &push) > 10.0f) {
-                ProcessCollisionResponse((CollShape*)other, 0, at, push, RVec3(0.0f, 1.0f, 0.0f), this->surface);
+                ProcessCollisionResponse(other, 0, at, push, RVec3(0.0f, 1.0f, 0.0f), this->surface);
             }
         }
-    } else if (((CollShape*)other)->type == 'BOX ') {
+    } else if (other->type == 'BOX ') {
         f32 dd = DistSq(&this->frame->pos, &(((BoxShape*)other)->vf50())->pos);
         f32 r = this->radius + ((BoxShape*)other)->Rad();
         if (dd < r * r) {
@@ -2820,14 +2822,14 @@ void RagdollShape::Collide(u8* other) {
             spin.x = 0.0f;
             spin.y = 0.0f;
             spin.z = 0.0f;
-            RigidBody* body = (RigidBody*)((CollShape*)other)->owner;
+            RigidBody* body = (RigidBody*)other->owner;
             if (body) {
                 vel = body->vel;
                 spin = body->avel;
             }
             PushPSysFromBox(this->particle_system, ((BoxShape*)other)->vf50(), ((BoxShape*)other)->HalfSize(), vel, spin, 0, -1, 0, 0);
         }
-    } else if (((CollShape*)other)->type == 'POLY') {
+    } else if (other->type == 'POLY') {
         s32 n = 0;
         RVec3* pts;
         RVec3* old;
@@ -2859,9 +2861,9 @@ RingVol::RingVol(u32 a, u32 swap) : CollShape(a, swap) {
     }
 }
 
-// Collides this ring against volume `o` by its type tag.
-void RingVol::Collide(u8* other) {
-    switch (((CollShape*)other)->type) {
+// Collides this ring against `other` by its type tag.
+void RingVol::Collide(CollShape* other) {
+    switch (other->type) {
     case 'POLY':
         break;
     case 'SPHR':
@@ -2888,7 +2890,7 @@ void RingVol::Collide(u8* other) {
         CollideFlatSphereRing((FlatSphereShape*)other, this);
         break;
     default:
-        GamePanic("Unsupported collision type: Ring-%x", ((CollShape*)other)->type);
+        GamePanic("Unsupported collision type: Ring-%x", other->type);
         break;
     }
 }
@@ -3027,7 +3029,7 @@ static inline void SetFlatRadiusDown(FlatSphereShape* flat_sphere) {
     flat_sphere->radius = flat_sphere->across + k * (flat_sphere->along - flat_sphere->across);
 }
 
-void PolyShape::Collide(u8* other) {
+void PolyShape::Collide(CollShape* other) {
     RVec3 pt;
     switch (((FlatSphereShape*)other)->type) {
     case 'FLSR':
@@ -3053,7 +3055,7 @@ void PolyShape::Collide(u8* other) {
                     RVec3 hit1;
                     f32 depth1;
                     if (CollideSpherePolyhedron(&pt, this, &hit1, &depth1, &n1, RVec3(0.0f, 0.0f, 0.0f), 0.25f)) {
-                        DispatchSphereContact((CollShape*)other, this, &hit1, &n1, 0, 0, depth1, 0.0f, 0.0f);
+                        DispatchSphereContact(other, this, &hit1, &n1, 0, 0, depth1, 0.0f, 0.0f);
                     }
                 }
             }
@@ -3062,7 +3064,7 @@ void PolyShape::Collide(u8* other) {
         RVec3 hit2;
         f32 depth2;
         if (CollideSpherePolyhedron(&((SphereShape*)other)->world_center, this, &hit2, &depth2, &n2, RVec3(0.0f, 0.0f, 0.0f), ((SphereShape*)other)->radius)) {
-            DispatchSphereContact((CollShape*)other, this, &hit2, &n2, 0, 0, depth2, 0.0f, 0.0f);
+            DispatchSphereContact(other, this, &hit2, &n2, 0, 0, depth2, 0.0f, 0.0f);
         }
     }
 }
@@ -3112,10 +3114,10 @@ MeshShape::~MeshShape(void) {
     ReleasePMesh(this->mesh);
 }
 
-void MeshShape::Collide(u8* other) {
-    if (((CollShape*)other)->type == 'GRUP') {
-        ((CollShape*)other)->Collide((u8*)this);
-    } else if (((CollShape*)other)->type == 'SPHR') {
+void MeshShape::Collide(CollShape* other) {
+    if (other->type == 'GRUP') {
+        other->Collide(this);
+    } else if (other->type == 'SPHR') {
         RVec3 hits[64];
         int n = 64;
         SphereShape* sph = (SphereShape*)other;

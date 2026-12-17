@@ -43,7 +43,7 @@ public:
     }
     virtual ~CollShape(void) {}
     virtual void UpdatePosition(void) {}
-    virtual void Collide(u8* other) = 0;
+    virtual void Collide(CollShape* other) = 0;
     virtual void CollideGround(void) {}
     virtual int IntersectRay(const RVec3* , const RVec3* , f32* , RVec3* );
     virtual void vf1C(const RVec3& force, const RVec3& contact_point, int kind, void* c);

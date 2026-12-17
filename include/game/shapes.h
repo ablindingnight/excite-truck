@@ -49,7 +49,7 @@ public:
         }
     }
     virtual void UpdatePosition(void);
-    virtual void Collide(u8* other);
+    virtual void Collide(CollShape* other);
     virtual void CollideGround(void);
     virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal);
     virtual void Reset(void);
@@ -76,7 +76,7 @@ public:
         along = b;
         type = 'FLSR';
     }
-    virtual void Collide(u8* other);
+    virtual void Collide(CollShape* other);
     virtual void CollideGround(void);
     virtual ~FlatSphereShape(void);
     f32 across;  // offset 0x54
@@ -134,7 +134,7 @@ public:
     SphereGroup(const ValMatrix* a, CollVolume* b);
     virtual ~SphereGroup(void);
     virtual void UpdatePosition(void);
-    virtual void Collide(u8* q);
+    virtual void Collide(CollShape* other);
     virtual void CollideGround(void);
     virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* out);
     virtual void Reset(void);
@@ -188,7 +188,7 @@ public:
     TubeShape(CollVolume* o, const ValMatrix* m, f32 k, f32 s, f32 r, f32 h) : TubeBase(o, m, k, s, r, h) {}
     TubeShape(f32 k, f32 s, f32 r, f32 h) : TubeBase(k, s, r, h) {}
     TubeShape(f32 k, f32 r, f32 h) : TubeBase(k, r, h) {}
-    virtual void Collide(u8* o);
+    virtual void Collide(CollShape* other);
     virtual void CollideGround(void);
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual void DrawDebug(void);
@@ -248,7 +248,7 @@ public:
         linked_ends = 0;
         radius = w + (f32)sqrt(half.x * half.x + half.y * half.y + half.z * half.z);
     }
-    virtual void Collide(u8* obj);
+    virtual void Collide(CollShape* other);
     virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n);
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void);
@@ -281,7 +281,7 @@ public:
 class RagdollShape : public CollShape {
 public:
     RagdollShape(const ValMatrix* frame, PSys* strip, CollVolume* owner, f32 r);
-    virtual void Collide(u8* other);
+    virtual void Collide(CollShape* other);
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void);
     virtual void DrawDebug(void);
@@ -300,7 +300,7 @@ public:
         inner = r;
         ring = w;
     }
-    virtual void Collide(u8* other);
+    virtual void Collide(CollShape* other);
     virtual void CollideGround(void);
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void);
@@ -329,7 +329,7 @@ class PolyShape : public CollShape {
 public:
     PolyShape(const ValMatrix* a, const PolyPlane* planes, s32 n, const RVec3* lo, const RVec3* hi, f32 f1, f32 f2);
     PolyShape(const ValMatrix* id, const char* name, f32 s0, f32 s1);  // from the named .val table (trackobj)
-    virtual void Collide(u8* other);
+    virtual void Collide(CollShape* other);
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void);
     virtual void DrawDebug(void);
@@ -361,7 +361,7 @@ public:
     MeshShape(const ValMatrix* id, const char* name, CollVolume* owner);  // from the named mesh (0x40 bytes)
     MeshShape(u32 a, u32 b);  // from file data; the mesh is built in place at 0x40 when `inPlace`
     virtual ~MeshShape(void);
-    virtual void Collide(u8* other);
+    virtual void Collide(CollShape* other);
     virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal);
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void);

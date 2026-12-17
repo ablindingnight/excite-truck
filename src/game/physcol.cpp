@@ -46,7 +46,7 @@ extern "C" {
 static inline void CollideShapes(CollVolume* volume, CollShape* shape) {
     int j;
     for (j = 0; j < volume->nAdded; j++) {
-        volume->sub[j]->Collide((u8*)shape);
+        volume->sub[j]->Collide(shape);
     }
 }
 
