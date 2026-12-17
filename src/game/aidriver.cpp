@@ -123,7 +123,8 @@ void InitRaceAi(RaceSetup* race) {
     const RaceCars* grid = &race->cars;
     int i;
     FindEventAINode();
-    for (gRacingCarCount = grid->count; gRacingCarCount > 0 && grid->defs[gRacingCarCount - 1].type == kCarExtra; gRacingCarCount--) {
+    for (gRacingCarCount = grid->count; gRacingCarCount > 0 && grid->defs[gRacingCarCount - 1].type == kCarExtra;
+         gRacingCarCount--) {
     }
     SetDroneSpeedSettings(grid, race);
     f32 g = GetAiTunable("greenflag_lon", -1.0f);

@@ -33,6 +33,6 @@ public:
     signed long count;            // offset 0x40
     signed long selected_index;            // offset 0x44
 };
-typedef char CycleListSize28[sizeof(CycleList)==28?1:-1];
-typedef char NameListObservedPrefix72[sizeof(NameList)==72?1:-1];
+typedef char CycleListSize28[sizeof(CycleList) == 28 ? 1 : -1];
+typedef char NameListObservedPrefix72[sizeof(NameList) == 72 ? 1 : -1];
 #endif

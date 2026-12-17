@@ -27,7 +27,9 @@ inline void ScaleVector(ValVec3* out, const ValVec3& v, f32 s) {
     out->z = v.z * s;
 }
 
-inline void CalculateVectorCrossProduct(ValVec3* out, const ValVec3& a, const ValVec3& b) { PSVECCrossProduct(&a, &b, out); }
+inline void CalculateVectorCrossProduct(ValVec3* out, const ValVec3& a, const ValVec3& b) {
+    PSVECCrossProduct(&a, &b, out);
+}
 
 inline f32 GetVec3SquaredLength(const ValVec3& v) { return PSVECDotProduct(&v, &v); }
 

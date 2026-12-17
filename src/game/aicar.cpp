@@ -99,7 +99,7 @@ struct DriverList {
 f32 gAiCarWidth = 100000.0f;
 f32 gAiCarLength = -100000.0f;
 
-s32 gAiDisabledMode;  // what a disabled car does: 0 sleep (crush event), 1 pit. Its only write gives 0 or 1, so the switch's case 2 (restore damage) is unreachable here
+s32 gAiDisabledMode; // what a disabled car does: 0 sleep (crush event), 1 pit. Its only write gives 0 or 1, so the switch's case 2 (restore damage) is unreachable here
 f32 gAiMoveoutFactor;
 f32 gAiPassHysteresisMin;
 f32 gAiPassHysteresisMax;
@@ -211,7 +211,8 @@ void TransformPoint2DToWorld(V2* out, const V2* in, const ValMatrix* frame) {
     V2C org;
     V2 side;
     V2C dir;
-    V2 r;    dir.SetXZ(frame->rot.z);
+    V2 r;
+    dir.SetXZ(frame->rot.z);
 
     f32 len = (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
     len = MaxF(0.01f, len);
@@ -237,7 +238,8 @@ void TransformPointToLocalXZ(V2* out, const V2* in, const ValMatrix* frame) {
     V2C org;
     V2 side;
     V2C dir;
-    V2 rel;    dir.SetXZ(frame->rot.z);
+    V2 rel;
+    dir.SetXZ(frame->rot.z);
 
     f32 len = (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
     len = MaxF(0.01f, len);
@@ -311,7 +313,8 @@ void AIDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {
             if (PSVECDotProduct(&rel, &body->mtx.rot.z) > 0.0f) {
                 f32 forward_speed = PSVECDotProduct(&other_body->vel, &other_body->mtx.rot.z);
                 if (forward_speed > Mph(10.0f)) {
-                    if ((f32)__fabs(PSVECDotProduct(&other_body->vel, &other_body->mtx.rot.x) / forward_speed) > 0.176f) {
+                    if ((f32)__fabs(PSVECDotProduct(&other_body->vel, &other_body->mtx.rot.x) / forward_speed) >
+                        0.176f) {
                         hitBrake += 0.1f;
                     }
                 }
@@ -780,7 +783,8 @@ void RefreshAiDrivingState(AIDriver* driver) {
 f32 GetAiSideOffset(AIDriver* driver, f32 t, int steer) {
     f32 wander;
     f32 out = 0.0f;
-    driver->wander.cur = LerpClamped(driver->wander.start, driver->wander.tgt, (driver->now.time - driver->wander.t0) / driver->wander.dur);
+    driver->wander.cur = LerpClamped(driver->wander.start, driver->wander.tgt,
+                                     (driver->now.time - driver->wander.t0) / driver->wander.dur);
     f32 k = GetOrbitSideOffset(driver->index, &wander);
     driver->wander.cur = driver->wander.cur + k * (wander - driver->wander.cur);
     f32 slow = gAiMoveoutFactor * (5.0f * gAiCarWidth * driver->tuning.cur.moveout);
@@ -892,7 +896,8 @@ void ComputeAiGridTarget(AIDriver* driver, AITarget* target, f32 t) {
             if (r->State()->grid.ahead == 0) {
                 car = driver->body;
                 RigidBody* other = r->Car();
-                target->speed = target->speed + DotDiff<ValVec3>(&driver->body->mtx.rot.z, &other->mtx.pos, &car->mtx.pos);
+                target->speed =
+                    target->speed + DotDiff<ValVec3>(&driver->body->mtx.rot.z, &other->mtx.pos, &car->mtx.pos);
                 break;
             }
         }
@@ -908,7 +913,8 @@ void ComputeAiGridTarget(AIDriver* driver, AITarget* target, f32 t) {
             target->speed = lo + k * (speed - lo);
         }
     }
-    target->speed = target->speed + PingPongSmoothStep(-Mph(2.0f), Mph(2.0f), 5.0f, driver->now.time + 1.72f * driver->index);
+    target->speed =
+        target->speed + PingPongSmoothStep(-Mph(2.0f), Mph(2.0f), 5.0f, driver->now.time + 1.72f * driver->index);
     target->k = 0.7f;
     if (driver->body->link == 0) {
         target->speed = 0.0f;
@@ -958,7 +964,8 @@ static inline f32 InitialTargetDistance(AIDriver* driver, AITarget* target) {
 }
 // Samples line position, speed and lateral offset without a transition blend; helper boundaries unproven.
 
-static inline void QueryLinePositionSpeedAndOffset(LineFollower* follower, f32 ahead, V2* pos, f32* speed, f32* lateral_offset) {
+static inline void QueryLinePositionSpeedAndOffset(LineFollower* follower, f32 ahead, V2* pos, f32* speed,
+                                                   f32* lateral_offset) {
     ILPos point;
     SampleIdealLineAhead(follower, ahead, pos, 0, speed, &point);
     *lateral_offset = Lerp(point.seg->lateral_offset, NextPoint(&point)->lateral_offset, point.t);
@@ -1046,15 +1053,16 @@ void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 t) {
     driver->TargetLineAhead(0.65f * ahead, 0, &target->speed, 0);
     target->speed = target->speed * GetAiDriverSkill(driver);
     if (driver->held) {
-        target->speed = target->speed * Lerp(1.0f, 0.8f, LerpRange(driver->times.held, driver->times.held + 10.0f, 0.0f, 1.0f,
-                                                                   driver->now.time));
+        target->speed =
+            target->speed *
+            Lerp(1.0f, 0.8f, LerpRange(driver->times.held, driver->times.held + 10.0f, 0.0f, 1.0f, driver->now.time));
     }
     f32 side = GetAiSideOffset(driver, t, 0);
     target->x += driver->drive.lineSide.x * side;
     target->y = target->y + driver->drive.lineSide.y * side;
     if (driver->mode == 3) {
-        target->speed = target->speed * LerpRange(driver->times.finish_time, driver->times.finish_time + 12.0f, 1.0f, 0.7f,
-                                                  driver->now.time);
+        target->speed = target->speed * LerpRange(driver->times.finish_time, driver->times.finish_time + 12.0f, 1.0f,
+                                                  0.7f, driver->now.time);
     }
     if (DbgFlag(0x20)) {
         ChaseLineTargets(driver, target);
@@ -1279,7 +1287,9 @@ int IdealPointTurnsCounterclockwise(IdealPoint* point);
 
 // Tracks the car's race-line position; re-aims the line follower at most every 1.5 s.
 // True when the driver had a line segment and the car has moved onto a different one.
-static inline bool SegChanged(AIDriver* driver, IdealLineRes* seg) { return driver->lines.cur.line && driver->lines.cur.line != seg; }
+static inline bool SegChanged(AIDriver* driver, IdealLineRes* seg) {
+    return driver->lines.cur.line && driver->lines.cur.line != seg;
+}
 
 void UpdateAiLinePosition(AIDriver* driver, f32 at_time) {
     LineFollower* pos = driver->deity->Line();
@@ -1372,7 +1382,8 @@ void ApplyAiRaceSpeedPolicy(AIDriver* driver) {
 }
 
 
-void CalculateThrottleBrakeSplit(f32* throttle, f32* brake, s32* sign, f32 target_speed, f32 current_speed, f32 response_time) {
+void CalculateThrottleBrakeSplit(f32* throttle, f32* brake, s32* sign, f32 target_speed, f32 current_speed,
+                                 f32 response_time) {
     f32 acceleration = (Mph(3.0f) + (target_speed - current_speed)) / response_time;
     if ((f32)AbsD(target_speed) < 0.1f) {
         *brake = 1.0f;
@@ -1656,7 +1667,8 @@ void DecayAiPassNudge(AIDriver* driver) {
         f32 t = driver->pass.nudgeTime;
         int ok = !IsNan(t) && IsFinite(t);
         if (!ok) {
-            driver->pass.nudgeTime = driver->now.time + GetRandomFloatInRange(3, gAiPassHysteresisMin, gAiPassHysteresisMax);
+            driver->pass.nudgeTime =
+                driver->now.time + GetRandomFloatInRange(3, gAiPassHysteresisMin, gAiPassHysteresisMax);
         }
     }
     driver->pass.lastNudge = driver->pass.nudge;
@@ -2107,7 +2119,8 @@ void SteerAroundFollowedCar(AIDriver* driver, AITarget* target) {
                 f32 dir = driver->tail.pass_side_offset > 0.0f ? 1.0f : -1.0f;
                 f32 passLine = driver->tail.side - gap * dir;
                 driver->tail.line = LerpRange(0.0f, driver->tail.time, driver->now.lateral, passLine, currentOffset);
-                driver->tail.weight = Lerp(driver->tail.weight, LerpRange(4.0f, 0.7f, 0.0f, 1.0f, driver->tail.time), 0.5f);
+                driver->tail.weight =
+                    Lerp(driver->tail.weight, LerpRange(4.0f, 0.7f, 0.0f, 1.0f, driver->tail.time), 0.5f);
                 if (!fn_80193184(driver, driver->tail.car)) {
                     f32 base = driver->now.speed + driver->tail.relSpeed;
                     target->speed = Lerp(target->speed, Lerp(base, target->speed, 0.9f / (f32)driver->tail.count),
@@ -2303,7 +2316,8 @@ void UpdateAiCarControls(AIDriver* d) {
     }
     s32 sign = 1;
     CarBody* car = d->body;
-    CalculateThrottleBrakeSplit(&throttle, &brake, &sign, d->drive.target.speed, PSVECDotProduct(&car->mtx.rot.z, &car->vel), d->drive.target.k);
+    CalculateThrottleBrakeSplit(&throttle, &brake, &sign, d->drive.target.speed,
+                                PSVECDotProduct(&car->mtx.rot.z, &car->vel), d->drive.target.k);
     f32 grip = 0.0f;
     if (d->mode == 1 && GetGreenFlagTime() < d->now.time) {
         brake = 0.0f;
@@ -2400,7 +2414,8 @@ void UpdateAiCarControls(AIDriver* d) {
         int late = d->now.time > d->times.overheat && d->body->def.type != kCarPlayer;
         if (on && d->now.time - d->times.turbo > wait) {
             int tap = GetOrbitTurboTap();
-            int go = IsAboveOrbitThrottle(d->ctl.throttle) && (!tap || d->now.time - d->times.airborne_start > 0.016683351f);
+            int go =
+                IsAboveOrbitThrottle(d->ctl.throttle) && (!tap || d->now.time - d->times.airborne_start > 0.016683351f);
             int heat = d->body->engineHeat >= 0.55f;
             if (go) {
                 if (!heat || late) {

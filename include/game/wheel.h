@@ -27,7 +27,8 @@ public:
 extern "C" {
 void ResetLooseWheels(void);
 void ClearLooseWheels(void);
-void SpawnLooseWheel(int car, int index, const ValMatrix* pose, const RVec3* linear_velocity, const RVec3* angular_velocity);
+void SpawnLooseWheel(int car, int index, const ValMatrix* pose, const RVec3* linear_velocity,
+                     const RVec3* angular_velocity);
 }
 
 #endif

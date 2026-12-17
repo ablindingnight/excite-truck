@@ -43,5 +43,5 @@ public:
     unsigned long magic;     // offset 0x28
     signed long sel;       // offset 0x2C
 };
-typedef char UITableObservedSize48[sizeof(UITable)==48?1:-1];
+typedef char UITableObservedSize48[sizeof(UITable) == 48 ? 1 : -1];
 #endif

@@ -110,7 +110,10 @@ template<int N> struct NameBuffer {
         char* dst = text;
         int n = N;
         while ((*dst++ = *src++) != 0) {
-            if (--n <= 0) { dst[-1] = 0; break; }
+            if (--n <= 0) {
+                dst[-1] = 0;
+                break;
+            }
         }
     }
 };
@@ -524,7 +527,8 @@ void MenuDoAchievementsViewer(void) {
             run = 0;
             break;
         default:
-            GamePanic("MenuDoAchievementsViewer: bad return value %d from do_accumulate_single_achievement", dialog_result);
+            GamePanic("MenuDoAchievementsViewer: bad return value %d from do_accumulate_single_achievement",
+                      dialog_result);
             break;
         }
     }

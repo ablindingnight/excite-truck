@@ -1053,7 +1053,8 @@ struct SurfEntry {
 };
 
 // Adds a body with its saved surface and event id. Helper name unproven.
-static inline void AppendSurfaceEntry(FixedSimpleArray<SurfEntry, 32>& entries, SurfBody* body, const SurfEntry* const state) {
+static inline void AppendSurfaceEntry(FixedSimpleArray<SurfEntry, 32>& entries, SurfBody* body,
+                                      const SurfEntry* const state) {
     SurfEntry* p = &entries.data[entries.count++];
     p->obj = body;
     p->surf = state->surf;
@@ -1370,7 +1371,8 @@ int Obstacle_ASE::Begin(int reverse) {
             f32 speed_fraction = GetRandomFloatInRange(4, 0.0f, 1.0f);
             f32 direction_fraction = GetRandomFloatInRange(4, 0.0f, 1.0f);
             ValV3 dir;
-            dir.Set(Lerp(dir1.x, dir2.x, direction_fraction), Lerp(dir1.y, dir2.y, direction_fraction), Lerp(dir1.z, dir2.z, direction_fraction));
+            dir.Set(Lerp(dir1.x, dir2.x, direction_fraction), Lerp(dir1.y, dir2.y, direction_fraction),
+                    Lerp(dir1.z, dir2.z, direction_fraction));
             f32 speed = Lerp(speed1, speed2, speed_fraction);
             ValV3 vel(0.0f, 0.0f, 0.0f);
             if (FAbs(PSVECDotProduct(&dir, &dir)) <= __float_epsilon[0] ||
@@ -1798,7 +1800,8 @@ extern "C" void ActionSequenceCommand(const char* name) {
     if (!sequence) {
         DebugPrint("actseq is unknown; known sequences listed below");
         for (int i = 0; i < gActionSequences.count; i++) {
-            DebugPrint(gActionSequences.data[i]->name);  // no "%s": the game has no third "%s" here (this function is stripped)
+            DebugPrint(
+                gActionSequences.data[i]->name); // no "%s": the game has no third "%s" here (this function is stripped)
         }
     } else {
         DebugPrint("starting actseq %s", name);
