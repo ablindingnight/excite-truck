@@ -342,7 +342,7 @@ public:
     }
     virtual void Enter(void) {
         s32 m = GetTrackMusicMode();
-        if (m == 2) {
+        if (m == kTrackMusicPerEvent) {
             list->SetCount(3);
         } else {
             list->SetCount(2);
@@ -356,7 +356,7 @@ public:
         if (en == 1) {
             UIEnableGroup(3);
         } else {
-            list->Set(0);
+            list->Set(kTrackMusicAllOff);
             if (UIGetMenuIndex() == 2) {
                 UISetMenuIndex(1);
             }

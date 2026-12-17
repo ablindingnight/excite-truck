@@ -4,6 +4,21 @@
 
 #include "types.h"
 
+// Saved entry modes; the scan sentinel is never stored as a choice.
+enum TrackMusicEntryMode {
+    kTrackMusicOff = 0,
+    kTrackMusicShuffle = 1,
+    kTrackMusicFixedSong = 2,
+    kTrackMusicScanUnset = 3,
+};
+
+// The options selector; per-event covers fixed or mixed choices.
+enum TrackMusicSelectionMode {
+    kTrackMusicAllOff = 0,
+    kTrackMusicAllShuffle = 1,
+    kTrackMusicPerEvent = 2,
+};
+
 class RaceSetup;
 
 extern "C" {

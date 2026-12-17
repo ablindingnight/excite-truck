@@ -137,7 +137,7 @@ void track_music_identity_changed(int identity, int arg1) {
     if (arg1 != kIdentCleared) {
         return;
     }
-    SetAllTrackMusic(0, identity);
+    SetAllTrackMusic(kTrackMusicOff, identity);
 }
  
 long CountMp3Tracks(void) {
@@ -222,10 +222,10 @@ long FindSongIndex(const char *name) {
 const char *GetContestSongName(const char *name) {
     TrackMusicEntry* p = FindTrackMusicEntry(name);
     if (p != 0) {
-        if (p->mode == 0) {
+        if (p->mode == kTrackMusicOff) {
             return 0;
         }
-        if (p->mode == 1) {
+        if (p->mode == kTrackMusicShuffle) {
             return gTrackMusicSongs.data[NextRandomSong()];
         }
         return p->song_name;
@@ -352,20 +352,20 @@ extern "C" void SaveTrackMusicChoice(void) {
     ClearMp3TrackRequest();
     if (gTrackMusicSelection == -2) {
         ev = GetEvent(GetPhysicsRaceOpts()->event)->node;
-        SetTrackMusicEntry(0, "", ev->GetString("name", "invalid_contest"));
+        SetTrackMusicEntry(kTrackMusicOff, "", ev->GetString("name", "invalid_contest"));
         if (gTrackMusicDefaultAll) {
-            SetAllTrackMusic(0, IdentGetCurrentSlot());
+            SetAllTrackMusic(kTrackMusicOff, IdentGetCurrentSlot());
         }
     } else if (gTrackMusicSelection == -1) {
         ev = GetEvent(GetPhysicsRaceOpts()->event)->node;
-        SetTrackMusicEntry(1, "", ev->GetString("name", "invalid_contest"));
+        SetTrackMusicEntry(kTrackMusicShuffle, "", ev->GetString("name", "invalid_contest"));
         if (gTrackMusicRandomAll) {
-            SetAllTrackMusic(1, IdentGetCurrentSlot());
+            SetAllTrackMusic(kTrackMusicShuffle, IdentGetCurrentSlot());
         }
     } else {
         long idx = gTrackMusicSelection + gTrackMusicPage * 10;
         ev = GetEvent(GetPhysicsRaceOpts()->event)->node;
-        SetTrackMusicEntry(2, gTrackMusicSongs.data[idx], ev->GetString("name", "invalid_contest"));
+        SetTrackMusicEntry(kTrackMusicFixedSong, gTrackMusicSongs.data[idx], ev->GetString("name", "invalid_contest"));
         gTrackMusicIndex = idx;
     }
 }
@@ -468,11 +468,11 @@ void SetTrackMusicVolume(float volume) {
 
 void SetTrackMusicMode(long mode) {
     switch (mode) {
-    case 0:
-        SetAllTrackMusic(0, IdentGetCurrentSlot());
+    case kTrackMusicAllOff:
+        SetAllTrackMusic(kTrackMusicOff, IdentGetCurrentSlot());
         break;
-    case 1:
-        SetAllTrackMusic(1, IdentGetCurrentSlot());
+    case kTrackMusicAllShuffle:
+        SetAllTrackMusic(kTrackMusicShuffle, IdentGetCurrentSlot());
         break;
     case 2:  /* an empty label: its jump to the end is the target's dead second b (which value is a guess) */
         break;
@@ -480,25 +480,25 @@ void SetTrackMusicMode(long mode) {
 }
 
 long GetTrackMusicMode(void) {
-    long mode = 3;
+    long mode = kTrackMusicScanUnset;
     TrackMusicEntry* e = GetTrackMusicEntries(IdentGetCurrentSlot());
     long i;
     for (i = 0; i < 64; e++, i++) {
-        if (mode == 3) {
+        if (mode == kTrackMusicScanUnset) {
             mode = e->mode;
         } else if (e->mode != mode) {
-            return 2;
+            return kTrackMusicPerEvent;
         }
     }
     switch (mode) {
-    case 0:
-        return 0;
-    case 1:
-        return 1;
-    case 2:
-        return 2;
+    case kTrackMusicOff:
+        return kTrackMusicAllOff;
+    case kTrackMusicShuffle:
+        return kTrackMusicAllShuffle;
+    case kTrackMusicFixedSong:
+        return kTrackMusicPerEvent;
     }
-    return 0;
+    return kTrackMusicAllOff;
 }
  
 extern VolumeHandle* gTrackMusicVolumeHandle;
@@ -565,7 +565,7 @@ extern "C" void UpdateTrackMusic(unsigned char muted) {
         RequestMp3Track(gTrackMusicIndex);
         EnableMp3();
         object = GetEvent(GetPhysicsRaceOpts()->event)->node;
-        if (FindTrackMusicEntry(object->GetString("name", "invalid_contest"))->mode == 1 &&
+        if (FindTrackMusicEntry(object->GetString("name", "invalid_contest"))->mode == kTrackMusicShuffle &&
             gTrackMusicSongCount > 0) {
             gTrackMusicIndex = NextRandomSong();
         }
@@ -820,9 +820,9 @@ extern "C" void UpdateTrackMusicMenu(void) {
             SelectEventTrackMusic();
             object = GetEvent(GetPhysicsRaceOpts()->event)->node;
             mode = FindTrackMusicEntry(object->GetString("name", "invalid_contest"))->mode;
-            if (mode == 1) {
+            if (mode == kTrackMusicShuffle) {
                 gTrackMusicSelection = -1;
-            } else if (mode == 2) {
+            } else if (mode == kTrackMusicFixedSong) {
                 if (gTrackMusicIndex >= 0) {
                     gTrackMusicPage = gTrackMusicIndex / 10;
                     gTrackMusicSelection = gTrackMusicIndex % 10;
@@ -859,9 +859,9 @@ extern "C" void OpenTrackMusicMenu(void) {
     gTrackMusicRandomAll = 0;
     object = GetEvent(GetPhysicsRaceOpts()->event)->node;
     mode = FindTrackMusicEntry(object->GetString("name", "invalid_contest"))->mode;
-    if (mode == 1) {
+    if (mode == kTrackMusicShuffle) {
         gTrackMusicSelection = -1;
-    } else if (mode == 2) {
+    } else if (mode == kTrackMusicFixedSong) {
         n = gTrackMusicIndex;
         if (n >= 0) {
             q = n / 10;
