@@ -226,7 +226,7 @@ void UpdateCameraRumble(CamLink* link, int paused, ValMatrix* pose, const ValVec
         return;
     }
     const ValVec3* car_pos;
-    IdealFollower* trk = ((DeityCar*)car->src)->Ideal();  // CarBody::src (0x270): the car's DeityCar
+    IdealFollower* trk = car->src->Ideal();  // CarBody::src (0x270): the car's DeityCar
     V2C xz(pose->pos.x, pose->pos.z);
     const ILPos& at = LocateOnRacingLine(trk, &xz);
     f32 camDist = gCamTrackLookahead + at.Dist();
@@ -282,7 +282,7 @@ void UpdateTracksideCamera(CamRec* c, const ValVec3& w, const ValVec3* eye, f32 
         return;
     }
     const ValVec3* car_pos;
-    IdealFollower* trk = ((DeityCar*)c->car->src)->Ideal();
+    IdealFollower* trk = c->car->src->Ideal();
     V2C xz(c->pose.pos.x, c->pose.pos.z);
     const ILPos& at = LocateOnRacingLine(trk, &xz);
     f32 camDist = gCamTrackLookahead + at.Dist();

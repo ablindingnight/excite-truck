@@ -2236,18 +2236,18 @@ void SphereGroup::Collide(CollShape* other) {
     } else if (type == 'BOX ') {
         RVec3 d;
         FromBoxCentre(&d, this, (BoxShape*)other);
-        f32 xDistance = __fabs(PSVECDotProduct(&d, &((BoxShape*)other)->frame->rot.x));
+        f32 xDistance = __fabs(PSVECDotProduct(&d, &other->frame->rot.x));
         f32 xExtent = ((BoxShape*)other)->half.x;
         f32 xLimit = this->radius + xExtent;
         if (!(xDistance < xLimit)) {
             return;
         }
-        f32 zDistance = __fabs(PSVECDotProduct(&d, &((BoxShape*)other)->frame->rot.z));
+        f32 zDistance = __fabs(PSVECDotProduct(&d, &other->frame->rot.z));
         f32 zExtent = ((BoxShape*)other)->half.z;
         f32 zLimit = this->radius + zExtent;
         if (zDistance < zLimit) {
             RigidBody* pb;
-            const ValMatrix* f = ((BoxShape*)other)->frame;
+            const ValMatrix* f = other->frame;
             pb = (RigidBody*)this->owner;
             RVec3 l;
             l.x = pb->mtx.pos.x - f->pos.x;
@@ -2264,7 +2264,7 @@ void SphereGroup::Collide(CollShape* other) {
                 CollideSphereWithBox((SphereShape*)this->vols[i], (BoxShape*)other, 0, &l);
             }
             CarBody* car;
-            if (((BoxShape*)other)->surface < 8 && IsCarObj(car = (CarBody*)this->owner)) {
+            if (other->surface < 8 && IsCarObj(car = (CarBody*)this->owner)) {
                 int id = car->index;
                 for (int w = 0; w < 4; w++) {
                     ValVec3 wp;
@@ -2272,7 +2272,7 @@ void SphereGroup::Collide(CollShape* other) {
                     RVec3 bw;
                     RVec3 n;
                     GetMassListWheelPos(id, w, &wp);
-                    const ValMatrix* m = ((BoxShape*)other)->frame;
+                    const ValMatrix* m = other->frame;
                     bl.x = wp.x - m->pos.x;
                     bl.y = wp.y - m->pos.y;
                     bl.z = wp.z - m->pos.z;
@@ -2288,7 +2288,7 @@ void SphereGroup::Collide(CollShape* other) {
                     bl.x = ClampExt(bl.x, ex);
                     bl.y = ClampExt(bl.y, ey);
                     bl.z = ClampExt(bl.z, ez);
-                    m = ((BoxShape*)other)->frame;
+                    m = other->frame;
                     MulVecM(&bw, &bl, &m->rot);
                     bw.x = bw.x + m->pos.x;
                     bw.y = bw.y + m->pos.y;
@@ -2368,7 +2368,7 @@ void SphereGroup::Collide(CollShape* other) {
                 ValVec3 c = wp;
                 AddScaledVec3(&c, c, car->mtx.rot.y, 1.1f);
                 int n = 64;
-                FindSphereMeshContacts(((MeshShape*)other)->mesh, &c, hits, &n, ((MeshShape*)other)->frame, 2.0f);
+                FindSphereMeshContacts(((MeshShape*)other)->mesh, &c, hits, &n, other->frame, 2.0f);
                 for (int k = 0; k < n; k++) {
                     h = &hits[k];
                     RVec3 d;
@@ -3028,7 +3028,7 @@ static inline void SetFlatRadiusDown(FlatSphereShape* flat_sphere) {
 
 void PolyShape::Collide(CollShape* other) {
     RVec3 pt;
-    switch (((FlatSphereShape*)other)->type) {
+    switch (other->type) {
     case 'FLSR':
         SetFlatRadiusDown((FlatSphereShape*)other);
     case 'SPHR':
@@ -3037,7 +3037,7 @@ void PolyShape::Collide(CollShape* other) {
         return;
     }
     {
-        RigidBody* owner = (RigidBody*)((FlatSphereShape*)other)->owner;
+        RigidBody* owner = (RigidBody*)other->owner;
         if (owner) {
             Corner* corner = owner->contacts;
             if (corner) {

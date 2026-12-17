@@ -99,7 +99,7 @@ void SpringCar::PostStep(void) {
     CheckLost();
     ctl->Update();
     if (lifting && gSpringCarLiftEnabled) {
-        lift.Step(this, ((DeityCar*)src)->Line()->il.seg->speed);  // CarBody::src: the car's DeityCar
+        lift.Step(this, src->Line()->il.seg->speed);  // CarBody::src: the car's DeityCar
     }
     {
         RVec3 acc;
