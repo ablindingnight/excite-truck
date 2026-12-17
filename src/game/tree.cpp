@@ -128,18 +128,27 @@ struct TCyl {
     f32 rad;      // offset 0x1C
 };
 
+// Each tree type has a near model and a far model.
+struct TreeModel {
+    ModelInfo* model;
+    MPrim* prim;
+    s32 texture;
+    s32 tris;
+
+    void Load(const char* name);
+    void Release(void) {
+        gxForgetTexture(texture);
+        ReleaseModelInfo(model);
+        model = 0;
+    }
+};
+
 // A tree type (0x60).
 struct TreeType {
     const char* name;  // offset 0x0
     ValueNode* shadow; // offset 0x4
-    ModelInfo* near;   // offset 0x8
-    MPrim* nearPrim;   // offset 0xC
-    s32 nearTex;       // offset 0x10
-    s32 nearTris;      // offset 0x14
-    ModelInfo* far;    // offset 0x18
-    MPrim* farPrim;    // offset 0x1C
-    s32 farTex;        // offset 0x20
-    s32 farTris;       // offset 0x24
+    TreeModel near;      // offset 0x8
+    TreeModel far;       // offset 0x18
     s32 cls;           // offset 0x28
     s32 surf;          // offset 0x2C
     u8 run;            // offset 0x30
@@ -333,6 +342,13 @@ static inline void ReadCyl(TreeType* tree_type, ValueNode* node, RVec3& center) 
     PSVECNormalize(&tree_type->cyl.axis, &tree_type->cyl.axis);
 }
 
+inline void TreeModel::Load(const char* name) {
+    model = LoadModelWithLoader(LoadModelInfo, name);
+    prim = GetModelPrim(model);
+    texture = GetTreeTexture(model);
+    tris = GetModelDataTriCount(prim);
+}
+
 void LoadTreeClassData(void) {
     TreeType* t;
     gTreeClassTable = LoadTableWithLoader(TryLoadValueTable, "treeclass.val");
@@ -343,14 +359,8 @@ void LoadTreeClassData(void) {
                 t = &gTreeTypes.data[gTreeTypes.count++];
                 t->name = node->GetValue("name");
                 t->shadow = node->FindChild("tree_shadow");
-                t->far = LoadModelWithLoader(LoadModelInfo, node->GetValue("far_model"));
-                t->farPrim = GetModelPrim(t->far);
-                t->farTex = GetTreeTexture(t->far);
-                t->farTris = GetModelDataTriCount(t->farPrim);
-                t->near = LoadModelWithLoader(LoadModelInfo, node->GetValue("near_model"));
-                t->nearPrim = GetModelPrim(t->near);
-                t->nearTex = GetTreeTexture(t->near);
-                t->nearTris = GetModelDataTriCount(t->nearPrim);
+                t->far.Load(node->GetValue("far_model"));
+                t->near.Load(node->GetValue("near_model"));
                 t->sway = node->GetFloat("sway_radius", 0.0f);
                 t->run = node->GetBool("tree_run", 1);
                 t->surf = GetSurfaceTypeId(node->GetString("surf_type", "tree"));
@@ -369,12 +379,8 @@ void FreeTreeTypeList(void) {
     for (int i = 0; i < gTreeTypes.count; i++) {
         TreeType& t = gTreeTypes[i];
         SafeDelete(t.set);
-        gxForgetTexture(t.farTex);
-        ReleaseModelInfo(t.far);
-        t.far = 0;
-        gxForgetTexture(t.nearTex);
-        ReleaseModelInfo(t.near);
-        t.near = 0;
+        t.far.Release();
+        t.near.Release();
     }
     gTreeTypes.count = 0;
     if (gTreeClassTable) {
@@ -558,13 +564,13 @@ static inline void DrawTreeType(int i) {
         frames = t->set->frames;
         list = t->set->list;
         BeginTexturedDrawWorld(GetSwlMapTexture());
-        BeginGroundModelBatch(&t->nearPrim->surface, t->nearTex);
+        BeginGroundModelBatch(&t->near.prim->surface, t->near.texture);
         for (j = 0; j < frames->count; j++) {
             c = &frames->data[j];
             f32 a = LerpRange(0.375f, 0.475f, 0.0f, 1.0f, c->fade);
             if (Live(c) && a > 0.1f) {
-                prim = t->nearPrim;
-                tris = t->nearTris;
+                prim = t->near.prim;
+                tris = t->near.tris;
                 for (n = c->first; n < c->first + c->count; n++) {
                     TreeRec* tr = &list->data[n];
                     Settle(tr);
@@ -579,9 +585,9 @@ static inline void DrawTreeType(int i) {
         EndTexturedDraw();
         near = t->set->near;
         list2 = t->set->list;
-        if (t->farTris <= 10) {
+        if (t->far.tris <= 10) {
             BeginTexturedDrawWorld(GetSwlMapTexture());
-            BeginGroundModelBatch(&t->farPrim->surface, t->farTex);
+            BeginGroundModelBatch(&t->far.prim->surface, t->far.texture);
             ValMatrix cam;
             ValMatrix m;
             CalculateBillboardFrame(&cam);
@@ -590,8 +596,8 @@ static inline void DrawTreeType(int i) {
                 if (Live(c2)) {
                     f32 a = LerpRange(0.525f, 0.625f, 1.0f, 0.0f, c2->fade);
                     if (a > 0.1f) {
-                        prim2 = t->farPrim;
-                        tris2 = t->farTris;
+                        prim2 = t->far.prim;
+                        tris2 = t->far.tris;
                         for (n2 = c2->first; n2 < c2->first + c2->count; n2++) {
                             TreeRec* tr = &list2->data[n2];
                             Settle(tr);
@@ -698,9 +704,9 @@ static inline void DrawFarTrees(int i, f32 range) {
     if (t->set) {
         frames = t->set->frames;
         list = t->set->list;
-        if (t->farTris <= 10) {
+        if (t->far.tris <= 10) {
             BeginTexturedDrawWorld(GetSwlMapTexture());
-            BeginGroundModelBatch(&t->farPrim->surface, t->farTex);
+            BeginGroundModelBatch(&t->far.prim->surface, t->far.texture);
             r2 = range * range;
             f32 in = range - fade;
             span = r2 - in * in;
@@ -710,7 +716,7 @@ static inline void DrawFarTrees(int i, f32 range) {
             for (j = 0; j < frames->count; j++) {
                 c = &frames->data[j];
                 if (Live(c)) {
-                    prim = t->farPrim;
+                    prim = t->far.prim;
                     for (n = c->first; n < c->first + c->count; n++) {
                         TreeRec* tr = &list->data[n];
                         f32 d = PSVECSquareDistance(&tr->mtx.pos, eye);
@@ -801,12 +807,12 @@ void ForEachNearbyTree(const RVec3* pos, TreeQuery cb) {
             FanCell* f = GetFanCell(bx + i, bz + j, 0x40);
             for (TCell* c = f->head; c; c = c->next) {
                 TreeType* t = FindTreeForCell(c);
-                if (t->set && t->farTris <= 10) {
+                if (t->set && t->far.tris <= 10) {
                     TreeRec* tr = &t->set->list->data[c->first];
-                    ModelInfo* m = t->far;
+                    ModelInfo* m = t->far.model;
                     f32 w = m->box[1] - m->box[0];
                     f32 h = m->box[3] - m->box[2];
-                    cb(t->farTex, &tr->mtx.pos, sizeof(TreeRec), c->count, w / 2.0f, h);
+                    cb(t->far.texture, &tr->mtx.pos, sizeof(TreeRec), c->count, w / 2.0f, h);
                 }
             }
         }
