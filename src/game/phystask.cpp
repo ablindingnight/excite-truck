@@ -84,7 +84,7 @@ void SetPhobStatePacketOffset(CollVolume* p, s32 offset);
 int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* hit, RVec3* n, s32* tri, CollVolume** body, CollVolume** list, int count,
                         int (*filter)(s32));
 void PhysReplayAddBody(void* p);
-void MemStreamReadU32(MemStream* stream, s32* out);
+void MemStreamReadS32(MemStream* stream, s32* out);
 s32 GetStreamPosition(MemStream* stream);
 void MemStreamMap(MemStream* stream, void** out, s32 bytes);
 void SetMemoryStreamPosition(MemStream* stream, s32 pos);
@@ -577,7 +577,7 @@ int ReadNextPhob(MemStream* stream, CollVolume** out, int pass) {
     BodyDesc* m = 0;
     s32 at;
     CollVolume* r;
-    MemStreamReadU32(stream, &pos);
+    MemStreamReadS32(stream, &pos);
     if (pos < 0) {
         return 0;
     }

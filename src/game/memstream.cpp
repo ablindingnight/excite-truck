@@ -64,7 +64,7 @@ void MemStreamWrite(MemStream* stream, const void* src, s32 bytes) {
     stream->pos += bytes;
 }
 
-void MemStreamReadU32(MemStream* stream, s32* out) {
+void MemStreamReadS32(MemStream* stream, s32* out) {
     memcpy(out, stream->buf->data + stream->pos, sizeof(*out));
     stream->pos += sizeof(*out);
 }
