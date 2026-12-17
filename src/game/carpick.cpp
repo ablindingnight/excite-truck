@@ -35,12 +35,6 @@ struct EventRecordRow {
     s32 best;           // offset 0x54 difficulty the time was set on
 };
 
-// The widget takes the icon array and count.
-struct IconTable {
-    CarIcon* data;  // offset 0x0
-    s32 count;      // offset 0x4
-};
-
 // "car_icon" widget beside each event row: the car and colour its record was set with.
 // One car icon on the pick screen: a menu state (menu items "car_icon_N" point at it) that draws the chosen car's
 // icon in a frame. Its vtable is lbl_80345A30 (__vt__13CarIconWidget), followed in .data by the zero-filled space
@@ -52,10 +46,10 @@ public:
     CarIconWidget(void);
     virtual ~CarIconWidget(void);
     virtual void Draw(void);
-    void SetTable(IconTable* t);
+    void SetTable(CarIconTable* t);
     void SetChoice(StatChoice choice);
 
-    IconTable* set;  // offset 0x18
+    CarIconTable* set;  // offset 0x18
     s32 index;       // offset 0x1C
     s32 color;       // offset 0x20
     u8 valid;        // offset 0x24
@@ -72,7 +66,7 @@ struct CarPickScreen {
     IPath* all;       // offset 0x0
     IPath* lists[3];  // offset 0x4
     s32 cur;                  // offset 0x10
-    struct CarIconTable* set;   // offset 0x14
+    CarIconTable* set;   // offset 0x14
     CupNameSlot names[6];     // offset 0x18
     EventRecordRow rows[6];   // offset 0xF0
     CarIconWidget* icons[6];  // offset 0x300
@@ -122,17 +116,6 @@ typedef char CarIconNameSize32[(sizeof(IconName<32>) == 32) ? 1 : -1];
 #include "game/statistic.h"
 #include "game/keycode.h"
 
-
-// Index of the car icon for chassis `name`, or -1.
-static inline int FindIcon(IconTable* icons, const char* name) {
-    for (int i = 0; i < icons->count; i++) {
-        if (strcasecmp(icons->data[i].name, name) == 0) {
-            return i;
-        }
-    }
-    return -1;
-}
-
 extern "C" IPath* GetCareerPath(int i);
 extern "C" CarIconTable* LoadCarIconTable(void);
 extern "C" int SelectNextRecordsCup(int);
@@ -173,7 +156,7 @@ void RunTimeRecordsScreen(void) {
     for (int k = 0; k < 6; k++) {
         CarIconWidget* w = new ("car_icon") CarIconWidget;
         screen.icons[k] = w;
-        w->SetTable((IconTable*)screen.set);
+        w->SetTable(screen.set);
     }
     screen.cur = 0;
     screen.all = screen.lists[2];
@@ -237,7 +220,7 @@ inline void CarIconWidget::SetChoice(StatChoice choice) {
     color = choice.color;
     valid = choice.flag;
     VehicleInfo* v = GetVehicle(choice.vehicle);
-    index = FindIcon(set, v->chassis);
+    index = set->Find(v->chassis);
     tint = v->colors[color];
 }
 
@@ -359,7 +342,7 @@ int SelectNextRecordsCup(int) {
 
 }  // extern "C"
 
-void CarIconWidget::SetTable(IconTable* t) { set = t; }
+void CarIconWidget::SetTable(CarIconTable* t) { set = t; }
 
 CarIconWidget::CarIconWidget(void) {
     set = 0;
@@ -400,7 +383,7 @@ void CarIconWidget::Draw(void) {
     fh = (f32)h;
     f32 shadowY = 3.0f + sy;
     DrawArtPictureRect(art, sx - 3.0f, shadowY, 0.0f, 6.0f + fw, 6.0f + fh, c, -1);
-    icon = &set->data[index];
+    icon = &set->icons[index];
     y = sy;
     x = sx;
     u0 = icon->u1;
