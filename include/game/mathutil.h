@@ -21,7 +21,11 @@ inline f32 Len2(f32 x, f32 y) { return x * x + y * y; }
 inline f32 Dot2D(f32 ax, f32 ay, f32 bx, f32 by) { return ax * bx + ay * by; }
 inline f32 Sq(f32 x) { return x * x; }
 // out = v * k for three floats (aicar and carbody carried identical copies)
-inline void ScaleTo(f32* o, const f32* v, f32 k) { o[0] = v[0] * k; o[1] = v[1] * k; o[2] = v[2] * k; }
+inline void ScaleTo(f32* o, const f32* v, f32 k) {
+    o[0] = v[0] * k;
+    o[1] = v[1] * k;
+    o[2] = v[2] * k;
+}
 // a 0..1 alpha over a 24-bit colour: alpha << 24 | rgb
 inline u32 AlphaRGB(f32 a, u32 rgb) { return ((int)(255.0f * a) << 24) | rgb; }
 // a product whose second factor arrives as an inline parameter (keeps the variable first)
@@ -42,6 +46,8 @@ inline double AbsD(double x) { return __fabs(x); }
 inline f32 AbsFloat(f32 x) { return AbsD(x); }
 
 // Existing value-returning generic maximum, shared with the UI style evaluators.
-template<class T> static inline T StyleMaximum(const T& a,const T& b) {return a>b?a:b;}
+template <class T> static inline T StyleMaximum(const T& a, const T& b) {
+    return a > b ? a : b;
+}
 
 #endif

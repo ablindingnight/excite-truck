@@ -16,7 +16,8 @@ class MemBuffer;  // memstream.cpp
 class MemStream;  // memstream.cpp
 
 extern "C" {
-int CheckRayActivePhobs(const RVec3* from, const RVec3* to, RVec3* hit, RVec3* n, s32* tri, CollVolume** body, int (*filter)(s32));
+int CheckRayActivePhobs(const RVec3* from, const RVec3* to, RVec3* hit, RVec3* n, s32* tri, CollVolume** body,
+                        int (*filter)(s32));
 int GetGroundHeightAndNormal(const RVec3* pos, f32* outY, RVec3* outN, s32* outTri, int (*filter)(s32));
 s32 GetPhysViewCount(void);
 void SwapCarControllers(int a, int b);
