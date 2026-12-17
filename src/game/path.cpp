@@ -3,6 +3,7 @@
 // evaluates the pose, velocity and angular velocity between two keys. Names are guesses apart from
 // the messages.
 // Main type: PathFollower. Talks to: res; used by pathman.
+#include "game/path.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/res.h"

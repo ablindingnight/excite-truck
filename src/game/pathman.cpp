@@ -4,6 +4,7 @@
 // command: "<object> <path>" or "<path>"). Every frame the active clients step along their path and
 // their pose, velocity and spin are pushed to the object. Names are guesses apart from the strings.
 // Talks to: path, actseq, obstacles, ground.
+#include "game/path.h"
 #include "game/updlist.h"
 #include "game/mem.h"
 #include <stdio.h>
@@ -25,18 +26,6 @@ struct RVec3;
 
 extern "C" {
 void PrintConsoleMessage(const char* fmt, ...);  // console print
-PathFile* LoadPathFile(const char* name);
-void ReleasePathFile(PathFile* path_file);
-void InitializePathFollower(PathFollower* follower, PathFile* path_file);
-int PathFileHasPath(PathFollower* follower, const char* name);
-RecPath* GetFollowerPath(PathFollower* follower, int i);
-int SelectPathByName(PathFollower* follower, const char* name);
-void StepPathFollower(PathFollower* follower, f32 dt);
-void SetPathFollowerTime(PathFollower* follower, f32 t);
-int EvalPathFollower(PathFollower* follower, ValMatrix* pose, V3* vel, V3* angvel);
-int IsPathFollowerAtEnd(PathFollower* follower);
-int IsPathFollowerAtStart(PathFollower* follower);
-f32 GetPathFollowerLength(PathFollower* follower);
   // ground height
 void AttachEffectEmitter(const char* name, void* obj);
 }
