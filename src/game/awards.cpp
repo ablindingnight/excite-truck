@@ -221,8 +221,7 @@ struct StatsModule {
     StatsModule(void);
     void Reset(void);
     ~StatsModule(void);
-    s32 event;                // offset 0x0
-    s32 difficulty;           // offset 0x4
+    StatDesc desc;
     GameSound* sfx;           // offset 0x8
     gArtSet* art;                // offset 0xC
     u8 paused;                // offset 0x10
@@ -549,8 +548,8 @@ void UpdateRecordAnimation(Results* r, StatsModule* m) {
     if (!r->anim || !gStatsModule) {
         return;
     }
-    RealStatistic rec(IdentGetCurrentSlot(), 0x20507, m->event, m->difficulty);
-    int normal = GetEvent(m->event)->type == kEventExcite;
+    RealStatistic rec(IdentGetCurrentSlot(), 0x20507, m->desc.event, m->desc.difficulty);
+    int normal = GetEvent(m->desc.event)->type == kEventExcite;
     const char* newTitle = normal ? GetLocalizedString("RecordsAnim:NEW_TIME_RECORD")
                                   : GetLocalizedString("RecordsAnim:NEW_EXTRA_TIME_RECORD");
     const char* title = normal ? GetLocalizedString("RecordsAnim:TIME_RECORD")
@@ -580,9 +579,9 @@ void UpdateRecordAnimation(Results* r, StatsModule* m) {
     } else {
         FormatRaceTime(r->time.s, 20, -__float_max[0]);
     }
-    StatsGetHighScoreCount(IdentGetCurrentSlot(), m->event, m->difficulty);
+    StatsGetHighScoreCount(IdentGetCurrentSlot(), m->desc.event, m->desc.difficulty);
     for (int i = 0; i < 5; i++) {
-        HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), m->event, m->difficulty, i);
+        HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), m->desc.event, m->desc.difficulty, i);
         RecordRow* row = &r->rows[i];
         if (h) {
             FormatIntegerBuffer(row->score.s, 20, h->score);
@@ -701,13 +700,13 @@ inline StatsModule::StatsModule(void) {
     recLayout = LoadOverlayLayout("awards_pr.val");
     paused = 0;
     EventDesc* race_opts = GetPhysicsRaceOpts();
-    event = race_opts->event;
-    difficulty = race_opts->difficulty;
+    desc.event = race_opts->event;
+    desc.difficulty = race_opts->difficulty;
     for (int i = 0; i < sizeof(off) / sizeof(off[0]); i++) {
         off[i] = 1;
     }
     for (int i = 1; i <= 7; i++) {
-        StatDesc* d = (StatDesc*)this;
+        StatDesc* d = &desc;
         StatHandler* handler = StatHandler_Create(StatsGetTypeFromIndex(i), d);
         *handlers.Add() = handler;
     }
@@ -755,7 +754,7 @@ static inline void CommitAndRecordScore(StatsModule* m) {
         for (int i = 0; i < GetHumanPlayerCount(); i++) {
             CarInfo* c = GetCarInfo(i);
             if (c->setup.type == kCarPlayer) {
-                StatsAddHighScore(IdentGetCurrentSlot(), m->event, m->difficulty, c->setup.driverName, m->score, m->grade,
+                StatsAddHighScore(IdentGetCurrentSlot(), m->desc.event, m->desc.difficulty, c->setup.driverName, m->score, m->grade,
                                   m->time);
                 break;
             }
@@ -908,7 +907,7 @@ int StatHandler::PushReal(f32 v) {
 static inline void UpdateRank(StatsModule* m) {
     if (m->rank < 0 && m->hasTime) {
         if (m->score >= 0) {
-            m->rank = StatsGetHighScoreRank(IdentGetCurrentSlot(), m->event, m->difficulty, m->score, m->time);
+            m->rank = StatsGetHighScoreRank(IdentGetCurrentSlot(), m->desc.event, m->desc.difficulty, m->score, m->time);
         }
     }
 }
