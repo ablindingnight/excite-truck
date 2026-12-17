@@ -85,7 +85,6 @@ ScoreAccumulator* gScoreAccumulator;
 u8 gAdvanceToNextCup;  // first showing of the cup screen: advance to the next cup
 static EventUnlockFx gEventUnlockFx;            // unlock flash widget
 static FixedSimpleArray<EvCupBar*, 5> gCupBars;      // events of the current path
-// Index of a cup bar in the current path's list (the bar is held as an s32 handle).
 static char gEvPathCupHelp[100];                // the selected cup's help text
 static FixedSimpleArray<EvEventBar*, 5> gEventBars;  // the event browser's events
 static char sBrowseTitle[32];                 // gEventBars + 0x20
@@ -118,7 +117,7 @@ public:
     virtual void Draw(void);
 
     // Menu slot: the bonus slot (5) or the place in the registry.
-    int Slot(void) const { return still ? 5 : gCupBars.Find((EvCupBar*)this); }
+    int Slot(void) const { return still ? 5 : gCupBars.Find(this); }
 
     // Shows bracket c; `still` skips the ease-in.
     void SetCup(IBracket* c, u8 s) {
