@@ -39,7 +39,7 @@ void DeallocateBackgrounds(void);
 
 }
 
-s32 lbl_8055F024;
+u8 lbl_8055F024;
 UIContext* gRootUIContext;  // the root UI context
 f32 gUIPulsePhase;         // pulse phase offset
 f32 gUIPulseStartTime;         // pulse start time

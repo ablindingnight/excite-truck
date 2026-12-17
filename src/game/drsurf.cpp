@@ -141,7 +141,7 @@ struct DeformQueue {
     s32 count;              // offset 0x4000
 };
 
-extern Mat3 gGxPositionMatrix[1];
+extern f32 gGxPositionMatrix[4][4];
 extern ValMatrix gGxModelMatrix;
 extern ValMatrix gGxCamera;
 extern V3 gGxCameraSide;
@@ -588,9 +588,9 @@ void DrawOffsetMatrixSurf(Surf* s) {
     GXSetArray(GX_VA_POS, s->verts, 0xC);
     GXSetArray(GX_VA_CLR0, s->attr, 2);
     GXSetArray(GX_VA_TEX0, s->uv, 4);
-    PSMTXTransApply((const f32 (*)[4])(gGxPositionMatrix), m, s->off0, 0.0f, 0.0f);
+    PSMTXTransApply(gGxPositionMatrix, m, s->off0, 0.0f, 0.0f);
     GXLoadPosMtxImm(m, 3);
-    PSMTXTransApply((const f32 (*)[4])(gGxPositionMatrix), m, s->off1, 0.0f, 0.0f);
+    PSMTXTransApply(gGxPositionMatrix, m, s->off1, 0.0f, 0.0f);
     GXLoadPosMtxImm(m, 6);
     GXCallDisplayList(s->dl, s->dlSize);
     gGxResetCurrentMtx = 1;
