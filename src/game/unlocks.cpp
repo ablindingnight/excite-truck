@@ -87,7 +87,7 @@ static inline int FindChassisUnlock(const char* name) {
     int i;
 
     for (i = 0; i < gChassisUnlocks.list.count; i++) {
-        if (strcasecmp(gChassisUnlocks.list.data[i].name, name) == 0) {
+        if (strcasecmp(gChassisUnlocks.list[i].name, name) == 0) {
             return i;
         }
     }
@@ -97,7 +97,7 @@ static inline int FindChassisUnlock(const char* name) {
 static inline UnlockReq* FindUnlockReq(const char* name) {
     int i = FindChassisUnlock(name);
 
-    return i < 0 ? NULL : &gChassisUnlocks.list.data[i].req;
+    return i < 0 ? NULL : &gChassisUnlocks.list[i].req;
 }
 
 static inline void LoadChassisReq(ValueNode* node) {
@@ -146,8 +146,8 @@ BOOL IsUnlocked(const char* type, const char* name) {
         points = GetExcitePoints2();
     }
     for (int i = 0; i < gUnlockables.count; i++) {
-        if (strcasecmp(name, gUnlockables.data[i].name) == 0 && strcasecmp(type, gUnlockables.data[i].type) == 0) {
-            Unlockable* u = &gUnlockables.data[i];
+        if (strcasecmp(name, gUnlockables[i].name) == 0 && strcasecmp(type, gUnlockables[i].type) == 0) {
+            Unlockable* u = &gUnlockables[i];
 
             BOOL unlocked = TRUE;
             if (u->points > points && !u->unlocked) {
@@ -179,8 +179,8 @@ s32 GetMaxExcitePoints(void) {
     const char* type = "MAX_EXCITE_POINTS";
 
     for (int i = 0; i < gUnlockables.count; i++) {
-        if (strcasecmp(gUnlockables.data[i].type, type) == 0) {
-            return gUnlockables.data[i].points;
+        if (strcasecmp(gUnlockables[i].type, type) == 0) {
+            return gUnlockables[i].points;
         }
     }
     GamePanic("Unlockable: didn't find \"%s\" unlockable!", type);
@@ -189,7 +189,7 @@ s32 GetMaxExcitePoints(void) {
 
 Unlockable* GetUnlockable(int i) {
     if (i >= 0 && i < gUnlockables.count) {
-        return &gUnlockables.data[i];
+        return &gUnlockables[i];
     }
     return NULL;
 }

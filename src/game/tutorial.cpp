@@ -241,8 +241,8 @@ public:
     virtual void Unload(void) {
         int i;
         for (i = 0; i < pages.count; i++) {
-            if (pages.data[i].lyt) {
-                delete pages.data[i].lyt;
+            if (pages[i].lyt) {
+                delete pages[i].lyt;
             }
         }
         pages.count = 0;
@@ -253,7 +253,7 @@ public:
         resultSet = 0;
         resultTime = -1000.0f;
         for (i = 0; i < pages.count; i++) {
-            QueuePopup(node->GetString("title", ""), pages.data[i].desc, DrawTutorialPopup, pages.data[i].lyt);
+            QueuePopup(node->GetString("title", ""), pages[i].desc, DrawTutorialPopup, pages[i].lyt);
         }
     }
     virtual void Update(void) {
@@ -431,7 +431,7 @@ public:
         int i;
         Challenge::Start();
         for (i = 0; i < stunts.count; i++) {
-            stunts.data[i].done = 0;
+            stunts[i].done = 0;
         }
         done = 0;
         stuntTime = 0.0f;
@@ -485,7 +485,7 @@ public:
         if (gCarBodies[car]->type == 'PCAR' && done < stunts.count && !IsDone()) {
             int i;
             for (i = 0; i < stunts.count; i++) {
-                StuntReq* r = &stunts.data[i];
+                StuntReq* r = &stunts[i];
                 if (!r->done && (r->type == type || (r->type == 4 && type == 5) || (r->type == 11 && type == 12)) &&
                     r->rank <= rank) {
                     r->done = 1;
@@ -498,7 +498,7 @@ public:
     int AllStunts(void) {
         int i;
         for (i = 0; i < stunts.count; i++) {
-            if (!stunts.data[i].done) {
+            if (!stunts[i].done) {
                 return 0;
             }
         }
@@ -625,7 +625,7 @@ public:
     virtual int vf10(V2* pos, f32* speed, int car, s32* ai, u32* flags) {
         if (gCarBodies[car]) {
             *speed = 0.0f;
-            gTutorialChallenges.data[gTutorialChallengeIndex]->Get(speed, car);
+            gTutorialChallenges[gTutorialChallengeIndex]->Get(speed, car);
         }
         return 0;
     }
@@ -720,13 +720,13 @@ void InitTutorial(void) {
     CreateTutorialChallenges();
     if (gTutorialChallenges.count > 1) {
         gTutorialChallengeIndex = 0;
-        gCurrentTutorialTask = gTutorialChallenges.data[0];
+        gCurrentTutorialTask = gTutorialChallenges[0];
     } else {
         gCurrentTutorialTask = 0;
         gTutorialChallengeIndex = -1;
     }
     for (i = 0; i < gTutorialChallenges.count; i++) {
-        gTutorialChallenges.data[i]->Init();
+        gTutorialChallenges[i]->Init();
     }
 }
 
@@ -734,8 +734,8 @@ void ShutdownTutorialChallenges(void) {
     int i;
     SetOptionInt(IdentGetCurrentSlot() + 0xC, gTutorialLevelKey, gTutorialLevel);
     for (i = 0; i < gTutorialChallenges.count; i++) {
-        gTutorialChallenges.data[i]->Shutdown();
-        delete gTutorialChallenges.data[i];
+        gTutorialChallenges[i]->Shutdown();
+        delete gTutorialChallenges[i];
     }
     gTutorialChallenges.count = 0;
     gCurrentTutorialTask = 0;
@@ -752,7 +752,7 @@ void LoadTutorialAssets(void) {
     gTutorialTimerTexture = LoadTextureByName("tut_timer.tex", 0);
     gTutorialBoxArt = gArtGet("tut_box.art");
     for (i = 0; i < gTutorialChallenges.count; i++) {
-        gTutorialChallenges.data[i]->Load();
+        gTutorialChallenges[i]->Load();
     }
 }
 
@@ -771,13 +771,13 @@ void UnloadTutorialAssets(void) {
         delete gTutorialOverlayLayout;
     }
     for (i = 0; i < gTutorialChallenges.count; i++) {
-        gTutorialChallenges.data[i]->Unload();
+        gTutorialChallenges[i]->Unload();
     }
 }
 
 void StartTutorialChallenge(void) {
     if (gTutorialChallengeIndex >= 0 && gTutorialChallengeIndex < gTutorialChallenges.count) {
-        gCurrentTutorialTask = gTutorialChallenges.data[gTutorialChallengeIndex];
+        gCurrentTutorialTask = gTutorialChallenges[gTutorialChallengeIndex];
     }
     if (gCurrentTutorialTask) {
         gCurrentTutorialTask->Start();
@@ -1008,7 +1008,7 @@ inline void Challenge::Collect(void) {
         if (gCarBodies[n]->type == 'PCAR') {
             car = gCarBodies[n];
             for (j = 0; j < tokens.count; j++) {
-                t = &tokens.data[j];
+                t = &tokens[j];
                 if (t->active) {
                     if (t->path) {
                         if (IsCarInBound(car, t->path)) {
@@ -1198,8 +1198,8 @@ inline void Challenge::Init(void) {
 inline void Challenge::Shutdown(void) {
     int i;
     for (i = 0; i < tokens.count; i++) {
-        if (tokens.data[i].path) {
-            MemFreeType1(tokens.data[i].path);
+        if (tokens[i].path) {
+            MemFreeType1(tokens[i].path);
         }
     }
     delete snd;
@@ -1227,7 +1227,7 @@ inline void Challenge::Draw3D(void) {
     if (model != -1) {
         int i;
         for (i = 0; i < tokens.count; i++) {
-            TutorialToken* t = &tokens.data[i];
+            TutorialToken* t = &tokens[i];
             if (t->active && t->path && pillars) {
                 DrawLightWall(t->ends, 2, color, tex, 0);
             }
@@ -1473,7 +1473,7 @@ static inline void DrawEntry(ChalList* list, TextElem* el, int i, TextElem* e1, 
         }
     }
     if (i < gTutorialChallenges.count) {
-        DrawTextElementf(&te, "%s", gTutorialChallenges.data[i]->Title());
+        DrawTextElementf(&te, "%s", gTutorialChallenges[i]->Title());
     } else {
         DrawTextElementf(&te, "%s", GetLocalizedString("Tutorial:EXIT_HEAD"));
     }

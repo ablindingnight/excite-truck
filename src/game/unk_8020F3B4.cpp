@@ -144,7 +144,7 @@ long CountMp3Tracks(void) {
 }
  
 long NextRandomSong(void) {
-    long value = gTrackMusicShuffle.data[gTrackMusicShuffleIndex];
+    long value = gTrackMusicShuffle[gTrackMusicShuffleIndex];
     gTrackMusicShuffleIndex = (gTrackMusicShuffleIndex + 1) % gTrackMusicShuffle.count;
     return value;
 }
@@ -162,7 +162,7 @@ void ShuffleTrackMusic(void) {
     }
     for (i = 0; i < gTrackMusicShuffle.count; i++) {
         long index = RandomInt(6, gTrackMusicShuffle.count);
-        Swap(gTrackMusicShuffle.data[i], gTrackMusicShuffle.data[index]);
+        Swap(gTrackMusicShuffle[i], gTrackMusicShuffle[index]);
     }
     gTrackMusicShuffleIndex = 0;
 }
@@ -211,7 +211,7 @@ TrackMusicEntry* FindTrackMusicEntry(const char *name) {
 long FindSongIndex(const char *name) {
     long i;
     for (i = 0; i < gTrackMusicSongs.count; i++) {
-        if (strncasecmp(gTrackMusicSongs.data[i], name, 0x3F) == 0) {
+        if (strncasecmp(gTrackMusicSongs[i], name, 0x3F) == 0) {
             return i;
         }
     }
@@ -225,7 +225,7 @@ const char *GetContestSongName(const char *name) {
             return 0;
         }
         if (p->mode == kTrackMusicShuffle) {
-            return gTrackMusicSongs.data[NextRandomSong()];
+            return gTrackMusicSongs[NextRandomSong()];
         }
         return p->song_name;
     }
@@ -253,7 +253,7 @@ extern "C" void SelectEventTrackMusic(void) {
     const char *name = object->GetString("name", "invalid_contest");
     long idx = GetContestSongIndex(name);
     if (idx >= 0 && idx < gTrackMusicSongs.count) {
-        DebugPrint("TrackMusic: Found song %d (%s) for event %s", idx, gTrackMusicSongs.data[idx], name);
+        DebugPrint("TrackMusic: Found song %d (%s) for event %s", idx, gTrackMusicSongs[idx], name);
     }
     if (idx == GetTrackMusicPresetIndex(0) && gTrackMusicIndex == GetTrackMusicPresetIndex(1)) {
         idx = GetTrackMusicPresetIndex(1);
@@ -673,7 +673,7 @@ extern "C" void DrawTrackMusicMenu(void) {
                 numBox.color = hilite;
             }
             memset(buf, 0, sizeof(buf));
-            strncpy(buf, gTrackMusicSongs.data[i], sizeof(buf) - 1);
+            strncpy(buf, gTrackMusicSongs[i], sizeof(buf) - 1);
             while (strlen(buf) > 4 && CalculateDashTextWidth(buf, nameBox.scale) > 385.0f) {
                 buf[strlen(buf) - 1] = 0;
             }

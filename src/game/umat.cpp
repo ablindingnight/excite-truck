@@ -120,7 +120,7 @@ void FreeUMats(void) {
         }
     }
     for (int i = 0; i < gUMatTables.count; i++) {
-        FreeValueTable(gUMatTables.data[i]);
+        FreeValueTable(gUMatTables[i]);
     }
     gUMatTables.count = 0;
     gUMats.count = 0;
@@ -129,7 +129,7 @@ void FreeUMats(void) {
 
 void LoadUMats(void) {
     for (int i = 0; i < gUMatTables.count; i++) {
-        ValueTable* table = gUMatTables.data[i];
+        ValueTable* table = gUMatTables[i];
         ValueNode* node;
         for (int j = 0; (node = table->GetChild(j)) != 0; j++) {
             if (IsUnifiedMaterialSet(node)) {
@@ -139,7 +139,7 @@ void LoadUMats(void) {
     }
 }
 
-UMat* GetUMat(u32 i) { return &gUMats.data[i % gUMats.count]; }
+UMat* GetUMat(u32 i) { return &gUMats[i % gUMats.count]; }
 
 ValueNode* GetUMatGlobalParams(void) { return gUMatGlobalParams; }
 

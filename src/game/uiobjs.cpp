@@ -28,15 +28,15 @@ extern "C" UIObjectsImpl* CreateUIObjects(void) { return new ("UIObjects_impl") 
 
 UIObjectsImpl::~UIObjectsImpl(void) {
     for (int i = 0; i < images.count; i++) {
-        gArtForget(images.data[i].img);
+        gArtForget(images[i].img);
     }
     images.count = 0;
     for (int i = 0; i < fonts.count; i++) {
-        delete fonts.data[i].style;
+        delete fonts[i].style;
     }
     fonts.count = 0;
     for (int i = 0; i < sounds.count; i++) {
-        delete sounds.data[i].snd;
+        delete sounds[i].snd;
     }
     sounds.count = 0;
 }
@@ -124,7 +124,7 @@ f32 UIObjectsImpl::GetHeight(const char* name) {
 const char* UIObjectsImpl::GetFile(const char* name) {
     int i = FindImage(name);
     if (i >= 0) {
-        return images.data[i].file;
+        return images[i].file;
     }
     return NULL;
 }
@@ -132,7 +132,7 @@ const char* UIObjectsImpl::GetFile(const char* name) {
 int UIObjectsImpl::GetFrame(const char* name) {
     int i = FindImage(name);
     if (i >= 0) {
-        return images.data[i].frame;
+        return images[i].frame;
     }
     return 0;
 }
@@ -140,7 +140,7 @@ int UIObjectsImpl::GetFrame(const char* name) {
 GTextStyle* UIObjectsImpl::GetStyle(const char* name) {
     int i = FindFont(name);
     if (i >= 0) {
-        return fonts.data[i].style;
+        return fonts[i].style;
     }
     return NULL;
 }
@@ -148,7 +148,7 @@ GTextStyle* UIObjectsImpl::GetStyle(const char* name) {
 GTextStyle* UIObjectsImpl::SetStyle(const char* name, u32 flags, int size, u32 color) {
     int i = FindFont(name);
     if (i >= 0) {
-        GTextStyle* s = fonts.data[i].style;
+        GTextStyle* s = fonts[i].style;
         s->align = (s->align & ~7) | (flags & 7);
         s->align = (s->align & ~0x58) | (flags & 0x78);
         int h = GetGTextFontHeight(s->font);
@@ -180,7 +180,7 @@ void UIObjectsImpl::PlaySound(const char* name) {
 void UIObjectsImpl::StopSound(const char* name) {
     int i = FindSound(name);
     if (i >= 0) {
-        Sound2D* s = sounds.data[i].snd;
+        Sound2D* s = sounds[i].snd;
         if (s) {
             s->Stop();
         }
@@ -190,6 +190,6 @@ void UIObjectsImpl::StopSound(const char* name) {
 void UIObjectsImpl::SetSoundVolume(const char* name, f32 volume) {
     int i = FindSound(name);
     if (i >= 0) {
-        sounds.data[i].volume = volume;
+        sounds[i].volume = volume;
     }
 }

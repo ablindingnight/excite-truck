@@ -84,14 +84,14 @@ inline TechDemoMaster::~TechDemoMaster(void) {
     int i;
     RemovePhysicsListener(this);
     for (i = 0; i < zones.count; i++) {
-        zones.data[i].Free();
+        zones[i].Free();
     }
 }
 
 inline void TechDemoMaster::Draw(void) {
     int i;
     for (i = 0; i < zones.count; i++) {
-        ActZone* z = &zones.data[i];
+        ActZone* z = &zones[i];
         if (z->draw && !z->done && z->bound->n > 1) {
             glow.Draw(z->pt, 2, 0x8000FF00);
         }
@@ -120,7 +120,7 @@ inline void TechDemoMaster::Pause(void) {
     for (c = 0; c < n; c++) {
         int i;
         for (i = 0; i < zones.count; i++) {
-            zones.data[i].Check(c);
+            zones[i].Check(c);
         }
     }
 }
@@ -128,7 +128,7 @@ inline void TechDemoMaster::Pause(void) {
 inline void TechDemoMaster::Restart(void) {
     int i;
     for (i = 0; i < zones.count; i++) {
-        zones.data[i].done = 0;
+        zones[i].done = 0;
     }
 }
 

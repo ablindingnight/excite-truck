@@ -36,7 +36,7 @@ void InitTrackEffectTables(void) {
 
 void FreeTrackEffectTables(void) {
     for (int i = 0; i < gTrackEffectTables.count; i++) {
-        FreeValueTable(gTrackEffectTables.data[i]);
+        FreeValueTable(gTrackEffectTables[i]);
     }
     gTrackEffectTables.count = 0;
     gTrackEffectsLoaded = 0;
@@ -48,8 +48,8 @@ ValueNode* FindTrackEffectNode(const char* name) {
         LoadEffectFiles();
     }
     for (int i = 0; i < gTrackEffectTables.count; i++) {
-        if (gTrackEffectTables.data[i]->HasChild(name)) {
-            return gTrackEffectTables.data[i]->FindChild(name);
+        if (gTrackEffectTables[i]->HasChild(name)) {
+            return gTrackEffectTables[i]->FindChild(name);
         }
     }
     return 0;
@@ -60,7 +60,7 @@ ValueTable* GetTrackEffectTable(int index) {
         LoadEffectFiles();
     }
     if (index >= 0 && index < gTrackEffectTables.count) {
-        return gTrackEffectTables.data[index];
+        return gTrackEffectTables[index];
     }
     return 0;
 }

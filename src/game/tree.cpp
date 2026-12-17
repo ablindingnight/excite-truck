@@ -464,7 +464,7 @@ void LoadTreeListFile(void) {
                 LoadListFile(gTreeListFile, (u8*)gTreeListFile + 8);
             }
             for (int i = 0; i < gTreeTypes.count; i++) {
-                TreeType* t = &gTreeTypes.data[i];
+                TreeType* t = &gTreeTypes[i];
                 TListEntry* e = FindListEntryByName(gTreeListFile, t->name);
                 if (e) {
                     t->set = CreateTreeSet(e, t);
@@ -786,13 +786,13 @@ void ForEachNearbyTree(const ValVec3* pos, TreeQuery cb) {
 s32 TreePreloader::Size(void) {
     s32 n = 0;
     for (int i = 0; i < gTreeTypes.count; i++) {
-        n += CountTreeShadows(&gTreeTypes.data[i]);
+        n += CountTreeShadows(&gTreeTypes[i]);
     }
     return n;
 }
 
 void TreePreloader::Load(void) {
     for (int i = 0; i < gTreeTypes.count; i++) {
-        AddTreeShadowsOfType(&gTreeTypes.data[i]);
+        AddTreeShadowsOfType(&gTreeTypes[i]);
     }
 }

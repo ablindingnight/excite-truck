@@ -1406,7 +1406,7 @@ inline void ZoneMaster::MarkHitGates(FixedSimpleArray<GateHit, 8>& hits) {
     if (!((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0])) {
         int i;
         for (i = 0; i < hits.count; i++) {
-            hit_gate = hits.data[i].gate;
+            hit_gate = hits[i].gate;
             if (!hit_gate->ring) {
                 endpoint = &hit_gate->a;
                 u32 k;
@@ -2277,13 +2277,13 @@ inline void ZoneMaster::RespawnCarNearPlace(int car, int b) { RespawnCar(car); }
 
 inline void ZoneMaster::SaveLayouts(void) {
     for (int i = 0; i < layouts.count; i++) {
-        layouts.data[i]->Save();
+        layouts[i]->Save();
     }
 }
 
 inline void ZoneMaster::ToggleLayoutEdit(void) {
     for (int i = 0; i < layouts.count; i++) {
-        layouts.data[i]->ToggleEdit();
+        layouts[i]->ToggleEdit();
     }
 }
 

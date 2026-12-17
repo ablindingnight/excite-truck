@@ -169,7 +169,7 @@ int GetTedashSelectedObject(ObjItem* out) {
     ExtractTweakersFromLayer(&list, 0, GetTedashMaterial()->set_placer, gTedashObjectLayer);
     int ok = gTedashSelection >= 0 && gTedashSelection < list.count;
     if (ok) {
-        *out = list.data[gTedashSelection];
+        *out = list[gTedashSelection];
     }
     return ok;
 }
@@ -712,11 +712,11 @@ void UpdateTerrainPainting(void) {
                     gTedashDirtyRect[2] = 0x400;
                     gTedashDirtyRect[3] = -0x400;
                     gTedashDirtyRect[1] = -0x400;
-                    ApplyTerrainBrush(&hit, &gTedashBrushes.data[gTedashBrush], PaintBrushCell);
+                    ApplyTerrainBrush(&hit, &gTedashBrushes[gTedashBrush], PaintBrushCell);
                     RefreshPaintedFanCells();
                 }
             } else if (!(gTedashCursor.s.flags & 2)) {
-                ApplyTerrainBrush(&hit, &gTedashBrushes.data[gTedashBrush], DrawBrushCell);
+                ApplyTerrainBrush(&hit, &gTedashBrushes[gTedashBrush], DrawBrushCell);
             }
         }
     }
@@ -761,7 +761,7 @@ void UpdateBrushSelector(void) {
             for (int i = 0; i < gTedashBrushes.count; i++) {
                 SafeSprintf(item_name, 0x20, "brush:%d", i);
                 t.name = item_name;
-                DrawTedashText(&t, "%s", &gTedashBrushes.data[i]);
+                DrawTedashText(&t, "%s", &gTedashBrushes[i]);
                 t.pos.y += row;
             }
         } else {
@@ -770,7 +770,7 @@ void UpdateBrushSelector(void) {
     } else {
         const char* brush_name = "<no brush>";
         if (gTedashBrush >= 0 && gTedashBrush < gTedashBrushes.count) {
-            brush_name = gTedashBrushes.data[gTedashBrush].name;
+            brush_name = gTedashBrushes[gTedashBrush].name;
         }
         DrawTextElementf(&t, "%s", brush_name);
     }
@@ -860,7 +860,7 @@ int AdjustItemDensity(int drag_delta, const char* name) {
     FixedSimpleArray<ObjItem, 16> list;
     ExtractTweakersFromLayer(&list, 0, world->set_placer, gTedashObjectLayer);
     int v;
-    s32* density = list.data[idx].density;
+    s32* density = list[idx].density;
     v = *density + drag_delta / 2;
     int c = v > 0 ? v : 0;
     if (*density != (c < 0x80 ? c : 0x80)) {
@@ -985,7 +985,7 @@ void RotateCurrentBrush(int op) {
         return;
     }
     if (gTedashBrush >= 0 && gTedashBrush < gTedashBrushes.count) {
-        Brush* brush = &gTedashBrushes.data[gTedashBrush];
+        Brush* brush = &gTedashBrushes[gTedashBrush];
         Brush tmp = *brush;
         u32 w;
         u32 h;

@@ -270,7 +270,7 @@ TexEntry* gRacingLineTexEntries[4];
 
 static inline TexEntry* FindTex(const char* name, int prio) {
     for (int i = 0; i < gXLTexEntries.Count(); i++) {
-        TexEntry* e = gXLTexEntries.data[i];
+        TexEntry* e = gXLTexEntries[i];
         if (strcasecmp(e->name, name) == 0) {
             return e;
         }
@@ -391,7 +391,7 @@ inline void Grid::FillCoarse(void) {
                     }
                 }
                 for (int j = 0; j < near.count; j++) {
-                    Add(near.data[j], x, y);
+                    Add(near[j], x, y);
                 }
             }
         }
@@ -404,7 +404,7 @@ void FillFanCellItems(s16 size) {
     int cnt = k * k;
     Grid g(size, cnt);
     for (int i = 0; i < gXLTexEntries.count; i++) {
-        AddTexItems(g, gXLTexEntries.data[i]);
+        AddTexItems(g, gXLTexEntries[i]);
     }
     g.FillCoarse();
     for (int x = size - 0x200; x < 0x200; x += d) {
@@ -463,7 +463,7 @@ void ShutdownXLObjects(void) {
     SafeDelete(gTreeShadowList);
     SafeDelete(gRoadObjects);
     for (int i = 0; i < gXLTexEntries.count; i++) {
-        FreeTexEntry(gXLTexEntries.data[i]);
+        FreeTexEntry(gXLTexEntries[i]);
     }
     gXLTexEntries.count = 0;
     gRoadScales.count = 0;
@@ -532,7 +532,7 @@ void XLAddRacingLines(void) {
     }
     int total = 0;
     for (int j = 0; j < lines.count; j++) {
-        IdealLineRes* ln = lines.data[j];
+        IdealLineRes* ln = lines[j];
         ResExt* s = FindNextIdealLineExtType2(ln, 0);
         if (s) {
             do {
@@ -543,7 +543,7 @@ void XLAddRacingLines(void) {
     }
     gRoadObjects = new ("roadobject[]") DynamicSimpleArray<Obj>(total, "roadobject[]");
     for (int j = 0; j < lines.count; j++) {
-        AddRacingLine(lines.data[j], j);
+        AddRacingLine(lines[j], j);
     }
 }
 
@@ -598,7 +598,7 @@ void ResetXLStrips(void) {
     gXlObjTriangleCount = 0;
     gXlObjFanCount = 0;
     for (int i = 0; i < gXLTexEntries.count; i++) {
-        for (Item* it = gXLTexEntries.data[i]->head; it; it = it->next) {
+        for (Item* it = gXLTexEntries[i]->head; it; it = it->next) {
         }
     }
     gXlObjFanAllocator->blocks.count = 0;
@@ -653,7 +653,7 @@ void DrawPrio999Decals(ValVec3* verts, int nverts) {
     u16* st;
     int j;
     for (i = 0; i < gXLTexEntries.count; i++) {
-        te = gXLTexEntries.data[i];
+        te = gXLTexEntries[i];
         if (te->prio != 999) {
             continue;
         }
@@ -723,7 +723,7 @@ void DrawTransparentObjects(ValVec3* verts, int nverts) {
     Item* it;
     TexEntry* te;
     for (i = 0; i < gXLTexEntries.count; i++) {
-        te = gXLTexEntries.data[i];
+        te = gXLTexEntries[i];
         if (te->prio == 999) {
             continue;
         }
