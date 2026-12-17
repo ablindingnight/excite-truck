@@ -88,7 +88,8 @@ extern "C" {
 
 
 static GarageFlags gGarageSelections;
-static char gGarageUnlockPointsText[0x70];  // "#unlock_pts" text; its own object (third in .bss, so the menu shares one base)
+static char
+    gGarageUnlockPointsText[0x70];  // "#unlock_pts" text; its own object (third in .bss, so the menu shares one base)
 namespace {
 class CarPick;
 }
@@ -362,7 +363,9 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
         StatPanel panel;
         panel.Clear();
         s32* sel = gGarageSelections.alt ? &gGarageSelections.pairs[slot].d : &gGarageSelections.pairs[slot].b;
-        CarPick cars(screen, sel, gGarageSelections.alt ? &gGarageSelections.pairs[slot].c : &gGarageSelections.pairs[slot].a, &panel, &ui);
+        CarPick cars(screen, sel,
+                     gGarageSelections.alt ? &gGarageSelections.pairs[slot].c : &gGarageSelections.pairs[slot].a,
+                     &panel, &ui);
         for (;;) {
             if (!gGarageSelections.alt) {
                 MenuItem items[] = {
@@ -400,7 +403,10 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
                 HeapMark mark("choosevehicle2");
                 SessionScreen* colors = MakeColorList(cars);
                 s32* csel = gGarageSelections.alt ? &gGarageSelections.pairs[slot].d : &gGarageSelections.pairs[slot].b;
-                ColorPick paint(colors, csel, gGarageSelections.alt ? &gGarageSelections.pairs[slot].c : &gGarageSelections.pairs[slot].a, &panel, &ui, color);
+                ColorPick paint(colors, csel,
+                                gGarageSelections.alt ? &gGarageSelections.pairs[slot].c
+                                                      : &gGarageSelections.pairs[slot].a,
+                                &panel, &ui, color);
                 MenuItem items[] = {
                     MenuItem(0, 5, &paint, 0, 0),
                     MenuItem("#car_model", 0x13, &ui, 0, 0),
@@ -560,7 +566,8 @@ inline SlotStrip::SlotStrip(int n) {
 
 // Reference-counted car icon manager shared by the car menus.
 
-CarSlotList::CarSlotList(SessionScreen* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui) : SlotStrip(list->Count()) {
+CarSlotList::CarSlotList(SessionScreen* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui)
+    : SlotStrip(list->Count()) {
     pos = this->sel;
     icons = CarIconTable::Acquire();
     this->list = list;
@@ -944,8 +951,10 @@ void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alp
     u2 = ic->u2;
     v2 = ic->v2;
     u32 tint = TintColor(color, locked ? 0xFF000000 : -1);
-    DrawTexturedQuad(x + 0.5f * (w - 0.8f * w), y - 0.5f * (h - 0.8f * h), 0.8f * w, 0.8f * h, ic->tex, u1, v1, u2, v2, locked ? 0xFF000000 : -1);
-    DrawTexturedQuad(x + 0.5f * (w - 0.8f * w), y - 0.5f * (h - 0.8f * h), 0.8f * w, 0.8f * h, ic->overlay, u1, v1, u2, v2, tint);
+    DrawTexturedQuad(x + 0.5f * (w - 0.8f * w), y - 0.5f * (h - 0.8f * h), 0.8f * w, 0.8f * h, ic->tex, u1, v1, u2, v2,
+                     locked ? 0xFF000000 : -1);
+    DrawTexturedQuad(x + 0.5f * (w - 0.8f * w), y - 0.5f * (h - 0.8f * h), 0.8f * w, 0.8f * h, ic->overlay, u1, v1, u2,
+                     v2, tint);
 }
 
 

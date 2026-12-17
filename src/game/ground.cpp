@@ -18,7 +18,8 @@ extern const s16 kAnimObjectInitialFlags = -2;  // initial signed surface state 
 
 extern "C" {
 
-int ProjectToGroundPlane(const V3* from, const V3* at, V3* outPos, V3* outNormal, s16* flags, s32* material, f32 maxDist) {
+int ProjectToGroundPlane(const V3* from, const V3* at, V3* outPos, V3* outNormal, s16* flags, s32* material,
+                         f32 maxDist) {
     V3 ground_pos = *from;
     V3 n;
     V3 d;
@@ -77,7 +78,8 @@ int QueryGroundAt(s16* flags, ValVec3* pos, ValVec3* normal, s32* material, f32 
     return ProjectToGround(flags, &from, pos, normal, material);
 }
 
-int ProjectPointToGround(s16* flags, const ValVec3* at, ValVec3* outPos, ValVec3* outNormal, s32* material, f32 maxDist) {
+int ProjectPointToGround(s16* flags, const ValVec3* at, ValVec3* outPos, ValVec3* outNormal, s32* material,
+                         f32 maxDist) {
     V3 probe_pos;
     f32 z;
     f32 y;

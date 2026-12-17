@@ -291,7 +291,9 @@ int IdealPointTurnsCounterclockwise(IdealPoint* point) {
     return Dot2D(d.x, d.y, point->next->dir.x, point->next->dir.y) < 0.0f ? TRUE_ : FALSE_;
 }
 
-void ApplyIdealLineOffset(IdealLineRes* res, f32* offset_params) { OffsetIdealLine(res, offset_params[0], offset_params[1], offset_params[2]); }
+void ApplyIdealLineOffset(IdealLineRes* res, f32* offset_params) {
+    OffsetIdealLine(res, offset_params[0], offset_params[1], offset_params[2]);
+}
 
 IdealLineRes* LoadIdealLineResource(const char* name) {
     u32 version;

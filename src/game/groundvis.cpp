@@ -66,7 +66,8 @@ struct GroundStack {
 extern "C" {
 void DrawTerChunks(void);
 #ifdef __MWERKS__
-u32 AddGMatVertex(GMat* t, const ValVec3* p);  // defined u16 in gmat.cpp; MWCC callees extend r3, retail callers read it whole
+u32 AddGMatVertex(GMat* t,
+                  const ValVec3* p);  // defined u16 in gmat.cpp; MWCC callees extend r3, retail callers read it whole
 #else
 u16 AddGMatVertex(GMat* g, const ValVec3* v);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
@@ -236,7 +237,8 @@ inline void PushGroundNodeSize(GroundStack* s, s16 size) {
     n->size = size;
 }
 
-inline void PushGroundNode(GroundStack* s, s16 x, s16 y, s16 size, int unk6, f32 scale, u16* e0, u16* e1, u16* e3, u16* e2) {
+inline void PushGroundNode(GroundStack* s, s16 x, s16 y, s16 size, int unk6, f32 scale, u16* e0, u16* e1, u16* e3,
+                           u16* e2) {
     GroundNode* n = &s->nodes[s->count++];
     n->x = x;
     n->y = y;

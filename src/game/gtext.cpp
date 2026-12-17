@@ -172,8 +172,10 @@ bool gDrawingBlackText;          // drawing black text
 
 extern "C" {
 
-void DrawFormattedTextWithEscapes(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs, f32 spacing);
-void RenderTextWithFormatting(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs, f32 spacing);
+void DrawFormattedTextWithEscapes(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs,
+                                  f32 spacing);
+void RenderTextWithFormatting(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs,
+                              f32 spacing);
 
 void DrawGlyphCharacter(GTextFont* font, u16 codepoint, f32 x0, f32 y0, f32 x1, f32 y1, f32 z);
 void CalculateTextAlignmentOffset(const char* text, GTextFont* font, f32* x, f32* y, int align, f32 scale, f32 xs);
@@ -268,7 +270,9 @@ void DrawUiArtItems(const ValMatrix* xform) {
             f32 context_scale = GetTopUIContext()->scale;
             context_scale = (context_scale > 0.001f) ? context_scale : 0.001f;
             f32 inv_scale = 1.0f / context_scale;
-            DrawArtPictureRect(escape->art, p.x - 0.5f * (inv_scale * art_item->w - art_item->w), p.y + 0.5f * (inv_scale * art_item->h - art_item->h), p.z, inv_scale * art_item->w, inv_scale * art_item->h, escape->artIdx, color);
+            DrawArtPictureRect(escape->art, p.x - 0.5f * (inv_scale * art_item->w - art_item->w),
+                               p.y + 0.5f * (inv_scale * art_item->h - art_item->h), p.z, inv_scale * art_item->w,
+                               inv_scale * art_item->h, escape->artIdx, color);
         } else {
             if (xform) {
                 BeginTexturedDrawWithMatrix(gTextEscapeSequences.data[art_item->esc].tex, xform);
@@ -354,7 +358,8 @@ static inline int EscAdv(const char*& text, f32 h, TextAdvance& adv) {
     return 0;
 }
 
-void DrawFormattedTextWithEscapes(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs, f32 spacing) {
+void DrawFormattedTextWithEscapes(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs,
+                                  f32 spacing) {
     const char* text_cursor = text;
     strlen(text_cursor);
     while (*text_cursor) {
@@ -385,7 +390,8 @@ void DrawFormattedTextWithEscapes(const char* text, GTextFont* font, f32 x, f32 
     }
 }
 
-void RenderTextWithFormatting(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs, f32 spacing) {
+void RenderTextWithFormatting(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs,
+                              f32 spacing) {
     const char* text_cursor = text;
     strlen(text_cursor);
     while (*text_cursor) {
@@ -415,8 +421,8 @@ void SkipTextControlPrefix(const char** text, u32* color) {
 }
 
 DrawFn gTextDrawFn = RenderTextWithFormatting;
-void DrawOutlinedText(const char* text, GTextFont* font, u32 color, int align, const ValMatrix* xform, f32 x, f32 y, f32 scale, f32 z,
-                 f32 xs, f32 spacing) {
+void DrawOutlinedText(const char* text, GTextFont* font, u32 color, int align, const ValMatrix* xform, f32 x, f32 y,
+                      f32 scale, f32 z, f32 xs, f32 spacing) {
     u32 text_color;
     f32 py;
     f32 px;
@@ -592,7 +598,8 @@ static inline int EscWidth(const char* text, int& i, f32 h, TextAdvance& adv) {
     EscSeq* escape;
     if (text[i] == '\\') {
         for (s32 j = 0; j < gTextEscapeSequences.count; j++) {
-            if (strncasecmp(text + i + 1, gTextEscapeSequences[j].Name(), strlen(gTextEscapeSequences[j].Name())) == 0) {
+            if (strncasecmp(text + i + 1, gTextEscapeSequences[j].Name(), strlen(gTextEscapeSequences[j].Name())) ==
+                0) {
                 escape = gTextEscapeSequences.At(j);
                 if (escape->art) {
                     h /= (GetArtHeight(escape->art, escape->artIdx));
@@ -656,8 +663,8 @@ void DrawColoredText(const char* text, GTextFont* font, f32 x, f32 y, u32 color,
     }
 }
 
-void DrawTextJustified(const char* text, GTextFont* font, u32 color, int align, f32 x, f32 y, f32 scale, f32 width, f32 z,
-                 f32 xs) {
+void DrawTextJustified(const char* text, GTextFont* font, u32 color, int align, f32 x, f32 y, f32 scale, f32 width,
+                       f32 z, f32 xs) {
     u32 text_color = color;
     f32 spacing = width - scale * CalculateTextWidth(font, text, xs);
     spacing /= strlen(text);
@@ -667,8 +674,8 @@ void DrawTextJustified(const char* text, GTextFont* font, u32 color, int align, 
     }
 }
 
-void DrawGTextXform(const char* text, GTextFont* font, u32 color, int align, const ValMatrix* xform, f32 x, f32 y, f32 scale,
-                 f32 z, f32 xs) {
+void DrawGTextXform(const char* text, GTextFont* font, u32 color, int align, const ValMatrix* xform, f32 x, f32 y,
+                    f32 scale, f32 z, f32 xs) {
     u32 text_color = color;
     ApplyTextColorOverride(&text_color);
     if (*text) {
@@ -676,7 +683,8 @@ void DrawGTextXform(const char* text, GTextFont* font, u32 color, int align, con
     }
 }
 
-void DrawTextWithOutline(const char* text, GTextFont* font, u32 color, int align, f32 x, f32 y, f32 scale, f32 z, f32 xs) {
+void DrawTextWithOutline(const char* text, GTextFont* font, u32 color, int align, f32 x, f32 y, f32 scale, f32 z,
+                         f32 xs) {
     int i;
     u32 text_color;
     f32 py;
@@ -709,7 +717,8 @@ void DrawTextWithOutline(const char* text, GTextFont* font, u32 color, int align
                 codepoint = DecodeUTF8(next, &next);
                 glyph = &pass_font->glyphs[codepoint];
                 px += (scale * glyph->pre) * xs;
-                DrawGlyphCharacter(pass_font, codepoint, px, py - line_height, px + scale * pass_font->glyphs[codepoint].width, py, z);
+                DrawGlyphCharacter(pass_font, codepoint, px, py - line_height,
+                                   px + scale * pass_font->glyphs[codepoint].width, py, z);
                 px += scale * pass_font->glyphs[codepoint].width;
                 px += xs * (scale * pass_font->glyphs[codepoint].post);
                 i += next - (text + i);
@@ -727,8 +736,8 @@ static inline const char* NextGlyph(const char* text_cursor) {
     return text_cursor + 1;
 }
 
-void DrawWrappedText(const char* text, GTextFont* font, u32 color, int align, int ingame, f32 x, f32 y, f32 maxw, f32 scale,
-                 f32 z, f32 xs) {
+void DrawWrappedText(const char* text, GTextFont* font, u32 color, int align, int ingame, f32 x, f32 y, f32 maxw,
+                     f32 scale, f32 z, f32 xs) {
     const char* text_cursor = text;
     int line = 0;
     strlen(text_cursor);
@@ -737,7 +746,8 @@ void DrawWrappedText(const char* text, GTextFont* font, u32 color, int align, in
         const char* start = text_cursor;
         memset(buf, 0, sizeof(buf));
         int n = 0;
-        while (scale * CalculateTextWidth(font, buf, xs) < maxw && *text_cursor && *text_cursor != '\n' && *text_cursor != '|') {
+        while (scale * CalculateTextWidth(font, buf, xs) < maxw && *text_cursor && *text_cursor != '\n' &&
+               *text_cursor != '|') {
             const char* next = NextGlyph(text_cursor);
             int len = next - text_cursor;
             for (int j = 0; j < len; j++) {
@@ -774,7 +784,8 @@ void DrawWrappedText(const char* text, GTextFont* font, u32 color, int align, in
     }
 }
 
-void DrawTextWithOutlineAndAlignment(const char* text, GTextFont* font, u32 color, int align, f32 x, f32 y, f32 scale, f32 z) {
+void DrawTextWithOutlineAndAlignment(const char* text, GTextFont* font, u32 color, int align, f32 x, f32 y, f32 scale,
+                                     f32 z) {
     ApplyTextColorOverride(&color);
     f32 y0 = y;
     strlen(text);
@@ -840,7 +851,8 @@ void PrintfGText(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z, con
     DrawTextScaled1(buf, font, color, align, x, y, z);
 }
 
-void PrintFormattedText(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z, f32 scale, f32 xs, const char* fmt, ...) {
+void PrintFormattedText(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z, f32 scale, f32 xs, const char* fmt,
+                        ...) {
     char buf[128];
     va_list ap;
     va_start(ap, fmt);
@@ -850,8 +862,8 @@ void PrintFormattedText(GTextFont* font, u32 color, int align, f32 x, f32 y, f32
 
 // The caller proves that x, y, z come before the color, and the color before the scale. The format
 // last is a choice, not a proof, like the rest of the order.
-void PrintfGTextXform(GTextFont* font, f32 x, f32 y, f32 z, u32 color, int align, const ValMatrix* xform, f32 scale, f32 xs,
-                      const char* fmt, ...) {
+void PrintfGTextXform(GTextFont* font, f32 x, f32 y, f32 z, u32 color, int align, const ValMatrix* xform, f32 scale,
+                      f32 xs, const char* fmt, ...) {
     char buf[128];
     va_list ap;
     va_start(ap, fmt);
@@ -859,7 +871,8 @@ void PrintfGTextXform(GTextFont* font, f32 x, f32 y, f32 z, u32 color, int align
     DrawGTextXform(buf, font, color, align, xform, x, y, scale, z, xs);
 }
 
-void DrawOutlinedTextF(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z, f32 scale, f32 xs, const char* fmt, ...) {
+void DrawOutlinedTextF(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z, f32 scale, f32 xs, const char* fmt,
+                       ...) {
     char buf[128];
     va_list ap;
     va_start(ap, fmt);
@@ -1085,10 +1098,14 @@ void RenderTextWithOutline(void) {
                     x += item->xs * state.f->glyphs[codepoint].pre;
                     f32 x1 = x + item->scale * state.f->glyphs[codepoint].width;
                     if (codepoint != ' ') {
-                        AddStripDrawVertex(x, y1, 0.0f, state.f->glyphs[codepoint].u0, state.f->glyphs[codepoint].v0, *state.cp, 0);
-                        AddStripDrawVertex(x1, y1, 0.0f, state.f->glyphs[codepoint].u1, state.f->glyphs[codepoint].v0, *state.cp, 0);
-                        AddStripDrawVertex(x, y0, 0.0f, state.f->glyphs[codepoint].u0, state.f->glyphs[codepoint].v1, *state.cp, 1);
-                        AddStripDrawVertex(x1, y0, 0.0f, state.f->glyphs[codepoint].u1, state.f->glyphs[codepoint].v1, *state.cp, 1);
+                        AddStripDrawVertex(x, y1, 0.0f, state.f->glyphs[codepoint].u0, state.f->glyphs[codepoint].v0,
+                                           *state.cp, 0);
+                        AddStripDrawVertex(x1, y1, 0.0f, state.f->glyphs[codepoint].u1, state.f->glyphs[codepoint].v0,
+                                           *state.cp, 0);
+                        AddStripDrawVertex(x, y0, 0.0f, state.f->glyphs[codepoint].u0, state.f->glyphs[codepoint].v1,
+                                           *state.cp, 1);
+                        AddStripDrawVertex(x1, y0, 0.0f, state.f->glyphs[codepoint].u1, state.f->glyphs[codepoint].v1,
+                                           *state.cp, 1);
                     }
                     j += state.len;
                     x += item->scale * state.f->glyphs[codepoint].width;

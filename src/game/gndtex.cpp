@@ -196,7 +196,8 @@ int SetupGroundLayerStages(GXTex** layers, int mode) {
             GXSetTevOrder((GXTevStageID)(stage++), (GXTexCoordID)i, (GXTexMapID)amap, GX_COLOR_NULL);
         }
         int color_stage = stage++;
-        GXSetTevOrder((GXTevStageID)color_stage, (GXTexCoordID)i, (GXTexMapID)base, (GXChannelID)(GetGroundTevChannel(mode, i)));
+        GXSetTevOrder((GXTevStageID)color_stage, (GXTexCoordID)i, (GXTexMapID)base,
+                      (GXChannelID)(GetGroundTevChannel(mode, i)));
         layer_slot++;
     }
     GXSetNumTexGens((u8)gBoundGroundLayers);
@@ -671,10 +672,12 @@ void BeginWaterMaterial(s32 target, s32 ind, f32 scale, f32 uvScale, s32 tex, u3
         f32 amt = (size / 128.0f) / p;
         SetIndirectTexture(GetGxTexture(ind), amt, amt, s);
         GXSetNumIndStages(1);
-        GXSetTevIndirect(GX_TEVSTAGE0, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_ST, GX_ITM_0, GX_ITW_OFF, GX_ITW_OFF, GX_FALSE, GX_FALSE, GX_ITBA_OFF);
+        GXSetTevIndirect(GX_TEVSTAGE0, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_ST, GX_ITM_0, GX_ITW_OFF, GX_ITW_OFF, GX_FALSE,
+                         GX_FALSE, GX_ITBA_OFF);
         GXSetIndTexOrder(GX_INDTEXSTAGE0, (GXTexCoordID)gBoundGroundLayers, GX_TEXMAP2);
         GXSetNumTexGens((u8)(gBoundGroundLayers + 1));
-        GXSetTexCoordGen2((GXTexCoordID)gBoundGroundLayers, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX2, GX_FALSE, GX_PTIDENTITY);
+        GXSetTexCoordGen2((GXTexCoordID)gBoundGroundLayers, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX2, GX_FALSE,
+                          GX_PTIDENTITY);
     }
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_INDEX16);

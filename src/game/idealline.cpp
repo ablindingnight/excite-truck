@@ -81,7 +81,8 @@ IdealPoint* FindClosestIdealPoint(V2* position, V2* d, IdealLineRes* line) {
     IdealPoint* seg = line->points;
     found = 0;
     do {
-        if (DotFromOrigin2D(&seg->dir, position, &seg->pos) > 0.0f && DotFromOrigin2D(&seg->next->dir, position, &seg->next->pos) < 0.0f) {
+        if (DotFromOrigin2D(&seg->dir, position, &seg->pos) > 0.0f &&
+            DotFromOrigin2D(&seg->next->dir, position, &seg->next->pos) < 0.0f) {
             V2 v;
             v.x = position->x - seg->pos.x;
             v.y = position->y - seg->pos.y;
@@ -558,7 +559,8 @@ f32 CalculateTimeDifference(const IdealFollower* follower, const IdealFollower* 
     IdealPoint* theirs;
     IdealLineRes* line = follower->GetLine();
     f32 b;
-    if (!line || !(theirs = other_follower->il.seg) || !(own = follower->il.seg) || other_follower->times.n != follower->times.n) {
+    if (!line || !(theirs = other_follower->il.seg) || !(own = follower->il.seg) ||
+        other_follower->times.n != follower->times.n) {
         return 0.0f;
     }
     s32 n = follower->times.n;
