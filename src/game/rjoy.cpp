@@ -19,11 +19,11 @@
 #include "game/mathutil.h"
 #include <math.h>
 #include "game/joydir.h"
+#include "game/spu.h"
 
 extern "C" {
 u8 IsRumbleEnabled(void);
 
-void SpuNotifyRemoteConnection(s32 channel, s32 result);
 
 typedef void (*WPADConnectCallback)(s32 chan, s32 result);
 typedef void (*WPADInfoCallback)(s32 chan, s32 result);

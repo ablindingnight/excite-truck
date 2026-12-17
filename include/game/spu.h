@@ -2,6 +2,10 @@
 #define GAME_SPU_H
 #include "game/common.h"
 
+#ifdef __cplusplus
+struct SpuSample;
+#endif
+
 extern "C" {
 extern volatile u8 gSpuRefilling;
 }
@@ -18,6 +22,26 @@ void SetSpuOutputMode(int mode);
 void SpuBegin(void);
 void SpuCacheSample(int package, int sample);
 void SpuFormatVoiceStatus(int arg0, char* arg1);
+#ifdef __cplusplus
+}
+#endif
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void SpuNotifyRemoteConnection(int channel, int result);
+void SpuResetRemoteVolumes(void);
+void SpuShutdown(void);
+#ifdef __cplusplus
+}
+#endif
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+SpuSample *GetSpuSample(const char* name);
 #ifdef __cplusplus
 }
 #endif

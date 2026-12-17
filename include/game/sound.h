@@ -167,14 +167,14 @@ class SoundDash : public Sound2D {
 public:
     SoundDash(const char* name, int cls, s32 player, int on);
     virtual void Update(Listener* listeners, int n);
-    virtual void PreUpdate(const Listener* l, int n);
+    virtual void PreUpdate(const Listener* listeners, int n);
 
     bool heard;  // offset 0x6E
 };
 
 extern "C" {
 Sound2D* CreateSound2D(const char* name, int cls);
-Sound2D* CreateSound2DInPlace(const char* name, int cls, void* mem, int size);
+Sound2D* CreateSound2DInPlace(const char* name, int cls, void* mem, int );
 Sound3D* Create3DSound(const char* name, int cls, ValVec3* vel, ValVec3* pos);
 SoundDash* CreateSoundDash(const char* name, int cls, s32 player, int on);
 }
@@ -208,6 +208,18 @@ void ReleaseSoundSamples(void);
 void UpdateGameSound(GameSound* sound, Listener* listeners, int n);
 void UpdateSoundActive(GameSound* sound, Listener* listeners, int n);
 void LoadSoundPackage(const char* package);
+#ifdef __cplusplus
+}
+#endif
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void SetSoundListenerCount(s32 n);
+void SetSoundPlayerCount(s32 n);
+void SetSoundPlayerId(int i, s32 id);
+void ShutdownSound(void);
 #ifdef __cplusplus
 }
 #endif

@@ -25,11 +25,10 @@ void LoadSpuSampleSet(int a);
 void LoadSpuPackage(void* a);
 void fn_802E5824(void);
 void fn_802E5828(void);
-void* GetSpuSample(const char* name);
 void ReleaseSpuSample(void* sample);
 f32 GetSpuSampleLength(void* sample);
 void* SpuAllocVoice(void* sample);
-const char* SpuGetSampleName(void* stream);
+const char* SpuGetSampleName(void* );
 void FreeSpuVoice(void* voice);
 void PlaySpuVoice(void* voice);
 void PlaySpuVoiceLooped(void* voice);
@@ -38,9 +37,9 @@ void SetSpuVoiceVolume(void* voice, f32 volume);
 void SetSpuVoicePan(void* voice, f32 pan);
 void SetSpuVoiceDepth(void* voice, f32 depth);
 void SetSpuVoicePitch(void* voice, f32 pitch);
-void SetSpuVoiceParam0(void* handle, f32 v);
-void SetSpuVoiceParam1(void* handle, f32 v);
-void SetSpuVoiceParam2(void* handle, f32 v);
+void SetSpuVoiceParam0(void* , f32 );
+void SetSpuVoiceParam1(void* , f32 );
+void SetSpuVoiceParam2(void* , f32 );
 void SpuSetVoiceRemotes(void* voice, int remotes);
 }
 

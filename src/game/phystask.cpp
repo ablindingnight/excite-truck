@@ -10,6 +10,7 @@
 #include "game/awards.h"
 #include "game/trackobj.h"
 #include "game/heightfld.h"
+#include "game/sound.h"
 #include "game/popup.h"
 #include "game/treehit.h"
 
@@ -139,7 +140,6 @@ void FreeAlarmEvents(void);
 void UninstallCollisionSoundHandlers(void);
 void FreePhobList(void);
 void ClearReplayFlags(void);
-void SetSoundListenerCount(int a);
 void SetGameSolGroup(void*);  // Group* (physcol.cpp)
 void ResetAllMorphGroups(void);
 void ClearAlarmEvents(void);

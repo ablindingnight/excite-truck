@@ -25,13 +25,13 @@
 #include "game/cartypes.h"
 #include "game/sound.h"
 #include "game/heightfld.h"
+#include "game/roadsound.h"
 
 extern "C" {
 void fn_801DCDA0(void);
 void LoadSoundSamples(const char* name);
 s32 SpuQueueLoadBank(const char* name);
 void UnloadAudioBankQueue(s32 p);
-void RoadSoundRaceLoad(void);
 void LoadTrackMusic(RaceSetup* rs);
 }
 

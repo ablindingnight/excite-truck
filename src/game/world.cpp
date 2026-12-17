@@ -7,6 +7,7 @@
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
 #include "game/arenabnd.h"
+#include "game/sound.h"
 #include "game/groundvis.h"
 #include "game/stub16.h"
 
@@ -136,8 +137,6 @@ void LoadTimerMark(const char* name, f32 step);
 void LoadTimerEnd(const char* name);
 
 extern "C" {
-void SetSoundPlayerCount(int a);
-void SetSoundPlayerId(int i, int a);
 void ReflectWaterForView(int view);
 void ResetCameraProjection(void);
 void LoadEnvironmentMaps(int a);

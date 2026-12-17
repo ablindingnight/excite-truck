@@ -3,6 +3,7 @@
 // reset) and blocks the game loop while it is up. Names are guesses apart from the strings.
 // Loads "homeBtn.arc". Talks to: kernel, gx, file, rjoy, spu, sysconfig.
 #include "game/drsurf.h"
+#include "game/spu.h"
 
 struct KStatus;
 #include "game/loading.h"
@@ -32,7 +33,6 @@ u8 SCGetLanguage(void);
 extern "C" KStatus* GetRemoteKpadStatus(s32 chan);  // KPAD status
 void UpdateWpadSettings(void);
 void UpdateRumbleAllowed(void);
-void SpuResetRemoteVolumes(void);
 void WPADControlMotor(s32 chan, u32 cmd);
   // render mode
 

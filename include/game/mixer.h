@@ -60,12 +60,23 @@ extern "C" {
 
 s32 GetCurrentMixerIndex(void);
 Mixer* GetMixerByIndex(int i);
-void MixerSetSoundMode(int unused);
+void MixerSetSoundMode(int );
 void SetSoundQuality(s32 quality);
 void AddSoundMixer(Mixer* m, int dontCare);
 f32 GetMasterVolumeModifier(void);
 s32 GetMixerCount(void);
 s32 GetSoundQuality(void);
+#ifdef __cplusplus
+}
+#endif
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void InitializeAudioMixer(int create);
+void SetCurrentMixerIndex(s32 i);
+void ShutdownMixer(int destroy);
 #ifdef __cplusplus
 }
 #endif

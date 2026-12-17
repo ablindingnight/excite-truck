@@ -172,7 +172,7 @@ typedef struct SpuVoice {
 
 extern char lbl_8055FFB5;
 extern int gSpuOutputMode;  // output mode: 0/1 stereo, 2 surround
-extern void SpuHandleWpadConnect(int, int);
+extern void SpuHandleWpadConnect(int channel, int result);
 extern float gRemoteSpeakerVolumes[];
 extern void fn_802E7770(void);
 extern int CallFunctionPointer(void (*arg0)(void));
@@ -181,7 +181,7 @@ int gSpuAppliedOutputMode = -1;  // output mode last applied
 extern void AXQuit(void);
 extern float GetWpadSpeakerVolume(void);
 
-extern void SpuRemotePlayCallback(s32, s32);
+extern void SpuRemotePlayCallback(s32 channel, s32 result);
 void MarkRemoteSpeakerReady(s32 chan, s32 result);
 extern unsigned char gSpuRemotes[];
 // Per-remote speaker state (4 remotes).
@@ -197,8 +197,7 @@ extern char gSpuPackageNames[][0x20];  // names of the loaded sound packages
 extern int gSpuPackageCount;
 extern int gSpuCacheCount;
 extern struct SpuSample **gSpuCache;
-struct SpuSample *GetSpuSample(char *name);
-extern int LoadSpuPackageSample(ResEntry* entry, u32 type, ResourceSet* set, void* context);
+extern int LoadSpuPackageSample(ResEntry* entry, u32 , ResourceSet* , void* );
 extern int LoadSpuSampleToCache(char *name);
 extern int gSpuActiveVoiceCount;
 void ReleaseSpuSample(void *sample);
@@ -232,7 +231,7 @@ void SpuAramMessages(int i, char *name, int size, unsigned int base, unsigned in
 
 // Looks up the SFX0 resource `name` (version 3); the first time a byte-swapped copy is seen its header and
 // 16-bit PCM data are swapped, its data offset becomes a pointer and the data is flushed for the DSP.
-SpuSampleRes *SpuGetSampleResource(char *name) {
+SpuSampleRes *SpuGetSampleResource(const char* name) {
     u32 version;
     bool first;
     bool swapped;
@@ -577,7 +576,6 @@ extern char gSpuPackageNames[][0x20];  // names of the loaded sound packages
 extern int gSpuPackageCount;
 extern int gSpuCacheCount;
 extern struct SpuSample **gSpuCache;
-struct SpuSample *GetSpuSample(char *name);
 extern int LoadSpuSampleToCache(char *name);
 int SpuResourceFilter(ResEntry* entry, u32 type, ResourceSet*, void*) {
     if (type == 0x53465830) return LoadSpuSampleToCache(entry->name);
@@ -618,13 +616,13 @@ void ReleaseSpuSamplesAndPackages(void) {
     gSpuPackageCount = 0;
 }
 
-extern SpuSampleRes *SpuGetSampleResource(char *name);
+extern SpuSampleRes *SpuGetSampleResource(const char* name);
 
 // Returns the cached sample for `name` (its directory stripped), adding a reference; loads it into a free slot
 // when it is not cached yet.
-SpuSample *GetSpuSample(char *name) {
-    char *base;
-    struct { char * slash; int i; } sp_;  /* Struct unproven: fields of a small local (MWCC numbers struct fields as temps; structpair.py) */
+SpuSample *GetSpuSample(const char* name) {
+    const char *base;
+    struct { const char * slash; int i; } sp_;  /* Struct unproven: fields of a small local (MWCC numbers struct fields as temps; structpair.py) */
     int free;
     SpuSampleRes *res;
     SpuSample *s;

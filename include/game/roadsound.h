@@ -33,4 +33,15 @@ public:
 
 extern "C" RoadSound* CreateRoadSound(char* car);
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void RoadSoundInit(void);
+void RoadSoundRaceLoad(void);
+void RoadSoundShutdown(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

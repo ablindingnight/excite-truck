@@ -29,8 +29,6 @@ extern "C" {
 class GameSound;
 
 extern "C" {
-void InitializeAudioMixer(int create);
-void ShutdownMixer(int destroy);
 }
 
 

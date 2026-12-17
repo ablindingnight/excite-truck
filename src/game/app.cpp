@@ -43,6 +43,7 @@
 #include "game/options.h"
 #include "game/uiapi.h"
 #include "game/uidraw.h"
+#include "game/roadsound.h"
 
 void FlagsInit(void);
 void FlagsShutdown(void);
@@ -69,17 +70,14 @@ void ZoneInit(void);
 void RegisterCareerCallbacks(void);
 void RecordManagerBegin(void);
 void fn_802789A8(void);
-void RoadSoundInit(void);
 void fn_802789AC(void);
 
-void RoadSoundShutdown(void);
 void fn_802789B0(void);
 void HandleAppShutdown(void);
 void ZoneShutdown(void);
 void FreeDebugGeometry(void);
 void FreeLeagues(void);
 void RemoveMemCardDialogs(void);
-void ShutdownSound(void);
 void fn_8000D878(void);
 
 

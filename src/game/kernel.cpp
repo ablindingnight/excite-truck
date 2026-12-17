@@ -481,7 +481,6 @@ void InitializeMemoryCard(void);
 int InitializeProfileData(void);
 void InitStreamBanks(void);
 void FreeStreamBankManager(void);
-void SpuShutdown(void);
 void PrintProfileTraceList(void);
 void EndMemoryCardOperation(void);
 void StrmEnd(void);
