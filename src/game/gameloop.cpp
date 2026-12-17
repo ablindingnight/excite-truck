@@ -6,6 +6,7 @@
 // draws it. The 25-entry screen-mode table (gGameModeTable, SetGameMode) is unrelated to the GameMode
 // race-rules class.
 // Talks to: world, physics, overlay, escape, awards, cammgr, voldash, tedash and the other debug dashes.
+#include "game/prof.h"
 #include "game/voldash.h"
 #include "game/overlay.h"
 #include "game/trackmusic.h"
@@ -94,8 +95,6 @@ void SpuSetBankPauseVolume(int mode, int on);
 
 void LoadCarTexture(void);
 void fn_80265D74(void);
-void ResetProf(void);
-u32 ProfGetMilliseconds(void);
 void fn_80265D78(void);
 void ForgetSplitScreenCarTexture(void);
 int fn_80231504(int );
@@ -123,8 +122,6 @@ void Stub6ModeDraw(void);
 int Stub6ModeKey(int );
 void DrawLodDebugInfo(void);
 int HandleDebugInput(int key);
-void ProfModeDraw(void);
-int ProfModeKey(int );
 void DrawSoundDashMenu(void);
 int HandleSoundControlInput(int key);
 void fn_80296070(void);

@@ -6,6 +6,7 @@
 // Types include PCAR, ACAR, TRLR, STAT, BALL and OBST. UpdatePhysicsTick is the tick; PackPhysicsState
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
+#include "game/prof.h"
 #include "game/menumus.h"
 #include "game/world.h"
 #include "game/actseq.h"
@@ -82,7 +83,6 @@ void ReplayHeldEffects(void);
 void ProcessAlarmEvents(void);
 void CollidePhobs(void* list, int n);
 void fn_80265D88(void);
-s32 ProfAdvancePhysicsTick(void);
 void SetPhobStatePacketOffset(void* p, s32 offset);
 int PhysCollideCheckRay(const f32* a, const f32* b, f32* hit, f32* n, s32* tri, s32* x, void* list, int count, int (*g)(s32));
 void PhysReplayAddBody(void* p);

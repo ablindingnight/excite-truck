@@ -2,6 +2,7 @@
 // build; what remains resets the per-frame counters, keeps the running time total and dumps the trace
 // list on shutdown. Names are guesses.
 // ProfUpdate is a background task. Talks to: kernel, bg.
+#include "game/prof.h"
 #include "game/bg.h"
 #include <string.h>
 #include "game/common.h"

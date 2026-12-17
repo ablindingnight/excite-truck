@@ -2,6 +2,7 @@
 // graphics modules, and keeps the clear color. Names are guesses.
 // Also the fog range, and FinishVideoFrame, which shows the frame and runs the HOME menu logic and the
 // background tasks (UpdateSystemNow). Talks to: gx, mrender, texture, glare, unk_80127398, bg.
+#include "game/prof.h"
 #include "game/joint.h"
 #include "game/common.h"
 #include "game/vidsetup.h"
@@ -38,7 +39,6 @@ void fn_802CF5F8(u32 );
 void AllocAnimStreamBuffers(void);
 void FreeAnimStreamBuffers(void);
 void fn_802CF5FC(void);
-void ProfAdvanceRenderFrame(void);
 void fn_802E4C18(int );
 void InitGlareStreaks(int n);
 void SetGlarePower(int i, f32 power);
