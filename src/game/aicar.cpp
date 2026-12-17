@@ -2153,7 +2153,6 @@ void SetAiPassTarget(AIDriver* driver, const NearCar* nearby_car, f32 distance, 
 static inline bool IsAwake(int car) { return !gAiDrivers[car] || !gAiDrivers[car]->asleep; }
 
 // The predicted distance x lies in front of the limit and no more than five car lengths behind. Helper name unproven.
-static inline bool AdmissionWindow(f32 x, f32 limit) { return x < limit && x > -5.0f * gAiCarLength; }
 
 int ConsiderPassTarget(AIDriver* driver, const NearCar* nearby_car) {
     int r = 0;
@@ -2166,7 +2165,7 @@ int ConsiderPassTarget(AIDriver* driver, const NearCar* nearby_car) {
         driver->pass.prediction_time = k;
         f32 x = AddScaledF(nearby_car->rel.y, nearby_car->vel.y, k);
         bool ahead = nearby_car->rel.y > 0.5f * gAiCarLength;
-        bool in_window = AdmissionWindow(x, lim) && ahead;
+        bool in_window = x < lim && x > -5.0f * gAiCarLength && ahead;
         bool aligned = (f32)__fabs(z) < hi;
         if (IsAwake(nearby_car->other) && in_window && aligned) {
             SetAiPassTarget(driver, nearby_car, nearby_car->rel.y, x);
