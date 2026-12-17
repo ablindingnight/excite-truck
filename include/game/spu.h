@@ -2,6 +2,18 @@
 #define GAME_SPU_H
 #include "game/common.h"
 
+enum SpuOutputModeCacheState {
+    kSpuOutputModeUnapplied = -1,
+};
+
+
+enum SoundOutputMode {
+    kSoundMono = 0,
+    kSoundStereo = 1,
+    kSoundSurround = 2,
+};
+
+
 struct SpuSample;
 
 extern "C" {

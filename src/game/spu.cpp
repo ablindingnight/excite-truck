@@ -171,13 +171,13 @@ typedef struct SpuVoice {
 
 
 extern char lbl_8055FFB5;
-extern int gSpuOutputMode;  // output mode: 0/1 stereo, 2 surround
+extern int gSpuOutputMode;  // SoundOutputMode: mono, stereo or surround
 extern void SpuHandleWpadConnect(int channel, int result);
 extern float gRemoteSpeakerVolumes[];
 extern void fn_802E7770(void);
 extern int CallFunctionPointer(void (*fn)(void));
 
-int gSpuAppliedOutputMode = -1;  // output mode last applied
+int gSpuAppliedOutputMode = kSpuOutputModeUnapplied;  // output mode last applied
 extern void AXQuit(void);
 extern float GetWpadSpeakerVolume(void);
 
@@ -466,7 +466,7 @@ void SpuBegin(void) {
     void *zero;
 
     DebugPrint("+SpuBegin");
-    gSpuOutputMode = 1;
+    gSpuOutputMode = kSoundStereo;
     gSpuAramBufferSize = 0x20000;
     UseMem2ForNextAlloc();
     gSpuAramBase = gSpuAramAllocation = gSpuAramBuffer = MemAlloc("aram_buf", gSpuAramBufferSize);
@@ -824,7 +824,7 @@ void SetSpuVoiceVolume(void *voice, float volume) {
 
 void SetSpuVoicePan(void *voice, float pan) {
     SpuVoice *v = (SpuVoice *)voice;
-    if (gSpuOutputMode != 0) {
+    if (gSpuOutputMode != kSoundMono) {
         v->pan = pan;
         return;
     }
@@ -833,7 +833,7 @@ void SetSpuVoicePan(void *voice, float pan) {
 
 void SetSpuVoiceDepth(void *voice, float depth) {
     SpuVoice *v = (SpuVoice *)voice;
-    if (gSpuOutputMode == 2) {
+    if (gSpuOutputMode == kSoundSurround) {
         v->depth = depth;
         return;
     }
@@ -896,11 +896,11 @@ void UpdateSpuVoices(void) {
             gSpuAppliedOutputMode = gSpuOutputMode;
             DebugPrint("spu: switching to mode %d", gSpuOutputMode);
             switch (gSpuOutputMode) {
-            case 0:
-            case 1:
+            case kSoundMono:
+            case kSoundStereo:
                 AXSetMode(0);
                 break;
-            case 2:
+            case kSoundSurround:
                 AXSetMode(2);
                 break;
             default:

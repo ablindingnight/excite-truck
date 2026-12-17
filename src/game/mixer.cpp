@@ -3,6 +3,7 @@
 // sound device. Names are guesses apart from the keys and messages.
 // Also the quality setting; the NullMixer is registered beside the real VoiceSoundMixer.
 // Talks to: voicesnd (real mixer), options, ident; used by soundmgr.
+#include "game/spu.h"
 #include "game/ident.h"
 #include "game/mem.h"
 #include <string.h>
@@ -99,7 +100,7 @@ struct MixerList {
 
 f32 gMixerEffectsVolume = 1.0f;  // effects volume setting
 f32 gEffectiveEffectsVolume = 1.0f;  // effective effects volume
-s32 gSoundMode = 1;     // sound mode
+s32 gSoundMode = kSoundStereo;     // sound mode
 int gMixerOptionCallback = -1;    // settings callback handle
 s32 gMixerSoundQuality;         // quality
 MixerList gMixerListData;
@@ -151,14 +152,14 @@ void SyncProfileEffectsVolume(int ident, int event) {
 void InitializeAudioMixer(int create) {
     switch (GetConsoleSoundMode()) {
     default:
-    case 1:
-        gSoundMode = 1;
+    case kSoundStereo:
+        gSoundMode = kSoundStereo;
         break;
-    case 2:
-        gSoundMode = 2;
+    case kSoundSurround:
+        gSoundMode = kSoundSurround;
         break;
-    case 0:
-        gSoundMode = 0;
+    case kSoundMono:
+        gSoundMode = kSoundMono;
         break;
     }
     gMixerVolumeHandles.count = 0;

@@ -432,15 +432,15 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
     for (i = 0; i < 512; i++) {
         p = voices[i];
         if (p) {
-            int mode = 1;
+            int mode = kSoundStereo;
             switch (GetSoundMode()) {
-            case 0:
-                mode = 0;
+            case kSoundMono:
+                mode = kSoundMono;
                 break;
-            case 1:
+            case kSoundStereo:
                 break;
-            case 2:
-                mode = 2;
+            case kSoundSurround:
+                mode = kSoundSurround;
                 break;
             }
             SetSpuOutputMode(mode);

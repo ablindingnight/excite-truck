@@ -2,6 +2,7 @@
 // progressive scan, Wii Remote rumble and speaker volume) once and caches them. Names are guesses apart from
 // the message.
 // Talks to: kernel (init), homebtn, rjoy.
+#include "game/spu.h"
 #include "game/common.h"
 #include "game/file.h"
 #include "game/log.h"
@@ -41,15 +42,15 @@ void InitializeSystemConfig(void) {
         break;
     }
     switch (SCGetSoundMode()) {
-    case 0:
-        gConsoleSoundMode = 0;
+    case SC_SND_MONO:
+        gConsoleSoundMode = kSoundMono;
         break;
-    case 1:
+    case SC_SND_STEREO:
     default:
-        gConsoleSoundMode = 1;
+        gConsoleSoundMode = kSoundStereo;
         break;
-    case 2:
-        gConsoleSoundMode = 2;
+    case SC_SND_SURROUND:
+        gConsoleSoundMode = kSoundSurround;
         break;
     }
     gProgressiveMode = SCGetProgressiveMode() == 1;
