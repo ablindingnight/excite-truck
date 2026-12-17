@@ -29,7 +29,7 @@ struct CarMesh;  // carmesh.h
 struct CbPlane {
     f32 force_right;    // offset 0x0, contact force . body right
     f32 force_forward;  // offset 0x4, contact force . body forward
-    f32 ground[3];      // offset 0x8, contact plane anchor
+    ValVec3 ground;     // offset 0x8, contact plane anchor
 };
 
 // A wheel's per-step state in the car body (4 of them at 0x23AC).
@@ -44,12 +44,12 @@ struct CbWheel {
     f32 camber_angle;         // offset 0x18
     f32 prevSlip;    // offset 0x1C
     u8 grounded;     // offset 0x20
-    f32 contact[3];  // offset 0x24
-    f32 local[3];    // offset 0x30, body-space mount point
+    ValVec3 contact;   // offset 0x24
+    ValVec3 local;     // offset 0x30, body-space mount point
     f32 radius;         // offset 0x3C
     f32 compression_limit_y;         // offset 0x40
     CbPlane plane;   // offset 0x44
-    f32 normal[3];   // offset 0x58, contact plane normal
+    ValVec3 normal;    // offset 0x58, contact plane normal
     s32 groundH;     // offset 0x64, GetGroundSurfaceType's result (an int)
     f32 comp;        // offset 0x68
     s8 sound;        // offset 0x6C

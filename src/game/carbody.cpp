@@ -507,7 +507,7 @@ void CarBody::Init(BodyDesc* d) {
     CrossSet* params = 0;
     GetMassListCx(index, &params);
     for (int w = 0; w < 4; w++) {
-        RVec3* d = (RVec3*)wheels[w].local;
+        ValVec3* d = &wheels[w].local;
         d->Set(params->wheel_anchors[w].x, params->wheel_anchors[w].y, params->wheel_anchors[w].z);
     }
     fn_801836DC(this, cd);
@@ -805,20 +805,20 @@ void ResetCarBody(CarBody* car) {
         w->prevSlip = 0.0f;
         w->slip = 0.0f;
         w->grounded = 0;
-        w->contact[0] = 0.0f;
-        w->contact[1] = 0.0f;
-        w->contact[2] = 0.0f;
-        w->local[0] = 0.0f;
-        w->local[1] = 0.0f;
-        w->local[2] = 0.0f;
+        w->contact.x = 0.0f;
+        w->contact.y = 0.0f;
+        w->contact.z = 0.0f;
+        w->local.x = 0.0f;
+        w->local.y = 0.0f;
+        w->local.z = 0.0f;
         w->plane.force_right = 0.0f;
         w->plane.force_forward = 0.0f;
-        w->plane.ground[0] = 0.0f;
-        w->plane.ground[1] = 0.0f;
-        w->plane.ground[2] = 0.0f;
-        w->normal[0] = 0.0f;
-        w->normal[1] = 1.0f;
-        w->normal[2] = 0.0f;
+        w->plane.ground.x = 0.0f;
+        w->plane.ground.y = 0.0f;
+        w->plane.ground.z = 0.0f;
+        w->normal.x = 0.0f;
+        w->normal.y = 1.0f;
+        w->normal.z = 0.0f;
         w->groundH = 0;
         w->comp = 0.0f;
         w->sound = 0;
@@ -874,20 +874,6 @@ struct CbEvent {
     s32 c;
 };
 
-static inline void ObRotateRows(RVec3* out, const f32* m, const f32* v) {
-    if ((const f32*)out == v) {
-        f32 x = Dot3(v[0], m[0], v[1], m[3], v[2], m[6]);
-        f32 y = Dot3(v[0], m[1], v[1], m[4], v[2], m[7]);
-        f32 z = Dot3(v[0], m[2], v[1], m[5], v[2], m[8]);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(v[0], m[0], v[1], m[3], v[2], m[6]);
-        out->y = Dot3(v[0], m[1], v[1], m[4], v[2], m[7]);
-        out->z = Dot3(v[0], m[2], v[1], m[5], v[2], m[8]);
-    }
-}
 
 extern "C" {
 void GetCarContactSet(s32 id, ContactSet** c);
@@ -944,9 +930,9 @@ void PreStepCarBody(CarBody* car) {
     for (int i = 0; i < 4; i++) {
         CbWheel* w = &car->wheels[i];
         const MassVec& g = sol->ref[i];
-        ((RVec3*)w->plane.ground)->Set(g.x, g.y, g.z);
+        w->plane.ground.Set(g.x, g.y, g.z);
         const MVec4& n = sol->nrm[i];
-        ((RVec3*)w->normal)->Set(n.x, n.y, n.z);
+        w->normal.Set(n.x, n.y, n.z);
     }
     if (car->boostHeld) {
         car->boostHeldTime += 0.016683351f;
@@ -1064,12 +1050,12 @@ void PreStepCarBody(CarBody* car) {
     RVec3 a;
     RVec3 b;
     RVec3 up;
-    a.x = car->wheels[0].plane.ground[0] - car->wheels[3].plane.ground[0];
-    a.y = car->wheels[0].plane.ground[1] - car->wheels[3].plane.ground[1];
-    a.z = car->wheels[0].plane.ground[2] - car->wheels[3].plane.ground[2];
-    b.x = car->wheels[1].plane.ground[0] - car->wheels[2].plane.ground[0];
-    b.y = car->wheels[1].plane.ground[1] - car->wheels[2].plane.ground[1];
-    b.z = car->wheels[1].plane.ground[2] - car->wheels[2].plane.ground[2];
+    a.x = car->wheels[0].plane.ground.x - car->wheels[3].plane.ground.x;
+    a.y = car->wheels[0].plane.ground.y - car->wheels[3].plane.ground.y;
+    a.z = car->wheels[0].plane.ground.z - car->wheels[3].plane.ground.z;
+    b.x = car->wheels[1].plane.ground.x - car->wheels[2].plane.ground.x;
+    b.y = car->wheels[1].plane.ground.y - car->wheels[2].plane.ground.y;
+    b.z = car->wheels[1].plane.ground.z - car->wheels[2].plane.ground.z;
     PSVECCrossProduct(&a, &b, &up);
     car->ground_normal = RVec3(Lerp(car->ground_normal.x, up.x, 0.05f), Lerp(car->ground_normal.y, up.y, 0.05f), Lerp(car->ground_normal.z, up.z, 0.05f));
     f32 len = PSVECMag(&car->ground_normal);
@@ -1176,7 +1162,7 @@ void PreStepCarBody(CarBody* car) {
     if (car->airTime > 0.35f) {
         f32 sink = -PSVECDotProduct(&car->ground_normal, &car->vel);
         if (sink > Mph(30.0f) &&
-            (car->mtx.pos.y - car->wheels[3].plane.ground[1] - 4.0f * (0.016683351f * sink) < 0.0f || car->airborne)) {
+            (car->mtx.pos.y - car->wheels[3].plane.ground.y - 4.0f * (0.016683351f * sink) < 0.0f || car->airborne)) {
             f32 ex = MaxF(sink - Mph(30.0f), 0.0f);
             f32 k = ex * car->mass / 0.016683351f;
             RVec3 f;
@@ -1389,10 +1375,7 @@ void PreStepCarBody(CarBody* car) {
         for (int i = 0; i < 4; i++) {
             CbWheel c = car->wheels[i];
             RVec3 pt;
-            ObRotateRows(&pt, (const f32*)&car->mtx, c.local);
-            pt.x = pt.x + car->mtx.pos.x;
-            pt.y = pt.y + car->mtx.pos.y;
-            pt.z = pt.z + car->mtx.pos.z;
+            TransformPointByMtx(&pt, c.local, &car->mtx);
             if (pt.y > GetWaterHeight()) {
                 sunk = 0;
                 break;
@@ -1953,11 +1936,11 @@ void StepCarBodies(void) {
             w->slip = w2[j];
             w->steer = asin(steer * w4[j] + w3[j]);
             w->camber_angle = w5[j];
-            SetVec(w->contact, c->wheel[j].x, c->wheel[j].y, c->wheel[j].z);
+            w->contact.Set(c->wheel[j].x, c->wheel[j].y, c->wheel[j].z);
             f32 force[3];
             SetVec(force, c->wheel_contact_forces[j].x, c->wheel_contact_forces[j].y, c->wheel_contact_forces[j].z);
-            SetVec(w->local, x->wheel_anchors[j].x, x->wheel_anchors[j].y, x->wheel_anchors[j].z);
-            w->local[1] -= w6[j];
+            w->local.Set(x->wheel_anchors[j].x, x->wheel_anchors[j].y, x->wheel_anchors[j].z);
+            w->local.y -= w6[j];
             u32 fl;
             f32 up = PSVECDotProduct((const Vec*)force, &car->mtx.rot.z);
             V2 pl;
@@ -1981,7 +1964,7 @@ void StepCarBodies(void) {
                 grounded++;
                 w->comp = MaxF(d, 0.0f);
                 int sid = e->surface[j];
-                w->groundH = GetGroundSurfaceType(w->plane.ground);
+                w->groundH = GetGroundSurfaceType(&w->plane.ground.x);
                 w->sound = GetSurfType(sid)->sound;
             } else {
                 w->comp = 0.0f;
@@ -2084,7 +2067,7 @@ void StepCarBodies(void) {
         vmax += Mph(Mul(gExtraSpeedBoostTuning[0], car->f5EC));
         off = IsPositionOffRoad(&car->mtx.pos);
         wet2 = 0;
-        if (HasWater() && car->wheels[3].plane.ground[1] < GetWaterHeight()) {
+        if (HasWater() && car->wheels[3].plane.ground.y < GetWaterHeight()) {
             wet2 = 1;
         }
         if (wet2) {
@@ -2259,7 +2242,7 @@ void CarBody::FillDrawState(u8* buf) {
     CbWheel* wheel = this->wheels;
     CarDrawWheel* draw_wheel = wheels;
     for (int i = 0; i < 4; i++) {
-        HVec a = *(HVec*)wheel->local;
+        HVec a = wheel->local;
         a.x -= offset.x;
         a.y -= offset.y;
         a.z -= offset.z;
@@ -2279,12 +2262,8 @@ void CarBody::FillDrawState(u8* buf) {
         draw_wheel->pos.y = c.y;
         draw_wheel->pos.z = c.z;
         sink = MaxF(sink, c.y - wheel->compression_limit_y);
-        draw_wheel->ground.x = wheel->plane.ground[0];
-        draw_wheel->ground.y = wheel->plane.ground[1];
-        draw_wheel->ground.z = wheel->plane.ground[2];
-        draw_wheel->normal.x = wheel->normal[0];
-        draw_wheel->normal.y = wheel->normal[1];
-        draw_wheel->normal.z = wheel->normal[2];
+        draw_wheel->ground = wheel->plane.ground;
+        draw_wheel->normal = wheel->normal;
         draw_wheel->slip = wheel->slip;
         draw_wheel->steer = wheel->steer;
         draw_wheel->camber_angle = wheel->camber_angle;

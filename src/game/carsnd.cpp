@@ -21,6 +21,7 @@
 #include "game/carsound.h"
 #include "game/gamedb.h"
 #include "game/mathutil.h"
+#include "game/vecmul.h"
 
 // Compiled as C++ (2026-11-03): the unit owns a ModuleTag, registered by its static initializer (the 8-byte
 // function after the code, formerly the separate split unk_8020F3AC). Free exports retain C linkage; CarSound members use C++ linkage.
@@ -202,21 +203,6 @@ typedef ValVec3 HudVec;
 
 extern "C" void SetRaceMusicFadeTarget(float);
 
-static inline void HudXform(HudVec *out, const HudVec *in, const float *m) {
-    if (out == in) {
-        float x = Dot3(in->x, m[0], in->y, m[3], in->z, m[6]);
-        float y = Dot3(in->x, m[1], in->y, m[4], in->z, m[7]);
-        float z = Dot3(in->x, m[2], in->y, m[5], in->z, m[8]);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m[0], in->y, m[3], in->z, m[6]);
-        out->y = Dot3(in->x, m[1], in->y, m[4], in->z, m[7]);
-        out->z = Dot3(in->x, m[2], in->y, m[5], in->z, m[8]);
-    }
-}
-
 // Per-frame sound update.
 
 void CarSound::Update() {
@@ -363,8 +349,8 @@ void CarSound::Update() {
     for (k = 0; k < 4; k++) {
         HudVec world_point;
         car = vehicle;
-        HudVec *in = (HudVec *)wheel->local;
-        HudXform(&world_point, in, (float *)&car->mtx);
+        const HudVec *in = &wheel->local;
+        MulVecM(&world_point, in, &car->mtx.rot);
         world_point.x += car->mtx.pos.x;
         world_point.y += car->mtx.pos.y;
         world_point.z += car->mtx.pos.z;

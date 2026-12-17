@@ -136,7 +136,7 @@ void UpdateCameraFrame(CamRec* cr) {
     CVec3 local_offset;
     CVec3 world_offset;
     cr->pose = cr->carFrame;
-    f32 h = car->wheels[1].local[2] - In(55.0f);
+    f32 h = car->wheels[1].local.z - In(55.0f);
     local_offset.Set(0.0f, 0.8f, -0.1f + h);
     MulVecM(&world_offset, &local_offset, &cr->pose.rot);
     cr->pose.pos.x = cr->pose.pos.x + world_offset.x;
@@ -355,7 +355,7 @@ void SetupWheelCameraPose(CamRec* cr) {
     const CamPreset k = {{1.7f, 0.4f, -0.3f}, {8.0f, -21.0f, 0.0f}, 65.25f};
     CamPreset preset = k;
     ValMatrix local_frame;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose (retail: offset right above the rotation)
-    const RVec3 point = *(RVec3*)cr->car->wheels[1].local;
+    const RVec3 point = cr->car->wheels[1].local;
     cr->pose = cr->carFrame;
     local_frame.pos = point;
     local_frame.pos += RVec3(0.8f, 0.65f, -1.75f);
@@ -370,7 +370,7 @@ void SetupReverseWheelCameraPose(CamRec* cr) {
     const CamPreset k = {{1.9f, 0.7f, 0.1f}, {0.7f, 193.0f, -21.9f}, 64.3f};
     CamPreset preset = k;
     ValMatrix local_frame;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose (retail: offset right above the rotation)
-    const RVec3 point = *(RVec3*)cr->car->wheels[3].local;
+    const RVec3 point = cr->car->wheels[3].local;
     cr->pose = cr->carFrame;
     local_frame.pos = point;
     local_frame.pos += RVec3(0.85f, 0.9f, 2.0f);

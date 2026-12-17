@@ -186,7 +186,7 @@ void InitializeCarDamage(CarBody* car, CarDesc* desc) {
         ValMatrix* bone = 0;
         if (point_helper->name[0] == '$') {
             if (point_helper->name[1] == 'W') {
-                *point = FindNearestDamagePoint(car, car->wheels[point_helper->name[2] - '0'].local);
+                *point = FindNearestDamagePoint(car, &car->wheels[point_helper->name[2] - '0'].local.x);
             } else {
                 GamePanic("cardmg: unknown special helper %s", point_helper->name);
             }
@@ -1008,7 +1008,7 @@ void DetachWheelFromCar(CarBody* car, int wheel_index) {
     c[wheel_index] *= 0.15f;
     x->wheel_radii = MVec4(c.x, c.y, c.z, c.w);
     frame.rot = car->mtx.rot;
-    frame.pos = *(RVec3*)w->contact;
+    frame.pos = w->contact;
     AddScaledVec3(&frame.pos, frame.pos, frame.rot.y, 0.3f);
     RVec3 vel;
     car->VelAt(&vel, &frame.pos);
