@@ -117,11 +117,11 @@ void CarDamageEnd(void) {}
 
 
 // Index of the damage point nearest to pos (entry 0 is skipped).
-int FindNearestDamagePoint(CarBody* car, const f32* pos) {
+int FindNearestDamagePoint(CarBody* car, const ValVec3* pos) {
     f32 best = 10000000.0f;
     int idx = 0;
     for (int i = 1; i < car->layout->numBones; i++) {
-        f32 distance = PSVECDistance((const Vec*)pos, &car->layout->bones[i].center);
+        f32 distance = PSVECDistance(pos, &car->layout->bones[i].center);
         if (distance < best) {
             best = distance;
             idx = i;
@@ -150,13 +150,13 @@ void InitializeCarDamage(CarBody* car, CarDesc* desc) {
         if (FindJointMatrixByName(car->model, part_desc->name, &joint_state->on)) {
             ValVec3 v;
             ToWorld(&v, &part_desc->anchor, joint_state->on);
-            joint_state->point = FindNearestDamagePoint(car, &v.x);
+            joint_state->point = FindNearestDamagePoint(car, &v);
             ValVec3 o;
             o.x = 0.0f;
             o.y = 0.0f;
             o.z = 0.0f;
             TransformPointByMtx(&v, o, joint_state->on);
-            joint_state->hub = FindNearestDamagePoint(car, &v.x);
+            joint_state->hub = FindNearestDamagePoint(car, &v);
             joint_state->limit = 1.5707964f;
         }
     }
@@ -187,13 +187,13 @@ void InitializeCarDamage(CarBody* car, CarDesc* desc) {
         ValMatrix* bone = 0;
         if (point_helper->name[0] == '$') {
             if (point_helper->name[1] == 'W') {
-                *point = FindNearestDamagePoint(car, &car->wheels[point_helper->name[2] - '0'].local.x);
+                *point = FindNearestDamagePoint(car, &car->wheels[point_helper->name[2] - '0'].local);
             } else {
                 GamePanic("cardmg: unknown special helper %s", point_helper->name);
             }
         }
         if (FindJointMatrixByName(car->model, point_helper->name, &bone)) {
-            *point = FindNearestDamagePoint(car, &bone->pos.x);
+            *point = FindNearestDamagePoint(car, &bone->pos);
         }
     }
 }
@@ -517,11 +517,6 @@ void CrashCar(CarBody* car) {
     car->spin_left_input_time = 0.0f;
 }
 
-// A vector as the collision code passes it around (copied word by word).
-struct AVec {
-    f32 v[3];
-};
-
 
 // A breaking-glass event: where, how fast, which car.
 struct GlassMsg {
@@ -537,9 +532,9 @@ int CanCarBeDamaged(u8* car);
 // Which corner of the car a body-space point is nearest: 0/1 front left/right, 3/2 rear left/right.
 // Retail bug: the rear branch tests `front` again (false there) instead of `left`, so a rear hit is always
 // corner 3 (retail keeps the dead li 2 behind a beq on the front flag).
-static inline int HitCorner(const AVec* at) {
-    int front = at->v[2] > 0.0f;
-    int left = at->v[0] < 0.0f;
+static inline int HitCorner(const ValVec3* at) {
+    int front = at->z > 0.0f;
+    int left = at->x < 0.0f;
     int corner;
     if (front) {
         corner = !left;
@@ -601,16 +596,7 @@ static inline void PushGoal(CarBody* car, LayoutBone* point, ValVec3& nd, ValVec
 // surface kind `kind`: accumulates the impulse, decides whether the hit is hard enough to crash the car, dents
 // the nearest body point and spreads the dent, breaks off parts and lights pushed past their limits, and
 // raises the car's impairment.
-void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 other, int kind, u8*, int) {
-    AVec di;
-    AVec da;
-    AVec h;
-    ValVec3 bp;
-    ValVec3 cand;
-    AVec g0;
-    ValVec3 nd;
-    ValVec3 dg;
-    ValVec3 c0;
+void ApplyCarImpactDamage(u8* p, const ValVec3* imp, const ValVec3* at, int flip, s32 other, int kind, u8*, int) {
     GlassMsg msg;
     LightPart* point_helper;
     CbJoint* joint_state;
@@ -618,9 +604,9 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
     CarBody* car = (CarBody*)p;
     f32 mass = car->mass;
     f32 inv = -0.1f / mass;
-    car->squish_velocity.x += imp->v[0] * inv;
-    car->squish_velocity.y += imp->v[1] * inv;
-    car->squish_velocity.z += imp->v[2] * inv;
+    car->squish_velocity.x += imp->x * inv;
+    car->squish_velocity.y += imp->y * inv;
+    car->squish_velocity.z += imp->z * inv;
     if (!CanCarBeDamaged(p)) {
         return;
     }
@@ -644,14 +630,14 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
             return;
         }
     }
-    di = *imp;
+    ValVec3 di = *imp;
     if (flip) {
-        di.v[0] *= -1.0f;
-        di.v[1] *= -1.0f;
-        di.v[2] *= -1.0f;
+        di.x *= -1.0f;
+        di.y *= -1.0f;
+        di.z *= -1.0f;
     }
-    da = *at;
-    f32 mag = PSVECMag((const Vec*)di.v);
+    ValVec3 da = *at;
+    f32 mag = PSVECMag(&di);
     if (!(GetPhysicsRaceOpts()->type & 0x4000) && car->damage < 0.001f) {
         if (mag < 1500.0f) {
             return;
@@ -664,9 +650,9 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         if (other >= 0 && car->IsTurboOn()) {
             return;
         }
-        h = di;
-        h.v[1] = MinF(0.0f, h.v[1]);
-        f32 hm = PSVECMag((const Vec*)h.v);
+        ValVec3 h = di;
+        h.y = MinF(0.0f, h.y);
+        f32 hm = PSVECMag(&h);
         f32 boost = gImpactDamageMultiplier;
         if (other >= 0) {
             hm *= 0.3f;
@@ -694,36 +680,36 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         CrashCar(car);
     }
     /* dead local kept like retail's stores; name/form unproven */
-    bp.x = 0.0f;
-    bp.y = 0.0f;
-    bp.z = 0.0f;
+    RVec3 bp(0.0f, 0.0f, 0.0f);
     LayoutBone* best = 0;
     f32 bestD = 100000.0f;
     for (int i = 1; i < car->nPoints; i++) {
         LayoutBone* d = &car->layout->bones[i];
         if (!d->welded) {
+            ValVec3 cand;
             AddScaledVec3(&cand, d->center, car->goal[i], 1.8f);
-            f32 dd = PSVECSquareDistance(&cand, (const Vec*)da.v);
+            f32 dd = PSVECSquareDistance(&cand, &da);
             if (dd < 2.25f && dd < bestD) {
                 best = d;
                 bestD = dd;
-                bp.x = cand.x;
-                bp.y = cand.y;
-                bp.z = cand.z;
+                bp = cand;
             }
         }
     }
     if (best) {
-        g0 = *(AVec*)(car->goal + best->id);
-        DentBodyPoint(car, best->id, (ValVec3*)&di, -1, 0);
-        ScaleTo(&nd.x, di.v, -1.0f);
+        ValVec3 g0 = car->goal[best->id];
+        DentBodyPoint(car, best->id, &di, -1, 0);
+        ValVec3 nd;
+        ScaleVector(&nd, di, -1.0f);
         PSVECNormalize(&nd, &nd);
         ValVec3* gb = car->goal + best->id;
-        dg.x = g0.v[0] - gb->x;
-        dg.y = g0.v[1] - gb->y;
-        dg.z = g0.v[2] - gb->z;
+        ValVec3 dg;
+        dg.x = g0.x - gb->x;
+        dg.y = g0.y - gb->y;
+        dg.z = g0.z - gb->z;
         f32 moved = AbsFloat(PSVECDotProduct(&nd, &dg));
         gb = car->goal + best->id;
+        ValVec3 c0;
         c0.x = best->center.x + gb->x;
         c0.y = best->center.y + gb->y;
         c0.z = best->center.z + gb->z;
@@ -792,7 +778,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
                         LayoutBone* q = &car->layout->bones[p[0x1E2C + idx]];
                         TransformPointByMtx(&msg.pos, q->center, &car->mtx);
                         car->VelAt(&msg.vel, &msg.pos);
-                        msg.car = *(s16*)&car->hint;
+                        msg.car = car->hint[0];
                         AppendPhysMsg(7, &msg, sizeof(GlassMsg));
                     }
                     if (idx >= 8 && idx <= 11 && RandomInt(4, 10) < 5) {
