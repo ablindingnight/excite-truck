@@ -13,6 +13,7 @@ struct CarSetup;
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/tvtx.h"
 #include "game/model.h"
 #include "game/mrender.h"
 #include "game/joint.h"
@@ -1025,20 +1026,13 @@ void CarUIScreen::DrawLights(void) {
     }
 }
 
-struct FloorVtx {
-    ValVec3 pos;    // offset 0x0
-    u32 color;  // offset 0xC
-    f32 s;      // offset 0x10
-    f32 t;      // offset 0x14
-};
-
 // PROVISIONAL: real vertex input ownership; the original helper API is unproven.
-static inline void SetFloorVertex(FloorVtx* dst, f32 x, f32 y, f32 z, u32 color) {
+static inline void SetFloorVertex(TVtx* dst, f32 x, f32 y, f32 z, u32 color) {
     dst->pos.x = x;
     dst->pos.y = y;
     dst->pos.z = z;
-    dst->s = 1.333f * x;
-    dst->t = 1.333f * z;
+    dst->u = 1.333f * x;
+    dst->v = 1.333f * z;
     dst->color = color;
 }
 void CarUIScreen::DrawFloor(f32 a, u32 color) {
@@ -1078,13 +1072,13 @@ void CarUIScreen::DrawFloor(f32 a, u32 color) {
     } else {
         y = 0.0f;
     }
-    FloorVtx vertices[301];
+    TVtx vertices[301];
     u16 idx[150 * 9];
     vertices[0].pos.y = y;
     vertices[0].pos.x = 0.0f;
     vertices[0].pos.z = 0.0f;
-    vertices[0].s = 0.0f;
-    vertices[0].t = 0.0f;
+    vertices[0].u = 0.0f;
+    vertices[0].v = 0.0f;
     vertices[0].color = 0x20FFFFFF;
     f32 step = 6.2831855f / 150.0f;
     int i;

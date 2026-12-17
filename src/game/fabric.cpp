@@ -8,6 +8,7 @@
 #include <revolution/MTX/vec.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/tvtx.h"
 #include "game/v2.h"
 #include "game/mrender.h"
 #include "game/texture.h"
@@ -24,18 +25,8 @@
 #include "game/vecmul.h"
 #include <math.h>
 
-
-
-// One corner of a fabric quad (0x18).
-struct FabricCorner {
-    PVec pos;   // offset 0x0
-    u32 color;  // offset 0xC
-    f32 u;      // offset 0x10
-    f32 v;      // offset 0x14
-};
-
 struct Quad {
-    FabricCorner c[4];     // offset 0x0: ul, ur, ll, lr
+    TVtx c[4];     // offset 0x0: ul, ur, ll, lr
     f32 colDensity;  // offset 0x60
     f32 rowDensity;  // offset 0x64
 };
@@ -97,7 +88,7 @@ struct WindFabric {
 // Track object data for a fabric: corner records indexed by the three corner fields.
 struct FabricData {
     u8 pad0[0x10];
-    FabricCorner corners[3];  // offset 0x10
+    TVtx corners[3];  // offset 0x10
     s32 indices[3];  // offset 0x58
 };
 
@@ -247,7 +238,7 @@ u32 ParseFabricFlags(ValueNode* node) {
     return flags;
 }
 
-void CalculateFabricCorner(FabricCorner* out, ValueNode* node, const ValMatrix* frame) {
+void CalculateFabricCorner(TVtx* out, ValueNode* node, const ValMatrix* frame) {
     PVec offset = node->GetVec3("offset");
     V2C uv = node->GetPoint("uv");
     ValVec3 c = node->GetVec3Or("color", ValV3(1.0f, 1.0f, 1.0f));
@@ -406,7 +397,7 @@ static inline u32 LerpColor(u32 a, u32 b, f32 t) {
 }
 
 
-static inline void LerpVert(DrawVert* out, FabricCorner a, FabricCorner b, f32 t) {
+static inline void LerpVert(DrawVert* out, TVtx a, TVtx b, f32 t) {
     out->u = Lerp(a.u, b.u, t);
     out->v = Lerp(a.v, b.v, t);
     out->color = LerpColor(a.color, b.color, t);
@@ -853,11 +844,11 @@ extern "C" {
 
 void ReadFabricQuad(Quad* quad, const void* data, ValueNode* node) {
     const FabricData* mesh = (const FabricData*)data;
-    const FabricCorner& c0 = mesh->corners[mesh->indices[0]];
+    const TVtx& c0 = mesh->corners[mesh->indices[0]];
     quad->c[0] = c0;
-    const FabricCorner& c1 = mesh->corners[mesh->indices[1]];
+    const TVtx& c1 = mesh->corners[mesh->indices[1]];
     quad->c[1] = c1;
-    const FabricCorner& c2 = mesh->corners[mesh->indices[2]];
+    const TVtx& c2 = mesh->corners[mesh->indices[2]];
     quad->c[2] = c2;
     quad->c[3].pos.x = quad->c[2].pos.x + quad->c[1].pos.x;
     quad->c[3].pos.y = quad->c[2].pos.y + quad->c[1].pos.y;

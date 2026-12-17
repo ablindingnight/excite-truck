@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/tvtx.h"
 #include "game/res.h"
 #include "game/mrender.h"
 #include "game/texture.h"
@@ -18,16 +19,6 @@
 #include "game/mathutil.h"
 #include "game/ease.h"
 #include "game/vec3_inl.h"
-
-
-
-struct FlipVert {
-    V3 pos;     // offset 0x0
-    u32 color;  // offset 0xC
-    f32 u;      // offset 0x10
-    f32 v;      // offset 0x14
-};
-
 
 // One frame (0x30).
 struct FlipFrame {
@@ -70,7 +61,7 @@ void DrawFlipbookQuad(const V3* center, u32 color, s32 tex, f32 size, f32 u1, f3
     V3 d;
     f32 uv[8];
     const ValMatrix* m = GetCameraMatrix();
-    FlipVert vertices[4];
+    TVtx vertices[4];
     d.x = m->rot.x.x * -size;
     d.y = m->rot.x.y * -size;
     d.z = m->rot.x.z * -size;

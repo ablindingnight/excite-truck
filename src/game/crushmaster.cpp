@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/tvtx.h"
 #include "game/artelem.h"
 #include "game/ovlayout.h"
 #include "game/layoutart.h"
@@ -105,16 +106,6 @@ extern "C" {
 #include "game/round.h"
 #include "game/textelem.h"
 #include "game/vec3_inl.h"
-
-// Arrow/marker vertex.
-struct MarkVtx {
-    ValVec3 pos;  // offset 0x0
-    u32 color;    // offset 0xC
-    f32 u;        // offset 0x10
-    f32 v;        // offset 0x14
-};
-
-
 
 static inline void SetLen(ValVec3* v, f32 len) {
     f32 m = PSVECMag(v);
@@ -399,7 +390,7 @@ void DrawArrowMarker(const ValVec3* at, u32 color, f32 size) {
     ValVec3 up;
     ValVec3 fwd;
     ValVec3 side;
-    MarkVtx vertices[5];
+    TVtx vertices[5];
     f32 w = 0.66f * size;
     u32 dark;
     int i;
@@ -436,7 +427,7 @@ void DrawArrowMarker(const ValVec3* at, u32 color, f32 size) {
         mrDrawIndexedColorTriangles(vertices, 5, idx, 6);
         EndTexturedDraw();
         i = 5;
-        MarkVtx* vertex = vertices;
+        TVtx* vertex = vertices;
         while (i--) {
             vertex->color &= 0x3FFFFFFF;
             vertex++;

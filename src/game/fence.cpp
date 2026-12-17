@@ -4,23 +4,13 @@
 #include "game/event.h"
 #include "game/mem.h"
 #include "game/common.h"
+#include "game/tvtx.h"
 #include "game/fence.h"
 #include "game/mrender.h"
 #include "game/texture.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/rvec.h"
-
-
-
-struct FenceVtx {
-    ValVec3 pos;  // offset 0x0
-    u32 color;    // offset 0xC
-    f32 u;        // offset 0x10
-    f32 v;        // offset 0x14
-};
-
-
 
 extern "C" {
 }
@@ -68,7 +58,7 @@ void DrawFences(void) {
         Fence* fence = &gChainLinkFences[i];
         if (fence->count > 1) {
             u16 idx[32];
-            FenceVtx vertices[12];
+            TVtx vertices[12];
             f32 v0 = 0.25f * fence->type;
             f32 len = 1.0f + (fence->type * 6);
             for (int j = 0; j < fence->count; j++) {
