@@ -215,10 +215,7 @@ void CarSound::Update() {
     int k;
 
     if (invulnerable != 0) {
-        int begin = 0;
-        if (!is_magical_car && startPending) {
-            begin = 1;
-        }
+        int begin = !is_magical_car && startPending;
         if (begin) {
             if (started) {
                 invulnerable->Stop();

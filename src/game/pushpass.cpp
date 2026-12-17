@@ -68,10 +68,7 @@ AIExceptions::~AIExceptions(void) {
 
 AITune* AIExceptions::Find(f32 lon) {
     for (AIException* e = list; e; e = e->next) {
-        bool in = false;
-        if (lon >= e->onLon && lon <= e->offLon) {
-            in = true;
-        }
+        bool in = lon >= e->onLon && lon <= e->offLon;
         if (in) {
             return &e->tune;
         }

@@ -1654,10 +1654,7 @@ static inline int IsFinite(f32 x) { return __fpclassifyf(x) > 2; }
 
 void DecayAiPassNudge(AIDriver* driver) {
     driver->pass.nudge *= driver->pass.nudgeDecay;
-    int any = 0;
-    if (driver->avoid.right.valid || driver->avoid.left.valid) {
-        any = 1;
-    }
+    int any = driver->avoid.right.valid || driver->avoid.left.valid;
     if (any) {
         if (SignBit(driver->avoid.x) == SignBit(driver->pass.nudge)) {
             driver->pass.nudge *= 0.9f * 0.9f;
@@ -1869,10 +1866,7 @@ static inline V2 BlendAvoidanceSnapshot(f32 k, f32 xv, f32 yv, const V2& b, f32 
 void ApplyAiSideClearance(AIDriver* driver, AITarget* target) {
     f32 diff = 0.0f;
     int decay = 1;
-    int any = 0;
-    if (driver->avoid.right.valid || driver->avoid.left.valid) {
-        any = 1;
-    }
+    int any = driver->avoid.right.valid || driver->avoid.left.valid;
     if (any) {
         CheckAiCrowdedSides(driver);
         if (driver->avoid.left.valid) {
@@ -2029,10 +2023,7 @@ int CheckFollowTarget(AIDriver* driver, const NearCar* nearby_car) {
     v = -nearby_car->vel.y;
     id = nearby_car->other;
     if (!(v > Mph(10.0f))) {
-        same = 0;
-        if (id == driver->tail.car && v > Mph(5.0f)) {
-            same = 1;
-        }
+        same = id == driver->tail.car && v > Mph(5.0f);
         if (!same) {
             ok = 0;
         }

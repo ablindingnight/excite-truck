@@ -291,10 +291,7 @@ static inline int InArea(BoostMan* m, CarBody* rec) {
             p.y += rec->mtx.pos.y;
             p.z += rec->mtx.pos.z;
             BoostArea* area = &m->areas.data[i];
-            hit = 0;
-            if (area->bound && IsPointInBound(area->bound, p.x, p.z)) {
-                hit = 1;
-            }
+            hit = area->bound && IsPointInBound(area->bound, p.x, p.z);
             if (hit) {
                 return 1;
             }

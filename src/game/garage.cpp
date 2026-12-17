@@ -871,11 +871,7 @@ int CarPick::Key(int key) {
         u8 extreme = entry->extreme;
         if (extreme) {
             if (NearZero(fmod(AbsFloat(slots[sel].t), 1.0))) {
-                int on = 0;
-                if (!paint->unk8 && extreme) {
-                    on = 1;
-                }
-                paint->unk8 = on;
+                paint->unk8 = !paint->unk8 && extreme;
                 ShowCar(SelectedCar());
             } else {
                 SuppressKeySound();
