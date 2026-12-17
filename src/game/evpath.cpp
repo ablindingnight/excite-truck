@@ -34,11 +34,6 @@ class Window;
 #include "game/logomover.h"
 #include <math.h>
 #include "game/clamp01.h"
-// MWCC: retail evpath expands LogoMover's members inline. A PC build links popwarn's out-of-line definitions
-// instead, so the vtable and the members have one definition.
-#ifdef __MWERKS__
-#include "game/logomover_inl.h"
-#endif
 #include <string.h>
 #include "game/strcopy.h"
 #include "game/strcat.h"

@@ -55,6 +55,14 @@ struct LogoMotion {
     u8 moveOn;     // offset 0x5C
 };
 
+extern "C" {
+void UIHideGroup(s32 group);
+void UIShowGroup(s32 group);
+void UIMoveGroup(s32 group, s32 x, s32 y);
+f32 GetUIFrameTime(void);
+s32 GetControlGroup(MenuState* item);  // the menu group that holds an item
+}
+
 // A menu widget that eases into place over `time` seconds (0x60 bytes): the thank-you screen's logo
 // (popwarn.cpp), the event path's cup markers (evpath.cpp).
 class LogoMover : public MenuState {
@@ -82,20 +90,63 @@ public:
     }
     s32 GetX(void) const { return x; }
     s32 GetY(void) const { return y; }
-    // Enter/Exit/Update are defined in logomover_inl.h (out of line in popwarn.cpp, as in retail).
-    virtual void Enter(void);
-    virtual void Exit(void);
-    virtual void Update(void);
+    virtual void Enter(void) {
+        m.active = 1;
+        m.idx = GetControlGroup(this);
+    }
+    virtual void Exit(void) { m.active = 0; }
+    // One frame of motion: shows/hides the menu item, applies a pending jump or move, eases toward the target.
+    virtual void Update(void) {
+        if (m.vis != m.lastVis) {
+            if (m.vis == 0) {
+                UIShowGroup(m.idx);
+            } else {
+                UIHideGroup(m.idx);
+            }
+            m.lastVis = m.vis;
+        }
+        if (m.jumpOn) {
+            m.fromX = m.toX = m.jumpX;
+            m.fromY = m.toY = m.jumpY;
+            UIMoveGroup(m.idx, m.jumpX - x, m.jumpY - y);
+            m.jumpOn = 0;
+            m.t = 1.1f;
+        }
+        if (m.moveOn) {
+            m.fromX = x;
+            m.fromY = y;
+            m.toX = m.moveX;
+            m.toY = m.moveY;
+            m.t = 0.0f;
+            m.moveOn = 0;
+        }
+        m.t += m.rate * GetUIFrameTime();
+        f32 k;
+        switch (m.ease) {
+        case 1: {
+            f32 v = m.t < 1.0f ? m.t : 1.0f;
+            k = v * v;
+            break;
+        }
+        case 2: {
+            f32 v = m.t < 1.0f ? m.t : 1.0f;
+            k = SmoothSign(v);
+            break;
+        }
+        default:
+            k = m.t < 1.0f ? m.t : 1.0f;
+            break;
+        }
+        int nx = (int)Lerp((f32)m.fromX, (f32)m.toX, k);
+        int ny = (int)Lerp((f32)m.fromY, (f32)m.toY, k);
+        UIMoveGroup(m.idx, nx - x, ny - y);
+        if (m.hide_when_done && m.Done()) {
+            m.hide_when_done = 0;
+            m.vis = 1;
+        }
+    }
 
     LogoMotion m;  // offset 0x18
 };
-
-extern "C" {
-void UIHideGroup(s32 group);
-void UIShowGroup(s32 group);
-void UIMoveGroup(s32 group, s32 x, s32 y);
-f32 GetUIFrameTime(void);
-s32 GetControlGroup(MenuState* item);  // the menu group that holds an item
-}
 
 #endif

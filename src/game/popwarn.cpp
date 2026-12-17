@@ -94,9 +94,29 @@ class MenuArt : public MenuState {
 public:
     MenuArt(void) { image = gArtGet("extruck.art"); }
     virtual ~MenuArt(void) { gArtForget(image); }
-    virtual void Enter(void);
-    virtual void Update(void);
-    virtual void Draw(void);
+    virtual void Enter(void) { scroll = 0.0f; }
+    virtual void Update(void) {
+        s32 rate;
+        if (scroll > 370.0f) {
+            rate = 200;
+        } else {
+            rate = 50;
+        }
+        f32 dt = GetUIFrameTime();
+        scroll = scroll + (f32)rate * dt;
+    }
+    // Draws the scrolling warning text, wrapping the scroll offset at the box width.
+    virtual void Draw(void) {
+        f32 sx, sy;
+        CalculateScreenPosition(&sx, &sy, x, y);
+        f32 fw = w;
+        f32 fh = h;
+        if (scroll > fw) {
+            scroll -= fw;
+        }
+        int wide = scroll > 370.0f;
+        DrawArtPictureAtPosition(image, wide, sx + scroll, (sy - fh) + GetArtHeight(image, wide), 0.0f);
+    }
 
     gArtSet* image;  // offset 0x18
     f32 scroll; // offset 0x1C
@@ -108,9 +128,30 @@ class PadWait : public MenuState {
 public:
     PadWait(s32 channel) { chan = channel; }
     virtual ~PadWait(void) {}
-    virtual void Enter(void);
-    virtual void Update(void);
-    virtual int Key(int key);
+    virtual void Enter(void) {
+        timer = 2.0f;
+        done = HasNunchuk(chan);
+    }
+    virtual void Update(void) {
+        done = HasNunchuk(chan);
+        if (done) {
+            timer = 2.0f;
+            UIHideGroup(0x1E);
+        } else {
+            timer -= GetUIFrameTime();
+            UIShowGroup(0x1E);
+        }
+        if (timer < __float_epsilon[0]) {
+            Finish(0);
+        }
+    }
+    virtual int Key(int key) {
+        if (!done && key == kKeyEnter) {
+            Finish(0);
+            return 1;
+        }
+        return 0;
+    }
 
     s32 chan;  // offset 0x18
     u8 done;   // offset 0x1C
@@ -210,9 +251,89 @@ public:
         kind = 1;
     }
     virtual ~MenuTimer(void) {}
-    virtual void Update(void);
-    virtual void Draw(void);
-    virtual int Key(int key);
+    // Black overlay fading out over the first and in over the last 500 ms.
+    virtual void Draw(void) {
+        int t = GetMilliseconds() - start;
+        f32 a = 0.0f;
+        if (t < 500) {
+            a = MaxF(0.0f, 1.0f - (f32)t / 500.0f);
+        }
+        if (dur != 0 || kind != 1) {
+            if (t > dur - 500) {
+                f32 b = 1.0f - (f32)(dur - t) / 500.0f;
+                a = MaxF(a, b);
+            }
+        }
+        f32 v = 255.0f * a;
+        int c = (int)(v < 0.0f ? v - 0.5f : 0.5f + v);
+        c = MAX(c, 0);
+        c = MIN(c, 255);
+        FillScreen((c << 24) | 0xFFFFFF);
+    }
+    virtual void Update(void) {
+        if (dur == 0 && kind == 1) {
+            return;
+        }
+        int now = GetMilliseconds();
+        if ((fade & kind) && IsMusicTrackPlaying()) {
+            int t = now - start;
+            if (t > dur - 400) {
+                f32 f = (f32)(dur - t) / 400.0f;
+                f = Clamp(f, 0.0f, 1.0f);
+                SetMenuMusicScale(f);
+            }
+        }
+        if (now > start + dur) {
+            switch (kind) {
+            case 1:
+                Finish(-234);
+                break;
+            case 4:
+                Finish(-1);
+                break;
+            case 2:
+                Finish(-2);
+                break;
+            default:
+                GamePanic("mdemo: unhandled ending type %d", kind);
+                break;
+            }
+            if ((fade & kind) && IsMusicTrackPlaying()) {
+                StopMusicTrack();
+                SetMenuMusicScale(1.0f);
+            }
+        }
+    }
+    virtual int Key(int key) {
+        s32 now = GetMilliseconds();
+        if (now < start + 750) {
+            return 0;
+        }
+        if (dur && now - start > dur - 500) {
+            return 0;
+        }
+        if (kind != 1) {
+            return 0;
+        }
+        switch (key) {
+        case kKeyEscape:
+            if (mode & 2) {
+                kind = 4;
+                break;
+            }
+            return 0;
+        case kKeyEnter:
+            if ((u32)mode & 1) {
+                kind = 2;
+                break;
+            }
+            return 0;
+        default:
+            return 0;
+        }
+        start = now - dur + 500;
+        return 1;
+    }
 
     s32 kind;   // offset 0x18: how it ends (1 = timeout)
     s32 start;  // offset 0x1C
@@ -227,9 +348,26 @@ public:
 class StrapScreen : public MenuState {
 public:
     virtual ~StrapScreen(void) {}
-    virtual void Enter(void);
-    virtual void Update(void);
-    virtual int Key(int key);
+    virtual void Enter(void) {
+        left = 0;
+        start = GetMilliseconds();
+        if (IsWidescreen()) {
+            UIHideGroup(1);
+        } else {
+            UIHideGroup(2);
+        }
+    }
+    virtual void Update(void) {
+        if (!left && GetMilliseconds() - start >= 15000) {
+            SetWidgetWindowResult(-2);
+        }
+    }
+    virtual int Key(int key) {
+        if (!left && GetMilliseconds() - start >= 1500) {
+            SetWidgetWindowResult(-2);
+        }
+        return 1;
+    }
 
     s32 start;  // offset 0x18
     u8 left;    // offset 0x1C
@@ -320,7 +458,27 @@ public:
         }
         pos = Lerp(pos, (f32)sel, 0.05f);
     }
-    virtual int Key(int key);
+    virtual int Key(int key) {
+        switch (key) {
+        case kKeyLeft:
+            if (sel > 0) {
+                PlayUISound(0);
+                sel--;
+            } else {
+                PlayUISound(1);
+            }
+            break;
+        case kKeyRight:
+            if (sel + 1 < count) {
+                PlayUISound(0);
+                sel++;
+            } else {
+                PlayUISound(1);
+            }
+            break;
+        }
+        return 0;
+    }
 
     gArtSet* tileSel;     // offset 0x18
     gArtSet* tile;        // offset 0x1C
@@ -779,7 +937,16 @@ public:
         u8 on;   // offset 0x4
     };
     virtual ~ModeList(void) {}
-    virtual void Enter(void);
+    virtual void Enter(void) {
+        for (int i = 0; i < list.count; i++) {
+            Entry* e = &list.data[i];
+            if (e->on) {
+                UIShowGroup(e->id);
+            } else {
+                UIHideGroup(e->id);
+            }
+        }
+    }
     void Add(s32 id, u8 on) {
         Entry* e = list.Add();
         e->id = id;
@@ -988,205 +1155,3 @@ int ShowKioskMenuScreen(void) {
 }
 
 }  // extern "C"
-
-#define LOGOMOVER_DEFINE
-#include "game/logomover_inl.h"
-
-
-void MenuArt::Enter(void) { scroll = 0.0f; }
-
-void MenuArt::Update(void) {
-    s32 rate;
-    if (scroll > 370.0f) {
-        rate = 200;
-    } else {
-        rate = 50;
-    }
-    f32 dt = GetUIFrameTime();
-    scroll = scroll + (f32)rate * dt;
-}
-
-
-// Draws the scrolling warning text, wrapping the scroll offset at the box width.
-void MenuArt::Draw(void) {
-    f32 sx, sy;
-    CalculateScreenPosition(&sx, &sy, x, y);
-    f32 fw = w;
-    f32 fh = h;
-    if (scroll > fw) {
-        scroll -= fw;
-    }
-    int wide = scroll > 370.0f;
-    DrawArtPictureAtPosition(image, wide, sx + scroll, (sy - fh) + GetArtHeight(image, wide), 0.0f);
-}
-
-void PadWait::Enter(void) {
-    timer = 2.0f;
-    done = HasNunchuk(chan);
-}
-
-void PadWait::Update(void) {
-    done = HasNunchuk(chan);
-    if (done) {
-        timer = 2.0f;
-        UIHideGroup(0x1E);
-    } else {
-        timer -= GetUIFrameTime();
-        UIShowGroup(0x1E);
-    }
-    if (timer < __float_epsilon[0]) {
-        Finish(0);
-    }
-}
-
-int PadWait::Key(int key) {
-    if (!done && key == kKeyEnter) {
-        Finish(0);
-        return 1;
-    }
-    return 0;
-}
-
-// Black overlay fading out over the first and in over the last 500 ms.
-void MenuTimer::Draw(void) {
-    int t = GetMilliseconds() - start;
-    f32 a = 0.0f;
-    if (t < 500) {
-        a = MaxF(0.0f, 1.0f - (f32)t / 500.0f);
-    }
-    if (dur != 0 || kind != 1) {
-        if (t > dur - 500) {
-            f32 b = 1.0f - (f32)(dur - t) / 500.0f;
-            a = MaxF(a, b);
-        }
-    }
-    f32 v = 255.0f * a;
-    int c = (int)(v < 0.0f ? v - 0.5f : 0.5f + v);
-    c = MAX(c, 0);
-    c = MIN(c, 255);
-    FillScreen((c << 24) | 0xFFFFFF);
-}
-
-inline void MenuTimer::Update(void) {
-    if (dur == 0 && kind == 1) {
-        return;
-    }
-    int now = GetMilliseconds();
-    if ((fade & kind) && IsMusicTrackPlaying()) {
-        int t = now - start;
-        if (t > dur - 400) {
-            f32 f = (f32)(dur - t) / 400.0f;
-            f = Clamp(f, 0.0f, 1.0f);
-            SetMenuMusicScale(f);
-        }
-    }
-    if (now > start + dur) {
-        switch (kind) {
-        case 1:
-            Finish(-234);
-            break;
-        case 4:
-            Finish(-1);
-            break;
-        case 2:
-            Finish(-2);
-            break;
-        default:
-            GamePanic("mdemo: unhandled ending type %d", kind);
-            break;
-        }
-        if ((fade & kind) && IsMusicTrackPlaying()) {
-            StopMusicTrack();
-            SetMenuMusicScale(1.0f);
-        }
-    }
-}
-
-// Every method from MenuTimer::Update to the end of the file is inline: retail emits them, in this order, after the
-// first vtable batch (Update sits between Draw and Key in .text while its "mdemo" string follows the tables).
-inline int MenuTimer::Key(int key) {
-    s32 now = GetMilliseconds();
-    if (now < start + 750) {
-        return 0;
-    }
-    if (dur && now - start > dur - 500) {
-        return 0;
-    }
-    if (kind != 1) {
-        return 0;
-    }
-    switch (key) {
-    case kKeyEscape:
-        if (mode & 2) {
-            kind = 4;
-            break;
-        }
-        return 0;
-    case kKeyEnter:
-        if ((u32)mode & 1) {
-            kind = 2;
-            break;
-        }
-        return 0;
-    default:
-        return 0;
-    }
-    start = now - dur + 500;
-    return 1;
-}
-
-inline void StrapScreen::Enter(void) {
-    left = 0;
-    start = GetMilliseconds();
-    if (IsWidescreen()) {
-        UIHideGroup(1);
-    } else {
-        UIHideGroup(2);
-    }
-}
-
-inline void StrapScreen::Update(void) {
-    if (!left && GetMilliseconds() - start >= 15000) {
-        SetWidgetWindowResult(-2);
-    }
-}
-
-inline int StrapScreen::Key(int key) {
-    if (!left && GetMilliseconds() - start >= 1500) {
-        SetWidgetWindowResult(-2);
-    }
-    return 1;
-}
-
-inline int CupSelect::Key(int key) {
-    switch (key) {
-    case kKeyLeft:
-        if (sel > 0) {
-            PlayUISound(0);
-            sel--;
-        } else {
-            PlayUISound(1);
-        }
-        break;
-    case kKeyRight:
-        if (sel + 1 < count) {
-            PlayUISound(0);
-            sel++;
-        } else {
-            PlayUISound(1);
-        }
-        break;
-    }
-    return 0;
-}
-
-inline void ModeList::Enter(void) {
-    for (int i = 0; i < list.count; i++) {
-        Entry* e = &list.data[i];
-        if (e->on) {
-            UIShowGroup(e->id);
-        } else {
-            UIHideGroup(e->id);
-        }
-    }
-}
