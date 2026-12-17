@@ -369,9 +369,9 @@ void UpdatePhysicsDeltaTime(void) {
     gLastDriverUpdateTime = t;
 }
 
-s32* CopySizedBuffer(s32* dst, const s32* src) {
-    *dst = *src;
-    memcpy(dst + 1, src + 1, *src);
+EventQueue* CopySizedBuffer(EventQueue* dst, const EventQueue* src) {
+    dst->size = src->size;
+    memcpy(dst->data, src->data, src->size);
     return dst;
 }
 

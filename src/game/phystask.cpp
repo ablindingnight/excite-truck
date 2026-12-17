@@ -136,7 +136,6 @@ void fn_80265D60(void);
 void InitializeDamageSlots(void);
 void fn_802E4C18(int );
 void UpdateCameraTracking(CamView* view, int idx);
-void* CopySizedBuffer(void* dst, const void* src);
 }
 
 extern s32 gPhysicsPauseRequest;
@@ -145,11 +144,6 @@ extern u8 gPhysicsPaused;
 extern s32 gExternalImpulseCount;
 
 struct RPacket;
-struct MsgBuf {
-    s32 len;          // offset 0x0
-    u8 data[0x1000];  // offset 0x4
-};
-
 struct PhysClock {
     PhysClock(void) { Reset(); }
     void Reset(void) {
@@ -239,14 +233,13 @@ f32 gWorldMorphWeights[75];
 f32 gPrevWorldMorphWeights[76];
 CarBody* gRaceCarRecs[kRaceCarSlots];
 PhysClock gPhysicsClock;
-MsgBuf gPhysMsgBuffer;
+EventQueue gPhysMsgBuffer;
 struct MsgBuf2 {
-    s32 len;          // offset 0x0
-    u8 data[0x1000];  // offset 0x4
+    EventQueue queue;  // offset 0x0
     s32 f1004;        // offset 0x1004
 };
 
-MsgBuf gPhysEventBuffer;
+EventQueue gPhysEventBuffer;
 MsgBuf2 gPhysicsTickMessageBuffer;
 HistEntry gPhysMessageHistory[8];
 CollVolume* gActivePhobs[0x200];
@@ -382,7 +375,7 @@ void UpdatePhysicsTick(void) {
         gPhysicsPaused = 1;
     }
     const u8 paused = gPhysicsPaused;
-    gPhysMsgBuffer.len = 0;
+    gPhysMsgBuffer.size = 0;
     fn_80265D84();
     ProcessGreenFlagActivation();
     UpdateJumpCams();
@@ -420,7 +413,7 @@ void UpdatePhysicsTick(void) {
             UpdateProxer();
         }
         NormalizeNextPhob();
-        gPhysicsTickMessageBuffer.len = 0;
+        gPhysicsTickMessageBuffer.queue.size = 0;
         ApplyPendingCarSetups();
         UpdatePhysDrivers(0.016683351f);
         CollectActivePhobs();
@@ -601,11 +594,11 @@ int ReadNextPhob(MemStream* stream, CollVolume** out, int pass) {
     return 1;
 }
 
-void AppendMessageData(MsgBuf* message_buf, u8 type, const void* data, u32 bytes) {
-    if (bytes + message_buf->len + 1 < 0x1000) {
-        message_buf->data[message_buf->len] = type;
-        memcpy(message_buf->data + message_buf->len + 1, data, bytes);
-        message_buf->len = bytes + message_buf->len + 1;
+void AppendMessageData(EventQueue* queue, u8 type, const void* data, u32 bytes) {
+    if (bytes + queue->size + 1 < 0x1000) {
+        queue->data[queue->size] = type;
+        memcpy(queue->data + queue->size + 1, data, bytes);
+        queue->size = bytes + queue->size + 1;
     }
 }
 
@@ -845,9 +838,9 @@ void InitializeRacePhysics(MemBuffer* bodies) {
     gPhysFreezeRequest = 0;
     gPhysFrozen = 0;
     gPhobCount = 0;
-    gPhysicsTickMessageBuffer.len = 0;
-    gPhysMsgBuffer.len = 0;
-    gPhysEventBuffer.len = 0;
+    gPhysicsTickMessageBuffer.queue.size = 0;
+    gPhysMsgBuffer.size = 0;
+    gPhysEventBuffer.size = 0;
     s = CreateMemStream(bodies);
     InitializeCornerPool();
     KeepSystemAlive();
@@ -1128,7 +1121,7 @@ StatePacket* PackPhysicsState(void) {
     }
     CopySizedBuffer(&p->msgs, &gPhysMsgBuffer);
     CopySizedBuffer(&p->events, &gPhysEventBuffer);
-    gPhysEventBuffer.len = 0;
+    gPhysEventBuffer.size = 0;
     return p;
 }
 
