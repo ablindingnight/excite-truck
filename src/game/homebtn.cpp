@@ -286,7 +286,7 @@ void DrawHomeMenu(void) {
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
     GXSetBlendMode(GX_BM_NONE, GX_BL_ZERO, GX_BL_ZERO, GX_LO_CLEAR);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
-    GXSetCurrentMtx(3);
+    GXSetCurrentMtx(GX_PNMTX1);
     f32 m[4][4];
     if (IsSystemWidescreen()) {
         C_MTXOrtho(m, 228.0f, -228.0f, -416.0f, 416.0f, 0.0f, 500.0f);

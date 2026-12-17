@@ -105,7 +105,7 @@ struct Writer {
         s32 res;
         switch (state) {
         case kWriterCreate:
-            NAND_START(NANDCreateAsync(name, 0x30, 0, SetWriteResult, &user), "NANDCreateAsync", kWriterCreating, 0);
+            NAND_START(NANDCreateAsync(name, NAND_PERM_RUSR | NAND_PERM_WUSR, 0, SetWriteResult, &user), "NANDCreateAsync", kWriterCreating, 0);
             break;
         case kWriterCreating:
             if (!done) {
@@ -113,7 +113,7 @@ struct Writer {
             }
             res = result;
             if (res == 0 || res == NAND_RESULT_EXISTS) {
-                NAND_START(NANDOpenAsync(name, (NANDFileInfo*)file, 2, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&user), "NANDOpenAsync", kWriterOpening, 0);
+                NAND_START(NANDOpenAsync(name, (NANDFileInfo*)file, NAND_ACCESS_WRITE, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&user), "NANDOpenAsync", kWriterOpening, 0);
             } else {
                 if (res == NAND_RESULT_MAXFILES) {
                     gSavingDisabled = 1;
@@ -368,7 +368,7 @@ void ValidateMemoryCardSpace(s32 size) {
 int test_banner_ok(void) {
     u8 file[0x8C];
     int ok = 0;
-    s32 r = NANDOpen("banner.bin", (NANDFileInfo*)file, 1);
+    s32 r = NANDOpen("banner.bin", (NANDFileInfo*)file, NAND_ACCESS_READ);
     if (r == 0) {
         u32 len = 0;
         if (NANDGetLength((NANDFileInfo*)file, &len) == 0) {
@@ -391,7 +391,7 @@ int test_banner_ok(void) {
 int ValidateNANDFile(const char* name) {
     u8 file[0x8C];
     int ok = 0;
-    if (NANDOpen(name, (NANDFileInfo*)file, 1) == 0) {
+    if (NANDOpen(name, (NANDFileInfo*)file, NAND_ACCESS_READ) == 0) {
         ok = 1;
         NANDClose((NANDFileInfo*)file);
     }
@@ -501,7 +501,7 @@ int ReadMemoryCardFile(const char* name, void* dst, s32 size) {
         }
         return 0;
     }
-    s32 r = NANDOpen(name, (NANDFileInfo*)file, 1);
+    s32 r = NANDOpen(name, (NANDFileInfo*)file, NAND_ACCESS_READ);
     if (r != 0) {
         DebugPrint("rmemcard: NANDOpen (R) returns %d", r);
         if (first) {

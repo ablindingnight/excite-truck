@@ -162,8 +162,8 @@ void LoadGroundTexMatrices(void) {
     f32 second_matrix[2][4] = {0};
     second_matrix[0][0] = gBoneVectors[2].x;
     second_matrix[1][2] = gBoneVectors[2].y;
-    GXLoadTexMtxImm(first_matrix, 0x1E, GX_MTX_2x4);
-    GXLoadTexMtxImm(second_matrix, 0x21, GX_MTX_2x4);
+    GXLoadTexMtxImm(first_matrix, GX_TEXMTX0, GX_MTX_2x4);
+    GXLoadTexMtxImm(second_matrix, GX_TEXMTX1, GX_MTX_2x4);
 }
 
 void LoadOceanTextureMatrix(void) {
@@ -171,14 +171,14 @@ void LoadOceanTextureMatrix(void) {
     f32 m[2][4] = {{0.0f, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 0.0f, 0.5f}};
     m[0][0] = s;
     m[1][2] = s;
-    GXLoadTexMtxImm(m, 0x1E, GX_MTX_2x4);
+    GXLoadTexMtxImm(m, GX_TEXMTX0, GX_MTX_2x4);
 }
 
 void LoadGroundTexMatrix(void) {
     f32 m[2][4] = {{0.0f, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 0.0f, 0.5f}};
     m[0][0] = gGroundTexUvScale;
     m[1][2] = gGroundTexUvScale;
-    GXLoadTexMtxImm(m, 0x1E, GX_MTX_2x4);
+    GXLoadTexMtxImm(m, GX_TEXMTX0, GX_MTX_2x4);
 }
 
 int SetupGroundLayerStages(GXTex** layers, int mode) {
@@ -233,17 +233,17 @@ void SetupGroundTextureRendering(int mode) {
         GXSetNumTevStages((u8)stages);
         switch (mode) {
         case 0:
-            GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_POS, 0x1E, GX_FALSE, 0x7D);
+            GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
             break;
         case 1:
-            GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_POS, 0x24, GX_FALSE, 0x7D);
-            GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_POS, 0x1E, GX_FALSE, 0x7D);
-            GXSetTexCoordGen2(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_POS, 0x24, GX_FALSE, 0x7D);
+            GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX2, GX_FALSE, GX_PTIDENTITY);
+            GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
+            GXSetTexCoordGen2(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX2, GX_FALSE, GX_PTIDENTITY);
             break;
         case 2:
             LoadGroundTexMatrix();
-            GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, 0x3C, GX_FALSE, 0x7D);
-            GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_POS, 0x1E, GX_FALSE, 0x7D);
+            GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+            GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
             break;
         }
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
@@ -263,9 +263,9 @@ void SetGroundLayerBlend(int first) {
 
 void SetupTextureMatrices(int prepass) {
     f32 a[2][4] = {{1.0f / 2048, 0.0f, 0.0f, 0.5f + 1.0f / 1024}, {0.0f, 0.0f, -1.0f / 2048, 0.5f - 1.0f / 1024}};
-    GXLoadTexMtxImm(a, 0x24, GX_MTX_2x4);
+    GXLoadTexMtxImm(a, GX_TEXMTX2, GX_MTX_2x4);
     f32 b[2][4] = {{1.0f / 2048, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 1.0f / 2048, 0.5f}};
-    GXLoadTexMtxImm(b, 0x27, GX_MTX_2x4);
+    GXLoadTexMtxImm(b, GX_TEXMTX3, GX_MTX_2x4);
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0);
     LoadGroundTexMatrices();
     if (prepass == 0) {
@@ -674,7 +674,7 @@ void BeginWaterMaterial(void* ctx, s32 ind, f32 scale, f32 uvScale, s32 tex, u32
         GXSetTevIndirect(GX_TEVSTAGE0, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_ST, GX_ITM_0, GX_ITW_OFF, GX_ITW_OFF, GX_FALSE, GX_FALSE, GX_ITBA_OFF);
         GXSetIndTexOrder(GX_INDTEXSTAGE0, (GXTexCoordID)gBoundGroundLayers, GX_TEXMAP2);
         GXSetNumTexGens((u8)(gBoundGroundLayers + 1));
-        GXSetTexCoordGen2((GXTexCoordID)gBoundGroundLayers, GX_TG_MTX2x4, GX_TG_POS, 0x24, GX_FALSE, 0x7D);
+        GXSetTexCoordGen2((GXTexCoordID)gBoundGroundLayers, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX2, GX_FALSE, GX_PTIDENTITY);
     }
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_INDEX16);
