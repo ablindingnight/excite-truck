@@ -389,10 +389,6 @@ extern "C" {
 void LoadEnvironmentMaps(int a);
 void FreeEnvMaps(void);
 void UpdateEnvMaps(const ValMatrix* cam, const ValVec3* position, int objects);
-void ShutdownMinWorld(void);
-void CreateMinWorldCar(void);
-void ReleaseMinWorld(void);
-void UpdateMinWorld(f32 dt);
 void EmitUIStuntSpin(const ValMatrix* f, const Vec* off, f32 a, f32 b, f32 c);
 }
 

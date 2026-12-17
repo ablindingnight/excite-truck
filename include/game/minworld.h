@@ -19,13 +19,25 @@ struct MinWorldSlot {
 };
 
 extern "C" {
-void GetMinWorldSlot(int index, MinWorldSlot* out);
+void GetMinWorldSlot(int i, MinWorldSlot* out);
 }
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 void SetupMinWorldCar(int i, const CarSetup* car);
+#ifdef __cplusplus
+}
+#endif
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void CreateMinWorldCar(void);
+void ReleaseMinWorld(void);
+void ShutdownMinWorld(void);
+void UpdateMinWorld(f32 dt);
 #ifdef __cplusplus
 }
 #endif

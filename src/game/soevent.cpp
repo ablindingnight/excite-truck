@@ -33,9 +33,6 @@ void* search_sorted_array(const void* key, const void* base, u32 count, u32 size
 }
 
 extern "C" {
-void LoadPhobConfig(PhobConfig* config, ValueNode* node);
-void LoadPhobConfigByName(PhobConfig* config, const char* name);
-MutPhob* SpawnMutPhob(int model, int mask, const ValMatrix* xf, const RVec3* offset, const PhobConfig* config, StaticCollObject* src);
 }
 
 struct HitMsg {

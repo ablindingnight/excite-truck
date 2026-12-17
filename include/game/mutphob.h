@@ -3,6 +3,10 @@
 #include "game/common.h"
 #include "game/rigid.h"
 
+#ifdef __cplusplus
+struct PhobConfig;
+#endif
+
 struct CollVolume;
 struct CollShape;
 class StaticCollObject;
@@ -33,5 +37,18 @@ public:
     CollShape* shape; // offset 0x244
     u8 shapeBuf[0x54];  // offset 0x248
 };
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void ClearMutPhobs(void);
+void LoadPhobConfig(PhobConfig* config, ValueNode* node);
+void LoadPhobConfigByName(PhobConfig* config, const char* name);
+void MutPhobEnd(void);
+MutPhob* SpawnMutPhob(int model, int mask, const ValMatrix* xf, const RVec3* offset, const PhobConfig* config, StaticCollObject* src);
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -42,4 +42,16 @@ extern "C" void SetFanCellTreeFade(FanCell* fan_cell, s16 lod, f32 blend);
 
 extern "C" void SetTreeShadowOn(ValMatrix* m, u8 on);
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void EndFanGround(void);
+void FanInfoSetVisibilityMasks(void);
+void FillDefaultFanCells(void);
+void InitFanGround(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif
