@@ -174,11 +174,7 @@ void CancelScriptMovie(void) {
 int IsScriptMovieRunning(void) { return gCameraMovieRunning; }
 
 int UseScriptMovieTickRate(void) {
-    int r = 0;
-    if (gCameraMovieRunning || gForceCameraMovie) {
-        r = 1;
-    }
-    return r;
+    return gCameraMovieRunning || gForceCameraMovie;
 }
 
 int ShouldFastForwardScriptPhysics(void) {

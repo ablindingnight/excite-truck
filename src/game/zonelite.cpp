@@ -72,11 +72,7 @@ RVec3 GetBannerGroundPoint(const V2& position) {
 
 bool ShouldShowLapBanner(void) {
     u32 f = GetWorldRaceOpts()->type;
-    bool r = false;
-    if ((f & kEventRaceFlag) && f != kEventFreestyle && f != kEventCrush) {
-        r = true;
-    }
-    return r;
+    return (f & kEventRaceFlag) && f != kEventFreestyle && f != kEventCrush;
 }
 
 

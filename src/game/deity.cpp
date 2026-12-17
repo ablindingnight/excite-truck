@@ -345,10 +345,7 @@ int CanCountCarLapCrossings(int car_index) {
         busy = 1;
     }
     if (!busy) {
-        int r = 0;
-        if (!gDeityAI && gDeityRaceEvent) {
-            r = 1;
-        }
+        int r = !gDeityAI && gDeityRaceEvent;
         if (!r) {
             ok = 0;
         }

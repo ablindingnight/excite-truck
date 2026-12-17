@@ -125,12 +125,9 @@ static void DrawEscapeConfirm(void) {
             SafeSprintf(name, sizeof(name), "item%d_button", i + 1);
             SafeSprintf(label, sizeof(label), "item%d", i + 1);
             item = *gEscapeLayout->Find(label);
-            int selected = 0;
             u8 alpha = 0xFF;
             f32 pulse = 0.0f;
-            if ((i == 0 && gEscapeConfirmYes) || (i == 1 && !gEscapeConfirmYes)) {
-                selected = 1;
-            }
+            int selected = (i == 0 && gEscapeConfirmYes) || (i == 1 && !gEscapeConfirmYes);
             if (selected) {
                 GetUIPulseGlow(&alpha, &pulse, &item.color, 1);
             }

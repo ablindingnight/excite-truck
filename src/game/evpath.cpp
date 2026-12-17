@@ -616,10 +616,7 @@ int ConfirmCup(int) {
     if (i >= 0) {
         int ok;
         EvCupBar* cup_bar = gCupBars[i];
-        ok = 0;
-        if (cup_bar->Cup() && (IsUnlockAll() || cup_bar->cup->Open())) {
-            ok = 1;
-        }
+        ok = cup_bar->Cup() && (IsUnlockAll() || cup_bar->cup->Open());
         if (ok) {
             int idx = gSelectedCupBar->Slot();
             char buf[0x1E];

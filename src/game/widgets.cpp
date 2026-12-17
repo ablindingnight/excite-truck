@@ -1041,10 +1041,7 @@ void Multi::Draw(void) {
     UILabel::Draw();
     if ((int) first != (int) second) {
         focus = this->focus;
-        selected = 0;
-        if ((focus != 0) && ((int) token == (int) *focus)) {
-            selected = 1;
-        }
+        selected = (focus != 0) && ((int) token == (int) *focus);
         firstImage = UIGetArrowImage(0, 2);
         secondImage = UIGetArrowImage(1, 2);
         scale = GetTopUIContext()->height_scale;

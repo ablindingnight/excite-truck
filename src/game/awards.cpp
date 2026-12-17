@@ -436,11 +436,7 @@ void ClearAwardDisplay(void) {
 int HasEarnedGrade(void) { return HasEarnedRequiredGrade(); }
 
 int IsStatHandlerOfType(StatHandler* handler, StatType type) {
-    int r = 0;
-    if (handler && type == (StatType)handler->stat->GetType()) {
-        r = 1;
-    }
-    return r;
+    return handler && type == (StatType)handler->stat->GetType();
 }
 
 

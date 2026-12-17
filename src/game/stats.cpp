@@ -408,11 +408,8 @@ BOOL IntStatistic::IsNewRecord(s32 v) {
 }
 
 BOOL MatchContestName(const char* a, const char* b) {
-    BOOL match = 0;
 
-    if (strcasecmp(a, b) == 0 || strcasecmp(a, "*") == 0 || strcasecmp(b, "*") == 0) {
-        match = 1;
-    }
+    BOOL match = strcasecmp(a, b) == 0 || strcasecmp(a, "*") == 0 || strcasecmp(b, "*") == 0;
     return match;
 }
 

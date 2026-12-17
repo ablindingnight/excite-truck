@@ -616,10 +616,7 @@ void DrawArtAnimViewer(void) {
     f32 t = 0.001f * (s32)(now - gArtTimingStart);
     BeginUIText();
     DrawUIRect(0, 0, 300, 50, 0xC0000000);
-    int valid = 0;
-    if (gArtTimingSelection >= 0 && gArtTimingSelection < gArtAnimCount) {
-        valid = 1;
-    }
+    int valid = gArtTimingSelection >= 0 && gArtTimingSelection < gArtAnimCount;
     DrawUITextF(10, 10, 0xC0FFFFFF, "ANIM: %d      %s", gArtTimingSelection,
                 valid ? gArtAnims[gArtTimingSelection]->name : "");
     DrawUITextF(10, 30, 0xC0FFFFFF, "t: %1.1f", t);

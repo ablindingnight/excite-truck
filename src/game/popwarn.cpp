@@ -660,10 +660,7 @@ void SetUpMainMenu(void) {
 }
 
 int UpdateMultiplayerOption(int*) {
-    int ok = 0;
-    if (AreFirstTwoControllersConnected() && gMainMenuMode > 0) {
-        ok = 1;
-    }
+    int ok = AreFirstTwoControllersConnected() && gMainMenuMode > 0;
     (ok ? UIEnableGroup : UIDisableGroup)(4);
     return 0;
 }

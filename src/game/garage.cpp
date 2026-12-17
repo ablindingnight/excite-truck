@@ -491,10 +491,7 @@ void SetCarSlotSelection(CarSlotList* slots, s32 selection, int set) {
 u32 GetGarageSelectedColor(CarSlotList* slots) { return slots->GetSelColor(); }
 
 int ConfirmGarageCar(int) {
-    int ok = 0;
-    if (GetButtonState(GetLastKeyChannel(), 5) && GetButtonState(GetLastKeyChannel(), 6)) {
-        ok = 1;
-    }
+    int ok = GetButtonState(GetLastKeyChannel(), 5) && GetButtonState(GetLastKeyChannel(), 6);
     if (ok || gGarageCarPick->list->Unlocked(gGarageCarPick->sel)) {
         return 1;
     }
@@ -599,10 +596,7 @@ CarSlotList::CarSlotList(SessionScreen* list, s32* color, s32* car, StatPanel* p
                 GamePanic("mvehicle: can't find %s in caricons.val", name);
             }
         }
-        int on = 0;
-        if (GetVehicleColor(e->vehicle, 0)->unk8 && e->extreme) {
-            on = 1;
-        }
+        int on = GetVehicleColor(e->vehicle, 0)->unk8 && e->extreme;
         SlotAnim* s = &slots[i];
         if (on != s->sel) {
             s->sel = on;
@@ -890,10 +884,7 @@ int CarPick::Key(int key) {
 
 // A car's paint `i`, or white when out of range.
 static inline u32 PaintColor(CarEntry* entry, s32 color_index) {
-    int ok = 0;
-    if (color_index >= 0 && color_index < entry->vehicle->num_colors) {
-        ok = 1;
-    }
+    int ok = color_index >= 0 && color_index < entry->vehicle->num_colors;
     return ok ? entry->vehicle->colors[color_index] : (u32)-1;
 }
 
@@ -1027,10 +1018,7 @@ void CarSlotList::Update(void) {
     fC0 = ui->tint == 0;
     for (i = 0; i < count; i++) {
         CarEntry* entry = &entries[i];
-        on = 0;
-        if (GetVehicleColor(entry->vehicle, 0)->unk8 && entry->extreme) {
-            on = 1;
-        }
+        on = GetVehicleColor(entry->vehicle, 0)->unk8 && entry->extreme;
         SlotAnim* slot_anim = &slots[i];
         if (on != slot_anim->sel) {
             slot_anim->sel = on;

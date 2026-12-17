@@ -71,10 +71,7 @@ public:
     virtual s32 GetBoolValue(const char* key) {
         int r;
         const char* s = GetValue(key);
-        r = 0;
-        if (!strcasecmp(s, "yes") || !strcasecmp(s, "true")) {
-            r = 1;
-        }
+        r = !strcasecmp(s, "yes") || !strcasecmp(s, "true");
         return r;
     }
     virtual int GetEnum(const char* key, const char* names) {

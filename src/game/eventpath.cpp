@@ -371,18 +371,12 @@ void BuildPathEventList(PathEventList* list) {
                     e->index = i;
                     e->track = c->TrackName();
                     e->name = c->FriendlyName();
-                    int u = 0;
-                    if (b->Open() && c->Open()) {
-                        u = 1;
-                    }
+                    int u = b->Open() && c->Open();
                     e->unlocked = u;
                     e->gated = b->Gated();
                 } else {
                     PathEvent* e = list->At(idx);
-                    int u = 0;
-                    if (b->Open() && c->Open()) {
-                        u = 1;
-                    }
+                    int u = b->Open() && c->Open();
                     e->unlocked = (e->unlocked | u) != 0;
                 }
             }
@@ -512,11 +506,7 @@ int CheckGradeRequirement(ContestRef* r) {
 
 int CheckIfEventDone(ContestRef* r) {
     HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), r->event, GetOracleDifficulty(), 0);
-    int done = 0;
-    if (h && h->grade == 0) {
-        done = 1;
-    }
-    return done;
+    return h && h->grade == 0;
 }
 
 int ValidateEventGoal(BracketRef* b) {
@@ -569,11 +559,7 @@ int CheckContestPassStatus(ContestRef* r) {
 
 int CheckEventCompleted(ContestRef* r) {
     HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), r->event, GetOracleDifficulty(), 0);
-    int done = 0;
-    if (h && h->grade == 0) {
-        done = 1;
-    }
-    return done;
+    return h && h->grade == 0;
 }
 
 int IsChallengeContestOpen(ContestRef* r) { return 1; }
