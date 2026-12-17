@@ -172,8 +172,6 @@ inline void SetCollVolumeMatrix(CollVolume* volume, const ValMatrix* m) {
 
 inline s16* GetVolumeGroundHint(CollVolume* volume) { return volume->hint; }
 
-inline void CalculateVectorCrossProduct(ValVec3* out, const ValVec3* a, const ValVec3* b) { PSVECCrossProduct(a, b, out); }
-
 inline void OrthonormalizeMatrix(Mat3* m) { Orthonormalize(m); }
 
 inline void ResetMat3Scale(Mat3* m) { m->SetScale(1.0f); }
@@ -183,7 +181,7 @@ inline void CalculatePanelMatrix(PanelVol* panel, ValMatrix* out, const RVec3* p
     m.pos = pts[panel->org];
     SubtractVec3(&m.rot.x, pts[panel->e0b], pts[panel->e0a]);
     SubtractVec3(&m.rot.y, pts[panel->e1b], pts[panel->e1a]);
-    CalculateVectorCrossProduct(&m.rot.z, &m.rot.x, &m.rot.y);
+    CalculateVectorCrossProduct(&m.rot.z, m.rot.x, m.rot.y);
     if (GetVec3SquaredLength(m.rot.z) > SquareFloat(0.01f)) {
         OrthonormalizeMatrix(&m.rot);
     } else {

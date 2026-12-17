@@ -24,7 +24,6 @@
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/rvec.h"
-#include "game/upcross.h"
 #include <revolution/MTX/vec.h>
 #include <math.h>
 #include "game/mapcell.h"
@@ -659,12 +658,6 @@ extern "C" u32 ArgbToRgba(u32 color) {
     return (g << 16 | b << 8) | (r << 24 | a);
 }
 
-/* Helper name unproven */
-static inline void CrossUpR(PVec* out, const PVec* a) {
-    RVec3 up(0.0f, 1.0f, 0.0f);
-    PSVECCrossProduct(a, &up, out);
-}
-
 void WaterSystem::Draw(void) {
     ValMatrix cam;
     GetRenderCamera(&cam);
@@ -696,7 +689,7 @@ void WaterSystem::Draw(void) {
     fwd.y *= inv;
     fwd.z *= inv;
     PVec side;
-    CrossUpR(&side, &fwd);
+    CalculateVectorCrossProduct(&side, fwd, RVec3(0.0f, 1.0f, 0.0f));
     for (int r = 0; r < 64; r++) {
         f32 t = (f32)r / 63.0f * ((f32)r / 63.0f);
         PVec p = cam.pos;
@@ -778,7 +771,7 @@ void WaterSystem::Draw(void) {
     PVec ax = cam2.rot.z;
     ax.y = 0.0f;
     PVec fw;
-    UpCross(&fw, &ax);
+    CalculateVectorCrossProduct(&fw, RVec3(0.0f, 1.0f, 0.0f), ax);
     PVec e0;
     PVec e1;
     AddScaledVec3(&e0, q, fw, -10.0f);

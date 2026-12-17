@@ -598,7 +598,6 @@ extern ValVec3 gTrophyViewDir;  // smoothed view direction
 
 extern "C" {
 extern "C" void NormalizeVec3(ValVec3* v);
-void CalculateVectorCrossProduct(ValVec3* out, const ValVec3* a, const ValVec3* b);
 inline void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
 inline f32 TrophyDotProduct(const ValVec3* a, const ValVec3* b);
 inline void smooth_trophy_view_direction(Mat3* rot, ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
@@ -644,17 +643,17 @@ inline void AchievementTrophyModel::Turn(f32 dt) {
         RVec3 b;
         RVec3 c;
         ValVec3 r;
-        CalculateVectorCrossProduct(&c, &side, &rot.y);
-        CalculateVectorCrossProduct(&a, &rot.y, &c);
-        CalculateVectorCrossProduct(&b, &rot.y, &fwd);
+        CalculateVectorCrossProduct(&c, side, rot.y);
+        CalculateVectorCrossProduct(&a, rot.y, c);
+        CalculateVectorCrossProduct(&b, rot.y, fwd);
         LerpVec3(&r, &a, &b, LerpRange(0.707f, 0.996f, 0.0f, 1.0f, tilt));
-        CalculateVectorCrossProduct(&rot.z, &r, &rot.y);
+        CalculateVectorCrossProduct(&rot.z, r, rot.y);
         NormalizeVec3(&rot.z);
-        CalculateVectorCrossProduct(&rot.x, &rot.y, &rot.z);
+        CalculateVectorCrossProduct(&rot.x, rot.y, rot.z);
     } else {
-        CalculateVectorCrossProduct(&rot.z, &side, &rot.y);
+        CalculateVectorCrossProduct(&rot.z, side, rot.y);
         NormalizeVec3(&rot.z);
-        CalculateVectorCrossProduct(&rot.x, &rot.y, &rot.z);
+        CalculateVectorCrossProduct(&rot.x, rot.y, rot.z);
     }
     Mat3 spin;
     Mat3RotY(&spin, gTrophyAngle);

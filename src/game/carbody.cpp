@@ -48,7 +48,6 @@
 #include "game/plainvec.h"
 #include "game/floatval.h"
 #include "game/rvec.h"
-#include "game/upcross.h"
 #include "game/corner.h"
 #include "game/nearzero.h"
 
@@ -1237,7 +1236,7 @@ void PreStepCarBody(CarBody* car) {
     }
     if (car->landing_settle_frame == 7) {
         RVec3 side;
-        UpCross(&side, &car->mtx.rot.z);
+        CalculateVectorCrossProduct(&side, RVec3(0.0f, 1.0f, 0.0f), car->mtx.rot.z);
         side.y = 0.0f;
         // PROVISIONAL: held side-speed and mass input ownership is unproven.
         f32 sideSpeed = -PSVECDotProduct(&car->vel, &side);
