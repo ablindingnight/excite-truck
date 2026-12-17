@@ -22,6 +22,7 @@
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
 #include <math.h>
+#include "game/vec3_inl.h"
 
 extern "C" {
 s32 mrCreateTextureScrollCommand(f32 a, f32 b, f32 c);
@@ -211,15 +212,7 @@ void DrawTerChunks(void) {
     gNearestTerChunks[GetCurrentViewIndex()] = center;
     TerrainChunk* next = &gTerrainChunks[(center + 1) % gTerrainChunkCount];
     ValVec3 v;
-    v.x = next->pos.x - cam->pos.x;
-    v.y = next->pos.y - cam->pos.y;
-    v.z = next->pos.z - cam->pos.z;
-    f32 x = Dot3(v.x, cam->rot.x.x, v.y, cam->rot.x.y, v.z, cam->rot.x.z);
-    f32 y = Dot3(v.x, cam->rot.y.x, v.y, cam->rot.y.y, v.z, cam->rot.y.z);
-    f32 z = Dot3(v.x, cam->rot.z.x, v.y, cam->rot.z.y, v.z, cam->rot.z.z);
-    v.x = x;
-    v.y = y;
-    v.z = z;
+    InverseTransformPoint(&v, next->pos, cam);
     int dir = 1;
     if (v.z < 0.0f) {
         dir = -1;

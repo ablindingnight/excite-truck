@@ -104,7 +104,6 @@ extern "C" {
 // pushes the centre out by their depth-weighted average and returns the contact point, depth and normal.
 int CollideSpherePolyhedron(const ValVec3* sphere_center, PolyShape* shape, RVec3* hit, f32* depth, RVec3* normal, const RVec3& vel, f32 sphere_radius) {
     f32 d;
-    f32 x;
     f32 m;
     f32 dep;
     PolyPlane* plane;
@@ -113,28 +112,16 @@ int CollideSpherePolyhedron(const ValVec3* sphere_center, PolyShape* shape, RVec
     f32 t;
     f32 sum;
     ValMatrix* g;
-    f32 y;
     f32 k;
     f32 a;
     ValMatrix* f;
     int count;
     f32 pen;
-    f32 z;
     f32 sq;
     f32 inv;
     f = shape->frame;
     RVec3 local_center;
-    local_center.x = sphere_center->x - f->pos.x;
-    local_center.y = sphere_center->y - f->pos.y;
-    local_center.z = sphere_center->z - f->pos.z;
-    {
-        x = Dot3(local_center.x, f->rot.x.x, local_center.y, f->rot.x.y, local_center.z, f->rot.x.z);
-        y = Dot3(local_center.x, f->rot.y.x, local_center.y, f->rot.y.y, local_center.z, f->rot.y.z);
-        z = Dot3(local_center.x, f->rot.z.x, local_center.y, f->rot.z.y, local_center.z, f->rot.z.z);
-        local_center.x = x;
-        local_center.y = y;
-        local_center.z = z;
-    }
+    InverseTransformPoint(&local_center, *sphere_center, f);
     RVec3 lo = shape->lo;
     RVec3 hi = shape->hi;
     if (local_center.x > hi.x + sphere_radius || local_center.y > hi.y + sphere_radius || local_center.z > hi.z + sphere_radius || local_center.x < lo.x - sphere_radius || local_center.y < lo.y - sphere_radius ||

@@ -35,6 +35,7 @@ struct EnvTex {
 };
 
 #include "game/simplearray.h"
+#include "game/vec3_inl.h"
 
 
 extern "C" {
@@ -204,17 +205,7 @@ void DrawEnvMapSky(const ValVec3* v, const ValMatrix* f, ValMatrix* out) {
 
 /* Helper name unproven */
 static inline void EnvProject(const ValMatrix* m, const ValVec3& w, ValVec3& d, f32& sx, f32& sy) {
-    d.x = w.x - m->pos.x;
-    d.y = w.y - m->pos.y;
-    d.z = w.z - m->pos.z;
-    {
-        f32 x = Dot3(d.x, m->rot.x.x, d.y, m->rot.x.y, d.z, m->rot.x.z);
-        f32 y = Dot3(d.x, m->rot.y.x, d.y, m->rot.y.y, d.z, m->rot.y.z);
-        f32 z = Dot3(d.x, m->rot.z.x, d.y, m->rot.z.y, d.z, m->rot.z.z);
-        d.x = x;
-        d.y = y;
-        d.z = z;
-    }
+    InverseTransformPoint(&d, w, m);
     {
         f32 len = PSVECMag(&d);
         if (0.01f > len) {

@@ -48,15 +48,7 @@ static inline PVec3* TriNormal(PTri* triangle) {
 void FindSphereMeshContacts(PMesh* mesh, const PVec3* pos, RVec3* out, int* count, const ValMatrix* mesh_frame, f32 radius) {
     PVec3 lp;
     if (mesh_frame) {
-        lp.x = pos->x - mesh_frame->pos.x;
-        lp.y = pos->y - mesh_frame->pos.y;
-        lp.z = pos->z - mesh_frame->pos.z;
-        f32 x = Dot3(lp.x, mesh_frame->rot.x.x, lp.y, mesh_frame->rot.x.y, lp.z, mesh_frame->rot.x.z);
-        f32 y = Dot3(lp.x, mesh_frame->rot.y.x, lp.y, mesh_frame->rot.y.y, lp.z, mesh_frame->rot.y.z);
-        f32 z = Dot3(lp.x, mesh_frame->rot.z.x, lp.y, mesh_frame->rot.z.y, lp.z, mesh_frame->rot.z.z);
-        lp.x = x;
-        lp.y = y;
-        lp.z = z;
+        InverseTransformPoint(&lp, *pos, mesh_frame);
     } else {
         lp.x = pos->x;
         lp.y = pos->y;

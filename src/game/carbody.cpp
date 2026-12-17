@@ -2370,35 +2370,12 @@ void CarBody::OnImpulse(const RVec3* imp, const RVec3* at, int kind, void* other
         const HVec* com = &offset;
         ValMatrix fr;
         fr.rot = m->rot;
-        MulVecM(&fr.pos, com, &m->rot);
-        fr.pos.x += m->pos.x;
-        fr.pos.y += m->pos.y;
-        fr.pos.z += m->pos.z;
-        // The hit point in the frame: struct-lane deltas, named Dot3 results copied back (the same shape as the
-        // car-on-car local point above).
-        HVec local_point;
-        local_point.x = at->x - fr.pos.x;
-        local_point.y = at->y - fr.pos.y;
-        local_point.z = at->z - fr.pos.z;
-        f32 x = Dot3(local_point.x, fr.rot.x.x, local_point.y, fr.rot.x.y, local_point.z, fr.rot.x.z);
-        f32 y = Dot3(local_point.x, fr.rot.y.x, local_point.y, fr.rot.y.y, local_point.z, fr.rot.y.z);
-        f32 z = Dot3(local_point.x, fr.rot.z.x, local_point.y, fr.rot.z.y, local_point.z, fr.rot.z.z);
-        local_point.x = x;
-        local_point.y = y;
-        local_point.z = z;
-        HVec local_impulse;
-        if (&local_impulse == &hit) {
-            f32 x = Dot3(hit.x, fr.rot.x.x, hit.y, fr.rot.x.y, hit.z, fr.rot.x.z);
-            f32 y = Dot3(hit.x, fr.rot.y.x, hit.y, fr.rot.y.y, hit.z, fr.rot.y.z);
-            f32 z = Dot3(hit.x, fr.rot.z.x, hit.y, fr.rot.z.y, hit.z, fr.rot.z.z);
-            local_impulse.x = x;
-            local_impulse.y = y;
-            local_impulse.z = z;
-        } else {
-            local_impulse.x = Dot3(hit.x, fr.rot.x.x, hit.y, fr.rot.x.y, hit.z, fr.rot.x.z);
-            local_impulse.y = Dot3(hit.x, fr.rot.y.x, hit.y, fr.rot.y.y, hit.z, fr.rot.y.z);
-            local_impulse.z = Dot3(hit.x, fr.rot.z.x, hit.y, fr.rot.z.y, hit.z, fr.rot.z.z);
-        }
+        TransformPointByMtx(&fr.pos, *com, m);
+        // The hit point and the impulse in the frame.
+        RVec3 local_point;
+        InverseTransformPoint(&local_point, *at, &fr);
+        RVec3 local_impulse;
+        MulVecT(&local_impulse, &hit, &fr.rot);
         ApplyCarImpactDamage(this, &local_impulse, &local_point, 0, otherId, kind, (u8*)other, (int)by);
     }
 }

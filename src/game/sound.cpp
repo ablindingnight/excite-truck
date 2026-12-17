@@ -25,6 +25,7 @@ extern "C" {
 
 #include "game/listener.h"
 #include "game/mathutil.h"
+#include "game/vec3_inl.h"
 
 class GameSound;
 
@@ -287,12 +288,6 @@ static f32 Attenuation(const ValVec3* listener_offset, f32 radius) {
     return radius / ((dist > radius) ? dist : radius);
 }
 
-static inline void Sub(ValVec3* out, const ValVec3& a, const ValVec3& b) {
-    out->x = a.x - b.x;
-    out->y = a.y - b.y;
-    out->z = a.z - b.z;
-}
-
 void Sound3D::PreUpdate(const Listener* listeners, int n) {
     audible = 0;
     gain = 0.0f;
@@ -301,13 +296,7 @@ void Sound3D::PreUpdate(const Listener* listeners, int n) {
         for (int i = 0; i < n; listener++, i++) {
             ValMatrix* m = listener->mtx;
             ValVec3 d;
-            Sub(&d, *pos, m->pos);
-            f32 nx = Dot3(d.x, m->rot.x.x, d.y, m->rot.x.y, d.z, m->rot.x.z);
-            f32 ny = Dot3(d.x, m->rot.y.x, d.y, m->rot.y.y, d.z, m->rot.y.z);
-            f32 nz = Dot3(d.x, m->rot.z.x, d.y, m->rot.z.y, d.z, m->rot.z.z);
-            d.x = nx;
-            d.y = ny;
-            d.z = nz;
+            InverseTransformPoint(&d, *pos, m);
             if (PSVECDotProduct(&d, &d) < (200.0f + radius) * (200.0f + radius)) {
                 f32 v = volume;
                 audible = 1;
@@ -342,7 +331,7 @@ void Sound3D::Update(Listener* listeners, int n) {
                     ValVec3 listener_position = listeners->mtx->pos;
                     ValVec3 listener_velocity = *listeners->vel;
                     ValVec3 d;
-                    Sub(&d, *pos, listener_position);
+                    SubtractVec3(&d, *pos, listener_position);
                     f32 dist = PSVECMag(&d);
                     if (dist > 0.1f) {
                         f32 w = 1.0f / dist;
@@ -362,7 +351,7 @@ void Sound3D::Update(Listener* listeners, int n) {
                         }
                         depth += q * w;
                         ValVec3 rv;
-                        Sub(&rv, *vel, listener_velocity);
+                        SubtractVec3(&rv, *vel, listener_velocity);
                         f32 r = 339.97f / (339.97f + PSVECDotProduct(&rv, &d));
                         doppler += r * w;
                     }
