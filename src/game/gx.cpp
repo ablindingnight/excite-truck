@@ -209,6 +209,7 @@ extern u8 gBoneWordsChanged;
 extern GXTex* gBoundEnvMap;
 extern GXTex* gBoundLightmapTex;
 #include "game/gxtex.h"
+#include "game/simpletga.h"
 extern GXTex* gRenderTargetTex;  // drtex.cpp's render target (null when drawing to the frame buffer)
 extern volatile u8 gGxFrameInProgress;
 extern u32 gBoneWords[4];
@@ -1079,35 +1080,20 @@ void SetCullMode(int mode) {
 // Writes one screenshot tile (x, y in the full w x h image); empty in this build.
 void WriteScreenshotTile(s32 fd, int x, int y, int w, int h) {}
 
-// The 18 bytes written before screenshot pixels. The unused colour-map
-// specification occupies five bytes, so the four 16-bit image fields start at 8.
-struct TgaHeader {
-    u8 id_length;
-    u8 color_map_type;
-    u8 image_type;
-    u8 color_map[5];
-    u16 x_origin;
-    u16 y_origin;
-    u16 width;
-    u16 height;
-    u8 pixel_bits;
-    u8 descriptor;
-};
-
 void WriteTgaHeader(s32 fd, int w, int h) {
-    TgaHeader hdr;
+    TGAHeader hdr;
     memset(&hdr, 0, sizeof(hdr));
-    hdr.x_origin = 0;
-    hdr.y_origin = 0;
+    hdr.xOrigin = 0;
+    hdr.yOrigin = 0;
     hdr.width = w;
     hdr.height = h;
-    hdr.id_length = 0;
-    hdr.color_map_type = 0;
-    hdr.image_type = 2;
-    hdr.pixel_bits = 0x18;
+    hdr.idLength = 0;
+    hdr.colorMapType = 0;
+    hdr.imageType = 2;
+    hdr.bpp = 0x18;
     hdr.descriptor = 0;
-    SwapHalf(&hdr.x_origin);
-    SwapHalf(&hdr.y_origin);
+    SwapHalf(&hdr.xOrigin);
+    SwapHalf(&hdr.yOrigin);
     SwapHalf(&hdr.width);
     SwapHalf(&hdr.height);
     WriteFileData(fd, &hdr, sizeof(hdr));

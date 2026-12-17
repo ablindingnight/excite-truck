@@ -9,6 +9,20 @@ struct SimpleTGA {
     u32* pixels;  // offset 0x8
 };
 
+// The 18 bytes before the pixels of a TGA file.
+struct TGAHeader {
+    u8 idLength;      // offset 0x0
+    u8 colorMapType;  // offset 0x1
+    u8 imageType;     // offset 0x2
+    u8 colorMap[5];   // offset 0x3: unused
+    u16 xOrigin;      // offset 0x8
+    u16 yOrigin;      // offset 0xA
+    u16 width;        // offset 0xC
+    u16 height;       // offset 0xE
+    u8 bpp;           // offset 0x10
+    u8 descriptor;    // offset 0x11
+};
+
 extern "C" {
 SimpleTGA* CreateSimpleTGAImage(s32 width, s32 height);
 SimpleTGA* LoadTextureImage(const char* name);
