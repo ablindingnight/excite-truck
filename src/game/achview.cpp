@@ -176,15 +176,6 @@ static inline void SetTrophy(AchievementTrophyModel* m, s32 cat, s32 level) {
     }
 }
 
-/* Helper name unproven */
-class AchView;
-struct TrophyRow {
-    explicit TrophyRow(const AchView* row);
-
-    s32 category;
-    s32 level;
-};
-
 // The trophy's menu widget: the viewer, the level and its caption.
 class TrophyController : public MenuState {
 public:
@@ -194,13 +185,6 @@ public:
         level = lvl;
         text[0] = 0;
         shownLevel = lvl;
-    }
-    TrophyController(AchievementTrophyModel* v, const TrophyRow& row) {
-        view = v;
-        category = row.category;
-        level = row.level;
-        text[0] = 0;
-        shownLevel = row.level;
     }
     virtual ~TrophyController(void) {}
     virtual void Enter(void);
@@ -232,6 +216,8 @@ public:
         Refresh();
     }
     virtual ~AchView(void) {}
+    s32 Category(void) const { return q.category; }  // Names of the getters unproven
+    s32 Level(void) const { return level; }
     virtual void Enter(void);
     virtual void Exit(void);
     virtual void Update(void);
@@ -289,8 +275,6 @@ public:
     f32 tally;           // offset 0xCC
 };
 
-inline TrophyRow::TrophyRow(const AchView* row) : category(row->q.category), level(row->level) {}
-
 // The two-sided trophy's menu widget: a view and the row it shows.
 class TrophyFace : public MenuState {
 public:
@@ -322,11 +306,11 @@ int DrawAchievementTrophyView(AchView* av) {
     AchievementTrophyModel view;
     TrophyController* ctl;
     if (fn_8025921C()) {
-        ctl = new ("trophycontroller") TrophyController(&view, av->q.category, 5);
+        ctl = new ("trophycontroller") TrophyController(&view, av->Category(), 5);
     } else {
-        ctl = new ("trophycontroller") TrophyController(&view, TrophyRow(av));
+        ctl = new ("trophycontroller") TrophyController(&view, av->Category(), av->Level());
     }
-    SetTrophy(&view, av->q.category, av->level);
+    SetTrophy(&view, av->Category(), av->Level());
     view.shown = 1;
     char counts[32][5];
     for (int i = 1; i <= 5; i++) {
