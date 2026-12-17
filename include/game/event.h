@@ -9,6 +9,9 @@ typedef int (*EventHandler)(const void* event_data);
 
 // StatePacket stores a length followed by up to 0x1000 payload bytes.
 struct EventQueue {
+    // Copies only the bytes in use. Defined in physics.cpp.
+    EventQueue& operator=(const EventQueue& src);
+
     s32 size;
     u8 data[0x1000];
 };

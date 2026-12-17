@@ -13,7 +13,6 @@ enum PhysicsSpeedMode {
 
 
 class IRaceListener;
-struct EventQueue;
 
 extern "C" {
 void BeginPhysicsInit(const RaceOpts* opts, const char* name, const s32* seed);
@@ -33,7 +32,6 @@ s32 GetPostRaceMode(void);
 s32* GetPhysicsSeed(void);
 void PausePhysics(void);
 void ResumePhysics(void);
-EventQueue* CopySizedBuffer(EventQueue* dst, const EventQueue* src);
 int IsPhysicsPaused(void);
 void SetPhysicsSpeedMode(s32 mode);
 s32 GetPhysicsSpeedMode(void);

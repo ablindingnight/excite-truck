@@ -369,10 +369,10 @@ void UpdatePhysicsDeltaTime(void) {
     gLastDriverUpdateTime = t;
 }
 
-EventQueue* CopySizedBuffer(EventQueue* dst, const EventQueue* src) {
-    dst->size = src->size;
-    memcpy(dst->data, src->data, src->size);
-    return dst;
+EventQueue& EventQueue::operator=(const EventQueue& src) {
+    size = src.size;
+    memcpy(data, src.data, src.size);
+    return *this;
 }
 
 void ApplyNextPhysicsMode(void) {
