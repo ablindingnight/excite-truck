@@ -1076,7 +1076,7 @@ void PreStepCarBody(CarBody* car) {
         if (jump) {
             lim = driveTune.v[4];
         }
-        HVec dir = car->vel;
+        ValVec3 dir = car->vel;
         f32 inv = 1.0f / MaxF(1.0f, PSVECMag(&car->vel));
         dir.x = dir.x * inv;
         dir.y = dir.y * inv;
@@ -1155,7 +1155,7 @@ void PreStepCarBody(CarBody* car) {
         }
     }
     if (car->airborne && car->airTime > 0.35f) {
-        HVec right = car->mtx.rot.x;
+        ValVec3 right = car->mtx.rot.x;
         f32 slide = -PSVECDotProduct(&right, &car->vel);
         f32 t = Clamp(InvLerp(0.35f, 1.5f, car->airTime), 0.0f, 1.0f);
         f32 lt = Lerp(0.0f, 0.5f, t);
@@ -1185,7 +1185,7 @@ void PreStepCarBody(CarBody* car) {
         const f32 inputPitch = car->pitchInput;
         f32 pitch = inputPitch + 0.75f * stall * GetRandomFloatInRange(4, -1.0f, 1.0f);
         f32 roll = car->RollInput();
-        HVec fl = car->vel;
+        ValVec3 fl = car->vel;
         fl.y = 0.0f;
         f32 m = MaxF(1.0f, PSVECMag(&fl));
         f32 inv = 1.0f / m;
@@ -1278,7 +1278,7 @@ void PreStepCarBody(CarBody* car) {
         }
         target -= Mph(20.0f) * car->brake_input;
         f32 want = target;
-        HVec dir = car->vel;
+        ValVec3 dir = car->vel;
         dir.y = 0.0f;
         f32 m = MaxF(0.01f, PSVECMag(&dir));
         f32 inv = 1.0f / m;
@@ -1855,7 +1855,7 @@ void StepCarBodies(void) {
         car->mtx = fr;
         car->Transform();
         car->SetHint(e->hint[0]);
-        HVec o = car->accel;
+        ValVec3 o = car->accel;
         RVec3 vel(m->vel.x, m->vel.y, m->vel.z);
         RVec3 avel(m->angular_velocity.x, m->angular_velocity.y, m->angular_velocity.z);
         f32 steer;
@@ -2206,14 +2206,14 @@ void CarBody::FillDrawState(u8* buf) {
     CbWheel* wheel = this->wheels;
     CarDrawWheel* draw_wheel = wheels;
     for (int i = 0; i < 4; i++) {
-        HVec a = wheel->local;
+        ValVec3 a = wheel->local;
         a.x -= offset.x;
         a.y -= offset.y;
         a.z -= offset.z;
-        HVec b = a;
+        ValVec3 b = a;
         a.y = a.y + wheel->slip;
         b.y = b.y + wheel->prevSlip;
-        HVec c;
+        ValVec3 c;
         f32 priorX = b.x;
         const f32 tWheel = gPhysicsTickAlpha;
         const f32 wheelZ = Lerp(b.z, a.z, tWheel);
@@ -2280,7 +2280,7 @@ void CarBody::FillDrawState(u8* buf) {
 extern "C" {
 
 // Kept private: sharing the array-backed damage snapshot with the caller still changes exact Wii bodies.
-void ApplyCarImpactDamage(CarBody* p, const HVec* imp, const HVec* at, int a, s32 id, int kind, u8* other, int c);
+void ApplyCarImpactDamage(CarBody* p, const ValVec3* imp, const ValVec3* at, int a, s32 id, int kind, u8* other, int c);
 
 }  // extern "C"
 
@@ -2297,7 +2297,7 @@ void CarBody::OnImpulse(const RVec3* imp, const RVec3* at, int kind, void* other
         u32 t = ((CarBody*)other)->type;
         if (t == 'CAR ' || t == 'PCAR' || t == 'ACAR' || t == 'NCAR' || t == 'TRLR') {
             otherId = ((CarBody*)other)->index;
-            HVec dir = *imp;
+            ValVec3 dir = *imp;
             if (mag > 0.1f) {
                 PSVECNormalize(&dir, &dir);
             }
@@ -2322,7 +2322,7 @@ void CarBody::OnImpulse(const RVec3* imp, const RVec3* at, int kind, void* other
             otherId = ((CarBody*)other)->index;
         }
     }
-    HVec hit = *imp;
+    ValVec3 hit = *imp;
     f32 k = damage_factor;
     if (carHit) {
         k *= scale;
@@ -2340,7 +2340,7 @@ void CarBody::OnImpulse(const RVec3* imp, const RVec3* at, int kind, void* other
     hit.z *= k;
     if (force > 741.6667f) {
         const ValMatrix* m = &mtx;
-        const HVec* com = &offset;
+        const ValVec3* com = &offset;
         ValMatrix fr;
         fr.rot = m->rot;
         TransformPointByMtx(&fr.pos, *com, m);
