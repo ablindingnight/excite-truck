@@ -12,6 +12,7 @@
 // of the default slots are graf's.
 // Slot names are guesses.
 struct TNode;
+class MList;  // mlist.cpp: the batched render list
 
 class TrackMod {
 public:
@@ -23,8 +24,8 @@ public:
     virtual void Update(void) {}                                   // 0x1C
     virtual void Draw(TObj* list) = 0;                             // 0x20
     virtual void DrawTree(TNode* tree) {}                          // 0x24
-    virtual void Add(void* scene, const TObj* o, s32 id) {}        // 0x28
-    virtual void Link(TObj* o, void* list0, s32 piece0, void* list1, s32 piece1) {  // 0x2C
+    virtual void Add(MList* scene, const TObj* o, s32 id) {}        // 0x28
+    virtual void Link(TObj* o, MList* list0, s32 piece0, MList* list1, s32 piece1) {  // 0x2C
         Add(list0, o, piece0);
     }
 

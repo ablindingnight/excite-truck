@@ -92,6 +92,7 @@ struct WindFabric {
 
 #include "game/tobj.h"
 #include "game/vec3_inl.h"
+#include "game/trackinst.h"
 
 // Track object data for a fabric: corner records indexed by the three corner fields.
 struct FabricData {
@@ -104,7 +105,7 @@ class UniformFabricMan {
 public:
     UniformFabricMan(void);
     ~UniformFabricMan(void);
-    void Update(void* ctx);
+    void Update(MList* ctx);
     void Draw(void);
     void Add(Quad* quad, void* tex, ValueNode* node, s32 id);
 
@@ -116,7 +117,7 @@ class NonUniformFabricMan {
 public:
     NonUniformFabricMan(void);
     ~NonUniformFabricMan(void);
-    void Update(void* ctx);
+    void Update(MList* ctx);
     void Draw(void);
     void Add(Quad* quad, void* tex, ValueNode* node, s32 id);
 
@@ -139,20 +140,19 @@ public:
 // fabric keeps its dead weak TrackMod and TrackInst tables (zero blocks after its own; FACTS 2026-11-17 08:29).
 #include "game/modelinfo.h"
 #include "game/trackmod.h"
-#include "game/trackinst.h"
 
 class UniformFabricInst : public TrackInst {
 public:
     virtual int DrawPass(void) { return 3; }
-    virtual void Update(void* ctx);
-    virtual void Draw(void* ctx);
+    virtual void Update(MList* ctx);
+    virtual void Draw(MList* ctx);
 };
 
 class NonUniformFabricInst : public TrackInst {
 public:
     virtual int DrawPass(void) { return 3; }
-    virtual void Update(void* ctx);
-    virtual void Draw(void* ctx);
+    virtual void Update(MList* ctx);
+    virtual void Draw(MList* ctx);
 };
 
 class FabricTMH : public TrackMod {
@@ -160,13 +160,13 @@ public:
     virtual void Draw(TObj* list) {}
     virtual void Swap(TObj* track_obj);
     virtual void Init(TObj* o);
-    virtual void Add(void* scene, const TObj* track_obj, s32 id);
+    virtual void Add(MList* scene, const TObj* track_obj, s32 id);
 };
 
 extern "C" {
 int DecodeBase64String(u8* out, s32 size, const char* text);
-int IsMListPieceVisible(void* ctx, s32 id);
-void AddMListObject(void* scene, TrackInst* inst);
+int IsMListPieceVisible(MList* ctx, s32 id);
+void AddMListObject(MList* scene, TrackInst* inst);
 
 }
 
@@ -662,7 +662,7 @@ UniformFabricMan::~UniformFabricMan(void) {
 
 static inline BOOL Paused(void) { return (f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]; }
 
-void UniformFabricMan::Update(void* ctx) {
+void UniformFabricMan::Update(MList* ctx) {
     f32 gravity;
     BOOL run = !Paused();
     Fabric* f = fabrics;
@@ -726,7 +726,7 @@ NonUniformFabricMan::~NonUniformFabricMan(void) {
     count = 0;
 }
 
-void NonUniformFabricMan::Update(void* ctx) {
+void NonUniformFabricMan::Update(MList* ctx) {
     BOOL run = !Paused();
     WindFabric* f = fabrics;
     int i;
@@ -841,13 +841,13 @@ void ManualFabricMan::Add(ValueNode* node, const ValMatrix* frame) {
     count++;
 }
 
-void UniformFabricInst::Update(void* ctx) { gUniformFabricManager->Update(ctx); }
+void UniformFabricInst::Update(MList* ctx) { gUniformFabricManager->Update(ctx); }
 
-void UniformFabricInst::Draw(void* ctx) { gUniformFabricManager->Draw(); }
+void UniformFabricInst::Draw(MList* ctx) { gUniformFabricManager->Draw(); }
 
-void NonUniformFabricInst::Update(void* ctx) { gNonUniformFabricManager->Update(ctx); }
+void NonUniformFabricInst::Update(MList* ctx) { gNonUniformFabricManager->Update(ctx); }
 
-void NonUniformFabricInst::Draw(void* ctx) { gNonUniformFabricManager->Draw(); }
+void NonUniformFabricInst::Draw(MList* ctx) { gNonUniformFabricManager->Draw(); }
 
 extern "C" {
 
@@ -876,7 +876,7 @@ void ReadFabricQuad(Quad* quad, const void* data, ValueNode* node) {
     }
 }
 
-void AddFabricMesh(TObj* track_obj, const void* data, void* scene, s32 id) {
+void AddFabricMesh(TObj* track_obj, const void* data, MList* scene, s32 id) {
     ValueNode* node = FindTrackEffectNode((const char*)data);
     char* tex;
     Quad quad;
@@ -912,7 +912,7 @@ void FabricTMH::Swap(TObj* track_obj) {
 
 void FabricTMH::Init(TObj* o) {}
 
-void FabricTMH::Add(void* scene, const TObj* track_obj, s32 id) {
+void FabricTMH::Add(MList* scene, const TObj* track_obj, s32 id) {
     AddFabricMesh(const_cast<TObj*>(track_obj), track_obj->Data(), scene, id);
 }
 

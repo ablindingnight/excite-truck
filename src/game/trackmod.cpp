@@ -59,12 +59,12 @@ extern "C" {
 void SetSunColor(u32 rgb);
 void SetSunFlareDirection(const ValVec3* dir);
 void SetSunFlareIntensity(f32 intensity);
-void AddMListObject(void* scene, TrackInst* inst);
-void SetMListPieceVisible(void* list, int piece_index, int on);
+void AddMListObject(MList* scene, TrackInst* inst);
+void SetMListPieceVisible(MList* list, int piece_index, int on);
 ValueNode* FindTrackEffectNode(void* data);
-void UpdateMatrixSlot(void* ctx, s32 id, ValMatrix* m);
-int IsMListPieceVisible(void* list, s32 piece_index);
-void HideMListPiece(void* list, s32 piece_index);
+void UpdateMatrixSlot(MList* ctx, s32 id, ValMatrix* m);
+int IsMListPieceVisible(MList* list, s32 piece_index);
+void HideMListPiece(MList* list, s32 piece_index);
 void* mrCreateTextureScrollCommand(f32 u, f32 v, f32 w);
 extern u16 lbl_802F9B20[6];
 }
@@ -110,7 +110,7 @@ public:
         count = 0;
     }
     virtual ~RotList(void) { delete[] rots; }
-    virtual void Update(void* ctx) {
+    virtual void Update(MList* ctx) {
         for (int i = 0; i < count; i++) {
             Rot* r = &rots[i];
             ValMatrix m;
@@ -155,8 +155,8 @@ public:
     }
 public:
     XFadeList(void) { count = 0; }
-    virtual void Update(void* ctx) {}
-    virtual void Draw(void* ctx) {
+    virtual void Update(MList* ctx) {}
+    virtual void Draw(MList* ctx) {
         XFade* vis[48];
         int n = 0;
         int i;
@@ -186,8 +186,8 @@ class ScrollList : public TrackInst {
 public:
     ScrollList(void) { count = 0; }
     virtual int DrawPass(void) { return 3; }
-    virtual void Update(void* ctx) {}
-    virtual void Draw(void* ctx) {
+    virtual void Update(MList* ctx) {}
+    virtual void Draw(MList* ctx) {
         f32 uv[2];
         ValMatrix m;
         f32 t = GetWorldTime();
@@ -214,7 +214,7 @@ public:
         data = d;
         id = i;
     }
-    virtual void Update(void* ctx) {
+    virtual void Update(MList* ctx) {
         if (IsMListPieceVisible(ctx, id) && !IsFaceFacingCamera(data)) {
             HideMListPiece(ctx, id);
         }
@@ -517,7 +517,7 @@ public:
             DrawObject(list);
         }
     }
-    virtual void Add(void* scene, const TObj* o, s32 id) {
+    virtual void Add(MList* scene, const TObj* o, s32 id) {
         RotList* l;
         f32 speed;
         s32 rid;
@@ -555,7 +555,7 @@ public:
         track_obj->d2C = 1 << (track_obj->d2C - 1);
     }
     virtual void Draw(TObj* list) {}
-    virtual void Link(TObj* o, void* list0, s32 piece0, void* list1, s32 piece1) {
+    virtual void Link(TObj* o, MList* list0, s32 piece0, MList* list1, s32 piece1) {
         SetMListPieceVisible(list0, piece0, 0);
         SetMListPieceVisible(list1, piece1, 0);
     }
@@ -605,7 +605,7 @@ public:
             }
         }
     }
-    virtual void Add(void* scene, const TObj* o, s32 id) {
+    virtual void Add(MList* scene, const TObj* o, s32 id) {
         XFadeList* l;
         XFade* f;
         f32 b[6];
@@ -624,14 +624,14 @@ public:
         l->fades[l->count].id = id;
         l->count++;
     }
-    XFadeList* List(void* scene);
+    XFadeList* List(MList* scene);
     bool HasFaders(void) const { return faders != 0; }
 
     XFader* faders;   // offset 0x4
     XFadeList* list;  // offset 0x8
 };
 
-inline XFadeList* XFaderTMH::List(void* scene) {
+inline XFadeList* XFaderTMH::List(MList* scene) {
     if (!list) {
         XFadeList* nl = new ("xfaderMLO") XFadeList;
         list = nl;
@@ -675,7 +675,7 @@ public:
     ScrollingTMH(void) { list = 0; }
     virtual ~ScrollingTMH(void) {}
     virtual void Draw(TObj* list) {}
-    virtual void Add(void* scene, const TObj* o, s32 id) {
+    virtual void Add(MList* scene, const TObj* o, s32 id) {
         ScrollList* l;
         Scroll* s;
         ValueNode* node;
@@ -719,7 +719,7 @@ public:
             }
         }
     }
-    virtual void Add(void* scene, const TObj* o, s32 id) {
+    virtual void Add(MList* scene, const TObj* o, s32 id) {
         const ValMatrix* data = (const ValMatrix*)o->Data();
         AddMListObject(scene, new ("mlfto") FacingTestInst(data, id));
     }

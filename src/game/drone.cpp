@@ -196,9 +196,9 @@ template <class D, class P, class PL, int M> class DroneMan : public TrackInst {
 public:
     DroneMan(void) : count(0) {}
     virtual ~DroneMan(void) {}
-    virtual void Update(void* ctx);
+    virtual void Update(MList* ctx);
     virtual int DrawPass(void);
-    virtual void Draw(void* ctx) { pools.Draw(); }
+    virtual void Draw(MList* ctx) { pools.Draw(); }
     void AddDrone(TObj* o, P* d);
 
     D drones[M];
@@ -253,7 +253,7 @@ public:
     virtual void Init(TObj* o);
     virtual void Update(void);
     virtual void Draw(TObj* list);
-    virtual void Add(void* scene, const TObj* o, s32 id);
+    virtual void Add(MList* scene, const TObj* o, s32 id);
 
     MAN* man;
 };
@@ -263,7 +263,7 @@ typedef DroneTMH<HermiteDroneMan, HermitePathData> HermiteDroneTMH;
 
 
 extern "C" {
-void AddMListObject(void* scene, TrackInst* inst);
+void AddMListObject(MList* scene, TrackInst* inst);
 }
 
 #include "game/mat3_inl.h"
@@ -759,7 +759,7 @@ template <class D, class E, int N> void Pools<D, E, N>::Take(E* data) {
     }
 }
 
-template <class MAN, class P> void DroneTMH<MAN, P>::Add(void* scene, const TObj* track_obj, s32 id) {
+template <class MAN, class P> void DroneTMH<MAN, P>::Add(MList* scene, const TObj* track_obj, s32 id) {
     P* path_data = (P*)track_obj->Data();
     if (!man) {
         man = new ("DroneManager") MAN;
@@ -791,7 +791,7 @@ template <class MAN, class P> DroneTMH<MAN, P>::~DroneTMH(void) {
     }
 }
 
-template <class D, class P, class PL, int M> void DroneMan<D, P, PL, M>::Update(void* ctx) {
+template <class D, class P, class PL, int M> void DroneMan<D, P, PL, M>::Update(MList* ctx) {
     f32 dt = GetWorldFrameTime();
     if ((f32)__fabs(dt) <= __float_epsilon[0]) {
         return;
