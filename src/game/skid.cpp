@@ -301,9 +301,7 @@ inline void SkidType::Append(int idx, EfxCar* car, EfxWheel* w) {
     total++;
 }
 
-// Inline boundary supported by MWCC stack allocation: pasted plainly, only the two FillPoint side vectors swap
-// stack slots (14 words, sp+20/sp+32); retail's order needs this call one inline level deep (Codex D stack replay).
-// Original helper structure and name unconfirmed.
+// Moves the newest point of strip idx with the wheel. Name unproven.
 inline void SkidType::Update(int idx, EfxCar* car, EfxWheel* w) {
     SkidStrip* s;
     SkidPt* p;
