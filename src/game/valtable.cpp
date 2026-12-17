@@ -137,7 +137,7 @@ public:
         int i;
         for (i = 0; i < count; i++) {
             if (Key(i)[0] == '@' && index-- == 0) {
-                return ((ValueTable*)file)->FindChild(Value(i));
+                return file->FindChild(Value(i));
             }
         }
         if (parent) {
@@ -149,7 +149,7 @@ public:
         char buf[0x40];
         sprintf(buf, "@%s", child);
         if (Has(buf)) {
-            return ((ValueTable*)file)->FindChild(GetValue(buf));
+            return file->FindChild(GetValue(buf));
         }
         return 0;
     }
@@ -169,7 +169,7 @@ public:
     s32 count;                 // offset 0xC
     ValuePair* pairs;          // offset 0x10
     ValueNodeImpl* parent;     // offset 0x14
-    ValueFile* file;           // offset 0x18
+    ValueTable* file;          // offset 0x18
 };
 
 /* Helper name unproven: falls back to the parent tables when this one has no entry. */
