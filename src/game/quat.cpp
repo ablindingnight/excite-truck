@@ -9,14 +9,6 @@
 #include "game/quat.h"
 #include "game/mathutil.h"
 
-static inline void QuatAdd(Quat* d, const Quat* a, const Quat* b) {
-    d->x = a->x + b->x;
-    d->y = a->y + b->y;
-    d->z = a->z + b->z;
-    d->w = a->w + b->w;
-}
-
-
 extern "C" void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t) {
     f32 cosom = a->w * b->w + a->x * b->x + a->y * b->y + a->z * b->z;
     if (cosom < 0.0f) {

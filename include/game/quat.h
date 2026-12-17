@@ -18,6 +18,13 @@ static inline void QuatScale(Quat* d, const Quat* s, f32 k) {
     d->w = s->w * k;
 }
 
+static inline void QuatAdd(Quat* d, const Quat* a, const Quat* b) {
+    d->x = a->x + b->x;
+    d->y = a->y + b->y;
+    d->z = a->z + b->z;
+    d->w = a->w + b->w;
+}
+
 // Rotation in a frame basis or bone matrix.
 template <class Q>
 static inline void WriteQuaternionMatrix(Mat3& m, const Q* q) {

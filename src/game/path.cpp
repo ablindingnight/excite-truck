@@ -21,6 +21,7 @@ extern "C" {
 }
 
 #include "game/quat.h"
+#include "game/vec3_inl.h"
 
 // One key of a path (0x20).
 struct PathKey {
@@ -182,23 +183,7 @@ int GetPathFollowerSegment(PathFollower* follower, PathKey** from, PathKey** to,
     return 0;
 }
 
-// Helper names unproven: vector steps as the target evaluates them.
-static inline void AddV3(void* o_, const void* a_, const void* b_) {
-    f32* o = (f32*)o_;
-    const f32* a = (const f32*)a_;
-    const f32* b = (const f32*)b_;
-    o[0] = a[0] + b[0];
-    o[1] = a[1] + b[1];
-    o[2] = a[2] + b[2];
-}
-static inline void SubV3(void* o_, const void* a_, const void* b_) {
-    f32* o = (f32*)o_;
-    const f32* a = (const f32*)a_;
-    const f32* b = (const f32*)b_;
-    o[0] = a[0] - b[0];
-    o[1] = a[1] - b[1];
-    o[2] = a[2] - b[2];
-}
+// Helper name unproven.
 static inline void LerpPos(ValMatrix* m, const PathKey* a, const PathKey* b, f32 f) {
     m->pos = RVec3(Lerp(a->pos.x, b->pos.x, f), Lerp(a->pos.y, b->pos.y, f), Lerp(a->pos.z, b->pos.z, f));
 }
@@ -220,20 +205,15 @@ int EvalPathFollower(PathFollower* follower, ValMatrix* pose, V3* vel, V3* angve
         WriteQuaternionMatrix(pose->rot, &q);
         f32 rate = 1.0f / MaxF(0.00001f, b->t - a->t);
         V3 d;
-        SubV3(&d.x, &b->pos.x, &a->pos.x);
-        vel->x = d.x * rate;
-        vel->y = d.y * rate;
-        vel->z = d.z * rate;
+        SubtractVec3(&d, b->pos, a->pos);
+        ScaleVector(vel, d, rate);
         Quat na;
         QuatScale(&na, &a->rot, -1.0f);
         Quat dq;
-        AddV3(&dq.x, &b->rot.x, &na.x);
-        dq.w = b->rot.w + na.w;
+        QuatAdd(&dq, &b->rot, &na);
         V3 w;
         QuatToRotVec(dq, &w);
-        angvel->x = w.x * rate;
-        angvel->y = w.y * rate;
-        angvel->z = w.z * rate;
+        ScaleVector(angvel, w, rate);
         return 1;
     }
     return 0;
