@@ -156,8 +156,8 @@ void SwizzleRowsToTiles(u8* dst, const u8* src, int w, u32 h, int bpp) {
 }
 
 int InitVideoTexObj(u32 w, u32 h, int fmt, int wrap, GXTexObj* obj, void* image) {
-    GXInitTexObj(obj, image, (u16)w, (u16)h, (GXTexFmt)fmt, (GXTexWrapMode)wrap, (GXTexWrapMode)wrap, (GXBool)0);
-    GXInitTexObjLOD((GXTexObj*)obj, (GXTexFilter)0, (GXTexFilter)0, 0.0f, 0.0f, 0.0f, (GXBool)0, (GXBool)0, (GXAnisotropy)0);
+    GXInitTexObj(obj, image, (u16)w, (u16)h, (GXTexFmt)fmt, (GXTexWrapMode)wrap, (GXTexWrapMode)wrap, GX_FALSE);
+    GXInitTexObjLOD(obj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     return 1;
 }
 
@@ -179,7 +179,7 @@ u32 BuildVideoRampTexture(u8* buf, GXTexObj* obj, u32* outW, u32* outH, u32 w) {
     u32 size = AlignUpTo128(n << 3);
     FillVideoRampRows(tmp, w, n);
     SwizzleRowsToTiles(buf, tmp, n, 4, 2);
-    DCFlushRange((const void*)buf, (u32)size);
+    DCFlushRange(buf, size);
     InitVideoTexObj(n, 4, 3, 1, obj, buf);
     return size;
 }
@@ -295,89 +295,89 @@ void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f3
         break;
     }
     video->busy[video->info.cur] = 1;
-    GXSetVtxAttrFmt((GXVtxFmt)0, (GXAttr)9, (GXCompCnt)1, (GXCompType)3, (u8)0);
-    GXSetVtxAttrFmt((GXVtxFmt)0, (GXAttr)11, (GXCompCnt)1, (GXCompType)5, (u8)0);
-    GXSetVtxAttrFmt((GXVtxFmt)0, (GXAttr)13, (GXCompCnt)1, (GXCompType)4, (u8)0);
-    GXSetVtxAttrFmt((GXVtxFmt)0, (GXAttr)14, (GXCompCnt)1, (GXCompType)4, (u8)0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_F32, 0);
     GXClearVtxDesc();
-    GXLoadTexObj((const GXTexObj*)&video->tex[video->info.cur].y, (GXTexMapID)0);
-    GXLoadTexObj((const GXTexObj*)&video->ramp1, (GXTexMapID)1);
-    GXLoadTexObj((const GXTexObj*)&video->ramp2, (GXTexMapID)2);
-    GXLoadTexObj((const GXTexObj*)&video->tex[video->info.cur].u, (GXTexMapID)3);
-    GXLoadTexObj((const GXTexObj*)&video->tex[video->info.cur].v, (GXTexMapID)4);
-    GXSetVtxDesc((GXAttr)9, (GXAttrType)1);
-    GXSetVtxDesc((GXAttr)11, (GXAttrType)1);
-    GXSetVtxDesc((GXAttr)13, (GXAttrType)1);
-    GXSetVtxDesc((GXAttr)14, (GXAttrType)1);
+    GXLoadTexObj(&video->tex[video->info.cur].y, GX_TEXMAP0);
+    GXLoadTexObj(&video->ramp1, GX_TEXMAP1);
+    GXLoadTexObj(&video->ramp2, GX_TEXMAP2);
+    GXLoadTexObj(&video->tex[video->info.cur].u, GX_TEXMAP3);
+    GXLoadTexObj(&video->tex[video->info.cur].v, GX_TEXMAP4);
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_TEX1, GX_DIRECT);
     if (hasAlpha) {
-        GXLoadTexObj((const GXTexObj*)&video->tex[video->info.cur].a, (GXTexMapID)5);
+        GXLoadTexObj(&video->tex[video->info.cur].a, GX_TEXMAP5);
     }
-    GXSetNumChans((u8)1);
-    GXSetNumTexGens((u8)4);
-    GXSetNumTevStages((u8)4);
-    GXSetNumIndStages((u8)3);
-    GXSetIndTexOrder((GXIndTexStageID)0, (GXTexCoordID)1, (GXTexMapID)1);
-    GXSetIndTexOrder((GXIndTexStageID)1, (GXTexCoordID)2, (GXTexMapID)2);
+    GXSetNumChans(1);
+    GXSetNumTexGens(4);
+    GXSetNumTevStages(4);
+    GXSetNumIndStages(3);
+    GXSetIndTexOrder(GX_INDTEXSTAGE0, GX_TEXCOORD1, GX_TEXMAP1);
+    GXSetIndTexOrder(GX_INDTEXSTAGE1, GX_TEXCOORD2, GX_TEXMAP2);
     if (hasAlpha) {
-        GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)4, (GXBlendFactor)5, (GXLogicOp)0);
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     } else if ((u8)a != 0xFF) {
-        GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)4, (GXBlendFactor)5, (GXLogicOp)0);
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     } else {
-        GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)1, (GXBlendFactor)0, (GXLogicOp)0);
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ZERO, GX_LO_CLEAR);
     }
-    GXSetTevIndirect((GXTevStageID)0, (GXIndTexStageID)1, (GXIndTexFormat)0, (GXIndTexBiasSel)7, (GXIndTexMtxID)1, (GXIndTexWrap)0, (GXIndTexWrap)0, (GXBool)0, (GXBool)0, (GXIndTexAlphaSel)0);
-    GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)4, (GXChannelID)0xFF);
-    GXSetTevColorIn((GXTevStageID)0, (GXTevColorArg)15, (GXTevColorArg)8, (GXTevColorArg)14, (GXTevColorArg)2);
-    GXSetTevColorOp((GXTevStageID)0, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)0, (GXTevRegID)0);
-    GXSetTevAlphaIn((GXTevStageID)0, (GXTevAlphaArg)7, (GXTevAlphaArg)4, (GXTevAlphaArg)6, (GXTevAlphaArg)1);
-    GXSetTevAlphaOp((GXTevStageID)0, (GXTevOp)1, (GXTevBias)0, (GXTevScale)0, (GXBool)0, (GXTevRegID)0);
-    GXSetTevKColorSel((GXTevStageID)0, (GXTevKColorSel)12);
-    GXSetTevKAlphaSel((GXTevStageID)0, (GXTevKAlphaSel)0x1C);
-    GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
-    GXSetTevIndirect((GXTevStageID)1, (GXIndTexStageID)1, (GXIndTexFormat)0, (GXIndTexBiasSel)7, (GXIndTexMtxID)1, (GXIndTexWrap)0, (GXIndTexWrap)0, (GXBool)0, (GXBool)0, (GXIndTexAlphaSel)0);
-    GXSetTevOrder((GXTevStageID)1, (GXTexCoordID)0, (GXTexMapID)3, (GXChannelID)0xFF);
-    GXSetTevColorIn((GXTevStageID)1, (GXTevColorArg)15, (GXTevColorArg)8, (GXTevColorArg)14, (GXTevColorArg)0);
-    GXSetTevColorOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)1, (GXBool)0, (GXTevRegID)0);
-    GXSetTevAlphaIn((GXTevStageID)1, (GXTevAlphaArg)7, (GXTevAlphaArg)4, (GXTevAlphaArg)6, (GXTevAlphaArg)0);
-    GXSetTevAlphaOp((GXTevStageID)1, (GXTevOp)1, (GXTevBias)0, (GXTevScale)0, (GXBool)0, (GXTevRegID)0);
-    GXSetTevKColorSel((GXTevStageID)1, (GXTevKColorSel)13);
-    GXSetTevKAlphaSel((GXTevStageID)1, (GXTevKAlphaSel)0x1D);
-    GXSetTevSwapMode((GXTevStageID)1, (GXTevSwapSel)0, (GXTevSwapSel)0);
-    GXSetTevIndirect((GXTevStageID)2, (GXIndTexStageID)0, (GXIndTexFormat)0, (GXIndTexBiasSel)7, (GXIndTexMtxID)1, (GXIndTexWrap)0, (GXIndTexWrap)0, (GXBool)0, (GXBool)0, (GXIndTexAlphaSel)0);
-    GXSetTevOrder((GXTevStageID)2, (GXTexCoordID)3, (GXTexMapID)0, (GXChannelID)0xFF);
-    GXSetTevColorIn((GXTevStageID)2, (GXTevColorArg)15, (GXTevColorArg)8, (GXTevColorArg)12, (GXTevColorArg)0);
-    GXSetTevColorOp((GXTevStageID)2, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetTevAlphaIn((GXTevStageID)2, (GXTevAlphaArg)4, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)0);
-    GXSetTevAlphaOp((GXTevStageID)2, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetTevSwapMode((GXTevStageID)2, (GXTevSwapSel)0, (GXTevSwapSel)0);
+    GXSetTevIndirect(GX_TEVSTAGE0, GX_INDTEXSTAGE1, GX_ITF_8, GX_ITB_STU, GX_ITM_0, GX_ITW_OFF, GX_ITW_OFF, GX_FALSE, GX_FALSE, GX_ITBA_OFF);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP4, GX_COLOR_NULL);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_TEXC, GX_CC_KONST, GX_CC_C0);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_TEXA, GX_CA_KONST, GX_CA_A0);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_SUB, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+    GXSetTevKColorSel(GX_TEVSTAGE0, GX_TEV_KCSEL_K0);
+    GXSetTevKAlphaSel(GX_TEVSTAGE0, GX_TEV_KASEL_K0_A);
+    GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
+    GXSetTevIndirect(GX_TEVSTAGE1, GX_INDTEXSTAGE1, GX_ITF_8, GX_ITB_STU, GX_ITM_0, GX_ITW_OFF, GX_ITW_OFF, GX_FALSE, GX_FALSE, GX_ITBA_OFF);
+    GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD0, GX_TEXMAP3, GX_COLOR_NULL);
+    GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_TEXC, GX_CC_KONST, GX_CC_CPREV);
+    GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_2, GX_FALSE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_TEXA, GX_CA_KONST, GX_CA_APREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_SUB, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+    GXSetTevKColorSel(GX_TEVSTAGE1, GX_TEV_KCSEL_K1);
+    GXSetTevKAlphaSel(GX_TEVSTAGE1, GX_TEV_KASEL_K1_A);
+    GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
+    GXSetTevIndirect(GX_TEVSTAGE2, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_STU, GX_ITM_0, GX_ITW_OFF, GX_ITW_OFF, GX_FALSE, GX_FALSE, GX_ITBA_OFF);
+    GXSetTevOrder(GX_TEVSTAGE2, GX_TEXCOORD3, GX_TEXMAP0, GX_COLOR_NULL);
+    GXSetTevColorIn(GX_TEVSTAGE2, GX_CC_ZERO, GX_CC_TEXC, GX_CC_ONE, GX_CC_CPREV);
+    GXSetTevColorOp(GX_TEVSTAGE2, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE2, GX_CA_TEXA, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE2, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevSwapMode(GX_TEVSTAGE2, GX_TEV_SWAP0, GX_TEV_SWAP0);
     if (hasAlpha) {
-        GXSetTevIndirect((GXTevStageID)3, (GXIndTexStageID)0, (GXIndTexFormat)0, (GXIndTexBiasSel)7, (GXIndTexMtxID)1, (GXIndTexWrap)0, (GXIndTexWrap)0, (GXBool)0, (GXBool)0, (GXIndTexAlphaSel)0);
-        GXSetTevOrder((GXTevStageID)3, (GXTexCoordID)3, (GXTexMapID)5, (GXChannelID)4);
-        GXSetTevColorIn((GXTevStageID)3, (GXTevColorArg)1, (GXTevColorArg)0, (GXTevColorArg)14, (GXTevColorArg)15);
-        GXSetTevColorOp((GXTevStageID)3, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-        GXSetTevAlphaIn((GXTevStageID)3, (GXTevAlphaArg)7, (GXTevAlphaArg)4, (GXTevAlphaArg)5, (GXTevAlphaArg)7);
-        GXSetTevAlphaOp((GXTevStageID)3, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-        GXSetTevSwapMode((GXTevStageID)3, (GXTevSwapSel)0, (GXTevSwapSel)0);
-        GXSetTevKColorSel((GXTevStageID)3, (GXTevKColorSel)14);
+        GXSetTevIndirect(GX_TEVSTAGE3, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_STU, GX_ITM_0, GX_ITW_OFF, GX_ITW_OFF, GX_FALSE, GX_FALSE, GX_ITBA_OFF);
+        GXSetTevOrder(GX_TEVSTAGE3, GX_TEXCOORD3, GX_TEXMAP5, GX_COLOR0A0);
+        GXSetTevColorIn(GX_TEVSTAGE3, GX_CC_APREV, GX_CC_CPREV, GX_CC_KONST, GX_CC_ZERO);
+        GXSetTevColorOp(GX_TEVSTAGE3, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaIn(GX_TEVSTAGE3, GX_CA_ZERO, GX_CA_TEXA, GX_CA_RASA, GX_CA_ZERO);
+        GXSetTevAlphaOp(GX_TEVSTAGE3, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevSwapMode(GX_TEVSTAGE3, GX_TEV_SWAP0, GX_TEV_SWAP0);
+        GXSetTevKColorSel(GX_TEVSTAGE3, GX_TEV_KCSEL_K2);
     } else {
-        GXSetTevOrder((GXTevStageID)3, (GXTexCoordID)0xFF, (GXTexMapID)0xFF, (GXChannelID)4);
-        GXSetTevColorIn((GXTevStageID)3, (GXTevColorArg)1, (GXTevColorArg)0, (GXTevColorArg)14, (GXTevColorArg)15);
-        GXSetTevColorOp((GXTevStageID)3, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-        GXSetTevAlphaIn((GXTevStageID)3, (GXTevAlphaArg)7, (GXTevAlphaArg)6, (GXTevAlphaArg)5, (GXTevAlphaArg)7);
-        GXSetTevAlphaOp((GXTevStageID)3, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-        GXSetTevSwapMode((GXTevStageID)3, (GXTevSwapSel)0, (GXTevSwapSel)0);
-        GXSetTevKColorSel((GXTevStageID)3, (GXTevKColorSel)14);
+        GXSetTevOrder(GX_TEVSTAGE3, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+        GXSetTevColorIn(GX_TEVSTAGE3, GX_CC_APREV, GX_CC_CPREV, GX_CC_KONST, GX_CC_ZERO);
+        GXSetTevColorOp(GX_TEVSTAGE3, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaIn(GX_TEVSTAGE3, GX_CA_ZERO, GX_CA_KONST, GX_CA_RASA, GX_CA_ZERO);
+        GXSetTevAlphaOp(GX_TEVSTAGE3, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevSwapMode(GX_TEVSTAGE3, GX_TEV_SWAP0, GX_TEV_SWAP0);
+        GXSetTevKColorSel(GX_TEVSTAGE3, GX_TEV_KCSEL_K2);
     }
     GXColorS10 c0 = {-90, 0, -114, 135};
-    GXSetTevColorS10((GXTevRegID)1, c0);
+    GXSetTevColorS10(GX_TEVREG0, c0);
     GXColor k0 = {0, 0, 0xE2, 0x58};
-    GXSetTevKColor((GXTevKColorID)0, k0);
+    GXSetTevKColor(GX_KCOLOR0, k0);
     GXColor k1 = {0xB3, 0, 0, 0xB6};
-    GXSetTevKColor((GXTevKColorID)1, k1);
+    GXSetTevKColor(GX_KCOLOR1, k1);
     GXColor k2 = {0xFF, 0, 0xFF, 0x80};
-    GXSetTevKColor((GXTevKColorID)2, k2);
-    GXSetTevSwapModeTable((GXTevSwapSel)0, (GXTevColorChan)0, (GXTevColorChan)1, (GXTevColorChan)2, (GXTevColorChan)3);
-    GXSetIndTexMtx((GXIndTexMtxID)1, gVideoIndTexMtx, (s8)4);
+    GXSetTevKColor(GX_KCOLOR2, k2);
+    GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
+    GXSetIndTexMtx(GX_ITM_0, gVideoIndTexMtx, 4);
     f32 ys = (f32)(video->info.width >> 3) / (f32)video->rampW[0];
     f32 yt = (f32)video->info.height / (f32)video->rampW[1];
     f32 cs = (f32)(video->info.cwidth >> 3) / (f32)video->rampW2[0];
@@ -386,15 +386,15 @@ void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f3
     gVideoLumaTexMtx[1][1] = yt;
     gVideoChromaTexMtx[0][0] = cs;
     gVideoChromaTexMtx[1][1] = ct;
-    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, (u32)0x1E, (GXBool)0, (u32)0x7D);
-    GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)4, (u32)0x21, (GXBool)0, (u32)0x7D);
-    GXSetTexCoordGen2((GXTexCoordID)2, (GXTexGenType)1, (GXTexGenSrc)4, (u32)0x24, (GXBool)0, (u32)0x7D);
-    GXSetTexCoordGen2((GXTexCoordID)3, (GXTexGenType)1, (GXTexGenSrc)5, (u32)0x27, (GXBool)0, (u32)0x7D);
-    GXLoadTexMtxImm((const f32 (*)[4])(gVideoIdentityTexMtx), (u32)0x1E, (GXMtxType)1);
-    GXLoadTexMtxImm((const f32 (*)[4])(gVideoLumaTexMtx), (u32)0x21, (GXMtxType)1);
-    GXLoadTexMtxImm((const f32 (*)[4])(gVideoChromaTexMtx), (u32)0x24, (GXMtxType)1);
-    GXLoadTexMtxImm((const f32 (*)[4])(gVideoIdentityTexMtx), (u32)0x27, (GXMtxType)1);
-    GXBegin((GXPrimitive)0x80, (GXVtxFmt)0, (u16)4);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, 0x1E, GX_FALSE, 0x7D);
+    GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, 0x21, GX_FALSE, 0x7D);
+    GXSetTexCoordGen2(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX0, 0x24, GX_FALSE, 0x7D);
+    GXSetTexCoordGen2(GX_TEXCOORD3, GX_TG_MTX2x4, GX_TG_TEX1, 0x27, GX_FALSE, 0x7D);
+    GXLoadTexMtxImm(gVideoIdentityTexMtx, 0x1E, GX_MTX_2x4);
+    GXLoadTexMtxImm(gVideoLumaTexMtx, 0x21, GX_MTX_2x4);
+    GXLoadTexMtxImm(gVideoChromaTexMtx, 0x24, GX_MTX_2x4);
+    GXLoadTexMtxImm(gVideoIdentityTexMtx, 0x27, GX_MTX_2x4);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     int x1;
     int x0;
     int y0;
@@ -420,7 +420,7 @@ void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f3
     GXTexCoord2f32(0.0f, 1.0f);
 }
 
-void FlushVideoLumaPlane(Video* video) { DCStoreRange((const void*)(video->info.frames[video->info.cur].y.buf), (u32)video->frameSize); }
+void FlushVideoLumaPlane(Video* video) { DCStoreRange(video->info.frames[video->info.cur].y.buf, video->frameSize); }
 
 void ClearNextVideoBusy(Video* video) {
     int next = video->info.cur + 1;
@@ -566,7 +566,7 @@ s64 GetMicroseconds(void) {
 
 void GetCurrentDate(KDate* date) {
     KCalendar calendar;
-    OSTicksToCalendarTime((s64)(OSGetTime()), (OSCalendarTime*)&calendar);
+    OSTicksToCalendarTime(OSGetTime(), (OSCalendarTime*)&calendar);
     date->sec = calendar.sec;
     date->min = calendar.min;
     date->hour = calendar.hour;
@@ -612,7 +612,7 @@ void ResetSystem(int mode) {
     if (mode == 0) {
         if (!IsDiscErrorActive() || IsResetRequested()) {
             DebugPrint("kernel: doing restart");
-            OSRestart((u32)0);
+            OSRestart(0);
         } else {
             DebugPrint("kernel: restart during disk error (go to menu)");
             OSReturnToMenu();
