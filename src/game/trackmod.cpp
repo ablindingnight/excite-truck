@@ -13,7 +13,6 @@
 #include "game/weather.h"
 #include "game/model.h"
 #include "game/mrender.h"
-#include "game/tscale.h"
 #include "game/texture.h"
 #include "game/vecmul.h"
 
@@ -185,7 +184,7 @@ public:
     virtual void Draw(TObj* list);
     void Default(void);
 
-    f32 dir[3];  // offset 0x4
+    ValVec3 dir;  // offset 0x4
     u32 color;   // offset 0x10
 };
 
@@ -346,7 +345,7 @@ void Mat3RotY(Mat3* m, f32 a);
 void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b);
 extern "C" {
 void SetSunColor(u32 color);
-void SetSunFlareDirection(f32* dir);
+void SetSunFlareDirection(const ValVec3* dir);
 void SetShadowColor(u32 color);
 void SetSunFlareIntensity(f32 intensity);
 void AddMListObject(void* scene, TrackInst* inst);
@@ -370,7 +369,7 @@ void CalculateBillboardFrame(ValMatrix* billboard_frame) {
     billboard_frame->rot.y.x = 0.0f;
     billboard_frame->rot.y.y = 1.0f;
     billboard_frame->rot.y.z = 0.0f;
-    TScale(&billboard_frame->rot.z, &cam->rot.z, -1.0f);
+    ScaleVector(&billboard_frame->rot.z, cam->rot.z, -1.0f);
     PSVECCrossProduct(&billboard_frame->rot.y, &billboard_frame->rot.z, &billboard_frame->rot.x);
     if (PSVECDotProduct(&billboard_frame->rot.x, &billboard_frame->rot.x) > 0.0001f) {
         PSVECNormalize(&billboard_frame->rot.x, &billboard_frame->rot.x);
@@ -612,9 +611,9 @@ SunTMH::~SunTMH(void) { SetRenderLightColor(-1); }
 void SunTMH::Init(TObj* track_obj) {
     u8* d = GetTObjData(track_obj);
     color = *(u32*)d;
-    dir[0] = ((f32*)d)[1];
-    dir[1] = ((f32*)d)[2];
-    dir[2] = ((f32*)d)[3];
+    dir.x = ((f32*)d)[1];
+    dir.y = ((f32*)d)[2];
+    dir.z = ((f32*)d)[3];
 }
 
 inline void SunTMH::Apply(void) {
@@ -624,13 +623,13 @@ inline void SunTMH::Apply(void) {
     Default();
     if (GetWeatherDef()->precip == 1) {
         color = 0x75889B;
-        dir[0] = 0.0f;
-        dir[1] = 100.0f;
-        dir[2] = 30.0f;
+        dir.x = 0.0f;
+        dir.y = 100.0f;
+        dir.z = 30.0f;
     }
     SetRenderLightColor(color);
     SetSunColor(color);
-    ScaleVec(&d, dir, -1.0f);
+    ScaleVector(&d, dir, -1.0f);
     PSVECNormalize(&d, &d);
     h = sqrt(Sq(d.x) + Sq(d.z));
     f32 yy = d.y;
@@ -652,14 +651,14 @@ inline void SunTMH::Apply(void) {
 inline void SunTMH::Default(void) {
     if (color == 0) {
         color = 0xFDFEE7;
-        dir[0] = 0.0f;
-        dir[1] = 250.0f;
-        dir[2] = -150.0f;
+        dir.x = 0.0f;
+        dir.y = 250.0f;
+        dir.z = -150.0f;
         DebugPrint("trackmod: track has no sun, making one up.");
     }
 }
 
-inline void SunTMH::Draw(TObj* list) { SetSunFlareDirection(dir); }
+inline void SunTMH::Draw(TObj* list) { SetSunFlareDirection(&dir); }
 
 inline AmbientColorTMH::~AmbientColorTMH(void) {}
 

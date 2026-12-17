@@ -33,18 +33,16 @@
 #include "game/shapes.h"
 #include "game/carbody.h"
 #include "game/mathutil.h"
+#include <revolution/MTX/vec.h>
 #include "game/units.h"
-#include "game/tscale.h"
-#include "game/tadds.h"
 #include "game/phobnode.h"
 #include <math.h>
+#include "game/vec3_inl.h"
 
 extern "C" {
 
 void AddAssocEntry(void* l, int car, int a);  // register listener
 void RemoveAssocValue(void* l);                  // unregister listener
-f32 PSVECDotProduct(const RVec3* a, const RVec3* b);
-void PSVECNormalize(const RVec3* src, RVec3* dst);
 }
 
 extern "C" inline void SetRMtxIdentity(ValMatrix* m) {
@@ -152,9 +150,9 @@ public:
             vel.Set(0.0f, -2.0f * 9.81f, 0.0f);
         } else if (DbgFlag(0x10)) {
             RVec3 d;
-            TScale(&d, &m.rot.z, 0.707f);
-            TAddSTo(&d, &m.rot.y, 0.707f * 0.7f);
-            TScale(&vel, &d, (128.0f / 3.6f) * speed_scale);
+            ScaleVector(&d, m.rot.z, 0.707f);
+            AddScaledVec3(&d, d, m.rot.y, 0.707f * 0.7f);
+            ScaleVector(&vel, d, (128.0f / 3.6f) * speed_scale);
             vel += *v;
         } else {
             f32 s = 40.0f * speed_scale;
@@ -183,7 +181,7 @@ public:
         if (GetPhysicsRaceOpts()->type & 0x10000) {
             RigidBody* car_body = (RigidBody*)GetRaceCarRec(car);
             RVec3 p;
-            TAddS(&p, &car_body->mtx.pos, &car_body->vel, 2.0f);
+            AddScaledVec3(&p, car_body->mtx.pos, car_body->vel, 2.0f);
             f32 spread = 10.0f;
             p += RVec3(GetRandomFloatInRange(4, -spread, spread), 0.0f, GetRandomFloatInRange(4, -spread, spread));
             xz[0] = p.x;

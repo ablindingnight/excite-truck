@@ -15,15 +15,15 @@
 #include "game/moduletag.h"
 #include "macros.h"
 #include <revolution/MTX.h>
-#include "game/tscale.h"
 #include "game/trkefx.h"
 #include "game/maxf.h"
+#include "game/vec3_inl.h"
 
 struct SkidPt {
     SkidPt(void);
-    Vec pos;    // offset 0x0
-    Vec d1;     // offset 0xC
-    Vec d2;     // offset 0x18
+    ValVec3 pos;    // offset 0x0
+    ValVec3 d1;     // offset 0xC
+    ValVec3 d2;     // offset 0x18
     u16 alpha;  // offset 0x24
     u8 on;      // offset 0x26
 };
@@ -270,16 +270,16 @@ void DrawSkidType(int i) {
 
 
 static inline void FillPoint(SkidPt* point, const EfxCar* car, const EfxWheel* wheel, const SkidType* skid_type) {
-    Vec side;
+    ValVec3 side;
     point->pos.x = wheel->world.x;
     point->pos.y = wheel->world.y;
     point->pos.z = wheel->world.z;
-    TScale(&point->d1, &car->vel, 0.1f);
+    ScaleVector(&point->d1, car->vel, 0.1f);
     PSVECCrossProduct(&car->dir, &wheel->normal, &side);
     if (!(wheel->flags & 8)) {
-        TScale(&point->d2, &side, 0.225f);
+        ScaleVector(&point->d2, side, 0.225f);
     } else {
-        TScale(&point->d2, &side, 0.025f);
+        ScaleVector(&point->d2, side, 0.025f);
     }
     f32 th = skid_type->thresh;
     f32 slip = wheel->compression;

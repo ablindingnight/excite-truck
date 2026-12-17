@@ -14,7 +14,6 @@
 #include "game/phystask.h"
 #include "game/random.h"
 #include "game/log.h"
-#include "game/tscale.h"
 #include "game/mathutil.h"
 #include "game/units.h"
 #include "game/carlayout.h"
@@ -31,7 +30,6 @@
 #include "game/math_types.h"
 #include "game/carbody.h"
 #include "game/plainvec.h"
-#include "game/tadds.h"
 #include "macros.h"
 
 
@@ -221,7 +219,7 @@ void UpdateHingedParts(CarBody* car) {
         if (joint_state->on && joint_state->state == 2) {
             ValMatrix f = *joint_state->on;
             Vec3 ang;
-            TScale(&ang, &part_desc->axis, joint_state->angle);
+            ScaleVec(&ang, &part_desc->axis, joint_state->angle);
             TurnEuler(&f.rot, ang);
             ValVec3 hinge;
             ToWorld(&hinge, &part_desc->pivot, &f);
@@ -236,9 +234,9 @@ void UpdateHingedParts(CarBody* car) {
             ValVec3 arm;
             SubtractVec3(&arm, h, at);
             point_accel.y += 0.5f * 9.81f;
-            TScale(&point_accel, &point_accel, 0.4f);
+            ScaleVector(&point_accel, point_accel, 0.4f);
             if (RandomInt(4, 4) < 3) {
-                TAddS(&point_accel, &point_accel, &point_velocity, 0.3f);
+                AddScaledVec3(&point_accel, point_accel, point_velocity, 0.3f);
             }
             ValVec3 torque;
             PSVECCrossProduct(&arm, &point_accel, &torque);
@@ -272,7 +270,7 @@ void UpdateHingedParts(CarBody* car) {
             m.pos.y += hub->y;
             m.pos.z += hub->z;
             ValVec3 e;
-            TScale(&e, &part_desc->axis, joint_state->angle);
+            ScaleVec(&e, &part_desc->axis, joint_state->angle);
             ValVec3 er;
             MulVecM(&er, &e, &joint_state->on->rot);
             m.rot.SetEuler(er.y, er.x, er.z);
@@ -296,7 +294,7 @@ void UpdateHingedParts(CarBody* car) {
             m.pos.y += hub->y;
             m.pos.z += hub->z;
             ValVec3 e;
-            TScale(&e, &part_desc->axis, joint_state->angle);
+            ScaleVec(&e, &part_desc->axis, joint_state->angle);
             ValVec3 er;
             MulVecM(&er, &e, &joint_state->on->rot);
             m.rot.SetEuler(er.y, er.x, er.z);
@@ -734,7 +732,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
     for (int i = 1; i < car->nPoints; i++) {
         DentNode* d = (DentNode*)(((u8*&)car->layout) + 4) + i;
         if (!d->fixed) {
-            TAddS(&cand, &d->pos, &car->goal[i], 1.8f);
+            AddScaledVec3(&cand, d->pos, car->goal[i], 1.8f);
             f32 dd = PSVECSquareDistance(&cand, (const Vec*)da.v);
             if (dd < 2.25f && dd < bestD) {
                 best = d;
@@ -1011,7 +1009,7 @@ void DetachWheelFromCar(CarBody* car, int wheel_index) {
     x->wheel_radii = MVec4(c.x, c.y, c.z, c.w);
     frame.rot = car->mtx.rot;
     frame.pos = *(RVec3*)w->contact;
-    TAddS(&frame.pos, &frame.pos, &frame.rot.y, 0.3f);
+    AddScaledVec3(&frame.pos, frame.pos, frame.rot.y, 0.3f);
     RVec3 vel;
     car->VelAt(&vel, &frame.pos);
     f32 s = w->load;

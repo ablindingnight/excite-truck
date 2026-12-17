@@ -108,10 +108,10 @@ static inline void SubVec(Vec* out, const Vec* a, const Vec* b) {
     out->z = a->z - b->z;
 }
 
-static inline void ScaleVec(Vec* o, const f32* v, f32 k) {
-    o->x = v[0] * k;
-    o->y = v[1] * k;
-    o->z = v[2] * k;
+static inline void ScaleVec(Vec* o, const Vec* v, f32 k) {
+    o->x = v->x * k;
+    o->y = v->y * k;
+    o->z = v->z * k;
 }
 
 // Row vector times a flat, row-major 3x3 rotation. The vector may be rotated in place.

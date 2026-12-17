@@ -25,14 +25,12 @@ struct CarSetup;
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/strfunc.h"
-#include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
 #include "game/red.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
 #include "game/rvec.h"
-#include "game/tadds.h"
 #include "game/wheelsetup.h"
 #include "game/mtx33.h"
 #include "game/menustate.h"
@@ -59,6 +57,7 @@ static f32 FarClip(void) { return 2250.0f; }
 #include "game/vecmul.h"
 #include "game/ease.h"
 #include "game/mat3_inl.h"
+#include "game/vec3_inl.h"
 
 extern "C" {
 void* LoadCarMesh(const char* name);
@@ -91,7 +90,7 @@ static inline int IsLeft(int i) {
 
 class CarUIModel {
 public:
-    const Vec& WheelPosition(int index) const;
+    const ValVec3& WheelPosition(int index) const;
     CarUIModel(void);
     ~CarUIModel(void);
     void Reset(void);
@@ -122,8 +121,8 @@ public:
     ValVec3 bones[80]; // offset 0x3C
     s32* boneset;      // offset 0x3FC
     char name[0x20];   // offset 0x400
-    Vec offset;        // offset 0x420
-    Vec wheelPos[4];   // offset 0x42C
+    ValVec3 offset;        // offset 0x420
+    ValVec3 wheelPos[4];   // offset 0x42C
     CarSetup setup;    // offset 0x45C
     f32 rideHeight;    // offset 0x594
     ValMatrix frame;       // offset 0x598
@@ -135,9 +134,9 @@ extern "C" {
 
 void SetCarUiLight(void) {
     ValVec3 d;
-    Vec v;
+    ValVec3 v;
     SetVec(&v, 0.0f, 250.0f, -150.0f);
-    TScale(&d, &v, -1.0f);
+    ScaleVector(&d, v, -1.0f);
     PSVECNormalize(&d, &d);
     SetRenderLightDirection(&d);
 }
@@ -205,7 +204,7 @@ void CarUIModel::Load(const char* carName) {
     for (i = 0; i < 4; i++) {
         int left = IsLeft(i);
         int front = IsFront(i);
-        Vec p;
+        ValVec3 p;
         p.x = 0.5f * (left ? -1.0f : 1.0f) * (front ? ftrack : rtrack);
         p.y = setup.wheels[i].radius - setup.wheels[i].rideHeight;
         p.z = wheelbase * (0.5f * (front ? 1.0f : -1.0f));
@@ -299,8 +298,8 @@ void CarUIModel::SetPose(const ValMatrix* f, const f32* wheel_y, const f32* stee
     ValMatrix w;
     ValVec3 flip_rotation;
     ValVec3 steer_rotation;
-    Vec world_offset;
-    Vec t;
+    ValVec3 world_offset;
+    ValVec3 t;
     frame = *f;
     MulVecM(&world_offset, &offset, &frame.rot);
     frame.pos.x = frame.pos.x + world_offset.x;
@@ -333,7 +332,7 @@ void CarUIModel::SetPose(const ValMatrix* f, const f32* wheel_y, const f32* stee
 }
 
 void CarUIModel::Draw(void) {
-    Vec tmp[80];
+    ValVec3 tmp[80];
     memset(tmp, 0, sizeof(tmp));
     f32 t = LerpRange(0.0f, 0.25f, 0.0f, 1.0f, GetElapsedSeconds() - start);
     s32 frameNo = LerpPackedColor(animSet, anim, Ease(t));
@@ -367,11 +366,11 @@ void CarUIModel::DrawEfx(void) {
     const ValMatrix* f = &frame;
     if (efx != -1) {
         const ValMatrix* cam = GetCameraMatrix();
-        Vec p = cam->rot.x;
-        Vec* positive_facing = &bones[facingPos];
+        ValVec3 p = cam->rot.x;
+        ValVec3* positive_facing = &bones[facingPos];
         *positive_facing = p;
-        Vec* negative_facing = &bones[facingNeg];
-        TScale(negative_facing, &p, -1.0f);
+        ValVec3* negative_facing = &bones[facingNeg];
+        ScaleVector(negative_facing, p, -1.0f);
         s32* bone_set = boneset;
         if (bone_set) {
             for (int i = 0; i < sizeof(wheelY) / sizeof(wheelY[0]); i++) {
@@ -524,7 +523,7 @@ Vec GetFramePosition(s32 model, const char* name) {
 
 }
 // Retail retains this diagnostic. The accessor name and invalid-index fallback are unverified.
-inline const Vec& CarUIModel::WheelPosition(int index) const {
+inline const ValVec3& CarUIModel::WheelPosition(int index) const {
     if ((u32)index >= sizeof(wheelPos) / sizeof(wheelPos[0])) {
         DebugPrint("%d is not a valid wheel index", index);
         return wheelPos[0];
@@ -562,12 +561,12 @@ void InitializeCarSlotView(MinWorldSlot* slot_view, s32 model, CarUIModel* ui_mo
         PSVECNormalize(&slot_view->frame.rot.x, &slot_view->frame.rot.x);
         PSVECNormalize(&slot_view->frame.rot.y, &slot_view->frame.rot.y);
         PSVECNormalize(&slot_view->frame.rot.z, &slot_view->frame.rot.z);
-        TAddS(&gCarUICameraTarget, &mid, &slot_view->frame.rot.z, -1.5566f);
-        TAddS(&gCarUICameraTarget, &gCarUICameraTarget, &slot_view->frame.rot.y, 1.2283f);
+        AddScaledVec3(&gCarUICameraTarget, mid, slot_view->frame.rot.z, -1.5566f);
+        AddScaledVec3(&gCarUICameraTarget, gCarUICameraTarget, slot_view->frame.rot.y, 1.2283f);
         if (ui_model->loaded) {
             f32 rad = GetTireRadius(ui_model->fwheels);
             f32 back;
-            const Vec& wheel = ui_model->WheelPosition(1);
+            const ValVec3& wheel = ui_model->WheelPosition(1);
             f32 h = -slot_view->wheelY[1];
             back = -(In(6.0f) + wheel.z);
             slot_view->frame.pos.x = mid.x + slot_view->frame.rot.z.x * back;
@@ -654,12 +653,12 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
             rx.SetRotX(pitch);
             cam.rot.SetRotY(yaw);
             Mat3Mul(&cam.rot, &rx, &cam.rot);
-            TAddS(&cam.pos, &gCarUICameraTarget, &cam.rot.z, -d);
+            AddScaledVec3(&cam.pos, gCarUICameraTarget, cam.rot.z, -d);
             // PROVISIONAL: original camera-axis translation grouping is unproven.
-            TAddS(&cam.pos, &cam.pos, &cam.rot.x, -offX);
+            AddScaledVec3(&cam.pos, cam.pos, cam.rot.x, -offX);
             f32 clearance;
             f32 ny = -offY;
-            TAddS(&cam.pos, &cam.pos, &cam.rot.y, ny);
+            AddScaledVec3(&cam.pos, cam.pos, cam.rot.y, ny);
             clearance = 2.0f * aspect;
             if (!gCarUITrackScene) {
                 break;
@@ -930,7 +929,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
             SetMenuParticleTimeStep(gCarUITotalTime);
             for (int i = 0; i < gCarUIViewCount; i++) {
                 if (gCarUIScreens[i]->shine) {
-                    Vec off;
+                    ValVec3 off;
                     off.x = 0.0f;
                     off.y = 0.0f;
                     off.z = 0.0f;
@@ -940,7 +939,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
                             GetMinWorldSlot(i, &p);
                         } else {
                             InitializeCarSlotView(&p, bg, model);
-                            TScale(&p.vel, &p.frame.rot.z, -Mph(30.0f));
+                            ScaleVector(&p.vel, p.frame.rot.z, -Mph(30.0f));
                         }
                         off = p.vel;
                     }
@@ -1007,7 +1006,7 @@ void CarUIScreen::DrawLights(void) {
     LightDirs dirs = {{{0.7f, -0.7f, 0.0f}, {0.0f, -0.7f, 0.7f}, {-0.7f, -0.7f, 0.0f}}};
     ValMatrix f;
     ValVec3 l;
-    Vec up;
+    ValVec3 up;
     ValVec3 z;
     ValVec3 y;
     ValVec3 x;
@@ -1046,7 +1045,7 @@ void CarUIScreen::DrawLights(void) {
 }
 
 struct FloorVtx {
-    Vec pos;    // offset 0x0
+    ValVec3 pos;    // offset 0x0
     u32 color;  // offset 0xC
     f32 s;      // offset 0x10
     f32 t;      // offset 0x14

@@ -30,12 +30,11 @@
 #include "game/scolor.h"
 #include "game/mathutil.h"
 #include "game/vecmul.h"
-#include "game/tscale.h"
 #include "game/rvec.h"
-#include "game/tadds.h"
 #include "game/round.h"
 #include "game/nearzero.h"
 #include "game/eventtype.h"
+#include "game/vec3_inl.h"
 
 extern "C" {
 
@@ -59,7 +58,7 @@ static inline void EmitCopySpin(PartSys* emitter, ValVec3 position, ValVec3 velo
 // One car's stunt effects.
 struct StuntPart {
     StuntPart(void);
-    Vec pts[16];      // offset 0x0
+    ValVec3 pts[16];      // offset 0x0
     f32 phase;        // offset 0xC0
     u8 trig;          // offset 0xC4
     f32 grow;         // offset 0xC8
@@ -234,16 +233,14 @@ void ClearStuntSparks(StuntPart* stunt_part) {
 }
 
 // Projects v onto the plane of a and b.
-void ProjectVectorOntoPlane(Vec* out, const Vec* v, const Vec* a, const Vec* b) {
+void ProjectVectorOntoPlane(ValVec3* out, const ValVec3* v, const ValVec3* a, const ValVec3* b) {
     f32 da = PSVECDotProduct(v, a);
     f32 db = PSVECDotProduct(v, b);
-    Vec ta;
-    Vec tb;
-    TScale(&ta, a, da);
-    TScale(&tb, b, db);
-    out->x = ta.x + tb.x;
-    out->y = ta.y + tb.y;
-    out->z = ta.z + tb.z;
+    ValVec3 ta;
+    ValVec3 tb;
+    ScaleVector(&ta, *a, da);
+    ScaleVector(&tb, *b, db);
+    AddVec3(out, ta, tb);
 }
 
 void MeasureStuntPart(int idx) {
@@ -288,9 +285,9 @@ void UpdateStuntTrail(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
     if (stunt_part->alpha >= 0.01f) {
         Vec w[2];
         Vec s[2];
-        Vec n;
-        Vec c;
-        Vec sum;
+        ValVec3 n;
+        ValVec3 c;
+        ValVec3 sum;
         SetVec(&w[0], car->wheels[1].pos.x, 0.0f, car->wheels[1].pos.z);
         SetVec(&w[1], car->wheels[3].pos.x, 0.0f, car->wheels[3].pos.z);
         MulVecM(&w[0], &w[0], &car->m.rot);
@@ -308,7 +305,7 @@ void UpdateStuntTrail(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
                 if (d > best) {
                     best = d;
                     s[0] = w[j];
-                    TScale(&s[1], &w[j], -1.0f);
+                    ScaleVec(&s[1], &w[j], -1.0f);
                 }
             }
             stunt_part->pts[0].x = s[0].x + car->m.pos.x;
@@ -319,27 +316,27 @@ void UpdateStuntTrail(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
             stunt_part->pts[1].z = s[1].z + car->m.pos.z;
             const f32 stepTime = (f32)AbsD(dt);
             for (int i = 1; i < 8; i++) {
-                Vec a = car->dir;
+                ValVec3 a = car->dir;
                 f32 t = i / 8.0f;
-                Vec b = n;
+                ValVec3 b = n;
                 f32 m = -PSVECMag(&car->vel);
                 f32 unitWeight = 1.0f;
                 f32 k = m * gStuntTrailStepScale;
                 f32 spinScale = t * k * unitWeight;
                 f32 normalScale = (1.0f - t) * k * unitWeight;
-                TScale(&a, &a, spinScale);
-                TScale(&b, &b, normalScale);
+                ScaleVector(&a, a, spinScale);
+                ScaleVector(&b, b, normalScale);
                 sum.x = b.x + a.x;
                 sum.y = b.y + a.y;
                 sum.z = b.z + a.z;
-                TAddS(&stunt_part->pts[i * 2], &stunt_part->pts[i * 2 - 2], &sum, 0.125f);
-                TAddS(&stunt_part->pts[i * 2 + 1], &stunt_part->pts[i * 2 - 1], &sum, 0.125f);
+                AddScaledVec3(&stunt_part->pts[i * 2], stunt_part->pts[i * 2 - 2], sum, 0.125f);
+                AddScaledVec3(&stunt_part->pts[i * 2 + 1], stunt_part->pts[i * 2 - 1], sum, 0.125f);
                 if (!(stepTime <= __float_epsilon[0]) && EfxRandomFloat(0.0f, 1.0f) < stunt_part->alpha * stunt_part->facing &&
                     EfxRandomFloat(0.0f, 1.0f) > t) {
                     f32 r = EfxRandomFloat(0.25f, 0.75f);
                     ValVec3 q;
                     SetVec(&q, Lerp(stunt_part->pts[i * 2].x, stunt_part->pts[i * 2 + 1].x, r), Lerp(stunt_part->pts[i * 2].y, stunt_part->pts[i * 2 + 1].y, r), Lerp(stunt_part->pts[i * 2].z, stunt_part->pts[i * 2 + 1].z, r));
-                    TAddS(&q, &q, &car->m.rot.y, -1.0f);
+                    AddScaledVec3(&q, q, car->m.rot.y, -1.0f);
                     EmitCopy(gStuntEmittersPtr->e1, q, car->vel);
                 }
             }
@@ -354,8 +351,8 @@ static inline RVec3 MtxEllipsePoint(const ValMatrix* m, f32 ang, f32 rx, f32 rz)
     ValVec3 x = m->rot.x;
     ValVec3 z = m->rot.z;
     RVec3 pos = m->pos;
-    TAddS(&pos, &pos, &x, rx * (f32)cos(ang));
-    TAddS(&pos, &pos, &z, rz * (f32)sin(ang));
+    AddScaledVec3(&pos, pos, x, rx * (f32)cos(ang));
+    AddScaledVec3(&pos, pos, z, rz * (f32)sin(ang));
     return pos;
 }
 
@@ -375,7 +372,7 @@ void UpdateStuntReentry(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
     if (EfxRandomFloat(0.0f, 1.0f) < stunt_part->reentryAmt) {
         f32 ang = EfxRandomFloat(-3.1415927f, 3.1415927f);
         RVec3 pos = MtxEllipsePoint(&car->m, ang, hx, hz);
-        TAddS(&pos, &pos, &car->m.rot.y, EfxRandomFloat(0.0f, 2.0f * hy));
+        AddScaledVec3(&pos, pos, car->m.rot.y, EfxRandomFloat(0.0f, 2.0f * hy));
         ValVec3 vel = car->vel;
         if (car->turbo_time_left >= 1.5f - __float_epsilon[0]) {
             EmitCopySpin(gStuntEmittersPtr->e0, pos, vel, 1.0f);
@@ -405,7 +402,7 @@ void DrawStuntTrail(void* cam, StuntPart* stunt_part, const EfxCar* car) {
         BeginStripDraw(16);
         f32 phase = stunt_part->phase;
         for (int i = 0; i < 16; i++) {
-            Vec v;
+            ValVec3 v;
             v.x = stunt_part->pts[i].x;
             v.y = stunt_part->pts[i].y;
             v.z = stunt_part->pts[i].z;
@@ -441,7 +438,7 @@ void DrawStuntSparks(void* cam, const StuntPart* stunt_part, const EfxCar* car) 
                 }
                 f32 cx = stunt_part->sizeZ * (f32)cos(ang) / 2.0f;
                 f32 sz = stunt_part->sizeZ * (f32)sin(ang) / 2.0f;
-                Vec v[2];
+                ValVec3 v[2];
                 for (int i = 0; i < 2; i++) {
                     v[i].x = m.pos.x + m.rot.x.x * cx;
                     v[i].y = m.pos.y + m.rot.x.y * cx;
@@ -450,7 +447,7 @@ void DrawStuntSparks(void* cam, const StuntPart* stunt_part, const EfxCar* car) 
                     v[i].y = v[i].y + m.rot.z.y * sz;
                     v[i].z = v[i].z + m.rot.z.z * sz;
                     f32 h = i ? stunt_part->sizeY / 2.0f - 0.4f : 0.4f + stunt_part->sizeY / 2.0f;
-                    TAddS(&v[i], &v[i], &m.rot.y, h);
+                    AddScaledVec3(&v[i], v[i], m.rot.y, h);
                     u32 color = Round(255.0f * stunt_part->sparkAmt) << 24 | 0xFFFFFF;
                     AddStripDrawVertex(v[i].x, v[i].y, v[i].z, i ? 1.0f : 0.0f, 1.0f - fj / 4.0f, color, 1);
                 }
@@ -617,7 +614,7 @@ void FreeUIStuntEmitters(void) {
 void EmitUIStuntSpin(const ValMatrix* frame, const ValVec3* vel, f32 radius_x, f32 radius_z, f32 half_height) {
     f32 ang = EfxRandomFloat(-3.1415927f, 3.1415927f);
     RVec3 pos = MtxEllipsePoint(frame, ang, radius_x, radius_z);
-    TAddS(&pos, &pos, &frame->rot.y, EfxRandomFloat(0.0f, 2.0f * half_height));
+    AddScaledVec3(&pos, pos, frame->rot.y, EfxRandomFloat(0.0f, 2.0f * half_height));
     EmitCopySpin(gStuntEmittersPtr->e0, pos, *vel, 1.0f);
 }
 

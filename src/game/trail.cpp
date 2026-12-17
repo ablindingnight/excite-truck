@@ -35,7 +35,7 @@ struct PartSys;
 
 
 #include "game/mtx33.h"
-#include "game/tscale.h"
+#include "game/vec3_inl.h"
 
 
 // Ground-mark particle system description.
@@ -841,8 +841,8 @@ void GrassTrail::Emit(const EfxEntry* racer, int wheel) {
         ValVec3 p = wh->world;
         RVec3 v;
         f32 k;
-        ScaleVec(&v, &body->m.rot.y.x, 5.5f);
-        TAddSTo(&v, &body->vel, 0.8f);
+        ScaleVector(&v, body->m.rot.y, 5.5f);
+        AddScaledVec3(&v, v, body->vel, 0.8f);
         k = 0.1f * body->speed;
         v.x = v.x + GetRandomFloatInRange(0, -k, k);
         v.z = v.z + GetRandomFloatInRange(0, -k, k);
@@ -889,7 +889,7 @@ void SandTrail::Emit(const EfxEntry* racer, int wheel) {
         f32 side = wh->pos.x > 0.0f ? 1.0f : -1.0f;
         RVec3 v;
         f32 k;
-        ScaleVec(&v, &racer->car->vel.x, 0.8f);
+        ScaleVector(&v, racer->car->vel, 0.8f);
         k = 0.05f * (side * racer->car->speed);
         v.x = v.x + racer->car->m.rot.x.x * k;
         v.y = v.y + racer->car->m.rot.x.y * k;

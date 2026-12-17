@@ -35,8 +35,6 @@ public:
 };
 
 #include "game/fxseq.h"
-#include "game/tadds.h"
-#include "game/tscale.h"
 #include "game/vecmul.h"
 #include "game/trkefx.h"
 
@@ -50,11 +48,12 @@ Chunks* CreateDefaultChunkSystem(int type, const char* base, int inst, const cha
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 #include "game/mat3_inl.h"
+#include "game/vec3_inl.h"
 
 struct Spark {
     Spark(void);
-    Vec pos;  // offset 0x0
-    Vec vel;  // offset 0xC
+    ValVec3 pos;  // offset 0x0
+    ValVec3 vel;  // offset 0xC
     f32 t;    // offset 0x18
 };
 
@@ -70,10 +69,10 @@ struct ExplosionSet {
 };
 
 struct ImpactEv {
-    Vec vel;      // offset 0x0
-    Vec pos;      // offset 0xC
-    Vec v18;      // offset 0x18
-    Vec normal;   // offset 0x24
+    ValVec3 vel;      // offset 0x0
+    ValVec3 pos;      // offset 0xC
+    ValVec3 v18;      // offset 0x18
+    ValVec3 normal;   // offset 0x24
     s32 car;      // offset 0x30
     s32 terrain;  // offset 0x34
 };
@@ -107,9 +106,9 @@ public:
 
 struct Shard {
     Shard(void);
-    Vec pos;   // offset 0x0
-    Vec vel;   // offset 0xC
-    Vec axis;  // offset 0x18
+    ValVec3 pos;   // offset 0x0
+    ValVec3 vel;   // offset 0xC
+    ValVec3 axis;  // offset 0x18
     f32 t;     // offset 0x24
 };
 
@@ -319,26 +318,26 @@ void EmitTerrainChunks(const EfxEntry* car_entry, int n) {
             }
             int r = EfxRandomMod(100);
             if (w->compression > tc->thresh && r < tc->skid) {
-                Vec p = w->world;
-                Vec d;
-                Vec v;
-                TScale(&d, &car->m.rot.y, EfxRandomFloat(0.2f, 1.0f));
-                TAddS(&d, &d, &car->m.rot.z, EfxRandomFloat(-0.2f, -1.0f));
+                ValVec3 p = w->world;
+                ValVec3 d;
+                ValVec3 v;
+                ScaleVector(&d, car->m.rot.y, EfxRandomFloat(0.2f, 1.0f));
+                AddScaledVec3(&d, d, car->m.rot.z, EfxRandomFloat(-0.2f, -1.0f));
                 PSVECNormalize(&d, &d);
-                TScale(&d, &d, w->tire_radius);
+                ScaleVector(&d, d, w->tire_radius);
                 p.x = p.x + d.x;
                 p.y = p.y + d.y;
                 p.z = p.z + d.z;
-                TScale(&v, &car->vel, 0.87f);
+                ScaleVector(&v, car->vel, 0.87f);
                 v.y += 3.0f;
-                TAddS(&v, &v, &car->m.rot.x, w->pos.x > 0.0f ? 1.0f : -1.0f);
+                AddScaledVec3(&v, v, car->m.rot.x, w->pos.x > 0.0f ? 1.0f : -1.0f);
                 f32 s = (1.0f / 30.0f) * w->angular_speed;
                 v.x = v.x + EfxRandomFloat(-s, s);
                 v.z = v.z + EfxRandomFloat(-s, s);
                 tc->sys->Spawn(&p, &v, car->hint, i);
             } else if (w->angular_speed > 25.0f && r < tc->rnd) {
-                Vec p;
-                Vec v;
+                ValVec3 p;
+                ValVec3 v;
                 p.x = w->pos.x;
                 p.y = w->pos.y;
                 p.z = w->pos.z - 0.2f;
@@ -346,11 +345,11 @@ void EmitTerrainChunks(const EfxEntry* car_entry, int n) {
                 p.x = p.x + car->m.pos.x;
                 p.y = p.y + car->m.pos.y;
                 p.z = p.z + car->m.pos.z;
-                TScale(&v, &car->m.rot.z, -1.0f);
-                TAddS(&v, &v, &car->m.rot.y, EfxRandomFloat(0.5f, 1.0f));
-                TScale(&v, &v, w->angular_speed * EfxRandomFloat(0.1f, 0.175f));
-                TAddS(&v, &v, &car->vel, 0.65f);
-                TAddS(&v, &v, &car->m.rot.x, w->pos.x > 0.0f ? 1.0f : -1.0f);
+                ScaleVector(&v, car->m.rot.z, -1.0f);
+                AddScaledVec3(&v, v, car->m.rot.y, EfxRandomFloat(0.5f, 1.0f));
+                ScaleVector(&v, v, w->angular_speed * EfxRandomFloat(0.1f, 0.175f));
+                AddScaledVec3(&v, v, car->vel, 0.65f);
+                AddScaledVec3(&v, v, car->m.rot.x, w->pos.x > 0.0f ? 1.0f : -1.0f);
                 f32 s = (1.0f / 30.0f) * w->angular_speed;
                 v.x = v.x + EfxRandomFloat(-s, s);
                 v.z = v.z + EfxRandomFloat(-s, s);
@@ -414,20 +413,20 @@ int ProcessImpactEffects(const void* evp) {
             cap = 100.0f;
         }
         for (int i = 0; i < n; i++) {
-            Vec d;
-            TScale(&d, &ev->vel, EfxRandomFloat(-0.25f, 1.0f));
+            ValVec3 d;
+            ScaleVector(&d, ev->vel, EfxRandomFloat(-0.25f, 1.0f));
             d.x = d.x + EfxRandomFloat(-spread, spread);
             d.y = d.y + (lift + EfxRandomFloat(-2.5f, 2.5f));
             d.z = d.z + EfxRandomFloat(-spread, spread);
             f32 dot = PSVECDotProduct(&ev->normal, &d);
             f32 s = -dot + EfxRandomFloat(-1.5f, 3.0f);
             s = Clamp(s, 0.0f, cap);
-            TAddS(&d, &d, &ev->normal, s);
+            AddScaledVec3(&d, d, ev->normal, s);
             gDebrisChunks->Spawn(&ev->pos, &d, hint, ev->car);
         }
         int m = 1.5f * n;
         k = MinF(k, 8.0f);
-        Vec v;
+        ValVec3 v;
         v.x = ev->vel.x / 4.0f;
         v.y = ev->vel.y / 4.0f;
         v.z = ev->vel.z / 4.0f;
@@ -441,14 +440,14 @@ int ProcessImpactEffects(const void* evp) {
         chunkCount = n / 3;
         f32 spread = MinF(0.0003f * mag, 6.0f);
         for (int i = 0; i < chunkCount; i++) {
-            Vec d;
-            TScale(&d, &ev->vel, EfxRandomFloat(-0.25f, 1.0f));
+            ValVec3 d;
+            ScaleVector(&d, ev->vel, EfxRandomFloat(-0.25f, 1.0f));
             d.x = d.x + EfxRandomFloat(-spread, spread);
             d.y = d.y + EfxRandomFloat(-2.5f, 2.5f);
             d.z = d.z + EfxRandomFloat(-spread, spread);
             f32 s = -PSVECDotProduct(&ev->normal, &d);
             s = MaxF(0.0f, s);
-            TAddS(&d, &d, &ev->normal, s);
+            AddScaledVec3(&d, d, ev->normal, s);
             sys->Spawn(&ev->pos, &d, hint, ev->car);
         }
     }
@@ -457,9 +456,9 @@ int ProcessImpactEffects(const void* evp) {
 
 int HandleSparkEvent(const void* evp) {
     const SparkEv* ev = (const SparkEv*)evp;
-    Vec v;
-    Vec p;
-    TScale(&v, &ev->vel, 0.5f);
+    ValVec3 v;
+    ValVec3 p;
+    ScaleVector(&v, ev->vel, 0.5f);
     f32 s = 0.05f * PSVECMag(&ev->vel);
     for (int i = 0; i < 2; i++) {
         SetVec(&p, ev->pos.x + EfxRandomFloat(-0.15f, 0.15f), ev->pos.y + EfxRandomFloat(-0.15f, 0.15f),
@@ -472,7 +471,7 @@ int HandleSparkEvent(const void* evp) {
 
 int HandleExplosionEvent(const void* evp) {
     const SparkEv* ev = (const SparkEv*)evp;
-    Vec v;
+    ValVec3 v;
     SetVec(&v, 0.0f, 0.0f, 0.0f);
     fn_80288A70(ev, &v, ev->pos.x);
     // NOTE (form unproven, verdict: legitimate source): single-use local; it sets the load order. The real form is unknown.
@@ -483,8 +482,8 @@ int HandleExplosionEvent(const void* evp) {
 
 int HandleGlassShardEvent(const void* evp) {
     const SparkEv* ev = (const SparkEv*)evp;
-    Vec v;
-    TScale(&v, &ev->pos, 0.05f);
+    ValVec3 v;
+    ScaleVector(&v, ev->pos, 0.05f);
     gGlassShards->Emit(EfxRandomInt(0x18, 0x30), &ev->vel, &v, 6.0f);
     return 0x1C;
 }
@@ -570,7 +569,7 @@ void SparkSys::Step(void) {
     for (int i = 0; i < count; i++) {
         Spark* s = &pts[i];
         if (s->t > age) {
-            Vec v;
+            ValVec3 v;
             v.x = s->vel.x * drag;
             v.y = s->vel.y * drag;
             v.z = s->vel.z * drag;
@@ -596,17 +595,17 @@ void SparkSys::DrawAll(const ValMatrix* cam, const ValMatrix* prev) {
     Mat3Mul(&m, &cam->rot, &m.Transpose());
     for (int i = 0; i < count; i++) {
         Spark* s = &pts[i];
-        Vec p;
-        Vec d;
+        ValVec3 p;
+        ValVec3 d;
         f32 a = invLife * (now - s->t);
         // opaque white with the given alpha; the shared ARGB inline is the boundary (in place: DrawAll 100 -> 99.58)
         u32 color = ARGB((int)(255.0f * (1.0f - a * a)), 0xFF, 0xFF, 0xFF);
-        TAddS(&p, &s->pos, &s->vel, 5.0f * -dt);
+        AddScaledVec3(&p, s->pos, s->vel, 5.0f * -dt);
         p.x -= prev->pos.x;
         p.y -= prev->pos.y;
         p.z -= prev->pos.z;
         MulVecM(&p, &p, &m);
-        const Vec& eye = cam->pos;
+        const ValVec3& eye = cam->pos;
         p.x = p.x + eye.x;
         p.y = p.y + eye.y;
         p.z = p.z + eye.z;
@@ -614,19 +613,19 @@ void SparkSys::DrawAll(const ValMatrix* cam, const ValMatrix* prev) {
         d.y = p.y - s->pos.y;
         d.z = p.z - s->pos.z;
         f32 sign = PSVECDotProduct(&cam->rot.y, &d) > 0.0f ? 1.0f : -1.0f;
-        Vec q[4];
-        Vec u;
+        ValVec3 q[4];
+        ValVec3 u;
         u.x = cam->rot.y.x * sign;
         u.y = cam->rot.y.y * sign;
         u.z = cam->rot.y.z * sign;
-        TAddS(&q[0], &s->pos, &u, -0.0375f);
-        TAddS(&q[0], &q[0], &cam->rot.x, -0.0375f);
-        TAddS(&q[1], &q[0], &cam->rot.x, 0.075f);
+        AddScaledVec3(&q[0], s->pos, u, -0.0375f);
+        AddScaledVec3(&q[0], q[0], cam->rot.x, -0.0375f);
+        AddScaledVec3(&q[1], q[0], cam->rot.x, 0.075f);
         q[2].x = q[0].x + d.x;
         q[2].y = q[0].y + d.y;
         q[2].z = q[0].z + d.z;
-        TAddS(&q[2], &q[2], &u, 0.075f);
-        TAddS(&q[3], &q[2], &cam->rot.x, 0.075f);
+        AddScaledVec3(&q[2], q[2], u, 0.075f);
+        AddScaledVec3(&q[3], q[2], cam->rot.x, 0.075f);
         AddStripDrawVertex(q[0].x, q[0].y, q[0].z, 0.0f, 1.0f, color, 0);
         AddStripDrawVertex(q[1].x, q[1].y, q[1].z, 1.0f, 1.0f, color, 0);
         AddStripDrawVertex(q[2].x, q[2].y, q[2].z, 0.0f, 0.0f, color, 1);
@@ -662,7 +661,7 @@ void ShardSys::Step(void) {
     for (int i = 0; i < count; i++) {
         Shard* s = &pts[i];
         if (s->t > age) {
-            Vec v;
+            ValVec3 v;
             v.x = s->vel.x * drag;
             v.y = s->vel.y * drag;
             v.z = s->vel.z * drag;
@@ -688,22 +687,22 @@ void ShardSys::Draw(void) {
     f32 old = SwapTexLodBias(lod);
     BeginTexturedDrawWorld(tex);
     if (BeginStripDraw(count * 3)) {
-        Vec light = *GetLightDirection();
+        ValVec3 light = *GetLightDirection();
         f32 now = GetWorldTime();
         for (int i = 0; i < count; i++) {
             Shard* s = &pts[i];
-            Vec a;
+            ValVec3 a;
             Mat3 r;
-            TScale(&a, &s->axis, now - s->t);
+            ScaleVector(&a, s->axis, now - s->t);
             SetRotVec(&r, a);
             f32 d = PSVECDotProduct(&r.y, &light);
             int al = (int)(192.0f * (d * d));
             u32 color = ARGB(ClampByte(al), 0xFF, 0xFF, 0xFF);
-            Vec p;
+            ValVec3 p;
             AddStripDrawVertex(s->pos.x, s->pos.y, s->pos.z, 0.0f, 1.0f, color, 0);
-            TAddS(&p, &s->pos, &r.x, 0.1f);
+            AddScaledVec3(&p, s->pos, r.x, 0.1f);
             AddStripDrawVertex(p.x, p.y, p.z, 1.0f, 1.0f, color, 0);
-            TAddS(&p, &s->pos, &r.z, 0.1f);
+            AddScaledVec3(&p, s->pos, r.z, 0.1f);
             AddStripDrawVertex(p.x, p.y, p.z, 0.0f, 0.0f, color, 1);
         }
         EndStripDraw();

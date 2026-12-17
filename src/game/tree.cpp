@@ -89,6 +89,8 @@ struct TreeRec {
 
 #include "game/simplearray.h"
 #include "game/safedelete.h"
+#include "game/vecmul.h"
+#include "game/vec3_inl.h"
 
 // The arrays as stored in the file (count, then data offset).
 template <class T>
@@ -183,7 +185,6 @@ struct TRot {
 
 
 #include "game/preload.h"
-#include "game/tscale.h"
 
 class TreePreloader : public Preloader {
 public:
@@ -249,21 +250,6 @@ f32 ScaledHorizontalLength(const RVec3* v, f32 k) {
 
 }  // extern "C"
 
-static inline void MulVec(ValVec3* out, const ValMatrix* mtx, const RVec3* v) {
-    const ValVec3* m = &mtx->rot.x;
-    if (out == v) {
-        f32 x = Dot3(v->x, m[0].x, v->y, m[1].x, v->z, m[2].x);
-        f32 y = Dot3(v->x, m[0].y, v->y, m[1].y, v->z, m[2].y);
-        f32 z = Dot3(v->x, m[0].z, v->y, m[1].z, v->z, m[2].z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(v->x, m[0].x, v->y, m[1].x, v->z, m[2].x);
-        out->y = Dot3(v->x, m[0].y, v->y, m[1].y, v->z, m[2].y);
-        out->z = Dot3(v->x, m[0].z, v->y, m[1].z, v->z, m[2].z);
-    }
-}
 
 extern "C" {
 
@@ -286,12 +272,12 @@ void TransformTreeMatrix(ValMatrix* src, ValMatrix* dst, RVec3* normal, const TR
     *normal = up;
     src->pos.y -= ScaledHorizontalLength(&up, tree_type->baseRad);
     RVec3 c;
-    MulVec(&c, src, &tree_type->cyl.center);
-    TScale(&c, &c, placement->scale);
+    MulVecM(&c, &tree_type->cyl.center, src->rot);
+    ScaleVector(&c, c, placement->scale);
     dst->pos.x = src->pos.x + c.x;
     dst->pos.y = src->pos.y + c.y;
     dst->pos.z = src->pos.z + c.z;
-    MulVec(&dst->rot.z, src, &tree_type->cyl.axis);
+    MulVecM(&dst->rot.z, &tree_type->cyl.axis, src->rot);
     dst->rot.x.x = 1.0f;
     dst->rot.x.y = 0.0f;
     dst->rot.x.z = 0.0f;
