@@ -158,7 +158,9 @@ int IsCarRacing(int car) { return gCurrentArenaMaster->IsCarRacing(car) && !GetT
 
 int IsArenaDone(void) { return gCurrentArenaMaster->IsDone(); }
 
-void HandleCarContact(CarBody* car, CarBody* other_car, const ValVec3* contact, const ValVec3* hit) { gCurrentArenaMaster->OnCarContact(car, other_car, contact, hit); }
+void HandleCarContact(CarBody* car, CarBody* other_car, const ValVec3* contact, const ValVec3* hit) {
+    gCurrentArenaMaster->OnCarContact(car, other_car, contact, hit);
+}
 
 void NotifyCarsCollided(int a, int b) { gCurrentArenaMaster->Collide(a, b); }
 

@@ -2696,18 +2696,18 @@ static inline void UpdateBump(Token* token) {
 
 inline void Pickup::Update(void) {  /* Helper name unproven */
     if (solid_object) {
-        
-          ValMatrix* body = Frame();
-          f32 ang;
-          f32 w;
-          f32 time = gPhysicsTime;
-          w = (f32)sin(6.2831855f * (f32)fmod(gSpinTriggerWobbleSpeed * time, 1.0));
-          w *= DegToRad(30.0f);
-          ang = w + this->angle;
-          body->pos.x = this->pos.x;
-          body->pos.y = this->pos.y;
-          body->pos.z = this->pos.z;
-          Frame()->rot.SetRotY(ang);
+
+        ValMatrix* body = Frame();
+        f32 ang;
+        f32 w;
+        f32 time = gPhysicsTime;
+        w = (f32)sin(6.2831855f * (f32)fmod(gSpinTriggerWobbleSpeed * time, 1.0));
+        w *= DegToRad(30.0f);
+        ang = w + this->angle;
+        body->pos.x = this->pos.x;
+        body->pos.y = this->pos.y;
+        body->pos.z = this->pos.z;
+        Frame()->rot.SetRotY(ang);
     }
     if (ActSeqTriggerResets(objs[which]) || ActSeqOutsideActiveLaps(objs[which])) {
         f32 object_frame = respawn - 0.016683351f;

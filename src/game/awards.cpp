@@ -750,8 +750,8 @@ static inline void CommitAndRecordScore(StatsModule* m) {
         for (int i = 0; i < GetHumanPlayerCount(); i++) {
             CarInfo* c = GetCarInfo(i);
             if (c->setup.type == kCarPlayer) {
-                StatsAddHighScore(IdentGetCurrentSlot(), m->desc.event, m->desc.difficulty, c->setup.driverName, m->score, m->grade,
-                                  m->time);
+                StatsAddHighScore(IdentGetCurrentSlot(), m->desc.event, m->desc.difficulty, c->setup.driverName,
+                                  m->score, m->grade, m->time);
                 break;
             }
         }
@@ -903,7 +903,8 @@ int StatHandler::PushReal(f32 v) {
 static inline void UpdateRank(StatsModule* m) {
     if (m->rank < 0 && m->hasTime) {
         if (m->score >= 0) {
-            m->rank = StatsGetHighScoreRank(IdentGetCurrentSlot(), m->desc.event, m->desc.difficulty, m->score, m->time);
+            m->rank =
+                StatsGetHighScoreRank(IdentGetCurrentSlot(), m->desc.event, m->desc.difficulty, m->score, m->time);
         }
     }
 }
@@ -1215,7 +1216,8 @@ int HasEarnedRequiredGrade(void) {
         return 1;
     }
     int need = GetNeededGrade();
-    HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), GetPhysicsRaceOpts()->event, GetPhysicsRaceOpts()->difficulty, 0);
+    HighScore* h =
+        StatsGetHighScore(IdentGetCurrentSlot(), GetPhysicsRaceOpts()->event, GetPhysicsRaceOpts()->difficulty, 0);
     if (h && h->grade >= 0 && h->grade <= need) {
         return 1;
     }

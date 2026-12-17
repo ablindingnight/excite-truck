@@ -99,8 +99,10 @@ void UpdateFlyCam(void) {
         } else if (gFreeCamYaw < -6.2831855f) {
             gFreeCamYaw += 6.2831855f;
         }
-        gFreeCamPitch = Clamp(gFreeCamPitch + turn * (dt * ApplyFlyPadDeadzone(pad.y)), -DegToRad(60.0f), DegToRad(60.0f));
-        RVec3 local_move(speed * (dt * ApplyFlyPadDeadzone(pad.ax3)), 0.0f, speed * (dt * -ApplyFlyPadDeadzone(pad.ax2)));
+        gFreeCamPitch =
+            Clamp(gFreeCamPitch + turn * (dt * ApplyFlyPadDeadzone(pad.y)), -DegToRad(60.0f), DegToRad(60.0f));
+        RVec3 local_move(speed * (dt * ApplyFlyPadDeadzone(pad.ax3)), 0.0f,
+                         speed * (dt * -ApplyFlyPadDeadzone(pad.ax2)));
         CamMove(&gFreeCamPose, &local_move);
     }
     {
@@ -149,7 +151,13 @@ void UpdateFlyCam(void) {
 }
 
 BOOL IsIndependentBlimpCameraMode(s32 x) {
-    switch (x) { case 3: case 4: return TRUE; default: return FALSE; }
+    switch (x) {
+        case 3:
+        case 4:
+            return TRUE;
+        default:
+            return FALSE;
+    }
 }
 
 
@@ -228,7 +236,10 @@ struct Rate4 {
 static const Rate4 mr0 = {{1.0f, 0.1f, 10.0f, 0.01f}};
 static const Rate4 tr0 = {{0.05f, 0.0125f, 0.15f, 0.0025f}};
 
-static inline f32 ZeroN(void) { f32 r = 0.0f; return r; }  // name unproven
+static inline f32 ZeroN(void) {
+    f32 r = 0.0f;
+    return r;
+}  // name unproven
 void UpdateDebugCamera(int player) {
     JoyStatus pad;
     JoyStatus keys;
@@ -538,7 +549,9 @@ void UpdateDebugCamera(int player) {
                 } else {
                     tgt.rot.Identity();
                 }
-                p.Set(Lerp(gBlimpCamState.pos.x, car->mtx.pos.x, 0.5f), Lerp(gBlimpCamState.pos.y, car->mtx.pos.y, 0.5f), Lerp(gBlimpCamState.pos.z, car->mtx.pos.z, 0.5f));
+                p.Set(Lerp(gBlimpCamState.pos.x, car->mtx.pos.x, 0.5f),
+                      Lerp(gBlimpCamState.pos.y, car->mtx.pos.y, 0.5f),
+                      Lerp(gBlimpCamState.pos.z, car->mtx.pos.z, 0.5f));
                 tgt.pos = p;
                 gBlimpCamState.rot = smoothed_rot;
                 gBlimpCamState.pos = p;

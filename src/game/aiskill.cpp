@@ -125,7 +125,8 @@ int ReadSpeedFactorRange(V2* out, ValueNode* node, const char* table) {
 f32 InterpolateFloatValue(ValueNode* node, const char* key, int lvl, f32 frac) {
     char lo[32];
     char hi[32];
-    return Lerp(node->GetFloat(BuildDifficultyKey(lo, lvl, key)), node->GetFloat(BuildDifficultyKey(hi, lvl + 1, key)), frac);
+    return Lerp(node->GetFloat(BuildDifficultyKey(lo, lvl, key)), node->GetFloat(BuildDifficultyKey(hi, lvl + 1, key)),
+                frac);
 }
 
 void ParseAIStrength(s32* lvl, f32* frac, s32 strength);
@@ -308,7 +309,9 @@ f32 GetAiQualifyValue(int car) {
     return v + bias;
 }
 
-void SetAISpeedFactor(int car, f32 speed_factor) { gSkillOverrides.entries[car].start = gSkillOverrides.entries[car].race = speed_factor; }
+void SetAISpeedFactor(int car, f32 speed_factor) {
+    gSkillOverrides.entries[car].start = gSkillOverrides.entries[car].race = speed_factor;
+}
 
 void ParseAIStrength(s32* lvl, f32* frac, s32 strength) {
     static const StrengthDef defs[5] = {{0, 0.0f}, {0, 0.5f}, {0, 1.0f}, {1, 0.5f}, {1, 1.0f}};

@@ -370,7 +370,8 @@ struct Bins {
                 switch (obstacle->type) {
                 case 0: {
                     lo = LerpRange(-kWidth / 2.0f, kWidth / 2.0f, 0.0f, 64.0f, side_distance - obstacle->rad);
-                    hi = LerpRange(-kWidth / 2.0f, kWidth / 2.0f, 0.0f, 64.0f, gObstBinWidth + (side_distance + obstacle->rad));
+                    hi = LerpRange(-kWidth / 2.0f, kWidth / 2.0f, 0.0f, 64.0f,
+                                   gObstBinWidth + (side_distance + obstacle->rad));
                     break;
                 }
                 case 2: {
@@ -473,10 +474,12 @@ static inline void FindGap(CarBody* race_car, V2* steer, u8 side, int flatten, i
                 int right_bin = FindOpenBinRight(bins.bins, center_bin, range);
                 int left_bin = FindOpenBinLeft(bins.bins, center_bin, range);
                 if (right_bin >= 0 && (left_bin < 0 || Abs(right_bin - center_bin) < Abs(left_bin - center_bin))) {
-                    target.Set(1.875f + (gObstBinWidth * (f32)right_bin - kWidth / 2.0f), bins.bins[right_bin - 1].dist);
+                    target.Set(1.875f + (gObstBinWidth * (f32)right_bin - kWidth / 2.0f),
+                               bins.bins[right_bin - 1].dist);
                     dir.Set(1.875f, 0.0f);
                     found = 1;
-                } else if (left_bin >= 0 && (right_bin < 0 || Abs(right_bin - center_bin) > Abs(left_bin - center_bin))) {
+                } else if (left_bin >= 0 &&
+                           (right_bin < 0 || Abs(right_bin - center_bin) > Abs(left_bin - center_bin))) {
                     target.Set(gObstBinWidth * (f32)left_bin - kWidth / 2.0f - 1.875f, bins.bins[left_bin + 1].dist);
                     dir.Set(-1.875f, 0.0f);
                     found = 1;

@@ -236,7 +236,8 @@ inline void UpdateBoid(Boid* bird, const RVec3* target) {
     if (d2 > half * half && dot > (f32)cos(DegToRad(3.0f))) {
         steer = 0.0f;
     }
-    steer = gBirdFrameTime * (LerpRange(Sq(bird->desc.radius / 3.0f), Sq(bird->desc.radius), 0.0f, steer, d2) * (DegToRad(bird->desc.turn)));
+    steer = gBirdFrameTime * (LerpRange(Sq(bird->desc.radius / 3.0f), Sq(bird->desc.radius), 0.0f, steer, d2) *
+                              (DegToRad(bird->desc.turn)));
     f32 c = cos(steer);
     f32 s = sin(steer);
     Mat3 m;
