@@ -147,16 +147,6 @@ struct TreeType {
     f32 baseRad;       // offset 0x54
     TreeSet* set;      // offset 0x58
     f32 sway;          // offset 0x5C
-    // Releases the type's set, textures and models.
-    void Free(void) {
-        SafeDelete(set);
-        gxForgetTexture(farTex);
-        ReleaseModelInfo(far);
-        far = 0;
-        gxForgetTexture(nearTex);
-        ReleaseModelInfo(near);
-        near = 0;
-    }
 };
 
 struct TListEntry {
@@ -377,7 +367,14 @@ void LoadTreeClassData(void) {
 
 void FreeTreeTypeList(void) {
     for (int i = 0; i < gTreeTypes.count; i++) {
-        gTreeTypes.data[i].Free();
+        TreeType& t = gTreeTypes[i];
+        SafeDelete(t.set);
+        gxForgetTexture(t.farTex);
+        ReleaseModelInfo(t.far);
+        t.far = 0;
+        gxForgetTexture(t.nearTex);
+        ReleaseModelInfo(t.near);
+        t.near = 0;
     }
     gTreeTypes.count = 0;
     if (gTreeClassTable) {
