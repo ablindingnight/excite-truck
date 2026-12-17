@@ -125,6 +125,7 @@ public:
     virtual ~Sound3D(void) {}
     virtual void Update(Listener* listeners, int n);
     virtual void PreUpdate(const Listener* listeners, int n);
+    f32 Radius(void) const { return radius; }
     static void* operator new(size_t size, const char* tag);
     static void operator delete(void* p);
 
