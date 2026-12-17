@@ -1,3 +1,4 @@
+#include "game/chunks.h"
 #include "game/partman.h"
 #include "game/event.h"
 #include "game/mem.h"
@@ -111,8 +112,6 @@ extern "C" {
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 void* search_sorted_array(const void* key, const void* base, u32 count, u32 size, int (*compare)(const void*, const void*));  // bsearch
 void DrawVisibleTerChunks(void);
-Chunks* GetOrCreateChunkSystem(const char* name);
-void ReleaseChunkSystem(Chunks* sys);
 }
 
 extern u8 allow_particle_add;

@@ -5,6 +5,7 @@
 // InitEfxSystems, LoadAllEffects, UpdateAllEfx and DrawAllEfx fan out to every effect subsystem in a
 // fixed order.
 // Talks to: partman, sparks, skid, fire, partemit, birds, stuntpart, world.
+#include "game/chunks.h"
 #include "game/shadowvol.h"
 #include "game/raceopts.h"
 #include "game/partman.h"
@@ -82,13 +83,6 @@ void UpdateSmoke(void);
 void InitializeSunFlare(void);
 void FreeSunFlare(void);
 void HideSunFlares(void);
-void ClearChunkSystems(void);
-void InitChunkSpins(void);
-void EndChunkSpins(void);
-void ResetChunkSystemList(void);
-void ResetChunkSystems(void);
-void UpdateSpinRotations(void);
-void DrawAllChunkSystems(void);
 void fn_8029605C(void);
 void fn_80296060(void);
 void fn_80296064(void);

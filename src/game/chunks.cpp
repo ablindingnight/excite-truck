@@ -5,6 +5,7 @@
 // tinted with a dimmed copy of each car's colour. Names are guesses apart from the strings.
 // Main types: CarChunks, TerrainChunks, WoodChunks.
 // Talks to: efxman, trkefx, model, ground, random.
+#include "game/chunks.h"
 #include "game/remap.h"
 #include "game/ground.h"
 

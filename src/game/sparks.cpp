@@ -1,3 +1,4 @@
+#include "game/chunks.h"
 #include "game/event.h"
 #include "game/dot.h"
 #include "game/mem.h"
@@ -40,7 +41,6 @@ public:
 
 extern "C" {
 void fn_80288A70(const void* , const Vec* , f32 );
-Chunks* CreateDefaultChunkSystem(int type, const char* base, int inst, const char* remap);
 }
 
 
