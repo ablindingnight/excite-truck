@@ -34,7 +34,7 @@ extern char gUiAnimFileName[100];  // anim file for the next push (defined after
 struct UiAnimKey : TimedKey {
     f32 alpha;    // offset 0x4
     f32 scale;    // offset 0x8
-    ValPoint p;   // offset 0xC
+    V2C p;   // offset 0xC
 };
 
 struct UiAnimTrack {
@@ -118,8 +118,7 @@ inline void LoadTrack(UiAnimTrack* track, ValueNode* sub) {
             def.t = 0.0f;
             def.scale = 1.0f;
             def.alpha = 1.0f;
-            def.p.x = 0.0f;
-            def.p.y = 0.0f;
+            def.p.Set(0.0f, 0.0f);
             track->n = 0;
             for (int j = 0; (node = sub->GetChildAt(j)) != 0; j++) {
                 if (!strcasecmp(node->GetName(), "frame")) {
@@ -128,7 +127,8 @@ inline void LoadTrack(UiAnimTrack* track, ValueNode* sub) {
                     k->t = node->GetFloat("t");
                     k->scale = node->GetFloat("scale", prev->scale);
                     k->alpha = node->GetFloat("alpha", prev->alpha);
-                    k->p = node->GetPointOr("offset", prev->p);
+                    const ValPoint& defaultOffset = prev->p;
+                    SetV2(k->p, node->GetPointOr("offset", defaultOffset));
                 }
             }
         } else {
