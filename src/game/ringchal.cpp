@@ -900,14 +900,14 @@ static inline int RingLevelFromPoints(int points) {
 
 inline void Arena::Tally(void) {
     if (!done) {
-        star_pulse_time += 0.0166833512f;
+        star_pulse_time += 0.016683351f;
         if (star_pulse_time > 1.75f) {
             star_pulse_time = 0.0f;
         }
         if (timer.Expired()) {
             done = 1;
         } else if (GetTimeToGreenFlag() <= 0.0f) {
-            timer.t -= 0.0166833512f;
+            timer.t -= 0.016683351f;
         }
     }
     if (curSet > 0) {
@@ -1711,7 +1711,7 @@ inline void RingChalMaster::Update(void) {
         for (i = 0; i < players.count; i++) {
             if (!IsDone()) {
                 if (players.data[i]->Stuck()) {
-                    players.data[i]->stuck_time += 0.0166833512f;
+                    players.data[i]->stuck_time += 0.016683351f;
                 }
                 arena.Step(players.data[i]);
             }

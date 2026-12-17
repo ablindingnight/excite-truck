@@ -309,7 +309,7 @@ void RigidBody::Update(void) {
     }
     impW = 0.0f;
     nImp = 0;
-    AddScaledVec3(&vel, vel, force, 0.0166833512f * invMass);
+    AddScaledVec3(&vel, vel, force, 0.016683351f * invMass);
     ScaleVector(&accel, force, invMass);
     if (PSVECDotProduct(&vel, &vel) > 90000.0f) {
         PSVECNormalize(&vel, &vel);
@@ -317,9 +317,9 @@ void RigidBody::Update(void) {
         vel.y *= 300.0f;
         vel.z *= 300.0f;
     }
-    AddScaledVec3(&mtx.pos, mtx.pos, vel, 0.0166833512f);
+    AddScaledVec3(&mtx.pos, mtx.pos, vel, 0.016683351f);
     MulVecM(&aaccel, &torque, &worldInvI);
-    AddScaledVec3(&avel, avel, aaccel, 0.0166833512f);
+    AddScaledVec3(&avel, avel, aaccel, 0.016683351f);
     if (PSVECDotProduct(&avel, &avel) > 100.0f) {
         PSVECNormalize(&avel, &avel);
         avel.x *= 10.0f;
@@ -329,7 +329,7 @@ void RigidBody::Update(void) {
     {
         ValMatrix r;
 
-        ScaleVector(&dr, avel, 0.0166833512f);
+        ScaleVector(&dr, avel, 0.016683351f);
         SetRotVec(r.rot, dr);
         Mat3Mul(&mtx.rot, &mtx.rot, &r.rot);
     }
