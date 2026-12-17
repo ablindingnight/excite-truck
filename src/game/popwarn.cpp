@@ -239,7 +239,7 @@ int RunKioskMenu(void) {
 void SetMenuMusicScale(f32 scale) { SetMusicPlayerVolume(scale * gMenuMusicBaseVolume); }
 
 
-// Timed menu widget (vtable lbl_803436C0): closes the menu after dur ms.
+// Timed menu widget: closes the menu after dur ms.
 namespace {
 class MenuTimer : public MenuState {
 public:
