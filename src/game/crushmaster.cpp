@@ -535,7 +535,7 @@ inline CrushMaster::CrushMaster(void)
     prerace_sound_started = 0;
 }
 
-extern "C" CrushMaster* CreateCrushMaster(void*) { return new ("crushmaster") CrushMaster; }
+extern "C" GameMode* CreateCrushMaster(const RaceSetup*) { return new ("crushmaster") CrushMaster; }
 
 inline CrushMaster::~CrushMaster(void) {
     if (sPreRace) {

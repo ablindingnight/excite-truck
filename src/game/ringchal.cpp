@@ -663,7 +663,7 @@ inline RingChalMaster::RingChalMaster(const RaceSetup* race) {
     prerace_sound_started = 0;
 }
 
-extern "C" RingChalMaster* CreateRingChalMaster(const RaceSetup* race) { return new ("ringchalmaster") RingChalMaster(race); }
+extern "C" GameMode* CreateRingChalMaster(const RaceSetup* race) { return new ("ringchalmaster") RingChalMaster(race); }
 
 /* Helper name unproven */
 static inline int CountDynos(const ObjSet& set) {

@@ -2079,7 +2079,7 @@ inline BetaMaster::BetaMaster(void) {
 }
 
 
-extern "C" GameMode* CreateBetaMaster(void*) { return new ("betamaster") BetaMaster; }
+extern "C" GameMode* CreateBetaMaster(const RaceSetup*) { return new ("betamaster") BetaMaster; }
 
 
 extern "C" {

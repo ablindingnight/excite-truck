@@ -580,7 +580,7 @@ public:
     static const f32 kArcFullSegments;  // 100: segments of the full low-time arc
     void MarkHitGates(FixedSimpleArray<GateHit, 8>& hits);
 public:
-    ZoneMaster(RaceSetup* race);
+    ZoneMaster(const RaceSetup* race);
     virtual ~ZoneMaster(void);
     virtual int IsCarActive(int car) const;
     virtual int IsDone(void) const;
@@ -947,7 +947,7 @@ extern "C" CSubTaskMgr* CreateZoneSubTask(void) { return new ("zstm") ZoneSubTas
 extern Tune gZoneTuning;
 extern "C" void LoadZoneTuneParams(Tune* tuning, ValueNode* node);
 
-ZoneMaster::ZoneMaster(RaceSetup* race) : level_timer(0.8f), perfect_level_timer(0.8f), time_gain_timer(1.0f), time_penalty_timer(1.0f), expired_bonus_timer(2.0f) {
+ZoneMaster::ZoneMaster(const RaceSetup* race) : level_timer(0.8f), perfect_level_timer(0.8f), time_gain_timer(1.0f), time_penalty_timer(1.0f), expired_bonus_timer(2.0f) {
     ValueTable* conf;
     int i;
     int n;
@@ -1991,7 +1991,7 @@ extern "C" void ZoneInit(void) {}
 
 extern "C" void ZoneShutdown(void) {}
 
-extern "C" GameMode* CreateZoneMaster(RaceSetup* race) { return new ("ZoneMaster") ZoneMaster(race); }
+extern "C" GameMode* CreateZoneMaster(const RaceSetup* race) { return new ("ZoneMaster") ZoneMaster(race); }
 
 Glow::Glow(void) {
     lite = LoadTextureByName("zonelite.tex", 0);
