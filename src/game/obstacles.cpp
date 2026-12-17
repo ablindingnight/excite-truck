@@ -633,7 +633,7 @@ void Obstacle::Update(void) {
     }
     if (report_hit_point) {
         ObHitMsg m;
-        ToWorld(&m.pos, &world, &hitOffset);
+        TransformPointByMtx(&m.pos, hitOffset, &world);
         m.obj = this;
         m.flag = upright;
         AppendPhysMsg(9, &m, sizeof(ObHitMsg));
@@ -865,14 +865,14 @@ void FencePole::Reset(void) {
         for (int i = 0; i < gFencePoleCount; i++) {
             FencePole* o = gFencePoles[i];
             ValVec3 a;
-            ToWorld(&a, &o->restPose, &o->anchor);
+            TransformPointByMtx(&a, o->anchor, &o->restPose);
             if (o->prev) {
                 f32 r = 0.5f + 1.1f * PSVECDistance(&o->restPose.pos, &o->prev->restPose.pos);
                 if (o->ragdoll_shape) {
                     SetRagdollShapeParams(o->ragdoll_shape, r, nv, nv + 5);
                 }
                 ValVec3 b;
-                ToWorld(&b, &o->prev->restPose, &o->prev->anchor);
+                TransformPointByMtx(&b, o->prev->anchor, &o->prev->restPose);
                 for (int j = 0; j < 5; j++) {
                     if (j > 0) {
                         PanelVert* v = &verts[nv++];
@@ -941,24 +941,12 @@ struct FencePose {
     s16 hint;     // offset 0x30
 };
 
-// Copies or blends the frame pose before writing its associated part ID.
-static inline void WriteFencePose(u8* buf, FencePole* pole) {
-    f32 f = gPhysicsTickAlpha;
-    FencePose* out = (FencePose*)(buf + pole->draw_state_offset);
-    if ((f32)__fabs(f - 1.0f) <= __float_epsilon[0]) {
-        out->pose = pole->world;
-    } else {
-        ValMatrix t;
-        LerpMtx(&t, &pole->CollVolume::prev, &pole->world, f);
-        out->pose = t;
-    }
-    out->hint = pole->hint[0];
-}
-
 // Writes this obstacle's draw state into the frame buffer: its pose (blended from the previous one when the
 // draw falls between physics steps) and part id; links also work out both anchor points.
 void FencePole::FillDrawState(u8* buf) {
-    WriteFencePose(buf, this);
+    FencePose* out = (FencePose*)(buf + draw_state_offset);
+    InterpolateDrawPose(out->pose, CollVolume::prev, world, gPhysicsTickAlpha);
+    out->hint = hint[0];
     if (prev) {
         ValVec3 a;
         ToWorld(&a, &mtx, &anchor);
@@ -1019,16 +1007,7 @@ void AttachHitchToBody(Hitch* hitch, const RVec3* a, CollVolume* body, f32 x, f3
     RVec3 l;
     hitch->owner->Xform(&w, a);
     if (body) {
-        l.x = w.x - body->mtx.pos.x;
-        l.y = w.y - body->mtx.pos.y;
-        l.z = w.z - body->mtx.pos.z;
-        const RMat33& m = body->mtx.rot;
-        f32 lx = Dot3(l.x, m.x.x, l.y, m.x.y, l.z, m.x.z);
-        f32 ly = Dot3(l.x, m.y.x, l.y, m.y.y, l.z, m.y.z);
-        f32 lz = Dot3(l.x, m.z.x, l.y, m.z.y, l.z, m.z.z);
-        l.x = lx;
-        l.y = ly;
-        l.z = lz;
+        InverseTransformPoint(&l, w, &body->mtx);
     } else {
         l = w;
     }

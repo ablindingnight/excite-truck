@@ -24,6 +24,8 @@
 #include "game/nearzero.h"
 #include <math.h>
 #include "game/cartypes.h"
+#include "game/vecmul.h"
+#include "game/vec3_inl.h"
 
 extern "C" {
 }
@@ -82,21 +84,6 @@ int GetCarPlayerIndex(RaceCarRec* car) {
 
 }  // extern "C"
 
-static inline void MulVec(const ValMatrix& m, const V3& src, V3* dst) {
-    if (dst == &src) {
-        f32 x = Dot3(src.x, m.rot.x.x, src.y, m.rot.x.y, src.z, m.rot.x.z);
-        f32 y = Dot3(src.x, m.rot.y.x, src.y, m.rot.y.y, src.z, m.rot.y.z);
-        f32 z = Dot3(src.x, m.rot.z.x, src.y, m.rot.z.y, src.z, m.rot.z.z);
-        dst->x = x;
-        dst->y = y;
-        dst->z = z;
-    } else {
-        dst->x = Dot3(src.x, m.rot.x.x, src.y, m.rot.x.y, src.z, m.rot.x.z);
-        dst->y = Dot3(src.x, m.rot.y.x, src.y, m.rot.y.y, src.z, m.rot.y.z);
-        dst->z = Dot3(src.x, m.rot.z.x, src.y, m.rot.z.y, src.z, m.rot.z.z);
-    }
-}
-
 extern "C" {
 
 
@@ -152,7 +139,7 @@ void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
             if (!IsCarRacing(i)) {
                 continue;
             }
-            MulVec(m, car->mtx.rot.z, &v);
+            MulVecT(&v, &car->mtx.rot.z, &m.rot);
             d.SetXZ(v);
             d.y *= -1.0f;
             len = sqrt(d.x * d.x + d.y * d.y);
@@ -162,10 +149,7 @@ void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
             len = 1.0f / len;
             d.x *= len;
             d.y *= len;
-            p.x = car->mtx.pos.x - m.pos.x;
-            p.y = car->mtx.pos.y - m.pos.y;
-            p.z = car->mtx.pos.z - m.pos.z;
-            MulVec(m, p, &p);
+            InverseTransformPoint(&p, car->mtx.pos, &m);
             dist = PSVECMag(&p);
             scale = LerpRange(0.7f * range, 2.0f * range, 1.0f, 0.6f, dist);
             alpha = LerpRange(2.0f * range, 6.0f * range, 1.0f, 0.3f, dist);

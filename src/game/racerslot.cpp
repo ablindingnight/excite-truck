@@ -22,6 +22,7 @@
 #include <math.h>
 #include "game/mathutil.h"
 #include "game/vec3_inl.h"
+#include "game/vecmul.h"
 // Passed to SetSlowMotionScale (name unproven): retail's first .sdata2 entry. A whole number, so MWCC keeps it apart from the
 // pooled 3.0f.
 const f32 kRacerSlotSlowMotionScale = 3;
@@ -31,23 +32,6 @@ const f32 kRacerSlotSlowMotionScale = 3;
 
 extern "C" {
 
-}
-
-
-// dst = m * src (column-major rotation), with the aliasing guard of the inline.
-static inline void MulVec(const Mat3& m, const ValVec3& src, ValVec3* dst) {
-    if (dst == &src) {
-        f32 x = Dot3(src.x, m.x.x, src.y, m.y.x, src.z, m.z.x);
-        f32 y = Dot3(src.x, m.x.y, src.y, m.y.y, src.z, m.z.y);
-        f32 z = Dot3(src.x, m.x.z, src.y, m.y.z, src.z, m.z.z);
-        dst->x = x;
-        dst->y = y;
-        dst->z = z;
-    } else {
-        dst->x = Dot3(src.x, m.x.x, src.y, m.y.x, src.z, m.z.x);
-        dst->y = Dot3(src.x, m.x.y, src.y, m.y.y, src.z, m.z.y);
-        dst->z = Dot3(src.x, m.x.z, src.y, m.y.z, src.z, m.z.z);
-    }
 }
 
 
@@ -72,7 +56,7 @@ extern "C" {
 // name unproven
 static inline void AddRotated(ValVec3* o, const Mat3& m, const ValVec3& v) {
     ValVec3 off;
-    MulVec(m, v, &off);
+    MulVecM(&off, &v, &m);
     o->x += off.x;
     o->y += off.y;
     o->z += off.z;
@@ -137,7 +121,7 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
             RVec3 hit;
             s32 tri;
             CollVolume* body;
-            MulVec(cam->carFrame.rot, side, &dir);
+            MulVecM(&dir, &side, &cam->carFrame.rot);
             AddScaledVec3(&from, from, dir, -0.5f);
             AddScaledVec3(&to, from, dir, 5.0f);
             if (CheckRayActivePhobs(&from, &to, &hit, &nrm, &tri, &body, 0)) {

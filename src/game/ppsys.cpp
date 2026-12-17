@@ -16,6 +16,7 @@
 #include "game/rmtx.h"
 #include "game/psys.h"
 #include "game/mathutil.h"
+#include "game/vecmul.h"
 
 // A distance constraint between two particles.
 struct PStick {
@@ -190,28 +191,6 @@ void ResetPSysAccel(PSys* sys) {
 }
 
 
-// dst = rotation of m applied to src, with the aliasing guard of the inline.
-static inline void MulRot(RVec3* dst, const RVec3& src, const ValMatrix* m) {
-    if (dst == &src) {
-        f32 x = Dot3(src.x, m->rot.x.x, src.y, m->rot.y.x, src.z, m->rot.z.x);
-        f32 y = Dot3(src.x, m->rot.x.y, src.y, m->rot.y.y, src.z, m->rot.z.y);
-        f32 z = Dot3(src.x, m->rot.x.z, src.y, m->rot.y.z, src.z, m->rot.z.z);
-        dst->x = x;
-        dst->y = y;
-        dst->z = z;
-    } else {
-        dst->x = Dot3(src.x, m->rot.x.x, src.y, m->rot.y.x, src.z, m->rot.z.x);
-        dst->y = Dot3(src.x, m->rot.x.y, src.y, m->rot.y.y, src.z, m->rot.z.y);
-        dst->z = Dot3(src.x, m->rot.x.z, src.y, m->rot.y.z, src.z, m->rot.z.z);
-    }
-}
-
-// dst = m applied to src (rotation, then the frame's position).
-static inline void Transform(RVec3* dst, const RVec3& src, const ValMatrix* m) {
-    MulRot(dst, src, m);
-    AddTo(dst, &m->pos);
-}
-
 // Constraint relaxation, two passes: anchored particles snap to their frames, axis links pull their two particles
 // along the link's frame axis, sticks restore their rest length (slack sticks only resist stretching), and
 // particles below the ground plane are pushed back out, losing their normal velocity and some of the rest
@@ -229,7 +208,7 @@ void RelaxPhysicsConstraints(PSys* sys) {
         for (i = 0; i < sys->nAnchor; i++) {
             PAnchor* a = &sys->anchors[i];
             if (a->on) {
-                Transform(&sys->pos[a->idx], a->local, a->mtx);
+                TransformPointByMtx(&sys->pos[a->idx], a->local, a->mtx);
             }
         }
         for (i = 0; i < sys->nLink; i++) {
@@ -244,7 +223,7 @@ void RelaxPhysicsConstraints(PSys* sys) {
             if (!sys->free[link->b]) {
                 wa = 0.01f;
             }
-            MulRot(&axis, link->d, link->g);
+            MulVecM(&axis, &link->d, &link->g->rot);
             SubVec(&d, pb, pa);
             f32 dot = PSVECDotProduct(&axis, &d);
             ScaleVector(&proj, axis, dot);
@@ -355,7 +334,7 @@ void InitPSysFromDesc(PSys* sys, const PSysDesc* desc, const void* owner) {
         const PanelVert* vertex = &desc->verts[i];
         const ValMatrix* m = (const ValMatrix*)owner;
         RVec3 p;
-        Transform(&p, vertex->pos, m);
+        TransformPointByMtx(&p, vertex->pos, m);
         AddPart(sys, &p, vertex->mass, vertex->collision_radius);
     }
     for (i = 0; i < desc->nEdges; i++) {
@@ -510,8 +489,8 @@ void DrawPSysSticks(PSys* sys, const ValMatrix* draw_frame) {
             RVec3 b = sys->pos[ib];
             RVec3 wa;
             RVec3 wb;
-            Transform(&wa, a, draw_frame);
-            Transform(&wb, b, draw_frame);
+            TransformPointByMtx(&wa, a, draw_frame);
+            TransformPointByMtx(&wb, b, draw_frame);
             DrawLineSegment(&wa, &wb, col, 0.04f);
         }
     }

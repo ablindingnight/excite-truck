@@ -47,6 +47,7 @@ class Window;
 class UIWidget;
 
 #include "game/window.h"
+#include "game/vecmul.h"
 
 extern "C" {
 
@@ -84,26 +85,6 @@ void (*gWindowUpdateCallback)(void);
 f32 gWidgetWindowFade;  // fade
 u8 gUiWindowOpened;
 u8 gSkipWindowCloseSound;
-
-// Projection helper names unproven.
-static inline f32 TransformCoordinate(const VecP& in, f32 x, f32 y, f32 z) {
-    return in.x * x + in.y * y + in.z * z;
-}
-
-static inline void XformVec(const ValMatrix* xform, const VecP* in, VecP* out) {
-    if (out == in) {
-        f32 x = TransformCoordinate(*in, xform->rot.x.x, xform->rot.y.x, xform->rot.z.x);
-        f32 y = TransformCoordinate(*in, xform->rot.x.y, xform->rot.y.y, xform->rot.z.y);
-        f32 z = TransformCoordinate(*in, xform->rot.x.z, xform->rot.y.z, xform->rot.z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = TransformCoordinate(*in, xform->rot.x.x, xform->rot.y.x, xform->rot.z.x);
-        out->y = TransformCoordinate(*in, xform->rot.x.y, xform->rot.y.y, xform->rot.z.y);
-        out->z = TransformCoordinate(*in, xform->rot.x.z, xform->rot.y.z, xform->rot.z.z);
-    }
-}
 
 /* Helper unproven: retail creates 0.0f and the int-to-float bias BEFORE the other constants of DrawWindowCursor, so an
    unused static function with those two was compiled here (dead static functions keep their constants). */
@@ -169,7 +150,7 @@ void RenderWidgetWindows(void) {
             ResetTransformMatrix(&m);
             SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
             v.Set(-(f32)w->x, (f32)w->y, 0.0f);
-            XformVec(&m, &v, &t);
+            MulVecM(&t, &v, &m.rot);
             m.pos.x += t.x;
             m.pos.y += t.y;
             m.pos.z += t.z;
