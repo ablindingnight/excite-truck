@@ -731,6 +731,7 @@ struct Pickup {
     void DrawQuestion(Color col);          // Name unproven
     Palette* GetPalette(void);
     void Update(void);
+    int Take(const CarBody* race_car);
     ValMatrix* Frame(void) { return solid_object; }
 
     ValVec3 pos;            // offset 0x0
@@ -1462,9 +1463,6 @@ inline f32 CarHud::Advance(void) {
     return add;
 }
 
-/* Helper name unproven: where the car is. */
-static inline const RVec3& CarPos(const CarBody* race_car) { return race_car->mtx.pos; }
-
 // Adds the coins a car picked up in this step to its count and lights one of its four flashes for each. Returns the points they are worth.
 inline s32 Coins::Collect(int id) {
     if (enabled) {
@@ -1499,6 +1497,29 @@ static inline void SpawnEffect(const ValVec3& pos, const CarBody* car, int id) {
     ev.slot = car->hint[0];
     ev.id = id;
     AppendPhysEvent(10, &ev, sizeof(ev));
+}
+
+// Whether the car takes this pickup now: a spin trigger it has driven through, or any other within 5 metres. Name unproven.
+inline int Pickup::Take(const CarBody* race_car) {
+    if (kind == kPickupSpin) {
+        if ((f32)__fabs(respawn) <= __float_epsilon[0]) {
+            int index = race_car->index;
+            if (hit[index]) {
+                if (big) {
+                    SpawnEffect(pos, race_car, 0x97);
+                }
+                respawn = ActSeqGetResetTime(objs[which]);
+                hit[index] = 0;
+                return 1;
+            }
+        }
+        return 0;
+    }
+    if ((f32)__fabs(respawn) <= __float_epsilon[0] && PSVECSquareDistance(&race_car->mtx.pos, &pos) < 25.0f) {
+        respawn = ActSeqGetResetTime(objs[which]);
+        return 1;
+    }
+    return 0;
 }
 
 void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles) {
@@ -1594,7 +1615,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
         }
         for (j = 0; j < puddles->count; j++) {
             Puddle* puddle = puddles->data[j];
-            const RVec3& pos = CarPos(race_car);
+            const RVec3& pos = race_car->mtx.pos;
             if (Sq(pos.x - puddle->pos.x) + Sq(pos.z - puddle->pos.z) < Sq(puddle->r) ? race_car->airborne > 0 : 0) {
                 f32 v = race_car->engineHeat - 0.1f;
                 race_car->engineHeat = MaxF(0.0f, v);
@@ -1602,30 +1623,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
         }
         for (i = 0; i < stars->count; i++) {
             Pickup* pickup = stars->data[i];
-            int got;
-            if (pickup->kind == kPickupSpin) {
-                // PROVISIONAL saved hit-index ownership; original spelling unproven.
-                int mineIndex;
-                // __fabs returns double; convert its magnitude to f32 before the float tolerance test.
-                if ((f32)__fabs(pickup->respawn) <= __float_epsilon[0] &&
-                    (mineIndex = race_car->index, pickup->hit[mineIndex])) {
-                    if (pickup->big) {
-                        SpawnEffect(pickup->pos, race_car, 0x97);
-                    }
-                    pickup->respawn = ActSeqGetResetTime(pickup->objs[pickup->which]);
-                    got = 1;
-                    pickup->hit[mineIndex] = 0;
-                } else {
-                    got = 0;
-                }
-            } else if ((f32)__fabs(pickup->respawn) <= __float_epsilon[0] &&
-                       PSVECSquareDistance(&CarPos(race_car), &pickup->pos) < 25.0f) {
-                pickup->respawn = ActSeqGetResetTime(pickup->objs[pickup->which]);
-                got = 1;
-            } else {
-                got = 0;
-            }
-            if (got) {
+            if (pickup->Take(race_car)) {
                 if (pickup->big) {
                     GameSound* snd = starSnd;
                     if (snd) {
@@ -1634,9 +1632,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
                         snd->stop = 0;
                     }
                 }
-                lastPos.x = pickup->pos.x;
-                lastPos.y = pickup->pos.y;
-                lastPos.z = pickup->pos.z;
+                lastPos.Set(pickup->pos);
                 star = pickup->objs[pickup->which];
                 meter = 0.0f;
                 TutorialEvent(4, id, 0);
