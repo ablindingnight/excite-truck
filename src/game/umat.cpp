@@ -2,6 +2,7 @@
 // sets with road textures and a sky model, plus a global_parameters node. Names are guesses apart
 // from the keys and messages.
 // Class "UMat". Talks to: gmat, objplace, model, texture, valtable.
+#include "game/objplace.h"
 #include "game/texture.h"
 #include "game/res.h"
 #include <string.h>
@@ -19,8 +20,6 @@
 #include "game/gmat.h"
 
 extern "C" {
-void AddSetPlacer(ValueNode* node);
-SetPlacer* FindSetPlacerByName(const char* name);
 }
 
 typedef s32 (*TexLoader)(const char* name);

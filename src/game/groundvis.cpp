@@ -2,6 +2,7 @@
 // keeps the active ground set, and walks the terrain quadtree to build per-frame visibility masks.
 // Names are guesses apart from the value keys and messages.
 // Talks to: gmat, xlobj, objplace, tree, faninfo, mrender.
+#include "game/objplace.h"
 #include "game/shadowvol.h"
 #include "game/xlobj.h"
 #include "game/world.h"
@@ -69,9 +70,6 @@ u32 AddGMatVertex(GMat* t, const ValVec3* p);  // defined u16 in gmat.cpp; MWCC 
 #else
 u16 AddGMatVertex(GMat* g, const ValVec3* v);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
-void InitGroundObjects(void);
-void FreeObjectPlacerSets(void);
-void DrawSetPlacer(SetPlacer* placer);
 void LoadLayerWeightMaps(void);
 void ReleaseLayerWeightTextures(void);
 u32 GetLayerWeight(short x, short z, int layer);  // layer weight (lweight.cpp; defined there returning u8)
@@ -160,13 +158,11 @@ static inline int MaskLevel(int n) {
     return 0;
 }
 
-void ResetSetPlacer(SetPlacer* set);
 
 
 
 
 void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
-void QueueObjLoc(ObjList* list, const ValVec3* pos, u16 kind, f32 scale);
 }
 
 extern "C" {

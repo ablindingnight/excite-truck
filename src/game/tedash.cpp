@@ -1,3 +1,4 @@
+#include "game/objplace.h"
 #include "game/terrpick.h"
 #include "game/gmat.h"
 #include "game/skagbag.h"
@@ -114,8 +115,6 @@ struct Cmd2 {
 
 extern "C" {
 void ExtractTweakersFromLayer(FixedSimpleArray<ObjItem, 16>* list, u8** clump, SetPlacer* objs, s32 layer);
-s32 GetGroundObjectLayerCount(SetPlacer* objs);
-void UpdateSetPlacer(SetPlacer* placer);
 void WriteRacingLine(int , void* );
 int FindFirstFile(const char* pattern, char* name, int n);
 int FileFindNext(int h, char* name, int n);

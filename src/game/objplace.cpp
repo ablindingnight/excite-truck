@@ -4,6 +4,7 @@
 // queued per frame into blocks from a shared allocator and drawn with 16 random rotations per object,
 // swaying or facing the camera. Names are guesses apart from the strings.
 // Talks to: gndtex, groundvis, model, texture, res, tedash.
+#include "game/objplace.h"
 #include "game/mem.h"
 #include "game/texture.h"
 #include "game/res.h"
