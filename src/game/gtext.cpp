@@ -325,17 +325,13 @@ static inline int EscDraw(const char* text, f32 x, f32 y, f32 z, f32 h, u32 colo
     return 0;
 }
 
-static inline const char* EscName(const int& i) { return gTextEscapeSequences.data[i].name; }
-
-static inline EscSeq* GetEscapeEntry(int i) { return &gTextEscapeSequences[i]; }
-
 static inline int EscAdv(const char* const& text, f32 h, double& adv) {
     EscSeq* escape;
     if (*text == '\\') {
-        int i;
+        s32 i;
         for (i = 0; i < gTextEscapeSequences.count; i++) {
             if (strncasecmp(text + 1, gTextEscapeSequences[i].Name(), strlen(gTextEscapeSequences[i].Name())) == 0) {
-                escape = GetEscapeEntry(i);
+                escape = gTextEscapeSequences.At(i);
                 if (escape->art) {
                     f32 art_scale = h / GetArtHeight(escape->art, escape->artIdx);
                     const f32 width = GetPictureWidth(escape->art, escape->artIdx);
@@ -345,7 +341,7 @@ static inline int EscAdv(const char* const& text, f32 h, double& adv) {
                 } else {
                     adv = h * escape->scale;
                 }
-                return strlen(EscName(i)) + 1;
+                return strlen(gTextEscapeSequences.data[i].name) + 1;
             }
         }
     }
@@ -588,9 +584,9 @@ void SetDefaultOutlineColor(void) { gOutlineColor = gDefaultOutlineColor; }
 static inline int EscWidth(const char* text, const int& i, f32 h, double& adv) {
     EscSeq* escape;
     if ((s8)text[i] == '\\') {
-        for (int j = 0; j < gTextEscapeSequences.count; j++) {
+        for (s32 j = 0; j < gTextEscapeSequences.count; j++) {
             if (strncasecmp(text + i + 1, gTextEscapeSequences[j].Name(), strlen(gTextEscapeSequences[j].Name())) == 0) {
-                escape = GetEscapeEntry(j);
+                escape = gTextEscapeSequences.At(j);
                 if (escape->art) {
                     h /= (GetArtHeight(escape->art, escape->artIdx));
                     f32 art_width = GetPictureWidth(escape->art, escape->artIdx);
@@ -598,7 +594,7 @@ static inline int EscWidth(const char* text, const int& i, f32 h, double& adv) {
                 } else {
                     adv = h * escape->scale;
                 }
-                return strlen(EscName(j)) + 1;
+                return strlen(gTextEscapeSequences.data[j].name) + 1;
             }
         }
     }
