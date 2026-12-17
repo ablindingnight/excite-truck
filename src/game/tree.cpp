@@ -324,16 +324,10 @@ void InitTreeRec(TreeRec* tr, const TRot* placement, const TreeType* tree_type) 
     tr->hit = 0;
 }
 
-static inline void SetV(RVec3& v, f32 x, f32 y, f32 z) {
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
-
 static inline void ReadCyl(TreeType* tree_type, ValueNode* node, RVec3& center) {
     const ValVec3 p1 = node->GetVec3("cyl_p1");
     const ValVec3 p2 = node->GetVec3("cyl_p2");
-    SetV(center, Lerp(p1.x, p2.x, 0.5f), Lerp(p1.y, p2.y, 0.5f), Lerp(p1.z, p2.z, 0.5f));
+    center.Set(Lerp(p1.x, p2.x, 0.5f), Lerp(p1.y, p2.y, 0.5f), Lerp(p1.z, p2.z, 0.5f));
     tree_type->cyl.center = center;
     tree_type->cyl.axis.x = p1.x - p2.x;
     tree_type->cyl.axis.y = p1.y - p2.y;

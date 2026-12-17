@@ -35,12 +35,6 @@ static inline void SetLength(ValVec3* v, f32 len) {
 }
 
 
-static inline void AddScaled(DVtx* o, const ValVec3* a, const ValVec3* b, f32 k) {
-    o->pos.x = a->x + b->x * k;
-    o->pos.y = a->y + b->y * k;
-    o->pos.z = a->z + b->z * k;
-}
-
 
 s32 gDebugSphereModel;
 f32 gDebugSphereRadius;
@@ -128,12 +122,6 @@ void FreeDebugGeometry(void) {
 }
 
 // Arrow head (a four-sided pyramid) at pos pointing along dir.
-static inline void AddV(DVtx* o, const DVtx* a, const ValVec3* b) {
-    o->pos.x = a->pos.x + b->x;
-    o->pos.y = a->pos.y + b->y;
-    o->pos.z = a->pos.z + b->z;
-}
-
 void DrawDebugArrow(const ValVec3* pos, const ValVec3* dir, f32 size, u32 color) {
     Mat3 basis;
     DVtx vertices[5];
@@ -145,16 +133,16 @@ void DrawDebugArrow(const ValVec3* pos, const ValVec3* dir, f32 size, u32 color)
     vertices[0].pos.x = 0.0f;
     vertices[0].pos.y = 0.0f;
     vertices[0].pos.z = 0.0f;
-    AddScaled(&vertices[1], &basis.z, &basis.x, -1.0f);
-    AddScaled(&vertices[2], &basis.z, &basis.x, 1.0f);
-    AddScaled(&vertices[3], &basis.z, &basis.y, -1.0f);
-    AddScaled(&vertices[4], &basis.z, &basis.y, 1.0f);
+    AddScaledVec3(&vertices[1].pos, basis.z, basis.x, -1.0f);
+    AddScaledVec3(&vertices[2].pos, basis.z, basis.x, 1.0f);
+    AddScaledVec3(&vertices[3].pos, basis.z, basis.y, -1.0f);
+    AddScaledVec3(&vertices[4].pos, basis.z, basis.y, 1.0f);
     u32 dark = HalveColor(color);
     for (int i = 0; i < 5; i++) {
         vertices[i].color = color;
         vertices[i].u = 0.1f * i;
         vertices[i].v = 0.1f * i;
-        AddV(&vertices[i], &vertices[i], pos);
+        AddVec3(&vertices[i].pos, vertices[i].pos, *pos);
     }
     vertices[0].color = dark;
     u16 idx[6] = {0, 1, 2, 0, 4, 3};
