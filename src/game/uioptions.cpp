@@ -8,6 +8,7 @@
 #include "game/mrender.h"
 #include "game/mem.h"
 #include "game/common.h"
+#include "game/pathcareer.h"
 #include "game/gtext.h"
 #include "game/credits.h"
 #include "game/uiapi.h"
@@ -48,7 +49,6 @@ void ShowUnlockMenu(void);
 void ShowUnitsMenu(void);
 void fn_8024C370(void);
 void ShowStatsMenu(void);
-u8 IsCareerPathFullyUnlocked(int a);
 void MenuDoControlUnified(void);
 int ConfirmEraseBody(int unused);
 int AreSpecialIconsUnlocked(void);
@@ -414,7 +414,7 @@ public:
         return 0;
     }
 
-    u8 dolby;  // offset 0x18
+    bool dolby;  // offset 0x18
 };
 
 extern "C" {

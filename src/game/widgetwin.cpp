@@ -57,11 +57,6 @@ void ProcessWidgetWindowUpdate(void);
 void RenderWidgetWindows(void);
 void DrawWindowCursor(void);
 void fn_80230DA0(void);
-#ifdef __MWERKS__
-  // defined char in unk_80127398.cpp; the game reads the whole register
-#else
-  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
-#endif
 void CallWindowFade(Window* w, int phase, WinFade* fade, f32 t);
 void RunWidgetWindowFrame(void);
 void PresentWindowCloseFrames(void);

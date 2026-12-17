@@ -69,7 +69,6 @@ struct ModeEntry {
 
 extern "C" {
 void ShowBootLogoLayout(const char* lyt);
-int IsCareerPathFullyUnlocked(int a);
 int AreFirstTwoControllersConnected(void);
 void DisplayThankYouScreen(void);
 }

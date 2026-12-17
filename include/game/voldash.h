@@ -8,6 +8,7 @@ void InitVolumeDash(void);
 void FreeVolumeDash(void);
 void OpenVolumeDash(void);
 void CloseVolumeDash(void);
+bool IsVolumeDashOpen(void);
 void DrawVolumeDash(void);
 void UpdateVolumeDash(void);
 int HandleVolumeDashKey(int key);

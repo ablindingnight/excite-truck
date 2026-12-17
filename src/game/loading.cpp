@@ -13,6 +13,7 @@ struct HighScore;
 #include <string.h>
 
 #include "game/common.h"
+#include "game/voldash.h"
 #include "game/gtext.h"
 #include "game/uidraw.h"
 #include "game/highscore.h"
@@ -77,11 +78,6 @@ extern "C" {
 void GetStartLine(V2* center, V2* dir);
 }  // extern "C"
 extern "C" {
-#ifdef __MWERKS__
-int IsVolumeDashOpen(void);  // defined char in voldash.cpp; the game reads the whole register
-#else
-char IsVolumeDashOpen(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
-#endif
 f32 CalculateTimeLimit(s32 event, s32 difficulty);
 }
 

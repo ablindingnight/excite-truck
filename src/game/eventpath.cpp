@@ -106,7 +106,7 @@ int HasContestTopGrade(const char* name);
 int IsBracketPassed(const char* name);
 int IsBracketUnlocked(const char* name);
 void GetBracketPathText(const char* name, char* out, int n);
-int IsPathFullyUnlocked(IPath* p);
+bool IsPathFullyUnlocked(IPath* p);
 int IsEventPathDone(IPath* p);
 
 int LoadContestEvent(Contest* c, ValueNode* n) {
@@ -280,7 +280,7 @@ Path* GetCareerPath(int i) { return &gSlotPaths[IdentGetCurrentSlot()].career[i]
 
 Path* GetChallengePath(int i) { return &gSlotPaths[IdentGetCurrentSlot()].chal[i]; }
 
-int IsCareerPathFullyUnlocked(int i) { return IsPathFullyUnlocked(GetCareerPath(i)); }
+bool IsCareerPathFullyUnlocked(int i) { return IsPathFullyUnlocked(GetCareerPath(i)); }
 
 int IsCareerPathDoneInSlot(int i, int slot) {
     int cur = IdentGetCurrentSlot();
@@ -302,7 +302,7 @@ int IsChallengePathDoneInSlot(int i, int slot) {
 
 int IsChallengePathDone(int i) { return IsChallengePathDoneInSlot(i, IdentGetCurrentSlot()); }
 
-int IsPathFullyUnlocked(IPath* p) {
+bool IsPathFullyUnlocked(IPath* p) {
     for (int i = 0; i < p->Count(); i++) {
         if (!p->Get(i)->Unlocked()) {
             return 0;

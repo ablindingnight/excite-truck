@@ -43,7 +43,7 @@ extern int gVolumeDashSelection;
 extern ILayout *gVolumeDashLayout;
 extern int (*gVolumeDashKeyCallback)(int, int);
 extern void (*gVolumeDashDrawCallback)(void);
-extern char gVolumeDashOpen;
+extern bool gVolumeDashOpen;
 extern float gVolumeDashStartMusicVolume, gVolumeDashStartEffectsVolume,
     gVolumeDashMusicVolume, gVolumeDashEffectsVolume, gVolumeDashLeftTime, gVolumeDashRightTime;
 
@@ -391,8 +391,8 @@ void SetVolumeDashCallbacks(int (*key_callback)(int, int), void (*draw_callback)
     gVolumeDashDrawCallback = draw_callback;
 }
 
-extern char gVolumeDashOpen;
-char IsVolumeDashOpen(void) {
+extern bool gVolumeDashOpen;
+bool IsVolumeDashOpen(void) {
     return gVolumeDashOpen;
 }
 
@@ -407,7 +407,7 @@ float gVolumeDashStartMusicVolume;
 float gVolumeDashStartEffectsVolume;
 float gVolumeDashMusicVolume;
 float gVolumeDashEffectsVolume;
-char gVolumeDashOpen;
+bool gVolumeDashOpen;
 float gVolumeDashLeftTime;
 float gVolumeDashRightTime;
 ILayout *gVolumeDashLayout;

@@ -101,17 +101,6 @@ void ForgetSplitScreenCarTexture(void);
 int fn_80231504(int );
 void DrawWhiteout(void);
 
-#ifdef __MWERKS__
-int IsVolumeDashOpen(void);  // defined char in voldash.cpp; the game reads the whole register
-#else
-char IsVolumeDashOpen(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
-#endif
-#ifdef __MWERKS__
-  // defined char in unk_80127398.cpp; the game reads the whole register
-#else
-  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
-#endif
-
 // overlay.cpp / escape.cpp / replay.cpp / raceload.cpp (C++ linkage; this part of the file sits in an extern "C" block)
 extern "C++" {
 void CheckRaceWeather(void);

@@ -117,6 +117,7 @@ void ClearBracket(Bracket* b);
 void UnloadPath(Path* p);
 
 Path* GetCareerPath(int i);
+bool IsCareerPathFullyUnlocked(int i);
 int IsCareerPathDone(int i);
 int IsEventPathDone(IPath* p);
 void CalculateUncappedDifficultyScores(int difficulty, s32* total, s32* max);
