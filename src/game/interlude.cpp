@@ -18,6 +18,7 @@ class LineFollower;
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/eventtype.h"
 #include "game/league.h"
 #include "game/deity.h"
 #include "game/interlude.h"
@@ -1019,11 +1020,11 @@ void debug_event(void) {
                 case kIlWhereStart: {
                     // Retail copies the point as two words: a constructor-less copy (IV2's copy constructor moves floats).
                     ValPoint off = tp->pt;
-                    if (GetPhysicsRaceOpts()->type & 0x100) {
+                    if (GetPhysicsRaceOpts()->type & kEventRaceFlag) {
                         Respawn pose = car->block;
                         InitCarStart(&pose, i, car->car_type);
                         place = pose;
-                    } else if (GetPhysicsRaceOpts()->type & 0x100) {
+                    } else if (GetPhysicsRaceOpts()->type & kEventRaceFlag) {
                         f32 spacing = 0.61f + (GetLeague(-1)->carLen + GetAiCarHalfLength());
                         PlaceCarAtLineOffset(pl, GetDeityCar(i)->Ideal(), 0.0f, off.y + -spacing * (f32)k);
                     } else {

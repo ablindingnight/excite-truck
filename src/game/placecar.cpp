@@ -7,6 +7,7 @@
 #include "game/aidriver.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/eventtype.h"
 #include "game/aiwidth.h"
 #include "game/phystask.h"
 #include "game/physics.h"
@@ -49,7 +50,7 @@ extern "C" {
 int GetCarStartMode(int mode) {
     EventDesc* d = GetPhysicsRaceOpts();
     int r = 1;
-    if (d->type & 0x100) {
+    if (d->type & kEventRaceFlag) {
         int a = GetPhysicsMode();
         int z = (a == 0);
         switch (mode) {

@@ -347,7 +347,7 @@ void* CreateAICar(void) {
     }
     if (park) {
         driver = NewParkDriver();
-    } else if (desc->type & 0x100) {
+    } else if (desc->type & kEventRaceFlag) {
         driver = CreateAIDriver();
     } else if (desc->type & 0x200) {
         driver = GetArenaDriverByType(desc->type);
