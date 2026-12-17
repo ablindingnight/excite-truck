@@ -463,19 +463,17 @@ static inline void DisplaySelectedColor(ColorPick* cp, VehicleInfo* vehicle) {
     GetColorName(cp->colorText, sizeof(cp->colorText), cp->sel);
 }
 
-static inline void ShowSelColor(ColorPick* cp) {
-    VehicleInfo* vehicle = FindVehicleNamed(cp->chassis, 0);
-    if (gGarageSelections.alt) {
-        GetVehicleColor(vehicle, 0)->body = cp->sel;
-    } else {
-        GetVehicleColor(vehicle, 0)->trim = cp->sel;
-    }
-    DisplaySelectedColor(cp, vehicle);
-}
-
 extern "C" {
 
-void ShowSelectionColor(ColorPick* picker) { ShowSelColor(picker); }
+void ShowSelectionColor(ColorPick* picker) {
+    VehicleInfo* vehicle = FindVehicleNamed(picker->chassis, 0);
+    if (gGarageSelections.alt) {
+        GetVehicleColor(vehicle, 0)->body = picker->sel;
+    } else {
+        GetVehicleColor(vehicle, 0)->trim = picker->sel;
+    }
+    DisplaySelectedColor(picker, vehicle);
+}
 
 s32 GetCarSlotCount(CarSlotList* slots) { return slots->count; }
 
