@@ -286,7 +286,7 @@ public:
     bool intro_draw_finished;  // offset 0x5
 };
 
-class ArenaPostRaceOverlay : public GameOverlay {
+class ArenaPostRaceOverlay : public WaitOverlay {
 public:
     ArenaPostRaceOverlay(void) { done = 0; }
     virtual void Reset(void);
@@ -627,7 +627,7 @@ void CreateOverlays(void) {
     }
     gOverlaySet.closure = new ("ClosureOverlay") ClosureOverlay;
     if (HasArenaPostRace()) {
-        gOverlaySet.postRace = (WaitOverlay*)new ("PostRaceOverlay") ArenaPostRaceOverlay;
+        gOverlaySet.postRace = new ("PostRaceOverlay") ArenaPostRaceOverlay;
     } else {
         gOverlaySet.postRace = 0;
     }
