@@ -1238,8 +1238,7 @@ void ShowUnlockedCarsBetweenPoints(int lo, int hi, SessionScreen* extra, u32* co
 
 inline void EvCupBar::Enter(void) {
     if (!still) {
-        m.active = 1;
-        m.idx = GetControlGroup(this);
+        LogoMover::Enter();
     }
     if (cup) {
         m.vis = 0;
@@ -1478,8 +1477,7 @@ static inline void RefreshEvent(EvEventBar* event_bar) {
 }  // extern "C"
 
 inline void EvEventBar::Enter(void) {
-    m.active = 1;
-    m.idx = GetControlGroup(this);
+    LogoMover::Enter();
     if (contest) {
         m.vis = 0;
         JumpTo(GetX(), GetY());
