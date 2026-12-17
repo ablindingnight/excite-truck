@@ -127,8 +127,7 @@ inline void LoadTrack(UiAnimTrack* track, ValueNode* sub) {
                     k->t = node->GetFloat("t");
                     k->scale = node->GetFloat("scale", prev->scale);
                     k->alpha = node->GetFloat("alpha", prev->alpha);
-                    const ValPoint& defaultOffset = prev->p;
-                    SetV2(k->p, node->GetPointOr("offset", defaultOffset));
+                    SetV2(k->p, node->GetPointOr("offset", ValPoint(prev->p)));
                 }
             }
         } else {
