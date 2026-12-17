@@ -22,19 +22,31 @@ extern CarBody* gCarBodies[kRaceCarSlots];
 
 #include "game/cargear.h"
 
+CarGear* gCarGears;
+
 class CarGearMgr : public Drawable {
 public:
     CarGearMgr(void) {}
-    virtual ~CarGearMgr(void);
-    virtual void Init(void);
-    virtual void Reset(void);
-    virtual void Update(void);
-    virtual void End(void);
-    virtual void OnCarInit(s32 car);
-    virtual void OnCarDestroyed(s32 a);
+    virtual void End(void) {
+        delete[] gCarGears;
+        gCarGears = 0;
+    }
+    virtual void OnCarDestroyed(s32 a) {}
+    virtual void Update(void) {
+        int i;
+        for (i = 0; i < gCarElemCount; i++) {
+            gCarGears[i].Compute(i);
+        }
+    }
+    virtual void Reset(void) {
+        int i;
+        for (i = 0; i < gCarElemCount; i++) {
+            gCarGears[i].Clear(i);
+        }
+    }
+    virtual void OnCarInit(s32 car) { gCarGears[car].Update(car); }
+    virtual void Init(void) { gCarGears = new ("carelem") CarGear[gCarElemCount]; }
 };
-
-CarGear* gCarGears;
 
 extern "C" void CreateCarGearMgr(void) { new ("carelmgr") CarGearMgr; }
 
@@ -169,30 +181,3 @@ void CarGear::Compute(int car) {
         drive_ratio *= -0.67f;
     }
 }
-
-CarGearMgr::~CarGearMgr(void) {}
-
-void CarGearMgr::End(void) {
-    delete[] gCarGears;
-    gCarGears = 0;
-}
-
-void CarGearMgr::OnCarDestroyed(s32 a) {}
-
-void CarGearMgr::Update(void) {
-    int i;
-    for (i = 0; i < gCarElemCount; i++) {
-        gCarGears[i].Compute(i);
-    }
-}
-
-void CarGearMgr::Reset(void) {
-    int i;
-    for (i = 0; i < gCarElemCount; i++) {
-        gCarGears[i].Clear(i);
-    }
-}
-
-void CarGearMgr::OnCarInit(s32 car) { gCarGears[car].Update(car); }
-
-void CarGearMgr::Init(void) { gCarGears = new ("carelem") CarGear[gCarElemCount]; }

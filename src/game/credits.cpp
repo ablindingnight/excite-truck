@@ -576,4 +576,3 @@ extern "C" void FadeOutCredits(void) {
 }
 
 extern "C" int CanSkipCredits(void){return (gCreditsKeyEnabler && gCreditsKeyEnabler->done) || gCreditsSkippable;}
-

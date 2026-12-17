@@ -363,4 +363,3 @@ const char* NewParkDriver_rtt_pack_lon(void) { return GetEventAiString("rtt_pack
 s32 GetRacingCarCount(void) { return gRacingCarCount; }
 
 }  // extern "C"
-

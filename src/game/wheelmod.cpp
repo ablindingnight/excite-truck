@@ -91,8 +91,6 @@ int GetWheelLODFromDistance(WheelMod* w, const ValVec3* pos);
 void RotateWheelForSpin(WheelMod* w, int lod, f32 spin);
 s32 GetWheelSlotIndex(s32 car, s32 index);
 u32 CreateModelMaskFromState(u32 state);
-void DrawWheelGroundShadow(WheelMod* wheel, const ValMatrix* wheel_frame, s16 hint);
-WheelMod* GetWheelMod(s32 car, s32 index);
 
 void InitWheelMods(void) {
     InitializeWheelClassTabs();
@@ -542,28 +540,4 @@ WheelAnim::WheelAnim(const char* name) {
     memset(&slot, 0, sizeof(WheelPose));
     wheel = 0;
     RegisterShadowCaster(this);
-}
-
-WheelAnim::~WheelAnim(void) {}
-
-void WheelAnim::Draw(void) {
-    if (wheel) {
-        DrawWheelModel(wheel, &frame);
-    }
-}
-
-void WheelAnim::DrawShadow(void) {
-    if (wheel) {
-        DrawWheelGroundShadow(wheel, &frame, Flags());
-    }
-}
-
-void WheelAnim::Set(const AnimSlot* anim_slot) {
-    AnimObj::Set(anim_slot);
-    slot = *(const WheelPose*)anim_slot;
-    if (slot.live) {
-        wheel = GetWheelMod(slot.car, slot.index);
-    } else {
-        wheel = 0;
-    }
 }

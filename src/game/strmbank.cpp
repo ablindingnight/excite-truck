@@ -27,18 +27,17 @@ public:
 
 class NullStrmBank : public StrmBank {
 public:
-    virtual ~NullStrmBank(void);
-    virtual int LoadBank(s32 a);
-    virtual void UnloadBank(s32 a);
-    virtual void vf14(s32 a, s32 b, s32 c);
-    virtual void vf18(void);
-    virtual void vf1C(void);
-    virtual void vf20(s32 a);
-    virtual int vf24(void);
-    virtual int vf28(void);
-    virtual void vf2C(void);
-    virtual void vf30(void);
-    virtual void vf34(void);
+    virtual int LoadBank(s32 a) { return 1; }
+    virtual void UnloadBank(s32 a) {}
+    virtual void vf14(s32 a, s32 b, s32 c) {}
+    virtual void vf18(void) {}
+    virtual void vf1C(void) {}
+    virtual void vf20(s32 a) {}
+    virtual int vf24(void) { return 0; }
+    virtual int vf28(void) { return 0; }
+    virtual void vf2C(void) {}
+    virtual void vf30(void) {}
+    virtual void vf34(void) {}
 };
 
 StrmBank* gStreamBank;
@@ -75,27 +74,3 @@ StrmBank* CreateNullStreamBank(void) {
 }
 
 }  // extern "C"
-
-NullStrmBank::~NullStrmBank(void) {}
-
-int NullStrmBank::LoadBank(s32 a) { return 1; }
-
-void NullStrmBank::UnloadBank(s32 a) {}
-
-void NullStrmBank::vf14(s32 a, s32 b, s32 c) {}
-
-void NullStrmBank::vf18(void) {}
-
-void NullStrmBank::vf1C(void) {}
-
-void NullStrmBank::vf20(s32 a) {}
-
-int NullStrmBank::vf24(void) { return 0; }
-
-int NullStrmBank::vf28(void) { return 0; }
-
-void NullStrmBank::vf2C(void) {}
-
-void NullStrmBank::vf30(void) {}
-
-void NullStrmBank::vf34(void) {}

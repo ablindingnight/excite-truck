@@ -204,11 +204,3 @@ extern "C" void LerpRMtx(ValMatrix* out, const ValMatrix* a, const ValMatrix* b,
     out->rot.y = y;
     out->rot.z = z;
 }
-
-PhobStatic::~PhobStatic(void) {}
-
-void PhobStatic::FillDrawState(u8* buf) {}
-
-s32 CollVolume::GetPacketSize(const RPacket* p) { return 0x14; }
-
-void CollVolume::vf38(u8* out) { *out = 0; }

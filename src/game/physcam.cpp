@@ -1330,4 +1330,3 @@ void SaveCameraFiles(const char* qrs, const char* val, const char* txt);
 static void SaveCameras(void) {
     SaveCameraFiles("qcamera3.qrs", "qcamera3.val", "camera3.txt");
 }
-

@@ -10,8 +10,7 @@ class PhobStatic : public CollVolume {
 public:
     PhobStatic(void);
     virtual void Init(BodyDesc* d);
-    virtual ~PhobStatic(void);
-    virtual void FillDrawState(u8* buf);
+    virtual void FillDrawState(u8* buf) {}
 };
 
 #endif

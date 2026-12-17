@@ -38,10 +38,10 @@ public:
     virtual void PostUpdate(void);         // 0x20
     virtual void Notify(const RVec3* v, const RVec3* at, int kind, void* c, void* by);  // 0x24 (empty in the base)
     virtual void FillDrawState(u8* buf);      // 0x28 writes the draw state
-    virtual s32 GetPacketSize(const RPacket* p);    // 0x2C packet size
+    virtual s32 GetPacketSize(const RPacket* p) { return 0x14; }    // 0x2C packet size
     virtual void ApplyPackets(const RPacket* cur, const RPacket* b, f32 t, s32* cur_size, s32* prev_size);  // 0x30
     virtual s32 FillPacket(RPacket* p);    // 0x34
-    virtual void vf38(u8* out);      // 0x38
+    virtual void vf38(u8* out) { *out = 0; }      // 0x38
     // 0x3C: the volume as a rigid body: 0 in the base, `this` in RigidBody (retail's override is a bare blr, and
     // phob clears a RigidBody field, 0x1E4, through the result). Name unproven.
     virtual RigidBody* GetRigidBody(void);

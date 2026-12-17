@@ -143,26 +143,23 @@ public:
 
 class UniformFabricInst : public TrackInst {
 public:
-    virtual ~UniformFabricInst(void);
+    virtual int DrawPass(void) { return 3; }
     virtual void Update(void* ctx);
-    virtual int DrawPass(void);
     virtual void Draw(void* ctx);
 };
 
 class NonUniformFabricInst : public TrackInst {
 public:
-    virtual ~NonUniformFabricInst(void);
+    virtual int DrawPass(void) { return 3; }
     virtual void Update(void* ctx);
-    virtual int DrawPass(void);
     virtual void Draw(void* ctx);
 };
 
 class FabricTMH : public TrackMod {
 public:
-    virtual ~FabricTMH(void);
+    virtual void Draw(TObj* list) {}
     virtual void Swap(TObj* track_obj);
     virtual void Init(TObj* o);
-    virtual void Draw(TObj* list);
     virtual void Add(void* scene, const TObj* track_obj, s32 id);
 };
 
@@ -917,15 +914,3 @@ void FabricTMH::Init(TObj* o) {}
 void FabricTMH::Add(void* scene, const TObj* track_obj, s32 id) { AddFabricMesh(const_cast<TObj*>(track_obj), track_obj->Data(), scene, id); }
 
 extern "C" TrackMod* CreateFabricTMH(void) { return new ("FabricTMH") FabricTMH; }
-
-FabricTMH::~FabricTMH(void) {}
-
-NonUniformFabricInst::~NonUniformFabricInst(void) {}
-
-UniformFabricInst::~UniformFabricInst(void) {}
-
-int UniformFabricInst::DrawPass(void) { return 3; }
-
-int NonUniformFabricInst::DrawPass(void) { return 3; }
-
-void FabricTMH::Draw(TObj* list) {}

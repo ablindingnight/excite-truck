@@ -23,13 +23,25 @@ extern CarBody* gCarBodies[kRaceCarSlots];
 class CarElemMgr : public Drawable {
 public:
     CarElemMgr(void) {}
-    virtual ~CarElemMgr(void);
-    virtual void Init(void);
-    virtual void Reset(void);
-    virtual void Update(void);
-    virtual void End(void);
-    virtual void OnCarInit(s32 car);
-    virtual void OnCarDestroyed(s32 a);
+    virtual void End(void) {
+        delete[] gCarElems;
+        gCarElems = 0;
+    }
+    virtual void OnCarDestroyed(s32 a) {}
+    virtual void Update(void) {
+        int i;
+        for (i = 0; i < gCarElemCount; i++) {
+            gCarElems[i].Compute(i);
+        }
+    }
+    virtual void Reset(void) {
+        int i;
+        for (i = 0; i < gCarElemCount; i++) {
+            gCarElems[i].Clear(i);
+        }
+    }
+    virtual void OnCarInit(s32 car) { gCarElems[car].Update(car); }
+    virtual void Init(void) { gCarElems = new ("carelem") CarElem[gCarElemCount]; }
 };
 
 CarElem* gCarElems;
@@ -68,30 +80,3 @@ void CarElem::Compute(int car) {
     CarBody* race_car = gCarBodies[car];
     ApplyCurve(race_car->engineRpm, race_car->drive_throttle);  // rpm, load
 }
-
-CarElemMgr::~CarElemMgr(void) {}
-
-void CarElemMgr::End(void) {
-    delete[] gCarElems;
-    gCarElems = 0;
-}
-
-void CarElemMgr::OnCarDestroyed(s32 a) {}
-
-void CarElemMgr::Update(void) {
-    int i;
-    for (i = 0; i < gCarElemCount; i++) {
-        gCarElems[i].Compute(i);
-    }
-}
-
-void CarElemMgr::Reset(void) {
-    int i;
-    for (i = 0; i < gCarElemCount; i++) {
-        gCarElems[i].Clear(i);
-    }
-}
-
-void CarElemMgr::OnCarInit(s32 car) { gCarElems[car].Update(car); }
-
-void CarElemMgr::Init(void) { gCarElems = new ("carelem") CarElem[gCarElemCount]; }
