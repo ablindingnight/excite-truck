@@ -70,7 +70,7 @@ struct RingType {
         }
     }
     void Make(int i);
-    int Fits(const struct Ring* r);
+    int Fits(const struct Ring* ring);
     u8 loaded;      // offset 0x0
     char name[30];  // offset 0x1
     s32 model;      // offset 0x20

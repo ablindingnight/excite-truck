@@ -81,7 +81,7 @@ struct CareerRun {
 };
 
 extern "C" {
-void RunEventStart(CareerRun* r);
+void RunEventStart(CareerRun* s);
 int BrowseCareerEvent(s32* sel, IPath* path, const CareerResult* res);
 }
 

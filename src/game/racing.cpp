@@ -53,7 +53,7 @@ void FreeTrackMap(TrackMap* map);
 void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h);
 }  // extern "C"
 extern "C" {
-int DrawBoostGauge(int player);
+int DrawBoostGauge(int view);
 }  // extern "C"
 extern "C" {
 

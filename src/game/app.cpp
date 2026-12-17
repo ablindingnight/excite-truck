@@ -82,7 +82,7 @@ void RunFrontEnd(void);
 void CleanUpResources(void);
 void fn_80265D4C(void);
 
-void GameDoEve(int eve, int track);
+void GameDoEve(int track, int eve);
 }
 
 

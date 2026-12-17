@@ -146,7 +146,7 @@ public:
         cur = (n + cur - 1) % n;
     }
     virtual void Next(void) { cur = (cur + 1) % count; }
-    virtual void SetEnv(EvPairs** pairs, const char* env);  // 0x30
+    virtual void SetEnv(EvPairs** pairs, const char* env_);  // 0x30
     virtual void Select(s32 track, s32 eve);               // 0x34
     virtual s32 Get(s32* track, s32* eve) {                 // 0x38
         EvPick* q = &ents[cur];
@@ -271,7 +271,7 @@ struct GroupEntry {
 // Location (country) screen of the multiplayer course choice ("multi_country.lyt").
 class CountryScreen : public MenuState {
 public:
-    CountryScreen(PathEventList* l);
+    CountryScreen(PathEventList* events);
     virtual ~CountryScreen(void) {}
     virtual void Enter(void);
     virtual void Update(void);
@@ -298,7 +298,7 @@ public:
     virtual void Enter(void);
     virtual void Update(void);
     void Refresh(void);
-    void Select(s32 id);
+    void Select(s32 id_);
     char* Name(void);
     const char* CourseName(int i);
     s32 CourseId(int i);

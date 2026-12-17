@@ -1135,7 +1135,7 @@ const char* GetCareerCompletedReason(void);
 
 extern "C" {
 
-int ShowCupSelectionScreen(s32* bracket, IPath* path);
+int ShowCupSelectionScreen(s32* sel, IPath* path);
 int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath* path);
 
 // The career event browser: starts on the selected event (or the first one not yet unlocked), then lets the
@@ -1577,7 +1577,7 @@ inline int ScoreAccumulator::AnimsBusy(void) {
 }
 extern "C" {
 
-void ShowEventUnlockedMessage(const char* title, const char* msg);
+void ShowEventUnlockedMessage(const char* title, const char* message);
 
 // Score tally frame: counts up (stopping the tally sound at the target), waits for the queued animations,
 // then selects the event and shows what the result opened (cup done, difficulty unlocked, career done);

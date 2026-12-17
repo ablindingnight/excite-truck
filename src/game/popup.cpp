@@ -52,7 +52,7 @@ struct PopupDef {
 }  // namespace
 
 extern "C" {
-void DrawBetaPopupStub(int x, int y, int size);
+void DrawBetaPopupStub(int , int , int );
 void fn_801DE88C(int id);
 void DrawBuiltinPopup(int id);
 void DismissPopup(void);

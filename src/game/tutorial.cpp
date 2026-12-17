@@ -154,7 +154,7 @@ extern "C" {
 void DrawTutorialPopup(const char* title, const char* msg);
 int GetTutorialLevelInEvent(void);
 void RemoveStuntWatcher(class StuntWatcher* w);  // remove stunt watcher
-void StartRingChalSet(int a, int b, int c);
+void StartRingChalSet(int a, int b, int set);
 
 
 void SetNamedCamera(const char* name, int a);

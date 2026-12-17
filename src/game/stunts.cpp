@@ -1505,7 +1505,7 @@ inline void RingTracker::Stop(const RaceCarRec* race_car) {
 
 // The two count-up sounds of the score counter.
 struct CountSound {
-    CountSound(const char* a, const char* b, int car);
+    CountSound(const char* loop_name, const char* end_name, int car);
     ~CountSound(void) {
         if (count_end) {
             delete count_end;

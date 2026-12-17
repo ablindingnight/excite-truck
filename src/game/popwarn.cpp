@@ -475,7 +475,7 @@ int ShowCareerDifficultyMenu(void);
 int ShowChallengeDifficultyMenu(void);
 void InitializeProfileSlot(void);
 void SelectAndLoadProfile(void);
-void MenuDoChallengeMode(int a);
+void MenuDoChallengeMode(int arg);
 void StartHeadToHeadMode(void);
 void ShowOptionsMenu(void);
 void RunPlayerRace(void);

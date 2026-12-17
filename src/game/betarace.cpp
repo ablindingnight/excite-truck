@@ -2988,8 +2988,8 @@ f32 GetPickupColorPulse(void);
 }
 
 inline Color LerpColor(Color a, Color b, f32 t);
-inline void DrawMorph(const RVec3& pos, int a, int b);
-inline void DrawSpin(const RVec3& pos, const ValMatrix* m);
+inline void DrawMorph(const RVec3& pos, int tex, int realClock);
+inline void DrawSpin(const RVec3& pos, const ValMatrix* src);
 
 
 // Draws a big pickup while the player's meter is full. With Draw's body it is over the inline budget, so its calls stay
@@ -3290,9 +3290,9 @@ inline int BetaMaster::DrawTimesPage(void) const { return 1; }
 extern "C" {
                  
 }  // extern "C"
-TextElem* GetLapBody(int);
-TextElem* GetLapBody1(int);
-void DrawPlayerLapCounter(int, int, int);
+TextElem* GetLapBody(int player);
+TextElem* GetLapBody1(int player);
+void DrawPlayerLapCounter(int player, int lap, int total);
 
 static inline ILayout* Overlay(void) { return GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout; }
 

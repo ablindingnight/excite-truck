@@ -45,7 +45,7 @@ const char* GetCareerCompletedChassis(void);
 const char* GetSpecialChassis(const char* name);
 const char* GetUnlockReason(const char* name);
 const char* GetExtremeUnlockReason(void);
-void AchSetScoreLimiter(unsigned char on);
+void AchSetScoreLimiter(unsigned char enable);
 void AchievementsCommitSession(void);
 
 class Contest : public IContest {

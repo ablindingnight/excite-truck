@@ -152,7 +152,7 @@ struct ZoneLevel {
 }  // namespace
 
 struct ZoneLevels {
-    ZoneLevels(ValueTable* t);
+    ZoneLevels(ValueTable* table);
     ~ZoneLevels(void) {
         delete[] levels;
         levels = 0;

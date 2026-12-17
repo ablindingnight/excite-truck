@@ -28,7 +28,7 @@
 #include "game/gradesched.h"
 
 extern "C" {
-void CalculateCatchupValues(s32 count);
+void CalculateCatchupValues(s32 n);
 void OnAiGridSetup(int n);
 void AiObstaclesBeginRace(void);
 void FreeAiObstacles(void);

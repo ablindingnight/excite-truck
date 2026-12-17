@@ -47,7 +47,7 @@ struct DriverInfo {
 
 EventInfo* GetEvent(int i);
 TrackInfo* GetTrack(int i);
-EventInfo* FindTrackEvent(int track, int i);
+EventInfo* FindTrackEvent(int track, int n);
 DriverInfo* GetDriver(int i);
 DriverInfo* FindDriver(s32 id);
 VehicleInfo* GetVehicle(int i);
