@@ -52,7 +52,8 @@ void CarElem::Update(int car) { Fetch(car); }
 void CarElem::Fetch(int car) {
     CarBody* race_car = gCarBodies[car];
     CarSetup* src = &race_car->setupA;
-    BuildTorqueCurveFromConfig(&curve, src, 1.25f * race_car->look.engine_power_factor, race_car->look.torque_rpm_factor, race_car->look.power_rpm_factor);
+    BuildTorqueCurveFromConfig(&curve, src, 1.25f * race_car->look.engine_power_factor,
+                               race_car->look.torque_rpm_factor, race_car->look.power_rpm_factor);
     redline = src->redline;
 }
 

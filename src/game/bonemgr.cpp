@@ -78,7 +78,8 @@ typedef void (*BoneCopy)(int start, const void* src, int n);
 
 class BoneMgr {
 public:
-    BoneMgr(BoneCopy v, BoneCopy m, BoneCopy w) : alloc(new ("StackAlloc::buf") u8[0x19000], "BoneHandleAlloc", 0x19000) {
+    BoneMgr(BoneCopy v, BoneCopy m, BoneCopy w)
+        : alloc(new ("StackAlloc::buf") u8[0x19000], "BoneHandleAlloc", 0x19000) {
         copyVec = v;
         copyMtx = m;
         copyWords = w;
@@ -149,7 +150,8 @@ void CopyBoneWords(int start, const u32* src, int n) {
 }
 
 void InitializeBoneManager(void) {
-    gBoneManager = new ("bonemgr") BoneMgr((BoneCopy)CopyBoneVectors, (BoneCopy)CopyBoneMatrices, (BoneCopy)CopyBoneWords);
+    gBoneManager =
+        new ("bonemgr") BoneMgr((BoneCopy)CopyBoneVectors, (BoneCopy)CopyBoneMatrices, (BoneCopy)CopyBoneWords);
     for (int i = 0; i < 22; i++) {
         gBoneMatrices[i].Identity();
     }

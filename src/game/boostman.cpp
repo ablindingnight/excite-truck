@@ -113,7 +113,9 @@ void FreeArenaBound(void* p);
 void RenderBoostArea(BoostArea* area, u32 color);
 }
 
-static inline void Vertex(u32 color, int idx, const Spot& position, f32 u, f32 v) { AddStripDrawVertex(position.x, position.y, position.z, u, v, color, idx); }
+static inline void Vertex(u32 color, int idx, const Spot& position, f32 u, f32 v) {
+    AddStripDrawVertex(position.x, position.y, position.z, u, v, color, idx);
+}
 
 
 inline void BoostVtx::Emit(u32 draw_color, int idx) {
@@ -184,7 +186,8 @@ inline int BoostMan::AddArea(ValueNode* node) {
         int best = -1;
         int k;
         for (k = 0; k < b->n; k++) {
-            if (best < 0 || CalculateDistanceSquared(&b->pts[best], &b->pts[best % b->n]) > CalculateDistanceSquared(&b->pts[k], &b->pts[k % b->n])) {
+            if (best < 0 || CalculateDistanceSquared(&b->pts[best], &b->pts[best % b->n]) >
+                                CalculateDistanceSquared(&b->pts[k], &b->pts[k % b->n])) {
                 best = k;
             }
         }

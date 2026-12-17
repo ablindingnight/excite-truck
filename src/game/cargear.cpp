@@ -55,7 +55,9 @@ void CarGear::Fetch(int car) {
     CarBody* race_car = gCarBodies[car];
     CarElem* e = &gCarElems[car];
     final_drive = race_car->setupA.finalDrive;
-    rpm_to_speed = (6.2831855f / 60.0f) * Lerp(race_car->wheels[0].radius, race_car->wheels[3].radius, race_car->setupA.torqueBalance) / final_drive;
+    rpm_to_speed = (6.2831855f / 60.0f) *
+                   Lerp(race_car->wheels[0].radius, race_car->wheels[3].radius, race_car->setupA.torqueBalance) /
+                   final_drive;
     const CarSetup* src = &race_car->setupA;
     f32 max = e->redline;
     memset(gears, 0, sizeof(gears));

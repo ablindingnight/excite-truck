@@ -107,7 +107,8 @@ u32* GetCarDiffuseLightColor(void) { return &gCarLighting.c1; }
 
 #include "game/trigf.h"
 
-void ParseGaugeDefinition(Gauge* g, ValueNode* node, s32 model, const char* name, f32 scale, f32 offset, const f32* src) {
+void ParseGaugeDefinition(Gauge* g, ValueNode* node, s32 model, const char* name, f32 scale, f32 offset,
+                          const f32* src) {
     g->src = src;
     if (!node->Has(name)) {
         g->bone = 0;
@@ -168,12 +169,14 @@ void DrawGauge(Gauge* g, const ValMatrix* f) {
         }
         GaugePair* from_key = &g->pairs[i];
         GaugePair* to_key = &g->pairs[i + 1];
-        SetJointRotationZ(g->bone, -(from_key->angle + (to_key->angle - from_key->angle) * ((v - from_key->val) / (to_key->val - from_key->val))));
+        SetJointRotationZ(g->bone, -(from_key->angle + (to_key->angle - from_key->angle) *
+                                                           ((v - from_key->val) / (to_key->val - from_key->val))));
         DrawJointModel(g->bone, f);
     }
 }
 
-void SetupNeedleSliderFromNodes(NeedleSlider* s, ValueNode* node, const char* name, const f32* src, f32 scale, f32 offset) {
+void SetupNeedleSliderFromNodes(NeedleSlider* s, ValueNode* node, const char* name, const f32* src, f32 scale,
+                                f32 offset) {
     s->src = src;
     ValueNode* slider_node = node->FindChild(name);
     if (slider_node) {
@@ -417,7 +420,8 @@ void DrawCarBoneSurfs(CarModel* m) {
         if (FAbs(m->car->damage[0]) <= __float_epsilon[0]) {
             MarkBoneMgrDirty();
         }
-        s32 h = mrCreateBoneVectorWordCommand(1, &m->car->dents[bone_surface->first + 1], bone_surface->last - bone_surface->first, 1, &arg, 2);
+        s32 h = mrCreateBoneVectorWordCommand(1, &m->car->dents[bone_surface->first + 1],
+                                              bone_surface->last - bone_surface->first, 1, &arg, 2);
         for (int j = 0; j < m->car->nParts; j++) {
             CarDrawPart* bone_frame = &m->car->parts[j];
             if (bone_frame->mask & mask) {
@@ -900,7 +904,8 @@ void InitializeDashboardGauges(CarModel* m, u8* data) {
     ParseGaugeDefinition(&m->tachometer, node, m->chassis, "tachometer", 1.0f, 0.0f, &m->car->engine_rpm);
     ParseGaugeDefinition(&m->oilPressure, node, m->chassis, "oil_pressure_gauge", 1.0f, 0.0f, &m->car->oil_pressure);
     ParseGaugeDefinition(&m->oilTemp, node, m->chassis, "oil_temp_gauge", FToK(1.0f), FToK(0.0f), &m->car->oil_temp);
-    ParseGaugeDefinition(&m->waterTemp, node, m->chassis, "water_temp_gauge", FToK(1.0f), FToK(0.0f), &m->car->water_temp);
+    ParseGaugeDefinition(&m->waterTemp, node, m->chassis, "water_temp_gauge", FToK(1.0f), FToK(0.0f),
+                         &m->car->water_temp);
     ParseGaugeDefinition(&m->fuel, node, m->chassis, "fuel_gauge", 1.0f, 0.0f, &m->car->fuel);
 }
 

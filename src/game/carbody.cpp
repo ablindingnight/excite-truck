@@ -237,7 +237,8 @@ void BuildEngineTorqueCurve(EngineCurve* curve, const f32* v) {
 }
 static f32 RpmFromRad(f32 angular_speed) { return angular_speed / (6.2831855f / 60.0f); } /* Helper name unproven */
 
-void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* cfg, f32 power_scale, f32 torque_rpm_scale, f32 power_rpm_scale) {
+void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* cfg, f32 power_scale, f32 torque_rpm_scale,
+                                f32 power_rpm_scale) {
     f32 v[6];
     v[0] = cfg->powerMax * power_scale / 746.0f;
     v[2] = cfg->torqueMax * power_scale / (4.45f * 0.305f);
@@ -599,21 +600,32 @@ void BuildCarBodyCollision(CarBody* car, CarDesc* desc) {
     f32 xFront = maxX - 0.45f;
     f32 zFrontMid = 0.5f * (zFront + zMid);
     RVec3 front(0.7f, 0.1f, 1.0f);
-    AddSpherePart(car->body_shape, BodyPoint(car, -b, In(10.0f) + yRear, zRear), mid, 0.36f, stiff, damp, mass, invMass);
-    AddSpherePart(car->body_shape, BodyPoint(car, 0.0f, In(10.0f) + yRear, zRear), mid, 0.36f, stiff, damp, mass, invMass);
+    AddSpherePart(car->body_shape, BodyPoint(car, -b, In(10.0f) + yRear, zRear), mid, 0.36f, stiff, damp, mass,
+                  invMass);
+    AddSpherePart(car->body_shape, BodyPoint(car, 0.0f, In(10.0f) + yRear, zRear), mid, 0.36f, stiff, damp, mass,
+                  invMass);
     AddSpherePart(car->body_shape, BodyPoint(car, b, In(10.0f) + yRear, zRear), mid, 0.36f, stiff, damp, mass, invMass);
-    AddSpherePart(car->body_shape, BodyPoint(car, -a, In(10.0f) + yMid, zRearMid), mid, 0.45000002f, stiff, damp, mass, invMass);
-    AddSpherePart(car->body_shape, BodyPoint(car, a, In(10.0f) + yMid, zRearMid), mid, 0.45000002f, stiff, damp, mass, invMass);
-    AddSpherePart(car->body_shape, BodyPoint(car, 0.8f * -xSide, In(10.0f) + ySide, zMid), rear, h, stiff, damp, mass, invMass);
-    AddSpherePart(car->body_shape, BodyPoint(car, 0.8f * xSide, In(10.0f) + ySide, zMid), rear, h, stiff, damp, mass, invMass);
-    AddSpherePart(car->body_shape, BodyPoint(car, -xFront, In(10.0f) + yFront, zFrontMid), front, 0.45f, stiff, damp, mass, invMass);
-    AddSpherePart(car->body_shape, BodyPoint(car, xFront, In(10.0f) + yFront, zFrontMid), front, 0.45f, stiff, damp, mass, invMass);
-    AddSpherePart(car->body_shape, BodyPoint(car, -xFront, In(10.0f) + yFront, zFront), front, 0.45f, stiff, damp, mass, invMass);
-    AddSpherePart(car->body_shape, BodyPoint(car, 0.0f, In(10.0f) + yFront, zFront), front, 0.45f, stiff, damp, mass, invMass);
-    AddSpherePart(car->body_shape, BodyPoint(car, xFront, In(10.0f) + yFront, zFront), front, 0.45f, stiff, damp, mass, invMass);
+    AddSpherePart(car->body_shape, BodyPoint(car, -a, In(10.0f) + yMid, zRearMid), mid, 0.45000002f, stiff, damp, mass,
+                  invMass);
+    AddSpherePart(car->body_shape, BodyPoint(car, a, In(10.0f) + yMid, zRearMid), mid, 0.45000002f, stiff, damp, mass,
+                  invMass);
+    AddSpherePart(car->body_shape, BodyPoint(car, 0.8f * -xSide, In(10.0f) + ySide, zMid), rear, h, stiff, damp, mass,
+                  invMass);
+    AddSpherePart(car->body_shape, BodyPoint(car, 0.8f * xSide, In(10.0f) + ySide, zMid), rear, h, stiff, damp, mass,
+                  invMass);
+    AddSpherePart(car->body_shape, BodyPoint(car, -xFront, In(10.0f) + yFront, zFrontMid), front, 0.45f, stiff, damp,
+                  mass, invMass);
+    AddSpherePart(car->body_shape, BodyPoint(car, xFront, In(10.0f) + yFront, zFrontMid), front, 0.45f, stiff, damp,
+                  mass, invMass);
+    AddSpherePart(car->body_shape, BodyPoint(car, -xFront, In(10.0f) + yFront, zFront), front, 0.45f, stiff, damp, mass,
+                  invMass);
+    AddSpherePart(car->body_shape, BodyPoint(car, 0.0f, In(10.0f) + yFront, zFront), front, 0.45f, stiff, damp, mass,
+                  invMass);
+    AddSpherePart(car->body_shape, BodyPoint(car, xFront, In(10.0f) + yFront, zFront), front, 0.45f, stiff, damp, mass,
+                  invMass);
     RVec3 center(0.5f * (maxX + minX), 0.5f * (maxY + minY), 0.5f * (maxZ + minZ));
-    OrientedBoxShape* box = new ("car_box") OrientedBoxShape(&car->mtx, center, car, 5.0f * stiff, damp, 0.5f * (maxX - minX), 0.5f * (maxY - minY),
-                          0.5f * (maxZ - minZ));
+    OrientedBoxShape* box = new ("car_box") OrientedBoxShape(
+        &car->mtx, center, car, 5.0f * stiff, damp, 0.5f * (maxX - minX), 0.5f * (maxY - minY), 0.5f * (maxZ - minZ));
     SetSphereGroupBox(car->body_shape, box);
     car->AddShape(car->body_shape);
     car->uses_ground_collision = 1;
@@ -1025,7 +1037,8 @@ void PreStepCarBody(CarBody* car) {
     b.y = car->wheels[1].plane.ground.y - car->wheels[2].plane.ground.y;
     b.z = car->wheels[1].plane.ground.z - car->wheels[2].plane.ground.z;
     PSVECCrossProduct(&a, &b, &up);
-    car->ground_normal = RVec3(Lerp(car->ground_normal.x, up.x, 0.05f), Lerp(car->ground_normal.y, up.y, 0.05f), Lerp(car->ground_normal.z, up.z, 0.05f));
+    car->ground_normal = RVec3(Lerp(car->ground_normal.x, up.x, 0.05f), Lerp(car->ground_normal.y, up.y, 0.05f),
+                               Lerp(car->ground_normal.z, up.z, 0.05f));
     f32 len = PSVECMag(&car->ground_normal);
     if (len > 0.01f) {
         f32 inv = 1.0f / len;
@@ -1109,7 +1122,8 @@ void PreStepCarBody(CarBody* car) {
                     car->driveBoostActive = 0;
                     f32 b2;
                     f32 boost = landingTune.v[0];
-                    b2 = car->look.boost_duration_factor * GetLandingBoostTime() + car->airTime * GetLandingAirTimeBoostFactor();
+                    b2 = car->look.boost_duration_factor * GetLandingBoostTime() +
+                         car->airTime * GetLandingAirTimeBoostFactor();
                     boost = MinF(b2, boost);
                     car->boostTime = car->setupA.jbTime * boost;
                     AwardBetaCar(car->index, 1, sink);
@@ -1296,7 +1310,8 @@ void PreStepCarBody(CarBody* car) {
                 f.x = 0.0f;
                 f.z = 0.0f;
                 car->AddForceAt(f, car->mtx.pos);
-                DebugPrint("%d: terrain morph pants-kick: %.2f MPH, terr %.2f MPH", gPhysicsFrame, push / 0.44444445f, floor / 0.44444445f);
+                DebugPrint("%d: terrain morph pants-kick: %.2f MPH, terr %.2f MPH", gPhysicsFrame, push / 0.44444445f,
+                           floor / 0.44444445f);
                 if ((f32)__fabs(car->terrain_launch_time) <= __float_epsilon[0]) {
                     AwardBetaCar(car->index, 8, 0.0f);
                 }
@@ -1419,7 +1434,9 @@ void PreStepCarBody(CarBody* car) {
         if (car->boostTime < 0.1f && car->boostHeld && car->airTime < 0.2f &&
             car->engineHeat < 1.001f && car->overheatTime < 0.001f &&
             NearZero(car->damage)) {
-            car->engineHeat = MinF(1.0f, car->engineHeat + 0.016683351f * (car->setupA.ebHeat * (heatTune.v[3] * car->look.boost_heat_factor)));
+            car->engineHeat =
+                MinF(1.0f, car->engineHeat +
+                               0.016683351f * (car->setupA.ebHeat * (heatTune.v[3] * car->look.boost_heat_factor)));
             car->usingBoost = 1;
         }
         if (car->airborne >= 3) {
@@ -1861,7 +1878,8 @@ void StepCarBodies(void) {
         GVec4 w4(x->steering_limits);
         w3 = x->toe_offsets;
         GVec4 w5(x->camber_angles);
-        GVec4 ctl(c->controls);  // never read: retail copies c->controls here too (dead stores in its frame); name unproven
+        GVec4 ctl(
+            c->controls);  // never read: retail copies c->controls here too (dead stores in its frame); name unproven
         GVec4 rpm(c->engine_state);
         GVec4 w6(x->wheel_radii);
         car->engineRpm = rpm.x / (6.2831855f / 60.0f);
@@ -2471,8 +2489,8 @@ void ApplyCarSetup(CarBody* car) {
     car->offset.y = car->setupA.modelOffset.y;
     car->offset.z = car->setupA.modelOffset.z;
     car->CollVolume::PostUpdate();
-    car->SetMass(car->setupA.mass / 0.4545f, car->setupA.mx / (0.4545f * 0.305f * 0.305f), car->setupA.my / (0.4545f * 0.305f * 0.305f),
-                             car->setupA.mz / (0.4545f * 0.305f * 0.305f));
+    car->SetMass(car->setupA.mass / 0.4545f, car->setupA.mx / (0.4545f * 0.305f * 0.305f),
+                 car->setupA.my / (0.4545f * 0.305f * 0.305f), car->setupA.mz / (0.4545f * 0.305f * 0.305f));
     car->mass = car->setupA.mass;
     car->invMass = 1.0f / car->setupA.mass;
     ApplyCarSetupToPhysics(car->index, &car->setupA);

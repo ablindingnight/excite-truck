@@ -63,7 +63,8 @@ void SetupCameraLookAt(const CVec3& pos, const CVec3& target, CamRec* cr, const 
 int IsCameraModeValid(int mode) {
     int r = 0;
     u32 i = mode - 4;
-    if (i <= 19 && ((1 << i) & (CAM_MODE_BIT(4) | CAM_MODE_BIT(5) | CAM_MODE_BIT(6) | CAM_MODE_BIT(8) | CAM_MODE_BIT(23)))) {
+    if (i <= 19 &&
+        ((1 << i) & (CAM_MODE_BIT(4) | CAM_MODE_BIT(5) | CAM_MODE_BIT(6) | CAM_MODE_BIT(8) | CAM_MODE_BIT(23)))) {
         r = 1;
     }
     return r;
@@ -532,7 +533,8 @@ void UpdatePhysicsChaseCamera(int mode, int prev, CamRec* c) {
         f.z *= inv2;
         if (PSVECDotProduct(&f, &c->trailPose.rot.z) > -0.95f) {
             f32 w = s + 0.7f * (1.0f - s);
-            c->trailPose.rot.z = RVec3(Lerp(f.x, c->trailPose.rot.z.x, w), Lerp(f.y, c->trailPose.rot.z.y, w), Lerp(f.z, c->trailPose.rot.z.z, w));
+            c->trailPose.rot.z = RVec3(Lerp(f.x, c->trailPose.rot.z.x, w), Lerp(f.y, c->trailPose.rot.z.y, w),
+                                       Lerp(f.z, c->trailPose.rot.z.z, w));
         } else {
             RVec3 side(c->trailPose.rot.z.z, c->trailPose.rot.z.y, -c->trailPose.rot.z.x);
             f32 kk = 0.1f * (PSVECDotProduct(&side, &f) > 0.0f ? 1.0f : -1.0f);
@@ -646,7 +648,8 @@ void UpdateChaseCameraView(CamRec* c) {
         f.y *= inv2;
         f.z *= inv2;
         f32 w = s + 0.7f * (1.0f - s);
-        c->trailPose.rot.z = RVec3(Lerp(f.x, c->trailPose.rot.z.x, w), Lerp(f.y, c->trailPose.rot.z.y, w), Lerp(f.z, c->trailPose.rot.z.z, w));
+        c->trailPose.rot.z = RVec3(Lerp(f.x, c->trailPose.rot.z.x, w), Lerp(f.y, c->trailPose.rot.z.y, w),
+                                   Lerp(f.z, c->trailPose.rot.z.z, w));
     } else {
         c->trailPose.rot.z.x *= -1.0f;
         c->trailPose.rot.z.y *= -1.0f;

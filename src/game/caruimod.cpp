@@ -534,7 +534,8 @@ void InitializeCarSlotView(MinWorldSlot* slot_view, s32 model, CarUIModel* ui_mo
         const ValVec3& front_left = GetFramePosition(model, "front_l");
         const ValVec3& rear_center = GetFramePosition(model, "rear_c");
         // PROVISIONAL: the original midpoint vector type and construction are unproven.
-        ValV3 mid(Lerp(front_left.x, front_right.x, 0.5f), Lerp(front_left.y, front_right.y, 0.5f), Lerp(front_left.z, front_right.z, 0.5f));
+        ValV3 mid(Lerp(front_left.x, front_right.x, 0.5f), Lerp(front_left.y, front_right.y, 0.5f),
+                  Lerp(front_left.z, front_right.z, 0.5f));
         slot_view->frame.rot.z.x = mid.x - rear_center.x;
         slot_view->frame.rot.z.y = mid.y - rear_center.y;
         slot_view->frame.rot.z.z = mid.z - rear_center.z;
