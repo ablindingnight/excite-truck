@@ -124,28 +124,28 @@ u32 gModelElementMask = 0xFFFFFFFF;  // element mask
 s32 lbl_8055D00C = 1;
 
 
+// The four surface types that are never drawn through texture nodes. Name unproven.
+static inline bool IsNeverQueued(u32 type) {
+    switch (type) {
+    case 4:
+    case 6:
+    case 9:
+    case 11:
+        return true;
+    }
+    return false;
+}
+
 // Surface types drawn through texture nodes.
 static inline bool IsQueued(u32 type) {
-    bool ok = false;
+    bool queued = false;
     if (type < 13) {
-        bool skip;
-        ok = true;
-        switch (type) {
-        case 4:
-        case 6:
-        case 9:
-        case 11:
-            skip = true;
-            break;
-        default:
-            skip = false;
-            break;
-        }
-        if (skip) {
-            ok = false;
+        queued = true;
+        if (IsNeverQueued(type)) {
+            queued = false;
         }
     }
-    return ok;
+    return queued;
 }
 
 
