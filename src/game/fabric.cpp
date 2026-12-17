@@ -446,7 +446,7 @@ extern "C" void AllocFabricVerts(Fabric* f, const Quad* quad) {
             int i = r * f->cols + c;
             ValV3 p(Lerp(lp.x,rp.x,s), Lerp(lp.y,rp.y,s), Lerp(lp.z,rp.z,s));
             RVec3* prev_vertex = &f->prev[i];
-            *(PVec*)prev_vertex = p;
+            prev_vertex->Set(p);
             f->cur[i] = *prev_vertex;
             LerpVert2(&f->draw[i], left_draw, right_draw, s);
         }

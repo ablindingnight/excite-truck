@@ -39,13 +39,13 @@ RVec3 gMissingHelperPos(0.0f, 0.0f, 0.0f);
 
 extern "C" {
 
-f32* GetDriverHelperPos(int skel, const char* name) {
+ValVec3* GetDriverHelperPos(int skel, const char* name) {
     ValMatrix* bone;
     if (!FindJointMatrixByName(skel, name, &bone)) {
         DebugPrint("drivmod: can't find helper %s in %s", name, gDriverModelName);
-        return &gMissingHelperPos.x;
+        return &gMissingHelperPos;
     }
-    return &bone->pos.x;
+    return &bone->pos;
 }
 
 void DriverModelBegin(void) {}
@@ -219,13 +219,13 @@ DriverModel* CreateDriverModel(const char* name, int skel, u8* opt) {
     driver_model->hand = CreateJoint(skel, "hand", -1);
     driver_model->model = mrModelLoad("driver01.mod", 0, 0);
     driver_model->skel = GetModelBoneSet(driver_model->model);
-    ValVec3 left_shoulder = *(ValVec3*)GetDriverHelperPos(skel, "lshoulder");
+    ValVec3 left_shoulder = *GetDriverHelperPos(skel, "lshoulder");
     ValVec3 left_hand;
     GetJointPosition(&left_hand, driver_model->lhand);
     ValVec3 lmid;
     MidPoint(&lmid, &left_hand, &left_shoulder);
     lmid.y -= In(8.0f);
-    ValVec3 right_shoulder = *(ValVec3*)GetDriverHelperPos(skel, "rshoulder");
+    ValVec3 right_shoulder = *GetDriverHelperPos(skel, "rshoulder");
     ValVec3 right_hand;
     GetJointPosition(&right_hand, driver_model->rhand);
     ValVec3 rmid;
@@ -307,7 +307,7 @@ extern "C" {
 
 // Poses the rider's bones on the skeleton points: each bone sits on its point (in the model's frame f)
 // and, when it has a child, is turned from its bind direction to aim at the child.
-void ComputeRiderBonePoses(ValMatrix* out, const BVec* pts, const BoneLink* links, int n, const Bone* bind, const ValMatrix* f) {
+void ComputeRiderBonePoses(ValMatrix* out, const RVec3* pts, const BoneLink* links, int n, const Bone* bind, const ValMatrix* f) {
     for (int i = 0; i < n; i++) {
         const BoneLink* link = &links[i];
         ValMatrix* bone_pose = &out[link->index];
@@ -368,7 +368,7 @@ static inline void OffsetOrigin(ValMatrix* m, const ValVec3* p) {
 void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     ValMatrix pose[32];
     Bone bones[32];
-    BVec pts[32];
+    RVec3 pts[32];
     RiderLinks links;
     ValMatrix m;
     BRot rot;
@@ -443,7 +443,7 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     Mat3Mul(&d->rest.rot, &rot, &d->body.rot);
     d->rest.pos = d->body.pos;
     ComputeJointWorldMatrix(&d->wheelMtx, d->wheel, &m);
-    StepPSysAndGetPoints(d->sys, (RVec3*)pts, &cnt, RVec3(0.0f, -1000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
+    StepPSysAndGetPoints(d->sys, pts, &cnt, RVec3(0.0f, -1000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
     n = 32;
     CopyBoneSet(d->skel, bones, &n);
     // Retail builds this pose and never reads it (its user was stripped): the compiler splits it into one home

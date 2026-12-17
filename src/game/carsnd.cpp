@@ -389,7 +389,7 @@ void CarSound::Update() {
         spd = car->speed;
         if (FAbs(car->damage) <= __float_epsilon[0] && spd > 5.0f && car->airborne > 1 &&
             !underwater) {
-            float dot = FAbs(PSVECDotProduct(&car->vel, (HudVec *)&car->mtx));
+            float dot = FAbs(PSVECDotProduct(&car->vel, &car->mtx.rot.x));
             float lim = spd * (FAbs(driftTime) <= __float_epsilon[0] ? 0.35f : 0.15f);
             shown = dot > lim;
             if (shown) {
