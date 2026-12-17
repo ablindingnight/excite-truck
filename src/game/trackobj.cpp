@@ -127,7 +127,8 @@ typedef int (*FacingFn)(const ValMatrix* f);
 
 // A static object drawn from the lists (0x48).
 struct StaticOb {
-    StaticOb(ObstacleObjDesc* obstacle_desc, const ValMatrix* placement_frame, ValMatrix* collision_frame, s32 object_id);
+    StaticOb(ObstacleObjDesc* obstacle_desc, const ValMatrix* placement_frame, ValMatrix* collision_frame,
+             s32 object_id);
     ~StaticOb(void) { mrModelUnload(model); }
     s32 model;         // offset 0x0
     ValMatrix frame;      // offset 0x4
@@ -324,10 +325,10 @@ void AddManualFabric(const char* table, const ValMatrix* frame);
 }
 
 // A new solid object, tagged for the allocator.
-inline StaticCollObject* NewSolObj(s32 id, s32 event, CollShape* shape, const ValMatrix* placement_frame, ValueNode* node) {
+inline StaticCollObject* NewSolObj(s32 id, s32 event, CollShape* shape, const ValMatrix* placement_frame,
+                                   ValueNode* node) {
     return new ("StaticObject") StaticCollObject(id, event, shape, placement_frame, node);
 }
-
 
 
 #include "game/sunelev.h"
@@ -1424,7 +1425,8 @@ static int FacingNone(const ValMatrix* f);
 static int FacingZ(const ValMatrix* object_frame);
 static int FacingX(const ValMatrix* object_frame);
 extern "C" {
-ValMatrix* CreateCollisionFrame(SolBuilder* builder, s32 id, s32 event, CollShape* shape, const ValMatrix* placement_frame, ValueNode* node);
+ValMatrix* CreateCollisionFrame(SolBuilder* builder, s32 id, s32 event, CollShape* shape,
+                                const ValMatrix* placement_frame, ValueNode* node);
 static CollShape* CreateTubeCollisionShape(const ObstacleDesc* obstacle_desc);
 static CollShape* CreateRingVol(const ObstacleDesc* obstacle_desc);
 static CollShape* CreatePolyShapeCollision(ObstacleDesc* obstacle_desc);
@@ -1443,7 +1445,8 @@ static inline FacingFn PickFacing(u32 flags) {
 }
 
 
-inline StaticOb::StaticOb(ObstacleObjDesc* obstacle_desc, const ValMatrix* placement_frame, ValMatrix* collision_frame, s32 object_id) {
+inline StaticOb::StaticOb(ObstacleObjDesc* obstacle_desc, const ValMatrix* placement_frame, ValMatrix* collision_frame,
+                          s32 object_id) {
     FacingFn fn = PickFacing(obstacle_desc->flags);
     u32 object_flags = obstacle_desc->flags;
     model = mrModelLoad(obstacle_desc->model, 0, 0);
@@ -1465,7 +1468,8 @@ inline StaticOb::StaticOb(ObstacleObjDesc* obstacle_desc, const ValMatrix* place
                 }
             }
         }
-        AddStaticShadow(obstacle_desc->shadow.model, &frame, mask, obstacle_desc->shadow.extend, obstacle_desc->shadow.cutoff);
+        AddStaticShadow(obstacle_desc->shadow.model, &frame, mask, obstacle_desc->shadow.extend,
+                        obstacle_desc->shadow.cutoff);
     }
 }
 
@@ -1521,7 +1525,8 @@ static inline ValMatrix* MakeVolume(ObstacleObjDesc* obstacle_desc, const Placed
     }
     if (shape) {
         shape->SetSurface(obstacle_desc->phys.surface);
-        vol = CreateCollisionFrame(gTrackSolBuilder, id, obstacle_desc->event, shape, &placed_obj->frame, placed_obj->node);
+        vol = CreateCollisionFrame(gTrackSolBuilder, id, obstacle_desc->event, shape, &placed_obj->frame,
+                                   placed_obj->node);
     }
     return vol;
 }
@@ -1594,7 +1599,8 @@ static inline int FacingX(const ValMatrix* object_frame) { return FacingMode(obj
 
 extern "C" {
 
-inline ValMatrix* CreateCollisionFrame(SolBuilder* builder, s32 id, s32 event, CollShape* shape, const ValMatrix* placement_frame, ValueNode* node) {
+inline ValMatrix* CreateCollisionFrame(SolBuilder* builder, s32 id, s32 event, CollShape* shape,
+                                       const ValMatrix* placement_frame, ValueNode* node) {
     StaticCollObject* obj = NewSolObj(id, event, shape, placement_frame, node);
     obj->next = builder->head;
     builder->head = obj;

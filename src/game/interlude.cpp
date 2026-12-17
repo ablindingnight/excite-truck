@@ -613,8 +613,9 @@ void LoadInterlude(const char* name) {
     }
     ValueTable* value_table = LoadValueTable(name);
     const char* table = gInterludeNameOverride ? (const char*)gInterludeNameOverride
-                        : GetInterludeEventNode()->Has("interlude_name") ? GetInterludeEventNode()->GetValue("interlude_name")
-                                                               : GetEventTypeName(GetPhysicsRaceOpts()->type);
+                        : GetInterludeEventNode()->Has("interlude_name")
+                            ? GetInterludeEventNode()->GetValue("interlude_name")
+                            : GetEventTypeName(GetPhysicsRaceOpts()->type);
     if (!value_table->HasChild(table)) {
         DebugPrint("interlude: can't find %s", table);
         table = "default";
@@ -674,7 +675,7 @@ void LoadInterlude(const char* name) {
             camera_event->interpTime = node->GetFloat("interp_time", 0.0f);
             break;
         }
-        case kIlEventEffect:  // no fields to read (retail's jump table sends 2 straight to the loop step, not to the default)
+        case kIlEventEffect: // no fields to read (retail's jump table sends 2 straight to the loop step, not to the default)
             break;
         case kIlEventSound: {
             SoundEvent* sound_event = (SoundEvent*)event;
@@ -1314,7 +1315,8 @@ int ApplyInterludeCamera(CamView* view, int idx) {
             u = Ease(u);
         }
         BlendInterludeCameras(&view->pose, &gInterludePlayer.prev, &view->pose, u);
-        gInterludePlayer.play.fov = gInterludePlayer.prevFov + u * (gInterludePlayer.play.fov - gInterludePlayer.prevFov);
+        gInterludePlayer.play.fov =
+            gInterludePlayer.prevFov + u * (gInterludePlayer.play.fov - gInterludePlayer.prevFov);
     } else {
         gInterludePlayer.prev = view->pose;
         f32 fovv = gInterludePlayer.play.fov;
@@ -1401,7 +1403,9 @@ void interlude_no_action(void) {}
 
 void StartInterludeTextMessage(void) { SetInterludeTextInput(1); }
 
-void AppendPickedCarIndex(void) { sprintf(gInterludeInputLine, "%s %d", gInterludeInputLine, FindCarNearPoint(&gInterludeCursor)); }
+void AppendPickedCarIndex(void) {
+    sprintf(gInterludeInputLine, "%s %d", gInterludeInputLine, FindCarNearPoint(&gInterludeCursor));
+}
 
 void SetInterludeCameraHere(void) {
     gInterludeCameraStart = gFreeCamPose;
@@ -1731,7 +1735,8 @@ void AddInterludeTeleportEvent(void) {
         GamePanic("Interlude Editor: I'm not set up to handle where type %d", teleport_event->where);
         break;
     }
-    sprintf(gInterludeStatusLine, "Added teleport to (%.2f, %.2f) at %.2f", gInterludeTeleportPoint.x, gInterludeTeleportPoint.z, teleport_event->time);
+    sprintf(gInterludeStatusLine, "Added teleport to (%.2f, %.2f) at %.2f", gInterludeTeleportPoint.x,
+            gInterludeTeleportPoint.z, teleport_event->time);
     ResetInterludeEntry();
     qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
 }
@@ -2324,7 +2329,8 @@ void WriteInterludeEvent(const InterludeEvent* event, int fd) {
         const CamEvent* camera_event = (const CamEvent*)event;
         FilePrintf(fd, "\t\ttype\tcamera\r\n");
         FilePrintf(fd, "\t\tfov\t%.2f\r\n", RadiansToDegrees(camera_event->fov));
-        FilePrintf(fd, "\t\torigin\t%.2f, %.2f, %.2f\r\n", camera_event->pos.x, camera_event->pos.y, camera_event->pos.z);
+        FilePrintf(fd, "\t\torigin\t%.2f, %.2f, %.2f\r\n", camera_event->pos.x, camera_event->pos.y,
+                   camera_event->pos.z);
         ValVec3 dir;
         MtxToRotVec(camera_event->rot, &dir);
         FilePrintf(fd, "\t\tdir\t%.2f, %.2f, %.2f\r\n", dir.x, dir.y, dir.z);
@@ -2460,7 +2466,8 @@ void DrawInterludeEventDetails(const InterludeEvent* event, int x, int y, int h)
         DrawInterludeText(x, y, buf, -1);
         break;
     case kIlEventSound:
-        sprintf(buf, "Sound type: %s", GetNthPackedString(gInterludeSoundTypeNames, ((const SoundEvent*)event)->soundType));
+        sprintf(buf, "Sound type: %s",
+                GetNthPackedString(gInterludeSoundTypeNames, ((const SoundEvent*)event)->soundType));
         DrawInterludeText(x, y, buf, -1);
         break;
     case kIlEventTeleport: {
@@ -2650,7 +2657,8 @@ void DrawInterludeEditor(void) {
         int first = gInterludeListPage * 10;
         for (int i = 0; i < 10 && first + i < gInterludeEventCount; i++) {
             int k = first + i;
-            sprintf(buf, "%5.2f   %4d   %s", gInterludeActionList[k].time, gInterludeActionList[k].order, GetNthPackedString(gInterludeEventTypeNames, gInterludeActionList[k].type));
+            sprintf(buf, "%5.2f   %4d   %s", gInterludeActionList[k].time, gInterludeActionList[k].order,
+                    GetNthPackedString(gInterludeEventTypeNames, gInterludeActionList[k].type));
             DrawInterludeText(10, yy, buf, k == gSelectedInterludeEvent ? 0xFFFFFF00 : -1);
             yy += h;
         }

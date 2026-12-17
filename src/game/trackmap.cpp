@@ -346,12 +346,14 @@ static inline void DrawPlacedMarker(const MapMarker& marker, ValMatrix* basis, f
         }
         size = GetPictureWidth(marker.art, marker.part);
         f32 halfSize = size / 2.0f;
-        DrawArtPictureRect(marker.art, c.x + rel.x - halfSize, size * 0.5f + (c.y + rel.y), 0.0f, size, size, marker.part, -1);
+        DrawArtPictureRect(marker.art, c.x + rel.x - halfSize, size * 0.5f + (c.y + rel.y), 0.0f, size, size,
+                           marker.part, -1);
     }
 }
 
 // Name unproven: project and draw the actual final start/finish marker.
-static inline void DrawFinalMarker(SFMarker* marker, ValMatrix* basis, const Vec2& tp, f32 centerX, f32 centerY, f32 w, f32 radius, f32& mx) {
+static inline void DrawFinalMarker(SFMarker* marker, ValMatrix* basis, const Vec2& tp, f32 centerX, f32 centerY, f32 w,
+                                   f32 radius, f32& mx) {
     Vec2 delta;
     Vec2 c;
     Vec3 rel;
@@ -422,7 +424,8 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     PrepareTruckIcons(draw, map->player, view);
     f32 dist = GetCarInfo(view)->draw->lapDist;
     scale = 1.0f / (map->width / 2.0f);
-    f32 radius = LerpRange(map->minSpeed, map->maxSpeed, map->minWidth, map->maxWidth, GetCarInfo(view)->draw->speedXZ / 0.44444445f);
+    f32 radius = LerpRange(map->minSpeed, map->maxSpeed, map->minWidth, map->maxWidth,
+                           GetCarInfo(view)->draw->speedXZ / 0.44444445f);
     ILPos path = convert_meters_to_ilpos(GetUtilCenterline(), dist);  // unused
     {
         CarBody* tr = GetRaceCarRec(view);
@@ -472,7 +475,8 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         v.z += basis.pos.z;
         f32 pu = 0.5f + 0.5f * scale * v.x;
         f32 tu = pu + map->origin.x / map->texSize;
-        SetUIVertex(&verts[i], color, x + w * (1.0f + 0.5f * c.x) / 2.0f, y + h * (0.5f * c.y - 1.0f) / 2.0f, zero, tu, MapTextureV(1.0f, 0.5f, v.y, 0.5f * scale, map, map->texSize));
+        SetUIVertex(&verts[i], color, x + w * (1.0f + 0.5f * c.x) / 2.0f, y + h * (0.5f * c.y - 1.0f) / 2.0f, zero, tu,
+                    MapTextureV(1.0f, 0.5f, v.y, 0.5f * scale, map, map->texSize));
         if (i < 20) {
             v.x = c.x * radius;
             v.y = c.y * radius;
@@ -484,7 +488,8 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
             f32 du = map->origin.x / map->texSize;
             f32 pu = 0.5f + 0.5f * scale * v.x;
             f32 tu = pu + du;
-            SetUIVertex(&verts[i + 21], color & 0xFFFFFF, x + (1.0f + c.x) * w / 2.0f, y + (c.y - 1.0f) * h / 2.0f, zero, tu, MapTextureV(1.0f, 0.5f, v.y, 0.5f * scale, map, map->texSize));
+            SetUIVertex(&verts[i + 21], color & 0xFFFFFF, x + (1.0f + c.x) * w / 2.0f, y + (c.y - 1.0f) * h / 2.0f,
+                        zero, tu, MapTextureV(1.0f, 0.5f, v.y, 0.5f * scale, map, map->texSize));
         }
     }
     {

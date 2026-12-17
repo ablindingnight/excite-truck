@@ -1159,7 +1159,8 @@ inline void DrawStunts(const BetaCar* beta_car, ILayout* layout, int view) {
         if (cur->Points() > 0) {
             f32 a = Clamp(fadeIn, 0.0f, 1.0f);
             f32 sc = LerpRange(0.0f, 1.0f, 1.0f, 1.5f, a);
-            const char* names[3] = {"hi_score_target", "big_hi_score_target", n >= 5 ? cur->GetText0() : cur->GetText1()};
+            const char* names[3] = {"hi_score_target", "big_hi_score_target",
+                                    n >= 5 ? cur->GetText0() : cur->GetText1()};
             ArtElem* stars;
             if (n >= 5) {
                 f32 p = LerpRange(0.0f, 1.1f, 0.0f, 1.0f, age);
@@ -1468,7 +1469,10 @@ static inline const RVec3& CarPos(const CarBody* race_car) { return race_car->mt
 
 void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles) {
     // PROVISIONAL actual enabled/result and captured-record workspace; original type/name/ownership unproven.
-    struct UpdateWorkspace { s32 gain; CoinCar* record; };
+    struct UpdateWorkspace {
+        s32 gain;
+        CoinCar* record;
+    };
     UpdateWorkspace work;
     f32 add;
     int boosting;
@@ -1596,7 +1600,8 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
                 // PROVISIONAL saved hit-index ownership; original spelling unproven.
                 int mineIndex;
                 // __fabs returns double; convert its magnitude to f32 before the float tolerance test.
-                if ((f32)__fabs(pickup->respawn) <= __float_epsilon[0] && (mineIndex = race_car->index, pickup->hit[mineIndex])) {
+                if ((f32)__fabs(pickup->respawn) <= __float_epsilon[0] &&
+                    (mineIndex = race_car->index, pickup->hit[mineIndex])) {
                     if (pickup->big) {
                         Spawn ev;
                         ev.pos.x = pickup->pos.x;
@@ -1613,7 +1618,8 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
                 } else {
                     got = 0;
                 }
-            } else if ((f32)__fabs(pickup->respawn) <= __float_epsilon[0] && PSVECSquareDistance(&CarPos(race_car), &pickup->pos) < 25.0f) {
+            } else if ((f32)__fabs(pickup->respawn) <= __float_epsilon[0] &&
+                       PSVECSquareDistance(&CarPos(race_car), &pickup->pos) < 25.0f) {
                 pickup->respawn = ActSeqGetResetTime(pickup->objs[pickup->which]);
                 got = 1;
             } else {
@@ -1649,7 +1655,8 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
         boosts++;
         maxBoosts = boosts > maxBoosts ? boosts : maxBoosts;
     }
-    if (GetDeityCarByIndex(id)->State()->mode == 0 && race_car->def.type == kCarPlayer && race_car->speed > Mph(100.0f)) {
+    if (GetDeityCarByIndex(id)->State()->mode == 0 && race_car->def.type == kCarPlayer &&
+        race_car->speed > Mph(100.0f)) {
         TryShowPopup(4, 1);
     }
     f58 = 0.0f;
@@ -1817,8 +1824,10 @@ void BetaCar::DrawHud(ILayout* layout, int view) const {
             t = layout->Find("finish_timer");
             if (t) {
                 TextElem e = *t;
-                f32 left = 0.0f > master->timer.limit - master->timer.now ? 0.0f : master->timer.limit - master->timer.now;
-                f32 k = LerpRange(1.0f, 0.8f, 0.0f, 1.0f, (f32)fmod(left, 1.0));  // flash over the last 0.2 of each second
+                f32 left =
+                    0.0f > master->timer.limit - master->timer.now ? 0.0f : master->timer.limit - master->timer.now;
+                f32 k =
+                    LerpRange(1.0f, 0.8f, 0.0f, 1.0f, (f32)fmod(left, 1.0)); // flash over the last 0.2 of each second
                 char buf[8];
                 e.scale *= 1.0f + 0.4f * k;
                 e.color = LerpPackedColor(0xFFFFFFFF, 0xFFFF0000, k);
@@ -1877,18 +1886,21 @@ void BetaCar::DrawHud(ILayout* layout, int view) const {
         f32 lo = 0.6f + master->timer.FinishTimeout();
         f32 k = Lerp(0.0f, 1.0f, Clamp((master->timer.Left() - lo) / (master->timer.FinishTimeout() - lo), 0.0f, 1.0f));
         f32 limit = master->timer.limit;
-        f32 elapsed = limit - (0.0f > master->timer.limit - master->timer.now ? 0.0f : master->timer.limit - master->timer.now);
+        f32 elapsed =
+            limit - (0.0f > master->timer.limit - master->timer.now ? 0.0f : master->timer.limit - master->timer.now);
         int art;
         TextElem* text_elem;
         TextElem* finish_timer;
         TextElem* time_limit;
         art = TimeArtIndex();
-        DrawLayoutArtByName(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, "time_limit_art", "excite_artset", art);
+        DrawLayoutArtByName(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, "time_limit_art", "excite_artset",
+                            art);
         time_limit = layout->Find("time_limit");
         if (time_limit) {
             FormatTimeDisplay(time_limit, limit);
         }
-        DrawLayoutArtByName(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, "stop_watch_art", "stop_watch_artset", 0);
+        DrawLayoutArtByName(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, "stop_watch_art",
+                            "stop_watch_artset", 0);
         text_elem = layout->Find("time_counter");
         finish_timer = layout->Find("finish_timer");
         if (text_elem && finish_timer && !master->timer.Finishing()) {
@@ -1990,7 +2002,8 @@ void BetaCar::DrawBonusStar(ILayout* layout, int n) {
             f32 phase = fmod(t, 1.0);
             if (phase < 0.5f) {
                 star_elem = *from_star;
-                star_elem.color = LerpPackedColor(star_elem.color & 0xFFFFFF, star_elem.color, LerpRange(0.0f, 0.25f, 0.0f, 1.0f, phase));
+                star_elem.color = LerpPackedColor(star_elem.color & 0xFFFFFF, star_elem.color,
+                                                  LerpRange(0.0f, 0.25f, 0.0f, 1.0f, phase));
             } else {
                 f32 f = 2.0f * phase - 1.0f;
                 f32 q = f * f;
@@ -2342,12 +2355,14 @@ inline void BetaMaster::LoadLevel(void) {
             DebugPrint("betarace: score_factor = %1.2f", scoreFactor);
         }
     }
-    ValueTable* triggerFile = TryLoadValueTable(GetEvent(GetPhysicsRaceOpts()->event)->node->GetString("trigger_file", "triggers.val"));
+    ValueTable* triggerFile =
+        TryLoadValueTable(GetEvent(GetPhysicsRaceOpts()->event)->node->GetString("trigger_file", "triggers.val"));
     if (triggerFile) {
         ValueNode* n;
         for (int triggerIndex = 0; (n = triggerFile->GetChild(triggerIndex)) != 0; triggerIndex++) {
             int d = GetDifficultyLevel();
-            int node_difficulty = n->Has("difficulty_level") ? GetDifficultyLevelIndex(n->GetValue("difficulty_level")) : d;
+            int node_difficulty =
+                n->Has("difficulty_level") ? GetDifficultyLevelIndex(n->GetValue("difficulty_level")) : d;
             if (node_difficulty == d) {
                 stars.Push(new ("trigger") Pickup(n));
             }
@@ -2483,8 +2498,9 @@ inline Pickup::Pickup(ValueNode* node) {
         if (node->Has("second_actseq")) {
             objs[1] = LoadActionSequence(node->GetValue("second_actseq"));
         } else {
-            DebugPrint("!! Warning: Morph trigger %s is marked as a 'multi' trigger, but has no \"second_actseq\" value!",
-                        node->GetName());
+            DebugPrint(
+                "!! Warning: Morph trigger %s is marked as a 'multi' trigger, but has no \"second_actseq\" value!",
+                node->GetName());
             objs[1] = objs[0];
         }
         switchTime = node->GetFloat("switch_time", 2.0f);
@@ -3241,7 +3257,8 @@ void DrawPlayerLapCounter(int player, int lap, int total);
 
 static inline ILayout* Overlay(void) { return GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout; }
 
-static inline void Blend(const TextElem* text_elem, const TextElem* other_text_elem, const char* text, f32 t, ILayout* l) {
+static inline void Blend(const TextElem* text_elem, const TextElem* other_text_elem, const char* text, f32 t,
+                         ILayout* l) {
     DrawBlendedTextElement(text_elem, other_text_elem, t, text);
 }
 static inline f32 Width(TextElem* text_elem, const char* text, ILayout* l) { return GetTextElemWidth(text_elem, text); }
@@ -3726,7 +3743,8 @@ inline int Token::TakeInv(Body* collider, int car) {
 inline void BetaMaster::Hit(Body* body, int car) {
     int i;
     CarBody* race_car = GetRaceCarRec(car);
-    if (race_car && (f32)__fabs(race_car->damage) <= __float_epsilon[0] && IsCarActive(car) && !IsTutorialDone() && race_car->def.type == kCarPlayer) {
+    if (race_car && (f32)__fabs(race_car->damage) <= __float_epsilon[0] && IsCarActive(car) && !IsTutorialDone() &&
+        race_car->def.type == kCarPlayer) {
         for (i = 0; i < bumps.count; i++) {
             f32 pts = bumps.data[i]->TakePoints(body);
             if (pts > 0.5f) {

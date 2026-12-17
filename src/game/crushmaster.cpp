@@ -470,7 +470,8 @@ void DrawCarArrowMarker(int id) {
 }
 
 f32 CalculateSpeedInterpolation(f32 t) {
-    return LerpRange(gCrushTuningValues.speedATime, gCrushTuningValues.speedBTime, gCrushTuningValues.speedA, gCrushTuningValues.speedB, t);
+    return LerpRange(gCrushTuningValues.speedATime, gCrushTuningValues.speedBTime, gCrushTuningValues.speedA,
+                     gCrushTuningValues.speedB, t);
 }
 
 int CalculateKillRating(int killer, int victim) {
@@ -520,7 +521,9 @@ void CrushResults::Update(int score, int kills, int bonus) {
     }
 }
 
-inline CrushMaster::CrushMaster(void) : win_message_timer(0.0f), kill_message_timer(2.0f), lame_kill_message_timer(1.5f), awesome_kill_message_timer(1.5f) {
+inline CrushMaster::CrushMaster(void)
+    : win_message_timer(0.0f), kill_message_timer(2.0f), lame_kill_message_timer(1.5f),
+      awesome_kill_message_timer(1.5f) {
     const char* nogo = "crush_nogo.val";
     gCrushNoGoBounds = LoadBoundSet(nogo);
     gCrushWhiteTexture = LoadTextureByName("white_zr.tex", 0);
@@ -821,7 +824,8 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
         placement.place = rec->mtx;
         placement.vel.x = 0.0f;
         placement.vel.y = 0.0f;
-        placement.vel.z = 0.0f;        at.SetXZ(rec->mtx.pos);
+        placement.vel.z = 0.0f;
+        at.SetXZ(rec->mtx.pos);
 
         if (IsOverWater(*pos) || !IsCrushPositionClear(at)) {
             {
@@ -915,7 +919,8 @@ inline int CrushMaster::GetStartPosition(Respawn* out, int idx, int c) {
 #include "game/ease.h"
 
 extern "C" {
-static inline void UpdateTextElementFormat(ILayout* layout, const char* from, const char* to, f32 t, const char* fmt, ...);
+static inline void UpdateTextElementFormat(ILayout* layout, const char* from, const char* to, f32 t, const char* fmt,
+                                           ...);
 }
 
 // Helper name unproven: the kill icon column (its locals colour as an inlined body).
@@ -984,22 +989,27 @@ inline void CrushMaster::DrawOverlay(int view) const {
             }
         }
         if (lame_kill_message_timer.Active()) {
-            UpdateTextElementFormat(layout.p, "lame_kill_msg_0", "lame_kill_msg", Ease(lame_kill_message_timer.Progress()), 0);
+            UpdateTextElementFormat(layout.p, "lame_kill_msg_0", "lame_kill_msg",
+                                    Ease(lame_kill_message_timer.Progress()), 0);
         }
         if (kill_message_timer.Active()) {
             UpdateTextElementFormat(layout.p, "kill_msg_0", "kill_msg", Ease(kill_message_timer.Progress()), 0);
         }
         if (awesome_kill_message_timer.Active()) {
-            UpdateTextElementFormat(layout.p, "awesome_kill_msg_0", "awesome_kill_msg", Ease(awesome_kill_message_timer.Progress()), 0);
+            UpdateTextElementFormat(layout.p, "awesome_kill_msg_0", "awesome_kill_msg",
+                                    Ease(awesome_kill_message_timer.Progress()), 0);
         }
         if (win_message_timer.Active()) {
-            UpdateTextElementFormat(layout.p, "player_wins_msg_0", "player_wins_msg", Ease(win_message_timer.Progress()), 0);
+            UpdateTextElementFormat(layout.p, "player_wins_msg_0", "player_wins_msg",
+                                    Ease(win_message_timer.Progress()), 0);
         }
     }
-    DrawScoreOverlays(GetViewCar(view), gCrushTuningValues.pointsPerKill * (cars[car].awesome_kills + cars[car].kill_count));
+    DrawScoreOverlays(GetViewCar(view),
+                      gCrushTuningValues.pointsPerKill * (cars[car].awesome_kills + cars[car].kill_count));
 }
 
-static inline void UpdateTextElementFormat(ILayout* layout, const char* from, const char* to, f32 t, const char* fmt, ...) {
+static inline void UpdateTextElementFormat(ILayout* layout, const char* from, const char* to, f32 t, const char* fmt,
+                                           ...) {
     TextElem* text_elem = layout->Find(from);
     TextElem* to_elem = layout->Find(to);
     TextElem draw_elem;
@@ -1139,7 +1149,8 @@ inline void CrushTarget::PickTarget(int car, f32 base, f32 max_angle, f32 min_an
         V2 pos;
         V2C dir;
         pos.x = rec->mtx.pos.x;
-        pos.y = rec->mtx.pos.z;        dir.SetXZ(rec->mtx.rot.z);
+        pos.y = rec->mtx.pos.z;
+        dir.SetXZ(rec->mtx.rot.z);
 
         {
             f32 len = sqrt(dir.x * dir.x + dir.y * dir.y);

@@ -175,7 +175,8 @@ int GetTedashSelectedObject(ObjItem* out) {
 void CycleTedashObjectLayer(int step) {
     do {
         gTedashObjectLayer = (gTedashObjectLayer + step + 7) % 7;
-    } while (gTedashObjectLayer >= GetGroundObjectLayerCount(GetTedashMaterial()->set_placer) && gTedashObjectLayer != 6);
+    } while (gTedashObjectLayer >= GetGroundObjectLayerCount(GetTedashMaterial()->set_placer) &&
+             gTedashObjectLayer != 6);
 }
 
 void TedashObjectsCommand(const char* name) { CycleTedashObjectLayer(1); }
@@ -322,7 +323,8 @@ static DashCmd gTedashHoverCommands[4] = {
 void RunTedashCommand(TextElem* text_elem) {
     const DashCmd* command = gTedashHoverCommands;
     for (u32 i = 0; i < 4; i++, command++) {
-        if ((command->name && strcmp(command->name, text_elem->name) == 0) || (command->pred && command->pred(text_elem->name))) {
+        if ((command->name && strcmp(command->name, text_elem->name) == 0) ||
+            (command->pred && command->pred(text_elem->name))) {
             gTedashHoverCommands[i].fn(text_elem->name);
             break;
         }
@@ -346,7 +348,8 @@ static DashCmd gTedashCommands[11] = {
 void ProcessCommandElement(TextElem* text_elem) {
     const DashCmd* command = gTedashCommands;
     for (u32 i = 0; i < 11; i++, command++) {
-        if ((command->name && strcmp(command->name, text_elem->name) == 0) || (command->pred && command->pred(text_elem->name))) {
+        if ((command->name && strcmp(command->name, text_elem->name) == 0) ||
+            (command->pred && command->pred(text_elem->name))) {
             gTedashCommands[i].fn(text_elem->name);
             break;
         }
@@ -546,7 +549,13 @@ s32 gTedashBrushScale = 1;  // brush scale (.sdata: defined after the brush-list
 
 // PROVISIONAL: shared-query identity/cut locations and setup-value ownership/order are inferred.
 // PROVISIONAL: coordinate/corner record, scalarization and quotient/remainder ownership/order are inferred; source origin is unproven.
-struct BrushCellValues { u32 bi; u32 bj; u32 ri; u32 rj; u8 a; };
+struct BrushCellValues {
+    u32 bi;
+    u32 bj;
+    u32 ri;
+    u32 rj;
+    u8 a;
+};
 
 void ApplyTerrainBrush(V3* pos, Brush* b, void (*cb)(s16, s16, int)) {
     if (b->w == 0) {
@@ -937,7 +946,8 @@ void HandleTedashDrag(void) {
     }
     const Cmd2* command = gTedashDragCommands;
     for (u32 i = 0; i < 3; i++, command++) {
-        if ((command->name && strcmp(command->name, gTedashCursor.clicked) == 0) || (command->pred && command->pred(gTedashCursor.clicked))) {
+        if ((command->name && strcmp(command->name, gTedashCursor.clicked) == 0) ||
+            (command->pred && command->pred(gTedashCursor.clicked))) {
             if (gTedashDragCommands[i].fn(drag_delta, gTedashCursor.clicked)) {
                 gTedashCursor.prev = gTedashCursor.s;
             }
@@ -955,7 +965,10 @@ void ScaleCursorTo640x480(CursorState* cursor) {
 #pragma opt_strength_reduction off  /* Unproven. */
 // PROVISIONAL: worker/input shape, next-column return, destination byte view, first-use immutable pointer, and local ownership/order are inferred.
 struct BrushNextColumn { u32 value; };
-static inline BrushNextColumn NextBrushColumn(u32 x) { BrushNextColumn v = { x + 1 }; return v; }
+static inline BrushNextColumn NextBrushColumn(u32 x) {
+    BrushNextColumn v = {x + 1};
+    return v;
+}
 
 static inline void RotateBrushSized(Brush* brush, const Brush& tmp, int op, u32 h, u32 w) {
     u8* destination;

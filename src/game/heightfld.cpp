@@ -206,7 +206,10 @@ int SampleFakeHeightfield(int x, int z, f32* out, s32* mat, s16* unused) {
 static inline f32 SplineP(const f32* p, int stride, f32 t) {
     f32 d, t2, t3, p3, p2, p1, p0, k, m1, m2, c3, c2;
     k = 0.5f;
-    p2 = p[stride * 2]; p0 = p[0]; p1 = p[stride]; p3 = p[stride * 3];
+    p2 = p[stride * 2];
+    p0 = p[0];
+    p1 = p[stride];
+    p3 = p[stride * 3];
     d = p2 - p1;
     t2 = t * t;
     t3 = t2 * t;
@@ -229,7 +232,10 @@ f32 EvalHeightPatch(const f32 g[4][4], f32 fx, f32 fz) {
 static inline f32 SplinePD(const f32* p, int stride, f32 t, f32* deriv) {
     f32 d, t2, t3, p3, p2, p1, p0, k, m1, m2, c3, c2;
     k = 0.5f;
-    p2 = p[stride * 2]; p0 = p[0]; p1 = p[stride]; p3 = p[stride * 3];
+    p2 = p[stride * 2];
+    p0 = p[0];
+    p1 = p[stride];
+    p3 = p[stride * 3];
     d = HeightCoefficientDifference(p2, p1);
     t3 = HeightPowerBasis(t, t2);
     m1 = k * (p2 - p0);
@@ -262,8 +268,8 @@ f32 EvalSplineHeightNormal(const f32 g[4][4], ValVec3* normal, f32 fx, f32 fz) {
 
 int SampleHeightPatch(int x, int z, f32* out, s32* mat, s16* unused, ValVec3* normal, f32 fx, f32 fz) {
     f32 fallback_height;
-    if (!Sample(x, z, &fallback_height, mat, unused) && !Sample(x + 1, z, &fallback_height, mat, unused) && !Sample(x, z + 1, &fallback_height, mat, unused) &&
-        !Sample(x + 1, z + 1, &fallback_height, mat, unused)) {
+    if (!Sample(x, z, &fallback_height, mat, unused) && !Sample(x + 1, z, &fallback_height, mat, unused) &&
+        !Sample(x, z + 1, &fallback_height, mat, unused) && !Sample(x + 1, z + 1, &fallback_height, mat, unused)) {
         return 0;
     }
     f32 height_grid[4][4];
@@ -340,8 +346,10 @@ void FixupGround(GroundHeader* g) {
     DebugPrint("ground: grid %d,%d - %d,%d (%d x %d)", minX, minZ, maxX, maxZ, maxX - minX, maxZ - minZ);
     for (i = 0; i < g->numTiles; i++) {
         GTile* t = &g->tiles[i];
-        if (t->x < gGroundTileOriginX || t->z < gGroundTileOriginZ || t->x - gGroundTileOriginX >= 96 || t->z - gGroundTileOriginZ >= 96) {
-            GamePanic("ground: out of range tile %d, %d (%d x %d)", t->x - gGroundTileOriginX, t->z - gGroundTileOriginZ, 96, 96);
+        if (t->x < gGroundTileOriginX || t->z < gGroundTileOriginZ || t->x - gGroundTileOriginX >= 96 ||
+            t->z - gGroundTileOriginZ >= 96) {
+            GamePanic("ground: out of range tile %d, %d (%d x %d)", t->x - gGroundTileOriginX,
+                      t->z - gGroundTileOriginZ, 96, 96);
         }
         gHeightTileMap[t->x - gGroundTileOriginX][t->z - gGroundTileOriginZ] = i;
     }
@@ -479,7 +487,9 @@ int ProjectToGround(s16* flags, const ValVec3* in, ValVec3* out, ValVec3* normal
     return 0;
 }
 
-f32 GetTerrainCarLightScale(s16, f32, f32) { return 1.0f; }  // carbody passes (surface flags, x, z); retail ignores them
+f32 GetTerrainCarLightScale(s16, f32, f32) {
+    return 1.0f;
+} // carbody passes (surface flags, x, z); retail ignores them
 
 void SetHeightMorphWeight(int i, f32 w) { gHeightMorphWeights[i] = w; }
 
