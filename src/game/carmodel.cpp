@@ -74,9 +74,9 @@ struct BoneArg {
 extern "C" {
 
   // carinfo.cpp
-void* CreateDriverModel(const char* name, s32 model, s32 inst);
-void FreeDriverModel(void* p);
-void DrawDriverModel(void* p, CarDrawState* c, int a);
+DriverModel* CreateDriverModel(const char* name, s32 model, s32 inst);
+void FreeDriverModel(DriverModel* p);
+void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show);
 s32 mrCreateBoneVectorCommand(int a, void* p, s32 n);
 s32 mrCreateBoneVectorWordCommand(int a, void* p, s32 n, int b, BoneArg* c, int d);
 }

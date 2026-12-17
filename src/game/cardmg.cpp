@@ -184,7 +184,7 @@ void InitializeCarDamage(CarBody* car, CarDesc* desc) {
     }
     LightPart* point_helper = gDamagePointHelpers;
     for (int i = 0; i < 13; i++, point_helper++) {
-        u8* const& point = &car->pad1E2C[point_helper->index];
+        u8* point = &car->pad1E2C[point_helper->index];
         ValMatrix* bone = 0;
         if (point_helper->name[0] == '$') {
             if (point_helper->name[1] == 'W') {
@@ -518,7 +518,7 @@ void CrashCar(CarBody* car) {
 
 int ShedPanel(RigidBody* car, u32 mask, ValVec3* center, ValVec3* lo, ValVec3* hi, s32 kind, const s32* fx);
 f32 gImpactDamageMultiplier = 4.0f;  // kind 0x73 hits only
-int CanCarBeDamaged(u8* car);
+int CanCarBeDamaged(CarBody* car);
 
 // Which corner of the car a body-space point is nearest: 0/1 front left/right, 3/2 rear left/right.
 // Retail bug: the rear branch tests `front` again (false there) instead of `left`, so a rear hit is always
@@ -587,18 +587,17 @@ static inline void PushGoal(CarBody* car, const LayoutBone* point, ValVec3& nd, 
 // surface kind `kind`: accumulates the impulse, decides whether the hit is hard enough to crash the car, dents
 // the nearest body point and spreads the dent, breaks off parts and lights pushed past their limits, and
 // raises the car's impairment.
-void ApplyCarImpactDamage(u8* p, const ValVec3* imp, const ValVec3* at, int flip, s32 other, int kind, u8*, int) {
+void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, int flip, s32 other, int kind, u8*, int) {
     GlassMsg msg;
     LightPart* point_helper;
     CbJoint* joint_state;
     DamagePart* t;
-    CarBody* car = (CarBody*)p;
     f32 mass = car->mass;
     f32 inv = -0.1f / mass;
     car->squish_velocity.x += imp->x * inv;
     car->squish_velocity.y += imp->y * inv;
     car->squish_velocity.z += imp->z * inv;
-    if (!CanCarBeDamaged(p)) {
+    if (!CanCarBeDamaged(car)) {
         return;
     }
     if (NearZero(car->damage)) {
@@ -757,16 +756,16 @@ void ApplyCarImpactDamage(u8* p, const ValVec3* imp, const ValVec3* at, int flip
         for (int i = 0; i < 13; i++) {
             int idx = point_helper->index;
             u32 bit = 1 << idx;
-            u8 pt = *(u8*)(p + 0x1E2C + idx);
-            if (pt != 0xFF && !(car->broken_parts & bit)) {
-                ValVec3* g = car->goal + pt;
+            const u8* point = &car->pad1E2C[idx];
+            if (*point != 0xFF && !(car->broken_parts & bit)) {
+                ValVec3* g = car->goal + *point;
                 if (PSVECDotProduct(g, g) > point_helper->radius * point_helper->radius) {
                     car->broken_parts |= bit;
                     if (point_helper->point > 0) {
                         car->damage_model_flags |= 1 << point_helper->point;
                     }
                     if (idx >= 2 && idx <= 7) {
-                        const LayoutBone* q = &car->layout->bones[p[0x1E2C + idx]];
+                        const LayoutBone* q = &car->layout->bones[*point];
                         TransformPointByMtx(&msg.pos, q->center, &car->mtx);
                         car->VelAt(&msg.vel, &msg.pos);
                         msg.car = car->hint[0];

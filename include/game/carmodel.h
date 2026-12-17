@@ -16,6 +16,8 @@ struct Joint;
 struct WheelMod;
 struct CarDrawState;
 struct CarLayout;
+struct AnimSlot;
+struct DriverModel;  // drivmod.cpp
 
 struct GaugePair {
     f32 val;    // offset 0x0
@@ -87,7 +89,7 @@ public:
     s32 chassis;            // offset 0x178
     Joint* wheelBone;       // offset 0x17C
     Joint* shiftLight;      // offset 0x180
-    void* rider;            // offset 0x184
+    DriverModel* rider;     // offset 0x184
     CarLayout* res;            // offset 0x188
     Gauge speedometer;      // offset 0x18C
     Gauge tachometer;       // offset 0x1E0

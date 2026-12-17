@@ -102,7 +102,7 @@ static inline void MidPoint(ValVec3* out, const ValVec3* a, const ValVec3* b) {
 static inline void LerpS(ValVec3* out, const ValVec3& a, const ValVec3& b, f32 t) {
     out->Set(Lerp(a.x, b.x, t), Lerp(a.y, b.y, t), Lerp(a.z, b.z, t));
 }
-DriverModel* CreateFullBodyDriverModel(const char* name, int skel, u8* opt) {
+DriverModel* CreateFullBodyDriverModel(const char* name, int skel, int inst) {
     gDriverModelName = name;
     if (!ModelHasJoint(skel, "butt")) {
         DebugPrint("drivmod: %s has no butt!", name);
@@ -203,10 +203,10 @@ DriverModel* CreateFullBodyDriverModel(const char* name, int skel, u8* opt) {
 
 // The upper-body driver (skeletons with a "neck" and no "butt"; others use CreateFullBodyDriverModel): shoulders, hands and the
 // points between them make the 7-point ragdoll.
-DriverModel* CreateDriverModel(const char* name, int skel, u8* opt) {
+DriverModel* CreateDriverModel(const char* name, int skel, int inst) {
     gDriverModelName = name;
     if (ModelHasJoint(skel, "butt")) {
-        return CreateFullBodyDriverModel(name, skel, opt);
+        return CreateFullBodyDriverModel(name, skel, inst);
     }
     if (!ModelHasJoint(skel, "neck")) {
         return 0;

@@ -639,7 +639,7 @@ public:
 };
 
 extern "C" void NotifyCarDestroyed(s32 car);
-extern "C" void DecrementLayoutReference(u8* p);
+extern "C" void DecrementLayoutReference(CarLayout* layout);
 extern "C" void FreeCarFlappingParts(CarBody* car);
 
 CarBody::~CarBody(void) {
@@ -652,7 +652,7 @@ CarBody::~CarBody(void) {
     }
     delete car_sound;
     FreeCarFlappingParts(this);
-    DecrementLayoutReference(((u8*&)this->layout));
+    DecrementLayoutReference(layout);
     gCarBodyCount--;
 }
 
