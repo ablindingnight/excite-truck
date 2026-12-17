@@ -29,6 +29,7 @@ struct PartSys;
 #include <revolution/MTX/vec.h>
 #include "game/strcopy.h"
 #include "game/mathutil.h"
+#include "game/vec3_inl.h"
 
 
 // chunks.cpp's class, with its slots.
@@ -112,17 +113,6 @@ void DrawVisibleTerChunks(void);
 
 extern u8 allow_particle_add;
 
-
-static inline void ScaleAdd(RVec3* v, f32 k, const RVec3* a) {
-    v->x *= k;
-    v->y *= k;
-    v->z *= k;
-    v->x += a->x;
-    v->y += a->y;
-    v->z += a->z;
-}
-
-
 s32 gEmitterNameCount;  // effect names
 s32 gEmitterDefCount;  // emitter definitions
 u32* gFullScreenTints; // per-view fog overlay colour
@@ -192,7 +182,8 @@ void UpdateParticleEmitters(void) {
             in->vel.x = o->mtx.pos.x - in->pos.x;
             in->vel.y = o->mtx.pos.y - in->pos.y;
             in->vel.z = o->mtx.pos.z - in->pos.z;
-            ScaleAdd(&in->vel, 0.016683351f, &in->v);
+            ScaleVector(&in->vel, in->vel, 0.016683351f);
+            in->vel += in->v;
             in->pos.x = o->mtx.pos.x;
             in->pos.y = o->mtx.pos.y;
             in->pos.z = o->mtx.pos.z;

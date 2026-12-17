@@ -49,12 +49,6 @@ static inline void Perp(V2* v) {
     v->y = t;
 }
 
-static inline void Scale3(ValVec3* o, f32 k) {
-    o->x *= k;
-    o->y *= k;
-    o->z *= k;
-}
-
 extern "C" {
 
 void GetRandomRingFrame(ValMatrix* ring_frame) {
@@ -64,7 +58,7 @@ void GetRandomRingFrame(ValMatrix* ring_frame) {
     d.y = 0.0f;
     Rotate2D(&d, a);
     FromGround(&ring_frame->pos, &d);
-    Scale3(&ring_frame->pos, kMWRingRadius);
+    ScaleVector(&ring_frame->pos, ring_frame->pos, kMWRingRadius);
     ring_frame->pos.y = 4.0f + GetHeightfieldHeight(0, ring_frame->pos.x, ring_frame->pos.z);
     FromGround(&ring_frame->rot.x, &d);
     Perp(&d);

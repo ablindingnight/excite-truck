@@ -58,15 +58,6 @@ s32 gEnvMapObjectTexture;  // current object texture
 FixedSimpleArray<EnvTex, 64> gEnvTextures;
 ValMatrix gEnvMapFrame;
 
-
-// Horizontal part of v, scaled.
-static inline void Flatten(ValVec3* o, const ValVec3* v, f32 k) {
-    o->x = v->x * k;
-    o->z = v->z * k;
-    o->y = 0.0f;
-}
-
-
 extern "C" {
 
 int EnvMapSkipsObjectCapture(void) { return gEnvMapMode != 2; }
@@ -153,7 +144,8 @@ void DrawEnvMapSky(const ValVec3* v, const ValMatrix* f, ValMatrix* out) {
         m.pos.x = 0.0f;
         m.pos.y = 0.0f;
         m.pos.z = 0.0f;
-        Flatten(&m.rot.z, &d, -1.0f);
+        ScaleVector(&m.rot.z, d, -1.0f);
+        m.rot.z.y = 0.0f;
         f32 len = PSVECMag(&m.rot.z);
         len = MaxF(0.001f, len);
         m.rot.z.x *= (1.0f / len);
