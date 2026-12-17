@@ -8,26 +8,6 @@
 #include "game/simplearray.h"
 #include "game/strfunc.h"
 
-struct TextStyle {
-    TextStyle(const char* file) {
-        font = 0;
-        color = -1;
-        flags = 9;
-        scale = 1.0f;
-        alpha = 1.0f;
-        font = gTextGetFont(file);
-    }
-    ~TextStyle(void) {
-        ReleaseGTextFont(font);
-        font = 0;
-    }
-    GTextFont* font;  // offset 0x0
-    u32 color;   // offset 0x4
-    u32 flags;   // offset 0x8
-    f32 scale;   // offset 0xC
-    f32 alpha;   // offset 0x10
-};
-
 struct UIImageDef {
     char name[0x20];  // offset 0x0
     char file[0x20];  // offset 0x20
@@ -37,7 +17,7 @@ struct UIImageDef {
 
 struct UIFont {
     char name[0x20];   // offset 0x0
-    TextStyle* style;  // offset 0x20
+    GTextStyle* style;  // offset 0x20
 };
 
 struct UISound {
@@ -59,8 +39,8 @@ public:
     virtual f32 GetHeight(const char* name);
     virtual const char* GetFile(const char* name);
     virtual int GetFrame(const char* name);
-    virtual TextStyle* GetStyle(const char* name);
-    virtual TextStyle* SetStyle(const char* name, u32 flags, int size, u32 color);
+    virtual GTextStyle* GetStyle(const char* name);
+    virtual GTextStyle* SetStyle(const char* name, u32 flags, int size, u32 color);
     virtual void PlaySound(const char* name);
     virtual void StopSound(const char* name);
     virtual void SetSoundVolume(const char* name, f32 volume);

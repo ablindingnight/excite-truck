@@ -52,7 +52,7 @@ void UIObjectsImpl::AddImage(const char* name, const char* file, int frame) {
 void UIObjectsImpl::AddFont(const char* name, const char* file) {
     UIFont* e = &fonts.data[fonts.count++];
     SafeStrCopy(e->name, name, sizeof(e->name));
-    e->style = new ("gText") TextStyle(file);
+    e->style = new ("gText") GTextStyle(file);
 }
 
 void UIObjectsImpl::AddSound(const char* name, const char* file, u8 loop) {
@@ -137,7 +137,7 @@ int UIObjectsImpl::GetFrame(const char* name) {
     return 0;
 }
 
-TextStyle* UIObjectsImpl::GetStyle(const char* name) {
+GTextStyle* UIObjectsImpl::GetStyle(const char* name) {
     int i = FindFont(name);
     if (i >= 0) {
         return fonts.data[i].style;
@@ -145,12 +145,12 @@ TextStyle* UIObjectsImpl::GetStyle(const char* name) {
     return NULL;
 }
 
-TextStyle* UIObjectsImpl::SetStyle(const char* name, u32 flags, int size, u32 color) {
+GTextStyle* UIObjectsImpl::SetStyle(const char* name, u32 flags, int size, u32 color) {
     int i = FindFont(name);
     if (i >= 0) {
-        TextStyle* s = fonts.data[i].style;
-        s->flags = (s->flags & ~7) | (flags & 7);
-        s->flags = (s->flags & ~0x58) | (flags & 0x78);
+        GTextStyle* s = fonts.data[i].style;
+        s->align = (s->align & ~7) | (flags & 7);
+        s->align = (s->align & ~0x58) | (flags & 0x78);
         int h = GetGTextFontHeight(s->font);
         s->scale = (f32)size / (f32)h;
         s->color = color;
