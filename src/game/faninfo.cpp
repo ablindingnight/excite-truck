@@ -5,6 +5,7 @@
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/res.h"
 #include "game/heightfld.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -16,7 +17,6 @@
 
 extern "C" {
 void WaitForAsyncResourceSet(const char* name);
-void* ResourceGet(const char* name, u32 tag, u32* version, u32* size, int flags, u8* swapped);
 int ReleaseResource(void* res);
 u32 GetLayerWeight(short x, short z, int layer);
 }
@@ -66,8 +66,8 @@ void LoadFanInfoFile(void) {
     WaitForAsyncResourceSet(name);
     gFanInfoLoaded = 0;
     u32 version;
-    u32 size;
-    u8 swapped;
+    s32 size;
+    bool swapped;
     u32* data = (u32*)ResourceGet(name, 'FINF', &version, &size, 0, &swapped);
     if (data) {
         if (version == 2) {
@@ -78,7 +78,7 @@ void LoadFanInfoFile(void) {
             if (0 && swapped) {  // PORT: FINF data is little-endian on disc: already native on a little-endian host
 #endif
                 u8* bytes = (u8*)data;
-                for (u32 i = 0; i < size / 4; i++) {
+                for (u32 i = 0; i < size / sizeof(u32); i++) {
                     u8 t = bytes[0];
                     bytes[0] = bytes[3];
                     bytes[3] = t;

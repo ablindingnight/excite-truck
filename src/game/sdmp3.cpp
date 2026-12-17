@@ -8,6 +8,7 @@
 #include "game/bg.h"
 #include "game/mem.h"
 #include "game/common.h"
+#include "game/res.h"
 #include "game/spu.h"
 #include "game/kernel.h"
 #include "game/log.h"
@@ -35,12 +36,13 @@ s32 VFSeekFile(void* fp, s32 pos, s32 origin);
 s32 VFReadFile(void* buf, u32 size, u32 n, void* fp);
 s32 VFFindFirst(const char* pattern, s32 attr, void* fd);
 s32 VFFindNext(void* fd);
-void* TMCCMP3Init(u8* buf, u32 n, u8* heap, s32 size);
-void MP3_Delete(void* d);
-void TMCCMP3GetInfo(void* d, void* info);
-s32 TMCCMP3Decode(void* d, s16* out, u8* buf, u32 n, s32 pcm, s32* used, s32 mode);
-
-void* ResourceGet(const char* name, u32 type, u32* version, u32* size, int flags, u8* swapped);
+// The MP3 library (src/sdk_mp3).
+struct MP3Decoder;
+struct MP3Info;
+MP3Decoder* TMCCMP3Init(u8* buf, u32 n, u8* heap, s32 size);
+void MP3_Delete(MP3Decoder* d);
+void TMCCMP3GetInfo(MP3Decoder* d, MP3Info* info);
+s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 n, s32 pcm, s32* used, s32 mode);
 }
 
 
@@ -140,7 +142,7 @@ s32 gScannedTrackCount;     // scanned track count
 s32 gMp3TrackCount;     // track count
 SpuSample* gMp3Streams[2];  // streams
 SpuVoice* gMp3Voices[2];  // voices
-void* gMp3Decoder;     // decoder
+MP3Decoder* gMp3Decoder;     // decoder
 u8* gMp3DecoderHeap;       // decoder heap
 u8* gPcmBuffer;       // PCM ring
 s32 gPcmBufferSize;       // PCM ring size
@@ -1112,7 +1114,7 @@ void WaitForMp3TrackAbort(void) {
 void LoadMp3Resource(int slot, const char* name) {
     Res* res = &gMp3Resources[slot];
     u32 ver = 0;
-    u32 size = 0;
+    s32 size = 0;
     void* p = ResourceGet(name, 'MMP3', &ver, &size, 0, 0);
     if (p) {
         res->data = p;
