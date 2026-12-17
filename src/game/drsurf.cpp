@@ -198,24 +198,24 @@ static inline void Skin2(const SkinVtx* v, V3* out, int n) {
 extern "C" {
 
 void DrawSurfClr16Tex(Surf* s) {
-    GXSetArray((GXAttr)9, (const void*)s->verts, (u8)0xC);
-    GXSetArray((GXAttr)0xB, (const void*)s->attr, (u8)2);
-    GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
-    GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
+    GXSetArray(GX_VA_POS, s->verts, 0xC);
+    GXSetArray(GX_VA_CLR0, s->attr, 2);
+    GXSetArray(GX_VA_TEX0, s->uv, 4);
+    GXCallDisplayList(s->dl, s->dlSize);
 }
 
 void DrawSurfClr32Tex(Surf* s) {
-    GXSetArray((GXAttr)9, (const void*)s->verts, (u8)0xC);
-    GXSetArray((GXAttr)0xB, (const void*)s->attr, (u8)4);
-    GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
-    GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
+    GXSetArray(GX_VA_POS, s->verts, 0xC);
+    GXSetArray(GX_VA_CLR0, s->attr, 4);
+    GXSetArray(GX_VA_TEX0, s->uv, 4);
+    GXCallDisplayList(s->dl, s->dlSize);
 }
 
 void DrawSurfTwoTex(Surf* s) {
-    GXSetArray((GXAttr)9, (const void*)s->verts, (u8)0xC);
-    GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
-    GXSetArray((GXAttr)0xE, (const void*)s->attr, (u8)4);
-    GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
+    GXSetArray(GX_VA_POS, s->verts, 0xC);
+    GXSetArray(GX_VA_TEX0, s->uv, 4);
+    GXSetArray(GX_VA_TEX1, s->attr, 4);
+    GXCallDisplayList(s->dl, s->dlSize);
 }
 
 void DrawSkinnedSurfTwoTex(Surf* s) {
@@ -225,31 +225,31 @@ void DrawSkinnedSurfTwoTex(Surf* s) {
     V3* out = (V3*)AllocDynData(n * 0xC);
     if (out) {
         Skin2(v, out, n);
-        GXSetArray((GXAttr)9, (const void*)out, (u8)0xC);
-        GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
-        GXSetArray((GXAttr)0xE, (const void*)s->attr, (u8)4);
-        GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
+        GXSetArray(GX_VA_POS, out, 0xC);
+        GXSetArray(GX_VA_TEX0, s->uv, 4);
+        GXSetArray(GX_VA_TEX1, s->attr, 4);
+        GXCallDisplayList(s->dl, s->dlSize);
     }
 }
 
 void DrawSurfNrmTex(Surf* s) {
-    GXSetArray((GXAttr)9, (const void*)s->verts, (u8)0xC);
-    GXSetArray((GXAttr)0xA, (const void*)s->attr, (u8)3);
-    GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
-    GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
+    GXSetArray(GX_VA_POS, s->verts, 0xC);
+    GXSetArray(GX_VA_NRM, s->attr, 3);
+    GXSetArray(GX_VA_TEX0, s->uv, 4);
+    GXCallDisplayList(s->dl, s->dlSize);
 }
 
 void DrawSurfTex(Surf* s) {
-    GXSetArray((GXAttr)9, (const void*)s->verts, (u8)0xC);
-    GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
-    GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
+    GXSetArray(GX_VA_POS, s->verts, 0xC);
+    GXSetArray(GX_VA_TEX0, s->uv, 4);
+    GXCallDisplayList(s->dl, s->dlSize);
 }
 
 void DrawUnskinnedSurfNrmTex(Surf* s) {
-    GXSetArray((GXAttr)9, (const void*)s->verts, (u8)0x10);
-    GXSetArray((GXAttr)0xA, (const void*)s->attr, (u8)3);
-    GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
-    GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
+    GXSetArray(GX_VA_POS, s->verts, 0x10);
+    GXSetArray(GX_VA_NRM, s->attr, 3);
+    GXSetArray(GX_VA_TEX0, s->uv, 4);
+    GXCallDisplayList(s->dl, s->dlSize);
 }
 
 void DrawSkinnedSurfNrmTex(Surf* s) {
@@ -262,10 +262,10 @@ void DrawSkinnedSurfNrmTex(Surf* s) {
         return;
     }
     Skin2(v, out, n);
-    GXSetArray((GXAttr)9, (const void*)out, (u8)0xC);
-    GXSetArray((GXAttr)0xA, (const void*)s->attr, (u8)3);
-    GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
-    GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
+    GXSetArray(GX_VA_POS, out, 0xC);
+    GXSetArray(GX_VA_NRM, s->attr, 3);
+    GXSetArray(GX_VA_TEX0, s->uv, 4);
+    GXCallDisplayList(s->dl, s->dlSize);
 }
 
 void DrawSkinnedSurfClrTex(Surf* s) {
@@ -275,10 +275,10 @@ void DrawSkinnedSurfClrTex(Surf* s) {
     V3* out = (V3*)AllocDynData(n * 0xC);
     if (out) {
         Skin2(v, out, n);
-        GXSetArray((GXAttr)9, (const void*)out, (u8)0xC);
-        GXSetArray((GXAttr)0xB, (const void*)s->attr, (u8)2);
-        GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
-        GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
+        GXSetArray(GX_VA_POS, out, 0xC);
+        GXSetArray(GX_VA_CLR0, s->attr, 2);
+        GXSetArray(GX_VA_TEX0, s->uv, 4);
+        GXCallDisplayList(s->dl, s->dlSize);
     }
 }
 
@@ -297,10 +297,10 @@ void DrawDirectionalSurf(Surf* s) {
                 o++;
             }
         }
-        GXSetArray((GXAttr)9, (const void*)out, (u8)0xC);
-        GXSetArray((GXAttr)0xB, (const void*)s->attr, (u8)2);
-        GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
-        GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
+        GXSetArray(GX_VA_POS, out, 0xC);
+        GXSetArray(GX_VA_CLR0, s->attr, 2);
+        GXSetArray(GX_VA_TEX0, s->uv, 4);
+        GXCallDisplayList(s->dl, s->dlSize);
     }
 }
 
@@ -337,10 +337,10 @@ void DrawMorphSurf(Surf* s) {
             v++;
             o++;
         }
-        GXSetArray((GXAttr)9, (const void*)out, (u8)0xC);
-        GXSetArray((GXAttr)0xB, (const void*)s->attr, (u8)2);
-        GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
-        GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
+        GXSetArray(GX_VA_POS, out, 0xC);
+        GXSetArray(GX_VA_CLR0, s->attr, 2);
+        GXSetArray(GX_VA_TEX0, s->uv, 4);
+        GXCallDisplayList(s->dl, s->dlSize);
     }
 }
 
@@ -376,10 +376,10 @@ void DrawYMorphSurf(Surf* s) {
                 o++;
             }
         }
-        GXSetArray((GXAttr)9, (const void*)out, (u8)0xC);
-        GXSetArray((GXAttr)0xB, (const void*)s->attr, (u8)2);
-        GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
-        GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
+        GXSetArray(GX_VA_POS, out, 0xC);
+        GXSetArray(GX_VA_CLR0, s->attr, 2);
+        GXSetArray(GX_VA_TEX0, s->uv, 4);
+        GXCallDisplayList(s->dl, s->dlSize);
     }
 }
 
@@ -408,10 +408,10 @@ void DrawSkinMorphSurf(Surf* s) {
             v++;
             o++;
         }
-        GXSetArray((GXAttr)9, (const void*)out, (u8)0xC);
-        GXSetArray((GXAttr)0xB, (const void*)s->attr, (u8)2);
-        GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
-        GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
+        GXSetArray(GX_VA_POS, out, 0xC);
+        GXSetArray(GX_VA_CLR0, s->attr, 2);
+        GXSetArray(GX_VA_TEX0, s->uv, 4);
+        GXCallDisplayList(s->dl, s->dlSize);
     }
 }
 
@@ -452,10 +452,10 @@ void DrawSkinYMorphSurf(Surf* s) {
             v++;
             o++;
         }
-        GXSetArray((GXAttr)9, (const void*)out, (u8)0xC);
-        GXSetArray((GXAttr)0xB, (const void*)s->attr, (u8)2);
-        GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
-        GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
+        GXSetArray(GX_VA_POS, out, 0xC);
+        GXSetArray(GX_VA_CLR0, s->attr, 2);
+        GXSetArray(GX_VA_TEX0, s->uv, 4);
+        GXCallDisplayList(s->dl, s->dlSize);
     }
 }
 
@@ -489,10 +489,10 @@ void DrawDirYMorphSurf(Surf* s) {
                 o++;
             }
         }
-        GXSetArray((GXAttr)9, (const void*)out, (u8)0xC);
-        GXSetArray((GXAttr)0xB, (const void*)s->attr, (u8)2);
-        GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
-        GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
+        GXSetArray(GX_VA_POS, out, 0xC);
+        GXSetArray(GX_VA_CLR0, s->attr, 2);
+        GXSetArray(GX_VA_TEX0, s->uv, 4);
+        GXCallDisplayList(s->dl, s->dlSize);
     }
 }
 
@@ -518,17 +518,17 @@ void DrawMatrixSkinnedSurf(Surf* s) {
             ScaleVector(&out[i], a, w0);
             AddScaledVec3(&out[i], out[i], b, w1);
         }
-        GXSetArray((GXAttr)9, (const void*)out, (u8)0xC);
-        GXSetArray((GXAttr)0xA, (const void*)s->attr, (u8)3);
-        GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
-        GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
+        GXSetArray(GX_VA_POS, out, 0xC);
+        GXSetArray(GX_VA_NRM, s->attr, 3);
+        GXSetArray(GX_VA_TEX0, s->uv, 4);
+        GXCallDisplayList(s->dl, s->dlSize);
     }
 }
 
 void DrawUnskinnedSurfNrm(Surf* s) {
-    GXSetArray((GXAttr)9, (const void*)s->verts, (u8)0x10);
-    GXSetArray((GXAttr)0xA, (const void*)s->attr, (u8)3);
-    GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
+    GXSetArray(GX_VA_POS, s->verts, 0x10);
+    GXSetArray(GX_VA_NRM, s->attr, 3);
+    GXCallDisplayList(s->dl, s->dlSize);
 }
 
 void DrawSkinnedSurfNrm(Surf* s) {
@@ -541,9 +541,9 @@ void DrawSkinnedSurfNrm(Surf* s) {
         return;
     }
     Skin2(v, out, n);
-    GXSetArray((GXAttr)9, (const void*)out, (u8)0xC);
-    GXSetArray((GXAttr)0xA, (const void*)s->attr, (u8)3);
-    GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
+    GXSetArray(GX_VA_POS, out, 0xC);
+    GXSetArray(GX_VA_NRM, s->attr, 3);
+    GXCallDisplayList(s->dl, s->dlSize);
 }
 
 void DrawShadowVolumeSurf(Surf* s) {
@@ -573,26 +573,26 @@ void DrawShadowVolumeSurf(Surf* s) {
             p++;
             o++;
         }
-        GXSetArray((GXAttr)9, (const void*)out, (u8)0xC);
-        GXSetCullMode((GXCullMode)(gDrawMirrored ? GX_CULL_BACK : GX_CULL_FRONT));
-        GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)1, (GXBlendFactor)1, (GXLogicOp)5);
-        GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
-        GXSetCullMode((GXCullMode)(gDrawMirrored ? GX_CULL_FRONT : GX_CULL_BACK));
-        GXSetBlendMode((GXBlendMode)3, (GXBlendFactor)1, (GXBlendFactor)1, (GXLogicOp)5);
-        GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
+        GXSetArray(GX_VA_POS, out, 0xC);
+        GXSetCullMode(gDrawMirrored ? GX_CULL_BACK : GX_CULL_FRONT);
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_NOOP);
+        GXCallDisplayList(s->dl, s->dlSize);
+        GXSetCullMode(gDrawMirrored ? GX_CULL_FRONT : GX_CULL_BACK);
+        GXSetBlendMode(GX_BM_SUBTRACT, GX_BL_ONE, GX_BL_ONE, GX_LO_NOOP);
+        GXCallDisplayList(s->dl, s->dlSize);
     }
 }
 
 void DrawOffsetMatrixSurf(Surf* s) {
     Mtx m;
-    GXSetArray((GXAttr)9, (const void*)s->verts, (u8)0xC);
-    GXSetArray((GXAttr)0xB, (const void*)s->attr, (u8)2);
-    GXSetArray((GXAttr)0xD, (const void*)s->uv, (u8)4);
-    PSMTXTransApply((const f32 (*)[4])(gGxPositionMatrix), (f32 (*)[4])(m), s->off0, 0.0f, 0.0f);
-    GXLoadPosMtxImm((const f32 (*)[4])(m), (u32)3);
-    PSMTXTransApply((const f32 (*)[4])(gGxPositionMatrix), (f32 (*)[4])(m), s->off1, 0.0f, 0.0f);
-    GXLoadPosMtxImm((const f32 (*)[4])(m), (u32)6);
-    GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
+    GXSetArray(GX_VA_POS, s->verts, 0xC);
+    GXSetArray(GX_VA_CLR0, s->attr, 2);
+    GXSetArray(GX_VA_TEX0, s->uv, 4);
+    PSMTXTransApply((const f32 (*)[4])(gGxPositionMatrix), m, s->off0, 0.0f, 0.0f);
+    GXLoadPosMtxImm(m, 3);
+    PSMTXTransApply((const f32 (*)[4])(gGxPositionMatrix), m, s->off1, 0.0f, 0.0f);
+    GXLoadPosMtxImm(m, 6);
+    GXCallDisplayList(s->dl, s->dlSize);
     gGxResetCurrentMtx = 1;
 }
 
@@ -652,10 +652,10 @@ static inline void SurfFog(int n, u32* col, f32* uv, Surf* s) {
         suv += 2;
         t += 2;
     }
-    GXSetArray((GXAttr)9, (const void*)s->verts, (u8)0xC);
-    GXSetArray((GXAttr)0xB, (const void*)col, (u8)4);
-    GXSetArray((GXAttr)0xD, (const void*)uv, (u8)8);
-    GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
+    GXSetArray(GX_VA_POS, s->verts, 0xC);
+    GXSetArray(GX_VA_CLR0, col, 4);
+    GXSetArray(GX_VA_TEX0, uv, 8);
+    GXCallDisplayList(s->dl, s->dlSize);
 }
 
 void DrawDistanceFadedSurface(Surf* s) {
@@ -725,14 +725,14 @@ void SetSurfVertexDesc(u32 fmt) {
     p->attr = (GXAttr)0xFF;
     p->type = (GXAttrType)0;
     GXClearVtxDesc();
-    GXSetVtxDescv((const GXVtxDescList*)list);
+    GXSetVtxDescv(list);
 }
 
 void ApplySurfVertexDesc(const Surf* s) {
     u32 key = s->VFmt() & ~0x300000;
     u32 b = s->b9;
     if (key != gBoundVertexFormat) {
-        GXCallDisplayList((void*)s->fmtDL, (u32)(s->dlBlocks << 5));
+        GXCallDisplayList(s->fmtDL, (u32)(s->dlBlocks << 5));
         gBoundVertexFormat = key;
         gBoundVertexFormatB9 = b;
     }
@@ -820,7 +820,7 @@ void DrawSurfTwoPass(Surf* s) {
     SetAlphaPassState(0);
     DrawSurfByFormat(s);
     SetAlphaPassState(1);
-    GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
+    GXCallDisplayList(s->dl, s->dlSize);
 }
 
 void SetSurfRenderState(Surf* s) {
@@ -880,7 +880,7 @@ void GetSurfVertexDescList(const Surf* s, void** dl, u32* size) {
     e = &gVertexFormatLists[gVertexFormatCount++];
     e->key = key;
     e->b = b;
-    GXBeginDisplayList((void*)gVertexFormatDLCursor, (u32)(gVertexFormatDLBuffer + 0x4000 - gVertexFormatDLCursor));
+    GXBeginDisplayList(gVertexFormatDLCursor, (u32)(gVertexFormatDLBuffer + 0x4000 - gVertexFormatDLCursor));
     SetSurfVertexDesc(key);
     u32 n = GXEndDisplayList();
     e->dl = gVertexFormatDLCursor;
@@ -1048,7 +1048,7 @@ void InitVertexFormats(void) {
     gVertexFormatCount = 0;
     SetMemAlignment(0x20);
     gVertexFormatDLCursor = gVertexFormatDLBuffer = new ("vertex_format_dl_buf") u8[0x4000];
-    DCInvalidateRange((const void*)gVertexFormatDLBuffer, (u32)0x4000);
+    DCInvalidateRange(gVertexFormatDLBuffer, 0x4000);
     ResetVertexFormatState();
 }
 
@@ -1074,13 +1074,13 @@ void DrawColVtxTriangles(const void* vertices, int unused, const u16* idx, int n
     UpdateGxDrawState();
     ApplyGxTexState();
     GXClearVtxDesc();
-    GXSetVtxDesc((GXAttr)9, (GXAttrType)1);
-    GXSetVtxDesc((GXAttr)0xB, (GXAttrType)1);
-    GXSetVtxDesc((GXAttr)0xD, (GXAttrType)1);
-    GXSetVtxAttrFmt((GXVtxFmt)0, (GXAttr)9, (GXCompCnt)1, (GXCompType)4, (u8)0);
-    GXSetVtxAttrFmt((GXVtxFmt)0, (GXAttr)0xB, (GXCompCnt)1, (GXCompType)5, (u8)0);
-    GXSetVtxAttrFmt((GXVtxFmt)0, (GXAttr)0xD, (GXCompCnt)1, (GXCompType)4, (u8)0);
-    GXBegin((GXPrimitive)0x90, (GXVtxFmt)0, (u16)n);
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+    GXBegin(GX_TRIANGLES, GX_VTXFMT0, (u16)n);
     for (int i = 0; i < n; i++) {
         ColVtx v;
         f32 x;
@@ -1218,9 +1218,9 @@ void ProcessDeformQueues(void) {
         pdst = 0;
         pout = 0;
         for (;;) {
-            LCQueueWait((u32)0);
+            LCQueueWait(0);
             if (pc > 0) {
-                LCStoreData((void*)pdst, (const void*)pout, (u32)((pc * 0xC + 0x1F) & ~0x1F));
+                LCStoreData(pdst, pout, (u32)((pc * 0xC + 0x1F) & ~0x1F));
             }
             pdst = dst;
             pc = c;
@@ -1247,7 +1247,7 @@ void ProcessDeformQueues(void) {
             pout = (f32*)LC_BUF(buf) + 0x500;
             CopyXYZ(pout, in, pc, 0x14);
         }
-        LCQueueWait((u32)0);
+        LCQueueWait(0);
         gYMorphQueue.count = 0;
     }
     SetGQR6();
@@ -1282,9 +1282,9 @@ void ProcessDeformQueues(void) {
         pdst = 0;
         pout = 0;
         for (;;) {
-            LCQueueWait((u32)0);
+            LCQueueWait(0);
             if (pc > 0) {
-                LCStoreData((void*)pdst, (const void*)pout, (u32)((pc * 0xC + 0x1F) & ~0x1F));
+                LCStoreData(pdst, pout, (u32)((pc * 0xC + 0x1F) & ~0x1F));
             }
             pdst = dst;
             pc = c;
@@ -1334,7 +1334,7 @@ void ProcessDeformQueues(void) {
                 o++;
             }
         }
-        LCQueueWait((u32)0);
+        LCQueueWait(0);
         gBoneDeltaYMorphQueue.count = 0;
     }
     SetGQR6();
@@ -1369,9 +1369,9 @@ void ProcessDeformQueues(void) {
         pdst = 0;
         pout = 0;
         for (;;) {
-            LCQueueWait((u32)0);
+            LCQueueWait(0);
             if (pc > 0) {
-                LCStoreData((void*)pdst, (const void*)pout, (u32)((pc * 0xC + 0x1F) & ~0x1F));
+                LCStoreData(pdst, pout, (u32)((pc * 0xC + 0x1F) & ~0x1F));
             }
             pdst = dst;
             pc = c;
@@ -1398,7 +1398,7 @@ void ProcessDeformQueues(void) {
             pout = (f32*)LC_BUF(buf) + 0x400;
             CopyXYZ(pout, in, pc, 0x10);
         }
-        LCQueueWait((u32)0);
+        LCQueueWait(0);
         gBoneDeltaQueue.count = 0;
     }
 }
