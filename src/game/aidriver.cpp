@@ -35,7 +35,7 @@ void FreeAiObstacles(void);
 void ClearAiSkillActive(void);
 void ResetCatchupState(void);
 void TickCatchup(void);
-u8* GetCurrentPhobMsg(void);
+BodyDesc* GetCurrentPhobMsg(void);
 // Kept private until tutorial's TCar view shares CarBody's type.
 // Kept private until tutorial's TCar view shares CarBody's type.
 // Kept private until tutorial's TCar view shares CarBody's type.
@@ -338,7 +338,7 @@ SpringCar* CreateAICar(void) {
     EventDesc* desc = GetPhysicsRaceOpts();
     IDriver* driver;
     bool park = false;
-    if (GetCurrentPhobMsg()[0xD8] & 4) {
+    if (((CarDesc*)GetCurrentPhobMsg())->def.flags & 4) {
         park = true;
     }
     if (park) {

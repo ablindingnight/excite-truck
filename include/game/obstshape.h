@@ -1,5 +1,9 @@
 #ifndef GAME_OBSTSHAPE_H
 #define GAME_OBSTSHAPE_H
+#include "game/math_types.h"
+#include "game/rigid.h"
+
+class ValueNode;
 
 // An obstacle's shape type, the index of its "type" string in trackobj.cpp's sTypes. The so_* types,
 // wall, ring and static_sphere are for the SOL (static collision) only; do_ball, do_tube and corner_ball
@@ -30,6 +34,27 @@ enum ObstacleShape {
     kObstSoTube = 22,         // "so_tube"
     kObstVoid = 23,           // "void"
     kObstShapeCount = 24
+};
+
+// The physical description of an obstacle (0x84): trackobj.cpp reads it from the object's settings, and Obstacle::Init
+// gets it as its BodyDesc.
+struct ObstacleDesc : RigidDesc {  // kind: 'OBST'
+    ObstacleDesc(void);
+    ValMatrix frame;  // offset 0x18
+    s32 surface;      // offset 0x48
+    f32 friction;     // offset 0x4C
+    s32 type;         // offset 0x50: an ObstacleShape
+    u32 flags;        // offset 0x54
+    union {
+        f32 f[9];         // the sizes; what they mean depends on the type
+        char name[0x24];  // the file of a "polyhedra" or "phys_mesh"
+        struct {              // "corner_ball": the radius, the radius in height and the centre
+            f32 a, b;
+            ValVec3 centre;
+        };
+    } shape;          // offset 0x58
+    s32 solId;        // offset 0x7C
+    ValueNode* node;  // offset 0x80
 };
 
 #endif

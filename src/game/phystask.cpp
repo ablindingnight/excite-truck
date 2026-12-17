@@ -68,6 +68,7 @@ struct StatePacket;
 #include "game/cartypes.h"
 #include "game/deity.h"
 #include "game/physdriver.h"
+#include "game/obstshape.h"
 
 
 
@@ -148,11 +149,6 @@ extern u8 gPhysicsPaused;
 extern s32 gExternalImpulseCount;
 
 
-struct PhobMsg : BodyDesc {
-    u8 pad8[0x50 - 0x8];
-    s32 f50;  // offset 0x50
-};
-
 struct RPacket;
 struct MsgBuf {
     s32 len;          // offset 0x0
@@ -218,7 +214,7 @@ s32 gPhysViewCount;
 s32 gPhysMessageSerial;
 u8 gCarSetupsPending;
 StatePacket* gPhysMessage;
-PhobMsg* gCurrentPhobMsg;
+BodyDesc* gCurrentPhobMsg;
 s32 gFramesSincePause;
 u8 gPhysFreezeRequest;  // only ever cleared in source: never set on retail, so gPhysFrozen stays 0
 u8 gPhysFrozen;
@@ -530,7 +526,7 @@ PhobType* FindPhobType(u32 type) {
     return 0;
 }
 
-CollVolume* CreatePhobOfType(PhobMsg* message, s32 pos) {
+CollVolume* CreatePhobOfType(BodyDesc* message, s32 pos) {
     CollVolume* p = 0;
     PhobType* t;
     gCurrentPhobMsg = message;
@@ -585,7 +581,7 @@ void AddPhob(CollVolume* p) {
     }
 }
 
-int HandlePhobMessageType(PhobMsg* message) {
+int HandlePhobMessageType(BodyDesc* message) {
     int car = 0;
     u32 t = message->kind;
     if (t == 'CAR ' || t == 'PCAR' || t == 'ACAR' || t == 'NCAR') {
@@ -594,7 +590,7 @@ int HandlePhobMessageType(PhobMsg* message) {
     if (car) {
         return 0;
     }
-    if (t == 'OBST' && message->f50 == 0x14) {
+    if (t == 'OBST' && ((ObstacleDesc*)message)->type == kObstPhysMesh) {
         return 2;
     }
     return 1;
@@ -602,7 +598,7 @@ int HandlePhobMessageType(PhobMsg* message) {
 
 int ReadNextPhob(s32 stream, CollVolume** out, int pass) {
     s32 pos;
-    PhobMsg* m = 0;
+    BodyDesc* m = 0;
     s32 at;
     CollVolume* r;
     MemStreamReadU32(stream, &pos);
@@ -610,7 +606,7 @@ int ReadNextPhob(s32 stream, CollVolume** out, int pass) {
         return 0;
     }
     at = GetStreamPosition(stream);
-    MemStreamMap(stream, &m, 8);
+    MemStreamMap(stream, &m, sizeof(BodyDesc));
     SetMemoryStreamPosition(stream, at);
     MemStreamMap(stream, &m, m->size);
     if (pass == HandlePhobMessageType(m)) {
@@ -973,7 +969,7 @@ void CleanupRaceSession(void) {
 
 void PhysTaskSetSolGroup(void* group) { SetGameSolGroup(group); }
 
-PhobMsg* GetCurrentPhobMsg(void) { return gCurrentPhobMsg; }
+BodyDesc* GetCurrentPhobMsg(void) { return gCurrentPhobMsg; }
 
 s32 GetFramesSincePause(void) { return gFramesSincePause; }
 

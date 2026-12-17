@@ -243,33 +243,6 @@ inline ObjDesc::ObjDesc(int) {
     handle = -1;
 }
 
-// The physical description of an obstacle (0x84).
-struct ObstacleDesc {
-    ObstacleDesc(void);
-    void Place(ValueNode* properties, ValMatrix placement_frame, u32 placement_flags) {
-        frame = placement_frame;
-        node = properties;
-        if (placement_flags & 1) {
-            flags = placement_flags;
-        }
-    }
-    u32 tag;          // offset 0x0
-    u32 size;         // offset 0x4
-    f32 mass;         // offset 0x8
-    f32 inertia[3];   // offset 0xC
-    ValMatrix frame;     // offset 0x18
-    s32 surface;      // offset 0x48
-    f32 friction;     // offset 0x4C
-    s32 kind;         // offset 0x50
-    u32 flags;        // offset 0x54
-    union {
-        f32 f[9];
-        char name[0x24];
-    } shape;          // offset 0x58
-    s32 solId;        // offset 0x7C
-    ValueNode* node;  // offset 0x80
-};
-
 namespace {
 class ObstacleObjDesc : public ObjDesc {
 public:
@@ -590,7 +563,7 @@ int ParseObstacleData(ObstacleDesc* obstacle_desc, ValueNode* node);
 
 inline ObstacleObjDesc::ObstacleObjDesc(ValueNode* node) {
     flags = 0;
-    phys.tag = 0;
+    phys.kind = 0;
     ParseObstacleData(&phys, node);
     if (!IsTypeInSkipList(node)) {
         flags |= 4;
@@ -651,7 +624,7 @@ static inline u32 FindShape(ValueNode* node) {
 
 static inline void ReadShape(ObstacleDesc* obstacle_desc, ValueNode* node) {
     u32 i = FindShape(node);
-    obstacle_desc->kind = i;
+    obstacle_desc->type = i;
     switch (i) {
     case kObstBall:
     case kObstSoBall:
@@ -739,9 +712,9 @@ static inline void ReadShape(ObstacleDesc* obstacle_desc, ValueNode* node) {
     }
     case kObstCornerBall: {
         SafeStrCopy(&obstacle_desc->shape.name[0x14], node->GetValue("model"), 16);
-        obstacle_desc->shape.f[0] = node->GetFloat("rad");
-        obstacle_desc->shape.f[1] = node->GetFloat("y_rad", obstacle_desc->shape.f[0]);
-        ((PVec*)&obstacle_desc->shape.f[2])->Set(node->GetVec3("offset"));
+        obstacle_desc->shape.a = node->GetFloat("rad");
+        obstacle_desc->shape.b = node->GetFloat("y_rad", obstacle_desc->shape.a);
+        obstacle_desc->shape.centre = node->GetVec3("offset");
         break;
     }
     }
@@ -751,7 +724,7 @@ extern "C" {
 
 int ParseObstacleData(ObstacleDesc* obstacle_desc, ValueNode* node) {
     if (!IsSkipType(node)) {
-        obstacle_desc->tag = 'OBST';
+        obstacle_desc->kind = 'OBST';
         obstacle_desc->size = sizeof(ObstacleDesc);
         obstacle_desc->flags = 0;
         if (node->Has("collide_ground")) {
@@ -763,15 +736,15 @@ int ParseObstacleData(ObstacleDesc* obstacle_desc, ValueNode* node) {
         }
         obstacle_desc->node = 0;
         obstacle_desc->mass = node->GetFloat("mass", 1000.0f);
-        obstacle_desc->inertia[0] = node->GetFloat("mx", 10000.0f);
-        obstacle_desc->inertia[1] = node->GetFloat("my", 10000.0f);
-        obstacle_desc->inertia[2] = node->GetFloat("mz", 10000.0f);
+        obstacle_desc->ix = node->GetFloat("mx", 10000.0f);
+        obstacle_desc->iy = node->GetFloat("my", 10000.0f);
+        obstacle_desc->iz = node->GetFloat("mz", 10000.0f);
         obstacle_desc->surface = node->Has("surf_type") ? GetSurfaceTypeId(node->GetValue("surf_type")) : 100;
         obstacle_desc->friction = node->GetFloat("friction", 1.0f);
         ReadShape(obstacle_desc, node);
         return 1;
     }
-    obstacle_desc->tag = 0;
+    obstacle_desc->kind = 0;
     return 0;
 }
 }
@@ -1328,7 +1301,7 @@ void LoadTrackObjectVolumes(void) {
 // the plain function the compiler also inlined into ParseObstacleData (-inline auto). Source order forces the second copy here.
 void ParseObstacleShapeData(ObstacleDesc* obstacle_desc, ValueNode* node) {
     u32 i = FindShape(node);
-    obstacle_desc->kind = i;
+    obstacle_desc->type = i;
     switch (i) {
     case kObstBall:
     case kObstSoBall:
@@ -1416,9 +1389,9 @@ void ParseObstacleShapeData(ObstacleDesc* obstacle_desc, ValueNode* node) {
     }
     case kObstCornerBall: {
         SafeStrCopy(&obstacle_desc->shape.name[0x14], node->GetValue("model"), 16);
-        obstacle_desc->shape.f[0] = node->GetFloat("rad");
-        obstacle_desc->shape.f[1] = node->GetFloat("y_rad", obstacle_desc->shape.f[0]);
-        ((PVec*)&obstacle_desc->shape.f[2])->Set(node->GetVec3("offset"));
+        obstacle_desc->shape.a = node->GetFloat("rad");
+        obstacle_desc->shape.b = node->GetFloat("y_rad", obstacle_desc->shape.a);
+        obstacle_desc->shape.centre = node->GetVec3("offset");
         break;
     }
     }
@@ -1532,7 +1505,7 @@ static inline const char* SolidIdKey(void) { return "sol_id"; }
 static inline ValMatrix* MakeVolume(ObstacleObjDesc* obstacle_desc, const PlacedObj* placed_obj, s32 id) {
     ValMatrix* vol = 0;
     CollShape* shape;
-    switch (obstacle_desc->phys.kind) {
+    switch (obstacle_desc->phys.type) {
     case kObstWall:
     case kObstSoWall:
         shape = CreateWallCollisionShape(&obstacle_desc->phys);
@@ -1551,7 +1524,7 @@ static inline ValMatrix* MakeVolume(ObstacleObjDesc* obstacle_desc, const Placed
         shape = CreateTubeCollisionShape(&obstacle_desc->phys);
         break;
     default:
-        GamePanic("eventwob: unhandled static object subtype %x", static_cast<unsigned int>(obstacle_desc->phys.kind));
+        GamePanic("eventwob: unhandled static object subtype %x", static_cast<unsigned int>(obstacle_desc->phys.type));
         shape = 0;
         break;
     }
@@ -1571,7 +1544,7 @@ inline void ObstacleObjDesc::Create(const PlacedObj* placed_obj) {
             vol = 0;
         } else {
             vol = 0;
-            u32 k = phys.kind - 6;
+            u32 k = phys.type - kObstWall;
             if (k <= 16 && ((1 << k) & 0x12319)) {
                 vol = 1;
             }
