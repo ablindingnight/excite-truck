@@ -26,9 +26,8 @@
 #include "game/gamedb.h"
 #include "game/raceopts.h"
 // Code 0x8020F3B4-0x802114F4, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
-// CC0; file src/auto/text_8020F3B4_.c), where its functions match exactly. Unit name is provisional.
-// CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
-// before the PC port. Tricks are tagged MATCHING-AID.
+// CC0; file src/auto/text_8020F3B4_.c). Unit name is provisional.
+// Automated-decompiler source with raw offsets and placeholder types.
   
 #include "game/gart.h"
 #include "game/menu.h"
@@ -587,7 +586,7 @@ void InitTrackMusicDash(void) {
 }  // extern "C"
 extern "C" void FreeTrackMusicDash(void) {
     FreeVolumeHandle(&gTrackMusicVolumeHandle);
-    // Retail calls the layout's deleting destructor. Spelled as a delete through the real type: an explicit call of
+    // The game calls the layout's deleting destructor. Written as a delete through the real type: an explicit call of
     // the first slot on a view class only destroyed it on the PC (Itanium splits complete/deleting dtors).
     delete gTrackMusicLayout;
     gTrackMusicLayout = 0;

@@ -1,10 +1,8 @@
 // UI API layer (0x8021165C-0x802160AC): UIShowGroup/UIHideGroup/UIMoveGroup/UIGetMenuIndex... on the
 // active window, plus menu-state glue. The unit ends with __sinit and the weak inline functions it emits after it
 // (MenuWidget/UICustomHandler/OptionPair/FloatValue dtors, OptionPair and MenuWidget(Base) virtuals,
-// UICustomHandler::DrawCanvas), up to 0x802160AC where widgetwin.cpp starts. Imported verbatim from the upstream project
-// (github.com/orangedude27/excite-truck, CC0), where its functions match exactly.
-// CLEANUP: raw offsets and placeholder classes from an automated decompiler; replace with real types
-// (Window, Widget, MenuState) before the PC port. Tricks are tagged MATCHING-AID.
+// UICustomHandler::DrawCanvas), up to 0x802160AC where widgetwin.cpp starts. Imported from the upstream project
+// (github.com/orangedude27/excite-truck, CC0), with raw offsets and placeholder classes from an automated decompiler.
 #include "game/namedcam.h"
 #include "game/bink.h"
 #include "game/keybd.h"
@@ -70,7 +68,7 @@ s32 StartsWithDollar(u8* text);
 // Name of the last layout UIBegin saw (first .data object of the unit).
 extern "C" char gLastLayoutName[100];
 char gLastLayoutName[100] = "__OOPS_NO_LAST_LAYOUT__";
-// Layout names CopyName/strcasecmp compare against: the first layout and the "no layout" name.
+// Layout names that are copied and compared: the first layout and the "no layout" name.
 extern "C" char* gFirstLayoutName;
 char* gFirstLayoutName = "__first";
 extern "C" const char* gNullLayoutName;
@@ -352,8 +350,8 @@ extern "C" void PollMappedDialog(void) {
 }
 
 // Image/text reference handed to buttons ("StyleImage", "rimg", "timg").
-// The three image classes and UICustom declare their virtuals in retail's emission order (see the note at
-// "Deferred inline code" near the end of the file); a new virtual keeps its slot at the end of the table.
+// The order of the virtuals of the three image classes and UICustom matters (see the note at "Deferred inline code"
+// near the end of the file); a new virtual keeps its slot at the end of the table.
 class UIImageRef : public UIImage {  /* Class name unproven */
 public:
     UIImageRef(const char* resource_name, int text_style) {
@@ -1511,13 +1509,9 @@ extern "C" s32 default_ok_dialog_poll(void) {
 
 
 // ---- Deferred inline code (0x802152F0 - 0x80215CF4) ----
-// From here to __sinit nothing is an ordinary definition. Retail's order is MWCC's end-of-unit walk over the
-// classes whose tables this unit emits (FACTS 2026-11-17 11:35 and 12:20): first the implicit destructors
-// (UICustom, UIHotKey: neither declares one), then class by class in declaration order, a class's own inline
-// members in class-body order followed by the base-class inlines its table was the first to need. So the
-// header-inline defaults of MenuState (menustate.h), UIWidget and UIImage (uiwidget.h) come out here in two
-// groups each, around the classes below, whose bodies declare their members in retail's emission order.
-// The definitions below follow the class bodies; their own order has no effect.
+// From here to __sinit nothing is an ordinary definition: these are the implicit destructors and the header-inline
+// defaults of MenuState (menustate.h), UIWidget and UIImage (uiwidget.h). The order in which the classes below
+// declare their members matters; the order of the definitions that follow them does not.
 inline int UIHotKey::HandleKey(int pressed) {
     if ((u32)pressed == key) {
         s32 (*callback)(s32) = (s32 (*)(s32))action;

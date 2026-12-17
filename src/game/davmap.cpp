@@ -150,7 +150,7 @@ void BuildAIMap(DAVMap* map, int n, DAVMap* players) {
         ColorList colors;
         CollectColors(&colors, players);
 #ifndef __MWERKS__
-        // PORT: x86 traps on `% 0` (PPC divw does not); with an empty list retail would read garbage anyway.
+        // PORT: x86 traps on `% 0` (PPC divw does not); with an empty list the game would read garbage anyway.
         if (drivers.count == 0 || vehicles.count == 0 || colors.count == 0) {
             n = 0;
         }

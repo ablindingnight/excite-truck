@@ -388,7 +388,7 @@ void ShowBootLogoLayout(const char* lyt) {
 }
 
 
-// Not in the DOL (dead-stripped); kept for their strings' places in the pool.
+// Never called (stripped from the game); kept because the game has their strings.
 void ShowLegal(void) { ShowBootLogoLayout("dd_legal.lyt"); }
 
 void ShowDemoControls(void) { ShowBootLogoLayout("democtl.lyt"); }
@@ -399,7 +399,7 @@ void ShowMonsterLogo(void) { ShowBootLogoLayout("LogoMnst.lyt"); }
 
 void ShowDolbyLogo(void) { ShowBootLogoLayout("LogoDlby.lyt"); }
 
-// Not in the DOL (dead-stripped): the wrist strap notice. Its screen's table and destructor are what remain.
+// Never called: the wrist strap notice. Only its screen's table and destructor are in the game.
 void ShowWiiStrap(void) {
     StrapScreen s;
     MenuItem items[] = {
@@ -596,7 +596,7 @@ void HandleKioskAttractLoop(void) {
     gCareerModeActive = 0;
 }
 
-// Not in the DOL (dead-stripped): the controller-setup screen for the attached controller type.
+// Never called: the controller-setup screen for the attached controller type.
 void ShowWiiConfig(int type) {
     const char* lyt;
     switch (type) {
@@ -745,12 +745,12 @@ LogoMover* gThankYouLogo;
 
 extern "C" {
 
-// Not in the DOL (dead-stripped): other demo menu entries.
+// Never called: other demo menu entries.
 void ShowUnavailable(void) { ShowOkDialog("Unavailable", "This option is not available in this demo."); }
 
 int ShowTechDemo(void) {
-    MenuDesc desc;  // filled field by field: retail keeps no .rodata initializer for this stripped menu
-    desc.layout = "techdemo.lyt";  // retail's .data has this literal before the item names
+    MenuDesc desc;  // filled field by field, as the game does
+    desc.layout = "techdemo.lyt";  // this string comes before the item names in the game's data
     MenuItem items[] = {
         MenuItem("invalid1", 0, 0, 1, 0),
         MenuItem("invalid2", 0, 0, 2, 0),
@@ -776,7 +776,7 @@ int ShowMultiMenu(void) {
         MenuItem("multi", 0, 0, 8, 0),
         sMenuEnd,
     };
-    MenuDesc desc;  // filled field by field: retail keeps no .rodata initializer for this stripped menu
+    MenuDesc desc;  // filled field by field, as the game does
     desc.layout = "main_2.lyt";
     desc.items = items;
     desc.poll = 0;

@@ -58,7 +58,7 @@ void RenderWidgetWindows(void);
 void DrawWindowCursor(void);
 void fn_80230DA0(void);
 #ifdef __MWERKS__
-  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
+  // defined char in unk_80127398.cpp; the game reads the whole register
 #else
   /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
@@ -86,8 +86,8 @@ f32 gWidgetWindowFade;  // fade
 u8 gUiWindowOpened;
 u8 gSkipWindowCloseSound;
 
-/* Helper unproven: retail creates 0.0f and the int-to-float bias BEFORE the other constants of DrawWindowCursor, so an
-   unused static function with those two was compiled here (dead static functions keep their constants). */
+// Helper unproven: the game has 0.0f and the int-to-float bias before the other constants of DrawWindowCursor, so
+// this unused function used them here.
 static f32 CursorCoord(int n) { if (n < 0) return 0.0f; return (f32)n; }
 
 

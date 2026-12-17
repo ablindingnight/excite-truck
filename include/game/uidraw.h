@@ -26,7 +26,7 @@ void GetUIHighlightColor(u32* color);
 void GetUIPulseGlow(u8* alpha, f32* grow, u32* color, int real);
 void SetUIPulseEnabled(int on);
 void CalculateScreenMargins(int* top, int* bottom, int* left, int* right);
-// PROVISIONAL: relative source order of color/UV inputs; each PPC register-class argument sequence is unchanged.
+// Color and UV inputs; their order in the list is unproven.
 void DrawTexturedQuad(float x, float y, float w, float h, long tex, float u0, float v0, float u1, float v1, unsigned long color);
 char* FormatNumberWithCommas(char* buf, int size, u32 value);
 }

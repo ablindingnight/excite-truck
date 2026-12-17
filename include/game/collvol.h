@@ -5,9 +5,8 @@
 #include "game/rmtx.h"
 
 // The collision volume (vtable 0x80331C70, emitted by collvol.cpp): a physics object's set of collision shapes
-// with its frame, world frame and last frame's world frame. One declaration for every unit (port ODR work,
-// 2026-11-16). collvol.cpp defines most members; phystask.cpp defines vf14, vf28, Notify and vf3C/vf40/vf44 (retail
-// addresses 0x80177980-0x80179AF4 sit in phob's range). Slot names stay vfNN where no string names them.
+// with its frame, world frame and last frame's world frame. collvol.cpp defines most members; phystask.cpp defines
+// vf14, vf28, Notify and vf3C/vf40/vf44. Slot names stay vfNN where no string names them.
 
 class CollShape;
 class RigidBody;
@@ -42,7 +41,7 @@ public:
     virtual void ApplyPackets(const RPacket* cur, const RPacket* b, f32 t, s32* cur_size, s32* prev_size);  // 0x30
     virtual s32 FillPacket(RPacket* p);    // 0x34
     virtual void vf38(u8* out) { *out = 0; }      // 0x38
-    // 0x3C: the volume as a rigid body: 0 in the base, `this` in RigidBody (retail's override is a bare blr, and
+    // 0x3C: the volume as a rigid body: 0 in the base, `this` in RigidBody (whose override is empty, and
     // phob clears a RigidBody field, 0x1E4, through the result). Name unproven.
     virtual RigidBody* GetRigidBody(void);
     virtual int IsRigidBody(void);          // 0x40
@@ -50,7 +49,7 @@ public:
     void Transform(void);  // the worker Update calls
     void AddShape(CollShape* shape);
     void Xform(RVec3* out, const RVec3* in);
-    // World is inline, defined in ball.cpp (retail's kept copy sits there, 0x8017EB04).
+    // World is inline, defined in ball.cpp.
     const s16* Hint(void) { return hint; }
     const ValMatrix* World(void);
     void SetActive(int on) { nAdded = on ? nSub : 0; }

@@ -2,8 +2,8 @@
 #define GAME_IDRIVER_H
 // A car's driver (aidriver.cpp): the AI driver (aicar), the player's driver and the player controller that runs the
 // drivers (playcar), the null and park drivers (aidriver). The defaults are inline, emitted weak in aidriver.
-// This header only declares the slots: springcar, which drives one, has no copy of the defaults (retail has no SetCar
-// string there). The units that derive drivers include idriver_inl.h.
+// This header only declares the slots: springcar, which drives one, has no copy of the defaults. The units that
+// derive drivers include idriver_inl.h.
 // Each slot takes the widest argument list any caller or override uses (the controller passes Init the
 // car descriptor and vf1C a time; AIDriver's vf38/vf3C take the hit vectors). Names unproven.
 #include "game/common.h"

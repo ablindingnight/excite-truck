@@ -1,9 +1,8 @@
 #ifndef GAME_VIEWPORT_H
 #define GAME_VIEWPORT_H
 
-// Scoped GX viewport and perspective setters (mrender.cpp defines the constructors/destructors; retail's weak
-// __ct__8ViewportFiiii): construct to set, destroy to restore. Built-in types only: widgets.cpp includes it
-// without common.h. Names are guesses.
+// Scoped GX viewport and perspective setters (mrender.cpp defines the constructors/destructors): construct to set,
+// destroy to restore. Built-in types only: widgets.cpp includes it without common.h. Names are guesses.
 struct Viewport {
     int x;  // offset 0x0
     int y;  // offset 0x4

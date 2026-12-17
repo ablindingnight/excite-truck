@@ -651,7 +651,7 @@ struct HitVisit : VVisit {
 namespace {
 
 // A dynamic obstacle ("DynamicObstacle"): an obstacle that the event code can reach as a Body.
-// Every member is defined in the class, so the compiler emits them (and WakeVisit's table) at the end of the unit.
+// Every member is defined in the class.
 class DynamicObstacle : public Obstacle, public Body {
 public:
     virtual ~DynamicObstacle(void) {

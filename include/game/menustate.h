@@ -16,8 +16,8 @@ void MarkParentWidgetDirty(MenuState* self);
 // A menu widget's handler state. Menu items of type 5 point at one; derived handlers override the slots they need.
 // The whole class is header-inline: every unit that builds a derived handler emits its own weak copy of this table
 // and of the default slots it inherits. The linker keeps the first copy in link order, which is uiapi's (the table
-// at 0x8033D618 and the functions at 0x802153A0 / 0x80215CA0..); the later units' copies of the TABLE keep their
-// space and stay zero-filled in the DOL (the 0x60 zero block in each of those units' .data).
+// at 0x8033D618 and the functions at 0x802153A0 / 0x80215CA0..); the later units' copies of the table stay
+// zero-filled.
 // The constructor clears the widget before each derived constructor stores its vptr.
 class MenuState {
 public:

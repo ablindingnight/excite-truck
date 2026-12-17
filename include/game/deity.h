@@ -94,7 +94,7 @@ public:
     virtual void v2C(V2* pos, f32* speed, u32* flags);  // 0x2C
     virtual void Impair(int who);         // 0x30
     virtual void ClearImpaired(void);     // 0x34
-    virtual int IsImpaired(void);         // 0x38 (a u8 flag; callers read r3 whole)
+    virtual int IsImpaired(void);         // 0x38 (a u8 flag)
     virtual ~DeityCar(void);              // 0x3C
     virtual DState* State2(void);         // 0x40
     void SetRank(s32 r) {

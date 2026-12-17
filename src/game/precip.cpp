@@ -855,10 +855,7 @@ void RainSystem::Spawn(void) {
     }
 }
 
-// Inline boundary supported by MWCC stack allocation: returned-vector controls
-// reproduce center/velocity/color slots 32/20/8 versus caller-bound 20/8/32;
-// all 12 changed words replay exactly, and five natural helper-free forms miss.
-// Original helper structure and name unconfirmed.
+// The helper's original structure and name are unconfirmed.
 static inline u32 MistColorV(const ValVec3& c) { return ARGB(0xFF, Alpha(c.x), Alpha(c.y), Alpha(c.z)); }
 
 Mist::Mist(ValueNode* node) {

@@ -29,7 +29,7 @@
 #include "game/physlistener.h"
 #include "game/gamemode.h"
 
-// MWCC only: dead constructors whose vptr stores make this unit emit the two interface tables (retail strips them).
+// Wii only: unused constructors that make this unit emit the two interface tables, which the linker strips.
 // LongImpl/ShortImpl are placeholders with no defined virtuals, so a PC build would need their vtables; it gets the
 // interface tables from boostman/treehit instead.
 #ifdef __MWERKS__
@@ -67,8 +67,7 @@ DECL_WEAK GameMode::GameMode(void) {}
 
 DECL_WEAK f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { return e * f + (a * b + c * d); }
 
-// Mat3Mul's body once more (mat3_inl.h). With that header the weak Dot copy lands behind SetEuler; retail has it before,
-// as if a stripped function of this unit had called SetEuler.
+// Mat3Mul's body once more (mat3_inl.h). Including that header here would change the order of the linked functions.
 static inline void MultiplyMat3(Mat3* pd, const Mat3* pa, const Mat3* pb) {
     Mat3& d = *pd;
     const Mat3& a = *pa;
@@ -114,8 +113,7 @@ DECL_WEAK void Mat3::SetEuler(f32 y, f32 x, f32 z) {
     MultiplyMat3(this, &r, this);
 }
 
-// RVec3's and ValMatrix's own members. The compiler writes most of them itself, and the rest are inline in the class, so
-// they can only be given a body here under their link names.
+// RVec3's and ValMatrix's own members, given a body here under their link names.
 extern "C" {
 
 DECL_WEAK void __ct__5RVec3Ffff(RVec3* out, f32 x, f32 y, f32 z) { out->Set(x, y, z); }

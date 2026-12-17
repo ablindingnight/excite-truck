@@ -195,9 +195,8 @@ static inline void ReadLayers(u8* cur, short x, short z) {
     }
 }
 
-// Stripped helper (name unproven): retail pools 0.0f BEFORE 0.5f, while the ?: rounding below creates 0.5f first.
-// A never-called static function is emitted in the object and stripped by the linker; the object keeps its constants in creation order (FACTS:
-// constants/strings of linker-stripped functions; romfont, crashmode PumpWindow).
+// Stripped helper (name unproven): the game has 0.0f before 0.5f in this unit's constants, so a never-called
+// function used them here.
 static f32 Clamp0(f32 f) { return (f < 0.0f) ? 0.0f : f; }
 
 int PaintLayerWeight(short x, short z, int layer, u8 value, f32 strength) {

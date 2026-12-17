@@ -116,8 +116,7 @@ public:
 extern "C" int UnlockMenuForward(int) { return AdvanceMenu(); }
 
 // Build the rating caption from the title buffer and its capacity.
-// This helper form is retained only for the match.
-// Original helper structure and name unconfirmed.
+// The helper's original structure and name are unconfirmed.
 static inline MenuItem MakeRatingLabel(const UnlockList& list) {
     const CaptionContext context(sizeof(list.title));
     return MenuItem(context, "#rating", list.title);

@@ -5,8 +5,7 @@
 // Update), 0x14 draws it. Names unproven.
 //
 // Every slot is inline or pure (no key function), so each unit that builds an instance emits a weak table:
-// trackmod's copy is the one the linker keeps, and the dead copies in fabric and drone stay as zero blocks (their
-// .data is addressed from the section start, FACTS 2026-11-17 08:29; WEAK-TABLE-FIRST-DEFINITION-WINS), as in retail.
+// trackmod's copy is the one the linker keeps, and the copies in fabric and drone stay as zero blocks.
 
 class TrackInst {
 public:

@@ -58,8 +58,7 @@ template <class O, class I> static inline void MulVecM(O* out, const I* in, cons
     }
 }
 
-// The product with the transposed matrix (out = m * in), same matrix form. drsurf, gx, mlist and sphcoll carried
-// identical copies (MulVecR, MulVecT).
+// The product with the transposed matrix (out = m * in), same matrix form.
 /* Helper name unproven */
 template <class O, class I, class M> static inline void MulVecT(O* out, const I* in, const M* m) {
     const Vec* r = &m->x;

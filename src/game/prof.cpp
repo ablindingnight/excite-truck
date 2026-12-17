@@ -59,7 +59,7 @@ extern "C" {
 }
 
 ProfSlot gProfSlots[16];
-// Two separate arrays (with the slots that makes three objects, so the reset function shares one base register).
+// Two separate arrays, not one.
 ProfCallback gProfCallbacks[4];
 ProfWatch gProfWatches[16];
 FixedArray<s32, 16> gProfTraceSlots;

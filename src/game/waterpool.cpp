@@ -94,9 +94,8 @@ public:
     s32 tex;         // offset 0x40
 };
 
-// The abstract editing interface. Retail's .data has its vtable (nine empty slots: every member is pure) right
-// after WaterIface's, and nothing refers to it: the compiler emits it because this file once constructed a
-// WaterIface (see WaterCreateEditIface below).
+// The abstract editing interface. The game has its vtable (nine empty slots: every member is pure) although nothing
+// refers to it: this file once constructed a WaterIface (see WaterCreateEditIface below).
 class IWaterIface {
 public:
     virtual ~IWaterIface(void) = 0;
@@ -254,9 +253,8 @@ extern "C" void fn_8029C3EC(void) {}
 
 WaterIface::~WaterIface(void) { Close(); }
 
-/* Helper unproven: retail creates 0.9f, 0.05f and 0.1f right after the 0.0f of DrawWaterPools and before the literals of
-   SplashCars, although their first users in the code are three later functions. An unused static function with
-   those three literals was compiled here (the linker drops it; its constants stay in .sdata2). */
+// Helper unproven: the game has 0.9f, 0.05f and 0.1f among this unit's constants before those of SplashCars, although
+// their first users are three later functions, so this unused function used them here.
 static f32 RippleDamp(f32 a, f32 b) {
     f32 d = 0.9f * a;
     d += 0.05f * b;
@@ -917,8 +915,7 @@ void SplashWheelInShallow(WaterShallow* shallow, EfxCar* car, int wheel) {
 
 }  // extern "C"
 
-// Creates the editing interface. Dead-stripped from the game (no symbol, no code in retail), but it is why
-// the abstract base's vtable is in .data and why Unk14's weak copy comes before Close in .text.
+// Creates the editing interface. Stripped from the game, but it is why the abstract base's vtable is there.
 // Helper name unproven.
 int WaterCreateEditIface(void) {
     WaterIface* w = new WaterIface;

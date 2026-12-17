@@ -80,9 +80,7 @@ void InitializeSaveMenu(CardTask* task) {
     delete strings.list;
 }
 
-// A blank caption item whose context is read through its address at item entry (the by-value context is an
-// object; retail reads it before the item stores, so the cut after line4's text store keeps one li 4 for all
-// four blank items). Helper name and form unproven (mcdialog-A 2026-11-30).
+// A blank caption item whose context is read through its address at item entry. Helper name and form unproven.
 static inline MenuItem BlankItem(const char* n, const char* t, CaptionContext context) {
     return MenuItem(n, 3, t, *reinterpret_cast<const int*>(&context), 0);
 }

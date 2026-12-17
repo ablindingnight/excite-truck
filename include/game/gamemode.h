@@ -2,10 +2,10 @@
 #define GAME_GAMEMODE_H
 // The base of the race modes: one class per mode (amaster arena, betarace, crushmaster, ringchal, zone;
 // aidriver/aiutil/modeinl define a few defaults). __vt__8GameMode lives with amaster.cpp, which defines the first
-// out-of-line virtual (Update). The inline members are exactly retail's weak copies (in overlay, racing, zone and
-// betarace); the others are defined once (amaster, modeinl, aiutil, aidriver).
-// Slot signatures take the widest argument list a caller passes (amaster's forwarders pass every register) and
-// the overrides' pointer types. One declaration for every unit (port ODR work, 2026-11-16). Names unproven, except FillResults (BetaMaster prints it).
+// out-of-line virtual (Update). The inline members have copies in overlay, racing, zone and betarace; the others
+// are defined once (amaster, modeinl, aiutil, aidriver).
+// Slot signatures take the widest argument list a caller passes and the overrides' pointer types.
+// Names unproven, except FillResults (BetaMaster prints it).
 #include "game/amaster.h"
 #include "game/common.h"
 #include "game/respawn.h"

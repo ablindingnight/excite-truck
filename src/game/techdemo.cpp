@@ -35,13 +35,11 @@ extern "C" {
   // inside bound
 }
 
-// NOTE (natural form, user-approved 2026-12-01): this unit emits a dead weak table the retail linker strips, as retail did; main.dol is byte-identical, only this object's .data score in objdiff drops.
 #include "game/physlistener.h"
 
 extern "C" {
 }
 
-// NOTE (natural form, user-approved 2026-12-01): this unit emits a dead weak table the retail linker strips, as retail did; main.dol is byte-identical, only this object's .data score in objdiff drops.
 class TriggerMaster {
 public:
     virtual ~TriggerMaster(void) {}

@@ -235,8 +235,8 @@ u8 gPendingUiAnimeNoParentMatch;
 u8 gPendingUiAnimeSkipOpen;
 
 
-// The 2D point class (retail weak __ct__4Vec2Fff): a plain ValPoint with an (x, y) constructor. Its arguments are
-// evaluated right to left, so the y lerp is computed first.
+// The 2D point class: a plain ValPoint with an (x, y) constructor. Its arguments are evaluated right to left, so the
+// y lerp is computed first.
 static inline ValPoint Lerp2(const ValPoint& a, const ValPoint& b, f32 f) {
     return V2C(Lerp(a.x, b.x, f), Lerp(a.y, b.y, f));
 }
@@ -547,7 +547,7 @@ int GetSpecialUiAnimeStateImpl(const char* name) { return gCurrentUiAnimeState->
 
 }  // extern "C"
 
-// The class methods come after the C interface in retail (.text order).
+// The class methods come after the C interface.
 UiAnimList::~UiAnimList(void) {
     if (tracks) {
         delete[] tracks;

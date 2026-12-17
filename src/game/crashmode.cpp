@@ -156,9 +156,8 @@ extern "C" {
 
 void InitializeCrashMode(void) { new ("crashmode") CrashMode(); }
 
-// Stripped helper (name unproven): retail pools 3.0f FIRST in .sdata2, before this unit's first float user below.
-// A never-called static function is emitted in the object and stripped by the linker; the object keeps its constant in creation order (FACTS:
-// strings/constants of linker-stripped functions, romfont); DrawWhiteout and Update compute the same window inline.
+// Stripped helper (name unproven): the game has 3.0f as this unit's first constant, so a never-called function
+// used it here. DrawWhiteout and Update compute the same window inline.
 static f32 PumpWindow(void) { return gCrashRecoveryWindow / 3.0f; }
 
 inline int CrashMode::DrawGauge(int view) {

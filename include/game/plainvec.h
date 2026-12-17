@@ -3,9 +3,8 @@
 
 #include "game/common.h"
 
-// The plain 3-float vector spellings the game units use, one declaration each (port ODR work, 2026-11-16). They
-// are kept apart from RVec3/Vec3 because their copies and constructors differ (a struct with a constructor copies
-// with floats, retail's code depends on which). Names unproven.
+// The plain 3-float vector spellings the game units use, one declaration each. They are kept apart from RVec3/Vec3
+// because their copies and constructors differ (a struct with a constructor copies with floats). Names unproven.
 
 // The plain 3-vector spellings the units used are all ValVec3 (vector unification, 2026-11-16).
 typedef ValVec3 V3;

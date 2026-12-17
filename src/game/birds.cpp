@@ -161,7 +161,7 @@ void FreeFlocks(void) {
 
 extern "C" {
 
-// Helper name unproven: alias-safe vector sum, like MulM below.
+// Helper name unproven: alias-safe vector sum.
 static inline void AddPosition(RVec3* out, const RVec3& p, const RVec3& off) {
     f32 x = p.x + off.x;
     f32 y = p.y + off.y;

@@ -45,9 +45,8 @@ struct CarSetup;
 #include "game/strcopy.h"
 #include <math.h>
 #include "game/groundvis.h"
-/* Helper unproven: retail creates 2250.0f (the far clip passed in CarUIScreen::Draw) as the FIRST .sdata2 entry, so an
-   unused static function with that literal was compiled before any other code (the linker drops it; the constant
-   stays). A one-field const struct read in Draw gives the same pool. */
+// Helper unproven: the game has 2250.0f (the far clip passed in CarUIScreen::Draw) as the unit's first constant, so
+// this unused function compiled before any other code. The linker drops it; the constant stays.
 static f32 FarClip(void) { return 2250.0f; }
 
 // Mtx33: mtx33.h.
@@ -382,8 +381,8 @@ void EmitUIStuntSpin(const ValMatrix* f, const ValVec3* off, f32 a, f32 b, f32 c
 }
 
 
-// The custom view: the zero-filled copy of its table is the 0x28 bytes after MenuState's in .data.
-// Declared first: MWCC emits a unit's weak vtables in reverse declaration order.
+// The custom view: the zero-filled copy of its table is the 0x28 bytes after MenuState's.
+// Declared first: the compiler emits a unit's weak vtables in reverse declaration order.
 #include "game/menucustomview.h"
 
 // The menu state the car view sits in; it only tracks whether it is active.
@@ -506,7 +505,7 @@ ValVec3 GetFramePosition(s32 model, const char* name) {
 }
 
 }
-// Retail retains this diagnostic. The accessor name and invalid-index fallback are unverified.
+// The game keeps this diagnostic. The accessor name and invalid-index fallback are unverified.
 inline const ValVec3& CarUIModel::WheelPosition(int index) const {
     if ((u32)index >= sizeof(wheelPos) / sizeof(wheelPos[0])) {
         DebugPrint("%d is not a valid wheel index", index);
@@ -903,7 +902,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
         f32 box[6];
         GetModelBox(model->model, box);
         GetModelRadius(model->model);
-        // The box diagonal: retail computes it and drops the result (its user was stripped).
+        // The box diagonal: the game computes it and drops the result (its user was stripped).
         sqrt(Sq(box[1] - box[0]) + Sq(box[3] - box[2]) + Sq(box[5] - box[4]));
         sqrt(2.0);
         if (index == 0) {

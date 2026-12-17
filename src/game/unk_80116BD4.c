@@ -1,8 +1,7 @@
-// Code 0x80116BD4-0x80119214 (the rest of Bink is game/unk_80119214.c, game/unk_8011AE18.c and game/unk_8011C3A8.c; split 2026-11-16: retail addresses the
-// plane decoder's tables from gBinkHuffLookup0 = the start of another object's .rodata). Code 0x80116BD4-0x801274C0 was imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
-// CC0; file src/auto/text_801166C8_.c), where its functions match exactly. Unit name is provisional.
-// CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
-// before the PC port. Tricks are tagged MATCHING-AID.
+// Code 0x80116BD4-0x80119214 (the rest of Bink is game/unk_80119214.c, game/unk_8011AE18.c and game/unk_8011C3A8.c).
+// Code 0x80116BD4-0x801274C0 was imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
+// CC0; file src/auto/text_801166C8_.c). Unit name is provisional.
+// Automated-decompiler source with raw offsets and placeholder types.
 #include <types.h>
 #include <revolution/AX/AXPB.h>
 #include <math.h>

@@ -20,8 +20,7 @@ void AddCollVolumeOffset(CollVolume* owner, RVec3* position);  // adds the owner
 double sqrt(double x);
 }
 
-// The classes below are declared in sphcoll's original order: MWCC emits a unit's vtables in reverse declaration
-// order, so this order is what puts sphcoll's tables where retail has them.
+// The classes below are declared in sphcoll's original order: it decides the order of sphcoll's vtables.
 
 // A sphere shape ('SPHR'; vtable __vt__11SphereShape): radius 0x24, local centre 0x28, world centre 0x34.
 class SphereShape : public CollShape {
@@ -29,7 +28,7 @@ public:
     f32 GetRadius(void) const { return radius; }
     SphereShape(u32 a, u32 swap);  // from file data, byte-swapped when `swap`
     // Parameter form, inlined into every builder (ball, mutphob, obstacles, trackobj, wheel). The owner test reads
-    // the member: trackobj passes a null owner and retail still keeps the call.
+    // the member: the call stays even though trackobj passes a null owner.
     SphereShape(CollVolume* o, const ValMatrix* m, f32 k, f32 s, f32 r, const PlainRVec3& c)
         : CollShape(m, o, 'SPHR', k, s) {
         center = c;
@@ -83,7 +82,7 @@ public:
     f32 along;   // offset 0x58
 };
 
-// A sphere re-centred on its attachment (+0x54) each step (vtable 0x80333AA8). Nothing constructs it in retail;
+// A sphere re-centred on its attachment (+0x54) each step (vtable 0x80333AA8). The game never constructs it;
 // its vtable is emitted because its members are defined in sphcoll. Class name unproven.
 class AttachedSphereShape : public SphereShape {
 public:
@@ -107,7 +106,7 @@ public:
     RVec3 slip[8];    // offset 0x64: the slip of each corner
 };
 
-// A sphere whose local centre is reset from +0x54 (vtable 0x80333A08). Nothing constructs it in retail.
+// A sphere whose local centre is reset from +0x54 (vtable 0x80333A08). The game never constructs it.
 // Class name unproven.
 class OffsetSphereShape : public SphereShape {
 public:
@@ -127,7 +126,7 @@ struct SpherePart {
 class OrientedBoxShape;
 
 // A group of collision volumes ('GRUP', 0x184 bytes; vtable 0x803339B8): parts at 0x178 (count 0x174) and a
-// box around them at 0x17C. Built by the SphereGroup constructor (retail fn_8019FFD8), which carbody and obstacles call. Class name unproven.
+// box around them at 0x17C. carbody and obstacles call its SphereGroup constructor. Class name unproven.
 class SphereGroup : public CollShape {
 public:
     SphereGroup(const ValMatrix* a, CollVolume* b);
@@ -194,7 +193,7 @@ public:
 };
 
 // A box ('BOX '; vtable __vt__8BoxShape): half sizes 0x24, bounding radius 0x30. Adds slot vf50. Each builder
-// inlines its own constructor form (overloads below; their bodies differ in retail, e.g. the radius sum order).
+// inlines its own constructor form (overloads below; they differ, e.g. in the order of the radius sum).
 enum BoxWallForm { BOX_WALL };  // selects BoxShape's track wall constructor
 class BoxShape : public CollShape {
 public:
@@ -215,7 +214,7 @@ public:
         linked_ends = 0;
         radius = 0.2f + (f32)sqrt(x * x + y * y + z * z);
     }
-    // Half sizes form with every field written here (betarace's spin volume; store order as retail).
+    // Half sizes form with every field written here (betarace's spin volume).
     BoxShape(f32 x, f32 y, f32 z) {
         owner = 0;
         data = 0;
@@ -264,7 +263,7 @@ public:
 };
 
 // A box that keeps its own pose (0x44): a copy of the frame's rotation, and its world centre (0x68) (vtable
-// 0x80333868; built by the constructor, retail fn_801A2354). Adds slot vf54 (that pose). Class name unproven.
+// 0x80333868). Adds slot vf54 (that pose). Class name unproven.
 class OrientedBoxShape : public BoxShape {
 public:
     OrientedBoxShape(const ValMatrix* a, const RVec3& c, CollVolume* b, f32 s0, f32 s1, f32 hx, f32 hy, f32 hz);
@@ -318,8 +317,7 @@ struct PolyCurve {
     f32 radius;    // offset 0x18
 };
 
-// A convex polygon volume ('POLY', 0xE0 bytes; vtable 0x80333778; built by the constructor, retail fn_801A3190 / the named-table constructor at 0x801A324C). Class name
-// unproven.
+// A convex polygon volume ('POLY', 0xE0 bytes; vtable 0x80333778). Class name unproven.
 class PolyShape : public CollShape {
 public:
     PolyShape(const ValMatrix* a, const PolyPlane* planes, s32 n, const RVec3* lo, const RVec3* hi, f32 f1, f32 f2);
@@ -353,7 +351,7 @@ struct PMesh {
 class MeshShape : public CollShape {
 public:
     MeshShape(const ValMatrix* id, const char* name, CollVolume* owner);  // from the named mesh (0x40 bytes)
-    MeshShape(u32 a, u32 b);  // from file data; the mesh is built in place at 0x40 when `inPlace`
+    MeshShape(u32 a, u32 b);  // from file data; the mesh is built in place at 0x40
     virtual ~MeshShape(void);
     virtual void Collide(CollShape* other);
     virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal);

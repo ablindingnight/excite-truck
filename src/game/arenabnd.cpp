@@ -59,7 +59,7 @@ char gExternalBoundTablePath[0x80];   // external table path
 
 static inline s32 BoundBytes(s32 n) { return n * sizeof(BoundPt) + 8; }
 
-// Shared with boostman.cpp: retail's weak NewBound__Fl uses this unit's "arenabnd" string object.
+// Shared with boostman.cpp: it uses this unit's "arenabnd" string.
 inline Bound* NewBound(s32 n) {
     Bound* b = (Bound*)MemAlloc("arenabnd", n * sizeof(BoundPt) + 8);
     b->cap = n;

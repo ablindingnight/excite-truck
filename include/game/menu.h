@@ -4,7 +4,7 @@
 #include "game/common.h"
 
 // MenuItem::arg0: an int, or for type-16 items (sub-menu / picker) a pointer to the item's state. Pointer-sized on
-// the PC; plain int under MWCC (the Wii layout, code-identical). Port hazard ptr2int, 2026-11-16.
+// the PC; a plain int on the Wii.
 #ifdef __MWERKS__
 typedef int MenuArg;
 #else
@@ -147,8 +147,8 @@ struct MenuDesc {
     int unk10;           // offset 0x10
 };
 
-// A slider row (type 9): the int argument words carry the range's two floats as their bits. Retail stores each row's
-// lo and hi on the stack and reads them back as ints, so the cast is real. Helper name unproven
+// A slider row (type 9): the int argument words carry the range's two floats as their bits. The game reads each
+// row's lo and hi back as ints, so the cast is real. Helper name unproven
 inline MenuItem SliderRow(const char* label, f32* value, f32 lo, f32 hi) {
     return MenuItem(label, 9, value, *(int*)&lo, *(int*)&hi);
 }

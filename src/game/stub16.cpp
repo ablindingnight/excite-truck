@@ -9,8 +9,8 @@ class CarBody;
 #include "game/halfblack.h"
 
 
-// The StackAlloc overflow message (bonemgr's inline StackAlloc::Alloc prints it). Retail places it in this unit's
-// .data, between credits and cammgr; ownership by this stripped unit is inferred from that position (unproven).
+// The StackAlloc overflow message (bonemgr's inline StackAlloc::Alloc prints it). That this stripped unit owns it is
+// unproven.
 extern char gStackAllocOutOfMemoryFormat[] = "StackAlloc(%s:%d)::insufficient memory (max %dK)";
 
 extern "C" {

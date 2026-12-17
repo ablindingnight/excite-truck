@@ -101,7 +101,7 @@ struct StatsChunk {
     char strings[STRING_POOL_SIZE];            // offset 0x3D7D0
 };
 
-// The stats of one identity, kept in its memory card block. A class of its own: retail's delete has one more level than the
+// The stats of one identity, kept in its memory card block. A class of its own: its delete has one more level than the
 // shared array's (class name unproven).
 class StatList : public SimpleArray<StatEntry> {
 public:

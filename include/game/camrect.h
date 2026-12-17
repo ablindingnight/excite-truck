@@ -5,8 +5,8 @@
 
 class CamRect {
 public:
-    // Inline: retail emits it once, at the end of camfov (the unit whose __sinit builds the CamRect array), and it
-    // reads camfov's 0.0 there.
+    // Inline: the game holds one copy, at the end of camfov (the unit that builds the CamRect array), and it reads
+    // camfov's 0.0 there.
     CamRect(void) {
         f32 z = 0.0f;
         v[0] = z;

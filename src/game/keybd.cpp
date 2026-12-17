@@ -54,7 +54,7 @@ int ReadKey(void) {
         gKeyQueue[3] = 0;
     }
     u16 key = code;
-    // Written with &&: an || folds into a range check; retail has two compares.
+    // Written with &&: the game makes two compares.
     if (!(key != kKeyF11 && key != kKeyF12)) {
         if (gPreviousKey == kKeyAlt) {
             char name[0x20];

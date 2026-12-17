@@ -146,8 +146,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
         target = vel + t * (depth - vel);
         AddScaledVec3(&p, car->mtx.pos, v, 0.016683351f);
         dist = PlaneDist(&n, &p, &owner->frame->pos);
-        // Unused, as in retail: only its compare of the stored distance survives (what it fed is unproven;
-        // its arms create no new float literal - retail has no -1.0f in this function's pool).
+        // Unused, as in the game: only the compare of the stored distance is left (what it fed is unproven).
         f32 x = this->dist;
         f32 side = 0.0f < x ? x : -x;
         ramping = time < ramp;

@@ -1009,8 +1009,7 @@ void UseGxLightSet(u32 set) {
     gGxLightSet = set;
 }
 
-// NOTE (legitimate source: invented name and body, linker-stripped in retail): linker-stripped functions, reconstructed only so the .data string pool keeps the original
-// offsets (their literals stay in the pool). Bodies are guesses.
+// Never called (stripped from the game); kept because the game has their strings. Bodies are guesses.
 void GXCheckEnvMap(const char* name, int lut, int alpha) {
     if (lut) {
         DebugPrint("dr: custom envmap with lut data disallowed (%s)", name);
@@ -1042,7 +1041,7 @@ void TakeScreenshot(const char* name, int announce) {
     }
 }
 
-// NOTE (legitimate source: invented name and body, linker-stripped in retail): linker-stripped (see GXCheckEnvMap).
+// Never called (see GXCheckEnvMap).
 void GXScreenshotNumbered(int n) {
     char name[32];
     sprintf(name, "tmp_screenshot%02d.tga", n);
@@ -1163,7 +1162,7 @@ void TakeGxScreenshot(void) {
     }
 }
 
-// NOTE (legitimate source: invented name and body, linker-stripped in retail): linker-stripped (see GXCheckEnvMap).
+// Never called (see GXCheckEnvMap).
 void GXPrintRow(const f32* v) { DebugPrint(" %5.2f %5.2f %5.2f %5.2f ", v[0], v[1], v[2], v[3]); }
 
 void SetupViewportAndInvalidateCaches(void) {
@@ -2078,7 +2077,7 @@ void SetGxBlendMode(u16 blend) { gGxBlendMode = blend; }
 
 }  // extern "C"
 
-/* Helper names unproven. gx saw the SimpleHeap class (same as tevbink.cpp) and two unused static users: MWCC
-   drops the dead functions but keeps the strings of the inlined methods at the end of .data. */
+// Helper names unproven. The SimpleHeap class (as in tevbink.cpp) and two unused functions: the game keeps the
+// strings of their inline methods although the functions themselves are stripped.
 static void HeapDelete(SimpleHeap* h) { delete h; }
 static void* HeapAlloc(SimpleHeap* h, u32 n) { return h->Alloc(n); }

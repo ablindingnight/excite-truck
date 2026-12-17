@@ -189,13 +189,9 @@ void ActivateAiCars(void) {
     }
 }
 
-// PROVISIONAL: original selector/query context and case names are unproven.
-// Retail retains this switch skeleton behind an unconditional jump to frame parity.
-// An enum local selecting case 1 reproduces that late fold: IRO does not constant-propagate an
-// enum-typed local (game/buildquery.h). BuildKind is the shared stand-in type; kBuildDebug here
-// supplies its observable value 1, not evidence that this routine implements a debug feature.
-// With the cases in order the compiler leaves a second, unreachable return after the function's last one;
-// retail has it at 0x80134A88 (it was once taken for an empty function of its own).
+// The selector and case names are unproven.
+// The game keeps this switch behind a jump to frame parity; a local holding case 1 reproduces that. kBuildDebug only
+// supplies the value 1, it does not mean this routine is a debug feature. The order of the cases matters.
 int EvaluateBuildQueryCase(int i) {
     BuildKind build = kBuildDebug;
     switch (build) {

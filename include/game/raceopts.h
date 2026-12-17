@@ -1,8 +1,7 @@
 #ifndef GAME_RACEOPTS_H
 #define GAME_RACEOPTS_H
 // The current race's options: the 0x14-byte tail of world.cpp's RaceSetup (at 0x3E4), which GetWorldRaceOpts returns.
-// One declaration for every unit (port ODR work, 2026-11-16); the units used to view it as EventCfg, RaceOpts,
-// Strength, ViewOpts, ViewInfo, ViewFlags, StuntOpts, FireOpts, CarDesc or a bare int/u32 array. Names unproven.
+// Names unproven.
 #include "game/common.h"
 
 // Only proved race-slot bounds use this limit.
@@ -19,7 +18,7 @@ struct RaceOpts {
 };
 
 // The started race's options physics keeps (physics.cpp gPhysicsRaceOpts, GetPhysicsRaceOpts): BeginPhysicsInit copies the
-// RaceOpts in, then 4 more bytes. Units used to view it as LocalCarDesc, RaceInfo, TFlags or a raw u8*/int*.
+// RaceOpts in, then 4 more bytes.
 struct EventDesc : RaceOpts {
     u8 pad14[0x18 - 0x14];
 };

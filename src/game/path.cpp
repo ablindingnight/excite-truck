@@ -30,9 +30,8 @@ struct PathKey {
     Quat rot;  // offset 0x10
 };
 
-// One 32-bit word byte-swapped through its own block temporary (macro name unproven). Expanded in the loader's own
-// body, so each word's temp is a NAMED local of LoadPathFile (numbered below the record walker); an inline SwapWord's
-// temp is an inline object numbered above it, which gave retail's registers to the wrong values.
+// One 32-bit word byte-swapped through its own block temporary (macro name unproven). It is a macro, not an inline
+// function, so that each word's temporary is a local of LoadPathFile.
 #if defined(__MWERKS__) || defined(GAME_FILE_DATA_NEEDS_SWAP)
 #define SWAPBYTES4(b) { u8 t = (b)[0]; (b)[0] = (b)[3]; (b)[3] = t; t = (b)[1]; (b)[1] = (b)[2]; (b)[2] = t; }
 #else

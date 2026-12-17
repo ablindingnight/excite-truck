@@ -193,8 +193,7 @@ extern "C" void SetEventRefFromId(RaceOpts* obj, s32 id) {
     obj->type = src->type;
 }
 
-// Twelve separate statics, not an array: MWCC then pools their .bss addresses off one base
-// register in the static initializer, as in the original.
+// Twelve separate statics, not an array, as in the original.
 static LocString s_cameraCockpit("CameraNames:Cockpit");
 static LocString s_cameraBumper("CameraNames:Bumper");
 static LocString s_cameraChassis("CameraNames:Chassis");

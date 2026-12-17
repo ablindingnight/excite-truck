@@ -1,7 +1,5 @@
-// Bink, audio decoder and RAD callback handlers: code 0x8011AE18-0x8011C3A8. Split from game/unk_80116BD4.c on
-// 2026-11-16: its constants 0x805611D8-0x80561208 start with a repeated int-to-float bias constant, so they are
-// another object's pool. Unit name is provisional. CLEANUP: automated-decompiler source; rewrite with real types
-// before the PC port. Tricks are tagged MATCHING-AID.
+// Bink, audio decoder and RAD callback handlers: code 0x8011AE18-0x8011C3A8.
+// Unit name is provisional. Automated-decompiler source.
 #include "game/bink_internal.h"
 #include "game/ptrint.h"
 

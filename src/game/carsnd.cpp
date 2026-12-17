@@ -474,9 +474,8 @@ void CarSound::vf38() {
     startPending = 1;
 }
 
-// .data (0x8033C7A0-0x8033C940): the constructor's sound-name strings, then the compiler's vtables for CarSound
-// (0x8033C8C4) and the abstract CarSoundBase (0x8033C900: its inline dtor fn_801837DC, then 12 pure slots = zeros),
-// then 4 bytes of alignment padding.
+// .data (0x8033C7A0-0x8033C940): the constructor's sound-name strings, then the vtables for CarSound
+// (0x8033C8C4) and the abstract CarSoundBase (0x8033C900), then 4 bytes of alignment padding.
 
 
 

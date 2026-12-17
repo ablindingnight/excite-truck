@@ -1,10 +1,8 @@
 #ifndef GAME_SOUND_H
 #define GAME_SOUND_H
 // A device sound: one voice a Mixer creates (mixer.cpp's NullSound, voicesnd's VoiceSound). sound.cpp's game
-// sounds drive one through this interface. One declaration for every unit (port ODR work, 2026-11-16). The vfXX
-// names are unproven; Rebind moves the voice to another sample (VoiceSound's "voicesnd: Can't rebind to %s").
-// The defaults are written here: the compiler emits a copy in the file that calls one, and that is where retail has
-// them (Rebind in collisionsound, vf44 to GetLength in sound, Destroy in soundmgr, the table in mixer).
+// sounds drive one through this interface. The vfXX names are unproven; Rebind moves the voice to another sample
+// (VoiceSound's "voicesnd: Can't rebind to %s"). The defaults are written here: each file that calls one gets a copy.
 //
 // A game sound (sound.cpp): the named, class-filtered sound the game code holds, driving a device Sound each frame
 // from its pitch/volume/flags. Sound2D adds pan and depth, Sound3D a position and velocity heard from the

@@ -24,7 +24,7 @@ void fn_802E6CA4(int );
 void MenuDoDemo(void);
 void HandleKioskAttractLoop(void);
 #ifdef __MWERKS__
-  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
+  // defined char in unk_80127398.cpp; the game reads the whole register
 #else
   /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif

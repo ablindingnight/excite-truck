@@ -24,7 +24,7 @@ struct ResultsScreen {
     u8 pad11[3];
 
     // Accessor name unproven. The key handler reads the state through it once and directly afterwards,
-    // which is why retail loads the field twice (this used to be forced with a volatile field).
+    // so the field is loaded twice.
     int Active(void) const { return state != 0; }
 };
 

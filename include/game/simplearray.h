@@ -1,6 +1,6 @@
 #ifndef GAME_SIMPLEARRAY_H
 #define GAME_SIMPLEARRAY_H
-// The game's small array family: one view class and the arrays built on it. Retail tags the storage of one of them
+// The game's small array family: one view class and the arrays built on it. The game tags the storage of one of them
 // "MechaSimpleArray_tab" (ring.cpp); the tags "dsa_buf", "overlay_dsa" and "overlaycmd_dsa" belong to the heap one. The other
 // class names and the member names are unproven.
 #include "game/common.h"

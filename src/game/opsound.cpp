@@ -59,9 +59,8 @@ public:
     virtual void Enter(void);
     virtual void Changed(int item, void* value);
     virtual void DrawCanvas(gxCanvas*);
-    // Restarts the announcer preview at the announcer volume. The menu calls it only when a sample is loaded; right
-    // after construction none is, so MWCC turns the caller's test into a branch over the (kept) body, as in the target.
-    // param is the menu's music volume; on this (dead) path retail stores the register that holds it.
+    // Restarts the announcer preview at the announcer volume. The menu calls it only when a sample is loaded, which is
+    // never true right after construction. param is the menu's music volume.
     void ResetPreview(f32 param);
     void UpdateMixerName(void) {
         s32 i = *mixer;

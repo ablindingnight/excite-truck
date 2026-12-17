@@ -3,9 +3,8 @@
 
 #include "game/common.h"
 
-// A teleport target (ringchal; retail's weak __ct__11ObjTeleportFv / __dt__11ObjTeleportFv): the pose a car is put at
-// (placecar's PlaceCarAtTeleport reads the origin and the forward axis basis.z), whether it is set, and its radius.
-// Field names are guesses.
+// A teleport target (ringchal): the pose a car is put at (placecar's PlaceCarAtTeleport reads the origin and the
+// forward axis basis.z), whether it is set, and its radius. Field names are guesses.
 struct ObjTeleport {
     ObjTeleport(void) {
         triggered = 0;

@@ -5,15 +5,14 @@
 #include "game/optionvalue.h"
 #include "game/menuwidget.h"
 
-// Retail's mangled names use unsigned int (Ui). The u32 in types.h is unsigned long (Ul).
+// The game's mangled names use unsigned int (Ui). The u32 in types.h is unsigned long (Ul).
 
 // The menu widget framework shared by uiapi.cpp and widgets.cpp.
-// Class and slot names are unproven; the slot names follow the calls in widgets.cpp. Every widget
-// vtable in the two units (uiapi lbl_8033D480/D590, widgets lbl_8033DD20..lbl_8033F90C) derives from UIWidget,
-// whose own vtable (lbl_8033FB38) is emitted by widgets.cpp (its destructor, the key function, is defined there).
-// The default slots are in-class inlines: every unit emits weak copies of the ones its tables need, and the linker
-// keeps the first in link order, which are uiapi's (0x80215414.. and 0x80215BAC..). Slots 1C/20/24/64/7C/80, the
-// constructors and the destructor are ordinary functions of widgets.cpp.
+// Class and slot names are unproven; the slot names follow the calls in widgets.cpp. Every widget vtable in the
+// two units derives from UIWidget, whose own vtable is emitted by widgets.cpp (its destructor, the key function, is
+// defined there). The default slots are in-class inlines: every unit emits weak copies of the ones its tables need,
+// and the linker keeps the first in link order, which are uiapi's (0x80215414.. and 0x80215BAC..). Slots
+// 1C/20/24/64/7C/80, the constructors and the destructor are ordinary functions of widgets.cpp.
 
 struct UIWidgetProperty {
     void* value;   // 0x0
@@ -114,9 +113,9 @@ public:
     int textX, textY, background_depth, textStyle;   // 0x244: text x/y offsets, background depth, style ID
 };
 
-// uiapi's key binding widget (lbl_8033D590): calls its mapped action when the key is pressed. Declared before UIImage
-// because its vtable follows UIImage's in uiapi .data (vtables come out in reverse declaration order).
-// No declared destructor (implicit: 0x80215348, in uiapi's implicit-destructor run); HandleKey is an inline of uiapi.cpp.
+// uiapi's key binding widget: calls its mapped action when the key is pressed. Declared before UIImage
+// because its vtable follows UIImage's (vtables come out in reverse declaration order).
+// No declared destructor (implicit: 0x80215348); HandleKey is an inline of uiapi.cpp.
 class UIHotKey : public UIWidget {  /* Class name unproven */
 public:
     virtual int HandleKey(int pressed);
@@ -132,12 +131,11 @@ public:
 
 // Abstract base of the image drawers, all in-class inlines. uiapi is the first unit in link order to need them, so
 // its weak copies are the ones kept; widgets' copy of the table is the zero-filled duplicate.
-// The two draws are overloads of ONE name with the 6-argument one declared first: MWCC gives overloads their slots
-// in declaration order (6-argument 0x0C, 4-argument 0x10) and emits their deferred copies in REVERSE order
-// (4-argument 0x80215824, then 6-argument 0x80215828), which is what retail has. FACTS 2026-11-17 12:20.
+// The two draws are overloads of one name with the 6-argument one declared first, which decides their slots
+// (6-argument 0x0C, 4-argument 0x10).
 class UIImage {  /* Class name unproven */
 public:
-    virtual inline ~UIImage(void);                                                  // fn_802121D4 (its copy follows make_image)
+    virtual inline ~UIImage(void);
 
     virtual void Draw(int x, int y, int a, int b, int c, int frame) { Draw(x, y, a, frame); }  // 0x80215828
     virtual void Draw(int x, int y, int a, unsigned int frame) {}              // 0x80215824
@@ -158,8 +156,8 @@ struct RollingRow;
 class UIContext;
 struct GTextFont;
 
-// widgets.cpp's image drawers (lbl_8033F998 / 9BC / 9E0). uiapi's make_image builds AnimationPrefix and ImagePrefix.
-// Declared in reverse .data order: MWCC emits vtables in reverse class declaration order.
+// widgets.cpp's image drawers. uiapi's make_image builds AnimationPrefix and ImagePrefix.
+// Declared in reverse order: the compiler emits vtables in reverse class declaration order.
 class ResourcePrefix : public UIImage {  /* Class name unproven */
 public:
     ResourcePrefix(const char* path, const char* label);
@@ -262,7 +260,7 @@ struct FormattedChoiceDescriptor;
 class UITable;
 
 // Animated arrow/step button (abstract: Slot84 is the press action). Class name unproven.
-// Its in-class-declared PressPrimary/40/58/5C/70 are inline, defined in widgets.cpp (TU-end copies fn_80229CB4..D3C).
+// Its in-class-declared PressPrimary/40/58/5C/70 are inline, defined in widgets.cpp.
 class UIArrowButton : public UIWidget {  /* Class name unproven */
 public:
     UIArrowButton(int x, int y, gArtSet* handle);
@@ -313,10 +311,9 @@ public:
     virtual ~gText(void);                        // empty
     virtual int Slot88(void);
 #ifdef __MWERKS__
-    // NOTE (user-approved 2026-12-02): slot 0x8C is pure in retail's table (it holds 0), yet retail's uiapi creates
-    // gText objects with plain new-expressions, which MWCC refuses for an abstract class. So the unit that emits the
-    // table saw `= 0` here and uiapi did not: uiapi.cpp defines GTEXT_SLOT8C_PURE empty before this header. That one
-    // specifier is the whole difference (same size, layout and slots). The slot's meaning is unknown.
+    // Slot 0x8C is pure in the game's table (it holds 0), yet uiapi creates gText objects with plain
+    // new-expressions, which the compiler refuses for an abstract class. So uiapi.cpp defines GTEXT_SLOT8C_PURE empty
+    // before this header; the unit that emits the table sees `= 0`. The slot's meaning is unknown.
 #ifndef GTEXT_SLOT8C_PURE
 #define GTEXT_SLOT8C_PURE = 0
 #endif
@@ -420,8 +417,8 @@ public:
     UIContext* pose;             // 0x370
 };
 
-// Concrete widgets defined in widgets.cpp and built by uiapi's factory. Names are the retail allocation tags
-// passed to operator new (class names unproven). Declared in reverse retail .data order (vtables come out reversed).
+// Concrete widgets defined in widgets.cpp and built by uiapi's factory. Names are the allocation tags
+// passed to operator new (class names unproven). Declared in reverse order (vtables come out reversed).
 class Column : public UIWidget {  /* Class name unproven (allocation tag "Column") */
 public:
     Column(FormattedChoiceDescriptor* desc, UITable* provider, int column);
@@ -445,9 +442,9 @@ public:
 struct Font;
 class RichCaption : public UIWidget {  /* Class name unproven (no constructor in widgets.cpp) */
 public:
-    inline virtual ~RichCaption(void);           // defined in widgets.cpp: TU-end copy fn_80229B78
+    inline virtual ~RichCaption(void);           // defined in widgets.cpp
     virtual void DrawCanvas(void* context);
-    inline virtual void Update(void);            // defined in widgets.cpp: TU-end copy fn_80229BE8
+    inline virtual void Update(void);            // defined in widgets.cpp
     const char* label;                           // 0x244
     char text[256];                              // 0x248
     Font* renderer;                              // 0x348

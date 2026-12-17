@@ -558,9 +558,7 @@ T* FindIn(const char* name, DynamicSimpleArray<T>* a) {
 
 
 
-// Unit-local (unnamed namespace): retail pools the literals of its in-class inline methods (Save, Edit) with the
-// unit's other strings, which MWCC only does for inline members of an unnamed-namespace class; those methods are
-// compiled after the first vtable batch (TU end) in declaration order, so their strings sit between the batches.
+// Unnamed namespace: that decides where the strings of these inline methods (Save, Edit) land.
 namespace {
 class Layout : public ILayout {
 public:
@@ -876,7 +874,7 @@ LayoutCmd::LayoutCmd(Layout* layout) { owner = layout; }
 
 ILayout::ILayout(void) {}
 
-// Inline (TU-end, after LayoutCmd's table) like the other handler methods; declarations are in retail's emission order.
+// Inline like the other handler methods; the order of the declarations matters.
 inline void LayoutCmd::Click(void) { owner->Save(); }
 
 struct TextCmd {

@@ -93,8 +93,7 @@ int CompareCameraDistances(const void* pa, const void* pb) {
     return 1;
 }
 
-// The run-time (far - near) and 3 * far come from plain (non-const) float locals, which MWCC
-// does not fold.
+// The game computes (far - near) and 3 * far at run time, so they come from plain float locals.
 
 void DrawCarPlaceTags(void) {
     int order[kRaceCarSlots];

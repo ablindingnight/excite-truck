@@ -1,7 +1,5 @@
-// Bink, AX sound output and DVD file reader: code 0x80119214-0x8011AE18. Split from game/unk_80116BD4.c on
-// 2026-11-16: retail's .sdata2 repeats the int-to-float bias constant at 0x805611A8 and 0x805611D8, so the constants
-// 0x80561198-0x805611D8 (Volume, Pan, Open) are another object's pool than BinkOpen's and the audio decoder's.
-// Unit name is provisional. CLEANUP: automated-decompiler source; rewrite with real types before the PC port.
+// Bink, AX sound output and DVD file reader: code 0x80119214-0x8011AE18.
+// Unit name is provisional. Automated-decompiler source.
 #include "game/bink_internal.h"
 
 void BinkSetMemory(void *malloc_callback, void *free_callback) {

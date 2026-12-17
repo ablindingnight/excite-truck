@@ -1,7 +1,6 @@
 // Code 0x800241DC-0x800242CC, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
-// CC0; file src/auto/text_800241DC_.c), where its functions match exactly. Unit name is provisional.
-// CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
-// before the PC port. Tricks are tagged MATCHING-AID.
+// CC0; file src/auto/text_800241DC_.c). Unit name is provisional.
+// Automated-decompiler source with raw offsets and placeholder types.
 
 // A binary search (bsearch-shaped: key, base, count, element size, compare), library-style code: built with the
 // runtime flags and exceptions on (-Cpp_exceptions on), since the original object has an exception table entry

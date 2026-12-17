@@ -383,8 +383,7 @@ void InitCamCycles(void);
 int HandleCameraZoomEvent(const void* event_data);
 
 // Camera manager start-up: initialises the four camera records, the named/fixed cameras, the crash
-/// volume handle and the cheer sound, then resets. phob's start-up passes the view count (the clamp result is built
-// in r3 there); nothing here reads it.
+// volume handle and the cheer sound, then resets. phob's start-up passes the view count; nothing here reads it.
 void InitializeCameraManager(int nViews) {
     GetPhysicsRaceOpts();
     CamRec* c = gCameraRecords;

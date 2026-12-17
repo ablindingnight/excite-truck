@@ -23,11 +23,10 @@ extern "C" {
 
 namespace {
 
-// Side of the root square. A whole number, so MWCC keeps the load.
+// Side of the root square. A whole number, so it is loaded, not folded.
 const f32 kSkagRootSpan = 2;
 
-// Quadrant tables: four separate arrays (retail hoists a base pointer per array in the SkagBag constructor);
-// names unproven.
+// Quadrant tables: four separate arrays; names unproven.
 static const s32 kDx[4] = {0, 1, 1, 0};
 static const s32 kDy[4] = {0, 0, 1, 1};
 static const f32 kAxes[4][2] = {{1.0f, 1.0f}, {-1.0f, 1.0f}, {-1.0f, -1.0f}, {1.0f, -1.0f}};
@@ -126,8 +125,7 @@ DynamicSimpleArray<SkagBag*>* gSkagBagTable;  // root bags
 SkagGrid* gSkagGrids[128];      // by radius
 
 // Moves a point of a size x size square into the frame of its quadrant.
-// NOTE (verdict: legitimate source, user-approved via TC 2026-12-02; helper name unproven): an ordinary 2D dot helper,
-// as TP JGeometry.h / TWW 2D dot; its inline return is a real force-load boundary (CInline_ReturnCheck).
+// An ordinary 2D dot helper (name unproven), as in the GameCube's JGeometry.h.
 inline void SkagPoint::Place(const f32* pt, f32 size, f32 mid) {
     V2C s;
     f32 dx = pt[0] - size * mid;

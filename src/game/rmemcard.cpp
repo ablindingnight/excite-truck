@@ -60,8 +60,8 @@ struct Writer;
 extern "C" void SetWriteResult(s32 result, void* block);
 inline void ReportNandFailure(const char* what, s32 err);
 
-// Starts one NAND call; a refused call ends the write. Retail keeps the call's name twice at each of these five places,
-// so something besides the failure report took it here; what that was is unknown (stripped from the shipped game).
+// Starts one NAND call; a refused call ends the write. The game keeps the call's name twice at each of these five
+// places, so something besides the failure report used it here; what that was is unknown.
 #define NAND_START(call, name, next, closeOnFail) \
     {                                             \
         const char* what = name;                  \

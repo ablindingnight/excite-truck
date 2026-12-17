@@ -102,12 +102,12 @@ int fn_80231504(int );
 void DrawWhiteout(void);
 
 #ifdef __MWERKS__
-int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend r3, retail callers read it whole
+int IsVolumeDashOpen(void);  // defined char in voldash.cpp; the game reads the whole register
 #else
 char IsVolumeDashOpen(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 #ifdef __MWERKS__
-  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
+  // defined char in unk_80127398.cpp; the game reads the whole register
 #else
   /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
@@ -825,7 +825,7 @@ void RunRace(RaceSetup* setup, GameListener* listener) {
 }
 
 void RunSoloRace(RaceSetup* setup) {
-    RaceSetupData copy;  // no RaceSetup constructor call in retail
+    RaceSetupData copy;  // the game calls no RaceSetup constructor here
     copy = *setup;
     copy.opts.flags = 0;
     copy.opts.flags |= 1;

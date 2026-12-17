@@ -5,9 +5,9 @@
 #include "game/valvec3.h"
 #include "game/floatval.h"
 
-// w is left unset by the default and three-argument constructors (retail: e.g. BlendCarContact copies the unwritten
-// stack word 0x14(r1) into the contact row's w). On the console that is a stack leftover; on the PC it can be any
-// bit pattern (NaN). The PC build zeroes it so the solver's fourth lanes are deterministic; Wii code is unchanged.
+// w is left unset by the default and three-argument constructors (the game copies it unwritten, e.g. in
+// BlendCarContact). On the console that is a stack leftover; on the PC it can be any bit pattern (NaN). The PC build
+// zeroes it so the solver's fourth lanes are deterministic.
 struct MVec4 : ValVec3 {
 #ifdef __MWERKS__
     MVec4(void) {}

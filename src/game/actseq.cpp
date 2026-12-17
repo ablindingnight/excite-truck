@@ -1797,7 +1797,7 @@ extern "C" void ActionSequenceCommand(const char* name) {
     if (!sequence) {
         DebugPrint("actseq is unknown; known sequences listed below");
         for (int i = 0; i < gActionSequences.count; i++) {
-            DebugPrint(gActionSequences.data[i]->name);  // no "%s": retail .sdata has no third "%s" (this function is stripped)
+            DebugPrint(gActionSequences.data[i]->name);  // no "%s": the game has no third "%s" here (this function is stripped)
         }
     } else {
         DebugPrint("starting actseq %s", name);

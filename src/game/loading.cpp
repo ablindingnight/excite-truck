@@ -78,7 +78,7 @@ void GetStartLine(V2* center, V2* dir);
 }  // extern "C"
 extern "C" {
 #ifdef __MWERKS__
-int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend r3, retail callers read it whole
+int IsVolumeDashOpen(void);  // defined char in voldash.cpp; the game reads the whole register
 #else
 char IsVolumeDashOpen(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif

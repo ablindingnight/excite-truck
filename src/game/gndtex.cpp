@@ -92,9 +92,9 @@ f32 gGroundTexUvScale = 1.0f;
 #ifdef __MWERKS__
 GXTex* gGroundTextures[3];
 #else
-// PORT: SetGroundTextureSlot(i, tex) is called with i up to 5. Retail's 3-entry table at 0x804DB468 is followed by the
-// 12-byte local at 0x804DB474, which takes stages 3-5; on the host the next object was overwritten. Give the
-// array the six slots retail effectively has.
+// PORT: SetGroundTextureSlot(i, tex) is called with i up to 5. The game's 3-entry table is followed by a
+// 12-byte local that takes stages 3-5; on the host the next object was overwritten. Give the array the six slots
+// the game effectively has.
 GXTex* gGroundTextures[6];
 #endif
 Batch gGroundModelBatch;

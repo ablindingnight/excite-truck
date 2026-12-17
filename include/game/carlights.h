@@ -1,7 +1,6 @@
 #ifndef GAME_CARLIGHTS_H
 #define GAME_CARLIGHTS_H
-// The car light sets (carlights.cpp; the constructor sits in stub12.cpp). Names are guesses
-// (no retail symbols).
+// The car light sets (carlights.cpp; the constructor sits in stub12.cpp). Names are guesses.
 #include "game/common.h"
 
 // One light glow of a car: its frame, offset, size, colour and type.

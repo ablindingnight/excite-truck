@@ -20,7 +20,7 @@ void DrawMorphGroups(void);
 
 s32 gSwlMapTarget;  // render target
 s32 gSwlMapTexture;  // loaded texture
-// Computed at startup: MWCC does not fold a whole-number f32 constant.
+// Computed at startup, as in the game.
 const f32 kMapWorldSize = 1024.0f * kMapCellSize;
 
 

@@ -1,8 +1,7 @@
 #ifndef GAME_RACEPROG_H
 #define GAME_RACEPROG_H
 // The race's progress (in the StatePacket at 0x560, after the eight per-racer records; GetRaceProgress returns it).
-// One declaration for every unit (port ODR work, 2026-11-16); units used to view it as RaceSetup, RaceSetupHdr,
-// LapInfo, RaceLaps, RaceClock or void*. Names unproven.
+// Names unproven.
 #include "game/common.h"
 
 struct RaceProgress {

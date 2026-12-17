@@ -370,7 +370,7 @@ int direct_to_track(const char* name) {
 }
 
 void DirectToTrackDefault(void) {
-    direct_to_track("DirectToTrack");  // the default eve's name (retail data), not this function's
+    direct_to_track("DirectToTrack");  // the default eve's name, not this function's
 }
 
 void PlayEves(void) {

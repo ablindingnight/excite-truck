@@ -108,7 +108,7 @@ void CalculateCatchupValues(s32 n) {
     gCatchupState.active = 0;
     LoadCatchupValues(tbl, n);
     ParseAIStrength(&lvl, &frac, GetWorldRaceOpts()->level);
-    // The four settings are blended as an array of floats: a counted-down loop the compiler unrolls.
+    // The four settings are blended as an array of floats.
     const f32* lo = (const f32*)&tbl[lvl];
     f32 t = frac;
     f32* setting = (f32*)&gCatchupSettings;

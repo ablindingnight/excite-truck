@@ -23,8 +23,7 @@
 #include "game/mathutil.h"
 #include "game/vec3_inl.h"
 #include "game/vecmul.h"
-// Passed to SetSlowMotionScale (name unproven): retail's first .sdata2 entry. A whole number, so MWCC keeps it apart from the
-// pooled 3.0f.
+// Passed to SetSlowMotionScale (name unproven). A whole number, so it is kept apart from the pooled 3.0f.
 const f32 kRacerSlotSlowMotionScale = 3;
 
 

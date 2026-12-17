@@ -79,8 +79,8 @@ LastHit gLastTreeHits[kRaceCarSlots];
 
 #include "game/carlisten.h"
 
-// Same class as betarace's/actseq's IPickupListener (AddRaceListener registers it): retail's vptr store points at
-// betarace's weak copy of the table, so the name must match for the linker to fold ours into it.
+// Same class as betarace's/actseq's IPickupListener (AddRaceListener registers it): the name must match so that the
+// linker keeps one copy of the table.
 
 
 extern "C" {
@@ -89,7 +89,7 @@ void EndTreeShake(Shake* shake);
 Shake* GetNextTreeShake(void);
 }
 
-// Unnamed namespace: TreeHit's inline Added pools its "name" string with InitializeTreeObstacles's (retail has one copy).
+// Unnamed namespace: TreeHit's inline Added shares its "name" string with InitializeTreeObstacles.
 namespace {
 
 class TreeHit : public IHitListener, public IPickupListener {

@@ -22,7 +22,7 @@
 #include <math.h>
 #include "game/vec3_inl.h"
 
-// Ring radius (name unproven). A whole number, so MWCC keeps the load.
+// Ring radius (name unproven). A whole number, so it is loaded, not folded.
 const f32 kMWRingRadius = 325;
 
 struct MWSpeed {
@@ -70,9 +70,7 @@ void KeepBodyOnRing(MassSet* body, f32 speed) {
     RVec3 p(body->pos.x, body->pos.y, body->pos.z);
     ValVec3 velocity;
     RVec3 a;
-    // PROVISIONAL working-set declaration order and snapshot boundary.
-    // Read the complete actual orientation; the middle row's stores survive
-    // even though this response consumes only X/Z (as in the retail body).
+    // The whole orientation is read, although this response uses only X and Z.
     RVec3 axisZ, axisY, axisX;
     ValVec3 n;
     V2C d;

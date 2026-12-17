@@ -234,7 +234,7 @@ public:
     u8 armed;  // offset 0x20
 };
 
-static OptValues sCur;    // lbl_8049870C
+static OptValues sCur;
 static OptValues sSaved;  // lbl_80498730
 s32 gOptionsMenuIndex = -1;
 EraseButton* gEraseButton;

@@ -40,7 +40,7 @@ public:
     virtual ~ValueNodeImpl(void) {}
 
     ValuePair* FindPair(const char* key) {
-        // A search key that is filled in and never read: retail stores the name and a null value on the stack here
+        // A search key that is filled in and never read: the game stores the name and a null value here
         // (and again in every pasted-in copy), and then compares with the parameter.
         ValuePair k = {key, 0};
         ValuePair* r = 0;
@@ -165,8 +165,7 @@ public:
         return Has(key) ? GetMatrix(key) : def;
     }
     virtual f32 GetRealOr(const char* key, f32 def) { return Has(key) ? GetReal(key) : def; }
-    // Names unproven: const reads of pair i. A const method's read is not shared with another read of pairs, so the
-    // pairs pointer is loaded per use (retail; a plain pairs[i] twice shares one load, 5 rows).
+    // Names unproven: const reads of pair i.
     const char* Key(int i) const { return pairs[i].key; }
     const char* Value(int i) const { return pairs[i].value; }
     const char* name;          // offset 0x4

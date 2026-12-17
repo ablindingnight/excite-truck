@@ -1,8 +1,8 @@
 #ifndef GAME_VALMATRIX_MUL_H
 #define GAME_VALMATRIX_MUL_H
 
-// Poses placed in frames, as the header inlines they are in the retail build: panelvol.cpp holds the copies the linker
-// kept, and no function before it calls them. Names unproven.
+// Poses placed in frames, as header inlines: panelvol.cpp holds the copies the linker kept, and no function before
+// it calls them. Names unproven.
 #include "game/common.h"
 #include "game/math_types.h"
 #include "game/mathutil.h"

@@ -564,8 +564,8 @@ int CheckEventCompleted(ContestRef* r) {
 
 int IsChallengeContestOpen(ContestRef* r) { return 1; }
 
-// NOTE (legitimate source: invented name and body, linker-stripped in retail): linker-stripped contest describer (the contest twin of GetEventPathCompletionString), reconstructed only so its
-// literals keep their .data pool slots; the body is a guess.
+// Never called (stripped from the game): the contest twin of GetEventPathCompletionString, kept because the game has
+// its strings. Name and body are guesses.
 void ContestDescribe(ContestRef* r, char* out, int n) {
     if (CheckContestPassStatus(r)) {
         char buf[100];

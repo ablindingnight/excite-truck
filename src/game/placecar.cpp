@@ -193,7 +193,7 @@ void BuildOrthonormalBasis(ValMatrix* m, const V3* up, const V2* direction) {
 }
 extern "C" {
 // Distance from the start mark to the first start slot (half the 20-unit slot spacing; name unproven). A whole
-// number, so MWCC keeps it apart from the pooled literals.
+// number, so it is loaded, not folded.
 const f32 kFirstSlotOffset = 10;
 
 /* Helper name unproven */

@@ -167,8 +167,7 @@ volatile u8 gMp3RestartRequested;  // restart
 
 namespace {
 
-// NOTE (verdict: legitimate source, novtable, user-approved 2026-12-02): retail has no table and no destructor of this
-// base, and this unit's .data is addressed from the section start, so a weak copy would have stayed (FACTS 2026-11-17 08:29).
+// novtable: the game has no table and no destructor of this base.
 struct __declspec(novtable) Mp3Reader {
     virtual ~Mp3Reader(void) {}
     virtual int Seek(int pos) = 0;
@@ -551,8 +550,7 @@ int ValidateMp3Format(MP3Info* info, int strict) {
     return ok;
 }
 
-// The smaller of two ints, written with returns: MWCC keeps both arms behind the branch for this form, as retail
-// does at every use below; a ?: or an if/else assignment is turned into a select that loads one arm early.
+// The smaller of two ints, written with returns. Keep this form: a ?: or an if/else assignment reads one value early.
 static inline int Min(int a, int b) {  // name unproven
     if (a < b) return a;
     return b;
@@ -660,7 +658,7 @@ static inline void ReadMp3V22Frames(int n, int& position) {
 
 
 #pragma push
-// Scoped optimizer control preserves inline loop weights: exact811 words; normal IRO ablation94.06905.
+// The pragma is needed for this function's inlined loops.
 #pragma global_optimizer off
 void* Mp3ThreadMain(void* arg) {
     OSReport("kerngc/mp3:thread begins!\n");

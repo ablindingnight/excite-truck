@@ -203,8 +203,7 @@ f32 GetOrbitRaceLength(const RaceOpts* race) {
     return len * GetEventLaps(race);
 }
 
-// Inline boundary supported by MWCC register allocation: i/r expansions v33/v35 fit paired windows 32.5..33.5/34.5..36.5; five helper-free forms miss (18-24 rows).
-// Original helper structure and name unconfirmed.
+// The helper's original structure and name are unconfirmed.
 static inline void ReadRoles(ValueNode* table) {
     int i;
     ValueNode* node;

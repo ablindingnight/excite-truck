@@ -127,7 +127,7 @@ inline void Trailer::Reglue(void) {
 
 extern "C" {
 
-// PROVISIONAL: aggregate-result spelling; its hidden result pointer preserves the retail ABI.
+// The result is returned through a hidden pointer; this spelling is unproven.
 RVec3 GetTrailerJointPosition(int model, const char* name, RVec3 def) {
     RVec3 out = def;
     if (ModelHasJoint(model, name)) {
@@ -217,8 +217,7 @@ void Trailer::Reset(void) {
     Reglue();
 }
 
-// inline: only the vtable refers to it, so it is generated after the table (retail's "regluing" string follows
-// __vt__7Trailer; FACTS 2026-11-16 deferred functions).
+// inline: only the vtable refers to it
 inline void Trailer::Update(void) {
     RVec3 torque;
     RVec3 dav;

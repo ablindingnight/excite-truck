@@ -73,8 +73,8 @@ void CollVolume::Reset(void) {
     ResetGroundHint(hint);
 }
 
-// CollShape::Reset (inline, game/collshape.h): retail keeps its weak copy here (0x80179EE4), this unit being the
-// first linked one whose vtable needs it.
+// CollShape::Reset (inline, game/collshape.h): the kept copy is in this unit, the first linked one whose vtable
+// needs it.
 
 CollVolume::~CollVolume(void) {
     int i;
@@ -142,7 +142,7 @@ void CollVolume::Transform(void) {
     }
 }
 
-// CollShape::UpdatePosition (inline, game/collshape.h): retail keeps its weak copy here (0x8017A800).
+// CollShape::UpdatePosition (inline, game/collshape.h): the kept copy is in this unit.
 
 s32 CollVolume::FillPacket(RPacket* p) {
     RVec3 v;

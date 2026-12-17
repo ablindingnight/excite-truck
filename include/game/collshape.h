@@ -4,12 +4,10 @@
 #include "game/common.h"
 
 // The collision shape base class (vtable 0x80333B98, emitted by sphcoll.cpp). Every unit that builds or uses
-// shapes includes this one declaration (port ODR work, 2026-11-16).
+// shapes includes this one declaration.
 //
-// Why this form (retail evidence):
-// - The empty slots (vf0C, vf14, vf28, vf48, vf4C), SetSurface and the dtor are inline: retail's only copies sit
-//   in the first linked unit whose vtable needs them (collvol, rigid, carbody, phob, betarace), as weak copies do.
-// - vf18 is the first non-inline virtual and sphcoll defines it, so sphcoll emits the vtable, as retail does.
+// The empty slots (vf0C, vf14, vf28, vf48, vf4C), SetSurface and the destructor are inline. vf18 is the first
+// non-inline virtual and sphcoll defines it, so sphcoll emits the vtable.
 
 // game/common.h
 class CollVolume;

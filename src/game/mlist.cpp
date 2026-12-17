@@ -57,8 +57,8 @@ struct MLPiece {
     u8 pad[0xC];
 };
 
-// What DrawSurfWithState draws: to drsurf and model.cpp it is a Surf, with its draw size at 0x18. Retail reads the size
-// here at 0x8, where a Surf has its format bytes. Why is unknown, so this view stays apart from Surf.
+// What DrawSurfWithState draws: to drsurf and model.cpp it is a Surf, with its draw size at 0x18. The game reads the
+// size here at 0x8, where a Surf has its format bytes. Why is unknown, so this view stays apart from Surf.
 struct MLPrim {
     u8 pad[8];
     f32 size;     // offset 0x8
@@ -155,8 +155,7 @@ f32 gMListNearZ = 0.1f;
 f32 gMListFarZ = 1000.0f;
 
 
-// Cull is two inlines: retail's frame has both ValVec3 c objects below every other 16-byte local, i.e. created by
-// a nested inline expanded after the first level (stackfit 2026-11-24). Names unproven.
+// Cull is two inline functions, one inside the other. Names unproven.
 static inline u8 CullPoint(const ValVec3& center, f32 radius) {  // name unproven
     ValVec3 c;
     u8 clip;

@@ -1,11 +1,7 @@
 #ifndef GAME_VEC3_INL_H
 #define GAME_VEC3_INL_H
 
-// The vector and frame helpers as the header inlines they are in the retail build.
-//
-// A function whose inlined body passes MWCC's 512-unit budget keeps its inner inlines as calls, and the compiler
-// then emits their weak copies after it in reverse first-call order (trackmod MultiFacingTMH::Draw, ppsys
-// PushPSysFromBox, panelvol ShedPanel). The linker keeps the first copy. Names unproven.
+// The vector and frame helpers as header inlines. The linker keeps the first copy of each. Names unproven.
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
 #include "game/vecmul.h"

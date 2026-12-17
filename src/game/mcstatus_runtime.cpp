@@ -1,5 +1,5 @@
 // Wireless privacy warning shown by name entry, and memory card status registration.
-// Unit boundary reconstructed (warning + startup). Retail source boundary unverified. User-approved 2026-11-17.
+// Where this unit begins and ends is unproven.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"

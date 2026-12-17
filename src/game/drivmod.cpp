@@ -324,7 +324,7 @@ void ComputeRiderBonePoses(ValMatrix* out, const RVec3* pts, const BoneLink* lin
             BRot m;
             if (len > 0.001f) {
                 f32 k = -1.0f / len;
-                // Retail keeps the unit direction in m's first row (the same stack slot) until m is computed.
+                // The unit direction stays in m's first row until m is computed.
                 m.x.x = d.x * k;
                 m.x.y = d.y * k;
                 m.x.z = d.z * k;
@@ -427,7 +427,7 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     } else {
         d->gear_gate_x = oldx;
     }
-    f32 lock = DegToRad(60.0f);  // pi/3; a local, so the negation stays at run time (retail pools +pi/3 only)
+    f32 lock = DegToRad(60.0f);  // pi/3; a local, so the negation is done at run time
     SetJointRotationZ(d->wheel, -lock * car->steer_amount);
     DrawJointModel(d->wheel, &m);
     cnt = 32;
@@ -446,8 +446,7 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     StepPSysAndGetPoints(d->sys, pts, &cnt, RVec3(0.0f, -1000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
     n = 32;
     CopyBoneSet(d->skel, bones, &n);
-    // Retail builds this pose and never reads it (its user was stripped): the compiler splits it into one home
-    // per member (IRO_ScalarizeClassDataMembers), the six dead stores in 240 extra frame bytes. The loop reads rot.
+    // The game builds this pose and never reads it (its user was stripped). The loop reads rot.
     rm.rot = rot;
     rm.pos.x = 0.0f;
     rm.pos.y = 0.0f;

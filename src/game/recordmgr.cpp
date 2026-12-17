@@ -225,9 +225,8 @@ void MarkResultFinished(u16* flags, int b) {
     }
 }
 
-/* Helper unproven: retail creates 86400.0f (a day, "no time yet") BEFORE the literals of CalculateRaceRate, although its
-   first user in the code is the later GetRaceBestLap, so an unused static function with that literal was compiled
-   here (dead static functions keep their constants). */
+// Helper unproven: the game has 86400.0f (a day, "no time yet") before the constants of CalculateRaceRate, although
+// its first user is the later GetRaceBestLap, so this unused function used it here.
 static f32 NoTime(void) { return 86400.0f; }
 
 void CalculateRaceRate(RaceResult* result) {

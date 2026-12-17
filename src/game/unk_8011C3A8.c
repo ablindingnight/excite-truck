@@ -1,9 +1,6 @@
 // Bink, second unit: code 0x8011C3A8-0x80127398 (bundle and plane decoder, allocators, FFT, IDCT, residue readers).
-// Split from game/unk_80116BD4.c on 2026-11-16: retail addresses ExpandPlane's mask tables from gBinkHuffLookup0, and that
-// base is always the first .rodata byte of the object, so the tables start a new object.
 // Unit name is provisional.
-// CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
-// before the PC port. Tricks are tagged MATCHING-AID.
+// Automated-decompiler source with raw offsets and placeholder types.
 #include "game/bink_internal.h"
 #include <math.h>
 
@@ -1078,7 +1075,7 @@ const u8 gBinkHuffMaxBits[16] = {
 #include "dumpdata/gBinkHuffMaxBits.inc"
 };
 // Pattern masks: the pixels of a 4-bit (masks) or 2-bit (scaled masks) pattern nibble that take colour 1 / colour 0.
-// They are separate arrays defined above ExpandPlane: retail addresses each from the start of this unit's .rodata.
+// They are separate arrays defined above ExpandPlane: each is addressed from the start of this unit's .rodata.
 // 4-pixel masks, colour 1
 // DUMP_DATA bink_masks1 u32
 const u32 bink_masks1[16] = {
@@ -1204,7 +1201,7 @@ void FastmIDCT8x8WithMotion(u8 *dst, s32 stride, s16 *block, s32 q, u8 *src, s32
 #define BINK_DOUBLE2(w) (((w) << 8) | ((w) & 0xFF)) | (((w) << 16) & 0xFF000000)
 
 #pragma push
-#pragma global_optimizer off  /* Proven by the pragma gate (aids audit 2026-11-16: ExpandPlane exact with it, 72.04 and 1857/1758 instructions without): only this keeps both arms of the readColors if/else as retail has them (each optimizer switch alone hoists one arm); it replaces the earlier lifetimes/propagation/common_subs/unroll/loop_invariants set (Bink session) */
+#pragma global_optimizer off  // The optimizer must be off here: it would move one arm out of each if/else on readColors.
 // Decodes one Bink plane (8x8 blocks, or 16x16 scaled blocks) into dst, using prev as the previous frame.
 // `step` is the block-map step per block (1 for luma, which shares map entries between block pairs, 2 for
 // chroma). Stores the number of skipped blocks whose map entry was clear in *skipped and returns the end of the
@@ -3833,7 +3830,7 @@ void dctsub(int n, f32 *a, int nc, f32 *c) {
 
 // Dequantizes and inverse-transforms an 8x8 block of coefficients (columns, then rows) into 8-bit pixels at dst.
 // This is the AAN fast IDCT as laid out in libjpeg's jidctfst.c (same work variables, reused; the BINK_A
-// constants are its FIX_ constants at 11 bits). The plain OR chain below is what gives retail's OR tree.
+// constants are its FIX_ constants at 11 bits). Keep the plain OR chain below.
 void fastidct8x8(u8* dst, s32 stride, s16* block, const s32* quant) {
     s32 tmp[64];
     s32* t = tmp;
@@ -4099,10 +4096,8 @@ extern const s32 gBinkInterQuant[];
 // Dequantizes (inter table `q`) and inverse-transforms a block, adding the result to the motion source src.
 #pragma push
 #pragma global_optimizer off  /* same code as the three switches it replaces (lifetimes, propagation, common_subs off); see ExpandPlane */
-/* The AAN fast IDCT in the libjpeg jidctfst.c layout: the same work variables serve both passes and are
- * assigned again (tmp10..tmp12 hold the even sums first and the odd products later). RAD built it without
- * lifetime splitting, copy propagation or common-subexpression elimination, so every variable keeps one
- * register for the whole routine (Process review, 2026-11-16). */
+// The AAN fast IDCT in the libjpeg jidctfst.c layout: the same work variables serve both passes and are
+// assigned again (tmp10..tmp12 hold the even sums first and the odd products later).
 void FastmIDCT8x8WithMotion(u8 *dst, s32 stride, s16 *block, s32 q, u8 *src, s32 srcStride) {
     s32 tmp[64];
     s32 i;
@@ -4808,8 +4803,8 @@ void ***gPushedSlots = (void ***)gPushedSlotBuffer;
 u32 *gPushedSizes = (u32 *)gPushedSizeBuffer;
 u32 gPushedCapacity = 0x20;
 
-/* .rodata tables owned by this unit (0x802F65C0-0x802F8E40): the Huffman and mask tables are defined above ExpandPlane
-   (they must be: retail addresses them from the start of this unit's .rodata); the IDCT and scan tables follow here. */
+// .rodata tables of this unit (0x802F65C0-0x802F8E40): the Huffman and mask tables are defined above ExpandPlane
+// (they must be); the IDCT and scan tables follow here.
 // DUMP_DATA gBinkIntraQuant s32
 const s32 gBinkIntraQuant[1024] = {
 #include "dumpdata/gBinkIntraQuant.inc"

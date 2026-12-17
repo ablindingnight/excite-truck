@@ -131,7 +131,7 @@ char kModelNameFmt[] = "model%d";
 char kGroupName[] = "name";
 }
 
-// The retail image retains these strings from the morph-group debug commands.
+// The game keeps these strings from the morph-group debug commands.
 static char kLockedMessage[] = "mgroups are maxed and locked.";
 static char kUnlockedMessage[] = "mgroups are zeroed and unlocked.";
 

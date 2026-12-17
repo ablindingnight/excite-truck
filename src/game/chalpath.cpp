@@ -196,7 +196,7 @@ u8 gChallengePickingEvent;  // event picking (not difficulty picking)
 u8 gChallengeUnlockSoundPlayed;
 static UnlockAnim sUnlockAnim;  // lbl_80498F20
 
-// Per-difficulty values (10, 6, 8), indexed by LevelNode::Draw (retail fn_802625D4).
+// Per-difficulty values (10, 6, 8), indexed by LevelNode::Draw.
 int gLevelNodePictures[3] = {10, 6, 8};
 
 namespace {
@@ -771,6 +771,6 @@ void LevelNode::Draw(void) {
                 1.0f);
 }
 
-// Defined below the functions that own the six static sizes: retail's .sbss has those between the flags and this.
+// Defined below the functions that own the six static sizes: that gives the game's order of the data.
 PathScreenBuf* gChallengeScreen;  // the challenge map screen
 

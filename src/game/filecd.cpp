@@ -21,7 +21,6 @@
 class FileSystem;
 
 // The file interface: all pure apart from the empty destructor.
-// NOTE (natural form, user-approved 2026-12-01): this unit emits a dead weak table the retail linker strips, as retail did; main.dol is byte-identical, only this object's .data score in objdiff drops.
 
 
 extern u8 gDiscReadBuffer[0x20000];  // read buffer
@@ -51,9 +50,8 @@ public:
 };
 
 
-// FileCD's in-class methods were compiled without the global optimizer: Read keeps its always-false sync
-// flag in a register and its wait loop top-tested (2026-11-14). In-class bodies take the pragma state at the
-// class's closing brace, so the push/pop wraps the whole class.
+// FileCD's in-class methods are compiled without the global optimizer: Read keeps its always-false sync flag and
+// tests its wait loop at the top. The pragmas must wrap the whole class.
 #pragma push
 #pragma global_optimizer off
 class FileCD : public File {

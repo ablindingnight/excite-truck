@@ -113,7 +113,7 @@ void CreateBoostManager(void);
 void LoadTrackSolution(void);
 void InitializeCornerPool(void);
 void StartTrackCollision(void);
-  // camera manager start-up; retail passes the view count, the callee ignores it
+  // camera manager start-up; the callee ignores the view count
 void InitObstacleParticles(void);
 void StopAllRumble(void);
 void DestroyCornerPool(void);
@@ -216,7 +216,7 @@ u8 gCarSetupsPending;
 StatePacket* gPhysMessage;
 BodyDesc* gCurrentPhobMsg;
 s32 gFramesSincePause;
-u8 gPhysFreezeRequest;  // only ever cleared in source: never set on retail, so gPhysFrozen stays 0
+u8 gPhysFreezeRequest;  // only ever cleared: the game never sets it, so gPhysFrozen stays 0
 u8 gPhysFrozen;
 u8 gChalListOpenRequest;
 u8 gChalListOpen;
@@ -732,8 +732,8 @@ s32 HandlePhobPrintEvent(u8* data, s32) {
     return message[0] + 4;
 }
 
-// CollShape::DrawDebug (slot 0x4C of the sphcoll shape tables), by its linker name. Empty in retail; the dead debug
-// format string below is all that is left of its body (it was labelled PhysTaskDumpCars after that string).
+// CollShape::DrawDebug (slot 0x4C of the sphcoll shape tables), by its linker name. Empty in the game; the debug
+// format string below is all that is left of its body.
 static char kPhysTaskDumpCarsFormat[] = "PhysTaskDumpCars: %2d - (%3.2f, %3.2f, %3.2f) tri %d";
 extern "C" void DrawDebug__9CollShapeFv(void) {}
 
@@ -1092,8 +1092,8 @@ void AppendPhysMsg(u8 type, const void* data, u32 n) { AppendMessageData(&gPhysM
 
 void AppendPhysEvent(u8 type, const void* data, u32 n) { AppendMessageData(&gPhysEventBuffer, type, data, n); }
 
-// Three time converters nothing calls any more: the linker drops them, and their assert messages are all that
-// is left in retail (the names are from those messages; what they computed is not known).
+// Three time converters nothing calls: the linker drops them, and their assert messages are all that is left in the
+// game (the names are from those messages; what they computed is not known).
 void ConvertPTimeToPhysicsTime(void) { GamePanic("ConvertPTimeToPhysicsTime: bad approximation"); }
 void ConvertPhysicsTickToPTime(void) { GamePanic("ConvertPhysicsTickToPTime: bad approximation"); }
 void ConvertPTimeToPhysicsTick(void) { GamePanic("ConvertPTimeToPhysicsTick: bad approximation"); }

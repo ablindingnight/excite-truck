@@ -1,7 +1,7 @@
 // Code 0x80127398-0x801274C8: the callback lists run from the Bink/streaming alarms and the static
-// initializer of their queue. Compiled with the game flags (-proc generic); split from unk_80116BD4, whose
-// Bink code is built for gekko scheduling. fn_801274C0 imported verbatim from the upstream project
-// (github.com/orangedude27/excite-truck, CC0; file src/auto/text_801274C0_.c). Unit name is provisional.
+// initializer of their queue. Split from unk_80116BD4, whose Bink code is built with other compiler flags.
+// One function was imported verbatim from the upstream project (github.com/orangedude27/excite-truck, CC0;
+// file src/auto/text_801274C0_.c). Unit name is provisional.
 #include "game/bg.h"
 #include "game/homebtn.h"
 #include "game/common.h"

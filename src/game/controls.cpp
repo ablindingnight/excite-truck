@@ -209,7 +209,7 @@ int ShowControlPopup(int);
 int ShowControlPopup(int);
 
 
-// Original pointer-table contents recovered from DOL; not a placement claim.
+// The pointer-table contents come from the game's data.
 
 extern const int gControlsTableWidths[2] = {20, 20};
 

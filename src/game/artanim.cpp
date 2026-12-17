@@ -115,7 +115,7 @@ struct ArtAnimEntry {
     f32 tp;          // offset 0x70
 };
 
-// A manager's animations. A class of its own: retail's delete has one more level than the shared array's (class name unproven).
+// A manager's animations. A class of its own: its delete has one more level than the shared array's (class name unproven).
 struct ArtList : DynamicSimpleArray<ArtAnimEntry> {
     ArtList(int n) : DynamicSimpleArray<ArtAnimEntry>(n) {}
 };
@@ -298,8 +298,7 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
             e->model.off.x = off.x;
             e->model.off.y = off.y;
             e->model.off.z = off.z;
-            // The point objects are temporaries in statement order (retail stack: the default built in place, its
-            // by-value copy, the result); each result is then copied into its named local.
+            // The point objects are temporaries in statement order; each result is then copied into its named local.
             V2C xy = node->GetPointOr("xy", ValPoint(V2C(0.0f, 0.0f)));
             e->model.off.x = e->model.off.x + xy.x;
             e->model.off.y = e->model.off.y - xy.y;
@@ -349,8 +348,7 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
             GamePanic("artanim: unknown elem type %s", type);
         }
     }
-    // The path loops count with the local nPaths (retail CTR loop); possible once the 12-byte vectors became
-    // helper temporaries (77f163d8c) and freed the register the earlier form spilled.
+    // The path loops count with the local nPaths.
     for (int i = 0; i < nPaths; i++) {
         ArtPath* path = &a->paths[i];
         int nFrames;

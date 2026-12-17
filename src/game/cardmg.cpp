@@ -521,8 +521,8 @@ f32 gImpactDamageMultiplier = 4.0f;  // kind 0x73 hits only
 int CanCarBeDamaged(CarBody* car);
 
 // Which corner of the car a body-space point is nearest: 0/1 front left/right, 3/2 rear left/right.
-// Retail bug: the rear branch tests `front` again (false there) instead of `left`, so a rear hit is always
-// corner 3 (retail keeps the dead li 2 behind a beq on the front flag).
+// Bug in the game: the rear branch tests `front` again (false there) instead of `left`, so a rear hit is always
+// corner 3.
 static inline int HitCorner(const ValVec3* at) {
     int front = at->z > 0.0f;
     int left = at->x < 0.0f;
@@ -580,9 +580,7 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
         }
     }
     if (kind == 0x74) {
-        /* PROVISIONAL (game/buildquery.h, FACTS 2026-11-17 02:20 and 13:40): retail's exit here is `bne next;
-           b epilogue`, not the single `beq epilogue` of a plain return: the if body still held a test when
-           branches were tidied. What the original tested is unknown. */
+        // The game's exit here shows that the if body once held a test. What it tested is unknown.
         BuildKind build = BuildMode();
         if (build == kBuildRetail) {
             return;
@@ -637,7 +635,7 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
         }
         CrashCar(car);
     }
-    /* dead local kept like retail's stores; name/form unproven */
+    // This local is never read, but the game stores it. Name and form unproven.
     RVec3 bp(0.0f, 0.0f, 0.0f);
     const LayoutBone* best = 0;
     f32 bestD = 100000.0f;
@@ -986,7 +984,7 @@ void BreakOffDetachedParts(CarBody* car) {
 
 }  // extern "C"
 
-// PROVISIONAL: original module-initializer class name and ownership.
+// The class name and ownership are unproven.
 // The base registers the real tag; the same initializer fills the hinge and mirror angles.
 class CarDamageModuleTag : public ModuleTag {
 public:

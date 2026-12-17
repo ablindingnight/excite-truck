@@ -342,7 +342,7 @@ void SetupFixedCameraPose(CamRec* cr) {
 void SetupWheelCameraPose(CamRec* cr) {
     const CamPreset k = {{1.7f, 0.4f, -0.3f}, {8.0f, -21.0f, 0.0f}, 65.25f};
     CamPreset preset = k;
-    ValMatrix local_frame;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose (retail: offset right above the rotation)
+    ValMatrix local_frame;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose
     const RVec3 point = cr->car->wheels[1].local;
     cr->pose = cr->carFrame;
     local_frame.pos = point;
@@ -357,7 +357,7 @@ void SetupWheelCameraPose(CamRec* cr) {
 void SetupReverseWheelCameraPose(CamRec* cr) {
     const CamPreset k = {{1.9f, 0.7f, 0.1f}, {0.7f, 193.0f, -21.9f}, 64.3f};
     CamPreset preset = k;
-    ValMatrix local_frame;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose (retail: offset right above the rotation)
+    ValMatrix local_frame;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose
     const RVec3 point = cr->car->wheels[3].local;
     cr->pose = cr->carFrame;
     local_frame.pos = point;
@@ -411,7 +411,7 @@ void OrbitCameraAroundCar(CamRec* cr, f32 radius, f32 height, f32 speed) {
 void CalculateCameraPoseFromCarFrame(CamRec* cr) {
     CamPreset preset = {{-28.5f, 9.1f, -9.1f}, {16.3f, 70.4f, -13.4f}, 18.75f};
     cr->pose = cr->carFrame;
-    ValMatrix local_frame;  // declared before f: retail has f below g on the stack
+    ValMatrix local_frame;  // declared before f, so that f lies below g on the stack
     ValMatrix f;
     f.pos.x = cr->carFrame.pos.x;
     f.pos.y = cr->carFrame.pos.y;

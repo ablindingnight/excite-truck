@@ -89,7 +89,6 @@ char kLoadPoolTag[] = "loadpool";
 
 extern "C" {
 
-// Create matches with the null-or-init ternary in the ctor.
 ModelPool* CreateModelPool(s32 count, s32 max, s32 slotSize) { return new ("modpool") ModelPool(count, max, slotSize); }
 
 void DeleteModelPool(ModelPool* pool) { delete pool; }

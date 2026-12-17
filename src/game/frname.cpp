@@ -30,9 +30,8 @@
 s32 gFriendlyNames;
 
 
-// A record line's car icon: a menu state (vtable lbl_80345718, followed in .data by the zero-filled space of this
-// unit's weak MenuState copy). Same shape as recscreen's. Declared before FriendlyNames: MWCC emits vtables in
-// reverse declaration order.
+// A record line's car icon: a menu state. Same shape as recscreen's. Declared before FriendlyNames: the compiler
+// emits vtables in reverse declaration order.
 namespace {
 #include "game/recordicon.h"
 }  // namespace

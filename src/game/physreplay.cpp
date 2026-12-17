@@ -267,7 +267,7 @@ u32 GetReplayFrameIndexAt(Replay* replay, s32 time) {
 
 f32 GetReplayFrameFraction(Replay* replay, s32 time) { return ((time - GetReplayStartTime(replay)) % 6) / 6.0f; }
 
-// Replay X spans [-300, 300]. Keep its constants in the retail pool order.
+// Replay X spans [-300, 300]. The order of these constants matters.
 namespace {
 
 const f32 kUnitMax = 1.0f;

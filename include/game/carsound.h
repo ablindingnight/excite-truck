@@ -5,7 +5,7 @@
 
 class CarSoundBase {
 public:
-    virtual ~CarSoundBase() {}  // fn_801837DC (its weak copy sits after ~CarBody)
+    virtual ~CarSoundBase() {}
     virtual void Update() = 0;
     virtual void Reset() = 0;
     virtual void vf14() = 0;

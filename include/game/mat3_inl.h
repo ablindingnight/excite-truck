@@ -1,17 +1,10 @@
 #ifndef GAME_MAT3_INL_H
 #define GAME_MAT3_INL_H
 
-// Mat3Mul as the header inline it is in the retail build. math_types.h includes this file everywhere.
+// Mat3Mul as a header inline. math_types.h includes this file everywhere.
 //
-// Proof that it is an inline: drivmod ComputeRiderBonePoses / DrawDriverModel and interlude ApplyInterludeCamera contain its whole body
-// expanded in place, with the eighteen 6-argument dot products left as calls to the weak Dot__Fffffff. That is what
-// MWCC does with an expanded inline whose size estimate is over its nested-inline budget (512 units; this body
-// measures 527): the body is expanded, but nothing it calls is. racing.cpp holds the copy the linker kept
-// (Mat3RotZ, Mat3Mul, Mat3RotX, Mat3RotY after Mat3FromEuler = reverse first-use order of weak copies).
-//
-// What it means for callers: an inline body that calls Mat3Mul is itself over the budget, so every inline it uses
-// stays a call (the "nothing is inlined here" functions: achview's trophy Update and Draw). No dont_inline or
-// inline_max_size pragma is needed. See FACTS.md "2026-11-17 (fable-rules2)".
+// It is too large for the compiler to inline another inline function that calls it: in such a caller every
+// inline call stays a call (achview's trophy Update and Draw). No pragma is needed for that.
 //
 // Units that include this get a weak copy of Mat3Mul after its first caller; the linker drops it for racing.cpp's.
 #include "game/math_types.h"
@@ -67,8 +60,7 @@ inline void Mat3MulInv(Mat3* out, const Mat3* a, const Mat3* b) {
     Mat3Mul(out, a, &t);
 }
 
-// Turns m by the Euler angles e (applied first). A direct expansion at DrawXraySuspensionSide changed CodeWarrior
-// output in a matching-build test; this does not prove the original helper boundary. Name unproven.
+// Turns m by the Euler angles e (applied first). Name unproven.
 inline void TurnEuler(Mat3* m, const Vec3& e) {
     Mat3 r;
     Mat3FromEuler(&r, e);

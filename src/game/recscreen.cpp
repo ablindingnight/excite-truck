@@ -86,9 +86,8 @@ void HandleRecordsMenu(void) {
 
 
 
-// A car icon in a records row: a menu state (vtable lbl_803453B8 = __vt__10RecordIcon, followed in .data by the
-// zero-filled space of this unit's weak MenuState copy). Constructed and destroyed inline as the stack array in
-// the records screen; the deleting dtor (fn_8025CC14) is the weak out-of-line copy its vtable needs.
+// A car icon in a records row: a menu state (__vt__10RecordIcon). Constructed and destroyed inline as the stack array
+// in the records screen.
 namespace {
 #include "game/recordicon.h"
 #include "game/strcopy.h"

@@ -17,8 +17,8 @@ struct gxCanvas {
 // Sprite stamps are owned by gxcanvas.cpp.
 struct gxStamp;
 
-// The canvas format that SetCanvasSize uses; SetVideoMode writes it. 8-aligned type: retail .sdata keeps the "canvas"
-// literal at +8, after 7 zero bytes (user-approved layout 2026-12-01; the struct form itself is unproven).
+// The canvas format that SetCanvasSize uses; SetVideoMode writes it. The type is 8-aligned, which puts the
+// "canvas" string where the game has it (the struct form itself is unproven).
 struct CanvasDefault {
     s8 fmt;     // offset 0x0
 } __attribute__((aligned(8)));

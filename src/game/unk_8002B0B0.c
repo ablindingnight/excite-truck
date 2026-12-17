@@ -1,7 +1,6 @@
 // Code 0x8002B0B0-0x8002B0D8, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
-// CC0; file src/auto/text_8002B0B0_.c), where its functions match exactly. Unit name is provisional.
-// CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
-// before the PC port. Tricks are tagged MATCHING-AID.
+// CC0; file src/auto/text_8002B0B0_.c). Unit name is provisional.
+// Automated-decompiler source with raw offsets and placeholder types.
 #include "types.h"
 #include <math.h>
 // Built with the runtime flags and exceptions on (-Cpp_exceptions on): the original object has an exception table entry for the

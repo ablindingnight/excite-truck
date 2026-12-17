@@ -135,7 +135,6 @@ public:
     f32 fadeIn;               // offset 0x154
 };
 
-// Excitebots has these two statements as a function of their own, with the count test in the constructor.
 /* Helper name unproven */
 inline void EngineSound::StartFadeTask(void) {
     gEngineSoundFade = 0.0f;

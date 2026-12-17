@@ -15,9 +15,8 @@
 
 
 
-extern char gStackAllocOutOfMemoryFormat[];  // defined in stub16.cpp (.data, not const in retail)
+extern char gStackAllocOutOfMemoryFormat[];  // defined in stub16.cpp (not const)
 
-// NOTE (natural form, user-approved 2026-12-01): this unit emits a dead weak table the retail linker strips, as retail did; main.dol is byte-identical, only this object's .data score in objdiff drops.
 class AllocBuf {
 public:
     AllocBuf(const char* n, s32 s, u8* b) {

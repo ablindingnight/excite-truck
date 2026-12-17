@@ -1,7 +1,6 @@
 #ifndef GAME_TADDS_H
 #define GAME_TADDS_H
-// o = a + v * k on any three-field vector types (caruimod, fire, placecar, carbody). One definition for the port
-// (aids audit 2, 2026-11-17: the units carried identical copies, carbody as CbAddScaled).
+// o = a + v * k on any three-field vector types (caruimod, fire, placecar, carbody).
 #include "types.h"
 
 /* Helper name unproven */
