@@ -178,7 +178,7 @@ void InitializeCarDamage(CarBody* car, CarDesc* desc) {
         CarStateReset(&car->state);
     }
     car->saved = car->state;
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < kDamageHelperSlots; i++) {
         car->pad1E2C[i] = 0xFF;
     }
     LightPart* point_helper = gDamagePointHelpers;
