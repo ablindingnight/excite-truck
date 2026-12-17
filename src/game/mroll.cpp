@@ -192,7 +192,7 @@ public:
     // Starts sliding the swatch strip towards the new colour.
     void Slide(void) {
         s32 now = GetElapsedSeconds() * 1000.0f;
-        f32 t = Clamp((f32)(now - time) / 250.0f, 0.0f, 1.0f);
+        f32 t = Clamp((now - time) / 250.0f, 0.0f, 1.0f);
         f32 e = Ease(t);
         time = now;
         pos = pos + e * (target - pos);
@@ -813,13 +813,13 @@ void ColorPick::Draw(void) {
         h = this->h;
         f32 cell = w / 3.5f;
         s32 now = GetElapsedSeconds() * 1000.0f;
-        f32 t = Clamp((f32)(now - this->time) / 250.0f, 0.0f, 1.0f);
+        f32 t = Clamp((now - this->time) / 250.0f, 0.0f, 1.0f);
         f32 e = Ease(t);
         f32 cur = this->pos + e * (this->target - this->pos);
         f32 start = x + w / 2.0f - cell / 2.0f - cell * cur;
         int i;
         for (i = 0; i < this->vehicle->num_colors; i++) {
-            f32 sx = start + (f32)i * cell;
+            f32 sx = start + i * cell;
             if (sx + cell > x && sx < x + w) {
                 f32 d = sx + cell / 2.0f - x;
                 if (d > w / 2.0f) {
@@ -881,7 +881,7 @@ void CarSel::Enter(void) { Refresh(); }
 
 
 int CarSel::Key(int key) {
-    if (*this->slot != (s32)GetLastKeyChannel() || !this->active) {
+    if (*this->slot != GetLastKeyChannel() || !this->active) {
         return 0;
     }
     this->Refresh();

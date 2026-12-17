@@ -115,7 +115,7 @@ void SetRoadOpacityPixel(s32 x, s32 z, s32 opacity);
 void __register_global_object(void* obj, void* dtor, void* chain);
 }
 
-inline f32 Cooldown::Now(void) { return (f32)GetMilliseconds() / 1000.0f; }
+inline f32 Cooldown::Now(void) { return GetMilliseconds() / 1000.0f; }
 
 CamGate gTedashSavedFlyCamGate;
 extern "C" const f32 lbl_80564C88;
@@ -252,7 +252,7 @@ void SaveRacingLines(int fd) {
     MemForbidWhenDisabled();
 }
 
-static inline f32 GridToWorld(int v, f32 cell) { return (f32)v * cell; }
+static inline f32 GridToWorld(int v, f32 cell) { return v * cell; }
 
 void SaveWorldModelFile(const char* name) {
     int fd = CreateFileFromName("worldmodel.mml");
@@ -269,8 +269,8 @@ void SaveWorldModelFile(const char* name) {
             f32 fx = GridToWorld(x, 2.0f);
             f32 fz = GridToWorld(z, 2.0f);
             f32 h = GetHeightfieldHeight(&nrm, fx, fz);
-            f32 u = (f32)(x + 0x200) / 1024.0f;
-            f32 v = (f32)(z + 0x200) / 1024.0f;
+            f32 u = (x + 0x200) / 1024.0f;
+            f32 v = (z + 0x200) / 1024.0f;
             FilePrintf(fd, "\tpt %.2f,%.2f,%.2f\r\n", fx, h, fz);
             FilePrintf(fd, "\tuv %.3f, %.3f\r\n", u, v);
             FilePrintf(fd, "\tn %.3f, %.3f, %.3f\r\n", nrm.x, nrm.y, nrm.z);
@@ -367,8 +367,8 @@ int CheckTextElementHover(const TextElem* text_elem, const char* text) {
     } else {
         off = -w / 2.0f;
     }
-    return (f32)gTedashCursor.s.x >= x + off && (f32)gTedashCursor.s.x < right + off &&
-           (f32)gTedashCursor.s.y >= text_elem->pos.y && (f32)gTedashCursor.s.y < text_elem->pos.y + h;
+    return gTedashCursor.s.x >= x + off && gTedashCursor.s.x < right + off &&
+           gTedashCursor.s.y >= text_elem->pos.y && gTedashCursor.s.y < text_elem->pos.y + h;
 }
 
 void DrawTedashText(TextElem* text_elem, const char* fmt, ...) {
@@ -421,10 +421,10 @@ void DrawTedashStats(void) {
             stat->peak = *stat->value;
         }
         TextElem t = *num;
-        t.pos.y += row * (f32)i;
+        t.pos.y += row * i;
         DrawTextElementf(&t, "%d", gTedashShowPeaks ? stat->peak : *stat->value);
         TextElem t2 = *name;
-        t2.pos.y += row * (f32)i;
+        t2.pos.y += row * i;
         DrawTextElementf(&t2, "%s", stat);
     }
 }
@@ -582,8 +582,8 @@ void ApplyTerrainBrush(V3* pos, Brush* b, void (*cb)(s16, s16, int)) {
             int alignedZ = signedZ & ~maskZ;
             cz = (s16)alignedZ;
             if (mode == 5) {
-                V2C a(2.0f * (f32)GetBrushGridX(cx, 0, nw), 2.0f * (f32)GetBrushGridZ(cz, 0, nh));
-                V2C c(2.0f * (f32)GetBrushGridX(cx, nw - 1, nw), 2.0f * (f32)GetBrushGridZ(cz, nh - 1, nh));
+                V2C a(2.0f * GetBrushGridX(cx, 0, nw), 2.0f * GetBrushGridZ(cz, 0, nh));
+                V2C c(2.0f * GetBrushGridX(cx, nw - 1, nw), 2.0f * GetBrushGridZ(cz, nh - 1, nh));
                 TerrainExcavateBegin(&a, &c);
             }
             for (u32 i = 0; i < nw; i++) {
@@ -609,9 +609,9 @@ void ApplyTerrainBrush(V3* pos, Brush* b, void (*cb)(s16, s16, int)) {
                         cell.a = b->data[cell.bj * b->w + cell.bi];
                         u8 c = b->data[cell.bj * b->w + i1];
                         d = b->data[j1 * b->w + cell.bi];
-                        f32 top = (f32)cell.a + tx * ((f32)c - (f32)cell.a);
+                        f32 top = cell.a + tx * ((f32)c - (f32)cell.a);
                         u8 e = b->data[j1 * b->w + i1];
-                        f32 bot = (f32)d + tx * ((f32)e - (f32)d);
+                        f32 bot = d + tx * ((f32)e - (f32)d);
                         f32 ty = (f32)cell.rj / (f32)k;
                         v = (int)(top + ty * (bot - top));
                     } else {
@@ -628,7 +628,7 @@ void ApplyTerrainBrush(V3* pos, Brush* b, void (*cb)(s16, s16, int)) {
 }
 
 // Centre of cell c in world units.
-static inline f32 CellCentre(int c, f32 scale) { return lbl_80564C88 + (f32)c * scale; }
+static inline f32 CellCentre(int c, f32 scale) { return lbl_80564C88 + c * scale; }
 
 void DrawBrushCellLine(int x, int z, int alpha, u32 color, f32 h) {
     V3 p;
@@ -638,7 +638,7 @@ void DrawBrushCellLine(int x, int z, int alpha, u32 color, f32 h) {
     p.y = 0.5f + GetHeightfieldHeight(0, p.x, p.z);
     V3 q = p;
     p.y += h;
-    f32 w = lbl_80564C88 * (f32)(s16)GetBrushGridSpacing();
+    f32 w = lbl_80564C88 * (s16)GetBrushGridSpacing();
     if (alpha == 0) {
         color = 0xFF000000;
         alpha = 0x20;
@@ -670,7 +670,7 @@ void PaintBrushCell(s16 x, s16 z, int brush_weight) {
     switch (gTedashMode) {
     case kTedashMaterialMap:
         if (brush_weight) {
-            if (PaintLayerWeight(x, z, gTedashLayer, 0xFF, (f32)(u32)brush_weight / 255.0f)) {
+            if (PaintLayerWeight(x, z, gTedashLayer, 0xFF, (u32)brush_weight / 255.0f)) {
                 gTedashDirtyRect[0] = gTedashDirtyRect[0] < x ? gTedashDirtyRect[0] : x;
                 gTedashDirtyRect[1] = gTedashDirtyRect[1] > x ? gTedashDirtyRect[1] : x;
                 gTedashDirtyRect[2] = gTedashDirtyRect[2] < z ? gTedashDirtyRect[2] : z;
@@ -837,11 +837,11 @@ void UpdateObjectStatistics(void) {
         SafeSprintf(item_name, 0x20, "object:%d", i);
         TextElem t = num;
         t.name = item_name;
-        t.pos.y += row * (f32)i;
+        t.pos.y += row * i;
         DrawTedashText(&t, "%d", *it->density);
         TextElem t2 = name;
         t2.name = item_name;
-        t2.pos.y += row * (f32)i;
+        t2.pos.y += row * i;
         DrawTedashText(&t2, "%s", it->name);
     }
     ObjItem it;
@@ -876,7 +876,7 @@ int AdjustItemDensity(int drag_delta, const char* name) {
     return changed;
 }
 
-f32 get_object_scale_delta(int drag_delta) { return 0.05f * (f32)drag_delta; }
+f32 get_object_scale_delta(int drag_delta) { return 0.05f * drag_delta; }
 
 int AdjustObjScaleMin(int drag_delta, const char* s) {
     ObjScale* scale_range;

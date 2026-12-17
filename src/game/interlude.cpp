@@ -426,7 +426,7 @@ void BlendInterludeCameras(ValMatrix* out, const ValMatrix* a, const ValMatrix* 
 // Rounds to hundredths.
 f32 TruncateToHundredths(f32 t) {
     f32 d = PowInt(2, 10.0f);
-    return (f32)(int)(t * PowInt(2, 10.0f)) / d;
+    return (int)(t * PowInt(2, 10.0f)) / d;
 }
 
 int FloatsNearlyEqual(f32 a, f32 b) { return (f32)__fabs(a - b) <= __float_epsilon[0]; }
@@ -1007,12 +1007,12 @@ void debug_event(void) {
                 place.place.Identity();
                 switch (tp->where) {
                 case kIlWhereEntry:
-                    PlaceInterludeCar(pl, tp->pt.x + (f32)k * tp->pt.y, tp->yaw);
+                    PlaceInterludeCar(pl, tp->pt.x + k * tp->pt.y, tp->yaw);
                     break;
                 case kIlWhereWorldPt: {
                     IV2 pt;
-                    pt.x = tp->pt.x + tp->offset.x * (f32)k;
-                    pt.y = tp->pt.y + tp->offset.y * (f32)k;
+                    pt.x = tp->pt.x + tp->offset.x * k;
+                    pt.y = tp->pt.y + tp->offset.y * k;
                     PlaceCarWithYaw(pl, &pt, tp->yaw);
                     break;
                 }
@@ -1025,7 +1025,7 @@ void debug_event(void) {
                         place = pose;
                     } else if (GetPhysicsRaceOpts()->type & kEventRaceFlag) {
                         f32 spacing = 0.61f + (GetLeague(-1)->carLen + GetAiCarHalfLength());
-                        PlaceCarAtLineOffset(pl, GetDeityCar(i)->Ideal(), 0.0f, off.y + -spacing * (f32)k);
+                        PlaceCarAtLineOffset(pl, GetDeityCar(i)->Ideal(), 0.0f, off.y + -spacing * k);
                     } else {
                         ValMatrix f;
                         f = car->block.place;
@@ -1052,7 +1052,7 @@ void debug_event(void) {
                 place.vel.x = place.place.rot.z.x * spd;
                 place.vel.y = place.place.rot.z.y * spd;
                 place.vel.z = place.place.rot.z.z * spd;
-                ((CarBody*)car)->SetState(&place);
+                car->SetState(&place);
                 if (CarTypeIsReal(car->def.type, 0) && (GetPhysicsRaceOpts()->type & 0x1400)) {
                     ResetTrailer(i);
                 }

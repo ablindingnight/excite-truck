@@ -548,7 +548,7 @@ inline CrushMaster::~CrushMaster(void) {
 
 // Helper name unproven: a table of the config file by (hashed) name.
 static inline ValueNode* FindTable(const char* name) {
-    const char* key = (const char*)GetDifficultyTuningString(name);
+    const char* key = GetDifficultyTuningString(name);
     return GetRaceEventInfo()->node->FindChild(key);
 }
 
@@ -1295,7 +1295,7 @@ static inline void Punt(int attacker, int victim) {
     imp.y = Mph(40.0f) * fD4v / 0.0166833512f;
     RVec3 at = victim_car->mtx.pos;
     at.y += 0.5f;
-    ((RigidBody*)victim_car)->AddForceAt(imp, at);
+    victim_car->AddForceAt(imp, at);
     BreakOffDetachedParts(victim_car);
 }
 

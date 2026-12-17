@@ -234,13 +234,13 @@ public:
         if (r < ranks.count - 1) {
             s32 lo = r > 0 ? ranks.data[r - 1].thresh : 0;
             s32 v = Value();
-            f32 cur = (f32)(v - lo);
-            f32 span = (f32)(ranks.data[r].thresh - lo);
+            f32 cur = v - lo;
+            f32 span = ranks.data[r].thresh - lo;
             if (span > 0.0f) {
                 f = cur / span;
             }
         }
-        return (f32)r + f;
+        return r + f;
     }
     virtual const char* Label(void) const { return GetLocalizedString(gStuntLabels[Type()]); }       // 0x64
     virtual const char* SuperLabel(void) const { return GetLocalizedString(gSuperStuntLabels[Type()]); }  // 0x68
