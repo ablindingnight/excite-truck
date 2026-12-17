@@ -50,6 +50,16 @@ public:
     ProfileTextState textItem;
     int column,row;
     bool upper; char shiftLabel[10];
+    void ToggleShift() {
+        upper = !upper;
+        const char* key = upper ? "UIKeyboard:SHIFT_UPPER" : "UIKeyboard:SHIFT_LOWER";
+        const char* src = GetLocalizedString(key);
+        char* dst = shiftLabel;
+        int n = 10;
+        while ((*dst++ = *src++) != 0) {
+            if (--n <= 0) { dst[-1] = 0; break; }
+        }
+    }
     GTextStyle font;
 };
 }
@@ -404,24 +414,14 @@ void ProfileKeyboardState::Enter(void) {
     textWidth=font.scale*textWidth;f32 fitWidth=(cellWidth-5.5f)/textWidth;
     int fontHeight=GetGTextFontHeight(font.font);f32 heightGap=cellHeight-5.5f;f32 fitHeight=heightGap/(f32)fontHeight;
     font.scale = MinF(fitHeight, fitWidth);
-    upper=0;upper=!upper;
-    const char* key = upper ? "UIKeyboard:SHIFT_UPPER" : "UIKeyboard:SHIFT_LOWER";
-const char* src;int n;char* dst;src=GetLocalizedString(key);dst=shiftLabel;n=10;
-    while ((*dst++ = *src++) != 0) {
-        if (--n <= 0) { dst[-1] = 0; break; }
-    }
+    upper = 0;
+    ToggleShift();
 }
 
 inline int ProfileKeyboardState::Key(int key) {
     switch (key) {
     case kKeyPause: {
-        upper=!upper;
-        const char* src=GetLocalizedString(upper ? "UIKeyboard:SHIFT_UPPER" : "UIKeyboard:SHIFT_LOWER");
-        int n=10;
-        char* dst=shiftLabel;
-        while ((*dst++=*src++)!=0) {
-            if (--n<=0) {dst[-1]=0;break;}
-        }
+        ToggleShift();
         break;
     }
     case kKeyUp: this->row=(this->row+3)%4; break;
