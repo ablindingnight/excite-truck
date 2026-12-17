@@ -41,10 +41,7 @@ void ForEachNearbyTree(const ValVec3* pos, void (*cb)(s32, ValVec3*, u32, int, f
 void SetTextureName(s32 tex, const char* name);
 
 
-void SetGxAmbientMap(struct GXTex* tex);
 
-void SetBoundEnvMapTex(struct GXTex* tex);
-void SetGxBlendMode(u16 a);
 }
 
 s32 gEnvMapRenderTarget;  // render target

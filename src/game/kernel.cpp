@@ -31,6 +31,7 @@
 #include <revolution/OS/OSTime.h>
 #include <revolution/VI/vi.h>
 #include "game/spu.h"
+#include "game/gx.h"
 
 extern "C" {
 void* radmalloc(u32 bytes);  // allocate
@@ -479,8 +480,6 @@ void InitializeMemoryCard(void);
 int InitializeProfileData(void);
 void JoyInit(void);
 void InitStreamBanks(void);
-void InitializeGraphicsSystem(void);
-void CleanupGraphicsAndDisplay(void);
 void FreeStreamBankManager(void);
 void SpuShutdown(void);
 void JoyShutdown(void);

@@ -16,6 +16,7 @@
 #include <revolution/MTX/vec.h>
 #include <math.h>
 #include "game/vec3_inl.h"
+#include "game/gx.h"
 
 // WeatherDef: game/weather.h.
 struct VisTest;  // visibility handle defined by gx.cpp
@@ -47,11 +48,8 @@ struct FlareSet {
 
 extern "C" {
 f32 GetSkyParallaxScale(void);
-VisTest* AllocateVisibilityTest(void* tex, f32 scale);
-void FreeVisTest(VisTest* obj);
-extern "C" int UpdateVisTest(VisTest* t, const ValVec3* p);
-void fn_802D3BB0(void* obj);
-extern "C" void DrawVisTestQuad(VisTest* t, f32 r, const ValVec3* c, const ValVec3* a, const ValVec3* b, u32 color);
+VisTest* AllocateVisibilityTest(void* , f32 rate);
+void fn_802D3BB0(void* );
 }
 
 static u8 gSunFlareEnabled;

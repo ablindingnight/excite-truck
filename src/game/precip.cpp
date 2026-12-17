@@ -1,5 +1,6 @@
 #include "game/efxcar.h"
 #include "game/partman.h"
+#include "game/gx.h"
 
 struct EfxInfo;
 #include "game/ground.h"
@@ -134,7 +135,6 @@ public:
 
 extern "C" {
 extern "C" void RegisterEfxCallback(EfxCallback cb);
-void ClearGxFogRange(void);
 
 void fn_8028E61C(PartParams* d);
 ValueTable* GetTrackEffectTable(int i);

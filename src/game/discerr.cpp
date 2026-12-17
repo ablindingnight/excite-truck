@@ -24,8 +24,6 @@
 extern "C" {
 typedef void (*VIRetraceCallback)(u32 count);
 typedef void (*OSStateCallback)(void);
-void HandleGxFifoOverflow(void);
-int HasCurrentFrameBuffer(void);
 void DisplayMessageCentered(const char* msg);  // shows a message on the ROM-font screen
 
 }

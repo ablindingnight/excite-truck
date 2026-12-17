@@ -15,8 +15,6 @@
 #include "game/gx.h"
 
 extern "C" {
-u16* GetFramebuffer(s32* width, s32* height);
-void UpdateFrameBuffer(void);
 
 void gxPoint(int x, int y, u32 color);
 }

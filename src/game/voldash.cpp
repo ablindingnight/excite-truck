@@ -53,7 +53,6 @@ int CanSelectSdMusicVolume(void) {
 }
 
 extern void SetMenuMusicVolume(float);
-extern void UpdateDashSoundVolume(void);
 extern void MoveVolumeDashSelection(int);
 extern int gVolumeDashSelection;
 extern float gVolumeDashMusicVolume, gVolumeDashEffectsVolume,

@@ -19,6 +19,7 @@
 #include <revolution/MTX/vec.h>
 #include "macros.h"
 #include "game/eventtype.h"
+#include "game/dashhelper.h"
 
 struct TagReg {
     u8 pad0[0xE8];
@@ -33,7 +34,6 @@ struct TagSlot {
 extern "C" {
 extern "C" void TransformWorldToScreen(const ValVec3* world_point, ValVec3* out);
 extern "C" int IsScreenPointVisible(const ValVec3* screen_point, f32 margin);
-extern "C" char* FormatIntegerWithSuffix(s32 value, char* out);
 TagReg* FindCarRegEntry(s32 id);
 int IsRegUserActive(TagReg* r);
 s32 GetRegUserSlot(TagReg* r);

@@ -125,7 +125,6 @@ void FileFindClose(int h);
 void SaveMaterialMapTgas(void);
 void SaveRoadOpacityTga(void);
 void SetRoadOpacityPixel(s32 x, s32 z, s32 opacity);
-f32 GetDashTextHeight(f32 scale);
 
 
 void __register_global_object(void* obj, void* dtor, void* chain);

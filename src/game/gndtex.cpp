@@ -34,9 +34,7 @@
 #include <math.h>
 
 extern "C" {
-void InvertCameraMatrix(void);
 void LoadGxPositionMatrix(const void* xf, int i);
-void ClearIndirectTexture(void);
 
 // GXTexObj: the SDK's.
 

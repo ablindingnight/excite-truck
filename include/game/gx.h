@@ -6,6 +6,10 @@ struct VisTest;
 #include "game/drsurf.h"
 #include "game/common.h"
 
+#ifdef __cplusplus
+struct GXTex;
+#endif
+
 typedef struct _GXTexObj GXTexObj;
 
 #ifdef __cplusplus
@@ -85,6 +89,35 @@ GXTexObj* gxPrepareThreeStageIndirectMap(void);
 GXTexObj* gxPrepareTwoStageIndirectMap(void);
 void LoadGxPosMtx0(const ValMatrix* m);
 void LoadTextureMatrix(int i, const f32 m[2][4]);
+#ifdef __cplusplus
+}
+#endif
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void ApplyGxTexState(void);
+int BeginShadowAlphaPass(int);
+void CleanupGraphicsAndDisplay(void);
+void ClearGxFogRange(void);
+void ClearIndirectTexture(void);
+void DisableTextureMatrix(void);
+void EnableTextureMatrix(void);
+void FreeVisTest(VisTest* t);
+u16* GetFramebuffer(s32* w, s32* h);
+void HandleGxFifoOverflow(void);
+int HasCurrentFrameBuffer(void);
+void InitializeGraphicsSystem(void);
+void InvertCameraMatrix(void);
+void SetBoundEnvMapTex(GXTex* p);
+void SetCullMode(int mode);
+void SetFogRange(f32 start, f32 end, f32 depth);
+void SetGxAmbientMap(GXTex* p);
+void SetGxBlendMode(u16 blend);
+void SetupRenderState(void);
+void UpdateFrameBuffer(void);
+void WaitGxFrame(void);
 #ifdef __cplusplus
 }
 #endif

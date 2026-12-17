@@ -35,6 +35,7 @@
 #include <math.h>
 #include "game/mapcell.h"
 #include "game/floor.h"
+#include "game/gx.h"
 
 extern "C" {
 extern "C" s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
@@ -42,7 +43,6 @@ void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void
 struct XSeg* FindNextIdealLineExtType2(void* line, struct XSeg* prev);
 s32 GetRoadOpacityTexture(void);
 void SetGroundLayerTexture(s32 tex, int stage);
-extern "C" void LoadTextureMatrix(int i, const f32 m[2][4]);
 void BeginXLObjectFans(void);
 void EndXLObjectFans(void);
 void BeginVertexStrips(void);

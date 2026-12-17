@@ -90,9 +90,6 @@ void fn_80230DA0(void);
 
 }  // extern "C"
 extern "C" {
-void DrawPlayerNameBox(const char* text, int unk);
-void ShowMessageText(const char* text, int player);
-void SetScreenViewports(int numPlayers);
 
 void DrawAwards(void);
 int IsAwardRecordAnimationDone(void);
@@ -100,13 +97,8 @@ int IsAwardRecordAnimationDone(void);
 extern "C" {
 CarInfo* GetCarInfoByOrder(int index);
 void EnableKeyboardBindings(void);
-void LoadDashFonts(const char* name);
-void LoadDashboardAssets(void);
 }  // extern "C"
 extern "C" {
-void FreeDashHelper(void);
-void DeleteDashSoundPlayer(void);
-void FreeDashText(void);
 }  // extern "C"
 extern "C" {
 int DrawPopup(void);
@@ -114,8 +106,6 @@ int HandlePopupInput(int key);
 void StartReturnToCarCam(int player);
 }  // extern "C"
 extern "C" {
-f32 GetDashScreenRight(void);
-void DrawContinueBackground(f32 x, f32 y, f32 scale);
 int HasEarnedGrade(void);
 }
 

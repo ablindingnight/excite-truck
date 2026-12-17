@@ -48,4 +48,31 @@ void DrawFormattedText(f32 scale, u32 color, int flags, f32 x, f32 y, f32 w, con
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void DeleteDashSoundPlayer(void);
+void DrawArcSegment(u32 color, int segs, s32 tex, f32 x, f32 y, f32 w, f32 h, f32 start, f32 step, f32 u0, f32 v0, f32 u1, f32 v1);
+void DrawCenteredText(const char* text);
+void DrawCenteredTextWithBackground(const char* text);
+void DrawContinueBackground(f32 x, f32 y, f32 scale);
+void DrawFormattedColoredText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
+void DrawFormattedTextElement(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
+void DrawPlayerNameBox(const char* text, int player);
+void DrawTextWithBackground(int x, int y, const char* text);
+void FreeDashHelper(void);
+void FreeDashText(void);
+f32 GetDashScreenRight(void);
+f32 GetDashTextHeight(f32 scale);
+f32 GetPlayerViewBoxRight(int player);
+void LoadDashFonts(const char* font);
+void LoadDashboardAssets(void);
+void SetScreenViewports(int n);
+void ShowMessageText(const char* text, int);
+void UpdateDashSoundVolume(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

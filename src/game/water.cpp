@@ -39,6 +39,7 @@
 #include "game/wvert.h"
 #include "game/vec3_inl.h"
 #include "game/world.h"
+#include "game/gx.h"
 
 // A 2x4 texture matrix.
 struct TexMtx {
@@ -46,9 +47,6 @@ struct TexMtx {
 };
 
 extern "C" {
-void EnableTextureMatrix(void);
-void DisableTextureMatrix(void);
-extern "C" void LoadTextureMatrix(int i, const f32 m[2][4]);
 
 void SkyDraw(void);
 void RenderFarTreeBatch(f32 dist);

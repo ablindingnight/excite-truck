@@ -32,7 +32,7 @@ struct ClearColor {
 extern "C" {
 
 VidModeInfo* VidGetVideoModeInfo(int mode);
-void fn_802CF5F8(u32 x);
+void fn_802CF5F8(u32 );
 void InitializeTextureList(void);
 void AllocAnimStreamBuffers(void);
 void FreeAnimStreamBuffers(void);
@@ -41,7 +41,6 @@ void fn_802CF5FC(void);
 void UpdateSystemNow(void);
 void ProfAdvanceRenderFrame(void);
 void fn_802E4C18(int x);
-void SetFogRange(f32 a, f32 b, f32 c);
 void InitGlareStreaks(int n);
 void SetGlarePower(int i, f32 power);
 void fn_802DD750(void);

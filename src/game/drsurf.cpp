@@ -38,7 +38,6 @@
 
 extern "C" {
 int BoneMgrUsesUnskinnedSurfaces(void);
-void ApplyGxTexState(void);
   // light direction
 }
 

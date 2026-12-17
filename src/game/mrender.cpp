@@ -44,9 +44,6 @@ void UpdateTextureCache(void);
 void SetTextureSizeScale(int w, f32 f);
 
 void SetRenderTexture(int a);
-int BeginShadowAlphaPass(int a);
-void SetupRenderState(void);
-void SetCullMode(int a);
 class GenericDrawList;
 GenericDrawList* CreateGenericDrawList(s32 max);
 void DeleteGenericDrawList(GenericDrawList* list);

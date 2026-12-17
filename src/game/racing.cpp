@@ -48,7 +48,6 @@
 class TrackMap;
 
 extern "C" {
-f32 GetPlayerViewBoxRight(int player);
 TrackMap* CreateTrackMap(int player);
 void FreeTrackMap(TrackMap* map);
 void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h);
