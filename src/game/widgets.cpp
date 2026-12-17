@@ -1004,7 +1004,7 @@ void SpinSldr::ReleasePrimary(int x, int y) {
  PointerMove(x,y);active=0;}
 IntNumeric::IntNumeric(int x,int y,int* value,float scale,const char* format,float bias,int style_id) : UILabel(x,y,0,style_id,0,0) {
  this->value=value;this->scale=scale;this->bias=bias;this->format=format;
- *((char*)this+0x264)=0;AddWidgetNotify(this,0,value,4);UpdateNumericDisplay(this);}
+ text[0]=0;AddWidgetNotify(this,0,value,4);UpdateNumericDisplay(this);}
 void UpdateNumericDisplay(IntNumeric* self){
  float number=self->bias+(float)*self->value*self->scale;
  sprintf(self->text,self->format,(int)((0.5f)+number));
@@ -1098,8 +1098,8 @@ void Multi::PressPrimary(int, int) {}
 void Multi::PropertyChanged(int, void*) {UpdateChoiceWidgetText(this);}
 void UpdateChoiceWidgetText(Multi* self){
  int value=*self->value;
- if(value>=0&&value<self->count)strcpy((char*)self+0x268,self->choices[value]);
- else strcpy((char*)self+0x268,"???");
+ if(value>=0&&value<self->count)strcpy(self->text,self->choices[value]);
+ else strcpy(self->text,"???");
  UpdateWidgetBounds(self);WidgetMarkDirty(self);
 }
 CustomMulti::CustomMulti(int x,int y,int* value,const char* list,const char* first,int second,int third,int fourth) : Multi(x,y,value,list,8,0,0,0) {
@@ -2460,7 +2460,7 @@ inline void Input::Unhover(void) {WidgetMarkDirty(this);hovered=0;}
 inline gArtSet* Input::CursorImage(void) {return first;}
 inline void CDetect::Hover(void) {hovered=1;WidgetMarkDirty(this);}
 inline void CDetect::Unhover(void) {hovered=0;WidgetMarkDirty(this);}
-inline const char* CDetect::Slot88(void) {return(char*)this+0x254;}
+inline const char* CDetect::Slot88(void) {return buffer;}
 inline int CDetect::Slot84(void) {int result=0;if(hovered)result=2;return result;}
 
 
