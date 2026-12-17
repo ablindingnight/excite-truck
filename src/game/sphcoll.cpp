@@ -2128,9 +2128,9 @@ void OffsetSphereShape::Reset(void) {
 SphereGroup::SphereGroup(const ValMatrix* a, CollVolume* b) : CollShape(a, b, 'GRUP', 0.0f, 0.0f) {
     this->base_radius = 0.0f;
     this->radius = 0.0f;
-    this->box_half_z = 0.0f;
-    this->box_half_y = 0.0f;
-    this->box_half_x = 0.0f;
+    this->box_half.z = 0.0f;
+    this->box_half.y = 0.0f;
+    this->box_half.x = 0.0f;
     this->count = 0;
     this->child = 0;
     this->last_update_frame = -1;
@@ -2185,9 +2185,7 @@ void AddSphereToGroup(CollShape* shape, SphereShape* sphere) {
     SphereGroup* group = (SphereGroup*)shape;
     group->vols[group->count] = sphere;
     SpherePart* e = &group->parts[group->count];
-    e->x = sphere->center.x;
-    e->y = sphere->center.y;
-    e->z = sphere->center.z;
+    e->center.Set(sphere->center);
     e->radius = sphere->radius;
     group->vols[group->count]->SetSurface(group->surface);
     f32 m = PSVECMag(&sphere->center);
@@ -2201,9 +2199,9 @@ void AddSphereToGroup(CollShape* shape, SphereShape* sphere) {
 
 void SetSphereGroupBox(CollShape* grp, CollShape* box) {
     ((SphereGroup*)grp)->child = (u8*)box;
-    ((SphereGroup*)grp)->box_half_x = ((BoxShape*)box)->half.x;
-    ((SphereGroup*)grp)->box_half_y = ((BoxShape*)box)->half.y;
-    ((SphereGroup*)grp)->box_half_z = ((BoxShape*)box)->half.z;
+    ((SphereGroup*)grp)->box_half.x = ((BoxShape*)box)->half.x;
+    ((SphereGroup*)grp)->box_half.y = ((BoxShape*)box)->half.y;
+    ((SphereGroup*)grp)->box_half.z = ((BoxShape*)box)->half.z;
 }
 
 static inline f32 DistSq(const RVec3* a, const RVec3* b) {
@@ -2508,15 +2506,13 @@ void ScaleSphereGroup(SphereGroup* group, f32 s) {
     for (int i = 0; i < group->count; i++) {
         SpherePart* e = &group->parts[i];
         RVec3 t;
-        t.x = e->x * s;
-        t.y = e->y * s;
-        t.z = e->z * s;
+        ScaleVector(&t, e->center, s);
         ((SphereShape*)group->vols[i])->center = t;
         ((SphereShape*)group->vols[i])->radius = e->radius * s;
     }
-    f32 x = group->box_half_x * s;
-    f32 y = group->box_half_y * s;
-    f32 z = group->box_half_z * s;
+    f32 x = group->box_half.x * s;
+    f32 y = group->box_half.y * s;
+    f32 z = group->box_half.z * s;
     u8* b = group->child;
     ((BoxShape*)b)->half.x = x;
     ((BoxShape*)b)->half.y = y;

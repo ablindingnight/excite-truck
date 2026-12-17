@@ -123,8 +123,8 @@ public:
 
 // One sphere of a SphereGroup, unscaled. Name unproven.
 struct SpherePart {
-    f32 x, y, z;  // offset 0x0
-    f32 radius;   // offset 0xC
+    ValVec3 center;  // offset 0x0
+    f32 radius;      // offset 0xC
 };
 
 // A group of collision volumes ('GRUP', 0x184 bytes; vtable 0x803339B8): parts at 0x178 (count 0x174) and a
@@ -146,9 +146,7 @@ public:
     virtual void DrawDebug(void);
     CollShape* vols[16];  // offset 0x24: the spheres
     SpherePart parts[16];  // offset 0x64: each sphere, unscaled
-    f32 box_half_x;   // offset 0x164
-    f32 box_half_y;   // offset 0x168
-    f32 box_half_z;   // offset 0x16C
+    ValVec3 box_half;   // offset 0x164
     f32 base_radius;   // offset 0x170
     s32 count;  // offset 0x174: parts
     f32 radius;   // offset 0x178
