@@ -661,63 +661,47 @@ void UpdateAndDrawTrees(void) {
     }
 }
 
-/* Helper name unproven: the far-billboard pass of one tree type; the boundary is needed (in place -1.77) */
-static inline void DrawFarTrees(int i, f32 range) {
-    TCell* c;
-    TreeType* t;
-    const ValVec3* eye;
-    int j;
-    MPrim* prim;
-    int n;
-    SimpleArray<TCell>* frames;
-    SimpleArray<TreeRec>* list;
-    f32 r2;
-    f32 fade;
-    f32 span;
-    fade = 50.0f;
-    t = &gTreeTypes.data[i];
-    if (t->set) {
-        frames = t->set->frames;
-        list = t->set->list;
-        if (t->far.tris <= 10) {
-            BeginTexturedDrawWorld(GetSwlMapTexture());
-            BeginGroundModelBatch(&t->far.prim->surface, t->far.texture);
-            r2 = range * range;
-            f32 in = range - fade;
-            span = r2 - in * in;
-            ValMatrix cam;
-            CalculateBillboardFrame(&cam);
-            eye = &GetViewCamera(-1)->pos;
-            for (j = 0; j < frames->count; j++) {
-                c = &frames->data[j];
-                if (Live(c)) {
-                    prim = t->far.prim;
-                    for (n = c->first; n < c->first + c->count; n++) {
-                        TreeRec* tr = &list->data[n];
-                        f32 d = PSVECSquareDistance(&tr->mtx.pos, eye);
-                        if (d <= r2) {
-                            f32 a = (r2 - d) / span;
-                            a = (1.0f < a) ? 1.0f : a;
-                            ValMatrix m;
-                            f32 s = tr->mtx.rot.y.y;
-                            m.pos = tr->mtx.pos;
-                            m.rot.x.x = cam.rot.x.x * s;
-                            m.rot.x.y = cam.rot.x.y * s;
-                            m.rot.x.z = cam.rot.x.z * s;
-                            m.rot.y.x = cam.rot.y.x * s;
-                            m.rot.y.y = cam.rot.y.y * s;
-                            m.rot.y.z = cam.rot.y.z * s;
-                            m.rot.z.x = cam.rot.z.x * s;
-                            m.rot.z.y = cam.rot.z.y * s;
-                            m.rot.z.z = cam.rot.z.z * s;
-                            DrawGroundModel(&prim->surface, &m, a);
-                        }
+// The trees of one type out to `range`, as flat pictures that fade out over the last 50 m. Name unproven.
+static inline void DrawFarBillboards(TreeType* t, SimpleArray<TreeRec>* trees, SimpleArray<TCell>* cells, f32 range) {
+    if (t->far.tris <= 10) {
+        BeginTexturedDrawWorld(GetSwlMapTexture());
+        BeginGroundModelBatch(&t->far.prim->surface, t->far.texture);
+        f32 r2 = range * range;
+        f32 fade = 50.0f;
+        f32 in = range - fade;
+        f32 span = r2 - in * in;
+        ValMatrix cam;
+        CalculateBillboardFrame(&cam);
+        const ValVec3* eye = &GetViewCamera(-1)->pos;
+        for (int j = 0; j < cells->count; j++) {
+            TCell* c = &(*cells)[j];
+            if (Live(c)) {
+                MPrim* prim = t->far.prim;
+                for (int n = c->first; n < c->first + c->count; n++) {
+                    TreeRec* tr = &(*trees)[n];
+                    f32 d = PSVECSquareDistance(&tr->mtx.pos, eye);
+                    if (d <= r2) {
+                        f32 a = (r2 - d) / span;
+                        a = (1.0f < a) ? 1.0f : a;
+                        ValMatrix m;
+                        f32 s = tr->mtx.rot.y.y;
+                        m.pos = tr->mtx.pos;
+                        m.rot.x.x = cam.rot.x.x * s;
+                        m.rot.x.y = cam.rot.x.y * s;
+                        m.rot.x.z = cam.rot.x.z * s;
+                        m.rot.y.x = cam.rot.y.x * s;
+                        m.rot.y.y = cam.rot.y.y * s;
+                        m.rot.y.z = cam.rot.y.z * s;
+                        m.rot.z.x = cam.rot.z.x * s;
+                        m.rot.z.y = cam.rot.z.y * s;
+                        m.rot.z.z = cam.rot.z.z * s;
+                        DrawGroundModel(&prim->surface, &m, a);
                     }
                 }
             }
-            EndGroundModelBatch();
-            EndTexturedDraw();
         }
+        EndGroundModelBatch();
+        EndTexturedDraw();
     }
 }
 
@@ -727,7 +711,10 @@ void RenderFarTreeBatch(f32 range) {
         gTreeTriangleCount = 0;
         gTreesDrawn = 0;
         for (int i = 0; i < gTreeTypes.count; i++) {
-            DrawFarTrees(i, range);
+            TreeType* t = &gTreeTypes[i];
+            if (t->set) {
+                DrawFarBillboards(t, t->set->list, t->set->frames, range);
+            }
         }
     }
     EndGroundDraw();
