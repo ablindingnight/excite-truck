@@ -33,7 +33,7 @@ public:
     AITune tune;        // offset 0x4
 };
 
-// A track's line tuning (lineinfo.cpp fills it from lineinfo.val; CenterLine::blips points at it). Names unproven apart
+// A track's line tuning (lineinfo.cpp fills it from lineinfo.val; IdealLineRes::blips points at it). Names unproven apart
 // from the value keys.
 struct LineParams {
     f32 minT;      // offset 0x0

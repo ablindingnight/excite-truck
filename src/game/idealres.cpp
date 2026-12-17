@@ -19,8 +19,8 @@
 #include <math.h>
 
 extern "C" {
-void* GetLineInfoByName(const char* name);
-void FreeLineInfo(void* line_info);
+LineInfo* GetLineInfoByName(const char* name);
+void FreeLineInfo(LineInfo* line_info);
 }
 
 // A V2 read from a big-endian file (was V2::Swap).

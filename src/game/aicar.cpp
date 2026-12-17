@@ -1284,7 +1284,7 @@ static inline bool SegChanged(AIDriver* driver, IdealLineRes* seg) { return driv
 void UpdateAiLinePosition(AIDriver* driver, f32 at_time) {
     LineFollower* pos = driver->deity->Line();
     driver->line_length = pos->line->Length(3);
-    driver->line = (LineInfo*)pos->line->blips;
+    driver->line = pos->line->blips;
     driver->turn = IdealPointTurnsCounterclockwise(pos->il.seg);
     CarBody* car = driver->body;
     bool changed = SegChanged(driver, pos->line);

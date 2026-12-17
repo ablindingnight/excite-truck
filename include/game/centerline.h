@@ -5,6 +5,7 @@
 #include "game/common.h"
 #include "game/v2.h"
 
+struct LineInfo;  // aiexc.h
 struct ResExt;  // idealres.cpp: an extension block chained after the points
 
 static inline f32 ILerpT(f32 t, f32 a, f32 b) { return a + t * (b - a); }
@@ -53,7 +54,7 @@ struct IdealLineRes {
     IdealPoint* points;  // offset 0x1C
     IdealPoint* start;   // offset 0x20
     ResExt* ext;         // offset 0x24
-    void* blips;         // offset 0x28
+    LineInfo* blips;     // offset 0x28: the line's tuning (lineinfo.cpp)
     s32 nrelocs;         // offset 0x2C
     u32 relocs[1];       // offset 0x30
 };

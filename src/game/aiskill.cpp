@@ -59,7 +59,7 @@ struct StrengthDef {
 
 #include "game/resext.h"
 
-extern "C" ResExt* FindIdealLineExtType0(void* res);
+extern "C" ResExt* FindIdealLineExtType0(IdealLineRes* res);
 
 
 u8 gAiSkillActive;  // active
