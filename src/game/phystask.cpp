@@ -16,6 +16,7 @@
 #include "game/weather.h"
 #include "game/ground.h"
 #include "game/carinfo.h"
+#include "game/psys.h"
 #include "game/random.h"
 
 struct StatePacket;
@@ -105,7 +106,6 @@ void LoadGarageValues(void);
   // deity.cpp
 void LoadGoalLineSound(void);
 void InitializeSoundEffects(void);
-void PSysBegin(void);
 void LoadSoEvents(void);
 void LoadMorphAndRegionData(void);
 void CreateBoostManager(void);
@@ -122,7 +122,6 @@ void ReleaseSolGroups(void);
 void ClearBoostManager(void);
 void UnloadMorphGroups(void);
 void SoEventEnd(void);
-void PSysEnd(void);
 void FreeJumpCams(void);
 void FreeTireList(void);
 void fn_801B06CC(void);

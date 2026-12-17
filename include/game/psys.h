@@ -89,11 +89,22 @@ void InitPSysFromDesc(PSys* sys, const PSysDesc* desc, const void* owner);
 void SetPanelVelocity(PSys* sys, const RVec3* vel, const RVec3* center, const RVec3* avel);
 void GetPSysParticles(PSys* sys, s32* part_count, RVec3** pos, RVec3** old);
 // One step under gravity and a push; the last vector is unused. The first one also copies the points out.
-void StepPSysAndGetPoints(PSys* sys, RVec3* out, s32* point_count, const RVec3& org, const RVec3& up, const RVec3& push, const RVec3& unused);
-void StepPSysWithForce(PSys* sys, const RVec3& org, const RVec3& up, const RVec3& push, const RVec3& unused);
+void StepPSysAndGetPoints(PSys* sys, RVec3* out, s32* point_count, const RVec3& org, const RVec3& up, const RVec3& push, const RVec3& );
+void StepPSysWithForce(PSys* sys, const RVec3& org, const RVec3& up, const RVec3& push, const RVec3& );
 // Pushes particles [first, last) out of a moving box.
 void PushPSysFromBox(PSys* sys, const ValMatrix* box_frame, const RVec3& half, const RVec3& vel, const RVec3& spin, int first, int last,
                  RVec3* center, RVec3* push);
 }
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void DrawPSysSticks(PSys* sys, const ValMatrix* draw_frame);
+void PSysBegin(void);
+void PSysEnd(void);
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -40,6 +40,7 @@
 #include "game/mathutil.h"
 #include "game/trackmod.h"
 #include "game/gmat.h"
+#include "game/umat.h"
 
 // Query cell scale. The name is unproven.
 const f32 kTreeCellScale = 2;
@@ -49,7 +50,6 @@ extern "C" {
 }
 
 extern "C" {
-extern "C" ValueTable* LoadTableWithLoader(ValueTable* (*loader)(const char*), const char* name);
 }
 
 // A fan-grid draw cell (0x10): which placed trees it covers.

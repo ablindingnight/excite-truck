@@ -32,4 +32,15 @@ UMat* GetUMat(u32 i);
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void FreeUMats(void);
+void LoadUMats(void);
+void LoadUmat(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

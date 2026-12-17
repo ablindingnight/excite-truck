@@ -2819,7 +2819,6 @@ void RagdollShape::GetBounds(RVec3* lo, RVec3* hi) const {
     MulAdd(&hi->x, &o->pos.x, &e.x, r);
 }
 
-void GetPSysParticles(PSys* sys, s32* part_count, RVec3** points, RVec3** old);
 
 // Moves frame x by c, given in its own axes.
 static inline void Shift(ValMatrix* x, const RVec3* c) {

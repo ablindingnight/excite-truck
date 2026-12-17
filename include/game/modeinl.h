@@ -33,4 +33,9 @@ void StopGameSound(GameSound* sound);
 }
 #endif
 
+
+#ifdef __cplusplus
+f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
+#endif
+
 #endif

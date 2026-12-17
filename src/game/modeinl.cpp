@@ -21,7 +21,6 @@
 // Nothing in this unit calls the shared helpers below, so their copies are written out here as weak functions.
 // Their original header context is unproven.
 // Forward declaration for the weak Dot body; its inline header would define that body twice.
-f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
 
 // The race and tree-hit listener interfaces: this is the first unit that emits their weak all-pure (zeroed)
 // vtables, so boostman/treehit and the rest link to these copies. The constructors below are stripped by the linker.

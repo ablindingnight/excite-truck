@@ -13,6 +13,7 @@
 
 #include "game/uicontext.h"
 #include "game/vec3_inl.h"
+#include "game/modeinl.h"
 
 
 class cnode {

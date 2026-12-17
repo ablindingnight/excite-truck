@@ -72,9 +72,6 @@ u16 AddGMatVertex(GMat* g, const ValVec3* v);  /* PORT: the definition's width (
 void InitGroundObjects(void);
 void FreeObjectPlacerSets(void);
 void DrawSetPlacer(SetPlacer* o);
-void LoadUmat(void);
-void FreeUMats(void);
-void LoadUMats(void);
 void LoadLayerWeightMaps(void);
 void ReleaseLayerWeightTextures(void);
 u32 GetLayerWeight(short x, short z, int layer);  // layer weight (lweight.cpp; defined there returning u8)
