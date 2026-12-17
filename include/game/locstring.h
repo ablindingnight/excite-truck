@@ -6,7 +6,7 @@
 
 class LocString {
 public:
-    LocString(const char* key);  // locale.cpp
+    LocString(const char* k);  // locale.cpp
     const char* Get(void);
     void Refresh(void);
     void Update(void);

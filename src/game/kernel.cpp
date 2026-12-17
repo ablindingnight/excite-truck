@@ -51,7 +51,7 @@ s32 WPADGetStatus(void);
 // GXColorS10: the SDK's.
 
 
-int ParseCommandLine(const char* cmd);
+int ParseCommandLine(const char* args);
 void AppMain(void);
 
 

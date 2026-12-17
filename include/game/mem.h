@@ -29,8 +29,8 @@ void ShutdownMemorySystems(void);
 
 #ifdef __cplusplus
 // Global allocation operators defined by mem.cpp; keep C++ linkage and size_t.
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
+void* operator new(size_t size, const char* name);
+void* operator new[](size_t size, const char* name);
 void* operator new(size_t size);
 void operator delete(void* p);
 void operator delete[](void* p);

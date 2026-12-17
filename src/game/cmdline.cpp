@@ -23,7 +23,7 @@ void SetDirectToTrackName(const char* name);
 extern "C" {
 void SetAutogenEnvMap(const char* );
 void ValidatePlayerCount(const char* arg);
-void SetWMapGen(const char* arg);
+void SetWMapGen(const char* );
 }
 
 u32 gCommandLineFlags;

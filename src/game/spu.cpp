@@ -175,7 +175,7 @@ extern int gSpuOutputMode;  // output mode: 0/1 stereo, 2 surround
 extern void SpuHandleWpadConnect(int channel, int result);
 extern float gRemoteSpeakerVolumes[];
 extern void fn_802E7770(void);
-extern int CallFunctionPointer(void (*arg0)(void));
+extern int CallFunctionPointer(void (*fn)(void));
 
 int gSpuAppliedOutputMode = -1;  // output mode last applied
 extern void AXQuit(void);

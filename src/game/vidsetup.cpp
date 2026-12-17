@@ -39,7 +39,7 @@ void AllocAnimStreamBuffers(void);
 void FreeAnimStreamBuffers(void);
 void fn_802CF5FC(void);
 void ProfAdvanceRenderFrame(void);
-void fn_802E4C18(int x);
+void fn_802E4C18(int );
 void InitGlareStreaks(int n);
 void SetGlarePower(int i, f32 power);
 void fn_802DD750(void);

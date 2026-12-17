@@ -22,7 +22,7 @@
 #include "game/strcat.h"
 
 extern "C" {
-u32 ComputeCrc32(const void* p, s32 n);   // crc
+u32 ComputeCrc32(const void* data, s32 len);   // crc
 int FileReadExact(int fd, void* buf, s32 n);  // read, checked
 int FindFirstFile(const char* pattern, char* name, s32 n);  // find first
 int FileFindNext(int h, char* name, s32 n);                // find next

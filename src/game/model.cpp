@@ -110,7 +110,7 @@ void ApplyBoneCmd(u32 mat);
 void SetBillboardBoneVectors(const ValMatrix* frame);
 void drSetWaterWavePeriod(void);
 void drSetWaterWaveAmplitude(void);
-void SetModelClip(u8 clip);
+void SetModelClip(u8 );
 f32 PSVECSquareDistance(const ValVec3* a, const ValVec3* b);
 f32 PSVECDistance(const ValVec3* a, const ValVec3* b);
 }

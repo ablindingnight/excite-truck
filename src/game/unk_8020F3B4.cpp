@@ -43,7 +43,7 @@ extern unsigned char gRaceMusicLoaded;
 extern unsigned char gPostRaceMusicLoaded;
 extern unsigned char gPreRaceMusicLoaded;
 extern char gTrackMusicSaveData[0x6400];
-extern void SetAllTrackMusic(long, long);
+extern void SetAllTrackMusic(long mode, long identity);
 extern FixedSimpleArray<long, 128> gTrackMusicShuffle;
 extern long gTrackMusicShuffleIndex;
 extern GameSound *gTrackMusicGoalLineSound;
@@ -765,7 +765,7 @@ extern "C" void DrawTrackMusicMenu(void) {
 }
 extern "C" {
 
-extern void ChangeTrackMusicPage(long);
+extern void ChangeTrackMusicPage(long dir);
 extern void SaveTrackMusicChoice(void);
 int HandleTrackMusicKey(int key) {
     switch (key) {

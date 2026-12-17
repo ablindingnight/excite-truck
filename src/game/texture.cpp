@@ -57,8 +57,8 @@ struct TexListEntry {
 };
 
 extern "C" {
-void BeginTextureRenderTarget(void* gx);
-void EndTextureRenderTarget(void* gx);
+void BeginTextureRenderTarget(void* );
+void EndTextureRenderTarget(void* );
 }
 
 namespace {

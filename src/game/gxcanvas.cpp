@@ -16,7 +16,7 @@
 #include "game/byteswap.h"
 
 extern "C" {
-void BlitCanvasToDisplay(void* src, int x, int y);
+void BlitCanvasToDisplay(void* , int , int );
 }
 
 

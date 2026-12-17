@@ -131,12 +131,12 @@ struct RenderCtx {
 extern "C" {
 void SetScratchOwner(const char* name);
 void ClearScratchOwner(void);
-void CopyFromScratchBuffer(void* buf);
+void CopyFromScratchBuffer(void* dst);
 void CopyToScratchBuffer(void* buf);
 void DrawSurfWithState(MLPrim* p);
 void fn_802DB2A0(void);
-u8* AllocMListDL(s32 n);
-void fn_802DB2B0(s32 n);
+u8* AllocMListDL(s32 );
+void fn_802DB2B0(s32 );
 }
 
 extern RenderCtx* gScratchBuffer;

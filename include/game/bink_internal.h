@@ -32,7 +32,7 @@ extern const u8 gBinkHuffLookup13[];
 extern const u8 gBinkHuffLookup14[];
 extern const u8 gBinkHuffLookup15[];
 
-extern void read_rle_samples(f32 *, s32, void *, f32 *, s32);
+extern void read_rle_samples(f32 * arg0, s32 arg1, void * reader, f32 * arg3, s32 arg4);
 typedef struct {
     u32 value;
     u32 *next;
@@ -315,7 +315,7 @@ typedef struct BinkAudio8011 {
     u32 flags;         // 0x30 bit 0: DCT (per channel) instead of RDFT (interleaved)
 } BinkAudio8011;
 void BinkAudioDecompress(BinkAudio8011 *decoder, s16 **out, u32 *outLen, u8 *src, u8 **next);
-u32 ExpandBink(void *arg0, s32 arg1, s32 arg2, s32 *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
+u32 ExpandBink(void *video, s32 blockMap, s32 blocksWide, s32 *data, s32 keyframe, s32 bufs, s32 flags, s32 videoFlags);
 void inittimer(void *arg0);
 void checksound(StreamPlayer *player);
 
@@ -382,13 +382,13 @@ void dctsub(int n, f32 *a, int nc, f32 *c);             // dctsub
 
 extern void *radmalloc(s32);
 extern f32 gBinkFxpScales[];
-extern void CancelReadRequests(void *);
+extern void CancelReadRequests(void * io_state);
 void RADSetMemory(void *malloc_callback, void *free_callback);
 extern void *gRadUserMalloc;
 extern void *gRadUserFree;
 extern void ***gPushedSlots;
 extern u32 *gPushedSizes;
-extern s32 BinkFileIdle(DVDFileInfo *);
+extern s32 BinkFileIdle(DVDFileInfo * info);
 extern s32 OSDisableInterrupts(void);
 extern s32 OSEnableInterrupts(void);
 extern s32 OSRestoreInterrupts(s32);
@@ -408,7 +408,7 @@ extern s64 OSGetTime(void);
 extern s64 gBinkTimerStart;  // time of the first call
 
 extern u32 GetBinkPushedTotal(void);
-extern void *popmalloc(s32);
+extern void *popmalloc(s32 bytes);
 
 extern u8 gBinkError[];
 extern s32 (*gBinkSoundSystemOpen)(s32);
@@ -420,11 +420,11 @@ extern s32 RADTimerRead(void);
 u32 mult64anddiv(u32 a, u32 b, u32 d);
 
 struct BinkIO8011;
-s32 BinkFileOpen(struct BinkIO8011 *reader, const char *name, u32 flags);
+s32 BinkFileOpen(struct BinkIO8011 *io, const char *name, u32 flags);
 BinkAudio8011 *BinkAudioDecompressOpen(u32 rate, u32 channels, u32 flags);
 void pushmalloc(void **slot, u32 amount);
 void ExpandBundleSizes(void *arg0, u32 arg1);
-void *RADCB_allocate_handler(s32 arg0);
+void *RADCB_allocate_handler(s32 count);
 void RADCB_resume_handler(void *handler);
 void RADCB_register_callback(void *handler, void *node, s32 tick_callback, s32 done_callback);
 void radfree(void *allocation);
@@ -491,7 +491,7 @@ extern f64 pow(f64, f64);
 extern s32 gBinkAXMemoryFuncs[];
 extern s32 gBinkAXTrackCount;
 struct BinkIO8011;
-extern void ReadKickoff(struct BinkIO8011 *);
+extern void ReadKickoff(struct BinkIO8011 * io);
 extern void TRKGetFreeBuffer(void *);
 extern s32 gBinkAXMemoryFuncs[2];  // the sample buffer allocator: alloc, free
 extern s32 gBinkAXTrackCount;
@@ -581,20 +581,20 @@ typedef struct BinkFile8011 {
 
 #define BINKFILE(io) ((BinkFile8011 *)(io)->iodata)
 
-extern u32 radreadngc(void *, u32, s32, u32);
-extern void dosimulate(void *, s32, s32);
-extern void intelendian(u32 *, u32);
+extern u32 radreadngc(void * file, u32 offset, s32 dest, u32 bytes);
+extern void dosimulate(void * arg0, s32 arg1, s32 arg2);
+extern void intelendian(u32 * data, u32 size);
 
 extern f32 gBinkFxpScales[];
-extern void CancelReadRequests(void *);
+extern void CancelReadRequests(void * io_state);
 
-extern u32 BinkFileReadHeader(BinkIO8011 *, s32, s32, u32);
-extern u32 BinkFileReadFrame(BinkIO8011 *, u32, s32, void *, u32);
-extern s32 BinkFileGetBufferSize(s32, s32);
-extern void BinkFileSetInfo(void*, s32, s32, s32, s32);
-extern s32 BinkFileIdle(DVDFileInfo*);
-extern void BinkFileClose(void*);
-extern s32 BinkFileBGControl(void*, s32);
+extern u32 BinkFileReadHeader(BinkIO8011 * io, s32 offset, s32 dest, u32 bytes);
+extern u32 BinkFileReadFrame(BinkIO8011 * io, u32 frame, s32 offset, void * dest, u32 size);
+extern s32 BinkFileGetBufferSize(s32 arg0, s32 arg1);
+extern void BinkFileSetInfo(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern s32 BinkFileIdle(DVDFileInfo* info);
+extern void BinkFileClose(void* io_state);
+extern s32 BinkFileBGControl(void* arg0, s32 arg1);
 
 // RAD's branch-free clamp of v to 16 bits (lo = 0x7FFF8000, hi = 0x80007FFF, d is scratch), in assembly: subfc/subfe
 // turn each bound's borrow into a mask. The C form is the same arithmetic for other compilers.

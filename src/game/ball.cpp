@@ -42,7 +42,7 @@
 extern "C" {
 
 void AddAssocEntry(void* l, int car, int a);  // register listener
-void RemoveAssocValue(void* l);                  // unregister listener
+void RemoveAssocValue(void* value);                  // unregister listener
 }
 
 extern "C" inline void SetRMtxIdentity(ValMatrix* m) {

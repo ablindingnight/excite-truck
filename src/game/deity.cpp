@@ -99,7 +99,7 @@ void SetCarLink(DCar* car, int mode);
 DAI* CreateSubTaskManager(int a);
 
 int IsMovingBackward(IdealFollower* f, void* p, f32 k);
-void OnDeityCarUpdate(int car, f32 t);
+void OnDeityCarUpdate(int , f32 );
 }  // extern "C"
 extern "C" {
 

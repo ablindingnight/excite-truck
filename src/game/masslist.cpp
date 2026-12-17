@@ -60,7 +60,7 @@ MVec4 gMassListWork[0x100];
 
 extern "C" {
 
-void IntegrateCarDynamics(void* t, s16 a, s16 b, s16 c);
+void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStart, s16 wheelParamRowStart);
 s32 gMassListUpdatingCar = -1;
 }
 

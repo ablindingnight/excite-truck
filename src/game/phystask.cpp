@@ -140,7 +140,7 @@ void EnableTrackCollision(void);
 void fn_80265D60(void);
 void InitializeDamageSlots(void);
 void ResetRaceMusic(void);
-void fn_802E4C18(int a);
+void fn_802E4C18(int );
 void UpdateCameraTracking(void* car, int i);
 void* CopySizedBuffer(void* dst, const void* src);
 }

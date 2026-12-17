@@ -114,11 +114,11 @@ extern const char* gControllerConfigNames[];
 
 
 
-void ResetControls(int, int, int);
-void FillControlsTable(ControlsTable*);
-void UnhighlightControlsRow(ControlsTable*, int);
-void HighlightControlsRow(ControlsTable*, int);
-void UpdateControlChoiceLabel(void*);
+void ResetControls(int controller, int reset, int write);
+void FillControlsTable(ControlsTable* self);
+void UnhighlightControlsRow(ControlsTable* self, int selectedRow);
+void HighlightControlsRow(ControlsTable* self, int selectedRow);
+void UpdateControlChoiceLabel(void* pointer);
 int GetControlCount(void*);
 
 
@@ -160,7 +160,7 @@ void UpdateControlChoiceLabel(void* pointer);
 
 
 extern const ControlActionDescriptorFields gDefaultControls[17];
-ControlActionInfoFields* get_control_info(const char*);
+ControlActionInfoFields* get_control_info(const char* key);
 typedef ControlValueTableHandle (*ControlConfigMapGetter)(void*);
 
 
@@ -180,7 +180,7 @@ int gControlsController;
 
 extern const ControlActionInfoFields all_controls[29];
 extern const ControlKeyDefaultFields gDefaultControlOptions[8];
-ControlActionDescriptorFields* FindDefaultControl(const char*);
+ControlActionDescriptorFields* FindDefaultControl(const char* key);
 
 // Reading a missing boolean creates it from the supplied byte default. The five
 // returned bytes are intentionally unused here; materialization is the effect.
