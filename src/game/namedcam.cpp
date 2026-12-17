@@ -140,7 +140,7 @@ void InterpolateCameraPose(ValMatrix* out, f32* fov, int slot) {
         if (t < 0.0f) {
             DebugPrint("physcam: Clock looped during camera transition!!!");
         }
-        ToMatrix(out, gNamedCamTransitions[slot].q1);
+        WriteQuaternionMatrix(out->rot, &gNamedCamTransitions[slot].q1);
         out->pos.x = gNamedCamTransitions[slot].p1.x;
         out->pos.y = gNamedCamTransitions[slot].p1.y;
         out->pos.z = gNamedCamTransitions[slot].p1.z;
@@ -152,7 +152,7 @@ void InterpolateCameraPose(ValMatrix* out, f32* fov, int slot) {
     Quat q;
     QuatSlerp(&q, &gNamedCamTransitions[slot].q0, &gNamedCamTransitions[slot].q1, e);
     const CamShot* s = &gNamedCamTransitions[slot];
-    ToMatrix(out, q);
+    WriteQuaternionMatrix(out->rot, &q);
     // PROVISIONAL: the original vector type/copy boundary is unproven. This
     // uses the shared three-value Set and scalar Lerp helpers for the real pose.
     ValVec3 v;

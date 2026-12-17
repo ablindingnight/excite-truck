@@ -232,12 +232,8 @@ void NetCar::Extrapolate(Blend* blend) {
 void NetCar::Snap(void) {
     CarPlace s;
     s.surface_flags = -1;
-    ValMatrix* m = (ValMatrix*)&s.place;
-    ToMatrix(m, ptab[0].pose.rot);
-    const RVec3* p = &ptab[0].pose.pos;
-    m->pos.x = p->x;
-    m->pos.y = p->y;
-    m->pos.z = p->z;
+    WriteQuaternionMatrix(s.place.rot, &ptab[0].pose.rot);
+    s.place.pos = ptab[0].pose.pos;
     s.vel.x = 0.0f;
     s.vel.y = 0.0f;
     s.vel.z = 0.0f;
@@ -282,7 +278,7 @@ void NetCar::Rotate(Blend* blend) {
     t += dt;
     MtxToQuat(mtx.rot, &cur);
     QuatSlerp(&q, &cur, &q, k);
-    ToMatrix(&mtx, q);
+    WriteQuaternionMatrix(mtx.rot, &q);
 }
 
 void NetCar::Predict(void) {

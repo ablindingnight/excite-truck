@@ -217,7 +217,7 @@ int EvalPathFollower(PathFollower* follower, ValMatrix* pose, V3* vel, V3* angve
         q.y *= inv;
         q.z *= inv;
         q.w *= inv;
-        ToMatrix(pose, q);
+        WriteQuaternionMatrix(pose->rot, &q);
         f32 rate = 1.0f / MaxF(0.00001f, b->t - a->t);
         V3 d;
         SubV3(&d.x, &b->pos.x, &a->pos.x);
