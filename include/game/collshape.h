@@ -29,7 +29,7 @@ public:
     f32 Stiff(void) const { return stiff; }  // Names of the getters unproven
     f32 Skin(void) const { return skin; }
     CollShape(void) {}  // fields set by the builder (betarace's spin box)
-    CollShape(u32 data, u32 swap);  // from file data, byte-swapped when `swap`
+    CollShape(u32 a, u32 swap);  // from file data, byte-swapped when `swap`
     // Parameter form, inlined into every builder; store order as mutphob's copy (the only order that keeps
     // SphereGroup and PolyShape identical).
     CollShape(const ValMatrix* frame_, CollVolume* owner_, s32 type_, f32 k, f32 s) {
@@ -46,14 +46,14 @@ public:
     virtual void UpdatePosition(void) {}
     virtual void Collide(u8* other) = 0;
     virtual void CollideGround(void) {}
-    virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n);
+    virtual int IntersectRay(const RVec3* , const RVec3* , f32* , RVec3* );
     virtual void vf1C(const RVec3& force, const RVec3& contact_point, int kind, void* c);
     virtual void Push(void* by, const RVec3& impulse, const RVec3& at, int kind, const RVec3* at2, void* c, f32 weight);
     virtual void OnImpulse(const RVec3* impulse, const RVec3* contact_point, int kind, void* c, void* by);  // impulse notice, forwarded to the owner (sphcoll)
     virtual void Reset(void) {}
-    virtual void SetData(u8* data);
+    virtual void SetData(u8* q);
     virtual u32 GetData(void);
-    virtual void SetFrame(ValMatrix* frame);
+    virtual void SetFrame(ValMatrix* p_v);
     virtual void GetBounds(RVec3* lo, RVec3* hi) const = 0;
     virtual f32 Radius(void) = 0;
     virtual void SetSurface(int m) { surface = m; }

@@ -27,7 +27,7 @@ double sqrt(double x);
 class SphereShape : public CollShape {
 public:
     f32 GetRadius(void) const { return radius; }
-    SphereShape(u32 data, u32 swap);  // from file data, byte-swapped when `swap`
+    SphereShape(u32 a, u32 swap);  // from file data, byte-swapped when `swap`
     // Parameter form, inlined into every builder (ball, mutphob, obstacles, trackobj, wheel). The owner test reads
     // the member: trackobj passes a null owner and retail still keeps the call.
     SphereShape(CollVolume* o, const ValMatrix* m, f32 k, f32 s, f32 r, const PlainRVec3& c)
@@ -132,16 +132,16 @@ struct SpherePart {
 // child set at 0x17C. Built by the SphereGroup constructor (retail fn_8019FFD8), which carbody and obstacles call. Class name unproven.
 class SphereGroup : public CollShape {
 public:
-    SphereGroup(const ValMatrix* frame, CollVolume* owner);
+    SphereGroup(const ValMatrix* a, CollVolume* b);
     virtual ~SphereGroup(void);
     virtual void UpdatePosition(void);
-    virtual void Collide(u8* other);
+    virtual void Collide(u8* q);
     virtual void CollideGround(void);
-    virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n);
+    virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* out);
     virtual void Reset(void);
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void);
-    virtual void SetSurface(int m);
+    virtual void SetSurface(int v);
     virtual void vf44(u32 v);
     virtual void vf48(void);
     virtual void DrawDebug(void);
@@ -161,7 +161,7 @@ public:
 // Abstract (vf10 and vf38 stay pure). Class name unproven.
 class TubeBase : public CollShape {
 public:
-    TubeBase(u32 data, u32 swap);  // from file data, byte-swapped when `swap`
+    TubeBase(u32 a, u32 swap);  // from file data, byte-swapped when `swap`
     TubeBase(CollVolume* o, const ValMatrix* m, f32 k, f32 s, f32 r, f32 h) : CollShape(m, o, 'TUBE', k, s) {
         rad = r;
         half = h;
@@ -187,11 +187,11 @@ public:
 // A tube ('TUBE'; vtable __vt__9TubeShape).
 class TubeShape : public TubeBase {
 public:
-    TubeShape(u32 data, u32 swap);  // from file data, byte-swapped when `swap`
+    TubeShape(u32 a, u32 swap);  // from file data, byte-swapped when `swap`
     TubeShape(CollVolume* o, const ValMatrix* m, f32 k, f32 s, f32 r, f32 h) : TubeBase(o, m, k, s, r, h) {}
     TubeShape(f32 k, f32 s, f32 r, f32 h) : TubeBase(k, s, r, h) {}
     TubeShape(f32 k, f32 r, f32 h) : TubeBase(k, r, h) {}
-    virtual void Collide(u8* other);
+    virtual void Collide(u8* o);
     virtual void CollideGround(void);
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual void DrawDebug(void);
@@ -203,7 +203,7 @@ public:
 enum BoxWallForm { BOX_WALL };  // selects BoxShape's track wall constructor
 class BoxShape : public CollShape {
 public:
-    BoxShape(u32 data, u32 swap);  // from file data, byte-swapped when `swap`
+    BoxShape(u32 a, u32 swap);  // from file data, byte-swapped when `swap`
     // Owner and frame form (obstacles; sphcoll's OrientedBoxShape constructor).
     BoxShape(CollVolume* o, const ValMatrix* m, f32 k, f32 s, f32 x, f32 y, f32 z) : CollShape(m, o, 'BOX ', k, s) {
         half.x = x;
@@ -251,7 +251,7 @@ public:
         linked_ends = 0;
         radius = w + (f32)sqrt(half.x * half.x + half.y * half.y + half.z * half.z);
     }
-    virtual void Collide(u8* other);
+    virtual void Collide(u8* obj);
     virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n);
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void);
@@ -272,7 +272,7 @@ public:
 // 0x80333868; built by the constructor, retail fn_801A2354). Adds slot vf54 (that pose). Class name unproven.
 class OrientedBoxShape : public BoxShape {
 public:
-    OrientedBoxShape(const ValMatrix* frame, const RVec3& c, CollVolume* owner, f32 k, f32 skin, f32 hx, f32 hy, f32 hz);
+    OrientedBoxShape(const ValMatrix* a, const RVec3& c, CollVolume* b, f32 s0, f32 s1, f32 hx, f32 hy, f32 hz);
     virtual void UpdatePosition(void);
     virtual ValMatrix* vf54(void);
     virtual ~OrientedBoxShape(void);
@@ -298,7 +298,7 @@ public:
 // A ring ('RING'; vtable __vt__7RingVol): inner radius 0x24, ring width 0x28.
 class RingVol : public CollShape {
 public:
-    RingVol(u32 data, u32 swap);  // from file data, byte-swapped when `swap`
+    RingVol(u32 a, u32 swap);  // from file data, byte-swapped when `swap`
     RingVol(f32 k, f32 s, f32 r, f32 w) : CollShape(0, 0, 'RING', k, s) {  // trackobj's form
         inner = r;
         ring = w;
@@ -330,8 +330,8 @@ struct PolyCurve {
 // unproven.
 class PolyShape : public CollShape {
 public:
-    PolyShape(const ValMatrix* frame, const PolyPlane* planes, s32 n, const RVec3* lo, const RVec3* hi, f32 k, f32 skin);
-    PolyShape(const ValMatrix* frame, const char* name, f32 k, f32 skin);  // from the named .val table (trackobj)
+    PolyShape(const ValMatrix* a, const PolyPlane* planes, s32 n, const RVec3* lo, const RVec3* hi, f32 f1, f32 f2);
+    PolyShape(const ValMatrix* id, const char* name, f32 s0, f32 s1);  // from the named .val table (trackobj)
     virtual void Collide(u8* other);
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void);
@@ -370,8 +370,8 @@ int RaycastPMesh(PMesh* mesh, const ValVec3* org, const ValVec3* dir, f32* t, Va
 // at 0x24. Class name unproven.
 class MeshShape : public CollShape {
 public:
-    MeshShape(const ValMatrix* frame, const char* name, CollVolume* owner);  // from the named mesh (0x40 bytes)
-    MeshShape(u32 data, u32 inPlace);  // from file data; the mesh is built in place at 0x40 when `inPlace`
+    MeshShape(const ValMatrix* id, const char* name, CollVolume* owner);  // from the named mesh (0x40 bytes)
+    MeshShape(u32 a, u32 b);  // from file data; the mesh is built in place at 0x40 when `inPlace`
     virtual ~MeshShape(void);
     virtual void Collide(u8* other);
     virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal);
@@ -389,7 +389,7 @@ public:
 class StaticCollObject : public SurfBody {
 public:
     StaticCollObject(bool swap, u8* vol);  // from file data; its volume is built in place at vol
-    StaticCollObject(u32 a, u32 b, CollShape* s, const ValMatrix* f, ValueNode* c);  // trackobj's solid objects
+    StaticCollObject(u32 a, u32 b, CollShape* s, const ValMatrix* f, ValueNode* node);  // trackobj's solid objects
     virtual ValueNode* Desc(void);
     virtual const char* DynoName(void);
     virtual RVec3* Position(void);
@@ -411,7 +411,7 @@ public:
 };
 
 extern "C" {
-void AddSpherePart(CollShape* grp, const RVec3& center, const RVec3& mat, f32 sphere_radius, f32 stiffness, f32 skin, f32 m, f32 im);  // adds a sphere to a group
+void AddSpherePart(CollShape* grp, const RVec3& center, const RVec3& , f32 sphere_radius, f32 stiffness, f32 skin, f32 , f32 );  // adds a sphere to a group
 void SetSphereGroupBox(CollShape* grp, CollShape* box);  // sets the group's box
 }
 

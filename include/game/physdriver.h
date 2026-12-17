@@ -8,7 +8,7 @@
 
 // A binding that knows its controller from the start.
 struct DButton : Binding {
-    DButton(s32 c = 0);
+    DButton(s32 channel = 0);
 };
 
 struct ValTable;

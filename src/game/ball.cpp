@@ -98,7 +98,7 @@ public:
 class Ball : public RigidBody, public IBallListener {
 public:
     Ball(void) {}
-    virtual void Init(BodyDesc* d);
+    virtual void Init(BodyDesc* desc);
     virtual ~Ball(void);
     virtual void Reset(void);
     void Rehome(void) {
