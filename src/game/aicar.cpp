@@ -2178,47 +2178,25 @@ void SteerAroundFollowedCar(AIDriver* driver, AITarget* target) {
 void SetAiPassTarget(AIDriver* driver, const NearCar* nearby_car, f32 distance, f32 predicted_distance);
 
 /* Helper name unproven: the other car has no AI driver or one that is not asleep. */
-static inline int IsAwake(int car) {
-    AIDriver* driver = gAiDrivers[car];
-    int awake = 1;
-    if (driver && driver->asleep) {
-        awake = 0;
-    }
-    return awake;
-}
+static inline bool IsAwake(int car) { return !gAiDrivers[car] || !gAiDrivers[car]->asleep; }
 
-static inline int AdmissionWindow(f32 x, f32 limit, int forward) {
-    int result = 0;
-    int within = 0;
-    if (x < limit && x > -5.0f * gAiCarLength) {
-        within = 1;
-    }
-    if (within && forward) {
-        result = 1;
-    }
-    return result;
-}
+// The predicted distance x lies in front of the limit and no more than five car lengths behind. Helper name unproven.
+static inline bool AdmissionWindow(f32 x, f32 limit) { return x < limit && x > -5.0f * gAiCarLength; }
 
 int ConsiderPassTarget(AIDriver* driver, const NearCar* nearby_car) {
     int r = 0;
     if (!(driver->flags & 4)) {
-        int b = 1;
-        s32 st = driver->mode;
         f32 hi = 1.2f * gAiCarWidth;
         f32 lim = gAiCarLength + 5.0f * gAiCarLength;
-        if (st != 0 && st != 3) {
-            b = 0;
-        }
-        f32 k = b ? 0.5f : 1.0f;
+        f32 k = driver->mode == 0 || driver->mode == 3 ? 0.5f : 1.0f;
         f32 lateralVelocity = nearby_car->vel.x;
         f32 z = AddScaledF(nearby_car->rel.x, lateralVelocity, k);
         driver->pass.prediction_time = k;
         f32 x = AddScaledF(nearby_car->rel.y, nearby_car->vel.y, k);
-        int ahead = nearby_car->rel.y > 0.5f * gAiCarLength;
-        int in_window = AdmissionWindow(x, lim, ahead);
+        bool ahead = nearby_car->rel.y > 0.5f * gAiCarLength;
+        bool in_window = AdmissionWindow(x, lim) && ahead;
         bool aligned = (f32)__fabs(z) < hi;
-        int awake = IsAwake(nearby_car->other);
-        if (awake && in_window && aligned) {
+        if (IsAwake(nearby_car->other) && in_window && aligned) {
             SetAiPassTarget(driver, nearby_car, nearby_car->rel.y, x);
             r = 1;
         }
