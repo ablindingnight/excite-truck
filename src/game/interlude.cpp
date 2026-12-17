@@ -230,7 +230,7 @@ struct Menu {
 
 extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-void PlaceCarOnGround(void* placement, void* pos, const f32* dir);
+void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir);
 void PlaceCarOnLine(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);
 }
 
@@ -526,12 +526,12 @@ void PlaceInterludeCar(CarPlace* placement, f32 line_offset, f32 yaw) {
     TurnEuler(&placement->place.rot, RVec3(0.0f, yaw, 0.0f));
 }
 
-void PlaceCarWithYaw(void* a, void* b, f32 ang) {
-    f32 dir[2];
-    f32 c = cos(ang);
-    dir[0] = sin(ang);
-    dir[1] = c;
-    PlaceCarOnGround(a, b, dir);
+void PlaceCarWithYaw(CarPlace* placement, const V2* pos, f32 yaw) {
+    V2 dir;
+    f32 c = cos(yaw);
+    dir.x = sin(yaw);
+    dir.y = c;
+    PlaceCarOnGround(placement, pos, &dir);
 }
 
 f32 GetInterludeTime(void) {

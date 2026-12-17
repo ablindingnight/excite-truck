@@ -10,6 +10,7 @@
 
 #include <math.h>
 #include "game/common.h"
+#include "game/sfline.h"
 #include "game/vidsetup.h"
 #include "game/res.h"
 #include "game/uidraw.h"
@@ -34,34 +35,16 @@
 #include "game/math_types.h"
 #include "game/ease.h"
 #include "game/vecmul.h"
-
-
-// Vec2: the SDK's (revolution/MTX/mtxtypes.h, same x/y layout).
-
-
-#include "game/uivertex.h"
-
-// Saves the viewport and sets a new one; the destructor restores it (mrender.cpp).
 #include "game/viewport.h"
 #include "game/gx.h"
 #include "game/uivertex.h"
-
-// Saves the projection and sets a new one; the destructor restores it (mrender.cpp).
-
-// Ideal-line walker (idealline.cpp).
-struct IdealLineRes;
-extern "C" {
-void GetStartLine(Vec2* pos, Vec2* dir);
-
-}
-
 
 // Start/finish marker shared by all maps.
 
 class SFMarker {
 public:
     SFMarker(void) {
-        Vec2 dir;
+        V2 dir;
         f32 t;
         art = gArtGet("mapsf.art");
         GetStartLine(&pos, &dir);
@@ -76,7 +59,7 @@ public:
 
     gArtSet* art;     // offset 0x0
     s32 lap;     // offset 0x4
-    Vec2 pos;    // offset 0x8
+    V2 pos;    // offset 0x8
     f32 camera_angle_offset;   // offset 0x10
     f32 angle;   // offset 0x14
 };
@@ -112,7 +95,7 @@ public:
         art = 0;
         part = -1;
     }
-    int Set(const Vec2* position, gArtSet* marker_art, int picture) {
+    int Set(const V2* position, gArtSet* marker_art, int picture) {
         if (!active) {
             art = marker_art;
             part = picture;
@@ -126,7 +109,7 @@ public:
 
     gArtSet* art;     // offset 0x0
     int part;    // offset 0x4
-    Vec2 pos;    // offset 0x8
+    V2 pos;    // offset 0x8
     u8 active;   // offset 0x10
 };
 
@@ -149,7 +132,7 @@ public:
     s32 backTex;          // offset 0x14
     s32 frontTex;         // offset 0x18
     f32 texSize;          // offset 0x1C
-    Vec2 origin;          // offset 0x20
+    V2 origin;          // offset 0x20
     f32 width;            // offset 0x28
     f32 minSpeed;         // offset 0x2C
     f32 maxSpeed;         // offset 0x30
@@ -319,7 +302,7 @@ static inline void PrepareTruckIcons(TruckDraw* draw, int me, int view) {
 
 // Name unproven: render the actual placed-marker operation.
 static inline void DrawPlacedMarker(const MapMarker& marker, ValMatrix* basis, f32 x, f32 y, f32 w, f32 h, f32 radius) {
-    Vec2 c;
+    V2 c;
     c.x = x + w / 2.0f;
     c.y = y - h / 2.0f;
     if (marker.active) {
@@ -352,10 +335,10 @@ static inline void DrawPlacedMarker(const MapMarker& marker, ValMatrix* basis, f
 }
 
 // Name unproven: project and draw the actual final start/finish marker.
-static inline void DrawFinalMarker(SFMarker* marker, ValMatrix* basis, const Vec2& tp, f32 centerX, f32 centerY, f32 w,
+static inline void DrawFinalMarker(SFMarker* marker, ValMatrix* basis, const V2& tp, f32 centerX, f32 centerY, f32 w,
                                    f32 radius, f32& mx) {
-    Vec2 delta;
-    Vec2 c;
+    V2 delta;
+    V2 c;
     Vec3 rel;
     c.x = centerX;
     c.y = centerY;
@@ -399,8 +382,8 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     UIVertex verts[41] __attribute__((aligned(16)));
     u16 idx[180];
     ValMatrix basis;
-    Vec2 dir;
-    Vec2 tpos;
+    V2 dir;
+    V2 tpos;
     SFMarker* sf;
     TruckDraw* draw;
     int view;
@@ -536,7 +519,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         f32 fade = Ease(1.0f - PSVECDotProduct(&rel, &rel) / ((w / 2.0f) * (w / 2.0f)));
         map->Trucks()->DrawIcon(truck, rel.x + (x + w / 2.0f), rel.y + (y - h / 2.0f), fade);
     }
-    Vec2 tp;  // Actual final truck-position workspace; writes remain at their original points.
+    V2 tp;  // Actual final truck-position workspace; writes remain at their original points.
     for (int j = 0; j < sizeof(gTrackMapMarkers) / sizeof(gTrackMapMarkers[0]); j++) {
         DrawPlacedMarker(gTrackMapMarkers[j], &basis, x, y, w, h, radius);
     }
@@ -559,7 +542,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     }
 }
 
-int AddTrackMapIcon(const Vec2* pos, gArtSet* art, int part) {
+int AddTrackMapIcon(const V2* pos, gArtSet* art, int part) {
     int i;
     for (i = 0; i < 16; i++) {
         if (gTrackMapMarkers[i].Set(pos, art, part)) {
@@ -574,7 +557,7 @@ void ResetTrackMapMarker(int index) { gTrackMapMarkers[index].Reset(); }
 
 // Point and heading on the path, t of the way from node n to the next (name unproven).
 // Squared length (name unproven).
-static inline void NodeAt(const IdealPoint* segment, f32 t, Vec2* position, Vec2* direction) {
+static inline void NodeAt(const IdealPoint* segment, f32 t, V2* position, V2* direction) {
     position->x = Lerp(segment->pos.x, segment->next->pos.x, t);
     position->y = Lerp(segment->pos.y, segment->next->pos.y, t);
     direction->x = Lerp(segment->dir.x, segment->next->dir.x, t);
@@ -583,9 +566,9 @@ static inline void NodeAt(const IdealPoint* segment, f32 t, Vec2* position, Vec2
 
 void DrawIdealLineStrip(int index, f32 width) {
     LineFollower it;
-    Vec2 p;
-    Vec2 d;
-    Vec2 v;
+    V2 p;
+    V2 d;
+    V2 v;
     IdealLineRes* path;
     f32 len;
     f32 n;

@@ -129,10 +129,6 @@ Task* gCurrentTutorialTask;  // current task
 s32 gTutorialChallengeIndex;    // current challenge index
 FixedSimpleArray<Task*, 16> gTutorialChallenges;
 
-typedef V2 TVec2; // Shared actual ParseBoundPoints point storage.
-
-typedef Bound TPath; // Shared actual producer: n at0, cap at4, points at8.
-
 extern "C" {
 void DrawTutorialPopup(const char* title, const char* msg);
 int GetTutorialLevelInEvent(void);
@@ -146,7 +142,7 @@ void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir);
 
 extern "C" {
 
-void SetLapBannerLine(const void* a, const void* b);
+void SetLapBannerLine(const V2* pos, const V2* dir);
 
 }  // extern "C"
 extern "C" {
@@ -163,7 +159,7 @@ struct HelpPage {
 // A token to collect: a point (coin) or a line to cross.
 struct TutorialToken {
     TutorialToken(void) {}
-    void SetLine(TPath* p, const TVec2* points);
+    void SetLine(Bound* p, const V2* points);
     // Puts the token on the ground and arms it (name unproven).
     void Place(void) {
         SnapToGround(&pos);
@@ -181,9 +177,9 @@ struct TutorialToken {
     }
     ValVec3 pos;      // offset 0x0
     RVec3 ends[2];  // offset 0xC
-    TVec2 mid;      // offset 0x24
-    TVec2 dir;      // offset 0x2C
-    TPath* path;    // offset 0x34
+    V2 mid;      // offset 0x24
+    V2 dir;      // offset 0x2C
+    Bound* path;    // offset 0x34
     f32 bob;        // offset 0x38
     u8 active;      // offset 0x3C
     u8 crossed[kRaceCarSlots];  // offset 0x3D
@@ -1082,14 +1078,14 @@ inline void Challenge::Update(void) {
 }
 
 // Name unproven: wrapped boundary index (index modulo the point count).
-static inline int InitWrappedBoundaryIndex(const TPath* boundary, int index) {
+static inline int InitWrappedBoundaryIndex(const Bound* boundary, int index) {
     return index % boundary->n;
 }
 
 // Name unproven: squared length of the boundary edge ending at point index (wrapped).
-static inline f32 InitBoundaryEdgeSquaredLength(const TVec2* pts, const TPath* boundary, int index) {
-    const TVec2* c = &pts[InitWrappedBoundaryIndex(boundary, index)];
-    const TVec2* b = &pts[InitWrappedBoundaryIndex(boundary, index - 1)];
+static inline f32 InitBoundaryEdgeSquaredLength(const V2* pts, const Bound* boundary, int index) {
+    const V2* c = &pts[InitWrappedBoundaryIndex(boundary, index)];
+    const V2* b = &pts[InitWrappedBoundaryIndex(boundary, index - 1)];
     V2 d;
     d.y = b->y - c->y;
     d.x = b->x - c->x;
@@ -1098,7 +1094,7 @@ static inline f32 InitBoundaryEdgeSquaredLength(const TVec2* pts, const TPath* b
 
 }  // namespace
 
-inline void TutorialToken::SetLine(TPath* p, const TVec2* points) {
+inline void TutorialToken::SetLine(Bound* p, const V2* points) {
     path = p;
     int best = -1;
     f32 max = -999.0f;
@@ -1109,21 +1105,21 @@ inline void TutorialToken::SetLine(TPath* p, const TVec2* points) {
             best = k;
         }
     }
-    TVec2* pa = &p->pts[InitWrappedBoundaryIndex(p, best - 1)];
+    V2* pa = &p->pts[InitWrappedBoundaryIndex(p, best - 1)];
     FromGround(&ends[0], pa);
-    TVec2* pb = &path->pts[best % path->n];
+    V2* pb = &path->pts[best % path->n];
     FromGround(&ends[1], pb);
-    TVec2 a;
+    V2 a;
     a.x = ends[0].x;
     a.y = ends[0].z;
-    TVec2 b;
+    V2 b;
     b.x = ends[1].x;
     b.y = ends[1].z;
     mid.x = a.x + b.x;
     mid.y = a.y + b.y;
     mid.x *= 0.5f;
     mid.y *= 0.5f;
-    TVec2* c = &path->pts[(best + 1) % path->n];
+    V2* c = &path->pts[(best + 1) % path->n];
     V2 d1;
     d1.x = c->x - b.x;
     d1.y = c->y - b.y;
@@ -1189,8 +1185,8 @@ inline void Challenge::Init(void) {
         tokens.count = 0;
         if (n && HasChild(n, "end")) {
             TutorialToken* t = &tokens.data[tokens.count++];
-            TPath* p = ParseBoundPoints(n->FindChild("end"));
-            const TVec2* points = p->pts;
+            Bound* p = ParseBoundPoints(n->FindChild("end"));
+            const V2* points = p->pts;
             t->SetLine(p, points);
             needed++;
         }
@@ -1365,8 +1361,8 @@ inline int ChalList::Key(int k) {
 }
 
 inline void ChalList::Start(void) {
-    TVec2 b;
-    TVec2 a;
+    V2 b;
+    V2 a;
     SetChalListOpenRequest(1);
     {
         int n = GetTutorialLevelInEvent();
@@ -1538,9 +1534,9 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
         SafeSprintf(buf, sizeof(buf), "place_%d", idx);
         place = node->FindChild(buf);
         if (place) {
-            TVec2 pts[3];
-            TVec2 pos;
-            TVec2 dir;
+            V2 pts[3];
+            V2 pos;
+            V2 dir;
             int k;
             int best;
             f32 spd;
@@ -1548,7 +1544,7 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
             pos.y = 0.0f;
             dir.x = 0.0f;
             dir.y = 0.0f;
-            TVec2* w = pts;
+            V2* w = pts;
             for (k = 0; k < 3; w++, k++) {
                 ReadBound(place, k, w);
             }
