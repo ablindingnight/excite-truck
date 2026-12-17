@@ -7,9 +7,7 @@
 
 struct CamRec;
 
-#ifdef __cplusplus
 extern "C" {
-#endif
 void CalculateCameraPoseFromCar(CamRec* c);
 void UpdateCameraFrame(CamRec* cr);
 void UpdateCarMountedCamera(CamRec* p);
@@ -29,8 +27,6 @@ void CalculateCameraPoseFromCarFrame(CamRec* cr);
 void RestoreSavedCameraPose(CamRec* cr);
 void UpdateNamedCameraView(CamRec* p);
 void UpdateChaseCameraFromPreviousMode(CamRec* p);
-#ifdef __cplusplus
 }
-#endif
 
 #endif

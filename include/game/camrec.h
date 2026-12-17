@@ -9,10 +9,6 @@ class CarBody;
 
 typedef ValVec3 CamVec3;
 
-// The free camera (cammgr.cpp): its pose and field of view, also the pose saved while tracking.
-extern ValMatrix gFreeCamPose;
-extern f32 gCameraFov;
-
 // Mount camera timing (plain data; copied word by word).
 struct CamMountTime {
     u32 w[4];   // offset 0x0
@@ -113,13 +109,17 @@ struct CamRec {
 
 extern "C" {
 CamShake* InitCamShake(CamShake* p);
-FunkyFov* InitFunkyFov(FunkyFov* p);
 void UpdateCamShake(CamShake* s, s32 now, int paused);
 void ApplyCamShake(CamShake* s, f32* out, const f32* from, const f32* dir);
+FunkyFov* InitFunkyFov(FunkyFov* p);
 void UpdateFunkyFov(FunkyFov* f, s32 now, int paused, int fresh, f32 fov);
 void CalculateEasedPosition(FunkyFov* f, f32* out, const f32* from, const f32* dir, const f32* to);
 void UpdateCameraPose(CamRec* cr, const f32* rotation, f32 t);
 }
+
+// The free camera (cammgr.cpp): its pose and field of view, also the pose saved while tracking.
+extern ValMatrix gFreeCamPose;
+extern f32 gCameraFov;
 
 // PROVISIONAL: original shared constructor definition ownership.
 // Inline emission puts the retained constructor after the generated unit initializer.

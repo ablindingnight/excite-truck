@@ -6,57 +6,38 @@
 
 typedef int (*CamGate)(s32 x, s32 y);
 
-extern u8 gTvCamInCar;
-
-struct CamRec;
-
-#ifdef __cplusplus
 class CarBody;
-extern "C" {
-void SetCameraShake(CarBody* car, f32 strength);
-#endif
 
-CamGate SetFlyCamGate(CamGate value);
+extern "C" {
 s32 GetBlimpCamMode(void);
 void SetBlimpCamFlags(u32 hi);
 u32 GetBlimpCamFlags(void);
-u32 GetCameraTarget(int i);
+CamGate SetFlyCamGate(CamGate value);
+void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov);
+void InitializeCameraManager(int nViews);
+void ResetCameraManager(void);
+void CleanupCameraManager(void);
+ValMatrix* GetCameraPose(int i);
+CamRec* GetCameraRec(int i);
+void SetCameraShake(CarBody* car, f32 strength);
 void SetCameraNextMode(s32 mode, int view_index, u8 cycle_request);
 void SetCameraNextTarget(s32 target, int view_index);
-
-CamRec* GetCameraRec(int i);
-s32 GetCameraMode(int i);
-void ResetCameraManager(void);
+s32 TakePendingCameraOffset(int i);
+void QueuePrevCameraTarget(int i);
+void QueueNextCameraTarget(int i);
 int GetCamPlayerCount(void);
 void SetSavedCameraPose(const ValMatrix* pose, int view_index, f32 fov);
-ValMatrix* GetCameraPose(int i);
-void GetCameraPoseAndFov(int view_index, ValMatrix* out, f32* fov);
-void GetCamPose(int idx, int type, ValMatrix* pose, f32* fov);
-f32 GetCamZoomTimer(int i);
-
-void CleanupCameraManager(void);
-void InitializeCameraManager(int nViews);
+u32 GetCameraTarget(int i);
+s32 GetCameraMode(int i);
 int IsCrashCameraActive(void);
-void QueueNextCameraTarget(int i);
-void QueuePrevCameraTarget(int i);
-void SetCameraFarPlane(f32 farPlane);
 void StartCameraTransition(CarBody* car);
-s32 TakePendingCameraOffset(int i);
+void GetCamPose(int idx, int type, ValMatrix* pose, f32* fov);
+void GetCameraPoseAndFov(int view_index, ValMatrix* out, f32* fov);
 void UpdateCamMode(CamRec* c, u8* own, int idx);
-
-#ifdef __cplusplus
+f32 GetCamZoomTimer(int i);
+void SetCameraFarPlane(f32 farPlane);
 }
-#endif
 
-
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov);
-#ifdef __cplusplus
-}
-#endif
+extern u8 gTvCamInCar;
 
 #endif
