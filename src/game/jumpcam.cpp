@@ -139,12 +139,11 @@ void HandleJumpCameraActivation(int player) {
                 gJumpCamStates[player].blend = 0.85f;
             }
         } else {
-            V2 p;
+            V2C p;
             int found;
             int i;
             found = 0;
-            p.x = c->mtx.pos.x;
-            p.y = c->mtx.pos.z;
+            p.SetXZ(c->mtx.pos);
             for (i = 0; i < gJumpCamPointCount && !found; i++) {
                 JumpPt* j = &gJumpCamPoints[i];
                 V2C d(p.x - j->x, p.y - j->z);

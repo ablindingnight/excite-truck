@@ -181,6 +181,7 @@ struct TRot {
 
 
 #include "game/preload.h"
+#include "game/v2.h"
 
 class TreePreloader : public Preloader {
 public:
@@ -399,9 +400,8 @@ void AddTreeShadowsOfType(TreeType* t) {
         int n = t->set->list->count;
         for (int i = 0; i < n; i++) {
             tr = t->set->list->At(i);
-            V2 p;
-            p.x = tr->mtx.pos.x;
-            p.y = tr->mtx.pos.z;
+            V2C p;
+            p.SetXZ(tr->mtx.pos);
             f32 s = tr->mtx.rot.y.y;
             tr->hit = AddTreeShadow(t->shadow, &p, s);
         }

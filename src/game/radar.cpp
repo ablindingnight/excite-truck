@@ -116,8 +116,8 @@ void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
     bg = layout->FindArt("radar_rect");
     V2 origin = bg->pos;
     V2 corner;
-    V2 h;
-    V2 d;
+    V2C h;
+    V2C d;
     V2 screen;
     V2C size(bg->w, bg->h);
     corner.x = origin.x + size.x;
@@ -125,9 +125,8 @@ void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
     cam = GetViewCamera(GetCarPlayerIndex(GetRaceCarRec(self)));
     if (FAbs(cam->rot.z.x) <= __float_epsilon[0] && FAbs(cam->rot.z.z) <= __float_epsilon[0]) {
         return;
-    }
-    h.x = cam->rot.z.x;
-    h.y = cam->rot.z.z;
+    }    h.SetXZ(cam->rot.z);
+
     len = 1.0f / (f32)sqrt(h.x * h.x + h.y * h.y);
     h.x *= len;
     h.y *= len;
@@ -154,8 +153,7 @@ void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
                 continue;
             }
             MulVec(m, car->mtx.rot.z, &v);
-            d.x = v.x;
-            d.y = v.z;
+            d.SetXZ(v);
             d.y *= -1.0f;
             len = sqrt(d.x * d.x + d.y * d.y);
             if (0.01f > len) {

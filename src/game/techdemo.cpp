@@ -179,9 +179,7 @@ inline void TechDemoMaster::Start(void) {
             p = &zone->pt[0];
             for (k = 0; k < 2; k++) {
                 BoundPt* q = &zone->bound->pts[(start + k) % 3];
-                p->x = q->x;
-                p->y = 0.0f;
-                p->z = q->y;
+                FromGround(p, q);
                 SnapToGroundWithHint(h, p);
                 p++;
             }

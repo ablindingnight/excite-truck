@@ -209,19 +209,17 @@ f32 GetAITemperance(f32 t, f32 len) {
 }
 
 void TransformPoint2DToWorld(V2* out, const V2* in, const ValMatrix* frame) {
-    V2 org;
+    V2C org;
     V2 side;
-    V2 dir;
-    V2 r;
-    dir.x = frame->rot.z.x;
-    dir.y = frame->rot.z.z;
+    V2C dir;
+    V2 r;    dir.SetXZ(frame->rot.z);
+
     f32 len = (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
     len = MaxF(0.01f, len);
     f32 inv = 1.0f / len;
     dir.x *= inv;
     dir.y *= inv;
-    org.x = frame->pos.x;
-    org.y = frame->pos.z;
+    org.SetXZ(frame->pos);
     side.x = dir.y;
     side.y = -dir.x;
     f32 inputX = in->x;
@@ -237,19 +235,17 @@ void TransformPoint2DToWorld(V2* out, const V2* in, const ValMatrix* frame) {
 }
 
 void TransformPointToLocalXZ(V2* out, const V2* in, const ValMatrix* frame) {
-    V2 org;
+    V2C org;
     V2 side;
-    V2 dir;
-    V2 rel;
-    dir.x = frame->rot.z.x;
-    dir.y = frame->rot.z.z;
+    V2C dir;
+    V2 rel;    dir.SetXZ(frame->rot.z);
+
     f32 len = (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
     len = MaxF(0.01f, len);
     f32 inv = 1.0f / len;
     dir.x *= inv;
     dir.y *= inv;
-    org.x = frame->pos.x;
-    org.y = frame->pos.z;
+    org.SetXZ(frame->pos);
     side.x = dir.y;
     side.y = -dir.x;
     rel.x = in->x - org.x;
@@ -1326,9 +1322,8 @@ void UpdateAiLinePosition(AIDriver* driver, f32 at_time) {
         p.x = car->world.pos.x + car->mtx.rot.z.x * s;
         p.y = car->world.pos.y + car->mtx.rot.z.y * s;
         p.z = car->world.pos.z + car->mtx.rot.z.z * s;
-        V2 q;
-        q.x = p.x;
-        q.y = p.z;
+        V2C q;
+        q.SetXZ(p);
         driver->lines.prev.Update(&q);
     }
 }
@@ -1827,9 +1822,8 @@ void SteerAIAroundObstacles(AIDriver* driver, V2* target_pos) {
         s32 o = GetOrbitSuicide(driver->index);
         CarBody* car = driver->body;
         V2 hit;
-        V2 dir;
-        dir.x = car->world.rot.x.x;
-        dir.y = car->world.rot.x.z;
+        V2C dir;
+        dir.SetXZ(car->world.rot.x);
         f32 l = (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
         l = MaxF(0.01f, l);
         f32 inv = 1.0f / l;
@@ -2081,9 +2075,8 @@ void ConsiderFollowTarget(AIDriver* driver, s32 id, f32 prediction_time, f32 pre
     if (ok) {
         driver->tail.time = prediction_time;
         CarBody* car = GetRaceCarRec(id);
-        V2 v;
-        v.x = car->world.rot.z.x;
-        v.y = car->world.rot.z.z;
+        V2C v;
+        v.SetXZ(car->world.rot.z);
         IdealFollower* o = GetDeityCar(id)->Ideal();
         if (o) {
             driver->tail.valid = 1;

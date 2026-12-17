@@ -1143,9 +1143,7 @@ void UpdateInterludeAiOrders(void) {
                 tgt.x -= pos.x;
                 tgt.y -= pos.y;
                 ValVec3 to;
-                to.x = tgt.x;
-                to.y = 0.0f;
-                to.z = tgt.y;
+                FromGround(&to, &tgt);
                 f32 side = PSVECDotProduct(&to, &car->mtx.rot.x);
                 SetCarSteerInput(car, Clamp(0.1f * side + 0.9f * -car->avel.y, -1.0f, 1.0f));
                 if (order->kind == kIlHowFollow || order->kind == kIlHowLineFollow) {

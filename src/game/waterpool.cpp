@@ -31,6 +31,7 @@
 #include "game/vecmul.h"
 #include "game/round.h"
 #include "game/vec3_inl.h"
+#include "game/v2.h"
 
 struct PoolDesc {
     f32 scale;      // offset 0x0
@@ -530,12 +531,8 @@ WaterPool::WaterPool(const PoolDesc* pool_desc, const PoolGeom* geometry, const 
     ValVec3 c ;
     ValVec3 r ;
     ValVec3 u ;
-    r.x = geometry->right.x;
-    r.y = 0.0f;
-    r.z = geometry->right.y;
-    u.x = geometry->up.x;
-    u.y = 0.0f;
-    u.z = geometry->up.y;
+    FromGround(&r, &geometry->right);
+    FromGround(&u, &geometry->up);
     AddScaledVec3(&c, geometry->origin, r, 0.5f);
     AddScaledVec3(&c, c, u, 0.5f);
     AddBetaRacePuddle(&c, radius);
@@ -820,13 +817,9 @@ void SplashWheelInPool(WaterPool* pool, EfxCar* car, int wheel) {
 
 WaterShallow::WaterShallow(const PoolGeom* geometry, const char* texName) {
     ValVec3 r ;
-    r.x = geometry->right.x;
-    r.y = 0.0f;
-    r.z = geometry->right.y;
+    FromGround(&r, &geometry->right);
     ValVec3 u ;
-    u.x = geometry->up.x;
-    u.y = 0.0f;
-    u.z = geometry->up.y;
+    FromGround(&u, &geometry->up);
     corners[0].x = geometry->origin.x;
     corners[0].y = geometry->origin.y;
     corners[0].z = geometry->origin.z;

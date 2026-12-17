@@ -81,9 +81,8 @@ void KeepBodyOnRing(MassSet* body, f32 speed) {
     // even though this response consumes only X/Z (as in the retail body).
     RVec3 axisZ, axisY, axisX;
     ValVec3 n;
-    V2 d;
-    d.x = p.x;
-    d.y = p.z;
+    V2C d;
+    d.SetXZ(p);
     V2 e;
     f32 len;
     if (d.x * d.x + d.y * d.y < 1.0f) {

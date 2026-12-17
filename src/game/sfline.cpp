@@ -19,6 +19,7 @@ struct DrawListWrapper;
 #include "game/round.h"
 #include <math.h>
 #include "game/eventtype.h"
+#include "game/v2.h"
 
 // Ideal-line walker (idealline.cpp).
 struct V2;
@@ -59,9 +60,7 @@ void DrawSFLineSquare(s16* h, V2* o, const V2* a, const V2* b, f32 size, f32 alp
             V2 q;
             ValVec3 p;
             SFCorner(&q, o, a, b, size * ((i & 1) == 0), size * ((i & 2) == 0));
-            p.x = q.x;
-            p.y = 0.0f;
-            p.z = q.y;
+            FromGround(&p, &q);
             SnapToGroundWithHint(h, &p);
             f32 u = (i & 1) ? 1.0f : 0.0f;
             f32 v = (i & 2) ? 1.0f : 0.0f;

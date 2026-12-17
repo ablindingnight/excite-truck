@@ -53,11 +53,11 @@ extern "C" f32 GetBallPhysicsTime(void);
 RVec3 Home(int car);
 
 
-static inline void PlaceBall(const ILPos& pos, f32* xz, f32 off) {
+static inline void PlaceBall(const ILPos& pos, V2* xz, f32 off) {
     V2C dir;
     f32 inv;
-    xz[0] = Lerp(pos.seg->pos.x, pos.seg->next->pos.x, pos.t);
-    xz[1] = Lerp(pos.seg->pos.y, pos.seg->next->pos.y, pos.t);
+    xz->x = Lerp(pos.seg->pos.x, pos.seg->next->pos.x, pos.t);
+    xz->y = Lerp(pos.seg->pos.y, pos.seg->next->pos.y, pos.t);
     dir.x = Lerp(pos.seg->dir.x, pos.seg->next->dir.x, pos.t);
     dir.y = Lerp(pos.seg->dir.y, pos.seg->next->dir.y, pos.t);
     inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
@@ -68,8 +68,8 @@ static inline void PlaceBall(const ILPos& pos, f32* xz, f32 off) {
         dir.x = dir.y;
         dir.y = -t;
     }
-    xz[0] += dir.x * off;
-    xz[1] += dir.y * off;
+    xz->x += dir.x * off;
+    xz->y += dir.y * off;
 }
 
 struct RPacket;
@@ -115,7 +115,7 @@ public:
         s16 h;
         V2C xz;
         f32 up;
-        PickDrop(&xz.x, &h);
+        PickDrop(&xz, &h);
         ValMatrix frame;
         SetRMtxIdentity(&frame);
         ((Spot*)&frame.pos)->From(xz);
@@ -177,15 +177,15 @@ public:
         }
     }
     f32 DropHeight(void) { return 60.0f; }
-    void PickDrop(f32* xz, s16* h) {
+    void PickDrop(V2* xz, s16* h) {
         if (GetPhysicsRaceOpts()->type & 0x10000) {
             RigidBody* car_body = (RigidBody*)GetRaceCarRec(car);
             RVec3 p;
             AddScaledVec3(&p, car_body->mtx.pos, car_body->vel, 2.0f);
             f32 spread = 10.0f;
             p += RVec3(GetRandomFloatInRange(4, -spread, spread), 0.0f, GetRandomFloatInRange(4, -spread, spread));
-            xz[0] = p.x;
-            xz[1] = p.z;
+            xz->x = p.x;
+            xz->y = p.z;
             ResetGroundHint(h);
         } else {
             IdealFollower* path = GetDeityCarByIndex(car)->Ideal();
@@ -200,9 +200,7 @@ public:
             f32 off = GetRandomFloatInRange(4, -w / 2.0f, w / 2.0f);
             PlaceBall(pp, xz, off);
             RVec3 p;
-            p.x = xz[0];
-            p.y = 0.0f;
-            p.z = xz[1];
+            FromGround(&p, xz);
             ResetGroundHint(h);
             if (!SnapToGroundWithHint(h, &p)) {
                 PlaceBall(pp, xz, 0.0f);
@@ -231,9 +229,7 @@ RVec3 Home(int car) {
     IdealFollower* t = GetUtilCenterline();
     IdealPoint* point = t->line->Points();
     RVec3 v;
-    v.x = point->pos.x;
-    v.y = 0.0f;
-    v.z = point->pos.y;
+    FromGround(&v, &point->pos);
     v.y = -1000.0f + (f32)(car * 2);
     return v;
 }

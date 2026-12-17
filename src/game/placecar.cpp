@@ -172,9 +172,7 @@ void BuildOrthonormalBasis(ValMatrix* m, const V3* up, const V2* direction) {
     u.y = up->y;
     u.z = up->z;
     V3 f;
-    f.x = direction->x;
-    f.y = 0.0f;
-    f.z = direction->y;
+    FromGround(&f, direction);
     V3 rt;
     PSVECCrossProduct(&u, &f, &rt);
     PSVECCrossProduct(&rt, &u, &f);
@@ -206,9 +204,7 @@ void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
     ValMatrix m;
     V3 up;
     V3 pts[3];
-    m.pos.x = pos->x;
-    m.pos.y = 0.0f;
-    m.pos.z = pos->y;
+    FromGround(&m.pos, pos);
     up.x = 0.0f;
     up.y = 1.0f;
     up.z = 0.0f;
@@ -276,12 +272,10 @@ void PlaceCarOnLine(CarPlace* placement, LineFollower* follower, f32 side, f32 d
 
 
 void PlaceCarAtTeleport(CarPlace* placement, const ObjTeleport* teleport) {
-    V2 pos;
-    V2 dir;
-    pos.x = teleport->mtx.pos.x;
-    pos.y = teleport->mtx.pos.z;
-    dir.x = teleport->mtx.rot.z.x;
-    dir.y = teleport->mtx.rot.z.z;
+    V2C pos;
+    V2C dir;    pos.SetXZ(teleport->mtx.pos);
+
+    dir.SetXZ(teleport->mtx.rot.z);
     f32 inv = 1.0f / MaxF(0.01f, (f32)sqrt(dir.x * dir.x + dir.y * dir.y));
     dir.x *= inv;
     dir.y *= inv;

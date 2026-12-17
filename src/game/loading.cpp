@@ -74,7 +74,7 @@ struct RaceGoals {
 class LocString;
 
 extern "C" {
-void GetStartLine(f32* center, f32* dir);
+void GetStartLine(V2* center, V2* dir);
 }  // extern "C"
 extern "C" {
 #ifdef __MWERKS__
@@ -275,12 +275,13 @@ void LoadingStop2(void) {
 }
 
 #include "game/ease.h"
+#include "game/v2.h"
 
 
 void GetTipsCamera(ValMatrix* out, f32* out_fov) {
     ValMatrix cam;
-    f32 center[2];
-    f32 dir[2];
+    V2 center;
+    V2 dir;
     f32 k;
     f32 fov;
     s32 t;
@@ -298,13 +299,9 @@ void GetTipsCamera(ValMatrix* out, f32* out_fov) {
     cam.pos.x = 0.0f;
     cam.pos.y = 0.0f;
     cam.pos.z = 0.0f;
-    GetStartLine(center, dir);
-    cam.pos.x = center[0];
-    cam.pos.y = 0.0f;
-    cam.pos.z = center[1];
-    cam.rot.z.x = dir[0];
-    cam.rot.z.y = 0.0f;
-    cam.rot.z.z = dir[1];
+    GetStartLine(&center, &dir);
+    FromGround(&cam.pos, &center);
+    FromGround(&cam.rot.z, &dir);
     PSVECCrossProduct(&cam.rot.y, &cam.rot.z, right);
     t = GetMilliseconds() - gLoadingStartTime;
     f32 phase = (t % 50000) / 50000.0f;

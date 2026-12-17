@@ -2484,9 +2484,9 @@ static inline void SatModel(const char* name, const char* tex) {
 
 
 inline Pickup::Pickup(ValueNode* node) {
-    f32 c[2];
-    f32 dir[2];
-    f32 fwd[2];
+    V2 c;
+    V2 dir;
+    V2 fwd;
     char buf[0x20];
     int k;
     IdealFollower* trk;
@@ -2526,8 +2526,8 @@ inline Pickup::Pickup(ValueNode* node) {
         gPickupQuestionModel = mrModelLoad("morph_qmark.mod", 0, 0);
         gPickupZDrawTexture = LoadTextureByName("zdraw.tex", 0);
     }
-    c[0] = 0.0f;
-    c[1] = 0.0f;
+    c.x = 0.0f;
+    c.y = 0.0f;
     for (k = 0;;) {
         sprintf(buf, "bound%d", k);
         if (!node->Has(buf)) {
@@ -2536,20 +2536,18 @@ inline Pickup::Pickup(ValueNode* node) {
         k++;
         {
             ValPoint p = node->GetPoint(buf);
-            c[0] += p.x;
-            c[1] += p.y;
+            c.x += p.x;
+            c.y += p.y;
         }
     }
-    c[0] *= 1.0f / k;
-    pos.x = c[0];
-    c[1] *= 1.0f / k;
-    pos.z = c[1];
+    c.x *= 1.0f / k;
+    pos.x = c.x;
+    c.y *= 1.0f / k;
+    pos.z = c.y;
     pos.y = 0.0f;
     SnapToGround(&pos);
     GetGroundHeightAt(pos.x, pos.z, &pos.y, 1);
-    mid.x = c[0];
-    mid.y = 0.0f;
-    mid.z = c[1];
+    FromGround(&mid, &c);
     ResetGroundHint(track);
     SnapToGroundWithHint(track, &mid);
     angle = 0.0f;
@@ -2601,22 +2599,18 @@ inline Pickup::Pickup(ValueNode* node) {
         {
             IdealPoint* s0 = ts.seg;
             f32 len;
-            dir[0] = s0->dir.x + ts.t * (s0->next->dir.x - s0->dir.x);
-            dir[1] = Lerp(s0->dir.y, s0->next->dir.y, ts.t);
-            len = sqrt(dir[0] * dir[0] + dir[1] * dir[1]);
-            dir[0] *= 1.0f / len;
-            dir[1] *= 1.0f / len;
-            fwd[0] = m.rot.z.x;
-            fwd[1] = m.rot.z.z;
+            dir.x = s0->dir.x + ts.t * (s0->next->dir.x - s0->dir.x);
+            dir.y = Lerp(s0->dir.y, s0->next->dir.y, ts.t);
+            len = sqrt(dir.x * dir.x + dir.y * dir.y);
+            dir.x *= 1.0f / len;
+            dir.y *= 1.0f / len;
+            fwd.x = m.rot.z.x;
+            fwd.y = m.rot.z.z;
         }
         ValVec3 b;
         ValVec3 a;
-        a.x = dir[0];
-        a.y = 0.0f;
-        a.z = dir[1];
-        b.x = fwd[0];
-        b.y = 0.0f;
-        b.z = fwd[1];
+        FromGround(&a, &dir);
+        FromGround(&b, &fwd);
         PSVECCrossProduct(&b, &a, &cr);
         bool ccw = cr.y > 0.0f;
         if (ccw) {
@@ -2624,20 +2618,20 @@ inline Pickup::Pickup(ValueNode* node) {
             f32 leftX;
             f32 rightX;
             f32 rightZ;
-            rightZ = fwd[1];
-            leftZ = dir[1];
-            rightX = fwd[0];
-            leftX = dir[0];
+            rightZ = fwd.y;
+            leftZ = dir.y;
+            rightX = fwd.x;
+            leftX = dir.x;
             angle = acos(leftX * rightX + leftZ * rightZ);
         } else {
             f32 leftZ;
             f32 leftX;
             f32 rightX;
             f32 rightZ;
-            rightZ = fwd[1];
-            leftZ = dir[1];
-            rightX = fwd[0];
-            leftX = dir[0];
+            rightZ = fwd.y;
+            leftZ = dir.y;
+            rightX = fwd.x;
+            leftX = dir.x;
             angle = -(f32)acos(leftX * rightX + leftZ * rightZ);
         }
         hx = 1.0f + 1.5f * (box[1] - box[0]) / 2.0f;

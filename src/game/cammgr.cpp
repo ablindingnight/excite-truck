@@ -770,9 +770,7 @@ void UpdateIdealLineCamera(CamRec* c) {
             V2 xz;
             f.il.Pos(&xz);
             ValVec3 v;
-            v.x = xz.x;
-            v.y = 0.0f;
-            v.z = xz.y;
+            FromGround(&v, &xz);
             ValVec3 n;
             hit = 0;
             GetGroundAt(gCamGroundHint, &v, &n, &hit);
@@ -887,9 +885,7 @@ void BuildFixedCameraFrame(ValMatrix* rec, const IdealPoint* seg, f32 t, f32 ang
     rec->rot.y.x = 0.0f;
     rec->rot.y.y = 1.0f;
     rec->rot.y.z = 0.0f;
-    rec->rot.z.x = d.x;
-    rec->rot.z.y = 0.0f;
-    rec->rot.z.z = d.y;
+    FromGround(&rec->rot.z, &d);
     PSVECCrossProduct(&rec->rot.y, &rec->rot.z, &rec->rot.x);
 }
 
@@ -1249,6 +1245,7 @@ int HandleCameraZoomEvent(const void* event_data) {
 // Folded degree/radian constants (the initialisers are dynamic in the original, so they load these).
 
 #include "game/dot.h"
+#include "game/v2.h"
 
 // .sdata2 constants the start-up code reads (0x80563CF4-0x80563D08).
 

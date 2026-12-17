@@ -1330,14 +1330,12 @@ static inline int TeleCheck(Arena& arena, PlayerData* player, u8* out) {
             RaceCarRec* race_car = GetRaceCarRec(player->index);
             ObjTeleport* t = s->Current();
             V2 d;
-            V2 a;
-            V2 b;
+            V2C a;
+            V2C b;
             f32 dz;
-            f32 dx;
-            a.x = t->mtx.pos.x;
-            a.y = t->mtx.pos.z;
-            b.x = race_car->mtx.pos.x;
-            b.y = race_car->mtx.pos.z;
+            f32 dx;            a.SetXZ(t->mtx.pos);
+
+            b.SetXZ(race_car->mtx.pos);
             dx = a.x - b.x;
             dz = a.y - b.y;
             d.x = dx;
@@ -1762,15 +1760,13 @@ inline void ObjSet::CheckTeleport(CollVolume* car) {
     if (next < teles->count) {
         data = teles->data;
         t = &data[next];
-        V2 a;
-        V2 b;
+        V2C a;
+        V2C b;
         V2 d;
         f32 dx;
-        f32 dz;
-        a.x = t->mtx.pos.x;
-        a.y = t->mtx.pos.z;
-        b.x = car->mtx.pos.x;
-        b.y = car->mtx.pos.z;
+        f32 dz;        a.SetXZ(t->mtx.pos);
+
+        b.SetXZ(car->mtx.pos);
         dx = a.x - b.x;
         dz = a.y - b.y;
         d.x = dx;

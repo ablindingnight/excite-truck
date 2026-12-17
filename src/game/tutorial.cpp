@@ -1054,9 +1054,8 @@ inline void Challenge::Collect(void) {
                     if (t->path) {
                         if (IsCarInBound(car, t->path)) {
                             if (!t->crossed[n]) {
-                                V2 v;
-                                v.x = car->vel.x;
-                                v.y = car->vel.z;
+                                V2C v;
+                                v.SetXZ(car->vel);
                                 if (v.x * v.x + v.y * v.y > 0.001f) {
                                     f32 inv = 1.0f / (f32)sqrt(v.x * v.x + v.y * v.y);
                                     v.x *= inv;
@@ -1151,13 +1150,9 @@ inline void TutorialToken::SetLine(TPath* p, const TVec2* points) {
         }
     }
     TVec2* pa = &p->pts[InitWrappedBoundaryIndex(p, best - 1)];
-    ends[0].x = pa->x;
-    ends[0].y = 0.0f;
-    ends[0].z = pa->y;
+    FromGround(&ends[0], pa);
     TVec2* pb = &path->pts[best % path->n];
-    ends[1].x = pb->x;
-    ends[1].y = 0.0f;
-    ends[1].z = pb->y;
+    FromGround(&ends[1], pb);
     TVec2 a;
     a.x = ends[0].x;
     a.y = ends[0].z;
@@ -1176,13 +1171,9 @@ inline void TutorialToken::SetLine(TPath* p, const TVec2* points) {
     d2.x = a.x - b.x;
     d2.y = a.y - b.y;
     ValVec3 e1;
-    e1.x = d1.x;
-    e1.y = 0.0f;
-    e1.z = d1.y;
+    FromGround(&e1, &d1);
     ValVec3 e2;
-    e2.x = d2.x;
-    e2.y = 0.0f;
-    e2.z = d2.y;
+    FromGround(&e2, &d2);
     PSVECNormalize(&e1, &e1);
     PSVECNormalize(&e2, &e2);
     ValVec3 n3;

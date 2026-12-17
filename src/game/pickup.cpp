@@ -158,9 +158,7 @@ inline void PickupObjMan::Add(int type, const V2& pos, f32 hover) {
     Pickup* pickup = &objs.data[objs.count++];
     pickup->type = 0;
     pickup->type = get_pickup_type_info(type);
-    pickup->pos.x = pos.x;
-    pickup->pos.y = 0.0f;
-    pickup->pos.z = pos.y;
+    FromGround(&pickup->pos, &pos);
     pickup->hover = hover;
     SnapToGroundWithHint(0, &pickup->pos);
     pickup->pos.y += pickup->type->yoff;
@@ -540,12 +538,11 @@ inline void Pickup::Draw(void) {
 
 void DrawPickups(void) {
     ValMatrix* cam = GetCameraMatrix();
-    V2 c;
+    V2C c;
     PickupGroup* g;
     int i;
     int j;
-    c.x = cam->pos.x;
-    c.y = cam->pos.z;
+    c.SetXZ(cam->pos);
     for (i = 0; i < gPickupObjManager->groups.count; i++) {
         g = &gPickupObjManager->groups.data[i];
         if (g->enabled) {
@@ -592,13 +589,12 @@ PickupCounts CollectPickups(int player) {
     if (gPhysicsFrame - 1 == gPickupTracks[player].frame) {
         int done = 0;
         f32 r = 0.0f;
-        V2 pos;
+        V2C pos;
         V2 lo;
         V2 hi;
         SphereGroup* car;
         int i;
-        pos.x = rec->mtx.pos.x;
-        pos.y = rec->mtx.pos.z;
+        pos.SetXZ(rec->mtx.pos);
         lo.x = 0.0f;
         lo.y = 0.0f;
         hi.x = 0.0f;

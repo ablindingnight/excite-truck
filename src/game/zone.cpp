@@ -832,19 +832,16 @@ int CheckGateCrossing(ZoneCar* zone_car, int car) {
     RaceCarRec* truck = GetRaceCarRec(car);
     ZoneVec3 mid;  // declared ahead of pos: retail's frame has it above
     ZoneVec3 pos;
-    V2 p;
+    V2C p;
     V2 q;
-    V2 a;
-    V2 b;
+    V2C a;
+    V2C b;
     V2 ab;
     AddScaledVec3(&pos, truck->world.pos, truck->mtx.rot.z, truck->front_extent_z);
-    p.x = pos.x;
-    p.y = pos.z;
-    TailPoint(q, p, truck);
-    a.x = gate->a.x;
-    a.y = gate->a.z;
-    b.x = gate->b.x;
-    b.y = gate->b.z;
+    p.SetXZ(pos);
+    TailPoint(q, p, truck);    a.SetXZ(gate->a);
+
+    b.SetXZ(gate->b);
     ab.x = a.x - b.x;
     ab.y = a.y - b.y;
     int nearA = DistanceSquared2D(a, p) < DistanceSquared2D(b, p);
@@ -1196,33 +1193,29 @@ void ProjectGateOntoLine(Gate* gate, Gate* prev, Gate* next) {
     u32 i;
     for (i = 0; i < 2; i++) {
         V2 pa;
-        V2 pb;
+        V2C pb;
         V2 d;
-        V2 r;
+        V2C r;
         V2 e;
         f32 len;
         f32 inv;
         f32 t;
         pa.x = a->x;
-        pa.y = a->z;
-        pb.x = b->x;
-        pb.y = b->z;
+        pa.y = a->z;        pb.SetXZ(*b);
+
         d.x = pb.x - pa.x;
         d.y = pb.y - pa.y;
         len = sqrt(d.x * d.x + d.y * d.y);
         inv = 1.0f / len;
         d.x *= inv;
         d.y *= inv;
-        r.x = p->x;
-        r.y = p->z;
+        r.SetXZ(*p);
         e.x = r.x - pa.x;
         e.y = r.y - pa.y;
         t = d.x * e.x + d.y * e.y;
         r.x = pa.x + d.x * t;
         r.y = pa.y + d.y * t;
-        p->x = r.x;
-        p->y = 0.0f;
-        p->z = r.y;
+        FromGround(p, &r);
         p++;
         a++;
         b++;
@@ -2319,15 +2312,14 @@ inline int ZoneMaster::HandleKey(int p, int key) {
     }
     if (key == 'r') {
         RaceCarRec* truck = GetRaceCarRec(0);
-        V2 tan;
+        V2C tan;
         f32 half;
         f32 len;
         DebugPrint(";;;ring loc @ %d", gPhysicsFrame);
         DebugPrint("table Zone");
         DebugPrint("\tring_y %.2f", truck->mtx.pos.y);
         DebugPrint("\tcenter %.2f,%.2f", truck->mtx.pos.x, truck->mtx.pos.z);
-        tan.x = truck->vel.x;
-        tan.y = truck->vel.z;
+        tan.SetXZ(truck->vel);
         half = PSVECDistance(&levels->levels->gates->a, &levels->levels->gates->b) * 0.5f;
         len = sqrt(Len2(tan.x, tan.y));
         f32 mag = (f32)__fabs(len);

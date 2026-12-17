@@ -810,9 +810,8 @@ inline int CrushMaster::GetOverlayFlags(int p) { return 8; }
 
 // Helper name unproven: a free spot near position, dropped onto the ground.
 static inline void SpotDst(ValVec3* dst, const ValVec3* position) {
-    V2 c;
-    c.x = position->x;
-    c.y = position->z;
+    V2C c;
+    c.SetXZ(*position);
     V2C clear_pos = FindClearCrushSpot(&c, 99, 15.0f, 5.0f);
     dst->x = clear_pos.x;
     dst->y = 0.0f;
@@ -838,10 +837,10 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
         CarPlace placement;
         ValVec3 dst;
         ValVec3 v;
-        V2 at;
+        V2C at;
         V2 to;
         V2 d;
-        V2 fwd;
+        V2C fwd;
         rec = GetRaceCarRec(car);
         RestoreCarDamage(rec);
         placement.surface_flags = -1;
@@ -851,9 +850,8 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
         placement.place = rec->mtx;
         placement.vel.x = 0.0f;
         placement.vel.y = 0.0f;
-        placement.vel.z = 0.0f;
-        at.x = rec->mtx.pos.x;
-        at.y = rec->mtx.pos.z;
+        placement.vel.z = 0.0f;        at.SetXZ(rec->mtx.pos);
+
         if (IsOverWater(*pos) || !IsCrushPositionClear(at)) {
             {
                 SpotDst(&dst, pos);
@@ -892,8 +890,7 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
                 ScaleVector(&placement.vel, placement.place.rot.z, Mph(20.0f));
             }
         } else if (rec->mtx.rot.y.y < 0.2f) {
-            fwd.x = rec->mtx.rot.z.x;
-            fwd.y = rec->mtx.rot.z.z;
+            fwd.SetXZ(rec->mtx.rot.z);
             NormV2(&fwd);
             PlaceCarOnGround(&placement, &at, &fwd);
         }
@@ -1164,16 +1161,15 @@ inline void CrushTarget::PickTarget(int car, f32 base, f32 max_angle, f32 min_an
     f32 dur = 10.0f;
     f32 speed = base;
     f32 dist = 220.0f;
-    V2 tgt;
+    V2C tgt;
     int tries = 19;
     do {
         RaceCarRec* rec = GetRaceCarRec(car);
         V2 pos;
-        V2 dir;
+        V2C dir;
         pos.x = rec->mtx.pos.x;
-        pos.y = rec->mtx.pos.z;
-        dir.x = rec->mtx.rot.z.x;
-        dir.y = rec->mtx.rot.z.z;
+        pos.y = rec->mtx.pos.z;        dir.SetXZ(rec->mtx.rot.z);
+
         {
             f32 len = sqrt(dir.x * dir.x + dir.y * dir.y);
             if (!(FAbs(len) <= __float_epsilon[0])) {
@@ -1183,8 +1179,7 @@ inline void CrushTarget::PickTarget(int car, f32 base, f32 max_angle, f32 min_an
             }
         }
         Rotate(&dir, GetRandomFloatInRange(3, DegToRad(min_angle), DegToRad(max_angle)));
-        tgt.x = rec->mtx.pos.x;
-        tgt.y = rec->mtx.pos.z;
+        tgt.SetXZ(rec->mtx.pos);
         tgt.x += dir.x;
         tgt.y += dir.y;
         if (IsCrushPathClear(&pos, &tgt)) {
@@ -1255,10 +1250,9 @@ static inline f32 RadSq(void) {
 }
 
 inline void CrushTarget::Retarget(int i) {
-    V2 here;
+    V2C here;
     RaceCarRec* rec = GetRaceCarRec(i);
-    here.x = rec->mtx.pos.x;
-    here.y = rec->mtx.pos.z;
+    here.SetXZ(rec->mtx.pos);
     if (IsCrushPositionClear(here)) {
         f32 now = gPhysicsTime;
         PickTarget(i, CalculateSpeedInterpolation(now), 20.0f, -20.0f);
@@ -1277,9 +1271,8 @@ inline void CrushSubTaskMgr::Update(void) {
         CrushTarget* t = &targets[i];
         if (master->IsCarActive(i)) {
             RaceCarRec* rec = GetRaceCarRec(i);
-            V2 pos;
-            pos.x = rec->mtx.pos.x;
-            pos.y = rec->mtx.pos.z;
+            V2C pos;
+            pos.SetXZ(rec->mtx.pos);
             V2C d(pos.x - t->x, pos.y - t->y);
             if (d.x * d.x + d.y * d.y < RadSq() || gPhysicsTime > t->until) {
                 t->Retarget(i);

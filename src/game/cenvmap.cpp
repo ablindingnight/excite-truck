@@ -175,9 +175,8 @@ void DrawEnvMapSky(const ValVec3* v, const ValMatrix* f, ValMatrix* out) {
     }
     if (BeginStripDraw(4)) {
         ValVec3* light_dir = GetLightDirection();
-        V2 h;
-        h.x = light_dir->x;
-        h.y = light_dir->z;
+        V2C h;
+        h.SetXZ(*light_dir);
         f32 len = sqrt(h.x * h.x + h.y * h.y);
         len = MaxF(0.01f, len);
         f32 s = 1.0f / len;

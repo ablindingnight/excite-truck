@@ -535,13 +535,11 @@ void ResetDeityLineFollowers(DeityCar* c, int reset, IdealPoint* start) {
     DCar* car = c->car;
     ValVec3 p;
     AddScaledVec3(&p, car->world.pos, car->mtx.rot.z, car->ahead);
-    V2 pos;
-    pos.x = p.x;
-    pos.y = p.z;
-    V2 dir;
+    V2C pos;
+    pos.SetXZ(p);
+    V2C dir;
     car = c->car;
-    dir.x = car->mtx.rot.z.x;
-    dir.y = car->mtx.rot.z.z;
+    dir.SetXZ(car->mtx.rot.z);
 #ifndef __MWERKS__
     // PORT: a follower that was never positioned has a null segment, which Start would read (a fault on the PC).
     if (!start && !c->follower->il.seg && c->follower->line) {
@@ -558,9 +556,8 @@ void AttachDeityCarToLines(DeityCar* c) {
     DCar* k = c->car;
     ValVec3 q;
     AddScaledVec3(&q, k->world.pos, k->mtx.rot.z, k->ahead);
-    V2 p;
-    p.x = q.x;
-    p.y = q.z;
+    V2C p;
+    p.SetXZ(q);
     c->line->Attach((CenterLine*)GetRacingLines()->LineFor(c->index), &p, 0);
 #ifndef __MWERKS__
     // PORT: Attach leaves the follower unpositioned when the line did not change; the first reset then reads a null
@@ -608,9 +605,8 @@ void DeityCar::Update(void) {
     DCar* k = car;
     ValVec3 q;
     AddScaledVec3(&q, k->world.pos, k->mtx.rot.z, k->ahead);
-    V2 p;
-    p.x = q.x;
-    p.y = q.z;
+    V2C p;
+    p.SetXZ(q);
     PathSet* ps = GetRacingLines();
     follower->Attach((CenterLine*)ps->CenterFor(index), &p, 0);
     line->Attach((CenterLine*)ps->LineFor(index), &p, 0);
@@ -1100,9 +1096,8 @@ void ResetLineFollowerPosition(int car_index) {
     DCar* car = c->Car();
     ValVec3 q;
     AddScaledVec3(&q, car->world.pos, car->mtx.rot.z, car->ahead);
-    V2 pos;
-    pos.x = q.x;
-    pos.y = q.z;
+    V2C pos;
+    pos.SetXZ(q);
     l->SetPosition(&pos, 0, best);
 }
 
