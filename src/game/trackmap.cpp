@@ -425,7 +425,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     f32 radius = LerpRange(map->minSpeed, map->maxSpeed, map->minWidth, map->maxWidth, GetCarInfo(view)->draw->speedXZ / 0.44444445f);
     ILPos path = convert_meters_to_ilpos(GetUtilCenterline(), dist);  // unused
     {
-        RaceCarRec* tr = GetRaceCarRec(view);
+        CarBody* tr = GetRaceCarRec(view);
         CamRec* cam = GetCameraRec(map->player);
         dir.x = cam->pose.rot.z.x;
         dir.y = cam->pose.rot.z.z;
@@ -537,7 +537,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     }
     map->Trucks()->DrawIcon(view, x + w / 2.0f, y - h / 2.0f, 1.0f);
     {
-        RaceCarRec* tr = GetRaceCarRec(GetViewCar(map->player));
+        CarBody* tr = GetRaceCarRec(GetViewCar(map->player));
         m = gStartFinishMarker;
         f32 centerY;
         f32 centerX = x + w / 2.0f;

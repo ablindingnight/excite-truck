@@ -10,7 +10,7 @@
 #include "game/common.h"
 #include "game/respawn.h"
 
-struct RaceCarRec;
+class CarBody;
 class IDriver;
 struct PlayerLook;
 struct RaceStandings;
@@ -83,12 +83,12 @@ public:
     virtual int DrawPostRace(void) { return 0; }
     virtual int DrawTimesPage(void) const { return 0; }
     virtual int HandleKey(int p, int key);
-    virtual void OnCarContact(RaceCarRec* a, RaceCarRec* b, const ValVec3* p, const ValVec3* hit) {}
-    virtual void OnCarFinish(RaceCarRec* rc, int i) {}
+    virtual void OnCarContact(CarBody* a, CarBody* b, const ValVec3* p, const ValVec3* hit) {}
+    virtual void OnCarFinish(CarBody* rc, int i) {}
     virtual void Collide(int a, int b);
-    virtual void OnCarHitVolume(RaceCarRec* rc, int type, void* other) {}
+    virtual void OnCarHitVolume(CarBody* rc, int type, void* other) {}
     virtual int GetStartPosition(Respawn* out, int idx, int c) { return 0; }
-    virtual void OnCarCrash(RaceCarRec* rc) {}
+    virtual void OnCarCrash(CarBody* rc) {}
     virtual void RespawnCarNearPlace(int car_index, int place);
     virtual void RespawnCar(int car);
     virtual int GetRespawn(int car, Respawn* r, int c) { return 0; }

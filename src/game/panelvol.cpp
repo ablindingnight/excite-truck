@@ -249,12 +249,12 @@ static inline void SetupPanel(PanelVol* panel, RigidBody* car, s32 part, const R
     PPinDesc links[2];
     for (i = 0; i < n; ids++, i++) {
         links[i].idx = *ids;
-        links[i].mtx = ((RaceCarRec*)car)->Mtx();
+        links[i].mtx = ((CarBody*)car)->Mtx();
         links[i].at = 0;
     }
     InitPSys(panel->strip, 4, verts, 6, edges, n, links);
     av = GetBodyAngVel(car);
-    const ValMatrix* cm = ((RaceCarRec*)car)->Mtx();
+    const ValMatrix* cm = ((CarBody*)car)->Mtx();
     SetPanelVelocity(panel->strip, car->Vel(), &cm->pos, av);
 }
 

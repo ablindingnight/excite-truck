@@ -271,7 +271,7 @@ inline void ScoreOverlay::Draw(int player, int score) {
 inline OverheatOverlay::~OverheatOverlay(void) {}
 
 inline void OverheatOverlay::Draw(int player, int unused) {
-    RaceCarRec* truck = GetRaceCarRec(player);
+    CarBody* truck = GetRaceCarRec(player);
     TextElem* text_elem;
     s32 alpha;
     TextElem warn;

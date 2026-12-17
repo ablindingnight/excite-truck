@@ -807,7 +807,7 @@ public:
     }
     void DrawBonusStar(ILayout* layout, int n);
     void Retire(void);
-    void Finish(const RaceCarRec* race_car);
+    void Finish(const CarBody* race_car);
 
     s32 id;              // offset 0x0
     s32 mode;            // offset 0x4
@@ -931,10 +931,10 @@ public:
     virtual void Reset(void);
     virtual void Update(void);
     virtual int GetOverlayFlags(int p);
-    virtual void OnCarHitVolume(RaceCarRec* race_car, int type, void* other);
-    virtual void OnCarCrash(RaceCarRec* race_car);
-    virtual void OnCarContact(RaceCarRec* race_car, RaceCarRec* other_race_car, const ValVec3* p, const ValVec3* hit);
-    virtual void OnCarFinish(RaceCarRec* race_car, int i);
+    virtual void OnCarHitVolume(CarBody* race_car, int type, void* other);
+    virtual void OnCarCrash(CarBody* race_car);
+    virtual void OnCarContact(CarBody* race_car, CarBody* other_race_car, const ValVec3* p, const ValVec3* hit);
+    virtual void OnCarFinish(CarBody* race_car, int i);
     virtual int HandleKey(int p, int key);
     virtual void DrawGround(void);
     Pickup* Star(int i) const { return stars.data[i]; }
@@ -970,7 +970,7 @@ public:
     virtual void Removed(Body* unused_body);
     virtual void Hit(Body* body, int car);
     virtual void Impulse(Body* unused_body, const RVec3* unused_point);
-    BetaCar* CarFor(RaceCarRec* race_car) { return &cars[race_car->index]; }
+    BetaCar* CarFor(CarBody* race_car) { return &cars[race_car->index]; }
     int AllDone(int n) const {
         int i;
         for (i = 0; i < n; i++) {
@@ -1464,7 +1464,7 @@ inline f32 CarHud::Advance(void) {
 }
 
 /* Helper name unproven: where the car is. */
-static inline const RVec3& CarPos(const RaceCarRec* race_car) { return race_car->mtx.pos; }
+static inline const RVec3& CarPos(const CarBody* race_car) { return race_car->mtx.pos; }
 
 void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles) {
     // PROVISIONAL actual enabled/result and captured-record workspace; original type/name/ownership unproven.
@@ -1473,7 +1473,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
     f32 add;
     int boosting;
     int over;
-    RaceCarRec* race_car;
+    CarBody* race_car;
     V3 lastPos;
     f32 cur = MaxF(shown, 0.0f);
     Coins* coins = &master->coins;
@@ -1779,7 +1779,7 @@ inline void DrawBonanza(Coins* coins, CoinCar* car) {
 #pragma inline_depth(2)
 
 void BetaCar::DrawHud(ILayout* layout, int view) const {
-    RaceCarRec* race_car = GetRaceCarRec(id);
+    CarBody* race_car = GetRaceCarRec(id);
     DState* info = race_car->src->State();
     IdealFollower* ideal = race_car->src->Ideal();
     int out = (info->flags >> 2) & 1;
@@ -2020,7 +2020,7 @@ void BetaCar::Retire(void) {
     RecordAwardRaceTime(id, 0, master->timer.limit - left);
 }
 
-void BetaCar::Finish(const RaceCarRec* race_car) {
+void BetaCar::Finish(const CarBody* race_car) {
     meterObj->Stop(race_car);
     score += hud->EndStunts(false);
     overtime = gPhysicsTime;
@@ -2662,7 +2662,7 @@ inline void BetaMaster::Reset(void) {
 extern "C" {
 }  // extern "C"
 extern "C" {
-void fn_80167840(RaceCarRec* rc);
+void fn_80167840(CarBody* rc);
 }
 
 extern f32 gSpinTriggerWobbleSpeed;  // spin trigger wobble speed
@@ -2863,7 +2863,7 @@ inline int BetaMaster::GetOverlayFlags(int p) {
     return f;
 }
 
-inline void BetaMaster::OnCarHitVolume(RaceCarRec* race_car, int type, void* other) {
+inline void BetaMaster::OnCarHitVolume(CarBody* race_car, int type, void* other) {
     if (type == 1003) {
         BetaCar* beta_car = CarFor(race_car);
         if (beta_car) {
@@ -2872,14 +2872,14 @@ inline void BetaMaster::OnCarHitVolume(RaceCarRec* race_car, int type, void* oth
     }
 }
 
-inline void BetaMaster::OnCarCrash(RaceCarRec* race_car) {
+inline void BetaMaster::OnCarCrash(CarBody* race_car) {
     BetaCar* beta_car = CarFor(race_car);
     if (beta_car) {
         beta_car->Wipe();
     }
 }
 
-inline void BetaMaster::OnCarContact(RaceCarRec* race_car, RaceCarRec* other_race_car, const ValVec3* p, const ValVec3* hit) {
+inline void BetaMaster::OnCarContact(CarBody* race_car, CarBody* other_race_car, const ValVec3* p, const ValVec3* hit) {
     f32 mag = PSVECMag(hit);
     int fa = 1;
     int fb = 1;
@@ -2903,7 +2903,7 @@ inline void BetaMaster::OnCarContact(RaceCarRec* race_car, RaceCarRec* other_rac
     }
 }
 
-inline void BetaMaster::OnCarFinish(RaceCarRec* race_car, int idx) {
+inline void BetaMaster::OnCarFinish(CarBody* race_car, int idx) {
     BetaCar* beta_car = CarFor(race_car);
     if (beta_car) {
         beta_car->Finish(race_car);
@@ -3363,13 +3363,12 @@ inline void BetaMaster::FillResults(RaceStandings* results) {
     }
 }
 
-extern RaceCarRec* gCarBodies[];  // race cars
 
 extern "C" {
 }
 
 inline int BetaMaster::IsDone(void) const {
-    RaceCarRec** race_car_slot = gCarBodies;
+    CarBody** race_car_slot = gCarBodies;
     int r;
     int any = 0;
     for (int i = 0; i < GetRacerCount(); i++) {
@@ -3730,7 +3729,7 @@ inline f32 Token::TakePoints(Body* collider) {
 /* Name unproven */
 inline int Token::TakeInv(Body* collider, int car) {
     if (collider == body && active) {
-        RaceCarRec* race_car = GetRaceCarRec(car);
+        CarBody* race_car = GetRaceCarRec(car);
         if (race_car) {
             Spawn ev;
             const RVec3* position = collider->Position();
@@ -3753,7 +3752,7 @@ inline int Token::TakeInv(Body* collider, int car) {
 
 inline void BetaMaster::Hit(Body* body, int car) {
     int i;
-    RaceCarRec* race_car = GetRaceCarRec(car);
+    CarBody* race_car = GetRaceCarRec(car);
     if (race_car && (f32)__fabs(race_car->damage) <= __float_epsilon[0] && IsCarActive(car) && !IsTutorialDone() && race_car->def.type == kCarPlayer) {
         for (i = 0; i < bumps.count; i++) {
             f32 pts = bumps.data[i]->TakePoints(body);

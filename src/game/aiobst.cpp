@@ -34,8 +34,8 @@ f32 PSVECDotProduct(const void* a, const void* b);
 void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));  // qsort
 }
 
-// The racer's frame accessor (carbody.h's RaceCarRec; retail keeps its weak copy here).
-inline ValMatrix* RaceCarRec::Mtx(void) { return &mtx; }
+// The racer's frame accessor (carbody.h's CarBody; retail keeps its weak copy here).
+inline ValMatrix* CarBody::Mtx(void) { return &mtx; }
 
 extern "C" {
 }

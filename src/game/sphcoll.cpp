@@ -345,7 +345,7 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
         return;
     }
     if (other_surface >= 1000 && pb && IsCarObj(pb)) {
-        GetGameMode()->OnCarHitVolume((RaceCarRec*)pb, other_surface, other_shape);
+        GetGameMode()->OnCarHitVolume((CarBody*)pb, other_surface, other_shape);
     }
     if (other_surface >= 1000 || shape_surface >= 1000) {
         shape->vf1C(RVec3(0.0f, 0.0f, 0.0f), *contact_point, other_surface, qb);

@@ -495,7 +495,7 @@ void InitCrashState(int car);
 
 
 void CrashCar(CarBody* car) {
-    GetGameMode()->OnCarCrash((RaceCarRec*)car);
+    GetGameMode()->OnCarCrash(car);
     TutorialEvent(0, car->index, 0);
     InitCrashState(car->index);
     f32 zero = 0.0f;

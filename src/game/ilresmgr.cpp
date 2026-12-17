@@ -254,7 +254,7 @@ public:
         }
     }
 
-    int InRegion(RaceCarRec* race_car) {
+    int InRegion(CarBody* race_car) {
         int i;
         for (i = 0; i < regions.count; i++) {
             f32 x = race_car->mtx.pos.x;

@@ -75,7 +75,7 @@ void DrawRadarBlip(ILayout* layout, V2* pos, V2* dir, int focus, f32 scale, f32 
     }
 }
 
-int GetCarPlayerIndex(RaceCarRec* car) {
+int GetCarPlayerIndex(CarBody* car) {
     if (car->def.type == kCarPlayer) {
         return car->def.flags & 3;
     }

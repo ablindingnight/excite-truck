@@ -312,13 +312,8 @@ public:
     f32 GetSpeed(void) const { return speed; }  // Names of the getters unproven
     f32 RollInput(void) const { return rollInput; }
     f32 SteerAmount(void) const { return steerAmount; }
-};
 
-// The car body as the race sees it (GetRaceCarRec(id) returns it): the same object, with the accessors other units
-// call on it. A shared view so every unit uses one declaration; the mangled names keep RaceCarRec (no symbol churn).
-// The accessors are inline, defined in the unit retail keeps their weak copy in (Mtx: aiobst,
-// Rings: ringchal; Speed/Air: stunts); F2690 has more users and stands below. Names unproven.
-struct RaceCarRec : CarBody {
+    // Accessors used by race modes. Retail keeps Mtx in aiobst, Rings in ringchal and Speed and Air in stunts.
     ValMatrix* Mtx(void);           // the car's frame (&mtx)
     f32 F2690(void);           // damage, at 0x2690 (non-const in retail)
     f32 Speed(void) const;     // speed
@@ -326,7 +321,7 @@ struct RaceCarRec : CarBody {
     s32 Rings(void);           // player index used by ring counters (ringchal)
 };
 
-inline f32 RaceCarRec::F2690(void) { return damage; }
+inline f32 CarBody::F2690(void) { return damage; }
 
 // Takes the car's tunables one by one (AddCarTuningEntries; garagetweak's Collector). Name unproven.
 class TweakVisitor {
@@ -369,9 +364,12 @@ u32 GetCarGearCount(CarBody* car);
 void SetDefaultCarModelMask(u32* flags);
 int CarBodyModeKey(int key);
 void CarBodyModeDraw(void);
-RaceCarRec* GetRaceCarRec(int i);
+void RegisterRaceCar(CarBody* race_car, int i);
+CarBody* GetRaceCarRec(int i);
 }
 
+// Construction order. GetRaceCarRec uses a separate table indexed by car number.
+extern CarBody* gCarBodies[kRaceCarSlots];
 extern s32 gCarBodyCount;
 
 #endif

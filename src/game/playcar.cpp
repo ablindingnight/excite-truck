@@ -541,7 +541,7 @@ void HybridDriver::v48(void) {
     DState* info = deity->State();
     f32 now = gPhysicsTime;
     Recorder* rec = this->rec;
-    f32 speed = ((RaceCarRec*)body)->Speed();
+    f32 speed = body->Speed();
     s32 frame = gPhysicsFrame;
     if (frame >= rec->cap) {
         frame = rec->cap - 1;

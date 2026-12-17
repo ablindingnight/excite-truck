@@ -143,7 +143,6 @@ void StartRingChalSet(int a, int b, int set);
 void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir);
 }
 
-extern CarBody* gCarBodies[kRaceCarSlots];  // race cars
 
 extern "C" {
 
@@ -1069,7 +1068,7 @@ inline void Challenge::Update(void) {
         if ((f32)__fabs(endTime) <= __float_epsilon[0]) {
             StartReturnToCarCam(0);
             for (int i = 0; i < GetRacerCount(); i++) {
-                GetGameMode()->OnCarFinish((RaceCarRec*)gCarBodies[i], i);
+                GetGameMode()->OnCarFinish(gCarBodies[i], i);
             }
         }
         endTime += 0.016683351f;

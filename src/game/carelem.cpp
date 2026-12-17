@@ -15,7 +15,6 @@ extern "C" {
 
 #include "game/drawable.h"
 
-extern CarBody* gCarBodies[kRaceCarSlots];
 
 #include "game/carelem.h"
 

@@ -285,7 +285,7 @@ struct PlayerData {
         stuck_time = 0.0f;
     }
     int Stuck(void);
-    struct RaceCarRec* Car(void);
+    struct CarBody* Car(void);
     s32 score;  // offset 0x0
     s32 index;  // offset 0x4
     u8 stuck;      // offset 0x8
@@ -337,7 +337,7 @@ public:
     virtual void RespawnCarNearPlace(int car, int b);
     virtual int GetRespawn(int car, struct Respawn* r, int c);
     virtual int CheckCarStuck(int car, u8* out);
-    void PadStuck(int car, RaceCarRec* race_car);
+    void PadStuck(int car, CarBody* race_car);
     void DrawRings(void) const;
     FixedSimpleArray<PlayerData*, 8> players;  // offset 0x4
     Arena arena;              // offset 0x30
@@ -819,7 +819,7 @@ inline void Arena::Step(PlayerData* player) {
     char name[0x1E];
     SetName(name, 0x1E);
     if (!player->Stuck() && !done) {
-        RaceCarRec* car = player->Car();
+        CarBody* car = player->Car();
         int hit;
         int left;
         stats->At(curSet)->score = timer.Get();
@@ -1327,7 +1327,7 @@ static inline int TeleCheck(Arena& arena, PlayerData* player, u8* out) {
     if (arena.curSet < arena.nFiles) {
         s = CurrentSet(&arena);
         if (s->teles && s->teles->count > 0 && s->teles->data[s->teleport_index].triggered) {
-            RaceCarRec* race_car = GetRaceCarRec(player->index);
+            CarBody* race_car = GetRaceCarRec(player->index);
             ObjTeleport* t = s->Current();
             V2 d;
             V2C a;
@@ -1372,7 +1372,7 @@ static inline int TeleCheck(Arena& arena, PlayerData* player, u8* out) {
 
 // A parked player car: holding pad button 0x10 starts the player's stuck timer, letting go clears it.
 /* Helper name unproven */
-inline void RingChalMaster::PadStuck(int car, RaceCarRec* race_car) {
+inline void RingChalMaster::PadStuck(int car, CarBody* race_car) {
     SpringCar* s = (SpringCar*)race_car;
     if ((s->ctl->Flags() & 0x10) && !players.data[car]->Stuck()) {
         players.data[car]->SetStuck();
@@ -1781,11 +1781,11 @@ inline void ObjSet::CheckTeleport(CollVolume* car) {
     }
 }
 
-inline s32 RaceCarRec::Rings(void) { return index; }  // player index used by ring counters
+inline s32 CarBody::Rings(void) { return index; }  // player index used by ring counters
 
 inline f32 ArenaTimer::Get(void) { return t; }
 
-inline RaceCarRec* PlayerData::Car(void) { return GetRaceCarRec(index); }
+inline CarBody* PlayerData::Car(void) { return GetRaceCarRec(index); }
 
 inline int PlayerData::Stuck(void) { return stuck; }
 

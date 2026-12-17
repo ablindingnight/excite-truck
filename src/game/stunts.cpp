@@ -36,13 +36,12 @@
 #include "game/aicar.h"
 #include "game/uidraw.h"
 
-inline f32 RaceCarRec::Speed(void) const { return speed; }
+inline f32 CarBody::Speed(void) const { return speed; }
 
-inline s32 RaceCarRec::Air(void) const { return airborne; }
+inline s32 CarBody::Air(void) const { return airborne; }
 
 #define ARRAY_COUNT(a) (sizeof(a) / sizeof((a)[0]))
 
-extern CarBody* gCarBodies[kRaceCarSlots];
 
 // The HUD's stunt pop-up and a results line (StuntDisplay), and what hands them out (StuntFactory: the HUD,
 // the results list).
@@ -310,7 +309,7 @@ public:
             }
         }
     }
-    virtual void Start(const RaceCarRec* rc) {}
+    virtual void Start(const CarBody* rc) {}
     virtual int InAir(void) const { return 0; }  // 0x90
     virtual s32 Total(void) const { return 0; }
 
@@ -327,13 +326,13 @@ struct Blip {
     s32 x8;  // offset 0x8
 };
 
-inline void Unused(const RaceCarRec** p) {}
+inline void Unused(const CarBody** p) {}
 
 // A stunt that lasts: air time, drift time. Scored when it ends, by its duration.
 namespace {
 class TimedTracker : public Tracker {
 public:
-    void StopTimed(const RaceCarRec* race_car, int achievement);
+    void StopTimed(const CarBody* race_car, int achievement);
     TimedTracker(StuntFactory* h, int c, f32 min, s32 fx) : Tracker(h, c) {
         effect = fx;
         minT = min;
@@ -351,7 +350,7 @@ public:
         f264 = 0.0f;
         Hide();
     }
-    virtual void Stop(const RaceCarRec* rc) {
+    virtual void Stop(const CarBody* rc) {
         if (dur > 0.0f) {
             Finish(rc);
         }
@@ -364,7 +363,7 @@ public:
         unreported_distance = 0.0f;
     }
 }
-    f32 Finish(const RaceCarRec* rc) {
+    f32 Finish(const CarBody* rc) {
     f32 pts = 0.0f;
     if (dur > minT && Rank() > 0) {
         pts = Points(Rank()) * mult;
@@ -387,12 +386,12 @@ public:
         since = 0.016683351f;
     }
     virtual s32 Value(void) const { return dur; }
-    virtual int Airborne(const RaceCarRec* rc) = 0;  // 0x94
+    virtual int Airborne(const CarBody* rc) = 0;  // 0x94
     virtual void Ended(f32 d) {}               // 0x98
 
-    virtual f32 Rate(const RaceCarRec* race_car) {
+    virtual f32 Rate(const CarBody* race_car) {
         f32 r = 0.0f;
-        if (NearZero(((RaceCarRec*)race_car)->F2690()) && Airborne(race_car)) {
+        if (NearZero(((CarBody*)race_car)->F2690()) && Airborne(race_car)) {
             if (dur > minT) {
                 Show();
             }
@@ -422,7 +421,7 @@ public:
         }
         return r;
     }
-    virtual void Crash(const RaceCarRec* rc) { Finish(rc); }
+    virtual void Crash(const CarBody* rc) { Finish(rc); }
 
     f32 minT;    // offset 0x24C
     f32 mult;    // offset 0x250
@@ -456,7 +455,7 @@ public:
         }
         return p;
     }
-    virtual int Airborne(const RaceCarRec* race_car) { return race_car->airborne == 0; }
+    virtual int Airborne(const CarBody* race_car) { return race_car->airborne == 0; }
     virtual s32 Type(void) const { return kStuntAir; }
     virtual void Ended(f32 d) {
         last = d;
@@ -469,9 +468,9 @@ public:
         ended = 0;
         TimedTracker::Init();
     }
-    virtual f32 Rate(const RaceCarRec* race_car);
-    virtual void Stop(const RaceCarRec* race_car);
-    virtual void Award(f32 v, RaceCarRec* rc, int kind) {
+    virtual f32 Rate(const CarBody* race_car);
+    virtual void Stop(const CarBody* race_car);
+    virtual void Award(f32 v, CarBody* rc, int kind) {
         if (kind == 1) {
             landing_bonus = 1;
         } else if (kind == 0) {
@@ -508,7 +507,7 @@ void Unused2(f32** p);
 // class in member declaration order, and that order is also the order their constants enter .sdata2. The members
 // of each class are declared in retail's text order (new virtuals keep their vtable slots); AirTracker, ThrowTracker
 // and CarHitTracker have no destructor of their own (retail emits theirs first, as implicit ones).
-inline f32 AirTracker::Rate(const RaceCarRec* race_car) {
+inline f32 AirTracker::Rate(const CarBody* race_car) {
     ended = 0;
     f32 r = TimedTracker::Rate(race_car);
     pending = ended && landed_in_boost_area;
@@ -518,9 +517,9 @@ inline f32 AirTracker::Rate(const RaceCarRec* race_car) {
 }
 
 // Ends the stunt, then adds its best rank to an achievement. Function name unproven.
-inline void TimedTracker::StopTimed(const RaceCarRec* race_car, int achievement) {
+inline void TimedTracker::StopTimed(const CarBody* race_car, int achievement) {
     s32 n;
-    const RaceCarRec* p = race_car;
+    const CarBody* p = race_car;
     Unused(&p);
     if (dur > 0.0f) {
         Finish(p);
@@ -533,7 +532,7 @@ inline void TimedTracker::StopTimed(const RaceCarRec* race_car, int achievement)
         AchievementsAdd(achievement, n);
     }
 }
-inline void AirTracker::Stop(const RaceCarRec* race_car) { StopTimed(race_car, 3); }
+inline void AirTracker::Stop(const CarBody* race_car) { StopTimed(race_car, 3); }
 
 inline void PlaySound(GameSound* sound) {
     sound->start = 1;
@@ -550,7 +549,7 @@ inline void LoopSound(GameSound* sound) {
 // Drift time; plays the skid sound while sliding fast enough sideways.
 namespace {
 class DriftTracker : public TimedTracker {
-    f32 DriftAmount(const RaceCarRec* race_car, u8 was) const {
+    f32 DriftAmount(const CarBody* race_car, u8 was) const {
         f32 spd = race_car->speed;
         f32 side = AbsD(PSVECDotProduct(&race_car->vel, &race_car->mtx.rot.x));
         f32 k = was ? 0.15f : 0.35f;
@@ -562,7 +561,7 @@ class DriftTracker : public TimedTracker {
 
 public:
     DriftTracker(StuntFactory* h, int c, struct CountSound* cs);
-    virtual int Airborne(const RaceCarRec* race_car) {
+    virtual int Airborne(const CarBody* race_car) {
         u8 was;
         f32 amount;
         if (race_car->airborne == 0) {
@@ -602,8 +601,8 @@ public:
         ground = 0.0f;
         StopSound(snd);
     }
-    virtual void Stop(const RaceCarRec* race_car);
-    virtual void Start(const RaceCarRec* race_car) {
+    virtual void Stop(const CarBody* race_car);
+    virtual void Start(const CarBody* race_car) {
         if (snd) {
             u8 was = sliding;
             if (!Sliding(race_car, was, race_car->speed)) {
@@ -612,7 +611,7 @@ public:
         }
     }
 
-    int Sliding(const RaceCarRec* race_car, u8 was, f32 spd) {
+    int Sliding(const CarBody* race_car, u8 was, f32 spd) {
         if (NearZero(race_car->damage) && spd > 5.0f && ground < 0.5f) {
             f32 side = AbsD(PSVECDotProduct(&race_car->vel, &race_car->mtx.rot.x));
             return side > spd * (was ? 0.15f : 0.35f);
@@ -626,7 +625,7 @@ public:
 };
 }  // namespace
 
-inline void DriftTracker::Stop(const RaceCarRec* race_car) { StopTimed(race_car, 5); StopSound(snd); }
+inline void DriftTracker::Stop(const CarBody* race_car) { StopTimed(race_car, 5); StopSound(snd); }
 
 struct CloseCallSlot {
     void* other;  // offset 0x0
@@ -655,7 +654,7 @@ public:
         mult = 1.0f;
         Hide();
     }
-    virtual f32 Rate(const RaceCarRec* race_car) {
+    virtual f32 Rate(const CarBody* race_car) {
         f32 r;
         int full;
         timer = MaxF(0.0f, timer - 0.016683351f);
@@ -687,7 +686,7 @@ public:
         playing = 0;
     }
 }
-    f32 Collect(const RaceCarRec* rc) {
+    f32 Collect(const CarBody* rc) {
     f32 pts = Points(Rank()) * mult;
     Score(&pts);
     Hide();
@@ -695,7 +694,7 @@ public:
     mult = 1.0f;
     return pts;
 }
-    virtual void Stop(const RaceCarRec* race_car) {
+    virtual void Stop(const CarBody* race_car) {
         Unused(&race_car);
         if (count > 0) {
             Collect(race_car);
@@ -719,7 +718,7 @@ public:
         mult = 1.0f;
         Hide();
     }
-    virtual void Crash(const RaceCarRec* race_car) { Collect(race_car); }
+    virtual void Crash(const CarBody* race_car) { Collect(race_car); }
 
     u8 pad24C[0x250 - 0x24C];
     f32 window;   // offset 0x250
@@ -745,7 +744,7 @@ public:
         }
     }
     virtual s32 Total(void) const { return turbo; }
-    virtual f32 Rate(const RaceCarRec* race_car);
+    virtual f32 Rate(const CarBody* race_car);
     virtual void Init(void) {
         int i;
         CountTracker::Init();
@@ -758,9 +757,9 @@ public:
         turbo = 0;
         turboTime = -100.0f;
     }
-    virtual void Stop(const RaceCarRec* race_car);
-    virtual void Bump(const RaceCarRec* race_car, int kind, void* other);
-    virtual void Land(const RaceCarRec* race_car) {
+    virtual void Stop(const CarBody* race_car);
+    virtual void Bump(const CarBody* race_car, int kind, void* other);
+    virtual void Land(const CarBody* race_car) {
         if (!turbo && race_car->IsTurboOn()) {
             turbo = 1;
             turboTime = gPhysicsTime;
@@ -776,7 +775,7 @@ public:
 };
 }  // namespace
 
-inline f32 CloseCallTracker::Rate(const RaceCarRec* race_car) {
+inline f32 CloseCallTracker::Rate(const CarBody* race_car) {
     f32 now = gPhysicsTime;
     f32 r;
     int full;
@@ -855,7 +854,7 @@ inline f32 CloseCallTracker::Rate(const RaceCarRec* race_car) {
     return r;
 }
 
-inline void CloseCallTracker::Stop(const RaceCarRec* race_car) {
+inline void CloseCallTracker::Stop(const CarBody* race_car) {
     CountTracker::Stop(race_car);
     int last = ranks.count - 1;
     s32 n = ranks.data[last].scored;
@@ -864,7 +863,7 @@ inline void CloseCallTracker::Stop(const RaceCarRec* race_car) {
     }
 }
 
-inline void CloseCallTracker::Bump(const RaceCarRec* race_car, int kind, void* other) {
+inline void CloseCallTracker::Bump(const CarBody* race_car, int kind, void* other) {
     if (race_car->speed > Mph(gCloseCallSpeed) && kind == 1003 && !turbo) {
         f32 now = gPhysicsTime;
         int recent = 0;
@@ -924,8 +923,8 @@ public:
         handle = 0;
         active = 0;
     }
-    virtual f32 Rate(const RaceCarRec* race_car);
-    virtual void Award(f32 v, RaceCarRec* race_car, int kind) {
+    virtual f32 Rate(const CarBody* race_car);
+    virtual void Award(f32 v, CarBody* race_car, int kind) {
         if (kind == 3) {
             int i;
             union { f32 value; ActionSequence* sequence; } payload;
@@ -958,7 +957,7 @@ public:
     JumpComboTracker(StuntFactory* h, int c);
     virtual s32 Type(void) const { return kStuntJumpCombo; }
     virtual ~JumpComboTracker(void) {}
-    virtual f32 Rate(const RaceCarRec* race_car);
+    virtual f32 Rate(const CarBody* race_car);
     virtual void Reset(void) {
         CountTracker::Reset();
         jumped = 0;
@@ -976,7 +975,7 @@ public:
         jumps = 0;
         effects = 0;
     }
-    virtual void Award(f32 v, RaceCarRec* rc, int kind) {
+    virtual void Award(f32 v, CarBody* rc, int kind) {
         if (kind == 6) {
             jumped = 1;
         }
@@ -1022,7 +1021,7 @@ public:
             hits[i].timer = 0.0f;
         }
     }
-    virtual f32 Rate(const RaceCarRec* rc) {
+    virtual f32 Rate(const CarBody* rc) {
         f32 r;
         int i;
         wrecked = 0;
@@ -1056,7 +1055,7 @@ public:
         }
         return r;
     }
-    virtual void Stop(const RaceCarRec* race_car) {
+    virtual void Stop(const CarBody* race_car) {
         s32 n;
         if (active_hit_magnitude > __float_epsilon[0]) {
             f32 pts = Points(Rank());
@@ -1071,7 +1070,7 @@ public:
             AchievementsAdd(7, n);
         }
     }
-    virtual void Crash(const RaceCarRec* rc) {
+    virtual void Crash(const CarBody* rc) {
         f32 pts = Points(Rank());
         Score(&pts);
         Hide();
@@ -1089,7 +1088,7 @@ public:
     }
 
     int Wrecked(int i) {
-        RaceCarRec* race_car = GetRaceCarRec(i);
+        CarBody* race_car = GetRaceCarRec(i);
         return race_car ? !NearZero(race_car->damage) : 0;
     }
 
@@ -1127,7 +1126,7 @@ public:
         value = -999.0f;
     }
     virtual void Reset(void) {}
-    virtual f32 Rate(const RaceCarRec* rc) {
+    virtual f32 Rate(const CarBody* rc) {
         f32 pts = 0.0f;
         if (value > 0.0f) {
             Show();
@@ -1139,8 +1138,8 @@ public:
         value = -999.0f;
         return pts;
     }
-    virtual void Crash(const RaceCarRec* rc) {}
-    virtual void Award(f32 v, RaceCarRec* race_car, int kind) {
+    virtual void Crash(const CarBody* rc) {}
+    virtual void Award(f32 v, CarBody* race_car, int kind) {
         if (car2 == race_car->index && kind == Kind()) {
             value = v;
         }
@@ -1185,8 +1184,8 @@ public:
         angle = 0.0f;
         grounded_time = 0.0f;
     }
-    virtual f32 Rate(const RaceCarRec* race_car);
-    virtual void Award(f32 rotation, RaceCarRec* race_car, int kind) {
+    virtual f32 Rate(const CarBody* race_car);
+    virtual void Award(f32 rotation, CarBody* race_car, int kind) {
         if (car2 == race_car->index && (kind == 7 || kind == 9)) {
             angle = rotation;
             if (kind == 7) {
@@ -1194,8 +1193,8 @@ public:
             }
         }
     }
-    virtual void Crash(const RaceCarRec* race_car);
-    virtual void Stop(const RaceCarRec* race_car) {
+    virtual void Crash(const CarBody* race_car);
+    virtual void Stop(const CarBody* race_car) {
         spins = Round(angle);
         Crash(race_car);
         if (spins > 0) {
@@ -1268,9 +1267,9 @@ public:
             RouteSoundToPlayer(snd, car2, pan);
         }
     }
-    virtual f32 Rate(const RaceCarRec* race_car);
-    virtual void Stop(const RaceCarRec* race_car);
-    virtual void Award(f32 v, RaceCarRec* rc, int kind) {
+    virtual f32 Rate(const CarBody* race_car);
+    virtual void Stop(const CarBody* race_car);
+    virtual void Award(f32 v, CarBody* rc, int kind) {
         if (kind == 5) {
             pending += Round(v);
         }
@@ -1283,7 +1282,7 @@ public:
 };
 }  // namespace
 
-inline f32 JumpComboTracker::Rate(const RaceCarRec* race_car) {
+inline f32 JumpComboTracker::Rate(const CarBody* race_car) {
     f32 r;
     int full;
     int n;
@@ -1333,7 +1332,7 @@ inline void ThrowTracker::RateTarget(int i, int alive) {
     if (targets[i].state == 0) {
         hit = 0;
     } else {
-        RaceCarRec* race_car = GetRaceCarRec(targets[i].car);
+        CarBody* race_car = GetRaceCarRec(targets[i].car);
         if (!race_car) {
             hit = 0;
         } else {
@@ -1392,7 +1391,7 @@ inline void ThrowTracker::RateTarget(int i, int alive) {
     active = (active | hit) != 0;
 }
 
-inline f32 ThrowTracker::Rate(const RaceCarRec* race_car) {
+inline f32 ThrowTracker::Rate(const CarBody* race_car) {
     f32 r;
     int full;
     if (active) {
@@ -1422,7 +1421,7 @@ inline f32 ThrowTracker::Rate(const RaceCarRec* race_car) {
     return r;
 }
 
-inline f32 SpinTracker::Rate(const RaceCarRec* race_car) {
+inline f32 SpinTracker::Rate(const CarBody* race_car) {
     f32 r;
     int full;
     if (!(FAbs(angle) <= __float_epsilon[0])) {
@@ -1458,13 +1457,13 @@ inline f32 SpinTracker::Rate(const RaceCarRec* race_car) {
     return r;
 }
 
-inline void SpinTracker::Crash(const RaceCarRec* race_car) {
+inline void SpinTracker::Crash(const CarBody* race_car) {
     if (spins > 0) {
         CountTracker::Crash(race_car);
     }
 }
 
-inline f32 RingTracker::Rate(const RaceCarRec* race_car) {
+inline f32 RingTracker::Rate(const CarBody* race_car) {
     f32 r;
     int full;
     int play = 0;
@@ -1494,7 +1493,7 @@ inline f32 RingTracker::Rate(const RaceCarRec* race_car) {
     return r;
 }
 
-inline void RingTracker::Stop(const RaceCarRec* race_car) {
+inline void RingTracker::Stop(const CarBody* race_car) {
     CountTracker::Stop(race_car);
     int last = ranks.count - 1;
     s32 n = ranks.data[last].scored;
@@ -1704,7 +1703,7 @@ public:
             list.data[i]->Reset();
         }
     }
-    virtual f32 Rate(const RaceCarRec* race_car) {
+    virtual f32 Rate(const CarBody* race_car) {
         f32 sum = 0.0f;
         if (active && !IsCarFinished(race_car->index) && IsCarRacing(race_car->index) && !IsTutorialDone() && TutorialAllowsStunts()) {
             int i;
@@ -1726,7 +1725,7 @@ public:
             }
         }
     }
-    virtual void Bump(const RaceCarRec* race_car, int kind, void* other) {
+    virtual void Bump(const CarBody* race_car, int kind, void* other) {
         if (active) {
             int i;
             for (i = 0; i < list.count; i++) {
@@ -1734,20 +1733,20 @@ public:
             }
         }
     }
-    virtual void Crash(const RaceCarRec* race_car) {
+    virtual void Crash(const CarBody* race_car) {
         int i;
         for (i = 0; i < list.count; i++) {
             list.data[i]->Crash(race_car);
         }
     }
-    virtual void Stop(const RaceCarRec* race_car) {
+    virtual void Stop(const CarBody* race_car) {
         int i;
         for (i = 0; i < list.count; i++) {
             list.data[i]->Stop(race_car);
         }
         cnt->Update();
     }
-    virtual void Award(f32 v, RaceCarRec* race_car, int kind) {
+    virtual void Award(f32 v, CarBody* race_car, int kind) {
         if (active) {
             int i;
             for (i = 0; i < list.count; i++) {
@@ -1755,7 +1754,7 @@ public:
             }
         }
     }
-    virtual void Start(const RaceCarRec* race_car) {
+    virtual void Start(const CarBody* race_car) {
         int i;
         for (i = 0; i < list.count; i++) {
             list.data[i]->Start(race_car);
@@ -1785,7 +1784,7 @@ public:
             list.data[i]->Fill(factory);
         }
     }
-    virtual void Land(const RaceCarRec* race_car) {
+    virtual void Land(const CarBody* race_car) {
         int i;
         for (i = 0; i < list.count; i++) {
             list.data[i]->Land(race_car);

@@ -235,7 +235,7 @@ RVec3 Home(int car) {
 }
 
 extern "C" void PushNearbyBodies(f32 radius, f32 force, const RVec3* center, RigidBody* self, int car) {
-    RaceCarRec* source_car = GetRaceCarRec(car);
+    CarBody* source_car = GetRaceCarRec(car);
     PhobCell* cells[5];
     int n = 5;
     void FindCellNeighbors(PhobCell** out, int* n, const RVec3* center);

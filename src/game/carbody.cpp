@@ -389,7 +389,6 @@ extern "C" {
 
   // carlayout.cpp
 u8* InitDeityCarSlot(s32 car_index, CarBody* body);
-void RegisterRaceCar(CarBody* race_car, s32 car);
 void fn_801836DC(CarBody* p, CarDesc* desc);
 void LoadCarBodyMesh(CarBody* car, const CarDesc* cfg);
 CbPart* CreateEngineSound(CarBody* p);

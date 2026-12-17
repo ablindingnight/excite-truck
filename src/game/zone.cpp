@@ -292,7 +292,7 @@ struct ZoneCar {
             AddTime(kGateTimeBonus);
         }
     }
-    void SetWidth(RaceCarRec* truck) {
+    void SetWidth(CarBody* truck) {
         const ModelInfo* model = GetModelInfo(truck->model);
         gateWidth = model->box[1] - model->box[0];
     }
@@ -572,7 +572,7 @@ extern "C" u32 GetZoneLevelColor(u32 i);
 struct CenterLine;
 extern "C" void PlaceCarAtLineOffset(Respawn* placement, LineFollower* follower, f32 side, f32 dist);  // placecar.cpp
 
-static inline int Boosting(RaceCarRec* truck) { return !NearZero(truck->damage); }
+static inline int Boosting(CarBody* truck) { return !NearZero(truck->damage); }
 
 namespace {
 class ZoneMaster : public GameMode {
@@ -632,7 +632,7 @@ public:
     int Paused(f32 now) { return 0; }
     ZoneLevel* CurLevel(void) const { return &levels->levels[level]; }
     Gate* FirstGate(int car) const {
-        RaceCarRec* truck = GetRaceCarRec(car);
+        CarBody* truck = GetRaceCarRec(car);
         f32 path_distance = truck->src->Ideal()->travel;
         return NextGate(FindGateBefore(CurLevel(), path_distance));
     }
@@ -786,7 +786,7 @@ static inline void Offset(V2& q, const V2& p, const V2& d, f32 s) {
     q.y = p.y + d.y * s;
 }
 /* The point a little behind the truck along its heading. */
-static inline void TailPoint(V2& q, const V2& p, RaceCarRec* truck) {
+static inline void TailPoint(V2& q, const V2& p, CarBody* truck) {
     V2C dir(truck->vel.x, truck->vel.z);
     Offset(q, p, dir, -0.083416760f);
 }
@@ -801,7 +801,7 @@ const f32 kGateTimeBonus = 5.0f;
 int CheckGateCrossing(ZoneCar* zone_car, int car) {
     Gate* gate = zone_car->gate;
     int r = 0;
-    RaceCarRec* truck = GetRaceCarRec(car);
+    CarBody* truck = GetRaceCarRec(car);
     ZoneVec3 mid;  // declared ahead of pos: retail's frame has it above
     ZoneVec3 pos;
     V2C p;
@@ -2283,7 +2283,7 @@ inline int ZoneMaster::HandleKey(int p, int key) {
         b294 = 1;
     }
     if (key == 'r') {
-        RaceCarRec* truck = GetRaceCarRec(0);
+        CarBody* truck = GetRaceCarRec(0);
         V2C tan;
         f32 half;
         f32 len;

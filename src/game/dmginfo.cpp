@@ -84,7 +84,7 @@ void FillDamageInfo(StatePacket* race) {
             out_slot->age = slot->age;
             out_slot->amount = slot->amount;
             if (out_slot->id >= 0) {
-                RaceCarRec* race_car = GetRaceCarRec(out_slot->id);
+                CarBody* race_car = GetRaceCarRec(out_slot->id);
                 out_slot->damage = race_car->damage;
                 out_slot->display_damage = race_car->display_damage;
                 out_slot->damage_state = race_car->damage_state;

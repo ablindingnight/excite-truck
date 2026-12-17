@@ -88,7 +88,6 @@ struct AIVec : AIVecBase {
     u8 buf[0x600];
 };
 
-extern CarBody* gCarBodies[kRaceCarSlots];  // cars (defined in carbody.cpp, the owner of 0x804348E8)
 class AIDriver;
 class ListedDriver;
 AIDriver* gAiDrivers[kRaceCarSlots];  // AI drivers by car

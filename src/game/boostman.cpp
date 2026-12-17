@@ -432,7 +432,7 @@ void BoostMan::Pause(void) {
             players[i].car = car;
         }
         if (players[i].car != -1) {
-            RaceCarRec* rec = GetRaceCarRec(players[i].car);
+            CarBody* rec = GetRaceCarRec(players[i].car);
             int boosting = Boosting(rec);
             f32 speed = rec->boostTime;
             if (boosting && speed > players[i].last) {

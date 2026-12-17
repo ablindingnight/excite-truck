@@ -43,7 +43,6 @@
 
 extern "C" {
 void AwardBetaCar(int id, int kind, f32 v);
-extern RaceCarRec* gCarBodies[kRaceCarSlots];
 }
 
 #include "game/updatable.h"
@@ -151,7 +150,7 @@ inline void DrawArt(ILayout* layout, const char* name, s32 tex) { DrawArtElem(la
 
 inline f32 Fmod(f32 a, f32 b) { return fmod(a, b); }
 
-inline RaceCarRec* Car(int i) { return gCarBodies[i]; }
+inline CarBody* Car(int i) { return gCarBodies[i]; }
 
 extern "C" {
 
@@ -250,7 +249,7 @@ int DrawBoostGauge(int view) {
 
 void InitCrashState(int car) {
     CrashState* crash_state = &gCrashMode->cars[car];
-    RaceCarRec* race_car = gCarBodies[car];
+    CarBody* race_car = gCarBodies[car];
     crash_state->pump = 0.15f;
     crash_state->elapsed = 0.0f;
     crash_state->time = -100.0f;
@@ -324,7 +323,7 @@ void CrashMode::Reset(void) {
 
 void CrashMode::Update(void) {
     int i;
-    RaceCarRec* race_car;
+    CarBody* race_car;
     int done;
     CrashState* crash_state;
     if (GetPhysicsRaceOpts()->type & 0x4000) {

@@ -40,7 +40,6 @@ struct Tweak {
 
 extern "C" {
   // visit the car's tweaks
-extern CarBody* gCarBodies[kRaceCarSlots];
 void RegisterTweakVariable(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step);
 }
 

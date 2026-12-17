@@ -242,7 +242,7 @@ ViewMsg gPlayerButtonEvents[kWorldViewSlots];
 PhysStats gPhysStats;
 f32 gWorldMorphWeights[75];
 f32 gPrevWorldMorphWeights[76];
-RaceCarRec* gRaceCarRecs[kRaceCarSlots];
+CarBody* gRaceCarRecs[kRaceCarSlots];
 PhysClock gPhysicsClock;
 MsgBuf gPhysMsgBuffer;
 struct MsgBuf2 {
@@ -369,7 +369,7 @@ void ApplyPendingCarSetups(void) {
     if (gCarSetupsPending) {
         int i;
         for (i = 0; i < kRaceCarSlots; i++) {
-            RaceCarRec* race_car = GetRaceCarRec(i);
+            CarBody* race_car = GetRaceCarRec(i);
             if (race_car) {
                 ApplyCarSetup(race_car);
             }
@@ -1056,14 +1056,14 @@ void EndReplayAndResumeAwards(void) {
     UnlockRaceResults();
 }
 
-void RegisterRaceCar(RaceCarRec* race_car, int i) {
+void RegisterRaceCar(CarBody* race_car, int i) {
     gRaceCarRecs[i] = race_car;
     if (race_car->def.type == kCarPlayer) {
         gPlayerCarIndices[race_car->def.flags & 3] = i;
     }
 }
 
-RaceCarRec* GetRaceCarRec(int i) {
+CarBody* GetRaceCarRec(int i) {
     if (i < kRaceCarSlots) {
         return gRaceCarRecs[i];
     }

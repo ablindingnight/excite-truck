@@ -99,7 +99,7 @@ struct Ring {
         }
     }
     int Live(void) { return active && !passed; }
-    int Check(RaceCarRec* rec);
+    int Check(CarBody* rec);
     void Reset(void) {
         active = 0;
         passed = 0;
@@ -257,7 +257,7 @@ inline void RingSet::Disable(void) {
     }
 }
 
-inline int Ring::Check(RaceCarRec* rec) {
+inline int Ring::Check(CarBody* rec) {
     int hit = 0;
     if (Live()) {
         f32 rad = (f32)radius;
@@ -322,7 +322,7 @@ void FindAndDisableRingSet(const char* name) {
 extern "C" {
 
 int CountPlayerRingEffects(int player) {
-    RaceCarRec* rec = GetRaceCarRec(player);
+    CarBody* rec = GetRaceCarRec(player);
     if (rec) {
         int n = 0;
         int i;
@@ -400,7 +400,7 @@ V2 FindRingPosition(const char* name, int radius) {
 
 int CountRingsPassedByPlayer(const char* name, int player) {
     int n = 0;
-    RaceCarRec* rec = GetRaceCarRec(player);
+    CarBody* rec = GetRaceCarRec(player);
     if (rec) {
         int i;
         for (i = 0; i < gRingSets.count; i++) {

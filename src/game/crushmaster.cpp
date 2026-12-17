@@ -331,7 +331,7 @@ int IsTurboButtonPressed(int chan) {
 }
 
 void DetachAllWheels(int id) {
-    RaceCarRec* car = GetRaceCarRec(id);
+    CarBody* car = GetRaceCarRec(id);
     int i;
     for (i = 0; i < 4; i++) {
         DetachWheelFromCar(car, i);
@@ -454,7 +454,7 @@ static inline f32 Parab(f32 t, f32 w) {
 }
 
 void DrawCarArrowMarker(int id) {
-    RaceCarRec* car = GetRaceCarRec(id);
+    CarBody* car = GetRaceCarRec(id);
     f32 size = LerpRange(200.0f, 700.0f, 14.0f, 28.0f, PSVECDistance(&car->mtx.pos, WatcherPos()));
     ValVec3 p;
     p.x = car->mtx.pos.x;
@@ -474,8 +474,8 @@ f32 CalculateSpeedInterpolation(f32 t) {
 }
 
 int CalculateKillRating(int killer, int victim) {
-    RaceCarRec* race_car = GetRaceCarRec(killer);
-    RaceCarRec* victim_car = GetRaceCarRec(victim);
+    CarBody* race_car = GetRaceCarRec(killer);
+    CarBody* victim_car = GetRaceCarRec(victim);
     f32 relative_speed = PSVECDistance(&race_car->vel, &victim_car->vel);
     f32 killer_speed = race_car->speed;
     f32 rating = gCrushTuningValues.killDist * relative_speed + gCrushTuningValues.killSpeed * killer_speed;
@@ -802,7 +802,7 @@ static inline void NormV2(V2* d) {
 inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
     f32 t;
     int jump;
-    RaceCarRec* rec;
+    CarBody* rec;
     ValVec3* pos;
     if (cars[car].active) {
         CarPlace placement;
@@ -1135,7 +1135,7 @@ inline void CrushTarget::PickTarget(int car, f32 base, f32 max_angle, f32 min_an
     V2C tgt;
     int tries = 19;
     do {
-        RaceCarRec* rec = GetRaceCarRec(car);
+        CarBody* rec = GetRaceCarRec(car);
         V2 pos;
         V2C dir;
         pos.x = rec->mtx.pos.x;
@@ -1181,7 +1181,7 @@ inline int CrushSubTaskMgr::GetDriveTarget(V2* pos, f32* speed, int car, s32* ai
 }
 
 inline int CrushSubTaskMgr::vf10(V2* pos, f32* speed, int car, s32* ai, u32* flags) {
-    RaceCarRec* rec = GetRaceCarRec(car);
+    CarBody* rec = GetRaceCarRec(car);
     ValVec3 p;
     AddScaledVec3(&p, rec->mtx.pos, rec->mtx.rot.z, 50.0f);
     pos->x = p.x;
@@ -1222,7 +1222,7 @@ static inline f32 RadSq(void) {
 
 inline void CrushTarget::Retarget(int i) {
     V2C here;
-    RaceCarRec* rec = GetRaceCarRec(i);
+    CarBody* rec = GetRaceCarRec(i);
     here.SetXZ(rec->mtx.pos);
     if (IsCrushPositionClear(here)) {
         f32 now = gPhysicsTime;
@@ -1241,7 +1241,7 @@ inline void CrushSubTaskMgr::Update(void) {
     for (i = 0; i < nCars; i++) {
         CrushTarget* t = &targets[i];
         if (master->IsCarActive(i)) {
-            RaceCarRec* rec = GetRaceCarRec(i);
+            CarBody* rec = GetRaceCarRec(i);
             V2C pos;
             pos.SetXZ(rec->mtx.pos);
             V2C d(pos.x - t->x, pos.y - t->y);
@@ -1263,8 +1263,8 @@ inline int CrushSubTaskMgr::vf1C(int x) { return 0; }
 static inline void Punt(int attacker, int victim) {
     ValVec3 tgt;
     RVec3 imp;
-    RaceCarRec* race_car;
-    RaceCarRec* victim_car;
+    CarBody* race_car;
+    CarBody* victim_car;
     f32 len;
     race_car = GetRaceCarRec(attacker);
     f32 xv = race_car->mtx.rot.z.x;

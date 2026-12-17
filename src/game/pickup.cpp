@@ -583,7 +583,7 @@ void UpdatePickups(void) { gPickupObjManager->UpdateGroups(); }
 
 PickupCounts CollectPickups(int player) {
     PickupCounts res;
-    RaceCarRec* rec;
+    CarBody* rec;
     memset(&res, 0, sizeof(res));
     rec = GetRaceCarRec(player);
     if (gPhysicsFrame - 1 == gPickupTracks[player].frame) {

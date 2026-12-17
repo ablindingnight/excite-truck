@@ -484,7 +484,7 @@ void RecordLapCrossing(DeityCar* c, f32 t) {
                 c->finished = 1;
                 c->state.mode = 3;
                 SetCarLink(c->car, 3);
-                GetGameMode()->OnCarFinish((RaceCarRec*)c->car, c->state.place);
+                GetGameMode()->OnCarFinish((CarBody*)c->car, c->state.place);
                 RecordFinishPlace(c->index, c->state.place);
                 DisableAwardsForCar(c->index);
                 if (c->car->type == 'PCAR') {
