@@ -13,7 +13,6 @@
 #include "game/ground.h"
 #include "game/log.h"
 #include "game/moduletag.h"
-#include "game/tadds.h"
 #include "game/objteleport.h"
 #include "game/pathset.h"
 #include "game/deity.h"
@@ -30,6 +29,7 @@
 typedef ValVec3 V3;
 
 #include "game/league.h"
+#include "game/vec3_inl.h"
 
 struct GroundInfo {
     s32 a;
@@ -249,7 +249,7 @@ void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
         GetGroundAt(&placement->surface_flags, &m.pos, &up, &info.a);
     }
     BuildOrthonormalBasis(&m, &up, dir);
-    TAddS(&m.pos, &m.pos, &m.rot.y, 0.6286f);
+    AddScaledVec3(&m.pos, m.pos, m.rot.y, 0.6286f);
     placement->place = m;
     placement->line_start_point = 0;
     placement->vel.x = 0.0f;

@@ -21,7 +21,6 @@
 #include "game/texture.h"
 #include "game/valtable.h"
 #include "game/log.h"
-#include "game/tadds.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/rvec.h"
@@ -39,6 +38,7 @@
 
 // A coloured, textured vertex (0x18).
 #include "game/wvert.h"
+#include "game/vec3_inl.h"
 
 // A 2x4 texture matrix.
 struct TexMtx {
@@ -771,18 +771,18 @@ void WaterSystem::Draw(void) {
     GetProjectionParams(&dummy, &nz, &dummy, &dummy);
     nz += 0.001f;
     PVec c;
-    TAddS(&c, &cam2.pos, &cam2.rot.z, nz);
+    AddScaledVec3(&c, cam2.pos, cam2.rot.z, nz);
     f32 sc = (gWaterHeight - c.y) / MaxF(0.001f, cam2.rot.y.y);
     PVec q;
-    TAddS(&q, &c, &cam2.rot.y, sc);
+    AddScaledVec3(&q, c, cam2.rot.y, sc);
     PVec ax = cam2.rot.z;
     ax.y = 0.0f;
     PVec fw;
     UpCross(&fw, &ax);
     PVec e0;
     PVec e1;
-    TAddS(&e0, &q, &fw, -10.0f);
-    TAddS(&e1, &q, &fw, 10.0f);
+    AddScaledVec3(&e0, q, fw, -10.0f);
+    AddScaledVec3(&e1, q, fw, 10.0f);
     IdxTable qi = {{0, 1, 2, 2, 1, 3}};
     WVert sv[4];
     for (int i = 0; i < 4; i++) {

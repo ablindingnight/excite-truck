@@ -38,8 +38,6 @@ struct PartSys;
 #include "game/rvec.h"
 #include "game/plainvec.h"
 #include "game/mathutil.h"
-#include "game/tadds.h"
-#include "game/tscale.h"
 #include <math.h>
 
 
@@ -433,8 +431,8 @@ void SplashRainOnCars(const EfxEntry* hits, int n) {
             if (cnt < 1) {
                 continue;
             }
-            TAddS(&vel, &dir, &nrm, -2.0f * dot);
-            TAddS(&vel, &hits->car->vel, &vel, 3.0f);
+            AddScaledVec3(&vel, dir, nrm, -2.0f * dot);
+            AddScaledVec3(&vel, hits->car->vel, vel, 3.0f);
             {
                 m = EfxRandomMod(cnt) + 1;
                 k2 = 0;
@@ -442,8 +440,8 @@ void SplashRainOnCars(const EfxEntry* hits, int n) {
                     f32 a = EfxRandomFloat(0.0f, 1.0f);
                     f32 b = EfxRandomFloat(0.0f, 1.0f);
                     ValVec3 p;
-                    TAddS(&p, &d->origin, &d->sv, a);
-                    TAddSTo(&p, &d->tv, b);
+                    AddScaledVec3(&p, d->origin, d->sv, a);
+                    AddScaledVec3(&p, p, d->tv, b);
                     MulVecM(&p, &p, &o->m.rot);
                     p.x = p.x + o->m.pos.x;
                     p.y = p.y + o->m.pos.y;
@@ -549,13 +547,13 @@ void SnowSystem::Update(void) {
     g.y = -1.0f;
     g.z = 0.0f;
     MulVecT(&grav, &g, &cam.rot);
-    TScale(&vel, &grav, 0.05f);
+    ScaleVector(&vel, grav, 0.05f);
     if (!DidViewCut(view)) {
         d.x = lastPos.x - cam.pos.x;
         d.y = lastPos.y - cam.pos.y;
         d.z = lastPos.z - cam.pos.z;
         MulTSelf(&cam.rot, &d);
-        TAddSTo(&vel, &d, 0.2f);
+        AddScaledVec3(&vel, vel, d, 0.2f);
         PSVECCrossProduct(&cam.rot.z, &lastDir, &c);
         Move(PSVECDotProduct(&cam.rot.y, &c), &cam, &d);
         Spawn();
@@ -741,7 +739,7 @@ void RainSystem::Update(void) {
     MulVecT(&dir, &g, &cam->rot);
     if (!DidViewCut(view)) {
         InverseTransformPoint(&d, lastPos, cam);
-        TAddS(&vel, &dir, &d, -1.5f);
+        AddScaledVec3(&vel, dir, d, -1.5f);
         f32 inv = 1.0f / (f32)sqrt(PSVECDotProduct(&vel, &vel));
         vel.x = vel.x * (0.25f * inv);
         vel.y = vel.y * (0.25f * inv);

@@ -15,8 +15,6 @@
 #include "game/trkefx.h"
 #include "game/world.h"
 #include "game/log.h"
-#include "game/tadds.h"
-#include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/rmtx.h"
 #include "game/rvec.h"
@@ -93,6 +91,7 @@ struct WindFabric {
 };
 
 #include "game/tobj.h"
+#include "game/vec3_inl.h"
 
 // Track object data for a fabric: corner records indexed by the three corner fields.
 struct FabricData {
@@ -519,7 +518,7 @@ void IntegrateFabric(Fabric* f, const PVec* force, f32 drag) {
     int i;
     k2 = -(1.0f - drag);
     k1 = 2.0f - drag;
-    TScale(&a, force, (1.0f / 60.0f) * (1.0f / 60.0f));
+    ScaleVector(&a, *force, (1.0f / 60.0f) * (1.0f / 60.0f));
     for (i = 0; i < f->count; i++) {
         RVec3* cur_vertex;
         cur_vertex = &f->cur[i];
@@ -549,9 +548,9 @@ void IntegrateFabricVerlet(Fabric* f, const PVec* forces, f32 drag) {
         RVec3* prev_vertex;
         RVec3* cur_vertex = &f->cur[i];
         prev_vertex = &f->prev[i];
-        TScale(&t, cur_vertex, k1);
-        TAddSTo(&t, prev_vertex, k2);
-        TAddS(prev_vertex, &t, forces, step);
+        ScaleVector(&t, *cur_vertex, k1);
+        AddScaledVec3(&t, t, *prev_vertex, k2);
+        AddScaledVec3(prev_vertex, t, *forces, step);
     }
     {
         RVec3* cur_vertex = f->cur;

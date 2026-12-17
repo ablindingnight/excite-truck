@@ -7,7 +7,6 @@
 #include "game/valmatrix_mul.h"
 #include "types.h"
 
-#include "game/tscale.h"
 #include "game/common.h"
 #include "game/camframe.h"
 #include "game/camrec.h"
@@ -659,7 +658,7 @@ void SetDebugCameraMode(s32 mode) {
         gBlimpCamState.pose.rot.x.x = 1.0f;
         gBlimpCamState.pose.rot.x.y = 0.0f;
         gBlimpCamState.pose.rot.x.z = 0.0f;
-        TScale(&gBlimpCamState.pose.rot.z, &gBlimpCamState.pose.pos, -1.0f);
+        ScaleVector(&gBlimpCamState.pose.rot.z, gBlimpCamState.pose.pos, -1.0f);
         PSVECNormalize(&gBlimpCamState.pose.rot.z, &gBlimpCamState.pose.rot.z);
         PSVECCrossProduct(&gBlimpCamState.pose.rot.z, &gBlimpCamState.pose.rot.x, &gBlimpCamState.pose.rot.y);
         gBlimpCamState.car = GetCameraTarget(0);

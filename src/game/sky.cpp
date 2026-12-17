@@ -14,8 +14,8 @@
 #include "game/sunelev.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
-#include "game/tscale.h"
 #include <math.h>
+#include "game/vec3_inl.h"
 
 extern "C" {
 void DrawLightning(void);
@@ -58,7 +58,7 @@ void SetCurrentSky(s32 inst) {
             gSkySunPosition.y = 250.0f;
             gSkySunPosition.z = -150.0f;
         }
-        TScale(&dir, &gSkySunPosition, -1.0f);
+        ScaleVector(&dir, gSkySunPosition, -1.0f);
         PSVECNormalize(&dir, &dir);
         ClampSunElevation(&dir);
         SetRenderLightDirection(&dir);

@@ -110,6 +110,7 @@ extern "C" void PlaceCarAtTeleport(CarPlace* placement, struct ObjTeleport* tele
 
 
 #include "game/configroot.h"
+#include "game/vec3_inl.h"
 
 struct ObjInfo {
     ObjInfo(void) {
@@ -304,7 +305,6 @@ public:
 }  // namespace
 
 #include "game/raceresultentry.h"
-#include "game/tscale.h"
 #include "game/readbound.h"
 #include "game/racesetup.h"
 #include "game/artelem.h"
@@ -1305,7 +1305,7 @@ inline int RingChalMaster::GetRespawn(int car, Respawn* respawn, int c) {
         if (s->teles && s->teles->count > 0 && s->teles->data[s->teleport_index].triggered) {
             ObjTeleport* t = s->Next();
             PlaceCarAtTeleport(respawn, t);
-            TScale(&respawn->vel, &t->mtx.rot.z, Mph(60.0f));
+            ScaleVector(&respawn->vel, t->mtx.rot.z, Mph(60.0f));
             respawn->place.pos.y += Ft(25.0f);
             return 1;
         }
@@ -1455,7 +1455,7 @@ inline int RingChalMaster::GetStartPosition(Respawn* out, int idx, int c) {
             PlaceCarOnGround(out, &mid, &dir);
             {
                 f32 s = (4.0f / 9.0f) * node->GetFloat("speed", 0.0f);
-                TScale(&out->vel, &out->place.rot.z, s);
+                ScaleVector(&out->vel, out->place.rot.z, s);
             }
             return 1;
         }

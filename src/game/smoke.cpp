@@ -20,11 +20,10 @@ struct EfxInfo;
 
 #include "game/scolor.h"
 #include "game/mathutil.h"
-#include "game/tadds.h"
-#include "game/tscale.h"
 #include "game/vecmul.h"
 
 #include "game/valtable.h"
+#include "game/vec3_inl.h"
 
 extern "C" {
 }
@@ -431,7 +430,7 @@ void ExhaustSmokeMan::Emit(PartSys* emitter, int car, int part) {
     p.y = p.y + smoke_car->m.pos.y;
     p.z = p.z + smoke_car->m.pos.z;
     MulVecM(&d, &exhaust_frame->rot.y, &smoke_car->m.rot);
-    TAddS(&d, &smoke_car->vel, &d, 1.75f);
+    AddScaledVec3(&d, smoke_car->vel, d, 1.75f);
     EmitParticles(emitter, &p, &d);
 }
 
@@ -595,7 +594,7 @@ void RadiatorSmokeMan::Emit(int i) {
     p.x = p.x + c->m.pos.x;
     p.y = p.y + c->m.pos.y;
     p.z = p.z + c->m.pos.z;
-    TScale(&d, &pt->dir, 0.7f);
+    ScaleVector(&d, pt->dir, 0.7f);
     MulVecM(&d, &d, &c->m.rot);
     d.x = d.x + c->vel.x;
     d.y = d.y + c->vel.y;

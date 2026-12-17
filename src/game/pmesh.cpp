@@ -14,7 +14,7 @@
 #include "game/plainvec.h"
 #include "game/byteswap.h"
 #include "game/mathutil.h"
-#include "game/tadds.h"
+#include "game/vec3_inl.h"
 
 struct PCell {
     PVec3 center;  // offset 0x0
@@ -78,7 +78,7 @@ void FindSphereMeshContacts(PMesh* mesh, const PVec3* pos, RVec3* out, int* coun
             }
             PVec3* edge = t->edge;
             PVec3 proj;
-            TAddS(&proj, &lp, TriNormal(t), dist);
+            AddScaledVec3(&proj, lp, *TriNormal(t), dist);
             PVec3 tv[3];
             tv[0] = mesh->verts[t->v[0]];
             tv[1] = mesh->verts[t->v[1]];

@@ -11,11 +11,11 @@
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/weather.h"
-#include "game/tadds.h"
 #include "game/mathutil.h"
 #include "game/rvec.h"
 #include <revolution/MTX/vec.h>
 #include <math.h>
+#include "game/vec3_inl.h"
 
 // WeatherDef: game/weather.h.
 struct VisTest;  // visibility handle defined by gx.cpp
@@ -195,7 +195,7 @@ void DrawLensFlares(FlareSet* flare_set) {
     ValMatrix* c = GetCameraMatrix();
     RVec3 pivot;
     RVec3 dir;
-    TAddS(&pivot, &c->pos, &c->rot.z, flare_set->pivotDepth);
+    AddScaledVec3(&pivot, c->pos, c->rot.z, flare_set->pivotDepth);
     dir.x = pivot.x - flare_set->sunPos.x;
     dir.y = pivot.y - flare_set->sunPos.y;
     dir.z = pivot.z - flare_set->sunPos.z;

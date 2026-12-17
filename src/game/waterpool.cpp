@@ -18,7 +18,6 @@
 #include "game/texture.h"
 #include "game/valtable.h"
 #include "game/log.h"
-#include "game/tadds.h"
 #include "game/moduletag.h"
 #include "game/modelinfo.h"
 #include "game/partparams.h"
@@ -31,6 +30,7 @@
 #include "game/sqrtf.h"
 #include "game/vecmul.h"
 #include "game/round.h"
+#include "game/vec3_inl.h"
 
 struct PoolDesc {
     f32 scale;      // offset 0x0
@@ -481,7 +481,7 @@ extern "C" void SplashCarInWater(EfxCar* car) {
         v.z = car->vel.z + car->m.rot.x.z * kick;
         up = MinF(5.0f, up);
         ValPoint flat;
-        TAddS(&v, &v, &car->m.rot.y, up);
+        AddScaledVec3(&v, v, car->m.rot.y, up);
         SetPt(&flat, car->vel.x, car->vel.z);
         f32 s = SqrtF(flat.x * flat.x + flat.y * flat.y);
         int n = (int)(0.25f * s) < 6 ? (int)(0.25f * s) : 6;
@@ -538,8 +538,8 @@ WaterPool::WaterPool(const PoolDesc* pool_desc, const PoolGeom* geometry, const 
     u.x = geometry->up.x;
     u.y = 0.0f;
     u.z = geometry->up.y;
-    TAddS(&c, &geometry->origin, &r, 0.5f);
-    TAddS(&c, &c, &u, 0.5f);
+    AddScaledVec3(&c, geometry->origin, r, 0.5f);
+    AddScaledVec3(&c, c, u, 0.5f);
     AddBetaRacePuddle(&c, radius);
 }
 

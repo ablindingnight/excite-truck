@@ -34,7 +34,7 @@ void AddPhobNodeToCell(void* cell, void* body);                             // c
 #include "game/mat3_inl.h"
 
 #include "game/rpacket.h"
-#include "game/tscale.h"
+#include "game/vec3_inl.h"
 
 // A contact point in body space (corners.cpp); the body keeps its corners in a list.
 class RigidBody;
@@ -278,8 +278,8 @@ void RigidBody::Update(void) {
         impT.x *= inv;
         impT.y *= inv;
         impT.z *= inv;
-        TAddSTo(&force, &impF, 59.94f);
-        TAddSTo(&torque, &impT, 59.94f);
+        AddScaledVec3(&force, force, impF, 59.94f);
+        AddScaledVec3(&torque, torque, impT, 59.94f);
         for (i = 0; i < nImp; i++) {
             p = imps[i];
             if (p->by) {
@@ -309,17 +309,17 @@ void RigidBody::Update(void) {
     }
     impW = 0.0f;
     nImp = 0;
-    TAddSTo(&vel, &force, 0.0166833512f * invMass);
-    TScale(&accel, &force, invMass);
+    AddScaledVec3(&vel, vel, force, 0.0166833512f * invMass);
+    ScaleVector(&accel, force, invMass);
     if (PSVECDotProduct(&vel, &vel) > 90000.0f) {
         PSVECNormalize(&vel, &vel);
         vel.x *= 300.0f;
         vel.y *= 300.0f;
         vel.z *= 300.0f;
     }
-    TAddSTo(&mtx.pos, &vel, 0.0166833512f);
+    AddScaledVec3(&mtx.pos, mtx.pos, vel, 0.0166833512f);
     MulVecM(&aaccel, &torque, &worldInvI);
-    TAddSTo(&avel, &aaccel, 0.0166833512f);
+    AddScaledVec3(&avel, avel, aaccel, 0.0166833512f);
     if (PSVECDotProduct(&avel, &avel) > 100.0f) {
         PSVECNormalize(&avel, &avel);
         avel.x *= 10.0f;
@@ -329,7 +329,7 @@ void RigidBody::Update(void) {
     {
         ValMatrix r;
 
-        TScale(&dr, &avel, 0.0166833512f);
+        ScaleVector(&dr, avel, 0.0166833512f);
         SetRotVec(r.rot, dr);
         Mat3Mul(&mtx.rot, &mtx.rot, &r.rot);
     }
@@ -370,8 +370,8 @@ void RigidBody::Flush(RVec3* out_force, RVec3* out_torque) {
         impT.x *= inv;
         impT.y *= inv;
         impT.z *= inv;
-        TAddSTo(&force, &impF, 59.94f);
-        TAddSTo(&torque, &impT, 59.94f);
+        AddScaledVec3(&force, force, impF, 59.94f);
+        AddScaledVec3(&torque, torque, impT, 59.94f);
         NotifyAll();
         OnImpulses(&impF, &impT);
         impF.x = 0.0f;

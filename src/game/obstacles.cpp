@@ -31,12 +31,12 @@
 #include <string.h>
 #include "game/mathutil.h"
 #include "game/psys.h"
-#include "game/tscale.h"
 #include <math.h>
 #include "game/lerpmtx.h"
 #include "game/jointdata.h"
 #include "game/modelinfo.h"
 #include "game/obstshape.h"
+#include "game/vec3_inl.h"
 
 // A visitor called for each obstacle in a linked chain.
 
@@ -933,7 +933,7 @@ void FencePole::Update(void) {
         ValVec3 c;
         PSVECCrossProduct(&mtx.rot.y, &restPose.rot.y, &c);
         if (mtx.rot.y.y < 0.92f) {
-            TAddSTo(&avel, &c, 0.1f);
+            AddScaledVec3(&avel, avel, c, 0.1f);
         }
         mtx.pos.x = restPose.pos.x;
         mtx.pos.y = restPose.pos.y;

@@ -23,7 +23,6 @@ struct EfxInfo;
 #include "game/texture.h"
 #include "game/log.h"
 #include "game/moduletag.h"
-#include "game/tadds.h"
 #include "game/partparams.h"
 #include "game/math_types.h"
 #include "game/plainvec.h"
@@ -35,7 +34,6 @@ struct EfxInfo;
 
 #include "game/fxseq.h"
 #include "game/clamp01.h"
-#include "game/tscale.h"
 #include "game/vecmul.h"
 
 extern "C" {
@@ -561,8 +559,8 @@ void RingFireMan::Tick(FireRing* ring, f32 dt) {
     f32 b = GetRandomFloatInRange(0, -s, s);
     RVec3 velocity(0.0f, 0.0f, 0.0f);
     ValVec3 emit_pos;
-    TAddS(&emit_pos, &ring->patch_center, &ring->e1, a);
-    TAddS(&emit_pos, &emit_pos, &ring->e2, b);
+    AddScaledVec3(&emit_pos, ring->patch_center, ring->e1, a);
+    AddScaledVec3(&emit_pos, emit_pos, ring->e2, b);
     emit_pos.y += 0.125f;
     EmitParticles(emitter, &emit_pos, &velocity);
     SpawnLargeFireSmoke(&emit_pos, &velocity);
@@ -729,9 +727,9 @@ void RingSlots::Add(int id, const ValVec3* p, const ValVec3* e1, const ValVec3* 
         corners[0].x += e2->x;
         corners[0].y += e2->y;
         corners[0].z += e2->z;
-        TAddS(&corners[1], &corners[0], e1, -2.0f);
-        TAddS(&corners[2], &corners[0], e2, -2.0f);
-        TAddS(&corners[3], &corners[2], e1, -2.0f);
+        AddScaledVec3(&corners[1], corners[0], *e1, -2.0f);
+        AddScaledVec3(&corners[2], corners[0], *e2, -2.0f);
+        AddScaledVec3(&corners[3], corners[2], *e1, -2.0f);
         BeginProfileZone(gFireOwnerName, gFireProfileCategory);
         for (int i = 0; i < 4; i++) {
             SnapToGroundWithHint(&hint, &corners[i]);
@@ -965,8 +963,8 @@ void GroundFire::Corners(ValVec3* center, ValVec3* e1, ValVec3* e2) {
     center->x = center->x + m.pos.x;
     center->y = center->y + m.pos.y;
     center->z = center->z + m.pos.z;
-    TScale(e1, &rows.x, 0.4f);
-    TScale(e2, &rows.z, 0.75f);
+    ScaleVector(e1, rows.x, 0.4f);
+    ScaleVector(e2, rows.z, 0.75f);
 }
 
 void GroundFire::Start(int idx) {
@@ -1201,11 +1199,11 @@ void ExhaustTorchMan::DrawEdge(const ValVec3* center, int frame, const ValVec3* 
     f32 v0;
     f32 v1;
     CellUV(frame, &u0, &u1, &v0, &v1);
-    TAddS(&corners[0], center, right, -len);
-    TAddS(&corners[0], &corners[0], up, len);
-    TAddS(&corners[1], &corners[0], right, 2.0f * len);
-    TAddS(&corners[2], &corners[0], up, -2.0f * len);
-    TAddS(&corners[3], &corners[1], up, -2.0f * len);
+    AddScaledVec3(&corners[0], *center, *right, -len);
+    AddScaledVec3(&corners[0], corners[0], *up, len);
+    AddScaledVec3(&corners[1], corners[0], *right, 2.0f * len);
+    AddScaledVec3(&corners[2], corners[0], *up, -2.0f * len);
+    AddScaledVec3(&corners[3], corners[1], *up, -2.0f * len);
     Vertex(0xC0FFFFFF, 0, corners[0], u0, v0);
     Vertex(0xC0FFFFFF, 0, corners[1], u1, v0);
     Vertex(0xC0FFFFFF, 1, corners[2], u0, v1);
@@ -1219,18 +1217,18 @@ void ExhaustTorchMan::DrawFace(const TorchEntry* torch_entry, int frame, f32 len
     f32 v0;
     f32 v1;
     CellUV(frame, &u0, &u1, &v0, &v1);
-    TAddS(&corners[0], &torch_entry->pose.pos, &torch_entry->pose.rot.z, -len);
-    TAddS(&corners[1], &corners[0], &torch_entry->pose.rot.y, 2.0f * len);
-    TAddS(&corners[2], &corners[0], &torch_entry->pose.rot.z, 2.0f * len);
-    TAddS(&corners[3], &corners[1], &torch_entry->pose.rot.z, 2.0f * len);
+    AddScaledVec3(&corners[0], torch_entry->pose.pos, torch_entry->pose.rot.z, -len);
+    AddScaledVec3(&corners[1], corners[0], torch_entry->pose.rot.y, 2.0f * len);
+    AddScaledVec3(&corners[2], corners[0], torch_entry->pose.rot.z, 2.0f * len);
+    AddScaledVec3(&corners[3], corners[1], torch_entry->pose.rot.z, 2.0f * len);
     Vertex(0xC0FFFFFF, 0, corners[0], u0, v0);
     Vertex(0xC0FFFFFF, 0, corners[1], u1, v0);
     Vertex(0xC0FFFFFF, 1, corners[2], u0, v1);
     Vertex(0xC0FFFFFF, 1, corners[3], u1, v1);
-    TAddS(&corners[0], &torch_entry->pose.pos, &torch_entry->pose.rot.x, -len);
-    TAddS(&corners[1], &corners[0], &torch_entry->pose.rot.y, 2.0f * len);
-    TAddS(&corners[2], &corners[0], &torch_entry->pose.rot.x, 2.0f * len);
-    TAddS(&corners[3], &corners[1], &torch_entry->pose.rot.x, 2.0f * len);
+    AddScaledVec3(&corners[0], torch_entry->pose.pos, torch_entry->pose.rot.x, -len);
+    AddScaledVec3(&corners[1], corners[0], torch_entry->pose.rot.y, 2.0f * len);
+    AddScaledVec3(&corners[2], corners[0], torch_entry->pose.rot.x, 2.0f * len);
+    AddScaledVec3(&corners[3], corners[1], torch_entry->pose.rot.x, 2.0f * len);
     Vertex(0xC0FFFFFF, 0, corners[0], u0, v0);
     Vertex(0xC0FFFFFF, 0, corners[1], u1, v0);
     Vertex(0xC0FFFFFF, 1, corners[2], u0, v1);
@@ -1250,7 +1248,7 @@ void ExhaustTorchMan::DrawEdges(void) {
                 const ValMatrix* part = GetCarExhaustFrame(model, k);
                 TransformTorchPart(i, part);
                 ValVec3 p;
-                TAddS(&p, &entries[i].pose.pos, &entries[i].pose.rot.y, entry->len);
+                AddScaledVec3(&p, entries[i].pose.pos, entries[i].pose.rot.y, entry->len);
                 DrawEdge(&p, entry->frame, right, up, 0.4f * entry->len);
             }
         }
@@ -1269,7 +1267,7 @@ void ExhaustTorchMan::DrawFaces(void) {
                 TransformTorchPart(i, part);
                 ValVec3 p;
                 const f32 length = entry->len;
-                TAddS(&p, &entries[i].pose.pos, &entries[i].pose.rot.y, length);
+                AddScaledVec3(&p, entries[i].pose.pos, entries[i].pose.rot.y, length);
                 DrawFace(entry, entry->frame, length);
             }
         }

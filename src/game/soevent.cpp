@@ -15,7 +15,6 @@
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/vecmul.h"
-#include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/carbody.h"
 #include "game/mutphob.h"
@@ -25,6 +24,7 @@
 #include "game/plainvec.h"
 #include "game/mathutil.h"
 #include "game/deity.h"
+#include "game/vec3_inl.h"
 
 extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
@@ -308,11 +308,11 @@ void SpawnEventChunks(SoSpawn* spawn_config, StaticCollObject* obj, const RVec3*
     xf.rot = obj->pose.rot;
     RVec3 v;
     v = *vel;
-    TScale(&v, &v, mass / 0.016683351f);
+    ScaleVector(&v, v, mass / 0.016683351f);
     for (int i = 0; i < spawn_config->count; i++) {
         SoChunk* chunk = &spawn_config->chunks[i];
         RVec3 at;
-        TScale(&at, &chunk->offset, -1.0f);
+        ScaleVector(&at, chunk->offset, -1.0f);
         MulVec(&xf.pos, &chunk->offset, &obj->pose.rot.x);
         const RVec3& origin = obj->pose.pos;
         xf.pos.x += origin.x;
@@ -322,7 +322,7 @@ void SpawnEventChunks(SoSpawn* spawn_config, StaticCollObject* obj, const RVec3*
         int surf = chunk->ownConfig ? chunk->config.surf : spawn_config->config.surf;
         MutPhob* p = SpawnMutPhob(spawn_config->model, chunk->mask, &xf, &at, cfg, obj);
         RVec3 f;
-        TScale(&f, &v, chunk->forceScale);
+        ScaleVector(&f, v, chunk->forceScale);
         RVec3 hit = *pos;
         p->OnHit(&f, &hit, surf, 0);
         f32 pm = p->mass / 0.016683351f;

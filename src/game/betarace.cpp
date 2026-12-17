@@ -130,6 +130,7 @@ static inline void SafeDelete(T*& p) {
 // Layout elements (see ovlayout.cpp).
 #include "game/artelem.h"
 #include "game/raceresultentry.h"
+#include "game/vec3_inl.h"
 
 // Race event listeners BetaMaster registers itself with.
 
@@ -859,7 +860,6 @@ public:
 
 #include "game/settings.h"
 #include "game/mathutil.h"
-#include "game/tscale.h"
 
 Settings* GetRaceEventInfo(void);
 extern "C" {
@@ -3157,7 +3157,7 @@ inline void DrawSpin(const RVec3& pos, const ValMatrix* src) {
     const f32 deltay = box[3] - box[2];
     ValV3 c(box[0] + (box[1] - box[0]) / 2.0f, box[2] + deltay / 2.0f, box[4] + halfz);
     V3 n;
-    TScale(&n, &c, -1.0f);
+    ScaleVector(&n, c, -1.0f);
     MulVecM(&n, &n, &b.rot);
     f32 lift = 0.0f;
     b.pos.x += n.x;

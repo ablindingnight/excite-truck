@@ -16,8 +16,6 @@
 #include "game/rmtx.h"
 #include "game/psys.h"
 #include "game/mathutil.h"
-#include "game/tadds.h"
-#include "game/tscale.h"
 
 // A distance constraint between two particles.
 struct PStick {
@@ -249,13 +247,13 @@ void RelaxPhysicsConstraints(PSys* sys) {
             MulRot(&axis, link->d, link->g);
             SubVec(&d, pb, pa);
             f32 dot = PSVECDotProduct(&axis, &d);
-            TScale(&proj, &axis, dot);
+            ScaleVector(&proj, axis, dot);
             f32 len = PSVECMag(&proj);
             f32 den = len * (wb + wa);
             den = MaxF(den, 0.0001f);
             f32 k = link->c * len / den;
-            TAddS(pa, pa, &proj, wb * k);
-            TAddS(pb, pb, &proj, -wa * k);
+            AddScaledVec3(pa, *pa, proj, wb * k);
+            AddScaledVec3(pb, *pb, proj, -wa * k);
         }
         for (i = 0; i < sys->nStick; i++) {
             PStick* st = &sys->sticks[i];
@@ -275,8 +273,8 @@ void RelaxPhysicsConstraints(PSys* sys) {
             den = MaxF(den, 0.0001f);
             f32 k = st->stiff * (len - st->rest) / den;
             if (!st->slack || k > 0.0f) {
-                TAddS(pa, pa, &d2, wb * k);
-                TAddS(pb, pb, &d2, -wa * k);
+                AddScaledVec3(pa, *pa, d2, wb * k);
+                AddScaledVec3(pb, *pb, d2, -wa * k);
             }
         }
         for (i = 0; i < sys->nPart; i++) {
@@ -285,13 +283,13 @@ void RelaxPhysicsConstraints(PSys* sys) {
             SubVec(&r, p, &sys->org);
             f32 h = PSVECDotProduct(&r, &sys->up) - sys->collision_radii[i];
             if (h < 0.0f) {
-                TAddS(p, p, &sys->up, -h);
-                TAddS(&v, &v, &sys->up, -PSVECDotProduct(&sys->up, &v));
+                AddScaledVec3(p, *p, sys->up, -h);
+                AddScaledVec3(&v, v, sys->up, -PSVECDotProduct(&sys->up, &v));
                 f32 vv = PSVECDotProduct(&v, &v);
                 if (vv > 0.00001f * 0.00001f) {
                     f32 f = 0.0050000004f / (f32)sqrt(vv);
                     f = MinF(1.0f, f);
-                    TAddS(p, p, &v, -f);
+                    AddScaledVec3(p, *p, v, -f);
                 } else {
                     SubVec(p, p, &v);
                 }
@@ -383,7 +381,7 @@ static inline void SetBodyVelocity(PSys* sys, const RVec3* vel, const RVec3* cen
         SubVec(&r, &sys->pos[i], center);
         PSVECCrossProduct(avel, &r, &v);
         AddTo(&v, vel);
-        TAddS(&sys->old[i], &sys->pos[i], &v, -(1.0f / 60.0f));
+        AddScaledVec3(&sys->old[i], sys->pos[i], v, -(1.0f / 60.0f));
     }
 }
 
@@ -402,7 +400,7 @@ void StepPSysAndGetPoints(PSys* sys, RVec3* out, s32* point_count, const RVec3& 
     sys->org = org;
     sys->up = up;
     RVec3 acceleration;
-    TScale(&acceleration, &push, 1.0f / Lb(200.0f));
+    ScaleVector(&acceleration, push, 1.0f / Lb(200.0f));
     ApplyAcceleration(sys, &acceleration);
     StepPSys(sys);
     s32 k = sys->Count();
@@ -417,7 +415,7 @@ void StepPSysWithForce(PSys* sys, const RVec3& org, const RVec3& up, const RVec3
     sys->org = org;
     sys->up = up;
     RVec3 acceleration;
-    TScale(&acceleration, &push, 1.0f / Lb(200.0f));
+    ScaleVector(&acceleration, push, 1.0f / Lb(200.0f));
     ApplyAcceleration(sys, &acceleration);
     StepPSys(sys);
 }

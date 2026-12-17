@@ -14,7 +14,6 @@
 #include "game/world.h"
 #include "game/mrender.h"
 #include "game/log.h"
-#include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include <revolution/MTX/vec.h>
@@ -39,6 +38,7 @@ void __destroy_arr(void* p, void* dtor, u32 size, u32 n);
 
 // drone keeps its dead weak TrackMod and TrackInst tables (zero blocks after its own; FACTS 2026-11-17 08:29).
 #include "game/trackinst.h"
+#include "game/vec3_inl.h"
 
 // One key of a linear path (0x20).
 struct LinearKey {
@@ -463,8 +463,8 @@ static inline void HermitePosition(PVec* out, const PVec* p1, const PVec* p2,
     f32 p1z = p1->z;
     a.z = p1z * h00;
     f32 h10 = 0.5f * (u + (u3 - 2.0f * u2));
-    TAddSTo(&a, m0, h10);
-    TAddSTo(&a, m1, 0.5f * (u3 - u2));
+    AddScaledVec3(&a, a, *m0, h10);
+    AddScaledVec3(&a, a, *m1, 0.5f * (u3 - u2));
     out->x = a.x + p2->x * (-2.0f * u3 + threeSquare);
     out->y = a.y + p2->y * (-2.0f * u3 + threeSquare);
     out->z = a.z + p2->z * (-2.0f * u3 + threeSquare);

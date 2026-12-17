@@ -29,7 +29,6 @@
 #include "game/v2.h"
 #include "game/raceopts.h"
 #include "game/plainvec.h"
-#include "game/tscale.h"
 #include "game/mathutil.h"
 #include "game/groundvis.h"
 #include "game/rvec.h"
@@ -38,6 +37,7 @@
 #include "game/cartypes.h"
 #include "game/raceresultentry.h"
 #include "game/statepacket.h"
+#include "game/vec3_inl.h"
 
 extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
@@ -132,7 +132,7 @@ void GetTeleportSpot(CarPlace* t, const ILPos* at) {
     }
     PlaceCarAtLinePos(t, &p, 0.0f);
     t->line_start_point = 0;
-    TScale(&t->vel, &t->place.rot.z, Mph(60.0f));
+    ScaleVector(&t->vel, t->place.rot.z, Mph(60.0f));
     ValVec3 v = t->place.pos;
     if (gBridgeTeleportBounds && IsPointInBoundSet(gBridgeTeleportBounds, v.x, v.z)) {
         v.y += 200.0f;

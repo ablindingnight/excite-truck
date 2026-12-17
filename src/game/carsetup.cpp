@@ -17,7 +17,7 @@
 
 #include "game/carsetup.h"
 #include "game/mathutil.h"
-#include "game/tscale.h"
+#include "game/vec3_inl.h"
 
 // Unit-local (port ODR: other units define a different Tweak).
 namespace {
@@ -146,7 +146,7 @@ void LoadCarChassisParams(CarSetup* s, ValueTable* table) {
     s->modelOffset.Set(0.0f, -s->collideCmHeight, -(s->balance - 0.5f) * s->wheelbase);
     if (node->Has("model_offset")) {
         const ValVec3& model_offset = node->GetVec3("model_offset");
-        TAddSTo(&s->modelOffset, &model_offset, 0.0254f);
+        AddScaledVec3(&s->modelOffset, s->modelOffset, model_offset, 0.0254f);
     }
 
     table->FindChild("Front");

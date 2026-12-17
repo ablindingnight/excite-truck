@@ -8,8 +8,8 @@
 #include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
-#include "game/tscale.h"
 #include <math.h>
+#include "game/vec3_inl.h"
 
 
 
@@ -69,7 +69,7 @@ void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2) {
                 v.z += right->z * w;
                 AddStripDrawVertex(v.x, v.y, v.z, 1.0f, v0, c, 0);
                 v.y += 105.0f;
-                TAddSTo(&v, right, -w);
+                AddScaledVec3(&v, v, *right, -w);
                 AddStripDrawVertex(v.x, v.y, v.z, 0.0f, v1, color & 0xFFFFFF, 1);
                 v.x += right->x * w;
                 v.y += right->y * w;
@@ -106,7 +106,7 @@ void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2) {
                 v.x = pts->x + right->x * s;
                 v.y = pts->y + right->y * s;
                 v.z = pts->z + right->z * s;
-                TAddSTo(&v, &cam->rot.z, 0.1f);
+                AddScaledVec3(&v, v, cam->rot.z, 0.1f);
                 AddStripDrawVertex(v.x, v.y, v.z, 0.0f, v0, c, 0);
                 s = 4.0f * w;
                 v.x += right->x * s;
@@ -114,7 +114,7 @@ void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2) {
                 v.z += right->z * s;
                 AddStripDrawVertex(v.x, v.y, v.z, 1.0f, v0, c, 0);
                 v.y += 105.0f;
-                TAddSTo(&v, right, 4.0f * -w);
+                AddScaledVec3(&v, v, *right, 4.0f * -w);
                 AddStripDrawVertex(v.x, v.y, v.z, 0.0f, v1, color & 0xFFFFFF, 1);
                 s = 4.0f * w;
                 v.x += right->x * s;
@@ -141,8 +141,8 @@ void DrawGateBarSegment(const ValVec3* from, const ValVec3* to, s32 tex, f32 fad
         dir.y = seg.a.y - seg.b.y;
         dir.z = seg.a.z - seg.b.z;
         PSVECNormalize(&dir, &dir);
-        TAddSTo(&seg.a, &dir, len / 2);
-        TAddSTo(&seg.b, &dir, -len / 2);
+        AddScaledVec3(&seg.a, seg.a, dir, len / 2);
+        AddScaledVec3(&seg.b, seg.b, dir, -len / 2);
     }
     f32 m = Clamp(InvLerp(0.0f, 0.5f, fade), 0.0f, 1.0f);
     int alpha = (int)Lerp(0.0f, 200.0f, m);

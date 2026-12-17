@@ -9,8 +9,6 @@
 #include "game/loading.h"
 #include "game/ground.h"
 #include "game/log.h"
-#include "game/tadds.h"
-#include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/carbody.h"
 #include "game/mathutil.h"
@@ -25,6 +23,7 @@
 #include <string.h>
 #include <math.h>
 #include "game/clamp01.h"
+#include "game/vec3_inl.h"
 
 extern f32 gCamLiftParams[];
 
@@ -316,7 +315,7 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
         }
         if (!IsCameraModeValid(prev) || c->carReset || air) {
             c->trailPose = c->carFrame;
-            TAddS(&c->trailPose.pos, &c->trailPose.pos, &c->carFrame.rot.z, -20.0f);
+            AddScaledVec3(&c->trailPose.pos, c->trailPose.pos, c->carFrame.rot.z, -20.0f);
             if (!seven) {
                 c->trailPose.pos.y += 10.0f;
             } else {
@@ -395,7 +394,7 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
     c->trailPose = c->pose;
     c->pose.pos.y = c->pose.pos.y - 0.1f;
     if (seven || c->car->look_back) {
-        TScale(&c->pose.pos, &c->carFrame.pos, 2.0f);
+        ScaleVector(&c->pose.pos, c->carFrame.pos, 2.0f);
         c->pose.pos.x = c->pose.pos.x - c->trailPose.pos.x;
         c->pose.pos.y = c->pose.pos.y - c->trailPose.pos.y;
         c->pose.pos.z = c->pose.pos.z - c->trailPose.pos.z;
@@ -474,7 +473,7 @@ void UpdatePhysicsChaseCamera(int mode, int prev, CamRec* c) {
         if (prev != mode && prev <= 11) {
             DebugPrint("physcam: %d != %d (tv = %d)", prev, mode, 11);
             c->trailPose = c->carFrame;
-            TAddS(&c->trailPose.pos, &c->trailPose.pos, &c->carFrame.rot.z, -10.0f);
+            AddScaledVec3(&c->trailPose.pos, c->trailPose.pos, c->carFrame.rot.z, -10.0f);
         }
         f32 along = PSVECDotProduct(&c->carFrame.rot.z, &c->carVel);
         // The original computes a travel direction here and never uses it (its compares survive).
@@ -551,7 +550,7 @@ void UpdatePhysicsChaseCamera(int mode, int prev, CamRec* c) {
         forward->x = forward->x * inv3;
         forward->y = forward->y * inv3;
         forward->z = forward->z * inv3;
-        TAddS(&c->trailPose.pos, &target, forward, -13.0f);
+        AddScaledVec3(&c->trailPose.pos, target, *forward, -13.0f);
         CVec3 fw = c->trailPose.rot.z;
         f32 out = -dist;
         c->pose.pos.x = c->carFrame.pos.x + fw.x * out;
@@ -606,7 +605,7 @@ void UpdateChaseCameraView(CamRec* c) {
     lift = CarHeight(c->car) + 2.1f;
     if (c->prevMode != 9) {
         c->trailPose = c->carFrame;
-        TAddS(&c->trailPose.pos, &c->trailPose.pos, &c->carFrame.rot.z, -10.0f);
+        AddScaledVec3(&c->trailPose.pos, c->trailPose.pos, c->carFrame.rot.z, -10.0f);
     }
     on = c->car->look_back ? 1.0f : 0.0f;
     c->fov = CalculateViewAngleScale(c, &dist);

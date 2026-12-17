@@ -20,7 +20,6 @@
 #include "game/mathutil.h"
 #include "game/vecmul.h"
 #include "game/rotvec.h"
-#include "game/tscale.h"
 #include <math.h>
 
 
@@ -93,15 +92,15 @@ void CalculateCameraPoseFromCar(CamRec* c) {
     c->smoothed_up.x = c->smoothed_up.x + n.x * (1.0f - k);
     c->smoothed_up.y = c->smoothed_up.y + n.y * (1.0f - k);
     c->smoothed_up.z = c->smoothed_up.z + n.z * (1.0f - k);
-    TScale(&c->pose.rot.y, &c->smoothed_up, 0.5f);
-    TAddSTo(&c->pose.rot.y, &c->carFrame.rot.y, 0.5f);
+    ScaleVector(&c->pose.rot.y, c->smoothed_up, 0.5f);
+    AddScaledVec3(&c->pose.rot.y, c->pose.rot.y, c->carFrame.rot.y, 0.5f);
     PSVECCrossProduct(&c->pose.rot.y, &c->pose.rot.z, &c->pose.rot.x);
     PSVECCrossProduct(&c->pose.rot.x, &c->pose.rot.y, &c->pose.rot.z);
     Orthonormalize(&c->pose);
     if (!c->reset) {
-        TScale(&c->smoothed_bounce, &c->smoothed_bounce, 0.96f);
+        ScaleVector(&c->smoothed_bounce, c->smoothed_bounce, 0.96f);
         bounce.Set(GetCarBounceX(c->car), GetCarBounceY(c->car), GetCarBounceZ(c->car));
-        TAddSTo(&c->smoothed_bounce, &bounce, 1.0f - 0.96f);
+        AddScaledVec3(&c->smoothed_bounce, c->smoothed_bounce, bounce, 1.0f - 0.96f);
         f32 f = 5.0f * (-0.005f * GetCarBounceZ(c->car));
         c->pose.pos.x = c->pose.pos.x + c->carFrame.rot.z.x * f;
         c->pose.pos.y = c->pose.pos.y + c->carFrame.rot.z.y * f;
@@ -281,8 +280,8 @@ void AdjustCameraForGround(CamRec* c, const CVec3* move) {
     c->smoothed_up.x = c->smoothed_up.x + n.x * (1.0f - k);
     c->smoothed_up.y = c->smoothed_up.y + n.y * (1.0f - k);
     c->smoothed_up.z = c->smoothed_up.z + n.z * (1.0f - k);
-    TScale(&c->pose.rot.y, &c->smoothed_up, 0.5f);
-    TAddSTo(&c->pose.rot.y, &c->carFrame.rot.y, 0.5f);
+    ScaleVector(&c->pose.rot.y, c->smoothed_up, 0.5f);
+    AddScaledVec3(&c->pose.rot.y, c->pose.rot.y, c->carFrame.rot.y, 0.5f);
     PSVECCrossProduct(&c->pose.rot.y, &c->pose.rot.z, &c->pose.rot.x);
     PSVECCrossProduct(&c->pose.rot.x, &c->pose.rot.y, &c->pose.rot.z);
     Orthonormalize(&c->pose);

@@ -9,8 +9,6 @@
 #include "game/common.h"
 #include "game/log.h"
 #include "game/vecmul.h"
-#include "game/tadds.h"
-#include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/rvec.h"
@@ -20,6 +18,7 @@
 #include "macros.h"
 #include <revolution/MTX.h>
 #include "game/mathutil.h"
+#include "game/vec3_inl.h"
 
 extern "C" {
   // ground contact under a point
@@ -93,7 +92,7 @@ void Corner::Hit(RigidBody* body) {
         n.y = world_pos.y - body->mtx.pos.y;
         n.z = world_pos.z - body->mtx.pos.z;
         PSVECNormalize(&n, &n);
-        TScale(&n, &n, -1.0f);
+        ScaleVector(&n, n, -1.0f);
         depth = 0.2f;
     }
     if (depth > 0.0f) {
@@ -102,7 +101,7 @@ void Corner::Hit(RigidBody* body) {
         tangent_velocity.x = point_velocity.x + n.x * -vn;
         tangent_velocity.y = point_velocity.y + n.y * -vn;
         tangent_velocity.z = point_velocity.z + n.z * -vn;
-        TAddS(&vel, &vel, &tangent_velocity, 1.0f / 59.94f);  // one NTSC frame
+        AddScaledVec3(&vel, vel, tangent_velocity, 1.0f / 59.94f);  // one NTSC frame
         f32 mag = PSVECMag(&vel);
         if (mag > 0.02f) {
             f32 s = 0.02f / mag;

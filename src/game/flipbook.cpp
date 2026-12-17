@@ -13,12 +13,11 @@
 #include "game/texture.h"
 #include "game/valtable.h"
 #include <ctype.h>
-#include "game/tadds.h"
-#include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/plainvec.h"
 #include "game/mathutil.h"
 #include "game/ease.h"
+#include "game/vec3_inl.h"
 
 
 
@@ -75,12 +74,12 @@ void DrawFlipbookQuad(const V3* center, u32 color, s32 tex, f32 size, f32 u1, f3
     d.x = m->rot.x.x * -size;
     d.y = m->rot.x.y * -size;
     d.z = m->rot.x.z * -size;
-    TAddSTo(&d, &m->rot.y, size);
+    AddScaledVec3(&d, d, m->rot.y, size);
     FlipCornerAdd(&vertices[0].pos, center, &d);
-    TAddS(&vertices[2].pos, center, &d, -1.0f);
-    TAddSTo(&d, &m->rot.x, 2.0f * size);
+    AddScaledVec3(&vertices[2].pos, *center, d, -1.0f);
+    AddScaledVec3(&d, d, m->rot.x, 2.0f * size);
     FlipCornerAdd(&vertices[1].pos, center, &d);
-    TAddS(&vertices[3].pos, center, &d, -1.0f);
+    AddScaledVec3(&vertices[3].pos, *center, d, -1.0f);
     uv[0] = u1;
     uv[1] = v1;
     uv[2] = u2;

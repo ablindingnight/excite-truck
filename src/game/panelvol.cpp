@@ -25,7 +25,6 @@
 #include "game/mat3_inl.h"
 #include "game/carbody.h"
 #include "game/mathutil.h"
-#include "game/tscale.h"
 
 #include "game/shapes.h"
 
@@ -392,7 +391,7 @@ void PanelVol::Update(void) {
     nrm.x *= 1.0f - 0.9f;
     nrm.y *= 1.0f - 0.9f;
     nrm.z *= 1.0f - 0.9f;
-    TAddSTo(&nrm, &dir, 0.9f);
+    AddScaledVec3(&nrm, nrm, dir, 0.9f);
     PSVECNormalize(&nrm, &nrm);
     pos = p;
     dir = nrm;

@@ -36,9 +36,9 @@ extern "C" void fn_802AB6D0(void);
 #include "game/carmodel.h"
 #include "macros.h"
 #include <revolution/MTX.h>
-#include "game/tscale.h"
 #include "game/mathutil.h"
 #include <math.h>
+#include "game/vec3_inl.h"
 
 
 struct EfxGlobals {
@@ -468,7 +468,7 @@ void UpdateEfxCarData(void) {
         effect_car->vel.y = draw->vel.y;
         effect_car->vel.z = draw->vel.z;
         if (!((f32)__fabs(PSVECDotProduct(&draw->vel, &draw->vel)) <= __float_epsilon[0])) {
-            TScale(&effect_car->dir, &draw->vel, 1.0f / (f32)sqrt(PSVECDotProduct(&draw->vel, &draw->vel)));
+            ScaleVector(&effect_car->dir, draw->vel, 1.0f / (f32)sqrt(PSVECDotProduct(&draw->vel, &draw->vel)));
         } else {
             effect_car->dir.x = 0.0f;
             effect_car->dir.y = 0.0f;

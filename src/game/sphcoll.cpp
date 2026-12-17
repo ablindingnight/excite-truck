@@ -35,7 +35,6 @@
 #include "game/vecmul.h"
 #include "game/psys.h"
 #include "game/units.h"
-#include "game/tscale.h"
 #include "game/carbody.h"
 
 // o = c + d * k
@@ -550,7 +549,7 @@ void DispatchSphereContact(CollShape* shape, CollShape* other_shape, const RVec3
         ResolveShapeContact(shape, other_shape, contact_point, normal, a, b, penetration, u, v);
     } else {
         RVec3 m;
-        TScale(&m, normal, -1.0f);
+        ScaleVector(&m, *normal, -1.0f);
         ResolveShapeContact(other_shape, shape, contact_point, &m, b, a, penetration, v, u);
     }
 }
@@ -698,7 +697,7 @@ void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, 
             slip->y *= s;
             slip->z *= s;
         }
-        TScale(&f, &tangent_velocity, -75000.0f);
+        ScaleVector(&f, tangent_velocity, -75000.0f);
         const f32 value = -2400.0f;
         f32 mass = ((RigidBody*)o)->mass;
         f32 m = mass * value;
@@ -851,7 +850,7 @@ int collide_explicit_sphere_box(CollShape* shape, BoxShape* box, const RVec3* sp
         }
         RigidBody* rb = (RigidBody*)box->owner;
         if (rb) {
-            TScale(&d, &((RigidBody*)rb)->vel, -1.0f);
+            ScaleVector(&d, ((RigidBody*)rb)->vel, -1.0f);
             len = PSVECMag(&d);
             if (debug) {
                 DebugPrint("tunneling: %1.2f", len);
@@ -1076,7 +1075,7 @@ int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, c
         if (pb) {
             DispatchSphereContact(sphere, box, &contact_point, &n, 0, 0, comp, fp, fq);
         } else {
-            TScale(&n, &n, -1.0f);
+            ScaleVector(&n, n, -1.0f);
             DispatchSphereContact(box, sphere, &contact_point, &n, 0, 0, comp, fq, fp);
         }
         return 1;
@@ -1437,7 +1436,7 @@ int CollideTubes(TubeShape* tube, TubeShape* other_tube, int clamp, CollShape* w
     }
     RVec3 at = Midpoint(pa, pb);
     RVec3 nrm;
-    TScale(&nrm, &diff, -1.0f / dist);
+    ScaleVector(&nrm, diff, -1.0f / dist);
     DispatchSphereContact(who ? who : tube, other_tube, &at, &nrm, 0, 0, pen, 0.0f, 0.0f);
     return 1;
 }
@@ -2393,7 +2392,7 @@ void SphereGroup::Collide(u8* q) {
                 RVec3 vel;
                 f32 depth;
                 GetMassListWheelPos(id, w, &wp);
-                TScale(&vel, &((CarBody*)car)->mtx.rot.x, 0.3048f);
+                ScaleVector(&vel, ((CarBody*)car)->mtx.rot.x, 0.3048f);
                 if (CollideSpherePolyhedron(wp.v, (u32)q, &hit.x, &depth, &n.x, vel, 1.0f)) {
                     BlendCarContact(id, w, &hit, &n);
                 }

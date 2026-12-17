@@ -102,9 +102,8 @@ extern "C" {
 #include "game/clamp01.h"
 #include "game/nearzero.h"
 #include "game/round.h"
-#include "game/tadds.h"
-#include "game/tscale.h"
 #include "game/textelem.h"
+#include "game/vec3_inl.h"
 
 // Arrow/marker vertex.
 struct MarkVtx {
@@ -447,10 +446,10 @@ void DrawArrowMarker(const ValVec3* at, u32 color, f32 size) {
     vertices[0].pos.x = 0.0f;
     vertices[0].pos.y = 0.0f;
     vertices[0].pos.z = 0.0f;
-    TAddS(&vertices[1].pos, &up, &side, -1.0f);
-    TAddS(&vertices[2].pos, &up, &side, 1.0f);
-    TAddS(&vertices[3].pos, &up, &fwd, -1.0f);
-    TAddS(&vertices[4].pos, &up, &fwd, 1.0f);
+    AddScaledVec3(&vertices[1].pos, up, side, -1.0f);
+    AddScaledVec3(&vertices[2].pos, up, side, 1.0f);
+    AddScaledVec3(&vertices[3].pos, up, fwd, -1.0f);
+    AddScaledVec3(&vertices[4].pos, up, fwd, 1.0f);
     dark = DarkenColor(color);
     for (i = 0; i < 5; i++) {
         vertices[i].color = color;
@@ -867,7 +866,7 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
                 v.x = dst.x - pos->x;
                 v.y = dst.y - pos->y;
                 v.z = dst.z - pos->z;
-                TScale(&v, &v, 1.0f / t);
+                ScaleVector(&v, v, 1.0f / t);
                 v.y += 9.81f * t;
                 placement.place.pos.x = rec->mtx.pos.x;
                 placement.place.pos.y = rec->mtx.pos.y;
@@ -889,7 +888,7 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
                 NormV2(&d);
                 PlaceCarOnGround(&placement, &to, &d);
                 placement.place.pos.y += 3.0f;
-                TScale(&placement.vel, &placement.place.rot.z, Mph(20.0f));
+                ScaleVector(&placement.vel, placement.place.rot.z, Mph(20.0f));
             }
         } else if (rec->mtx.rot.y.y < 0.2f) {
             fwd.x = rec->mtx.rot.z.x;
@@ -1217,7 +1216,7 @@ inline int CrushSubTaskMgr::GetDriveTarget(V2* pos, f32* speed, int car, int d, 
 inline int CrushSubTaskMgr::vf10(V2* pos, f32* speed, int car, int d, u32* flags) {
     RaceCarRec* rec = GetRaceCarRec(car);
     ValVec3 p;
-    TAddS(&p, &rec->mtx.pos, &rec->mtx.rot.z, 50.0f);
+    AddScaledVec3(&p, rec->mtx.pos, rec->mtx.rot.z, 50.0f);
     pos->x = p.x;
     pos->y = p.z;
     *flags = 0x21F;

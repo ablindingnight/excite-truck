@@ -12,7 +12,7 @@
 #include "game/red.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
-#include "game/tscale.h"
+#include "game/vec3_inl.h"
 
 struct DVtx {
     ValVec3 pos;    // offset 0x0
@@ -90,24 +90,24 @@ void DrawDebugFrameAxes(const ValMatrix* m, u32 c0, u32 c1) {
             pos.y += m->pos.y;
             pos.z += m->pos.z;
             AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c0, 1);
-            TAddSTo(&pos, &m->rot.z, 2.0f);
+            AddScaledVec3(&pos, pos, m->rot.z, 2.0f);
             AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c1, 1);
         }
-        TAddSTo(&pos, &m->rot.x, 2.0f);
+        AddScaledVec3(&pos, pos, m->rot.x, 2.0f);
         AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c1, 0);
-        TAddSTo(&pos, &m->rot.y, 2.0f);
-        TAddSTo(&pos, &m->rot.x, -2.0f);
+        AddScaledVec3(&pos, pos, m->rot.y, 2.0f);
+        AddScaledVec3(&pos, pos, m->rot.x, -2.0f);
         AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c1, 1);
-        TAddSTo(&pos, &m->rot.x, 2.0f);
+        AddScaledVec3(&pos, pos, m->rot.x, 2.0f);
         AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c1, 1);
-        TAddSTo(&pos, &m->rot.z, -2.0f);
+        AddScaledVec3(&pos, pos, m->rot.z, -2.0f);
         AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c0, 0);
-        TAddSTo(&pos, &m->rot.x, -2.0f);
+        AddScaledVec3(&pos, pos, m->rot.x, -2.0f);
         AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c0, 0);
-        TAddSTo(&pos, &m->rot.y, -2.0f);
-        TAddSTo(&pos, &m->rot.x, 2.0f);
+        AddScaledVec3(&pos, pos, m->rot.y, -2.0f);
+        AddScaledVec3(&pos, pos, m->rot.x, 2.0f);
         AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c0, 1);
-        TAddSTo(&pos, &m->rot.x, -2.0f);
+        AddScaledVec3(&pos, pos, m->rot.x, -2.0f);
         AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c0, 1);
         EndStripDraw();
     }

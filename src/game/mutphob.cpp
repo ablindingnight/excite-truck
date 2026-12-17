@@ -25,7 +25,6 @@
 #include "game/rigid.h"
 #include "game/shapes.h"
 #include "game/mathutil.h"
-#include "game/tscale.h"
 
 extern "C" {
 }
@@ -54,6 +53,7 @@ struct MutPose {
 };
 
 #include "game/mutphob.h"
+#include "game/vec3_inl.h"
 
 s32 gMutPhobCount;  // chunks in the pool
 MutPhob* gMutPhobs[64];
@@ -362,7 +362,7 @@ void SwingMutPhobUpright(MutPhob* chunk, f32 now) {
         chunk->avel.x *= k;
         chunk->avel.y *= k;
         chunk->avel.z *= k;
-        TAddSTo(&chunk->avel, &axis, 0.2f);
+        AddScaledVec3(&chunk->avel, chunk->avel, axis, 0.2f);
         chunk->mtx.pos = chunk->home.pos;
         chunk->CollVolume::Transform();
     } else {

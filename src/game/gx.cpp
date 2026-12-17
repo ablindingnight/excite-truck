@@ -21,7 +21,6 @@
 #include "game/mem.h"
 #include "game/gx.h"
 #include "game/log.h"
-#include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
 #include "game/texstate.h"
@@ -1315,7 +1314,7 @@ void UpdateRenderState(void) {
         GXColor w = CreateGXColor(0xFF, 0xFF, 0xFF, 0xFF);
         GXColor k = CreateGXColor(0, 0, 0, 0xFF);
         V3 p;
-        TScale(&p, &gGxLight.state.dir, -1048576.0f);
+        ScaleVector(&p, gGxLight.state.dir, -1048576.0f);
         GXInitLightPos((GXLightObj*)&gGxLight.obj, p.x, p.y, -p.z);
         GXInitLightColor((GXLightObj*)&gGxLight.obj, (GXColor)(ScaleColor(gGxLight.state.color, gGxLight.state.scale)));
         GXInitLightDistAttn((GXLightObj*)&gGxLight.obj, 1.0f, 1.0f, (GXDistAttnFn)0);

@@ -12,8 +12,6 @@ class CarBody;
 #include "game/common.h"
 #include "game/gamemode.h"
 #include "game/log.h"
-#include "game/tadds.h"
-#include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include <revolution/MTX/vec.h>
@@ -26,6 +24,7 @@ class CarBody;
 #include "game/centerline.h"
 #include "game/mathutil.h"
 #include "game/units.h"
+#include "game/vec3_inl.h"
 
 // The rigid body a car body is (rigid.cpp); CarBody below is still declared flat.
 struct RVec3;
@@ -146,7 +145,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
         t = time / ramp;
         t = Clamp(t, 0.0f, 1.0f);
         target = vel + t * (depth - vel);
-        TAddS(&p, &car->mtx.pos, &v, 0.016683351f);
+        AddScaledVec3(&p, car->mtx.pos, v, 0.016683351f);
         dist = PlaneDist(&n, &p, &owner->plane->origin);
         // Unused, as in retail: only its compare of the stored distance survives (what it fed is unproven;
         // its arms create no new float literal - retail has no -1.0f in this function's pool).
@@ -228,9 +227,9 @@ void SpringWall::Set(WallObj* w, SpringCar* car, const RVec3* other) {
         RVec3 p;
         f32 k;
         n = *(RVec3*)w->plane;
-        TAddS(&p, &car->mtx.pos, &car->vel, -0.016683351f);
+        AddScaledVec3(&p, car->mtx.pos, car->vel, -0.016683351f);
         if (other && PSVECDotProduct(other, &n) < 0.0f) {
-            TScale(&n, &n, -1.0f);
+            ScaleVector(&n, n, -1.0f);
         }
         dist = PlaneDist(&n, &p, &w->plane->origin);
         vel = PSVECDotProduct(&car->vel, &n);

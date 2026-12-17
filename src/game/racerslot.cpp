@@ -21,8 +21,7 @@
 #include <string.h>
 #include <math.h>
 #include "game/mathutil.h"
-#include "game/tadds.h"
-#include "game/tscale.h"
+#include "game/vec3_inl.h"
 // Passed to SetSlowMotionScale (name unproven): retail's first .sdata2 entry. A whole number, so MWCC keeps it apart from the
 // pooled 3.0f.
 const f32 kRacerSlotSlowMotionScale = 3;
@@ -140,8 +139,8 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
             u32 a;
             u32 b;
             MulVec(cam->carFrame.rot, side, &dir);
-            TAddSTo(&from, &dir, -0.5f);
-            TAddS(&to, &from, &dir, 5.0f);
+            AddScaledVec3(&from, from, dir, -0.5f);
+            AddScaledVec3(&to, from, dir, 5.0f);
             if (CheckRayActivePhobs(&from, &to, &hit, &nrm, &a, &b, 0)) {
                 room[k] = DistanceAlongAxis(&hit.x, &from.x, &dir.x);
             }
@@ -182,7 +181,7 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
     s->t += 0.016683351f * (f32)(gPhysicsFrame - s->frameNo);
     if (gPhysicsFrame != s->frameNo) {
         ValVec3 at = cam->carFrame.pos;
-        TAddSTo(&at, &cam->carFrame.rot.y, 0.7f);
+        AddScaledVec3(&at, at, cam->carFrame.rot.y, 0.7f);
         ValVec3 d;
         d.x = at.x - s->pos.x;
         d.y = at.y - s->pos.y;

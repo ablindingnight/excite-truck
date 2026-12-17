@@ -8,7 +8,6 @@
 #include "game/random.h"
 #include "game/heightfld.h"
 #include "game/log.h"
-#include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/floatval.h"
 #include "game/sqrtf.h"
@@ -21,6 +20,7 @@
 #include "game/mathutil.h"
 #include "game/mvec4.h"
 #include <math.h>
+#include "game/vec3_inl.h"
 
 // Ring radius (name unproven). A whole number, so MWCC keeps the load.
 const f32 kMWRingRadius = 325;
@@ -145,7 +145,7 @@ void KeepBodyOnRing(MassSet* body, f32 speed) {
             a.x = a.x + axisZ.x * v3;
             a.y = a.y + axisZ.y * v3;
             a.z = a.z + axisZ.z * v3;
-            TScale(&a, &a, 0.98f);
+            ScaleVector(&a, a, 0.98f);
         }
         body->angular_velocity = a;
     }

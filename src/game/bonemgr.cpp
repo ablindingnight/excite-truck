@@ -7,7 +7,6 @@
 #include "game/gx.h"
 #include <string.h>
 #include "game/common.h"
-#include "game/tscale.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/rvec.h"
@@ -57,6 +56,7 @@ typedef RVec3 BVec;
 
 #include "game/mtx33.h"
 #include "game/mathutil.h"
+#include "game/vec3_inl.h"
 
 // Extra words carried by a command (0x8 + 4 * count).
 struct BoneWords {
@@ -232,10 +232,10 @@ void ApplyBoneCmd(BoneCmd* c) {
 
 void SetBillboardBoneVectors(const ValMatrix* frame) {
     BVec v[4];
-    TScale(&v[0], &frame->rot.x, 10.0f);
-    TScale(&v[1], &frame->rot.x, -10.0f);
-    TScale(&v[2], &frame->rot.y, 10.0f);
-    TScale(&v[3], &frame->rot.y, -10.0f);
+    ScaleVector(&v[0], frame->rot.x, 10.0f);
+    ScaleVector(&v[1], frame->rot.x, -10.0f);
+    ScaleVector(&v[2], frame->rot.y, 10.0f);
+    ScaleVector(&v[3], frame->rot.y, -10.0f);
     ApplyBoneCmd(NewBoneVectorCmd(0x4C, v, 4));
 }
 

@@ -615,7 +615,6 @@ extern "C" u32 GetZoneLevelColor(u32 i);
 
 #include "game/raceresultentry.h"
 #include "game/ease.h"
-#include "game/tscale.h"
 
 // Ideal-path walker from the track map unit (0x801352B8..).
 struct CenterLine;
@@ -2298,7 +2297,7 @@ inline int ZoneMaster::GetStartPosition(Respawn* respawn, int idx, int c) {
     it.SetLine((CenterLine*)GetRacingLines()->GetRacingLine(0));
     path = it.line;
     PlaceCarAtLineOffset(respawn, &it, 0.0f, path->len[0] - 25.0f - 35.0f);
-    TScale(&respawn->vel, &respawn->place.rot.z, Mph(10.0f));
+    ScaleVector(&respawn->vel, respawn->place.rot.z, Mph(10.0f));
     respawn->mode = 1;
     return 1;
 }

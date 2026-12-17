@@ -31,6 +31,7 @@ int mrCreateBoneVectorCommand(int start, const ValVec3* bone_vectors, int n);
 }  // extern "C"
 
 #include "game/mat3_inl.h"
+#include "game/vec3_inl.h"
 
 // One side of the suspension.
 struct XraySide {
@@ -141,13 +142,13 @@ void DrawXraySuspensionSide(XraySide* suspension_side, const ValMatrix* root, co
     }
     DrawWholeModel(suspension_side->hub, &hub);
     f32 quarter = DegToRad(45.0f);
-    TAddS(&p, &w.pos, &w.rot.y, 0.3f);
+    AddScaledVec3(&p, w.pos, w.rot.y, 0.3f);
     GetJointWorldPosition(&q, suspension_side->mountU, root);
     SubVec(&d, &p, &q);
     PSVECNormalize(&d, &d);
     f32 a = Atan2F(PSVECDotProduct(&d, &root->rot.y), suspension_side->side * PSVECDotProduct(&d, &root->rot.x));
     SetJointRotationZ(suspension_side->mountU, suspension_side->side * a - suspension_side->side * quarter);
-    TAddS(&p, &w.pos, &w.rot.y, -0.2f);
+    AddScaledVec3(&p, w.pos, w.rot.y, -0.2f);
     GetJointWorldPosition(&q, suspension_side->mountL, root);
     SubVec(&d, &p, &q);
     PSVECNormalize(&d, &d);
@@ -186,12 +187,12 @@ extern "C" void DrawXraySusp(XraySusp* x, const CarDrawState* car, WheelMod* con
     ValMatrix m = car->pose;
     f32 up = GetTireRadius(wheels[1]) - In(14.0f);
     f32 half = car->wheels[1].pos.x - In(30.25f);
-    TAddS(&m.pos, &m.pos, &m.rot.z, back);
-    TAddS(&m.pos, &m.pos, &m.rot.y, up);
+    AddScaledVec3(&m.pos, m.pos, m.rot.z, back);
+    AddScaledVec3(&m.pos, m.pos, m.rot.y, up);
     ValMatrix left = m;
     TAddS(&left.pos, &m.pos, &m.rot.x, -half);
     ValMatrix right = m;
-    TAddS(&right.pos, &m.pos, &m.rot.x, half);
+    AddScaledVec3(&right.pos, m.pos, m.rot.x, half);
     ValVec3 ends[2];
     ends[0].x = half;
     ends[0].y = 0.0f;
