@@ -31,17 +31,11 @@ public:
     RoadSoundEntry entries[8];    // offset 0xC
 };
 
-extern "C" RoadSound* CreateRoadSound(char* car);
-
-
-#ifdef __cplusplus
 extern "C" {
-#endif
 void RoadSoundInit(void);
-void RoadSoundRaceLoad(void);
 void RoadSoundShutdown(void);
-#ifdef __cplusplus
+void RoadSoundRaceLoad(void);
+RoadSound* CreateRoadSound(char* car);
 }
-#endif
 
 #endif

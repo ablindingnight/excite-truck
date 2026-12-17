@@ -4,28 +4,19 @@
 #include "game/trackmusic.h"
 #include "game/common.h"
 
-#ifdef __cplusplus
 extern "C" {
-#endif
-
-void SetMusicPlayerVolume(f32 volume);
-f32 GetMenuMusicVolume(void);
-void StopMusicTrack(void);
-void PlayMusicTrack(void);
-
-int IsMusicTrackPlaying(void);
-int GetCurrentSong(void);
+void SetPauseState(u8 paused);
 void InitializeMusicBuffer(void);
+void ShutdownMusicPlayer(void);
 void InitializeMusicPlayer(void);
 void ReleaseMusicPlayer(void);
-void ShutdownMusicPlayer(void);
+f32 GetMenuMusicVolume(void);
+void SetMusicPlayerVolume(f32 volume);
+void PlayMusicTrack(void);
+void StopMusicTrack(void);
+int IsMusicTrackPlaying(void);
 void UpdateMusicTrackIndex(int song);
-
-#ifdef __cplusplus
+int GetCurrentSong(void);
 }
-#endif
-
-extern "C" void SetPauseState(u8 paused);
-
 
 #endif

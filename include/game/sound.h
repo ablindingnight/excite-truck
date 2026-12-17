@@ -40,7 +40,6 @@ public:
 };
 
 struct Listener;
-struct ValVec3;
 
 class GameSound {
 public:
@@ -172,13 +171,6 @@ public:
     bool heard;  // offset 0x6E
 };
 
-extern "C" {
-Sound2D* CreateSound2D(const char* name, int cls);
-Sound2D* CreateSound2DInPlace(const char* name, int cls, void* mem, int );
-Sound3D* Create3DSound(const char* name, int cls, ValVec3* vel, ValVec3* pos);
-SoundDash* CreateSoundDash(const char* name, int cls, s32 player, int on);
-}
-
 // GameSound::cls, named by GetSoundClassName (sound.cpp). kSndClassCount is the number of classes.
 enum SoundClass {
     kSndClassUi = 0,
@@ -193,35 +185,26 @@ enum SoundClass {
     kSndClassCount = 9
 };
 
-#ifdef __cplusplus
 extern "C" {
-#endif
-
-void ClearSoundPrimaryOnly(void);
-void SetPrimaryOnlyFlag(void);
-void DestroyGameSound(GameSound* sound);
-const char* GetSoundClassName(int cls);
 int InitializeSoundManager(void);
+void ShutdownSound(void);
 int IsSoundActive(void);
-void LogSoundGrabFailure(const char* name);
-void ReleaseSoundSamples(void);
-void UpdateGameSound(GameSound* sound, Listener* listeners, int n);
-void UpdateSoundActive(GameSound* sound, Listener* listeners, int n);
-void LoadSoundPackage(const char* package);
-#ifdef __cplusplus
-}
-#endif
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-void SetSoundListenerCount(s32 n);
+void SetPrimaryOnlyFlag(void);
+void ClearSoundPrimaryOnly(void);
 void SetSoundPlayerCount(s32 n);
 void SetSoundPlayerId(int i, s32 id);
-void ShutdownSound(void);
-#ifdef __cplusplus
+void LoadSoundPackage(const char* package);
+void ReleaseSoundSamples(void);
+void SetSoundListenerCount(s32 n);
+const char* GetSoundClassName(int cls);
+void UpdateSoundActive(GameSound* sound, Listener* listeners, int n);
+void UpdateGameSound(GameSound* sound, Listener* listeners, int n);
+SoundDash* CreateSoundDash(const char* name, int cls, s32 player, int on);
+Sound3D* Create3DSound(const char* name, int cls, ValVec3* vel, ValVec3* pos);
+Sound2D* CreateSound2D(const char* name, int cls);
+Sound2D* CreateSound2DInPlace(const char* name, int cls, void* mem, int );
+void DestroyGameSound(GameSound* sound);
+void LogSoundGrabFailure(const char* name);
 }
-#endif
 
 #endif

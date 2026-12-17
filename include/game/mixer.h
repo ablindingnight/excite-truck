@@ -39,46 +39,25 @@ public:
 struct VolumeHandle;
 
 // mixer.cpp's functions, as it defines them.
-#ifdef __cplusplus
-extern "C" {
-#endif
 
+extern "C" {
+void InitializeAudioMixer(int create);
+s32 GetMixerCount(void);
+Mixer* GetMixerByIndex(int i);
+void SetCurrentMixerIndex(s32 i);
+s32 GetCurrentMixerIndex(void);
+void ShutdownMixer(int destroy);
+void AddSoundMixer(Mixer* m, int dontCare);
+f32 GetEffectsVolume(void);
+void SetEffectsVolume(f32 volume);
+void SetSoundQuality(s32 quality);
+s32 GetSoundQuality(void);
+void MixerSetSoundMode(int );
+s32 GetSoundMode(void);
 VolumeHandle* AllocateVolumeHandle(const char* owner);
 void FreeVolumeHandle(VolumeHandle** ph);
 void SetVolumeClamped(VolumeHandle* volume_handle, f32 volume);
-f32 GetEffectsVolume(void);
-s32 GetSoundMode(void);
-void SetEffectsVolume(f32 volume);
-
-#ifdef __cplusplus
-}
-#endif
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-s32 GetCurrentMixerIndex(void);
-Mixer* GetMixerByIndex(int i);
-void MixerSetSoundMode(int );
-void SetSoundQuality(s32 quality);
-void AddSoundMixer(Mixer* m, int dontCare);
 f32 GetMasterVolumeModifier(void);
-s32 GetMixerCount(void);
-s32 GetSoundQuality(void);
-#ifdef __cplusplus
 }
-#endif
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-void InitializeAudioMixer(int create);
-void SetCurrentMixerIndex(s32 i);
-void ShutdownMixer(int destroy);
-#ifdef __cplusplus
-}
-#endif
 
 #endif
