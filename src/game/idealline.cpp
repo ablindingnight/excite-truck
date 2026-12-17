@@ -592,7 +592,7 @@ void IdealFollower::UpdatePerp(void) {
 
 extern "C" {
 
-f32 GetCenterLineLength(void) { return ((CenterLine*)GetRacingLines()->GetLine(0))->len[0]; }
+f32 GetCenterLineLength(void) { return GetRacingLines()->GetLine(0)->Length(0); }
 
 void BeginRacingLines(void) { LoadRacingLines(); }
 
