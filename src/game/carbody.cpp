@@ -580,7 +580,7 @@ void BuildCarBodyCollision(CarBody* car, CarDesc* desc) {
     maxY += model_offset.y;
     minZ += model_offset.z;
     maxZ += model_offset.z;
-    if (car->car_type == 84 && !(GetPhysicsRaceOpts()->type & 0x1000)) {
+    if (car->car_type == kCarTrailer && !(GetPhysicsRaceOpts()->type & 0x1000)) {
         maxZ -= In(30.0f);
     }
     car->front_extent_z = maxZ;
