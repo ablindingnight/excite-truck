@@ -1871,11 +1871,15 @@ void StepCarBodies(void) {
         car->vel = vel;
         car->avel = avel;
         SubtractVec3(&car->push, car->accel, o);
-        GVec4 w0(c->wheel_angular_speeds);
-        GVec4 w1(c->wheel_angles);
-        GVec4 w2(c->suspension_travel);
+        GVec4 w0;
+        GVec4 w1;
+        GVec4 w2;
         GVec4 w3;
-        GVec4 w4(x->steering_limits);
+        GVec4 w4;
+        w0 = c->wheel_angular_speeds;
+        w1 = c->wheel_angles;
+        w2 = c->suspension_travel;
+        w4 = x->steering_limits;
         w3 = x->toe_offsets;
         GVec4 w5(x->camber_angles);
         GVec4 ctl(

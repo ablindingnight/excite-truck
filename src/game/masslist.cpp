@@ -20,6 +20,7 @@
 #include <revolution/MTX/vec.h>
 #include <math.h>
 
+#include "game/gvec4.h"
 #include "game/mvec4.h"
 #include "game/masslist.h"
 
@@ -29,21 +30,6 @@ static f32 MassListZero(void) { return 0.0f; }
 static f32 MassListOne(void) { return 1.0f; }
 // A whole-number initialiser makes a real object at this place (the code is the same with -1.0f typed at the uses).
 static const f32 kMassListMinusOne = -1;
-
-// Game-side view of an MVec4 solver record. Unlike GVec4, Set takes the weight as FloatVal;
-// substituting GVec4 changes ResetMassListCar. Name unproven.
-struct MLVec4 {
-    MLVec4(MVec4 s) {
-        Set(RVec3(s.x, s.y, s.z), s.W());
-    }
-    void Set(const RVec3& p, FloatVal w_) {
-        x = p.x;
-        y = p.y;
-        z = p.z;
-        w = w_;
-    }
-    f32 x, y, z, w;
-};
 
 s32 gMassListUsed;
 s32 gMassListCarCount;           // cars
@@ -252,7 +238,7 @@ void ResetMassListCar(int car, const ValMatrix* mtx, f32 forward_speed) {
     v.z = mtx->rot.z.z * forward_speed;
     s->vel = v;
     s->angular_velocity = MassVec(0.0f, 0.0f, 0.0f);
-    MLVec4 k(x->wheel_radii);
+    GVec4 k(x->wheel_radii);
     f32 ix = forward_speed;
     f32 iy = forward_speed;
     f32 iz = forward_speed;
