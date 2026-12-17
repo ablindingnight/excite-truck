@@ -11,6 +11,7 @@
 #include "game/groundvis.h"
 #include "game/idealline.h"
 #include "game/stub16.h"
+#include "game/recordmgr.h"
 
 struct RaceOpts;
 
@@ -141,7 +142,6 @@ extern "C" {
 void ReflectWaterForView(int view);
 void ResetCameraProjection(void);
 void LoadEnvironmentMaps(int a);
-extern "C" void BeginRaceResults(const RaceSetup* setup);
 void OnWorldSetup(RaceSetup* s);
 void InitFabricManagers(void);
 void InitRaceCameraProjection(s32* ev);
@@ -160,7 +160,6 @@ void fn_802C8218(int on);
 void FreeTerChunks(void);
 void ReleaseTrackGrafLists(void);
 void FreeFabricManagers(void);
-void EndRaceResults(void);
 void ResetSkyAndFog(void);
 void DriverModelEnd(void);
 void FreeEnvMaps(void);

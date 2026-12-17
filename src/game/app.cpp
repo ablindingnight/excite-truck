@@ -46,6 +46,7 @@
 #include "game/stats.h"
 #include "game/pathcareer.h"
 #include "game/league.h"
+#include "game/recordmgr.h"
 #include "game/roadsound.h"
 
 void FlagsInit(void);
@@ -66,12 +67,10 @@ int PlayMovieFile(const char* movie);
 void InstallMemCardDialogs(void);
 void LoadDebugGeometry(void);
 void ZoneInit(void);
-void RecordManagerBegin(void);
 void fn_802789A8(void);
 void fn_802789AC(void);
 
 void fn_802789B0(void);
-void HandleAppShutdown(void);
 void ZoneShutdown(void);
 void FreeDebugGeometry(void);
 void RemoveMemCardDialogs(void);

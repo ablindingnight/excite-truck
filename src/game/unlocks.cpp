@@ -11,6 +11,7 @@
 #include "game/moduletag.h"
 #include "game/simplearray.h"
 #include "game/gamedb.h"
+#include "game/pathcareer.h"
 
 extern "C" {
 void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));

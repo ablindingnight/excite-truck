@@ -16,13 +16,13 @@
 #include "game/locale.h"
 #include "game/moduletag.h"
 #include "game/strcopy.h"
+#include "game/pathcareer.h"
 
 extern "C" {
 void AddMemCardChunk(u32 code, u32, void* buf, s32 size, void (*cb)(int));
 }
 
 
-s32 GetMaxExcitePoints(void);
 
 #define NUM_CATEGORIES 8
 #define NUM_MODELS 50

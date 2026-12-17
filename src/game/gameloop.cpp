@@ -18,6 +18,7 @@
 #include "game/awards.h"
 #include "game/popup.h"
 #include "game/unk_80127398.h"
+#include "game/recordmgr.h"
 
 // Address-only name kept private until the function has a proven role.
 extern "C" void fn_802D08C4(int unk);
@@ -97,8 +98,6 @@ void fn_80265D78(void);
 void FreeTedash(void);
 void FreeVolumeDash(void);
 void ForgetSplitScreenCarTexture(void);
-void FinalizeRaceResults(void);
-void FillRaceStandings(RaceStandings* res);
 int fn_80231504(int );
 void DrawWhiteout(void);
 

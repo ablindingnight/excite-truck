@@ -141,7 +141,6 @@ void ResetAllMorphGroups(void);
 void ClearAlarmEvents(void);
 void ResetCollisionSounds(void);
 void ClearJumpCamStates(void);
-void ResetRecordManagers(void);
 void EnableTrackCollision(void);
 void fn_80265D60(void);
 void InitializeDamageSlots(void);

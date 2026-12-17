@@ -34,7 +34,7 @@ struct PlayerLook;
 #endif
 
 int IsUnlockAll(void);
-int GetMaxExcitePoints(void);
+s32 GetMaxExcitePoints(void);
 int CountVehiclesNamed(const char* name);
 int IsCarUnlocked(const char* name);
 int IsExtremeChassisUnlocked(void);

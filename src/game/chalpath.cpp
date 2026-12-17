@@ -40,6 +40,7 @@
 #include "game/haschild.h"
 #include "game/sessionscreen.h"
 #include "game/keycode.h"
+#include "game/pathcareer.h"
 
 
 
@@ -157,7 +158,6 @@ public:
 
 }  // namespace
 
-extern "C++" BOOL IsSpecialChassisUnlocked(const char* name);
 
 
 extern "C" {

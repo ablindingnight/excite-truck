@@ -13,4 +13,16 @@ void GetStartLine(V2* pos, V2* dir);
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void DrawLapBanner(void);
+void DrawSFLine(void);
+void FreeSFLine(void);
+void InitSFLine(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

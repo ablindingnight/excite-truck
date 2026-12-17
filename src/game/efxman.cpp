@@ -8,6 +8,7 @@
 #include "game/partman.h"
 #include "game/tutorial.h"
 #include "game/partemit.h"
+#include "game/sfline.h"
 #include "game/trkefx.h"
 
 struct RaceSetup;
@@ -104,10 +105,6 @@ void UpdateWaterPools(void);
 void DrawWaterPools(void);
 void LoadLineTexture(void);
 void ForgetLineTexture(void);
-void InitSFLine(void);
-void FreeSFLine(void);
-void DrawSFLine(void);
-void DrawLapBanner(void);
 void InitializeTerrainTrails(void);
 void FreeTerrainTrails(void);
 void ResetTerrainTrails(void);

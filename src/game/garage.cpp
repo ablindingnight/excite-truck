@@ -47,10 +47,10 @@
 #include "game/joy.h"
 
 
-const char* GetSpecialChassis(const char* name);
 
 // The 3D car view (caruimod.cpp).
 #include "game/caruimod.h"
+#include "game/pathcareer.h"
 
 
 // Two (0, 2) value pairs built by the constructor.
