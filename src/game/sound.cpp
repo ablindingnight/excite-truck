@@ -282,10 +282,8 @@ void Sound3D::operator delete(void* p) {
 }
 
 static f32 Attenuation(const ValVec3* listener_offset, f32 radius) {
-    f32 front = 0.75f * listener_offset->z;
-    f32 ahead = (0.0f > front) ? 0.0f : front;
-    f32 dist = PSVECMag(listener_offset) - ahead;
-    return radius / ((dist > radius) ? dist : radius);
+    f32 dist = PSVECMag(listener_offset) - MaxF(0.0f, 0.75f * listener_offset->z);
+    return radius / MaxF(dist, radius);
 }
 
 void Sound3D::PreUpdate(const Listener* listeners, int n) {
@@ -356,17 +354,10 @@ void Sound3D::Update(Listener* listeners, int n) {
                         doppler += r * w;
                     }
                 }
-                wsum = (wsum > 0.0001f) ? wsum : 0.0001f;
-                f32 inv = 1.0f / wsum;
+                f32 inv = 1.0f / MaxF(wsum, 0.0001f);
                 dev->SetPitch(pitch * (doppler * inv));
-                f32 t = pan * inv;
-                t = (1.0f < t) ? 1.0f : t;
-                t = (t > -1.0f) ? t : -1.0f;
-                dev->SetPan(t);
-                t = depth * inv;
-                t = (1.0f < t) ? 1.0f : t;
-                t = (t > -1.0f) ? t : -1.0f;
-                dev->SetDepth(t);
+                dev->SetPan(Clamp(pan * inv, -1.0f, 1.0f));
+                dev->SetDepth(Clamp(depth * inv, -1.0f, 1.0f));
             }
         }
     }
