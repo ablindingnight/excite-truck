@@ -627,7 +627,7 @@ s64 GetPhysClockDeviation(PhysClock* clock);
 
 int GetPhysicsTicksToRun(PhysClock* clock) {
     int n;
-    int fixed;
+    bool fixed;
     s32 mode;
     if (OptProfile()) {
         return 1;
@@ -669,10 +669,7 @@ int GetPhysicsTicksToRun(PhysClock* clock) {
     }
     n = 1;
     mode = GetPhysicsSpeedMode();
-    fixed = 1;
-    if (!gPhysicsPaused && mode == kPhysicsRealTime) {
-        fixed = 0;
-    }
+    fixed = gPhysicsPaused || mode != kPhysicsRealTime;
     if (mode == kPhysicsFastForward) {
         s32 f = gPhysicsFrame;
         n = 10;

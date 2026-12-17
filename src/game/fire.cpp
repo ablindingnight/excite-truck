@@ -934,10 +934,7 @@ static inline int Turned(const ValVec3* a, const ValVec3* b) { return PSVECDotPr
 
 int GroundFire::Moved(const EfxCar* c) {
     f32 lim = 0.25f;
-    int moved = 1;
-    if (!(PSVECSquareDistance(&m.pos, &c->m.pos) > lim) && !Turned(&m.rot.x, &c->m.rot.x)) {
-        moved = 0;
-    }
+    int moved = PSVECSquareDistance(&m.pos, &c->m.pos) > lim || Turned(&m.rot.x, &c->m.rot.x);
     return moved;
 }
 

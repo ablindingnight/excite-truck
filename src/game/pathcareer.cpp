@@ -70,7 +70,7 @@ void RegisterCareerCallbacks(void) {
 int IsCareerDone(int i);
 
 SessionScreen* FilterAvailableCars(u32 flags) {
-    int limit;
+    bool limit;
     int unlocked;
     int showAll;
     int all;
@@ -83,10 +83,7 @@ SessionScreen* FilterAvailableCars(u32 flags) {
         all = 1;
     }
     int maxPoints = GetMaxExcitePoints();
-    limit = 0;
-    if (!all && !IsCareerDone(0)) {
-        limit = 1;
-    }
+    limit = !all && !IsCareerDone(0);
     n = 0;
     for (i = 0; i < GetUnlockableCount(); i++) {
         Unlockable* u = GetUnlockable(i);
@@ -116,10 +113,7 @@ SessionScreen* FilterAvailableCars(u32 flags) {
             if (!all && !IsCarUnlocked(w->name)) {
                 unlocked = 0;
             }
-            int special = 0;
-            if (!(v->flags & 2) && v->base != v->id) {
-                special = 1;
-            }
+            bool special = !(v->flags & 2) && v->base != v->id;
             if (!unlocked && lockedOut) {
                 continue;
             }
@@ -276,10 +270,7 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
         if (out.races > 0) {
             CalculateCareerPoints();
             int newBest = path->Get(bi)->Get(ci)->Best();
-            int hasSpecial = 0;
-            if (special && IsSpecialChassisUnlocked(v->chassis)) {
-                hasSpecial = 1;
-            }
+            bool hasSpecial = special && IsSpecialChassisUnlocked(v->chassis);
             AchQuery q;
             q.category = 0;
             q.profile = 0;

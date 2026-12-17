@@ -172,10 +172,7 @@ void ConvertPaletteTo565Alpha(u16* rgb, u16* alpha, const u32* pal, int n) {
 }
 
 GXTex* CreateTextureWithPalette(const GXTexDesc* d, const char* name) {
-    int ci4 = 1;
-    if (d->format != 0 && d->format != 0x40) {
-        ci4 = 0;
-    }
+    int ci4 = d->format == 0 || d->format == 0x40;
     GXTex* t = d->user ? d->user : AllocateTextureSlot(name);
     SafeStrCopy(t->name, name, 32);
     int n = ci4 ? 16 : 256;

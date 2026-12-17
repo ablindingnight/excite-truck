@@ -2243,10 +2243,7 @@ void UpdateAiPass(AIDriver* driver, AITarget* target) {
         }
         f32 lo = PassingEaseLow();
         f32 hi = lo + 0.8f * driver->tuning.cur.pushSens * lo;
-        int ok = 1;
-        if (driver->tail.valid && driver->tail.car == driver->pass.car) {
-            ok = 0;
-        }
+        bool ok = !driver->tail.valid || driver->tail.car != driver->pass.car;
         if (driver->pass.car != driver->rival && ok) {
             if ((f32)AbsD(driver->pass.side) < gAiPushLatSensitivity * gAiCarWidth) {
                 f32 target_speed = target->speed;

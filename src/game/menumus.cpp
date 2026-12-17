@@ -185,10 +185,7 @@ void UpdateMusicState(void) {
     int pre;
     int loading = IsLoadingActive() && !IsReplayScreenActive();
     pre = loading;
-    int over = 1;
-    if (!IsArenaDone() && !IsReplayScreenActive()) {
-        over = 0;
-    }
+    bool over = IsArenaDone() || IsReplayScreenActive();
     if (!gMusicLoadingSeen) {
         gMusicLoadingSeen = loading;
     } else {

@@ -72,7 +72,7 @@ void UpdateFlyCam(void) {
     s32 mouse_x;
     s32 mouse_y;
     s32 buttons;
-    int free;
+    bool free;
     f32 turn;
     f32 dt;
     f32 speed;
@@ -81,10 +81,7 @@ void UpdateFlyCam(void) {
 
     GetMouseState(&mouse_x, &mouse_y, &buttons);
     gate = gFlyCamGate;
-    free = 1;
-    if (gate && !gate(mouse_x, mouse_y)) {
-        free = 0;
-    }
+    free = !gate || gate(mouse_x, mouse_y);
     dt = MinF((f32)(s32)(GetMilliseconds() - gFreeCamLastTime) / 1000.0f, 1.0f / 30.0f);
     gFreeCamLastTime = GetMilliseconds();
     ValVec3 right = gFreeCamPose.rot.x;

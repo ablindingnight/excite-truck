@@ -532,15 +532,12 @@ void DustTrail::Draw(void) { paint->Draw(); }
 
 void DustTrail::Emit(const EfxEntry* racer, int wheel) {
     EfxWheel* wh = &racer->car->wheels[wheel];
-    int rear;
+    bool rear;
     f32 a;
     if (racer->dist > 48400.0f || wh->angular_speed * wh->angular_speed < 100.0f) {
         return;
     }
-    rear = 1;
-    if (wheel != 2 && wheel != 3) {
-        rear = 0;
-    }
+    rear = wheel == 2 || wheel == 3;
     {
         f32 side = wh->pos.x > 0.0f ? 1.0f : -1.0f;
         f32 back = wh->angular_speed > 0.0f ? 1.0f : -1.0f;

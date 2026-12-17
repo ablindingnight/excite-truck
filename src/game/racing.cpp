@@ -695,13 +695,10 @@ void RacingOverlay::DrawHeat(void) {
     f32 end = DegToRad(45.0f);
     heat = gRaceInfo->truck->heat;
     int on = (f32)fmod(gRaceInfo->time, 1.0) > 0.5f;
-    int blink = 0;
     GartElem* box;
     TextElem* label;
 
-    if (heat > 0.66f && on) {
-        blink = 1;
-    }
+    bool blink = heat > 0.66f && on;
     DrawLayoutArt(layout, "temp_icon", zoneArt, 3);
     box = layout->FindBox("temp_pie");
     if (box) {

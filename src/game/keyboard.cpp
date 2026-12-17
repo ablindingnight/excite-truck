@@ -208,7 +208,7 @@ NameChooser::~NameChooser(void) {}
 void NameChooser::Changed(int key, void* value) { MarkParentWidgetDirty(this); }
 
 void NameChooser::Draw(void) {
-    u32 sel;
+    bool sel;
     KeyDef* rowp;
     KeyDef* k;
     const char* label;
@@ -225,10 +225,7 @@ void NameChooser::Draw(void) {
             f32 kx = px;
             ky = py - 38.0f * r;
             for (int c = 0; c < 16; c++, k++) {
-                sel = 0;
-                if (r == row && c == col) {
-                    sel = 1;
-                }
+                sel = r == row && c == col;
                 label = k->label;
                 if (label != NULL) {
                     f32 scale = (k->type == 1) ? 0.6f : 0.45f;
