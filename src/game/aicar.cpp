@@ -922,7 +922,7 @@ void ComputeAiGridTarget(AIDriver* driver, AITarget* target, f32 t) {
         target->speed = 0.0f;
         driver->flags |= 0x10;
     }
-    driver->deity->v2C(target, &target->speed, (s32*)&driver->flags);
+    driver->deity->v2C(target, &target->speed, &driver->flags);
     driver->flags |= 0x826;
 }
 
@@ -1067,7 +1067,7 @@ void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 t) {
     if (DbgFlag(0x20)) {
         ChaseLineTargets(driver, target);
     }
-    driver->deity->v28(target, &target->speed, (s32*)&driver->flags);
+    driver->deity->v28(target, &target->speed, &driver->flags);
 }
 
 void ComputeAiOffsetTargetLine(AIDriver* driver, AITarget* target, f32 t) {

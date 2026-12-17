@@ -45,20 +45,6 @@ extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 }
 
-// The AI sub-task manager (CreateSubTaskManager, CSubTaskMgr family: destructor at 0x08).
-class DAI {
-public:
-    virtual ~DAI(void);
-    virtual int v0C(void* pos, void* speed, int car, s32* ai, s32* flags);
-    virtual int v10(void* pos, void* speed, int car, s32* ai, s32* flags);
-    virtual int v14(int car, s32 ai);
-    virtual void v18(int a, int b, const RVec3* point, const RVec3* vector);
-    virtual int v1C(int x);  // Zone returns its argument. No call through gDeityAI is known.
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual int v28(CarPlace* out, int car, s32 ai, int mode);
-};
-
 struct Crossing {
     s32 car;
     f32 time;
@@ -77,7 +63,7 @@ s32 gDeityPlayerCount;    // player cars
 s32 gTotalLaps;    // laps
 DeityCar* gDeityProxyList;
 s32 gCenterLineLength;    // centre-line points
-DAI* gDeityAI;
+ISubTaskMgr* gDeityAI;  // the race mode's decisions for the AI
 u8 gDeityRaceEvent;
 u8 gAutoStartGreenFlag;
 u8 gUnlimitedLaps;
@@ -97,7 +83,7 @@ void MarkCarPlacementTime(DCar* car);
 void RestoreCarDamage(DCar* car);
 void SetCarLink(DCar* car, int mode);
   // physics.cpp: the race seed
-DAI* CreateSubTaskManager(int a);
+CSubTaskMgr* CreateSubTaskManager(int a);
 
 void OnDeityCarUpdate(int , f32 );
 }  // extern "C"
@@ -255,7 +241,7 @@ void TeleportCarToTrack(int car_index) {
         ResetLineFollowerPosition(car_index);
     }
     if (!GetMasterRespawn(car_index, &teleport, 0)) {
-        if (!gDeityAI || !gDeityAI->v28(&teleport, car_index, gDeityProxyList->ai, 0)) {
+        if (!gDeityAI || !gDeityAI->GetRespawn(&teleport, car_index, gDeityProxyList->ai, 0)) {
             ILPos line_place;
             if (isPlayer) {
                 line_place = GetSafeLinePlace(c->Line());
@@ -355,7 +341,7 @@ void TeleportCarNearPlace(int car_index, s32 place) {
 int CanCountCarLapCrossings(int car_index) {
     int ok = 1;
     int busy = 0;
-    if (gDeityAI && gDeityAI->v14(car_index, gDeityProxyList[car_index].ai)) {
+    if (gDeityAI && gDeityAI->vf14(car_index, gDeityProxyList[car_index].ai)) {
         busy = 1;
     }
     if (!busy) {
@@ -668,17 +654,17 @@ void DeityCar::Update(void) {
     }
 }
 
-void DeityCar::v28(void* a, void* b, s32* out) {
-    *out = 0;
+void DeityCar::v28(V2* pos, f32* speed, u32* flags) {
+    *flags = 0;
     if (gDeityAI) {
-        gDeityAI->v0C(a, b, index, &ai, out);
+        gDeityAI->GetDriveTarget(pos, speed, index, &ai, flags);
     }
 }
 
-void DeityCar::v2C(void* a, void* b, s32* out) {
-    *out = 0;
+void DeityCar::v2C(V2* pos, f32* speed, u32* flags) {
+    *flags = 0;
     if (gDeityAI) {
-        gDeityAI->v10(a, b, index, &ai, out);
+        gDeityAI->vf10(pos, speed, index, &ai, flags);
     }
 }
 
@@ -696,7 +682,7 @@ void InitDeity(EventDesc* race_desc) {
     gDeityPlayerCount = 0;
     gDeityProxyList = new ("proxy_list") DeityCar[n];
     gTotalLaps = GetEventLaps(GetPhysicsRaceOpts());
-    gDeityAI = (DAI*)GetGameMode()->CreateDeityTaskMgr();
+    gDeityAI = GetGameMode()->CreateDeityTaskMgr();
     if (!gDeityAI) {
         gDeityAI = CreateSubTaskManager(0);
     }
@@ -816,7 +802,7 @@ void ProcessLapCrossings(void) {
     }
     gCrossingQueue.n = 0;
     if (gDeityAI) {
-        gDeityAI->v20();
+        gDeityAI->Update();
     }
 }
 
@@ -910,7 +896,7 @@ void ResetDeityRace(void) {
         gCarsByPlace[gDeityProxyList[i].state.PlaceIndex()] = i;
     }
     if (gDeityAI) {
-        gDeityAI->v24();
+        gDeityAI->Reset();
     }
     f32 now = gPhysicsTime;
     SetGreenFlagTime(2.0f * 0.016683351f + now);
@@ -1061,7 +1047,7 @@ s32 GetLeaderLap(void) { return gLeaderLap; }
 
 void NotifyDeityCarContact(DCar* a, DCar* b, const RVec3* point, const RVec3* vector) {
     if (gDeityAI) {
-        gDeityAI->v18(a->car_index, b->car_index, point, vector);
+        gDeityAI->vf18(a->car_index, b->car_index, point, vector);
     }
 }
 

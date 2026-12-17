@@ -1060,7 +1060,7 @@ void PlayerDriver::vf48(void) {
     f32 fwd;
     V2 target;
     lbl_8055E51C = PSVECMag((const ValVec3*)fn_8018AE5C(body));
-    s32 flags;
+    u32 flags;
     car = body;
     f32 rough;
     fwd = PSVECDotProduct(&car->vel, &car->mtx.rot.z);

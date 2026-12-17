@@ -343,34 +343,6 @@ struct ZoneCar {
     f32 gateWidth;  // offset 0x128
 };
 
-class ISubTaskMgr {
-public:
-    virtual ~ISubTaskMgr(void) = 0;
-    virtual int GetDriveTarget(void) = 0;
-    virtual int vf10(void) = 0;
-    virtual int vf14(int car) = 0;
-    virtual void vf18(void) = 0;
-    virtual int vf1C(int x) = 0;
-    virtual void Update(void) = 0;
-    virtual void Reset(void) = 0;
-    virtual int GetRespawn(void) = 0;
-};
-
-inline ISubTaskMgr::~ISubTaskMgr(void) {}
-
-class CSubTaskMgr : public ISubTaskMgr {
-public:
-    virtual ~CSubTaskMgr(void) {}
-    virtual int GetDriveTarget(void);
-    virtual int vf10(void);
-    virtual int vf14(int car);
-    virtual void vf18(void);
-    virtual int vf1C(int x);
-    virtual void Update(void);
-    virtual void Reset(void);
-    virtual int GetRespawn(void);
-};
-
 class Deletable {
 public:
     virtual ~Deletable(void);
@@ -963,9 +935,9 @@ int CompareGateTimes(Gate* gate, Gate* other_gate) { return CompareFloats(gate->
 class ZoneSubTask : public CSubTaskMgr {
 public:
     virtual ~ZoneSubTask(void) {}
-    virtual int GetDriveTarget(void) { return 0; }
-    virtual int vf10(void) { return 0; }
-    virtual int vf14(int car) { return GetCarLap(car) < 10; }
+    virtual int GetDriveTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) { return 0; }
+    virtual int vf10(V2* pos, f32* speed, int car, s32* ai, u32* flags) { return 0; }
+    virtual int vf14(int car, s32 ai) { return GetCarLap(car) < 10; }
     virtual int vf1C(int x) { return x; }
 };
 

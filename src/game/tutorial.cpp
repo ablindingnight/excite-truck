@@ -64,6 +64,7 @@ class IOverlayCmd;
 #include "game/gart.h"
 #include <revolution/MTX/vec.h>
 #include "game/rigid.h"
+#include "game/stuntwatch.h"
 #include "game/gamemode.h"
 #include <math.h>
 #include "game/haschild.h"
@@ -78,27 +79,8 @@ void RunEventByIndex(int event, void* out);
 
 
 
-// Something told about every awarded stunt. These interfaces come before Task because the
-// compiler emits vtables in reverse declaration order (target .data: Task, ISubTaskMgr, StuntWatcher).
-#include "game/stuntwatch.h"
 #include "game/keycode.h"
 #include "game/readbound.h"
-
-// The race's per-mode hooks (0x2C vtable, all pure).
-class ISubTaskMgr {
-public:
-    virtual ~ISubTaskMgr(void) = 0;
-    virtual int GetDriveTarget(int a, int b, int c, int d, u32* flags) = 0;
-    virtual int vf10(int a, f32* out, int car) = 0;
-    virtual int vf14(void) = 0;
-    virtual void vf18(void) = 0;
-    virtual int vf1C(void) = 0;
-    virtual void Update(void) = 0;
-    virtual void Reset(void) = 0;
-    virtual int GetRespawn(void) = 0;
-};
-
-inline ISubTaskMgr::~ISubTaskMgr(void) {}
 
 // One challenge (and the list screen): the interface the tutorial drives.
 class Task {
@@ -213,19 +195,6 @@ struct StuntReq {
     s32 type;  // offset 0x0
     s32 rank;  // offset 0x4
     u8 done;   // offset 0x8
-};
-
-class CSubTaskMgr : public ISubTaskMgr {
-public:
-    virtual ~CSubTaskMgr(void) {}
-    virtual int GetDriveTarget(int a, int b, int c, int d, u32* flags);
-    virtual int vf10(int a, f32* out, int car);
-    virtual int vf14(void);
-    virtual void vf18(void);
-    virtual int vf1C(void);
-    virtual void Update(void);
-    virtual void Reset(void);
-    virtual int GetRespawn(void);
 };
 
 namespace {
@@ -653,22 +622,22 @@ public:
 
 class ChalSubTaskMgr : public CSubTaskMgr {
 public:
-    virtual int GetDriveTarget(int a, int b, int c, int d, u32* flags) {
+    virtual int GetDriveTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) {
         if (IsTutorialDone()) {
             *flags |= 0x1150;
             return 1;
         }
         return 0;
     }
-    virtual int vf10(int a, f32* out, int car) {
+    virtual int vf10(V2* pos, f32* speed, int car, s32* ai, u32* flags) {
         if (gCarBodies[car]) {
-            *out = 0.0f;
-            gTutorialChallenges.data[gTutorialChallengeIndex]->Get(out, car);
+            *speed = 0.0f;
+            gTutorialChallenges.data[gTutorialChallengeIndex]->Get(speed, car);
         }
         return 0;
     }
-    virtual int vf14(void) { return 1; }
-    virtual int vf1C(void) { return 0; }
+    virtual int vf14(int car, s32 ai) { return 1; }
+    virtual int vf1C(int x) { return 0; }
 };
 
 }  // namespace

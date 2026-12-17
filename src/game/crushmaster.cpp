@@ -193,35 +193,6 @@ struct LayoutRef {
 extern "C" int IsPlayerCar(int id);
 
 
-// The race's per-mode hooks (0x2C vtable, all pure).
-class ISubTaskMgr {
-public:
-    virtual ~ISubTaskMgr(void) = 0;
-    virtual int GetDriveTarget(V2* pos, f32* speed, int car, int d, u32* flags) = 0;
-    virtual int vf10(V2* pos, f32* speed, int car, int d, u32* flags) = 0;
-    virtual int vf14(void) = 0;
-    virtual void vf18(int a, int b) = 0;
-    virtual int vf1C(void) = 0;
-    virtual void Update(void) = 0;
-    virtual void Reset(void) = 0;
-    virtual int GetRespawn(void) = 0;
-};
-
-inline ISubTaskMgr::~ISubTaskMgr(void) {}
-
-class CSubTaskMgr : public ISubTaskMgr {
-public:
-    virtual ~CSubTaskMgr(void) {}
-    virtual int GetDriveTarget(V2* pos, f32* speed, int car, int d, u32* flags);
-    virtual int vf10(V2* pos, f32* speed, int car, int d, u32* flags);
-    virtual int vf14(void);
-    virtual void vf18(int a, int b);
-    virtual int vf1C(void);
-    virtual void Update(void);
-    virtual void Reset(void);
-    virtual int GetRespawn(void);
-};
-
 namespace {
 class CrushMaster;
 }
@@ -321,13 +292,13 @@ public:
         master = m;
     }
     // implicit dtor
-    virtual int GetDriveTarget(V2* pos, f32* speed, int car, int d, u32* flags);
-    virtual int vf10(V2* pos, f32* speed, int car, int d, u32* flags);
+    virtual int GetDriveTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags);
+    virtual int vf10(V2* pos, f32* speed, int car, s32* ai, u32* flags);
     virtual void Reset(void);
     virtual void Update(void);
-    virtual int vf14(void);
-    virtual int vf1C(void);
-    virtual void vf18(int a, int b);
+    virtual int vf14(int car, s32 ai);
+    virtual int vf1C(int x);
+    virtual void vf18(int a, int b, const RVec3* point, const RVec3* vector);
     CrushTarget targets[kRaceCarSlots];  // offset 0x4
     s32 nCars;               // offset 0x124
     CrushMaster* master;     // offset 0x128
@@ -1200,7 +1171,7 @@ inline void CrushTarget::PickTarget(int car, f32 base, f32 max_angle, f32 min_an
     until = dur + gPhysicsTime;
 }
 
-inline int CrushSubTaskMgr::GetDriveTarget(V2* pos, f32* speed, int car, int d, u32* flags) {
+inline int CrushSubTaskMgr::GetDriveTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) {
     CrushTarget* t = &targets[car];
     *flags = 0x21F;
     pos->x = t->x;
@@ -1209,7 +1180,7 @@ inline int CrushSubTaskMgr::GetDriveTarget(V2* pos, f32* speed, int car, int d, 
     return 1;
 }
 
-inline int CrushSubTaskMgr::vf10(V2* pos, f32* speed, int car, int d, u32* flags) {
+inline int CrushSubTaskMgr::vf10(V2* pos, f32* speed, int car, s32* ai, u32* flags) {
     RaceCarRec* rec = GetRaceCarRec(car);
     ValVec3 p;
     AddScaledVec3(&p, rec->mtx.pos, rec->mtx.rot.z, 50.0f);
@@ -1281,9 +1252,9 @@ inline void CrushSubTaskMgr::Update(void) {
     }
 }
 
-inline int CrushSubTaskMgr::vf14(void) { return 0; }
+inline int CrushSubTaskMgr::vf14(int car, s32 ai) { return 0; }
 
-inline int CrushSubTaskMgr::vf1C(void) { return 0; }
+inline int CrushSubTaskMgr::vf1C(int x) { return 0; }
 
 // An awesome kill throws the victim ahead of the killer.
 // Inline boundary supported by MWCC stack allocation: tgt/imp/at use 8/20/32;
@@ -1328,7 +1299,7 @@ static inline void Punt(int attacker, int victim) {
     BreakOffDetachedParts(victim_car);
 }
 
-inline void CrushSubTaskMgr::vf18(int a, int b) {
+inline void CrushSubTaskMgr::vf18(int a, int b, const RVec3* point, const RVec3* vector) {
     if (master->IsCarActive(a) && master->IsCarActive(b)) {
         CrushMaster* m;
         int victim = -1;

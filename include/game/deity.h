@@ -71,8 +71,8 @@ struct DeityBlob {
     virtual LineFollower* Line(void) = 0;     // 0x1C
     virtual DCar* Car(void) = 0;              // 0x20
     virtual void v24(void) = 0;               // 0x24
-    virtual void v28(void* a, void* b, s32* out) {}  // 0x28
-    virtual void v2C(void* a, void* b, s32* out) {}  // 0x2C
+    virtual void v28(V2* pos, f32* speed, u32* flags) {}  // 0x28
+    virtual void v2C(V2* pos, f32* speed, u32* flags) {}  // 0x2C
     virtual void Impair(int who) {}           // 0x30
     virtual void ClearImpaired(void) {}       // 0x34
     virtual int IsImpaired(void) { return 0; }  // 0x38
@@ -90,8 +90,8 @@ public:
     virtual LineFollower* Line(void);     // 0x1C
     virtual DCar* Car(void);              // 0x20
     virtual void v24(void);               // 0x24
-    virtual void v28(void* a, void* b, s32* out);  // 0x28
-    virtual void v2C(void* a, void* b, s32* out);  // 0x2C
+    virtual void v28(V2* pos, f32* speed, u32* flags);  // 0x28
+    virtual void v2C(V2* pos, f32* speed, u32* flags);  // 0x2C
     virtual void Impair(int who);         // 0x30
     virtual void ClearImpaired(void);     // 0x34
     virtual int IsImpaired(void);         // 0x38 (a u8 flag; callers read r3 whole)

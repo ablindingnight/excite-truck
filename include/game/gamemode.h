@@ -12,7 +12,39 @@
 
 struct RaceCarRec;
 class IDriver;
-class CSubTaskMgr;
+struct PlayerLook;
+struct RaceStandings;
+
+// What a race mode decides for the AI (0x2C vtable, all pure): where a car drives to, whether its lap counts, what a
+// contact means and where it starts again. deity.cpp asks it. Names unproven.
+class ISubTaskMgr {
+public:
+    virtual ~ISubTaskMgr(void) = 0;
+    virtual int GetDriveTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) = 0;
+    virtual int vf10(V2* pos, f32* speed, int car, s32* ai, u32* flags) = 0;
+    virtual int vf14(int car, s32 ai) = 0;
+    virtual void vf18(int a, int b, const RVec3* point, const RVec3* vector) = 0;
+    virtual int vf1C(int x) = 0;
+    virtual void Update(void) = 0;
+    virtual void Reset(void) = 0;
+    virtual int GetRespawn(CarPlace* out, int car, s32 ai, int mode) = 0;
+};
+
+inline ISubTaskMgr::~ISubTaskMgr(void) {}
+
+// The default ("csubtasktmgr", subtask.cpp): it decides nothing. The race modes derive theirs from it.
+class CSubTaskMgr : public ISubTaskMgr {
+public:
+    virtual ~CSubTaskMgr(void) {}
+    virtual int GetDriveTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags);
+    virtual int vf10(V2* pos, f32* speed, int car, s32* ai, u32* flags);
+    virtual int vf14(int car, s32 ai);
+    virtual void vf18(int a, int b, const RVec3* point, const RVec3* vector);
+    virtual int vf1C(int x);
+    virtual void Update(void);
+    virtual void Reset(void);
+    virtual int GetRespawn(CarPlace* out, int car, s32 ai, int mode);
+};
 
 class GameMode {
 public:

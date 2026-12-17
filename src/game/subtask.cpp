@@ -9,19 +9,20 @@
 #include "game/menu.h"
 #include "game/halfblack.h"
 #include "game/red2.h"
+#include "game/respawn.h"
 
-
+// The same class as in game/gamemode.h, but with its destructor defined here, as the shipped game has it.
 class CSubTaskMgr {
 public:
     virtual ~CSubTaskMgr(void);
-    virtual int GetDriveTarget(void);
-    virtual int vf10(void);
-    virtual int vf14(void);
-    virtual void vf18(void);
-    virtual int vf1C(void);
+    virtual int GetDriveTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags);
+    virtual int vf10(V2* pos, f32* speed, int car, s32* ai, u32* flags);
+    virtual int vf14(int car, s32 ai);
+    virtual void vf18(int a, int b, const RVec3* point, const RVec3* vector);
+    virtual int vf1C(int x);
     virtual void Update(void);
     virtual void Reset(void);
-    virtual int GetRespawn(void);
+    virtual int GetRespawn(CarPlace* out, int car, s32 ai, int mode);
 };
 
 
@@ -44,11 +45,11 @@ void SetCarRival(int, int) {}
 }  // extern "C"
 
 CSubTaskMgr::~CSubTaskMgr(void) {}
-int CSubTaskMgr::GetDriveTarget(void) { return 0; }
-int CSubTaskMgr::vf14(void) { return 1; }
-int CSubTaskMgr::vf1C(void) { return 0; }
-int CSubTaskMgr::vf10(void) { return 0; }
-void CSubTaskMgr::vf18(void) {}
+int CSubTaskMgr::GetDriveTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) { return 0; }
+int CSubTaskMgr::vf14(int car, s32 ai) { return 1; }
+int CSubTaskMgr::vf1C(int x) { return 0; }
+int CSubTaskMgr::vf10(V2* pos, f32* speed, int car, s32* ai, u32* flags) { return 0; }
+void CSubTaskMgr::vf18(int a, int b, const RVec3* point, const RVec3* vector) {}
 void CSubTaskMgr::Update(void) {}
 void CSubTaskMgr::Reset(void) {}
-int CSubTaskMgr::GetRespawn(void) { return 0; }
+int CSubTaskMgr::GetRespawn(CarPlace* out, int car, s32 ai, int mode) { return 0; }
