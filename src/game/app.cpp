@@ -43,14 +43,14 @@
 #include "game/options.h"
 #include "game/uiapi.h"
 #include "game/uidraw.h"
+#include "game/stats.h"
+#include "game/pathcareer.h"
 #include "game/roadsound.h"
 
 void FlagsInit(void);
 void FlagsShutdown(void);
 void RepInit(void);
 void RepShutdown(void);
-void StatsInit(void);
-void StatsShutdown(void);
 void UnlocksShutdown(void);
 void UnlocksInit(void);
 void LoadTimerShutdown(void);
@@ -67,7 +67,6 @@ void LoadEscapeSequenceData(void);
 void InitializeLeagueData(void);
 void LoadDebugGeometry(void);
 void ZoneInit(void);
-void RegisterCareerCallbacks(void);
 void RecordManagerBegin(void);
 void fn_802789A8(void);
 void fn_802789AC(void);

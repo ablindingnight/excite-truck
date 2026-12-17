@@ -4,6 +4,7 @@
 // LoadingUpdate keeps it animating while the race starts.
 // Talks to: gtext, gart, uidraw, stats, grades, gameloop, locale.
 #include "game/cammgr.h"
+#include "game/pathcareer.h"
 
 struct HighScore;
 #include "game/vidsetup.h"
@@ -81,12 +82,9 @@ int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend
 #else
 char IsVolumeDashOpen(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
-int GetCareerPassingGrade(void);
 f32 CalculateTimeLimit(s32 event, s32 difficulty);
 }
 
-u32 StatsGetValue(int identity, u32 type, s32 event, int slot, u32 def);
-char* StatsFormatValue(u32 type, u32 value, char* buf, int size);
 
 #define MAX_TIP_CAMS 8
 #define NO_TEXTURE -2

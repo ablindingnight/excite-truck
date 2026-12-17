@@ -29,6 +29,10 @@ void TallyRunAchievements(void);
 
 #include "game/achquery.h"
 
+#ifdef __cplusplus
+struct PlayerLook;
+#endif
+
 int IsUnlockAll(void);
 int GetMaxExcitePoints(void);
 int CountVehiclesNamed(const char* name);
@@ -167,6 +171,19 @@ void AddSneakerHighScores(void);
 
 #ifdef __cplusplus
 extern "C++" BOOL IsSpecialChassisUnlocked(const char* name);
+#endif
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+s32 GetCareerPassingGrade(void);
+void AddSneakerScores(void);
+void CareerAdjustDamage(int, struct PlayerLook*);
+void RegisterCareerCallbacks(void);
+void RunCareer(int which);
+#ifdef __cplusplus
+}
 #endif
 
 #endif

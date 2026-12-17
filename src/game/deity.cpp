@@ -102,7 +102,6 @@ int IsMovingBackward(IdealFollower* f, void* p, f32 k);
 void OnDeityCarUpdate(int car, f32 t);
 }  // extern "C"
 extern "C" {
-f32 CalculateTimeDifference(const IdealFollower* a, const IdealFollower* b);
 
 int IsDeityCarPlayer(int i);
 
@@ -604,7 +603,6 @@ void UpdateCarPathData(DeityCar* c) {
 }  // extern "C"
 
 extern "C" {
-u32 GetAbsoluteIlpos(LineFollower* f, const ILPos* p);
 }
 
 // Per-car update: tracks the car along the centre and racing lines from a point just ahead of it, keeps the last

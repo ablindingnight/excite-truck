@@ -2951,7 +2951,6 @@ static inline int Pack(f32 x, f32 lo, f32 hi, f32 range) {
 }
 
 extern "C" {
-u32 GetAbsoluteIlpos(LineFollower* follower, const ILPos* pos);
 
 // Writes the car's state into a network/replay packet: engine and control values, then per wheel
 // (steer angle, suspension, spin, slip) and its contact flags.

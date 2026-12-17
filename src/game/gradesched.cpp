@@ -13,9 +13,9 @@
 #include "game/raceopts.h"
 #include "game/gamedb.h"
 #include "game/haschild.h"
+#include "game/pathcareer.h"
 
 extern "C" {
-int GetCareerPassingGrade(void);
 }
 
 

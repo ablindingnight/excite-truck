@@ -5,6 +5,7 @@
 // Talks to: achview, frname, carpick, stats, locale, uidraw.
 #include "game/mem.h"
 #include "game/widgetwin.h"
+#include "game/stats.h"
 
 struct HighScore;
 #include <string.h>
@@ -108,8 +109,6 @@ struct ScoreRow {
 #include "game/eventtype.h"
 
 
-extern "C++" HighScore* StatsGetHighScore(int identity, s32 event, s32 key, int index);
-VehicleChoice StatsUnpackChoice(u32 packed);
 extern f32 __float_max[];  // FLT_MAX (MSL)
 
 extern "C" {

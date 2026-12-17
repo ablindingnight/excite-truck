@@ -9,6 +9,7 @@
 #include "game/arenabnd.h"
 #include "game/sound.h"
 #include "game/groundvis.h"
+#include "game/idealline.h"
 #include "game/stub16.h"
 
 struct RaceOpts;
@@ -151,7 +152,6 @@ void DriverModelBegin(void);
 }  // extern "C"
 void WaitForTrackResources(void);
 extern "C" {
-void BeginRacingLines(void);
 int LoadTrackGrafForRace(RaceSetup* s);
 void LoadTrackTrees(void);
 void fn_802C6C30(void);
@@ -170,7 +170,6 @@ void FreeEnvMaps(void);
 void UnloadTrackGrafForRace(void);
 void ShutdownEfxSystems(void);
 void OnWorldTeardown(RaceSetup* s);
-void EndRacingLines(void);
 void CamProjectionEnd(void);
 void EndHeightDeforms(void);
 WorldState* PhysicsGetStatePacked(void);

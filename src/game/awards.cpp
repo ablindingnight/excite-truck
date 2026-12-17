@@ -50,7 +50,6 @@ extern "C" {
 extern f32 __float_max[];  // FLT_MAX (MSL)
 }
 
-u32 StatsGetTypeFromIndex(u32 i);
 
 
 

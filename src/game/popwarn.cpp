@@ -45,6 +45,7 @@
 #include "game/uiapi.h"
 #include "game/tutorial.h"
 #include "game/keybd.h"
+#include "game/pathcareer.h"
 
 struct gArtSet;
 
@@ -478,14 +479,12 @@ int ShowCareerDifficultyMenu(void);
 int ShowChallengeDifficultyMenu(void);
 void InitializeProfileSlot(void);
 void SelectAndLoadProfile(void);
-void RunCareer(int a);
 void MenuDoChallengeMode(int a);
 void StartHeadToHeadMode(void);
 void ShowOptionsMenu(void);
 void RunPlayerRace(void);
 void HandleTutorialMenu(void);
 void HandleRecordsMenu(void);
-void AddSneakerScores(void);
 int RunDemoProfileMenu(void);
 
 // Demo main menu loop: dispatches the demo menu's choices until the title screen is left.
@@ -801,7 +800,7 @@ public:
 int IsUnlockAll(void);
 
 extern "C" {
-int IsCareerDone(int a);
+int IsCareerDone(int i);
 
 // The demo main menu: works out which modes are open, then runs the menu (career and challenge go
 // through their difficulty popups). Returns the chosen entry.

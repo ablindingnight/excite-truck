@@ -61,7 +61,7 @@ struct TimeArray {
 
 class IdealFollower : public LineFollower {
 public:
-    IdealFollower(int withTimes, CenterLine* line);
+    IdealFollower(int withTimes, CenterLine* centerline);
     // No user destructor: retail's is implicit (no vptr store where it is inlined; emitted before the in-class
     // Attach pair at the end of idealline.cpp). Aids audit 2, 2026-11-17.
     virtual int SetLine(CenterLine* centerline);
@@ -111,6 +111,19 @@ ILPos DecodePackedLinePosition(const LineFollower* follower, u32 packed_position
 ILPos convert_meters_to_ilpos(LineFollower* follower, f32 distance);
 
 void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* outDir, f32* outSpeed, ILPos* outIl);
+#ifdef __cplusplus
+}
+#endif
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+u32 GetAbsoluteIlpos(LineFollower* follower, const ILPos* position);
+void BeginRacingLines(void);
+f32 CalculateTimeDifference(const IdealFollower* follower, const IdealFollower* other_follower);
+void EndRacingLines(void);
+ILPos GetILPosAtDistance(const LineFollower* follower, f32 distance);
 #ifdef __cplusplus
 }
 #endif

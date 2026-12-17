@@ -337,7 +337,6 @@ void TileCamRegionLongitudes(LineFollower* line, u32 id) {
     }
 }
 
-u32 GetAbsoluteIlpos(LineFollower* follower, const ILPos* position);
 
 // find_best_region: the camera record (index into gCamRegionSpheres) whose region suits `car` best for
 // camera group `type` (-1 = any); regions that do not apply still win over nothing if their camera

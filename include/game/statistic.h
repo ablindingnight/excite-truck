@@ -14,7 +14,7 @@ public:
     s32 GetEvent(void);
     u32* GetDefaultPtr(void);
     u32* GetValuePtr(void);
-    void SetRaw(u32 value);
+    void SetRaw(u32 v);
     BOOL HasValue(void);
     u32 GetType(void);
     BOOL HasDefault(void);

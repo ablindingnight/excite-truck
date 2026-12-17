@@ -38,7 +38,6 @@ struct GroundInfo {
 
 // Respawn, CarPlace: game/respawn.h.
 extern "C" {
-ILPos GetILPosAtDistance(const LineFollower* follower, f32 distance);
 
 void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir);
 void PlaceCarOnLine(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);

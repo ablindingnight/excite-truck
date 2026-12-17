@@ -22,10 +22,10 @@
 #include "game/deity.h"
 #include "game/tutorial.h"
 #include "game/awards.h"
+#include "game/pathcareer.h"
 
 
 extern "C" {
-void CareerAdjustDamage(int car, PlayerLook* look);
 CSubTaskMgr* CreateSubTaskManager(int a);
 }
 

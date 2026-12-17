@@ -13,6 +13,7 @@
 // (LoadOverlays -> Setup, Load -> Pickup ctor, DrawEffects -> Draw); those callers are compiled without inlining.
 #include "game/remap.h"
 #include "game/actseq.h"
+#include "game/stats.h"
 
 struct Remap;
 
@@ -3455,7 +3456,6 @@ void RouteSoundToPlayer(GameSound* s, int car, SoundRoute route);
 
 
 // HighScore: game/highscore.h.
-extern "C++" HighScore* StatsGetHighScore(int identity, s32 event, s32 key, int index);
 
 extern f32 gAcarStartMeter;  // starting meter of the ACAR
 
