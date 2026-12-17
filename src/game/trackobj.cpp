@@ -294,7 +294,7 @@ typedef RaceCars RaceSlotList;
 
 
 
-#include "game/settings.h"
+#include "game/configroot.h"
 
 #include "game/tableref.h"
 #include "game/mathutil.h"
@@ -312,7 +312,6 @@ struct EWState {
 
 extern "C" {
 int DecodeBase64String(void* out, int size, const char* text);
-extern "C++" Settings* GetRaceEventInfo(void);
 void fn_80204050(void);
 void fn_80203FF8(void);
 
@@ -944,7 +943,7 @@ void LoadTrackObjects(void) {
         ProcessObjectChildren(r.node, 3);
     }
     LoadObjectDefinitions("def_objects.val", 3);
-    if (GetRaceEventInfo()->vals->GetBool("load_bonus_items", 0)) {
+    if (GetRaceEventInfo()->node->GetBool("load_bonus_items", 0)) {
         LoadObjectDefinitions("bonusitems.val", 3);
     }
     LoadObjectDefinitions("trackwob.val", 2);

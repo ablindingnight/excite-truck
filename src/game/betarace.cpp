@@ -851,10 +851,9 @@ public:
 };
 
 
-#include "game/settings.h"
+#include "game/configroot.h"
 #include "game/mathutil.h"
 
-Settings* GetRaceEventInfo(void);
 extern "C" {
 }
 
@@ -862,7 +861,7 @@ extern "C" {
 inline Coins::Coins(void) {
     ValueNode* node;
     enabled = 0;
-    node = GetRaceEventInfo()->vals;
+    node = GetRaceEventInfo()->node;
     if (node->Has("coin_file")) {
         InitPickups();
         obj = 0;
