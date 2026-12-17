@@ -7,6 +7,7 @@
 // mirror mode; its input always goes through a Recorder that stores each tick's input for replays.
 // Talks to: carbody, physdriver, aidriver, physics, amaster, options.
 #include "game/amaster.h"
+#include "game/physreplay.h"
 
 class CarBody;
 #include "game/mem.h"
@@ -85,7 +86,6 @@ void SpotterUpdate(void);
 void fn_801B6664(HybridDriver* p);
 void SwitchActiveDriver(HybridDriver* driver, IDriver* next);
 void InitPlayerTires(HybridDriver* driver);
-extern "C" int IsPhysicsPacketPlayback(void);
 void SpotterSetCar(CarBody* car);
 void ResetPlayerTires(s32 pad);
 IDriver* GetHybridPlayerDriver(HybridDriver* driver);

@@ -50,7 +50,6 @@ extern "C" {
 
 void SetDebugCameraMode(int cam);
 
-void StartReplayAndPauseAwards(void);
 int IsPlaybackFinished(void);
 void fn_801E882C(void);
 }

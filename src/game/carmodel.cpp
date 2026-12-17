@@ -6,6 +6,7 @@
 // DrawCarModels draws all eight.
 // Talks to: animobj (base), wheelmod, drivmod, model, mrender, world, stuntpart.
 #include "game/stuntpart.h"
+#include "game/phystask.h"
 
 struct CarDef;
 struct CarDrawState;
@@ -74,7 +75,6 @@ void* CreateDriverModel(const char* name, s32 model, s32 inst);
 void FreeDriverModel(void* p);
 void DrawDriverModel(void* p, CarDrawState* c, int a);
 void RegisterShadowCaster(AnimObj* caster);
-extern "C" u8* GetPhysMessagePhobs(void);
 s32 mrCreateBoneVectorCommand(int a, void* p, s32 n);
 s32 mrCreateBoneVectorWordCommand(int a, void* p, s32 n, int b, BoneArg* c, int d);
 void MarkBoneMgrDirty(void);

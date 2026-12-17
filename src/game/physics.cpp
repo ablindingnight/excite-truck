@@ -30,7 +30,6 @@
 extern "C" {
 void ClearWeatherLoaded(void);
 void InvalidateWeatherSettings(void);
-void PhysTaskResetMorphs(void);
 s32 CreateMemBuffer(s32 size);
 s32 CreateMemStream(s32);
 void ResetMemStreamPosition(s32);
@@ -46,14 +45,7 @@ void UninstallPgfxHandler(void);
 void ResetAssocEntries(void);
 void ShutdownAssocTable(void);
 void OnAiPhysicsResumed(void);
-f32 GetPhysicsTimeDeviation(void);
-struct StatePacket* PackPhysicsState(void);
 void fn_802E4C14(int a);
-void SwapCarControllers(s32 a, s32 b);
-void InitializeRacePhysics(s32 s);
-void RunPhysicsTicks(void);
-void EnterPostRacePhysics(void);
-void PostRacePhobs(void);
 f32 __cvt_sll_flt(s64 v);
 }
 

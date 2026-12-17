@@ -18,6 +18,7 @@
 #include "game/moduletag.h"
 #include "game/joy.h"
 #include "game/mathutil.h"
+#include "game/phystask.h"
 
 struct DButton;
 
@@ -27,10 +28,8 @@ void SetControllerForceFeedbackEnabled(int a, int ch);
 void SetControllerRumbleB(int ch, f32 a, f32 b, f32 c);
 void SetControllerRumbleA(int ch, f32 a, f32 b);
 void PushRemoteTiltHistory(int ch);
-void PostPlayerButtonEvent(int car, u32 kind, u32 idx);
 void BindInputKey(const char* a, const char* b, int section);
 void InitializeJoyStatus(int a);
-int GetFramesSincePause(void);
 }
 
 #include "game/physdriver.h"
