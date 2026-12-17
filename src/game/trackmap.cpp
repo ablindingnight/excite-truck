@@ -273,9 +273,8 @@ void FreeTrackMap(TrackMap* map) {
 void fn_8001A1F0(void) {}
 
 
-// The map texture projection. Name and parameter order unproven.
-static inline f32 MapTextureV(f32 one, f32 half, f32 value, f32 hs, const TrackMap* map, f32 texSize) {
-    return one - (half + hs * value) + map->origin.y / texSize;
+static inline f32 MapTextureV(const V2& origin, f32 size, f32 y, f32 halfScale) {
+    return 1.0f - (0.5f + halfScale * y) + origin.y / size;
 }
 
 // Name unproven: prepare the actual truck-icon output, including relative heading.
@@ -459,7 +458,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         f32 pu = 0.5f + 0.5f * scale * v.x;
         f32 tu = pu + map->origin.x / map->texSize;
         SetUIVertex(&verts[i], color, x + w * (1.0f + 0.5f * c.x) / 2.0f, y + h * (0.5f * c.y - 1.0f) / 2.0f, zero, tu,
-                    MapTextureV(1.0f, 0.5f, v.y, 0.5f * scale, map, map->texSize));
+                    MapTextureV(map->origin, map->texSize, v.y, 0.5f * scale));
         if (i < 20) {
             v.x = c.x * radius;
             v.y = c.y * radius;
@@ -472,7 +471,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
             f32 pu = 0.5f + 0.5f * scale * v.x;
             f32 tu = pu + du;
             SetUIVertex(&verts[i + 21], color & 0xFFFFFF, x + (1.0f + c.x) * w / 2.0f, y + (c.y - 1.0f) * h / 2.0f,
-                        zero, tu, MapTextureV(1.0f, 0.5f, v.y, 0.5f * scale, map, map->texSize));
+                        zero, tu, MapTextureV(map->origin, map->texSize, v.y, 0.5f * scale));
         }
     }
     {
