@@ -6,8 +6,8 @@
 struct WheelClass;
 
 struct WheelMod {
-    WheelMod(const char* cls, s32 car, s32 index);
-    WheelMod(const char* cls);
+    WheelMod(const char* name, s32 car_index, s32 i);
+    WheelMod(const char* name);
     ~WheelMod(void);
 
     WheelClass* cls;  // offset 0x0

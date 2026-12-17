@@ -27,7 +27,7 @@ public:
 extern "C" {
 #endif
 
-void DrawCarLightEffects(int view_index);
+void DrawCarLightEffects(int );
 void FreeCarLights(void);
 void InitializeCarLights(void);
 void ResetCarLights(void);

@@ -1015,7 +1015,7 @@ f32* fn_8018AE5C(CarBody* car);
 // Kept private until tutorial's TCar view shares CarBody's type.
 // Kept private until tutorial's TCar view shares CarBody's type.
 // Kept private until tutorial's TCar view shares CarBody's type.
-f32 fn_8018AE54(CarBody* car);
+f32 fn_8018AE54(CarBody* );
 Rumble* FindAssocEntry(s32 car, int a);
 
 

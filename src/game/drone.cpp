@@ -133,8 +133,8 @@ public:
     void Update(f32 dt);
     void Draw(void);
     void Start(const HermiteEntry* path_entry);
-    void Curve(const HermiteKey* k0, const HermiteKey* k1, const HermiteKey* k2, const HermiteKey* k3, f32 t);
-    void Turn(f32 t);
+    void Curve(const HermiteKey* k0, const HermiteKey* k1, const HermiteKey* k2, const HermiteKey* k3, f32 u);
+    void Turn(f32 u);
     void UpdateLoop(f32 dt);
     void UpdateReverse(f32 dt);
     void UpdateRestock(f32 dt);

@@ -95,7 +95,7 @@ public:
     CarUIModel(void);
     ~CarUIModel(void);
     void Reset(void);
-    void Load(const char* name);
+    void Load(const char* carName);
     void Unload(void);
     void LoadEfx(const char* path);
     void UnloadEfx(void);

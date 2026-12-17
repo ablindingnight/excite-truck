@@ -120,7 +120,7 @@ void CheckRaceWeather(void);
 }
 
 void AiStubModeDraw(void);
-int AiStubModeKey(int key);
+int AiStubModeKey(int );
 void Stub6ModeDraw(void);
 int Stub6ModeKey(int key);
 void DrawLodDebugInfo(void);

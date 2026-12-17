@@ -20,7 +20,7 @@ public:
 
 class CarUIScreen : public MenuCustomView {
 public:
-    CarUIScreen(int mode);
+    CarUIScreen(int m);
     virtual ~CarUIScreen(void);
     virtual void Load(const char* name);
     virtual void Reset(void);

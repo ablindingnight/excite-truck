@@ -35,7 +35,7 @@ struct PlayerLook;
 
 int IsUnlockAll(void);
 s32 GetMaxExcitePoints(void);
-int CountVehiclesNamed(const char* name);
+int CountVehiclesNamed(const char* chassis);
 int IsCarUnlocked(const char* name);
 int IsExtremeChassisUnlocked(void);
 int IsCareerComplete(void);

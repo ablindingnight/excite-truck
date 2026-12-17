@@ -12,7 +12,7 @@ struct RPacket;
 class Wheel : public RigidBody {
 public:
     Wheel(void);
-    virtual void Init(BodyDesc* d);
+    virtual void Init(BodyDesc* bd);
     virtual ~Wheel(void);
     virtual void Reset(void);
     virtual void Update(void);

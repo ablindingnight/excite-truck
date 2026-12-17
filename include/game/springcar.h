@@ -54,7 +54,7 @@ public:
 
 class SpringCar : public CarBody {
 public:
-    SpringCar(IDriver* c);
+    SpringCar(IDriver* controller);
     virtual void Init(BodyDesc* desc);
     virtual ~SpringCar(void);
     virtual void Reset(void);
