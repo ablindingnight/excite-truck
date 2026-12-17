@@ -1,5 +1,21 @@
 #ifndef GAME_UITABLE_H
 #define GAME_UITABLE_H
+// One line of a drop-down menu: its text and what choosing it calls.
+struct TableEntry {
+    char label[0x20];          // offset 0x0
+    void* context;             // offset 0x20
+    int (*callback)(void*);    // offset 0x24
+};
+
+// The lines of one drop-down menu.
+struct EntryList {
+    TableEntry* entries;  // offset 0x0
+    int unknown4;         // offset 0x4
+    int count;            // offset 0x8
+};
+
+extern "C" TableEntry* GetTableEntry(EntryList* list, int i);
+
 // Shared actual owner710 declaration. Setter definitions remain out of line.
 class UITable {
 public:

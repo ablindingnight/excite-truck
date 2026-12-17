@@ -71,7 +71,6 @@ extern "C" {
 void ShowBootLogoLayout(const char* lyt);
 int IsCareerPathFullyUnlocked(int a);
 int AreFirstTwoControllersConnected(void);
-s32 GetControlGroup(u8* p);
 void DisplayThankYouScreen(void);
 }
 

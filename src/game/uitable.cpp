@@ -19,14 +19,6 @@ extern "C" {
 
 #include "game/uitable.h"
 
-struct TableEntry {
-    u8 pad[0x28];
-};
-
-struct EntryList {
-    TableEntry* entries;  // offset 0x0
-};
-
 #include "game/optionvalue.h"
 
 #include "game/floatvalue.h"
@@ -183,7 +175,7 @@ void UITable::SetSel(int selection) {
     SetPage(selection / visible);
 }
 
-extern "C" TableEntry* GetTableEntry(EntryList* list, int i) { return &list->entries[i]; }
+TableEntry* GetTableEntry(EntryList* list, int i) { return &list->entries[i]; }
 
 FloatValue::FloatValue(f32* target, f32 low, f32 high, f32 step_size, f32 minimum, f32 maximum) {
     value = target;

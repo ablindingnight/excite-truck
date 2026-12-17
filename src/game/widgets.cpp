@@ -194,9 +194,6 @@ extern "C" {
 }
 
 
-// Fixed-record menu prefix only; distinct from StringList. Complete size is unproved.
-struct MenuEntryCountPrefix {void* entries;int unknown4,count;};
-typedef char MenuEntryCountOffset8[((unsigned long)&((MenuEntryCountPrefix*)0)->count)==8?1:-1];
 struct ObservedListViewport {int total,page,start;inline int Total() const{return total;}};
 static inline void SetListViewport(ObservedListViewport* view,int position){
  view->start=position;int limit=view->total-view->page;if(position>limit)view->start=limit;
@@ -352,12 +349,8 @@ int CheckHitAreaBounds(Slider* self,int x,int y);
 extern "C" {
 }
 
-struct MenuRecord {char base[0x20];void* context;int(*callback)(void*);};
-struct MenuRowPrefix {void* handle;char rest[32];};
-struct MenuSelectionPrefix {char base[0x244];MenuRowPrefix* rows;unsigned char active;char pad249[3];int row,column;};
 extern "C" {
 
-MenuRecord* GetTableEntry(void*,int);
 }
 
 struct KeyDetect {char label[24];Binding* binding;};
@@ -422,7 +415,6 @@ static inline int InlineWidgetAbsolute(int value){return value<0?-value:value;}
 }
 
 
-struct MenuTablePrefix {MenuRowPrefix rows[8];int count;};
 
 
 static inline float InlineWidgetInterpolate(float first,float last,float position,float duration){return first+(position/duration)*(last-first);}
@@ -530,22 +522,13 @@ void InitColumnWidget(Column* self,int width,int height,UITable* list,int column
 
 
 extern "C" {
-typedef unsigned int GroupSearchWordNew;
-typedef struct GroupSearchContextNew {char base[0x238];GroupSearchWordNew group;} GroupSearchContextNew;
-typedef struct GroupSearchProxyNew {char base[0x14];GroupSearchContextNew* context;} GroupSearchProxyNew;
-int GetControlGroup(GroupSearchProxyNew* self);
+int GetControlGroup(MenuState* self);
 
 }
 
-// Observed menu prefixes only; no complete object or table-storage ownership claim.
-typedef struct MenuHitListNew {int unknown0,unknown4,count,version;} MenuHitListNew;
-typedef struct MenuHitEntryNew {MenuHitListNew* list;char label[32];} MenuHitEntryNew;
-typedef struct MenuHitTableNew {MenuHitEntryNew entries[8];int count;} MenuHitTableNew;
-
-extern "C" {
-typedef char MenuHitTablePrefixSizeCheckNew[(sizeof(MenuHitTableNew)==292)?1:-1];
-
-}
+// A menu bar: the drop-down menus side by side, each with its label.
+struct MenuHitEntryNew {EntryList* list;char label[32];};
+struct MenuHitTableNew {MenuHitEntryNew entries[8];int count;};
 
 extern "C" {
 void UpdateViewportDimensions(ModelWidget* widget, float dt);
@@ -1660,7 +1643,7 @@ void ScrollBar::Draw(void) {
 }
 void MarkParentWidgetDirty(MenuState* self){UIWidget* parent=self->widget;if(parent)WidgetMarkDirty(parent);}
 void MenuStateWatchValue(MenuState* self,int key,void* value,int size){AddWidgetNotify(self->widget,key,value,size);}
-int GetControlGroup(GroupSearchProxyNew* self){GroupSearchWordNew group=self->context->group;for(int index=0;index<32;index++){if(group==(1u<<index))return index;}GamePanic("UICustomControl::GetGroup can't find group for %x!",group);return 0;}
+int GetControlGroup(MenuState* self){unsigned int group=self->widget->group;for(int index=0;index<32;index++){if(group==(1u<<index))return index;}GamePanic("UICustomControl::GetGroup can't find group for %x!",group);return 0;}
 }  // extern "C"
 
 // MenuState::Finish (loadscrn and the menu states call it as a member): ends the running menu with result r.
@@ -1679,10 +1662,10 @@ void MenuGrid::DrawCanvas(void* context) {
     FillCanvasRect(l, t, l + Width(), t + 10, gColorBlue);
     int x = left;
     int y = this->top;
-    for (int col = 0; col < ((MenuTablePrefix*)table)->count; col++) {
-        MenuRowPrefix* row = &((MenuTablePrefix*)table)->rows[col];
-        MenuEntryCountPrefix* list = (MenuEntryCountPrefix*)row->handle;
-        DrawCanvasText(x + 2, y + 2, row->rest, gColorBlack);
+    for (int col = 0; col < table->count; col++) {
+        MenuHitEntryNew* row = &table->entries[col];
+        EntryList* list = row->list;
+        DrawCanvasText(x + 2, y + 2, row->label, gColorBlack);
         if (col == this->row) {
             int h = (list->count + 1) * 10;
             FillCanvasRect(x, y + 10, x + 50, h + y, gColorWhite);
@@ -1691,7 +1674,7 @@ void MenuGrid::DrawCanvas(void* context) {
                     FillCanvasRect(x + 1, y + 11 + i * 10, x + 49, y + 9 + (i + 1) * 10, gColorBlack);
                 }
                 int c = i == column ? gColorYellow : gColorBlack;
-                DrawCanvasText(x + 2, y + 12 + i * 10, (const char*)GetTableEntry(list, i), c);
+                DrawCanvasText(x + 2, y + 12 + i * 10, GetTableEntry(list, i)->label, c);
             }
         }
         x += 50;
@@ -1699,7 +1682,7 @@ void MenuGrid::DrawCanvas(void* context) {
 }
 
 void MenuGrid::PressPrimary(int x, int y) {active=1;PointerMove(x,y);WidgetMarkDirty(this);}
-void MenuGrid::ReleasePrimary(int x, int y) {PointerMove(x,y);MenuSelectionPrefix* f=(MenuSelectionPrefix*)this;f->active=0;if(f->row>=0&&f->column>=0){MenuRecord* record=GetTableEntry(f->rows[f->row].handle,f->column);if(!record->callback||record->callback(record->context))SetWidgetWindowResult(reinterpret_cast<int>(record->context));}f->row=-1;f->column=-1;WidgetMarkDirty(this);}
+void MenuGrid::ReleasePrimary(int x, int y) {PointerMove(x,y);active=0;if(row>=0&&column>=0){TableEntry* record=GetTableEntry(table->entries[row].list,column);if(!record->callback||record->callback(record->context))SetWidgetWindowResult(reinterpret_cast<int>(record->context));}row=-1;column=-1;WidgetMarkDirty(this);}
 void MenuGrid::PointerMove(int x, int y) {
     int left;
     int row;
@@ -1723,7 +1706,7 @@ void MenuGrid::PointerMove(int x, int y) {
             if (row >= 0) {
                 left = this->left;
                 int lo=row*50;lo+=left;if ((x >= lo) && (x <= row*50+50+left)) {
-                    MenuHitTableNew* table=this->table;MenuHitListNew* list=table->entries[row].list;column = ((y - top) - 0xA) / 10;
+                    MenuHitTableNew* table=this->table;EntryList* list=table->entries[row].list;column = ((y - top) - 0xA) / 10;
                     if ((column >= 0) && ((int) column < (int) list->count)) {
                         this->column = (int) column;
                         return;

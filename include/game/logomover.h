@@ -95,7 +95,7 @@ void UIHideGroup(s32 group);
 void UIShowGroup(s32 group);
 void UIMoveGroup(s32 group, s32 x, s32 y);
 f32 GetUIFrameTime(void);
-s32 GetControlGroup(u8* item);  // the menu item index of a widget
+s32 GetControlGroup(MenuState* item);  // the menu group that holds an item
 }
 
 #endif
