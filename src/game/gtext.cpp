@@ -259,7 +259,7 @@ void DrawUiArtItems(const ValMatrix* xform) {
         EscSeq* escape = &gTextEscapeSequences.data[art_item->esc];
         u32 color = escape->takeColor ? art_item->color : ApplyTopUIAlpha((art_item->color & 0xFF000000) | 0xFFFFFF);
         if (escape->art) {
-            VecP p;
+            ValVec3 p;
             p.Set(art_item->x, art_item->y, art_item->z);
             if (xform) {
                 MulVecM(&p, &p, &xform->rot);

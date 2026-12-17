@@ -59,7 +59,7 @@ struct DrawListWrapper {
     void Draw(void);
 
     GenericDrawList* fx;  // offset 0x0
-    VecP pos;    // offset 0x4
+    ValVec3 pos;  // offset 0x4
     f32 radius;  // offset 0x10
     s32 count;   // offset 0x14
 };
@@ -199,8 +199,8 @@ void FinishRenderFrame(void) {
     gRenderDrawState = 0;
 }
 
-void SetupCameraOrientation(ValMatrix* cam, const VecP* eye, const VecP* target) {
-    VecP up;
+void SetupCameraOrientation(ValMatrix* cam, const ValVec3* eye, const ValVec3* target) {
+    ValVec3 up;
     up.x = 0.0f;
     up.y = 1.0f;
     up.z = 0.0f;
@@ -370,7 +370,7 @@ void EndStripDraw(void) {
 
 // World point to screen: camera space first (the camera read as twelve floats: three axes, then the position),
 // then the viewport mapping.
-void TransformWorldToScreen(const VecP* world_point, VecP* out) {
+void TransformWorldToScreen(const ValVec3* world_point, ValVec3* out) {
     const f32* m = (const f32*)&gRenderCamera;
     f32 z;
     f32 y;
@@ -402,7 +402,7 @@ void TransformWorldToScreen(const VecP* world_point, VecP* out) {
 
 f32 GetViewportAspect(void) { return gViewportAspect; }
 
-int IsScreenPointVisible(const VecP* screen_point, f32 margin) {
+int IsScreenPointVisible(const ValVec3* screen_point, f32 margin) {
     return screen_point->z > gCameraNear + __float_epsilon[0] && screen_point->z < gCameraFar - __float_epsilon[0] &&
         screen_point->x >= gViewportX - margin && screen_point->x < margin + (gViewportX + gViewportWidth) &&
         screen_point->y >= gViewportY - margin && screen_point->y < margin + (gViewportY + gViewportHeight);
@@ -469,12 +469,12 @@ void mrFullscreenAdd(u32) {
     DebugPrint("%s", "mrFullscreenAdd NOT SUPPORTED!  ANDREW_H IS LAME!");
 }
 
-int TestPointVisibility(const VecP* center, u8* visible, f32* depth, f32 radius) {
+int TestPointVisibility(const ValVec3* center, u8* visible, f32* depth, f32 radius) {
     if (visible) {
         *visible = 1;
     }
     ValMatrix* c = &gRenderCamera;
-    VecP d;
+    ValVec3 d;
     d.x = center->x - c->pos.x;
     d.y = center->y - c->pos.y;
     d.z = center->z - c->pos.z;
@@ -503,11 +503,11 @@ int TestPointVisibility(const VecP* center, u8* visible, f32* depth, f32 radius)
     return 1;
 }
 
-int TestSphereVisibility(const VecP* center, u8* visible, f32 radius) {
+int TestSphereVisibility(const ValVec3* center, u8* visible, f32 radius) {
     return TestPointVisibility(center, visible, NULL, radius);
 }
 
-int IsSphereOnScreen(const VecP* center, f32 radius) { return TestSphereVisibility(center, NULL, radius); }
+int IsSphereOnScreen(const ValVec3* center, f32 radius) { return TestSphereVisibility(center, NULL, radius); }
 
 void PushCameraDepthScale(f32 scale) {
     f32 near = gCameraNear;
@@ -728,13 +728,13 @@ void DrawListWrapper::Add(int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t) {
         pos.z = z;
         radius = 0.0f;
     } else {
-        VecP p;
+        ValVec3 p;
         p.x = x;
         p.y = y;
         p.z = z;
         f32 dist = PSVECDistance(&pos, &p);
         if (dist > radius) {
-            VecP d;
+            ValVec3 d;
             d.x = p.x - pos.x;
             d.y = p.y - pos.y;
             d.z = p.z - pos.z;

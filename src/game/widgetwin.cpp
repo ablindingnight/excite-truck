@@ -135,8 +135,8 @@ void RenderWidgetWindows(void) {
         Window* w = gOpenWindows[i];
         if (w) {
             ValMatrix m;
-            VecP v;
-            VecP t;
+            ValVec3 v;
+            ValVec3 t;
             SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
             ResetTransformMatrix(&m);
             SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
