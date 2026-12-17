@@ -533,18 +533,15 @@ void InitializeDeityCar(DeityCar* c, int index, DCar* car) {
 
 void ResetDeityLineFollowers(DeityCar* c, int reset, IdealPoint* start) {
     DCar* car = c->car;
-    f32 p[3];
-    f32 k = car->ahead;
-    p[0] = car->pos[0] + car->fwd[0] * k;
-    p[1] = car->pos[1] + car->fwd[1] * k;
-    p[2] = car->pos[2] + car->fwd[2] * k;
+    ValVec3 p;
+    AddScaledVec3(&p, car->world.pos, car->mtx.rot.z, car->ahead);
     V2 pos;
-    pos.x = p[0];
-    pos.y = p[2];
+    pos.x = p.x;
+    pos.y = p.z;
     V2 dir;
     car = c->car;
-    dir.x = car->fwd[0];
-    dir.y = car->fwd[2];
+    dir.x = car->mtx.rot.z.x;
+    dir.y = car->mtx.rot.z.z;
 #ifndef __MWERKS__
     // PORT: a follower that was never positioned has a null segment, which Start would read (a fault on the PC).
     if (!start && !c->follower->il.seg && c->follower->line) {
@@ -557,23 +554,20 @@ void ResetDeityLineFollowers(DeityCar* c, int reset, IdealPoint* start) {
 
 void AttachDeityCarToLines(DeityCar* c) {
     DCar* car = c->car;
-    GetRacingLines()->Snap(car->car_index, &((CollVolume*)car)->mtx.pos.x);
+    GetRacingLines()->Snap(car->car_index, &car->mtx.pos.x);
     DCar* k = c->car;
-    f32 q[3];
-    f32 a = k->ahead;
-    q[0] = k->pos[0] + k->fwd[0] * a;
-    q[1] = k->pos[1] + k->fwd[1] * a;
-    q[2] = k->pos[2] + k->fwd[2] * a;
+    ValVec3 q;
+    AddScaledVec3(&q, k->world.pos, k->mtx.rot.z, k->ahead);
     V2 p;
-    p.x = q[0];
-    p.y = q[2];
+    p.x = q.x;
+    p.y = q.z;
     c->line->Attach((CenterLine*)GetRacingLines()->LineFor(c->index), &p, 0);
 #ifndef __MWERKS__
     // PORT: Attach leaves the follower unpositioned when the line did not change; the first reset then reads a null
     // segment. Before the grid placement the car's position can be uninitialised: start at the line's first point.
     if (!c->line->il.seg) {
         CenterLine* rl = (CenterLine*)GetRacingLines()->LineFor(c->index);
-        c->line->SetPosition(&p, 0, (k->pos[0] == k->pos[0] && __fabs(k->pos[0]) < 1e6f) ? 0 : (rl ? rl->points : 0));
+        c->line->SetPosition(&p, 0, (k->world.pos.x == k->world.pos.x && __fabs(k->world.pos.x) < 1e6f) ? 0 : (rl ? rl->points : 0));
         if (!c->line->il.seg && rl) {
             c->line->SetPosition(&p, 0, rl->points);
         }
@@ -612,14 +606,11 @@ void DeityCar::Update(void) {
     f32 now = gPhysicsTime;
     state.lap_time = now - finishTime;
     DCar* k = car;
-    f32 q[3];
-    f32 a = k->ahead;
-    q[0] = k->pos[0] + k->fwd[0] * a;
-    q[1] = k->pos[1] + k->fwd[1] * a;
-    q[2] = k->pos[2] + k->fwd[2] * a;
+    ValVec3 q;
+    AddScaledVec3(&q, k->world.pos, k->mtx.rot.z, k->ahead);
     V2 p;
-    p.x = q[0];
-    p.y = q[2];
+    p.x = q.x;
+    p.y = q.z;
     PathSet* ps = GetRacingLines();
     follower->Attach((CenterLine*)ps->CenterFor(index), &p, 0);
     line->Attach((CenterLine*)ps->LineFor(index), &p, 0);
@@ -1107,14 +1098,11 @@ void ResetLineFollowerPosition(int car_index) {
         best = 0;
     }
     DCar* car = c->Car();
-    f32 q[3];
-    f32 k = car->ahead;
-    q[0] = car->pos[0] + car->fwd[0] * k;
-    q[1] = car->pos[1] + car->fwd[1] * k;
-    q[2] = car->pos[2] + car->fwd[2] * k;
+    ValVec3 q;
+    AddScaledVec3(&q, car->world.pos, car->mtx.rot.z, car->ahead);
     V2 pos;
-    pos.x = q[0];
-    pos.y = q[2];
+    pos.x = q.x;
+    pos.y = q.z;
     l->SetPosition(&pos, 0, best);
 }
 

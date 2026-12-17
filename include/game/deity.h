@@ -6,6 +6,7 @@
 #include "game/common.h"
 #include "game/centerline.h"
 #include "game/ilpos.h"
+#include "game/rigid.h"
 
 struct EventDesc;
 
@@ -40,37 +41,12 @@ struct DState {
     DGridSlot grid;  // offset 0x30
 };
 
-// The car a DeityCar oversees (offsets only).
-class DCar {
+// The car a DeityCar oversees: the rigid body and the few car fields used here.
+class DCar : public RigidBody {
 public:
-    virtual void v08(void);
-    virtual ~DCar(void);  // 0x0C (CarBody family: Init at 0x08, destructor at 0x0C)
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual void v28(void);
-    virtual void v2C(void);
-    virtual void v30(void);
-    virtual void v34(void);
-    virtual void v38(void);
-    virtual void v3C(void);
-    virtual void v40(void);
-    virtual void v44(void);
-    virtual void v48(void);
-    virtual void v4C(void);
-    virtual void v50(void);
+    virtual ~DCar(void);
     virtual void Teleport(void* info);  // 0x54
     virtual void Lap(void);             // 0x58
-    u8 pad4[0x10 - 0x4];
-    u32 type;  // offset 0x10
-    u8 pad14[0x54 - 0x14];
-    f32 fwd[3];  // offset 0x54
-    u8 pad60[0x94 - 0x60];
-    f32 pos[3];  // offset 0x94
-    u8 padA0[0x1EC - 0xA0];
     s32 car_index;   // offset 0x1EC
     s32 car_type;    // offset 0x1F0
     u8 pad1F4[0x254 - 0x1F4];

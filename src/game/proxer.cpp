@@ -22,18 +22,6 @@
 #include "game/units.h"
 
 
-struct CarPhys {
-    u8 pad0[0x60];
-    f32 x;   // offset 0x60
-    u8 pad64[4];
-    f32 z;   // offset 0x68
-    u8 pad6C[0xAC];
-    f32 vx;  // offset 0x118
-    u8 pad11C[4];
-    f32 vz;  // offset 0x120
-};
-
-
 inline void Pair::SetPos(const CarRec* a, const CarRec* b) {
     dpos.x = b->pos.x - a->pos.x;
     dpos.y = b->pos.y - a->pos.y;
@@ -158,11 +146,11 @@ void Proxer::UpdateAll(void) {
     int k;
     for (i = 0; i < count; i++) {
         CarRec* r = Rec(i);
-        CarPhys* c = (CarPhys*)GetDeityCar(i)->Car();
-        r->pos.x = c->x;
-        r->pos.y = c->z;
-        r->vel.x = c->vx;
-        r->vel.y = c->vz;
+        const RigidBody* c = GetDeityCar(i)->Car();
+        r->pos.x = c->mtx.pos.x;
+        r->pos.y = c->mtx.pos.z;
+        r->vel.x = c->vel.x;
+        r->vel.y = c->vel.z;
         r->sec = 1;
     }
     n = count * (count - 1) / 2;

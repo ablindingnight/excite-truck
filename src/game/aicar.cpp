@@ -903,7 +903,7 @@ void ComputeAiGridTarget(AIDriver* driver, AITarget* target, f32 t) {
             }
             if (r->State()->grid.ahead == 0) {
                 car = driver->body;
-                RigidBody* other = (RigidBody*)r->Car();
+                RigidBody* other = r->Car();
                 target->speed = target->speed + DotDiff<ValVec3>(&driver->body->mtx.rot.z, &other->mtx.pos, &car->mtx.pos);
                 break;
             }
