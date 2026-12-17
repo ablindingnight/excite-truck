@@ -1189,22 +1189,14 @@ void DrawNineSliceBox(u32 color, f32 x, f32 y, f32 w, f32 h, gArtSet* art) {
     DrawArtPictureRect(art, pos.x, pos.y, 0.0f, pw, h - b - GetArtHeight(art, 2), 8, color);
 }
 
-// As v2.h's Rotate2D, but with c and s declared first: the shared one gives other registers here
-// (and this order breaks cenvmap and xlobj there). Which was typed is not known.
-static inline void Rotate(V2* v, f32 angle) {
-    f32 c, s;
-    f32 x = v->x;
-    c = cos(angle);
-    s = sin(angle);
-    v->x = v->x * c - v->y * s;
-    v->y = x * s + v->y * c;
-}
-
-
 void DrawArcSegment(u32 color, int segs, s32 tex, f32 x, f32 y, f32 w, f32 h, f32 start, f32 step,
                  f32 u0, f32 v0, f32 u1, f32 v1) {
     V2 d;
     V2 p;
+    f32 sn;
+    f32 c;
+    f32 s;
+    f32 px;
     f32 ratio;
     int i;
 
@@ -1213,7 +1205,7 @@ void DrawArcSegment(u32 color, int segs, s32 tex, f32 x, f32 y, f32 w, f32 h, f3
     }
     BeginTexturedDrawWithMatrix(tex, &GetTopUIContext()->xf);
     BeginTriStrip(segs * 4);
-    f32 sn = sin(start);
+    sn = sin(start);
     d.x = cos(start);
     ratio = h / w;
     d.y = sn;
@@ -1226,12 +1218,16 @@ void DrawArcSegment(u32 color, int segs, s32 tex, f32 x, f32 y, f32 w, f32 h, f3
     t = Lerp(v0, v1, ArcV(ratio * d.y));
     AddStripVertex(x + ratio * p.x, y + ratio * p.y, 0.0f, u, t, color, 0);
     for (i = 0; i < segs; i++) {
-        f32 px = p.x;
-        f32 c = cos(step);
-        f32 s = sin(step);
+        px = p.x;
+        c = cos(step);
+        s = sin(step);
         p.x = p.x * c - p.y * s;
         p.y = px * s + p.y * c;
-        Rotate(&d, step);
+        px = d.x;
+        c = cos(step);
+        s = sin(step);
+        d.x = d.x * c - d.y * s;
+        d.y = px * s + d.y * c;
         u = Lerp(u0, u1, ArcU(d.x));
         t = Lerp(v0, v1, ArcV(d.y));
         AddStripVertex(x + p.x, y + p.y, 0.0f, u, t, color, 1);
