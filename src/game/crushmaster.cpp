@@ -193,6 +193,7 @@ struct CrushTarget {
     void PickTarget(int car, f32 base, f32 max_angle, f32 min_angle);
     void PickSide(int i);
     void Retarget(int i);
+    void Step(int i, const V2& pos);  // name unproven
 
     u8 b0;        // offset 0x0
     u8 pad1[0xF];
@@ -1214,12 +1215,6 @@ inline void CrushSubTaskMgr::Reset(void) {
     }
 }
 
-// Helper name unproven: arrival radius squared.
-static inline f32 RadSq(void) {
-    f32 r = 75.0f;
-    return r * r;
-}
-
 inline void CrushTarget::Retarget(int i) {
     V2C here;
     CarBody* rec = GetRaceCarRec(i);
@@ -1236,6 +1231,15 @@ inline void CrushTarget::Retarget(int i) {
     }
 }
 
+// Picks a new target once car i, now at pos, is within 75 metres of this one or its time is up.
+inline void CrushTarget::Step(int i, const V2& pos) {
+    V2C d(pos.x - x, pos.y - y);
+    f32 radius = 75.0f;
+    if (d.x * d.x + d.y * d.y < Sq(radius) || gPhysicsTime > until) {
+        Retarget(i);
+    }
+}
+
 inline void CrushSubTaskMgr::Update(void) {
     int i;
     for (i = 0; i < nCars; i++) {
@@ -1244,10 +1248,7 @@ inline void CrushSubTaskMgr::Update(void) {
             CarBody* rec = GetRaceCarRec(i);
             V2C pos;
             pos.SetXZ(rec->mtx.pos);
-            V2C d(pos.x - t->x, pos.y - t->y);
-            if (d.x * d.x + d.y * d.y < RadSq() || gPhysicsTime > t->until) {
-                t->Retarget(i);
-            }
+            t->Step(i, pos);
         }
     }
 }
