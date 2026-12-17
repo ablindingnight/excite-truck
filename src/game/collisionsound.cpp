@@ -105,7 +105,7 @@ int SendCollisionMessage(const Message* input){Message message=*input;AppendPhys
 extern const SoundInfo gCollisionSoundInfo[13]={
 #include "dumpdata/gCollisionSoundInfo.inc"
 };
-void InitializeCollisionSoundManager(){CollisionSoundManager* manager=new ("CollisionSoundMan") CollisionSoundManager;gCollisionSoundManagerPtr=manager;SetEventHandler(1,SkipCollisionSoundEvent);SetEventHandler(15,(ReplayEventHandler)SendCollisionMessage);}
+void InitializeCollisionSoundManager(){CollisionSoundManager* manager=new ("CollisionSoundMan") CollisionSoundManager;gCollisionSoundManagerPtr=manager;SetEventHandler(kReplaySound,SkipCollisionSoundEvent);SetEventHandler(kReplayCollision,(ReplayEventHandler)SendCollisionMessage);}
 
 void ResetCollisionSounds(){ResetCollisionSoundHistory(gCollisionSoundManagerPtr);memset(gCollisionEffectFrames,0,0x20);}
 
@@ -148,8 +148,8 @@ void ProcessCollisionResponse(CollShape* first,CollShape* second,const RVec3& po
   message.velocity.z = sumz;
   message.vectorA=vectorA;message.position=position;message.vectorB=vectorB;message.kind=kind;message.car=firstCar->index;
   AppendPhysMsg(1,&message,0x38);
-  CollisionMessage queued=message;PhysReplayRecordMessage(15,&queued,0x38);
-  if(secondCar){ScaleVInto(message.velocity,-1.0f,message.velocity);message.car=secondCar->index;AppendPhysMsg(1,&message,0x38);CollisionMessage queuedOther=message;PhysReplayRecordMessage(15,&queuedOther,0x38);}
+  CollisionMessage queued=message;PhysReplayRecordMessage(kReplayCollision,&queued,0x38);
+  if(secondCar){ScaleVInto(message.velocity,-1.0f,message.velocity);message.car=secondCar->index;AppendPhysMsg(1,&message,0x38);CollisionMessage queuedOther=message;PhysReplayRecordMessage(kReplayCollision,&queuedOther,0x38);}
  }
  if(PSVECDotProduct(&firstVelocity,&firstVelocity)>25.0f&&IsCarAgainstWorld(first,kind)){
   SurfaceMessage surface;surface.position=position;surface.velocity=firstVelocity;surface.material=first->owner->hint[0];surface.car=firstCar?firstCar->index:-1;AppendPhysMsg(0,&surface,0x20);
@@ -164,7 +164,7 @@ void ProcessCollisionResponse(CollShape* first,CollShape* second,const RVec3& po
   if(loud){
   float magnitude=PSVECMag(&magnitudeVector);float capped=MinF(35000.0f,magnitude);
   float amplitude=0.3f+0.7f*(capped/35000.0f);
-  SoundMessage message(1234,position,amplitude);PhysReplayRecordMessage(1,&message,0x14);
+  SoundMessage message(1234,position,amplitude);PhysReplayRecordMessage(kReplaySound,&message,0x14);
   PlayCollisionSound(gCollisionSoundManagerPtr,&position,first,second,kind,amplitude);
  }
  }

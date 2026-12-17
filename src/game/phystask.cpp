@@ -909,7 +909,7 @@ void InitializeRacePhysics(s32 stream) {
     gPhysicsClock.Reset();
     InitializeWeatherSounds();
     ActSeqResetAll();
-    SetEventHandler(9, HandlePhobPrintEvent);
+    SetEventHandler(kReplayPhobPrint, HandlePhobPrintEvent);
     Seeds();
     KeepSystemAlive();
     ResetRacePhysics();

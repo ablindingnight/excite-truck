@@ -3,6 +3,13 @@
 // physreplay.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
+// Only these three replay event meanings are proved.
+enum ReplayEventType {
+    kReplaySound = 1,
+    kReplayPhobPrint = 9,
+    kReplayCollision = 15,
+};
+
 // Replay dispatch supplies packet bytes and gReplayEventArgument; returns bytes consumed.
 typedef s32 (*ReplayEventHandler)(u8* data, s32 arg);
 
