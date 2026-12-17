@@ -30,4 +30,19 @@ void SetPlayerLightning(StatePacket* race);
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void ClearWeatherEffects(void);
+void ClearWeatherLoaded(void);
+void ForceLightning(void);
+void InitializeWeatherSounds(void);
+void InvalidateWeatherSettings(void);
+void ResetLightning(void);
+void UpdateWeatherEffects(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

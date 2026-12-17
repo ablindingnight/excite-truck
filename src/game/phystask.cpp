@@ -13,6 +13,8 @@
 #include "game/sound.h"
 #include "game/popup.h"
 #include "game/treehit.h"
+#include "game/weather.h"
+#include "game/ground.h"
 #include "game/carinfo.h"
 
 struct StatePacket;
@@ -74,10 +76,8 @@ void UpdateJumpCams(void);
 void UpdateDamageSlots(void);
 void ReplayHeldEffects(void);
 void UpdateMusicState(void);
-void UpdateHeightDeforms(void);
 void ProcessAlarmEvents(void);
 void CollidePhobs(void* list, int n);
-void UpdateWeatherEffects(void);
 void fn_80265D88(void);
 s32 ProfAdvancePhysicsTick(void);
 void SetPhobStatePacketOffset(void* p, s32 offset);
@@ -116,11 +116,9 @@ void InitializeCornerPool(void);
 void StartTrackCollision(void);
   // camera manager start-up; retail passes the view count, the callee ignores it
 void InitObstacleParticles(void);
-void InitializeWeatherSounds(void);
 void SetEventHandler(int type, s32 (*handler)(void*));
 void StopAllRumble(void);
 void PhysReplayUninstallEventHandler(s32 (*handler)(void*));
-void ClearWeatherEffects(void);
 void DestroyCornerPool(void);
 void ReleaseSolGroups(void);
 void ClearBoostManager(void);
@@ -148,12 +146,10 @@ void EnableTrackCollision(void);
 void fn_80265D60(void);
 void InitializeDamageSlots(void);
 void ResetRaceMusic(void);
-void ResetLightning(void);
 void fn_802E4C18(int a);
 void StartReplayPlayback(void);
 void EndReplayPlayback(void);
 void UpdateCameraTracking(void* car, int i);
-extern "C" void SetPlayerLightning(StatePacket* race);
 void* CopySizedBuffer(void* dst, const void* src);
 }
 

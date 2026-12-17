@@ -39,6 +39,7 @@
 #include "game/mathutil.h"
 #include "game/nearzero.h"
 #include "game/dashhelper.h"
+#include "game/weather.h"
 
 
 extern "C" {
@@ -1041,7 +1042,7 @@ public:
 }  // namespace
 
 extern "C" {
-void ForceLightning(void);  // lightning flash
+  // lightning flash
 }
 
 struct SurfEntry {

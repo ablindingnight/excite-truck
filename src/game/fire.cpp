@@ -37,8 +37,6 @@ struct EfxInfo;
 #include "game/vecmul.h"
 
 extern "C" {
-void BeginProfileZone(const char* a, const char* b);
-void EndProfileZone(void);
 ValVec3 GetNodeVector3(const EfxInfo* model, const char* node, const char* key, ValVec3 def);
 void SpawnLargeFireSmoke(const ValVec3* p, const ValVec3* v);
 void SpawnSmallFireSmoke(const ValVec3* p, const ValVec3* v);

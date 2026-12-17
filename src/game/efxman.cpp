@@ -7,6 +7,7 @@
 // Talks to: partman, sparks, skid, fire, partemit, birds, stuntpart, world.
 #include "game/partman.h"
 #include "game/tutorial.h"
+#include "game/trkefx.h"
 
 struct RaceSetup;
 #include "game/amaster.h"
@@ -132,8 +133,6 @@ void DrawBirds(void);
 void ResetLapStates(void);
 void ResetArtTiming(void);
 void ClearArtAnims(void);
-void InitTrackEffectTables(void);
-void FreeTrackEffectTables(void);
 }
 
 

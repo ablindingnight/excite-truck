@@ -30,4 +30,17 @@ void GetGroundHeightAt(f32 x, f32 z, f32* y, int fixed);
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void BeginProfileZone(const char*, const char*);
+void EndProfileZone(void);
+void BeginHeightDeforms(void);
+void EndHeightDeforms(void);
+void UpdateHeightDeforms(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

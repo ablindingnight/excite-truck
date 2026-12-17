@@ -10,6 +10,7 @@
 // Also screen tints. Talks to: efxman, partman, chunks, event, trkefx, terchunk, world.
 #include <string.h>
 #include "game/common.h"
+#include "game/trkefx.h"
 
 struct PartSys;
 #include "game/efxman.h"
@@ -112,7 +113,6 @@ void* search_sorted_array(const void* key, const void* base, u32 count, u32 size
 void DrawVisibleTerChunks(void);
 Chunks* GetOrCreateChunkSystem(const char* name);
 void ReleaseChunkSystem(Chunks* c);
-ValueTable* GetTrackEffectTable(int i);
 }
 
 extern u8 allow_particle_add;

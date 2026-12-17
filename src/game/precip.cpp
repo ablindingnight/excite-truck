@@ -137,7 +137,6 @@ extern "C" {
 extern "C" void RegisterEfxCallback(EfxCallback cb);
 
 void fn_8028E61C(PartParams* d);
-ValueTable* GetTrackEffectTable(int i);
 int BeginPrecipStrip(int n, const ValVec3* vel, f32 a, u8 alpha);
 void AddTriStripQuad(f32 x, f32 y, f32 z);
 void EndTriStripSprites(void);

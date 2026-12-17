@@ -172,8 +172,6 @@ struct ChunkTypeTable {
 // A texture remap request (0x2C).
 
 extern "C" {
-void BeginProfileZone(const char* a, const char* b);
-void EndProfileZone(void);
 
 }
 

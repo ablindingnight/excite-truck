@@ -26,10 +26,9 @@
 #include "game/physstate.h"
 #include "game/physdriver.h"
 #include "game/deity.h"
+#include "game/weather.h"
 
 extern "C" {
-void ClearWeatherLoaded(void);
-void InvalidateWeatherSettings(void);
 s32 CreateMemBuffer(s32 size);
 s32 CreateMemStream(s32);
 void ResetMemStreamPosition(s32);

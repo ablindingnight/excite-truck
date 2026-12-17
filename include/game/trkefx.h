@@ -13,4 +13,15 @@ ValueNode*FindTrackEffectNode(const char* name);
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+ValueTable* GetTrackEffectTable(int index);
+void FreeTrackEffectTables(void);
+void InitTrackEffectTables(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif
