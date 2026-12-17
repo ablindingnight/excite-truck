@@ -2897,11 +2897,11 @@ s32 CarBody::FillPacket(RPacket* pk_) {
     pk->rpm = Pack(this->engineRpm, -2000.0f, 12000.0f, 65535.0f);
     pk->steer = Pack(this->steerAmount, -1.2f, 1.2f, 255.0f);
     pk->throttle = Pack(this->drive_throttle, 0.0f, 1.0f, 255.0f);
-    const int control = Pack(this->brake_input, 0.0f, 1.0f, 255.0f);
-    pk->brake = control;
-    f32 k = 1.0f;
-    const int variation = (int)(0.5f + Lerp(0.0f, 255.0f, k));
-    pk->boost = variation;
+    pk->brake = Pack(this->brake_input, 0.0f, 1.0f, 255.0f);
+    // The boost is always sent as full.
+    f32 boost = 1.0f;
+    int packed_boost = 0.5f + Lerp(0.0f, 255.0f, boost);
+    pk->boost = packed_boost;
     IdealFollower* follower = this->src->Ideal();
     pk->ilpos = GetAbsoluteIlpos(follower, &follower->il);
     if (pk->boost == 0) {
