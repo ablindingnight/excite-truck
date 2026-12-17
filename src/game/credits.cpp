@@ -357,7 +357,7 @@ extern "C" void SetupCreditAnimeItem(CreditItemFields* self) {
     self->name = "";
     SetCreditItemType(self, 8);
     self->data = (void*)UiAnimeTick;
-    self->arg0 = 2;
+    self->arg0 = kMenuCallbackFade;
 }
 
 extern "C" void SetupCreditBackgroundItem(CreditItemFields* self) {

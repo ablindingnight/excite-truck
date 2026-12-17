@@ -1174,17 +1174,17 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
         }
         case 8:
             switch ((int)s->arg1) {
-            case 0:
+            case kMenuCallbackOpen:
                 win->open = (void (*)(void))s->value;
                 break;
-            case 1:
+            case kMenuCallbackClose:
                 win->close = (void (*)(void))s->value;
                 break;
-            case 2:
+            case kMenuCallbackFade:
                 haveBack = 1;
                 win->fade = (void (*)(int, void*, f32))s->value;
                 break;
-            case 3:
+            case kMenuCallbackStyleFade:
                 win->fadeStyle = (void (*)(Style*, u32, s32, s32, s32, s32, int, f32))s->value;
                 break;
             default:

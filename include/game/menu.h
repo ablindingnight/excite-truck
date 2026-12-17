@@ -20,6 +20,13 @@ typedef intptr_t MenuArg;
 // item gets its own copy of the string and the linker keeps one, the first unit's: uiapi's for keys and stub19's for
 // the three callbacks.
 
+enum MenuCallbackType {
+    kMenuCallbackOpen = 0,
+    kMenuCallbackClose = 1,
+    kMenuCallbackFade = 2,
+    kMenuCallbackStyleFade = 3,
+};
+
 struct MenuItem {
     // Caption text with the context passed by reference.
     MenuItem(const CaptionContext& context, const char* n, const char* t) {
@@ -92,21 +99,21 @@ struct MenuItem {
         type = 8;
         name = "";
         data = (const void*)f;
-        arg0 = 2;
+        arg0 = kMenuCallbackFade;
         arg1 = 0;
     }
     MenuItem(void (*f)(struct Window*)) {
         type = 8;
         name = "";
         data = (const void*)f;
-        arg0 = 1;
+        arg0 = kMenuCallbackClose;
         arg1 = 0;
     }
     MenuItem(void (*f)(void)) {
         type = 8;
         name = "";
         data = (const void*)f;
-        arg0 = 0;
+        arg0 = kMenuCallbackOpen;
         arg1 = 0;
     }
     // A button (type 0): runs the callback with its argument and, without one, returns the argument.
