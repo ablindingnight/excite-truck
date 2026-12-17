@@ -388,7 +388,7 @@ void InitializeVideoMode(void) {
         GamePanic("gx: invalid TV format");
         break;
     }
-    GXAdjustForOverscan((const GXRenderModeObj*)gRenderMode, (GXRenderModeObj*)&gOverscanRenderMode, (u16)0, (u16)0x10);
+    GXAdjustForOverscan(gRenderMode, &gOverscanRenderMode, 0, 0x10);
     gRenderMode = &gOverscanRenderMode;
     gOverscanRenderMode.viWidth += 10;
     gOverscanRenderMode.viXOrigin -= 5;
@@ -398,7 +398,7 @@ int ResetDisplayAndFlush(int reset, int) {
     if (reset == 1) {
         ClearPostRetraceCallback();
         GXDrawDone();
-        VISetBlack((BOOL)1);
+        VISetBlack(1);
         VIFlush();
         VIWaitForRetrace();
     }
@@ -450,8 +450,8 @@ void StartGxBlink(s32 x, s32 y, s32 w, s32 h) {
 void CheckGpHangState(void) {
     u32 d0, c0, b0, a0, d1, c1, b1, a1;
     u8 readIdle, cmdIdle, overhi, underlow, brk;
-    GXReadXfRasMetric((u32*)&c0, (u32*)&d0, (u32*)&a0, (u32*)&b0);
-    GXReadXfRasMetric((u32*)&c1, (u32*)&d1, (u32*)&a1, (u32*)&b1);
+    GXReadXfRasMetric(&c0, &d0, &a0, &b0);
+    GXReadXfRasMetric(&c1, &d1, &a1, &b1);
     int clocks = d0 == d1;
     int vtx = c0 == c1;
     int xfWaitIn = (b1 - b0) != 0;
@@ -531,7 +531,7 @@ void OnGxPreRetrace(u32 count) {
     }
     if (cap->pending) {
         cap->pending = 0;
-        DCInvalidateRange((const void*)gExternalFrameBuffer.cur, (u32)(gExternalFrameBuffer.w * gExternalFrameBuffer.h * 2));
+        DCInvalidateRange(gExternalFrameBuffer.cur, (u32)(gExternalFrameBuffer.w * gExternalFrameBuffer.h * 2));
         u16* src = gExternalFrameBuffer.cur;
         for (int y = 0; y < cap->h; y++) {
             memcpy(&cap->data[y * cap->w],
@@ -547,7 +547,7 @@ void OnGxPreRetrace(u32 count) {
         return;
     }
     buf = gExternalFrameBuffer.cur;
-    DCInvalidateRange((const void*)buf, (u32)(gExternalFrameBuffer.w * gExternalFrameBuffer.h * 2));
+    DCInvalidateRange(buf, (u32)(gExternalFrameBuffer.w * gExternalFrameBuffer.h * 2));
     int y = (gGxRetracesSinceFlip >> 2) & 1;
     if (gScanlineEffect) {
         for (; y < gExternalFrameBuffer.h; y += 2) {
@@ -580,7 +580,7 @@ void OnGxPreRetrace(u32 count) {
             }
         }
     }
-    DCFlushRange((const void*)gExternalFrameBuffer.cur, (u32)(gExternalFrameBuffer.bpp * (gExternalFrameBuffer.w * gExternalFrameBuffer.h)));
+    DCFlushRange(gExternalFrameBuffer.cur, (u32)(gExternalFrameBuffer.bpp * (gExternalFrameBuffer.w * gExternalFrameBuffer.h)));
 }
 
 u8 gGxRegisterReset = 1;
@@ -597,7 +597,7 @@ void fn_802CF5D0(void) {}
 void ResetAlphaCompare(void) {
     gGxAlphaRef = 0;
     gGxAppliedAlphaRef = 0;
-    GXSetAlphaCompare((GXCompare)4, (u8)0, (GXAlphaOp)1, (GXCompare)0, (u8)0);
+    GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_OR, GX_NEVER, 0);
 }
 
 void fn_802CF5F8(u32) {}
@@ -617,7 +617,7 @@ void InitializeGraphicsSystem(void) {
     VIInit();
     InitializeVideoMode();
     UpdateSystemNow();
-    VIConfigure((const GXRenderModeObj*)gRenderMode);
+    VIConfigure(gRenderMode);
     InitializeFrameBuffer();
     UpdateSystemNow();
     SetMemAlignment(0x20);
@@ -629,7 +629,7 @@ void InitializeGraphicsSystem(void) {
     InitializeTextureArray();
     UpdateSystemNow();
     gGxFifoBuffer = new ("fifo_buf") u8[0x300000];
-    gGxFifo = GXInit((void*)gGxFifoBuffer, (u32)0x300000);
+    gGxFifo = GXInit(gGxFifoBuffer, 0x300000);
     InitVertexFormats();
     InitializeGraphicsContext();
     UpdateSystemNow();
@@ -643,18 +643,18 @@ void InitializeGraphicsSystem(void) {
     RegisterGxResetOnce();
     InitializeRomFont();
     SetupSystemCallbacks();
-    VISetPreRetraceCallback((VIRetraceCallback)OnGxPreRetrace);
+    VISetPreRetraceCallback(OnGxPreRetrace);
     UpdateSystemNow();
     InitializeBoneManager();
     SetGxRenderFlags(0x17);
     SetBlendMode(kBlendAlpha);
     gGxDirtyBits = -1;
-    u32 n = GXGetTexBufferSize((u16)0x280, (u16)0x1C0, (u32)1, (GXBool)0, (u8)0);
+    u32 n = GXGetTexBufferSize(0x280, 0x1C0, 1, GX_FALSE, 0);
     SetMemAlignment(0x20);
     gShadowAlphaBuffer.buf = new ("shadow alpha mem") u8[n];
-    GXInitTexObj((GXTexObj*)&gShadowAlphaBuffer.obj, (void*)gShadowAlphaBuffer.buf, (u16)0x280, (u16)0x1C0, (GXTexFmt)1, (GXTexWrapMode)0, (GXTexWrapMode)0, (GXBool)0);
-    GXSetDrawSyncCallback((GXDrawSyncCallback)OnGxDrawSync);
-    GXSetDrawDoneCallback((GXDrawDoneCallback)OnGxDrawDone);
+    GXInitTexObj(&gShadowAlphaBuffer.obj, gShadowAlphaBuffer.buf, 0x280, 0x1C0, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GXSetDrawSyncCallback(OnGxDrawSync);
+    GXSetDrawDoneCallback(OnGxDrawDone);
     ResetVisTests();
     InitializeBlurTexture();
     gGpHangTime = -1;
@@ -662,7 +662,7 @@ void InitializeGraphicsSystem(void) {
     RegisterBackgroundTask(drIdle, "drIdle");
     RenderLoadingScreen();
     gBlackFrameCount = 0;
-    VISetBlack((BOOL)0);
+    VISetBlack(0);
     VIFlush();
 }
 
@@ -676,29 +676,29 @@ int HasCurrentFrameBuffer(void) { return gExternalFrameBuffer.cur != 0; }
 void InitializeGraphicsContext(void) {
     EnableGpHangMetrics();
     GXSetViewport(0.0f, 0.0f, gRenderMode->fbWidth, gRenderMode->efbHeight, 0.0f, 1.0f);
-    GXSetScissor((u32)0, (u32)0, (u32)gRenderMode->fbWidth, (u32)gRenderMode->efbHeight);
-    GXSetPixelFmt((GXPixelFmt)1, (GXZFmt16)0);
-    GXSetDispCopyGamma((u32)0);
-    GXSetCopyClear(CreateGXColor(0, 0, 0, 0), (u32)0xFFFFFF);
-    GXSetDither((GXBool)1);
+    GXSetScissor(0, 0, (u32)gRenderMode->fbWidth, (u32)gRenderMode->efbHeight);
+    GXSetPixelFmt(GX_PF_RGBA6_Z24, GX_ZC_LINEAR);
+    GXSetDispCopyGamma(0);
+    GXSetCopyClear(CreateGXColor(0, 0, 0, 0), 0xFFFFFF);
+    GXSetDither(GX_TRUE);
     VIWaitForRetrace();
-    VISetNextFrameBuffer((void*)gExternalFrameBuffer.buf);
+    VISetNextFrameBuffer(gExternalFrameBuffer.buf);
     gExternalFrameBuffer.cur = gExternalFrameBuffer.buf;
     VIFlush();
     if (gRenderMode->tvInfo & 1) {
         VIWaitForRetrace();
     }
-    GXSetNumChans((u8)1);
-    GXSetNumTexGens((u8)1);
-    GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)4);
-    GXSetTevOp((GXTevStageID)0, (GXTevMode)0);
-    GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)4, (GXBlendFactor)5, (GXLogicOp)5);
-    GXSetTevOrder((GXTevStageID)1, (GXTexCoordID)0, (GXTexMapID)1, (GXChannelID)4);
-    GXSetTevOp((GXTevStageID)1, (GXTevMode)2);
-    GXSetTevColorIn((GXTevStageID)1, (GXTevColorArg)0, (GXTevColorArg)0, (GXTevColorArg)0xF, (GXTevColorArg)0xF);
-    GXSetTevColorOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
+    GXSetNumChans(1);
+    GXSetNumTexGens(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+    GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD0, GX_TEXMAP1, GX_COLOR0A0);
+    GXSetTevOp(GX_TEVSTAGE1, GX_BLEND);
+    GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_CPREV, GX_CC_CPREV, GX_CC_ZERO, GX_CC_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     ResetAlphaCompare();
-    GXSetZCompLoc((GXBool)0);
+    GXSetZCompLoc(GX_FALSE);
     gGxCamera.Identity();
     gGxModelMatrix.Identity();
     gGxCameraSide.x = 1.0f;
@@ -744,7 +744,7 @@ void CleanupGraphicsAndDisplay(void) {
     gShadowAlphaBuffer.buf = 0;
     FreeBoneMgr();
     CopyDisplayToFrameBuffer();
-    VISetBlack((BOOL)1);
+    VISetBlack(1);
     VIFlush();
     VIWaitForRetrace();
     GXFlush();
@@ -777,12 +777,12 @@ void BeginGxFrame(void) {
     ResetBoneMgr();
     GXSetDrawDone();
     GXFlush();
-    GXGetCPUFifo((GXFifoObj*)&fifo);
-    GXGetFifoPtrs((const GXFifoObj*)&fifo, (void**)&rd, (void**)&wr);
-    GXEnableBreakPt((void*)wr);
+    GXGetCPUFifo(&fifo);
+    GXGetFifoPtrs(&fifo, &rd, &wr);
+    GXEnableBreakPt(wr);
     GXFlush();
     GXInvalidateVtxCache();
-    GXSetDrawSync((u16)1);
+    GXSetDrawSync(1);
     gGxFrame++;
     if (!gGxFog.range && !((f32)__fabs(gGxFog.depth) <= FEPS)) {
         gGxFog.range = 1;
@@ -792,13 +792,13 @@ void BeginGxFrame(void) {
 
 void SetupGraphicsFifo(void) {
     GXFifoObj fifo;
-    GXGetCPUFifo((GXFifoObj*)&fifo);
-    void* base = GXGetFifoBase((const GXFifoObj*)&fifo);
-    u32 size = GXGetFifoSize((const GXFifoObj*)&fifo);
+    GXGetCPUFifo(&fifo);
+    void* base = GXGetFifoBase(&fifo);
+    u32 size = GXGetFifoSize(&fifo);
     GXAbortFrame();
-    gGxFifo = GXInit((void*)base, (u32)size);
+    gGxFifo = GXInit(base, size);
     InitializeGraphicsContext();
-    VIConfigure((const GXRenderModeObj*)gRenderMode);
+    VIConfigure(gRenderMode);
 }
 
 void FinishGxFrame(void) {
@@ -807,13 +807,13 @@ void FinishGxFrame(void) {
     gDynDataMaxUsed = used > gDynDataMaxUsed ? used : gDynDataMaxUsed;
     ProcessDeformQueues();
     GXFlush();
-    GXSetDrawSync((u16)2);
+    GXSetDrawSync(2);
     gDynDataFlushEnd = gDynDataUsed;
     if (gDynDataFlushStart < gDynDataUsed) {
-        DCFlushRange((const void*)(gDynData + gDynDataFlushStart), (u32)(gDynDataUsed - gDynDataFlushStart));
+        DCFlushRange(gDynData + gDynDataFlushStart, (u32)(gDynDataUsed - gDynDataFlushStart));
     } else {
-        DCFlushRange((const void*)(gDynData + gDynDataFlushStart), (u32)(0x177000 - gDynDataFlushStart));
-        DCFlushRange((const void*)gDynData, (u32)gDynDataFlushEnd);
+        DCFlushRange(gDynData + gDynDataFlushStart, (u32)(0x177000 - gDynDataFlushStart));
+        DCFlushRange(gDynData, (u32)gDynDataFlushEnd);
     }
     gRetracesWaited = 0;
     gWaitingForDrawDone = 1;
@@ -894,7 +894,7 @@ void SetGxTevAlpha(f32 a) {
     c.a = (int)x;
     gGxLight.state.alpha = c.a;
     gGxLight.dirty = 1;
-    GXSetTevColor((GXTevRegID)1, c);
+    GXSetTevColor(GX_TEVREG0, c);
     gGxTexState.dirty = 1;
 }
 
@@ -1169,7 +1169,7 @@ void GXPrintRow(const f32* v) { DebugPrint(" %5.2f %5.2f %5.2f %5.2f ", v[0], v[
 void SetupViewportAndInvalidateCaches(void) {
     GXRenderModeObj* rm = gRenderMode;
     if (rm->field_rendering) {
-        GXSetViewportJitter(0.0f, 0.0f, rm->fbWidth, rm->efbHeight, 0.0f, 1.0f, (u32)(VIGetNextField()));
+        GXSetViewportJitter(0.0f, 0.0f, rm->fbWidth, rm->efbHeight, 0.0f, 1.0f, VIGetNextField());
     } else {
         GXSetViewport(0.0f, 0.0f, rm->fbWidth, rm->efbHeight, 0.0f, 1.0f);
     }
@@ -1179,25 +1179,25 @@ void SetupViewportAndInvalidateCaches(void) {
 
 void CopyDisplayToFrameBuffer(void) {
     gGxRetracesSinceFlip = 0;
-    GXSetZMode((GXBool)1, (GXCompare)GX_LEQUAL, (GXBool)1);
-    GXSetColorUpdate((GXBool)1);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+    GXSetColorUpdate(GX_TRUE);
     TakeGxScreenshot();
-    GXSetColorUpdate((GXBool)gGxColorUpdate);
+    GXSetColorUpdate(gGxColorUpdate);
     gGxLastFlags |= 1;
-    GXSetZMode((GXBool)1, (GXCompare)GX_ALWAYS, (GXBool)1);
+    GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
     gGxLastFlags = (gGxLastFlags | 2) & ~4;
     u16 h = GXSetDispCopyYScale(GXGetYScaleFactor(gRenderMode->efbHeight, gRenderMode->xfbHeight));
-    GXSetDispCopySrc((u16)0, (u16)0, (u16)gRenderMode->fbWidth, (u16)gRenderMode->efbHeight);
-    GXSetDispCopyDst((u16)gRenderMode->fbWidth, (u16)h);
-    GXSetCopyFilter((GXBool)gRenderMode->aa, gRenderMode->sample_pattern, (GXBool)1, gRenderMode->vfilter);
-    GXCopyDisp((void*)gExternalFrameBuffer.cur, (GXBool)1);
-    VISetNextFrameBuffer((void*)gExternalFrameBuffer.cur);
+    GXSetDispCopySrc(0, 0, gRenderMode->fbWidth, gRenderMode->efbHeight);
+    GXSetDispCopyDst(gRenderMode->fbWidth, h);
+    GXSetCopyFilter(gRenderMode->aa, gRenderMode->sample_pattern, GX_TRUE, gRenderMode->vfilter);
+    GXCopyDisp(gExternalFrameBuffer.cur, GX_TRUE);
+    VISetNextFrameBuffer(gExternalFrameBuffer.cur);
     if (gBlackFrameCount > 0) {
         gBlackFrameCount--;
-        VISetBlack((BOOL)1);
+        VISetBlack(1);
     } else {
         gBlackFrameCount = 0;
-        VISetBlack((BOOL)0);
+        VISetBlack(0);
     }
     VIFlush();
     gExternalFrameBuffer.cur = gExternalFrameBuffer.buf;
@@ -1221,11 +1221,11 @@ void ConvertMatrixToOpenGLFormat(Mtx out, const ValMatrix* m) {
 
 void SetAlphaPassState(int pass) {
     if (pass == 0) {
-        GXSetAlphaCompare((GXCompare)3, (u8)gGxAlphaRef, (GXAlphaOp)1, (GXCompare)0, (u8)0);
-        GXSetZMode((GXBool)1, (GXCompare)GX_LEQUAL, (GXBool)0);
+        GXSetAlphaCompare(GX_LEQUAL, gGxAlphaRef, GX_AOP_OR, GX_NEVER, 0);
+        GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     } else if (pass == 1) {
-        GXSetAlphaCompare((GXCompare)4, (u8)gGxAlphaRef, (GXAlphaOp)1, (GXCompare)0, (u8)0);
-        GXSetZMode((GXBool)1, (GXCompare)GX_LEQUAL, (GXBool)1);
+        GXSetAlphaCompare(GX_GREATER, gGxAlphaRef, GX_AOP_OR, GX_NEVER, 0);
+        GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     }
 }
 
@@ -1241,11 +1241,11 @@ int ConvertBlendMode(int f) {
 
 static inline void ApplyBlend(void) {
     if (gGxBlendMode == kBlendNone) {
-        GXSetBlendMode((GXBlendMode)0, (GXBlendFactor)0, (GXBlendFactor)0, (GXLogicOp)5);
+        GXSetBlendMode(GX_BM_NONE, GX_BL_ZERO, GX_BL_ZERO, GX_LO_NOOP);
     } else {
         int hi = gGxBlendMode >> 8;
         int lo = gGxBlendMode & 0xFF;
-        GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)(ConvertBlendMode(hi)), (GXBlendFactor)(ConvertBlendMode(lo)), (GXLogicOp)5);
+        GXSetBlendMode(GX_BM_BLEND, (GXBlendFactor)(ConvertBlendMode(hi)), (GXBlendFactor)(ConvertBlendMode(lo)), GX_LO_NOOP);
     }
 }
 
@@ -1269,9 +1269,9 @@ void UpdateRenderState(void) {
         if (d & 6) {
             if (f & 6) {
                 int upd = (f >> 1) & 1;
-                GXSetZMode((GXBool)1, (GXCompare)(f & 4 ? GX_LEQUAL : GX_ALWAYS), (GXBool)upd);
+                GXSetZMode(GX_TRUE, f & 4 ? GX_LEQUAL : GX_ALWAYS, (GXBool)upd);
             } else {
-                GXSetZMode((GXBool)0, (GXCompare)GX_ALWAYS, (GXBool)0);
+                GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
             }
         }
         if (d & 1) {
@@ -1281,14 +1281,14 @@ void UpdateRenderState(void) {
             GXSetAlphaUpdate((GXBool)((gGxRenderFlags >> 4) & 1));
         }
         if (d & 0x20) {
-            GXSetTevColor((GXTevRegID)2, (*(GXColor*)&gGxTevColor2));
+            GXSetTevColor(GX_TEVREG1, (*(GXColor*)&gGxTevColor2));
         }
         if (d & 0x40) {
             if (gGxRenderFlags & 0x40) {
-                GXSetDstAlpha((GXBool)0, (u8)0);
-                GXSetAlphaCompare((GXCompare)7, (u8)0, (GXAlphaOp)1, (GXCompare)0, (u8)0);
+                GXSetDstAlpha(GX_FALSE, 0);
+                GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_NEVER, 0);
             } else {
-                GXSetDstAlpha((GXBool)1, (u8)gGxDestinationAlpha);
+                GXSetDstAlpha(GX_TRUE, gGxDestinationAlpha);
                 ResetAlphaCompare();
             }
             gGxTexState.dirty = 1;
@@ -1304,7 +1304,7 @@ void UpdateRenderState(void) {
         gGxLastFlags = gGxRenderFlags;
     }
     if (gGxAlphaRef != gGxAppliedAlphaRef) {
-        GXSetAlphaCompare((GXCompare)4, (u8)gGxAlphaRef, (GXAlphaOp)1, (GXCompare)0, (u8)0);
+        GXSetAlphaCompare(GX_GREATER, gGxAlphaRef, GX_AOP_OR, GX_NEVER, 0);
         gGxAppliedAlphaRef = gGxAlphaRef;
     }
     if (gGxBlendMode != gGxAppliedBlendMode) {
@@ -1313,12 +1313,12 @@ void UpdateRenderState(void) {
         gGxTexState.dirty = 1;
     }
     if (gBoneWordsChanged) {
-        GXSetTevColor((GXTevRegID)3, ConvertArgbToGxColor(gBoneWords[1]));
+        GXSetTevColor(GX_TEVREG2, ConvertArgbToGxColor(gBoneWords[1]));
         gBoneWordsChanged = 0;
     }
     if (gGxFog.dirty) {
         gGxFog.dirty = 0;
-        GXSetFog((GXFogType)(gGxFog.range ? GX_FOG_PERSP_LIN : GX_FOG_NONE), gGxFog.color, gGxFog.start, gGxFog.end, gGxFog.nearZ, gGxFog.farZ);
+        GXSetFog(gGxFog.range ? GX_FOG_PERSP_LIN : GX_FOG_NONE, gGxFog.color, gGxFog.start, gGxFog.end, gGxFog.nearZ, gGxFog.farZ);
     }
     if (gGxLight.dirty) {
         gGxLight.dirty = 0;
@@ -1326,14 +1326,14 @@ void UpdateRenderState(void) {
         GXColor k = CreateGXColor(0, 0, 0, 0xFF);
         V3 p;
         ScaleVector(&p, gGxLight.state.dir, -1048576.0f);
-        GXInitLightPos((GXLightObj*)&gGxLight.obj, p.x, p.y, -p.z);
-        GXInitLightColor((GXLightObj*)&gGxLight.obj, (ScaleColor(gGxLight.state.color, gGxLight.state.scale)));
-        GXInitLightDistAttn((GXLightObj*)&gGxLight.obj, 1.0f, 1.0f, (GXDistAttnFn)0);
-        GXLoadLightObjImm((const GXLightObj*)&gGxLight.obj, (GXLightID)1);
-        GXSetChanMatColor((GXChannelID)0, w);
-        GXSetChanMatColor((GXChannelID)2, CreateGXColor(0, 0, 0, gGxLight.state.alpha));
-        GXSetChanAmbColor((GXChannelID)0, gGxLight.state.amb);
-        GXSetChanAmbColor((GXChannelID)2, k);
+        GXInitLightPos(&gGxLight.obj, p.x, p.y, -p.z);
+        GXInitLightColor(&gGxLight.obj, (ScaleColor(gGxLight.state.color, gGxLight.state.scale)));
+        GXInitLightDistAttn(&gGxLight.obj, 1.0f, 1.0f, GX_DA_OFF);
+        GXLoadLightObjImm(&gGxLight.obj, GX_LIGHT0);
+        GXSetChanMatColor(GX_COLOR0, w);
+        GXSetChanMatColor(GX_ALPHA0, CreateGXColor(0, 0, 0, gGxLight.state.alpha));
+        GXSetChanAmbColor(GX_COLOR0, gGxLight.state.amb);
+        GXSetChanAmbColor(GX_ALPHA0, k);
     }
     if (gGxLightingOn != gGxAppliedLighting || gGxLightingDirty) {
         gGxAppliedLighting = gGxLightingOn;
@@ -1341,13 +1341,13 @@ void UpdateRenderState(void) {
         if (gGxTexState.mode == 0) {
             gGxTexState.dirty = 1;
         }
-        GXSetNumChans((u8)1);
+        GXSetNumChans(1);
         if (gGxLightingOn) {
-            GXSetChanCtrl((GXChannelID)0, (GXBool)1, (GXColorSrc)0, (GXColorSrc)0, (GXLightID)1, (GXDiffuseFn)2, (GXAttnFn)2);
-            GXSetChanCtrl((GXChannelID)2, (GXBool)0, (GXColorSrc)0, (GXColorSrc)0, (GXLightID)0, (GXDiffuseFn)0, (GXAttnFn)2);
+            GXSetChanCtrl(GX_COLOR0, GX_TRUE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT0, GX_DF_CLAMP, GX_AF_NONE);
+            GXSetChanCtrl(GX_ALPHA0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
         } else {
-            GXSetChanCtrl((GXChannelID)0, (GXBool)0, (GXColorSrc)1, (GXColorSrc)1, (GXLightID)0, (GXDiffuseFn)0, (GXAttnFn)2);
-            GXSetChanCtrl((GXChannelID)2, (GXBool)0, (GXColorSrc)1, (GXColorSrc)1, (GXLightID)0, (GXDiffuseFn)0, (GXAttnFn)2);
+            GXSetChanCtrl(GX_COLOR0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+            GXSetChanCtrl(GX_ALPHA0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
         }
     }
 }
@@ -1362,7 +1362,7 @@ void UpdateGxProjection(void) {
     f32 half = 0.5f * gGxViewSetup.fovy;
     f32 fovy = 2.0f * (f32)atan((f32)tan(half) / aspect);
     f32 m[4][4];
-    C_MTXPerspective((f32 (*)[4])(m), fovy / 0.017453292f, aspect, gGxViewSetup.nearZ, gGxViewSetup.farZ);
+    C_MTXPerspective(m, fovy / 0.017453292f, aspect, gGxViewSetup.nearZ, gGxViewSetup.farZ);
     if (gRenderTargetTex == 0 && gScreenshotTile >= 0 && gScreenshotTile < gScreenshotTilesX * gScreenshotTilesY) {
         int tx = gScreenshotTile % gScreenshotTilesX;
         int ty = gScreenshotTile / gScreenshotTilesX;
@@ -1373,7 +1373,7 @@ void UpdateGxProjection(void) {
         m[0][2] = m[0][2] + (f32)(tx * 2 - gScreenshotTilesX + 1);
         m[1][2] = m[1][2] - (f32)(ty * 2 - gScreenshotTilesY + 1);
     }
-    GXSetProjection((const f32 (*)[4])(m), (GXProjectionType)0);
+    GXSetProjection(m, GX_PERSPECTIVE);
 }
 
 void UpdateViewportSettings(void) {
@@ -1382,7 +1382,7 @@ void UpdateViewportSettings(void) {
     }
     gGxViewSetup.vpDirty = 0;
     if (gRenderMode->field_rendering) {
-        GXSetViewportJitter(gGxViewSetup.vx, gGxViewSetup.vy, gGxViewSetup.vw, gGxViewSetup.vh, 0.0f, 1.0f, (u32)(VIGetNextField()));
+        GXSetViewportJitter(gGxViewSetup.vx, gGxViewSetup.vy, gGxViewSetup.vw, gGxViewSetup.vh, 0.0f, 1.0f, VIGetNextField());
     } else {
         GXSetViewport(gGxViewSetup.vx, gGxViewSetup.vy, gGxViewSetup.vw, gGxViewSetup.vh, 0.0f, 1.0f);
     }
@@ -1391,7 +1391,7 @@ void UpdateViewportSettings(void) {
 }
 
 void SetupLightWithDirection(GXLightObj* l, const V3* pos, const V3* cam, GXColor color, f32 radius) {
-    GXInitLightColor((GXLightObj*)l, color);
+    GXInitLightColor(l, color);
     V3 d;
     d.x = pos->x + cam->x;
     d.y = pos->y + cam->y;
@@ -1402,8 +1402,8 @@ void SetupLightWithDirection(GXLightObj* l, const V3* pos, const V3* cam, GXColo
     d.x *= inv;
     d.y *= inv;
     d.z *= inv;
-    GXInitSpecularDirHA((GXLightObj*)l, cam->x, cam->y, -cam->z, d.x, d.y, -d.z);
-    GXInitLightAttn((GXLightObj*)l, 0.0f, 0.0f, 1.0f, radius / 2.0f, 0.0f, 1.0f - radius / 2.0f);
+    GXInitSpecularDirHA(l, cam->x, cam->y, -cam->z, d.x, d.y, -d.z);
+    GXInitLightAttn(l, 0.0f, 0.0f, 1.0f, radius / 2.0f, 0.0f, 1.0f - radius / 2.0f);
 }
 
 void SetupGxLights(void) {
@@ -1436,13 +1436,13 @@ void SetupGxLights(void) {
     GXLightObj* o = gGxLightObjs;
     for (i = 0; i < gGxLightCount; i++) {
         u32 bit = 2 << i;
-        GXLoadLightObjImm((const GXLightObj*)o, (GXLightID)bit);
+        GXLoadLightObjImm(o, (GXLightID)bit);
         mask |= bit;
         o++;
     }
-    GXSetNumChans((u8)2);
-    GXSetChanCtrl((GXChannelID)1, (GXBool)1, (GXColorSrc)0, (GXColorSrc)0, (GXLightID)mask, (GXDiffuseFn)0, (GXAttnFn)0);
-    GXSetChanCtrl((GXChannelID)3, (GXBool)0, (GXColorSrc)0, (GXColorSrc)0, (GXLightID)0, (GXDiffuseFn)0, (GXAttnFn)2);
+    GXSetNumChans(2);
+    GXSetChanCtrl(GX_COLOR1, GX_TRUE, GX_SRC_REG, GX_SRC_REG, (GXLightID)mask, GX_DF_NONE, GX_AF_SPEC);
+    GXSetChanCtrl(GX_ALPHA1, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
 }
 
 void LoadVerticalTexMatrix(void) {
@@ -1450,7 +1450,7 @@ void LoadVerticalTexMatrix(void) {
     m[0][0] = 0.5f * -gGxModelMatrix.rot.x.y;
     m[0][1] = 0.5f * -gGxModelMatrix.rot.y.y;
     m[0][2] = 0.5f * -gGxModelMatrix.rot.z.y;
-    GXLoadTexMtxImm((const f32 (*)[4])(m), (u32)0x21, (GXMtxType)1);
+    GXLoadTexMtxImm(m, 0x21, GX_MTX_2x4);
 }
 
 void UpdateModelViewMatrix(void) {
@@ -1463,10 +1463,10 @@ void UpdateModelViewMatrix(void) {
     ValMatrix w;
     MulRigidMtx(&w, gGxModelMatrix, &inv);
     ConvertMatrixToOpenGLFormat(gGxPositionMatrix, &w);
-    GXLoadPosMtxImm((const f32 (*)[4])(gGxPositionMatrix), (u32)0);
+    GXLoadPosMtxImm(gGxPositionMatrix, 0);
     if (gGxResetCurrentMtx) {
         gGxResetCurrentMtx = 0;
-        GXSetCurrentMtx((u32)0);
+        GXSetCurrentMtx(0);
     }
     switch (gGxTexState.mode) {
     case 2:
@@ -1484,12 +1484,12 @@ void UpdateModelViewMatrix(void) {
         Invert(&li, &look);
         MulRigidMtx(&lw, gGxModelMatrix, &li);
         ConvertMatrixToOpenGLFormat(m, &lw);
-        PSMTXInvXpose((const f32 (*)[4])(m), (f32 (*)[4])(b));
-        PSMTXScale((f32 (*)[4])(s), 0.5f, -0.5f, 0.0f);
-        PSMTXTrans((f32 (*)[4])(t), 0.5f, 0.5f, 1.0f);
-        PSMTXConcat((const f32 (*)[4])(t), (const f32 (*)[4])(s), (f32 (*)[4])(st));
-        GXLoadTexMtxImm((const f32 (*)[4])(b), (u32)0x2A, (GXMtxType)0);
-        GXLoadTexMtxImm((const f32 (*)[4])(st), (u32)0x4C, (GXMtxType)0);
+        PSMTXInvXpose(m, b);
+        PSMTXScale(s, 0.5f, -0.5f, 0.0f);
+        PSMTXTrans(t, 0.5f, 0.5f, 1.0f);
+        PSMTXConcat(t, s, st);
+        GXLoadTexMtxImm(b, 0x2A, GX_MTX_3x4);
+        GXLoadTexMtxImm(st, 0x4C, GX_MTX_3x4);
         break;
     }
     case 1:
@@ -1503,7 +1503,7 @@ void UpdateModelViewMatrix(void) {
         m[1][0] = 0.5f * rotv.y.x;
         m[1][1] = 0.5f * rotv.y.y;
         m[1][2] = 0.5f * rotv.y.z;
-        GXLoadTexMtxImm((const f32 (*)[4])(m), (u32)0x2A, (GXMtxType)1);
+        GXLoadTexMtxImm(m, 0x2A, GX_MTX_2x4);
         break;
     }
     case 4:
@@ -1513,7 +1513,7 @@ void UpdateModelViewMatrix(void) {
     Mtx n;
     ConvertMatrixToOpenGLFormat(n, &gGxModelMatrix);
     n[0][3] = n[1][3] = n[2][3] = 0.0f;
-    GXLoadNrmMtxImm((const f32 (*)[4])(n), (u32)0);
+    GXLoadNrmMtxImm(n, 0);
     if (gGxTexState.mode == 2) {
         LoadVerticalTexMatrix();
     }
@@ -1528,31 +1528,31 @@ void DrawGxClearQuad(void) {
     id.Identity();
     Mtx pm;
     ConvertMatrixToOpenGLFormat(pm, &id);
-    GXLoadPosMtxImm((const f32 (*)[4])(pm), (u32)0);
+    GXLoadPosMtxImm(pm, 0);
     f32 hw = 0.5f * gGxViewSetup.vw;
     f32 hh = 0.5f * gGxViewSetup.vh;
     f32 o[4][4];
-    C_MTXOrtho((f32 (*)[4])(o), hh, -hh, -hw, hw, 1.0f, 2.0f);
-    GXSetProjection((const f32 (*)[4])(o), (GXProjectionType)1);
-    GXSetDstAlpha((GXBool)0, (u8)0);
-    GXSetBlendMode((GXBlendMode)0, (GXBlendFactor)1, (GXBlendFactor)0, (GXLogicOp)5);
-    GXSetColorUpdate((GXBool)gGxViewSetup.overlayC);
-    GXSetAlphaUpdate((GXBool)gGxViewSetup.overlayC);
-    GXSetZMode((GXBool)1, (GXCompare)GX_ALWAYS, (GXBool)gGxViewSetup.overlayZ);
-    GXSetFog((GXFogType)GX_FOG_NONE, gGxFog.color, 0.0f, 0.0f, 0.0f, 0.0f);
-    GXSetNumTevStages((u8)1);
-    GXSetNumTexGens((u8)0);
-    GXSetTevColor((GXTevRegID)1, gGxViewSetup.overlay);
-    GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0xFF, (GXTexMapID)0xFF, (GXChannelID)0xFF);
-    GXSetTevColorIn((GXTevStageID)0, (GXTevColorArg)0xF, (GXTevColorArg)0xF, (GXTevColorArg)0xF, (GXTevColorArg)2);
-    GXSetTevColorOp((GXTevStageID)0, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)0, (GXTevRegID)0);
-    GXSetTevAlphaIn((GXTevStageID)0, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)1);
-    GXSetTevAlphaOp((GXTevStageID)0, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)0, (GXTevRegID)0);
-    GXSetCullMode((GXCullMode)0);
+    C_MTXOrtho(o, hh, -hh, -hw, hw, 1.0f, 2.0f);
+    GXSetProjection(o, GX_ORTHOGRAPHIC);
+    GXSetDstAlpha(GX_FALSE, 0);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_NOOP);
+    GXSetColorUpdate(gGxViewSetup.overlayC);
+    GXSetAlphaUpdate(gGxViewSetup.overlayC);
+    GXSetZMode(GX_TRUE, GX_ALWAYS, gGxViewSetup.overlayZ);
+    GXSetFog(GX_FOG_NONE, gGxFog.color, 0.0f, 0.0f, 0.0f, 0.0f);
+    GXSetNumTevStages(1);
+    GXSetNumTexGens(0);
+    GXSetTevColor(GX_TEVREG0, gGxViewSetup.overlay);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR_NULL);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_C0);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_A0);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+    GXSetCullMode(GX_CULL_NONE);
     GXClearVtxDesc();
-    GXSetVtxDesc((GXAttr)9, (GXAttrType)1);
-    GXSetVtxAttrFmt((GXVtxFmt)0, (GXAttr)9, (GXCompCnt)1, (GXCompType)4, (u8)0);
-    GXBegin((GXPrimitive)0x98, (GXVtxFmt)0, (u16)4);
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 4);
     for (int i = 0; i < 4; i++) {
         f32 p[3];
         p[0] = hw * (i & 1 ? -1 : 1);
@@ -1563,10 +1563,10 @@ void DrawGxClearQuad(void) {
         p[2] = 1.99999f;
         WGPIPE.f = p[2];
     }
-    GXSetNumTexGens((u8)1);
-    GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)4);
-    GXSetTevOp((GXTevStageID)0, (GXTevMode)0);
-    GXSetDstAlpha((GXBool)1, (u8)gGxDestinationAlpha);
+    GXSetNumTexGens(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
+    GXSetDstAlpha(GX_TRUE, gGxDestinationAlpha);
     gGxViewSetup.overlayZ = 0;
     gGxViewSetup.overlayC = 0;
     DirtyAllGxState();
@@ -1587,7 +1587,7 @@ void UpdateGxDrawState(void) {
 }
 
 void ResetGxIndirectStages(void) {
-    GXSetNumIndStages((u8)0);
+    GXSetNumIndStages(0);
     for (int i = 0; i < 4; i++) {
         GXSetTevDirect((GXTevStageID)i);
     }
@@ -1602,21 +1602,21 @@ void SetupTextureEffectStages(void) {
     int stage = 0;
     int alphaOnly = (gGxRenderFlags >> 6) & 1;
     int coord = 0;
-    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, (u32)(gGxTexState.texMtx ? 0x1E : 0x3C), (GXBool)0, (u32)0x7D);
-    GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)4);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, (u32)(gGxTexState.texMtx ? 0x1E : 0x3C), GX_FALSE, 0x7D);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     if (alphaOnly) {
-        GXSetTevOp((GXTevStageID)0, (GXTevMode)3);
+        GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
     } else if (lmap) {
-        GXSetTevOp((GXTevStageID)0, (GXTevMode)3);
+        GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
         coord = 1;
-        GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)5, (u32)0x3C, (GXBool)0, (u32)0x7D);
+        GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, 0x3C, GX_FALSE, 0x7D);
         stage = 1;
-        GXSetTevOrder((GXTevStageID)1, (GXTexCoordID)1, (GXTexMapID)3, (GXChannelID)4);
-        GXSetTevOp((GXTevStageID)1, (GXTevMode)0);
+        GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP3, GX_COLOR0A0);
+        GXSetTevOp(GX_TEVSTAGE1, GX_MODULATE);
     } else {
         int in[4];
-        GXSetTevColorOp((GXTevStageID)0, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-        GXSetTevColorIn((GXTevStageID)0, (GXTevColorArg)0xF, (GXTevColorArg)8, (GXTevColorArg)0xA, (GXTevColorArg)0xF);
+        GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_TEXC, GX_CC_RASC, GX_CC_ZERO);
         int n = 0;
         if (0x100 & gGxRenderFlags) {
             in[0] = 4;
@@ -1631,43 +1631,43 @@ void SetupTextureEffectStages(void) {
         while (n < 2) {
             in[n++] = 6;
         }
-        GXSetTevAlphaOp((GXTevStageID)0, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-        GXSetTevAlphaIn((GXTevStageID)0, (GXTevAlphaArg)7, (GXTevAlphaArg)(in[0]), (GXTevAlphaArg)(in[1]), (GXTevAlphaArg)7);
+        GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, (GXTevAlphaArg)(in[0]), (GXTevAlphaArg)(in[1]), GX_CA_ZERO);
     }
     if (base2) {
         stage++;
-        GXSetTevOrder((GXTevStageID)stage, (GXTexCoordID)0, (GXTexMapID)1, (GXChannelID)4);
-        GXSetTevColorOp((GXTevStageID)stage, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-        GXSetTevColorIn((GXTevStageID)stage, (GXTevColorArg)0, (GXTevColorArg)0xF, (GXTevColorArg)0xF, (GXTevColorArg)0xF);
-        GXSetTevAlphaOp((GXTevStageID)stage, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-        GXSetTevAlphaIn((GXTevStageID)stage, (GXTevAlphaArg)7, (GXTevAlphaArg)0, (GXTevAlphaArg)4, (GXTevAlphaArg)7);
+        GXSetTevOrder((GXTevStageID)stage, GX_TEXCOORD0, GX_TEXMAP1, GX_COLOR0A0);
+        GXSetTevColorOp((GXTevStageID)stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevColorIn((GXTevStageID)stage, GX_CC_CPREV, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO);
+        GXSetTevAlphaOp((GXTevStageID)stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaIn((GXTevStageID)stage, GX_CA_ZERO, GX_CA_APREV, GX_CA_TEXA, GX_CA_ZERO);
     }
     if (envA) {
         coord++;
-        GXSetTexCoordGen2((GXTexCoordID)coord, (GXTexGenType)1, (GXTexGenSrc)0, (u32)0x2D, (GXBool)0, (u32)0x7D);
+        GXSetTexCoordGen2((GXTexCoordID)coord, GX_TG_MTX2x4, GX_TG_POS, 0x2D, GX_FALSE, 0x7D);
         stage++;
-        GXSetTevOrder((GXTevStageID)stage, (GXTexCoordID)coord, (GXTexMapID)5, (GXChannelID)0xFF);
-        GXSetTevColorIn((GXTevStageID)stage, (GXTevColorArg)0, (GXTevColorArg)8, (GXTevColorArg)9, (GXTevColorArg)0xF);
-        GXSetTevColorOp((GXTevStageID)stage, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-        GXSetTevAlphaIn((GXTevStageID)stage, (GXTevAlphaArg)0, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7);
-        GXSetTevAlphaOp((GXTevStageID)stage, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
+        GXSetTevOrder((GXTevStageID)stage, (GXTexCoordID)coord, GX_TEXMAP5, GX_COLOR_NULL);
+        GXSetTevColorIn((GXTevStageID)stage, GX_CC_CPREV, GX_CC_TEXC, GX_CC_TEXA, GX_CC_ZERO);
+        GXSetTevColorOp((GXTevStageID)stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaIn((GXTevStageID)stage, GX_CA_APREV, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+        GXSetTevAlphaOp((GXTevStageID)stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     }
     GXSetNumTevStages((u8)(stage + 1));
     GXSetNumTexGens((u8)(coord + 1));
     if (gGxTexState.ind) {
-        GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)4, (GXBlendFactor)5, (GXLogicOp)5);
-        GXSetNumIndStages((u8)1);
-        GXSetTevIndirect((GXTevStageID)0, (GXIndTexStageID)0, (GXIndTexFormat)0, (GXIndTexBiasSel)3, (GXIndTexMtxID)1, (GXIndTexWrap)0, (GXIndTexWrap)0, (GXBool)0, (GXBool)0, (GXIndTexAlphaSel)0);
-        GXSetIndTexOrder((GXIndTexStageID)0, (GXTexCoordID)1, (GXTexMapID)2);
-        GXSetNumTexGens((u8)2);
-        GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)0, (u32)0x21, (GXBool)0, (u32)0x7D);
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+        GXSetNumIndStages(1);
+        GXSetTevIndirect(GX_TEVSTAGE0, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_ST, GX_ITM_0, GX_ITW_OFF, GX_ITW_OFF, GX_FALSE, GX_FALSE, GX_ITBA_OFF);
+        GXSetIndTexOrder(GX_INDTEXSTAGE0, GX_TEXCOORD1, GX_TEXMAP2);
+        GXSetNumTexGens(2);
+        GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_POS, 0x21, GX_FALSE, 0x7D);
         gTevCleanup = ResetGxIndirectStages;
     }
 }
 
 void SetupChannelOne(void) {
-    GXSetNumChans((u8)1);
-    GXSetChanCtrl((GXChannelID)1, (GXBool)0, (GXColorSrc)0, (GXColorSrc)0, (GXLightID)0, (GXDiffuseFn)0, (GXAttnFn)2);
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR1, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     SetupTevSwapModes();
 }
 
@@ -1743,7 +1743,7 @@ void InvertCameraMatrix(void) {
     out->pos.x *= -1.0f;
     out->pos.y *= -1.0f;
     out->pos.z *= -1.0f;
-    GXSetCurrentMtx((u32)0);
+    GXSetCurrentMtx(0);
 }
 
 void LoadGxPositionMatrix(const ValMatrix* m, int slot) {
@@ -1754,7 +1754,7 @@ void LoadGxPositionMatrix(const ValMatrix* m, int slot) {
     ValMatrix t;
     MulRigidMtx(&t, *m, &gGxInverseCamera);
     ConvertMatrixToOpenGLFormat(gGxPositionMatrix, &t);
-    GXLoadPosMtxImm((const f32 (*)[4])(gGxPositionMatrix), (u32)(slot * 3));
+    GXLoadPosMtxImm(gGxPositionMatrix, (u32)(slot * 3));
 }
 
 void LoadGxPosMtx0(const ValMatrix* m) { LoadGxPositionMatrix(m, 0); }
@@ -1770,11 +1770,11 @@ u16* GetFramebuffer(s32* w, s32* h) {
 
 void UpdateFrameBuffer(void) {
     gExternalFrameBuffer.hold = 0;
-    DCFlushRange((const void*)gExternalFrameBuffer.cur, (u32)(gExternalFrameBuffer.bpp * (gExternalFrameBuffer.w * gExternalFrameBuffer.h)));
-    VISetNextFrameBuffer((void*)gExternalFrameBuffer.cur);
+    DCFlushRange(gExternalFrameBuffer.cur, (u32)(gExternalFrameBuffer.bpp * (gExternalFrameBuffer.w * gExternalFrameBuffer.h)));
+    VISetNextFrameBuffer(gExternalFrameBuffer.cur);
     VIFlush();
     VIWaitForRetrace();
-    VISetBlack((BOOL)0);
+    VISetBlack(0);
     gExternalFrameBuffer.cur = gExternalFrameBuffer.buf;
 }
 
@@ -1782,12 +1782,12 @@ void SetGxAlphaUpdate(int on) { gGxRenderFlags = on ? gGxRenderFlags | 0x10 : gG
 
 void SetDestinationAlpha(u8 a) {
     gGxDestinationAlpha = a;
-    GXSetDstAlpha((GXBool)1, (u8)a);
+    GXSetDstAlpha(GX_TRUE, a);
 }
 
 void SetHalfIndTexMtx(void) {
     f32 m[2][3] = {{0.5f, 0.0f, 0.0f}, {0.0f, 0.5f, 0.0f}};
-    GXSetIndTexMtx((GXIndTexMtxID)1, m, (s8)1);
+    GXSetIndTexMtx(GX_ITM_0, m, 1);
 }
 
 void SetBoundEnvMapTex(GXTex* p) { gBoundEnvMapTex = p; }
@@ -1821,20 +1821,20 @@ void ApplyGxBlendMode(void) {
 
 int BeginShadowAlphaPass(int) {
     gShadowAlphaPass = 1;
-    GXSetColorUpdate((GXBool)0);
-    GXSetAlphaUpdate((GXBool)1);
-    GXSetDstAlpha((GXBool)0, (u8)0);
+    GXSetColorUpdate(GX_FALSE);
+    GXSetAlphaUpdate(GX_TRUE);
+    GXSetDstAlpha(GX_FALSE, 0);
     ResetAlphaCompare();
     gGxRenderFlags &= ~0x8;
-    GXSetNumTevStages((u8)1);
-    GXSetNumTexGens((u8)0);
-    GXSetZMode((GXBool)1, (GXCompare)GX_GEQUAL, (GXBool)0);
-    GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0xFF, (GXTexMapID)0xFF, (GXChannelID)4);
-    GXSetTevAlphaIn((GXTevStageID)0, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)1);
-    GXSetTevAlphaOp((GXTevStageID)0, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)0, (GXTevRegID)0);
-    GXSetTevColorOp((GXTevStageID)0, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetTevColorIn((GXTevStageID)0, (GXTevColorArg)0xF, (GXTevColorArg)0xF, (GXTevColorArg)0xF, (GXTevColorArg)0xF);
-    GXSetTevColor((GXTevRegID)1, CreateGXColor(0, 0, 0, 4));
+    GXSetNumTevStages(1);
+    GXSetNumTexGens(0);
+    GXSetZMode(GX_TRUE, GX_GEQUAL, GX_FALSE);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_A0);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO);
+    GXSetTevColor(GX_TEVREG0, CreateGXColor(0, 0, 0, 4));
     return 1;
 }
 
@@ -1842,9 +1842,9 @@ void SetupRenderState(void) {
     gGxTexState.dirty = 1;
     DirtyAllGxState();
     gShadowAlphaPass = 0;
-    GXSetCullMode((GXCullMode)0);
-    GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)4);
-    GXSetTevOp((GXTevStageID)0, (GXTevMode)0);
+    GXSetCullMode(GX_CULL_NONE);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
 }
 
 void ResetGxState(void) {
@@ -1852,17 +1852,17 @@ void ResetGxState(void) {
     gGxLightingDirty = 1;
     gGxTexState.dirty = 1;
     DirtyAllGxState();
-    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, (u32)0x3C, (GXBool)0, (u32)0x7D);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, 0x3C, GX_FALSE, 0x7D);
     for (int i = 0; i < 4; i++) {
-        GXSetTexCoordGen2((GXTexCoordID)i, (GXTexGenType)1, (GXTexGenSrc)4, (u32)0x3C, (GXBool)0, (u32)0x7D);
+        GXSetTexCoordGen2((GXTexCoordID)i, GX_TG_MTX2x4, GX_TG_TEX0, 0x3C, GX_FALSE, 0x7D);
     }
     ResetGxIndirectStages();
     if (gBoundEnvMap) {
         drReloadEnvMap();
     }
-    GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)4);
-    GXSetTevOp((GXTevStageID)0, (GXTevMode)0);
-    GXSetCurrentMtx((u32)0);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
+    GXSetCurrentMtx(0);
 }
 
 void DrawFullScreenQuad(void) {
@@ -1870,19 +1870,19 @@ void DrawFullScreenQuad(void) {
     id.Identity();
     Mtx pm;
     ConvertMatrixToOpenGLFormat(pm, &id);
-    GXLoadPosMtxImm((const f32 (*)[4])(pm), (u32)0);
+    GXLoadPosMtxImm(pm, 0);
     f32 o[4][4];
-    C_MTXOrtho((f32 (*)[4])(o), 0.0f, 480.0f, 0.0f, 640.0f, 1.0f, 2.0f);
-    GXSetProjection((const f32 (*)[4])(o), (GXProjectionType)1);
-    GXSetCullMode((GXCullMode)0);
+    C_MTXOrtho(o, 0.0f, 480.0f, 0.0f, 640.0f, 1.0f, 2.0f);
+    GXSetProjection(o, GX_ORTHOGRAPHIC);
+    GXSetCullMode(GX_CULL_NONE);
     GXClearVtxDesc();
-    GXSetVtxDesc((GXAttr)9, (GXAttrType)1);
-    GXSetVtxDesc((GXAttr)0xD, (GXAttrType)1);
-    GXSetVtxAttrFmt((GXVtxFmt)0, (GXAttr)9, (GXCompCnt)1, (GXCompType)4, (u8)0);
-    GXSetVtxAttrFmt((GXVtxFmt)0, (GXAttr)0xD, (GXCompCnt)1, (GXCompType)4, (u8)0);
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
     f32 u = (f32)gGxViewSetup.vw / 640.0f;
     f32 v = u * (f32)gGxViewSetup.vh / 448.0f;
-    GXBegin((GXPrimitive)0x80, (GXVtxFmt)0, (u16)4);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     WGPIPE.f = 0.0f;
     WGPIPE.f = 0.0f;
     WGPIPE.f = 1.5f;
@@ -1910,24 +1910,24 @@ void DrawFullScreenQuad(void) {
 
 void DrawShadowAlphaBuffer(u32 color) {
     GXSetTexCopySrc((u16)gGxViewSetup.vx, (u16)gGxViewSetup.vy, (u16)gGxViewSetup.vw, (u16)gGxViewSetup.vh);
-    GXSetTexCopyDst((u16)gGxViewSetup.vw, (u16)gGxViewSetup.vh, (GXTexFmt)0x27, (GXBool)0);
-    GXCopyTex((void*)gShadowAlphaBuffer.buf, (GXBool)0);
+    GXSetTexCopyDst((u16)gGxViewSetup.vw, (u16)gGxViewSetup.vh, GX_CTF_A8, GX_FALSE);
+    GXCopyTex(gShadowAlphaBuffer.buf, GX_FALSE);
     GXPixModeSync();
-    GXSetColorUpdate((GXBool)1);
-    GXSetAlphaUpdate((GXBool)0);
-    GXSetDstAlpha((GXBool)0, (u8)0);
-    GXSetNumTevStages((u8)1);
-    GXSetNumTexGens((u8)1);
-    GXLoadTexObj((const GXTexObj*)&gShadowAlphaBuffer.obj, (GXTexMapID)0);
-    GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)4);
-    GXSetTevColorOp((GXTevStageID)0, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetTevColorIn((GXTevStageID)0, (GXTevColorArg)0xF, (GXTevColorArg)0xF, (GXTevColorArg)0xF, (GXTevColorArg)2);
-    GXSetTevAlphaOp((GXTevStageID)0, (GXTevOp)0xE, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetTevAlphaIn((GXTevStageID)0, (GXTevAlphaArg)4, (GXTevAlphaArg)7, (GXTevAlphaArg)1, (GXTevAlphaArg)7);
-    GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)4, (GXBlendFactor)5, (GXLogicOp)3);
-    GXSetZMode((GXBool)0, (GXCompare)GX_LEQUAL, (GXBool)0);
-    GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)0xC, (u32)0x3C, (GXBool)0, (u32)0x7D);
-    GXSetTevColor((GXTevRegID)1, ConvertArgbToGxColor(color));
+    GXSetColorUpdate(GX_TRUE);
+    GXSetAlphaUpdate(GX_FALSE);
+    GXSetDstAlpha(GX_FALSE, 0);
+    GXSetNumTevStages(1);
+    GXSetNumTexGens(1);
+    GXLoadTexObj(&gShadowAlphaBuffer.obj, GX_TEXMAP0);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_C0);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_COMP_RGB8_GT, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_TEXA, GX_CA_ZERO, GX_CA_A0, GX_CA_ZERO);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
+    GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEXCOORD0, 0x3C, GX_FALSE, 0x7D);
+    GXSetTevColor(GX_TEVREG0, ConvertArgbToGxColor(color));
     DrawFullScreenQuad();
 }
 
@@ -1953,7 +1953,7 @@ void ResolveVisTests(void) {
     for (int i = 0; i < gVisTests.count; i++) {
         VisTest* t = gVisTests.queue[i];
         u32 z;
-        GXPeekZ((u16)t->x, (u16)t->y, (u32*)&z);
+        GXPeekZ((u16)t->x, (u16)t->y, &z);
         t->hit = t->z < z;
     }
     gVisTests.count = 0;
@@ -2044,12 +2044,12 @@ void EnableTextureMatrix(void) { gGxTexState.texMtx = 1; }
 
 void DisableTextureMatrix(void) { gGxTexState.texMtx = 0; }
 
-void LoadTextureMatrix(int i, const f32 m[2][4]) { GXLoadTexMtxImm((const f32 (*)[4])(m), (u32)(i * 3 + 0x1E), (GXMtxType)1); }
+void LoadTextureMatrix(int i, const f32 m[2][4]) { GXLoadTexMtxImm(m, (u32)(i * 3 + 0x1E), GX_MTX_2x4); }
 
 void HandleGxFifoOverflow(void) {
     static s32 overflows;
     if ((overflows & 0x3F) == 0) {
-        OSReport((const char*)(" gx: overflowed GX FIFO! (%d)\n"), overflows);
+        OSReport(" gx: overflowed GX FIFO! (%d)\n", overflows);
     }
     overflows++;
     GXResetOverflowCount();
@@ -2058,9 +2058,9 @@ void HandleGxFifoOverflow(void) {
 
 void SetIndirectTexture(GXTex* tex, f32 u, f32 v, int scale) {
     gGxTexState.ind = 1;
-    GXLoadTexObj(&tex->obj, (GXTexMapID)2);
+    GXLoadTexObj(&tex->obj, GX_TEXMAP2);
     f32 m[2][3] = {{u, 0.0f, 0.0f}, {0.0f, v, 0.0f}};
-    GXSetIndTexMtx((GXIndTexMtxID)1, m, (s8)scale);
+    GXSetIndTexMtx(GX_ITM_0, m, (s8)scale);
 }
 
 void ClearIndirectTexture(void) { gGxTexState.ind = 0; }

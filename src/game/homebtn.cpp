@@ -272,20 +272,20 @@ void DrawHomeMenu(void) {
         return;
     }
     GXClearVtxDesc();
-    GXSetVtxAttrFmt((GXVtxFmt)4, (GXAttr)9, (GXCompCnt)0, (GXCompType)4, 0);
-    GXSetVtxAttrFmt((GXVtxFmt)4, (GXAttr)11, (GXCompCnt)0, (GXCompType)1, 0);
-    GXSetVtxDesc((GXAttr)9, (GXAttrType)1);
-    GXSetVtxDesc((GXAttr)11, (GXAttrType)1);
+    GXSetVtxAttrFmt(GX_VTXFMT4, GX_VA_POS, GX_POS_XY, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT4, GX_VA_CLR0, GX_CLR_RGB, GX_RGB8, 0);
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
     GXRenderModeObj* rm = GetGxRenderMode();
     GXSetViewport(0.0f, 0.0f, rm->fbWidth, rm->efbHeight, 0.0f, 1.0f);
     GXSetScissor(0, 0, rm->fbWidth, rm->efbHeight);
     GXSetNumChans(1);
     GXSetNumTexGens(0);
     GXSetNumTevStages(1);
-    GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0xFF, (GXTexMapID)0xFF, (GXChannelID)4);
-    GXSetTevOp((GXTevStageID)0, (GXTevMode)4);
-    GXSetBlendMode((GXBlendMode)0, (GXBlendFactor)0, (GXBlendFactor)0, (GXLogicOp)0);
-    GXSetZMode((GXBool)1, (GXCompare)3, (GXBool)1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_ZERO, GX_BL_ZERO, GX_LO_CLEAR);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetCurrentMtx(3);
     f32 m[4][4];
     if (IsSystemWidescreen()) {
@@ -293,7 +293,7 @@ void DrawHomeMenu(void) {
     } else {
         C_MTXOrtho(m, 228.0f, -228.0f, -304.0f, 304.0f, 0.0f, 500.0f);
     }
-    GXSetProjection(m, (GXProjectionType)1);
+    GXSetProjection(m, GX_ORTHOGRAPHIC);
     if (gHomeMenuShowing) {
         HBMDraw();
     }
