@@ -61,7 +61,7 @@ public:
         FreeValueTable(table);
         table = NULL;
     }
-    const char* Find(const char* key) {
+    const char* Find(const char* key) const {
         if (eventNode && eventNode->Has(key)) {
             return eventNode->GetValue(key);
         }
@@ -70,7 +70,7 @@ public:
         }
         return NULL;
     }
-    const char* Get(const char* key) {
+    const char* Get(const char* key) const {
         const char* v = NULL;
         if (prefix) {
             char buf[100];
@@ -146,12 +146,9 @@ void InitializeDifficulty(void) {
 
 int GetDifficultyLevel(void) { return gCurrentDifficulty->level; }
 
-#pragma push
-#pragma global_optimizer off  /* Exact with the optimizer off for this function, the setting filecd.cpp and sdmp3.cpp also have; original spelling unproven. */
 f32 GetDifficultyFloat(const char* key) { return atof(gCurrentDifficulty->Get(key)); }
 
 const char* GetDifficultyTuningString(const char* key) { return gCurrentDifficulty->Get(key); }
-#pragma pop
 
 int GetDifficultyTuningBool(const char* key) {
     const char* text = gCurrentDifficulty->Get(key);
