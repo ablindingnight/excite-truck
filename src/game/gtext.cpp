@@ -101,15 +101,16 @@ extern "C" {
 }
 
 static inline u16 DecodeUTF8(const char* text, const char** next) {
-    const u8 lead_byte = *(const u8*)text;
+    const u8* bytes = (const u8*)text;
+    const u8 lead_byte = *bytes;
     const char* next_char;
     u16 codepoint;
     if ((lead_byte & 0xF0) == 0xE0) {
-        codepoint = ((lead_byte & 0xF) << 12) | ((text[1] & 0x3F) << 6) | (text[2] & 0x3F);
+        codepoint = ((lead_byte & 0xF) << 12) | ((bytes[1] & 0x3F) << 6) | (bytes[2] & 0x3F);
         next_char = text + 3;
     } else if ((lead_byte & 0xE0) == 0xC0) {
         next_char = text + 2;
-        codepoint = ((lead_byte & 0x1F) << 6) | ((u8)text[1] & ~0xC0);
+        codepoint = ((lead_byte & 0x1F) << 6) | (bytes[1] & ~0xC0);
     } else {
         codepoint = lead_byte & 0x7F;
         next_char = text + 1;
@@ -772,8 +773,6 @@ void DrawWrappedText(const char* text, GTextFont* font, u32 color, int align, in
     }
 }
 
-#pragma push
-#pragma opt_dead_assignments off  // Retain the initial UTF-8 scan for the alignment pass, as in retail.
 void DrawTextWithOutlineAndAlignment(const char* text, GTextFont* font, u32 color, int align, f32 x, f32 y, f32 scale, f32 z) {
     ApplyTextColorOverride(&color);
     f32 y0 = y;
@@ -781,10 +780,10 @@ void DrawTextWithOutlineAndAlignment(const char* text, GTextFont* font, u32 colo
     if (*text) {
         f32 line_height = font->height * scale;
         const char* next;
-        DecodeUTF8(text, &next);
-        f32 w;
+        u16 first = DecodeUTF8(text, &next);
+        f32 w;  // worked out as in CalculateTextAlignmentOffset, but the game never uses it here
         if (align & 1) {
-            w = 0.0f;
+            w = font->glyphs[first].pre;
         } else if (align & 2) {
             w = CalculateTextWidth(font, text, 1.0f);
         } else if (align & 4) {
@@ -809,20 +808,18 @@ void DrawTextWithOutlineAndAlignment(const char* text, GTextFont* font, u32 colo
             }
             BeginFontUi(pass_font, pass_color);
             while (text[i]) {
-                const char* next_char;
-                const char* text_cursor = text + i;
-                u16 codepoint = DecodeUTF8(text_cursor, &next_char);
+                int length;
+                u16 codepoint = DecodeUTF8WithLength(text + i, length);
                 Glyph* glyph = &pass_font->glyphs[codepoint];
                 y -= scale * glyph->pre;
                 DrawGlyphQuad(pass_font, codepoint, x, y, z, x + line_height, y - scale * glyph->width, z);
-                i += next_char - (text + i);
                 y -= scale * (pass_font->glyphs[codepoint].width + pass_font->glyphs[codepoint].post);
+                i += length;
             }
             EndGTextDraw();
         }
     }
 }
-#pragma pop
 
 void gTextDraw(const char* text, GTextFont* font, f32 x, f32 y) { DrawTextScaled1(text, font, -1, 9, x, y, 0.0f); }
 
