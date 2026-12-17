@@ -142,10 +142,10 @@ void UpdateFlyCam(void) {
     }
     gFreeCamPose.pos.y += h - (gFreeCamPose.pos.y - GetGroundHeightNoHint(gFreeCamPose.pos.x, gFreeCamPose.pos.z));
     gFreeCamPose.rot.Identity();
-    Vec3 yawE;
+    ValVec3 yawE;
     yawE.Set(0.0f, gFreeCamYaw, 0.0f);
     TurnEuler(&gFreeCamPose.rot, yawE);
-    Vec3 pitchE;
+    ValVec3 pitchE;
     pitchE.Set(-gFreeCamPitch, 0.0f, 0.0f);
     TurnEuler(&gFreeCamPose.rot, pitchE);
 }

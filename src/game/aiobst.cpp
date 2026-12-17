@@ -150,7 +150,7 @@ void InitObstacleFromTube(Obst* obstacle, const TubeShape* tube) {
 
     f32 radius = tube->rad;
     V2 axis;
-    Vec3 center;
+    ValVec3 center;
     axis.x = tube->frame->rot.z.x;
     axis.y = tube->frame->rot.z.z;
     f32 projectedSpan = Ft(10.0f) * (f32)sqrt(axis.x * axis.x + axis.y * axis.y);
@@ -238,7 +238,7 @@ void InitAiObstacles(SolGroup** groups, int n) {
 }
 
 // The lateral bin (-n/2..n/2) that the car's velocity points at.
-int GetLateralVelocityBin(int n, const Vec3* vel, const Vec3* right) {
+int GetLateralVelocityBin(int n, const ValVec3* vel, const ValVec3* right) {
     f32 half = n / 4.0f;
     return LerpRange(-Mph(30.0f), Mph(30.0f), -half, half, PSVECDotProduct(vel, right));
 }
@@ -420,7 +420,8 @@ inline IdealFollower* GetTrack(CarBody* rc) { return rc->src->Ideal(); }
 // Locals take stack slots in declaration order (target below dir). found and the actual velocity-input pointer
 // are caller-owned workspaces lent by reference; their original ownership remains PROVISIONAL.
 // Width / 2 keeps retail's actual width-then-half reference roles.
-static inline void FindGap(CarBody* race_car, V2* steer, u8 side, int flatten, int seg, int& found, const Vec3*& vel) {
+static inline void FindGap(CarBody* race_car, V2* steer, u8 side, int flatten, int seg, int& found,
+                           const ValVec3*& vel) {
     ValMatrix f = CopyFrameAhead(race_car->mtx);
     Opts opts;
     Bins bins;
@@ -447,7 +448,7 @@ static inline void FindGap(CarBody* race_car, V2* steer, u8 side, int flatten, i
             }
         }
         for (i = 0; i < GetPhysPlayerCount(); i++) {
-            const Vec3& p = GetRaceCarRec(GetPlayerCarIndex(i))->Mtx()->pos;
+            const ValVec3& p = GetRaceCarRec(GetPlayerCarIndex(i))->Mtx()->pos;
             V2C xz;
             xz.SetXZ(p);
             Obst car = {0, 0, xz};
@@ -523,7 +524,7 @@ extern "C" {
 // Picks a gap for the car to steer into; returns whether it had to.
 int FindAIObstacleGap(CarBody* race_car, V2* steer, u8 side, int flatten) {
     int found = 0;
-    const Vec3* vel;
+    const ValVec3* vel;
     if (gAiObstacleIndex) {
         IdealFollower* trk = GetTrack(race_car);
         int seg = trk->il.seg - trk->line->points;

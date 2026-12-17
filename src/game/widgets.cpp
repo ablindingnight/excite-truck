@@ -253,7 +253,7 @@ struct RotatingChoiceDescriptorNew {
 
 extern "C" {
 static inline void ChoiceApplyOffsetNew(ValMatrix* pose, const Vec* input) {
-    Vec3 translated;
+    ValVec3 translated;
     MulVecM(&translated, input, pose->rot);
     pose->pos.x += translated.x;
     pose->pos.y += translated.y;
@@ -513,7 +513,7 @@ public:
         if (resource != (-1)) {
             angle += speed * delta;
             matrix = *GetCameraMatrix();
-            Vec3 center;
+            ValVec3 center;
             TurnEuler(&matrix.rot, RVec3(0.0f, angle, 0.0f));
             ModelFitBoundsNew bounds;
             GetModelBox(resource, &bounds.x.minimum);
@@ -1333,7 +1333,7 @@ CustomText::CustomText(RotatingChoiceDescriptorNew* desc, const char* label, int
     if ((0.0f) == x && (0.0f) == y && (0.0f) == z)
         this->pose = 0;
     else {
-        Vec3 rotation;
+        ValVec3 rotation;
         rotation.x = (0.017453292f) * x;
         rotation.y = (0.017453292f) * y;
         rotation.z = (0.017453292f) * z;
@@ -3233,7 +3233,7 @@ void CircleList::Draw(void) {
                 ChoiceApplyOffsetNew(&dst->xf, &input);
                 float angleProduct = scale * pos;
                 Vec rotation = {0.0f, 0.0f, angleProduct + base};
-                TurnEuler(&dst->xf.rot, *(const Vec3*)&rotation);
+                TurnEuler(&dst->xf.rot, *(const ValVec3*)&rotation);
                 AppendNodeToUIList(dst);
                 DrawColoredText(one, font, (0.0f), radius, color, 9, (1.0f), (0.0f), (1.0f));
                 PopUIContext();
@@ -3727,7 +3727,7 @@ TextBox::~TextBox(void) {
 void InitTextBoxRotation(TextBox* self, float x, float y, float z) {
     self->owned = 1;
     self->asset = CreateIdentityUIContext();
-    Vec3 rotation;
+    ValVec3 rotation;
     rotation.x = DegToRad(x);
     rotation.y = DegToRad(y);
     rotation.z = DegToRad(z);
@@ -4218,7 +4218,7 @@ void RotImage::Draw(void) {
     FullDrawStatePrefix scope;
     float time = GetElapsedSeconds();
     asset->xf.Identity();
-    Vec3 rotation;
+    ValVec3 rotation;
     rotation.Set(0.0f, 0.0f, time / 30.0f * value);
     TurnEuler(&asset->xf.rot, rotation);
     asset->xf.pos.x = x + width / 2.0f;
@@ -4281,7 +4281,7 @@ void ControlButton::Draw(void) {
 void SetAssetRotation(ControlButton* self, float x, float y, float z) {
     self->owned = 1;
     self->matrix = CreateIdentityUIContext();
-    Vec3 rotation;
+    ValVec3 rotation;
     rotation.x = DegToRad(x);
     rotation.y = DegToRad(y);
     rotation.z = DegToRad(z);
@@ -4330,7 +4330,7 @@ void ColorBackground::Draw(void) {
         }
         // Turn the picture about the middle of the screen.
         asset->xf.Identity();
-        Vec3 v;
+        ValVec3 v;
         v.x = -gLayoutWidth / 2.0f;
         v.y = -gLayoutHeight / 2.0f;
         v.z = 0.0f;

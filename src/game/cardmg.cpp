@@ -220,7 +220,7 @@ void UpdateHingedParts(CarBody* car) {
     for (int i = 0; i < 17; i++, joint_state++, part_desc++) {
         if (joint_state->on && joint_state->state == kPartHanging) {
             ValMatrix f = *joint_state->on;
-            Vec3 ang;
+            ValVec3 ang;
             ScaleVec(&ang, &part_desc->axis, joint_state->angle);
             TurnEuler(&f.rot, ang);
             ValVec3 hinge;

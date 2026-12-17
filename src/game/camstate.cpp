@@ -52,8 +52,8 @@ void CalculateCameraPoseFromCar(CamRec* c) {
     ValVec3 n;
     ValVec3 pos;
     RVec3 bounce;
-    Vec3 euler;
-    Vec3 flipEuler;
+    ValVec3 euler;
+    ValVec3 flipEuler;
     ValVec3 w;
     if (c->reset) {
         c->smoothed_up.x = 0.0f;

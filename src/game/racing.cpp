@@ -653,7 +653,7 @@ void RacingOverlay::DrawScore(void) {
 
 void RacingOverlay::DrawNeedle(f32 x, f32 y, f32 len, f32 width, f32 angle) {
     ValMatrix frame;
-    Vec3 pts[4];
+    ValVec3 pts[4];
     int i;
 
     Mat3FromEuler(&frame.rot, RVec3(0.0f, 0.0f, angle));
@@ -690,7 +690,7 @@ inline void Mat3SetEuler(Mat3* m, f32 x, f32 y, f32 z) {
     Mat3Mul(m, &t, m);
 }
 
-void Mat3FromEuler(Mat3* m, const Vec3& r) { Mat3SetEuler(m, r.x, r.y, r.z); }
+void Mat3FromEuler(Mat3* m, const ValVec3& r) { Mat3SetEuler(m, r.x, r.y, r.z); }
 
 void RacingOverlay::DrawHeat(void) {
     f32 heat;

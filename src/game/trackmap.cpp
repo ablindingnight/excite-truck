@@ -305,7 +305,7 @@ static inline void DrawPlacedMarker(const MapMarker& marker, ValMatrix* basis, f
     c.x = x + w / 2.0f;
     c.y = y - h / 2.0f;
     if (marker.active) {
-        Vec3 rel;
+        ValVec3 rel;
         f32 size;
         f32 my = marker.pos.y;
         f32 mx = marker.pos.x;
@@ -338,7 +338,7 @@ static inline void DrawFinalMarker(SFMarker* marker, ValMatrix* basis, const V2&
                                    f32 radius, f32& mx) {
     V2 delta;
     V2 c;
-    Vec3 rel;
+    ValVec3 rel;
     c.x = centerX;
     c.y = centerY;
     f32 rx;
@@ -446,8 +446,8 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     u32 color = ApplyTopUIAlpha(-1);
     f32 zero = 0.0f;
     for (i = 0; i < 21; i++) {
-        Vec3 c = gTrackMapCircle[i];
-        Vec3 v;
+        ValVec3 c = gTrackMapCircle[i];
+        ValVec3 v;
         v.x = c.x * (0.5f * radius);
         v.y = c.y * (0.5f * radius);
         v.z = c.z * (0.5f * radius);
@@ -502,7 +502,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
             continue;
         }
         GetCarInfo(truck);
-        Vec3 rel = GetRaceCarRec(truck)->mtx.pos;
+        ValVec3 rel = GetRaceCarRec(truck)->mtx.pos;
         rel.y = rel.z;
         rel.z = 0.0f;
         MulVecT(&rel, &(rel -= basis.pos), &basis.rot);
@@ -532,7 +532,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         f32 pz;
         f32 mx;  // final marker x read by DrawFinalMarker by reference (ownership unproven)
         centerY = y - h / 2.0f;
-        Vec3 p = tr->mtx.pos;
+        ValVec3 p = tr->mtx.pos;
         pz = p.z;
         px = p.x;
         tp.x = px;
