@@ -36,12 +36,6 @@ struct Joint;
 
 class CarBody;
 
-extern "C" {
-void AttachHitchToBody(Hitch* hitch, const RVec3* at, CollVolume* body, f32 k, f32 len);
-void AttachHitch(Hitch* hitch, const RVec3* at, CollVolume* car, const RVec3* carAt, f32 k, f32 len);
-void ApplyJointSpringDamping(Hitch* hitch);
-}
-
 struct RVec3;
 struct RPacket;
 struct BodyDesc;

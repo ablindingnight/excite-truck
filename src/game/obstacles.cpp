@@ -951,7 +951,7 @@ void SampleFenceRopePoints(void) {
     }
 }
 
-void InitHitch(Hitch* hitch, const RVec3* other_point, CollVolume* other, const RVec3* local_point, f32 x, f32 y) {
+void InitHitch(Hitch* hitch, const RVec3* other_point, RigidBody* other, const RVec3* local_point, f32 x, f32 y) {
     f32 t = 0.02f * x;
     hitch->other = 0;
     hitch->stretch = 0.0f;
@@ -969,7 +969,7 @@ void InitHitch(Hitch* hitch, const RVec3* other_point, CollVolume* other, const 
 }
 
 // Links this joint between a point on our volume and the same point in `body`'s local frame.
-void AttachHitchToBody(Hitch* hitch, const RVec3* a, CollVolume* body, f32 x, f32 y) {
+void AttachHitchToBody(Hitch* hitch, const RVec3* a, RigidBody* body, f32 x, f32 y) {
     RVec3 w;
     RVec3 l;
     hitch->owner->Xform(&w, a);
@@ -983,7 +983,7 @@ void AttachHitchToBody(Hitch* hitch, const RVec3* a, CollVolume* body, f32 x, f3
 
 
 // Links this joint between a point on our volume and one on `other` (or a world point).
-void AttachHitch(Hitch* hitch, const RVec3* a, CollVolume* other, const RVec3* b, f32 x, f32 y) {
+void AttachHitch(Hitch* hitch, const RVec3* a, RigidBody* other, const RVec3* b, f32 x, f32 y) {
     RVec3 wa;
     RVec3 wb;
     RVec3 d;
@@ -1041,9 +1041,9 @@ void ApplyJointSpringDamping(Hitch* hitch) {
         dir.x = d.x * inv;
         dir.y = d.y * inv;
         dir.z = d.z * inv;
-        ((RigidBody*)hitch->owner)->VelAt(&va, &wa);
+        hitch->owner->VelAt(&va, &wa);
         if (hitch->other) {
-            ((RigidBody*)hitch->other)->VelAt(&vb, &wb);
+            hitch->other->VelAt(&vb, &wb);
         } else {
             vb.x = 0.0f;
             vb.y = 0.0f;
@@ -1062,12 +1062,12 @@ void ApplyJointSpringDamping(Hitch* hitch) {
             force.y = force.y + dir.y * k;
             force.z = force.z + dir.z * k;
         }
-        ((RigidBody*)hitch->owner)->AddForceAt(force, wa);
+        hitch->owner->AddForceAt(force, wa);
         if (hitch->other) {
             force.x *= -1.0f;
             force.y *= -1.0f;
             force.z *= -1.0f;
-            ((RigidBody*)hitch->other)->AddForceAt(force, wa);
+            hitch->other->AddForceAt(force, wa);
         }
     }
 }
