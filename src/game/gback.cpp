@@ -199,6 +199,7 @@ Background* CreateBackgroundWithTexture(const char* tex, u8 spins, u8 drifts, s3
 void RemoveBackgroundNode(Background* bg) {
     BackNode* prev = 0;
     BackNode* n = gBackgroundTrackerList;
+    // Original game bug: n->bg is read before n is tested, so the panic below cannot be reached.
     while (n->bg != bg) {
         if (!n) {
             GamePanic("Asked to forget background %s that I don't remeber.", bg->name);
