@@ -185,8 +185,8 @@ static inline int Queue(DeformQueue* q, int n, void* src, void* dst) {
 
 static inline void Skin2(const SkinVtx* v, ValVec3* out, int n) {
     for (int i = n; i > 0; i--) {
-        const BVec* a = &gBoneVectors[v->bone_vector_index_a];
-        const BVec* b = &gBoneVectors[v->bone_vector_index_b];
+        const ValVec3* a = &gBoneVectors[v->bone_vector_index_a];
+        const ValVec3* b = &gBoneVectors[v->bone_vector_index_b];
         f32 w0 = (1.0f / 255) * v->bone_weight_a;
         f32 w1 = (1.0f / 255) * v->bone_weight_b;
         AddScaledVec3(out, v->pos, *a, w0);
@@ -386,8 +386,8 @@ void DrawYMorphSurf(Surf* s) {
 
 static inline void SkinMorphVertex(ValVec3* o, const SkinMorphVtx* v) {
 
-    const BVec* ba = &gBoneVectors[v->bone_vector_index_a];
-    const BVec* bb = &gBoneVectors[v->bone_vector_index_b];
+    const ValVec3* ba = &gBoneVectors[v->bone_vector_index_a];
+    const ValVec3* bb = &gBoneVectors[v->bone_vector_index_b];
     f32 w0 = (1.0f / 255) * v->bone_weight_a;
     f32 w1 = (1.0f / 255) * v->bone_weight_b;
     ValVec3 p;
@@ -431,8 +431,8 @@ static inline void ApplySkinYMorph(ValVec3* o, const ValVec3& p, const SkinYMorp
 // Inline boundary supported by MWCC register allocation: exact replay; w1 fits the window between the same definitions; five natural misses.
 // Original helper structure and name unconfirmed.
 static inline void SkinYMorphVertex(ValVec3* o, const SkinYMorphVtx* v) {
-    const BVec* ba = &gBoneVectors[v->bone_vector_index_a];
-    const BVec* bb = &gBoneVectors[v->bone_vector_index_b];
+    const ValVec3* ba = &gBoneVectors[v->bone_vector_index_a];
+    const ValVec3* bb = &gBoneVectors[v->bone_vector_index_b];
     f32 w0 = (1.0f / 255) * v->bone_weight_a;
     f32 w1 = (1.0f / 255) * v->bone_weight_b;
     ValVec3 p;
@@ -1155,8 +1155,8 @@ static inline void SkinJob(DeformJob* j) {
     for (int i = 0; i < n; i++) {
         const SkinVtx* v = &((const SkinVtx*)j->src)[i];
         ValVec3* o = &((ValVec3*)j->dst)[i];
-        const BVec* a = &gBoneVectors[v->bone_vector_index_a];
-        const BVec* b = &gBoneVectors[v->bone_vector_index_b];
+        const ValVec3* a = &gBoneVectors[v->bone_vector_index_a];
+        const ValVec3* b = &gBoneVectors[v->bone_vector_index_b];
         f32 w0 = (1.0f / 255) * v->bone_weight_a;
         f32 w1 = (1.0f / 255) * v->bone_weight_b;
         AddScaledVec3(o, v->pos, *a, w0);

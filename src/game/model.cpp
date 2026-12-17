@@ -953,7 +953,7 @@ const char* GetModelName(s32 i) {
     return GetResourceName(GetModelInfoByIndex(i));
 }
 
-BoneCmd* mrCreateBoneVectorCommand(int start, const BVec* bone_vectors, int n) {
+BoneCmd* mrCreateBoneVectorCommand(int start, const ValVec3* bone_vectors, int n) {
     return NewBoneVectorCmd(start, bone_vectors, n);
 }
 
@@ -965,7 +965,7 @@ BoneCmd* mrCreateTextureScrollCommand(f32 a, f32 b, f32 c) {
     return NewTextureScrollCmd(a, b, c);
 }
 
-BoneCmd* mrCreateBoneVectorWordCommand(int start, const BVec* bone_vectors, int n, int wstart, const u32* words,
+BoneCmd* mrCreateBoneVectorWordCommand(int start, const ValVec3* bone_vectors, int n, int wstart, const u32* words,
                                        int word_count) {
     return NewBoneVectorCmdWithWords(start, bone_vectors, n, wstart, words, word_count);
 }

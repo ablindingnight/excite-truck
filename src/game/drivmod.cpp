@@ -315,13 +315,13 @@ void ComputeRiderBonePoses(ValMatrix* out, const RVec3* pts, const BoneLink* lin
         const BoneLink* link = &links[i];
         ValMatrix* bone_pose = &out[link->index];
         const BRot* bind_rotation = &bind[link->index].rest.rot;
-        BVec v;
+        ValVec3 v;
         InverseTransformPoint(&v, pts[link->point], f);
         bone_pose->pos = v;
         if (link->child >= 0) {
-            BVec c;
+            ValVec3 c;
             InverseTransformPoint(&c, pts[link->child], f);
-            BVec d;
+            ValVec3 d;
             SubtractVec3(&d, c, v);
             f32 len = PSVECMag(&d);
             BRot m;
@@ -331,7 +331,7 @@ void ComputeRiderBonePoses(ValMatrix* out, const RVec3* pts, const BoneLink* lin
                 m.x.x = d.x * k;
                 m.x.y = d.y * k;
                 m.x.z = d.z * k;
-                BVec axis;
+                ValVec3 axis;
                 PSVECCrossProduct(&bind_rotation->x, &m.x, &axis);
                 RMat33 r;
                 SetRotVec(r, axis);
@@ -481,7 +481,7 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     AddScaledVec3(&pose[9].pos, pose[9].pos, pose[8].rot.x, In(3.0f));
     AddScaledVec3(&pose[6].pos, pose[6].pos, pose[5].rot.x, In(3.0f));
     TurnEuler(&pose[0].rot, RVec3(d->yaw, 0.0f, 0.0f));
-    BVec root = pose[0].pos;
+    ValVec3 root = pose[0].pos;
     for (int i = 0; i < n; i++) {
         pose[i].pos.x -= root.x;
         pose[i].pos.y -= root.y;

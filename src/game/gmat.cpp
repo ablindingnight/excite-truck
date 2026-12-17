@@ -420,7 +420,7 @@ static inline void DrawWorldMap(GMat* g) {
     int n;
     int i;
     s32 tex = g->worldmap;
-    BVec m;
+    ValVec3 m;
     m.z = 1.0f;
     m.x = 1.0f / (1024.0f * kWorldScale);
     m.y = 0.0f;
@@ -454,7 +454,7 @@ static inline void DrawOcean(GMat* g) {
     } else {
         scale = 8.0f / (1024.0f * kWorldScale);
     }
-    BVec m;
+    ValVec3 m;
     m.x = scale;
     m.y = 0.0f;
     m.z = 1.0f;
@@ -499,9 +499,9 @@ inline void GMat::DrawWorldMapAndOcean(void) {
 }
 
 inline void GMat::LoadTexScales(void) {
-    BVec v[2];
+    ValVec3 v[2];
     FixedSimpleArray<GTex, 6>* texs = &layers.At(0)->texs;
-    BVec* p = v;
+    ValVec3* p = v;
     for (int k = 0; k < texs->Count(); k++, p++) {
         p->x = texs->At(k)->u;
         p->y = texs->At(k)->v;
