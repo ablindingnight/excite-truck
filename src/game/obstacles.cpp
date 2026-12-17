@@ -207,7 +207,7 @@ static inline const ValMatrix* ObFrameOf(const CollVolume* volume) { return &vol
 
 // out = v carried into the world by m.
 static inline void ToWorld(ValVec3* out, const ValMatrix* m, const ValVec3* v) {
-    RotateVector(out, (const f32*)m, v);
+    MulVecM(out, v, &m->rot);
     out->x += m->pos.x;
     out->y += m->pos.y;
     out->z += m->pos.z;
