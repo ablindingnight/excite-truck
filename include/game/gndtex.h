@@ -3,7 +3,7 @@
 // gndtex.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
-struct WVert;
+struct TVtx;
 struct GXTex;
 
 struct Surf;
@@ -24,7 +24,7 @@ void BeginGroundModelBatch(Surf* model, s32 tex);
 void EndGroundModelBatch(void);
 void DrawGroundModel(Surf* model, const ValMatrix* xf, f32 alpha);
 void EndWaterMaterial(void);
-void DrawWaterGeometry(WVert* verts, int n, const u16* idx, int count);
+void DrawWaterGeometry(TVtx* verts, int n, const u16* idx, int count);
 }
 
 #endif

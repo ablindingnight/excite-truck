@@ -29,7 +29,7 @@
 #include <revolution/MTX/mtx.h>
 #include <revolution/OS/OSCache.h>
 #include "game/plainvec.h"
-#include "game/wvert.h"
+#include "game/tvtx.h"
 #include "game/mathutil.h"
 #include <math.h>
 
@@ -702,11 +702,11 @@ void EndWaterMaterial(void) {
     GXSetTevDirect(GX_TEVSTAGE0);
 }
 
-void DrawWaterGeometry(WVert* verts, int n, const u16* idx, int count) {
-    GXSetArray(GX_VA_POS, &verts->pos, (u8)sizeof(WVert));
-    GXSetArray(GX_VA_CLR0, &verts->color, (u8)sizeof(WVert));
-    GXSetArray(GX_VA_TEX0, &verts->u, (u8)sizeof(WVert));
-    DCFlushRange(verts, n * sizeof(WVert));
+void DrawWaterGeometry(TVtx* verts, int n, const u16* idx, int count) {
+    GXSetArray(GX_VA_POS, &verts->pos, (u8)sizeof(TVtx));
+    GXSetArray(GX_VA_CLR0, &verts->color, (u8)sizeof(TVtx));
+    GXSetArray(GX_VA_TEX0, &verts->u, (u8)sizeof(TVtx));
+    DCFlushRange(verts, n * sizeof(TVtx));
     GXBegin(GX_TRIANGLES, GX_VTXFMT0, (u16)count);
     for (int i = 0; i < count; i++) {
         u16 k = idx[i];

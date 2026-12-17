@@ -36,7 +36,7 @@
 
 
 // A coloured, textured vertex (0x18).
-#include "game/wvert.h"
+#include "game/tvtx.h"
 #include "game/vec3_inl.h"
 #include "game/world.h"
 #include "game/gx.h"
@@ -83,7 +83,7 @@ struct Skybox {
     s32 faces[6];      // offset 0x0
     s32 sun;           // offset 0x18
     ValMatrix frames[6];   // offset 0x1C
-    WVert quad[4];     // offset 0x13C
+    TVtx quad[4];     // offset 0x13C
     u16 idx[6];        // offset 0x19C
     u8 drawn;          // offset 0x1A8
     u8 pad1A9[0x1B8 - 0x1A9];  // offset 0x1A9: 12 more bytes, not touched in this unit (target new Skybox = 0x1B8)
@@ -477,7 +477,7 @@ extern "C" inline void DrawEnvMapSun(const Skybox* skybox, const ValMatrix* view
     }
     IdxTable idx = {{0, 1, 2, 2, 1, 3}};
     f32 r = 0.3f * scale;
-    WVert v[4];
+    TVtx v[4];
     for (int i = 0; i < 4; i++) {
         v[i].pos.x = (i & 1) ? r : -r;
         v[i].pos.y = (i & 2) ? r : -r;
@@ -652,7 +652,7 @@ void WaterSystem::Draw(void) {
     f32 tilt = h * cam.rot.z.y;
     f32 far = 0.95f * farZ;
     sx = sx * (f32)sqrt(1.5625);
-    WVert* verts = (WVert*)GroundAllocDrawData(0x6000);
+    TVtx* verts = (TVtx*)GroundAllocDrawData(0x6000);
     f32 vx = (f32)GetViewportX();
     f32 vy = (f32)GetViewportY();
     f32 viewport_height = (f32)GetViewportHeight();
@@ -703,7 +703,7 @@ void WaterSystem::Draw(void) {
         f32 f = Clamp(1.0f - -rel.y, 0.0f, 1.0f);
         u32 col = ArgbToRgba(LerpPackedColor(farWaterColor, nearWaterColor, f * f));
         for (int c = 0; c < 16; c++) {
-            WVert* v = &verts[r * 16 + c];
+            TVtx* v = &verts[r * 16 + c];
             f32 u = (2.0f * (f32)c / 15.0f - 1.0f) * depth * sx;
             PVec wp;
             wp.x = p.x + side.x * u;
@@ -757,7 +757,7 @@ void WaterSystem::Draw(void) {
     AddScaledVec3(&e0, q, fw, -10.0f);
     AddScaledVec3(&e1, q, fw, 10.0f);
     IdxTable qi = {{0, 1, 2, 2, 1, 3}};
-    WVert sv[4];
+    TVtx sv[4];
     for (int i = 0; i < 4; i++) {
         sv[i].pos = *((i & 1) ? &e1 : &e0);
         sv[i].pos.x += cam2.rot.y.x * ((i & 2) ? -10.0f : 0.0f);
