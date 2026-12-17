@@ -316,7 +316,7 @@ void InitializePhobShape(MutPhob* chunk, const PhobConfig* config) {
     RVec3 center(0.0f, 0.0f, 0.0f);
     switch (config->kind) {
     case MP_SPHERE:
-        chunk->shapeType = 0x53504852;
+        chunk->shapeType = 'SPHR';
         chunk->shapeRadius = config->a;
         new (chunk->shape) SphereShape(chunk, &chunk->mtx, config->spring, config->friction, config->a, center);
         break;
@@ -332,7 +332,7 @@ void InitializePhobShape(MutPhob* chunk, const PhobConfig* config) {
         break;
     case MP_CUBE: {
         f32 h = 0.5f * config->a;
-        chunk->shapeType = 0x53504852;
+        chunk->shapeType = 'SPHR';
         chunk->shapeRadius = h;
         new (chunk->shape) BoxSphereShape(&chunk->mtx, &center, chunk, config->spring, config->friction, 1.0f, h, h, h);
         break;

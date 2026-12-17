@@ -578,7 +578,7 @@ extern int gSpuCacheCount;
 extern struct SpuSample **gSpuCache;
 extern int LoadSpuSampleToCache(char *name);
 int SpuResourceFilter(ResEntry* entry, u32 type, ResourceSet*, void*) {
-    if (type == 0x53465830) return LoadSpuSampleToCache(entry->name);
+    if (type == 'SFX0') return LoadSpuSampleToCache(entry->name);
     return 1;
 }
 

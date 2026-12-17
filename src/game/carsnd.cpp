@@ -91,7 +91,7 @@ inline CarSound::CarSound(CarBody *vehicle) {
     pos = &vehicle->mtx.pos;
     player = vehicle->index;
     const long type = vehicle->type;
-    isCar = type == 0x50434152;
+    isCar = type == 'PCAR';
     if (isCar) {
         this->waterBounce = Create3DSound("waterbounce.sfx", 5, vel, pos);
         this->airSound = Create3DSound("airtime.sfx", 8, vel, pos);

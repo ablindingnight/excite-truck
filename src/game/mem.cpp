@@ -10,7 +10,7 @@
 #include "game/log.h"
 #include "game/moduletag.h"
 
-#define STACK_COOKIE 0x53544B41  // 'STKA'
+#define STACK_COOKIE 'STKA'  // 'STKA'
 #define FILL_BYTE 0xE3
 
 extern "C" {
