@@ -21,6 +21,7 @@ void SaveDamageState(CarBody* car, CarState* q);
 void StartCarWipers(CarBody* car);
 void DetachWheelFromCar(CarBody* car, int wheel_index);
 void BreakOffDetachedParts(CarBody* car);
+int ShedPanel(CarBody* car, s32 part, const ValVec3* off, const ValVec3* lo, const ValVec3* hi, int n, const s32* ids);
 }
 
 #endif

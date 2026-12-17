@@ -517,7 +517,6 @@ void CrashCar(CarBody* car) {
     car->spin_left_input_time = 0.0f;
 }
 
-int ShedPanel(RigidBody* car, u32 mask, ValVec3* center, ValVec3* lo, ValVec3* hi, s32 kind, const s32* fx);
 f32 gImpactDamageMultiplier = 4.0f;  // kind 0x73 hits only
 int CanCarBeDamaged(CarBody* car);
 

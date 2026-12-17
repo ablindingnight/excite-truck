@@ -9,6 +9,7 @@
 #include <string.h>
 
 #include "game/common.h"
+#include "game/cardmg.h"
 #include "game/ground.h"
 #include "game/valmatrix_mul.h"
 #include "game/moduletag.h"
@@ -130,7 +131,7 @@ inline s32 GetPanelCarModel(CarBody* car) { return car->model; }
 
 inline s32 fn_801C0168(CarBody* car) { return car->f5A4; }
 
-inline void SetCollVolumeOffset(CollVolume* volume, const RVec3* off) {
+inline void SetCollVolumeOffset(CollVolume* volume, const ValVec3* off) {
     volume->offset = *off;
     volume->CollVolume::PostUpdate();
 }
@@ -189,7 +190,7 @@ inline void CalculatePanelMatrix(PanelVol* panel, ValMatrix* out, const RVec3* p
 
 inline const RVec3* GetBodyAngVel(RigidBody* car) { return &car->avel; }
 
-static inline void SetupPanel(PanelVol* panel, CarBody* car, s32 part, const RVec3* off, const RVec3* lo, const RVec3* hi, int n, const s32*& ids) {
+static inline void SetupPanel(PanelVol* panel, CarBody* car, s32 part, const ValVec3* off, const ValVec3* lo, const ValVec3* hi, int n, const s32*& ids) {
     int i;
     panel->lastUsed = GetPanelTime();
     panel->owner = car;
@@ -257,7 +258,7 @@ static inline void SetupPanel(PanelVol* panel, CarBody* car, s32 part, const RVe
     SetPanelVelocity(panel->strip, car->Vel(), &cm->pos, av);
 }
 
-int ShedPanel(RigidBody* car, s32 part, const RVec3* off, const RVec3* lo, const RVec3* hi, int n, const s32* ids) {
+int ShedPanel(CarBody* car, s32 part, const ValVec3* off, const ValVec3* lo, const ValVec3* hi, int n, const s32* ids) {
     if ((f32)__fabs(lo->x - hi->x) <= __float_epsilon[0] && (f32)__fabs(lo->y - hi->y) <= __float_epsilon[0] &&
         (f32)__fabs(lo->z - hi->z) <= __float_epsilon[0]) {
         return 0;
@@ -281,7 +282,7 @@ int ShedPanel(RigidBody* car, s32 part, const RVec3* off, const RVec3* lo, const
         }
     }
     if (p) {
-        SetupPanel(p, static_cast<CarBody*>(car), part, off, lo, hi, n, ids);
+        SetupPanel(p, car, part, off, lo, hi, n, ids);
         return 1;
     }
     return 0;
