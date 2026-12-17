@@ -210,18 +210,18 @@ typedef struct BitWin8011 {
     u32 mask;
 } BitWin8011;
 
-void CheckReadRLEHuff4Bundle(void *arg0, void *arg1) {
+void CheckReadRLEHuff4Bundle(Bundle8011 *bundle, BitReader8011 *reader) {
     u32 *bits;
     u32 fill;
     u32 value, bitCount, count, code, len, s, w;
     u8 *dst, *lookup, *table;
     u32 sym, runlen, j;
     BitWin8011 win;
-    if (*(u32 *)arg0 != *(u32 *)((u8 *)arg0 + 4)) return;
-    bitCount = *(u32 *)((u8 *)arg1 + 8);
-    win.width = *(u32 *)((u8 *)arg0 + 0x28);
-    bits = *(u32 **)((u8 *)arg1 + 4);
-    value = *(u32 *)arg1;
+    if (bundle->cur != bundle->end) return;
+    bitCount = reader->count;
+    win.width = bundle->countBits;
+    bits = reader->next;
+    value = reader->value;
     if (bitCount < win.width) {
         u32 next = *bits++;
         count = (value | (next << bitCount)) & (0xFFFFFFFFU >> (32 - win.width));
@@ -233,17 +233,17 @@ void CheckReadRLEHuff4Bundle(void *arg0, void *arg1) {
         bitCount -= win.width;
     }
     if (count != 0) {
-        dst = *(u8 **)((u8 *)arg0 + 0x2C);
-        *(u8 **)arg0 = dst;
-        *(u8 **)((u8 *)arg0 + 4) = dst + count;
+        dst = bundle->data;
+        bundle->cur = dst;
+        bundle->end = dst + count;
         if (bitCount == 0) { w = *bits++; bitCount = 31; value = w >> 1; }
         else { w = value; value >>= 1; bitCount--; }
         if ((w & 1) == 0) {
-            dst = *(u8 **)((u8 *)arg0 + 0x2C);
+            dst = bundle->data;
             fill = 0;
-            table = (u8 *)arg0 + 0x10;
-            lookup = *(u8 **)((u8 *)arg0 + 0x24);
-            win.width = *(u32 *)((u8 *)arg0 + 0x20);
+            table = bundle->symbols;
+            lookup = bundle->lookup;
+            win.width = bundle->maxBits;
             win.mask = 0xFFFFFFFFU >> (32 - win.width);
             while (count != 0) {
                 u8 rl;
@@ -307,14 +307,14 @@ void CheckReadRLEHuff4Bundle(void *arg0, void *arg1) {
             } else {
                 code = value & 15; value >>= 4; bitCount -= 4;
             }
-            memset(*(void **)((u8 *)arg0 + 0x2C), code, count);
+            memset(bundle->data, code, count);
         }
     } else {
-        dst = *(u8 **)((u8 *)arg0 + 0x2C);
-        *(u8 **)((u8 *)arg0 + 4) = dst; *(u8 **)arg0 = dst + 4;
+        dst = bundle->data;
+        bundle->end = dst; bundle->cur = dst + 4;
     }
-    *(u32 **)((u8 *)arg1 + 4) = bits;
-    *(u32 *)arg1 = value; *(u32 *)((u8 *)arg1 + 8) = bitCount;
+    reader->next = bits;
+    reader->value = value; reader->count = bitCount;
 }
 
 // Refills the colors bundle (newer format): each color is a high nibble from the context tree picked by the
