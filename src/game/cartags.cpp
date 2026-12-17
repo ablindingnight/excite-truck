@@ -9,6 +9,7 @@
 #include "game/gtext.h"
 #include "game/csreplay.h"
 #include "game/interlude.h"
+#include "game/carreg.h"
 #include "game/carrival.h"
 #include "game/world.h"
 #include "game/moduletag.h"
@@ -22,21 +23,16 @@
 #include "game/dashhelper.h"
 #include "game/mrender.h"
 
-struct TagReg {
-    u8 pad0[0xE8];
-    s32 regId;  // offset 0xE8
-};
-
 struct TagSlot {
     TagSlot(void) {}
     u8 data[0x1C];
 };
 
 extern "C" {
-TagReg* FindCarRegEntry(s32 id);
-int IsRegUserActive(TagReg* r);
-s32 GetRegUserSlot(TagReg* r);
-int IsRegUserListed(TagReg* r);
+RegUser* FindCarRegEntry(s32 id);
+int IsRegUserActive(RegUser* r);
+s32 GetRegUserSlot(RegUser* r);
+int IsRegUserListed(RegUser* r);
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 }
 

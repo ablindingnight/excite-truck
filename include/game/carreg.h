@@ -5,10 +5,6 @@
 
 // carreg.cpp's registry of up to 12 objects looked up by id (0x8027ABF8-0x8027AD4C). Names are guesses.
 
-struct RegEntry {
-    s32 id;  // offset 0x0
-};
-
 struct RegPair {
     s32 key;    // offset 0x0
     s32 value;  // offset 0x4
@@ -28,8 +24,10 @@ struct RegMap {
     s32 count;          // offset 0x58
 };
 
+// A driver in the car registry, with a rating for each other driver.
 struct RegUser {
-    u8 pad0[0x30];
+    s32 id;      // offset 0x0: the driver
+    u8 pad4[0x30 - 0x4];
     RegMap map;  // offset 0x30
     u8 pad8C[0xE8 - 0x8C];
     s32 regId;   // offset 0xE8
@@ -43,7 +41,7 @@ struct RegUser {
 struct RegTable {
     RegTable(void) { count = 0; }
     ~RegTable(void) {}
-    RegEntry* items[12];  // offset 0x0
+    RegUser* items[12];  // offset 0x0
     s32 count;            // offset 0x30
 };
 

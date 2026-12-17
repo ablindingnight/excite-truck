@@ -11,10 +11,6 @@
 #include "game/carreg.h"
 
 // RegPair: game/carreg.h.
-// RegMap: game/carreg.h.
-// RegUser: game/carreg.h.
-// RegEntry: game/carreg.h.
-// RegTable: game/carreg.h.
 // Stripped from the shipped game: its delete[] makes the compiler emit RegTable's weak dtor right here, at the
 // start of the unit (0x8027AA08), before AreRivalsEnabled.
 void fn_RegTableUser(RegTable* t) { delete[] t; }  /* Helper name unproven */
