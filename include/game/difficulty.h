@@ -12,7 +12,7 @@ const char*GetDifficultyTuningString(const char* key);
 int GetDifficultyTuningBool(const char* key);
 void FreeDifficulty(void);
 const char*GetDifficultyString(const char* key, int level, int event);
-int GetDifficultyBool(const char* key, int level, int event);
+bool GetDifficultyBool(const char* key, int level, int event);
 }
 
 #endif

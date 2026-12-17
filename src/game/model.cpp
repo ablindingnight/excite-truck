@@ -126,24 +126,24 @@ s32 lbl_8055D00C = 1;
 
 
 // Surface types drawn through texture nodes.
-static inline int IsQueued(u32 type) {
-    int ok = 0;
+static inline bool IsQueued(u32 type) {
+    bool ok = false;
     if (type < 13) {
-        int skip;
-        ok = 1;
+        bool skip;
+        ok = true;
         switch (type) {
         case 4:
         case 6:
         case 9:
         case 11:
-            skip = 1;
+            skip = true;
             break;
         default:
-            skip = 0;
+            skip = false;
             break;
         }
         if (skip) {
-            ok = 0;
+            ok = false;
         }
     }
     return ok;

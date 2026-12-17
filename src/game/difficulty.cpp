@@ -168,14 +168,10 @@ const char* GetDifficultyString(const char* key, int level, int event) {
     return d.Get(key);
 }
 
-int GetDifficultyBool(const char* key, int level, int event) {
+bool GetDifficultyBool(const char* key, int level, int event) {
     Difficulty d(level, event);
     const char* text = d.Get(key);
-    int enabled = 1;
-    if (strcasecmp(text, "yes") && strcasecmp(text, "true")) {
-        enabled = 0;
-    }
-    return enabled;
+    return !strcasecmp(text, "yes") || !strcasecmp(text, "true");
 }
 
 }  // extern "C"

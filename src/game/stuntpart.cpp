@@ -570,11 +570,11 @@ void ApplyStuntFog(int idx) {
         jump = 500.0f * (int)EfxRandomFloat(0.0f, 1.0f);
     }
     low = turbo_left < 3.0f;
-    on = 1;
+    on = true;
     if (low) {
         up = (f32)fmod(turbo_left, 0.5) > 0.25f;
         if (!up) {
-            on = 0;
+            on = false;
         }
     }
     z = 0.0f;
@@ -635,12 +635,12 @@ void UpdateMenuStuntFloorEffect(f32* t, f32* out, u32* color, f32 dt) {
     if (!NearZero(dt)) {
         jump = 500.0f * (int)EfxRandomFloat(0.0f, 1.0f);
     }
-    int low = h < 3.0f;
-    int on = 1;
+    bool low = h < 3.0f;
+    bool on = true;
     if (low) {
-        int up = (f32)fmod(h, 0.5) > 0.25f;
+        bool up = (f32)fmod(h, 0.5) > 0.25f;
         if (!up) {
-            on = 0;
+            on = false;
         }
     }
     f32 z = 0.0f;
