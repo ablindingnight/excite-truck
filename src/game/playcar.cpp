@@ -1011,7 +1011,7 @@ extern u8 gAirliftEnabled;
 extern u8 gAirliftHeld;
 
 extern "C" {
-f32* fn_8018AE5C(CarBody* car);
+RVec3* fn_8018AE5C(CarBody* car);
 // Kept private until tutorial's TCar view shares CarBody's type.
 // Kept private until tutorial's TCar view shares CarBody's type.
 // Kept private until tutorial's TCar view shares CarBody's type.
@@ -1059,7 +1059,7 @@ void PlayerDriver::vf48(void) {
     UpdatePlayerAutoReverse(this);
     f32 fwd;
     V2 target;
-    lbl_8055E51C = PSVECMag((const ValVec3*)fn_8018AE5C(body));
+    lbl_8055E51C = PSVECMag(fn_8018AE5C(body));
     u32 flags;
     car = body;
     f32 rough;

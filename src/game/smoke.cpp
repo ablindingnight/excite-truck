@@ -234,7 +234,7 @@ void EngineSmokeMan::InitPos(void) {
         if (CheckEffectKeyExists(model, "engine")) {
             *p = GetEffectNodeVector(model, "engine", "arm");
         } else {
-            *(ValV3*)p = ValV3(0.0f, 2.0f, 0.0f);
+            *p = ValV3(0.0f, 2.0f, 0.0f);
         }
     }
 }

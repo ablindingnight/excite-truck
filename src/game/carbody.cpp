@@ -2713,14 +2713,8 @@ f32 GetCarBounceZ(CarBody*) { return 0.0f; }
 
 f32 fn_8018AE54(CarBody*) { return 0.0f; }
 
-// Shared body-tuning block (lbl_80434990), built on first use.
-struct BodyTune {
-    BodyTune(void) {}
-    u8 data[0x10];
-};
-
-BodyTune* fn_8018AE5C(CarBody*) {
-    static BodyTune s;
+RVec3* fn_8018AE5C(CarBody*) {
+    static RVec3 s;
     return &s;
 }
 
