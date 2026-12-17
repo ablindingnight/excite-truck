@@ -391,76 +391,57 @@ void UpdateCarDamageModel(CarBody* car, CarDrawState* draw_state) {
     car->ListDamageParts(draw_state);
 }
 
-// A deformable point of the car body (0x34 bytes, from the model at car + 0x26C).
-struct DentPoint {
-    s32 unk0;     // offset 0x0
-    s32 goal;     // offset 0x4: index into the car's spring goals (car + 0x5FC)
-    ValVec3 lo;   // offset 0x8
-    ValVec3 hi;   // offset 0x14
-    ValVec3 pos;  // offset 0x20
-    f32 dmgDist;    // offset 0x2C
-    f32 soft;     // offset 0x30
-};
-
-// A spring link between two dent points (0x14 bytes).
-struct DentLink {
-    s32 a;        // offset 0x0
-    s32 b;        // offset 0x4
-    f32 along;    // offset 0x8: share of the push passed along the link
-    f32 across;   // offset 0xC: share of the push passed across it
-    f32 lift;     // offset 0x10
-};
 
 
 // Dents point i of the body by `push`: moves its spring goal (pushing out only along the point's outward
 // direction is cancelled), clamps it to the point's box, then passes the push on to linked points (not back to
 // `from`), up to three links deep.
 void DentBodyPoint(CarBody* car, int i, const ValVec3* push, int from, int depth) {
-    DentPoint* pt = (DentPoint*)car->layout + i;
-    f32 k = 10.0f * ((0.305f / Lbf(10000.0f)) * pt->soft);
+    LayoutBone* pt = &car->layout->bones[i];
+    f32 k = 10.0f * ((0.305f / Lbf(10000.0f)) * pt->weakness);
     f32 mag = PSVECMag(push);
     ValVec3 d;
     d.x = push->x * k;
     d.y = push->y * k;
     d.z = push->z * k;
     d.y = MinF(d.y, 0.0f);
-    ValVec3* g = car->goal + pt->goal;
+    ValVec3* g = car->goal + pt->id;
     g->AddScaled(d, 2.0f);
-    if (PSVECDotProduct(g, &pt->pos) > 0.0f) {
-        ValVec3 n = pt->pos;
+    if (PSVECDotProduct(g, &pt->center) > 0.0f) {
+        ValVec3 n = pt->center;
         PSVECNormalize(&n, &n);
         f32 out = -PSVECDotProduct(g, &n);
         g->x += n.x * out;
         g->y += n.y * out;
         g->z += n.z * out;
     }
-    g->x = Clamp(g->x, pt->lo.x, pt->hi.x);
-    g->y = Clamp(g->y, pt->lo.y, pt->hi.y);
-    g->z = Clamp(g->z, pt->lo.z, pt->hi.z);
+    g->x = Clamp(g->x, pt->min.x, pt->max.x);
+    g->y = Clamp(g->y, pt->min.y, pt->max.y);
+    g->z = Clamp(g->z, pt->min.z, pt->max.z);
     if (depth <= 2) {
         int other;
         ValVec3* point_goal = car->goal + i;
         ValVec3 at;
-        at.x = pt->pos.x + point_goal->x;
-        at.y = pt->pos.y + point_goal->y;
-        at.z = pt->pos.z + point_goal->z;
+        at.x = pt->center.x + point_goal->x;
+        at.y = pt->center.y + point_goal->y;
+        at.z = pt->center.z + point_goal->z;
         for (int n = 0; n < car->layout->numLinks; n++) {
-            DentLink* link = (DentLink*)car->layout->links + n;
-            other = link->a;
-            if ((other == i && link->b != from) || (link->b == i && other != from)) {
+            LayoutLink* link = car->layout->links + n;
+            other = link->i;
+            if ((other == i && link->j != from) || (link->j == i && other != from)) {
                 if (other == i) {
-                    other = link->b;
+                    other = link->j;
                 }
-                DentPoint* other_point = (DentPoint*)car->layout + other;
+                LayoutBone* other_point = &car->layout->bones[other];
                 ValVec3* other_goal = car->goal + other;
                 ValVec3 op;
-                f32 positionY = other_point->pos.y + other_goal->y;
+                f32 positionY = other_point->center.y + other_goal->y;
                 f32 goalX = other_goal->x;
-                f32 otherX = other_point->pos.x;
+                f32 otherX = other_point->center.x;
                 f32 positionX = otherX + goalX;
                 op.x = positionX;
                 op.y = positionY;
-                op.z = other_point->pos.z + other_goal->z;
+                op.z = other_point->center.z + other_goal->z;
                 ValVec3 dir;
                 dir.x = op.x - at.x;
                 dir.y = op.y - at.y;
@@ -476,11 +457,11 @@ void DentBodyPoint(CarBody* car, int i, const ValVec3* push, int from, int depth
                     f.x = push->x + dir.x * t;
                     f.y = push->y + dir.y * t;
                     f.z = push->z + dir.z * t;
-                    f32 c = link->across;
+                    f32 c = link->planar;
                     f.x *= c;
                     f.y *= c;
                     f.z *= c;
-                    f32 s = link->along * PSVECDotProduct(push, &dir);
+                    f32 s = link->linear * PSVECDotProduct(push, &dir);
                     f.x += dir.x * s;
                     f.y += dir.y * s;
                     f.z += dir.z * s;
@@ -488,12 +469,12 @@ void DentBodyPoint(CarBody* car, int i, const ValVec3* push, int from, int depth
                     up.x = 0.0f;
                     up.y = 1.0f;
                     up.z = 0.0f;
-                    f32 m = mag * link->lift;
+                    f32 m = mag * link->pop;
                     f.x += up.x * m;
                     f.y += up.y * m;
                     f.z += up.z * m;
                 } else {
-                    f32 a = link->along;
+                    f32 a = link->linear;
                     f.x = push->x * a;
                     f.y = push->y * a;
                     f.z = push->z * a;
@@ -541,17 +522,6 @@ struct AVec {
     f32 v[3];
 };
 
-// A body point viewed from its spring-goal index on (the point array starts 4 bytes into the model).
-struct DentNode {
-    s32 goal;    // offset 0x0
-    ValVec3 lo;  // offset 0x4
-    ValVec3 hi;  // offset 0x10
-    ValVec3 pos; // offset 0x1C
-    f32 dmgDist;   // offset 0x28
-    f32 soft;    // offset 0x2C
-    u8 fixed;    // offset 0x30: never dented
-    u8 pad31[0x3];
-};
 
 // A breaking-glass event: where, how fast, which car.
 struct GlassMsg {
@@ -596,13 +566,13 @@ static inline void BreakAtBox(CarBody* car, DamagePart* part_desc) {
 }
 
 // Pushes one dent goal near c0 back along nd by up to `moved` (helper name unproven).
-static inline void PushGoal(u8* p, DentPoint* point, ValVec3& nd, ValVec3& c0, f32 moved) {
+static inline void PushGoal(CarBody* car, LayoutBone* point, ValVec3& nd, ValVec3& c0, f32 moved) {
     ValVec3 r;
     ValVec3 w;
-    ValVec3* g = (ValVec3*)(p + 0x5FC) + point->goal;
-    w.x = point->pos.x + g->x;
-    w.y = point->pos.y + g->y;
-    w.z = point->pos.z + g->z;
+    ValVec3* g = car->goal + point->id;
+    w.x = point->center.x + g->x;
+    w.y = point->center.y + g->y;
+    w.z = point->center.z + g->z;
     r.x = w.x - c0.x;
     r.y = w.y - c0.y;
     r.z = w.z - c0.z;
@@ -621,9 +591,9 @@ static inline void PushGoal(u8* p, DentPoint* point, ValVec3& nd, ValVec3& c0, f
         g->x += nd.x * m;
         g->y += nd.y * m;
         g->z += nd.z * m;
-        g->x = Clamp(g->x, point->lo.x, point->hi.x);
-        g->y = Clamp(g->y, point->lo.y, point->hi.y);
-        g->z = Clamp(g->z, point->lo.z, point->hi.z);
+        g->x = Clamp(g->x, point->min.x, point->max.x);
+        g->y = Clamp(g->y, point->min.y, point->max.y);
+        g->z = Clamp(g->z, point->min.z, point->max.z);
     }
 }
 
@@ -727,12 +697,12 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
     bp.x = 0.0f;
     bp.y = 0.0f;
     bp.z = 0.0f;
-    DentNode* best = 0;
+    LayoutBone* best = 0;
     f32 bestD = 100000.0f;
     for (int i = 1; i < car->nPoints; i++) {
-        DentNode* d = (DentNode*)(((u8*&)car->layout) + 4) + i;
-        if (!d->fixed) {
-            AddScaledVec3(&cand, d->pos, car->goal[i], 1.8f);
+        LayoutBone* d = &car->layout->bones[i];
+        if (!d->welded) {
+            AddScaledVec3(&cand, d->center, car->goal[i], 1.8f);
             f32 dd = PSVECSquareDistance(&cand, (const Vec*)da.v);
             if (dd < 2.25f && dd < bestD) {
                 best = d;
@@ -744,21 +714,21 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         }
     }
     if (best) {
-        g0 = *(AVec*)(car->goal + best->goal);
-        DentBodyPoint(car, best->goal, (ValVec3*)&di, -1, 0);
+        g0 = *(AVec*)(car->goal + best->id);
+        DentBodyPoint(car, best->id, (ValVec3*)&di, -1, 0);
         ScaleTo(&nd.x, di.v, -1.0f);
         PSVECNormalize(&nd, &nd);
-        ValVec3* gb = car->goal + best->goal;
+        ValVec3* gb = car->goal + best->id;
         dg.x = g0.v[0] - gb->x;
         dg.y = g0.v[1] - gb->y;
         dg.z = g0.v[2] - gb->z;
         f32 moved = AbsFloat(PSVECDotProduct(&nd, &dg));
-        gb = car->goal + best->goal;
-        c0.x = best->pos.x + gb->x;
-        c0.y = best->pos.y + gb->y;
-        c0.z = best->pos.z + gb->z;
+        gb = car->goal + best->id;
+        c0.x = best->center.x + gb->x;
+        c0.y = best->center.y + gb->y;
+        c0.z = best->center.z + gb->z;
         for (int i = 1; i < car->nPoints; i++) {
-            PushGoal(p, &((DentPoint*)car->layout)[i], nd, c0, moved);
+            PushGoal(car, &car->layout->bones[i], nd, c0, moved);
         }
         joint_state = car->joints;
         t = gDamageParts;
@@ -819,8 +789,8 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
                         car->damage_model_flags |= 1 << point_helper->point;
                     }
                     if (idx >= 2 && idx <= 7) {
-                        DentPoint* q = (DentPoint*)((u8*&)car->layout) + p[0x1E2C + idx];
-                        TransformPointByMtx(&msg.pos, q->pos, &car->mtx);
+                        LayoutBone* q = &car->layout->bones[p[0x1E2C + idx]];
+                        TransformPointByMtx(&msg.pos, q->center, &car->mtx);
                         car->VelAt(&msg.vel, &msg.pos);
                         msg.car = *(s16*)&car->hint;
                         AppendPhysMsg(7, &msg, sizeof(GlassMsg));
