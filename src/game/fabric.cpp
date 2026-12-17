@@ -393,7 +393,7 @@ Anchor::Anchor(void) {}
 
 
 // PROVISIONAL: real word inputs use start/end order; original API and scopes unproven.
-static inline u32 LerpColor(u32 a,u32 b,f32 t) {
+static inline u32 LerpColor(u32 a, u32 b, f32 t) {
     u32 c;
     u8* pa = (u8*)&a;
     u8* pb = (u8*)&b;
@@ -406,17 +406,16 @@ static inline u32 LerpColor(u32 a,u32 b,f32 t) {
 }
 
 
-
 static inline void LerpVert(DrawVert* out, FabricCorner a, FabricCorner b, f32 t) {
     out->u = Lerp(a.u, b.u, t);
     out->v = Lerp(a.v, b.v, t);
-    out->color = LerpColor(a.color,b.color,t);
+    out->color = LerpColor(a.color, b.color, t);
 }
 
 static inline void LerpVert2(DrawVert* out, const DrawVert& a, const DrawVert& b, f32 t) {
     out->u = Lerp(a.u, b.u, t);
     out->v = Lerp(a.v, b.v, t);
-    out->color = LerpColor(a.color,b.color,t);
+    out->color = LerpColor(a.color, b.color, t);
 }
 
 // PROVISIONAL: direct position values and row-position construction order; original ownership unproven.
@@ -432,8 +431,10 @@ extern "C" void AllocFabricVerts(Fabric* f, const Quad* quad) {
     for (r = 0; r < f->rows; r++) {
         f32 t = (f32)r / (f32)(f->rows - 1);
         int c;
-        const ValV3 lp(Lerp(quad->c[0].pos.x,quad->c[2].pos.x,t), Lerp(quad->c[0].pos.y,quad->c[2].pos.y,t), Lerp(quad->c[0].pos.z,quad->c[2].pos.z,t));
-        const ValV3 rp(Lerp(quad->c[1].pos.x,quad->c[3].pos.x,t), Lerp(quad->c[1].pos.y,quad->c[3].pos.y,t), Lerp(quad->c[1].pos.z,quad->c[3].pos.z,t));
+        const ValV3 lp(Lerp(quad->c[0].pos.x, quad->c[2].pos.x, t), Lerp(quad->c[0].pos.y, quad->c[2].pos.y, t),
+                       Lerp(quad->c[0].pos.z, quad->c[2].pos.z, t));
+        const ValV3 rp(Lerp(quad->c[1].pos.x, quad->c[3].pos.x, t), Lerp(quad->c[1].pos.y, quad->c[3].pos.y, t),
+                       Lerp(quad->c[1].pos.z, quad->c[3].pos.z, t));
         DrawVert left_draw;
         DrawVert right_draw;
         LerpVert(&left_draw, quad->c[0], quad->c[2], t);
@@ -441,7 +442,7 @@ extern "C" void AllocFabricVerts(Fabric* f, const Quad* quad) {
         for (c = 0; c < f->cols; c++) {
             f32 s = (f32)c / (f32)(f->cols - 1);
             int i = r * f->cols + c;
-            ValV3 p(Lerp(lp.x,rp.x,s), Lerp(lp.y,rp.y,s), Lerp(lp.z,rp.z,s));
+            ValV3 p(Lerp(lp.x, rp.x, s), Lerp(lp.y, rp.y, s), Lerp(lp.z, rp.z, s));
             RVec3* prev_vertex = &f->prev[i];
             prev_vertex->Set(p);
             f->cur[i] = *prev_vertex;
@@ -911,6 +912,8 @@ void FabricTMH::Swap(TObj* track_obj) {
 
 void FabricTMH::Init(TObj* o) {}
 
-void FabricTMH::Add(void* scene, const TObj* track_obj, s32 id) { AddFabricMesh(const_cast<TObj*>(track_obj), track_obj->Data(), scene, id); }
+void FabricTMH::Add(void* scene, const TObj* track_obj, s32 id) {
+    AddFabricMesh(const_cast<TObj*>(track_obj), track_obj->Data(), scene, id);
+}
 
 extern "C" TrackMod* CreateFabricTMH(void) { return new ("FabricTMH") FabricTMH; }

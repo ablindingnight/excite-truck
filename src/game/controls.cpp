@@ -25,9 +25,18 @@
 #include "game/rjoy.h"
 
 extern "C" {
-struct ControlActionInfoFields { const char* displayName; const char* key; };
-struct ControlActionDescriptorFields { const char* key; const char* defaultValue; };
-struct ControlKeyDefaultFields { const char* key; const char* value; };
+struct ControlActionInfoFields {
+    const char* displayName;
+    const char* key;
+};
+struct ControlActionDescriptorFields {
+    const char* key;
+    const char* defaultValue;
+};
+struct ControlKeyDefaultFields {
+    const char* key;
+    const char* value;
+};
 
 const char* gNothingText = "(nothing)";
 
@@ -145,7 +154,7 @@ public:
     int selected;
     char label[20];
 };
-typedef char CheckChoiceSize[sizeof(ControlsChoiceFields)==0x28?1:-1];
+typedef char CheckChoiceSize[sizeof(ControlsChoiceFields) == 0x28 ? 1 : -1];
 void StepControlsChoice(ControlsChoiceFields* self, int direction);
 void GetControlChoiceBinding(ControlsChoiceFields* self, Binding* out);
 }
@@ -316,7 +325,9 @@ extern "C" void ResetAllControls(void) {
 }
 
 // Explicit retention scaffolding; no historical body identity asserted.
-void MenuDoAdvanceCareerControls(void) { DebugPrint("MenuDoAdvanceCareerControls: Shouldn't this function do something?"); }
+void MenuDoAdvanceCareerControls(void) {
+    DebugPrint("MenuDoAdvanceCareerControls: Shouldn't this function do something?");
+}
 
 extern "C" void SetOrSyncOptionBool(ControlValueTableHandle object, const char* key, bool value, int write) {
     bool byteDefault = value;
@@ -329,18 +340,19 @@ const ControlKeyDefaultFields* value;
 Binding input;
 const ControlActionInfoFields* info;
 ControlValueTableHandle table;
-input.pad=controller;
-input.latched=0;
-table=controller+8;
-info=all_controls;
-    for (int i = 0; i < 29; i++, info++) {
-        const ControlActionDescriptorFields* defaults = FindDefaultControl(info->key);
-        if (defaults) {
-            input.type = 0;
-            if (!reset) SaveInputBinding(&input, info->key, table);
-            if (input.type == 0) SetOptionString(table, info->key, defaults->defaultValue);
-        } else SetOptionString(table, info->key, "");
-    }
+input.pad = controller;
+input.latched = 0;
+table = controller + 8;
+info = all_controls;
+for (int i = 0; i < 29; i++, info++) {
+    const ControlActionDescriptorFields* defaults = FindDefaultControl(info->key);
+    if (defaults) {
+        input.type = 0;
+        if (!reset) SaveInputBinding(&input, info->key, table);
+        if (input.type == 0) SetOptionString(table, info->key, defaults->defaultValue);
+    } else
+        SetOptionString(table, info->key, "");
+}
     value = gDefaultControlOptions;
     for (int i = 0; i < 8; i++, value++) SetOptionString(table, value->key, value->value);
     SetOrSyncOptionBool(table, "force_feedback", 1, write);
@@ -382,7 +394,10 @@ extern "C" void ResetControlsToDefault(void) {
 }
 
 extern "C" int ShowControlPopup(int) {
-    if (gSelectedControl >= 17) { ResetControlsToDefault(); return 0; }
+    if (gSelectedControl >= 17) {
+        ResetControlsToDefault();
+        return 0;
+    }
     Binding initial;
     initial.pad = gControlsController;
     initial.latched = 0;
@@ -411,7 +426,10 @@ extern "C" int ShowControlPopup(int) {
     return 0;
 }
 
-extern "C" int HandleResetControls(int) { ResetControlsToDefault(); return 0; }
+extern "C" int HandleResetControls(int) {
+    ResetControlsToDefault();
+    return 0;
+}
 
 extern "C" int SelectPrevControl(int) {
     UnhighlightControlsRow(gControlsTable, gSelectedControl);
@@ -473,7 +491,10 @@ extern "C" void FillControlsTable(ControlsTable* self) {
             int n = 20;
             char* dst = text;
             while ((*dst++ = *src++) != 0) {
-                if (--n <= 0) { dst[-1] = 0; break; }
+                if (--n <= 0) {
+                    dst[-1] = 0;
+                    break;
+                }
             }
         } else GetBindingText(text, 20, &input);
         self->Set(row, 1, text, 0);
@@ -488,7 +509,10 @@ extern "C" void UpdateControlChoiceLabel(void* pointer) {
             int n = 20;
             char* dst = self->label;
         while ((*dst++ = *src++) != 0) {
-            if (--n <= 0) { dst[-1] = 0; break; }
+            if (--n <= 0) {
+                dst[-1] = 0;
+                break;
+            }
         }
     } else {
         Binding input;
@@ -499,10 +523,16 @@ extern "C" void UpdateControlChoiceLabel(void* pointer) {
     }
 }
 
-extern "C" void StepControlsChoice(ControlsChoiceFields* self, int direction){int count=GetControlCount(self)+1;int next=count+direction;++self->selected;self->selected=(self->selected+next)%count-1;UpdateControlChoiceLabel(self);}
+extern "C" void StepControlsChoice(ControlsChoiceFields* self, int direction) {
+    int count = GetControlCount(self) + 1;
+    int next = count + direction;
+    ++self->selected;
+    self->selected = (self->selected + next) % count - 1;
+    UpdateControlChoiceLabel(self);
+}
 
 ControlsChoiceFields::ControlsChoiceFields(const Binding* value) {
-    ControlsChoiceFields* self=this;
+    ControlsChoiceFields* self = this;
     self->selected = -1;
     int i = GetControlCount(self);
     while (i-- > 0) {
@@ -516,7 +546,10 @@ ControlsChoiceFields::ControlsChoiceFields(const Binding* value) {
 }
 
 extern "C" void GetControlChoiceBinding(ControlsChoiceFields* self, Binding* out) {
-    if (self->selected == -1) { out->type = 0; return; }
+    if (self->selected == -1) {
+        out->type = 0;
+        return;
+    }
     BindInputByIndex(out, self->selected);
 }
 

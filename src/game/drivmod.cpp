@@ -190,7 +190,9 @@ DriverModel* CreateFullBodyDriverModel(const char* name, int skel, int inst) {
         {4, 5, 0.0f, 0.0f}, {1, 6, -0.5f, 0.1f}, {4, 6, -0.5f, 0.1f},
     };
     PPinDesc pins[5] = {
-        {0, &driver_model->rest, 0}, {2, &driver_model->wheelMtx, &left_hand}, {3, &driver_model->rest, 0}, {5, &driver_model->wheelMtx, &right_hand}, {6, &driver_model->body, 0},
+        {0, &driver_model->rest, 0}, {2, &driver_model->wheelMtx, &left_hand},
+        {3, &driver_model->rest, 0}, {5, &driver_model->wheelMtx, &right_hand},
+        {6, &driver_model->body, 0},
     };
     PSysObj* sys = CreatePSysObj(7, 6, 5);
     InitPSys(sys, 7, verts, 6, edges, 5, pins);
@@ -263,7 +265,8 @@ DriverModel* CreateDriverModel(const char* name, int skel, int inst) {
         {4, 5, 0.0f, 0.0f}, {1, 6, -0.5f, 0.1f}, {4, 6, -0.5f, 0.1f},
     };
     PPinDesc pins[5] = {
-        {0, &driver_model->rest, 0}, {2, &driver_model->wheelMtx, 0}, {3, &driver_model->rest, 0}, {5, &driver_model->wheelMtx, 0}, {6, &driver_model->body, 0},
+        {0, &driver_model->rest, 0},     {2, &driver_model->wheelMtx, 0}, {3, &driver_model->rest, 0},
+        {5, &driver_model->wheelMtx, 0}, {6, &driver_model->body, 0},
     };
     PSysObj* sys = CreatePSysObj(7, 6, 5);
     InitPSys(sys, 7, verts, 6, edges, 5, pins);
@@ -307,7 +310,8 @@ extern "C" {
 
 // Poses the rider's bones on the skeleton points: each bone sits on its point (in the model's frame f)
 // and, when it has a child, is turned from its bind direction to aim at the child.
-void ComputeRiderBonePoses(ValMatrix* out, const RVec3* pts, const BoneLink* links, int n, const Bone* bind, const ValMatrix* f) {
+void ComputeRiderBonePoses(ValMatrix* out, const RVec3* pts, const BoneLink* links, int n, const Bone* bind,
+                           const ValMatrix* f) {
     for (int i = 0; i < n; i++) {
         const BoneLink* link = &links[i];
         ValMatrix* bone_pose = &out[link->index];
@@ -443,7 +447,8 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     Mat3Mul(&d->rest.rot, &rot, &d->body.rot);
     d->rest.pos = d->body.pos;
     ComputeJointWorldMatrix(&d->wheelMtx, d->wheel, &m);
-    StepPSysAndGetPoints(d->sys, pts, &cnt, RVec3(0.0f, -1000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
+    StepPSysAndGetPoints(d->sys, pts, &cnt, RVec3(0.0f, -1000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f),
+                         RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
     n = 32;
     CopyBoneSet(d->skel, bones, &n);
     // The game builds this pose and never reads it (its user was stripped). The loop reads rot.

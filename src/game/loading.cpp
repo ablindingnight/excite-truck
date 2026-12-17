@@ -89,17 +89,17 @@ f32 CalculateTimeLimit(s32 event, s32 difficulty);
 #define MAX_TIP_CAMS 8
 #define NO_TEXTURE -2
 
-#define COPY_STRING(dst_, src_, size_)                  \
-    {                                                   \
-        const char* src = (src_);                       \
-        int n = (size_);                                \
-        char* dst = (dst_);                             \
-        while ((*dst++ = *src++) != '\0') {             \
-            if (--n <= 0) {                             \
-                dst[-1] = '\0';                         \
-                break;                                  \
-            }                                           \
-        }                                               \
+#define COPY_STRING(dst_, src_, size_)                                                                                 \
+    {                                                                                                                  \
+        const char* src = (src_);                                                                                      \
+        int n = (size_);                                                                                               \
+        char* dst = (dst_);                                                                                            \
+        while ((*dst++ = *src++) != '\0') {                                                                            \
+            if (--n <= 0) {                                                                                            \
+                dst[-1] = '\0';                                                                                        \
+                break;                                                                                                 \
+            }                                                                                                          \
+        }                                                                                                              \
     }
 
 
@@ -414,7 +414,8 @@ void DrawLoadingScreen(int alpha, f32 t) {
         f32 eased = Ease(t);
         f32 panelLeft = 160.0f;
         f32 panel_x = gScreenWidth * (eased * 4.0f) - panelLeft;
-        DrawNineSliceBox((((alpha * 192) / 255) << 24) | 0xFFFFFF, panel_x, 40.0f, 320.0f, panelLeft, gLoadingTipsBoxArt);
+        DrawNineSliceBox((((alpha * 192) / 255) << 24) | 0xFFFFFF, panel_x, 40.0f, 320.0f, panelLeft,
+                         gLoadingTipsBoxArt);
 
         int rows[3] = {10, 8, 9};
         int* row = rows;
@@ -497,7 +498,8 @@ void DrawLoadingScreen(int alpha, f32 t) {
             if (kind != 8) {
                 DrawColoredText(value, gLoadingFont, 320.0f + panel_x - 20.0f, y, color, 0x12, 0.6673333f, 0.0f, 1.0f);
             } else {
-                DrawColoredText(value, gLoadingDigitFont, 5.0f + (320.0f + panel_x - 20.0f), 1.0f + y, color, 0x12, 0.9009f, 0.0f, 1.0f);
+                DrawColoredText(value, gLoadingDigitFont, 5.0f + (320.0f + panel_x - 20.0f), 1.0f + y, color, 0x12,
+                                0.9009f, 0.0f, 1.0f);
             }
         }
     }

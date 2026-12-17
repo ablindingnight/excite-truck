@@ -580,7 +580,8 @@ void OnGxPreRetrace(u32 count) {
             }
         }
     }
-    DCFlushRange(gExternalFrameBuffer.cur, (u32)(gExternalFrameBuffer.bpp * (gExternalFrameBuffer.w * gExternalFrameBuffer.h)));
+    DCFlushRange(gExternalFrameBuffer.cur,
+                 (u32)(gExternalFrameBuffer.bpp * (gExternalFrameBuffer.w * gExternalFrameBuffer.h)));
 }
 
 u8 gGxRegisterReset = 1;
@@ -1140,7 +1141,8 @@ void TakeGxScreenshot(void) {
         gScreenshotStartTime = GetMilliseconds();
         DebugPrint("gx: starting screenshot %s", gScreenshotName);
         if (!gScreenshotRaw) {
-            WriteTgaHeader(gScreenshotFile, gExternalFrameBuffer.w * gScreenshotTilesX, gExternalFrameBuffer.h * gScreenshotTilesY);
+            WriteTgaHeader(gScreenshotFile, gExternalFrameBuffer.w * gScreenshotTilesX,
+                           gExternalFrameBuffer.h * gScreenshotTilesY);
         }
     }
     s32 tile = gScreenshotTile;
@@ -1148,8 +1150,8 @@ void TakeGxScreenshot(void) {
         int tx = tile % gScreenshotTilesX;
         int ty = tile / gScreenshotTilesX;
         DebugPrint(" tile %d / %d", tile + 1, gScreenshotTilesX * gScreenshotTilesY);
-        WriteScreenshotTile(gScreenshotFile, gExternalFrameBuffer.w * tx, gExternalFrameBuffer.h * ty, gExternalFrameBuffer.w * gScreenshotTilesX,
-                    gExternalFrameBuffer.h * gScreenshotTilesY);
+        WriteScreenshotTile(gScreenshotFile, gExternalFrameBuffer.w * tx, gExternalFrameBuffer.h * ty,
+                            gExternalFrameBuffer.w * gScreenshotTilesX, gExternalFrameBuffer.h * gScreenshotTilesY);
         gScreenshotTile++;
     }
     if (gScreenshotTile >= gScreenshotTilesX * gScreenshotTilesY) {
@@ -1244,7 +1246,8 @@ static inline void ApplyBlend(void) {
     } else {
         int hi = gGxBlendMode >> 8;
         int lo = gGxBlendMode & 0xFF;
-        GXSetBlendMode(GX_BM_BLEND, (GXBlendFactor)(ConvertBlendMode(hi)), (GXBlendFactor)(ConvertBlendMode(lo)), GX_LO_NOOP);
+        GXSetBlendMode(GX_BM_BLEND, (GXBlendFactor)(ConvertBlendMode(hi)), (GXBlendFactor)(ConvertBlendMode(lo)),
+                       GX_LO_NOOP);
     }
 }
 
@@ -1317,7 +1320,8 @@ void UpdateRenderState(void) {
     }
     if (gGxFog.dirty) {
         gGxFog.dirty = 0;
-        GXSetFog(gGxFog.range ? GX_FOG_PERSP_LIN : GX_FOG_NONE, gGxFog.color, gGxFog.start, gGxFog.end, gGxFog.nearZ, gGxFog.farZ);
+        GXSetFog(gGxFog.range ? GX_FOG_PERSP_LIN : GX_FOG_NONE, gGxFog.color, gGxFog.start, gGxFog.end, gGxFog.nearZ,
+                 gGxFog.farZ);
     }
     if (gGxLight.dirty) {
         gGxLight.dirty = 0;
@@ -1381,7 +1385,8 @@ void UpdateViewportSettings(void) {
     }
     gGxViewSetup.vpDirty = 0;
     if (gRenderMode->field_rendering) {
-        GXSetViewportJitter(gGxViewSetup.vx, gGxViewSetup.vy, gGxViewSetup.vw, gGxViewSetup.vh, 0.0f, 1.0f, VIGetNextField());
+        GXSetViewportJitter(gGxViewSetup.vx, gGxViewSetup.vy, gGxViewSetup.vw, gGxViewSetup.vh, 0.0f, 1.0f,
+                            VIGetNextField());
     } else {
         GXSetViewport(gGxViewSetup.vx, gGxViewSetup.vy, gGxViewSetup.vw, gGxViewSetup.vh, 0.0f, 1.0f);
     }
@@ -1427,7 +1432,8 @@ void SetupGxLights(void) {
         }
         gGxLightCount = gGxPointLightCount;
     } else {
-        SetupLightWithDirection(gGxLightObjs, &d, &gGxLight.state.dir, ScaleColor(gGxLight.state.color, gGxLight.state.scale), 64.0f);
+        SetupLightWithDirection(gGxLightObjs, &d, &gGxLight.state.dir,
+                                ScaleColor(gGxLight.state.color, gGxLight.state.scale), 64.0f);
         gGxLightCount++;
     }
     u32 mask = 0;
@@ -1601,7 +1607,8 @@ void SetupTextureEffectStages(void) {
     int stage = 0;
     int alphaOnly = (gGxRenderFlags >> 6) & 1;
     int coord = 0;
-    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, (u32)(gGxTexState.texMtx ? 0x1E : 0x3C), GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, (u32)(gGxTexState.texMtx ? 0x1E : 0x3C), GX_FALSE,
+                      GX_PTIDENTITY);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     if (alphaOnly) {
         GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
@@ -1656,7 +1663,8 @@ void SetupTextureEffectStages(void) {
     if (gGxTexState.ind) {
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
         GXSetNumIndStages(1);
-        GXSetTevIndirect(GX_TEVSTAGE0, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_ST, GX_ITM_0, GX_ITW_OFF, GX_ITW_OFF, GX_FALSE, GX_FALSE, GX_ITBA_OFF);
+        GXSetTevIndirect(GX_TEVSTAGE0, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_ST, GX_ITM_0, GX_ITW_OFF, GX_ITW_OFF, GX_FALSE,
+                         GX_FALSE, GX_ITBA_OFF);
         GXSetIndTexOrder(GX_INDTEXSTAGE0, GX_TEXCOORD1, GX_TEXMAP2);
         GXSetNumTexGens(2);
         GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX1, GX_FALSE, GX_PTIDENTITY);
@@ -1769,7 +1777,8 @@ u16* GetFramebuffer(s32* w, s32* h) {
 
 void UpdateFrameBuffer(void) {
     gExternalFrameBuffer.hold = 0;
-    DCFlushRange(gExternalFrameBuffer.cur, (u32)(gExternalFrameBuffer.bpp * (gExternalFrameBuffer.w * gExternalFrameBuffer.h)));
+    DCFlushRange(gExternalFrameBuffer.cur,
+                 (u32)(gExternalFrameBuffer.bpp * (gExternalFrameBuffer.w * gExternalFrameBuffer.h)));
     VISetNextFrameBuffer(gExternalFrameBuffer.cur);
     VIFlush();
     VIWaitForRetrace();

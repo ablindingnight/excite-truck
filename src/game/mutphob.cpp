@@ -59,7 +59,8 @@ MutPhob* gMutPhobs[64];
 extern "C" {
 
 MutPhob* GetFreeOrOldestMutPhob(void);
-void PlaceChunkWithSettings(MutPhob* chunk, int model, int mask, const ValMatrix* xf, const RVec3* offset, const PhobConfig* config, StaticCollObject* src);
+void PlaceChunkWithSettings(MutPhob* chunk, int model, int mask, const ValMatrix* xf, const RVec3* offset,
+                            const PhobConfig* config, StaticCollObject* src);
 void ParkMutPhob(MutPhob* chunk);
 void InitializePhobShape(MutPhob* chunk, const PhobConfig* config);
 void SwingMutPhobUpright(MutPhob* chunk, f32 now);
@@ -69,7 +70,8 @@ void ClearMutPhobs(void) { gMutPhobCount = 0; }
 
 void MutPhobEnd(void) {}
 
-MutPhob* SpawnMutPhob(int model, int mask, const ValMatrix* xf, const RVec3* offset, const PhobConfig* config, StaticCollObject* src) {
+MutPhob* SpawnMutPhob(int model, int mask, const ValMatrix* xf, const RVec3* offset, const PhobConfig* config,
+                      StaticCollObject* src) {
     MutPhob* chunk = GetFreeOrOldestMutPhob();
     PlaceChunkWithSettings(chunk, model, mask, xf, offset, config, src);
     return chunk;
@@ -270,7 +272,8 @@ void MutPhob::OnHit(const RVec3* f, const RVec3* at, int hit_kind, void* c) {
 extern "C" {
 
 // Places chunk 'p' at 'xf' with the settings in 'c'.
-void PlaceChunkWithSettings(MutPhob* chunk, int model, int mask, const ValMatrix* xf, const RVec3* offset, const PhobConfig* config, StaticCollObject* src) {
+void PlaceChunkWithSettings(MutPhob* chunk, int model, int mask, const ValMatrix* xf, const RVec3* offset,
+                            const PhobConfig* config, StaticCollObject* src) {
     chunk->model = model;
     chunk->mask = mask;
     chunk->home = *xf;
@@ -321,7 +324,8 @@ void InitializePhobShape(MutPhob* chunk, const PhobConfig* config) {
     case MP_TUBE:
         chunk->shapeType = 'TUBE';
         chunk->shapeRadius = sqrt(config->a * config->a + (0.5f * config->b) * (0.5f * config->b));
-        new (chunk->shape) TubeShape(chunk, &chunk->mtx, config->spring, config->friction, config->a, 0.5f * config->b - config->a);
+        new (chunk->shape)
+            TubeShape(chunk, &chunk->mtx, config->spring, config->friction, config->a, 0.5f * config->b - config->a);
         break;
     case MP_HINGED:
         chunk->shapeType = 'TUBE';
@@ -349,7 +353,8 @@ void InitializePhobShape(MutPhob* chunk, const PhobConfig* config) {
 void SwingMutPhobUpright(MutPhob* chunk, f32 now) {
     f32 d = PSVECDotProduct(&chunk->mtx.rot.z, &chunk->home.rot.z);
     if (now < chunk->time + chunk->maxLife || d < 0.99f ||
-        (chunk->car && PSVECSquareDistance(&chunk->car->mtx.pos, &chunk->home.pos) < (1.0f + chunk->shapeRadius) * (1.0f + chunk->shapeRadius))) {
+        (chunk->car && PSVECSquareDistance(&chunk->car->mtx.pos, &chunk->home.pos) <
+                           (1.0f + chunk->shapeRadius) * (1.0f + chunk->shapeRadius))) {
         RVec3 axis;
         PSVECCrossProduct(&chunk->mtx.rot.z, &chunk->home.rot.z, &axis);
         chunk->vel.Set(0.0f, 0.0f, 0.0f);

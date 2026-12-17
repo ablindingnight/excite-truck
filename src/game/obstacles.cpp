@@ -278,13 +278,15 @@ void Obstacle::Init(BodyDesc* d) {
         break;
     }
     case 7:
-        shape = new ("obstacle-post:tube") TubeShape(this, ObFrameOf(this), 437992.1f, 0.8f, q->shape.f[0], q->shape.f[1]);
+        shape =
+            new ("obstacle-post:tube") TubeShape(this, ObFrameOf(this), 437992.1f, 0.8f, q->shape.f[0], q->shape.f[1]);
         this->hold_rest_pose = 1;
         corners = 0;
         break;
     case 12: {
-        shape = new ("obstacle-wall:box") OrientedBoxShape(&mtx, RVec3(0.0f, 0.5f * q->shape.f[1], 0.0f), this, 50000.0f, 0.2f,
-                                                          q->shape.f[0], 0.5f * q->shape.f[1], q->shape.f[0]);
+        shape =
+            new ("obstacle-wall:box") OrientedBoxShape(&mtx, RVec3(0.0f, 0.5f * q->shape.f[1], 0.0f), this, 50000.0f,
+                                                       0.2f, q->shape.f[0], 0.5f * q->shape.f[1], q->shape.f[0]);
         kind = 110;
         corners = 0;
         break;
@@ -356,7 +358,8 @@ void Obstacle::Init(BodyDesc* d) {
     }
     case 5:
         CreateBoxCollisionCorners(this, q->shape.f[0], q->shape.f[1] / 2.0f, q->shape.f[0], spring);
-        shape = new ("barrel:flat-volume") FlatSphereShape(this, ObFrameOf(this), k, skin, q->shape.f[0], q->shape.f[1] / 2.0f, origin);
+        shape = new ("barrel:flat-volume")
+            FlatSphereShape(this, ObFrameOf(this), k, skin, q->shape.f[0], q->shape.f[1] / 2.0f, origin);
         corners = 0;
         break;
     case 3: {
@@ -416,8 +419,8 @@ void Obstacle::Init(BodyDesc* d) {
         RVec3 c(origin.x, 0.305f + q->shape.f[2], q->shape.f[5] - 0.305f);
         CollShape* ball = new ("barrier-sphere") SphereShape(this, ObFrameOf(this), k, skin, 0.305f, c);
         AddShape(ball);
-        shape = new ("barrier-wall") OrientedBoxShape(&mtx, RVec3(hx - q->shape.f[0], hy - q->shape.f[2], q->shape.f[5] - 0.305f),
-                                                                        this, k, skin, hx, hy, 0.61f);
+        shape = new ("barrier-wall") OrientedBoxShape(
+            &mtx, RVec3(hx - q->shape.f[0], hy - q->shape.f[2], q->shape.f[5] - 0.305f), this, k, skin, hx, hy, 0.61f);
         AddBodyCorner(this, RVec3(q->shape.f[0], q->shape.f[2] - 0.0254f, q->shape.f[4]), spring);
         AddBodyCorner(this, RVec3(q->shape.f[1], q->shape.f[2] - 0.0254f, q->shape.f[4]), spring);
         AddBodyCorner(this, RVec3(q->shape.f[0], q->shape.f[2] - 0.0254f, q->shape.f[5]), spring);
@@ -429,7 +432,8 @@ void Obstacle::Init(BodyDesc* d) {
     }
     case 13:
     case 18:
-        shape = new ("obs-tubevolume") TubeShape(this, ObFrameOf(this), 0.9f * k, skin, q->shape.f[0], q->shape.f[1] / 2.0f - q->shape.f[0]);
+        shape = new ("obs-tubevolume")
+            TubeShape(this, ObFrameOf(this), 0.9f * k, skin, q->shape.f[0], q->shape.f[1] / 2.0f - q->shape.f[0]);
         this->spin_friction_limit = 0.016683351f * q->shape.f[2] / q->shape.f[0];
         AddBodyCorner(this, RVec3(q->shape.f[0], q->shape.f[0], 0.0f), spring / 2.0f);
         corners = 1;
@@ -466,9 +470,11 @@ void Obstacle::Init(BodyDesc* d) {
         }
         ReleaseModelInfo(m);
         if (ObAbsDiff(q->shape.b, q->shape.a) <= __float_epsilon[0]) {
-            shape = new ("obstacle:cornerball") SphereShape(this, ObFrameOf(this), k, skin, q->shape.a, q->shape.centre);
+            shape =
+                new ("obstacle:cornerball") SphereShape(this, ObFrameOf(this), k, skin, q->shape.a, q->shape.centre);
         } else {
-            shape = new ("obstacle:cornerball") FlatSphereShape(this, ObFrameOf(this), k, skin, q->shape.a, q->shape.b, q->shape.centre);
+            shape = new ("obstacle:cornerball")
+                FlatSphereShape(this, ObFrameOf(this), k, skin, q->shape.a, q->shape.b, q->shape.centre);
         }
         break;
     }
@@ -926,7 +932,8 @@ void SampleFenceRopePoints(void) {
         RVec3 out[0x13C];
         Fence m;
         s32 n = 0x13C;
-        StepPSysAndGetPoints(gFenceRopeSystem, out, &n, RVec3(0.0f, -10000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
+        StepPSysAndGetPoints(gFenceRopeSystem, out, &n, RVec3(0.0f, -10000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f),
+                             RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
         for (int i = 0; i < gFencePoleCount; i++) {
             FencePole* next;
             FencePole* post;
@@ -1000,7 +1007,10 @@ void AttachHitch(Hitch* hitch, const RVec3* a, CollVolume* other, const RVec3* b
 
 
 // The joint threshold occupies the final eight bytes of the small-data pool.
-static const struct { f32 value; u32 reserved; } MinJointLength = { 0.001f, 0 };
+static const struct {
+    f32 value;
+    u32 reserved;
+} MinJointLength = {0.001f, 0};
 
 // Applies the joint's spring (beyond the rest length) and damping between the two attachment points.
 void ApplyJointSpringDamping(Hitch* hitch) {
@@ -1079,7 +1089,8 @@ void HitVisit::Visit(Obstacle* obstacle) {
     push.x = v.x * scale;
     push.y = v.y * scale;
     push.z = v.z * scale;
-    RVec3 adjusted(Lerp(at.x, obstacle->mtx.pos.x, 0.8f), Lerp(at.y, obstacle->mtx.pos.y, 0.8f), Lerp(at.z, obstacle->mtx.pos.z, 0.8f));
+    RVec3 adjusted(Lerp(at.x, obstacle->mtx.pos.x, 0.8f), Lerp(at.y, obstacle->mtx.pos.y, 0.8f),
+                   Lerp(at.z, obstacle->mtx.pos.z, 0.8f));
 
     obstacle->OnHit(&push, &adjusted, force, extra);
 }

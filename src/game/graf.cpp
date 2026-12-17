@@ -102,14 +102,30 @@ TrackMod* CreateSanityTMH(void);
 // By TObj::type. Only the first 24 are ever made (gModelHandlers); "Sanity" is in the table but out of reach.
 // "Animation" and "Unknown" share a factory whose handler draws nothing; a type out of range becomes "Unknown" (8).
 const GrafFactory gTrackModifierFactories[25] = {
-    {"Simple Model", CreateGenericTrackModifier},     {"Point-Facing", CreatePointFacingHandler}, {"Axis-Facing", CreateAxisFacingTrackModifier},
-    {"Sky", CreateSkyTrackModifier},              {"Multi-Facing", CreateMultiFacingTrackModifier}, {"Rotator", CreateRotatorTrackModifier},
-    {"Sun", CreateSunTMH},              {"Animation", CreatePinkTriangleManager},    {"Unknown", CreatePinkTriangleManager},
-    {"Ambient", CreateAmbientColorModifier},          {"Shadow", CreateShadowColorTrackModifier},       {"SunBright", CreateSunIntensityHandler},
-    {"FogColor", CreateFogColorHandler},         {"Optional Terrain", CreateOptTerrain}, {"Linear Path", CreateLinearPathTMH},
-    {"Linear Drone", CreateLinearDroneTMH},     {"Cross Fader", CreateXfaderTrackModifier},  {"Flare Source", CreateFlareSource},
-    {"Water", CreateWaterTrackModifier},            {"Hermite path", CreateHermitePathTMH}, {"Hermite drone", CreateHermiteDroneTMH},
-    {"Fabric", CreateFabricTMH},           {"Facing Test", CreateFacingTestTrackModifier},  {"Scrolling", CreateScrollingTrackModifier},
+    {"Simple Model", CreateGenericTrackModifier},
+    {"Point-Facing", CreatePointFacingHandler},
+    {"Axis-Facing", CreateAxisFacingTrackModifier},
+    {"Sky", CreateSkyTrackModifier},
+    {"Multi-Facing", CreateMultiFacingTrackModifier},
+    {"Rotator", CreateRotatorTrackModifier},
+    {"Sun", CreateSunTMH},
+    {"Animation", CreatePinkTriangleManager},
+    {"Unknown", CreatePinkTriangleManager},
+    {"Ambient", CreateAmbientColorModifier},
+    {"Shadow", CreateShadowColorTrackModifier},
+    {"SunBright", CreateSunIntensityHandler},
+    {"FogColor", CreateFogColorHandler},
+    {"Optional Terrain", CreateOptTerrain},
+    {"Linear Path", CreateLinearPathTMH},
+    {"Linear Drone", CreateLinearDroneTMH},
+    {"Cross Fader", CreateXfaderTrackModifier},
+    {"Flare Source", CreateFlareSource},
+    {"Water", CreateWaterTrackModifier},
+    {"Hermite path", CreateHermitePathTMH},
+    {"Hermite drone", CreateHermiteDroneTMH},
+    {"Fabric", CreateFabricTMH},
+    {"Facing Test", CreateFacingTestTrackModifier},
+    {"Scrolling", CreateScrollingTrackModifier},
     {"Sanity", CreateSanityTMH},
 };
 
@@ -442,7 +458,8 @@ void DrawTrackGraf(void) {
         CalculateBillboardFrame(&f);
         mrSetBillboardBoneVectors(&f);
         int alt = IsFixedNearFar();
-        CalcMList(alt ? gGrafResource->list1 : gGrafResource->list0, 0, 0, 0, gGrafBoxCullParams[0], gGrafBoxCullParams[1]);
+        CalcMList(alt ? gGrafResource->list1 : gGrafResource->list0, 0, 0, 0, gGrafBoxCullParams[0],
+                  gGrafBoxCullParams[1]);
         FlushRenderQueue(0);
         DrawModelPriority(1);
         if (!alt) {

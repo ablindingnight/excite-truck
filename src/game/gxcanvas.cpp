@@ -67,9 +67,13 @@ void InitializeCanvasBuffer(gxCanvas* c, int w, int h, s8 fmt);
 void ResetCanvasClip(gxCanvas* c);
 void DrawDebugTextCharacter(int x, int y, int ch, u32 color);
 
-u32 ConvertRgb5ToRgba8(u16 color) { return 0xFF000000 | ((color & 0x7C00) << 9) | ((color & 0x3E0) << 6) | ((color & 0x1F) << 3); }
+u32 ConvertRgb5ToRgba8(u16 color) {
+    return 0xFF000000 | ((color & 0x7C00) << 9) | ((color & 0x3E0) << 6) | ((color & 0x1F) << 3);
+}
 
-u32 ConvertRgb565ToArgb8888(u16 color) { return 0xFF000000 | ((color & 0xF800) << 8) | ((color & 0x7E0) << 5) | ((color & 0x1F) << 3); }
+u32 ConvertRgb565ToArgb8888(u16 color) {
+    return 0xFF000000 | ((color & 0xF800) << 8) | ((color & 0x7E0) << 5) | ((color & 0x1F) << 3);
+}
 
 void SetCanvasSize(gxCanvas* c, int w, int h) { InitializeCanvasBuffer(c, w, h, gCanvasDefaultFormat.fmt); }
 
@@ -246,7 +250,9 @@ void SetCanvasPixel16(int x, int y, u32 color) {
     }
 }
 
-static inline u32 gx565To8888(u32 color) { return 0xFF000000 | ((color & 0xF800) << 8) | ((color & 0x7E0) << 5) | ((color & 0x1F) << 3); }
+static inline u32 gx565To8888(u32 color) {
+    return 0xFF000000 | ((color & 0xF800) << 8) | ((color & 0x7E0) << 5) | ((color & 0x1F) << 3);
+}
 
 void SetPixelColor(int x, int y, u32 color) {
     if (IsPointInCanvas(gCurrentCanvas, x, y)) {
@@ -473,7 +479,8 @@ void BlitCanvasRegion(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* d
     } while (--h > 0);
 }
 
-void CopyCanvasRegionWithFormatConversion(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy) {
+void CopyCanvasRegionWithFormatConversion(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx,
+                                          int dy) {
     int w = x1 - x0;
     int h = y1 - y0;
     if (!ClipBlitToCanvas(dst, &dx, &dy, &x0, &y0, &w, &h)) {

@@ -47,17 +47,17 @@ struct PlayerUnk8 {
 
 extern "C" void SetDefaultPlayerLook(PlayerLook* p);
 
-#define COPY_STRING(dst_, src_, size_)                  \
-    {                                                   \
-        const char* src = (src_);                       \
-        int n = (size_);                                \
-        char* dst = (dst_);                             \
-        while ((*dst++ = *src++) != '\0') {             \
-            if (--n <= 0) {                             \
-                dst[-1] = '\0';                         \
-                break;                                  \
-            }                                           \
-        }                                               \
+#define COPY_STRING(dst_, src_, size_)                                                                                 \
+    {                                                                                                                  \
+        const char* src = (src_);                                                                                      \
+        int n = (size_);                                                                                               \
+        char* dst = (dst_);                                                                                            \
+        while ((*dst++ = *src++) != '\0') {                                                                            \
+            if (--n <= 0) {                                                                                            \
+                dst[-1] = '\0';                                                                                        \
+                break;                                                                                                 \
+            }                                                                                                          \
+        }                                                                                                              \
     }
 
 DriverInfo gPlayerDrivers[MAX_PLAYERS];
@@ -464,7 +464,8 @@ void LoadVehicle(ValueNode* node) {
     } else {
         vehicle->base = vehicle->id;
     }
-    COPY_STRING(vehicle->display_name, node->GetString("display_name", base_name != NULL ? base_name : vehicle->chassis),
+    COPY_STRING(vehicle->display_name,
+                node->GetString("display_name", base_name != NULL ? base_name : vehicle->chassis),
                 sizeof(vehicle->display_name));
     COPY_STRING(vehicle->texture, "invalid.tex", sizeof(vehicle->texture));
     {
