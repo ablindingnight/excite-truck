@@ -584,7 +584,7 @@ void SkyTMH::Draw(TObj* list) {
             half = 0.5f * (1.25f * GetViewFov(-1));
             c = cone;
             for (i = 0; i < 32; i++, cone += 4, c += 4) {
-                d = PSVECDotProduct(&cam->rot.z, (const Vec*)cone);
+                d = PSVECDotProduct(&cam->rot.z, (const ValVec3*)cone);
                 if (d > (f32)cos(half + c[3])) {
                     mask |= 1 << i;
                     visible++;

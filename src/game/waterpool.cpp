@@ -70,14 +70,14 @@ public:
     s32 ny;            // offset 0x10
     PoolDesc desc;     // offset 0x14
     f32 timer;         // offset 0x34
-    Vec origin;        // offset 0x38
+    ValVec3 origin;        // offset 0x38
     f32 dxx;           // offset 0x44
     f32 dxz;           // offset 0x48
     f32 dyx;           // offset 0x4C
     f32 dyz;           // offset 0x50
     ValVec3 center;        // offset 0x54
     f32 radius;        // offset 0x60
-    Vec eye;           // offset 0x64
+    ValVec3 eye;           // offset 0x64
     PoolVtx* verts;    // offset 0x70
     s32 tex;           // offset 0x74
 };
@@ -87,7 +87,7 @@ public:
     WaterShallow(const PoolGeom* geometry, const char* texName);
     ~WaterShallow(void);
 
-    Vec corners[4];  // offset 0x0
+    ValVec3 corners[4];  // offset 0x0
     ValVec3 center;      // offset 0x30
     f32 radius;      // offset 0x3C
     s32 tex;         // offset 0x40
@@ -184,7 +184,7 @@ extern "C" void fn_8029C3EC(void);
 
 extern "C" {
 int IsWaterPoolVisible(WaterPool* pool);
-void GetWaterPoolSphere(WaterPool* pool, Vec* center, f32* radius);
+void GetWaterPoolSphere(WaterPool* pool, ValVec3* center, f32* radius);
 void UpdateWaterPool(WaterPool* pool);
 void DrawWaterPool(WaterPool* pool);
 void SplashCarInPool(WaterPool* pool, const EfxEntry* car_entry);
@@ -460,7 +460,7 @@ extern "C" void SplashCarInWater(EfxCar* car) {
         if (car->wheels[i].flags & 8) {
             continue;
         }
-        const Vec* wheel_pos = &car->wheels[i].pos;
+        const ValVec3* wheel_pos = &car->wheels[i].pos;
         ValVec3 p ;
         MulVecM(&p, wheel_pos, &car->m.rot);
         p.x = p.x + car->m.pos.x;
@@ -572,7 +572,7 @@ int IsWaterPoolVisible(WaterPool* pool) {
     return vis;
 }
 
-void GetWaterPoolSphere(WaterPool* pool, Vec* center, f32* radius) {
+void GetWaterPoolSphere(WaterPool* pool, ValVec3* center, f32* radius) {
     center->x = pool->center.x;
     center->y = pool->center.y;
     center->z = pool->center.z;
@@ -629,7 +629,7 @@ void DrawWaterPool(WaterPool* pool) {
 }
 
 void SplashWheelInPool(WaterPool* pool, EfxCar* car, int wheel);
-void SplashBodyInPool(WaterPool* pool, const Vec* position, const Vec* vel, f32 body_radius);
+void SplashBodyInPool(WaterPool* pool, const ValVec3* position, const ValVec3* vel, f32 body_radius);
 
 void SplashCarInPool(WaterPool* pool, const EfxEntry* car_entry) {
     if (Sq(car_entry->car->m.pos.x - pool->center.x) + Sq(car_entry->car->m.pos.z - pool->center.z) > Sq(pool->radius)) {
@@ -650,7 +650,7 @@ void SplashCarInPool(WaterPool* pool, const EfxEntry* car_entry) {
     SplashBodyInPool(pool, &c, &car_entry->car->vel, 0.8f * info->radius);
 }
 
-void CalculateWaterNormal(WaterPool* pool, Vec* normal, int x, int y) {
+void CalculateWaterNormal(WaterPool* pool, ValVec3* normal, int x, int y) {
     if (x == 0 || x == pool->nx - 1 || y == 0 || y == pool->ny - 1) {
         normal->x = 0.0f;
         normal->y = 1.0f;
@@ -726,7 +726,7 @@ void AddWaterPoolHeight(WaterPool* pool, int x, int y, f32 amount) {
 }
 
 
-int IsPointInWaterPool(WaterPool* pool, const Vec* position) {
+int IsPointInWaterPool(WaterPool* pool, const ValVec3* position) {
     int in = 0;
     ValPoint d;
     SetPt(&d, position->x - pool->origin.x, position->z - pool->origin.z);
@@ -750,7 +750,7 @@ static inline void MadPt(ValPoint* o, const ValPoint& a, const ValPoint& b, f32 
     o->y = a.y + b.y * k;
 }
 
-void SplashBodyInPool(WaterPool* pool, const Vec* position, const Vec* vel, f32 body_radius) {
+void SplashBodyInPool(WaterPool* pool, const ValVec3* position, const ValVec3* vel, f32 body_radius) {
     ValVec3 base ;
     ValVec3 pos ;
     ValVec3 w ;
@@ -793,7 +793,7 @@ void SplashBodyInPool(WaterPool* pool, const Vec* position, const Vec* vel, f32 
 }
 
 void SplashWheelInPool(WaterPool* pool, EfxCar* car, int wheel) {
-    const Vec* wheel_pos = &car->wheels[wheel].pos;
+    const ValVec3* wheel_pos = &car->wheels[wheel].pos;
     ValVec3 at ;
     MulVecM(&at, wheel_pos, &car->m.rot);
     at.x = at.x + car->m.pos.x;
@@ -855,7 +855,7 @@ void DrawWaterShallow(WaterShallow* shallow) {
     BeginTexturedDrawWorld(shallow->tex);
     if (BeginStripDraw(4)) {
         ValVec3 eye = GetCameraMatrix()->pos;
-        Vec* corner = shallow->corners;
+        ValVec3* corner = shallow->corners;
         for (int i = 0; i < ARRAY_SIZE(shallow->corners); i++, corner++) {
             ValVec3 d ;
             d.x = corner->x - eye.x;
@@ -896,7 +896,7 @@ int IsWaterShallowVisible(WaterShallow* shallow) {
     return vis;
 }
 
-int IsPointInShallowWater(WaterShallow* shallow, const Vec* position) {
+int IsPointInShallowWater(WaterShallow* shallow, const ValVec3* position) {
     int in = 0;
     int inside = 0;
     if (InRange(position->x, MinF(shallow->corners[0].x, shallow->corners[3].x), MaxF(shallow->corners[0].x, shallow->corners[3].x)) &&
@@ -912,7 +912,7 @@ int IsPointInShallowWater(WaterShallow* shallow, const Vec* position) {
 }
 
 void SplashWheelInShallow(WaterShallow* shallow, EfxCar* car, int wheel) {
-    const Vec* wheel_pos = &car->wheels[wheel].pos;
+    const ValVec3* wheel_pos = &car->wheels[wheel].pos;
     ValVec3 at ;
     MulVecM(&at, wheel_pos, &car->m.rot);
     at.x = at.x + car->m.pos.x;

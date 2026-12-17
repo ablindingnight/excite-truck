@@ -371,7 +371,7 @@ void DrawMorphSurf(Surf* s) {
 
 void DrawYMorphSurf(Surf* s) {
     YMorphVtx* v = (YMorphVtx*)s->verts;
-    PSVECDistance(&gGxCamera.pos, (const Vec*)v);
+    PSVECDistance(&gGxCamera.pos, (const ValVec3*)v);
     int n = s->nverts;
     gYMorphVertexCount += n;
     V3* out = (V3*)AllocDynData(n * 0xC);

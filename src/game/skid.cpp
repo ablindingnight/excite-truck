@@ -56,7 +56,7 @@ struct SkidSlot {
 };
 
 extern "C" {
-void AddSkidRibbonSegment(const Vec* p, const Vec* a, const Vec* b, int on, f32 alpha);
+void AddSkidRibbonSegment(const ValVec3* p, const ValVec3* a, const ValVec3* b, int on, f32 alpha);
 }
 
 

@@ -32,7 +32,7 @@ public:
     virtual void Reset(void) = 0;
     virtual void Update(void) = 0;
     virtual void Draw(void) = 0;
-    virtual void Spawn(const Vec* pos, const Vec* vel, int slot, int a) = 0;
+    virtual void Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int a) = 0;
 };
 
 #include "game/fxseq.h"
@@ -40,7 +40,7 @@ public:
 #include "game/trkefx.h"
 
 extern "C" {
-void fn_80288A70(const void* , const Vec* , f32 );
+void fn_80288A70(const void* , const ValVec3* , f32 );
 }
 
 
@@ -89,7 +89,7 @@ public:
     void Reset(void);
     void Update(void);
     void Draw(void);
-    void Emit(int n, const Vec* pos, const Vec* vel, f32 spread);
+    void Emit(int n, const ValVec3* pos, const ValVec3* vel, f32 spread);
     void Step(void);
     void DrawAll(const ValMatrix* cam, const ValMatrix* prev);
 
@@ -119,7 +119,7 @@ public:
     void Reset(void);
     void Step(void);
     void Draw(void);
-    void Emit(int n, const Vec* pos, const Vec* vel, f32 spread);
+    void Emit(int n, const ValVec3* pos, const ValVec3* vel, f32 spread);
 
     Shard* pts;  // offset 0x0
     s32 count;   // offset 0x4
@@ -541,7 +541,7 @@ void SparkSys::Draw(void) {
     views[view] = cam;
 }
 
-void SparkSys::Emit(int n, const Vec* pos, const Vec* vel, f32 spread) {
+void SparkSys::Emit(int n, const ValVec3* pos, const ValVec3* vel, f32 spread) {
     f32 now = GetWorldTime();
     int room = max - count;
     int m = MAX(n, 0);
@@ -710,7 +710,7 @@ void ShardSys::Draw(void) {
     SwapTexLodBias(old);
 }
 
-void ShardSys::Emit(int n, const Vec* pos, const Vec* vel, f32 spread) {
+void ShardSys::Emit(int n, const ValVec3* pos, const ValVec3* vel, f32 spread) {
     f32 now = GetWorldTime();
     int room = max - count;
     int m = MAX(n, 0);

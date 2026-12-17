@@ -62,7 +62,7 @@ public:
     s32 bg;               // offset 0xE4
     s32 tex;              // offset 0xE8
     f32 dist;             // offset 0xEC
-    Vec camOffset;        // offset 0xF0
+    ValVec3 camOffset;        // offset 0xF0
     CarUIState state;     // offset 0xFC
     u8 shine;             // offset 0x118
     f32 floor_effect_phase;           // offset 0x11C

@@ -64,14 +64,14 @@ static f32 FarClip(void) { return 2250.0f; }
 extern "C" {
 void* LoadCarMesh(const char* name);
 void ReleaseCarMesh(void* p);
-s32 mrCreateBoneVectorCommand(int a, Vec* p, s32 n);
-s32 mrCreateBoneVectorWordCommand(int a, Vec* p, s32 n, int b, s32* c, int d);
+s32 mrCreateBoneVectorCommand(int a, ValVec3* p, s32 n);
+s32 mrCreateBoneVectorWordCommand(int a, ValVec3* p, s32 n, int b, s32* c, int d);
 }
 
 
 
 
-static inline void Lift(Vec* v, f32 y) {
+static inline void Lift(ValVec3* v, f32 y) {
     v->x = 0.0f;
     v->y = y;
     v->z = 0.0f;
@@ -387,7 +387,7 @@ void CarUIModel::DrawEfx(void) {
 
 
 extern "C" {
-void EmitUIStuntSpin(const ValMatrix* f, const Vec* off, f32 a, f32 b, f32 c);
+void EmitUIStuntSpin(const ValMatrix* f, const ValVec3* off, f32 a, f32 b, f32 c);
 }
 
 
@@ -508,7 +508,7 @@ static inline int LoaderReady(const char* name) {
 
 extern "C" {
 
-Vec GetFramePosition(s32 model, const char* name) {
+ValVec3 GetFramePosition(s32 model, const char* name) {
     ValMatrix* joint_frame = 0;
     FindJointMatrixByName(model, name, &joint_frame);
     return joint_frame->pos;
@@ -538,9 +538,9 @@ void InitializeCarSlotView(MinWorldSlot* slot_view, s32 model, CarUIModel* ui_mo
         }
     }
     if (model != -1) {
-        const Vec& front_right = GetFramePosition(model, "front_r");
-        const Vec& front_left = GetFramePosition(model, "front_l");
-        const Vec& rear_center = GetFramePosition(model, "rear_c");
+        const ValVec3& front_right = GetFramePosition(model, "front_r");
+        const ValVec3& front_left = GetFramePosition(model, "front_l");
+        const ValVec3& rear_center = GetFramePosition(model, "rear_c");
         // PROVISIONAL: the original midpoint vector type and construction are unproven.
         ValV3 mid(Lerp(front_left.x, front_right.x, 0.5f), Lerp(front_left.y, front_right.y, 0.5f), Lerp(front_left.z, front_right.z, 0.5f));
         slot_view->frame.rot.z.x = mid.x - rear_center.x;

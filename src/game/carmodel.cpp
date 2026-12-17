@@ -487,9 +487,9 @@ void DrawViewCarDetails(CarModel* m) {
 void DrawCarXrayMesh(CarModel* m) {
     if (m->xray != -1 && m->curLod <= 2) {
         CarDrawState* c = m->car;
-        Vec v;
+        ValVec3 v;
         MulVecT(&v, &GetCameraMatrix()->rot.x, &c->pose.rot);
-        Vec* facing_vector = &m->car->meshPoints[m->facingPos];
+        ValVec3* facing_vector = &m->car->meshPoints[m->facingPos];
         facing_vector->x = v.x;
         facing_vector->y = v.y;
         facing_vector->z = v.z;
@@ -561,8 +561,8 @@ static inline void SetVtx(P2* v, f32 x, f32 y, f32 s, f32 t) {
 extern "C" {
 
 static inline void OffsetDashboardFrame(ValMatrix& f) {
-    Vec w;
-    Vec off;
+    ValVec3 w;
+    ValVec3 off;
     off.x = -0.3f;
     off.y = 1.1f;
     off.z = 0.12f;
@@ -593,8 +593,8 @@ void DrawDashboardOverlay(CarModel* m) {
     if (!gAnimateCockpit) {
         DrawModelMasked(m->chassis, &m->frame, 0, 5);
     } else {
-        Vec k;
-        Vec bone_vectors[23];
+        ValVec3 k;
+        ValVec3 bone_vectors[23];
         int i;
         for (i = 0; i < 23; i++) {
             bone_vectors[i].x = 0.0f;

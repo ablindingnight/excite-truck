@@ -139,7 +139,7 @@ void FreeU16Array(u16** p);
 void AllocGroundWeightTable(int n);
 void FreeU16Array(u16** p);
 void SetGroundCameraQuadrant(const ValMatrix* cam);
-f32 GetHorizontalDistance(const Vec* a, const Vec* b);
+f32 GetHorizontalDistance(const ValVec3* a, const ValVec3* b);
 void DrawGroundObjects(void);
 void LoadXLObjects(void);
 void SetGroundLightColors(void);
@@ -443,7 +443,7 @@ void SetGroundCameraQuadrant(const ValMatrix* cam) {
     gGroundViewQuadrant = x > 0.0f ? 1 : 2;
 }
 
-f32 GetHorizontalDistance(const Vec* a, const Vec* b) {
+f32 GetHorizontalDistance(const ValVec3* a, const ValVec3* b) {
     return sqrt(Sq(a->x - b->x) + Sq(a->z - b->z));
 }
 

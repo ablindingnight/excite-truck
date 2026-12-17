@@ -93,7 +93,7 @@ void AnimObj::DrawShadow(void) {}
 
 f32 AnimObj::Depth(void) {
     ValMatrix* camera = GetCameraMatrix();
-    Vec d;
+    ValVec3 d;
     d.x = frame.pos.x - camera->pos.x;
     d.y = frame.pos.y - camera->pos.y;
     d.z = frame.pos.z - camera->pos.z;

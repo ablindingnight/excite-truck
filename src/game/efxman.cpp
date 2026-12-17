@@ -517,7 +517,7 @@ void SortEfxCars(void) {
     }
     for (i = 0; i < gEfxCars.count; i++) {
         EfxCar* effect_car = GetEfxCar(i);
-        const Vec* pos = &effect_car->m.pos;
+        const ValVec3* pos = &effect_car->m.pos;
         f32 s = GetViewAspectScale(0);
         s *= s;
         f32 best = PSVECSquareDistance(pos, &cams[0].pos);

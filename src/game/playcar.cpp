@@ -1059,7 +1059,7 @@ void PlayerDriver::vf48(void) {
     UpdatePlayerAutoReverse(this);
     f32 fwd;
     V2 target;
-    lbl_8055E51C = PSVECMag((const Vec*)fn_8018AE5C(body));
+    lbl_8055E51C = PSVECMag((const ValVec3*)fn_8018AE5C(body));
     s32 flags;
     car = body;
     f32 rough;
@@ -1276,7 +1276,7 @@ void PlayerDriver::vf48(void) {
     odd = (gPhysicsFrame >> 1) & 1;
     if (!IsPhysicsFrozen() && IsReplayRecording() && !IsChalListOpen() &&
         NearZero(body->damage)) {
-        const Vec* v;
+        const ValVec3* v;
         f32 buzz;
         f32 str;
         f32 airt;

@@ -955,7 +955,7 @@ int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, c
     f32 fp;
     f32 fq;
     if (!off) {
-        const Vec* qpos = &box->vf50()->pos;
+        const ValVec3* qpos = &box->vf50()->pos;
         d2 = PSVECSquareDistance(&sphere->world_center, qpos);
     } else {
         ValMatrix* m = box->vf50();

@@ -24,7 +24,7 @@
 struct EfxInfo;
 
 struct LightVtx {
-    void SetPosition(const Vec* center, const Vec* right, const Vec* up, f32 w, f32 h) {
+    void SetPosition(const ValVec3* center, const ValVec3* right, const ValVec3* up, f32 w, f32 h) {
         pos.x = center->x + right->x * w;
         pos.y = center->y + right->y * w;
         pos.z = center->z + right->z * w;
@@ -32,7 +32,7 @@ struct LightVtx {
         pos.y += up->y * h;
         pos.z += up->z * h;
     }
-    Vec pos;    // offset 0x0
+    ValVec3 pos;    // offset 0x0
     u32 color;  // offset 0xC
     f32 s;      // offset 0x10
     f32 t;      // offset 0x14
@@ -51,8 +51,8 @@ int FindEfxCarJoint(EfxInfo* model, const char* name, const ValMatrix** frame);
 
 
 // PROVISIONAL helper name/matrix-input API and local declaration grouping; actual geometry unchanged.
-static inline void Rotate(Vec* out, const Mat3* axes, f32 x, f32 y, f32 z) {
-    Vec v;
+static inline void Rotate(ValVec3* out, const Mat3* axes, f32 x, f32 y, f32 z) {
+    ValVec3 v;
     SetVec(&v, x, y, z);
     MulVecM(out, &v, axes);
 }
@@ -67,7 +67,7 @@ LightSet gCarLightSets[kRaceCarSlots];
 
 extern "C" {
 
-void AddCarEfxLight(LightSet* s, EfxInfo* model, const char* name, ValVec3 color, int unused, Vec off, f32 rad);
+void AddCarEfxLight(LightSet* s, EfxInfo* model, const char* name, ValVec3 color, int unused, ValVec3 off, f32 rad);
 
 void InitializeCarLights(void) {
     LightSet* light_set = gCarLightSets;
@@ -87,11 +87,11 @@ void InitializeCarLights(void) {
             SetVec(&red, 1.0f, 0.0f, 0.0f);
             ValVec3 acc;
             SetVec(&acc, 1.0f, 1.0f, 1.0f);
-            Vec front;
+            ValVec3 front;
             SetVec(&front, 0.0f, 0.0f, 1.0f);
-            Vec back;
+            ValVec3 back;
             SetVec(&back, 0.0f, 0.0f, -1.0f);
-            Vec up;
+            ValVec3 up;
             SetVec(&up, 0.0f, 0.0f, 1.0f);
             model = GetEffectInfo(i);
             LightSet* currentSet = lightSet;
@@ -126,7 +126,7 @@ void DrawCarLights(void);
 
 void DrawCarLightEffects(int) { DrawCarLights(); }
 
-void DrawCarLightQuad(const Vec* center, const Vec* right, const Vec* up, f32 w, f32 h, u32 color, s32 type) {
+void DrawCarLightQuad(const ValVec3* center, const ValVec3* right, const ValVec3* up, f32 w, f32 h, u32 color, s32 type) {
     QuadIdx idx = gCarLightQuadIndices;
     LightVtx vertices[4];
     vertices[0].SetPosition(center, right, up, -w, h);
@@ -156,8 +156,8 @@ void DrawCarLightQuad(const Vec* center, const Vec* right, const Vec* up, f32 w,
 void DrawCarLights(void) {
     f32 maxDist = 40000.0f;
     const ValMatrix* cam = GetCameraMatrix();
-    Vec right = cam->rot.x;
-    Vec up = cam->rot.y;
+    ValVec3 right = cam->rot.x;
+    ValVec3 up = cam->rot.y;
     LightSet* light_set;
     EfxCar* car;
     int i;
@@ -171,34 +171,34 @@ void DrawCarLights(void) {
         const Mat3* axes = &car->m.rot;
         for (int j = 0; j < light_set->count; j++) {
             CarLight* light = &light_set->lights[j];
-            Vec position;
+            ValVec3 position;
             MulVecM(&position, &light->frame->pos, axes);
             position.x = position.x + car->m.pos.x;
             position.y = position.y + car->m.pos.y;
             position.z = position.z + car->m.pos.z;
-            Vec d;
-            const Vec& eye = cam->pos;
+            ValVec3 d;
+            const ValVec3& eye = cam->pos;
             d.x = position.x - eye.x;
             d.y = position.y - eye.y;
             d.z = position.z - eye.z;
             if (PSVECDotProduct(&d, &d) > 0.1f) {
                 PSVECNormalize(&d, &d);
-                Vec dir;
+                ValVec3 dir;
                 MulVecM(&dir, &light->off, axes);
                 f32 t = PSVECDotProduct(&d, &dir);
                 t = Clamp(t, 0.0f, 1.0f);
                 f32 k = 1.0f - t;
-                Vec a;
+                ValVec3 a;
                 Rotate(&a, axes, 0.0f, 0.0f, 1.0f);
-                Vec b;
+                ValVec3 b;
                 Rotate(&b, axes, 1.0f, 0.0f, 0.0f);
                 int a1 = ClampByte(196.0f * (f32)__fabs(PSVECDotProduct(&d, &a)));
                 int a2 = ClampByte(196.0f * (f32)__fabs(PSVECDotProduct(&d, &b)));
                 u32 c1 = ARGB(a1, light->r, light->g, light->b);
                 u32 c2 = ARGB(a2, light->r, light->g, light->b);
-                Vec e;
-                Vec g;
-                Vec f;
+                ValVec3 e;
+                ValVec3 g;
+                ValVec3 f;
                 Rotate(&e, axes, 1.0f, 0.0f, 0.0f);
                 Rotate(&f, axes, 0.0f, 0.0f, 1.0f);
                 Rotate(&g, axes, 0.0f, 1.0f, 0.0f);
@@ -218,19 +218,19 @@ void DrawCarLights(void) {
         const Mat3* axes = &car->m.rot;
         for (int j = 0; j < light_set->count; j++) {
             CarLight* light = &light_set->lights[j];
-            Vec position;
+            ValVec3 position;
             MulVecM(&position, &light->frame->pos, axes);
             position.x = position.x + car->m.pos.x;
             position.y = position.y + car->m.pos.y;
             position.z = position.z + car->m.pos.z;
-            Vec d;
-            const Vec& eye = cam->pos;
+            ValVec3 d;
+            const ValVec3& eye = cam->pos;
             d.x = position.x - eye.x;
             d.y = position.y - eye.y;
             d.z = position.z - eye.z;
             if (PSVECDotProduct(&d, &d) > 0.1f) {
                 PSVECNormalize(&d, &d);
-                Vec dir;
+                ValVec3 dir;
                 MulVecM(&dir, &light->off, axes);
                 f32 t = PSVECDotProduct(&d, &dir);
                 t = Clamp(t, 0.0f, 1.0f);
@@ -243,7 +243,7 @@ void DrawCarLights(void) {
     EndTexturedDraw();
 }
 
-void AddCarLight(LightSet* s, const ValMatrix* frame, const Vec* off, f32 w, f32 h, u32 color, s32 type) {
+void AddCarLight(LightSet* s, const ValMatrix* frame, const ValVec3* off, f32 w, f32 h, u32 color, s32 type) {
     CarLight* light = &s->lights[s->count];
     light->frame = frame;
     light->off = *off;
@@ -256,7 +256,7 @@ void AddCarLight(LightSet* s, const ValMatrix* frame, const Vec* off, f32 w, f32
     s->count++;
 }
 
-void AddCarEfxLight(LightSet* s, EfxInfo* model, const char* name, ValVec3 color, int unused, Vec off, f32 rad) {
+void AddCarEfxLight(LightSet* s, EfxInfo* model, const char* name, ValVec3 color, int unused, ValVec3 off, f32 rad) {
     const ValMatrix* frame;
     const RVec3 def(color);
     // Start with the real width default; the property path updates it below.
