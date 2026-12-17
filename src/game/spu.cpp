@@ -183,7 +183,6 @@ extern float GetWpadSpeakerVolume(void);
 
 extern void SpuRemotePlayCallback(s32 channel, s32 result);
 void MarkRemoteSpeakerReady(s32 chan, s32 result);
-extern unsigned char gSpuRemotes[];
 // Per-remote speaker state (4 remotes).
 typedef struct SpuRemote {
     unsigned char ready;
@@ -192,7 +191,7 @@ typedef struct SpuRemote {
     int restart;               // 0x24 restart the encoder with the next block
     int unk28;
 } SpuRemote;
-#define SPU_REMOTES ((SpuRemote *)gSpuRemotes)
+extern SpuRemote gSpuRemotes[4];
 extern char gSpuPackageNames[][0x20];  // names of the loaded sound packages
 extern int gSpuPackageCount;
 extern int gSpuCacheCount;
@@ -364,7 +363,7 @@ unsigned short ConvertVolumeToSpeakerMix(float volume) {
 // Wii Remote speaker setup, last step: the speaker is playing, so mark the remote ready and reset its encoder.
 void MarkRemoteSpeakerReady(s32 chan, s32 result) {
     if (result == 0) {
-        SpuRemote *r = &SPU_REMOTES[chan];
+        SpuRemote *r = &gSpuRemotes[chan];
         r->ready = 1;
         r->restart = 1;
         r->unk28 = 0;
@@ -380,7 +379,7 @@ void SpuRemotePlayCallback(s32 channel, s32 result) {
 void SpuHandleWpadConnect(int channel, int result) {
     DebugPrint("spu: WPAD connect callback(%d) : %s", channel,
                  result < 0 ? "disconnect" : "connect");
-    gSpuRemotes[channel * 0x2C] = 0;
+    gSpuRemotes[channel].ready = 0;
     if (result >= 0) WPADControlSpeaker(channel, 1, SpuRemotePlayCallback);
 }
 
@@ -390,13 +389,13 @@ extern int AXRmtGetSamples(int, short *, int);
 extern void WENCGetEncodeData(void *, int, short *, int, void *);
 
 extern void AXRmtAdvancePtr(int);
-extern unsigned char gSpuRemoteSamples[];
+extern short gSpuRemoteSamples[];
 extern volatile int gSpuPlayingRemotes;
 // Wii Remote speaker alarm: for each remote that can take data, pulls 40 samples from AX and, if the remote is ready
 // and any of its voices played recently, encodes them (restarting the encoder after a gap) and sends the packet.
 void SendRemoteSpeakerAudio(OSAlarm*, OSContext*) {
-    SpuRemote *r = SPU_REMOTES;
-    short *samples = (short *)gSpuRemoteSamples;
+    SpuRemote *r = gSpuRemotes;
+    short *samples = gSpuRemoteSamples;
     int i;
     int any = 0;
     for (i = 0; i < 4; i++) {
@@ -1154,5 +1153,5 @@ char gSpuPackageNames[8][0x20];
 unsigned int gSpuRemotesUsed[10];
 float gRemoteSpeakerVolumes[4];
 OSAlarm gSpuAlarm;
-unsigned char gSpuRemoteSamples[0x140];
-unsigned char gSpuRemotes[0xB0];
+short gSpuRemoteSamples[4 * 0x28];
+SpuRemote gSpuRemotes[4];
