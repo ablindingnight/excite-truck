@@ -423,39 +423,35 @@ TListEntry* FindListEntryByName(TListFile* list_file, const char* name) {
 void LoadListFile(TListFile* list_file, u8* base);
 void InitTreeRec(TreeRec* tr, const TRot* placement, const TreeType* tree_type);
 
-/* Helper name unproven: builds the tree set of one list entry. */
-static inline void LoadTreeSet(TListEntry* entry, TreeType* tree_type) {
-    TreeRec*tr;
-    if (entry) {
-        TreeSet* s = new ("treelist") TreeSet;
-        if (s) {
-            s->list = CopyFileArray("tree:frame_list", &entry->list);
-            s->frames = CopyFileArray("tree:near_list", &entry->frames);
-            s->near = CopyFileArray("tree:near_list", &entry->near);
-            int n = s->list->count;
-            for (int j = 0; j < n; j++) {
-                tr = &s->list->data[j];
-                TRot r;
-                r.x = tr->mtx.pos.x;
-                r.z = tr->mtx.pos.z;
-                r.scale = PSVECMag(&tr->mtx.rot.z);
-                r.dx = tr->mtx.rot.z.x;
-                r.dz = tr->mtx.rot.z.z;
-                f32 inv = 1.0f / (f32)sqrt(r.dx * r.dx + r.dz * r.dz);
-                r.dx *= inv;
-                r.dz *= inv;
-                InitTreeRec(&s->list->data[j], &r, tree_type);
-                if ((j & 0x3F) == 0) {
-                    KeepSystemAlive();
-                }
+// Makes the tree set of one list entry. Name unproven.
+static inline TreeSet* CreateTreeSet(TListEntry* entry, TreeType* tree_type) {
+    TreeRec* tr;
+    TreeSet* s = new ("treelist") TreeSet;
+    if (s) {
+        s->list = CopyFileArray("tree:frame_list", &entry->list);
+        s->frames = CopyFileArray("tree:near_list", &entry->frames);
+        s->near = CopyFileArray("tree:near_list", &entry->near);
+        int n = s->list->count;
+        for (int j = 0; j < n; j++) {
+            tr = &s->list->data[j];
+            TRot r;
+            r.x = tr->mtx.pos.x;
+            r.z = tr->mtx.pos.z;
+            r.scale = PSVECMag(&tr->mtx.rot.z);
+            r.dx = tr->mtx.rot.z.x;
+            r.dz = tr->mtx.rot.z.z;
+            f32 inv = 1.0f / (f32)sqrt(r.dx * r.dx + r.dz * r.dz);
+            r.dx *= inv;
+            r.dz *= inv;
+            InitTreeRec(&s->list->data[j], &r, tree_type);
+            if ((j & 0x3F) == 0) {
+                KeepSystemAlive();
             }
-            LinkTreeCells(s->frames);
-            LinkTreeCells(s->near);
         }
-        tree_type->set = s;
-    } else {
-        tree_type->set = 0;
+        LinkTreeCells(s->frames);
+        LinkTreeCells(s->near);
     }
+    return s;
 }
 
 void LoadTreeListFile(void) {
@@ -470,7 +466,11 @@ void LoadTreeListFile(void) {
             for (int i = 0; i < gTreeTypes.count; i++) {
                 TreeType* t = &gTreeTypes.data[i];
                 TListEntry* e = FindListEntryByName(gTreeListFile, t->name);
-                LoadTreeSet(e, t);
+                if (e) {
+                    t->set = CreateTreeSet(e, t);
+                } else {
+                    t->set = 0;
+                }
             }
         } else {
             GamePanic("tree: bad treelist version %d", version);
