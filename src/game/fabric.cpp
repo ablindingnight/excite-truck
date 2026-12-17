@@ -164,7 +164,7 @@ public:
 };
 
 extern "C" {
-int DecodeBase64String(u8* out, s32 size, const char* text);
+int DecodeBase64String(void* out, s32 size, const char* text);
 int IsMListPieceVisible(MList* ctx, s32 id);
 void AddMListObject(MList* scene, TrackInst* inst);
 
@@ -263,7 +263,7 @@ void CalculateFabricCorner(FabricCorner* out, ValueNode* node, const ValMatrix* 
 int GetBase64Value(ValueNode* node, const char* key, f32* out, int size) {
     int r = 0;
     if (node->Has(key)) {
-        r = DecodeBase64String((u8*)out, size, node->GetValue(key));
+        r = DecodeBase64String(out, size, node->GetValue(key));
     }
     return r;
 }

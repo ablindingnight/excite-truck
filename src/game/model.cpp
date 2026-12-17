@@ -102,7 +102,6 @@ extern "C" {
 int ReleaseResourceWithCallback(void* p, void (*cb)(void*, void*), void* arg);
 const char* GetResourceName(void* data);
 void DrawSurfWithState(Surf* p);
-void ApplyBoneCmd(u32 mat);
 void drSetWaterWavePeriod(void);
 void drSetWaterWaveAmplitude(void);
 void SetModelClip(u8 );
@@ -234,7 +233,7 @@ void DrawTexNodeList(TexNode* texture_node) {
         for (RNode* n = texture_node->list; n; n = n->next) {
             UseGxLightSet(n->mtx);
             if (n->mat != 0xFFFFFFFF) {
-                ApplyBoneCmd(n->mat);
+                ApplyBoneCmd((BoneCmd*)n->mat);
             }
             SetModelClip(n->clip);
             DrawSurfWithState(&n->prim->surface);

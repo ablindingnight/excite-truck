@@ -13,6 +13,7 @@ BoneCmd* NewBoneVectorCmdWithWords(int start, const ValVec3* v, int n, int wstar
 BoneCmd* NewBoneVectorCmd(int start, const ValVec3* v, int n);
 BoneCmd* CreateCameraBoneCommand(int start, const ValMatrix* v, int n);
 BoneCmd* NewTextureScrollCmd(f32 a, f32 b, f32 c);
+void ApplyBoneCmd(BoneCmd* command);
 void SetBillboardBoneVectors(const ValMatrix* frame);
 void MarkBoneMgrDirty(void);
 int BoneMgrUsesUnskinnedSurfaces(void);

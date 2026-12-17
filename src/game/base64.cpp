@@ -39,7 +39,7 @@ u32 DecodeBase64Quad(const char* text) {
     return decoded;
 }
 
-int DecodeBase64String(u8* out, s32 size, const char* in) {
+int DecodeBase64String(void* out, s32 size, const char* in) {
     s32 len = strlen(in);
     int ok = 1;
     if (len & 3) {
@@ -49,7 +49,7 @@ int DecodeBase64String(u8* out, s32 size, const char* in) {
         u32 decoded = DecodeBase64Quad(in + i);
         if (!(decoded & 0xFF000000)) {
             for (int shift = 16; n < size && shift >= 0; shift -= 8) {
-                out[n++] = decoded >> shift;
+                ((u8*)out)[n++] = decoded >> shift;
             }
         } else {
             ok = 0;

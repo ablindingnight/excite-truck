@@ -44,7 +44,7 @@ struct QuadIdx {
 
 extern "C" {
 // WeatherDef: game/weather.h.
-int FindEfxCarJoint(EfxInfo* model, const char* name, const ValMatrix** frame);
+int FindEfxCarJoint(EfxInfo* model, const char* name, ValMatrix** frame);
 }
 
 
@@ -260,7 +260,7 @@ void AddCarLight(LightSet* s, const ValMatrix* frame, const ValVec3* off, f32 w,
 }
 
 void AddCarEfxLight(LightSet* s, EfxInfo* model, const char* name, ValVec3 color, int unused, ValVec3 off, f32 rad) {
-    const ValMatrix* frame;
+    ValMatrix* frame;
     const RVec3 def(color);
     // Start with the real width default; the property path updates it below.
     f32 w = rad;

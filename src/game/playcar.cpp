@@ -996,7 +996,7 @@ RVec3* fn_8018AE5C(CarBody* car);
 // Kept private until tutorial's TCar view shares CarBody's type.
 // Kept private until tutorial's TCar view shares CarBody's type.
 f32 fn_8018AE54(CarBody* );
-Rumble* FindAssocEntry(s32 car, int a);
+void* FindAssocEntry(s32 a, s32 b);
 
 
 // The player driver's frame: reads the controller into steering, throttle, brake and clutch, applies the
@@ -1201,7 +1201,7 @@ void PlayerDriver::vf48(void) {
         SetCarBoostHeld(body, hold);
         if (DbgFlag(8)) {
             Rumble* r;
-            r = FindAssocEntry(index, 0);
+            r = (Rumble*)FindAssocEntry(index, 0);
             if (r) {
                 RumbleMsg msg = {0};
                 msg.kind = input->Horn();

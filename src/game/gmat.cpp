@@ -35,7 +35,6 @@ void* AllocFrameData(u32 size);  // frame allocation
 // BeginGroundMaterial accepts IsCrystalMode's word result; gndtex stores it in a byte.
 s32 GetWeightTexture(int i);
 void DrawGroundLayer(void* verts, int nverts, const u16* idx, int n, int first, int layer);
-void ApplyBoneCmd(BoneCmd* c);
 void DrawGroundFansAlpha(void* verts, int nverts, const u16* idx, int n);
 }
 

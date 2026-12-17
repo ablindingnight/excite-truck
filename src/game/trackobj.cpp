@@ -107,7 +107,7 @@ static const TypeList sTypes = {{
 extern "C" {
 
 
-void FreeAnimationInstance(void* anim);
+void FreeAnimationInstance(AnimInst* anim);
 }
 
 // A loaded class file (8).
@@ -308,7 +308,7 @@ struct EWState {
 
 
 extern "C" {
-int DecodeBase64String(void* out, int size, const char* text);
+int DecodeBase64String(void* out, s32 size, const char* text);
 void fn_80204050(void);
 void fn_80203FF8(void);
 

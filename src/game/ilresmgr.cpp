@@ -39,7 +39,7 @@ extern "C" {
 IdealLineRes* LoadIdealLineResource(const char* name);
 void FreeIdealLineResources(IdealLineRes** line_resource);
 void MapRacingLineToCenterLine(IdealLineRes* a, IdealLineRes* b);
-V2* FindClosestIdealPoint(V2* position, int d, IdealLineRes* line);  // closest point on a line
+IdealPoint* FindClosestIdealPoint(V2* position, V2* d, IdealLineRes* line);
 }
 
 
@@ -214,8 +214,8 @@ public:
         best = 2.5e7f;
         bi = -1;
         for (i = 0; i < lines.count; i++) {
-            V2* q = FindClosestIdealPoint(&p, 0, lines.data[i].line);
-            V2C d(p.x - q->x, p.y - q->y);
+            IdealPoint* q = FindClosestIdealPoint(&p, 0, lines.data[i].line);
+            V2C d(p.x - q->pos.x, p.y - q->pos.y);
             f32 dd = d.x * d.x + d.y * d.y;
             if (dd < best) {
                 bi = i;

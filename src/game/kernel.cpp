@@ -39,7 +39,7 @@
 #include "game/rmemcard.h"
 
 extern "C" {
-void* radmalloc(u32 bytes);  // allocate
+void* radmalloc(s32 bytes);
 void radfree(void* allocation);
 int DVDCancelAll(void);
 void __WPADShutdown(void);
