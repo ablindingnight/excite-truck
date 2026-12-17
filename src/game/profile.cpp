@@ -163,9 +163,27 @@ int ShowProfileSelectionMenu(int* slot, int (*confirm)(int), int create);
 extern u8 gProfileSlotAvailable[8];
 extern u8 gDemoProfileMenuShown;
 extern u8 gProfileMenuTransitionInEnabled;
-struct ProfileMenuShown {  // names unproven
-    u8 shown;
-    ProfileMenuShown(u8 value) { shown = value; }
+// Remember whether the profile screen needs an entrance after the previous dialog.
+class ProfileMenu {
+public:
+    ProfileMenu() : entering(true) {}
+
+    int Show(MenuDesc& desc) {
+        if (entering && gProfileMenuTransitionInEnabled) {
+            UIPlayTransitionIn(desc.layout);
+        }
+        int result = UIDoMappedDialog(&desc, -999, -999, 1);
+        if (result == -1) {
+            entering = true;
+            UIPlayTransitionOut(desc.layout);
+        } else {
+            entering = false;
+        }
+        return result;
+    }
+
+private:
+    bool entering;
 };
 
 
@@ -323,16 +341,11 @@ int DisplayProfileMenu(void) {
     MenuDesc desc={"demoprofile.lyt",0,0,0,0};
     desc.items=items;
     UpdateSlotLabels();
-    static ProfileMenuShown menu(1);
+    static ProfileMenu menu;
     int done=0;
     int result=-1;
     while (!done) {
-        if (menu.shown && gProfileMenuTransitionInEnabled) UIPlayTransitionIn(desc.layout);
-        result=UIDoMappedDialog(&desc,-999,-999,1);
-        if (result==-1) {
-            menu.shown=1;
-            UIPlayTransitionOut(desc.layout);
-        } else menu.shown=0;
+        result = menu.Show(desc);
         switch(result) {
         case -1: done=1; break;
         case 4: LoadProfileData(); break;
