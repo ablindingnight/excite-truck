@@ -179,14 +179,6 @@ struct GarageSel {
     s32 sel;  // offset 0x2C
 };
 
-// Selected paint index of the current vehicle.
-static inline u32 GetSelColor(u8* p) {
-    VehicleInfo* vehicle = FindVehicleNamed((const char*)(p + 0x60), 0);
-    if (gGarageSelections.alt) {
-        return GetVehicleColor(vehicle, 0)->body;
-    }
-    return GetVehicleColor(vehicle, 0)->trim;
-}
 
 
 extern "C" {
@@ -302,6 +294,16 @@ public:
 };
 
 }  // namespace
+
+// Selected paint index of the current vehicle.
+static inline u32 GetSelColor(const CarSlotList* list) {
+    VehicleInfo* vehicle = FindVehicleNamed(list->chassis, 0);
+    if (gGarageSelections.alt) {
+        return GetVehicleColor(vehicle, 0)->body;
+    }
+    return GetVehicleColor(vehicle, 0)->trim;
+}
+
 
 // The garage: pick a car (unless the list has only one), then its paint; "3" opens the car's tuning screen.
 // Returns 0 when backed out.
@@ -442,7 +444,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
 static inline void ShowCarColor(u8* p) {
     ColorPick* cp = (ColorPick*)p;
     VehicleInfo* vehicle = FindVehicleNamed(cp->chassis, 0);
-    u32 col = GetSelColor(p);
+    u32 col = GetSelColor((const CarSlotList*)p);
     u32 anim = cp->entries[cp->sel].value;
     cp->ui->SetAnim(anim ? anim : vehicle->colors[col]);
 }
@@ -497,7 +499,7 @@ void SetCarSlotSelection(u8* p, s32 selection, int set) {
     }
 }
 
-u32 GetGarageSelectedColor(u8* p) { return GetSelColor(p); }
+u32 GetGarageSelectedColor(u8* p) { return GetSelColor((const CarSlotList*)p); }
 
 int ConfirmGarageCar(int) {
     int ok = 0;
