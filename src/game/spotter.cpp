@@ -7,6 +7,9 @@
 #include "game/log.h"
 #include "game/moduletag.h"
 
+class CarBody;
+class HybridDriver;
+
 
 struct Phrase {
     Phrase(void) {
@@ -128,7 +131,7 @@ extern "C" {
 
 void SpotterBegin(void) {}
 
-void SpotterSetCar(u8*) {}
+void SpotterSetCar(CarBody*) {}
 
 void SpotterEnd(void) {}
 
@@ -138,7 +141,7 @@ void SpotterUpdate(void) {}
 
 void fn_801B6660(void) {}
 
-void fn_801B6664(u8*) {}
+void fn_801B6664(HybridDriver*) {}
 
 int IsSpotterStarted(void) { return 0; }
 

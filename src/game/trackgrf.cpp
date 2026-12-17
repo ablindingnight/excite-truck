@@ -6,6 +6,8 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 
+struct RaceSetup;
+
 extern "C" {
 }
 
@@ -19,7 +21,7 @@ void LoadTrackGraf(void) {
 
 void UnloadTrackGraf(void) { UnloadGrafResource(); }
 
-int LoadTrackGrafForRace(void*) {
+int LoadTrackGrafForRace(RaceSetup*) {
     LoadTrackGraf();
     return 1;
 }

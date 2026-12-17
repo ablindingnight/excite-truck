@@ -3,6 +3,8 @@
 #include "game/moduletag.h"
 #include "game/red.h"
 
+class CarBody;
+
 
 extern "C" {
 
@@ -12,7 +14,7 @@ void fn_80167838(void) {}
 
 void fn_8016783C(void) {}
 
-void fn_80167840(void*) {}
+void fn_80167840(CarBody*) {}
 
 void fn_80167844(void) {}
 

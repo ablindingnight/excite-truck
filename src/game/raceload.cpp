@@ -235,6 +235,6 @@ void UnloadRace(RaceSetup* setup) {
     UnloadTrackData(setup);
 }
 
-char* GetTrackResourceFileName(void) { return gRaceTrackResource; }
+const char* GetTrackResourceFileName(void) { return gRaceTrackResource; }
 
 EventInfo* GetRaceEventInfo(void) { return gRaceEventInfo; }

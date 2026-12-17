@@ -4,9 +4,11 @@
 #include "game/halfblack.h"
 
 
-extern "C" void OnWorldSetup(void*) {}
+struct RaceSetup;
 
-extern "C" void OnWorldTeardown(void*) {}
+extern "C" void OnWorldSetup(RaceSetup*) {}
+
+extern "C" void OnWorldTeardown(RaceSetup*) {}
 
 extern "C" void OnDeityCarUpdate(int, f32) {}
 
