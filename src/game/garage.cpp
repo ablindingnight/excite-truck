@@ -386,7 +386,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
                     MenuItem("#car_bar_color", BarArt(bar), NoCaption()),
                     MenuItem("#races_run", (char*)(u8*)&cars + 0x3C, NoCaption()),
                     MenuItem("#aaa", cars.aaaText, NoCaption()),
-                    MenuItem(0, 5, (u8*)&cars, 0, 0),
+                    MenuItem(0, 5, &cars, 0, 0),
                     MenuItem(0x72, 0, PickRandomGarageCar),
                     MenuItem(kKeyEscape, -1),
                     MenuItem(kKeyEnter, -2, ConfirmGarageCar),
@@ -403,13 +403,13 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
                 s32* csel = gGarageSelections.alt ? &gGarageSelections.pairs[slot].d : &gGarageSelections.pairs[slot].b;
                 ColorPick paint(colors, csel, gGarageSelections.alt ? &gGarageSelections.pairs[slot].c : &gGarageSelections.pairs[slot].a, &panel, &ui, color);
                 MenuItem items[] = {
-                    MenuItem(0, 5, (u8*)&paint, 0, 0),
+                    MenuItem(0, 5, &paint, 0, 0),
                     MenuItem("#car_model", 0x13, &ui, 0, 0),
                     MenuItem("#car_model", cars.Chassis(), NoCaption()),
                     MenuItem("#car_name", cars.Name(), NoCaption()),
-                    MenuItem("#color_name", (char*)&paint + 0xE0, NoCaption()),
+                    MenuItem("#color_name", paint.colorText, NoCaption()),
                     MenuItem("#car_position", 5, &ui.state, 0, 0),
-                    MenuItem("#locker", 2, (u8*)&cars + 0xC0, 0, 0),
+                    MenuItem("#locker", 2, &cars.fC0, 0, 0),
                     MenuItem("#car_bar_color", BarArt(bar), NoCaption()),
                     MenuItem("#races_run", cars.racesText, NoCaption()),
                     MenuItem("#aaa", cars.aaaText, NoCaption()),
