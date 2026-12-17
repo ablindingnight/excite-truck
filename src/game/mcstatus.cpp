@@ -194,102 +194,95 @@ inline void MemCardDialogBg::Close(void) {
     font2 = 0;
 }
 
-// The "Accept" hint at (x, y): the A button art when loaded, else "A - Accept".
-static inline void DrawAccept(MemCardDialogBg* bg, f32 x, f32 y) {
-    const char* label = "Accept";
-    if (bg->image2) {
-        DrawImageFrame(bg->image2, 0, 4.0f + (x + 0.5f * CalculateTextWidth(bg->font2, label, 1.0f)), 3.0f + y, 0.0f);
-        PrintFormattedText(bg->font2, 0xFFFFFFFF, 9, x, y, 0.0f, 0.5f, 1.0f, "%s", label);
+// Draws the background: the picture when it is loaded, else black.
+static inline void DrawBackground(MemCardDialogBg* bg) {
+    f32 w = gLayoutWidth + 1;
+    f32 h = gLayoutHeight + 1;
+    f32 x0 = -1.0f * gLayoutWidth / 2.0f - 1.0f;
+    f32 y0 = 1.0f + gLayoutHeight / 2.0f;
+    if (bg->image) {
+        DrawImageWithParams(bg->image, 0, x0, y0, 0.0f, w, h);
     } else {
-        PrintFormattedText(bg->font2, 0xFFFFFFFF, 0xC, x, y, 0.0f, 0.5f, 1.0f, "%s - Accept", "A");
+        Begin2DUntexturedDraw();
+        DrawFilledRect(0, 0, (int)w, (int)h, 0xFF000000);
+        End2DDraw();
+    }
+}
+
+// Draws the title and, below it, the message broken into lines of at most 480 units. p is the title first,
+// then the place in our own copy of the message; only the copy is written to.
+static inline void DrawMessage(MemCardDialogBg* bg, char* p, const char* message) {
+    char text[0x200];
+    f32 y = 145.0f;
+    if (strlen(p)) {
+        DrawColoredText(p, bg->font, 2.0f + bg->fade, y - 2.0f, 0xFF000000, 0xC, 1.0f, 0.0f, 1.0f);
+        DrawColoredText(p, bg->font, bg->fade, y, 0xFFFFFFFF, 0xC, 1.0f, 0.0f, 1.0f);
+    }
+    y -= 40.0f;
+    strcpy(text, message);
+    p = text;
+    while (strlen(p)) {
+        char* brk = 0;
+        char line[0x200] = {0};
+        char* d = line;
+        u32 i = 0;
+        while (i < strlen(p) && CalculateTextWidth(bg->font, line, 1.0f) < 480.0f) {
+            char* c = &p[i];
+            if (*c == ' ') {
+                brk = c;
+            } else if (*c == '^') {
+                *c = ' ';
+            }
+            i++;
+            *d++ = *c;
+            *d = 0;
+        }
+        char keep = 0;
+        if (i != strlen(p)) {
+            if (!brk) {
+                brk = &p[i];
+                keep = p[i];
+            }
+            *brk = 0;
+        } else {
+            brk = &p[(int)i - 1];
+        }
+        DrawColoredText(p, bg->font, 2.0f + bg->fade, y - 2.0f, 0xFF000000, 0xC, 0.9f, 0.0f, 1.0f);
+        DrawColoredText(p, bg->font, bg->fade, y, 0xFFFFFFFF, 0xC, 0.9f, 0.0f, 1.0f);
+        if (!keep) {
+            p = brk + 1;
+        } else {
+            *brk = keep;
+            p = brk;
+        }
+        y -= 20.0f;
     }
 }
 
 // The choice dialog without a layout: draws the message and the choices (the selected one pulses) until
 // one is accepted or the check callback reports a result.
-static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& choiceIndex) {
+inline int MemCardDialogBg::Run(const McDialogCfg* cfg) {
+    int choiceIndex;
     int sel = cfg->select;
-    f32 ax;
     f32 ay;
-    char* p;
+    f32 ax;
     for (;;) {
         f32 y;
         int r;
-        const char* brk;
         ValMatrix cam;
-        char text[0x200];
         BeginRenderFrame();
         SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
         ClearRenderScreen(2);
         ResetTransformMatrix(&cam);
         SetRenderCamera(&cam);
         SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
-        f32 w = gLayoutWidth + 1;
-        f32 h = gLayoutHeight + 1;
-        f32 x0 = -1.0f * gLayoutWidth / 2.0f - 1.0f;
-        f32 y0 = 1.0f + gLayoutHeight / 2.0f;
-        if (bg->image) {
-            DrawImageWithParams(bg->image, 0, x0, y0, 0.0f, w, h);
-        } else {
-            Begin2DUntexturedDraw();
-            DrawFilledRect(0, 0, (int)w, (int)h, 0xFF000000);
-            End2DDraw();
-        }
-
-        // Read the title, then walk the mutable message copy with the same cursor.
-        p = const_cast<char*>(cfg->title);
-        brk = cfg->text;
-        y = 145.0f;
-        if (strlen(p)) {
-            DrawColoredText(p, bg->font, 2.0f + bg->fade, y - 2.0f, 0xFF000000, 0xC, 1.0f, 0.0f, 1.0f);
-            DrawColoredText(p, bg->font, bg->fade, y, 0xFFFFFFFF, 0xC, 1.0f, 0.0f, 1.0f);
-        }
-        y -= 40.0f;
-        strcpy(text, brk);
-        p = text;
-        // Break positions in this loop always refer to the local copy.
-        while (strlen(p)) {
-            brk = 0;
-            char line[0x200] = {0};
-            char* d = line;
-            u32 i = 0;
-            while (i < strlen(p) && CalculateTextWidth(bg->font, line, 1.0f) < 480.0f) {
-                char* c = &p[i];
-                if (*c == ' ') {
-                    brk = c;
-                } else if (*c == '^') {
-                    *c = ' ';
-                }
-                i++;
-                *d++ = *c;
-                *d = 0;
-            }
-            char keep = 0;
-            if (i != strlen(p)) {
-                if (!brk) {
-                    brk = &p[i];
-                    keep = p[i];
-                }
-                *const_cast<char*>(brk) = 0;
-            } else {
-                brk = &p[(int)i - 1];
-            }
-            DrawColoredText(p, bg->font, 2.0f + bg->fade, y - 2.0f, 0xFF000000, 0xC, 0.9f, 0.0f, 1.0f);
-            DrawColoredText(p, bg->font, bg->fade, y, 0xFFFFFFFF, 0xC, 0.9f, 0.0f, 1.0f);
-            char* split = const_cast<char*>(brk);
-            if (!keep) {
-                p = split + 1;
-            } else {
-                *split = keep;
-                p = split;
-            }
-            y -= 20.0f;
-        }
+        DrawBackground(this);
+        DrawMessage(this, const_cast<char*>(cfg->title), cfg->text);
         y = -70.0f;
         for (choiceIndex = 0; choiceIndex < cfg->count; choiceIndex++) {
             f32 angle = 3.0f * (f32)GetMilliseconds() / 1000.0f;
             f32 pulse = 255.0f * (0.75f + 0.25f * (f32)sin(angle));
-            DrawColoredText(cfg->entries[choiceIndex].title, bg->font, 2.0f + bg->fade, y - 2.0f, 0xFF000000, 0xC, 1.0f, 0.0f, 1.0f);
+            DrawColoredText(cfg->entries[choiceIndex].title, font, 2.0f + fade, y - 2.0f, 0xFF000000, 0xC, 1.0f, 0.0f, 1.0f);
             u32 color;
             if (sel == choiceIndex) {
                 const u32 selected = ((u32)(int)pulse << 24) | 0xFFD03F;
@@ -297,12 +290,18 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
             } else {
                 color = 0xC8646464;
             }
-            DrawColoredText(cfg->entries[choiceIndex].title, bg->font, bg->fade, y, color, 0xC, 1.0f, 0.0f, 1.0f);
+            DrawColoredText(cfg->entries[choiceIndex].title, font, fade, y, color, 0xC, 1.0f, 0.0f, 1.0f);
             y -= 20.0f;
         }
         ay = -140.0f;
         ax = 155.0f;
-        DrawAccept(bg, ax, ay);
+        const char* label = "Accept";
+        if (image2) {
+            DrawImageFrame(image2, 0, 4.0f + (ax + 0.5f * CalculateTextWidth(font2, label, 1.0f)), 3.0f + ay, 0.0f);
+            PrintFormattedText(font2, 0xFFFFFFFF, 9, ax, ay, 0.0f, 0.5f, 1.0f, "%s", label);
+        } else {
+            PrintFormattedText(font2, 0xFFFFFFFF, 0xC, ax, ay, 0.0f, 0.5f, 1.0f, "%s - Accept", "A");
+        }
         DrawLetterboxBars(1);
         FinishRenderFrame();
         FinishVideoFrame();
@@ -338,112 +337,29 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
     }
 }
 
-#pragma push
-#pragma opt_lifetimes off  /* Stays: retail holds both jobs of p (title, then text cursor) and of brk in one place each; with splitting on, each job gets its own. */
-inline int MemCardDialogBg::Run(const McDialogCfg* cfg) {
-    int choiceIndex;
-    return RunChoices(this, cfg, choiceIndex);
-}
-#pragma pop
-
-/* Helper name unproven */
-static inline void DrawDialog(MemCardDialogBg* bg, const McMsg* message, char*& p, int& n, f32& y, f32& frac) {
-    f32 w;
-    char dots[0x40];
+// Draws the plain dialog and its progress dots.
+inline void MemCardDialogBg::ShowMsg(const McMsg* message) {
     ValMatrix cam;
-    char text[0x200];
     BeginRenderFrame();
     SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
     ClearRenderScreen(2);
     ResetTransformMatrix(&cam);
     SetRenderCamera(&cam);
     SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
-    f32 h;
-    f32 x0;
-    f32 y0;
-    w = gLayoutWidth + 1;
-    h = gLayoutHeight + 1;
-    x0 = -1.0f * gLayoutWidth / 2.0f - 1.0f;
-    y0 = 1.0f + gLayoutHeight / 2.0f;
-    if (bg->image) {
-        DrawImageWithParams(bg->image, 0, x0, y0, 0.0f, w, h);
-    } else {
-        Begin2DUntexturedDraw();
-        DrawFilledRect(0, 0, (int)w, (int)h, 0xFF000000);
-        End2DDraw();
-    }
-    const char* msg = message->text;
-    const char* title = message->title;
-    y = 145.0f;
-    if (strlen(title)) {
-        DrawColoredText(title, bg->font, 2.0f + bg->fade, y - 2.0f, 0xFF000000, 0xC, 1.0f, 0.0f, 1.0f);
-        DrawColoredText(title, bg->font, bg->fade, y, 0xFFFFFFFF, 0xC, 1.0f, 0.0f, 1.0f);
-    }
-    y -= 40.0f;
-    strcpy(text, msg);
-    p = text;
-    while (strlen(p)) {
-        struct {
-            char* brk;
-            u32 used;
-            char* dest;
-            char keep;
-        } lineState;
-        lineState.brk = 0;
-        char line[0x200] = {0};
-        lineState.dest = line;
-        lineState.used = 0;
-        while (lineState.used < strlen(p) && CalculateTextWidth(bg->font, line, 1.0f) < 480.0f) {
-            char* c = &p[lineState.used];
-            if (*c == ' ') {
-                lineState.brk = c;
-            } else if (*c == '^') {
-                *c = ' ';
-            }
-            lineState.used++;
-            *lineState.dest++ = *c;
-            *lineState.dest = 0;
-        }
-        lineState.keep = 0;
-        if (lineState.used != strlen(p)) {
-            if (!lineState.brk) {
-                lineState.brk = &p[lineState.used];
-                lineState.keep = p[lineState.used];
-            }
-            *lineState.brk = 0;
-        } else {
-            lineState.brk = &p[(int)lineState.used - 1];
-        }
-        DrawColoredText(p, bg->font, 2.0f + bg->fade, y - 2.0f, 0xFF000000, 0xC, 0.9f, 0.0f, 1.0f);
-        DrawColoredText(p, bg->font, bg->fade, y, 0xFFFFFFFF, 0xC, 0.9f, 0.0f, 1.0f);
-        if (!lineState.keep) {
-            p = lineState.brk + 1;
-        } else {
-            *lineState.brk = lineState.keep;
-            p = lineState.brk;
-        }
-        y -= 20.0f;
-    }
-    frac = message->frac;
+    DrawBackground(this);
+    DrawMessage(this, const_cast<char*>(message->title), message->text);
+    f32 frac = message->frac;
     if (!(FAbs(frac) <= __float_epsilon[0])) {
+        char dots[0x40];
         strcpy(dots, "");
-        for (n = 0; n < (int)(30.0f * frac); n++) {
+        for (int n = 0; n < (int)(30.0f * frac); n++) {
             strcat(dots, ".");
         }
-        gTextDraw(dots, bg->font2, -270.0f, -138.0f);
+        gTextDraw(dots, font2, -270.0f, -138.0f);
     }
     DrawLetterboxBars(1);
     FinishRenderFrame();
     FinishVideoFrame();
-}
-
-// Draws the plain dialog and its progress dots.
-inline void MemCardDialogBg::ShowMsg(const McMsg* message) {
-    char* p;
-    int n;
-    f32 y;
-    f32 frac;
-    DrawDialog(this, message, p, n, y, frac);
 }
 
 inline void MemCardDialogMgr::Open(void) {
