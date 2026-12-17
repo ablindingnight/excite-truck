@@ -89,7 +89,7 @@ struct ViewLayout {
     f32 centerY;  // offset 0x14
 };
 
-#include "game/vertex.h"
+#include "game/uivertex.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 #include "game/clamp01.h"

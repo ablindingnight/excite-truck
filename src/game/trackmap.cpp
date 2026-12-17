@@ -39,7 +39,7 @@
 // Vec2: the SDK's (revolution/MTX/mtxtypes.h, same x/y layout).
 
 
-#include "game/vertex.h"
+#include "game/uivertex.h"
 
 // Saves the viewport and sets a new one; the destructor restores it (mrender.cpp).
 #include "game/viewport.h"
