@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include <stddef.h>
 #include "game/unk_80127398.h"
 #include "game/file.h"
 #include "game/kernel.h"
@@ -709,7 +710,7 @@ void RemoveResourceSetFromList(ResourceSet** list, ResourceSet* set) {
 }
 
 int DecrementResourceReference(void* data, void (*cb)(void*, void*), void* arg) {
-    ResEntry* e = ((ResData*)((u8*)data - 8))->entry;
+    ResEntry* e = ((ResData*)((u8*)data - offsetof(ResData, body)))->entry;
     if (!e) {
         return 0;
     }
