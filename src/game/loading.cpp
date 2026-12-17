@@ -286,23 +286,11 @@ void GetTipsCamera(ValMatrix* out, f32* out_fov) {
     f32 fov;
     s32 t;
 
-    Vec* right = &cam.rot.x;
-    right->x = 1.0f;
-    right->y = 0.0f;
-    right->z = 0.0f;
-    cam.rot.y.x = 0.0f;
-    cam.rot.y.y = 1.0f;
-    cam.rot.y.z = 0.0f;
-    cam.rot.z.x = 0.0f;
-    cam.rot.z.y = 0.0f;
-    cam.rot.z.z = 1.0f;
-    cam.pos.x = 0.0f;
-    cam.pos.y = 0.0f;
-    cam.pos.z = 0.0f;
+    cam.Identity();
     GetStartLine(&center, &dir);
     FromGround(&cam.pos, &center);
     FromGround(&cam.rot.z, &dir);
-    PSVECCrossProduct(&cam.rot.y, &cam.rot.z, right);
+    PSVECCrossProduct(&cam.rot.y, &cam.rot.z, &cam.rot.x);
     t = GetMilliseconds() - gLoadingStartTime;
     f32 phase = (t % 50000) / 50000.0f;
     f32 angle = 6.2831855f * phase;
