@@ -404,13 +404,13 @@ void CarSound::Update() {
 
 
   /* replay.cpp (C++ linkage) */
-extern void RouteSoundToPlayer(void *, void *, long);
+extern "C" void RouteSoundToPlayer(GameSound *sound, s32 player, int on);
 
 // Applies the current mode (0 while IsReplayScreenActive is set, otherwise 2) to the three optional parts.
 void CarSound::Reset() {
-    void *owner = (void *)vehicle->index;
-    long busy = IsReplayScreenActive();
-    long mode = 2;
+    int owner = vehicle->index;
+    int busy = IsReplayScreenActive();
+    int mode = 2;
     if (busy) mode = 0;
     if (heatBeep != 0)
         RouteSoundToPlayer(heatBeep, owner, mode);
