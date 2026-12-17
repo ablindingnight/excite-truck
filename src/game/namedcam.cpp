@@ -271,12 +271,8 @@ void StartReturnToCarCam(int slot) {
         records[slot].nextMode = 4;
         f32 d = GetCameraPitchOffset(4, 0.0f);
         const ValVec3& forward = records[slot].carFrame.rot.z;
-        look.pos.x = records[slot].carFrame.pos.x + forward.x * d;
-        look.pos.y = records[slot].carFrame.pos.y + forward.y * d;
-        look.pos.z = records[slot].carFrame.pos.z + forward.z * d;
-        look.rot.z.x = forward.x;
-        look.rot.z.y = forward.y;
-        look.rot.z.z = forward.z;
+        AddScaledVec3(&look.pos, records[slot].carFrame.pos, forward, d);
+        look.rot.z = forward;
         look.rot.y.x = 0.0f;
         look.rot.y.y = 1.0f;
         look.rot.y.z = 0.0f;

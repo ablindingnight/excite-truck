@@ -909,8 +909,6 @@ CarTypeMap* FindCarTypeMap(int type) {
     return m;
 }
 
-// Form unproven: retail reaches the Racer on the stack through a pointer set up once before the loop (rp). Its member
-// addresses stay &racer + offset (addi r1,8 then +24/+88), and it is passed before d in both CarModel calls.
 void CreateRaceCars(const RaceSetup* setup) {
     const RaceCars* cars;
     const CarDef* d;
