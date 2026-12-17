@@ -5,6 +5,9 @@
 // The movie player opens any name as "video/<name>.bik"; the TEV setups also cover the glare pass.
 // Talks to: gx, kernel (DrawVideoFrame), file, movieinfo; the Bink library is in the unk_8011*.c units.
 #include "game/bink.h"
+extern "C" {
+#include "game/bink_internal.h"
+}
 
 struct Video;
 #include "game/tev.h"
@@ -34,12 +37,10 @@ struct Video;
 // GXColorS10: the SDK's.
 
 extern "C" {
-void* BinkOpen(const char* name, u32 flags);  // BinkOpen
-void BinkGetFrameBuffersInfo(void* player, void* frame_buffers);
-void BinkRegisterFrameBuffers(void* player, void* frame_buffers);
-void BinkClose(void* player);  // BinkClose
-void BinkDoFrame(void* player);  // BinkDoFrame
-void BinkNextFrame(void* player);  // BinkNextFrame
+StreamPlayer* BinkOpen(const char* name, u32 flags);
+void BinkGetFrameBuffersInfo(StreamPlayer* player, void* frame_buffers);
+void BinkRegisterFrameBuffers(StreamPlayer* player, void* frame_buffers);
+s32 BinkDoFrame(StreamPlayer* player);
 void BinkSetMemory(void* (*malloc_callback)(u32), void (*free_callback)(void*));
 void BinkSetSoundSystem(void* fn, void* arg);
 struct StreamAllocator;
@@ -500,7 +501,7 @@ void ResetTevEnvMapModulation(void) {
 
 struct BinkMovie {
     u32 magic;        // offset 0x0
-    u32* bink;        // offset 0x4
+    StreamPlayer* bink;        // offset 0x4
     char name[0x40];  // offset 0x8
     u8 loop;          // offset 0x48
     u8 pad49[3];
@@ -543,7 +544,7 @@ void LoadBinkMovie(BinkMovie* m) {
         ReadFileBuffer(fd, hdr, 0x20);
         FileClose(&fd);
     }
-    m->bink = (u32*)BinkOpen(m->name, 0x100400);
+    m->bink = BinkOpen(m->name, 0x100400);
     if (m->bink) {
         DebugPrint("bink: opened %s", m->name);
         BinkGetFrameBuffersInfo(m->bink, &m->video.info);
@@ -601,7 +602,7 @@ void UnloadBinkMovie(BinkMovie* m) {
 
 void UpdateBinkMovie(BinkMovie* r) {
     BinkMovie* m = fn_802E0BA4(r);
-    if (m->bink && m->bink[7]) {
+    if (m->bink && m->bink->done) {
         DebugPrint("bmovie: movie has error");
         CloseBinkMovie(m);
     }
@@ -653,15 +654,15 @@ void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
     u16 ix[6] = {0, 1, 2, 2, 1, 3};
     mrDrawIndexedColorTriangles(v, 4, ix, 6);
     EndTexturedDraw();
-    u32* b = m->bink;
+    StreamPlayer* b = m->bink;
     x = 320.0f + x;
     y = 240.0f + -y;
-    f32 sx = w / b[0];
-    f32 sy = h / b[1];
+    f32 sx = w / b->width;
+    f32 sy = h / b->height;
     GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
     GXSetColorUpdate(GX_TRUE);
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_NEVER, 0);
-    DrawVideoFrame(&m->video, m->bink[0], m->bink[1], x, y, sx, sy, 1.0f);
+    DrawVideoFrame(&m->video, m->bink->width, m->bink->height, x, y, sx, sy, 1.0f);
     SetGxTevAlpha(1.0f);
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
