@@ -91,7 +91,7 @@ struct PartSys : PartParams {
     void Integrate(V3* out, const Particle* particle, f32 age);
     void DrawSprites(Particle* particle, int n);
     void DrawAnimated(Particle* particle, int n);
-    f32 CellOf(int n) { return (f32)n * cell; }
+    f32 CellOf(int n) { return n * cell; }
     void DrawRotating(Particle* particle, int n);
     int CanEmit(void) { return accum >= 1.0f - __float_epsilon[0] && head != tail; }
     Particle* parts;  // offset 0x8C
@@ -749,7 +749,7 @@ void PartSys::SetParams(const PartParams* params) {
     switch (params->type) {
     case 1:
         grid = PowerOf4Sqrt(frames);
-        cell = 1.0f / (f32)grid;
+        cell = 1.0f / grid;
         break;
     }
     drag = Clamp(drag, 0.0f, 1.0f);
@@ -908,7 +908,7 @@ void PartSys::DrawAnimated(Particle* particle, int n) {
         f32 age = t0 - particle->birth;
         f32 t = age * invLife;
         f32 size = 0.5f * (sizeConst + sizeRamp * age + 0.5f * sizeAccel * Sq(age));
-        int frame = (particle->frame + (int)(t * ((f32)frames * animRamp))) % frames;
+        int frame = (particle->frame + (int)(t * (frames * animRamp))) % frames;
         V3 pos;
         Integrate(&pos, particle, age);
         ValMatrix m = *GetCameraMatrix();
@@ -957,7 +957,7 @@ void PartSys::DrawRotating(Particle* particle, int n) {
         size = 0.5f * (sizeConst + sizeRamp * age + 0.5f * sizeAccel * Sq(age));
         size = MaxF(size, 0.001f);
         inv = 1.0f / (1.414f * size);
-        f32 ang = 6.2831855f * (f32)particle->spin / 256.0f + particle->angVel * age * (angConst + angRamp * t);
+        f32 ang = 6.2831855f * particle->spin / 256.0f + particle->angVel * age * (angConst + angRamp * t);
         ang = (f32)fmod(ang, 6.2831855f);
         ang = 6.2831855f + ang;
         V3 pos;

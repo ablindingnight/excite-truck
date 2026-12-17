@@ -141,7 +141,7 @@ char* FormatFlagNames(char* buf, int capacity, u32 flags, const FlagName* tbl) {
 }
 
 u8 InterpolateAndClampValue(u32 a, u32 b, f32 t) {
-    f32 f = (f32)a + t * ((f32)b - (f32)a);
+    f32 f = a + t * ((f32)b - (f32)a);
     return ClampByte(Round(f));
 }
 

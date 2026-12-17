@@ -230,7 +230,7 @@ RVec3 Home(int car) {
     IdealPoint* point = t->line->Points();
     RVec3 v;
     FromGround(&v, &point->pos);
-    v.y = -1000.0f + (f32)(car * 2);
+    v.y = -1000.0f + (car * 2);
     return v;
 }
 

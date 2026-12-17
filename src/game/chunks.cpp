@@ -439,7 +439,7 @@ void CarChunks::FreeModels(void) {
 }
 
 static inline int Dim(u32 c) {
-    int v = 0.5f * (f32)(c & 0xFF);
+    int v = 0.5f * (c & 0xFF);
     return v > 0xFF ? 0xFF : v;
 }
 

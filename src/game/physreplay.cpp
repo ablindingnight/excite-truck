@@ -265,7 +265,7 @@ u32 GetReplayFrameIndexAt(Replay* replay, s32 time) {
     return i;
 }
 
-f32 GetReplayFrameFraction(Replay* replay, s32 time) { return (f32)((time - GetReplayStartTime(replay)) % 6) / 6.0f; }
+f32 GetReplayFrameFraction(Replay* replay, s32 time) { return ((time - GetReplayStartTime(replay)) % 6) / 6.0f; }
 
 // Replay X spans [-300, 300]. Keep its constants in the retail pool order.
 namespace {

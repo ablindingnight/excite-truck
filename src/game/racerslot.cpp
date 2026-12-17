@@ -158,7 +158,7 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
     } else {
         cam->reset = 0;
     }
-    s->t += 0.016683351f * (f32)(gPhysicsFrame - s->frameNo);
+    s->t += 0.016683351f * (gPhysicsFrame - s->frameNo);
     if (gPhysicsFrame != s->frameNo) {
         ValVec3 at = cam->carFrame.pos;
         AddScaledVec3(&at, at, cam->carFrame.rot.y, 0.7f);

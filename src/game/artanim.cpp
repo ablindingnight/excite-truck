@@ -594,7 +594,7 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
                     ResetTevAlpha();
                 } else if (e->type == 1) {
                     u32 text_color = e->text.color;
-                    f32 av = alpha * (f32)(text_color >> 24);
+                    f32 av = alpha * (text_color >> 24);
                     int text_alpha = ClampByte(Round(av));
                     PrintfGTextXform(e->fontHandle, 0.0f, 0.0f, 0.0f,
                                 ARGB(text_alpha, text_color >> 16, text_color >> 8, text_color),

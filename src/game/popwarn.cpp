@@ -447,7 +447,7 @@ public:
     // Two cup tiles side by side, the selected one lit; the row slides toward the selection.
     virtual void Draw(void) {
         for (int i = 0; i < count; i++) {
-            f32 off = 300.0f * ((f32)i - pos) - 100.0f;
+            f32 off = 300.0f * (i - pos) - 100.0f;
             bool cur = i == sel;
             gArtSet* art = cur ? tileSel : tile;
             DrawArtPictureAtPosition(art, 0, 200.0f + off - GetPictureWidth(art, 0), 100.0f, 0.0f);
@@ -523,7 +523,7 @@ int HandleE3TrackSelection(void) {
 
 void FadeOutMenuMusic(void) {
     for (int i = 0; i < 50; i++) {
-        SetMenuMusicScale(1.0f - (f32)i / 49.0f);
+        SetMenuMusicScale(1.0f - i / 49.0f);
         KeepSystemAlive();
         BusyWaitMilliseconds(16);
     }
@@ -1070,7 +1070,7 @@ extern "C" {
 // Attract-mode cursor drift: x eases in with a sway 1.5 s after gThankYouStartTime; y follows a fixed curve over x.
 void CalculateAttractModeCursorDrift(f32 x, f32 y, f32* outX, f32* outY) {
     int ms = GetMilliseconds() - gThankYouStartTime - 1500;
-    f32 t = Clamp((f32)ms / 1000.0f, 0.0f, 1.0f);
+    f32 t = Clamp(ms / 1000.0f, 0.0f, 1.0f);
     f32 u = 1.0f - t;
     f32 sway = (f32)sin(956.0f * u);
     *outX = x + 3.0f * sway;

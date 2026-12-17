@@ -33,8 +33,8 @@ extern "C" {
 
 // One vertex at (x, y) in bar space: x in [-1, 1] across the divider, y in [0, 1] down the screen.
 void DrawBarVertex(u32 color, int idx, f32 x, f32 y, f32 u, f32 v) {
-    f32 px = (f32)gScreenWidth * Lerp(0.49f, 0.51f, (x - -1.0f) / 2.0f);
-    f32 py = (f32)gScreenHeight * Lerp(0.93f, 0.07f, y);
+    f32 px = gScreenWidth * Lerp(0.49f, 0.51f, (x - -1.0f) / 2.0f);
+    f32 py = gScreenHeight * Lerp(0.93f, 0.07f, y);
     RVec3 p(px, py, 0.0f);
     AddStripDrawVertex(p.x, p.y, p.z, u, v, color, idx);
 }
@@ -65,7 +65,7 @@ int IsAnyViewCarRacing(void) {
 
 void DrawCarPositionIndicators(void) {
     f32 lapLen = GetCenterLineLength();
-    f32 total = lapLen * (f32)GetRaceProgress()->laps;
+    f32 total = lapLen * GetRaceProgress()->laps;
     int n = GetViewCount();
     for (int i = 0; i < n; i++) {
         int car = GetViewCar(i);
@@ -77,7 +77,7 @@ void DrawCarPositionIndicators(void) {
                 lap = 1;
                 dist = 0.0f;
             }
-            f32 p = (dist + (f32)(lap - 1) * lapLen) / total;
+            f32 p = (dist + (lap - 1) * lapLen) / total;
             p = MinF(1.0f, p);
             int a = (int)LerpRange(0.0f, 0.02f, 0.0f, 255.0f, p);
             u32 color = (a << 24) | ((i == 0 ? 0xFFFF0000 : 0xFF0000FF) & 0xFFFFFF);
@@ -125,17 +125,17 @@ void DrawSplitScreenDivider(void) {
     Begin2DDrawUnscaled(-1);
     BeginStripDraw(0x10);
     f32 ys[4] = {0.0f, 0.08f, 0.92f, 1.0f};
-    f32 w = 0.5f * (0.01f * (f32)gScreenWidth);
+    f32 w = 0.5f * (0.01f * gScreenWidth);
     f32 ws[4] = {1.5f * w, w, w, 1.5f * w};
-    f32 cx = (f32)gScreenWidth / 2.0f;
+    f32 cx = gScreenWidth / 2.0f;
     for (int i = 0; i < 4; i++) {
         f32 height = gScreenHeight;
         DividerVertex(0x00404040, i > 0, cx + ws[i], ys[i] * height);
-        DividerVertex(0xFF404040, i > 0, cx, (f32)gScreenHeight * ys[i]);
+        DividerVertex(0xFF404040, i > 0, cx, gScreenHeight * ys[i]);
     }
     for (int i = 0; i < 4; i++) {
-        DividerVertex(0x00404040, i > 0, cx - ws[i], (f32)gScreenHeight * ys[i]);
-        DividerVertex(0xFF404040, i > 0, cx, (f32)gScreenHeight * ys[i]);
+        DividerVertex(0x00404040, i > 0, cx - ws[i], gScreenHeight * ys[i]);
+        DividerVertex(0xFF404040, i > 0, cx, gScreenHeight * ys[i]);
     }
     EndStripDraw();
     EndTexturedDraw();
@@ -152,10 +152,10 @@ void DrawSplitScreenMessages(void) {
     SetRenderCamera(&m);
     static LocString finish("SplitScreen:FINISH");
     static LocString start("SplitScreen:START");
-    FormatAndPrintText(0.75f, -1, 0xC, 0.5f * (f32)gScreenWidth, 3.0f + 0.07f * (f32)gScreenHeight, start.Get());
+    FormatAndPrintText(0.75f, -1, 0xC, 0.5f * gScreenWidth, 3.0f + 0.07f * gScreenHeight, start.Get());
     f32 margin = 4.0f;
-    f32 y = 0.93f * (f32)gScreenHeight + margin;
-    FormatAndPrintText(0.75f, -1, 0x24, 0.5f * (f32)gScreenWidth, y, finish.Get());
+    f32 y = 0.93f * gScreenHeight + margin;
+    FormatAndPrintText(0.75f, -1, 0x24, 0.5f * gScreenWidth, y, finish.Get());
     SetRenderCamera(&saved);
 }
 

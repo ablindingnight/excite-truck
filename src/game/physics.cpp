@@ -322,7 +322,7 @@ f32 GetSlowMotionScale(void) { return gSlowMotionScale; }
 
 void SetPhysicsFrame(s32 frame) {
     gPhysicsFrame = frame;
-    gPhysicsTime = 0.016683351f * (f32)frame;
+    gPhysicsTime = 0.016683351f * frame;
 }
 
 void PhysicsUpdateFade(void) { UpdateFadeState(); }
@@ -348,7 +348,7 @@ StatePacket* PhysicsGetStatePacked(void) {
         }
         now = GetMicroseconds();
     }
-    f32 dt = 0.001f * (f32)(now - start);
+    f32 dt = 0.001f * (now - start);
     gPhysicsWaitTime = dt + 0.95f * (gPhysicsWaitTime - dt);
     StatePacket* pkt = PackPhysicsState();
     pkt->fade = UpdateFadeAlpha();
@@ -566,7 +566,7 @@ int UpdateFadeAlpha(void) {
     } else {
         a = gPhysFader.alpha;
     }
-    SetVolumeClamped(gPhysicsVolumeHandle, (f32)(255 - a) / 255.0f);
+    SetVolumeClamped(gPhysicsVolumeHandle, (255 - a) / 255.0f);
     return a;
 }
 

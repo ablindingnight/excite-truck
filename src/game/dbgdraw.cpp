@@ -152,8 +152,8 @@ void DrawDebugArrow(const ValVec3* pos, const ValVec3* dir, f32 size, u32 color)
     u32 dark = HalveColor(color);
     for (int i = 0; i < 5; i++) {
         vertices[i].color = color;
-        vertices[i].u = 0.1f * (f32)i;
-        vertices[i].v = 0.1f * (f32)i;
+        vertices[i].u = 0.1f * i;
+        vertices[i].v = 0.1f * i;
         AddV(&vertices[i], &vertices[i], pos);
     }
     vertices[0].color = dark;

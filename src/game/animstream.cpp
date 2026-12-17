@@ -224,7 +224,7 @@ void InitializeAnimationInstance(AnimInst* a, AnimRes* r, f32 t) {
 }
 
 
-static inline f32 Dequant(u32 v, f32 lo, f32 range) { return ((f32)v - lo) / range; }
+static inline f32 Dequant(u32 v, f32 lo, f32 range) { return (v - lo) / range; }
 
 void LoadAnimationFrameData(AnimInst* a, f32 dt) {
     AnimRes* r = a->res;

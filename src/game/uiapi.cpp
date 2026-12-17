@@ -331,7 +331,7 @@ extern "C" void UpdateUIFrameTime(void) {
     int now = GetMilliseconds();
     if (IsHomeButtonActive() == 0) {
         // frame time in seconds, capped at a quarter second
-        float dt = 0.001f * (float)(now - gUILastFrameTime);
+        float dt = 0.001f * (now - gUILastFrameTime);
         gUIFrameTime = 0.25f < dt ? 0.25f : dt;
     } else {
         gUIFrameTime = 0.0f;

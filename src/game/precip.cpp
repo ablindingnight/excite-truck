@@ -186,7 +186,7 @@ f32 CalculateDeltaTime(void) {
         s32 now = GetMilliseconds();
         s32 d = now - gPrecipLastTime;
         gPrecipLastTime = now;
-        return MinF((f32)d / 1000.0f, 0.05f);
+        return MinF(d / 1000.0f, 0.05f);
     }
     return GetWorldFrameTime();
 }
@@ -585,7 +585,7 @@ void SnowSystem::Draw(void) {
         for (int gy = 0; gy < gScreenHeight / 64 + 1; gy++) {
             int y1 = (gy + 1) * 64;
             DrawTexturedScreenRect(gx * 64, gy * 64, ClipGridEdge(gScreenWidth, (gx + 1) * 64), ClipGridEdge(gScreenHeight, y1),
-                        driftX + (f32)(gx * 7) / 3.0f, driftY + (f32)(gy * 7) / 5.0f, (1.0f + driftX) + (f32)(gx * 7) / 3.0f, (1.0f + driftY) + (f32)(gy * 7) / 5.0f, 0x6EFFFFFF);
+                        driftX + (gx * 7) / 3.0f, driftY + (gy * 7) / 5.0f, (1.0f + driftX) + (gx * 7) / 3.0f, (1.0f + driftY) + (gy * 7) / 5.0f, 0x6EFFFFFF);
         }
     }
     EndWeatherDraw();
@@ -608,7 +608,7 @@ void SnowSystem::Frustum(void) {
     f32 k = 0.0050000004f;
     f32 s = f + n;
     f32 b = -0.1f * s - 2.0f * f * n;
-    f32 c = n * (f * k) - 0.05f * ((f32)w * (4.0f * n)) * (f - n) / (2.0f * t);
+    f32 c = n * (f * k) - 0.05f * (w * (4.0f * n)) * (f - n) / (2.0f * t);
     near = 0.3f + n;
     far = (-b + (f32)sqrt(Sq(b) - 4.0f * s * c)) / (2.0f * s);
 }
@@ -775,7 +775,7 @@ void RainSystem::Frustum(void) {
     tanHalf = t;
     f32 s = f + n;
     f32 b = -0.5f * s - 2.0f * f * n;
-    f32 c = n * (f / 8.0f) - 0.015f * ((f32)w * (4.0f * n)) * (f - n) / (2.0f * t);
+    f32 c = n * (f / 8.0f) - 0.015f * (w * (4.0f * n)) * (f - n) / (2.0f * t);
     near = 1.0f + n;
     far = (-b + (f32)sqrt(Sq(b) - 4.0f * s * c)) / (2.0f * s);
 }
@@ -940,10 +940,10 @@ void Mist::Draw(void) {
         f32 old = SwapTexLodBias(pointScale);
         BeginTexturedDrawWorld(tex);
         if (BeginBillboards(count)) {
-            f32 k = (f32)a / Sq(rad);
+            f32 k = a / Sq(rad);
             for (int i = 0; i < count; i++) {
                 WPt* p = &pts[i];
-                int b = (int)((f32)a - k * PSVECSquareDistance(p, &center));
+                int b = (int)(a - k * PSVECSquareDistance(p, &center));
                 b = b > 0 ? b : 0;
                 f32 s = 0.5f * size;
                 f32 x = p->x;

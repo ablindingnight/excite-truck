@@ -357,7 +357,7 @@ void AdjustCameraNearPlane(CamView* p) {
     f32 nearZ = p->nearZ;
     f32 s = nearZ * p->tanHalf;
     f32 hx = s / gWidescreenScale;
-    f32 hy = ((f32)p->h * s) / (f32)p->w;
+    f32 hy = (p->h * s) / p->w;
     f32 lift = 0.0f;
     for (int i = 0; i < 4; i++) {
         f32 cx = (i & 1) ? hx : -hx;
@@ -637,7 +637,7 @@ extern f32 gCrashCameraStartTime;
 // Crash camera: for three seconds after a crash, fade the crash volume out and back in (the cheer the
 // other way) and swing the camera once round a pivot ahead of it; then restore the volume and resume.
 void HandleCrashCameraEffect(CamRec* c) {
-    f32 t = 0.001f * (f32)GetMilliseconds() - gCrashCameraStartTime;
+    f32 t = 0.001f * GetMilliseconds() - gCrashCameraStartTime;
     if (t > 3.0f) {
         gCrashCameraActive = 0;
         gCrashCameraStartTime = -999.0f;

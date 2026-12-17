@@ -656,8 +656,8 @@ extern "C" void DrawTrackMusicMenu(void) {
             TextElem numBox;
             char buf[0xFF];
             nameBox = *name;
-            nameBox.pos.x = nameBox.pos.x + step.x * (float)row;
-            nameBox.pos.y = nameBox.pos.y + step.y * (float)row;
+            nameBox.pos.x = nameBox.pos.x + step.x * row;
+            nameBox.pos.y = nameBox.pos.y + step.y * row;
             numBox = *num;
             numBox.pos.x = nameBox.pos.x + col.x;
             numBox.pos.y = nameBox.pos.y + col.y;

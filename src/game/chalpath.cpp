@@ -670,12 +670,12 @@ void EventNode::Draw(void) {
     if (sel && !gShowingChallengeRecords) {
         GetUIPulseGlow(&alpha, &grow, &color, 0);
         f32 half = 0.5f;
-        f32 hw = half * (f32)w;
-        f32 hh = half * (f32)h;
+        f32 hw = half * w;
+        f32 hh = half * h;
         u32 draw_color = ARGB(alpha, tile >> 16, tile >> 8, tile);
         f32 nx = x - grow * hw;
         f32 ny = y + grow * hh;
-        DrawArtPictureRect(art, nx, ny, 0.0f, (1.0f + grow) * (f32)w, (1.0f + grow) * (f32)h, part, draw_color);
+        DrawArtPictureRect(art, nx, ny, 0.0f, (1.0f + grow) * w, (1.0f + grow) * h, part, draw_color);
     }
     DrawColoredText(event->TrackName(), font, 15.0f + x, y + sTextY, color, 0x11, 0.65f, 0.0f, 1.0f);
     const char* grade = event->BestGrade() != -1 ? GetGradeDisplayName(event->BestGrade()) : "-";
@@ -727,10 +727,10 @@ void LevelNode::Draw(void) {
         tile = 0xFFFFFFFF;
     }
     static f32 sPeriod = kGrow + kShrink;
-    static f32 sSmallW = kSmall * (f32)w;
-    static f32 sSmallH = kSmall * (f32)h;
-    static f32 sBigW = kBig * (f32)w;
-    static f32 sBigH = kBig * (f32)h;
+    static f32 sSmallW = kSmall * w;
+    static f32 sSmallH = kSmall * h;
+    static f32 sBigW = kBig * w;
+    static f32 sBigH = kBig * h;
     if (focus_shown && gChallengeScreenShown) {
         UIShowGroup(index + 10);
     } else {
@@ -739,8 +739,8 @@ void LevelNode::Draw(void) {
     if (sel) {
         f32 fx = x - sBigW / 2.0f;
         f32 fy = y + sBigH / 2.0f;
-        f32 fw = sBigW + (f32)w;
-        f32 fh = sBigH + (f32)h;
+        f32 fw = sBigW + w;
+        f32 fh = sBigH + h;
         if (!focus_shown) {
             f32 now = GetElapsedSeconds();
             if (now - sStart > sPeriod) {
@@ -751,14 +751,14 @@ void LevelNode::Draw(void) {
                 f32 s = LerpRange(0.0f, kGrow, 0.0f, 1.0f, t);
                 fx = Lerp(x - sSmallW / 2.0f, x - sBigW / 2.0f, Ease(s));
                 fy = Lerp(y + sSmallH / 2.0f, y + sBigH / 2.0f, Ease(s));
-                fw = Lerp(sSmallW + (f32)w, sBigW + (f32)w, Ease(s));
-                fh = Lerp(sSmallH + (f32)h, sBigH + (f32)h, Ease(s));
+                fw = Lerp(sSmallW + w, sBigW + w, Ease(s));
+                fh = Lerp(sSmallH + h, sBigH + h, Ease(s));
             } else {
                 f32 s = LerpRange(kGrow, kGrow + kShrink, 0.0f, 1.0f, t);
                 fx = Lerp(x - sBigW / 2.0f, x - sSmallW / 2.0f, Ease(s));
                 fy = Lerp(y + sBigH / 2.0f, y + sSmallH / 2.0f, Ease(s));
-                fw = Lerp(sBigW + (f32)w, sSmallW + (f32)w, Ease(s));
-                fh = Lerp(sBigH + (f32)h, sSmallH + (f32)h, Ease(s));
+                fw = Lerp(sBigW + w, sSmallW + w, Ease(s));
+                fh = Lerp(sBigH + h, sSmallH + h, Ease(s));
             }
             GetUIHighlightColor(&color);
         } else {

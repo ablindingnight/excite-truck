@@ -152,7 +152,7 @@ public:
             case kKeyLeft:
                 if (!value) {
                     value = 1;
-                    start = (f32)GetMilliseconds() / 1000.0f;
+                    start = GetMilliseconds() / 1000.0f;
                 }
                 break;
             case kKeyRight:
@@ -165,7 +165,7 @@ public:
         return OptionItem::Key(key);
     }
     virtual void Update(void) {
-        if ((f32)GetMilliseconds() / 1000.0f - start < 0.5f) {
+        if (GetMilliseconds() / 1000.0f - start < 0.5f) {
             // NOTE (form unproven, verdict: legitimate source; Codex locator lead, 2026-11-04): the two named argument locals give the original's
             // load order (both floats before pad); a const or literal form loads pad first.
             f32 strength = 1.0f;

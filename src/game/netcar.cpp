@@ -76,7 +76,7 @@ extern "C" {
 
 f32 CalculatePositionWithAcceleration(f32 p, f32 v, f32 a, f32 t) { return p + v * t + t * (0.5f * a * t); }
 
-f32 FramesToSeconds(s32 a, s32 b) { return 0.016683351f * (f32)(a - b); }
+f32 FramesToSeconds(s32 a, s32 b) { return 0.016683351f * (a - b); }
 
 f32 PacketFrameTime(s32 a, s32 b) { return 0.0192f * FramesToSeconds(a, b) / 0.016683351f; }
 

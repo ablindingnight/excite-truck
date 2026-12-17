@@ -140,7 +140,7 @@ void PlaceCarOnGrid(Respawn* respawn, int car, int mode) {
     } else {
         side = -kGridColumnOffset;
     }
-    row = -GetLeagueCarLength() / 2.0f - (f32)(car / 2) * row;
+    row = -GetLeagueCarLength() / 2.0f - (car / 2) * row;
     f32 back = 100.0f;
     IdealPoint* first = ((CenterLine*)GetRacingLines()->GetRacingLine(0))->Points();
     IdealPoint* p = first;
@@ -258,9 +258,9 @@ void PlaceCarInStartSlot(Respawn* respawn, int slot, int mode) {
     if (GetUtilCenterline()->line->start) {
         IdealPoint* st = GetUtilCenterline()->line->start;
         f32 base = 200.0f + st->dist;
-        PlaceCarOnLine(respawn, GetUtilCenterline(), 0.0f, (kFirstSlotOffset + base) + (f32)slot * spacing);
+        PlaceCarOnLine(respawn, GetUtilCenterline(), 0.0f, (kFirstSlotOffset + base) + slot * spacing);
     } else {
-        PlaceCarAlongLine(respawn, GetUtilCenterline(), 0, 0.0f, (f32)slot * spacing, 0.0f);
+        PlaceCarAlongLine(respawn, GetUtilCenterline(), 0, 0.0f, slot * spacing, 0.0f);
     }
 }
 

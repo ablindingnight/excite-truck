@@ -5,7 +5,7 @@
 #include <math.h>
 
 static inline f32 SinePulse(s32 frame, int period) {
-    f32 s = sin(6.2831855f * (f32)(frame % period) / (f32)period);
+    f32 s = sin(6.2831855f * (frame % period) / period);
     return 0.5f + 0.5f * s;
 }
 

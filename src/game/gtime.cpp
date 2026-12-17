@@ -26,7 +26,7 @@ void CheckTimePrecisionReset(void) {
     }
 }
 
-f32 GetElapsedSeconds(void) { return (f32)(gTimeNow - gTimeBase) / 1000.0f; }
+f32 GetElapsedSeconds(void) { return (gTimeNow - gTimeBase) / 1000.0f; }
 
 void ResetGTime(void) {
     gTimeBase = GetMilliseconds();

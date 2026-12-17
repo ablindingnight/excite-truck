@@ -1370,8 +1370,8 @@ void UpdateGxProjection(void) {
         f32 sy = 1.0f / gScreenshotTilesY;
         m[0][0] = m[0][0] / sx;
         m[1][1] = m[1][1] / sy;
-        m[0][2] = m[0][2] + (f32)(tx * 2 - gScreenshotTilesX + 1);
-        m[1][2] = m[1][2] - (f32)(ty * 2 - gScreenshotTilesY + 1);
+        m[0][2] = m[0][2] + (tx * 2 - gScreenshotTilesX + 1);
+        m[1][2] = m[1][2] - (ty * 2 - gScreenshotTilesY + 1);
     }
     GXSetProjection(m, GX_PERSPECTIVE);
 }
@@ -1880,8 +1880,8 @@ void DrawFullScreenQuad(void) {
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-    f32 u = (f32)gGxViewSetup.vw / 640.0f;
-    f32 v = u * (f32)gGxViewSetup.vh / 448.0f;
+    f32 u = gGxViewSetup.vw / 640.0f;
+    f32 v = u * gGxViewSetup.vh / 448.0f;
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     WGPIPE.f = 0.0f;
     WGPIPE.f = 0.0f;

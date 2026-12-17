@@ -656,8 +656,8 @@ void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
     u32* b = m->bink;
     x = 320.0f + x;
     y = 240.0f + -y;
-    f32 sx = w / (f32)b[0];
-    f32 sy = h / (f32)b[1];
+    f32 sx = w / b[0];
+    f32 sy = h / b[1];
     GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
     GXSetColorUpdate(GX_TRUE);
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_NEVER, 0);

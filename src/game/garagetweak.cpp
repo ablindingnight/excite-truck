@@ -83,7 +83,7 @@ void CollectCarTweaks(void) {
         AddCarTuningEntries(car, &collector);
         for (int i = 0; i < gGarageTweakCount; i++) {
             Tweak* t = &gGarageTweaks[i];
-            *t->value = t->step * (f32)Round(*t->value / t->step);
+            *t->value = t->step * Round(*t->value / t->step);
             t->def = *t->value;
         }
     }
@@ -138,10 +138,10 @@ void DrawGarageTweaks(void) {
     for (int i = -1; i < gGarageTweakCount; i++) {
         TextElem n = name;
         TextElem v = value;
-        n.pos.x += step.x * (f32)i;
-        n.pos.y += step.y * (f32)i;
-        v.pos.x += step.x * (f32)i;
-        v.pos.y += step.y * (f32)i;
+        n.pos.x += step.x * i;
+        n.pos.y += step.y * i;
+        v.pos.x += step.x * i;
+        v.pos.y += step.y * i;
         if (i == gGarageTweakSelection) {
             v.color = n.color = name2.color;
         }

@@ -43,7 +43,7 @@ public:
 #include "game/uilists.h"
 #include "game/mathutil.h"
 
-static inline f32 Snap(f32 v, f32 s) { return s * (f32)(int)(0.5f + v / s); }
+static inline f32 Snap(f32 v, f32 s) { return s * (int)(0.5f + v / s); }
 static inline int NearEq(f32 a, f32 b) {
     f32 d = __fabs(a - b);
     if (d <= __float_epsilon[0]) {
@@ -184,7 +184,7 @@ FloatValue::FloatValue(f32* target, f32 low, f32 high, f32 step_size, f32 minimu
     max = maximum;
     decimals = 0;
     f32 x = step_size;
-    while (x - (f32)(int)x > 0.001f && decimals < 4) {
+    while (x - (int)x > 0.001f && decimals < 4) {
         x *= 10.0f;
         decimals++;
     }
@@ -197,7 +197,7 @@ f32 FloatValue::GetFrac(void) { return (*value - min) / (max - min); }
 
 void FloatValue::SetFrac(f32 fraction) {
     f32 s = step;
-    *value = s * (f32)(int)(0.5f + (min + fraction * (max - min)) / s);
+    *value = s * (int)(0.5f + (min + fraction * (max - min)) / s);
 }
 
 void IntValue::Format(char* buf, int size) { sprintf(buf, fmt, *value); }
@@ -338,7 +338,7 @@ int IntValue::CanDec(void) { return min != *value; }
 
 f32 IntValue::GetFrac(void) { return (f32)(*value - min) / (f32)(max - min); }
 
-void IntValue::SetFrac(f32 fraction) { *value = min + (int)(fraction * (f32)(max - min)); }
+void IntValue::SetFrac(f32 fraction) { *value = min + (int)(fraction * (max - min)); }
 
 /* Helper name unproven: unused, so the linker strips its code, while the object keeps its string */
 static const char* SubmenuItemName(void) { return "submenu_item"; }

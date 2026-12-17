@@ -655,7 +655,7 @@ int GetPhysicsTicksToRun(PhysClock* clock) {
         {
             f32 acc = gPhysicsTickAlpha;
             n = (int)acc;
-            gPhysicsTickAlpha = acc - (f32)n;
+            gPhysicsTickAlpha = acc - n;
         }
         clock->resync = 1;
         return gPhysicsPaused ? 1 : n;
@@ -1098,7 +1098,7 @@ void ConvertPTimeToPhysicsTime(void) { GamePanic("ConvertPTimeToPhysicsTime: bad
 void ConvertPhysicsTickToPTime(void) { GamePanic("ConvertPhysicsTickToPTime: bad approximation"); }
 void ConvertPTimeToPhysicsTick(void) { GamePanic("ConvertPTimeToPhysicsTick: bad approximation"); }
 
-f32 GetPhysicsTimeDeviation(void) { return 0.016683351f * (f32)GetPhysicsTickDeviation(&gPhysicsClock); }
+f32 GetPhysicsTimeDeviation(void) { return 0.016683351f * GetPhysicsTickDeviation(&gPhysicsClock); }
 
 void PhobPrint(const char* fmt, ...) {}
 

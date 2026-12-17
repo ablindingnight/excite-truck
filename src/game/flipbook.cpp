@@ -212,7 +212,7 @@ FlipBook* FindFlipBookByName(const char* name) {
     return 0;
 }
 
-int LerpByte(u8 a, u8 b, f32 t) { return (f32)a + t * ((f32)b - (f32)a); }
+int LerpByte(u8 a, u8 b, f32 t) { return a + t * ((f32)b - (f32)a); }
 
 u32 LerpColorBytes(u32 c0, u32 c1, f32 t) {
     int b = LerpByte(c0, c1, t);

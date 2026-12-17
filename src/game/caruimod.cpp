@@ -594,10 +594,10 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
             pitch *= 3.0f;
         }
         if (state.active) {
-            f32 l = (f32)state.x - cx;
-            f32 t = (f32)state.y - cy;
-            f32 r = l + (f32)state.w;
-            f32 b = t + (f32)state.h;
+            f32 l = state.x - cx;
+            f32 t = state.y - cy;
+            f32 r = l + state.w;
+            f32 b = t + state.h;
             f32 p = MaxF(0.01f, proj);
             f32 f = hw / p;
             f32 a1 = (f32)AbsD((f32)atan(l / f));

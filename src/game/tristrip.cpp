@@ -170,12 +170,12 @@ void AddSkidRibbonSegment(const ValVec3* p, const ValVec3* tan, const ValVec3* s
     if (gSkidTriStrip.count > 0 && draw) {
         f32 len = GetDistanceToCamera(&gSkidTriStrip.p0);
         int n = gSkidTriStrip.subdiv;
-        int m = (int)((f32)n - len * gSkidTriStrip.scale);
+        int m = (int)(n - len * gSkidTriStrip.scale);
         int k = MaxI(m, 1);
         if (k < n) {
             n = k;
         }
-        f32 step = 1.0f / (f32)n;
+        f32 step = 1.0f / n;
         if (gTriStripVertexCount + 2 + n * 2 > 60 || gTriStripIndexCount + n * 6 > 174) {
             FlushTriStrip();
         }
@@ -197,7 +197,7 @@ void AddSkidRibbonSegment(const ValVec3* p, const ValVec3* tan, const ValVec3* s
         gTriStripVertexCount++;
         v1->color = c0;
         for (int i = 1; i <= n; i++) {
-            f32 t = (f32)i * step;
+            f32 t = i * step;
             f32 t2 = t * t;
             f32 t3 = t2 * t;
             u32 c = (ClampByte(255.0f * Lerp(gSkidTriStrip.alpha, alpha, t)) << 24) | 0xFFFFFF;

@@ -844,7 +844,7 @@ void FencePole::Reset(void) {
                 for (int j = 0; j < 5; j++) {
                     if (j > 0) {
                         PanelVert* v = &verts[nv++];
-                        f32 t = (f32)j / 5.0f;
+                        f32 t = j / 5.0f;
                         v->pos.x = b.x * (1.0f - t);
                         v->pos.y = b.y * (1.0f - t);
                         v->pos.z = b.z * (1.0f - t);

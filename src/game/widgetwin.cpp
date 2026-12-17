@@ -102,8 +102,8 @@ void DrawWindowCursor(void) {
         SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
         ResetTransformMatrix(&m);
         SetRenderCamera(&m);
-        x = (f32)gPointerX - 320.0f;
-        y = 240.0f - (f32)gPointerY;
+        x = gPointerX - 320.0f;
+        y = 240.0f - gPointerY;
         if (cursor) {
             DrawImageFrame(cursor, 0, x, y, 0.0f);
         } else {
@@ -165,8 +165,8 @@ void RenderWidgetWindows(void) {
 void PollWindowInput(void) {
     CursorState p;
     if (PollQueuedEvent(&p)) {
-        gPointerX = (s32)(640.0f * (f32)p.x / (f32)gScreenWidth);
-        gPointerY = (s32)(480.0f * (f32)p.y / (f32)gScreenHeight);
+        gPointerX = (s32)(640.0f * p.x / gScreenWidth);
+        gPointerY = (s32)(480.0f * p.y / gScreenHeight);
         if (gActiveWindow) {
             switch (p.op) {
             case 1:

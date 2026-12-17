@@ -243,13 +243,13 @@ void CalculateTextBounds(int style,const char* text,f32 x,f32 y,f32* outLeft,f32
         GetStampOffset(s->stamp,&ox,&oy);
         int width=GetStampWidth(s->stamp);
         int height=GetStampHeight(s->stamp);
-        left=StyleMinimum(x,x-(f32)ox);
-        right=StyleMaximum(right,(f32)width+(x-(f32)ox));
-        top=StyleMinimum(top,y-(f32)oy);
-        bottom=StyleMaximum(bottom,(f32)height+(y-(f32)oy));
+        left=StyleMinimum(x,x-ox);
+        right=StyleMaximum(right,width+(x-ox));
+        top=StyleMinimum(top,y-oy);
+        bottom=StyleMaximum(bottom,height+(y-oy));
     } else if(s->image) {
-        right=StyleMaximum(x,x+(f32)GetImageWidth(s->image));
-        bottom=StyleMaximum(bottom,y+(f32)GetImageHeight(s->image));
+        right=StyleMaximum(x,x+GetImageWidth(s->image));
+        bottom=StyleMaximum(bottom,y+GetImageHeight(s->image));
     }
     if(text) {
         height=0.0f;
@@ -258,7 +258,7 @@ void CalculateTextBounds(int style,const char* text,f32 x,f32 y,f32* outLeft,f32
         GTextFont* font=s->TextFont();
         if(font) {
             if(s->height<1.0f) height=(f32)lines*(f32)GetGTextFontHeight(font);
-            else height=(s->height*(f32)(lines*GetGTextFontHeight(font)))/(f32)GetGTextFontHeight(font);
+            else height=(s->height*(lines*GetGTextFontHeight(font)))/GetGTextFontHeight(font);
         }
         width=0.0f;
         for(int i=0;i<lines;i++) {
@@ -270,7 +270,7 @@ void CalculateTextBounds(int style,const char* text,f32 x,f32 y,f32* outLeft,f32
             if(s->TextFont()) {
                 if(s->height<1.0f) width=StyleMaximum(width,CalculateMultilineTextWidth(s->TextFont(),text,n));
                 else {
-                    width=StyleMaximum(width,(s->height*CalculateMultilineTextWidth(s->text_font,text,n))/(f32)GetGTextFontHeight(s->text_font));
+                    width=StyleMaximum(width,(s->height*CalculateMultilineTextWidth(s->text_font,text,n))/GetGTextFontHeight(s->text_font));
                 }
             }
             end=strchr(text,10);text=end;if(text)text++;
@@ -285,17 +285,17 @@ void CalculateTextBounds(int style,const char* text,f32 x,f32 y,f32* outLeft,f32
             if(s->bitmap_font)dy=-(f32)GetFontAscentHeight(s->bitmap_font);
             if(s->text_font)dy=-(f32)GetGTextFontAscent(s->text_font);
         }
-        width+=0.5f*(f32)(GetFontTextWidth(s->bitmap_font,"X")+1);
+        width+=0.5f*(GetFontTextWidth(s->bitmap_font,"X")+1);
         int b;
         int a;
         a=(int)s->off_offset_x;b=(int)s->on_offset_x;
-        left=StyleMinimum(left,(x+dx)+(f32)(b<a?b:a));
-        right=StyleMaximum(right,(width+(x+dx))+(f32)(b>a?b:a));
+        left=StyleMinimum(left,(x+dx)+(b<a?b:a));
+        right=StyleMaximum(right,(width+(x+dx))+(b>a?b:a));
         int lowerOffset;
         int upperOffset;
         upperOffset=(int)s->off_offset_y;lowerOffset=(int)s->on_offset_y;
-        top=StyleMinimum(top,(y+dy)+(f32)(lowerOffset<upperOffset?lowerOffset:upperOffset));
-        bottom=StyleMaximum(bottom,(height+(y+dy))+(f32)(lowerOffset>upperOffset?lowerOffset:upperOffset));
+        top=StyleMinimum(top,(y+dy)+(lowerOffset<upperOffset?lowerOffset:upperOffset));
+        bottom=StyleMaximum(bottom,(height+(y+dy))+(lowerOffset>upperOffset?lowerOffset:upperOffset));
     }
     *outLeft=left;*outRight=right;*outTop=top;*outBottom=bottom;
 }
@@ -354,7 +354,7 @@ int CalculateStyleTextWidth(int style,const char* text) {
         if(s->text_font) {
             f32 scale;
             if(s->height<1.0f) scale=1.0f;
-            else scale=s->height/(f32)GetGTextFontHeight(s->text_font);
+            else scale=s->height/GetGTextFontHeight(s->text_font);
             width=(int)(scale*CalculateTextWidth(s->TextFont(),text,1.0f));
         }
         flags=s->alignment_flags;
@@ -402,10 +402,10 @@ int CalculateStyleTextHeight(int style,const char* text) {
         if(s->text_font) {
             f32 scale;
             if(s->height<1.0f) scale=1.0f;
-            else scale=s->height/(f32)GetGTextFontHeight(s->text_font);
-            if(s->alignment_flags&16) bottom=(int)(scale*(f32)GetGTextFontHeight(s->TextFont()) / 2.0f);
-            else if(s->alignment_flags&32) bottom=(int)(scale*(f32)GetGTextFontAscent(s->TextFont()));
-            else if(s->alignment_flags&64) bottom=(int)(scale*(f32)GetGTextFontHeight(s->TextFont()));
+            else scale=s->height/GetGTextFontHeight(s->text_font);
+            if(s->alignment_flags&16) bottom=(int)(scale*GetGTextFontHeight(s->TextFont()) / 2.0f);
+            else if(s->alignment_flags&32) bottom=(int)(scale*GetGTextFontAscent(s->TextFont()));
+            else if(s->alignment_flags&64) bottom=(int)(scale*GetGTextFontHeight(s->TextFont()));
             else bottom=0;
         }
         int extent=top+(bottom+MaxI(s->off_offset_y,s->on_offset_y));
@@ -448,8 +448,8 @@ void DrawStyledText(int style,int x,int y,int depth,int width,int height,const c
 
 void CalculateScreenPositionF(f32* px,f32* py,f32 x,f32 y) {
     CalculateScreenPosition(px,py,(int)x,(int)y);
-    *px+=x-(f32)(int)x;
-    *py-=y-(f32)(int)y;
+    *px+=x-(int)x;
+    *py-=y-(int)y;
 }
 
 static inline f32 BlendStyleByte(u32 a,u32 b,f32 t){ f32 bf=b; f32 af=a; return Lerp(af,bf,t); }
@@ -541,8 +541,8 @@ void DrawStyledLabel(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 un
             int n=end?(end-text):(int)strlen(text);
             strncpy(line,text,n);line[n]=0;
             f32 px,py;
-            f32 lineX=x+(f32)(alternate?(int)s->on_offset_x:(int)s->off_offset_x);
-            f32 lineY=y+(f32)(alternate?(int)s->on_offset_y:(int)s->off_offset_y);
+            f32 lineX=x+(alternate?(int)s->on_offset_x:(int)s->off_offset_x);
+            f32 lineY=y+(alternate?(int)s->on_offset_y:(int)s->off_offset_y);
             CalculateScreenPositionF(&px,&py,lineX,lineY);
             int flags=0;
             u32 color=s->foreground_colors[frame];
@@ -644,7 +644,7 @@ UIStyleRecordFields* GetUIStyle(int i) {return &gUIStyles[i];}
 
 f32 GetStyleTextScale(UIStyleRecordFields* style) {
     if(style->height<1.0f) return 1.0f;
-    return style->height/(f32)GetGTextFontHeight(style->TextFont());
+    return style->height/GetGTextFontHeight(style->TextFont());
 }
 
 void InitUIStyle(UIStyleRecordFields* style,const UIStyleInputFields* input) {
