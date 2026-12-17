@@ -58,6 +58,7 @@ static inline void EmitCopySpin(PartSys* emitter, ValVec3 position, ValVec3 velo
 // One car's stunt effects.
 struct StuntPart {
     StuntPart(void);
+    void ApplyFog(const EfxCar* car);  // name unproven
     ValVec3 pts[16];      // offset 0x0
     f32 phase;        // offset 0xC0
     u8 trig;          // offset 0xC4
@@ -525,62 +526,48 @@ void DrawAllStuntParts(void) {
 
 
 
-void ApplyStuntFog(int idx) {
-    int low;
-    int up;
-    u8 b;
-    u32 color;
-    f32 jump;
-    u8 g;
-    f32 z;
-    u8 r;
-    f32 turbo_left;
-    f32 dt;
-    int on;
-    StuntPart* p;
-    const EfxCar* car;
+// Whether the fog shows in this quarter of a second. Name unproven.
+static inline bool FogBlinkOn(f32 turbo_left) { return (f32)fmod(turbo_left, 0.5) > 0.25f; }
 
-    p = &gStuntParts[idx];
-    car = GetEfxCar(idx);
-
-    dt = GetWorldFrameTime();
-    if (!((f32)__fabs(dt) <= __float_epsilon[0])) {
-
-        r = RandomIntInRange(0, 140, 255);
-        g = RandomIntInRange(0, 250, 255);
-        b = RandomIntInRange(0, 240, 255);
-        p->fogColor = ARGB(0xFF, b, g, r);
-    }
-    turbo_left = car->turbo_time_left;
+// Moves the turbo fog on by dt and returns where it starts. In the last 3 seconds of the turbo it blinks. Name unproven.
+static inline f32 StepStuntFog(f32* fog_time, f32 turbo_left, f32 dt) {
     if (gStuntForceTurboFog) {
         turbo_left = 10.0f;
     }
-    if (p->fogT > 0.5f) {
-        p->fogT = EfxRandomFloat(0.2f, 0.3f);
+    if (*fog_time > 0.5f) {
+        *fog_time = EfxRandomFloat(0.2f, 0.3f);
     } else {
-        p->fogT = p->fogT + 0.25f * dt;
+        *fog_time = *fog_time + 0.25f * dt;
     }
-    jump = 0.0f;
+    f32 jump = 0.0f;
     if (!NearZero(dt)) {
         jump = 500.0f * (int)EfxRandomFloat(0.0f, 1.0f);
     }
-    low = turbo_left < 3.0f;
-    on = true;
-    if (low) {
-        up = (f32)fmod(turbo_left, 0.5) > 0.25f;
-        if (!up) {
-            on = false;
-        }
-    }
-    z = 0.0f;
+    bool ending = turbo_left < 3.0f;
+    bool on = !ending || FogBlinkOn(turbo_left);
+    f32 z = 0.0f;
     if (on) {
-        z = -1000.0f * p->fogT - jump;
+        z = -1000.0f * *fog_time - jump;
     }
-    color = p->fogColor;
+    return z;
+}
+
+inline void StuntPart::ApplyFog(const EfxCar* car) {
+    f32 dt = GetWorldFrameTime();
+    if (!((f32)__fabs(dt) <= __float_epsilon[0])) {
+        fogColor = ARGB(0xFF, RandomIntInRange(0, 240, 255), RandomIntInRange(0, 250, 255), RandomIntInRange(0, 140, 255));
+    }
+    f32 z = StepStuntFog(&fogT, car->turbo_time_left, dt);
+    u32 color = fogColor;
     gSavedStuntFogEnabled = SetFogEnabled(1);
     gSavedStuntFog.color = SetFogColor(color);
     GetFogRange(&gSavedStuntFog.a, &gSavedStuntFog.b, &gSavedStuntFog.c);
     StoreAndSetFogRange(z, 1000.0f + z, 1.0f);
+}
+
+void ApplyStuntFog(int idx) {
+    StuntPart* p = &gStuntParts[idx];
+    p->ApplyFog(GetEfxCar(idx));
 }
 
 void RestoreStuntFog(void) {
@@ -616,33 +603,8 @@ void EmitUIStuntSpin(const ValMatrix* frame, const ValVec3* vel, f32 radius_x, f
 void DrawMenuParticles(void) { DrawParticleSystems(0); }
 
 void UpdateMenuStuntFloorEffect(f32* t, f32* out, u32* color, f32 dt) {
-    *color = (ARGB(0xFF, RandomIntInRange(0, 240, 255), RandomIntInRange(0, 250, 255), RandomIntInRange(0, 140, 255)));
-    f32 h = 10.0f;
-    if (gStuntForceTurboFog) {
-        h = 10.0f;
-    }
-    if (*t > 0.5f) {
-        *t = EfxRandomFloat(0.2f, 0.3f);
-    } else {
-        *t = *t + 0.25f * dt;
-    }
-    f32 jump = 0.0f;
-    if (!NearZero(dt)) {
-        jump = 500.0f * (int)EfxRandomFloat(0.0f, 1.0f);
-    }
-    bool low = h < 3.0f;
-    bool on = true;
-    if (low) {
-        bool up = (f32)fmod(h, 0.5) > 0.25f;
-        if (!up) {
-            on = false;
-        }
-    }
-    f32 z = 0.0f;
-    if (on) {
-        z = -1000.0f * *t - jump;
-    }
-    *out = z;
+    *color = ARGB(0xFF, RandomIntInRange(0, 240, 255), RandomIntInRange(0, 250, 255), RandomIntInRange(0, 140, 255));
+    *out = StepStuntFog(t, 10.0f, dt);
 }
 
 void SetStuntFog(f32 z, u32 color) {
