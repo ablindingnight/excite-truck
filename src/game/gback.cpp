@@ -289,23 +289,6 @@ void UpdateBackgroundMotion(Background* bg) {
     }
 }
 
-
-
-static inline void Orthonormalize(Mat3* m) {
-    ValVec3 x;
-    ValVec3 y;
-    ValVec3 z;
-    x.Set(m->x.x, m->x.y, m->x.z);
-    z.Set(m->z.x, m->z.y, m->z.z);
-    PSVECCrossProduct(&z, &x, &y);
-    PSVECNormalize(&x, &x);
-    PSVECNormalize(&y, &y);
-    PSVECCrossProduct(&x, &y, &z);
-    m->x = x;
-    m->y = y;
-    m->z = z;
-}
-
 void UpdateBackgroundMatrix(Background* bg, f32 dt) {
     ValVec3 turn;
     turn.x = 0.0f;
@@ -323,7 +306,19 @@ void UpdateBackgroundMatrix(Background* bg, f32 dt) {
         bg->mtx.pos.y += drift.y;
         bg->mtx.pos.z += drift.z;
     }
-    Orthonormalize(&bg->mtx.rot);
+    // Make the turned rows square and one long again.
+    ValVec3 z;
+    ValVec3 y;
+    ValVec3 x;
+    x.Set(bg->mtx.rot.x.x, bg->mtx.rot.x.y, bg->mtx.rot.x.z);
+    z.Set(bg->mtx.rot.z.x, bg->mtx.rot.z.y, bg->mtx.rot.z.z);
+    PSVECCrossProduct(&z, &x, &y);
+    PSVECNormalize(&x, &x);
+    PSVECNormalize(&y, &y);
+    PSVECCrossProduct(&x, &y, &z);
+    bg->mtx.rot.x = x;
+    bg->mtx.rot.y = y;
+    bg->mtx.rot.z = z;
 }
 
 void InitializeBackgroundMatrix(Background* bg) {
