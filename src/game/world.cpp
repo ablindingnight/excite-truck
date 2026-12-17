@@ -217,9 +217,9 @@ s32 gAnimObjectCount;  // animated objects
 WObj** gWorldObjects;
 AnimObj** gWorldAnimObjects;
 
-s32 gLastViewButtonEventCounts[4];
-s32 gWorldViewModes[4];
-ViewState gViewCameras[4];
+s32 gLastViewButtonEventCounts[kWorldViewSlots];
+s32 gWorldViewModes[kWorldViewSlots];
+ViewState gViewCameras[kWorldViewSlots];
 RaceSetup gWorldRaceSetup;
 f32 gWind[4];  // wind direction and strength
 char gCreateCarTimerLabel[0x40];
@@ -287,7 +287,7 @@ void WorldBeginCommon(RaceSetup* setup) {
     gWorldFrameNumber = 0;
     gWorldUpdated = 0;
     memset(gLastViewButtonEventCounts, 0, sizeof(gLastViewButtonEventCounts));
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < kWorldViewSlots; i++) {
         gWorldViewModes[i] = 0;
     }
     InitRandomWind();

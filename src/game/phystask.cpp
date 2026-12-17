@@ -6,6 +6,7 @@
 // Types include PCAR, ACAR, TRLR, STAT, BALL and OBST. UpdatePhysicsTick is the tick; PackPhysicsState
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
+#include "game/world.h"
 #include "game/actseq.h"
 #include "game/awards.h"
 #include "game/trackobj.h"
@@ -245,8 +246,8 @@ s32 gActivePhobCount;
 
 s32 gWorldMorphTestIndex = -1;
 
-s32 gPlayerCarIndices[4];  // view -> car
-ViewMsg gPlayerButtonEvents[4];
+s32 gPlayerCarIndices[kWorldViewSlots];  // view -> car
+ViewMsg gPlayerButtonEvents[kWorldViewSlots];
 PhysStats gPhysStats;
 f32 gWorldMorphWeights[75];
 f32 gPrevWorldMorphWeights[76];
@@ -773,7 +774,7 @@ void SwapCarControllers(int a, int b) {
     s32 ka;
     s32 kb;
     slot = gPlayerCarIndices;
-    for (i = 0; i < 4; i++, slot++) {
+    for (i = 0; i < kWorldViewSlots; i++, slot++) {
         if (a == *slot) {
             *slot = b;
             SetCameraNextTarget(b, i);
@@ -833,7 +834,7 @@ void InitializeRacePhysics(s32 stream) {
     gUtilCenterLine = new ("util_centerline") IdealFollower(0, 0);
     memset(gPhysMessageHistory, 0, sizeof(gPhysMessageHistory));
     Seeds();
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < kWorldViewSlots; i++) {
         gPlayerCarIndices[i] = -1;
         memset(&gPlayerButtonEvents[i], 0, sizeof(ViewMsg));
     }
@@ -1022,7 +1023,7 @@ void ResetRacePhysics(void) {
             SetCameraNextTarget(gPlayerCarIndices[i], i);
         }
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < kWorldViewSlots; i++) {
         memset(&gPlayerButtonEvents[i], 0, sizeof(ViewMsg));
     }
     for (i = 0; i < kRaceCarSlots; i++) {
@@ -1132,7 +1133,7 @@ StatePacket* PackPhysicsState(void) {
     p->serial = gPhysMessageSerial;
     buf = p->phobs;
     p->nViews = gPlayerViewCount;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < kWorldViewSlots; i++) {
         p->views[i] = gPlayerCarIndices[i];
     }
     if (!IsReplayRecording() || IsSingleViewCameraMode(GetCameraMode(0)) || IsPhysicsPacketPlayback()) {

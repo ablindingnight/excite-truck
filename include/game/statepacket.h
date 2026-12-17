@@ -1,5 +1,6 @@
 #ifndef GAME_STATEPACKET_H
 #define GAME_STATEPACKET_H
+#include "game/world.h"
 #include "game/raceopts.h"
 #include "game/event.h"
 
@@ -43,8 +44,8 @@ struct PhysStats {
 // Names are guesses.
 struct StatePacket {
     f32 time;                  // offset 0x0
-    CarStateOut cars[4];       // offset 0x4
-    s32 views[4];              // offset 0x384
+    CarStateOut cars[kWorldViewSlots];       // offset 0x4
+    s32 views[kWorldViewSlots];              // offset 0x384
     s32 nViews;                // offset 0x394
     s32 serial;                // offset 0x398
     s32 countdown;            // 0x39C

@@ -3,6 +3,7 @@
 // Written partly against raw field offsets (the camera record layout is in game/camrec.h). Names are
 // guesses apart from the strings.
 // Talks to: cammgr, camframe, phystask, loading, ground.
+#include "game/world.h"
 #include "game/amaster.h"
 #include "game/loading.h"
 #include "game/cammgr.h"
@@ -64,11 +65,11 @@ struct CamShot {
     s32 kind;        // offset 0x4C
 };
 
-static CamShot gNamedCamTransitions[4];
+static CamShot gNamedCamTransitions[kWorldViewSlots];
 static NamedCam gLiveNamedCam;
 static NamedCam gNamedCams[48];
-static CamRec gReturnCamRecords[4];
-static ValMatrix gReturnToCarCamFrames[4];
+static CamRec gReturnCamRecords[kWorldViewSlots];
+static ValMatrix gReturnToCarCamFrames[kWorldViewSlots];
 
 NamedCam* gDefaultCam;
 NamedCam* gHouseNamedCam;
@@ -191,7 +192,7 @@ void ReadNamedCamera(ValueNode* reader, const char* def) {
 
 void ClearNamedCamTransitions(void) {
     CamShot* shot = gNamedCamTransitions;
-    for (int i = 0; i < 4; i++, shot++) {
+    for (int i = 0; i < kWorldViewSlots; i++, shot++) {
         memset(shot, 0, sizeof(*shot));
     }
 }
@@ -237,7 +238,7 @@ void ActivateNamedCamera(const char* name, int mode) {
 extern "C" {
 f32 GetCameraPitchOffset(int mode, f32 t);
 
-f32 gNamedCamPitch[4];  // smoothed pitch per slot
+f32 gNamedCamPitch[kWorldViewSlots];  // smoothed pitch per slot
 
 // Where x lies between a and b (0 at a, 1 at b).
 
@@ -265,7 +266,7 @@ void StartReturnToCarCam(int slot) {
     if (!IsCameraModeAllowed(rec->nextMode) || !src->car->nAdded) {
         // PROVISIONAL: the array and field-reference ownership is inferred
         // from retail's held base and multiply operands; original spelling unknown.
-        CamRec (&records)[4] = gReturnCamRecords;
+        CamRec (&records)[kWorldViewSlots] = gReturnCamRecords;
         records[slot].nextMode = 4;
         f32 d = GetCameraPitchOffset(4, 0.0f);
         const ValVec3& forward = records[slot].carFrame.rot.z;

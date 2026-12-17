@@ -1,6 +1,7 @@
 // Camera field of view (0x8026E870-0x80270AE8): per-mode FOV and distance tables, the widescreen
 // FOV correction and the camera blend helpers ("physcam: %d != %d (tv = %d)"). Names are guesses
 // apart from the strings.
+#include "game/world.h"
 #include "game/cammgr.h"
 #include "game/common.h"
 #include "game/deity.h"
@@ -27,7 +28,7 @@
 
 extern f32 gCamLiftParams[];
 
-extern CamRect gCamRects[4];
+extern CamRect gCamRects[kWorldViewSlots];
 
 extern "C" {
 
@@ -579,7 +580,7 @@ void ResetCameraHeightParameters(void) {
 void ResetCameraHeightTracking(void) {
     f32 z = 0.0f;
     f32* q = (f32*)gCamRects;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < kWorldViewSlots; i++) {
         q[0] = z;
         q[1] = z;
         q[3] = z;
@@ -684,4 +685,4 @@ f32 gReferenceFov = DegToRad(95.0f);  // reference field of view
 f32 gBoostFov = DegToRad(125.0f);
 f32 gNormalFov = DegToRad(110.0f);
 f32 gCamLiftParams[4];  // lift terms
-CamRect gCamRects[4];
+CamRect gCamRects[kWorldViewSlots];

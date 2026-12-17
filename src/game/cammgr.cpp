@@ -6,6 +6,7 @@
 // cameras, dispatches on the camera modes, adds shake and rumble, writes pose and FOV into the state
 // packet and sets the sound listener.
 // Talks to: phystask (packet), camstate, camfov, physcam, namedcam, cscript, mixer.
+#include "game/world.h"
 #include "game/cscript.h"
 #include "game/camstate.h"
 #include "game/amaster.h"
@@ -96,8 +97,8 @@ extern GameSound* gCameraCheerSound;
 extern VolumeHandle* gCrashVolumeHandle;
 extern s32 gCamMountFrom;
 extern s32 gCamMountTo;
-extern s16 gCamGroundHint[4];
-extern CamRec gCameraRecords[4];
+extern s16 gCamGroundHint[kWorldViewSlots];
+extern CamRec gCameraRecords[kWorldViewSlots];
 extern s32 gPendingCameraOffsets[];
 extern f32 gCamZoomTimers[];
 extern u8 gCrashCameraActive;
@@ -400,7 +401,7 @@ int HandleCameraZoomEvent(const void* event_data);
 void InitializeCameraManager(int nViews) {
     GetPhysicsRaceOpts();
     CamRec* c = gCameraRecords;
-    for (int i = 0; i < 4;) {
+    for (int i = 0; i < kWorldViewSlots;) {
         memset(c, 0, 0x228);
         c->view_index = i++;
         c->zoomTime = 0.0f;
@@ -456,7 +457,7 @@ extern f32 gCrashCameraStartTime;
 void ResetCameraManager(void) {
     ResetTvCamera();
     CamRec* c = gCameraRecords;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < kWorldViewSlots; i++) {
         c->zoomTime = 0.0f;
         c->blendTime = 0.0f;
         c->lastCar = 0;
@@ -633,7 +634,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
 
 void SetCameraShake(CarBody* car, f32 strength) {
     f32 now = gPhysicsTime;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < kWorldViewSlots; i++) {
         CamRec* c = GetCameraRecord(i);
         if (c->car == car && strength > c->shake_strength * (1.0f - (now - c->shakeStartTime) / 0.5f)) {
             c->shakeStartTime = now;
@@ -731,16 +732,16 @@ GameSound* gCameraCheerSound;
 VolumeHandle* gCrashVolumeHandle;
 u8 gShakeCamPosition;
 ValMatrix gFreeCamPose;
-CamRec gCameraRecords[4];
+CamRec gCameraRecords[kWorldViewSlots];
 ValMatrix gFixedCameraFrame;
 ValMatrix gTracksideCamFrame;
 f32 gCamZoomTimers[kRaceCarSlots];
 ShakeEntry gCamShakeTable[100];
-s32 gPendingCameraOffsets[4];
+s32 gPendingCameraOffsets[kWorldViewSlots];
 f32 gPassByRangeSq = Sq(30.0f);
 s32 gCamMountFrom;
 s32 gCamMountTo;
-s16 gCamGroundHint[4];
+s16 gCamGroundHint[kWorldViewSlots];
 extern const CamMount gCamMounts[3] = {
     {{0.0f, 0.7f, 0.0f}, {0.0f, 0.8f, 9.0f}, DegToRad(42.5f), 1},
     {{0.0f, -0.5f, -30.5f}, {0.0f, 2.1f, 1.0f}, DegToRad(55.0f), 1},
@@ -1220,7 +1221,7 @@ int IsCrashCameraActive(void) { return gCrashCameraActive; }
 
 // Starts a camera transition for the camera following `car`.
 void StartCameraTransition(CarBody* car) {
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < kWorldViewSlots; i++) {
         CamRec* c = GetCameraRecord(i);
         if (c->car == car) {
             c->carReset = 1;

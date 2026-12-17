@@ -1,5 +1,6 @@
 #ifndef GAME_WORLDSTATE_H
 #define GAME_WORLDSTATE_H
+#include "game/world.h"
 #include "game/raceopts.h"
 #include "game/deity.h"
 #include "game/common.h"
@@ -34,8 +35,8 @@ struct WView {
 
 struct WorldState {
     f32 time;           // offset 0x0: world clock
-    WView views[4];     // offset 0x4
-    s32 cams[4];         // offset 0x384
+    WView views[kWorldViewSlots];     // offset 0x4
+    s32 cams[kWorldViewSlots];         // offset 0x384
     s32 numViews;        // offset 0x394
     s32 serial;            // offset 0x398
     u8 pad39C[0x3A0 - 0x39C];
