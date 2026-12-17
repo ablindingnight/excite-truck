@@ -158,34 +158,6 @@ FanCell* GetFanCell(short x, short z, int size) {
 
 #pragma push
 #pragma opt_dead_assignments off  /* Proven exact here by own scoped ablation; original spelling unproven. */
-// Add the material weight and mark its presence when the weight is nonzero.
-// This helper form is retained only for the match.
-// Original helper structure and name unconfirmed.
-static inline void AccumulateMaterialVote(int& total, int material, int weight, u32& presence) {
-    // PROVISIONAL: the original presence-bit type and name are unproven.
-    enum MaterialBit { kFirstMaterialBit = 1 };
-    MaterialBit materialBit = kFirstMaterialBit;
-    total += weight;
-    if (weight) {
-        presence |= materialBit << material;
-    }
-}
-
-// PROVISIONAL: query a real material layer, then apply its weighted vote.
-static inline void SampleMaterialLayer(short px, short pz, int layer,
-                                      int (&counts)[6], u32& presence) {
-    int weight = GetLayerWeight(px, pz, layer);
-    AccumulateMaterialVote(counts[layer], layer, weight, presence);
-}
-
-// The child cell in one corner (bit 0: right, bit 1: below) of a cell. Name unproven.
-static inline FanCell* GetChildCell(short x, short z, int size, int corner) {
-    int half = size / 2;
-    short px = x + ((corner & 1) ? half : -half);
-    short pz = z + ((corner & 2) ? half : -half);
-    return GetFanCell(px, pz, half);
-}
-
 void ComputeFanCellMaterial(short x, short z, int size) {
     u32 mask;
     mask = 0;
@@ -195,13 +167,20 @@ void ComputeFanCellMaterial(short x, short z, int size) {
         for (short px = x - size; px <= x + size; px += 2) {
             for (short pz = z - size; pz <= z + size; pz += 2) {
                 for (int i = 0; i < 6; i++) {
-                    SampleMaterialLayer(px, pz, i, counts, mask);
+                    int weight = GetLayerWeight(px, pz, i);
+                    counts[i] += weight;
+                    if (weight) {
+                        mask |= 1 << i;
+                    }
                 }
             }
         }
     } else {
+        short half = size / 2;
         for (int k = 0; k < 4; k++) {
-            FanCell* cell = GetChildCell(x, z, size, k);
+            short px = x + ((k & 1) ? half : -half);
+            short pz = z + ((k & 2) ? half : -half);
+            FanCell* cell = GetFanCell(px, pz, half);
             mask |= cell->bits & 0x3F;
             counts[(cell->bits >> 6) & 7]++;
         }
