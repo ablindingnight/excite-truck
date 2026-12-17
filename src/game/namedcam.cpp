@@ -3,6 +3,7 @@
 // Written partly against raw field offsets (the camera record layout is in game/camrec.h). Names are
 // guesses apart from the strings.
 // Talks to: cammgr, camframe, phystask, loading, ground.
+#include "game/camfov.h"
 #include "game/namedcam.h"
 #include "game/world.h"
 #include "game/amaster.h"
@@ -237,7 +238,6 @@ void ActivateNamedCamera(const char* name, int mode) {
 // loading.cpp's tips camera.
 
 extern "C" {
-f32 GetCameraPitchOffset(int mode, f32 t);
 
 f32 gNamedCamPitch[kWorldViewSlots];  // smoothed pitch per slot
 

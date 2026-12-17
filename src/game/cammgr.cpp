@@ -6,6 +6,7 @@
 // cameras, dispatches on the camera modes, adds shake and rumble, writes pose and FOV into the state
 // packet and sets the sound listener.
 // Talks to: phystask (packet), camstate, camfov, physcam, namedcam, cscript, mixer.
+#include "game/camfov.h"
 #include "game/namedcam.h"
 #include "game/world.h"
 #include "game/cscript.h"
@@ -392,7 +393,6 @@ void AdjustCameraNearPlane(CamView* p) {
 void InitFixedCameraFrame(void);
 void UpdateIdealFollower(void);
 void InitCamCycles(void);
-void ResetCameraHeightParameters(void);
 int HandleCameraZoomEvent(const void* event_data);
 
 // Camera manager start-up: initialises the four camera records, the named/fixed cameras, the crash
@@ -448,7 +448,6 @@ void InitializeCameraManager(int nViews) {
 }
 
 void ResetTvCamera(void);
-void ResetCameraHeightTracking(void);
 void ResetCameraMountSelection(s32 mount_index);
 extern f32 gCrashCameraStartTime;
 
@@ -953,8 +952,6 @@ void UpdateChaseCameraShake(CamRec* c, int idx) {
 }
 
 void AdvanceCameraCycle(CamRec* camera);
-void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam);
-void UpdateChaseCameraView(CamRec* c);
 void UpdateBlimpCamera(CamRec* c);
 void UpdateTvCameraMode(int mode, CamRec* camera);
 void camera_car(CamRec* camera, int ci);
@@ -1154,7 +1151,6 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     }
 }
 
-void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam);
 
 // Where camera type `type` would put player idx's camera right now: runs it on a copy of the record and
 // returns the pose and fov, leaving the live camera alone.

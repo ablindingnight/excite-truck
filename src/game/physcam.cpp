@@ -2,6 +2,7 @@
 // cam/radius/group/event/fov/shakey/rumble fields, camera region lookup ("find_best_region"),
 // pit-mode checks and the angle/range helpers. Names are guesses apart from the strings.
 // Also the TV camera views. Talks to: cammgr, camstate, namedcam, idealline, ground, res.
+#include "game/camfov.h"
 #include "game/namedcam.h"
 #include "game/camstate.h"
 #include "game/race.h"
@@ -474,7 +475,6 @@ f32 GetTvCameraFov(TvCamera* tv) {
 
 #include "game/ease.h"
 extern "C" {
-void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam);
 
 
 void UpdateCameraRumble(u8* rumble, int a, f32* frame, u8* tv, CarBody* car);
@@ -1281,8 +1281,6 @@ void SetPrimaryCameraCycleRequest(int view, u8 requested) {
     }
 }
 
-void UpdateChaseCameraForMode(int to, int from, CamRec* cam);
-void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam);
 
 
 // Applies the current view of camera cycle `ci` to camera `p`.
