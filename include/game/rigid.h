@@ -41,7 +41,8 @@ public:
     void AddForceAt(const RVec3& f, const RVec3& at);
     void AddTorque(const RVec3& t);
     void AddImpulse(f32 w, const RVec3& v, const RVec3& at);
-    void Push(CollShape* obj, void* by, const RVec3* impulse, const RVec3* at, int kind, const RVec3* at2, void* c, f32 weight);
+    void Push(CollShape* obj, void* by, const RVec3* impulse, const RVec3* at, int kind, const RVec3* at2, void* c,
+              f32 weight);
     void ClearImpulses(void);
     void NotifyAll(void);  // inline, defined in rigid.cpp
     void VelAt(RVec3* out, const RVec3* point);

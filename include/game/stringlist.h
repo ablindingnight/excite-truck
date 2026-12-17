@@ -14,9 +14,9 @@ public:
     signed long added;     // offset 0xC
     char** items;  // offset 0x10
 };
-typedef char StringListObservedSize20[sizeof(StringList)==20?1:-1];
-typedef char StringListUsedOffset8[((unsigned long)&((StringList*)0)->used)==8?1:-1];
-typedef char StringListAddedOffset12[((unsigned long)&((StringList*)0)->added)==12?1:-1];
+typedef char StringListObservedSize20[sizeof(StringList) == 20 ? 1 : -1];
+typedef char StringListUsedOffset8[((unsigned long)&((StringList*)0)->used) == 8 ? 1 : -1];
+typedef char StringListAddedOffset12[((unsigned long)&((StringList*)0)->added) == 12 ? 1 : -1];
 
 extern "C" {
 // Append a copied text entry and its integer flag (stored in the extra byte).

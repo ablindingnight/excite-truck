@@ -53,13 +53,12 @@ static inline void WriteQuaternionMatrix(Mat3& m, const Q* q) {
 }
 
 // Component-wise quaternion blend, shared by paths and skeletal animation.
-template<class Q>
-static inline void LerpQ(Q* q, const Q* a, const Q* b, f32 f) {
-    f32 g=1.0f-f;
-    q->x=a->x*g+b->x*f;
-    q->y=a->y*g+b->y*f;
-    q->z=a->z*g+b->z*f;
-    q->w=a->w*g+b->w*f;
+template <class Q> static inline void LerpQ(Q* q, const Q* a, const Q* b, f32 f) {
+    f32 g = 1.0f - f;
+    q->x = a->x * g + b->x * f;
+    q->y = a->y * g + b->y * f;
+    q->z = a->z * g + b->z * f;
+    q->w = a->w * g + b->w * f;
 }
 
 // The rotation of a matrix as a quaternion; the largest diagonal picks the axis when the trace is not positive
