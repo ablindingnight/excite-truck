@@ -935,17 +935,19 @@ void PreStepCarBody(CarBody* car) {
         if (car->speed < Mph(20.0f)) {
             car->spinout_time_left = MinF(car->spinout_time_left, 0.5f);
         }
-        f32 roll;
-        if (car->airborne > 2 && (roll = PSVECDotProduct(&car->avel, &car->mtx.rot.y), (f32)__fabs(roll) < 2.0f)) {
-            f32 a = LerpRange(0.0f, 1.0f, 0.0f, 1.0f, car->spinout_time_left);
-            f32 m = car->Mass();
-            f32 gain = LerpRange(Mph(10.0f), Mph(30.0f), 0.0f, 1.0f, car->speed);
-            f32 k = gain * (m * 100.0f * 9.81f * 0.305f * a);
-            RVec3 t;
-            t.x = car->mtx.rot.y.x * (roll > 0.0f ? k : -k);
-            t.y = car->mtx.rot.y.y * (roll > 0.0f ? k : -k);
-            t.z = car->mtx.rot.y.z * (roll > 0.0f ? k : -k);
-            car->AddTorque(t);
+        if (car->airborne > 2) {
+            f32 roll = PSVECDotProduct(&car->avel, &car->mtx.rot.y);
+            if ((f32)__fabs(roll) < 2.0f) {
+                f32 a = LerpRange(0.0f, 1.0f, 0.0f, 1.0f, car->spinout_time_left);
+                f32 m = car->Mass();
+                f32 gain = LerpRange(Mph(10.0f), Mph(30.0f), 0.0f, 1.0f, car->speed);
+                f32 k = gain * (m * 100.0f * 9.81f * 0.305f * a);
+                RVec3 t;
+                t.x = car->mtx.rot.y.x * (roll > 0.0f ? k : -k);
+                t.y = car->mtx.rot.y.y * (roll > 0.0f ? k : -k);
+                t.z = car->mtx.rot.y.z * (roll > 0.0f ? k : -k);
+                car->AddTorque(t);
+            }
         }
     }
     if (car->boostTime > 0.01f || car->usingBoost) {
@@ -1247,15 +1249,18 @@ void PreStepCarBody(CarBody* car) {
             car->airTime <= 0.25f && car->speed > 20.0f) {
             car->jump_boost_pending = 1;
         }
-        if (car->jump_boost_pending && car->airTime >= 0.3f && (car->jump_boost_pending = 0, car->vel.y > Mph(5.0f)) &&
-            (f32)__fabs(car->overheatTime) <= __float_epsilon[0] && NearZero(car->damage)) {
-            car->jump_boost_active = 1;
-            s32 id = car->index;
-            AppendPhysEvent(13, &id, 4);
-            ((CarSoundBase*)car->car_sound)->vf28();
-            AwardBetaCar(car->index, 6, 0.0f);
-            TutorialEvent(1, car->index, 0);
-            KickUp(car, car->mass);
+        if (car->jump_boost_pending && car->airTime >= 0.3f) {
+            car->jump_boost_pending = 0;
+            if (car->vel.y > Mph(5.0f) &&
+                (f32)__fabs(car->overheatTime) <= __float_epsilon[0] && NearZero(car->damage)) {
+                car->jump_boost_active = 1;
+                s32 id = car->index;
+                AppendPhysEvent(13, &id, 4);
+                ((CarSoundBase*)car->car_sound)->vf28();
+                AwardBetaCar(car->index, 6, 0.0f);
+                TutorialEvent(1, car->index, 0);
+                KickUp(car, car->mass);
+            }
         }
         f32 top = Mph(GetCarTopSpeed(car));
         car->air_speed = MinF(car->air_speed, 0.9f * top);
