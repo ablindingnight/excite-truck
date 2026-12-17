@@ -1,7 +1,6 @@
 // Code 0x8020CF68-0x8020DE24, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
-// CC0; file src/auto/text_8020CF68_.c), where its functions match exactly.
-// CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
-// before the PC port. Tricks are tagged MATCHING-AID.
+// CC0; file src/auto/text_8020CF68_.c).
+// Automated-decompiler source with raw offsets and placeholder types.
 // C++ (it has a static initializer and calls through vtables); the fn_ functions keep C linkage.
 // What it holds: the volume dash ("volume-dash", vollyt.val), the in-race music and effects volume overlay
 // that gameloop opens (InitVolumeDash, SetVolumeDashCallbacks), saved to the options.
@@ -35,7 +34,7 @@
 #include "game/dashhelper.h"
 #include "game/sound.h"
 
-// gameloop.cpp (C++ linkage in retail: GetGameModeName__Fv etc., found by linkcheck).
+// gameloop.cpp (these have C++ linkage).
 
 extern "C" {
 

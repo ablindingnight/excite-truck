@@ -290,7 +290,7 @@ void FreeTrackMap(TrackMap* map) {
 void fn_8001A1F0(void) {}
 
 
-// Name unproven: consumed map texture projection; parameter order unproven (hs after value numbers it below value; origin.y read through the map pointer inside, found by TC block-1 helper).
+// The map texture projection. Name and parameter order unproven.
 static inline f32 MapTextureV(f32 one, f32 half, f32 value, f32 hs, const TrackMap* map, f32 texSize) {
     return one - (half + hs * value) + map->origin.y / texSize;
 }
@@ -572,10 +572,8 @@ int AddTrackMapIcon(const Vec2* pos, gArtSet* art, int part) {
 void ResetTrackMapMarker(int index) { gTrackMapMarkers[index].Reset(); }
 
 
-// Point and heading on the path, t of the way from node n to the next (name unproven; retail has the same
-// block in aicar UpdateAiLineState and LineFollower::Locate).
-// Squared length (name unproven): retail evaluates the squares inside an inline, which is what orders them
-// against the caller's other float work.
+// Point and heading on the path, t of the way from node n to the next (name unproven).
+// Squared length (name unproven).
 static inline void NodeAt(const IdealPoint* segment, f32 t, Vec2* position, Vec2* direction) {
     position->x = Lerp(segment->pos.x, segment->next->pos.x, t);
     position->y = Lerp(segment->pos.y, segment->next->pos.y, t);

@@ -1293,8 +1293,7 @@ void LoadTrackObjectVolumes(void) {
     }
 }
 
-// Same body as ReadShape, not a call to it: an inline's temporaries ascend on the stack, these descend, so this copy was
-// the plain function the compiler also inlined into ParseObstacleData (-inline auto). Source order forces the second copy here.
+// The same body as ReadShape, written out again on purpose: a call does not give the same game code.
 void ParseObstacleShapeData(ObstacleDesc* obstacle_desc, ValueNode* node) {
     u32 i = FindShape(node);
     obstacle_desc->type = i;
@@ -1631,9 +1630,8 @@ static inline CollShape* CreateWallCollisionShape(const ObstacleDesc* obstacle_d
 }
 }
 
-// The release build compiles this destructor's debug report out, as in JSystem's JSUInputStream::~JSUInputStream
-// (`if (!isGood()) OS_REPORT(...)`, tp): the inline test that is left is what keeps the destructor's own vtable store.
-// Accessor name and the reported condition are unproven.
+// The release build compiles this destructor's debug report out, as in JSystem's JSUInputStream::~JSUInputStream; the
+// test that is left has to stay. Accessor name and the reported condition are unproven.
 inline AnimDesc::~AnimDesc(void) {
     if (!HasModel()) {
         // OS_REPORT(...): compiled out in the release build

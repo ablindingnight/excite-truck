@@ -309,8 +309,7 @@ struct BarArts { const char* art[3]; };
 inline const char* BarArt(int bar) {  // name unproven
     static const BarArts arts = {{"car_bar1_e.art", "car_bar1_s.art", "car_bar1_m.art"}};
     BarArts a = *(BarArts*)&arts;
-    // Reading the index through a reference keeps bar out of the loop-invariant pass (bar*4 is not hoisted;
-    // retail re-reads the spilled bar per menu).
+    // The index is read through a reference, so it is read again for each menu.
     const int& b = bar;
     return a.art[b];
 }
@@ -1062,8 +1061,7 @@ void SlotStrip::Draw(void) {
     DrawArtPictureRect(art, -41.25f, 5.0f + top, 0.0f, 82.5f, 58.0f, 2, -1);
 }
 
-// Enter/Update/Key are inline: retail emits them at the end of .text with the other vtable-only methods, in
-// declaration order (Enter, Update, Key).
+// Enter/Update/Key are inline; their declaration order matters.
 inline void UnlockScreen::Enter(void) {
     ui->UnloadModel();
     shown = -1;

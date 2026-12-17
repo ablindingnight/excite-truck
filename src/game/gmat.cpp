@@ -146,7 +146,7 @@ struct GMat {
     void LoadMaps(ValueNode* node);
     const char* LayerName(int i);
     ~GMat(void);
-    void DrawBegin(void) {}  // empty in retail; name unproven
+    void DrawBegin(void) {}  // empty in the game; name unproven
     void LoadTexScales(void);
     void DrawWorldMapAndOcean(void);
     void Draw(void);

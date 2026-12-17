@@ -1,8 +1,7 @@
 // Multiplayer event menu (0x8024958C-0x8024BE04, "multi_evt.lyt" / "multi_country.lyt" /
 // "multi_course.lyt"): choosing the location, course, event and difficulty for a multiplayer race,
 // remembering the last choices ("last_mp_event_count", ...), and the stats table beside the course list.
-// The pickers and pages are real classes (names unproven): their vtables, the inline members emitted after
-// ChooseMultiplayerEvent and at the end of the unit, and the two this-adjust thunk pairs (0x8024BDDC..) are the compiler's.
+// The pickers and pages are classes (names unproven).
 // Talks to: eve, race, options, eventpath, mroll, gart.
 #include "game/multievt.h"
 #include "game/pathevent.h"
@@ -77,7 +76,6 @@ s32 gMultiEventMenuIndex = -1;
 
 extern "C" {
 
-// fn_802494F8..fn_80249588 are popwarn.cpp's ValueLabel/PopWarnValue inline methods (moved 2026-11-02).
 
 
 int CheckTrackUnlock(EventInfo* event, const char* track) {
@@ -109,7 +107,7 @@ typedef DynamicSimpleArray<EvPair> EvPairs;
 // Owns the event pairs for one menu run.
 struct EvPairsRef {
     EvPairsRef(EvPairs* q) : p(q) {}
-    // The default form allocates the pairs: retail's "ci-list" is a weak string of this inline, emitted last.
+    // The default form allocates the pairs; "ci-list" is its allocation tag.
     EvPairsRef(void) : p(new ("ci-list") EvPairs(GetNumEvents())) {}
     ~EvPairsRef(void) {
         delete p;
@@ -336,7 +334,7 @@ inline void CourseTex::Pick(void) {
     }
 }
 
-// Out of class, after MoviePath: retail's weak strings (reverse parse order) put this ctor's after "m2v".
+// Defined out of class, after MoviePath.
 inline CourseTex::CourseTex(const PathEventList* unlocks) : DynoTex(unlocks->count, 0) {
     for (int i = 0; i < unlocks->count; i++) {
         char buf[0x21];
@@ -396,8 +394,7 @@ inline LocPicker::LocPicker(EvPairs** p, EvPicker* e, s32 lastTrack, s32 lastEve
     MoviePath(movie, list.data[cur].env);
 }
 
-// Stripped from the shipped game; only its message survives in the unit's .data.
-// NOTE (legitimate source: invented name and body, linker-stripped in retail): reconstructed so the literal pool keeps the original offsets.
+// Never called (stripped from the game); kept because the game has its message. Name and body are guesses.
 void MultiEvtTestingCheck(void) {
     if (!AreFirstTwoControllersConnected()) {
         GamePanic("Testing mode only allowed from Single Race path");
@@ -496,7 +493,7 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
     SetOptionInt(0, gLastMpEventCountKey, *eve);
     SetOptionInt(0, gLastMpDifficultyKey, *diff);
     gMultiEventStatsText = 0;
-    // Deleted through the base class, as in retail: it tests the pointer once, a FixedSimpleArray would test it twice.
+    // Deleted through the base class: it tests the pointer once.
     delete gEventUnlockList;
     gEventUnlockList = 0;
     if (r == -1) {

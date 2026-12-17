@@ -651,9 +651,7 @@ void EngineFireMan::Emit(EngineEntry* engine) {
     EmitParticles(emitter, &emit_pos, &car->vel);
 }
 
-/* Helper unproven: retail creates 0.1f and 0.05f BEFORE the literals of CreateEngineFireEmitter, although their first users in
-   the code are BoostFireMan's constructor and BackfireMan::Event much later. An unused static function with those
-   two literals was compiled here (the linker drops it; its constants stay in .sdata2). */
+// Helper unproven: a function that nothing calls; the game keeps its constants 0.1f and 0.05f.
 static f32 SparkFade(f32 a) {
     f32 d = 0.1f * a;
     return d + 0.05f;
@@ -1278,8 +1276,7 @@ void BackfireMan::Reset(void) {
 
 void BackfireMan::Draw(void) { torch->Draw(); }
 
-// Event's body is this inline member: its early returns join at the inline's end, which retail's branch layout
-// needs (written directly in Event: 19 rows; Event EXACT this way, aids audit 2 2026-11-17). Name unproven.
+// Event's body is this inline member. Name unproven.
 inline void BackfireMan::Fire(const BackfireEvt* ev) {
     if (ev->Car() < 0) {
         return;
@@ -1289,8 +1286,7 @@ inline void BackfireMan::Fire(const BackfireEvt* ev) {
     if (car >= cnt) {
         return;
     }
-    // Retail keeps this three-way chain's branch shape (beq +8; b end) with an unsigned compare; a plain
-    // `if (st != 1) return;` or a one-case switch folds or compares signed (Process review, FACTS 2026-11-15).
+    // The game compares st unsigned in this chain.
     u32 st = entries[car].state & 0xF;
     if (st == 1) {
     } else if (st != 1) {

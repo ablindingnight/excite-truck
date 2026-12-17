@@ -280,7 +280,7 @@ void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f3
     } else if (alpha <= 0.01f) {
         a = 0;
     } else {
-        // A two-statement branch: IRO does not fold this if/else into a ?:, so 0.01f is pooled before 0.5f/255.0f.
+        // Written as a statement with two branches; a ?: changes the order of the constants.
         f32 scaled = 0.5f + 255.0f * alpha;
         a = (int)scaled;
     }
@@ -635,7 +635,7 @@ void PlatExitProcess(int code) { GamePanic("PlatExitProcess(%d)", code); }
 
 }  // extern "C"
 
-// The indirect-texture matrix, then the texture matrix (retail aligns it to 16).
+// The indirect-texture matrix, then the texture matrix (16-byte aligned).
 namespace {
 const f32 gVideoIndTexMtx[2][3] = {{0.5f, 0.0f, 0.0f}, {0.0f, 0.0625f, 0.0f}};
 const f32 gVideoIdentityTexMtx[2][4] __attribute__((aligned(16))) =

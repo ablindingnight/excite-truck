@@ -937,9 +937,7 @@ int CountTutorialEvents(void) {
     return n;
 }
 
-// Form unproven: per-player setup specializes the actual player count to one here, as in GameDoEve's
-// count/slot setup. Native instruction motion hoists the two key high parts from this loop; names and
-// the original loop spelling are unknown. The count also configures the real player count.
+// The player count is set to the actual count here, as in GameDoEve. Names and the loop's spelling are unknown.
 void RunTutorialEvent(int n) {
     EventInfo* e;
     u32 color;
@@ -1008,8 +1006,7 @@ inline void Challenge::Collect(void) {
     TutorialToken* t;
     int j;
     for (n = 0; n < GetRacerCount(); n++) {
-        // The test reads the table and the car pointer is taken inside. MWCC merges the two loads into one
-        // late temporary, so the car is coloured after both loop walkers (retail r23).
+        // The test reads the table and the car pointer is taken inside.
         if (gCarBodies[n]->type == 'PCAR') {
             car = gCarBodies[n];
             for (j = 0; j < tokens.count; j++) {
@@ -1090,7 +1087,6 @@ static inline int InitWrappedBoundaryIndex(const TPath* boundary, int index) {
 }
 
 // Name unproven: squared length of the boundary edge ending at point index (wrapped).
-// The V2 is a memory object here, so the count is re-read every iteration like retail.
 static inline f32 InitBoundaryEdgeSquaredLength(const TVec2* pts, const TPath* boundary, int index) {
     const TVec2* c = &pts[InitWrappedBoundaryIndex(boundary, index)];
     const TVec2* b = &pts[InitWrappedBoundaryIndex(boundary, index - 1)];

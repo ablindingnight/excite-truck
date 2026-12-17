@@ -97,8 +97,7 @@ static inline void MidPoint(ValVec3* out, const ValVec3* a, const ValVec3* b) {
     out->z += b->z / 2.0f;
 }
 
-// The componentwise vector lerp: Set evaluates its
-// arguments right to left (z, y, x) and stores x, y, z, which is retail's order (names unproven).
+// The componentwise vector lerp: it works out z, y, x and stores x, y, z (names unproven).
 static inline void LerpS(ValVec3* out, const ValVec3& a, const ValVec3& b, f32 t) {
     out->Set(Lerp(a.x, b.x, t), Lerp(a.y, b.y, t), Lerp(a.z, b.z, t));
 }

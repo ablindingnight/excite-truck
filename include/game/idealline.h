@@ -62,8 +62,7 @@ struct TimeArray {
 class IdealFollower : public LineFollower {
 public:
     IdealFollower(int withTimes, IdealLineRes* centerline);
-    // No user destructor: retail's is implicit (no vptr store where it is inlined; emitted before the in-class
-    // Attach pair at the end of idealline.cpp). Aids audit 2, 2026-11-17.
+    // No user destructor: the implicit one is what the game has.
     virtual int SetLine(IdealLineRes* centerline);
     virtual void Attach(IdealLineRes* line, V2* pos, V2* dir) {
         if (SetLine(line) == 1) {

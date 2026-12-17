@@ -14,10 +14,7 @@ struct CaptionContext {
 
 // The default caption of a text item: MenuItem(name, text, NoCaption()). It holds a caption style and converts to
 // the kind an item stores; the item builds its context from that kind (CaptionContext c(none)).
-// MWCC loads an enum object as an int wherever an int is wanted, and its optimizer only forwards a value between
-// identical types. So the style stays in the temporary (a store, then a load) and the kind stays in the register it
-// was loaded into when the item was entered: retail's 12 instructions per text item at instruction selection, load
-// first (the plain default costs 14, a literal 0 costs 10).
+// The style and the kind are two types on purpose; merging them changes the compiled game.
 /* Names unproven. */
 enum CaptionStyle { kCaptionPlain };
 struct NoCaption {

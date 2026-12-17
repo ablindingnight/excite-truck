@@ -104,8 +104,7 @@ extern "C" s32 LoadXLObjTexture(const char* name);
 
 static inline s32 LoadTex(const char* name) { return *name ? LoadTextureWithLoader(LoadXLObjTexture, name) : -2; }
 
-// FillA/FillB are (non-static) inlines defined before Grid: retail's weak strings come out in reverse creation
-// order, FillA ("size", "rot"), FillB ("size"), then Grid's ctor ("tmp"), each function its own "size" (G9).
+// FillA/FillB are inlines and must be defined before Grid.
 inline void Shadow::SetMatrix(const V2* side, const V2* along, const V2* origin) {
     f32 ax = origin->x;
     f32 ay = origin->y;
@@ -233,8 +232,7 @@ struct Grid {
     BlockAllocator<Item*, 4>* pool;  // offset 0xC
 };
 
-// Defined after Grid, constructor above SetName: with this order the two pooled warning strings land where retail
-// has them (constructor-path copy first, SetName's second).
+// Must stay defined after Grid, with the constructor above SetName.
 struct TexEntry {
     TexEntry(const char* texture_name, int priority) {
         name = texture_name;
@@ -302,9 +300,7 @@ TexEntry* GetRacingLineTexEntry(int slot, const XScale* tex_scale) {
     return gRacingLineTexEntries[slot];
 }
 
-/* Helper unproven: retail creates the int-to-float bias constant BEFORE the literals of AddRoadScale, so a function with
-   an int-to-float conversion was compiled here; nothing calls it and the linker strips it (global, not static: an
-   unreferenced static is compiled late and its constant lands after the others). */
+// Helper unproven: a function nothing calls, with an int-to-float conversion; the game keeps its constant here.
 f32 ShadowCellSize(int n) { return (f32)n; }
 
 XScale* AddRoadScale(int i) {

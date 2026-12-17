@@ -80,10 +80,6 @@ struct StuntPart {
 };
 
 struct StuntEmitters {
-    // Inline boundary supported by MWCC stack allocation: outer-constructor controls
-    // reproduce the two descriptor blocks and four vector slots; all 73 changed
-    // stack-offset words per caller replay exactly. Six natural helper-free forms miss.
-    // Evidence: handoff/dossier/codex_2026-12-11/REPORT_D.md (stuntpart 120).
     // Original helper structure and name unconfirmed.
     void MakeTrail(void) {
         PartParams r;
@@ -256,9 +252,8 @@ void MeasureStuntPart(int idx) {
 }
 extern "C" {
 
-/* Helper unproven: a function retail compiled here and the linker stripped (nothing calls it). It is known only by
-   its constants: -1, 1, 3, 2 enter the pool between InitStuntPart and UpdateStuntTrail, and 3 is not read by UpdateStuntTrail.
-   The body (clamp to -1..1, then the 3 - 2t smoothing) is a guess that creates them in that order. */
+// Helper unproven: a function nothing calls, known only by its constants (-1, 1, 3, 2). The body (clamp to -1..1,
+// then the 3 - 2t smoothing) is a guess.
 static f32 Smooth(f32 t) {
     t = MIN(MAX(t, -1.0f), 1.0f);
     return t * t * (3.0f - 2.0f * t);

@@ -594,7 +594,7 @@ public:
     virtual StuntEvent* Alloc(void);
     f32 Advance(void);
     // Method name unproven. Ends the stunts on show and returns the points to add: a finish banks the finished ones,
-    // a crash throws away the running ones and returns 0 (retail's Wipe adds that 0.0f to the score).
+    // a crash throws away the running ones and returns 0 (the game's Wipe adds that 0.0f to the score).
     f32 EndStunts(bool crashed) {
         f32 add = 0.0f;
         if (!crashed && current) {
@@ -1270,7 +1270,7 @@ inline void DrawStunts(const BetaCar* beta_car, ILayout* layout, int view) {
 }
 }  // namespace
 
-// The retail data keeps this label after the name table.
+// The game's data keeps this label after the name table.
 namespace {
 static char kCleanRaceName[] = "Clean Race";
 }  // namespace
@@ -1419,8 +1419,7 @@ f32 CarResult::SinceFinish(const BetaCar* beta_car) {
     return t;
 }
 
-// Moves the stunt pop-ups on and returns the points of one that just ended. Its size is just over the inline budget, so
-// its calls stay calls. Name unproven.
+// Moves the stunt pop-ups on and returns the points of one that just ended. Name unproven.
 inline f32 CarHud::Advance(void) {
     StuntIter it(&pending, 0);
     while (it.Valid()) {
@@ -2140,7 +2139,7 @@ extern f32 gBetaTimeLimitScale;
 
 extern "C" {
 
-// The retail data keeps this track name before the lap-limit strings.
+// The game's data keeps this track name before the lap-limit strings.
 namespace {
 static char kHomeTrack[] = "scotland";
 }  // namespace
@@ -2340,9 +2339,7 @@ inline void BetaMaster::UnloadOverlays(void) {
     }
 }
 
-// Helper name unproven: reads the tuning values, the star triggers and the puddles. It is one inlined body (its
-// locals take ascending stack slots), and being over the compiler's inline size limit it keeps Pickup's
-// constructor a call - no dont_inline pragma needed.
+// Helper name unproven: reads the tuning values, the star triggers and the puddles.
 inline void BetaMaster::LoadLevel(void) {
     int loaded;
     hispeedThresh = Mph(130.0f);
@@ -2698,9 +2695,7 @@ static inline void UpdateBump(Token* token) {
     }
 }
 
-// The star loop body is an inline method called through stars.data[i] and the spin block a helper called with
-// the solid_object pose: their parameters are inline objects, which puts the loop counter and its offset
-// in r30/r31 and the two body pointers in r23/r26 as in retail (2026-11-16 TC helper pushsim).
+// The star loop body is an inline method and the spin block a helper, as the game is built.
 
 inline void Pickup::Update(void) {  /* Helper name unproven */
     if (solid_object) {
@@ -2923,7 +2918,7 @@ inline void BetaMaster::DrawGround(void) {
     int car = GetViewCar(GetCurrentViewIndex());
     BetaCar* beta_car = &cars[car];
     if (beta_car) {
-        // Unused in retail too: only the tests leading to it are left (what it fed is unproven; as in DrawEffects).
+        // Unused in the game too: only the tests leading to it are left (what it fed is unproven; as in DrawEffects).
         int on = beta_car->IsMeterFull();
     }
     u32 col = kRed;
@@ -2953,8 +2948,7 @@ inline void DrawMorph(const RVec3& pos, int tex, int realClock);
 inline void DrawSpin(const RVec3& pos, const ValMatrix* src);
 
 
-// Draws a big pickup while the player's meter is full. With Draw's body it is over the inline budget, so its calls stay
-// calls. Name unproven.
+// Draws a big pickup while the player's meter is full. Name unproven.
 inline void BetaMaster::DrawBig(Pickup* pickup, int on) {
     if (NearZero(pickup->respawn) && on && pickup->big) {
         pickup->Draw(LerpColor(pickup->GetPalette()->c[1], pickup->GetPalette()->c[0], GetPickupColorPulse()));
@@ -3201,8 +3195,8 @@ inline int BetaMaster::CanContinue(void) const {
 inline int BetaMaster::HasClosure(void) { return 1; }
 
 inline int BetaMaster::DrawClosure(int view) const {
-    // The slot is const in retail (the ring and zone masters only match as const methods), but this override
-    // updates the cars and the finish animations, so it works through a non-const view of itself.
+    // The slot is const in the game, but this override updates the cars and the finish animations, so it works through a
+    // non-const view of itself.
     BetaMaster* self = (BetaMaster*)this;
     int n = GetPhysPlayerCount();
     BetaCar* mine = &self->cars[GetViewTargetCar(view)];

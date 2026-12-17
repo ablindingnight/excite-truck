@@ -65,8 +65,8 @@ struct ReplayPkt {
     u8 throttle_pressed : 1;
 };
 
-// The race-start lead time (seconds), read by racing (RacingOverlay::ChooseCamera). Retail has it right before this
-// unit's first double, after cardmg's start-up constants: the first object of this file. Name unproven (ours).
+// The race-start lead time (seconds), read by racing (RacingOverlay::ChooseCamera). It is the first object of this
+// file. Name unproven (ours).
 extern const f32 kRaceStartLeadTime = 3.0f;
 
 f32 lbl_8055A468 = 7.5f;
@@ -137,8 +137,7 @@ u8 gAirliftHeld;
 
 /* Class name unproven */
 // The car's input (physdriver.cpp's PhysDriver) and the replay Recorder that stands in for it, seen through one
-// interface: every slot pure, destructor last (0x80). Only playcar builds a Recorder, so the
-// table exists only as this unit's dead weak copy (retail's 0x84 zero block after the IDriver copy).
+// interface: every slot pure, destructor last (0x80).
 class RecorderIface {
 public:
     virtual void SetMaxGear(int gear) = 0;
@@ -182,7 +181,7 @@ inline RecorderIface::~RecorderIface(void) {}
 class FieldSaver;
 
 /* Class name unproven ("Hybrid" new tag) */
-// The local player's controller (retail lbl_80333018): forwards to the drivers at +0x8 / +0xC (active one at +0x10).
+// The local player's controller: forwards to the drivers at +0x8 / +0xC (active one at +0x10).
 class HybridDriver : public IDriver {
 public:
     HybridDriver(IDriver* ai_driver, PlayerDriver* player_driver);
@@ -217,14 +216,13 @@ public:
     s32 pad;                // offset 0x28
     f32 progress_time;                // offset 0x2C
     f32 progress_distance;                // offset 0x30
-    // Volatile (form provisional; user-approved 2026-11-17): retail keeps a store that MWCC's post-schedule peephole
-    // deletes unless volatile.
+    // The volatile keeps a store that the game has. Form unproven.
     volatile bool can_progress;      // offset 0x34
     u8 pad35[3];
     u8 reset_tires_on_connect;                 // offset 0x38
 };
 
-// The player's own driver (retail lbl_80332FC4, "PlayerDriver" new tag).
+// The player's own driver (allocation tag "PlayerDriver").
 class PlayerDriver : public IDriver {
 public:
     PlayerDriver(void);
@@ -1005,11 +1003,7 @@ Rumble* FindAssocEntry(s32 car, int a);
 // arcade assists (in-air pitch and roll control, a nose-down push while boosting) and the replay/rumble hooks,
 // then works out the force-feedback wobble from the wheels and the car's spin.
 
-/* PROVISIONAL (game/buildquery.h, FACTS 2026-11-17 02:20 and 13:40). Between the lean read and the first vector
-   statement of the nose-down push retail had a test that only the back end folds, after its first scheduling pass:
-   the lean read is scheduled in a block of its own, air is still live there, and air takes f28 instead of sharing
-   lean's f30 (every saved FPR after it follows). 1100/1100, same opcodes as retail. What the original tested is
-   unknown (checked with a native compiler replay). */
+// The game had a second build-kind test here (see game/buildquery.h). What the original tested is unknown.
 void PlayerDriver::vf48(void) {
     RVec3 rx;
     f32 cl;
@@ -1271,9 +1265,7 @@ void PlayerDriver::vf48(void) {
         str = 1.0f;
         str *= Clamp(c5->speed / Mph(10.0f), 0.0f, 1.0f);
         ScaleVector(&w, c5->avel, -0.05f);
-        /* The spin vector's length reuses mag (the wobble sum above is finished): a second lifetime of a reused
-           variable is numbered above every named local, which is where retail colours it (f24, obtained before
-           cl / grip / yaw / initialSteer take it). */
+        // mag is used a second time here, for the spin vector's length.
         mag = PSVECMag(&w);
         f32 slip;
         if (mag > 0.0001f) {

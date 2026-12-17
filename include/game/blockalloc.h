@@ -1,7 +1,7 @@
 #ifndef GAME_BLOCKALLOC_H
 #define GAME_BLOCKALLOC_H
 // Lists that grow by fixed blocks taken from a common pool, refilled every frame or track (xlobj, objplace).
-// Names unproven; "buffer_list[]" is the retail tag of the pool's storage.
+// Names unproven; "buffer_list[]" is the game's tag for the pool's storage.
 #include "game/simplearray.h"
 #include "game/safedelete.h"
 

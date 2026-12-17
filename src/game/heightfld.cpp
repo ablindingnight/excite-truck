@@ -299,8 +299,7 @@ int QueryGroundAtWorldPos(f32* out, s32* mat, s16* unused, ValVec3* normal, f32 
     return SampleHeightPatch((int)ix, (int)iz, out, mat, unused, normal, fx - ix, fz - iz);
 }
 
-/* The 32x32 height swaps stay plain loops (no unrolled copies): counted with sizeof, MWCC does not
-   unroll them. */
+// The 32x32 height swaps are plain loops.
 void FixupGround(GroundHeader* g) {
     u32* w = (u32*)g;
     for (int k = 0; k < sizeof(GroundHeader) / sizeof(u32); k++) {
@@ -489,7 +488,7 @@ int ProjectToGround(s16* flags, const ValVec3* in, ValVec3* out, ValVec3* normal
 
 f32 GetTerrainCarLightScale(s16, f32, f32) {
     return 1.0f;
-} // carbody passes (surface flags, x, z); retail ignores them
+} // carbody passes (surface flags, x, z); the game ignores them
 
 void SetHeightMorphWeight(int i, f32 w) { gHeightMorphWeights[i] = w; }
 
@@ -699,7 +698,7 @@ int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 min_height, int capa
     return n;
 }
 
-f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z) {  // q: the caller passes body+0x6C (unused here; retail r3)
+f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z) {  // q: the caller passes body+0x6C (unused here)
     GroundHeader* g = gTrackGround;
     if (!g->tiled) {
         return 0.0f;

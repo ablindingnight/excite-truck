@@ -525,7 +525,7 @@ extern "C" {
 
 // The default "def_ui_model" view a ModelWidget builds when its style names no model (class name unproven): spins a
 // model about Y and fits it to the widget's rectangle. Every member is inline, so the copies follow the TU's code.
-class ModelView : public MenuCustomView { /* Class name unproven (allocation tag "def_ui_model"); vtable lbl_8033DCF8 */
+class ModelView : public MenuCustomView { // Class name unproven (allocation tag "def_ui_model")
 public:
     ModelView(UIDesc* desc) {
         resource = -1;
@@ -798,8 +798,7 @@ int AddWidgetNotify(UIWidget* self, int key, void* value, int bytes) {
     memcpy(previous, value, bytes);
     return self->propertyCount++;
 }
-// NOTE (legitimate source: invented name and body, linker-stripped in retail): retail keeps this message in .data right after "WidgetNotify::old_data" but no code reads it;
-// a never-called global function keeps its literal in creation order (the linker strips its code; helper name and body unproven).
+// Never called (stripped from the game); kept because the game has its message. Helper name and body unproven.
 void WidgetNotifyRemoveUnknown(void) { GamePanic("Widget: Removing unknown notification"); }
 
 void FocusNextFromWidget(UIWidget* self) {
@@ -1699,8 +1698,7 @@ SpinSldr::~SpinSldr(void) {
     ReleaseImage(background);
     ReleaseImage(marker);
 }
-// Reconstructed unused int-to-float conversion work observed in the original.
-// MWCC retains integer conversion setup/stores; the original spelling and purpose are unknown.
+// An int-to-float conversion that is never used, as in the game. Its purpose is unknown.
 void SpinSldr::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     provider->GetFrac();
@@ -1976,8 +1974,7 @@ void MutableMulti::Draw(void) {
  float x = (0.0f), y = (0.0f);
  CalculateScreenPosition(&x, &y, left, top);
  float available = (float)Width() + gCurrentUnits.sys.ui.conv;
- // Reconstructed unused int-to-float conversion work observed in the original.
- // MWCC retains integer conversion setup/stores; the original spelling and purpose are unknown.
+ // An int-to-float conversion that is never used, as in the game. Its purpose is unknown.
  float unusedHeight = (float)(this->bottom - this->top);
  UILabel::Draw();
  int previousFrame;
@@ -2090,8 +2087,7 @@ void ListBox::PointerMove(int unusedX, int y) {
                 direction = -1;
                 row = scratch;
             }
-            // The address kept in an int: a typed pointer gives other registers (3 words), spelling unproven. A
-            // 64-bit compiler refuses the cast.
+            // The game keeps the address in an int (a 64-bit compiler refuses the cast). Spelling unproven.
             scratch = (int) view;
             page = ((ObservedListViewport*)scratch)->page;
             scratch = ((ObservedListViewport*)scratch)->start;
@@ -2275,8 +2271,7 @@ Input::Input(int x, int y, int width, int height, char* buffer, int capacity, in
         SetWidgetSize(this, width, height);
     }
 }
-// NOTE (legitimate source: invented name and body, linker-stripped in retail): retail keeps this message in .data right after "ibeam.img" but no code reads it;
-// a never-called global function keeps its literal in creation order (the linker strips its code; helper name and body unproven).
+// Never called (stripped from the game); kept because the game has its message. Helper name and body unproven.
 void WidgetGetLineBadRow(int row) { GamePanic("GetLine: bad row %d", row); }
 
 Input::~Input(void) {
@@ -3372,8 +3367,7 @@ void BottomBar::Draw(void) {
     }
     i = *this->selected;
     int selected = i;
-    // Reconstructed unused int-to-float conversion work observed in the original.
-    // MWCC retains integer conversion setup/stores; the original spelling and purpose are unknown.
+    // An int-to-float conversion that is never used, as in the game. Its purpose is unknown.
     float screenWidth = (float)gLayoutWidth;
     float screenHeight = (float)gLayoutHeight;
     float left = selectedX - widths[selected] / 2.0f - period / 2.0f;

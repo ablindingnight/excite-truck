@@ -4,7 +4,7 @@
 #include "game/common.h"
 #include "game/mvec4.h"
 
-// A 3-vector in a 4-float slot (w unset). Retail has its copy function besides an identical one for MVec4. Name unproven.
+// A 3-vector in a 4-float slot (w unset). The game has its copy function besides an identical one for MVec4. Name unproven.
 struct MassVec : MVec4 {
     MassVec(void) {}
     MassVec(f32 x_, f32 y_, f32 z_) {

@@ -379,8 +379,7 @@ inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* manager, co
             }
             dir.x = seg[1].x - seg[0].x;
             dir.y = seg[1].y - seg[0].y;
-            // The unit normal of the segment. Retail has dir, perp and base on the stack and no third vector; perp is
-            // copy-initialised from dir (an 8-byte lfd/stfd move).
+            // The unit normal of the segment. There is no third vector: perp starts as a copy of dir.
             V2 perp = dir;
             V2 base;
             f32 x = perp.x;
@@ -553,7 +552,7 @@ void DrawPickups(void) {
                     continue;
                 }
             }
-            // The const count read is not shared with the body's group read (retail reloads the manager).
+            // The count is read again here.
             for (j = 0; j < gPickupObjManager->GroupSize(i); j++) {
                 gPickupObjManager->GroupPickup(i, j)->Draw();
             }

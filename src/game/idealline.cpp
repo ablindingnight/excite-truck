@@ -27,8 +27,7 @@ extern f32 gPhysicsTime;  // current race time
 
 
 
-// Squared length (name unproven): retail evaluates the squares inside an inline, which is what orders them
-// against the caller's other float work.
+// Squared length (name unproven).
 
 
 extern "C" {
@@ -191,7 +190,7 @@ inline f32 LineFollower::Project(IdealPoint* segment, f32 t, V2* position) {
 
 
 #pragma push
-// Pragma unproven: required for this scalar scratch ownership to preserve retail registers.
+// The pragma is needed here; why is unknown.
 #pragma opt_lifetimes off
 int LineFollower::Step(V2* position) {
 #ifndef __MWERKS__

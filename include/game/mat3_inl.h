@@ -3,8 +3,7 @@
 
 // Mat3Mul as a header inline. math_types.h includes this file everywhere.
 //
-// It is too large for the compiler to inline another inline function that calls it: in such a caller every
-// inline call stays a call (achview's trophy Update and Draw). No pragma is needed for that.
+// It is large: an inline function that calls it is no longer inlined itself (achview's trophy Update and Draw).
 //
 // Units that include this get a weak copy of Mat3Mul after its first caller; the linker drops it for racing.cpp's.
 #include "game/math_types.h"

@@ -2,8 +2,7 @@
 #define GAME_FANINFO_H
 // One cell of the ground "fan" grids (faninfo.cpp; GetFanCell looks one up by position and size): the objects
 // standing in it (xlobj's item list), the trees drawn in it (tree.cpp's TCell list) and its ground bits
-// (0-5 materials present, 6-8 dominant material, 10-13 ?, 14-22 height, 23/24 xlobj flags). One declaration for
-// every unit (port ODR work, 2026-11-16; tree's FanCell, groundvis/xlobj's GroundCell were views). Names unproven.
+// (0-5 materials present, 6-8 dominant material, 10-13 ?, 14-22 height, 23/24 xlobj flags). Names unproven.
 #include "game/common.h"
 
 struct Item;   // xlobj.cpp: a placed object

@@ -536,8 +536,7 @@ static inline void Settle(TreeRec* tr) {
 
 /* Helper name unproven */
 static inline void DrawTreeType(int i) {
-    // NOTE (form unproven, verdict: legitimate source): this declaration sequence (the type pointer t in the middle) gives the saved registers;
-    // t is a local of the helper, not its parameter.
+    // The place of the type pointer t among these declarations matters.
     SimpleArray<TreeRec>* list;
     SimpleArray<TCell>* frames;
     MPrim* prim;

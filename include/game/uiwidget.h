@@ -157,7 +157,7 @@ class UIContext;
 struct GTextFont;
 
 // widgets.cpp's image drawers. uiapi's make_image builds AnimationPrefix and ImagePrefix.
-// Declared in reverse order: the compiler emits vtables in reverse class declaration order.
+// The declaration order matters.
 class ResourcePrefix : public UIImage {  /* Class name unproven */
 public:
     ResourcePrefix(const char* path, const char* label);
@@ -328,9 +328,8 @@ public:
     virtual ~gText(void);                        // empty
     virtual int Slot88(void);
 #ifdef __MWERKS__
-    // Slot 0x8C is pure in the game's table (it holds 0), yet uiapi creates gText objects with plain
-    // new-expressions, which the compiler refuses for an abstract class. So uiapi.cpp defines GTEXT_SLOT8C_PURE empty
-    // before this header; the unit that emits the table sees `= 0`. The slot's meaning is unknown.
+    // Slot 0x8C is pure in the game's table (it holds 0), yet uiapi creates gText objects with plain new. So uiapi.cpp
+    // defines GTEXT_SLOT8C_PURE empty before this header. The slot's meaning is unknown.
 #ifndef GTEXT_SLOT8C_PURE
 #define GTEXT_SLOT8C_PURE = 0
 #endif

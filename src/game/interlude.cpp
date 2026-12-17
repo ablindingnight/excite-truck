@@ -323,7 +323,7 @@ s32 gInterludeNameOverride;
 PlayerState gInterludePlayer;
 Message gInterludeMessage;
 AIOrder gInterludeCarOrders[kRaceCarSlots];       // each car's standing order
-// Each view's car heading. Retail guards this static as an object with a constructor. Names unproven.
+// Each view's car heading. The game guards this static as an object with a constructor. Names unproven.
 struct CarHeadings {
     ValVec3 heading[4];
     CarHeadings(void) {}
@@ -662,7 +662,7 @@ void LoadInterlude(const char* name) {
             camera_event->pos.x = o.x;
             camera_event->pos.y = o.y;
             camera_event->pos.z = o.z;
-            // Bound here, not in a helper: retail keeps this result right below o's on the stack.
+            // Bound here, not in a helper.
             const ValVec3& dir = node->GetVec3("dir");
             SetRotVec(&camera_event->rot, dir);
             camera_event->v = node->GetVec3Or("v", ValV3(0.0f, 0.0f, 0.0f));
@@ -675,7 +675,7 @@ void LoadInterlude(const char* name) {
             camera_event->interpTime = node->GetFloat("interp_time", 0.0f);
             break;
         }
-        case kIlEventEffect: // no fields to read (retail's jump table sends 2 straight to the loop step, not to the default)
+        case kIlEventEffect: // no fields to read
             break;
         case kIlEventSound: {
             SoundEvent* sound_event = (SoundEvent*)event;
@@ -700,8 +700,8 @@ void LoadInterlude(const char* name) {
                 t->yaw = node->GetFloat("yaw", 0.0f);
                 break;
             case kIlWhereWorldPt: {
-                // The point objects are all temporaries, so retail's stack holds them in statement order:
-                // result, the by-value default (the `def` parameter of GetPointOr), then the default built in place.
+                // The point objects are temporaries: the result, the by-value default (the `def` parameter of GetPointOr), then the
+                // default built in place.
                 CopyP(&t->pt, node->GetPoint("pt"));
                 t->yaw = node->GetFloat("yaw");
                 CopyP(&t->offset, node->GetPointOr("offset", ValPoint(V2C(0.0f, 0.0f))));
@@ -745,7 +745,7 @@ void LoadInterlude(const char* name) {
             wait_event->mask &= ~ParseWhoList(wait_event->except);
             switch (wait_event->kind) {
             case kIlWhatCrossPt: {
-                wait_event->pt = node->GetVec3("pt");  // a plain temporary (retail: below the bound results)
+                wait_event->pt = node->GetVec3("pt");  // a plain temporary
                 break;
             }
             default:
@@ -1018,7 +1018,7 @@ void debug_event(void) {
                     break;
                 }
                 case kIlWhereStart: {
-                    // Retail copies the point as two words: a constructor-less copy (IV2's copy constructor moves floats).
+                    // The game copies the point as two words: a constructor-less copy (IV2's copy constructor moves floats).
                     ValPoint off = tp->pt;
                     if (GetPhysicsRaceOpts()->type & kEventRaceFlag) {
                         Respawn pose = car->block;
@@ -1220,8 +1220,7 @@ static inline void MulVec(ValVec3* out, const ValVec3* in, Mat3* m) {
 // The interlude camera for view idx while an interlude plays (and the editor is not flying it): the
 // current camera move at the current time, relative to the world, the start line or a car, blended in
 // from the previous camera over the interpolation time. Returns 0 when not active.
-/* Helper name unproven: acc += m * in. Both users kept the product in their own local; retail has the two
-   products at the bottom of the frame in call order = the local of one helper. */
+// Helper name unproven: acc += m * in.
 static inline void AddRotated(ValVec3* acc, const ValVec3* in, Mat3* m) {
     ValVec3 d;
     MulVec(&d, in, m);
@@ -1431,7 +1430,7 @@ void AddInterludeCameraEvent(void) {
     camera_event->end = camera_event->time + gInterludeCamTransitionTime;
     camera_event->accel = 1;
     if (gInterludeCamTransitionTime > 0.01f) {
-        ValMatrix rel;  // the destination pose in the current camera's frame (one 0x30 object in retail)
+        ValMatrix rel;  // the destination pose in the current camera's frame
         CalculateRelativeTransform(&rel, gInterludeCameraEnd, &gInterludeCameraStart);
         MtxToRotVec(rel.rot, &camera_event->av);
         f32 inv1 = 1.0f / gInterludeCamTransitionTime;
@@ -1916,7 +1915,7 @@ static inline void SetItem(DebugMenuEntry* it, const char* label, void (*fn)(voi
 // Builds the editor menus (33 of them; item "next" = menu to open, 0x22 = back).
 void BuildInterludeEditorMenus(void) {
     Menu* m;
-    int i;  // the running item index (MWCC: its `i = 0` is the fresh zero each menu's first item uses)
+    int i;  // the running item index
     gInterludeMenus = new ("menu") Menu[33];
     memset(gInterludeMenus, 0, 528);
     m = &gInterludeMenus[0];

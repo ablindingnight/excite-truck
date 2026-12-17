@@ -7,11 +7,10 @@
 #include <revolution/AX/AXAlloc.h>
 
 // Code 0x802E4D84-0x802E6B48, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
-// CC0; file src/auto/text_802E4D84_.c), where its functions match exactly.
-// CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
-// before the PC port. Tricks are tagged MATCHING-AID.
+// CC0; file src/auto/text_802E4D84_.c).
+// Automated-decompiler source with raw offsets and placeholder types.
 // This is the game's Spu sound layer. It was C++ (it uses delete[], and bool results are stored unmasked), so it is
-// compiled as C++ with C names until the unit is renamed.
+// compiled as C++ with C names.
 #include "game/common.h"
 #include "game/res.h"
 #include "game/asyncresset.h"
@@ -219,8 +218,8 @@ extern int OSRestoreInterrupts(int);
 
 
 
-// NOTE (legitimate source: invented name and body, linker-stripped in retail) (unproven names and bodies): retail keeps the messages of linker-stripped ARAM allocator functions
-// at the start of this unit's .data; a never-called global helper (the linker strips it, as in retail) creates them at this point.
+// Never called (stripped from the game): the ARAM allocator functions, kept because the game has their messages.
+// Names and bodies are guesses.
 void SpuAramMessages(int i, char *name, int size, unsigned int base, unsigned int end) {
     DebugPrint("reacquire %d!\n", i);
     GamePanic("Spu: Can't fit %s into ARAM (%d bytes)", name, size);
@@ -277,8 +276,8 @@ extern volatile unsigned char gSpuUpdating;
 
 extern void AXSetVoiceAdpcmLoop(AXVPB *vpb, SpuAdpcmLoop *loop);
 
-// NOTE (legitimate source: invented name and body, linker-stripped in retail) (unproven names and bodies): messages of linker-stripped ARQ and Spu test functions, kept by
-// retail between SpuGetSampleResource's and MarkRemoteSpeakerReady's strings; a never-called global helper (the linker strips it, as in retail) creates them here.
+// Never called (stripped from the game): ARQ and Spu test functions, kept because the game has their messages.
+// Names and bodies are guesses.
 void SpuTestMessages(void *req, void *pending, unsigned int addr) {
     GamePanic("spu: unknown arq request %p (vs %p)", req, pending);
     DebugPrint("aram addr = %x", addr);
@@ -350,8 +349,7 @@ void RefillStreamingVoiceBuffers(void) {
     }
 }
 
-// NOTE (legitimate source: invented name and body, linker-stripped in retail) (pool order): retail creates 1.0, 0.0 and 32768 together here; a never-called global volume clamp
-// creates the first two (the linker strips its code). Helper name and body unproven.
+// Never called (stripped from the game): the game has 1.0, 0.0 and 32768 together here. Helper name and body unproven.
 float SpuClampVolume(float volume) { return volume > 1.0f ? 1.0f : (volume < 0.0f ? 0.0f : volume); }
 // Converts a 0..1 volume to a remote-speaker mix level (0..0x8000), rounding to nearest.
 unsigned short ConvertVolumeToSpeakerMix(float volume) {
@@ -621,7 +619,7 @@ extern SpuSampleRes *SpuGetSampleResource(const char* name);
 // when it is not cached yet.
 SpuSample *GetSpuSample(const char* name) {
     const char *base;
-    struct { const char * slash; int i; } sp_;  /* Struct unproven: fields of a small local (MWCC numbers struct fields as temps; structpair.py) */
+    struct { const char * slash; int i; } sp_;  // Struct unproven.
     int free;
     SpuSampleRes *res;
     SpuSample *s;
@@ -1107,8 +1105,8 @@ void UpdateSpuVoices(void) {
     }
 }
 
-// NOTE (legitimate source: invented name and body, linker-stripped in retail) (unproven names and bodies): messages of linker-stripped stream track functions, kept by retail at
-// the end of this unit's .data; a never-called global helper (the linker strips it, as in retail) creates them here.
+// Never called (stripped from the game): stream track functions, kept because the game has their messages.
+// Names and bodies are guesses.
 void SpuStreamMessages(char *name) {
     GamePanic("spu: can't open stream %s", name);
     DebugPrint("spu: queued track %s", name);

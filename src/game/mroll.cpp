@@ -144,7 +144,7 @@ static inline s32 Min(s32 a, s32 b) { return b < a ? b : a; }
 
 
 // The body colour chooser of the car picker: a menu value widget (MenuWidgetBase at +0) that is also a menu
-// state (MenuState at +0x10); the compiler emits its this-0x10 thunks at the end of the unit (0x80243460).
+// state (MenuState at +0x10).
 class ColorPick : public MenuWidgetBase, public MenuState {  /* Class name unproven */
 public:
     ColorPick(u32* rgb, s32* sel, CarUIScreen* scr);
@@ -496,8 +496,7 @@ struct RollPanels {
 extern "C" {
 
 // MenuDoRollCall: both players pick a car and colour ("rollcall2.lyt"); returns 1 to go on, 0 to go back.
-// The roll-call item records. Same layout as MenuItem, but the name parameter comes last: the inliner sets formals up
-// right to left, so the name is set up first, matching retail's order here. /* Class name and form unproven */
+// The roll-call item records. Same layout as MenuItem, but the name parameter comes last. Class name and form unproven.
 struct RollItem {
     RollItem(int t, const void* d, MenuArg a0, int a1, const char* n) {
         type = t;
@@ -730,7 +729,7 @@ int AreFirstTwoControllersConnected(void) {
 
 }  // extern "C"
 
-// Helper unproven (dead-stripped in retail): the StatBar virtuals' weak copies follow their first caller here.
+// Helper unproven (not in the game): it decides where the StatBar virtuals land.
 void StatBarRefresh(StatBar* stat_bar) {
     stat_bar->Draw();
     stat_bar->Update();

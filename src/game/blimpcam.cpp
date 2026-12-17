@@ -1,8 +1,7 @@
 // Code 0x8026B844-0x8026E224, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
-// CC0; file src/auto/text_8026B840_.c), where its functions match exactly.
-// CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
-// before the PC port. Tricks are tagged MATCHING-AID.
-// Compiled as C++ (2026-10-31): the original copies the pad struct member by member, which MWCC does only in C++.
+// CC0; file src/auto/text_8026B840_.c).
+// Automated-decompiler source with raw offsets and placeholder types.
+// Compiled as C++: the pad struct is copied member by member.
 #include "game/vidsetup.h"
 #include "game/valmatrix_mul.h"
 #include "types.h"
@@ -65,8 +64,7 @@ static __inline void CamMove(ValMatrix* f, const ValVec3* local) {
 // The free (debug) camera: stick yaw/pitch and movement, trigger boost, keys up/down, the pointer at a screen
 // edge pans (faster the higher the camera is), and the camera keeps its height above the ground.
 
-// The constants this unit reads are its own literals (its .sdata2 is created in retail order by the forms below).
-// Helpers: the shared Lerp / InvLerp (mathutil.h) give retail's constant creation order where a plain literal does not.
+// The order of the constants matters.
 void UpdateFlyCam(void) {
     JoyStatus pad;
     s32 mouse_x;
@@ -177,8 +175,7 @@ u32 gFreeCamLastTime;
 u8 gDebugCamModeButtonHeld;
 
 BlimpCam gBlimpCamState;
-// The applied frame and the keyboard camera's motion: three separate objects (with the blimp camera the unit's
-// functions reference three or more, so they share one base register as in the original).
+// The applied frame and the keyboard camera's motion are three separate objects.
 ValMatrix gBlimpCamFrame;
 
 
@@ -205,9 +202,8 @@ static __inline int CamIsZero(const ValVec3* v) {
 
 // The debug camera, once a frame: the mode button cycles keyboard / pad / free camera control of the saved
 // frame (the pad modes move whichever camera is current), then the replay cameras follow their car.
-/* Helper name unproven: the orbit camera's two keyboard axes from the d-pad bits. Forward/back (z) tests its plus
-   key first, strafe (x) its minus key first (retail's order). One helper is retail's shape: the start value binds to
-   the formal v (x keeps it), z is a plain copy taken before its branches, so z's tests are emitted first. */
+// Helper name unproven: the orbit camera's two keyboard axes from the d-pad bits. Forward/back (z) tests its plus
+// key first, strafe (x) its minus key first.
 static inline f32 OrbitKeys(JoyStatus& pad, f32 v, f32 speed, f32& z) {  // name unproven
     z = v;
     if (pad.dir & 1) {

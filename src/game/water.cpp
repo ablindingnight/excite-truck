@@ -205,8 +205,7 @@ void LoadWaterGraphicsSettings(void) {
         ValueNode* node = table->HasChild("Graphics") ? table->FindChild("Graphics") : 0;
         if (node) {
             waterHeight = node->GetFloat("water_height", waterHeight);
-            // The first colour global (0x8055FAE4) takes "near_water_color" and the second "far_water_color", as the
-            // linked DOL shows (objdiff does not see this pairing); the global names are ours (unproven).
+            // The first colour global takes "near_water_color" and the second "far_water_color"; the global names are ours.
             farWaterColor = ParseWaterColor(node->GetString("near_water_color", ""), farWaterColor);
             nearWaterColor = ParseWaterColor(node->GetString("far_water_color", ""), nearWaterColor);
             deepWaterSubColor = ParseWaterColor(node->GetString("deep_water_sub_color", ""), deepWaterSubColor);
@@ -576,9 +575,7 @@ WaterBase* CreateWaterSystem(void) {
 
 /* Helper names and scoped auto-inline setting unproven. */
 static double WaterScrollOffset(f32 ticks) { return fmod(0.39999998f * ticks, 1.0); }
-// The linker drops both helpers once they are pasted in; only their constants stay in .sdata2. Which of the four
-// viewport conversions in Draw went through WaterCoordinate is not known: the height alone matches, and so do x and y
-// (but only with k declared early and a private dot product for the depth). Without any caller it also matches.
+// Which of the four viewport conversions in Draw went through WaterCoordinate is unknown.
 static f32 WaterCoordinate(int index) { return (f32)index; }
 
 WaterSystem::WaterSystem(void) {
@@ -602,14 +599,7 @@ WaterSystem::WaterSystem(void) {
     u16* p = &idx[0][0][0];
     for (int r = 0; r < 63; r++) {
         for (int c = 0; c < 15; c++) {
-            // The row indices are written as expressions, not named locals: IRO only strength-reduces
-            // `invariant + iv` into its own induction variable when the invariant side is an expression.
-            // Post-increment stores keep the loop under IRO's unroll weight limit (the indexed form needed
-            // opt_unroll_instr_count 104 for the same x5 unroll).
-            // a1 and b0 are 16-bit locals used twice, one use of each cast (casts unproven: any cast works, so the
-            // original spelling is not known). The typed locals keep IRO from merging the copies' index adds (the
-            // target's shared add + in-place incremented copy, and two `add c,next` bases + three copies), and a1's
-            // dead zero-extension in the pass-1 DAG lets a+2 win the scheduler tie as in the target.
+            // The row indices stay written as expressions, and a1 and b0 are 16-bit locals (the casts are unproven).
             u16 a1 = r * 16 + (c + 1);
             u16 b0 = (r + 1) * 16 + c;
             *p++ = r * 16 + c;
@@ -723,8 +713,7 @@ void WaterSystem::Draw(void) {
             v->color = col;
             PVec s;
             TransformWorldToScreen(&v->pos, &s);
-            // The viewport centring offsets are written inline here (the compiler hoists them; their constants are
-            // created in the loop, which the target's colouring order needs).
+            // The viewport centring offsets are written inline here.
             f32 su = s.x - vx;
             v->u = (su + 0.5f * (640.0f - viewport_width)) / 640.0f;
             f32 sv = s.y - vy;
@@ -733,7 +722,7 @@ void WaterSystem::Draw(void) {
             v->v = 0.5f + 0.75f * ((v->v - 0.5f) * k);
         }
     }
-    // Built and never read: retail keeps the three constructor stores (sp+0xA4..). Name unproven.
+    // Built and never read, as in the game. Name unproven.
     RVec3 anchor(cam.pos.x, 0.0f, cam.pos.z);
     BeginGroundDraw();
     TexMtx m = {{{0.04f, 0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.04f, 0.0f}}};

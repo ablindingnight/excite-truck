@@ -276,8 +276,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
     MVec4* forceAccumulatorRow = &solverRows[forceRowIndex];
     {
     for (;;) {
-        // The zero is read from zeroAndOne.y every pass and kept in a register for the whole loop. zeroAndOne.x is not read
-        // in the loop.
+        // The zero is zeroAndOne.y; zeroAndOne.x is not read in the loop.
         zero = zeroAndOne.y;
         if (substepsRemaining == 0) break;
         // Advance body motion under the accumulated force, torque and gravity.

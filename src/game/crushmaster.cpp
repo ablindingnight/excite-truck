@@ -555,9 +555,7 @@ static inline ValueNode* FindTable(const char* name) {
     return GetRaceEventInfo()->node->FindChild(key);
 }
 
-// Inline boundary supported by MWCC inline size budget: Init returns 513 against 512 and expands on pass 7.
-// Without it, Load (461 in the plain paste) and Reset (124) inline on pass 0 in five distinct bodies
-// (550/500/499/551/581 diff rows). Original helper structure and name unconfirmed.
+// Original helper structure and name unconfirmed.
 inline void CrushResults::Init(void) {
     layout = new ("ArtAnimManager") ArtAnimManager(1);
     Load();
@@ -1268,8 +1266,6 @@ inline int CrushSubTaskMgr::vf14(int car, s32 ai) { return 0; }
 inline int CrushSubTaskMgr::vf1C(int x) { return 0; }
 
 // An awesome kill throws the victim ahead of the killer.
-// Inline boundary supported by MWCC stack allocation: tgt/imp/at use 8/20/32;
-// a plain paste uses 32/20/8 (12 words), as in the independent three-vector control.
 // Original helper structure and name unconfirmed.
 static inline void Punt(int attacker, int victim) {
     ValVec3 tgt;

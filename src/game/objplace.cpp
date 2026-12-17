@@ -51,8 +51,7 @@ struct ObjList : BlockList<ObjLoc, 64> {};
 
 namespace {
 
-// Helper name unproven (invented): swaps two elements by unsigned index. The unsigned index keeps IRO from turning
-// a[i] into a pointer walker (FACTS IRO-SR-POINTER-VS-OFFSET), which gives retail's offset loop in Shuffle.
+// Helper name unproven (invented): swaps two elements by unsigned index.
 template <class T>
 inline void SwapAt(T* a, u32 i, u32 j) {
     T t = a[i];

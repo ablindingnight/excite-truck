@@ -503,10 +503,8 @@ public:
 
 void Unused2(f32** p);
 
-// The out-of-class tracker methods are inline: retail emits them with the in-class ones after FindStuntTypeByName, class by
-// class in member declaration order, and that order is also the order their constants enter .sdata2. The members
-// of each class are declared in retail's text order (new virtuals keep their vtable slots); AirTracker, ThrowTracker
-// and CarHitTracker have no destructor of their own (retail emits theirs first, as implicit ones).
+// The tracker methods are inline, and the order of each class's members matters (new virtuals keep their vtable slots).
+// AirTracker, ThrowTracker and CarHitTracker have no destructor of their own.
 inline f32 AirTracker::Rate(const CarBody* race_car) {
     ended = 0;
     f32 r = TimedTracker::Rate(race_car);
@@ -1534,13 +1532,7 @@ struct CountSound {
 };
 
 // All of a car's trackers behind one Meter.
-// The tracker constructors, the CountSound one, Unused2 and the per-tracker setup are inlines. The TrackerArray
-// constructor, which uses them all, is over the 512-unit nested-inline budget (FACTS 2026-11-17 11:16), so inside
-// CreateTrackerArray every one of them stays a call and their copies follow it in reverse first-use order. That is
-// the retail order to the function (Count, the setup, Name, At, Ring ... Drift, Push, Air, CountSound, Unused2,
-// the list and Meter constructors); defined after the factory as ordinary functions they needed
-// #pragma inline_depth(1) and still came out in another order. The setup is static: its strings are
-// ordinary strings of the unit.
+// The tracker constructors and the per-tracker setup are inlines; CreateTrackerArray calls them.
 inline void Unused2(f32** p) {}
 
 inline RingTracker::RingTracker(StuntFactory* h, int c) : CountTracker(h, c, 2.0f, 0) {
@@ -1859,7 +1851,5 @@ int FindStuntTypeByName(const char* name) {
 
 }  // extern "C"
 
-// Pragma unproven: this unit-local nested-inline limit preserves retail's helper calls
-// and reverse first-use emission. All 169 bodies and the source-selected retail DOL match
-// for limits 319 through 369; default 512 expands five Stop/Crash paths. Original policy unknown.
+// The pragma is needed for the helper calls below; the original setting is unknown.
 #pragma inline_max_size(350)  // interior of the measured 319..369 window (320 and 350 both full-link verified)

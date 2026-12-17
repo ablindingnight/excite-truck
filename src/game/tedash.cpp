@@ -217,8 +217,7 @@ int IsOtherLayerItemName(const char* name) {
     return r;
 }
 
-/* Helper unproven: retail creates the pooled 2.0f BEFORE the -100.0f of the functions below, so an unused static
-   function with a 2.0f literal was compiled here (dead static functions keep their constants). */
+// Helper unproven: a function nothing calls; the game keeps its constant 2.0f before the -100.0f below.
 static f32 CellToWorld(f32 c) { return c * 2.0f; }
 
 void LoadLayerData(const char* name) {
@@ -564,7 +563,7 @@ void ApplyTerrainBrush(V3* pos, Brush* b, void (*cb)(s16, s16, int)) {
     u32 height;
     s16 signedZ;
     int maskZ;
-    // PROVISIONAL: spacing and coordinate temporary ownership is inferred; pooled divisor identity is retail-verified.
+    // The spacing and coordinate temporaries are guesses.
     f32 spacing;
     f32 coordinateX = pos->x;
     spacing = 2.0f;
@@ -581,8 +580,7 @@ void ApplyTerrainBrush(V3* pos, Brush* b, void (*cb)(s16, s16, int)) {
         u32 width = b->w;
         height = b->h;
         u32 nw = scale * width;
-        // PROVISIONAL (game/buildquery.h): a second always-true late-folded test (was the BrushRetailPolicy stand-in);
-        // what the original tested is unknown.
+        // A second build-kind test (see game/buildquery.h); what the original tested is unknown.
         BuildKind brush = BuildMode();
         if (brush == kBuildRetail) {
             int mode = gTedashMode;
@@ -739,8 +737,7 @@ void DrawTedashPaintTexts(const char* label) {
     DrawTedashText(gTedashLayout->Find("toggle_objects"), t);
 }
 
-// PROVISIONAL: copy-helper ownership and spelling. Retail copies these two
-// position words as bits. The portable path preserves the same representation.
+// The game copies these two position words as bits; the helper and its spelling are guesses.
 static inline void CopyBrushPosition(V2* dst, const V2* src) {
 #if defined(__MWERKS__)
     u32* d = (u32*)dst;

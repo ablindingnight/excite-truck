@@ -42,8 +42,8 @@ void SpuPlayBankSpeech(s32 a, s32 b) { StrmPlayBankSample(gSpuBank, a, b); }
 void SpuSetBankPauseVolume(int mode, int on) {
     f32 v = mode == 1 ? 1.0f : 0.5f;
 #ifdef __MWERKS__
-    // BUG in the game: strmbank's fn_802E7684 takes an int (r3), but the volume is passed as a float (f1); the callee
-    // reads r3, which still holds `mode`. Harmless on PowerPC (separate registers), garbage on x86.
+    // BUG in the game: strmbank's fn_802E7684 takes an int, but the volume is passed as a float, so it gets whatever
+    // `mode` left behind. Harmless on the Wii, garbage on x86.
     fn_802E7684(on ? v : 0.0f);
 #else
     // PORT: the Wii path keeps the game's arguments, see the comment above

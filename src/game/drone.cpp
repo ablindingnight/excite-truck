@@ -153,9 +153,7 @@ public:
 };
 
 
-// The Linear/Hermite twins are class templates: retail compiles their out-of-class members at the end of the unit
-// (after the first vtable batch, never inlined, literals pooled; FACTS CLASS-TEMPLATE-MEMBERS-COMPILE-AT-TU-END),
-// which is the "mid-TU flush" in drone's .data. Template, parameter and member names (Pools, DroneMan, DroneTMH,
+// The Linear/Hermite twins are class templates. Template, parameter and member names (Pools, DroneMan, DroneTMH,
 // Restock, Take, sInst) are invented.
 // A named pool of drones.
 template <class D, int N> struct Pool {
@@ -215,8 +213,7 @@ struct LinearPathSlot {
     f32 timer;             // offset 0x4
 };
 
-// Every handler's base (vtable slots 0x8-0x2C). Included here, after the drone managers: retail's zero block for its
-// table sits right after LinearPathTMH's, before the managers' tables (tables come in reverse declaration order).
+// Every handler's base (vtable slots 0x8-0x2C). It must be included here, after the drone managers.
 #include "game/trackmod.h"
 
 class LinearPathTMH : public TrackMod {
@@ -514,8 +511,7 @@ void HermiteDrone::UpdateLoop(f32 dt) {
 }
 
 // Helper name unproven: Ping (mirror at the ends) over a key array and count passed in, as UpdateForward indexes
-// its own keys/count locals. Retail forms each &keys[..] from the array base (base first, per branch), which
-// HermitePathData::Ping's this-relative form does not give.
+// its own keys/count locals.
 static inline HermiteKey* PingK(HermiteKey* keys, int count, int i) {
     if (i >= count && i < count * 2) {
         return &keys[count * 2 - i - 1];
@@ -780,9 +776,8 @@ template <class MAN, class P> void DroneTMH<MAN, P>::Init(TObj* o) {}
 
 template <class MAN, class P> void DroneTMH<MAN, P>::Swap(TObj* o) {}
 
-// MATCHING-AID (unproven form): the scene owns the manager (AddMListObject registers it), so the handler never deletes
-// it; the compiled-out delete is what keeps this destructor's own vptr store and makes MWCC parse the manager's
-// inline destructor early (FACTS COMPILED-OUT-DELETE-REFERENCES-THE-DTOR). Retail shape, spelling unproven.
+// The scene owns the manager (AddMListObject registers it), so the handler never deletes it. The delete that never
+// runs has to stay. Spelling unproven.
 static const bool kHandlerOwnsManager = false;
 
 template <class MAN, class P> DroneTMH<MAN, P>::~DroneTMH(void) {

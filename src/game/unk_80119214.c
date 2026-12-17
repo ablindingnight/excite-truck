@@ -454,8 +454,8 @@ void *BinkOpenAX(StreamAllocator *allocator) {
     return (void *)Open;
 }
 
-/* Helper name unproven. The byte-reversed load is inline asm with the zero index in a register, as in the GameCube
- * Bink's intelendian (cross-checked against n100f, reference only): the __lwbrx intrinsic blocks the x8 unroll. */
+// Helper name unproven. The byte-reversed load is inline asm, as in the GameCube Bink's intelendian
+// (cross-checked against n100f, reference only).
 static inline u32 Swap32(register u32 *p) {
     register u32 v;
     register u32 z = 0;
