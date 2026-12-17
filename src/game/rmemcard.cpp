@@ -62,20 +62,20 @@ inline void ReportNandFailure(const char* what, s32 err);
 
 // Starts one NAND call; a refused call ends the write. The game keeps the call's name twice at each of these five
 // places, so something besides the failure report used it here; what that was is unknown.
-#define NAND_START(call, name, next, closeOnFail) \
-    {                                             \
-        const char* what = name;                  \
-        done = 0;                                 \
-        result = 0;                               \
-        s32 r = call;                             \
-        if (r != 0) {                             \
-            FailStart(name, r);                   \
-            if (closeOnFail) {                    \
-                NANDClose((NANDFileInfo*)file);   \
-            }                                     \
-        } else {                                  \
-            state = next;                         \
-        }                                         \
+#define NAND_START(call, name, next, closeOnFail)                                                                      \
+    {                                                                                                                  \
+        const char* what = name;                                                                                       \
+        done = 0;                                                                                                      \
+        result = 0;                                                                                                    \
+        s32 r = call;                                                                                                  \
+        if (r != 0) {                                                                                                  \
+            FailStart(name, r);                                                                                        \
+            if (closeOnFail) {                                                                                         \
+                NANDClose((NANDFileInfo*)file);                                                                        \
+            }                                                                                                          \
+        } else {                                                                                                       \
+            state = next;                                                                                              \
+        }                                                                                                              \
     }
 
 struct Writer {
@@ -105,7 +105,8 @@ struct Writer {
         s32 res;
         switch (state) {
         case kWriterCreate:
-            NAND_START(NANDCreateAsync(name, NAND_PERM_RUSR | NAND_PERM_WUSR, 0, SetWriteResult, &user), "NANDCreateAsync", kWriterCreating, 0);
+            NAND_START(NANDCreateAsync(name, NAND_PERM_RUSR | NAND_PERM_WUSR, 0, SetWriteResult, &user),
+                       "NANDCreateAsync", kWriterCreating, 0);
             break;
         case kWriterCreating:
             if (!done) {
@@ -113,7 +114,9 @@ struct Writer {
             }
             res = result;
             if (res == 0 || res == NAND_RESULT_EXISTS) {
-                NAND_START(NANDOpenAsync(name, (NANDFileInfo*)file, NAND_ACCESS_WRITE, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&user), "NANDOpenAsync", kWriterOpening, 0);
+                NAND_START(NANDOpenAsync(name, (NANDFileInfo*)file, NAND_ACCESS_WRITE,
+                                         (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&user),
+                           "NANDOpenAsync", kWriterOpening, 0);
             } else {
                 if (res == NAND_RESULT_MAXFILES) {
                     gSavingDisabled = 1;
@@ -129,7 +132,9 @@ struct Writer {
             }
             res = result;
             if (res == 0) {
-                NAND_START(NANDWriteAsync((NANDFileInfo*)file, buf, len, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&user), "NANDWriteAsync", kWriterWriting, 1);
+                NAND_START(NANDWriteAsync((NANDFileInfo*)file, buf, len, (NANDAsyncCallback)SetWriteResult,
+                                          (NANDCommandBlock*)&user),
+                           "NANDWriteAsync", kWriterWriting, 1);
             } else {
                 Fail("NANDOpenAsync", res);
             }
@@ -140,7 +145,9 @@ struct Writer {
             }
             res = result;
             if (res == (s32)len) {
-                NAND_START(NANDCloseAsync((NANDFileInfo*)file, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&user), "NANDCloseAsync", kWriterClosing, 1);
+                NAND_START(
+                    NANDCloseAsync((NANDFileInfo*)file, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&user),
+                    "NANDCloseAsync", kWriterClosing, 1);
             } else {
                 Fail("NANDWriteAsync", res);
                 NANDClose((NANDFileInfo*)file);

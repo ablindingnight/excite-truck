@@ -518,7 +518,8 @@ WaterPool::WaterPool(const PoolDesc* pool_desc, const PoolGeom* geometry, const 
     f32 iy = 1.0f / (ny - 1);
     dyx = geometry->up.x * iy;
     dyz = geometry->up.y * iy;
-    SetVec(&center, geometry->origin.x + 0.5f * (geometry->right.x + geometry->up.x), geometry->origin.y, geometry->origin.z + 0.5f * (geometry->right.y + geometry->up.y));
+    SetVec(&center, geometry->origin.x + 0.5f * (geometry->right.x + geometry->up.x), geometry->origin.y,
+           geometry->origin.z + 0.5f * (geometry->right.y + geometry->up.y));
     radius = PSVECDistance(&center, &origin);
     verts = new ("water vcache") PoolVtx[nx * 2];
     tex = LoadTextureByName(texName, 0);
@@ -583,7 +584,9 @@ void UpdateWaterPool(WaterPool* pool) {
 }
 
 /* Helper names unproven: one textured vertex (boostman.cpp has one like it), and one of the pool's. */
-static inline void Vertex(const Vec& q, f32 u, f32 v, u32 color, int idx) { AddStripDrawVertex(q.x, q.y, q.z, u, v, color, idx); }
+static inline void Vertex(const Vec& q, f32 u, f32 v, u32 color, int idx) {
+    AddStripDrawVertex(q.x, q.y, q.z, u, v, color, idx);
+}
 
 static inline void DrawVertex(const PoolVtx& v, int idx) { Vertex(v.pos, v.s, v.t, v.color, idx); }
 
@@ -618,7 +621,8 @@ void SplashWheelInPool(WaterPool* pool, EfxCar* car, int wheel);
 void SplashBodyInPool(WaterPool* pool, const ValVec3* position, const ValVec3* vel, f32 body_radius);
 
 void SplashCarInPool(WaterPool* pool, const EfxEntry* car_entry) {
-    if (Sq(car_entry->car->m.pos.x - pool->center.x) + Sq(car_entry->car->m.pos.z - pool->center.z) > Sq(pool->radius)) {
+    if (Sq(car_entry->car->m.pos.x - pool->center.x) + Sq(car_entry->car->m.pos.z - pool->center.z) >
+        Sq(pool->radius)) {
         return;
     }
     for (int w = 0; w < 4; w++) {
@@ -655,8 +659,8 @@ void CalculateWaterNormal(WaterPool* pool, ValVec3* normal, int x, int y) {
 
 void SetPoolVertex(WaterPool* pool, PoolVtx* vertex, int x, int y) {
     s16 h = pool->cur[x + y * pool->nx];
-    SetVec(&vertex->pos, pool->origin.x + x * pool->dxx + y * pool->dyx, pool->origin.y + (1.0f / 65535.0f) * (pool->desc.scale * h),
-           pool->origin.z + x * pool->dxz + y * pool->dyz);
+    SetVec(&vertex->pos, pool->origin.x + x * pool->dxx + y * pool->dyx,
+           pool->origin.y + (1.0f / 65535.0f) * (pool->desc.scale * h), pool->origin.z + x * pool->dxz + y * pool->dyz);
     ValVec3 n ;
     CalculateWaterNormal(pool, &n, x, y);
     ValVec3 d ;
@@ -672,7 +676,8 @@ void SetPoolVertex(WaterPool* pool, PoolVtx* vertex, int x, int y) {
     f32 m = 0.5f / (f32)sqrt(Sq(1.0f + r.y) + (Sq(r.x) + Sq(r.z)));
     vertex->s = 0.5f + r.x * m;
     vertex->t = 0.5f + r.z * m;
-    vertex->color = pool->desc.color | (pool->desc.minAlpha + (int)((pool->desc.maxAlpha - pool->desc.minAlpha) * (1.0f - Sq(r.y)))) << 24;
+    vertex->color = pool->desc.color |
+                    (pool->desc.minAlpha + (int)((pool->desc.maxAlpha - pool->desc.minAlpha) * (1.0f - Sq(r.y)))) << 24;
 }
 
 void UpdateWaterSimulation(WaterPool* pool) {
@@ -771,8 +776,10 @@ void SplashBodyInPool(WaterPool* pool, const ValVec3* position, const ValVec3* v
     f32 a = 2.0f < 0.125f * speed ? 2.0f : 0.125f * speed;
     int n = (int)(0.25f * speed) < 10 ? (int)(0.25f * speed) : 10;
     for (int k = 0; k < n; k++) {
-        SetVec(&pos, base.x + dir.x * EfxRandomFloat(-0.5f, 0.5f), base.y, base.z + dir.y * EfxRandomFloat(-0.5f, 0.5f));
-        SetVec(&w, v.x + dir.x * (4.0f * EfxRandomFloat(-a, a)), (3.0f < (0.1f * speed) ? 3.0f : (0.1f * speed)) + 2.0f * EfxRandomFloat(0.0f, a),
+        SetVec(&pos, base.x + dir.x * EfxRandomFloat(-0.5f, 0.5f), base.y,
+               base.z + dir.y * EfxRandomFloat(-0.5f, 0.5f));
+        SetVec(&w, v.x + dir.x * (4.0f * EfxRandomFloat(-a, a)),
+               (3.0f < (0.1f * speed) ? 3.0f : (0.1f * speed)) + 2.0f * EfxRandomFloat(0.0f, a),
                v.y + dir.y * (4.0f * EfxRandomFloat(-a, a)));
         EmitParticles(gSplashParticles, &pos, &w);
     }
@@ -859,7 +866,8 @@ void DrawWaterShallow(WaterShallow* shallow) {
 void SplashWheelInShallow(WaterShallow* shallow, EfxCar* car, int wheel);
 
 void SplashCarInShallow(WaterShallow* shallow, const EfxEntry* car_entry) {
-    if (Sq(car_entry->car->m.pos.x - shallow->center.x) + Sq(car_entry->car->m.pos.z - shallow->center.z) > Sq(shallow->radius)) {
+    if (Sq(car_entry->car->m.pos.x - shallow->center.x) + Sq(car_entry->car->m.pos.z - shallow->center.z) >
+        Sq(shallow->radius)) {
         return;
     }
     for (int w = 0; w < 4; w++) {
@@ -877,8 +885,10 @@ int IsWaterShallowVisible(WaterShallow* shallow) {
 int IsPointInShallowWater(WaterShallow* shallow, const ValVec3* position) {
     int in = 0;
     int inside = 0;
-    if (InRange(position->x, MinF(shallow->corners[0].x, shallow->corners[3].x), MaxF(shallow->corners[0].x, shallow->corners[3].x)) &&
-        InRange(position->z, MinF(shallow->corners[0].z, shallow->corners[3].z), MaxF(shallow->corners[0].z, shallow->corners[3].z))) {
+    if (InRange(position->x, MinF(shallow->corners[0].x, shallow->corners[3].x),
+                MaxF(shallow->corners[0].x, shallow->corners[3].x)) &&
+        InRange(position->z, MinF(shallow->corners[0].z, shallow->corners[3].z),
+                MaxF(shallow->corners[0].z, shallow->corners[3].z))) {
         inside = 1;
     }
     if (inside) {

@@ -611,18 +611,21 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         UIStyle* text = FindStyle(styles, desc->style, 3);
         if (text) {
             value = FindStyle(styles, desc->style, 2);
-            p = new ("StaticText") StaticText(desc->x, desc->y, (const char*)text->value, desc->flags, (int*)(value ? value->value : 0), 0);
+            p = new ("StaticText") StaticText(desc->x, desc->y, (const char*)text->value, desc->flags,
+                                              (int*)(value ? value->value : 0), 0);
             widgets[count++] = p;
             break;
         }
         UIStyle* multi = FindStyle(styles, desc->style, 7);
         if (multi) {
-            p = new ("Multi") Multi(desc->x, desc->y, (int*)multi->value, (const char*)multi->arg1, desc->flags, 0, 0, 0);
+            p = new ("Multi")
+                Multi(desc->x, desc->y, (int*)multi->value, (const char*)multi->arg1, desc->flags, 0, 0, 0);
             widgets[count++] = p;
             break;
         }
         value = FindStyle(styles, desc->style, 2);
-        p = new ("StaticText") StaticText(desc->x, desc->y, desc->name, desc->flags, (int*)(value ? value->value : 0), 0);
+        p = new ("StaticText")
+            StaticText(desc->x, desc->y, desc->name, desc->flags, (int*)(value ? value->value : 0), 0);
         widgets[count++] = p;
         break;
     }
@@ -635,7 +638,8 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
                 if (text) {
                     int first = UICopyArgumentWord(desc->field9c);
                     int second = UICopyArgumentWord(desc->fielda0);
-                    p = new ("CustomMulti") CustomMulti(desc->x, desc->y, (int*)text->value, (const char*)text->arg1, desc->style, desc->flags, first, second);
+                    p = new ("CustomMulti") CustomMulti(desc->x, desc->y, (int*)text->value, (const char*)text->arg1,
+                                                        desc->style, desc->flags, first, second);
                     widgets[count++] = p;
                     break;
                 }
@@ -645,7 +649,9 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
             text = 0;
         }
         if (!text || !text->value || !strstr((const char*)text->value, ".gtx")) {
-            p = new ("CustomText") CustomText((RotatingChoiceDescriptorNew*)desc, (text && text->value) ? (const char*)text->value : desc->name, (int*)(value ? value->value : 0));
+            p = new ("CustomText") CustomText((RotatingChoiceDescriptorNew*)desc,
+                                              (text && text->value) ? (const char*)text->value : desc->name,
+                                              (int*)(value ? value->value : 0));
             widgets[count++] = p;
             break;
         }
@@ -656,7 +662,9 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
     }
     case kWidgetColumn: {
         UIStyle* column = FindStyle(styles, desc->name, 0xd);
-        p = new ("Column") Column((FormattedChoiceDescriptor*)desc, (UITable*)(column ? column->value : gGenericUITable), (int)(column ? column->arg1 : 0));
+        p = new ("Column")
+            Column((FormattedChoiceDescriptor*)desc, (UITable*)(column ? column->value : gGenericUITable),
+                   (int)(column ? column->arg1 : 0));
         widgets[count++] = p;
         break;
     }
@@ -668,7 +676,8 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         void* handler = button ? button->value : (void*)default_button_action;
         UIImage* ref = new ("StyleImage") UIImageRef(label, desc->flags);
         if (desc->field9c == 1 || !JoyUsesMenuFocus()) {
-            p = new ("IButton") IButton(image, desc->x, desc->y, desc->dx, desc->dy, ref, (int (*)(void*))handler, 0, desc->field9c != 0);
+            p = new ("IButton") IButton(image, desc->x, desc->y, desc->dx, desc->dy, ref, (int (*)(void*))handler, 0,
+                                        desc->field9c != 0);
             widgets[count++] = p;
             break;
         }
@@ -704,7 +713,8 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         const char* path = text ? (const char*)text->value : desc->name;
         void* watched = useStyle ? desc->style : (value ? value->value : 0);
         if (strstr(path, ".img")) {
-            p = new ("imgstamproll") gText(desc->x, desc->y, desc->kind, new ("imgimg") AnimationPrefix(path, desc->dx, desc->dy), watched);
+            p = new ("imgstamproll")
+                gText(desc->x, desc->y, desc->kind, new ("imgimg") AnimationPrefix(path, desc->dx, desc->dy), watched);
             widgets[count++] = p;
             break;
         }
@@ -714,7 +724,8 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
     }
     case kWidgetCheckBox: {
         UIStyle* flag = FindStyle(styles, desc->style, 1);
-        p = new ("CheckBox") CheckBox(desc->x, desc->y, desc->name, (unsigned char*)(flag ? flag->value : &gUIDefaultCheckValue), desc->flags);
+        p = new ("CheckBox") CheckBox(desc->x, desc->y, desc->name,
+                                      (unsigned char*)(flag ? flag->value : &gUIDefaultCheckValue), desc->flags);
         widgets[count++] = p;
         break;
     }
@@ -727,8 +738,9 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
     }
     case kWidgetBRadioButton: {
         UIStyle* style = FindStyle(styles, desc->style, 2);
-        p = new ("BRadioButton") RadioButton(desc->x, desc->y, desc->field9c, style ? style->value : &gUIDefaultIntValue,
-                                                             make_image(desc->name, 2, -1, -1));
+        p = new ("BRadioButton")
+            RadioButton(desc->x, desc->y, desc->field9c, style ? style->value : &gUIDefaultIntValue,
+                        make_image(desc->name, 2, -1, -1));
         widgets[count++] = p;
         break;
     }
@@ -753,13 +765,16 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
                 high = (void*)5;
             }
         }
-        p = new ("IntArrowBtn") IntArrowBtn(desc->x, desc->y + 1, (int*)value, (int)low, (int)high, -1, GetUIArrowImage(0, 1));
+        p = new ("IntArrowBtn")
+            IntArrowBtn(desc->x, desc->y + 1, (int*)value, (int)low, (int)high, -1, GetUIArrowImage(0, 1));
         widgets[count++] = p;
         if (desc->dx - 37 > 10) {
-            p = new ("IntSlider") IntSlider(desc->x + 21, desc->y, desc->dx - 37, desc->dy, (int*)value, (int)low, (int)high);
+            p = new ("IntSlider")
+                IntSlider(desc->x + 21, desc->y, desc->dx - 37, desc->dy, (int*)value, (int)low, (int)high);
             widgets[count++] = p;
         }
-        p = new ("IntArrowBtn") IntArrowBtn(desc->x + desc->dx - 14, desc->y + 1, (int*)value, (int)low, (int)high, 1, GetUIArrowImage(1, 1));
+        p = new ("IntArrowBtn") IntArrowBtn(desc->x + desc->dx - 14, desc->y + 1, (int*)value, (int)low, (int)high, 1,
+                                            GetUIArrowImage(1, 1));
         widgets[count++] = p;
         break;
     }
@@ -785,20 +800,23 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         p = new ("ArrowBtn") ArrowBtn(desc->x, desc->y + 1, range ? range->FloatValue() : &gUIDefaultFloatValue,
                                                        abs((int)desc->field9c), -1, GetUIArrowImage(0, 1), low, high);
         widgets[count++] = p;
-        p = new ("ArrowBtn") ArrowBtn(desc->x + desc->dx - 14, desc->y + 1, range ? range->FloatValue() : &gUIDefaultFloatValue,
-                                                       abs((int)desc->field9c), 1, GetUIArrowImage(1, 1), low, high);
+        p = new ("ArrowBtn")
+            ArrowBtn(desc->x + desc->dx - 14, desc->y + 1, range ? range->FloatValue() : &gUIDefaultFloatValue,
+                     abs((int)desc->field9c), 1, GetUIArrowImage(1, 1), low, high);
         widgets[count++] = p;
         break;
     }
     case kWidgetFloatNumber: {
         value = FindStyle(styles, desc->style, 9);
-        p = new ("Numeric") Numeric(desc->x, desc->y, value ? value->FloatValue() : &gUIDefaultFloatValue, 100.0f, desc->name, 0.0f, desc->flags);
+        p = new ("Numeric") Numeric(desc->x, desc->y, value ? value->FloatValue() : &gUIDefaultFloatValue, 100.0f,
+                                    desc->name, 0.0f, desc->flags);
         widgets[count++] = p;
         break;
     }
     case kWidgetIntNumber: {
         value = FindStyle(styles, desc->style, 2);
-        p = new ("IntNumeric") IntNumeric(desc->x, desc->y, (int*)(value ? value->value : &gUIDefaultIntValue), 1.0f, desc->name, 0.0f, desc->flags);
+        p = new ("IntNumeric") IntNumeric(desc->x, desc->y, (int*)(value ? value->value : &gUIDefaultIntValue), 1.0f,
+                                          desc->name, 0.0f, desc->flags);
         widgets[count++] = p;
         break;
     }
@@ -823,12 +841,14 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
             widgets[count++] = p;
             p = new ("SpinArrow") SpinArrow(desc->x + 1, desc->y + 2, GetUIArrowImage(0, 2), -1, (OptionValue*)target);
             widgets[count++] = p;
-            p = new ("SpinArrow") SpinArrow(desc->x + desc->dx - 15, desc->y + 2, GetUIArrowImage(1, 2), 1, (OptionValue*)target);
+            p = new ("SpinArrow")
+                SpinArrow(desc->x + desc->dx - 15, desc->y + 2, GetUIArrowImage(1, 2), 1, (OptionValue*)target);
             widgets[count++] = p;
             break;
         case 5:
             GetSpinCtlLayout(&left, &x, &right, &line, desc->x, desc->y, desc->dx);
-            p = new ("SpinText") SpinText(x, desc->y, (OptionValue*)target, 15, left, right, line, desc->name, desc->field9c);
+            p = new ("SpinText")
+                SpinText(x, desc->y, (OptionValue*)target, 15, left, right, line, desc->name, desc->field9c);
             widgets[count++] = p;
             break;
         }
@@ -917,9 +937,10 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         UIStyle* selected = FindStyle(styles, desc->style, 2);
         UIStyle* list = FindStyle(styles, desc->style, 0xa);
         UIStyle* view = FindStyle(styles, desc->style, 0xb);
-        p = new ("ListBox") ListBox(desc->x, desc->y, desc->dx, desc->dy, list ? (StringList*)list->value : gGenericList,
-                               (int*)(selected ? selected->value : &gUIDefaultIntValue),
-                               (ObservedListViewport*)(view ? view->value : &sDefaultView));
+        p = new ("ListBox")
+            ListBox(desc->x, desc->y, desc->dx, desc->dy, list ? (StringList*)list->value : gGenericList,
+                    (int*)(selected ? selected->value : &gUIDefaultIntValue),
+                    (ObservedListViewport*)(view ? view->value : &sDefaultView));
         widgets[count++] = p;
         break;
     }
@@ -928,9 +949,12 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         p = new ("VScrollBar") ScrollBar(desc->x - 3, desc->y + 21, desc->dx, desc->dy - 40,
                                view ? view->value : &sDefaultView, 0);
         widgets[count++] = p;
-        p = new ("ScrollBtn") ScrollBtn(desc->x, desc->y, (ObservedScrollState*)(view ? view->value : &sDefaultView), -1, GetUIArrowImage(2, 0));
+        p = new ("ScrollBtn") ScrollBtn(desc->x, desc->y, (ObservedScrollState*)(view ? view->value : &sDefaultView),
+                                        -1, GetUIArrowImage(2, 0));
         widgets[count++] = p;
-        p = new ("ScrollBtn") ScrollBtn(desc->x, desc->y + desc->dy - 18, (ObservedScrollState*)(view ? view->value : &sDefaultView), 1, GetUIArrowImage(3, 0));
+        p = new ("ScrollBtn")
+            ScrollBtn(desc->x, desc->y + desc->dy - 18, (ObservedScrollState*)(view ? view->value : &sDefaultView), 1,
+                      GetUIArrowImage(3, 0));
         widgets[count++] = p;
         break;
     }
@@ -939,9 +963,13 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         p = new ("HScrollBar") ScrollBar(desc->x + 21, desc->y, desc->dx - 40, desc->dy,
                                view ? view->value : &sDefaultView, 1);
         widgets[count++] = p;
-        p = new ("ScrollBtn") ScrollBtn(desc->x, desc->y + 3, (ObservedScrollState*)(view ? view->value : &sDefaultView), -1, GetUIArrowImage(0, 0));
+        p = new ("ScrollBtn")
+            ScrollBtn(desc->x, desc->y + 3, (ObservedScrollState*)(view ? view->value : &sDefaultView), -1,
+                      GetUIArrowImage(0, 0));
         widgets[count++] = p;
-        p = new ("ScrollBtn") ScrollBtn(desc->x + desc->dx - 18, desc->y + 3, (ObservedScrollState*)(view ? view->value : &sDefaultView), 1, GetUIArrowImage(1, 0));
+        p = new ("ScrollBtn")
+            ScrollBtn(desc->x + desc->dx - 18, desc->y + 3, (ObservedScrollState*)(view ? view->value : &sDefaultView),
+                      1, GetUIArrowImage(1, 0));
         widgets[count++] = p;
         break;
     }
@@ -989,7 +1017,8 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         UIStyle* model = FindStyle(styles, desc->style, 0x13);
         UIStyle* name = FindStyle(styles, desc->style, 3);
         if (model) {
-            p = new ("ModelWidget") ModelWidget(desc, (MenuCustomView*)model->value, (const char*)(name ? name->value : 0));
+            p = new ("ModelWidget")
+                ModelWidget(desc, (MenuCustomView*)model->value, (const char*)(name ? name->value : 0));
             widgets[count++] = p;
         } else {
             p = new ("ModelWidget") ModelWidget(desc, (const char*)(name ? name->value : 0));
@@ -1040,9 +1069,9 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
     case kWidgetSimpleSlider: {
         UIStyle* range = FindStyle(styles, desc->style, 9);
         UIStyle* steps = FindStyle(styles, desc->style, 2);
-        p = new ("SimpleSlider") SimpleSlider(desc, (float*)(range ? range->value : 0), steps ? *(int*)steps->value : 10,
-                               range ? IntBitsToFloat((s32)range->arg1) : 0.0f,
-                               range ? IntBitsToFloat((s32)range->arg2) : 1.0f);
+        p = new ("SimpleSlider") SimpleSlider(
+            desc, (float*)(range ? range->value : 0), steps ? *(int*)steps->value : 10,
+            range ? IntBitsToFloat((s32)range->arg1) : 0.0f, range ? IntBitsToFloat((s32)range->arg2) : 1.0f);
         widgets[count++] = p;
         break;
     }
@@ -1055,7 +1084,8 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
     case kWidgetDynamicTexture: {
         UIStyle* texture = FindStyle(styles, desc->style, 0x12);
         UIStyle* frame = FindStyle(styles, desc->style, 2);
-        p = new ("DynoTexWidget") DynoTexWidget(desc, (DynoTex*)(texture ? texture->value : 0), (int*)(frame ? frame->value : 0));
+        p = new ("DynoTexWidget")
+            DynoTexWidget(desc, (DynoTex*)(texture ? texture->value : 0), (int*)(frame ? frame->value : 0));
         widgets[count++] = p;
         break;
     }
@@ -1383,7 +1413,10 @@ extern "C" void PlayUISound(s32 sound_index) {
     if (IsSoundActive() == 0) return;
     index = gUISoundVoiceIndex + 1;
     gUISoundVoiceIndex = index;
-    if (index >= 4) { index = 0; gUISoundVoiceIndex = 0; }
+    if (index >= 4) {
+        index = 0;
+        gUISoundVoiceIndex = 0;
+    }
     obj = gUISounds[sound_index].voices[index];
     if (obj != 0) {
         value = gUISounds[sound_index].volume * GetEffectsVolume();

@@ -245,15 +245,21 @@ int HasReplayFrames(Replay* replay) {
     return GetReplayFrameCount(&replay->pool) && replay->enabled;
 }
 
-s32 GetReplayStartTime(Replay* replay) { return GetReplayFrameAt(&replay->pool, GetFirstReplayFrameIndex(&replay->pool))->time; }
+s32 GetReplayStartTime(Replay* replay) {
+    return GetReplayFrameAt(&replay->pool, GetFirstReplayFrameIndex(&replay->pool))->time;
+}
 
-s32 GetReplayEndTime(Replay* replay) { return GetReplayFrameAt(&replay->pool, GetLastReplayFrameIndex(&replay->pool))->time; }
+s32 GetReplayEndTime(Replay* replay) {
+    return GetReplayFrameAt(&replay->pool, GetLastReplayFrameIndex(&replay->pool))->time;
+}
 
 int IsReplayAtEnd(Replay* replay, s32 time) { return time >= GetReplayEndTime(replay); }
 
 ReplayFrame* GetReplayFrame(Replay* replay, u32 i) { return GetReplayFrameAt(&replay->pool, i); }
 
-ReplayFrame* GetReplayFrameAfter(Replay* replay, u32 i) { return GetReplayFrameAt(&replay->pool, GetNextReplayFrame(&replay->pool, i)); }
+ReplayFrame* GetReplayFrameAfter(Replay* replay, u32 i) {
+    return GetReplayFrameAt(&replay->pool, GetNextReplayFrame(&replay->pool, i));
+}
 
 u32 GetReplayFrameIndexAt(Replay* replay, s32 time) {
     int elapsed_frames = time - GetReplayStartTime(replay);
@@ -284,7 +290,9 @@ void InterpolateHeaderPacket(PhysStats* header, const HeaderPacket* from, const 
     header->bounce_z = LerpScaleFirst(Unpack(from->z, -4.0f, 4.0f), Unpack(to->z, -4.0f, 4.0f), t);
 }
 
-void ApplyReplayHeaderBlend(const HeaderPacket* from, const HeaderPacket* to, f32 t) { InterpolateHeaderPacket(GetPhysStats(), from, to, t); }
+void ApplyReplayHeaderBlend(const HeaderPacket* from, const HeaderPacket* to, f32 t) {
+    InterpolateHeaderPacket(GetPhysStats(), from, to, t);
+}
 
 void ProcessReplayData(CollVolume** list, int n) {
     if (gPhysicsReplay == 0 || !HasReplayFrames(gPhysicsReplay)) {

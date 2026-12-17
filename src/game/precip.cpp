@@ -584,8 +584,9 @@ void SnowSystem::Draw(void) {
     for (int gx = 0; gx < gScreenWidth / 64 + 1; gx++) {
         for (int gy = 0; gy < gScreenHeight / 64 + 1; gy++) {
             int y1 = (gy + 1) * 64;
-            DrawTexturedScreenRect(gx * 64, gy * 64, ClipGridEdge(gScreenWidth, (gx + 1) * 64), ClipGridEdge(gScreenHeight, y1),
-                        driftX + (gx * 7) / 3.0f, driftY + (gy * 7) / 5.0f, (1.0f + driftX) + (gx * 7) / 3.0f, (1.0f + driftY) + (gy * 7) / 5.0f, 0x6EFFFFFF);
+            DrawTexturedScreenRect(gx * 64, gy * 64, ClipGridEdge(gScreenWidth, (gx + 1) * 64),
+                                   ClipGridEdge(gScreenHeight, y1), driftX + (gx * 7) / 3.0f, driftY + (gy * 7) / 5.0f,
+                                   (1.0f + driftX) + (gx * 7) / 3.0f, (1.0f + driftY) + (gy * 7) / 5.0f, 0x6EFFFFFF);
         }
     }
     EndWeatherDraw();
@@ -593,7 +594,8 @@ void SnowSystem::Draw(void) {
 
 void SnowSystem::Wobble(void) {
     for (int i = 0; i < 8; i++) {
-        wob[i].Set(GetRandomFloatInRange(0, -0.1f, 0.1f), GetRandomFloatInRange(0, -0.1f, 0.1f), GetRandomFloatInRange(0, -0.1f, 0.1f));
+        wob[i].Set(GetRandomFloatInRange(0, -0.1f, 0.1f), GetRandomFloatInRange(0, -0.1f, 0.1f),
+                   GetRandomFloatInRange(0, -0.1f, 0.1f));
     }
 }
 
@@ -916,7 +918,8 @@ void Mist::Update(void) {
             } else {
                 f32 r = EfxRandomFloat(-0.75f, 0.75f);
                 f32 s = 1.0f - r * r;
-                p->Set(center.x + side.x * r + back.x * s, center.y + EfxRandomFloat(0.0f, hit), center.z + side.y * r + back.y * s);
+                p->Set(center.x + side.x * r + back.x * s, center.y + EfxRandomFloat(0.0f, hit),
+                       center.z + side.y * r + back.y * s);
             }
         }
         a = 0.0f;

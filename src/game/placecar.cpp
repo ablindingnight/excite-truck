@@ -197,7 +197,10 @@ extern "C" {
 const f32 kFirstSlotOffset = 10;
 
 /* Helper name unproven */
-static inline void Add2(V2* o, const V2* a, const V2* v, f32 k) { o->x = a->x + v->x * k; o->y = a->y + v->y * k; }
+static inline void Add2(V2* o, const V2* a, const V2* v, f32 k) {
+    o->x = a->x + v->x * k;
+    o->y = a->y + v->y * k;
+}
 
 void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
     V2 n = *dir;
@@ -264,16 +267,23 @@ void PlaceCarInStartSlot(Respawn* respawn, int slot, int mode) {
     }
 }
 
-void PlaceCarAtLinePos(CarPlace* placement, const ILPos* line_pos, f32 side) { CalculateCarPositionAndDirection(placement, line_pos, side, 0.0f); }
+void PlaceCarAtLinePos(CarPlace* placement, const ILPos* line_pos, f32 side) {
+    CalculateCarPositionAndDirection(placement, line_pos, side, 0.0f);
+}
 
-void PlaceCarAtLineOffset(CarPlace* placement, LineFollower* follower, f32 side, f32 dist) { PlaceCarAlongLine(placement, follower, 0, side, dist, 0.0f); }
+void PlaceCarAtLineOffset(CarPlace* placement, LineFollower* follower, f32 side, f32 dist) {
+    PlaceCarAlongLine(placement, follower, 0, side, dist, 0.0f);
+}
 
-void PlaceCarOnLine(CarPlace* placement, LineFollower* follower, f32 side, f32 dist) { PlaceCarAlongLine(placement, follower, 1, side, dist, 0.0f); }
+void PlaceCarOnLine(CarPlace* placement, LineFollower* follower, f32 side, f32 dist) {
+    PlaceCarAlongLine(placement, follower, 1, side, dist, 0.0f);
+}
 
 
 void PlaceCarAtTeleport(CarPlace* placement, const ObjTeleport* teleport) {
     V2C pos;
-    V2C dir;    pos.SetXZ(teleport->mtx.pos);
+    V2C dir;
+    pos.SetXZ(teleport->mtx.pos);
 
     dir.SetXZ(teleport->mtx.rot.z);
     f32 inv = 1.0f / MaxF(0.01f, (f32)sqrt(dir.x * dir.x + dir.y * dir.y));

@@ -273,8 +273,8 @@ static inline void WriteElemLine(ElemList<TextElem>* elements, int i, char* text
     TextElem* elem = &elements->data[i];
     const char* default_text = LocaleUnXlator(text_buf, elem->defText);
     const char* just_names = FormatFlagNames(just, 0x40, elem->just, gJustNames);
-    FilePrintf(file, "\t%5.1f %5.1f %d #%8.8X %4.2f %16.16s %s \"%s\"\r\n", elem->pos.x, elem->pos.y, elem->elemJust, elem->color,
-                elem->scale, just_names, elem->name, default_text);
+    FilePrintf(file, "\t%5.1f %5.1f %d #%8.8X %4.2f %16.16s %s \"%s\"\r\n", elem->pos.x, elem->pos.y, elem->elemJust,
+               elem->color, elem->scale, just_names, elem->name, default_text);
 }
 
 void WriteTabularTextLayout(ElemList<TextElem>* elements, int file) {
@@ -296,8 +296,8 @@ void WriteArtElementTable(ElemList<ArtElem>* elements, int file) {
     FilePrintf(file, "\tx y wid hit u0 v0 u1 v1 elem_just name\r\n");
     for (i = 0; i < elements->count; i++) {
         ArtElem* elem = &elements->data[i];
-        FilePrintf(file, "\t%5.1f %5.1f %5.1f %5.1f %f %f %f %f %d %s\r\n", elem->pos.x, elem->pos.y, elem->w, elem->h, elem->u0, elem->v0,
-                    elem->u1, elem->v1, elem->elemJust, elem->name);
+        FilePrintf(file, "\t%5.1f %5.1f %5.1f %5.1f %f %f %f %f %d %s\r\n", elem->pos.x, elem->pos.y, elem->w, elem->h,
+                   elem->u0, elem->v0, elem->u1, elem->v1, elem->elemJust, elem->name);
     }
     FilePrintf(file, "end\r\n");
 }
@@ -308,8 +308,8 @@ void WriteGartTable(ElemList<GartElem>* elements, int file) {
     FilePrintf(file, "\tx y wid hit color elem_just name\r\n");
     for (i = 0; i < elements->count; i++) {
         GartElem* elem = &elements->data[i];
-        FilePrintf(file, "\t%5.1f %5.1f %5.1f %5.1f #%8.8X %d %s\r\n", elem->pos.x, elem->pos.y, elem->w, elem->h, elem->color,
-                    elem->elemJust, elem->name);
+        FilePrintf(file, "\t%5.1f %5.1f %5.1f %5.1f #%8.8X %d %s\r\n", elem->pos.x, elem->pos.y, elem->w, elem->h,
+                   elem->color, elem->elemJust, elem->name);
     }
     FilePrintf(file, "end\r\n");
 }
@@ -499,7 +499,9 @@ struct EditContext {
             EditRect* edit_rect = rects->At(i);
             if (edit_rect->handler) {
                 const ElemBase* target_elem = edit_rect->target ? edit_rect->target : &none;
-                if (point.x >= edit_rect->r.x + target_elem->pos.x && point.x < edit_rect->r.x + target_elem->pos.x + edit_rect->r.w && point.y >= edit_rect->r.y + target_elem->pos.y &&
+                if (point.x >= edit_rect->r.x + target_elem->pos.x &&
+                    point.x < edit_rect->r.x + target_elem->pos.x + edit_rect->r.w &&
+                    point.y >= edit_rect->r.y + target_elem->pos.y &&
                     point.y < edit_rect->r.y + target_elem->pos.y + edit_rect->r.h) {
                     hits.Push(edit_rect);
                 }
@@ -613,7 +615,8 @@ public:
         }
     }
     static void DrawInfo(const BoxElem* elem) {
-        QueueColoredRectangle(OverlayToScreenX(elem->pos.x, 4), OverlayToScreenY(elem->pos.y - 15.0f), 100.0f, 15.0f, 0x40000000);
+        QueueColoredRectangle(OverlayToScreenX(elem->pos.x, 4), OverlayToScreenY(elem->pos.y - 15.0f), 100.0f, 15.0f,
+                              0x40000000);
         DrawFormattedString(0.6f, -1, 9, OverlayToScreenX(elem->pos.x, 4), OverlayToScreenY(elem->pos.y - 15.0f),
                             "%.0f, %.0f (%.0f, %.0f)", elem->pos.x, elem->pos.y, elem->w, elem->h);
     }
@@ -635,7 +638,8 @@ public:
             } else {
                 col = 0xC0FFFFFF;
             }
-            QueueColoredRectangle(OverlayToScreenX(elem->pos.x, 4), OverlayToScreenY(elem->pos.y), elem->w, elem->h, col);
+            QueueColoredRectangle(OverlayToScreenX(elem->pos.x, 4), OverlayToScreenY(elem->pos.y), elem->w, elem->h,
+                                  col);
             if (edit_context->active && elem == edit_context->active->target) {
                 DrawInfo(elem);
             }
@@ -653,7 +657,8 @@ public:
             edit_context = ctx;
             other = !edit_context->hover || elem != edit_context->hover->target;
             col = other ? 0x70FFFFFF : 0xC0FFFFFF;
-            QueueColoredRectangle(OverlayToScreenX(elem->pos.x, 4), OverlayToScreenY(elem->pos.y), elem->w, elem->h, col);
+            QueueColoredRectangle(OverlayToScreenX(elem->pos.x, 4), OverlayToScreenY(elem->pos.y), elem->w, elem->h,
+                                  col);
             if (edit_context->active && elem == edit_context->active->target) {
                 DrawInfo(elem);
             }
@@ -679,9 +684,11 @@ public:
             }
             if (selected->target) {
                 QueueColoredRectangle(OverlayToScreenX(selected->target->pos.x + selected->r.x, 4),
-                            OverlayToScreenY(selected->target->pos.y + selected->r.y), selected->r.w, selected->r.h, col);
+                                      OverlayToScreenY(selected->target->pos.y + selected->r.y), selected->r.w,
+                                      selected->r.h, col);
             } else {
-                QueueColoredRectangle(OverlayToScreenX(selected->r.x, 4), OverlayToScreenY(selected->r.y), selected->r.w, selected->r.h, col);
+                QueueColoredRectangle(OverlayToScreenX(selected->r.x, 4), OverlayToScreenY(selected->r.y),
+                                      selected->r.w, selected->r.h, col);
             }
             label = selected->handler->Label();
             if (label) {
@@ -693,7 +700,8 @@ public:
                                         OverlayToScreenX(selected->r.x + selected->target->pos.x, 4),
                                         OverlayToScreenY(selected->r.y + selected->target->pos.y - 10.0f),
                                         LayoutTextFormat(), label);
-                    QueueColoredRectangle(OverlayToScreenX(20.0f, 4), OverlayToScreenY(60.0f), 150.0f, 15.0f, 0x40000000);
+                    QueueColoredRectangle(OverlayToScreenX(20.0f, 4), OverlayToScreenY(60.0f), 150.0f, 15.0f,
+                                          0x40000000);
                     DrawFormattedString(0.6f, -1, 9, OverlayToScreenX(20.0f, 4), OverlayToScreenY(60.0f),
                                         LayoutTextFormat(), selected->target->name);
                 }
@@ -714,7 +722,8 @@ public:
                         if (ev.flags & 1) {
                             drag_delta.x = p.x - edit_context->lastX;
                             drag_delta.y = p.y - edit_context->lastY;
-                            if (!(FAbs(drag_delta.x) <= __float_epsilon[0]) || !(FAbs(drag_delta.y) <= __float_epsilon[0])) {
+                            if (!(FAbs(drag_delta.x) <= __float_epsilon[0]) ||
+                                !(FAbs(drag_delta.y) <= __float_epsilon[0])) {
                                 edit_context->moved = 1;
                             }
                             edit_context->active->handler->Drag(&drag_delta, edit_context->active->target);
@@ -868,7 +877,9 @@ void Layout::BuildEditRects(void) {
     edit_rect->r.h = 15.0f;
 }
 
-extern "C" void copy_overlay_layout_name(char* dest, const char* src, int capacity, int pad) { StrCopyN(dest, capacity, src); }
+extern "C" void copy_overlay_layout_name(char* dest, const char* src, int capacity, int pad) {
+    StrCopyN(dest, capacity, src);
+}
 
 LayoutCmd::LayoutCmd(Layout* layout) { owner = layout; }
 
@@ -982,7 +993,9 @@ inline OverlayCmd::OverlayCmd(ILayout* source_layout, ValueNode* node) {
     boxes = ReadCommandArray<BoxCmd>(node, "box_cmd");
 }
 
-extern "C" IOverlayCmd* CreateOverlayLayoutCmd(ILayout* layout, ValueNode* desc) { return new ("OverlayLayoutCmd") OverlayCmd(layout, desc); }
+extern "C" IOverlayCmd* CreateOverlayLayoutCmd(ILayout* layout, ValueNode* desc) {
+    return new ("OverlayLayoutCmd") OverlayCmd(layout, desc);
+}
 
 extern "C" {
 
@@ -1093,10 +1106,14 @@ void DrawArtElem(const ArtElem* art, u32 color, s32 tex) {
     if (art) {
         BeginTexturedDrawWorld(tex);
         if (BeginStripDraw(4)) {
-            AddStripDrawVertex(OverlayToScreenX(art->pos.x, art->elemJust), OverlayToScreenY(art->pos.y), 0.0f, art->u0, art->v0, color, 0);
-            AddStripDrawVertex(OverlayToScreenX(art->pos.x, art->elemJust) + ScaleOverlayWidth(art->w, art->elemJust), OverlayToScreenY(art->pos.y), 0.0f, art->u1, art->v0, color, 0);
-            AddStripDrawVertex(OverlayToScreenX(art->pos.x, art->elemJust), OverlayToScreenY(art->pos.y + art->h), 0.0f, art->u0, art->v1, color, 1);
-            AddStripDrawVertex(OverlayToScreenX(art->pos.x, art->elemJust) + ScaleOverlayWidth(art->w, art->elemJust), OverlayToScreenY(art->pos.y + art->h), 0.0f, art->u1, art->v1, color, 1);
+            AddStripDrawVertex(OverlayToScreenX(art->pos.x, art->elemJust), OverlayToScreenY(art->pos.y), 0.0f, art->u0,
+                               art->v0, color, 0);
+            AddStripDrawVertex(OverlayToScreenX(art->pos.x, art->elemJust) + ScaleOverlayWidth(art->w, art->elemJust),
+                               OverlayToScreenY(art->pos.y), 0.0f, art->u1, art->v0, color, 0);
+            AddStripDrawVertex(OverlayToScreenX(art->pos.x, art->elemJust), OverlayToScreenY(art->pos.y + art->h), 0.0f,
+                               art->u0, art->v1, color, 1);
+            AddStripDrawVertex(OverlayToScreenX(art->pos.x, art->elemJust) + ScaleOverlayWidth(art->w, art->elemJust),
+                               OverlayToScreenY(art->pos.y + art->h), 0.0f, art->u1, art->v1, color, 1);
             EndStripDraw();
         }
         EndTexturedDraw();
@@ -1218,11 +1235,13 @@ void DrawGartElemBox(const GartElem* elem, u32 color) {
 
 void DrawOverlayBox(const GartElem* elem, u32 color, gArtSet* art) {
     f32 w = ScaleOverlayWidth(elem->w, elem->elemJust);
-    DrawNineSliceBox(color, OverlayToScreenX(elem->pos.x, elem->elemJust), OverlayToScreenY(elem->pos.y), w, elem->h, art);
+    DrawNineSliceBox(color, OverlayToScreenX(elem->pos.x, elem->elemJust), OverlayToScreenY(elem->pos.y), w, elem->h,
+                     art);
 }
 
 void DrawGartElemSolid(const GartElem* elem) {
-    DrawOverlayQuad(elem->pos.x, elem->pos.y, elem->w, elem->h, elem->color, -1, elem->elemJust, 0.0f, 0.0f, 0.0f, 0.0f);
+    DrawOverlayQuad(elem->pos.x, elem->pos.y, elem->w, elem->h, elem->color, -1, elem->elemJust, 0.0f, 0.0f, 0.0f,
+                    0.0f);
 }
 
 void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, int just) {
@@ -1286,7 +1305,8 @@ inline void OverlayCmd::Draw(void) {
 
 
 namespace {
-char kLayoutSave[] = "Save";char kLayoutExtension[5] = ".txt";
+char kLayoutSave[] = "Save";
+char kLayoutExtension[5] = ".txt";
 
 char kLayoutBlue[] = "Blue";
 char kLayoutGreen[] = "Green";

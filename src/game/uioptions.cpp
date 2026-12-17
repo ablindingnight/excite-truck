@@ -435,7 +435,8 @@ int ConfirmEraseBody(int unused) {
     if (b) {
         UIHideGroup(0x1D);
     }
-    r = ShowYesNoDialogSimple(IdentGetSlotName(IdentGetCurrentSlot()), GetLocalizedString("UIOptions:CONFIRM_ERASE_BODY"), 0);
+    r = ShowYesNoDialogSimple(IdentGetSlotName(IdentGetCurrentSlot()),
+                              GetLocalizedString("UIOptions:CONFIRM_ERASE_BODY"), 0);
     if (b) {
         UIShowGroup(0x1D);
     }
@@ -529,7 +530,8 @@ void RunOptionsScreen(void) {
 
 int ConfirmTrackMusicChange(int) {
     if (sCur.track != sCur.trackOld && HasMp3Tracks()) {
-        return ShowYesNoDialogSimple(GetLocalizedString("TrackMusic:CONFIRM_CHANGE_HEAD"), GetLocalizedString("TrackMusic:CONFIRM_CHANGE_BODY"), 0);
+        return ShowYesNoDialogSimple(GetLocalizedString("TrackMusic:CONFIRM_CHANGE_HEAD"),
+                                     GetLocalizedString("TrackMusic:CONFIRM_CHANGE_BODY"), 0);
     }
     return 1;
 }
@@ -567,7 +569,8 @@ extern "C" void ShowOptionsMenu(void) {
     int run;
     sCur.aspectOld = sCur.aspect = GetDisplayType();
     {
-        VideoList aspect(&sCur.aspect, GetLocalizedString("Display:STANDARD"), GetLocalizedString("Display:WIDESCREEN"), 0);
+        VideoList aspect(&sCur.aspect, GetLocalizedString("Display:STANDARD"), GetLocalizedString("Display:WIDESCREEN"),
+                         0);
         sCur.audioOld = sCur.audio = GetSoundMode();
         {
             ChoiceList audio(&sCur.audio, GetLocalizedString("Audio:MONO"), GetLocalizedString("Audio:STEREO"),
@@ -575,7 +578,8 @@ extern "C" void ShowOptionsMenu(void) {
             sCur.trackOld = sCur.track = GetTrackMusicMode();
             {
                 ChoiceListVar track(&sCur.track, GetLocalizedString("TrackMusic:DEFAULT_ALL"),
-                                    GetLocalizedString("TrackMusic:RANDOM_ALL"), GetLocalizedString("TrackMusic:CUSTOMIZED"), 0);
+                                    GetLocalizedString("TrackMusic:RANDOM_ALL"),
+                                    GetLocalizedString("TrackMusic:CUSTOMIZED"), 0);
                 sCur.music = 1.0f;
                 GetOrSetOptionFloat(4, "music_volume", &sCur.music);
                 sCur.sfx = 1.0f;
