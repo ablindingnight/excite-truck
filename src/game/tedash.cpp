@@ -949,8 +949,6 @@ void ScaleCursorTo640x480(CursorState* cursor) {
     cursor->y = cursor->y * 480 / gScreenHeight;
 }
 
-#pragma push
-#pragma opt_strength_reduction off  /* Unproven. */
 // PROVISIONAL: worker/input shape, next-column return, destination byte view, first-use immutable pointer, and local ownership/order are inferred.
 struct BrushNextColumn { u32 value; };
 static inline BrushNextColumn NextBrushColumn(u32 x) {
@@ -959,17 +957,17 @@ static inline BrushNextColumn NextBrushColumn(u32 x) {
 }
 
 static inline void RotateBrushSized(Brush* brush, const Brush& tmp, int op, u32 h, u32 w) {
-    u8* destination;
-    u32 x;
-    u32 y;
-    int r;
-    int l;
+    char* destination;
+    int x;
+    int y;
+    u32 r;
+    u32 l;
     const u8* pixels = tmp.data;
     for (x = 0; x < brush->w; x++) {
         BrushNextColumn next = NextBrushColumn(x);
         u32 rowLast = h - x - 1;
         l = rowLast * w;
-        destination = (u8*)brush + x;
+        destination = &brush->name[x];  // column x, counted from the brush's first byte
         r = w * next.value - 1;
         for (y = 0; y < brush->h; y++) {
             if (op == 6) {
@@ -998,7 +996,6 @@ void RotateCurrentBrush(int op) {
         RotateBrushSized(brush, tmp, op, h, w);
     }
 }
-#pragma pop
 
 void UpdateTedashCursor(CursorState* cursor) {
     gTedashCursor.s.op = 8;
