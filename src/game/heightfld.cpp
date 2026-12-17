@@ -217,17 +217,12 @@ static inline f32 CatmullRom(f32 p0, f32 p1, f32 p2, f32 p3, f32 t) {
     return Hermite(p1, p2, 0.5f * (p2 - p0), 0.5f * (p3 - p1), t);
 }
 
-// CatmullRom over four values that lie stride apart. Name unproven.
-static inline f32 SplineP(const f32* p, int stride, f32 t) {
-    return CatmullRom(p[0], p[stride], p[stride * 2], p[stride * 3], t);
-}
-
 f32 EvalHeightPatch(const f32 g[4][4], f32 fx, f32 fz) {
     f32 col[4];
     for (int i = 0; i < 4; i++) {
-        col[i] = SplineP(&g[0][i], 4, fx);
+        col[i] = CatmullRom(g[0][i], g[1][i], g[2][i], g[3][i], fx);
     }
-    return SplineP(col, 1, fz);
+    return CatmullRom(col[0], col[1], col[2], col[3], fz);
 }
 
 /* Helper name unproven */
