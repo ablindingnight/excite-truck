@@ -174,7 +174,7 @@ struct PopWarnValue {
 PopWarnValue lbl_80498958;
 
 extern "C" {
-int BlinkKioskGroup(void);
+int BlinkKioskGroup(int*);
 
 int RunKioskMenu(void) {
     gKioskMenuStartTime = GetMilliseconds();
@@ -188,7 +188,7 @@ int RunKioskMenu(void) {
         MenuItem(kKeyEnter, -2, DisplayControllerTypeWarning),
         sMenuEnd,
     };
-    MenuDesc desc = {"kiosk.lyt", 0, (int (*)(int*))BlinkKioskGroup, 0, 0};
+    MenuDesc desc = {"kiosk.lyt", 0, BlinkKioskGroup, 0, 0};
     desc.items = items;
     UIDoMappedDialog(&desc, -999, -999, 1);
 
@@ -639,7 +639,7 @@ const ModeEntry gMainMenuModes[5] = {
 
 int IsCareerModeActive(void) { return gCareerModeActive; }
 
-int BlinkKioskGroup(void) {
+int BlinkKioskGroup(int*) {
     if (GetMilliseconds() % 1500 > 500) {
         UIShowGroup(1);
     } else {
@@ -660,7 +660,7 @@ void SetUpMainMenu(void) {
     UIHideGroup(0x14);
 }
 
-int UpdateMultiplayerOption(void) {
+int UpdateMultiplayerOption(int*) {
     int ok = 0;
     if (AreFirstTwoControllersConnected() && gMainMenuMode > 0) {
         ok = 1;
@@ -859,7 +859,7 @@ int ShowMainMenu(void) {
         } else if (gInChallengeDifficultyMenu) {
             r = 6;
         } else {
-            MenuDesc desc = {0, 0, (int (*)(int*))UpdateMultiplayerOption, 0, 0};
+            MenuDesc desc = {0, 0, UpdateMultiplayerOption, 0, 0};
             desc.layout = mode->lyt;
             desc.items = items;
             r = UIDoMappedDialog(&desc, -999, -999, 1);
@@ -963,7 +963,7 @@ void DisplayThankYouScreen(void) {
 }
 
 
-int CheckKioskKeys(void) {
+int CheckKioskKeys(int*) {
     u16 keys[5] = {kKeyUp, kKeyDown, kKeyLeft, kKeyRight, 0};
     if (MatchKeySequence(keys)) {
         SetMenuMusicScale(0.0f);
@@ -986,7 +986,7 @@ int ShowKioskMenuScreen(void) {
         MenuItem(0, 5, &t, 0, 0),
         sMenuEnd,
     };
-    MenuDesc desc = {"kiosk.lyt", 0, (int (*)(int*))CheckKioskKeys, 0, 0};
+    MenuDesc desc = {"kiosk.lyt", 0, CheckKioskKeys, 0, 0};
     desc.items = items;
     return UIDoMappedDialog(&desc, -999, -999, 1);
 }
