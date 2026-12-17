@@ -167,6 +167,7 @@ struct Coins {
         }
     }
     s32 Count(int id) { return enabled ? cars[id].count : 0; }
+    s32 Collect(int id);
 
     u8 enabled;       // offset 0x0
     CoinCar cars[kRaceCarSlots];  // offset 0x4
@@ -1464,43 +1465,52 @@ inline f32 CarHud::Advance(void) {
 /* Helper name unproven: where the car is. */
 static inline const RVec3& CarPos(const CarBody* race_car) { return race_car->mtx.pos; }
 
+// Adds the coins a car picked up in this step to its count and lights one of its four flashes for each. Returns the points they are worth.
+inline s32 Coins::Collect(int id) {
+    if (enabled) {
+        CoinCar* car = &cars[id];
+        if (car->active) {
+            PickupCounts f = CollectPickups(id);
+            for (int i = 0; i < 4; i++) {
+                if (car->flash[i] > 0.0f) {
+                    car->flash[i] -= 0.016683351f;
+                }
+            }
+            const s32 count = f.n[1];
+            s32 gain = count * value;
+            car->count += gain;
+            for (int i = 0; i < count; i++) {
+                car->flash[car->next] = 0.6f;
+                car->next = (car->next + 1) % 4;
+            }
+            return gain;
+        }
+    }
+    return 0;
+}
+
+// Sends effect `id` at a point, with the car's speed. Name unproven.
+static inline void SpawnEffect(const ValVec3& pos, const CarBody* car, int id) {
+    Spawn ev;
+    ev.pos.x = pos.x;
+    ev.pos.y = pos.y;
+    ev.pos.z = pos.z;
+    ev.vel.Set(car->vel);
+    ev.slot = car->hint[0];
+    ev.id = id;
+    AppendPhysEvent(10, &ev, sizeof(ev));
+}
+
 void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles) {
-    // PROVISIONAL actual enabled/result and captured-record workspace; original type/name/ownership unproven.
-    struct UpdateWorkspace {
-        s32 gain;
-        CoinCar* record;
-    };
-    UpdateWorkspace work;
     f32 add;
     int boosting;
     int over;
     CarBody* race_car;
     V3 lastPos;
     f32 cur = MaxF(shown, 0.0f);
-    Coins* coins = &master->coins;
-    int me = id;
-    work.gain = coins->enabled;
-    if (work.gain && (work.record = &coins->cars[me], work.record->active)) {
-        const PickupCounts& r = CollectPickups(me);
-        PickupCounts f = r;
-        int i;
-        for (i = 0; i < 4; i++) {
-            if (work.record->flash[i] > 0.0f) {
-                work.record->flash[i] -= 0.016683351f;
-            }
-        }
-        const s32 count = f.n[1];
-        work.gain = count * coins->value;
-        work.record->count += work.gain;
-        for (i = 0; i < count; i++) {
-            work.record->flash[work.record->next] = 0.6f;
-            work.record->next = (work.record->next + 1) % 4;
-        }
-    } else {
-        work.gain = 0;
-    }
+    s32 gain = master->coins.Collect(id);
     add = hud->Advance();
-    score += add + work.gain;
+    score += add + gain;
     // PROVISIONAL actual-value name and ownership; original spelling unproven.
     f32 previousShown = shown;
     {
@@ -1600,14 +1610,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
                 if ((f32)__fabs(pickup->respawn) <= __float_epsilon[0] &&
                     (mineIndex = race_car->index, pickup->hit[mineIndex])) {
                     if (pickup->big) {
-                        Spawn ev;
-                        ev.pos.x = pickup->pos.x;
-                        ev.pos.y = pickup->pos.y;
-                        ev.pos.z = pickup->pos.z;
-                        ev.vel.Set(race_car->vel);
-                        ev.slot = race_car->hint[0];
-                        ev.id = 0x97;
-                        AppendPhysEvent(10, &ev, sizeof(ev));
+                        SpawnEffect(pickup->pos, race_car, 0x97);
                     }
                     pickup->respawn = ActSeqGetResetTime(pickup->objs[pickup->which]);
                     got = 1;
@@ -3713,15 +3716,7 @@ inline int Token::TakeInv(Body* collider, int car) {
     if (collider == body && active) {
         CarBody* race_car = GetRaceCarRec(car);
         if (race_car) {
-            Spawn ev;
-            const RVec3* position = collider->Position();
-            ev.pos.x = position->x;
-            ev.pos.y = position->y;
-            ev.pos.z = position->z;
-            ev.vel.Set(race_car->vel);
-            ev.slot = race_car->hint[0];
-            ev.id = 0x96;
-            AppendPhysEvent(10, &ev, sizeof(ev));
+            SpawnEffect(*collider->Position(), race_car, 0x96);
         }
         active = 0;
         Hide();
