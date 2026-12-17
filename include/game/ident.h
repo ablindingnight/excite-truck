@@ -3,6 +3,11 @@
 // ident.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
+enum IdentitySlotLimits {
+    kIdentitySlotCount = 4,
+};
+
+
 typedef void (*IdentCallback)(int slot, int event);
 typedef void (*IdentFieldClear)(void);
 

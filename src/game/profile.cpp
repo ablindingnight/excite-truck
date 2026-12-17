@@ -62,8 +62,8 @@ typedef char CheckProfileKeyboardSize[sizeof(ProfileKeyboardState)==0x8C?1:-1];
 
 extern "C" {
 int RunNameEntryMenu(char* name, int maxLen);
-extern char gProfileMenuSlotNames[4][18];
-extern int gProfileMenuIcons[4];
+extern char gProfileMenuSlotNames[kIdentitySlotCount][18];
+extern int gProfileMenuIcons[kIdentitySlotCount];
 extern char* gSelectedSlotName;
 
 // Forward declarations for bodies defined below.
@@ -101,8 +101,8 @@ extern "C" {
 extern "C" {
 
 
-extern char gProfileSelectSlotNames[4][18];
-extern char gProfileSelectInfo[4][100];
+extern char gProfileSelectSlotNames[kIdentitySlotCount][18];
+extern char gProfileSelectInfo[kIdentitySlotCount][100];
 // Achievement result is retained as an opaque register-sized word: both this
 // build's producer and consumer are four-byte stubs, so no pointee type is inferred.
 }
@@ -111,10 +111,10 @@ extern "C" {
 
 
 // Original BSS is exactly the following physical spans, without dummy data.
-char gProfileMenuSlotNames[4][18];
-int gProfileMenuIcons[4];
-char gProfileSelectSlotNames[4][18];
-char gProfileSelectInfo[4][100];
+char gProfileMenuSlotNames[kIdentitySlotCount][18];
+int gProfileMenuIcons[kIdentitySlotCount];
+char gProfileSelectSlotNames[kIdentitySlotCount][18];
+char gProfileSelectInfo[kIdentitySlotCount][100];
 char* gSelectedSlotName;
 u8 gDemoProfileMenuShown;
 u8 gProfileMenuTransitionInEnabled;
@@ -282,7 +282,7 @@ void InitializePlayerProfiles(int emptyAvailable) {
 
 void InitProfileSlotMenu(void) {
     u8* available = gProfileSlotAvailable;
-    for (int i = 0; i < 4; i++, available++) {
+    for (int i = 0; i < kIdentitySlotCount; i++, available++) {
         if (!*available) {
             UIDisableGroup(i + 1);
         }

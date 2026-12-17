@@ -51,7 +51,7 @@ extern FixedSimpleArray<const char*, 128> gTrackMusicSongs;
 extern unsigned char gRaceMusicLoaded;
 extern unsigned char gPostRaceMusicLoaded;
 extern unsigned char gPreRaceMusicLoaded;
-extern TrackMusicEntry gTrackMusicSaveData[256];
+extern TrackMusicEntry gTrackMusicSaveData[kIdentitySlotCount * kTrackMusicEntriesPerIdentity];
 extern void SetAllTrackMusic(long mode, long identity);
 extern FixedSimpleArray<long, 128> gTrackMusicShuffle;
 extern long gTrackMusicShuffleIndex;
@@ -401,8 +401,8 @@ extern void AddMemCardChunk(unsigned long, int, void *, unsigned long, void (*)(
   // ident.cpp
 extern "C" {
 void RegisterTrackMusicSaveData(void) {
-    memset(&gTrackMusicSaveData, 0, 0x6400);
-    AddMemCardChunk('Tmus', 0, gTrackMusicSaveData, 0x6400, 0);
+    memset(&gTrackMusicSaveData, 0, sizeof(gTrackMusicSaveData));
+    AddMemCardChunk('Tmus', 0, gTrackMusicSaveData, sizeof(gTrackMusicSaveData), 0);
     IdentRegisterCallback(&track_music_identity_changed);
 }
  
@@ -893,7 +893,7 @@ extern int stricmp(const char *, const char *);
 // this unit and the two weak list dtors follow it (they sat at the head of uiapi's split).
 }  // extern "C"
 // ModuleTag comes from game/common.h (via game/ilayout.h).
-TrackMusicEntry gTrackMusicSaveData[256];
+TrackMusicEntry gTrackMusicSaveData[kIdentitySlotCount * kTrackMusicEntriesPerIdentity];
 FixedSimpleArray<const char*, 128> gTrackMusicSongs;
 FixedSimpleArray<long, 128> gTrackMusicShuffle;
 char gRaceSongName[0x40];

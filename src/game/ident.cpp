@@ -22,7 +22,7 @@ int IsCareerModeActive(void);
 
 
 
-#define NUM_SLOTS 4
+
 #define NAME_LEN 0x12
 
 struct IdentSlot {
@@ -32,9 +32,9 @@ struct IdentSlot {
 
 struct IdentInfo {
     s32 current;                          // offset 0x0
-    IdentSlot slots[NUM_SLOTS];           // offset 0x4
-    char default_names[NUM_SLOTS][NAME_LEN];  // offset 0x64
-    s32 unkAC[NUM_SLOTS];                 // offset 0xAC
+    IdentSlot slots[kIdentitySlotCount];           // offset 0x4
+    char default_names[kIdentitySlotCount][NAME_LEN];  // offset 0x64
+    s32 unkAC[kIdentitySlotCount];                 // offset 0xAC
 };
 
 struct IdentField {
@@ -69,7 +69,7 @@ void IdentRegisterField(s32 a, s32 b, void** ptr, u32 size, IdentFieldClear clea
     f->clear = clear;
     gIdentFieldCount++;
     f->offset = gIdentInfoSize;
-    gIdentInfoSize += size * NUM_SLOTS;
+    gIdentInfoSize += size * kIdentitySlotCount;
 }
 
 void IdentInit(void) {
@@ -78,7 +78,7 @@ void IdentInit(void) {
     AddMemCardChunk('Idnt', 2, gIdentInfoPtr, gIdentInfoSize, IdentSaveEvent);
     gIdentInfoData = gIdentInfoPtr;
     IdentResetAll();
-    for (int i = NUM_SLOTS - 1; i >= 0; i--) {
+    for (int i = kIdentitySlotCount - 1; i >= 0; i--) {
         IdentSelectSlot(i);
         IdentClearSlot();
     }
@@ -182,14 +182,14 @@ void IdentSaveEvent(int event) {
     case kChunkPreSave:
         IdentNotify(kIdentPreSave);
     case kChunkSaved:
-        for (int i = 0; i < NUM_SLOTS; i++) {
+        for (int i = 0; i < kIdentitySlotCount; i++) {
             if (gIdentInfoData->slots[i].state != 0) {
                 gIdentInfoData->slots[i].state = 1;
             }
         }
         break;
     case 5:
-        for (int i = 0; i < NUM_SLOTS; i++) {
+        for (int i = 0; i < kIdentitySlotCount; i++) {
             if (gIdentInfoData->slots[i].state != 0) {
                 gIdentInfoData->slots[i].state = 2;
             }
@@ -200,11 +200,11 @@ void IdentSaveEvent(int event) {
 
 void IdentResetAll(void) {
     gIdentInfoData->current = 0;
-    for (int i = 0; i < NUM_SLOTS; i++) {
+    for (int i = 0; i < kIdentitySlotCount; i++) {
         gIdentInfoData->slots[i].state = 0;
         SafeStrCopy(gIdentInfoData->slots[i].name, "", NAME_LEN);
     }
-    for (int i = 0; i < NUM_SLOTS; i++) {
+    for (int i = 0; i < kIdentitySlotCount; i++) {
         SafeSprintf(gIdentInfoData->default_names[i], NAME_LEN, "PlayerName:%d", i + 1);
         SafeStrCopy(gIdentInfoData->default_names[i], GetLocalizedString(gIdentInfoData->default_names[i]), NAME_LEN);
         gIdentInfoData->unkAC[i] = -1;
