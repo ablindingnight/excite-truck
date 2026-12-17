@@ -447,18 +447,6 @@ void HermiteDrone::Start(const HermiteEntry* path_entry) {
     WriteQuaternionMatrix(frame.rot, &path_data->keys[0].rot);
 }
 
-// The point at u on the curve between p1 and p2 with the tangents m0 and m1.
-static inline void HermitePosition(PVec* out, const PVec* p1, const PVec* p2,
-                                  const PVec* m0, const PVec* m1, f32 u) {
-    f32 u2 = u * u;
-    f32 u3 = u * u2;
-    PVec a;
-    ScaleVector(&a, *p1, 2.0f * u3 - 3.0f * u2 + 1.0f);
-    AddScaledVec3(&a, a, *m0, 0.5f * (u3 - 2.0f * u2 + u));
-    AddScaledVec3(&a, a, *m1, 0.5f * (u3 - u2));
-    AddScaledVec3(out, a, *p2, -2.0f * u3 + 3.0f * u2);
-}
-
 void HermiteDrone::Curve(const HermiteKey* k0, const HermiteKey* k1, const HermiteKey* k2, const HermiteKey* k3,
                          f32 u) {
     PVec m0;
@@ -481,7 +469,13 @@ void HermiteDrone::Curve(const HermiteKey* k0, const HermiteKey* k1, const Hermi
         m1.y = k2->pos.y - k1->pos.y;
         m1.z = k2->pos.z - k1->pos.z;
     }
-    HermitePosition(&frame.pos, &k1->pos, &k2->pos, &m0, &m1, u);
+    f32 u2 = u * u;
+    f32 u3 = u * u2;
+    PVec a;
+    ScaleVector(&a, k1->pos, 2.0f * u3 - 3.0f * u2 + 1.0f);
+    AddScaledVec3(&a, a, m0, 0.5f * (u3 - 2.0f * u2 + u));
+    AddScaledVec3(&a, a, m1, 0.5f * (u3 - u2));
+    AddScaledVec3(&frame.pos, a, k2->pos, -2.0f * u3 + 3.0f * u2);
 }
 
 void HermiteDrone::Turn(f32 u) {
