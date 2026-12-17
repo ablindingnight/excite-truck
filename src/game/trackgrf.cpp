@@ -2,15 +2,11 @@
 // Names are guesses apart from the file name.
 // LoadTrackGraf / LoadTrackGrafForRace and UnloadTrackGraf; also the per-view prepare and draw forwarders.
 // Talks to: graf; called from world.
+#include "game/graf.h"
 #include "game/common.h"
 #include "game/moduletag.h"
 
 extern "C" {
-void SetGrafCullDistanceBias(f32 distance_bias);
-int LoadGrafResource(const char* name);
-void UnloadGrafResource(void);
-void PrepareGroundForView(void);
-void DrawTrackGraf(void);
 }
 
 

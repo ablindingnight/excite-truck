@@ -1,6 +1,7 @@
 // Sun and lens flare (0x80291784-0x802924E8, "flare.val", "burst.tex"): a sun sprite and up to 8 flare
 // sprites strung along a rod through the screen centre, shown only on clear days. Names are guesses.
 // Talks to: weather, trkefx, mrender, texture, gx, sky.
+#include "game/graf.h"
 #include "game/common.h"
 #include "game/vidsetup.h"
 #include "game/random.h"
@@ -47,7 +48,6 @@ struct FlareSet {
 };
 
 extern "C" {
-f32 GetSkyParallaxScale(void);
 VisTest* AllocateVisibilityTest(void* , f32 rate);
 void fn_802D3BB0(void* );
 }

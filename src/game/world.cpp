@@ -6,6 +6,7 @@
 // effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
+#include "game/graf.h"
 #include "game/raceopts.h"
 #include "game/arenabnd.h"
 #include "game/sound.h"
@@ -138,7 +139,6 @@ struct MutSlot {
 
 
 extern "C" {
-void ReflectWaterForView(int view);
 void ResetCameraProjection(void);
 void LoadEnvironmentMaps(int mode);
 void OnWorldSetup(RaceSetup* s);
@@ -150,7 +150,6 @@ void DriverModelBegin(void);
 void WaitForTrackResources(void);
 extern "C" {
 int LoadTrackGrafForRace(RaceSetup* s);
-void LoadTrackTrees(void);
 void fn_802C6C30(void);
 void InitWorldRenderBatches(void);
 void InitTerrainChunks(void);
