@@ -352,9 +352,13 @@ void CalculateDifficultyScores(int difficulty, s32* total, s32* max, int clamp) 
     }
 }
 
-void CalculateUncappedDifficultyScores(int difficulty, s32* total, s32* max) { CalculateDifficultyScores(difficulty, total, max, 0); }
+void CalculateUncappedDifficultyScores(int difficulty, s32* total, s32* max) {
+    CalculateDifficultyScores(difficulty, total, max, 0);
+}
 
-void CalculateCappedDifficultyScores(int difficulty, s32* total, s32* max) { CalculateDifficultyScores(difficulty, total, max, 1); }
+void CalculateCappedDifficultyScores(int difficulty, s32* total, s32* max) {
+    CalculateDifficultyScores(difficulty, total, max, 1);
+}
 
 void BuildPathEventList(PathEventList* list) {
     for (int k = 0; k < 3; k++) {
@@ -527,7 +531,8 @@ int IsCareerBracketUnlocked(const BracketRef* b) {
     if (i == 0) {
         return 1;
     }
-    return ValidateEventGoal(FindBracketRefByName(gEventPathOracle, GetBracketRefByIndex(gEventPathOracle, i - 1)->name));
+    return ValidateEventGoal(
+        FindBracketRefByName(gEventPathOracle, GetBracketRefByIndex(gEventPathOracle, i - 1)->name));
 }
 
 int IsCareerContestOpen(ContestRef* r) { return 1; }

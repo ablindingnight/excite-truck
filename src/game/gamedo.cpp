@@ -250,7 +250,9 @@ void LoadRaceModeEves(const char* name, int headToHead) {
 
 void StartHeadToHeadMode(void) { LoadRaceModeEves("GameDoHeadToHead", 1); }
 
-void RunEventAtDefaultDifficulty(int track, int eve, RaceStandings* out) { RunSinglePlayerEvent(track, eve, out, 0, 0); }
+void RunEventAtDefaultDifficulty(int track, int eve, RaceStandings* out) {
+    RunSinglePlayerEvent(track, eve, out, 0, 0);
+}
 
 void RunEventByIndex(int index, RaceStandings* out) {
     s32 track = GetEvent(index)->track;

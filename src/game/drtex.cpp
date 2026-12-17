@@ -143,7 +143,9 @@ void InitializeTextureObject(GXTex* t, const GXTexDesc* d) {
     }
 }
 
-static inline u16 To565(const u8* rgb) { return (rgb[0] << 8 & 0xF800) | (rgb[1] << 3 & 0x7E0) | ((rgb[2] & 0xF8) >> 3); }
+static inline u16 To565(const u8* rgb) {
+    return (rgb[0] << 8 & 0xF800) | (rgb[1] << 3 & 0x7E0) | ((rgb[2] & 0xF8) >> 3);
+}
 
 void ConvertPaletteTo565Alpha(u16* rgb, u16* alpha, const u32* pal, int n) {
     for (int i = 0; i < n; i++) {
@@ -197,8 +199,10 @@ GXTex* CreateTextureWithPalette(const GXTexDesc* d, const char* name) {
     t->data = img->tex;
     t->dataSize = w * h / ((ci4 != 0) + 1);
     DCFlushRange(t->data, t->dataSize);
-    GXInitTexObjCI(&t->obj, img->tex, (u16)w, (u16)h, (GXTexFmt)(ci4 ? GX_TF_C4 : GX_TF_C8), GX_REPEAT, GX_REPEAT, GX_FALSE, 0);
-    GXInitTexObjCI(&t->obj2, img->tex, (u16)w, (u16)h, (GXTexFmt)(ci4 ? GX_TF_C4 : GX_TF_C8), GX_REPEAT, GX_REPEAT, GX_FALSE, 1);
+    GXInitTexObjCI(&t->obj, img->tex, (u16)w, (u16)h, (GXTexFmt)(ci4 ? GX_TF_C4 : GX_TF_C8), GX_REPEAT, GX_REPEAT,
+                   GX_FALSE, 0);
+    GXInitTexObjCI(&t->obj2, img->tex, (u16)w, (u16)h, (GXTexFmt)(ci4 ? GX_TF_C4 : GX_TF_C8), GX_REPEAT, GX_REPEAT,
+                   GX_FALSE, 1);
     GXInvalidateTexAll();
     InitializeTextureObject(t, d);
     return t;
@@ -236,7 +240,8 @@ GXTex* CreateTextureFromDescriptor(const GXTexDesc* d, const char* name) {
     int mip = MipMapped(d->lods);
     GXInitTexObj(&t->obj, data, (u16)w, (u16)h, (GXTexFmt)fmt, GX_REPEAT, GX_REPEAT, (GXBool)mip);
     if (mip) {
-        GXInitTexObjLOD(&t->obj, GX_LIN_MIP_LIN, GX_LINEAR, 0.0f, (f32)(d->lods - 1), -0.7f, GX_TRUE, GX_TRUE, GX_ANISO_1);
+        GXInitTexObjLOD(&t->obj, GX_LIN_MIP_LIN, GX_LINEAR, 0.0f, (f32)(d->lods - 1), -0.7f, GX_TRUE, GX_TRUE,
+                        GX_ANISO_1);
     }
     GXInvalidateTexAll();
     InitializeTextureObject(t, d);
@@ -368,7 +373,8 @@ GXTex* InitializeTextureFromDescriptor(const GXTexDesc* d, const char* name) {
     int mip = MipMapped(d->lods);
     GXInitTexObj(&t->obj, data, (u16)w, (u16)h, GX_TF_CMPR, GX_REPEAT, GX_REPEAT, (GXBool)mip);
     if (mip) {
-        GXInitTexObjLOD(&t->obj, GX_LIN_MIP_LIN, GX_LINEAR, 0.0f, (f32)(d->lods - 1), -0.7f, GX_TRUE, GX_TRUE, GX_ANISO_1);
+        GXInitTexObjLOD(&t->obj, GX_LIN_MIP_LIN, GX_LINEAR, 0.0f, (f32)(d->lods - 1), -0.7f, GX_TRUE, GX_TRUE,
+                        GX_ANISO_1);
     }
     GXInvalidateTexAll();
     InitializeTextureObject(t, d);
@@ -386,7 +392,8 @@ GXTex* InitializeTextureWithAlpha(const GXTexDesc* d, const char* name) {
     int mip = MipMapped(d->lods);
     GXInitTexObj(&t->obj2, alpha, (u16)w, (u16)h, GX_TF_I4, GX_REPEAT, GX_REPEAT, (GXBool)mip);
     if (mip) {
-        GXInitTexObjLOD(&t->obj2, GX_LIN_MIP_LIN, GX_LINEAR, 0.0f, (f32)(d->lods - 1), -0.7f, GX_FALSE, GX_TRUE, GX_ANISO_1);
+        GXInitTexObjLOD(&t->obj2, GX_LIN_MIP_LIN, GX_LINEAR, 0.0f, (f32)(d->lods - 1), -0.7f, GX_FALSE, GX_TRUE,
+                        GX_ANISO_1);
     }
     InitializeTextureObject(t, d);
     return t;
@@ -642,7 +649,8 @@ static inline u32 BlendPixel(const u32* pa, const u32* pb, u32 ka, u32 kb) { /* 
     return b3;
 }
 
-static inline void BlendRun(u32* dst_pixel, u32* first_pixel, u32* second_pixel, int n, u32 second_weight) { /* name unproven */
+static inline void BlendRun(u32* dst_pixel, u32* first_pixel, u32* second_pixel, int n,
+                            u32 second_weight) { /* name unproven */
     u32 first_weight = 0x100 - second_weight;
     for (int i = 0; i < n; i++) {
         *dst_pixel++ = BlendPixel(first_pixel++, second_pixel++, first_weight, second_weight);

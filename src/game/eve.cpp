@@ -412,10 +412,12 @@ void ParseEveTable(ValueTable* table, const char* file) {
                 }
             } else if (strcasecmp(node->GetName(), "myo_eve") == 0) {
                 if (gMakeYourOwnTrackCount >= MAX_TRACKS) {
-                    GamePanic("Too many make-your-own eves (more than %d) - increase MAX_EVES", gMakeYourOwnTrackCount - 1);
+                    GamePanic("Too many make-your-own eves (more than %d) - increase MAX_EVES",
+                              gMakeYourOwnTrackCount - 1);
                 }
                 if (IsEveAllowed(node)) {
-                    ParseTrack(&gMakeYourOwnTracks[gMakeYourOwnTrackCount].track, -1 - gMakeYourOwnTrackCount, node, file);
+                    ParseTrack(&gMakeYourOwnTracks[gMakeYourOwnTrackCount].track, -1 - gMakeYourOwnTrackCount, node,
+                               file);
                     gMakeYourOwnTracks[gMakeYourOwnTrackCount].num_contests = 0;
                     gMakeYourOwnTrackCount++;
                 }

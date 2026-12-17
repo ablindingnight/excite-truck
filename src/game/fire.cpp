@@ -502,7 +502,8 @@ int RingFireMan::Snap(FireRing* ring, const ValVec3* pos, const ValVec3* d1, con
     second_end.y = p.y + d2->y;
     second_end.z = p.z + d2->z;
     BeginProfileZone(gFireOwnerName, gFireProfileCategory);
-    if (!SnapToGroundWithHint(hint, &p) || !SnapToGroundWithHint(hint, &first_end) || !SnapToGroundWithHint(hint, &second_end)) {
+    if (!SnapToGroundWithHint(hint, &p) || !SnapToGroundWithHint(hint, &first_end) ||
+        !SnapToGroundWithHint(hint, &second_end)) {
         EndProfileZone();
         return 0;
     }
@@ -1050,7 +1051,8 @@ void BoostFireMan::Update(int car_index, const EfxCar* car, f32 dt, f32 dist) {
             for (int k = 0; k < n; k++) {
                 f32 time_offset = -k * step;
                 ValVec3 off;
-                SetVec(&off, vel->x * time_offset, vel->y * time_offset + -0.5f * Sq(time_offset), vel->z * time_offset);
+                SetVec(&off, vel->x * time_offset, vel->y * time_offset + -0.5f * Sq(time_offset),
+                       vel->z * time_offset);
                 for (u32 j = 0; j < 2; j++) {
                     ValVec3 emit_pos;
                     AddVec(&emit_pos, &boost_entry->pts[j], &off);
@@ -1166,7 +1168,9 @@ void ExhaustTorchMan::Load(void) {
     cell = 1.0f / grid;
 }
 
-static inline void Vertex(u32 color, int idx, const ValVec3& pos, f32 u, f32 v) { AddStripDrawVertex(pos.x, pos.y, pos.z, u, v, color, idx); }  /* Helper name unproven */
+static inline void Vertex(u32 color, int idx, const ValVec3& pos, f32 u, f32 v) {
+    AddStripDrawVertex(pos.x, pos.y, pos.z, u, v, color, idx);
+}  /* Helper name unproven */
 
 void ExhaustTorchMan::DrawEdge(const ValVec3* center, int frame, const ValVec3* right, const ValVec3* up, f32 len) {
     ValVec3 corners[4];

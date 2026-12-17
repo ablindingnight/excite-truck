@@ -142,12 +142,13 @@ void InitFanGround(void) {
     gDefaultFanCell.head = 0;
     gDefaultFanCell.ground.bits = 0x200;
     // Materials present: bit 2; dominant material: 2.
-    gDefaultFanCell.ground.bits =
-        (((gDefaultFanCell.ground.bits & ~0x3F) | 4) & ~0x1C0) | ((2 << 6) & 0x1C0);
+    gDefaultFanCell.ground.bits = (((gDefaultFanCell.ground.bits & ~0x3F) | 4) & ~0x1C0) | ((2 << 6) & 0x1C0);
     gDefaultFanCell.ground.bits |= 0x800000;
 }
 
-void EndFanGround(void) { FreeFanGrids(); }
+void EndFanGround(void) {
+    FreeFanGrids();
+}
 
 FanCell* GetFanCell(short x, short z, int size) {
     if (x < -0x200 || x >= 0x200 || z < -0x200 || z >= 0x200) {

@@ -1054,7 +1054,8 @@ void InitVertexFormats(void) {
 }
 
 void ShutdownVertexFormats(void) {
-    DebugPrint("dr: vertex format dl took %d bytes for %d formats", gVertexFormatDLCursor - gVertexFormatDLBuffer, gVertexFormatCount);
+    DebugPrint("dr: vertex format dl took %d bytes for %d formats", gVertexFormatDLCursor - gVertexFormatDLBuffer,
+               gVertexFormatCount);
     delete[] gVertexFormatDLBuffer;
     gVertexFormatDLBuffer = 0;
     gVertexFormatDLCursor = 0;

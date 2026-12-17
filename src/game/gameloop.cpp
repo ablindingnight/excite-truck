@@ -606,8 +606,8 @@ void UpdateGameInput(void) {
             }
         }
     }
-    if (!IsHomeButtonActive() && !IsPopupActive() && !IsLoadingActive() && TutorialAllowsPause() && !GetWorldFadeAlpha() &&
-        gCurrentGameMode == gGameModeTable) {
+    if (!IsHomeButtonActive() && !IsPopupActive() && !IsLoadingActive() && TutorialAllowsPause() &&
+        !GetWorldFadeAlpha() && gCurrentGameMode == gGameModeTable) {
         int missing_controller = CheckForMissingController();
         if (missing_controller != -1) {
             ShowMissingControllerMenu(HandleEscapeMenuChoice, DrawGameMode, 0);
