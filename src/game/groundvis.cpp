@@ -784,11 +784,7 @@ void SetCurrentGroundSet(UMat* g) {
 
 static inline int InWorld(const ValVec3* p) {
     f32 half = 1024.0f * gGroundCellSize / 2.0f;
-    int in = 0;
-    if (p->x > -half && p->x < half && p->z > -half && p->z < half) {
-        in = 1;
-    }
-    return in;
+    return p->x > -half && p->x < half && p->z > -half && p->z < half;
 }
 
 // World position to grid cell; the name is ours.

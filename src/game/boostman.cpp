@@ -423,12 +423,7 @@ void BoostMan::Restart(void) {
 }
 
 static inline int Boosting(const CarBody* rec) {
-    int r = 0;
-    bool fast = rec->IsBoosting();
-    if (fast && rec->driveBoostActive) {
-        r = 1;
-    }
-    return r;
+    return rec->IsBoosting() && rec->driveBoostActive;
 }
 
 void BoostMan::Pause(void) {

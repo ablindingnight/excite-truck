@@ -142,11 +142,7 @@ void AddBetaRacePuddle(const ValVec3* pos, f32 radius);
 
 
 static inline int InRange(f32 v, f32 lo, f32 hi) {
-    int in = 0;
-    if (v >= lo - __float_epsilon[0] && v <= hi + __float_epsilon[0]) {
-        in = 1;
-    }
-    return in;
+    return v >= lo - __float_epsilon[0] && v <= hi + __float_epsilon[0];
 }
 
 s32 gFlatWaterModel = -1;      // flat water model
@@ -561,12 +557,7 @@ int IsWaterPoolVisible(WaterPool* pool) {
     f32 s = GetSquaredDistanceToCamera(&pool->center);
     s *= z;
     f32 lim = (250.0f + pool->radius) * (250.0f + pool->radius);
-    int vis = 0;
-    if (s < lim &&
-        IsSphereOnScreen(&pool->center, pool->radius)) {
-        vis = 1;
-    }
-    return vis;
+    return s < lim && IsSphereOnScreen(&pool->center, pool->radius);
 }
 
 void GetWaterPoolSphere(WaterPool* pool, ValVec3* center, f32* radius) {

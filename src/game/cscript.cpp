@@ -203,13 +203,9 @@ void SetMovieEndFrame(f32 sec) {
 }
 
 int GetScriptMovieRange(f32* start, f32* end) {
-    int ok = 0;
     *start = 0.016683351f * gScriptMovieStartFrame;
     *end = 0.016683351f * gScriptMovieEndFrame;
-    if (gScriptMovieStartFrame >= 0 && gScriptMovieEndFrame >= gScriptMovieStartFrame) {
-        ok = 1;
-    }
-    return ok;
+    return gScriptMovieStartFrame >= 0 && gScriptMovieEndFrame >= gScriptMovieStartFrame;
 }
 
 }  // extern "C"

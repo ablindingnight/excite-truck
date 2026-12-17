@@ -60,16 +60,10 @@ int GetImageHeight(gArtSet* img) {
 }
 
 int IsPixelInBounds(gArtSet* img, int x, int y, int) {
-    int r;
     if (img) {
-        r = 0;
-        if (x >= 0 && y >= 0 && x < GetImageWidth(img) && y < GetImageHeight(img)) {
-            r = 1;
-        }
-    } else {
-        r = 0;
+        return x >= 0 && y >= 0 && x < GetImageWidth(img) && y < GetImageHeight(img);
     }
-    return r;
+    return 0;
 }
 
 void DrawImageFrame(gArtSet* img, int frame, f32 x, f32 y, f32 z) {

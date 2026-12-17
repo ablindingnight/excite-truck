@@ -208,11 +208,7 @@ void RefreshProfileSlotIcons(void) {
 
 
 int ValidateProfileCreation(int slot) {
-    int allowed = 0;
-    if (!IdentIsSlotEmpty(slot) || ShowYesNoDialogWithPoll(GetLocalizedString("Profile:TITLE"), GetLocalizedString("Profile:CONFIRM_CREATE"), 0)) {
-        allowed = 1;
-    }
-    return allowed;
+    return !IdentIsSlotEmpty(slot) || ShowYesNoDialogWithPoll(GetLocalizedString("Profile:TITLE"), GetLocalizedString("Profile:CONFIRM_CREATE"), 0);
 }
 
 int DisplayProfileMenu(void) {
