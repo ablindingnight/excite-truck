@@ -2963,23 +2963,9 @@ s32 CarBody::FillPacket(RPacket* pk_) {
 
 void CarBody::Notify(const RVec3* v, const RVec3* at, int kind, void* c, void* by) {
     ValMatrix m;
-    const ValMatrix* mtx = &m;
-    f32 z = 0.0f;
-    f32 one = 1.0f;
-    m.rot.x.y = z;
-    m.rot.x.x = one;
-    m.rot.x.z = z;
-    m.rot.y.x = z;
-    m.rot.y.y = one;
-    m.rot.y.z = z;
-    m.rot.z.x = z;
-    m.rot.z.y = z;
-    m.rot.z.z = one;
-    m.pos.x = z;
-    m.pos.y = z;
-    m.pos.z = z;
+    m.Identity();
     if (body_particle_system) {
-        DrawPSysSticks(body_particle_system, mtx);
+        DrawPSysSticks(body_particle_system, &m);
     }
 }
 
