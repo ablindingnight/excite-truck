@@ -53,8 +53,49 @@ struct TNode {
 #include "game/trackinst.h"
 #include "game/clamp01.h"
 
+void Mat3RotY(Mat3* m, f32 a);
+void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b);
+extern "C" {
+void SetSunColor(u32 rgb);
+void SetSunFlareDirection(const ValVec3* dir);
+void SetSunFlareIntensity(f32 intensity);
+void AddMListObject(void* scene, TrackInst* inst);
+void SetMListPieceVisible(void* list, int piece_index, int on);
+ValueNode* FindTrackEffectNode(void* data);
+void UpdateMatrixSlot(void* ctx, s32 id, ValMatrix* m);
+int IsMListPieceVisible(void* list, s32 piece_index);
+void HideMListPiece(void* list, s32 piece_index);
+void* mrCreateTextureScrollCommand(f32 u, f32 v, f32 w);
+extern u16 lbl_802F9B20[6];
+}
+
+extern "C" {
+u8* GetTObjData(TObj* track_obj);
+int IsFaceFacingCamera(const ValMatrix* face_frame);
+void DrawTrackModelTree(TNode* n);
+}
+
+extern "C" {
+inline void CopyTrackVertex(TVtx* dst, const TVtx* src) { *dst = *src; }
+
+inline void CopyVector3Components(f32* dst, const PlainRVec3& src) {
+    dst[0] = src.x;
+    dst[1] = src.y;
+    dst[2] = src.z;
+}
+
+inline f32 TrackAtan2(f32 y, f32 x) { return atan2(y, x); }
+
+inline void NormalizeVec3(ValVec3* v) { PSVECNormalize(v, v); }
+}
+
+static inline f32 MidOf(f32 lo, f32 hi, f32 s) {
+    f32 d = hi - lo;
+    return lo + d * s;
+}
+
 struct Rot {
-    Rot(void);
+    Rot(void) {}
     s32 id;        // offset 0x0
     RVec3 pos;         // offset 0x4
     const Mat3* rot;    // offset 0x10
@@ -64,10 +105,30 @@ struct Rot {
 namespace {
 class RotList : public TrackInst {
 public:
-    RotList(void);
-    virtual ~RotList(void);
-    virtual void Update(void* ctx);
-    void Check(void);
+    RotList(void) {
+        rots = new ("rotator tab") Rot[16];
+        count = 0;
+    }
+    virtual ~RotList(void) { delete[] rots; }
+    virtual void Update(void* ctx) {
+        for (int i = 0; i < count; i++) {
+            Rot* r = &rots[i];
+            ValMatrix m;
+            f32 a = r->speed * GetWorldTime();
+            m.rot.SetRotY(a);
+            Mat3Mul(&m.rot, &m.rot, r->rot);
+            f32* pos = &m.pos.x;
+            pos[0] = r->pos.x;
+            pos[1] = r->pos.y;
+            pos[2] = r->pos.z;
+            UpdateMatrixSlot(ctx, r->id, &m);
+        }
+    }
+    void Check(void) {
+        if (count >= 16) {
+            GamePanic("trackmod: exceeded rotator limit");
+        }
+    }
 
     Rot* rots;  // offset 0x4
     s32 count;  // offset 0x8
@@ -83,12 +144,32 @@ struct XFade {
 
 class XFadeList : public TrackInst {
 public:
-    void DrawFade(XFade** vis, int i);
+    void DrawFade(XFade** vis, int i) {
+        XFade* f = vis[i];
+        f32 d = GetDistanceToCamera(&f->pos);
+        if (d > f->start) {
+            SetDrawAlpha(Clamp(f->scale * (d - f->start), 0.0f, 1.0f));
+            mrModelDraw(f->model);
+            ResetTevAlpha();
+        }
+    }
 public:
     XFadeList(void) { count = 0; }
-    virtual void Update(void* ctx);
-    virtual void Draw(void* ctx);
-    virtual int DrawPass(void);
+    virtual void Update(void* ctx) {}
+    virtual void Draw(void* ctx) {
+        XFade* vis[48];
+        int n = 0;
+        int i;
+        for (i = 0; i < count; i++) {
+            if (IsMListPieceVisible(ctx, fades[i].id)) {
+                vis[n++] = &fades[i];
+            }
+        }
+        for (i = 0; i < n; i++) {
+            DrawFade(vis, i);
+        }
+    }
+    virtual int DrawPass(void) { return 4; }
 
     XFade fades[48];  // offset 0x4
     s32 count;        // offset 0x544
@@ -104,9 +185,24 @@ struct Scroll {
 class ScrollList : public TrackInst {
 public:
     ScrollList(void) { count = 0; }
-    virtual int DrawPass(void);
-    virtual void Update(void* ctx);
-    virtual void Draw(void* ctx);
+    virtual int DrawPass(void) { return 3; }
+    virtual void Update(void* ctx) {}
+    virtual void Draw(void* ctx) {
+        f32 uv[2];
+        ValMatrix m;
+        f32 t = GetWorldTime();
+        m.Identity();
+        for (int i = 0; i < count; i++) {
+            if (IsMListPieceVisible(ctx, scrolls[i].id)) {
+                f32 v = scrolls[i].v;
+                f32 u = scrolls[i].u;
+                uv[1] = v * t;
+                uv[0] = u * t;
+                f32 fv = fmod(uv[1], 1.0);
+                DrawModelMasked(scrolls[i].model, &m, (s32)mrCreateTextureScrollCommand(fmod(uv[0], 1.0), fv, 100000.0f), -1);
+            }
+        }
+    }
 
     Scroll scrolls[16];  // offset 0x4
     s32 count;           // offset 0x104
@@ -118,7 +214,11 @@ public:
         data = d;
         id = i;
     }
-    virtual void Update(void* ctx);
+    virtual void Update(void* ctx) {
+        if (IsMListPieceVisible(ctx, id) && !IsFaceFacingCamera(data)) {
+            HideMListPiece(ctx, id);
+        }
+    }
 
     const ValMatrix* data;  // offset 0x4
     s32 id;                 // offset 0x8
@@ -149,7 +249,46 @@ public:
     MultiFacingTMH(void) { tex = LoadTextureByName("turn.tex", 0); }
     virtual ~MultiFacingTMH(void);
     virtual void Draw(TObj* list);
-    void DrawFacing(TObj* track_obj);
+    // One sprite, showing whichever of the atlas's 32 facings looks at the camera. Name unproven.
+    void DrawFacing(TObj* track_obj) {
+        ValMatrix* cam = GetCameraMatrix();
+        TVec dir;
+        const RVec3& pos = track_obj->pos;
+        SubtractVec3(&dir, pos, cam->pos);
+        NormalizeVec3(&dir);
+        int seg = (int)(32.0f * (-TrackAtan2(dir.x, dir.z) / 6.2831855f));
+        if (seg < 0) {
+            seg += 32;
+        }
+        f32 u0 = 0.125f * (seg % 8);
+        f32 u1 = 0.125f + u0;
+        f32 v0 = 0.25f * (seg / 8);
+        f32 v1 = 0.25f + v0;
+        TVtx base;
+        CopyVector3Components(&base.pos.x, RVec3(0.0f, 0.0f, 0.0f));
+        base.u = u0;
+        base.v = v0;
+        base.color = PackRgba(0xFF, 0xFF, 0xFF, 0xFF);
+        TVtx v[4];
+        CopyTrackVertex(&v[0], &base);
+        CopyTrackVertex(&v[1], &base);
+        CopyTrackVertex(&v[2], &base);
+        CopyTrackVertex(&v[3], &base);
+        u16 idx[6] = {0, 1, 2, 2, 1, 3};
+        v[3].u = u1;
+        v[1].u = u1;
+        v[3].v = v1;
+        v[2].v = v1;
+        ValMatrix m = *cam;
+        m.pos = pos;
+        TransformPointByMtx(&v[0].pos, RVec3(-0.5f, 1.0f, 0.0f), &m);
+        TransformPointByMtx(&v[1].pos, RVec3(0.5f, 1.0f, 0.0f), &m);
+        TransformPointByMtx(&v[2].pos, RVec3(-0.5f, -1.0f, 0.0f), &m);
+        TransformPointByMtx(&v[3].pos, RVec3(0.5f, -1.0f, 0.0f), &m);
+        BeginTexturedDrawWorld(tex);
+        mrDrawIndexedColorTriangles(v, 4, idx, 6);
+        EndTexturedDraw();
+    }
 
     s32 tex;  // offset 0x4
 };
@@ -181,13 +320,52 @@ public:
     virtual ~SunTMH(void);
     virtual void Swap(TObj* track_obj);
     virtual void Init(TObj* track_obj);
-    virtual void Apply(void);
-    virtual void Draw(TObj* list);
+    virtual void Apply(void) {
+        PVec d;
+        f32 ny;
+        f32 h;
+        Default();
+        if (GetWeatherDef()->precip == 1) {
+            color = 0x75889B;
+            dir.x = 0.0f;
+            dir.y = 100.0f;
+            dir.z = 30.0f;
+        }
+        SetRenderLightColor(color);
+        SetSunColor(color);
+        ScaleVector(&d, dir, -1.0f);
+        PSVECNormalize(&d, &d);
+        h = sqrt(Sq(d.x) + Sq(d.z));
+        f32 yy = d.y;
+        ny = -yy;
+        if ((f32)atan(ny / h) < kMinSunElevation) {
+            DebugPrint("trackmod: bad sun direction (%.0f < %.0f degrees); adjusting", 180.0f * (f32)atan(ny / h) / 3.1415927f,
+                        180.0f * kMinSunElevation / 3.1415927f);
+            d.x *= (f32)cos(kMinSunElevation) / h;
+            d.y = -(f32)sin(kMinSunElevation);
+            d.z *= (f32)cos(kMinSunElevation) / h;
+        }
+        ny = -d.y;
+        DebugPrint("suntmh: sun envmap coords are %.3f %.3f", 0.5f + (1.0f / 3.46f) * -d.x / (1.0f + ny),
+                    0.5f + (1.0f / 3.46f) * -d.z / (1.0f + ny));
+        SetRenderLightDirection(&d);
+    }
+    virtual void Draw(TObj* list) { SetSunFlareDirection(&dir); }
     void Default(void);
 
     ValVec3 dir;  // offset 0x4
     u32 color;   // offset 0x10
 };
+
+inline void SunTMH::Default(void) {
+    if (color == 0) {
+        color = 0xFDFEE7;
+        dir.x = 0.0f;
+        dir.y = 250.0f;
+        dir.z = -150.0f;
+        DebugPrint("trackmod: track has no sun, making one up.");
+    }
+}
 
 class AmbientColorTMH : public TrackMod {
 public:
@@ -195,10 +373,20 @@ public:
         color = 0;
         set = 0;
     }
-    virtual ~AmbientColorTMH(void);
-    virtual void Init(TObj* track_obj);
-    virtual void Apply(void);
-    virtual void Draw(TObj* list);
+    virtual ~AmbientColorTMH(void) {}
+    virtual void Init(TObj* track_obj) {
+        u8* d = GetTObjData(track_obj);
+        color = *(u32*)d;
+        set = 1;
+    }
+    virtual void Apply(void) {
+        if (GetWeatherDef()->precip == 1) {
+            SetRenderAmbientColor(0xFF646464);
+        } else {
+            SetRenderAmbientColor(0xFF909090);
+        }
+    }
+    virtual void Draw(TObj* list) { GamePanic("AmbientColorTMH: shouldn't draw!"); }
 
     u8 set;     // offset 0x4
     u32 color;  // offset 0x8
@@ -210,11 +398,27 @@ public:
         color = 0;
         set = 0;
     }
-    virtual ~ShadowColorTMH(void);
-    virtual void Init(TObj* track_obj);
-    virtual void Swap(TObj* track_obj);
-    virtual void Apply(void);
-    virtual void Draw(TObj* list);
+    virtual ~ShadowColorTMH(void) {}
+    virtual void Init(TObj* track_obj) {
+        u8* d = GetTObjData(track_obj);
+        color = *(u32*)d;
+        set = 1;
+    }
+    virtual void Swap(TObj* track_obj) {
+        u8* d = GetTObjData(track_obj);
+        SwapWord(d);
+        SwapWord(d + 4);
+        SwapWord(d + 8);
+        SwapWord(d + 12);
+    }
+    virtual void Apply(void) {
+        if (set) {
+            SetShadowColor(color);
+        } else {
+            SetShadowColor(0x80000000);
+        }
+    }
+    virtual void Draw(TObj* list) { GamePanic("ShadowColorTMH: shouldn't draw!"); }
 
     u8 set;     // offset 0x4
     u32 color;  // offset 0x8
@@ -226,11 +430,27 @@ public:
         value = 0.0f;
         set = 0;
     }
-    virtual ~SunIntensityTMH(void);
-    virtual void Swap(TObj* track_obj);
-    virtual void Init(TObj* track_obj);
-    virtual void Apply(void);
-    virtual void Draw(TObj* list);
+    virtual ~SunIntensityTMH(void) {}
+    virtual void Swap(TObj* track_obj) {
+        u8* d = GetTObjData(track_obj);
+        SwapWord(d);
+        SwapWord(d + 4);
+        SwapWord(d + 8);
+        SwapWord(d + 12);
+    }
+    virtual void Init(TObj* track_obj) {
+        u8* d = GetTObjData(track_obj);
+        value = (u8)*(u32*)d / 255.0f;
+        set = 1;
+    }
+    virtual void Apply(void) {
+        if (set) {
+            SetSunFlareIntensity(value);
+        } else {
+            SetSunFlareIntensity(1.0f);
+        }
+    }
+    virtual void Draw(TObj* list) { GamePanic("SunIntensityTMH: shouldn't draw!"); }
 
     u8 set;    // offset 0x4
     f32 value; // offset 0x8
@@ -242,11 +462,27 @@ public:
         color = 0;
         set = 0;
     }
-    virtual ~FogColorTMH(void);
-    virtual void Init(TObj* track_obj);
-    virtual void Swap(TObj* track_obj);
-    virtual void Apply(void);
-    virtual void Draw(TObj* list);
+    virtual ~FogColorTMH(void) {}
+    virtual void Init(TObj* track_obj) {
+        u8* d = GetTObjData(track_obj);
+        color = *(u32*)d;
+        set = 1;
+    }
+    virtual void Swap(TObj* track_obj) {
+        u8* d = GetTObjData(track_obj);
+        SwapWord(d);
+        SwapWord(d + 4);
+        SwapWord(d + 8);
+        SwapWord(d + 12);
+    }
+    virtual void Apply(void) {
+        if (set) {
+            SetFogColor(color);
+        } else {
+            SetFogColor(0xC9C9EB);
+        }
+    }
+    virtual void Draw(TObj* list) { GamePanic("FogColorTMH: shouldn't draw!"); }
 
     u8 set;     // offset 0x4
     u32 color;  // offset 0x8
@@ -258,10 +494,52 @@ class RotatorTMH : public TrackMod {
 public:
     virtual ~RotatorTMH(void);
     RotatorTMH(void) { list = 0; }
-    virtual void Swap(TObj* track_obj);
-    void DrawObject(TObj* track_obj);
-    virtual void Draw(TObj* list);
-    virtual void Add(void* scene, const TObj* o, s32 id);
+    virtual void Swap(TObj* track_obj) {
+        u8* p = (u8*)track_obj + 0x18;
+        int i;
+        for (i = 0; i < 3; i++, p += 12) {
+            SwapWord(p);
+            SwapWord(p + 4);
+            SwapWord(p + 8);
+        }
+        SwapWord(&track_obj->slot);
+    }
+    void DrawObject(TObj* track_obj) {
+        f32 a = track_obj->d30 * GetWorldTime();
+        ValMatrix m;
+        Mat3RotY(&m.rot, a);
+        Mat3Mul(&m.rot, &m.rot, &track_obj->rot);
+        m.pos = track_obj->pos;
+        DrawWholeModel(track_obj->model, &m);
+    }
+    virtual void Draw(TObj* list) {
+        for (; list; list = list->next) {
+            DrawObject(list);
+        }
+    }
+    virtual void Add(void* scene, const TObj* o, s32 id) {
+        RotList* l;
+        f32 speed;
+        s32 rid;
+        Rot* r;
+        if (!list) {
+            RotList* nl = new ("mlro") RotList;
+            list = nl;
+            AddMListObject(scene, nl);
+        }
+        l = list;
+        speed = o->d30;
+        rid = o->d2C;
+        l->Check();
+        r = &l->rots[l->count];
+        r->id = rid;
+        r->pos.x = o->pos.x;
+        r->pos.y = o->pos.y;
+        r->pos.z = o->pos.z;
+        r->rot = &o->rot;
+        r->speed = speed;
+        l->count++;
+    }
 
     RotList* list;  // offset 0x4
 };
@@ -269,10 +547,18 @@ public:
 class OptTerrainTMH : public TrackMod {
 public:
     virtual ~OptTerrainTMH(void);
-    virtual void Unk30(void);  // 0x30
-    virtual void Swap(TObj* track_obj);
-    virtual void Draw(TObj* list);
-    virtual void Link(TObj* o, void* list0, s32 piece0, void* list1, s32 piece1);
+    // 0x30
+    virtual void Unk30(void) {}
+    virtual void Swap(TObj* track_obj) {
+        u8* p = (u8*)&track_obj->d2C;
+        SwapWord(p);
+        track_obj->d2C = 1 << (track_obj->d2C - 1);
+    }
+    virtual void Draw(TObj* list) {}
+    virtual void Link(TObj* o, void* list0, s32 piece0, void* list1, s32 piece1) {
+        SetMListPieceVisible(list0, piece0, 0);
+        SetMListPieceVisible(list1, piece1, 0);
+    }
 };
 
 // One cross-fading model (0x1C).
@@ -290,11 +576,54 @@ public:
         faders = 0;
         list = 0;
     }
-    virtual ~XFaderTMH(void);
-    virtual void Swap(TObj* track_obj);
-    virtual void Init(TObj* o);
-    virtual void Draw(TObj* list);
-    virtual void Add(void* scene, const TObj* o, s32 id);
+    // The release build compiles this destructor's debug report out, as in JSystem's JSUInputStream::~JSUInputStream
+    // (`if (!isGood()) OS_REPORT(...)`, tp): the inline test that is left is what keeps the destructor's own vtable store.
+    // Accessor name and the reported condition are unproven.
+    virtual ~XFaderTMH(void) {
+        if (!HasFaders()) {
+            // OS_REPORT(...): compiled out in the release build
+        }
+    }
+    virtual void Swap(TObj* track_obj) {
+        u8* p = (u8*)&track_obj->d2C;
+        for (int i = 0; i < 2; i++) {
+            SwapWord(p + i * 4);
+        }
+    }
+    virtual void Init(TObj* o) {}
+    virtual void Draw(TObj* list) {
+        for (; list; list = list->next) {
+            s32 i = list->slot;
+            if (i >= 0 && i < 48) {
+                XFader* f = &faders[i];
+                f32 d = GetDistanceToCamera(&f->pos);
+                if (d > f->start) {
+                    SetDrawAlpha(Clamp(f->scale * (d - f->start), 0.0f, 1.0f));
+                    mrModelDraw(f->model);
+                    ResetTevAlpha();
+                }
+            }
+        }
+    }
+    virtual void Add(void* scene, const TObj* o, s32 id) {
+        XFadeList* l;
+        XFade* f;
+        f32 b[6];
+        l = List(scene);
+        if (l->count >= 48) {
+            GamePanic("trackmod: exceeded xfader limit!");
+        }
+        f = &l->fades[l->count];
+        GetModelBox(o->model, b);
+        f->pos.x = o->pos.x + MidOf(b[0], b[1], 0.5f);
+        f->pos.y = o->pos.y + MidOf(b[2], b[3], 0.5f);
+        f->pos.z = o->pos.z + MidOf(b[4], b[5], 0.5f);
+        f->model = o->model;
+        f->scale = 1.0f / (*(const f32*)&o->d2C - o->d30);
+        f->start = o->d30;
+        l->fades[l->count].id = id;
+        l->count++;
+    }
     XFadeList* List(void* scene);
     bool HasFaders(void) const { return faders != 0; }
 
@@ -302,27 +631,73 @@ public:
     XFadeList* list;  // offset 0x8
 };
 
+inline XFadeList* XFaderTMH::List(void* scene) {
+    if (!list) {
+        XFadeList* nl = new ("xfaderMLO") XFadeList;
+        list = nl;
+        AddMListObject(scene, nl);
+    }
+    return list;
+}
+
 class FlareSourceTMH : public TrackMod {
 public:
     virtual ~FlareSourceTMH(void);
-    virtual void Swap(TObj* track_obj);
-    virtual void Init(TObj* o);
-    virtual void Draw(TObj* list);
+    virtual void Swap(TObj* track_obj) {
+        u8* p = (u8*)&track_obj->d2C;
+        for (int i = 0; i < 5; i++) {
+            SwapWord(p + i * 4);
+        }
+    }
+    virtual void Init(TObj* o) { GamePanic("trackmod: local flare sources not support"); }
+    virtual void Draw(TObj* list) {}
 };
 
 class WaterTMH : public TrackMod {
 public:
     virtual ~WaterTMH(void);
-    virtual void Swap(TObj* track_obj);
-    virtual void Draw(TObj* list);
+    virtual void Swap(TObj* track_obj) {
+        u8* p;
+        int i;
+        GamePanic("Water objects not currently supported");
+        p = (u8*)&track_obj->d2C;
+        for (i = 0; i < 3; i++, p += 12) {
+            SwapWord(p);
+            SwapWord(p + 4);
+            SwapWord(p + 8);
+        }
+    }
+    virtual void Draw(TObj* list) {}
 };
 
 class ScrollingTMH : public TrackMod {
 public:
     ScrollingTMH(void) { list = 0; }
-    virtual ~ScrollingTMH(void);
-    virtual void Draw(TObj* list);
-    virtual void Add(void* scene, const TObj* o, s32 id);
+    virtual ~ScrollingTMH(void) {}
+    virtual void Draw(TObj* list) {}
+    virtual void Add(void* scene, const TObj* o, s32 id) {
+        ScrollList* l;
+        Scroll* s;
+        ValueNode* node;
+        u8* data = (u8*)&o->d2C;
+        if (!list) {
+            ScrollList* nl = new ("ScrollingMLO") ScrollList;
+            list = nl;
+            AddMListObject(scene, nl);
+        }
+        l = list;
+        s = &l->scrolls[l->count];
+        s->model = o->model;
+        s->id = id;
+        s->u = 0.0f;
+        s->v = 0.0f;
+        node = FindTrackEffectNode(data);
+        if (node) {
+            s->u = node->GetReal("u_speed");
+            s->v = node->GetReal("v_speed");
+        }
+        l->count++;
+    }
 
     ScrollList* list;  // offset 0x4
 };
@@ -330,39 +705,29 @@ public:
 class PinkTriangleTMH : public TrackMod {
 public:
     virtual ~PinkTriangleTMH(void);
-    virtual void Draw(TObj* list);
+    virtual void Draw(TObj* list) {}
 };
 
 class FacingTestTMH : public TrackMod {
 public:
     virtual ~FacingTestTMH(void);
-    virtual void Draw(TObj* list);
-    virtual void Add(void* scene, const TObj* o, s32 id);
+    virtual void Draw(TObj* list) {
+        for (; list; list = list->next) {
+            s32 model = list->model;
+            if (IsFaceFacingCamera((const ValMatrix*)list->Data())) {
+                mrModelDraw(model);
+            }
+        }
+    }
+    virtual void Add(void* scene, const TObj* o, s32 id) {
+        const ValMatrix* data = (const ValMatrix*)o->Data();
+        AddMListObject(scene, new ("mlfto") FacingTestInst(data, id));
+    }
 };
 
 // One scrolling-texture model (0x10).
 
-void Mat3RotY(Mat3* m, f32 a);
-void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b);
 extern "C" {
-void SetSunColor(u32 rgb);
-void SetSunFlareDirection(const ValVec3* dir);
-void SetSunFlareIntensity(f32 intensity);
-void AddMListObject(void* scene, TrackInst* inst);
-void SetMListPieceVisible(void* list, int piece_index, int on);
-ValueNode* FindTrackEffectNode(void* data);
-void UpdateMatrixSlot(void* ctx, s32 id, ValMatrix* m);
-int IsMListPieceVisible(void* list, s32 piece_index);
-void HideMListPiece(void* list, s32 piece_index);
-void* mrCreateTextureScrollCommand(f32 u, f32 v, f32 w);
-extern u16 lbl_802F9B20[6];
-}
-
-extern "C" {
-u8* GetTObjData(TObj* track_obj);
-int IsFaceFacingCamera(const ValMatrix* face_frame);
-void DrawTrackModelTree(TNode* n);
-
 // Billboard frame facing the camera, upright.
 void CalculateBillboardFrame(ValMatrix* billboard_frame) {
     ValMatrix* cam = GetCameraMatrix();
@@ -492,61 +857,6 @@ void PointFacingTMH::Draw(TObj* list) {
 
 MultiFacingTMH::~MultiFacingTMH(void) { gxForgetTexture(tex); }
 
-extern "C" {
-inline void CopyTrackVertex(TVtx* dst, const TVtx* src) { *dst = *src; }
-
-inline void CopyVector3Components(f32* dst, const PlainRVec3& src) {
-    dst[0] = src.x;
-    dst[1] = src.y;
-    dst[2] = src.z;
-}
-
-inline f32 TrackAtan2(f32 y, f32 x) { return atan2(y, x); }
-
-inline void NormalizeVec3(ValVec3* v) { PSVECNormalize(v, v); }
-}
-
-// One sprite, showing whichever of the atlas's 32 facings looks at the camera. Name unproven.
-inline void MultiFacingTMH::DrawFacing(TObj* track_obj) {
-    ValMatrix* cam = GetCameraMatrix();
-    TVec dir;
-    const RVec3& pos = track_obj->pos;
-    SubtractVec3(&dir, pos, cam->pos);
-    NormalizeVec3(&dir);
-    int seg = (int)(32.0f * (-TrackAtan2(dir.x, dir.z) / 6.2831855f));
-    if (seg < 0) {
-        seg += 32;
-    }
-    f32 u0 = 0.125f * (seg % 8);
-    f32 u1 = 0.125f + u0;
-    f32 v0 = 0.25f * (seg / 8);
-    f32 v1 = 0.25f + v0;
-    TVtx base;
-    CopyVector3Components(&base.pos.x, RVec3(0.0f, 0.0f, 0.0f));
-    base.u = u0;
-    base.v = v0;
-    base.color = PackRgba(0xFF, 0xFF, 0xFF, 0xFF);
-    TVtx v[4];
-    CopyTrackVertex(&v[0], &base);
-    CopyTrackVertex(&v[1], &base);
-    CopyTrackVertex(&v[2], &base);
-    CopyTrackVertex(&v[3], &base);
-    u16 idx[6] = {0, 1, 2, 2, 1, 3};
-    v[3].u = u1;
-    v[1].u = u1;
-    v[3].v = v1;
-    v[2].v = v1;
-    ValMatrix m = *cam;
-    m.pos = pos;
-    TransformPointByMtx(&v[0].pos, RVec3(-0.5f, 1.0f, 0.0f), &m);
-    TransformPointByMtx(&v[1].pos, RVec3(0.5f, 1.0f, 0.0f), &m);
-    TransformPointByMtx(&v[2].pos, RVec3(-0.5f, -1.0f, 0.0f), &m);
-    TransformPointByMtx(&v[3].pos, RVec3(0.5f, -1.0f, 0.0f), &m);
-    BeginTexturedDrawWorld(tex);
-    mrDrawIndexedColorTriangles(v, 4, idx, 6);
-    EndTexturedDraw();
-}
-
 void MultiFacingTMH::Draw(TObj* list) {
     for (; list; list = list->next) {
         DrawFacing(list);
@@ -616,428 +926,7 @@ void SunTMH::Init(TObj* track_obj) {
     dir.z = ((f32*)d)[3];
 }
 
-inline void SunTMH::Apply(void) {
-    PVec d;
-    f32 ny;
-    f32 h;
-    Default();
-    if (GetWeatherDef()->precip == 1) {
-        color = 0x75889B;
-        dir.x = 0.0f;
-        dir.y = 100.0f;
-        dir.z = 30.0f;
-    }
-    SetRenderLightColor(color);
-    SetSunColor(color);
-    ScaleVector(&d, dir, -1.0f);
-    PSVECNormalize(&d, &d);
-    h = sqrt(Sq(d.x) + Sq(d.z));
-    f32 yy = d.y;
-    ny = -yy;
-    if ((f32)atan(ny / h) < kMinSunElevation) {
-        DebugPrint("trackmod: bad sun direction (%.0f < %.0f degrees); adjusting", 180.0f * (f32)atan(ny / h) / 3.1415927f,
-                    180.0f * kMinSunElevation / 3.1415927f);
-        d.x *= (f32)cos(kMinSunElevation) / h;
-        d.y = -(f32)sin(kMinSunElevation);
-        d.z *= (f32)cos(kMinSunElevation) / h;
-    }
-    ny = -d.y;
-    DebugPrint("suntmh: sun envmap coords are %.3f %.3f", 0.5f + (1.0f / 3.46f) * -d.x / (1.0f + ny),
-                0.5f + (1.0f / 3.46f) * -d.z / (1.0f + ny));
-    SetRenderLightDirection(&d);
-}
+/* Helper name unproven */
 
 /* Helper name unproven */
-inline void SunTMH::Default(void) {
-    if (color == 0) {
-        color = 0xFDFEE7;
-        dir.x = 0.0f;
-        dir.y = 250.0f;
-        dir.z = -150.0f;
-        DebugPrint("trackmod: track has no sun, making one up.");
-    }
-}
 
-inline void SunTMH::Draw(TObj* list) { SetSunFlareDirection(&dir); }
-
-inline AmbientColorTMH::~AmbientColorTMH(void) {}
-
-inline void AmbientColorTMH::Init(TObj* track_obj) {
-    u8* d = GetTObjData(track_obj);
-    color = *(u32*)d;
-    set = 1;
-}
-
-inline void AmbientColorTMH::Apply(void) {
-    if (GetWeatherDef()->precip == 1) {
-        SetRenderAmbientColor(0xFF646464);
-    } else {
-        SetRenderAmbientColor(0xFF909090);
-    }
-}
-
-inline void AmbientColorTMH::Draw(TObj* list) { GamePanic("AmbientColorTMH: shouldn't draw!"); }
-
-inline ShadowColorTMH::~ShadowColorTMH(void) {}
-
-inline void ShadowColorTMH::Init(TObj* track_obj) {
-    u8* d = GetTObjData(track_obj);
-    color = *(u32*)d;
-    set = 1;
-}
-
-inline void ShadowColorTMH::Swap(TObj* track_obj) {
-    u8* d = GetTObjData(track_obj);
-    SwapWord(d);
-    SwapWord(d + 4);
-    SwapWord(d + 8);
-    SwapWord(d + 12);
-}
-
-inline void ShadowColorTMH::Apply(void) {
-    if (set) {
-        SetShadowColor(color);
-    } else {
-        SetShadowColor(0x80000000);
-    }
-}
-
-inline void ShadowColorTMH::Draw(TObj* list) { GamePanic("ShadowColorTMH: shouldn't draw!"); }
-
-inline SunIntensityTMH::~SunIntensityTMH(void) {}
-
-inline void SunIntensityTMH::Swap(TObj* track_obj) {
-    u8* d = GetTObjData(track_obj);
-    SwapWord(d);
-    SwapWord(d + 4);
-    SwapWord(d + 8);
-    SwapWord(d + 12);
-}
-
-inline void SunIntensityTMH::Init(TObj* track_obj) {
-    u8* d = GetTObjData(track_obj);
-    value = (u8)*(u32*)d / 255.0f;
-    set = 1;
-}
-
-inline void SunIntensityTMH::Apply(void) {
-    if (set) {
-        SetSunFlareIntensity(value);
-    } else {
-        SetSunFlareIntensity(1.0f);
-    }
-}
-
-inline void SunIntensityTMH::Draw(TObj* list) { GamePanic("SunIntensityTMH: shouldn't draw!"); }
-
-inline FogColorTMH::~FogColorTMH(void) {}
-
-inline void FogColorTMH::Init(TObj* track_obj) {
-    u8* d = GetTObjData(track_obj);
-    color = *(u32*)d;
-    set = 1;
-}
-
-inline void FogColorTMH::Swap(TObj* track_obj) {
-    u8* d = GetTObjData(track_obj);
-    SwapWord(d);
-    SwapWord(d + 4);
-    SwapWord(d + 8);
-    SwapWord(d + 12);
-}
-
-inline void FogColorTMH::Apply(void) {
-    if (set) {
-        SetFogColor(color);
-    } else {
-        SetFogColor(0xC9C9EB);
-    }
-}
-
-inline void FogColorTMH::Draw(TObj* list) { GamePanic("FogColorTMH: shouldn't draw!"); }
-
-inline void RotatorTMH::Swap(TObj* track_obj) {
-    u8* p = (u8*)track_obj + 0x18;
-    int i;
-    for (i = 0; i < 3; i++, p += 12) {
-        SwapWord(p);
-        SwapWord(p + 4);
-        SwapWord(p + 8);
-    }
-    SwapWord(&track_obj->slot);
-}
-
-inline void RotatorTMH::DrawObject(TObj* track_obj) {
-    f32 a = track_obj->d30 * GetWorldTime();
-    ValMatrix m;
-    Mat3RotY(&m.rot, a);
-    Mat3Mul(&m.rot, &m.rot, &track_obj->rot);
-    m.pos = track_obj->pos;
-    DrawWholeModel(track_obj->model, &m);
-}
-
-inline void RotatorTMH::Draw(TObj* list) {
-    for (; list; list = list->next) {
-        DrawObject(list);
-    }
-}
-
-inline void RotatorTMH::Add(void* scene, const TObj* o, s32 id) {
-    RotList* l;
-    f32 speed;
-    s32 rid;
-    Rot* r;
-    if (!list) {
-        RotList* nl = new ("mlro") RotList;
-        list = nl;
-        AddMListObject(scene, nl);
-    }
-    l = list;
-    speed = o->d30;
-    rid = o->d2C;
-    l->Check();
-    r = &l->rots[l->count];
-    r->id = rid;
-    r->pos.x = o->pos.x;
-    r->pos.y = o->pos.y;
-    r->pos.z = o->pos.z;
-    r->rot = &o->rot;
-    r->speed = speed;
-    l->count++;
-}
-
-inline Rot::Rot(void) {}
-
-inline void OptTerrainTMH::Unk30(void) {}
-
-inline void OptTerrainTMH::Swap(TObj* track_obj) {
-    u8* p = (u8*)&track_obj->d2C;
-    SwapWord(p);
-    track_obj->d2C = 1 << (track_obj->d2C - 1);
-}
-
-inline void OptTerrainTMH::Draw(TObj* list) {}
-
-inline void OptTerrainTMH::Link(TObj* o, void* list0, s32 piece0, void* list1, s32 piece1) {
-    SetMListPieceVisible(list0, piece0, 0);
-    SetMListPieceVisible(list1, piece1, 0);
-}
-
-// The release build compiles this destructor's debug report out, as in JSystem's JSUInputStream::~JSUInputStream
-// (`if (!isGood()) OS_REPORT(...)`, tp): the inline test that is left is what keeps the destructor's own vtable store.
-// Accessor name and the reported condition are unproven.
-inline XFaderTMH::~XFaderTMH(void) {
-    if (!HasFaders()) {
-        // OS_REPORT(...): compiled out in the release build
-    }
-}
-
-inline void XFaderTMH::Swap(TObj* track_obj) {
-    u8* p = (u8*)&track_obj->d2C;
-    for (int i = 0; i < 2; i++) {
-        SwapWord(p + i * 4);
-    }
-}
-
-inline void XFaderTMH::Init(TObj* o) {}
-
-inline void XFaderTMH::Draw(TObj* list) {
-    for (; list; list = list->next) {
-        s32 i = list->slot;
-        if (i >= 0 && i < 48) {
-            XFader* f = &faders[i];
-            f32 d = GetDistanceToCamera(&f->pos);
-            if (d > f->start) {
-                SetDrawAlpha(Clamp(f->scale * (d - f->start), 0.0f, 1.0f));
-                mrModelDraw(f->model);
-                ResetTevAlpha();
-            }
-        }
-    }
-}
-
-static inline f32 MidOf(f32 lo, f32 hi, f32 s) {
-    f32 d = hi - lo;
-    return lo + d * s;
-}
-
-inline void XFaderTMH::Add(void* scene, const TObj* o, s32 id) {
-    XFadeList* l;
-    XFade* f;
-    f32 b[6];
-    l = List(scene);
-    if (l->count >= 48) {
-        GamePanic("trackmod: exceeded xfader limit!");
-    }
-    f = &l->fades[l->count];
-    GetModelBox(o->model, b);
-    f->pos.x = o->pos.x + MidOf(b[0], b[1], 0.5f);
-    f->pos.y = o->pos.y + MidOf(b[2], b[3], 0.5f);
-    f->pos.z = o->pos.z + MidOf(b[4], b[5], 0.5f);
-    f->model = o->model;
-    f->scale = 1.0f / (*(const f32*)&o->d2C - o->d30);
-    f->start = o->d30;
-    l->fades[l->count].id = id;
-    l->count++;
-}
-
-/* Helper name unproven */
-inline XFadeList* XFaderTMH::List(void* scene) {
-    if (!list) {
-        XFadeList* nl = new ("xfaderMLO") XFadeList;
-        list = nl;
-        AddMListObject(scene, nl);
-    }
-    return list;
-}
-
-inline void FlareSourceTMH::Swap(TObj* track_obj) {
-    u8* p = (u8*)&track_obj->d2C;
-    for (int i = 0; i < 5; i++) {
-        SwapWord(p + i * 4);
-    }
-}
-
-inline void FlareSourceTMH::Init(TObj* o) { GamePanic("trackmod: local flare sources not support"); }
-
-inline void FlareSourceTMH::Draw(TObj* list) {}
-
-inline void WaterTMH::Swap(TObj* track_obj) {
-    u8* p;
-    int i;
-    GamePanic("Water objects not currently supported");
-    p = (u8*)&track_obj->d2C;
-    for (i = 0; i < 3; i++, p += 12) {
-        SwapWord(p);
-        SwapWord(p + 4);
-        SwapWord(p + 8);
-    }
-}
-
-inline void WaterTMH::Draw(TObj* list) {}
-
-inline ScrollingTMH::~ScrollingTMH(void) {}
-
-inline void ScrollingTMH::Draw(TObj* list) {}
-
-inline void ScrollingTMH::Add(void* scene, const TObj* o, s32 id) {
-    ScrollList* l;
-    Scroll* s;
-    ValueNode* node;
-    u8* data = (u8*)&o->d2C;
-    if (!list) {
-        ScrollList* nl = new ("ScrollingMLO") ScrollList;
-        list = nl;
-        AddMListObject(scene, nl);
-    }
-    l = list;
-    s = &l->scrolls[l->count];
-    s->model = o->model;
-    s->id = id;
-    s->u = 0.0f;
-    s->v = 0.0f;
-    node = FindTrackEffectNode(data);
-    if (node) {
-        s->u = node->GetReal("u_speed");
-        s->v = node->GetReal("v_speed");
-    }
-    l->count++;
-}
-
-inline void PinkTriangleTMH::Draw(TObj* list) {}
-
-inline void FacingTestTMH::Draw(TObj* list) {
-    for (; list; list = list->next) {
-        s32 model = list->model;
-        if (IsFaceFacingCamera((const ValMatrix*)list->Data())) {
-            mrModelDraw(model);
-        }
-    }
-}
-
-inline void FacingTestTMH::Add(void* scene, const TObj* o, s32 id) {
-    const ValMatrix* data = (const ValMatrix*)o->Data();
-    AddMListObject(scene, new ("mlfto") FacingTestInst(data, id));
-}
-
-inline RotList::~RotList(void) { delete[] rots; }
-
-inline void RotList::Update(void* ctx) {
-    for (int i = 0; i < count; i++) {
-        Rot* r = &rots[i];
-        ValMatrix m;
-        f32 a = r->speed * GetWorldTime();
-        m.rot.SetRotY(a);
-        Mat3Mul(&m.rot, &m.rot, r->rot);
-        f32* pos = &m.pos.x;
-        pos[0] = r->pos.x;
-        pos[1] = r->pos.y;
-        pos[2] = r->pos.z;
-        UpdateMatrixSlot(ctx, r->id, &m);
-    }
-}
-inline void XFadeList::Update(void* ctx) {}
-
-inline void XFadeList::DrawFade(XFade** vis, int i) {
-    XFade* f = vis[i];
-    f32 d = GetDistanceToCamera(&f->pos);
-    if (d > f->start) {
-        SetDrawAlpha(Clamp(f->scale * (d - f->start), 0.0f, 1.0f));
-        mrModelDraw(f->model);
-        ResetTevAlpha();
-    }
-}
-
-inline void XFadeList::Draw(void* ctx) {
-    XFade* vis[48];
-    int n = 0;
-    int i;
-    for (i = 0; i < count; i++) {
-        if (IsMListPieceVisible(ctx, fades[i].id)) {
-            vis[n++] = &fades[i];
-        }
-    }
-    for (i = 0; i < n; i++) {
-        DrawFade(vis, i);
-    }
-}
-
-inline int XFadeList::DrawPass(void) { return 4; }
-
-inline int ScrollList::DrawPass(void) { return 3; }
-
-inline void ScrollList::Update(void* ctx) {}
-
-inline void ScrollList::Draw(void* ctx) {
-    f32 uv[2];
-    ValMatrix m;
-    f32 t = GetWorldTime();
-    m.Identity();
-    for (int i = 0; i < count; i++) {
-        if (IsMListPieceVisible(ctx, scrolls[i].id)) {
-            f32 v = scrolls[i].v;
-            f32 u = scrolls[i].u;
-            uv[1] = v * t;
-            uv[0] = u * t;
-            f32 fv = fmod(uv[1], 1.0);
-            DrawModelMasked(scrolls[i].model, &m, (s32)mrCreateTextureScrollCommand(fmod(uv[0], 1.0), fv, 100000.0f), -1);
-        }
-    }
-}
-
-inline void FacingTestInst::Update(void* ctx) {
-    if (IsMListPieceVisible(ctx, id) && !IsFaceFacingCamera(data)) {
-        HideMListPiece(ctx, id);
-    }
-}
-
-inline RotList::RotList(void) {
-    rots = new ("rotator tab") Rot[16];
-    count = 0;
-}
-
-inline void RotList::Check(void) {
-    if (count >= 16) {
-        GamePanic("trackmod: exceeded rotator limit");
-    }
-}

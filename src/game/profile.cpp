@@ -45,8 +45,87 @@ class ProfileKeyboardState : public MenuState {
 public:
     virtual ~ProfileKeyboardState(void);
     virtual void Enter(void);
-    virtual int Key(int key);   // declared before Draw: the deferred batch emits members in declaration order
-    virtual void Draw(void);
+    virtual int Key(int key) {
+        switch (key) {
+        case kKeyPause: {
+            ToggleShift();
+            break;
+        }
+        case kKeyUp: this->row=(this->row+3)%4; break;
+        case kKeyDown: this->row=(this->row+1)%4; break;
+        case kKeyLeft: this->column=(this->column+9)%10; break;
+        case kKeyRight: this->column=(this->column+1)%10; break;
+        case kKeyEnter: {
+            // row is declared before column: retail colours the column read after the row read (native colour fit).
+            int row;
+            int column=this->column;
+            if (column==9 && this->row==3) return 0;
+            if (column==8 && this->row==3) {
+                int i=textItem.cursor;
+                if (i==0) break;
+                int length=strlen(textItem.text);
+                if (length==0) break;
+                for (;i<=length;i++) textItem.text[i-1]=textItem.text[i];
+                textItem.cursor=textItem.cursor-1;
+                textItem.text[length-1]=0;
+                textItem.active=1;
+            } else {
+                row=this->row;
+                const char* keys=upper ? "!@#$%^&*()ABCDEFGHIJKLMNOPQRSTUVWXYZ. " : "1234567890abcdefghijklmnopqrstuvwxyz. ";
+                char ch=keys[row*10+column];
+                if (!textItem.active) {
+                    memset(textItem.text,0,17);
+                    textItem.cursor=0;
+                }
+                int length=strlen(textItem.text);
+                if (length==16) break;
+                for (int i=length;i>textItem.cursor;i--) textItem.text[i]=textItem.text[i-1];
+                textItem.text[textItem.cursor]=ch;
+                textItem.active=1;
+                textItem.cursor=textItem.cursor+1;
+            }
+            break;
+        }
+        default: return 0;
+        }
+        return 1;
+    }
+    virtual void Draw(void) {
+        f32 x, y;
+        CalculateScreenPosition(&x, &y, this->x, this->y);
+        f32 cellHeight;
+        f32 cellWidth = (f32)w / 10.0f;
+        cellHeight = Mul((f32)h, 0.25f);
+        f32 border;
+        f32 left;
+        f32 top;
+        left = x + cellWidth * (f32)this->column;
+        top = y - cellHeight * (f32)this->row;
+        // right/bottom are unused: the target still converts column+1 and row+1 (xoris/stw) but drops the float math.
+        f32 right = x + cellWidth * (f32)(this->column + 1);
+        f32 bottom = y - cellHeight * (f32)(this->row + 1);
+        border = 4.0f;
+        DrawColoredQuad(0xFFAF7F00, left, top, left + cellWidth, top - border, 0.0f);
+        DrawColoredQuad(0xFFAF7F00, left, top - cellHeight, left + cellWidth, border + (top - cellHeight), 0.0f);
+        DrawColoredQuad(0xFFAF7F00, left, top, left + border, top - cellHeight, 0.0f);
+        DrawColoredQuad(0xFFAF7F00, left + cellWidth, top, (left + cellWidth) - border, top - cellHeight, 0.0f);
+        f32 half = 0.5f;
+        y = y - cellHeight * half;
+        f32 startX = x + cellWidth * half;
+        for (int row = 0; row < 4; row++) {
+            x = startX;
+            for (int column = 0; column < 10; column++) {
+                if (row == 3 && column == 9) DrawTextFormatted(&font, x, y, "%cOK", 1);
+                else if (row == 3 && column == 8) DrawTextFormatted(&font, x, y, "%cBS", 1);
+                else {
+                    const char* keys = upper ? "!@#$%^&*()ABCDEFGHIJKLMNOPQRSTUVWXYZ. " : "1234567890abcdefghijklmnopqrstuvwxyz. ";
+                    DrawTextFormatted(&font, x, y, "%c%c", 1, keys[row * 10 + column]);
+                }
+                x = x + cellWidth;
+            }
+            y = y - cellHeight;
+        }
+    }
     ProfileTextState textItem;
     int column,row;
     bool upper; char shiftLabel[10];
@@ -418,85 +497,3 @@ void ProfileKeyboardState::Enter(void) {
     ToggleShift();
 }
 
-inline int ProfileKeyboardState::Key(int key) {
-    switch (key) {
-    case kKeyPause: {
-        ToggleShift();
-        break;
-    }
-    case kKeyUp: this->row=(this->row+3)%4; break;
-    case kKeyDown: this->row=(this->row+1)%4; break;
-    case kKeyLeft: this->column=(this->column+9)%10; break;
-    case kKeyRight: this->column=(this->column+1)%10; break;
-    case kKeyEnter: {
-        // row is declared before column: retail colours the column read after the row read (native colour fit).
-        int row;
-        int column=this->column;
-        if (column==9 && this->row==3) return 0;
-        if (column==8 && this->row==3) {
-            int i=textItem.cursor;
-            if (i==0) break;
-            int length=strlen(textItem.text);
-            if (length==0) break;
-            for (;i<=length;i++) textItem.text[i-1]=textItem.text[i];
-            textItem.cursor=textItem.cursor-1;
-            textItem.text[length-1]=0;
-            textItem.active=1;
-        } else {
-            row=this->row;
-            const char* keys=upper ? "!@#$%^&*()ABCDEFGHIJKLMNOPQRSTUVWXYZ. " : "1234567890abcdefghijklmnopqrstuvwxyz. ";
-            char ch=keys[row*10+column];
-            if (!textItem.active) {
-                memset(textItem.text,0,17);
-                textItem.cursor=0;
-            }
-            int length=strlen(textItem.text);
-            if (length==16) break;
-            for (int i=length;i>textItem.cursor;i--) textItem.text[i]=textItem.text[i-1];
-            textItem.text[textItem.cursor]=ch;
-            textItem.active=1;
-            textItem.cursor=textItem.cursor+1;
-        }
-        break;
-    }
-    default: return 0;
-    }
-    return 1;
-}
-
-inline void ProfileKeyboardState::Draw(void) {
-    f32 x, y;
-    CalculateScreenPosition(&x, &y, this->x, this->y);
-    f32 cellHeight;
-    f32 cellWidth = (f32)w / 10.0f;
-    cellHeight = Mul((f32)h, 0.25f);
-    f32 border;
-    f32 left;
-    f32 top;
-    left = x + cellWidth * (f32)this->column;
-    top = y - cellHeight * (f32)this->row;
-    // right/bottom are unused: the target still converts column+1 and row+1 (xoris/stw) but drops the float math.
-    f32 right = x + cellWidth * (f32)(this->column + 1);
-    f32 bottom = y - cellHeight * (f32)(this->row + 1);
-    border = 4.0f;
-    DrawColoredQuad(0xFFAF7F00, left, top, left + cellWidth, top - border, 0.0f);
-    DrawColoredQuad(0xFFAF7F00, left, top - cellHeight, left + cellWidth, border + (top - cellHeight), 0.0f);
-    DrawColoredQuad(0xFFAF7F00, left, top, left + border, top - cellHeight, 0.0f);
-    DrawColoredQuad(0xFFAF7F00, left + cellWidth, top, (left + cellWidth) - border, top - cellHeight, 0.0f);
-    f32 half = 0.5f;
-    y = y - cellHeight * half;
-    f32 startX = x + cellWidth * half;
-    for (int row = 0; row < 4; row++) {
-        x = startX;
-        for (int column = 0; column < 10; column++) {
-            if (row == 3 && column == 9) DrawTextFormatted(&font, x, y, "%cOK", 1);
-            else if (row == 3 && column == 8) DrawTextFormatted(&font, x, y, "%cBS", 1);
-            else {
-                const char* keys = upper ? "!@#$%^&*()ABCDEFGHIJKLMNOPQRSTUVWXYZ. " : "1234567890abcdefghijklmnopqrstuvwxyz. ";
-                DrawTextFormatted(&font, x, y, "%c%c", 1, keys[row * 10 + column]);
-            }
-            x = x + cellWidth;
-        }
-        y = y - cellHeight;
-    }
-}
