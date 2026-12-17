@@ -540,36 +540,19 @@ void DustTrail::Emit(const EfxEntry* racer, int wheel) {
 
 void DustTrail::Impact(const TrailEvent* trail_event) {
     f32 now = GetWorldTime();
-    int n = 4;
-    int k = 0.0125f * trail_event->force;
-    if (k < 4) {
-        n = k;
-    }
+    int count = 0.0125f * trail_event->force;
+    int n = count < 4 ? count : 4;
     if (trail_event->who >= 0 && n > 0 && st[trail_event->who].lastHit + 0.01f < now) {
         TBasis m;
         TBasis rot;
-        TBasis* pr;
         f32 h;
-        f32 cs;
-        f32 sn;
         int i;
         GetEfxCar(trail_event->who);
         h = 0.5f * (f32)__fabs(trail_event->vel.y);
         m.y = trail_event->dir;
         PSVECCrossProduct(&m.y, &(const RVec3&)RVec3(0.0f, 0.0f, 1.0f), &m.x);
         PSVECCrossProduct(&m.x, &m.y, &m.z);
-        pr = &rot;
-        cs = cos(3.1415927f / n);
-        sn = sin(3.1415927f / n);
-        rot.x.x = cs;
-        rot.x.y = 0.0f;
-        rot.x.z = -sn;
-        rot.y.x = 0.0f;
-        rot.y.y = 1.0f;
-        rot.y.z = 0.0f;
-        rot.z.x = sn;
-        rot.z.y = 0.0f;
-        rot.z.z = cs;
+        Mat3RotY(&rot, 3.1415927f / n);
         RVec3 half_vel(0.5f * trail_event->vel.x, 0.0f, 0.5f * trail_event->vel.z);
         ValVec3 c = trail_event->pos;
         c.y += 0.35f;
@@ -587,7 +570,7 @@ void DustTrail::Impact(const TrailEvent* trail_event) {
             EmitParticles(event, &q, &v2);
             AddScaledVec3(&q, c, m.x, -0.5f);
             EmitParticles(event, &q, &v2);
-            Mat3Mul(&m, pr, &m);
+            Mat3Mul(&m, &rot, &m);
         }
         st[trail_event->who].lastHit = now;
     }
