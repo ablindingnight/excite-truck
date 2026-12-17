@@ -395,7 +395,7 @@ extern "C" void DrawThreePartBar(ILayout *panel, const char *art_name, long firs
 extern "C" {
 
  
-extern void AddMemCardChunk(unsigned long, int, void *, unsigned long, void (*)(int));
+void AddMemCardChunk(u32 cookie, u32 version, void* data, s32 size, void (*cb)(int));
 }  // extern "C"
   // ident.cpp
 extern "C" {

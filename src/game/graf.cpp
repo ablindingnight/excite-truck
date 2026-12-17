@@ -79,7 +79,7 @@ extern "C" {
 void SwapAndRelocateMList(MList* list, u32 base);
 void SortAndInitializeRenderBatches(MList* list);
 void ReleaseMList(MList* list);
-void CalcMList(MList* l, int a, int b, int c, f32 x, f32 y);
+void CalcMList(MList* list, int unused, const ValMatrix* mats, int n, f32 a, f32 b);
 void FlushRenderQueue(int pri);
 void ClearDrawnMList(void);
 void DrawTerChunks(void);

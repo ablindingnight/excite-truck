@@ -22,7 +22,7 @@
 #include "game/dashhelper.h"
 
 extern "C" {
-void AddMemCardChunk(u32 code, int unk, void* buf, u32 size, void (*cb)(int));
+void AddMemCardChunk(u32 cookie, u32 version, void* data, s32 size, void (*cb)(int));
 }
 
 

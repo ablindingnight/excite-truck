@@ -62,7 +62,7 @@ void SetSunFlareIntensity(f32 intensity);
 void AddMListObject(MList* scene, TrackInst* inst);
 void SetMListPieceVisible(MList* list, int piece_index, int on);
 ValueNode* FindTrackEffectNode(void* data);
-void UpdateMatrixSlot(MList* ctx, s32 id, ValMatrix* m);
+void UpdateMatrixSlot(MList* m, int i, const ValMatrix* mtx);
 int IsMListPieceVisible(MList* list, s32 piece_index);
 void HideMListPiece(MList* list, s32 piece_index);
 void* mrCreateTextureScrollCommand(f32 u, f32 v, f32 w);

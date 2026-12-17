@@ -81,7 +81,7 @@ void UpdateAndDrawTrees(void);
 void InitSky(void);
 void SkyUnload(void);
 void SkyDraw(void);
-void SetSkyOrDefault(u32 a);
+void SetSkyOrDefault(s32 inst);
 void LoadRoadOpacityTexture(void);
 void FreeRoadOpacity(void);
 void LoadBoatData(void);

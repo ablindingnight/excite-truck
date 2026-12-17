@@ -72,7 +72,7 @@ extern ValMatrix gFixedCameraFrame;
 extern "C" {
 void PhysCameraEnd(void);
 void SetPrimaryCameraCycleRequest(int view, u8 requested);
-int GetCameraModeFlags(int mode);
+u32 GetCameraModeFlags(int mode);
 int GetCamModeFlags(int mode);
 void ResetCamShake(CamShake* s);
 void ResetFunkyFov(FunkyFov* f);

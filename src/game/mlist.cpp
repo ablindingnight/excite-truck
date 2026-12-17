@@ -132,7 +132,7 @@ extern "C" {
 void SetScratchOwner(const char* name);
 void ClearScratchOwner(void);
 void CopyFromScratchBuffer(void* dst);
-void CopyToScratchBuffer(void* buf);
+void CopyToScratchBuffer(const void* src);
 void DrawSurfWithState(MLPrim* p);
 void fn_802DB2A0(void);
 u8* AllocMListDL(s32 );

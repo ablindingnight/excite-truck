@@ -24,7 +24,7 @@ struct StringTable;
 extern "C" {
 StringTable* LoadStringTable(const char* name);
 int ReleaseStringTable(StringTable* t);
-int GetStringTableCount(StringTable* t);
+u32 GetStringTableCount(StringTable* t);
 const char* GetStringTableEntry(StringTable* t, int row, int lang);
 
 }

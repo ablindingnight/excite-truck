@@ -13,8 +13,8 @@
 
 extern "C" {
 u32 ComputeCrc32(const void* data, s32 len);  // checksum
-int ReadMemoryCardFile(const char* name, void* buf, u32 size);  // read save file
-int SaveGameFile(const char* name, void* buf, u32 size);  // write save file
+int ReadMemoryCardFile(const char* name, void* dst, s32 size);  // read save file
+int SaveGameFile(const char* name, const void* data, s32 size);  // write save file
 }
 
 // A registered chunk; cb gets the MemCardChunkEvents (mcchunk.h).

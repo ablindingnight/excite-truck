@@ -81,7 +81,7 @@ void UpdateJumpCams(void);
 void UpdateDamageSlots(void);
 void ReplayHeldEffects(void);
 void ProcessAlarmEvents(void);
-void CollidePhobs(void* list, int n);
+void CollidePhobs(CollVolume** list, int n);
 void fn_80265D88(void);
 void SetPhobStatePacketOffset(CollVolume* p, s32 offset);
 int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* hit, RVec3* n, s32* tri, CollVolume** body, CollVolume** list, int count,

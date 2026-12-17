@@ -32,7 +32,7 @@ extern "C" {
 RegUser* FindCarRegEntry(s32 id);
 int IsRegUserActive(RegUser* r);
 s32 GetRegUserSlot(RegUser* r);
-int IsRegUserListed(RegUser* r);
+int IsRegUserListed(const RegUser* u);
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 }
 

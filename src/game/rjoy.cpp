@@ -22,7 +22,7 @@
 #include "game/spu.h"
 
 extern "C" {
-u8 IsRumbleEnabled(void);
+bool IsRumbleEnabled(void);
 
 
 typedef void (*WPADConnectCallback)(s32 chan, s32 result);

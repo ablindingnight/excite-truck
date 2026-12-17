@@ -32,7 +32,7 @@ struct RayQuery {
 };
 
 extern "C" {
-void FindCellNeighbors(PhobCell** out, int* n, const RVec3* pos);
+void FindCellNeighbors(PhobCell** out, int* n, const ValVec3* pos);
 void InitAiObstacles(SolGroup** groups, int n);
   // terrain
 }

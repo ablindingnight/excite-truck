@@ -1275,7 +1275,7 @@ void UpdateAiStuckState(AIDriver* driver) {
 }  // extern "C"
 
 extern "C" {
-u32 IdealPointTurnsCounterclockwise(IdealPoint* a);
+int IdealPointTurnsCounterclockwise(IdealPoint* point);
 
 // Tracks the car's race-line position; re-aims the line follower at most every 1.5 s.
 // True when the driver had a line segment and the car has moved onto a different one.

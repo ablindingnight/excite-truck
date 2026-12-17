@@ -570,7 +570,7 @@ extern "C" u32 GetZoneLevelColor(u32 i);
 
 // Ideal-path walker from the track map unit (0x801352B8..).
 struct IdealLineRes;
-extern "C" void PlaceCarAtLineOffset(Respawn* placement, LineFollower* follower, f32 side, f32 dist);  // placecar.cpp
+extern "C" void PlaceCarAtLineOffset(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);  // placecar.cpp
 
 static inline int Boosting(CarBody* truck) { return !NearZero(truck->damage); }
 
@@ -1329,7 +1329,7 @@ extern "C" void ZoneSetHumanRating(ZoneMaster* master, int car) {
 }
 
 extern "C" {
-void DrawGateBarSegment(PlainVec3* a, PlainVec3* b, s32 tex, f32 t, int d, int e, int f, int g);
+void DrawGateBarSegment(const ValVec3* from, const ValVec3* to, s32 tex, f32 fade, int u0, int v0, int u1, int v1);
 
 void SpawnFireAt(const ValVec3* pos);
 }  // extern "C"
@@ -1670,7 +1670,7 @@ int ZoneMaster::IsCarActive(int car) const {
 }
 
 extern "C" {
-void DrawLightWall(ZoneVec3* pts, int n, int c, s32 lite, s32 glow);
+void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2);
 }
 
 

@@ -31,7 +31,7 @@
 
 extern "C" {
 f32 PSVECDotProduct(const void* a, const void* b);
-void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));  // qsort
+void SortArray(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));  // qsort
 }
 
 // The racer's frame accessor (carbody.h's CarBody; retail keeps its weak copy here).
