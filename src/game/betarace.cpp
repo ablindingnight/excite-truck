@@ -11,6 +11,7 @@
 // and its listener bases' vtables, with their literals pooled behind those vtables (the original
 // .data layout). Inline callees defined after their caller are called, not inlined, in the original
 // (LoadOverlays -> Setup, Load -> Pickup ctor, DrawEffects -> Draw); those callers are compiled without inlining.
+#include "game/pickup.h"
 #include "game/remap.h"
 #include "game/actseq.h"
 #include "game/stats.h"
@@ -152,7 +153,6 @@ struct CoinCar {
 };
 
 
-extern "C" void FreePickupObjMan(void);
 
 namespace {
 struct Coins {
@@ -675,11 +675,6 @@ static inline bool StillRacing(DState* state) {
 }
 
 
-struct CoinFrame {
-    s32 a;      // offset 0x0
-    s32 count;  // offset 0x4
-    s32 c[4];
-};
 
 
 struct TexRef {
@@ -785,7 +780,6 @@ struct PickupEvent {
 class Body;
 
 extern "C" {
-CoinFrame CollectPickups(int player);
 void AwardBetaCar(int id, int kind, f32 v);
 
 }
@@ -864,7 +858,6 @@ public:
 
 Settings* GetRaceEventInfo(void);
 extern "C" {
-void InitPickups(void);
 }
 
 
@@ -1496,15 +1489,15 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
     int me = id;
     work.gain = coins->enabled;
     if (work.gain && (work.record = &coins->cars[me], work.record->active)) {
-        const CoinFrame& r = CollectPickups(me);
-        CoinFrame f = r;
+        const PickupCounts& r = CollectPickups(me);
+        PickupCounts f = r;
         int i;
         for (i = 0; i < 4; i++) {
             if (work.record->flash[i] > 0.0f) {
                 work.record->flash[i] -= 0.016683351f;
             }
         }
-        const s32 count = f.count;
+        const s32 count = f.n[1];
         work.gain = count * coins->value;
         work.record->count += work.gain;
         for (i = 0; i < count; i++) {
@@ -2668,8 +2661,6 @@ inline Pickup::Pickup(ValueNode* node) {
 
 extern "C" {
 void fn_8016783C(void);
-void DisablePickupGroups(int id);
-void ResetPickups(void);
 }
 
 inline void BetaMaster::Reset(void) {
@@ -2688,8 +2679,6 @@ inline void BetaMaster::Reset(void) {
 extern "C" {
 }  // extern "C"
 extern "C" {
-void UpdatePickups(void);
-void EnablePickupGroups(int id);
 void fn_80167840(RaceCarRec* rc);
 }
 
@@ -3394,7 +3383,6 @@ inline void BetaMaster::FillResults(RaceStandings* results) {
 extern RaceCarRec* gCarBodies[];  // race cars
 
 extern "C" {
-void DrawPickups(void);
 }
 
 inline int BetaMaster::IsDone(void) const {

@@ -4,6 +4,7 @@
 // coins. Pickups are kept in groups (one per table, with a bounding circle) and drawn spinning; a car
 // collects a pickup when it falls in the car's footprint. Names are guesses apart from the strings.
 // Talks to: betarace (scoring), arenabnd, ground, model, mrender.
+#include "game/pickup.h"
 #include "game/arenabnd.h"
 #include "game/phystask.h"
 #include "game/physics.h"
@@ -94,9 +95,6 @@ struct PickupTrack {
     ValVec3 pos;  // offset 0x4
 };
 
-struct PickupCounts {
-    s32 n[6];  // offset 0x0: per-type counts, [5] = all groups done
-};
 
 extern "C" PickupType* get_pickup_type_info(int type);
 
@@ -430,7 +428,6 @@ void UpdatePickupSpinFrames(void) {
     }
 }
 
-void ResetPickups(void);
 
 void InitPickups(void) {
     ValueNode* vals = GetEvent(GetPhysicsRaceOpts()->event)->node;
