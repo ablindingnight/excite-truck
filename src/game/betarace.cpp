@@ -1575,7 +1575,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
         int busy;
         int i;
         if (!wasFull) {
-            if (race_car->car_type == kCarPlayer) {
+            if (race_car->def.type == kCarPlayer) {
                 TryShowPopup(2, 1);
             }
             fullFlash = 2.0f;
@@ -1647,7 +1647,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
         fullTime = 0.0f;
     }
     if (star) {
-        if (race_car->car_type == kCarPlayer) {
+        if (race_car->def.type == kCarPlayer) {
             TryShowPopup(3, 1);
         }
         StartActionSequenceWithRumble(star, 1, 1, &lastPos);
@@ -1656,7 +1656,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
         boosts++;
         maxBoosts = boosts > maxBoosts ? boosts : maxBoosts;
     }
-    if (GetDeityCarByIndex(id)->State()->mode == 0 && race_car->car_type == kCarPlayer && race_car->speed > Mph(100.0f)) {
+    if (GetDeityCarByIndex(id)->State()->mode == 0 && race_car->def.type == kCarPlayer && race_car->speed > Mph(100.0f)) {
         TryShowPopup(4, 1);
     }
     f58 = 0.0f;
@@ -2095,7 +2095,7 @@ void AwardBetaCar(int id, int kind, f32 v) {
                 break;
             case 1:
                 beta_car->flash[1] = 1.5f;
-                if (GetRaceCarRec(id)->car_type == kCarPlayer) {
+                if (GetRaceCarRec(id)->def.type == kCarPlayer) {
                     TryShowPopup(1, 1);
                 }
                 break;
@@ -2785,7 +2785,7 @@ inline void BetaMaster::Update(void) {
                 if (!beta_car->result.dnf) {
                     beta_car->Retire();
                 }
-            } else if (GetRaceCarRec(i)->car_type == kCarPlayer) {
+            } else if (GetRaceCarRec(i)->def.type == kCarPlayer) {
                 s32 n;
                 found = 1;
                 if (FindGradeForScore((s32)beta_car->score) == 0 && coins.enabled) {
@@ -2800,7 +2800,7 @@ inline void BetaMaster::Update(void) {
                     AwardBetaCar(i, 5, n);
                 }
             }
-        } else if (GetRaceCarRec(i)->car_type == kCarPlayer) {
+        } else if (GetRaceCarRec(i)->def.type == kCarPlayer) {
             int j;
             for (j = 0; j < GetPhysPlayerCount(); j++) {
                 if (i == GetPlayerCarIndex(j)) {
@@ -2890,7 +2890,7 @@ inline void BetaMaster::OnCarContact(RaceCarRec* race_car, RaceCarRec* other_rac
     f32 mag = PSVECMag(hit);
     int fa = 1;
     int fb = 1;
-    if (race_car->car_type == kCarPlayer && other_race_car->car_type == kCarPlayer) {
+    if (race_car->def.type == kCarPlayer && other_race_car->def.type == kCarPlayer) {
         f32 other_speed = other_race_car->speed;
         f32 car_speed = race_car->speed;
         fa = car_speed > other_speed;
@@ -3380,7 +3380,7 @@ inline int BetaMaster::IsDone(void) const {
     int r;
     int any = 0;
     for (int i = 0; i < GetRacerCount(); i++) {
-        if ((*race_car_slot)->car_type == kCarPlayer && IsCarActive(i)) {
+        if ((*race_car_slot)->def.type == kCarPlayer && IsCarActive(i)) {
             any = 1;
         }
         race_car_slot++;
@@ -3761,7 +3761,7 @@ inline int Token::TakeInv(Body* collider, int car) {
 inline void BetaMaster::Hit(Body* body, int car) {
     int i;
     RaceCarRec* race_car = GetRaceCarRec(car);
-    if (race_car && (f32)__fabs(race_car->damage) <= __float_epsilon[0] && IsCarActive(car) && !IsTutorialDone() && race_car->car_type == kCarPlayer) {
+    if (race_car && (f32)__fabs(race_car->damage) <= __float_epsilon[0] && IsCarActive(car) && !IsTutorialDone() && race_car->def.type == kCarPlayer) {
         for (i = 0; i < bumps.count; i++) {
             f32 pts = bumps.data[i]->TakePoints(body);
             if (pts > 0.5f) {

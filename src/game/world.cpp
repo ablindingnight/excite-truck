@@ -888,10 +888,10 @@ void CreateMutableWob(void) {
 }
 
 CarTypeMap gCarTypeMaps[] = {
-    {'PCAR', 0x50, sizeof(Racer)},
-    {'ACAR', 0x51, sizeof(Racer)},
-    {'NCAR', 0x52, sizeof(Racer)},
-    {'TRLR', 0x54, sizeof(Racer)},
+    {'PCAR', 0x50, sizeof(CarDesc)},
+    {'ACAR', 0x51, sizeof(CarDesc)},
+    {'NCAR', 0x52, sizeof(CarDesc)},
+    {'TRLR', 0x54, sizeof(CarDesc)},
     {0, 0, 0},
 };
 
@@ -913,8 +913,8 @@ void CreateRaceCars(const RaceSetup* setup) {
     const RaceCars* cars;
     const CarDef* d;
     int i;
-    Racer racer;
-    Racer* rp = &racer;
+    CarDesc racer;
+    CarDesc* rp = &racer;
     WaitForResourceSet("hobbyset.res");
     WaitForResourceSet("part.res");
     cars = &setup->cars;

@@ -120,7 +120,7 @@ void LoadJumpCameraData(void) {
 void HandleJumpCameraActivation(int player) {
     f32 now = gPhysicsTime;
     CarBody* c = GetRaceCarRec(player);
-    if (GetPhysViewCount() == 1 && c->car_type == kCarPlayer) {
+    if (GetPhysViewCount() == 1 && c->def.type == kCarPlayer) {
         JumpState* s = &gJumpCamStates[player];
         if (s->active) {
             if ((c->airborne >= 2 && now - s->time > 1.0f) || now - gJumpCamStates[player].time > 3.0f) {

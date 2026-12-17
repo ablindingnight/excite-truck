@@ -365,7 +365,7 @@ void CrashMode::Update(void) {
         if (crash_state->time < 0.0f && !crash_state->boosted) {
             if (race_car->throttle_pressed && since < window && GetPhysPlayerCount() == 1) {
                 crash_state->pump += 0.1f;
-                if (pumpSnd[pumpIdx] && race_car->car_type == kCarPlayer && !IsReplayScreenActive()) {
+                if (pumpSnd[pumpIdx] && race_car->def.type == kCarPlayer && !IsReplayScreenActive()) {
                     pumpSnd[pumpIdx]->Play();
                     pumpIdx = (pumpIdx + 1) % 3;
                 }
@@ -374,12 +374,12 @@ void CrashMode::Update(void) {
                 crash_state->pump = 1.0f;
                 crash_state->boosted = 1;
                 crash_state->time = now;
-                if (boostSnd && race_car->car_type == kCarPlayer && !IsReplayScreenActive()) {
+                if (boostSnd && race_car->def.type == kCarPlayer && !IsReplayScreenActive()) {
                     boostSnd->Play();
                 }
             } else if (since >= window) {
                 crash_state->time = now;
-                if (failSnd && race_car->car_type == kCarPlayer && !IsReplayScreenActive()) {
+                if (failSnd && race_car->def.type == kCarPlayer && !IsReplayScreenActive()) {
                     failSnd->Play();
                 }
             } else {

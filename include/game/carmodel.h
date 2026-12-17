@@ -10,7 +10,7 @@ struct CarTint;
 #include "game/common.h"
 #include "game/animobj.h"
 
-struct Racer;
+struct CarDesc;
 struct CarDef;
 struct Joint;
 struct WheelMod;
@@ -63,7 +63,7 @@ struct BoneSurf {
 
 class CarModel : public AnimObj {
 public:
-    CarModel(Racer* r, const CarDef* d);
+    CarModel(CarDesc* r, const CarDef* d);
     virtual ~CarModel(void);
     virtual void Draw(void);
     virtual void PostDraw(void);
@@ -129,7 +129,7 @@ extern CarModel* gCarModels[kRaceCarSlots];  // the race's cars
 
 class PlayerCarModel : public CarModel {
 public:
-    PlayerCarModel(Racer* r, CarDef* d);
+    PlayerCarModel(CarDesc* r, CarDef* d);
     virtual ~PlayerCarModel(void);
     virtual void Set(const AnimSlot* s);
     virtual int vf28(void);

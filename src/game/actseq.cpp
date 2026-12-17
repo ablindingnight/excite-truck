@@ -342,7 +342,7 @@ void ActionSequence::Update(void) {
     } else {
         int lap = -1;
         for (int i = 0; i < GetRacerCount(); i++) {
-            if (GetRaceCarRec(i)->car_type == kCarPlayer) {
+            if (GetRaceCarRec(i)->def.type == kCarPlayer) {
                 int car_lap = GetDeityCarByIndex(i)->State()->lap;
                 if (car_lap > lap) {
                     lap = car_lap;

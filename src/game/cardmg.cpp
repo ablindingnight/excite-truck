@@ -167,7 +167,7 @@ void InitializeCarDamage(CarBody* car, CarDesc* desc) {
     } else {
         car->damage_factor = (f32)__fabs(car->look.damage_tweak);
     }
-    if (car->car_type == kCarPlayer) {
+    if (car->def.type == kCarPlayer) {
         ValueNode* node = GetEvent(GetPhysicsRaceOpts()->event)->node;
         car->damage_factor = car->damage_factor * node->GetFloat("player_damage_tweak", 1.0f);
     }
@@ -656,7 +656,7 @@ void ApplyCarImpactDamage(u8* p, const ValVec3* imp, const ValVec3* at, int flip
         f32 boost = gImpactDamageMultiplier;
         if (other >= 0) {
             hm *= 0.3f;
-            if (car->car_type != kCarPlayer && !car->IsTurboOn()) {
+            if (car->def.type != kCarPlayer && !car->IsTurboOn()) {
                 if (GetRaceCarRec(other)->IsTurboOn() || hm > 15000.0f) {
                     if (GetRaceCarRec(other)->GetSpeed() > car->GetSpeed()) {
                         StartCarSpinout(car);
@@ -674,7 +674,7 @@ void ApplyCarImpactDamage(u8* p, const ValVec3* imp, const ValVec3* at, int flip
                 return;
             }
         }
-        if (GetPhysicsRaceOpts()->type == kEventCrush && car->car_type == kCarPlayer && other >= 0) {
+        if (GetPhysicsRaceOpts()->type == kEventCrush && car->def.type == kCarPlayer && other >= 0) {
             return;
         }
         CrashCar(car);

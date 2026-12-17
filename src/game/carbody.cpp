@@ -412,9 +412,9 @@ void CarBody::Init(BodyDesc* d) {
     char path[0x50];
     CarSetup setup;
     f2680 = 0;
-    model = cd->model;
-    f5A4 = cd->fE8;
-    model_flags = cd->ident.model_flags;
+    model = cd->lodModel;
+    f5A4 = cd->color;
+    model_flags = cd->def.vehicle_groups;
     if (model_flags == 0) {
         model_flags = 0x0FF807FF;
     }
@@ -422,16 +422,15 @@ void CarBody::Init(BodyDesc* d) {
         model_flags |= 0x80000000;
     }
     index = cd->index;
-    car_type = cd->car_type;
-    ident = cd->ident;
-    layout = GetCarLayout(ident.model);
-    s32 id = ident.vehicle;
-    block = cd->block;
+    def = cd->def;
+    layout = GetCarLayout(def.vehicleName);
+    s32 id = def.vehicle;
+    block = cd->start;
     state_block = FindVehicleBlockById(id);
     if (!AreRivalsEnabled()) {
         state_block = 0;
     }
-    SafeSprintf(path, 0x50, "%s.car/physics.val", ident.model);
+    SafeSprintf(path, 0x50, "%s.car/physics.val", def.vehicleName);
     ValueTable* table = LoadValueTable(path);
     ValueNode* chassis = table->FindChild("Chassis");
     chase_camera_dist = chassis->GetFloat("chase_camera_dist", 0.0f);
@@ -454,17 +453,17 @@ void CarBody::Init(BodyDesc* d) {
     head_pitch = 0.0174f * chassis->GetFloat("head_pitch");
     const char* treeClasses = "light\0medium\0heavy\0\0";
     treehit_class = GetEnumOr(chassis, "treehit_class", treeClasses, 1);
-    GetPlayerLook(&look, ident.vehicle);
+    GetPlayerLook(&look, def.vehicle);
     ApplyDamageFactor(cd->index, &look);
-    unlimited_turbo = (FindVehicle(ident.vehicle)->flags >> 2) & 1;
+    unlimited_turbo = (FindVehicle(def.vehicle)->flags >> 2) & 1;
     LoadCarChassisParams(&setup, table);
-    ApplyTweakMultipliers(&setup, FindOrAddTweakMultiplier(ident.model));
+    ApplyTweakMultipliers(&setup, FindOrAddTweakMultiplier(def.vehicleName));
     setup.mass = setup.mass * look.mass_factor;
     setup.grip = setup.grip * (0.5f * (look.f30 + look.f34));
     setup.slip = setup.slip * look.tire_slip_factor;
     for (s32 i = 0; i < 4; i++) {
         ValueNode* axle = table->FindChild((i == 0 || i == 1) ? "Front" : "Rear");
-        wheels[i].radius = cd->wheel[i];
+        wheels[i].radius = cd->wheelSize[i];
         wheels[i].compression_limit_y = In(axle->GetFloat("max_compression", 8.0f)) - wheels[i].radius;
         setup.wheels[i].radius = wheels[i].radius;
     }
@@ -576,7 +575,7 @@ void BuildCarBodyCollision(CarBody* car, CarDesc* desc) {
     maxY += model_offset.y;
     minZ += model_offset.z;
     maxZ += model_offset.z;
-    if (car->car_type == kCarTrailer && !(GetPhysicsRaceOpts()->type & 0x1000)) {
+    if (car->def.type == kCarTrailer && !(GetPhysicsRaceOpts()->type & 0x1000)) {
         maxZ -= In(30.0f);
     }
     car->front_extent_z = maxZ;
@@ -818,7 +817,7 @@ void ResetCarBody(CarBody* car) {
     }
     IdealFollower* f = GetDeityCar(car->index)->Ideal();
     f->il.mode = 0;
-    InitCarStart(&car->block, car->index, car->car_type);
+    InitCarStart(&car->block, car->index, car->def.type);
     car->SetState(&car->block);
     f->ClearFlag();
     RestoreDamageState(car, !IsReplayPlaying() ? &car->state : &car->saved);
@@ -841,7 +840,7 @@ void CarBody::PostRace(void) {
     if (state_block) {
         SaveDamageState(this, &state);
         StoreCarState(state_block, &state);
-        if (GetPostRaceMode() == 2 && type != 'PCAR' && !(ident.player_slot_flags & 4)) {
+        if (GetPostRaceMode() == 2 && type != 'PCAR' && !(def.flags & 4)) {
             FadePostRaceCarState(state_block);
             CopyCarStateBlock(state_block, &state);
         }
@@ -1355,7 +1354,7 @@ void PreStepCarBody(CarBody* car) {
             AppendPhysMsg(16, &id, 4);
         }
     }
-    if (car->airborne > 0 && car->airTime > 0.75f && gHeatMode && car->car_type == kCarPlayer) {
+    if (car->airborne > 0 && car->airTime > 0.75f && gHeatMode && car->def.type == kCarPlayer) {
         TryShowPopup(5, 1);
     }
     if (car->airborne == 0) {
@@ -2560,8 +2559,8 @@ void AddCarTuningEntries(CarBody* car, TweakVisitor* tune_sink) {
 }
 
 void LoadCarBodyMesh(CarBody* car, const CarDesc* cfg) {
-    if (cfg->part[0]) {
-        CarMesh* m = LoadCarMesh(cfg->part);
+    if (cfg->xrayMesh[0]) {
+        CarMesh* m = LoadCarMesh(cfg->xrayMesh);
         car->mesh = m;
         if (m->nVerts > 0) {
             car->body_particle_system = CreatePSysObjFromDesc(m);

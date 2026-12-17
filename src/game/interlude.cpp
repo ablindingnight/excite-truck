@@ -995,7 +995,7 @@ void debug_event(void) {
             int k = 0;
             int i;
             for (i = 0; i < gInterludeCarCount; i++) {
-                if (!IsInterludeCarInMask(tp->mask, i) || !CarTypeIsReal(GetRaceCarRec(i)->car_type, 0)) {
+                if (!IsInterludeCarInMask(tp->mask, i) || !CarTypeIsReal(GetRaceCarRec(i)->def.type, 0)) {
                     continue;
                 }
                 CarBody* car = GetRaceCarRec(i);
@@ -1020,7 +1020,7 @@ void debug_event(void) {
                     ValPoint off = tp->pt;
                     if (GetPhysicsRaceOpts()->type & kEventRaceFlag) {
                         Respawn pose = car->block;
-                        InitCarStart(&pose, i, car->car_type);
+                        InitCarStart(&pose, i, car->def.type);
                         place = pose;
                     } else if (GetPhysicsRaceOpts()->type & kEventRaceFlag) {
                         f32 spacing = 0.61f + (GetLeague(-1)->carLen + GetAiCarHalfLength());
@@ -1052,7 +1052,7 @@ void debug_event(void) {
                 place.vel.y = place.place.rot.z.y * spd;
                 place.vel.z = place.place.rot.z.z * spd;
                 ((CarBody*)car)->SetState(&place);
-                if (CarTypeIsReal(car->car_type, 0) && (GetPhysicsRaceOpts()->type & 0x1400)) {
+                if (CarTypeIsReal(car->def.type, 0) && (GetPhysicsRaceOpts()->type & 0x1400)) {
                     ResetTrailer(i);
                 }
                 k++;

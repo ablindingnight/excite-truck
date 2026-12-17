@@ -19,9 +19,8 @@ enum CbJointState {
 
 #include "game/psys.h"
 #include "game/cardrawwheel.h"
-#include "game/respawn.h"
 #include "game/playerlook.h"
-#include "game/rigid.h"
+#include "game/racer.h"
 #include "game/carstate.h"
 #include "game/carsetup.h"
 
@@ -146,30 +145,6 @@ struct CarDrawState {
 };
 typedef char CarDrawStateSize[sizeof(CarDrawState) == 0xFA8 ? 1 : -1];
 
-// The car's identity (name, model, vehicle): copied from its description (0x6C) into the body (0x1F4).
-struct CbIdent {
-    char name[0x40];   // 0x00
-    char model[0x20];  // 0x40 (0x234 in the body)
-    s32 w60;           // 0x60
-    s32 w64;           // 0x64
-    s32 vehicle;       // 0x68 (0x25C)
-    u8 player_slot_flags;            // 0x6C
-    s32 model_flags;           // 0x70
-};
-
-// A car's description (the BodyDesc CarBody::Init gets): the rigid-body mass and inertia, then the car's blocks.
-// Names unproven.
-struct CarDesc : RigidDesc {
-    Respawn block;      // offset 0x18 (copied to the body's 0x274)
-    s32 car_type;            // offset 0x68
-    CbIdent ident;      // offset 0x6C (copied to the body's 0x1F4)
-    s32 index;          // offset 0xE0
-    s32 model;          // offset 0xE4
-    s32 fE8;            // offset 0xE8
-    char part[0x20];    // offset 0xEC: the damage-part set name (empty: none)
-    f32 wheel[4];       // offset 0x10C
-};
-
 class CarBody : public RigidBody {
 public:
     CarBody(void);
@@ -198,8 +173,7 @@ public:
     void ListDamageParts(CarDrawState* draw_state);
 
     s32 index;                   // offset 0x1EC
-    s32 car_type;                    // offset 0x1F0
-    CbIdent ident;               // offset 0x1F4
+    CarDef def;                  // offset 0x1F0: who drives what (copied from the CarDesc)
     SphereGroup* body_shape;             // offset 0x268
     CarLayout* layout;           // offset 0x26C (carlayout.cpp; cardmg walks its deformable points)
     DeityBlob* src;              // offset 0x270

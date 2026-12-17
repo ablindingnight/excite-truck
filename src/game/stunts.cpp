@@ -529,7 +529,7 @@ inline void TimedTracker::StopTimed(const RaceCarRec* race_car, int achievement)
         int last = ranks.count - 1;
         n = ranks.data[last].scored;
     }
-    if (n > 0 && GetPhysPlayerCount() == 1 && race_car->car_type == kCarPlayer && !IsReplayPlaying()) {
+    if (n > 0 && GetPhysPlayerCount() == 1 && race_car->def.type == kCarPlayer && !IsReplayPlaying()) {
         AchievementsAdd(achievement, n);
     }
 }
@@ -859,7 +859,7 @@ inline void CloseCallTracker::Stop(const RaceCarRec* race_car) {
     CountTracker::Stop(race_car);
     int last = ranks.count - 1;
     s32 n = ranks.data[last].scored;
-    if (n > 0 && GetPhysPlayerCount() == 1 && race_car->car_type == kCarPlayer && !IsReplayPlaying()) {
+    if (n > 0 && GetPhysPlayerCount() == 1 && race_car->def.type == kCarPlayer && !IsReplayPlaying()) {
         AchievementsAdd(4, n);
     }
 }
@@ -1067,7 +1067,7 @@ public:
             int last = ranks.count - 1;
             n = ranks.data[last].scored;
         }
-        if (n > 0 && GetPhysPlayerCount() == 1 && race_car->car_type == kCarPlayer && !IsReplayPlaying()) {
+        if (n > 0 && GetPhysPlayerCount() == 1 && race_car->def.type == kCarPlayer && !IsReplayPlaying()) {
             AchievementsAdd(7, n);
         }
     }
@@ -1498,7 +1498,7 @@ inline void RingTracker::Stop(const RaceCarRec* race_car) {
     CountTracker::Stop(race_car);
     int last = ranks.count - 1;
     s32 n = ranks.data[last].scored;
-    if (n > 0 && GetPhysPlayerCount() == 1 && race_car->car_type == kCarPlayer && !IsReplayPlaying()) {
+    if (n > 0 && GetPhysPlayerCount() == 1 && race_car->def.type == kCarPlayer && !IsReplayPlaying()) {
         AchievementsAdd(6, n);
     }
 }

@@ -524,7 +524,7 @@ void AIDriver::Reset(void) {
     times.overheat = PickAiOverheatTime();
     obstacle_offset = 0.0f;
     u8 on = 0;
-    if ((GetPhysicsFlags() & 0x800) && body->car_type != kCarPlayer) {
+    if ((GetPhysicsFlags() & 0x800) && body->def.type != kCarPlayer) {
         on = 1;
     }
     asleep = on;
@@ -588,7 +588,7 @@ void AIDriver::Reset(void) {
         tail.count = 0;
         *f = 0;
     }
-    if (body->car_type == kCarPlayer) {
+    if (body->def.type == kCarPlayer) {
         AttachCarToLines(index);
         int take = 0;
         if (!IsCarRacing(index)) {
@@ -739,7 +739,7 @@ void StartAiPit(AIDriver* driver) {
 }
 
 void TryPitAiCar(AIDriver* driver, const char* why) {
-    if (driver->body->car_type == kCarPlayer) {
+    if (driver->body->def.type == kCarPlayer) {
         if (driver->now.state->mode == 3) {
             StartAiPit(driver);
         }
@@ -2462,7 +2462,7 @@ void UpdateAiCarControls(AIDriver* d) {
         SetCarHandbrake(d->body, grip);
     }
     int pit = 0;
-    if (d->body->car_type == kCarPlayer) {
+    if (d->body->def.type == kCarPlayer) {
         f32 own = d->now.time;
         f32 other = d->Body()->placement_time;
         if (own - other < 3.0f) {
@@ -2479,7 +2479,7 @@ void UpdateAiCarControls(AIDriver* d) {
         f32 wait = 4.0f;
         int on = ((s32)GetPhysicsRaceOpts()->type >> 19) & 1;
         int late = 0;
-        if (d->now.time > d->times.overheat && d->body->car_type != kCarPlayer) {
+        if (d->now.time > d->times.overheat && d->body->def.type != kCarPlayer) {
             late = 1;
         }
         if (on && d->now.time - d->times.turbo > wait) {

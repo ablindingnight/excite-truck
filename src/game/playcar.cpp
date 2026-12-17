@@ -416,12 +416,12 @@ Recorder::~Recorder(void) {}
 extern "C" {
 
 void HybridDriver::Init(CarBody* car, CarDesc* desc) {
-    pad = car->ident.player_slot_flags & 3;
+    pad = car->def.flags & 3;
     Recorder* recorder = new ("repl_di") Recorder(pad);
     rec = recorder;
     player->input = recorder;
-    f25 = desc->block.mode == 0;
-    f26 = desc->block.mode != 0;
+    f25 = desc->start.mode == 0;
+    f26 = desc->start.mode != 0;
     body = car;
     index = car->index;
     deity = GetDeityCarByIndex(index);
@@ -923,7 +923,7 @@ static inline void ResetPart(TireState* x) {
 }
 
 void InitPlayerTires(HybridDriver* driver) {
-    strcpy(gPlayerTires[driver->pad].name, driver->body->ident.model);
+    strcpy(gPlayerTires[driver->pad].name, driver->body->def.vehicleName);
     for (int i = 0; i < 4; i++) {
         ResetPart(&gPlayerTires[driver->pad].parts[i]);
     }

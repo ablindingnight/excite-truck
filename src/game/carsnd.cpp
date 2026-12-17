@@ -167,7 +167,7 @@ inline CarSound::CarSound(CarBody *vehicle) {
     this->boostLevel = 0.0f;
     this->started = 0;
     this->startPending = 0;
-    this->is_magical_car = (FindVehicle(vehicle->ident.vehicle)->flags >> 2) & 1;
+    this->is_magical_car = (FindVehicle(vehicle->def.vehicle)->flags >> 2) & 1;
 }
 
 extern "C" void *CreateCarSound(CarBody *vehicle) {

@@ -251,7 +251,7 @@ f32 GetAiPitSpeed(void) { return gAiPitSpeed; }
 
 s32 GetCarNumber(int i) {
     if (i >= 0 && i < kRaceCarSlots) {
-        return GetRaceCarRec(i)->ident.w64;
+        return GetRaceCarRec(i)->def.driver;
     }
     return -1;
 }

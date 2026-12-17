@@ -206,13 +206,13 @@ void CalculateSliderPosition(NeedleSlider* s, f32* y, f32* z) {
 
 extern "C" {
 void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const char* dir);
-void CreateCarWheels(CarModel* m, Racer* r);
-void LoadXrayModelData(CarModel* m, Racer* r, const char* name, const char* dir);
+void CreateCarWheels(CarModel* m, CarDesc* r);
+void LoadXrayModelData(CarModel* m, CarDesc* r, const char* name, const char* dir);
 void UnloadXrayModel(CarModel* m);
 void DrawCarModels(CarModel* m, u32 pass);
 }
 
-CarModel::CarModel(Racer* r, const CarDef* d) {
+CarModel::CarModel(CarDesc* r, const CarDef* d) {
     car = 0;
     index = r->index;
     if (index == 0) {
@@ -847,7 +847,7 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
     FreeValueTable(bone_table);
 }
 
-void CreateCarWheels(CarModel* m, Racer* r) {
+void CreateCarWheels(CarModel* m, CarDesc* r) {
     for (int i = 0; i < 4; i++) {
         int front = i == 0 || i == 1;
         const char* cls;
@@ -861,7 +861,7 @@ void CreateCarWheels(CarModel* m, Racer* r) {
     }
 }
 
-void LoadXrayModelData(CarModel* m, Racer* r, const char* name, const char* dir) {
+void LoadXrayModelData(CarModel* m, CarDesc* r, const char* name, const char* dir) {
     char values_path[256];
     SafeSprintf(values_path, 256, "%s.car/efxmesh.val", name);
     ValueTable* table = TryLoadValueTable(values_path);
@@ -932,7 +932,7 @@ struct PlayerCarDrawState : CarDrawState {
     s32 carIndex;  // offset 0xFA8
 };
 
-PlayerCarModel::PlayerCarModel(Racer* r, CarDef* d) : CarModel(r, d) {}
+PlayerCarModel::PlayerCarModel(CarDesc* r, CarDef* d) : CarModel(r, d) {}
 
 PlayerCarModel::~PlayerCarModel(void) {}
 
