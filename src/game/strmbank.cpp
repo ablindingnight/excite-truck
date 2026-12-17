@@ -12,7 +12,7 @@
 class StrmBank {
 public:
     virtual ~StrmBank(void) {}
-    virtual int LoadBank(s32 a) = 0;
+    virtual int LoadBank(const char* name) = 0;
     virtual void UnloadBank(s32 a) = 0;
     virtual void vf14(s32 a, s32 b, s32 c) = 0;
     virtual void vf18(void) = 0;
@@ -27,7 +27,7 @@ public:
 
 class NullStrmBank : public StrmBank {
 public:
-    virtual int LoadBank(s32 a) { return 1; }
+    virtual int LoadBank(const char* name) { return 1; }
     virtual void UnloadBank(s32 a) {}
     virtual void vf14(s32 a, s32 b, s32 c) {}
     virtual void vf18(void) {}
@@ -55,7 +55,7 @@ void FreeStreamBankManager(void) {
     }
 }
 
-int LoadStreamBank(s32 bank) { return gStreamBank->LoadBank(bank); }
+int LoadStreamBank(const char* name) { return gStreamBank->LoadBank(name); }
 
 void UnloadAudioBank(s32 bank) {
     DebugPrint("+StrmUnloadBank");
