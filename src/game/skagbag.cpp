@@ -17,7 +17,7 @@
 #include "game/safedelete.h"
 
 extern "C" {
-ObjList* GetPlacedObjectList(SetPlacer* ctx, u16 id, int slot);
+ObjList* GetPlacedObjectList(SetPlacer* set, u16 id, int layer);
 }
 
 

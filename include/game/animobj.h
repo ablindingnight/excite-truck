@@ -33,7 +33,7 @@ public:
     virtual f32 Depth(void);
     virtual void DrawShadow(void);
     virtual void Set(const AnimSlot* s);
-    void Bind(const char* name);
+    void Bind(const char* msg);
     void Update(u8* data);
     s16 Flags(void);
 

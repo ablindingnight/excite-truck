@@ -49,7 +49,7 @@ struct TexMtx {
 extern "C" {
 
 void SkyDraw(void);
-void RenderFarTreeBatch(f32 dist);
+void RenderFarTreeBatch(f32 range);
 WVert* GroundAllocDrawData(int size);
 void BeginWaterMaterial(s32 target, s32 dtex, f32 a, f32 b, s32 mask, u32 color);
 }

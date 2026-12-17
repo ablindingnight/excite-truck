@@ -17,7 +17,7 @@ void PrepareTrackRenderResources(void);
 void ClearGrafLists(void);
 void UpdateModelHandlers(void);
 void PrepareTrackGrafView(void);
-void DrawTrackGrafView(int a);
+void DrawTrackGrafView(int );
 void DrawSkyAndLightning(void);
 }
 

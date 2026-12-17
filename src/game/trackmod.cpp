@@ -344,7 +344,7 @@ public:
 void Mat3RotY(Mat3* m, f32 a);
 void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b);
 extern "C" {
-void SetSunColor(u32 color);
+void SetSunColor(u32 rgb);
 void SetSunFlareDirection(const ValVec3* dir);
 void SetShadowColor(u32 color);
 void SetSunFlareIntensity(f32 intensity);

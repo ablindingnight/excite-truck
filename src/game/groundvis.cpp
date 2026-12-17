@@ -71,7 +71,7 @@ u16 AddGMatVertex(GMat* g, const ValVec3* v);  /* PORT: the definition's width (
 #endif
 void InitGroundObjects(void);
 void FreeObjectPlacerSets(void);
-void DrawSetPlacer(SetPlacer* o);
+void DrawSetPlacer(SetPlacer* placer);
 void LoadLayerWeightMaps(void);
 void ReleaseLayerWeightTextures(void);
 u32 GetLayerWeight(short x, short z, int layer);  // layer weight (lweight.cpp; defined there returning u8)
@@ -160,7 +160,7 @@ static inline int MaskLevel(int n) {
     return 0;
 }
 
-void ResetSetPlacer(SetPlacer* o);
+void ResetSetPlacer(SetPlacer* set);
 
 
 

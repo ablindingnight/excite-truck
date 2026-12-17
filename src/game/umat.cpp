@@ -19,7 +19,7 @@
 #include "game/gmat.h"
 
 extern "C" {
-void AddSetPlacer(ValueNode* n);
+void AddSetPlacer(ValueNode* node);
 SetPlacer* FindSetPlacerByName(const char* name);
 }
 

@@ -2668,7 +2668,7 @@ inline Pickup::Pickup(ValueNode* node) {
 
 extern "C" {
 void fn_8016783C(void);
-void DisablePickupGroups(int a);
+void DisablePickupGroups(int id);
 void ResetPickups(void);
 }
 
@@ -2689,7 +2689,7 @@ extern "C" {
 }  // extern "C"
 extern "C" {
 void UpdatePickups(void);
-void EnablePickupGroups(int a);
+void EnablePickupGroups(int id);
 void fn_80167840(RaceCarRec* rc);
 }
 

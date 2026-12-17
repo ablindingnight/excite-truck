@@ -137,8 +137,8 @@ void FixupGrafPointer(T*& p, u32 base) {
 
 extern "C" {
 
-void fixup_display_list(GNode* n, u32 base);
-void init_display_list(GNode* n);
+void fixup_display_list(GNode* root, u32 base);
+void init_display_list(GNode* root);
 void CreateGrafModelHandler(TrackMod** slot, TrackMod* (*create)(void));
 void DestroyGModelHandler(TrackMod** slot);
 
