@@ -104,9 +104,7 @@ struct CarDrawState {
     CarDrawWheel wheels[4];   // offset 0x7C
     f32 blink;                // offset 0x22C
     u8 pad230[0x238 - 0x230];
-    f32 sway_angle_x;                 // offset 0x238
-    f32 sway_angle_y;                 // offset 0x23C
-    f32 sway_angle_z;                 // offset 0x240
+    ValVec3 sway_angle;               // offset 0x238
     u8 pad244[0x28C - 0x244];
     f32 damage[3];            // offset 0x28C (racing: the dashboard damage colours)
     s32 damage_state;                 // offset 0x298
@@ -290,15 +288,9 @@ public:
     s32 landing_settle_frame;                   // offset 0x2648
     f32 stallTime;                   // offset 0x264C
     f32 spinout_time_left;                   // offset 0x2650
-    f32 sway_velocity_x;                   // offset 0x2654
-    f32 sway_velocity_y;                   // offset 0x2658
-    f32 sway_velocity_z;                   // offset 0x265C
-    f32 sway_angle_x;                   // offset 0x2660
-    f32 sway_angle_y;                   // offset 0x2664
-    f32 sway_angle_z;                   // offset 0x2668
-    f32 sway_accel_x;                   // offset 0x266C
-    f32 sway_accel_y;                   // offset 0x2670
-    f32 sway_accel_z;                   // offset 0x2674
+    ValVec3 sway_velocity;                   // offset 0x2654
+    ValVec3 sway_angle;                   // offset 0x2660
+    ValVec3 sway_accel;                   // offset 0x266C
     s32 ilpos;                   // offset 0x2678
     s32 steerYawDamping;         // offset 0x267C
     u8 f2680;                    // offset 0x2680

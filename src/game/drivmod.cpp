@@ -447,13 +447,13 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     cnt = 32;
     d->body = m;
     OffsetOrigin(&d->body, &d->butt);
-    f32 roll = -car->sway_angle_x;
+    f32 roll = -car->sway_angle.x;
     f32 lim = DegToRad(10.0f);
     if (lim < roll) {
         roll = lim;
     }
     roll = MaxF(roll, -lim);
-    SetRotVec(rot, RVec3(car->sway_angle_z + d->yaw, 0.0f, roll));
+    SetRotVec(rot, RVec3(car->sway_angle.z + d->yaw, 0.0f, roll));
     Mat3Mul(&d->rest.rot, &rot, &d->body.rot);
     d->rest.pos = d->body.pos;
     ComputeJointWorldMatrix(&d->wheelMtx, d->wheel, &m);
@@ -482,11 +482,11 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
         f32 zv = bone_pose->pos.z;
         bone_pose->pos.z = zv + d->butt.z;
     }
-    f32 z = 2.5f * -car->sway_angle_x;
+    f32 z = 2.5f * -car->sway_angle.x;
     z += car->steer_amount * DegToRad(-10.0f);
     f32 y = car->steer_amount * DegToRad(15.0f);
-    f32 lean = Clamp(8.0f * car->sway_angle_y, -DegToRad(15.0f), DegToRad(15.0f));
-    TurnEuler(&pose[3].rot, RVec3(1.5f * car->sway_angle_z - lean, y, z));
+    f32 lean = Clamp(8.0f * car->sway_angle.y, -DegToRad(15.0f), DegToRad(15.0f));
+    TurnEuler(&pose[3].rot, RVec3(1.5f * car->sway_angle.z - lean, y, z));
     links = gRiderLinks;
     ComputeRiderBonePoses(pose, pts, links.l, 6, bones, &m);
     TAddS(&pose[9].pos, &pose[9].pos, &pose[8].rot.x, In(3.0f));
