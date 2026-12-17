@@ -70,8 +70,6 @@ struct StatePacket;
 #include "game/physdriver.h"
 #include "game/obstshape.h"
 
-
-
 extern "C" {
 int IsPlaybackFinished(void);
 void SampleFenceRopes(void);
@@ -142,12 +140,10 @@ void UpdateCameraTracking(CamView* view, int idx);
 void* CopySizedBuffer(void* dst, const void* src);
 }
 
-
 extern s32 gPhysicsPauseRequest;
 extern s32 gPhysMessageSize;
 extern u8 gPhysicsPaused;
 extern s32 gExternalImpulseCount;
-
 
 struct RPacket;
 struct MsgBuf {
@@ -258,8 +254,6 @@ CollVolume* gActivePhobs[0x200];
 
 extern "C" {
 
-
-
 void CollectActivePhobs(void) {
     int i;
     gActivePhobCount = 0;
@@ -270,10 +264,6 @@ void CollectActivePhobs(void) {
         }
     }
 }
-
-int CollVolume::IsRigidBody(void) { return 0; }
-
-int CollVolume::IsActive(void) { return 1; }
 
 void ResetWorldMorphs(void) {
     int i;
@@ -363,7 +353,6 @@ void UpdatePhobs(void) {
         gActivePhobs[i]->PostUpdate();
     }
 }
-
 
 void ApplyPendingCarSetups(void) {
     if (gCarSetupsPending) {
@@ -462,8 +451,6 @@ void UpdatePhysicsTick(void) {
         gPhysicsPaused = saved;
     }
 }
-
-RigidBody* CollVolume::GetRigidBody(void) { return 0; }
 
 int IsSingleViewCameraMode(s32 x) {
     switch (x) {
@@ -725,7 +712,6 @@ s64 GetPhysClockDeviation(PhysClock* clock) {
 
 s32 GetPhysicsTickDeviation(PhysClock* clock) { return GetPhysClockDeviation(clock) / 16683; }
 
-
 s32 HandlePhobPrintEvent(u8* data, s32) {
     const u16* message = (const u16*)data;
     PhobPrint((const char*)(message + 2));
@@ -911,8 +897,6 @@ void PostRacePhobs(void) {
         gPhobArray[i]->PostRace();
     }
 }
-
-void CollVolume::PostRace(void) {}  // empty; in every collision vtable
 
 void CleanupRaceSession(void) {
     int i;
@@ -1147,12 +1131,6 @@ StatePacket* PackPhysicsState(void) {
     CopySizedBuffer(&p->events, &gPhysEventBuffer);
     gPhysEventBuffer.len = 0;
     return p;
-}
-
-void CollVolume::FillDrawState(u8* buf) {
-    PhobPose* draw_state = (PhobPose*)(buf + draw_state_offset);
-    InterpolateDrawPose(draw_state->mtx, prev, world, gPhysicsTickAlpha);
-    draw_state->hint = hint[0];
 }
 
 u8* GetPhysMessagePhobs(void) { return gPhysMessage->phobs; }

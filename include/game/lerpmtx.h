@@ -4,7 +4,7 @@
 // 2026-11-17: the units carried identical copies).
 #include "game/common.h"
 #include "game/rmtx.h"
-#include "game/mathutil.h"
+#include "game/floatops.h"
 
 /* Helper name unproven */
 template <class Frame> static inline void LerpMtx(Frame* out, const Frame* a, const Frame* b, f32 t) {

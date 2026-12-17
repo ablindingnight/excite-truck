@@ -3,10 +3,13 @@
 
 #include "game/common.h"
 #include "game/rmtx.h"
+#include "game/lerpmtx.h"
+
+extern f32 gPhysicsTickAlpha;  // phystask.cpp
 
 // The collision volume (vtable 0x80331C70, emitted by collvol.cpp): a physics object's set of collision shapes
 // with its frame, world frame and last frame's world frame. collvol.cpp defines most members; phystask.cpp defines
-// vf14, vf28, Notify and vf3C/vf40/vf44. Slot names stay vfNN where no string names them.
+// Notify. Slot names stay vfNN where no string names them.
 
 class CollShape;
 class RigidBody;
@@ -31,21 +34,26 @@ public:
     virtual void Init(BodyDesc* d);  // 0x08
     virtual ~CollVolume(void);       // 0x0C
     virtual void Reset(void);        // 0x10
-    virtual void PostRace(void);         // 0x14 (empty in the base)
+    virtual void PostRace(void) {}   // 0x14
     virtual void vf18(void);         // 0x18
     virtual void Update(void);       // 0x1C (calls Transform)
     virtual void PostUpdate(void);         // 0x20
     virtual void Notify(const RVec3* v, const RVec3* at, int kind, void* c, void* by);  // 0x24 (empty in the base)
-    virtual void FillDrawState(u8* buf);      // 0x28 writes the draw state
+    // 0x28: writes the draw state: the pose between the last two physics steps and the surface hint.
+    virtual void FillDrawState(u8* buf) {
+        PhobPose* draw_state = (PhobPose*)(buf + draw_state_offset);
+        InterpolateDrawPose(draw_state->mtx, prev, world, gPhysicsTickAlpha);
+        draw_state->hint = hint[0];
+    }
     virtual s32 GetPacketSize(const RPacket* p) { return 0x14; }    // 0x2C packet size
     virtual void ApplyPackets(const RPacket* cur, const RPacket* b, f32 t, s32* cur_size, s32* prev_size);  // 0x30
     virtual s32 FillPacket(RPacket* p);    // 0x34
     virtual void vf38(u8* out) { *out = 0; }      // 0x38
     // 0x3C: the volume as a rigid body: 0 in the base, `this` in RigidBody (whose override is empty, and
     // phob clears a RigidBody field, 0x1E4, through the result). Name unproven.
-    virtual RigidBody* GetRigidBody(void);
-    virtual int IsRigidBody(void);          // 0x40
-    virtual int IsActive(void);          // 0x44
+    virtual RigidBody* GetRigidBody(void) { return 0; }
+    virtual int IsRigidBody(void) { return 0; }  // 0x40
+    virtual int IsActive(void) { return 1; }     // 0x44
     void Transform(void);  // the worker Update calls
     void AddShape(CollShape* shape);
     void Xform(RVec3* out, const RVec3* in);
