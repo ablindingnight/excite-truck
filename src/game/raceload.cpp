@@ -3,6 +3,7 @@
 // loads/unloads the track, car and overlay resources. Names are guesses.
 // PreloadRace is the entry point; it also queues the sound resources, then waits for and unloads them.
 // Talks to: gamedo (caller), res, driver, spubank, menumus, loadtimer, heightfld.
+#include "game/menumus.h"
 #include "game/trackmusic.h"
 #include "game/driver.h"
 #include <string.h>
@@ -32,7 +33,6 @@ void fn_801DCDA0(void);
 void LoadSoundSamples(const char* name);
 s32 SpuQueueLoadBank(const char* name);
 void UnloadAudioBankQueue(s32 );
-void LoadTrackMusic(RaceSetup* rs);
 }
 
 
@@ -224,7 +224,7 @@ void PreloadRace(RaceSetup* setup, DAVMap* map) {
         QueueCarResource(setup->cars.defs[i].vehicleName);
     }
     QueueResourceSet("overlays.res");
-    LoadTrackMusic(setup);
+    LoadTrackMusic(setup->track);
     MarkRaceMusicReady(setup);
 }
 

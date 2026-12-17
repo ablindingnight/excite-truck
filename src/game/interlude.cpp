@@ -4,6 +4,7 @@
 // re-timed and reordered, and export to "intrlude.txt"). Every function is written; the player state at
 // gInterludePlayer is still addressed by offsets in places. Names are guesses apart from the strings.
 // Talks to: phystask (car placement), cammgr (camera takeover), world, dashhelper, file.
+#include "game/menumus.h"
 #include "game/camproj.h"
 #include "game/mrender.h"
 #include "game/dashhelper.h"
@@ -230,8 +231,6 @@ extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 void PlaceCarOnGround(void* placement, void* pos, const f32* dir);
 void PlaceCarOnLine(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);
-void StopInterludeSong(void);
-void fn_8020C8FC(void);
 }
 
 
@@ -851,7 +850,6 @@ f32 CalculateCatchupAcceleration(IMotion* m);
 extern "C" {
 int CountLoadingTerChunks(void);
 void SpuPlayBankSpeech(u32 sample, int a);
-void PlayInterludeSong(u32 );
 void InitCarStart(Respawn* respawn, int car, s32 mode);
 void PlaceCarAtLineOffset(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);
 void ResetTrailer(int slot);

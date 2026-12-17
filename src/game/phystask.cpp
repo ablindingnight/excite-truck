@@ -6,6 +6,7 @@
 // Types include PCAR, ACAR, TRLR, STAT, BALL and OBST. UpdatePhysicsTick is the tick; PackPhysicsState
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
+#include "game/menumus.h"
 #include "game/world.h"
 #include "game/actseq.h"
 #include "game/awards.h"
@@ -78,7 +79,6 @@ void fn_80265D84(void);
 void UpdateJumpCams(void);
 void UpdateDamageSlots(void);
 void ReplayHeldEffects(void);
-void UpdateMusicState(void);
 void ProcessAlarmEvents(void);
 void CollidePhobs(void* list, int n);
 void fn_80265D88(void);
@@ -105,7 +105,6 @@ void InitializeAlarmEvents(void);
 void InitializeDamageInfo(void);
 void LoadGarageValues(void);
   // deity.cpp
-void LoadGoalLineSound(void);
 void InitializeSoundEffects(void);
 void LoadSoEvents(void);
 void LoadMorphAndRegionData(void);
@@ -124,7 +123,6 @@ void SoEventEnd(void);
 void FreeJumpCams(void);
 void FreeTireList(void);
 void fn_801B06CC(void);
-void FreeRaceMusic(void);
 void FreeGarageTweak(void);
 void FreeDamageInfo(void);
 void FreeAlarmEvents(void);
@@ -138,7 +136,6 @@ void ClearJumpCamStates(void);
 void EnableTrackCollision(void);
 void fn_80265D60(void);
 void InitializeDamageSlots(void);
-void ResetRaceMusic(void);
 void fn_802E4C18(int );
 void UpdateCameraTracking(void* car, int i);
 void* CopySizedBuffer(void* dst, const void* src);

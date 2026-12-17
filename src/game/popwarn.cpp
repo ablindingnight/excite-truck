@@ -4,6 +4,7 @@
 // Also MenuDoDemo, the real main-menu loop; boot logos and the Wii strap screen; the kiosk attract loop
 // (HandleKioskAttractLoop).
 // Talks to: mmain (caller), eve, unlocks, ident, profile, tutorial, gart, gtext.
+#include "game/menumus.h"
 #include "game/mem.h"
 #include "game/dbgflag.h"
 #include "game/simplearray.h"
@@ -70,7 +71,6 @@ extern "C" {
 void ShowBootLogoLayout(const char* lyt);
 int IsCareerPathFullyUnlocked(int a);
 int AreFirstTwoControllersConnected(void);
-void fn_8020C918(int );
 s32 GetControlGroup(u8* p);
 void DisplayThankYouScreen(void);
 }
@@ -379,7 +379,6 @@ void FadeOutMenuMusic(void) {
 
 extern "C" {
 int ShowKioskMenuScreen(void);
-void PlayMenuSong(int );
 void GameDoEve(int track, int eve);
 
 }  // extern "C"

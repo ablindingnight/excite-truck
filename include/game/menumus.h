@@ -1,0 +1,21 @@
+#ifndef GAME_MENUMUS_H
+#define GAME_MENUMUS_H
+// Chooses menu music and controls race music fades.
+#include "game/common.h"
+
+extern "C" {
+void LoadGoalLineSound(void);
+void FreeRaceMusic(void);
+void ResetRaceMusic(void);
+void UpdateMusicState(void);
+void PlayInterludeSong(u32 unused);
+void StopInterludeSong(void);
+void fn_8020C8FC(void);
+void SetMenuMusicVolume(f32 volume);
+void SetRaceMusicFadeTarget(f32 target);
+void fn_8020C918(int unused);
+void PlayMenuSong(int unused);
+void LoadTrackMusic(const char* track);
+}
+
+#endif

@@ -2,6 +2,7 @@
 // CC0; file src/auto/text_8020DE74_.c), where its functions match exactly.
 // The attribution above describes the imported starting point; this file now uses typed CarSound members.
 // Remaining helper and slot names are unproven.
+#include "game/menumus.h"
 #include "game/trackmusic.h"
 #include "game/mem.h"
 #include "game/physics.h"
@@ -202,7 +203,6 @@ typedef ValVec3 HudVec;
 
 
 
-extern "C" void SetRaceMusicFadeTarget(float target);
 
 // Per-frame sound update.
 
