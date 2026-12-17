@@ -322,7 +322,7 @@ s32 gInterludeNameOverride;
 
 PlayerState gInterludePlayer;
 Message gInterludeMessage;
-AIOrder gInterludeCarOrders[8];       // each car's standing order
+AIOrder gInterludeCarOrders[kRaceCarSlots];       // each car's standing order
 // Each view's car heading. Retail guards this static as an object with a constructor. Names unproven.
 struct CarHeadings {
     ValVec3 heading[4];
@@ -1099,7 +1099,7 @@ void UpdateInterludeAiOrders(void) {
     f32 orderSpeed;
     if (gInterludeActive) {
         AIOrder* order = gInterludeCarOrders;
-        for (int i = 0; i < 8; i++, order++) {
+        for (int i = 0; i < kRaceCarSlots; i++, order++) {
             CarBody* car = GetRaceCarRec(i);
             if (!car) {
                 return;

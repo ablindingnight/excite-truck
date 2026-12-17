@@ -97,7 +97,7 @@ public:
     struct {
         s32 part;
         f32 angle;
-    } icons[8];  // offset 0x4
+    } icons[kRaceCarSlots];  // offset 0x4
     s32 count;   // offset 0x44
     s32 self;    // offset 0x48
 };

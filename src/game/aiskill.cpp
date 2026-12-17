@@ -37,7 +37,7 @@ struct SkillEntry {
 struct SkillTable {
     f32 base;              // offset 0x0
     f32 unk4;
-    SkillEntry entries[8];  // offset 0x8
+    SkillEntry entries[kRaceCarSlots];  // offset 0x8
     f32 rtt;               // offset 0x48
 };
 
@@ -179,7 +179,7 @@ f32 GetRaceTrackSpeedFactor(const RaceOpts* race_opts) {
 
 void InitializeSkillOverrides(V2* ovr, const s32* cars) {
     DriverBonus bonus[50];
-    SkillSlot slots[8];
+    SkillSlot slots[kRaceCarSlots];
     V2 sk;
     RaceOpts* race_opts = GetWorldRaceOpts();
     s32 n = GetRacingCarCount();
@@ -273,7 +273,7 @@ void fn_8013B490_cmd(const char* arg) {
 #include "game/aigrid.h"
 
 void SetDroneSpeedSettings(const RaceCars* grid, const RaceSetup*) {
-    s32 cars[8];
+    s32 cars[kRaceCarSlots];
     for (int i = 0; i < grid->count; i++) {
         cars[i] = grid->defs[i].driver;
     }

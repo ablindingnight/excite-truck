@@ -6,6 +6,7 @@ struct CarTint;
 // shadow LODs and the deform/x-ray state; gCarModels holds the eight. One declaration for every unit (port ODR
 // work, 2026-11-16). NeedleSlider was carmodel.cpp's Slider (uiwidget.h's UI Slider owns that name). Names
 // unproven apart from the mangled CarModel/PlayerCarModel/Gauge.
+#include "game/raceopts.h"
 #include "game/common.h"
 #include "game/animobj.h"
 
@@ -124,7 +125,7 @@ f32 GetWheelTireRadius(CarModel* m, int wheel_index);
 void InitAllDashboardGauges(void);
 }
 
-extern CarModel* gCarModels[8];  // the race's cars
+extern CarModel* gCarModels[kRaceCarSlots];  // the race's cars
 
 class PlayerCarModel : public CarModel {
 public:
@@ -135,6 +136,6 @@ public:
 };
 
 // Car i's model, or 0 past the last one. Helper name unproven
-inline CarModel* CarAt(int i) { return (u32)i < 8 ? gCarModels[i] : 0; }
+inline CarModel* CarAt(int i) { return (u32)i < kRaceCarSlots ? gCarModels[i] : 0; }
 
 #endif

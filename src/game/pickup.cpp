@@ -226,7 +226,7 @@ public:
 PickupObjMan* gPickupObjManager;
 
 ValMatrix gPickupSpinFrames[16];
-PickupTrack gPickupTracks[8];
+PickupTrack gPickupTracks[kRaceCarSlots];
 
 
 
@@ -516,7 +516,7 @@ inline void PickupObjMan::Reset(void) {
 void ResetPickups(void) {
     gPickupObjManager->Reset();
     PickupTrack* e = gPickupTracks;
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < kRaceCarSlots; i++) {
         (e++)->frame = -1;
     }
 }

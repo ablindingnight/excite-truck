@@ -161,7 +161,7 @@ void SetNamedCamera(const char* name, int blend);
 void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir);
 }
 
-extern CarBody* gCarBodies[8];  // race cars
+extern CarBody* gCarBodies[kRaceCarSlots];  // race cars
 
 extern "C" {
 void StartReturnToCarCam(int slot);
@@ -206,7 +206,7 @@ struct TutorialToken {
     TPath* path;    // offset 0x34
     f32 bob;        // offset 0x38
     u8 active;      // offset 0x3C
-    u8 crossed[8];  // offset 0x3D
+    u8 crossed[kRaceCarSlots];  // offset 0x3D
 };
 
 // A challenge required stunt: type and minimum rank.
@@ -323,7 +323,7 @@ public:
     s32 result;                // offset 0x8
     f32 resultTime;            // offset 0xC
     u8 resultSet;              // offset 0x10
-    f32 speed[8];              // offset 0x14
+    f32 speed[kRaceCarSlots];              // offset 0x14
     FixedSimpleArray<HelpPage, 8> pages;  // offset 0x34
 };
 
@@ -1202,7 +1202,7 @@ inline void TutorialToken::SetLine(TPath* p, const TVec2* points) {
     f32 inv = 1.0f / (f32)sqrt(Len2(dir.x, dir.y));
     dir.x *= inv;
     dir.y *= inv;
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < kRaceCarSlots; i++) {
         crossed[i] = 0;
     }
     active = 1;

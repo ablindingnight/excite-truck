@@ -175,7 +175,7 @@ public:
     void Update(int car_index, const EfxCar* car, f32 dt, f32 dist);
     void Calc(int car_index, const EfxCar* car);
 
-    BoostEntry entries[8];  // offset 0x0
+    BoostEntry entries[kRaceCarSlots];  // offset 0x0
     PartSys* emitter;          // offset 0x160
 };
 
@@ -203,8 +203,8 @@ public:
     void DrawEdges(void);
     void DrawFaces(void);
 
-    TorchEntry entries[8];  // offset 0x0
-    f32 sizes[8];           // offset 0x1C0
+    TorchEntry entries[kRaceCarSlots];  // offset 0x0
+    f32 sizes[kRaceCarSlots];           // offset 0x1C0
     s32 count;              // offset 0x1E0
     s32 faceTex;            // offset 0x1E4
     s32 edgeTex;            // offset 0x1E8
@@ -242,7 +242,7 @@ public:
     void Tick(int car_index, int on);
 
     ExhaustTorchMan* torch;     // offset 0x0
-    BackfireEntry entries[8];   // offset 0x4
+    BackfireEntry entries[kRaceCarSlots];   // offset 0x4
 };
 
 struct TorchFire {
@@ -1048,7 +1048,7 @@ void BoostFireMan::SetT(int car_index) { Entry(car_index)->t = 1.0f; }
 void BoostFireMan::SetActive(int car_index) { Entry(car_index)->active = 1; }
 
 void BoostFireMan::Reset(void) {
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < kRaceCarSlots; i++) {
         entries[i].t = -1.0f;
         entries[i].active = 0;
     }

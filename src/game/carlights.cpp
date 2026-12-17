@@ -3,6 +3,7 @@
 // apart from the node names and value keys.
 // Light nodes are named like "left headlight"; textures lights.tex and glowz.tex.
 // Talks to: efxman, mrender, texture, weather (night and rain).
+#include "game/raceopts.h"
 #include "game/common.h"
 #include "game/efxcar.h"
 #include "game/mrender.h"
@@ -62,7 +63,7 @@ static const QuadIdx gCarLightQuadIndices = {{0, 1, 2, 1, 2, 3}};
 
 s32 gCarLightsTexture = -1;  // flare texture
 s32 gCarGlowTexture = -1;  // glow texture
-LightSet gCarLightSets[8];
+LightSet gCarLightSets[kRaceCarSlots];
 
 extern "C" {
 
@@ -99,7 +100,7 @@ void InitializeCarLights(void) {
             AddCarEfxLight(currentSet, model, "left taillight", red, 0, back, 0.15f);
             AddCarEfxLight(currentSet, model, "right taillight", red, 0, back, 0.15f);
             const char* accFmt = "acc light %d";
-            for (int j = 0; j < 8; j++) {
+            for (int j = 0; j < kRaceCarSlots; j++) {
                 char buf[0x40];
                 SafeSprintf(buf, 0x40, accFmt, j + 1);
                 AddCarEfxLight(currentSet, model, buf, acc, 0, up, 0.15f);

@@ -460,7 +460,7 @@ void DrawStuntSparks(void* cam, const StuntPart* stunt_part, const EfxCar* car) 
 
 
 void InitializeStuntEffects(void) {
-    gStuntParts = new ("efxstuntcar") StuntPart[8];
+    gStuntParts = new ("efxstuntcar") StuntPart[kRaceCarSlots];
     gStuntEmittersPtr = new ("stuntpart") StuntEmitters;
     ResetStuntParts();
     gStuntAirstreamTexture = LoadTextureByName("airstrm.tex", 0);
@@ -493,7 +493,7 @@ void FreeStuntParts(void) {
 }
 
 void ResetStuntParts(void) {
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < kRaceCarSlots; i++) {
         StuntPart* p = &gStuntParts[i];
         p->index = i;
         ResetStuntPartData(p);

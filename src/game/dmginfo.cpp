@@ -1,5 +1,6 @@
 // Recent-damage records per car (0x801CEC80-0x801CEFAC): four slots per car that age out, copied
 // into the race's per-player display data. Names are guesses.
+#include "game/raceopts.h"
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/statepacket.h"
@@ -47,7 +48,7 @@ extern "C" {
 void InitializeDamageSlots(void);
 
 void InitializeDamageInfo(void) {
-    gDamageCarInfo = new ("dmg_car_info") DmgCar[8];
+    gDamageCarInfo = new ("dmg_car_info") DmgCar[kRaceCarSlots];
     InitializeDamageSlots();
 }
 
@@ -57,13 +58,13 @@ void FreeDamageInfo(void) {
 }
 
 void InitializeDamageSlots(void) {
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < kRaceCarSlots; i++) {
         gDamageCarInfo[i].Reset();
     }
 }
 
 void UpdateDamageSlots(void) {
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < kRaceCarSlots; i++) {
         DmgCar* car_info = &gDamageCarInfo[i];
         for (int j = 0; j < 4; j++) {
             car_info->slots[j].Update();

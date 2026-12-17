@@ -1,3 +1,4 @@
+#include "game/raceopts.h"
 #include "game/cardmg.h"
 #include "game/mem.h"
 #include "game/bound.h"
@@ -244,14 +245,14 @@ struct CrushTarget {
 // Per-car crush state.
 struct CrushCar {
     s32 Score(void);
-    void ClearHist(void) { memset(awesome_kill, 0, 8); }
+    void ClearHist(void) { memset(awesome_kill, 0, kRaceCarSlots); }
     u8 active;    // offset 0x0
     u8 human;     // offset 0x1
     u8 pad2[2];
     s32 bonus;    // offset 0x4
     s32 kill_count;       // offset 0x8
     s32 awesome_kills;       // offset 0xC
-    bool awesome_kill[8];  // offset 0x10
+    bool awesome_kill[kRaceCarSlots];  // offset 0x10
     f32 deactivation_time;      // offset 0x18
 };
 
@@ -295,7 +296,7 @@ public:
     void Finish(f32 now);
     f32 TimeLeft(f32 now) const { return endTime - now; }
     FixedSimpleArray<V2, 16> spawns; // offset 0x4
-    CrushCar cars[8];          // offset 0x90
+    CrushCar cars[kRaceCarSlots];          // offset 0x90
     s32 nCars;                 // offset 0x170
     Timer win_message_timer;                // offset 0x174
     Timer kill_message_timer;                // offset 0x17C
@@ -327,7 +328,7 @@ public:
     virtual int vf14(void);
     virtual int vf1C(void);
     virtual void vf18(int a, int b);
-    CrushTarget targets[8];  // offset 0x4
+    CrushTarget targets[kRaceCarSlots];  // offset 0x4
     s32 nCars;               // offset 0x124
     CrushMaster* master;     // offset 0x128
 };

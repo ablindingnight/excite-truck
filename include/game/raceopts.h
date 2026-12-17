@@ -5,6 +5,11 @@
 // Strength, ViewOpts, ViewInfo, ViewFlags, StuntOpts, FireOpts, CarDesc or a bare int/u32 array. Names unproven.
 #include "game/common.h"
 
+// Only proved race-slot bounds use this limit.
+enum RaceCarLimits {
+    kRaceCarSlots = 8,
+};
+
 struct RaceOpts {
     s32 event;       // offset 0x0: the event (GetEvent index)
     u32 type;        // offset 0x4: the event type (0x180302, 0x180304, ...; bit 0x200 = arena)

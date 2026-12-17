@@ -155,7 +155,7 @@ void UpdateFlappingParts(CarBody* car);
 void RegisterCarBodyTunables(void);
 }
 
-CarBody* gCarBodies[8];             // the live car bodies (aicar and betarace read them too)
+CarBody* gCarBodies[kRaceCarSlots];             // the live car bodies (aicar and betarace read them too)
 static LandingTune landingTune;  // 0x80434908
 static DriveTune driveTune;      // 0x80434930
 static HeatTune heatTune;        // 0x80434950

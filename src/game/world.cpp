@@ -6,6 +6,7 @@
 // effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
+#include "game/raceopts.h"
 #include "game/arenabnd.h"
 #include "game/sound.h"
 #include "game/groundvis.h"
@@ -591,8 +592,8 @@ void DrawWorldView(void) {
         {
             CarModel** pp = gCarModels;
             int i;
-            for (i = 0; i < 8; i++, pp++) {
-                CarModel* p = (u32)i < 8 ? *pp : 0;
+            for (i = 0; i < kRaceCarSlots; i++, pp++) {
+                CarModel* p = (u32)i < kRaceCarSlots ? *pp : 0;
                 if (p) {
                     p->vf24();
                 }

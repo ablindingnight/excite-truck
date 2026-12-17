@@ -5,6 +5,7 @@
 // events are posted; knocked-over trees are moved below the world and restored on reset. Names are guesses
 // apart from the strings.
 // Talks to: tree, trackobj, phystask, actseq, random.
+#include "game/raceopts.h"
 #include "game/faninfo.h"
 #include "game/mem.h"
 #include <string.h>
@@ -74,7 +75,7 @@ f32 gTreeShakeTime;      // time
 s32 gTreeHandleBase = -10000;  // handle base
 TreeClass gTreeClasses[16];
 Shake gTreeShakes[8];
-LastHit gLastTreeHits[8];
+LastHit gLastTreeHits[kRaceCarSlots];
 
 #include "game/carlisten.h"
 
@@ -321,7 +322,7 @@ void UpdateTreeShakeAnimations(f32 time) {
 }
 
 void ResetTreeHits(void) {
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < kRaceCarSlots; i++) {
         gLastTreeHits[i].time = -1000.0f;
     }
     for (int i = 0; i < 8; i++) {

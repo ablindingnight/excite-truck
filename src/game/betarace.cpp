@@ -169,7 +169,7 @@ struct Coins {
     s32 Count(int id) { return enabled ? cars[id].count : 0; }
 
     u8 enabled;       // offset 0x0
-    CoinCar cars[8];  // offset 0x4
+    CoinCar cars[kRaceCarSlots];  // offset 0x4
     ILayout* obj;     // offset 0xE4
     s32 value;        // offset 0xE8
 };
@@ -756,7 +756,7 @@ struct Pickup {
     ValMatrix* solid_object;               // offset 0xB8
     f32 angle;             // offset 0xBC
     s32 object_handle;               // offset 0xC0
-    u8 hit[8];             // offset 0xC4
+    u8 hit[kRaceCarSlots];             // offset 0xC4
     u8 big;                // offset 0xCC
     const char* name;      // offset 0xD0
 };
@@ -1018,7 +1018,7 @@ public:
     RaceTimer timer;                 // offset 0x8D4
     Coins coins;                     // offset 0x8F4
     u8 show_times_page;                         // offset 0x9E0
-    BetaCar cars[8];                 // offset 0x9E4
+    BetaCar cars[kRaceCarSlots];                 // offset 0x9E4
     s32 nCars;                       // offset 0xFE4
 };
 }

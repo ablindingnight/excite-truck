@@ -89,7 +89,7 @@ f32 gGreenFlagTime;    // green flag time
 s32 gWaitingForGreenFlag;
 f32 gGreenFlagMessageTime;
 CrossQueue gCrossingQueue;
-s32 gCarsByPlace[8];  // cars by place
+s32 gCarsByPlace[kRaceCarSlots];  // cars by place
 
 extern "C" {
 void PlaceCarAtLinePos(CarPlace* placement, const ILPos* line_pos, f32 side);
@@ -872,7 +872,7 @@ inline void DeityCar::SetQual(void) { /* Name unproven */
 void ResetDeity(void) {
     DeityCar* c;
     static u8 warned;
-    s32 order[8];
+    s32 order[kRaceCarSlots];
     gWaitingForGreenFlag = 1;
     if ((GetPhysicsRaceOpts()->flags & 1) || OptDirectToTrack()) {
         if (!warned) {

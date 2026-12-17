@@ -88,12 +88,12 @@ struct AIVec : AIVecBase {
     u8 buf[0x600];
 };
 
-extern CarBody* gCarBodies[8];  // cars (defined in carbody.cpp, the owner of 0x804348E8)
+extern CarBody* gCarBodies[kRaceCarSlots];  // cars (defined in carbody.cpp, the owner of 0x804348E8)
 class AIDriver;
 class ListedDriver;
-AIDriver* gAiDrivers[8];  // AI drivers by car
+AIDriver* gAiDrivers[kRaceCarSlots];  // AI drivers by car
 struct DriverList {
-    ListedDriver* items[8];
+    ListedDriver* items[kRaceCarSlots];
     s32 count;
 } gAiDriverList;
 
@@ -1548,7 +1548,7 @@ void FinishAiDriverUpdate(AIDriver* driver) {
 // AI drivers gathered for one update pass.
 struct CarList {
     s32 count;   // offset 0x0
-    AIDriver* cars[8]; // offset 0x4
+    AIDriver* cars[kRaceCarSlots]; // offset 0x4
     void Add(AIDriver* driver) { cars[count++] = driver; }
 };
 
@@ -1566,7 +1566,7 @@ void UpdateAiDrivers(void) {
     full.count = 0;
     hold.count = 0;
     paused = IsPhysicsFrozen();
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < kRaceCarSlots; i++) {
         driver = gAiDrivers[i];
         if (driver && EvaluateBuildQueryCase(i) && driver->connected) {
             if (paused || driver->asleep) {

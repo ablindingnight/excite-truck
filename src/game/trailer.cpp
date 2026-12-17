@@ -70,7 +70,7 @@ public:
 };
 
 s32 gTrailerCount;          // trailers
-Trailer* gTrailers[8];  // by slot
+Trailer* gTrailers[kRaceCarSlots];  // by slot
 
 
 

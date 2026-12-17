@@ -5,6 +5,7 @@
 // InitEfxSystems, LoadAllEffects, UpdateAllEfx and DrawAllEfx fan out to every effect subsystem in a
 // fixed order.
 // Talks to: partman, sparks, skid, fire, partemit, birds, stuntpart, world.
+#include "game/raceopts.h"
 #include "game/partman.h"
 #include "game/tutorial.h"
 #include "game/partemit.h"
@@ -136,7 +137,7 @@ s32 gEfxCallbackCount;      // callback count
 EfxInfo* gEfxCarTable;
 u32 gEfxRandomSeed;      // random seed
 EfxGlobals gEfxCars;
-EfxEntry gEfxEntries[8];
+EfxEntry gEfxEntries[kRaceCarSlots];
 EfxCallback gEfxCallbacks[16];
 
 extern "C" {

@@ -98,7 +98,7 @@ f32 gAiRttGreenFlagLon;  // green flag distance (reverse)
 f32 gAiPitSpeed;  // pit speed
 ValueNode* gEventAiNode;
 s32 gRacingCarCount;  // racing car count
-AICarInfo* gAiCarInfos[8];
+AICarInfo* gAiCarInfos[kRaceCarSlots];
 
 AICarInfo::AICarInfo(s32 i) {
     idx = i;
@@ -163,7 +163,7 @@ void FreeAIRaceData(void) {
     OnAiRaceDataFreed();
     ClearAiSkillActive();
     FreeOrbit();
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < kRaceCarSlots; i++) {
         if (gAiCarInfos[i]) {
             delete gAiCarInfos[i];
             gAiCarInfos[i] = 0;
@@ -185,7 +185,7 @@ void ResetRaceAi(void) {
 void ActivateAiCars(void) {
     AICarInfo* car_info;
     int i;
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < kRaceCarSlots; i++) {
         car_info = gAiCarInfos[i];
         if (car_info) {
             gProxer->Activate(car_info->idx);
@@ -254,7 +254,7 @@ const char* GetEventAiString(const char* key, const char* def) {
 f32 GetAiPitSpeed(void) { return gAiPitSpeed; }
 
 s32 GetCarNumber(int i) {
-    if (i >= 0 && i < 8) {
+    if (i >= 0 && i < kRaceCarSlots) {
         return GetRaceCarRec(i)->ident.w64;
     }
     return -1;

@@ -4,6 +4,7 @@
 // InitializeArenaMaster creates it by event type (ZoneMaster, BetaMaster, ring challenge, crush) or a
 // NullArenaMaster; the forwarders include HandleCarRespawn, ApplyDamageFactor and DrawArenaTimesPage.
 // Talks to: zone, betarace, ringchal, crushmaster, tutorial, deity, awards.
+#include "game/raceopts.h"
 #include "game/amaster.h"
 #include "game/gameloop.h"
 #include "game/mem.h"
@@ -65,7 +66,7 @@ u8 gGreenFlagStarted;            // race started
 u32 gArenaEventType;           // event type
 f32 gTimeSinceArenaDone;           // time since the master finished
 f32 damageFactor = 1.0f;    // damage factor
-f32 gCarRumbleLevels[8];
+f32 gCarRumbleLevels[kRaceCarSlots];
 
 extern "C" {
 
@@ -105,7 +106,7 @@ void ShutdownArenaMaster(void) {
     ShutdownTutorialChallenges();
     delete gCurrentArenaMaster;
     gCurrentArenaMaster = NULL;
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < kRaceCarSlots; i++) {
         gCarRumbleLevels[i] = 0.0f;
     }
 }
@@ -115,7 +116,7 @@ GameMode* GetGameMode(void) { return gCurrentArenaMaster; }
 void ResetMasterState(void) {
     gCurrentArenaMaster->Reset();
     gGreenFlagStarted = 0;
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < kRaceCarSlots; i++) {
         gCarRumbleLevels[i] = 0.0f;
     }
     StartTutorialChallenge();

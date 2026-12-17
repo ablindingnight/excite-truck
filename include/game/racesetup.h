@@ -26,7 +26,7 @@ struct CarDef {
 };
 
 struct RaceCars {
-    CarDef defs[8];      // offset 0x0
+    CarDef defs[kRaceCarSlots];      // offset 0x0
     s32 count;           // offset 0x3C0
 };
 

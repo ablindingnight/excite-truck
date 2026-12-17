@@ -1,3 +1,4 @@
+#include "game/raceopts.h"
 #include "game/partman.h"
 #include "game/event.h"
 #include "game/dot.h"
@@ -189,7 +190,7 @@ public:
     PartSys* medium;        // offset 0x8
     PartSys* event;         // offset 0xC
     Paint* paint;      // offset 0x10
-    DustState st[8];   // offset 0x14
+    DustState st[kRaceCarSlots];   // offset 0x14
 };
 
 class AsphaltTrail : public TrailSys {
@@ -249,7 +250,7 @@ public:
     void Init(const char* tex);
 
     PartSys* sys;       // offset 0x4
-    f32 touch[8];  // offset 0x8
+    f32 touch[kRaceCarSlots];  // offset 0x8
 };
 
 struct TrailType {

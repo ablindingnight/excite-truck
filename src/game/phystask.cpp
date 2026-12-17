@@ -250,7 +250,7 @@ ViewMsg gPlayerButtonEvents[4];
 PhysStats gPhysStats;
 f32 gWorldMorphWeights[75];
 f32 gPrevWorldMorphWeights[76];
-RaceCarRec* gRaceCarRecs[8];
+RaceCarRec* gRaceCarRecs[kRaceCarSlots];
 PhysClock gPhysicsClock;
 MsgBuf gPhysMsgBuffer;
 struct MsgBuf2 {
@@ -376,7 +376,7 @@ void UpdatePhobs(void) {
 void ApplyPendingCarSetups(void) {
     if (gCarSetupsPending) {
         int i;
-        for (i = 0; i < 8; i++) {
+        for (i = 0; i < kRaceCarSlots; i++) {
             RaceCarRec* race_car = GetRaceCarRec(i);
             if (race_car) {
                 ApplyCarSetup(race_car);
@@ -868,7 +868,7 @@ void InitializeRacePhysics(s32 stream) {
     FinishTrackObjects();
     gPhobArray = new ("phob_list") Phob*[0x200];
     LoadTrackSolution();
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < kRaceCarSlots; i++) {
         gRaceCarRecs[i] = 0;
     }
     gChalListOpenRequest = 0;
@@ -1025,7 +1025,7 @@ void ResetRacePhysics(void) {
     for (i = 0; i < 4; i++) {
         memset(&gPlayerButtonEvents[i], 0, sizeof(ViewMsg));
     }
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < kRaceCarSlots; i++) {
         gPhysMessageHistory[i].name[0] = 0;
     }
     fn_80265D60();
@@ -1074,7 +1074,7 @@ void RegisterRaceCar(RaceCarRec* race_car, int i) {
 }
 
 RaceCarRec* GetRaceCarRec(int i) {
-    if (i < 8) {
+    if (i < kRaceCarSlots) {
         return gRaceCarRecs[i];
     }
     return 0;

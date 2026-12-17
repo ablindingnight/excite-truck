@@ -1,5 +1,6 @@
 // Car element manager (0x801D1184-0x801D14EC): a Drawable that owns one engine-curve record per car and
 // refreshes it from the car every frame. Names are guesses apart from the "carelmgr"/"carelem" tags.
+#include "game/raceopts.h"
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/updlist.h"
@@ -14,7 +15,7 @@ extern "C" {
 
 #include "game/drawable.h"
 
-extern CarBody* gCarBodies[8];
+extern CarBody* gCarBodies[kRaceCarSlots];
 
 #include "game/carelem.h"
 

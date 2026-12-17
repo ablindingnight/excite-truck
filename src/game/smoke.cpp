@@ -1,3 +1,4 @@
+#include "game/raceopts.h"
 #include "game/mem.h"
 
 struct EfxInfo;
@@ -69,7 +70,7 @@ public:
     void InitDark(void);
     void Emit(PartSys* emitter, int car, int part);
 
-    ExhaustState cars[8];  // offset 0x0
+    ExhaustState cars[kRaceCarSlots];  // offset 0x0
     PartSys* light;           // offset 0xA0
     PartSys* dark;            // offset 0xA4
 };

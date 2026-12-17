@@ -2,6 +2,7 @@
 #define GAME_RACERESULTENTRY_H
 // RaceResultEntry: one declaration for the units that each carried an identical copy (gamedo, gameloop). Port ODR work,
 // 2026-11-16 (samesize.py). Names unproven.
+#include "game/raceopts.h"
 #include "game/common.h"
 
 // One car in the final standings (0x14 bytes).
@@ -23,7 +24,7 @@ struct RaceStandings {
     u8 unkC;     // offset 0xC
     u8 leader_done; // offset 0xD
     u8 unfinished;  // offset 0xE: a player is still racing (deity), then the race was aborted (gameloop)
-    RaceResultEntry entries[8];  // offset 0x10
+    RaceResultEntry entries[kRaceCarSlots];  // offset 0x10
 };
 
 #endif

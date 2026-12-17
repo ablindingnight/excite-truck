@@ -57,7 +57,7 @@ s32 gJumpCamPointCount;       // jump count
 GameSound* gJumpCamWhooshSound;   // whoosh
 GameSound* gJumpCamHeartSound;   // heartbeat
 JumpPt gJumpCamPoints[16];
-JumpState gJumpCamStates[8];
+JumpState gJumpCamStates[kRaceCarSlots];
 
 CameraRacerSlot::CameraRacerSlot(void) {}
 

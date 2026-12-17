@@ -42,7 +42,7 @@ void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 
 GTextFont* gCarTagFont;    // font
 gArtSet* gCarTagGemArt;  // gem art
-TagSlot lbl_804BD5D8[8];
+TagSlot lbl_804BD5D8[kRaceCarSlots];
 
 extern "C" {
 
@@ -101,7 +101,7 @@ int CompareCameraDistances(const void* pa, const void* pb) {
 // does not fold.
 
 void DrawCarPlaceTags(void) {
-    int order[8];
+    int order[kRaceCarSlots];
     int* q;
     int i;
     if (IsReplayPlaying()) {

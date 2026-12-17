@@ -2,6 +2,7 @@
 // tables, a strip of quad points per wheel and type, appended while a wheel slides and
 // compacted as the marks fade. Names are guesses apart from the value keys and tags.
 // Talks to: efxman, mrender, tristrip, eve.
+#include "game/raceopts.h"
 #include "game/mem.h"
 #include <math.h>
 #include "game/common.h"
@@ -70,7 +71,7 @@ s32 gSkidWheelCount;         // wheel count
 s32 gSkidTypeCount;         // type count
 SkidType gSkidTypes[4];
 s32 gTerrainSkidTypes[8];      // skid type of each terrain
-u32 gCarLastSurfaces[8];      // last surface of each car
+u32 gCarLastSurfaces[kRaceCarSlots];      // last surface of each car
 
 extern "C" {
 

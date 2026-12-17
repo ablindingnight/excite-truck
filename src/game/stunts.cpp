@@ -42,7 +42,7 @@ inline s32 RaceCarRec::Air(void) const { return airborne; }
 
 #define ARRAY_COUNT(a) (sizeof(a) / sizeof((a)[0]))
 
-extern CarBody* gCarBodies[8];
+extern CarBody* gCarBodies[kRaceCarSlots];
 
 // The HUD's stunt pop-up and a results line (StuntDisplay), and what hands them out (StuntFactory: the HUD,
 // the results list).
@@ -100,7 +100,7 @@ const char* gStuntFinalStatsLabels[15] = {
     "Stunt:FINAL_STATS_CAR_WRECK",  "Stunt:FINAL_STATS_CRASH",         "Stunt:FINAL_STATS_RING",
 };
 
-f32 gStuntScoreScale[8];  // per-car score scale
+f32 gStuntScoreScale[kRaceCarSlots];  // per-car score scale
 static FixedSimpleArray<StuntWatcher*, 8> gStuntWatchers;
 
 // One car's stunt meter (game/stuntdisp.h): the tracker array below and every tracker implement it.
@@ -749,7 +749,7 @@ public:
     virtual void Init(void) {
         int i;
         CountTracker::Init();
-        for (i = 0; i < 8; i++) {
+        for (i = 0; i < kRaceCarSlots; i++) {
             slots[i].other = 0;
             slots[i].time = -1000.0f;
             slots[i].done = 1;
@@ -767,7 +767,7 @@ public:
         }
     }
 
-    CloseCallSlot slots[8];  // offset 0x26C
+    CloseCallSlot slots[kRaceCarSlots];  // offset 0x26C
     s32 flags;               // offset 0x2CC
     u8 b2D0;                 // offset 0x2D0
     u8 turbo;                // offset 0x2D1
@@ -813,7 +813,7 @@ inline f32 CloseCallTracker::Rate(const RaceCarRec* race_car) {
     n = 0;
     any = 0;
     s = slots;
-    for (int i = 0; i < 8; i++, s++) {
+    for (int i = 0; i < kRaceCarSlots; i++, s++) {
         if (!s->done && now - s->time > 0.1f) {
             s->done = 1;
             if (!any) {
@@ -869,7 +869,7 @@ inline void CloseCallTracker::Bump(const RaceCarRec* race_car, int kind, void* o
         f32 now = gPhysicsTime;
         int recent = 0;
         CloseCallSlot* oldest;
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < kRaceCarSlots; i++) {
             CloseCallSlot* s = &slots[i];
             if (NearZero(s->time - now)) {
                 recent = 1;
@@ -879,7 +879,7 @@ inline void CloseCallTracker::Bump(const RaceCarRec* race_car, int kind, void* o
             }
         }
         oldest = 0;
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < kRaceCarSlots; i++) {
             CloseCallSlot* s = &slots[i];
             if (!oldest || s->time < oldest->time) {
                 oldest = s;
@@ -932,7 +932,7 @@ public:
             payload.value = v;
             active = 1;
             handle = payload.sequence;
-            for (i = 0; i < 8; i++) {
+            for (i = 0; i < kRaceCarSlots; i++) {
                 if (i == race_car->index) {
                     targets[i].car = -1;
                     targets[i].state = 0;
@@ -947,7 +947,7 @@ public:
     }
 
     ActionSequence* handle;              // offset 0x26C
-    ThrowTarget targets[8];  // offset 0x270
+    ThrowTarget targets[kRaceCarSlots];  // offset 0x270
     u8 active;               // offset 0x2F0
 };
 }  // namespace
@@ -1018,7 +1018,7 @@ public:
         wrecked = 0;
         completed_hit_magnitude = 0.0f;
         active_hit_magnitude = 0.0f;
-        for (i = 0; i < 8; i++) {
+        for (i = 0; i < kRaceCarSlots; i++) {
             hits[i].timer = 0.0f;
         }
     }
@@ -1028,7 +1028,7 @@ public:
         wrecked = 0;
         completed_hit_magnitude = 0.0f;
         active_hit_magnitude = 0.0f;
-        for (i = 0; i < 8; i++) {
+        for (i = 0; i < kRaceCarSlots; i++) {
             if (hits[i].Active()) {
                 int w;
                 active_hit_magnitude = MaxF(active_hit_magnitude, hits[i].mag);
@@ -1093,7 +1093,7 @@ public:
         return race_car ? !NearZero(race_car->damage) : 0;
     }
 
-    CarHit hits[8];  // offset 0x24C
+    CarHit hits[kRaceCarSlots];  // offset 0x24C
     f32 active_hit_magnitude;        // offset 0x28C
     f32 completed_hit_magnitude;        // offset 0x290
     u8 wrecked;      // offset 0x294
@@ -1399,7 +1399,7 @@ inline f32 ThrowTracker::Rate(const RaceCarRec* race_car) {
         int i;
         int alive = ActSeqIsRunning(handle);
         active = alive;
-        for (i = 0; i < 8; i++) {
+        for (i = 0; i < kRaceCarSlots; i++) {
             RateTarget(i, alive);
             int fire = targets[i].state == 5 && targets[i].prev != 5;
             if (fire) {
@@ -1563,7 +1563,7 @@ inline CarHitTracker::CarHitTracker(StuntFactory* h, int c) : Tracker(h, c) {
     completed_hit_magnitude = 0.0f;
     active_hit_magnitude = 0.0f;
     wrecked = 0;
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < kRaceCarSlots; i++) {
         hits[i].timer = 0.0f;
     }
 }

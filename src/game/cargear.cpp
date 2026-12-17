@@ -2,6 +2,7 @@
 // its ratios from the car, finds the upshift speeds by sweeping the engine curve (carelem) until the
 // next gear pulls harder, and shifts automatically with a short delay between shifts. Names are
 // guesses apart from the "carelmgr"/"carelem" tags.
+#include "game/raceopts.h"
 #include "game/mem.h"
 #include <stdlib.h>
 #include <string.h>
@@ -15,7 +16,7 @@
 
 #include "game/drawable.h"
 
-extern CarBody* gCarBodies[8];
+extern CarBody* gCarBodies[kRaceCarSlots];
 
 #include "game/carelem.h"
 

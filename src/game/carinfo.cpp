@@ -2,6 +2,7 @@
 // cars, plus the race order. Names are guesses apart from the allocation tag.
 // Allocation tag "CarMgr::info"; read by the HUD and effects.
 // Talks to: cartype; filled from world.cpp each frame (SetCarParamsAndOrder).
+#include "game/raceopts.h"
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -16,10 +17,10 @@ extern "C" {
 
 // CarInfo: game/carinfo.h.
 struct CarMgr {
-    CarInfo cars[8];  // offset 0x0
+    CarInfo cars[kRaceCarSlots];  // offset 0x0
     s32 count;        // offset 0x5E0
     s32 humans;       // offset 0x5E4
-    s32 order[8];     // offset 0x5E8
+    s32 order[kRaceCarSlots];     // offset 0x5E8
 };
 
 static inline int IsRemote(int car, s32 type) {
@@ -47,7 +48,7 @@ void InitializeCarManager(void) {
     gCarManagerInitialized = 1;
     gCarManager = new ("CarMgr::info") CarMgr;
     memset(gCarManager, 0, sizeof(CarMgr));
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < kRaceCarSlots; i++) {
         gCarManager->order[i] = i;
     }
 }

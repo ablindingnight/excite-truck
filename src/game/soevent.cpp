@@ -4,6 +4,7 @@
 // mutable physics objects ("chunk%d", see mutphob) thrown off the object. Names are guesses apart
 // from the strings.
 // Talks to: mutphob, sphcoll, model, random, eve.
+#include "game/raceopts.h"
 #include "game/sphcoll.h"
 #include "game/physics.h"
 #include <string.h>
@@ -94,7 +95,7 @@ HeldEffect gHeldEffects[8];
 SoEvent gSoEvents[32];
 
 // Starts holding effect 'e' until 't' at world point 'p', kept in the car's frame.
-extern CarBody* gCarBodies[8];
+extern CarBody* gCarBodies[kRaceCarSlots];
 
 extern "C" {
 

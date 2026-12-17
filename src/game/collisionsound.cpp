@@ -2,6 +2,7 @@
 // "CollisionSoundMan": picks and plays crash and scrape sounds from contacts, from pooled sound slots,
 // and registers replay message handlers so they replay too.
 // Talks to: sound, physreplay, deity, carbody.
+#include "game/raceopts.h"
 #include "game/amaster.h"
 #include "game/mem.h"
 #include "game/physics.h"
@@ -50,7 +51,7 @@ extern const KeyInfo gCollisionKeyInfo[43];
 
 void __destroy_arr(void*,void*,int,int);
 void qsort(void*,unsigned long,unsigned long,int(*)(const void*,const void*));
-extern int gCollisionEffectFrames[8];
+extern int gCollisionEffectFrames[kRaceCarSlots];
 extern CollisionSoundManager* gCollisionSoundManagerPtr;
 
 void __construct_array(void*,void*,void*,int,int);
@@ -257,6 +258,6 @@ extern const KeyInfo gCollisionKeyInfo[43]={
 }
 
 extern "C" {
-int gCollisionEffectFrames[8];
+int gCollisionEffectFrames[kRaceCarSlots];
 CollisionSoundManager* gCollisionSoundManagerPtr;
 }

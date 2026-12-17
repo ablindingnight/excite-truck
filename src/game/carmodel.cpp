@@ -5,6 +5,7 @@
 // car last. Names are guesses apart from the strings.
 // DrawCarModels draws all eight.
 // Talks to: animobj (base), wheelmod, drivmod, model, mrender, world, stuntpart.
+#include "game/raceopts.h"
 #include "game/stuntpart.h"
 #include "game/phystask.h"
 #include "game/carinfo.h"
@@ -82,7 +83,7 @@ void MarkBoneMgrDirty(void);
 
 extern u8 gSkipLeftoverMaskedDraw;
 
-CarModel* gCarModels[8];
+CarModel* gCarModels[kRaceCarSlots];
 CarTint gCarLighting;
 
 extern const f32 WheelTurnAngle;
@@ -322,17 +323,17 @@ void DrawCarModels(CarModel* m, u32 pass) {
         return;
     }
     CarModel** model_slot = gCarModels;
-    for (int i = 0; *model_slot && i < 8; model_slot++, i++) {
+    for (int i = 0; *model_slot && i < kRaceCarSlots; model_slot++, i++) {
         if (pass != GetCarModelDrawPass(*model_slot)) {
             UpdateCarLodBasedOnDistance(*model_slot);
         }
     }
     CarModel* mine = CarAt(GetViewCar(-1));
-    CarModel* list[8];
+    CarModel* list[kRaceCarSlots];
     int n = 0;
     model_slot = gCarModels;
     CarModel** draw_slot = list;
-    for (int i = 0; *model_slot && i < 8; model_slot++, i++) {
+    for (int i = 0; *model_slot && i < kRaceCarSlots; model_slot++, i++) {
         if (*model_slot != mine) {
             *draw_slot++ = *model_slot;
             n++;

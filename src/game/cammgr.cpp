@@ -500,7 +500,7 @@ void ResetCameraManager(void) {
     ResetCameraMountSelection(0);
     ResetCameraHeightTracking();
     f32* q = gCamZoomTimers;
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < kRaceCarSlots; i++) {
         *q++ = 0.0f;
     }
 }
@@ -622,7 +622,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
         view->carId = c->car->hint[0];
     }
     if (!IsPhysicsPaused()) {
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < kRaceCarSlots; i++) {
             f32 v = gCamZoomTimers[i] - 0.016683351f;
             gCamZoomTimers[i] = (0.0f > v) ? 0.0f : v;
         }
@@ -734,7 +734,7 @@ ValMatrix gFreeCamPose;
 CamRec gCameraRecords[4];
 ValMatrix gFixedCameraFrame;
 ValMatrix gTracksideCamFrame;
-f32 gCamZoomTimers[8];
+f32 gCamZoomTimers[kRaceCarSlots];
 ShakeEntry gCamShakeTable[100];
 s32 gPendingCameraOffsets[4];
 f32 gPassByRangeSq = Sq(30.0f);
@@ -1247,7 +1247,7 @@ void GetCameraPoseAndFov(int view_index, ValMatrix* out, f32* fov) {
 void UpdateCamMode(CamRec* c, u8* own, int idx) { UpdateCameraMode(c, own, idx); }
 
 f32 GetCamZoomTimer(int i) {
-    if (i >= 0 && (u32)i < 8) {
+    if (i >= 0 && (u32)i < kRaceCarSlots) {
         return gCamZoomTimers[i];
     }
     return 0.0f;
@@ -1258,7 +1258,7 @@ void SetCameraFarPlane(f32 farPlane) { gCameraFarPlane = farPlane; }
 int HandleCameraZoomEvent(const void* event_data) {
     const s32* car_index = (const s32*)event_data;
     s32 i = *car_index;
-    if (i >= 0 && (u32)i < 8) {
+    if (i >= 0 && (u32)i < kRaceCarSlots) {
         gCamZoomTimers[i] = 0.5f;
     }
     return 4;

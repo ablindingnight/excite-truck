@@ -4,6 +4,7 @@
 // garage.val layout, fading out a few seconds after the last input. Names are guesses apart from the
 // strings.
 // Talks to: carbody (tweak visitor), phystask, ovlayout, dashhelper, uidraw.
+#include "game/raceopts.h"
 #include "game/common.h"
 #include "game/ovlayout.h"
 #include "game/uidraw.h"
@@ -39,7 +40,7 @@ struct Tweak {
 
 extern "C" {
   // visit the car's tweaks
-extern CarBody* gCarBodies[8];
+extern CarBody* gCarBodies[kRaceCarSlots];
 void RegisterTweakVariable(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step);
 }
 

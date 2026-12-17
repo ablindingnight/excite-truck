@@ -2,6 +2,7 @@
 // warning, grade, lap title, continue prompt and out-of-time text, drawn from the betalyt/betares/laptitle
 // layout sets. Class and function names are guesses.
 // Talks to: ovlayout, gradesched, locale, sound, phystask; used by the race modes.
+#include "game/raceopts.h"
 #include "game/mem.h"
 #include "game/physics.h"
 #include <math.h>
@@ -72,7 +73,7 @@ public:
     virtual void Draw(int player, int unused);
     virtual void Reset(void);
 
-    HeatState state[8];  // offset 0x4
+    HeatState state[kRaceCarSlots];  // offset 0x4
 };
 
 class GradeOverlay : public Overlay {
@@ -87,7 +88,7 @@ public:
     virtual void Draw(int player, int score);
     virtual void Reset(void);
 
-    s32 grades[8];    // offset 0x4
+    s32 grades[kRaceCarSlots];    // offset 0x4
     GameSound* sound;     // offset 0x24
     Timer popTimer;   // offset 0x28
     Timer fadeTimer;  // offset 0x30
@@ -104,7 +105,7 @@ public:
     virtual void Draw(int player, int unused);
     virtual void Reset(void);
 
-    LapState state[8];  // offset 0x4
+    LapState state[kRaceCarSlots];  // offset 0x4
 };
 
 class ContinueOverlay : public Overlay {
@@ -469,7 +470,7 @@ inline void LapTitleOverlay::Draw(int player, int unused) {
 }
 
 inline void LapTitleOverlay::Reset(void) {
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < kRaceCarSlots; i++) {
         state[i].lap = 0;
         state[i].start = -999.0f;
     }

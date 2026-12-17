@@ -270,7 +270,7 @@ public:
     FixedSimpleArray<Bound*, 16> regions;  // offset 0x90
     f32 minT;                        // offset 0xDC
     f32 maxT;                        // offset 0xE0
-    CarLine cars[8];                 // offset 0xE4
+    CarLine cars[kRaceCarSlots];                 // offset 0xE4
 };
 }  // namespace
 

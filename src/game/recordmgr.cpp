@@ -93,10 +93,10 @@ struct LapResultTable {
 struct CarLapTable {
     CarLapTable(void) {
         memset(t, 0, sizeof(t));
-        n = 8;
+        n = kRaceCarSlots;
     }
     ~CarLapTable(void) {
-        for (u32 i = 0; i < 8; i++) {
+        for (u32 i = 0; i < kRaceCarSlots; i++) {
             if (t[i]) {
                 delete t[i];
                 t[i] = 0;
@@ -104,7 +104,7 @@ struct CarLapTable {
         }
     }
     void Reset(void) {
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < kRaceCarSlots; i++) {
             if (t[i]) {
                 t[i]->Reset();
             }
@@ -113,7 +113,7 @@ struct CarLapTable {
     void CreateLapTable(int i) {
         t[i] = new ("LapResultTable") LapResultTable;
     }
-    LapResultTable* t[8];  // offset 0x0
+    LapResultTable* t[kRaceCarSlots];  // offset 0x0
     s32 n;                 // offset 0x20
 };
 
@@ -140,16 +140,16 @@ s32 gRecordTotalLaps;  // total laps
 f32 gRecordTimeScale;  // time scale
 u8 gRaceResultsLocked;
 u8 gRaceResultsActive;
-Lap2 gRaceBestLaps[8];
+Lap2 gRaceBestLaps[kRaceCarSlots];
 RaceCars gRaceEntries;
 // Sorted entry indices; separate owner inferred from actual pooled address operation.
-static s32 sRaceOrder[8];
+static s32 sRaceOrder[kRaceCarSlots];
 // Four 16-byte race scratch slots; name/ownership provisional from reset use.
 static u8 sRaceScratch[4][0x10];
 
 struct Leaders {
     s32 n;
-    s32 idx[8];
+    s32 idx[kRaceCarSlots];
     s32 best;
 };
 

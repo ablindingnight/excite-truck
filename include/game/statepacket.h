@@ -1,5 +1,6 @@
 #ifndef GAME_STATEPACKET_H
 #define GAME_STATEPACKET_H
+#include "game/raceopts.h"
 #include "game/event.h"
 
 #include "game/common.h"
@@ -47,7 +48,7 @@ struct StatePacket {
     s32 nViews;                // offset 0x394
     s32 serial;                // offset 0x398
     s32 countdown;            // 0x39C
-    DState race_states[8];     // 0x3A0
+    DState race_states[kRaceCarSlots];     // 0x3A0
     s32 leaderLap;            // 0x560
     s32 first;                // 0x564
     s32 laps;                 // 0x568

@@ -43,7 +43,7 @@
 
 extern "C" {
 void AwardBetaCar(int id, int kind, f32 v);
-extern RaceCarRec* gCarBodies[8];
+extern RaceCarRec* gCarBodies[kRaceCarSlots];
 }
 
 #include "game/updatable.h"
@@ -121,7 +121,7 @@ public:
     virtual void End(void);
     int DrawGauge(int view);
 
-    CrashState cars[8];      // offset 0x4
+    CrashState cars[kRaceCarSlots];      // offset 0x4
     ILayout* layout;         // offset 0xE4
     s32 zoneTex;             // offset 0xE8
     s32 tapTex;              // offset 0xEC
