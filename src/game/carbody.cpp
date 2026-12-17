@@ -594,9 +594,9 @@ void BuildCarBodyCollision(CarBody* car, CarDesc* desc) {
     RVec3 rear(0.7f, 0.1f, 1.0f);
     RVec3 mid(0.7f, 0.1f, 1.0f);
     f32 xSide = maxX - h;
-    f32 zFront = 0.44999998f + minZ;
-    f32 yFront = 0.44999998f + minY;
-    f32 xFront = maxX - 0.44999998f;
+    f32 zFront = 0.45f + minZ;
+    f32 yFront = 0.45f + minY;
+    f32 xFront = maxX - 0.45f;
     f32 zFrontMid = 0.5f * (zFront + zMid);
     RVec3 front(0.7f, 0.1f, 1.0f);
     AddSpherePart(car->body_shape, BodyPoint(car, -b, In(10.0f) + yRear, zRear), mid, 0.36f, stiff, damp, mass, invMass);
@@ -606,11 +606,11 @@ void BuildCarBodyCollision(CarBody* car, CarDesc* desc) {
     AddSpherePart(car->body_shape, BodyPoint(car, a, In(10.0f) + yMid, zRearMid), mid, 0.45000002f, stiff, damp, mass, invMass);
     AddSpherePart(car->body_shape, BodyPoint(car, 0.8f * -xSide, In(10.0f) + ySide, zMid), rear, h, stiff, damp, mass, invMass);
     AddSpherePart(car->body_shape, BodyPoint(car, 0.8f * xSide, In(10.0f) + ySide, zMid), rear, h, stiff, damp, mass, invMass);
-    AddSpherePart(car->body_shape, BodyPoint(car, -xFront, In(10.0f) + yFront, zFrontMid), front, 0.44999998f, stiff, damp, mass, invMass);
-    AddSpherePart(car->body_shape, BodyPoint(car, xFront, In(10.0f) + yFront, zFrontMid), front, 0.44999998f, stiff, damp, mass, invMass);
-    AddSpherePart(car->body_shape, BodyPoint(car, -xFront, In(10.0f) + yFront, zFront), front, 0.44999998f, stiff, damp, mass, invMass);
-    AddSpherePart(car->body_shape, BodyPoint(car, 0.0f, In(10.0f) + yFront, zFront), front, 0.44999998f, stiff, damp, mass, invMass);
-    AddSpherePart(car->body_shape, BodyPoint(car, xFront, In(10.0f) + yFront, zFront), front, 0.44999998f, stiff, damp, mass, invMass);
+    AddSpherePart(car->body_shape, BodyPoint(car, -xFront, In(10.0f) + yFront, zFrontMid), front, 0.45f, stiff, damp, mass, invMass);
+    AddSpherePart(car->body_shape, BodyPoint(car, xFront, In(10.0f) + yFront, zFrontMid), front, 0.45f, stiff, damp, mass, invMass);
+    AddSpherePart(car->body_shape, BodyPoint(car, -xFront, In(10.0f) + yFront, zFront), front, 0.45f, stiff, damp, mass, invMass);
+    AddSpherePart(car->body_shape, BodyPoint(car, 0.0f, In(10.0f) + yFront, zFront), front, 0.45f, stiff, damp, mass, invMass);
+    AddSpherePart(car->body_shape, BodyPoint(car, xFront, In(10.0f) + yFront, zFront), front, 0.45f, stiff, damp, mass, invMass);
     RVec3 center(0.5f * (maxX + minX), 0.5f * (maxY + minY), 0.5f * (maxZ + minZ));
     CollShape* box = new ("car_box") OrientedBoxShape(&car->mtx, center, car, 5.0f * stiff, damp, 0.5f * (maxX - minX), 0.5f * (maxY - minY),
                           0.5f * (maxZ - minZ));
