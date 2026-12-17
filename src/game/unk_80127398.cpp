@@ -8,10 +8,10 @@
 #include "game/unk_80127398.h"
 #include "game/moduletag.h"
 #include <revolution/OS/OSAlarm.h>
+#include "game/kernel.h"
 
 extern "C" {
 
-extern "C" void PlatExitProcess(int code);
 #include "game/callbacklist.h"
 
 extern u8 gRaceAbortRequested;

@@ -51,6 +51,7 @@
 #include <math.h>
 #include "game/unk_80127398.h"
 #include "game/mrender.h"
+#include "game/discerr.h"
 
 // GXColor: the SDK's.
 
@@ -68,9 +69,6 @@ f32 __cvt_sll_flt(s64 v);
 u32 __cvt_fp2unsigned(f64 v);
 
 int IsProgressiveMode(void);
-void ClearPostRetraceCallback(void);
-void SetupSystemCallbacks(void);
-void drIdle(void);
 void InitializeRomFont(void);
 void InitializeBoneManager(void);
 void FreeBoneMgr(void);

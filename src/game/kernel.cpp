@@ -43,7 +43,6 @@ void radfree(void* allocation);
 int DVDCancelAll(void);
 void __WPADShutdown(void);
 s32 WPADGetStatus(void);
-int IsResetRequested(void);
 
 }
 

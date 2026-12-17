@@ -75,7 +75,7 @@ void ResetSystem(int mode);
 }
 #endif
 
-extern "C" void RegisterResetCallback(int (*callback)(int phase, int mode), const char* name);
+extern "C" void RegisterResetCallback(int (*cb)(int phase, int mode), const char* name);
 
 #ifdef __cplusplus
 extern "C" {
@@ -85,6 +85,15 @@ void ClearNextVideoBusy(Video* video);
 void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f32 alpha);
 void FlushVideoLumaPlane(Video* video);
 void FreeVideoMemory(Video* video);
+#ifdef __cplusplus
+}
+#endif
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void PlatExitProcess(int code);
 #ifdef __cplusplus
 }
 #endif

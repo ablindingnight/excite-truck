@@ -13,4 +13,16 @@ int IsDiscErrorActive(void);
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void ClearPostRetraceCallback(void);
+int IsResetRequested(void);
+void SetupSystemCallbacks(void);
+void drIdle(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

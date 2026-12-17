@@ -372,7 +372,6 @@ struct KeyDetect {char label[24];Binding* binding;};
 typedef char KeyDetectSize28[sizeof(KeyDetect)==28?1:-1];
 extern "C" {
 extern KeyDetect gKeyDetect;
-void DebugPrint(const char*,...);
 int UpdateKeyDetect(int* result);
 void DrawTabBox(gArtSet* self,float x,float y,float width,float height);
 }

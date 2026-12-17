@@ -16,6 +16,7 @@
 #include "game/weather.h"
 #include "game/ground.h"
 #include "game/carinfo.h"
+#include "game/random.h"
 
 struct StatePacket;
 #include "game/sphcoll.h"
@@ -95,7 +96,6 @@ void ResetWorldMorphs(void);
 void InitializeCrashMode(void);
 void InitializePathManager(void);
 void InitReplayFlags(void);
-extern "C" void SeedRandomGenerator(int index, int ij, int kl);
 void InitPhobList(void);
 void InitializeCollisionSoundManager(void);
 void InitializeTireList(void);
