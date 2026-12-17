@@ -58,7 +58,7 @@ void UIObjectsImpl::AddFont(const char* name, const char* file) {
 void UIObjectsImpl::AddSound(const char* name, const char* file, u8 loop) {
     UISound* e = &sounds.data[sounds.count++];
     SafeStrCopy(e->name, name, sizeof(e->name));
-    e->snd = CreateSound2D(file, 0);
+    e->snd = CreateSound2D(file, kSndClassUi);
     e->volume = 1.0f;
     e->loop = loop;
 }

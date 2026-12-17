@@ -14,7 +14,7 @@ class TireSound {
 public:
     TireSound(char* car) {
         this->car = (CarBody*)car;
-        squeal = Create3DSound("squeal.sfx", 4, &this->car->vel, &this->car->mtx.pos);
+        squeal = Create3DSound("squeal.sfx", kSndClassTireSqueal, &this->car->vel, &this->car->mtx.pos);
         if (squeal) {
             squeal->player = this->car->index;
         }

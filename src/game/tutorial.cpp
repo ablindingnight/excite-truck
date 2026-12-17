@@ -1229,7 +1229,7 @@ inline void Challenge::Init(void) {
         radius = m / 2.0f;
     }
     tex = LoadTextureByName("zonelite.tex", 0);
-    snd = CreateSound2D("levelup.sfx", 1);
+    snd = CreateSound2D("levelup.sfx", kSndClassCountdown);
     pillars = node->GetBool("draw_pillars", 0);
     if (sscanf(node->GetString("pillar_color", "#ffffff00"), "#%x", &color) != 1) {
         color = -1;

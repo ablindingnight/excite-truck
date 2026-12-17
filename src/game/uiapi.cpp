@@ -237,7 +237,7 @@ extern "C" void UIBeginMode(int mode) {
     for (i = 0; i < 8; i++) {
         if (gUISounds[i].bank) {
             for (int j = 0; j < 4; j++) {
-                gUISounds[i].voices[j] = CreateSound2D(gUISounds[i].bank, 0);
+                gUISounds[i].voices[j] = CreateSound2D(gUISounds[i].bank, kSndClassUi);
             }
         }
     }

@@ -175,14 +175,14 @@ void LoadPopupDefinitions(void) {
         DebugPrint("Popup: Couldn't find file %s", file);
     }
     gPopupVolumeHandle = AllocateVolumeHandle("Popup");
-    gLevelUpSound = CreateSound2D("levelup.sfx", 0);
+    gLevelUpSound = CreateSound2D("levelup.sfx", kSndClassUi);
     f32 vol = 1.0f;
     GetOrSetOptionFloat(4, "effects_volume", &vol);
     if (gLevelUpSound) {
         gLevelUpSound->SetVolume(vol);
     }
     for (u32 j = 0; j < 4; j++) {
-        gTutorialInstructionSounds[j] = CreateSound2D("tut_instr.sfx", 0);
+        gTutorialInstructionSounds[j] = CreateSound2D("tut_instr.sfx", kSndClassUi);
         if (gTutorialInstructionSounds[j]) {
             gTutorialInstructionSounds[j]->SetVolume(vol);
         }

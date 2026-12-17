@@ -118,7 +118,7 @@ void LoadMusicTracks(void) {
             LoadSoundPackage(gTrackMusicSongName);
             for (int part = 0; part < 1; part++) {
                 if (t->name[0]) {
-                    t->snd[part] = CreateSound2D(t->name, 0);
+                    t->snd[part] = CreateSound2D(t->name, kSndClassUi);
                 }
                 if (t->snd[part]) {
                     t->snd[part]->SetPan(0.0f);
@@ -133,7 +133,7 @@ void LoadMusicTracks(void) {
 
 void LoadGoalLineSound(void) {
     InitTrackMusic();
-    gGoalLineSound = CreateSound2D("goalline.sfx", 1);
+    gGoalLineSound = CreateSound2D("goalline.sfx", kSndClassCountdown);
     gMusicLoadingSeen = 0;
     gMusicFollowsWorldFade = 0;
 }

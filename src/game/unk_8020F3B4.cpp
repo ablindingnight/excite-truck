@@ -406,7 +406,7 @@ void RegisterTrackMusicSaveData(void) {
 }
  
 void InitTrackMusic(void) {
-    gTrackMusicGoalLineSound = CreateSound2D("goalline.sfx", 1);
+    gTrackMusicGoalLineSound = CreateSound2D("goalline.sfx", kSndClassCountdown);
     RequestMp3Abort();
     ClearMp3TrackRequest();
     SelectEventTrackMusic();

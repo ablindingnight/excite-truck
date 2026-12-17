@@ -887,8 +887,8 @@ struct RaceTimer {
         limit = GetEvent(GetPhysicsRaceOpts()->event)->node->GetFloat("time_limit", 300.0f);
         limit0 = limit;
         finishTimeout = GetDifficultyFloat("finish_timeout");
-        tick = CreateSound2D("clocktick.sfx", 1);
-        timeout = CreateSound2D("timeout.sfx", 1);
+        tick = CreateSound2D("clocktick.sfx", kSndClassCountdown);
+        timeout = CreateSound2D("timeout.sfx", kSndClassCountdown);
         now = 0.0f;
         running = 0;
             StopSound(tick);
@@ -2079,9 +2079,9 @@ inline BetaMaster::BetaMaster(void) {
     AddPhysicsListener(this);
     AddCarListener(this);
     AddRaceListener(this);
-    coinSnd = CreateSound2D("pickup_coin.sfx", 1);
-    starSnd = CreateSound2D("pickup_star.sfx", 1);
-    preraceSnd = CreateSound2D("prerace.sfx", 1);
+    coinSnd = CreateSound2D("pickup_coin.sfx", kSndClassCountdown);
+    starSnd = CreateSound2D("pickup_star.sfx", kSndClassCountdown);
+    preraceSnd = CreateSound2D("prerace.sfx", kSndClassCountdown);
     prerace_started = 0;
     gBetaDigitFont = gTextGetFont("digiface.gtx");
     fn_80167834();
@@ -2329,9 +2329,9 @@ inline void FinishAnimation::Setup(void) {
     }
     difficulty_level = GetDifficultyLevel() + 1;
     animArg = anim->Add("a_beta_finish.val", (int)table);
-    bonusSnd = CreateSound2D("pr_score.sfx", 1);
-    noBonusSnd = CreateSound2D("pr_score_nobonus.sfx", 1);
-    transitionSnd = CreateSound2D("pr_transition.sfx", 1);
+    bonusSnd = CreateSound2D("pr_score.sfx", kSndClassCountdown);
+    noBonusSnd = CreateSound2D("pr_score_nobonus.sfx", kSndClassCountdown);
+    transitionSnd = CreateSound2D("pr_transition.sfx", kSndClassCountdown);
 }
 
 #include "game/tableref.h"
@@ -3609,7 +3609,7 @@ inline CarHud::CarHud(int car, int acar) {
     if (acar) {
         bonusSnd = 0;
     } else {
-        bonusSnd = CreateSoundDash(bonus, 1, car, 0);
+        bonusSnd = CreateSoundDash(bonus, kSndClassCountdown, car, 0);
     }
     if (bonusSnd) {
         bonusSnd->SetVolume(1.0f);
@@ -3617,7 +3617,7 @@ inline CarHud::CarHud(int car, int acar) {
     if (acar) {
         bigSnd = 0;
     } else {
-        bigSnd = CreateSoundDash(big, 1, car, 2);
+        bigSnd = CreateSoundDash(big, kSndClassCountdown, car, 2);
     }
     if (bigSnd) {
         bigSnd->SetVolume(1.0f);
@@ -3663,11 +3663,11 @@ inline void BetaMaster::InitCar(int i) {
         cars[i].fullSnd = 0;
         cars[i].starSnd = 0;
         if (!acar) {
-            cars[i].starSnd = CreateSoundDash("boing.sfx", 1, cars[i].id, 2);
+            cars[i].starSnd = CreateSoundDash("boing.sfx", kSndClassCountdown, cars[i].id, 2);
             if (cars[i].starSnd) {
                 cars[i].starSnd->SetVolume(1.0f);
             }
-            cars[i].fullSnd = CreateSoundDash("counter.sfx", 7, cars[i].id, 0);
+            cars[i].fullSnd = CreateSoundDash("counter.sfx", kSndClassGearChange, cars[i].id, 0);
         }
 }
 

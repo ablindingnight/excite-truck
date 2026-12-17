@@ -169,10 +169,10 @@ public:
         int j;
         index = 0;
         for (i = 0; i < 3; i++) {
-            sounds[0][i] = CreateSound2D("rd_press.sfx", 0);
+            sounds[0][i] = CreateSound2D("rd_press.sfx", kSndClassUi);
         }
         for (j = 0; j < 3; j++) {
-            sounds[1][j] = CreateSound2D("rd_accept.sfx", 0);
+            sounds[1][j] = CreateSound2D("rd_accept.sfx", kSndClassUi);
         }
         UpdateVolume();
     }
@@ -622,8 +622,8 @@ void UnloadHelpArrow(void) {
 
 void LoadStartSounds(const char* name) {
     gDashCountdownArt = gArtGet(name);
-    gDashCountdownLowSound = CreateSound2D("321low.sfx", 1);
-    gDashCountdownHighSound = CreateSound2D("321high.sfx", 1);
+    gDashCountdownLowSound = CreateSound2D("321low.sfx", kSndClassCountdown);
+    gDashCountdownHighSound = CreateSound2D("321high.sfx", kSndClassCountdown);
 }
 
 void ClearDashboardResources(void) {

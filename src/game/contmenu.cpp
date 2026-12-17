@@ -185,7 +185,7 @@ public:
     SpeakerItem(void) {
         changed = 0;
         mask = 0;
-        sound = CreateSound2D("a_accept.sfx", 0);
+        sound = CreateSound2D("a_accept.sfx", kSndClassUi);
         if (sound) {
             sound->SetVolume(1.0f);
         } else {

@@ -93,19 +93,19 @@ inline CarSound::CarSound(CarBody *vehicle) {
     const long type = vehicle->type;
     isCar = type == 'PCAR';
     if (isCar) {
-        this->waterBounce = Create3DSound("waterbounce.sfx", 5, vel, pos);
-        this->airSound = Create3DSound("airtime.sfx", 8, vel, pos);
+        this->waterBounce = Create3DSound("waterbounce.sfx", kSndClassCrash, vel, pos);
+        this->airSound = Create3DSound("airtime.sfx", kSndClassWind, vel, pos);
     } else {
         this->waterBounce = 0;
         this->airSound = 0;
     }
-    this->backfire = Create3DSound("backfire.sfx", 5, vel, pos);
+    this->backfire = Create3DSound("backfire.sfx", kSndClassCrash, vel, pos);
     this->boostSoundCount = 0;
     memset(this->boostSounds, 0, 8);
     this->boostSound = 0;
     for (i = 0; i < 2; i++) {
         SafeSprintf(buf, 0x20, "boost%d.sfx", i + 1);
-        this->boostSounds[i] = Create3DSound(buf, 5, vel, pos);
+        this->boostSounds[i] = Create3DSound(buf, kSndClassCrash, vel, pos);
         if (this->boostSounds[i] == 0) break;
         this->boostSounds[i]->player = player;
         this->boostSounds[i]->SetPitch(1.0f);
@@ -113,7 +113,7 @@ inline CarSound::CarSound(CarBody *vehicle) {
         this->boostSoundCount++;
     }
     if (isCar) {
-        this->manualBoost = Create3DSound("boost_manual.sfx", 5, vel, pos);
+        this->manualBoost = Create3DSound("boost_manual.sfx", kSndClassCrash, vel, pos);
     } else {
         this->manualBoost = 0;
     }
@@ -124,15 +124,15 @@ inline CarSound::CarSound(CarBody *vehicle) {
     if (this->waterBounce != 0) this->waterBounce->player = player;
     if (this->airSound != 0) this->airSound->player = player;
     if (isCar) {
-        this->land = Create3DSound("car_gnd1.sfx", 5, vel, pos);
+        this->land = Create3DSound("car_gnd1.sfx", kSndClassCrash, vel, pos);
     } else {
         this->land = 0;
     }
-    this->badLand = Create3DSound("badland.sfx", 5, vel, pos);
-    this->waterDrive = Create3DSound("waterdrive.sfx", 5, vel, pos);
+    this->badLand = Create3DSound("badland.sfx", kSndClassCrash, vel, pos);
+    this->waterDrive = Create3DSound("waterdrive.sfx", kSndClassCrash, vel, pos);
     if (isCar) {
-        this->waterIn = Create3DSound("water_in.sfx", 5, vel, pos);
-        this->waterOut = Create3DSound("water_out.sfx", 5, vel, pos);
+        this->waterIn = Create3DSound("water_in.sfx", kSndClassCrash, vel, pos);
+        this->waterOut = Create3DSound("water_out.sfx", kSndClassCrash, vel, pos);
     } else {
         this->waterIn = 0;
         this->waterOut = 0;
@@ -140,16 +140,16 @@ inline CarSound::CarSound(CarBody *vehicle) {
     if (this->waterDrive != 0) this->waterDrive->player = player;
     if (this->waterIn != 0) this->waterIn->player = player;
     if (this->waterOut != 0) this->waterOut->player = player;
-    this->dirtSkid = Create3DSound("dirtskid.sfx", 5, vel, pos);
+    this->dirtSkid = Create3DSound("dirtskid.sfx", kSndClassCrash, vel, pos);
     if (this->dirtSkid != 0) this->dirtSkid->player = player;
     if (isCar) {
-        this->niceLand = Create3DSound("niceland.sfx", 5, vel, pos);
-        this->turboTap = Create3DSound("boost_turbotap.sfx", 5, vel, pos);
-        this->heatBeep = CreateSoundDash("heatbeep.sfx", 1, player, 2);
-        this->overheat = CreateSoundDash("overheat.sfx", 1, player, 2);
-        this->overheatStart = CreateSoundDash("overheat_start.sfx", 1, player, 2);
-        this->waterSink = CreateSoundDash("watersink.sfx", 1, player, 0);
-        this->invulnerable = CreateSoundDash("invulnerable.sfx", 1, player, 0);
+        this->niceLand = Create3DSound("niceland.sfx", kSndClassCrash, vel, pos);
+        this->turboTap = Create3DSound("boost_turbotap.sfx", kSndClassCrash, vel, pos);
+        this->heatBeep = CreateSoundDash("heatbeep.sfx", kSndClassCountdown, player, 2);
+        this->overheat = CreateSoundDash("overheat.sfx", kSndClassCountdown, player, 2);
+        this->overheatStart = CreateSoundDash("overheat_start.sfx", kSndClassCountdown, player, 2);
+        this->waterSink = CreateSoundDash("watersink.sfx", kSndClassCountdown, player, 0);
+        this->invulnerable = CreateSoundDash("invulnerable.sfx", kSndClassCountdown, player, 0);
     } else {
         this->niceLand = 0;
         this->turboTap = 0;

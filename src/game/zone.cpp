@@ -787,7 +787,7 @@ public:
 }
 
 static inline void LoadSound(GameSound*& sound, const char* name) {
-    sound = CreateSound2D(name, 1);
+    sound = CreateSound2D(name, kSndClassCountdown);
     if (!sound) {
         GamePanic("%s does not exist", name);
     }
@@ -1078,7 +1078,7 @@ ZoneMaster::ZoneMaster(RaceSetup* race) : level_timer(0.8f), perfect_level_timer
     level_color = -1;
     results_locked = 0;
     ringModel = mrModelLoad("unitring.mod", 0, 0);
-    prerace = CreateSound2D("chal_prerace.sfx", 1);
+    prerace = CreateSound2D("chal_prerace.sfx", kSndClassCountdown);
     prerace_started = 0;
 }
 
@@ -2482,12 +2482,12 @@ inline void ZoneHud::Init(void) {
     FormatTime(timeLeft, 0x14, 2, 15.0f);
     level = GetDifficultyLevel() + 1;
     animId = layout->Add("a_zone_finish.val", (int)(b));
-    timeBonusAnim = CreateSound2D("pr_gatechal1.sfx", 1);
-    noTimeBonusAnim = CreateSound2D("pr_gatechal1_nobonus.sfx", 1);
-    ringAnim = CreateSound2D("pr_gatechal2.sfx", 1);
-    outro = CreateSound2D("pr_transition.sfx", 1);
-    complete1 = CreateSound2D("levelup.sfx", 1);
-    complete2 = CreateSound2D("timeout.sfx", 1);
+    timeBonusAnim = CreateSound2D("pr_gatechal1.sfx", kSndClassCountdown);
+    noTimeBonusAnim = CreateSound2D("pr_gatechal1_nobonus.sfx", kSndClassCountdown);
+    ringAnim = CreateSound2D("pr_gatechal2.sfx", kSndClassCountdown);
+    outro = CreateSound2D("pr_transition.sfx", kSndClassCountdown);
+    complete1 = CreateSound2D("levelup.sfx", kSndClassCountdown);
+    complete2 = CreateSound2D("timeout.sfx", kSndClassCountdown);
 }
 
 inline void ZoneMaster::UnloadOverlays(void) { hud.Clear(); }

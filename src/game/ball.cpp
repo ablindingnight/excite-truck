@@ -324,9 +324,9 @@ inline void Ball::CreateShape(f32 stiff, f32 skin, f32 radius, const RVec3& c) {
 inline void Ball::CreateSounds(void) {
     startPos = mtx.pos;
     explPos = mtx.pos;
-    sndStart = Create3DSound("chkstart.sfx", 5, &vel, &startPos);
-    sndRoll = Create3DSound("chkroll.sfx", 8, &vel, &mtx.pos);
-    sndExpl = Create3DSound("explode.sfx", 5, &vel, &explPos);
+    sndStart = Create3DSound("chkstart.sfx", kSndClassCrash, &vel, &startPos);
+    sndRoll = Create3DSound("chkroll.sfx", kSndClassWind, &vel, &mtx.pos);
+    sndExpl = Create3DSound("explode.sfx", kSndClassCrash, &vel, &explPos);
 }
 
 void Ball::Init(BodyDesc* desc) {

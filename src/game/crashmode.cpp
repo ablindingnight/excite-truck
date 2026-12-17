@@ -89,12 +89,12 @@ public:
         zoneTex = LoadTextureByName("zonetex.tex", 0);
         tapTex = LoadTextureByName("tapbut.tex", 0);
         betaTex = LoadTextureByName("betatex2.tex", 0);
-        boostSnd = CreateSound2D("crashbst.sfx", 1);
+        boostSnd = CreateSound2D("crashbst.sfx", kSndClassCountdown);
         for (int i = 0; i < 3; i++) {
-            pumpSnd[i] = CreateSound2D("crashpump.sfx", 1);
+            pumpSnd[i] = CreateSound2D("crashpump.sfx", kSndClassCountdown);
         }
         pumpIdx = 0;
-        failSnd = CreateSound2D("crashfail.sfx", 1);
+        failSnd = CreateSound2D("crashfail.sfx", kSndClassCountdown);
         count = 0;
         ValueTable* table = LoadValueTable("crash.val");
         if (table) {

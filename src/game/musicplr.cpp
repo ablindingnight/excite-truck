@@ -93,7 +93,7 @@ void UpdateMusicFadeAndLoad(void) {
                     WaitForResourceSet(buf);
                     for (part = 0; part < 1; part++) {
                         sprintf(buf, "%s%s.sfx", gMusicPlayerSongNames[i], part == 1 ? ".2" : "");
-                        t->voice = CreateSound2DInPlace(buf, 0, t->buf, sizeof(Sound2D));
+                        t->voice = CreateSound2DInPlace(buf, kSndClassUi, t->buf, sizeof(Sound2D));
                         DebugPrint("music: track %d.%d (%s) is loaded (%p)", i, part, buf, t->voice);
                     }
                     gMusicSongLoaded[i] = 1;

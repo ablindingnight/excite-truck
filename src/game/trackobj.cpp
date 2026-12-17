@@ -1730,7 +1730,7 @@ inline EWSound::EWSound(const PlacedObj* o) : pos(o->frame.pos) {
     ValueNode* node = o->node;
     name = node->GetString(ObstacleSoundKey(), gObstacleSoundProps->GetValue(ObstacleSoundKey()));
     vol = node->GetFloat(ObstacleVolumeKey(), gObstacleSoundProps->GetFloat(ObstacleVolumeKey()));
-    snd = Create3DSound(name, 8, &gZeroSoundVelocity, &pos);
+    snd = Create3DSound(name, kSndClassWind, &gZeroSoundVelocity, &pos);
     if (snd) {
         snd->SetVolume(vol);
         snd->radius = node->GetFloat("near_distance", snd->radius);

@@ -318,7 +318,7 @@ struct PathScreenBuf {
                 numEvents++;
             }
         }
-        sound = CreateSound2D("a_levelup.sfx", 0);
+        sound = CreateSound2D("a_levelup.sfx", kSndClassUi);
         if (sound) {
             sound->SetVolume(1.0f);
         } else {

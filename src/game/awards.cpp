@@ -711,7 +711,7 @@ inline StatsModule::StatsModule(void) {
         StatHandler* handler = StatHandler_Create(StatsGetTypeFromIndex(i), d);
         *handlers.Add() = handler;
     }
-    sfx = CreateSound2D("levelup.sfx", 1);
+    sfx = CreateSound2D("levelup.sfx", kSndClassCountdown);
     if (sfx) {
         SetGameSoundVolume(sfx, 0.5f);
     }
@@ -1162,9 +1162,9 @@ void SetupRecordAnimation(Results* r) {
     r->anim = new ("records_anim") ArtAnimManager(16);
     int diff = GetDifficultyLevel();
     r->animId = BindRecords(r, diff);
-    r->moveSfx = CreateSound2D("pr_recordmove.sfx", 1);
-    r->landSfx = CreateSound2D("pr_recordland.sfx", 1);
-    r->failSfx = CreateSound2D("pr_fail.sfx", 1);
+    r->moveSfx = CreateSound2D("pr_recordmove.sfx", kSndClassCountdown);
+    r->landSfx = CreateSound2D("pr_recordland.sfx", kSndClassCountdown);
+    r->failSfx = CreateSound2D("pr_fail.sfx", kSndClassCountdown);
     r->Reset();
 }
 

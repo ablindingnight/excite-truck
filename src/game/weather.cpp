@@ -115,8 +115,8 @@ void InvalidateWeatherSettings(void) { gWeatherLoaded = 0; }
 
 void InitializeWeatherSounds(void) {
     if (GetWeatherDef()->precip == 1) {
-        gWeatherStateData.rain = CreateSound2D("rain.sfx", 2);
-        gWeatherStateData.thunder = CreateSound2D("thunder.sfx", 2);
+        gWeatherStateData.rain = CreateSound2D("rain.sfx", kSndClassEngine2D);
+        gWeatherStateData.thunder = CreateSound2D("thunder.sfx", kSndClassEngine2D);
     }
 }
 

@@ -1549,7 +1549,7 @@ inline RingTracker::RingTracker(StuntFactory* h, int c) : CountTracker(h, c, 2.0
     car2 = c;
     ok = !IsAiCar(c);
     if (ok) {
-        snd = CreateSoundDash("ringhit.sfx", 1, c, 2);
+        snd = CreateSoundDash("ringhit.sfx", kSndClassCountdown, c, 2);
     } else {
         snd = 0;
     }
@@ -1581,7 +1581,7 @@ inline SpinTracker::SpinTracker(StuntFactory* h, int c) : CountTracker(h, c, 999
 }
 
 inline CloseCallTracker::CloseCallTracker(StuntFactory* h, int c, CountSound* cs) : CountTracker(h, c, 2.5f, 0x41206) {
-    snd = CreateSoundDash("missflag.sfx", 1, car, 0);
+    snd = CreateSoundDash("missflag.sfx", kSndClassCountdown, car, 0);
     flags = 0;
 }
 
@@ -1600,12 +1600,12 @@ inline CountSound::CountSound(const char* loop_name, const char* end_name, int c
     count_end = 0;
     count_loop = 0;
     if (ok) {
-        count_loop = CreateSoundDash(loop_name, 1, car, 0);
+        count_loop = CreateSoundDash(loop_name, kSndClassCountdown, car, 0);
         if (count_loop) {
             count_loop->SetPitch(1.2f);
             count_loop->SetVolume(1.0f);
         }
-        count_end = CreateSoundDash(end_name, 1, car, 0);
+        count_end = CreateSoundDash(end_name, kSndClassCountdown, car, 0);
         if (count_end) {
             count_end->SetPitch(1.2f);
             count_end->SetVolume(1.0f);

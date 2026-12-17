@@ -90,9 +90,9 @@ public:
                 memset(sample, 0, sizeof(EngineSample));
                 const char* name = child->GetValue("sound");
                 if (this->car->car_type != kCarPlayer) {
-                    sample->snd = Create3DSound(name, 3, &this->car->vel, &car->mtx.pos);
+                    sample->snd = Create3DSound(name, kSndClassEngine, &this->car->vel, &car->mtx.pos);
                 } else {
-                    Sound2D* sound = CreateSound2D(name, 2);
+                    Sound2D* sound = CreateSound2D(name, kSndClassEngine2D);
                     if (sound) {
                         if (LeagueGetPlayerCount() == 2) {
                             if (!(this->car->ident.player_slot_flags & 3)) {

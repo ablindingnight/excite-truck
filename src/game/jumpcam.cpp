@@ -64,7 +64,7 @@ CameraRacerSlot::CameraRacerSlot(void) {}
 extern "C" {
 
 void LoadSoundWithVolume(GameSound** out, const char* name) {
-    *out = CreateSound2D(name, 0);
+    *out = CreateSound2D(name, kSndClassUi);
     if (*out) {
         (*out)->SetVolume(gJumpCamEffectsVolume);
     }

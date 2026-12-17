@@ -386,13 +386,13 @@ RingChalMaster* gRingChalMaster;
 inline Arena::Arena(void) {
     dynos.t = LoadValueTable("race.res/obstacle.val");
     art = gArtGet("mapgems.art");
-    sRingHit = CreateSoundDash("ringhit.sfx", 1, 0, 0);
-    sCheerHit = CreateSoundDash("cheerhit.sfx", 1, 0, 0);
-    sTally = CreateSoundDash("rctally.sfx", 1, 0, 0);
-    sLongCheer = CreateSoundDash("longcheer.sfx", 1, 0, 0);
-    sMissFlag = CreateSoundDash("missflag.sfx", 1, 0, 0);
-    sLevelUp = CreateSoundDash("levelup.sfx", 1, 0, 0);
-    sFail = CreateSoundDash("rcfail.sfx", 1, 0, 0);
+    sRingHit = CreateSoundDash("ringhit.sfx", kSndClassCountdown, 0, 0);
+    sCheerHit = CreateSoundDash("cheerhit.sfx", kSndClassCountdown, 0, 0);
+    sTally = CreateSoundDash("rctally.sfx", kSndClassCountdown, 0, 0);
+    sLongCheer = CreateSoundDash("longcheer.sfx", kSndClassCountdown, 0, 0);
+    sMissFlag = CreateSoundDash("missflag.sfx", kSndClassCountdown, 0, 0);
+    sLevelUp = CreateSoundDash("levelup.sfx", kSndClassCountdown, 0, 0);
+    sFail = CreateSoundDash("rcfail.sfx", kSndClassCountdown, 0, 0);
     map_marker = -1;
     complete = 0;
     done = 0;
@@ -660,7 +660,7 @@ inline RingChalMaster::RingChalMaster(const RaceSetup* race) {
     layout = 0;
     active = 1;
     finish_time = -100.0f;
-    sPreRace = CreateSound2D("chal_prerace.sfx", 1);
+    sPreRace = CreateSound2D("chal_prerace.sfx", kSndClassCountdown);
     prerace_sound_started = 0;
 }
 
@@ -1185,12 +1185,12 @@ inline void RingResults::Load(void) {
     FormatTime(timeBonus, 0x14, 2, 75.0f);
     difficulty_level = GetDifficultyLevel() + 1;
     finish_animation = layout->Add("a_ring_finish.val", (int)(b));
-    sBonus = CreateSound2D("pr_ringchal1.sfx", 1);
-    sNoBonus = CreateSound2D("pr_ringchal1_nobonus.sfx", 1);
-    result_sound = CreateSound2D("pr_ringchal2.sfx", 1);
-    transition_sound = CreateSound2D("pr_transition.sfx", 1);
-    levelup_sound = CreateSound2D("levelup.sfx", 1);
-    timeout_sound = CreateSound2D("timeout.sfx", 1);
+    sBonus = CreateSound2D("pr_ringchal1.sfx", kSndClassCountdown);
+    sNoBonus = CreateSound2D("pr_ringchal1_nobonus.sfx", kSndClassCountdown);
+    result_sound = CreateSound2D("pr_ringchal2.sfx", kSndClassCountdown);
+    transition_sound = CreateSound2D("pr_transition.sfx", kSndClassCountdown);
+    levelup_sound = CreateSound2D("levelup.sfx", kSndClassCountdown);
+    timeout_sound = CreateSound2D("timeout.sfx", kSndClassCountdown);
 }
 
 inline void Arena::DrawModels(void) {

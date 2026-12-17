@@ -78,7 +78,7 @@ public:
 class GradeOverlay : public Overlay {
 public:
     GradeOverlay(void) : popTimer(0.8f), fadeTimer(0.5f) {
-        sound = CreateSound2D("gradeup.sfx", 1);
+        sound = CreateSound2D("gradeup.sfx", kSndClassCountdown);
         for (int i = 0; i < sizeof(grades) / sizeof(grades[0]); i++) {
             grades[i] = -1;
         }

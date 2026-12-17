@@ -198,8 +198,8 @@ void InitEscapeMenu(void) {
     gEscapeVolumeHandle = AllocateVolumeHandle("escape-menu");
     SetVolumeClamped(gEscapeVolumeHandle, 1.0f);
     gEscapeLayout = LoadOverlayLayout("esclyt.val");
-    gPauseOnSound = CreateSound2D("pauseon.sfx", 0);
-    gPauseOffSound = CreateSound2D("pauseoff.sfx", 0);
+    gPauseOnSound = CreateSound2D("pauseon.sfx", kSndClassUi);
+    gPauseOffSound = CreateSound2D("pauseoff.sfx", kSndClassUi);
     gMissingController = -1;
 }
 

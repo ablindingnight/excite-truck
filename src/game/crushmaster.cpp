@@ -556,7 +556,7 @@ inline CrushMaster::CrushMaster(void) : win_message_timer(0.0f), kill_message_ti
     if (gCrushNoGoBounds) {
         DebugPrint("crush: Loaded forbidden zones from %s", nogo);
     }
-    sPreRace = CreateSound2D("chal_prerace.sfx", 1);
+    sPreRace = CreateSound2D("chal_prerace.sfx", kSndClassCountdown);
     prerace_sound_started = 0;
 }
 
@@ -668,12 +668,12 @@ inline void CrushResults::Load(void) {
     FormatTime(timeBonus, 0x14, 2, 75.0f);
     difficulty_level = GetDifficultyLevel() + 1;
     finish_animation = layout->Add("a_crush_finish.val", (int)(bindings));
-    sBonus = CreateSound2D("pr_crushchal1.sfx", 1);
-    sNoBonus = CreateSound2D("pr_crushchal1_nobonus.sfx", 1);
-    result_sound = CreateSound2D("pr_crushchal2.sfx", 1);
-    transition_sound = CreateSound2D("pr_transition.sfx", 1);
-    levelup_sound = CreateSound2D("levelup.sfx", 1);
-    timeout_sound = CreateSound2D("timeout.sfx", 1);
+    sBonus = CreateSound2D("pr_crushchal1.sfx", kSndClassCountdown);
+    sNoBonus = CreateSound2D("pr_crushchal1_nobonus.sfx", kSndClassCountdown);
+    result_sound = CreateSound2D("pr_crushchal2.sfx", kSndClassCountdown);
+    transition_sound = CreateSound2D("pr_transition.sfx", kSndClassCountdown);
+    levelup_sound = CreateSound2D("levelup.sfx", kSndClassCountdown);
+    timeout_sound = CreateSound2D("timeout.sfx", kSndClassCountdown);
 }
 
 template <class T> void FreeRef(T& r) {

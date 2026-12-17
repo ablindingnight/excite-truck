@@ -148,7 +148,7 @@ void AddRumbleSoundTime(ActionSequence* s, const ValVec3* pos);
 
 void InitializeRumbleSound(void) {
     gActionSequencesStarted = 1;
-    gRumbleSound.snd = Create3DSound("rumble.sfx", 5, &gRumbleSound.vel, &gRumbleSound.pos);
+    gRumbleSound.snd = Create3DSound("rumble.sfx", kSndClassCrash, &gRumbleSound.vel, &gRumbleSound.pos);
     if (gRumbleSound.snd) {
         gRumbleSound.snd->radius = 100.0f;
     }
@@ -1572,13 +1572,13 @@ int SoundEffect_ASE::Load(ValueNode* node) {
     }
     v.Set((node)->GetVec3Or("v", ValV3(0.0f, 0.0f, 0.0f)));
     if (node->GetBool("is_3d", 0)) {
-        Sound3D* sound = Create3DSound(name, 5, &v, &loc);
+        Sound3D* sound = Create3DSound(name, kSndClassCrash, &v, &loc);
         snd = sound;
         if (sound) {
             sound->radius = node->GetFloat("near_distance", 50.0f);
         }
     } else {
-        snd = CreateSound2D(name, 1);
+        snd = CreateSound2D(name, kSndClassCountdown);
     }
     if (!snd) {
         DebugPrint("SoundEffect_ASE: couldn't find sfx file %s", name);
@@ -1698,7 +1698,7 @@ int RingMaster_ASE::Load(ValueNode* node) {
     state = 1;
     start = 0.0f;
     active = 0;
-    snd = CreateSound2D("ringon.sfx", 1);
+    snd = CreateSound2D("ringon.sfx", kSndClassCountdown);
     return 1;
 }
 
