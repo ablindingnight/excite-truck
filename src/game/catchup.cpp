@@ -18,12 +18,6 @@ struct Motion {
 
     f32 Dp(void) const { return p2 - p1; }
     f32 Dv(void) const { return v2 - v1; }
-    f32 Da(void) const {
-        f32 second;
-        f32 first = a1;
-        second = a2;
-        return second - first;
-    }
 };
 
 
@@ -40,7 +34,8 @@ int SolveQuadraticMotion(const Motion* m, f32* t, f32* miss) {
     if (miss) {
         *miss = 0.0f;
     }
-    f32 a = m->Da() / 2;
+    f32 a1 = m->a1, a2 = m->a2;
+    f32 a = (a2 - a1) / 2;
     f32 b = m->Dv();
     f32 c = m->Dp();
     if (!IsCatchupNearZero(a)) {
@@ -73,12 +68,13 @@ enum CatchupCase { CU_NONE = -1, CU_DECEL = -2, CU_BRAKE = -3, CU_MISS = -4, CU_
 f32 ComputeCatchupAcceleration(const Motion* m) {
     f32 r;
     if (!IsCatchupNearZero(m->Dp())) {
-        if (!IsCatchupNearZero(m->Da())) {
+        f32 a1 = m->a1, a2 = m->a2;
+        if (!IsCatchupNearZero(a2 - a1)) {
             f32 t;
             f32 miss;
             if (SolveQuadraticMotion(m, &t, &miss)) {
-                f32 a2 = m->a2;
-                f32 n = m->v2 + t * a2 - m->v1;
+                f32 targetAccel = m->a2;
+                f32 n = m->v2 + t * targetAccel - m->v1;
                 r = n / MaxF(t, 0.01f);
                 gCatchupCase = CU_HIT;
             } else {
