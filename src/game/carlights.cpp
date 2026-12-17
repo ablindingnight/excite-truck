@@ -5,6 +5,7 @@
 // Talks to: efxman, mrender, texture, weather (night and rain).
 #include "game/raceopts.h"
 #include "game/common.h"
+#include "game/tvtx.h"
 #include "game/efxcar.h"
 #include "game/mrender.h"
 #include "game/efxman.h"
@@ -23,7 +24,8 @@
 
 struct EfxInfo;
 
-struct LightVtx {
+// A corner of a light's quad.
+struct LightVtx : TVtx {
     void SetPosition(const ValVec3* center, const ValVec3* right, const ValVec3* up, f32 w, f32 h) {
         pos.x = center->x + right->x * w;
         pos.y = center->y + right->y * w;
@@ -32,10 +34,6 @@ struct LightVtx {
         pos.y += up->y * h;
         pos.z += up->z * h;
     }
-    ValVec3 pos;    // offset 0x0
-    u32 color;  // offset 0xC
-    f32 s;      // offset 0x10
-    f32 t;      // offset 0x14
 };
 
 struct QuadIdx {
@@ -140,15 +138,15 @@ void DrawCarLightQuad(const ValVec3* center, const ValVec3* right, const ValVec3
     if (type >= 0) {
         f32 s0 = (type % 2) / 2.0f;
         f32 t0 = type / 2;
-        vertices[0].s = vertices[2].s = s0;
-        vertices[1].s = vertices[3].s = 0.5f + s0;
-        vertices[0].t = vertices[1].t = t0;
-        vertices[2].t = vertices[3].t = 1.0f + t0;
+        vertices[0].u = vertices[2].u = s0;
+        vertices[1].u = vertices[3].u = 0.5f + s0;
+        vertices[0].v = vertices[1].v = t0;
+        vertices[2].v = vertices[3].v = 1.0f + t0;
     } else {
-        vertices[0].s = vertices[2].s = 0.0f;
-        vertices[1].s = vertices[3].s = 1.0f;
-        vertices[0].t = vertices[1].t = 0.0f;
-        vertices[2].t = vertices[3].t = 1.0f;
+        vertices[0].u = vertices[2].u = 0.0f;
+        vertices[1].u = vertices[3].u = 1.0f;
+        vertices[0].v = vertices[1].v = 0.0f;
+        vertices[2].v = vertices[3].v = 1.0f;
     }
     mrDrawIndexedColorTriangles(vertices, 4, idx.i, 6);
 }
