@@ -1492,10 +1492,6 @@ template <class T> void PushObject(T** list, T* object) {
 static inline StaticOb* CreateWallGob(ObstacleObjDesc* desc, const ValMatrix* frame, ValMatrix* solid, s32 id) {
     return new ("wall-gob") StaticOb(desc, frame, solid, id);
 }
-static inline const char* EventObjectTag(void) { return "EWObject"; }
-
-static inline const char* ObstaclePathKey(void) { return "path"; }
-static inline const char* SolidIdKey(void) { return "sol_id"; }
 
 static inline ValMatrix* MakeVolume(ObstacleObjDesc* obstacle_desc, const PlacedObj* placed_obj, s32 id) {
     ValMatrix* vol = 0;
@@ -1535,7 +1531,7 @@ inline void ObstacleObjDesc::Create(const PlacedObj* placed_obj) {
     phys.solId = sol;
     if (flags & 4) {
         int vol;
-        if (placed_obj->node && placed_obj->node->Has(ObstaclePathKey())) {
+        if (placed_obj->node && placed_obj->node->Has("path")) {
             vol = 0;
         } else {
             vol = 0;
@@ -1569,11 +1565,11 @@ inline void ObstacleObjDesc::Create(const PlacedObj* placed_obj) {
             }
             bool one_sided = (flags >> 9) & 1;
             StaticObject* so =
-                new (EventObjectTag()) StaticObject((const char*)&phys, model, PickFacing(flags), &shadow, one_sided);
+                new ("EWObject") StaticObject((const char*)&phys, model, PickFacing(flags), &shadow, one_sided);
             RegisterAnimObj(so);
         }
     } else {
-        sol = placed_obj->node ? placed_obj->node->GetInt(SolidIdKey(), -1) : -1;
+        sol = placed_obj->node ? placed_obj->node->GetInt("sol_id", -1) : -1;
         StaticOb* so = CreateWallGob(this, &placed_obj->frame, 0, sol);
         if (flags & 0x80) {
             PushObject(&gStaticObjects, so);
