@@ -190,8 +190,8 @@ void ActivateAiCars(void) {
 }
 
 // The selector and case names are unproven.
-// The game keeps this switch behind a jump to frame parity; a local holding case 1 reproduces that. kBuildDebug only
-// supplies the value 1, it does not mean this routine is a debug feature. The order of the cases matters.
+// The local is always 1, so only case 1 runs; the game still contains the other cases. kBuildDebug only supplies
+// that value, this is not a debug feature. The order of the cases matters.
 int EvaluateBuildQueryCase(int i) {
     BuildKind build = kBuildDebug;
     switch (build) {
