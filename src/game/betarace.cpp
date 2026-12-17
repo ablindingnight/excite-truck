@@ -758,10 +758,8 @@ struct Pickup {
 }
 
 struct Puddle {
-    Puddle(const f32* position, f32 rad, u8 fromFile) {
-        pos.x = position[0];
-        pos.y = position[1];
-        pos.z = position[2];
+    Puddle(const ValVec3* position, f32 rad, u8 fromFile) {
+        pos.Set(*position);
         r = rad;
         from_file = fromFile;
     }
@@ -772,7 +770,7 @@ struct Puddle {
 
 struct PickupEvent {
     ValVec3 pos;   // offset 0x0
-    f32 vel[3];   // offset 0xC
+    ValVec3 vel;   // offset 0xC
     s16 heading;  // offset 0x18
     s32 sfx;      // offset 0x1C
 };
@@ -1611,9 +1609,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
                         ev.pos.x = pickup->pos.x;
                         ev.pos.y = pickup->pos.y;
                         ev.pos.z = pickup->pos.z;
-                        ev.vel[0] = race_car->vel.x;
-                        ev.vel[1] = race_car->vel.y;
-                        ev.vel[2] = race_car->vel.z;
+                        ev.vel.Set(race_car->vel);
                         ev.heading = race_car->hint[0];
                         ev.sfx = 0x97;
                         AppendPhysEvent(10, &ev, sizeof(ev));
@@ -2128,7 +2124,7 @@ s32 GetBetaMeterTotal(int id) {
     return 0;
 }
 
-void AddBetaRacePuddle(const f32* pos, f32 radius) {
+void AddBetaRacePuddle(const ValVec3* pos, f32 radius) {
     BetaMaster* master = gBetaMaster;
     if (master) {
         master->puddles.Push(new ("puddle") Puddle(pos, radius, 0));
@@ -2591,7 +2587,7 @@ inline Pickup::Pickup(ValueNode* node) {
     if (kind == kPickupSpin) {
         f32 box[6];
         ValMatrix m;
-        f32 cr[3];
+        ValVec3 cr;
         f32 hx;
         f32 hz;
         f32 hy;
@@ -2613,16 +2609,16 @@ inline Pickup::Pickup(ValueNode* node) {
             fwd[0] = m.rot.z.x;
             fwd[1] = m.rot.z.z;
         }
-        f32 b[3];
-        f32 a[3];
-        a[0] = dir[0];
-        a[1] = 0.0f;
-        a[2] = dir[1];
-        b[0] = fwd[0];
-        b[1] = 0.0f;
-        b[2] = fwd[1];
-        PSVECCrossProduct((const Vec*)b, (const Vec*)a, (Vec*)cr);
-        bool ccw = cr[1] > 0.0f;
+        ValVec3 b;
+        ValVec3 a;
+        a.x = dir[0];
+        a.y = 0.0f;
+        a.z = dir[1];
+        b.x = fwd[0];
+        b.y = 0.0f;
+        b.z = fwd[1];
+        PSVECCrossProduct(&b, &a, &cr);
+        bool ccw = cr.y > 0.0f;
         if (ccw) {
             f32 leftZ;
             f32 leftX;
@@ -3754,9 +3750,7 @@ inline int Token::TakeInv(Body* collider, int car) {
             ev.pos.x = position->x;
             ev.pos.y = position->y;
             ev.pos.z = position->z;
-            ev.vel[0] = race_car->vel.x;
-            ev.vel[1] = race_car->vel.y;
-            ev.vel[2] = race_car->vel.z;
+            ev.vel.Set(race_car->vel);
             ev.heading = race_car->hint[0];
             ev.sfx = 0x96;
             AppendPhysEvent(10, &ev, sizeof(ev));

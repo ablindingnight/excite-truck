@@ -215,14 +215,8 @@ void CreateBoxCollisionCorners(RigidBody* body, f32 x, f32 y, f32 z, f32 spring)
 }  // extern "C"
 
 
-// A bounding plane of a polygon volume: normal and offset.
-struct ObPlane {
-    f32 x, y, z, d;
-};
-
 
 // The other sphcoll shapes built here, likewise declared as far as their construction needs.
-struct PolyPlane;
 extern "C" {
 void RegisterPathClient(Obstacle* ob, const char* id, const char* path);
 }
@@ -403,13 +397,13 @@ void Obstacle::Init(BodyDesc* d) {
         break;
     }
     case 10: {
-        ObPlane* out;
+        PolyPlane* out;
         ValueTable* table;
         int n;
         int i;
         ValueNode* node;
         ValueNode* ext;
-        ObPlane pl[8];
+        PolyPlane pl[8];
         table = LoadValueTable((const char*)&q->a);
         n = 0;
         ext = table->FindChild("extents");
@@ -420,16 +414,14 @@ void Obstacle::Init(BodyDesc* d) {
             if (strcmp(node->GetName(), "plane") == 0) {
                 ValVec3 nv = node->GetVec3("n");
                 f32 d = node->GetFloat("k");
-                out->x = nv.x;
-                out->y = nv.y;
-                out->z = nv.z;
+                out->n.Set(nv);
                 out->d = d;
                 n++;
                 out++;
             }
         }
         FreeValueTable(table);
-        shape = (CollShape*)new ("polyvol") PolyShape(&mtx, (const PolyPlane*)pl, n, &lo, &hi, k, skin);
+        shape = (CollShape*)new ("polyvol") PolyShape(&mtx, pl, n, &lo, &hi, k, skin);
         this->hold_rest_pose = 1;
         corners = 0;
         break;
@@ -914,7 +906,7 @@ void FencePole::Reset(void) {
             v->collision_radius = 1.0f;
         }
         for (int i = 0; i < ne; i++) {
-            PSVECDistance((const Vec*)&verts[edges[i].a], (const Vec*)&verts[edges[i].b]);
+            PSVECDistance(&verts[edges[i].a].pos, &verts[edges[i].b].pos);
             edges[i].extra = 0.0f;
         }
         InitPSys(gFenceRopeSystem, nv, verts, ne, edges, np, pins);

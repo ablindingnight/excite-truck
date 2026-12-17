@@ -1073,7 +1073,7 @@ inline void Challenge::Collect(void) {
                         } else if (t->active) {
                             t->crossed[n] = 0;
                         }
-                    } else if (PSVECSquareDistance((const Vec*)t, &car->mtx.pos) < radius * radius) {
+                    } else if (PSVECSquareDistance(&t->pos, &car->mtx.pos) < radius * radius) {
                         got++;
                         t->active = 0;
                         snd->Play();

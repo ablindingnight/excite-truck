@@ -134,7 +134,7 @@ public:
 };
 
 extern "C" {
-void AddBetaRacePuddle(const Vec* c, f32 radius);
+void AddBetaRacePuddle(const ValVec3* pos, f32 radius);
 }
 
 
