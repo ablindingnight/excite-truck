@@ -56,6 +56,7 @@
 #include "game/tutorial.h"
 #include "game/awards.h"
 #include "game/popup.h"
+#include "game/binding.h"
 
 
 // Two AI tuning constants defined here (first in this unit's .sdata2) and read by aidriver.
@@ -96,7 +97,6 @@ extern "C" {
 }  // extern "C"
 extern "C" {
 CarInfo* GetCarInfoByOrder(int index);
-void EnableKeyboardBindings(void);
 }  // extern "C"
 extern "C" {
 }  // extern "C"

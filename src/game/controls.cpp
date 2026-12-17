@@ -198,7 +198,6 @@ ControlActionDescriptorFields* FindDefaultControl(const char* key);
 extern "C" {
 
 
-void SetRemoteHorizontalGrip(int);
 
 
 // CaptionContext: game/menu.h.

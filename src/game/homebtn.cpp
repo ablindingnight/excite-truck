@@ -4,6 +4,7 @@
 // Loads "homeBtn.arc". Talks to: kernel, gx, file, rjoy, spu, sysconfig.
 #include "game/drsurf.h"
 #include "game/spu.h"
+#include "game/rjoy.h"
 
 struct KStatus;
 #include "game/loading.h"
@@ -30,9 +31,8 @@ struct KStatus;
 extern "C" {
 int GetSystemAspectRatio(void);                   // aspect
 u8 SCGetLanguage(void);
-extern "C" KStatus* GetRemoteKpadStatus(s32 chan);  // KPAD status
+  // KPAD status
 void UpdateWpadSettings(void);
-void UpdateRumbleAllowed(void);
 void WPADControlMotor(s32 chan, u32 cmd);
   // render mode
 

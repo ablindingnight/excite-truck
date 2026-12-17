@@ -87,7 +87,6 @@ void RunFrontEnd(void);
 void CleanUpResources(void);
 void fn_80265D4C(void);
 
-void ClearRaceAbortRequest(void);
 void GameDoEve(int eve, int track);
 }
 

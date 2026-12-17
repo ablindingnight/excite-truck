@@ -17,6 +17,7 @@
 #include "game/tutorial.h"
 #include "game/awards.h"
 #include "game/popup.h"
+#include "game/unk_80127398.h"
 
 // Address-only name kept private until the function has a proven role.
 extern "C" void fn_802D08C4(int unk);
@@ -108,9 +109,9 @@ int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend
 char IsVolumeDashOpen(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 #ifdef __MWERKS__
-extern "C" int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
+  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
 #else
-extern "C" int IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
+  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 
 // overlay.cpp / escape.cpp / replay.cpp / raceload.cpp (C++ linkage; this part of the file sits in an extern "C" block)

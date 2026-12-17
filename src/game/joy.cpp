@@ -33,7 +33,6 @@ struct KeyMap {
 
 extern "C" {
 
-void ShutdownWpadControllers(void);
 }
 
 JoyPad gJoyPads[4];

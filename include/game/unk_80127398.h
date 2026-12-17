@@ -14,4 +14,15 @@ int IsRaceAbortRequested(void);
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void ClearRaceAbortRequest(void);
+void UpdateSystemNow(void);
+void ExitWithCallbacks(s32 exit_code);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

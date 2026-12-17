@@ -4,6 +4,7 @@
 // runs it until it reports a result and fades it out again. Names are guesses apart from the strings.
 // RunWindow is the modal loop. Talks to: window, uianime, mrender, uidraw, eventq, keybd.
 #include "game/gtime.h"
+#include "game/unk_80127398.h"
 
 // Address-only name kept private until the function has a proven role.
 extern "C" void fn_801282E8(void);
@@ -56,9 +57,9 @@ void RenderWidgetWindows(void);
 void DrawWindowCursor(void);
 void fn_80230DA0(void);
 #ifdef __MWERKS__
-extern "C" int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
+  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
 #else
-extern "C" int IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
+  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 void CallWindowFade(Window* w, int phase, WinFade* fade, f32 t);
 void RunWidgetWindowFrame(void);

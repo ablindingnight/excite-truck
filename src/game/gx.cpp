@@ -49,6 +49,7 @@
 #include "game/mathutil.h"
 #include "game/byteswap.h"
 #include <math.h>
+#include "game/unk_80127398.h"
 
 // GXColor: the SDK's.
 
@@ -64,7 +65,6 @@ extern "C" {
 int memcmp(const void* a, const void* b, size_t n);
 f32 __cvt_sll_flt(s64 v);
 u32 __cvt_fp2unsigned(f64 v);
-void UpdateSystemNow(void);
 
 int IsProgressiveMode(void);
 void ClearPostRetraceCallback(void);

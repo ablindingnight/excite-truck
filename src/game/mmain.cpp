@@ -17,17 +17,17 @@
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
+#include "game/unk_80127398.h"
 
 extern "C" {
 void fn_802E6CA4(int a);
 void MenuDoDemo(void);
 void HandleKioskAttractLoop(void);
 #ifdef __MWERKS__
-extern "C" int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
+  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
 #else
-extern "C" int IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
+  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
-void ClearRaceAbortRequest(void);
 }
 
 

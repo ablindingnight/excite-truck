@@ -19,17 +19,12 @@
 #include "game/joy.h"
 #include "game/mathutil.h"
 #include "game/phystask.h"
+#include "game/binding.h"
 
 struct DButton;
 
 
 extern "C" {
-void SetControllerForceFeedbackEnabled(int a, int ch);
-void SetControllerRumbleB(int ch, f32 a, f32 b, f32 c);
-void SetControllerRumbleA(int ch, f32 a, f32 b);
-void PushRemoteTiltHistory(int ch);
-void BindInputKey(const char* a, const char* b, int section);
-void InitializeJoyStatus(int a);
 }
 
 #include "game/physdriver.h"

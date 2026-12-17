@@ -372,7 +372,7 @@ struct KeyDetect {char label[24];Binding* binding;};
 typedef char KeyDetectSize28[sizeof(KeyDetect)==28?1:-1];
 extern "C" {
 extern KeyDetect gKeyDetect;
-void InitializeJoyStatus(int);int FindValidInputBinding(Binding*);void DebugPrint(const char*,...);
+void DebugPrint(const char*,...);
 int UpdateKeyDetect(int* result);
 void DrawTabBox(gArtSet* self,float x,float y,float width,float height);
 }
@@ -1400,7 +1400,7 @@ CDetect::CDetect(int x,int y,const char* action,Binding* value,int style_id) : U
 void CDetect::PropertyChanged(int, void*) {GetBindingText(buffer,24,value);WidgetMarkDirty(this);}
 int UpdateKeyDetect(int* result){InitializeJoyStatus(1);KeyDetect* file=&gKeyDetect;if(FindValidInputBinding(file->binding)){GetBindingText(file->label,24,file->binding);ClearKeyQueue();*result=-2;return 1;}return 0;}
 typedef char CaptionContextSize4[sizeof(CaptionContext)==4?1:-1];
-extern "C" {void ResetInputBindState();}
+extern "C" {}
 extern "C" {int UpdateKeyDetect(int*);}
 void CDetect::ReleasePrimary(int, int) {
   ResetInputBindState();

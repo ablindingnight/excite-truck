@@ -13,6 +13,7 @@
 #include "game/unkstatics16.h"
 #include "game/gx.h"
 #include "game/texture.h"
+#include "game/unk_80127398.h"
 
 struct VidModeInfo {
     u32 width;
@@ -37,7 +38,6 @@ void fn_802CF5F8(u32 );
 void AllocAnimStreamBuffers(void);
 void FreeAnimStreamBuffers(void);
 void fn_802CF5FC(void);
-void UpdateSystemNow(void);
 void ProfAdvanceRenderFrame(void);
 void fn_802E4C18(int x);
 void InitGlareStreaks(int n);

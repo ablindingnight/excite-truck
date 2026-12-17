@@ -35,7 +35,6 @@ int IsStreamReadDone(int h);                            // read done
 void CloseStreamFile(int file);                           // finish read
 char* strlwr(char* s);
                       // MemFree
-void ExitWithCallbacks(int exit_code);
 }
 
 

@@ -30,4 +30,17 @@ int IsDigitalBinding(Binding* binding);
 float GetJoystickAxisValue(const Binding* binding);
 }
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void InitializeJoyStatus(int reset);
+void BindInputKey(const char* key, const char* name, int section);
+void EnableKeyboardBindings(void);
+int FindValidInputBinding(Binding* out);
+void ResetInputBindState(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif
