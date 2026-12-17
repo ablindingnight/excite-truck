@@ -239,7 +239,16 @@ Node* BuildCollisionSoundSubtree(CollisionSoundManager* self,Node* nodes,int cou
 
 Node* FindNodeByKey(CollisionSoundManager* self,Node* node,u32 key){if(key<node->key){if(node->left)return FindNodeByKey(self,node->left,key);return 0;}if(key>node->key){if(node->right)return FindNodeByKey(self,node->right,key);return 0;}return node;}
 
-SoundTuple* NextCollisionSound(CollisionSoundManager* self,u32 key){SndPool* pool=(SndPool*)self;Node* node=FindNodeByKey(self,self->root,key);if(node)pool=node->pool;SoundTuple* result=pool->items+pool->index;pool->index=(pool->index+1)%pool->count;return result;}
+SoundTuple* NextCollisionSound(CollisionSoundManager* self, u32 key) {
+    SndPool* pool = &self->pools[0];
+    Node* node = FindNodeByKey(self, self->root, key);
+    if (node) {
+        pool = node->pool;
+    }
+    SoundTuple* result = pool->items + pool->index;
+    pool->index = (pool->index + 1) % pool->count;
+    return result;
+}
 
 }  // extern "C"
 
