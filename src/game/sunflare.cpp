@@ -286,7 +286,7 @@ void DrawSunAndFlares(void) {
     }
 }
 
-void SetSunFlareDirection(const RVec3* dir) {
+void SetSunFlareDirection(const ValVec3* dir) {
     if (gSunFlareEnabled) {
         f32 dist = GetSkyParallaxScale();
         ValMatrix* c = GetCameraMatrix();

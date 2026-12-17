@@ -106,7 +106,7 @@ void ReleaseLayerWeightTextures(void) {
     }
 }
 
-int GetLayerWeight(short x, short z, int layer) {
+u32 GetLayerWeight(short x, short z, int layer) {
     if (gLayerWeightsFixed) {
         return layer == 1 ? 0xFF : 0;
     }

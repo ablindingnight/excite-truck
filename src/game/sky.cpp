@@ -22,7 +22,7 @@ void DrawLightning(void);
 }
 
 extern "C" {
-void SetSunFlareDirection(ValVec3* dir);
+void SetSunFlareDirection(const ValVec3* dir);
 }
 
 s32 gCurrentSkyModel;                    // current sky instance

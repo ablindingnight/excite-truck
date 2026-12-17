@@ -71,7 +71,6 @@
 
 const char* GetTrackResourceFileName(void);
 extern "C" {
-void* CreateTriggerMaster(void);
 }
 
 
@@ -343,10 +342,14 @@ struct ZoneCar {
     f32 gateWidth;  // offset 0x128
 };
 
-class Deletable {
+// The map's triggers (techdemo.cpp).
+class TriggerMaster {
 public:
-    virtual ~Deletable(void);
+    virtual ~TriggerMaster(void) {}
+    virtual void Draw(void) = 0;
 };
+
+extern "C" TriggerMaster* CreateTriggerMaster(void);
 
 struct GateHit {
     Gate* gate;
@@ -702,7 +705,7 @@ public:
     ILayout* mainLyt;     // offset 0x54
     ILayout* closureLyt;  // offset 0x58
     ILayout* resultLyt;   // offset 0x5C
-    Deletable* triggers;  // offset 0x60
+    TriggerMaster* triggers;  // offset 0x60
     ZoneLevels* levels;  // offset 0x64
     s32 level;           // offset 0x68
     Timer level_timer;  // offset 0x6C
@@ -980,7 +983,7 @@ ZoneMaster::ZoneMaster(const RaceSetup* race) : level_timer(0.8f), perfect_level
     }
     triggers = 0;
     if (GetEvent(GetPhysicsRaceOpts()->event)->node->GetBool("use_triggers", 1)) {
-        triggers = (Deletable*)CreateTriggerMaster();
+        triggers = CreateTriggerMaster();
     }
     {
         file = GetEvent(GetPhysicsRaceOpts()->event)->node->GetString("zonefile", "zones");

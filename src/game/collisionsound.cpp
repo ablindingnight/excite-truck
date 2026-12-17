@@ -165,7 +165,7 @@ void ProcessCollisionResponse(CollShape* first,CollShape* second,const RVec3& po
  }
 }
 
-void CollisionSoundWaterEntry(u8*, void*, void*){}
+void CollisionSoundWaterEntry(CollShape* shape, const RVec3* at, const RVec3* velocity) {}
 
 void UninstallCollisionSoundHandlers(){PhysReplayUninstallEventHandler(SkipCollisionSoundEvent);PhysReplayUninstallEventHandler((ReplayEventHandler)SendCollisionMessage);delete gCollisionSoundManagerPtr;gCollisionSoundManagerPtr=0;}
 

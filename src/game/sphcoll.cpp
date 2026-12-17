@@ -1954,7 +1954,7 @@ void BoxSphereShape::Reset(void) {
 }
 
 extern f32 gPhysicsTime;  // race time
-extern "C" void CollisionSoundWaterEntry(u8* p, const RVec3* at, const RVec3* v);
+extern "C" void CollisionSoundWaterEntry(CollShape* shape, const RVec3* at, const RVec3* velocity);
 
 // Box (half extents at 0x58) on the ground: each of the eight corners below the track height gets a spring
 // impulse, clamped friction (with its own slip accumulator at 0x64) and the bounce event. In water (surface 7)
@@ -1974,7 +1974,7 @@ void BoxSphereShape::CollideGround(void) {
         if (surf == 7) {
             if (!this->in_water) {
                 rb->VelAt(&v, &pos);
-                CollisionSoundWaterEntry((u8*)this, &pos, &v);
+                CollisionSoundWaterEntry(this, &pos, &v);
                 this->in_water = 1;
             }
             this->water_height = pos.y;

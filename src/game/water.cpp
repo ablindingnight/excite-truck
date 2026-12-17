@@ -50,7 +50,7 @@ extern "C" {
 
 void SkyDraw(void);
 void RenderFarTreeBatch(f32 range);
-WVert* GroundAllocDrawData(int size);
+void* GroundAllocDrawData(u32 size);
 void BeginWaterMaterial(s32 target, s32 ind, f32 scale, f32 uvScale, s32 tex, u32 color);
 }
 
@@ -652,7 +652,7 @@ void WaterSystem::Draw(void) {
     f32 tilt = h * cam.rot.z.y;
     f32 far = 0.95f * farZ;
     sx = sx * (f32)sqrt(1.5625);
-    WVert* verts = GroundAllocDrawData(0x6000);
+    WVert* verts = (WVert*)GroundAllocDrawData(0x6000);
     f32 vx = (f32)GetViewportX();
     f32 vy = (f32)GetViewportY();
     f32 viewport_height = (f32)GetViewportHeight();

@@ -39,7 +39,7 @@ struct EnvTex {
 
 
 extern "C" {
-void ForEachNearbyTree(const ValVec3* pos, void (*cb)(s32, ValVec3*, u32, int, f32, f32));
+void ForEachNearbyTree(const ValVec3* pos, void (*cb)(s32, const ValVec3*, u32, int, f32, f32));
 
 
 
@@ -255,7 +255,7 @@ void DrawEnvironmentRings(ValMatrix* m) {
 
 // Object silhouettes: a camera-facing w x h quad over each of the n points.
 
-void DrawEnvMapTreeBatch(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h) {
+void DrawEnvMapTreeBatch(s32 tex, const ValVec3* pts, u32 stride, int n, f32 w, f32 h) {
     if (tex != gEnvMapObjectTexture) {
         gEnvMapObjectTexture = tex;
         EndTexturedDraw();
@@ -268,7 +268,7 @@ void DrawEnvMapTreeBatch(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h)
         int hi;
         int lo;
         for (int i = 0; i < n; i++) {
-            ValVec3* tree_pos = (ValVec3*)((u8*)pts + i * stride);
+            const ValVec3* tree_pos = (const ValVec3*)((const u8*)pts + i * stride);
             ValVec3 corner;
             ValVec3 d;
             d.x = tree_pos->x - gEnvMapFrame.pos.x;

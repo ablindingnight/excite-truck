@@ -18,7 +18,7 @@ extern "C" {
 void WaitForAsyncResourceSet(const char* name);
 void* ResourceGet(const char* name, u32 tag, u32* version, u32* size, int flags, u8* swapped);
 int ReleaseResource(void* res);
-int GetLayerWeight(short x, short z, int layer);  // layer weight
+u32 GetLayerWeight(short x, short z, int layer);
 }
 
 

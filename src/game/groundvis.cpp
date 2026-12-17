@@ -72,7 +72,7 @@ u16 AddGMatVertex(GMat* g, const ValVec3* v);  /* PORT: the definition's width (
 #endif
 void LoadLayerWeightMaps(void);
 void ReleaseLayerWeightTextures(void);
-u32 GetLayerWeight(short x, short z, int layer);  // layer weight (lweight.cpp; defined there returning u8)
+u32 GetLayerWeight(short x, short z, int layer);
 void InitTrees(void);
 void LoadTrees(void);
 void FreeTrees(void);
