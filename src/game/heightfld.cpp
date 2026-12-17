@@ -202,22 +202,24 @@ int SampleFakeHeightfield(int x, int z, f32* out, s32* mat, s16* unused) {
     return 1;
 }
 
-/* Helper name unproven */
-static inline f32 SplineP(const f32* p, int stride, f32 t) {
-    f32 d, t2, t3, p3, p2, p1, p0, k, m1, m2, c3, c2;
-    k = 0.5f;
-    p2 = p[stride * 2];
-    p0 = p[0];
-    p1 = p[stride];
-    p3 = p[stride * 3];
-    d = p2 - p1;
-    t2 = t * t;
-    t3 = t2 * t;
-    m1 = k * (p2 - p0);
-    m2 = k * (p3 - p1);
-    c3 = m1 + m2 - 2.0f * d;
-    c2 = HeightSplineQuadratic(m1, m2, d);
+// The cubic from p1 (t = 0) to p2 (t = 1) with slopes m1 and m2 at its ends. Name unproven.
+static inline f32 Hermite(f32 p1, f32 p2, f32 m1, f32 m2, f32 t) {
+    f32 d = p2 - p1;
+    f32 t2 = t * t;
+    f32 t3 = t2 * t;
+    f32 c3 = m1 + m2 - 2.0f * d;
+    f32 c2 = 3.0f * d - 2.0f * m1 - m2;
     return p1 + (m1 * t + (c3 * t3 + c2 * t2));
+}
+
+// The smooth curve through four evenly spaced heights, between p1 and p2. Name unproven.
+static inline f32 CatmullRom(f32 p0, f32 p1, f32 p2, f32 p3, f32 t) {
+    return Hermite(p1, p2, 0.5f * (p2 - p0), 0.5f * (p3 - p1), t);
+}
+
+// CatmullRom over four values that lie stride apart. Name unproven.
+static inline f32 SplineP(const f32* p, int stride, f32 t) {
+    return CatmullRom(p[0], p[stride], p[stride * 2], p[stride * 3], t);
 }
 
 f32 EvalHeightPatch(const f32 g[4][4], f32 fx, f32 fz) {
