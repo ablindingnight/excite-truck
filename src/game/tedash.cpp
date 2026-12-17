@@ -55,18 +55,6 @@ struct UMat;
 #include "game/floatops.h"
 #include "game/dashhelper.h"
 
-struct ObjScale {
-    f32 min;   // offset 0x0
-    f32 max;   // offset 0x4
-    u8 dirty;  // offset 0x8
-};
-
-struct ObjItem {
-    const char* name;  // offset 0x0
-    s32* density;      // offset 0x4
-    ObjScale* scale;   // offset 0x8
-};
-
 struct Brush {
     char name[0x20];  // offset 0x0
     u32 w;            // offset 0x20
@@ -114,7 +102,7 @@ struct Cmd2 {
 };
 
 extern "C" {
-void ExtractTweakersFromLayer(FixedSimpleArray<ObjItem, 16>* list, u8** clump, SetPlacer* objs, s32 layer);
+void ExtractTweakersFromLayer(SimpleArray<ObjItem>* out, u8** clumpy, SetPlacer* set, int layer);
 void WriteRacingLine(int , void* );
 int FindFirstFile(const char* pattern, char* name, int n);
 int FileFindNext(int h, char* name, int n);

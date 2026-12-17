@@ -8,6 +8,20 @@ struct UMatTex {
     s32 tex;           // offset 0x4
 };
 
+// The random size of one kind of ground object.
+struct ObjScale {
+    f32 min;   // offset 0x0
+    f32 max;   // offset 0x4
+    u8 dirty;  // offset 0x8
+};
+
+// What the terrain editor (tedash) can change of one kind of ground object.
+struct ObjItem {
+    const char* name;  // offset 0x0
+    s32* density;      // offset 0x4
+    ObjScale* scale;   // offset 0x8
+};
+
 struct GMat;
 struct SetPlacer;
 struct UMat {

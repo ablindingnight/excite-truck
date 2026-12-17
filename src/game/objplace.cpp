@@ -10,6 +10,7 @@
 #include "game/res.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/umat.h"
 #include "game/gndtex.h"
 #include "game/modelinfo.h"
 #include "game/model.h"
@@ -119,15 +120,12 @@ struct ObjectPlacer {
     ObjModel* model;   // offset 0xC
     ObjList list;      // offset 0x10
     ObjRot rots[16];   // offset 0x18
-    f32 minScale;      // offset 0x298
-    f32 maxScale;      // offset 0x29C
-    u8 respin;         // offset 0x2A0
+    ObjScale scale;    // offset 0x298: dirty asks for new rotations
     const char* name;  // offset 0x2A4
 };
 
-struct ObjTweak;
 struct MatPlacer {
-    void GetTweakers(FixedSimpleArray<ObjTweak, 1>* out, u8** clumpyOut);
+    void GetTweakers(SimpleArray<ObjItem>* out, u8** clumpyOut);
     MatPlacer(ValueNode* node, int index);
     ~MatPlacer(void) {
         for (int k = 0; k < placers.count; k++) {
@@ -198,12 +196,6 @@ struct NodeSetPlacer : SetPlacer {
     NodeSetPlacer(ValueNode* node);
 };
 
-struct ObjTweak {
-    const char* name;      // offset 0x0
-    ObjectPlacer* placer;  // offset 0x4
-    f32* scales;           // offset 0x8
-};
-
 }  // namespace
 
 extern "C" {
@@ -247,7 +239,7 @@ inline void ObjectPlacer::InitRotations(void) {
     u32 k;
     ObjRot* r = rots;
     for (k = 0; k < 16; k++, r++) {
-        r->scale = GetRandomFloatInRange(0, minScale, maxScale);
+        r->scale = GetRandomFloatInRange(0, scale.min, scale.max);
         r->SetRotY(GetRandomFloatInRange(0, 0.0f, 6.2831855f));
     }
 }
@@ -255,7 +247,7 @@ inline void ObjectPlacer::InitRotations(void) {
 inline void ObjectPlacer::Spin(void) {
     ObjRot* r = rots;
     for (u32 k = 0; k < 16; k++, r++) {
-        r->scale = GetRandomFloatInRange(0, minScale, maxScale);
+        r->scale = GetRandomFloatInRange(0, scale.min, scale.max);
         r->SetRotY(GetRandomFloatInRange(0, 0.0f, 6.2831855f));
     }
 }
@@ -295,11 +287,11 @@ inline void ObjectPlacer::InitializeFromConfig(ValueNode* node) {
     weight = node->GetInt("weight", 1);
     name = node->GetValue("model");
     sway = node->GetFloat("sway_radius", 0.0f);
-    minScale = node->GetFloat("min_scale", 1.0f);
-    maxScale = node->GetFloat("max_scale", 1.0f);
+    scale.min = node->GetFloat("min_scale", 1.0f);
+    scale.max = node->GetFloat("max_scale", 1.0f);
     facing = node->GetBool("axis_facing", 0);
     InitRotations();
-    respin = 0;
+    scale.dirty = 0;
 }
 
 inline ObjectPlacer::ObjectPlacer(ValueNode* node) {
@@ -373,14 +365,14 @@ inline void MatPlacer::Rebuild(void) {
     }
 }
 
-inline void MatPlacer::GetTweakers(FixedSimpleArray<ObjTweak, 1>* out, u8** clumpyOut) {
+inline void MatPlacer::GetTweakers(SimpleArray<ObjItem>* out, u8** clumpyOut) {
     if (out) {
-        for (int k = 0; k < placers.count && out->count + 1 <= out->cap; k++) {
+        for (int k = 0; k < placers.count && out->HasRoom(); k++) {
             ObjectPlacer* p = placers.data[k];
-            ObjTweak* t = &out->data[out->count++];
+            ObjItem* t = out->Add();
             t->name = p->name;
-            t->placer = p;
-            t->scales = &p->minScale;
+            t->density = &p->weight;
+            t->scale = &p->scale;
         }
     }
     if (clumpyOut) {
@@ -482,9 +474,9 @@ inline void ObjectPlacer::Draw(ValMatrix* x) {
     if (!b) {
         return;
     }
-    if (this->respin) {
+    if (scale.dirty) {
         this->Spin();
-        this->respin = 0;
+        scale.dirty = 0;
     }
     if (this->facing) {
         ValMatrix face;
@@ -527,7 +519,7 @@ inline void MatPlacer::Draw(void) {
 template MatPlacer** InlineVec<MatPlacer*, 6>::At(int);
 
 extern "C" {
-void ExtractTweakersFromLayer(FixedSimpleArray<ObjTweak, 1>* out, u8** clumpy, SetPlacer* set, int layer) {
+void ExtractTweakersFromLayer(SimpleArray<ObjItem>* out, u8** clumpy, SetPlacer* set, int layer) {
     if (layer >= 0 && layer < set->count) {
         set->data[layer]->GetTweakers(out, clumpy);
     } else {
