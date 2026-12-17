@@ -506,7 +506,6 @@ inline void TCell::Swap() {
 }
 
 void FixFileArrayHeader(TFileArray<TCell>* a, u8* base) {
-    TCell* c;
     SwapWord(&a->n);
     SwapWord(&a->data);
     a->data = Rebase(a->data, base);
