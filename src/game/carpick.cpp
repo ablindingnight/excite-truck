@@ -3,6 +3,7 @@
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/stattype.h"
 #include "game/texture.h"
 #include "game/uidraw.h"
 #include "game/uiapi.h"
@@ -255,9 +256,9 @@ inline void FillTimeRecordRows(CarPickScreen* s) {
             IContest* event = cup->Get(k);
             SafeStrCopy(s->rows[k].name, event->TrackName(), 0x20);
             SafeStrCopy(s->rows[k].course, event->FriendlyName(), 0x20);
-            Statistic s0(IdentGetCurrentSlot(), 0x20507, event->EventId(), 0);
-            Statistic s1(IdentGetCurrentSlot(), 0x20507, event->EventId(), 1);
-            Statistic s2(IdentGetCurrentSlot(), 0x20507, event->EventId(), 2);
+            Statistic s0(IdentGetCurrentSlot(), kStatRaceTime, event->EventId(), 0);
+            Statistic s1(IdentGetCurrentSlot(), kStatRaceTime, event->EventId(), 1);
+            Statistic s2(IdentGetCurrentSlot(), kStatRaceTime, event->EventId(), 2);
             s->icons[k]->visible = 1;
             if (s0.IsBetterThan(&s1)) {
                 if (s0.IsBetterThan(&s2)) {

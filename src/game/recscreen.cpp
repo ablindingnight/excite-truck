@@ -10,6 +10,7 @@
 struct HighScore;
 #include <string.h>
 #include "game/common.h"
+#include "game/stattype.h"
 #include "game/texture.h"
 #include "game/uidraw.h"
 #include "game/vehchoice.h"
@@ -158,7 +159,7 @@ void ShowEventRecordsMenu(int event, int difficulty) {
         head = GetLocalizedString("Records:EXTRA_TIME");
     }
     char best[20];
-    RealStatistic stat(IdentGetCurrentSlot(), 0x20507, event, difficulty);
+    RealStatistic stat(IdentGetCurrentSlot(), kStatRaceTime, event, difficulty);
     if (stat.HasValue()) {
         FormatTime(best, 20, 3, stat.GetValue());
     } else {

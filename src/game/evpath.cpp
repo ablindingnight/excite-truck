@@ -12,6 +12,7 @@ class Window;
 #include "game/mem.h"
 #include "game/uiobjs.h"
 #include "game/common.h"
+#include "game/stattype.h"
 #include "game/uidraw.h"
 #include "game/eventpath.h"
 #include "game/grades.h"
@@ -758,7 +759,7 @@ static inline void ShowBar(EvEventBar* bar) {
     if (bar) {
         SafeStrCopy(sBrowseTitle, bar->contest->TrackName(), 32);
         SafeStrCopy(sBrowseDesc, bar->contest->FriendlyName(), 32);
-        RealStatistic best(IdentGetCurrentSlot(), 0x20507, bar->contest->EventId(), bar->contest->Difficulty());
+        RealStatistic best(IdentGetCurrentSlot(), kStatRaceTime, bar->contest->EventId(), bar->contest->Difficulty());
         if (best.HasValue()) {
             FormatTime(sBrowseBest, 20, 3, best.GetValue());
         } else {

@@ -348,7 +348,7 @@ BOOL RealStatistic::IsNewRecord(f32 v) {
         u32 type = GetType();
 
         compare = type & STF_COMPARE_MASK;
-        if (type == 0x20507) {
+        if (type == kStatRaceTime) {
             s32 ev = GetEvent();
             if (ev >= 0) {
                 EventInfo* e = ::GetEvent(ev);

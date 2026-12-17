@@ -544,7 +544,7 @@ void UpdateRecordAnimation(Results* r, StatsModule* m) {
     if (!r->anim || !gStatsModule) {
         return;
     }
-    RealStatistic rec(IdentGetCurrentSlot(), 0x20507, m->desc.event, m->desc.difficulty);
+    RealStatistic rec(IdentGetCurrentSlot(), kStatRaceTime, m->desc.event, m->desc.difficulty);
     int normal = GetEvent(m->desc.event)->type == kEventExcite;
     const char* newTitle = normal ? GetLocalizedString("RecordsAnim:NEW_TIME_RECORD")
                                   : GetLocalizedString("RecordsAnim:NEW_EXTRA_TIME_RECORD");

@@ -13,6 +13,7 @@ struct HighScore;
 #include <string.h>
 
 #include "game/common.h"
+#include "game/stattype.h"
 #include "game/voldash.h"
 #include "game/gtext.h"
 #include "game/uidraw.h"
@@ -423,24 +424,24 @@ void DrawLoadingScreen(int alpha, f32 t) {
 
             switch (kind) {
             case 4:
-                label = StatsGetLabel(0x22205);
-                GetRecordString(0x22205, value, sizeof(value));
+                label = StatsGetLabel(kStatFinish);
+                GetRecordString(kStatFinish, value, sizeof(value));
                 break;
             case 0:
-                label = StatsGetLabel(0x40901);
-                GetRecordString(0x40901, value, sizeof(value));
+                label = StatsGetLabel(kStatJump);
+                GetRecordString(kStatJump, value, sizeof(value));
                 break;
             case 1:
-                label = StatsGetLabel(0x40902);
-                GetRecordString(0x40902, value, sizeof(value));
+                label = StatsGetLabel(kStatDrift);
+                GetRecordString(kStatDrift, value, sizeof(value));
                 break;
             case 2:
-                label = StatsGetLabel(0x41206);
-                GetRecordString(0x41206, value, sizeof(value));
+                label = StatsGetLabel(kStatCloseCall);
+                GetRecordString(kStatCloseCall, value, sizeof(value));
                 break;
             case 5:
-                label = StatsGetLabel(0x20507);
-                GetRecordString(0x20507, value, sizeof(value));
+                label = StatsGetLabel(kStatRaceTime);
+                GetRecordString(kStatRaceTime, value, sizeof(value));
                 break;
             case 3:
                 value[0] = '\0';

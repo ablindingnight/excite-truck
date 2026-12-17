@@ -10,6 +10,8 @@
 #include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/awards.h"
+#include "game/stattype.h"
 #include "game/ground.h"
 #include "game/replay.h"
 #include "game/csreplay.h"
@@ -64,8 +66,6 @@ inline int NearZero(f32 x) {
 
 extern "C" {
   // format a score
-void AddAwardIntStat(u32 type, int car, long v);  // stop a rumble effect (awards.cpp)
-void RecordAwardStat(u32 type, int car, f32 v);  // awards.cpp
 }
 
 
@@ -333,8 +333,8 @@ namespace {
 class TimedTracker : public Tracker {
 public:
     void StopTimed(const CarBody* race_car, int achievement);
-    TimedTracker(StuntFactory* h, int c, f32 min, s32 fx) : Tracker(h, c) {
-        effect = fx;
+    TimedTracker(StuntFactory* h, int c, f32 min, StatType stat) : Tracker(h, c) {
+        this->stat = stat;
         minT = min;
         mult = 1.0f;
         sound_volume = 305.0f;
@@ -357,8 +357,8 @@ public:
     }
     void StopEffect(void) {
     if (unreported_distance > minT) {
-        if (effect) {
-            RecordAwardStat(effect, car, unreported_distance);
+        if (stat) {
+            RecordAwardStat(stat, car, unreported_distance);
         }
         unreported_distance = 0.0f;
     }
@@ -430,7 +430,7 @@ public:
     f32 dur;     // offset 0x25C
     f32 unreported_distance;    // offset 0x260
     f32 f264;    // offset 0x264
-    s32 effect;  // offset 0x268
+    StatType stat;  // offset 0x268
     Blip* blip;  // offset 0x26C
 };
 }  // namespace
@@ -637,8 +637,8 @@ extern f32 gCloseCallSpeed;  // close-call speed
 namespace {
 class CountTracker : public Tracker {
 public:
-    CountTracker(StuntFactory* h, int c, f32 w, s32 fx) : Tracker(h, c) {
-        effect = fx;
+    CountTracker(StuntFactory* h, int c, f32 w, StatType stat) : Tracker(h, c) {
+        this->stat = stat;
         window = w;
         blip = 0;
         evt = 0;
@@ -678,8 +678,8 @@ public:
     }
     void StopEffect(void) {
     if (playing > 0) {
-        if (effect) {
-            AddAwardIntStat(effect, car, playing);
+        if (stat) {
+            AddAwardIntStat(stat, car, playing);
         }
         playing = 0;
     }
@@ -707,8 +707,8 @@ public:
         s32 p = playing;
         count = 0;
         if (p > 0) {
-            if (effect) {
-                AddAwardIntStat(effect, car, p);
+            if (stat) {
+                AddAwardIntStat(stat, car, p);
             }
             playing = 0;
         }
@@ -721,7 +721,7 @@ public:
     u8 pad24C[0x250 - 0x24C];
     f32 window;   // offset 0x250
     f32 timer;    // offset 0x254
-    s32 effect;   // offset 0x258
+    StatType stat;   // offset 0x258
     f32 mult;     // offset 0x25C
     s32 playing;  // offset 0x260
     s32 count;    // offset 0x264
@@ -962,7 +962,7 @@ public:
         ground = 0.0f;
         jumps = 0;
         if (effects > 0) {
-            AddAwardIntStat(0x50204, car, effects);
+            AddAwardIntStat(kStatJumpCombo, car, effects);
             effects = 0;
         }
     }
@@ -1175,7 +1175,7 @@ public:
     virtual void Reset(void) {
         CountTracker::Reset();
         if (spins > 0) {
-            AddAwardIntStat(0x48203, car, spins);
+            AddAwardIntStat(kStatAirSpin, car, spins);
             spins = 0;
         }
         rolls = 0;
@@ -1197,7 +1197,7 @@ public:
         Crash(race_car);
         if (spins > 0) {
             if (spins > 0) {
-                AddAwardIntStat(0x48203, car, spins);
+                AddAwardIntStat(kStatAirSpin, car, spins);
                 spins = 0;
             }
             angle = 0.0f;
@@ -1313,7 +1313,7 @@ inline f32 JumpComboTracker::Rate(const CarBody* race_car) {
     if (ground > 0.8f) {
         jumps = 0;
         if (effects > 0) {
-            AddAwardIntStat(0x50204, car, effects);
+            AddAwardIntStat(kStatJumpCombo, car, effects);
             effects = 0;
         }
     }
@@ -1443,7 +1443,7 @@ inline f32 SpinTracker::Rate(const CarBody* race_car) {
         grounded_time += GetWorldFrameTime();
         if (rolls > 0 || grounded_time > 0.75f) {
             if (spins > 0) {
-                AddAwardIntStat(0x48203, car, spins);
+                AddAwardIntStat(kStatAirSpin, car, spins);
                 spins = 0;
             }
             angle = 0.0f;
@@ -1535,7 +1535,7 @@ struct CountSound {
 // The tracker constructors and the per-tracker setup are inlines; CreateTrackerArray calls them.
 inline void Unused2(f32** p) {}
 
-inline RingTracker::RingTracker(StuntFactory* h, int c) : CountTracker(h, c, 2.0f, 0) {
+inline RingTracker::RingTracker(StuntFactory* h, int c) : CountTracker(h, c, 2.0f, kStatNone) {
     int ok;
     car2 = c;
     ok = !IsAiCar(c);
@@ -1559,24 +1559,24 @@ inline CarHitTracker::CarHitTracker(StuntFactory* h, int c) : Tracker(h, c) {
     }
 }
 
-inline JumpComboTracker::JumpComboTracker(StuntFactory* h, int c) : CountTracker(h, c, 0.001f, 0) {}
+inline JumpComboTracker::JumpComboTracker(StuntFactory* h, int c) : CountTracker(h, c, 0.001f, kStatNone) {}
 
-inline ThrowTracker::ThrowTracker(StuntFactory* h, int c) : CountTracker(h, c, 0.5f, 0) {
+inline ThrowTracker::ThrowTracker(StuntFactory* h, int c) : CountTracker(h, c, 0.5f, kStatNone) {
     handle = 0;
     active = 0;
 }
 
-inline SpinTracker::SpinTracker(StuntFactory* h, int c) : CountTracker(h, c, 999.0f, 0) {
+inline SpinTracker::SpinTracker(StuntFactory* h, int c) : CountTracker(h, c, 999.0f, kStatNone) {
     car2 = c;
     grounded_time = 0.0f;
 }
 
-inline CloseCallTracker::CloseCallTracker(StuntFactory* h, int c, CountSound* cs) : CountTracker(h, c, 2.5f, 0x41206) {
+inline CloseCallTracker::CloseCallTracker(StuntFactory* h, int c, CountSound* cs) : CountTracker(h, c, 2.5f, kStatCloseCall) {
     snd = CreateSoundDash("missflag.sfx", kSndClassCountdown, car, 0);
     flags = 0;
 }
 
-inline DriftTracker::DriftTracker(StuntFactory* h, int c, CountSound* cs) : TimedTracker(h, c, 15.0f, 0x40902) {
+inline DriftTracker::DriftTracker(StuntFactory* h, int c, CountSound* cs) : TimedTracker(h, c, 15.0f, kStatDrift) {
     snd = 0;
     if (snd) {
         snd->SetVolume(sound_volume);
@@ -1584,7 +1584,7 @@ inline DriftTracker::DriftTracker(StuntFactory* h, int c, CountSound* cs) : Time
     blip = 0;
 }
 
-inline AirTracker::AirTracker(StuntFactory* h, int c, CountSound* cs) : TimedTracker(h, c, 30.5f, 0x40901) { car2 = c; }
+inline AirTracker::AirTracker(StuntFactory* h, int c, CountSound* cs) : TimedTracker(h, c, 30.5f, kStatJump) { car2 = c; }
 
 inline CountSound::CountSound(const char* loop_name, const char* end_name, int car) {
     int ok = !IsAiCar(car);

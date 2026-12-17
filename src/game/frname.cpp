@@ -3,6 +3,7 @@
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/stattype.h"
 #include "game/texture.h"
 #include "game/uidraw.h"
 #include "game/vehchoice.h"
@@ -100,15 +101,15 @@ void RunStuntRecordsScreen(void) {
         lines[i].widget.icons = gCarIcons;
     }
     FriendlyNames hider;
-    FindBestRecordLine(&lines[0], 0x40901);
+    FindBestRecordLine(&lines[0], kStatJump);
     HideOtherDifficulties(0, &lines[0]);
-    FindBestRecordLine(&lines[1], 0x40902);
+    FindBestRecordLine(&lines[1], kStatDrift);
     HideOtherDifficulties(1, &lines[1]);
-    FindBestRecordLine(&lines[2], 0x41206);
+    FindBestRecordLine(&lines[2], kStatCloseCall);
     HideOtherDifficulties(2, &lines[2]);
-    FindBestRecordLine(&lines[3], 0x48203);
+    FindBestRecordLine(&lines[3], kStatAirSpin);
     HideOtherDifficulties(3, &lines[3]);
-    FindBestRecordLine(&lines[4], 0x50204);
+    FindBestRecordLine(&lines[4], kStatJumpCombo);
     HideOtherDifficulties(4, &lines[4]);
     MenuItem items[] = {
         MenuItem(NULL, 5, &hider, 0, 0),
