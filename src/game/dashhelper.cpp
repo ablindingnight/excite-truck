@@ -966,7 +966,7 @@ void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h) {
 }
 
 void DrawGradientRectangle(f32 x, f32 y, f32 w, f32 h, u32 color0, u32 color1) {
-    UIVertex vertices[4] __attribute__((aligned(16)));
+    TVtx vertices[4] __attribute__((aligned(16)));
     SetUIVertex(&vertices[0], color0, x, y, 1.0f, 0.0f, 0.0f);
     SetUIVertex(&vertices[1], color1, x + w, y, 1.0f, 0.0f, 0.0f);
     SetUIVertex(&vertices[2], color0, x, y - h, 1.0f, 0.0f, 0.0f);

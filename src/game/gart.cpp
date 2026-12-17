@@ -75,7 +75,7 @@ extern "C" {
 }
 
 static inline void DrawRect(u32 color, f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1) {
-    UIVertex vertices[4] __attribute__((aligned(16)));
+    TVtx vertices[4] __attribute__((aligned(16)));
     vertices[0] = CreateUIVertex(color, x, y, z, u0, v0);
     vertices[1] = CreateUIVertex(color, x + w, y, z, u1, v0);
     vertices[2] = CreateUIVertex(color, x, y - h, z, u0, v1);
@@ -323,7 +323,7 @@ void DrawRotatedPicture(gArtSet* art_set, int idx, u32 color, f32 x, f32 y, f32 
     Picture* picture = GetPictureAtIndex(art_set, idx);
     f32 hw = w / 2.0f;
     f32 hh = h / 2.0f;
-    UIVertex vertices[4] __attribute__((aligned(16)));
+    TVtx vertices[4] __attribute__((aligned(16)));
     SetUIVertex(&vertices[0], color, -hw, hh, zero, picture->u0, picture->v0);
     SetUIVertex(&vertices[1], color, hw, hh, zero, picture->u1, picture->v0);
     SetUIVertex(&vertices[2], color, -hw, -hh, zero, picture->u0, picture->v1);
@@ -347,7 +347,7 @@ void DrawGArtPictureAt(gArtSet* art_set, int idx, f32 x, f32 y, f32 z, f32 w, f3
             f32 v1 = picture->v1;
             Begin2DDraw(art_set->tex);
             u32 draw_color = ApplyTopUIAlpha(color);
-            UIVertex vertices[4] __attribute__((aligned(16)));
+            TVtx vertices[4] __attribute__((aligned(16)));
             vertices[0] = CreateUIVertex(draw_color, x, y, z, u0, v0);
             vertices[1] = CreateUIVertex(draw_color, x + w, y, z, u1, v0);
             vertices[2] = CreateUIVertex(draw_color, x, y - h, z, u0, v1);

@@ -68,7 +68,7 @@ struct Sw2 {
 
 void SwfAnim::DrawItem(const Sw2Item* item) {
     ValVec3 pts[4];
-    UIVertex v[4] __attribute__((aligned(16)));
+    TVtx v[4] __attribute__((aligned(16)));
     Sw2Shape* sh = &data->shapes[item->shape];
     const Sw2Cxform* cx = &data->cxforms[item->cxform];
     for (int i = 0; i < sh->numPts; i++) {
