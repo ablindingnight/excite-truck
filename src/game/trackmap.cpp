@@ -299,7 +299,7 @@ static inline void PrepareTruckIcons(TruckDraw* draw, int me, int view) {
     draw->self = view;
 }
 
-// Name unproven: render the actual placed-marker operation.
+// Draws one placed marker, kept inside the edge of the round map. Name unproven.
 static inline void DrawPlacedMarker(const MapMarker& marker, ValMatrix* basis, f32 x, f32 y, f32 w, f32 h, f32 radius) {
     V2 c;
     c.x = x + w / 2.0f;
@@ -307,12 +307,8 @@ static inline void DrawPlacedMarker(const MapMarker& marker, ValMatrix* basis, f
     if (marker.active) {
         ValVec3 rel;
         f32 size;
-        f32 my = marker.pos.y;
-        f32 mx = marker.pos.x;
-        rel.y = my - basis->pos.y;
-        rel.x = mx - basis->pos.x;
-        rel.z = 0.0f;
-        rel.z -= basis->pos.z;
+        rel.Set(marker.pos.x, marker.pos.y, 0.0f);
+        rel -= basis->pos;
         MulVecT(&rel, &rel, &basis->rot);
         {
             f32 s = w / 2.0f / radius;
@@ -333,21 +329,16 @@ static inline void DrawPlacedMarker(const MapMarker& marker, ValMatrix* basis, f
     }
 }
 
-// Name unproven: project and draw the actual final start/finish marker.
-static inline void DrawFinalMarker(SFMarker* marker, ValMatrix* basis, const V2& tp, f32 centerX, f32 centerY, f32 w,
-                                   f32 radius, f32& mx) {
+// Draws the start/finish marker, fading out towards the edge of the round map. tp: where the viewed truck is. Name unproven.
+static inline void DrawFinalMarker(SFMarker* marker, ValMatrix* basis, const V2& tp, f32 x, f32 y, f32 w, f32 h,
+                                   f32 radius) {
     V2 delta;
     V2 c;
     ValVec3 rel;
-    c.x = centerX;
-    c.y = centerY;
-    f32 rx;
-    f32 ry = marker->pos.y - basis->pos.y;
-    mx = marker->pos.x;
-    rx = mx - basis->pos.x;
-    f32 z = 0.0f;
-    SetVec(&rel, rx, ry, z);
-    rel.z -= basis->pos.z;
+    c.x = x + w / 2.0f;
+    c.y = y - h / 2.0f;
+    rel.Set(marker->pos.x, marker->pos.y, 0.0f);
+    rel -= basis->pos;
     MulVecT(&rel, &rel, &basis->rot);
     {
         f32 s = w / 2.0f / radius;
@@ -518,7 +509,6 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         f32 fade = Ease(1.0f - PSVECDotProduct(&rel, &rel) / ((w / 2.0f) * (w / 2.0f)));
         map->Trucks()->DrawIcon(truck, rel.x + (x + w / 2.0f), rel.y + (y - h / 2.0f), fade);
     }
-    V2 tp;  // Actual final truck-position workspace; writes remain at their original points.
     for (int j = 0; j < sizeof(gTrackMapMarkers) / sizeof(gTrackMapMarkers[0]); j++) {
         DrawPlacedMarker(gTrackMapMarkers[j], &basis, x, y, w, h, radius);
     }
@@ -526,18 +516,9 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     {
         CarBody* tr = GetRaceCarRec(GetViewCar(map->player));
         m = gStartFinishMarker;
-        f32 centerY;
-        f32 centerX = x + w / 2.0f;
-        f32 px;
-        f32 pz;
-        f32 mx;  // final marker x read by DrawFinalMarker by reference (ownership unproven)
-        centerY = y - h / 2.0f;
         ValVec3 p = tr->mtx.pos;
-        pz = p.z;
-        px = p.x;
-        tp.x = px;
-        tp.y = pz;
-        DrawFinalMarker(m, &basis, tp, centerX, centerY, w, radius, mx);
+        V2C tp(p.x, p.z);
+        DrawFinalMarker(m, &basis, tp, x, y, w, h, radius);
     }
 }
 
