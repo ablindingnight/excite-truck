@@ -866,16 +866,6 @@ int GetBetaMeterTotal(s32 id);
 }
 
 extern "C" {
-
-/* Helper name unproven: an upward impulse at the centre of mass */
-static inline void KickUp(CarBody* car, f32 k) {
-    f32 up = 10.0f * k;
-    car->AddImpulse(1.0f, RVec3(0.0f, up, 0.0f), car->mtx.pos);
-}
-/* Helper name unproven: a vertical force at the centre of mass */
-static inline void LiftUp(CarBody* car, f32 k) {
-    car->AddForceAt(RVec3(0.0f, k, 0.0f), car->mtx.pos);
-}
 // Current simulation time; helper name unproven.
 static inline f32 PhysicsTime() { return gPhysicsTime; }
 
@@ -1245,7 +1235,7 @@ void PreStepCarBody(CarBody* car) {
                 car->car_sound->vf28();
                 AwardBetaCar(car->index, 6, 0.0f);
                 TutorialEvent(1, car->index, 0);
-                KickUp(car, car->mass);
+                car->AddImpulse(1.0f, RVec3(0.0f, 10.0f * car->Mass(), 0.0f), car->mtx.pos);
             }
         }
         f32 top = Mph(GetCarTopSpeed(car));
@@ -1612,7 +1602,7 @@ void PreStepCarBody(CarBody* car) {
             gravUp = gravUp * s;
         }
         airLift = airLift + (car->vel.y > 0.0f ? grav : gravUp);
-        LiftUp(car, airLift * (9.81f * -car->mass));
+        car->AddForceAt(RVec3(0.0f, airLift * (9.81f * -car->mass), 0.0f), car->mtx.pos);
         car->air_gravity = 9.81f * (1.0f + airLift);
     }
     car->target_light_scale = GetTerrainCarLightScale(*car->hint, car->mtx.pos.x, car->mtx.pos.z);
