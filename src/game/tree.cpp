@@ -531,88 +531,69 @@ static inline void Settle(TreeRec* tr) {
     }
 }
 
-/* Helper name unproven */
-static inline void DrawTreeType(int i) {
-    // The place of the type pointer t among these declarations matters.
-    SimpleArray<TreeRec>* list;
-    SimpleArray<TCell>* frames;
-    MPrim* prim;
-    int j;
-    TCell* c;
-    TCell* c2;
-    TreeType* t;
-    SimpleArray<TreeRec>* list2;
-    SimpleArray<TCell>* near;
-    int n;
-    s32 tris;
-    int n2;
-    s32 tris2;
-    MPrim* prim2;
-    int j2;
-    t = &gTreeTypes.data[i];
-    if (t->set) {
-        frames = t->set->frames;
-        list = t->set->list;
+// The trees of one type close to the camera, drawn as models; the cells are marked as drawn (fade -1). Name unproven.
+static inline void DrawTreeModels(TreeType* t, SimpleArray<TreeRec>* trees, SimpleArray<TCell>* cells) {
+    BeginTexturedDrawWorld(GetSwlMapTexture());
+    BeginGroundModelBatch(&t->near.prim->surface, t->near.texture);
+    for (int j = 0; j < cells->count; j++) {
+        TCell* c = &(*cells)[j];
+        f32 a = LerpRange(0.375f, 0.475f, 0.0f, 1.0f, c->fade);
+        if (Live(c) && a > 0.1f) {
+            MPrim* prim = t->near.prim;
+            s32 tris = t->near.tris;
+            for (int n = c->first; n < c->first + c->count; n++) {
+                TreeRec* tr = &(*trees)[n];
+                Settle(tr);
+                DrawGroundModel(&prim->surface, &tr->mtx, a);
+                gTreesDrawn++;
+                gTreeTriangleCount += tris;
+            }
+            c->fade = -1.0f;
+        }
+    }
+    EndGroundModelBatch();
+    EndTexturedDraw();
+}
+
+// The same for the trees further away, drawn as flat pictures that face the camera. Name unproven.
+static inline void DrawTreeBillboards(TreeType* t, SimpleArray<TreeRec>* trees, SimpleArray<TCell>* cells) {
+    if (t->far.tris <= 10) {
         BeginTexturedDrawWorld(GetSwlMapTexture());
-        BeginGroundModelBatch(&t->near.prim->surface, t->near.texture);
-        for (j = 0; j < frames->count; j++) {
-            c = &frames->data[j];
-            f32 a = LerpRange(0.375f, 0.475f, 0.0f, 1.0f, c->fade);
-            if (Live(c) && a > 0.1f) {
-                prim = t->near.prim;
-                tris = t->near.tris;
-                for (n = c->first; n < c->first + c->count; n++) {
-                    TreeRec* tr = &list->data[n];
-                    Settle(tr);
-                    DrawGroundModel(&prim->surface, &tr->mtx, a);
-                    gTreesDrawn++;
-                    gTreeTriangleCount += tris;
+        BeginGroundModelBatch(&t->far.prim->surface, t->far.texture);
+        ValMatrix cam;
+        ValMatrix m;
+        CalculateBillboardFrame(&cam);
+        for (int j = 0; j < cells->count; j++) {
+            TCell* c = &(*cells)[j];
+            if (Live(c)) {
+                f32 a = LerpRange(0.525f, 0.625f, 1.0f, 0.0f, c->fade);
+                if (a > 0.1f) {
+                    MPrim* prim = t->far.prim;
+                    s32 tris = t->far.tris;
+                    for (int n = c->first; n < c->first + c->count; n++) {
+                        TreeRec* tr = &(*trees)[n];
+                        Settle(tr);
+                        f32 s = tr->mtx.rot.y.y;
+                        m.pos = tr->mtx.pos;
+                        m.rot.x.x = cam.rot.x.x * s;
+                        m.rot.x.y = cam.rot.x.y * s;
+                        m.rot.x.z = cam.rot.x.z * s;
+                        m.rot.y.x = cam.rot.y.x * s;
+                        m.rot.y.y = cam.rot.y.y * s;
+                        m.rot.y.z = cam.rot.y.z * s;
+                        m.rot.z.x = cam.rot.z.x * s;
+                        m.rot.z.y = cam.rot.z.y * s;
+                        m.rot.z.z = cam.rot.z.z * s;
+                        DrawGroundModel(&prim->surface, &m, a);
+                        gTreesDrawn++;
+                        gTreeTriangleCount += tris;
+                    }
                 }
                 c->fade = -1.0f;
             }
         }
         EndGroundModelBatch();
         EndTexturedDraw();
-        near = t->set->near;
-        list2 = t->set->list;
-        if (t->far.tris <= 10) {
-            BeginTexturedDrawWorld(GetSwlMapTexture());
-            BeginGroundModelBatch(&t->far.prim->surface, t->far.texture);
-            ValMatrix cam;
-            ValMatrix m;
-            CalculateBillboardFrame(&cam);
-            for (j2 = 0; j2 < near->count; j2++) {
-                c2 = &near->data[j2];
-                if (Live(c2)) {
-                    f32 a = LerpRange(0.525f, 0.625f, 1.0f, 0.0f, c2->fade);
-                    if (a > 0.1f) {
-                        prim2 = t->far.prim;
-                        tris2 = t->far.tris;
-                        for (n2 = c2->first; n2 < c2->first + c2->count; n2++) {
-                            TreeRec* tr = &list2->data[n2];
-                            Settle(tr);
-                            f32 s = tr->mtx.rot.y.y;
-                            m.pos = tr->mtx.pos;
-                            m.rot.x.x = cam.rot.x.x * s;
-                            m.rot.x.y = cam.rot.x.y * s;
-                            m.rot.x.z = cam.rot.x.z * s;
-                            m.rot.y.x = cam.rot.y.x * s;
-                            m.rot.y.y = cam.rot.y.y * s;
-                            m.rot.y.z = cam.rot.y.z * s;
-                            m.rot.z.x = cam.rot.z.x * s;
-                            m.rot.z.y = cam.rot.z.y * s;
-                            m.rot.z.z = cam.rot.z.z * s;
-                            DrawGroundModel(&prim2->surface, &m, a);
-                            gTreesDrawn++;
-                            gTreeTriangleCount += tris2;
-                        }
-                    }
-                    c2->fade = -1.0f;
-                }
-            }
-            EndGroundModelBatch();
-            EndTexturedDraw();
-        }
     }
 }
 
@@ -620,7 +601,11 @@ void DrawAllTrees(void) {
     gTreeTriangleCount = 0;
     gTreesDrawn = 0;
     for (int i = 0; i < gTreeTypes.count; i++) {
-        DrawTreeType(i);
+        TreeType* t = &gTreeTypes[i];
+        if (t->set) {
+            DrawTreeModels(t, t->set->list, t->set->frames);
+            DrawTreeBillboards(t, t->set->list, t->set->near);
+        }
     }
 }
 
