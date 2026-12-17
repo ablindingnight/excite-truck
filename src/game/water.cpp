@@ -685,7 +685,7 @@ void WaterSystem::Draw(void) {
         p.x += fwd.x * dist;
         p.y += fwd.y * dist;
         p.z += fwd.z * dist;
-        // The row point in camera space: struct-lane deltas, named Dot3 results copied back (Sound3D::PreUpdate's shape).
+        // The row point in camera space: its offset from the camera, turned by the camera's three rows.
         PVec lc;
         lc.x = p.x - cam.pos.x;
         lc.y = p.y - cam.pos.y;
