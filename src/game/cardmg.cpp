@@ -551,38 +551,6 @@ static inline void BreakAtBox(CarBody* car, DamagePart* part_desc) {
     ShedPanel(car, 1 << part_desc->bit, &center_offset, &b->min, &b->max, part_desc->num_anchors, &part_desc->x38);
 }
 
-// Pushes one dent goal near c0 back along nd by up to `moved` (helper name unproven).
-static inline void PushGoal(CarBody* car, const LayoutBone* point, ValVec3& nd, ValVec3& c0, f32 moved) {
-    ValVec3 r;
-    ValVec3 w;
-    ValVec3* g = car->goal + point->id;
-    w.x = point->center.x + g->x;
-    w.y = point->center.y + g->y;
-    w.z = point->center.z + g->z;
-    r.x = w.x - c0.x;
-    r.y = w.y - c0.y;
-    r.z = w.z - c0.z;
-    f32 t = PSVECDotProduct(&nd, &r);
-    f32 a = MinF(t, moved);
-    if (a > 0.0f) {
-        f32 r2 = PSVECDotProduct(&r, &r);
-        if (0.1f > r2) {
-            r2 = 0.1f;
-        }
-        f32 s = 0.2f / r2;
-        if (1.0f < s) {
-            s = 1.0f;
-        }
-        f32 m = -a * s;
-        g->x += nd.x * m;
-        g->y += nd.y * m;
-        g->z += nd.z * m;
-        g->x = Clamp(g->x, point->min.x, point->max.x);
-        g->y = Clamp(g->y, point->min.y, point->max.y);
-        g->z = Clamp(g->z, point->min.z, point->max.z);
-    }
-}
-
 // A collision impulse `imp` at body point `at` (negated when `flip`) from car `other` (-1: the world) of
 // surface kind `kind`: accumulates the impulse, decides whether the hit is hard enough to crash the car, dents
 // the nearest body point and spreads the dent, breaks off parts and lights pushed past their limits, and
@@ -704,7 +672,34 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
         c0.y = best->center.y + gb->y;
         c0.z = best->center.z + gb->z;
         for (int i = 1; i < car->nPoints; i++) {
-            PushGoal(car, &car->layout->bones[i], nd, c0, moved);
+            const LayoutBone* point = &car->layout->bones[i];
+            ValVec3 w;
+            ValVec3 r;
+            ValVec3* g = car->goal + point->id;
+            w.x = point->center.x + g->x;
+            w.y = point->center.y + g->y;
+            w.z = point->center.z + g->z;
+            r.x = w.x - c0.x;
+            r.y = w.y - c0.y;
+            r.z = w.z - c0.z;
+            f32 push = MinF(PSVECDotProduct(&nd, &r), moved);
+            if (push > 0.0f) {
+                f32 r2 = PSVECDotProduct(&r, &r);
+                if (0.1f > r2) {
+                    r2 = 0.1f;
+                }
+                f32 s = 0.2f / r2;
+                if (1.0f < s) {
+                    s = 1.0f;
+                }
+                f32 m = -push * s;
+                g->x += nd.x * m;
+                g->y += nd.y * m;
+                g->z += nd.z * m;
+                g->x = Clamp(g->x, point->min.x, point->max.x);
+                g->y = Clamp(g->y, point->min.y, point->max.y);
+                g->z = Clamp(g->z, point->min.z, point->max.z);
+            }
         }
         joint_state = car->joints;
         t = gDamageParts;
