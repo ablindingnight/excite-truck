@@ -29,4 +29,17 @@ void SetPlayerController(int player, int driver);
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void LeagueClearPlayer(int player);
+void AssignPlayerDriver(s32 player, int driver);
+void FreeLeagues(void);
+void InitializeLeagueData(void);
+void ResetPlayerPads(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

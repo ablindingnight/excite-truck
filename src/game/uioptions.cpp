@@ -40,7 +40,6 @@
 
 
 extern "C" {
-int IsChallengePathDone(int a);
 void EditDefaultPlayerName(int slot);
 void ShowSoundOptions(void);
 void LoadDisplayLayout(void);

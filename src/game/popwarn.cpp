@@ -46,6 +46,7 @@
 #include "game/tutorial.h"
 #include "game/keybd.h"
 #include "game/pathcareer.h"
+#include "game/eventpath.h"
 
 struct gArtSet;
 
@@ -68,9 +69,7 @@ extern "C" {
 void gArtForget(gArtSet* art_set);
 void ShowBootLogoLayout(const char* lyt);
 void gArtForget(gArtSet* art_set);
-int IsChallengePathDone(int i);
 int IsCareerPathFullyUnlocked(int a);
-int IsCareerPathDone(int i);
 int AreFirstTwoControllersConnected(void);
 void fn_8020C918(int a);
 s32 GetControlGroup(u8* p);

@@ -198,7 +198,6 @@ ControlActionDescriptorFields* FindDefaultControl(const char* key);
 extern "C" {
 
 
-void ResetPlayerPads(void);
 void SetRemoteHorizontalGrip(int);
 
 

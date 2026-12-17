@@ -18,13 +18,13 @@
 #include "game/cartypes.h"
 #include "game/raceopts.h"
 #include "game/deity.h"
+#include "game/league.h"
 
 extern "C" {
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
            // racer count
           // racer id
            // total laps
-extern "C" s32 GetLeagueIndex(void);
 }
 
 

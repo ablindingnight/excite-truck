@@ -21,6 +21,7 @@
 #include "game/menustate.h"
 #include "game/mathutil.h"
 #include "game/keycode.h"
+#include "game/eventpath.h"
 
 // Retail's first .sdata2 entry (name unproven). A whole number, so MWCC keeps the load.
 const f32 lbl_80563930 = 1;
@@ -61,8 +62,6 @@ typedef char CheckProfileKeyboardSize[sizeof(ProfileKeyboardState)==0x8C?1:-1];
 
 extern "C" {
 int RunNameEntryMenu(char*, int);
-int IsCareerPathDoneInSlot(int, int);
-int IsChallengePathDoneInSlot(int, int);
 extern char gProfileMenuSlotNames[4][18];
 extern int gProfileMenuIcons[4];
 extern char* gSelectedSlotName;

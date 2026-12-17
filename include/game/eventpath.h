@@ -108,4 +108,16 @@ struct UnlockFlash {
 
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+int IsChallengePathDone(int i);
+int IsCareerPathDone(int i);
+int IsCareerPathDoneInSlot(int i, int slot);
+int IsChallengePathDoneInSlot(int i, int slot);
+#ifdef __cplusplus
+}
+#endif
+
 #endif
