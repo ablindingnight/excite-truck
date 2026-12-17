@@ -393,9 +393,6 @@ static inline void AimCam(ValMatrix* cam, const CamVec3& eye, const CamVec3& tar
     CalculateCameraMatrix(cam, eye, target, RVec3(0.0f, 1.0f, 0.0f));
 }
 
-// Turns a level matrix to face along (x, z). Name unproven.
-static inline void FaceAlong(Mat3* m, f32 x, f32 z) { m->SetRotY((f32)atan2(x, z)); }
-
 // Moves the camera back along its own axis and lowers it for a falling car. Name unproven.
 static inline void DropBehind(CamRec* camera, int slot, ValMatrix* frame) {
     CamVec3 back;
@@ -432,7 +429,9 @@ void CalculateNamedCameraBlend(CamRec* camera, int slot) {
     }
     f32 e = Ease(Clamp(GetCamTransitionProgress(slot), 0.0f, 1.0f));
     frame.pos = camera->carFrame.pos;
-    FaceAlong(&frame.rot, camera->carFrame.rot.z.x, camera->carFrame.rot.z.z);
+    f32 z = camera->carFrame.rot.z.z;
+    f32 x = camera->carFrame.rot.z.x;
+    frame.rot.SetRotY((f32)atan2(x, z));
     TurnEuler(&frame.rot, RVec3(0.0f, e * DegToRad(150.0f), 0.0f));
     TurnEuler(&frame.rot, RVec3(DegToRad(15.0f), 0.0f, 0.0f));
     DropBehind(camera, slot, &frame);

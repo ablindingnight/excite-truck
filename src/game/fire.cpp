@@ -878,17 +878,15 @@ void BigRingMan::Free(BigRing* ring) {
     ring->emitter = 0;
 }
 
-static inline void MixVec(ValVec3* o, const ValVec3* a, const ValVec3* b, f32 t) {
-    SetVec(o, Lerp(a->x, b->x, t), Lerp(a->y, b->y, t), Lerp(a->z, b->z, t));
-}
-
 void BigRingMan::Tick(BigRing* ring, f32 now) {
     if (ring->t > 1.0f - __float_epsilon[0]) {
         RVec3 velocity(0.0f, 0.0f, 0.0f);
         for (int i = 0; i < ring->count; i++) {
             f32 f = GetRandomFloatInRange(0, 0.0f, 1.0f);
             ValVec3 emit_pos;
-            MixVec(&emit_pos, &ring->pts[i], &ring->pts[(i + 1) % ring->count], f);
+            int next = (i + 1) % ring->count;
+            emit_pos.Set(Lerp(ring->pts[i].x, ring->pts[next].x, f), Lerp(ring->pts[i].y, ring->pts[next].y, f),
+                         Lerp(ring->pts[i].z, ring->pts[next].z, f));
             EmitParticles(ring->emitter, &emit_pos, &velocity);
             SpawnSmallFireSmoke(&emit_pos, &velocity);
         }

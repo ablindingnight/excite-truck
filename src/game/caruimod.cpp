@@ -68,15 +68,6 @@ s32 mrCreateBoneVectorCommand(int a, ValVec3* p, s32 n);
 s32 mrCreateBoneVectorWordCommand(int a, ValVec3* p, s32 n, int b, s32* c, int d);
 }
 
-
-
-
-static inline void Lift(ValVec3* v, f32 y) {
-    v->x = 0.0f;
-    v->y = y;
-    v->z = 0.0f;
-}
-
 // Copies at most n - 1 characters and always terminates.
 
 static inline int IsFront(int i) { return i == 0 || i == 1; }
@@ -376,7 +367,7 @@ void CarUIModel::DrawEfx(void) {
         s32* bone_set = boneset;
         if (bone_set) {
             for (int i = 0; i < sizeof(wheelY) / sizeof(wheelY[0]); i++) {
-                Lift(&bones[bone_set[0x33 + i]], wheelY[i] - offset.y);
+                bones[bone_set[0x33 + i]].Set(0.0f, wheelY[i] - offset.y, 0.0f);
             }
         }
         DrawModelMasked(efx, f, mrCreateBoneVectorCommand(1, &bones[1], numBones), groupMask);

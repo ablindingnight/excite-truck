@@ -164,16 +164,10 @@ void DrawDebugArrow(const ValVec3* pos, const ValVec3* dir, f32 size, u32 color)
     ResetTevAlpha();
 }
 
-static inline void ScaleFrame(ValMatrix* m, f32 s) {
-    m->rot.SetScale(s);
-    m->pos.x = 0.0f;
-    m->pos.y = 0.0f;
-    m->pos.z = 0.0f;
-}
-
 void DrawDebugSphere(const ValVec3* pos, f32 radius, u32) {
     ValMatrix frame;
-    ScaleFrame(&frame, radius / gDebugSphereRadius);
+    frame.rot.SetScale(radius / gDebugSphereRadius);
+    frame.pos.Set(0.0f, 0.0f, 0.0f);
     frame.pos.x = pos->x;
     frame.pos.y = pos->y;
     frame.pos.z = pos->z;
