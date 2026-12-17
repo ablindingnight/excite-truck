@@ -502,7 +502,7 @@ struct EditContext {
             }
         }
         if (hits.count >= 1) {
-            return hits.data[0];
+            return hits[0];
         }
         return 0;
     }

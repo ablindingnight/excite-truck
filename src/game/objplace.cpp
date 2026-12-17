@@ -130,7 +130,7 @@ struct MatPlacer {
     MatPlacer(ValueNode* node, int index);
     ~MatPlacer(void) {
         for (int k = 0; k < placers.count; k++) {
-            delete placers.data[k];
+            delete placers[k];
         }
         placers.count = 0;
     }
@@ -141,7 +141,7 @@ struct MatPlacer {
     int TotalWeight(void) {
         int total = 0;
         for (int i = 0; i < placers.count; i++) {
-            total += placers.data[i]->weight;
+            total += placers[i]->weight;
         }
         return total;
     }
@@ -314,13 +314,13 @@ inline MatPlacer::MatPlacer(ValueNode* node, int i) {
 inline void MatPlacer::Rebuild(void) {
     int total = 0;
     for (int i = 0; i < placers.count; i++) {
-        total += placers.data[i]->weight;
+        total += placers[i]->weight;
     }
     if (total > 128) {
         int k = RandomIntInRange(0, 0, NumPlacers());
         do {
             int w;
-            ObjectPlacer* p = placers.data[k];
+            ObjectPlacer* p = placers[k];
             w = p->weight;
             if (w > 0) {
                 p->weight = w - 1;
@@ -335,7 +335,7 @@ inline void MatPlacer::Rebuild(void) {
     int at = 0;
     for (int i = 0; i < placers.count; i++) {
         int share = left * 2 / placers.count;
-        ObjectPlacer* p = placers.data[i];
+        ObjectPlacer* p = placers[i];
         int lim = MinI(share, free);
         if (lim > 0) {
             int gap = order[i & 127] % lim;
@@ -356,7 +356,7 @@ inline void MatPlacer::Rebuild(void) {
 inline void MatPlacer::GetTweakers(SimpleArray<ObjItem>* out, u8** clumpyOut) {
     if (out) {
         for (int k = 0; k < placers.count && out->HasRoom(); k++) {
-            ObjectPlacer* p = placers.data[k];
+            ObjectPlacer* p = placers[k];
             ObjItem* t = out->Add();
             t->name = p->name;
             t->density = &p->weight;
@@ -373,7 +373,7 @@ extern "C" {
 void FreeObjectPlacerSets(void) {
     SafeDelete(gObjLocAllocator);
     for (int i = 0; i < gSetPlacers.count; i++) {
-        delete gSetPlacers.data[i];
+        delete gSetPlacers[i];
     }
     gSetPlacers.count = 0;
 }
@@ -416,8 +416,8 @@ extern "C" {
 SetPlacer* FindSetPlacerByName(const char* name) {
     SetPlacer* set = 0;
     for (int i = 0; i < gSetPlacers.count; i++) {
-        if (strcasecmp(name, gSetPlacers.data[i]->name) == 0) {
-            set = gSetPlacers.data[i];
+        if (strcasecmp(name, gSetPlacers[i]->name) == 0) {
+            set = gSetPlacers[i];
             break;
         }
     }
@@ -431,7 +431,7 @@ inline void SetPlacer::ClearLists(void) {
         MatPlacer* m = data[i];
         gObjLocAllocator->blocks.count = 0;
         for (k = 0; k < m->NumPlacers(); k++) {
-            ObjectPlacer* p = m->placers.data[k];
+            ObjectPlacer* p = m->placers[k];
             p->list.tail = 0;
             p->list.head = 0;
         }
@@ -503,7 +503,7 @@ inline void ObjectPlacer::Draw(ValMatrix* x) {
 inline void MatPlacer::Draw(void) {
     for (int i = 0; i < placers.count; i++) {
         ValMatrix x;
-        placers.data[i]->Draw(&x);
+        placers[i]->Draw(&x);
     }
 }
 
@@ -544,7 +544,7 @@ inline void MatPlacer::Update(void) {
             added.Push(slots[k]);
         }
         for (int i = 0; i < removed.count;) {
-            int j = added.Find(removed.data[i]);
+            int j = added.Find(removed[i]);
             if (j != -1) {
                 added.RemoveAt(j);
                 removed.RemoveAt(i);
@@ -555,8 +555,8 @@ inline void MatPlacer::Update(void) {
         ObjectPlacer** s;
         for (int k = 0; added.count > 0; k = (k + 1) % 128) {
             s = &old[order[k]];
-            if (*s == removed.data[0]) {
-                *s = added.data[0];
+            if (*s == removed[0]) {
+                *s = added[0];
                 added.RemoveAt(0);
                 removed.RemoveAt(0);
             }

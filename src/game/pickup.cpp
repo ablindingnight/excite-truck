@@ -106,21 +106,21 @@ struct PickupObjMan {
     void EnableGroups(int id) {
         int i;
         for (i = 0; i < groups.count; i++) {
-            if (groups.data[i].id == id) {
-                groups.data[i].enabled = 1;
+            if (groups[i].id == id) {
+                groups[i].enabled = 1;
             }
         }
     }
     void DisableGroups(int id) {
         int i;
         for (i = 0; i < groups.count; i++) {
-            if (groups.data[i].id == id) {
-                groups.data[i].enabled = 0;
+            if (groups[i].id == id) {
+                groups[i].enabled = 0;
             }
         }
     }
     int GroupSize(int i) const { return groups.data[i].count; }  /* Helper name unproven */
-    Pickup* GroupPickup(int i, int j) { return &objs.data[groups.data[i].first + j]; }
+    Pickup* GroupPickup(int i, int j) { return &objs[groups[i].first + j]; }
     void UpdateGroups(void);
     void Add(int type, const V2& pos, f32 hover);
     FixedSimpleArray<Pickup, 5000> objs;       // offset 0x0
@@ -473,7 +473,7 @@ inline PickupObjMan::~PickupObjMan(void) {
     {
         int n = objs.count;
         while (n-- > 0) {
-            objs.data[n].type = 0;
+            objs[n].type = 0;
         }
     }
     objs.count = 0;
@@ -496,14 +496,14 @@ inline void PickupObjMan::Reset(void) {
     Pickup* pickup;
     int i;
     for (i = 0; i < objs.count; i++) {
-        pickup = &objs.data[i];
+        pickup = &objs[i];
         SnapToGroundWithHint(0, &pickup->pos);
         pickup->pos.y += pickup->type->yoff;
         pickup->pos.y += pickup->hover;
         pickup->taken = 0;
     }
     for (groupIndex = 0; groupIndex < groups.count; groupIndex++) {
-        groups.data[groupIndex].done = 0;
+        groups[groupIndex].done = 0;
     }
 }
 
@@ -543,7 +543,7 @@ void DrawPickups(void) {
     int j;
     c.SetXZ(cam->pos);
     for (i = 0; i < gPickupObjManager->groups.count; i++) {
-        g = &gPickupObjManager->groups.data[i];
+        g = &gPickupObjManager->groups[i];
         if (g->enabled) {
             if (g->hasBound) {
                 f32 len = (f32)sqrt(DistanceSquared2D(c, g->c));
@@ -568,7 +568,7 @@ inline void PickupObjMan::UpdateGroups(void) {
         if (!group->done) {
             group->done = 1;
             for (int j = 0; j < group->count; j++) {
-                if (objs.data[group->first + j].Live()) {
+                if (objs[group->first + j].Live()) {
                     group->done = 0;
                     break;
                 }
@@ -617,7 +617,7 @@ PickupCounts CollectPickups(int player) {
             r = SqrtF(radiusSquared);
         }
         for (i = 0; i < gPickupObjManager->groups.count; i++) {
-            PickupGroup* g = &gPickupObjManager->groups.data[i];
+            PickupGroup* g = &gPickupObjManager->groups[i];
             if (g->done) {
                 done++;
             } else if (g->enabled) {

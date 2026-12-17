@@ -157,7 +157,7 @@ inline int RingType::Fits(const Ring* ring) { return radius == ring->radius; }
 inline int Ring::FindType(void) {
     int k;
     for (k = 0; k < gRingTypes.count; k++) {
-        if (gRingTypes.data[k].Fits(this)) {
+        if (gRingTypes[k].Fits(this)) {
             return k;
         }
     }
@@ -172,7 +172,7 @@ inline void Ring::Load(ValueNode* node) {
             frame = node->GetMatrix("frame64");
             idx = FindType();
             if (idx >= 0) {
-                type = &gRingTypes.data[idx];
+                type = &gRingTypes[idx];
                 active = 0;
                 fadeTime = -100.0f;
                 valid = 1;
@@ -219,14 +219,14 @@ inline void RingMaster::CheckOrder(RingSet* set) {
     if (set->count > 2) {
         ValVec3 d0;
         int k;
-        Ring* a = &gRings.data[set->first];
+        Ring* a = &gRings[set->first];
         Ring* b = &gRings.data[set->first + 1];
         d0.x = b->frame.pos.x - a->frame.pos.x;
         d0.y = b->frame.pos.y - a->frame.pos.y;
         d0.z = b->frame.pos.z - a->frame.pos.z;
         for (k = set->first + 2; k < set->first + set->count; k++) {
             ValVec3 d;
-            Ring* p = &gRings.data[k - 1];
+            Ring* p = &gRings[k - 1];
             Ring* q = &gRings.data[k];
             d.x = q->frame.pos.x - p->frame.pos.x;
             d.y = q->frame.pos.y - p->frame.pos.y;
@@ -245,7 +245,7 @@ inline void RingSet::Enable(void) {
     int k;
     enabled = 1;
     for (k = 0; k < count; k++) {
-        gRings.data[first + k].Start();
+        gRings[first + k].Start();
     }
 }
 
@@ -253,7 +253,7 @@ inline void RingSet::Disable(void) {
     int k;
     enabled = 0;
     for (k = 0; k < count; k++) {
-        gRings.data[first + k].Stop();
+        gRings[first + k].Stop();
     }
 }
 
@@ -288,10 +288,10 @@ void InitRings(void) {
 void ResetRingSystem(void) {
     int i;
     for (i = 0; i < gRingSets.count; i++) {
-        gRingSets.data[i].enabled = 0;
+        gRingSets[i].enabled = 0;
     }
     for (i = 0; i < gRings.count; i++) {
-        gRings.data[i].Reset();
+        gRings[i].Reset();
     }
 }
 
@@ -299,8 +299,8 @@ int ActivateRingSetByName(const char* name) {
     int found = 0;
     int i;
     for (i = 0; i < gRingSets.count; i++) {
-        if (strcasecmp(gRingSets.data[i].name, name) == 0) {
-            RingSet* set = &gRingSets.data[i];
+        if (strcasecmp(gRingSets[i].name, name) == 0) {
+            RingSet* set = &gRingSets[i];
             set->Enable();
             found = 1;
         }
@@ -311,8 +311,8 @@ int ActivateRingSetByName(const char* name) {
 void FindAndDisableRingSet(const char* name) {
     int i;
     for (i = 0; i < gRingSets.count; i++) {
-        if (strcasecmp(gRingSets.data[i].name, name) == 0) {
-            RingSet* set = &gRingSets.data[i];
+        if (strcasecmp(gRingSets[i].name, name) == 0) {
+            RingSet* set = &gRingSets[i];
             set->Disable();
         }
     }
@@ -340,10 +340,10 @@ int CountPlayerRingEffects(int player) {
 static inline void UpdateRings(int set) {
     Ring* r;
     f32 now;
-    RingSet* s = &gRingSets.data[set];
+    RingSet* s = &gRingSets[set];
     int k = s->count;
     while (k-- > 0) {
-        r = &gRings.data[s->first + k];
+        r = &gRings[s->first + k];
         if (r->valid) {
             now = GetWorldTime();
             f32 a = LerpRange(0.0f, 0.25f, 0.0f, 1.0f, now - r->fadeTime);
@@ -391,8 +391,8 @@ void ShutdownRings(void) {
 V2 FindRingPosition(const char* name, int radius) {
     int i;
     for (i = 0; i < gRingSets.count; i++) {
-        if (strcasecmp(gRingSets.data[i].name, name) == 0 && radius == gRings.data[i].radius) {
-            return V2C(gRings.data[i].frame.pos.x, gRings.data[i].frame.pos.z);
+        if (strcasecmp(gRingSets[i].name, name) == 0 && radius == gRings[i].radius) {
+            return V2C(gRings[i].frame.pos.x, gRings[i].frame.pos.z);
         }
     }
     return V2C(0.0f, 0.0f);
@@ -404,8 +404,8 @@ int CountRingsPassedByPlayer(const char* name, int player) {
     if (rec) {
         int i;
         for (i = 0; i < gRingSets.count; i++) {
-            if (strcasecmp(gRingSets.data[i].name, name) == 0) {
-                Ring* r = &gRings.data[i];
+            if (strcasecmp(gRingSets[i].name, name) == 0) {
+                Ring* r = &gRings[i];
                 ValVec3 d;
                 d.x = r->frame.pos.x - rec->mtx.pos.x;
                 d.y = r->frame.pos.y - rec->mtx.pos.y;
@@ -423,7 +423,7 @@ int CountRingsNamed(const char* name) {
     int n = 0;
     int i;
     for (i = 0; i < gRingSets.count; i++) {
-        if (strcasecmp(gRingSets.data[i].name, name) == 0) {
+        if (strcasecmp(gRingSets[i].name, name) == 0) {
             n++;
         }
     }
@@ -486,7 +486,7 @@ void FreeRingResources(void) {
 void UnloadRingData(void) {
     int i;
     for (i = 0; i < gRingTypes.count; i++) {
-        gRingTypes.data[i].Unload();
+        gRingTypes[i].Unload();
     }
     gRingTypes.Free();
 }

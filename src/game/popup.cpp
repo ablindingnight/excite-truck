@@ -118,7 +118,7 @@ void DrawBuiltinPopup(int id) {
 void StartPopup(int id, int sound) {
     if (id != 8 || gNextQueuedPopup < gQueuedPopups.count) {
         if (id == 8) {
-            memcpy(&gPopupDefs[8], &gQueuedPopups.data[gNextQueuedPopup], sizeof(PopupDef));
+            memcpy(&gPopupDefs[8], &gQueuedPopups[gNextQueuedPopup], sizeof(PopupDef));
             gNextQueuedPopup++;
         }
         gCurrentPopup = id;

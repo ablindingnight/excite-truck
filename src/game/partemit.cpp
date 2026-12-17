@@ -506,7 +506,7 @@ int HandleEmitterSpawnEvent(const void* ev) {
 int HandleEmitterFxEvent(const void* ev) {
     const s32* effect_id = (const s32*)ev;
     for (int i = 0; i < gEmitterInsts.count; i++) {
-        EmitterInst* instance = &gEmitterInsts.data[i];
+        EmitterInst* instance = &gEmitterInsts[i];
         if (instance->fx == *effect_id) {
             FireEmitterInst(instance);
         }

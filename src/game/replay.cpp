@@ -121,7 +121,7 @@ void BuildReplayActions(void) {
         }
     }
     for (int j = 0; j < gReplayActionList.count; j++) {
-        if (gReplayActionList.data[j] == 1) {
+        if (gReplayActionList[j] == 1) {
             for (s32 i = 0; i < sizeof(navigation.dir) / sizeof(navigation.dir[0]); i++) {
                 gReplayActionList.Push(navigation.dir[i]);
             }
@@ -132,7 +132,7 @@ void BuildReplayActions(void) {
 
 int IsReplayActionAllowed(s32 action) {
     for (int i = 0; i < gReplayActionList.count; i++) {
-        if (action == gReplayActionList.data[i]) {
+        if (action == gReplayActionList[i]) {
             return 1;
         }
     }
@@ -211,7 +211,7 @@ void DrawReplayPrompts(int camera) {
             for (i = 0, it.prompt = gReplayPrompts; i < 7; i++, it.prompt++) {
                 it.action = it.prompt->action;
                 for (int j = 0; j < gReplayActionList.count; j++) {
-                    if (it.action == gReplayActionList.data[j]) {
+                    if (it.action == gReplayActionList[j]) {
                         SafeSprintf(name, sizeof(name), "prompt%d", n);
                         SafeSprintf(label, sizeof(label), "label%d", n);
                         if (gReplayLayout) {

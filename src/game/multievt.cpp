@@ -174,16 +174,16 @@ class LocPicker : public MenuWidget {
 public:
     LocPicker(EvPairs** p, EvPicker* e, s32 lastTrack, s32 lastEve);
     virtual ~LocPicker(void) { cur = 0; }
-    virtual const char* Current(void) { return list.data[cur].name; }
+    virtual const char* Current(void) { return list[cur].name; }
     virtual void Prev(void) {
         cur = (list.count + cur - 1) % list.count;
-        events->SetEnv(pairs, list.data[cur].env);
-        MoviePath(movie, list.data[cur].env);
+        events->SetEnv(pairs, list[cur].env);
+        MoviePath(movie, list[cur].env);
     }
     virtual void Next(void) {
         cur = (cur + 1) % list.count;
-        events->SetEnv(pairs, list.data[cur].env);
-        MoviePath(movie, list.data[cur].env);
+        events->SetEnv(pairs, list[cur].env);
+        MoviePath(movie, list[cur].env);
     }
 
     FixedSimpleArray<LocEntry, 0x20> list;  // offset 0x10
@@ -368,7 +368,7 @@ inline LocPicker::LocPicker(EvPairs** p, EvPicker* e, s32 lastTrack, s32 lastEve
         const char* env = GetTrackEnviron(name);
         int found = 0;
         for (int j = 0; j < list.count; j++) {
-            if (!strcasecmp(list.data[j].env, env)) {
+            if (!strcasecmp(list[j].env, env)) {
                 found = 1;
                 break;
             }
@@ -383,15 +383,15 @@ inline LocPicker::LocPicker(EvPairs** p, EvPicker* e, s32 lastTrack, s32 lastEve
     if (lastTrack >= 0 && lastTrack < GetNumTracks()) {
         const char* env = GetTrackEnviron(GetTrack(lastTrack)->name);
         for (int j = 0; j < list.count; j++) {
-            if (!strcasecmp(env, list.data[j].env)) {
+            if (!strcasecmp(env, list[j].env)) {
                 cur = j;
                 break;
             }
         }
     }
-    events->SetEnv(pairs, list.data[cur].env);
+    events->SetEnv(pairs, list[cur].env);
     e->Select(lastTrack, lastEve);
-    MoviePath(movie, list.data[cur].env);
+    MoviePath(movie, list[cur].env);
 }
 
 // Never called (stripped from the game); kept because the game has its message. Name and body are guesses.
@@ -783,7 +783,7 @@ CountryScreen::CountryScreen(PathEventList* events) {
         int isNew = 1;
         int j;
         for (j = 0; j < groups.Count(); j++) {
-            if (!e->unlocked || !strcasecmp(groups.data[j].name, e->track)) {
+            if (!e->unlocked || !strcasecmp(groups[j].name, e->track)) {
                 isNew = 0;
             }
         }
@@ -805,7 +805,7 @@ void CountryScreen::Select(const char* name) {
     sel = 0;
     if (name) {
         for (int i = 0; i < groups.count; i++) {
-            if (!strcasecmp(groups.data[i].name, name)) {
+            if (!strcasecmp(groups[i].name, name)) {
                 sel = i;
             }
         }
@@ -814,7 +814,7 @@ void CountryScreen::Select(const char* name) {
 
 const char* CountryScreen::Name(int i) {
     if (i < groups.count) {
-        return groups.data[i].name;
+        return groups[i].name;
     }
     return "";
 }
@@ -842,8 +842,8 @@ void CountryScreen::Update(void) { Refresh(); }
 
 void CourseScreen::Refresh(void) {
     sel = UIGetMenuIndex();
-    SafeStrCopy(name, events.data[sel]->name, 50);
-    id = events.data[sel]->id;
+    SafeStrCopy(name, events[sel]->name, 50);
+    id = events[sel]->id;
 }
 
 static inline void AddIfInGroup(const char* group, PathEvent* e, CourseScreen* s) {
@@ -867,7 +867,7 @@ CourseScreen::CourseScreen(const char* group, PathEventList* l) : tex(10, 0) {
 void CourseScreen::Select(s32 id_) {
     sel = -1;
     for (int i = 0; i < events.count; i++) {
-        if (id_ == events.data[i]->id) {
+        if (id_ == events[i]->id) {
             sel = i;
         }
     }
@@ -877,14 +877,14 @@ char* CourseScreen::Name(void) { return name; }
 
 const char* CourseScreen::CourseName(int i) {
     if (i < events.count) {
-        return events.data[i]->bracket;
+        return events[i]->bracket;
     }
     return "";
 }
 
 s32 CourseScreen::CourseId(int i) {
     if (i < events.count) {
-        return events.data[i]->id;
+        return events[i]->id;
     }
     return -1;
 }
@@ -897,7 +897,7 @@ void CourseScreen::Enter(void) {
     UISetMenuIndex(sel);
     for (int i = 0; i < events.cap; i++) {
         if (i < events.count) {
-            if (!events.data[i]->unlocked) {
+            if (!events[i]->unlocked) {
                 UIDisableGroup(i + 1);
             }
         } else {

@@ -938,7 +938,7 @@ public:
     virtual ~ModeList(void) {}
     virtual void Enter(void) {
         for (int i = 0; i < list.count; i++) {
-            Entry* e = &list.data[i];
+            Entry* e = &list[i];
             if (e->on) {
                 UIShowGroup(e->id);
             } else {

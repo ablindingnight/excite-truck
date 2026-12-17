@@ -802,7 +802,7 @@ inline RingChalMaster::~RingChalMaster(void) {
         delete sPreRace;
     }
     for (i = 0; i < players.count; i++) {
-        delete players.data[i];
+        delete players[i];
     }
     gRingChalMaster = 0;
     ShutdownRings();
@@ -1017,7 +1017,7 @@ inline void Arena::Reset(void) {
 
 inline void RingChalMaster::Reset(void) {
     for (int i = 0; i < players.count; i++) {
-        PlayerData* pd = players.data[i];
+        PlayerData* pd = players[i];
         pd->Reset();
     }
     ResetRingSystem();
@@ -1081,7 +1081,7 @@ inline void RingChalMaster::FillResults(RaceStandings* out_results) {
     for (i = 0; i < players.count; i++) {
         out_results->entries[i].driver = i;
         out_results->entries[i].status = 0;
-        out_results->entries[i].score = players.data[i]->score;
+        out_results->entries[i].score = players[i]->score;
         out_results->entries[i].place = 1;
         out_results->unkC = 1;
     }
@@ -1232,7 +1232,7 @@ inline void RingChalMaster::DrawEffects(void) {
     int any = 0;
     int i;
     for (i = 0; i < players.count; i++) {
-        if (players.data[i]->Stuck()) {
+        if (players[i]->Stuck()) {
             any = 1;
             break;
         }
@@ -1296,7 +1296,7 @@ inline int RingChalMaster::IsPlayerDriving(int car) { return !arena.done; }
 inline void RingChalMaster::RespawnCarNearPlace(int car, int b) { TeleportCarToTrack(car); }
 
 inline int RingChalMaster::GetRespawn(int car, Respawn* respawn, int c) {
-    PlayerData* p = players.data[car];
+    PlayerData* p = players[car];
     p->ClearStuck();
     if (arena.curSet < arena.nFiles) {
         ObjSet* s = CurrentSet(&arena);
@@ -1373,10 +1373,10 @@ static inline int TeleCheck(Arena& arena, PlayerData* player, u8* out) {
 /* Helper name unproven */
 inline void RingChalMaster::PadStuck(int car, CarBody* race_car) {
     SpringCar* s = (SpringCar*)race_car;
-    if ((s->ctl->Flags() & 0x10) && !players.data[car]->Stuck()) {
-        players.data[car]->SetStuck();
-    } else if (!(s->ctl->Flags() & 0x10) && players.data[car]->Stuck()) {
-        players.data[car]->ClearStuck();
+    if ((s->ctl->Flags() & 0x10) && !players[car]->Stuck()) {
+        players[car]->SetStuck();
+    } else if (!(s->ctl->Flags() & 0x10) && players[car]->Stuck()) {
+        players[car]->ClearStuck();
     }
 }
 
@@ -1384,11 +1384,11 @@ inline int RingChalMaster::CheckCarStuck(int car, u8* out) {
     int r = 0;
     f32 now = gPhysicsTime;
     if (now > GetIntroTime() && !arena.complete) {
-        if (NearZero(GetRaceCarRec(players.data[car]->index)->damage)) {
-            r = TeleCheck(arena, players.data[car], out);
+        if (NearZero(GetRaceCarRec(players[car]->index)->damage)) {
+            r = TeleCheck(arena, players[car], out);
             if (!r) {
-                if ((u32)GetRaceCarRec(players.data[car]->index)->type == 'PCAR') {
-                    PadStuck(car, GetRaceCarRec(players.data[car]->index));
+                if ((u32)GetRaceCarRec(players[car]->index)->type == 'PCAR') {
+                    PadStuck(car, GetRaceCarRec(players[car]->index));
                 }
             }
         }
@@ -1710,12 +1710,12 @@ inline void RingChalMaster::Update(void) {
         int i;
         for (i = 0; i < players.count; i++) {
             if (!IsDone()) {
-                if (players.data[i]->Stuck()) {
-                    players.data[i]->stuck_time += 0.016683351f;
+                if (players[i]->Stuck()) {
+                    players[i]->stuck_time += 0.016683351f;
                 }
-                arena.Step(players.data[i]);
+                arena.Step(players[i]);
             }
-            PlayerData* p = players.data[i];
+            PlayerData* p = players[i];
             if (p->score != arena.display_score) {
                 p->score = arena.display_score;
             }
