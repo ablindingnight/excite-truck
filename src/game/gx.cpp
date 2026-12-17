@@ -1081,23 +1081,38 @@ void SetCullMode(int mode) {
 // Writes one screenshot tile (x, y in the full w x h image); empty in this build.
 void WriteScreenshotTile(s32 fd, int x, int y, int w, int h) {}
 
+// The 18 bytes written before screenshot pixels. The unused colour-map
+// specification occupies five bytes, so the four 16-bit image fields start at 8.
+struct TgaHeader {
+    u8 id_length;
+    u8 color_map_type;
+    u8 image_type;
+    u8 color_map[5];
+    u16 x_origin;
+    u16 y_origin;
+    u16 width;
+    u16 height;
+    u8 pixel_bits;
+    u8 descriptor;
+};
+
 void WriteTgaHeader(s32 fd, int w, int h) {
-    u8 hdr[0x12];
-    memset(hdr, 0, sizeof(hdr));
-    *(u16*)(hdr + 8) = 0;
-    *(u16*)(hdr + 10) = 0;
-    *(u16*)(hdr + 12) = w;
-    *(u16*)(hdr + 14) = h;
-    hdr[0] = 0;
-    hdr[1] = 0;
-    hdr[2] = 2;
-    hdr[0x10] = 0x18;
-    hdr[0x11] = 0;
-    SwapHalf(hdr + 8);
-    SwapHalf(hdr + 10);
-    SwapHalf(hdr + 12);
-    SwapHalf(hdr + 14);
-    WriteFileData(fd, hdr, 0x12);
+    TgaHeader hdr;
+    memset(&hdr, 0, sizeof(hdr));
+    hdr.x_origin = 0;
+    hdr.y_origin = 0;
+    hdr.width = w;
+    hdr.height = h;
+    hdr.id_length = 0;
+    hdr.color_map_type = 0;
+    hdr.image_type = 2;
+    hdr.pixel_bits = 0x18;
+    hdr.descriptor = 0;
+    SwapHalf(&hdr.x_origin);
+    SwapHalf(&hdr.y_origin);
+    SwapHalf(&hdr.width);
+    SwapHalf(&hdr.height);
+    WriteFileData(fd, &hdr, sizeof(hdr));
 }
 
 void gxEndScreenshot(void) {}
