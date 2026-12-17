@@ -314,6 +314,7 @@ struct ListViewport {
     int total, page, start;
 
     int Total() const { return total; }
+    int End() const { return start + page; }
 };
 
 class ScrollBtn : public UIArrowButton {  /* Class name unproven (allocation tag "ScrollBtn") */

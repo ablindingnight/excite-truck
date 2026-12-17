@@ -2008,54 +2008,34 @@ ListBox::ListBox(int x, int y, int width, int height, StringList* list, int* sel
     AddWidgetNotify(this, 0, &list->added, 4);
 }
 void ListBox::PointerMove(int unusedX, int y) {
-    ListViewport* initialView;
-    int page;
-    int scratch;
-    int row;
-    int start;
-
     direction = 0;
     if (active) {
         if (shown) {
             dirty = 1;
         }
-        initialView = view;
-        start = 0;
-        if (initialView != 0) {
-            start = initialView->start;
+        int start = 0;
+        if (view) {
+            start = view->start;
         }
-        scratch = top;
-        scratch = y - scratch;
-        scratch -= 2;
-        row = start + (scratch / rowHeight);
+        int row = start + (y - top - 2) / rowHeight;
         if (row < 0) {
             row = 0;
         }
-        scratch = list->used;
-        if (row >= scratch) {
-            row = scratch - 1;
+        if (row >= list->used) {
+            row = list->used - 1;
         }
-        if (initialView != 0) {
-            scratch = initialView->start;
-            if (row < scratch) {
+        if (view) {
+            if (row < view->start) {
+                row = view->start;
                 direction = -1;
-                row = scratch;
             }
-            // The game keeps the address in an int (a 64-bit compiler refuses the cast). Spelling unproven.
-            scratch = (int) view;
-            page = ((ListViewport*)scratch)->page;
-            scratch = ((ListViewport*)scratch)->start;
-            scratch += page;
-            if (row >= scratch) {
+            if (row >= view->End()) {
+                row = view->End() - 1;
                 direction = 1;
-                row = scratch - 1;
             }
         }
-        if (row >= 0) {
-            StringList* currentList = list;
-            if (row < currentList->used) {
-                *selected = row;
-            }
+        if (row >= 0 && row < list->used) {
+            *selected = row;
         }
     }
 }
