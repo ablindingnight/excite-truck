@@ -1234,9 +1234,10 @@ public:
         pool.free = 0;
         pool.used = 0;
         for (i = 0; i < pool.cap - 1; i++) {
-            *(QueueNode**)&pool.nodes[i] = &pool.nodes[i + 1];
+            pool.nodes[i].link = &pool.nodes[i + 1];
         }
-        *(QueueNode**)&pool.nodes[pool.cap - 1] = 0;
+        QueueNode* last = &pool.nodes[pool.cap - 1];
+        last->link = 0;
         pool.free = pool.nodes;
         pending.head = 0;
         pending.tail = &pending.head;
