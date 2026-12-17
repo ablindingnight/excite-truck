@@ -322,29 +322,28 @@ void DrawTabFrame(gArtSet* image, float x, float y, float width, float height);
 void UpdateViewportDimensions(ModelWidget* widget, float dt);
 }
 struct ModelAxisRangeNew {
- float minimum, maximum;
- inline float Span() const { return maximum - minimum; }
- inline float Lerp(float fraction) const {
-     float span = maximum - minimum;
-     return minimum + span * fraction;
- }
+    float minimum, maximum;
+    inline float Span() const { return maximum - minimum; }
+    inline float Lerp(float fraction) const {
+        float span = maximum - minimum;
+        return minimum + span * fraction;
+    }
 };
 struct ModelFitBoundsNew {
- ModelAxisRangeNew x, y, z;
- inline float RadiusNew() const;
+    ModelAxisRangeNew x, y, z;
+    inline float RadiusNew() const;
 };
 extern "C" {
 }
 inline float ModelFitBoundsNew::RadiusNew() const {
- float dy = y.Span();
- float dx = x.Span();
- float dz = z.Span();
- float xx = dx * dx;
- float yy = dy * dy;
- float zz = dz * dz;
- return 0.5f * (float)sqrt(zz + (xx + yy));
+    float dy = y.Span();
+    float dx = x.Span();
+    float dz = z.Span();
+    float xx = dx * dx;
+    float yy = dy * dy;
+    float zz = dz * dz;
+    return 0.5f * (float)sqrt(zz + (xx + yy));
 }
-
 
 
 extern "C" {
@@ -511,35 +510,34 @@ public:
     }
     virtual void Update(int x, int y, int width, int height, float delta) {
 
-  if (resource != (-1))
-  {
-    angle += speed * delta;
-    matrix = *GetCameraMatrix();
-    Vec3 center;
-    TurnEuler(&matrix.rot, RVec3(0.0f, angle, 0.0f));
-    ModelFitBoundsNew bounds;
-    GetModelBox(resource, &bounds.x.minimum);
-    float radius = bounds.RadiusNew();
-    float nearPlane;
-    float unused;
-    float horizontal;
-    float vertical;
-    GetProjectionParams(&horizontal, &nearPlane, &unused, &vertical);
-    float minimum = radius / vertical;
-    float sine = (float) sin((float) atan((horizontal * ((float) height)) / ((float) width)));
-    float candidate = radius + (1.1f * nearPlane);
-    float distance = radius / sine;
-    distance = (distance > candidate) ? (distance) : (candidate);
-    minimum = (minimum > distance) ? (minimum) : (distance);
-    matrix.pos.z += minimum;
-    center.z = bounds.z.Lerp(0.5f);
-    center.y = bounds.y.Lerp(0.5f);
-    center.x = bounds.x.Lerp(0.5f);
-    MulVecM(&center, &center, &matrix.rot);
-    matrix.pos.x -= center.x;
-    matrix.pos.y -= center.y;
-    matrix.pos.z -= center.z;
-  }
+        if (resource != (-1)) {
+            angle += speed * delta;
+            matrix = *GetCameraMatrix();
+            Vec3 center;
+            TurnEuler(&matrix.rot, RVec3(0.0f, angle, 0.0f));
+            ModelFitBoundsNew bounds;
+            GetModelBox(resource, &bounds.x.minimum);
+            float radius = bounds.RadiusNew();
+            float nearPlane;
+            float unused;
+            float horizontal;
+            float vertical;
+            GetProjectionParams(&horizontal, &nearPlane, &unused, &vertical);
+            float minimum = radius / vertical;
+            float sine = (float)sin((float)atan((horizontal * ((float)height)) / ((float)width)));
+            float candidate = radius + (1.1f * nearPlane);
+            float distance = radius / sine;
+            distance = (distance > candidate) ? (distance) : (candidate);
+            minimum = (minimum > distance) ? (minimum) : (distance);
+            matrix.pos.z += minimum;
+            center.z = bounds.z.Lerp(0.5f);
+            center.y = bounds.y.Lerp(0.5f);
+            center.x = bounds.x.Lerp(0.5f);
+            MulVecM(&center, &center, &matrix.rot);
+            matrix.pos.x -= center.x;
+            matrix.pos.y -= center.y;
+            matrix.pos.z -= center.z;
+        }
 }
 virtual void Draw(void) {
     if (resource != -1) DrawWholeModel(resource, &matrix);
@@ -725,7 +723,8 @@ void UIWidget::Update(void) {
     UpdateWidgetFadeAnimation(this);
 }
 void UIWidget::UpdateBackground(void) {
- UpdateWidgetFadeAnimation(this);}
+    UpdateWidgetFadeAnimation(this);
+}
 void FadeInWidget(UIWidget* self, float duration) {
     if (duration < (0.1f)) {
         WidgetShow(self);
@@ -1189,22 +1188,22 @@ UIArrowButton::UIArrowButton(int x, int y, gArtSet* handle)
     period = (0.3f);
 }
 void UIArrowButton::DrawCanvas(void* context) {
- SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
- GetImagePictureCount(handle);
- int result = GetImagePictureCount(handle);
- if (result > 0) GetImagePictureCount(handle);
+    SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
+    GetImagePictureCount(handle);
+    int result = GetImagePictureCount(handle);
+    if (result > 0) GetImagePictureCount(handle);
 }
 void UIArrowButton::Draw(void) {
-int mode;
-if (hovered)
-    mode = 2 + (active != 0);
-else
-    mode = 0;
-if (GetImagePictureCount(handle) == 3 && mode == 3) mode = 1;
-if (GetImagePictureCount(handle) > 0) mode %= GetImagePictureCount(handle);
-int x = left - gLayoutWidth / 2;
-int y = gLayoutHeight / 2 - top;
-DrawImageFrame(handle, mode, (float)x, (float)y, (0.0f));
+    int mode;
+    if (hovered)
+        mode = 2 + (active != 0);
+    else
+        mode = 0;
+    if (GetImagePictureCount(handle) == 3 && mode == 3) mode = 1;
+    if (GetImagePictureCount(handle) > 0) mode %= GetImagePictureCount(handle);
+    int x = left - gLayoutWidth / 2;
+    int y = gLayoutHeight / 2 - top;
+    DrawImageFrame(handle, mode, (float)x, (float)y, (0.0f));
 }
 void UIArrowButton::Update(void) {
     if (active && hovered) {
@@ -1811,13 +1810,13 @@ void Multi::Draw(void) {
     }
 }
 void Multi::DrawCanvas(void* context) {
- SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
- if (focus && token == *focus) {
-     int x = left, y = top;
-     int width = Width();
-     FillCanvasRect(x, y, x + width, bottom, gColorBlack);
- }
- UILabel::DrawCanvas(context);
+    SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
+    if (focus && token == *focus) {
+        int x = left, y = top;
+        int width = Width();
+        FillCanvasRect(x, y, x + width, bottom, gColorBlack);
+    }
+    UILabel::DrawCanvas(context);
 }
 void Multi::PressPrimary(int, int) {}
 void Multi::PropertyChanged(int, void*) {UpdateChoiceWidgetText(this);}
@@ -1876,7 +1875,7 @@ int MutableMulti::Slot84(void) {
             status = (*focus == token);
         return status != 0;
     }
- return 4;
+    return 4;
 }
 int MutableMulti::HandleKey(int key) {
 
@@ -1919,73 +1918,73 @@ int MutableMulti::HandleKey(int key) {
     return 0;
 }
 void MutableMulti::Draw(void) {
- int selected;
- if (provider->vf08())
-     selected = provider->IsSelected();
- else {
-     selected = 0;
-     if (focus && token == *focus) selected = 1;
- }
- float x = (0.0f), y = (0.0f);
- CalculateScreenPosition(&x, &y, left, top);
- float available = (float)Width() + gCurrentUnits.sys.ui.conv;
- // An int-to-float conversion that is never used, as in the game. Its purpose is unknown.
- float unusedHeight = (float)(this->bottom - this->top);
- UILabel::Draw();
- int previousFrame;
- if (selected) {
-     float now = GetElapsedSeconds();
-     if ((0.3f) + previousTime >= now)
-         previousFrame = 2;
-     else
-         previousFrame = 1;
- } else
-     previousFrame = 0;
- int nextFrame;
- if (selected) {
-     float now = GetElapsedSeconds();
-     if ((0.3f) + nextTime >= now)
-         nextFrame = 2;
-     else
-         nextFrame = 1;
- } else
-     nextFrame = 0;
- gArtSet* previousArrow = GetBlinkerArt(0);
- gArtSet* nextArrow = GetBlinkerArt(1);
- float previousOffset = ObservedArrowOffset(&previousTime), nextOffset = ObservedArrowOffset(&nextTime);
- float baseX = x + (float)GetStyleMargin(style_id, 0, 3);
- GetStyledTextWidth(style_id, provider->Current());
- y -= (float)GetStyleMargin(style_id, 1, 3);
- float previousX = baseX - GetPictureWidth(previousArrow, previousFrame) - previousOffset;
- float nextX = baseX;
- nextX += nextOffset;
- u32 align = GetUIStyleFlags(style_id);
- if (align & 4) {
-     float half = available / 2.0f;
-     previousX -= half;
-     nextX += half;
- } else {
-     if (align & 2) previousX -= available;
-     if (!(align & 2)) nextX += available;
- }
- u32 previousColor = 0xffffffffu, nextColor = 0xffffffffu;
- if (!provider || !provider->HasPrevious()) previousColor = ObservedArrowColor(&previousTime);
- if (!provider || !provider->HasNext()) nextColor = ObservedArrowColor(&nextTime);
- if ((!provider || provider->HasPrevious()) || FAbs(previousOffset) > __float_epsilon[0]) {
-     if (previousArrow) {
-         float width = GetPictureWidth(previousArrow, previousFrame);
-         float height = GetArtHeight(previousArrow, previousFrame);
-         DrawArtPictureRect(previousArrow, previousX, y + height / 2.0f, (0.0f), width, height, previousFrame,
-                            previousColor);
-     }
- }
- if ((!provider || provider->HasNext()) || FAbs(nextOffset) > __float_epsilon[0]) {
-     if (nextArrow) {
-         float width = GetPictureWidth(nextArrow, nextFrame);
-         float height = GetArtHeight(nextArrow, nextFrame);
-         DrawArtPictureRect(nextArrow, nextX, y + height / 2.0f, (0.0f), width, height, nextFrame, nextColor);
-     }
- }
+    int selected;
+    if (provider->vf08())
+        selected = provider->IsSelected();
+    else {
+        selected = 0;
+        if (focus && token == *focus) selected = 1;
+    }
+    float x = (0.0f), y = (0.0f);
+    CalculateScreenPosition(&x, &y, left, top);
+    float available = (float)Width() + gCurrentUnits.sys.ui.conv;
+    // An int-to-float conversion that is never used, as in the game. Its purpose is unknown.
+    float unusedHeight = (float)(this->bottom - this->top);
+    UILabel::Draw();
+    int previousFrame;
+    if (selected) {
+        float now = GetElapsedSeconds();
+        if ((0.3f) + previousTime >= now)
+            previousFrame = 2;
+        else
+            previousFrame = 1;
+    } else
+        previousFrame = 0;
+    int nextFrame;
+    if (selected) {
+        float now = GetElapsedSeconds();
+        if ((0.3f) + nextTime >= now)
+            nextFrame = 2;
+        else
+            nextFrame = 1;
+    } else
+        nextFrame = 0;
+    gArtSet* previousArrow = GetBlinkerArt(0);
+    gArtSet* nextArrow = GetBlinkerArt(1);
+    float previousOffset = ObservedArrowOffset(&previousTime), nextOffset = ObservedArrowOffset(&nextTime);
+    float baseX = x + (float)GetStyleMargin(style_id, 0, 3);
+    GetStyledTextWidth(style_id, provider->Current());
+    y -= (float)GetStyleMargin(style_id, 1, 3);
+    float previousX = baseX - GetPictureWidth(previousArrow, previousFrame) - previousOffset;
+    float nextX = baseX;
+    nextX += nextOffset;
+    u32 align = GetUIStyleFlags(style_id);
+    if (align & 4) {
+        float half = available / 2.0f;
+        previousX -= half;
+        nextX += half;
+    } else {
+        if (align & 2) previousX -= available;
+        if (!(align & 2)) nextX += available;
+    }
+    u32 previousColor = 0xffffffffu, nextColor = 0xffffffffu;
+    if (!provider || !provider->HasPrevious()) previousColor = ObservedArrowColor(&previousTime);
+    if (!provider || !provider->HasNext()) nextColor = ObservedArrowColor(&nextTime);
+    if ((!provider || provider->HasPrevious()) || FAbs(previousOffset) > __float_epsilon[0]) {
+        if (previousArrow) {
+            float width = GetPictureWidth(previousArrow, previousFrame);
+            float height = GetArtHeight(previousArrow, previousFrame);
+            DrawArtPictureRect(previousArrow, previousX, y + height / 2.0f, (0.0f), width, height, previousFrame,
+                               previousColor);
+        }
+    }
+    if ((!provider || provider->HasNext()) || FAbs(nextOffset) > __float_epsilon[0]) {
+        if (nextArrow) {
+            float width = GetPictureWidth(nextArrow, nextFrame);
+            float height = GetArtHeight(nextArrow, nextFrame);
+            DrawArtPictureRect(nextArrow, nextX, y + height / 2.0f, (0.0f), width, height, nextFrame, nextColor);
+        }
+    }
 }
 ListBox::ListBox(int x, int y, int width, int height, StringList* list, int* selected, ListViewport* view)
     : UIWidget(x, y, x + width, y + height, 0) {
@@ -2061,22 +2060,22 @@ void ListBox::PointerMove(int unusedX, int y) {
     }
 }
 void ListBox::Update(void) {
- UIWidget::Update();
- if (view && direction) {
-     this->elapsed += GetUIFrameTime();
-     float elapsed = this->elapsed;
-     if (elapsed < (0.0f) || elapsed >= (0.15f)) {
-         float remaining = this->elapsed - (0.15f);
-         float cap = (-0.15f);
-         this->elapsed = cap > remaining ? cap : remaining;
-         SetListViewport(view, view->start + direction);
-         if (direction < 0)
-             *selected = view->start;
-         else
-             *selected = view->start + view->page - 1;
-     }
- } else
-     this->elapsed = (0.0f);
+    UIWidget::Update();
+    if (view && direction) {
+        this->elapsed += GetUIFrameTime();
+        float elapsed = this->elapsed;
+        if (elapsed < (0.0f) || elapsed >= (0.15f)) {
+            float remaining = this->elapsed - (0.15f);
+            float cap = (-0.15f);
+            this->elapsed = cap > remaining ? cap : remaining;
+            SetListViewport(view, view->start + direction);
+            if (direction < 0)
+                *selected = view->start;
+            else
+                *selected = view->start + view->page - 1;
+        }
+    } else
+        this->elapsed = (0.0f);
 }
 void ListBox::DrawCanvas(void* context) {
     int drawY;
@@ -2268,25 +2267,25 @@ void Input::DrawCanvas(void* context) {
     ResetCanvasClip(context);
 }
 void Input::Draw(void) {
-float height;
-if (second) {
-    float x = (float)(left - gLayoutWidth / 2);
-    float y = (float)(gLayoutHeight / 2 - top);
-    height = (float)GetImageHeight(second);
-    float width = (float)Width();
-    DrawImageWithParams(second, 0, x, y, (0.0f), width, height);
-}
-DrawStyledText(font, left, top, 0, 0, 0, this->buffer, focused != 0, 0, (1.0f));
-if (focused) {
-    float x = (float)(left - gLayoutWidth / 2);
-    float y = (float)(gLayoutHeight / 2 - top);
-    char buffer[256];
-    strcpy(buffer, this->buffer);
-    if (cursor >= 0) buffer[cursor] = 0;
-    x += (float)CalculateStyleTextWidth(font, buffer);
-    height = (float)CalculateStyleTextHeight(font, buffer);
-    DrawColoredQuad(0xffffff00u, x, y - (3.0f), (1.0f) + x, (3.0f) + (y - height), (0.0f));
-}
+    float height;
+    if (second) {
+        float x = (float)(left - gLayoutWidth / 2);
+        float y = (float)(gLayoutHeight / 2 - top);
+        height = (float)GetImageHeight(second);
+        float width = (float)Width();
+        DrawImageWithParams(second, 0, x, y, (0.0f), width, height);
+    }
+    DrawStyledText(font, left, top, 0, 0, 0, this->buffer, focused != 0, 0, (1.0f));
+    if (focused) {
+        float x = (float)(left - gLayoutWidth / 2);
+        float y = (float)(gLayoutHeight / 2 - top);
+        char buffer[256];
+        strcpy(buffer, this->buffer);
+        if (cursor >= 0) buffer[cursor] = 0;
+        x += (float)CalculateStyleTextWidth(font, buffer);
+        height = (float)CalculateStyleTextHeight(font, buffer);
+        DrawColoredQuad(0xffffff00u, x, y - (3.0f), (1.0f) + x, (3.0f) + (y - height), (0.0f));
+    }
 }
 void Input::PressPrimary(int x, int y) {
     cursor = FindNearestCharacterIndex(font, buffer, x - left, y - top);
@@ -2370,7 +2369,7 @@ int Input::HandleKey(int key) {
                 return UIWidget::HandleKey(key);
             break;
     }
- return 1;
+    return 1;
 }
 CDetect::CDetect(int x, int y, const char* action, Binding* value, int style_id)
     : UILabel(x, y, 0, style_id, 0, 0), action(action) {
@@ -2398,24 +2397,23 @@ typedef char CaptionContextSize4[sizeof(CaptionContext) == 4 ? 1 : -1];
 extern "C" {}
 extern "C" {int UpdateKeyDetect(int* result);}
 void CDetect::ReleasePrimary(int, int) {
-  ResetInputBindState();
+    ResetInputBindState();
 
-  strcpy(gKeyDetect.label, buffer);
-  KeyDetect *file = &gKeyDetect;
-  file->binding = value;
-  MenuItem items[] = {MenuItem("title", "Set Control", CaptionContext(128)), MenuItem("message", 3, action, 128, 0),
-                      MenuItem("no", 0, 0, -1, 0), MenuItem(kKeyEscape, -1), sMenuEnd};
+    strcpy(gKeyDetect.label, buffer);
+    KeyDetect* file = &gKeyDetect;
+    file->binding = value;
+    MenuItem items[] = {MenuItem("title", "Set Control", CaptionContext(128)), MenuItem("message", 3, action, 128, 0),
+                        MenuItem("no", 0, 0, -1, 0), MenuItem(kKeyEscape, -1), sMenuEnd};
 
 
-  MenuDesc desc = {"cancel.lyt", 0, UpdateKeyDetect, 0, 0};
-  desc.items = items;
-  if ((-2) == UIDoMappedDialog(&desc, -999, -999, 1))
-  {
-    strcpy(buffer, file->label);
-    UpdateWidgetBounds(this);
-  }
-  ClearWidgetWindowFocus(this);
-  WidgetMarkDirty(this);
+    MenuDesc desc = {"cancel.lyt", 0, UpdateKeyDetect, 0, 0};
+    desc.items = items;
+    if ((-2) == UIDoMappedDialog(&desc, -999, -999, 1)) {
+        strcpy(buffer, file->label);
+        UpdateWidgetBounds(this);
+    }
+    ClearWidgetWindowFocus(this);
+    WidgetMarkDirty(this);
 }
 Slider::Slider(int x, int y, int width, int height, float* value, float minimum, int rate, float maximum)
     : UIWidget(x, y, x + width, y + height, 0) {
@@ -2484,22 +2482,19 @@ int Slider::HandleKey(int key) {
     return 0;
 }
 void Slider::PointerMove(int x, int y) {
-  if (dragging && CheckHitAreaBounds(this, x, y))
-  {
-    float raw = minimum + ((((float) (x - oldX)) * (maximum - minimum)) / ((float) (oldWidth - (oldWidth / rate))));
-    int steps = rate - 1;
-    float snapped = (float)(int)((0.005f) + (float)steps * (raw - minimum) / (maximum - minimum));
-    float value = minimum + snapped * (maximum - minimum) / (float)steps;
-    if (value < minimum)
-    {
-      value = minimum;
+    if (dragging && CheckHitAreaBounds(this, x, y)) {
+        float raw = minimum + ((((float)(x - oldX)) * (maximum - minimum)) / ((float)(oldWidth - (oldWidth / rate))));
+        int steps = rate - 1;
+        float snapped = (float)(int)((0.005f) + (float)steps * (raw - minimum) / (maximum - minimum));
+        float value = minimum + snapped * (maximum - minimum) / (float)steps;
+        if (value < minimum) {
+            value = minimum;
+        }
+        if (value > maximum) {
+            value = maximum;
+        }
+        *this->value = value;
     }
-    if (value > maximum)
-    {
-      value = maximum;
-    }
-    *this->value = value;
-  }
 }
 int CheckHitAreaBounds(Slider* self, int x, int y) {
     return x >= self->oldX - 20 && x < self->oldX + self->oldWidth + 20 && y >= self->oldY - 20 &&
@@ -2545,73 +2540,74 @@ SimpleSlider::SimpleSlider(UIDesc* desc, float* value, int divisions, float mini
     previousTime = nextTime;
 }
 SimpleSlider::~SimpleSlider(void) {ReleaseImage(image);}
-void SimpleSlider::Draw(void) {int previousFrame;
- int nextFrame;
- gArtSet* previousArrow;
- gArtSet* nextArrow;
- float nextX;
- float fraction;
- float height;
- float filledWidth;
- if (value)
-     fraction = (*value - minimum) / (maximum - minimum);
- else
-     fraction = (1.0f);
- float x = 0.0f, y = 0.0f;
- CalculateScreenPosition(&x, &y, left, top);
- float width = (float)Width();
- height = (float)(bottom - top);
- filledWidth = fraction * (float)GetImageWidth(image);
- float imageHeight = (float)GetImageHeight(image);
- previousFrame = 0;
- if (this->focus && *this->focus == token) previousFrame = 1;
- DrawCroppedImage(image, previousFrame, x + 0.5f * (width - (float)GetImageWidth(image)),
-                  y + (imageHeight - height) / 2.0f, (0.0f), filledWidth, imageHeight, (0.0f), (0.0f), fraction,
-                  (1.0f));
+void SimpleSlider::Draw(void) {
+    int previousFrame;
+    int nextFrame;
+    gArtSet* previousArrow;
+    gArtSet* nextArrow;
+    float nextX;
+    float fraction;
+    float height;
+    float filledWidth;
+    if (value)
+        fraction = (*value - minimum) / (maximum - minimum);
+    else
+        fraction = (1.0f);
+    float x = 0.0f, y = 0.0f;
+    CalculateScreenPosition(&x, &y, left, top);
+    float width = (float)Width();
+    height = (float)(bottom - top);
+    filledWidth = fraction * (float)GetImageWidth(image);
+    float imageHeight = (float)GetImageHeight(image);
+    previousFrame = 0;
+    if (this->focus && *this->focus == token) previousFrame = 1;
+    DrawCroppedImage(image, previousFrame, x + 0.5f * (width - (float)GetImageWidth(image)),
+                     y + (imageHeight - height) / 2.0f, (0.0f), filledWidth, imageHeight, (0.0f), (0.0f), fraction,
+                     (1.0f));
 
- previousArrow = GetBlinkerArt(0);
- nextArrow = GetBlinkerArt(1);
- int* current = this->focus;
- bool previousSelected = current && *current == token;
- if (previousSelected) {
-     float now = GetElapsedSeconds();
-     if ((0.3f) + previousTime > now)
-         previousFrame = 2;
-     else
-         previousFrame = 1;
- } else
-     previousFrame = 0;
- bool nextSelected = false;
- if (this->focus && *this->focus == token) nextSelected = true;
- if (nextSelected) {
-     float now = GetElapsedSeconds();
-     if ((0.3f) + nextTime > now)
-         nextFrame = 2;
-     else
-         nextFrame = 1;
- } else
-     nextFrame = 0;
+    previousArrow = GetBlinkerArt(0);
+    nextArrow = GetBlinkerArt(1);
+    int* current = this->focus;
+    bool previousSelected = current && *current == token;
+    if (previousSelected) {
+        float now = GetElapsedSeconds();
+        if ((0.3f) + previousTime > now)
+            previousFrame = 2;
+        else
+            previousFrame = 1;
+    } else
+        previousFrame = 0;
+    bool nextSelected = false;
+    if (this->focus && *this->focus == token) nextSelected = true;
+    if (nextSelected) {
+        float now = GetElapsedSeconds();
+        if ((0.3f) + nextTime > now)
+            nextFrame = 2;
+        else
+            nextFrame = 1;
+    } else
+        nextFrame = 0;
 
- float previousOffset = ObservedArrowOffset(&previousTime), nextOffset = ObservedArrowOffset(&nextTime);
- previousOffset = (x - GetPictureWidth(previousArrow, previousFrame)) - previousOffset;
- nextX = x + width;
- nextX = nextOffset + nextX;
- u32 previousColor = 0xffffffffu, nextColor = 0xffffffffu;
- if (fraction <= __float_epsilon[0]) previousColor = ObservedArrowColor(&previousTime);
- if (fraction >= (1.0f) - __float_epsilon[0]) nextColor = ObservedArrowColor(&nextTime);
+    float previousOffset = ObservedArrowOffset(&previousTime), nextOffset = ObservedArrowOffset(&nextTime);
+    previousOffset = (x - GetPictureWidth(previousArrow, previousFrame)) - previousOffset;
+    nextX = x + width;
+    nextX = nextOffset + nextX;
+    u32 previousColor = 0xffffffffu, nextColor = 0xffffffffu;
+    if (fraction <= __float_epsilon[0]) previousColor = ObservedArrowColor(&previousTime);
+    if (fraction >= (1.0f) - __float_epsilon[0]) nextColor = ObservedArrowColor(&nextTime);
 
- if (previousArrow) {
-     float arrowWidth = GetPictureWidth(previousArrow, previousFrame);
-     float arrowHeight = GetArtHeight(previousArrow, previousFrame);
-     DrawArtPictureRect(previousArrow, previousOffset, y + (arrowHeight - height) / 2.0f, (0.0f), arrowWidth,
-                        arrowHeight, previousFrame, previousColor);
- }
- if (nextArrow) {
-     float arrowWidth = GetPictureWidth(nextArrow, nextFrame);
-     float arrowHeight = GetArtHeight(nextArrow, nextFrame);
-     DrawArtPictureRect(nextArrow, nextX, y + (arrowHeight - height) / 2.0f, (0.0f), arrowWidth, arrowHeight, nextFrame,
-                        nextColor);
- }
+    if (previousArrow) {
+        float arrowWidth = GetPictureWidth(previousArrow, previousFrame);
+        float arrowHeight = GetArtHeight(previousArrow, previousFrame);
+        DrawArtPictureRect(previousArrow, previousOffset, y + (arrowHeight - height) / 2.0f, (0.0f), arrowWidth,
+                           arrowHeight, previousFrame, previousColor);
+    }
+    if (nextArrow) {
+        float arrowWidth = GetPictureWidth(nextArrow, nextFrame);
+        float arrowHeight = GetArtHeight(nextArrow, nextFrame);
+        DrawArtPictureRect(nextArrow, nextX, y + (arrowHeight - height) / 2.0f, (0.0f), arrowWidth, arrowHeight,
+                           nextFrame, nextColor);
+    }
 }
 int SimpleSlider::HandleKey(int key) {
     if (!focus || *focus != token) return 0;
@@ -2848,124 +2844,124 @@ void ScrollBar::ReleasePrimary(int, int) {
     dragging = 0;
 }
 void ScrollBar::DrawCanvas(void* context) {
-  SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
-  if (horizontal == 0) {
-    DrawClippedImageV((gxCanvas*)context, track, left, top, bottom - top, 0);
-  } else {
-    DrawClippedImageH((gxCanvas*)context, track, Left(), Top(), Width(), 0);
-  }
-  int total = view->Total();
-  if (view->page < total) {
+    SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     if (horizontal == 0) {
-      int left = Left() + 1;
-      float ratio = (float)(this->bottom - Top()) / (float)total;
-      int right = Left() + Width() - 1;
-      int top = Top() + (int)(ratio * (float)view->start) + 5;
-      int bottom = Top() + (int)(ratio * (float)(view->start + view->page)) - 5;
-      if (bottom - 1 > top + 1 && right - 1 > left + 1) {
-        if (marker) {
-          gArtSet* image = marker;
-          int trackWidth = GetImageWidth(track);
-          int width = GetImageWidth(image);
-            DrawClippedImageV((gxCanvas*)context, marker, left + (trackWidth - width) / 2, top, bottom - top,
-                                0);
-        } else {
-          FillCanvasRect(left, top, right, bottom, gColorGray);
-          const u32 dark = gColorDarkGray;
-          FillCanvasRect(left, bottom - 1, right, bottom, dark);
-          FillCanvasRect(right - 1, top, right, bottom, dark);
-          const u32 light = gColorWhite;
-          FillCanvasRect(left, top, right, top + 1, light);
-          FillCanvasRect(left, top, left + 1, bottom, light);
-        }
-      }
+        DrawClippedImageV((gxCanvas*)context, track, left, top, bottom - top, 0);
     } else {
-      int width = Width();
-      float ratio = (float)width / (float)total;
-      int top = Top() + 1;
-      int bottom = this->bottom - 1;
-      int left = Left() + (int)(ratio * (float)view->start) + 5;
-      int right = Left() + (int)(ratio * (float)(view->start + view->page)) - 5;
-      if (right - 1 > left + 1 && bottom - 1 > top + 1) {
-        if (marker) {
-          gArtSet* image = marker;
-          int trackHeight = GetImageHeight(track);
-          int height = GetImageHeight(image);
-            DrawClippedImageH((gxCanvas*)context, marker, left, top + (trackHeight - height) / 2, right - left,
-                                0);
-        } else {
-          FillCanvasRect(left, top, right, bottom, gColorGray);
-          const u32 dark = gColorDarkGray;
-          FillCanvasRect(left, bottom - 1, right, bottom, dark);
-          FillCanvasRect(right - 1, top, right, bottom, dark);
-          const u32 light = gColorWhite;
-          FillCanvasRect(left, top, right, top + 1, light);
-          FillCanvasRect(left, top, left + 1, bottom, light);
-        }
-      }
+        DrawClippedImageH((gxCanvas*)context, track, Left(), Top(), Width(), 0);
     }
-  }
+    int total = view->Total();
+    if (view->page < total) {
+        if (horizontal == 0) {
+            int left = Left() + 1;
+            float ratio = (float)(this->bottom - Top()) / (float)total;
+            int right = Left() + Width() - 1;
+            int top = Top() + (int)(ratio * (float)view->start) + 5;
+            int bottom = Top() + (int)(ratio * (float)(view->start + view->page)) - 5;
+            if (bottom - 1 > top + 1 && right - 1 > left + 1) {
+                if (marker) {
+                    gArtSet* image = marker;
+                    int trackWidth = GetImageWidth(track);
+                    int width = GetImageWidth(image);
+                    DrawClippedImageV((gxCanvas*)context, marker, left + (trackWidth - width) / 2, top, bottom - top,
+                                      0);
+                } else {
+                    FillCanvasRect(left, top, right, bottom, gColorGray);
+                    const u32 dark = gColorDarkGray;
+                    FillCanvasRect(left, bottom - 1, right, bottom, dark);
+                    FillCanvasRect(right - 1, top, right, bottom, dark);
+                    const u32 light = gColorWhite;
+                    FillCanvasRect(left, top, right, top + 1, light);
+                    FillCanvasRect(left, top, left + 1, bottom, light);
+                }
+            }
+        } else {
+            int width = Width();
+            float ratio = (float)width / (float)total;
+            int top = Top() + 1;
+            int bottom = this->bottom - 1;
+            int left = Left() + (int)(ratio * (float)view->start) + 5;
+            int right = Left() + (int)(ratio * (float)(view->start + view->page)) - 5;
+            if (right - 1 > left + 1 && bottom - 1 > top + 1) {
+                if (marker) {
+                    gArtSet* image = marker;
+                    int trackHeight = GetImageHeight(track);
+                    int height = GetImageHeight(image);
+                    DrawClippedImageH((gxCanvas*)context, marker, left, top + (trackHeight - height) / 2, right - left,
+                                      0);
+                } else {
+                    FillCanvasRect(left, top, right, bottom, gColorGray);
+                    const u32 dark = gColorDarkGray;
+                    FillCanvasRect(left, bottom - 1, right, bottom, dark);
+                    FillCanvasRect(right - 1, top, right, bottom, dark);
+                    const u32 light = gColorWhite;
+                    FillCanvasRect(left, top, right, top + 1, light);
+                    FillCanvasRect(left, top, left + 1, bottom, light);
+                }
+            }
+        }
+    }
 }
 void ScrollBar::Draw(void) {
-  float x = (float)(left - gLayoutWidth / 2);
-  float y = (float)(gLayoutHeight / 2 - top);
-  float width = (float)Width();
-  DrawImageWithParams(track, 0, x, y, 0.0f, width, (float)(bottom - top));
-  int total = view->Total();
-  if (view->page < total) {
-    if (horizontal == 0) {
-      int left = Left() + 1;
-      float ratio = (float)(this->bottom - Top()) / (float)total;
-      int right = Left() + Width() - 1;
-      int top = Top() + (int)(ratio * (float)view->start) + 5;
-      int bottom = Top() + (int)(ratio * (float)(view->start + view->page)) - 5;
-      if (bottom - 1 > top + 1 && right - 1 > left + 1) {
-        if (marker) {
-          gArtSet* image = marker;
-          int trackWidth = GetImageWidth(track);
-          int width = GetImageWidth(image);
-          CalculateScreenPosition(&x, &y, left + (trackWidth - width) / 2, top);
-          DrawImageWithParams(marker, 0, x, y, 0.0f, (float)GetImageWidth(marker), (float)(bottom - top));
-          return;
+    float x = (float)(left - gLayoutWidth / 2);
+    float y = (float)(gLayoutHeight / 2 - top);
+    float width = (float)Width();
+    DrawImageWithParams(track, 0, x, y, 0.0f, width, (float)(bottom - top));
+    int total = view->Total();
+    if (view->page < total) {
+        if (horizontal == 0) {
+            int left = Left() + 1;
+            float ratio = (float)(this->bottom - Top()) / (float)total;
+            int right = Left() + Width() - 1;
+            int top = Top() + (int)(ratio * (float)view->start) + 5;
+            int bottom = Top() + (int)(ratio * (float)(view->start + view->page)) - 5;
+            if (bottom - 1 > top + 1 && right - 1 > left + 1) {
+                if (marker) {
+                    gArtSet* image = marker;
+                    int trackWidth = GetImageWidth(track);
+                    int width = GetImageWidth(image);
+                    CalculateScreenPosition(&x, &y, left + (trackWidth - width) / 2, top);
+                    DrawImageWithParams(marker, 0, x, y, 0.0f, (float)GetImageWidth(marker), (float)(bottom - top));
+                    return;
+                } else {
+                    DebugPrint("_wid: ScrollBar, no slider(thumb), using 2D Draw");
+                    FillCanvasRect(left, top, right, bottom, gColorGray);
+                    const u32 dark = gColorDarkGray;
+                    FillCanvasRect(left, bottom - 1, right, bottom, dark);
+                    FillCanvasRect(right - 1, top, right, bottom, dark);
+                    const u32 light = gColorWhite;
+                    FillCanvasRect(left, top, right, top + 1, light);
+                    FillCanvasRect(left, top, left + 1, bottom, light);
+                }
+            }
         } else {
-          DebugPrint("_wid: ScrollBar, no slider(thumb), using 2D Draw");
-          FillCanvasRect(left, top, right, bottom, gColorGray);
-          const u32 dark = gColorDarkGray;
-          FillCanvasRect(left, bottom - 1, right, bottom, dark);
-          FillCanvasRect(right - 1, top, right, bottom, dark);
-          const u32 light = gColorWhite;
-          FillCanvasRect(left, top, right, top + 1, light);
-          FillCanvasRect(left, top, left + 1, bottom, light);
+            int width = Width();
+            float ratio = (float)width / (float)total;
+            int top = Top() + 1;
+            int bottom = this->bottom - 1;
+            int left = Left() + (int)(ratio * (float)view->start) + 5;
+            int right = Left() + (int)(ratio * (float)(view->start + view->page)) - 5;
+            if (right - 1 > left + 1 && bottom - 1 > top + 1) {
+                if (marker) {
+                    gArtSet* image = marker;
+                    int trackHeight = GetImageHeight(track);
+                    int height = GetImageHeight(image);
+                    CalculateScreenPosition(&x, &y, left, top + (trackHeight - height) / 2);
+                    DrawImageWithParams(marker, 0, x, y, 0.0f, (float)(right - left), (float)GetImageHeight(marker));
+                    return;
+                } else {
+                    DebugPrint("_wid: ScrollBar, no slider(thumb), using 2D Draw");
+                    FillCanvasRect(left, top, right, bottom, gColorGray);
+                    const u32 dark = gColorDarkGray;
+                    FillCanvasRect(left, bottom - 1, right, bottom, dark);
+                    FillCanvasRect(right - 1, top, right, bottom, dark);
+                    const u32 light = gColorWhite;
+                    FillCanvasRect(left, top, right, top + 1, light);
+                    FillCanvasRect(left, top, left + 1, bottom, light);
+                }
+            }
         }
-      }
-    } else {
-      int width = Width();
-      float ratio = (float)width / (float)total;
-      int top = Top() + 1;
-      int bottom = this->bottom - 1;
-      int left = Left() + (int)(ratio * (float)view->start) + 5;
-      int right = Left() + (int)(ratio * (float)(view->start + view->page)) - 5;
-      if (right - 1 > left + 1 && bottom - 1 > top + 1) {
-        if (marker) {
-          gArtSet* image = marker;
-          int trackHeight = GetImageHeight(track);
-          int height = GetImageHeight(image);
-          CalculateScreenPosition(&x, &y, left, top + (trackHeight - height) / 2);
-          DrawImageWithParams(marker, 0, x, y, 0.0f, (float)(right - left), (float)GetImageHeight(marker));
-          return;
-        } else {
-          DebugPrint("_wid: ScrollBar, no slider(thumb), using 2D Draw");
-          FillCanvasRect(left, top, right, bottom, gColorGray);
-          const u32 dark = gColorDarkGray;
-          FillCanvasRect(left, bottom - 1, right, bottom, dark);
-          FillCanvasRect(right - 1, top, right, bottom, dark);
-          const u32 light = gColorWhite;
-          FillCanvasRect(left, top, right, top + 1, light);
-          FillCanvasRect(left, top, left + 1, bottom, light);
-        }
-      }
     }
-  }
 }
 void MarkParentWidgetDirty(MenuState* self) {
     UIWidget* parent = self->widget;
@@ -3107,7 +3103,7 @@ ResourcePrefix::ResourcePrefix(const char* path, const char* label) {
 }
 inline UIImage::~UIImage(void) {}
 ResourcePrefix::~ResourcePrefix(void) {
- ReleaseGTextFont(resource);
+    ReleaseGTextFont(resource);
 }
 void ResourcePrefix::Draw(int x, int y, int, unsigned int) {
     float screen_x, screen_y;
@@ -3158,7 +3154,7 @@ AnimationPrefix::AnimationPrefix(const char* path, int w, int h) {
     }
 }
 AnimationPrefix::~AnimationPrefix(void) {
- ReleaseImage(handle);
+    ReleaseImage(handle);
 }
 int AnimationPrefix::PictureCount(void) {
     int result = GetImagePictureCount(handle);
@@ -3189,7 +3185,8 @@ int AnimationPrefix::Hit(int x, int y, int testX, int testY) {
     return testX >= left && testX < right && testY >= top && testY < bottom;
 }
 int AnimationPrefix::Frames(void) {
-return GetImagePictureCount(handle);}
+    return GetImagePictureCount(handle);
+}
 CircleList::CircleList(UIDesc* desc, void* list) : UIWidget(desc), list((StringList*)list) {
     font = gTextGetFont(desc->name);
     if (!font) GamePanic("Widget CircleList: Invalid font %s", desc->name);
@@ -4477,89 +4474,89 @@ static inline const char* NameTabsTitleShared(const TopTabDisplay* tabs, int sel
     return tabs->list->Name(selected);
 }
 void TopTabDisplay::Draw(void) {
- float bottom;
- float firstWidth;
- float lastWidth;
- float frameHeight;
- float negativeHeight;
- float x;
- float y;
- float nextX;
- float measured;
- float width;
- float rowY;
- float textX;
- float textY;
- float left;
- float available;
- float panelY;
- float leftWidth;
- float rightWidth;
- float capWidth;
- float bodyWidth;
- float bodyHeight;
- float titleX;
+    float bottom;
+    float firstWidth;
+    float lastWidth;
+    float frameHeight;
+    float negativeHeight;
+    float x;
+    float y;
+    float nextX;
+    float measured;
+    float width;
+    float rowY;
+    float textX;
+    float textY;
+    float left;
+    float available;
+    float panelY;
+    float leftWidth;
+    float rightWidth;
+    float capWidth;
+    float bodyWidth;
+    float bodyHeight;
+    float titleX;
 
- if (!font || !frame || !panel) return;
- firstWidth = GetPictureWidth(frame, 0);
- lastWidth = GetPictureWidth(frame, 2);
- frameHeight = GetArtHeight(frame, 1);
- int selected = list->SelectedIndex();
- negativeHeight = -frameHeight;
- x = (-259.0f);
- y = (207.0f);
- if (!fixedOrigin) {
-     CalculateScreenPosition(&x, &y, this->left, this->top);
-     x -= (-32.0f);
-     y -= negativeHeight;
- }
- int count = list->Count();
- nextX = (2.0f)+x;
- bool multiple = count > 1;
- if (multiple) {
-     for (int index = 0; index < count; index++) {
-         bool active = index == selected;
-         const char* text = list->Name(index);
-         measured = CalculateTextWidth(font, text, (1.0f));
-         width = (0.0f) > measured ? (0.0f) : measured;
-         rowY = y;
-         DrawArtPictureAtPosition(frame, 0, nextX, rowY, (0.0f));
-         nextX += firstWidth;
-         DrawArtPictureRect(frame, nextX, rowY, (0.0f), width, frameHeight, 1, -1U);
-         textX = nextX + (width / 2.0f);
-         textY = rowY - (frameHeight / 2.0f);
-         unsigned int color = active ? -1U : 0xFF707070U;
-         DrawColoredText(text, font, textX, textY, color, 0x14, (1.0f), (0.0f), (1.0f));
-         nextX += width;
-         DrawArtPictureAtPosition(frame, 2, nextX, rowY, (0.0f));
-         nextX += ((9.0f) + lastWidth);
-     }
- }
- bottom = y + negativeHeight;
- left = (-32.0f)+x;
- int availableInteger = Width();
- available = (float)availableInteger;
- panelY = (y-frameHeight)-(7.0f);
- leftWidth = GetPictureWidth(frame, 3);
- rightWidth = GetPictureWidth(frame, 4);
- capWidth = multiple?(leftWidth+rightWidth):(0.0f);
- bodyWidth = available-capWidth;
- bodyHeight = GetArtHeight(frame, 5);
- DrawTabBoxBackground(left, y - frameHeight, available, (float)(this->bottom - this->top));
- nextX = left;
- if (multiple) {
-     DrawArtPictureAtPosition(frame, 3, left, panelY, (0.0f));
-     nextX = left + leftWidth;
- }
- DrawArtPictureRect(frame, nextX, panelY, (0.0f), bodyWidth, bodyHeight, 5, -1U);
- titleX = nextX+((0.5f)*bodyWidth);
- const char* title = NameTabsTitleShared(this, selected);
- DrawColoredText(title, font, titleX, ((5.0f) + panelY) - ((0.5f) * bodyHeight), -1U, 0x14, (1.2f), (0.0f), (1.0f));
- if (multiple) {
-     nextX += bodyWidth;
-     DrawArtPictureAtPosition(frame, 4, nextX, panelY, (0.0f));
- }
- DrawTabFrame(panel, left, bottom, available, (float)(this->bottom - this->top));
+    if (!font || !frame || !panel) return;
+    firstWidth = GetPictureWidth(frame, 0);
+    lastWidth = GetPictureWidth(frame, 2);
+    frameHeight = GetArtHeight(frame, 1);
+    int selected = list->SelectedIndex();
+    negativeHeight = -frameHeight;
+    x = (-259.0f);
+    y = (207.0f);
+    if (!fixedOrigin) {
+        CalculateScreenPosition(&x, &y, this->left, this->top);
+        x -= (-32.0f);
+        y -= negativeHeight;
+    }
+    int count = list->Count();
+    nextX = (2.0f) + x;
+    bool multiple = count > 1;
+    if (multiple) {
+        for (int index = 0; index < count; index++) {
+            bool active = index == selected;
+            const char* text = list->Name(index);
+            measured = CalculateTextWidth(font, text, (1.0f));
+            width = (0.0f) > measured ? (0.0f) : measured;
+            rowY = y;
+            DrawArtPictureAtPosition(frame, 0, nextX, rowY, (0.0f));
+            nextX += firstWidth;
+            DrawArtPictureRect(frame, nextX, rowY, (0.0f), width, frameHeight, 1, -1U);
+            textX = nextX + (width / 2.0f);
+            textY = rowY - (frameHeight / 2.0f);
+            unsigned int color = active ? -1U : 0xFF707070U;
+            DrawColoredText(text, font, textX, textY, color, 0x14, (1.0f), (0.0f), (1.0f));
+            nextX += width;
+            DrawArtPictureAtPosition(frame, 2, nextX, rowY, (0.0f));
+            nextX += ((9.0f) + lastWidth);
+        }
+    }
+    bottom = y + negativeHeight;
+    left = (-32.0f) + x;
+    int availableInteger = Width();
+    available = (float)availableInteger;
+    panelY = (y - frameHeight) - (7.0f);
+    leftWidth = GetPictureWidth(frame, 3);
+    rightWidth = GetPictureWidth(frame, 4);
+    capWidth = multiple ? (leftWidth + rightWidth) : (0.0f);
+    bodyWidth = available - capWidth;
+    bodyHeight = GetArtHeight(frame, 5);
+    DrawTabBoxBackground(left, y - frameHeight, available, (float)(this->bottom - this->top));
+    nextX = left;
+    if (multiple) {
+        DrawArtPictureAtPosition(frame, 3, left, panelY, (0.0f));
+        nextX = left + leftWidth;
+    }
+    DrawArtPictureRect(frame, nextX, panelY, (0.0f), bodyWidth, bodyHeight, 5, -1U);
+    titleX = nextX + ((0.5f) * bodyWidth);
+    const char* title = NameTabsTitleShared(this, selected);
+    DrawColoredText(title, font, titleX, ((5.0f) + panelY) - ((0.5f) * bodyHeight), -1U, 0x14, (1.2f), (0.0f), (1.0f));
+    if (multiple) {
+        nextX += bodyWidth;
+        DrawArtPictureAtPosition(frame, 4, nextX, panelY, (0.0f));
+    }
+    DrawTabFrame(panel, left, bottom, available, (float)(this->bottom - this->top));
 }
 UISW2Movie::UISW2Movie(UIDesc* desc, SwfAnim* movie) : UIWidget(desc), animation(0) {
     owned = 0;
@@ -4701,16 +4698,16 @@ inline void IButton::ReleasePrimary(int, int) {
     }
 }
 inline int IButton::Slot88(void) {
-u32 result;
-if (context != (void*)-66666) {
-    if (hovered)
-        result = 2 + (active != 0);
-    else
-        result = 0;
-} else
-    result = 1;
-if (child->Frames() == 3 && result == 3) result = 1;
-return result;
+    u32 result;
+    if (context != (void*)-66666) {
+        if (hovered)
+            result = 2 + (active != 0);
+        else
+            result = 0;
+    } else
+        result = 1;
+    if (child->Frames() == 3 && result == 3) result = 1;
+    return result;
 }
 inline void IButton::Hover(void) {
     Slot84();
@@ -4725,7 +4722,7 @@ inline void IButton::Update(void) {
     if (activate_while_held && active && hovered) {
         if (!callback || callback(context)) SetWidgetWindowResult(reinterpret_cast<int>(context));
     }
- UIWidget::Update();
+    UIWidget::Update();
 }
 
 

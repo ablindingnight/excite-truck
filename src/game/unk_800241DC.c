@@ -5,7 +5,8 @@
 // A binary search (bsearch-shaped: key, base, count, element size, compare), library-style code: built with the
 // runtime flags and exceptions on (-Cpp_exceptions on), since the original object has an exception table entry
 // (extab 8 + extabindex 12 bytes). compare(key, element) < 0 searches below, > 0 above; element 0 is tried first.
-void* search_sorted_array(const void* key, const void* base, u32 count, u32 size, int (*compare)(const void*, const void*)) {
+void* search_sorted_array(const void* key, const void* base, u32 count, u32 size,
+                          int (*compare)(const void*, const void*)) {
     const void* candidate;
     u32 low;
     u32 high;
@@ -33,4 +34,3 @@ void* search_sorted_array(const void* key, const void* base, u32 count, u32 size
     }
     return 0;
 }
-

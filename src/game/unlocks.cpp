@@ -255,7 +255,8 @@ extern "C" BOOL IsUnlockAllEnabled(void) {
 BOOL AllExtremeCarsUnlocked(void) {
     for (int i = 0; i < GetUnlockableCount(); i++) {
         Unlockable* u = GetUnlockable(i);
-        if (strcasecmp(u->type, "CAR") == 0 && GetSpecialChassis(u->name) != NULL && !IsSpecialChassisUnlocked(u->name)) {
+        if (strcasecmp(u->type, "CAR") == 0 && GetSpecialChassis(u->name) != NULL &&
+            !IsSpecialChassisUnlocked(u->name)) {
             return FALSE;
         }
     }

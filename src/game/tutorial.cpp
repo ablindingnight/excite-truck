@@ -1383,7 +1383,8 @@ inline void ChalList::Start(void) {
     SetLapBannerLine(&b, &a);
     SetNamedCamera("challist", 0);
     {
-        QueuePopup(GetLocalizedString("Tutorial:FINISHED_HEAD"), (GetLocalizedString("Tutorial:FINISHED_BODY")), DrawTutorialPopup, 0);
+        QueuePopup(GetLocalizedString("Tutorial:FINISHED_HEAD"), (GetLocalizedString("Tutorial:FINISHED_BODY")),
+                   DrawTutorialPopup, 0);
     }
 }
 
@@ -1422,7 +1423,8 @@ inline void ChalList::Update(void) {
 u8 gChallengeElemsWarned;
 namespace {
 
-static inline void DrawEntry(ChalList* list, TextElem* el, int i, TextElem* e1, TextElem* e2, GartElem* but, GartElem* star) {
+static inline void DrawEntry(ChalList* list, TextElem* el, int i, TextElem* e1, TextElem* e2, GartElem* but,
+                             GartElem* star) {
     TextElem te = *el;
     GartElem b;
     f32 dx = te.pos.x - e1->pos.x;
@@ -1509,7 +1511,8 @@ inline int ChalList::Draw(int a) {
         DrawBars();
         e = GetEvent(GetPhysicsRaceOpts()->event);
         DrawTextElemDefault(gChallengeListLayout->Find("mode_title"));
-        DrawLayoutTextF(gChallengeListLayout, "list_title", "%s", e->node->GetString("friendly_name", GetEventDisplayName(e->id)));
+        DrawLayoutTextF(gChallengeListLayout, "list_title", "%s",
+                        e->node->GetString("friendly_name", GetEventDisplayName(e->id)));
         DrawTextElemDefault(gChallengeListLayout->Find("continue"));
         e1 = gChallengeListLayout->Find("elem1");
         e2 = gChallengeListLayout->Find("elem2");

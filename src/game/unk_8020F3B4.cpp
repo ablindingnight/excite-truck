@@ -743,7 +743,8 @@ extern "C" void DrawTrackMusicMenu(void) {
                         selected = 1;
                     }
                     style = selected ? 3 : 6;
-                    DrawThreePartBar(gTrackMusicLayout, "sdbar_art", style, gTrackMusicLayout->FindBox("random_all_box"));
+                    DrawThreePartBar(gTrackMusicLayout, "sdbar_art", style,
+                                     gTrackMusicLayout->FindBox("random_all_box"));
                     box = *opt;
                     if (selected) {
                         box.color = hilite;

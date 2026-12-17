@@ -264,7 +264,8 @@ static inline UIContext* EvalTrack(UiAnimTrack* track, f32 time) {
         if (k == -1) {
             obj = MakeObj(track->keys[0].p, track->keys[0].scale, track->keys[0].alpha);
         } else if (k == track->n - 1) {
-            obj = MakeObj(track->keys[track->n - 1].p, track->keys[track->n - 1].scale, track->keys[track->n - 1].alpha);
+            obj =
+                MakeObj(track->keys[track->n - 1].p, track->keys[track->n - 1].scale, track->keys[track->n - 1].alpha);
         } else {
             UiAnimKey* a = &track->keys[k];
             UiAnimKey* b = &track->keys[k + 1];
