@@ -672,7 +672,7 @@ void InitCarStart(Respawn* pose, s32 car, s32 player);
 void ResetCarBody(CarBody* car) {
     car->scale = 0.0f;
     SetCarBodyScale(car, 1.0f);
-    car->f5EC = 0.0f;
+    car->boost = 0.0f;
     car->air_gravity_blend = 1.0f;
     car->squish_offset.x = 0.0f;
     car->squish_offset.y = 0.0f;
@@ -1800,12 +1800,12 @@ void StepCarBodies(void) {
                 f32 k = weightScale * (car->throttleInput * car->Mass());
                 AddScaledVec3(&force, force, car->mtx.rot.z, k);
             }
-            if (car->f5EC > 0.01f && GetCarGear(car) > 0 && car->brake_input < 0.1f &&
+            if (car->boost > 0.01f && GetCarGear(car) > 0 && car->brake_input < 0.1f &&
                 car->throttleInput > 0.5f) {
                 f32 k = 9.81f * (gExtraSpeedBoostTuning[1] * (car->throttleInput * car->Mass()));
                 AddScaledVec3(&force, force, car->mtx.rot.z, k);
             }
-            if (car->boostTime > -2.0f || car->brake_input > 0.25f || car->f5EC > 0.01f) {
+            if (car->boostTime > -2.0f || car->brake_input > 0.25f || car->boost > 0.01f) {
                 f32 fwd = PSVECDotProduct(RightOf(car), &car->vel);
                 f32 b = MaxF(2.0f + car->boostTime, car->brake_input);
                 f32 k = 0.55181247f * (-fwd * car->Mass()) * Clamp(b, 0.0f, 1.0f);
@@ -2032,7 +2032,7 @@ void StepCarBodies(void) {
         if (boosting && car->OnGas()) {
             vmax = Mph(GetCarTopSpeed(car)) - Mph(10.0f);
         }
-        vmax += Mph(Mul(gExtraSpeedBoostTuning[0], car->f5EC));
+        vmax += Mph(Mul(gExtraSpeedBoostTuning[0], car->boost));
         off = IsPositionOffRoad(&car->mtx.pos);
         wet2 = 0;
         if (HasWater() && car->wheels[3].plane.ground.y < GetWaterHeight()) {
@@ -2712,7 +2712,7 @@ f32 GetTreeHitImpulseScale(CarBody* car) {
 
 }  // extern "C"
 
-void CarBody::vf58(void) {
+void CarBody::Lap(void) {
     }
 
 extern "C" {

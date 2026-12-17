@@ -283,8 +283,8 @@ void SpringCar::OnImpulse(const RVec3* impulse, const RVec3* contact_point, int 
     }
 }
 
-void SpringCar::vf58(void) {
-    CarBody::vf58();
+void SpringCar::Lap(void) {
+    CarBody::Lap();
     ctl->vf40();
 }
 

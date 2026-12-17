@@ -15,11 +15,11 @@ struct StatePacket;
 
 class LineFollower;
 class IdealFollower;
-class DCar;
+class CarBody;
 
 // Grid slot: the car in front in the same column and the column offset.
 struct DGridSlot {
-    DCar* ahead;  // offset 0x0
+    CarBody* ahead;  // offset 0x0
     f32 lane;     // offset 0x4
 };
 
@@ -41,22 +41,6 @@ struct DState {
     DGridSlot grid;  // offset 0x30
 };
 
-// The car a DeityCar oversees: the rigid body and the few car fields used here.
-class DCar : public RigidBody {
-public:
-    virtual ~DCar(void);
-    virtual void Teleport(void* info);  // 0x54
-    virtual void Lap(void);             // 0x58
-    s32 car_index;   // offset 0x1EC
-    s32 car_type;    // offset 0x1F0
-    u8 pad1F4[0x254 - 0x1F4];
-    f32 qualTime;  // offset 0x254: the qualifying time (0 = none); name unproven
-    u8 pad258[0x5BC - 0x258];
-    f32 ahead;   // offset 0x5BC
-    u8 pad5C0[0x5EC - 0x5C0];
-    f32 boost;   // offset 0x5EC: catch-up
-};
-
 // The race director's per-car interface (CarBody::src, GetDeityCarByIndex), DeityCar's abstract base: its 0x40 table
 // follows DeityCar's in .data (zero slots = pure virtuals). Its six default implementations are tiny inline stubs;
 // the kept copies were emitted first by carbody (v14, IsImpaired, ClearImpaired), playcar (v28), aicar (v2C) and
@@ -69,7 +53,7 @@ struct DeityBlob {
     virtual int v14(void) { return 0; }       // 0x14
     virtual IdealFollower* Ideal(void) = 0;   // 0x18
     virtual LineFollower* Line(void) = 0;     // 0x1C
-    virtual DCar* Car(void) = 0;              // 0x20
+    virtual CarBody* Car(void) = 0;              // 0x20
     virtual void v24(void) = 0;               // 0x24
     virtual void v28(V2* pos, f32* speed, u32* flags) {}  // 0x28
     virtual void v2C(V2* pos, f32* speed, u32* flags) {}  // 0x2C
@@ -88,7 +72,7 @@ public:
     virtual int v14(void);                // 0x14
     virtual IdealFollower* Ideal(void);   // 0x18
     virtual LineFollower* Line(void);     // 0x1C
-    virtual DCar* Car(void);              // 0x20
+    virtual CarBody* Car(void);              // 0x20
     virtual void v24(void);               // 0x24
     virtual void v28(V2* pos, f32* speed, u32* flags);  // 0x28
     virtual void v2C(V2* pos, f32* speed, u32* flags);  // 0x2C
@@ -109,7 +93,7 @@ public:
     ILPos ideal;           // offset 0x40
     ILPos racing;          // offset 0x4C
     IdealFollower* follower;  // offset 0x58
-    DCar* car;             // offset 0x5C
+    CarBody* car;             // offset 0x5C
     s32 index;             // offset 0x60
     s32 stuck;             // offset 0x64
     s32 finishLap;         // offset 0x68

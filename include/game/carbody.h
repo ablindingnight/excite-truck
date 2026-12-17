@@ -167,7 +167,7 @@ public:
     virtual void OnHit(const RVec3* a, const RVec3* b, int c, void* d);  // 0x48
     virtual void OnImpulse(const RVec3* imp, const RVec3* at, int kind, void* other, void* by);  // 0x4C
     virtual void SetState(const CarPlace* state);  // 0x54: places the car at a pose
-    virtual void vf58(void);          // 0x58
+    virtual void Lap(void);           // 0x58: the car completed a lap
     virtual void PostStep(void);          // 0x5C
 
     bool IsBoosting(void) const { return boostTime > 0.001f; }  // Name unproven
@@ -201,7 +201,7 @@ public:
     f32 down_gravity_boost;                    // offset 0x5E0
     f32 scale;                    // offset 0x5E4
     s32 treehit_class;                    // offset 0x5E8
-    f32 f5EC;                    // offset 0x5EC
+    f32 boost;                   // offset 0x5EC: catch-up (deity.cpp), 0..1
     f32 air_gravity_blend;                    // offset 0x5F0
     f32 damage_factor;                    // offset 0x5F4
     s32 nPoints;                    // offset 0x5F8

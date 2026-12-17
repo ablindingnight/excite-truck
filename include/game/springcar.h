@@ -57,7 +57,7 @@ public:
     virtual void OnHit(const RVec3* applied_force, const RVec3* contact_point, int kind, void* c);  // 0x48
     virtual void OnImpulse(const RVec3* impulse, const RVec3* contact_point, int kind, void* c, void* by);  // 0x4C
     virtual void SetState(const CarPlace* body_state);  // 0x54
-    virtual void vf58(void);
+    virtual void Lap(void);
     virtual void PostStep(void);  // 0x5C: one frame (the controller's update)
     void SetController(IDriver* controller);
     void CheckLost(void);

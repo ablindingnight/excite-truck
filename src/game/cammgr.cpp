@@ -234,7 +234,7 @@ void UpdateCameraRumble(CamLink* link, int paused, ValMatrix* pose, const ValVec
     f32 best = gPassByRangeSq;
     CarBody* near = 0;
     for (int i = 0; i < n; i++) {
-        CarBody* other_car = (CarBody*)GetDeityCarByIndex(i)->Car();
+        CarBody* other_car = GetDeityCarByIndex(i)->Car();
         car_pos = &other_car->mtx.pos;
         V2C rxz(car_pos->x, car_pos->z);
         const ILPos& rat = LocateOnRacingLine(trk, &rxz);
@@ -290,7 +290,7 @@ void UpdateTracksideCamera(CamRec* c, const ValVec3& w, const ValVec3* eye, f32 
     f32 best = gPassByRangeSq;
     CarBody* near = 0;
     for (int i = 0; i < n; i++) {
-        CarBody* car = (CarBody*)GetDeityCarByIndex(i)->Car();
+        CarBody* car = GetDeityCarByIndex(i)->Car();
         car_pos = &car->mtx.pos;
         V2C rxz(car_pos->x, car_pos->z);
         const ILPos& rat = LocateOnRacingLine(trk, &rxz);

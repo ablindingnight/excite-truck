@@ -33,6 +33,7 @@
 #include "game/groundvis.h"
 #include "game/rvec.h"
 #include "game/rigid.h"
+#include "game/carbody.h"
 #include "game/units.h"
 #include "game/startgrid.h"
 #include "game/cartypes.h"
@@ -79,9 +80,7 @@ s32 gCarsByPlace[kRaceCarSlots];  // cars by place
 
 extern "C" {
 void PlaceCarAtLinePos(CarPlace* placement, const ILPos* line_pos, f32 side);
-void MarkCarPlacementTime(DCar* car);
-void RestoreCarDamage(DCar* car);
-void SetCarLink(DCar* car, int mode);
+void SetCarLink(CarBody* car, u32 v);
   // physics.cpp: the race seed
 CSubTaskMgr* CreateSubTaskManager(int a);
 
@@ -182,7 +181,7 @@ inline void DeityCar::CountCrossing(IdealPoint* from, IdealPoint* to) {  /* Name
 
 void TeleportDeityCar(DeityCar* c, CarPlace* t) {
     IdealPoint* from = c->Ideal()->il.seg;
-    c->Car()->Teleport(t);
+    c->Car()->SetState(t);
     MarkCarPlacementTime(c->Car());
     IdealPoint* to = c->Ideal()->il.seg;
     c->CountCrossing(from, to);
@@ -201,7 +200,7 @@ void DeityCar::ClearImpaired(void) {
     state.impairedTime = -1.0f;
 }
 
-DCar* DeityCar::Car(void) { return car; }
+CarBody* DeityCar::Car(void) { return car; }
 
 IdealFollower* DeityCar::Ideal(void) { return follower; }
 
@@ -295,7 +294,7 @@ int IsIlposNear(u32 a, u32 b) {
 
 void TeleportCarNearPlace(int car_index, s32 place) {
     DeityCar* c = &gDeityProxyList[car_index];
-    DCar* car = c->Car();
+    CarBody* car = c->Car();
     bool isPlayer = car->type == 'PCAR';
     ILPos p(0, 0.0f, 10000);
     if (isPlayer) {
@@ -499,7 +498,7 @@ void RecordLapCrossing(DeityCar* c, f32 t) {
     }
 }
 
-void InitializeDeityCar(DeityCar* c, int index, DCar* car) {
+void InitializeDeityCar(DeityCar* c, int index, CarBody* car) {
     c->index = index;
     c->car = car;
     c->start = index;
@@ -515,9 +514,9 @@ void InitializeDeityCar(DeityCar* c, int index, DCar* car) {
 }
 
 void ResetDeityLineFollowers(DeityCar* c, int reset, IdealPoint* start) {
-    DCar* car = c->car;
+    CarBody* car = c->car;
     ValVec3 p;
-    AddScaledVec3(&p, car->world.pos, car->mtx.rot.z, car->ahead);
+    AddScaledVec3(&p, car->world.pos, car->mtx.rot.z, car->front_extent_z);
     V2C pos;
     pos.SetXZ(p);
     V2C dir;
@@ -534,11 +533,11 @@ void ResetDeityLineFollowers(DeityCar* c, int reset, IdealPoint* start) {
 }
 
 void AttachDeityCarToLines(DeityCar* c) {
-    DCar* car = c->car;
-    GetRacingLines()->Snap(car->car_index, &car->mtx.pos.x);
-    DCar* k = c->car;
+    CarBody* car = c->car;
+    GetRacingLines()->Snap(car->index, &car->mtx.pos.x);
+    CarBody* k = c->car;
     ValVec3 q;
-    AddScaledVec3(&q, k->world.pos, k->mtx.rot.z, k->ahead);
+    AddScaledVec3(&q, k->world.pos, k->mtx.rot.z, k->front_extent_z);
     V2C p;
     p.SetXZ(q);
     c->line->Attach(GetRacingLines()->LineFor(c->index), &p, 0);
@@ -585,9 +584,9 @@ extern "C" {
 void DeityCar::Update(void) {
     f32 now = gPhysicsTime;
     state.lap_time = now - finishTime;
-    DCar* k = car;
+    CarBody* k = car;
     ValVec3 q;
-    AddScaledVec3(&q, k->world.pos, k->mtx.rot.z, k->ahead);
+    AddScaledVec3(&q, k->world.pos, k->mtx.rot.z, k->front_extent_z);
     V2C p;
     p.SetXZ(q);
     PathSet* ps = GetRacingLines();
@@ -639,7 +638,7 @@ void DeityCar::Update(void) {
         f32 lead = 0.0f;
         for (int i = 0; i < gDeityCarCount; i++) {
             DeityCar* o = &gDeityProxyList[i];
-            DCar* oc = o->Car();
+            CarBody* oc = o->Car();
             if (i != index && oc->type == 'PCAR') {
                 if (State()->place > (o->State()->place)) {
                     f32 d = CalculateRankDifference(i, index);
@@ -830,10 +829,10 @@ int CompareCarQualities(const s32* pa, const s32* pb);
 // starting order from the qualifying times.
 inline void DeityCar::SetQual(void) { /* Name unproven */
     f32 v = -1.0f;
-    if (car->car_type == kCarComputer) {
+    if (car->def.type == kCarComputer) {
         v = GetAiQualifyValue(index);
     }
-    f32 q = car->qualTime;
+    f32 q = car->def.unk64.v;
     if (!(FAbs(q) <= __float_epsilon[0])) {
         v = q;
     }
@@ -900,8 +899,8 @@ void ResetDeityRace(void) {
     bool solo = gDeityCarCount == 1;
     f32 left = solo ? 0.0f : -kGridColumnOffset;
     f32 right = solo ? 0.0f : kGridColumnOffset;
-    DCar* lastRight = 0;
-    DCar* lastLeft = 0;
+    CarBody* lastRight = 0;
+    CarBody* lastLeft = 0;
     for (int i = 0; i < gDeityCarCount; i++) {
         DeityCar* c = &gDeityProxyList[gCarsByPlace[i]];
         DState* st = &c->state;
@@ -991,7 +990,7 @@ DeityCar* GetDeityCar(int i) { return GetDeityCarByIndex(i); }
 
 s32 GetTotalLaps(void) { return gTotalLaps; }
 
-DeityCar* InitDeityCarSlot(int car_index, DCar* car) {
+DeityCar* InitDeityCarSlot(int car_index, CarBody* car) {
     DeityCar* c = &gDeityProxyList[car_index];
     InitializeDeityCar(c, car_index, car);
     return c;
@@ -1042,9 +1041,9 @@ f32 GetTimeToGreenFlag(void) {  // until the "green flag!" message, not gGreenFl
 
 s32 GetLeaderLap(void) { return gLeaderLap; }
 
-void NotifyDeityCarContact(DCar* a, DCar* b, const RVec3* point, const RVec3* vector) {
+void NotifyDeityCarContact(CarBody* a, CarBody* b, const RVec3* point, const RVec3* vector) {
     if (gDeityAI) {
-        gDeityAI->vf18(a->car_index, b->car_index, point, vector);
+        gDeityAI->vf18(a->index, b->index, point, vector);
     }
 }
 
@@ -1076,9 +1075,9 @@ void ResetLineFollowerPosition(int car_index) {
     } else {
         best = 0;
     }
-    DCar* car = c->Car();
+    CarBody* car = c->Car();
     ValVec3 q;
-    AddScaledVec3(&q, car->world.pos, car->mtx.rot.z, car->ahead);
+    AddScaledVec3(&q, car->world.pos, car->mtx.rot.z, car->front_extent_z);
     V2C pos;
     pos.SetXZ(q);
     l->SetPosition(&pos, 0, best);
