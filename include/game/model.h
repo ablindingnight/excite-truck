@@ -24,7 +24,7 @@ void mrModelUnload(s32 i);
 s32 mrModelLoad(const char* name, s32 inst, const char* prefix);
 void GetModelBox(s32 i, f32* box);
 void mrModelDraw(s32 i);
-void DrawModelMasked(s32 i, const ValMatrix* frame, u32 mat, u32 mask);
+void DrawModelMasked(s32 i, const ValMatrix* mtx, u32 mat, u32 mask);
 void DrawModelShadowVolume(s32 i, const ValMatrix* frame, u32 mask, f32 t);
 void DrawWholeModel(s32 i, const ValMatrix* frame);
 void DrawModelWithTexture(s32 i, const ValMatrix* frame, s32 tex);
@@ -59,6 +59,19 @@ f32 GetModelRadius(s32 i);
 void InitializeModelBuffers(void);
 void AddModelRemaps(const Remap* src, int count);
 void DrawModelWithMask(s32 i, u32 mask);
+#ifdef __cplusplus
+}
+#endif
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void UseDefaultLightSet(void);
+void UseLightSetForFrame(const ValMatrix* frame);
+void mrModelEnd(void);
+void mrSetWaterWaveAmplitude(f32);
+void mrSetWaterWavePeriod(f32);
 #ifdef __cplusplus
 }
 #endif

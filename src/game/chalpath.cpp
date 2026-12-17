@@ -44,7 +44,6 @@
 
 
 extern "C" {
-void UpdateUIPulse(int a);
 void ShowEventRecordsMenu(int event, int difficulty);
 }
 
@@ -636,7 +635,6 @@ void EventNode::Update(void) {
 
 
 extern "C" {
-void GetUIPulseGlow(u8* alpha, f32* grow, u32* color, int a);
 
 // Event node: its tile (pulsing while selected), name, grade and "score/target".
 }  // extern "C"
@@ -707,7 +705,6 @@ void LevelNode::Update(void) {
 }
 
 extern "C" {
-void GetUIHighlightColor(u32* color);
 
 // Difficulty node: its tile and label; while selected a highlight frame grows and shrinks around it.
 }  // extern "C"

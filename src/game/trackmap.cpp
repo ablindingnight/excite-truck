@@ -44,6 +44,7 @@
 // Saves the viewport and sets a new one; the destructor restores it (mrender.cpp).
 #include "game/viewport.h"
 #include "game/gx.h"
+#include "game/uivertex.h"
 
 // Saves the projection and sets a new one; the destructor restores it (mrender.cpp).
 
@@ -52,7 +53,6 @@ struct CenterLine;
 extern "C" {
 void GetStartLine(Vec2* pos, Vec2* dir);
 
-void SetUIVertex(Vertex* vertex, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 }
 
 
@@ -394,7 +394,7 @@ inline void TruckDraw::DrawIcon(int i, f32 x, f32 y, f32 scale) {
 
 void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     SFMarker* m;
-    Vertex verts[41] __attribute__((aligned(16)));
+    UIVertex verts[41] __attribute__((aligned(16)));
     u16 idx[180];
     ValMatrix basis;
     Vec2 dir;

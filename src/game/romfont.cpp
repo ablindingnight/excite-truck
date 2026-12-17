@@ -16,7 +16,6 @@
 
 extern "C" {
 
-void gxPoint(int x, int y, u32 color);
 }
 
 OSFontHeader* gRomFontData;  // font data

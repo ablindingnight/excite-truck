@@ -73,7 +73,6 @@ struct TrackNode {
 
 extern "C" {
 
-void SetUIVertex(UIVertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 }
 
 static inline void DrawRect(u32 color, f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1) {

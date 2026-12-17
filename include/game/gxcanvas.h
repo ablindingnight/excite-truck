@@ -14,7 +14,7 @@ struct gxCanvas {
     s32 cx1;    // offset 0x1C
     s32 cy1;    // offset 0x20
 };
-extern "C" gxCanvas* SetCurrentCanvas(gxCanvas* canvas);
+extern "C" gxCanvas* SetCurrentCanvas(gxCanvas* c);
 // Sprite stamps are owned by gxcanvas.cpp.
 struct gxStamp;
 extern "C" {
@@ -48,6 +48,18 @@ extern "C" {
 void DrawCanvasText(int x, int y, const char* str, u32 color);
 void FillCanvasRect(int x0, int y0, int x1, int y1, u32 color);
 void DrawCanvasLine(int x0, int y0, int x1, int y1, u32 color);
+#ifdef __cplusplus
+}
+#endif
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void BlitCanvasToScreen(gxCanvas* src, int x, int y);
+void DrawCanvasRegion(gxCanvas* src, int x, int y);
+gxCanvas* gxCanvasGet(const char* name);
+void gxPoint(int x, int y, u32 color);
 #ifdef __cplusplus
 }
 #endif

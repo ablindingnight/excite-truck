@@ -194,7 +194,6 @@ extern "C" {
 
 // Console layout witness: pointer fields are typed; prefix ownership and a 64-bit layout remain open.
 extern "C" {
-void UpdateUIPulse(int);
 }
 
 
@@ -330,7 +329,7 @@ void UpdateViewportDimensions(ModelWidget*,float);
 
 extern "C" {
 
-void BlitCanvasToScreen(gxCanvas*,int,int);extern "C" void UpdateMovie(MovieInfo* movie);extern "C" void RenderMovieInfo(MovieInfo* movie, f32 x, f32 y, f32 w, f32 h);
+extern "C" void UpdateMovie(MovieInfo* movie);extern "C" void RenderMovieInfo(MovieInfo* movie, f32 x, f32 y, f32 w, f32 h);
 void UnlockSelectionPrefix(BottomBar*);
 void MarkParentWidgetDirty(MenuState* self);
 void MenuStateWatchValue(MenuState* self,int key,void* value,int size);

@@ -42,6 +42,7 @@
 #include "game/gtext.h"
 #include "game/options.h"
 #include "game/uiapi.h"
+#include "game/uidraw.h"
 
 void FlagsInit(void);
 void FlagsShutdown(void);
@@ -60,7 +61,6 @@ extern "C" {
 int PlayMovieFile(const char* movie);
 
 
-void InitializeUIDrawingContext(void);
 void InstallMemCardDialogs(void);
 void LoadEscapeSequenceData(void);
 void InitializeLeagueData(void);
@@ -79,7 +79,6 @@ void ZoneShutdown(void);
 void FreeDebugGeometry(void);
 void FreeLeagues(void);
 void RemoveMemCardDialogs(void);
-void CleanupUIResources(void);
 void ShutdownSound(void);
 void fn_8000D878(void);
 

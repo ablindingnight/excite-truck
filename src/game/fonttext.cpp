@@ -12,7 +12,7 @@ extern const u32 gColorBlack;  // debug text shadow color
 extern const u32 gColorWhite;  // debug text color
 void FreeStamp(s32 tex);
 void DrawStampFrame(s32 tex, int x, int y, int glyph, u32 color);
-int GetDebugTextWidth(const char* s);  // debug text width
+int GetDebugTextWidth(const char* str);  // debug text width
 int GetDebugTextHeight(void);           // debug text height
 void GetStampOffset(s32 tex, int* a, int* b);
 int GetStampHeight(s32 tex);

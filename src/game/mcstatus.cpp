@@ -32,7 +32,6 @@
 #include "game/keycode.h"
 
 extern "C" {
-void UpdateUIPulse(int a);
 void gTextDraw(const char* text, GTextFont* font, f32 x, f32 y);
 
 int ReadKey(void);  // key

@@ -159,7 +159,7 @@ void fn_802C6C30(void);
 void InitWorldRenderBatches(void);
 void InitTerrainChunks(void);
 void fn_8000D878(void);
-void fn_802C8218(int a);
+void fn_802C8218(int on);
 void FreeTerChunks(void);
 void ReleaseTrackGrafLists(void);
 void OnWorldEnd(void);

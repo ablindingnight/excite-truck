@@ -135,8 +135,6 @@ public:
 
 extern "C" {
 void AddBetaRacePuddle(const Vec* c, f32 radius);
-void mrSetWaterWavePeriod(f32 a);
-void mrSetWaterWaveAmplitude(f32 a);
 }
 
 

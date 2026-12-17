@@ -30,6 +30,8 @@
 #include "game/ilayout.h"
 #include "game/raceprog.h"
 #include "game/dashhelper.h"
+#include "game/uidraw.h"
+#include "game/uivertex.h"
 
 const f32 kBarWidth = 89;
 const f32 kBarHeight = 17;
@@ -96,8 +98,6 @@ extern "C" {
 GTextFont* LoadTextFont(const char* font);  // gtext.cpp: returns the loaded font (GTextFont*)
 void FreeTextBuffer(void);
 
-void SetUIVertex(Vertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
-void CalculateScreenMargins(int* top, int* bottom, int* left, int* right);
 
 f32 GetPlayerViewTopEdge(int player);
 f32 GetDashViewLeft(int player);
@@ -967,7 +967,7 @@ void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h) {
 }
 
 void DrawGradientRectangle(f32 x, f32 y, f32 w, f32 h, u32 color0, u32 color1) {
-    Vertex vertices[4] __attribute__((aligned(16)));
+    UIVertex vertices[4] __attribute__((aligned(16)));
     SetUIVertex(&vertices[0], color0, x, y, 1.0f, 0.0f, 0.0f);
     SetUIVertex(&vertices[1], color1, x + w, y, 1.0f, 0.0f, 0.0f);
     SetUIVertex(&vertices[2], color0, x, y - h, 1.0f, 0.0f, 0.0f);

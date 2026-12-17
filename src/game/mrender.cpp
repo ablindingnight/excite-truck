@@ -33,12 +33,9 @@
 extern "C" {
 int GetSystemAspectRatio(void);                   // console widescreen setting
                                   
-void mrModelEnd(void);
 
 
 
-void UseDefaultLightSet(void);
-void UseLightSetForFrame(const ValMatrix* frame);
 void ResetTextureCacheStats(void);
 void UpdateTextureCache(void);
 void SetTextureSizeScale(int w, f32 f);

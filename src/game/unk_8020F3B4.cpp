@@ -594,7 +594,6 @@ void SetTrackMusicCallbacks(int (*key_callback)(int), void (*draw_callback)(void
     gTrackMusicDrawCallback = draw_callback;
 }
 }  // extern "C"
-extern "C" float GetUIPulse(int);
 
 // Draws the custom-course menu: a page of 10 names with their numbers, the cursor, the option buttons,
 // the page counter and the page arrows.
