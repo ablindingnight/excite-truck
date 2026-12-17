@@ -22,7 +22,6 @@ extern "C" {
    // music shutdown
 }
 
-
 #include "game/listener.h"
 #include "game/mathutil.h"
 #include "game/vec3_inl.h"
@@ -31,7 +30,6 @@ class GameSound;
 
 extern "C" {
 }
-
 
 class GameSound;
 extern "C" void RouteSoundToPlayer(GameSound* sound, s32 player, int on);
@@ -85,17 +83,11 @@ void Mixer::vf3C(void) {}
 
 extern "C" void LoadSoundSamples(const char* name) { GetMixerByIndex(GetCurrentMixerIndex())->LoadSamples(name); }
 
-void Mixer::LoadSamples(const char* name) {}
-
 void Mixer::CacheSample(const char* package, const char* sample) {}
 
 extern "C" void LoadSoundPackage(const char* package) { GetMixerByIndex(GetCurrentMixerIndex())->LoadPackage(package); }
 
-void Mixer::LoadPackage(const char* a) {}
-
 extern "C" void ReleaseSoundSamples(void) { GetMixerByIndex(GetCurrentMixerIndex())->ReleaseSamples(); }
-
-void Mixer::ReleaseSamples(void) {}
 
 extern "C" {
 
@@ -440,7 +432,6 @@ Sound2D* CreateSound2D(const char* name, int cls) {
 }
 
 }  // extern "C"
-
 
 extern "C" {
 

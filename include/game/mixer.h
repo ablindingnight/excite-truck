@@ -27,10 +27,10 @@ public:
     virtual void SetListeners(void* listeners) = 0;
     virtual void End(void) = 0;
     virtual void StopAll(void);
-    virtual void LoadSamples(const char* name);
+    virtual void LoadSamples(const char* name) {}
     virtual void CacheSample(const char* package, const char* sample);
-    virtual void LoadPackage(const char* a);
-    virtual void ReleaseSamples(void);
+    virtual void LoadPackage(const char* a) {}
+    virtual void ReleaseSamples(void) {}
     virtual void vf3C(void);
     virtual void vf40(void);
     virtual void vf44(void);

@@ -41,7 +41,6 @@ BodyDesc* GetCurrentPhobMsg(void);
 // Kept private until tutorial's TCar view shares CarBody's type.
 }
 
-
 class IDriver;
 
 struct AICarInfo {
@@ -85,7 +84,6 @@ public:
 extern const f32 lbl_80560108;
 extern const f32 kGridRowStartDelay;
 extern Proxer* gProxer;  // AI system
-
 
 f32 gGreenFlagLon;  // green flag distance
 f32 gAiRttGreenFlagLon;  // green flag distance (reverse)
@@ -325,8 +323,6 @@ IDriver* GetArenaDriverByType(u32 type) {
     }
     return driver;
 }
-
-IDriver* GameMode::CreateDriver(void) { return 0; }
 
 CollVolume* CreateAICar(void) {
     EventDesc* desc = GetPhysicsRaceOpts();

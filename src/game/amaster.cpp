@@ -25,12 +25,9 @@
 #include "game/awards.h"
 #include "game/pathcareer.h"
 
-
 extern "C" {
 CSubTaskMgr* CreateSubTaskManager(int a);
 }
-
-
 
 // The master for events without one of their own.
 class NullArenaMaster : public GameMode {
@@ -123,8 +120,6 @@ void ResetMasterState(void) {
     gTimeSinceArenaDone = 0.0f;
 }
 
-void GameMode::Reset(void) {}
-
 void UpdateArenaMaster(void) {
     gCurrentArenaMaster->Update();
     UpdateTutorial();
@@ -141,13 +136,9 @@ void FillArenaStatus(StatePacket* p) { gCurrentArenaMaster->FillStatus(p); }
 
 void DrawArenaOverlay(int player) { gCurrentArenaMaster->DrawOverlay(player); }
 
-void GameMode::DrawOverlay(int p) const {}
-
 void DrawArenaReplayOverlay(int player) { gCurrentArenaMaster->DrawReplayOverlay(player); }
 
 int GetArenaOverlayFlags(int player) { return gCurrentArenaMaster->GetOverlayFlags(player); }
-
-int GameMode::GetOverlayFlags(int p) { return 0; }
 
 void StartGreenFlag(void) {
     gGreenFlagStarted = 1;
@@ -201,8 +192,6 @@ int HandleMasterKey(int p, u16 key) {
     }
     return gCurrentArenaMaster->HandleKey(p, key);
 }
-
-int GameMode::HandleKey(int p, int key) { return 0; }
 
 int DrawArenaPostRace(void) { return gCurrentArenaMaster->DrawPostRace(); }
 

@@ -1,9 +1,9 @@
 #ifndef GAME_GAMEMODE_H
 #define GAME_GAMEMODE_H
 // The base of the race modes: one class per mode (amaster arena, betarace, crushmaster, ringchal, zone;
-// aidriver/aiutil/modeinl define a few defaults). __vt__8GameMode lives with amaster.cpp, which defines the first
+// aiutil/modeinl define a few defaults). __vt__8GameMode lives with amaster.cpp, which defines the first
 // out-of-line virtual (Update). The inline members have copies in overlay, racing, zone and betarace; the others
-// are defined once (amaster, modeinl, aiutil, aidriver).
+// are defined once (amaster, modeinl, aiutil).
 // Slot signatures take the widest argument list a caller passes and the overrides' pointer types.
 // Names unproven, except FillResults (BetaMaster prints it).
 #include "game/amaster.h"
@@ -51,7 +51,7 @@ public:
     GameMode(void);  // inline body: game/gamemodector.h
     virtual ~GameMode(void) {}
     virtual void Update(void);
-    virtual void Reset(void);
+    virtual void Reset(void) {}
     virtual void FillStatus(StatePacket* p) {}
     virtual void OnGreenFlag(void) {}
     virtual int CanDriveCar(int car) { return IsCarActive(car); }
@@ -66,9 +66,9 @@ public:
     virtual void DrawModels(void) {}
     virtual void DrawEffects(void);
     virtual void DrawGround(void) {}
-    virtual void DrawOverlay(int p) const;
+    virtual void DrawOverlay(int p) const {}
     virtual void DrawReplayOverlay(int p);
-    virtual int GetOverlayFlags(int p);
+    virtual int GetOverlayFlags(int p) { return 0; }
     virtual int ShowsBoostGauge(void) { return 1; }
     virtual int DrawClosure(int p) const { return 0; }
     virtual void DrawPlayerClosure(int view) {}
@@ -82,7 +82,7 @@ public:
     virtual int HasPostRace(void) { return 0; }
     virtual int DrawPostRace(void) { return 0; }
     virtual int DrawTimesPage(void) const { return 0; }
-    virtual int HandleKey(int p, int key);
+    virtual int HandleKey(int p, int key) { return 0; }
     virtual void OnCarContact(CarBody* a, CarBody* b, const ValVec3* p, const ValVec3* hit) {}
     virtual void OnCarFinish(CarBody* rc, int i) {}
     virtual void Collide(int a, int b);
@@ -108,7 +108,7 @@ public:
     virtual int CheckCarStuck(int car, u8* out) { return 0; }
     virtual int UsesDefaultResults(void) { return 0; }
     virtual CSubTaskMgr* CreateDeityTaskMgr(void);
-    virtual IDriver* CreateDriver(void);  // the mode's AI driver (aidriver.cpp; GameMode's returns 0)
+    virtual IDriver* CreateDriver(void) { return 0; }  // the mode's AI driver
     virtual int vfF0(void) { return 0; }
     virtual void Load(void) {}
     virtual void LoadOverlays(void) {}
