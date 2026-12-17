@@ -30,8 +30,8 @@ public:
     s32 count;               // offset 0x430
     void (*update)(Window* w);  // offset 0x434
     void (*open)(void);      // offset 0x438
-    void (*close)(void);     // offset 0x43C
-    void (*fade)(int phase, void* fade, f32 t);  // offset 0x440
+    void (*close)(Window* w);  // offset 0x43C
+    void (*fade)(int phase, f32* times, f32 t);  // offset 0x440: times[0] fades in, times[1] out
     void (*fadeStyle)(UIContext* s, u32 mask, s32 x, s32 y, s32 h, s32 dh, int a, f32 t);  // offset 0x444
     UIWidget* hover;           // offset 0x448
     UIWidget* pressed;         // offset 0x44C
@@ -60,6 +60,7 @@ extern "C" {
 void SuppressKeySound(void);
 void OpenWindowWidgets(Window* win);
 void CloseWindowWidgets(Window* win);
+void CallWindowFade(Window* win, int phase, f32* times, f32 t);
 void HandleWindowPress(Window* win, s32 x, s32 y);
 void HandleWindowPressRelease(Window* win, s32 x, s32 y);
 void WindowPressB(Window* win, s32 x, s32 y);

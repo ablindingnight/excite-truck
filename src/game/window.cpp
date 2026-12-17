@@ -161,7 +161,7 @@ void OpenWindowWidgets(Window* win) {
 
 void CloseWindowWidgets(Window* win) {
     if (win->close) {
-        win->close();
+        win->close(win);
     }
     for (int i = win->count - 1; i >= 0; i--) {
         win->widgets[i]->Close();
@@ -171,9 +171,9 @@ void CloseWindowWidgets(Window* win) {
 
 void fn_80217478(Window* win) {}
 
-void CallWindowFade(Window* win, int phase, void* fade, f32 t) {
+void CallWindowFade(Window* win, int phase, f32* times, f32 t) {
     if (win->fade) {
-        win->fade(phase, fade, t);
+        win->fade(phase, times, t);
     }
 }
 

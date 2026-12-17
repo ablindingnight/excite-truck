@@ -37,12 +37,6 @@ extern "C" void fn_801282E8(void);
 #include "game/mathutil.h"
 
 // Fade timing a window reports for its open and close.
-struct WinFade {
-    f32 in;   // offset 0x0
-    f32 out;  // offset 0x4
-};
-
-
 class Window;
 class UIWidget;
 
@@ -57,7 +51,6 @@ void ProcessWidgetWindowUpdate(void);
 void RenderWidgetWindows(void);
 void DrawWindowCursor(void);
 void fn_80230DA0(void);
-void CallWindowFade(Window* w, int phase, WinFade* fade, f32 t);
 void RunWidgetWindowFrame(void);
 void PresentWindowCloseFrames(void);
 void fn_80217478(Window* win);
@@ -302,7 +295,7 @@ s32 RunWindow(Window* w) {
     f32 t;
     f32 rateOut;
     s32 b;
-    WinFade fade;
+    f32 fade[2];
     gWidgetWindowDepth++;
     if (IsRaceAbortRequested()) {
         return -1;
@@ -315,13 +308,13 @@ s32 RunWindow(Window* w) {
     SetScanlineEffect(0);
     gUiWindowOpened = 1;
     GetMouseState(&gPointerX, &gPointerY, &b);
-    fade.in = 0.0f;
+    fade[0] = 0.0f;
     prev = gActiveWindow;
     gActiveWindow = w;
-    fade.out = 0.0f;
+    fade[1] = 0.0f;
     PushUiAnimeState();
     OpenWindowWidgets(w);
-    CallWindowFade(w, 0, &fade, 0.0f);
+    CallWindowFade(w, 0, fade, 0.0f);
     fn_801282E8();
     gWidgetWindowHasResult = 0;
     if (prev) {
@@ -330,8 +323,8 @@ s32 RunWindow(Window* w) {
     UpdateWindowPointer(gActiveWindow, gPointerX, gPointerY);
     UpdateUIFrameTime();
     UpdateUIFrameTime();
-    rate = 1.0f / MaxF(fade.in, 0.01f);
-    t = (f32)__fabs(fade.in) <= __float_epsilon[0] ? 1.0f : 0.0f;
+    rate = 1.0f / MaxF(fade[0], 0.01f);
+    t = (f32)__fabs(fade[0]) <= __float_epsilon[0] ? 1.0f : 0.0f;
     started = 0;
     gWidgetWindowFade = t;
     while (!gWidgetWindowHasResult) {
@@ -341,13 +334,13 @@ s32 RunWindow(Window* w) {
                 gActiveWindow->update(gActiveWindow);
             }
             if (t < 1.0f) {
-                CallWindowFade(gActiveWindow, 1, &fade, t);
+                CallWindowFade(gActiveWindow, 1, fade, t);
             } else {
                 if (!started) {
                     started = 1;
                     UpdateUIPulse(0);
                 }
-                CallWindowFade(gActiveWindow, 2, &fade, 1.0f);
+                CallWindowFade(gActiveWindow, 2, fade, 1.0f);
             }
         }
         if (t < 0.65f) {
@@ -369,10 +362,10 @@ s32 RunWindow(Window* w) {
     } else {
         SetUiAnimeReverse();
     }
-    CallWindowFade(w, 0, &fade, 0.0f);
-    rateOut = 1.0f / MaxF(fade.out, 0.01f);
+    CallWindowFade(w, 0, fade, 0.0f);
+    rateOut = 1.0f / MaxF(fade[1], 0.01f);
     tOut = 1.0f;
-    if ((f32)__fabs(fade.out) <= __float_epsilon[0]) {
+    if ((f32)__fabs(fade[1]) <= __float_epsilon[0]) {
         tOut = 0.0f;
     }
     gWidgetWindowFade = tOut;
@@ -389,10 +382,10 @@ s32 RunWindow(Window* w) {
             gWidgetWindowResult = -1;
             break;
         }
-        if (fade.out > zero) {
+        if (fade[1] > zero) {
             UpdateGlobalTime();
             if (gActiveWindow) {
-                CallWindowFade(gActiveWindow, 3, &fade, tOut);
+                CallWindowFade(gActiveWindow, 3, fade, tOut);
             }
         }
         TickOpenWindows(1);

@@ -1206,11 +1206,11 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
                 win->open = (void (*)(void))s->value;
                 break;
             case kMenuCallbackClose:
-                win->close = (void (*)(void))s->value;
+                win->close = (void (*)(Window*))s->value;
                 break;
             case kMenuCallbackFade:
                 haveBack = 1;
-                win->fade = (void (*)(int, void*, f32))s->value;
+                win->fade = (void (*)(int, f32*, f32))s->value;
                 break;
             case kMenuCallbackStyleFade:
                 win->fadeStyle = (void (*)(UIContext*, u32, s32, s32, s32, s32, int, f32))s->value;
@@ -1233,7 +1233,7 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
         }
     }
     if (!haveBack) {
-        win->fade = (void (*)(int, void*, f32))UiAnimeTick;
+        win->fade = UiAnimeTick;
     }
 }
 
