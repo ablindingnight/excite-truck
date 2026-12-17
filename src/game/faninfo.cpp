@@ -156,8 +156,6 @@ FanCell* GetFanCell(short x, short z, int size) {
     return &gFanInfoGrids[size][GetFanCellIndex(x, z, size)];
 }
 
-#pragma push
-#pragma opt_dead_assignments off  /* Proven exact here by own scoped ablation; original spelling unproven. */
 void ComputeFanCellMaterial(short x, short z, int size) {
     u32 mask;
     mask = 0;
@@ -178,7 +176,11 @@ void ComputeFanCellMaterial(short x, short z, int size) {
     } else {
         short half = size / 2;
         for (int k = 0; k < 4; k++) {
-            short px = x + ((k & 1) ? half : -half);
+            int dx = -half;
+            if (k & 1) {
+                dx = half;
+            }
+            short px = x + dx;
             short pz = z + ((k & 2) ? half : -half);
             FanCell* cell = GetFanCell(px, pz, half);
             mask |= cell->bits & 0x3F;
@@ -193,7 +195,6 @@ void ComputeFanCellMaterial(short x, short z, int size) {
     }
     SetMaterial(GetFanCell(x, z, size), mask, best);
 }
-#pragma pop
 
 void FillDefaultFanCells(void) {
     if (!gFanInfoLoaded) {
