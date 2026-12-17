@@ -373,11 +373,10 @@ inline void AddTexItems(Grid& grid, TexEntry* te) {
 
 // A coarser grid also gets the items of the four cells one size down around each of its cells. Name unproven.
 inline void Grid::FillCoarse(void) {
-    s16 cell_size = size;
-    if (cell_size > 4 && cell_size <= 8) {
-        for (int x = cell_size - 0x200; x < 0x200; x += cell_size * 2) {
-            int y = cell_size;
-            for (y -= 0x200; y < 0x200; y += cell_size * 2) {
+    if (size > 4 && size <= 8) {
+        int cell_size = size;
+        for (int x = size - 0x200; x < 0x200; x += cell_size * 2) {
+            for (int y = cell_size - 0x200; y < 0x200; y += cell_size * 2) {
                 FixedSimpleArray<Item*, 64> near;
                 for (int k = 0; k < 4; k++) {
                     for (Item** pp = GetFanChildCell(x, y, cell_size, k)->items; *pp; pp++) {
