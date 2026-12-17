@@ -3,6 +3,8 @@
 // with per-instance texture nodes, and the render queue: surfaces are bucketed per texture node, sorted by
 // priority band and drawn texture by texture. Names are guesses apart from the strings.
 // Talks to: texture, drsurf, bonemgr, mrender, gx, res; used by nearly every drawn object.
+#include "game/bonemgr.h"
+#include "game/plainvec.h"
 #include "game/drsurf.h"
 #include "game/mem.h"
 #include <string.h>
@@ -100,14 +102,7 @@ extern "C" {
 int ReleaseResourceWithCallback(void* p, void (*cb)(void*, void*), void* arg);
 const char* GetResourceName(void* data);
 void DrawSurfWithState(Surf* p);
-struct BoneCmd;
-struct BVec;
-BoneCmd* NewBoneVectorCmdWithWords(int start, const BVec* v, int n, int wstart, const u32* w, int wn);
-BoneCmd* NewBoneVectorCmd(int start, const BVec* v, int n);
-BoneCmd* CreateCameraBoneCommand(int start, const ValMatrix* v, int n);
-BoneCmd* NewTextureScrollCmd(f32 a, f32 b, f32 c);
 void ApplyBoneCmd(u32 mat);
-void SetBillboardBoneVectors(const ValMatrix* frame);
 void drSetWaterWavePeriod(void);
 void drSetWaterWaveAmplitude(void);
 void SetModelClip(u8 );

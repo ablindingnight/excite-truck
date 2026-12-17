@@ -3,6 +3,7 @@
 // optionally with a list of extra words - and applied by copying them into the shared bone vector / matrix /
 // word tables. Applying no command applies the default pose (80 zero vectors). Names are guesses apart from
 // the strings.
+#include "game/bonemgr.h"
 #include "game/mem.h"
 #include "game/gx.h"
 #include <string.h>
@@ -182,13 +183,13 @@ inline BoneWords* BoneMgr::NewWords(int start, const u32* w, int n) {
     return words;
 }
 
-BoneCmd* NewBoneVectorCmdWithWords(int start, const BVec* v, int n, int wstart, const u32* w, int wn) {
+BoneCmd* NewBoneVectorCmdWithWords(int start, const ValVec3* v, int n, int wstart, const u32* w, int wn) {
     BoneMgr* m = gBoneManager;
     BoneWords* words = m->NewWords(wstart, w, wn);
     return m->NewCmd(start, v, n, sizeof(BVec), 0, words);
 }
 
-BoneCmd* NewBoneVectorCmd(int start, const BVec* v, int n) {
+BoneCmd* NewBoneVectorCmd(int start, const ValVec3* v, int n) {
     BoneMgr* m = gBoneManager;
     return m->NewCmd(start, v, n, sizeof(BVec), 0, 0);
 }

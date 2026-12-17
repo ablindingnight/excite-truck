@@ -4,6 +4,7 @@
 // meshes are queued and run through the locked cache in one batch. Also loads (byte-swaps and relocates)
 // surfaces and builds and caches the per-format vertex descriptor display lists. Names are guesses apart
 // from the strings.
+#include "game/bonemgr.h"
 #include "game/drsurf.h"
 #include "game/byteswap.h"
 #include <string.h>
@@ -37,7 +38,6 @@
 // GXVtxDescList: the SDK's.
 
 extern "C" {
-int BoneMgrUsesUnskinnedSurfaces(void);
   // light direction
 }
 

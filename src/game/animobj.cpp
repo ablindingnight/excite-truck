@@ -4,6 +4,7 @@
 // from there. A model object (AnimModel) draws a loaded model at the pose; a point object (AnimPoint) draws
 // a sprite. Base class of the drawable world objects. Names are guesses.
 // Talks to: physics (init stream and packet), model, carmodel.
+#include "game/bonemgr.h"
 #include "game/matrixutil.h"
 #include <string.h>
 
@@ -17,7 +18,6 @@
 
 extern "C" {
   // physics.cpp: adds the block to the init stream, returns its packet offset
-void MarkBoneMgrDirty(void);
 s32 mrCreateBoneVectorWordCommand(int a, void* buf, int size, int b, const void* src, int c);
 }
 

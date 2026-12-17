@@ -4,6 +4,7 @@
 // triangle batches into 65 lists keyed by layer mask; drawing walks the layers and their lists, then draws
 // the world map tint and the ocean quad. Names are guesses apart from the strings.
 // Talks to: gndtex (drawing), groundvis, xlobj, texture, res.
+#include "game/bonemgr.h"
 #include "game/xlobj.h"
 #include "game/gndtex.h"
 #include "game/mem.h"
@@ -34,8 +35,6 @@ void* AllocFrameData(u32 size);  // frame allocation
 // BeginGroundMaterial accepts IsCrystalMode's word result; gndtex stores it in a byte.
 s32 GetWeightTexture(int i);
 void DrawGroundLayer(void* verts, int nverts, const u16* idx, int n, int first, int layer);
-struct BoneCmd;
-BoneCmd* NewBoneVectorCmd(int start, const BVec* v, int n);
 void ApplyBoneCmd(BoneCmd* c);
 void DrawGroundFansAlpha(void* verts, int nverts, const u16* idx, int n);
 }

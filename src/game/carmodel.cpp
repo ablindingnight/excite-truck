@@ -5,6 +5,7 @@
 // car last. Names are guesses apart from the strings.
 // DrawCarModels draws all eight.
 // Talks to: animobj (base), wheelmod, drivmod, model, mrender, world, stuntpart.
+#include "game/bonemgr.h"
 #include "game/raceopts.h"
 #include "game/stuntpart.h"
 #include "game/phystask.h"
@@ -78,7 +79,6 @@ void DrawDriverModel(void* p, CarDrawState* c, int a);
 void RegisterShadowCaster(AnimObj* caster);
 s32 mrCreateBoneVectorCommand(int a, void* p, s32 n);
 s32 mrCreateBoneVectorWordCommand(int a, void* p, s32 n, int b, BoneArg* c, int d);
-void MarkBoneMgrDirty(void);
 }
 
 extern u8 gSkipLeftoverMaskedDraw;

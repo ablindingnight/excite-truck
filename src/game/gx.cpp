@@ -4,6 +4,7 @@
 // texture-environment presets, region screenshots, visibility (z peek) tests and a couple of debug
 // helpers. Names are guesses apart from the strings.
 // Talks to: kernel, drsurf, drtex, tevbink, discerr; called by mrender and vidsetup.
+#include "game/bonemgr.h"
 #include "game/bg.h"
 #include "game/drsurf.h"
 #include "game/tev.h"
@@ -70,9 +71,6 @@ u32 __cvt_fp2unsigned(f64 v);
 
 int IsProgressiveMode(void);
 void InitializeRomFont(void);
-void InitializeBoneManager(void);
-void FreeBoneMgr(void);
-void ResetBoneMgr(void);
 void FreeRomFont(void);
 void RenderLoadingScreen(void);
 void InitializeBlurTexture(void);
