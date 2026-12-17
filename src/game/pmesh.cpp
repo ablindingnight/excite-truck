@@ -17,7 +17,7 @@
 #include "game/vec3_inl.h"
 
 struct PCell {
-    PVec3 center;  // offset 0x0
+    ValVec3 center;  // offset 0x0
     f32 radius;    // offset 0xC
     s32 first;     // offset 0x10
     s32 end;       // offset 0x14
@@ -27,9 +27,9 @@ struct PCell {
 struct PTri {
     u16 flags;       // offset 0x0
     s16 v[3];        // offset 0x2
-    PVec3 n;         // offset 0x8
+    ValVec3 n;       // offset 0x8
     f32 d;           // offset 0x14
-    PVec3 edge[3];   // offset 0x18
+    ValVec3 edge[3];  // offset 0x18
 };
 
 
@@ -39,15 +39,15 @@ struct PTri {
 
 extern "C" {
 
-static inline PVec3* TriNormal(PTri* triangle) {
+static inline ValVec3* TriNormal(PTri* triangle) {
     return &triangle->n;
 }
 
 // Contact points of a sphere (pos, radius) with the mesh placed at xf (or untransformed). Writes up to
 // *count points to out and returns the number written in *count.
-void FindSphereMeshContacts(PMesh* mesh, const PVec3* pos, RVec3* out, int* count, const ValMatrix* mesh_frame,
+void FindSphereMeshContacts(PMesh* mesh, const ValVec3* pos, RVec3* out, int* count, const ValMatrix* mesh_frame,
                             f32 radius) {
-    PVec3 lp;
+    ValVec3 lp;
     if (mesh_frame) {
         InverseTransformPoint(&lp, *pos, mesh_frame);
     } else {
@@ -69,10 +69,10 @@ void FindSphereMeshContacts(PMesh* mesh, const PVec3* pos, RVec3* out, int* coun
             if (-dist > radius || -dist < 0.0f) {
                 continue;
             }
-            PVec3* edge = t->edge;
-            PVec3 proj;
+            ValVec3* edge = t->edge;
+            ValVec3 proj;
             AddScaledVec3(&proj, lp, *TriNormal(t), dist);
-            PVec3 tv[3];
+            ValVec3 tv[3];
             tv[0] = mesh->verts[t->v[0]];
             tv[1] = mesh->verts[t->v[1]];
             tv[2] = mesh->verts[t->v[2]];
@@ -82,7 +82,7 @@ void FindSphereMeshContacts(PMesh* mesh, const PVec3* pos, RVec3* out, int* coun
             int inside = -1;
             int k;
             for (k = 0; k < 3; k++) {
-                PVec3 d;
+                ValVec3 d;
                 d.x = proj.x - tv[k].x;
                 d.y = proj.y - tv[k].y;
                 d.z = proj.z - tv[k].z;
@@ -102,15 +102,15 @@ void FindSphereMeshContacts(PMesh* mesh, const PVec3* pos, RVec3* out, int* coun
             }
             {
                 u16 flags = t->flags;
-                PVec3 cp = proj;
+                ValVec3 cp = proj;
                 if (outside == 1) {
                     const int k0 = outIdx[0];
                     cp.x = proj.x + edge[k0].x * (-ed[k0]);
                     cp.y = proj.y + edge[k0].y * (-ed[k0]);
                     cp.z = proj.z + edge[k0].z * (-ed[k0]);
                     const int k1 = (k0 + 1) % 3;
-                    PVec3 a = tv[k0];
-                    PVec3 b = tv[k1];
+                    ValVec3 a = tv[k0];
+                    ValVec3 b = tv[k1];
                     f32 dab = PSVECSquareDistance(&a, &b);
                     f32 dca = PSVECSquareDistance(&cp, &a);
                     f32 dcb = PSVECSquareDistance(&cp, &b);
@@ -144,7 +144,7 @@ void FindSphereMeshContacts(PMesh* mesh, const PVec3* pos, RVec3* out, int* coun
                     cp.z = proj.z + edge[k0].z * (-ed[k0]);
                 }
                 if (PSVECSquareDistance(&cp, &lp) < radius * radius && n < max) {
-                    PVec3 w;
+                    ValVec3 w;
                     if (mesh_frame) {
                         MulVecM(&w, &cp, &mesh_frame->rot);
                         w.x += mesh_frame->pos.x;
@@ -165,8 +165,8 @@ void FindSphereMeshContacts(PMesh* mesh, const PVec3* pos, RVec3* out, int* coun
 }
 
 // Squared distance of p from the line through o along dir (unit).
-f32 GetSquaredDistanceToLine(const PVec3* point, const PVec3* origin, const PVec3* dir) {
-    PVec3 d;
+f32 GetSquaredDistanceToLine(const ValVec3* point, const ValVec3* origin, const ValVec3* dir) {
+    ValVec3 d;
     d.x = point->x - origin->x;
     d.y = point->y - origin->y;
     d.z = point->z - origin->z;
@@ -180,8 +180,8 @@ f32 GetSquaredDistanceToLine(const PVec3* point, const PVec3* origin, const PVec
 // Ray against the mesh; *t holds the current best distance and is lowered on a hit.
 
 
-int RaycastPMesh(PMesh* mesh, const PVec3* org, const PVec3* dir, f32* t, PVec3* nrm) {
-    PVec3* n;
+int RaycastPMesh(PMesh* mesh, const ValVec3* org, const ValVec3* dir, f32* t, ValVec3* nrm) {
+    ValVec3* n;
     int hit = 0;
     for (int i = 0; i < mesh->numCells; i++) {
         PCell* c = &mesh->cells[i];
@@ -199,14 +199,14 @@ int RaycastPMesh(PMesh* mesh, const PVec3* org, const PVec3* dir, f32* t, PVec3*
             }
             f32 s = (d - PSVECDotProduct(org, n)) / dn;
             if (s >= 0.0f && s < *t) {
-                PVec3 p;
+                ValVec3 p;
                 p.x = org->x + dir->x * s;
                 p.y = org->y + dir->y * s;
                 p.z = org->z + dir->z * s;
                 int in = 1;
                 for (int k = 0; k < 3; k++) {
-                    PVec3 v = mesh->verts[tr->v[k]];
-                    PVec3 e;
+                    ValVec3 v = mesh->verts[tr->v[k]];
+                    ValVec3 e;
                     e.x = p.x - v.x;
                     e.y = p.y - v.y;
                     e.z = p.z - v.z;
@@ -234,8 +234,8 @@ void SwapPMesh(PMesh* mesh) {
     u8* tableCursor = (u8*)(mesh + 1);
     mesh->cells = (PCell*)tableCursor;
     tableCursor += mesh->numCells * sizeof(PCell);
-    mesh->verts = (PVec3*)tableCursor;
-    tableCursor += mesh->numVerts * sizeof(PVec3);
+    mesh->verts = (ValVec3*)tableCursor;
+    tableCursor += mesh->numVerts * sizeof(ValVec3);
     mesh->tris = (PTri*)tableCursor;
     for (i = 0; i < mesh->numCells; i++) {
         SwapWords(&mesh->cells[i], sizeof(PCell) / sizeof(u32));
@@ -279,17 +279,17 @@ void DrawPMeshWireframe(PMesh* mesh, const ValMatrix* xf) {
     GetRenderCamera(&cam);
     for (int i = 0; i < mesh->numTris; i++) {
         PTri* t = &mesh->tris[i];
-        PVec3 v[3];
+        ValVec3 v[3];
         for (int k = 0; k < 3; k++) {
             MulVecM(&v[k], &mesh->verts[t->v[k]], &f.rot);
             v[k].x += f.pos.x;
             v[k].y += f.pos.y;
             v[k].z += f.pos.z;
         }
-        PVec3 e1;
-        PVec3 e2;
-        PVec3 nrm;
-        PVec3 d;
+        ValVec3 e1;
+        ValVec3 e2;
+        ValVec3 nrm;
+        ValVec3 d;
         e1.x = v[1].x - v[0].x;
         e1.y = v[1].y - v[0].y;
         e1.z = v[1].z - v[0].z;

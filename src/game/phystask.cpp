@@ -312,9 +312,9 @@ void NormalizeNextPhob(void) {
     }
     p = gPhobArray[gNextPhob];
     if (p && p->IsRigidBody()) {
-        PVec3 z;
-        PVec3 y;
-        PVec3 x;
+        ValVec3 z;
+        ValVec3 y;
+        ValVec3 x;
         x.Set(p->mtx.rot.x.x, p->mtx.rot.x.y, p->mtx.rot.x.z);
         z.Set(p->mtx.rot.z.x, p->mtx.rot.z.y, p->mtx.rot.z.z);
         PSVECCrossProduct(&z, &x, &y);
