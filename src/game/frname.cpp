@@ -276,7 +276,7 @@ void RecordIcon::Draw(void) {
 
 void FriendlyNames::Enter(void) {
     for (int i = 0; i < names.count; i++) {
-        UIHideGroup(names.data[i]);
+        UIHideGroup(names[i]);
     }
 }
 

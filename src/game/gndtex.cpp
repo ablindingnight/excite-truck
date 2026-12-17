@@ -558,7 +558,7 @@ static inline void FlushBatch(void) {
         int n = gGroundModelBatch.list.count;
         int i;
         for (i = 0; i < n; i++) {
-            Inst* e = &gGroundModelBatch.list.data[i];
+            Inst* e = &gGroundModelBatch.list[i];
             u8 a = 255.0f * e->alpha;
             colors[i] = 0xFFFFFF00 | (u8)ClampByte(a);
             uvs[i].u = 0.5f + e->xf.pos.x / 2048.0f;

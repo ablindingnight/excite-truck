@@ -571,7 +571,7 @@ extern "C" int ShowCreditsPage(ValueNode* node) {
     SetUiAnimFile("a_credits.val");
     int result = UIDoMappedDialog(&desc, -999, -999, 1);
     if (items) operator delete[]((char*)items - 16);
-    for(int i=0;i<gCreditStates.count;i++)delete gCreditStates.data[i];
+    for(int i=0;i<gCreditStates.count;i++)delete gCreditStates[i];
     gCreditStates.Clear();
     return result != -1;
 }

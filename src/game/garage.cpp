@@ -793,13 +793,13 @@ public:
         }
         entry->title = title.Get();
     }
-    virtual void SetTitle(int i, const char* text) { list.data[i].title = text; }
+    virtual void SetTitle(int i, const char* text) { list[i].title = text; }
     virtual int Count(void) { return list.count; }
-    virtual const char* Name(int i) { return list.data[i].name; }
-    virtual int Unlocked(int i) { return list.data[i].unlocked; }
-    virtual const char* ExtremeName(int i) { return list.data[i].extreme; }
-    virtual int IsExtreme(int i) { return list.data[i].isExtreme; }
-    virtual const char* Title(int i) { return list.data[i].title; }
+    virtual const char* Name(int i) { return list[i].name; }
+    virtual int Unlocked(int i) { return list[i].unlocked; }
+    virtual const char* ExtremeName(int i) { return list[i].extreme; }
+    virtual int IsExtreme(int i) { return list[i].isExtreme; }
+    virtual const char* Title(int i) { return list[i].title; }
 
     DynamicSimpleArray<ChassisEntry> list;  // offset 0x4
     LocString title;              // offset 0x14

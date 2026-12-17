@@ -107,7 +107,7 @@ struct OmlList {
     }
     ~OmlList(void) {
         for (int i = 0; i < models.count; i++) {
-            mrModelUnload(models.data[i]);
+            mrModelUnload(models[i]);
         }
     }
     FixedSimpleArray<MorphGroup*, 2> groups;  // offset 0x0
@@ -314,7 +314,7 @@ void DrawMorphGroups(void) {
     for (MorphGroup* g = gMorphGroups; g; g = g->next) {
         if (g->t > 0.0f) {
             for (int i = 0; i < g->lists.count; i++) {
-                g->lists.data[i]->dirty = 1;
+                g->lists[i]->dirty = 1;
             }
         }
     }
@@ -323,14 +323,14 @@ void DrawMorphGroups(void) {
             f32 w[2];
             f32 out[4];
             for (int i = 0; i < l->groups.count; i++) {
-                w[i] = l->groups.data[i]->t;
+                w[i] = l->groups[i]->t;
             }
             SplitMorphWeights(out, w, l->groups.count, 1.0f);
             SetDrawAlpha((1.0f / 255.0f > out[0]) ? 1.0f / 255.0f : out[0]);
-            mrModelDraw(l->models.data[0]);
+            mrModelDraw(l->models[0]);
             for (int i = 1; i < l->models.count; i++) {
                 SetDrawAlpha(out[i]);
-                mrModelDraw(l->models.data[i]);
+                mrModelDraw(l->models[i]);
             }
             l->dirty = 0;
         }

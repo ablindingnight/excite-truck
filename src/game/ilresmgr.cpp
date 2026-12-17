@@ -153,7 +153,7 @@ public:
     // Name reconstructed.
     void FreeLines(void) {
         for (int i = 0; i < lines.count; i++) {
-            FreeIdealLineResources(&lines.data[i].line);
+            FreeIdealLineResources(&lines[i].line);
         }
         lines.count = 0;
     }
@@ -161,13 +161,13 @@ public:
     virtual ~LineSet(void) {
         FreeLines();
         for (int i = 0; i < regions.count; i++) {
-            MemFreeType1(regions.data[i]);
+            MemFreeType1(regions[i]);
         }
         regions.count = 0;
     }
     virtual IdealLineRes* GetLine(int i) {
         if (i < lines.count) {
-            return lines.data[i].line;
+            return lines[i].line;
         }
         return 0;
     }
@@ -214,7 +214,7 @@ public:
         best = 2.5e7f;
         bi = -1;
         for (i = 0; i < lines.count; i++) {
-            IdealPoint* q = FindClosestIdealPoint(&p, 0, lines.data[i].line);
+            IdealPoint* q = FindClosestIdealPoint(&p, 0, lines[i].line);
             V2C d(p.x - q->pos.x, p.y - q->pos.y);
             f32 dd = d.x * d.x + d.y * d.y;
             if (dd < best) {
@@ -222,7 +222,7 @@ public:
                 best = dd;
             }
         }
-        StoreLine(car, lines.data[bi].line, gPhysicsTime);
+        StoreLine(car, lines[bi].line, gPhysicsTime);
     }
     virtual void Assign(void) {
         int n;
@@ -248,7 +248,7 @@ public:
                 }
             }
             if (cand.count > 0) {
-                l = cand.data[i % cand.count];
+                l = cand[i % cand.count];
                 StoreLine(i, l, now);
             }
         }
@@ -259,7 +259,7 @@ public:
         for (i = 0; i < regions.count; i++) {
             f32 x = race_car->mtx.pos.x;
             f32 z = race_car->mtx.pos.z;
-            if (IsPointInBound(regions.data[i], x, z)) {
+            if (IsPointInBound(regions[i], x, z)) {
                 return 1;
             }
         }
@@ -414,7 +414,7 @@ void LineSet::Reset(void) {
     f32 now = gPhysicsTime;
     LineEntry e;
     for (int i = 0; i < ARRAY_COUNT(cars); i++) {
-        e = lines.data[i % lines.count];
+        e = lines[i % lines.count];
         IdealLineRes* l = e.line;
         cars[i].next = now + GetRandomFloatInRange(4, minT, maxT);
         cars[i].line = l;

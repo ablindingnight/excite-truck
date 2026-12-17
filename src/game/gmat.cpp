@@ -200,10 +200,10 @@ inline GMat::~GMat(void) {
     GLayer* layer;
     int k;
     for (int j = 0; j < layers.count; j++) {
-        layer = &layers.data[j];
+        layer = &layers[j];
         ForgetGroundTexture(&layer->detail);
         for (k = 0; k < layer->texs.count; k++) {
-            ForgetGroundTexture(&layer->texs.data[k].tex);
+            ForgetGroundTexture(&layer->texs[k].tex);
         }
         layer->texs.count = 0;
     }
@@ -218,7 +218,7 @@ inline GMat::~GMat(void) {
 void FreeGroundMaterials(void) {
     FreeGmatAllocator();
     for (int i = 0; i < gGroundMaterials.count; i++) {
-        delete gGroundMaterials.data[i];
+        delete gGroundMaterials[i];
     }
     gGroundMaterials.count = 0;
 }
@@ -259,7 +259,7 @@ inline void GLayer::Load(ValueNode* ground, const char* mname, ValueNode* tune) 
 /* Helper name unproven */
 inline const char* GMat::LayerName(int i) {
     if (i >= 0 && i < layers.count) {
-        return layers.data[i].name;
+        return layers[i].name;
     }
     return "<unknown>";
 }
@@ -323,7 +323,7 @@ extern "C" {
 GMat* FindGMatByName(const char* name) {
     GMat* g = 0;
     for (int i = 0; i < gGroundMaterials.count; i++) {
-        GMat* material = gGroundMaterials.data[i];
+        GMat* material = gGroundMaterials[i];
         if (strcasecmp(name, material->name) == 0) {
             g = material;
             break;
@@ -568,7 +568,7 @@ inline void GMat::Draw(void) {
 
 void DrawGMatLayers(GMat* g) { g->Draw(); }
 
-void GetGMatVertex(GMat* g, ValVec3* out, int vertex_index) { *out = g->verts.data[vertex_index]; }
+void GetGMatVertex(GMat* g, ValVec3* out, int vertex_index) { *out = g->verts[vertex_index]; }
 
 int GetLayerCount(GMat* g) { return g->layers.count; }
 
@@ -576,7 +576,7 @@ const char* GetGMatLayerName(GMat* g, int layer_index) { return g->LayerName(lay
 
 s32 GetGMatLayerSurface(GMat* g, int layer, int offroad) {
     if (layer >= 0 && layer < g->layers.count) {
-        return g->layers.data[layer].surface[offroad];
+        return g->layers[layer].surface[offroad];
     }
     return 0;
 }

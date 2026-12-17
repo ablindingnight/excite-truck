@@ -891,7 +891,7 @@ inline void CrushMaster::DrawEffects(void) {
 
 inline int CrushMaster::GetStartPosition(Respawn* out, int idx, int c) {
     if (idx < spawns.count) {
-        V2* p = &spawns.data[idx];
+        V2* p = &spawns[idx];
         V2 d;
         f32 k = -1.0f;
         d.x = p->x * k;

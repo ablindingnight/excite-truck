@@ -156,9 +156,9 @@ void BuildAIMap(DAVMap* map, int n, DAVMap* players) {
         }
 #endif
         for (int i = 0; i < n; i++) {
-            s32 driver = drivers.data[i % drivers.count];
-            s32 vehicle = vehicles.data[i % vehicles.count];
-            u32 color = colors.data[i % colors.count];
+            s32 driver = drivers[i % drivers.count];
+            s32 vehicle = vehicles[i % vehicles.count];
+            u32 color = colors[i % colors.count];
 
             map->Add(driver, vehicle);
             if (UseVehicleColors()) {

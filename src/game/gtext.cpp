@@ -251,13 +251,13 @@ extern "C" {
 
 /* Helper name unproven */
 static inline ArtItem* ItemAt(int i) {
-    return &gUiArtItems.data[i];
+    return &gUiArtItems[i];
 }
 
 void DrawUiArtItems(const ValMatrix* xform) {
     for (int i = 0; i < gUiArtItems.count; i++) {
         ArtItem* art_item = ItemAt(i);
-        EscSeq* escape = &gTextEscapeSequences.data[art_item->esc];
+        EscSeq* escape = &gTextEscapeSequences[art_item->esc];
         u32 color = escape->takeColor ? art_item->color : ApplyTopUIAlpha((art_item->color & 0xFF000000) | 0xFFFFFF);
         if (escape->art) {
             ValVec3 p;
@@ -276,7 +276,7 @@ void DrawUiArtItems(const ValMatrix* xform) {
                                inv_scale * art_item->h, escape->artIdx, color);
         } else {
             if (xform) {
-                BeginTexturedDrawWithMatrix(gTextEscapeSequences.data[art_item->esc].tex, xform);
+                BeginTexturedDrawWithMatrix(gTextEscapeSequences[art_item->esc].tex, xform);
             } else {
                 BeginTexturedDrawWithMatrix(gTextEscapeSequences.data[art_item->esc].tex, &GetTopUIContext()->xf);
             }
@@ -500,11 +500,11 @@ void LoadEscapeSequenceData(void) {
 
 void FreeEscSequences(void) {
     for (int i = 0; i < gTextEscapeSequences.count; i++) {
-        if (gTextEscapeSequences.data[i].art) {
-            gArtForget(gTextEscapeSequences.data[i].art);
+        if (gTextEscapeSequences[i].art) {
+            gArtForget(gTextEscapeSequences[i].art);
         }
-        if (gTextEscapeSequences.data[i].tex != -1) {
-            gxForgetTexture(gTextEscapeSequences.data[i].tex);
+        if (gTextEscapeSequences[i].tex != -1) {
+            gxForgetTexture(gTextEscapeSequences[i].tex);
         }
     }
     gTextEscapeSequences.count = 0;

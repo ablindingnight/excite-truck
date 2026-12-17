@@ -188,7 +188,7 @@ int ValidateAndInitializeBracket(Bracket* b, ValueNode* n) {
                 b->open = IsBracketUnlocked(b->name);
                 b->allDone = 1;
                 for (int j = 0; j < b->contests.count; j++) {
-                    b->allDone &= b->contests.data[j].Done();
+                    b->allDone &= b->contests[j].Done();
                 }
                 GetBracketPathText(b->name, b->text, 100);
                 b->gated = diff > 0;
@@ -206,7 +206,7 @@ int Contest::Done(void) { return done; }
 
 void ClearBracket(Bracket* b) {
     for (int i = 0; i < b->contests.count; i++) {
-        InvalidateContest(&b->contests.data[i]);
+        InvalidateContest(&b->contests[i]);
     }
     b->contests.count = 0;
     b->name = 0;
@@ -234,7 +234,7 @@ void LoadPathBrackets(Path* p, const char* file, u8 career) {
 void UnloadPath(Path* p) {
     if (p->table) {
         for (int i = 0; i < p->brackets.count; i++) {
-            ClearBracket(&p->brackets.data[i]);
+            ClearBracket(&p->brackets[i]);
         }
         p->brackets.count = 0;
         FreeValueTable(p->table);
@@ -424,21 +424,21 @@ ContestRef* GetContestByString(Oracle* o, const char* name) {
     if (idx < 0) {
         return 0;
     }
-    return &o->contests.data[idx];
+    return &o->contests[idx];
 }
 
 int FindEventPathBracketIndex(Oracle* o, const char* name) {
     return FindByName(o->brackets, name);
 }
 
-BracketRef* GetBracketRefByIndex(Oracle* o, int i) { return &o->brackets.data[i]; }
+BracketRef* GetBracketRefByIndex(Oracle* o, int i) { return &o->brackets[i]; }
 
 BracketRef* FindBracketRefByName(Oracle* o, const char* name) {
     int i = FindEventPathBracketIndex(o, name);
     if (i < 0) {
         return 0;
     }
-    return &o->brackets.data[i];
+    return &o->brackets[i];
 }
 
 void LoadBracketEventGoals(Oracle* o, s32 type, const char* file) {
@@ -475,7 +475,7 @@ Oracle::~Oracle(void) {
     contests.count = 0;
     brackets.count = 0;
     for (int i = 0; i < tables.count; i++) {
-        FreeValueTable(tables.data[i]);
+        FreeValueTable(tables[i]);
     }
     tables.count = 0;
 }
