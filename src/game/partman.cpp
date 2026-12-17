@@ -307,7 +307,9 @@ void EmitParticles(PartSys* sys, const ValVec3* pos, const ValVec3* dir) { EmitP
 
 void EmitDustTrail(PartSys* sys, const V3* pos, const V3* dir, f32 size) { EmitSizedParticle(sys, pos, dir, size); }
 
-void EmitParticleTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 angVel) { EmitSpinningParticle(sys, pos, dir, angVel); }
+void EmitParticleTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 angVel) {
+    EmitSpinningParticle(sys, pos, dir, angVel);
+}
 
 int FindParticleTypeIndex(const char* name) {
     for (int i = 0; i < 3; i++) {

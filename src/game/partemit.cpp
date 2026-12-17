@@ -107,7 +107,8 @@ struct SpawnParams {
 
 extern "C" {
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
-void* search_sorted_array(const void* key, const void* base, u32 count, u32 size, int (*compare)(const void*, const void*));  // bsearch
+void* search_sorted_array(const void* key, const void* base, u32 count, u32 size,
+                          int (*compare)(const void*, const void*));  // bsearch
 void DrawVisibleTerChunks(void);
 }
 
@@ -416,7 +417,8 @@ void CalculateSpawnParameters(SpawnParams* params, const EmitterDef* emitter, co
     params->pos.x = spawn->pos.x + emitter->offset.x;
     params->pos.y = spawn->pos.y + emitter->offset.y;
     params->pos.z = spawn->pos.z + emitter->offset.z;
-    params->vel.Set(spawn->vel.x * emitter->vScale.x, spawn->vel.y * emitter->vScale.y, spawn->vel.z * emitter->vScale.x);
+    params->vel.Set(spawn->vel.x * emitter->vScale.x, spawn->vel.y * emitter->vScale.y,
+                    spawn->vel.z * emitter->vScale.x);
     params->pt.x = emitter->ptK.x + emitter->ptM.x * k;
     params->pt.y = emitter->ptK.y + emitter->ptM.y * k;
     params->v.x = emitter->vK.x + emitter->vM.x * k;

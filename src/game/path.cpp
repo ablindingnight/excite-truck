@@ -110,7 +110,8 @@ int PathFileHasPath(PathFollower* follower, const char* name) {
     PathFile* path_file = follower->file;
     n = path_file->count;
     for (int i = 0; i < n; i++) {
-        if (strcmp((char*)path_file + i * (int)sizeof(RecPath) + 4, name) == 0) {  // signed stride from the file, then the header
+        if (strcmp((char*)path_file + i * (int)sizeof(RecPath) + 4, name) ==
+            0) {  // signed stride from the file, then the header
             return 1;
         }
     }
@@ -130,7 +131,8 @@ int SelectPathByName(PathFollower* follower, const char* name) {
     int n = path_file->count;
     RecPath* paths = path_file->paths;
     for (int i = 0; i < n; i++) {
-        if (strcmp((char*)paths + i * (int)sizeof(RecPath), name) == 0) {  // signed stride: a plain paths[i] walks a pointer instead of an offset
+        if (strcmp((char*)paths + i * (int)sizeof(RecPath), name) ==
+            0) {  // signed stride: a plain paths[i] walks a pointer instead of an offset
             follower->path = &paths[i];
             return 1;
         }
@@ -142,7 +144,8 @@ void StepPathFollower(PathFollower* follower, f32 dt) {
     if (follower->path) {
         follower->t += dt;
         if (dt >= 0.0f) {
-            while (follower->idx + 1 < follower->path->count && follower->t > follower->path->keys[follower->idx + 1].t) {
+            while (follower->idx + 1 < follower->path->count &&
+                   follower->t > follower->path->keys[follower->idx + 1].t) {
                 follower->idx++;
             }
         } else {

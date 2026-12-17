@@ -355,9 +355,10 @@ BoundSet* gOrbitBoostBounds;  // boost bounds
 void InitializeOrbitParameters(int n, const CarDef* cars, const RaceOpts* race) {
     gOrbitRaceLength = GetOrbitRaceLength(race);
     LoadOrbitTable();
-    gOrbitConfigParams.maxSf = GetEvent(GetPhysicsRaceOpts()->event)->node->GetFloat("orbit_max_sf", gOrbitConfigParams.maxSf);
-    DebugPrint("orbit: %.2f->%.2f on %.2f->%.2f", gOrbitConfigParams.minSf, gOrbitConfigParams.maxSf, gOrbitConfigParams.maxLon,
-                gOrbitConfigParams.minLon);
+    gOrbitConfigParams.maxSf =
+        GetEvent(GetPhysicsRaceOpts()->event)->node->GetFloat("orbit_max_sf", gOrbitConfigParams.maxSf);
+    DebugPrint("orbit: %.2f->%.2f on %.2f->%.2f", gOrbitConfigParams.minSf, gOrbitConfigParams.maxSf,
+               gOrbitConfigParams.maxLon, gOrbitConfigParams.minLon);
     gOrbitCarStates = new ("orbit-ci") DynamicSimpleArray<OrbitCarState>(n);
     gOrbitCarStates->count = 0;
     for (int i = 0; i < n; i++) {
@@ -461,8 +462,8 @@ static inline void UpdateCar(OrbitCarState* car_state, DeityCar* car) {
             f32 f;
             SetOrbitTimer(&car_state->setTime, MaxF(0.0f, gOrbitConfigParams.setFreq - 0.5f),
                         gOrbitConfigParams.setFreq + 0.5f);
-            f = LerpRange(gOrbitConfigParams.minLon, gOrbitConfigParams.maxLon, gOrbitConfigParams.maxSf, gOrbitConfigParams.minSf,
-                            diff);
+            f = LerpRange(gOrbitConfigParams.minLon, gOrbitConfigParams.maxLon, gOrbitConfigParams.maxSf,
+                          gOrbitConfigParams.minSf, diff);
             if (car_state->close = d > gOrbitConfigParams.minCloseLon && d < gOrbitConfigParams.maxCloseLon) {
                 f = Clamp(f, gOrbitConfigParams.minCloseSf, gOrbitConfigParams.maxCloseSf);
             }

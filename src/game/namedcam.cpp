@@ -86,7 +86,8 @@ int IsCameraModeAllowed(int mode) {
 extern "C" f32 GetCamTransitionProgress(int i);
 
 // Starts transition `slot` from pose a to pose b over `dur` (nothing to do when they already match).
-void StartNamedCamTransition(const ValMatrix* from, const ValMatrix* to, int slot, int kind, f32 fovA, f32 fovB, f32 dur) {
+void StartNamedCamTransition(const ValMatrix* from, const ValMatrix* to, int slot, int kind, f32 fovA, f32 fovB,
+                             f32 dur) {
     if (FAbs(fovA - fovB) <= __float_epsilon[0]) {
         int same = NearZero(PSVECSquareDistance(&from->pos, &to->pos));
         if (same) {
@@ -401,8 +402,9 @@ static inline void DropBehind(CamRec* camera, int slot, ValMatrix* frame) {
     CamVec3* vel = &camera->car->vel;
     f32 pitch = vel->y / MaxF(1.0f, PSVECMag(vel));
     if (camera->car->airborne == 0 && vel->y < 0.0f) {
-        pitch = LerpRange(pitch, 0.0f, 1.25f, 0.25f,
-                          -(camera->carFrame.pos.y - GetGroundHeightNoHint(camera->carFrame.pos.x, camera->carFrame.pos.z)) / vel->y);
+        pitch = LerpRange(
+            pitch, 0.0f, 1.25f, 0.25f,
+            -(camera->carFrame.pos.y - GetGroundHeightNoHint(camera->carFrame.pos.x, camera->carFrame.pos.z)) / vel->y);
     }
     f32 s = gNamedCamPitch[slot];
     s = Lerp(s, pitch, 0.1f);

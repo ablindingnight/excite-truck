@@ -168,8 +168,8 @@ void ShowSoundMenu(const char* layout) {
         const char* musicChoices = raceMusic;
         s32 mixer = GetCurrentMixerIndex();
         char mixerName[0x100];
-        SoundOptions opts(&gOptionsEffectsVolume, &gOptionsMusicVolume, &gOptionsSoundQuality, &mixer, mixerName, &gOptionsSpotterVolume,
-                          &gOptionsTireVolume, &gOptionsVideoVolume);
+        SoundOptions opts(&gOptionsEffectsVolume, &gOptionsMusicVolume, &gOptionsSoundQuality, &mixer, mixerName,
+                          &gOptionsSpotterVolume, &gOptionsTireVolume, &gOptionsVideoVolume);
         if (opts.sound) {
             opts.ResetPreview(music);
         }

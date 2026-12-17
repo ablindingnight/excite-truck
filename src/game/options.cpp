@@ -229,7 +229,9 @@ int CompareOptionItems(const void* a, const void* b) {
     return d;
 }
 
-void SortOptionItems(void) { qsort(gOptionsFilePtr->items, gOptionsFilePtr->count, sizeof(OptItem), CompareOptionItems); }
+void SortOptionItems(void) {
+    qsort(gOptionsFilePtr->items, gOptionsFilePtr->count, sizeof(OptItem), CompareOptionItems);
+}
 
 const char* SkipWhitespace(const char* text) {
     while (*text && isspace(*text)) {
