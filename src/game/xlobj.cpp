@@ -28,6 +28,7 @@
 #include "game/mathutil.h"
 #include "game/faninfo.h"
 #include "game/idealline.h"
+#include "game/resext.h"
 
 #include "game/v2ops.h"
 #include "game/rvec.h"
@@ -41,25 +42,11 @@
 
 extern "C" {
 void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));  // qsort
-struct XSeg* FindNextIdealLineExtType2(void* line, struct XSeg* prev);
+ResExt* FindNextIdealLineExtType2(IdealLineRes* line, ResExt* prev);
 s32 GetRoadOpacityTexture(void);
 void DrawXLObjectFans(void* verts, int nverts, const u16* idx, int n);
 void DrawVertexStrip(void* verts, int nverts, const u16* idx, int n);
 }
-
-struct XPoint {
-    s16 x;    // offset 0x0
-    s16 y;    // offset 0x2
-    s32 idx;  // offset 0x4
-};
-
-struct XSeg {
-    u8 pad0[8];
-    s32 count;       // offset 0x8
-    u8 padC[4];
-    f32 width;       // offset 0x10
-    XPoint pts[1];   // offset 0x14
-};
 
 #include "game/scopetimer.h"
 
@@ -492,7 +479,7 @@ void ShutdownXLObjects(void) {
 
 void ClearXLObjects(void) { gXLObjectCount = 0; }
 
-void AddRacingLine(void* line, int idx) {
+void AddRacingLine(IdealLineRes* line, int idx) {
     Obj* o;
     XPoint* pt;
     ScopeTimer timer("XLAddRacingLine");
@@ -502,7 +489,7 @@ void AddRacingLine(void* line, int idx) {
     LineFollower it;
     it.SetLine((CenterLine*)line);
     XScale* sc = AddRoadScale(idx);
-    XSeg* s = FindNextIdealLineExtType2(line, 0);
+    ResExt* s = FindNextIdealLineExtType2(line, 0);
     if (s) {
         f32 w = s->width;
         sc->u = 1.0f / w;
@@ -533,13 +520,13 @@ void AddRacingLine(void* line, int idx) {
 
 void XLAddRacingLines(void) {
     ScopeTimer timer("XLAddRacingLines");
-    FixedSimpleArray<void*, 4> lines;
-    void* first = GetRacingLines()->GetRacingLine(0);
-    void* l = first;
+    FixedSimpleArray<IdealLineRes*, 4> lines;
+    IdealLineRes* first = GetRacingLines()->GetRacingLine(0);
+    IdealLineRes* l = first;
     int i = 0;
     while (lines.count + 1 <= lines.cap && i < 3) {
         if (l) {
-            void*& slot = lines.data[lines.count++];
+            IdealLineRes*& slot = lines.data[lines.count++];
             slot = l;
         }
         i++;
@@ -550,8 +537,8 @@ void XLAddRacingLines(void) {
     }
     int total = 0;
     for (int j = 0; j < lines.count; j++) {
-        void* ln = lines.data[j];
-        XSeg* s = FindNextIdealLineExtType2(ln, 0);
+        IdealLineRes* ln = lines.data[j];
+        ResExt* s = FindNextIdealLineExtType2(ln, 0);
         if (s) {
             do {
                 total += s->count;

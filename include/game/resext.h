@@ -4,13 +4,26 @@
 #include "game/common.h"
 
 // An extension block chained off an ideal-line resource (idealres.cpp byte-swaps them by type; aiskill reads a
-// float out of one, FindIdealLineExtType0 finds it). The payload is words or floats by type. Names are guesses.
+// float out of one, FindIdealLineExtType0 finds it; xlobj draws the road lines of type 2). The payload is by type.
+// Names are guesses.
+struct XPoint {
+    s16 x;    // offset 0x0
+    s16 y;    // offset 0x2
+    s32 idx;  // offset 0x4
+};
+
 struct ResExt {
     u32 type;      // offset 0x0
     ResExt* next;  // offset 0x4
     union {
         u32 data[1];   // offset 0x8
         f32 fdata[1];
+        struct {           // type 2: a line on the road
+            s32 count;     // offset 0x8
+            u32 unkC;      // offset 0xC
+            f32 width;     // offset 0x10
+            XPoint pts[1]; // offset 0x14
+        };
     };
 };
 

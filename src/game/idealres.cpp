@@ -62,17 +62,15 @@ void SwapThreeWords(u32* v) {
     SwapWord(&v[2]);
 }
 
-/* Record name unproven */
-struct IrRec { u16 a; u16 b; u32 c; };
 void SwapExtType2Data(ResExt* extension) {
-    SwapWord(&extension->data[0]);
-    SwapWord(&extension->data[1]);
-    SwapWord(&extension->data[2]);
-    for (int i = 0; i < (s32)extension->data[0]; i++) {
-        IrRec* r = &((IrRec*)&extension->data[3])[i];
-        SwapHalf(&r->a);
-        SwapHalf(&r->b);
-        SwapWord(&r->c);
+    SwapWord(&extension->count);
+    SwapWord(&extension->unkC);
+    SwapWord(&extension->width);
+    for (int i = 0; i < extension->count; i++) {
+        XPoint* point = &extension->pts[i];
+        SwapHalf(&point->x);
+        SwapHalf(&point->y);
+        SwapWord(&point->idx);
     }
 }
 
