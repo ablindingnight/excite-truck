@@ -52,7 +52,7 @@ int CanSelectSdMusicVolume(void) {
     return HasMp3Tracks();
 }
 
-extern void SetMenuMusicVolume(float);
+extern void SetMenuMusicVolume(float volume);
 extern void MoveVolumeDashSelection(int step);
 extern int gVolumeDashSelection;
 extern float gVolumeDashMusicVolume, gVolumeDashEffectsVolume,

@@ -202,7 +202,7 @@ typedef ValVec3 HudVec;
 
 
 
-extern "C" void SetRaceMusicFadeTarget(float);
+extern "C" void SetRaceMusicFadeTarget(float target);
 
 // Per-frame sound update.
 

@@ -31,7 +31,7 @@ extern "C" {
 void fn_801DCDA0(void);
 void LoadSoundSamples(const char* name);
 s32 SpuQueueLoadBank(const char* name);
-void UnloadAudioBankQueue(s32 p);
+void UnloadAudioBankQueue(s32 );
 void LoadTrackMusic(RaceSetup* rs);
 }
 

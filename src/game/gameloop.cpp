@@ -89,7 +89,7 @@ struct ViewCam {
 
 extern "C" {
 extern f32 gDMADrawTime;  // last DMA draw time
-void SpuSetBankPauseVolume(int i, int x);
+void SpuSetBankPauseVolume(int mode, int on);
 
 void LoadCarTexture(void);
 void InitVolumeDash(void);

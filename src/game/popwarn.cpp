@@ -70,7 +70,7 @@ extern "C" {
 void ShowBootLogoLayout(const char* lyt);
 int IsCareerPathFullyUnlocked(int a);
 int AreFirstTwoControllersConnected(void);
-void fn_8020C918(int a);
+void fn_8020C918(int );
 s32 GetControlGroup(u8* p);
 void DisplayThankYouScreen(void);
 }
@@ -379,7 +379,7 @@ void FadeOutMenuMusic(void) {
 
 extern "C" {
 int ShowKioskMenuScreen(void);
-void PlayMenuSong(int song);
+void PlayMenuSong(int );
 void GameDoEve(int track, int eve);
 
 }  // extern "C"

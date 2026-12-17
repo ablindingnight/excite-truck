@@ -79,7 +79,7 @@ public:
     virtual void SetListeners(void* listeners);
     virtual void End(void);
     virtual void StopAll(void);
-    virtual void LoadSamples(int a);
+    virtual void LoadSamples(int arg1);
     virtual void CacheSample(int package, int sample);
     virtual void LoadPackage(void* package);
     virtual void ReleaseSamples(void);

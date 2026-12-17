@@ -10,7 +10,7 @@
 extern "C" {
 s32 LoadStreamBank(const char* bank);
 void UnloadAudioBank(s32 bank);
-void StrmPlayBankSample(s32 bank, s32 a, s32 b);
+void StrmPlayBankSample(s32 a, s32 b, s32 c);
 #ifdef __MWERKS__
 void fn_802E7684(f32 volume);
 #else

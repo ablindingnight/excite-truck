@@ -850,7 +850,7 @@ f32 CalculateCatchupAcceleration(IMotion* m);
 extern "C" {
 int CountLoadingTerChunks(void);
 void SpuPlayBankSpeech(u32 sample, int a);
-void PlayInterludeSong(u32 sample);
+void PlayInterludeSong(u32 );
 void InitCarStart(Respawn* respawn, int car, s32 mode);
 void PlaceCarAtLineOffset(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);
 void ResetTrailer(int slot);

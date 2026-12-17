@@ -56,12 +56,12 @@ void SetEventHandler(int,void*);
 void PhysReplayUninstallEventHandler(void*);
 void __construct_array(void*,void*,void*,int,int);
 
-void ResetCollisionSoundHistory(CollisionSoundManager*);
-void InitializeSoundPools(CollisionSoundManager*);
-void BuildCollisionSoundTree(CollisionSoundManager*);
-void InitializeCollisionSounds(CollisionSoundManager*);
-void ClearCollisionEntries(CollisionSoundManager*);
-Node* FindNodeByKey(CollisionSoundManager*,Node*,u32);
+void ResetCollisionSoundHistory(CollisionSoundManager* self);
+void InitializeSoundPools(CollisionSoundManager* self);
+void BuildCollisionSoundTree(CollisionSoundManager* self);
+void InitializeCollisionSounds(CollisionSoundManager* self);
+void ClearCollisionEntries(CollisionSoundManager* self);
+Node* FindNodeByKey(CollisionSoundManager* self,Node* node,u32 key);
 
 
 struct CollisionMessage {RVec3 velocity,position,vectorA,vectorB;int car,kind;CollisionMessage(){}CollisionMessage(const CollisionMessage& other):velocity(other.velocity),position(other.position),vectorA(other.vectorA),vectorB(other.vectorB),car(other.car),kind(other.kind){}};
@@ -81,11 +81,11 @@ typedef char TrailEventSize[(sizeof(TrailEvent)==0x30)?1:-1];
 typedef char SoundMessageSize[(sizeof(SoundMessage)==0x14)?1:-1];
 void PhysReplayRecordMessage(int,const void*,int);
 void NotifyDeityCarContact(CarBody*,CarBody*,const RVec3*,const RVec3*);
-int IsCollisionSoundRecent(CollisionSoundManager*,const CollShape*,const CollShape*);
-void PlayCollisionSound(CollisionSoundManager*,const RVec3*,CollShape*,CollShape*,int,float);
-int CompareNodeKeys(const Node*,const Node*);
-Node* BuildCollisionSoundSubtree(CollisionSoundManager*,Node*,int);
-SoundTuple* NextCollisionSound(CollisionSoundManager*,u32);
+int IsCollisionSoundRecent(CollisionSoundManager* self,const CollShape* first,const CollShape* second);
+void PlayCollisionSound(CollisionSoundManager* self,const RVec3* position,CollShape* first,CollShape* second,int secondKind,float amplitude);
+int CompareNodeKeys(const Node* a,const Node* b);
+Node* BuildCollisionSoundSubtree(CollisionSoundManager* self,Node* nodes,int count);
+SoundTuple* NextCollisionSound(CollisionSoundManager* self,u32 key);
 inline void ScaleVInto(const RVec3& p,float f,RVec3& result){result.x=p.x*f;result.y=p.y*f;result.z=p.z*f;}
 
 int IsCarAgainstWorld(const CollShape* self,int kind){int result=0;int kinds[2];kinds[0]=self->surface;int selected=-1;kinds[1]=kind;if(kinds[0]==109)selected=0;else if(kinds[1]==109)selected=1; if(selected!=-1)switch(kinds[!selected]){case 1:case 110:result=1;break;}return result;}
