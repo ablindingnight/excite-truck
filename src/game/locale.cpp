@@ -45,7 +45,10 @@ struct LangFile {
 struct LangState {
     s32 cur;          // offset 0x0
     LangFile* file;   // offset 0x4
-    u8 buf[50000];    // offset 0x8
+    union {           // offset 0x8
+        u8 buf[50000];
+        LangFile language;
+    };
 };
 
 struct DigitGlyph {
@@ -429,11 +432,11 @@ void LoadLanguageFile(int lang) {
                 memcpy(s_lang.buf, data, size);
                 ReleaseResource(data);
                 if (version == 1) {
-                    FixLanguageFileEntries((LangFile*)s_lang.buf);
+                    FixLanguageFileEntries(&s_lang.language);
                 } else {
                     DebugPrint("Bad version on %s", name);
                 }
-                s_lang.file = (LangFile*)s_lang.buf;
+                s_lang.file = &s_lang.language;
             } else {
                 DebugPrint("Can't load %s", name);
             }
