@@ -506,9 +506,8 @@ ValMatrix* GetCameraPose(int i) { return &GetCameraRecord(i)->pose; }
 
 CamRec* GetCameraRec(int i) { return GetCameraRecord(i); }
 
-void SetSoundListener(const Listener& l, int i);
-int SelectJumpCam(int player, int cam);
-int GetJumpCamBlend(int player, f32* out);
+int SelectJumpCam(int target, int idx);
+int GetJumpCamBlend(int target, f32* out);
 void UpdateCameraMode(CamRec* c, u8* own, int idx);
 void UpdateChaseCameraShake(CamRec* c, int idx);
 

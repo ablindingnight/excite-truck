@@ -132,8 +132,8 @@ public:
     ~BigRingMan(void);
     void Reset(void);
     void Update(void);
-    void Spawn(const EfxCar* car, f32 radius);
-    void Make(BigRing* ring, const EfxCar* car, f32 radius);
+    void Spawn(const ValMatrix* frame, f32 radius);
+    void Make(BigRing* ring, const ValMatrix* frame, f32 radius);
     void Free(BigRing* ring);
     void Tick(BigRing* ring, f32 now);
 
@@ -431,7 +431,7 @@ void UpdateFireEffects(void) {
     }
 }
 
-void SpawnBigRing(const EfxCar* m, f32 radius) { gBigRingMan->Spawn(m, radius); }
+void SpawnBigRing(const ValMatrix* frame, f32 radius) { gBigRingMan->Spawn(frame, radius); }
 
 void SpawnFireAt(const ValVec3* pos) {
     RVec3 velocity(0.0f, 1.0f, 0.0f);
@@ -824,15 +824,15 @@ void BigRingMan::Update(void) {
     }
 }
 
-void BigRingMan::Spawn(const EfxCar* car, f32 radius) {
+void BigRingMan::Spawn(const ValMatrix* frame, f32 radius) {
     if (count >= 2) {
         GamePanic("fire: exceeded ring fire limit");
     }
-    Make(&rings[count], car, radius);
+    Make(&rings[count], frame, radius);
     count++;
 }
 
-void BigRingMan::Make(BigRing* ring, const EfxCar* car, f32 radius) {
+void BigRingMan::Make(BigRing* ring, const ValMatrix* frame, f32 radius) {
     PartParams particles;
     Mat3 rot;
     particles.maxParticles = 0xA0;
@@ -862,11 +862,11 @@ void BigRingMan::Make(BigRing* ring, const EfxCar* car, f32 radius) {
     int n = MIN((int)(4.0f * radius), 12);
     n = MAX(n, 1);
     rot.SetRotZ(6.2831855f / n);
-    Mat3 basis = car->m.rot;
+    Mat3 basis = frame->rot;
     for (int i = 0; i < n; i++) {
-        ring->pts[i].x = car->m.pos.x + basis.y.x * radius;
-        ring->pts[i].y = car->m.pos.y + basis.y.y * radius;
-        ring->pts[i].z = car->m.pos.z + basis.y.z * radius;
+        ring->pts[i].x = frame->pos.x + basis.y.x * radius;
+        ring->pts[i].y = frame->pos.y + basis.y.y * radius;
+        ring->pts[i].z = frame->pos.z + basis.y.z * radius;
         Mat3Mul(&basis, &rot, &basis);
     }
     ring->count = n;

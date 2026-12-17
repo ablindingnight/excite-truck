@@ -130,7 +130,7 @@ public:
     ~ManualFabricMan(void);
     void Update(void);
     void Draw(void);
-    void Add(ValueNode* node, ValMatrix* frame);
+    void Add(ValueNode* node, const ValMatrix* frame);
 
     Fabric fabrics[4];  // offset 0x0
     s32 count;          // offset 0x120
@@ -214,7 +214,7 @@ void UpdateManualFabric(void) { gManualFabricManager->Update(); }
 
 void DrawManualFabric(void) { gManualFabricManager->Draw(); }
 
-void AddManualFabric(const char* table, ValMatrix* frame) {
+void AddManualFabric(const char* table, const ValMatrix* frame) {
     ValueNode* node = FindTrackEffectNode(table);
     if (!node) {
         GamePanic("mesh: could not find table %s", table);
@@ -817,7 +817,7 @@ void ManualFabricMan::Draw(void) {
     }
 }
 
-void ManualFabricMan::Add(ValueNode* node, ValMatrix* frame) {
+void ManualFabricMan::Add(ValueNode* node, const ValMatrix* frame) {
     u32 flags;
     Fabric* f;
     const char* tex;

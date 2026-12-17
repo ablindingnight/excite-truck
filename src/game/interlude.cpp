@@ -44,6 +44,7 @@ class LineFollower;
 #include "game/halfblack.h"
 #include "game/carbody.h"
 #include "game/camview.h"
+#include "game/listener.h"
 #include "game/gamedb.h"
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
@@ -1199,22 +1200,6 @@ void UpdateInterludeAiOrders(void) {
 int IsInterludePlaying(void) { return gInterludeActive; }
 
 
-// What the listener hears from: the car and its saved view and heading.
-/* The listener only reads the pose and heading, so its pointers are const. That matters for the code: taking
-   `&table[idx]` as a const pointer is a different expression from the plain store address, so the optimizer does not
-   share one address temporary with the copies, and the first store of each copy stays indexed (retail's
-   `stwx` / `stfsx base,idx` followed by `add` for the remaining members). */
-struct CamListen {
-    s32 car;
-    const ValMatrix* pose;
-    const ValVec3* heading;
-};
-
-extern "C" {
-void SetSoundListener(CamListen* listener, int i);
-}
-
-
 static inline void MulVec(ValVec3* out, const ValVec3* in, Mat3* m) {
     if (out == in) {
         f32 x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
@@ -1342,11 +1327,11 @@ int ApplyInterludeCamera(CamView* view, int idx) {
     view->modeA = 0xB;
     view->modeB = 0xB;
     view->carId = camera_car->hint[0];
-    CamListen listener;
-    listener.car = car;
-    listener.pose = &lastPoses[idx];
-    listener.heading = &cars.heading[idx];
-    SetSoundListener(&listener, 0);
+    Listener listener;
+    listener.id = car;
+    listener.mtx = &lastPoses[idx];
+    listener.vel = &cars.heading[idx];
+    SetSoundListener(listener, 0);
     return 1;
 }
 

@@ -294,7 +294,7 @@ void Sound3D::PreUpdate(const Listener* listeners, int n) {
     if (active) {
         const Listener* listener = listeners;
         for (int i = 0; i < n; listener++, i++) {
-            ValMatrix* m = listener->mtx;
+            const ValMatrix* m = listener->mtx;
             ValVec3 d;
             InverseTransformPoint(&d, *pos, m);
             if (PSVECDotProduct(&d, &d) < (200.0f + radius) * (200.0f + radius)) {

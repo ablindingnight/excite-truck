@@ -319,8 +319,8 @@ void fn_80203FF8(void);
 int GetMaxStreamedAnims(void);
 void* BuildStaticCollisionTable(SolBuilder* b);
 void PhysTaskSetSolGroup(void* group);
-void SpawnBigRing(const PlacedObj* o, f32 a);
-void AddManualFabric(const char* table, const PlacedObj* frame);
+void SpawnBigRing(const ValMatrix* frame, f32 radius);
+void AddManualFabric(const char* table, const ValMatrix* frame);
 }
 
 // A new solid object, tagged for the allocator.
@@ -1555,10 +1555,10 @@ inline void ObstacleObjDesc::Create(const PlacedObj* placed_obj) {
                 PushObject(&gStaticObList, so);
             }
             if (flags & 2) {
-                SpawnBigRing(placed_obj, phys.shape.f[0]);
+                SpawnBigRing(&placed_obj->frame, phys.shape.f[0]);
             }
             if (flags & 0x40) {
-                AddManualFabric(effect, placed_obj);
+                AddManualFabric(effect, &placed_obj->frame);
             }
         } else {
             u32 placement_flags = placed_obj->flags;
@@ -1581,10 +1581,10 @@ inline void ObstacleObjDesc::Create(const PlacedObj* placed_obj) {
             PushObject(&gStaticObList, so);
         }
         if (flags & 2) {
-            SpawnBigRing(placed_obj, phys.shape.f[0]);
+            SpawnBigRing(&placed_obj->frame, phys.shape.f[0]);
         }
         if (flags & 0x40) {
-            AddManualFabric(effect, placed_obj);
+            AddManualFabric(effect, &placed_obj->frame);
         }
     }
 }
