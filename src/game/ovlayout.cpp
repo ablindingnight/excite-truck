@@ -68,12 +68,6 @@ struct GartSet {
     gArtSet* handle;            // offset 0x8
 };
 
-template <typename T>
-struct ElemList {
-    T* data;    // offset 0x0
-    s32 count;  // offset 0x4
-};
-
 struct Rect {
     f32 x;  // offset 0x0
     f32 y;  // offset 0x4
@@ -269,7 +263,7 @@ void ParseGartSet(GartSet* gart_set, ValueNode* node) {
 }
 
 // One row of the tabular text layout: element i of the list (name unproven).
-static inline void WriteElemLine(ElemList<TextElem>* elements, int i, char* text_buf, char* just, int file) {
+static inline void WriteElemLine(SimpleArray<TextElem>* elements, int i, char* text_buf, char* just, int file) {
     TextElem* elem = &elements->data[i];
     const char* default_text = LocaleUnXlator(text_buf, elem->defText);
     const char* just_names = FormatFlagNames(just, 0x40, elem->just, gJustNames);
@@ -277,7 +271,7 @@ static inline void WriteElemLine(ElemList<TextElem>* elements, int i, char* text
                elem->color, elem->scale, just_names, elem->name, default_text);
 }
 
-void WriteTabularTextLayout(ElemList<TextElem>* elements, int file) {
+void WriteTabularTextLayout(SimpleArray<TextElem>* elements, int file) {
     char text_buf[0x130];
     TextElem* e;
     char just[0x40];
@@ -290,7 +284,7 @@ void WriteTabularTextLayout(ElemList<TextElem>* elements, int file) {
     FilePrintf(file, "end\r\n");
 }
 
-void WriteArtElementTable(ElemList<ArtElem>* elements, int file) {
+void WriteArtElementTable(SimpleArray<ArtElem>* elements, int file) {
     int i;
     FilePrintf(file, "tabular art\r\n");
     FilePrintf(file, "\tx y wid hit u0 v0 u1 v1 elem_just name\r\n");
@@ -302,7 +296,7 @@ void WriteArtElementTable(ElemList<ArtElem>* elements, int file) {
     FilePrintf(file, "end\r\n");
 }
 
-void WriteGartTable(ElemList<GartElem>* elements, int file) {
+void WriteGartTable(SimpleArray<GartElem>* elements, int file) {
     int i;
     FilePrintf(file, "tabular gart\r\n");
     FilePrintf(file, "\tx y wid hit color elem_just name\r\n");
@@ -314,7 +308,7 @@ void WriteGartTable(ElemList<GartElem>* elements, int file) {
     FilePrintf(file, "end\r\n");
 }
 
-void WriteGartSetTable(ElemList<GartSet>* elements, int file) {
+void WriteGartSetTable(SimpleArray<GartSet>* elements, int file) {
     int i;
     FilePrintf(file, "tabular gart_set\r\n");
     FilePrintf(file, "\tresource_name name\r\n");
@@ -606,10 +600,10 @@ public:
         file = CreateFileFromName(base);
         if (file != -1) {
             FilePrintf(file, "table info\r\n\tversion\t%d\r\nend\r\n", 1);
-            WriteArtElementTable((ElemList<ArtElem>*)arts, file);
-            WriteTabularTextLayout((ElemList<TextElem>*)texts, file);
-            WriteGartTable((ElemList<GartElem>*)garts, file);
-            WriteGartSetTable((ElemList<GartSet>*)sets, file);
+            WriteArtElementTable(arts, file);
+            WriteTabularTextLayout(texts, file);
+            WriteGartTable(garts, file);
+            WriteGartSetTable(sets, file);
             FilePrintf(file, "end\r\n");
             FileClose(&file);
         }
