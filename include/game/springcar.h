@@ -3,22 +3,13 @@
 
 #include "game/common.h"
 #include "game/carbody.h"
+#include "game/collshape.h"
 
 // The player/AI-driven car body (springcar.cpp; vtable there): a CarBody steered by an IDriver, kept on the track
 // by spring walls and a lift. One declaration for every unit (port ODR work, 2026-11-16). Names unproven.
 
 class SpringCar;
 class IDriver;  // idriver.h
-
-struct WallPlane {
-    u8 pad0[0x24];
-    RVec3 origin;  // offset 0x24
-};
-
-struct WallObj {
-    u8 pad0[0xC];
-    WallPlane* plane;  // offset 0xC
-};
 
 struct Lift {
     void Reset(void) {
@@ -41,7 +32,7 @@ public:
     int Ramping(void);
     void Apply(SpringCar* car, RVec3* acc);
     bool Free(void) const { return owner == 0; }
-    void Set(WallObj* w, SpringCar* car, const RVec3* other);
+    void Set(CollShape* w, SpringCar* car, const RVec3* other);
 
     RVec3 n;           // offset 0x0
     f32 vel;          // offset 0xC
@@ -49,7 +40,7 @@ public:
     f32 dist;         // offset 0x14
     f32 time;         // offset 0x18
     f32 ramp;         // offset 0x1C
-    WallObj* owner;   // offset 0x20
+    CollShape* owner;   // offset 0x20
 };
 
 class SpringCar : public CarBody {
@@ -70,7 +61,7 @@ public:
     virtual void PostStep(void);  // 0x5C: one frame (the controller's update)
     void SetController(IDriver* controller);
     void CheckLost(void);
-    void HitWall(WallObj* w);
+    void HitWall(CollShape* w);
     void ClearWalls(void) {
         int i;
         for (i = 0; i < sizeof(walls) / sizeof(walls[0]); i++) {

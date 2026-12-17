@@ -41,7 +41,7 @@ extern "C" {
 extern u8 gSpringCarLiftEnabled;
 
 
-static f32 PlaneDist(const RVec3* n, const RVec3* p, const RVec3* o);
+static f32 PlaneDist(const RVec3* n, const RVec3* p, const ValVec3* o);
 
 SpringCar::SpringCar(IDriver* controller) { ctl = controller; }
 
@@ -145,7 +145,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
         t = Clamp(t, 0.0f, 1.0f);
         target = vel + t * (depth - vel);
         AddScaledVec3(&p, car->mtx.pos, v, 0.016683351f);
-        dist = PlaneDist(&n, &p, &owner->plane->origin);
+        dist = PlaneDist(&n, &p, &owner->frame->pos);
         // Unused, as in retail: only its compare of the stored distance survives (what it fed is unproven;
         // its arms create no new float literal - retail has no -1.0f in this function's pool).
         f32 x = this->dist;
@@ -213,7 +213,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
     }
 }
 
-static f32 PlaneDist(const RVec3* n, const RVec3* p, const RVec3* o) {
+static f32 PlaneDist(const RVec3* n, const RVec3* p, const ValVec3* o) {
     RVec3 d;
     d.x = p->x - o->x;
     d.y = p->y - o->y;
@@ -221,16 +221,16 @@ static f32 PlaneDist(const RVec3* n, const RVec3* p, const RVec3* o) {
     return PSVECDotProduct(n, &d);
 }
 
-void SpringWall::Set(WallObj* w, SpringCar* car, const RVec3* other) {
+void SpringWall::Set(CollShape* w, SpringCar* car, const RVec3* other) {
     if (Free()) {
         RVec3 p;
         f32 k;
-        n = *(RVec3*)w->plane;
+        n = w->frame->rot.x;
         AddScaledVec3(&p, car->mtx.pos, car->vel, -0.016683351f);
         if (other && PSVECDotProduct(other, &n) < 0.0f) {
             ScaleVector(&n, n, -1.0f);
         }
-        dist = PlaneDist(&n, &p, &w->plane->origin);
+        dist = PlaneDist(&n, &p, &w->frame->pos);
         vel = PSVECDotProduct(&car->vel, &n);
         k = -vel;
         k = Clamp(k, Mph(2.0f), Mph(40.0f));
@@ -243,7 +243,7 @@ void SpringWall::Set(WallObj* w, SpringCar* car, const RVec3* other) {
     }
 }
 
-void SpringCar::HitWall(WallObj* w) {
+void SpringCar::HitWall(CollShape* w) {
     SpringWall* found = 0;
     SpringWall* other = 0;
     int i;

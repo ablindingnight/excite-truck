@@ -273,10 +273,10 @@ void ComputeFrictionImpulse(RVec3* out, const RVec3* contact_point, const RVec3*
     *out = f;
 }
 
-void NotifyCarHitWall(u8* car_obj, void* wall) {
+void NotifyCarHitWall(u8* car_obj, CollShape* wall) {
     u32 t = ((CollVolume*)car_obj)->type;
     if (t == 'PCAR' || t == 'ACAR') {
-        ((SpringCar*)car_obj)->HitWall((WallObj*)wall);
+        ((SpringCar*)car_obj)->HitWall(wall);
     }
 }
 
