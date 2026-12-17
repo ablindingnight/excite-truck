@@ -2,6 +2,16 @@
 #define GAME_CARBODY_H
 
 #include "game/common.h"
+
+// Part damage states; these do not name damage flags.
+enum CbJointState {
+    kPartIntact = 0,
+    kPartStaysAttached = 1,
+    kPartHanging = 2,
+    kPartGone = 3,
+    kPartSwinging = 4,
+};
+
 #include "game/psys.h"
 #include "game/cardrawwheel.h"
 #include "game/respawn.h"
@@ -69,7 +79,7 @@ struct CbJoint {
     ValMatrix cur;       // offset 0x18
     ValMatrix prev;      // offset 0x48
     u8 valid;       // offset 0x78
-    s32 state;      // offset 0x7C: 0 attached, 1 hanging, 2/4 flying, 3 gone
+    s32 state;      // offset 0x7C: CbJointState, stored as s32
 };
 
 // CarDrawWheel: game/cardrawwheel.h.

@@ -217,7 +217,7 @@ void UpdateHingedParts(CarBody* car) {
     CbJoint* joint_state = car->joints;
     const DamagePart* part_desc = gDamageParts;
     for (int i = 0; i < 17; i++, joint_state++, part_desc++) {
-        if (joint_state->on && joint_state->state == 2) {
+        if (joint_state->on && joint_state->state == kPartHanging) {
             ValMatrix f = *joint_state->on;
             Vec3 ang;
             ScaleVec(&ang, &part_desc->axis, joint_state->angle);
@@ -257,7 +257,7 @@ void UpdateHingedParts(CarBody* car) {
                 if ((GetPhysicsRaceOpts()->type & 0x4000) && joint_state->spin < 0.0f && RandomInt(4, 10) < 1) {
                     joint_state->angle = 0.0f;
                     joint_state->spin = 0.0f;
-                    joint_state->state = 0;
+                    joint_state->state = kPartIntact;
                 } else {
                     joint_state->spin = joint_state->spin + 0.016683351f * (2000.0f * (0.044999998f - joint_state->angle));
                 }
@@ -282,7 +282,7 @@ void UpdateHingedParts(CarBody* car) {
                 joint_state->prev = joint_state->cur;
             }
             joint_state->spin = 0.0f;
-        } else if (joint_state->on && joint_state->state == 4) {
+        } else if (joint_state->on && joint_state->state == kPartSwinging) {
             joint_state->angle = joint_state->angle + 0.016683351f * joint_state->spin;
             if (joint_state->angle < 0.0f || joint_state->angle > joint_state->limit) {
                 joint_state->angle = 2.0f * Clamp(joint_state->angle, 0.0f, joint_state->limit) - joint_state->angle;
@@ -331,11 +331,11 @@ inline void CarBody::ListDamageParts(CarDrawState* draw_state) {
     f32 t = gPhysicsTickAlpha;
     draw_state->nParts = 0;
     for (i = 0; i < 17; i++) {
-        if (joint_state->on && joint_state->state != 0 && joint_state->state != 1) {
-            if (joint_state->state == 3) {
+        if (joint_state->on && joint_state->state != kPartIntact && joint_state->state != kPartStaysAttached) {
+            if (joint_state->state == kPartGone) {
                 draw_state->model_flags &= ~(1 << part_desc->bit);
             }
-            if (joint_state->state == 2 || joint_state->state == 4) {
+            if (joint_state->state == kPartHanging || joint_state->state == kPartSwinging) {
                 CarDrawPart* draw_part = draw_state->parts + draw_state->nParts++;
                 f32 step = AbsD(t - 1.0f);
                 if (step <= __float_epsilon[0]) {
@@ -733,42 +733,42 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         joint_state = car->joints;
         t = gDamageParts;
         for (int i = 0; i < 17; i++) {
-            if ((joint_state->on && joint_state->point > 0 && !joint_state->state) || joint_state->state == 2) {
+            if ((joint_state->on && joint_state->point > 0 && joint_state->state == kPartIntact) || joint_state->state == kPartHanging) {
                 ValVec3* g = car->goal + joint_state->point;
                 if (PSVECDotProduct(g, g) > t->size * t->size) {
                     if (!((f32)__fabs(PSVECDotProduct(&t->axis, &t->axis)) <= __float_epsilon[0])) {
                         if ((u32)t->kind <= 1) {
-                            if (joint_state->state != 2) {
-                                joint_state->state = 2;
+                            if (joint_state->state != kPartHanging) {
+                                joint_state->state = kPartHanging;
                                 joint_state->valid = 0;
                             }
                         } else {
                             int roll = RandomInt(4, 10);
-                            if (joint_state->state == 2) {
+                            if (joint_state->state == kPartHanging) {
                                 if (roll < 2) {
-                                    joint_state->state = 3;
+                                    joint_state->state = kPartGone;
                                     joint_state->valid = 0;
                                 }
                             } else {
                                 if (roll < 7) {
-                                    joint_state->state = 2;
+                                    joint_state->state = kPartHanging;
                                 } else if (roll < 8) {
-                                    joint_state->state = 3;
+                                    joint_state->state = kPartGone;
                                 } else {
-                                    joint_state->state = 1;
+                                    joint_state->state = kPartStaysAttached;
                                 }
                                 joint_state->valid = 0;
                             }
-                            if (joint_state->state == 2) {
+                            if (joint_state->state == kPartHanging) {
                                 joint_state->angle = MaxF(joint_state->angle, 0.01f);
                                 joint_state->spin = MaxF(joint_state->spin, 0.2f);
                             }
                         }
                     } else {
-                        joint_state->state = 3;
+                        joint_state->state = kPartGone;
                         joint_state->valid = 0;
                     }
-                    if (joint_state->state == 3) {
+                    if (joint_state->state == kPartGone) {
                         BreakAtBox(car, t);
                     }
                 }
@@ -805,8 +805,8 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
                             car->damage_state = 3;
                         }
                         CbJoint* hood = car->joints;
-                        if (hood->state != 3) {
-                            hood->state = 2;
+                        if (hood->state != kPartGone) {
+                            hood->state = kPartHanging;
                             hood->valid = 0;
                             hood->spin = 10.0f;
                             hood->angle = MaxF(hood->angle, 0.5f);
@@ -949,8 +949,8 @@ void StartCarWipers(CarBody* car) {
     DamagePart* t = gDamageParts;
     CbJoint* w = car->joints;
     for (int i = 0; i < 17; i++) {
-        if (w->on && !w->state && (u32)(t->kind - 14) <= 2) {
-            w->state = 4;
+        if (w->on && w->state == kPartIntact && (u32)(t->kind - 14) <= 2) {
+            w->state = kPartSwinging;
             w->valid = 0;
             w->angle = 0.0f;
             w->spin = w->limit / 0.75f;
@@ -1014,9 +1014,9 @@ void BreakOffDetachedParts(CarBody* car) {
     PartState* part_state = (PartState*)car->joints;
     DamagePart* part_desc = gDamageParts;
     for (int i = 0; i < 17; i++) {
-        if ((part_state->attached && part_state->hp > 0 && !part_state->state) || part_state->state == 2) {
+        if ((part_state->attached && part_state->hp > 0 && part_state->state == kPartIntact) || part_state->state == kPartHanging) {
             BreakAtBox(car, part_desc);
-            part_state->state = 3;
+            part_state->state = kPartGone;
             part_state->valid = 0;
         }
         part_state++;
