@@ -137,7 +137,7 @@ public:
         RVec3 p;
         GetBallPhysicsTime();
         avel.Set(0.0f, 0.0f, 0.0f);
-        hint[0] = ground_hint;
+        SetHint(ground_hint);
         ground_collision_enabled = 1;
         ValMatrix m = *in;
         MulVecM(&p, &launch, &m.rot);

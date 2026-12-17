@@ -59,6 +59,7 @@ public:
     void Xform(RVec3* out, const RVec3* in);
     // World is inline, defined in ball.cpp.
     const s16* Hint(void) { return hint; }
+    void SetHint(int ground_hint) { hint[0] = ground_hint; }
     const ValMatrix* World(void);
     void SetActive(int on) { nAdded = on ? nSub : 0; }
     // The first shape, or 0 when none is active.

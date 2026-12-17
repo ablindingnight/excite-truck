@@ -208,7 +208,7 @@ extern "C" void InitLooseWheel(Wheel* wheel, const ValMatrix* pose, const RVec3*
     wheel->CollVolume::Transform();
     wheel->vel = *linear_velocity;
     wheel->avel = *angular_velocity;
-    wheel->hint[0] = *hint;
+    wheel->SetHint(*hint);
 }
 
 s32 Wheel::GetPacketSize(const RPacket* packet) {

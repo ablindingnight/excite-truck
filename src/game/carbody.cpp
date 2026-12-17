@@ -1650,32 +1650,6 @@ extern "C" {
 // and the body state into the solver records, step the solver, then per car apply drag, boost, lift and
 // air-control forces, read the solved pose and velocities back, rebuild the four wheels' contact state, and work
 // out the throttle/brake/steer limits (water, offroad, airborne, boost) before the drive model update.
-
-static inline void CbMotion(u8* car, const RVec3& vel, const RVec3& avel, f32 ox, f32 oy, const HVec& o, f32 k, f32 nk) {  // name unproven
-    f32 ax = vel.x * k + *(f32*)(car + 0x118) * nk;
-    ((CarBody*)car)->accel.x = ax;
-    f32 ay = Mul(vel.y, k);
-    ay += Mul(((CarBody*)car)->vel.y, nk);
-    ((CarBody*)car)->accel.y = ay;
-    f32 px = ax - ox;
-    f32 py = ay - oy;
-    ((CarBody*)car)->accel.z = vel.z * k + Mul(((CarBody*)car)->vel.z, nk);
-    ((CarBody*)car)->aaccel.x = avel.x * k + Mul(((CarBody*)car)->avel.x, nk);
-    ((CarBody*)car)->aaccel.y = avel.y * k + Mul(((CarBody*)car)->avel.y, nk);
-    f32 az = Mul(avel.z, k);
-    az += Mul(((CarBody*)car)->avel.z, nk);
-    ((CarBody*)car)->aaccel.z = az;
-    ((CarBody*)car)->vel.x = vel.x;
-    ((CarBody*)car)->vel.y = vel.y;
-    ((CarBody*)car)->vel.z = vel.z;
-    ((CarBody*)car)->avel.x = avel.x;
-    ((CarBody*)car)->avel.y = avel.y;
-    ((CarBody*)car)->avel.z = avel.z;
-    ((CarBody*)car)->push.x = px;
-    ((CarBody*)car)->push.y = py;
-    ((CarBody*)car)->push.z = ((CarBody*)car)->accel.z - o.z;
-}
-
 void StepCarBodies(void) {
     MassSet* mass;
     ContactSet* contact;
@@ -1863,7 +1837,7 @@ void StepCarBodies(void) {
         fr.rot.z.Set(m->rot[2].x, m->rot[2].y, m->rot[2].z);
         car->mtx = fr;
         car->Transform();
-        *car->hint = e->hint[0];
+        car->SetHint(e->hint[0]);
         HVec o = car->accel;
         RVec3 vel(m->vel.x, m->vel.y, m->vel.z);
         RVec3 avel(m->angular_velocity.x, m->angular_velocity.y, m->angular_velocity.z);
@@ -1872,7 +1846,14 @@ void StepCarBodies(void) {
         int boosting;
         f32 vmax;
         f32 out;
-        CbMotion((u8*)car, vel, avel, o.x, o.y, o, 59.94f, -59.94f);
+        // The accelerations over the last step, at 59.94 steps a second.
+        ScaleVector(&car->accel, vel, 59.94f);
+        ScaleVector(&car->aaccel, avel, 59.94f);
+        car->accel.AddScaled(car->vel, -59.94f);
+        car->aaccel.AddScaled(car->avel, -59.94f);
+        car->vel = vel;
+        car->avel = avel;
+        SubtractVec3(&car->push, car->accel, o);
         GVec4 w0(c->wheel_angular_speeds);
         GVec4 w1(c->wheel_angles);
         GVec4 w2(c->suspension_travel);
