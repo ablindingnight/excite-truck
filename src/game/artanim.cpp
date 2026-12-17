@@ -51,7 +51,7 @@ struct ArtJustify {
 // A parent/attach transform: uniform scale and an offset.
 struct ArtXform {
     f32 scale;   // offset 0x0
-    f32 pos[3];  // offset 0x4
+    ValVec3 pos;  // offset 0x4
 };
 
 // One animated element ("animelem" allocations): a model (type 2) or a line of text (type 1).
@@ -82,9 +82,9 @@ struct AnimElem {
 // One timed key of a path.
 struct ArtKey : TimedKey {
     ArtKey(void);
-    f32 scale[3];  // offset 0x4
+    ValVec3 scale;  // offset 0x4
     f32 alpha;     // offset 0x10
-    f32 pos[3];    // offset 0x14
+    ValVec3 pos;    // offset 0x14
     Quat q;      // offset 0x20, rotation quaternion
     s32 curve;     // offset 0x30: linear, hermite, start, stop
     s32 signal;    // offset 0x34
@@ -229,13 +229,6 @@ void ClearArtAnims(void) { gArtAnimCount = 0; }
 
 // Loads an art animation (.val): "elem" entries (models and text) and "path" entries of timed "frame" keys, with
 // optional "named_times" and a "global_transform"; integer/string placeholders are resolved through map.
-// Three floats from a vector. Name unproven.
-static inline void CopyF3(f32* d, const ValVec3& v) {
-    d[0] = v.x;
-    d[1] = v.y;
-    d[2] = v.z;
-}
-
 // Quaternion from a rotation vector (angle = its length). Name unproven.
 static inline void AxisQuat(Quat* q, const ValVec3& axis) {
     f32 d = PSVECDotProduct(&axis, &axis);
@@ -263,7 +256,7 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
     ValueNode* elems[64];
     ValueNode* paths[64];
     ValueNode* frames[128];
-    f32 off[3];
+    ValVec3 off;
     ArtAnim* a = new ("artanim") ArtAnim;
     memset(a, 0, sizeof(ArtAnim));
     a->refs = 1;
@@ -393,31 +386,31 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
                 V2C v = n->GetPoint("xy");
                 v.x = v.x + pxy.x;
                 v.y = v.y + pxy.y;
-                key->pos[0] = v.x - 320.0f;
-                key->pos[1] = 240.0f - v.y;
-                key->pos[2] = 0.0f;
+                key->pos.x = v.x - 320.0f;
+                key->pos.y = 240.0f - v.y;
+                key->pos.z = 0.0f;
             } else if (n->Has("offset")) {
-                CopyF3(key->pos, n->GetVec3("offset"));
-                key->pos[0] = key->pos[0] + (pxy.x - 320.0f);
-                key->pos[1] = key->pos[1] + (240.0f - pxy.y);
+                key->pos.Set(n->GetVec3("offset"));
+                key->pos.x = key->pos.x + (pxy.x - 320.0f);
+                key->pos.y = key->pos.y + (240.0f - pxy.y);
             } else {
-                CopyF3(key->pos, prev ? *(const ValVec3*)prev->pos : ValV3(0.0f, 0.0f, 0.0f));
+                key->pos.Set(prev ? prev->pos : ValV3(0.0f, 0.0f, 0.0f));
             }
             if (n->Has("scale3")) {
-                CopyF3(key->scale, n->GetVec3("scale3"));
+                key->scale.Set(n->GetVec3("scale3"));
             } else if (n->Has("scale")) {
                 f32 s = n->GetFloat("scale");
-                key->scale[0] = s;
-                key->scale[1] = s;
-                key->scale[2] = s;
+                key->scale.x = s;
+                key->scale.y = s;
+                key->scale.z = s;
             } else if (prev) {
-                key->scale[0] = prev->scale[0];
-                key->scale[1] = prev->scale[1];
-                key->scale[2] = prev->scale[2];
+                key->scale.x = prev->scale.x;
+                key->scale.y = prev->scale.y;
+                key->scale.z = prev->scale.z;
             } else {
-                key->scale[0] = 1.0f;
-                key->scale[1] = 1.0f;
-                key->scale[2] = 1.0f;
+                key->scale.x = 1.0f;
+                key->scale.y = 1.0f;
+                key->scale.z = 1.0f;
             }
             key->alpha = n->GetFloat("alpha", prev ? prev->alpha : 1.0f);
             key->curve = GetEnumOr(n, "curve", "linear\0hermite\0start\0stop\0", prev ? prev->curve : 0);
@@ -428,15 +421,15 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
         ValueNode* global_node = table->FindChild("global_transform");
         if (global_node->Has("xy")) {
             V2C v = global_node->GetPoint("xy");
-            off[0] = v.x;
-            off[1] = -v.y;
-            off[2] = 0.0f;
+            off.x = v.x;
+            off.y = -v.y;
+            off.z = 0.0f;
         } else if (global_node->Has("offset")) {
-            CopyF3(off, global_node->GetVec3("offset"));
+            off.Set(global_node->GetVec3("offset"));
         } else {
-            off[0] = 0.0f;
-            off[1] = 0.0f;
-            off[2] = 0.0f;
+            off.x = 0.0f;
+            off.y = 0.0f;
+            off.z = 0.0f;
         }
         f32 scale = global_node->GetFloat("scale", 1.0f);
         f32 alpha = global_node->GetFloat("alpha", 1.0f);
@@ -444,12 +437,12 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
             ArtPath* path = &a->paths[i];
             for (int k = 0; k < path->nKeys; k++) {
                 ArtKey* key = &path->keys[k];
-                key->pos[0] = key->pos[0] + off[0];
-                key->pos[1] = key->pos[1] + off[1];
-                key->pos[2] = key->pos[2] + off[2];
-                key->scale[0] = key->scale[0] * scale;
-                key->scale[1] = key->scale[1] * scale;
-                key->scale[2] = key->scale[2] * scale;
+                key->pos.x = key->pos.x + off.x;
+                key->pos.y = key->pos.y + off.y;
+                key->pos.z = key->pos.z + off.z;
+                key->scale.x = key->scale.x * scale;
+                key->scale.y = key->scale.y * scale;
+                key->scale.z = key->scale.z * scale;
                 key->alpha = key->alpha * alpha;
             }
         }
@@ -548,30 +541,30 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
                 }
                 QuatSlerp(&q, &from_key->q, &to_key->q, u);
                 // Existing complete Vec3 interpolation installation, as exact Path LerpPos.
-                pos.Set(Lerp(from_key->pos[0], to_key->pos[0], u),
-                        Lerp(from_key->pos[1], to_key->pos[1], u),
-                        Lerp(from_key->pos[2], to_key->pos[2], u));
+                pos.Set(Lerp(from_key->pos.x, to_key->pos.x, u),
+                        Lerp(from_key->pos.y, to_key->pos.y, u),
+                        Lerp(from_key->pos.z, to_key->pos.z, u));
                 f32 parent_scale = parent ? parent->scale : 1.0f;
                 if (parent) {
-                    pos.x = pos.x + parent->pos[0];
-                    pos.y = pos.y + parent->pos[1];
-                    pos.z = pos.z + parent->pos[2];
+                    pos.x = pos.x + parent->pos.x;
+                    pos.y = pos.y + parent->pos.y;
+                    pos.z = pos.z + parent->pos.z;
                 }
                 WriteQuaternionMatrix(m.rot, &q);
                 m.pos.x = pos.x * parent_scale;
                 m.pos.y = pos.y * parent_scale;
                 m.pos.z = pos.z * parent_scale;
                 f32 alpha = Lerp(from_key->alpha, to_key->alpha, u);
-                scale.Set(Lerp(from_key->scale[0], to_key->scale[0], u),
-                          Lerp(from_key->scale[1], to_key->scale[1], u),
-                          Lerp(from_key->scale[2], to_key->scale[2], u));
+                scale.Set(Lerp(from_key->scale.x, to_key->scale.x, u),
+                          Lerp(from_key->scale.y, to_key->scale.y, u),
+                          Lerp(from_key->scale.z, to_key->scale.z, u));
                 AnimElem* e = &a->elems[path->elem];
                 f32 elem_scale = 1.0f;
                 if (e->xform) {
                     ArtXform* elem_xform = e->xform;
-                    m.pos.x = m.pos.x + elem_xform->pos[0] * parent_scale;
-                    m.pos.y = m.pos.y + elem_xform->pos[1] * parent_scale;
-                    m.pos.z = m.pos.z + elem_xform->pos[2] * parent_scale;
+                    m.pos.x = m.pos.x + elem_xform->pos.x * parent_scale;
+                    m.pos.y = m.pos.y + elem_xform->pos.y * parent_scale;
+                    m.pos.z = m.pos.z + elem_xform->pos.z * parent_scale;
                     elem_scale *= e->xform->scale;
                 }
                 if (e->type == 2) {
