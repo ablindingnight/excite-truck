@@ -2,6 +2,7 @@
 // and "-name:arg" passes arg to the option's handler. AppMain picks its mode from these bits.
 // Names are guesses.
 // Talks to: app, gamedo, davmap, locale (handlers).
+#include "game/cenvmap.h"
 #include "game/davmap.h"
 #include <string.h>
 #include <ctype.h>
@@ -21,7 +22,6 @@ struct Option {
 void SetDirectToTrackName(const char* name);
 
 extern "C" {
-void SetAutogenEnvMap(const char* );
 void ValidatePlayerCount(const char* arg);
 void SetWMapGen(const char* );
 }

@@ -3,6 +3,7 @@
 // "cenvmap.tex"/"shwenv.tex" texture, and, in mode 2, the surrounding terrain silhouette and objects
 // projected onto the same hemisphere map. Names are guesses apart from the strings.
 // Talks to: mrender, texture and drtex, heightfld, tree, gx.
+#include "game/cenvmap.h"
 #include "game/gx.h"
 #include "game/drtex.h"
 #include "game/v2.h"

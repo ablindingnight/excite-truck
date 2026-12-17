@@ -3,6 +3,7 @@
 // draws it. Names are guesses apart from the file names, value keys and messages.
 // Main types: CarUIModel, CarUIScreen; the resource loaders are asynchronous.
 // Talks to: model, wheelmod, mrender, cenvmap, res (loading); used by garage and other menu screens.
+#include "game/cenvmap.h"
 #include "game/stuntpart.h"
 #include "game/trackmod.h"
 
@@ -386,9 +387,6 @@ void CarUIModel::DrawEfx(void) {
 
 
 extern "C" {
-void LoadEnvironmentMaps(int mode);
-void FreeEnvMaps(void);
-void UpdateEnvMaps(const ValMatrix* cam, const ValVec3* position, int objects);
 void EmitUIStuntSpin(const ValMatrix* f, const Vec* off, f32 a, f32 b, f32 c);
 }
 

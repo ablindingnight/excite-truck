@@ -6,6 +6,7 @@
 // effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
+#include "game/cenvmap.h"
 #include "game/shadowvol.h"
 #include "game/camproj.h"
 #include "game/graf.h"
@@ -141,7 +142,6 @@ struct MutSlot {
 
 
 extern "C" {
-void LoadEnvironmentMaps(int mode);
 void OnWorldSetup(RaceSetup* s);
 void InitFabricManagers(void);
 void DriverModelBegin(void);
@@ -156,7 +156,6 @@ void fn_802C8218(int on);
 void FreeTerChunks(void);
 void FreeFabricManagers(void);
 void DriverModelEnd(void);
-void FreeEnvMaps(void);
 void UnloadTrackGrafForRace(void);
 void OnWorldTeardown(RaceSetup* s);
 WorldState* PhysicsGetStatePacked(void);
@@ -166,7 +165,6 @@ void UpdateTerrainChunkStreaming(void);
 void fn_80134994(void);
 void fn_8000D7FC(void);
 void ApplyWeatherFog(void);
-void UpdateEnvMaps(const ValMatrix* cam, const ValVec3* position, int objects);
 void fn_8001A1F0(void);
 
 void DrawSplitScreenOverlay(void);
@@ -175,10 +173,7 @@ void DrawWeatherEffects(void);
 void fn_802DB2A4(void);
 void DrawGlare(void);
 void DisableFog(void);
-void fn_80203EC0(void);
 void DrawBoats(void);
-void DrawEnvMapDebug(void);
-void EndEnvironmentMapCapture(void);
 void ResetSmoke(void);
 void fn_802C1A08(void);
 }
