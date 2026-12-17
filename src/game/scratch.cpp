@@ -5,7 +5,7 @@
 
 
 u8 gScratchMemory[0x4000];
-s32 gScratchOwner;
+const char* gScratchOwner;  // who is using the buffer
 u8* gScratchBuffer;
 
 extern "C" {
@@ -14,7 +14,7 @@ void InitScratchBuffer(void) { gScratchBuffer = gScratchMemory; }
 
 void ScratchEnd(void) {}
 
-void SetScratchOwner(s32 owner) { gScratchOwner = owner; }
+void SetScratchOwner(const char* owner) { gScratchOwner = owner; }
 
 void ClearScratchOwner(void) { gScratchOwner = 0; }
 
