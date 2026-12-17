@@ -11,10 +11,8 @@
 // header controls file-to-host conversion: without __MWERKS__ the Swap helpers are
 // empty. ReverseWordBytes below always reverses bytes. A big-endian port target would define GAME_FILE_DATA_NEEDS_SWAP.
 
-#if defined(__MWERKS__) || defined(GAME_FILE_DATA_NEEDS_SWAP)
-
-// Four bytes.
-static inline void SwapWordB(unsigned char* p) {
+// Always reverse a four-byte word. The calling loader decides whether to swap.
+static inline void ReverseWordBytes(unsigned char* p) {
     unsigned char t = p[0];
     p[0] = p[3];
     p[3] = t;
@@ -23,7 +21,9 @@ static inline void SwapWordB(unsigned char* p) {
     p[2] = t;
 }
 
-static inline void SwapWord(void* p) { SwapWordB((unsigned char*)p); }
+#if defined(__MWERKS__) || defined(GAME_FILE_DATA_NEEDS_SWAP)
+
+static inline void SwapWord(void* p) { ReverseWordBytes((unsigned char*)p); }
 
 // Two bytes.
 static inline void SwapHalfB(unsigned char* p) {
@@ -37,7 +37,7 @@ static inline void SwapHalf(void* p) { SwapHalfB((unsigned char*)p); }
 // The same, with the byte pointer in a local: the field's address is then computed once, before the bytes.
 static inline void SwapWordLocal(void* p) {
     unsigned char* b = (unsigned char*)p;
-    SwapWordB(b);
+    ReverseWordBytes(b);
 }
 
 // N bytes.
@@ -68,18 +68,6 @@ static inline void SwapBytesN(unsigned char*, int) {}
 static inline void SwapBytes16(unsigned char*) {}
 
 #endif
-
-// Always reverse a four-byte word. The calling loader decides whether to swap.
-static inline void ReverseWordBytes(unsigned char* p) {
-    unsigned char a = p[0];
-    unsigned char b = p[3];
-    p[0] = b;
-    p[3] = a;
-    a = p[1];
-    b = p[2];
-    p[1] = b;
-    p[2] = a;
-}
 
 // Each record contains two three-component vectors.
 static inline void SwapVectorPairs(unsigned char* p, int n) {
