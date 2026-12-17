@@ -16,6 +16,7 @@
 #include "game/res.h"
 #include "game/physics.h"
 #include "game/ident.h"
+#include "game/identevent.h"
 #include "game/random.h"
 #include "game/swap.h"
 #include "game/stub16.h"
@@ -133,7 +134,7 @@ void SetAllTrackMusic(long mode, long identity) {
 }
  
 void track_music_identity_changed(int identity, int arg1) {
-    if (arg1 != 0) {
+    if (arg1 != kIdentCleared) {
         return;
     }
     SetAllTrackMusic(0, identity);
