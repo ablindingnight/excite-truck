@@ -272,8 +272,8 @@ char* FormatIntegerWithCommas(char* buf, s32 size, s32 value) {
     offset = groups * 4;
     offset += lead;
     offset += neg;
-    p = (char*)((uintptr_t)offset + (uintptr_t)buf);
-    p[1] = 0;
+    buf[offset + 1] = 0;
+    p = &buf[offset];
     if (value == 0) {
         *p-- = '0';
     } else {
