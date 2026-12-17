@@ -147,12 +147,6 @@ void CloseVolumeDash(void) {
     ResumePhysics();
 }
 
-typedef struct VolumeDashLabels {
-    const char *names[3];
-} VolumeDashLabels;
-
-const VolumeDashLabels gVolumeDashLabels = {{"Volume:MUSIC", "Volume:EFFECTS", "Volume:SD_CARD"}};
-
 /* Helper name unproven */
 static inline unsigned long HalveAlpha(unsigned long color) {
     return ARGB((color >> 24) >> 1, (color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
@@ -179,13 +173,13 @@ void DrawVolumeDash(void) {
     if (gVolumeDashLayout != 0) {
         DrawLayoutTextF(gVolumeDashLayout, "title", "%s", GetLocalizedString("Volume:TITLE"));
     }
-    VolumeDashLabels labels = gVolumeDashLabels;
+    const char* labels[] = {"Volume:MUSIC", "Volume:EFFECTS", "Volume:SD_CARD"};
     if (gVolumeDashLayout != 0) {
-        for (long i = 0; i < sizeof(labels.names) / sizeof(labels.names[0]); i++) {
+        for (long i = 0; i < sizeof(labels) / sizeof(labels[0]); i++) {
             char value[0x20] = {0};
             char paneName[0x20];
             char textName[0x20];
-            const char *text = GetLocalizedString(labels.names[i]);
+            const char *text = GetLocalizedString(labels[i]);
             TextElem box;
             GartElem *pane;
 
