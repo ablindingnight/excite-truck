@@ -3834,7 +3834,7 @@ void dctsub(int n, f32 *a, int nc, f32 *c) {
 // Dequantizes and inverse-transforms an 8x8 block of coefficients (columns, then rows) into 8-bit pixels at dst.
 // This is the AAN fast IDCT as laid out in libjpeg's jidctfst.c (same work variables, reused; the BINK_A
 // constants are its FIX_ constants at 11 bits). The plain OR chain below is what gives retail's OR tree.
-void fastidct8x8(u8* dst, s32 stride, s16* block, s32* quant) {
+void fastidct8x8(u8* dst, s32 stride, s16* block, const s32* quant) {
     s32 tmp[64];
     s32* t = tmp;
     s32 i;
@@ -3946,7 +3946,7 @@ void fastidct8x8(u8* dst, s32 stride, s16* block, s32* quant) {
 }
 
 // Like fastidct8x8, but draws the block at double size (16x16) into dst.
-void fastidct8x8d(u8 *dst, s32 stride, s16 *block, s32 *quant) {
+void fastidct8x8d(u8 *dst, s32 stride, s16 *block, const s32 *quant) {
     s32 tmp[64];
     s32 *t;
     s32 i;
@@ -4088,11 +4088,11 @@ void fastidct8x8d(u8 *dst, s32 stride, s16 *block, s32 *quant) {
 }
 
 void IntraIdct8x8(void *dest, s32 stride, void *block, s32 quant_index) {
-    fastidct8x8(dest, stride, block, (s32 *)((u8 *)&gBinkIntraQuant + (quant_index << 8)));
+    fastidct8x8(dest, stride, block, gBinkIntraQuant + quant_index * 64);
 }
 
 void IntraIdct8x8d(void *dest, s32 stride, void *block, s32 quant_index) {
-    fastidct8x8d(dest, stride, block, (s32 *)((u8 *)&gBinkIntraQuant + (quant_index << 8)));
+    fastidct8x8d(dest, stride, block, gBinkIntraQuant + quant_index * 64);
 }
 
 extern const s32 gBinkInterQuant[];
@@ -4107,13 +4107,13 @@ void FastmIDCT8x8WithMotion(u8 *dst, s32 stride, s16 *block, s32 q, u8 *src, s32
     s32 tmp[64];
     s32 i;
     s32 *t;
-    s32 *quant;
+    const s32 *quant;
     s32 s1, s2, s3, s4, s5, s6, s7;
     s32 tmp0, tmp1, tmp2, tmp3, tmp4, tmp5, tmp6, tmp7;
     s32 tmp10, tmp11, tmp12, tmp13;
     s32 z5, z10, z11, z12, z13;
 
-    quant = (s32 *)((u8 *)gBinkInterQuant + (q << 8));
+    quant = gBinkInterQuant + q * 64;
     t = tmp;
 
     // Pass 1: columns, from the coefficient block into the work array.
