@@ -6,6 +6,7 @@
 // draws it. The 25-entry screen-mode table (gGameModeTable, SetGameMode) is unrelated to the GameMode
 // race-rules class.
 // Talks to: world, physics, overlay, escape, awards, cammgr, voldash, tedash and the other debug dashes.
+#include "game/aistub.h"
 #include "game/prof.h"
 #include "game/voldash.h"
 #include "game/overlay.h"
@@ -116,8 +117,6 @@ extern "C++" {
 void CheckRaceWeather(void);
 }
 
-void AiStubModeDraw(void);
-int AiStubModeKey(int );
 void Stub6ModeDraw(void);
 int Stub6ModeKey(int );
 void DrawLodDebugInfo(void);

@@ -4,6 +4,7 @@
 // Entry points: InitRaceAi / ResetRaceAi and CreateAICar ("LocalCar (ai)"), which builds an AIDriver,
 // ParkDriver, the event type's own arena driver or a NullDriver.
 // Talks to: aicar, playcar, orbit, catchupval, proxer, valtable (event tables).
+#include "game/aistub.h"
 #include "game/orbit.h"
 #include "game/aiwidth.h"
 #include "game/mem.h"
@@ -29,15 +30,10 @@
 
 extern "C" {
 void CalculateCatchupValues(s32 n);
-void OnAiGridSetup(int n);
 void AiObstaclesBeginRace(void);
 void FreeAiObstacles(void);
-void OnAiRaceDataFreed(void);
 void ClearAiSkillActive(void);
 void ResetCatchupState(void);
-void OnAiRaceReset(void);
-void OnAiCarActivated(s32 idx);
-void OnAiCarDeactivated(s32 idx);
 void TickCatchup(void);
 u8* GetCurrentPhobMsg(void);
 // Kept private until tutorial's TCar view shares CarBody's type.

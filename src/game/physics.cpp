@@ -5,6 +5,7 @@
 // FinishPhysicsInit, PhysicsAddMessage (the init stream world objects bind through), RestartPhysics and
 // PhysicsGetStatePacked, whose wait for the next tick paces the game in normal play.
 // Talks to: phystask, animobj (binding), world, recordmgr, physdriver, mixer.
+#include "game/aistub.h"
 #include "game/interlude.h"
 #include "game/phystask.h"
 #include <string.h>
@@ -43,7 +44,6 @@ void InstallPgfxHandler(void);
 void UninstallPgfxHandler(void);
 void ResetAssocEntries(void);
 void ShutdownAssocTable(void);
-void OnAiPhysicsResumed(void);
 void fn_802E4C14(int );
 f32 __cvt_sll_flt(s64 v);
 }
