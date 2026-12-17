@@ -618,7 +618,10 @@ extern SpuSampleRes *SpuGetSampleResource(const char* name);
 // when it is not cached yet.
 SpuSample *GetSpuSample(const char* name) {
     const char *base;
-    struct { const char * slash; int i; } sp_;  // Struct unproven.
+    struct {
+        const char* slash;
+        int i;
+    } sp_; // Struct unproven.
     int free;
     SpuSampleRes *res;
     SpuSample *s;

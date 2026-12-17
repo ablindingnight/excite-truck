@@ -713,7 +713,8 @@ void ShardSys::Emit(int n, const ValVec3* pos, const ValVec3* vel, f32 spread) {
         s->pos.z = pos->z;
         SetVec(&s->vel, vel->x + EfxRandomFloat(-spread, spread), vel->y + EfxRandomFloat(-spread, spread),
                vel->z + EfxRandomFloat(-spread, spread));
-        SetVec(&s->axis, EfxRandomFloat(-2.0f * 6.2831855f, 2.0f * 6.2831855f), EfxRandomFloat(-2.0f * 6.2831855f, 2.0f * 6.2831855f),
+        SetVec(&s->axis, EfxRandomFloat(-2.0f * 6.2831855f, 2.0f * 6.2831855f),
+               EfxRandomFloat(-2.0f * 6.2831855f, 2.0f * 6.2831855f),
                EfxRandomFloat(-2.0f * 6.2831855f, 2.0f * 6.2831855f));
         s->t = now;
     }

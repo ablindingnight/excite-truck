@@ -123,7 +123,8 @@ void ShowAdjustMenu(void) {
 
 void SetupDisplayAudioMenu(const char* layout) {
     gAppliedDisplayType = gMenuDisplayType = GetDisplayType();
-    StringMulti display(&gMenuDisplayType, GetLocalizedString("Display:STANDARD"), GetLocalizedString("Display:WIDESCREEN"), NULL);
+    StringMulti display(&gMenuDisplayType, GetLocalizedString("Display:STANDARD"),
+                        GetLocalizedString("Display:WIDESCREEN"), NULL);
     gAppliedSoundMode = gMenuSoundMode = GetSoundMode();
     StringMulti audio(&gMenuSoundMode, GetLocalizedString("Audio:MONO"), GetLocalizedString("Audio:STEREO"),
                       GetLocalizedString("Audio:DOLBY_PRO_LOGIC_II"), NULL);

@@ -136,8 +136,8 @@ void add_object(StaticCollObject* phob, s32 index, QuadTree* tree, int depth, f3
     u8 hit[4] = {0, 0, 0, 0};
     int last = -1;
     for (int i = 0; i < 4; i++) {
-        if (gSolObjectBounds.x0 < rects[i].x1 && gSolObjectBounds.x1 > rects[i].x0 && gSolObjectBounds.z0 < rects[i].z1 &&
-            gSolObjectBounds.z1 > rects[i].z0) {
+        if (gSolObjectBounds.x0 < rects[i].x1 && gSolObjectBounds.x1 > rects[i].x0 &&
+            gSolObjectBounds.z0 < rects[i].z1 && gSolObjectBounds.z1 > rects[i].z0) {
             hit[i] = 1;
             last = i;
             n++;
@@ -261,8 +261,8 @@ SolGroup* BuildStaticCollisionTable(StaticCollObject** head) {
         delete[] gSolEntries;
         gSolEntries = 0;
     }
-    SolGroup* t = (SolGroup*)MemAlloc("SOL", sizeof(SolGroup) + n * sizeof(StaticCollObject*) + gSolEntryCount * sizeof(u16) +
-                                                 gSolCellCount * sizeof(QuadNode));
+    SolGroup* t = (SolGroup*)MemAlloc("SOL", sizeof(SolGroup) + n * sizeof(StaticCollObject*) +
+                                                 gSolEntryCount * sizeof(u16) + gSolCellCount * sizeof(QuadNode));
     t->count = n;
     t->index_count = gSolEntryCount;
     t->items = (StaticCollObject**)(t + 1);

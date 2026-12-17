@@ -188,7 +188,8 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
             RVec3 at = car->mtx.rot.z;
             f32 absPen = AbsD(pen);
             at.y = 0.0f;
-            if (!(absPen <= __float_epsilon[0]) && PSVECDotProduct(&at, &n) < 0.0f && (f32)__fabs(car->avel.y) < 1.5707964f) {
+            if (!(absPen <= __float_epsilon[0]) && PSVECDotProduct(&at, &n) < 0.0f &&
+                (f32)__fabs(car->avel.y) < 1.5707964f) {
                 f32 m = Mph(40.0f) / pen;
                 m = MinF(1.0f, m);
                 m = 0.8f * m;
@@ -341,7 +342,8 @@ void Lift::Apply(SpringCar* car) {
 void Lift::Step(SpringCar* car, f32 rate) {
     if (state) {
         int stop = 1;
-        if (!car->wheels[0].grounded && !car->wheels[1].grounded && car->wheels[2].grounded && car->wheels[3].grounded) {
+        if (!car->wheels[0].grounded && !car->wheels[1].grounded && car->wheels[2].grounded &&
+            car->wheels[3].grounded) {
             f32 r = car->speed / rate;
             if (r > 0.6f && car->vel.y > 0.0f && car->vel.y < 0.5f * car->speed) {
                 if (++count > 4) {

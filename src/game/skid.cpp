@@ -368,7 +368,8 @@ void UpdateSkidMarks(const EfxEntry* car_entry, int n) {
     f32 maxd = 40000.0f;
     f32 now = GetWorldTime();
     for (int i = 0; i < n; i++, car_entry++) {
-        if (car_entry->dist < maxd && car_entry->car->placement_serial == gCarLastSurfaces[car_entry->index] && car_entry->active) {
+        if (car_entry->dist < maxd && car_entry->car->placement_serial == gCarLastSurfaces[car_entry->index] &&
+            car_entry->active) {
             for (int w = 0; w < 4; w++) {
                 UpdateWheelSkid(car_entry, w, now);
             }
