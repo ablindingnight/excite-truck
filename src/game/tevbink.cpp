@@ -39,8 +39,8 @@ struct Video;
 
 extern "C" {
 StreamPlayer* BinkOpen(const char* name, u32 flags);
-void BinkGetFrameBuffersInfo(StreamPlayer* player, void* frame_buffers);
-void BinkRegisterFrameBuffers(StreamPlayer* player, void* frame_buffers);
+void BinkGetFrameBuffersInfo(StreamPlayer* player, BinkFrameBuffers8011* frame_buffers);
+void BinkRegisterFrameBuffers(StreamPlayer* player, BinkFrameBuffers8011* frame_buffers);
 s32 BinkDoFrame(StreamPlayer* player);
 void BinkSetMemory(void* (*malloc_callback)(u32), void (*free_callback)(void*));
 void BinkSetSoundSystem(void* fn, void* arg);

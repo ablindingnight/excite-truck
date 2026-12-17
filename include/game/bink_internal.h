@@ -6,6 +6,7 @@
 // CC0; file src/auto/text_801166C8_.c). Unit name is provisional.
 // Automated-decompiler source with raw offsets and placeholder types.
 #include "game/bg.h"
+#include "game/bink.h"
 #include "game/homebtn.h"
 #include <string.h>
 #include <types.h>
@@ -441,29 +442,6 @@ typedef struct BinkHeader8011 {
     u32 flags;         // 0x24
     u32 numAudio;      // 0x28
 } BinkHeader8011;
-
-// One video plane buffer request.
-typedef struct BinkPlane8011 {
-    s32 wanted;
-    void *buffer;
-    u32 pitch;
-} BinkPlane8011;
-
-// Frame buffer layout filled in by BinkGetFrameBuffersInfo.
-typedef struct BinkFrameBuffers8011 {
-    s32 count;      // frames (1 or 2)
-    u32 width;      // 0x04 luma width/height
-    u32 height;     // 0x08
-    u32 cWidth;     // 0x0C chroma width/height
-    u32 cHeight;    // 0x10
-    u32 current_frame;
-    struct {
-        BinkPlane8011 y;
-        BinkPlane8011 cr;
-        BinkPlane8011 cb;
-        BinkPlane8011 a;
-    } frames[2];    // 0x18
-} BinkFrameBuffers8011;
 
 extern const char gBinkErrorStrings[];
 extern s32 gBinkFrameRateNum;     // frame rate override (-1 = none)

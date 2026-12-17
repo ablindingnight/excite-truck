@@ -3,6 +3,7 @@
 
 // kernel.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
+#include "game/bink.h"
 #include <revolution/GX/GXTexture.h>
 
 struct VidTexSet {
@@ -12,32 +13,9 @@ struct VidTexSet {
     GXTexObj a;  // offset 0x60
 };
 
-struct VidPlane {
-    s32 on;     // offset 0x0
-    void* buf;  // offset 0x4
-    u32 width;  // offset 0x8
-};
-
-struct VidFrame {
-    VidPlane y;  // offset 0x0
-    VidPlane u;  // offset 0xC
-    VidPlane v;  // offset 0x18
-    VidPlane a;  // offset 0x24
-};
-
-struct VidInfo {
-    s32 count;       // offset 0x0
-    u32 width;       // offset 0x4
-    u32 height;      // offset 0x8
-    u32 cwidth;      // offset 0xC
-    u32 cheight;     // offset 0x10
-    s32 cur;         // offset 0x14
-    VidFrame frames[2];  // offset 0x18
-};
-
 struct Video {
     VidTexSet tex[2];   // offset 0x0
-    VidInfo info;       // offset 0x100
+    BinkFrameBuffers8011 info;  // offset 0x100
     void* mem;          // offset 0x178
     u32 frameSize;      // offset 0x17C
     u32 rampW[2];       // offset 0x180

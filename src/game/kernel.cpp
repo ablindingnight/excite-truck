@@ -182,34 +182,34 @@ u32 BuildVideoRampTexture(u8* buf, GXTexObj* obj, u32* outW, u32* outH, u32 w) {
 
 void BuildVideoRampTextures(Video* video, u8* buf) {
     u32 size = BuildVideoRampTexture(buf, &video->ramp1, &video->rampW[0], &video->rampW[1], video->info.width);
-    BuildVideoRampTexture(buf + size, &video->ramp2, &video->rampW2[0], &video->rampW2[1], video->info.cwidth);
+    BuildVideoRampTexture(buf + size, &video->ramp2, &video->rampW2[0], &video->rampW2[1], video->info.cWidth);
 }
 
-void CalculateVideoBufferOffsets(VidInfo* i, u32* offU, u32* offV, u32* offA, u32* frame, u32* ramps, u32* lumaW, u32* chromaW) {
+void CalculateVideoBufferOffsets(BinkFrameBuffers8011* i, u32* offU, u32* offV, u32* offA, u32* frame, u32* ramps, u32* lumaW, u32* chromaW) {
     u32 wy;
-    if (i->frames[0].y.on) {
+    if (i->frames[0].y.wanted) {
         wy = i->width;
     } else {
         wy = 0;
     }
     u32 wa;
-    if (i->frames[0].a.on) {
+    if (i->frames[0].a.wanted) {
         wa = i->width;
     } else {
         wa = 0;
     }
     u32 wc;
-    if (i->frames[0].u.on) {
-        wc = i->cwidth;
+    if (i->frames[0].cr.wanted) {
+        wc = i->cWidth;
     } else {
         wc = 0;
     }
     u32 h = i->height;
-    u32 ch = i->cheight;
+    u32 ch = i->cHeight;
     u32 sy = AlignUpTo128(wy * h);
     u32 sa = AlignUpTo128(wa * h);
     u32 sc = AlignUpTo128(wc * ch);
-    u32 r2 = AlignUpTo128(GetVideoTileCount(i->cwidth) << 3);
+    u32 r2 = AlignUpTo128(GetVideoTileCount(i->cWidth) << 3);
     u32 r1 = AlignUpTo128(GetVideoTileCount(i->width) << 3);
     *ramps = r1 + r2;
     u32 ya = sy + sa;
@@ -229,30 +229,30 @@ int AllocateVideoFrames(Video* video) {
         video->mem = mem;
         u8* p = (u8*)(((u32)mem + 0x7F) & ~0x7F);
         for (int k = 0; k < video->info.count; k++) {
-            if (video->info.frames[k].y.on) {
-                video->info.frames[k].y.buf = p;
-                video->info.frames[k].y.width = lumaW;
+            if (video->info.frames[k].y.wanted) {
+                video->info.frames[k].y.buffer = p;
+                video->info.frames[k].y.pitch = lumaW;
                 if (!InitVideoTexObj(lumaW, video->info.height, 1, 0, &video->tex[k].y, p)) {
                     goto fail;
                 }
             }
-            if (video->info.frames[k].u.on) {
-                video->info.frames[k].u.buf = p + offU;
-                video->info.frames[k].u.width = chromaW;
-                if (!InitVideoTexObj(chromaW, video->info.cheight, 1, 0, &video->tex[k].u, p + offU)) {
+            if (video->info.frames[k].cr.wanted) {
+                video->info.frames[k].cr.buffer = p + offU;
+                video->info.frames[k].cr.pitch = chromaW;
+                if (!InitVideoTexObj(chromaW, video->info.cHeight, 1, 0, &video->tex[k].u, p + offU)) {
                     goto fail;
                 }
             }
-            if (video->info.frames[k].v.on) {
-                video->info.frames[k].v.buf = p + offV;
-                video->info.frames[k].v.width = chromaW;
-                if (!InitVideoTexObj(chromaW, video->info.cheight, 1, 0, &video->tex[k].v, p + offV)) {
+            if (video->info.frames[k].cb.wanted) {
+                video->info.frames[k].cb.buffer = p + offV;
+                video->info.frames[k].cb.pitch = chromaW;
+                if (!InitVideoTexObj(chromaW, video->info.cHeight, 1, 0, &video->tex[k].v, p + offV)) {
                     goto fail;
                 }
             }
-            if (video->info.frames[k].a.on) {
-                video->info.frames[k].a.buf = p + offA;
-                video->info.frames[k].a.width = lumaW;
+            if (video->info.frames[k].a.wanted) {
+                video->info.frames[k].a.buffer = p + offA;
+                video->info.frames[k].a.pitch = lumaW;
                 if (!InitVideoTexObj(lumaW, video->info.height, 1, 0, &video->tex[k].a, p + offA)) {
                     goto fail;
                 }
@@ -282,7 +282,7 @@ void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f3
     }
     // The target branches (beq; li 1; b; li 0); every if/else or ?: form becomes branch-free (neg/or/srwi) here.
     // A switch with default first reproduces it; the original may have switched on a related format value.
-    switch ((u32)video->info.frames[0].a.buf) {
+    switch ((u32)video->info.frames[0].a.buffer) {
     default:
         hasAlpha = 1;
         break;
@@ -290,23 +290,23 @@ void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f3
         hasAlpha = 0;
         break;
     }
-    video->busy[video->info.cur] = 1;
+    video->busy[video->info.current_frame] = 1;
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_F32, 0);
     GXClearVtxDesc();
-    GXLoadTexObj(&video->tex[video->info.cur].y, GX_TEXMAP0);
+    GXLoadTexObj(&video->tex[video->info.current_frame].y, GX_TEXMAP0);
     GXLoadTexObj(&video->ramp1, GX_TEXMAP1);
     GXLoadTexObj(&video->ramp2, GX_TEXMAP2);
-    GXLoadTexObj(&video->tex[video->info.cur].u, GX_TEXMAP3);
-    GXLoadTexObj(&video->tex[video->info.cur].v, GX_TEXMAP4);
+    GXLoadTexObj(&video->tex[video->info.current_frame].u, GX_TEXMAP3);
+    GXLoadTexObj(&video->tex[video->info.current_frame].v, GX_TEXMAP4);
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
     GXSetVtxDesc(GX_VA_TEX1, GX_DIRECT);
     if (hasAlpha) {
-        GXLoadTexObj(&video->tex[video->info.cur].a, GX_TEXMAP5);
+        GXLoadTexObj(&video->tex[video->info.current_frame].a, GX_TEXMAP5);
     }
     GXSetNumChans(1);
     GXSetNumTexGens(4);
@@ -376,8 +376,8 @@ void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f3
     GXSetIndTexMtx(GX_ITM_0, gVideoIndTexMtx, 4);
     f32 ys = (f32)(video->info.width >> 3) / (f32)video->rampW[0];
     f32 yt = (f32)video->info.height / (f32)video->rampW[1];
-    f32 cs = (f32)(video->info.cwidth >> 3) / (f32)video->rampW2[0];
-    f32 ct = (f32)video->info.cheight / (f32)video->rampW2[1];
+    f32 cs = (f32)(video->info.cWidth >> 3) / (f32)video->rampW2[0];
+    f32 ct = (f32)video->info.cHeight / (f32)video->rampW2[1];
     gVideoLumaTexMtx[0][0] = ys;
     gVideoLumaTexMtx[1][1] = yt;
     gVideoChromaTexMtx[0][0] = cs;
@@ -416,10 +416,10 @@ void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f3
     GXTexCoord2f32(0.0f, 1.0f);
 }
 
-void FlushVideoLumaPlane(Video* video) { DCStoreRange(video->info.frames[video->info.cur].y.buf, video->frameSize); }
+void FlushVideoLumaPlane(Video* video) { DCStoreRange(video->info.frames[video->info.current_frame].y.buffer, video->frameSize); }
 
 void ClearNextVideoBusy(Video* video) {
-    int next = video->info.cur + 1;
+    int next = video->info.current_frame + 1;
     if (next >= video->info.count) {
         next = 0;
     }
