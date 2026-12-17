@@ -12,6 +12,8 @@ enum LocalPlayerLimits {
 struct StatePacket;
 struct RVec3;
 class CollVolume;
+class MemBuffer;  // memstream.cpp
+class MemStream;  // memstream.cpp
 
 extern "C" {
 int CheckRayActivePhobs(const RVec3* from, const RVec3* to, RVec3* hit, RVec3* n, s32* tri, CollVolume** body, int (*filter)(s32));
@@ -20,7 +22,7 @@ s32 GetPhysViewCount(void);
 void SwapCarControllers(int a, int b);
 void SetWorldMorphWeight(int i, f32 weight);
 void PhysTaskResetMorphs(void);
-void InitializeRacePhysics(s32 stream);
+void InitializeRacePhysics(MemBuffer* bodies);
 void EnterPostRacePhysics(void);
 void PostRacePhobs(void);
 void CleanupRaceSession(void);

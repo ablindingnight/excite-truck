@@ -87,13 +87,13 @@ void SetPhobStatePacketOffset(CollVolume* p, s32 offset);
 int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* hit, RVec3* n, s32* tri, CollVolume** body, CollVolume** list, int count,
                         int (*filter)(s32));
 void PhysReplayAddBody(void* p);
-void MemStreamReadU32(s32 stream, s32* out);
-s32 GetStreamPosition(s32 stream);
-void MemStreamMap(s32 stream, void* out, s32 bytes);
-void SetMemoryStreamPosition(s32 stream, s32 pos);
-s32 CreateMemStream(s32 buffer);
-void ResetMemStreamPosition(s32 stream);
-void DeleteMemStream(s32 stream);
+void MemStreamReadU32(MemStream* stream, s32* out);
+s32 GetStreamPosition(MemStream* stream);
+void MemStreamMap(MemStream* stream, void** out, s32 bytes);
+void SetMemoryStreamPosition(MemStream* stream, s32 pos);
+MemStream* CreateMemStream(MemBuffer* buffer);
+void ResetMemStreamPosition(MemStream* stream);
+void DeleteMemStream(MemStream* stream);
 s64 __div2i(s64 a, s64 b);
 void ResetWorldMorphs(void);
 void InitializeCrashMode(void);
@@ -593,7 +593,7 @@ int HandlePhobMessageType(BodyDesc* message) {
     return 1;
 }
 
-int ReadNextPhob(s32 stream, CollVolume** out, int pass) {
+int ReadNextPhob(MemStream* stream, CollVolume** out, int pass) {
     s32 pos;
     BodyDesc* m = 0;
     s32 at;
@@ -603,9 +603,9 @@ int ReadNextPhob(s32 stream, CollVolume** out, int pass) {
         return 0;
     }
     at = GetStreamPosition(stream);
-    MemStreamMap(stream, &m, sizeof(BodyDesc));
+    MemStreamMap(stream, (void**)&m, sizeof(BodyDesc));
     SetMemoryStreamPosition(stream, at);
-    MemStreamMap(stream, &m, m->size);
+    MemStreamMap(stream, (void**)&m, m->size);
     if (pass == HandlePhobMessageType(m)) {
         r = CreatePhobOfType(m, pos);
     } else {
@@ -799,9 +799,9 @@ static inline void Seeds(void) {
     SeedRandomGenerator(5, gRandomSeeds5[0], gRandomSeeds5[1]);
 }
 
-void InitializeRacePhysics(s32 stream) {
+void InitializeRacePhysics(MemBuffer* bodies) {
     int i;
-    s32 s;
+    MemStream* s;
     int pass;
     ClearUpdateList();
     gCarElemCount = *GetPhysicsSeed();
@@ -863,7 +863,7 @@ void InitializeRacePhysics(s32 stream) {
     gPhysicsTickMessageBuffer.len = 0;
     gPhysMsgBuffer.len = 0;
     gPhysEventBuffer.len = 0;
-    s = CreateMemStream(stream);
+    s = CreateMemStream(bodies);
     InitializeCornerPool();
     KeepSystemAlive();
     for (pass = 0; pass < 3; pass++) {

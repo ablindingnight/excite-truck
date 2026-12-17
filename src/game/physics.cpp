@@ -30,14 +30,14 @@
 #include "game/weather.h"
 
 extern "C" {
-s32 CreateMemBuffer(s32 size);
-s32 CreateMemStream(s32);
-void ResetMemStreamPosition(s32);
-void DeleteMemoryBuffer(s32 buffer);
-void DeleteMemStream(s32 stream);
-void WriteValueToStream(s32 stream, s32 v);
-s32 GetStreamPosition(s32 stream);
-void MemStreamWrite(s32 stream, void* src, s32 bytes);
+MemBuffer* CreateMemBuffer(s32 size);
+MemStream* CreateMemStream(MemBuffer* buffer);
+void ResetMemStreamPosition(MemStream* stream);
+void DeleteMemoryBuffer(MemBuffer* buffer);
+void DeleteMemStream(MemStream* stream);
+void WriteValueToStream(MemStream* stream, s32 v);
+s32 GetStreamPosition(MemStream* stream);
+void MemStreamWrite(MemStream* stream, const void* src, s32 bytes);
 void OnPhysicsInit(void);
 void OnPhysicsShutdown(void);
 void InstallPgfxHandler(void);
@@ -86,8 +86,8 @@ s32 gPhysMessageSize;
 f32 gPhysicsWaitTime;
 u8 gRaceEndPending;
 s32 lbl_8055E3D8;
-s32 gPhysicsInitBuffer;
-s32 gPhysicsInitStream;
+MemBuffer* gPhysicsInitBuffer;
+MemStream* gPhysicsInitStream;
 u8 gPhysicsInitialized;
 s32 gPostRaceMode;
 u8 gPostRacePending;

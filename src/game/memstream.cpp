@@ -54,7 +54,7 @@ void SetMemoryStreamPosition(MemStream* stream, s32 pos) { stream->pos = pos; }
 
 s32 GetStreamPosition(MemStream* stream) { return stream->pos; }
 
-void WriteValueToStream(MemStream* stream, u32 v) {
+void WriteValueToStream(MemStream* stream, s32 v) {
     memcpy(stream->buf->data + stream->pos, &v, sizeof(v));
     stream->pos += sizeof(v);
 }
@@ -64,7 +64,7 @@ void MemStreamWrite(MemStream* stream, const void* src, s32 bytes) {
     stream->pos += bytes;
 }
 
-void MemStreamReadU32(MemStream* stream, u32* out) {
+void MemStreamReadU32(MemStream* stream, s32* out) {
     memcpy(out, stream->buf->data + stream->pos, sizeof(*out));
     stream->pos += sizeof(*out);
 }
