@@ -68,6 +68,15 @@ struct PPinDesc {
     const ValVec3* at;
 };
 
+// Two particles pulled together along an axis of a moving frame. Names unproven.
+struct PLink {
+    s32 a;      // offset 0x0
+    s32 b;      // offset 0x4
+    f32 c;      // offset 0x8
+    RVec3 d;    // offset 0xC
+    const ValMatrix* g;    // offset 0x18
+};
+
 // The descriptor prefix of a loaded CarMesh.
 struct PSysDesc {
     PanelVert* verts;   // offset 0x0

@@ -35,14 +35,6 @@ struct PAnchor {
     u8 on;            // offset 0x14
 };
 
-struct PLink {
-    s32 a;      // offset 0x0
-    s32 b;      // offset 0x4
-    f32 c;      // offset 0x8
-    RVec3 d;    // offset 0xC
-    const ValMatrix* g;    // offset 0x18
-};
-
 
 
 extern "C" {

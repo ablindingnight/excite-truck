@@ -8,105 +8,37 @@
 #include "game/byteswap.h"
 #include "game/carmesh.h"
 
-
-struct MeshVert {
-    void Swap(void) {
-        for (int i = 0; i < sizeof(w) / sizeof(w[0]); i++) {
-            SwapWord(&w[i]);
-        }
-    }
-    u32 w[5];
-};
-
-struct MeshFace {
-    void Swap(void) {
-        for (int i = 0; i < sizeof(w) / sizeof(w[0]); i++) {
-            SwapWord(&w[i]);
-        }
-    }
-    u32 w[4];
-};
-
-struct MeshStrip {
-    void Swap(void) {
-        SwapWord(&w[0]);
-        SwapWord(&w[1]);
-        SwapWord(&vert);
-    }
-    u32 w[2];
-    MeshVert* vert;  // offset 0x8
-};
-
-struct MeshBone {
-    void Swap(void) {
-        for (int i = 0; i < sizeof(w) / sizeof(w[0]); i++) {
-            SwapWord(&w[i]);
-        }
-    }
-    u32 w[7];
-};
-
-struct MeshHeader {
-    MeshVert* verts;    // offset 0x0
-    MeshFace* faces;    // offset 0x4
-    MeshStrip* strips;  // offset 0x8
-    MeshBone* bones;    // offset 0xC
-    s32 numVerts;       // offset 0x10
-    s32 numFaces;       // offset 0x14
-    s32 numStrips;      // offset 0x18
-    s32 numBones;       // offset 0x1C
-};
-
 // Turns a file offset into a pointer, keeping null as null.
-static inline void Fix(void** p, u32 base) {
-    if (*p) {
-        *p = (void*)(base + (u32)*p);
+template <class T>
+static inline void Fix(T*& p, u32 base) {
+    if (p) {
+        p = (T*)(base + (u32)p);
     } else {
-        *p = 0;
+        p = 0;
     }
 }
 
-struct MeshPart {
-    void Swap(void) {
-        for (int i = 0; i < 7; i++) {
-            SwapWordLocal(&w[i]);
-        }
-    }
-    u32 w[7];
-};
-
-
 extern "C" {
 
-void FixMeshHeaders(MeshHeader* m, u32 base) {
-    Fix((void**)&m->verts, base);
-    Fix((void**)&m->faces, base);
-    Fix((void**)&m->strips, base);
-    Fix((void**)&m->bones, base);
-    MeshVert* vertex;
-    int iv;
-    MeshFace* face;
-    int jf;
-    MeshStrip* strip;
-    int ks;
-    MeshBone* bone;
-    int lb;
-    for (iv = 0; iv < m->numVerts; iv++) {
-        vertex = &m->verts[iv];
-        vertex->Swap();
+void FixMeshHeaders(PSysDesc* m, u32 base) {
+    Fix(m->verts, base);
+    Fix(m->edges, base);
+    Fix(m->pins, base);
+    Fix(m->links, base);
+    int i;
+    for (i = 0; i < m->nVerts; i++) {
+        SwapWords(&m->verts[i], sizeof(PanelVert) / sizeof(u32));
     }
-    for (jf = 0; jf < m->numFaces; jf++) {
-        face = &m->faces[jf];
-        face->Swap();
+    for (i = 0; i < m->nEdges; i++) {
+        SwapWords(&m->edges[i], sizeof(PEdgeDesc) / sizeof(u32));
     }
-    for (ks = 0; ks < m->numStrips; ks++) {
-        strip = &m->strips[ks];
-        strip->Swap();
-        m->strips[ks].vert = &m->verts[(u32)m->strips[ks].vert];
+    for (i = 0; i < m->nPins; i++) {
+        SwapWords(&m->pins[i], sizeof(PPinDesc) / sizeof(u32));
+        // The file holds the number of the vertex.
+        m->pins[i].at = &m->verts[(u32)m->pins[i].at].pos;
     }
-    for (lb = 0; lb < m->numBones; lb++) {
-        bone = &m->bones[lb];
-        bone->Swap();
+    for (i = 0; i < m->nLinks; i++) {
+        SwapWords(&m->links[i], sizeof(PLink) / sizeof(u32));
     }
 }
 
@@ -121,10 +53,8 @@ CarMesh* LoadCarMesh(const char* name) {
         GamePanic("car mesh version mismatch: %d != %d", version, 0);
     }
     if (swap) {
-        for (int i = 0; i < 8; i++) {
-            ((MeshPart*)mesh)[i].Swap();
-        }
-        FixMeshHeaders((MeshHeader*)mesh, (u32)mesh);
+        SwapWords(mesh, sizeof(CarMesh) / sizeof(u32));
+        FixMeshHeaders(mesh, (u32)mesh);
     }
     return mesh;
 }
