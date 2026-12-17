@@ -217,7 +217,7 @@ inline void RingSet::Load(ValueNode* node) {
 
 inline void RingMaster::CheckOrder(RingSet* set) {
     if (set->count > 2) {
-        V3 d0;
+        ValVec3 d0;
         int k;
         Ring* a = &gRings.data[set->first];
         Ring* b = &gRings.data[set->first + 1];
@@ -225,7 +225,7 @@ inline void RingMaster::CheckOrder(RingSet* set) {
         d0.y = b->frame.pos.y - a->frame.pos.y;
         d0.z = b->frame.pos.z - a->frame.pos.z;
         for (k = set->first + 2; k < set->first + set->count; k++) {
-            V3 d;
+            ValVec3 d;
             Ring* p = &gRings.data[k - 1];
             Ring* q = &gRings.data[k];
             d.x = q->frame.pos.x - p->frame.pos.x;
@@ -406,7 +406,7 @@ int CountRingsPassedByPlayer(const char* name, int player) {
         for (i = 0; i < gRingSets.count; i++) {
             if (strcasecmp(gRingSets.data[i].name, name) == 0) {
                 Ring* r = &gRings.data[i];
-                V3 d;
+                ValVec3 d;
                 d.x = r->frame.pos.x - rec->mtx.pos.x;
                 d.y = r->frame.pos.y - rec->mtx.pos.y;
                 d.z = r->frame.pos.z - rec->mtx.pos.z;

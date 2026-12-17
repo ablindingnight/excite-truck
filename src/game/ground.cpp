@@ -18,11 +18,11 @@ extern const s16 kAnimObjectInitialFlags = -2;  // initial signed surface state 
 
 extern "C" {
 
-int ProjectToGroundPlane(const V3* from, const V3* at, V3* outPos, V3* outNormal, s16* flags, s32* material,
-                         f32 maxDist) {
-    V3 ground_pos = *from;
-    V3 n;
-    V3 d;
+int ProjectToGroundPlane(const ValVec3* from, const ValVec3* at, ValVec3* outPos, ValVec3* outNormal, s16* flags,
+                         s32* material, f32 maxDist) {
+    ValVec3 ground_pos = *from;
+    ValVec3 n;
+    ValVec3 d;
     f32 dist;
     if (!ProjectToGround(flags, from, &ground_pos, &n, material)) {
         return 0;
@@ -55,7 +55,7 @@ void EndProfileZone(void) {}
 
 f32 GetGroundHeightWithHint(s16* flags, f32 x, f32 z) {
     ValV3 p(x, 0.0f, z);
-    V3 out;
+    ValVec3 out;
     if (ProjectToGround(flags, &p, &out, 0, 0)) {
         return out.y;
     }
@@ -63,24 +63,24 @@ f32 GetGroundHeightWithHint(s16* flags, f32 x, f32 z) {
 }
 
 int SnapToGroundWithHint(s16* flags, ValVec3* pos) {
-    V3 from = *pos;
+    ValVec3 from = *pos;
     return ProjectToGround(flags, &from, pos, 0, 0);
 }
 
 int GetGroundAt(s16* flags, ValVec3* pos, ValVec3* normal, s32* material) {
-    V3 from = *pos;
+    ValVec3 from = *pos;
     return ProjectToGround(flags, &from, pos, normal, material);
 }
 
 int QueryGroundAt(s16* flags, ValVec3* pos, ValVec3* normal, s32* material, f32 x, f32 z) {
-    V3 from;
+    ValVec3 from;
     from.Set(x, pos->y, z);
     return ProjectToGround(flags, &from, pos, normal, material);
 }
 
 int ProjectPointToGround(s16* flags, const ValVec3* at, ValVec3* outPos, ValVec3* outNormal, s32* material,
                          f32 maxDist) {
-    V3 probe_pos;
+    ValVec3 probe_pos;
     f32 z;
     f32 y;
     f32 x;
@@ -102,7 +102,7 @@ int ProjectPointToGround(s16* flags, const ValVec3* at, ValVec3* outPos, ValVec3
 f32 GetGroundHeightKeepHint(const s16* flags, f32 x, f32 z) {
     s16 h = *flags;
     ValV3 p(x, 0.0f, z);
-    V3 out;
+    ValVec3 out;
     if (ProjectToGround(&h, &p, &out, 0, 0)) {
         return out.y;
     }
@@ -111,21 +111,21 @@ f32 GetGroundHeightKeepHint(const s16* flags, f32 x, f32 z) {
 
 int SnapToGroundKeepHint(const s16* flags, ValVec3* pos) {
     s16 h = *flags;
-    V3 from = *pos;
+    ValVec3 from = *pos;
     pos->y = 0.0f;
     return ProjectToGround(&h, &from, pos, 0, 0);
 }
 
 int GetGroundAtXZ(const s16* flags, ValVec3* pos, ValVec3* normal, s32* material, f32 x, f32 z) {
     s16 h = *flags;
-    V3 from;
+    ValVec3 from;
     from.Set(x, pos->y, z);
     return ProjectToGround(&h, &from, pos, normal, material);
 }
 
 f32 GetGroundHeightNoHint(f32 x, f32 z) {
     ValV3 p(x, 0.0f, z);
-    V3 out;
+    ValVec3 out;
     if (ProjectToGround(0, &p, &out, 0, 0)) {
         return out.y;
     }
@@ -133,12 +133,12 @@ f32 GetGroundHeightNoHint(f32 x, f32 z) {
 }
 
 int SnapToGround(ValVec3* pos) {
-    V3 from = *pos;
+    ValVec3 from = *pos;
     return ProjectToGround(0, &from, pos, 0, 0);
 }
 
 int GetGroundPointAndNormal(ValVec3* pos, ValVec3* normal, s32* material) {
-    V3 from = *pos;
+    ValVec3 from = *pos;
     return ProjectToGround(0, &from, pos, normal, material);
 }
 

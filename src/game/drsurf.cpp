@@ -54,7 +54,7 @@ union WGPipe {
 
 // Two-bone weighted vertex.
 struct SkinVtx {
-    V3 pos;       // offset 0x0
+    ValVec3 pos;  // offset 0x0
     u8 bone_vector_index_a;        // offset 0xC
     u8 bone_vector_index_b;        // offset 0xD
     u8 bone_weight_a;        // offset 0xE
@@ -63,13 +63,13 @@ struct SkinVtx {
 
 // Bone-delta vertex with one weight.
 struct DirVtx {
-    V3 pos;       // offset 0x0
+    ValVec3 pos;  // offset 0x0
     f32 w;        // offset 0xC
 };
 
 // Two morph targets.
 struct MorphVtx {
-    V3 pos;         // offset 0x0
+    ValVec3 pos;    // offset 0x0
     s16 a[3];       // offset 0xC
     s16 b[3];       // offset 0x12
     u8 ia;          // offset 0x18
@@ -79,7 +79,7 @@ struct MorphVtx {
 
 // Y-morph (wobble) vertex.
 struct YMorphVtx {
-    V3 pos;       // offset 0x0
+    ValVec3 pos;  // offset 0x0
     s16 da;       // offset 0xC
     s16 db;       // offset 0xE
     u8 ia;        // offset 0x10
@@ -88,7 +88,7 @@ struct YMorphVtx {
 };
 
 struct DirYMorphVtx {
-    V3 pos;       // offset 0x0
+    ValVec3 pos;  // offset 0x0
     f32 w;        // offset 0xC
     s16 da;       // offset 0x10
     s16 db;       // offset 0x12
@@ -98,7 +98,7 @@ struct DirYMorphVtx {
 };
 
 struct SkinYMorphVtx {
-    V3 pos;       // offset 0x0
+    ValVec3 pos;  // offset 0x0
     u8 bone_vector_index_a;        // offset 0xC
     u8 bone_vector_index_b;        // offset 0xD
     u8 bone_weight_a;        // offset 0xE
@@ -111,7 +111,7 @@ struct SkinYMorphVtx {
 };
 
 struct SkinMorphVtx {
-    V3 pos;       // offset 0x0
+    ValVec3 pos;  // offset 0x0
     u8 bone_vector_index_a;        // offset 0xC
     u8 bone_vector_index_b;        // offset 0xD
     u8 bone_weight_a;        // offset 0xE
@@ -145,7 +145,7 @@ struct DeformQueue {
 extern f32 gGxPositionMatrix[4][4];
 extern ValMatrix gGxModelMatrix;
 extern ValMatrix gGxCamera;
-extern V3 gGxCameraSide;
+extern ValVec3 gGxCameraSide;
 
 extern ValMatrix gBoneMatrices[22];
 extern u8 gGxResetCurrentMtx;
@@ -183,7 +183,7 @@ static inline int Queue(DeformQueue* q, int n, void* src, void* dst) {
     return 0;
 }
 
-static inline void Skin2(const SkinVtx* v, V3* out, int n) {
+static inline void Skin2(const SkinVtx* v, ValVec3* out, int n) {
     for (int i = n; i > 0; i--) {
         const BVec* a = &gBoneVectors[v->bone_vector_index_a];
         const BVec* b = &gBoneVectors[v->bone_vector_index_b];
@@ -223,7 +223,7 @@ void DrawSkinnedSurfTwoTex(Surf* s) {
     SkinVtx* v;
     int n = s->nverts;
     v = (SkinVtx*)s->verts;
-    V3* out = (V3*)AllocDynData(n * 0xC);
+    ValVec3* out = (ValVec3*)AllocDynData(n * 0xC);
     if (out) {
         Skin2(v, out, n);
         GXSetArray(GX_VA_POS, out, 0xC);
@@ -257,7 +257,7 @@ void DrawSkinnedSurfNrmTex(Surf* s) {
     SkinVtx* v;
     int n = s->nverts;
     v = (SkinVtx*)s->verts;
-    V3* out = (V3*)AllocDynData(n * 0xC);
+    ValVec3* out = (ValVec3*)AllocDynData(n * 0xC);
     if (!out) {
         DrawUnskinnedSurfNrmTex(s);
         return;
@@ -273,7 +273,7 @@ void DrawSkinnedSurfClrTex(Surf* s) {
     SkinVtx* v;
     int n = s->nverts;
     v = (SkinVtx*)s->verts;
-    V3* out = (V3*)AllocDynData(n * 0xC);
+    ValVec3* out = (ValVec3*)AllocDynData(n * 0xC);
     if (out) {
         Skin2(v, out, n);
         GXSetArray(GX_VA_POS, out, 0xC);
@@ -287,10 +287,10 @@ void DrawDirectionalSurf(Surf* s) {
     DirVtx* v;
     int n = s->nverts;
     v = (DirVtx*)s->verts;
-    V3* out = (V3*)AllocDynData(n * 0xC);
+    ValVec3* out = (ValVec3*)AllocDynData(n * 0xC);
     if (out) {
         if (!Queue(&gBoneDeltaQueue, n, v, out)) {
-            V3* o = out;
+            ValVec3* o = out;
             for (; n > 0; n--) {
                 f32 w = v->w;
                 AddScaledVec3(o, v->pos, gGxCameraSide, w);
@@ -309,12 +309,12 @@ static inline f32 DecodeMorphDelta(s16 raw) { return (1.0f / 255) * raw; }
 
 // Two-target displacement shared by plain and skinned morph vertices.
 template <class Vertex>
-static inline void ApplyMorph(V3* o, const V3& p, const Vertex* v) {
+static inline void ApplyMorph(ValVec3* o, const ValVec3& p, const Vertex* v) {
     f32 wa = gGxMorphWeights[v->ia];
     f32 wb = gGxMorphWeights[v->ib];
-    V3 a;
+    ValVec3 a;
     a.Set(DecodeMorphDelta(v->a[0]), DecodeMorphDelta(v->a[1]), DecodeMorphDelta(v->a[2]));
-    V3 b;
+    ValVec3 b;
     b.Set(DecodeMorphDelta(v->b[0]), DecodeMorphDelta(v->b[1]), DecodeMorphDelta(v->b[2]));
     o->x = p.x + a.x * wa;
     o->y = p.y + a.y * wa;
@@ -328,10 +328,10 @@ void DrawMorphSurf(Surf* s) {
     MorphVtx* v;
     int n = s->nverts;
     v = (MorphVtx*)s->verts;
-    V3* out = (V3*)AllocDynData(n * 0xC);
+    ValVec3* out = (ValVec3*)AllocDynData(n * 0xC);
     if (out) {
         MorphVtx* m = v;
-        V3* o = out;
+        ValVec3* o = out;
         for (int i = n; i > 0; i--) {
             ApplyMorph(o, v->pos, m);
             m++;
@@ -350,11 +350,11 @@ void DrawYMorphSurf(Surf* s) {
     PSVECDistance(&gGxCamera.pos, &v->pos);
     int n = s->nverts;
     gYMorphVertexCount += n;
-    V3* out = (V3*)AllocDynData(n * 0xC);
+    ValVec3* out = (ValVec3*)AllocDynData(n * 0xC);
     if (out) {
         if (!Queue(&gYMorphQueue, n, v, out)) {
             YMorphVtx* m = v;
-            V3* o = out;
+            ValVec3* o = out;
             for (; n > 0; n--) {
                 f32 vx;
                 f32 b;
@@ -384,13 +384,13 @@ void DrawYMorphSurf(Surf* s) {
     }
 }
 
-static inline void SkinMorphVertex(V3* o, const SkinMorphVtx* v) {
+static inline void SkinMorphVertex(ValVec3* o, const SkinMorphVtx* v) {
 
     const BVec* ba = &gBoneVectors[v->bone_vector_index_a];
     const BVec* bb = &gBoneVectors[v->bone_vector_index_b];
     f32 w0 = (1.0f / 255) * v->bone_weight_a;
     f32 w1 = (1.0f / 255) * v->bone_weight_b;
-    V3 p;
+    ValVec3 p;
     AddScaledVec3(&p, v->pos, *ba, w0);
     AddScaledVec3(&p, p, *bb, w1);
     ApplyMorph(o, p, v);
@@ -401,9 +401,9 @@ void DrawSkinMorphSurf(Surf* s) {
     SkinMorphVtx* v;
     int n = s->nverts;
     v = (SkinMorphVtx*)s->verts;
-    V3* out = (V3*)AllocDynData(n * 0xC);
+    ValVec3* out = (ValVec3*)AllocDynData(n * 0xC);
     if (out) {
-        V3* o = out;
+        ValVec3* o = out;
         for (int i = n; i > 0; i--) {
             SkinMorphVertex(o, v);
             v++;
@@ -418,7 +418,7 @@ void DrawSkinMorphSurf(Surf* s) {
 
 // Inline boundary supported by MWCC register allocation: exact replay; morph weight wa fits the window between the same definitions; six helper-free misses.
 // Original helper structure and name unconfirmed.
-static inline void ApplySkinYMorph(V3* o, const V3& p, const SkinYMorphVtx* v) {
+static inline void ApplySkinYMorph(ValVec3* o, const ValVec3& p, const SkinYMorphVtx* v) {
     f32 wa = gGxMorphWeights[v->ia];
     f32 wb = gGxMorphWeights[v->ib];
     f32 a = DecodeMorphDelta(v->da);
@@ -430,12 +430,12 @@ static inline void ApplySkinYMorph(V3* o, const V3& p, const SkinYMorphVtx* v) {
 
 // Inline boundary supported by MWCC register allocation: exact replay; w1 fits the window between the same definitions; five natural misses.
 // Original helper structure and name unconfirmed.
-static inline void SkinYMorphVertex(V3* o, const SkinYMorphVtx* v) {
+static inline void SkinYMorphVertex(ValVec3* o, const SkinYMorphVtx* v) {
     const BVec* ba = &gBoneVectors[v->bone_vector_index_a];
     const BVec* bb = &gBoneVectors[v->bone_vector_index_b];
     f32 w0 = (1.0f / 255) * v->bone_weight_a;
     f32 w1 = (1.0f / 255) * v->bone_weight_b;
-    V3 p;
+    ValVec3 p;
     AddScaledVec3(&p, v->pos, *ba, w0);
     AddScaledVec3(&p, p, *bb, w1);
     ApplySkinYMorph(o, p, v);
@@ -445,9 +445,9 @@ void DrawSkinYMorphSurf(Surf* s) {
     SkinYMorphVtx* v;
     int n = s->nverts;
     v = (SkinYMorphVtx*)s->verts;
-    V3* out = (V3*)AllocDynData(n * 0xC);
+    ValVec3* out = (ValVec3*)AllocDynData(n * 0xC);
     if (out) {
-        V3* o = out;
+        ValVec3* o = out;
         for (int i = n; i > 0; i--) {
             SkinYMorphVertex(o, v);
             v++;
@@ -464,17 +464,17 @@ void DrawDirYMorphSurf(Surf* s) {
     DirYMorphVtx* v;
     int n = s->nverts;
     v = (DirYMorphVtx*)s->verts;
-    V3* out = (V3*)AllocDynData(n * 0xC);
+    ValVec3* out = (ValVec3*)AllocDynData(n * 0xC);
     if (out) {
         if (!Queue(&gBoneDeltaYMorphQueue, n, v, out)) {
-            V3* o = out;
+            ValVec3* o = out;
             for (int i = n; i > 0; i--) {
                 f32 a;
                 f32 wa;
                 f32 wb;
                 f32 w;
                 f32 b;
-                V3 p;
+                ValVec3 p;
                 w = v->w;
                 AddScaledVec3(&p, v->pos, gGxCameraSide, w);
                 const int ia = v->ia;
@@ -499,16 +499,16 @@ void DrawDirYMorphSurf(Surf* s) {
 
 void DrawMatrixSkinnedSurf(Surf* s) {
     int n;
-    V3* out;
+    ValVec3* out;
     const ValMatrix* ma;
     const SkinVtx* v = (const SkinVtx*)s->verts;
     n = s->nverts;
-    out = (V3*)AllocDynData(0xC * n);
+    out = (ValVec3*)AllocDynData(0xC * n);
     if (out) {
         for (int i = 0; i < n; i++) {
             f32 w1;
             f32 w0;
-            V3 b, a;
+            ValVec3 b, a;
             const ValMatrix* mb;
             ma = &gBoneMatrices[v[i].bone_vector_index_a >> 2];
             mb = &gBoneMatrices[v[i].bone_vector_index_b >> 2];
@@ -536,7 +536,7 @@ void DrawSkinnedSurfNrm(Surf* s) {
     SkinVtx* v;
     int n = s->nverts;
     v = (SkinVtx*)s->verts;
-    V3* out = (V3*)AllocDynData(n * 0xC);
+    ValVec3* out = (ValVec3*)AllocDynData(n * 0xC);
     if (!out) {
         DrawUnskinnedSurfNrm(s);
         return;
@@ -548,14 +548,14 @@ void DrawSkinnedSurfNrm(Surf* s) {
 }
 
 void DrawShadowVolumeSurf(Surf* s) {
-    V3* o;
-    V3* p = (V3*)s->verts;
-    V3* nrm = (V3*)s->attr;
+    ValVec3* o;
+    ValVec3* p = (ValVec3*)s->verts;
+    ValVec3* nrm = (ValVec3*)s->attr;
     int n = s->nverts;
-    V3* out = (V3*)AllocDynData(n * 0xC);
+    ValVec3* out = (ValVec3*)AllocDynData(n * 0xC);
     if (out) {
-        V3 l;
-        const V3* dir = GetGxLightDir();
+        ValVec3 l;
+        const ValVec3* dir = GetGxLightDir();
         const Mat3* rot = &gGxModelMatrix.rot;
         MulVecT(&l, dir, rot);
         o = out;
@@ -614,12 +614,12 @@ static inline void SurfFog(Surf* s, int n, u32* col, f32* uv) {
     f32* suv;
     u32* c;
     u32* src;
-    V3* p;
-    p = (V3*)s->verts;
+    ValVec3* p;
+    p = (ValVec3*)s->verts;
     src = (u32*)s->attr;
     c = col;
     suv = (f32*)s->uv;
-    V3 d;
+    ValVec3 d;
     const f32* g = (const f32*)gBoneVectors;
     const f32* a = (const f32*)&gGxCamera;
     const f32* m = (const f32*)&gGxModelMatrix;
@@ -1154,7 +1154,7 @@ static inline void SkinJob(DeformJob* j) {
     int n = j->n;
     for (int i = 0; i < n; i++) {
         const SkinVtx* v = &((const SkinVtx*)j->src)[i];
-        V3* o = &((V3*)j->dst)[i];
+        ValVec3* o = &((ValVec3*)j->dst)[i];
         const BVec* a = &gBoneVectors[v->bone_vector_index_a];
         const BVec* b = &gBoneVectors[v->bone_vector_index_b];
         f32 w0 = (1.0f / 255) * v->bone_weight_a;
@@ -1168,7 +1168,7 @@ static inline void SkinJob(DeformJob* j) {
 static inline void CopyXYZ(f32* pout, u8* in, int pc, int stride) {
     f32* out = pout;
     for (int i = 0; i < pc; i++) {
-        SetVec((V3*)out, ((f32*)in)[0], ((f32*)in)[1], ((f32*)in)[2]);
+        SetVec((ValVec3*)out, ((f32*)in)[0], ((f32*)in)[1], ((f32*)in)[2]);
         in += stride;
         out += 3;
     }
@@ -1305,16 +1305,16 @@ void ProcessDeformQueues(void) {
                 break;
             }
             pout = (f32*)LC_BUF(buf) + 0x540;
-            V3* o = (V3*)pout;
+            ValVec3* o = (ValVec3*)pout;
             for (int i = 0; i < pc; i++) {
-                V3 d = gGxCameraSide;
+                ValVec3 d = gGxCameraSide;
                 // Same body as DrawDirYMorphSurf's (EXACT) unqueued dir-y-morph loop; wa must be declared before a.
                 f32 wa;
                 f32 a;
                 f32 wb;
                 f32 w;
                 f32 b;
-                V3 p;
+                ValVec3 p;
                 w = v->w;
                 AddScaledVec3(&p, v->pos, d, w);
                 const int ia = v->ia;

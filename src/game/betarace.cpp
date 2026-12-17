@@ -763,7 +763,7 @@ struct Puddle {
         r = rad;
         from_file = fromFile;
     }
-    V3 pos;  // offset 0x0
+    ValVec3 pos;  // offset 0x0
     f32 r;   // offset 0xC
     u8 from_file;  // offset 0x10
 };
@@ -1527,7 +1527,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
     int boosting;
     int over;
     CarBody* race_car;
-    V3 lastPos;
+    ValVec3 lastPos;
     f32 cur = MaxF(shown, 0.0f);
     s32 gain = master->coins.Collect(id);
     add = hud->Advance();
@@ -2922,7 +2922,7 @@ inline void BetaMaster::DrawGround(void) {
     for (int i = 0; i < puddles.count; i++) {
         Puddle* puddle = puddles.data[i];
         if (puddle->from_file) {
-            V3 endpoints[2] = {puddle->pos, puddle->pos};
+            ValVec3 endpoints[2] = {puddle->pos, puddle->pos};
             endpoints[0].y -= 0.75f;
             endpoints[1].y += 0.75f;
             DrawLineSegment(&endpoints[0], &endpoints[1], col, puddle->r);
@@ -3013,7 +3013,7 @@ inline void Pickup::Draw(Color col) {
 
 // The morph gadget: two rings turning against each other, each step 0.75 times smaller.
 inline void DrawMorph(const RVec3& pos, int tex, int realClock) {
-    V3 p;
+    ValVec3 p;
     Mat3 sc;
     ValMatrix b;
     ValMatrix a;
@@ -3108,7 +3108,7 @@ inline void DrawSpin(const RVec3& pos, const ValMatrix* src) {
     const f32 halfz = (box[5] - box[4]) / 2.0f;
     const f32 deltay = box[3] - box[2];
     ValV3 c(box[0] + (box[1] - box[0]) / 2.0f, box[2] + deltay / 2.0f, box[4] + halfz);
-    V3 n;
+    ValVec3 n;
     ScaleVector(&n, c, -1.0f);
     MulVecM(&n, &n, &b.rot);
     f32 lift = 0.0f;

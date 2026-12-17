@@ -577,7 +577,7 @@ f32 CalculateTimeDifference(const IdealFollower* follower, const IdealFollower* 
     return b - a;
 }
 
-int IsMovingBackward(LineFollower* follower, V3* velocity, f32 threshold) {
+int IsMovingBackward(LineFollower* follower, ValVec3* velocity, f32 threshold) {
     if (!follower->il.seg || !follower->line->points) {
         return 0;
     }

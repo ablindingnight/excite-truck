@@ -25,7 +25,7 @@ void DestroyParticleSystem(PartSys* sys);
 PartSys* LoadParticleSystem(const char* name);
 void ProcessPartSystemRelease(PartSys* sys);
 void EmitParticles(PartSys* sys, const ValVec3* pos, const ValVec3* dir);
-void EmitDustTrail(PartSys* sys, const V3* pos, const V3* dir, f32 size);
+void EmitDustTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 size);
 void EmitParticleTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 angVel);
 }
 

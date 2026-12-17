@@ -31,8 +31,8 @@
 
 struct Particle {
     Particle(void);
-    V3 pos;      // offset 0x0
-    V3 vel;      // offset 0xC
+    ValVec3 pos;  // offset 0x0
+    ValVec3 vel;  // offset 0xC
     f32 birth;   // offset 0x18
     u8 rot;      // offset 0x1C
     u8 frame;    // offset 0x1D
@@ -82,8 +82,8 @@ struct PartSys : PartParams {
     void Update(f32 time);
     void Draw(void);
     s32 Tex(void) const { return tex; }  // Name of the getter unproven
-    void Add(const V3* pos, const V3* vel, f32 angVel, f32 size);
-    void Integrate(V3* out, const Particle* particle, f32 age);
+    void Add(const ValVec3* pos, const ValVec3* vel, f32 angVel, f32 size);
+    void Integrate(ValVec3* out, const Particle* particle, f32 age);
     void DrawSprites(Particle* particle, int n);
     void DrawAnimated(Particle* particle, int n);
     f32 CellOf(int n) { return n * cell; }
@@ -167,9 +167,9 @@ int FindPartTypeByName(TypeTable* types, const char* name, s32* idx);
 void SortPartSysByPriority(SysList* all);
 void OnPartSysCreated(const char* name, PartSys* s);
 void fn_8028F5A4(void);
-void EmitSizedParticle(PartSys* sys, const V3* pos, const V3* dir, f32 size);
-void EmitParticleEffect(PartSys* sys, const V3* pos, const V3* dir, f32 scale);
-void EmitSpinningParticle(PartSys* sys, const V3* pos, const V3* dir, f32 angVel);
+void EmitSizedParticle(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 size);
+void EmitParticleEffect(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 scale);
+void EmitSpinningParticle(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 angVel);
 void LoadParticleParams(PartParams* params, ValueNode* node);
 
 void ResetParticleGlobals(void) {
@@ -305,7 +305,9 @@ void ProcessPartSystemRelease(PartSys* sys) {
 
 void EmitParticles(PartSys* sys, const ValVec3* pos, const ValVec3* dir) { EmitParticleEffect(sys, pos, dir, 1.0f); }
 
-void EmitDustTrail(PartSys* sys, const V3* pos, const V3* dir, f32 size) { EmitSizedParticle(sys, pos, dir, size); }
+void EmitDustTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 size) {
+    EmitSizedParticle(sys, pos, dir, size);
+}
 
 void EmitParticleTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 angVel) {
     EmitSpinningParticle(sys, pos, dir, angVel);
@@ -571,7 +573,8 @@ void SortPartSysByPriority(SysList* all) {
     }
 }
 
-void CalcParticleVelocity(V3* out, const V3* dir, const V3* spread, const V3* scale, f32 kick, f32 emission_scale) {
+void CalcParticleVelocity(ValVec3* out, const ValVec3* dir, const ValVec3* spread, const ValVec3* scale, f32 kick,
+                          f32 emission_scale) {
     out->x = dir->x * scale->x + emission_scale * GetRandomFloatInRange(0, -spread->x, spread->x);
     out->y = dir->y * scale->y + emission_scale * GetRandomFloatInRange(0, -spread->y, spread->y);
     out->z = dir->z * scale->z + emission_scale * GetRandomFloatInRange(0, -spread->z, spread->z);
@@ -626,7 +629,7 @@ static inline f32 Wave(f32 a) {
     return -(1.0f - t * t);
 }
 
-extern "C" void RotateParticleAxes(V3* right_axis, V3* up_axis, f32 angle, const ValMatrix* camera_frame) {
+extern "C" void RotateParticleAxes(ValVec3* right_axis, ValVec3* up_axis, f32 angle, const ValMatrix* camera_frame) {
     f32 s = Wave(angle);
     f32 c = Wave(1.5707964f + angle);
     right_axis->x = c * camera_frame->rot.x.x + s * camera_frame->rot.y.x;
@@ -714,25 +717,25 @@ void PartSys::Draw(void) {
 
 extern "C" {
 
-void EmitSizedParticle(PartSys* sys, const V3* pos, const V3* dir, f32 size) {
+void EmitSizedParticle(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 size) {
     if (sys->CanEmit()) {
-        V3 velocity;
+        ValVec3 velocity;
         CalcParticleVelocity(&velocity, dir, &sys->spread, &sys->velScale, sys->upKick, 1.0f);
         sys->Add(pos, &velocity, 0.0f, size);
     }
 }
 
-void EmitParticleEffect(PartSys* sys, const V3* pos, const V3* dir, f32 scale) {
+void EmitParticleEffect(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 scale) {
     if (sys->CanEmit()) {
-        V3 velocity;
+        ValVec3 velocity;
         CalcParticleVelocity(&velocity, dir, &sys->spread, &sys->velScale, sys->upKick, scale);
         sys->Add(pos, &velocity, 0.0f, 1.0f);
     }
 }
 
-void EmitSpinningParticle(PartSys* sys, const V3* pos, const V3* dir, f32 angVel) {
+void EmitSpinningParticle(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 angVel) {
     if (sys->CanEmit()) {
-        V3 velocity;
+        ValVec3 velocity;
         CalcParticleVelocity(&velocity, dir, &sys->spread, &sys->velScale, sys->upKick, 1.0f);
         sys->Add(pos, &velocity, angVel + EfxRandomFloat(-sys->angSpread, sys->angSpread), 1.0f);
     }
@@ -760,7 +763,7 @@ static void CheckMaxParticles(s32 have, s32 want) {
     }
 }
 
-void PartSys::Add(const V3* pos, const V3* vel, f32 angVel, f32 size) {
+void PartSys::Add(const ValVec3* pos, const ValVec3* vel, f32 angVel, f32 size) {
     if (!allow_particle_add && !gParticleAddWarned) {
         gParticleAddWarned = 1;
         DebugPrint("%s", "particle: added particle outside of ParticlePreUpdate() and ParticlePostUpdate()");
@@ -806,13 +809,13 @@ TweakBase* CreateEditInterface(int editMode) {
     return new ("partman") PartTweak;
 }
 
-void PartSys::Integrate(V3* out, const Particle* particle, f32 age) {
+void PartSys::Integrate(ValVec3* out, const Particle* particle, f32 age) {
     f32 damp;
     f32 a;
     a = age * invLife;
     damp = 1.0f + (a * 0.33f - 1.0f) * (drag * a);
     f32 fall;
-    V3 v;
+    ValVec3 v;
     fall = 0.5f * age * (1.0f + (1.5f * drag * a) * (a * 0.33f - 8.0f / 9.0f));
     ScaleVector(&v, particle->vel, damp);
     v.y -= 9.81f * gravity * fall;
@@ -837,8 +840,8 @@ void PartSys::DrawSprites(Particle* particle, int n) {
     cam = GetCameraMatrix();
     int i;
     t0 = gParticleTime;
-    V3 d1;
-    V3 d2;
+    ValVec3 d1;
+    ValVec3 d2;
     d1.x = cam->rot.y.x - cam->rot.x.x;
     d1.y = cam->rot.y.y - cam->rot.x.y;
     d1.z = cam->rot.y.z - cam->rot.x.z;
@@ -853,12 +856,12 @@ void PartSys::DrawSprites(Particle* particle, int n) {
         u8 g;
         t = age * invLife;
         size = 0.5f * (sizeConst + sizeRamp * age + 0.5f * sizeAccel * Sq(age));
-        V3 pos;
+        ValVec3 pos;
         Integrate(&pos, particle, age);
         f32 fade;
         u8 b;
         m = *GetCameraMatrix();
-        V3 d;
+        ValVec3 d;
         u32 color;
         d.x = m.pos.x - pos.x;
         d.y = m.pos.y - pos.y;
@@ -890,8 +893,8 @@ void PartSys::DrawSprites(Particle* particle, int n) {
 void PartSys::DrawAnimated(Particle* particle, int n) {
     ValMatrix* cam = GetCameraMatrix();
     f32 t0 = gParticleTime;
-    V3 d1;
-    V3 d2;
+    ValVec3 d1;
+    ValVec3 d2;
     d1.x = cam->rot.y.x - cam->rot.x.x;
     d1.y = cam->rot.y.y - cam->rot.x.y;
     d1.z = cam->rot.y.z - cam->rot.x.z;
@@ -904,10 +907,10 @@ void PartSys::DrawAnimated(Particle* particle, int n) {
         f32 t = age * invLife;
         f32 size = 0.5f * (sizeConst + sizeRamp * age + 0.5f * sizeAccel * Sq(age));
         int frame = (particle->frame + (int)(t * (frames * animRamp))) % frames;
-        V3 pos;
+        ValVec3 pos;
         Integrate(&pos, particle, age);
         ValMatrix m = *GetCameraMatrix();
-        V3 d;
+        ValVec3 d;
         d.x = m.pos.x - pos.x;
         d.y = m.pos.y - pos.y;
         d.z = m.pos.z - pos.z;
@@ -935,7 +938,7 @@ void PartSys::DrawAnimated(Particle* particle, int n) {
 
 
 // Name unproven.
-static inline f32 ParticleLightFraction(const V3& v, const V3& origin, f32 inv, f32 shade) {
+static inline f32 ParticleLightFraction(const ValVec3& v, const ValVec3& origin, f32 inv, f32 shade) {
     return 1.0f - shade * (1.0f - inv * (v.y - origin.y));
 }
 
@@ -955,13 +958,13 @@ void PartSys::DrawRotating(Particle* particle, int n) {
         f32 ang = 6.2831855f * particle->spin / 256.0f + particle->angVel * age * (angConst + angRamp * t);
         ang = (f32)fmod(ang, 6.2831855f);
         ang = 6.2831855f + ang;
-        V3 pos;
+        ValVec3 pos;
         Integrate(&pos, particle, age);
-        V3 a;
-        V3 b;
+        ValVec3 a;
+        ValVec3 b;
         RotateParticleAxes(&a, &b, ang, cam);
         ValMatrix m = *GetCameraMatrix();
-        V3 d;
+        ValVec3 d;
         d.x = m.pos.x - pos.x;
         d.y = m.pos.y - pos.y;
         d.z = m.pos.z - pos.z;

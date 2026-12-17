@@ -288,7 +288,7 @@ static inline int InArea(BoostMan* m, CarBody* rec) {
     ws = rec->wheels;
     for (i = 0; i < m->areas.count; i++) {
         for (j = 0; j < 4; j++) {
-            V3 p = ws[j].local;
+            ValVec3 p = ws[j].local;
             MulVecM(&p, &p, &rec->mtx.rot);
             p.x += rec->mtx.pos.x;
             p.y += rec->mtx.pos.y;

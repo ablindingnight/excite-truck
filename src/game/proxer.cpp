@@ -170,9 +170,9 @@ extern "C" {
 bool HasSameSign(f32 a, f32 b) { return a * b >= 0.0f; }
 
 bool WillBeAhead(const ValMatrix* a, const ValMatrix* b, f32 ta, f32 tb) {
-    V3 pa;
-    V3 pb;
-    V3 d;
+    ValVec3 pa;
+    ValVec3 pb;
+    ValVec3 d;
     pa.x = a->pos.x + a->rot.z.x * ta;
     pa.y = a->pos.y + a->rot.z.y * ta;
     pa.z = a->pos.z + a->rot.z.z * ta;

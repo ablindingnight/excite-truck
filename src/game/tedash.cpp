@@ -265,7 +265,7 @@ void SaveWorldModelFile(const char* name) {
     int n = 0;
     for (int x = -0x200; x <= 0x200; x += 8) {
         for (int z = -0x200; z <= 0x200; z += 8) {
-            V3 nrm;
+            ValVec3 nrm;
             f32 fx = GridToWorld(x, 2.0f);
             f32 fz = GridToWorld(z, 2.0f);
             f32 h = GetHeightfieldHeight(&nrm, fx, fz);
@@ -556,7 +556,7 @@ struct BrushCellValues {
     u8 a;
 };
 
-void ApplyTerrainBrush(V3* pos, Brush* b, void (*cb)(s16, s16, int)) {
+void ApplyTerrainBrush(ValVec3* pos, Brush* b, void (*cb)(s16, s16, int)) {
     if (b->w == 0) {
         return;
     }
@@ -638,12 +638,12 @@ void ApplyTerrainBrush(V3* pos, Brush* b, void (*cb)(s16, s16, int)) {
 static inline f32 CellCentre(int c, f32 scale) { return lbl_80564C88 + c * scale; }
 
 void DrawBrushCellLine(int x, int z, int alpha, u32 color, f32 h) {
-    V3 p;
+    ValVec3 p;
     p.x = CellCentre(x, 2.0f);
     p.y = 0.0f;
     p.z = CellCentre(z, 2.0f);
     p.y = 0.5f + GetHeightfieldHeight(0, p.x, p.z);
-    V3 q = p;
+    ValVec3 q = p;
     p.y += h;
     f32 w = lbl_80564C88 * (s16)GetBrushGridSpacing();
     if (alpha == 0) {
@@ -699,7 +699,7 @@ void PaintBrushCell(s16 x, s16 z, int brush_weight) {
     }
 }
 
-int TryStartPaint(const V3* hit) {
+int TryStartPaint(const ValVec3* hit) {
     int r = 0;
     if (!gPaintCooldown.Waiting()) {
         gPaintCooldown.Reset();
@@ -712,7 +712,7 @@ void UpdateTerrainPainting(void) {
     u8 was = gTedashPainting;
     gTedashPainting = 0;
     if (gTedashCursor.hover[0] == 0 && gTedashBrush >= 0 && gTedashBrush < gTedashBrushes.count) {
-        V3 hit;
+        ValVec3 hit;
         if (PickTerrainAtScreen(&hit, 0, 0, GetCameraMatrix(), gTedashCursor.s.x, gTedashCursor.s.y)) {
             if ((gTedashCursor.s.flags & 1) && (gTedashCursor.s.op == 0 || was)) {
                 gTedashPainting = 1;

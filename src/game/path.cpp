@@ -26,7 +26,7 @@ extern "C" {
 // One key of a path (0x20).
 struct PathKey {
     f32 t;     // offset 0x0
-    V3 pos;    // offset 0x4
+    ValVec3 pos;  // offset 0x4
     Quat rot;  // offset 0x10
 };
 
@@ -191,7 +191,7 @@ static inline void LerpPos(ValMatrix* m, const PathKey* a, const PathKey* b, f32
 }
 
 
-int EvalPathFollower(PathFollower* follower, ValMatrix* pose, V3* vel, V3* angvel) {
+int EvalPathFollower(PathFollower* follower, ValMatrix* pose, ValVec3* vel, ValVec3* angvel) {
     PathKey* a = 0;
     PathKey* b = 0;
     f32 f = 0.0f;
@@ -206,14 +206,14 @@ int EvalPathFollower(PathFollower* follower, ValMatrix* pose, V3* vel, V3* angve
         q.w *= inv;
         WriteQuaternionMatrix(pose->rot, &q);
         f32 rate = 1.0f / MaxF(0.00001f, b->t - a->t);
-        V3 d;
+        ValVec3 d;
         SubtractVec3(&d, b->pos, a->pos);
         ScaleVector(vel, d, rate);
         Quat na;
         QuatScale(&na, &a->rot, -1.0f);
         Quat dq;
         QuatAdd(&dq, &b->rot, &na);
-        V3 w;
+        ValVec3 w;
         QuatToRotVec(dq, &w);
         ScaleVector(angvel, w, rate);
         return 1;

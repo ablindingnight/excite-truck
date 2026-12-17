@@ -156,7 +156,7 @@ struct LightState {
     GXColor color;  // offset 0x0
     GXColor amb;    // offset 0x4
     u8 alpha;       // offset 0x8
-    V3 dir;         // offset 0xC
+    ValVec3 dir;    // offset 0xC
     f32 scale;      // offset 0x18
 };
 
@@ -201,7 +201,7 @@ struct VisTests {
 
 struct PointLight {
     PointLight(void) {}
-    V3 pos;         // offset 0x0
+    ValVec3 pos;    // offset 0x0
     GXColor color;  // offset 0xC
     f32 radius;     // offset 0x10
 };
@@ -218,7 +218,7 @@ extern u32 gBoneWords[4];
 f32 gGxPositionMatrix[4][4];      // loaded position matrix
 ValMatrix gGxModelMatrix;           // view
 ValMatrix gGxCamera;           // camera
-V3 gGxCameraSide;             // camera side axis
+ValVec3 gGxCameraSide;        // camera side axis
 TexState gGxTexState;
 Capture gGxBlink;
 GXRenderModeObj gOverscanRenderMode;
@@ -917,7 +917,7 @@ void SetGxLightColor(u8 r, u8 g, u8 b) {
     gGxLight.dirty = 1;
 }
 
-void SetGxLightDirection(const V3* dir, f32 scale) {
+void SetGxLightDirection(const ValVec3* dir, f32 scale) {
     gGxLight.state.dir.x = dir->x;
     gGxLight.state.dir.y = dir->y;
     gGxLight.state.dir.z = dir->z;
@@ -965,7 +965,7 @@ void SetGxProjection(f32 n, f32 f, f32 fovy, f32 zoom) {
 void SetGxCamera(const ValMatrix* cam) {
     ProcessDeformQueues();
     gGxCamera = *cam;
-    V3 up;
+    ValVec3 up;
     up.x = 0.0f;
     up.y = 1.0f;
     up.z = 0.0f;
@@ -1314,7 +1314,7 @@ void UpdateRenderState(void) {
         gGxLight.dirty = 0;
         GXColor w = CreateGXColor(0xFF, 0xFF, 0xFF, 0xFF);
         GXColor k = CreateGXColor(0, 0, 0, 0xFF);
-        V3 p;
+        ValVec3 p;
         ScaleVector(&p, gGxLight.state.dir, -1048576.0f);
         GXInitLightPos(&gGxLight.obj, p.x, p.y, -p.z);
         GXInitLightColor(&gGxLight.obj, (ScaleColor(gGxLight.state.color, gGxLight.state.scale)));
@@ -1381,9 +1381,9 @@ void UpdateViewportSettings(void) {
     ResetVertexFormatState();
 }
 
-void SetupLightWithDirection(GXLightObj* l, const V3* pos, const V3* cam, GXColor color, f32 radius) {
+void SetupLightWithDirection(GXLightObj* l, const ValVec3* pos, const ValVec3* cam, GXColor color, f32 radius) {
     GXInitLightColor(l, color);
-    V3 d;
+    ValVec3 d;
     d.x = pos->x + cam->x;
     d.y = pos->y + cam->y;
     d.z = pos->z + cam->z;
@@ -1398,7 +1398,7 @@ void SetupLightWithDirection(GXLightObj* l, const V3* pos, const V3* cam, GXColo
 }
 
 void SetupGxLights(void) {
-    V3 d;
+    ValVec3 d;
     d.x = gGxModelMatrix.pos.x - gGxCamera.pos.x;
     d.y = gGxModelMatrix.pos.y - gGxCamera.pos.y;
     d.z = gGxModelMatrix.pos.z - gGxCamera.pos.z;
@@ -1724,7 +1724,7 @@ void ApplyGxTexState(void) {
     UpdateModelViewMatrix();
 }
 
-V3* GetGxLightDir(void) { return &gGxLight.state.dir; }
+ValVec3* GetGxLightDir(void) { return &gGxLight.state.dir; }
 
 GXRenderModeObj* GetGxRenderMode(void) { return gRenderMode; }
 
@@ -1974,7 +1974,7 @@ VisTest* AllocateVisibilityTest(void*, f32 rate) {
 
 void FreeVisTest(VisTest* t) { t->used = 0; }
 
-int UpdateVisTest(VisTest* t, const V3* p) {
+int UpdateVisTest(VisTest* t, const ValVec3* p) {
     int x = p->x;
     int y = 448.0f * p->y / 480.0f;
     f32 target = t->hit ? 1.0f : 0.0f;
@@ -1999,7 +1999,7 @@ int UpdateVisTest(VisTest* t, const V3* p) {
 
 void DrawVisibilityTest(void*) {}
 
-void DrawVisTestQuad(VisTest* t, f32 r, const V3* c, const V3* a, const V3* b, u32 color) {
+void DrawVisTestQuad(VisTest* t, f32 r, const ValVec3* c, const ValVec3* a, const ValVec3* b, u32 color) {
     int alpha = t->vis * (color >> 24);
     u32 col = (alpha << 24) | (color & 0xFFFFFF);
     u16 i[6] = {0, 1, 2, 1, 2, 3};

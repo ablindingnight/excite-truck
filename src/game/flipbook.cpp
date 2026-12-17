@@ -57,8 +57,8 @@ static inline void FlipCornerAdd(ValVec3* o, const ValVec3* a, const ValVec3* b)
     o->z = a->z + b->z;
 }
 
-void DrawFlipbookQuad(const V3* center, u32 color, s32 tex, f32 size, f32 u1, f32 u2, f32 v1, f32 v2) {
-    V3 d;
+void DrawFlipbookQuad(const ValVec3* center, u32 color, s32 tex, f32 size, f32 u1, f32 u2, f32 v1, f32 v2) {
+    ValVec3 d;
     f32 uv[8];
     const ValMatrix* m = GetCameraMatrix();
     TVtx vertices[4];
@@ -324,7 +324,7 @@ int InterpolateFlipbookFrame(FlipBook* b, f32 t, const ValVec3* pos) {
                                                    Lerp(fr[0]->offset.z, fr[1]->offset.z, k))
                                            : fr[0]->offset;
     ValVec3 d = frame_offset;
-    V3 p;
+    ValVec3 p;
     FlipCornerAdd(&p, &d, pos);
     if (flags & 4) {
         u32 rgb;

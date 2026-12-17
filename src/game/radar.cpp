@@ -89,8 +89,8 @@ extern "C" {
 
 void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
     ValMatrix m;
-    V3 v;
-    V3 p;
+    ValVec3 v;
+    ValVec3 p;
     ArtElem* bg;
     ValMatrix* cam;
     int i;
