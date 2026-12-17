@@ -1719,10 +1719,10 @@ namespace {
 // Draws the "bonanza" coin counter and the three stars that fly into it.
 inline void DrawBonanza(Coins* coins, CoinCar* car) {
     char buf[0x14];
-    GartElem* start_star;
-    GartElem* mid_star;
-    GartElem* end_star;
-    int k;
+    GartElem* start_star = 0;
+    GartElem* mid_star = 0;
+    GartElem* end_star = 0;
+    int k = 0;
     DrawText(coins->obj, "bonanza_title");
     FormatIntegerBuffer(buf, sizeof(buf), car->count);
     DrawLayoutTextF(coins->obj, "bonanza_score", buf);
@@ -1733,10 +1733,9 @@ inline void DrawBonanza(Coins* coins, CoinCar* car) {
         if (car->flash[k] > -__float_epsilon[0]) {
             f32 u = 1.0f - car->flash[k] / 0.6f;
             f32 stage_times[4] = {0.0f, 0.166f, 0.416f, 1.0f};
-            int seg;
-            f32 t;
-            f32 w;
-            int j;
+            int seg = 0;
+            f32 t = 0.0f;
+            int j = 0;
             for (seg = 0; seg < 3; seg++) {
                 if (stage_times[seg] - __float_epsilon[0] < u && stage_times[seg + 1] > u) {
                     break;
@@ -1744,7 +1743,7 @@ inline void DrawBonanza(Coins* coins, CoinCar* car) {
             }
             t = LerpRange(stage_times[seg], stage_times[seg + 1], 0.0f, 1.0f, u);
             GartElem star_elem;
-            w = start_star->w;
+            f32 w = start_star->w;
             switch (seg) {
             case 0:
                 star_elem = *start_star;
@@ -1775,8 +1774,6 @@ inline void DrawBonanza(Coins* coins, CoinCar* car) {
 }
 
 }  // namespace
-
-#pragma inline_depth(2)
 
 void BetaCar::DrawHud(ILayout* layout, int view) const {
     CarBody* race_car = GetRaceCarRec(id);
@@ -1912,8 +1909,6 @@ void BetaCar::DrawResults(ILayout* layout, int view) {
         DrawScoreOverlays(id, result.total);
     }
 }
-#pragma inline_depth(smart)
-
 
 void BetaCar::DrawOutOfTime(void) {
     if (result.dnf) {
