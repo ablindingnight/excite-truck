@@ -2128,9 +2128,7 @@ void OffsetSphereShape::Reset(void) {
 SphereGroup::SphereGroup(const ValMatrix* a, CollVolume* b) : CollShape(a, b, 'GRUP', 0.0f, 0.0f) {
     this->base_radius = 0.0f;
     this->radius = 0.0f;
-    this->box_half.z = 0.0f;
-    this->box_half.y = 0.0f;
-    this->box_half.x = 0.0f;
+    this->box_half.x = this->box_half.y = this->box_half.z = 0.0f;
     this->count = 0;
     this->child = 0;
     this->last_update_frame = -1;
@@ -2681,13 +2679,8 @@ void BoxShape::Collide(u8* obj) {
 }
 
 int BoxShape::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n) {
-    f32 z = this->half.z;
-    f32 y = this->half.y;
-    f32 x = this->half.x;
-    if (IntersectRayBox(from, dir, t, this->vf50(), x, y, z)) {
-        n->x = 0.0f;
-        n->y = 1.0f;
-        n->z = 0.0f;
+    if (IntersectRayBox(from, dir, t, this->vf50(), this->HalfX(), this->HalfY(), this->HalfZ())) {
+        n->Set(0.0f, 1.0f, 0.0f);
         return 1;
     }
     return 0;
@@ -2738,14 +2731,8 @@ void BoxShape::GetBounds(RVec3* lo, RVec3* hi) const {
 }
 
 void BoxShape::DrawDebug(void) {
-    ValMatrix* src = this->vf50();
-    ValMatrix x;
-    x = *src;
-    const RVec3* c = &this->half;
-    f32 cz = c->z;
-    f32 cy = c->y;
-    f32 cx = c->x;
-    ScaleAndDrawDebugFrame(&x, cx, cy, cz, 0x50000000);
+    ValMatrix x = *this->vf50();
+    ScaleAndDrawDebugFrame(&x, this->HalfX(), this->HalfY(), this->HalfZ(), 0x50000000);
 }
 
 OrientedBoxShape::OrientedBoxShape(const ValMatrix* a, const RVec3& c, CollVolume* b, f32 s0, f32 s1, f32 hx, f32 hy, f32 hz)

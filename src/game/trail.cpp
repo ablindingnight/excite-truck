@@ -572,11 +572,8 @@ void DustTrail::Impact(const TrailEvent* trail_event) {
         TBasis m;
         TBasis rot;
         TBasis* pr;
-        RVec3 v;
         f32 h;
         f32 cs;
-        f32 vx;
-        f32 vz;
         f32 sn;
         int i;
         GetEfxCar(trail_event->who);
@@ -587,8 +584,6 @@ void DustTrail::Impact(const TrailEvent* trail_event) {
         pr = &rot;
         cs = cos(3.1415927f / n);
         sn = sin(3.1415927f / n);
-        vz = 0.5f * trail_event->vel.z;
-        vx = 0.5f * trail_event->vel.x;
         rot.x.x = cs;
         rot.x.y = 0.0f;
         rot.x.z = -sn;
@@ -598,17 +593,15 @@ void DustTrail::Impact(const TrailEvent* trail_event) {
         rot.z.x = sn;
         rot.z.y = 0.0f;
         rot.z.z = cs;
-        v.x = vx;
-        v.y = 0.0f;
-        v.z = vz;
+        RVec3 half_vel(0.5f * trail_event->vel.x, 0.0f, 0.5f * trail_event->vel.z);
         ValVec3 c = trail_event->pos;
         c.y += 0.35f;
         for (i = 0; i < n; i++) {
             RVec3 v1;
             RVec3 v2;
             RVec3 q;
-            AddScaledVec3(&v1, v, m.x, h);
-            AddScaledVec3(&v2, v, m.x, -h);
+            AddScaledVec3(&v1, half_vel, m.x, h);
+            AddScaledVec3(&v2, half_vel, m.x, -h);
             AddScaledVec3(&q, c, m.x, 0.15f);
             EmitParticles(event, &q, &v1);
             AddScaledVec3(&q, c, m.x, 0.5f);

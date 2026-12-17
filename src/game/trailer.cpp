@@ -223,10 +223,9 @@ inline void Trailer::Update(void) {
     RVec3 torque;
     RVec3 dav;
     SubVec(&dav, &avel, &car->avel);
-    torque.y = dav.y;
+    torque = dav;
     torque.y *= -Ft(Lbf(3000.0f));
-    torque.z = 0.0f;
-    torque.x = 0.0f;
+    torque.x = torque.z = 0.0f;
     AddTorque(torque);
     if (!low) {
         SetCarSteering(this, detached ? 0.25f : 0.0f);
