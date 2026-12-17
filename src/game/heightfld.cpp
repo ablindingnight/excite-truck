@@ -231,7 +231,6 @@ static inline f32 SplinePD(const f32* p, int stride, f32 t, f32* deriv) {
     k = 0.5f;
     p2 = p[stride * 2]; p0 = p[0]; p1 = p[stride]; p3 = p[stride * 3];
     d = HeightCoefficientDifference(p2, p1);
-    t2 = Sq(t);
     t3 = HeightPowerBasis(t, t2);
     m1 = k * (p2 - p0);
     m2 = k * (p3 - p1);
