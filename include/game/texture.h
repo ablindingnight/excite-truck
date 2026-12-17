@@ -58,4 +58,23 @@ s32 LoadTextureResourceHeader(const char* name, TTHeader* res);
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+int HasFreeMipLoads(void);
+void InitializeTextureList(void);
+int IsTextureCacheEnabled(void);
+s32 LoadTextureKind(const char* name, s32 kind);
+void ReleaseTextureCache(void);
+void ResetTextureCacheStats(void);
+void SetRenderTexture(s32 id);
+void SetTextureName(s32 id, const char* name);
+void SetTextureSizeScale(int w, f32 fov);
+void TouchTexture(s32 id);
+void UpdateTextureCache(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

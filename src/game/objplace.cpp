@@ -28,9 +28,9 @@
 #include "game/blockalloc.h"
 #include <math.h>
 #include "game/trackmod.h"
+#include "game/gmat.h"
 
 extern "C" {
-extern "C" s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
                   // camera facing matrix
 }
 

@@ -64,14 +64,11 @@ struct GroundStack {
 extern "C" {
 void DrawTerChunks(void);
 void DrawShadowVolumePass(int a);
-void InitGmat(void);
-void FreeGroundMaterials(void);
 #ifdef __MWERKS__
 u32 AddGMatVertex(GMat* t, const ValVec3* p);  // defined u16 in gmat.cpp; MWCC callees extend r3, retail callers read it whole
 #else
-u16 AddGMatVertex(GMat* t, const ValVec3* p);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
+u16 AddGMatVertex(GMat* g, const ValVec3* v);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
-void DrawGMatLayers(GMat* t);
 void InitGroundObjects(void);
 void FreeObjectPlacerSets(void);
 void DrawSetPlacer(SetPlacer* o);
@@ -170,11 +167,9 @@ static inline int MaskLevel(int n) {
     return 0;
 }
 
-void ResetGMatGeometry(GMat* t);
 void ResetSetPlacer(SetPlacer* o);
 
 
-void GetGMatVertex(GMat* t, ValVec3* out, int vertex_index);
 
 
 void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);

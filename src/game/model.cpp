@@ -99,7 +99,6 @@ struct ItemPool {
 extern "C" {
 int ReleaseResourceWithCallback(void* p, void (*cb)(void*, void*), void* arg);
 const char* GetResourceName(void* data);
-s32 LoadTextureKind(const char* name, s32 kind);
 void DrawSurfWithState(Surf* p);
 struct BoneCmd;
 struct BVec;

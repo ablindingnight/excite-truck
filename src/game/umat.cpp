@@ -19,7 +19,6 @@
 #include "game/gmat.h"
 
 extern "C" {
-void CreateGMaterial(ValueNode* n, ValueNode* ground);
 void AddSetPlacer(ValueNode* n);
 SetPlacer* FindSetPlacerByName(const char* name);
 }

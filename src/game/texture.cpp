@@ -19,6 +19,7 @@
 #include "game/byteswap.h"
 #include "game/strcopy.h"
 #include "game/floatops.h"
+#include "game/gndtex.h"
 
 
 // A tt_texture header ("TEX " resource, version 15).
@@ -58,7 +59,6 @@ struct TexListEntry {
 extern "C" {
 void BeginTextureRenderTarget(void* gx);
 void EndTextureRenderTarget(void* gx);
-void SetGroundTextureSlot(int i, GXTex* gx);
 }
 
 namespace {

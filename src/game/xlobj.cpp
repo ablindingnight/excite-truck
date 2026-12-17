@@ -36,17 +36,13 @@
 #include "game/mapcell.h"
 #include "game/floor.h"
 #include "game/gx.h"
+#include "game/gmat.h"
+#include "game/gndtex.h"
 
 extern "C" {
-extern "C" s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
 void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));  // qsort
 struct XSeg* FindNextIdealLineExtType2(void* line, struct XSeg* prev);
 s32 GetRoadOpacityTexture(void);
-void SetGroundLayerTexture(s32 tex, int stage);
-void BeginXLObjectFans(void);
-void EndXLObjectFans(void);
-void BeginVertexStrips(void);
-void EndVertexStrips(void);
 void DrawXLObjectFans(void* verts, int nverts, const u16* idx, int n);
 void DrawVertexStrip(void* verts, int nverts, const u16* idx, int n);
 }

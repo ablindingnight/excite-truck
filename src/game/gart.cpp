@@ -26,7 +26,6 @@ StringTable* LoadStringTable(const char* name);
 int ReleaseStringTable(StringTable* t);
 int GetStringTableCount(StringTable* t);
 const char* GetStringTableEntry(StringTable* t, int row, int col);
-void TouchTexture(s32 tex);
 
 }
 

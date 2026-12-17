@@ -2,6 +2,7 @@
 // and wheel, the wireframe and cache flags, with key handlers for them. Names are guesses.
 // Talks to: uitext, texture.
 #include <stdio.h>
+#include "game/texture.h"
 
 struct CarTint;
 #include "game/common.h"
@@ -14,8 +15,6 @@ struct CarTint;
 #include "game/halfblack.h"
 
 extern "C" {
-int IsTextureCacheEnabled(void);
-int HasFreeMipLoads(void);
 extern "C" CarTint* GetCarLighting(void);
 extern "C" u32* GetCarDiffuseLightColor(void);
 void fn_802E4CDC(void);

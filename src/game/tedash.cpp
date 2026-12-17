@@ -1,4 +1,5 @@
 #include "game/terrpick.h"
+#include "game/gmat.h"
 #include "game/skagbag.h"
 
 struct UMat;
@@ -115,8 +116,6 @@ extern "C" {
 void ExtractTweakersFromLayer(FixedSimpleArray<ObjItem, 16>* list, u8** clump, SetPlacer* objs, s32 layer);
 s32 GetGroundObjectLayerCount(SetPlacer* objs);
 void UpdateSetPlacer(SetPlacer* objs);
-s32 GetLayerCount(GMat* layers);
-const char* GetGMatLayerName(GMat* layers, s32 layer_index);
 void WriteRacingLine(int fd, void* obj);
 int FindFirstFile(const char* pattern, char* name, int n);
 int FileFindNext(int h, char* name, int n);

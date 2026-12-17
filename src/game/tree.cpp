@@ -39,6 +39,7 @@
 #include "game/byteswap.h"
 #include "game/mathutil.h"
 #include "game/trackmod.h"
+#include "game/gmat.h"
 
 // Query cell scale. The name is unproven.
 const f32 kTreeCellScale = 2;
@@ -48,7 +49,6 @@ extern "C" {
 }
 
 extern "C" {
-extern "C" s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
 extern "C" ValueTable* LoadTableWithLoader(ValueTable* (*loader)(const char*), const char* name);
 }
 
