@@ -880,7 +880,7 @@ void debug_event(void) {
         return;
     }
     gInterludeDone = 0;
-    SetPhysicsSpeedMode(1);
+    SetPhysicsSpeedMode(kPhysicsRealTime);
     if (gInterludeFading) {
         gInterludeFading = GetWorldFadeAlpha() != 0;
     }

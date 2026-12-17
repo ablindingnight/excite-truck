@@ -371,7 +371,7 @@ void RunDebugReplay(void) {
     ValMatrix cam;
 
     DebugPrint("debug replay!");
-    SetPhysicsSpeedMode(1);
+    SetPhysicsSpeedMode(kPhysicsRealTime);
     SetForceCameraMovie(1);
     int done = 0;
     PausePhysics();
@@ -579,7 +579,7 @@ void RunReplay(void) {
     gReplayPromptTimes.touched = gReplayClock.time;
     gReplayPromptTimes.visible = 1;
     gReplayAdvancedActions = 0;
-    SetPhysicsSpeedMode(1);
+    SetPhysicsSpeedMode(kPhysicsRealTime);
     StartReplayAndPauseAwards();
     RestartPhysics();
     paused = 1;

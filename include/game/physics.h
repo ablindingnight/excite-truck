@@ -5,6 +5,13 @@ struct RaceOpts;
 // physics.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
+enum PhysicsSpeedMode {
+    kPhysicsFastForward = 0,
+    kPhysicsRealTime = 1,
+    kPhysicsSlowMotion = 2,
+};
+
+
 class IRaceListener;
 
 extern "C" {

@@ -97,7 +97,7 @@ s32 gPhysicsSeed;
 f32 gLastDriverUpdateTime;
 s32 gPhysicsListenerCount;
 
-volatile s32 gPhysicsSpeedMode = 1;
+volatile s32 gPhysicsSpeedMode = kPhysicsRealTime;
 f32 gSlowMotionScale = 3.0f;
 
 RaceMode gPhysicsMode;
@@ -142,7 +142,7 @@ void BeginPhysicsInit(const RaceOpts* opts, const char* name, const s32* seed) {
     gPostRacePending = 0;
     gPostRaceMode = 0;
     lbl_8055E3D8 = 1;
-    gPhysicsSpeedMode = 1;
+    gPhysicsSpeedMode = kPhysicsRealTime;
     gSlowMotionScale = 3.0f;
     SetPhysicsFrame(0);
     ClearWeatherLoaded();
@@ -309,7 +309,7 @@ int IsPhysicsPaused(void) { return gPhysicsPaused; }
 
 void SetPhysicsSpeedMode(s32 mode) {
     gPhysicsSpeedMode = mode;
-    if (gPhysicsSpeedMode == 1) {
+    if (gPhysicsSpeedMode == kPhysicsRealTime) {
         gPhysicsTickAlpha = 1.0f;
     }
 }
@@ -335,7 +335,7 @@ StatePacket* PhysicsGetStatePacked(void) {
     s64 now = start;
     for (;;) {
         PhysicsUpdate();
-        if (GetPhysicsSpeedMode() == 2 || gPhysicsPaused || frame != gPhysicsFrame || IsTakingScreenshot()) {
+        if (GetPhysicsSpeedMode() == kPhysicsSlowMotion || gPhysicsPaused || frame != gPhysicsFrame || IsTakingScreenshot()) {
             break;
         }
         BusyWaitMilliseconds(0);
@@ -519,7 +519,7 @@ static inline void FadeStep(void) {
                 gPhysFader.alpha = MIN(a, 250);
             }
         } else if (!gPhysicsPaused) {
-            f32 speed = GetPhysicsSpeedMode() == 2 ? GetSlowMotionScale() : 1.0f;
+            f32 speed = GetPhysicsSpeedMode() == kPhysicsSlowMotion ? GetSlowMotionScale() : 1.0f;
             int frames;
             int d;
             int a;

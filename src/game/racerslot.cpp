@@ -91,7 +91,7 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
     }
     if (IsReplayPlaying() || cam->mode == 0x11 || cam->mode == 0x15 || (GetPhysicsRaceOpts()->type & 0x4000) || ok) {
         if (s->active) {
-            SetPhysicsSpeedMode(1);
+            SetPhysicsSpeedMode(kPhysicsRealTime);
         }
         s->t = 0.0f;
         s->active = 0;
@@ -111,7 +111,7 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
             if (!multi) {
                 cam->reset = 1;
             }
-            SetPhysicsSpeedMode(1);
+            SetPhysicsSpeedMode(kPhysicsRealTime);
         }
         return 0;
     }
@@ -121,7 +121,7 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
     }
     if (IsCrashCameraActive()) {
         s->active = 0;
-        SetPhysicsSpeedMode(1);
+        SetPhysicsSpeedMode(kPhysicsRealTime);
         return 0;
     }
     if (!s->active) {
@@ -204,7 +204,7 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
         TurnEuler(&f.rot, RVec3((f32)atan(up / 6.0f), 0.0f, 0.0f));
     }
     SetSlowMotionScale(kRacerSlotSlowMotionScale);
-    SetPhysicsSpeedMode(2);
+    SetPhysicsSpeedMode(kPhysicsSlowMotion);
     f32 k = MinF(1.0f, 3000.0f * (3.0f * s->t));
     f32 e;
     if (k < -1.0f) {

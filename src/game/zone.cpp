@@ -801,7 +801,7 @@ Tune gZoneTuning;
 
 extern "C" {
 
-int IsSlowMotionPhysics(int p) { return GetPhysicsSpeedMode() == 2; }
+int IsSlowMotionPhysics(int p) { return GetPhysicsSpeedMode() == kPhysicsSlowMotion; }
 
 f32 GetZonePhysicsTime(void) { return gPhysicsTime; }
 

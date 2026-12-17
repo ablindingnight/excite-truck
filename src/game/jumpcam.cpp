@@ -135,7 +135,7 @@ void HandleJumpCameraActivation(int player) {
                     gJumpCamHeartSound->PlayLoop();
                 }
                 fn_802C2C68(0, 1);
-                SetPhysicsSpeedMode(2);
+                SetPhysicsSpeedMode(kPhysicsSlowMotion);
                 gJumpCamStates[player].blend = 0.85f;
             }
         } else {
@@ -164,7 +164,7 @@ void HandleJumpCameraActivation(int player) {
             } else {
                 fn_802C2C68(-1, 0);
                 ClearSoundPrimaryOnly();
-                SetPhysicsSpeedMode(1);
+                SetPhysicsSpeedMode(kPhysicsRealTime);
                 SetPauseState(0);
                 gJumpCamStates[player].blend = 0.0f;
             }

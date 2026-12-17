@@ -427,7 +427,7 @@ public:
 // Stunt events queued on a car's HUD, an intrusive list of them and an iterator.
 
 
-static inline int SlowMotion(void) { return GetPhysicsSpeedMode() == 2; }
+static inline int SlowMotion(void) { return GetPhysicsSpeedMode() == kPhysicsSlowMotion; }
 static inline f32 FrameDt(void) { return (SlowMotion() ? GetSlowMotionScale() : 1.0f) * 0.016683351f; }
 
 #include "game/floor.h"
@@ -1168,7 +1168,7 @@ inline void DrawStunts(const BetaCar* beta_car, ILayout* layout, int view) {
     cur = car_hud->current;
     if (cur) {
         f32 now = GetWorldTime();
-        f32 age = (now - cur->GetStart()) * (GetPhysicsSpeedMode() == 2 ? GetSlowMotionScale() : 1.0f);
+        f32 age = (now - cur->GetStart()) * (GetPhysicsSpeedMode() == kPhysicsSlowMotion ? GetSlowMotionScale() : 1.0f);
         f32 fadeIn = LerpRange(0.5f, 1.1f, 0.0f, 1.0f, age);
         f32 fadeOut = LerpRange(1.1f, 1.25f, 0.0f, 1.0f, age);
         s32 n = RoundToNearestInt(cur->Value());

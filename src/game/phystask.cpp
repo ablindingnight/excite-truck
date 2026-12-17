@@ -651,7 +651,7 @@ int GetPhysicsTicksToRun(PhysClock* clock) {
     if (UseScriptMovieTickRate()) {
         return 1;
     }
-    if (GetPhysicsSpeedMode() == 2) {
+    if (GetPhysicsSpeedMode() == kPhysicsSlowMotion) {
         f32 speed = GetSlowMotionScale();
         s64 now = GetMicroseconds();
         s32 d = (s32)(now - clock->last);
@@ -683,10 +683,10 @@ int GetPhysicsTicksToRun(PhysClock* clock) {
     n = 1;
     mode = GetPhysicsSpeedMode();
     fixed = 1;
-    if (!gPhysicsPaused && mode == 1) {
+    if (!gPhysicsPaused && mode == kPhysicsRealTime) {
         fixed = 0;
     }
-    if (mode == 0) {
+    if (mode == kPhysicsFastForward) {
         s32 f = gPhysicsFrame;
         n = 10;
         if ((u8)f < 0x80 && (u8)(f - 10) > 0x80) {
