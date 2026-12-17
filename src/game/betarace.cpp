@@ -926,7 +926,11 @@ public:
     virtual ~BetaMaster(void);
     virtual void LoadOverlays(void);
     virtual void UnloadOverlays(void);
-    void LoadLevel(void);
+    void LoadTuning(void);
+    void LoadInfo(void);
+    int LoadTriggers(void);
+    void LoadEventTriggers(void);
+    void LoadPuddles(void);
     virtual void Load(void);
     virtual void Reset(void);
     virtual void Update(void);
@@ -2336,19 +2340,25 @@ inline void BetaMaster::UnloadOverlays(void) {
     }
 }
 
-// Helper name unproven: reads the tuning values, the star triggers and the puddles.
-inline void BetaMaster::LoadLevel(void) {
-    int loaded;
-    hispeedThresh = Mph(130.0f);
-    {
-        TableRef ref("betarace", "info");
-        ValueNode* const n = ref.node;
-        if (n) {
-            hispeedThresh = Mph(n->GetFloat("hispeed_thresh", 130.0f));
-            scoreFactor = n->GetFloat("score_factor", 1.0f);
-            DebugPrint("betarace: score_factor = %1.2f", scoreFactor);
-        }
+// Reads the speed threshold and the score factor from the "betarace" table. Name unproven.
+inline void BetaMaster::LoadTuning(void) {
+    TableRef ref("betarace", "info");
+    ValueNode* const n = ref.node;
+    if (n) {
+        hispeedThresh = Mph(n->GetFloat("hispeed_thresh", 130.0f));
+        scoreFactor = n->GetFloat("score_factor", 1.0f);
+        DebugPrint("betarace: score_factor = %1.2f", scoreFactor);
     }
+}
+
+// Sets the default speed threshold, then loads the tuning. Name unproven.
+inline void BetaMaster::LoadInfo(void) {
+    hispeedThresh = Mph(130.0f);
+    LoadTuning();
+}
+
+// Loads the pickups of the event's trigger file that fit the difficulty. Returns 0 when there is no such file. Name unproven.
+inline int BetaMaster::LoadTriggers(void) {
     ValueTable* triggerFile =
         TryLoadValueTable(GetEvent(GetPhysicsRaceOpts()->event)->node->GetString("trigger_file", "triggers.val"));
     if (triggerFile) {
@@ -2362,20 +2372,25 @@ inline void BetaMaster::LoadLevel(void) {
             }
         }
         FreeValueTable(triggerFile);
-        loaded = 1;
-    } else {
-        loaded = 0;
+        return 1;
     }
-    if (!loaded) {
-        ValueNode* ev = GetEvent(GetPhysicsRaceOpts()->event)->node;
-        ValueNode* n;
-        for (int fallbackIndex = 0; (n = ev->GetChildAt(fallbackIndex)) != 0; fallbackIndex++) {
-            if (n->Has("bound0")) {
-                Pickup* pickup = new ("trigger") Pickup(n);
-                stars.Push(pickup);
-            }
+    return 0;
+}
+
+// Loads the pickups written in the event itself. Name unproven.
+inline void BetaMaster::LoadEventTriggers(void) {
+    ValueNode* ev = GetEvent(GetPhysicsRaceOpts()->event)->node;
+    ValueNode* n;
+    for (int fallbackIndex = 0; (n = ev->GetChildAt(fallbackIndex)) != 0; fallbackIndex++) {
+        if (n->Has("bound0")) {
+            Pickup* pickup = new ("trigger") Pickup(n);
+            stars.Push(pickup);
         }
     }
+}
+
+// Loads the puddles: the circle around each bound's points. Name unproven.
+inline void BetaMaster::LoadPuddles(void) {
     ValueTable* puddleFile = TryLoadValueTable("puddles.val");
     if (puddleFile) {
         ValueNode* n;
@@ -2413,7 +2428,7 @@ inline void BetaMaster::LoadLevel(void) {
                 d.y = dy;
                 d.x = dx;
                 dd = d.x * d.x + d.y * d.y;
-                maxd = maxd > dd ? maxd : dd;
+                maxd = MaxF(maxd, dd);
             }
             r = sqrt(maxd);
             f32 z = c.y;
@@ -2421,25 +2436,19 @@ inline void BetaMaster::LoadLevel(void) {
             pos.x = c.x;
             pos.y = h;
             pos.z = z;
-            // Puddle's constructor and Push are written out: inside this big inlined body they would stay calls,
-            // and the target has them expanded here.
-            Puddle* puddle = (Puddle*)operator new(sizeof(Puddle), "puddle");
-            if (puddle) {
-                puddle->pos.x = pos.x;
-                puddle->pos.y = pos.y;
-                puddle->pos.z = pos.z;
-                puddle->r = r;
-                puddle->from_file = 1;
-            }
-            Puddle** slot = &puddles.data[puddles.count++];
-            *slot = puddle;
+            puddles.Push(new ("puddle") Puddle(&pos, r, 1));
         }
         FreeValueTable(puddleFile);
     }
 }
 
-inline void BetaMaster::Load(void) { LoadLevel(); }
-
+inline void BetaMaster::Load(void) {
+    LoadInfo();
+    if (!LoadTriggers()) {
+        LoadEventTriggers();
+    }
+    LoadPuddles();
+}
 
 extern "C" {
 
