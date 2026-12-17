@@ -260,7 +260,8 @@ void UpdateHingedParts(CarBody* car) {
                     joint_state->spin = 0.0f;
                     joint_state->state = kPartIntact;
                 } else {
-                    joint_state->spin = joint_state->spin + 0.016683351f * (2000.0f * (0.044999998f - joint_state->angle));
+                    joint_state->spin =
+                        joint_state->spin + 0.016683351f * (2000.0f * (0.044999998f - joint_state->angle));
                 }
             }
             joint_state->angle = joint_state->angle + 0.016683351f * joint_state->spin;
@@ -555,7 +556,8 @@ static inline void BreakAtBox(CarBody* car, DamagePart* part_desc) {
 // surface kind `kind`: accumulates the impulse, decides whether the hit is hard enough to crash the car, dents
 // the nearest body point and spreads the dent, breaks off parts and lights pushed past their limits, and
 // raises the car's impairment.
-void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, int flip, s32 other, int kind, u8*, int) {
+void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, int flip, s32 other, int kind, u8*,
+                          int) {
     GlassMsg msg;
     LightPart* point_helper;
     CbJoint* joint_state;
@@ -702,7 +704,8 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
         joint_state = car->joints;
         t = gDamageParts;
         for (int i = 0; i < 17; i++) {
-            if ((joint_state->on && joint_state->point > 0 && joint_state->state == kPartIntact) || joint_state->state == kPartHanging) {
+            if ((joint_state->on && joint_state->point > 0 && joint_state->state == kPartIntact) ||
+                joint_state->state == kPartHanging) {
                 ValVec3* g = car->goal + joint_state->point;
                 if (PSVECDotProduct(g, g) > t->size * t->size) {
                     if (!((f32)__fabs(PSVECDotProduct(&t->axis, &t->axis)) <= __float_epsilon[0])) {
@@ -972,7 +975,8 @@ void BreakOffDetachedParts(CarBody* car) {
     CbJoint* joint_state = car->joints;
     DamagePart* part_desc = gDamageParts;
     for (int i = 0; i < 17; i++) {
-        if ((joint_state->on && joint_state->point > 0 && joint_state->state == kPartIntact) || joint_state->state == kPartHanging) {
+        if ((joint_state->on && joint_state->point > 0 && joint_state->state == kPartIntact) ||
+            joint_state->state == kPartHanging) {
             BreakAtBox(car, part_desc);
             joint_state->state = kPartGone;
             joint_state->valid = 0;

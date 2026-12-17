@@ -135,7 +135,7 @@ public:
 // (6-argument 0x0C, 4-argument 0x10).
 class UIImage {  /* Class name unproven */
 public:
-    virtual inline ~UIImage(void);
+    virtual inline ~UIImage(void); // fn_802121D4 (its copy follows make_image)
 
     virtual void Draw(int x, int y, int a, int b, int c, int frame) { Draw(x, y, a, frame); }  // 0x80215828
     virtual void Draw(int x, int y, int a, unsigned int frame) {}              // 0x80215824
@@ -216,7 +216,8 @@ public:
 
 class IButton : public UIImageButton {  /* Class name unproven (allocation tag "IButton") */
 public:
-    IButton(void* context, int x, int y, int dx, int dy, UIImage* child, int (*callback)(void*), unsigned char a, unsigned char b);
+    IButton(void* context, int x, int y, int dx, int dy, UIImage* child, int (*callback)(void*), unsigned char a,
+            unsigned char b);
     virtual ~IButton(void) {}
     virtual void PressPrimary(int , int );
     virtual void ReleasePrimary(int , int );
@@ -231,7 +232,8 @@ public:
 
 class MenuBtn : public IButton {  /* Class name unproven (allocation tag "MenuBtn") */
 public:
-    MenuBtn(void* context, int x, int y, int dx, int dy, UIImage* child, int (*callback)(void*));
+    MenuBtn(void* context, int x, int y, int dx, int dy, UIImage* child,
+            int (*callback)(void*));
     virtual void OnAddedToWindow(void);
     virtual void PressPrimary(int , int );
     virtual void ReleasePrimary(int , int );
@@ -245,13 +247,24 @@ public:
 // The first UILabel subclass; declared after the image prefixes so its vtable comes out before theirs.
 class CheckBox : public UILabel {  /* Class name unproven (allocation tag "CheckBox") */
 public:
-    CheckBox(int x, int y, const char* text, unsigned char* flag, int style_id);
+    CheckBox(int x, int y, const char* text, unsigned char* flag,
+             int style_id);
     virtual void PressPrimary(int a, int b) { *(bool*)flag = !*(bool*)flag; }
-    virtual void Hover(void) { if (shown) dirty = 1; hovered = 1; }
-    virtual void Unhover(void) { if (shown) dirty = 1; hovered = 0; }
+    virtual void Hover(void) {
+        if (shown) dirty = 1;
+        hovered = 1;
+    }
+    virtual void Unhover(void) {
+        if (shown) dirty = 1;
+        hovered = 0;
+    }
     virtual int HandleKey(int key);
     virtual const char* Slot88(void) { return text; }
-    virtual int Slot84(void) { int mode = 0; if (hovered) mode = 2; return (flag[0] != 0) | mode; }
+    virtual int Slot84(void) {
+        int mode = 0;
+        if (hovered) mode = 2;
+        return (flag[0] != 0) | mode;
+    }
     unsigned char* flag;         // 0x254
     char text[0x100];            // 0x258
 };
@@ -281,16 +294,18 @@ public:
 
 class ArrowBtn : public UIArrowButton {  /* Class name unproven (allocation tag "ArrowBtn") */
 public:
-    ArrowBtn(int x, int y, float* watched, int option, int mode, gArtSet* handle, float low, float high);
+    ArrowBtn(int x, int y, float* watched, int option, int mode, gArtSet* handle, float low,
+             float high);
     virtual void Slot84(void);
     float* watched;              // 0x254
     float low, high;             // 0x258
     int option, mode;            // 0x260
 };
 
-class IntArrowBtn : public UIArrowButton {  /* Class name unproven (allocation tag "IntArrowBtn") */
+class IntArrowBtn : public UIArrowButton { /* Class name unproven (allocation tag "IntArrowBtn") */
 public:
-    IntArrowBtn(int x, int y, int* watched, int low, int high, int step, gArtSet* handle);
+    IntArrowBtn(int x, int y, int* watched, int low, int high, int step,
+                gArtSet* handle);
     virtual void Slot84(void);
     int* watched;                // 0x254
     int low, high, step;         // 0x258
@@ -299,13 +314,15 @@ public:
 struct ObservedScrollState;
 class ScrollBtn : public UIArrowButton {  /* Class name unproven (allocation tag "ScrollBtn") */
 public:
-    ScrollBtn(int x, int y, ObservedScrollState* state, int direction, gArtSet* handle);
+    ScrollBtn(int x, int y, ObservedScrollState* state, int direction,
+              gArtSet* handle);
     virtual void Slot84(void);
     int direction;               // 0x254
     ObservedScrollState* state;  // 0x258
 };
 
-class gText : public UIImageButton {  /* Class name unproven (allocation tags "gText"/"imgstamproll") */
+class gText
+    : public UIImageButton { /* Class name unproven (allocation tags "gText"/"imgstamproll") */
 public:
     gText(int x, int y, int width, UIImage* value, void* watched);
     virtual ~gText(void);                        // empty
@@ -362,7 +379,8 @@ public:
     int option;                  // 0x254
 };
 
-class RadioButton : public UIImageButton {  /* Class name unproven (allocation tags "RadioButton"/"BRadioButton") */
+class RadioButton
+    : public UIImageButton { /* Class name unproven (allocation tags "RadioButton"/"BRadioButton") */
 public:
     RadioButton(int x, int y, int kind, void* watched, UIImage* child);
     virtual void Open(void);
@@ -375,7 +393,8 @@ public:
     int value;                   // 0x258
 };
 
-class TabButton : public UIImageButton {  /* Class name unproven (allocation tags "TabButton"/"BTabButton") */
+class TabButton
+    : public UIImageButton { /* Class name unproven (allocation tags "TabButton"/"BTabButton") */
 public:
     TabButton(int x, int y, int kind, void* watched, UIImage* child);
     virtual void Open(void);
@@ -452,7 +471,8 @@ public:
 
 class Numeric : public UILabel {  /* Class name unproven (allocation tag "Numeric") */
 public:
-    Numeric(int x, int y, float* value, float scale, const char* format, float bias, int style_id);
+    Numeric(int x, int y, float* value, float scale, const char* format, float bias,
+            int style_id);
     virtual void PropertyChanged(int , void* );
     virtual const char* Slot88(void) { return text; }
     float scale, bias;           // 0x254
@@ -463,7 +483,8 @@ public:
 
 class SpinCtl : public UILabel {  /* Class name unproven (allocation tag "SpinCtl") */
 public:
-    SpinCtl(int x, int y, OptionValue* target, int style_id, int left, int right, int lineY);
+    SpinCtl(int x, int y, OptionValue* target, int style_id, int left, int right,
+            int lineY);
     virtual void OnAddedToWindow(void);
     virtual void Draw(void);
     virtual int HandleKey(int key);
@@ -478,7 +499,8 @@ public:
 
 class SpinText : public UILabel {  /* Class name unproven (allocation tag "SpinText") */
 public:
-    SpinText(int x, int y, OptionValue* target, int style_id, int left, int right, int lineY, const char* label, int alignment);
+    SpinText(int x, int y, OptionValue* target, int style_id, int left, int right, int lineY, const char* label,
+             int alignment);
     virtual void OnAddedToWindow(void);
     virtual void Draw(void);
     virtual int HandleKey(int key);
@@ -497,7 +519,8 @@ public:
 
 class SpinArrow : public UIArrowButton {  /* Class name unproven (allocation tag "SpinArrow") */
 public:
-    SpinArrow(int x, int y, gArtSet* handle, int direction, OptionValue* target);
+    SpinArrow(int x, int y, gArtSet* handle, int direction,
+              OptionValue* target);
     virtual void Slot84(void);
     OptionValue* target;        // 0x254
     int direction;               // 0x258
@@ -522,7 +545,8 @@ public:
 
 class IntNumeric : public UILabel {  /* Class name unproven (allocation tag "IntNumeric") */
 public:
-    IntNumeric(int x, int y, int* value, float scale, const char* format, float bias, int style_id);
+    IntNumeric(int x, int y, int* value, float scale, const char* format, float bias,
+               int style_id);
     virtual void PropertyChanged(int , void* );
     virtual const char* Slot88(void) { return text; }
     float scale, bias;           // 0x254
@@ -570,7 +594,8 @@ public:
 
 class CustomMulti : public Multi {  /* Class name unproven (allocation tag "CustomMulti") */
 public:
-    CustomMulti(int x, int y, int* value, const char* list, const char* first, int second, int third, int fourth);
+    CustomMulti(int x, int y, int* value, const char* list, const char* first, int second, int third,
+                int fourth);
     virtual ~CustomMulti(void);
     int resource;                // 0x2C4
 };
@@ -579,7 +604,8 @@ class StringList;
 struct ObservedListViewport;
 class ListBox : public UIWidget {  /* Class name unproven (allocation tag "ListBox") */
 public:
-    ListBox(int x, int y, int width, int height, StringList* list, int* selected, ObservedListViewport* view);
+    ListBox(int x, int y, int width, int height, StringList* list, int* selected,
+            ObservedListViewport* view);
     virtual ~ListBox(void) {}
     virtual void DrawCanvas(void* context);
     virtual void Draw(void);
@@ -611,7 +637,8 @@ public:
 
 class Input : public UIWidget {  /* Class name unproven (allocation tag "Input") */
 public:
-    Input(int x, int y, int width, int height, char* buffer, int capacity, int stride, int font, bool clear);
+    Input(int x, int y, int width, int height, char* buffer, int capacity, int stride, int font,
+          bool clear);
     virtual ~Input(void);
     virtual void DrawCanvas(void* context);
     virtual void Draw(void);
@@ -648,15 +675,27 @@ public:
 class Slider : public UIWidget {  /* Class name unproven (allocation tag "Slider") */
 public:
     Slider(int x, int y, int width, int height, float* value, float minimum, int rate, float maximum);
-    virtual ~Slider(void) { ReleaseImage(background); ReleaseImage(marker); }
+    virtual ~Slider(void) {
+        ReleaseImage(background);
+        ReleaseImage(marker);
+    }
     virtual void OnAddedToWindow(void);
     virtual void DrawCanvas(void* context);
     virtual void Draw(void);
-    virtual void PressPrimary(int x, int y) { dragging = 1; PointerMove(x, y); }
+    virtual void PressPrimary(int x, int y) {
+        dragging = 1;
+        PointerMove(x, y);
+    }
     virtual void ReleasePrimary(int a, int b) { dragging = 0; }
     virtual void PointerMove(int x, int y);
-    virtual void Hover(void) { if (shown) dirty = 1; hovered = 1; }
-    virtual void Unhover(void) { if (shown) dirty = 1; hovered = 0; }
+    virtual void Hover(void) {
+        if (shown) dirty = 1;
+        hovered = 1;
+    }
+    virtual void Unhover(void) {
+        if (shown) dirty = 1;
+        hovered = 0;
+    }
     virtual int HandleKey(int key);
     bool dragging;               // 0x244
     unsigned char gap245[3];
@@ -687,10 +726,14 @@ public:
     float previousTime, nextTime;  // 0x260
 };
 
-class ScrollBar : public UIWidget {  /* Class name unproven (allocation tags "VScrollBar"/"HScrollBar") */
+class ScrollBar
+    : public UIWidget { /* Class name unproven (allocation tags "VScrollBar"/"HScrollBar") */
 public:
     ScrollBar(int x, int y, int width, int height, void* view, int horizontal);
-    virtual ~ScrollBar(void) { ReleaseImage(track); ReleaseImage(marker); }
+    virtual ~ScrollBar(void) {
+        ReleaseImage(track);
+        ReleaseImage(marker);
+    }
     virtual void DrawCanvas(void* context);
     virtual void Draw(void);
     virtual void PressPrimary(int x, int y);
@@ -817,7 +860,8 @@ public:
     void* context;               // 0x264
 };
 
-class DynamicLoadBackground : public UIWidget {  /* Class name unproven (allocation tag "DynamicLoadBackground") */
+class DynamicLoadBackground
+    : public UIWidget { /* Class name unproven (allocation tag "DynamicLoadBackground") */
 public:
     DynamicLoadBackground(UIDesc* desc);
     virtual ~DynamicLoadBackground(void);
@@ -908,7 +952,8 @@ public:
     bool owned;                  // 0x260
 };
 
-class ColorBackground : public UIWidget {  /* Class name unproven (allocation tag "ColorBackground") */
+class ColorBackground
+    : public UIWidget { /* Class name unproven (allocation tag "ColorBackground") */
 public:
     ColorBackground(UIDesc* desc);
     virtual ~ColorBackground(void);

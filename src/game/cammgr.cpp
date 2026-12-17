@@ -259,13 +259,15 @@ void UpdateCameraRumble(CamLink* link, int paused, ValMatrix* pose, const ValVec
         f32 move = gCamShakePosScale * k;
         f32 turn = gCamShakeRotScale * k;
         if (gShakeCamPosition) {
-            RVec3 j(GetRandomFloatInRange(6, -move, move), GetRandomFloatInRange(6, -move, move), GetRandomFloatInRange(6, -move, move));
+            RVec3 j(GetRandomFloatInRange(6, -move, move), GetRandomFloatInRange(6, -move, move),
+                    GetRandomFloatInRange(6, -move, move));
             pose->pos.x += j.x;
             pose->pos.y += j.y;
             pose->pos.z += j.z;
         }
         if (gShakeCamRotation) {
-            RVec3 w(GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn));
+            RVec3 w(GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn),
+                    GetRandomFloatInRange(6, -turn, turn));
             Mat3 rot;
             SetRotVec(&rot, w);
             Mat3Mul(&pose->rot, &pose->rot, &rot);
@@ -313,13 +315,15 @@ void UpdateTracksideCamera(CamRec* c, const ValVec3& w, const ValVec3* eye, f32 
         f32 move = gCamShakePosScale * k;
         f32 turn = gCamShakeRotScale * k;
         if (gShakeCamPosition) {
-            RVec3 j(GetRandomFloatInRange(6, -move, move), GetRandomFloatInRange(6, -move, move), GetRandomFloatInRange(6, -move, move));
+            RVec3 j(GetRandomFloatInRange(6, -move, move), GetRandomFloatInRange(6, -move, move),
+                    GetRandomFloatInRange(6, -move, move));
             c->pose.pos.x += j.x;
             c->pose.pos.y += j.y;
             c->pose.pos.z += j.z;
         }
         if (gShakeCamRotation) {
-            RVec3 w(GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn));
+            RVec3 w(GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn),
+                    GetRandomFloatInRange(6, -turn, turn));
             Mat3 rot;
             SetRotVec(&rot, w);
             Mat3Mul(&c->pose.rot, &c->pose.rot, &rot);
@@ -533,7 +537,8 @@ static inline f32 CameraRumble(CamRec* c) {
         bool chase = (m >= 0 && m < 10) || m == 0xE;
         if (chase) {
             rumble = GetCarRumbleLevel(c->target);
-            return rumble * LerpRange(0.97f, 0.87f, 1.0f, 0.5f, (f32)__fabs(PSVECDotProduct(&c->pose.rot.z, &c->carFrame.rot.z)));
+            return rumble * LerpRange(0.97f, 0.87f, 1.0f, 0.5f,
+                                      (f32)__fabs(PSVECDotProduct(&c->pose.rot.z, &c->carFrame.rot.z)));
         }
     }
     return 0.0f;
@@ -741,7 +746,11 @@ struct MountView {
 // the line's frame (an average of two samples), then blend from one mount to the other over time.
 
 void UpdateIdealLineCamera(CamRec* c) {
-    RVec3 m[2][2] = {RVec3(gCamMounts[gCamMountFrom].off[0], gCamMounts[gCamMountFrom].off[1], gCamMounts[gCamMountFrom].off[2]), RVec3(gCamMounts[gCamMountFrom].look[0], gCamMounts[gCamMountFrom].look[1], gCamMounts[gCamMountFrom].look[2]), RVec3(gCamMounts[gCamMountTo].off[0], gCamMounts[gCamMountTo].off[1], gCamMounts[gCamMountTo].off[2]), RVec3(gCamMounts[gCamMountTo].look[0], gCamMounts[gCamMountTo].look[1], gCamMounts[gCamMountTo].look[2])};
+    RVec3 m[2][2] = {
+        RVec3(gCamMounts[gCamMountFrom].off[0], gCamMounts[gCamMountFrom].off[1], gCamMounts[gCamMountFrom].off[2]),
+        RVec3(gCamMounts[gCamMountFrom].look[0], gCamMounts[gCamMountFrom].look[1], gCamMounts[gCamMountFrom].look[2]),
+        RVec3(gCamMounts[gCamMountTo].off[0], gCamMounts[gCamMountTo].off[1], gCamMounts[gCamMountTo].off[2]),
+        RVec3(gCamMounts[gCamMountTo].look[0], gCamMounts[gCamMountTo].look[1], gCamMounts[gCamMountTo].look[2])};
     MountView out[2];
     f32 zero;
     f32 t;
@@ -838,7 +847,8 @@ void ResetCameraMountSelection(s32 mount_index) {
 int IsPushShakeCamMode(int mode) {
     int r = 0;
     u32 i = mode - 4;
-    if (i <= 19 && ((1 << i) & (CAM_MODE_BIT(4) | CAM_MODE_BIT(5) | CAM_MODE_BIT(6) | CAM_MODE_BIT(8) | CAM_MODE_BIT(9) | CAM_MODE_BIT(23)))) {
+    if (i <= 19 && ((1 << i) & (CAM_MODE_BIT(4) | CAM_MODE_BIT(5) | CAM_MODE_BIT(6) | CAM_MODE_BIT(8) |
+                                CAM_MODE_BIT(9) | CAM_MODE_BIT(23)))) {
         r = 1;
     }
     return r;
@@ -915,9 +925,12 @@ void UpdateChaseCameraShake(CamRec* c, int idx) {
                 if (amp > 0.05f) {
                     twoPi = 9.0f;
                     // Each axis: jitter plus a sine wave, the three waves at slightly different rates.
-                    RVec3 w(amp * (GetRandomFloatInRange(0, -DegToRad(3.0f), DegToRad(3.0f)) + sinf(6.2831855f * t * twoPi) * DegToRad(7.0f)),
-                            amp * (GetRandomFloatInRange(0, -DegToRad(3.0f), DegToRad(3.0f)) + sinf(0.8f * (6.2831855f * t) * twoPi) * DegToRad(7.0f)),
-                            amp * (GetRandomFloatInRange(0, -DegToRad(3.0f), DegToRad(3.0f)) + sinf(1.2f * (6.2831855f * t) * twoPi) * DegToRad(7.0f)));
+                    RVec3 w(amp * (GetRandomFloatInRange(0, -DegToRad(3.0f), DegToRad(3.0f)) +
+                                   sinf(6.2831855f * t * twoPi) * DegToRad(7.0f)),
+                            amp * (GetRandomFloatInRange(0, -DegToRad(3.0f), DegToRad(3.0f)) +
+                                   sinf(0.8f * (6.2831855f * t) * twoPi) * DegToRad(7.0f)),
+                            amp * (GetRandomFloatInRange(0, -DegToRad(3.0f), DegToRad(3.0f)) +
+                                   sinf(1.2f * (6.2831855f * t) * twoPi) * DegToRad(7.0f)));
                     Mat3 rot;
                     SetRotVec(&rot, w);
                     Mat3Mul(&c->pose.rot, &c->pose.rot, &rot);

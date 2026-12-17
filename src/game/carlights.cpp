@@ -125,7 +125,8 @@ void DrawCarLights(void);
 
 void DrawCarLightEffects(int) { DrawCarLights(); }
 
-void DrawCarLightQuad(const ValVec3* center, const ValVec3* right, const ValVec3* up, f32 w, f32 h, u32 color, s32 type) {
+void DrawCarLightQuad(const ValVec3* center, const ValVec3* right, const ValVec3* up, f32 w, f32 h, u32 color,
+                      s32 type) {
     QuadIdx idx = {{0, 1, 2, 1, 2, 3}};
     LightVtx vertices[4];
     vertices[0].SetPosition(center, right, up, -w, h);
@@ -201,8 +202,10 @@ void DrawCarLights(void) {
                 Rotate(&e, axes, 1.0f, 0.0f, 0.0f);
                 Rotate(&f, axes, 0.0f, 0.0f, 1.0f);
                 Rotate(&g, axes, 0.0f, 1.0f, 0.0f);
-                DrawCarLightQuad(&position, &e, &g, (light->w + k * light->w) / 2.0f, (light->h + k * light->w) / 2.0f, c1, light->type);
-                DrawCarLightQuad(&position, &f, &g, (light->w + k * light->w) / 2.0f, (light->h + k * light->w) / 2.0f, c2, light->type);
+                DrawCarLightQuad(&position, &e, &g, (light->w + k * light->w) / 2.0f, (light->h + k * light->w) / 2.0f,
+                                 c1, light->type);
+                DrawCarLightQuad(&position, &f, &g, (light->w + k * light->w) / 2.0f, (light->h + k * light->w) / 2.0f,
+                                 c2, light->type);
             }
         }
     }
@@ -234,8 +237,9 @@ void DrawCarLights(void) {
                 f32 t = PSVECDotProduct(&d, &dir);
                 t = Clamp(t, 0.0f, 1.0f);
                 f32 k = 1.0f - t;
-                DrawCarLightQuad(&position, &right, &up, (light->w + k * light->w) / 2.0f, (light->h + k * light->h) / 2.0f,
-                            0x80000000 | light->r << 16 | light->g << 8 | light->b, -1);
+                DrawCarLightQuad(&position, &right, &up, (light->w + k * light->w) / 2.0f,
+                                 (light->h + k * light->h) / 2.0f,
+                                 0x80000000 | light->r << 16 | light->g << 8 | light->b, -1);
             }
         }
     }

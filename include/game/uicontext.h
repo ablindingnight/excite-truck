@@ -6,25 +6,25 @@
 #include "game/math_types.h"
 class UIContext {
 public:
- static void* operator new(unsigned long size,const char* tag);
- static void operator delete(void* p);
- ValMatrix xf;
- float alpha;
- float height_scale;
- float scale;
+    static void* operator new(unsigned long size, const char* tag);
+    static void operator delete(void* p);
+    ValMatrix xf;
+    float alpha;
+    float height_scale;
+    float scale;
 };
-typedef char UIContextSize60[sizeof(UIContext)==60?1:-1];
+typedef char UIContextSize60[sizeof(UIContext) == 60 ? 1 : -1];
 
 extern "C" {
 // Push borrows the mutable context until pop; the producer stores this pointer, not a copy.
 void AppendNodeToUIList(UIContext*);
 void PopUIContext(void);
 UIContext* GetTopUIContext(void);
-UIContext* CreateUIContext(const ValMatrix* xform,float alpha);
+UIContext* CreateUIContext(const ValMatrix* xform, float alpha);
 void DeleteUIContext(UIContext*);
 UIContext* CreateIdentityUIContext(void);
 // Either input may alias out; the producer explicitly handles those cases.
-void CombineUIContexts(UIContext* out,const UIContext* l,const UIContext* r);
+void CombineUIContexts(UIContext* out, const UIContext* l, const UIContext* r);
 }
 
 void UIContextBegin(void);

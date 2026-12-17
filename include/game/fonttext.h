@@ -7,13 +7,14 @@ typedef Font BitmapFont;
 
 extern "C" {
 void DeleteFont(BitmapFont* f);
-int GetFontTextWidth(BitmapFont* f,const char* text);
-int CalculateFontStringWidth(BitmapFont* f,const char* text,int n);
+int GetFontTextWidth(BitmapFont* f, const char* text);
+int CalculateFontStringWidth(BitmapFont* f, const char* text, int n);
 int GetFontAscentHeight(BitmapFont* f);
 int GetFontDescentHeight(BitmapFont* f);
 int GetFontTotalHeight(BitmapFont* f);
-void DrawTextWithFormatting(BitmapFont* f,unsigned long color,unsigned long flags,int x,int y,const char* fmt,...);
-void FormatAndDrawText(BitmapFont* f,unsigned long color,unsigned long flags,int x,int y,const char* text,int n);
+void DrawTextWithFormatting(BitmapFont* f, unsigned long color, unsigned long flags, int x, int y, const char* fmt,
+                            ...);
+void FormatAndDrawText(BitmapFont* f, unsigned long color, unsigned long flags, int x, int y, const char* text, int n);
 }
 
 #endif
