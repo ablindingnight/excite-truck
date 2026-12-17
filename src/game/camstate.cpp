@@ -49,12 +49,12 @@ void TurnCameraForLookBack(CamRec* cr) {
 // Chase camera: follows the car's camera mount (the second one when the car is flipped), levels the
 // up vector like AdjustCameraForGround, and adds the car's bounce unless snapping.
 void CalculateCameraPoseFromCar(CamRec* c) {
-    CVec3 n;
-    CVec3 pos;
+    ValVec3 n;
+    ValVec3 pos;
     RVec3 bounce;
     Vec3 euler;
     Vec3 flipEuler;
-    CVec3 w;
+    ValVec3 w;
     if (c->reset) {
         c->smoothed_up.x = 0.0f;
         c->smoothed_up.y = 1.0f;
@@ -133,8 +133,8 @@ void UpdateCameraFrame(CamRec* cr) {
         UpdateCameraFrameFromCar(cr);
         return;
     }
-    CVec3 local_offset;
-    CVec3 world_offset;
+    ValVec3 local_offset;
+    ValVec3 world_offset;
     cr->pose = cr->carFrame;
     f32 h = car->wheels[1].local.z - In(55.0f);
     local_offset.Set(0.0f, 0.8f, -0.1f + h);
@@ -232,7 +232,7 @@ void UpdateCameraOrientation(CamRec* cr, f32 fov, f32 dist, f32 zoom, f32 stiff)
 
 // Moves the camera by `move` in the car frame, then levels its up vector (0x28) toward the ground
 // normal below the target (or the car's up axis), and rebuilds the frame around it.
-void AdjustCameraForGround(CamRec* c, const CVec3* move) {
+void AdjustCameraForGround(CamRec* c, const ValVec3* move) {
     if (c->reset) {
         c->smoothed_up.x = 0.0f;
         c->smoothed_up.y = 1.0f;
@@ -241,9 +241,9 @@ void AdjustCameraForGround(CamRec* c, const CVec3* move) {
         c->smoothed_bounce.y = 0.0f;
         c->smoothed_bounce.z = 0.0f;
     }
-    CVec3 n;
-    CVec3 pos;
-    CVec3 w;
+    ValVec3 n;
+    ValVec3 pos;
+    ValVec3 w;
     c->pose = c->carFrame;
     MulVecM(&w, move, &c->pose.rot);
     c->pose.pos.x = c->pose.pos.x + w.x;

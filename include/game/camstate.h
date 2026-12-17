@@ -14,7 +14,7 @@ void UpdateCarMountedCamera(CamRec* p);
 void UpdateCameraFrameFromCar(CamRec* cr);
 void UpdateOverheadCamera(int unused, CamRec* cr);
 void UpdateCameraOrientation(CamRec* cr, f32 fov, f32 dist, f32 zoom, f32 stiff);
-void AdjustCameraForGround(CamRec* c, const CVec3* move);
+void AdjustCameraForGround(CamRec* c, const ValVec3* move);
 void UpdateTvZoomCamera(CamRec* p);
 void UpdateTvCloseupCamera(CamRec* cr);
 void AdjustCameraPosition(CamRec* cr, f32 k, f32 dist);
