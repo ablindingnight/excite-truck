@@ -117,7 +117,7 @@ public:
     u8 pad15[0x3];
 
     CamRegion(void) { cam = 0; }
-    virtual ~CamRegion(void);  // vptr at 0x18
+    virtual ~CamRegion(void) {}  // vptr at 0x18
     virtual int Weight(CarBody* car, f32* weight, int type);
     virtual void Prepare(LineFollower* line);
 };
@@ -1331,4 +1331,3 @@ static void SaveCameras(void) {
     SaveCameraFiles("qcamera3.qrs", "qcamera3.val", "camera3.txt");
 }
 
-CamRegion::~CamRegion(void) {}

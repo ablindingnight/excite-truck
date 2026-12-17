@@ -60,7 +60,6 @@ struct AICarInfo {
 
 class NullDriver : public IDriver {
 public:
-    virtual ~NullDriver(void);
     virtual void Init(CarBody* car, CarDesc* desc) {}
     virtual void Connect(void) {}
     virtual void Stop(void) {}
@@ -69,7 +68,6 @@ public:
 class ParkDriver : public IDriver {
 public:
     ParkDriver(bool f) { flag = f; }
-    virtual ~ParkDriver(void);
     virtual void Init(CarBody* car, CarDesc* desc) { SetCar(car); }
     virtual void SetCar(CarBody* c) { car = c; }
     virtual void Connect(void) {
@@ -366,6 +364,3 @@ s32 GetRacingCarCount(void) { return gRacingCarCount; }
 
 }  // extern "C"
 
-ParkDriver::~ParkDriver(void) {}
-
-NullDriver::~NullDriver(void) {}

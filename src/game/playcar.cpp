@@ -375,7 +375,6 @@ struct Recorder : public RecorderIface {
     virtual void Buttons(void);
     virtual void SetRumble(int a);
     virtual void PushTiltHistory(void);
-    virtual ~Recorder(void);
 
     Recorder(s32 n) {
         id = n;
@@ -409,8 +408,6 @@ HybridDriver::~HybridDriver(void) {
         FreeReplayPktBuffers();
     }
 }
-
-Recorder::~Recorder(void) {}
 
 
 extern "C" {

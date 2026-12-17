@@ -222,7 +222,6 @@ struct LinearPathSlot {
 class LinearPathTMH : public TrackMod {
 public:
     LinearPathTMH(void);
-    virtual ~LinearPathTMH(void);
     virtual void Swap(TObj* track_obj);
     virtual void Init(TObj* track_obj);
     virtual void Update(void);
@@ -730,8 +729,6 @@ void ReadHermitePathEntry(HermitePathTMH* t, HermiteEntry* e) {
 }
 
 HermitePathTMH::~HermitePathTMH(void) {}
-
-LinearPathTMH::~LinearPathTMH(void) {}
 
 template <class D, class E, int N> void Pools<D, E, N>::Restock(D* drone) {
     PoolT* pool = sInst->Find(drone->name);

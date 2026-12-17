@@ -134,7 +134,6 @@ public:
 class CreditsFireText : public MenuState {
 public:
     CreditsFireText(void);
-    virtual ~CreditsFireText(void);
     virtual void Draw(void);
     void Set(int style, const char* src_text, f32 delay);
 
@@ -149,7 +148,6 @@ typedef char CreditsFireTextSize[sizeof(CreditsFireText) == 0xBC ? 1 : -1];
 class CreditsExtraDelay : public MenuState {
 public:
     CreditsExtraDelay(void);
-    virtual ~CreditsExtraDelay(void);
     virtual void Enter(void);
     virtual void Exit(void);
     void Set(f32 v);
@@ -176,7 +174,6 @@ public:
 class CreditsQuitHotkey : public MenuState {
 public:
     CreditsQuitHotkey(void) {}
-    virtual ~CreditsQuitHotkey(void);
     virtual int Key(int key);
 };
 typedef char CreditDescriptorSize[sizeof(CreditTextDescFields)==0x3C?1:-1];
@@ -580,8 +577,3 @@ extern "C" void FadeOutCredits(void) {
 
 extern "C" int CanSkipCredits(void){return (gCreditsKeyEnabler && gCreditsKeyEnabler->done) || gCreditsSkippable;}
 
-CreditsQuitHotkey::~CreditsQuitHotkey(void) {}
-
-CreditsExtraDelay::~CreditsExtraDelay(void) {}
-
-CreditsFireText::~CreditsFireText(void) {}

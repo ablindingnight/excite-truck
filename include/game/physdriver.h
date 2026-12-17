@@ -84,7 +84,6 @@ public:
     virtual void Buttons(void);
     virtual void SetRumble(u8 on);
     virtual void PushTiltHistory(void);
-    virtual ~PhysDriver(void);
     s32 car;        // offset 0x4
     s32 ch;         // offset 0x8
     f32 steer;      // offset 0xC

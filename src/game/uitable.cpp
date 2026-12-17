@@ -25,7 +25,6 @@ extern "C" {
 
 class IntValue : public OptionValue {
 public:
-    virtual ~IntValue(void);
     virtual void GetPtr(void** target, int* size);
     virtual void Format(char* buf, int size);
     virtual void Inc(void);
@@ -340,8 +339,6 @@ int IntValue::CanDec(void) { return min != *value; }
 f32 IntValue::GetFrac(void) { return (f32)(*value - min) / (f32)(max - min); }
 
 void IntValue::SetFrac(f32 fraction) { *value = min + (int)(fraction * (f32)(max - min)); }
-
-IntValue::~IntValue(void) {}
 
 /* Helper name unproven: unused, so the linker strips its code, while the object keeps its string */
 static const char* SubmenuItemName(void) { return "submenu_item"; }
