@@ -902,6 +902,8 @@ struct ThrowTarget {
         state = 0;
         prev = 0;
     }
+    int Update(ActionSequence* seq, int alive);
+
     s32 state;  // offset 0x0
     s32 prev;   // offset 0x4
     s32 car;    // offset 0x8
@@ -911,8 +913,6 @@ struct ThrowTarget {
 // Throwing another car with a tree/object.
 namespace {
 class ThrowTracker : public CountTracker {
-public:
-    void RateTarget(int i, int alive);
 public:
     ThrowTracker(StuntFactory* h, int c);
     virtual s32 Type(void) const { return kStuntCarThrow; }
@@ -1322,71 +1322,64 @@ inline f32 JumpComboTracker::Rate(const CarBody* race_car) {
     return r;
 }
 
-/* Helper name unproven: updates and scores one throw target. */
-inline void ThrowTracker::RateTarget(int i, int alive) {
-    ActionSequence* h = handle;
-    int hit;
-    targets[i].prev = targets[i].state;
-    if (targets[i].state == 0) {
-        hit = 0;
-    } else {
-        CarBody* race_car = GetRaceCarRec(targets[i].car);
-        if (!race_car) {
-            hit = 0;
-        } else {
-            int air = race_car->airborne > 0;
-            switch (targets[i].state) {
-            case 1:
-                if (race_car) {
-                    int st = 2;
-                    if (air) {
-                        st = 3;
-                    }
-                    targets[i].state = st;
-                } else {
-                    targets[i].state = 0;
-                }
-                break;
-            case 2:
-                if (air) {
-                    targets[i].state = 3;
-                }
-                break;
-            case 3:
-                if (!air) {
-                    s16 q[4];
-                    int at[7];
-                    targets[i].state = 2;
-                    ResetGroundHint(q);
-                    {
-                        f32 g = GetTerrainMorphSpeedAt(q, race_car->mtx.pos.x, race_car->mtx.pos.z);
-                        if (g > Mph(10.0f) && race_car->vel.y - g > Mph(1.0f)) {
-                            int n;
-                            ResetGroundHint(q);
-                            n = FindGroundLayersAt(q, race_car->mtx.pos.x, race_car->mtx.pos.z, at, 1e-7f, 10);
-                            if (ActSeqFindHandle(h, at, n)) {
-                                targets[i].state = 4;
-                                targets[i].timer = 1.0f;
-                            }
-                        }
-                    }
-                }
-                break;
-            case 4:
-                targets[i].timer -= 0.016683351f;
-                if (targets[i].timer < 0.0f) {
-                    targets[i].state = 5;
-                } else if (air) {
-                    targets[i].state = 3;
-                }
-                break;
-            case 5:
-                break;
-            }
-            hit = alive || targets[i].state == 4;
-        }
+// Moves this car one step through being thrown: on the ground, in the air, landed, timed, counted.
+// Returns whether the throw still runs. Method name unproven.
+inline int ThrowTarget::Update(ActionSequence* seq, int alive) {
+    prev = state;
+    if (state == 0) {
+        return 0;
     }
-    active = (active | hit) != 0;
+    CarBody* race_car = GetRaceCarRec(car);
+    if (!race_car) {
+        return 0;
+    }
+    int air = race_car->airborne > 0;
+    switch (state) {
+    case 1:
+        if (race_car) {
+            int next = 2;
+            if (air) {
+                next = 3;
+            }
+            state = next;
+        } else {
+            state = 0;
+        }
+        break;
+    case 2:
+        if (air) {
+            state = 3;
+        }
+        break;
+    case 3:
+        if (!air) {
+            s16 q[4];
+            int at[7];
+            state = 2;
+            ResetGroundHint(q);
+            f32 g = GetTerrainMorphSpeedAt(q, race_car->mtx.pos.x, race_car->mtx.pos.z);
+            if (g > Mph(10.0f) && race_car->vel.y - g > Mph(1.0f)) {
+                ResetGroundHint(q);
+                int n = FindGroundLayersAt(q, race_car->mtx.pos.x, race_car->mtx.pos.z, at, 1e-7f, 10);
+                if (ActSeqFindHandle(seq, at, n)) {
+                    state = 4;
+                    timer = 1.0f;
+                }
+            }
+        }
+        break;
+    case 4:
+        timer -= 0.016683351f;
+        if (timer < 0.0f) {
+            state = 5;
+        } else if (air) {
+            state = 3;
+        }
+        break;
+    case 5:
+        break;
+    }
+    return alive || state == 4;
 }
 
 inline f32 ThrowTracker::Rate(const CarBody* race_car) {
@@ -1397,7 +1390,7 @@ inline f32 ThrowTracker::Rate(const CarBody* race_car) {
         int alive = ActSeqIsRunning(handle);
         active = alive;
         for (i = 0; i < kRaceCarSlots; i++) {
-            RateTarget(i, alive);
+            active = (active | targets[i].Update(handle, alive)) != 0;
             int fire = targets[i].state == 5 && targets[i].prev != 5;
             if (fire) {
                 count++;
