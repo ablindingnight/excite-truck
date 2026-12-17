@@ -47,8 +47,8 @@ static inline u8* ClearScreen(void) {
     desc.w = width;
     desc.h = height;
     desc.stride = width * 2;
-    desc.cx1 = width;
-    desc.cy1 = height;
+    desc.bounds.right = width;
+    desc.bounds.bottom = height;
     SetCurrentCanvas(&desc);
     return pixels;
 }

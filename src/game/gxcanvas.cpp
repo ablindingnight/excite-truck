@@ -104,10 +104,10 @@ gxCanvas* gxCanvasGet(const char* name) {
                 SwapWord(&c->w);
                 SwapWord(&c->h);
                 SwapWord(&c->stride);
-                SwapWord(&c->cx0);
-                SwapWord(&c->cy0);
-                SwapWord(&c->cx1);
-                SwapWord(&c->cy1);
+                SwapWord(&c->bounds.left);
+                SwapWord(&c->bounds.top);
+                SwapWord(&c->bounds.right);
+                SwapWord(&c->bounds.bottom);
                 u32* pixels = (u32*)(c + 1);
                 c->data = pixels;
                 for (int y = 0; y < c->h; y++) {
@@ -129,17 +129,17 @@ gxCanvas* gxCanvasGet(const char* name) {
 void ReleaseCanvas(gxCanvas* c) { ReleaseResource(c); }
 
 void SetCanvasClip(gxCanvas* c, int x0, int y0, int x1, int y1) {
-    c->cx0 = x0 >= 0 ? x0 : 0;
-    c->cy0 = y0 >= 0 ? y0 : 0;
-    c->cx1 = x1 < c->w ? x1 : c->w;
-    c->cy1 = y1 < c->h ? y1 : c->h;
+    c->bounds.left = x0 >= 0 ? x0 : 0;
+    c->bounds.top = y0 >= 0 ? y0 : 0;
+    c->bounds.right = x1 < c->w ? x1 : c->w;
+    c->bounds.bottom = y1 < c->h ? y1 : c->h;
 }
 
 void ResetCanvasClip(gxCanvas* c) {
-    c->cx0 = 0;
-    c->cy0 = 0;
-    c->cx1 = c->w;
-    c->cy1 = c->h;
+    c->bounds.left = 0;
+    c->bounds.top = 0;
+    c->bounds.right = c->w;
+    c->bounds.bottom = c->h;
 }
 
 gxCanvas* SetCurrentCanvas(gxCanvas* c) {
@@ -153,23 +153,23 @@ u16* GetPixelAddress(gxCanvas* c, int x, int y) { return (u16*)((u8*)c->data + x
 u32* GetCanvasPixel32(gxCanvas* c, int x, int y) { return (u32*)((u8*)c->data + x * 4 + c->stride * y); }
 
 int ClipRectCoordinates(gxCanvas* c, int* x0, int* y0, int* x1, int* y1) {
-    if (*x0 >= c->cx1) {
+    if (*x0 >= c->bounds.right) {
         return 0;
     }
-    if (*y0 >= c->cy1) {
+    if (*y0 >= c->bounds.bottom) {
         return 0;
     }
-    if (*x0 < c->cx0) {
-        *x0 = c->cx0;
+    if (*x0 < c->bounds.left) {
+        *x0 = c->bounds.left;
     }
-    if (*y0 < c->cy0) {
-        *y0 = c->cy0;
+    if (*y0 < c->bounds.top) {
+        *y0 = c->bounds.top;
     }
-    if (*x1 > c->cx1) {
-        *x1 = c->cx1;
+    if (*x1 > c->bounds.right) {
+        *x1 = c->bounds.right;
     }
-    if (*y1 > c->cy1) {
-        *y1 = c->cy1;
+    if (*y1 > c->bounds.bottom) {
+        *y1 = c->bounds.bottom;
     }
     if (*x0 >= *x1) {
         return 0;
@@ -178,7 +178,7 @@ int ClipRectCoordinates(gxCanvas* c, int* x0, int* y0, int* x1, int* y1) {
 }
 
 int IsPointInCanvas(gxCanvas* c, int x, int y) {
-    if (x >= c->cx0 && y >= c->cy0 && x < c->cx1 && y < c->cy1) {
+    if (x >= c->bounds.left && y >= c->bounds.top && x < c->bounds.right && y < c->bounds.bottom) {
         return 1;
     }
     return 0;
@@ -186,35 +186,35 @@ int IsPointInCanvas(gxCanvas* c, int x, int y) {
 
 // Clips a w*h blit to (dx, dy) against the canvas clip rect, adjusting the source position to match.
 int ClipBlitToCanvas(gxCanvas* c, int* dx, int* dy, int* sx, int* sy, int* w, int* h) {
-    if (*dx + *w < c->cx0) {
+    if (*dx + *w < c->bounds.left) {
         return 0;
     }
-    if (*dy + *h < c->cy0) {
+    if (*dy + *h < c->bounds.top) {
         return 0;
     }
-    if (*dx >= c->cx1) {
+    if (*dx >= c->bounds.right) {
         return 0;
     }
-    if (*dy >= c->cy1) {
+    if (*dy >= c->bounds.bottom) {
         return 0;
     }
-    if (*dx < c->cx0) {
-        int clip_delta = c->cx0 - *dx;
+    if (*dx < c->bounds.left) {
+        int clip_delta = c->bounds.left - *dx;
         *sx += clip_delta;
         *w -= clip_delta;
-        *dx = c->cx0;
+        *dx = c->bounds.left;
     }
-    if (*dy < c->cy0) {
-        int clip_delta = c->cy0 - *dy;
+    if (*dy < c->bounds.top) {
+        int clip_delta = c->bounds.top - *dy;
         *sy += clip_delta;
         *h -= clip_delta;
-        *dy = c->cy0;
+        *dy = c->bounds.top;
     }
-    if (*dx + *w > c->cx1) {
-        *w -= *dx + *w - c->cx1;
+    if (*dx + *w > c->bounds.right) {
+        *w -= *dx + *w - c->bounds.right;
     }
-    if (*dy + *h > c->cy1) {
-        *h -= *dy + *h - c->cy1;
+    if (*dy + *h > c->bounds.bottom) {
+        *h -= *dy + *h - c->bounds.bottom;
     }
     if (*w <= 0) {
         return 0;
@@ -808,10 +808,10 @@ void DrawStampFrame(gxStamp* st, int x, int y, int frame, u16* pal) {
     }
     ox = x - st->ox;
     oy = y - st->oy;
-    row = c->cy0 - oy < 0 ? 0 : c->cy0 - oy;
-    rowEnd = st->h < c->cy1 - oy ? st->h : c->cy1 - oy;
-    colStart = c->cx0 - ox < 0 ? 0 : c->cx0 - ox;
-    colEnd = st->w < c->cx1 - ox ? st->w : c->cx1 - ox;
+    row = c->bounds.top - oy < 0 ? 0 : c->bounds.top - oy;
+    rowEnd = st->h < c->bounds.bottom - oy ? st->h : c->bounds.bottom - oy;
+    colStart = c->bounds.left - ox < 0 ? 0 : c->bounds.left - ox;
+    colEnd = st->w < c->bounds.right - ox ? st->w : c->bounds.right - ox;
     if (pal) {
         if (c->fmt == 3) {
             lut = pal;

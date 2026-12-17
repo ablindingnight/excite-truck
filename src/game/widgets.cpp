@@ -165,17 +165,10 @@ struct ObservedScrollState {
 #include "game/keycode.h"
 
 
-struct ObservedClipRect {
-    int left, top, right, bottom;
-};
-struct ObservedClipPrefix {
-    char prefix[0x14];
-    ObservedClipRect bounds;
-};
 extern "C" {
-void CopyClipBounds(const ObservedClipPrefix* self, ObservedClipRect* out);
-void SetBoundsFromRect(ObservedClipPrefix* self, const ObservedClipRect* in);
-void ClampBoundsToRegion(ObservedClipPrefix* self, int left, int top, int right, int bottom);
+void CopyClipBounds(const gxCanvas* self, gxClipRect* out);
+void SetBoundsFromRect(gxCanvas* self, const gxClipRect* in);
+void ClampBoundsToRegion(gxCanvas* self, int left, int top, int right, int bottom);
 }
 
 extern "C" {
@@ -292,8 +285,8 @@ static inline u32 ObservedArrowColor(const float* stamp) {
 }
 extern "C" {
 
-void DrawClippedImageV(ObservedClipPrefix* context, gArtSet* image, int x, int y, int height, int);
-void DrawClippedImageH(ObservedClipPrefix* context, gArtSet* image, int x, int y, int width, int);
+void DrawClippedImageV(gxCanvas* context, gArtSet* image, int x, int y, int height, int);
+void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int width, int);
 
 typedef UIContext CircularPoseTypedNew;
 
@@ -370,7 +363,7 @@ extern "C" {
 extern "C" {
 
 void SetCanvasClip(void*, int, int, int, int);
-void DrawClippedImageH(ObservedClipPrefix* context, gArtSet* image, int x, int y, int width, int);
+void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int width, int);
 void ResetCanvasClip(void*);
 extern const u32 gColorYellow;
 }
@@ -482,11 +475,11 @@ extern "C" {
 
 extern "C" {
 
-void DrawClippedImageV(ObservedClipPrefix* context, gArtSet* image, int x, int y, int height, int);
+void DrawClippedImageV(gxCanvas* context, gArtSet* image, int x, int y, int height, int);
 }
 
 extern "C" {
-void DrawClippedImageH(ObservedClipPrefix* context, gArtSet* image, int x, int y, int width, int);
+void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int width, int);
 }
 
 
@@ -652,14 +645,14 @@ extern "C" {
 
 
 extern "C" {
-void CopyClipBounds(const ObservedClipPrefix* self, ObservedClipRect* out) {
+void CopyClipBounds(const gxCanvas* self, gxClipRect* out) {
     *out = self->bounds;
 }
 
-void SetBoundsFromRect(ObservedClipPrefix* self, const ObservedClipRect* in) {
+void SetBoundsFromRect(gxCanvas* self, const gxClipRect* in) {
     self->bounds = *in;
 }
-void ClampBoundsToRegion(ObservedClipPrefix* self, int left, int top, int right, int bottom) {
+void ClampBoundsToRegion(gxCanvas* self, int left, int top, int right, int bottom) {
     if (self->bounds.left > left) left = self->bounds.left;
     self->bounds.left = left;
     if (self->bounds.top > top) top = self->bounds.top;
@@ -2292,7 +2285,7 @@ void Input::DrawCanvas(void* context) {
     if (second != 0) {
         imageTop = top;
         imageLeft = left;
-        DrawClippedImageH((ObservedClipPrefix*)context, second, imageLeft, imageTop, Width(), 0);
+        DrawClippedImageH((gxCanvas*)context, second, imageLeft, imageTop, Width(), 0);
     }
     finalLeft = left;
     finalTop = top;
@@ -2556,8 +2549,8 @@ void Slider::DrawCanvas(void* context) {
     top = this->top;
     left = this->left;
     int width = Width();
-    DrawClippedImageH((ObservedClipPrefix*)context, background, left, top, width, selected);
-    DrawClippedImageH((ObservedClipPrefix*)context, marker, this->left + 5, this->top + 5, fill, selected);
+    DrawClippedImageH((gxCanvas*)context, background, left, top, width, selected);
+    DrawClippedImageH((gxCanvas*)context, marker, this->left + 5, this->top + 5, fill, selected);
 }
 void Slider::Draw(void) {
     int span = Width() - 11;
@@ -2777,8 +2770,8 @@ void IntSlider::DrawCanvas(void* context) {
     top = this->top;
     left = this->left;
     int width = Width();
-    DrawClippedImageH((ObservedClipPrefix*)context, background, left, top, width, selected);
-    DrawClippedImageH((ObservedClipPrefix*)context, marker, this->left + 5, this->top + 5, fill, selected);
+    DrawClippedImageH((gxCanvas*)context, background, left, top, width, selected);
+    DrawClippedImageH((gxCanvas*)context, marker, this->left + 5, this->top + 5, fill, selected);
 }
 void IntSlider::Draw(void) {
     float height;
@@ -2893,9 +2886,9 @@ void ScrollBar::ReleasePrimary(int, int) {
 void ScrollBar::DrawCanvas(void* context) {
   SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
   if (horizontal == 0) {
-    DrawClippedImageV((ObservedClipPrefix*)context, track, left, top, bottom - top, 0);
+    DrawClippedImageV((gxCanvas*)context, track, left, top, bottom - top, 0);
   } else {
-    DrawClippedImageH((ObservedClipPrefix*)context, track, Left(), Top(), Width(), 0);
+    DrawClippedImageH((gxCanvas*)context, track, Left(), Top(), Width(), 0);
   }
   int total = view->Total();
   if (view->page < total) {
@@ -2910,8 +2903,8 @@ void ScrollBar::DrawCanvas(void* context) {
           gArtSet* image = marker;
           int trackWidth = GetImageWidth(track);
           int width = GetImageWidth(image);
-          DrawClippedImageV((ObservedClipPrefix*)context, marker, left + (trackWidth - width) / 2, top, bottom - top,
-                            0);
+            DrawClippedImageV((gxCanvas*)context, marker, left + (trackWidth - width) / 2, top, bottom - top,
+                                0);
         } else {
           FillCanvasRect(left, top, right, bottom, gColorGray);
           const u32 dark = gColorDarkGray;
@@ -2934,8 +2927,8 @@ void ScrollBar::DrawCanvas(void* context) {
           gArtSet* image = marker;
           int trackHeight = GetImageHeight(track);
           int height = GetImageHeight(image);
-          DrawClippedImageH((ObservedClipPrefix*)context, marker, left, top + (trackHeight - height) / 2, right - left,
-                            0);
+            DrawClippedImageH((gxCanvas*)context, marker, left, top + (trackHeight - height) / 2, right - left,
+                                0);
         } else {
           FillCanvasRect(left, top, right, bottom, gColorGray);
           const u32 dark = gColorDarkGray;
@@ -4702,9 +4695,9 @@ int ModelWidget::HandleKey(int) {
 void ModelWidget::Close(void) {
     target->Unk24();
 }
-void DrawClippedImageH(ObservedClipPrefix* context, gArtSet* image, int x, int y, int width, int) {
-    SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
-    ObservedClipRect saved;
+void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int width, int) {
+    SetCurrentCanvas(context);
+    gxClipRect saved;
     CopyClipBounds(context, &saved);
     GetImageWidth(image);
     int height = GetImageHeight(image);
@@ -4715,9 +4708,9 @@ void DrawClippedImageH(ObservedClipPrefix* context, gArtSet* image, int x, int y
     ClampBoundsToRegion(context, middle, y, x + width, bottom);
     SetBoundsFromRect(context, &saved);
 }
-void DrawClippedImageV(ObservedClipPrefix* context, gArtSet* image, int x, int y, int height, int) {
-    SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
-    ObservedClipRect saved;
+void DrawClippedImageV(gxCanvas* context, gArtSet* image, int x, int y, int height, int) {
+    SetCurrentCanvas(context);
+    gxClipRect saved;
     CopyClipBounds(context, &saved);
     int width = GetImageWidth(image);
     int imageHeight = GetImageHeight(image);
