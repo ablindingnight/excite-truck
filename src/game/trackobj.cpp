@@ -276,7 +276,6 @@ public:
     u8 looped;               // offset 0x164
     u8 streaming;            // offset 0x165
 };
-}  // namespace
 
 class SoundDesc : public ObjDesc {
 public:
@@ -285,6 +284,7 @@ public:
     virtual void Create(const PlacedObj* placed_obj);
     virtual void Props(void* p, PlacedObj* o);
 };
+}  // namespace
 
 
 
@@ -1425,11 +1425,11 @@ static int FacingZ(const ValMatrix* object_frame);
 static int FacingX(const ValMatrix* object_frame);
 extern "C" {
 ValMatrix* CreateCollisionFrame(SolBuilder* builder, s32 id, s32 event, CollShape* shape, const ValMatrix* placement_frame, ValueNode* node);
-CollShape* CreateTubeCollisionShape(const ObstacleDesc* obstacle_desc);
-CollShape* CreateRingVol(const ObstacleDesc* obstacle_desc);
-CollShape* CreatePolyShapeCollision(ObstacleDesc* obstacle_desc);
-CollShape* CreateObstacleCollisionShape(const ObstacleDesc* obstacle_desc);
-CollShape* CreateWallCollisionShape(const ObstacleDesc* obstacle_desc);
+static CollShape* CreateTubeCollisionShape(const ObstacleDesc* obstacle_desc);
+static CollShape* CreateRingVol(const ObstacleDesc* obstacle_desc);
+static CollShape* CreatePolyShapeCollision(ObstacleDesc* obstacle_desc);
+static CollShape* CreateObstacleCollisionShape(const ObstacleDesc* obstacle_desc);
+static CollShape* CreateWallCollisionShape(const ObstacleDesc* obstacle_desc);
 }
 
 static inline FacingFn PickFacing(u32 flags) {
@@ -1601,37 +1601,27 @@ inline ValMatrix* CreateCollisionFrame(SolBuilder* builder, s32 id, s32 event, C
     return &obj->pose;
 }
 
-static inline const char* AllocTubeVolume(void) { return "ewcv:tubevol"; }
-
-inline CollShape* CreateTubeCollisionShape(const ObstacleDesc* obstacle_desc) {
-    return new (AllocTubeVolume()) TubeShape(50000.0f, 1.0f, obstacle_desc->shape.f[0], obstacle_desc->shape.f[1]);
+static inline CollShape* CreateTubeCollisionShape(const ObstacleDesc* obstacle_desc) {
+    return new ("ewcv:tubevol") TubeShape(50000.0f, 1.0f, obstacle_desc->shape.f[0], obstacle_desc->shape.f[1]);
 }
 
-static inline const char* AllocRingVolume(void) { return "ewcv:ringvol"; }
-
-inline CollShape* CreateRingVol(const ObstacleDesc* obstacle_desc) {
-    return new (AllocRingVolume()) RingVol(50000.0f, 1.0f, obstacle_desc->shape.f[0], obstacle_desc->shape.f[1]);
+static inline CollShape* CreateRingVol(const ObstacleDesc* obstacle_desc) {
+    return new ("ewcv:ringvol") RingVol(50000.0f, 1.0f, obstacle_desc->shape.f[0], obstacle_desc->shape.f[1]);
 }
 
-static inline const char* AllocPolyVolume(void) { return "ewcv:polyvol"; }
-
-inline CollShape* CreatePolyShapeCollision(ObstacleDesc* obstacle_desc) {
+static inline CollShape* CreatePolyShapeCollision(ObstacleDesc* obstacle_desc) {
     f32 k = 50000.0f;
-    return new (AllocPolyVolume()) PolyShape(0, obstacle_desc->shape.name, k, obstacle_desc->friction);
+    return new ("ewcv:polyvol") PolyShape(0, obstacle_desc->shape.name, k, obstacle_desc->friction);
 }
 
-static inline const char* AllocSphereVolume(void) { return "ewcv:spherevol"; }
-
-inline CollShape* CreateObstacleCollisionShape(const ObstacleDesc* obstacle_desc) {
+static inline CollShape* CreateObstacleCollisionShape(const ObstacleDesc* obstacle_desc) {
     f32 k = 50000.0f;
-    return new (AllocSphereVolume()) SphereShape(0, 0, k, 0.2f, obstacle_desc->shape.f[0], RVec3(0.0f, 0.0f, 0.0f));
+    return new ("ewcv:spherevol") SphereShape(0, 0, k, 0.2f, obstacle_desc->shape.f[0], RVec3(0.0f, 0.0f, 0.0f));
 }
 
-static inline const char* AllocWallVolume(void) { return "ewcv:wallvol"; }
-
-inline CollShape* CreateWallCollisionShape(const ObstacleDesc* obstacle_desc) {
+static inline CollShape* CreateWallCollisionShape(const ObstacleDesc* obstacle_desc) {
     f32 k = 50000.0f;
-    return new (AllocWallVolume()) BoxShape(k, 0.2f, obstacle_desc->shape.f);
+    return new ("ewcv:wallvol") BoxShape(k, 0.2f, obstacle_desc->shape.f);
 }
 }
 
@@ -1701,10 +1691,9 @@ inline EWSound::EWSound(const PlacedObj* o) : pos(o->frame.pos) {
     tag = gTrackObjectViewTags.cur;
 }
 
-static inline const char* EventSoundTag(void) { return "EWSound"; }
 
 inline void SoundDesc::Create(const PlacedObj* placed_obj) {
-    EWSound* event_sound = new (EventSoundTag()) EWSound(placed_obj);
+    EWSound* event_sound = new ("EWSound") EWSound(placed_obj);
     PushObject(&gEWSounds, event_sound);
 }
 
