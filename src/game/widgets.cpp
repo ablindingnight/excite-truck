@@ -155,10 +155,6 @@ extern "C" {
 }
 
 
-struct ObservedScrollState {
-    int size, visible, offset;
-};
-
 
 #include "game/swfanim.h"
 #include "game/dynotex.h"
@@ -215,17 +211,13 @@ extern "C" {
 }
 
 
-struct ObservedListViewport {
-    int total, page, start;
-    inline int Total() const { return total; }
-};
-static inline void SetListViewport(ObservedListViewport* view, int position) {
+static inline void SetListViewport(ListViewport* view, int position) {
     view->start = position;
     int limit = view->total - view->page;
     if (position > limit) view->start = limit;
     if (view->start < 0) view->start = 0;
 }
-static inline void SetListViewportValue(int position, ObservedListViewport* view) {
+static inline void SetListViewportValue(int position, ListViewport* view) {
     SetListViewport(view, position);
 }
 extern "C" {
@@ -1288,26 +1280,19 @@ void IntArrowBtn::Slot84(void) {
             *watched = low;
     }
 }
-ScrollBtn::ScrollBtn(int x, int y, ObservedScrollState* state, int direction, gArtSet* handle)
+ScrollBtn::ScrollBtn(int x, int y, ListViewport* state, int direction, gArtSet* handle)
     : UIArrowButton(x, y, handle) {
     this->direction = direction;
     this->state = state;
 }
 void ScrollBtn::Slot84(void) {
     if (direction == 1) {
-        ObservedScrollState* state = this->state;
-        state->offset++;
-        int maximum = state->size - state->visible;
-        if (state->offset > maximum) state->offset = maximum;
-        if (state->offset < 0) state->offset = 0;
+        SetListViewport(state, state->start + 1);
     } else {
-        ObservedScrollState* state = this->state;
-        state->offset--;
-        int maximum = state->size - state->visible;
-        if (state->offset > maximum) state->offset = maximum;
-        if (state->offset < 0) state->offset = 0;
+        SetListViewport(state, state->start - 1);
     }
 }
+
 StaticText::StaticText(int x, int y, const char* label, int style_id, int* value, int width)
     : UILabel(x, y, width, style_id, 0, 0) {
     this->label = label;
@@ -2019,7 +2004,7 @@ void MutableMulti::Draw(void) {
      }
  }
 }
-ListBox::ListBox(int x, int y, int width, int height, StringList* list, int* selected, ObservedListViewport* view)
+ListBox::ListBox(int x, int y, int width, int height, StringList* list, int* selected, ListViewport* view)
     : UIWidget(x, y, x + width, y + height, 0) {
     active = 0;
     direction = 0;
@@ -2041,7 +2026,7 @@ ListBox::ListBox(int x, int y, int width, int height, StringList* list, int* sel
     AddWidgetNotify(this, 0, &list->added, 4);
 }
 void ListBox::PointerMove(int unusedX, int y) {
-    ObservedListViewport* initialView;
+    ListViewport* initialView;
     int page;
     int scratch;
     int row;
@@ -2076,8 +2061,8 @@ void ListBox::PointerMove(int unusedX, int y) {
             }
             // The game keeps the address in an int (a 64-bit compiler refuses the cast). Spelling unproven.
             scratch = (int) view;
-            page = ((ObservedListViewport*)scratch)->page;
-            scratch = ((ObservedListViewport*)scratch)->start;
+            page = ((ListViewport*)scratch)->page;
+            scratch = ((ListViewport*)scratch)->start;
             scratch += page;
             if (row >= scratch) {
                 direction = 1;
@@ -2790,7 +2775,7 @@ void CanvasWidget::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     BlitCanvasToScreen(canvas, left, top);
 }
-ScrollBar::ScrollBar(int x, int y, int width, int height, void* view, int horizontal)
+ScrollBar::ScrollBar(int x, int y, int width, int height, ListViewport* view, int horizontal)
     : UIWidget(x, y, x + width, y + height, 0) {
     UIWidget* self = this;
     if (!horizontal) {
@@ -2809,7 +2794,7 @@ ScrollBar::ScrollBar(int x, int y, int width, int height, void* view, int horizo
         int width = self->Width();
         SetWidgetSize(self, width, height);
     }
-    this->view = static_cast<ObservedListViewport*>(view);
+    this->view = view;
     this->horizontal = horizontal;
     AddWidgetNotify(self, 0, view, 12);
     this->dragging = 0;
@@ -2818,7 +2803,7 @@ void ScrollBar::PressPrimary(int x, int y) {
     dragging = 1;
     float ratio;
     if (horizontal == 0) {
-        ObservedListViewport* view = this->view;
+        ListViewport* view = this->view;
         int top = this->top;
         ratio = (float)(bottom - top) / (float)view->total;
         int start = view->start;
@@ -2840,7 +2825,7 @@ void ScrollBar::PressPrimary(int x, int y) {
     } else {
         int total = this->view->total;
         int width = Width();
-        ObservedListViewport* view = this->view;
+        ListViewport* view = this->view;
         ratio = (float)width / (float)total;
         int start = view->start;
         int left = this->left;
@@ -2864,19 +2849,15 @@ void ScrollBar::PressPrimary(int x, int y) {
 void ScrollBar::PointerMove(int x, int y) {
     if (dragging) {
         if (horizontal == 0) {
-            ObservedListViewport* state = view;
+            ListViewport* state = view;
             int value = (int)(((float)state->total / (float)(bottom - top)) * (float)(y + grabY));
-            state->start = value;
-            if (value > state->total - state->page) state->start = state->total - state->page;
-            if (state->start < 0) state->start = 0;
+            SetListViewport(state, value);
         } else {
             int total = view->total;
             float ratio = (float)total / (float)Width();
-            ObservedListViewport* state = view;
+            ListViewport* state = view;
             int value = (int)(ratio * (float)(x + grabX));
-            state->start = value;
-            if (value > state->total - state->page) state->start = state->total - state->page;
-            if (state->start < 0) state->start = 0;
+            SetListViewport(state, value);
         }
     }
 }

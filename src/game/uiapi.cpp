@@ -569,14 +569,12 @@ public:
     u8 unkC;
 };
 
-class UITriple {
-public:
-    UITriple(void) {
-        a = 0;
-        b = 0;
-        c = 0;
+struct DefaultListViewport : ListViewport {
+    DefaultListViewport() {
+        total = 0;
+        page = 0;
+        start = 0;
     }
-    u32 a, b, c;
     u32 pad[5];
 };
 
@@ -593,7 +591,11 @@ static OptionPair sDefaultMulti;
 static char sDefaultInput[0x40];
 static UIBox sDefaultControl;
 UICustomHandler gUICustomHandlers[16];
-static UITriple sDefaultView;
+static DefaultListViewport sDefaultView;
+
+static inline ListViewport* GetListViewport(UIStyle* style) {
+    return style ? static_cast<ListViewport*>(style->value) : &sDefaultView;
+}
 
 static inline UIStyle* FindStyle(void* styles, const char* name, s32 kind) {
     return (UIStyle*)FindMenuItemByName(styles, (char*)name, kind);
@@ -939,20 +941,20 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         p = new ("ListBox")
             ListBox(desc->x, desc->y, desc->dx, desc->dy, list ? (StringList*)list->value : gGenericList,
                     (int*)(selected ? selected->value : &gUIDefaultIntValue),
-                    (ObservedListViewport*)(view ? view->value : &sDefaultView));
+                    GetListViewport(view));
         widgets[count++] = p;
         break;
     }
     case kWidgetVerticalScrollBar: {
         UIStyle* view = FindStyle(styles, desc->style, 0xb);
         p = new ("VScrollBar") ScrollBar(desc->x - 3, desc->y + 21, desc->dx, desc->dy - 40,
-                               view ? view->value : &sDefaultView, 0);
+                               GetListViewport(view), 0);
         widgets[count++] = p;
-        p = new ("ScrollBtn") ScrollBtn(desc->x, desc->y, (ObservedScrollState*)(view ? view->value : &sDefaultView),
+        p = new ("ScrollBtn") ScrollBtn(desc->x, desc->y, GetListViewport(view),
                                         -1, GetUIArrowImage(2, 0));
         widgets[count++] = p;
         p = new ("ScrollBtn")
-            ScrollBtn(desc->x, desc->y + desc->dy - 18, (ObservedScrollState*)(view ? view->value : &sDefaultView), 1,
+            ScrollBtn(desc->x, desc->y + desc->dy - 18, GetListViewport(view), 1,
                       GetUIArrowImage(3, 0));
         widgets[count++] = p;
         break;
@@ -960,14 +962,14 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
     case kWidgetHorizontalScrollBar: {
         UIStyle* view = FindStyle(styles, desc->style, 0xb);
         p = new ("HScrollBar") ScrollBar(desc->x + 21, desc->y, desc->dx - 40, desc->dy,
-                               view ? view->value : &sDefaultView, 1);
+                               GetListViewport(view), 1);
         widgets[count++] = p;
         p = new ("ScrollBtn")
-            ScrollBtn(desc->x, desc->y + 3, (ObservedScrollState*)(view ? view->value : &sDefaultView), -1,
+            ScrollBtn(desc->x, desc->y + 3, GetListViewport(view), -1,
                       GetUIArrowImage(0, 0));
         widgets[count++] = p;
         p = new ("ScrollBtn")
-            ScrollBtn(desc->x + desc->dx - 18, desc->y + 3, (ObservedScrollState*)(view ? view->value : &sDefaultView),
+            ScrollBtn(desc->x + desc->dx - 18, desc->y + 3, GetListViewport(view),
                       1, GetUIArrowImage(1, 0));
         widgets[count++] = p;
         break;

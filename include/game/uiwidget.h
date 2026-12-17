@@ -310,14 +310,19 @@ public:
     int low, high, step;         // 0x258
 };
 
-struct ObservedScrollState;
+struct ListViewport {
+    int total, page, start;
+
+    int Total() const { return total; }
+};
+
 class ScrollBtn : public UIArrowButton {  /* Class name unproven (allocation tag "ScrollBtn") */
 public:
-    ScrollBtn(int x, int y, ObservedScrollState* state, int direction,
+    ScrollBtn(int x, int y, ListViewport* state, int direction,
               gArtSet* handle);
     virtual void Slot84(void);
     int direction;               // 0x254
-    ObservedScrollState* state;  // 0x258
+    ListViewport* state;  // 0x258
 };
 
 class gText
@@ -599,11 +604,10 @@ public:
 };
 
 class StringList;
-struct ObservedListViewport;
 class ListBox : public UIWidget {  /* Class name unproven (allocation tag "ListBox") */
 public:
     ListBox(int x, int y, int width, int height, StringList* list, int* selected,
-            ObservedListViewport* view);
+            ListViewport* view);
     virtual ~ListBox(void) {}
     virtual void DrawCanvas(void* context);
     virtual void Draw(void);
@@ -616,7 +620,7 @@ public:
     virtual int CanFocus(void);
     virtual void Update(void);
     StringList* list;            // 0x244
-    ObservedListViewport* view;  // 0x248
+    ListViewport* view;  // 0x248
     int unknown24C, columns, rows, rowHeight;  // 0x24C
     int* selected;               // 0x25C
     int direction;               // 0x260
@@ -727,7 +731,7 @@ public:
 class ScrollBar
     : public UIWidget { /* Class name unproven (allocation tags "VScrollBar"/"HScrollBar") */
 public:
-    ScrollBar(int x, int y, int width, int height, void* view, int horizontal);
+    ScrollBar(int x, int y, int width, int height, ListViewport* view, int horizontal);
     virtual ~ScrollBar(void) {
         ReleaseImage(track);
         ReleaseImage(marker);
@@ -737,7 +741,7 @@ public:
     virtual void PressPrimary(int x, int y);
     virtual void ReleasePrimary(int , int );
     virtual void PointerMove(int x, int y);
-    ObservedListViewport* view;  // 0x244
+    ListViewport* view;  // 0x244
     gArtSet* track;                 // 0x248
     gArtSet* marker;                // 0x24C
     bool dragging;               // 0x250
