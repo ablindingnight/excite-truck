@@ -33,7 +33,6 @@ s32 simpmergesort(u32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s32 arg4) {
     u8 *out = arg1;
     u8 *left = arg2;
     u8 *right = arg3;
-    u8 temp;
     do {
         var_r9++;
         if (arg0 & 1) {
@@ -46,9 +45,9 @@ s32 simpmergesort(u32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s32 arg4) {
         arg0 >>= 1;
     } while (var_r7 != 0 && var_r8 != 0);
     if (var_r7 != 0) {
-        do { temp = *left; var_r7--; left++; *out = temp; out++; } while (var_r7 != 0);
+        do { *out++ = *left++; var_r7--; } while (var_r7 != 0);
     } else if (var_r8 != 0) {
-        do { temp = *right; var_r8--; right++; *out = temp; out++; } while (var_r8 != 0);
+        do { *out++ = *right++; var_r8--; } while (var_r8 != 0);
     }
     return var_r9;
 }
