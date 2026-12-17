@@ -37,6 +37,7 @@
 #include "game/units.h"
 #include "game/carbody.h"
 #include "game/treehit.h"
+#include "game/masslist.h"
 
 // o = c + d * k
 // Helpers unproven (names and existence): one constant load for three products, variable-first operands.
@@ -288,7 +289,7 @@ void NotifyCarHitWall(u8* car_obj, void* wall) {
 }
 
 void GetMassListWheelPos(int car, int wheel, PVec3A* out);                       // wheel position (masslist.cpp)
-void BlendCarContact(int car, int wheel, const RVec3* at, const RVec3* n);  // wheel contact (masslist.cpp)
+  // wheel contact (masslist.cpp)
 
 static inline int IsCarObj(const u8* obj) {
     if (obj) {

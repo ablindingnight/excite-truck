@@ -5,6 +5,10 @@
 #include "game/common.h"
 #include "game/v2.h"
 
+#ifdef __cplusplus
+struct NearCar;
+#endif
+
 struct Pair {
     Pair(void) {
         b = -1;
@@ -59,7 +63,7 @@ public:
     void UpdateAll(void);
     void Process(void);
     int Compare(Pair* pair, Pair* other_pair);
-    void Sort(Pair** list, PairCmp cmp, int key);
+    void Sort(Pair** list, PairCmp cmp, int k);
 
     CarRec* Rec(int i) { return (CarRec*)(recs + i * stride); }
 
@@ -73,5 +77,17 @@ public:
 
 class Proxer;
 extern Proxer* gProxerPtr;
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void BuildProxer(void);
+void CreateProxer(s32 n);
+void DestroyProxer(void);
+f32 GetPredictedLineX(const NearCar* nearby_car);
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -148,12 +148,10 @@ struct HeatTune {
 };
 
 extern "C" {
-void SetMassListFlag(s32 car, u8 a);
 void ReleaseCarMesh(CarMesh* p);
 f32 GetDriveBoostScale(void);
 void DrawPSysSticks(PSys* sys, const ValMatrix* frame);
 void UpdateFlappingParts(CarBody* car);
-void AllocMassLists(int n);
 void RegisterCarBodyTunables(void);
 }
 
@@ -538,7 +536,6 @@ struct Joint;
 
 extern "C" {
 
-Corner* AllocateCornerFromPool(void);
 }  // extern "C"
 extern "C" {
 
@@ -875,7 +872,6 @@ struct CbEvent {
 
 
 extern "C" {
-void GetCarContactSet(s32 id, ContactSet** c);
 f32 GetLandingAirTimeBoostFactor(void);
 f32 GetLandingBoostTime(void);
 void AwardBetaCar(s32 id, int kind, f32 v);

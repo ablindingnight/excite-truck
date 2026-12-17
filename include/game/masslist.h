@@ -98,4 +98,16 @@ void SetMassListMotion(int car, const ValMatrix* mtx, const ValVec3* vel, const 
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void AllocMassLists(int n);
+void BlendCarContact(int car, int i, const RVec3* pt, const RVec3* n);
+void GetCarContactSet(int car, ContactSet** out);
+void SetMassListFlag(int car, u8 on);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

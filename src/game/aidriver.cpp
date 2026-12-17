@@ -28,16 +28,13 @@
 #include "game/gradesched.h"
 
 extern "C" {
-void CreateProxer(s32 count);
 void CalculateCatchupValues(s32 count);
 void OnAiGridSetup(int n);
 void AiObstaclesBeginRace(void);
 void FreeAiObstacles(void);
 void OnAiRaceDataFreed(void);
 void ClearAiSkillActive(void);
-void DestroyProxer(void);
 void ResetCatchupState(void);
-void BuildProxer(void);
 void OnAiRaceReset(void);
 void OnAiCarActivated(s32 idx);
 void OnAiCarDeactivated(s32 idx);

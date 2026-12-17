@@ -58,7 +58,6 @@ SkillEntry* GetSkillEntry(int i);
 // Kept private until tutorial's TCar view shares CarBody's type.
 f32 GetAiRaceSkill(s32 car);
 struct NearCar;
-f32 GetPredictedLineX(const NearCar* p);
 struct DeityBlob;
 
 }
