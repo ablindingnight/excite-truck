@@ -40,8 +40,12 @@ extern "C" {
 
 // The stunt effects hand the emitters copies of the position and velocity (the Wii passes them as
 // by-value aggregates); partman takes const pointers.
-static inline void EmitCopy(PartSys* emitter, ValVec3 position, ValVec3 velocity) { EmitParticles(emitter, &position, &velocity); }
-static inline void EmitCopySpin(PartSys* emitter, ValVec3 position, ValVec3 velocity, f32 spin) { EmitParticleTrail(emitter, &position, &velocity, spin); }
+static inline void EmitCopy(PartSys* emitter, ValVec3 position, ValVec3 velocity) {
+    EmitParticles(emitter, &position, &velocity);
+}
+static inline void EmitCopySpin(PartSys* emitter, ValVec3 position, ValVec3 velocity, f32 spin) {
+    EmitParticleTrail(emitter, &position, &velocity, spin);
+}
 }
 
 
@@ -327,11 +331,14 @@ void UpdateStuntTrail(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
                 sum.z = b.z + a.z;
                 AddScaledVec3(&stunt_part->pts[i * 2], stunt_part->pts[i * 2 - 2], sum, 0.125f);
                 AddScaledVec3(&stunt_part->pts[i * 2 + 1], stunt_part->pts[i * 2 - 1], sum, 0.125f);
-                if (!(stepTime <= __float_epsilon[0]) && EfxRandomFloat(0.0f, 1.0f) < stunt_part->alpha * stunt_part->facing &&
+                if (!(stepTime <= __float_epsilon[0]) &&
+                    EfxRandomFloat(0.0f, 1.0f) < stunt_part->alpha * stunt_part->facing &&
                     EfxRandomFloat(0.0f, 1.0f) > t) {
                     f32 r = EfxRandomFloat(0.25f, 0.75f);
                     ValVec3 q;
-                    SetVec(&q, Lerp(stunt_part->pts[i * 2].x, stunt_part->pts[i * 2 + 1].x, r), Lerp(stunt_part->pts[i * 2].y, stunt_part->pts[i * 2 + 1].y, r), Lerp(stunt_part->pts[i * 2].z, stunt_part->pts[i * 2 + 1].z, r));
+                    SetVec(&q, Lerp(stunt_part->pts[i * 2].x, stunt_part->pts[i * 2 + 1].x, r),
+                           Lerp(stunt_part->pts[i * 2].y, stunt_part->pts[i * 2 + 1].y, r),
+                           Lerp(stunt_part->pts[i * 2].z, stunt_part->pts[i * 2 + 1].z, r));
                     AddScaledVec3(&q, q, car->m.rot.y, -1.0f);
                     EmitCopy(gStuntEmittersPtr->e1, q, car->vel);
                 }
@@ -410,7 +417,8 @@ void DrawStuntTrail(void* cam, StuntPart* stunt_part, const EfxCar* car) {
             u8 r = gStuntTrailRed;
             u8 g = gStuntTrailGreen;
             u8 b = gStuntTrailBlue;
-            u32 color = ARGB(Round(gStuntTrailAlpha * (f * (255.0f * (stunt_part->alpha * stunt_part->facing)))), r, g, b);
+            u32 color =
+                ARGB(Round(gStuntTrailAlpha * (f * (255.0f * (stunt_part->alpha * stunt_part->facing)))), r, g, b);
             AddStripDrawVertex(v.x, v.y, v.z, (i % 2) ? 0.0f : 1.0f, phase - f, color, 1);
         }
         EndStripDraw();
@@ -555,7 +563,8 @@ static inline f32 StepStuntFog(f32* fog_time, f32 turbo_left, f32 dt) {
 inline void StuntPart::ApplyFog(const EfxCar* car) {
     f32 dt = GetWorldFrameTime();
     if (!((f32)__fabs(dt) <= __float_epsilon[0])) {
-        fogColor = ARGB(0xFF, RandomIntInRange(0, 240, 255), RandomIntInRange(0, 250, 255), RandomIntInRange(0, 140, 255));
+        fogColor =
+            ARGB(0xFF, RandomIntInRange(0, 240, 255), RandomIntInRange(0, 250, 255), RandomIntInRange(0, 140, 255));
     }
     f32 z = StepStuntFog(&fogT, car->turbo_time_left, dt);
     u32 color = fogColor;

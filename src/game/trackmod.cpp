@@ -196,7 +196,8 @@ public:
                 uv[1] = v * t;
                 uv[0] = u * t;
                 f32 fv = fmod(uv[1], 1.0);
-                DrawModelMasked(scrolls[i].model, &m, (s32)mrCreateTextureScrollCommand(fmod(uv[0], 1.0), fv, 100000.0f), -1);
+                DrawModelMasked(scrolls[i].model, &m,
+                                (s32)mrCreateTextureScrollCommand(fmod(uv[0], 1.0), fv, 100000.0f), -1);
             }
         }
     }
@@ -336,8 +337,8 @@ public:
         f32 yy = d.y;
         ny = -yy;
         if ((f32)atan(ny / h) < kMinSunElevation) {
-            DebugPrint("trackmod: bad sun direction (%.0f < %.0f degrees); adjusting", 180.0f * (f32)atan(ny / h) / 3.1415927f,
-                        180.0f * kMinSunElevation / 3.1415927f);
+            DebugPrint("trackmod: bad sun direction (%.0f < %.0f degrees); adjusting",
+                       180.0f * (f32)atan(ny / h) / 3.1415927f, 180.0f * kMinSunElevation / 3.1415927f);
             d.x *= (f32)cos(kMinSunElevation) / h;
             d.y = -(f32)sin(kMinSunElevation);
             d.z *= (f32)cos(kMinSunElevation) / h;

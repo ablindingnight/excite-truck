@@ -523,7 +523,8 @@ void DustTrail::Emit(const EfxEntry* racer, int wheel) {
         f32 back = wh->angular_speed > 0.0f ? 1.0f : -1.0f;
         RVec3 p(wh->pos.x, 0.2f + wh->pos.y, wh->pos.z - 0.4f * back);
         Xform(&p, racer->car);
-        a = LerpRange(0.0f, 2.7f, 0.25f, 1.0f, MaxF(racer->car->wheels[2].compression, racer->car->wheels[3].compression));
+        a = LerpRange(0.0f, 2.7f, 0.25f, 1.0f,
+                      MaxF(racer->car->wheels[2].compression, racer->car->wheels[3].compression));
         if (racer->dist < 2500.0f) {
             EmitDustTrail(small, &p, &racer->car->vel, a);
             if (rear) {

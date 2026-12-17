@@ -623,7 +623,10 @@ public:
 };
 }  // namespace
 
-inline void DriftTracker::Stop(const CarBody* race_car) { StopTimed(race_car, 5); StopSound(snd); }
+inline void DriftTracker::Stop(const CarBody* race_car) {
+    StopTimed(race_car, 5);
+    StopSound(snd);
+}
 
 struct CloseCallSlot {
     void* other;  // offset 0x0
@@ -925,7 +928,10 @@ public:
     virtual void Award(f32 v, CarBody* race_car, int kind) {
         if (kind == 3) {
             int i;
-            union { f32 value; ActionSequence* sequence; } payload;
+            union {
+                f32 value;
+                ActionSequence* sequence;
+            } payload;
             payload.value = v;
             active = 1;
             handle = payload.sequence;
@@ -1564,7 +1570,8 @@ inline SpinTracker::SpinTracker(StuntFactory* h, int c) : CountTracker(h, c, 999
     grounded_time = 0.0f;
 }
 
-inline CloseCallTracker::CloseCallTracker(StuntFactory* h, int c, CountSound* cs) : CountTracker(h, c, 2.5f, kStatCloseCall) {
+inline CloseCallTracker::CloseCallTracker(StuntFactory* h, int c, CountSound* cs)
+    : CountTracker(h, c, 2.5f, kStatCloseCall) {
     snd = CreateSoundDash("missflag.sfx", kSndClassCountdown, car, 0);
     flags = 0;
 }
@@ -1577,7 +1584,9 @@ inline DriftTracker::DriftTracker(StuntFactory* h, int c, CountSound* cs) : Time
     blip = 0;
 }
 
-inline AirTracker::AirTracker(StuntFactory* h, int c, CountSound* cs) : TimedTracker(h, c, 30.5f, kStatJump) { car2 = c; }
+inline AirTracker::AirTracker(StuntFactory* h, int c, CountSound* cs) : TimedTracker(h, c, 30.5f, kStatJump) {
+    car2 = c;
+}
 
 inline CountSound::CountSound(const char* loop_name, const char* end_name, int car) {
     int ok = !IsAiCar(car);
@@ -1690,7 +1699,8 @@ public:
     }
     virtual f32 Rate(const CarBody* race_car) {
         f32 sum = 0.0f;
-        if (active && !IsCarFinished(race_car->index) && IsCarRacing(race_car->index) && !IsTutorialDone() && TutorialAllowsStunts()) {
+        if (active && !IsCarFinished(race_car->index) && IsCarRacing(race_car->index) && !IsTutorialDone() &&
+            TutorialAllowsStunts()) {
             int i;
             for (i = 0; i < list.count; i++) {
                 if (NearZero(race_car->damage) || list.data[i]->InAir()) {

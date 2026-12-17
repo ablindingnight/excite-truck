@@ -249,7 +249,8 @@ f32 ScaledHorizontalLength(const RVec3* v, f32 k) {
 
 extern "C" {
 
-void TransformTreeMatrix(ValMatrix* src, ValMatrix* dst, RVec3* normal, const TRot* placement, const TreeType* tree_type) {
+void TransformTreeMatrix(ValMatrix* src, ValMatrix* dst, RVec3* normal, const TRot* placement,
+                         const TreeType* tree_type) {
     src->pos.x = placement->x;
     src->pos.y = 0.0f;
     src->pos.z = placement->z;

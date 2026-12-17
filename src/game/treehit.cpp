@@ -131,8 +131,9 @@ public:
                                 pos.z += GetRandomFloatInRange(4, -2.0f, 2.0f);
                                 pos.y = pos.y + c->dropHit;
                                 m.rot.Identity();
-                                RVec3 vel(GetRandomFloatInRange(4, -2.0f, 2.0f), -3.0f + GetRandomFloatInRange(4, -2.0f, 2.0f),
-                                         GetRandomFloatInRange(4, -2.0f, 2.0f));
+                                RVec3 vel(GetRandomFloatInRange(4, -2.0f, 2.0f),
+                                          -3.0f + GetRandomFloatInRange(4, -2.0f, 2.0f),
+                                          GetRandomFloatInRange(4, -2.0f, 2.0f));
                                 RVec3 spin(GetRandomFloatInRange(4, -7.0f, 7.0f), GetRandomFloatInRange(4, -7.0f, 7.0f),
                                           GetRandomFloatInRange(4, -7.0f, 7.0f));
                                 d->SetState(&m, vel, spin);

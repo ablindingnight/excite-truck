@@ -42,6 +42,8 @@ int ReleaseStringTable(StringTable* t) { return ReleaseResource(t); }
 
 u32 GetStringTableCount(StringTable* t) { return t->count; }
 
-const char* GetStringTableEntry(StringTable* t, int row, int lang) { return t->data + t->stride * row + t->column[lang]; }
+const char* GetStringTableEntry(StringTable* t, int row, int lang) {
+    return t->data + t->stride * row + t->column[lang];
+}
 
 }  // extern "C"
