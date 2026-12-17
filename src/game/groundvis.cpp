@@ -2,6 +2,7 @@
 // keeps the active ground set, and walks the terrain quadtree to build per-frame visibility masks.
 // Names are guesses apart from the value keys and messages.
 // Talks to: gmat, xlobj, objplace, tree, faninfo, mrender.
+#include "game/shadowvol.h"
 #include "game/xlobj.h"
 #include "game/world.h"
 #include "game/trackobj.h"
@@ -63,7 +64,6 @@ struct GroundStack {
 
 extern "C" {
 void DrawTerChunks(void);
-void DrawShadowVolumePass(int );
 #ifdef __MWERKS__
 u32 AddGMatVertex(GMat* t, const ValVec3* p);  // defined u16 in gmat.cpp; MWCC callees extend r3, retail callers read it whole
 #else

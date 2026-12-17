@@ -5,6 +5,7 @@
 // InitEfxSystems, LoadAllEffects, UpdateAllEfx and DrawAllEfx fan out to every effect subsystem in a
 // fixed order.
 // Talks to: partman, sparks, skid, fire, partemit, birds, stuntpart, world.
+#include "game/shadowvol.h"
 #include "game/raceopts.h"
 #include "game/partman.h"
 #include "game/tutorial.h"
@@ -91,9 +92,6 @@ void DrawAllChunkSystems(void);
 void fn_8029605C(void);
 void fn_80296060(void);
 void fn_80296064(void);
-void InitShadowVolumes(RaceSetup* );
-void FreeShadowVolumes(void);
-void UpdateShadowVolumes(void);
 void fn_80297ED4(void);
 void InitializeFireSystems(void);
 void ReleaseFireResources(void);

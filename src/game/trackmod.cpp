@@ -7,6 +7,7 @@
 // byte-swapped on load. Names are guesses apart from the strings.
 // Also fog, ambient and shadow colours. TrackMod and TrackInst are the base classes other handlers
 // (fabric, drone) build on. Talks to: graf (creates them), mrender, mlist, model, sunflare, texture.
+#include "game/shadowvol.h"
 #include "game/mem.h"
 #include "game/matrixutil.h"
 #include "game/common.h"
@@ -346,7 +347,6 @@ void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b);
 extern "C" {
 void SetSunColor(u32 rgb);
 void SetSunFlareDirection(const ValVec3* dir);
-void SetShadowColor(u32 color);
 void SetSunFlareIntensity(f32 intensity);
 void AddMListObject(void* scene, TrackInst* inst);
 void SetMListPieceVisible(void* list, int piece_index, int on);

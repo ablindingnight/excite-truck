@@ -3,6 +3,7 @@
 // handlers ("Simple Model", "Sky", ...) created from a factory table, the parallax sky model and the
 // lightning flash overlay. Names are guesses apart from the strings.
 // Talks to: model, mlist, mrender, groundvis, res, efxman, world.
+#include "game/shadowvol.h"
 #include "game/camproj.h"
 #include "game/graf.h"
 #include "game/water.h"
@@ -82,7 +83,6 @@ void CalcMList(MList* l, int a, int b, int c, f32 x, f32 y);
 void FlushRenderQueue(int pri);
 void ClearDrawnMList(void);
 void DrawTerChunks(void);
-void DrawShadowVolumePass(int );
 void DrawManualFabric(void);
 
 }

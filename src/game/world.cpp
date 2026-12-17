@@ -6,6 +6,7 @@
 // effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
+#include "game/shadowvol.h"
 #include "game/camproj.h"
 #include "game/graf.h"
 #include "game/raceopts.h"
@@ -178,7 +179,6 @@ void fn_80203EC0(void);
 void DrawBoats(void);
 void DrawEnvMapDebug(void);
 void EndEnvironmentMapCapture(void);
-void ResetShadowVolumes(void);
 void ResetSmoke(void);
 void fn_802C1A08(void);
 }

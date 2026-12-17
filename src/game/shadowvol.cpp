@@ -2,6 +2,7 @@
 // camera, and the registered shadow casters drawn each frame. Names are guesses apart from the
 // messages.
 // Talks to: model, mrender, world.
+#include "game/shadowvol.h"
 #include "game/mem.h"
 
 struct RaceSetup;

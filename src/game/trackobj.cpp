@@ -4,6 +4,7 @@
 // object lists with their collision volumes, animated and sound objects, and drawing. Names are
 // guesses apart from the strings.
 // Talks to: world, animobj, animstream, model, sphcoll, event, carmodel, base64.
+#include "game/shadowvol.h"
 #include "game/racesetup.h"
 #include "game/sphcoll.h"
 
@@ -350,8 +351,6 @@ void fn_80203FF8(void);
 int GetMaxStreamedAnims(void);
 void* BuildStaticCollisionTable(SolBuilder* b);
 void PhysTaskSetSolGroup(void* group);
-void AddStaticShadow(const char* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius);
-void RegisterShadowCaster(AnimObj* caster);
 void SpawnBigRing(const PlacedObj* o, f32 a);
 void AddManualFabric(const char* table, const PlacedObj* frame);
 }

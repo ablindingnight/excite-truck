@@ -4,6 +4,7 @@
 // state, LOD/shadow drawing, and an animation object that draws an attached car wheel. Names are
 // guesses apart from the strings.
 // Talks to: carmodel, model, res, world, ground.
+#include "game/shadowvol.h"
 #include "game/ground.h"
 
 struct Remap;
@@ -35,7 +36,6 @@ struct Remap;
 class AnimObj;
 
 extern "C" {
-void RegisterShadowCaster(AnimObj* caster);
 }
 
 
