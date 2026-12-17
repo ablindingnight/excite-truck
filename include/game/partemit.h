@@ -11,18 +11,13 @@ struct Spawn {
     s32 id;     // offset 0x1C
 };
 
-
-#ifdef __cplusplus
 extern "C" {
-#endif
-void CleanupParticleEffects(void);
-void DrawScreenTints(void);
-s32 FindParticleIdByName(const char* name);
 void InitializeParticleEffects(void);
+void CleanupParticleEffects(void);
 void ResetEmittersAndTints(void);
 void UpdateParticleEmitters(void);
-#ifdef __cplusplus
+void DrawScreenTints(void);
+s32 FindParticleIdByName(const char* name);
 }
-#endif
 
 #endif

@@ -7,9 +7,7 @@
 union MPrim;
 struct Surf;
 
-#ifdef __cplusplus
 extern "C" {
-#endif
 void InitVertexFormats(void);
 void ShutdownVertexFormats(void);
 // Packed xyz floats, RGBA colour word, and uv floats: 24 bytes per vertex.
@@ -26,8 +24,6 @@ void ResetVertexFormatState(void);
 void ProcessDeformQueues(void);
 void SetDrawMirrored(u8 on);
 void SetEnvMapActive(u8 on);
-#ifdef __cplusplus
 }
-#endif
 
 #endif

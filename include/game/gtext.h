@@ -17,13 +17,6 @@ typedef char FontSize28[sizeof(GTextFont)==0x1C?1:-1];
 extern "C" {
 GTextFont* gTextGetFont(const char* name);
 void ReleaseGTextFont(GTextFont* font);
-float CalculateTextWidth(GTextFont* font,const char* text,float xs);
-int GetGTextFontHeight(GTextFont* font);
-int GetGTextFontAscent(GTextFont* font);
-void DrawColoredText(const char* text,GTextFont* font,float x,float y,unsigned long color,int align,float scale,float z,float xs);
-void DrawTextWithOutlineAndAlignment(const char* text,GTextFont* font,unsigned long color,int align,float x,float y,float scale,float z);
-void DrawTextScaled1(const char* text,GTextFont* font,unsigned long color,int align,float x,float y,float z);
-void PrintfGText(GTextFont* font,unsigned long color,int align,float x,float y,float z,const char* fmt,...);
 }
 // gtext.cpp's functions, as it defines them.
 #include "game/common.h"
@@ -50,50 +43,34 @@ struct GTextStyle {
     f32 width_scale;  // offset 0x10
 };
 
-#ifdef __cplusplus
 extern "C" {
-#endif
-
-void SetDefaultOutlineColor(void);
-void PrintFormattedText(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z, f32 scale, f32 xs, const char* fmt, ...);
-void DrawTextFormatted(GTextStyle* style, f32 x, f32 y, const char* fmt, ...);
-
-#ifdef __cplusplus
-}
-#endif
-
-extern "C" void SetGTextDrawing(u8 drawing);
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-void QueueText(const char* text, u32 color, int align, int wide, f32 x, f32 y, f32 scale);
-void RenderTextWithOutline(void);
-void DrawWrappedText(const char* text, GTextFont* font, u32 color, int align, int ingame, f32 x, f32 y, f32 maxw, f32 scale, f32 z, f32 xs);
-void ClearIngameText(void);
-void DrawOutlinedTextF(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z, f32 scale, f32 xs, const char* fmt, ...);
-void DrawTextJustified(const char* text, GTextFont* font, u32 color, int align, f32 x, f32 y, f32 scale, f32 width, f32 z, f32 xs);
-void FreeEscSequences(void);
-void SetOutlineColor(u32 mask);
-void PrintfGTextXform(GTextFont* font, f32 x, f32 y, f32 z, u32 color, int align, const ValMatrix* xform, f32 scale, f32 xs, const char* fmt, ...);
-#ifdef __cplusplus
-}
-#endif
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-void FreeFontTracker(void);
-void FreeTextBuffer(void);
-int HasTextBuffer(void);
 void InitializeFontSystem(void);
 void LoadEscapeSequenceData(void);
-GTextFont* LoadTextFont(const char* font);
+void FreeEscSequences(void);
+void FreeFontTracker(void);
+void SetOutlineColor(u32 mask);
+void SetDefaultOutlineColor(void);
+float CalculateTextWidth(GTextFont* font,const char* text,float xs);
+int GetGTextFontHeight(GTextFont* font);
+int GetGTextFontAscent(GTextFont* font);
+void DrawColoredText(const char* text,GTextFont* font,float x,float y,unsigned long color,int align,float scale,float z,float xs);
+void DrawTextJustified(const char* text, GTextFont* font, u32 color, int align, f32 x, f32 y, f32 scale, f32 width, f32 z, f32 xs);
+void DrawWrappedText(const char* text, GTextFont* font, u32 color, int align, int ingame, f32 x, f32 y, f32 maxw, f32 scale, f32 z, f32 xs);
+void DrawTextWithOutlineAndAlignment(const char* text,GTextFont* font,unsigned long color,int align,float x,float y,float scale,float z);
 void gTextDraw(const char* text, GTextFont* font, f32 x, f32 y);
-#ifdef __cplusplus
+void DrawTextScaled1(const char* text,GTextFont* font,unsigned long color,int align,float x,float y,float z);
+void PrintfGText(GTextFont* font,unsigned long color,int align,float x,float y,float z,const char* fmt,...);
+void PrintFormattedText(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z, f32 scale, f32 xs, const char* fmt, ...);
+void PrintfGTextXform(GTextFont* font, f32 x, f32 y, f32 z, u32 color, int align, const ValMatrix* xform, f32 scale, f32 xs, const char* fmt, ...);
+void DrawOutlinedTextF(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z, f32 scale, f32 xs, const char* fmt, ...);
+GTextFont* LoadTextFont(const char* font);
+void FreeTextBuffer(void);
+int HasTextBuffer(void);
+void SetGTextDrawing(u8 drawing);
+void QueueText(const char* text, u32 color, int align, int wide, f32 x, f32 y, f32 scale);
+void RenderTextWithOutline(void);
+void ClearIngameText(void);
+void DrawTextFormatted(GTextStyle* style, f32 x, f32 y, const char* fmt, ...);
 }
-#endif
 
 #endif

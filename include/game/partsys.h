@@ -4,8 +4,4 @@
 
 #include "game/partparams.h"
 
-struct PartSys;
-extern "C" {
-}
-
 #endif

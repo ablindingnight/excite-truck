@@ -60,8 +60,11 @@ struct ModelInfo {
 };
 
 typedef ModelInfo* (*ModelLoader)(const char* name);
-extern "C" ModelInfo* LoadModelWithLoader(ModelLoader load, const char* name);
-extern "C" char* GetImageRefName(const MElem* elem);
-extern "C" s32 GetModelDataTriCount(const MPrim* model);
+
+extern "C" {
+char* GetImageRefName(const MElem* elem);
+s32 GetModelDataTriCount(const MPrim* model);
+ModelInfo* LoadModelWithLoader(ModelLoader load, const char* name);
+}
 
 #endif

@@ -24,8 +24,8 @@ void ReleaseBoneSet(BoneSet* set);
 s32 GetBoneCount(BoneSet* set);
 void CopyBoneSet(const BoneSet* set, Bone* out, s32* n);
 s32 ComputeBoneTransforms(const BoneSet* set, const RVec4* pose, int n, ValMatrix* root);
-s32 UpdateBoneTransforms(const BoneSet* set, const ValMatrix* world, int n, ValMatrix* root);
 void RotateBoneVector(RVec3* out, const RVec3* in, const ValMatrix* m);
+s32 UpdateBoneTransforms(const BoneSet* set, const ValMatrix* world, int n, ValMatrix* root);
 }
 
 #endif

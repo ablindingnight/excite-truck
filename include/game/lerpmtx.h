@@ -16,7 +16,6 @@ template <class Frame> static inline void LerpMtx(Frame* out, const Frame* a, co
     }
 }
 
-
 // Use the current physics pose directly at the end of the tick.
 template <class Frame> static inline void InterpolateDrawPose(Frame& out, const Frame& prev, const Frame& world, f32 alpha) {
     if (FAbs(alpha - 1.0f) <= __float_epsilon[0]) {

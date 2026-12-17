@@ -8,9 +8,7 @@
 struct PartParams;
 struct PartSys;
 
-#ifdef __cplusplus
 extern "C" {
-#endif
 void ResetParticleGlobals(void);
 void SortParticleSystems(void);
 void BeginMenuParticles(void);
@@ -29,8 +27,6 @@ void ProcessPartSystemRelease(PartSys* sys);
 void EmitParticles(PartSys* sys, const ValVec3* pos, const ValVec3* dir);
 void EmitDustTrail(PartSys* sys, const V3* pos, const V3* dir, f32 size);
 void EmitParticleTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 angVel);
-#ifdef __cplusplus
 }
-#endif
 
 #endif

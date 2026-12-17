@@ -18,36 +18,19 @@ struct GBatch {
 };
 
 extern "C" {
-GMat* FindGMatByName(const char* name);
-s32 GetGMatLayerSurface(GMat* g, int layer, int offroad);
-}
-
-extern "C" int BeginGroundBatch(GMat* g, GBatch* out, FanCell* in, s16 layer);
-
-extern "C" void EndGroundBatch(GMat* g, FanCell* ctx, GBatch* batch, s16 layer, f32 alpha);
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
-#ifdef __cplusplus
-}
-#endif
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-void CreateGMaterial(ValueNode* node, ValueNode* tune);
-void DrawGMatLayers(GMat* g);
+void InitGmat(void);
 void FreeGroundMaterials(void);
-const char* GetGMatLayerName(GMat* g, int layer_index);
+void CreateGMaterial(ValueNode* node, ValueNode* tune);
+s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
+GMat* FindGMatByName(const char* name);
+void ResetGMatGeometry(GMat* g);
+int BeginGroundBatch(GMat* g, GBatch* out, FanCell* in, s16 layer);
+void EndGroundBatch(GMat* g, FanCell* ctx, GBatch* batch, s16 layer, f32 alpha);
+void DrawGMatLayers(GMat* g);
 void GetGMatVertex(GMat* g, ValVec3* out, int vertex_index);
 int GetLayerCount(GMat* g);
-void InitGmat(void);
-void ResetGMatGeometry(GMat* g);
-#ifdef __cplusplus
+const char* GetGMatLayerName(GMat* g, int layer_index);
+s32 GetGMatLayerSurface(GMat* g, int layer, int offroad);
 }
-#endif
 
 #endif

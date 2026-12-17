@@ -32,7 +32,9 @@ struct GXTex {
     u32 uses;           // offset 0xF0
 };
 
+extern "C" {
 // gx.cpp: bind a texture as the indirect (bump) map with a u/v scale matrix.
-extern "C" void SetIndirectTexture(GXTex* tex, f32 u, f32 v, int scale);
+void SetIndirectTexture(GXTex* tex, f32 u, f32 v, int scale);
+}
 
 #endif

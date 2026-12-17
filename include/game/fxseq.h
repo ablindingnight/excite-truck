@@ -5,7 +5,6 @@
 #include "game/common.h"
 
 class FXSeqNode;
-struct ValVec3;
 
 class FXSequence {
 public:

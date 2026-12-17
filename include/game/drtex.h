@@ -26,33 +26,26 @@ struct GXTexDesc {
     struct GXTex* user;  // offset 0x30
 };
 
-#ifdef __cplusplus
 extern "C" {
-#endif
-
-void LoadEnvironmentMapTexture(GXTex* t);
-void BindLightmapTexture(GXTex* t);
-void ReleaseTextureResources(GXTex* t);
-GXTex* drCreateTexture(const GXTexDesc* d, const char* name);
-void SetTexturePixelI4(GXTex* t, int x, int y, u32 color);
-GXTex* GetBoundBaseTexture(void);
-GXTex* LoadTextureHandle(void);
-int HasFreeTextureSlot(void);
-void drReleaseTexture(GXTex* t);
-void SwizzlePalettedTexture(GXTexDesc* d, const char* name);
-
-void BlendTextures(GXTex* dst, GXTex* a, GXTex* b, f32 t);
-void CopyEfbToRenderTarget(void);
-void FreeTextureMemory(void);
 void InitializeTextureArray(void);
+void FreeTextureMemory(void);
+void SwizzlePalettedTexture(GXTexDesc* d, const char* name);
+GXTex* drCreateTexture(const GXTexDesc* d, const char* name);
+void ReleaseTextureResources(GXTex* t);
+int HasFreeTextureSlot(void);
+GXTex* LoadTextureHandle(void);
+void drReleaseTexture(GXTex* t);
 void LoadTextureObject(GXTex* t, int unused);
-u32 ReadTexturePixel(GXTex* t, int x, int y);
-void SetRenderTargetTexture(GXTex* t);
-f32 drGetTextureLodBias(void);
+void LoadEnvironmentMapTexture(GXTex* t);
 void drReloadEnvMap(void);
-
-#ifdef __cplusplus
+void BindLightmapTexture(GXTex* t);
+f32 drGetTextureLodBias(void);
+void SetRenderTargetTexture(GXTex* t);
+void CopyEfbToRenderTarget(void);
+GXTex* GetBoundBaseTexture(void);
+void BlendTextures(GXTex* dst, GXTex* a, GXTex* b, f32 t);
+void SetTexturePixelI4(GXTex* t, int x, int y, u32 color);
+u32 ReadTexturePixel(GXTex* t, int x, int y);
 }
-#endif
 
 #endif

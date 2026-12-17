@@ -4,6 +4,7 @@
 // Keep that nominal type; GTextFont is the different glyph/outline record. No layout is exposed here.
 struct Font;
 typedef Font BitmapFont;
+
 extern "C" {
 void DeleteFont(BitmapFont* f);
 int GetFontTextWidth(BitmapFont* f,const char* text);
@@ -14,4 +15,5 @@ int GetFontTotalHeight(BitmapFont* f);
 void DrawTextWithFormatting(BitmapFont* f,unsigned long color,unsigned long flags,int x,int y,const char* fmt,...);
 void FormatAndDrawText(BitmapFont* f,unsigned long color,unsigned long flags,int x,int y,const char* text,int n);
 }
+
 #endif
