@@ -44,6 +44,7 @@
 #include "game/phystask.h"
 #include "game/uiapi.h"
 #include "game/awards.h"
+#include "game/loadtimer.h"
 
 extern "C" {
 
@@ -53,7 +54,6 @@ void SetDebugCameraMode(int cam);
 int IsPlaybackFinished(void);
 void fn_801E882C(void);
 }
-void DrawFade2(f32 t);
 
 struct ActionPrompt {
     s32 action;         // offset 0x0

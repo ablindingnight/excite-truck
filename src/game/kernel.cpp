@@ -35,6 +35,7 @@
 #include "game/keybd.h"
 #include "game/joy.h"
 #include "game/file.h"
+#include "game/rmemcard.h"
 
 extern "C" {
 void* radmalloc(u32 bytes);  // allocate
@@ -477,12 +478,10 @@ void CallHooksBegin(void);
 void InitScratchBuffer(void);
 void InitializeSystemConfig(void);
 void InitStreamFile(void);
-void InitializeMemoryCard(void);
 int InitializeProfileData(void);
 void InitStreamBanks(void);
 void FreeStreamBankManager(void);
 void PrintProfileTraceList(void);
-void EndMemoryCardOperation(void);
 void StrmEnd(void);
 void SystemConfigEnd(void);
 void ScratchEnd(void);

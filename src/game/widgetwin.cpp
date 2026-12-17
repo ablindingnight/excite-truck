@@ -5,6 +5,7 @@
 // RunWindow is the modal loop. Talks to: window, uianime, mrender, uidraw, eventq, keybd.
 #include "game/gtime.h"
 #include "game/unk_80127398.h"
+#include "game/rmemcard.h"
 
 // Address-only name kept private until the function has a proven role.
 extern "C" void fn_801282E8(void);
@@ -52,7 +53,6 @@ extern "C" {
 void ProcessWidgetWindowUpdate(void);
 
 
-void HandleMemcardAsyncError(void);
 void RenderWidgetWindows(void);
 void DrawWindowCursor(void);
 void fn_80230DA0(void);

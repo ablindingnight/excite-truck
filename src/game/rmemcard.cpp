@@ -21,11 +21,10 @@
 #include <revolution/NAND/NANDCore.h>
 #include <revolution/NAND/NANDOpenClose.h>
 #include <revolution/NAND/nand.h>
+#include "game/mcsys.h"
 
 extern "C" {
 
-void ResetMemCardChunks(void);
-void MemCardSystemEndOperation(void);
 
 s32 NANDCreateAsync(const char* path, u8 perm, u8 attr, void (*cb)(s32, void*), void* block);
 }

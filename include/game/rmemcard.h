@@ -23,4 +23,15 @@ int IsMemCardPresent(void);
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void EndMemoryCardOperation(void);
+void HandleMemcardAsyncError(void);
+void InitializeMemoryCard(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

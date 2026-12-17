@@ -26,7 +26,7 @@ public:
     virtual void ShowMsg(const McMsg* msg) = 0;
 };
 
-extern "C" void SetNandDialogHost(IMcDialog* dialog);
+extern "C" void SetNandDialogHost(IMcDialog* h);
 class CardTask;
 struct CardTask;
 

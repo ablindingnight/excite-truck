@@ -135,8 +135,6 @@ struct MutSlot {
 
 // The track walls are shapes.h's BoxShape (wall form).
 
-void LoadTimerMark(const char* name, f32 step);
-void LoadTimerEnd(const char* name);
 
 extern "C" {
 void ReflectWaterForView(int view);

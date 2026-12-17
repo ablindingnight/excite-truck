@@ -16,4 +16,14 @@ int MemCardSystemLoad(void);
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void MemCardSystemEndOperation(void);
+void ResetMemCardChunks(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

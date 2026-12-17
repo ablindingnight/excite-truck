@@ -6,4 +6,25 @@
 void LoadTimerBegin(const char* name, int, int, f32 duration);
 void LoadTimerProgress(void);
 
+
+#ifdef __cplusplus
+void DrawFade2(f32 alpha);
+#endif
+
+#ifdef __cplusplus
+void LoadTimerEnd(const char* name);
+#endif
+
+#ifdef __cplusplus
+void LoadTimerInit(void);
+#endif
+
+#ifdef __cplusplus
+void LoadTimerMark(const char* name, f32 step);
+#endif
+
+#ifdef __cplusplus
+void LoadTimerShutdown(void);
+#endif
+
 #endif

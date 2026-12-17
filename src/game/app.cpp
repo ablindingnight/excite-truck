@@ -56,8 +56,6 @@ void RepInit(void);
 void RepShutdown(void);
 void UnlocksShutdown(void);
 void UnlocksInit(void);
-void LoadTimerShutdown(void);
-void LoadTimerInit(void);
 
 extern "C" {
 
