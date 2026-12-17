@@ -229,7 +229,7 @@ f32 CalculateMultilineTextWidth(GTextFont* font,const char* text,int n) {
 
 void ConvertTextRect(int style,const char* text,int x,int y,int* a,int* b,int* c,int* d) {
     f32 fa,fb,fc,fd;
-    CalculateTextBounds(style,text,(f32)x,(f32)y,&fa,&fb,&fc,&fd);
+    CalculateTextBounds(style,text,x,y,&fa,&fb,&fc,&fd);
     *a=(int)fa; *b=(int)fb; *c=(int)fc; *d=(int)fd;
 }
 
@@ -443,7 +443,7 @@ void DrawStyledTextWithEffects(int style,int x,int y,const char* text,u32 frame)
 }
 
 void DrawStyledText(int style,int x,int y,int depth,int width,int height,const char* text,u32 q,u8 flag,f32 scale) {
-    DrawStyledLabel(style,(f32)x,(f32)y,(f32)depth,(f32)width,(f32)height,scale,text,q,flag);
+    DrawStyledLabel(style,x,y,depth,width,height,scale,text,q,flag);
 }
 
 void CalculateScreenPositionF(f32* px,f32* py,f32 x,f32 y) {
@@ -452,7 +452,7 @@ void CalculateScreenPositionF(f32* px,f32* py,f32 x,f32 y) {
     *py-=y-(f32)(int)y;
 }
 
-static inline f32 BlendStyleByte(u32 a,u32 b,f32 t){ f32 bf=(f32)b; f32 af=(f32)a; return Lerp(af,bf,t); }
+static inline f32 BlendStyleByte(u32 a,u32 b,f32 t){ f32 bf=b; f32 af=a; return Lerp(af,bf,t); }
 static inline u32 PackStyleARGB(u32 alpha,u32 red,u32 green,u32 blue) {
     return (alpha << 24) | ((red & 255) << 16) | ((green & 255) << 8) | (blue & 255);
 }
@@ -532,8 +532,8 @@ void DrawStyledLabel(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 un
     if(text&&s->text_font) {
         int lineHeight=GetGTextFontHeight(s->text_font);
         int lines=CountCharacterOccurrences((const signed char*)text,10)+1;
-        if(s->alignment_flags&16)y-=(f32)(((lines-1)*lineHeight)/2);
-        else if(s->alignment_flags&64)y-=(f32)((lines-1)*lineHeight);
+        if(s->alignment_flags&16)y-=((lines-1)*lineHeight)/2;
+        else if(s->alignment_flags&64)y-=(lines-1)*lineHeight;
         char line[1024];
         int shadow=initialShadow;
         for(int i=0;i<lines;i++) {
@@ -575,7 +575,7 @@ void DrawStyledLabel(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 un
                 break;
             }
             }
-            y+=(f32)lineHeight;
+            y+=lineHeight;
             end=strchr(text,10);text=end;if(text)text++;
         }
     }

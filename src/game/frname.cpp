@@ -258,8 +258,8 @@ void RecordIcon::Draw(void) {
     f32 fh;
     CalculateScreenPosition(&sx, &sy, this->x, this->y);
     c = valid;
-    fw = (f32)w;
-    fh = (f32)h;
+    fw = w;
+    fh = h;
     f32 shadowY = 3.0f + sy;
     DrawArtPictureRect(art, sx - 3.0f, shadowY, 0.0f, 6.0f + fw, 6.0f + fh, c, -1);
     e = &icons->icons[icon];

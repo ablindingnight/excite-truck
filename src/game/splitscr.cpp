@@ -129,7 +129,7 @@ void DrawSplitScreenDivider(void) {
     f32 ws[4] = {1.5f * w, w, w, 1.5f * w};
     f32 cx = (f32)gScreenWidth / 2.0f;
     for (int i = 0; i < 4; i++) {
-        f32 height = (f32)gScreenHeight;
+        f32 height = gScreenHeight;
         DividerVertex(0x00404040, i > 0, cx + ws[i], ys[i] * height);
         DividerVertex(0xFF404040, i > 0, cx, (f32)gScreenHeight * ys[i]);
     }

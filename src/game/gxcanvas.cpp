@@ -723,7 +723,7 @@ void DrawCanvasLine(int x0, int y0, int x1, int y1, u32 color) {
     } else if (abs(dx) < abs(dy)) {
         int step = y0 < y1 ? 1 : -1;
         float slope = (float)step * (float)dx / (float)dy;
-        float x = (float)x0;
+        float x = x0;
         for (; y0 != y1; y0 += step) {
             gxPoint((int)x, y0, color);
             x += slope;
@@ -731,7 +731,7 @@ void DrawCanvasLine(int x0, int y0, int x1, int y1, u32 color) {
     } else {
         int step = x0 < x1 ? 1 : -1;
         float slope = (float)step * (float)dy / (float)dx;
-        float y = (float)y0;
+        float y = y0;
         for (; x0 != x1; x0 += step, y += slope) {
             gxPoint(x0, (int)y, color);
         }

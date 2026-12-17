@@ -666,7 +666,7 @@ void EventNode::Draw(void) {
         gradeColor = 0xFFFFFFFF;
         tile = 0xFFFFFFFF;
     }
-    DrawArtPictureRect(art, x, y, 0.0f, (f32)w, (f32)h, part, tile);
+    DrawArtPictureRect(art, x, y, 0.0f, w, h, part, tile);
     if (sel && !gShowingChallengeRecords) {
         GetUIPulseGlow(&alpha, &grow, &color, 0);
         f32 half = 0.5f;
@@ -766,7 +766,7 @@ void LevelNode::Draw(void) {
         }
         DrawArtPictureRect(art, fx, fy, 0.0f, fw, fh, 0x12, tile);
     }
-    DrawArtPictureRect(art, x, y, 0.0f, (f32)w, (f32)h, part, tile);
+    DrawArtPictureRect(art, x, y, 0.0f, w, h, part, tile);
     DrawColoredText(lv->Name(), font, 22.0f + x, -16.0f + y, color, 0x11, 0.6f, 0.0f,
                 1.0f);
 }

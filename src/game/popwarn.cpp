@@ -436,7 +436,7 @@ public:
         text->align = (text->align & ~0x58) | 0x10;
         count = 2;
         sel = selection;
-        pos = (f32)sel;
+        pos = sel;
     }
     virtual ~CupSelect(void) {
         gArtForget(tileSel);
@@ -456,7 +456,7 @@ public:
             tx->color = cur ? 0xFFFFFF00 : 0xC0202020;
             DrawTextFormatted(text, 100.0f + off - 20.0f, -86.0f, i == 0 ? "FIJI" : "MEXICO");
         }
-        pos = Lerp(pos, (f32)sel, 0.05f);
+        pos = Lerp(pos, sel, 0.05f);
     }
     virtual int Key(int key) {
         switch (key) {

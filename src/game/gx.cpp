@@ -676,7 +676,7 @@ int HasCurrentFrameBuffer(void) { return gExternalFrameBuffer.cur != 0; }
 void InitializeGraphicsContext(void) {
     EnableGpHangMetrics();
     GXSetViewport(0.0f, 0.0f, gRenderMode->fbWidth, gRenderMode->efbHeight, 0.0f, 1.0f);
-    GXSetScissor(0, 0, (u32)gRenderMode->fbWidth, (u32)gRenderMode->efbHeight);
+    GXSetScissor(0, 0, gRenderMode->fbWidth, gRenderMode->efbHeight);
     GXSetPixelFmt(GX_PF_RGBA6_Z24, GX_ZC_LINEAR);
     GXSetDispCopyGamma(0);
     GXSetCopyClear(CreateGXColor(0, 0, 0, 0), 0xFFFFFF);
@@ -888,7 +888,7 @@ void SetFogRange(f32 start, f32 end, f32 depth) {
 }
 
 void SetGxTevAlpha(f32 a) {
-    f32 x = Clamp((f32)(int)(255.5f * a), 0.0f, 255.0f);
+    f32 x = Clamp((int)(255.5f * a), 0.0f, 255.0f);
     GXColor c;
     c.r = c.g = c.b = 0xFF;
     c.a = (int)x;

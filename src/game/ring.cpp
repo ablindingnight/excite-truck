@@ -260,7 +260,7 @@ inline void RingSet::Disable(void) {
 inline int Ring::Check(CarBody* rec) {
     int hit = 0;
     if (Live()) {
-        f32 rad = (f32)radius;
+        f32 rad = radius;
         if (radiusScoreMode) {
             rad += 1.0f;
         }

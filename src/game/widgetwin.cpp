@@ -149,7 +149,7 @@ void RenderWidgetWindows(void) {
             SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
             ResetTransformMatrix(&m);
             SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
-            v.Set(-(f32)w->x, (f32)w->y, 0.0f);
+            v.Set(-(f32)w->x, w->y, 0.0f);
             MulVecM(&t, &v, &m.rot);
             m.pos.x += t.x;
             m.pos.y += t.y;

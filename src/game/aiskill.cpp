@@ -215,7 +215,7 @@ void InitializeSkillOverrides(V2* ovr, const s32* cars) {
     qsort(slots, n, sizeof(SkillSlot), CompareSkillSlots);
     f32 span = 1.0f;
     if ((f32)(n - 1) > span) {
-        span = (f32)(n - 1);
+        span = n - 1;
     }
     for (i = 0; i < n; i++) {
         f32 t = (f32)i / span;
