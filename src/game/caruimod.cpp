@@ -59,10 +59,11 @@ static f32 FarClip(void) { return 2250.0f; }
 #include "game/ease.h"
 #include "game/mat3_inl.h"
 #include "game/vec3_inl.h"
+#include "game/carmesh.h"
 
 extern "C" {
-void* LoadCarMesh(const char* name);
-void ReleaseCarMesh(void* p);
+CarMesh* LoadCarMesh(const char* name);
+void ReleaseCarMesh(CarMesh* mesh);
 s32 mrCreateBoneVectorCommand(int a, ValVec3* p, s32 n);
 s32 mrCreateBoneVectorWordCommand(int a, ValVec3* p, s32 n, int b, s32* c, int d);
 }
@@ -111,7 +112,7 @@ public:
     s32 numBones;      // offset 0x34
     u32 groupMask;     // offset 0x38
     ValVec3 bones[80]; // offset 0x3C
-    s32* boneset;      // offset 0x3FC
+    CarMesh* boneset;  // offset 0x3FC
     char name[0x20];   // offset 0x400
     ValVec3 offset;        // offset 0x420
     ValVec3 wheelPos[4];   // offset 0x42C
@@ -268,7 +269,7 @@ void CarUIModel::LoadEfx(const char* path) {
         }
         FreeValueTable(table);
         if (bonesetName[0]) {
-            boneset = (s32*)LoadCarMesh(bonesetName);
+            boneset = LoadCarMesh(bonesetName);
         } else {
             boneset = 0;
         }
@@ -363,10 +364,10 @@ void CarUIModel::DrawEfx(void) {
         *positive_facing = p;
         ValVec3* negative_facing = &bones[facingNeg];
         ScaleVector(negative_facing, p, -1.0f);
-        s32* bone_set = boneset;
+        CarMesh* bone_set = boneset;
         if (bone_set) {
             for (int i = 0; i < sizeof(wheelY) / sizeof(wheelY[0]); i++) {
-                bones[bone_set[0x33 + i]].Set(0.0f, wheelY[i] - offset.y, 0.0f);
+                bones[bone_set->wheelPoint[i]].Set(0.0f, wheelY[i] - offset.y, 0.0f);
             }
         }
         DrawModelMasked(efx, f, mrCreateBoneVectorCommand(1, &bones[1], numBones), groupMask);

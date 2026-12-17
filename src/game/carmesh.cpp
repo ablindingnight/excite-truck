@@ -6,6 +6,7 @@
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/byteswap.h"
+#include "game/carmesh.h"
 
 
 struct MeshVert {
@@ -109,10 +110,10 @@ void FixMeshHeaders(MeshHeader* m, u32 base) {
     }
 }
 
-void* LoadCarMesh(const char* name) {
+CarMesh* LoadCarMesh(const char* name) {
     u32 version = 0;
     bool swap = true;
-    u32* mesh = (u32*)ResourceGet(name, 'CMsh', &version, 0, 0, &swap);
+    CarMesh* mesh = (CarMesh*)ResourceGet(name, 'CMsh', &version, 0, 0, &swap);
     if (!mesh) {
         GamePanic("could not load car mesh %s", name);
     }
@@ -128,6 +129,6 @@ void* LoadCarMesh(const char* name) {
     return mesh;
 }
 
-void ReleaseCarMesh(void* mesh) { ReleaseResource(mesh); }
+void ReleaseCarMesh(CarMesh* mesh) { ReleaseResource(mesh); }
 
 }  // extern "C"
