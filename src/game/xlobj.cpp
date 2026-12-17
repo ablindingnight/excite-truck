@@ -634,7 +634,7 @@ static inline void DrawEntryStrips(Item* it, void* verts, int nverts) {
         if (!it->head) {
             continue;
         }
-        LoadTextureMatrix(0, ((Obj*)it)->mtx);
+        LoadTextureMatrix(0, it->AsObj()->mtx);
         Block<u16*>* c = it->head;
         do {
             for (j = 0; j < c->count; j++) {
@@ -678,7 +678,7 @@ void DrawPrio999Decals(ValVec3* verts, int nverts) {
                         continue;
                     }
                     if (it->on) {
-                        LoadTextureMatrix(0, ((Shadow*)it)->mtx);
+                        LoadTextureMatrix(0, it->AsShadow()->mtx);
                         c = it->head;
                         do {
                             for (j = 0; j < c->count; j++) {
@@ -748,7 +748,7 @@ void DrawTransparentObjects(ValVec3* verts, int nverts) {
                         continue;
                     }
                     if (it->on) {
-                        LoadTextureMatrix(0, ((Shadow*)it)->mtx);
+                        LoadTextureMatrix(0, it->AsShadow()->mtx);
                         c = it->head;
                         do {
                             for (j = 0; j < c->count; j++) {
