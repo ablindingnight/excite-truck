@@ -323,7 +323,7 @@ extern void *gBinkCallbackHandler;
 u32 RADCB_try_to_suspend_callback(void *handler, void *callback_node);
 void RADCB_resume_callback(void *handler, void *callback_node);
 s8 *conv16to8(s8 *dst, s16 *src, u32 bytes);
-void checksound(StreamPlayer *player);
+
 void BinkNextFrame(StreamPlayer *player);
 void BinkClose(StreamPlayer *player);
 s32 BinkPause(StreamPlayer *player, s32 paused);
@@ -427,7 +427,6 @@ void ExpandBundleSizes(void *arg0, u32 arg1);
 void *RADCB_allocate_handler(s32 count);
 void RADCB_resume_handler(void *handler);
 void RADCB_register_callback(void *handler, void *node, s32 tick_callback, s32 done_callback);
-void radfree(void *allocation);
 
 // Bink file header.
 typedef struct BinkHeader8011 {
@@ -486,11 +485,8 @@ extern void AXSetVoiceState(void *vpb, s32 state);
 
 extern f64 pow(f64, f64);
 
-extern f64 pow(f64, f64);
-
 extern s32 gBinkAXMemoryFuncs[];
 extern s32 gBinkAXTrackCount;
-struct BinkIO8011;
 extern void ReadKickoff(struct BinkIO8011 * io);
 extern void TRKGetFreeBuffer(void *);
 extern s32 gBinkAXMemoryFuncs[2];  // the sample buffer allocator: alloc, free
@@ -586,7 +582,6 @@ extern void dosimulate(void * arg0, s32 arg1, s32 arg2);
 extern void intelendian(u32 * data, u32 size);
 
 extern f32 gBinkFxpScales[];
-extern void CancelReadRequests(void * io_state);
 
 extern u32 BinkFileReadHeader(BinkIO8011 * io, s32 offset, s32 dest, u32 bytes);
 extern u32 BinkFileReadFrame(BinkIO8011 * io, u32 frame, s32 offset, void * dest, u32 size);
@@ -624,7 +619,6 @@ extern s32 BinkFileBGControl(void* arg0, s32 arg1);
 
 extern u8 gBinkAudioRunLengths[];
 
-void pushmalloc(void **slot, u32 amount);
 extern u32 gBinkCriticalBands[];  // critical band frequencies (Hz)
 
 void RADCB_free_handler(void *handler);

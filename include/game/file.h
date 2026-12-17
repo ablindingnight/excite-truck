@@ -33,39 +33,24 @@ public:
     virtual class FileFinder* Finder(void);
 };
 
-#ifdef __cplusplus
-class FileSystem;
 extern "C" {
-#endif
-
-FileSystem* CreateSdFileSystem(void);
-void FileClose(int* id);
-int CreateFileFromName(const char* name);
-void FilePrintf(int id, const char* fmt, ...);
+void FileInit(void);
+void FileShutdown(void);
+int FileCreate(const char* name);
 int LoadFileWithName(const char* name);
+void FileClose(int* id);
 s32 GetFileSize(int id);
 void ReadFileBuffer(int id, void* buf, s32 len);
 int ReadFileAsync(int id, void* buf, s32 len);
+int IsFileReadDone(int id);
 int FileSeekToPosition(int id, s32 pos);
 int WriteFileData(int id, const void* buf, s32 len);
+void FilePrintf(int id, const char* fmt, ...);
 void fn_802E3D00(void);
-
-#ifdef __cplusplus
-}
-#endif
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-int FileCreate(const char* name);
-void FileInit(void);
-void FileShutdown(void);
-void InitSdFileSystem(void);
-int IsFileReadDone(int id);
 int LoadFileFromSystem(const char* name);
-#ifdef __cplusplus
+int CreateFileFromName(const char* name);
+void InitSdFileSystem(void);
+FileSystem* CreateSdFileSystem(void);
 }
-#endif
 
 #endif

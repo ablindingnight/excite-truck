@@ -26,25 +26,18 @@ public:
     virtual void ShowMsg(const McMsg* msg) = 0;
 };
 
-extern "C" void SetNandDialogHost(IMcDialog* h);
 class CardTask;
-struct CardTask;
 
-#ifdef __cplusplus
 extern "C" {
-#endif
-
 void InitializeSaveMenu(CardTask* task);
-int ShowFormatMemCardDialog(void);
 void ShowMemCardStatus(int status);
-int ShowMemoryCardNotFoundDialog(void);
-int ShowOutOfRoomDialog(void);
-int ShowOverwriteSaveDialog(void);
-int ShowSaveToCardPrompt(void);
 void ShowSettingsCorruptDialog(void);
-
-#ifdef __cplusplus
+int ShowOutOfRoomDialog(void);
+int ShowFormatMemCardDialog(void);
+int ShowMemoryCardNotFoundDialog(void);
+int ShowSaveToCardPrompt(void);
+int ShowOverwriteSaveDialog(void);
+void SetNandDialogHost(IMcDialog* h);
 }
-#endif
 
 #endif

@@ -5,32 +5,23 @@
 #include "game/bink.h"
 #include "game/common.h"
 
-struct BinkMovie;
-
 struct MovieInfo {
     char name[0x40];  // offset 0x0
     BinkMovie* handle;       // offset 0x40
 };
 
-#ifdef __cplusplus
 extern "C" {
-#endif
-
 int PopSingleMovie(void);
-
-
-int HasPushedMovie(void);
 void ReplaceWithSingleMovie(void);
-int PopMovie(void);
+int HasPushedMovie(void);
 int PushMovie(const char* name);
-void FreeMovieInfo(MovieInfo* movie);
-int IsMoviePlaybackFinished(MovieInfo* movie);
-int MovieInfoMatchesName(const char* want, const char* name);
+int PopMovie(void);
 MovieInfo* OpenMoviePlayInfo(const char* name, int flag);
-void RenderMovieInfo(MovieInfo* movie, f32 x, f32 y, f32 w, f32 h);
+int MovieInfoMatchesName(const char* want, const char* name);
 void UpdateMovie(MovieInfo* movie);
-#ifdef __cplusplus
+void FreeMovieInfo(MovieInfo* movie);
+void RenderMovieInfo(MovieInfo* movie, f32 x, f32 y, f32 w, f32 h);
+int IsMoviePlaybackFinished(MovieInfo* movie);
 }
-#endif
 
 #endif
