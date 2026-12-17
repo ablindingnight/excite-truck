@@ -265,13 +265,11 @@ void StartReturnToCarCam(int slot) {
     gNamedCamPitch[slot] = 0.0f;
     look = rec->pose;
     if (!IsCameraModeAllowed(rec->nextMode) || !src->car->nAdded) {
-        // PROVISIONAL: the array and field-reference ownership is inferred
-        // from retail's held base and multiply operands; original spelling unknown.
-        CamRec (&records)[kWorldViewSlots] = gReturnCamRecords;
-        records[slot].nextMode = 4;
+        s32 view = slot;
+        gReturnCamRecords[view].nextMode = 4;
         f32 d = GetCameraPitchOffset(4, 0.0f);
-        const ValVec3& forward = records[slot].carFrame.rot.z;
-        AddScaledVec3(&look.pos, records[slot].carFrame.pos, forward, d);
+        const ValVec3& forward = gReturnCamRecords[view].carFrame.rot.z;
+        AddScaledVec3(&look.pos, gReturnCamRecords[view].carFrame.pos, forward, d);
         look.rot.z = forward;
         look.rot.y.x = 0.0f;
         look.rot.y.y = 1.0f;
