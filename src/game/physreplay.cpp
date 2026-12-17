@@ -7,13 +7,13 @@
 #include <string.h>
 #include "game/common.h"
 #include "game/physreplay.h"
-#include "game/phob.h"
 #include "game/physics.h"
 #include "game/statepacket.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"
 #include "game/deity.h"
+#include "game/collvol.h"
 
 extern "C" {
                    // racer count
@@ -286,7 +286,7 @@ void InterpolateHeaderPacket(PhysStats* header, const HeaderPacket* from, const 
 
 void ApplyReplayHeaderBlend(const HeaderPacket* from, const HeaderPacket* to, f32 t) { InterpolateHeaderPacket(GetPhysStats(), from, to, t); }
 
-void ProcessReplayData(Phob** list, int n) {
+void ProcessReplayData(CollVolume** list, int n) {
     if (gPhysicsReplay == 0 || !HasReplayFrames(gPhysicsReplay)) {
         return;
     }
@@ -299,7 +299,7 @@ void ProcessReplayData(Phob** list, int n) {
         frame_before += sizeof(HeaderPacket);
         frame_after += sizeof(HeaderPacket);
         for (int i = 0; i < n; i++) {
-            Phob* replay_obj = list[i];
+            CollVolume* replay_obj = list[i];
             if (replay_obj && replay_obj->IsRigidBody()) {
                 s32 sizeA = -1;
                 s32 sizeB = -1;
@@ -355,7 +355,7 @@ void FreePhysReplay(void) {
 
 void EnablePhysicsReplay(void) { EnableReplay(gPhysicsReplay); }
 
-void PhysReplayRecordBodies(Phob** list, int n) {}
+void PhysReplayRecordBodies(CollVolume** list, int n) {}
 
 void PhysReplayRecordMessage(int, const void*, int) {}
 

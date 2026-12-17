@@ -13,16 +13,16 @@ enum ReplayEventType {
 // Replay dispatch supplies packet bytes and gReplayEventArgument; returns bytes consumed.
 typedef s32 (*ReplayEventHandler)(u8* data, s32 arg);
 
-class Phob;
+class CollVolume;
 
 extern "C" {
-void ProcessReplayData(Phob** list, int n);
+void ProcessReplayData(CollVolume** list, int n);
 int IsPhysicsPacketPlayback(void);
 void ResetPhysReplay(void);
 void CreateReplay(void);
 void FreePhysReplay(void);
 void EnablePhysicsReplay(void);
-void PhysReplayRecordBodies(Phob** list, int n);
+void PhysReplayRecordBodies(CollVolume** list, int n);
 void SetEventHandler(int type, ReplayEventHandler handler);
 void PhysReplayUninstallEventHandler(ReplayEventHandler handler);
 }

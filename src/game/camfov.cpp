@@ -193,7 +193,7 @@ static inline f32 GroundAt(const s16* hint, f32 x, f32 y, f32 z) {
     RVec3 q;
     q.Set(x, y, z);
     f32 top;
-    if (GetGroundHeightAndNormal(&q.x, &top, 0, 0, IsCamGroundType)) {
+    if (GetGroundHeightAndNormal(&q, &top, 0, 0, IsCamGroundType)) {
         h = MaxF(h, top);
     }
     return h;

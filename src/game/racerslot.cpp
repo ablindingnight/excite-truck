@@ -30,7 +30,6 @@ const f32 kRacerSlotSlowMotionScale = 3;
 
 
 extern "C" {
-int CheckRayActivePhobs(const ValVec3* from, const ValVec3* to, ValVec3* hit, ValVec3* n, void* a, void* b, int (*filter)(s32));
 
 }
 
@@ -127,21 +126,21 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
     if (!s->active) {
         f32 room[2] = {1000.0f, 1000.0f};
         for (int k = 0; k < 2; k++) {
-            ValVec3 from = cam->carFrame.pos;
+            RVec3 from = cam->carFrame.pos;
             ValVec3 side;
             side.x = k ? -1.0f : 1.0f;
             side.y = 0.0f;
             side.z = 0.0f;
             ValVec3 dir;
-            ValVec3 nrm;
-            ValVec3 to;
-            ValVec3 hit;
-            u32 a;
-            u32 b;
+            RVec3 nrm;
+            RVec3 to;
+            RVec3 hit;
+            s32 tri;
+            CollVolume* body;
             MulVec(cam->carFrame.rot, side, &dir);
             AddScaledVec3(&from, from, dir, -0.5f);
             AddScaledVec3(&to, from, dir, 5.0f);
-            if (CheckRayActivePhobs(&from, &to, &hit, &nrm, &a, &b, 0)) {
+            if (CheckRayActivePhobs(&from, &to, &hit, &nrm, &tri, &body, 0)) {
                 room[k] = DistanceAlongAxis(&hit, &from, &dir);
             }
         }

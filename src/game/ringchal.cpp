@@ -39,7 +39,6 @@
 #include "game/menu.h"
 #include "game/mathutil.h"
 #include "game/units.h"
-#include "game/phob.h"
 #include "game/pathset.h"
 #include "game/valuebinding.h"
 #include "game/gart.h"
@@ -111,6 +110,7 @@ extern "C" void PlaceCarAtTeleport(CarPlace* placement, struct ObjTeleport* tele
 
 #include "game/configroot.h"
 #include "game/vec3_inl.h"
+#include "game/collvol.h"
 
 struct ObjInfo {
     ObjInfo(void) {
@@ -161,7 +161,7 @@ struct ObjSet {
     }
     u8 Load(ValueNode* set, ValueTable** dynos);
     void CreateShadows(void);
-    void CheckTeleport(struct Phob* car);
+    void CheckTeleport(CollVolume* car);
     // The current teleport. Name unproven.
     ObjTeleport* Current(void) const { return &teles->data[teleport_index]; }
     ObjTeleport* Next(void) const {
@@ -875,7 +875,7 @@ inline void Arena::Step(PlayerData* player) {
                 done = 1;
             }
         } else {
-            sets->At(curSet)->CheckTeleport((Phob*)car);
+            sets->At(curSet)->CheckTeleport(car);
         }
     } else if (map_marker != -1) {
         ClearGems();
@@ -1754,7 +1754,7 @@ inline void RingChalMaster::Update(void) {
     }
 }
 
-inline void ObjSet::CheckTeleport(Phob* car) {
+inline void ObjSet::CheckTeleport(CollVolume* car) {
     ObjTeleport* data;
     ObjTeleport* t;
     int cur = teleport_index;

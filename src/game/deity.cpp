@@ -128,11 +128,11 @@ void GetTeleportSpot(CarPlace* t, const ILPos* at) {
     PlaceCarAtLinePos(t, &p, 0.0f);
     t->line_start_point = 0;
     ScaleVector(&t->vel, t->place.rot.z, Mph(60.0f));
-    ValVec3 v = t->place.pos;
+    RVec3 v = t->place.pos;
     if (gBridgeTeleportBounds && IsPointInBoundSet(gBridgeTeleportBounds, v.x, v.z)) {
         v.y += 200.0f;
         f32 h;
-        if (GetGroundHeightAndNormal(&v.x, &h, 0, 0, 0)) {
+        if (GetGroundHeightAndNormal(&v, &h, 0, 0, 0)) {
             t->place.pos.y = 0.6286f + h;
         }
     }

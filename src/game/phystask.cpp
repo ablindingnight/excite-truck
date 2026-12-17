@@ -54,7 +54,6 @@ struct StatePacket;
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/statepacket.h"
-#include "game/phob.h"
 #include "game/wheel.h"
 #include "game/raceopts.h"
 #include "game/physstate.h"
@@ -83,8 +82,9 @@ void ReplayHeldEffects(void);
 void ProcessAlarmEvents(void);
 void CollidePhobs(void* list, int n);
 void fn_80265D88(void);
-void SetPhobStatePacketOffset(void* p, s32 offset);
-int PhysCollideCheckRay(const f32* a, const f32* b, f32* hit, f32* n, s32* tri, s32* x, void* list, int count, int (*g)(s32));
+void SetPhobStatePacketOffset(CollVolume* p, s32 offset);
+int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* hit, RVec3* n, s32* tri, CollVolume** body, CollVolume** list, int count,
+                        int (*filter)(s32));
 void PhysReplayAddBody(void* p);
 void MemStreamReadU32(s32 stream, s32* out);
 s32 GetStreamPosition(s32 stream);
@@ -148,9 +148,7 @@ extern u8 gPhysicsPaused;
 extern s32 gExternalImpulseCount;
 
 
-struct PhobMsg {
-    u32 type;  // offset 0x0
-    s32 size;  // offset 0x4
+struct PhobMsg : BodyDesc {
     u8 pad8[0x50 - 0x8];
     s32 f50;  // offset 0x50
 };
@@ -190,7 +188,7 @@ struct ViewMsg {
 struct PhobType {
     u32 type;               // offset 0x0
     s32 size;               // offset 0x4
-    Phob* (*create)(void);  // offset 0x8
+    CollVolume* (*create)(void);  // offset 0x8
 };
 
 class CenterLine;
@@ -212,7 +210,7 @@ s32 gRandomSeeds4[2];
 s32 gRandomSeeds3[2];
 s32 gRandomSeeds5[2];
 s32 gPhysPlayerCount;  // car count
-Phob** gPhobArray;
+CollVolume** gPhobArray;
 s32 gPhobCount;
 s32 gNextPhob;
 s32 gPlayerViewCount;
@@ -260,7 +258,7 @@ struct MsgBuf2 {
 MsgBuf gPhysEventBuffer;
 MsgBuf2 gPhysicsTickMessageBuffer;
 HistEntry gPhysMessageHistory[8];
-Phob* gActivePhobs[0x200];
+CollVolume* gActivePhobs[0x200];
 
 extern "C" {
 
@@ -270,7 +268,7 @@ void CollectActivePhobs(void) {
     int i;
     gActivePhobCount = 0;
     for (i = 0; i < gPhobCount; i++) {
-        Phob* p = gPhobArray[i];
+        CollVolume* p = gPhobArray[i];
         if (p->IsActive() && p->IsRigidBody()) {
             gActivePhobs[gActivePhobCount++] = p;
         }
@@ -330,7 +328,7 @@ void ExpireOldestHistEntry(int force) {
 }
 
 void NormalizeNextPhob(void) {
-    Phob* p;
+    CollVolume* p;
     if (gNextPhob >= gPhobCount) {
         gNextPhob = 0;
     }
@@ -491,20 +489,20 @@ char* FourCCToString(u32 type) {
     return text;
 }
 
-Phob* CreateNetCarInstance(void) { return (Phob*)new ("NetCar") NetCar; }
+CollVolume* CreateNetCarInstance(void) { return new ("NetCar") NetCar; }
 
-Phob* CreatePhobStatic(void) { return (Phob*)new ("PhobStatic") PhobStatic; }
+CollVolume* CreatePhobStatic(void) { return new ("PhobStatic") PhobStatic; }
 
-Phob* CreateWheelPhob(void) { return (Phob*)new ("WheelPhob") Wheel; }
+CollVolume* CreateWheelPhob(void) { return new ("WheelPhob") Wheel; }
 
-Phob* CreateMutablePhob(void) { return (Phob*)new ("MutablePhob") MutPhob; }
+CollVolume* CreateMutablePhob(void) { return new ("MutablePhob") MutPhob; }
 
-Phob* BuildLocalPlayerCar(void);
-Phob* CreateAICar(void);
-Phob* CreateTrailer(void);
-Phob* CreateBall(void);
-Phob* CreateTrackObstacle(void);
-Phob* CreatePanelVolume(void);
+CollVolume* BuildLocalPlayerCar(void);
+CollVolume* CreateAICar(void);
+CollVolume* CreateTrailer(void);
+CollVolume* CreateBall(void);
+CollVolume* CreateTrackObstacle(void);
+CollVolume* CreatePanelVolume(void);
 
 PhobType gPhobTypes[] = {
     {'CAR ', 0xFA8, 0},
@@ -532,11 +530,11 @@ PhobType* FindPhobType(u32 type) {
     return 0;
 }
 
-Phob* CreatePhobOfType(PhobMsg* message, s32 pos) {
-    Phob* p = 0;
+CollVolume* CreatePhobOfType(PhobMsg* message, s32 pos) {
+    CollVolume* p = 0;
     PhobType* t;
     gCurrentPhobMsg = message;
-    t = FindPhobType(message->type);
+    t = FindPhobType(message->kind);
     if (t) {
         if (t->create) {
             p = t->create();
@@ -544,35 +542,33 @@ Phob* CreatePhobOfType(PhobMsg* message, s32 pos) {
                 SetPhobStatePacketOffset(p, pos);
                 p->Init(message);
             } else {
-                GamePanic("Can't create phobtype %s", FourCCToString(message->type));
+                GamePanic("Can't create phobtype %s", FourCCToString(message->kind));
             }
         } else {
-            GamePanic("Creating phobtype %s is forbidden", FourCCToString(message->type));
+            GamePanic("Creating phobtype %s is forbidden", FourCCToString(message->kind));
         }
     } else {
-        GamePanic("Can't find phobtype %s", FourCCToString(message->type));
+        GamePanic("Can't find phobtype %s", FourCCToString(message->kind));
     }
     gCurrentPhobMsg = 0;
     return p;
 }
 
-int CheckRayActivePhobs(const f32* a, const f32* b, f32* hit, f32* n, s32* tri, s32* x, int (*g)(s32)) {
-    return PhysCollideCheckRay(a, b, hit, n, tri, x, gActivePhobs, gActivePhobCount, g);
+int CheckRayActivePhobs(const RVec3* from, const RVec3* to, RVec3* hit, RVec3* n, s32* tri, CollVolume** body, int (*filter)(s32)) {
+    return PhysCollideCheckRay(from, to, hit, n, tri, body, gActivePhobs, gActivePhobCount, filter);
 }
 
-int GetGroundHeightAndNormal(const f32* pos, f32* outY, f32* outN, s32* outTri, int (*x)(s32)) {
-    f32 below[3];
-    f32 hit[3];
-    f32 n[3];
+int GetGroundHeightAndNormal(const RVec3* pos, f32* outY, RVec3* outN, s32* outTri, int (*filter)(s32)) {
+    RVec3 below;
+    RVec3 hit;
+    RVec3 n;
     s32 tri;
-    s32 tmp;
-    SetVec(below, pos[0], pos[1] - 1000.0f, pos[2]);
-    if (CheckRayActivePhobs(pos, below, hit, n, &tri, &tmp, x)) {
-        *outY = hit[1];
+    CollVolume* body;
+    below.Set(pos->x, pos->y - 1000.0f, pos->z);
+    if (CheckRayActivePhobs(pos, &below, &hit, &n, &tri, &body, filter)) {
+        *outY = hit.y;
         if (outN) {
-            outN[0] = n[0];
-            outN[1] = n[1];
-            outN[2] = n[2];
+            *outN = n;
         }
         if (outTri) {
             *outTri = tri;
@@ -582,7 +578,7 @@ int GetGroundHeightAndNormal(const f32* pos, f32* outY, f32* outN, s32* outTri, 
     return 0;
 }
 
-void AddPhob(Phob* p) {
+void AddPhob(CollVolume* p) {
     gPhobArray[gPhobCount++] = p;
     if (p->IsRigidBody()) {
         PhysReplayAddBody(p);
@@ -591,7 +587,7 @@ void AddPhob(Phob* p) {
 
 int HandlePhobMessageType(PhobMsg* message) {
     int car = 0;
-    u32 t = message->type;
+    u32 t = message->kind;
     if (t == 'CAR ' || t == 'PCAR' || t == 'ACAR' || t == 'NCAR') {
         car = 1;
     }
@@ -604,11 +600,11 @@ int HandlePhobMessageType(PhobMsg* message) {
     return 1;
 }
 
-int ReadNextPhob(s32 stream, Phob** out, int pass) {
+int ReadNextPhob(s32 stream, CollVolume** out, int pass) {
     s32 pos;
     PhobMsg* m = 0;
     s32 at;
-    Phob* r;
+    CollVolume* r;
     MemStreamReadU32(stream, &pos);
     if (pos < 0) {
         return 0;
@@ -864,7 +860,7 @@ void InitializeRacePhysics(s32 stream) {
     CreateBoostManager();
     LoadArenaMaster();
     FinishTrackObjects();
-    gPhobArray = new ("phob_list") Phob*[0x200];
+    gPhobArray = new ("phob_list") CollVolume*[0x200];
     LoadTrackSolution();
     for (i = 0; i < kRaceCarSlots; i++) {
         gRaceCarRecs[i] = 0;
@@ -881,7 +877,7 @@ void InitializeRacePhysics(s32 stream) {
     InitializeCornerPool();
     KeepSystemAlive();
     for (pass = 0; pass < 3; pass++) {
-        Phob* p;
+        CollVolume* p;
         ResetMemStreamPosition(s);
         while (ReadNextPhob(s, &p, pass)) {
             if (p) {
@@ -1169,12 +1165,10 @@ struct PhobPose {
     s16 hint;            // offset 0x30
 };
 
-// CollVolume::FillDrawState, by its linker name (the class is named Phob here; port: CollVolume::FillDrawState). The blend is the
-// same 12-float LerpMtx loop as Ball::FillDrawState (exact sibling); with it the old const-pointer crutch is gone.
-void FillDrawState__10CollVolumeFPUc(Phob* phob, u8* buf) {  // writes the draw state
-    PhobPose* draw_state = (PhobPose*)(buf + phob->draw_state_offset);
-    InterpolateDrawPose(draw_state->mtx, phob->prev, phob->world, gPhysicsTickAlpha);
-    draw_state->hint = phob->hint[0];
+void CollVolume::FillDrawState(u8* buf) {
+    PhobPose* draw_state = (PhobPose*)(buf + draw_state_offset);
+    InterpolateDrawPose(draw_state->mtx, prev, world, gPhysicsTickAlpha);
+    draw_state->hint = hint[0];
 }
 
 u8* GetPhysMessagePhobs(void) { return gPhysMessage->phobs; }
