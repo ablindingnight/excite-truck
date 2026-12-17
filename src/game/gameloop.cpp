@@ -19,6 +19,8 @@
 #include "game/popup.h"
 #include "game/unk_80127398.h"
 #include "game/recordmgr.h"
+#include "game/tedash.h"
+#include "game/ovlayout.h"
 
 // Address-only name kept private until the function has a proven role.
 extern "C" void fn_802D08C4(int unk);
@@ -90,12 +92,10 @@ void SpuSetBankPauseVolume(int i, int x);
 
 void LoadCarTexture(void);
 void InitVolumeDash(void);
-void LoadTedashValues(void);
 void fn_80265D74(void);
 void ResetProf(void);
 u32 ProfGetMilliseconds(void);
 void fn_80265D78(void);
-void FreeTedash(void);
 void FreeVolumeDash(void);
 void ForgetSplitScreenCarTexture(void);
 int fn_80231504(int );
@@ -144,16 +144,7 @@ void DrawGarageTweaks(void);
 int HandleGarageInput(int key);
 void ResetTweakFadeTimer(void);
 void LeaveGarageTweaks(void);
-void DrawTedash(void);
 int HandleTedashKey(int key);
-void UpdateTedash(void);
-void EnterTedash(void);
-void LeaveTedash(void);
-void OvEditModeDraw(void);
-int OvEditModeKey(int key);
-void OvEditModeUpdate(void);
-void OvEditModeEnter(void);
-void OvEditModeLeave(void);
 }
 
 

@@ -13,4 +13,18 @@ void AddTedashStat(const char* name, u32* value);
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void DrawTedash(void);
+void EnterTedash(void);
+void FreeTedash(void);
+void LeaveTedash(void);
+void LoadTedashValues(void);
+void UpdateTedash(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

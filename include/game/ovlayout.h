@@ -5,6 +5,10 @@
 
 #ifdef __cplusplus
 #include "game/ilayout.h"
+
+#ifdef __cplusplus
+class IOverlayCmd;
+#endif
 extern "C" {
 ILayout* LoadOverlayLayout(const char* name);
 
@@ -31,6 +35,20 @@ void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, int just);
 void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, f32 step, s32 tex, f32 u0,
                  f32 v0, f32 u1, f32 v1);
 
+#ifdef __cplusplus
+}
+#endif
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+IOverlayCmd* CreateOverlayLayoutCmd(ILayout* layout, ValueNode* desc);
+void OvEditModeDraw(void);
+void OvEditModeEnter(void);
+int OvEditModeKey(int key);
+void OvEditModeLeave(void);
+void OvEditModeUpdate(void);
 #ifdef __cplusplus
 }
 #endif

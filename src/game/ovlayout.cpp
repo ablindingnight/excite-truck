@@ -408,7 +408,7 @@ extern char kLayoutExtension[5];
 
 class LayoutCmd : public EditHandler {
 public:
-    LayoutCmd(Layout* o);
+    LayoutCmd(Layout* layout);
     virtual void Click(void);
     virtual const char* Label(void) { return kLayoutSave; }
     virtual u32 Color(void) { return 0x40000000; }

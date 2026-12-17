@@ -514,7 +514,6 @@ void ShowCupCompletionScreen(IBracket* cup, IBracket* next) {
     }
 }
 
-int PollFrontEndSelectionMenu(int* item);
 int CanLeaveCupScreen(int);
 int ConfirmCup(int);
 int SelectUngatedCup(int);

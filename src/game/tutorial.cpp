@@ -6,6 +6,7 @@
 #include "game/arenabnd.h"
 #include "game/keybd.h"
 #include "game/league.h"
+#include "game/options.h"
 
 struct EventInfo;
 
@@ -71,8 +72,6 @@ class IOverlayCmd;
 extern "C" {
 int FindStuntTypeByName(const char* name);  // stunt type by name
 void AddStuntWatcher(class StuntWatcher* w);          // add stunt watcher
-extern "C" void SyncOptionInt(int section, const char* name, s32* setting);
-extern "C" void SetOptionInt(int section, const char* name, s32 setting);
 void RunEventByIndex(int event, void* out);
 }
 
@@ -172,7 +171,6 @@ void SetLapBannerLine(const void* a, const void* b);
 }  // extern "C"
 extern "C" {
 void DrawLightWall(void* pts, int n, u32 color, s32 tex, int a);
-IOverlayCmd* CreateOverlayLayoutCmd(ILayout* layout, ValueNode* desc);
 }
 
 
