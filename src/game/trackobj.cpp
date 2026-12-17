@@ -69,6 +69,7 @@ struct PlacedObj {
 #include "game/objdesc.h"
 #include "game/cartypes.h"
 #include "game/obstshape.h"
+#include "game/trailevent.h"
 
 class ObjDesc;
 namespace {
@@ -298,11 +299,6 @@ typedef RaceCars RaceSlotList;
 
 #include "game/tableref.h"
 #include "game/mathutil.h"
-
-struct ObjMsg {
-    s32 id;      // offset 0x0
-    u8 visible;  // offset 0x4
-};
 
 struct EWState {
     u8 cur;   // tag given to new objects

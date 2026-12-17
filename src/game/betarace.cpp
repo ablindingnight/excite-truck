@@ -768,13 +768,6 @@ struct Puddle {
     u8 from_file;  // offset 0x10
 };
 
-struct PickupEvent {
-    ValVec3 pos;   // offset 0x0
-    ValVec3 vel;   // offset 0xC
-    s16 heading;  // offset 0x18
-    s32 sfx;      // offset 0x1C
-};
-
 class Body;
 
 extern "C" {
@@ -852,6 +845,7 @@ public:
 
 
 #include "game/configroot.h"
+#include "game/partemit.h"
 #include "game/mathutil.h"
 
 extern "C" {
@@ -1604,13 +1598,13 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
                 // __fabs returns double; convert its magnitude to f32 before the float tolerance test.
                 if ((f32)__fabs(pickup->respawn) <= __float_epsilon[0] && (mineIndex = race_car->index, pickup->hit[mineIndex])) {
                     if (pickup->big) {
-                        PickupEvent ev;
+                        Spawn ev;
                         ev.pos.x = pickup->pos.x;
                         ev.pos.y = pickup->pos.y;
                         ev.pos.z = pickup->pos.z;
                         ev.vel.Set(race_car->vel);
-                        ev.heading = race_car->hint[0];
-                        ev.sfx = 0x97;
+                        ev.slot = race_car->hint[0];
+                        ev.id = 0x97;
                         AppendPhysEvent(10, &ev, sizeof(ev));
                     }
                     pickup->respawn = ActSeqGetResetTime(pickup->objs[pickup->which]);
@@ -3738,14 +3732,14 @@ inline int Token::TakeInv(Body* collider, int car) {
     if (collider == body && active) {
         RaceCarRec* race_car = GetRaceCarRec(car);
         if (race_car) {
-            PickupEvent ev;
+            Spawn ev;
             const RVec3* position = collider->Position();
             ev.pos.x = position->x;
             ev.pos.y = position->y;
             ev.pos.z = position->z;
             ev.vel.Set(race_car->vel);
-            ev.heading = race_car->hint[0];
-            ev.sfx = 0x96;
+            ev.slot = race_car->hint[0];
+            ev.id = 0x96;
             AppendPhysEvent(10, &ev, sizeof(ev));
         }
         active = 0;

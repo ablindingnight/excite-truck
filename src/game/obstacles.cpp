@@ -36,6 +36,7 @@
 #include "game/jointdata.h"
 #include "game/modelinfo.h"
 #include "game/obstshape.h"
+#include "game/trailevent.h"
 #include "game/vec3_inl.h"
 
 // A visitor called for each obstacle in a linked chain.
@@ -542,13 +543,6 @@ void ApplyObstacleSpinFriction(Obstacle* ob) {
 
 }  // extern "C"
 
-// Message sent when a solid obstacle wants its hit point reported.
-struct ObHitMsg {
-    ValVec3 pos;  // offset 0x0
-    Obstacle* obj;  // offset 0xC
-    u8 flag;     // offset 0x10
-};
-
 extern "C" {
 void SleepObstacle(Obstacle* ob);
 }  // extern "C"
@@ -609,11 +603,11 @@ void Obstacle::Update(void) {
         }
     }
     if (report_hit_point) {
-        ObHitMsg m;
+        TorchFire m;
         TransformPointByMtx(&m.pos, hitOffset, &world);
-        m.obj = this;
-        m.flag = upright;
-        AppendPhysMsg(9, &m, sizeof(ObHitMsg));
+        m.key = (u32)this;
+        m.on = upright;
+        AppendPhysMsg(9, &m, sizeof(TorchFire));
     }
     nImp = 0;
 }

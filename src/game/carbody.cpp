@@ -80,6 +80,7 @@
 #include "game/vec3_inl.h"
 #include "game/carlayout.h"
 #include "game/rpacket.h"
+#include "game/trailevent.h"
 
 // Two tuning values set together.
 struct F32Pair {
@@ -859,14 +860,6 @@ void fn_801BF1B4(void);
 int GetGroundSurfaceType(const f32* p);
 }
 
-struct CbEvent {
-    s32 id;
-    f32 a;
-    f32 b;
-    s32 c;
-};
-
-
 extern "C" {
 f32 GetLandingAirTimeBoostFactor(void);
 f32 GetLandingBoostTime(void);
@@ -951,22 +944,22 @@ void PreStepCarBody(CarBody* car) {
         }
     }
     if (car->boostTime > 0.01f || car->usingBoost) {
-        CbEvent ev;
-        ev.id = car->index;
-        ev.a = 1.0f;
-        ev.b = car->engineRpm;
-        ev.c = -1;
+        BackfireEvt ev;
+        ev.car = car->index;
+        ev.x = 1.0f;
+        ev.engineRpm = car->engineRpm;
+        ev.mode = -1;
         AppendPhysMsg(4, &ev, sizeof(ev));
     }
     if (car->smoothed_throttle - car->throttleInput > 0.2f) {
         car->smoothed_throttle = 0.0f;
         if (RandomInt(4, 10) < 3) {
             ((CarSoundBase*)car->car_sound)->vf1C();
-            CbEvent ev;
-            ev.id = car->index;
-            ev.a = 1.0f;
-            ev.b = car->engineRpm;
-            ev.c = -1;
+            BackfireEvt ev;
+            ev.car = car->index;
+            ev.x = 1.0f;
+            ev.engineRpm = car->engineRpm;
+            ev.mode = -1;
             AppendPhysMsg(4, &ev, sizeof(ev));
         }
     }

@@ -31,6 +31,7 @@
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
 
 #include "game/mathutil.h"
+#include "game/trailevent.h"
 #include "game/vecmul.h"
 #include "game/psys.h"
 #include "game/units.h"
@@ -3225,17 +3226,12 @@ void NotifySolGroupAdded(SolGroup* group) {
     }
 }
 
-struct OnMsg {
-    u32 id;
-    u8 on;
-};
-
 void SetStaticCollEnabled(StaticCollObject* obj, u32 enabled) {
     if (obj->enabled != enabled) {
-        OnMsg m;
+        ObjMsg m;
         m.id = obj->id;
-        m.on = enabled;
-        AppendPhysEvent(0xC, &m, 8);
+        m.visible = enabled;
+        AppendPhysEvent(0xC, &m, sizeof(m));
         obj->enabled = enabled;
     }
 }

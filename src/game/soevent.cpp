@@ -9,6 +9,7 @@
 #include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/partemit.h"
 #include "game/model.h"
 #include "game/phystask.h"
 #include "game/random.h"
@@ -35,14 +36,6 @@ void* search_sorted_array(const void* key, const void* base, u32 count, u32 size
 
 extern "C" {
 }
-
-struct HitMsg {
-    RVec3 pos;     // offset 0x0
-    ValVec3 vel;   // offset 0xC
-    s16 surf;    // offset 0x18
-    s32 effect;  // offset 0x1C
-};
-
 
 // A hit effect kept playing on a car, at a point in the car's frame, until 'time'.
 struct HeldEffect {
@@ -120,7 +113,7 @@ void SoEventEnd(void) { UnloadSpawnedModels(); }
 void ReplayHeldEffects(void) {
     int n = GetRacerCount();
     f32 now = gPhysicsTime;
-    HitMsg m;
+    Spawn m;
     for (int i = 0; i < n; i++) {
         HeldEffect* h = &gHeldEffects[i];
         if (h->active) {
@@ -133,9 +126,9 @@ void ReplayHeldEffects(void) {
                 m.pos.y += car->mtx.pos.y;
                 m.pos.z += car->mtx.pos.z;
                 m.vel = car->vel;
-                m.surf = car->hint[0];
-                m.effect = h->effect;
-                AppendPhysMsg(10, &m, 0x20);
+                m.slot = car->hint[0];
+                m.id = h->effect;
+                AppendPhysMsg(10, &m, sizeof(m));
             }
         }
     }
@@ -274,23 +267,23 @@ SoEvent* FindSoEvent(int id) {
 
 // Plays the event's hit effects; the ones with a duration are held on the car.
 void PlayHitEffects(const SoEffects* effects, const RVec3* pos, CarBody* car, int id) {
-    HitMsg m;
+    Spawn m;
     m.pos = *pos;
     m.vel = car->vel;
-    m.surf = car->hint[0];
+    m.slot = car->hint[0];
     for (int i = 0; i < effects->count; i++) {
         int effect = effects->effects[i].id;
         if (effect < 0) {
             effect = id;
         }
-        m.effect = effect;
-        AppendPhysMsg(10, &m, 0x20);
+        m.id = effect;
+        AppendPhysMsg(10, &m, sizeof(m));
         if (IsCar(car)) {
             HeldEffect* held = &gHeldEffects[car->index];
             f32 now = gPhysicsTime;
             const SoEffect* e = &effects->effects[i];
             held->active = 1;
-            held->effect = m.effect;
+            held->effect = m.id;
             held->time = e->dur + now;
             held->pos.x = pos->x - car->mtx.pos.x;
             held->pos.y = pos->y - car->mtx.pos.y;

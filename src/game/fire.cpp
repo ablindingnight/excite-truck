@@ -29,6 +29,7 @@ struct EfxInfo;
 #include "macros.h"
 #include <revolution/MTX.h>
 #include "game/mathutil.h"
+#include "game/trailevent.h"
 #include "game/rvec.h"
 #include <math.h>
 
@@ -222,14 +223,6 @@ struct BackfireEntry {
     const ValMatrix* d;    // offset 0x10
 };
 
-struct BackfireEvt {
-    s32 car;   // offset 0x0
-    f32 x;     // offset 0x4
-    s32 unk8;  // offset 0x8
-    s32 mode;  // offset 0xC
-    int Car(void) const { return car; }  /* Helper name unproven */
-};
-
 class BackfireMan {
 public:
     void Fire(const BackfireEvt* ev);
@@ -243,12 +236,6 @@ public:
 
     ExhaustTorchMan* torch;     // offset 0x0
     BackfireEntry entries[kRaceCarSlots];   // offset 0x4
-};
-
-struct TorchFire {
-    ValVec3 pos;  // offset 0x0
-    u32 key;      // offset 0xC
-    u8 on;        // offset 0x10
 };
 
 class TorchFireMan {

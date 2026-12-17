@@ -23,6 +23,7 @@
 #include "macros.h"
 #include <revolution/MTX.h>
 #include "game/mathutil.h"
+#include "game/trailevent.h"
 #include "game/rotvec.h"
 #include <math.h>
 
@@ -67,19 +68,9 @@ struct ExplosionSet {
     s32 count;         // offset 0x140
 };
 
-struct ImpactEv {
-    ValVec3 vel;      // offset 0x0
-    ValVec3 pos;      // offset 0xC
-    ValVec3 v18;      // offset 0x18
-    ValVec3 normal;   // offset 0x24
-    s32 car;      // offset 0x30
-    s32 terrain;  // offset 0x34
-};
-
 struct SparkEv {
     ValVec3 vel;  // offset 0x0
     ValVec3 pos;  // offset 0xC
-    u8 pad18[0x20 - 0x18];
 };
 
 class SparkSys {
@@ -399,8 +390,8 @@ void FreePaintSplatEmitter(void) {
 
 
 int ProcessImpactEffects(const void* evp) {
-    const ImpactEv* ev = (const ImpactEv*)evp;
-    f32 mag = PSVECMag(&ev->v18);
+    const CollisionMessage* ev = (const CollisionMessage*)evp;
+    f32 mag = PSVECMag(&ev->vectorA);
     int n = MinI(MaxI((int)(0.002f * mag), 0), 0x60);
     s16 hint = GetEfxCar(ev->car)->hint;
     if (n > 0) {
@@ -408,64 +399,64 @@ int ProcessImpactEffects(const void* evp) {
         f32 lift = Clamp(k, 3.0f, 7.0f);
         f32 spread = MinF(k, 5.0f);
         f32 cap = 0.0f;
-        if (ev->terrain == 0x6E || ev->terrain < 8) {
+        if (ev->kind == 0x6E || ev->kind < 8) {
             cap = 100.0f;
         }
         for (int i = 0; i < n; i++) {
             ValVec3 d;
-            ScaleVector(&d, ev->vel, EfxRandomFloat(-0.25f, 1.0f));
+            ScaleVector(&d, ev->velocity, EfxRandomFloat(-0.25f, 1.0f));
             d.x = d.x + EfxRandomFloat(-spread, spread);
             d.y = d.y + (lift + EfxRandomFloat(-2.5f, 2.5f));
             d.z = d.z + EfxRandomFloat(-spread, spread);
-            f32 dot = PSVECDotProduct(&ev->normal, &d);
+            f32 dot = PSVECDotProduct(&ev->vectorB, &d);
             f32 s = -dot + EfxRandomFloat(-1.5f, 3.0f);
             s = Clamp(s, 0.0f, cap);
-            AddScaledVec3(&d, d, ev->normal, s);
-            gDebrisChunks->Spawn(&ev->pos, &d, hint, ev->car);
+            AddScaledVec3(&d, d, ev->vectorB, s);
+            gDebrisChunks->Spawn(&ev->position, &d, hint, ev->car);
         }
         int m = 1.5f * n;
         k = MinF(k, 8.0f);
         ValVec3 v;
-        v.x = ev->vel.x / 4.0f;
-        v.y = ev->vel.y / 4.0f;
-        v.z = ev->vel.z / 4.0f;
+        v.x = ev->velocity.x / 4.0f;
+        v.y = ev->velocity.y / 4.0f;
+        v.z = ev->velocity.z / 4.0f;
         v.y += 0.25f * k;
-        gShortSparks->Emit(m, &ev->pos, &v, k);
-        gLongSparks->Emit(m, &ev->pos, &v, k);
+        gShortSparks->Emit(m, &ev->position, &v, k);
+        gLongSparks->Emit(m, &ev->position, &v, k);
     }
     int chunkCount;
     Chunks* sys;
-    if (ev->terrain >= 0 && ev->terrain < 8 && (sys = gTerChunkSystems[ev->terrain].sys) != 0) {
+    if (ev->kind >= 0 && ev->kind < 8 && (sys = gTerChunkSystems[ev->kind].sys) != 0) {
         chunkCount = n / 3;
         f32 spread = MinF(0.0003f * mag, 6.0f);
         for (int i = 0; i < chunkCount; i++) {
             ValVec3 d;
-            ScaleVector(&d, ev->vel, EfxRandomFloat(-0.25f, 1.0f));
+            ScaleVector(&d, ev->velocity, EfxRandomFloat(-0.25f, 1.0f));
             d.x = d.x + EfxRandomFloat(-spread, spread);
             d.y = d.y + EfxRandomFloat(-2.5f, 2.5f);
             d.z = d.z + EfxRandomFloat(-spread, spread);
-            f32 s = -PSVECDotProduct(&ev->normal, &d);
+            f32 s = -PSVECDotProduct(&ev->vectorB, &d);
             s = MaxF(0.0f, s);
-            AddScaledVec3(&d, d, ev->normal, s);
-            sys->Spawn(&ev->pos, &d, hint, ev->car);
+            AddScaledVec3(&d, d, ev->vectorB, s);
+            sys->Spawn(&ev->position, &d, hint, ev->car);
         }
     }
-    return 0x38;
+    return sizeof(CollisionMessage);
 }
 
 int HandleSparkEvent(const void* evp) {
-    const SparkEv* ev = (const SparkEv*)evp;
+    const SurfaceMessage* ev = (const SurfaceMessage*)evp;
     ValVec3 v;
     ValVec3 p;
-    ScaleVector(&v, ev->vel, 0.5f);
-    f32 s = 0.05f * PSVECMag(&ev->vel);
+    ScaleVector(&v, ev->velocity, 0.5f);
+    f32 s = 0.05f * PSVECMag(&ev->velocity);
     for (int i = 0; i < 2; i++) {
-        SetVec(&p, ev->pos.x + EfxRandomFloat(-0.15f, 0.15f), ev->pos.y + EfxRandomFloat(-0.15f, 0.15f),
-               ev->pos.z + EfxRandomFloat(-0.15f, 0.15f));
+        SetVec(&p, ev->position.x + EfxRandomFloat(-0.15f, 0.15f), ev->position.y + EfxRandomFloat(-0.15f, 0.15f),
+               ev->position.z + EfxRandomFloat(-0.15f, 0.15f));
         gShortSparks->Emit(1, &p, &v, s);
         gLongSparks->Emit(1, &p, &v, s);
     }
-    return 0x20;
+    return sizeof(SurfaceMessage);
 }
 
 int HandleExplosionEvent(const void* evp) {
@@ -480,11 +471,11 @@ int HandleExplosionEvent(const void* evp) {
 }
 
 int HandleGlassShardEvent(const void* evp) {
-    const SparkEv* ev = (const SparkEv*)evp;
+    const GlassMsg* ev = (const GlassMsg*)evp;
     ValVec3 v;
-    ScaleVector(&v, ev->pos, 0.05f);
-    gGlassShards->Emit(EfxRandomInt(0x18, 0x30), &ev->vel, &v, 6.0f);
-    return 0x1C;
+    ScaleVector(&v, ev->vel, 0.05f);
+    gGlassShards->Emit(EfxRandomInt(0x18, 0x30), &ev->pos, &v, 6.0f);
+    return sizeof(GlassMsg);
 }
 
 int HandlePaintSplatEvent(const void* evp) {
@@ -492,7 +483,7 @@ int HandlePaintSplatEvent(const void* evp) {
     for (int i = 0; i < 20; i++) {
         EmitParticles(gPaintSplatParticles, &ev->vel, &ev->pos);
     }
-    return 0x18;
+    return sizeof(SparkEv);
 }
 
 }  // extern "C"

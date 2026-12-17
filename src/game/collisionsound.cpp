@@ -22,7 +22,6 @@
 #include "game/collshape.h"
 #include "game/sound.h"
 
-struct Message { u32 words[14]; };
 // A collision-sound value (vtable lbl_80335DAC; class name unproven).
 struct Entry {
     inline Entry(void);  // inline member constructor
@@ -64,8 +63,6 @@ void ClearCollisionEntries(CollisionSoundManager* self);
 Node* FindNodeByKey(CollisionSoundManager* self,Node* node,u32 key);
 
 
-struct CollisionMessage {RVec3 velocity,position,vectorA,vectorB;int car,kind;CollisionMessage(){}CollisionMessage(const CollisionMessage& other):velocity(other.velocity),position(other.position),vectorA(other.vectorA),vectorB(other.vectorB),car(other.car),kind(other.kind){}};
-struct SurfaceMessage {RVec3 velocity,position;short material,padding;int car;};
 struct SoundMessage {
     int type;
     RVec3 position;
@@ -75,9 +72,6 @@ struct SoundMessage {
         type = code;
     }
 };
-typedef char CollisionMessageSize[(sizeof(CollisionMessage)==0x38)?1:-1];
-typedef char SurfaceMessageSize[(sizeof(SurfaceMessage)==0x20)?1:-1];
-typedef char TrailEventSize[(sizeof(TrailEvent)==0x30)?1:-1];
 typedef char SoundMessageSize[(sizeof(SoundMessage)==0x14)?1:-1];
 void PhysReplayRecordMessage(int,const void*,int);
 void NotifyDeityCarContact(CarBody*,CarBody*,const RVec3*,const RVec3*);
@@ -100,7 +94,7 @@ CarBody* GetCarBodyFromContact(CollShape* self) {
 
 s32 SkipCollisionSoundEvent(u8*, s32){return 0x14;}
 
-int SendCollisionMessage(const Message* input){Message message=*input;AppendPhysMsg(1,&message,0x38);return 0x38;}
+int SendCollisionMessage(const CollisionMessage* input){CollisionMessage message=*input;AppendPhysMsg(1,&message,sizeof(message));return sizeof(message);}
 
 // DUMP_DATA gCollisionSoundInfo {cstr,s32,f32}
 extern const SoundInfo gCollisionSoundInfo[13]={

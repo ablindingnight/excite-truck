@@ -17,6 +17,7 @@
 #include "game/mathutil.h"
 #include "game/units.h"
 #include "game/carlayout.h"
+#include "game/trailevent.h"
 #include "game/buildquery.h"
 #include "game/mtx33.h"
 #include "game/rvec.h"
@@ -514,13 +515,6 @@ void CrashCar(CarBody* car) {
     car->spin_right_input_time = 0.0f;
     car->spin_left_input_time = 0.0f;
 }
-
-// A breaking-glass event: where, how fast, which car.
-struct GlassMsg {
-    RVec3 pos;  // offset 0x0
-    RVec3 vel;  // offset 0xC
-    s16 car;   // offset 0x18
-};
 
 int ShedPanel(RigidBody* car, u32 mask, ValVec3* center, ValVec3* lo, ValVec3* hi, s32 kind, const s32* fx);
 f32 gImpactDamageMultiplier = 4.0f;  // kind 0x73 hits only
