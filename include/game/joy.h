@@ -25,33 +25,20 @@ struct JoyStatus {
 };
 
 // joy.cpp's functions, as it defines them.
-#ifdef __cplusplus
+
 extern "C" {
-#endif
-
-int ReadJoyStatus(JoyStatus* out, int chan);
-void SetInputChannel(s32 chan);
-void UpdateMenuJoyPads(void);
-
-int GetButtonState(int chan, int button);
-#ifdef __cplusplus
-}
-#endif
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-s32* GetJoyButtonMap(void);
-int JoyUsesMenuFocus(void);
-int CountActiveControllers(void);
-s32 GetInputChannel(void);
 void JoyInit(void);
+s32* GetJoyButtonMap(void);
+int GetButtonState(int chan, int button);
 void JoyShutdown(void);
-void ProcessPlayerInput(void);
+int CountActiveControllers(void);
+int ReadJoyStatus(JoyStatus* out, int chan);
 int ReadBindingJoyStatus(JoyStatus* out, int chan);
-#ifdef __cplusplus
+void SetInputChannel(s32 chan);
+s32 GetInputChannel(void);
+void UpdateMenuJoyPads(void);
+void ProcessPlayerInput(void);
+int JoyUsesMenuFocus(void);
 }
-#endif
 
 #endif

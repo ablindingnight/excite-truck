@@ -45,15 +45,15 @@ struct DriverInfo {
     ValueNode* node;  // offset 0x58: the driver's settings ("override_skill", ...)
 };
 
-EventInfo* GetEvent(int i);
-TrackInfo* GetTrack(int i);
-EventInfo* FindTrackEvent(int track, int n);
 DriverInfo* GetDriver(int i);
 DriverInfo* FindDriver(s32 id);
 VehicleInfo* GetVehicle(int i);
 VehicleInfo* FindVehicle(s32 id);
 VehicleInfo* FindVehicleNamed(const char* chassis, int n);
+EventInfo* GetEvent(int i);
+EventInfo* FindTrackEvent(int track, int n);
 Unlockable* GetUnlockable(int i);
 int GetUnlockableCount(void);
+TrackInfo* GetTrack(int i);
 
 #endif

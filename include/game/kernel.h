@@ -60,42 +60,19 @@ struct KDate {
     s32 wday;   // offset 0x10
 };
 
-
-#ifdef __cplusplus
 extern "C" {
-#endif
-
-void GetCurrentDate(KDate* date);
-s32 GetMilliseconds(void);
-s64 GetMicroseconds(void);
-void BusyWaitMilliseconds(int ms);
-void ResetSystem(int mode);
-
-#ifdef __cplusplus
-}
-#endif
-
-extern "C" void RegisterResetCallback(int (*cb)(int phase, int mode), const char* name);
-
-#ifdef __cplusplus
-extern "C" {
-#endif
+void FreeVideoMemory(Video* video);
 int AllocateVideoFrames(Video* video);
-void ClearNextVideoBusy(Video* video);
 void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f32 alpha);
 void FlushVideoLumaPlane(Video* video);
-void FreeVideoMemory(Video* video);
-#ifdef __cplusplus
-}
-#endif
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
+void ClearNextVideoBusy(Video* video);
+s32 GetMilliseconds(void);
+s64 GetMicroseconds(void);
+void GetCurrentDate(KDate* date);
+void BusyWaitMilliseconds(int ms);
+void RegisterResetCallback(int (*cb)(int phase, int mode), const char* name);
+void ResetSystem(int mode);
 void PlatExitProcess(int code);
-#ifdef __cplusplus
 }
-#endif
 
 #endif

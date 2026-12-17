@@ -12,18 +12,10 @@ struct CursorState {
     s32 w10;    // offset 0x10
 };
 
-#ifdef __cplusplus
 extern "C" {
-#endif
-
-int PollQueuedEvent(CursorState* out);
-
-void GetMouseState(s32* mouse_x, s32* mouse_y, s32* buttons);
-
 void ResetEventQueue(void);
-
-#ifdef __cplusplus
+int PollQueuedEvent(CursorState* out);
+void GetMouseState(s32* mouse_x, s32* mouse_y, s32* buttons);
 }
-#endif
 
 #endif

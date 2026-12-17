@@ -10,12 +10,9 @@
 #include "game/common.h"
 #include "game/respawn.h"
 
-struct StatePacket;
 struct RaceCarRec;
 class IDriver;
 class CSubTaskMgr;
-struct PlayerLook;
-struct RaceStandings;
 
 class GameMode {
 public:
@@ -93,7 +90,9 @@ public:
     CSubTaskMgr* CreateSubTaskMgr(void);
 };
 
-extern "C" GameMode* GetGameMode(void);
-extern "C" CSubTaskMgr* CreateChallengeSubTaskMgr(void);
+extern "C" {
+GameMode* GetGameMode(void);
+CSubTaskMgr* CreateChallengeSubTaskMgr(void);
+}
 
 #endif

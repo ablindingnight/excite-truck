@@ -6,7 +6,6 @@
 #include "game/common.h"
 #include "game/mem.h"
 
-
 // A counted view over storage owned by someone else. The capacity never grows.
 template <class T>
 struct SimpleArray {

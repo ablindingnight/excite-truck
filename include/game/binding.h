@@ -18,29 +18,21 @@ struct Binding {
 };
 
 extern "C" {
-void GetBindingText(char* out, int len, Binding* binding);
-void BindInputByIndex(Binding* binding, int i);  // the i-th input the controls screen offers
-void BindInputToDevice(Binding* binding, const char* name);
+void InitializeJoyStatus(int reset);
 void SaveInputBinding(Binding* binding, const char* key, int section);
 void SaveBinding(Binding* binding, const char* key, int section);
-int ControlExists(const Binding* binding);
+void ResetInputBindState(void);
+int FindValidInputBinding(Binding* out);
+void BindInputKey(const char* key, const char* name, int section);
+void GetBindingText(char* out, int len, Binding* binding);
+void EnableKeyboardBindings(void);
+float GetJoystickAxisValue(const Binding* binding);
 int IsBindingPressed(const Binding* binding);
 int IsBindingJustPressed(Binding* binding);
 int IsDigitalBinding(Binding* binding);
-float GetJoystickAxisValue(const Binding* binding);
+int ControlExists(const Binding* binding);
+void BindInputByIndex(Binding* binding, int i);  // the i-th input the controls screen offers
+void BindInputToDevice(Binding* binding, const char* name);
 }
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-void InitializeJoyStatus(int reset);
-void BindInputKey(const char* key, const char* name, int section);
-void EnableKeyboardBindings(void);
-int FindValidInputBinding(Binding* out);
-void ResetInputBindState(void);
-#ifdef __cplusplus
-}
-#endif
 
 #endif

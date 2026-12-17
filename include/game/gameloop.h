@@ -4,17 +4,14 @@
 #include "game/amaster.h"
 #include "game/common.h"
 
-void SetRacingCamera(s32 cam, int player);
-
-class RaceSetup;
 class GameListener;
 
 void EnterVolumeDash(u8 replay);
+void RunRace(RaceSetup* setup, GameListener* listener);
+void RunSoloRace(RaceSetup* setup);
+void SetRacingCamera(s32 cam, int player);
 const char* GetGameModeName(void);
 void NextEditMode(void);
 void PrevEditMode(void);
-void RunRace(RaceSetup* setup, GameListener* listener);
-void RunSoloRace(RaceSetup* setup);
-
 
 #endif

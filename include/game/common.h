@@ -8,6 +8,11 @@
 #include "game/valvec3.h"
 
 class ModuleTag;
+
+extern "C" {
+extern f32 __float_epsilon[];
+}
+
 void RegisterModuleTag(ModuleTag* tag);
 
 class ModuleTag {
@@ -85,7 +90,5 @@ public:
     virtual ValueNode* GetChildAt(int index);                         // 0x60
     virtual u32 Checksum(void) { return 0; }                          // 0x64
 };
-
-extern "C" f32 __float_epsilon[];
 
 #endif

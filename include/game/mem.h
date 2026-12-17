@@ -4,36 +4,28 @@
 #include "game/common.h"
 #include "game/log.h"
 
-#ifdef __cplusplus
 extern "C" {
-#endif
-
-void MemFreeType1(void* p);
-void*MemAlloc(const char* name, u32 size);
+int InitializeMemorySystem(u32 unused);
+void ShutdownMemorySystems(void);
 void SetMemAlignment(s32 align);
 void UseMem2ForNextAlloc(void);
-void MemAllowWhenDisabled(void);
-void MemForbidWhenDisabled(void);
 s32 GetHeapUsedBytes(int arena);
+void*MemAlloc(const char* name, u32 size);
+void* MemAllocPhys(const char* name, u32 size);
+void MemFreeType1(void* p);
+void MemFreeType2(void* p);
+void MemForbidWhenDisabled(void);
+void MemAllowWhenDisabled(void);
 int IsMemAllowedWhenDisabled(void);
 void ShrinkStackBlock(void* p, u32 amount);
-
-int InitializeMemorySystem(u32 unused);
-void* MemAllocPhys(const char* name, u32 size);
-void MemFreeType2(void* p);
-void ShutdownMemorySystems(void);
-
-#ifdef __cplusplus
 }
-#endif
 
-#ifdef __cplusplus
-// Global allocation operators defined by mem.cpp; keep C++ linkage and size_t.
-void* operator new(size_t size, const char* name);
 void* operator new[](size_t size, const char* name);
-void* operator new(size_t size);
 void operator delete(void* p);
 void operator delete[](void* p);
+// Global allocation operators defined by mem.cpp; keep C++ linkage and size_t.
+void* operator new(size_t size, const char* name);
+void* operator new(size_t size);
 
 // Temporarily allow allocation and restore the previous permission on scope exit.
 struct HeapGuard {
@@ -191,8 +183,6 @@ struct SimpleHeap {
     HeapBlock* free;  // offset 0x8
     HeapBlock* used;  // offset 0xC
 };
-
-#endif
 
 static inline void CopyBytesForward(u8* dst, const u8* src, int n) {
     while (--n >= 0) {

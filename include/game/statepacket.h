@@ -66,8 +66,8 @@ struct StatePacket {
 
 extern "C" {
 void FillDamageInfo(StatePacket* race);
-void FillTrailerDamageEntries(StatePacket* damage_entries);
 PhysStats* GetPhysStats(void);
+void FillTrailerDamageEntries(StatePacket* damage_entries);
 }
 
 #endif

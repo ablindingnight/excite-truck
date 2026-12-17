@@ -8,7 +8,6 @@
 struct Packet;
 struct Blend;
 class DeityCar;
-struct BodyDesc;
 
 struct ZVec : ValVec3 {
     ZVec(void);
