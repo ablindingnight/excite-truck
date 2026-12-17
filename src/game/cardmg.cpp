@@ -391,13 +391,11 @@ void UpdateCarDamageModel(CarBody* car, CarDrawState* draw_state) {
     car->ListDamageParts(draw_state);
 }
 
-
-
 // Dents point i of the body by `push`: moves its spring goal (pushing out only along the point's outward
 // direction is cancelled), clamps it to the point's box, then passes the push on to linked points (not back to
 // `from`), up to three links deep.
 void DentBodyPoint(CarBody* car, int i, const ValVec3* push, int from, int depth) {
-    LayoutBone* pt = &car->layout->bones[i];
+    const LayoutBone* pt = &car->layout->bones[i];
     f32 k = 10.0f * ((0.305f / Lbf(10000.0f)) * pt->weakness);
     f32 mag = PSVECMag(push);
     ValVec3 d;
@@ -426,13 +424,13 @@ void DentBodyPoint(CarBody* car, int i, const ValVec3* push, int from, int depth
         at.y = pt->center.y + point_goal->y;
         at.z = pt->center.z + point_goal->z;
         for (int n = 0; n < car->layout->numLinks; n++) {
-            LayoutLink* link = car->layout->links + n;
+            const LayoutLink* link = &car->layout->links[n];
             other = link->i;
             if ((other == i && link->j != from) || (link->j == i && other != from)) {
                 if (other == i) {
                     other = link->j;
                 }
-                LayoutBone* other_point = &car->layout->bones[other];
+                const LayoutBone* other_point = &car->layout->bones[other];
                 ValVec3* other_goal = car->goal + other;
                 ValVec3 op;
                 f32 positionY = other_point->center.y + other_goal->y;
@@ -517,7 +515,6 @@ void CrashCar(CarBody* car) {
     car->spin_left_input_time = 0.0f;
 }
 
-
 // A breaking-glass event: where, how fast, which car.
 struct GlassMsg {
     RVec3 pos;  // offset 0x0
@@ -561,7 +558,7 @@ static inline void BreakAtBox(CarBody* car, DamagePart* part_desc) {
 }
 
 // Pushes one dent goal near c0 back along nd by up to `moved` (helper name unproven).
-static inline void PushGoal(CarBody* car, LayoutBone* point, ValVec3& nd, ValVec3& c0, f32 moved) {
+static inline void PushGoal(CarBody* car, const LayoutBone* point, ValVec3& nd, ValVec3& c0, f32 moved) {
     ValVec3 r;
     ValVec3 w;
     ValVec3* g = car->goal + point->id;
@@ -681,10 +678,10 @@ void ApplyCarImpactDamage(u8* p, const ValVec3* imp, const ValVec3* at, int flip
     }
     /* dead local kept like retail's stores; name/form unproven */
     RVec3 bp(0.0f, 0.0f, 0.0f);
-    LayoutBone* best = 0;
+    const LayoutBone* best = 0;
     f32 bestD = 100000.0f;
     for (int i = 1; i < car->nPoints; i++) {
-        LayoutBone* d = &car->layout->bones[i];
+        const LayoutBone* d = &car->layout->bones[i];
         if (!d->welded) {
             ValVec3 cand;
             AddScaledVec3(&cand, d->center, car->goal[i], 1.8f);
@@ -767,15 +764,15 @@ void ApplyCarImpactDamage(u8* p, const ValVec3* imp, const ValVec3* at, int flip
             int idx = point_helper->index;
             u32 bit = 1 << idx;
             u8 pt = *(u8*)(p + 0x1E2C + idx);
-            if (pt != 0xFF && !(((u32&)car->broken_parts) & bit)) {
+            if (pt != 0xFF && !(car->broken_parts & bit)) {
                 ValVec3* g = car->goal + pt;
                 if (PSVECDotProduct(g, g) > point_helper->radius * point_helper->radius) {
-                    ((u32&)car->broken_parts) |= bit;
+                    car->broken_parts |= bit;
                     if (point_helper->point > 0) {
                         car->damage_model_flags |= 1 << point_helper->point;
                     }
                     if (idx >= 2 && idx <= 7) {
-                        LayoutBone* q = &car->layout->bones[p[0x1E2C + idx]];
+                        const LayoutBone* q = &car->layout->bones[p[0x1E2C + idx]];
                         TransformPointByMtx(&msg.pos, q->center, &car->mtx);
                         car->VelAt(&msg.vel, &msg.pos);
                         msg.car = car->hint[0];
@@ -984,28 +981,17 @@ void DetachWheelFromCar(CarBody* car, int wheel_index) {
     w->flags |= 8;
 }
 
-// Live state of one damageable part (17 of them at car + 0x152C).
-struct PartState {
-    u32 attached;    // offset 0x0
-    s32 hp;          // offset 0x4
-    u8 pad8[0x70];   // offset 0x8
-    u8 valid;       // offset 0x78
-    u8 pad79[0x3];
-    s32 state;       // offset 0x7C
-};
-
-
 // Breaks off every part that is detached (or flagged to break) at its bone box centre.
 void BreakOffDetachedParts(CarBody* car) {
-    PartState* part_state = (PartState*)car->joints;
+    CbJoint* joint_state = car->joints;
     DamagePart* part_desc = gDamageParts;
     for (int i = 0; i < 17; i++) {
-        if ((part_state->attached && part_state->hp > 0 && part_state->state == kPartIntact) || part_state->state == kPartHanging) {
+        if ((joint_state->on && joint_state->point > 0 && joint_state->state == kPartIntact) || joint_state->state == kPartHanging) {
             BreakAtBox(car, part_desc);
-            part_state->state = kPartGone;
-            part_state->valid = 0;
+            joint_state->state = kPartGone;
+            joint_state->valid = 0;
         }
-        part_state++;
+        joint_state++;
         part_desc++;
     }
 }
