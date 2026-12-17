@@ -8,4 +8,17 @@
 extern "C++" int IsReplayScreenActive(void);
 #endif
 
+
+#ifdef __cplusplus
+void ReplayRun(void);
+#endif
+
+#ifdef __cplusplus
+int TakeReplayRequest(void);
+#endif
+
+#ifdef __cplusplus
+int TakeRestartRequest(void);
+#endif
+
 #endif

@@ -26,7 +26,6 @@ void FreeRacingLines(void);
 extern f32 gPhysicsTime;  // current race time
 
 
-extern "C" PathSet* GetRacingLines(void);
 
 // Squared length (name unproven): retail evaluates the squares inside an inline, which is what orders them
 // against the caller's other float work.

@@ -21,6 +21,7 @@
 #include "game/recordmgr.h"
 #include "game/tedash.h"
 #include "game/ovlayout.h"
+#include "game/replay.h"
 
 // Address-only name kept private until the function has a proven role.
 extern "C" void fn_802D08C4(int unk);
@@ -116,9 +117,6 @@ char IsVolumeDashOpen(void);  /* PORT: the definition's width (x86 leaves the up
 // overlay.cpp / escape.cpp / replay.cpp / raceload.cpp (C++ linkage; this part of the file sits in an extern "C" block)
 extern "C++" {
 void CheckRaceWeather(void);
-void ReplayRun(void);
-int TakeRestartRequest(void);
-int TakeReplayRequest(void);
 }
 
 void AiStubModeDraw(void);

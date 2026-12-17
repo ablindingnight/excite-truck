@@ -95,7 +95,6 @@ s64 __div2i(s64 a, s64 b);
 void ResetWorldMorphs(void);
 void InitializeCrashMode(void);
 void InitializePathManager(void);
-void InitReplayFlags(void);
 void InitPhobList(void);
 void InitializeCollisionSoundManager(void);
 void InitializeTireList(void);
@@ -133,7 +132,6 @@ void FreeDamageInfo(void);
 void FreeAlarmEvents(void);
 void UninstallCollisionSoundHandlers(void);
 void FreePhobList(void);
-void ClearReplayFlags(void);
 void SetGameSolGroup(void*);  // Group* (physcol.cpp)
 void ResetAllMorphGroups(void);
 void ClearAlarmEvents(void);
@@ -144,8 +142,6 @@ void fn_80265D60(void);
 void InitializeDamageSlots(void);
 void ResetRaceMusic(void);
 void fn_802E4C18(int a);
-void StartReplayPlayback(void);
-void EndReplayPlayback(void);
 void UpdateCameraTracking(void* car, int i);
 void* CopySizedBuffer(void* dst, const void* src);
 }

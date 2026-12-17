@@ -22,6 +22,7 @@
 #include "game/gamedb.h"
 #include "game/mathutil.h"
 #include "game/vecmul.h"
+#include "game/replay.h"
 
 // Compiled as C++ (2026-11-03): the unit owns a ModuleTag, registered by its static initializer (the 8-byte
 // function after the code, formerly the separate split unk_8020F3AC). Free exports retain C linkage; CarSound members use C++ linkage.
@@ -408,7 +409,7 @@ void CarSound::Update() {
 }
 
 
-extern "C++" int IsReplayScreenActive(void);  /* replay.cpp (C++ linkage) */
+  /* replay.cpp (C++ linkage) */
 extern void RouteSoundToPlayer(void *, void *, long);
 
 // Applies the current mode (0 while IsReplayScreenActive is set, otherwise 2) to the three optional parts.

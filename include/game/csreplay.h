@@ -16,4 +16,16 @@ int IsReplayRecording(void);
 
 extern "C" void SetReplayRecording(u8 on);
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void ClearReplayFlags(void);
+void EndReplayPlayback(void);
+void InitReplayFlags(void);
+void StartReplayPlayback(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif
