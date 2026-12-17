@@ -22,6 +22,7 @@
 #include "game/matrixutil.h"
 #include "game/mat3_inl.h"
 #include "game/common.h"
+#include "game/lerpmtx.h"
 #include "game/mixer.h"
 #include "game/ground.h"
 #include "game/cammgr.h"
@@ -514,18 +515,6 @@ int GetJumpCamBlend(int target, f32* out);
 void UpdateCameraMode(CamRec* c, u8* own, int idx);
 void UpdateChaseCameraShake(CamRec* c, int idx);
 
-// Blends two camera poses float by float, like the LerpMtx helpers other files have. Name unproven.
-static inline void LerpPose(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t) {
-    f32* d = (f32*)out;
-    const f32* x = (const f32*)a;
-    const f32* y = (const f32*)b;
-    for (int i = 0; i < 12; i++) {
-        *d++ = *x + t * (*y - *x);
-        x++;
-        y++;
-    }
-}
-
 /* Helper name unproven */
 static inline f32 CameraRumble(CamRec* c) {
     f32 rumble;
@@ -585,8 +574,9 @@ void UpdateCameraTracking(CamView* view, int idx) {
     Listener listener = {c->target, &c->pose, &c->vel};
     SetSoundListener(listener, idx);
     if (c->mode != 0x11) {
+        const f32 alpha = gPhysicsTickAlpha;
         ValMatrix blend;
-        LerpPose(&blend, &c->lastPose, &c->pose, gPhysicsTickAlpha);
+        LerpMtx(&blend, &c->lastPose, &c->pose, alpha);
         view->pose = blend;
     } else {
         view->pose = c->pose;
