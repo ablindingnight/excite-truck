@@ -2441,40 +2441,33 @@ extern "C" {
 
 }
 
-static inline void SatModel(const char* name, const char* tex) {
-    // PROVISIONAL actual material/copy workspace; original ownership unproven.
-    struct CopyWork { char* dst; const char* src; int left; };
-    struct MaterialWork { ModelInfo* model; int index; CopyWork copy; };
-    MaterialWork work;
-    Remap o;
-    work.index = 0;
-    work.model = LoadModelInfo(name);
-    memset(&o, work.index, sizeof(o));
-    work.copy.src = tex;
-    work.copy.left = 0x10;
-    work.copy.dst = o.to;
-    while ((*work.copy.dst++ = *work.copy.src++) != 0) {
-        if (--work.copy.left <= 0) {
-            work.copy.dst[-1] = 0;
-            break;
-        }
+static inline void RemapModelTexture(const char* model, int id, const char* tex) {
+    ModelInfo* info = LoadModelInfo(model);
+    Remap remap;
+    memset(&remap, 0, sizeof(remap));
+    SafeStrCopy(remap.to, tex, 16);
+    remap.inst = id;
+    for (int i = 0; i < info->nElems; i++) {
+        SafeStrCopy(remap.from, GetImageRefName(&info->elems[i]), 16);
+        AddModelRemaps(&remap, 1);
     }
-    o.inst = 1;
-    for (work.index = 0; work.index < work.model->nElems; work.index++) {
-        work.copy.src = GetImageRefName(&work.model->elems[work.index]);
-        work.copy.left = 0x10;
-        work.copy.dst = o.from;
-        while ((*work.copy.dst++ = *work.copy.src++) != 0) {
-            if (--work.copy.left <= 0) {
-                work.copy.dst[-1] = 0;
-                break;
-            }
-        }
-        AddModelRemaps(&o, 1);
-    }
-    ReleaseModelInfo(work.model);
+    ReleaseModelInfo(info);
 }
 
+static inline void LoadPickupModels(void) {
+    const char* bar = "morphbar.mod";
+    const char* ring = "morphring1.mod";
+    const char* qst = "morphqst.mod";
+    RemapModelTexture(bar, 1, "sat.tex");
+    RemapModelTexture(ring, 1, "sat.tex");
+    RemapModelTexture(qst, 1, "sat.tex");
+    gSpinTriggerModel = mrModelLoad(ring, 1, 0);
+    gMorphBarModel = mrModelLoad(bar, 0, 0);
+    gMorphQstModel = mrModelLoad(qst, 0, 0);
+    gPickupBubbleModel = mrModelLoad("morph_bubble.mod", 0, 0);
+    gPickupQuestionModel = mrModelLoad("morph_qmark.mod", 0, 0);
+    gPickupZDrawTexture = LoadTextureByName("zdraw.tex", 0);
+}
 
 inline Pickup::Pickup(ValueNode* node) {
     V2 c;
@@ -2502,22 +2495,7 @@ inline Pickup::Pickup(ValueNode* node) {
         switchTime = node->GetFloat("switch_time", 2.0f);
     }
     if (gPickupsAlive++ == 0) {
-        // PROVISIONAL real model-name declaration order; original order unproven.
-        const char* qst;
-        const char* ring;
-        const char* bar;
-        bar = "morphbar.mod";
-        ring = "morphring1.mod";
-        qst = "morphqst.mod";
-        SatModel(bar, "sat.tex");
-        SatModel(ring, "sat.tex");
-        SatModel(qst, "sat.tex");
-        gSpinTriggerModel = mrModelLoad(ring, 1, 0);
-        gMorphBarModel = mrModelLoad(bar, 0, 0);
-        gMorphQstModel = mrModelLoad(qst, 0, 0);
-        gPickupBubbleModel = mrModelLoad("morph_bubble.mod", 0, 0);
-        gPickupQuestionModel = mrModelLoad("morph_qmark.mod", 0, 0);
-        gPickupZDrawTexture = LoadTextureByName("zdraw.tex", 0);
+        LoadPickupModels();
     }
     c.x = 0.0f;
     c.y = 0.0f;
