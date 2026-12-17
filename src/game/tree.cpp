@@ -6,6 +6,7 @@
 // out between 0.525 and 0.625) and the shadow pass, plus the preload job. Names are guesses apart from
 // the strings.
 // Talks to: treehit, gndtex, faninfo, surftype, mrender, texture, res.
+#include <stddef.h>
 #include "game/xlobj.h"
 #include "game/terrpick.h"
 #include "game/ground.h"
@@ -769,7 +770,7 @@ void SetFanCellTreeFade(FanCell* fan_cell, s16 lod, f32 blend) {
 }
 
 void SetTreeShadowOn(ValMatrix* m, u8 on) {
-    TreeRec* tr = (TreeRec*)((u8*)m - 0xC);
+    TreeRec* tr = (TreeRec*)((u8*)m - offsetof(TreeRec, mtx));
     if (tr->hit) {
         SetXLItemOn(tr->hit, on);
     }
