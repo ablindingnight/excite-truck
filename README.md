@@ -64,6 +64,8 @@ files.decomp.dev), sjiswrap and objdiff-cli, and on x86 Linux wibo. Success ends
 
     build/REXE01/main.dol: OK
 
+To build the game with your own changes, see "Building with changes" in [docs/porting.md](docs/porting.md).
+
 Some data tables (and the MP3 decoder's tables) are not in the repository: the build generates them from your
 `main.dol` (`tools/datagen.py`, `tools/mp3/gentables.py`), which keeps game data out of the source. A few compiler
 `# Warning:` lines and six linker warnings about `FORCEACTIVE` symbols are expected.

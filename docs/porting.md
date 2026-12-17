@@ -12,13 +12,29 @@ Many units once used raw-offset helpers such as `F32(p, 0x1C)` and `PTR(p, 0x24)
 - Give recovered types and fields descriptive names. Keep an `// offset 0xNN` comment on each field.
 - When a raw-offset form is still needed for a match, note the intended type nearby.
 
-## 2. A shiftable build
+## 2. Building with changes
 
-When this plan was written, unfinished units linked the original assembly at fixed addresses. Today every unit is built from source. The goal is a build where functions and data can change size and everything still links, because every reference is a symbol.
+Every unit is built from source, so functions and data can change size. To build a changed game:
 
-- Split and name data sections (`.data`, `.rodata`, `.sdata`, `.sdata2`, `.bss`) for each unit, not just `.text`. Today several units are text-only splits.
-- Settle data ownership for the open tails (controls 72 bytes, credits and profile 96 bytes each).
-- Avoid hard-coded addresses in source; reference symbols.
+    python configure.py --non-matching
+    ninja
+
+The result is `build/REXE01/main.dol`. The plain `python configure.py` build checks the DOL against the retail SHA-1,
+so with changed code it stops at that check; run it again to go back to a matching build. To try your DOL, put it in
+place of `sys/main.dol` in your own copy of the extracted disc and boot that in Dolphin. `DebugPrint` is compiled out
+in this build; `OSReport` output shows in Dolphin's log.
+
+What was tested, all in Dolphin:
+
+- Relinking with 0x100 bytes of dummy code in front of the game's code, and 0x40 bytes of dummy data at the start of
+  each data section: the game booted to the menu and drove a tutorial lesson. No hard-coded address into the program
+  was found in the linked objects.
+- Growing a function that runs every frame, adding a global, a string and a function, and forcing the unlock-all
+  flag: an Excite Race ran from the start to its time limit.
+
+Not tested: real hardware, growth by many MB (some SDK code uses fixed addresses above the program, such as
+0x81000000 and 0x81400000), adding a new source file, and changing the size of a struct. Small data has about 34 KB
+left (`.sdata` and `.sbss`, addressed from r13) and 44 KB (`.sdata2` and `.sbss2`, from r2).
 
 ## 3. A clean platform boundary
 
