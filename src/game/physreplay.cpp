@@ -14,22 +14,12 @@
 #include "game/mathutil.h"
 #include "game/deity.h"
 #include "game/collvol.h"
+#include "game/vmem.h"
 
 extern "C" {
                    // racer count
 }
 
-
-class PacketHeap {
-public:
-    virtual ~PacketHeap(void);
-    virtual u8* Lock(s32 handle, int flags);
-    virtual void vf10(void);
-    virtual void Unlock(s32 handle);
-    virtual void Reset(void);
-};
-
-extern "C" PacketHeap* VirtualMemoryCreate(s32 size);
 
 // One recorded frame (0xC), an element of FramePool::mFrames (its allocation tag). Was "Frame", a name other units use for
 // 0x30 poses (port ODR). /* Helper name unproven */
@@ -43,7 +33,7 @@ struct FramePool {
     FramePool(void);
     ~FramePool(void);
 
-    PacketHeap* heap;  // offset 0x0
+    VirtualMemory* heap;  // offset 0x0
     s32 size;          // offset 0x4
     s32 unk8;          // offset 0x8
     s32 unkC;          // offset 0xC

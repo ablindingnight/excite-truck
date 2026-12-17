@@ -1,0 +1,25 @@
+#ifndef GAME_VMEM_H
+#define GAME_VMEM_H
+// A heap block handed out by offset (vmem.cpp); the replay keeps its packets in one (physreplay.cpp). The class name is
+// in the game's strings, the method names are guesses.
+#include "game/common.h"
+
+class VirtualMemory {
+public:
+    VirtualMemory(int n);
+    virtual ~VirtualMemory(void);
+    virtual u8* Lock(int offset, int flags);  // the flags are not used here
+    virtual u8* Addr(int offset);
+    virtual void Unlock(int offset);
+    virtual void Reset(void);
+    virtual int vf1C(void);
+    u8* buf;   // offset 0x4
+    s32 size;  // offset 0x8
+};
+
+extern "C" {
+VirtualMemory* AllocateVirtualMemory(int n);
+VirtualMemory* VirtualMemoryCreate(int n);
+}
+
+#endif

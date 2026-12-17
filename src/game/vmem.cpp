@@ -5,26 +5,13 @@
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/strcopy.h"
+#include "game/vmem.h"
 
-
-
-class VirtualMemory {
-public:
-    VirtualMemory(int n) {
-        size = n;
-        buf = new ("vmem_buf") u8[n];
-        DebugPrint("VirtualMemory: %d K", n / 1024);
-    }
-    virtual ~VirtualMemory(void);
-    virtual void* Get(int off);
-    virtual void* Addr(int off);
-    virtual void vf14(void);
-    virtual void vf18(void);
-    virtual int vf1C(void);
-    u8* buf;   // offset 0x4
-    s32 size;  // offset 0x8
-};
-
+inline VirtualMemory::VirtualMemory(int n) {
+    size = n;
+    buf = new ("vmem_buf") u8[n];
+    DebugPrint("VirtualMemory: %d K", n / 1024);
+}
 
 extern "C" {
 
@@ -50,12 +37,12 @@ VirtualMemory::~VirtualMemory(void) {
     size = 0;
 }
 
-void* VirtualMemory::Get(int off) { return Addr(off); }
+u8* VirtualMemory::Lock(int offset, int flags) { return Addr(offset); }
 
-void* VirtualMemory::Addr(int off) { return buf + off; }
+u8* VirtualMemory::Addr(int offset) { return buf + offset; }
 
-void VirtualMemory::vf14(void) {}
+void VirtualMemory::Unlock(int offset) {}
 
-void VirtualMemory::vf18(void) {}
+void VirtualMemory::Reset(void) {}
 
 int VirtualMemory::vf1C(void) { return 1; }
