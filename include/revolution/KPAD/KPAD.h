@@ -59,11 +59,10 @@ typedef struct KPADStatus {
     f32 dist_vec;           // at 0x4C
     f32 dist_speed;         // at 0x50
     Vec2 acc_vertical;      // at 0x54
-    u8 dev_type;            // at 0x5C
-    s8 wpad_err;            // at 0x5D
-    s8 dpd_valid_fg;        // at 0x5E
-    u8 data_format;         // at 0x5F
+    u32 dev_type;           // at 0x5C
     KPADEXStatus ex_status; // at 0x60
+    s8 dpd_valid_fg;        // at 0x84
+    s8 wpad_err;            // at 0x85
 } KPADStatus;
 
 void KPADSetBtnRepeat(s32 chan, f32 delay_sec, f32 pulse_sec);

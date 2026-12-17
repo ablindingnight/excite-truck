@@ -6,7 +6,7 @@
 #include "game/spu.h"
 #include "game/rjoy.h"
 
-struct KStatus;
+struct KPADStatus;
 #include "game/loading.h"
 #include <string.h>
 #include "game/common.h"
@@ -72,7 +72,7 @@ struct HBMDataInfo {
 };
 
 struct HBMController {
-    void* kpad;      // offset 0x0
+    KPADStatus* kpad;    // offset 0x0
     f32 x;           // offset 0x4
     f32 y;           // offset 0x8
     u32 devType;     // offset 0xC

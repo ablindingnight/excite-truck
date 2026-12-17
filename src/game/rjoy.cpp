@@ -33,21 +33,6 @@ void __WPADReconnect(void);
 u8 WPADGetRadioSensitivity(s32 chan);
 }
 
-// One KPAD status record (only the fields this unit reads).
-struct KStatus {
-    u32 hold;     // offset 0x0
-    u32 trig;     // offset 0x4
-    u32 release;  // offset 0x8
-    f32 accX;     // offset 0xC
-    f32 accY;     // offset 0x10
-    f32 accZ;     // offset 0x14
-    u8 pad18[0x5C - 0x18];
-    s32 devType;  // offset 0x5C
-    u8 pad60[0x85 - 0x60];
-    s8 err;       // offset 0x85
-    u8 pad86[0x88 - 0x86];
-};
-
 // One remote socket: 0x638 bytes.
 struct Remote {
     u8 connected;   // offset 0x0
@@ -65,7 +50,7 @@ struct Remote {
     u8 present;     // offset 0xC4
     u8 home;        // offset 0xC5
     u8 padC6[2];
-    KStatus kpad[10];  // offset 0xC8
+    KPADStatus kpad[10];  // offset 0xC8
     WPADInfo info;  // offset 0x618
     u8 sens;        // offset 0x630
     u8 infoBusy;    // offset 0x631
@@ -256,7 +241,7 @@ static inline f32 Clamp1(f32 x) {
     return Clamp(x, kMinAxis, 1.0f);
 }
 
-void UpdateJoystickInput(Remote* remote, const KStatus* status) {
+void UpdateJoystickInput(Remote* remote, const KPADStatus* status) {
     u32 hold = status->hold;
     remote->status.lowBattery = remote->info.lowBat != 0;
     remote->status.info.hold = 0x800F;
@@ -276,8 +261,8 @@ void UpdateJoystickInput(Remote* remote, const KStatus* status) {
     if (hold & WPAD_BUTTON_DOWN) {
         d |= kJoyRight;
     }
-    f32 x = status->accX;
-    f32 y = -status->accY;
+    f32 x = status->acc.x;
+    f32 y = -status->acc.y;
     remote->status.dir = d;
     remote->angle = -(f32)atan2(x, y);
     f32 ang = remote->angle;
@@ -286,7 +271,7 @@ void UpdateJoystickInput(Remote* remote, const KStatus* status) {
     } else if (ang < -3.1415927f) {
         ang += 6.2831855f;
     }
-    remote->status.x = CalculateSteerResponse(Clamp1(-2.0f * status->accZ));
+    remote->status.x = CalculateSteerResponse(Clamp1(-2.0f * status->acc.z));
     remote->status.y = Clamp1((1.0f / 6.0f) * (-8.0f * ang / 3.1415927f));
     remote->status.buttons[1] = (hold >> 9) & 1;
     remote->status.buttons[0] = (hold >> 8) & 1;
@@ -296,9 +281,9 @@ void UpdateJoystickInput(Remote* remote, const KStatus* status) {
     remote->status.buttons[3] = (hold >> 12) & 1;
     remote->status.buttons[5] = (hold >> 15) & 1;
     remote->status.info.b |= 0x20;
-    remote->status.acc.x = 0.01f * -status->accZ;
-    remote->status.acc.y = 0.01f * status->accY;
-    remote->status.acc.z = 0.01f * -status->accX;
+    remote->status.acc.x = 0.01f * -status->acc.z;
+    remote->status.acc.y = 0.01f * status->acc.y;
+    remote->status.acc.z = 0.01f * -status->acc.x;
 }
 
 s8 gLastRemoteErrors[8] = {6, 6, 6, 6};
@@ -349,8 +334,8 @@ void UpdateRemoteControllerStatus(void) {
             }
         }
         s32 probe = WPADProbe(chan, type);
-        if (KPADRead(chan, (KPADStatus*)r->kpad, 1) >= 1 && probe == 0 && r->present) {
-            int err = r->kpad[0].err;
+        if (KPADRead(chan, r->kpad, 1) >= 1 && probe == 0 && r->present) {
+            int err = r->kpad[0].wpad_err;
             if (err != *last) {
                 DebugPrint("rjoy: #%d: %s -> %s", chan, GetControllerErrorString(*last), GetControllerErrorString(err));
                 *last = err;
@@ -448,7 +433,7 @@ void PushRemoteTiltHistory(s32 chan) {
 
 void SetRemoteHorizontalGrip(int) {}
 
-KStatus* GetRemoteKpadStatus(s32 chan) {
+KPADStatus* GetRemoteKpadStatus(s32 chan) {
     Remote* r = &gRemoteControllers[chan];
     if (r->connected) {
         return r->kpad;
@@ -456,7 +441,7 @@ KStatus* GetRemoteKpadStatus(s32 chan) {
     return 0;
 }
 
-int HasNunchuk(s32 chan) { return gRemoteControllers[chan].kpad[0].devType == 1; }
+int HasNunchuk(s32 chan) { return gRemoteControllers[chan].kpad[0].dev_type == 1; }
 
 u8 GetRemoteSensitivity(s32 chan) { return gRemoteControllers[chan].sens; }
 

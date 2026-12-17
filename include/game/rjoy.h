@@ -3,7 +3,7 @@
 
 struct JoyStatus;
 
-struct KStatus;
+struct KPADStatus;
 // rjoy.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
@@ -24,7 +24,7 @@ int GetControllerInputKind(s32 );
 const char* GetControllerSocketName(s32 chan);
 void PushRemoteTiltHistory(s32 chan);
 void SetRemoteHorizontalGrip(int);
-KStatus* GetRemoteKpadStatus(s32 chan);
+KPADStatus* GetRemoteKpadStatus(s32 chan);
 int HasNunchuk(s32 chan);
 u8 GetRemoteSensitivity(s32 chan);
 }
