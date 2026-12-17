@@ -2067,12 +2067,6 @@ void ConsiderFollowTarget(AIDriver* driver, s32 id, f32 prediction_time, f32 pre
 
 static inline int SignDiffers(f32 a, f32 b) { return SignBit(a) != SignBit(b); }
 
-static inline void FollowingLineValue(AIDriver* driver, f32 gap, f32 dir, f32 cur, f32& result) {
-    f32 to = driver->tail.side - gap * dir;
-    f32 from = driver->now.lateral;
-    f32 t = Clamp(InvLerp(0.0f, driver->tail.time, cur), 0.0f, 1.0f);
-    result = from + t * (to - from);
-}
 
 // Following: while the driver tails another car (0xFC), pick the side to pass on, ease the lateral line toward a
 // point beside it and match its speed; then pull the target point toward the follow line by the follow weight,
@@ -2112,11 +2106,9 @@ void SteerAroundFollowedCar(AIDriver* driver, AITarget* target) {
                 }
                 f32 currentOffset = driver->drive.follow_lookahead_time;
                 f32 dir = driver->tail.pass_side_offset > 0.0f ? 1.0f : -1.0f;
-                f32 followingLine;
-                FollowingLineValue(driver, gap, dir, currentOffset, followingLine);
-                driver->tail.line = followingLine;
-                f32 u = Clamp(InvLerp(4.0f, 0.7f, driver->tail.time), 0.0f, 1.0f);
-                driver->tail.weight = Lerp(driver->tail.weight, Lerp(0.0f, 1.0f, u), 0.5f);
+                f32 passLine = driver->tail.side - gap * dir;
+                driver->tail.line = LerpRange(0.0f, driver->tail.time, driver->now.lateral, passLine, currentOffset);
+                driver->tail.weight = Lerp(driver->tail.weight, LerpRange(4.0f, 0.7f, 0.0f, 1.0f, driver->tail.time), 0.5f);
                 if (!fn_80193184(driver, driver->tail.car)) {
                     f32 base = driver->now.speed + driver->tail.relSpeed;
                     target->speed = Lerp(target->speed, Lerp(base, target->speed, 0.9f / (f32)driver->tail.count),
