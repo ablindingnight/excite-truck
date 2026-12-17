@@ -64,23 +64,6 @@ static __inline void CamMove(ValMatrix* f, const ValVec3* local) {
 
 // The free (debug) camera: stick yaw/pitch and movement, trigger boost, keys up/down, the pointer at a screen
 // edge pans (faster the higher the camera is), and the camera keeps its height above the ground.
-/* Helper name unproven: stick look and move of the free camera; the boundary is needed (in place -1.58) */
-static inline void ReadFlyPad(JoyStatus& pad, f32 dt, f32 turn, f32 speed, ValVec3& local_move) {
-    f32 x;
-    f32 z;
-    gFreeCamYaw += turn * (dt * ApplyFlyPadDeadzone(pad.x));
-    if (gFreeCamYaw > 6.2831855f) {
-        gFreeCamYaw -= 6.2831855f;
-    } else if (gFreeCamYaw < -6.2831855f) {
-        gFreeCamYaw += 6.2831855f;
-    }
-    gFreeCamPitch = Clamp(gFreeCamPitch + turn * (dt * ApplyFlyPadDeadzone(pad.y)), -DegToRad(60.0f), DegToRad(60.0f));
-    z = speed * (dt * -ApplyFlyPadDeadzone(pad.ax2));
-    x = speed * (dt * ApplyFlyPadDeadzone(pad.ax3));
-    local_move.x = x;
-    local_move.y = 0.0f;
-    local_move.z = z;
-}
 
 // The constants this unit reads are its own literals (its .sdata2 is created in retail order by the forms below).
 // Helpers: the shared Lerp / InvLerp (mathutil.h) give retail's constant creation order where a plain literal does not.
@@ -115,8 +98,14 @@ void UpdateFlyCam(void) {
         t = Lerp(1.0f, 6.0f, t);
         f32 boost = 1.0f;
         speed = boost * (100.0f * t);
-        ValVec3 local_move;
-        ReadFlyPad(pad, dt, turn, speed, local_move);
+        gFreeCamYaw += turn * (dt * ApplyFlyPadDeadzone(pad.x));
+        if (gFreeCamYaw > 6.2831855f) {
+            gFreeCamYaw -= 6.2831855f;
+        } else if (gFreeCamYaw < -6.2831855f) {
+            gFreeCamYaw += 6.2831855f;
+        }
+        gFreeCamPitch = Clamp(gFreeCamPitch + turn * (dt * ApplyFlyPadDeadzone(pad.y)), -DegToRad(60.0f), DegToRad(60.0f));
+        RVec3 local_move(speed * (dt * ApplyFlyPadDeadzone(pad.ax3)), 0.0f, speed * (dt * -ApplyFlyPadDeadzone(pad.ax2)));
         CamMove(&gFreeCamPose, &local_move);
     }
     {
@@ -128,10 +117,7 @@ void UpdateFlyCam(void) {
         } else if (IsKeyDown(0x2C)) {
             vert = -1.0f;
         }
-        ValVec3 in2;
-        in2.x = dt * (side * rate);
-        in2.y = 0.0f;
-        in2.z = dt * (vert * rate);
+        RVec3 in2(dt * (side * rate), 0.0f, dt * (vert * rate));
         CamMove(&gFreeCamPose, &in2);
     }
     h = gFreeCamPose.pos.y - GetGroundHeightNoHint(gFreeCamPose.pos.x, gFreeCamPose.pos.z);
