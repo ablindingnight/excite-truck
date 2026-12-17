@@ -65,18 +65,18 @@ struct CamRec {
     s32 w1C;            // offset 0x1C
     s32 target;         // offset 0x20
     s32 nextTarget;     // offset 0x24
-    CamVec3 smoothed_up;        // offset 0x28
-    CamVec3 smoothed_bounce;        // offset 0x34
-    CamVec3 eye;        // offset 0x40
-    CamVec3 look_at;        // offset 0x4C
+    ValVec3 smoothed_up;        // offset 0x28
+    ValVec3 smoothed_bounce;        // offset 0x34
+    ValVec3 eye;        // offset 0x40
+    ValVec3 look_at;        // offset 0x4C
     ValMatrix pose;       // offset 0x58
     ValMatrix lastPose;   // offset 0x88
     s32 lastFrame;      // offset 0xB8
     f32 fov;            // offset 0xBC
     ValMatrix carFrame;   // offset 0xC0
     ValMatrix trailPose;  // offset 0xF0, trails the car (chase cameras)
-    CamVec3 vel;        // offset 0x120
-    CamVec3 carVel;     // offset 0x12C
+    ValVec3 vel;        // offset 0x120
+    ValVec3 carVel;     // offset 0x12C
     u8 reset;           // offset 0x138, the camera jumps this frame: no easing
     u8 carReset;        // offset 0x139, reset because the car is new or restarting
     f32 speedFrac;      // offset 0x13C, eased speed, 0 to 1

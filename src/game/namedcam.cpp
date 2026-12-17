@@ -58,8 +58,8 @@ struct CamShot {
     u8 pad1[3];
     Quat q0;       // offset 0x4
     Quat q1;       // offset 0x14
-    CamVec3 p0;      // offset 0x24
-    CamVec3 p1;      // offset 0x30
+    ValVec3 p0;      // offset 0x24
+    ValVec3 p1;      // offset 0x30
     f32 fov0;        // offset 0x3C
     f32 fov1;        // offset 0x40
     f32 dur;         // offset 0x44
@@ -379,8 +379,8 @@ int GetNamedCameraPose(const char* name, ValMatrix* out, f32* fov) {
 }
 
 // Moves a camera by a step along its own axes. Helper name unproven.
-static inline void MoveCamLocal(ValMatrix* cam, const CamVec3* step) {
-    CamVec3 offset;
+static inline void MoveCamLocal(ValMatrix* cam, const ValVec3* step) {
+    ValVec3 offset;
     MulVecM(&offset, step, &cam->rot);
     cam->pos.x += offset.x;
     cam->pos.y += offset.y;
@@ -388,18 +388,18 @@ static inline void MoveCamLocal(ValMatrix* cam, const CamVec3* step) {
 }
 
 // Points a camera at a target, level with the ground. Helper name unproven.
-static inline void AimCam(ValMatrix* cam, const CamVec3& eye, const CamVec3& target) {
+static inline void AimCam(ValMatrix* cam, const ValVec3& eye, const ValVec3& target) {
     CalculateCameraMatrix(cam, eye, target, RVec3(0.0f, 1.0f, 0.0f));
 }
 
 // Moves the camera back along its own axis and lowers it for a falling car. Name unproven.
 static inline void DropBehind(CamRec* camera, int slot, ValMatrix* frame) {
-    CamVec3 back;
+    ValVec3 back;
     back.x = 0.0f;
     back.y = 0.0f;
     back.z = -8.0f;
     MoveCamLocal(frame, &back);
-    CamVec3* vel = &camera->car->vel;
+    ValVec3* vel = &camera->car->vel;
     f32 pitch = vel->y / MaxF(1.0f, PSVECMag(vel));
     if (camera->car->airborne == 0 && vel->y < 0.0f) {
         pitch = LerpRange(
