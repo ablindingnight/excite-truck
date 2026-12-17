@@ -4,6 +4,7 @@
 // Talks to: window, uiapi, uistyle, gtext, gart, image, gxcanvas, swfanim, movieinfo.
 #include "game/movieinfo.h"
 #include "game/res.h"
+#include "game/joy.h"
 
 struct gArtSet;
 #include "game/mem.h"
@@ -168,7 +169,6 @@ void UpdateNumericDisplay(IntNumeric* self);
 
 extern "C" {
 
-int JoyUsesMenuFocus(void);
 }
 
 
@@ -372,7 +372,7 @@ struct KeyDetect {char label[24];Binding* binding;};
 typedef char KeyDetectSize28[sizeof(KeyDetect)==28?1:-1];
 extern "C" {
 extern KeyDetect gKeyDetect;
-void InitializeJoyStatus(int);int FindValidInputBinding(Binding*);void ClearKeyQueue();void DebugPrint(const char*,...);
+void InitializeJoyStatus(int);int FindValidInputBinding(Binding*);void DebugPrint(const char*,...);
 int UpdateKeyDetect(int* result);
 void DrawTabBox(gArtSet* self,float x,float y,float width,float height);
 }

@@ -30,4 +30,14 @@ int ScanCodeToKey(int);
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void KeyboardInit(void);
+void ResetKeyboardChannel(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

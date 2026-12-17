@@ -5,6 +5,7 @@
 // Talks to: eventpath, unlocks, recscreen, uiobjs, locale, difficulty.
 #include "game/credits.h"
 #include "game/uiapi.h"
+#include "game/keybd.h"
 
 class Window;
 #include "game/difficulty.h"
@@ -438,7 +439,6 @@ void ShowCareerDifficultyUnlockMessage(int difficulty) {
 
 s32 gEvPathTrackMapEvent = -1;  // the browsed event's id (trackmap), -1 for none
 
-extern "C" int MatchKeySequence(const u16* seq);
 
 // Key sequences on the path screens (left/right twice; left, left, right, right). Unused.
 static inline int TapLeftRight(void) {

@@ -7,6 +7,7 @@
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
 #include "game/arenabnd.h"
+#include "game/stub16.h"
 
 struct RaceOpts;
 
@@ -151,7 +152,6 @@ void DriverModelBegin(void);
 void WaitForTrackResources(void);
 extern "C" {
 void BeginRacingLines(void);
-extern "C" void OnWorldBegin(RaceSetup*);
 void HeightfieldBegin(int a);
 int LoadTrackGrafForRace(RaceSetup* s);
 void LoadTrackTrees(void);
@@ -162,7 +162,6 @@ void fn_8000D878(void);
 void fn_802C8218(int on);
 void FreeTerChunks(void);
 void ReleaseTrackGrafLists(void);
-void OnWorldEnd(void);
 void FreeFabricManagers(void);
 void HeightfieldEnd(void);
 void EndRaceResults(void);

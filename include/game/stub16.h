@@ -24,4 +24,18 @@ void OnWorldBegin(RaceSetup*);
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+int IsNetworkHost(void);
+int IsRemoteCarConnected(int);
+void NetworkRequestRaceExit(void);
+void NetworkRequestRaceRestart(int);
+void OnWorldEnd(void);
+void Stub16ModeDraw(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

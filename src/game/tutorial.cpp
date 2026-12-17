@@ -4,6 +4,7 @@
 // apart from the strings.
 // Talks to: amaster (race rules), stunts, physics, ovlayout, dashhelper, eve, ident.
 #include "game/arenabnd.h"
+#include "game/keybd.h"
 
 struct EventInfo;
 
@@ -72,7 +73,6 @@ void AddStuntWatcher(class StuntWatcher* w);          // add stunt watcher
 extern "C" void SyncOptionInt(int section, const char* name, s32* setting);
 extern "C" void SetOptionInt(int section, const char* name, s32 setting);
 void LeagueSetPlayerCount(int a);
-extern "C" int GetLastKeyChannel(void);
 extern "C" void SetPlayerController(int player, int driver);
 void LeagueClearPlayer(int a);
 void RunEventByIndex(int event, void* out);

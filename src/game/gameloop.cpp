@@ -102,10 +102,6 @@ int fn_80231504(int unk);
 void DrawWhiteout(void);
 
 void SetVolumeDashCallbacks(int (*fn)(int, int), void (*draw)(void));
-int IsNetworkHost(void);
-void NetworkRequestRaceRestart(int unk);
-void NetworkRequestRaceExit(void);
-void ProcessPlayerInput(void);
 #ifdef __MWERKS__
 int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend r3, retail callers read it whole
 #else
@@ -139,7 +135,6 @@ void fn_80296070(void);
 int fn_80296068(int key);
 void DrawArtAnimViewer(void);
 int HandleArtTimingKey(int key);
-void Stub16ModeDraw(void);
 void DrawVolumeDash(void);
 int HandleVolumeDashKey(int key);
 void UpdateVolumeDash(void);

@@ -20,6 +20,7 @@
 #include "game/halfblack.h"
 #include "game/menustate.h"
 #include "game/keycode.h"
+#include "game/joy.h"
 
 
 static inline void DrawText(const MenuState& menu, int style, int dx, int dy, const char* key, int color) {
@@ -34,7 +35,6 @@ static inline void DrawText(const MenuState& menu, int style, int dx, int dy, co
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.
 extern "C" {
-int CountActiveControllers(void);
 }
 
 int gControllerRow;      // the selected row

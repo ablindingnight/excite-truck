@@ -30,12 +30,12 @@
 #include "game/menustate.h"
 #include <math.h>
 #include "game/keycode.h"
+#include "game/keybd.h"
 
 extern "C" {
 void gTextDraw(const char* text, GTextFont* font, f32 x, f32 y);
 
-int ReadKey(void);  // key
-int IsKeyWaiting(void);
+  // key
 }
 
 namespace {

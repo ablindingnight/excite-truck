@@ -32,6 +32,8 @@
 #include <revolution/VI/vi.h>
 #include "game/spu.h"
 #include "game/gx.h"
+#include "game/keybd.h"
+#include "game/joy.h"
 #include "game/file.h"
 
 extern "C" {
@@ -475,17 +477,13 @@ void CallHooksBegin(void);
 void InitScratchBuffer(void);
 void InitializeSystemConfig(void);
 void InitStreamFile(void);
-void KeyboardInit(void);
 void InitializeMemoryCard(void);
 int InitializeProfileData(void);
-void JoyInit(void);
 void InitStreamBanks(void);
 void FreeStreamBankManager(void);
 void SpuShutdown(void);
-void JoyShutdown(void);
 void PrintProfileTraceList(void);
 void EndMemoryCardOperation(void);
-void ResetKeyboardChannel(void);
 void StrmEnd(void);
 void SystemConfigEnd(void);
 void ScratchEnd(void);

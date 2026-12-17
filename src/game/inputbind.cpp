@@ -43,7 +43,6 @@ struct NamePair {
 };
 
 extern "C" {
-int ReadBindingJoyStatus(JoyStatus* out, int chan);
 }
 
 // This unit's data, in the target's order (names from the symbol map).

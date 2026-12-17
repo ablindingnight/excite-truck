@@ -75,7 +75,7 @@ class GameSound;
 
 // JoyStatus: game/joy.h.
 extern "C" {
-s32* GetJoyButtonMap(void);  // button mapping
+  // button mapping
 }
 
 struct BoundSet;

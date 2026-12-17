@@ -6,6 +6,8 @@
 // CLEANUP: raw offsets and placeholder classes from an automated decompiler; replace with real types
 // (Window, Widget, MenuState) before the PC port. Tricks are tagged MATCHING-AID.
 #include "game/bink.h"
+#include "game/keybd.h"
+#include "game/joy.h"
 
 class UIWidget;
 #include "game/gx.h"
@@ -482,7 +484,6 @@ extern "C" const char* gUIDefaultChoices;
 const char* gUIDefaultChoices = "MIN\0LOW\0MEDIUM\0HIGH\0MAX\0";
 
 extern "C" gArtSet* GetUIArrowImage(int dir, int set);
-extern "C" int JoyUsesMenuFocus(void);
 extern "C" unsigned int CountNullTerminatedStrings(const char*);
 extern "C" void GetSpinCtlLayout(s32 * arg0, s32 * arg1, s32 * arg2, s32 * arg3, s32 arg4, s32 arg5, s32 arg6);
 // Float parameter positions follow the call site's evaluation order (scale is read after the value pointer).
@@ -1209,7 +1210,6 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
 }
 
 
-extern "C" void ClearKeyQueue(void);
 extern "C" void fn_80236950(void);
 
 // UIDoMappedDialog: builds the mapped window, runs it until it returns a result, then tears it down.

@@ -8,9 +8,9 @@
 #include "game/moduletag.h"
 #include "game/carinfo.h"
 #include "game/cartypes.h"
+#include "game/stub16.h"
 
 extern "C" {
-int IsRemoteCarConnected(int car);
 }
 
 

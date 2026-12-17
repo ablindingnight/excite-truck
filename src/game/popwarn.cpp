@@ -44,6 +44,7 @@
 #include "game/rjoy.h"
 #include "game/uiapi.h"
 #include "game/tutorial.h"
+#include "game/keybd.h"
 
 struct gArtSet;
 
@@ -70,7 +71,6 @@ int IsChallengePathDone(int i);
 int IsCareerPathFullyUnlocked(int a);
 int IsCareerPathDone(int i);
 int AreFirstTwoControllersConnected(void);
-extern "C" int MatchKeySequence(const u16* seq);
 void fn_8020C918(int a);
 s32 GetControlGroup(u8* p);
 void DisplayThankYouScreen(void);
@@ -121,7 +121,6 @@ public:
 };
 
 extern "C" {
-extern "C" int GetLastKeyChannel(void);
 
 // "Wrong controller type" warning, repeated while the bad controller stays connected.
 int DisplayControllerTypeWarning(int) {
@@ -381,7 +380,6 @@ void FadeOutMenuMusic(void) {
 
 
 extern "C" {
-void ClearKeyQueue(void);
 int ShowKioskMenuScreen(void);
 int PlayMovieFile(const char* movie);
 void PlayMenuSong(int song);

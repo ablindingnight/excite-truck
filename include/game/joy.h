@@ -38,4 +38,20 @@ int GetButtonState(int chan, int button);
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+s32* GetJoyButtonMap(void);
+int JoyUsesMenuFocus(void);
+int CountActiveControllers(void);
+s32 GetInputChannel(void);
+void JoyInit(void);
+void JoyShutdown(void);
+void ProcessPlayerInput(void);
+int ReadBindingJoyStatus(JoyStatus* out, int chan);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

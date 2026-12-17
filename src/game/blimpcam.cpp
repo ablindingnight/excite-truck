@@ -192,7 +192,6 @@ extern u32 gOrbitCamLastTime;        // the orbit camera's last update time (ms)
 extern f32 gOrbitCamYaw;        // its yaw
 extern f32 gOrbitCamPitch;        // its pitch
 extern u32 gPadCamLastTime;        // the pad camera's last update time (ms)
-s32* GetJoyButtonMap(void);
 
 
 

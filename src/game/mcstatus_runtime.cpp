@@ -7,7 +7,6 @@
 #include "game/uiapi.h"
 
 extern "C" {
-s32 GetInputChannel(void);
 }
 
 
