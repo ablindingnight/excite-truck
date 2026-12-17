@@ -61,7 +61,7 @@ void SetSunFlareDirection(const ValVec3* dir);
 void SetSunFlareIntensity(f32 intensity);
 void AddMListObject(MList* scene, TrackInst* inst);
 void SetMListPieceVisible(MList* list, int piece_index, int on);
-ValueNode* FindTrackEffectNode(void* data);
+ValueNode* FindTrackEffectNode(const char* name);
 void UpdateMatrixSlot(MList* m, int i, const ValMatrix* mtx);
 int IsMListPieceVisible(MList* list, s32 piece_index);
 void HideMListPiece(MList* list, s32 piece_index);
@@ -691,7 +691,7 @@ public:
         s->id = id;
         s->u = 0.0f;
         s->v = 0.0f;
-        node = FindTrackEffectNode(data);
+        node = FindTrackEffectNode((const char*)data);
         if (node) {
             s->u = node->GetReal("u_speed");
             s->v = node->GetReal("v_speed");

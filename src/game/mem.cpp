@@ -15,7 +15,7 @@
 #define FILL_BYTE 0xE3
 
 extern "C" {
-void GetMemoryArena(int arena, void** base, u32* size);
+void GetMemoryArena(int id, void** start, u32* size);
 }
 
 struct StackBlock {

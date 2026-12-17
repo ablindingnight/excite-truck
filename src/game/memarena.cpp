@@ -8,7 +8,7 @@
 
 
 
-extern "C" void GetMemoryArena(int id, u32* start, u32* size) {
+extern "C" void GetMemoryArena(int id, void** start, u32* size) {
     u32 hi = 0;
     u32 lo = 0;
     if (id == 0) {
@@ -21,6 +21,6 @@ extern "C" void GetMemoryArena(int id, u32* start, u32* size) {
         GamePanic("mem: bad memory id %d", id);
     }
     lo = (lo + 0x7F) & ~0x7F;
-    *start = lo;
+    *start = (void*)lo;
     *size = hi - lo;
 }

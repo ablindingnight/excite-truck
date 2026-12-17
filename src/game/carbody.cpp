@@ -850,7 +850,7 @@ extern "C" {
 void UpdatePlayerCarControls(void);
                             
 void fn_801BF1B4(void);
-int GetGroundSurfaceType(const f32* p);
+int GetGroundSurfaceType(const ValVec3* p);
 }
 
 extern "C" {
@@ -1932,7 +1932,7 @@ void StepCarBodies(void) {
                 grounded++;
                 w->comp = MaxF(d, 0.0f);
                 int sid = e->surface[j];
-                w->groundH = GetGroundSurfaceType(&w->plane.ground.x);
+                w->groundH = GetGroundSurfaceType(&w->plane.ground);
                 w->sound = GetSurfType(sid)->sound;
             } else {
                 w->comp = 0.0f;

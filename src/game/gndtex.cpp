@@ -34,7 +34,7 @@
 #include <math.h>
 
 extern "C" {
-void LoadGxPositionMatrix(const void* xf, int i);
+void LoadGxPositionMatrix(const ValMatrix* m, int slot);
 
 // GXTexObj: the SDK's.
 
@@ -562,7 +562,7 @@ static inline void FlushBatch(void) {
             colors[i] = 0xFFFFFF00 | (u8)ClampByte(a);
             uvs[i].u = 0.5f + e->xf.pos.x / 2048.0f;
             uvs[i].v = 0.5f + e->xf.pos.z / 2048.0f;
-            LoadGxPositionMatrix(e, i);
+            LoadGxPositionMatrix(&e->xf, i);
         }
         if (i < 10) {
             f32 zero[3][4];
@@ -651,7 +651,7 @@ void DrawGroundModel(Surf* model, const ValMatrix* xf, f32 alpha) {
 
 static inline f32 Log2(f32 x) { return log2(x); }
 
-void BeginWaterMaterial(void* ctx, s32 ind, f32 scale, f32 uvScale, s32 tex, u32) {
+void BeginWaterMaterial(s32 target, s32 ind, f32 scale, f32 uvScale, s32 tex, u32) {
     gGroundTexUvScale = uvScale;
     BeginGroundTextureState();
     if (tex != -2) {
