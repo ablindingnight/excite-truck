@@ -164,11 +164,9 @@ void ResetSkyAndFog(void);
 void DriverModelEnd(void);
 void FreeEnvMaps(void);
 void UnloadTrackGrafForRace(void);
-void ShutdownEfxSystems(void);
 void OnWorldTeardown(RaceSetup* s);
 void CamProjectionEnd(void);
 WorldState* PhysicsGetStatePacked(void);
-void UpdateAllEfx(void);
 void UpdateTrackModels(void);
 void UpdateManualFabric(void);
 void RequestTerChunkPrefetch(const ValVec3* pos);
@@ -192,7 +190,6 @@ void DrawEnvMapDebug(void);
 void EndEnvironmentMapCapture(void);
 void ResetShadowVolumes(void);
 void ResetSmoke(void);
-void ResetAllEfx(void);
 void fn_802C1A08(void);
 }
 

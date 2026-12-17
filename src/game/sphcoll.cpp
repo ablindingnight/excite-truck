@@ -78,7 +78,7 @@ extern s32 gPhysicsFrame;
 
 extern "C" {
 extern "C" void DrawDebugSphere(const ValVec3* pos, f32 radius, u32);
-void ScaleAndDrawDebugFrame(const ValMatrix* m, f32 a, f32 b, f32 c, u32 color);
+void ScaleAndDrawDebugFrame(const ValMatrix* m, f32 sx, f32 sy, f32 sz, u32 color);
 int ReleaseResourceWithCallback(void* p, void (*cb)(void*, void*), void* arg);
 int CollideSphereWithPoint(CollShape* shape, const RVec3* sphere_center, const RVec3* contact_point, int surface, CollShape* other_shape, f32 sphere_radius);
 int CollideSpheresAt(CollShape* shape, const RVec3* sphere_center, CollShape* other_shape, const RVec3* other_center, u32 a, u32 b, f32 sphere_radius, f32 other_radius);

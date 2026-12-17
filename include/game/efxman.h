@@ -23,11 +23,11 @@ s32 GetEfxCarCount(void);
 u32 EfxRandomMod(u32 n);
 
 
-void DrawRaceGroundMarkings(int unused);
+void DrawRaceGroundMarkings(int );
 void DrawTrackObjectEffects(int mode);
 int EfxRandomInt(int lo, int hi);
 void DrawAllEfx(int mode);
-void DrawEfxSystems(int unused);
+void DrawEfxSystems(int );
 void EfxResetParticleTime(void);
 void EfxUpdateParticles(void);
 void FreeAllEfx(void);
@@ -38,6 +38,18 @@ ValMatrix* GetCarExhaustFrame(EfxInfo* model, int exhaust_index);
 ValVec3 GetEffectNodeVector(const EfxInfo* model, const char* node, const char* key);
 void InitEfxSystems(RaceSetup* a);
 void LoadAllEffects(RaceSetup* a);
+#ifdef __cplusplus
+}
+#endif
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+ValVec3 GetNodeVector3(const EfxInfo* model, const char* node, const char* key, ValVec3 def);
+void ResetAllEfx(void);
+void ShutdownEfxSystems(void);
+void UpdateAllEfx(void);
 #ifdef __cplusplus
 }
 #endif

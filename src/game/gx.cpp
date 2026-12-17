@@ -50,6 +50,7 @@
 #include "game/byteswap.h"
 #include <math.h>
 #include "game/unk_80127398.h"
+#include "game/mrender.h"
 
 // GXColor: the SDK's.
 
@@ -78,7 +79,6 @@ void FreeRomFont(void);
 void RenderLoadingScreen(void);
 void InitializeBlurTexture(void);
 void ClearBlurTexture(void);
-extern "C" void SetupCameraOrientation(ValMatrix* cam, const ValVec3* eye, const ValVec3* target);
 
 extern GXRenderModeObj GXNtsc480IntDf;
 extern GXRenderModeObj GXNtsc480Prog;

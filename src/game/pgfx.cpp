@@ -9,6 +9,7 @@
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/dashhelper.h"
+#include "game/mrender.h"
 
 
 struct PGfxEvent {
@@ -39,8 +40,6 @@ struct PGfxAxisEvent {
 };
 
 extern "C" {
-extern "C" void TransformWorldToScreen(const ValVec3* world_point, ValVec3* out);
-extern "C" int IsScreenPointVisible(const ValVec3* screen_point, f32 margin);
 
 int pgfx_handler(const void* event_data) {
     const PGfxEvent* ev = (const PGfxEvent*)event_data;
