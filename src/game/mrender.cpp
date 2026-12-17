@@ -357,10 +357,7 @@ int BeginStripDraw(int prim) {
 extern "C" {
 
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int strip) {
-    u8 open = 0;
-    if (gStripDrawOpen && !AddStripVertex(x, y, z, u, v, color, strip)) {
-        open = 1;
-    }
+    u8 open = gStripDrawOpen && !AddStripVertex(x, y, z, u, v, color, strip);
     gStripDrawOpen = open;
 }
 
@@ -404,13 +401,9 @@ void TransformWorldToScreen(const VecP* world_point, VecP* out) {
 f32 GetViewportAspect(void) { return gViewportAspect; }
 
 int IsScreenPointVisible(const VecP* screen_point, f32 margin) {
-    int in = 0;
-    if (screen_point->z > gCameraNear + __float_epsilon[0] && screen_point->z < gCameraFar - __float_epsilon[0] && screen_point->x >= gViewportX - margin &&
-        screen_point->x < margin + (gViewportX + gViewportWidth) && screen_point->y >= gViewportY - margin &&
-        screen_point->y < margin + (gViewportY + gViewportHeight)) {
-        in = 1;
-    }
-    return in;
+    return screen_point->z > gCameraNear + __float_epsilon[0] && screen_point->z < gCameraFar - __float_epsilon[0] &&
+        screen_point->x >= gViewportX - margin && screen_point->x < margin + (gViewportX + gViewportWidth) &&
+        screen_point->y >= gViewportY - margin && screen_point->y < margin + (gViewportY + gViewportHeight);
 }
 
 int IsOutsideScene(void) { return gRenderDrawState == 0; }

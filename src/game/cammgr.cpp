@@ -907,11 +907,8 @@ void UpdateIdealFollower(void) {
 void UpdateChaseCameraShake(CamRec* c, int idx) {
     f32 t, amp, twoPi;
     if (!IsCameraRacerSlotActive(idx) && !IsPhysicsPaused()) {
-        bool chase = false;
         int m = c->mode;
-        if ((m >= 0 && m < 10) || m == 0xE) {
-            chase = true;
-        }
+        bool chase = (m >= 0 && m < 10) || m == 0xE;
         if (chase) {
             t = gPhysicsTime - c->shakeStartTime;
             if (t < 0.5f) {

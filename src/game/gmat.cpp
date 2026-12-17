@@ -342,12 +342,9 @@ void ResetGMatGeometry(GMat* g) {
     for (int i = 0; i < 65; i++) {
         (GListData&)g->lists[i] = GListData();
     }
-    bool merged = false;
     g->pending = 0;
     g->strips.count = 0;
-    if (g->worldmap == -2 || HasSwlmap() || IsCrystalMode()) {
-        merged = true;
-    }
+    bool merged = g->worldmap == -2 || HasSwlmap() || IsCrystalMode();
     g->merged = merged;
 }
 

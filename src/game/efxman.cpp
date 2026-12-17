@@ -522,20 +522,14 @@ void SortEfxCars(void) {
         s *= s;
         f32 best = PSVECSquareDistance(pos, &cams[0].pos);
         best *= s;
-        int vis = 0;
-        if (i != carOf[0] || ViewShowsCarBody(0)) {
-            vis = 1;
-        }
+        int vis = i != carOf[0] || ViewShowsCarBody(0);
         for (int v = 1; vis && v < n; v++) {
             s = GetViewAspectScale(v);
             s *= s;
             f32 d = PSVECSquareDistance(pos, &cams[v].pos);
             d *= s;
             best = MinF(best, d);
-            vis = 0;
-            if (i != carOf[v] || ViewShowsCarBody(v)) {
-                vis = 1;
-            }
+            vis = i != carOf[v] || ViewShowsCarBody(v);
         }
         EfxEntry* entry = &gEfxEntries[i];
         entry->car = effect_car;

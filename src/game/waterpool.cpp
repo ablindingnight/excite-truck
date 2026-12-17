@@ -873,11 +873,7 @@ void SplashCarInShallow(WaterShallow* shallow, const EfxEntry* car_entry) {
 
 int IsWaterShallowVisible(WaterShallow* shallow) {
     f32 far = 22500.0f;
-    int vis = 0;
-    if (GetSquaredDistanceToCamera(&shallow->center) < far && IsSphereOnScreen(&shallow->center, shallow->radius)) {
-        vis = 1;
-    }
-    return vis;
+    return GetSquaredDistanceToCamera(&shallow->center) < far && IsSphereOnScreen(&shallow->center, shallow->radius);
 }
 
 int IsPointInShallowWater(WaterShallow* shallow, const ValVec3* position) {

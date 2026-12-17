@@ -81,11 +81,7 @@ SolFlatten gSolFlatten;
 extern "C" {
 
 int IsLinkableStaticBox(CollShape* shape) {
-    int r = 0;
-    if (shape->type == 'BOX ' && shape->surface == 0x6E) {
-        r = 1;
-    }
-    return r;
+    return shape->type == 'BOX ' && shape->surface == 0x6E;
 }
 
 void GetBoxEndsOnGround(CollShape* shape, RVec3* a, RVec3* b) {

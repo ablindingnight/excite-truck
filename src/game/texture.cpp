@@ -538,11 +538,7 @@ void SetGroundLayerTexture(s32 id, int stage) {
 }
 
 int IsTextureIdInUse(s32 id) {
-    int ok = 0;
-    if (id >= 0 && id < 512 && gTextureList[id].refs > 0) {
-        ok = 1;
-    }
-    return ok;
+    return id >= 0 && id < 512 && gTextureList[id].refs > 0;
 }
 
 const char* GetTextureName(s32 id) {

@@ -151,10 +151,7 @@ extern "C" {
 EngineSound* CreateEngineSound(CarBody* car) { return new ("eng_snd") EngineSound(car); }
 
 void UpdateEngineSoundFade(void) {
-    int quiet = 0;
-    if (IsLoadingActive() || IsArenaOver()) {
-        quiet = 1;
-    }
+    int quiet = IsLoadingActive() || IsArenaOver();
     if (quiet) {
         gEngineSoundFade = MaxF(0.0f, gEngineSoundFade - 1.0f / 59.94f);
     } else {

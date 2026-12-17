@@ -305,11 +305,7 @@ void UpdateCarLodBasedOnDistance(CarModel* m) {
 f32 ApplyCarLightScale(CarModel* m) { return SetRenderLightScale(gCarLighting.alpha * m->car->alpha); }
 
 int GetCarModelDrawPass(CarModel* m) {
-    int r = 0;
-    if (fn_801ECB60(m) || m == gPlayerCarModel) {
-        r = 1;
-    }
-    return r;
+    return fn_801ECB60(m) || m == gPlayerCarModel;
 }
 
 void DrawCarRider(CarModel* m);
@@ -398,10 +394,7 @@ void DrawCarModels(CarModel* m, u32 pass) {
 
 void DrawCarRider(CarModel* m) {
     if (m->rider) {
-        int hide = 0;
-        if (m->lods[m->curLod].rider && !(m->car->raceFlags & 0x100)) {
-            hide = 1;
-        }
+        int hide = m->lods[m->curLod].rider && !(m->car->raceFlags & 0x100);
         ApplyCarLightScale(m);
         DrawDriverModel(m->rider, m->car, hide);
     }

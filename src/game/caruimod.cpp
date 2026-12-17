@@ -859,10 +859,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
     if (gCarUITrackScene && index == 0) {
         UpdateMinWorld(dt);
     }
-    int ready = 0;
-    if (pending && GetElapsedSeconds() - requestTime > 0.45f) {
-        ready = 1;
-    }
+    int ready = pending && GetElapsedSeconds() - requestTime > 0.45f;
     if (ready && !loading[0]) {
         pending = 0;
         SafeSprintf(loading, 0x20, "%s.car", carName);
