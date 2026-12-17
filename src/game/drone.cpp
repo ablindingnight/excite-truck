@@ -211,7 +211,7 @@ typedef Pools<HermiteDrone, HermiteEntry, 8> HermitePools;
 typedef DroneMan<LinearDrone, LinearPathData, LinearPools, 64> LinearDroneMan;
 typedef DroneMan<HermiteDrone, HermitePathData, HermitePools, 32> HermiteDroneMan;
 struct LinearPathSlot {
-    const LinearPathData* data;  // offset 0x0
+    LinearPathData* data;        // offset 0x0
     f32 timer;             // offset 0x4
 };
 
@@ -317,26 +317,23 @@ void LinearDrone::Start(LinearPathData* path_data) {
 
 
 void LinearDrone::Advance(f32 dt) {
-    const LinearKey* k = &path->keys[seg];
-    const PVec* p0;
-    const PVec* p1;
-    p0 = &k->pos;
-    p1 = &(&path->keys[seg])[1].pos;
+    const LinearKey* p0 = &path->keys[seg];
+    const LinearKey* p1 = &path->keys[seg] + 1;
     PVec d;
-    d.x = p1->x - p0->x;
-    d.y = p1->y - p0->y;
-    d.z = p1->z - p0->z;
+    d.x = p1->pos.x - p0->pos.x;
+    d.y = p1->pos.y - p0->pos.y;
+    d.z = p1->pos.z - p0->pos.z;
     f32 inv = 1.0f / PSVECMag(&d);
-    f32 s = inv * PSVECDistance(&frame.pos, p0);
-    f32 step = inv * (dt * (k->speed0 + s * (k->speed1 - k->speed0)));
+    f32 s = inv * PSVECDistance(&frame.pos, &p0->pos);
+    f32 step = inv * (dt * (p0->speed0 + s * (p0->speed1 - p0->speed0)));
     PVec next_pos;
     next_pos.x = frame.pos.x + d.x * step;
     next_pos.y = frame.pos.y + d.y * step;
     next_pos.z = frame.pos.z + d.z * step;
     PVec rem;
-    rem.x = p1->x - next_pos.x;
-    rem.y = p1->y - next_pos.y;
-    rem.z = p1->z - next_pos.z;
+    rem.x = p1->pos.x - next_pos.x;
+    rem.y = p1->pos.y - next_pos.y;
+    rem.z = p1->pos.z - next_pos.z;
     if (PSVECDotProduct(&d, &rem) <= 0.0f) {
         seg++;
         if (seg >= path->count - 1) {
@@ -345,35 +342,34 @@ void LinearDrone::Advance(f32 dt) {
             return;
         }
         p0 = p1;
-        k = &path->keys[seg];
-        p1 = &k[1].pos;
-        d.x = p1->x - p0->x;
-        d.y = p1->y - p0->y;
-        d.z = p1->z - p0->z;
+        p1 = &path->keys[seg] + 1;
+        d.x = p1->pos.x - p0->pos.x;
+        d.y = p1->pos.y - p0->pos.y;
+        d.z = p1->pos.z - p0->pos.z;
         inv = 1.0f / PSVECMag(&d);
         f32 over = inv * PSVECMag(&rem);
-        frame.pos.x = p0->x + d.x * over;
-        frame.pos.y = p0->y + d.y * over;
-        frame.pos.z = p0->z + d.z * over;
+        frame.pos.x = p0->pos.x + d.x * over;
+        frame.pos.y = p0->pos.y + d.y * over;
+        frame.pos.z = p0->pos.z + d.z * over;
     } else {
         frame.pos = next_pos;
     }
     if (seg + 2 < path->count) {
         const PVec* p2 = &path->keys[seg + 2].pos;
         PVec d2;
-        d2.x = p2->x - p1->x;
-        d2.y = p2->y - p1->y;
-        d2.z = p2->z - p1->z;
-        f32 u = inv * PSVECDistance(&frame.pos, p0);
+        d2.x = p2->x - p1->pos.x;
+        d2.y = p2->y - p1->pos.y;
+        d2.z = p2->z - p1->pos.z;
+        f32 u = inv * PSVECDistance(&frame.pos, &p0->pos);
         PVec up;
-        up.Set(Lerp(((const LinearKey*)p0)->up.x, ((const LinearKey*)p1)->up.x, u), Lerp(((const LinearKey*)p0)->up.y, ((const LinearKey*)p1)->up.y, u), Lerp(((const LinearKey*)p0)->up.z, ((const LinearKey*)p1)->up.z, u));
+        up.Set(Lerp(p0->up.x, p1->up.x, u), Lerp(p0->up.y, p1->up.y, u), Lerp(p0->up.z, p1->up.z, u));
         frame.rot.x = up;
         PVec dir;
         dir.Set(Lerp(d.x, d2.x, u), Lerp(d.y, d2.y, u), Lerp(d.z, d2.z, u));
         frame.rot.z = dir;
         PSVECNormalize(&frame.rot.z, &frame.rot.z);
     } else {
-        frame.rot.x = ((const LinearKey*)p0)->up;
+        frame.rot.x = p0->up;
         frame.rot.z.x = d.x * inv;
         frame.rot.z.y = d.y * inv;
         frame.rot.z.z = d.z * inv;
@@ -631,7 +627,7 @@ void LinearPathTMH::Swap(TObj* track_obj) {
 }
 
 void LinearPathTMH::Init(TObj* track_obj) {
-    const LinearPathData* path_data = (const LinearPathData*)track_obj->Data();
+    LinearPathData* path_data = (LinearPathData*)track_obj->Data();
     if (count >= 6) {
         GamePanic("exceeded limit of %d paths", 6);
     }
@@ -650,7 +646,7 @@ void LinearPathTMH::Update(void) {
     LinearPathSlot* path_slot = paths;
     for (int i = 0; i < count; path_slot++, i++) {
         if ((path_slot->timer = path_slot->timer - dt) <= 0.0f) {
-            LinearPools::Take((LinearPathData*)path_slot->data);
+            LinearPools::Take(path_slot->data);
             path_slot->timer = GetRandomFloatInRange(0, path_slot->data->intervalMin, path_slot->data->intervalMax);
         }
     }
