@@ -47,13 +47,8 @@ struct RegTable {
     s32 count;            // offset 0x30
 };
 
-
-#ifdef __cplusplus
 extern "C" {
-#endif
 s32 GetRegUserRating(RegUser* u, s32 key);
-#ifdef __cplusplus
 }
-#endif
 
 #endif

@@ -8,8 +8,14 @@
 #include "game/carbody.h"
 #include "game/proxer.h"
 
-extern "C" void GetPairRelativePos(Pair* pair, int car, V2* out);
-extern "C" void GetProxerPairVelocity(Pair* pair, int car, V2* out);
+extern "C" {
+void TransformPoint2DToWorld(V2* out, const V2* in, const ValMatrix* frame);
+void UpdateAiDriversHook(void);
+void OnAiCarThrown(int car);
+int FindAIObstacleGap(CarBody* race_car, V2* steer, u8 side, int flatten);
+void GetPairRelativePos(Pair* pair, int car, V2* out);
+void GetProxerPairVelocity(Pair* pair, int car, V2* out);
+}
 
 struct AITarget : V2 {
     f32 speed;  // offset 0x8
@@ -249,18 +255,5 @@ public:
     Talk talk;             // offset 0x2FC
     u8 pad308[0x30C - 0x308];
 };
-
-extern "C" int FindAIObstacleGap(CarBody* race_car, V2* steer, u8 side, int flatten);
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-void OnAiCarThrown(int car);
-void UpdateAiDriversHook(void);
-void TransformPoint2DToWorld(V2* out, const V2* in, const ValMatrix* frame);
-#ifdef __cplusplus
-}
-#endif
 
 #endif

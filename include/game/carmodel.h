@@ -15,7 +15,6 @@ struct Joint;
 struct WheelMod;
 struct CarDrawState;
 struct CarLayout;
-struct AnimSlot;
 
 struct GaugePair {
     f32 val;    // offset 0x0
@@ -117,6 +116,16 @@ public:
     WheelMod* wheels[4];        // offset 0x4D4
 };
 
+extern "C" {
+CarTint* GetCarLighting(void);
+u32* GetCarDiffuseLightColor(void);
+s32 GetCarSecondLodModel(CarModel* m);
+f32 GetWheelTireRadius(CarModel* m, int wheel_index);
+void InitAllDashboardGauges(void);
+}
+
+extern CarModel* gCarModels[8];  // the race's cars
+
 class PlayerCarModel : public CarModel {
 public:
     PlayerCarModel(Racer* r, CarDef* d);
@@ -125,22 +134,7 @@ public:
     virtual int vf28(void);
 };
 
-extern CarModel* gCarModels[8];  // the race's cars
-
 // Car i's model, or 0 past the last one. Helper name unproven
 inline CarModel* CarAt(int i) { return (u32)i < 8 ? gCarModels[i] : 0; }
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-s32 GetCarSecondLodModel(CarModel* m);
-f32 GetWheelTireRadius(CarModel* m, int wheel_index);
-void InitAllDashboardGauges(void);
-u32* GetCarDiffuseLightColor(void);
-CarTint* GetCarLighting(void);
-#ifdef __cplusplus
-}
-#endif
 
 #endif

@@ -10,9 +10,7 @@
 #include "game/carstate.h"
 #include "game/carsetup.h"
 
-#ifdef __cplusplus
 struct EngineCurve;
-#endif
 
 // The car body (0x2700 bytes; vtable emitted by carbody.cpp): the rigid body every car, net car and trailer is.
 // One declaration for carbody, netcar, springcar and trailer (port ODR work, 2026-11-16). carbody.cpp reaches
@@ -20,7 +18,7 @@ struct EngineCurve;
 // (fXXXX = offset, typed by the accessor; 2026-11-16 offset census) plus the names the other units use. Names unproven.
 
 struct DeityBlob;  // deity.h: the car's AI/race controller interface (CarBody::src; DeityCar implements it)
-struct CarStateBlock;  // carstate.cpp: saved per-vehicle damage state
+// carstate.cpp: saved per-vehicle damage state
 class SphereGroup;
 struct CarLayout;
 struct CarMesh;  // carmesh.h
@@ -342,64 +340,50 @@ struct RaceCarRec : CarBody {
 
 inline f32 RaceCarRec::F2690(void) { return damage; }
 
-extern "C" {
-RaceCarRec* GetRaceCarRec(int i);
-
-void SetCarSteerInput(CarBody* car, f32 steer);
-void SetCarHandbrake(CarBody* car, f32 handbrake);
-void SetCarClutchEngagement(CarBody* car, f32 engagement);
-void SetCarPitchInput(CarBody* car, f32 pitch);
-void SetCarRollInput(CarBody* car, f32 roll);
-void SetCarBoostHeld(CarBody* car, int v);
-
-s32 GetCarGear(CarBody* body);
-void RequestCarGear(CarBody* car, s32 gear);
-void RequestCarAutoShift(CarBody* car);
-void RequestAiCarAutoShift(CarBody* car);
-
-void ApplyCarSetup(CarBody* car);
-void ClearCarStuck(CarBody* car);
-void StartCarSpinout(CarBody* car);
-void RestoreCarDamage(CarBody* car);
-void MarkCarPlacementTime(CarBody* car);
-
-f32 GetCarBounceX(CarBody*);
-f32 GetCarBounceY(CarBody*);
-f32 GetCarBounceZ(CarBody*);
-}
-
-extern s32 gCarBodyCount;
-
 // Takes the car's tunables one by one (AddCarTuningEntries; garagetweak's Collector). Name unproven.
 class TweakVisitor {
 public:
     virtual void Add(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step) = 0;
 };
 
-#ifdef __cplusplus
 extern "C" {
-#endif
-
+void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* cfg, f32 power_scale, f32 torque_rpm_scale, f32 power_rpm_scale);
 void InitCarBodyModule(void);
 void ShutdownCarBodyModule(void);
 void CreateCarManagers(void);
 void StepCarBodies(void);
-int CarBodyModeKey(int key);
-void CarBodyModeDraw(void);
-void SetDefaultCarModelMask(u32* flags);
-
-
-void SetCarBrake(CarBody* car, f32 brake);
-void SetCarThrottle(CarBody* car, f32 throttle);
-void SetCarSteering(CarBody* car, f32 steer);
-void AddCarTuningEntries(CarBody* car, TweakVisitor* tune_sink);
-void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* cfg, f32 power_scale, f32 torque_rpm_scale, f32 power_rpm_scale);
-f32 GetTreeHitImpulseScale(CarBody* car);
-u32 GetCarGearCount(CarBody* car);
+void ClearCarStuck(CarBody* car);
+void MarkCarPlacementTime(CarBody* car);
 void StartCarDriveBoost(CarBody* car, f32 duration);
 void StartCarTurbo(CarBody* car);
-#ifdef __cplusplus
+void StartCarSpinout(CarBody* car);
+void ApplyCarSetup(CarBody* car);
+void AddCarTuningEntries(CarBody* car, TweakVisitor* tune_sink);
+void SetCarSteering(CarBody* car, f32 steer);
+void SetCarSteerInput(CarBody* car, f32 steer);
+void SetCarThrottle(CarBody* car, f32 throttle);
+void SetCarBrake(CarBody* car, f32 brake);
+void SetCarClutchEngagement(CarBody* car, f32 engagement);
+void SetCarHandbrake(CarBody* car, f32 handbrake);
+void RequestCarGear(CarBody* car, s32 gear);
+void RequestCarAutoShift(CarBody* car);
+void RequestAiCarAutoShift(CarBody* car);
+void SetCarBoostHeld(CarBody* car, int v);
+void SetCarPitchInput(CarBody* car, f32 pitch);
+void SetCarRollInput(CarBody* car, f32 roll);
+f32 GetCarBounceX(CarBody*);
+f32 GetCarBounceY(CarBody*);
+f32 GetCarBounceZ(CarBody*);
+f32 GetTreeHitImpulseScale(CarBody* car);
+void RestoreCarDamage(CarBody* car);
+s32 GetCarGear(CarBody* body);
+u32 GetCarGearCount(CarBody* car);
+void SetDefaultCarModelMask(u32* flags);
+int CarBodyModeKey(int key);
+void CarBodyModeDraw(void);
+RaceCarRec* GetRaceCarRec(int i);
 }
-#endif
+
+extern s32 gCarBodyCount;
 
 #endif

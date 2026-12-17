@@ -5,8 +5,6 @@
 // Names unproven apart from the value keys ("exception", on_lon/off_lon).
 #include "game/common.h"
 
-struct ValueNode;
-
 struct AITune {
     f32 onT;        // offset 0x0
     f32 moveout;    // offset 0x4

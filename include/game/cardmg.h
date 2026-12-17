@@ -9,9 +9,7 @@ struct CarDesc;
 struct CarDrawState;
 struct CarState;
 
-#ifdef __cplusplus
 extern "C" {
-#endif
 void CarDamageBegin(void);
 void CarDamageEnd(void);
 void InitializeCarDamage(CarBody* car, CarDesc* desc);
@@ -23,8 +21,6 @@ void SaveDamageState(CarBody* car, CarState* q);
 void StartCarWipers(CarBody* car);
 void DetachWheelFromCar(CarBody* car, int wheel_index);
 void BreakOffDetachedParts(CarBody* car);
-#ifdef __cplusplus
 }
-#endif
 
 #endif

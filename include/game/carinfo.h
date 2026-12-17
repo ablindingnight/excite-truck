@@ -21,31 +21,18 @@ struct CarInfo {
 };
 
 // carinfo.cpp's functions, as it defines them.
-#ifdef __cplusplus
+
 extern "C" {
-#endif
-
-void SetCarSetupType(int idx, s32 type);
-void SetCarParamsAndOrder(int idx, const DState* p);
-CarInfo* GetCarInfo(int i);
-CarInfo* GetCarInfoByIndex(int i);  // the same record without the range check
-s32 GetHumanPlayerCount(void);
-
-void InitializeCarInfo(int idx, CarDrawState* draw, const CarDef* setup);
-#ifdef __cplusplus
-}
-#endif
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-CarInfo* GetCarInfoByOrder(int i);
-void FreeCarInfo(void);
 void InitializeCarManager(void);
+void FreeCarInfo(void);
+void InitializeCarInfo(int idx, CarDrawState* draw, const CarDef* setup);
+s32 GetHumanPlayerCount(void);
+CarInfo* GetCarInfo(int i);
+CarInfo* GetCarInfoByOrder(int i);
+CarInfo* GetCarInfoByIndex(int i);  // the same record without the range check
+void SetCarParamsAndOrder(int idx, const DState* p);
+void SetCarSetupType(int idx, s32 type);
 void SetCarDrawState(int idx, CarDrawState* draw);
-#ifdef __cplusplus
 }
-#endif
 
 #endif

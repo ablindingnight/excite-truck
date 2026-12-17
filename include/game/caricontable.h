@@ -10,7 +10,6 @@
 #include "game/strcopy.h"
 #include "game/valtable.h"
 
-
 // A fixed-size name with a bounded append.
 template <int N> struct IconName {
     char text[N];
@@ -36,6 +35,7 @@ struct CarIcon {
 };
 
 class CarIconTable;
+
 extern CarIconTable* gCarIcons;  // the shared table
 extern s32 gCarIconsRefCount;  // its reference count
 
@@ -108,6 +108,5 @@ inline CarIconTable* CarIconTable::Acquire(void) {
     IconPool pool;
     return gCarIcons;
 }
-
 
 #endif

@@ -8,7 +8,6 @@
 // car descriptor and vf1C a time; AIDriver's vf38/vf3C take the hit vectors). Names unproven.
 #include "game/common.h"
 
-struct RVec3;
 class CarBody;
 struct CarDesc;
 

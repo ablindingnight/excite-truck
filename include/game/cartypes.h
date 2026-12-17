@@ -12,16 +12,11 @@ enum CarType {
 };
 
 struct RaceOpts;
-extern "C" int CarTypeIsReal(int type, const RaceOpts* opts);
 
-
-#ifdef __cplusplus
 extern "C" {
-#endif
-void CarTypeEnd(void);
 void ResetTiresAndTweaks(void);
-#ifdef __cplusplus
+void CarTypeEnd(void);
+int CarTypeIsReal(int type, const RaceOpts* opts);
 }
-#endif
 
 #endif

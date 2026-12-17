@@ -24,9 +24,7 @@ public:
     virtual void Impulse(Body* body, const RVec3* point) = 0;
 };
 
-#ifdef __cplusplus
 extern "C" {
-#endif
 void AddCarListener(IHitListener* l);
 void RemoveCarListener(IHitListener* l);
 void NotifyListenersObjectAdded(SurfBody* a);
@@ -38,8 +36,6 @@ void NotifyAllListeners(Body* a);
 void NotifyObstacleRemoved(Body* a);
 void NotifyObstacleHitByCar(Body* a, int b);
 void NotifyObstacleImpulse(Body* a, const RVec3* b);
-#ifdef __cplusplus
 }
-#endif
 
 #endif

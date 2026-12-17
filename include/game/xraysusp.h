@@ -14,6 +14,8 @@ struct XraySusp {
     XrayContext* ctx;  // offset 0x0
 };
 
-extern "C" void DrawXraySusp(XraySusp* x, const CarDrawState* car, WheelMod* const* wheels);
+extern "C" {
+void DrawXraySusp(XraySusp* x, const CarDrawState* car, WheelMod* const* wheels);
+}
 
 #endif

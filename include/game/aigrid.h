@@ -4,7 +4,9 @@
 #include "game/common.h"
 #include "game/racesetup.h"
 
+extern "C" {
 // The starting grid is the car list in the race setup.
-extern "C" void SetDroneSpeedSettings(const RaceCars* grid, const RaceSetup* );
+void SetDroneSpeedSettings(const RaceCars* grid, const RaceSetup* );
+}
 
 #endif

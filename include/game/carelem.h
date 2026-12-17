@@ -56,19 +56,11 @@ public:
     f32 redline;            // offset 0x30
 };
 
-extern s32 gCarElemCount;
-
-struct CarElem;
-extern CarElem* gCarElems;
-
-#ifdef __cplusplus
 extern "C" {
-#endif
-
 void CreateCarElemMgr(void);
-
-#ifdef __cplusplus
 }
-#endif
+
+extern s32 gCarElemCount;
+extern CarElem* gCarElems;
 
 #endif
