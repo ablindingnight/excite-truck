@@ -16,7 +16,7 @@ struct DrawVtx {
 
 class GenericDrawList {
 public:
-    GenericDrawList(s32 max);
+    GenericDrawList(s32 n);
     ~GenericDrawList(void);
     void Add(f32 x, f32 y, f32 z, u32 color, f32 u, f32 v, int strip);
     void Draw(void);

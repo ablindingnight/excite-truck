@@ -5,13 +5,13 @@
 struct Font;
 typedef Font BitmapFont;
 extern "C" {
-void DeleteFont(BitmapFont*);
-int GetFontTextWidth(BitmapFont*,const char*);
-int CalculateFontStringWidth(BitmapFont*,const char*,int);
-int GetFontAscentHeight(BitmapFont*);
-int GetFontDescentHeight(BitmapFont*);
-int GetFontTotalHeight(BitmapFont*);
-void DrawTextWithFormatting(BitmapFont*,unsigned long,unsigned long,int,int,const char*,...);
-void FormatAndDrawText(BitmapFont*,unsigned long,unsigned long,int,int,const char*,int);
+void DeleteFont(BitmapFont* f);
+int GetFontTextWidth(BitmapFont* f,const char* text);
+int CalculateFontStringWidth(BitmapFont* f,const char* text,int n);
+int GetFontAscentHeight(BitmapFont* f);
+int GetFontDescentHeight(BitmapFont* f);
+int GetFontTotalHeight(BitmapFont* f);
+void DrawTextWithFormatting(BitmapFont* f,unsigned long color,unsigned long flags,int x,int y,const char* fmt,...);
+void FormatAndDrawText(BitmapFont* f,unsigned long color,unsigned long flags,int x,int y,const char* text,int n);
 }
 #endif

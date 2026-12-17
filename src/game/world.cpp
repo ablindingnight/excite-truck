@@ -139,7 +139,7 @@ struct MutSlot {
 extern "C" {
 void ReflectWaterForView(int view);
 void ResetCameraProjection(void);
-void LoadEnvironmentMaps(int a);
+void LoadEnvironmentMaps(int mode);
 void OnWorldSetup(RaceSetup* s);
 void InitFabricManagers(void);
 void InitRaceCameraProjection(s32* ev);

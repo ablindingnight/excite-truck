@@ -82,7 +82,7 @@ struct Mark {
 };
 
 struct Paint {
-    Paint(const PaintDesc* d, const char* tex);
+    Paint(const PaintDesc* desc, const char* name);
     ~Paint(void);
     void Reset(void);
     void Add(const RVec3* pos, const ValVec3* vel, f32 alpha);

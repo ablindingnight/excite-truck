@@ -39,7 +39,7 @@ public:
 #include "game/trkefx.h"
 
 extern "C" {
-void fn_80288A70(const void* ev, const Vec* v, f32 x);
+void fn_80288A70(const void* , const Vec* , f32 );
 Chunks* CreateDefaultChunkSystem(int type, const char* base, int inst, const char* remap);
 }
 
@@ -84,7 +84,7 @@ struct SparkEv {
 
 class SparkSys {
 public:
-    SparkSys(int n, f32 life);
+    SparkSys(int n, f32 lifetime);
     ~SparkSys(void);
     void Reset(void);
     void Update(void);
@@ -151,11 +151,11 @@ void FreeTerChunkSystems(void);
 void CreatePaintSplashEffect(void);
 void FreePaintSplatEmitter(void);
 void UpdateExplosions(void);
-int HandleSparkEvent(const void* ev);
-int ProcessImpactEffects(const void* ev);
-int HandleExplosionEvent(const void* ev);
-int HandleGlassShardEvent(const void* ev);
-int HandlePaintSplatEvent(const void* ev);
+int HandleSparkEvent(const void* evp);
+int ProcessImpactEffects(const void* evp);
+int HandleExplosionEvent(const void* evp);
+int HandleGlassShardEvent(const void* evp);
+int HandlePaintSplatEvent(const void* evp);
 
 void InitializeSparkEffects(void) {
     gShortSparks = new ("short sparks") SparkSys(0x80, 0.5f);

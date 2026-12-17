@@ -386,7 +386,7 @@ void CarUIModel::DrawEfx(void) {
 
 
 extern "C" {
-void LoadEnvironmentMaps(int a);
+void LoadEnvironmentMaps(int mode);
 void FreeEnvMaps(void);
 void UpdateEnvMaps(const ValMatrix* cam, const ValVec3* position, int objects);
 void EmitUIStuntSpin(const ValMatrix* f, const Vec* off, f32 a, f32 b, f32 c);

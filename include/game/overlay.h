@@ -9,7 +9,7 @@ void ShutdownRaceOverlays(void);
 void ResetRaceOverlays(void);
 void ResetOverlaysForReplay(void);
 void DrawRaceOverlay(void);
-void DrawReplayOverlay(int unused);
+void DrawReplayOverlay(int );
 void DrawReplayResultsMenu(int selection);
 void DrawClearDashMode(void);
 int IsReplayChosen(void);

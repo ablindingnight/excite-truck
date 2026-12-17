@@ -16,10 +16,10 @@ struct FlipBook;
 
 
 extern "C" {
-FlipBook* LoadFlipBookResource(const char* resource, ValueNode* config);
-void ForgetFlipBook(FlipBook* book);
-int InterpolateFlipbookFrame(FlipBook* book, f32 t, const ValVec3* pos);
-f32 GetFlipBookDuration(FlipBook* book);
+FlipBook* LoadFlipBookResource(const char* res, ValueNode* cfg);
+void ForgetFlipBook(FlipBook* b);
+int InterpolateFlipbookFrame(FlipBook* b, f32 t, const ValVec3* pos);
+f32 GetFlipBookDuration(FlipBook* b);
 }
 
 // One kind of effect a sequence can place.

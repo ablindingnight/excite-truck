@@ -8,7 +8,7 @@
 // use it. Names are guesses.
 class Timer {
 public:
-    Timer(f32 len);
+    Timer(f32 duration);
     f32 Now(void) const;
     f32 Progress(void) const;
     void Start(void) { start = Now(); }

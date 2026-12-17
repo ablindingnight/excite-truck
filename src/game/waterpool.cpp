@@ -60,7 +60,7 @@ struct PoolVtx {
 
 class WaterPool {
 public:
-    WaterPool(const PoolDesc* d, const PoolGeom* g, const char* tex);
+    WaterPool(const PoolDesc* pool_desc, const PoolGeom* geometry, const char* texName);
     ~WaterPool(void);
 
     s16* buf;          // offset 0x0
@@ -84,7 +84,7 @@ public:
 
 class WaterShallow {
 public:
-    WaterShallow(const PoolGeom* g, const char* tex);
+    WaterShallow(const PoolGeom* geometry, const char* texName);
     ~WaterShallow(void);
 
     Vec corners[4];  // offset 0x0

@@ -117,7 +117,7 @@ extern "C" {
 struct Background;
 extern "C" {
 
-void UpdateBackgroundWidgets(Background*);void DrawBackgroundLayer(Background*);void FreeBackground(Background*);
+void UpdateBackgroundWidgets(Background* bg);void DrawBackgroundLayer(Background* bg);void FreeBackground(Background* bg);
 }
 
 

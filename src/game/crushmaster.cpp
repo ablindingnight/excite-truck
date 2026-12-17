@@ -695,7 +695,7 @@ inline int CrushMaster::IsPlayerDriving(int car) { return AliveAI() != 0; }
 extern "C" {
 }  // extern "C"
 extern "C" {
-void DrawRadar(ILayout* layout, s32 tex, int car, f32 size);  // radar
+void DrawRadar(ILayout* layout, s32 tex, int self, f32 range);  // radar
 }  // extern "C"
 
 extern "C" {

@@ -63,7 +63,7 @@ struct GroundStack {
 
 extern "C" {
 void DrawTerChunks(void);
-void DrawShadowVolumePass(int a);
+void DrawShadowVolumePass(int );
 #ifdef __MWERKS__
 u32 AddGMatVertex(GMat* t, const ValVec3* p);  // defined u16 in gmat.cpp; MWCC callees extend r3, retail callers read it whole
 #else

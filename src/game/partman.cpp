@@ -80,7 +80,7 @@ struct QuadBatch {
 };
 
 struct PartSys : PartParams {
-    PartSys(const PartParams* p, const char* tex);
+    PartSys(const PartParams* params, const char* tex);
     ~PartSys(void);
     void SetParams(const PartParams* params);
     void Reset(void);
@@ -169,7 +169,7 @@ int RemoveParticleSystem(SysList* systems, PartSys* sys);
 void ResetTypeTableCount(TypeTable* types);
 void ClearTypeTable(TypeTable* types);
 int FindPartTypeByName(TypeTable* types, const char* name, s32* idx);
-void SortPartSysByPriority(SysList* l);
+void SortPartSysByPriority(SysList* all);
 void OnPartSysCreated(const char* name, PartSys* s);
 void fn_8028F5A4(void);
 void EmitSizedParticle(PartSys* sys, const V3* pos, const V3* dir, f32 size);

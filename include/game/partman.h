@@ -21,7 +21,7 @@ void InitParticleManager(void);
 void ResetAllItems(void);
 void ResetParticleTime(void);
 void UpdateParticleSystems(void);
-void DrawParticleSystems(int unused);
+void DrawParticleSystems(int );
 PartSys* CreateParticleSystem(const PartParams* params, const char* name, const char* tex);
 void DestroyParticleSystem(PartSys* sys);
 PartSys* LoadParticleSystem(const char* name);

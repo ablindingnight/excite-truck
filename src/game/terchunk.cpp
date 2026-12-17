@@ -38,7 +38,7 @@ void UpdateModelPool(ModelPool* pool);
 ModelSlot* AcquireModelSlot(ModelPool* pool, const char* name, s32 arg);
 void ReleaseModelSlot(ModelSlot* slot);
 s32 GetModelSlotInstance(ModelSlot* slot);
-void RequestModelSlot(ModelSlot* slot, int a);
+void RequestModelSlot(ModelSlot* slot, int );
 int GetModelSlotState(ModelSlot* slot);
 }
 

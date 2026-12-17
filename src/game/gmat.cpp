@@ -32,7 +32,7 @@ extern "C" {
                       
 void* AllocFrameData(u32 size);  // frame allocation
 // BeginGroundMaterial accepts IsCrystalMode's word result; gndtex stores it in a byte.
-s32 GetWeightTexture(int layer);
+s32 GetWeightTexture(int i);
 void DrawGroundLayer(void* verts, int nverts, const u16* idx, int n, int first, int layer);
 struct BoneCmd;
 BoneCmd* NewBoneVectorCmd(int start, const BVec* v, int n);

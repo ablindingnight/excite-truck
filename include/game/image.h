@@ -4,14 +4,13 @@
 struct gArtSet;
 extern "C" {
 gArtSet* gxGetImage(const char* name);
-void ReleaseImage(gArtSet* image);
-int GetImagePictureCount(gArtSet* image);
-int GetImageWidth(gArtSet* image);
-int GetImageHeight(gArtSet* image);
-int IsPixelInBounds(gArtSet* image, int x, int y, int unused);
-void DrawImageFrame(gArtSet* image, int frame, float x, float y, float z);
-void DrawImageWithParams(gArtSet* image, int frame, float x, float y, float z, float width, float height);
-void DrawCroppedImage(gArtSet* image, int frame, float x, float y, float unusedZ,
-                 float width, float height, float left, float top, float right, float bottom);
+void ReleaseImage(gArtSet* img);
+int GetImagePictureCount(gArtSet* img);
+int GetImageWidth(gArtSet* img);
+int GetImageHeight(gArtSet* img);
+int IsPixelInBounds(gArtSet* img, int x, int y, int );
+void DrawImageFrame(gArtSet* img, int frame, float x, float y, float z);
+void DrawImageWithParams(gArtSet* img, int frame, float x, float y, float z, float width, float height);
+void DrawCroppedImage(gArtSet* img, int frame, float x, float y, float unusedZ, float width, float height, float left, float top, float right, float bottom);
 }
 #endif

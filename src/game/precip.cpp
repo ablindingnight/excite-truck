@@ -54,7 +54,7 @@ typedef RVec3 WPt;
 
 class SnowSystem {
 public:
-    SnowSystem(int n, int view);
+    SnowSystem(int n, int view_index);
     ~SnowSystem(void);
     void Reset(void);
     void Update(void);
@@ -87,7 +87,7 @@ public:
 
 class RainSystem {
 public:
-    RainSystem(int n, int view);
+    RainSystem(int n, int view_index);
     ~RainSystem(void);
     void Reset(void);
     void Update(void);
@@ -113,7 +113,7 @@ public:
 
 class Mist {
 public:
-    Mist(ValueNode* vn);
+    Mist(ValueNode* node);
     ~Mist(void);
     void Reset(void);
     void Update(void);

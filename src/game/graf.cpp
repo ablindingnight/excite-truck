@@ -73,15 +73,15 @@ struct GrafFactory {
 };
 
 extern "C" {
-void SwapAndRelocateMList(MList* l, u32 base);
-void SortAndInitializeRenderBatches(MList* l);
-void ReleaseMList(MList* l);
+void SwapAndRelocateMList(MList* list, u32 base);
+void SortAndInitializeRenderBatches(MList* list);
+void ReleaseMList(MList* list);
 void CalcMList(MList* l, int a, int b, int c, f32 x, f32 y);
-void FlushRenderQueue(int pass);
+void FlushRenderQueue(int pri);
 void ClearDrawnMList(void);
 void DrawTerChunks(void);
 int IsFixedNearFar(void);
-void DrawShadowVolumePass(int a);
+void DrawShadowVolumePass(int );
 void DrawManualFabric(void);
 
 }
