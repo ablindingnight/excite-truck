@@ -13,6 +13,7 @@ typedef struct _GXTexObj GXTexObj;
 typedef struct _GXRenderModeObj GXRenderModeObj;
 
 extern "C" {
+void fn_802D08C4(u8 on);
 void StartGxBlink(s32 x, s32 y, s32 w, s32 h);
 void InitializeGraphicsSystem(void);
 int HasCurrentFrameBuffer(void);

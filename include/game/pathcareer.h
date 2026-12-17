@@ -117,6 +117,7 @@ void ClearBracket(Bracket* b);
 void UnloadPath(Path* p);
 
 Path* GetCareerPath(int i);
+Path* GetChallengePath(int i);
 bool IsCareerPathFullyUnlocked(int i);
 int IsCareerPathDone(int i);
 int IsEventPathDone(IPath* p);

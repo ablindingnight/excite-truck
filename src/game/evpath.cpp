@@ -1113,7 +1113,7 @@ int SelectPreviousEventBar(int) {
     return 0;
 }
 
-void LoadEvPathAssets(u8* p) { LoadScreenAssets(); }
+void LoadEvPathAssets(void) { LoadScreenAssets(); }
 
 void FreeEvPathAssets(void) { FreeEvPathUIObjects(); }
 

@@ -351,7 +351,7 @@ inline CourseTex::CourseTex(const PathEventList* unlocks) : DynoTex(unlocks->cou
 
 
 extern "C" {
-void SortArray(void* base, int n, int size, int (*cmp)(u8*, u8*));
+void SortArray(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 int CompareStrings(const char** a, const char** b);
 }
 
@@ -379,7 +379,7 @@ inline LocPicker::LocPicker(EvPairs** p, EvPicker* e, s32 lastTrack, s32 lastEve
             e->env = env;
         }
     }
-    SortArray(list.data, list.count, sizeof(LocEntry), (int (*)(u8*, u8*))CompareStrings);
+    SortArray(list.data, list.count, sizeof(LocEntry), (int (*)(const void*, const void*))CompareStrings);
     if (lastTrack >= 0 && lastTrack < GetNumTracks()) {
         const char* env = GetTrackEnviron(GetTrack(lastTrack)->name);
         for (int j = 0; j < list.count; j++) {
@@ -796,7 +796,7 @@ CountryScreen::CountryScreen(PathEventList* events) {
             anyNew = 1;
         }
     }
-    SortArray(groups.data, groups.count, sizeof(GroupEntry), (int (*)(u8*, u8*))CompareGroupEntries);
+    SortArray(groups.data, groups.count, sizeof(GroupEntry), (int (*)(const void*, const void*))CompareGroupEntries);
     memset(slots, 0, 0x208);
     sel = -1;
 }

@@ -27,7 +27,6 @@
 #include "game/replay.h"
 
 // Address-only name kept private until the function has a proven role.
-extern "C" void fn_802D08C4(int unk);
 #include "game/carbody.h"
 #include "game/uitext.h"
 #include "game/tunedash.h"

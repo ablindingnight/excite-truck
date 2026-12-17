@@ -74,7 +74,8 @@ class IOverlayCmd;
 extern "C" {
 int FindStuntTypeByName(const char* name);  // stunt type by name
 void AddStuntWatcher(class StuntWatcher* w);          // add stunt watcher
-void RunEventByIndex(int event, void* out);
+struct RaceStandings;
+void RunEventByIndex(int event, RaceStandings* out);
 }
 
 
@@ -146,7 +147,7 @@ void SetLapBannerLine(const V2* pos, const V2* dir);
 
 }  // extern "C"
 extern "C" {
-void DrawLightWall(void* pts, int n, u32 color, s32 tex, int a);
+void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2);
 }
 
 
@@ -963,7 +964,7 @@ void RunTutorialEvent(int n) {
     }
     gTutorialEvent = n;
     gTutorialFirstLevel = CountChallengesBeforeSet(n);
-    RunEventByIndex(ev, buf);
+    RunEventByIndex(ev, (RaceStandings*)buf);
     gTutorialEvent = -1;
     gTutorialFirstLevel = -1;
     LeagueClearPlayer(0);

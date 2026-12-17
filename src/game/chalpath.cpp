@@ -161,7 +161,6 @@ public:
 
 
 extern "C" {
-IPath* GetChallengePath(int a);
 extern u8 gChallengeUnlockPending;
 extern IPath* gChallengePath;
 }

@@ -13,7 +13,6 @@ class UIWidget;
 #include "game/movieinfo.h"
 
 // Address-only name kept private until the function has a proven role.
-extern "C" void fn_802D08C4(int);
 #include "game/eventq.h"
 #include "game/uitext.h"
 #include "game/musicplr.h"

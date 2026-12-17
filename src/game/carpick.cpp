@@ -3,6 +3,7 @@
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/pathcareer.h"
 #include "game/stattype.h"
 #include "game/texture.h"
 #include "game/uidraw.h"
@@ -117,7 +118,6 @@ typedef char CarIconNameSize32[(sizeof(IconName<32>) == 32) ? 1 : -1];
 #include "game/statistic.h"
 #include "game/keycode.h"
 
-extern "C" IPath* GetCareerPath(int i);
 extern "C" CarIconTable* LoadCarIconTable(void);
 extern "C" int SelectNextRecordsCup(int);
 extern "C" int SelectPreviousRecordsCup(int);
