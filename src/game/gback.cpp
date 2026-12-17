@@ -36,7 +36,7 @@ struct Background {
     s32 width;        // offset 0x84
     s32 height;       // offset 0x88
     f32 spin;         // offset 0x8C
-    u8 pad90[0x94 - 0x90];
+    f32 reserved90;
     f32 vx;           // offset 0x94
     f32 vy;           // offset 0x98
     u8 spins;         // offset 0x9C
@@ -126,7 +126,7 @@ void SaveBackgroundState(Background* bg) {
     gSavedBackground.width = bg->width;
     gSavedBackground.height = bg->height;
     gSavedBackground.spin = bg->spin;
-    *(f32*)gSavedBackground.pad90 = *(f32*)bg->pad90;
+    gSavedBackground.reserved90 = bg->reserved90;
     gSavedBackground.vx = bg->vx;
     gSavedBackground.vy = bg->vy;
     gSavedBackground.spins = bg->spins;
@@ -149,7 +149,7 @@ void RestoreBackgroundState(Background* bg) {
     bg->width = saved->width;
     bg->height = saved->height;
     bg->spin = saved->spin;
-    *(f32*)bg->pad90 = *(f32*)saved->pad90;
+    bg->reserved90 = saved->reserved90;
     bg->vx = saved->vx;
     bg->vy = saved->vy;
     bg->spins = saved->spins;
