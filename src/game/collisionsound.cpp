@@ -65,7 +65,6 @@ struct SoundTuple {
     float gain;
 };
 struct KeyInfo {
-    u32 Key(void) const;
     int pool, first, second;
 };
 
@@ -340,9 +339,8 @@ int IsCollisionSoundRecent(CollisionSoundManager* self, const CollShape* first, 
 
 inline u32 PairKey(int first, int second) {
     if (first < 0 || second < 0) return (u32)-1;
-    u32 key = (second << 16) | (first & 0xffff);
-    if (first < second) key = (first << 16) | (second & 0xffff);
-    return key;
+    if (first < second) return (first << 16) | (second & 0xffff);
+    return (second << 16) | (first & 0xffff);
 }
 
 void PlayCollisionSound(CollisionSoundManager* self, const RVec3* position, CollShape* first, CollShape* second,
@@ -400,18 +398,9 @@ void InitializeSoundPools(CollisionSoundManager* self) {
     }
 }
 
-inline u32 KeyInfo::Key(void) const {
-    int second = this->second;
-    int first = this->first;
-    if (first < 0 || second < 0) return (u32)-1;
-    u32 key = (second << 16) | (first & 0xffff);
-    if (first < second) key = (first << 16) | (second & 0xffff);
-    return key;
-}
-
 void BuildCollisionSoundTree(CollisionSoundManager* self) {
     for (int i = 0; i < 43; i++) {
-        self->nodes[i].key = gCollisionKeyInfo[i].Key();
+        self->nodes[i].key = PairKey(gCollisionKeyInfo[i].first, gCollisionKeyInfo[i].second);
         self->nodes[i].pool = self->pools + gCollisionKeyInfo[i].pool;
         self->nodes[i].left = 0;
         self->nodes[i].right = 0;
