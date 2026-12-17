@@ -604,7 +604,7 @@ PickupCounts CollectPickups(int player) {
             ValVec3 l;
             BoxShape* dims;
             InverseTransformPoint(&l, gPickupTracks[player].pos, &rec->mtx);
-            dims = (BoxShape*)car->child;
+            dims = car->child;
             f32 x = l.x;
             lo.x = MinF(x, 0.0f) - 1.1f * dims->HalfX();
             lo.y = MinF(l.z, 0.0f) - 1.1f * dims->HalfZ();

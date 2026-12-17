@@ -127,8 +127,10 @@ struct SpherePart {
     f32 radius;      // offset 0xC
 };
 
+class OrientedBoxShape;
+
 // A group of collision volumes ('GRUP', 0x184 bytes; vtable 0x803339B8): parts at 0x178 (count 0x174) and a
-// child set at 0x17C. Built by the SphereGroup constructor (retail fn_8019FFD8), which carbody and obstacles call. Class name unproven.
+// box around them at 0x17C. Built by the SphereGroup constructor (retail fn_8019FFD8), which carbody and obstacles call. Class name unproven.
 class SphereGroup : public CollShape {
 public:
     SphereGroup(const ValMatrix* a, CollVolume* b);
@@ -150,7 +152,7 @@ public:
     f32 base_radius;   // offset 0x170
     s32 count;  // offset 0x174: parts
     f32 radius;   // offset 0x178
-    u8* child;  // offset 0x17C: the child set
+    OrientedBoxShape* child;  // offset 0x17C: the box around them
     s32 last_update_frame;   // offset 0x180
 };
 
@@ -272,7 +274,6 @@ public:
     OrientedBoxShape(const ValMatrix* a, const RVec3& c, CollVolume* b, f32 s0, f32 s1, f32 hx, f32 hy, f32 hz);
     virtual void UpdatePosition(void);
     virtual ValMatrix* vf54(void);
-    virtual ~OrientedBoxShape(void);
     RVec3 centre;        // offset 0x38
     ValMatrix pose;           // offset 0x44: its own copy of the frame's rotation, and (0x68) its world centre (vf54)
 };
@@ -405,8 +406,8 @@ void SwapPMesh(PMesh* mesh);
 PMesh* LoadPMesh(const char* name);
 void ReleasePMesh(PMesh* mesh);
 void DrawPMeshWireframe(PMesh* mesh, const ValMatrix* xf);
-void AddSpherePart(CollShape* grp, const RVec3& center, const RVec3& , f32 sphere_radius, f32 stiffness, f32 skin, f32 , f32 );  // adds a sphere to a group
-void SetSphereGroupBox(CollShape* grp, CollShape* box);  // sets the group's box
+void AddSpherePart(CollShape* grp, const RVec3& center, const RVec3& mat, f32 sphere_radius, f32 stiffness, f32 skin, f32 m, f32 im);  // adds a sphere to a group
+void SetSphereGroupBox(CollShape* grp, OrientedBoxShape* box);  // sets the group's box
 }
 
 #endif

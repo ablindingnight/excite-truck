@@ -313,7 +313,7 @@ void Obstacle::Init(BodyDesc* d) {
                     RVec3(1.0f, 1.0f, 1.0f), r, k, skin, 1.0f, 0.0f);
         AddSpherePart(shape, RVec3(0.0f, 0.0f, q->shape.f[2] / 2.0f - r),
                     RVec3(1.0f, 1.0f, 1.0f), r, k, skin, 1.0f, 0.0f);
-        CollShape* box = (CollShape*)new ("horse-box") OrientedBoxShape(&mtx, origin, this, k, skin, 0.3f, 0.3f, 0.3f);
+        OrientedBoxShape* box = new ("horse-box") OrientedBoxShape(&mtx, origin, this, k, skin, 0.3f, 0.3f, 0.3f);
         SetSphereGroupBox(shape, box);
         corners = 0;
         break;

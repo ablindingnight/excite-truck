@@ -614,7 +614,7 @@ void BuildCarBodyCollision(CarBody* car, CarDesc* desc) {
     AddSpherePart(car->body_shape, BodyPoint(car, 0.0f, In(10.0f) + yFront, zFront), front, 0.45f, stiff, damp, mass, invMass);
     AddSpherePart(car->body_shape, BodyPoint(car, xFront, In(10.0f) + yFront, zFront), front, 0.45f, stiff, damp, mass, invMass);
     RVec3 center(0.5f * (maxX + minX), 0.5f * (maxY + minY), 0.5f * (maxZ + minZ));
-    CollShape* box = new ("car_box") OrientedBoxShape(&car->mtx, center, car, 5.0f * stiff, damp, 0.5f * (maxX - minX), 0.5f * (maxY - minY),
+    OrientedBoxShape* box = new ("car_box") OrientedBoxShape(&car->mtx, center, car, 5.0f * stiff, damp, 0.5f * (maxX - minX), 0.5f * (maxY - minY),
                           0.5f * (maxZ - minZ));
     SetSphereGroupBox(car->body_shape, box);
     car->AddShape(car->body_shape);
