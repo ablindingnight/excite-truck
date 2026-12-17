@@ -608,7 +608,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
     UIWidget* p;
     gUIWidgetGroup = desc->group;
     switch (desc->type) {
-    case 5: {
+    case kWidgetStaticText: {
         UIStyle* text = FindStyle(styles, desc->style, 3);
         if (text) {
             value = FindStyle(styles, desc->style, 2);
@@ -627,7 +627,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
-    case 28: {
+    case kWidgetStyledText: {
         UIStyle* text;
         if (desc->name[0] == '#') {
             text = FindStyle(styles, desc->name + 1, 3);
@@ -655,13 +655,13 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
-    case 31: {
+    case kWidgetColumn: {
         UIStyle* column = FindStyle(styles, desc->name, 0xd);
         p = new ("Column") Column((FormattedChoiceDescriptor*)desc, (UITable*)(column ? column->value : (void*)gGenericUITable), (int)(column ? column->arg1 : 0));
         widgets[count++] = p;
         break;
     }
-    case 2: {
+    case kWidgetButton: {
         UIStyle* button = FindStyle(styles, desc->style, 0);
         UIStyle* text = desc->name[0] == '#' ? FindStyle(styles, desc->name + 1, 3) : 0;
         void* image = button ? button->arg1 : 0;
@@ -677,7 +677,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
-    case 42: {
+    case kWidgetFadeButton: {
         UIStyle* button = FindStyle(styles, desc->style, 0);
         value = FindStyle(styles, desc->style, 2);
         void* image = button ? button->arg1 : 0;
@@ -689,16 +689,16 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
-    case 3:
+    case kWidgetUnsupportedBButton:
         DebugPrint("BButtons aren't supported anymore.  If you want one, talk to Chris");
         break;
-    case 34:
+    case kWidgetBack:
         p = new ("BackWidget") BackWidget(desc->name, 1, 1, 1, desc->kind);
         widgets[count++] = p;
         break;
-    case 17:
+    case kWidgetUnsupportedStamproll:
         DebugPrint("Stamprolls are not supported anymore, talk to Chris if you think you want one.");
-    case 33: {
+    case kWidgetArt: {
         int useStyle = desc->flags == 2 || desc->flags == 4 || desc->flags == 5;
         value = FindStyle(styles, desc->style, 2);
         UIStyle* text = FindStyle(styles, desc->style, 3);
@@ -713,27 +713,27 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
-    case 13: {
+    case kWidgetCheckBox: {
         UIStyle* flag = FindStyle(styles, desc->style, 1);
         p = new ("CheckBox") CheckBox(desc->x, desc->y, desc->name, (unsigned char*)(flag ? flag->value : &gUIDefaultCheckValue), desc->flags);
         widgets[count++] = p;
         break;
     }
-    case 14: {
+    case kWidgetRadioButton: {
         UIStyle* style = FindStyle(styles, desc->style, 2);
         p = new ("RadioButton") RadioButton(desc->x, desc->y, desc->field9c, style ? style->value : &gUIDefaultIntValue,
                                             new ("rimg") UIImageRef(desc->name, desc->flags));
         widgets[count++] = p;
         break;
     }
-    case 15: {
+    case kWidgetBRadioButton: {
         UIStyle* style = FindStyle(styles, desc->style, 2);
         p = new ("BRadioButton") RadioButton(desc->x, desc->y, desc->field9c, style ? style->value : &gUIDefaultIntValue,
                                                              make_image(desc->name, 2, -1, -1));
         widgets[count++] = p;
         break;
     }
-    case 8: {
+    case kWidgetIntRange: {
         void* value;
         void* low;
         void* high;
@@ -764,7 +764,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
-    case 18: {
+    case kWidgetFloatRange: {
         UIStyle* range = FindStyle(styles, desc->style, 9);
         float low = 0.0f;
         float high = 1.0f;
@@ -791,19 +791,19 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
-    case 6: {
+    case kWidgetFloatNumber: {
         value = FindStyle(styles, desc->style, 9);
         p = new ("Numeric") Numeric(desc->x, desc->y, value ? value->FloatValue() : &gUIDefaultFloatValue, 100.0f, desc->name, 0.0f, desc->flags);
         widgets[count++] = p;
         break;
     }
-    case 7: {
+    case kWidgetIntNumber: {
         value = FindStyle(styles, desc->style, 2);
         p = new ("IntNumeric") IntNumeric(desc->x, desc->y, (int*)(value ? value->value : &gUIDefaultIntValue), 1.0f, desc->name, 0.0f, desc->flags);
         widgets[count++] = p;
         break;
     }
-    case 9: {
+    case kWidgetSpinControl: {
         UIStyle* spin = FindStyle(styles, desc->style, 0xc);
         void* target = spin ? spin->value : (void*)&sDefaultSpin;
         s32 left, x, right, line;
@@ -835,7 +835,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         }
         break;
     }
-    case 49: {
+    case kWidgetMutableChoice: {
         UIStyle* list = FindStyle(styles, desc->style, 0x10);
         s32 left, x, right, line;
         GetSpinCtlLayout(&left, &x, &right, &line, desc->x, desc->y, desc->dx);
@@ -844,7 +844,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
-    case 10: {
+    case kWidgetStringChoice: {
         UIStyle* multi = FindStyle(styles, desc->style, 7);
         void* value = &gUIDefaultIntValue;
         const char* list = gUIDefaultChoices;
@@ -867,7 +867,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
-    case 16: {
+    case kWidgetTabButton: {
         UIStyle* style = FindStyle(styles, desc->style, 2);
         p = new ("TabButton") TabButton(desc->x, desc->y, desc->field9c,
                                            style ? style->value : &gUIDefaultTabValue,
@@ -875,7 +875,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
-    case 27: {
+    case kWidgetBTabButton: {
         UIStyle* style = FindStyle(styles, desc->style, 2);
         p = new ("BTabButton") TabButton(desc->x, desc->y, desc->field9c,
                                            style ? style->value : &gUIDefaultTabValue,
@@ -883,7 +883,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
-    case 11: {
+    case kWidgetTextInput: {
         UIStyle* input = FindStyle(styles, desc->style, 3);
         void* buffer = sDefaultInput;
         void* capacity = (void*)0x40;
@@ -895,7 +895,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
-    case 26: {
+    case kWidgetCustom: {
         UIStyle* custom = FindStyle(styles, desc->style, 5);
         if (custom) {
             widgets[count++] = new ("Custom")
@@ -908,13 +908,13 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         }
         break;
     }
-    case 35: {
+    case kWidgetCircleList: {
         UIStyle* list = FindStyle(styles, desc->style, 0xa);
         p = new ("CircleList") CircleList(desc, list ? (StringList*)list->value : gGenericList);
         widgets[count++] = p;
         break;
     }
-    case 23: {
+    case kWidgetListBox: {
         UIStyle* selected = FindStyle(styles, desc->style, 2);
         UIStyle* list = FindStyle(styles, desc->style, 0xa);
         UIStyle* view = FindStyle(styles, desc->style, 0xb);
@@ -924,7 +924,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
-    case 20: {
+    case kWidgetVerticalScrollBar: {
         UIStyle* view = FindStyle(styles, desc->style, 0xb);
         p = new ("VScrollBar") ScrollBar(desc->x - 3, desc->y + 21, desc->dx, desc->dy - 40,
                                view ? view->value : (void*)&sDefaultView, 0);
@@ -935,7 +935,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
-    case 21: {
+    case kWidgetHorizontalScrollBar: {
         UIStyle* view = FindStyle(styles, desc->style, 0xb);
         p = new ("HScrollBar") ScrollBar(desc->x + 21, desc->y, desc->dx - 40, desc->dy,
                                view ? view->value : (void*)&sDefaultView, 1);
@@ -946,14 +946,14 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
-    case 12: {
+    case kWidgetControlBinding: {
         UIStyle* control = FindStyle(styles, desc->style, 4);
         p = new ("CDetect") CDetect(desc->x, desc->y, control ? (const char*)control->arg1 : "Unmapped control",
                                (Binding*)(control ? control->value : (void*)&sDefaultControl), 6);
         widgets[count++] = p;
         break;
     }
-    case 36: {
+    case kWidgetBottomBar: {
         UIStyle* selected = FindStyle(styles, desc->style, 2);
         UIStyle* list = FindStyle(styles, desc->style, 0xa);
         p = new ("BottomBar") BottomBar(desc->x, desc->y, list ? (StringList*)list->value : gGenericMenuList,
@@ -961,7 +961,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
-    case 37: {
+    case kWidgetBarTab: {
         UIStyle* selected = FindStyle(styles, desc->style, 2);
         UIStyle* list = FindStyle(styles, desc->style, 0xa);
         p = new ("BarTab") BarTab(desc->x, desc->y, list ? (StringList*)list->value : gGenericMenuList,
@@ -969,13 +969,13 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
-    case 38: {
+    case kWidgetMenuImage: {
         UIStyle* menu = FindStyle(styles, desc->style, 0xe);
         p = new ("MenuImage") MenuImage(desc, menu ? menu->value : (void*)gGenericButtonList);
         widgets[count++] = p;
         break;
     }
-    case 39: {
+    case kWidgetMovie: {
         UIStyle* movie = FindStyle(styles, desc->style, 3);
         if (movie) {
             p = new ("MovieWidget") MovieWidget(desc, (const char*)movie->value);
@@ -986,7 +986,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         }
         break;
     }
-    case 54: {
+    case kWidgetModel: {
         UIStyle* model = FindStyle(styles, desc->style, 0x13);
         UIStyle* name = FindStyle(styles, desc->style, 3);
         if (model) {
@@ -998,35 +998,35 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         }
         break;
     }
-    case 41:
+    case kWidgetDynamicBackground:
         p = new ("DynamicLoadBackground") DynamicLoadBackground(desc);
         widgets[count++] = p;
         break;
-    case 43: {
+    case kWidgetTextBox: {
         UIStyle* text = FindStyle(styles, desc->style, 3);
         p = new ("TextBox") TextBox((int)(text ? text->value : 0), desc);
         widgets[count++] = p;
         break;
     }
-    case 44: {
+    case kWidgetButtonList: {
         UIStyle* menu = FindStyle(styles, desc->style, 0xe);
         p = new ("ButtonList") ButtonList((CycleList*)(menu ? menu->value : (void*)gGenericButtonList), desc);
         widgets[count++] = p;
         break;
     }
-    case 45:
+    case kWidgetRotatingImage:
         p = new ("RotImage") RotImage(desc);
         widgets[count++] = p;
         break;
-    case 46:
+    case kWidgetControlButton:
         p = new ("ControlButton") ControlButton(desc);
         widgets[count++] = p;
         break;
-    case 47:
+    case kWidgetColorBackground:
         p = new ("ColorBackground") ColorBackground(desc);
         widgets[count++] = p;
         break;
-    case 48: {
+    case kWidgetTopTabDisplay: {
         UIStyle* tabs = FindStyle(styles, desc->style, 0xf);
         UIStyle* text = FindStyle(styles, desc->style, 3);
         void* first = tabs ? tabs->value : (void*)gGenericTabList;
@@ -1034,11 +1034,11 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
-    case 51:
+    case kWidgetTabBox:
         p = new ("TabBox") TabBox(desc);
         widgets[count++] = p;
         break;
-    case 50: {
+    case kWidgetSimpleSlider: {
         UIStyle* range = FindStyle(styles, desc->style, 9);
         UIStyle* steps = FindStyle(styles, desc->style, 2);
         p = new ("SimpleSlider") SimpleSlider(desc, (float*)(range ? range->value : 0), steps ? *(int*)steps->value : 10,
@@ -1047,13 +1047,13 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
-    case 52: {
+    case kWidgetSwfMovie: {
         UIStyle* movie = FindStyle(styles, desc->style, 0x11);
         p = new ("UISW2Movie") UISW2Movie(desc, (SwfAnim*)(movie ? movie->value : 0));
         widgets[count++] = p;
         break;
     }
-    case 53: {
+    case kWidgetDynamicTexture: {
         UIStyle* texture = FindStyle(styles, desc->style, 0x12);
         UIStyle* frame = FindStyle(styles, desc->style, 2);
         p = new ("DynoTexWidget") DynoTexWidget(desc, (DynoTex*)(texture ? texture->value : 0), (int*)(frame ? frame->value : 0));
@@ -1132,11 +1132,11 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
     }
     *out = win;
     UIDesc* d;
-    for (d = layout->descs; d->type; d++) {
+    for (d = layout->descs; d->type != kWidgetEnd; d++) {
     }
     if (layout->hasBack) {
         map->back = LoadLayoutFile("back.lyt");
-        for (d = map->back->descs; d->type; d++) {
+        for (d = map->back->descs; d->type != kWidgetEnd; d++) {
         }
     }
     int i;
@@ -1154,11 +1154,11 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
         }
     }
     if (layout->hasBack) {
-        for (d = map->back->descs; d->type; d++) {
+        for (d = map->back->descs; d->type != kWidgetEnd; d++) {
             CreateWidgetFromDesc(win, d, styles);
         }
     }
-    for (d = layout->descs; d->type; d++) {
+    for (d = layout->descs; d->type != kWidgetEnd; d++) {
         CreateWidgetFromDesc(win, d, styles);
     }
     int haveBack = 0;

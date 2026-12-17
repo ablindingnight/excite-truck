@@ -52,7 +52,7 @@ UILayout* LoadLayoutFile(const char* name) {
                 SwapWord(&elem->fielda8);
                 SwapWord(&elem->fieldac);
                 SwapWord(&elem->fieldb0);
-                if (elem->type == 0) {
+                if (elem->type == kWidgetEnd) {
                     break;
                 }
                 if (elem->name[0] == '|') {
@@ -81,7 +81,7 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
     memset(f->descs, 0, sizeof(UIDesc) * 0x100);
     int n = 0;
     UIDesc* elem = &f->descs[n++];
-    elem->type = 0x21;
+    elem->type = kWidgetArt;
     elem->flags = 6;
     elem->x = 0;
     elem->y = 0;
@@ -89,7 +89,7 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
     elem->dy = 480;
     strcpy(elem->name, "savebkg1.img");
     elem = &f->descs[n++];
-    elem->type = 0x1C;
+    elem->type = kWidgetStyledText;
     strcpy(elem->name, desc->name);
     elem->x = 320;
     elem->y = 30;
@@ -112,7 +112,7 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
         }
         if (t == 9) {
             elem = &f->descs[n++];
-            elem->type = 0x32;
+            elem->type = kWidgetSimpleSlider;
             elem->x = 270;
             elem->y = y;
             elem->dx = 138;
@@ -120,7 +120,7 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
             strcpy(elem->style, item->name);
         } else if (t == 3) {
             elem = &f->descs[n++];
-            elem->type = 0x1C;
+            elem->type = kWidgetStyledText;
             sprintf(elem->name, "#%s", item->name);
             elem->x = 300;
             elem->y = y;
@@ -135,7 +135,7 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
             elem->field84 = 2;
         } else if (t == 16 || t == 7) {
             elem = &f->descs[n++];
-            elem->type = (t == 16) ? 0x31 : 10;
+            elem->type = (t == 16) ? kWidgetMutableChoice : kWidgetStringChoice;
             elem->x = 300;
             elem->y = y;
             elem->dx = 114;
@@ -145,7 +145,7 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
         } else if (t == 0) {
             label = 0;
             elem = &f->descs[n++];
-            elem->type = 2;
+            elem->type = kWidgetButton;
             elem->flags = 25;
             elem->x = 200;
             elem->y = y;
@@ -158,7 +158,7 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
                 continue;
             }
             elem = &f->descs[n++];
-            elem->type = 7;
+            elem->type = kWidgetIntNumber;
             elem->x = 200;
             elem->y = y;
             elem->dx = 114;
@@ -167,7 +167,7 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
             strcpy(elem->name, "%d");
         } else if (t == 12) {
             elem = &f->descs[n++];
-            elem->type = 9;
+            elem->type = kWidgetSpinControl;
             elem->x = 200;
             elem->y = y;
             elem->dx = 114;
@@ -176,7 +176,7 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
             strcpy(elem->name, "text");
         } else if (t == 10) {
             elem = &f->descs[n++];
-            elem->type = 0x17;
+            elem->type = kWidgetListBox;
             elem->x = 200;
             elem->y = y;
             elem->dx = 200;
@@ -186,7 +186,7 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
         } else if (t == 5) {
             if (item->name) {
                 elem = &f->descs[n++];
-                elem->type = 26;
+                elem->type = kWidgetCustom;
                 elem->x = 200;
                 elem->y = y;
                 elem->dx = 200;
@@ -197,7 +197,7 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
         }
         if (label && item->name) {
             elem = &f->descs[n++];
-            elem->type = 0x1C;
+            elem->type = kWidgetStyledText;
             strcpy(elem->name, item->name);
             elem->x = 100;
             elem->y = y;

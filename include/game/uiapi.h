@@ -5,6 +5,56 @@ struct gArtSet;
 // uiapi.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
+// Only kinds reached by the factory, plus the terminator, are named.
+enum UIWidgetKind {
+    kWidgetEnd = 0,
+    kWidgetButton = 2,
+    kWidgetUnsupportedBButton = 3,
+    kWidgetStaticText = 5,
+    kWidgetFloatNumber = 6,
+    kWidgetIntNumber = 7,
+    kWidgetIntRange = 8,
+    kWidgetSpinControl = 9,
+    kWidgetStringChoice = 10,
+    kWidgetTextInput = 11,
+    kWidgetControlBinding = 12,
+    kWidgetCheckBox = 13,
+    kWidgetRadioButton = 14,
+    kWidgetBRadioButton = 15,
+    kWidgetTabButton = 16,
+    kWidgetUnsupportedStamproll = 17,
+    kWidgetFloatRange = 18,
+    kWidgetVerticalScrollBar = 20,
+    kWidgetHorizontalScrollBar = 21,
+    kWidgetListBox = 23,
+    kWidgetCustom = 26,
+    kWidgetBTabButton = 27,
+    kWidgetStyledText = 28,
+    kWidgetColumn = 31,
+    kWidgetArt = 33,
+    kWidgetBack = 34,
+    kWidgetCircleList = 35,
+    kWidgetBottomBar = 36,
+    kWidgetBarTab = 37,
+    kWidgetMenuImage = 38,
+    kWidgetMovie = 39,
+    kWidgetDynamicBackground = 41,
+    kWidgetFadeButton = 42,
+    kWidgetTextBox = 43,
+    kWidgetButtonList = 44,
+    kWidgetRotatingImage = 45,
+    kWidgetControlButton = 46,
+    kWidgetColorBackground = 47,
+    kWidgetTopTabDisplay = 48,
+    kWidgetMutableChoice = 49,
+    kWidgetSimpleSlider = 50,
+    kWidgetTabBox = 51,
+    kWidgetSwfMovie = 52,
+    kWidgetDynamicTexture = 53,
+    kWidgetModel = 54,
+};
+
+
 // One widget in a version 5 layout. autolyt.cpp loads or builds it and uiapi.cpp creates the widget.
 struct UIDesc {
     u32 type;           // 0x00 widget kind
