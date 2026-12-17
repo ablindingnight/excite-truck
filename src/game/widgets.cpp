@@ -1332,7 +1332,7 @@ void Input::DrawCanvas(void* context) {
     initialTop = top;
     SetCanvasClip(context, initialLeft, initialTop, initialLeft + Width(), bottom);
     UIWidget::DrawCanvas(context);
-    if ((void *) second != 0) {
+    if (second != 0) {
         imageTop = top;
         imageLeft = left;
         DrawClippedImageH((ObservedClipPrefix*)context, second, imageLeft, imageTop, Width(), 0);
