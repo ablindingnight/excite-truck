@@ -97,6 +97,10 @@ struct ObjRot {
         ScaleVector(&rot.y, m.y, scale);
         ScaleVector(&rot.z, m.z, scale);
     }
+    void Randomize(const ObjScale& limits) {
+        scale = GetRandomFloatInRange(0, limits.min, limits.max);
+        SetRotY(GetRandomFloatInRange(0, 0.0f, 6.2831855f));
+    }
     void SetRotY(f32 angle) {
         rot.SetRotY(angle);
         Set(rot);
@@ -110,8 +114,6 @@ struct ObjectPlacer {
     ~ObjectPlacer(void) { SafeDelete(model); }
 
     void InitializeFromConfig(ValueNode* node);
-    void InitRotations(void);
-    void Spin(void);
     void Draw(ValMatrix* x);
     s32 weight;        // offset 0x0
     u8 facing;         // offset 0x4
@@ -234,23 +236,6 @@ void InitGroundObjects(void) {
 
 }  // extern "C"
 
-inline void ObjectPlacer::InitRotations(void) {
-    u32 k;
-    ObjRot* r = rots;
-    for (k = 0; k < 16; k++, r++) {
-        r->scale = GetRandomFloatInRange(0, scale.min, scale.max);
-        r->SetRotY(GetRandomFloatInRange(0, 0.0f, 6.2831855f));
-    }
-}
-
-inline void ObjectPlacer::Spin(void) {
-    ObjRot* r = rots;
-    for (u32 k = 0; k < 16; k++, r++) {
-        r->scale = GetRandomFloatInRange(0, scale.min, scale.max);
-        r->SetRotY(GetRandomFloatInRange(0, 0.0f, 6.2831855f));
-    }
-}
-
 inline ObjModel::ObjModel(ValueNode* source) {
     MPrim* prim;
     const char* file = source->GetValue("model");
@@ -289,7 +274,11 @@ inline void ObjectPlacer::InitializeFromConfig(ValueNode* node) {
     scale.min = node->GetFloat("min_scale", 1.0f);
     scale.max = node->GetFloat("max_scale", 1.0f);
     facing = node->GetBool("axis_facing", 0);
-    InitRotations();
+    u32 k;
+    ObjRot* r = rots;
+    for (k = 0; k < 16; k++, r++) {
+        r->Randomize(scale);
+    }
     scale.dirty = 0;
 }
 
@@ -474,7 +463,10 @@ inline void ObjectPlacer::Draw(ValMatrix* x) {
         return;
     }
     if (scale.dirty) {
-        this->Spin();
+        ObjRot* r = rots;
+        for (u32 k = 0; k < 16; k++, r++) {
+            r->Randomize(scale);
+        }
         scale.dirty = 0;
     }
     if (this->facing) {
