@@ -429,9 +429,7 @@ void Ball::Update(void) {
 }
 
 // The ball's draw state in the frame buffer (Ball::FillDrawState writes it). Name unproven.
-struct BallPose {
-    ValMatrix mtx;   // offset 0x0
-    s16 hint;   // offset 0x30
+struct BallPose : PhobPose {
     u8 active;  // offset 0x32
 };
 
