@@ -254,7 +254,7 @@ public:
     virtual f32 Radius(void);
     virtual void DrawDebug(void);
     virtual ~BoxShape(void) {}
-    virtual ValMatrix* vf50(void) const;  // the frame it collides in
+    virtual const ValMatrix* vf50(void) const;  // the frame it collides in
     f32 HalfX(void) const { return half.x; }  // Names of the getters unproven
     f32 HalfY(void) const { return half.y; }
     f32 HalfZ(void) const { return half.z; }

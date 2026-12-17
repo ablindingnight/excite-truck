@@ -114,14 +114,14 @@ public:
 
 class FacingTestInst : public TrackInst {
 public:
-    FacingTestInst(u8* d, s32 i) {
+    FacingTestInst(const ValMatrix* d, s32 i) {
         data = d;
         id = i;
     }
     virtual void Update(void* ctx);
 
-    u8* data;  // offset 0x4
-    s32 id;    // offset 0x8
+    const ValMatrix* data;  // offset 0x4
+    s32 id;                 // offset 0x8
 };
 }  // namespace
 
@@ -956,7 +956,7 @@ inline void FacingTestTMH::Draw(TObj* list) {
 }
 
 inline void FacingTestTMH::Add(void* scene, const TObj* o, s32 id) {
-    u8* data = (u8*)&o->d2C;
+    const ValMatrix* data = (const ValMatrix*)o->Data();
     AddMListObject(scene, new ("mlfto") FacingTestInst(data, id));
 }
 
@@ -1026,7 +1026,7 @@ inline void ScrollList::Draw(void* ctx) {
 }
 
 inline void FacingTestInst::Update(void* ctx) {
-    if (IsMListPieceVisible(ctx, id) && !IsFaceFacingCamera((const ValMatrix*)data)) {
+    if (IsMListPieceVisible(ctx, id) && !IsFaceFacingCamera(data)) {
         HideMListPiece(ctx, id);
     }
 }

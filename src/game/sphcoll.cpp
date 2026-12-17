@@ -112,10 +112,10 @@ int CollideSpherePolyhedron(const ValVec3* sphere_center, PolyShape* shape, RVec
     PolyPush* q;
     f32 t;
     f32 sum;
-    ValMatrix* g;
+    const ValMatrix* g;
     f32 k;
     f32 a;
-    ValMatrix* f;
+    const ValMatrix* f;
     int count;
     f32 pen;
     f32 sq;
@@ -330,8 +330,8 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
     RVec3 ib2;
     RVec3 ta2;
     RVec3 tb2;
-    ValMatrix* fp;
-    ValMatrix* fq;
+    const ValMatrix* fp;
+    const ValMatrix* fq;
     RigidBody* pb;
     RigidBody* qb;
     s32 shape_surface = shape->surface;
@@ -727,7 +727,7 @@ int CollideSphereSphere(SphereShape* sphere, SphereShape* other_sphere, u32 a, u
 // Sphere (centre c, radius r) against the side of tube q: in tube space, within the half length and off
 // the axis, a contact at the tube surface with the radial normal.
 int CollideSphereTubeSide(CollShape* shape, const RVec3* sphere_center, TubeShape* tube, f32 sphere_radius) {
-    ValMatrix* f = tube->frame;
+    const ValMatrix* f = tube->frame;
     RVec3 local_center;
     local_center.x = sphere_center->x - f->pos.x;
     local_center.y = sphere_center->y - f->pos.y;
@@ -765,7 +765,7 @@ int CollideSphereTubeSide(CollShape* shape, const RVec3* sphere_center, TubeShap
                 s.x *= k;
                 s.z = local_center.z;
                 s.y *= k;
-                ValMatrix* m = tube->frame;
+                const ValMatrix* m = tube->frame;
                 MulVecM(&w, &s, &m->rot);
                 w.x += m->pos.x;
                 w.y += m->pos.y;
@@ -886,7 +886,7 @@ int collide_explicit_sphere_box(CollShape* shape, BoxShape* box, const RVec3* sp
         n.z = d.z * k;
         if (debug) {
             DebugPrint("colliding! cylinder_box(%p, %p: %d)", shape, box, shape->surface);
-            ValMatrix* pf = shape->frame;
+            const ValMatrix* pf = shape->frame;
             DebugPrint("%f,%f,%f", pf->pos.x, pf->pos.y, pf->pos.z);
             DebugPrint("comp = %f!", sphere_radius);
         }
@@ -902,7 +902,7 @@ int collide_explicit_sphere_box(CollShape* shape, BoxShape* box, const RVec3* sp
     return 0;
 }
 
-ValMatrix* BoxShape::vf50(void) const { return this->frame; }
+const ValMatrix* BoxShape::vf50(void) const { return this->frame; }
 
 f32 gCarOnCarFriction = 0.8f;           // 0.8, car-on-car friction
 
@@ -946,7 +946,7 @@ int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, c
         const ValVec3* qpos = &box->vf50()->pos;
         d2 = PSVECSquareDistance(&sphere->world_center, qpos);
     } else {
-        ValMatrix* m = box->vf50();
+        const ValMatrix* m = box->vf50();
         MulVecM(&w, off, &m->rot);
         w.x = w.x + m->pos.x;
         w.y = w.y + m->pos.y;
@@ -1063,7 +1063,7 @@ int CollideSphereRing(SphereShape* sphere, RingVol* ring) {
     RVec3 n;
     RVec3 w;
     RVec3 world_normal;
-    ValMatrix* f = ring->frame;
+    const ValMatrix* f = ring->frame;
     InverseTransformPoint(&local_center, sphere->world_center, f);
     f32 sphere_radius = sphere->radius;
     f32 R = ring->inner;
@@ -1091,7 +1091,7 @@ int CollideSphereRing(SphereShape* sphere, RingVol* ring) {
             n.z = local_center.z - a.z;
             PSVECNormalize(&n, &n);
             a.z = local_center.z;
-            ValMatrix* m = ring->frame;
+            const ValMatrix* m = ring->frame;
             MulVecM(&w, &a, &m->rot);
             w.x += m->pos.x;
             w.y += m->pos.y;
@@ -1112,7 +1112,7 @@ int CollideSphereCapsule(CollShape* shape, const RVec3* sphere_center, TubeShape
         return 1;
     }
     TubeShape* t = (TubeShape*)tube;
-    ValMatrix* m = t->frame;
+    const ValMatrix* m = t->frame;
     f32 h = t->Half();
     RVec3 a;
     RVec3 b;
@@ -1156,7 +1156,7 @@ void CollideSphereFlatSphere(SphereShape* sphere, FlatSphereShape* flat_sphere) 
 
 // Sets flat sphere q's radius from how edge-on it is to p, then collides them.
 void CollideTubeFlatSphere(TubeShape* tube, FlatSphereShape* flat_sphere) {
-    ValMatrix* f = tube->frame;
+    const ValMatrix* f = tube->frame;
     RVec3 d;
     d.x = f->pos.x - flat_sphere->world_center.x;
     d.y = f->pos.y - flat_sphere->world_center.y;
@@ -1239,7 +1239,7 @@ void CollideFlatSpheres(FlatSphereShape* flat_sphere, FlatSphereShape* other_fla
 
 // Sets flat sphere p's radius from how edge-on it is to ring q, then collides them.
 void CollideFlatSphereRing(FlatSphereShape* flat_sphere, RingVol* ring) {
-    RVec3* c = &ring->frame->pos;
+    const RVec3* c = &ring->frame->pos;
     RVec3 d;
     d.x = c->x - flat_sphere->world_center.x;
     d.y = c->y - flat_sphere->world_center.y;
@@ -1420,7 +1420,7 @@ int CollideTubeAndCaps(TubeShape* tube, TubeShape* other_tube) {
     if (hit) {
         return 1;
     }
-    ValMatrix* m = tube->frame;
+    const ValMatrix* m = tube->frame;
     f32 h = tube->Half();
     RVec3 a;
     RVec3 b;
@@ -1436,8 +1436,8 @@ int CollideTubeAndCaps(TubeShape* tube, TubeShape* other_tube) {
 
 // Capsule p against capsule q: bounding spheres, then the axis segments, then p's end spheres.
 int CollideCapsuleCapsule(TubeShape* tube, TubeShape* other_tube) {
-    ValMatrix* fq = other_tube->frame;
-    ValMatrix* fp = tube->frame;
+    const ValMatrix* fq = other_tube->frame;
+    const ValMatrix* fp = tube->frame;
     RVec3 d;
     d.x = fp->pos.x - fq->pos.x;
     d.y = fp->pos.y - fq->pos.y;
@@ -1452,7 +1452,7 @@ int CollideCapsuleCapsule(TubeShape* tube, TubeShape* other_tube) {
         if (hit) {
             return 1;
         }
-        ValMatrix* m = tube->frame;
+        const ValMatrix* m = tube->frame;
         f32 h = tube->Half();
         RVec3 a;
         RVec3 b;
@@ -1676,8 +1676,8 @@ int CollideTubeWithBox(TubeShape* tube, BoxShape* box) {
 
 // Capsule p against q, with the centre offset kept for a debug view that is compiled out.
 int CollideTubeBox(TubeShape* tube, BoxShape* box) {
-    ValMatrix* fq = box->vf50();
-    ValMatrix* fp = tube->frame;
+    const ValMatrix* fq = box->vf50();
+    const ValMatrix* fp = tube->frame;
     f32 x = fp->pos.x - fq->pos.x;
     f32 y = fp->pos.y - fq->pos.y;
     f32 z = fp->pos.z - fq->pos.z;
@@ -1777,7 +1777,7 @@ void AddCollVolumeOffset(CollVolume* owner, RVec3* position) {
 
 // World centre = frame * local centre.
 void SphereShape::UpdatePosition(void) {
-    ValMatrix* f = frame;
+    const ValMatrix* f = frame;
     MulVecM(&world_center, &center, &f->rot);
     world_center.x = world_center.x + f->pos.x;
     world_center.y = world_center.y + f->pos.y;
@@ -1920,7 +1920,7 @@ void AttachedSphereShape::UpdatePosition(void) {
 void AttachedSphereShape::OnImpulse(const RVec3* impulse, const RVec3* contact_point, int kind, void* ctx, void* by) {
     CollShape::OnImpulse(impulse, contact_point, kind, ctx, by);
     f32 d = -PSVECDotProduct(&this->frame->rot.y, impulse);
-    ValMatrix* f = this->frame;
+    const ValMatrix* f = this->frame;
     f32 x = impulse->x + f->rot.y.x * d;
     f32 y = impulse->y + f->rot.y.y * d;
     f32 z = impulse->z + f->rot.y.z * d;
@@ -1996,7 +1996,7 @@ void BoxSphereShape::CollideGround(void) {
                 RVec3 imp;
                 RVec3 f;
                 RVec3 fr;
-                ValMatrix* m = this->frame;
+                const ValMatrix* m = this->frame;
                 MulVecM(&w, corners + i, &m->rot);
                 w.x = w.x + m->pos.x;
                 w.y = w.y + m->pos.y;
@@ -2201,7 +2201,7 @@ static inline f32 DistSq(const RVec3* a, const RVec3* b) {
 // d = p's frame centre relative to box q's centre.
 static inline void FromBoxCentre(RVec3* d, SphereGroup* group, BoxShape* box) {
     RVec3 c = GetShapePosition(box);
-    ValMatrix* fp = group->frame;
+    const ValMatrix* fp = group->frame;
     d->x = fp->pos.x - c.x;
     d->y = fp->pos.y - c.y;
     d->z = fp->pos.z - c.z;
@@ -2248,7 +2248,7 @@ void SphereGroup::Collide(u8* q) {
         f32 zLimit = this->radius + zExtent;
         if (zDistance < zLimit) {
             u8* pb;
-            ValMatrix* f = ((BoxShape*)q)->frame;
+            const ValMatrix* f = ((BoxShape*)q)->frame;
             pb = (u8*)this->owner;
             RVec3 l;
             l.x = ((RigidBody*)pb)->mtx.pos.x - f->pos.x;
@@ -2273,7 +2273,7 @@ void SphereGroup::Collide(u8* q) {
                     RVec3 bw;
                     RVec3 n;
                     GetMassListWheelPos(id, w, &wp);
-                    ValMatrix* m = ((BoxShape*)q)->frame;
+                    const ValMatrix* m = ((BoxShape*)q)->frame;
                     bl.x = wp.x - m->pos.x;
                     bl.y = wp.y - m->pos.y;
                     bl.z = wp.z - m->pos.z;
@@ -2523,7 +2523,7 @@ int TubeBase::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n
     RVec3 on;
     f32 tr = 0.0f;
     f32 s = 0.0f;
-    ValMatrix* m = this->frame;
+    const ValMatrix* m = this->frame;
     const ValVec3* axis = &m->rot.z;
     const ValVec3* org = &m->pos;
     if (ClosestApproachOfLines(from, dir, &m->pos, &m->rot.z, &tr, &s)) {
@@ -2571,7 +2571,7 @@ TubeShape::TubeShape(u32 a, u32 swap) : TubeBase(a, swap) {}
 
 // Axis-aligned bounds of the volume: both axis end points (org +- axis * k), widened by k.
 void TubeShape::GetBounds(RVec3* lo, RVec3* hi) const {
-    ValMatrix* m = this->frame;
+    const ValMatrix* m = this->frame;
     f32 k = Rad();
     RVec3 org = m->pos;
     RVec3 axis = m->rot.z;
@@ -2675,7 +2675,7 @@ int BoxShape::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n
 }
 
 RVec3 GetShapePosition(BoxShape* box) {
-    ValMatrix* o = box->vf50();
+    const ValMatrix* o = box->vf50();
     return o->pos;
 }
 
@@ -2704,7 +2704,7 @@ void BoxShape::GetBounds(RVec3* lo, RVec3* hi) const {
     *lo = vf50()->pos;
     *hi = vf50()->pos;
     for (int i = 0; i < 8; i++) {
-        ValMatrix* m = vf50();
+        const ValMatrix* m = vf50();
         MulVecM(&w, &corners[i], &m->rot);
         w.x = w.x + m->pos.x;
         w.y = w.y + m->pos.y;
@@ -2732,7 +2732,7 @@ OrientedBoxShape::OrientedBoxShape(const ValMatrix* a, const RVec3& c, CollVolum
 
 // Takes the frame's rotation (0x44), then the world centre (0x68) = frame * local centre (0x38).
 void OrientedBoxShape::UpdatePosition(void) {
-    ValMatrix* f = this->frame;
+    const ValMatrix* f = this->frame;
     this->pose.rot = f->rot;
     MulVecM(&this->pose.pos, &this->centre, &f->rot);
     this->pose.pos.x = this->pose.pos.x + f->pos.x;
@@ -2753,7 +2753,7 @@ void SetRagdollShapeParams(RagdollShape* ragdoll, f32 r, u32 a, u32 b) {
 
 void RagdollShape::GetBounds(RVec3* lo, RVec3* hi) const {
     f32 r = this->radius;
-    ValMatrix* o = this->frame;
+    const ValMatrix* o = this->frame;
     RVec3 e;
     e.x = 1.0f;
     e.y = 1.0f;
@@ -2907,7 +2907,7 @@ void RingVol::GetBounds(RVec3* lo, RVec3* hi) const {
     *lo = this->frame->pos;
     *hi = this->frame->pos;
     for (int i = 0; i < 8; i++) {
-        ValMatrix* m = this->frame;
+        const ValMatrix* m = this->frame;
         MulVecM(&w, &corners[i], &m->rot);
         w.x = w.x + m->pos.x;
         w.y = w.y + m->pos.y;
@@ -2979,10 +2979,10 @@ static inline void TranslatePolyPointInputs(RVec3* out, const ValMatrix* frame, 
 void PolyShape::GetBounds(RVec3* lo, RVec3* hi) const {
     RVec3 b;
     RVec3 a;
-    ValMatrix* f = this->frame;
+    const ValMatrix* f = this->frame;
     MulVecM(&a, &this->lo, &f->rot);
     TranslatePolyPointInputs(&a, f, a.x, a.y, a.z);
-    ValMatrix* g = this->frame;
+    const ValMatrix* g = this->frame;
     MulVecM(&b, &this->hi, &g->rot);
     f32 firstX = LoadF(&a.x);
     TranslatePolyPointInputs(&b, g, LoadF(&b.x), LoadF(&b.y), LoadF(&b.z));
@@ -3079,7 +3079,7 @@ void PolyShape::DrawDebug(void) {
         v.x = d[0] * len;
         v.y = d[1] * len;
         v.z = d[2] * len;
-        ValMatrix* f = this->frame;
+        const ValMatrix* f = this->frame;
         MulVecM(&w, &v, &f->rot);
         w.x = w.x + f->pos.x;
         w.y = w.y + f->pos.y;
@@ -3133,7 +3133,7 @@ int MeshShape::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* 
     RVec3 local_origin;
     RVec3 local_direction;
     RVec3 local_normal;
-    ValMatrix* f = this->frame;
+    const ValMatrix* f = this->frame;
     local_origin.x = from->x - f->pos.x;
     local_origin.y = from->y - f->pos.y;
     local_origin.z = from->z - f->pos.z;

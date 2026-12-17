@@ -32,7 +32,7 @@ public:
     // Parameter form, inlined into every builder; store order as mutphob's copy (the only order that keeps
     // SphereGroup and PolyShape identical).
     CollShape(const ValMatrix* frame_, CollVolume* owner_, s32 type_, f32 k, f32 s) {
-        frame = (ValMatrix*)frame_;
+        frame = frame_;
         owner = owner_;
         data = 0;
         type = type_;
@@ -61,7 +61,7 @@ public:
     virtual void DrawDebug(void) {}
     CollVolume* owner;  // 0x04
     u8* data;           // 0x08
-    ValMatrix* frame;        // 0x0C
+    const ValMatrix* frame;  // 0x0C
     f32 stiff;          // 0x10
     f32 skin;           // 0x14
     s32 type;           // 0x18
