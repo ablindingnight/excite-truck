@@ -6,6 +6,7 @@
 // effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
+#include "game/camproj.h"
 #include "game/graf.h"
 #include "game/raceopts.h"
 #include "game/arenabnd.h"
@@ -139,33 +140,25 @@ struct MutSlot {
 
 
 extern "C" {
-void ResetCameraProjection(void);
 void LoadEnvironmentMaps(int mode);
 void OnWorldSetup(RaceSetup* s);
 void InitFabricManagers(void);
-void InitRaceCameraProjection(s32* event);
-void SetWorldClearColor(void);
 void DriverModelBegin(void);
 }  // extern "C"
 void WaitForTrackResources(void);
 extern "C" {
 int LoadTrackGrafForRace(RaceSetup* s);
 void fn_802C6C30(void);
-void InitWorldRenderBatches(void);
 void InitTerrainChunks(void);
 void fn_8000D878(void);
 void fn_802C8218(int on);
 void FreeTerChunks(void);
-void ReleaseTrackGrafLists(void);
 void FreeFabricManagers(void);
-void ResetSkyAndFog(void);
 void DriverModelEnd(void);
 void FreeEnvMaps(void);
 void UnloadTrackGrafForRace(void);
 void OnWorldTeardown(RaceSetup* s);
-void CamProjectionEnd(void);
 WorldState* PhysicsGetStatePacked(void);
-void UpdateTrackModels(void);
 void UpdateManualFabric(void);
 void RequestTerChunkPrefetch(const ValVec3* pos);
 void UpdateTerrainChunkStreaming(void);
@@ -181,7 +174,6 @@ void DrawWeatherEffects(void);
 void fn_802DB2A4(void);
 void DrawGlare(void);
 void DisableFog(void);
-void DrawSkyAndTrack(const ValMatrix* unused, int arg);
 void fn_80203EC0(void);
 void DrawBoats(void);
 void DrawEnvMapDebug(void);

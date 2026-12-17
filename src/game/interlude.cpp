@@ -4,6 +4,7 @@
 // re-timed and reordered, and export to "intrlude.txt"). Every function is written; the player state at
 // gInterludePlayer is still addressed by offsets in places. Names are guesses apart from the strings.
 // Talks to: phystask (car placement), cammgr (camera takeover), world, dashhelper, file.
+#include "game/camproj.h"
 #include "game/mrender.h"
 #include "game/dashhelper.h"
 
@@ -227,7 +228,6 @@ struct Menu {
 
 extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-void SetupViewProjection(int cam);
 void PlaceCarOnGround(void* placement, void* pos, const f32* dir);
 void PlaceCarOnLine(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);
 void StopInterludeSong(void);

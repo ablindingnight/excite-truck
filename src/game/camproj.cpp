@@ -2,6 +2,7 @@
 // for the race, the menus and the intro. Names are guesses.
 // Also resets sky and fog.
 // Talks to: mrender (projection), world, eve (event settings), vidsetup.
+#include "game/camproj.h"
 #include "game/graf.h"
 #include "game/cammgr.h"
 #include "game/eve.h"
