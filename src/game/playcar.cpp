@@ -261,7 +261,7 @@ public:
 extern "C" {
 
 // Builds the local player's car: driver, hybrid controller and the car itself.
-SpringCar* BuildLocalPlayerCar(void) {
+CollVolume* BuildLocalPlayerCar(void) {
     PlayerDriver* drv;
     HybridDriver* hyb;
     RaceOpts* prof = GetPhysicsRaceOpts();

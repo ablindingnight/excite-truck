@@ -150,7 +150,7 @@ BodyDesc* GetCurrentPhobMsg(void);
 Obstacle* CreateDynamicObstacle(void);
 
 // Creates the obstacle object for the current track's obstacle type.
-Obstacle* CreateTrackObstacle(void) {
+CollVolume* CreateTrackObstacle(void) {
     switch (((ObstacleDesc*)GetCurrentPhobMsg())->type) {
     case kObstWobble:
         return new ("fencepst") FencePole;

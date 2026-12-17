@@ -142,7 +142,7 @@ RVec3 GetTrailerJointPosition(int model, const char* name, RVec3 def) {
     return out;
 }
 
-Trailer* CreateTrailer(void) { return new ("trlr_car") Trailer; }
+CollVolume* CreateTrailer(void) { return new ("trlr_car") Trailer; }
 
 void ResetTrailer(int slot) {
     Trailer* t = gTrailers[slot];

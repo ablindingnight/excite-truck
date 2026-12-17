@@ -123,7 +123,7 @@ extern "C" {
 // ShedPanel's -1 uses. What it did is unknown.
 int fn_panelvol_Consts(f32 x) { return (x == 0.0f) + (x == 1.0f); }
 
-PanelVol* CreatePanelVolume(void) { return new ("panel") PanelVol; }
+CollVolume* CreatePanelVolume(void) { return new ("panel") PanelVol; }
 
 inline f32 GetPanelTime(void) { return gPhysicsTime; }
 

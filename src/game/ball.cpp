@@ -284,7 +284,7 @@ extern "C" void PushNearbyBodies(f32 radius, f32 force, const RVec3* center, Rig
     }
 }
 
-extern "C" Ball* CreateBall(void) { return new ("Ball") Ball; }
+extern "C" CollVolume* CreateBall(void) { return new ("Ball") Ball; }
 
 inline void Ball::GetStatus(const char** text, u8* flash) {
     switch (state) {

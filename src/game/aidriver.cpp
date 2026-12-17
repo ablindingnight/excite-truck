@@ -328,7 +328,7 @@ IDriver* GetArenaDriverByType(u32 type) {
 
 IDriver* GameMode::CreateDriver(void) { return 0; }
 
-SpringCar* CreateAICar(void) {
+CollVolume* CreateAICar(void) {
     EventDesc* desc = GetPhysicsRaceOpts();
     IDriver* driver;
     bool park = false;
