@@ -181,11 +181,11 @@ struct Stats {
 
 
 
-extern "C" const f32 kGateTimeBonus;  // 5.0: seconds a gate adds
 
 // A car's gate-run state in the zone mode (0x12C); class name unproven. Was named CarState here, the name of
 // carstate.cpp's 0x2B4 physics state.
 struct ZoneCar {
+    static const f32 kGateTimeBonus;  // 5.0: seconds a gate adds
     ZoneCar(void);
     f32 BonusScale(void) {
         if (gate_time_scale_timer.Active()) {
@@ -577,6 +577,7 @@ static inline int Boosting(CarBody* truck) { return !NearZero(truck->damage); }
 namespace {
 class ZoneMaster : public GameMode {
 public:
+    static const f32 kArcFullSegments;  // 100: segments of the full low-time arc
     void MarkHitGates(FixedSimpleArray<GateHit, 8>& hits);
 public:
     ZoneMaster(RaceSetup* race);
@@ -791,10 +792,10 @@ static inline void TailPoint(V2& q, const V2& p, CarBody* truck) {
     Offset(q, p, dir, -0.083416760f);
 }
 
-// Seconds a gate adds (declared extern above). Defined here, between the first function that pools 0.5f and
+// Seconds a gate adds (a constant of ZoneCar). Defined here, between the first function that pools 0.5f and
 // CheckGateCrossing: retail holds it as the second .sdata2 entry, separate from the pooled 5.0f literal of the tuning
 // loader. Defining it above its users would let the compiler fold it into them.
-const f32 kGateTimeBonus = 5.0f;
+const f32 ZoneCar::kGateTimeBonus = 5.0f;
 
 // Did the truck's step (p = predicted position, q = a little behind it) cross the car's gate line?
 // 0 = no, 1 = crossed the line outside the posts (or missed the ring), 2 = through the gate.
@@ -1607,7 +1608,6 @@ void ZoneMaster::DrawLevel(int p, ZoneCar* zone_car) const {
     }
 }
 
-extern const f32 kArcFullSegments;
 
 void ZoneMaster::DrawMissed(int p, ZoneCar* zone_car) const {
     if (zone_car->time_missed_timer.Active()) {
@@ -1628,7 +1628,7 @@ void ZoneMaster::DrawMissed(int p, ZoneCar* zone_car) const {
 }
 
 // Emit the time-warning arc constants after the function, in retail pool order.
-const f32 kArcFullSegments = 100.0f;
+const f32 ZoneMaster::kArcFullSegments = 100.0f;
 
 void ZoneMaster::DrawGateStar(int p, ZoneCar* zone_car) const {
     if (zone_car->gate && !IsDone()) {
