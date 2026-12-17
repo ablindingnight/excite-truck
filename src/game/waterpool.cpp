@@ -52,6 +52,7 @@ struct PoolGeom {
     ValPoint up;     // offset 0x14
 };
 
+// One vertex of the pool's grid. Not a TVtx: its position is plain, so a new array of them needs no setup.
 struct PoolVtx {
     Vec pos;    // offset 0x0
     u32 color;  // offset 0xC

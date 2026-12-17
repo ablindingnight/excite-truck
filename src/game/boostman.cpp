@@ -36,7 +36,7 @@
 #include "game/physics.h"
 #include "game/heightfld.h"
 
-// One grid vertex of a boost area.
+// One grid vertex of a boost area. Not a TVtx: its position is a Spot, which is set from a ground point.
 struct BoostVtx {
     void Emit(u32 draw_color, int idx);
     Spot pos;   // offset 0x0

@@ -7,6 +7,7 @@
 #include "game/moduletag.h"
 
 
+// One vertex of the list. Not a TVtx: its position is plain, so a new array of them needs no setup.
 struct DrawVtx {
     f32 x, y, z;  // offset 0x0
     u32 color;    // offset 0xC
