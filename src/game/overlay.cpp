@@ -8,6 +8,7 @@
 // CodeWarrior emits an inline function right after the first function that references it (in
 // reverse order of first reference), and defers the rest to the end of the unit; the order of the
 // definitions below follows from that.
+#include "game/namedcam.h"
 #include "game/overlay.h"
 #include "game/amaster.h"
 #include "game/loading.h"
@@ -100,7 +101,6 @@ extern "C" {
 extern "C" {
 }  // extern "C"
 extern "C" {
-void StartReturnToCarCam(int slot);
 }  // extern "C"
 extern "C" {
 }

@@ -6,6 +6,7 @@
 // cameras, dispatches on the camera modes, adds shake and rumble, writes pose and FOV into the state
 // packet and sets the sound listener.
 // Talks to: phystask (packet), camstate, camfov, physcam, namedcam, cscript, mixer.
+#include "game/namedcam.h"
 #include "game/world.h"
 #include "game/cscript.h"
 #include "game/camstate.h"
@@ -388,7 +389,6 @@ void AdjustCameraNearPlane(CamView* p) {
     }
 }
 
-void ClearNamedCamTransitions(void);
 void InitFixedCameraFrame(void);
 void UpdateIdealFollower(void);
 void InitCamCycles(void);
@@ -448,7 +448,6 @@ void InitializeCameraManager(int nViews) {
 }
 
 void ResetTvCamera(void);
-void GetCurrentNamedCamPose(ValMatrix* out, f32* fov);
 void ResetCameraHeightTracking(void);
 void ResetCameraMountSelection(s32 mount_index);
 extern f32 gCrashCameraStartTime;
@@ -959,7 +958,6 @@ void UpdateChaseCameraView(CamRec* c);
 void UpdateBlimpCamera(CamRec* c);
 void UpdateTvCameraMode(int mode, CamRec* camera);
 void camera_car(CamRec* camera, int ci);
-void CalculateNamedCameraBlend(CamRec* camera, int slot);
 int IsPushShakeCamMode(int mode);
 void ApplyFreeCamPose(CamRec* c);
 void UpdateIdealLineCamera(CamRec* c);

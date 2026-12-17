@@ -2,6 +2,7 @@
 // cam/radius/group/event/fov/shakey/rumble fields, camera region lookup ("find_best_region"),
 // pit-mode checks and the angle/range helpers. Names are guesses apart from the strings.
 // Also the TV camera views. Talks to: cammgr, camstate, namedcam, idealline, ground, res.
+#include "game/namedcam.h"
 #include "game/camstate.h"
 #include "game/race.h"
 #include "game/mem.h"
@@ -401,9 +402,7 @@ int find_best_region(CarBody* car, int type) {
     return (u32)((u8*)gCamRegions[bestIdx].cam - (u8*)gCamRegionSpheres) / sizeof(RegionSphere);
 }
 
-void ClearNamedCams(void);
-int ReadNamedCameraBlock(ValueNode* reader);  // named camera table (namedcam.cpp)
-void InitDefaultNamedCams(void);
+  // named camera table (namedcam.cpp)
 
 // Loads the camera file: TV cameras ("cam"), region spheres ("region_sphere") and named cameras.
 // Without it, falls back to the old camera2.val (TV cameras only).

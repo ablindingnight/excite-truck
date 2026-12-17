@@ -1,5 +1,6 @@
 // Camera states (0x80273B4C-0x80276068): the physics camera's per-mode state objects and their
 // update routines. Names are guesses.
+#include "game/namedcam.h"
 #include "game/camstate.h"
 #include "game/ground.h"
 #include "game/physics.h"
@@ -24,7 +25,6 @@
 
 
 extern "C" {
-void GetCurrentNamedCamPose(ValMatrix* out, f32* fov);
 void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam);
 }
 

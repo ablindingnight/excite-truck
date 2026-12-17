@@ -5,6 +5,7 @@
 // (github.com/orangedude27/excite-truck, CC0), where its functions match exactly.
 // CLEANUP: raw offsets and placeholder classes from an automated decompiler; replace with real types
 // (Window, Widget, MenuState) before the PC port. Tricks are tagged MATCHING-AID.
+#include "game/namedcam.h"
 #include "game/bink.h"
 #include "game/keybd.h"
 #include "game/joy.h"
@@ -1079,7 +1080,6 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
 
 #include "game/window.h"
 
-extern "C" void ActivateNamedCamera(const char* name, int mode);
 extern "C" const char* gLastMappedLayoutName;
 
 

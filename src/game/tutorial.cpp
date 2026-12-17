@@ -3,6 +3,7 @@
 // pop-ups and results screen, and the save-slot progress through the tutorial events. Names are guesses
 // apart from the strings.
 // Talks to: amaster (race rules), stunts, physics, ovlayout, dashhelper, eve, ident.
+#include "game/namedcam.h"
 #include "game/arenabnd.h"
 #include "game/keybd.h"
 #include "game/league.h"
@@ -157,14 +158,12 @@ void RemoveStuntWatcher(class StuntWatcher* w);  // remove stunt watcher
 void StartRingChalSet(int a, int b, int set);
 
 
-void SetNamedCamera(const char* name, int blend);
 void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir);
 }
 
 extern CarBody* gCarBodies[kRaceCarSlots];  // race cars
 
 extern "C" {
-void StartReturnToCarCam(int slot);
 
 void SetLapBannerLine(const void* a, const void* b);
 

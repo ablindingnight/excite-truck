@@ -3,6 +3,7 @@
 // "tips:" messages give the subject; the names are guesses.
 // LoadingUpdate keeps it animating while the race starts.
 // Talks to: gtext, gart, uidraw, stats, grades, gameloop, locale.
+#include "game/namedcam.h"
 #include "game/cammgr.h"
 #include "game/pathcareer.h"
 
@@ -73,7 +74,6 @@ struct RaceGoals {
 class LocString;
 
 extern "C" {
-int GetNamedCameraPose(const char* name, ValMatrix* out, f32* fov);
 void GetStartLine(f32* center, f32* dir);
 }  // extern "C"
 extern "C" {
