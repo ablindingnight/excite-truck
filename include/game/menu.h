@@ -56,7 +56,7 @@ struct MenuItem {
         arg0 = c.value;
         arg1 = 0;
     }
-    MenuItem(const char* n, f32* v, const struct MenuRange& r);  // a slider item (defined out of line)
+    MenuItem(const char* label, f32* volume, const struct MenuRange& range);  // a slider item (defined out of line)
     MenuItem(const char* n, int t, const void* d, MenuArg a0, int a1) {
         type = t;
         name = n;

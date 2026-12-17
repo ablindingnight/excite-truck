@@ -3,7 +3,7 @@
 // Shared list models from the matched UITable producer. This does not establish new runtime bounds or allocation extents.
 class CycleList {
 public:
-    CycleList(const char** names, const signed long* values, int count, int (*callback)(void*));
+    CycleList(const char** n, const signed long* v, int c, int (*f)(void*));
     ~CycleList(void);
     const char* Name(void);
     signed long Value(void);

@@ -25,7 +25,7 @@ struct UIWidgetProperty {
 class Window;
 class UIWidget {  /* Class name unproven */
 public:
-    UIWidget(int left, int top, int right, int bottom, int kind);  // widgets fn_80218F34
+    UIWidget(int l, int t, int r, int b, int k);  // widgets fn_80218F34
     UIWidget(struct WidgetDesc* desc);                              // widgets fn_80218F80
     virtual ~UIWidget(void);                                         // widgets fn_8021915C
     virtual void Open(void) {}             // 0x0C
@@ -33,8 +33,8 @@ public:
     virtual void OnAddedToWindow(void) {}             // 0x14
     virtual int FocusId(void) { return -1; }  // 0x18
     virtual void MoveTo(int x, int y);       // 0x1C: move to (x, y)
-    virtual void MoveBy(int dx, int dy);     // 0x20: move by (dx, dy)
-    virtual void DrawCanvas(void* context);      // 0x24
+    virtual void MoveBy(int x, int y);     // 0x20: move by (dx, dy)
+    virtual void DrawCanvas(void* );      // 0x24
     virtual void Draw(void) {}             // 0x28
     virtual void Slot2C(void) {}             // 0x2C
     virtual void Slot30(void) {}             // 0x30
@@ -60,7 +60,7 @@ public:
     virtual void Hover(void) { hovered = 1; }  // 0x58
     virtual void Unhover(void) { hovered = 0; }  // 0x5C
     virtual gArtSet* CursorImage(void) { return 0; }   // 0x60
-    virtual int HandleKey(int key);             // 0x64
+    virtual int HandleKey(int );             // 0x64
     virtual int CanFocus(void) { return 0; }   // 0x68
     virtual int Slot6C(int key) { return 0; }  // 0x6C
     virtual int HitTest(int x, int y) {       // 0x70: hit test
@@ -169,9 +169,9 @@ struct GTextFont;
 // Declared in reverse .data order: MWCC emits vtables in reverse class declaration order.
 class ResourcePrefix : public UIImage {  /* Class name unproven */
 public:
-    ResourcePrefix(const char* path, const char* text);
+    ResourcePrefix(const char* path, const char* label);
     virtual ~ResourcePrefix(void);
-    virtual void Draw(int x, int y, int unused, unsigned int frame);
+    virtual void Draw(int x, int y, int , unsigned int );
     virtual void Rect(int first, int second, int* left, int* top, int* right, int* bottom);
     virtual void Extra(void) {}  /* Helper name unproven */
     virtual int Frames(void) { return 1; }
@@ -194,7 +194,7 @@ public:
 
 class AnimationPrefix : public UIImage {  /* Class name unproven */
 public:
-    AnimationPrefix(const char* path, int width, int height);  // "iimg"
+    AnimationPrefix(const char* path, int w, int h);  // "iimg"
     virtual ~AnimationPrefix(void);
     virtual void Draw(int x, int y, int unused, unsigned int p_frame);
     virtual void Rect(int first, int second, int* left, int* top, int* right, int* bottom);
@@ -227,8 +227,8 @@ class IButton : public UIImageButton {  /* Class name unproven (allocation tag "
 public:
     IButton(void* context, int x, int y, int dx, int dy, UIImage* child, int (*callback)(void*), unsigned char a, unsigned char b);  // fn_802224B4
     virtual ~IButton(void) {}                    // inline: out-of-line copy fn_802266B0
-    virtual void PressPrimary(int a, int b);           // inline fn_80229628
-    virtual void ReleasePrimary(int a, int b);           // inline fn_80229640
+    virtual void PressPrimary(int , int );           // inline fn_80229628
+    virtual void ReleasePrimary(int , int );           // inline fn_80229640
     virtual int Slot88(void);                    // inline fn_802296C0
     virtual void Hover(void);                   // inline fn_80229750
     virtual void Unhover(void);                   // inline fn_80229790
@@ -242,8 +242,8 @@ class MenuBtn : public IButton {  /* Class name unproven (allocation tag "MenuBt
 public:
     MenuBtn(void* context, int x, int y, int dx, int dy, UIImage* child, int (*callback)(void*));  // fn_80226630 (implicit dtor fn_80229550)
     virtual void OnAddedToWindow(void);                   // fn_80226708
-    virtual void PressPrimary(int a, int b);           // fn_80226758
-    virtual void ReleasePrimary(int a, int b);           // fn_80226768
+    virtual void PressPrimary(int , int );           // fn_80226758
+    virtual void ReleasePrimary(int , int );           // fn_80226768
     virtual int HandleKey(int key);                 // fn_802267C4
     virtual int Slot6C(int key);                 // fn_802268A0
     virtual int Slot88(void);                    // fn_802268E8
@@ -276,8 +276,8 @@ public:
     virtual ~UIArrowButton(void) {}              // inline: out-of-line copy fn_8021AF9C
     virtual void DrawCanvas(void* context);          // fn_8021ACC0
     virtual void Draw(void);                   // fn_8021AD10
-    virtual void PressPrimary(int a, int b);           // inline fn_80229CB4
-    virtual void ReleasePrimary(int a, int b);           // inline fn_80229CD8
+    virtual void PressPrimary(int , int );           // inline fn_80229CB4
+    virtual void ReleasePrimary(int , int );           // inline fn_80229CD8
     virtual void Hover(void);                   // inline fn_80229CF8
     virtual void Unhover(void);                   // inline fn_80229D1C
     virtual int HitTest(int x, int y);            // inline fn_80229D3C
@@ -378,7 +378,7 @@ public:
     virtual void Open(void);                   // inline fn_80229900
     virtual void Hover(void);                   // inline fn_80229918
     virtual void Unhover(void);                   // inline fn_80229958
-    virtual void PressPrimary(int a, int b);           // inline fn_80229998
+    virtual void PressPrimary(int , int );           // inline fn_80229998
     virtual int HandleKey(int key);                 // fn_8021A804
     virtual int Slot88(void);                    // inline fn_802299B0
     int* watched;                // 0x254
@@ -391,10 +391,10 @@ public:
     virtual void Open(void);                   // fn_8021A8A8
     virtual void Draw(void);                   // fn_8021AA18
     virtual void Focus(void);                   // inline fn_80229A94
-    virtual void PressPrimary(int a, int b);           // inline fn_80229AC4
+    virtual void PressPrimary(int , int );           // inline fn_80229AC4
     virtual int HandleKey(int key);                 // fn_8021AB90
     virtual int CanFocus(void);                    // inline fn_80229ADC
-    virtual void PropertyChanged(int key, void* data);    // fn_8021A910
+    virtual void PropertyChanged(int mode, void* );    // fn_8021A910
     virtual int Slot88(void);                    // fn_8021A9A4
     int* watched;                // 0x254
     int value;                   // 0x258
@@ -463,7 +463,7 @@ public:
 class Numeric : public UILabel {  /* Class name unproven (allocation tag "Numeric"); vtable lbl_8033EF68 */
 public:
     Numeric(int x, int y, float* value, float scale, const char* format, float bias, int style_id);  // fn_8021BD98 (implicit dtor fn_8022927C)
-    virtual void PropertyChanged(int key, void* data);              // fn_8021BEBC
+    virtual void PropertyChanged(int , void* );              // fn_8021BEBC
     virtual const char* Slot88(void) { return text; }      // inline: fn_80229C9C
     float scale, bias;           // 0x254
     float* value;                // 0x25C
@@ -477,7 +477,7 @@ public:
     virtual void OnAddedToWindow(void);                             // fn_8021BF90
     virtual void Draw(void);                             // fn_8021BFEC
     virtual int HandleKey(int key);                           // fn_8021C18C
-    virtual void PropertyChanged(int key, void* data);              // fn_8021C128
+    virtual void PropertyChanged(int , void* );              // fn_8021C128
     virtual int Slot84(void);                              // fn_8021C318
     virtual const char* Slot88(void) { return text; }      // inline: fn_80229CA4
     char text[80];               // 0x254
@@ -492,7 +492,7 @@ public:
     virtual void OnAddedToWindow(void);                             // fn_8021C478
     virtual void Draw(void);                             // fn_8021C4D4
     virtual int HandleKey(int key);                           // fn_8021C730
-    virtual void PropertyChanged(int key, void* data);              // fn_8021C6CC
+    virtual void PropertyChanged(int , void* );              // fn_8021C6CC
     virtual int Slot84(void);                              // fn_8021C974
     virtual const char* Slot88(void) { return text; }      // inline: fn_80229CAC
     char text[80];               // 0x254
@@ -519,8 +519,8 @@ public:
     virtual ~SpinSldr(void);  // fn_8021CAD4
     virtual void DrawCanvas(void* context);  // fn_8021CB4C
     virtual void Draw(void);  // fn_8021CBBC
-    virtual void PressPrimary(int a, int b);  // fn_8021CD04
-    virtual void ReleasePrimary(int a, int b);  // fn_8021CEAC
+    virtual void PressPrimary(int x, int y);  // fn_8021CD04
+    virtual void ReleasePrimary(int x, int y);  // fn_8021CEAC
     virtual void PointerMove(int x, int y);  // fn_8021CE8C
     unsigned char active;        // 0x244
     OptionValue* provider;  // 0x248
@@ -533,7 +533,7 @@ public:
 class IntNumeric : public UILabel {  /* Class name unproven (allocation tag "IntNumeric"); vtable lbl_8033ECB8 */
 public:
     IntNumeric(int x, int y, int* value, float scale, const char* format, float bias, int style_id);  // fn_8021CEEC (implicit dtor fn_8022910C)
-    virtual void PropertyChanged(int key, void* data);              // fn_8021D040
+    virtual void PropertyChanged(int , void* );              // fn_8021D040
     virtual const char* Slot88(void) { return text; }      // inline: fn_80229D5C
     float scale, bias;           // 0x254
     int* value;                  // 0x25C
@@ -564,9 +564,9 @@ public:
     virtual void OnAddedToWindow(void);                              // fn_8021D154
     virtual void DrawCanvas(void* context);                     // fn_8021D568
     virtual void Draw(void);                              // fn_8021D378
-    virtual void PressPrimary(int a, int b);                      // fn_8021D614
+    virtual void PressPrimary(int , int );                      // fn_8021D614
     virtual int HandleKey(int key);                            // fn_8021D1F0
-    virtual void PropertyChanged(int key, void* data);               // fn_8021D618
+    virtual void PropertyChanged(int , void* );               // fn_8021D618
     virtual int Slot84(void);                               // fn_8021D1B0
     virtual const char* Slot88(void) { return text; }       // inline: fn_80229DC0
     int* value;                  // 0x254
@@ -594,10 +594,10 @@ public:
     virtual void DrawCanvas(void* context);          // fn_8021E3BC
     virtual void Draw(void);                   // fn_8021E51C
     virtual void PressPrimary(int x, int y);           // inline fn_80229DC8
-    virtual void ScrollDown(int x, int y);                   // inline fn_80229E34
-    virtual void PointerMove(int x, int y);           // fn_8021E1C8
-    virtual void ScrollUp(int x, int y);                   // inline fn_80229E74
-    virtual void ReleasePrimary(int x, int y);           // inline fn_80229EB4
+    virtual void ScrollDown(int , int );                   // inline fn_80229E34
+    virtual void PointerMove(int unusedX, int y);           // fn_8021E1C8
+    virtual void ScrollUp(int , int );                   // inline fn_80229E74
+    virtual void ReleasePrimary(int , int );           // inline fn_80229EB4
     virtual int HandleKey(int key);                 // fn_8021E620
     virtual int CanFocus(void);                    // inline fn_80229EC4
     virtual void Update(void);                   // fn_8021E2A0
@@ -631,7 +631,7 @@ public:
     virtual void Unhover(void);                   // inline fn_80229EF4
     virtual gArtSet* CursorImage(void);                  // inline fn_80229F14
     virtual int HandleKey(int key);                 // fn_8021F06C
-    virtual void PropertyChanged(int key, void* data);    // fn_8021F044
+    virtual void PropertyChanged(int , void* );    // fn_8021F044
     int state, capacity, stride, cursor;  // 0x244
     char unknown254[0x800];      // 0x254
     char* buffer;                // 0xA54
@@ -644,10 +644,10 @@ struct Binding;
 class CDetect : public UILabel {  /* Class name unproven (allocation tag "CDetect"); vtable lbl_8033E8FC */
 public:
     CDetect(int x, int y, const char* action, Binding* value, int style_id);  // fn_8021F394 (implicit dtor fn_80229054)
-    virtual void ReleasePrimary(int x, int y);           // fn_8021F4F0
+    virtual void ReleasePrimary(int , int );           // fn_8021F4F0
     virtual void Hover(void);                   // inline fn_80229F1C
     virtual void Unhover(void);                   // inline fn_80229F38
-    virtual void PropertyChanged(int key, void* data);    // fn_8021F42C
+    virtual void PropertyChanged(int , void* );    // fn_8021F42C
     virtual const char* Slot88(void);            // inline fn_80229F58
     virtual int Slot84(void);                    // inline fn_80229F60
     char buffer[24];             // 0x254
@@ -703,8 +703,8 @@ public:
     virtual ~ScrollBar(void) { ReleaseImage(track); ReleaseImage(marker); }  // inline: TU-end copy fn_8022A054
     virtual void DrawCanvas(void* context);  // fn_80221544
     virtual void Draw(void);           // fn_80221970
-    virtual void PressPrimary(int a, int b);   // fn_80220F90
-    virtual void ReleasePrimary(int a, int b);   // fn_80221538
+    virtual void PressPrimary(int x, int y);   // fn_80220F90
+    virtual void ReleasePrimary(int , int );   // fn_80221538
     virtual void PointerMove(int x, int y);   // fn_802213A4
     ObservedListViewport* view;  // 0x244
     gArtSet* track;                 // 0x248
@@ -728,7 +728,7 @@ public:
     virtual void OnAddedToWindow(void);                   // fn_802208EC
     virtual void DrawCanvas(void* context);          // fn_80220B5C
     virtual void Draw(void);                   // fn_80220C54
-    virtual void PressPrimary(int x, int y);           // fn_80220A50
+    virtual void PressPrimary(int x, int unused);           // fn_80220A50
     virtual void ReleasePrimary(int x, int y);           // fn_80220AFC
     virtual void PointerMove(int x, int y);           // fn_80220B3C
     virtual int HandleKey(int key);                 // fn_80220948
@@ -756,7 +756,7 @@ public:
 
 class CircleList : public UIWidget {  /* Class name unproven (allocation tag "CircleList"); vtable lbl_8033E560 */
 public:
-    CircleList(struct WidgetDesc* desc, void* context);  // fn_80222BDC
+    CircleList(struct WidgetDesc* desc, void* list);  // fn_80222BDC
     virtual ~CircleList(void);                   // fn_80222C8C
     virtual void Draw(void);                   // fn_80222CFC
     StringList* list;            // 0x244
@@ -768,7 +768,7 @@ public:
 class StringList;
 class BottomBar : public UIWidget {  /* Class name unproven (allocation tag "BottomBar"); vtable lbl_8033E4DC */
 public:
-    BottomBar(int x, int y, const StringList* list, int* selected);  // fn_802230A4
+    BottomBar(int x, int y, const StringList* list, int* selectedInput);  // fn_802230A4
     virtual ~BottomBar(void);      // fn_80223208
     virtual void Draw(void);     // fn_80223280
     virtual int HandleKey(int key);   // fn_80223760
@@ -793,7 +793,7 @@ public:
     virtual void Draw(void);                   // fn_80223A58
     virtual int HandleKey(int key);                 // fn_802239C8
     virtual int CanFocus(void);                    // fn_80223AAC
-    virtual void PropertyChanged(int key, void* data);    // fn_802238D0
+    virtual void PropertyChanged(int mode, void* );    // fn_802238D0
     int* watched;                // 0x420
 };
 
@@ -844,7 +844,7 @@ public:
     virtual void Draw(void);  // fn_802248FC
     virtual int HandleKey(int key);  // fn_80224A38
     virtual int Slot6C(int key);  // fn_80224B0C
-    virtual void PropertyChanged(int key, void* value);  // fn_80224864
+    virtual void PropertyChanged(int , void* );  // fn_80224864
     virtual void Update(void);  // fn_802245C8
     int frame, mode;             // 0x244
     float elapsed;               // 0x24C
@@ -934,7 +934,7 @@ public:
 };
 class TopTabDisplay : public UIWidget {  /* Class name unproven (allocation tag "TopTabDisplay"); vtable lbl_8033DF30 */
 public:
-    TopTabDisplay(void* first, struct WidgetDesc* desc, void* second);  // fn_80227E84
+    TopTabDisplay(void* list, struct WidgetDesc* desc, void* title);  // fn_80227E84
     virtual ~TopTabDisplay(void);  // fn_80227F5C
     virtual void Draw(void);     // fn_80228010
     bool fixedOrigin;            // 0x244
@@ -984,7 +984,7 @@ public:
     virtual void Close(void);   // fn_80228DAC
     virtual void Draw(void);   // fn_80228A84
     virtual void Slot2C(void);   // fn_80228A6C
-    virtual int HandleKey(int key); // fn_80228D90
+    virtual int HandleKey(int ); // fn_80228D90
     virtual void Update(void);   // fn_80228994
     virtual void UpdateBackground(void);   // fn_80228A38
     const char* name;            // 0x244

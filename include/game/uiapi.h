@@ -59,9 +59,9 @@ extern "C" {
 int PollFrontEndSelectionMenu(int* item);
 
 UILayout* LoadLayoutFile(const char* name);
-UILayout* BuildMenuLayout(const UIMapping* map);
-void ReleaseLytFile(UILayout* layout);
-void FreeLytFile(UILayout* layout);
+UILayout* BuildMenuLayout(const UIMapping* desc);
+void ReleaseLytFile(UILayout* f);
+void FreeLytFile(UILayout* f);
 }
 
 extern "C" {

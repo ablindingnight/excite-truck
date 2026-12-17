@@ -73,15 +73,15 @@ struct gxCanvas;
 // Prefix only. Factory allocation is 0x368 for StaticText and 0x374 for CustomText.
 // String storage starts at +0x268; its declared capacity and the unknown fields remain unproved.
 extern "C" {
-void DrawTabBoxBackground(float,float,float,float);
-void SelectNextNavItem(UIWidget*);void UpdateNavigationSelection(UIWidget*);
+void DrawTabBoxBackground(float x,float y,float width,float height);
+void SelectNextNavItem(UIWidget* self);void UpdateNavigationSelection(UIWidget* self);
 
-void InitializeWidgetFragment(UIWidget*,int,int,int,int,int);
-void UpdateWidgetBounds(UILabel*);
+void InitializeWidgetFragment(UIWidget* self,int left,int top,int right,int bottom,int kind);
+void UpdateWidgetBounds(UILabel* self);
 
 void InitializeWidgetFragment(UIWidget* self,int left,int top,int right,int bottom,int kind);
 
-void UpdateWidgetFadeAnimation(UIWidget*);
+void UpdateWidgetFadeAnimation(UIWidget* self);
 int memcmp(const void*,const void*,unsigned long);
 
 void SetWidgetSize(UIWidget* self,int width,int height);
@@ -162,7 +162,7 @@ void ClampBoundsToRegion(ObservedClipPrefix* self,int left,int top,int right,int
 extern "C" {
 
 int sprintf(char*,const char*,...);
-void UpdateNumericDisplay(IntNumeric*);
+void UpdateNumericDisplay(IntNumeric* self);
 void UpdateNumericDisplay(IntNumeric* self);
 }
 
@@ -179,7 +179,7 @@ extern "C" {
 extern "C" {
 
 unsigned int CountNullTerminatedStrings(const char*);
-int MakeWidgetToken(int,int);void UpdateChoiceWidgetText(Multi*);
+int MakeWidgetToken(int x,int y);void UpdateChoiceWidgetText(Multi* self);
 }
 
 
@@ -212,7 +212,7 @@ static inline void SetListViewport(ObservedListViewport* view,int position){
 }
 static inline void SetListViewportValue(int position,ObservedListViewport* view){SetListViewport(view,position);}
 extern "C" {
-void UpdateListSelection(ListBox*);
+void UpdateListSelection(ListBox* self);
 
 void UpdateListSelection(ListBox* self);
 }
@@ -246,13 +246,13 @@ static inline float ObservedArrowOffset(const float* stamp){float now=GetElapsed
 static inline u32 ObservedArrowColor(const float* stamp){float now=GetElapsedSeconds();float fraction=Ramp(now-*stamp,0.0f,0.15f);int alpha=(int)Lerp(255.0f,0.0f,fraction);return((u32)alpha<<24)|0x00ffffffu;}
 extern "C" {
 
-void DrawClippedImageV(ObservedClipPrefix*,gArtSet*,int,int,int,int);void DrawClippedImageH(ObservedClipPrefix*,gArtSet*,int,int,int,int);
+void DrawClippedImageV(ObservedClipPrefix* context,gArtSet* image,int x,int y,int height,int);void DrawClippedImageH(ObservedClipPrefix* context,gArtSet* image,int x,int y,int width,int);
 
 typedef UIContext CircularPoseTypedNew;
 
 
 
-extern "C" {u32 GetSelectionColor(BottomBar*,int);}
+extern "C" {u32 GetSelectionColor(BottomBar* self,int index);}
 extern "C" {
 // Selection half widths use ordinary load-before-product locals.
 }
@@ -274,14 +274,14 @@ static inline unsigned int PaletteGrayColorObservedNew(int r,int g,int b,int a){
 
 }
 
-extern "C" {void UpdateRollingRows(ButtonList*);
+extern "C" {void UpdateRollingRows(ButtonList* self);
 static inline float PaletteFractionObservedNew(float current,float low,float high){float extent=high-low;float offset=current-low;return(float)AbsD(offset)/(float)AbsD(extent);}
 }
 
 
 
-void DrawTabFrame(gArtSet*,float,float,float,float);
-void UpdateViewportDimensions(ModelWidget*,float);
+void DrawTabFrame(gArtSet* image,float x,float y,float width,float height);
+void UpdateViewportDimensions(ModelWidget* widget,float dt);
 }
 struct ModelAxisRangeNew {
  float minimum, maximum;
@@ -313,7 +313,7 @@ extern "C" {
 
 extern "C" {
 
-void SetCanvasClip(void*,int,int,int,int);void DrawClippedImageH(ObservedClipPrefix*,gArtSet*,int,int,int,int);
+void SetCanvasClip(void*,int,int,int,int);void DrawClippedImageH(ObservedClipPrefix* context,gArtSet* image,int x,int y,int width,int);
 void ResetCanvasClip(void*);
 extern const u32 gColorYellow;
 }
@@ -322,7 +322,7 @@ extern const u32 gColorYellow;
 
 
 extern "C" {
-void UpdateViewportDimensions(ModelWidget*,float);
+void UpdateViewportDimensions(ModelWidget* widget,float dt);
 }
 
 
@@ -330,7 +330,7 @@ void UpdateViewportDimensions(ModelWidget*,float);
 extern "C" {
 
 
-void UnlockSelectionPrefix(BottomBar*);
+void UnlockSelectionPrefix(BottomBar* self);
 void MarkParentWidgetDirty(MenuState* self);
 void MenuStateWatchValue(MenuState* self,int key,void* value,int size);
 void LockSelectionPrefix(BottomBar* self);
@@ -394,8 +394,8 @@ void ScrollRollingRows(ButtonList* self,int delta);
 
 
 extern "C" {
-void InitTextBoxRotation(TextBox*,float,float,float);
-void SetAssetRotation(ControlButton*,float,float,float);
+void InitTextBoxRotation(TextBox* self,float x,float y,float z);
+void SetAssetRotation(ControlButton* self,float x,float y,float z);
 void DrawTabBoxBackground(float x,float y,float width,float height);
 
 }
@@ -425,7 +425,7 @@ void DrawClippedImageH(ObservedClipPrefix* context,gArtSet* image,int x,int y,in
 
 
 extern "C" {
-void InitColumnWidget(Column*,int,int,UITable*,int,const char*,int,int,int,int,int,int,int);
+void InitColumnWidget(Column* self,int width,int height,UITable* list,int column,const char* font,int flags,int value,int unused,int first,int second,int rowHeight,int third);
 static inline int InlineWidgetAbsolute(int value){return value<0?-value:value;}
 }
 
@@ -1400,7 +1400,7 @@ void CDetect::PropertyChanged(int, void*) {GetBindingText(buffer,24,value);Widge
 int UpdateKeyDetect(int* result){InitializeJoyStatus(1);KeyDetect* file=&gKeyDetect;if(FindValidInputBinding(file->binding)){GetBindingText(file->label,24,file->binding);ClearKeyQueue();*result=-2;return 1;}return 0;}
 typedef char CaptionContextSize4[sizeof(CaptionContext)==4?1:-1];
 extern "C" {}
-extern "C" {int UpdateKeyDetect(int*);}
+extern "C" {int UpdateKeyDetect(int* result);}
 void CDetect::ReleasePrimary(int, int) {
   ResetInputBindState();
 

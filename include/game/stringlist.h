@@ -4,7 +4,7 @@
 // added+12 keeps the existing producer name; no new initialization guarantee.
 class StringList {
 public:
-    StringList(int n, int l);
+    StringList(int capacity, int item_length);
     ~StringList(void);
     char* Get(int i, int* flag) const;
 

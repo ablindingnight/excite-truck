@@ -46,8 +46,8 @@ void MoveWindowMenuCursor(Window* win, int horizontal, int negative);
 void PopUIContext(void);
 void AppendNodeToUIList(const Style* s);
 const Style* GetTopUIContext(void);
-void AnimateWidgetFadeOut(UIWidget* w, f32 t);
-void FadeInWidget(UIWidget* w, f32 t);
+void AnimateWidgetFadeOut(UIWidget* self, f32 duration);
+void FadeInWidget(UIWidget* self, f32 duration);
 }
 
 u8 gKeySoundSuppressed;  // keys muted

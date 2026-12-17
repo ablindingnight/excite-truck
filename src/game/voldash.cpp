@@ -46,14 +46,14 @@ extern char gVolumeDashOpen;
 extern float gVolumeDashStartMusicVolume, gVolumeDashStartEffectsVolume,
     gVolumeDashMusicVolume, gVolumeDashEffectsVolume, gVolumeDashLeftTime, gVolumeDashRightTime;
 
-extern void IncreaseVolumeDashValue(int);
+extern void IncreaseVolumeDashValue(int arg0);
 
 int CanSelectSdMusicVolume(void) {
     return HasMp3Tracks();
 }
 
 extern void SetMenuMusicVolume(float);
-extern void MoveVolumeDashSelection(int);
+extern void MoveVolumeDashSelection(int step);
 extern int gVolumeDashSelection;
 extern float gVolumeDashMusicVolume, gVolumeDashEffectsVolume,
     gVolumeDashLeftTime, gVolumeDashRightTime;

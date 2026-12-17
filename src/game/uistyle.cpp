@@ -46,9 +46,9 @@ extern UIStyleNameFields gUIStyleNames[27];
 
 
 void FreeUIStyles(void);
-void InitUIStyle(UIStyleRecordFields*,const UIStyleInputFields*);
-UIStyleRecordFields* GetUIStyle(int);
-f32 GetStyleTextScale(UIStyleRecordFields*);
+void InitUIStyle(UIStyleRecordFields* style,const UIStyleInputFields* input);
+UIStyleRecordFields* GetUIStyle(int i);
+f32 GetStyleTextScale(UIStyleRecordFields* style);
 
 
 extern UIStyleRecordFields gDefaultUIStyle;

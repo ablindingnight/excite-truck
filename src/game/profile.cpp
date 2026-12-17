@@ -61,7 +61,7 @@ typedef char CheckProfileKeyboardSize[sizeof(ProfileKeyboardState)==0x8C?1:-1];
 
 
 extern "C" {
-int RunNameEntryMenu(char*, int);
+int RunNameEntryMenu(char* name, int maxLen);
 extern char gProfileMenuSlotNames[4][18];
 extern int gProfileMenuIcons[4];
 extern char* gSelectedSlotName;

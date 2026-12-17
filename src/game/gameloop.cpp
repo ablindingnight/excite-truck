@@ -102,7 +102,7 @@ void ForgetSplitScreenCarTexture(void);
 int fn_80231504(int );
 void DrawWhiteout(void);
 
-void SetVolumeDashCallbacks(int (*fn)(int, int), void (*draw)(void));
+void SetVolumeDashCallbacks(int (*key_callback)(int, int), void (*draw_callback)(void));
 #ifdef __MWERKS__
 int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend r3, retail callers read it whole
 #else

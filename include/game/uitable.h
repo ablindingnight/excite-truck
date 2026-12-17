@@ -3,7 +3,7 @@
 // Shared actual owner710 declaration. Setter definitions remain out of line.
 class UITable {
 public:
-    UITable(int rows, int cols, const int* widths);
+    UITable(int row_count, int column_count, const int* column_widths);
     ~UITable(void);
     void Clear(void);
     char* At(int row, int col);

@@ -387,7 +387,7 @@ enum InterludeInterpType {
 
 extern "C" {
 
-int CompareInterludeEvents(const void* a, const void* b);
+int CompareInterludeEvents(const void* pa, const void* pb);
 f32 TruncateToHundredths(f32 t);
 u32 ParseWhoName(const char* who);
 void LoadInterlude(const char* name);

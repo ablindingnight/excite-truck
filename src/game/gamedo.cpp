@@ -72,7 +72,7 @@ void EndRaceCarStates(RaceSetup* rs, DAVMap* dav);
 void FinishLoadingScreen(void);
 int GetRollCallPlayerCount(void);
 void ResetRollCall(void);
-void GetRollCallPlayer(int i, u32* vehicle, u32* color, s32* pad);
+void GetRollCallPlayer(int id, u32* car, u32* color, s32* slot);
 
 void fn_8023B5E0(void);
 

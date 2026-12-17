@@ -32,7 +32,7 @@ inline MenuItem::MenuItem(const char* label, f32* volume, const MenuRange& range
 extern "C" {
 
                 
-void MenuStateWatchValue(MenuState* m, int item, void* value, int kind);
+void MenuStateWatchValue(MenuState* self, int key, void* value, int size);
 }
 
 // GameSound options state behind the menu items.

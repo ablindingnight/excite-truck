@@ -83,7 +83,7 @@ u8 gCreditsSkippable;
 
 
 void* __construct_new_array(void*,void*,void*,unsigned long,unsigned long);
-void ParseCreditItem(CreditItemFields*,ValueNode*);
+void ParseCreditItem(CreditItemFields* self,ValueNode* node);
 }
 extern "C" {
 int ShowCreditsPage(ValueNode* node);
@@ -99,7 +99,7 @@ struct CreditVelocityArrayObservedNew {f32 values[2];};
 struct CreditGlyphFields {
     ValPoint position;CreditVelocityArrayObservedNew velocity;f32 angle,angularVelocity,remaining;u32 glyph;
 };
-struct CreditFontGroupFields {CreditFontGroupFields(const CreditTextDescFields&);~CreditFontGroupFields();void Spawn(const ValPoint&);CreditTextDescFields desc;gArtSet* resource;DynamicSimpleArray<CreditGlyphFields> glyphs;f32 inverse_lifetime,lifetime_alpha_scale,inverse_fade_time,elapsed;};
+struct CreditFontGroupFields {CreditFontGroupFields(const CreditTextDescFields& d);~CreditFontGroupFields();void Spawn(const ValPoint& position);CreditTextDescFields desc;gArtSet* resource;DynamicSimpleArray<CreditGlyphFields> glyphs;f32 inverse_lifetime,lifetime_alpha_scale,inverse_fade_time,elapsed;};
 // The credits' menu states: menu items of type 5 point at one. MWCC emits their vtables in REVERSE declaration
 // order, so they are declared here in the reverse of their .data order (lbl_803464F8 QuitHotkey, KeyEnabler,
 // ExtraDelay, FireText, background, lbl_803466D8 fade), followed by the zero-filled space of this unit's
@@ -271,7 +271,7 @@ static inline void CreditDrawFireGroupObservedNew(CreditFontGroupFields* self) {
 extern "C" {
 
 
-void SpawnCreditsFire(f32,f32);
+void SpawnCreditsFire(f32 x,f32 y);
 
 
 }

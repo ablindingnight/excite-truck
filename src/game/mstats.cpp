@@ -36,7 +36,7 @@ public:
     virtual ~RecordsState(void);
     virtual void Enter(void);
     virtual void Update(void);
-    virtual int Key(int key);
+    virtual int Key(int k);
 
     int focus;            // offset 0x18: 0 = tracks, 1 = events
     UITable tracks;     // offset 0x1C

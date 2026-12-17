@@ -7,7 +7,7 @@
 // A float option value: range, step, display decimals (uitable.cpp defines it; uiapi builds them). Names are guesses.
 class FloatValue : public OptionValue {
 public:
-    FloatValue(f32* v, f32 lo, f32 hi, f32 step, f32 min, f32 max);
+    FloatValue(f32* target, f32 low, f32 high, f32 step_size, f32 minimum, f32 maximum);
     virtual ~FloatValue(void) {}
     virtual void GetPtr(void** target, int* size);
     virtual void Format(char* buf, int size);
