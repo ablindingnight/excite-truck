@@ -63,10 +63,6 @@ void AppMain(void);
 
 
 
-struct KCalendar {
-    s32 sec, min, hour, mday, mon, year, wday, yday, msec, usec;
-};
-
 struct KStack {
     s32 size;     // offset 0x0
     u32* top;     // offset 0x4
@@ -565,13 +561,13 @@ s64 GetMicroseconds(void) {
 }
 
 void GetCurrentDate(KDate* date) {
-    KCalendar calendar;
-    OSTicksToCalendarTime(OSGetTime(), (OSCalendarTime*)&calendar);
+    OSCalendarTime calendar;
+    OSTicksToCalendarTime(OSGetTime(), &calendar);
     date->sec = calendar.sec;
     date->min = calendar.min;
     date->hour = calendar.hour;
     date->day = calendar.mday;
-    date->month = calendar.mon + 1;
+    date->month = calendar.month + 1;
     date->year = calendar.year;
     date->wday = calendar.wday;
     date->msec = calendar.msec;
