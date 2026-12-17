@@ -940,8 +940,6 @@ static inline void Clip(f32* v, f32 extent, u32* inside_mask, u32 bit) {
     }
 }
 
-// A tenth of a frame. Helper name unproven.
-static inline f32 TenthStep(void) { return 0.1f * 0.016683351f; }
 int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, const RVec3* dir) {
     ValMatrix f;
     RVec3 w;
@@ -1022,15 +1020,9 @@ int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, c
             box_velocity.y = 0.0f;
             box_velocity.z = 0.0f;
         }
-        relative_velocity.x = sphere_velocity.x - box_velocity.x;
-        relative_velocity.y = sphere_velocity.y - box_velocity.y;
-        relative_velocity.z = sphere_velocity.z - box_velocity.z;
-        back.x = c.x + relative_velocity.x * TenthStep();
-        back.y = c.y + relative_velocity.y * TenthStep();
-        back.z = c.z + relative_velocity.z * TenthStep();
-        dd.x = f.pos.x - c.x;
-        dd.y = f.pos.y - c.y;
-        dd.z = f.pos.z - c.z;
+        SubtractVec3(&relative_velocity, sphere_velocity, box_velocity);
+        AddScaledVec3(&back, c, relative_velocity, 0.1f * 0.016683351f);
+        SubtractVec3(&dd, f.pos, c);
         if (PSVECDotProduct(&dd, &relative_velocity) > 0.001f) {
             ToBoxSpace(&local_point, &back, &f);
         }

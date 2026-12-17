@@ -560,12 +560,6 @@ void DustTrail::Emit(const EfxEntry* racer, int wheel) {
     }
 }
 
-/* Helper name unproven */
-static inline void MadV3(ValVec3* o, const ValVec3* a, const ValVec3* b, f32 s) {
-    o->x = a->x + b->x * s;
-    o->y = a->y + b->y * s;
-    o->z = a->z + b->z * s;
-}
 void DustTrail::Impact(const TrailEvent* trail_event) {
     f32 now = GetWorldTime();
     int n = 4;
@@ -612,15 +606,15 @@ void DustTrail::Impact(const TrailEvent* trail_event) {
             RVec3 v1;
             RVec3 v2;
             RVec3 q;
-            MadV3(&v1, &v, &m.x, h);
-            MadV3(&v2, &v, &m.x, - h);
-            MadV3(&q, &c, &m.x, 0.15f);
+            AddScaledVec3(&v1, v, m.x, h);
+            AddScaledVec3(&v2, v, m.x, -h);
+            AddScaledVec3(&q, c, m.x, 0.15f);
             EmitParticles(event, &q, &v1);
-            MadV3(&q, &c, &m.x, 0.5f);
+            AddScaledVec3(&q, c, m.x, 0.5f);
             EmitParticles(event, &q, &v1);
-            MadV3(&q, &c, &m.x, -0.15f);
+            AddScaledVec3(&q, c, m.x, -0.15f);
             EmitParticles(event, &q, &v2);
-            MadV3(&q, &c, &m.x, - 0.5f);
+            AddScaledVec3(&q, c, m.x, -0.5f);
             EmitParticles(event, &q, &v2);
             Mat3Mul(&m, pr, &m);
         }
