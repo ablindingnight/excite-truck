@@ -14,6 +14,7 @@ extern volatile u8 gSpuRefilling;
 extern "C" {
 #endif
 
+void LoadSpuPackage(const char* name);
 void DtkEnd(void);
 void InitDtk(void);
 void UpdateSpuVoices(void);

@@ -598,7 +598,7 @@ void SpuCacheSample(int package, int sample) {
     }
 }
 
-void LoadSpuPackage(char *name) {
+void LoadSpuPackage(const char *name) {
     SafeStrCopy(gSpuPackageNames[gSpuPackageCount++], name, 0x20);
     LoadResourceSetNow(name);
     ForEachResourceInSet(SpuResourceFilter, 0, name);

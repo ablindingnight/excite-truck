@@ -29,7 +29,7 @@ public:
     virtual void StopAll(void);
     virtual void LoadSamples(int a);
     virtual void CacheSample(int a, int b);
-    virtual void LoadPackage(void* a);
+    virtual void LoadPackage(const char* a);
     virtual void ReleaseSamples(void);
     virtual void vf3C(void);
     virtual void vf40(void);

@@ -38,9 +38,9 @@ public:
     void Add3(GameSound* s);
     int IsPositional(int cls);
     void Remove(GameSound* sound);
-    Sound* Create(void* desc, int cls);
-    Sound* Create2(void* desc, int cls);
-    Sound* Create3(void* desc, int cls);
+    Sound* Create(const char* desc, int cls);
+    Sound* Create2(const char* desc, int cls);
+    Sound* Create3(const char* desc, int cls);
     void ReleaseSound(Sound* sound);
     void SetListener(const Listener& listener, int i);
     void SetListenerCount(s32 n);

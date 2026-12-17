@@ -88,9 +88,9 @@ void Mixer::LoadSamples(int a) {}
 
 void Mixer::CacheSample(int a, int b) {}
 
-extern "C" void LoadSoundPackage(const char* package) { GetMixerByIndex(GetCurrentMixerIndex())->LoadPackage((void*)package); }
+extern "C" void LoadSoundPackage(const char* package) { GetMixerByIndex(GetCurrentMixerIndex())->LoadPackage(package); }
 
-void Mixer::LoadPackage(void* a) {}
+void Mixer::LoadPackage(const char* a) {}
 
 extern "C" void ReleaseSoundSamples(void) { GetMixerByIndex(GetCurrentMixerIndex())->ReleaseSamples(); }
 
@@ -389,7 +389,7 @@ Sound3D::Sound3D(const char* name, int cls, ValVec3* vel, ValVec3* pos) : GameSo
     audible = 1;
     this->vel = vel;
     this->pos = pos;
-    dev = gSoundManagerPtr->Create3((void*)name, cls);
+    dev = gSoundManagerPtr->Create3(name, cls);
     if (dev) {
         gSoundManagerPtr->Add3(this);
     }
@@ -401,7 +401,7 @@ Sound2D::Sound2D(const char* name, int cls) : GameSound(name, cls) {
     panDirty = 1;
     depth = 1.0f;
     depthDirty = 1;
-    dev = gSoundManagerPtr->Create2((void*)name, cls);
+    dev = gSoundManagerPtr->Create2(name, cls);
     if (dev) {
         gSoundManagerPtr->Add2(this);
     }

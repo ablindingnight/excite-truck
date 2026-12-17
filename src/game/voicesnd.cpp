@@ -22,7 +22,6 @@
 
 extern "C" {
 void LoadSpuSampleSet(int a);
-void LoadSpuPackage(void* a);
 void fn_802E5824(void);
 void fn_802E5828(void);
 void ReleaseSpuSample(void* sample);
@@ -81,7 +80,7 @@ public:
     virtual void StopAll(void);
     virtual void LoadSamples(int arg1);
     virtual void CacheSample(int package, int sample);
-    virtual void LoadPackage(void* package);
+    virtual void LoadPackage(const char* package);
     virtual void ReleaseSamples(void);
     virtual void vf40(void) { fn_802E5824(); }
     virtual void vf44(void) { fn_802E5828(); }
@@ -411,7 +410,7 @@ void VoiceSoundMixer::LoadSamples(int arg1) {
 
 void VoiceSoundMixer::CacheSample(int package, int sample) { SpuCacheSample(package, sample); }
 
-void VoiceSoundMixer::LoadPackage(void* package) { LoadSpuPackage(package); }
+void VoiceSoundMixer::LoadPackage(const char* package) { LoadSpuPackage(package); }
 
 void VoiceSoundMixer::ReleaseSamples(void) {
     gSoundSampleCount = 0;

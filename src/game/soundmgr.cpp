@@ -347,7 +347,7 @@ void SoundManager::Remove(GameSound* sound) {
     }
 }
 
-Sound* SoundManager::Create(void* desc, int cls) {
+Sound* SoundManager::Create(const char* desc, int cls) {
     int mode = IsPositional(cls);
     int unscaled = IsUnscaledSoundClass(cls);  // UI sounds ignore the effects volume (VoiceSound::unscaled)
     MixerCaps* caps = mixer->Caps();
@@ -361,19 +361,19 @@ Sound* SoundManager::Create(void* desc, int cls) {
                 mode = 1;
             }
         }
-        d = mixer->CreateSound((const char*)desc, mode, unscaled);
+        d = mixer->CreateSound(desc, mode, unscaled);
         if (mode == 0 && d == NULL) {
             DebugPrint("Creating 3d sound failed.  Supposed to be impossible.");
-            d = mixer->CreateSound((const char*)desc, 1, unscaled);
+            d = mixer->CreateSound(desc, 1, unscaled);
         }
     } else {
-        d = mixer->CreateSound((const char*)desc, 2, unscaled);
+        d = mixer->CreateSound(desc, 2, unscaled);
     }
     return d;
 }
 
-Sound* SoundManager::Create2(void* desc, int cls) { return Create(desc, cls); }
+Sound* SoundManager::Create2(const char* desc, int cls) { return Create(desc, cls); }
 
-Sound* SoundManager::Create3(void* desc, int cls) { return Create(desc, cls); }
+Sound* SoundManager::Create3(const char* desc, int cls) { return Create(desc, cls); }
 
 void SoundManager::ReleaseSound(Sound* sound) { sound->Destroy(); }
