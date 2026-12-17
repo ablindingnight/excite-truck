@@ -33,10 +33,9 @@ class Window;
 extern "C" {
 u32 GetWidgetGroupMask(int group);
 void AllowKeySound(void);
-void SetCanvasSize(void* p, int a, int b);
-void FreeCanvasPixels(void* p);
-void FreeStamp(void* p);
-void ReleaseCanvas(void* p);
+void SetCanvasSize(gxCanvas* canvas, int w, int h);
+void FreeCanvasPixels(gxCanvas* canvas);
+void ReleaseCanvas(gxCanvas* canvas);
 int FindWidgetAtPosition(Window* win, s32 x, s32 y);
 void PlayWindowKeySound(Window* win, int key);
 int FindWindowWidgetIndex(Window* win, UIWidget* widget);
@@ -102,7 +101,7 @@ Window::Window(const char* bg, s32 x, s32 y, s32 w, s32 h, s32 f) {
     focus = 0;
     disabledGroups = 0;
     hiddenGroups = 0;
-    SetCanvasSize(canvas_storage, 4, 4);
+    SetCanvasSize(&canvas_storage, 4, 4);
     noSound = 0;
     stamp = 0;
     canvas = 0;
@@ -134,7 +133,7 @@ Window::~Window(void) {
     for (int i = count - 1; i >= 0; i--) {
         delete widgets[i];
     }
-    FreeCanvasPixels(canvas_storage);
+    FreeCanvasPixels(&canvas_storage);
     if (stamp) {
         FreeStamp(stamp);
     }

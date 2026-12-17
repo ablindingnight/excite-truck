@@ -7,6 +7,7 @@ struct gArtSet;
 // view of the 0xDE8 class). Field names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/uicontext.h"
+#include "game/gxcanvas.h"
 
 class UIWidget;
 class Window;
@@ -21,10 +22,10 @@ public:
     Window(const char* bg, s32 x, s32 y, s32 w, s32 h, s32 f);
     ~Window(void);
 
-    void* stamp;                // offset 0x0
-    void* canvas;                // offset 0x4
+    gxStamp* stamp;                // offset 0x0
+    gxCanvas* canvas;                // offset 0x4
     gArtSet* image;             // offset 0x8
-    u8 canvas_storage[0x30 - 0xC];       // offset 0xC
+    gxCanvas canvas_storage;       // offset 0xC
     UIWidget* widgets[256];    // offset 0x30
     s32 count;               // offset 0x430
     void (*update)(Window* w);  // offset 0x434
