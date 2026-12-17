@@ -679,7 +679,7 @@ void InitializeGraphicsContext(void) {
     GXSetScissor((u32)0, (u32)0, (u32)gRenderMode->fbWidth, (u32)gRenderMode->efbHeight);
     GXSetPixelFmt((GXPixelFmt)1, (GXZFmt16)0);
     GXSetDispCopyGamma((u32)0);
-    GXSetCopyClear((CreateGXColor(0, 0, 0, 0)), (u32)0xFFFFFF);
+    GXSetCopyClear(CreateGXColor(0, 0, 0, 0), (u32)0xFFFFFF);
     GXSetDither((GXBool)1);
     VIWaitForRetrace();
     VISetNextFrameBuffer((void*)gExternalFrameBuffer.buf);
@@ -1313,7 +1313,7 @@ void UpdateRenderState(void) {
         gGxTexState.dirty = 1;
     }
     if (gBoneWordsChanged) {
-        GXSetTevColor((GXTevRegID)3, (ConvertArgbToGxColor(gBoneWords[1])));
+        GXSetTevColor((GXTevRegID)3, ConvertArgbToGxColor(gBoneWords[1]));
         gBoneWordsChanged = 0;
     }
     if (gGxFog.dirty) {
@@ -1331,7 +1331,7 @@ void UpdateRenderState(void) {
         GXInitLightDistAttn((GXLightObj*)&gGxLight.obj, 1.0f, 1.0f, (GXDistAttnFn)0);
         GXLoadLightObjImm((const GXLightObj*)&gGxLight.obj, (GXLightID)1);
         GXSetChanMatColor((GXChannelID)0, w);
-        GXSetChanMatColor((GXChannelID)2, (CreateGXColor(0, 0, 0, gGxLight.state.alpha)));
+        GXSetChanMatColor((GXChannelID)2, CreateGXColor(0, 0, 0, gGxLight.state.alpha));
         GXSetChanAmbColor((GXChannelID)0, gGxLight.state.amb);
         GXSetChanAmbColor((GXChannelID)2, k);
     }
@@ -1834,7 +1834,7 @@ int BeginShadowAlphaPass(int) {
     GXSetTevAlphaOp((GXTevStageID)0, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)0, (GXTevRegID)0);
     GXSetTevColorOp((GXTevStageID)0, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
     GXSetTevColorIn((GXTevStageID)0, (GXTevColorArg)0xF, (GXTevColorArg)0xF, (GXTevColorArg)0xF, (GXTevColorArg)0xF);
-    GXSetTevColor((GXTevRegID)1, (CreateGXColor(0, 0, 0, 4)));
+    GXSetTevColor((GXTevRegID)1, CreateGXColor(0, 0, 0, 4));
     return 1;
 }
 
@@ -1927,7 +1927,7 @@ void DrawShadowAlphaBuffer(u32 color) {
     GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)4, (GXBlendFactor)5, (GXLogicOp)3);
     GXSetZMode((GXBool)0, (GXCompare)GX_LEQUAL, (GXBool)0);
     GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)0xC, (u32)0x3C, (GXBool)0, (u32)0x7D);
-    GXSetTevColor((GXTevRegID)1, (ConvertArgbToGxColor(color)));
+    GXSetTevColor((GXTevRegID)1, ConvertArgbToGxColor(color));
     DrawFullScreenQuad();
 }
 
