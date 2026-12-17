@@ -567,7 +567,6 @@ inline SlotStrip::SlotStrip(int n) {
 // Reference-counted car icon manager shared by the car menus.
 
 CarSlotList::CarSlotList(SessionScreen* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui) : SlotStrip(list->Count()) {
-    u8* p = (u8*)this;
     pos = this->sel;
     icons = CarIconTable::Acquire();
     this->list = list;
