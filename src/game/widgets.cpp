@@ -508,13 +508,6 @@ void UpdateRollingRows(ButtonList* self);
 }
 
 
-struct FormattedChoiceDescriptor {
-    int unknown0, font, x, y, kind, width, height;
-    float lineHeight;
-    char name[0x64];
-    int option84, option88, option8c, option90, option94, option98, option9c, optiona0, optiona4;
-};
-
 
 extern "C" {
 }
@@ -1408,10 +1401,11 @@ void CustomText::Draw(void) {
     UILabel::Draw();
     if (pose) PopUIContext();
 }
-Column::Column(FormattedChoiceDescriptor* desc, UITable* provider, int column) : UIWidget((UIDesc*)desc) {
-    InitColumnWidget(this, desc->width, desc->height, provider, column, desc->name, desc->font, desc->option90,
-                     desc->optiona4, desc->option94, desc->option98, (int)desc->lineHeight, desc->option84);
+Column::Column(UIDesc* desc, UITable* provider, int column) : UIWidget(desc) {
+    InitColumnWidget(this, desc->dx, desc->dy, provider, column, desc->style, desc->flags, desc->field90,
+                     desc->fielda4, desc->field94, desc->field98, (int)desc->scale, desc->field84);
 }
+
 void InitColumnWidget(Column* self, int width, int height, UITable* list, int column, const char* font, int flags,
                       int value, int unused, int first, int second, int rowHeight, int third) {
     int horizontal = 0;

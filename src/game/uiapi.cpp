@@ -662,7 +662,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
     case kWidgetColumn: {
         UIStyle* column = FindStyle(styles, desc->name, 0xd);
         p = new ("Column")
-            Column((FormattedChoiceDescriptor*)desc, (UITable*)(column ? column->value : gGenericUITable),
+            Column(desc, (UITable*)(column ? column->value : gGenericUITable),
                    (int)(column ? column->arg1 : 0));
         widgets[count++] = p;
         break;

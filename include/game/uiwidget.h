@@ -269,7 +269,6 @@ public:
     char text[0x100];            // 0x258
 };
 
-struct FormattedChoiceDescriptor;
 class UITable;
 
 // Animated arrow/step button (abstract: Slot84 is the press action). Class name unproven.
@@ -439,7 +438,7 @@ public:
 // passed to operator new (class names unproven). Declared in reverse order (vtables come out reversed).
 class Column : public UIWidget {  /* Class name unproven (allocation tag "Column") */
 public:
-    Column(FormattedChoiceDescriptor* desc, UITable* provider, int column);
+    Column(UIDesc* desc, UITable* provider, int column);
     virtual ~Column(void);
     virtual void Draw(void);
     int style_id;                    // 0x244
