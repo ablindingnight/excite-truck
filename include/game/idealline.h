@@ -15,14 +15,14 @@ class LineFollower {
 public:
     LineFollower(void);
     virtual ~LineFollower(void);
-    virtual int SetLine(CenterLine* centerline);
-    virtual void Attach(CenterLine* line, V2* pos, V2* dir) {
+    virtual int SetLine(IdealLineRes* centerline);
+    virtual void Attach(IdealLineRes* line, V2* pos, V2* dir) {
         if (SetLine(line) == 1) {
             SetPosition(pos, dir, 0);
         }
     }
 
-    CenterLine* GetLine(void) const { return line; }  // name unproven
+    IdealLineRes* GetLine(void) const { return line; }  // name unproven
     void Clear(void);
     void Init(void);
     int Update(V2* position);
@@ -36,7 +36,7 @@ public:
     V2 off;        // offset 0x18
     V2 pos;        // offset 0x20
     u8 wide;       // offset 0x28
-    CenterLine* line;  // offset 0x2C
+    IdealLineRes* line;  // offset 0x2C
     LineFollower* link;  // offset 0x30
 };
 
@@ -61,11 +61,11 @@ struct TimeArray {
 
 class IdealFollower : public LineFollower {
 public:
-    IdealFollower(int withTimes, CenterLine* centerline);
+    IdealFollower(int withTimes, IdealLineRes* centerline);
     // No user destructor: retail's is implicit (no vptr store where it is inlined; emitted before the in-class
     // Attach pair at the end of idealline.cpp). Aids audit 2, 2026-11-17.
-    virtual int SetLine(CenterLine* centerline);
-    virtual void Attach(CenterLine* line, V2* pos, V2* dir) {
+    virtual int SetLine(IdealLineRes* centerline);
+    virtual void Attach(IdealLineRes* line, V2* pos, V2* dir) {
         if (SetLine(line) == 1) {
             Start(pos, dir, 1, 0);
         }

@@ -90,7 +90,7 @@ extern "C" {
 #include "game/nearzero.h"
 #define NearZeroF(x) ((f32)__fabs(x) <= __float_epsilon[0])
 
-struct CenterLine;
+struct IdealLineRes;
 
 extern "C" {
 void PlaceCarOnGround(CarPlace* placement, V2* pos, V2* dir);
@@ -1436,7 +1436,7 @@ inline int RingChalMaster::GetStartPosition(Respawn* out, int idx, int c) {
             Normalize(dir);
             if (node->GetBool("on_racingline", 1)) {
                 LineFollower lf;
-                lf.SetLine((CenterLine*)GetRacingLines()->GetRacingLine(0));
+                lf.SetLine(GetRacingLines()->GetRacingLine(0));
                 ILPos pos;
                 pos.seg = 0;
                 pos.mode = 10000;

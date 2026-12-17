@@ -49,7 +49,7 @@
 // Saves the projection and sets a new one; the destructor restores it (mrender.cpp).
 
 // Ideal-line walker (idealline.cpp).
-struct CenterLine;
+struct IdealLineRes;
 extern "C" {
 void GetStartLine(Vec2* pos, Vec2* dir);
 
@@ -588,7 +588,7 @@ void DrawIdealLineStrip(int index, f32 width) {
     Vec2 p;
     Vec2 d;
     Vec2 v;
-    CenterLine* path;
+    IdealLineRes* path;
     f32 len;
     f32 n;
     int segs;
@@ -600,7 +600,7 @@ void DrawIdealLineStrip(int index, f32 width) {
     f32 prev;
     int i;
 
-    if (!it.SetLine((CenterLine*)index)) {
+    if (!it.SetLine((IdealLineRes*)index)) {
         return;
     }
     path = it.line;

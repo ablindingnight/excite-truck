@@ -1279,7 +1279,7 @@ u32 IdealPointTurnsCounterclockwise(IdealPoint* a);
 
 // Tracks the car's race-line position; re-aims the line follower at most every 1.5 s.
 // True when the driver had a line segment and the car has moved onto a different one.
-static inline bool SegChanged(AIDriver* driver, CenterLine* seg) { return driver->lines.cur.line && driver->lines.cur.line != seg; }
+static inline bool SegChanged(AIDriver* driver, IdealLineRes* seg) { return driver->lines.cur.line && driver->lines.cur.line != seg; }
 
 void UpdateAiLinePosition(AIDriver* driver, f32 at_time) {
     LineFollower* pos = driver->deity->Line();

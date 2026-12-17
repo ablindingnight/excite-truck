@@ -569,7 +569,7 @@ extern "C" u32 GetZoneLevelColor(u32 i);
 #include "game/ease.h"
 
 // Ideal-path walker from the track map unit (0x801352B8..).
-struct CenterLine;
+struct IdealLineRes;
 extern "C" void PlaceCarAtLineOffset(Respawn* placement, LineFollower* follower, f32 side, f32 dist);  // placecar.cpp
 
 static inline int Boosting(CarBody* truck) { return !NearZero(truck->damage); }
@@ -2237,8 +2237,8 @@ inline CSubTaskMgr* ZoneMaster::CreateDeityTaskMgr(void) { return CreateZoneSubT
 
 inline int ZoneMaster::GetStartPosition(Respawn* respawn, int idx, int c) {
     LineFollower it;
-    CenterLine* path;
-    it.SetLine((CenterLine*)GetRacingLines()->GetRacingLine(0));
+    IdealLineRes* path;
+    it.SetLine(GetRacingLines()->GetRacingLine(0));
     path = it.line;
     PlaceCarAtLineOffset(respawn, &it, 0.0f, path->len[0] - 25.0f - 35.0f);
     ScaleVector(&respawn->vel, respawn->place.rot.z, Mph(10.0f));

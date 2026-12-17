@@ -76,7 +76,7 @@ void LineFollower::SetPosition(V2* position, V2* input_dir, IdealPoint* start) {
 
 extern "C" {
 
-IdealPoint* FindClosestIdealPoint(V2* position, V2* d, CenterLine* line) {
+IdealPoint* FindClosestIdealPoint(V2* position, V2* d, IdealLineRes* line) {
     IdealPoint* found;
     f32 best = 1000.0f;
     IdealPoint* seg = line->points;
@@ -353,7 +353,7 @@ void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* 
 
 }  // extern "C"
 
-int LineFollower::SetLine(CenterLine* centerline) {
+int LineFollower::SetLine(IdealLineRes* centerline) {
     if (centerline != line) {
         Clear();
         line = centerline;
@@ -367,9 +367,9 @@ int LineFollower::SetLine(CenterLine* centerline) {
     return 2;
 }
 
-IdealFollower::IdealFollower(int withTimes, CenterLine* centerline) {
+IdealFollower::IdealFollower(int withTimes, IdealLineRes* centerline) {
     if (!centerline) {
-        centerline = ((CenterLine*)GetRacingLines()->GetLine(0));
+        centerline = GetRacingLines()->GetLine(0);
     }
     if (SetLine(centerline)) {
         if (withTimes) {
@@ -389,7 +389,7 @@ void TimeArray::Init(s32 count, s32 extra) {
     data = new ("dlatlong:times") f32[count + extra];
 }
 
-int IdealFollower::SetLine(CenterLine* centerline) {
+int IdealFollower::SetLine(IdealLineRes* centerline) {
     int r = LineFollower::SetLine(centerline);
     if (r == 1) {
         base = 0;
@@ -503,7 +503,7 @@ ILPos DecodePackedLinePosition(const LineFollower* follower, u32 packed_position
 
 // The developers' CenterLine::convert_meters_to_ilpos (its message, also in Excitebike); kept a free function here. Was ConvertMetersToIdealLinePos.
 ILPos convert_meters_to_ilpos(LineFollower* follower, f32 distance) {
-    CenterLine* centerline = follower->line;
+    IdealLineRes* centerline = follower->line;
     const f32* len;
     IdealPoint* n;
     f32 t;
@@ -546,7 +546,7 @@ ILPos LocateOnRacingLine(LineFollower* follower, V2* position) {
     return r;
 }
 
-static inline u32 RelativeIdealPosition(const IdealFollower* follower, CenterLine* line, u32 pos) {
+static inline u32 RelativeIdealPosition(const IdealFollower* follower, IdealLineRes* line, u32 pos) {
     u32 base = follower->base;
     if (base) {
         return (pos - base + line->total) % line->total;
@@ -557,7 +557,7 @@ static inline u32 RelativeIdealPosition(const IdealFollower* follower, CenterLin
 f32 CalculateTimeDifference(const IdealFollower* follower, const IdealFollower* other_follower) {
     IdealPoint* own;
     IdealPoint* theirs;
-    CenterLine* line = follower->GetLine();
+    IdealLineRes* line = follower->GetLine();
     f32 b;
     if (!line || !(theirs = other_follower->il.seg) || !(own = follower->il.seg) || other_follower->times.n != follower->times.n) {
         return 0.0f;

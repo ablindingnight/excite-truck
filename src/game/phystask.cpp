@@ -187,7 +187,7 @@ struct PhobType {
     CollVolume* (*create)(void);  // offset 0x8
 };
 
-class CenterLine;
+struct IdealLineRes;
 
 // The utility line follower (idealline.cpp, 0x68).
 #include "game/idealline.h"

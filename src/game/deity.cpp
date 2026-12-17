@@ -505,10 +505,10 @@ void InitializeDeityCar(DeityCar* c, int index, DCar* car) {
     c->start = index;
     c->state.place = index + 1;
     PathSet* ps = GetRacingLines();
-    c->follower = new ("Deity:center_line") IdealFollower(1, (CenterLine*)ps->CenterFor(index));
+    c->follower = new ("Deity:center_line") IdealFollower(1, ps->CenterFor(index));
     c->line = new ("Deity:racing_line") LineFollower;
     c->line->link = c->follower;
-    c->line->SetLine((CenterLine*)ps->LineFor(index));
+    c->line->SetLine(ps->LineFor(index));
     if (car->type == 'PCAR') {
         gDeityPlayerCount++;
     }
@@ -541,12 +541,12 @@ void AttachDeityCarToLines(DeityCar* c) {
     AddScaledVec3(&q, k->world.pos, k->mtx.rot.z, k->ahead);
     V2C p;
     p.SetXZ(q);
-    c->line->Attach((CenterLine*)GetRacingLines()->LineFor(c->index), &p, 0);
+    c->line->Attach(GetRacingLines()->LineFor(c->index), &p, 0);
 #ifndef __MWERKS__
     // PORT: Attach leaves the follower unpositioned when the line did not change; the first reset then reads a null
     // segment. Before the grid placement the car's position can be uninitialised: start at the line's first point.
     if (!c->line->il.seg) {
-        CenterLine* rl = (CenterLine*)GetRacingLines()->LineFor(c->index);
+        IdealLineRes* rl = GetRacingLines()->LineFor(c->index);
         c->line->SetPosition(&p, 0, (k->world.pos.x == k->world.pos.x && __fabs(k->world.pos.x) < 1e6f) ? 0 : (rl ? rl->points : 0));
         if (!c->line->il.seg && rl) {
             c->line->SetPosition(&p, 0, rl->points);
@@ -561,8 +561,8 @@ void AttachDeityCarToLines(DeityCar* c) {
 
 void UpdateCarPathData(DeityCar* c) {
     PathSet* ps = GetRacingLines();
-    c->follower->SetLine((CenterLine*)ps->CenterFor(c->index));
-    c->line->SetLine((CenterLine*)ps->LineFor(c->index));
+    c->follower->SetLine(ps->CenterFor(c->index));
+    c->line->SetLine(ps->LineFor(c->index));
     c->follower->Reset();
     LineFollower* l = c->line;
     IdealFollower* f = c->follower;
@@ -591,8 +591,8 @@ void DeityCar::Update(void) {
     V2C p;
     p.SetXZ(q);
     PathSet* ps = GetRacingLines();
-    follower->Attach((CenterLine*)ps->CenterFor(index), &p, 0);
-    line->Attach((CenterLine*)ps->LineFor(index), &p, 0);
+    follower->Attach(ps->CenterFor(index), &p, 0);
+    line->Attach(ps->LineFor(index), &p, 0);
     int free = CanCountCarLapCrossings(index) && !gUnlimitedLaps;
     f32 back = 0.0f;
     int r = follower->Track(&p, &back);

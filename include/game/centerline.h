@@ -1,9 +1,7 @@
 #ifndef GAME_CENTERLINE_H
 #define GAME_CENTERLINE_H
-// A track's centre line as loaded from its ideal-line resource (idealres.cpp relocates it in place; idealline.cpp
-// walks it as CenterLine: "CenterLine::convert_meters_to_ilpos"). The points form a ring; a point's
-// ilpos is its 16.16 position along the line. One declaration for every unit (port ODR work, 2026-11-16; names other
-// than CenterLine unproven).
+// A track's line (the centre line or a racing line) as loaded from its ideal-line resource: idealres.cpp relocates it in
+// place and idealline.cpp walks it. The points form a ring; a point's ilpos is its 16.16 position along the line.
 #include "game/common.h"
 #include "game/v2.h"
 
@@ -46,6 +44,7 @@ struct ResHeader {
 // The resource as loaded and relocated (idealres.cpp's messages name it: "ideal: bad IdealLineRes version").
 struct IdealLineRes {
     f32 Length(int type) const { return len[type]; }
+    int Count(void) const { return total >> 16; }  // points in the ring (total = count << 16)
     IdealPoint* Points(void) const { return points; }  // the ring's first point; name of the getter unproven
 
     ResHeader hdr;       // offset 0x0
@@ -57,11 +56,6 @@ struct IdealLineRes {
     void* blips;         // offset 0x28
     s32 nrelocs;         // offset 0x2C
     u32 relocs[1];       // offset 0x30
-};
-
-// The line the followers walk (idealline.cpp: "CenterLine::convert_meters_to_ilpos"): the loaded resource itself.
-struct CenterLine : IdealLineRes {
-    int Count(void) const { return total >> 16; }  // points in the ring (total = count << 16)
 };
 
 #endif

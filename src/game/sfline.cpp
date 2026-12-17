@@ -23,7 +23,7 @@ struct DrawListWrapper;
 
 // Ideal-line walker (idealline.cpp).
 struct V2;
-struct CenterLine;
+struct IdealLineRes;
 
 struct DrawListWrapper;
 
@@ -114,7 +114,7 @@ void GetStartLine(V2* pos, V2* dir) {
     dir->y = f->dir.y;
     LineFollower it;
     IdealLineRes* line = GetRacingLines()->GetRacingLine(0);
-    it.SetLine((CenterLine*)line);
+    it.SetLine(line);
     ILPos h;
     it.Locate((V2*)path->points, 0, &h, 0);
     IdealPoint* n = FindStartLineSegment(path->points, h.seg, line);

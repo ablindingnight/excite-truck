@@ -56,7 +56,7 @@
 #include "game/rotvec.h"
 #include <math.h>
 
-class CenterLine;
+struct IdealLineRes;
 
 // A position on the ideal line: the segment and how far along it.
 #include "game/ilpos.h"

@@ -487,7 +487,7 @@ void AddRacingLine(IdealLineRes* line, int idx) {
         line = GetRacingLines()->GetRacingLine(0);
     }
     LineFollower it;
-    it.SetLine((CenterLine*)line);
+    it.SetLine(line);
     XScale* sc = AddRoadScale(idx);
     ResExt* s = FindNextIdealLineExtType2(line, 0);
     if (s) {

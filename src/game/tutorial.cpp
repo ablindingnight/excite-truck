@@ -1570,7 +1570,7 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
             if (place->GetBool("on_racingline", 1)) {
                 LineFollower it;
                 f32 inv;
-                it.SetLine((CenterLine*)GetRacingLines()->GetRacingLine(0));
+                it.SetLine(GetRacingLines()->GetRacingLine(0));
                 ILPos h;
                 it.Locate(&pos, 0, &h, 0);
                 h.Pos(&pos);

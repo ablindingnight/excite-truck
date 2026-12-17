@@ -188,7 +188,7 @@ IdealPoint* FindLowestIdealPoint(IdealPoint* start) {
 }
 
 void UpdateIdealLineFollower(IdealLineRes* line, IdealLineRes* ref) {
-    IdealFollower f(1, (CenterLine*)ref);
+    IdealFollower f(1, ref);
     IdealPoint* p;
     IdealPoint* lo;
     u32 mx;
