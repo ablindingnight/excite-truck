@@ -9,7 +9,9 @@
 #include "game/actseq.h"
 #include "game/awards.h"
 #include "game/trackobj.h"
+#include "game/heightfld.h"
 #include "game/popup.h"
+#include "game/treehit.h"
 
 struct StatePacket;
 #include "game/sphcoll.h"
@@ -62,8 +64,6 @@ struct StatePacket;
 
 
 extern "C" {
-void SetHeightMorphWeight(int i, f32 v);
-void SetHeightMorphSpeed(int i, f32 v);
 int IsPlaybackFinished(void);
 void SampleFenceRopes(void);
 void UpdateDebugCamera(int a);
@@ -145,7 +145,6 @@ void ResetAllMorphGroups(void);
 void ClearAlarmEvents(void);
 void ResetCollisionSounds(void);
 void ClearJumpCamStates(void);
-void ResetTreeHits(void);
 void ResetRecordManagers(void);
 void EnableTrackCollision(void);
 void fn_80265D60(void);

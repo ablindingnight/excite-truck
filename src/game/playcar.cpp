@@ -7,6 +7,7 @@
 // mirror mode; its input always goes through a Recorder that stores each tick's input for replays.
 // Talks to: carbody, physdriver, aidriver, physics, amaster, options.
 #include "game/amaster.h"
+#include "game/groundvis.h"
 #include "game/physreplay.h"
 
 class CarBody;
@@ -539,7 +540,6 @@ int QuantizeTo16Bits(f32 x, f32 lo, f32 hi);
 int ConvertRangeToByte(f32 x, f32 lo, f32 hi);
 int QuantizeTo4Bits(f32 x, f32 lo, f32 hi);
 int IsPlayerActive(s32 car);
-extern "C" int IsPositionOffRoad(const ValVec3* p);
 
 
 void HybridDriver::v48(void) {

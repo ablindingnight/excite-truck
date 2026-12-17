@@ -24,10 +24,10 @@
 #include "game/strcopy.h"
 #include "game/cartypes.h"
 #include "game/sound.h"
+#include "game/heightfld.h"
 
 extern "C" {
 void fn_801DCDA0(void);
-void FreeTrackHeightfield(void);
 void LoadSoundSamples(const char* name);
 s32 SpuQueueLoadBank(const char* name);
 void UnloadAudioBankQueue(s32 p);

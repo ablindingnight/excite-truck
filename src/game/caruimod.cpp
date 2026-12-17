@@ -394,7 +394,6 @@ void CreateMinWorldCar(void);
 void ReleaseMinWorld(void);
 void UpdateMinWorld(f32 dt);
 void EmitUIStuntSpin(const ValMatrix* f, const Vec* off, f32 a, f32 b, f32 c);
-void DrawUIGround(void);
 }
 
 

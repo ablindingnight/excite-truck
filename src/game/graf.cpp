@@ -84,8 +84,6 @@ int IsFixedNearFar(void);
 void DrawShadowVolumePass(int a);
 void DrawManualFabric(void);
 
-void LoadGroundTrees(void);
-void DrawGroundSky(void);
 }
 
 

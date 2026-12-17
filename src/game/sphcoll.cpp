@@ -36,6 +36,7 @@
 #include "game/psys.h"
 #include "game/units.h"
 #include "game/carbody.h"
+#include "game/treehit.h"
 
 // o = c + d * k
 // Helpers unproven (names and existence): one constant load for three products, variable-first operands.
@@ -313,7 +314,6 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 void ProcessCollisionResponse(CollShape* a, CollShape* b, const PlainRVec3& at, const PlainRVec3& f, const PlainRVec3& n, int surface);  // collision sound
 
 extern "C" {
-void DestroyTree(SurfBody* tree, int car);
 }
 
 // Resolves one contact between volumes p and q at point x along normal n (pointing into p) with compression s:

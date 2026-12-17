@@ -884,7 +884,7 @@ int IsCarInBoostArea(s32 id);
 f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z);  // heightfld; retail passes p + 0x6C first
 
 int GetBetaMeterTotal(s32 id);
-f32 GetTerrainCarLightScale(s16 id, f32 x, f32 z);  // heightfld.cpp defines it with the same parameters (unused)
+  // heightfld.cpp defines it with the same parameters (unused)
 }
 
 extern "C" {

@@ -25,7 +25,7 @@
 
 extern "C" {
 s32 mrCreateTextureScrollCommand(f32 a, f32 b, f32 c);
-void fn_801DCEF0(int a);
+void fn_801DCEF0(int );
 }
 
 struct ModelPool;

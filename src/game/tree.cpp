@@ -45,11 +45,6 @@ const f32 kTreeCellScale = 2;
 
 extern "C" {
        // resource exists
-void InitializeTreeHitSystem(void);
-void CleanUpTreeData(void);
-void InitializeTreeObstacles(void);
-int InitializeTreeClass(ValueNode* cfg);
-void UpdateTreeShakeAnimations(f32 time);
 }
 
 extern "C" {

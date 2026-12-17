@@ -5,6 +5,7 @@
 #include "game/xlobj.h"
 #include "game/world.h"
 #include "game/trackobj.h"
+#include "game/heightfld.h"
 
 struct UMat;
 #include "game/terrpick.h"
@@ -61,7 +62,6 @@ struct GroundStack {
 #include "game/mathutil.h"
 
 extern "C" {
-extern "C" f32 GetHeightfieldHeight(ValVec3* normal, f32 x, f32 z);
 void DrawTerChunks(void);
 void DrawShadowVolumePass(int a);
 void InitGmat(void);

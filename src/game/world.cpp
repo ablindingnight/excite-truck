@@ -7,6 +7,7 @@
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
 #include "game/arenabnd.h"
+#include "game/groundvis.h"
 #include "game/stub16.h"
 
 struct RaceOpts;
@@ -152,7 +153,6 @@ void DriverModelBegin(void);
 void WaitForTrackResources(void);
 extern "C" {
 void BeginRacingLines(void);
-void HeightfieldBegin(int a);
 int LoadTrackGrafForRace(RaceSetup* s);
 void LoadTrackTrees(void);
 void fn_802C6C30(void);
@@ -163,7 +163,6 @@ void fn_802C8218(int on);
 void FreeTerChunks(void);
 void ReleaseTrackGrafLists(void);
 void FreeFabricManagers(void);
-void HeightfieldEnd(void);
 void EndRaceResults(void);
 void FreeCarInfo(void);
 void ResetSkyAndFog(void);
@@ -196,8 +195,6 @@ void DisableFog(void);
 void DrawSkyAndTrack(const ValMatrix* cam, int a);
 void fn_80203EC0(void);
 void DrawBoats(void);
-void DrawWorldTrees(void);
-void DrawGroundPlacers(void);
 void DrawEnvMapDebug(void);
 void EndEnvironmentMapCapture(void);
 void ResetShadowVolumes(void);

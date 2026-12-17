@@ -194,7 +194,6 @@ Shake* GetNextTreeShake(void) {
     return s;
 }
 
-void ResetTreeHits(void);
 void fn_802C1A08(void);
 
 void InitializeTreeHitSystem(void) {

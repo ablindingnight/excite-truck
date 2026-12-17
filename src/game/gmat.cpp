@@ -30,7 +30,6 @@
 
 extern "C" {
                       
-int IsCrystalMode(void);
 void* AllocFrameData(u32 size);  // frame allocation
 // BeginGroundMaterial accepts IsCrystalMode's word result; gndtex stores it in a byte.
 void EndGroundMaterial(void);

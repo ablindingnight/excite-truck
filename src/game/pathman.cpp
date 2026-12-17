@@ -17,6 +17,7 @@
 #include "game/plainvec.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
+#include "game/heightfld.h"
 
 struct PathFile;
 struct ValMatrix;
@@ -36,7 +37,7 @@ int EvalPathFollower(PathFollower* follower, ValMatrix* pose, V3* vel, V3* angve
 int IsPathFollowerAtEnd(PathFollower* follower);
 int IsPathFollowerAtStart(PathFollower* follower);
 f32 GetPathFollowerLength(PathFollower* follower);
-f32 GetUndeformedGroundHeight(f32 x, f32 z);  // ground height
+  // ground height
 void AttachEffectEmitter(const char* name, void* obj);
 }
 

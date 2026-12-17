@@ -34,6 +34,7 @@
 
 #include "game/bound.h"
 #include "game/physics.h"
+#include "game/heightfld.h"
 
 // One grid vertex of a boost area.
 struct BoostVtx {
@@ -108,7 +109,7 @@ extern "C" {
   // add race listener
   // remove race listener
 void FreeArenaBound(void* p);
-f32 GetUndeformedGroundHeight(f32 x, f32 z);  // ground height
+  // ground height
 void RenderBoostArea(BoostArea* area, u32 color);
 }
 

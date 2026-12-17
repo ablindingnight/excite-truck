@@ -31,4 +31,18 @@ int IsPositionOffRoad(const ValVec3* p);
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void DrawGroundPlacers(void);
+void DrawGroundSky(void);
+void DrawUIGround(void);
+void DrawWorldTrees(void);
+int IsCrystalMode(void);
+void LoadGroundTrees(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif
