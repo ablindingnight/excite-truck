@@ -19,6 +19,10 @@ enum TrackMusicSelectionMode {
     kTrackMusicPerEvent = 2,
 };
 
+enum TrackMusicLimits {
+    kTrackMusicEntriesPerIdentity = 64,
+};
+
 class RaceSetup;
 
 extern "C" {

@@ -118,7 +118,7 @@ void ClearRaceMusicLoaded(void) {
 }
  
 TrackMusicEntry* GetTrackMusicEntries(long identity) {
-    long offset = identity << 6;
+    long offset = identity * kTrackMusicEntriesPerIdentity;
     return gTrackMusicSaveData + offset;
 }
 
@@ -127,8 +127,8 @@ void SetAllTrackMusic(long mode, long identity) {
     TrackMusicEntry* ptr;
 
     ptr = GetTrackMusicEntries(identity);
-    memset(ptr, 0, 0x1900);
-    for (i = 0; i < 64; i++) {
+    memset(ptr, 0, sizeof(TrackMusicEntry) * kTrackMusicEntriesPerIdentity);
+    for (i = 0; i < kTrackMusicEntriesPerIdentity; i++) {
         ptr[i].mode = mode;
     }
 }
@@ -188,7 +188,7 @@ extern "C" {
 long FindFreeTrackMusicEntry(void) {
     TrackMusicEntry* e = GetTrackMusicEntries(IdentGetCurrentSlot());
     long i;
-    for (i = 0; i < 64; e++, i++) {
+    for (i = 0; i < kTrackMusicEntriesPerIdentity; e++, i++) {
         if (e->contest_name[0] == 0) {
             return i;
         }
@@ -201,7 +201,7 @@ TrackMusicEntry* FindTrackMusicEntry(const char *name) {
     TrackMusicEntry* base = GetTrackMusicEntries(IdentGetCurrentSlot());
     long i;
     e = base;
-    for (i = 0; i < 64; e++, i++) {
+    for (i = 0; i < kTrackMusicEntriesPerIdentity; e++, i++) {
         if (strcasecmp(e->contest_name, name) == 0) {
             return base + i;
         }
@@ -483,7 +483,7 @@ long GetTrackMusicMode(void) {
     long mode = kTrackMusicScanUnset;
     TrackMusicEntry* e = GetTrackMusicEntries(IdentGetCurrentSlot());
     long i;
-    for (i = 0; i < 64; e++, i++) {
+    for (i = 0; i < kTrackMusicEntriesPerIdentity; e++, i++) {
         if (mode == kTrackMusicScanUnset) {
             mode = e->mode;
         } else if (e->mode != mode) {
