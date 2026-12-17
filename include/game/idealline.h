@@ -97,36 +97,22 @@ public:
     u8 flag;        // offset 0x64
 };
 
-// The follower the game keeps on the centre line for lookups (phystask.cpp).
-extern "C" IdealFollower* GetUtilCenterline(void);
-
 // idealline.cpp's functions, as it defines them.
-#ifdef __cplusplus
-extern "C" {
-#endif
 
-int IsMovingBackward(LineFollower* follower, ValVec3* velocity, f32 threshold);
-f32 GetCenterLineLength(void);
-ILPos LocateOnRacingLine(LineFollower* follower, V2* position);
+extern "C" {
+ILPos GetILPosAtDistance(const LineFollower* follower, f32 distance);
+void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* outDir, f32* outSpeed, ILPos* outIl);
+u32 GetAbsoluteIlpos(LineFollower* follower, const ILPos* position);
 ILPos DecodePackedLinePosition(const LineFollower* follower, u32 packed_position);
 ILPos convert_meters_to_ilpos(LineFollower* follower, f32 distance);
-
-void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* outDir, f32* outSpeed, ILPos* outIl);
-#ifdef __cplusplus
-}
-#endif
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-u32 GetAbsoluteIlpos(LineFollower* follower, const ILPos* position);
-void BeginRacingLines(void);
+ILPos LocateOnRacingLine(LineFollower* follower, V2* position);
 f32 CalculateTimeDifference(const IdealFollower* follower, const IdealFollower* other_follower);
+int IsMovingBackward(LineFollower* follower, ValVec3* velocity, f32 threshold);
+f32 GetCenterLineLength(void);
+void BeginRacingLines(void);
 void EndRacingLines(void);
-ILPos GetILPosAtDistance(const LineFollower* follower, f32 distance);
-#ifdef __cplusplus
+// The follower the game keeps on the centre line for lookups (phystask.cpp).
+IdealFollower* GetUtilCenterline(void);
 }
-#endif
 
 #endif

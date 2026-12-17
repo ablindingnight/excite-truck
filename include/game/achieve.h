@@ -3,25 +3,23 @@
 // achieve.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
-void AchievementsClearSession(void);
-
-void AchievementsAdd(int category, s32 value);
-int AchievementsGetLevel(int category, s32 value);
-s32 AchievementsGetModelStat(int category, const char* model);
-s32 AchievementsGetForSlot(int category, int slot);
-s32 AchievementsGetLevelCount(int category);
-s32 AchievementsGetLevelThreshold(int category, int level);
-s32 AchievementsGet(int category);
-
 struct AchQuery;
 
-void AchievementsAddModelStat(int category, const char* model, s32 value);
-void AchievementsClearRace(void);
-void AchievementsCommitRace(void);
-const char* AchievementsGetCategoryName(int category);
-const char* AchievementsGetLevelModel(int category, int level);
 void AchievementsInit(void);
+void AchievementsAdd(int category, s32 value);
+s32 AchievementsGet(int category);
+s32 AchievementsGetForSlot(int category, int slot);
+const char* AchievementsGetCategoryName(int category);
+int AchievementsGetLevel(int category, s32 value);
+s32 AchievementsGetLevelThreshold(int category, int level);
+s32 AchievementsGetLevelCount(int category);
+const char* AchievementsGetLevelModel(int category, int level);
 void AchievementsQuery(AchQuery* q);
+void AchievementsCommitRace(void);
+void AchievementsClearRace(void);
+s32 AchievementsGetModelStat(int category, const char* model);
+void AchievementsAddModelStat(int category, const char* model, s32 value);
+void AchievementsClearSession(void);
 void AchievementsShutdown(void);
 
 #endif

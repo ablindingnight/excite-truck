@@ -22,6 +22,8 @@ public:
     virtual ~PathSet(void) {}                              // 0x28
 };
 
-extern "C" PathSet* GetRacingLines(void);
+extern "C" {
+PathSet* GetRacingLines(void);
+}
 
 #endif

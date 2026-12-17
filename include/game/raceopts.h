@@ -13,14 +13,15 @@ struct RaceOpts {
     u32 flags;       // offset 0x10: 2 = high resolution ground
 };
 
-extern "C" RaceOpts* GetWorldRaceOpts(void);
-
 // The started race's options physics keeps (physics.cpp gPhysicsRaceOpts, GetPhysicsRaceOpts): BeginPhysicsInit copies the
 // RaceOpts in, then 4 more bytes. Units used to view it as LocalCarDesc, RaceInfo, TFlags or a raw u8*/int*.
 struct EventDesc : RaceOpts {
     u8 pad14[0x18 - 0x14];
 };
 
-extern "C" EventDesc* GetPhysicsRaceOpts(void);
+extern "C" {
+EventDesc* GetPhysicsRaceOpts(void);
+RaceOpts* GetWorldRaceOpts(void);
+}
 
 #endif

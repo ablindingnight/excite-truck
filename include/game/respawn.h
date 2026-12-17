@@ -4,7 +4,6 @@
 #include "game/rmtx.h"
 
 struct IdealPoint;
-class ValueNode;
 
 // Where a car is put (placecar.cpp): frame, velocity, optional ideal-line point and signed surface flags. The place-only
 // functions (PlaceCarOnGround, CalculateCarPositionAndDirection, PlaceCarAtTeleport, ...) fill just this part.
@@ -22,8 +21,10 @@ struct Respawn : CarPlace {
     ValueNode* ai_settings;  // offset 0x4C: the car's own AI values, or 0
 };
 
-extern "C" int HandleCarRespawn(Respawn* out, int car, int mode);
-extern "C" int QueryTutorialTask(Respawn* out, int car, int mode);
-extern "C" int GetMasterRespawn(int car, Respawn* out, int mode);
+extern "C" {
+int HandleCarRespawn(Respawn* out, int car, int mode);
+int GetMasterRespawn(int car, Respawn* out, int mode);
+int QueryTutorialTask(Respawn* out, int car, int mode);
+}
 
 #endif

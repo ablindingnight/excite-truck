@@ -3,16 +3,15 @@
 // eve.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
-void UnloadEves(void);
-int GetNumEvents(void);
-void LoadModeEves(int mode);
-int GetEveMode(void);
-int GetNumTracks(void);
 void LoadArcadeEves(void);
-const char*GetEventDisplayName(int i);
-
-int GetEventSizeClass(int i);
 void LoadCareerEves(void);
 void LoadDemoEves(void);
+void LoadModeEves(int mode);
+void UnloadEves(void);
+int GetEveMode(void);
+int GetNumTracks(void);
+int GetNumEvents(void);
+const char*GetEventDisplayName(int i);
+int GetEventSizeClass(int i);
 
 #endif

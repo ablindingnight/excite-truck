@@ -4,16 +4,6 @@
 #include "game/common.h"
 #include "game/gtime.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-void LoadAllSlotPaths(void);
-void UnloadAllSlotPaths(void);
-
-#ifdef __cplusplus
-}
-
 // Career contest/bracket interfaces shared with pathcareer and the event-path screen.
 // Existing slot names are unproven.
 class IContest {
@@ -37,7 +27,6 @@ public:
     virtual int Done(void) = 0;                   // 0x48
     virtual int MaxGrade(void) = 0;               // 0x4C
 };
-
 
 class IBracket {
 public:
@@ -80,11 +69,6 @@ struct CareerRun {
     RaceStandings* out;  // offset 0xC
 };
 
-extern "C" {
-void RunEventStart(CareerRun* s);
-int BrowseCareerEvent(s32* sel, IPath* path, const CareerResult* res);
-}
-
 // Both career screens wait for the unlock flash before accepting input again.
 struct UnlockFlash {
     UnlockFlash(void) { start = 0.0f; }
@@ -106,18 +90,15 @@ struct UnlockFlash {
     u8 done;
 };
 
-#endif
-
-
-#ifdef __cplusplus
 extern "C" {
-#endif
-int IsChallengePathDone(int i);
-int IsCareerPathDone(int i);
+void LoadAllSlotPaths(void);
+void UnloadAllSlotPaths(void);
 int IsCareerPathDoneInSlot(int i, int slot);
+int IsCareerPathDone(int i);
 int IsChallengePathDoneInSlot(int i, int slot);
-#ifdef __cplusplus
+int IsChallengePathDone(int i);
+int BrowseCareerEvent(s32* sel, IPath* path, const CareerResult* res);
+void RunEventStart(CareerRun* s);
 }
-#endif
 
 #endif

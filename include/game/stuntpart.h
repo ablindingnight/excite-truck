@@ -16,29 +16,22 @@ struct StuntSparkEv {
     bool flip;
 };
 
-#ifdef __cplusplus
 extern "C" {
-#endif
-
-void ApplyStuntFog(int idx);
-void DrawAllStuntParts(void);
-void DrawMenuParticles(void);
-void FreeStuntParts(void);
-void FreeUIStuntEmitters(void);
-void InitUIStuntEmitters(void);
 void InitializeStuntEffects(void);
+void FreeStuntParts(void);
 void ResetStuntParts(void);
-
-void RestoreStuntFog(void);
-void RestoreUIStuntFog(void);
-void SetMenuParticleTimeStep(f32 t);
-void SetStuntFog(f32 z, u32 color);
-void UpdateMenuParticles(void);
-void UpdateMenuStuntFloorEffect(f32* t, f32* out, u32* color, f32 dt);
 void UpdateStuntParts(f32 dt);
-
-#ifdef __cplusplus
+void DrawAllStuntParts(void);
+void ApplyStuntFog(int idx);
+void RestoreStuntFog(void);
+void SetMenuParticleTimeStep(f32 t);
+void UpdateMenuParticles(void);
+void InitUIStuntEmitters(void);
+void FreeUIStuntEmitters(void);
+void DrawMenuParticles(void);
+void UpdateMenuStuntFloorEffect(f32* t, f32* out, u32* color, f32 dt);
+void SetStuntFog(f32 z, u32 color);
+void RestoreUIStuntFog(void);
 }
-#endif
 
 #endif

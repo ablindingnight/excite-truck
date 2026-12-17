@@ -45,8 +45,6 @@ struct Track {
     ValueNode* node;    // offset 0x80
 };
 
-struct EventQueue;
-
 extern "C" {
 void ClearEventHandlers(void);
 void RegisterEventHandler(EventHandler h, u8 type);

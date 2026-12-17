@@ -7,14 +7,10 @@
 #include "game/centerline.h"
 #include "game/ilpos.h"
 
-#ifdef __cplusplus
 struct EventDesc;
-#endif
 
-#ifdef __cplusplus
 struct RaceStandings;
 struct StatePacket;
-#endif
 
 class LineFollower;
 class IdealFollower;
@@ -149,58 +145,36 @@ public:
     s32 ai;                // offset 0x7C
 };
 
-extern "C" DeityCar* GetDeityCar(int i);
-extern "C" DeityCar* GetDeityCarByIndex(int i);
-
-#ifdef __cplusplus
 extern "C" {
-#endif
-
-s32 GetRacerCount(void);
-f32 GetTimeToGreenFlag(void);
-int GetCarIdByPlace(int place);
-s32 GetCarStartSlot(int i);
-int IsCarFinished(int i);
-void AttachCarToLines(int i);
-f32 CalculateRankDifference(int a, int b);
-s32 GetTotalLaps(void);
-#ifdef __cplusplus
-}
-#endif
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-int InitializeDeitySnapshot(RaceStandings* snapshot);
-void ResetLineFollowerPosition(int car_index);
-void TeleportCarNearPlace(int car_index, s32 place);
 void TeleportCarToTrack(int car_index);
-void DeityEnterPostRace(void);
-void DeityModeDraw(void);
-int DeityModeKey(int );
-void FillDeityStatus(StatePacket* status);
-#ifdef __cplusplus
-}
-#endif
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-void FinishRaceState(void);
-void FreeDeity(void);
-f32 GetGreenFlagTime(void);
+void TeleportCarNearPlace(int car_index, s32 place);
 void InitDeity(EventDesc* race_desc);
+void FreeDeity(void);
+void StoreCenterLineLength(void);
+void FinishRaceState(void);
 void ProcessGreenFlagActivation(void);
 void ProcessLapCrossings(void);
-void ResetCarLineFollowers(int i, int reset, IdealPoint* start);
 void ResetDeity(void);
 void ResetDeityRace(void);
-void StoreCenterLineLength(void);
+void DeityEnterPostRace(void);
+int InitializeDeitySnapshot(RaceStandings* snapshot);
+void FillDeityStatus(StatePacket* status);
+DeityCar* GetDeityCarByIndex(int i);
+DeityCar* GetDeityCar(int i);
+s32 GetTotalLaps(void);
+s32 GetRacerCount(void);
+int IsCarFinished(int i);
+int GetCarIdByPlace(int place);
+f32 CalculateRankDifference(int a, int b);
+s32 GetCarStartSlot(int i);
+f32 GetGreenFlagTime(void);
+f32 GetTimeToGreenFlag(void);
+void ResetCarLineFollowers(int i, int reset, IdealPoint* start);
+void AttachCarToLines(int i);
+void ResetLineFollowerPosition(int car_index);
 void UpdateQualifyInfo(int i, s32 start, f32 qual);
-#ifdef __cplusplus
+int DeityModeKey(int );
+void DeityModeDraw(void);
 }
-#endif
 
 #endif

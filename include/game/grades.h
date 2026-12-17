@@ -5,8 +5,6 @@
 // Names unproven.
 #include "game/common.h"
 
-struct ValueNode;
-
 class Grades {
 public:
     Grades(void) {}
@@ -22,7 +20,6 @@ public:
 
 // grades.cpp's functions, as it defines them.
 const char*GetGradeDisplayName(int grade);
-
 int FindGrade(const char* name);
 
 #endif

@@ -13,6 +13,8 @@ struct RaceProgress {
     f32 time;       // offset 0x10: time since the intro started
 };
 
-extern "C" RaceProgress* GetRaceProgress(void);
+extern "C" {
+RaceProgress* GetRaceProgress(void);
+}
 
 #endif

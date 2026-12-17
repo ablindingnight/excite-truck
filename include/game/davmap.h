@@ -17,8 +17,8 @@ public:
 
 void BuildDAVMap(DAVMap* out, s32 track);
 void BuildReversedMap(DAVMap* out, s32 event, const DAVMap* src);
-void SetDefaultColors(const char* arg);
-void SetForceChassis(const char* arg);
 void SetForcedRacers(const char* arg);
+void SetForceChassis(const char* arg);
+void SetDefaultColors(const char* arg);
 
 #endif

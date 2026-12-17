@@ -19,11 +19,11 @@ public:
 };
 
 extern "C" {
-SessionScreen* CreateChassisList(int n);
-SessionScreen* FilterAvailableCars(u32 flags);
+void ShowUnlockedCarsBetweenPoints(int lo, int hi, SessionScreen* extra, u32* color);
 int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* screen, int bar);
 void DisplayCarUnlockScreen(SessionScreen* list, u32* color);
-void ShowUnlockedCarsBetweenPoints(int lo, int hi, SessionScreen* extra, u32* color);
+SessionScreen* CreateChassisList(int n);
+SessionScreen* FilterAvailableCars(u32 flags);
 }
 
 #endif

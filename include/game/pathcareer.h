@@ -15,38 +15,11 @@
 #include "game/log.h"
 #include "game/gamedb.h"
 
-extern "C" {
-void AddMemCardChunk(u32 tag, u32 version, void* data, s32 size, void (*reset)(int));
-void LoadEvPathAssets(void);
-void FreeEvPathAssets(void);
-int GetLastKeyChannel(void);
-void TallyRunAchievements(void);
-}
-
 #include "game/grades.h"
 
 #include "game/sessionscreen.h"
 
 #include "game/achquery.h"
-
-#ifdef __cplusplus
-struct PlayerLook;
-#endif
-
-int IsUnlockAll(void);
-s32 GetMaxExcitePoints(void);
-int CountVehiclesNamed(const char* chassis);
-int IsCarUnlocked(const char* name);
-int IsExtremeChassisUnlocked(void);
-int IsCareerComplete(void);
-int AllExtremeCarsUnlocked2(void);
-const char* GetAllExtremesChassis(void);
-const char* GetCareerCompletedChassis(void);
-const char* GetSpecialChassis(const char* name);
-const char* GetUnlockReason(const char* name);
-const char* GetExtremeUnlockReason(void);
-void AchSetScoreLimiter(unsigned char enable);
-void AchievementsCommitSession(void);
 
 class Contest : public IContest {
 public:
@@ -136,10 +109,45 @@ public:
 };
 
 extern "C" {
+void TallyRunAchievements(void);
 void InvalidateContest(Contest* c);
+
 void ClearBracket(Bracket* b);
+
 void UnloadPath(Path* p);
+
+Path* GetCareerPath(int i);
+int IsCareerPathDone(int i);
+int IsEventPathDone(IPath* p);
+void CalculateUncappedDifficultyScores(int difficulty, s32* total, s32* max);
+void CalculateCappedDifficultyScores(int difficulty, s32* total, s32* max);
+void AddSneakerHighScores(void);
+void LoadEvPathAssets(void);
+void FreeEvPathAssets(void);
+int GetLastKeyChannel(void);
+void AddMemCardChunk(u32 tag, u32 version, void* data, s32 size, void (*reset)(int));
+void RegisterCareerCallbacks(void);
+void RunCareer(int which);
+void AddSneakerScores(void);
+s32 GetCareerPassingGrade(void);
+void CareerAdjustDamage(int, struct PlayerLook*);
 }
+
+void AchievementsCommitSession(void);
+void AchSetScoreLimiter(unsigned char enable);
+int CountVehiclesNamed(const char* chassis);
+int IsCarUnlocked(const char* name);
+s32 GetMaxExcitePoints(void);
+const char* GetSpecialChassis(const char* name);
+extern "C++" BOOL IsSpecialChassisUnlocked(const char* name);
+const char* GetUnlockReason(const char* name);
+int AllExtremeCarsUnlocked2(void);
+int IsExtremeChassisUnlocked(void);
+const char* GetAllExtremesChassis(void);
+const char* GetExtremeUnlockReason(void);
+int IsCareerComplete(void);
+const char* GetCareerCompletedChassis(void);
+int IsUnlockAll(void);
 
 inline Path::~Path(void) { UnloadPath(this); }
 
@@ -156,34 +164,5 @@ struct CareerSave {
     s32 points;   // offset 0x0
     s32 percent;  // offset 0x4
 };
-
-extern "C" {
-void InvalidateContest(Contest* c);
-void ClearBracket(Bracket* b);
-void UnloadPath(Path* p);
-Path* GetCareerPath(int i);
-int IsCareerPathDone(int i);
-int IsEventPathDone(IPath* p);
-void CalculateUncappedDifficultyScores(int difficulty, s32* total, s32* max);
-void CalculateCappedDifficultyScores(int difficulty, s32* total, s32* max);
-void AddSneakerHighScores(void);
-}
-
-#ifdef __cplusplus
-extern "C++" BOOL IsSpecialChassisUnlocked(const char* name);
-#endif
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-s32 GetCareerPassingGrade(void);
-void AddSneakerScores(void);
-void CareerAdjustDamage(int, struct PlayerLook*);
-void RegisterCareerCallbacks(void);
-void RunCareer(int which);
-#ifdef __cplusplus
-}
-#endif
 
 #endif

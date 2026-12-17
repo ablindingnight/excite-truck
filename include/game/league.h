@@ -11,35 +11,21 @@ struct League {
     char name[32];  // offset 0x8
 };
 
-extern "C" League* GetLeague(s32 i);  // league i
-
 // league.cpp's functions, as it defines them.
-#ifdef __cplusplus
+
 extern "C" {
-#endif
-
-int LeagueGetPlayerCount(void);
-s32 GetPlayerController(int player);
-int FindDriverIndex(int driver);
-void LeagueSetPlayerCount(int n);
-
-s32 GetLeagueIndex(void);
-void SetPlayerController(int player, int driver);
-#ifdef __cplusplus
-}
-#endif
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-void LeagueClearPlayer(int player);
-void AssignPlayerDriver(s32 player, int driver);
-void FreeLeagues(void);
 void InitializeLeagueData(void);
+void FreeLeagues(void);
+s32 GetLeagueIndex(void);
+League* GetLeague(s32 i);  // league i
+int LeagueGetPlayerCount(void);
+void LeagueSetPlayerCount(int n);
+void AssignPlayerDriver(s32 player, int driver);
+void LeagueClearPlayer(int player);
+void SetPlayerController(int player, int driver);
+int FindDriverIndex(int driver);
+s32 GetPlayerController(int player);
 void ResetPlayerPads(void);
-#ifdef __cplusplus
 }
-#endif
 
 #endif

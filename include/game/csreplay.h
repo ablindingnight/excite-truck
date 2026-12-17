@@ -3,29 +3,14 @@
 // csreplay.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
-#ifdef __cplusplus
 extern "C" {
-#endif
-
-int IsReplayPlaying(void);
-int IsReplayRecording(void);
-
-#ifdef __cplusplus
-}
-#endif
-
-extern "C" void SetReplayRecording(u8 on);
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-void ClearReplayFlags(void);
-void EndReplayPlayback(void);
 void InitReplayFlags(void);
+void ClearReplayFlags(void);
+void SetReplayRecording(u8 on);
 void StartReplayPlayback(void);
-#ifdef __cplusplus
+void EndReplayPlayback(void);
+int IsReplayRecording(void);
+int IsReplayPlaying(void);
 }
-#endif
 
 #endif
