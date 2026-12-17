@@ -894,7 +894,7 @@ void SetGxTevAlpha(f32 a) {
     c.a = (int)x;
     gGxLight.state.alpha = c.a;
     gGxLight.dirty = 1;
-    GXSetTevColor((GXTevRegID)1, (GXColor)c);
+    GXSetTevColor((GXTevRegID)1, c);
     gGxTexState.dirty = 1;
 }
 
@@ -1330,10 +1330,10 @@ void UpdateRenderState(void) {
         GXInitLightColor((GXLightObj*)&gGxLight.obj, (GXColor)(ScaleColor(gGxLight.state.color, gGxLight.state.scale)));
         GXInitLightDistAttn((GXLightObj*)&gGxLight.obj, 1.0f, 1.0f, (GXDistAttnFn)0);
         GXLoadLightObjImm((const GXLightObj*)&gGxLight.obj, (GXLightID)1);
-        GXSetChanMatColor((GXChannelID)0, (GXColor)w);
+        GXSetChanMatColor((GXChannelID)0, w);
         GXSetChanMatColor((GXChannelID)2, (GXColor)(CreateGXColor(0, 0, 0, gGxLight.state.alpha)));
-        GXSetChanAmbColor((GXChannelID)0, (GXColor)gGxLight.state.amb);
-        GXSetChanAmbColor((GXChannelID)2, (GXColor)k);
+        GXSetChanAmbColor((GXChannelID)0, gGxLight.state.amb);
+        GXSetChanAmbColor((GXChannelID)2, k);
     }
     if (gGxLightingOn != gGxAppliedLighting || gGxLightingDirty) {
         gGxAppliedLighting = gGxLightingOn;
@@ -1391,7 +1391,7 @@ void UpdateViewportSettings(void) {
 }
 
 void SetupLightWithDirection(GXLightObj* l, const V3* pos, const V3* cam, GXColor color, f32 radius) {
-    GXInitLightColor((GXLightObj*)l, (GXColor)color);
+    GXInitLightColor((GXLightObj*)l, color);
     V3 d;
     d.x = pos->x + cam->x;
     d.y = pos->y + cam->y;
@@ -1542,7 +1542,7 @@ void DrawGxClearQuad(void) {
     GXSetFog((GXFogType)GX_FOG_NONE, gGxFog.color, 0.0f, 0.0f, 0.0f, 0.0f);
     GXSetNumTevStages((u8)1);
     GXSetNumTexGens((u8)0);
-    GXSetTevColor((GXTevRegID)1, (GXColor)gGxViewSetup.overlay);
+    GXSetTevColor((GXTevRegID)1, gGxViewSetup.overlay);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0xFF, (GXTexMapID)0xFF, (GXChannelID)0xFF);
     GXSetTevColorIn((GXTevStageID)0, (GXTevColorArg)0xF, (GXTevColorArg)0xF, (GXTevColorArg)0xF, (GXTevColorArg)2);
     GXSetTevColorOp((GXTevStageID)0, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)0, (GXTevRegID)0);

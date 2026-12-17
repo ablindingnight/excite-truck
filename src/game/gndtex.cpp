@@ -263,9 +263,9 @@ void SetGroundLayerBlend(int first) {
 
 void SetupTextureMatrices(int prepass) {
     f32 a[2][4] = {{1.0f / 2048, 0.0f, 0.0f, 0.5f + 1.0f / 1024}, {0.0f, 0.0f, -1.0f / 2048, 0.5f - 1.0f / 1024}};
-    GXLoadTexMtxImm((const f32 (*)[4])(a), (u32)0x24, (GXMtxType)1);
+    GXLoadTexMtxImm(a, (u32)0x24, (GXMtxType)1);
     f32 b[2][4] = {{1.0f / 2048, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 1.0f / 2048, 0.5f}};
-    GXLoadTexMtxImm((const f32 (*)[4])(b), (u32)0x27, (GXMtxType)1);
+    GXLoadTexMtxImm(b, (u32)0x27, (GXMtxType)1);
     GXSetAlphaCompare((GXCompare)7, (u8)0, (GXAlphaOp)1, (GXCompare)7, (u8)0);
     LoadGroundTexMatrices();
     if (prepass == 0) {
@@ -461,7 +461,7 @@ void DrawGroundFansAlpha(void* verts, int nverts, const u16* idx, int n) {
         c.g = 0xFF;
         c.r = 0xFF;
         gLastGroundTevAlpha = a;
-        GXSetTevColor((GXTevRegID)1, (GXColor)c);
+        GXSetTevColor((GXTevRegID)1, c);
     }
     const u16* index_cursor = idx;
     int left = n;
@@ -611,7 +611,7 @@ void DrawGroundModel(Surf* model, const ValMatrix* xf, f32 alpha) {
         k.g = c >> 8;
         k.b = c;
         k.a = a;
-        GXSetTevKColor((GXTevKColorID)1, (GXColor)k);
+        GXSetTevKColor((GXTevKColorID)1, k);
     } else {
         f32 m[2][4];
         m[0][0] = 0.0f;
@@ -628,7 +628,7 @@ void DrawGroundModel(Surf* model, const ValMatrix* xf, f32 alpha) {
             GXColor k;
             k.a = a;
             k.r = k.g = k.b = 0xFF;
-            GXSetTevKColor((GXTevKColorID)1, (GXColor)k);
+            GXSetTevKColor((GXTevKColorID)1, k);
         }
     }
     LoadGxPosMtx0(xf);
@@ -688,7 +688,7 @@ void BeginWaterMaterial(void* ctx, s32 ind, f32 scale, f32 uvScale, s32 tex, u32
     c.g = 0xC0;
     c.b = 0xC0;
     c.a = 0x14;
-    GXSetTevColor((GXTevRegID)2, (GXColor)c);
+    GXSetTevColor((GXTevRegID)2, c);
 }
 
 void EndWaterMaterial(void) {

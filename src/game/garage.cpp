@@ -650,10 +650,9 @@ public:
     }
     virtual void Enter(void);
     virtual void Update(void) {
-        s32 i = index;
-        if (i >= 0 && i < list->Count()) {
-            if (i != shown) {
-                shown = i;
+        if (index >= 0 && index < list->Count()) {
+            if (index != shown) {
+                shown = index;
                 if (objects) {
                     objects->PlaySound("trophy_snd");
                 }

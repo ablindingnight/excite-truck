@@ -667,11 +667,11 @@ void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
     GXSetTevSwapMode((GXTevStageID)1, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevSwapMode((GXTevStageID)2, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevSwapMode((GXTevStageID)3, (GXTevSwapSel)0, (GXTevSwapSel)0);
-    GXSetTevColorS10((GXTevRegID)1, (GXColorS10)gBinkZeroTevColor);
+    GXSetTevColorS10((GXTevRegID)1, gBinkZeroTevColor);
     GXColor k = {0xFF, 0xFF, 0xFF, 0xFF};
-    GXSetTevKColor((GXTevKColorID)0, (GXColor)k);
-    GXSetTevKColor((GXTevKColorID)1, (GXColor)k);
-    GXSetTevKColor((GXTevKColorID)2, (GXColor)k);
+    GXSetTevKColor((GXTevKColorID)0, k);
+    GXSetTevKColor((GXTevKColorID)1, k);
+    GXSetTevKColor((GXTevKColorID)2, k);
     GXSetTevSwapModeTable((GXTevSwapSel)0, (GXTevColorChan)0, (GXTevColorChan)1, (GXTevColorChan)2, (GXTevColorChan)3);
     ResetGxState();
     GetMilliseconds();

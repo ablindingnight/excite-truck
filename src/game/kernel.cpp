@@ -369,13 +369,13 @@ void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f3
         GXSetTevKColorSel((GXTevStageID)3, (GXTevKColorSel)14);
     }
     GXColorS10 c0 = {-90, 0, -114, 135};
-    GXSetTevColorS10((GXTevRegID)1, (GXColorS10)c0);
+    GXSetTevColorS10((GXTevRegID)1, c0);
     GXColor k0 = {0, 0, 0xE2, 0x58};
-    GXSetTevKColor((GXTevKColorID)0, (GXColor)k0);
+    GXSetTevKColor((GXTevKColorID)0, k0);
     GXColor k1 = {0xB3, 0, 0, 0xB6};
-    GXSetTevKColor((GXTevKColorID)1, (GXColor)k1);
+    GXSetTevKColor((GXTevKColorID)1, k1);
     GXColor k2 = {0xFF, 0, 0xFF, 0x80};
-    GXSetTevKColor((GXTevKColorID)2, (GXColor)k2);
+    GXSetTevKColor((GXTevKColorID)2, k2);
     GXSetTevSwapModeTable((GXTevSwapSel)0, (GXTevColorChan)0, (GXTevColorChan)1, (GXTevColorChan)2, (GXTevColorChan)3);
     GXSetIndTexMtx((GXIndTexMtxID)1, gVideoIndTexMtx, (s8)4);
     f32 ys = (f32)(video->info.width >> 3) / (f32)video->rampW[0];

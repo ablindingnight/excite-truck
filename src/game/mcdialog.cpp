@@ -320,7 +320,7 @@ int ShowFormatMemCardDialog(void) {
     };
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};
     desc.layout = GetMemoryLayoutFile();
-    desc.items = (MenuItem*)items;
+    desc.items = items;
     return UIDoMappedDialog(&desc, -999, -999, 1) == -2;
 }
 
@@ -348,7 +348,7 @@ int ShowMemoryCardNotFoundDialog(void) {
     };
     MenuDesc desc = {NULL, NULL, PollMemCardInserted, 0, 0};
     desc.layout = GetMemoryLayoutFile();
-    desc.items = (MenuItem*)items;
+    desc.items = items;
     return UIDoMappedDialog(&desc, -999, -999, 1) == -2;
 }
 
@@ -376,7 +376,7 @@ int ShowSaveToCardPrompt(void) {
     };
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};
     desc.layout = GetMemoryLayoutFile();
-    desc.items = (MenuItem*)items;
+    desc.items = items;
     return UIDoMappedDialog(&desc, -999, -999, 1) == -2;
 }
 
@@ -404,7 +404,7 @@ int ShowOverwriteSaveDialog(void) {
     };
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};
     desc.layout = GetMemoryLayoutFile();
-    desc.items = (MenuItem*)items;
+    desc.items = items;
     return UIDoMappedDialog(&desc, -999, -999, 1) == -2;
 }
 

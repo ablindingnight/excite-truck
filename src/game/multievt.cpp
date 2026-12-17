@@ -487,7 +487,7 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
         sMenuEnd,
     };
     const char* lyt = testing ? "multi_evt.lyt" : "track1.lyt";
-    MenuDesc desc = {lyt, (MenuItem*)items, (int (*)(int*))UpdateMultiplayerEventMenu, 0, 0};
+    MenuDesc desc = {lyt, items, (int (*)(int*))UpdateMultiplayerEventMenu, 0, 0};
     int r = UIDoMappedDialog(&desc, -999, -999, 3);
     *track = events.ents[events.cur].track;
     *eve = events.ents[events.cur].eve;
