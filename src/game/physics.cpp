@@ -335,7 +335,8 @@ StatePacket* PhysicsGetStatePacked(void) {
     s64 now = start;
     for (;;) {
         PhysicsUpdate();
-        if (GetPhysicsSpeedMode() == kPhysicsSlowMotion || gPhysicsPaused || frame != gPhysicsFrame || IsTakingScreenshot()) {
+        if (GetPhysicsSpeedMode() == kPhysicsSlowMotion || gPhysicsPaused || frame != gPhysicsFrame ||
+            IsTakingScreenshot()) {
             break;
         }
         BusyWaitMilliseconds(0);
@@ -608,7 +609,8 @@ void UnregisterPhysicsListener(IRaceListener* listener) {
     for (int i = 0; i < n; i++) {
         if (listener == gPhysicsListeners[i]) {
             gPhysicsListenerCount--;
-            memmove(&gPhysicsListeners[i], &gPhysicsListeners[i] + 1, (gPhysicsListenerCount - i) * sizeof(gPhysicsListeners[0]));
+            memmove(&gPhysicsListeners[i], &gPhysicsListeners[i] + 1,
+                    (gPhysicsListenerCount - i) * sizeof(gPhysicsListeners[0]));
             return;
         }
     }

@@ -81,8 +81,8 @@ void ProcessAlarmEvents(void);
 void CollidePhobs(CollVolume** list, int n);
 void fn_80265D88(void);
 void SetPhobStatePacketOffset(CollVolume* p, s32 offset);
-int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* hit, RVec3* n, s32* tri, CollVolume** body, CollVolume** list, int count,
-                        int (*filter)(s32));
+int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* hit, RVec3* n, s32* tri, CollVolume** body,
+                        CollVolume** list, int count, int (*filter)(s32));
 void PhysReplayAddBody(void* p);
 void MemStreamReadS32(MemStream* stream, s32* out);
 s32 GetStreamPosition(MemStream* stream);
@@ -529,7 +529,8 @@ CollVolume* CreatePhobOfType(BodyDesc* message, s32 pos) {
     return p;
 }
 
-int CheckRayActivePhobs(const RVec3* from, const RVec3* to, RVec3* hit, RVec3* n, s32* tri, CollVolume** body, int (*filter)(s32)) {
+int CheckRayActivePhobs(const RVec3* from, const RVec3* to, RVec3* hit, RVec3* n, s32* tri, CollVolume** body,
+                        int (*filter)(s32)) {
     return PhysCollideCheckRay(from, to, hit, n, tri, body, gActivePhobs, gActivePhobCount, filter);
 }
 
@@ -715,7 +716,8 @@ s32 HandlePhobPrintEvent(u8* data, s32) {
 static char kPhysTaskDumpCarsFormat[] = "PhysTaskDumpCars: %2d - (%3.2f, %3.2f, %3.2f) tri %d";
 extern "C" void DrawDebug__9CollShapeFv(void) {}
 
-void CollVolume::Notify(const RVec3* v, const RVec3* at, int kind, void* c, void* by) {}  // empty; in every collision vtable
+void CollVolume::Notify(const RVec3* v, const RVec3* at, int kind, void* c, void* by) {
+}  // empty; in every collision vtable
 
 PhysStats* GetPhysStats(void) { return &gPhysStats; }
 

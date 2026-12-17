@@ -84,7 +84,11 @@ f32 lbl_8055A46C = 12.5f;
 static inline f32 PadRange(u32 v, f32 inLo, f32 inHi, f32 outLo, f32 outHi) {
     return LerpRange(inLo, inHi, outLo, outHi, (f32)v);
 }
-template <class O> static inline void PcAddScaled(O* o, const f32* a, const f32* d, f32 k) { o->x = a[0] + d[0] * k; o->y = a[1] + d[1] * k; o->z = a[2] + d[2] * k; }
+template <class O> static inline void PcAddScaled(O* o, const f32* a, const f32* d, f32 k) {
+    o->x = a[0] + d[0] * k;
+    o->y = a[1] + d[1] * k;
+    o->z = a[2] + d[2] * k;
+}
 #include "game/clamp01.h"
 
 
@@ -247,7 +251,7 @@ public:
     RVec3 jolt;        // offset 0x10
     f32 joltScale;     // offset 0x1C ("ff_jolt")
     f32 joltHist[4];   // offset 0x20
-    s32 auto_reverse_state;           // offset 0x30: 0 without automatic shifting, 3 reversing, 4 driving, 5 and up about to reverse
+    s32 auto_reverse_state; // offset 0x30: 0 without automatic shifting, 3 reversing, 4 driving, 5 and up about to reverse
     CarBody* body;     // offset 0x34
     Recorder* input;         // offset 0x38
     s32 index;         // offset 0x3C
@@ -507,7 +511,9 @@ static inline void SetV34(Recorder* recorder, u8 reverse) { CurPkt(recorder).rev
 static inline void SetV38(Recorder* recorder, u8 help) { CurPkt(recorder).help = help; }
 static inline void SetV3C(Recorder* recorder, u8 airlift) { CurPkt(recorder).airlift = airlift; }
 static inline void SetV2C(Recorder* recorder, u8 horn) { CurPkt(recorder).horn = horn; }
-static inline void SetV30(Recorder* recorder, u8 throttle_pressed) { CurPkt(recorder).throttle_pressed = throttle_pressed; }
+static inline void SetV30(Recorder* recorder, u8 throttle_pressed) {
+    CurPkt(recorder).throttle_pressed = throttle_pressed;
+}
 static inline void SetV44(Recorder* recorder, int pitch) { CurPkt(recorder).pitch = pitch; }
 static inline void SetV48(Recorder* recorder, int roll) { CurPkt(recorder).roll = roll; }
 

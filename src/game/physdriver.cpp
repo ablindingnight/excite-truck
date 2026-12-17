@@ -501,7 +501,8 @@ extern "C" {
 
 inline void UpdateRumbleEffects(PhysDriver* driver) {
     f32 k = gForceFeedbackTorqueGain;
-    if (!IsPhysicsPaused() && !IsPhysicsPacketPlayback() && !IsInterludePlaying() && driver->force_feedback_enabled && driver->rumble) {
+    if (!IsPhysicsPaused() && !IsPhysicsPacketPlayback() && !IsInterludePlaying() && driver->force_feedback_enabled &&
+        driver->rumble) {
         SetControllerRumbleA(driver->ch, driver->rumA[2] + driver->rumA[0] * k, driver->rumA[1] * k);
         f32 b1 = driver->rumB[1];
         SetControllerRumbleB(driver->ch, driver->rumB[0] * k, b1, driver->rumB[2] * k);

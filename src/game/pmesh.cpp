@@ -45,7 +45,8 @@ static inline PVec3* TriNormal(PTri* triangle) {
 
 // Contact points of a sphere (pos, radius) with the mesh placed at xf (or untransformed). Writes up to
 // *count points to out and returns the number written in *count.
-void FindSphereMeshContacts(PMesh* mesh, const PVec3* pos, RVec3* out, int* count, const ValMatrix* mesh_frame, f32 radius) {
+void FindSphereMeshContacts(PMesh* mesh, const PVec3* pos, RVec3* out, int* count, const ValMatrix* mesh_frame,
+                            f32 radius) {
     PVec3 lp;
     if (mesh_frame) {
         InverseTransformPoint(&lp, *pos, mesh_frame);

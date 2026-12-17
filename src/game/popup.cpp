@@ -104,8 +104,8 @@ void DrawBuiltinPopup(int id) {
                 f32 radius = 0.78f * (art_elem->w / 2.0f);
                 f32 cx = art_elem->pos.x + art_elem->w / 2.0f;
                 f32 cy = art_elem->pos.y + art_elem->h / 2.0f;
-                DrawOverlayArc(cx, cy, radius, 0.0f, 0xFFC8C800, 1000, 1.5707964f, -6.2831855f / 1000.0f, -1, 0.0f, 0.0f, 1.0f,
-                               1.0f);
+                DrawOverlayArc(cx, cy, radius, 0.0f, 0xFFC8C800, 1000, 1.5707964f, -6.2831855f / 1000.0f, -1, 0.0f,
+                               0.0f, 1.0f, 1.0f);
             }
         }
         break;

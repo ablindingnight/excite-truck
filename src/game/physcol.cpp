@@ -54,7 +54,8 @@ void CollideVolumes(CollVolume* volume, CollVolume* other_volume) {
     CollShape* shape;
     int j;
     int i;
-    if (volume->nAdded && volume->Shape(0)->surface == 0x72 && other_volume->nAdded && other_volume->Shape(0)->surface == 0x72) {
+    if (volume->nAdded && volume->Shape(0)->surface == 0x72 && other_volume->nAdded &&
+        other_volume->Shape(0)->surface == 0x72) {
         return;
     }
     for (i = 0; i < other_volume->nAdded; i++) {
@@ -234,8 +235,8 @@ static inline void QuadRay(SolGroup* group, const RVec3* from, RayQuery* query, 
     }
 }
 
-int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3* outNormal, s32* outSurf, CollVolume** outBody,
-                CollVolume** list, int n, RayFilter filter) {
+int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3* outNormal, s32* outSurf,
+                        CollVolume** outBody, CollVolume** list, int n, RayFilter filter) {
     RVec3 d;
     d.x = to->x - from->x;
     d.y = to->y - from->y;

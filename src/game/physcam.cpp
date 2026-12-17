@@ -270,8 +270,12 @@ int CompareAngleRefs(const void* a, const void* b) {
     return (s32)(*pa - *pb);
 }
 
-static inline f32* AngleLo(AngleRef* angle_ref) { return angle_ref->alt ? &angle_ref->track->longitudes[2] : &angle_ref->track->longitudes[0]; }
-static inline f32* AngleHi(AngleRef* angle_ref) { return angle_ref->alt ? &angle_ref->track->longitudes[3] : &angle_ref->track->longitudes[1]; }
+static inline f32* AngleLo(AngleRef* angle_ref) {
+    return angle_ref->alt ? &angle_ref->track->longitudes[2] : &angle_ref->track->longitudes[0];
+}
+static inline f32* AngleHi(AngleRef* angle_ref) {
+    return angle_ref->alt ? &angle_ref->track->longitudes[3] : &angle_ref->track->longitudes[1];
+}
 
 
 // Meets two adjacent windows halfway: a's end and b's start become their midpoint (mod wrap).
@@ -558,8 +562,10 @@ void UpdateTvCamera(int mode, CamRec* r) {
                         }
                     }
                     f32 e = Ease(f);
-                    tv->pos = RVec3(Lerp(tv->from.x, tv->to.x, e), Lerp(tv->from.y, tv->to.y, e), Lerp(tv->from.z, tv->to.z, e));
-                    tv->ex = RVec3(Lerp(tv->exFrom.x, tv->exTo.x, e), Lerp(tv->exFrom.y, tv->exTo.y, e), Lerp(tv->exFrom.z, tv->exTo.z, e));
+                    tv->pos = RVec3(Lerp(tv->from.x, tv->to.x, e), Lerp(tv->from.y, tv->to.y, e),
+                                    Lerp(tv->from.z, tv->to.z, e));
+                    tv->ex = RVec3(Lerp(tv->exFrom.x, tv->exTo.x, e), Lerp(tv->exFrom.y, tv->exTo.y, e),
+                                   Lerp(tv->exFrom.z, tv->exTo.z, e));
                     tv->fov = Lerp(tv->fovFrom, tv->fovTo, e);
                 } else {
                     tv->pos.x = tv->from.x;
@@ -1054,7 +1060,8 @@ int CamRegion::Weight(CarBody* car, f32* weight, int type) {
 // flags, plus an optional end pose ("x_a"...) the camera moves to.
 
 int TvCamera::Load(ValueNode* node) {
-    if (node->Has("x") && node->Has("y") && node->Has("z") && (node->Has("fov") || node->Has("new_fov")) && node->Has("type")) {
+    if (node->Has("x") && node->Has("y") && node->Has("z") && (node->Has("fov") || node->Has("new_fov")) &&
+        node->Has("type")) {
         pos.x = node->GetFloat("x");
         pos.y = node->GetFloat("y");
         pos.z = node->GetFloat("z");
@@ -1283,7 +1290,8 @@ void camera_car(CamRec* camera, int ci) {
             CamCycle* o = &gCamCycles[t];
             UpdateChaseCameraForMode(v->type, gCamCycleViews[o->first + o->cur].type, camera);
         } else {
-            UpdateChaseCameraForMode(v->type, gCamCycleViews[cyc->first + (cyc->count + cyc->cur - 1) % cyc->count].type, camera);
+            UpdateChaseCameraForMode(
+                v->type, gCamCycleViews[cyc->first + (cyc->count + cyc->cur - 1) % cyc->count].type, camera);
         }
         break;
     }
