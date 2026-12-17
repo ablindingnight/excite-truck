@@ -95,8 +95,7 @@ struct ViewLayout {
 #include "game/clamp01.h"
 
 extern "C" {
-GTextFont* LoadTextFont(const char* font);  // gtext.cpp: returns the loaded font (GTextFont*)
-void FreeTextBuffer(void);
+  // gtext.cpp: returns the loaded font (GTextFont*)
 
 
 f32 GetPlayerViewTopEdge(int player);

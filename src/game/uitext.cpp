@@ -16,7 +16,6 @@
 #include <stdarg.h>
 
 extern "C" {
-int HasTextBuffer(void);
 
 }
 

@@ -31,8 +31,6 @@ UIContext* CreateUIContext(const ValMatrix* xform, f32 alpha = 1.0f);
 
 
 
-void InitializeFontSystem(void);
-void FreeFontTracker(void);
 void InitializeBackgroundSystem(void);
 void DeallocateBackgrounds(void);
 

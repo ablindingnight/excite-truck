@@ -18,6 +18,7 @@
 #include "game/trkefx.h"
 #include "game/maxf.h"
 #include "game/vec3_inl.h"
+#include "game/tristrip.h"
 
 struct SkidPt {
     SkidPt(void);
@@ -54,9 +55,7 @@ struct SkidSlot {
 };
 
 extern "C" {
-int InitSkidSpline(int n, int k, f32 w);
 void AddSkidRibbonSegment(const Vec* p, const Vec* a, const Vec* b, int on, f32 alpha);
-void EndTriStripMode(void);
 }
 
 

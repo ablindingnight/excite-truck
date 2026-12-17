@@ -925,7 +925,7 @@ public:
 
 }  // namespace
 
-extern "C" int FindParticleIdByName(const char* name);  // embedded effect id
+  // embedded effect id
 
 namespace {
 

@@ -7,6 +7,7 @@
 // Talks to: partman, sparks, skid, fire, partemit, birds, stuntpart, world.
 #include "game/partman.h"
 #include "game/tutorial.h"
+#include "game/partemit.h"
 #include "game/trkefx.h"
 
 struct RaceSetup;
@@ -103,11 +104,6 @@ void UpdateWaterPools(void);
 void DrawWaterPools(void);
 void LoadLineTexture(void);
 void ForgetLineTexture(void);
-void InitializeParticleEffects(void);
-void CleanupParticleEffects(void);
-void ResetEmittersAndTints(void);
-void UpdateParticleEmitters(void);
-void DrawScreenTints(void);
 void InitSFLine(void);
 void FreeSFLine(void);
 void DrawSFLine(void);

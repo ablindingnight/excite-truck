@@ -15,4 +15,17 @@ void EndTriStrip(void);
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void AddTriStripQuad(f32 x, f32 y, f32 z);
+int BeginPrecipStrip(int unused, const ValVec3* dir, f32 width, u8 alpha);
+void EndTriStripMode(void);
+void EndTriStripSprites(void);
+int InitSkidSpline(int max, int subdiv, f32 scale);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

@@ -64,7 +64,6 @@ int PlayMovieFile(const char* movie);
 
 
 void InstallMemCardDialogs(void);
-void LoadEscapeSequenceData(void);
 void LoadDebugGeometry(void);
 void ZoneInit(void);
 void RecordManagerBegin(void);

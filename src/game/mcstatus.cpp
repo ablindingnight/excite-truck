@@ -33,7 +33,6 @@
 #include "game/keybd.h"
 
 extern "C" {
-void gTextDraw(const char* text, GTextFont* font, f32 x, f32 y);
 
   // key
 }

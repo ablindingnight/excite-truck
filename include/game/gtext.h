@@ -15,15 +15,15 @@ struct GTextFont {
 };
 typedef char FontSize28[sizeof(GTextFont)==0x1C?1:-1];
 extern "C" {
-GTextFont* gTextGetFont(const char*);
-void ReleaseGTextFont(GTextFont*);
-float CalculateTextWidth(GTextFont*,const char*,float);
-int GetGTextFontHeight(GTextFont*);
-int GetGTextFontAscent(GTextFont*);
-void DrawColoredText(const char*,GTextFont*,float,float,unsigned long,int,float,float,float);
-void DrawTextWithOutlineAndAlignment(const char*,GTextFont*,unsigned long,int,float,float,float,float);
-void DrawTextScaled1(const char*,GTextFont*,unsigned long,int,float,float,float);
-void PrintfGText(GTextFont*,unsigned long,int,float,float,float,const char*,...);
+GTextFont* gTextGetFont(const char* name);
+void ReleaseGTextFont(GTextFont* font);
+float CalculateTextWidth(GTextFont* font,const char* text,float xs);
+int GetGTextFontHeight(GTextFont* font);
+int GetGTextFontAscent(GTextFont* font);
+void DrawColoredText(const char* text,GTextFont* font,float x,float y,unsigned long color,int align,float scale,float z,float xs);
+void DrawTextWithOutlineAndAlignment(const char* text,GTextFont* font,unsigned long color,int align,float x,float y,float scale,float z);
+void DrawTextScaled1(const char* text,GTextFont* font,unsigned long color,int align,float x,float y,float z);
+void PrintfGText(GTextFont* font,unsigned long color,int align,float x,float y,float z,const char* fmt,...);
 }
 // gtext.cpp's functions, as it defines them.
 #include "game/common.h"
@@ -77,6 +77,21 @@ void DrawTextJustified(const char* text, GTextFont* font, u32 color, int align, 
 void FreeEscSequences(void);
 void SetOutlineColor(u32 mask);
 void PrintfGTextXform(GTextFont* font, f32 x, f32 y, f32 z, u32 color, int align, const ValMatrix* xform, f32 scale, f32 xs, const char* fmt, ...);
+#ifdef __cplusplus
+}
+#endif
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void FreeFontTracker(void);
+void FreeTextBuffer(void);
+int HasTextBuffer(void);
+void InitializeFontSystem(void);
+void LoadEscapeSequenceData(void);
+GTextFont* LoadTextFont(const char* font);
+void gTextDraw(const char* text, GTextFont* font, f32 x, f32 y);
 #ifdef __cplusplus
 }
 #endif

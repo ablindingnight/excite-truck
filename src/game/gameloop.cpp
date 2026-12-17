@@ -99,7 +99,7 @@ void FreeVolumeDash(void);
 void ForgetSplitScreenCarTexture(void);
 void FinalizeRaceResults(void);
 void FillRaceStandings(RaceStandings* res);
-int fn_80231504(int unk);
+int fn_80231504(int );
 void DrawWhiteout(void);
 
 void SetVolumeDashCallbacks(int (*fn)(int, int), void (*draw)(void));
