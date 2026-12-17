@@ -5,9 +5,10 @@
 #include "game/updlist.h"
 #include "game/common.h"
 
-class Updatable;
+extern "C" {
   // register (updlist.cpp)
-extern "C" void DecrementUpdatableCount(Updatable* updatable);  // unregister (updlist.cpp)
+void DecrementUpdatableCount(Updatable* updatable);  // unregister (updlist.cpp)
+}
 
 class Updatable {
 public:

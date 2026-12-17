@@ -174,19 +174,13 @@ public:
     u8 rumble;      // offset 0x350
 };
 
-extern "C" PhysDriver* GetOrCreatePhysDriver(int i);
-
-#ifdef __cplusplus
 extern "C" {
-#endif
-
+int ResetPhysicsFlagsAndState(void);
 void FreePhysDrivers(void);
-void InitDriverInput(void);
 void PhysDriverUpdate(f32 dt);
 void UpdatePhysDrivers(f32 dt);
-int ResetPhysicsFlagsAndState(void);
-#ifdef __cplusplus
+void InitDriverInput(void);
+PhysDriver* GetOrCreatePhysDriver(int i);
 }
-#endif
 
 #endif

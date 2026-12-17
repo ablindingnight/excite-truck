@@ -6,6 +6,12 @@
 
 // The game's canonical plain 3-vector, built on the SDK's Vec (no constructor: copies as a plain struct). common.h, math_types.h (Vec3) and
 // plainvec.h (V3, PVec, PVec3, CVec3, BVec, VecP) all use it (vector unification, 2026-11-16). Name unproven.
+
+extern "C" {
+double cos(double x);
+double sin(double x);
+}
+
 struct ValVec3 : Vec {
     void Set(float x_, float y_, float z_) {
         x = x_;
@@ -53,12 +59,6 @@ struct RVec3 : PlainRVec3 {
         return *this;
     }
 };
-
-
-extern "C" {
-double cos(double x);
-double sin(double x);
-}
 
 // Reconstructed 3x3 matrix, stored here as rows x, y and z. Row-pointer access preserves the CodeWarrior output;
 // it does not prove the original storage declaration or access spelling. Names unproven.

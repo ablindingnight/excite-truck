@@ -5,9 +5,7 @@
 #include "game/common.h"
 #include "game/v2.h"
 
-#ifdef __cplusplus
 struct NearCar;
-#endif
 
 struct Pair {
     Pair(void) {
@@ -75,19 +73,13 @@ public:
     f32 lapLen;   // offset 0x14
 };
 
-class Proxer;
-extern Proxer* gProxerPtr;
-
-
-#ifdef __cplusplus
 extern "C" {
-#endif
-void BuildProxer(void);
+f32 GetPredictedLineX(const NearCar* nearby_car);
 void CreateProxer(s32 n);
 void DestroyProxer(void);
-f32 GetPredictedLineX(const NearCar* nearby_car);
-#ifdef __cplusplus
+void BuildProxer(void);
 }
-#endif
+
+extern Proxer* gProxerPtr;
 
 #endif

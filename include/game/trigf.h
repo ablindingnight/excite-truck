@@ -3,6 +3,7 @@
 // Float sine, cosine and arc tangent through the double functions. Apart from rotvec.h so that units which
 // cannot take the SDK vector types (xlobj, carmodel) share them too. Names unproven.
 #include "types.h"
+
 extern "C" {
 double cos(double x);
 double sin(double x);

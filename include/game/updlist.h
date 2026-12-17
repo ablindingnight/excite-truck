@@ -3,22 +3,15 @@
 // updlist.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
-#ifdef __cplusplus
 extern "C" {
-#endif
-
-void DecrementUpdatableCount(class Updatable* updatable);
-
-void RegisterUpdatable(Updatable* updatable);
 void ClearUpdateList(void);
 void DeleteAllUpdatables(void);
-void EndUpdatables(void);
+void DecrementUpdatableCount(class Updatable* updatable);
+void RegisterUpdatable(Updatable* updatable);
 void InitUpdatables(void);
+void EndUpdatables(void);
 void ResetUpdatables(void);
 void UpdateUpdatables(void);
-
-#ifdef __cplusplus
 }
-#endif
 
 #endif

@@ -15,6 +15,7 @@ struct Bound {
 };
 
 struct BoundSet;
+
 extern "C" {
 BoundSet* LoadBoundSet(const char* name);
 void DeleteBoundSet(BoundSet* s);

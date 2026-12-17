@@ -11,7 +11,6 @@
 // vf40, vf3C) are inline: retail keeps them as weak copies. NotifyAll is an inline member
 // whose body sits in rigid.cpp; other units do not call it. Field and method names unproven unless a string names them.
 
-class CollShape;
 struct Corner;  // a contact point (corners.cpp)
 struct ImpRec;  // one pending impulse (rigid.cpp)
 
@@ -78,7 +77,11 @@ public:
 
 #include "game/corner.h"
 
-extern "C" Corner* AllocateCornerFromPool(void);
+extern "C" {
+Corner* AllocateCornerFromPool(void);
+void AllocExternalImpulseTable(int n);
+void FreeExternalImpulseTable(void);
+}
 
 // Initialise and attach a spring contact for cars and obstacles.
 template<class Point>
@@ -94,16 +97,5 @@ static inline void AddBodyCorner(RigidBody* body, const Point& pos, f32 spring) 
     c->next = body->contacts;
     body->contacts = c;
 }
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-void AllocExternalImpulseTable(int n);
-void FreeExternalImpulseTable(void);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif

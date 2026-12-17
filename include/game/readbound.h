@@ -5,7 +5,6 @@
 #include "game/common.h"
 #include "game/strfunc.h"
 
-
 static inline void ReadBound(ValueNode* n, int k, V2* w) {
     char key[0x10];
     SafeSprintf(key, sizeof(key), "bound%d", k);

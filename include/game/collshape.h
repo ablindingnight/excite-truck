@@ -11,8 +11,7 @@
 //   in the first linked unit whose vtable needs them (collvol, rigid, carbody, phob, betarace), as weak copies do.
 // - vf18 is the first non-inline virtual and sphcoll defines it, so sphcoll emits the vtable, as retail does.
 
-struct RVec3;
-struct ValMatrix;  // game/common.h
+// game/common.h
 class CollVolume;
 class RigidBody;
 
@@ -69,6 +68,5 @@ public:
     u32 car_friction_flags;            // 0x1C
     s32 surface;        // 0x20
 };
-
 
 #endif

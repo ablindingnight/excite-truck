@@ -10,15 +10,6 @@ struct Quat {
 };
 
 // quat.cpp's functions, as it defines them.
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t);
-
-#ifdef __cplusplus
-}
-#endif
 
 static inline void QuatScale(Quat* d, const Quat* s, f32 k) {
     d->x = s->x * k;
@@ -89,7 +80,6 @@ static inline void LerpQ(Q* q, const Q* a, const Q* b, f32 f) {
     q->w=a->w*g+b->w*f;
 }
 
-
 // The rotation of a matrix as a quaternion; the largest diagonal picks the axis when the trace is not positive
 // (names unproven).
 template <class Q> static inline void MtxToQuat(const Mat3& r, Q* q) {
@@ -142,6 +132,10 @@ static inline void MtxToRotVec(const Mat3& r, ValVec3* out) {
     Quat q;
     MtxToQuat(r, &q);
     QuatToRotVec(q, out);
+}
+
+extern "C" {
+void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t);
 }
 
 #endif

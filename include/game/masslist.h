@@ -82,32 +82,17 @@ struct CxEntry {
 };
 
 extern "C" {
+void AllocMassLists(int n);
 void FreeMassList(void);
 void AddMassListCar(void);
-void ResetMassListCar(int car, const ValMatrix* mtx, f32 forward_speed);
-void PostUpdateAllCars(void);
-void GetMassListCx(int car, CrossSet** out);
-void GetMassListArrays(MassSet** m, ContactSet** cs, CrossSet** cc, CxEntry** cx, s32* n);
-}
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 void SetMassListMotion(int car, const ValMatrix* mtx, const ValVec3* vel, const ValVec3* avel);
-#ifdef __cplusplus
-}
-#endif
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-void AllocMassLists(int n);
-void BlendCarContact(int car, int i, const RVec3* pt, const RVec3* n);
+void ResetMassListCar(int car, const ValMatrix* mtx, f32 forward_speed);
 void GetCarContactSet(int car, ContactSet** out);
+void GetMassListCx(int car, CrossSet** out);
+void BlendCarContact(int car, int i, const RVec3* pt, const RVec3* n);
+void GetMassListArrays(MassSet** m, ContactSet** cs, CrossSet** cc, CxEntry** cx, s32* n);
+void PostUpdateAllCars(void);
 void SetMassListFlag(int car, u8 on);
-#ifdef __cplusplus
 }
-#endif
 
 #endif

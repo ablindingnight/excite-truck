@@ -12,7 +12,6 @@
 // every unit that builds or uses them (port ODR work, 2026-11-16). Constructors other units inline are declared
 // inline here. Field names unproven unless noted.
 
-class CollVolume;
 class PSys;
 
 extern "C" {
@@ -357,15 +356,6 @@ struct PMesh {
     s32 numTris;     // offset 0x14
 };
 
-extern "C" {
-void SwapPMesh(PMesh* mesh);
-PMesh* LoadPMesh(const char* name);
-void ReleasePMesh(PMesh* mesh);
-void DrawPMeshWireframe(PMesh* mesh, const ValMatrix* xf);
-void FindSphereMeshContacts(PMesh* mesh, const ValVec3* pos, RVec3* out, int* count, const ValMatrix* mesh_frame, f32 radius);
-int RaycastPMesh(PMesh* mesh, const ValVec3* org, const ValVec3* dir, f32* t, ValVec3* nrm);
-}
-
 // A mesh volume ('PMSH'; vtable 0x80333728; built from a named mesh by obstacles, or from file data); owns its mesh
 // at 0x24. Class name unproven.
 class MeshShape : public CollShape {
@@ -411,6 +401,12 @@ public:
 };
 
 extern "C" {
+void FindSphereMeshContacts(PMesh* mesh, const ValVec3* pos, RVec3* out, int* count, const ValMatrix* mesh_frame, f32 radius);
+int RaycastPMesh(PMesh* mesh, const ValVec3* org, const ValVec3* dir, f32* t, ValVec3* nrm);
+void SwapPMesh(PMesh* mesh);
+PMesh* LoadPMesh(const char* name);
+void ReleasePMesh(PMesh* mesh);
+void DrawPMeshWireframe(PMesh* mesh, const ValMatrix* xf);
 void AddSpherePart(CollShape* grp, const RVec3& center, const RVec3& , f32 sphere_radius, f32 stiffness, f32 skin, f32 , f32 );  // adds a sphere to a group
 void SetSphereGroupBox(CollShape* grp, CollShape* box);  // sets the group's box
 }

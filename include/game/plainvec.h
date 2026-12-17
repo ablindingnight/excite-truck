@@ -25,5 +25,4 @@ struct ValV3 : RVec3 {
     }
 };
 
-
 #endif

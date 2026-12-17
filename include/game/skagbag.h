@@ -22,19 +22,14 @@ struct SkagBag : DynamicSimpleArray<SkagPoint> {
     SkagBag(ValueNode* node);
     SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used);
 };
-extern "C" SkagBag* GetSkagBag(s32* used, s16 x, s16 y, s16 rad, int owner);
 
-
-#ifdef __cplusplus
 extern "C" {
-#endif
-void ResolveSkagGrids(SetPlacer* ctx);
-void ClearSkagOwnerFilter(void);
-void FreeSkagBags(void);
 void LoadSkagBags(void);
+void FreeSkagBags(void);
+void ClearSkagOwnerFilter(void);
 void SetSkagOwnerFilter(s32 owner);
-#ifdef __cplusplus
+void ResolveSkagGrids(SetPlacer* ctx);
+SkagBag* GetSkagBag(s32* used, s16 x, s16 y, s16 rad, int owner);
 }
-#endif
 
 #endif
