@@ -29,7 +29,7 @@ struct MVec4 : ValVec3 {
         w = w_;
     }
     MVec4& operator=(const ValVec3& v) { return *this = MVec4(v.x, v.y, v.z); }  // w as in the constructor
-    FloatVal W(void) const { return FloatVal(w); }
+    const FloatVal W(void) const { return FloatVal(w); }
     f32 w;
 };
 

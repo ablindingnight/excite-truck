@@ -6,6 +6,7 @@
 // The weighted displacement layers are the terrain morph.
 // Talks to: res, surftype; used by ground, physics and terrain drawing.
 #include "game/surftype.h"
+#include "game/floatval.h"
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -397,9 +398,7 @@ GroundHeader* GenerateHeightField(void) {
         int dz = z - 128;
         for (int x = 0; x < gFakeHeightfield.h; x++) {
             int dx = x - 128;
-            // Stand-in: the sum lives in some local struct's field (frsp on its first forwarded read); the real struct is unknown.
-            struct { f32 v; } h;
-            h.v = 0.0f;
+            FloatVal h = 0.0f;
             f32 k = 1.0f;
             f32 r2 = Sq(dz) + Sq(dx);
             if (r2 > 36.25f * 36.25f && r2 < 2025.0f) {
@@ -413,11 +412,11 @@ GroundHeader* GenerateHeightField(void) {
             f32 a = 15.0f;
             w = gFakeHeightfield.w;
             for (int n = w / 2; n > 16; n /= 2) {
-                h.v += a * (1.0f + (f32)sin(6.2831855f * ((f32)(z * 2) / n)));
-                h.v += a * (1.0f + (f32)cos(6.2831855f * ((f32)(x * 2) / n)));
+                h += a * (1.0f + (f32)sin(6.2831855f * ((f32)(z * 2) / n)));
+                h += a * (1.0f + (f32)cos(6.2831855f * ((f32)(x * 2) / n)));
                 a *= 0.6f * k;
             }
-            gFakeHeightfield.data[w * x + z] = h.v;
+            gFakeHeightfield.data[w * x + z] = h;
         }
     }
     return g;

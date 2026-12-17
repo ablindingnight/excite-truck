@@ -26,7 +26,7 @@ struct GVec4 {
         z = p.z;
         w = w_;
     }
-    void Set(const RVec3& p, FloatVal w_) {
+    void Set(const RVec3& p, const FloatVal w_) {
         x = p.x;
         y = p.y;
         z = p.z;
