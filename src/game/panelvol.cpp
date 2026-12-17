@@ -47,7 +47,7 @@ public:
     virtual void Update(void);
     virtual void FillDrawState(u8* buf);
     virtual int IsActive(void);
-    RigidBody* owner;   // offset 0x1EC
+    CarBody* owner;     // offset 0x1EC
     s32 model;     // offset 0x1F0
     s32 part;      // offset 0x1F4
     s32 car;       // offset 0x1F8
@@ -127,9 +127,9 @@ PanelVol* CreatePanelVolume(void) { return new ("panel") PanelVol; }
 
 inline f32 GetPanelTime(void) { return gPhysicsTime; }
 
-inline s32 GetPanelCarModel(RigidBody* car) { return ((CarBody*)car)->model; }
+inline s32 GetPanelCarModel(CarBody* car) { return car->model; }
 
-inline s32 fn_801C0168(RigidBody* car) { return ((CarBody*)car)->f5A4; }
+inline s32 fn_801C0168(CarBody* car) { return car->f5A4; }
 
 inline void SetCollVolumeOffset(CollVolume* volume, const RVec3* off) {
     volume->offset = *off;
@@ -190,7 +190,7 @@ inline void CalculatePanelMatrix(PanelVol* panel, ValMatrix* out, const RVec3* p
 
 inline const RVec3* GetBodyAngVel(RigidBody* car) { return &car->avel; }
 
-static inline void SetupPanel(PanelVol* panel, RigidBody* car, s32 part, const RVec3* off, const RVec3* lo, const RVec3* hi, int n, const s32*& ids) {
+static inline void SetupPanel(PanelVol* panel, CarBody* car, s32 part, const RVec3* off, const RVec3* lo, const RVec3* hi, int n, const s32*& ids) {
     int i;
     panel->lastUsed = GetPanelTime();
     panel->owner = car;
@@ -249,12 +249,12 @@ static inline void SetupPanel(PanelVol* panel, RigidBody* car, s32 part, const R
     PPinDesc links[2];
     for (i = 0; i < n; ids++, i++) {
         links[i].idx = *ids;
-        links[i].mtx = ((CarBody*)car)->Mtx();
+        links[i].mtx = car->Mtx();
         links[i].at = 0;
     }
     InitPSys(panel->strip, 4, verts, 6, edges, n, links);
     av = GetBodyAngVel(car);
-    const ValMatrix* cm = ((CarBody*)car)->Mtx();
+    const ValMatrix* cm = car->Mtx();
     SetPanelVelocity(panel->strip, car->Vel(), &cm->pos, av);
 }
 
@@ -282,7 +282,7 @@ int ShedPanel(RigidBody* car, s32 part, const RVec3* off, const RVec3* lo, const
         }
     }
     if (p) {
-        SetupPanel(p, car, part, off, lo, hi, n, ids);
+        SetupPanel(p, static_cast<CarBody*>(car), part, off, lo, hi, n, ids);
         return 1;
     }
     return 0;
