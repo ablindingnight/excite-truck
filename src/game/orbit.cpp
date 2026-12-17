@@ -271,7 +271,7 @@ void LoadOrbitConfigParams(ValueNode* table) {
     gOrbitConfigParams.distAdjust = GetDifficultyFloat("orbit_player_dist_adjust");
     gOrbitConfigParams.turtleTime = c->GetFloat("turtle_enable_time", 45.0f);
     gOrbitConfigParams.turtleSpeed = c->GetFloat("turtle_player_speed_mph", 200.0f);
-    gOrbitConfigParams.turtleSpeed *= 0.44444445f;
+    gOrbitConfigParams.turtleSpeed *= 4.0f / 9.0f;
 }
 
 void LoadOrbitTable(void) {

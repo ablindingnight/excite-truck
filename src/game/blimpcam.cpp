@@ -528,7 +528,7 @@ void UpdateDebugCamera(int player) {
         const ValMatrix* f;
         s32 id = GetCameraTarget(0);
         CarBody* car = GetRaceCarRec(id);
-        if (car && ((s32)gBlimpCamFlags & 4)) {
+        if (car && (gBlimpCamFlags & 4)) {
             tgt = car->mtx;
         } else if (car) {
             f = &car->mtx;

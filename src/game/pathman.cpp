@@ -280,8 +280,7 @@ inline void PathMan::Update(void) {
 }
 
 static inline int Trigger(PathMan* manager, const char* object, const char* path) {
-    bool any;
-    any = strcmp(object, "*") == 0;
+    bool any = strcmp(object, "*") == 0;
     int found = 0;
     for (int i = 0; i < manager->count; i++) {
         PathClient* c = &manager->clients[i];
