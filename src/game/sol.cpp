@@ -13,6 +13,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/shapes.h"
 #include "game/maxf.h"
+#include "game/solgroup.h"
 
 
 
@@ -53,21 +54,12 @@ struct SolRect {
     f32 z1;  // offset 0xC
 };
 
-// The flattened tree, as allocated in one block.
-struct SolTable {
-    s32 count;                  // offset 0x0
-    StaticCollObject** phobs;               // offset 0x4
-    s32 entryCount;             // offset 0x8
-    u16* entries;               // offset 0xC
-    u16* cells;                 // offset 0x10
-    void (*free)(SolTable* t);  // offset 0x14
-};
-
+// How far FlattenSolQuadTree has got, and the arrays it fills.
 struct SolFlatten {
     s32 base;        // offset 0x0
     s32 cellCount;   // offset 0x4
     s32 cellsMade;   // offset 0x8
-    u16* cells;      // offset 0xC
+    QuadNode* cells;  // offset 0xC
     s32 entryCount;  // offset 0x10
     s32 entryMax;    // offset 0x14
     u16* entries;    // offset 0x18
@@ -188,21 +180,21 @@ void FlattenSolQuadTree(QuadTree* t, int depth, int i) {
     if (i >= gSolFlatten.cellCount) {
         gSolFlatten.cellCount = i + 1;
     }
-    u16* c = &gSolFlatten.cells[i * 4];
-    c[0] = gSolFlatten.base;
-    c[1] = gSolFlatten.base + (u16)t->count;
-    c[3] = 0;
+    QuadNode* c = &gSolFlatten.cells[i];
+    c->first = gSolFlatten.base;
+    c->end = gSolFlatten.base + (u16)t->count;
+    c->pad6 = 0;
     if (t->children) {
-        c[2] = gSolFlatten.cellCount;
+        c->child = gSolFlatten.cellCount;
     } else {
-        c[2] = 0;
+        c->child = 0;
     }
     for (SolEntry* e = t->head; e; e = e->next) {
         gSolFlatten.entries[gSolFlatten.entryCount++] = e->index;
     }
     gSolFlatten.base += t->count;
     if (t->children) {
-        int child = c[2];
+        int child = c->child;
         gSolFlatten.cellCount += 4;
         for (int j = 0; j < 4; j++) {
             FlattenSolQuadTree(&t->children[j], depth + 1, child++);
@@ -236,11 +228,11 @@ void CopyStaticCollObjectList(StaticCollObject** obj, int n, StaticCollObject* o
     }
 }
 
-void FreeSolTable(SolTable* t) {
+void FreeSolTable(SolGroup* t) {
     for (int i = 0; i < t->count; i++) {
-        NotifyStaticObjectRemoved(t->phobs[i]);
-        delete t->phobs[i]->shape;
-        delete t->phobs[i];
+        NotifyStaticObjectRemoved(t->items[i]);
+        delete t->items[i]->shape;
+        delete t->items[i];
     }
     MemFreeType1(t);
 }
@@ -254,7 +246,7 @@ int CountStaticCollObjects(StaticCollObject* obj) {
     return n;
 }
 
-SolTable* BuildStaticCollisionTable(StaticCollObject** head) {
+SolGroup* BuildStaticCollisionTable(StaticCollObject** head) {
     ResetSolTables();
     LinkTouchingBoxEnds(*head);
     int n = CountStaticCollObjects(*head);
@@ -269,26 +261,26 @@ SolTable* BuildStaticCollisionTable(StaticCollObject** head) {
         delete[] gSolEntries;
         gSolEntries = 0;
     }
-    SolTable* t = (SolTable*)MemAlloc("SOL", n * sizeof(StaticCollObject*) + gSolEntryCount * sizeof(u16) +
-                                                    gSolCellCount * 4 * sizeof(u16) + sizeof(SolTable));
+    SolGroup* t = (SolGroup*)MemAlloc("SOL", sizeof(SolGroup) + n * sizeof(StaticCollObject*) + gSolEntryCount * sizeof(u16) +
+                                                 gSolCellCount * sizeof(QuadNode));
     t->count = n;
-    t->entryCount = gSolEntryCount;
-    t->phobs = (StaticCollObject**)(t + 1);
-    t->entries = (u16*)(t->phobs + n);
-    t->cells = t->entries + t->entryCount;
-    t->free = FreeSolTable;
-    CopyStaticCollObjectList(t->phobs, n, *head);
+    t->index_count = gSolEntryCount;
+    t->items = (StaticCollObject**)(t + 1);
+    t->index = (u16*)(t->items + n);
+    t->nodes = (QuadNode*)(t->index + t->index_count);
+    t->release = FreeSolTable;
+    CopyStaticCollObjectList(t->items, n, *head);
     {
         QuadTree root;
         gSolEntriesUsed = 0;
         gSolEntries = (SolEntry*)new ("sobjlnode") u8[0x8000 * sizeof(SolEntry)];
-        InsertSolObjects(&root, t->phobs, t->count);
+        InsertSolObjects(&root, t->items, t->count);
         memset(&gSolFlatten, 0, sizeof(gSolFlatten));
         gSolFlatten.base = 0;
         gSolFlatten.cellsMade = gSolCellCount;
-        gSolFlatten.cells = t->cells;
-        gSolFlatten.entryMax = t->entryCount;
-        gSolFlatten.entries = t->entries;
+        gSolFlatten.cells = t->nodes;
+        gSolFlatten.entryMax = t->index_count;
+        gSolFlatten.entries = t->index;
         FlattenSolQuadTree(&root, 0, 0);
         delete[] gSolEntries;
         gSolEntries = 0;

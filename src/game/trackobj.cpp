@@ -318,8 +318,8 @@ void fn_80203FF8(void);
 
 
 int GetMaxStreamedAnims(void);
-void* BuildStaticCollisionTable(SolBuilder* b);
-void PhysTaskSetSolGroup(void* group);
+SolGroup* BuildStaticCollisionTable(StaticCollObject** head);
+void PhysTaskSetSolGroup(SolGroup* group);
 void SpawnBigRing(const ValMatrix* frame, f32 radius);
 void AddManualFabric(const char* table, const ValMatrix* frame);
 }
@@ -1260,7 +1260,7 @@ ValMatrix* AddSolObj(CollShape* shape, const ValMatrix* placement_frame, s32 eve
 
 void FinishTrackObjects(void) {
     CountAndSortStaticObjects();
-    PhysTaskSetSolGroup(BuildStaticCollisionTable(gTrackSolBuilder));
+    PhysTaskSetSolGroup(BuildStaticCollisionTable(&gTrackSolBuilder->head));
     gTrackObjectsLoading = 0;
 }
 

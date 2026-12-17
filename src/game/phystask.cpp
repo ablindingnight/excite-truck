@@ -129,7 +129,7 @@ void FreeDamageInfo(void);
 void FreeAlarmEvents(void);
 void UninstallCollisionSoundHandlers(void);
 void FreePhobList(void);
-void SetGameSolGroup(void*);  // Group* (physcol.cpp)
+void SetGameSolGroup(SolGroup* group);
 void ResetAllMorphGroups(void);
 void ClearAlarmEvents(void);
 void ResetCollisionSounds(void);
@@ -961,7 +961,7 @@ void CleanupRaceSession(void) {
     DeleteAllUpdatables();
 }
 
-void PhysTaskSetSolGroup(void* group) { SetGameSolGroup(group); }
+void PhysTaskSetSolGroup(SolGroup* group) { SetGameSolGroup(group); }
 
 BodyDesc* GetCurrentPhobMsg(void) { return gCurrentPhobMsg; }
 
