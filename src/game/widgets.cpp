@@ -146,7 +146,7 @@ struct ObservedScrollState {int size,visible,offset;};
 struct ObservedClipRect {int left,top,right,bottom;};
 struct ObservedClipPrefix {char prefix[0x14];ObservedClipRect bounds;};
 extern "C" {
-void CopyClipBounds(ObservedClipPrefix* self,ObservedClipRect* out);
+void CopyClipBounds(const ObservedClipPrefix* self,ObservedClipRect* out);
 void SetBoundsFromRect(ObservedClipPrefix* self,const ObservedClipRect* in);
 void ClampBoundsToRegion(ObservedClipPrefix* self,int left,int top,int right,int bottom);
 }
@@ -547,8 +547,10 @@ extern "C" {
 
 
 extern "C" {
-void CopyClipBounds(ObservedClipPrefix* self,ObservedClipRect* out){// Read the complete signed rectangle before writing potentially overlapping output.
- int snapshot[4]={0,0,0,0};snapshot[0]=self->bounds.left;snapshot[1]=self->bounds.top;snapshot[2]=self->bounds.right;snapshot[3]=self->bounds.bottom;out->left=snapshot[0];out->top=snapshot[1];out->right=snapshot[2];out->bottom=snapshot[3];}
+void CopyClipBounds(const ObservedClipPrefix* self, ObservedClipRect* out) {
+    *out = self->bounds;
+}
+
 void SetBoundsFromRect(ObservedClipPrefix* self,const ObservedClipRect* in){self->bounds=*in;
 }
 void ClampBoundsToRegion(ObservedClipPrefix* self,int left,int top,int right,int bottom){
@@ -1447,15 +1449,13 @@ void SimpleSlider::Draw(void) {int previousFrame;
 
 previousArrow=static_cast<gArtSet*>(GetBlinkerArt(0));
  nextArrow=static_cast<gArtSet*>(GetBlinkerArt(1));
- {bool previousSelected;
- {int* focus=this->focus;
- previousSelected=false;
- if(focus){if(*focus==token)previousSelected=true;
- }}if(previousSelected){float now=GetElapsedSeconds();
+ int* current = this->focus;
+ bool previousSelected = current && *current == token;
+ if(previousSelected){float now=GetElapsedSeconds();
  if((0.3f)+previousTime>now)previousFrame=2;
  else previousFrame=1;
  }else previousFrame=0;
- }bool nextSelected=false;
+ bool nextSelected=false;
  if(this->focus&&*this->focus==token)nextSelected=true;
  if(nextSelected){float now=GetElapsedSeconds();
  if((0.3f)+nextTime>now)nextFrame=2;
