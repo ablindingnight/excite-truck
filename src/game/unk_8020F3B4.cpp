@@ -528,10 +528,7 @@ extern "C" void UpdateTrackMusic(unsigned char muted) {
     }
     gTrackMusicSongCount = count;
 
-    loading = 0;
-    if (IsLoadingActive__Fv() && !IsReplayScreenActive__Fv()) {
-        loading = 1;
-    }
+    loading = IsLoadingActive__Fv() && !IsReplayScreenActive__Fv();
     busy = 1;
     if (!IsArenaDone() && !IsReplayScreenActive__Fv()) {
         busy = 0;

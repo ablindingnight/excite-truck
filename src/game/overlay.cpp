@@ -163,11 +163,7 @@ public:
 
     int Finished(void) {
         f32 t = times[gRaceInfo->player];
-        int finished = 0;
-        if (t >= 0.0f && gRaceInfo->time - t > 0.0f) {
-            finished = 1;
-        }
-        return finished;
+        return t >= 0.0f && gRaceInfo->time - t > 0.0f;
     }
     void ShowMessage(int player);
 

@@ -183,10 +183,7 @@ void UpdateMusicState(void) {
     gRaceMusicPaused = IsEscapeMenuActive();
     MusicTrack* t;
     int pre;
-    int loading = 0;
-    if (IsLoadingActive() && !IsReplayScreenActive()) {
-        loading = 1;
-    }
+    int loading = IsLoadingActive() && !IsReplayScreenActive();
     pre = loading;
     int over = 1;
     if (!IsArenaDone() && !IsReplayScreenActive()) {

@@ -280,10 +280,7 @@ int GetReplayCameraInput(void) {
         } else if (dir == kJoyUp) {
             camMode = 14;
         }
-        int any = 0;
-        if (pad.dir - 1 <= 7 && ((1 << (pad.dir - 1)) & 0x8B)) {
-            any = 1;
-        }
+        int any = pad.dir - 1 <= 7 && ((1 << (pad.dir - 1)) & 0x8B);
         if (!any && gReplayCameraModeTime > 1.0f && camMode != 4) {
             camMode = 4;
         }
@@ -401,10 +398,7 @@ void RunDebugReplay(void) {
         f32 b = 0.0f;
         GetScriptMovieRange(&a, &b);
         f32 t = GetWorldTime();
-        int inRange = 0;
-        if (t >= a && t <= b) {
-            inRange = 1;
-        }
+        int inRange = t >= a && t <= b;
         if (!IsScriptMovieRunning() || !inRange) {
             f32 x = 0.5f * gScreenWidth - 20.0f;
             f32 y = 0.5f * gScreenHeight - 20.0f;
@@ -542,11 +536,7 @@ static inline void TouchPrompts(void) {
 
 static inline int PromptsVisible(void) {
     int now = gReplayClock.time;
-    int visible = 0;
-    if (now - gReplayPromptTimes.touched < 3000 && now - gReplayPromptTimes.shown >= 600) {
-        visible = 1;
-    }
-    return visible;
+    return now - gReplayPromptTimes.touched < 3000 && now - gReplayPromptTimes.shown >= 600;
 }
 
 void RunReplay(void) {

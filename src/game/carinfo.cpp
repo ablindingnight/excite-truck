@@ -24,11 +24,7 @@ struct CarMgr {
 };
 
 static inline int IsRemote(int car, s32 type) {
-    int r = 0;
-    if (type == kCarRemote && IsRemoteCarConnected(car)) {
-        r = 1;
-    }
-    return r;
+    return type == kCarRemote && IsRemoteCarConnected(car);
 }
 
 static inline int IsDriven(int car, s32 type) {

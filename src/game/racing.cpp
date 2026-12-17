@@ -321,17 +321,11 @@ void RacingOverlay::ChooseCamera(void) {
         }
     } else {
         f32 t = gRaceInfo->info->time;
-        int show = 0;
         int ok;
         int draw;
-        if ((t > 0.25f && t < 10.0f) || t > 99.0f) {
-            show = 1;
-        }
+        int show = (t > 0.25f && t < 10.0f) || t > 99.0f;
         ok = !(gRaceInfo->truck->raceFlags & 0x20);
-        draw = 0;
-        if (show && ok) {
-            draw = 1;
-        }
+        draw = show && ok;
         if (draw) {
             SetRacingCamera(0x17, -1);
         }
@@ -478,10 +472,7 @@ void RacingOverlay::Draw(void) {
     }
     {
         RaceInfo* ri = gRaceInfo;
-        int hidden = 0;
-        if (ri->view == GetViewCar(ri->player) && ViewShowsDashboard(ri->player)) {
-            hidden = 1;
-        }
+        int hidden = ri->view == GetViewCar(ri->player) && ViewShowsDashboard(ri->player);
         GetWorldRaceOpts();
         if (!hidden && (gRaceInfo->flags & 8)) {
             if (!IsEscapeMenuActive()) {
@@ -567,10 +558,7 @@ int RacingOverlay::DrawWarnings(void) {
     if ((gRaceInfo->flags & 0x400) && (gRaceInfo->truck->raceFlags & 0x10)) {
         DrawTextElemDefault(layout->Find("reset"));
     }
-    wrong = 0;
-    if ((gRaceInfo->stats->flags & 4) && (gRaceInfo->flags & 0x200)) {
-        wrong = 1;
-    }
+    wrong = (gRaceInfo->stats->flags & 4) && (gRaceInfo->flags & 0x200);
     if (wrong) {
         DrawTextElemDefault(layout->Find("wrong_way"));
     }

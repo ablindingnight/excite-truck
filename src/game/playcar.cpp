@@ -292,11 +292,7 @@ void FreeReplayPktBuffers(void) {
 }
 
 int IsPlaybackFinished(void) {
-    int r = 0;
-    if (gPhysicsFrame + 1 >= gRecordedFrameCount || HasArenaFinishDelayElapsed()) {
-        r = 1;
-    }
-    return r;
+    return gPhysicsFrame + 1 >= gRecordedFrameCount || HasArenaFinishDelayElapsed();
 }
 
 // Nothing calls this: it only keeps the int-to-float constant in its place in the data. Name unproven.
@@ -484,11 +480,7 @@ void HybridDriver::Stop(void) {
 enum PlayMode { PLAY_MODE_0, PLAY_MODE_1 };
 
 int is_road_surface(int surface) {
-    int r = 0;
-    if ((PlayMode)surface == PLAY_MODE_1 || (PlayMode)surface == PLAY_MODE_0) {
-        r = 1;
-    }
-    return r;
+    return (PlayMode)surface == PLAY_MODE_1 || (PlayMode)surface == PLAY_MODE_0;
 }
 
 }  // extern "C"

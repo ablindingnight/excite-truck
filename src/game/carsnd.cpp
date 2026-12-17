@@ -315,11 +315,8 @@ void CarSound::Update() {
         dir.y *= inv;
         dir.z *= inv;
         single = GetPhysViewCount() == 1;
-        boosting = 0;
-        if (!IsChalListOpen() && single && vehicle->mtx.pos.y - ground > 75.0f && air_time > 1.35f &&
-            dir.y > -0.3f && (!HasTrackMusic() || HasNoTrackMusic())) {
-            boosting = 1;
-        }
+        boosting = !IsChalListOpen() && single && vehicle->mtx.pos.y - ground > 75.0f && air_time > 1.35f &&
+            dir.y > -0.3f && (!HasTrackMusic() || HasNoTrackMusic());
         if (boosting) {
             SetRaceMusicFadeTarget(LerpRange(2.2f, 3.0f, 1.0f, 0.2f, air_time));
         } else if (air_time < 0.25f) {

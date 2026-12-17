@@ -132,11 +132,8 @@ void UpdateJoyRepeat(JoyPad* p) {
 }
 
 void UpdateJoyPad(JoyPad* p, int chan, KeyMap* m) {
-    int active = 0;
     u16 key;
-    if (!m->ownerOnly || gInputChannel == -1 || gInputChannel == chan) {
-        active = 1;
-    }
+    int active = !m->ownerOnly || gInputChannel == -1 || gInputChannel == chan;
     p->changed = 0;
     if (active) {
         ProcessJoyPadInput(p, chan, m);

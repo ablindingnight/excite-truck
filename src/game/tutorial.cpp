@@ -324,11 +324,7 @@ public:
     virtual int IsDone(void) const { return result != 0; }
     virtual int IsPassed(void) const { return result == 1; }
     virtual int State(void) {
-        int r = 0;
-        if (IsDone() && cont) {
-            r = 1;
-        }
-        return r;
+        return IsDone() && cont;
     }
     virtual void Event(int a, int b, int c) {
         if (!IsDone()) {
