@@ -82,24 +82,38 @@ CreditsKeyEnabler* gCreditsKeyEnabler;
 u8 gCreditsSkippable;
 
 
-void* __construct_new_array(void*,void*,void*,unsigned long,unsigned long);
-void ParseCreditItem(CreditItemFields* self,ValueNode* node);
+void* __construct_new_array(void*, void*, void*, unsigned long, unsigned long);
+void ParseCreditItem(CreditItemFields* self, ValueNode* node);
 }
 extern "C" {
 int ShowCreditsPage(ValueNode* node);
 
-void ParseCreditItem(CreditItemFields* self,ValueNode* node);
+void ParseCreditItem(CreditItemFields* self, ValueNode* node);
 
 struct CreditTextDescFields {
-    const char* resource;f32 angleMin,angleMax,speedMin,speedMax;
-    f32 accelerationX,accelerationY,spinMin,spinMax;int capacity;f32 emissionRate;
-    f32 lifetime,fadeTime,size,sizeDelta;
+    const char* resource;
+    f32 angleMin, angleMax, speedMin, speedMax;
+    f32 accelerationX, accelerationY, spinMin, spinMax;
+    int capacity;
+    f32 emissionRate;
+    f32 lifetime, fadeTime, size, sizeDelta;
 };
 struct CreditVelocityArrayObservedNew {f32 values[2];};
 struct CreditGlyphFields {
-    ValPoint position;CreditVelocityArrayObservedNew velocity;f32 angle,angularVelocity,remaining;u32 glyph;
+    ValPoint position;
+    CreditVelocityArrayObservedNew velocity;
+    f32 angle, angularVelocity, remaining;
+    u32 glyph;
 };
-struct CreditFontGroupFields {CreditFontGroupFields(const CreditTextDescFields& d);~CreditFontGroupFields();void Spawn(const ValPoint& position);CreditTextDescFields desc;gArtSet* resource;DynamicSimpleArray<CreditGlyphFields> glyphs;f32 inverse_lifetime,lifetime_alpha_scale,inverse_fade_time,elapsed;};
+struct CreditFontGroupFields {
+    CreditFontGroupFields(const CreditTextDescFields& d);
+    ~CreditFontGroupFields();
+    void Spawn(const ValPoint& position);
+    CreditTextDescFields desc;
+    gArtSet* resource;
+    DynamicSimpleArray<CreditGlyphFields> glyphs;
+    f32 inverse_lifetime, lifetime_alpha_scale, inverse_fade_time, elapsed;
+};
 // The credits' menu states: menu items of type 5 point at one. Their declaration order matters.
 // The fade that times the whole credits run; one lives on ShowCredits's stack (gCreditsFade points at it).
 class CreditsFade : public MenuState {
@@ -173,18 +187,20 @@ public:
     CreditsQuitHotkey(void) {}
     virtual int Key(int key);
 };
-typedef char CreditDescriptorSize[sizeof(CreditTextDescFields)==0x3C?1:-1];
-typedef char CreditGroupSize[sizeof(CreditFontGroupFields)==0x60?1:-1];
-typedef char CreditBackgroundSize[sizeof(CreditBackgroundFields)==0xD8?1:-1];
+typedef char CreditDescriptorSize[sizeof(CreditTextDescFields) == 0x3C ? 1 : -1];
+typedef char CreditGroupSize[sizeof(CreditFontGroupFields) == 0x60 ? 1 : -1];
+typedef char CreditBackgroundSize[sizeof(CreditBackgroundFields) == 0xD8 ? 1 : -1];
 extern const CreditTextDescFields gCreditsFire;
 extern CreditTextDescFields gCreditsSmoke;
 
 }
-inline CreditFontGroupFields::CreditFontGroupFields(const CreditTextDescFields& d):desc(d),resource(gArtGet(desc.resource)),glyphs(d.capacity){
-    inverse_lifetime=(1.0f)/MaxF((0.001f),desc.lifetime);
-    lifetime_alpha_scale=(255.0f)/MaxF((0.001f),desc.lifetime);
-    inverse_fade_time=(1.0f)/MaxF((0.001f),desc.fadeTime);
-    glyphs.Clear();elapsed=(0.0f);
+inline CreditFontGroupFields::CreditFontGroupFields(const CreditTextDescFields& d)
+    : desc(d), resource(gArtGet(desc.resource)), glyphs(d.capacity) {
+    inverse_lifetime = (1.0f) / MaxF((0.001f), desc.lifetime);
+    lifetime_alpha_scale = (255.0f) / MaxF((0.001f), desc.lifetime);
+    inverse_fade_time = (1.0f) / MaxF((0.001f), desc.fadeTime);
+    glyphs.Clear();
+    elapsed = (0.0f);
 }
 extern "C" {
 
@@ -192,22 +208,27 @@ extern "C" {
 extern const char* gCreditsMovie;
 
 }
-static inline void CreditUpdateGroup(CreditFontGroupFields* self,f32 delta) {
-    for(int index=0;index<self->glyphs.count;) {
-        CreditGlyphFields* glyph=self->glyphs.At(index);
-        glyph->remaining-=delta;
-        if(glyph->remaining<__float_epsilon[0])self->glyphs.RemoveAt(index);
-        else {f32& vx=glyph->velocity.values[0];f32& vy=glyph->velocity.values[1];
-            vx+=self->desc.accelerationX*delta;
-            vy+=self->desc.accelerationY*delta;
-            glyph->position.x+=vx*delta;
-            glyph->position.y+=vy*delta;
-            glyph->angle+=glyph->angularVelocity*delta;
+static inline void CreditUpdateGroup(CreditFontGroupFields* self, f32 delta) {
+    for (int index = 0; index < self->glyphs.count;) {
+        CreditGlyphFields* glyph = self->glyphs.At(index);
+        glyph->remaining -= delta;
+        if (glyph->remaining < __float_epsilon[0])
+            self->glyphs.RemoveAt(index);
+        else {
+            f32& vx = glyph->velocity.values[0];
+            f32& vy = glyph->velocity.values[1];
+            vx += self->desc.accelerationX * delta;
+            vy += self->desc.accelerationY * delta;
+            glyph->position.x += vx * delta;
+            glyph->position.y += vy * delta;
+            glyph->angle += glyph->angularVelocity * delta;
             index++;
         }
     }
 }
-static inline f32 CreditDrawScaleObservedNew(const CreditFontGroupFields* self,const CreditGlyphFields* glyph){return self->desc.size+self->desc.sizeDelta*((1.0f)-glyph->remaining*self->inverse_lifetime);}
+static inline f32 CreditDrawScaleObservedNew(const CreditFontGroupFields* self, const CreditGlyphFields* glyph) {
+    return self->desc.size + self->desc.sizeDelta * ((1.0f) - glyph->remaining * self->inverse_lifetime);
+}
 // Draws every glyph of one spray. A glyph fades in after it appears and out over its lifetime.
 static inline void CreditDrawGroup(CreditFontGroupFields* self) {
     f32 yScale;
@@ -223,63 +244,71 @@ static inline void CreditDrawGroup(CreditFontGroupFields* self) {
         u32 code = glyph->glyph;
         yScale = scale * GetArtHeight(self->resource, glyph->glyph);
         f32 xScale = scale * GetPictureWidth(self->resource, glyph->glyph);
-        DrawRotatedPicture(self->resource, code, (opacity << 24) | 0xFFFFFF, glyph->position.x, glyph->position.y, 0.0f, xScale, yScale, glyph->angle);
+        DrawRotatedPicture(self->resource, code, (opacity << 24) | 0xFFFFFF, glyph->position.x, glyph->position.y, 0.0f,
+                           xScale, yScale, glyph->angle);
     }
 }
 extern "C" {
 
 
-void SpawnCreditsFire(f32 x,f32 y);
-
-
+void SpawnCreditsFire(f32 x, f32 y);
 }
-inline void CreditFontGroupFields::Spawn(const ValPoint& position) {CreditFontGroupFields* self=this;
-    self->elapsed+=self->desc.emissionRate;
-    if(self->elapsed>(1.0f) && self->glyphs.HasRoom()) {
-        self->elapsed-=(1.0f);
-        CreditGlyphFields* glyph=self->glyphs.Add();
-        glyph->position.x=position.x;glyph->position.y=position.y;
-        f32 angle=GetRandomFloatInRange(6,self->desc.angleMin,self->desc.angleMax);
-        f32 speed=GetRandomFloatInRange(6,self->desc.speedMin,self->desc.speedMax);
-        glyph->velocity.values[0]=speed*(f32)cos((f64)angle);
-        glyph->velocity.values[1]=speed*(f32)sin((f64)angle);
-        glyph->angle=GetRandomFloatInRange(6,(0.0f),(6.2831855f));
-        glyph->angularVelocity=GetRandomFloatInRange(6,self->desc.spinMin,self->desc.spinMax);
-        glyph->remaining=self->desc.lifetime;
-        glyph->glyph=RandomInt(6,CountArtSetPictures(self->resource));
+inline void CreditFontGroupFields::Spawn(const ValPoint& position) {
+    CreditFontGroupFields* self = this;
+    self->elapsed += self->desc.emissionRate;
+    if (self->elapsed > (1.0f) && self->glyphs.HasRoom()) {
+        self->elapsed -= (1.0f);
+        CreditGlyphFields* glyph = self->glyphs.Add();
+        glyph->position.x = position.x;
+        glyph->position.y = position.y;
+        f32 angle = GetRandomFloatInRange(6, self->desc.angleMin, self->desc.angleMax);
+        f32 speed = GetRandomFloatInRange(6, self->desc.speedMin, self->desc.speedMax);
+        glyph->velocity.values[0] = speed * (f32)cos((f64)angle);
+        glyph->velocity.values[1] = speed * (f32)sin((f64)angle);
+        glyph->angle = GetRandomFloatInRange(6, (0.0f), (6.2831855f));
+        glyph->angularVelocity = GetRandomFloatInRange(6, self->desc.spinMin, self->desc.spinMax);
+        glyph->remaining = self->desc.lifetime;
+        glyph->glyph = RandomInt(6, CountArtSetPictures(self->resource));
     }
 }
 extern "C" {
-void SpawnCreditsFire(f32 x,f32 y);
+void SpawnCreditsFire(f32 x, f32 y);
 
 
-const char* gCreditsMovie="credits.bik";
+const char* gCreditsMovie = "credits.bik";
 extern const CreditTextDescFields gCreditsFire={"cred_fire.art",3.1415927f/3.0f,2.0f*3.1415927f/3.0f,100.0f,200.0f,0.0f,200.0f,0.0f,0.0f,128,0.3f,0.5f,0.01f,1.5f,0.8f};
 CreditTextDescFields gCreditsSmoke={"cred_smoke.art",3.0f*3.1415927f/7.0f,4.0f*3.1415927f/7.0f,30.0f,40.0f,-50.0f,0.0f,-3.1415927f/6.0f,3.1415927f/6.0f,1024,0.4f,1.5f,0.3f,0.5f,1.0f};
-f32 gCreditsHoldTime=1.5f;
+f32 gCreditsHoldTime = 1.5f;
 }
 
 // Definitions ordered by validated original identity, not pair position.
 extern "C" void ShowCredits(int before, int allowSkip, int after) {
-    gCreditsSkippable=allowSkip;
-    int previous=GetCurrentSong();UpdateMusicTrackIndex(1);
-    if(before)FadeOutCredits();
-    ValueTable* table=TryLoadValueTable("credits.val");
-    if(table) {
-        if(!PushMovie(gCreditsMovie))GamePanic("credits: failed to push my movie (%s) onto the stack!",gCreditsMovie);
+    gCreditsSkippable = allowSkip;
+    int previous = GetCurrentSong();
+    UpdateMusicTrackIndex(1);
+    if (before) FadeOutCredits();
+    ValueTable* table = TryLoadValueTable("credits.val");
+    if (table) {
+        if (!PushMovie(gCreditsMovie))
+            GamePanic("credits: failed to push my movie (%s) onto the stack!", gCreditsMovie);
         FadeInCredits();
         CreditBackgroundFields background;
         CreditsFade fade;
-        ValueNode* node;int keepGoing;int index;keepGoing=1;index=0;
-        while(keepGoing && (node=table->GetChild(index))!=0) {
-            if(!strcasecmp(node->GetName(),"credits_page"))keepGoing=ShowCreditsPage(node);
+        ValueNode* node;
+        int keepGoing;
+        int index;
+        keepGoing = 1;
+        index = 0;
+        while (keepGoing && (node = table->GetChild(index)) != 0) {
+            if (!strcasecmp(node->GetName(), "credits_page")) keepGoing = ShowCreditsPage(node);
             index++;
         }
-        UpdateMusicTrackIndex(-1);FadeOutCredits();
-        if(!PopMovie())GamePanic("credits: failed to pop my movie from the stack!");
+        UpdateMusicTrackIndex(-1);
+        FadeOutCredits();
+        if (!PopMovie()) GamePanic("credits: failed to pop my movie from the stack!");
         FreeValueTable(table);
     }
-    if(after)FadeInCredits();
+    if (after) FadeInCredits();
     UpdateMusicTrackIndex(previous);
 }
 
@@ -287,28 +316,36 @@ extern "C" void SetCreditItemType(CreditItemFields* self, int kind) { self->type
 
 CreditItemFields::CreditItemFields(void) : MenuItem("", 123, 0, 0, 0) {}
 
-extern "C" void ParseCreditItem(CreditItemFields* self,ValueNode* node) {
-    const char* type=node->GetValue("type");
-    if(!strcasecmp(type,"string")) {
-        self->name=node->GetValue("name");
-        SetCreditItemType(self,3);
-        self->data=node->GetValue("text");self->arg0=0;
-    } else if(!strcasecmp(type,"firetext")) {
-        CreditsFireText* state=new("TextWoot") CreditsFireText;
-        state->Set(node->GetIntValue("style"),node->GetValue("text"),node->GetFloat("timer",(0.0f)));
+extern "C" void ParseCreditItem(CreditItemFields* self, ValueNode* node) {
+    const char* type = node->GetValue("type");
+    if (!strcasecmp(type, "string")) {
+        self->name = node->GetValue("name");
+        SetCreditItemType(self, 3);
+        self->data = node->GetValue("text");
+        self->arg0 = 0;
+    } else if (!strcasecmp(type, "firetext")) {
+        CreditsFireText* state = new ("TextWoot") CreditsFireText;
+        state->Set(node->GetIntValue("style"), node->GetValue("text"), node->GetFloat("timer", (0.0f)));
         gCreditStates.Push(state);
-        self->name=node->GetValue("name");SetCreditItemType(self,5);self->data=state;
-    } else if(!strcasecmp(type,"extra_delay")) {
-        CreditsExtraDelay* state=new("ExtraDelay") CreditsExtraDelay;
-        state->Set(node->GetFloat("timer",(0.0f)));
+        self->name = node->GetValue("name");
+        SetCreditItemType(self, 5);
+        self->data = state;
+    } else if (!strcasecmp(type, "extra_delay")) {
+        CreditsExtraDelay* state = new ("ExtraDelay") CreditsExtraDelay;
+        state->Set(node->GetFloat("timer", (0.0f)));
         gCreditStates.Push(state);
-        self->name=0;SetCreditItemType(self,5);self->data=state;
-    } else if(!strcasecmp(type,"allow_keys")) {
-        CreditsKeyEnabler* state=new("KeyEnabler") CreditsKeyEnabler;
-        state->SetDuration(node->GetFloat("timer",(0.0f)));
+        self->name = 0;
+        SetCreditItemType(self, 5);
+        self->data = state;
+    } else if (!strcasecmp(type, "allow_keys")) {
+        CreditsKeyEnabler* state = new ("KeyEnabler") CreditsKeyEnabler;
+        state->SetDuration(node->GetFloat("timer", (0.0f)));
         gCreditStates.Push(state);
-        self->name=0;SetCreditItemType(self,5);self->data=state;
-    } else GamePanic("ValTable_UIDialogMapping: can't handle item type '%s'",type);
+        self->name = 0;
+        SetCreditItemType(self, 5);
+        self->data = state;
+    } else
+        GamePanic("ValTable_UIDialogMapping: can't handle item type '%s'", type);
 }
 
 extern "C" void SetupCreditAnimeItem(CreditItemFields* self) {
@@ -331,9 +368,11 @@ extern "C" void SetupCreditFadeItem(CreditItemFields* self) {
 }
 
 extern "C" void AddCreditsQuitHotkey(CreditItemFields* self) {
-    CreditsQuitHotkey* state=new("QuitHotkey") CreditsQuitHotkey;
+    CreditsQuitHotkey* state = new ("QuitHotkey") CreditsQuitHotkey;
     gCreditStates.Push(state);
-    self->name=0;SetCreditItemType(self,5);self->data=state;
+    self->name = 0;
+    SetCreditItemType(self, 5);
+    self->data = state;
 }
 
 CreditsFade::CreditsFade(void) { gCreditsFade = this; }
@@ -362,34 +401,44 @@ void CreditsFade::Update(void) {
         Finish(0);
         SkipWindowCloseSound();
     }
-    f32 next=value-GetUIFrameTime();
-    value=(0.0f)>next?(0.0f):next;
-    if(IsCreditsTextDelayOver())result+=GetUIFrameTime();
-    next=saved-GetUIFrameTime();
-    saved=(0.0f)>next?(0.0f):next;
+    f32 next = value - GetUIFrameTime();
+    value = (0.0f) > next ? (0.0f) : next;
+    if (IsCreditsTextDelayOver()) result += GetUIFrameTime();
+    next = saved - GetUIFrameTime();
+    saved = (0.0f) > next ? (0.0f) : next;
 }
 
-CreditBackgroundFields::CreditBackgroundFields():fire(gCreditsFire),smoke(gCreditsSmoke){gCreditBackground=this;}
+CreditBackgroundFields::CreditBackgroundFields() : fire(gCreditsFire), smoke(gCreditsSmoke) {
+    gCreditBackground = this;
+}
 
-inline CreditFontGroupFields::~CreditFontGroupFields(){if(resource){gArtForget(resource);resource=0;}}
-CreditBackgroundFields::~CreditBackgroundFields(){gCreditBackground=0;}
+inline CreditFontGroupFields::~CreditFontGroupFields() {
+    if (resource) {
+        gArtForget(resource);
+        resource = 0;
+    }
+}
+CreditBackgroundFields::~CreditBackgroundFields() {
+    gCreditBackground = 0;
+}
 
 extern "C" CreditBackgroundFields* GetCreditBackground(void) { return gCreditBackground; }
 
-extern "C" void SpawnCreditsFire(f32 x,f32 y) {
-    if((f32)__fabs((f64)GetUIFrameTime())<=__float_epsilon[0])return;
-    f32 screenX,screenY;
-    CalculateScreenPosition(&screenX,&screenY,(int)x,(int)y);
-    screenX+=x-(f32)(int)x;screenY-=y-(f32)(int)y;
-    CreditBackgroundFields* self=gCreditBackground;
+extern "C" void SpawnCreditsFire(f32 x, f32 y) {
+    if ((f32)__fabs((f64)GetUIFrameTime()) <= __float_epsilon[0]) return;
+    f32 screenX, screenY;
+    CalculateScreenPosition(&screenX, &screenY, (int)x, (int)y);
+    screenX += x - (f32)(int)x;
+    screenY -= y - (f32)(int)y;
+    CreditBackgroundFields* self = gCreditBackground;
     ValPoint firePosition={screenX,screenY};self->fire.Spawn(firePosition);
-    self=gCreditBackground;
+    self = gCreditBackground;
     ValPoint smokePosition={screenX,(5.0f)+screenY};self->smoke.Spawn(smokePosition);
 }
 
 void CreditBackgroundFields::Update(void) {
-    CreditUpdateGroup(&fire,GetUIFrameTime());
-    CreditUpdateGroup(&smoke,GetUIFrameTime());
+    CreditUpdateGroup(&fire, GetUIFrameTime());
+    CreditUpdateGroup(&smoke, GetUIFrameTime());
 }
 
 void CreditBackgroundFields::Unk20(void) { Update(); }
@@ -400,41 +449,62 @@ void CreditBackgroundFields::Draw(void) {
 }
 
 CreditsFireText::CreditsFireText(void) {
-    style_id=0;
-    text[0]=0;length=0;offset=(0.0f);
+    style_id = 0;
+    text[0] = 0;
+    length = 0;
+    offset = (0.0f);
 }
 
-void CreditsFireText::Set(int style,const char* src_text,f32 delay) {
-    style_id=style;int n=150;char* dst=text;
-    while((*dst++=*src_text++)!=0) {if(--n<=0){dst[-1]=0;break;}}
-    length=strlen(text);offset=delay;
+void CreditsFireText::Set(int style, const char* src_text, f32 delay) {
+    style_id = style;
+    int n = 150;
+    char* dst = text;
+    while ((*dst++ = *src_text++) != 0) {
+        if (--n <= 0) {
+            dst[-1] = 0;
+            break;
+        }
+    }
+    length = strlen(text);
+    offset = delay;
 }
 
-struct CreditTextBoundsNew {f32 left,top,right,bottom;};
+struct CreditTextBoundsNew {
+    f32 left, top, right, bottom;
+};
 void CreditsFireText::Draw(void) {
-    f32 elapsed=GetCreditsTextElapsedTime();
-    if(elapsed<offset)return; {
-        f32 progress=30.0f*(elapsed-offset);
+    f32 elapsed = GetCreditsTextElapsedTime();
+    if (elapsed < offset) return;
+    {
+        f32 progress = 30.0f * (elapsed - offset);
         CreditTextBoundsNew full;
-        CalculateTextBounds(style_id,text,(f32)x,(f32)y,&full.left,&full.top,&full.right,&full.bottom);
-        int cutoff=(int)progress;
-        bool complete=cutoff>length;
-        if(complete)cutoff=length;
-        else ResetCreditsPageHoldTime();
-        char savedByte=text[cutoff];text[cutoff]=0;int saved=savedByte;
+        CalculateTextBounds(style_id, text, (f32)x, (f32)y, &full.left, &full.top, &full.right, &full.bottom);
+        int cutoff = (int)progress;
+        bool complete = cutoff > length;
+        if (complete)
+            cutoff = length;
+        else
+            ResetCreditsPageHoldTime();
+        char savedByte = text[cutoff];
+        text[cutoff] = 0;
+        int saved = savedByte;
         CreditTextBoundsNew partial;
-        CalculateTextBounds(style_id,text,(f32)x,(f32)y,&partial.left,&partial.top,&partial.right,&partial.bottom);
-        f32 delta=(full.right-full.left)-(partial.right-partial.left);
-        f32 drawX=(f32)x;
-        u32 flags=GetUIStyleFlags(style_id);
-        if(flags&2)drawX-=delta;
-        else if(flags&4)drawX-=(0.5f)*delta;
-        DrawStyledLabel(style_id,drawX,(f32)y,(0.0f),full.right-full.left,full.bottom-full.top,(1.0f),text,0,0);
-        text[cutoff]=saved;
-        if(!complete) {
-            f32 fraction=progress-(f32)cutoff;
-            f32 caret=(f32)(int)(10.0f*fraction)+(full.left+partial.right-partial.left);
-            SpawnCreditsFire(caret,(full.bottom+full.top)/2.0f);
+        CalculateTextBounds(style_id, text, (f32)x, (f32)y, &partial.left, &partial.top, &partial.right,
+                            &partial.bottom);
+        f32 delta = (full.right - full.left) - (partial.right - partial.left);
+        f32 drawX = (f32)x;
+        u32 flags = GetUIStyleFlags(style_id);
+        if (flags & 2)
+            drawX -= delta;
+        else if (flags & 4)
+            drawX -= (0.5f) * delta;
+        DrawStyledLabel(style_id, drawX, (f32)y, (0.0f), full.right - full.left, full.bottom - full.top, (1.0f), text,
+                        0, 0);
+        text[cutoff] = saved;
+        if (!complete) {
+            f32 fraction = progress - (f32)cutoff;
+            f32 caret = (f32)(int)(10.0f * fraction) + (full.left + partial.right - partial.left);
+            SpawnCreditsFire(caret, (full.bottom + full.top) / 2.0f);
         }
     }
 }
@@ -462,7 +532,10 @@ CreditsKeyEnabler::~CreditsKeyEnabler(void) { gCreditsKeyEnabler = 0; }
 
 void CreditsKeyEnabler::SetDuration(f32 duration_seconds) { duration = duration_seconds; }
 
-void CreditsKeyEnabler::Enter(void) { done = 0; remaining = duration; }
+void CreditsKeyEnabler::Enter(void) {
+    done = 0;
+    remaining = duration;
+}
 
 void CreditsKeyEnabler::Update(void) {
     ResetCreditsPageHoldTime();
@@ -471,21 +544,27 @@ void CreditsKeyEnabler::Update(void) {
 }
 
 int CreditsQuitHotkey::Key(int key) {
-    if (CanSkipCredits()) { SetWidgetWindowResult(-1); return 1; }
-    SuppressKeySound(); return 0;
+    if (CanSkipCredits()) {
+        SetWidgetWindowResult(-1);
+        return 1;
+    }
+    SuppressKeySound();
+    return 0;
 }
 
 extern "C" int ShowCreditsPage(ValueNode* node) {
-    int count=0,index=0;ValueNode* child;
-    while((child=node->GetChildAt(index))!=0) {
-        if(!strcasecmp(child->GetName(),"item"))count++;
+    int count = 0, index = 0;
+    ValueNode* child;
+    while ((child = node->GetChildAt(index)) != 0) {
+        if (!strcasecmp(child->GetName(), "item")) count++;
         index++;
     }
-int allocated=count+5;CreditItemFields* items=new("credits_page_items") CreditItemFields[allocated];
-    index=0;
-    int secondIndex=0;
-    while((child=node->GetChildAt(secondIndex))!=0) {
-        if(!strcasecmp(child->GetName(),"item"))ParseCreditItem(&items[index++],child);
+    int allocated = count + 5;
+    CreditItemFields* items = new ("credits_page_items") CreditItemFields[allocated];
+    index = 0;
+    int secondIndex = 0;
+    while ((child = node->GetChildAt(secondIndex)) != 0) {
+        if (!strcasecmp(child->GetName(), "item")) ParseCreditItem(&items[index++], child);
         secondIndex++;
     }
     SetupCreditAnimeItem(&items[index++]);
@@ -493,21 +572,24 @@ int allocated=count+5;CreditItemFields* items=new("credits_page_items") CreditIt
     SetupCreditFadeItem(&items[index++]);
     AddCreditsQuitHotkey(&items[index]);
     MenuDesc desc={0,0,0,0,0};
-    desc.layout=node->GetValue("layout");
-    desc.items=items;
+    desc.layout = node->GetValue("layout");
+    desc.items = items;
     SetUiAnimFile("a_credits.val");
-    int result=UIDoMappedDialog(&desc,-999,-999,1);
-    if(items)operator delete[]((char*)items-16);
+    int result = UIDoMappedDialog(&desc, -999, -999, 1);
+    if (items) operator delete[]((char*)items - 16);
     for(int i=0;i<gCreditStates.count;i++)delete gCreditStates.data[i];
     gCreditStates.Clear();
-    return result!=-1;
+    return result != -1;
 }
 
 extern "C" void StartCreditsFadeIn(void) { StartSpecialUiAnime("fade_in"); }
 
 extern "C" void CreditsFadeInTick(int which, f32* out, f32 t) {
     UiAnimeTick(which, out, t);
-    if (GetSpecialUiAnimeState("fade_in") == 2) { SkipWindowCloseSound(); SetWidgetWindowResult(0); }
+    if (GetSpecialUiAnimeState("fade_in") == 2) {
+        SkipWindowCloseSound();
+        SetWidgetWindowResult(0);
+    }
 }
 
 extern "C" void FadeInCredits(void) {
@@ -517,14 +599,17 @@ extern "C" void FadeInCredits(void) {
       sMenuEnd
     };
     MenuDesc desc={"credits_fade.lyt",0,0,0,0};desc.items=items;
-    UIDoMappedDialog(&desc,-999,-999,1);
+    UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
 extern "C" void StartCreditsFadeOut(void) { StartSpecialUiAnime("fade_out"); }
 
 extern "C" void CreditsFadeOutTick(int which, f32* out, f32 t) {
     UiAnimeTick(which, out, t);
-    if (GetSpecialUiAnimeState("fade_out") == 2) { SkipWindowCloseSound(); SetWidgetWindowResult(0); }
+    if (GetSpecialUiAnimeState("fade_out") == 2) {
+        SkipWindowCloseSound();
+        SetWidgetWindowResult(0);
+    }
 }
 
 extern "C" void FadeOutCredits(void) {
@@ -534,7 +619,9 @@ extern "C" void FadeOutCredits(void) {
       sMenuEnd
     };
     MenuDesc desc={"credits_fade.lyt",0,0,0,0};desc.items=items;
-    UIDoMappedDialog(&desc,-999,-999,1);
+    UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
-extern "C" int CanSkipCredits(void){return (gCreditsKeyEnabler && gCreditsKeyEnabler->done) || gCreditsSkippable;}
+extern "C" int CanSkipCredits(void) {
+    return (gCreditsKeyEnabler && gCreditsKeyEnabler->done) || gCreditsSkippable;
+}

@@ -546,7 +546,8 @@ void AttachDeityCarToLines(DeityCar* c) {
     // segment. Before the grid placement the car's position can be uninitialised: start at the line's first point.
     if (!c->line->il.seg) {
         IdealLineRes* rl = GetRacingLines()->LineFor(c->index);
-        c->line->SetPosition(&p, 0, (k->world.pos.x == k->world.pos.x && __fabs(k->world.pos.x) < 1e6f) ? 0 : (rl ? rl->points : 0));
+        c->line->SetPosition(
+            &p, 0, (k->world.pos.x == k->world.pos.x && __fabs(k->world.pos.x) < 1e6f) ? 0 : (rl ? rl->points : 0));
         if (!c->line->il.seg && rl) {
             c->line->SetPosition(&p, 0, rl->points);
         }
@@ -1047,7 +1048,9 @@ void NotifyDeityCarContact(CarBody* a, CarBody* b, const RVec3* point, const RVe
     }
 }
 
-void ResetCarLineFollowers(int i, int reset, IdealPoint* start) { ResetDeityLineFollowers(&gDeityProxyList[i], reset, start); }
+void ResetCarLineFollowers(int i, int reset, IdealPoint* start) {
+    ResetDeityLineFollowers(&gDeityProxyList[i], reset, start);
+}
 
 void AttachCarToLines(int i) { AttachDeityCarToLines(&gDeityProxyList[i]); }
 

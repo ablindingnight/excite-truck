@@ -173,7 +173,9 @@ void DrawDebugBox(const ValVec3* a, const ValVec3* b, f32 width, u32 c0, u32 c1)
     DrawDebugFrameAxes(&f, c0, c1);
 }
 
-void DrawLineSegment(const ValVec3* a, const ValVec3* b, u32 color, f32 width) { DrawDebugBox(a, b, width, color, color); }
+void DrawLineSegment(const ValVec3* a, const ValVec3* b, u32 color, f32 width) {
+    DrawDebugBox(a, b, width, color, color);
+}
 
 // Camera-facing triangle around pos.
 void DrawCameraFacingTriangle(const ValVec3* pos, f32 size, u32 color) {

@@ -128,7 +128,8 @@ void InterpolateCameraAnimation(CamRec* cam) {
         t = Clamp(t, 0.0f, 1.0f);
         InterpolateCameraMatrix(&cam->pose, &from_node->frame, &to_node->frame, t);
         cam->fov = from_node->fov + t * (to_node->fov - from_node->fov);
-        if (gScriptMovieArmed && !gCameraMovieRunning && gPhysicsFrame >= gScriptMovieStartFrame && gPhysicsFrame < gScriptMovieStartFrame + 10) {
+        if (gScriptMovieArmed && !gCameraMovieRunning && gPhysicsFrame >= gScriptMovieStartFrame &&
+            gPhysicsFrame < gScriptMovieStartFrame + 10) {
             gScriptMovieArmed = 0;
             gCameraMovieRunning = 1;
             gCamScriptLastTick = -1;
@@ -141,10 +142,12 @@ void InterpolateCameraAnimation(CamRec* cam) {
             int frame;
             gCamScriptLastTick = gPhysicsFrame;
             frame = gPhysicsFrame - gScriptMovieStartFrame;
-            if (frame >= 0 && frame <= gScriptMovieEndFrame - gScriptMovieStartFrame && gScriptMovieStartFrame <= gScriptMovieEndFrame && frame % 2 == 0) {
+            if (frame >= 0 && frame <= gScriptMovieEndFrame - gScriptMovieStartFrame &&
+                gScriptMovieStartFrame <= gScriptMovieEndFrame && frame % 2 == 0) {
                 char name[0x100];
                 // The original literal is followed by four extra NUL bytes in .data (cause unknown).
-                DebugPrint("script: screenshot on tick %d / %d\0\0\0\0", frame, gScriptMovieEndFrame - gScriptMovieStartFrame);
+                DebugPrint("script: screenshot on tick %d / %d\0\0\0\0", frame,
+                           gScriptMovieEndFrame - gScriptMovieStartFrame);
                 SafeSprintf(name, sizeof(name), "sd:\\%s_%04d.baz", gScriptMovieName, frame / 2);
                 SetScreenshotTiles(2, 2, 1);
                 TakeScreenshot(name, 1);

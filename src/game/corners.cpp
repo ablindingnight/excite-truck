@@ -142,7 +142,8 @@ void Corner::Hit(RigidBody* body) {
         imp.y = imp.y + fr.y;
         imp.z = imp.z + fr.z;
         body->OnHit(&imp, &world_pos, material, 0);
-        f32 j = CalculateContactImpulse(&body->mtx.pos, &point_velocity, &body->worldInvI, &world_pos, &n, body->mass, 0.0f);
+        f32 j = CalculateContactImpulse(&body->mtx.pos, &point_velocity, &body->worldInvI, &world_pos, &n, body->mass,
+                                        0.0f);
         if (j > 0.0f) {
             normal_impulse.x = n.x * j;
             normal_impulse.y = n.y * j;

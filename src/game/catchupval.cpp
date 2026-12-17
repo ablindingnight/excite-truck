@@ -94,7 +94,8 @@ void UpdateCatchupValue(void) {
         }
     }
     if (GetCatchupDistance(&dist)) {
-        f32 t = (dist - gCatchupSettings.begin) / ((gCatchupSettings.begin + gCatchupSettings.effect) - gCatchupSettings.begin);
+        f32 t = (dist - gCatchupSettings.begin) /
+                ((gCatchupSettings.begin + gCatchupSettings.effect) - gCatchupSettings.begin);
         gCatchupState.speed_factor = LerpClamped(1.0f, gCatchupSettings.speed_factor, t);
     } else {
         gCatchupState.speed_factor = 1.0f;
