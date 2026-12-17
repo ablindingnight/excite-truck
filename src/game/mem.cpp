@@ -401,7 +401,8 @@ void StackHeap::Free(void* p, int type) {
         GamePanic("MemFree: %s not in use", b->name);
     }
     if (b->type != type) {
-        GamePanic("MemFree: %s was allocated %s, freed %s", b->name, GetAllocationTypeName(b->type), GetAllocationTypeName(type));
+        GamePanic("MemFree: %s was allocated %s, freed %s", b->name, GetAllocationTypeName(b->type),
+                  GetAllocationTypeName(type));
     }
     b->inUse = 0;
     while (top) {

@@ -301,7 +301,9 @@ char* FormatIntegerWithCommas(char* buf, s32 size, s32 value) {
     return p;
 }
 
-void FormatDistanceValue(char* buf, s32 size, int mode, f32 value) { FormatUnitValueWithSuffix(buf, size, &gCurrentUnits.sys.s_dist, mode, value); }
+void FormatDistanceValue(char* buf, s32 size, int mode, f32 value) {
+    FormatUnitValueWithSuffix(buf, size, &gCurrentUnits.sys.s_dist, mode, value);
+}
 
 char* FormatIntegerBuffer(char* buf, s32 size, s32 value) { return FormatIntegerWithCommas(buf, size, value); }
 

@@ -341,7 +341,9 @@ void EndTexturedDraw(void) {
     gRenderCameraSaved = 0;
 }
 
-void mrDrawIndexedColorTriangles(const void* vertices, int vertex_count, const u16* idx, int index_count) { DrawColVtxTriangles(vertices, vertex_count, idx, index_count); }
+void mrDrawIndexedColorTriangles(const void* vertices, int vertex_count, const u16* idx, int index_count) {
+    DrawColVtxTriangles(vertices, vertex_count, idx, index_count);
+}
 
 int BeginStripDraw(int prim) {
     if (BeginTriStrip(prim)) {
@@ -501,7 +503,9 @@ int TestPointVisibility(const VecP* center, u8* visible, f32* depth, f32 radius)
     return 1;
 }
 
-int TestSphereVisibility(const VecP* center, u8* visible, f32 radius) { return TestPointVisibility(center, visible, NULL, radius); }
+int TestSphereVisibility(const VecP* center, u8* visible, f32 radius) {
+    return TestPointVisibility(center, visible, NULL, radius);
+}
 
 int IsSphereOnScreen(const VecP* center, f32 radius) { return TestSphereVisibility(center, NULL, radius); }
 
@@ -758,7 +762,9 @@ DrawListWrapper* CreateMrDrawList(int id) { return new ("mrDrawList") DrawListWr
 
 void DeleteMrDrawList(DrawListWrapper* draw_list) { delete draw_list; }
 
-void AddMrDrawListVertex(DrawListWrapper* draw_list, int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t) { draw_list->Add(a, b, x, y, z, s, t); }
+void AddMrDrawListVertex(DrawListWrapper* draw_list, int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t) {
+    draw_list->Add(a, b, x, y, z, s, t);
+}
 
 void DrawMrDrawList(DrawListWrapper* draw_list) { draw_list->Draw(); }
 

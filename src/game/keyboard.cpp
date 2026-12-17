@@ -265,7 +265,8 @@ void NameChooser::Draw(void) {
                                     (2.0f + (ky - 38.0f)) - gy, 0.0f);
                     }
                     if (sel == (pass == 1)) {
-                        DrawColoredText(text, font, -3.0f + (kx + 0.5f * (32.0f * k->width)), ky - 19.0f, color, 0x14, scale, 0.0f, 1.0f);
+                        DrawColoredText(text, font, -3.0f + (kx + 0.5f * (32.0f * k->width)), ky - 19.0f, color, 0x14,
+                                        scale, 0.0f, 1.0f);
                     }
                 }
                 kx += 32.0f * k->width;
@@ -286,8 +287,8 @@ void NameChooser::Draw(void) {
         char ch[2] = {0};
         ch[0] = buf[i];
         if (cursor) {
-            DrawColoredQuad(0x80FFFF00, 2.0f + (nx + 23.0f * i), (17.0f + ny) - 2.0f, 4.0f + ((nx + 23.0f * (i + 1)) - 3.0f),
-                        ny - 17.0f, 0.0f);
+            DrawColoredQuad(0x80FFFF00, 2.0f + (nx + 23.0f * i), (17.0f + ny) - 2.0f,
+                            4.0f + ((nx + 23.0f * (i + 1)) - 3.0f), ny - 17.0f, 0.0f);
         }
         DrawColoredText(i < Length() ? ch : "_", font, nx + 23.0f * (0.5f + i), ny, color, 0x14, 0.57f, 0.0f, 1.0f);
     }

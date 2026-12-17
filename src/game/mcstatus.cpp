@@ -282,7 +282,8 @@ inline int MemCardDialogBg::Run(const McDialogCfg* cfg) {
         for (choiceIndex = 0; choiceIndex < cfg->count; choiceIndex++) {
             f32 angle = 3.0f * (f32)GetMilliseconds() / 1000.0f;
             f32 pulse = 255.0f * (0.75f + 0.25f * (f32)sin(angle));
-            DrawColoredText(cfg->entries[choiceIndex].title, font, 2.0f + fade, y - 2.0f, 0xFF000000, 0xC, 1.0f, 0.0f, 1.0f);
+            DrawColoredText(cfg->entries[choiceIndex].title, font, 2.0f + fade, y - 2.0f, 0xFF000000, 0xC, 1.0f, 0.0f,
+                            1.0f);
             u32 color;
             if (sel == choiceIndex) {
                 const u32 selected = ((u32)(int)pulse << 24) | 0xFFD03F;
@@ -537,8 +538,8 @@ inline void MemBar::Draw(void) {
         } else {
             DrawArtPictureAtPosition(art, 3, sx, sy, 0.0f);
             DrawArtPictureRect(art, sx + lw, sy, 0.0f, mid, ah, 4, -1);
-            DrawCroppedPicture(art, 5, mid + (sx + lw), sy, (fill - lw) - mid, ah, 0.0f, 0.0f, ((fill - lw) - mid) / rw, 1.0f,
-                        -1);
+            DrawCroppedPicture(art, 5, mid + (sx + lw), sy, (fill - lw) - mid, ah, 0.0f, 0.0f, ((fill - lw) - mid) / rw,
+                               1.0f, -1);
         }
         DrawArtPictureAtPosition(art, 0, sx, sy, 0.0f);
         DrawArtPictureRect(art, sx + lw, sy, 0.0f, mid, ah, 1, -1);

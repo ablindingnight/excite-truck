@@ -600,30 +600,30 @@ void mrModelFixup(ModelInfo* info, const char* name) {
         SwapWord(&x->tag);
         SwapWord(&x->size);
         switch (x->tag) {
-        case 'MRJT': {
-            FixJoints((MJointTable*)x);
-            break;
-        }
-        case 'MRBN': {
-            FixBones((MBoneTable*)x);
-            break;
-        }
-        case 'SPHL': {
-            MSphere* s;
-            int j;
-            s = (MSphere*)&x->n;
-            for (j = 0; j < info->nElems; j++) {
-                MSWAP4(&s->c.x)
-                MSWAP4(&s->c.y)
-                MSWAP4(&s->c.z)
-                MSWAP4(&s->r)
-                s++;
+            case 'MRJT': {
+                FixJoints((MJointTable*)x);
+                break;
             }
-            break;
-        }
-        default:
-            GamePanic("mrModelFixup: unknown extra type 0x%x in %s", x->tag, name);
-            break;
+            case 'MRBN': {
+                FixBones((MBoneTable*)x);
+                break;
+            }
+            case 'SPHL': {
+                MSphere* s;
+                int j;
+                s = (MSphere*)&x->n;
+                for (j = 0; j < info->nElems; j++) {
+                    MSWAP4(&s->c.x)
+                    MSWAP4(&s->c.y)
+                    MSWAP4(&s->c.z)
+                    MSWAP4(&s->r)
+                    s++;
+                }
+                break;
+            }
+            default:
+                GamePanic("mrModelFixup: unknown extra type 0x%x in %s", x->tag, name);
+                break;
         }
     }
     Relocate(info->lists, base);
@@ -674,11 +674,15 @@ static void ReportModelToggle(const char* name, s32 i, int on) {
     }
 }
 
-void ReleaseModelInfo(ModelInfo* model) { ReleaseResourceWithCallback(model, ReleaseModelSurfaces, model); }
+void ReleaseModelInfo(ModelInfo* model) {
+    ReleaseResourceWithCallback(model, ReleaseModelSurfaces, model);
+}
 
 void fn_802C6C30(void) {}
 
-ModelInfo* GetModelInfo(s32 i) { return GetModelInfoByIndex(i); }
+ModelInfo* GetModelInfo(s32 i) {
+    return GetModelInfoByIndex(i);
+}
 
 void ReleaseModelNode(s32 i) {
     ModelNode* slot = GetModelNodeSlot(i);
@@ -765,9 +769,13 @@ s32 GetOrCreateModelInstance(const char* name, ModelInfo* model, s32 inst, const
     return found - gModelNodes.data;
 }
 
-void BuildModelDisplayLists(ModelInfo* model) { ForEachModelPrim(model, drBuildSurfaceDisplayList); }
+void BuildModelDisplayLists(ModelInfo* model) {
+    ForEachModelPrim(model, drBuildSurfaceDisplayList);
+}
 
-void FreeModelPrims(ModelInfo* model) { ForEachModelPrim(model, drFreeSurface); }
+void FreeModelPrims(ModelInfo* model) {
+    ForEachModelPrim(model, drFreeSurface);
+}
 
 s32 mrModelLoad(const char* name, s32 inst, const char* prefix) {
     if (!IsOutsideScene()) {
@@ -786,7 +794,9 @@ static void AsyncModelChecks(const char* name, s32 have, s32 need, int created) 
     }
 }
 
-void ReleaseModel(s32 i) { ReleaseModelNode(i); }
+void ReleaseModel(s32 i) {
+    ReleaseModelNode(i);
+}
 
 void mrModelDraw(s32 i) {
     if (i != -1) {
@@ -839,7 +849,9 @@ void mrDrawModelLightRange(s32 i, f32 range) {
     }
 }
 
-void DrawWholeModel(s32 i, const ValMatrix* frame) { DrawModelMasked(i, frame, 0xFFFFFFFF, 0xFFFFFFFF); }
+void DrawWholeModel(s32 i, const ValMatrix* frame) {
+    DrawModelMasked(i, frame, 0xFFFFFFFF, 0xFFFFFFFF);
+}
 
 void DrawModelWithMask(s32 i, u32 mask) {
     if (i != -1) {
@@ -881,11 +893,17 @@ void DrawModelWithTexture(s32 i, const ValMatrix* frame, s32 tex) {
     }
 }
 
-void mrSetBillboardBoneVectors(const ValMatrix* frame) { SetBillboardBoneVectors(frame); }
+void mrSetBillboardBoneVectors(const ValMatrix* frame) {
+    SetBillboardBoneVectors(frame);
+}
 
-void UseLightSetForFrame(const ValMatrix* frame) { UseGxLightSet(AddLightSet(frame)); }
+void UseLightSetForFrame(const ValMatrix* frame) {
+    UseGxLightSet(AddLightSet(frame));
+}
 
-void UseDefaultLightSet(void) { UseGxLightSet(0); }
+void UseDefaultLightSet(void) {
+    UseGxLightSet(0);
+}
 
 void GetModelBounds(s32 i, f32* a, f32* b, f32* c, f32* d, f32* e, f32* g) {
     ModelNode* slot = GetModelNodeSlot(i);
@@ -897,9 +915,13 @@ void GetModelBounds(s32 i, f32* a, f32* b, f32* c, f32* d, f32* e, f32* g) {
     *g = slot->info->box[5];
 }
 
-void GetModelBox(s32 i, f32* box) { GetModelBounds(i, box, box + 1, box + 2, box + 3, box + 4, box + 5); }
+void GetModelBox(s32 i, f32* box) {
+    GetModelBounds(i, box, box + 1, box + 2, box + 3, box + 4, box + 5);
+}
 
-f32 GetModelRadius(s32 i) { return GetModelNodeSlot(i)->info->radius; }
+f32 GetModelRadius(s32 i) {
+    return GetModelNodeSlot(i)->info->radius;
+}
 
 
 u32 ParseHexMask(const char* name) {
@@ -923,17 +945,30 @@ void AddModelRemaps(const Remap* src, int count) {
     }
 }
 
-void ClearTextureRemaps(void) { gTextureRemaps.count = 0; }
+void ClearTextureRemaps(void) {
+    gTextureRemaps.count = 0;
+}
 
-const char* GetModelName(s32 i) { return GetResourceName(GetModelInfoByIndex(i)); }
+const char* GetModelName(s32 i) {
+    return GetResourceName(GetModelInfoByIndex(i));
+}
 
-BoneCmd* mrCreateBoneVectorCommand(int start, const BVec* bone_vectors, int n) { return NewBoneVectorCmd(start, bone_vectors, n); }
+BoneCmd* mrCreateBoneVectorCommand(int start, const BVec* bone_vectors, int n) {
+    return NewBoneVectorCmd(start, bone_vectors, n);
+}
 
-BoneCmd* NewBoneFrameCmd(int start, const ValMatrix* bone_frames, int n) { return CreateCameraBoneCommand(start, bone_frames, n); }
+BoneCmd* NewBoneFrameCmd(int start, const ValMatrix* bone_frames, int n) {
+    return CreateCameraBoneCommand(start, bone_frames, n);
+}
 
-BoneCmd* mrCreateTextureScrollCommand(f32 a, f32 b, f32 c) { return NewTextureScrollCmd(a, b, c); }
+BoneCmd* mrCreateTextureScrollCommand(f32 a, f32 b, f32 c) {
+    return NewTextureScrollCmd(a, b, c);
+}
 
-BoneCmd* mrCreateBoneVectorWordCommand(int start, const BVec* bone_vectors, int n, int wstart, const u32* words, int word_count) { return NewBoneVectorCmdWithWords(start, bone_vectors, n, wstart, words, word_count); }
+BoneCmd* mrCreateBoneVectorWordCommand(int start, const BVec* bone_vectors, int n, int wstart, const u32* words,
+                                       int word_count) {
+    return NewBoneVectorCmdWithWords(start, bone_vectors, n, wstart, words, word_count);
+}
 
 void BeginModelQueue(void) {
     gModelQueueing = 1;
@@ -955,9 +990,13 @@ void DrawModelPriority(int pri) {
     }
 }
 
-void mrDrawFinalPriority(void) { DrawModelPriority(9); }
+void mrDrawFinalPriority(void) {
+    DrawModelPriority(9);
+}
 
-void SetModelMirrored(u8 on) { SetDrawMirrored(on); }
+void SetModelMirrored(u8 on) {
+    SetDrawMirrored(on);
+}
 
 void DrawModelShadowVolume(s32 i, const ValMatrix* frame, u32 mask, f32 t) {
     ModelNode* slot = GetModelNodeSlot(i);
@@ -1036,9 +1075,12 @@ void fn_802C8218(int on) {
     lbl_8055D00C = mode;
 }
 
-void mrSetWaterWavePeriod(f32) { drSetWaterWavePeriod(); }
+void mrSetWaterWavePeriod(f32) {
+    drSetWaterWavePeriod();
+}
 
-void mrSetWaterWaveAmplitude(f32) { drSetWaterWaveAmplitude(); }
+void mrSetWaterWaveAmplitude(f32) {
+    drSetWaterWaveAmplitude();
+}
 
 }  // extern "C"
-

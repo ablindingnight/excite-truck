@@ -94,7 +94,8 @@ void LoadLayerWeightMaps(void) {
         if (gLayerWeightTextureHandles[i] == -2) {
             GamePanic("lweight: no matmap texture for layer %d?", i);
         }
-        gGroundWeightTextures[i] = (gLayerWeightTextureHandles[i] == -2) ? NULL : GetGxTexture(gLayerWeightTextureHandles[i]);
+        gGroundWeightTextures[i] =
+            (gLayerWeightTextureHandles[i] == -2) ? NULL : GetGxTexture(gLayerWeightTextureHandles[i]);
     }
     gLayerWeightsFixed = HasSwlmap();
 }
@@ -116,7 +117,8 @@ u32 GetLayerWeight(short x, short z, int layer) {
         short pz = WorldZToWeightMapY(z);
         int out = px < 0 || px >= 512 || pz < 0 || pz >= 512;
         if (!out) {
-            w = (ReadTexturePixel(gGroundWeightTextures[layer], WorldToWeightPixelX(x), WorldZToWeightMapY(z)) >> 8) & 0xFF;
+            w = (ReadTexturePixel(gGroundWeightTextures[layer], WorldToWeightPixelX(x), WorldZToWeightMapY(z)) >> 8) &
+                0xFF;
         } else {
             w = layer == 2 ? 0xFF : 0;
         }

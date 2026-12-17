@@ -152,8 +152,9 @@ void ApplyCarSetupToPhysics(int car, const CarSetup* setup) {
     x->inverse_wheel_mass = MVec4(1.0f / Lb(50.0f), 1.0f / Lb(50.0f), 1.0f / Lb(50.0f), 1.0f / Lb(50.0f));
     x->inverse_wheel_inertia = MVec4(k5, k5, k5, k5);
     for (i = 0; i < 4; i++) {
-        x->wheel_anchors[i] = MVec4(In(30.0f) * ((i & 1) ? 1.0f : kMassListMinusOne), -In(5.0f) - ((i & 1) ? 0.0f : 0.0f),
-                          In(54.0f) * ((i & 2) ? kMassListMinusOne : 1.0f));
+        x->wheel_anchors[i] =
+            MVec4(In(30.0f) * ((i & 1) ? 1.0f : kMassListMinusOne), -In(5.0f) - ((i & 1) ? 0.0f : 0.0f),
+                  In(54.0f) * ((i & 2) ? kMassListMinusOne : 1.0f));
     }
     f32 lock = sin(setup->wheelLock);
     x->steering_limits = MVec4(lock, lock, 0.0f, 0.0f);
@@ -164,8 +165,9 @@ void ApplyCarSetupToPhysics(int car, const CarSetup* setup) {
     x->drive_split = MVec4(0.0f, 0.0f, 0.5f, 0.5f);
     f32 drag = 0.5f * setup->airDrag * 1.29f;
     x->drag_and_height = MVec4(drag, 0.0f, 0.0f, setup->collideCmHeight - setup->cmHeight);
-    x->brake_torque = MVec4(setup->brake * setup->front_brake_bias, setup->brake * setup->front_brake_bias, setup->brake * (1.0f - setup->front_brake_bias),
-                       setup->brake * (1.0f - setup->front_brake_bias));
+    x->brake_torque =
+        MVec4(setup->brake * setup->front_brake_bias, setup->brake * setup->front_brake_bias,
+              setup->brake * (1.0f - setup->front_brake_bias), setup->brake * (1.0f - setup->front_brake_bias));
     {
         f32 g = 0.9f * setup->grip;
         f32 lf = setup->loadFactor;
@@ -190,22 +192,28 @@ void ApplyCarSetupToPhysics(int car, const CarSetup* setup) {
         f32 load = 9.81f * (0.5f * share * setup->mass);
         f32 t = front ? setup->ftrack : setup->rtrack;
         f32 px = 0.5f * t * (left ? kMassListMinusOne : 1.0f);
-        x->wheel_anchors[i] = MVec4(px, w->radius - w->rideHeight - setup->collideCmHeight - load / w->spring - load / w->contact_stiffness,
-                          (1.0f - share) * setup->wheelbase * (front ? 1.0f : kMassListMinusOne));
+        x->wheel_anchors[i] = MVec4(
+            px, w->radius - w->rideHeight - setup->collideCmHeight - load / w->spring - load / w->contact_stiffness,
+            (1.0f - share) * setup->wheelbase * (front ? 1.0f : kMassListMinusOne));
     }
-    x->spring_rates = MVec4(setup->wheels[0].spring, setup->wheels[1].spring, setup->wheels[2].spring, setup->wheels[3].spring);
+    x->spring_rates =
+        MVec4(setup->wheels[0].spring, setup->wheels[1].spring, setup->wheels[2].spring, setup->wheels[3].spring);
     x->bump_damping = MVec4(setup->wheels[0].bump, setup->wheels[1].bump, setup->wheels[2].bump, setup->wheels[3].bump);
-    x->rebound_damping = MVec4(setup->wheels[0].rebound, setup->wheels[1].rebound, setup->wheels[2].rebound, setup->wheels[3].rebound);
+    x->rebound_damping =
+        MVec4(setup->wheels[0].rebound, setup->wheels[1].rebound, setup->wheels[2].rebound, setup->wheels[3].rebound);
     x->sway_rates = MVec4(setup->fsway, 0.0f, setup->rsway, 0.0f);
-    x->bump_stop_heights = MVec4(setup->wheels[0].bumpstopHeight, setup->wheels[1].bumpstopHeight, setup->wheels[2].bumpstopHeight,
-                       setup->wheels[3].bumpstopHeight);
-    x->bump_stop_rates = MVec4(setup->wheels[0].bumpstopRate, setup->wheels[1].bumpstopRate, setup->wheels[2].bumpstopRate,
-                       setup->wheels[3].bumpstopRate);
-    x->contact_stiffness = MVec4(setup->wheels[0].contact_stiffness, setup->wheels[1].contact_stiffness, setup->wheels[2].contact_stiffness, setup->wheels[3].contact_stiffness);
-    x->contact_damping = MVec4(setup->wheels[0].contact_damping, setup->wheels[1].contact_damping, setup->wheels[2].contact_damping, setup->wheels[3].contact_damping);
-    x->wheel_radii = MVec4(setup->wheels[0].radius, setup->wheels[1].radius, setup->wheels[2].radius, setup->wheels[3].radius);
-    x->drive_split = MVec4(0.5f * (1.0f - setup->torqueBalance), 0.5f * (1.0f - setup->torqueBalance), 0.5f * setup->torqueBalance,
-                       0.5f * setup->torqueBalance);
+    x->bump_stop_heights = MVec4(setup->wheels[0].bumpstopHeight, setup->wheels[1].bumpstopHeight,
+                                 setup->wheels[2].bumpstopHeight, setup->wheels[3].bumpstopHeight);
+    x->bump_stop_rates = MVec4(setup->wheels[0].bumpstopRate, setup->wheels[1].bumpstopRate,
+                               setup->wheels[2].bumpstopRate, setup->wheels[3].bumpstopRate);
+    x->contact_stiffness = MVec4(setup->wheels[0].contact_stiffness, setup->wheels[1].contact_stiffness,
+                                 setup->wheels[2].contact_stiffness, setup->wheels[3].contact_stiffness);
+    x->contact_damping = MVec4(setup->wheels[0].contact_damping, setup->wheels[1].contact_damping,
+                               setup->wheels[2].contact_damping, setup->wheels[3].contact_damping);
+    x->wheel_radii =
+        MVec4(setup->wheels[0].radius, setup->wheels[1].radius, setup->wheels[2].radius, setup->wheels[3].radius);
+    x->drive_split = MVec4(0.5f * (1.0f - setup->torqueBalance), 0.5f * (1.0f - setup->torqueBalance),
+                           0.5f * setup->torqueBalance, 0.5f * setup->torqueBalance);
     x->rear_coupling = MVec4(1.29607821f, 0.0f, 0.0f, 0.216013029f);
 }
 
@@ -371,7 +379,8 @@ static inline void CarPostUpdate(int car) {
         m->pos = MassVec(0.0f, 100.0f, 0.0f);
         m->quat = MVec4(0.0f, 0.0f, 0.0f, 1.0f);
         m->vel = m->angular_velocity = MassVec(0.0f, 0.0f, 0.0f);
-        cs->suspension_travel = cs->wheel_angles = cs->suspension_velocity = cs->wheel_angular_speeds = MVec4(0.0f, 0.0f, 0.0f, 0.0f);
+        cs->suspension_travel = cs->wheel_angles = cs->suspension_velocity = cs->wheel_angular_speeds =
+            MVec4(0.0f, 0.0f, 0.0f, 0.0f);
         CopyMassVectorXYZ(&p, &m->pos);
     }
     RVec3 up;
