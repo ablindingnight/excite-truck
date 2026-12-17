@@ -4,22 +4,12 @@
 #include "game/common.h"
 #include "game/log.h"
 #include "game/moduletag.h"
+#include "game/vidsetup.h"
 
-
-struct VideoModeInfo {
-    s32 width;   // offset 0x0
-    s32 height;  // offset 0x4
-    s32 bpp;     // offset 0x8
-    u32 flags;   // offset 0xC
-    s32 index;   // offset 0x10
-    u32 magic;   // offset 0x14
-};
-
-// DUMP_DATA gVideoModes {s32,s32,s32,u32,s32,u32}
+// DUMP_DATA gVideoModes {s32,s32,s32,u8,s32,u32}
 VideoModeInfo gVideoModes[7] = {
 #include "dumpdata/gVideoModes.inc"
 };
-
 
 extern "C" VideoModeInfo* VidGetVideoModeInfo(int mode) {
     if (mode >= 0 && mode < 7) {

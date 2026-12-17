@@ -16,15 +16,6 @@
 #include "game/texture.h"
 #include "game/unk_80127398.h"
 
-struct VidModeInfo {
-    u32 width;
-    u32 height;
-    u32 bpp;
-    u8 canvas_format;
-    u8 pad[3];
-    u32 x10;
-};
-
 struct ClearColor {
     f32 r;
     f32 g;
@@ -34,7 +25,7 @@ struct ClearColor {
 
 extern "C" {
 
-VidModeInfo* VidGetVideoModeInfo(int mode);
+VideoModeInfo* VidGetVideoModeInfo(int mode);
 void fn_802CF5F8(u32 );
 void AllocAnimStreamBuffers(void);
 void FreeAnimStreamBuffers(void);
@@ -62,7 +53,7 @@ extern "C" {
 
 void SetVideoMode(s32 mode) {
     gVideoMode = mode;
-    VidModeInfo* info = VidGetVideoModeInfo(mode);
+    VideoModeInfo* info = VidGetVideoModeInfo(mode);
     gScreenWidth = info->width;
     gScreenHeight = info->height;
     gCanvasDefaultFormat.fmt = info->canvas_format;
@@ -74,7 +65,7 @@ void SetVideoMode(s32 mode) {
 
 void InitVideo(int unused) {
     SetVideoMode(2);
-    fn_802CF5F8(VidGetVideoModeInfo(2)->x10);
+    fn_802CF5F8(VidGetVideoModeInfo(2)->index);
     InitializeTextureList();
     lbl_8055FBA8 = 0;
     CreateJointPool();

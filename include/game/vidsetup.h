@@ -3,6 +3,16 @@
 // vidsetup.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
+// A video mode (vidmode.cpp's table).
+struct VideoModeInfo {
+    s32 width;         // offset 0x0
+    s32 height;        // offset 0x4
+    u32 bpp;           // offset 0x8
+    u8 canvas_format;  // offset 0xC
+    s32 index;         // offset 0x10
+    u32 magic;         // offset 0x14
+};
+
 extern "C" {
 void InitVideo(int unused);
 void ShutdownVideo(void);
