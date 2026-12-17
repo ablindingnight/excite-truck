@@ -910,7 +910,6 @@ void* Mp3ThreadMain(void* arg) {
 }
 #pragma pop
 
-static inline int SampleBytes(int n, int nch) { return n * nch; }  // name unproven
 int ReadMp3ChannelSamples(void* dst, int n, int channel) {
     u16* out;
     int avail;
@@ -921,10 +920,9 @@ int ReadMp3ChannelSamples(void* dst, int n, int channel) {
         memset(dst, 0, n);
         gMp3Underruns[channel]++;
     } else if (gMp3ReadPositions[channel] < wr) {
-        int want = SampleBytes(n, nch);
         avail = wr - gMp3ReadPositions[channel];
-        if (want < avail) avail = want;
-        if (avail < want && gMp3Underruns[channel]) {
+        if (n * nch < avail) avail = n * nch;
+        if (avail < n * nch && gMp3Underruns[channel]) {
             memset(dst, 0, n);
             gMp3Underruns[channel]++;
             return n;
@@ -947,14 +945,13 @@ int ReadMp3ChannelSamples(void* dst, int n, int channel) {
             gMp3ReadPositions[channel] = 0;
         }
     } else {
-        int want = SampleBytes(n, nch);
         int used = gMp3ReadPositions[channel] - wr;
         int toEnd = gPcmBufferSize - gMp3ReadPositions[channel];
         int total = gPcmBufferSize - used;
         int got;
         u16* s;
-        avail = want < toEnd ? want : toEnd;
-        if (total < want && gMp3Underruns[channel]) {
+        avail = (n * nch < toEnd) ? n * nch : toEnd;
+        if (total < n * nch && gMp3Underruns[channel]) {
             memset(dst, 0, n);
             gMp3Underruns[channel]++;
             return n;
