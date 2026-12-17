@@ -150,21 +150,13 @@ void UpdateCarMountedCamera(CamRec* p) { UpdateCameraFrame(p); }
 
 // Camera frame (0x58) = the car-relative frame (0xC0) turned about y by pi and lifted.
 void UpdateCameraFrameFromCar(CamRec* cr) {
-    f32 euler[3];
-    CVec3 local_offset;
-    CVec3 world_offset;
     cr->pose = cr->carFrame;
-    euler[0] = 0.0f;
-    euler[1] = 3.1415927f;
-    euler[2] = 0.0f;
-    TurnEuler(&cr->pose.rot, *(const Vec3*)euler);
-    local_offset.x = 0.0f;
-    local_offset.y = 0.8f;
-    local_offset.z = 0.0f;
+    RVec3 euler(0.0f, 3.1415927f, 0.0f);
+    TurnEuler(&cr->pose.rot, euler);
+    RVec3 local_offset(0.0f, 0.8f, 0.0f);
+    ValVec3 world_offset;
     MulVecM(&world_offset, &local_offset, &cr->pose.rot);
-    cr->pose.pos.x = cr->pose.pos.x + world_offset.x;
-    cr->pose.pos.y = cr->pose.pos.y + world_offset.y;
-    cr->pose.pos.z = cr->pose.pos.z + world_offset.z;
+    AddVec3(&cr->pose.pos, cr->pose.pos, world_offset);
 }
 
 void UpdateOverheadCamera(int unused, CamRec* cr) {
@@ -290,16 +282,14 @@ void AdjustCameraForGround(CamRec* c, const CVec3* move) {
 void UpdateTvZoomCamera(CamRec* p) { UpdateCameraOrientation(p, -1.0f, -1.0f, -1.0f, 0.0f); }
 
 void UpdateTvCloseupCamera(CamRec* cr) {
-    f32 d[3];
-    d[0] = cr->pose.pos.x - cr->carFrame.pos.x;
-    d[1] = cr->pose.pos.y - cr->carFrame.pos.y;
-    d[2] = cr->pose.pos.z - cr->carFrame.pos.z;
-    f32 m = PSVECMag((const Vec*)d);
+    ValVec3 d;
+    SubtractVec3(&d, cr->pose.pos, cr->carFrame.pos);
+    f32 m = PSVECMag(&d);
     if (m > Ft(600.0f)) {
         f32 s = -(m - Ft(600.0f)) / m;
-        cr->pose.pos.x = cr->pose.pos.x + d[0] * s;
-        cr->pose.pos.y = cr->pose.pos.y + d[1] * s;
-        cr->pose.pos.z = cr->pose.pos.z + d[2] * s;
+        cr->pose.pos.x = cr->pose.pos.x + d.x * s;
+        cr->pose.pos.y = cr->pose.pos.y + d.y * s;
+        cr->pose.pos.z = cr->pose.pos.z + d.z * s;
     }
     UpdateCameraOrientation(cr, -1.0f, 25.0f, 6.0f, 0.15f);
 }
@@ -316,20 +306,18 @@ struct CamPreset {
 
 // Rotation (0x58, 3x3) from the rotation vector w (axis * angle), Rodrigues' formula; identity for a
 // tiny angle. t goes to 0xBC.
-void UpdateCameraPose(CamRec* cr, const f32* rotation, f32 t) {
-    SetRotVec(&cr->pose.rot, *(const Vec*)rotation);
+void UpdateCameraPose(CamRec* cr, const ValVec3* rotation, f32 t) {
+    SetRotVec(&cr->pose.rot, *rotation);
     cr->fov = t;
 }
 
 
 // Re-aims the camera, then slides it along its view axis toward `dist` from the target.
 void AdjustCameraPosition(CamRec* cr, f32 k, f32 dist) {
-    f32 d[3];
+    ValVec3 d;
     AimCamera(cr->pose.pos, cr->carFrame.pos, cr, RVec3(0.0f, 1.0f, 0.0f));
-    d[0] = cr->carFrame.pos.x - cr->pose.pos.x;
-    d[1] = cr->carFrame.pos.y - cr->pose.pos.y;
-    d[2] = cr->carFrame.pos.z - cr->pose.pos.z;
-    f32 distance_error = PSVECDotProduct(&cr->pose.rot.z, (const Vec*)d) - dist;
+    SubtractVec3(&d, cr->carFrame.pos, cr->pose.pos);
+    f32 distance_error = PSVECDotProduct(&cr->pose.rot.z, &d) - dist;
     f32 t = distance_error * k;
     cr->pose.pos.x += cr->pose.rot.z.x * t;
     cr->pose.pos.y += cr->pose.rot.z.y * t;

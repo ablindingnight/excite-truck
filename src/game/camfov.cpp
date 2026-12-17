@@ -168,20 +168,20 @@ f32 CalculateViewAngleScale(const CamRec* p, f32* scale) {
 // then increases its distance from the target as the zoom eases in.
 
 // Ramp clamps the tracked height over the first 20 units.
-void ApplyCameraZoomOffsets(s32* cam, f32 lift, f32* pos, f32* target) {
+void ApplyCameraZoomOffsets(s32* cam, f32 lift, ValVec3* pos, ValVec3* target) {
     CamRect* height_tracking = &gCamRects[*cam];
     f32 e = Ease(height_tracking->v[3]);
     f32 t = Ramp(height_tracking->v[1], 0.0f, 20.0f);
     f32 k = Lerp(0.0f, 1.0f, t);
-    pos[1] = pos[1] + lift * (-4.0f * (k * e));
+    pos->y = pos->y + lift * (-4.0f * (k * e));
     RVec3 look_dir;
-    look_dir.x = target[0] - pos[0];
-    look_dir.y = target[1] - pos[1];
-    look_dir.z = target[2] - pos[2];
+    look_dir.x = target->x - pos->x;
+    look_dir.y = target->y - pos->y;
+    look_dir.z = target->z - pos->z;
     f32 s = -1.0f - 0.5f * Ease(height_tracking->v[3]);
-    pos[0] = target[0] + look_dir.x * s;
-    pos[1] = target[1] + look_dir.y * s;
-    pos[2] = target[2] + look_dir.z * s;
+    pos->x = target->x + look_dir.x * s;
+    pos->y = target->y + look_dir.y * s;
+    pos->z = target->z + look_dir.z * s;
 }
 
 int IsCamGroundType(s32 n);
@@ -211,7 +211,7 @@ static inline f32 GroundAvg(const s16* hint, f32 x, f32 y, f32 z) {
 
 // Tracks the ground height and event zoom for each player, eases those values,
 // then adjusts the eye and target before applying the event zoom.
-void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
+void UpdateCameraHeightTracking(CamRec* cr, ValVec3* pos, ValVec3* target) {
     f32 avg;
     f32 v;
     f32 h;
@@ -274,8 +274,8 @@ void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
     f32 span = 0.2f;  /* Unused local, unproven: retail creates 0.2 in the pool here with no code that reads it. */
     top = MaxF(gCamLiftParams[3], 0.1f + gCamLiftParams[2]);
     k = LerpRange(gCamLiftParams[2], top, 0.0f, 1.0f, lift);
-    pos[1] = pos[1] + gCamLiftParams[0] * k;
-    target[1] = target[1] + gCamLiftParams[1] * k;
+    pos->y = pos->y + gCamLiftParams[0] * k;
+    target->y = target->y + gCamLiftParams[1] * k;
     ApplyCameraZoomOffsets(&cr->view_index, MinF(1.0f, 5.0f * k), pos, target);
 }
 
@@ -437,7 +437,7 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
     f32 v = Clamp(bumpv, 0.0f, Ft(30.0f));
     c->eyeLift = v;
     c->pose.pos.y = c->pose.pos.y + c->eyeLift;
-    UpdateCameraHeightTracking(c, &c->pose.pos.x, &tgt.x);
+    UpdateCameraHeightTracking(c, &c->pose.pos, &tgt);
     SetupCameraLookAt(c->pose.pos, tgt, c, RVec3(0.0f, 1.0f, 0.0f));
     if (!IsPhysicsPaused()) {
         f32 b2 = 0.016683351f + c->blendTime;
@@ -546,7 +546,7 @@ void UpdatePhysicsChaseCamera(int mode, int prev, CamRec* c) {
             c->trailPose.rot.z.z = c->trailPose.rot.z.z + side.z * kk;
         }
         forward = &c->trailPose.rot.z;
-        f32 n = PSVECMag((const Vec*)&forward->x);
+        f32 n = PSVECMag(forward);
         n = MaxF(0.05f, n);
         f32 inv3 = 1.0f / n;
         forward->x = forward->x * inv3;
@@ -673,7 +673,7 @@ void UpdateChaseCameraView(CamRec* c) {
     } else {
         eye = c->pose.pos;
     }
-    UpdateCameraHeightTracking(c, &eye.x, &target.x);
+    UpdateCameraHeightTracking(c, &eye, &target);
     SetupCameraLookAt(eye, target, c, RVec3(0.0f, 1.0f, 0.0f));
     c->view_direction_state = on;
 }

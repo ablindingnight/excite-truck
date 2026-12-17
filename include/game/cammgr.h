@@ -13,7 +13,7 @@ s32 GetBlimpCamMode(void);
 void SetBlimpCamFlags(u32 hi);
 u32 GetBlimpCamFlags(void);
 CamGate SetFlyCamGate(CamGate value);
-void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov);
+void UpdateTracksideCamera(CamRec* c, const ValVec3* w, const ValVec3* eye, f32 fov);
 void InitializeCameraManager(int nViews);
 void ResetCameraManager(void);
 void CleanupCameraManager(void);

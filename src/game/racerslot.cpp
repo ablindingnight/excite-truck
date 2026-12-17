@@ -56,12 +56,12 @@ CameraRacerSlot gCameraRacerSlots[4];
 
 extern "C" {
 
-f32 DistanceAlongAxis(const f32* a, const f32* b, const f32* axis) {
-    f32 d[3];
-    d[0] = a[0] - b[0];
-    d[1] = a[1] - b[1];
-    d[2] = a[2] - b[2];
-    return PSVECDotProduct((const Vec*)d, (const Vec*)axis);
+f32 DistanceAlongAxis(const ValVec3* a, const ValVec3* b, const ValVec3* axis) {
+    ValVec3 d;
+    d.x = a->x - b->x;
+    d.y = a->y - b->y;
+    d.z = a->z - b->z;
+    return PSVECDotProduct(&d, axis);
 }
 
 // Crash orbit camera: while the player car is crashed and still racing, save the camera frame,
@@ -142,7 +142,7 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
             AddScaledVec3(&from, from, dir, -0.5f);
             AddScaledVec3(&to, from, dir, 5.0f);
             if (CheckRayActivePhobs(&from, &to, &hit, &nrm, &a, &b, 0)) {
-                room[k] = DistanceAlongAxis(&hit.x, &from.x, &dir.x);
+                room[k] = DistanceAlongAxis(&hit, &from, &dir);
             }
         }
         cam->reset = 1;

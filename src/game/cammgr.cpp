@@ -151,19 +151,11 @@ void UpdateCamShake(CamShake* s, s32 now, int paused) {
 }
 
 // out = from + dir * scale (0x10), lifted by |dir| * rise (0x14).
-void ApplyCamShake(CamShake* s, f32* out, const f32* from, const f32* dir) {
-    f32 v[3];
-    f32 k = s->x;
-    v[0] = dir[0] * k;
-    v[1] = dir[1] * k;
-    v[2] = dir[2] * k;
-    v[1] += s->y * PSVECMag((const Vec*)dir);
-    f32 x = from[0] + v[0];
-    f32 y = from[1] + v[1];
-    f32 z = from[2] + v[2];
-    out[0] = x;
-    out[1] = y;
-    out[2] = z;
+void ApplyCamShake(CamShake* s, ValVec3* out, const ValVec3* from, const ValVec3* dir) {
+    ValVec3 v;
+    ScaleVector(&v, *dir, s->x);
+    v.y += s->y * PSVECMag(dir);
+    AddVec3(out, *from, v);
 }
 
 FunkyFov* InitFunkyFov(FunkyFov* p) {
@@ -207,16 +199,11 @@ void UpdateFunkyFov(FunkyFov* f, s32 now, int paused, int fresh, f32 fov) {
 extern f32 gEasedPositionGap;
 
 // out = from + dir * (distance to `to`, eased by the blend at 0xC).
-void CalculateEasedPosition(FunkyFov* f, f32* out, const f32* from, const f32* dir, const f32* to) {
-    f32 d = PSVECDistance((const Vec*)from, (const Vec*)to) - gEasedPositionGap;
+void CalculateEasedPosition(FunkyFov* f, ValVec3* out, const ValVec3* from, const ValVec3* dir, const ValVec3* to) {
+    f32 d = PSVECDistance(from, to) - gEasedPositionGap;
     f32 k = f->t;
     f32 t = Lerp(0.0f, d, k);
-    f32 x = from[0] + dir[0] * t;
-    f32 y = from[1] + dir[1] * t;
-    f32 z = from[2] + dir[2] * t;
-    out[0] = x;
-    out[1] = y;
-    out[2] = z;
+    AddScaledVec3(out, *from, *dir, t);
 }
 
 }  // extern "C"
@@ -234,11 +221,11 @@ extern f32 gCamShakeRotScale;  // rotation shake
 
 // Trackside camera rumble: find the car about to pass the camera (just ahead of it along the track and
 // nearest in space) and shake the camera's position and orientation by its speed and closeness.
-void UpdateCameraRumble(u8* self, int paused, ValMatrix* pose, const f32* eye, CarBody* car) {
+void UpdateCameraRumble(CamLink* link, int paused, ValMatrix* pose, const ValVec3* eye, CarBody* car) {
     if (paused) {
         return;
     }
-    const f32* car_pos;
+    const ValVec3* car_pos;
     IdealFollower* trk = ((DeityCar*)car->src)->Ideal();  // CarBody::src (0x270): the car's DeityCar
     V2C xz(pose->pos.x, pose->pos.z);
     const ILPos& at = LocateOnRacingLine(trk, &xz);
@@ -248,8 +235,8 @@ void UpdateCameraRumble(u8* self, int paused, ValMatrix* pose, const f32* eye, C
     CarBody* near = 0;
     for (int i = 0; i < n; i++) {
         CarBody* other_car = (CarBody*)GetDeityCarByIndex(i)->Car();
-        car_pos = (const f32*)&other_car->mtx.pos;
-        V2C rxz(car_pos[0], car_pos[2]);
+        car_pos = &other_car->mtx.pos;
+        V2C rxz(car_pos->x, car_pos->z);
         const ILPos& rat = LocateOnRacingLine(trk, &rxz);
         f32 d = rat.Dist() - camDist;
         if (d < 0.0f) {
@@ -257,7 +244,7 @@ void UpdateCameraRumble(u8* self, int paused, ValMatrix* pose, const f32* eye, C
             d += trk->line->len[lap];
         }
         if (d * d < gPassByRangeSq) {
-            f32 sq = PSVECSquareDistance((const Vec*)eye, (const Vec*)car_pos);
+            f32 sq = PSVECSquareDistance(eye, car_pos);
             if (sq < best) {
                 best = sq;
                 near = other_car;
@@ -287,12 +274,12 @@ void UpdateCameraRumble(u8* self, int paused, ValMatrix* pose, const f32* eye, C
 }
 
 // Trackside camera aimed by a rotation vector, with the same pass-by rumble as UpdateCameraRumble.
-void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
+void UpdateTracksideCamera(CamRec* c, const ValVec3* w, const ValVec3* eye, f32 fov) {
     UpdateCameraPose(c, w, fov);
     if (IsPhysicsPaused()) {
         return;
     }
-    const f32* car_pos;
+    const ValVec3* car_pos;
     IdealFollower* trk = ((DeityCar*)c->car->src)->Ideal();
     V2C xz(c->pose.pos.x, c->pose.pos.z);
     const ILPos& at = LocateOnRacingLine(trk, &xz);
@@ -302,8 +289,8 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
     CarBody* near = 0;
     for (int i = 0; i < n; i++) {
         CarBody* car = (CarBody*)GetDeityCarByIndex(i)->Car();
-        car_pos = (const f32*)&car->mtx.pos;
-        V2C rxz(car_pos[0], car_pos[2]);
+        car_pos = &car->mtx.pos;
+        V2C rxz(car_pos->x, car_pos->z);
         const ILPos& rat = LocateOnRacingLine(trk, &rxz);
         f32 d = rat.Dist() - camDist;
         if (d < 0.0f) {
@@ -311,7 +298,7 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
             d += trk->line->len[lap];
         }
         if (d * d < gPassByRangeSq) {
-            f32 sq = PSVECSquareDistance((const Vec*)eye, (const Vec*)car_pos);
+            f32 sq = PSVECSquareDistance(eye, car_pos);
             if (sq < best) {
                 best = sq;
                 near = car;
@@ -578,10 +565,8 @@ void UpdateCameraTracking(CamView* view, int idx) {
     c->mode = c->nextMode;
     c->fov = DegToRad(97.5f);
     c->car = GetRaceCarRec(c->target);
-    f32 pos[3];
-    pos[0] = c->pose.pos.x;
-    pos[1] = c->pose.pos.y;
-    pos[2] = c->pose.pos.z;
+    ValVec3 pos;
+    pos.Set(c->pose.pos);
     u8 own = 0;
     int flags;
     if (c->car) {

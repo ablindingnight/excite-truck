@@ -110,11 +110,12 @@ struct CamRec {
 extern "C" {
 CamShake* InitCamShake(CamShake* p);
 void UpdateCamShake(CamShake* s, s32 now, int paused);
-void ApplyCamShake(CamShake* s, f32* out, const f32* from, const f32* dir);
+void ApplyCamShake(CamShake* s, ValVec3* out, const ValVec3* from, const ValVec3* dir);
 FunkyFov* InitFunkyFov(FunkyFov* p);
 void UpdateFunkyFov(FunkyFov* f, s32 now, int paused, int fresh, f32 fov);
-void CalculateEasedPosition(FunkyFov* f, f32* out, const f32* from, const f32* dir, const f32* to);
-void UpdateCameraPose(CamRec* cr, const f32* rotation, f32 t);
+void CalculateEasedPosition(FunkyFov* f, ValVec3* out, const ValVec3* from, const ValVec3* dir, const ValVec3* to);
+void UpdateCameraPose(CamRec* cr, const ValVec3* rotation, f32 t);
+void UpdateCameraRumble(CamLink* link, int paused, ValMatrix* pose, const ValVec3* eye, CarBody* car);
 }
 
 // The free camera (cammgr.cpp): its pose and field of view, also the pose saved while tracking.

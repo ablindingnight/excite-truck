@@ -50,8 +50,8 @@ void UpdateTvCamera(int mode, CamRec* r);
 struct CamCycleView {
     s32 type;       // offset 0x0
     u8 pad4[0x4];
-    f32 off[3];     // offset 0x8, mount offset in the car frame
-    f32 rot[3];     // offset 0x14, rotation vector (degrees)
+    Vec off;        // offset 0x8, mount offset in the car frame
+    Vec rot;        // offset 0x14, rotation vector (degrees)
     f32 fov;        // offset 0x20 (degrees)
     u8 b24;         // offset 0x24
     u8 b25;         // offset 0x25
@@ -131,7 +131,7 @@ public:
     RegionSphere(void) { Reset(); }
     void Reset(void);
     int Load(ValueNode* node);
-    f32 pos[3];       // offset 0x0, location_x/y/z
+    ValVec3 pos;      // offset 0x0, location_x/y/z
     f32 radius;       // offset 0xC
     u32 events[2];    // offset 0x10, event types the region applies to (bit per type)
     s32 cameras[16];  // offset 0x18, TV camera indices
@@ -477,8 +477,6 @@ f32 GetTvCameraFov(TvCamera* tv) {
 extern "C" {
 
 
-void UpdateCameraRumble(u8* rumble, int a, f32* frame, u8* tv, CarBody* car);
-
 // The track's pit/route mode (3 = none).
 static inline int PitMode(LineFollower* track) {
     IdealPoint* r = track->il.seg;
@@ -491,7 +489,7 @@ static inline int PitMode(LineFollower* track) {
 
 static inline void UpdateFixedTvCamera(CamRec* camera, f32 fov, TvCamera* tv) {
     RVec3 w = GetTvCameraAngles(tv);
-    UpdateCameraPose(camera, &w.x, fov);
+    UpdateCameraPose(camera, &w, fov);
 }
 
 // Helper name unproven: out = a + e * (b - a) per component. Retail keeps the blended position and aim each in a stack
@@ -507,7 +505,7 @@ static inline void TvLerp3(ValVec3* out, const ValVec3& a, const ValVec3& b, f32
 // Original helper structure and name unconfirmed.
 static inline void UpdateAimedTvCamera(CamRec* camera, f32 fov, TvCamera* tv) {
     RVec3 w = GetTvCameraAngles(tv);
-    UpdateTracksideCamera(camera, &w.x, &tv->pos.x, fov);
+    UpdateTracksideCamera(camera, &w, &tv->pos, fov);
 }
 
 void UpdateTvCamera(int mode, CamRec* r) {
@@ -605,7 +603,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
             }
             if (tv->flags & kTvCamShakey) {
                 UpdateCamShake(&r->shakeState, GetMilliseconds(), IsPhysicsPaused());
-                ApplyCamShake(&r->shakeState, &r->look_at.x, &r->carFrame.pos.x, &r->carVel.x);
+                ApplyCamShake(&r->shakeState, &r->look_at, &r->carFrame.pos, &r->carVel);
             } else {
                 r->look_at.x = r->carFrame.pos.x;
                 r->look_at.y = r->carFrame.pos.y;
@@ -672,17 +670,17 @@ void UpdateTvCamera(int mode, CamRec* r) {
             }
             gLastTvCameraType = tv->type;
             if (tv->flags & kTvCamFunkyFov) {
-                CalculateEasedPosition(&r->funkyFov, &r->pose.pos.x, &r->pose.pos.x, &r->pose.rot.z.x, &r->look_at.x);
+                CalculateEasedPosition(&r->funkyFov, &r->pose.pos, &r->pose.pos, &r->pose.rot.z, &r->look_at);
             }
             if (tv->flags & kTvCamRumble) {
-                UpdateCameraRumble((u8*)&r->link, IsPhysicsPaused(), (f32*)&r->pose, (u8*)tv, r->car);
+                UpdateCameraRumble(&r->link, IsPhysicsPaused(), &r->pose, &tv->pos, r->car);
             }
             if (tv->flags & kTvCamFocusBlur) {
-                f32 d[3];
-                d[0] = r->carFrame.pos.x - r->pose.pos.x;
-                d[1] = r->carFrame.pos.y - r->pose.pos.y;
-                d[2] = r->carFrame.pos.z - r->pose.pos.z;
-                f32 focus = PSVECDotProduct((const Vec*)d, &r->pose.rot.z);
+                ValVec3 d;
+                d.x = r->carFrame.pos.x - r->pose.pos.x;
+                d.y = r->carFrame.pos.y - r->pose.pos.y;
+                d.z = r->carFrame.pos.z - r->pose.pos.z;
+                f32 focus = PSVECDotProduct(&d, &r->pose.rot.z);
                 focus = gCamFocusDistance < 0.0f ? focus : gCamFocusDistance;
                 r->focus_distance = MaxF(focus, 5.0f);
             }
@@ -735,17 +733,17 @@ int RegionSphere::Load(ValueNode* node) {
         CamRegionPrint(REGION_MISSING, "location_x");
         return 0;
     }
-    pos[0] = node->GetFloat("location_x");
+    pos.x = node->GetFloat("location_x");
     if (!node->Has("location_y")) {
         CamRegionPrint(REGION_MISSING, "location_y");
         return 0;
     }
-    pos[1] = node->GetFloat("location_y");
+    pos.y = node->GetFloat("location_y");
     if (!node->Has("location_z")) {
         CamRegionPrint(REGION_MISSING, "location_z");
         return 0;
     }
-    pos[2] = node->GetFloat("location_z");
+    pos.z = node->GetFloat("location_z");
     if (!node->Has("radius")) {
         CamRegionPrint(REGION_MISSING, "radius");
         return 0;
@@ -787,9 +785,9 @@ const char* EventTypeName(int type);
 
 static void SaveRegionSphere(void* file, const RegionSphere* region) {
     WriteText(file, "table region_sphere\r\n");
-    WriteText(file, "\tlocation_x\t%.3f\r\n", region->pos[0]);
-    WriteText(file, "\tlocation_y\t%.3f\r\n", region->pos[1]);
-    WriteText(file, "\tlocation_z\t%.3f\r\n", region->pos[2]);
+    WriteText(file, "\tlocation_x\t%.3f\r\n", region->pos.x);
+    WriteText(file, "\tlocation_y\t%.3f\r\n", region->pos.y);
+    WriteText(file, "\tlocation_z\t%.3f\r\n", region->pos.z);
     WriteText(file, "\tradius\t%.3f\r\n", region->radius);
     WriteText(file, "\tgroup\t%d\r\n", region->group);
     int n = 0;
@@ -806,9 +804,9 @@ static void SaveRegionSphere(void* file, const RegionSphere* region) {
 }
 
 void RegionSphere::Reset(void) {
-    pos[0] = 0.0f;
-    pos[1] = 0.0f;
-    pos[2] = 0.0f;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
     radius = 10.0f;
     memset(events, 0, sizeof(events));
     cameraCount = 0;
@@ -907,7 +905,7 @@ void LogCamLongitude(const char* name, LineFollower* src, f32 x);
 // Works out this region's heading windows on `line`: where the sphere's circle crosses the line
 // (two crossings = one window, four = two), falling back to the nearest line point +- radius.
 void CamRegion::Prepare(LineFollower* line) {
-    V2C center(cam->pos[0], cam->pos[2]);
+    V2C center(cam->pos.x, cam->pos.z);
     V2 s;
     V2 e;
     V2 dir;
@@ -1066,7 +1064,7 @@ int CamRegion::Weight(CarBody* car, f32* weight, int type) {
         }
         ok = 0;
     }
-    f32 d = PSVECDistance(&car->mtx.pos, (const Vec*)cam) - cam->radius;
+    f32 d = PSVECDistance(&car->mtx.pos, &cam->pos) - cam->radius;
     if (d <= 0.0f) {
         *weight = 1.0f;
     } else {
@@ -1291,10 +1289,10 @@ void camera_car(CamRec* camera, int ci) {
     case 34: {
         camera->pose = camera->carFrame;
         ValMatrix f;
-        f.pos.x = v->off[0];
-        f.pos.y = v->off[1];
-        f.pos.z = v->off[2];
-        SetRotVec(&f.rot, RVec3(DegToRad(v->rot[0]), DegToRad(v->rot[1]), DegToRad(v->rot[2])));
+        f.pos.x = v->off.x;
+        f.pos.y = v->off.y;
+        f.pos.z = v->off.z;
+        SetRotVec(&f.rot, RVec3(DegToRad(v->rot.x), DegToRad(v->rot.y), DegToRad(v->rot.z)));
         MulRigidMtx(&camera->pose, f, &camera->carFrame);
         camera->fov = DegToRad(v->fov);
         break;
