@@ -605,9 +605,9 @@ union FogColor {
     } f;
 };
 
-// Helper name unproven: the body of DrawDistanceFadedSurface once its two buffers exist (the target numbers n, col and uv above
-// the surface parameter, as arguments of an inline are).
-static inline void SurfFog(int n, u32* col, f32* uv, Surf* s) {
+// Fills the colours and texture coordinates of a surface that fades out with distance: the low byte of each colour falls
+// with the distance to the camera, and the texture coordinates are moved by a common offset. Helper name unproven.
+static inline void SurfFog(Surf* s, int n, u32* col, f32* uv) {
     int i;
     f32* t;
     f32* suv;
@@ -652,10 +652,6 @@ static inline void SurfFog(int n, u32* col, f32* uv, Surf* s) {
         suv += 2;
         t += 2;
     }
-    GXSetArray(GX_VA_POS, s->verts, 0xC);
-    GXSetArray(GX_VA_CLR0, col, 4);
-    GXSetArray(GX_VA_TEX0, uv, 8);
-    GXCallDisplayList(s->dl, s->dlSize);
 }
 
 void DrawDistanceFadedSurface(Surf* s) {
@@ -665,7 +661,11 @@ void DrawDistanceFadedSurface(Surf* s) {
     if (!col || !uv) {
         return;
     }
-    SurfFog(n, col, uv, s);
+    SurfFog(s, n, col, uv);
+    GXSetArray(GX_VA_POS, s->verts, 0xC);
+    GXSetArray(GX_VA_CLR0, col, 4);
+    GXSetArray(GX_VA_TEX0, uv, 8);
+    GXCallDisplayList(s->dl, s->dlSize);
 }
 
 void SetSurfVertexDesc(u32 fmt) {
