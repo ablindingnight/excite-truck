@@ -829,11 +829,11 @@ f32 GetAiSideOffset(AIDriver* driver, f32 t, int steer) {
 }
 
 
-void LerpRVec3(AIDriver* d, RVec3* out, RVec3* a, RVec3* b, f32 t) {
+void LerpRVec3(AIDriver* d, AITarget* out, AITarget* a, AITarget* b, f32 t) {
     V2 c = V2C(Lerp(a->x, b->x, t), Lerp(a->y, b->y, t));
     out->x = c.x;
     out->y = c.y;
-    out->z = a->z + t * (b->z - a->z);
+    out->speed = Lerp(a->speed, b->speed, t);
 }
 
 f32 PingPongSmoothStep(f32 a, f32 b, f32 p, f32 x) {
@@ -1083,17 +1083,6 @@ void ApplyAiSideClearance(AIDriver* driver, AITarget* target);
 void SteerAroundFollowedCar(AIDriver* driver, AITarget* target);
 void SteerAIAroundObstacles(AIDriver* driver, V2* target_pos);
 
-// A 2D point copied as words (array member; precip's PVec2 has float fields, so this one has its own name).
-struct WordVec2 {
-    f32 v[2];
-};
-
-struct Pos4 {
-    WordVec2 p;
-    f32 c;
-    f32 d;
-};
-
 void ComputeAiDriveTarget(AIDriver* driver, AITarget* target) {
     driver->flags = 0;
     f32 dt = driver->now.time - driver->lines.switchTime;
@@ -1117,13 +1106,10 @@ void ComputeAiDriveTarget(AIDriver* driver, AITarget* target) {
     } else {
         ComputeAiTargetLine(driver, target, t);
         if (driver->now.time - driver->times.start < driver->startBlend) {
-            Pos4 tmp;
-            tmp.p = *(WordVec2*)target;
-            tmp.c = target->speed;
-            tmp.d = target->k;
-            ComputeAiOffsetTargetLine(driver, (AITarget*)&tmp, t);
+            AITarget tmp = *target;
+            ComputeAiOffsetTargetLine(driver, &tmp, t);
             f32 k = (driver->now.time - driver->times.start) / driver->startBlend;
-            LerpRVec3(driver, (RVec3*)target, (RVec3*)&tmp, (RVec3*)target, k * k);
+            LerpRVec3(driver, target, &tmp, target, k * k);
         }
     }
     BlendAiToPitLine(driver, target);

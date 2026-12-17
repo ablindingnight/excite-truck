@@ -18,6 +18,7 @@ void GetProxerPairVelocity(Pair* pair, int car, V2* out);
 }
 
 struct AITarget : V2 {
+    AITarget(void) {}
     f32 speed;  // offset 0x8
     f32 k;      // offset 0xC
 };
