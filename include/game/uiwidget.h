@@ -135,7 +135,7 @@ public:
 // (6-argument 0x0C, 4-argument 0x10).
 class UIImage {  /* Class name unproven */
 public:
-    virtual inline ~UIImage(void); // fn_802121D4 (its copy follows make_image)
+    virtual inline ~UIImage(void);
 
     virtual void Draw(int x, int y, int a, int b, int c, int frame) { Draw(x, y, a, frame); }  // 0x80215828
     virtual void Draw(int x, int y, int a, unsigned int frame) {}              // 0x80215824
