@@ -9,6 +9,7 @@
 #include "game/actseq.h"
 #include "game/awards.h"
 #include "game/trackobj.h"
+#include "game/popup.h"
 
 struct StatePacket;
 #include "game/sphcoll.h"
@@ -71,7 +72,6 @@ void UpdateJumpCams(void);
 void UpdateDamageSlots(void);
 void ReplayHeldEffects(void);
 void UpdateMusicState(void);
-void UpdatePopupPause(void);
 void UpdateHeightDeforms(void);
 void ProcessAlarmEvents(void);
 void UpdateAICarStates(void);
@@ -111,7 +111,6 @@ void PSysBegin(void);
 void LoadSoEvents(void);
 void ClearMutPhobs(void);
 void LoadMorphAndRegionData(void);
-void LoadPopupDefinitions(void);
 void CreateBoostManager(void);
 void LoadTrackSolution(void);
 void InitializeCornerPool(void);
@@ -126,7 +125,6 @@ void ClearWeatherEffects(void);
 void DestroyCornerPool(void);
 void ReleaseSolGroups(void);
 void ClearBoostManager(void);
-void ClearPopupResources(void);
 void UnloadMorphGroups(void);
 void MutPhobEnd(void);
 void SoEventEnd(void);
@@ -145,7 +143,6 @@ void SetSoundListenerCount(int a);
 void SetGameSolGroup(void*);  // Group* (physcol.cpp)
 void ResetAllMorphGroups(void);
 void ClearAlarmEvents(void);
-void SavePopupSeenFlags(void);
 void ResetCollisionSounds(void);
 void ClearJumpCamStates(void);
 void ResetTreeHits(void);

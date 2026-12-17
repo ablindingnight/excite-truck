@@ -16,4 +16,19 @@ void QueuePopup(const char* arg, const char* text, void (*draw)(const char*, con
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+int DrawPopup(void);
+int HandlePopupInput(int key);
+void ClearPopupResources(void);
+int IsPopupActive(void);
+void LoadPopupDefinitions(void);
+void SavePopupSeenFlags(void);
+void UpdatePopupPause(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

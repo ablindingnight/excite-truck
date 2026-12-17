@@ -60,12 +60,6 @@ extern "C" void SetWindowStyle(Window*, int, s32);
 extern "C" void UIPlayVideo(const char* movie);
 
 class Window;
-extern "C" void HideWidgetGroup(Window* window, s32 group, f32 time);
-extern "C" void ShowWidgetGroup(Window* window, s32 group, f32 time);
-extern "C" s32 WidgetWindowIsGroupVisible(Window* window, s32 group);
-extern "C" void WidgetWindowEnableGroup(Window* window, s32 group);
-extern "C" void WidgetWindowDisableGroup(Window* window, s32 group);
-extern "C" void WidgetWindowMoveGroup(Window* window, s32 group, s32 a, s32 b);
 
 
 extern "C" gArtSet* GetUIArrowImage(int dir, int set);
@@ -120,8 +114,6 @@ extern "C" UITable* gGenericUITable;
 extern "C" CycleList* gGenericButtonList;
 extern "C" NameList* gGenericTabList;
 extern "C" int gUIStartMemory;
-extern "C" void WidgetWindowsEnd(void);
-extern "C" void InitWidgetWindows(void);
 
 extern "C" int gUIBegun;
 extern "C" int lbl_8055EF3C;
@@ -1087,7 +1079,6 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
 #include "game/window.h"
 
 extern "C" void ActivateNamedCamera(const char*, int);
-extern "C" Window* CreateWidgetWindow(const char*, int, int, int, int, int);
 extern "C" const char* gLastMappedLayoutName;
 
 
@@ -1219,10 +1210,7 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
 
 
 extern "C" void ClearKeyQueue(void);
-extern "C" void LoadUiAnimsForLayout(const char*);
-extern "C" int RunWindow(Window*);
 extern "C" void fn_80236950(void);
-extern "C" void DeleteUnmanagedWindow(Window*);
 
 // UIDoMappedDialog: builds the mapped window, runs it until it returns a result, then tears it down.
 extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {

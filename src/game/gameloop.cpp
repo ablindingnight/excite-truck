@@ -16,6 +16,7 @@
 #include "game/deity.h"
 #include "game/tutorial.h"
 #include "game/awards.h"
+#include "game/popup.h"
 
 // Address-only name kept private until the function has a proven role.
 extern "C" void fn_802D08C4(int unk);
@@ -98,15 +99,12 @@ void ForgetSplitScreenCarTexture(void);
 void FinalizeRaceResults(void);
 void FillRaceStandings(RaceStandings* res);
 int fn_80231504(int unk);
-int DrawPopup(void);
-int IsPopupActive(void);
 void DrawWhiteout(void);
 
 void SetVolumeDashCallbacks(int (*fn)(int, int), void (*draw)(void));
 int IsNetworkHost(void);
 void NetworkRequestRaceRestart(int unk);
 void NetworkRequestRaceExit(void);
-int HandlePopupInput(int key);
 void ProcessPlayerInput(void);
 #ifdef __MWERKS__
 int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend r3, retail callers read it whole

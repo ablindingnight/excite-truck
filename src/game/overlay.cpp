@@ -55,6 +55,7 @@
 #include "game/world.h"
 #include "game/tutorial.h"
 #include "game/awards.h"
+#include "game/popup.h"
 
 
 // Two AI tuning constants defined here (first in this unit's .sdata2) and read by aidriver.
@@ -100,8 +101,6 @@ void EnableKeyboardBindings(void);
 extern "C" {
 }  // extern "C"
 extern "C" {
-int DrawPopup(void);
-int HandlePopupInput(int key);
 void StartReturnToCarCam(int player);
 }  // extern "C"
 extern "C" {

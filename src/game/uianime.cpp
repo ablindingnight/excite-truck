@@ -67,7 +67,7 @@ struct UiSpecial {
 
 class UiAnimList {
 public:
-    UiAnimList(ValueTable* t, const char* key);
+    UiAnimList(ValueTable* table, const char* key);
     virtual ~UiAnimList(void);
     virtual f32 Length(void);
     virtual void Apply(f32 t);
@@ -79,7 +79,7 @@ public:
 
 class UiSpecialList {
 public:
-    UiSpecialList(ValueTable* t);
+    UiSpecialList(ValueTable* table);
     virtual ~UiSpecialList(void);
     virtual f32 Length(void);
     virtual void Apply(f32 t);

@@ -60,13 +60,10 @@ extern "C" int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp;
 #else
 extern "C" int IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
-void PushUiAnimeState(void);
 void CallWindowFade(Window* w, int phase, WinFade* fade, f32 t);
 void RunWidgetWindowFrame(void);
-void SetUiAnimeReverse(void);
 void PresentWindowCloseFrames(void);
 void fn_80217478(Window* win);
-void PopAnimState(void);
 
 
 extern u8 lbl_8055F024;

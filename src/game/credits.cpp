@@ -50,7 +50,6 @@ extern CreditBackgroundFields* gCreditBackground;
 extern CreditsKeyEnabler* gCreditsKeyEnabler;
 extern u8 gCreditsSkippable;
 
-int GetSpecialUiAnimeState(const char*);
 int CanSkipCredits(void);
 
 void SetCreditItemType(CreditItemFields* self, int kind);
@@ -85,7 +84,6 @@ u8 gCreditsSkippable;
 
 void* __construct_new_array(void*,void*,void*,unsigned long,unsigned long);
 void ParseCreditItem(CreditItemFields*,ValueNode*);
-void SetUiAnimFile(const char*);
 }
 extern "C" {
 int ShowCreditsPage(ValueNode* node);

@@ -43,6 +43,7 @@
 #include "game/vehcolor.h"
 
 #include <string.h>
+#include "game/widgetwin.h"
 
 
 const char* GetSpecialChassis(const char* name);
@@ -81,7 +82,7 @@ struct GarageFlags {
 extern "C" {
 
 extern "C" int GetButtonState(int chan, int button);
-f32 GetWidgetWindowFade(void);  // menu fade-in (0..1)
+  // menu fade-in (0..1)
 }
 
 

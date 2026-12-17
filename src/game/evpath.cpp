@@ -739,7 +739,6 @@ int SelectPrevCupOfSameState(int) {
     return 0;
 }
 
-int IsUiAnimeForward(void);
 
 
 // Plays the "back to slot" animation, then the unlock animation for the newly opened event.
@@ -1244,7 +1243,6 @@ void ShowUnlockedCarsBetweenPoints(int lo, int hi, SessionScreen* extra, u32* co
     delete list;
 }
 
-int GetSpecialUiAnimeState(const char* name);
 
 // Event screen setup: progress text ("%d/%d" of the cup's parts) and the event's title.
 }  // extern "C"
@@ -1299,7 +1297,6 @@ inline void EvCupBar::Enter(void) {
 
 extern "C" {
 
-void StopSpecialUiAnime(const char* name);
 
 // Menu slot of a cup marker: the bonus slot (5) or its place in the registry.
 

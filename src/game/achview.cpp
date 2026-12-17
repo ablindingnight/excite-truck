@@ -96,7 +96,6 @@ extern const MenuDesc gTrophyPopupMenu = {"ep_trophy.lyt", 0, 0, 0, 0};
 
 #include "game/menucustomview.h"
 
-extern "C" void StopSpecialUiAnime(const char* name);
 extern u8 gAchievementDemo;     // demo: show every category one step ahead
 extern f32 gTrophyAngle;     // trophy spin angle
 extern ValVec3 gTrophyViewDir;  // smoothed view direction
@@ -316,7 +315,6 @@ public:
 
 
 extern "C" {
-void SetPendingUiAnimeReverse(void);
 void AchViewTick(int x, f32* out, f32 v);
 
 // The trophy viewer for one achievement row: its model, level and the five level thresholds.
@@ -367,7 +365,6 @@ void AchViewTick(int x, f32* out, f32 v) {
 }  // extern "C"
 
 extern "C" {
-void SetUiAnimFile(const char* name);
 
 // The achievement viewer for one row (with the level-up "new" effect while tallying): the trophy front and
 // back, the progress towards the next level and every category's level bar.

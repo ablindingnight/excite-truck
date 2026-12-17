@@ -5,6 +5,7 @@
 // Names are guesses apart from the strings.
 // Main type: Window, built from a .lyt layout. Talks to: widgets, uiapi, uianime, uictx, image, res.
 #include <stdlib.h>
+#include "game/uianime.h"
 
 class UIWidget;
 #include <string.h>
@@ -38,7 +39,6 @@ const Style* CreateIdentityUIContext(void);
 void DeleteUIContext(const Style*);  // UIContext* (uictx.cpp); deletes what CreateIdentityUIContext made
 void FreeStamp(void* p);
 void ReleaseCanvas(void* p);
-void UiAnimeMarkWidgetStyle(s32 style);
 int FindWidgetAtPosition(Window* win, s32 x, s32 y);
 void PlayWindowKeySound(Window* win, int key);
 int FindWindowWidgetIndex(Window* win, UIWidget* widget);

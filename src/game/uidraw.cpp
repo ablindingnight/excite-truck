@@ -23,6 +23,7 @@
 #include "game/clamp01.h"
 #include "game/round.h"
 #include "game/random.h"
+#include "game/uianime.h"
 
 void UIContextBegin(void);
 void UIContextEnd(void);
@@ -36,8 +37,6 @@ void InitializeFontSystem(void);
 void FreeFontTracker(void);
 void InitializeBackgroundSystem(void);
 void DeallocateBackgrounds(void);
-void InitUiAnime(void);
-void ResetUiAnime(void);
 
 
 

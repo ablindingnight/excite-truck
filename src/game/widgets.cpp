@@ -122,7 +122,6 @@ void UpdateBackgroundWidgets(Background*);void DrawBackgroundLayer(Background*);
 
 extern "C" {
 
-unsigned char* GetUiWindowOpenedFlag();
 }
 
 

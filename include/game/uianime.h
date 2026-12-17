@@ -20,4 +20,24 @@ static inline int AdvanceMenu(void) {
     return 1;
 }
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+int GetSpecialUiAnimeState(const char* name);
+void SetUiAnimFile(const char* name);
+void StopSpecialUiAnime(const char* name);
+void InitUiAnime(void);
+int IsUiAnimeForward(void);
+void LoadUiAnimsForLayout(const char* name);
+void PopAnimState(void);
+void PushUiAnimeState(void);
+void ResetUiAnime(void);
+void SetPendingUiAnimeReverse(void);
+void SetUiAnimeReverse(void);
+void UiAnimeMarkWidgetStyle(int i);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

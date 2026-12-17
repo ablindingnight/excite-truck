@@ -4,6 +4,7 @@
 // Picks between achievements, tricks and times and opens the matching screen.
 // Talks to: achview, frname, carpick, stats, locale, uidraw.
 #include "game/mem.h"
+#include "game/widgetwin.h"
 
 struct HighScore;
 #include <string.h>
@@ -112,7 +113,6 @@ VehicleChoice StatsUnpackChoice(u32 packed);
 extern f32 __float_max[];  // FLT_MAX (MSL)
 
 extern "C" {
-extern "C" Window* GetActiveWidgetWindow(void);
 
 
 
