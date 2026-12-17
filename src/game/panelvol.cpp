@@ -332,7 +332,7 @@ void PanelVol::Reset(void) {
     owner = 0;
     lastUsed = -1000.0f;
     if (owner) {
-        model = (s32)owner;
+        model = GetPanelCarModel(owner);
     } else {
         model = -1;
     }
