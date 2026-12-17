@@ -105,7 +105,7 @@ void SetupTextureAlphaTest(void) {
     gGroundTwoPass = 0;
     GXTex* t = gGroundTextures[0];
     gGxAlphaRef = t->alphaRef;
-    GXSetAlphaCompare((GXCompare)4, (u8)t->alphaRef, (GXAlphaOp)1, (GXCompare)0, (u8)0);
+    GXSetAlphaCompare(GX_GREATER, t->alphaRef, GX_AOP_OR, GX_NEVER, 0);
 }
 
 void GetGroundLayerTextures(GXTex** out, int mode) {
@@ -136,23 +136,23 @@ int GetGroundTevChannel(int mode, int layer_index) {
 }
 
 void SetupGroundTevPassthrough(void) {
-    GXSetTevOp((GXTevStageID)0, (GXTevMode)3);
-    GXSetTevOp((GXTevStageID)1, (GXTevMode)3);
-    GXSetTevAlphaOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetTevAlphaIn((GXTevStageID)1, (GXTevAlphaArg)0, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7);
+    GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
+    GXSetTevOp(GX_TEVSTAGE1, GX_REPLACE);
+    GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_APREV, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
 }
 
 void SetupTextureEnvironment(void) {
-    GXSetTevOp((GXTevStageID)0, (GXTevMode)3);
-    GXSetTevOp((GXTevStageID)1, (GXTevMode)4);
-    GXSetTevAlphaOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetTevAlphaIn((GXTevStageID)1, (GXTevAlphaArg)4, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7);
-    GXSetTevOp((GXTevStageID)2, (GXTevMode)0);
-    GXSetTevAlphaOp((GXTevStageID)2, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetTevAlphaIn((GXTevStageID)2, (GXTevAlphaArg)0, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7);
-    GXSetTevOp((GXTevStageID)3, (GXTevMode)4);
-    GXSetTevAlphaOp((GXTevStageID)3, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-    GXSetTevAlphaIn((GXTevStageID)3, (GXTevAlphaArg)7, (GXTevAlphaArg)0, (GXTevAlphaArg)4, (GXTevAlphaArg)7);
+    GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
+    GXSetTevOp(GX_TEVSTAGE1, GX_PASSCLR);
+    GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_TEXA, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevOp(GX_TEVSTAGE2, GX_MODULATE);
+    GXSetTevAlphaOp(GX_TEVSTAGE2, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE2, GX_CA_APREV, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevOp(GX_TEVSTAGE3, GX_PASSCLR);
+    GXSetTevAlphaOp(GX_TEVSTAGE3, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE3, GX_CA_ZERO, GX_CA_APREV, GX_CA_TEXA, GX_CA_ZERO);
 }
 
 void LoadGroundTexMatrices(void) {
@@ -162,8 +162,8 @@ void LoadGroundTexMatrices(void) {
     f32 second_matrix[2][4] = {0};
     second_matrix[0][0] = gBoneVectors[2].x;
     second_matrix[1][2] = gBoneVectors[2].y;
-    GXLoadTexMtxImm((const f32 (*)[4])(first_matrix), (u32)0x1E, (GXMtxType)1);
-    GXLoadTexMtxImm((const f32 (*)[4])(second_matrix), (u32)0x21, (GXMtxType)1);
+    GXLoadTexMtxImm(first_matrix, 0x1E, GX_MTX_2x4);
+    GXLoadTexMtxImm(second_matrix, 0x21, GX_MTX_2x4);
 }
 
 void LoadOceanTextureMatrix(void) {
@@ -171,14 +171,14 @@ void LoadOceanTextureMatrix(void) {
     f32 m[2][4] = {{0.0f, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 0.0f, 0.5f}};
     m[0][0] = s;
     m[1][2] = s;
-    GXLoadTexMtxImm((const f32 (*)[4])(m), (u32)0x1E, (GXMtxType)1);
+    GXLoadTexMtxImm(m, 0x1E, GX_MTX_2x4);
 }
 
 void LoadGroundTexMatrix(void) {
     f32 m[2][4] = {{0.0f, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 0.0f, 0.5f}};
     m[0][0] = gGroundTexUvScale;
     m[1][2] = gGroundTexUvScale;
-    GXLoadTexMtxImm((const f32 (*)[4])(m), (u32)0x1E, (GXMtxType)1);
+    GXLoadTexMtxImm(m, 0x1E, GX_MTX_2x4);
 }
 
 int SetupGroundLayerStages(GXTex** layers, int mode) {
@@ -189,11 +189,11 @@ int SetupGroundLayerStages(GXTex** layers, int mode) {
     for (int i = 0; i < gBoundGroundLayers; i++) {
         t = *layer_slot;
         int base = map;
-        GXLoadTexObj((const GXTexObj*)&t->obj, (GXTexMapID)(map++));
+        GXLoadTexObj(&t->obj, (GXTexMapID)(map++));
         if (t->hasAlpha) {
             int amap = map;
-            GXLoadTexObj((const GXTexObj*)&t->obj2, (GXTexMapID)(map++));
-            GXSetTevOrder((GXTevStageID)(stage++), (GXTexCoordID)i, (GXTexMapID)amap, (GXChannelID)0xFF);
+            GXLoadTexObj(&t->obj2, (GXTexMapID)(map++));
+            GXSetTevOrder((GXTevStageID)(stage++), (GXTexCoordID)i, (GXTexMapID)amap, GX_COLOR_NULL);
         }
         int color_stage = stage++;
         GXSetTevOrder((GXTevStageID)color_stage, (GXTexCoordID)i, (GXTexMapID)base, (GXChannelID)(GetGroundTevChannel(mode, i)));
@@ -218,35 +218,35 @@ void SetupGroundTextureRendering(int mode) {
             SetupTextureEnvironment();
             break;
         case 2:
-            GXSetTevColorOp((GXTevStageID)0, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-            GXSetTevColorIn((GXTevStageID)0, (GXTevColorArg)0xF, (GXTevColorArg)0xA, (GXTevColorArg)8, (GXTevColorArg)0xF);
-            GXSetTevAlphaOp((GXTevStageID)0, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-            GXSetTevAlphaIn((GXTevStageID)0, (GXTevAlphaArg)5, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7);
+            GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_RASC, GX_CC_TEXC, GX_CC_ZERO);
+            GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_RASA, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
             if (stages >= 2) {
-                GXSetTevColorOp((GXTevStageID)1, (GXTevOp)8, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-                GXSetTevColorIn((GXTevStageID)1, (GXTevColorArg)4, (GXTevColorArg)8, (GXTevColorArg)5, (GXTevColorArg)0);
-                GXSetTevAlphaOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
-                GXSetTevAlphaIn((GXTevStageID)1, (GXTevAlphaArg)0, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7);
+                GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_COMP_R8_GT, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+                GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_C1, GX_CC_TEXC, GX_CC_A1, GX_CC_CPREV);
+                GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+                GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_APREV, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
             }
             break;
         }
         GXSetNumTevStages((u8)stages);
         switch (mode) {
         case 0:
-            GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)0, (u32)0x1E, (GXBool)0, (u32)0x7D);
+            GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_POS, 0x1E, GX_FALSE, 0x7D);
             break;
         case 1:
-            GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)0, (u32)0x24, (GXBool)0, (u32)0x7D);
-            GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)0, (u32)0x1E, (GXBool)0, (u32)0x7D);
-            GXSetTexCoordGen2((GXTexCoordID)2, (GXTexGenType)1, (GXTexGenSrc)0, (u32)0x24, (GXBool)0, (u32)0x7D);
+            GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_POS, 0x24, GX_FALSE, 0x7D);
+            GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_POS, 0x1E, GX_FALSE, 0x7D);
+            GXSetTexCoordGen2(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_POS, 0x24, GX_FALSE, 0x7D);
             break;
         case 2:
             LoadGroundTexMatrix();
-            GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, (u32)0x3C, (GXBool)0, (u32)0x7D);
-            GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)0, (u32)0x1E, (GXBool)0, (u32)0x7D);
+            GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, 0x3C, GX_FALSE, 0x7D);
+            GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_POS, 0x1E, GX_FALSE, 0x7D);
             break;
         }
-        GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)4, (GXBlendFactor)5, (GXLogicOp)5);
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
     }
 }
 
@@ -255,34 +255,34 @@ void SetGroundLayerBlend(int first) {
         return;
     }
     if (first) {
-        GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)4, (GXBlendFactor)0, (GXLogicOp)5);
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ZERO, GX_LO_NOOP);
     } else {
-        GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)4, (GXBlendFactor)1, (GXLogicOp)5);
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_NOOP);
     }
 }
 
 void SetupTextureMatrices(int prepass) {
     f32 a[2][4] = {{1.0f / 2048, 0.0f, 0.0f, 0.5f + 1.0f / 1024}, {0.0f, 0.0f, -1.0f / 2048, 0.5f - 1.0f / 1024}};
-    GXLoadTexMtxImm(a, (u32)0x24, (GXMtxType)1);
+    GXLoadTexMtxImm(a, 0x24, GX_MTX_2x4);
     f32 b[2][4] = {{1.0f / 2048, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 1.0f / 2048, 0.5f}};
-    GXLoadTexMtxImm(b, (u32)0x27, (GXMtxType)1);
-    GXSetAlphaCompare((GXCompare)7, (u8)0, (GXAlphaOp)1, (GXCompare)7, (u8)0);
+    GXLoadTexMtxImm(b, 0x27, GX_MTX_2x4);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0);
     LoadGroundTexMatrices();
     if (prepass == 0) {
-        GXLoadTexObj((const GXTexObj*)&gGroundTextures[0]->obj, (GXTexMapID)0);
-        GXLoadTexObj((const GXTexObj*)&gGroundTextures[1]->obj, (GXTexMapID)1);
-        GXLoadTexObj((const GXTexObj*)&gGroundTextures[2]->obj, (GXTexMapID)2);
-        GXLoadTexObj((const GXTexObj*)&gGroundTextures[2]->obj2, (GXTexMapID)3);
-        GXLoadTexObj((const GXTexObj*)&gGroundTextures[3]->obj, (GXTexMapID)4);
+        GXLoadTexObj(&gGroundTextures[0]->obj, GX_TEXMAP0);
+        GXLoadTexObj(&gGroundTextures[1]->obj, GX_TEXMAP1);
+        GXLoadTexObj(&gGroundTextures[2]->obj, GX_TEXMAP2);
+        GXLoadTexObj(&gGroundTextures[2]->obj2, GX_TEXMAP3);
+        GXLoadTexObj(&gGroundTextures[3]->obj, GX_TEXMAP4);
         SetupTextureGeneration();
     } else {
-        GXLoadTexObj((const GXTexObj*)&gGroundTextures[0]->obj, (GXTexMapID)0);
-        GXLoadTexObj((const GXTexObj*)&gGroundTextures[1]->obj, (GXTexMapID)1);
-        GXLoadTexObj((const GXTexObj*)&gGroundTextures[1]->obj2, (GXTexMapID)2);
-        GXLoadTexObj((const GXTexObj*)&gGroundTextures[2]->obj, (GXTexMapID)3);
-        GXLoadTexObj((const GXTexObj*)&gGroundTextures[2]->obj2, (GXTexMapID)4);
+        GXLoadTexObj(&gGroundTextures[0]->obj, GX_TEXMAP0);
+        GXLoadTexObj(&gGroundTextures[1]->obj, GX_TEXMAP1);
+        GXLoadTexObj(&gGroundTextures[1]->obj2, GX_TEXMAP2);
+        GXLoadTexObj(&gGroundTextures[2]->obj, GX_TEXMAP3);
+        GXLoadTexObj(&gGroundTextures[2]->obj2, GX_TEXMAP4);
         SetupGroundLayersTev();
-        GXSetZMode((GXBool)0, (GXCompare)7, (GXBool)0);
+        GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
     }
 }
 
@@ -291,10 +291,10 @@ void SetupVertexAttributes(void* verts, int n) {
         gBoundGroundVerts = verts;
         gBoundGroundVertCount = n;
         GXClearVtxDesc();
-        GXSetVtxDesc((GXAttr)9, (GXAttrType)3);
-        GXSetVtxAttrFmt((GXVtxFmt)0, (GXAttr)9, (GXCompCnt)1, (GXCompType)4, (u8)0);
-        GXSetArray((GXAttr)9, (const void*)verts, (u8)0xC);
-        DCFlushRange((const void*)verts, (u32)(n * 0xC));
+        GXSetVtxDesc(GX_VA_POS, GX_INDEX16);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+        GXSetArray(GX_VA_POS, verts, 0xC);
+        DCFlushRange(verts, (u32)(n * 0xC));
     }
 }
 
@@ -303,10 +303,10 @@ void BindGroundStripVerts(void* verts, int n) {
         gBoundGroundVerts = verts;
         gBoundGroundVertCount = n;
         GXClearVtxDesc();
-        GXSetVtxDesc((GXAttr)9, (GXAttrType)3);
-        GXSetVtxAttrFmt((GXVtxFmt)0, (GXAttr)9, (GXCompCnt)1, (GXCompType)4, (u8)0);
-        GXSetArray((GXAttr)9, (const void*)verts, (u8)0xC);
-        DCFlushRange((const void*)verts, (u32)(n * 0xC));
+        GXSetVtxDesc(GX_VA_POS, GX_INDEX16);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+        GXSetArray(GX_VA_POS, verts, 0xC);
+        DCFlushRange(verts, (u32)(n * 0xC));
     }
 }
 
@@ -315,10 +315,10 @@ void BindGroundFanVerts(void* verts, int n) {
         gBoundGroundVerts = verts;
         gBoundGroundVertCount = n;
         GXClearVtxDesc();
-        GXSetVtxDesc((GXAttr)9, (GXAttrType)3);
-        GXSetVtxAttrFmt((GXVtxFmt)0, (GXAttr)9, (GXCompCnt)1, (GXCompType)4, (u8)0);
-        GXSetArray((GXAttr)9, (const void*)verts, (u8)0xC);
-        DCFlushRange((const void*)verts, (u32)(n * 0xC));
+        GXSetVtxDesc(GX_VA_POS, GX_INDEX16);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+        GXSetArray(GX_VA_POS, verts, 0xC);
+        DCFlushRange(verts, (u32)(n * 0xC));
     }
 }
 
@@ -350,15 +350,15 @@ void SetGroundTextureSlot(int i, GXTex* t) {
 void BeginGroundDraw(void) {
     UseGxLightSet(0);
     DrawColVtxTriangles(0, 0, 0, 0);
-    GXSetZMode((GXBool)1, (GXCompare)3, (GXBool)1);
-    GXSetNumChans((u8)1);
-    GXSetChanCtrl((GXChannelID)4, (GXBool)0, (GXColorSrc)1, (GXColorSrc)1, (GXLightID)0, (GXDiffuseFn)0, (GXAttnFn)2);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     gGroundDrawing = 1;
 }
 
 void EndGroundDraw(void) {
     ResetGxState();
-    GXSetTevKAlphaSel((GXTevStageID)0, (GXTevKAlphaSel)0);
+    GXSetTevKAlphaSel(GX_TEVSTAGE0, GX_TEV_KASEL_8_8);
     gGroundDrawing = 0;
 }
 
@@ -375,7 +375,7 @@ void EndGroundMaterial(void) {
 void DrawGroundFans(const u16* idx, int n) {
     while (n > 0) {
         u16 vertex_count = *idx++;
-        GXBegin((GXPrimitive)0xA0, (GXVtxFmt)0, (u16)vertex_count);
+        GXBegin(GX_TRIANGLEFAN, GX_VTXFMT0, vertex_count);
         n -= vertex_count + 1;
         for (int i = 0; i < vertex_count; i++) {
             WGPIPE.us = *idx++;
@@ -389,11 +389,11 @@ void DrawGroundLayer(void* verts, int nverts, const u16* idx, int n, int first, 
     SetupVertexAttributes(verts, nverts);
     DrawGroundFans(idx, n);
     if (gGroundDepthPrepass) {
-        GXSetZMode((GXBool)1, (GXCompare)3, (GXBool)1);
-        GXSetAlphaCompare((GXCompare)7, (u8)0, (GXAlphaOp)1, (GXCompare)7, (u8)0);
-        GXSetColorUpdate((GXBool)0);
+        GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+        GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0);
+        GXSetColorUpdate(GX_FALSE);
         DrawGroundFans(idx, n);
-        GXSetColorUpdate((GXBool)1);
+        GXSetColorUpdate(GX_TRUE);
     }
 }
 
@@ -408,7 +408,7 @@ void DrawXLObjectFans(void* verts, int nverts, const u16* idx, int n) {
     int left = n;
     while (left > 0) {
         u16 vertex_count = *index_cursor++;
-        GXBegin((GXPrimitive)0xA0, (GXVtxFmt)0, (u16)vertex_count);
+        GXBegin(GX_TRIANGLEFAN, GX_VTXFMT0, vertex_count);
         left -= vertex_count + 1;
         for (int i = 0; i < vertex_count; i++) {
             WGPIPE.us = *index_cursor++;
@@ -427,7 +427,7 @@ void DrawVertexStrip(void* verts, int nverts, const u16* idx, int n) {
     int left = n;
     while (left > 0) {
         u16 vertex_count = *index_cursor++;
-        GXBegin((GXPrimitive)0xA0, (GXVtxFmt)0, (u16)vertex_count);
+        GXBegin(GX_TRIANGLEFAN, GX_VTXFMT0, vertex_count);
         left -= vertex_count + 1;
         for (int i = 0; i < vertex_count; i++) {
             WGPIPE.us = *index_cursor++;
@@ -439,9 +439,9 @@ void BeginOceanMaterial(s32 tex) {
     BeginGroundTextureState();
     LoadOceanTextureMatrix();
     SetGroundLayerTexture(tex, 1);
-    GXLoadTexObj((const GXTexObj*)&gGroundTextures[0]->obj, (GXTexMapID)0);
-    GXLoadTexObj((const GXTexObj*)&gGroundTextures[1]->obj, (GXTexMapID)1);
-    GXSetAlphaCompare((GXCompare)7, (u8)0, (GXAlphaOp)1, (GXCompare)7, (u8)0);
+    GXLoadTexObj(&gGroundTextures[0]->obj, GX_TEXMAP0);
+    GXLoadTexObj(&gGroundTextures[1]->obj, GX_TEXMAP1);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0);
     SetupOceanTev();
 }
 
@@ -461,13 +461,13 @@ void DrawGroundFansAlpha(void* verts, int nverts, const u16* idx, int n) {
         c.g = 0xFF;
         c.r = 0xFF;
         gLastGroundTevAlpha = a;
-        GXSetTevColor((GXTevRegID)1, c);
+        GXSetTevColor(GX_TEVREG0, c);
     }
     const u16* index_cursor = idx;
     int left = n;
     while (left > 0) {
         u16 c = *index_cursor++;
-        GXBegin((GXPrimitive)0xA0, (GXVtxFmt)0, (u16)c);
+        GXBegin(GX_TRIANGLEFAN, GX_VTXFMT0, c);
         left -= c + 1;
         for (int i = 0; i < c; i++) {
             WGPIPE.us = *index_cursor++;
@@ -479,13 +479,13 @@ Surf* fn_802DC628(Surf* m) { return m; }
 
 void SetCpuLightTexture(void) {
     GXTex* t = gGroundTextures[0];
-    if (GXGetTexObjFmt((const GXTexObj*)&t->obj) != 6) {
+    if (GXGetTexObjFmt(&t->obj) != 6) {
         GamePanic("I only cpu-light from 8888 textures");
     }
-    if (GXGetTexObjWidth((const GXTexObj*)&t->obj) != 0x200) {
+    if (GXGetTexObjWidth(&t->obj) != 0x200) {
         GamePanic("I only cpu-light from 512x512 textures");
     }
-    gLightmapTexels = (u8*)GXGetTexObjData((const GXTexObj*)&t->obj) + 0x80000000;
+    gLightmapTexels = (u8*)GXGetTexObjData(&t->obj) + 0x80000000;
 }
 
 u32 ReadGroundTexel(int x, int y) {
@@ -506,11 +506,11 @@ void BeginGroundModelBatch(Surf* model, s32 tex) {
     const GXTex* t = gGroundTextures[1];
     u8 hasAlpha = t->hasAlpha;
     gGroundModelBatching = fn_802DC628(model)->fmt == 0x1D ? 1 : 0;
-    gGroundCpuLighting = GXGetTexObjWidth((const GXTexObj*)&gGroundTextures[0]->obj) == 0x200 ? 1 : 0;
-    GXLoadTexObj((const GXTexObj*)&gGroundTextures[0]->obj, (GXTexMapID)0);
-    GXLoadTexObj((const GXTexObj*)&t->obj, (GXTexMapID)1);
+    gGroundCpuLighting = GXGetTexObjWidth(&gGroundTextures[0]->obj) == 0x200 ? 1 : 0;
+    GXLoadTexObj(&gGroundTextures[0]->obj, GX_TEXMAP0);
+    GXLoadTexObj(&t->obj, GX_TEXMAP1);
     if (hasAlpha) {
-        GXLoadTexObj((const GXTexObj*)&t->obj2, (GXTexMapID)2);
+        GXLoadTexObj(&t->obj2, GX_TEXMAP2);
     }
     if (gGroundModelBatching) {
         if (hasAlpha) {
@@ -534,12 +534,12 @@ void BeginGroundModelBatch(Surf* model, s32 tex) {
         }
         gGroundTwoPass = (t->flags >> 3) & 1;
     }
-    GXSetAlphaCompare((GXCompare)4, (u8)t->alphaRef, (GXAlphaOp)1, (GXCompare)0, (u8)0);
+    GXSetAlphaCompare(GX_GREATER, t->alphaRef, GX_AOP_OR, GX_NEVER, 0);
     gGxAlphaRef = t->alphaRef;
     gGroundModelBatch.list.count = 0;
     gGroundModelBatch.model = 0;
     gGroundModelBatch.pending = 1;
-    GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)4, (GXBlendFactor)5, (GXLogicOp)5);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
 }
 
 struct BatchUV {
@@ -566,18 +566,18 @@ static inline void FlushBatch(void) {
         }
         if (i < 10) {
             f32 zero[3][4];
-            PSMTXScale((f32 (*)[4])(zero), 0.0f, 0.0f, 0.0f);
+            PSMTXScale(zero, 0.0f, 0.0f, 0.0f);
             for (; i < 10; i++) {
-                GXLoadPosMtxImm((const f32 (*)[4])(zero), (u32)(i * 3));
+                GXLoadPosMtxImm(zero, (u32)(i * 3));
             }
         }
         if (gGroundModelBatch.pending) {
-            GXSetArray((GXAttr)9, (const void*)m->verts, (u8)0xC);
-            GXSetArray((GXAttr)0xD, (const void*)m->uv, (u8)4);
+            GXSetArray(GX_VA_POS, m->verts, 0xC);
+            GXSetArray(GX_VA_TEX0, m->uv, 4);
         }
-        GXSetArray((GXAttr)0xB, (const void*)colors, (u8)4);
-        GXSetArray((GXAttr)0xE, (const void*)uvs, (u8)8);
-        GXCallDisplayList((void*)m->dl, (u32)m->dlSize);
+        GXSetArray(GX_VA_CLR0, colors, 4);
+        GXSetArray(GX_VA_TEX1, uvs, 8);
+        GXCallDisplayList(m->dl, m->dlSize);
         gGroundModelBatch.pending = 0;
     }
     gGroundModelBatch.list.count = 0;
@@ -611,7 +611,7 @@ void DrawGroundModel(Surf* model, const ValMatrix* xf, f32 alpha) {
         k.g = c >> 8;
         k.b = c;
         k.a = a;
-        GXSetTevKColor((GXTevKColorID)1, k);
+        GXSetTevKColor(GX_KCOLOR1, k);
     } else {
         f32 m[2][4];
         m[0][0] = 0.0f;
@@ -628,7 +628,7 @@ void DrawGroundModel(Surf* model, const ValMatrix* xf, f32 alpha) {
             GXColor k;
             k.a = a;
             k.r = k.g = k.b = 0xFF;
-            GXSetTevKColor((GXTevKColorID)1, k);
+            GXSetTevKColor(GX_KCOLOR1, k);
         }
     }
     LoadGxPosMtx0(xf);
@@ -641,11 +641,11 @@ void DrawGroundModel(Surf* model, const ValMatrix* xf, f32 alpha) {
         }
     } else if (gGroundTwoPass) {
         SetAlphaPassState(0);
-        GXCallDisplayList((void*)model->dl, (u32)model->dlSize);
+        GXCallDisplayList(model->dl, model->dlSize);
         SetAlphaPassState(1);
-        GXCallDisplayList((void*)model->dl, (u32)model->dlSize);
+        GXCallDisplayList(model->dl, model->dlSize);
     } else {
-        GXCallDisplayList((void*)model->dl, (u32)model->dlSize);
+        GXCallDisplayList(model->dl, model->dlSize);
     }
 }
 
@@ -670,25 +670,25 @@ void BeginWaterMaterial(void* ctx, s32 ind, f32 scale, f32 uvScale, s32 tex, u32
         f32 p = pow(2.0, (f32)s);
         f32 amt = (size / 128.0f) / p;
         SetIndirectTexture(GetGxTexture(ind), amt, amt, s);
-        GXSetNumIndStages((u8)1);
-        GXSetTevIndirect((GXTevStageID)0, (GXIndTexStageID)0, (GXIndTexFormat)0, (GXIndTexBiasSel)3, (GXIndTexMtxID)1, (GXIndTexWrap)0, (GXIndTexWrap)0, (GXBool)0, (GXBool)0, (GXIndTexAlphaSel)0);
-        GXSetIndTexOrder((GXIndTexStageID)0, (GXTexCoordID)gBoundGroundLayers, (GXTexMapID)2);
+        GXSetNumIndStages(1);
+        GXSetTevIndirect(GX_TEVSTAGE0, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_ST, GX_ITM_0, GX_ITW_OFF, GX_ITW_OFF, GX_FALSE, GX_FALSE, GX_ITBA_OFF);
+        GXSetIndTexOrder(GX_INDTEXSTAGE0, (GXTexCoordID)gBoundGroundLayers, GX_TEXMAP2);
         GXSetNumTexGens((u8)(gBoundGroundLayers + 1));
-        GXSetTexCoordGen2((GXTexCoordID)gBoundGroundLayers, (GXTexGenType)1, (GXTexGenSrc)0, (u32)0x24, (GXBool)0, (u32)0x7D);
+        GXSetTexCoordGen2((GXTexCoordID)gBoundGroundLayers, GX_TG_MTX2x4, GX_TG_POS, 0x24, GX_FALSE, 0x7D);
     }
     GXClearVtxDesc();
-    GXSetVtxDesc((GXAttr)9, (GXAttrType)3);
-    GXSetVtxDesc((GXAttr)0xB, (GXAttrType)3);
-    GXSetVtxDesc((GXAttr)0xD, (GXAttrType)3);
-    GXSetVtxAttrFmt((GXVtxFmt)0, (GXAttr)9, (GXCompCnt)1, (GXCompType)4, (u8)0);
-    GXSetVtxAttrFmt((GXVtxFmt)0, (GXAttr)0xB, (GXCompCnt)1, (GXCompType)5, (u8)0);
-    GXSetVtxAttrFmt((GXVtxFmt)0, (GXAttr)0xD, (GXCompCnt)1, (GXCompType)4, (u8)0);
+    GXSetVtxDesc(GX_VA_POS, GX_INDEX16);
+    GXSetVtxDesc(GX_VA_CLR0, GX_INDEX16);
+    GXSetVtxDesc(GX_VA_TEX0, GX_INDEX16);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
     GXColor c;
     c.r = 0xC0;
     c.g = 0xC0;
     c.b = 0xC0;
     c.a = 0x14;
-    GXSetTevColor((GXTevRegID)2, c);
+    GXSetTevColor(GX_TEVREG1, c);
 }
 
 void EndWaterMaterial(void) {
@@ -698,16 +698,16 @@ void EndWaterMaterial(void) {
     }
     ClearGroundVertexArray();
     SetGroundLayerTexture(-1, 1);
-    GXSetNumIndStages((u8)0);
-    GXSetTevDirect((GXTevStageID)0);
+    GXSetNumIndStages(0);
+    GXSetTevDirect(GX_TEVSTAGE0);
 }
 
 void DrawWaterGeometry(WVert* verts, int n, const u16* idx, int count) {
-    GXSetArray((GXAttr)9, (const void*)&verts->pos, (u8)sizeof(WVert));
-    GXSetArray((GXAttr)0xB, (const void*)&verts->color, (u8)sizeof(WVert));
-    GXSetArray((GXAttr)0xD, (const void*)&verts->u, (u8)sizeof(WVert));
-    DCFlushRange((const void*)verts, (u32)(n * sizeof(WVert)));
-    GXBegin((GXPrimitive)0x90, (GXVtxFmt)0, (u16)count);
+    GXSetArray(GX_VA_POS, &verts->pos, (u8)sizeof(WVert));
+    GXSetArray(GX_VA_CLR0, &verts->color, (u8)sizeof(WVert));
+    GXSetArray(GX_VA_TEX0, &verts->u, (u8)sizeof(WVert));
+    DCFlushRange(verts, n * sizeof(WVert));
+    GXBegin(GX_TRIANGLES, GX_VTXFMT0, (u16)count);
     for (int i = 0; i < count; i++) {
         u16 k = idx[i];
         WGPIPE.us = k;

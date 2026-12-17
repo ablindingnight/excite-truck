@@ -36,8 +36,8 @@ struct BlurTex {
             h = fh;
         }
         data = new ("gc_texture") u8[h * (w * 2)];
-        GXInitTexObj(&obj, data, w, h, (GXTexFmt)4, (GXTexWrapMode)0, (GXTexWrapMode)0, (GXBool)0);
-        GXInitTexObjFilter(&obj, (GXTexFilter)1, (GXTexFilter)1);
+        GXInitTexObj(&obj, data, w, h, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
+        GXInitTexObjFilter(&obj, GX_LINEAR, GX_LINEAR);
         valid = 0;
     }
     GXTexObj obj;  // offset 0x0
@@ -165,10 +165,10 @@ void DrawGlare(void) {
         for (int pass = 0; pass < 5; pass++) {
             t = gBlurTexture;
             GXSetTexCopySrc(0, 0, gBlurWidth, gBlurHeight);
-            GXSetTexCopyDst(t->w, t->h, (GXTexFmt)4, (GXBool)t->mip);
-            GXCopyTex(t->data, (GXBool)0);
+            GXSetTexCopyDst(t->w, t->h, GX_TF_RGB565, t->mip);
+            GXCopyTex(t->data, GX_FALSE);
             t->valid = 1;
-            GXLoadTexObj(&gBlurTexture->obj, (GXTexMapID)0);
+            GXLoadTexObj(&gBlurTexture->obj, GX_TEXMAP0);
             streak = gGlareStreaks.s;
             for (j = 0; j < gGlareStreaks.count; j++) {
                 DrawLightStreakEffect(streak, pass, 1 << pass, 0.5f);
@@ -225,10 +225,10 @@ void DrawLightStreakEffect(Streak* s, int pass, f32 scale, f32 k) {
     GlareVtx(buf, &n, s, 0.3f, 0.9f, 0, du, dv);
     GlareVtx(buf, &n, s, 0.7f, 0.3f, 0, du, dv);
     GlareVtx(buf, &n, s, 0.7f, 0.9f, 0, du, dv);
-    GXSetArray((GXAttr)9, buf, 0x18);
-    GXSetArray((GXAttr)0xD, &buf->u, 0x18);
-    GXSetArray((GXAttr)0xB, &buf->color, 0x18);
-    GXBegin((GXPrimitive)0x98, (GXVtxFmt)0, 0x18);
+    GXSetArray(GX_VA_POS, buf, 0x18);
+    GXSetArray(GX_VA_TEX0, &buf->u, 0x18);
+    GXSetArray(GX_VA_CLR0, &buf->color, 0x18);
+    GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 0x18);
     for (int i = 0; i < n; ++i) {
         WGPIPE = i;
         WGPIPE = i;
@@ -243,21 +243,21 @@ void SetupGlareDraw(void) {
     GXClearVtxDesc();
     GXSetVtxDescv(desc);
     GXVtxAttrFmtList fmt[4] = {{(GXAttr)9, (GXCompCnt)1, (GXCompType)4, 0}, {(GXAttr)0xD, (GXCompCnt)1, (GXCompType)4, 0}, {(GXAttr)0xB, (GXCompCnt)1, (GXCompType)5, 0}, {(GXAttr)0xFF, (GXCompCnt)0, (GXCompType)0, 0}};
-    GXSetVtxAttrFmtv((GXVtxFmt)0, fmt);
+    GXSetVtxAttrFmtv(GX_VTXFMT0, fmt);
     GXSetViewport(0.0f, 0.0f, gBlurWidth, gBlurHeight, 0.0f, 1.0f);
     f32 proj[4][4] = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f, -0.5f},
                       {0.0f, 0.0f, 0.0f, 1.0f}};
-    GXSetProjection(proj, (GXProjectionType)1);
+    GXSetProjection(proj, GX_ORTHOGRAPHIC);
     Mtx m = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}};
     GXLoadPosMtxImm(m, 0);
     GXSetCurrentMtx(0);
     GXSetNumChans(1);
-    GXSetChanCtrl((GXChannelID)4, (GXBool)0, (GXColorSrc)1, (GXColorSrc)1, (GXLightID)0, (GXDiffuseFn)0, (GXAttnFn)2);
-    GXSetChanCtrl((GXChannelID)5, (GXBool)0, (GXColorSrc)1, (GXColorSrc)1, (GXLightID)0, (GXDiffuseFn)0, (GXAttnFn)2);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetChanCtrl(GX_COLOR1A1, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     SetupTextureStage0();
-    GXSetColorUpdate((GXBool)1);
-    GXSetZMode((GXBool)0, (GXCompare)7, (GXBool)0);
-    GXSetAlphaCompare((GXCompare)4, 0, (GXAlphaOp)0, (GXCompare)7, 0xFF);
+    GXSetColorUpdate(GX_TRUE);
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+    GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0xFF);
 }
 
 void EndGlare(void) {

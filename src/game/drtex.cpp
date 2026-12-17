@@ -59,7 +59,7 @@ void DumpTextureInfo(void) {
     for (int i = 0; i < 450; i++) {
         GXTex* t = &gGxTextureList[i];
         if (t->used) {
-            DebugPrint("%3d: %-32s (%d x %d)", i, t, GXGetTexObjWidth((const GXTexObj*)&t->obj), GXGetTexObjHeight((const GXTexObj*)&t->obj));
+            DebugPrint("%3d: %-32s (%d x %d)", i, t, GXGetTexObjWidth(&t->obj), GXGetTexObjHeight(&t->obj));
         }
     }
 }
@@ -114,14 +114,14 @@ void InitializeTextureObject(GXTex* t, const GXTexDesc* d) {
     int wrap_s = d->wrap & 1;
     int wrap_t = (d->wrap & 2) >> 1 != 0;
     if (!(d->mips & 2)) {
-        GXInitTexObjFilter((GXTexObj*)&t->obj, (GXTexFilter)0, (GXTexFilter)0);
+        GXInitTexObjFilter(&t->obj, GX_NEAR, GX_NEAR);
         if (t->hasAlpha) {
-            GXInitTexObjFilter((GXTexObj*)&t->obj2, (GXTexFilter)0, (GXTexFilter)0);
+            GXInitTexObjFilter(&t->obj2, GX_NEAR, GX_NEAR);
         }
     }
-    GXInitTexObjWrapMode((GXTexObj*)&t->obj, (GXTexWrapMode)wrap_s, (GXTexWrapMode)wrap_t);
+    GXInitTexObjWrapMode(&t->obj, (GXTexWrapMode)wrap_s, (GXTexWrapMode)wrap_t);
     if (t->hasAlpha) {
-        GXInitTexObjWrapMode((GXTexObj*)&t->obj2, (GXTexWrapMode)wrap_s, (GXTexWrapMode)wrap_t);
+        GXInitTexObjWrapMode(&t->obj2, (GXTexWrapMode)wrap_s, (GXTexWrapMode)wrap_t);
     }
     t->zhint = d->zhint;
     t->alphaRef = d->alpha_ref;
@@ -165,7 +165,7 @@ void ConvertPaletteTo565Alpha(u16* rgb, u16* alpha, const u32* pal, int n) {
         // them to R, G, B, A; a little-endian host skips that swap, so reverse the word here. GX reads the TLUTs
         // big-endian, so each u16 entry is stored byte-swapped.
         color.word = __builtin_bswap32(pal[i]);
-        rgb[i] = __builtin_bswap16((u16)To565(color.b));
+        rgb[i] = __builtin_bswap16(To565(color.b));
         alpha[i] = __builtin_bswap16((u16)(color.b[3] << 8));
 #endif
     }
@@ -185,20 +185,20 @@ GXTex* CreateTextureWithPalette(const GXTexDesc* d, const char* name) {
     t->srcPal = pal;
     t->lutSize = n * 2;
     ConvertPaletteTo565Alpha(t->lut, t->lut2, pal, n);
-    DCFlushRange((const void*)t->lut, (u32)t->lutSize);
-    GXInitTlutObj((GXTlutObj*)&t->tlut, (void*)t->lut, (GXTlutFmt)1, (u16)n);
+    DCFlushRange(t->lut, t->lutSize);
+    GXInitTlutObj(&t->tlut, t->lut, GX_TL_RGB565, (u16)n);
     t->lut2Size = n * 2;
-    DCFlushRange((const void*)t->lut2, (u32)(n * 2));
-    GXInitTlutObj((GXTlutObj*)&t->tlut2, (void*)t->lut2, (GXTlutFmt)0, (u16)n);
+    DCFlushRange(t->lut2, (u32)(n * 2));
+    GXInitTlutObj(&t->tlut2, t->lut2, GX_TL_IA8, (u16)n);
     s32 w = d->w;
     s32 h = d->h;
-    GXGetTexBufferSize((u16)w, (u16)h, (u32)(ci4 ? GX_TF_C4 : GX_TF_C8), (GXBool)0, (u8)1);
+    GXGetTexBufferSize((u16)w, (u16)h, (u32)(ci4 ? GX_TF_C4 : GX_TF_C8), GX_FALSE, 1);
     TexImage* img = d->data;
     t->data = img->tex;
     t->dataSize = w * h / ((ci4 != 0) + 1);
-    DCFlushRange((const void*)t->data, (u32)t->dataSize);
-    GXInitTexObjCI((GXTexObj*)&t->obj, (void*)img->tex, (u16)w, (u16)h, (GXTexFmt)(ci4 ? GX_TF_C4 : GX_TF_C8), (GXTexWrapMode)1, (GXTexWrapMode)1, (GXBool)0, (u32)0);
-    GXInitTexObjCI((GXTexObj*)&t->obj2, (void*)img->tex, (u16)w, (u16)h, (GXTexFmt)(ci4 ? GX_TF_C4 : GX_TF_C8), (GXTexWrapMode)1, (GXTexWrapMode)1, (GXBool)0, (u32)1);
+    DCFlushRange(t->data, t->dataSize);
+    GXInitTexObjCI(&t->obj, img->tex, (u16)w, (u16)h, (GXTexFmt)(ci4 ? GX_TF_C4 : GX_TF_C8), GX_REPEAT, GX_REPEAT, GX_FALSE, 0);
+    GXInitTexObjCI(&t->obj2, img->tex, (u16)w, (u16)h, (GXTexFmt)(ci4 ? GX_TF_C4 : GX_TF_C8), GX_REPEAT, GX_REPEAT, GX_FALSE, 1);
     GXInvalidateTexAll();
     InitializeTextureObject(t, d);
     return t;
@@ -220,7 +220,7 @@ GXTex* CreateTextureFromDescriptor(const GXTexDesc* d, const char* name) {
     t->lut = 0;
     t->lut2 = 0;
     t->hasAlpha = 0;
-    u32 size = GXGetTexBufferSize((u16)w, (u16)h, (u32)fmt, (GXBool)0, (u8)1);
+    u32 size = GXGetTexBufferSize((u16)w, (u16)h, (u32)fmt, GX_FALSE, 1);
     void* data;
     if (d->mode == 3) {
         UseMem2ForNextAlloc();
@@ -232,11 +232,11 @@ GXTex* CreateTextureFromDescriptor(const GXTexDesc* d, const char* name) {
     }
     t->data = data;
     t->dataSize = (fmt == 6 ? 4 : 2) * (w * h);
-    DCFlushRange((const void*)t->data, (u32)t->dataSize);
+    DCFlushRange(t->data, t->dataSize);
     int mip = MipMapped(d->lods);
-    GXInitTexObj((GXTexObj*)&t->obj, (void*)data, (u16)w, (u16)h, (GXTexFmt)fmt, (GXTexWrapMode)1, (GXTexWrapMode)1, (GXBool)mip);
+    GXInitTexObj(&t->obj, data, (u16)w, (u16)h, (GXTexFmt)fmt, GX_REPEAT, GX_REPEAT, (GXBool)mip);
     if (mip) {
-        GXInitTexObjLOD((GXTexObj*)&t->obj, (GXTexFilter)5, (GXTexFilter)1, 0.0f, (f32)(d->lods - 1), -0.7f, (GXBool)1, (GXBool)1, (GXAnisotropy)0);
+        GXInitTexObjLOD(&t->obj, GX_LIN_MIP_LIN, GX_LINEAR, 0.0f, (f32)(d->lods - 1), -0.7f, GX_TRUE, GX_TRUE, GX_ANISO_1);
     }
     GXInvalidateTexAll();
     InitializeTextureObject(t, d);
@@ -285,16 +285,16 @@ GXTex* create_generic_texture(const GXTexDesc* d, const char* name) {
     void* data = d->data->tex;
     t->data = data;
     t->dataSize = (w * h * 8) / bits;
-    DCFlushRange((const void*)data, (u32)t->dataSize);
+    DCFlushRange(data, t->dataSize);
     int mip = MipMapped(d->lods);
-    GXInitTexObj((GXTexObj*)&t->obj, (void*)data, (u16)w, (u16)h, (GXTexFmt)fmt, (GXTexWrapMode)1, (GXTexWrapMode)1, (GXBool)mip);
+    GXInitTexObj(&t->obj, data, (u16)w, (u16)h, (GXTexFmt)fmt, GX_REPEAT, GX_REPEAT, (GXBool)mip);
     s32 lods = d->lods;
     if (mip && strcasecmp(t->name, "gen_waterd.tex") == 0) {
         DebugPrint("tex: hacking mips for %s", t);
         lods = 4;
     }
     if (mip) {
-        GXInitTexObjLOD((GXTexObj*)&t->obj, (GXTexFilter)5, (GXTexFilter)1, 0.0f, (f32)(lods - 1), -0.7f, (GXBool)1, (GXBool)1, (GXAnisotropy)0);
+        GXInitTexObjLOD(&t->obj, GX_LIN_MIP_LIN, GX_LINEAR, 0.0f, (f32)(lods - 1), -0.7f, GX_TRUE, GX_TRUE, GX_ANISO_1);
     }
     GXInvalidateTexAll();
     InitializeTextureObject(t, d);
@@ -366,15 +366,15 @@ GXTex* InitializeTextureFromDescriptor(const GXTexDesc* d, const char* name) {
     s32 h = d->h;
     t->lut = 0;
     t->lut2 = 0;
-    GXGetTexBufferSize((u16)w, (u16)h, (u32)14, (GXBool)0, (u8)1);
+    GXGetTexBufferSize((u16)w, (u16)h, 14, GX_FALSE, 1);
     void* data = d->data->tex;
     t->data = data;
     t->dataSize = w * h / 2;
-    DCFlushRange((const void*)data, (u32)t->dataSize);
+    DCFlushRange(data, t->dataSize);
     int mip = MipMapped(d->lods);
-    GXInitTexObj((GXTexObj*)&t->obj, (void*)data, (u16)w, (u16)h, (GXTexFmt)14, (GXTexWrapMode)1, (GXTexWrapMode)1, (GXBool)mip);
+    GXInitTexObj(&t->obj, data, (u16)w, (u16)h, GX_TF_CMPR, GX_REPEAT, GX_REPEAT, (GXBool)mip);
     if (mip) {
-        GXInitTexObjLOD((GXTexObj*)&t->obj, (GXTexFilter)5, (GXTexFilter)1, 0.0f, (f32)(d->lods - 1), -0.7f, (GXBool)1, (GXBool)1, (GXAnisotropy)0);
+        GXInitTexObjLOD(&t->obj, GX_LIN_MIP_LIN, GX_LINEAR, 0.0f, (f32)(d->lods - 1), -0.7f, GX_TRUE, GX_TRUE, GX_ANISO_1);
     }
     GXInvalidateTexAll();
     InitializeTextureObject(t, d);
@@ -386,13 +386,13 @@ GXTex* InitializeTextureWithAlpha(const GXTexDesc* d, const char* name) {
     s32 w = d->w;
     s32 h = d->h;
     t->hasAlpha = 1;
-    GXGetTexBufferSize((u16)w, (u16)h, (u32)14, (GXBool)0, (u8)1);
+    GXGetTexBufferSize((u16)w, (u16)h, 14, GX_FALSE, 1);
     u8* alpha = d->data->alpha;
-    DCFlushRange((const void*)alpha, (u32)(w * h / 2));
+    DCFlushRange(alpha, (u32)(w * h / 2));
     int mip = MipMapped(d->lods);
-    GXInitTexObj((GXTexObj*)&t->obj2, (void*)alpha, (u16)w, (u16)h, (GXTexFmt)0, (GXTexWrapMode)1, (GXTexWrapMode)1, (GXBool)mip);
+    GXInitTexObj(&t->obj2, alpha, (u16)w, (u16)h, GX_TF_I4, GX_REPEAT, GX_REPEAT, (GXBool)mip);
     if (mip) {
-        GXInitTexObjLOD((GXTexObj*)&t->obj2, (GXTexFilter)5, (GXTexFilter)1, 0.0f, (f32)(d->lods - 1), -0.7f, (GXBool)0, (GXBool)1, (GXAnisotropy)0);
+        GXInitTexObjLOD(&t->obj2, GX_LIN_MIP_LIN, GX_LINEAR, 0.0f, (f32)(d->lods - 1), -0.7f, GX_FALSE, GX_TRUE, GX_ANISO_1);
     }
     InitializeTextureObject(t, d);
     return t;
@@ -524,14 +524,14 @@ void LoadTextureObject(GXTex* t, int unused) {
     SetBlendMode(t->zhint);
     gGxAlphaRef = t->alphaRef;
     if (t->lut) {
-        GXLoadTlut((GXTlutObj*)&t->tlut, (u32)0);
+        GXLoadTlut(&t->tlut, 0);
     }
-    GXLoadTexObj((const GXTexObj*)&t->obj, (GXTexMapID)0);
+    GXLoadTexObj(&t->obj, GX_TEXMAP0);
     if (t->hasAlpha) {
         if (t->lut2) {
-            GXLoadTlut((GXTlutObj*)&t->tlut2, (u32)1);
+            GXLoadTlut(&t->tlut2, 1);
         }
-        GXLoadTexObj((const GXTexObj*)&t->obj2, (GXTexMapID)1);
+        GXLoadTexObj(&t->obj2, GX_TEXMAP1);
     }
     t->lastFrame = gGxFrame;
     t->uses++;
@@ -543,9 +543,9 @@ void LoadEnvironmentMapTexture(GXTex* t) {
     if (t->lut) {
         GamePanic("dr: envmap with lut data disallowed (%s)", t);
     }
-    GXLoadTexObj((const GXTexObj*)&t->obj, (GXTexMapID)2);
+    GXLoadTexObj(&t->obj, GX_TEXMAP2);
     if (t->hasAlpha) {
-        GXLoadTexObj((const GXTexObj*)&t->obj2, (GXTexMapID)4);
+        GXLoadTexObj(&t->obj2, GX_TEXMAP4);
     }
     gGxTexState.env_has_alpha = t->hasAlpha;
 }
@@ -560,20 +560,20 @@ void BindLightmapTexture(GXTex* t) {
     if (t->lut) {
         GamePanic("dr: lightmap with lut data disallowed (%s)", t);
     }
-    GXInitTexObjWrapMode((GXTexObj*)&t->obj, (GXTexWrapMode)0, (GXTexWrapMode)0);
-    GXLoadTexObj((const GXTexObj*)&t->obj, (GXTexMapID)3);
+    GXInitTexObjWrapMode(&t->obj, GX_CLAMP, GX_CLAMP);
+    GXLoadTexObj(&t->obj, GX_TEXMAP3);
 }
 
 void FlushTextureData(GXTex* t) {
     if (t->data && t->dataSize) {
-        DCFlushRange((const void*)t->data, (u32)t->dataSize);
+        DCFlushRange(t->data, t->dataSize);
     }
     if (t->lut && t->lutSize) {
-        ConvertPaletteTo565Alpha(t->lut, t->lut2, t->srcPal, GXGetTlutObjNumEntries((const GXTlutObj*)&t->tlut));
-        DCFlushRange((const void*)t->lut, (u32)t->lutSize);
+        ConvertPaletteTo565Alpha(t->lut, t->lut2, t->srcPal, GXGetTlutObjNumEntries(&t->tlut));
+        DCFlushRange(t->lut, t->lutSize);
     }
     if (t->lut2) {
-        DCFlushRange((const void*)t->lut2, (u32)t->lut2Size);
+        DCFlushRange(t->lut2, t->lut2Size);
     }
     GXInvalidateTexAll();
 }
@@ -588,13 +588,13 @@ void SetRenderTargetTexture(GXTex* t) {
 void CopyEfbToRenderTarget(void) {
     UpdateGxDrawState();
     GXTexObj* texture_obj = &gRenderTargetTex->obj;
-    int w = GXGetTexObjWidth((const GXTexObj*)texture_obj);
-    int h = GXGetTexObjHeight((const GXTexObj*)texture_obj);
-    GXSetTexCopySrc((u16)0, (u16)0, (u16)w, (u16)h);
-    GXSetTexCopyDst((u16)w, (u16)h, (GXTexFmt)(GXGetTexObjFmt(texture_obj)), (GXBool)0);
-    GXSetZMode((GXBool)1, (GXCompare)7, (GXBool)1);
-    GXSetColorUpdate((GXBool)1);
-    GXCopyTex((void*)(GXGetTexObjData((const GXTexObj*)texture_obj)), (GXBool)1);
+    int w = GXGetTexObjWidth(texture_obj);
+    int h = GXGetTexObjHeight(texture_obj);
+    GXSetTexCopySrc(0, 0, (u16)w, (u16)h);
+    GXSetTexCopyDst((u16)w, (u16)h, GXGetTexObjFmt(texture_obj), GX_FALSE);
+    GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
+    GXSetColorUpdate(GX_TRUE);
+    GXCopyTex(GXGetTexObjData(texture_obj), GX_TRUE);
     gRenderTargetTex = 0;
     DirtyAllGxState();
 }
@@ -662,21 +662,21 @@ void BlendTextures(GXTex* dst, GXTex* a, GXTex* b, f32 t) {
     int w;
     int n;
     int h;
-    w = GXGetTexObjWidth((const GXTexObj*)&dst->obj);
-    h = GXGetTexObjHeight((const GXTexObj*)&dst->obj);
+    w = GXGetTexObjWidth(&dst->obj);
+    h = GXGetTexObjHeight(&dst->obj);
     n = h * w * 16 / 32;
-    dst_pixel = (u32*)((u8*)GXGetTexObjData((const GXTexObj*)&dst->obj) - 0x40000000);
-    first_pixel = (u32*)((u8*)GXGetTexObjData((const GXTexObj*)&a->obj) - 0x40000000);
-    second_pixel = (u32*)((u8*)GXGetTexObjData((const GXTexObj*)&b->obj) - 0x40000000);
+    dst_pixel = (u32*)((u8*)GXGetTexObjData(&dst->obj) - 0x40000000);
+    first_pixel = (u32*)((u8*)GXGetTexObjData(&a->obj) - 0x40000000);
+    second_pixel = (u32*)((u8*)GXGetTexObjData(&b->obj) - 0x40000000);
     BlendRun(dst_pixel, first_pixel, second_pixel, n, __cvt_fp2unsigned(256.0f * t));
 }
 
 void SetTexturePixelI4(GXTex* t, int x, int y, u32 color) {
     int w;
-    int fmt = GXGetTexObjFmt((const GXTexObj*)&t->obj);
-    w = GXGetTexObjWidth((const GXTexObj*)&t->obj);
-    GXGetTexObjHeight((const GXTexObj*)&t->obj);
-    u8* data = (u8*)GXGetTexObjData((const GXTexObj*)&t->obj) - 0x40000000;
+    int fmt = GXGetTexObjFmt(&t->obj);
+    w = GXGetTexObjWidth(&t->obj);
+    GXGetTexObjHeight(&t->obj);
+    u8* data = (u8*)GXGetTexObjData(&t->obj) - 0x40000000;
     if (fmt == 0) {
         u8* pixel_byte = data + (x / 8 + (y / 8) * (w / 8)) * 32 + ((y % 8) * 8 + x % 8) * 4 / 8;
         u8 intensity = color;
@@ -689,10 +689,10 @@ void SetTexturePixelI4(GXTex* t, int x, int y, u32 color) {
 }
 
 u32 ReadTexturePixel(GXTex* t, int x, int y) {
-    int fmt = GXGetTexObjFmt((const GXTexObj*)&t->obj);
-    int w = GXGetTexObjWidth((const GXTexObj*)&t->obj);
-    GXGetTexObjHeight((const GXTexObj*)&t->obj);
-    u8* data = (u8*)GXGetTexObjData((const GXTexObj*)&t->obj) - 0x40000000;
+    int fmt = GXGetTexObjFmt(&t->obj);
+    int w = GXGetTexObjWidth(&t->obj);
+    GXGetTexObjHeight(&t->obj);
+    u8* data = (u8*)GXGetTexObjData(&t->obj) - 0x40000000;
     if (fmt == 0) {
         u8* pixel_ptr = data + (x / 8 + (y / 8) * (w / 8)) * 32 + ((y % 8) * 8 + x % 8) * 4 / 8;
         u32 v = (x & 1) == 0 ? *pixel_ptr >> 4 & 0xF : *pixel_ptr & 0xF;

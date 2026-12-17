@@ -324,8 +324,8 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
                 bag = 0;
             } else {
                 GetGMatVertex(gGroundMaterial, &corner[i], *first);
-                corner[i].x = gGroundCellSize * (f32)(n->x + (s16)step * startX[i]);
-                corner[i].z = gGroundCellSize * (f32)(n->y + (s16)step * startY[i]);
+                corner[i].x = gGroundCellSize * (f32)(n->x + step * startX[i]);
+                corner[i].z = gGroundCellSize * (f32)(n->y + step * startY[i]);
                 SubtractVec3(&corner[i], corner[i], corner[4]);
             }
         }
