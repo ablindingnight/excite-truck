@@ -1,4 +1,5 @@
 #include "game/mem.h"
+#include "game/floatval.h"
 
 struct TTHeader;
 #include <stdio.h>
@@ -330,12 +331,7 @@ static inline int EscDraw(const char* text, f32 x, f32 y, f32 z, f32 h, u32 colo
     return 0;
 }
 
-// How far a piece of text moves the pen.
-struct TextAdvance {
-    f32 width;
-};
-
-static inline int EscAdv(const char*& text, f32 h, TextAdvance& adv) {
+static inline int EscAdv(const char*& text, f32 h, FloatVal& adv) {
     EscSeq* escape;
     if (*text == '\\') {
         s32 i;
@@ -347,9 +343,9 @@ static inline int EscAdv(const char*& text, f32 h, TextAdvance& adv) {
                     const f32 width = GetPictureWidth(escape->art, escape->artIdx);
                     const f32 assetScale = escape->scale;
                     const f32 postspace = escape->postspace;
-                    adv.width = assetScale * (art_scale * width) + assetScale * (postspace * art_scale);
+                    adv = assetScale * (art_scale * width) + assetScale * (postspace * art_scale);
                 } else {
-                    adv.width = h * escape->scale;
+                    adv = h * escape->scale;
                 }
                 return strlen(gTextEscapeSequences.data[i].name) + 1;
             }
@@ -363,12 +359,11 @@ void DrawFormattedTextWithEscapes(const char* text, GTextFont* font, f32 x, f32 
     const char* text_cursor = text;
     strlen(text_cursor);
     while (*text_cursor) {
-        TextAdvance adv;
-        adv.width = h;
+        FloatVal adv = h;
         int skip = EscAdv(text_cursor, h, adv);
         if (skip > 0) {
             text_cursor += skip;
-            x += adv.width;
+            x += adv;
             continue;
         }
         const char* next;
@@ -594,7 +589,7 @@ void SetOutlineColor(u32 mask) { gOutlineColor = mask; }
 
 void SetDefaultOutlineColor(void) { gOutlineColor = gDefaultOutlineColor; }
 
-static inline int EscWidth(const char* text, int& i, f32 h, TextAdvance& adv) {
+static inline int EscWidth(const char* text, int& i, f32 h, FloatVal& adv) {
     EscSeq* escape;
     if (text[i] == '\\') {
         for (s32 j = 0; j < gTextEscapeSequences.count; j++) {
@@ -604,9 +599,9 @@ static inline int EscWidth(const char* text, int& i, f32 h, TextAdvance& adv) {
                 if (escape->art) {
                     h /= (GetArtHeight(escape->art, escape->artIdx));
                     f32 art_width = GetPictureWidth(escape->art, escape->artIdx);
-                    adv.width = escape->scale * (h * art_width) + escape->scale * (escape->postspace * h);
+                    adv = escape->scale * (h * art_width) + escape->scale * (escape->postspace * h);
                 } else {
-                    adv.width = h * escape->scale;
+                    adv = h * escape->scale;
                 }
                 return strlen(gTextEscapeSequences.data[j].name) + 1;
             }
@@ -627,12 +622,11 @@ f32 CalculateTextWidth(GTextFont* font, const char* text, f32 xs) {
     i = 0;
     strlen(text);
     while (text[i]) {
-        TextAdvance adv;
-        adv.width = (f32)font->height;
+        FloatVal adv = (f32)font->height;
         int skip = EscWidth(text, i, font->height, adv);
         if (skip) {
             i += skip;
-            w += adv.width;
+            w += adv;
             continue;
         }
         const char* next;
@@ -952,12 +946,11 @@ f32 CalculateTextRenderWidth(int idx) {
     const char* s = gIngameTextBuffer[idx].text;
     strlen(s);
     while (s[i]) {
-        TextAdvance adv;
-        adv.width = (f32)font->height;
+        FloatVal adv = (f32)font->height;
         int skip = EscWidth(s, i, font->height, adv);
         if (skip) {
             i += skip;
-            w += adv.width;
+            w += adv;
             continue;
         }
         const char* next;
