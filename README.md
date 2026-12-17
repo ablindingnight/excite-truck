@@ -27,14 +27,14 @@ steers code generation, statements in an unnatural order, or an optimisation `#p
 function. Ordinary code that the original could have had (an unused function, a real helper, a project-wide
 compiler setting) is not a trick.
 
-**1,027** such sites have been found so far. As of 2026-12-17, **844 are fixed, 157 are open** and 26 were cleared after a second look.
-Of the open ones, 118 are tricks and 39 are suspected: mostly helpers used only once, with no proof either way. Six more are
+**1,028** such sites have been found so far. As of 2026-12-17, **846 are fixed, 145 are open** and 37 were cleared after a second look.
+Of the open ones, 110 are tricks and 35 are suspected: mostly helpers used only once, with no proof either way. Six more are
 approved for now but still artificial. The open number went up on 2026-12-16 because a fresh reading of the source added 41 sites, nearly
 half of them already fixed. The list is not complete yet: a sample suggests there may be well over a hundred more.
 
-The 26 cleared sites are not tricks: 19 are real functions (the shipped code, or a failed attempt to write it any ordinary way
-without them, shows that a separate function was there; their names are ours), and at 7 places the shipped game itself does
-something odd, such as storing a value that nothing reads.
+The 37 cleared sites are not tricks: 26 are real functions (the shipped code, or a failed attempt to write it any ordinary way
+without them, shows that a separate function was there; their names are ours), 3 are ordinary code that only looked odd, and
+at 8 places the shipped game itself does something odd, such as storing a value that nothing reads.
 
 Our count has been wrong before, so here is how. Until 2026-12-16 this page said 798 fixed of 1,005. That was too high: the tool
 took a site as fixed when its line had moved or been reworded, and some sites were listed twice. Reading the doubtful ones again put
@@ -46,7 +46,7 @@ Casts between our own look-alike vector and matrix types are counted separately:
 Fixing the open sites, without changing a single byte of the built game, is the remaining work.
 
 PC port: [Nice Crash](https://github.com/ablindingnight/nice-crash) builds this source as a native Windows game
-(you supply your own disc). Its latest release is [v0.5.0](https://github.com/ablindingnight/nice-crash/releases/tag/v0.5.0).
+(you supply your own disc). Its latest release is [v0.5.2](https://github.com/ablindingnight/nice-crash/releases/tag/v0.5.2).
 
 Names: about 1,460 functions that only had address names (`fn_XXXXXXXX`) were given descriptive names, proposed by
 a local model from each function's code and callers and then reviewed. Most names in the game code are our guesses,
