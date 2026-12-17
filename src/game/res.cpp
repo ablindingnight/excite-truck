@@ -836,7 +836,9 @@ void ForEachResourceInSet(int (*cb)(ResEntry*, u32, ResourceSet*, void*), void* 
 
 int ReleaseResource(void* res) { return DecrementResourceReference(res, 0, 0); }
 
-int ReleaseResourceWithCallback(void* p, void (*cb)(void*, void*), void* arg) { return DecrementResourceReference(p, cb, arg); }
+int ReleaseResourceWithCallback(void* p, void (*cb)(void*, void*), void* arg) {
+    return DecrementResourceReference(p, cb, arg);
+}
 
 void DeleteAsyncSetQueue(void);
 
@@ -1082,7 +1084,8 @@ Pool* gAsyncResourceSetPool;
 void* AsyncResourceSet::operator new(size_t size, const char* name) {
     void* p;
     if (gAsyncResourceSetPoolUsers == 0) {
-        gAsyncResourceSetPool = new ("AsyncResourceSet::pool") Pool("AsyncResourceSet::pool", 32, sizeof(AsyncResourceSet));
+        gAsyncResourceSetPool =
+            new ("AsyncResourceSet::pool") Pool("AsyncResourceSet::pool", 32, sizeof(AsyncResourceSet));
     }
     p = gAsyncResourceSetPool->Alloc();
     if (p) {
@@ -1109,7 +1112,9 @@ ResourceSet::~ResourceSet(void) {
     }
 }
 
-extern "C" int RestartAsyncResourceSet(AsyncResourceSet* resource_set, const char* name) { return resource_set->Reload(name); }
+extern "C" int RestartAsyncResourceSet(AsyncResourceSet* resource_set, const char* name) {
+    return resource_set->Reload(name);
+}
 
 extern "C" void FinishAsyncResourceSet(AsyncResourceSet* resource_set) { resource_set->Finish(); }
 

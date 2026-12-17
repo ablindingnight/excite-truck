@@ -401,7 +401,9 @@ int RacingOverlay::IsTimedLap(void) { return 0; }
 int RacingOverlay::ShowLapInfo(void) {
     RaceInfo* race = gRaceInfo;
     int q = (gRaceInfo->mode == 1 && gRaceInfo->stats->lap > 0);
-    return (((gRaceInfo->stats->last > 1.0f || gRaceInfo->stats->lap == gRaceInfo->info->laps) || q) && gRaceInfo->stats->lap_time < 5.0f) || race->stats->lap > race->info->laps;
+    return (((gRaceInfo->stats->last > 1.0f || gRaceInfo->stats->lap == gRaceInfo->info->laps) || q) &&
+            gRaceInfo->stats->lap_time < 5.0f) ||
+           race->stats->lap > race->info->laps;
 }
 
 enum { STATE_IDLE, STATE_LAP, STATE_TIMED };
@@ -510,9 +512,11 @@ void RacingOverlay::Draw(void) {
         for (j = 0; j < 4; j++, hit++) {
             if (hit->id >= 0) {
                 if (hit->damage_state > 9 && hit->damage_state < 13) {
-                    AddDashboardRow("KILLED", 100.0f * (1.0f - hit->damage), 100.0f * (1.0f - hit->display_damage), 8, 1.0f);
+                    AddDashboardRow("KILLED", 100.0f * (1.0f - hit->damage), 100.0f * (1.0f - hit->display_damage), 8,
+                                    1.0f);
                 } else {
-                    AddDashboardRow("DAMAGE", 100.0f * (1.0f - hit->damage), 100.0f * (1.0f - hit->display_damage), 8, 1.0f);
+                    AddDashboardRow("DAMAGE", 100.0f * (1.0f - hit->damage), 100.0f * (1.0f - hit->display_damage), 8,
+                                    1.0f);
                 }
             }
         }
@@ -627,8 +631,7 @@ void RacingOverlay::DrawStandings(void) {
     DrawFormattedString(1.0f, -0x100, 9, -280.0f, y, "%d. %s", gRaceInfo->stats->place,
                         gRaceInfo->racer->setup.driverName);
     y -= 20.0f;
-    for (i = gRaceInfo->stats->place + 1; i <= gRaceInfo->stats->place + after && i <= GetHumanPlayerCount();
-         i++) {
+    for (i = gRaceInfo->stats->place + 1; i <= gRaceInfo->stats->place + after && i <= GetHumanPlayerCount(); i++) {
         DrawFormattedString(1.0f, -1, 9, -280.0f, y, "%d. %s", i, GetCarInfoByOrder(i - 1)->setup.driverName);
         y -= 20.0f;
     }

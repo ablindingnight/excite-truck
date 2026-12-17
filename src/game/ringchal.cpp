@@ -1331,7 +1331,8 @@ static inline int TeleCheck(Arena& arena, PlayerData* player, u8* out) {
             V2C a;
             V2C b;
             f32 dz;
-            f32 dx;            a.SetXZ(t->mtx.pos);
+            f32 dx;
+            a.SetXZ(t->mtx.pos);
 
             b.SetXZ(race_car->mtx.pos);
             dx = a.x - b.x;
@@ -1599,7 +1600,8 @@ inline void RingChalMaster::DrawRings(void) const {
         GartElem arrow = *arrowIcon;
         if (arena.curSet > 0) {
             f32 k = LerpRange(0.0f, 0.1f, 0.0f, 1.0f, Time() - arena.stats->At(arena.curSet - 1)->time);
-            arrow.pos.y = Lerp(arrowIcon->pos.y + (arena.curSet - 1) * 40, arrowIcon->pos.y + arena.curSet * 40, Ease(k));
+            arrow.pos.y =
+                Lerp(arrowIcon->pos.y + (arena.curSet - 1) * 40, arrowIcon->pos.y + arena.curSet * 40, Ease(k));
         }
         DrawLayoutArtPart(l, &arrow, "arrow_art", 0);
     }
@@ -1722,8 +1724,10 @@ inline void RingChalMaster::Update(void) {
                     finish_time = gPhysicsTime;
                 }
                 if (arena.complete) {
-                    SafeStrCopy(results.challenge_complete_1, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_1"), 0x14);
-                    SafeStrCopy(results.challenge_complete_2, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_2"), 0x14);
+                    SafeStrCopy(results.challenge_complete_1, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_1"),
+                                0x14);
+                    SafeStrCopy(results.challenge_complete_2, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_2"),
+                                0x14);
                     SafeStrCopy(results.complete, "", 0x14);
                 } else {
                     SafeStrCopy(results.complete, GetLocalizedString("ResultsOverlay:TIMED_OUT"), 0x14);
@@ -1762,7 +1766,8 @@ inline void ObjSet::CheckTeleport(CollVolume* car) {
         V2C b;
         V2 d;
         f32 dx;
-        f32 dz;        a.SetXZ(t->mtx.pos);
+        f32 dz;
+        a.SetXZ(t->mtx.pos);
 
         b.SetXZ(car->mtx.pos);
         dx = a.x - b.x;

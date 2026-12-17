@@ -120,8 +120,9 @@ void PrintProfileTraceList(void) {
         DebugPrint("=======================================================");
         DebugPrint("prof: trace list %d", gProfileTraceCount);
         for (int i = 0; i < gProfileTraceCount; i++) {
-            DebugPrint(" %08d : %8d : %s:%d", gProfileTraceBuffer.entries[i].time, gProfileTraceBuffer.entries[i + 1].time - gProfileTraceBuffer.entries[i].time,
-                        gProfileTraceBuffer.entries[i].file, gProfileTraceBuffer.entries[i].line);
+            DebugPrint(" %08d : %8d : %s:%d", gProfileTraceBuffer.entries[i].time,
+                       gProfileTraceBuffer.entries[i + 1].time - gProfileTraceBuffer.entries[i].time,
+                       gProfileTraceBuffer.entries[i].file, gProfileTraceBuffer.entries[i].line);
         }
         DebugPrint("=======================================================");
     }

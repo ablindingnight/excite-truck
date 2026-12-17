@@ -283,11 +283,14 @@ PSysObj* CreatePSysObj(int nPart, int nStick, int nAnchor) {
     return new ("ppsys") PSysObj(nPart, nStick, nAnchor, 0);
 }
 
-PSysObj* CreatePSysObjFromDesc(const PSysDesc* desc) { return new ("ppsys") PSysObj(desc->nVerts, desc->nEdges, desc->nPins, desc->nLinks); }
+PSysObj* CreatePSysObjFromDesc(const PSysDesc* desc) {
+    return new ("ppsys") PSysObj(desc->nVerts, desc->nEdges, desc->nPins, desc->nLinks);
+}
 
 void DeletePSysObj(PSysObj* sys) { delete sys; }
 
-void InitPSys(PSys* sys, int vertex_count, const PanelVert* vertices, int edge_count, const PEdgeDesc* edges, int pin_count, const PPinDesc* pins) {
+void InitPSys(PSys* sys, int vertex_count, const PanelVert* vertices, int edge_count, const PEdgeDesc* edges,
+              int pin_count, const PPinDesc* pins) {
     int i;
     sys->nPart = 0;
     sys->nStick = 0;
@@ -366,7 +369,8 @@ static inline void ApplyAcceleration(PSys* sys, const RVec3* acceleration) {
     }
 }
 
-void StepPSysAndGetPoints(PSys* sys, RVec3* out, s32* point_count, const RVec3& org, const RVec3& up, const RVec3& push, const RVec3&) {
+void StepPSysAndGetPoints(PSys* sys, RVec3* out, s32* point_count, const RVec3& org, const RVec3& up, const RVec3& push,
+                          const RVec3&) {
     sys->org = org;
     sys->up = up;
     RVec3 acceleration;
@@ -395,8 +399,8 @@ void StepPSysWithForce(PSys* sys, const RVec3& org, const RVec3& up, const RVec3
 // particles (center) and their accumulated push (push).
 // The body of PushPSysFromBox (inline, name unproven): its vectors are declared where they are constructed; as an
 // inline body their stack slots ascend in construction order (sum, force, was, p, q, prev, v, d), as in retail.
-static inline void BoxPush(PSys* sys, const ValMatrix* box_frame, const RVec3& half, const RVec3& vel, int first, int last,
-                 RVec3* center, RVec3* push) {
+static inline void BoxPush(PSys* sys, const ValMatrix* box_frame, const RVec3& half, const RVec3& vel, int first,
+                           int last, RVec3* center, RVec3* push) {
     if (last < 0) {
         last = sys->nPart;
     }
@@ -454,8 +458,8 @@ static inline void BoxPush(PSys* sys, const ValMatrix* box_frame, const RVec3& h
     }
 }
 
-void PushPSysFromBox(PSys* sys, const ValMatrix* box_frame, const RVec3& half, const RVec3& vel, const RVec3& spin, int first, int last,
-                 RVec3* center, RVec3* push) {
+void PushPSysFromBox(PSys* sys, const ValMatrix* box_frame, const RVec3& half, const RVec3& vel, const RVec3& spin,
+                     int first, int last, RVec3* center, RVec3* push) {
     BoxPush(sys, box_frame, half, vel, first, last, center, push);
 }
 

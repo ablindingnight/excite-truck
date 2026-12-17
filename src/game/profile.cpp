@@ -37,7 +37,8 @@ public:
     virtual void Draw(void);
     virtual int Key(int key);
     char displayed[20]; // Physical span; original field semantics remain unknown.
-    char* text; int cursor;
+    char* text;
+    int cursor;
     GTextStyle font;
     bool active;
 };
@@ -47,46 +48,58 @@ public:
     virtual void Enter(void);
     virtual int Key(int key) {
         switch (key) {
-        case kKeyPause: {
-            ToggleShift();
-            break;
-        }
-        case kKeyUp: this->row=(this->row+3)%4; break;
-        case kKeyDown: this->row=(this->row+1)%4; break;
-        case kKeyLeft: this->column=(this->column+9)%10; break;
-        case kKeyRight: this->column=(this->column+1)%10; break;
-        case kKeyEnter: {
-            // row is declared before column: retail colours the column read after the row read (native colour fit).
-            int row;
-            int column=this->column;
-            if (column==9 && this->row==3) return 0;
-            if (column==8 && this->row==3) {
-                int i=textItem.cursor;
-                if (i==0) break;
-                int length=strlen(textItem.text);
-                if (length==0) break;
-                for (;i<=length;i++) textItem.text[i-1]=textItem.text[i];
-                textItem.cursor=textItem.cursor-1;
-                textItem.text[length-1]=0;
-                textItem.active=1;
-            } else {
-                row=this->row;
-                const char* keys=upper ? "!@#$%^&*()ABCDEFGHIJKLMNOPQRSTUVWXYZ. " : "1234567890abcdefghijklmnopqrstuvwxyz. ";
-                char ch=keys[row*10+column];
-                if (!textItem.active) {
-                    memset(textItem.text,0,17);
-                    textItem.cursor=0;
-                }
-                int length=strlen(textItem.text);
-                if (length==16) break;
-                for (int i=length;i>textItem.cursor;i--) textItem.text[i]=textItem.text[i-1];
-                textItem.text[textItem.cursor]=ch;
-                textItem.active=1;
-                textItem.cursor=textItem.cursor+1;
+            case kKeyPause: {
+                ToggleShift();
+                break;
             }
-            break;
-        }
-        default: return 0;
+            case kKeyUp:
+                this->row = (this->row + 3) % 4;
+                break;
+            case kKeyDown:
+                this->row = (this->row + 1) % 4;
+                break;
+            case kKeyLeft:
+                this->column = (this->column + 9) % 10;
+                break;
+            case kKeyRight:
+                this->column = (this->column + 1) % 10;
+                break;
+            case kKeyEnter: {
+                // row is declared before column: retail colours the column read after the row read (native colour fit).
+                int row;
+                int column = this->column;
+                if (column == 9 && this->row == 3) return 0;
+                if (column == 8 && this->row == 3) {
+                    int i = textItem.cursor;
+                    if (i == 0) break;
+                    int length = strlen(textItem.text);
+                    if (length == 0) break;
+                    for (; i <= length; i++)
+                        textItem.text[i - 1] = textItem.text[i];
+                    textItem.cursor = textItem.cursor - 1;
+                    textItem.text[length - 1] = 0;
+                    textItem.active = 1;
+                } else {
+                    row = this->row;
+                    const char* keys =
+                        upper ? "!@#$%^&*()ABCDEFGHIJKLMNOPQRSTUVWXYZ. " : "1234567890abcdefghijklmnopqrstuvwxyz. ";
+                    char ch = keys[row * 10 + column];
+                    if (!textItem.active) {
+                        memset(textItem.text, 0, 17);
+                        textItem.cursor = 0;
+                    }
+                    int length = strlen(textItem.text);
+                    if (length == 16) break;
+                    for (int i = length; i > textItem.cursor; i--)
+                        textItem.text[i] = textItem.text[i - 1];
+                    textItem.text[textItem.cursor] = ch;
+                    textItem.active = 1;
+                    textItem.cursor = textItem.cursor + 1;
+                }
+                break;
+            }
+            default:
+                return 0;
         }
         return 1;
     }
@@ -118,7 +131,8 @@ public:
                 if (row == 3 && column == 9) DrawTextFormatted(&font, x, y, "%cOK", 1);
                 else if (row == 3 && column == 8) DrawTextFormatted(&font, x, y, "%cBS", 1);
                 else {
-                    const char* keys = upper ? "!@#$%^&*()ABCDEFGHIJKLMNOPQRSTUVWXYZ. " : "1234567890abcdefghijklmnopqrstuvwxyz. ";
+                    const char* keys =
+                        upper ? "!@#$%^&*()ABCDEFGHIJKLMNOPQRSTUVWXYZ. " : "1234567890abcdefghijklmnopqrstuvwxyz. ";
                     DrawTextFormatted(&font, x, y, "%c%c", 1, keys[row * 10 + column]);
                 }
                 x = x + cellWidth;
@@ -127,8 +141,9 @@ public:
         }
     }
     ProfileTextState textItem;
-    int column,row;
-    bool upper; char shiftLabel[10];
+    int column, row;
+    bool upper;
+    char shiftLabel[10];
     void ToggleShift() {
         upper = !upper;
         const char* key = upper ? "UIKeyboard:SHIFT_UPPER" : "UIKeyboard:SHIFT_LOWER";
@@ -136,17 +151,18 @@ public:
         char* dst = shiftLabel;
         int n = 10;
         while ((*dst++ = *src++) != 0) {
-            if (--n <= 0) { dst[-1] = 0; break; }
+            if (--n <= 0) {
+                dst[-1] = 0;
+                break;
+            }
         }
     }
     GTextStyle font;
 };
 }
-typedef char CheckProfileFontSize[sizeof(GTextStyle)==0x14?1:-1];
-typedef char CheckProfileTextSize[sizeof(ProfileTextState)==0x4C?1:-1];
-typedef char CheckProfileKeyboardSize[sizeof(ProfileKeyboardState)==0x8C?1:-1];
-
-
+typedef char CheckProfileFontSize[sizeof(GTextStyle) == 0x14 ? 1 : -1];
+typedef char CheckProfileTextSize[sizeof(ProfileTextState) == 0x4C ? 1 : -1];
+typedef char CheckProfileKeyboardSize[sizeof(ProfileKeyboardState) == 0x8C ? 1 : -1];
 
 
 extern "C" {
@@ -304,7 +320,7 @@ void RefreshProfileSlotIcons(void) {
     int current = IdentGetCurrentSlot();
     
     for (int slot = 0; slot < 4; slot++) {
-        unsigned int valid=1;
+        unsigned int valid = 1;
         for (int j = 0; j < 3; j++) if (!IsCareerPathDoneInSlot(j, slot)) valid = 0;
         for (int j = 0; j < 2; j++) if (!IsChallengePathDoneInSlot(j, slot)) valid = 0;
         if (valid) UIHideGroup(slot + 1);
@@ -315,7 +331,8 @@ void RefreshProfileSlotIcons(void) {
 
 
 int ValidateProfileCreation(int slot) {
-    return !IdentIsSlotEmpty(slot) || ShowYesNoDialogWithPoll(GetLocalizedString("Profile:TITLE"), GetLocalizedString("Profile:CONFIRM_CREATE"), 0);
+    return !IdentIsSlotEmpty(slot) || ShowYesNoDialogWithPoll(GetLocalizedString("Profile:TITLE"),
+                                                              GetLocalizedString("Profile:CONFIRM_CREATE"), 0);
 }
 
 int DisplayProfileMenu(void) {
@@ -339,21 +356,29 @@ int DisplayProfileMenu(void) {
         sMenuEnd
     };
     MenuDesc desc={"demoprofile.lyt",0,0,0,0};
-    desc.items=items;
+    desc.items = items;
     UpdateSlotLabels();
     static ProfileMenu menu;
-    int done=0;
-    int result=-1;
+    int done = 0;
+    int result = -1;
     while (!done) {
         result = menu.Show(desc);
-        switch(result) {
-        case -1: done=1; break;
-        case 4: LoadProfileData(); break;
-        case 5: SaveAndUpdateSlotLabels(); break;
-        default: done=SelectOrCreateProfileSlot(result); break;
+        switch (result) {
+            case -1:
+                done = 1;
+                break;
+            case 4:
+                LoadProfileData();
+                break;
+            case 5:
+                SaveAndUpdateSlotLabels();
+                break;
+            default:
+                done = SelectOrCreateProfileSlot(result);
+                break;
         }
     }
-    return result!=-1;
+    return result != -1;
 }
 
 u8 gProfileSlotAvailable[8];
@@ -409,19 +434,19 @@ int ShowProfileSelectionMenu(int* slot, int (*confirm)(int), int create) {
         sMenuEnd
     };
     MenuDesc desc={"demoprofile.lyt",0,0,0,0};
-    desc.items=items;
+    desc.items = items;
     InitializePlayerProfiles(create);
-    int result=UIDoMappedDialog(&desc,-999,-999,1);
-    if (result==-1) return 0;
-    if (slot) *slot=result;
+    int result = UIDoMappedDialog(&desc, -999, -999, 1);
+    if (result == -1) return 0;
+    if (slot) *slot = result;
     return 1;
 }
 
-int ValidateProfileOverwrite(int slot){
-if(IdentIsSlotEmpty(slot))return 1;
-const char* message="Do you really want overwrite this profile?";
-const char* title="Create Profile";
-return ShowYesNoDialogWithPoll(title,message,0);
+int ValidateProfileOverwrite(int slot) {
+    if (IdentIsSlotEmpty(slot)) return 1;
+    const char* message = "Do you really want overwrite this profile?";
+    const char* title = "Create Profile";
+    return ShowYesNoDialogWithPoll(title, message, 0);
 }
 
 int SelectProfileToOverwrite(int* slot) { return ShowProfileSelectionMenu(slot, ValidateProfileOverwrite, 1); }
@@ -463,7 +488,8 @@ int ProfileTextState::Key(int key) {
     case 0x6F: {
         int length = strlen(text);
         int next = cursor + 1;
-        if(length < next) next=length; cursor=next;
+        if (length < next) next = length;
+        cursor = next;
         active = 1;
         break;
     }
@@ -486,10 +512,13 @@ void ProfileTextState::Draw(void) {
         font.color = 0xFF000000;
         int height = h;
         f32 width = CalculateTextWidth(font.font, text, font.width_scale);
-        width=font.scale*width;DrawColoredQuad(0xFFFFFFFF, x, y, x+width, y - (f32)height, 0.0f);
+        width = font.scale * width;
+        DrawColoredQuad(0xFFFFFFFF, x, y, x + width, y - (f32)height, 0.0f);
     }
-    f32 callY=y;f32 callX=x;
-    DrawColoredText(displayed, font.font, callX, callY, font.color, font.align, font.scale, kProfileTextDepth, font.width_scale);
+    f32 callY = y;
+    f32 callX = x;
+    DrawColoredText(displayed, font.font, callX, callY, font.color, font.align, font.scale, kProfileTextDepth,
+                    font.width_scale);
     // Original prefix starts at sp+0x10; capacity 18 is inferred from slot names,
     // not independently recoverable from the non-bounds-checked sprintf call.
     char prefix[18];
@@ -501,12 +530,17 @@ void ProfileTextState::Draw(void) {
 }
 
 void ProfileKeyboardState::Enter(void) {
-    f32 cellWidth;f32 width=(f32)w;f32 cellHeight=(f32)h/4.0f;cellWidth=width/10.0f;
+    f32 cellWidth;
+    f32 width = (f32)w;
+    f32 cellHeight = (f32)h / 4.0f;
+    cellWidth = width / 10.0f;
     f32 textWidth = CalculateTextWidth(font.font, "BS", font.width_scale);
-    textWidth=font.scale*textWidth;f32 fitWidth=(cellWidth-5.5f)/textWidth;
-    int fontHeight=GetGTextFontHeight(font.font);f32 heightGap=cellHeight-5.5f;f32 fitHeight=heightGap/(f32)fontHeight;
+    textWidth = font.scale * textWidth;
+    f32 fitWidth = (cellWidth - 5.5f) / textWidth;
+    int fontHeight = GetGTextFontHeight(font.font);
+    f32 heightGap = cellHeight - 5.5f;
+    f32 fitHeight = heightGap / (f32)fontHeight;
     font.scale = MinF(fitHeight, fitWidth);
     upper = 0;
     ToggleShift();
 }
-

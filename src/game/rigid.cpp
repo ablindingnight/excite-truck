@@ -177,8 +177,8 @@ static inline ImpRec* AllocImp(void) {
     return 0;
 }
 
-void RigidBody::Push(CollShape* obj, void* by, const RVec3* impulse, const RVec3* at, int kind, const RVec3* at2, void* c,
-                     f32 weight) {
+void RigidBody::Push(CollShape* obj, void* by, const RVec3* impulse, const RVec3* at, int kind, const RVec3* at2,
+                     void* c, f32 weight) {
     if (nImp < 16) {
         ImpRec* p = AllocImp();
         if (p) {
@@ -291,7 +291,8 @@ void RigidBody::Update(void) {
                         p->v.x += q->v.x;
                         p->v.y += q->v.y;
                         p->v.z += q->v.z;
-                        mid.Set(Lerp(p->at.x, q->at.x, 0.5f), Lerp(p->at.y, q->at.y, 0.5f), Lerp(p->at.z, q->at.z, 0.5f));
+                        mid.Set(Lerp(p->at.x, q->at.x, 0.5f), Lerp(p->at.y, q->at.y, 0.5f),
+                                Lerp(p->at.z, q->at.z, 0.5f));
                         p->at = mid;
                         imps[j] = imps[--nImp];
                     }
@@ -449,7 +450,9 @@ s32 RigidBody::FillPacket(RPacket* packet) {
     return 0x20;
 }
 
-void RigidBody::OnHit(const RVec3* applied_force, const RVec3* at, int kind, void* c) { AddForceAt(*applied_force, *at); }
+void RigidBody::OnHit(const RVec3* applied_force, const RVec3* at, int kind, void* c) {
+    AddForceAt(*applied_force, *at);
+}
 
 extern "C" void AllocExternalImpulseTable(int n) {
     gMaxExternalImpulses = n;
