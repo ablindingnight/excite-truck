@@ -103,8 +103,8 @@ s32 GetDeityCarLap(s32 car);
 
 
 
-HybridDriver* gHybridDrivers[4];
-u8* gReplayPacketBuffers[4];
+HybridDriver* gHybridDrivers[kLocalPlayerSlots];
+u8* gReplayPacketBuffers[kLocalPlayerSlots];
 
 s32 gHybridDriverCount;
 f32 lbl_8055E51C;

@@ -3,6 +3,12 @@
 // phystask.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
+// Local input and hybrid-driver storage, not a gameplay player promise.
+enum LocalPlayerLimits {
+    kLocalPlayerSlots = 4,
+};
+
+
 struct StatePacket;
 
 extern "C" {

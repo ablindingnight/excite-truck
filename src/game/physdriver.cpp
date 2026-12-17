@@ -33,7 +33,7 @@ bool gDriverInputInitialized;
 bool gDriverSmoothing;
 bool gPhysDriversReady;
 
-PhysDriver* gPhysDrivers[4];
+PhysDriver* gPhysDrivers[kLocalPlayerSlots];
 
 f32 gForceFeedbackDeadbandWidth = 0.15f;
 f32 gForceFeedbackTorqueGain = 1.0f;
@@ -61,7 +61,7 @@ int ResetPhysicsFlagsAndState(void) {
     gPhysDriversReady = true;
     gDriverInputInitialized = false;
     gDriverSmoothing = false;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < kLocalPlayerSlots; i++) {
         gPhysDrivers[i] = 0;
     }
     InitDriverInput();
@@ -69,7 +69,7 @@ int ResetPhysicsFlagsAndState(void) {
 }
 
 void FreePhysDrivers(void) {
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < kLocalPlayerSlots; i++) {
         SetControllerForceFeedbackEnabled(0, i);
         if (gPhysDrivers[i]) {
             delete gPhysDrivers[i];
@@ -526,7 +526,7 @@ extern "C" void PhysDriverUpdate(f32 dt) {
         PhysDriver* d;
         GamePanic("I don't expect PhysDriverUpdate (fg) to be used");
         InitializeJoyStatus(1);
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < kLocalPlayerSlots; i++) {
             d = gPhysDrivers[i];
             if (d) {
                 d->Update(dt);
@@ -545,7 +545,7 @@ extern "C" void UpdatePhysDrivers(f32 dt) {
             PhysDriver* d;
             int i;
             InitializeJoyStatus(1);
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < kLocalPlayerSlots; i++) {
                 d = gPhysDrivers[i];
                 if (d) {
                     d->Update(dt);
@@ -553,7 +553,7 @@ extern "C" void UpdatePhysDrivers(f32 dt) {
             }
         } else {
             int i;
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < kLocalPlayerSlots; i++) {
                 PhysDriver* d = gPhysDrivers[i];
                 if (d) {
                     d->rumC[0] = 0.0f;
@@ -578,7 +578,7 @@ extern "C" void InitDriverInput(void) {
     PhysDriver* d;
     SyncOptionBool(8, "smoothing", &gDriverSmoothing);
     gDriverInputInitialized = true;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < kLocalPlayerSlots; i++) {
         d = gPhysDrivers[i];
         if (d) {
             d->Init();
