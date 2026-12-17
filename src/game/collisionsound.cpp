@@ -85,11 +85,11 @@ inline void ScaleVInto(const RVec3& p,float f,RVec3& result){result.x=p.x*f;resu
 int IsCarAgainstWorld(const CollShape* self,int kind){int result=0;int kinds[2];kinds[0]=self->surface;int selected=-1;kinds[1]=kind;if(kinds[0]==109)selected=0;else if(kinds[1]==109)selected=1; if(selected!=-1)switch(kinds[!selected]){case 1:case 110:result=1;break;}return result;}
 
 CarBody* GetCarBodyFromContact(CollShape* self) {
- CollVolume* p=self->owner;
- if(p){bool car=false;int tag=p->type;
- if(tag=='CAR '||tag=='PCAR'||tag=='ACAR'||tag=='NCAR')car=true;
- if(car)return (CarBody*)p;}
- return 0;
+    CollVolume* owner = self->owner;
+    if (owner && IsCar(owner)) {
+        return static_cast<CarBody*>(owner);
+    }
+    return 0;
 }
 
 s32 SkipCollisionSoundEvent(u8*, s32){return 0x14;}
@@ -108,10 +108,17 @@ void ProcessCollisionResponse(CollShape* first,CollShape* second,const RVec3& po
  RVec3 vectorA=inputA;RVec3 vectorB=inputB;
  if(!first->owner){CollShape* temp=first;first=second;second=temp;ScaleVInto(vectorA,-1.0f,vectorA);ScaleVInto(vectorB,-1.0f,vectorB);if(second)kind=second->surface;}
  RVec3 firstVelocity,relative,secondVelocity;
- ((RigidBody*)first->owner)->VelAt(&firstVelocity,&position);
- if(second&&second->owner)((RigidBody*)second->owner)->VelAt(&secondVelocity,&position);
- else{secondVelocity.x=0.0f;secondVelocity.y=0.0f;secondVelocity.z=0.0f;}
- relative.x=firstVelocity.x-secondVelocity.x;relative.y=firstVelocity.y-secondVelocity.y;relative.z=firstVelocity.z-secondVelocity.z;
+    first->Body()->VelAt(&firstVelocity, &position);
+    if (second && second->owner) {
+        second->Body()->VelAt(&secondVelocity, &position);
+    } else {
+        secondVelocity.x = 0.0f;
+        secondVelocity.y = 0.0f;
+        secondVelocity.z = 0.0f;
+    }
+    relative.x = firstVelocity.x - secondVelocity.x;
+    relative.y = firstVelocity.y - secondVelocity.y;
+    relative.z = firstVelocity.z - secondVelocity.z;
  float impact=PSVECDotProduct(&vectorB,&vectorA);
  bool allowed=true;int special=0;u32 offset=(u32)kind-107u;if(offset<=3u){if((1u<<offset)&13u)special=1;}if(!special&&kind>=8)allowed=false;
  CarBody* firstCar=GetCarBodyFromContact(first);
