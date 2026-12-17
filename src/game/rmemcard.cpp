@@ -113,7 +113,7 @@ struct Writer {
             }
             res = result;
             if (res == 0 || res == NAND_RESULT_EXISTS) {
-                NAND_START(NANDOpenAsync((const char*)name, (NANDFileInfo*)file, (u8)2, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&user), "NANDOpenAsync", kWriterOpening, 0);
+                NAND_START(NANDOpenAsync(name, (NANDFileInfo*)file, 2, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&user), "NANDOpenAsync", kWriterOpening, 0);
             } else {
                 if (res == NAND_RESULT_MAXFILES) {
                     gSavingDisabled = 1;
@@ -129,7 +129,7 @@ struct Writer {
             }
             res = result;
             if (res == 0) {
-                NAND_START(NANDWriteAsync((NANDFileInfo*)file, (const void*)buf, (u32)len, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&user), "NANDWriteAsync", kWriterWriting, 1);
+                NAND_START(NANDWriteAsync((NANDFileInfo*)file, buf, len, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&user), "NANDWriteAsync", kWriterWriting, 1);
             } else {
                 Fail("NANDOpenAsync", res);
             }
@@ -331,7 +331,7 @@ void ReturnToWiiMenu(void) { ResetSystem(1); }
 
 void ValidateMemoryCardSpace(s32 size) {
     u32 answer = 0;
-    s32 r = NANDCheck((u32)((size + 0x3FFF) / 0x4000 + 4), (u32)2, (u32*)&answer);
+    s32 r = NANDCheck((u32)((size + 0x3FFF) / 0x4000 + 4), 2, &answer);
     if (r == 0) {
     retry:
         if (answer & 1) {
@@ -368,10 +368,10 @@ void ValidateMemoryCardSpace(s32 size) {
 int test_banner_ok(void) {
     u8 file[0x8C];
     int ok = 0;
-    s32 r = NANDOpen((const char*)("banner.bin"), (NANDFileInfo*)file, (u8)1);
+    s32 r = NANDOpen("banner.bin", (NANDFileInfo*)file, 1);
     if (r == 0) {
         u32 len = 0;
-        if (NANDGetLength((NANDFileInfo*)file, (u32*)&len) == 0) {
+        if (NANDGetLength((NANDFileInfo*)file, &len) == 0) {
             if (len == 0xF0A0) {
                 DebugPrint("rmemcard: test_banner_ok: banner is ok");
                 ok = 1;
@@ -391,7 +391,7 @@ int test_banner_ok(void) {
 int ValidateNANDFile(const char* name) {
     u8 file[0x8C];
     int ok = 0;
-    if (NANDOpen((const char*)name, (NANDFileInfo*)file, (u8)1) == 0) {
+    if (NANDOpen(name, (NANDFileInfo*)file, 1) == 0) {
         ok = 1;
         NANDClose((NANDFileInfo*)file);
     }
@@ -400,7 +400,7 @@ int ValidateNANDFile(const char* name) {
 
 void DeleteSaveFile(const char* name) {
     DebugPrint("rmemcard: deleting %s", name);
-    s32 r = NANDDelete((const char*)name);
+    s32 r = NANDDelete(name);
     if (r != 0) {
         DebugPrint("rmemcard: NANDDelete returned %d! (%s)", r, name);
     }
@@ -501,7 +501,7 @@ int ReadMemoryCardFile(const char* name, void* dst, s32 size) {
         }
         return 0;
     }
-    s32 r = NANDOpen((const char*)name, (NANDFileInfo*)file, (u8)1);
+    s32 r = NANDOpen(name, (NANDFileInfo*)file, 1);
     if (r != 0) {
         DebugPrint("rmemcard: NANDOpen (R) returns %d", r);
         if (first) {
@@ -514,12 +514,12 @@ int ReadMemoryCardFile(const char* name, void* dst, s32 size) {
         if (size > 0x55730) {
             GamePanic("memcard: too big for ASYNC_MEMCARD_BYTES (%d > %d)", size, 0x55730);
         }
-        got = NANDRead((NANDFileInfo*)file, (void*)gMemcardAsyncBuffer, (u32)size);
+        got = NANDRead((NANDFileInfo*)file, gMemcardAsyncBuffer, (u32)size);
         if (got == size) {
             memcpy(dst, gMemcardAsyncBuffer, size);
         }
     } else {
-        got = NANDRead((NANDFileInfo*)file, (void*)dst, (u32)size);
+        got = NANDRead((NANDFileInfo*)file, dst, (u32)size);
     }
     if (got != size) {
         DebugPrint("rmemcard: NANDRead returns %d", got);

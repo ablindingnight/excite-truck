@@ -63,7 +63,7 @@ int gResetRequestCount;  // reset requests
 extern "C" {
 
 void ReportPowerButtonPress(void) {
-    OSReport((const char*)("POWER BUTTON!\n"));
+    OSReport("POWER BUTTON!\n");
     gPowerButtonPressed = 1;
 }
 
@@ -100,7 +100,7 @@ void HandleDVDStatus(u32 count) {
     }
     if (gDiscState != gLastDiscState) {
         gLastDiscState = gDiscState;
-        OSReport((const char*)("DVDError: %d\n"), gDiscState);
+        OSReport("DVDError: %d\n", gDiscState);
     }
     if (GXGetOverflowCount()) {
         HandleGxFifoOverflow();
@@ -170,13 +170,13 @@ int IsDiscErrorActive(void) { return gDiscState != kDiscOk; }
 int IsResetRequested(void) { return gDiscState == kDiscResetRequested; }
 
 void SetupSystemCallbacks(void) {
-    VISetPostRetraceCallback((VIRetraceCallback)HandleDVDStatus);
-    OSSetPowerCallback((OSStateCallback)ReportPowerButtonPress);
+    VISetPostRetraceCallback(HandleDVDStatus);
+    OSSetPowerCallback(ReportPowerButtonPress);
 }
 
 // The disc-error reset request: never called in this build (the linker strips its code, while the object keeps its string).
 static void QueueReset(void) {  /* Helper name unproven */
-    OSReport((const char*)("drQueueReset!"));
+    OSReport("drQueueReset!");
 }
 
 void ClearPostRetraceCallback(void) {
