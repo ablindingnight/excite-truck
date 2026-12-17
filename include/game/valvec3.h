@@ -38,10 +38,10 @@ struct ValVec3 : Vec {
 
 typedef ValVec3 PlainRVec3;
 
-struct RVec3 : PlainRVec3 {
+struct RVec3 : ValVec3 {
     RVec3(void) {}
-    RVec3(const PlainRVec3& v) : PlainRVec3(v) {}
-    RVec3& operator=(const PlainRVec3& v) {
+    RVec3(const ValVec3& v) : ValVec3(v) {}
+    RVec3& operator=(const ValVec3& v) {
         x = v.x;
         y = v.y;
         z = v.z;
@@ -52,7 +52,7 @@ struct RVec3 : PlainRVec3 {
         y = b;
         z = c;
     }
-    RVec3& operator+=(const PlainRVec3& v) {
+    RVec3& operator+=(const ValVec3& v) {
         x += v.x;
         y += v.y;
         z += v.z;

@@ -297,8 +297,8 @@ static inline f32 ClampExt(f32 v, f32 e) {
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
-void ProcessCollisionResponse(CollShape* a, CollShape* b, const PlainRVec3& at, const PlainRVec3& f,
-                              const PlainRVec3& n, int surface);  // collision sound
+void ProcessCollisionResponse(CollShape* a, CollShape* b, const ValVec3& at, const ValVec3& f,
+                              const ValVec3& n, int surface);     // collision sound
 
 extern "C" {
 }
@@ -544,8 +544,8 @@ void DispatchSphereContact(CollShape* shape, CollShape* other_shape, const RVec3
 }
 
 
-void ProcessCollisionResponse(CollShape* a, CollShape* b, const PlainRVec3& at, const PlainRVec3& f,
-                              const PlainRVec3& n, int surface);  // collision sound
+void ProcessCollisionResponse(CollShape* a, CollShape* b, const ValVec3& at, const ValVec3& f,
+                              const ValVec3& n, int surface);     // collision sound
 
 // Sphere (c, r) of p against the point at: a spring push along the normal, then friction from the body.
 int CollideSphereWithPoint(CollShape* shape, const RVec3* sphere_center, const RVec3* contact_point, int surface,
@@ -1606,7 +1606,7 @@ int IntersectRayBox(const RVec3* from, const RVec3* dir, f32* t, const ValMatrix
 
 // One box half-axis: direction and extent.
 struct BoxAxis {
-    PlainRVec3 dir;
+    ValVec3 dir;
     f32 ext;
 };
 

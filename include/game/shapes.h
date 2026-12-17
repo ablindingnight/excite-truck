@@ -30,7 +30,7 @@ public:
     SphereShape(u32 a, u32 swap);  // from file data, byte-swapped when `swap`
     // Parameter form, inlined into every builder (ball, mutphob, obstacles, trackobj, wheel). The owner test reads
     // the member: the call stays even though trackobj passes a null owner.
-    SphereShape(CollVolume* o, const ValMatrix* m, f32 k, f32 s, f32 r, const PlainRVec3& c)
+    SphereShape(CollVolume* o, const ValMatrix* m, f32 k, f32 s, f32 r, const ValVec3& c)
         : CollShape(m, o, 'SPHR', k, s) {
         center = c;
         radius = r;
@@ -71,7 +71,7 @@ public:
 // along it; bounded by the larger. Built only by obstacles' inlined constructor.
 class FlatSphereShape : public SphereShape {
 public:
-    FlatSphereShape(CollVolume* o, const ValMatrix* m, f32 k, f32 s, f32 a, f32 b, const PlainRVec3& c)
+    FlatSphereShape(CollVolume* o, const ValMatrix* m, f32 k, f32 s, f32 a, f32 b, const ValVec3& c)
         : SphereShape(o, m, k, s, MaxF(a, b), c) {
         across = a;
         along = b;
@@ -113,7 +113,7 @@ class OffsetSphereShape : public SphereShape {
 public:
     virtual void vf1C(const RVec3& force, const RVec3& contact_point, int kind, void* c);
     virtual void Reset(void);
-    PlainRVec3 localOffset;  // offset 0x54: the local centre is reset from here
+    ValVec3 localOffset;     // offset 0x54: the local centre is reset from here
     u8 pad60[0x78 - 0x60];
     u8 b78;                  // offset 0x78
 };

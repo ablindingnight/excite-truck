@@ -1562,9 +1562,9 @@ void PreStepCarBody(CarBody* car) {
             if (car->air_spin_direction) {
                 f32 sgn = car->air_spin_direction == 1 ? -1.0f : 1.0f;
                 yaw = (10.0f * 6.2831855f) * sgn;
-                PlainRVec3 fwd = car->mtx.rot.z;
+                ValVec3 fwd = car->mtx.rot.z;
                 fwd.y = 0.0f;
-                PlainRVec3 v = dir;
+                ValVec3 v = dir;
                 v.y = 0.0f;
                 int behind = PSVECDotProduct(&fwd, &v) < 0.0f;
                 if (behind) {

@@ -75,7 +75,7 @@ void DrawTrackModelTree(TNode* n);
 extern "C" {
 inline void CopyTrackVertex(TVtx* dst, const TVtx* src) { *dst = *src; }
 
-inline void CopyVector3Components(f32* dst, const PlainRVec3& src) {
+inline void CopyVector3Components(f32* dst, const ValVec3& src) {
     dst[0] = src.x;
     dst[1] = src.y;
     dst[2] = src.z;
