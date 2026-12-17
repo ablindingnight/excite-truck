@@ -51,7 +51,7 @@ struct MenuItem {
         type = 3;
         name = n;
         data = t;
-        arg0 = (int)context.value;
+        arg0 = context.value;
         arg1 = 0;
     }
     // A text item with the default caption (captionctx.h).

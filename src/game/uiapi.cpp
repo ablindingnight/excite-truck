@@ -658,7 +658,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
     }
     case kWidgetColumn: {
         UIStyle* column = FindStyle(styles, desc->name, 0xd);
-        p = new ("Column") Column((FormattedChoiceDescriptor*)desc, (UITable*)(column ? column->value : (void*)gGenericUITable), (int)(column ? column->arg1 : 0));
+        p = new ("Column") Column((FormattedChoiceDescriptor*)desc, (UITable*)(column ? column->value : gGenericUITable), (int)(column ? column->arg1 : 0));
         widgets[count++] = p;
         break;
     }
@@ -704,7 +704,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         value = FindStyle(styles, desc->style, 2);
         UIStyle* text = FindStyle(styles, desc->style, 3);
         const char* path = text ? (const char*)text->value : desc->name;
-        void* watched = useStyle ? (void*)desc->style : (value ? value->value : 0);
+        void* watched = useStyle ? desc->style : (value ? value->value : 0);
         if (strstr(path, ".img")) {
             p = new ("imgstamproll") gText(desc->x, desc->y, desc->kind, new ("imgimg") AnimationPrefix(path, desc->dx, desc->dy), watched);
             widgets[count++] = p;
@@ -806,7 +806,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
     }
     case kWidgetSpinControl: {
         UIStyle* spin = FindStyle(styles, desc->style, 0xc);
-        void* target = spin ? spin->value : (void*)&sDefaultSpin;
+        void* target = spin ? spin->value : &sDefaultSpin;
         s32 left, x, right, line;
         switch (desc->flags) {
         case 0:
@@ -841,7 +841,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         s32 left, x, right, line;
         GetSpinCtlLayout(&left, &x, &right, &line, desc->x, desc->y, desc->dx);
         p = new ("MutableMulti") MutableMulti(desc->x, desc->y, desc->dx, desc->dy, desc->flags,
-                               (MenuWidget*)(list ? list->arg1 : (void*)&sDefaultMulti));
+                               (MenuWidget*)(list ? list->arg1 : &sDefaultMulti));
         widgets[count++] = p;
         break;
     }
@@ -860,11 +860,11 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
             }
             s32 left, x, right, line;
             GetSpinCtlLayout(&left, &x, &right, &line, desc->x, desc->y, desc->dx);
-            p = new ("Multi") Multi(x, desc->y, (int*)value, (const char*)list, desc->flags, left, right, line);
+            p = new ("Multi") Multi(x, desc->y, (int*)value, list, desc->flags, left, right, line);
             widgets[count++] = p;
             break;
         }
-        p = new ("Multi") Multi(desc->x, desc->y, (int*)value, (const char*)list, desc->flags, 0, 0, 0);
+        p = new ("Multi") Multi(desc->x, desc->y, (int*)value, list, desc->flags, 0, 0, 0);
         widgets[count++] = p;
         break;
     }
@@ -921,36 +921,36 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         UIStyle* view = FindStyle(styles, desc->style, 0xb);
         p = new ("ListBox") ListBox(desc->x, desc->y, desc->dx, desc->dy, list ? (StringList*)list->value : gGenericList,
                                (int*)(selected ? selected->value : &gUIDefaultIntValue),
-                               (ObservedListViewport*)(view ? view->value : (void*)&sDefaultView));
+                               (ObservedListViewport*)(view ? view->value : &sDefaultView));
         widgets[count++] = p;
         break;
     }
     case kWidgetVerticalScrollBar: {
         UIStyle* view = FindStyle(styles, desc->style, 0xb);
         p = new ("VScrollBar") ScrollBar(desc->x - 3, desc->y + 21, desc->dx, desc->dy - 40,
-                               view ? view->value : (void*)&sDefaultView, 0);
+                               view ? view->value : &sDefaultView, 0);
         widgets[count++] = p;
-        p = new ("ScrollBtn") ScrollBtn(desc->x, desc->y, (ObservedScrollState*)(view ? view->value : (void*)&sDefaultView), -1, GetUIArrowImage(2, 0));
+        p = new ("ScrollBtn") ScrollBtn(desc->x, desc->y, (ObservedScrollState*)(view ? view->value : &sDefaultView), -1, GetUIArrowImage(2, 0));
         widgets[count++] = p;
-        p = new ("ScrollBtn") ScrollBtn(desc->x, desc->y + desc->dy - 18, (ObservedScrollState*)(view ? view->value : (void*)&sDefaultView), 1, GetUIArrowImage(3, 0));
+        p = new ("ScrollBtn") ScrollBtn(desc->x, desc->y + desc->dy - 18, (ObservedScrollState*)(view ? view->value : &sDefaultView), 1, GetUIArrowImage(3, 0));
         widgets[count++] = p;
         break;
     }
     case kWidgetHorizontalScrollBar: {
         UIStyle* view = FindStyle(styles, desc->style, 0xb);
         p = new ("HScrollBar") ScrollBar(desc->x + 21, desc->y, desc->dx - 40, desc->dy,
-                               view ? view->value : (void*)&sDefaultView, 1);
+                               view ? view->value : &sDefaultView, 1);
         widgets[count++] = p;
-        p = new ("ScrollBtn") ScrollBtn(desc->x, desc->y + 3, (ObservedScrollState*)(view ? view->value : (void*)&sDefaultView), -1, GetUIArrowImage(0, 0));
+        p = new ("ScrollBtn") ScrollBtn(desc->x, desc->y + 3, (ObservedScrollState*)(view ? view->value : &sDefaultView), -1, GetUIArrowImage(0, 0));
         widgets[count++] = p;
-        p = new ("ScrollBtn") ScrollBtn(desc->x + desc->dx - 18, desc->y + 3, (ObservedScrollState*)(view ? view->value : (void*)&sDefaultView), 1, GetUIArrowImage(1, 0));
+        p = new ("ScrollBtn") ScrollBtn(desc->x + desc->dx - 18, desc->y + 3, (ObservedScrollState*)(view ? view->value : &sDefaultView), 1, GetUIArrowImage(1, 0));
         widgets[count++] = p;
         break;
     }
     case kWidgetControlBinding: {
         UIStyle* control = FindStyle(styles, desc->style, 4);
         p = new ("CDetect") CDetect(desc->x, desc->y, control ? (const char*)control->arg1 : "Unmapped control",
-                               (Binding*)(control ? control->value : (void*)&sDefaultControl), 6);
+                               (Binding*)(control ? control->value : &sDefaultControl), 6);
         widgets[count++] = p;
         break;
     }
@@ -972,7 +972,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
     }
     case kWidgetMenuImage: {
         UIStyle* menu = FindStyle(styles, desc->style, 0xe);
-        p = new ("MenuImage") MenuImage(desc, menu ? menu->value : (void*)gGenericButtonList);
+        p = new ("MenuImage") MenuImage(desc, menu ? menu->value : gGenericButtonList);
         widgets[count++] = p;
         break;
     }
@@ -1011,7 +1011,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
     }
     case kWidgetButtonList: {
         UIStyle* menu = FindStyle(styles, desc->style, 0xe);
-        p = new ("ButtonList") ButtonList((CycleList*)(menu ? menu->value : (void*)gGenericButtonList), desc);
+        p = new ("ButtonList") ButtonList((CycleList*)(menu ? menu->value : gGenericButtonList), desc);
         widgets[count++] = p;
         break;
     }
@@ -1030,7 +1030,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
     case kWidgetTopTabDisplay: {
         UIStyle* tabs = FindStyle(styles, desc->style, 0xf);
         UIStyle* text = FindStyle(styles, desc->style, 3);
-        void* first = tabs ? tabs->value : (void*)gGenericTabList;
+        void* first = tabs ? tabs->value : gGenericTabList;
         p = new ("TopTabDisplay") TopTabDisplay(first, desc, text ? text->value : 0);
         widgets[count++] = p;
         break;
@@ -1400,7 +1400,7 @@ extern "C" s32 default_ok_dialog_poll(void);
 extern "C" void ShowOkDialogWithPoll(const char* title, const char* message, int (*poll)(int*)) {
     int result = 2;
     const char* caption = "Button - OK";
-    Window* active = (Window*)GetActiveWidgetWindow();
+    Window* active = GetActiveWidgetWindow();
     if (active) {
         UIHideGroup(0x1F);
     }
@@ -1441,7 +1441,7 @@ public:
 
 // UIYesNoBox: returns 1 for yes.
 extern "C" int ShowYesNoDialog(const char* title, const char* message, int (*poll)(int*), int defaultNo) {
-    Window* active = (Window*)GetActiveWidgetWindow();
+    Window* active = GetActiveWidgetWindow();
     if (active) {
         UIHideGroup(0x1F);
     }

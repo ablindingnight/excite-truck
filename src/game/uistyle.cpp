@@ -264,7 +264,7 @@ void CalculateTextBounds(int style,const char* text,f32 x,f32 y,f32* outLeft,f32
         for(int i=0;i<lines;i++) {
             const char* end=strchr(text,10);
             int n;
-            if(end) n=(int)(end-text);
+            if(end) n=end-text;
             else n=(int)strlen(text);
             if(s->bitmap_font) width=StyleMaximum(width,(f32)CalculateFontStringWidth(s->bitmap_font,text,n));
             if(s->TextFont()) {
@@ -430,7 +430,7 @@ void DrawStyledTextWithEffects(int style,int x,int y,const char* text,u32 frame)
         int i=0;
         if(lines>0) for(;i<lines;i++) {
             const char* end=strchr(text,10);
-            int n=end?(int)(end-text):(int)strlen(text);
+            int n=end?(end-text):(int)strlen(text);
             int dy=alternate?(int)s->on_offset_y:(int)s->off_offset_y;
             int dx=alternate?(int)s->on_offset_x:(int)s->off_offset_x;
             FormatAndDrawText(s->bitmap_font,0,s->alignment_flags,x+dx,y+dy,text,n);
@@ -538,7 +538,7 @@ void DrawStyledLabel(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 un
         int shadow=initialShadow;
         for(int i=0;i<lines;i++) {
             const char* end=strchr(text,10);
-            int n=end?(int)(end-text):(int)strlen(text);
+            int n=end?(end-text):(int)strlen(text);
             strncpy(line,text,n);line[n]=0;
             f32 px,py;
             f32 lineX=x+(f32)(alternate?(int)s->on_offset_x:(int)s->off_offset_x);

@@ -324,7 +324,7 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
                 break;
             case kKeyEnter:
                 PlayUISound(2);
-                return (int)cfg->entries[sel].result;
+                return cfg->entries[sel].result;
             }
         }
         int (*check)(u8* p) = cfg->check;
@@ -511,13 +511,13 @@ inline int MemCardDialogMgr::Run(const McDialogCfg* cfg) {
         MenuItem(SetupMemCardMenuItems),
         MenuItem("#title", cfg->title, CaptionContext(strlen(cfg->title))),
         MenuItem("#msg", cfg->text, CaptionContext(strlen(cfg->text))),
-        MenuItem("#option_1", 0, 0, (int)choices[0].result, 0),
+        MenuItem("#option_1", 0, 0, choices[0].result, 0),
         MenuItem("#option_1", choices[0].title),
-        MenuItem("#option_2", 0, 0, (int)choices[1].result, 0),
+        MenuItem("#option_2", 0, 0, choices[1].result, 0),
         MenuItem("#option_2", choices[1].title),
-        MenuItem("#option_3", 0, 0, (int)choices[2].result, 0),
+        MenuItem("#option_3", 0, 0, choices[2].result, 0),
         MenuItem("#option_3", choices[2].title),
-        MenuItem("#option_4", 0, 0, (int)choices[3].result, 0),
+        MenuItem("#option_4", 0, 0, choices[3].result, 0),
         MenuItem("#option_4", choices[3].title),
         sMenuEnd,
     };

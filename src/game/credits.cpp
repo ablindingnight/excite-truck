@@ -331,7 +331,7 @@ extern "C" void ParseCreditItem(CreditItemFields* self,ValueNode* node) {
     if(!strcasecmp(type,"string")) {
         self->name=node->GetValue("name");
         SetCreditItemType(self,3);
-        self->data=(void*)node->GetValue("text");self->arg0=0;
+        self->data=node->GetValue("text");self->arg0=0;
     } else if(!strcasecmp(type,"firetext")) {
         CreditsFireText* state=new("TextWoot") CreditsFireText;
         state->Set(node->GetIntValue("style"),node->GetValue("text"),node->GetFloat("timer",(0.0f)));

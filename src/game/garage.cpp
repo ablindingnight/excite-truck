@@ -668,7 +668,7 @@ public:
                         ui->SetAnim(vehicle->colors[vehicle->default_color]);
                     }
                 }
-                const char* text = GetLocalizedString((const char*)message);
+                const char* text = GetLocalizedString(message);
                 if (text != message) {
                     SafeStrCopy(message, text, 0x80);
                 }
