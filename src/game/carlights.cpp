@@ -59,7 +59,6 @@ static inline void Rotate(ValVec3* out, const Mat3* axes, f32 x, f32 y, f32 z) {
 
 
 
-static const QuadIdx gCarLightQuadIndices = {{0, 1, 2, 1, 2, 3}};
 
 s32 gCarLightsTexture = -1;  // flare texture
 s32 gCarGlowTexture = -1;  // glow texture
@@ -127,7 +126,7 @@ void DrawCarLights(void);
 void DrawCarLightEffects(int) { DrawCarLights(); }
 
 void DrawCarLightQuad(const ValVec3* center, const ValVec3* right, const ValVec3* up, f32 w, f32 h, u32 color, s32 type) {
-    QuadIdx idx = gCarLightQuadIndices;
+    QuadIdx idx = {{0, 1, 2, 1, 2, 3}};
     LightVtx vertices[4];
     vertices[0].SetPosition(center, right, up, -w, h);
     vertices[1].SetPosition(center, right, up, w, h);
