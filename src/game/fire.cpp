@@ -225,8 +225,7 @@ struct BackfireEntry {
 
 class BackfireMan {
 public:
-    void Fire(const BackfireEvt* ev);
-public:
+    void Fire(int car, const BackfireEvt* ev);
     BackfireMan(void);
     ~BackfireMan(void);
     void Reset(void);
@@ -1276,16 +1275,7 @@ void BackfireMan::Reset(void) {
 
 void BackfireMan::Draw(void) { torch->Draw(); }
 
-// Event's body is this inline member. Name unproven.
-inline void BackfireMan::Fire(const BackfireEvt* ev) {
-    if (ev->Car() < 0) {
-        return;
-    }
-    int cnt = GetEfxCarCount();
-    int car = ev->car;
-    if (car >= cnt) {
-        return;
-    }
+inline void BackfireMan::Fire(int car, const BackfireEvt* ev) {
     // The game compares st unsigned in this chain.
     u32 st = entries[car].state & 0xF;
     if (st == 1) {
@@ -1314,7 +1304,15 @@ inline void BackfireMan::Fire(const BackfireEvt* ev) {
 }
 
 void BackfireMan::Event(const BackfireEvt* ev) {
-    Fire(ev);
+    if (ev->Car() < 0) {
+        return;
+    }
+    int cnt = GetEfxCarCount();
+    int car = ev->car;
+    if (car >= cnt) {
+        return;
+    }
+    Fire(car, ev);
 }
 
 void BackfireMan::Tick(int car_index, int on) {
