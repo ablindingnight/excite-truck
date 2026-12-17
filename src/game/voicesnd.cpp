@@ -24,22 +24,6 @@ extern "C" {
 void LoadSpuSampleSet(const char* name);
 void fn_802E5824(void);
 void fn_802E5828(void);
-void ReleaseSpuSample(void* sample);
-f32 GetSpuSampleLength(void* sample);
-void* SpuAllocVoice(void* sample);
-const char* SpuGetSampleName(void* );
-void FreeSpuVoice(void* voice);
-void PlaySpuVoice(void* voice);
-void PlaySpuVoiceLooped(void* voice);
-void SpuStopVoice(void* voice);
-void SetSpuVoiceVolume(void* voice, f32 volume);
-void SetSpuVoicePan(void* voice, f32 pan);
-void SetSpuVoiceDepth(void* voice, f32 depth);
-void SetSpuVoicePitch(void* voice, f32 pitch);
-void SetSpuVoiceParam0(void* , f32 );
-void SetSpuVoiceParam1(void* , f32 );
-void SetSpuVoiceParam2(void* , f32 );
-void SpuSetVoiceRemotes(void* voice, int remotes);
 }
 
 #include "game/soundsample.h"
@@ -116,7 +100,7 @@ public:
     }
     virtual int Rebind(const char* name) {
         int result = 0;
-        void* created = GetSpuSample(name);
+        SpuSample* created = GetSpuSample(name);
         if (created != 0) {
             ReleaseSpuSample(stream0);
             stream0 = created;
@@ -239,7 +223,7 @@ public:
             SetSpuVoicePan(handle0, pan);
         }
         for (i = 0; i < 2; i++) {
-            void* handle = i == 0 ? handle0 : handle1;
+            SpuVoice* handle = i == 0 ? handle0 : handle1;
             if (handle != 0) {
                 SetSpuVoiceDepth(handle, depth);
                 SetSpuVoiceParam0(handle, param2C);
@@ -271,10 +255,10 @@ public:
     }
 
     s32 state;            // offset 0x4: 1 playing, 3 stopped
-    void* handle0;        // offset 0x8
-    void* handle1;        // offset 0xC
-    void* stream0;        // offset 0x10
-    void* stream1;        // offset 0x14
+    SpuVoice* handle0;        // offset 0x8
+    SpuVoice* handle1;        // offset 0xC
+    SpuSample* stream0;        // offset 0x10
+    SpuSample* stream1;        // offset 0x14
     SoundSample* sample;  // offset 0x18
     f32 volume;           // offset 0x1C
     f32 pan;              // offset 0x20
@@ -414,7 +398,7 @@ void VoiceSoundMixer::ReleaseSamples(void) {
 void VoiceSoundMixer::SetListeners(void* listeners) {
     VoiceSound* p;
     int i;
-    void* handle;
+    SpuVoice* handle;
     f32 volume, x, v;
     gEffectsVolume = GetEffectsVolume();
     gVoiceMasterVolume = GetMasterVolumeModifier();
@@ -460,7 +444,7 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
                     SetSpuVoicePan(p->handle0, p->pan);
                 }
                 for (int j = 0; j < 2; j++) {
-                    void* h;
+                    SpuVoice* h;
                     if (j == 0) h = p->handle0;
                     else h = p->handle1;
                     if (h) {

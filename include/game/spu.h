@@ -15,6 +15,7 @@ enum SoundOutputMode {
 
 
 struct SpuSample;
+struct SpuVoice;
 
 extern "C" {
 void SpuResetRemoteVolumes(void);
@@ -24,6 +25,24 @@ void SpuCacheSample(const char* package, const char* sample);
 void LoadSpuPackage(const char* name);
 void ReleaseSpuSamplesAndPackages(void);
 SpuSample *GetSpuSample(const char* name);
+SpuSample* CreateSpuStream(const char* name, u32 size, int format, int (*fill)(void*, int, int), int arg);
+void FreeSpuStream(SpuSample* sample);
+void ReleaseSpuSample(SpuSample* sample);
+f32 GetSpuSampleLength(SpuSample* sample);
+const char* SpuGetSampleName(SpuSample* sample);
+SpuVoice* SpuAllocVoice(SpuSample* sample);
+void FreeSpuVoice(SpuVoice* voice);
+void PlaySpuVoice(SpuVoice* voice);
+void PlaySpuVoiceLooped(SpuVoice* voice);
+void SpuStopVoice(SpuVoice* voice);
+void SetSpuVoiceVolume(SpuVoice* voice, f32 volume);
+void SetSpuVoicePan(SpuVoice* voice, f32 pan);
+void SetSpuVoiceDepth(SpuVoice* voice, f32 depth);
+void SetSpuVoicePitch(SpuVoice* voice, f32 pitch);
+void SetSpuVoiceParam0(SpuVoice* voice, f32 value);
+void SetSpuVoiceParam1(SpuVoice* voice, f32 value);
+void SetSpuVoiceParam2(SpuVoice* voice, f32 value);
+void SpuSetVoiceRemotes(SpuVoice* voice, int remotes);
 void SetSpuOutputMode(int mode);
 void UpdateSpuVoices(void);
 void InitDtk(void);

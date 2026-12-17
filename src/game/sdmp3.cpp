@@ -8,6 +8,7 @@
 #include "game/bg.h"
 #include "game/mem.h"
 #include "game/common.h"
+#include "game/spu.h"
 #include "game/kernel.h"
 #include "game/log.h"
 #include "game/strfunc.h"
@@ -38,16 +39,6 @@ void* TMCCMP3Init(u8* buf, u32 n, u8* heap, s32 size);
 void MP3_Delete(void* d);
 void TMCCMP3GetInfo(void* d, void* info);
 s32 TMCCMP3Decode(void* d, s16* out, u8* buf, u32 n, s32 pcm, s32* used, s32 mode);
-void* CreateSpuStream(const char* name, s32 size, s32 a, int (*fill)(void*, int, int), int ch);
-void FreeSpuStream(void* sample);
-void* SpuAllocVoice(void* sample);
-void FreeSpuVoice(void* voice);
-void PlaySpuVoiceLooped(void* voice);
-void SpuStopVoice(void* voice);
-void SetSpuVoiceVolume(void* voice, f32 volume);
-void SetSpuVoicePan(void* voice, f32 pan);
-void SetSpuVoiceDepth(void* voice, f32 depth);
-void SetSpuVoicePitch(void* voice, f32 pitch);
 
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, int flags, u8* swapped);
 }
@@ -147,8 +138,8 @@ Signal gMp3TracksChangedSignal;  // track list changed
 s32 gRequestedMp3Track;     // track requested
 s32 gScannedTrackCount;     // scanned track count
 s32 gMp3TrackCount;     // track count
-void* gMp3Streams[2];  // streams
-void* gMp3Voices[2];  // voices
+SpuSample* gMp3Streams[2];  // streams
+SpuVoice* gMp3Voices[2];  // voices
 void* gMp3Decoder;     // decoder
 u8* gMp3DecoderHeap;       // decoder heap
 u8* gPcmBuffer;       // PCM ring

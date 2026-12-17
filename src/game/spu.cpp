@@ -198,7 +198,6 @@ extern struct SpuSample **gSpuCache;
 extern int LoadSpuPackageSample(ResEntry* entry, u32 , ResourceSet* , void* );
 extern int LoadSpuSampleToCache(char *name);
 extern int gSpuActiveVoiceCount;
-void ReleaseSpuSample(void *sample);
 extern OSAlarm gSpuAlarm;  // the Spu alarm
 extern void *gSpuAramBuffer;
 extern unsigned int gSpuAramBufferSize;  // ARAM buffer size
@@ -693,8 +692,7 @@ SpuSample *GetSpuSample(const char* name) {
 
 
 // Drops a reference to a cached sample, freeing its data with the last one.
-void ReleaseSpuSample(void *sample) {
-    SpuSample *smp = (SpuSample *)sample;
+void ReleaseSpuSample(SpuSample *smp) {
     if (smp->refs == 1 && smp->users > 0) {
         GamePanic("Spu: sample %s still in use by %d channels", smp, smp->users);
     }
@@ -705,7 +703,7 @@ void ReleaseSpuSample(void *sample) {
 }
 
 // Creates a streaming sample: a zeroed `size`-byte buffer in a free slot that `fill(arg)` keeps topped up.
-SpuSample *CreateSpuStream(char *name, unsigned int size, int format, int (*fill)(void *, int, int), int arg) {
+SpuSample *CreateSpuStream(const char *name, u32 size, int format, int (*fill)(void *, int, int), int arg) {
     int free = -1;
     SpuSample *s;
 
@@ -740,8 +738,7 @@ SpuSample *CreateSpuStream(char *name, unsigned int size, int format, int (*fill
 }
 
 // Free a stream's buffer (warns if channels still use it; the stream's name is at its start).
-void FreeSpuStream(void *sample) {
-    SpuSample *smp = (SpuSample *)sample;
+void FreeSpuStream(SpuSample *smp) {
     if (smp->users > 0) {
         GamePanic("Spu: stream %s still in use by %d channels", smp, smp->users);
     }
@@ -751,8 +748,8 @@ void FreeSpuStream(void *sample) {
 }
 
 
-float GetSpuSampleLength(void *sample) {
-    if (sample != 0) return ((SpuSample *)sample)->length;
+float GetSpuSampleLength(SpuSample *sample) {
+    if (sample != 0) return sample->length;
     return 0.0f;
 }
 
@@ -787,8 +784,7 @@ SpuVoice *SpuAllocVoice(SpuSample *sample) {
     return 0;
 }
 
-void FreeSpuVoice(void *voice) {
-    SpuVoice *v = (SpuVoice *)voice;
+void FreeSpuVoice(SpuVoice *v) {
     if (v->play != 0) {
         GamePanic("Spu: channel %d/%s is still playing", v->channel, v->sample);
     }
@@ -797,30 +793,27 @@ void FreeSpuVoice(void *voice) {
     gSpuActiveVoiceCount -= 1;
 }
 
-void PlaySpuVoice(void *voice) {
-    SpuVoice *v = (SpuVoice *)voice;
+void PlaySpuVoice(SpuVoice *v) {
     v->loop = 0;
     v->play = 1;
 }
 
-void PlaySpuVoiceLooped(void *voice) {
-    SpuVoice *v = (SpuVoice *)voice;
+void PlaySpuVoiceLooped(SpuVoice *v) {
     if (v->play == 0) {
         v->loop = 1;
         v->play = 1;
     }
 }
 
-void SpuStopVoice(void *voice) {
-    ((SpuVoice *)voice)->play = 0;
+void SpuStopVoice(SpuVoice *voice) {
+    voice->play = 0;
 }
 
-void SetSpuVoiceVolume(void *voice, float volume) {
-    ((SpuVoice *)voice)->volume = volume;
+void SetSpuVoiceVolume(SpuVoice *voice, float volume) {
+    voice->volume = volume;
 }
 
-void SetSpuVoicePan(void *voice, float pan) {
-    SpuVoice *v = (SpuVoice *)voice;
+void SetSpuVoicePan(SpuVoice *v, float pan) {
     if (gSpuOutputMode != kSoundMono) {
         v->pan = pan;
         return;
@@ -828,8 +821,7 @@ void SetSpuVoicePan(void *voice, float pan) {
     v->pan = 0.0f;
 }
 
-void SetSpuVoiceDepth(void *voice, float depth) {
-    SpuVoice *v = (SpuVoice *)voice;
+void SetSpuVoiceDepth(SpuVoice *v, float depth) {
     if (gSpuOutputMode == kSoundSurround) {
         v->depth = depth;
         return;
@@ -837,16 +829,16 @@ void SetSpuVoiceDepth(void *voice, float depth) {
     v->depth = 1.0f;
 }
 
-void SetSpuVoicePitch(void *voice, float pitch) { ((SpuVoice *)voice)->pitch = pitch; }
+void SetSpuVoicePitch(SpuVoice *voice, float pitch) { voice->pitch = pitch; }
 
-void SetSpuVoiceParam0(void*, f32) {}
+void SetSpuVoiceParam0(SpuVoice *, f32) {}
 
-void SetSpuVoiceParam1(void*, f32) {}
+void SetSpuVoiceParam1(SpuVoice *, f32) {}
 
-void SetSpuVoiceParam2(void*, f32) {}
+void SetSpuVoiceParam2(SpuVoice *, f32) {}
 
-void SpuSetVoiceRemotes(void* voice, int remotes) {
-    ((SpuVoice *)voice)->remotes = remotes;
+void SpuSetVoiceRemotes(SpuVoice *voice, int remotes) {
+    voice->remotes = remotes;
 }
 
 void SetRemoteSpeakerVolume(int channel, float volume) {
@@ -1113,7 +1105,7 @@ void SpuStreamMessages(char *name) {
     GamePanic("spu: sound stream destroy timeout!");
 }
 
-const char* SpuGetSampleName(void*) {
+const char* SpuGetSampleName(SpuSample *) {
     return "!!";
 }
 
