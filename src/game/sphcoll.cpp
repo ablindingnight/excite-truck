@@ -432,8 +432,8 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
         tt.x = ta.x + tb.x;
         tt.y = ta.y + tb.y;
         tt.z = ta.z + tb.z;
-        f32 ima = pb ? InvMass(((RigidBody*)pb)->mass) : 0.0f;
-        f32 imb = qb ? InvMass(((RigidBody*)qb)->mass) : 0.0f;
+        f32 ima = pb ? InvMass(pb->mass) : 0.0f;
+        f32 imb = qb ? InvMass(qb->mass) : 0.0f;
         f32 e = 0.0f;
         if (-vn < Mph(20.0f)) {
             e = 0.2f;

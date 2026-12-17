@@ -480,7 +480,7 @@ void HybridDriver::Stop(void) {
 enum PlayMode { PLAY_MODE_0, PLAY_MODE_1 };
 
 int is_road_surface(int surface) {
-    return (PlayMode)surface == PLAY_MODE_1 || (PlayMode)surface == PLAY_MODE_0;
+    return surface == PLAY_MODE_1 || surface == PLAY_MODE_0;
 }
 
 }  // extern "C"

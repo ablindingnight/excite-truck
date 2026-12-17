@@ -321,11 +321,9 @@ void RacingOverlay::ChooseCamera(void) {
         }
     } else {
         f32 t = gRaceInfo->info->time;
-        int ok;
-        int draw;
         int show = (t > 0.25f && t < 10.0f) || t > 99.0f;
-        ok = !(gRaceInfo->truck->raceFlags & 0x20);
-        draw = show && ok;
+        int ok = !(gRaceInfo->truck->raceFlags & 0x20);
+        int draw = show && ok;
         if (draw) {
             SetRacingCamera(0x17, -1);
         }

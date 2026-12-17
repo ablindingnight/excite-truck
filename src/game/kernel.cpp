@@ -156,7 +156,7 @@ void SwizzleRowsToTiles(u8* dst, const u8* src, int w, u32 h, int bpp) {
 }
 
 int InitVideoTexObj(u32 w, u32 h, int fmt, int wrap, GXTexObj* obj, void* image) {
-    GXInitTexObj((GXTexObj*)obj, (void*)image, (u16)w, (u16)h, (GXTexFmt)fmt, (GXTexWrapMode)wrap, (GXTexWrapMode)wrap, (GXBool)0);
+    GXInitTexObj(obj, image, (u16)w, (u16)h, (GXTexFmt)fmt, (GXTexWrapMode)wrap, (GXTexWrapMode)wrap, (GXBool)0);
     GXInitTexObjLOD((GXTexObj*)obj, (GXTexFilter)0, (GXTexFilter)0, 0.0f, 0.0f, 0.0f, (GXBool)0, (GXBool)0, (GXAnisotropy)0);
     return 1;
 }

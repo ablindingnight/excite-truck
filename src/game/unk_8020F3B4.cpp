@@ -687,9 +687,7 @@ extern "C" void DrawTrackMusicMenu(void) {
                 long selected = 0;
                 long style;
                 TextElem box;
-                if (gTrackMusicSelection == -2 && gTrackMusicDefaultAll == 0) {
-                    selected = 1;
-                }
+                selected = gTrackMusicSelection == -2 && gTrackMusicDefaultAll == 0;
                 style = selected ? 3 : 6;
                 DrawThreePartBar(gTrackMusicLayout, "sdbar_art", style, gTrackMusicLayout->FindBox("default_box"));
                 box = *opt;

@@ -133,11 +133,7 @@ f32 CalculateCameraFieldOfView(const CamRec* cr) {
     f32 lo = gLowSpeedFov;
     fov = ScaleFovForSplitScreen(Lerp(lo, gReferenceFov, cr->speedFrac));
     CarBody* car = cr->car;
-    int boost = 0;
-    int on = car->IsBoosting() || car->usingBoost;
-    if (on && car->OnGas()) {
-        boost = 1;
-    }
+    int boost = (car->IsBoosting() || car->usingBoost) && car->OnGas();
     if (cr->prevMode != cr->mode) {
         r = boost ? r : fov;
     } else if (IsPhysicsPaused() || IsLoadingActive() || cr->car->airborne < 1) {

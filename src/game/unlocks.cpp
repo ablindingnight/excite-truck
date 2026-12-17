@@ -269,14 +269,10 @@ BOOL AllExtremeCarsUnlocked2(void) {
 BOOL IsCareerComplete(void);
 
 BOOL IsExtremeChassisUnlocked(void) {
-    BOOL unlocked;
-
     if (gAllUnlocked) {
-        unlocked = TRUE;
-    } else {
-        unlocked = fn_80019430() || AllExtremeCarsUnlocked2() || IsCareerComplete();
+        return TRUE;
     }
-    return unlocked;
+    return fn_80019430() || AllExtremeCarsUnlocked2() || IsCareerComplete();
 }
 
 const char* GetAllExtremesChassis(void) {
@@ -295,14 +291,10 @@ const char* GetExtremeUnlockReason(void) {
 }
 
 BOOL IsCareerComplete(void) {
-    BOOL complete;
-
     if (gAllUnlocked) {
-        complete = TRUE;
-    } else {
-        complete = fn_80019430() || IsCareerDone(2);
+        return TRUE;
     }
-    return complete;
+    return fn_80019430() || IsCareerDone(2);
 }
 
 const char* GetCareerCompletedChassis(void) {
