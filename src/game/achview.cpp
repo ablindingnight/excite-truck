@@ -353,7 +353,6 @@ extern "C" {
 // The achievement viewer for one row (with the level-up "new" effect while tallying): the trophy front and
 // back, the progress towards the next level and every category's level bar.
 int RenderAchievementViewer(AchView* av) {
-    s32 cat;
     gAchViewShown = 0;
     AchievementTrophyModel front;
     front.shown = false;
@@ -369,15 +368,9 @@ int RenderAchievementViewer(AchView* av) {
     s32 barColor[7];
     s32 levels[7];
     s32* vals[7];
-    // Form unproven: the level is written through one walker and its address is taken from a second.
-    s32* out;
-    s32* level_slot;
-    u32 i;
-    out = levels;
-    level_slot = levels;
-    for (i = 0; i < 7; i++, out++, level_slot++) {
-        s32 category = gAchievementCategories[i].category;
-        cat = category;
+    s32* slots = levels;
+    for (u32 i = 0; i < 7; i++) {
+        s32 cat = gAchievementCategories[i].category;
         if (cat == av->q.category) {
             iconColor[i] = 9;
             barColor[i] = 8;
@@ -388,8 +381,8 @@ int RenderAchievementViewer(AchView* av) {
             AchQuery q;
             q.category = cat;
             AchievementsQuery(&q);
-            *out = AchievementsGetLevel(cat, av->q.category > cat ? q.total : q.profile);
-            vals[i] = level_slot;
+            slots[i] = AchievementsGetLevel(cat, av->q.category > cat ? q.total : q.profile);
+            vals[i] = &levels[i];
         }
     }
     if (av->counting && av->levelUp) {
