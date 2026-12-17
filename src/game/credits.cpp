@@ -208,59 +208,23 @@ static inline void CreditUpdateGroup(CreditFontGroupFields* self,f32 delta) {
     }
 }
 static inline f32 CreditDrawScaleObservedNew(const CreditFontGroupFields* self,const CreditGlyphFields* glyph){return self->desc.size+self->desc.sizeDelta*((1.0f)-glyph->remaining*self->inverse_lifetime);}
-static inline void CreditDrawGroup(CreditFontGroupFields* self) {f32 lowerFadeBound;int index=0;
-
-  
-  while (index < self->glyphs.count)
-  {
-    CreditGlyphFields *glyph = self->glyphs.At(index);
-
-    f32 fade = self->inverse_fade_time * (self->desc.lifetime - glyph->remaining);
-    f32 upperFadeBound = 1.0f;
-    if (upperFadeBound < fade)
-    {
-      fade = 1.0f;
+// Draws every glyph of one spray. A glyph fades in after it appears and out over its lifetime.
+static inline void CreditDrawGroup(CreditFontGroupFields* self) {
+    f32 yScale;
+    f32 minFade;
+    f32 maxFade;
+    maxFade = 1.0f;
+    minFade = 0.0f;
+    for (int index = 0; index < self->glyphs.count; index++) {
+        CreditGlyphFields* glyph = self->glyphs.At(index);
+        f32 fade = Clamp(self->inverse_fade_time * (self->desc.lifetime - glyph->remaining), minFade, maxFade);
+        int opacity = ClampByte((int)(fade * (glyph->remaining * self->lifetime_alpha_scale)));
+        f32 scale = CreditDrawScaleObservedNew(self, glyph);
+        u32 code = glyph->glyph;
+        yScale = scale * GetArtHeight(self->resource, glyph->glyph);
+        f32 xScale = scale * GetPictureWidth(self->resource, glyph->glyph);
+        DrawRotatedPicture(self->resource, code, (opacity << 24) | 0xFFFFFF, glyph->position.x, glyph->position.y, 0.0f, xScale, yScale, glyph->angle);
     }
-    lowerFadeBound=0.0f;fade = (fade > lowerFadeBound) ? fade : 0.0f;
-    int opacity = (int) (fade * (glyph->remaining * self->lifetime_alpha_scale));
-    opacity = (opacity > 0) ? (opacity) : (0);
-    opacity = (opacity < 255) ? (opacity) : (255);
-    f32 scale = CreditDrawScaleObservedNew(self, glyph);
-    u32 code = glyph->glyph;
-
-    f32 yScale = scale * GetArtHeight(self->resource, glyph->glyph);
-    f32 xScale = scale * GetPictureWidth(self->resource, glyph->glyph);
-    DrawRotatedPicture(self->resource, code, (((u32) opacity) << 24) | 0xFFFFFF, glyph->position.x, glyph->position.y, 0.0f, xScale, yScale, glyph->angle);
-    ++index;
-  }
-
-}
-static inline void CreditDrawFireGroupObservedNew(CreditFontGroupFields* self) {f32 yScale;
-
-  int index = 0;
-  while (index < self->glyphs.count)
-  {
-    CreditGlyphFields *glyph = self->glyphs.At(index);
-
-    f32 fade = self->inverse_fade_time * (self->desc.lifetime - glyph->remaining);
-    f32 upperFadeBound = 1.0f;
-    if (upperFadeBound < fade)
-    {
-      fade = 1.0f;
-    }
-    fade = (fade > 0.0f) ? (fade) : (0.0f);
-    int opacity = (int) (fade * (glyph->remaining * self->lifetime_alpha_scale));
-    opacity = (opacity > 0) ? (opacity) : (0);
-    opacity = (opacity < 255) ? (opacity) : (255);
-    f32 scale = CreditDrawScaleObservedNew(self, glyph);
-    u32 code = glyph->glyph;
-
-    yScale = scale * GetArtHeight(self->resource, glyph->glyph);
-    f32 xScale = scale * GetPictureWidth(self->resource, glyph->glyph);
-    DrawRotatedPicture(self->resource, code, (((u32) opacity) << 24) | 0xFFFFFF, glyph->position.x, glyph->position.y, 0.0f, xScale, yScale, glyph->angle);
-    ++index;
-  }
-
 }
 extern "C" {
 
@@ -431,7 +395,8 @@ void CreditBackgroundFields::Update(void) {
 void CreditBackgroundFields::Unk20(void) { Update(); }
 
 void CreditBackgroundFields::Draw(void) {
-    CreditDrawGroup(&smoke);CreditDrawFireGroupObservedNew(&fire);
+    CreditDrawGroup(&smoke);
+    CreditDrawGroup(&fire);
 }
 
 CreditsFireText::CreditsFireText(void) {
