@@ -578,6 +578,9 @@ static double WaterScrollOffset(f32 ticks) { return fmod(0.39999998f * ticks, 1.
 // Which of the four viewport conversions in Draw went through WaterCoordinate is unknown.
 static f32 WaterCoordinate(int index) { return (f32)index; }
 
+// The number of a vertex in the grid, 16 to a row. Name unproven.
+static inline u16 VertexAt(int row, int column) { return row * 16 + column; }
+
 WaterSystem::WaterSystem(void) {
     const char* mskName = "watermsk.tex";
     const char* deepName = "gen_waterd.tex";
@@ -599,15 +602,14 @@ WaterSystem::WaterSystem(void) {
     u16* p = &idx[0][0][0];
     for (int r = 0; r < 63; r++) {
         for (int c = 0; c < 15; c++) {
-            // The row indices stay written as expressions, and a1 and b0 are 16-bit locals (the casts are unproven).
-            u16 a1 = r * 16 + (c + 1);
-            u16 b0 = (r + 1) * 16 + c;
-            *p++ = r * 16 + c;
-            *p++ = (u32)a1;
-            *p++ = (u32)b0;
-            *p++ = b0;
-            *p++ = a1;
-            *p++ = (r + 1) * 16 + (c + 1);
+            int right = VertexAt(r, c + 1);
+            int below = VertexAt(r + 1, c);
+            *p++ = VertexAt(r, c);
+            *p++ = right;
+            *p++ = below;
+            *p++ = below;
+            *p++ = right;
+            *p++ = VertexAt(r + 1, c + 1);
         }
     }
     valid = 1;
