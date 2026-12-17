@@ -118,7 +118,7 @@ void UpdateCamShake(CamShake* s, s32 now, int paused);
 void ApplyCamShake(CamShake* s, f32* out, const f32* from, const f32* dir);
 void UpdateFunkyFov(FunkyFov* f, s32 now, int paused, int fresh, f32 fov);
 void CalculateEasedPosition(FunkyFov* f, f32* out, const f32* from, const f32* dir, const f32* to);
-void UpdateCameraPose(CamRec* p, const f32* rotation, f32 fov);
+void UpdateCameraPose(CamRec* cr, const f32* rotation, f32 t);
 }
 
 // PROVISIONAL: original shared constructor definition ownership.

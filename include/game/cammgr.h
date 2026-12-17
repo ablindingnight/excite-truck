@@ -16,9 +16,9 @@ extern "C" {
 void SetCameraShake(CarBody* car, f32 strength);
 #endif
 
-CamGate SetFlyCamGate(CamGate gate);
+CamGate SetFlyCamGate(CamGate value);
 s32 GetBlimpCamMode(void);
-void SetBlimpCamFlags(u32 flags);
+void SetBlimpCamFlags(u32 hi);
 u32 GetBlimpCamFlags(void);
 u32 GetCameraTarget(int i);
 void SetCameraNextMode(s32 mode, int view_index, u8 cycle_request);

@@ -72,7 +72,7 @@ struct StatePacket;
 extern "C" {
 int IsPlaybackFinished(void);
 void SampleFenceRopes(void);
-void UpdateDebugCamera(int a);
+void UpdateDebugCamera(int player);
 void fn_80265D84(void);
 void UpdateJumpCams(void);
 void UpdateDamageSlots(void);

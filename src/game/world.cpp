@@ -142,7 +142,7 @@ void ResetCameraProjection(void);
 void LoadEnvironmentMaps(int mode);
 void OnWorldSetup(RaceSetup* s);
 void InitFabricManagers(void);
-void InitRaceCameraProjection(s32* ev);
+void InitRaceCameraProjection(s32* event);
 void SetWorldClearColor(void);
 void DriverModelBegin(void);
 }  // extern "C"
@@ -181,7 +181,7 @@ void DrawWeatherEffects(void);
 void fn_802DB2A4(void);
 void DrawGlare(void);
 void DisableFog(void);
-void DrawSkyAndTrack(const ValMatrix* cam, int a);
+void DrawSkyAndTrack(const ValMatrix* unused, int arg);
 void fn_80203EC0(void);
 void DrawBoats(void);
 void DrawEnvMapDebug(void);

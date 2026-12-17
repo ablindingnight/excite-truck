@@ -68,7 +68,7 @@ extern ValMatrix gFixedCameraFrame;
 
 extern "C" {
 void PhysCameraEnd(void);
-void SetPrimaryCameraCycleRequest(int i, u8 b);
+void SetPrimaryCameraCycleRequest(int view, u8 requested);
 int GetCameraModeFlags(int mode);
 int GetCamModeFlags(int mode);
 void ResetCamShake(CamShake* s);
@@ -447,7 +447,7 @@ void InitializeCameraManager(int nViews) {
 }
 
 void ResetTvCamera(void);
-void GetCurrentNamedCamPose(ValMatrix* pose, f32* fov);
+void GetCurrentNamedCamPose(ValMatrix* out, f32* fov);
 void ResetCameraHeightTracking(void);
 void ResetCameraMountSelection(s32 mount_index);
 extern f32 gCrashCameraStartTime;
@@ -521,8 +521,8 @@ ValMatrix* GetCameraPose(int i) { return &GetCameraRecord(i)->pose; }
 CamRec* GetCameraRec(int i) { return GetCameraRecord(i); }
 
 void SetSoundListener(const Listener& l, int i);
-int SelectJumpCam(int target, int idx);
-int GetJumpCamBlend(int target, f32* out);
+int SelectJumpCam(int player, int cam);
+int GetJumpCamBlend(int player, f32* out);
 void UpdateCameraMode(CamRec* c, u8* own, int idx);
 void UpdateChaseCameraShake(CamRec* c, int idx);
 
@@ -952,13 +952,13 @@ void UpdateChaseCameraShake(CamRec* c, int idx) {
     }
 }
 
-void AdvanceCameraCycle(CamRec* c);
-void UpdateChaseCameraUsingPreviousMode(int type, CamRec* c);
+void AdvanceCameraCycle(CamRec* camera);
+void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam);
 void UpdateChaseCameraView(CamRec* c);
 void UpdateBlimpCamera(CamRec* c);
-void UpdateTvCameraMode(int type, CamRec* c);
-void camera_car(CamRec* c, int which);
-void CalculateNamedCameraBlend(CamRec* c, int idx);
+void UpdateTvCameraMode(int mode, CamRec* camera);
+void camera_car(CamRec* camera, int ci);
+void CalculateNamedCameraBlend(CamRec* camera, int slot);
 int IsPushShakeCamMode(int mode);
 void ApplyFreeCamPose(CamRec* c);
 void UpdateIdealLineCamera(CamRec* c);
@@ -1155,7 +1155,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     }
 }
 
-void UpdateChaseCameraUsingPreviousMode(int type, CamRec* c);
+void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam);
 
 // Where camera type `type` would put player idx's camera right now: runs it on a copy of the record and
 // returns the pose and fov, leaving the live camera alone.

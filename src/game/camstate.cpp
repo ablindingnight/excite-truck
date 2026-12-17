@@ -25,7 +25,7 @@
 
 extern "C" {
 void GetCurrentNamedCamPose(ValMatrix* out, f32* fov);
-void UpdateChaseCameraUsingPreviousMode(int a, CamRec* p);
+void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam);
 }
 
 

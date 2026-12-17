@@ -1079,7 +1079,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
 
 #include "game/window.h"
 
-extern "C" void ActivateNamedCamera(const char*, int);
+extern "C" void ActivateNamedCamera(const char* name, int mode);
 extern "C" const char* gLastMappedLayoutName;
 
 

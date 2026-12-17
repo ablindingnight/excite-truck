@@ -157,14 +157,14 @@ void RemoveStuntWatcher(class StuntWatcher* w);  // remove stunt watcher
 void StartRingChalSet(int a, int b, int set);
 
 
-void SetNamedCamera(const char* name, int a);
+void SetNamedCamera(const char* name, int blend);
 void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir);
 }
 
 extern CarBody* gCarBodies[8];  // race cars
 
 extern "C" {
-void StartReturnToCarCam(int a);
+void StartReturnToCarCam(int slot);
 
 void SetLapBannerLine(const void* a, const void* b);
 

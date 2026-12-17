@@ -45,7 +45,7 @@ struct PlayerUnk8 {
     u8 pad[7];
 };
 
-extern "C" void SetDefaultPlayerLook(PlayerLook* look);
+extern "C" void SetDefaultPlayerLook(PlayerLook* p);
 
 #define COPY_STRING(dst_, src_, size_)                  \
     {                                                   \

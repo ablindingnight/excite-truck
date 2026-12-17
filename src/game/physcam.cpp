@@ -40,7 +40,7 @@
 extern "C" {
 void TileCamRegionLongitudes(LineFollower* line, u32 id);
 void LoadCameraFile(const char* path);
-void UpdateTvCamera(int mode, CamRec* p);
+void UpdateTvCamera(int mode, CamRec* r);
 }
 
 

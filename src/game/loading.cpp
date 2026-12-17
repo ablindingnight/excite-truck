@@ -73,7 +73,7 @@ struct RaceGoals {
 class LocString;
 
 extern "C" {
-int GetNamedCameraPose(const char* name, ValMatrix* frame, f32* fov);
+int GetNamedCameraPose(const char* name, ValMatrix* out, f32* fov);
 void GetStartLine(f32* center, f32* dir);
 }  // extern "C"
 extern "C" {

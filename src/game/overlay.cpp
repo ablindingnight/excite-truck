@@ -100,7 +100,7 @@ extern "C" {
 extern "C" {
 }  // extern "C"
 extern "C" {
-void StartReturnToCarCam(int player);
+void StartReturnToCarCam(int slot);
 }  // extern "C"
 extern "C" {
 }
