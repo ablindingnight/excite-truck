@@ -487,27 +487,6 @@ static inline int PitMode(LineFollower* track) {
 // along the car's progress through the region, applies shake/funky fov/rumble/focus, then runs the
 // camera's type. Without TV cameras it uses a grid-snapped default; with no region, an overhead view.
 
-static inline void UpdateFixedTvCamera(CamRec* camera, f32 fov, TvCamera* tv) {
-    RVec3 w = GetTvCameraAngles(tv);
-    UpdateCameraPose(camera, &w, fov);
-}
-
-// Helper name unproven: out = a + e * (b - a) per component. Retail keeps the blended position and aim each in a stack
-// vector of this helper (written, never read back) before storing them in the camera.
-static inline void TvLerp3(ValVec3* out, const ValVec3& a, const ValVec3& b, f32 e) {
-    RVec3 v(Lerp(a.x, b.x, e), Lerp(a.y, b.y, e), Lerp(a.z, b.z, e));
-    out->x = v.x;
-    out->y = v.y;
-    out->z = v.z;
-}
-
-// Inline boundary supported by MWCC stack allocation: exact 12-word slot replay, unique six-record insertion, three predeclared controls and five natural misses.
-// Original helper structure and name unconfirmed.
-static inline void UpdateAimedTvCamera(CamRec* camera, f32 fov, TvCamera* tv) {
-    RVec3 w = GetTvCameraAngles(tv);
-    UpdateTracksideCamera(camera, &w, &tv->pos, fov);
-}
-
 void UpdateTvCamera(int mode, CamRec* r) {
     IdealFollower* track = ((DeityCar*)r->car->src)->Ideal();
     int group;
@@ -579,8 +558,8 @@ void UpdateTvCamera(int mode, CamRec* r) {
                         }
                     }
                     f32 e = Ease(f);
-                    TvLerp3(&tv->pos, tv->from, tv->to, e);
-                    TvLerp3(&tv->ex, tv->exFrom, tv->exTo, e);
+                    tv->pos = RVec3(Lerp(tv->from.x, tv->to.x, e), Lerp(tv->from.y, tv->to.y, e), Lerp(tv->from.z, tv->to.z, e));
+                    tv->ex = RVec3(Lerp(tv->exFrom.x, tv->exTo.x, e), Lerp(tv->exFrom.y, tv->exTo.y, e), Lerp(tv->exFrom.z, tv->exTo.z, e));
                     tv->fov = Lerp(tv->fovFrom, tv->fovTo, e);
                 } else {
                     tv->pos.x = tv->from.x;
@@ -635,14 +614,12 @@ void UpdateTvCamera(int mode, CamRec* r) {
             case kTvCamCloseup:
                 UpdateTvCloseupCamera(r);
                 break;
-            case kTvCamRFixed: {
-                UpdateAimedTvCamera(r, GetTvCameraFov(tv), tv);
+            case kTvCamRFixed:
+                UpdateTracksideCamera(r, GetTvCameraAngles(tv), &tv->pos, GetTvCameraFov(tv));
                 break;
-            }
-            case kTvCamFixed: {
-                UpdateFixedTvCamera(r, GetTvCameraFov(tv), tv);
+            case kTvCamFixed:
+                UpdateCameraPose(r, GetTvCameraAngles(tv), GetTvCameraFov(tv));
                 break;
-            }
             case kTvCamFlycam:
                 AdjustCameraPosition(r, tv->ex.x, tv->ex.y);
                 break;

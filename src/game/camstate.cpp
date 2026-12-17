@@ -306,8 +306,8 @@ struct CamPreset {
 
 // Rotation (0x58, 3x3) from the rotation vector w (axis * angle), Rodrigues' formula; identity for a
 // tiny angle. t goes to 0xBC.
-void UpdateCameraPose(CamRec* cr, const ValVec3* rotation, f32 t) {
-    SetRotVec(&cr->pose.rot, *rotation);
+void UpdateCameraPose(CamRec* cr, const ValVec3& rotation, f32 t) {
+    SetRotVec(&cr->pose.rot, rotation);
     cr->fov = t;
 }
 

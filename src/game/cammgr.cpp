@@ -274,7 +274,7 @@ void UpdateCameraRumble(CamLink* link, int paused, ValMatrix* pose, const ValVec
 }
 
 // Trackside camera aimed by a rotation vector, with the same pass-by rumble as UpdateCameraRumble.
-void UpdateTracksideCamera(CamRec* c, const ValVec3* w, const ValVec3* eye, f32 fov) {
+void UpdateTracksideCamera(CamRec* c, const ValVec3& w, const ValVec3* eye, f32 fov) {
     UpdateCameraPose(c, w, fov);
     if (IsPhysicsPaused()) {
         return;
