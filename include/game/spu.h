@@ -20,7 +20,7 @@ extern "C" {
 void SpuResetRemoteVolumes(void);
 void SpuBegin(void);
 void SpuShutdown(void);
-void SpuCacheSample(int package, int sample);
+void SpuCacheSample(const char* package, const char* sample);
 void LoadSpuPackage(const char* name);
 void ReleaseSpuSamplesAndPackages(void);
 SpuSample *GetSpuSample(const char* name);

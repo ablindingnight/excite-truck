@@ -21,7 +21,7 @@
 #include "game/spu.h"
 
 extern "C" {
-void LoadSpuSampleSet(int a);
+void LoadSpuSampleSet(const char* name);
 void fn_802E5824(void);
 void fn_802E5828(void);
 void ReleaseSpuSample(void* sample);
@@ -78,8 +78,8 @@ public:
     virtual void SetListeners(void* listeners);
     virtual void End(void);
     virtual void StopAll(void);
-    virtual void LoadSamples(int arg1);
-    virtual void CacheSample(int package, int sample);
+    virtual void LoadSamples(const char* name);
+    virtual void CacheSample(const char* package, const char* sample);
     virtual void LoadPackage(const char* package);
     virtual void ReleaseSamples(void);
     virtual void vf40(void) { fn_802E5824(); }
@@ -389,7 +389,7 @@ int VoiceSound::State(void) {
 }
 
 // Loads the "samples" table (name and volume of each voice sample) from the sound config.
-void VoiceSoundMixer::LoadSamples(int arg1) {
+void VoiceSoundMixer::LoadSamples(const char* name) {
     ValueTable* list = LoadValueTable("sounds.val");
     if (list != 0) {
         ValueNode* item;
@@ -405,10 +405,10 @@ void VoiceSoundMixer::LoadSamples(int arg1) {
     } else {
         GamePanic("can't get sounds.val");
     }
-    LoadSpuSampleSet(arg1);
+    LoadSpuSampleSet(name);
 }
 
-void VoiceSoundMixer::CacheSample(int package, int sample) { SpuCacheSample(package, sample); }
+void VoiceSoundMixer::CacheSample(const char* package, const char* sample) { SpuCacheSample(package, sample); }
 
 void VoiceSoundMixer::LoadPackage(const char* package) { LoadSpuPackage(package); }
 

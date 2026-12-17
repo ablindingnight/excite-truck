@@ -581,14 +581,14 @@ int SpuResourceFilter(ResEntry* entry, u32 type, ResourceSet*, void*) {
     return 1;
 }
 
-void LoadSpuSampleSet(char *name) {
+void LoadSpuSampleSet(const char *name) {
     SafeStrCopy(gSpuPackageNames[gSpuPackageCount++], name, 0x20);
     LoadResourceSetNow(name);
     ForEachResourceInSet(LoadSpuPackageSample, 0, name);
 }
 
 // Caches the sample named by format "*%s/%s" with (arg0, arg1).
-void SpuCacheSample(int package, int sample) {
+void SpuCacheSample(const char *package, const char *sample) {
     char name[0x100];
     sprintf(name, "*%s/%s", package, sample);
     DebugPrint("Spu: caching %s", name);
