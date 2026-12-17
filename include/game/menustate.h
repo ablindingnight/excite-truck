@@ -8,7 +8,10 @@ struct gArtSet;
 
 class MenuState;
 class UIWidget;
-extern "C" void MarkParentWidgetDirty(MenuState* self);
+
+extern "C" {
+void MarkParentWidgetDirty(MenuState* self);
+}
 
 // A menu widget's handler state. Menu items of type 5 point at one; derived handlers override the slots they need.
 // The whole class is header-inline: every unit that builds a derived handler emits its own weak copy of this table

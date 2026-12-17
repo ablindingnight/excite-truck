@@ -10,8 +10,6 @@
 #include "game/locale.h"
 #include "game/strcopy.h"
 
-
-
 namespace {
 
 // State shared by the challenge results screens (ringchal RingResults, crushmaster CrushResults, zone ZoneHud). Names are unconfirmed.

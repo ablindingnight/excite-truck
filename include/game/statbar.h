@@ -15,6 +15,8 @@ extern "C" {
 extern const s32 kStatLevelThresholds[3];  // stat level thresholds (mroll.cpp)
 }
 
+CarStats* CarStatsLookup(const char* chassis);
+
 // One stat bar: a menu state that draws one stat's caption (vtable lbl_80342734 in mroll). Every member is inline:
 // mroll.cpp (car select) and garage.cpp both build StatPanels, so each emits weak copies of the constructor, the
 // destructor, the virtuals and the table. The linker keeps mroll's; garage's table copy is the blanked 0x64 block
@@ -69,8 +71,6 @@ public:
     u8* flag;         // offset 0x20
     s32* value;       // offset 0x24
 };
-
-CarStats* CarStatsLookup(const char* chassis);
 
 // A chassis change refreshes all five bar bindings and captions.
 template <class Panel> static inline void SetPanelCar(Panel* panel, const char* chassis) {

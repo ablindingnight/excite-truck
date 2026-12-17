@@ -3,8 +3,10 @@
 
 #include "game/menuwidget.h"
 
+extern "C" {
 // Inline bodies of the menu widget base virtuals (see menuwidget.h for who includes this and why).
-extern "C" int GetLastKeyChannel(void);
+int GetLastKeyChannel(void);
+}
 
 inline int MenuWidgetBase::vf08(void) { return flag8; }
 

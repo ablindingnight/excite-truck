@@ -5,27 +5,19 @@
 
 struct CamView;
 
-#ifdef __cplusplus
 extern "C" {
-#endif
-
+void ClearInterludeState(void);
+void InitInterlude(void);
+void FreeInterludeActionList(void);
+void ResetInterlude(void);
+void debug_event(void);
+void UpdateInterludeAiOrders(void);
 int IsInterludePlaying(void);
-
 int ApplyInterludeCamera(CamView* view, int idx);
 void ApplyInterludeFade(s32* alpha);
-void ClearInterludeState(void);
-void DrawInterludeEditor(void);
-void FreeInterludeActionList(void);
-int HandleInterludeKey(int key);
-
-void InitInterlude(void);
-void ResetInterlude(void);
-void UpdateInterludeAiOrders(void);
 void UpdateInterludeMessage(void);
-void debug_event(void);
-
-#ifdef __cplusplus
+void DrawInterludeEditor(void);
+int HandleInterludeKey(int key);
 }
-#endif
 
 #endif

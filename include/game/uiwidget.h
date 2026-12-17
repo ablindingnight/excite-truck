@@ -162,7 +162,6 @@ struct MenuHitTableNew;
 class NameList;
 struct RollingRow;
 class UIContext;
-struct gArtSet;
 struct GTextFont;
 
 // widgets.cpp's image drawers (lbl_8033F998 / 9BC / 9E0). uiapi's make_image builds AnimationPrefix and ImagePrefix.
@@ -765,7 +764,6 @@ public:
     float radius, rate;          // 0x250
 };
 
-class StringList;
 class BottomBar : public UIWidget {  /* Class name unproven (allocation tag "BottomBar"); vtable lbl_8033E4DC */
 public:
     BottomBar(int x, int y, const StringList* list, int* selectedInput);  // fn_802230A4

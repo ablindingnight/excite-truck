@@ -66,66 +66,45 @@ public:
 };
 
 // window.cpp's functions, as it defines them.
-#ifdef __cplusplus
-extern "C" {
-#endif
 
+extern "C" {
 void SuppressKeySound(void);
-
-#ifdef __cplusplus
-}
-#endif
-
-extern "C" void ProcessWindowInput(Window* win, u16 key);
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-void HideWindowGroup(Window* win, int group, f32 t);
-void ResetMenuCursor(Window* win);
-void ShowWindowGroup(Window* win, int group, f32 t);
-void UpdateMenuSelection(Window* win);
-void UpdateWindowFocus(Window* win, UIWidget* widget);
-void UpdateWindowMenuSelection(Window* win);
+void OpenWindowWidgets(Window* win);
+void CloseWindowWidgets(Window* win);
+void HandleWindowPress(Window* win, s32 x, s32 y);
+void HandleWindowPressRelease(Window* win, s32 x, s32 y);
+void WindowPressB(Window* win, s32 x, s32 y);
+void HandleWindowRelease(Window* win, s32 x, s32 y);
+void UpdateWindowPointer(Window* win, s32 x, s32 y);
+void ScrollWindowHoverUp(Window* win, s32 x, s32 y);
+void ForwardPointerToHover(Window* win, s32 x, s32 y);
+void ProcessWindowInput(Window* win, u16 key);
 void FocusNextWidget(Window* win);
 void FocusPrevWidget(Window* win);
-int GetWindowMenuIndex(Window* win);
+int* UpdateMenuEntries(Window* win, s32 id, UIWidget* widget);
+void UpdateMenuSelection(Window* win);
+void UpdateWindowMenuSelection(Window* win);
 void MoveMenuHorizontal(Window* win);
 void MoveMenuHorizontalBack(Window* win);
 void MoveMenuVertical(Window* win);
 void MoveMenuVerticalBack(Window* win);
 void SetMenuIndex(Window* win, int i);
-int* UpdateMenuEntries(Window* win, s32 id, UIWidget* widget);
-#ifdef __cplusplus
-}
-#endif
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-void AddWidgetToWindow(Window* win, UIWidget* widget, int group);
-void CloseWindowWidgets(Window* win);
-void DisableWidgetGroup(Window* win, int group);
+int GetWindowMenuIndex(Window* win);
+void ResetMenuCursor(Window* win);
+void UpdateWindowFocus(Window* win, UIWidget* widget);
+gArtSet* GetWindowCursor(Window* win);
+void UpdateWindowWidgets(Window* win);
+void TickWindowWidgets(Window* win);
 void DrawVisibleWidgets(Window* win);
 void DrawWindowContent(Window* win);
-void EnableWidgetGroup(Window* win, int group);
-void FocusWindowWidgetById(Window* win, int id);
-void ForwardPointerToHover(Window* win, s32 x, s32 y);
-gArtSet* GetWindowCursor(Window* win);
-void HandleWindowPress(Window* win, s32 x, s32 y);
-void HandleWindowPressRelease(Window* win, s32 x, s32 y);
-void HandleWindowRelease(Window* win, s32 x, s32 y);
 int IsWidgetGroupVisible(Window* win, int group);
+void HideWindowGroup(Window* win, int group, f32 t);
+void ShowWindowGroup(Window* win, int group, f32 t);
+void EnableWidgetGroup(Window* win, int group);
+void DisableWidgetGroup(Window* win, int group);
 void MoveWindowGroup(Window* win, int group, int a, int b);
-void OpenWindowWidgets(Window* win);
-void ScrollWindowHoverUp(Window* win, s32 x, s32 y);
-void TickWindowWidgets(Window* win);
-void UpdateWindowPointer(Window* win, s32 x, s32 y);
-void UpdateWindowWidgets(Window* win);
-void WindowPressB(Window* win, s32 x, s32 y);
-#ifdef __cplusplus
+void AddWidgetToWindow(Window* win, UIWidget* widget, int group);
+void FocusWindowWidgetById(Window* win, int id);
 }
-#endif
 
 #endif

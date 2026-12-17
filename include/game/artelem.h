@@ -3,10 +3,11 @@
 #include "game/common.h"
 #include "game/ilayout.h"
 
-struct ArtElem;
-struct GartElem;
-extern "C" void LoadArtElementDimensions(ArtElem* art_elem, ValueNode* node);   // ovlayout: reads an art element
-extern "C" void ParseGartElem(GartElem* elem, ValueNode* node);  // ovlayout: reads a gart element
+extern "C" {
+void LoadArtElementDimensions(ArtElem* art_elem, ValueNode* node);   // ovlayout: reads an art element
+void ParseGartElem(GartElem* elem, ValueNode* node);  // ovlayout: reads a gart element
+void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int part);
+}
 
 // Art element (0x28): a textured quad.
 struct ArtElem : BoxElem {
@@ -22,7 +23,5 @@ struct GartElem : BoxElem {
     void Read(ValueNode* n) { ParseGartElem(this, n); }
     u32 color;  // offset 0x18
 };
-
-extern "C" void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int part);
 
 #endif

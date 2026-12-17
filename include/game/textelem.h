@@ -9,8 +9,9 @@
 #include "game/ilayout.h"
 #include "game/v2.h"
 
-struct TextElem;
-extern "C" void ParseTextElem(TextElem* text_elem, ValueNode* node);  // ovlayout: reads a text element
+extern "C" {
+void ParseTextElem(TextElem* text_elem, ValueNode* node);  // ovlayout: reads a text element
+}
 
 // Text element (0x20).
 struct TextElem : ElemBase {

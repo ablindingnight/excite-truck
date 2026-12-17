@@ -3,21 +3,14 @@
 // tunedash.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
-#ifdef __cplusplus
 extern "C" {
-#endif
-
-void AddTuneFloat(const char* name, f32* value, f32 min, f32 max, f32 step);
-
-void AddTuneSwitch(const char* name, u8* value);
-int DrawTuneDash(void);
-void EnterTuneDash(void);
-void FreeTuneDash(void);
-int HandleTuneInput(u32 key);
 void InitTuneDash(void);
-
-#ifdef __cplusplus
+void FreeTuneDash(void);
+int DrawTuneDash(void);
+int HandleTuneInput(u32 key);
+void AddTuneFloat(const char* name, f32* value, f32 min, f32 max, f32 step);
+void AddTuneSwitch(const char* name, u8* value);
+void EnterTuneDash(void);
 }
-#endif
 
 #endif

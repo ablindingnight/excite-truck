@@ -3,28 +3,14 @@
 // tedash.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
-#ifdef __cplusplus
 extern "C" {
-#endif
-
-void AddTedashStat(const char* name, u32* value);
-
-#ifdef __cplusplus
-}
-#endif
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-void DrawTedash(void);
-void EnterTedash(void);
-void FreeTedash(void);
-void LeaveTedash(void);
 void LoadTedashValues(void);
+void FreeTedash(void);
 void UpdateTedash(void);
-#ifdef __cplusplus
+void DrawTedash(void);
+void AddTedashStat(const char* name, u32* value);
+void EnterTedash(void);
+void LeaveTedash(void);
 }
-#endif
 
 #endif

@@ -3,14 +3,6 @@
 
 #include "game/menustate.h"
 
-extern "C" {
-void UIHideGroup(s32 group);
-void UIShowGroup(s32 group);
-void UIMoveGroup(s32 group, s32 x, s32 y);
-f32 GetUIFrameTime(void);
-s32 GetControlGroup(u8* item);  // the menu item index of a widget
-}
-
 // Odd smoothstep: -1 below -1, 1 above 1.
 static inline f32 SmoothSign(f32 v) {
     if (v < -1.0f) {
@@ -97,5 +89,13 @@ public:
 
     LogoMotion m;  // offset 0x18
 };
+
+extern "C" {
+void UIHideGroup(s32 group);
+void UIShowGroup(s32 group);
+void UIMoveGroup(s32 group, s32 x, s32 y);
+f32 GetUIFrameTime(void);
+s32 GetControlGroup(u8* item);  // the menu item index of a widget
+}
 
 #endif
