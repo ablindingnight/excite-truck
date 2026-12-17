@@ -412,20 +412,15 @@ inline int Abs(int x) { return x < 0 ? -x : x; }
 inline int MinI(int a, int b) { return b < a ? b : a; }
 inline IdealFollower* GetTrack(CarBody* rc) { return rc->src->Ideal(); }
 
-// Inline boundary supported by MWCC inline size budget: FindGap=513 (>512), expanded at pass 7.
-// Helper-free bodies inline Bins::Add x2, DynamicSimpleArray::At x2/Count, Mtx, Right, V2C constructors x4,
-// SetXZ, V2C assignment, Set x8, Abs x6, MinI and Spot::From: 29 retail call sites lost.
-// Eight distinct bodies miss by 921/944/927/930/944/953/936/953 rows (raw words plus call sites).
-// Original helper structure and name unconfirmed.
-// Locals take stack slots in declaration order (target below dir). found and the actual velocity-input pointer
-// are caller-owned workspaces lent by reference; their original ownership remains PROVISIONAL.
-// Width / 2 keeps retail's actual width-then-half reference roles.
-static inline void FindGap(CarBody* race_car, V2* steer, u8 side, int flatten, int seg, int& found,
-                           const ValVec3*& vel) {
+// Looks ahead of the car for a gap between the obstacles and the player cars. Returns 1 when it has to steer into one,
+// and then puts the point to aim for in *steer. vel is the caller's local; why it is lent is not known. Name unproven.
+static inline int FindGap(CarBody* race_car, V2* steer, u8 side, int flatten, int seg,
+                          const ValVec3*& vel) {
     ValMatrix f = CopyFrameAhead(race_car->mtx);
     Opts opts;
     Bins bins;
     int i;
+    int found;
     f32 curSpeed = race_car->speed;
     const f32 scaledSpeed = 0.6f * curSpeed;
     f32 range = MAX(20.0f, scaledSpeed);
@@ -517,6 +512,7 @@ static inline void FindGap(CarBody* race_car, V2* steer, u8 side, int flatten, i
             }
         }
     }
+    return found;
 }
 
 extern "C" {
@@ -528,7 +524,7 @@ int FindAIObstacleGap(CarBody* race_car, V2* steer, u8 side, int flatten) {
     if (gAiObstacleIndex) {
         IdealFollower* trk = GetTrack(race_car);
         int seg = trk->il.seg - trk->line->points;
-        FindGap(race_car, steer, side, flatten, seg, found, vel);
+        found = FindGap(race_car, steer, side, flatten, seg, vel);
     }
     return found;
 }
