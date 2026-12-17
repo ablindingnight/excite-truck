@@ -19,9 +19,9 @@ class FileFinder {
 public:
     virtual void vf08(void);
     virtual void vf0C(void);
-    virtual s32 FindFirst(void* a, void* b, void* c);
-    virtual s32 FindNext(void* a, void* b, void* c);
-    virtual void FindClose(void* a);
+    virtual s32 FindFirst(const char* pattern, char* name, s32 n);
+    virtual s32 FindNext(s32 handle, char* name, s32 n);
+    virtual void FindClose(s32 handle);
 };
 
 
@@ -228,27 +228,27 @@ void FilePrintf(int id, const char* fmt, ...) {
     }
 }
 
-s32 FindFirstFile(void* a, void* b, void* c) {
+s32 FindFirstFile(const char* pattern, char* name, s32 n) {
     FileFinder* finder = GetDefaultFileFinder();
     if (finder) {
-        return finder->FindFirst(a, b, c);
+        return finder->FindFirst(pattern, name, n);
     }
     return -1;
 }
 
-s32 FileFindNext(void* a, void* b, void* c) {
+s32 FileFindNext(s32 handle, char* name, s32 n) {
     FileFinder* finder = GetDefaultFileFinder();
     if (finder) {
-        return finder->FindNext(a, b, c);
+        return finder->FindNext(handle, name, n);
     }
     GamePanic("FileFindNext: not supported");
     return 0;
 }
 
-void FileFindClose(void* a) {
+void FileFindClose(s32 handle) {
     FileFinder* finder = GetDefaultFileFinder();
     if (finder) {
-        finder->FindClose(a);
+        finder->FindClose(handle);
     } else {
         GamePanic("FileFindClose: not supported");
     }
