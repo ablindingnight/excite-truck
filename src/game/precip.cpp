@@ -42,10 +42,6 @@ struct PartSys;
 #include "game/mathutil.h"
 #include <math.h>
 
-
-// A point in a particle array (constructed by new[]).
-typedef RVec3 WPt;
-
 // A track object carrying droplet sources.
 
 
@@ -67,7 +63,7 @@ public:
     void Fill(void);
     void Spawn(void);
 
-    WPt* pts;        // offset 0x0
+    RVec3* pts;        // offset 0x0
     s32 count;       // offset 0x4
     s32 max;         // offset 0x8
     s32 flakeTex;    // offset 0xC
@@ -98,7 +94,7 @@ public:
     void Fill(void);
     void Spawn(void);
 
-    WPt* pts;         // offset 0x0
+    RVec3* pts;         // offset 0x0
     s32 count;        // offset 0x4
     s32 max;          // offset 0x8
     s32 tex;          // offset 0xC
@@ -119,7 +115,7 @@ public:
     void Update(void);
     void Draw(void);
 
-    WPt* pts;         // offset 0x0
+    RVec3* pts;         // offset 0x0
     s32 count;        // offset 0x4
     f32 size;         // offset 0x8
     ValVec3 center;   // offset 0xC
@@ -491,7 +487,7 @@ void DrawMists(void) {
 }
 
 SnowSystem::SnowSystem(int n, int view_index) {
-    pts = new ("snowflakes") WPt[n];
+    pts = new ("snowflakes") RVec3[n];
     max = n;
     flakeTex = LoadTextureByName(gSnowTexName, 0);
     quadTex = LoadTextureByName(gSnowQuadTexName, 0);
@@ -637,9 +633,9 @@ void SnowSystem::Move(f32 turn, const ValMatrix* cam, const PVec* d) {
     wind.x = wind.x + d->x / 4.0f;
     wind.y = wind.y + d->y / 4.0f;
     wind.z = wind.z + d->z / 4.0f;
-    WPt* out = pts;
+    RVec3* out = pts;
     for (int i = 0; i < count; i++) {
-        WPt* p = &pts[i];
+        RVec3* p = &pts[i];
         PVec* w = &wob[i % 8];
         PVec v;
         v.x = p->x + wind.x;
@@ -697,7 +693,7 @@ void SnowSystem::Spawn(void) {
 }
 
 RainSystem::RainSystem(int n, int view_index) {
-    pts = new ("raindrops") WPt[n];
+    pts = new ("raindrops") RVec3[n];
     max = n;
     tex = LoadTextureByName(gRainTexName, 0);
     view = view_index;
@@ -790,9 +786,9 @@ void RainSystem::Move(const PVec* d) {
     m.x = d->x + dir.x * k;
     m.y = d->y + dir.y * k;
     m.z = d->z + dir.z * k;
-    WPt* out = pts;
+    RVec3* out = pts;
     for (int i = 0; i < count; i++) {
-        WPt* p = &pts[i];
+        RVec3* p = &pts[i];
         PVec v;
         v.x = p->x + m.x;
         v.y = p->y + m.y;
@@ -862,7 +858,7 @@ static inline u32 MistColorV(const ValVec3& c) { return ARGB(0xFF, Alpha(c.x), A
 
 Mist::Mist(ValueNode* node) {
     count = node->GetIntValue("max");
-    pts = new ("mist pts") WPt[count];
+    pts = new ("mist pts") RVec3[count];
     size = node->GetFloat("size");
     center = node->GetVec3("center");
     rad = node->GetFloat("rad");
@@ -910,7 +906,7 @@ void Mist::Update(void) {
         side.x = side.y;
         side.y = -t;
         for (int i = 0; i < count; i++) {
-            WPt* p = &pts[i];
+            RVec3* p = &pts[i];
             if (PSVECSquareDistance(p, &center) < rad * rad) {
                 p->x = p->x + dv.x;
                 p->y = p->y + dv.y;
@@ -942,7 +938,7 @@ void Mist::Draw(void) {
         if (BeginBillboards(count)) {
             f32 k = a / Sq(rad);
             for (int i = 0; i < count; i++) {
-                WPt* p = &pts[i];
+                RVec3* p = &pts[i];
                 int b = (int)(a - k * PSVECSquareDistance(p, &center));
                 b = b > 0 ? b : 0;
                 f32 s = 0.5f * size;

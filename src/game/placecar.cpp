@@ -26,9 +26,6 @@
 #include <math.h>
 #include "game/startgrid.h"
 
-
-typedef ValVec3 V3;
-
 #include "game/league.h"
 #include "game/vec3_inl.h"
 
@@ -166,14 +163,14 @@ void PlaceCarOnGrid(Respawn* respawn, int car, int mode) {
     }
 }
 
-void BuildOrthonormalBasis(ValMatrix* m, const V3* up, const V2* direction) {
-    V3 u;
+void BuildOrthonormalBasis(ValMatrix* m, const ValVec3* up, const V2* direction) {
+    ValVec3 u;
     u.x = up->x;
     u.y = up->y;
     u.z = up->z;
-    V3 f;
+    ValVec3 f;
     FromGround(&f, direction);
-    V3 rt;
+    ValVec3 rt;
     PSVECCrossProduct(&u, &f, &rt);
     PSVECCrossProduct(&rt, &u, &f);
     PSVECNormalize(&rt, &rt);
@@ -205,8 +202,8 @@ static inline void Add2(V2* o, const V2* a, const V2* v, f32 k) {
 void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
     V2 n = *dir;
     ValMatrix m;
-    V3 up;
-    V3 pts[3];
+    ValVec3 up;
+    ValVec3 pts[3];
     FromGround(&m.pos, pos);
     up.x = 0.0f;
     up.y = 1.0f;
@@ -233,11 +230,11 @@ void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
     }
     if (!fail) {
         GetGroundAt(&placement->surface_flags, &m.pos, &up, &info.a);
-        V3 e1;
+        ValVec3 e1;
         e1.x = pts[1].x - pts[0].x;
         e1.y = pts[1].y - pts[0].y;
         e1.z = pts[1].z - pts[0].z;
-        V3 e2;
+        ValVec3 e2;
         e2.x = pts[2].x - pts[0].x;
         e2.y = pts[2].y - pts[0].y;
         e2.z = pts[2].z - pts[0].z;

@@ -52,8 +52,6 @@ public:
     }
 };
 
-typedef RVec3 BVec;
-
 #include "game/mtx33.h"
 #include "game/mathutil.h"
 #include "game/vec3_inl.h"
@@ -125,13 +123,13 @@ u8 gBoneWordsChanged;
 BoneMgr* gBoneManager;
 BoneCmd* gLastBoneCmd;
 ValMatrix gBoneMatrices[22];
-BVec gBoneVectors[81];
+RVec3 gBoneVectors[81];
 Mtx33 gBoneIdentityMatrix;
 u32 gBoneWords[4];
 
 extern "C" {
 
-void CopyBoneVectors(int start, const BVec* src, int n) {
+void CopyBoneVectors(int start, const RVec3* src, int n) {
     for (int i = 0; i < n; i++) {
         gBoneVectors[start + i] = src[i];
     }
@@ -185,12 +183,12 @@ inline BoneWords* BoneMgr::NewWords(int start, const u32* w, int n) {
 BoneCmd* NewBoneVectorCmdWithWords(int start, const ValVec3* v, int n, int wstart, const u32* w, int wn) {
     BoneMgr* m = gBoneManager;
     BoneWords* words = m->NewWords(wstart, w, wn);
-    return m->NewCmd(start, v, n, sizeof(BVec), 0, words);
+    return m->NewCmd(start, v, n, sizeof(RVec3), 0, words);
 }
 
 BoneCmd* NewBoneVectorCmd(int start, const ValVec3* v, int n) {
     BoneMgr* m = gBoneManager;
-    return m->NewCmd(start, v, n, sizeof(BVec), 0, 0);
+    return m->NewCmd(start, v, n, sizeof(RVec3), 0, 0);
 }
 
 BoneCmd* CreateCameraBoneCommand(int start, const ValMatrix* v, int n) {
@@ -231,7 +229,7 @@ void ApplyBoneCmd(BoneCmd* c) {
 }
 
 void SetBillboardBoneVectors(const ValMatrix* frame) {
-    BVec v[4];
+    RVec3 v[4];
     ScaleVector(&v[0], frame->rot.x, 10.0f);
     ScaleVector(&v[1], frame->rot.x, -10.0f);
     ScaleVector(&v[2], frame->rot.y, 10.0f);

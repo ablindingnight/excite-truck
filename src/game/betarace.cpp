@@ -312,8 +312,6 @@ class StuntList;
 #include "game/body.h"
 
 // A point or invincibility token placed by the pickup system; spins once it is live.
-// A row of the 3x4 body matrix (three rotation rows, then the position).
-typedef ValVec3 MtxRow;
 
 namespace {
 class Token {

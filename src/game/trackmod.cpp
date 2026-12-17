@@ -35,9 +35,6 @@
 #include "game/vec3_inl.h"
 #include <math.h>
 
-
-typedef RVec3 TVec;
-
 // A track object instance handed to its handler.
 #include "game/tobj.h"
 
@@ -252,7 +249,7 @@ public:
     // One sprite, showing whichever of the atlas's 32 facings looks at the camera. Name unproven.
     void DrawFacing(TObj* track_obj) {
         ValMatrix* cam = GetCameraMatrix();
-        TVec dir;
+        RVec3 dir;
         const RVec3& pos = track_obj->pos;
         SubtractVec3(&dir, pos, cam->pos);
         NormalizeVec3(&dir);

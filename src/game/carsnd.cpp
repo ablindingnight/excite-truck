@@ -198,12 +198,6 @@ CarSound::~CarSound() {
     if (invulnerable != 0) delete invulnerable;
 }
 
-
-typedef ValVec3 HudVec;
-
-
-
-
 // Per-frame sound update.
 
 void CarSound::Update() {
@@ -307,7 +301,7 @@ void CarSound::Update() {
             airSound->Stop();
         }
         ground = GetGroundHeightKeepHint(vehicle->hint, vehicle->mtx.pos.x, vehicle->mtx.pos.z);
-        HudVec dir = vehicle->vel;
+        ValVec3 dir = vehicle->vel;
         mag = PSVECMag(&dir);
         mag = MaxF(mag, 0.01f);
         inv = 1.0f / mag;
@@ -342,9 +336,9 @@ void CarSound::Update() {
     underwater = 0;
     wheel = vehicle->wheels;
     for (k = 0; k < 4; k++) {
-        HudVec world_point;
+        ValVec3 world_point;
         car = vehicle;
-        const HudVec *in = &wheel->local;
+        const ValVec3 *in = &wheel->local;
         MulVecM(&world_point, in, &car->mtx.rot);
         world_point.x += car->mtx.pos.x;
         world_point.y += car->mtx.pos.y;
