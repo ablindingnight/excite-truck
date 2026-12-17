@@ -1155,12 +1155,6 @@ StatePacket* PackPhysicsState(void) {
     return p;
 }
 
-// A volume's draw state in the frame buffer (CollVolume::FillDrawState writes it). Name unproven.
-struct PhobPose {
-    ValMatrix mtx;  // offset 0x0
-    s16 hint;            // offset 0x30
-};
-
 void CollVolume::FillDrawState(u8* buf) {
     PhobPose* draw_state = (PhobPose*)(buf + draw_state_offset);
     InterpolateDrawPose(draw_state->mtx, prev, world, gPhysicsTickAlpha);

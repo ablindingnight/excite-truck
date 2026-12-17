@@ -44,9 +44,7 @@ enum {
 };
 
 // The render state, written at the body's offset in the frame buffer.
-struct MutPose {
-    ValMatrix mtx;    // offset 0x0
-    s16 hint;    // offset 0x30
+struct MutPose : PhobPose {
     s32 model;   // offset 0x34
     s32 mask;    // offset 0x38
     s32 unk3C;   // offset 0x3C

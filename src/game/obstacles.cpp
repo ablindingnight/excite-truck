@@ -907,16 +907,11 @@ void FencePole::Update(void) {
 
 
 // A fence pole's draw state in the frame buffer (FencePole::FillDrawState writes it). Name unproven.
-struct FencePose {
-    ValMatrix pose;  // offset 0x0
-    s16 hint;     // offset 0x30
-};
-
 // Writes this obstacle's draw state into the frame buffer: its pose (blended from the previous one when the
 // draw falls between physics steps) and part id; links also work out both anchor points.
 void FencePole::FillDrawState(u8* buf) {
-    FencePose* out = (FencePose*)(buf + draw_state_offset);
-    InterpolateDrawPose(out->pose, CollVolume::prev, world, gPhysicsTickAlpha);
+    PhobPose* out = (PhobPose*)(buf + draw_state_offset);
+    InterpolateDrawPose(out->mtx, CollVolume::prev, world, gPhysicsTickAlpha);
     out->hint = hint[0];
     if (prev) {
         ValVec3 a;

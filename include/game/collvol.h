@@ -19,6 +19,13 @@ struct BodyDesc {
 };
 struct RPacket;
 
+// A volume's draw state in the frame buffer (CollVolume::FillDrawState writes it); the
+// kinds that draw more add to it. Name unproven.
+struct PhobPose {
+    ValMatrix mtx;  // offset 0x0
+    s16 hint;       // offset 0x30
+};
+
 class CollVolume {
 public:
     CollVolume(void);

@@ -32,9 +32,7 @@ struct RPacket;
 class CollShape;
 
 // The render state, written at the body's offset in the frame buffer.
-struct PanelPose {
-    ValMatrix mtx;   // offset 0x0
-    s16 hint;   // offset 0x30
+struct PanelPose : PhobPose {
     s32 model;  // offset 0x34
     s32 part;   // offset 0x38
     s32 car;    // offset 0x3C
