@@ -45,7 +45,7 @@ public:
     virtual ~GameSound(void);
     virtual void Update(Listener* listeners, int n);
     virtual void Apply(Listener* l, int n);
-    virtual void PreUpdate(const Listener* l, int n);
+    virtual void PreUpdate(const Listener* l, int n) {}
 
     void Cull(Listener* l, int n);
     void Step(Listener* l, int n);

@@ -30,7 +30,7 @@ public:
     virtual File* OpenAppend(const char* name) = 0;
     virtual void Close(File* f) = 0;
     virtual void Print(const char* s) = 0;
-    virtual class FileFinder* Finder(void);
+    virtual class FileFinder* Finder(void) { return NULL; }
 };
 
 extern "C" {

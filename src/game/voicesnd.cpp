@@ -42,7 +42,6 @@ void SetSpuVoiceParam2(void* , f32 );
 void SpuSetVoiceRemotes(void* voice, int remotes);
 }
 
-
 #include "game/soundsample.h"
 
 extern "C" {
@@ -128,10 +127,17 @@ public:
         }
         return result;
     }
-    virtual void Stop(void);
+    virtual void Stop(void) {
+        Release();
+        state = 3;
+        paused = 0;
+    }
     // Accessor name unproven: State() tests through it and then returns the field directly.
     int Playing(void) const { return state == 1; }
-    virtual int State(void);
+    virtual int State(void) {
+        if (Playing() && paused != 0) return 2;
+        return state;
+    }
     virtual void Pause(void) {
         if (paused == 0 && state != 3) {
             paused = 1;
@@ -309,7 +315,6 @@ SoundSample* FindSoundSample(const char* name) {
     return &gDefaultSoundSample;
 }
 
-
 void CreateVoiceSoundMixer(void) {
     AddSoundMixer(new ("Voicemixer") VoiceSoundMixer, 0);
 }
@@ -375,17 +380,6 @@ void VoiceSoundMixer::StopAll(void) {
         }
     }
     UpdateSpuVoices();
-}
-
-void VoiceSound::Stop(void) {
-    Release();
-    state = 3;
-    paused = 0;
-}
-
-int VoiceSound::State(void) {
-    if (Playing() && paused != 0) return 2;
-    return state;
 }
 
 // Loads the "samples" table (name and volume of each voice sample) from the sound config.

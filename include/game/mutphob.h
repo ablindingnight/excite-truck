@@ -17,7 +17,7 @@ public:
     virtual s32 GetPacketSize(const RPacket* p);
     virtual void ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb);
     virtual s32 FillPacket(RPacket* p);
-    virtual int IsActive(void);
+    virtual int IsActive(void) { return model != -1; }
     virtual void OnHit(const RVec3* f, const RVec3* at, int hit_kind, void* c);
     s32 model;        // offset 0x1EC
     s32 mask;         // offset 0x1F0

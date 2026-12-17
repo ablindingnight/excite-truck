@@ -31,13 +31,11 @@
 #include "game/menuwidget.h"
 #include "game/menuwidget_inl.h"
 
-
 #include "game/menustate.h"
 
 #include "game/slideritem.h"
 #include "game/keycode.h"
 #include "game/controls.h"
-
 
 extern "C" {
 void EditDefaultPlayerName(int slot);
@@ -69,7 +67,6 @@ struct OptValues {
     s32 trackOld;   // offset 0x1C
     s32 icon;       // offset 0x20
 };
-
 
 // A choice list drawn with its own font (the aspect ratio).
 class VideoList : public MenuState {
@@ -227,7 +224,7 @@ public:
         s32 x0 = x;
         DrawStyledText(0xCB, x0, y0, 0, w0, h0, GetLocalizedString("UIOptions:ERASEDATA"), sel, 0, 1.0f);
     }
-    virtual int Armed(void);
+    virtual int Armed(void) { return armed; }
 
     s32 f18;   // offset 0x18
     s32 sel;   // offset 0x1C
@@ -420,7 +417,6 @@ public:
     u8 dolby;  // offset 0x18
 };
 
-
 extern "C" {
 
 int AreSpecialIconsUnlocked(void) { return IsChallengePathDone(1) != 0; }
@@ -560,8 +556,6 @@ int UpdateOptionsScreen(int* result) {
     return 0;
 }
 }
-
-int EraseButton::Armed(void) { return armed; }
 
 static const MenuDesc gOptionsMenuDesc = {"options_uni.lyt", 0, UpdateOptionsScreen, 0, 0};
 

@@ -10,7 +10,6 @@
 #include "game/log.h"
 #include "game/moduletag.h"
 
-
 class File;
 
 class FileSystem;
@@ -23,8 +22,6 @@ public:
     virtual s32 FindNext(s32 handle, char* name, s32 n);
     virtual void FindClose(s32 handle);
 };
-
-
 
 extern "C" {
 FileSystem* CreateFileDisk(void);  // disc file system
@@ -88,8 +85,6 @@ FileSystem* GetFileSystemForPath(const char* path) {
 FileFinder* GetDefaultFileFinder(void) { return GetFileSystem(NULL)->Finder(); }
 
 }  // extern "C"
-
-FileFinder* FileSystem::Finder(void) { return NULL; }
 
 extern "C" {
 

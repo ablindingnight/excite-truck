@@ -34,10 +34,8 @@ struct PartSys;
 #include "game/mathutil.h"
 #include <math.h>
 
-
 #include "game/mtx33.h"
 #include "game/vec3_inl.h"
-
 
 // Ground-mark particle system description.
 struct PaintDesc {
@@ -108,13 +106,11 @@ struct Paint {
     f32 pointSize;   // offset 0x64
 };
 
-
 extern "C" {
 int BeginBillboards(int n);
 void EndBillboards(void);
 void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z);
 }
-
 
 #define NearZero(x) ((f32)__fabs(x) <= __float_epsilon[0])
 
@@ -127,26 +123,20 @@ static inline void Wrap(f32& v, f32 step) {
     v = v + step;
 }
 
-
-
 typedef Mat3 TBasis;
 
 #include "game/mat3_inl.h"
-
-
-
-
 
 class TrailSys {
 public:
     virtual ~TrailSys(void);
     virtual u32 GetType(void) = 0;
-    virtual void Reset(void);                            // 0x10
-    virtual void Update(void);                           // 0x14
-    virtual void Draw(void);                             // 0x18
+    virtual void Reset(void) {}  // 0x10
+    virtual void Update(void) {}  // 0x14
+    virtual void Draw(void) {}  // 0x18
     virtual void Emit(const EfxEntry* r, int wheel) = 0;         // 0x1C
-    virtual void Impact(const TrailEvent* e);            // 0x20
-    virtual void Touch(const TrailEvent* e);             // 0x24
+    virtual void Impact(const TrailEvent* e) {}  // 0x20
+    virtual void Touch(const TrailEvent* e) {}  // 0x24
 };
 
 class VirtualTrail : public TrailSys {
@@ -320,8 +310,6 @@ extern "C" void ResetTerrainTrails(void) {
     }
 }
 
-void TrailSys::Reset(void) {}
-
 extern "C" void UpdateTerrainTrails(void) {
     int i;
     for (i = 0; i < 8; i++) {
@@ -331,8 +319,6 @@ extern "C" void UpdateTerrainTrails(void) {
     }
 }
 
-void TrailSys::Update(void) {}
-
 extern "C" void DrawTerrainTrails(int) {
     int i;
     for (i = 0; i < 8; i++) {
@@ -341,8 +327,6 @@ extern "C" void DrawTerrainTrails(int) {
         }
     }
 }
-
-void TrailSys::Draw(void) {}
 
 extern "C" {
 
@@ -420,10 +404,6 @@ int HandleTrailSurfaceInteraction(const void* event_data) {
     return sizeof(TrailEvent);
 }
 }
-
-void TrailSys::Touch(const TrailEvent* e) {}
-
-void TrailSys::Impact(const TrailEvent* e) {}
 
 extern "C" {
 

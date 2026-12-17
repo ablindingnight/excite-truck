@@ -67,9 +67,21 @@ public:
     virtual int Has(const char* key);                                 // 0xC
     virtual int GetPair(int index, const char** key, const char** value);  // 0x10
     virtual const char* GetValue(const char* key);                    // 0x14
-    virtual const char* GetString(const char* key, const char* def);  // 0x18
+    // 0x18
+    virtual const char* GetString(const char* key, const char* def) {
+        if (Has(key)) {
+            return GetValue(key);
+        }
+        return def;
+    }
     virtual s32 GetIntValue(const char* key);                         // 0x1C
-    virtual s32 GetInt(const char* key, s32 def);                     // 0x20
+    // 0x20
+    virtual s32 GetInt(const char* key, s32 def) {
+        if (Has(key)) {
+            return GetIntValue(key);
+        }
+        return def;
+    }
     virtual f32 GetFloat(const char* key);                            // 0x24
     virtual f32 GetFloat(const char* key, f32 def) { return Has(key) ? GetFloat(key) : def; }  // 0x28
     virtual s32 GetBoolValue(const char* key);                        // 0x2C (bool: "yes"/"true")

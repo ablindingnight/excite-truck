@@ -33,7 +33,6 @@
 #include "game/mathutil.h"
 #include "game/layoutart.h"
 
-
 extern "C" {
 
 }
@@ -48,7 +47,7 @@ class Overlay {
 public:
     virtual ~Overlay(void) {}
     virtual void Draw(int a, int b) = 0;    // 0xC
-    virtual void Reset(void);               // 0x10
+    virtual void Reset(void) {}  // 0x10
 };
 
 class ScoreOverlay : public Overlay {
@@ -122,7 +121,6 @@ public:
 
 }  // namespace
 
-
 ILayout* gOverlayBetaLayout;
 ILayout* gOverlayBetaLayout2Player;
 ILayout* gOverlayResultsLayout;
@@ -134,11 +132,9 @@ static inline ILayout* GetLayout(void) {
     return GetViewCount() == 2 ? gOverlayBetaLayout2Player : gOverlayBetaLayout;
 }
 
-
 static inline TextElem* FindResItem(const char* name) {
     return (GetViewCount() == 2 ? gOverlayResultsLayout2Player : gOverlayResultsLayout)->Find(name);
 }
-
 
 f32 Pulse(int period) { return SinePulse(gPhysicsFrame, period); }
 
@@ -195,8 +191,6 @@ void ResetOverlays(void) {
     }
 }
 
-void Overlay::Reset(void) {}
-
 void DrawScoreOverlays(int view, int score) {
     gStandardOverlays[0]->Draw(view, score);
     gStandardOverlays[2]->Draw(view, score);
@@ -221,8 +215,6 @@ void DrawOutOfTimeOverlay(void) {
 inline ScoreOverlay::~ScoreOverlay(void) {
     gxForgetTexture(tex);
 }
-
-
 
 inline void ScoreOverlay::Draw(int player, int score) {
     ILayout* layout = GetLayout();

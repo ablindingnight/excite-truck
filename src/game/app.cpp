@@ -60,9 +60,6 @@ void UnlocksInit(void);
 
 extern "C" {
 
-
-
-
 void InstallMemCardDialogs(void);
 void ZoneInit(void);
 void fn_802789A8(void);
@@ -72,7 +69,6 @@ void fn_802789B0(void);
 void ZoneShutdown(void);
 void RemoveMemCardDialogs(void);
 void fn_8000D878(void);
-
 
 void fn_80265D48(void);
 void BeginAppResources(void);
@@ -85,10 +81,7 @@ void fn_80265D4C(void);
 void GameDoEve(int track, int eve);
 }
 
-
-
 extern u8 gInterludeOption;
-
 
 int gInitialVideoMode = 2;
 const char* gLanguageResPlaceholder = "winky";
@@ -291,13 +284,6 @@ int FindContest(int* out_track, int* out_eve, const char* name) {
         }
     }
     return found;
-}
-
-const char* ValueNode::GetString(const char* key, const char* def) {
-    if (Has(key)) {
-        return GetValue(key);
-    }
-    return def;
 }
 
 int FindTrack(int* out_track, int* out_eve, const char* name) {

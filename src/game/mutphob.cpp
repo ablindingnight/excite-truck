@@ -29,12 +29,9 @@
 extern "C" {
 }
 
-
-
 struct RPacket;
 struct BodyDesc;
 class CollVolume;
-
 
 enum {
     MP_SPHERE,
@@ -150,8 +147,6 @@ MutPhob* GetFreeOrOldestMutPhob(void) {
 
 }  // extern "C"
 
-int MutPhob::IsActive(void) { return model != -1; }
-
 struct MutKind {
     const char* name;
     s32 kind;
@@ -226,7 +221,6 @@ void MutPhob::Update(void) {
         nImp = 0;
     }
 }
-
 
 static inline void LerpMtx(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t) {
     f32* d = (f32*)out;
@@ -347,7 +341,6 @@ void InitializePhobShape(MutPhob* chunk, const PhobConfig* config) {
     chunk->ground_collision_enabled = config->groundTest;
     chunk->SetActive(1);
 }
-
 
 // A hinged chunk swings back upright; parked when it is and no car is near.
 void SwingMutPhobUpright(MutPhob* chunk, f32 now) {

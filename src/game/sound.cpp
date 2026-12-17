@@ -171,8 +171,6 @@ extern "C" void UpdateSoundActive(GameSound* sound, Listener* listeners, int n) 
     }
 }
 
-void GameSound::PreUpdate(const Listener* l, int n) {}
-
 /* Helper name unproven */
 
 extern "C" void UpdateGameSound(GameSound* sound, Listener* listeners, int n) {
