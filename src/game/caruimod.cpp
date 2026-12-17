@@ -391,7 +391,7 @@ void EmitUIStuntSpin(const ValMatrix* f, const ValVec3* off, f32 a, f32 b, f32 c
 
 // A named async resource set shared between car views.
 struct ResourceLoader {
-    ResourceLoader(const char* const& name) { set = CreateAsyncResourceSet(0x16E360, name); }
+    ResourceLoader(const char* const name) { set = CreateAsyncResourceSet(0x16E360, name); }
     int IsIdle(void) { return GetAsyncResourceSetStatus(set) == 0; }
     char name[0x20];        // offset 0x0
     AsyncResourceSet* set;  // offset 0x20

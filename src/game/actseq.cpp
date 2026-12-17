@@ -1052,8 +1052,8 @@ struct SurfEntry {
     s32 event_id;   // offset 0x8
 };
 
-// PROVISIONAL: actual insertion context and saved-state address input ownership/API are inferred.
-static inline void AppendSurfaceEntry(FixedSimpleArray<SurfEntry, 32>& entries, SurfBody* body, const SurfEntry* const& state) {
+// Adds a body with its saved surface and event id. Helper name unproven.
+static inline void AppendSurfaceEntry(FixedSimpleArray<SurfEntry, 32>& entries, SurfBody* body, const SurfEntry* const state) {
     SurfEntry* p = &entries.data[entries.count++];
     p->obj = body;
     p->surf = state->surf;
