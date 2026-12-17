@@ -39,9 +39,7 @@
 #include "game/treehit.h"
 #include "game/masslist.h"
 
-// Helpers unproven (names and existence): one constant load for three products, variable-first operands.
-// A float field read through a pointer (a getter in the original; found by the permuter).
-static inline f32 LoadF(const f32* f) { return *f; }
+// Names unproven.
 
 static inline RVec3 VMin(const ValVec3& a, const ValVec3& b) {
     return RVec3(MinF(a.x, b.x), MinF(a.y, b.y), MinF(a.z, b.z));
@@ -3009,43 +3007,19 @@ PolyShape::PolyShape(const ValMatrix* id, const char* name, f32 s0, f32 s1) : Co
 }
 
 // Axis-aligned bounds of the extents (0x24 min, 0x30 max) through the frame, padded by 1.5 in x and z.
-// Helper name/boundary unproven: translate one complete rotated point (both corners of a polygon's bounds).
-static inline void TranslatePolyPointInputs(RVec3* out, const ValMatrix* frame, f32 x, f32 y, f32 z) {
-    out->x = x + frame->pos.x;
-    out->y = y + frame->pos.y;
-    out->z = z + frame->pos.z;
-}
-
 void PolyShape::GetBounds(RVec3* lo, RVec3* hi) const {
-    RVec3 b;
-    RVec3 a;
-    const ValMatrix* f = this->frame;
-    MulVecM(&a, &this->lo, &f->rot);
-    TranslatePolyPointInputs(&a, f, a.x, a.y, a.z);
-    const ValMatrix* g = this->frame;
-    MulVecM(&b, &this->hi, &g->rot);
-    f32 firstX = LoadF(&a.x);
-    TranslatePolyPointInputs(&b, g, LoadF(&b.x), LoadF(&b.y), LoadF(&b.z));
-    // Unproven spelling: walk the two required endpoint copies.
-    RVec3* output = hi;
-    const RVec3* endpoint = &a;
-    int remaining = 2;
-    while (remaining--) {
-        output->x = firstX;
-        output->y = endpoint->y;
-        output->z = endpoint->z;
-        endpoint = output;
-        output = lo;
+    RVec3 pts[2];  // the two corners
+    TransformPointByMtx(&pts[0], this->lo, this->frame);
+    TransformPointByMtx(&pts[1], this->hi, this->frame);
+    *lo = *hi = pts[0];
+    for (int i = 1; i < 2; i++) {
+        lo->x = MinF(lo->x, pts[i].x);
+        lo->y = MinF(lo->y, pts[i].y);
+        lo->z = MinF(lo->z, pts[i].z);
+        hi->x = MaxF(hi->x, pts[i].x);
+        hi->y = MaxF(hi->y, pts[i].y);
+        hi->z = MaxF(hi->z, pts[i].z);
     }
-    f32 lx = lo->x;
-    lo->x = MinF(lx, b.x);
-    lo->y = MinF(lo->y, b.y);
-    lo->z = MinF(lo->z, b.z);
-    f32 bx = b.x;
-    f32 hx = hi->x;
-    hi->x = MaxF(hx, bx);
-    hi->y = MaxF(hi->y, b.y);
-    hi->z = MaxF(hi->z, b.z);
     hi->x += 1.5f;
     hi->z += 1.5f;
     lo->x -= 1.5f;
