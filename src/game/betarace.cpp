@@ -732,7 +732,6 @@ struct Pickup {
     Palette* GetPalette(void);
     void Update(void);
     int Take(const CarBody* race_car);
-    ValMatrix* Frame(void) { return solid_object; }
 
     ValVec3 pos;            // offset 0x0
     ActionSequence* objs[2];         // offset 0xC
@@ -2705,8 +2704,7 @@ static inline void UpdateBump(Token* token) {
 
 inline void Pickup::Update(void) {  /* Helper name unproven */
     if (solid_object) {
-
-        ValMatrix* body = Frame();
+        ValMatrix* body = solid_object;
         f32 ang;
         f32 w;
         f32 time = gPhysicsTime;
@@ -2716,7 +2714,7 @@ inline void Pickup::Update(void) {  /* Helper name unproven */
         body->pos.x = this->pos.x;
         body->pos.y = this->pos.y;
         body->pos.z = this->pos.z;
-        Frame()->rot.SetRotY(ang);
+        solid_object->rot.SetRotY(ang);
     }
     if (ActSeqTriggerResets(objs[which]) || ActSeqOutsideActiveLaps(objs[which])) {
         f32 object_frame = respawn - 0.016683351f;
