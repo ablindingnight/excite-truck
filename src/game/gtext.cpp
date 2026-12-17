@@ -1036,7 +1036,7 @@ int GetQueuedTextLength(void) {
 }
 
 /* Helper name unproven */
-static inline const char* ItemText(TextItem* const& items, const int& idx) { return items[idx].text; }
+static inline const char* ItemText(TextItem*& items, int idx) { return items[idx].text; }
 
 /* Helper name unproven */
 
