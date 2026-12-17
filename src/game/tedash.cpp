@@ -60,6 +60,8 @@ struct Brush {
     u32 w;            // offset 0x20
     u32 h;            // offset 0x24
     u8 data[0x100];   // offset 0x28
+
+    int Sample(u32 i, u32 j, u32 k) const;
 };
 
 struct Stat {
@@ -546,15 +548,27 @@ s16 GetBrushGridZ(s16 base, int i, u32 n) { return base + (i - n / 2) * (s16)Get
 extern const f32 lbl_80564C88;
 s32 gTedashBrushScale = 1;  // brush scale (.sdata: defined after the brush-list strings)
 
-// PROVISIONAL: shared-query identity/cut locations and setup-value ownership/order are inferred.
-// PROVISIONAL: coordinate/corner record, scalarization and quotient/remainder ownership/order are inferred; source origin is unproven.
-struct BrushCellValues {
-    u32 bi;
-    u32 bj;
-    u32 ri;
-    u32 rj;
-    u8 a;
-};
+// The brush value for cell (i, j) of the brush drawn k times as large, blended between its four neighbours. Name unproven.
+inline int Brush::Sample(u32 i, u32 j, u32 k) const {
+    u32 bi = i / k;
+    u32 bj = j / k;
+    u32 ri = i % k;
+    u32 rj = j % k;
+    if (!(ri == 0 && rj == 0)) {
+        u32 i1 = bi + 1 < w - 1 ? bi + 1 : w - 1;
+        u32 j1 = bj + 1 < h - 1 ? bj + 1 : h - 1;
+        f32 tx = (f32)ri / (f32)k;
+        u8 a = data[bj * w + bi];
+        u8 c = data[bj * w + i1];
+        u8 d = data[j1 * w + bi];
+        f32 top = Lerp(a, c, tx);
+        u8 e = data[j1 * w + i1];
+        f32 bot = Lerp(d, e, tx);
+        f32 ty = (f32)rj / (f32)k;
+        return (int)(Lerp(top, bot, ty));
+    }
+    return data[bj * w + bi];
+}
 
 void ApplyTerrainBrush(ValVec3* pos, Brush* b, void (*cb)(s16, s16, int)) {
     if (b->w == 0) {
@@ -601,30 +615,7 @@ void ApplyTerrainBrush(ValVec3* pos, Brush* b, void (*cb)(s16, s16, int)) {
                         continue;
                     }
                     u32 k = gTedashBrushScale;
-                    BrushCellValues cell;
-                    u32 quotient = i / k;
-                    cell.ri = i - quotient * k;
-                    cell.bj = j / k;
-                    cell.rj = j - cell.bj * k;
-                    cell.bi = i / k;
-                    int v;
-                    if (!(cell.ri == 0 && cell.rj == 0)) {
-                        u32 i1 = cell.bi + 1 < b->w - 1 ? cell.bi + 1 : b->w - 1;
-                        u32 j1 = cell.bj + 1 < b->h - 1 ? cell.bj + 1 : b->h - 1;
-                        u8 d;
-                        f32 tx = (f32)cell.ri / (f32)k;
-                        cell.a = b->data[cell.bj * b->w + cell.bi];
-                        u8 c = b->data[cell.bj * b->w + i1];
-                        d = b->data[j1 * b->w + cell.bi];
-                        f32 top = cell.a + tx * ((f32)c - (f32)cell.a);
-                        u8 e = b->data[j1 * b->w + i1];
-                        f32 bot = d + tx * ((f32)e - (f32)d);
-                        f32 ty = (f32)cell.rj / (f32)k;
-                        v = (int)(top + ty * (bot - top));
-                    } else {
-                        v = b->data[cell.bj * b->w + cell.bi];
-                    }
-                    cb(gx, gz, (u8)v);
+                    cb(gx, gz, (u8)b->Sample(i, j, k));
                 }
             }
             if (gTedashMode == 5) {
