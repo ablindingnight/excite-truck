@@ -2,7 +2,6 @@
 #define GAME_VALVEC4_H
 
 #include "game/common.h"
-#include "game/floatval.h"
 
 // A plain four-component value (render culling, animation scales and whole solver records). Name unproven.
 struct ValVec4 {
@@ -12,7 +11,6 @@ struct ValVec4 {
         z = nz;
         w = nw;
     }
-    FloatVal W(void) const { return FloatVal(w); }
     f32 x, y, z, w;
 };
 
