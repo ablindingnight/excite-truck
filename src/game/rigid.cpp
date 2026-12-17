@@ -23,9 +23,9 @@
 #include <math.h>
 
 extern "C" {
-void* GetPhobCell(const void* pos, f32 r);                            // grid cell at
-void RemovePhobFromCell(void* cell, void* phob);                             // cell remove
-void AddPhobNodeToCell(void* cell, void* body);                             // cell add
+PhobCell* GetPhobCell(const ValVec3* pos, f32 r);                            // grid cell at
+void RemovePhobFromCell(PhobCell* cell, CollVolume* phob);                             // cell remove
+void AddPhobNodeToCell(PhobCell* cell, CollVolume* body);                             // cell add
 }
 
 
@@ -411,7 +411,7 @@ void RigidBody::SetState(const ValMatrix* pose, const RVec3& linear_velocity, co
 }
 
 void RigidBody::UpdateCell(void) {
-    void* c = GetPhobCell(&mtx.pos, radius);
+    PhobCell* c = GetPhobCell(&mtx.pos, radius);
     if (c != cell) {
         if (cell) {
             RemovePhobFromCell(cell, this);

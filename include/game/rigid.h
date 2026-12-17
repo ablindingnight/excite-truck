@@ -64,7 +64,7 @@ public:
     RMat33 worldInvI;   // offset 0x148
     RVec3 accel;        // offset 0x16C
     RVec3 aaccel;       // offset 0x178
-    void* cell;         // offset 0x184
+    struct PhobCell* cell;         // offset 0x184
     RVec3 impF;         // offset 0x188
     RVec3 impT;         // offset 0x194
     f32 impW;           // offset 0x1A0
