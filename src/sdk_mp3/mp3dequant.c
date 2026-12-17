@@ -58,32 +58,32 @@ void MP3_Dequantize(MP3Decoder* d, u8* long_map, u8* short_map, u8* mixed_map, s
     s16 g;
     s32 r;
 
-    if (d->unk9CC[3] == 0) {
-        d->unk9CC[3] = 1;
+    if (d->tables_ready[3] == 0) {
+        d->tables_ready[3] = 1;
         if (d->lsf == 0 && d->sr_index == 0) {
             d->band_count = 0x18;
-            lt = lbl_802F3AD4;
-            st = lbl_802F3BB0;
+            lt = gMp3LongBandEdges44100;
+            st = gMp3ShortBandEdges44100;
         } else if (d->lsf == 0 && d->sr_index == 1) {
             d->band_count = 0x16;
-            lt = lbl_802F3B00;
-            st = lbl_802F3BF8;
+            lt = gMp3LongBandEdges48000;
+            st = gMp3ShortBandEdges48000;
         } else if (d->lsf == 0 && d->sr_index == 2) {
             d->band_count = 0x1F;
-            lt = lbl_802F3B2C;
-            st = lbl_802F3C40;
+            lt = gMp3LongBandEdges32000;
+            st = gMp3ShortBandEdges32000;
         } else if (d->lsf == 1 && d->sr_index == 0) {
             d->band_count = 0x1D;
-            lt = lbl_802F3B84;
-            st = lbl_802F3C88;
+            lt = gMp3LongBandEdges22050And16000;
+            st = gMp3ShortBandEdges22050;
         } else if (d->lsf == 1 && d->sr_index == 1) {
             d->band_count = 0x1E;
-            lt = lbl_802F3B58;
-            st = lbl_802F3CD0;
+            lt = gMp3LongBandEdges24000;
+            st = gMp3ShortBandEdges24000;
         } else {
             d->band_count = 0x1D;
-            lt = lbl_802F3B84;
-            st = lbl_802F3D18;
+            lt = gMp3LongBandEdges22050And16000;
+            st = gMp3ShortBandEdges16000;
         }
         for (p = 0; p < 21; p++) {
             long_edges[p] = lt[p];
@@ -106,14 +106,14 @@ void MP3_Dequantize(MP3Decoder* d, u8* long_map, u8* short_map, u8* mixed_map, s
         if (m < 0) {
             m = 0;
         }
-        e0 = lbl_802F38E8[m];
+        e0 = gMp3GainExponents[m];
         flags = *block_flags;
-        g = lbl_80560DB0[m & 3];
+        g = gMp3GainRemainderMultipliers[m & 3];
 
         if (flags & 7) {
             /* long blocks */
-            if (d->unk9CC[1] == 0) {
-                d->unk9CC[1] = 1;
+            if (d->tables_ready[1] == 0) {
+                d->tables_ready[1] = 1;
                 for (i = 0; i < d->long_end; i++) {
                     for (b = 0; b < 21; b++) {
                         if (i < long_edges[b]) {
@@ -135,10 +135,10 @@ void MP3_Dequantize(MP3Decoder* d, u8* long_map, u8* short_map, u8* mixed_map, s
                         out->xr[i] = 0;
                         continue;
                     }
-                    p = lbl_802F39E8[long_map[i]];
+                    p = gMp3Pretab[long_map[i]];
                     idx = p * *preflag + sf_long[long_map[i]];
-                    e = lbl_802F3A8C[row][idx];
-                    v = lbl_802F3A00[row][idx];
+                    e = gMp3ScalefactorExponents[row][idx];
+                    v = gMp3ScalefactorMultipliers[row][idx];
                     if (m < 0) {
                         x = -m;
                     }
@@ -147,7 +147,7 @@ void MP3_Dequantize(MP3Decoder* d, u8* long_map, u8* short_map, u8* mixed_map, s
                     }
                     e = e0 + e;
                     if ((x & 0x1F00) == 0) {
-                        r = lbl_802F34E8[x];
+                        r = gMp3SmallPow43[x];
                         if (v == 1) {
                             t = (s32)(((s64)r * g) >> 20);
                             if (e > 20) {
@@ -176,7 +176,7 @@ void MP3_Dequantize(MP3Decoder* d, u8* long_map, u8* short_map, u8* mixed_map, s
                             }
                         }
                     } else {
-                        r = Pow43(x, lbl_8031C098[x >> 8]);
+                        r = Pow43(x, gMp3LargePow43Coefficients[x >> 8]);
                         if (v == 1) {
                             t = r * g;
                             if (e > 20) {
@@ -210,8 +210,8 @@ void MP3_Dequantize(MP3Decoder* d, u8* long_map, u8* short_map, u8* mixed_map, s
             cnt[0] = -1;
             cnt[1] = -1;
             cnt[2] = -1;
-            if (d->unk9CC[2] == 0) {
-                d->unk9CC[2] = 1;
+            if (d->tables_ready[2] == 0) {
+                d->tables_ready[2] = 1;
                 for (i = 0; i < d->short_end; i++) {
                     for (b = 0; b < 36; b++) {
                         if (i < short_edges[b]) {
@@ -236,8 +236,8 @@ void MP3_Dequantize(MP3Decoder* d, u8* long_map, u8* short_map, u8* mixed_map, s
                 b = short_map[i] >> 4;
                 idx = sf_short[b][w];
                 p = (s16)(subblock_gain[w] * 2);
-                e = lbl_802F3A8C[row][idx];
-                v = lbl_802F3A00[row][idx];
+                e = gMp3ScalefactorExponents[row][idx];
+                v = gMp3ScalefactorMultipliers[row][idx];
                 if (x < 0) {
                     x = -x;
                 }
@@ -247,7 +247,7 @@ void MP3_Dequantize(MP3Decoder* d, u8* long_map, u8* short_map, u8* mixed_map, s
                     x = 0x1FFF;
                 }
                 if ((x & 0x1F00) == 0) {
-                    r = lbl_802F34E8[x];
+                    r = gMp3SmallPow43[x];
                     if (v == 1) {
                         t = (s32)(((s64)r * g) >> 20);
                         if (e > 20) {
@@ -276,7 +276,7 @@ void MP3_Dequantize(MP3Decoder* d, u8* long_map, u8* short_map, u8* mixed_map, s
                         }
                     }
                 } else {
-                    r = Pow43(x, lbl_8031C098[x >> 8]);
+                    r = Pow43(x, gMp3LargePow43Coefficients[x >> 8]);
                     if (v == 1) {
                         t = r * g;
                         if (e > 20) {
@@ -311,8 +311,8 @@ void MP3_Dequantize(MP3Decoder* d, u8* long_map, u8* short_map, u8* mixed_map, s
             cnt[0] = 11;
             cnt[1] = 11;
             cnt[2] = 11;
-            if (d->unk9CC[0] == 0) {
-                d->unk9CC[0] = 1;
+            if (d->tables_ready[0] == 0) {
+                d->tables_ready[0] = 1;
                 for (i = 0; i < 36; i++) {
                     for (b = 0; b < 21; b++) {
                         if (i < long_edges[b]) {
@@ -337,10 +337,10 @@ void MP3_Dequantize(MP3Decoder* d, u8* long_map, u8* short_map, u8* mixed_map, s
                     out->xr[i] = 0;
                     continue;
                 }
-                p = lbl_802F39E8[mixed_map[i]];
+                p = gMp3Pretab[mixed_map[i]];
                 idx = p * *preflag + sf_long[mixed_map[i]];
-                v = lbl_802F3A00[row][idx];
-                e = lbl_802F3A8C[row][idx];
+                v = gMp3ScalefactorMultipliers[row][idx];
+                e = gMp3ScalefactorExponents[row][idx];
                 if (m < 0) {
                     x = -m;
                 }
@@ -356,7 +356,7 @@ void MP3_Dequantize(MP3Decoder* d, u8* long_map, u8* short_map, u8* mixed_map, s
                     x = 0x1FFF;
                 }
                 if ((x & 0x1F00) == 0) {
-                    r = lbl_802F34E8[x];
+                    r = gMp3SmallPow43[x];
                     if (v == 1) {
                         t = (s32)(((s64)r * g) >> 20);
                         if (e > 20) {
@@ -385,7 +385,7 @@ void MP3_Dequantize(MP3Decoder* d, u8* long_map, u8* short_map, u8* mixed_map, s
                         }
                     }
                 } else {
-                    r = Pow43(x, lbl_8031C098[x >> 8]);
+                    r = Pow43(x, gMp3LargePow43Coefficients[x >> 8]);
                     if (v == 1) {
                         t = r * g;
                         if (e > 20) {
@@ -421,8 +421,8 @@ void MP3_Dequantize(MP3Decoder* d, u8* long_map, u8* short_map, u8* mixed_map, s
                 }
                 sg = subblock_gain[w] * 2;
                 idx = sf_short[short_map[i] >> 4][w];
-                b = lbl_802F3A8C[row][idx];
-                v = lbl_802F3A00[row][idx];
+                b = gMp3ScalefactorExponents[row][idx];
+                v = gMp3ScalefactorMultipliers[row][idx];
                 p = sg + e0;
                 e = p + b;
                 if (e > 0x33) {
@@ -434,7 +434,7 @@ void MP3_Dequantize(MP3Decoder* d, u8* long_map, u8* short_map, u8* mixed_map, s
                     x = 0x1FFF;
                 }
                 if ((x & 0x1F00) == 0) {
-                    r = lbl_802F34E8[x];
+                    r = gMp3SmallPow43[x];
                     if (v == 1) {
                         t = (s32)(((s64)r * g) >> 20);
                         if (e > 20) {
@@ -464,7 +464,7 @@ void MP3_Dequantize(MP3Decoder* d, u8* long_map, u8* short_map, u8* mixed_map, s
                         }
                     }
                 } else {
-                    r = Pow43(x, lbl_8031C098[x >> 8]);
+                    r = Pow43(x, gMp3LargePow43Coefficients[x >> 8]);
                     if (v == 1) {
                         t = r * g;
                         if (e > 20) {

@@ -47,19 +47,19 @@ s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 ctx, s32 unused, s
     s16 big_values[2][2];
     s16 preflag[2][2];
     s16 bound[2];
-    d->unk278 = ctx;
-    n = d->unk8 = 0;
+    d->input_bytes = ctx;
+    n = d->input_bitpos = 0;
     gMp3Output = out;
-    if (((s16) MP3_FindSync(d->unk278, buf, &d->unk8)) == 0) {
+    if (((s16) MP3_FindSync(d->input_bytes, buf, &d->input_bitpos)) == 0) {
         return 8;
     }
-    id = MP3_GetBits(d->unk278, buf, 1, &d->unk8);
-    if (((s16) MP3_GetBits(d->unk278, buf, 2, &d->unk8)) != 1) {
+    id = MP3_GetBits(d->input_bytes, buf, 1, &d->input_bitpos);
+    if (((s16) MP3_GetBits(d->input_bytes, buf, 2, &d->input_bitpos)) != 1) {
         return 0xD;
     }
-    start = d->unk8 - 15;
+    start = d->input_bitpos - 15;
     if (start < 0) {
-        start += d->unk278 * 8;
+        start += d->input_bytes * 8;
     }
     if (id == 0) {
         d->lsf = 1;
@@ -68,8 +68,8 @@ s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 ctx, s32 unused, s
         d->lsf = 0;
         ngr = 2;
     }
-    prot = MP3_GetBits(d->unk278, buf, 1, &d->unk8);
-    bits = MP3_GetBits(d->unk278, buf, 16, &d->unk8);
+    prot = MP3_GetBits(d->input_bytes, buf, 1, &d->input_bitpos);
+    bits = MP3_GetBits(d->input_bytes, buf, 16, &d->input_bitpos);
     bitrate = (bits >> 12) & 0xF;
     if (bitrate == 0) {
         return 0xE;
@@ -90,9 +90,9 @@ s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 ctx, s32 unused, s
     }
     d->mode_ext = (bits >> 4) & 3;
     if (d->lsf == 0) {
-        frame_bits = lbl_802F3418[d->sr_index][bitrate] * 8;
+        frame_bits = gMp3Mpeg1FrameBytes[d->sr_index][bitrate] * 8;
     } else {
-        frame_bits = lbl_802F3478[d->sr_index][bitrate] * 8;
+        frame_bits = gMp3Mpeg2FrameBytes[d->sr_index][bitrate] * 8;
     }
     if (padding == 1) {
         frame_bits += 8;
@@ -100,17 +100,17 @@ s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 ctx, s32 unused, s
     *frame_bytes = frame_bits / 8;
     end = start + frame_bits;
     if (prot == 0) {
-        MP3_GetBits(d->unk278, buf, 16, &d->unk8);
+        MP3_GetBits(d->input_bytes, buf, 16, &d->input_bitpos);
     }
-    mdb = MP3_GetBits(d->unk278, buf, 9 - d->lsf, &d->unk8);
+    mdb = MP3_GetBits(d->input_bytes, buf, 9 - d->lsf, &d->input_bitpos);
     if (stereo == 3) {
-        MP3_GetBits(d->unk278, buf, 5 - (d->lsf * 4), &d->unk8);
+        MP3_GetBits(d->input_bytes, buf, 5 - (d->lsf * 4), &d->input_bitpos);
     } else {
-        MP3_GetBits(d->unk278, buf, 3 - d->lsf, &d->unk8);
+        MP3_GetBits(d->input_bytes, buf, 3 - d->lsf, &d->input_bitpos);
     }
     if (d->lsf == 0) {
         for (ch = 0; ch < d->channels; ch++) {
-            bits = MP3_GetBits(d->unk278, buf, 4, &d->unk8);
+            bits = MP3_GetBits(d->input_bytes, buf, 4, &d->input_bitpos);
             scfsi[ch][0] = (bits >> 3) & 1;
             scfsi[ch][1] = (bits >> 2) & 1;
             scfsi[ch][2] = (bits >> 1) & 1;
@@ -120,22 +120,22 @@ s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 ctx, s32 unused, s
     }
     for (gr = 0; gr < ngr; gr++) {
         for (ch = 0; ch < d->channels; ch++) {
-            part2_3[gr][ch] = MP3_GetBits(d->unk278, buf, 12, &d->unk8);
-            big_values[gr][ch] = MP3_GetBits(d->unk278, buf, 9, &d->unk8);
-            global_gain[gr][ch] = MP3_GetBits(d->unk278, buf, 8, &d->unk8);
+            part2_3[gr][ch] = MP3_GetBits(d->input_bytes, buf, 12, &d->input_bitpos);
+            big_values[gr][ch] = MP3_GetBits(d->input_bytes, buf, 9, &d->input_bitpos);
+            global_gain[gr][ch] = MP3_GetBits(d->input_bytes, buf, 8, &d->input_bitpos);
             if (d->lsf == 0) {
-                sfc[gr][ch] = MP3_GetBits(d->unk278, buf, 4, &d->unk8);
+                sfc[gr][ch] = MP3_GetBits(d->input_bytes, buf, 4, &d->input_bitpos);
             } else {
-                sfc[gr][ch] = MP3_GetBits(d->unk278, buf, 9, &d->unk8);
+                sfc[gr][ch] = MP3_GetBits(d->input_bytes, buf, 9, &d->input_bitpos);
             }
-            window_switching[gr][ch] = MP3_GetBits(d->unk278, buf, 1, &d->unk8);
+            window_switching[gr][ch] = MP3_GetBits(d->input_bytes, buf, 1, &d->input_bitpos);
             if (window_switching[gr][ch] == 1) {
-                block_type[gr][ch] = MP3_GetBits(d->unk278, buf, 2, &d->unk8);
-                mixed[gr][ch] = MP3_GetBits(d->unk278, buf, 1, &d->unk8);
-                bits = MP3_GetBits(d->unk278, buf, 10, &d->unk8);
+                block_type[gr][ch] = MP3_GetBits(d->input_bytes, buf, 2, &d->input_bitpos);
+                mixed[gr][ch] = MP3_GetBits(d->input_bytes, buf, 1, &d->input_bitpos);
+                bits = MP3_GetBits(d->input_bytes, buf, 10, &d->input_bitpos);
                 table_select[gr][ch][0] = (bits >> 5) & 0x1F;
                 table_select[gr][ch][1] = bits & 0x1F;
-                bits = MP3_GetBits(d->unk278, buf, 9, &d->unk8);
+                bits = MP3_GetBits(d->input_bytes, buf, 9, &d->input_bitpos);
                 subblock_gain[gr][ch][0] = (bits >> 6) & 7;
                 subblock_gain[gr][ch][1] = (bits >> 3) & 7;
                 subblock_gain[gr][ch][2] = bits & 7;
@@ -156,51 +156,51 @@ s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 ctx, s32 unused, s
             } else {
                 block_type[gr][ch] = 0;
                 mixed[gr][ch] = 0;
-                bits = MP3_GetBits(d->unk278, buf, 15, &d->unk8);
+                bits = MP3_GetBits(d->input_bytes, buf, 15, &d->input_bitpos);
                 table_select[gr][ch][0] = (bits >> 10) & 0x1F;
                 table_select[gr][ch][1] = (bits >> 5) & 0x1F;
                 table_select[gr][ch][2] = bits & 0x1F;
-                bits = MP3_GetBits(d->unk278, buf, 7, &d->unk8);
+                bits = MP3_GetBits(d->input_bytes, buf, 7, &d->input_bitpos);
                 region0[gr][ch] = (bits >> 3) & 0xF;
                 region1[gr][ch] = bits & 7;
                 flags[gr][ch] = 1;
             }
             if (d->lsf == 0) {
-                preflag[gr][ch] = MP3_GetBits(d->unk278, buf, 1, &d->unk8);
+                preflag[gr][ch] = MP3_GetBits(d->input_bytes, buf, 1, &d->input_bitpos);
             }
-            sf_scale[gr][ch] = MP3_GetBits(d->unk278, buf, 1, &d->unk8);
-            count1_table[gr][ch] = MP3_GetBits(d->unk278, buf, 1, &d->unk8);
+            sf_scale[gr][ch] = MP3_GetBits(d->input_bytes, buf, 1, &d->input_bitpos);
+            count1_table[gr][ch] = MP3_GetBits(d->input_bytes, buf, 1, &d->input_bitpos);
         }
 
     }
 
-    if (d->unk8 < n) {
-        n = (end >> 3) - ((d->unk8 >> 3) + d->unk278);
+    if (d->input_bitpos < n) {
+        n = (end >> 3) - ((d->input_bitpos >> 3) + d->input_bytes);
     } else {
-        n = (end >> 3) - (d->unk8 >> 3);
+        n = (end >> 3) - (d->input_bitpos >> 3);
     }
-    d->unk18 = d->unk14 >> 3;
-    p = buf + (d->unk8 >> 3);
+    d->ring_write_bytepos = d->ring_write_bitpos >> 3;
+    p = buf + (d->input_bitpos >> 3);
     while (n != 0) {
         c = *(p++);
         ring = d->ring;
-        ring += d->unk18 & 0x1FFF;
+        ring += d->ring_write_bytepos & 0x1FFF;
         *ring = c;
-        d->unk18++;
+        d->ring_write_bytepos++;
         n--;
     }
 
-    d->unk14 = (d->unk18 & 0x1FFF) << 3;
+    d->ring_write_bitpos = (d->ring_write_bytepos & 0x1FFF) << 3;
     if (d->lsf == 0) {
-        d->unk10 = (d->unk14 - (mdb * 8)) - (frame_bits - ((const s16 (*)[2]) lbl_80560DA0)[d->channels - 1][prot]);
+        d->part_end_bitpos = (d->ring_write_bitpos - (mdb * 8)) - (frame_bits - ((const s16 (*)[2]) gMp3Mpeg1FrameOverheadBits)[d->channels - 1][prot]);
     } else {
-        d->unk10 = (d->unk14 - (mdb * 8)) - (frame_bits - ((const s16 (*)[2]) lbl_80560DA8)[d->channels - 1][prot]);
+        d->part_end_bitpos = (d->ring_write_bitpos - (mdb * 8)) - (frame_bits - ((const s16 (*)[2]) gMp3Mpeg2FrameOverheadBits)[d->channels - 1][prot]);
     }
-    d->count1_end = ((const s16 (*)[3]) lbl_802F34D8)[d->lsf][d->sr_index];
-    if ((d->unk10 < 0) && (d->unkC == 0)) {
-        n = -d->unk10;
+    d->count1_end = ((const s16 (*)[3]) gMp3Count1LineLimits)[d->lsf][d->sr_index];
+    if ((d->part_end_bitpos < 0) && (d->main_bitpos == 0)) {
+        n = -d->part_end_bitpos;
         n += 0x200000;
-        n -= d->unkC;
+        n -= d->main_bitpos;
         if (n > 0x200000) {
             for (gr = 0; gr < ngr; gr++) {
                 for (i = 0; i < 0x480; i++) {
@@ -214,7 +214,7 @@ s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 ctx, s32 unused, s
     }
     for (gr = 0; gr < ngr; gr++) {
         for (ch = 0; ch < d->channels; ch++) {
-            fn_800C3DA0(d, d->ring, flags[gr][ch], d->sf_long[gr][ch], d->sf_long[0][ch], d->sf_short[gr][ch], part2_3[gr][ch], sfc[gr][ch], scfsi[ch], gr, ch, &bound[gr], &region0[gr][ch], &region1[gr][ch], &preflag[gr][ch], &is_scale[gr][ch]);
+            MP3_DecodeScalefactors(d, d->ring, flags[gr][ch], d->sf_long[gr][ch], d->sf_long[0][ch], d->sf_short[gr][ch], part2_3[gr][ch], sfc[gr][ch], scfsi[ch], gr, ch, &bound[gr], &region0[gr][ch], &region1[gr][ch], &preflag[gr][ch], &is_scale[gr][ch]);
             MP3_DecodeBigValues((HuffState *) d, d->ring, d->huff_out[gr][ch], big_values[gr][ch], flags[gr][ch], region0[gr][ch], region1[gr][ch], count1_table[gr][ch], ch, table_select[gr][ch], &bound[gr]);
         }
 
@@ -223,7 +223,7 @@ s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 ctx, s32 unused, s
     for (gr = 0; gr < ngr; gr++) {
         MP3_Dequantize(d, d->long_map, d->short_map, d->mixed_map, d->long_edges, d->short_edges, flags[gr], d->gr_out, d->huff_out[gr][0], global_gain[gr], subblock_gain[gr][0], sf_scale[gr], d->sf_long[gr][0], d->sf_short[gr][0], preflag[gr]);
         if (d->mode_ext & 2) {
-            fn_800C57B0(d->long_end, d->short_bands, flags[gr][0], d->gr_out);
+            MP3_MidSideStereo(d->long_end, d->short_bands, flags[gr][0], d->gr_out);
         }
         if (d->mode_ext & 1) {
             MP3_IntensityStereo(d, d->long_map, d->long_edges, flags[gr][1], d->gr_out, d->sf_long[gr][0], d->sf_short[gr][0], is_scale[gr], bound[gr]);
@@ -233,10 +233,10 @@ s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 ctx, s32 unused, s
         }
         MP3_IMDCT(d, d->imdct_work, d->imdct_prev, d->imdct_out, flags[gr], d->gr_out);
         if (mode == 0) {
-            fn_800C4CF4(d, d->synth_buf, d->imdct_out[0], gMp3Output, d->channels, mode);
+            MP3_SynthesizeGranule(d, d->synth_buf, d->imdct_out[0], gMp3Output, d->channels, mode);
             gMp3Output += d->channels * 0x240;
         } else {
-            fn_800C4CF4(d, d->synth_buf, d->imdct_out[0], gMp3Output, d->channels, mode);
+            MP3_SynthesizeGranule(d, d->synth_buf, d->imdct_out[0], gMp3Output, d->channels, mode);
             gMp3Output += 0x240;
         }
     }
@@ -278,8 +278,8 @@ s32 MP3_ParseHeader(MP3Decoder* d, u8* buf) {
     if ((s16)MP3_FindSync(0x400, buf, &pos) == 0) {
         return 8;
     }
-    id = MP3_GetBits(d->unk278, buf, 1, &pos);
-    if ((s16)MP3_GetBits(d->unk278, buf, 2, &pos) != 1) {
+    id = MP3_GetBits(d->input_bytes, buf, 1, &pos);
+    if ((s16)MP3_GetBits(d->input_bytes, buf, 2, &pos) != 1) {
         return 0xD;
     }
     if (id == 0) {
@@ -287,8 +287,8 @@ s32 MP3_ParseHeader(MP3Decoder* d, u8* buf) {
     } else {
         d->lsf = 0;
     }
-    MP3_GetBits(d->unk278, buf, 1, &pos);
-    bits = MP3_GetBits(d->unk278, buf, 16, &pos);
+    MP3_GetBits(d->input_bytes, buf, 1, &pos);
+    bits = MP3_GetBits(d->input_bytes, buf, 16, &pos);
     bitrate = (bits >> 12) & 0xF;
     if (bitrate == 0) {
         return 0xE;
@@ -306,9 +306,9 @@ s32 MP3_ParseHeader(MP3Decoder* d, u8* buf) {
         d->channels = 2;
     }
     if (d->lsf == 0) {
-        size = lbl_802F3418[d->sr_index][bitrate] * 8;
+        size = gMp3Mpeg1FrameBytes[d->sr_index][bitrate] * 8;
     } else {
-        size = lbl_802F3478[d->sr_index][bitrate] * 8;
+        size = gMp3Mpeg2FrameBytes[d->sr_index][bitrate] * 8;
     }
     d->frame_bytes = (size + 8) / 8;
     if ((size + 8) & 7) {

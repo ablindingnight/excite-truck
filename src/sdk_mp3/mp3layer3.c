@@ -49,12 +49,12 @@ s32 MP3_DecodeBigValues(HuffState* d, u8* buf, s16* out, s32 big_values, u32 blo
     s32 end;
 
     if (mixed) {
-        region1_end = lbl_802F3D60[d->lsf][d->sr_index][region0];
-        region2_end = lbl_802F3E20[d->lsf][d->sr_index][region0 + region1];
+        region1_end = gMp3HuffmanFirstRegionEnds[d->lsf][d->sr_index][region0];
+        region2_end = gMp3HuffmanSecondRegionEnds[d->lsf][d->sr_index][region0 + region1];
     } else if (block_flags & 0x10) {
         region1_end = 36;
     } else {
-        region1_end = lbl_80559270[d->lsf];
+        region1_end = gMp3MixedHuffmanRegionEnds[d->lsf];
     }
     limit = big_values * 2;
     i = 0;
@@ -62,7 +62,7 @@ s32 MP3_DecodeBigValues(HuffState* d, u8* buf, s16* out, s32 big_values, u32 blo
     nregions = 2 + (mixed != 0);
     for (region = 0; region < nregions; region++, table_select++) {
         tbl = *table_select;
-        linbits = lbl_8031C298[tbl];
+        linbits = gMp3HuffmanLinbits[tbl];
 
         if (tbl > 23) {
             tbl = 17;
@@ -85,7 +85,7 @@ s32 MP3_DecodeBigValues(HuffState* d, u8* buf, s16* out, s32 big_values, u32 blo
         if (end > limit) {
             end = limit;
         }
-        ht = &lbl_8031D580[tbl];
+        ht = &gMp3HuffmanPairTables[tbl];
         for (; i < end; q += 2, i += 2) {
             s16 r;
             s16 x;
@@ -104,12 +104,12 @@ s32 MP3_DecodeBigValues(HuffState* d, u8* buf, s16* out, s32 big_values, u32 blo
                 idx &= 0x1FFF;
                 wd = b0 << 8;
                 wd |= buf[idx];
-                bits |= ((wd & lbl_802F3F54[sh]) >> (sh - 4) & 0xF) << 12;
+                bits |= ((wd & gMp3WideBitMasks[sh]) >> (sh - 4) & 0xF) << 12;
                 d->pos -= 20;
             } else {
                 d->pos -= 16;
             }
-            r = MP3_HuffLookup(bits, lbl_802F3F30[tbl], ht);
+            r = MP3_HuffLookup(bits, gMp3HuffmanLookupDepths[tbl], ht);
             x = (r & 0xF0) >> 4;
             y = r & 0xF;
             d->pos += r >> 8;
@@ -157,7 +157,7 @@ u32 MP3_HuffLookup(s32 bits, s32 n, HuffTable* t) {
         if (e & 0x8000) {
             return e & 0x7FFF;
         }
-        mask = lbl_8031C2B8[e & 0xF];
+        mask = gMp3HuffmanNodeMasks[e & 0xF];
         node = (e >> 8) & 0xFF;
         e &= 0xF;
         shift -= e;
@@ -190,8 +190,8 @@ void MP3_DecodeQuads(BitStream* bs, s32 end, u8* buf, s16* out, s32 i, s32 track
         idx &= 0x1FFF;
         wd = b0 << 8;
         wd |= buf[idx];
-        code = (u16)((wd & lbl_802F3F54[sh]) >> (sh - 6));
-        e = lbl_8031C2E0[code];
+        code = (u16)((wd & gMp3WideBitMasks[sh]) >> (sh - 6));
+        e = gMp3HuffmanCount1A[code];
         bs->pos = np - (e >> 4);
         v = (e >> 3) & 1;
         w = (e >> 2) & 1;
@@ -290,7 +290,7 @@ u32 MP3_PeekBitsRing(u8* buf, u32 n, u32* pos) {
         idx &= 0x1FFF;
         b2 = buf[idx];
     }
-    return (u16)((((b0 << 16) | (b1 << 8) | b2) & lbl_802F3F54[sh]) >> (sh - n));
+    return (u16)((((b0 << 16) | (b1 << 8) | b2) & gMp3WideBitMasks[sh]) >> (sh - n));
 }
 
 /* The two extra outputs of the 6-point transform (rotation by lbl_8031D5C8). Helper name unproven */
@@ -302,8 +302,8 @@ static inline void MP3_ShortRotate(s32* in, s32* tmp) {
 
     t0 = in[0] - in[3] - in[4];
     t1 = in[1] - in[2] - in[5];
-    c0 = lbl_8031D5C8[0];
-    c1 = lbl_8031D5C8[1];
+    c0 = gMp3ShortImdctRotation[0];
+    c1 = gMp3ShortImdctRotation[1];
     tmp[1] = (s32)(((s64)t0 * c0) >> 20) + (s32)(((s64)t1 * c1) >> 20);
     tmp[7] = (s32)(((s64)t0 * c1) >> 20) + (s32)(((s64)t1 * -c0) >> 20);
 }
@@ -336,11 +336,11 @@ void MP3_IMDCT(MP3Decoder* d, s32 (*work)[32][36], s32 (*prev)[32][18], s32 (*ou
                     t0 = (sb << 4) + (sb << 1);
                     fn_800C18A0(&out[ch].xr[t0], work[ch][sb]);
                     if (!(sb & 1)) {
-                        fn_800C2590(work[ch][sb], prev[ch][sb], &outbuf[ch][sb], &outbuf2[ch][sb]);
+                        MP3_OverlapLongEven(work[ch][sb], prev[ch][sb], &outbuf[ch][sb], &outbuf2[ch][sb]);
                     } else {
-                        fn_800C280C(work[ch][sb], prev[ch][sb], &outbuf[ch][sb], &outbuf2[ch][sb]);
+                        MP3_OverlapLongOdd(work[ch][sb], prev[ch][sb], &outbuf[ch][sb], &outbuf2[ch][sb]);
                     }
-                    fn_800C2DBC(work[ch][sb] + 18, prev[ch][sb], prev[ch][sb] + 17);
+                    MP3_SaveLongOverlap(work[ch][sb] + 18, prev[ch][sb], prev[ch][sb] + 17);
                 }
             } else {
                 for (sb = 0; sb < d->band_count; sb++) {
@@ -348,19 +348,19 @@ void MP3_IMDCT(MP3Decoder* d, s32 (*work)[32][36], s32 (*prev)[32][18], s32 (*ou
                     fn_800C18A0(&out[ch].xr[t0], work[ch][sb]);
                     if (block_flags[ch] & 2) {
                         if (!(sb & 1)) {
-                            fn_800C2590(work[ch][sb], prev[ch][sb], &outbuf[ch][sb], &outbuf2[ch][sb]);
+                            MP3_OverlapLongEven(work[ch][sb], prev[ch][sb], &outbuf[ch][sb], &outbuf2[ch][sb]);
                         } else {
-                            fn_800C280C(work[ch][sb], prev[ch][sb], &outbuf[ch][sb], &outbuf2[ch][sb]);
+                            MP3_OverlapLongOdd(work[ch][sb], prev[ch][sb], &outbuf[ch][sb], &outbuf2[ch][sb]);
                         }
-                        fn_800C2F98(work[ch][sb] + 18, prev[ch][sb], prev[ch][sb] + 17);
+                        MP3_SaveStartOverlap(work[ch][sb] + 18, prev[ch][sb], prev[ch][sb] + 17);
                     }
                     if (block_flags[ch] & 4) {
                         if (!(sb & 1)) {
-                            fn_800C2A88(work[ch][sb], prev[ch][sb], &outbuf[ch][sb], &outbuf2[ch][sb]);
+                            MP3_OverlapStopEven(work[ch][sb], prev[ch][sb], &outbuf[ch][sb], &outbuf2[ch][sb]);
                         } else {
-                            fn_800C2C18(work[ch][sb], prev[ch][sb], &outbuf[ch][sb], &outbuf2[ch][sb]);
+                            MP3_OverlapStopOdd(work[ch][sb], prev[ch][sb], &outbuf[ch][sb], &outbuf2[ch][sb]);
                         }
-                        fn_800C2DBC(work[ch][sb] + 18, prev[ch][sb], prev[ch][sb] + 17);
+                        MP3_SaveLongOverlap(work[ch][sb] + 18, prev[ch][sb], prev[ch][sb] + 17);
                     }
                 }
             }
@@ -368,7 +368,7 @@ void MP3_IMDCT(MP3Decoder* d, s32 (*work)[32][36], s32 (*prev)[32][18], s32 (*ou
             for (sb = 0; sb < 2; sb++) {
                 t0 = (sb << 4) + (sb << 1);
                 fn_800C18A0(&out[ch].xr[t0], work[ch][sb]);
-                fn_800C21D8(work[ch][sb], work[ch][sb] + 17);
+                MP3_WindowMixedLongSubbands(work[ch][sb], work[ch][sb] + 17);
             }
             pa = work[ch][d->band_count - 1];
             pa[0] = 0; pa[1] = 0; pa[2] = 0; pa[3] = 0; pa[4] = 0; pa[5] = 0;
@@ -378,19 +378,19 @@ void MP3_IMDCT(MP3Decoder* d, s32 (*work)[32][36], s32 (*prev)[32][18], s32 (*ou
             pa[24] = 0; pa[25] = 0; pa[26] = 0; pa[27] = 0; pa[28] = 0; pa[29] = 0;
             pa[30] = 0; pa[31] = 0; pa[32] = 0; pa[33] = 0; pa[34] = 0; pa[35] = 0;
             for (sb = 2; sb < d->band_count - 1; sb++) {
-                fn_800C1E88(&out[ch].sxr[0][(sb << 2) + (sb << 1)], (s32*)lbl_802F3FB8, tmp0);
+                MP3_IMDCTShortDotProducts(&out[ch].sxr[0][(sb << 2) + (sb << 1)], (s32*)gMp3ShortImdctWeights, tmp0);
                 MP3_ShortRotate(&out[ch].sxr[0][(sb << 2) + (sb << 1)], tmp0);
-                fn_800C1E88(&out[ch].sxr[1][(sb << 2) + (sb << 1)], (s32*)lbl_802F3FB8, tmp1);
+                MP3_IMDCTShortDotProducts(&out[ch].sxr[1][(sb << 2) + (sb << 1)], (s32*)gMp3ShortImdctWeights, tmp1);
                 MP3_ShortRotate(&out[ch].sxr[1][(sb << 2) + (sb << 1)], tmp1);
-                fn_800C1E88(&out[ch].sxr[2][(sb << 2) + (sb << 1)], (s32*)lbl_802F3FB8, tmp2);
+                MP3_IMDCTShortDotProducts(&out[ch].sxr[2][(sb << 2) + (sb << 1)], (s32*)gMp3ShortImdctWeights, tmp2);
                 MP3_ShortRotate(&out[ch].sxr[2][(sb << 2) + (sb << 1)], tmp2);
-                fn_800C3088(work[ch][sb], tmp0, tmp1, tmp2);
+                MP3_WindowShortBlocks(work[ch][sb], tmp0, tmp1, tmp2);
             }
             for (sb = 0; sb < d->band_count; sb++) {
                 if (!(sb & 1)) {
-                    fn_800C1F6C(&outbuf[ch][sb], work[ch][sb], prev[ch][sb]);
+                    MP3_OverlapAddEven(&outbuf[ch][sb], work[ch][sb], prev[ch][sb]);
                 } else {
-                    fn_800C2090(&outbuf[ch][sb], work[ch][sb], prev[ch][sb]);
+                    MP3_OverlapAddOdd(&outbuf[ch][sb], work[ch][sb], prev[ch][sb]);
                 }
                 prev[ch][sb][0] = work[ch][sb][18]; prev[ch][sb][1] = work[ch][sb][19];
                 prev[ch][sb][2] = work[ch][sb][20];
@@ -414,19 +414,19 @@ void MP3_IMDCT(MP3Decoder* d, s32 (*work)[32][36], s32 (*prev)[32][18], s32 (*ou
             pa[24] = 0; pa[25] = 0; pa[26] = 0; pa[27] = 0; pa[28] = 0; pa[29] = 0;
             pa[30] = 0; pa[31] = 0; pa[32] = 0; pa[33] = 0; pa[34] = 0; pa[35] = 0;
             for (sb = 0; sb < d->band_count - 1; sb++) {
-                fn_800C1E88(&out[ch].sxr[0][(sb << 2) + (sb << 1)], (s32*)lbl_802F3FB8, tmp0);
+                MP3_IMDCTShortDotProducts(&out[ch].sxr[0][(sb << 2) + (sb << 1)], (s32*)gMp3ShortImdctWeights, tmp0);
                 MP3_ShortRotate(&out[ch].sxr[0][(sb << 2) + (sb << 1)], tmp0);
-                fn_800C1E88(&out[ch].sxr[1][(sb << 2) + (sb << 1)], (s32*)lbl_802F3FB8, tmp1);
+                MP3_IMDCTShortDotProducts(&out[ch].sxr[1][(sb << 2) + (sb << 1)], (s32*)gMp3ShortImdctWeights, tmp1);
                 MP3_ShortRotate(&out[ch].sxr[1][(sb << 2) + (sb << 1)], tmp1);
-                fn_800C1E88(&out[ch].sxr[2][(sb << 2) + (sb << 1)], (s32*)lbl_802F3FB8, tmp2);
+                MP3_IMDCTShortDotProducts(&out[ch].sxr[2][(sb << 2) + (sb << 1)], (s32*)gMp3ShortImdctWeights, tmp2);
                 MP3_ShortRotate(&out[ch].sxr[2][(sb << 2) + (sb << 1)], tmp2);
-                fn_800C3088(work[ch][sb], tmp0, tmp1, tmp2);
+                MP3_WindowShortBlocks(work[ch][sb], tmp0, tmp1, tmp2);
             }
             for (sb = 0; sb < d->band_count; sb++) {
                 if (!(sb & 1)) {
-                    fn_800C1F6C(&outbuf[ch][sb], work[ch][sb], prev[ch][sb]);
+                    MP3_OverlapAddEven(&outbuf[ch][sb], work[ch][sb], prev[ch][sb]);
                 } else {
-                    fn_800C2090(&outbuf[ch][sb], work[ch][sb], prev[ch][sb]);
+                    MP3_OverlapAddOdd(&outbuf[ch][sb], work[ch][sb], prev[ch][sb]);
                 }
                 prev[ch][sb][0] = work[ch][sb][18]; prev[ch][sb][1] = work[ch][sb][19];
                 prev[ch][sb][2] = work[ch][sb][20];
@@ -481,11 +481,11 @@ void fn_800C1984(s32* in, s32* out) {
 
     for (i = 0; i < 9; i++) {
         q = in[i];
-        p = (s32)(((s64)lbl_802F4018[i] * q) >> 20);
-        q = (s32)(((s64)in[17 - i] * lbl_802F4018[17 - i]) >> 20);
+        p = (s32)(((s64)gMp3LongImdctInputWeights[i] * q) >> 20);
+        q = (s32)(((s64)in[17 - i] * gMp3LongImdctInputWeights[17 - i]) >> 20);
         a[i] = p + q;
         p = p - q;
-        b[i] = (s32)(((s64)p * lbl_802F4060[i]) >> 20);
+        b[i] = (s32)(((s64)p * gMp3LongImdctDifferenceWeights[i]) >> 20);
     }
     fn_800C1A80(a, b, out);
 }
@@ -616,7 +616,7 @@ void fn_800C1C1C(s32* in, s32* out) {
  * d is the sample data, t the window table (callers pass the table second).
  * NOTE (form unproven, verdict: legitimate source): every product operand is a named local and the declaration order comes from esclimb.
  * The named reads are what give the original register order; the real names and grouping are unknown. */
-void fn_800C1E88(s32* d, s32* t, s32* out) {
+void MP3_IMDCTShortDotProducts(s32* d, s32* t, s32* out) {
     s32 a5;
     s32 a3;
     s32 a4;
@@ -660,7 +660,7 @@ void fn_800C1E88(s32* d, s32* t, s32* out) {
 }
 
 /* Sums 18 pairs into every 64th word (stride 0x100 bytes). */
-void fn_800C1F6C(s32* dst, s32* a, s32* b) {
+void MP3_OverlapAddEven(s32* dst, s32* a, s32* b) {
     dst[0] = a[0] + b[0];
     dst[64] = a[1] + b[1];
     dst[128] = a[2] + b[2];
@@ -682,7 +682,7 @@ void fn_800C1F6C(s32* dst, s32* a, s32* b) {
 }
 
 /* Like fn_800C1F6C, but odd entries are negated. */
-void fn_800C2090(s32* dst, s32* a, s32* b) {
+void MP3_OverlapAddOdd(s32* dst, s32* a, s32* b) {
     dst[0] = a[0] + b[0];
     dst[64] = -(a[1] + b[1]);
     dst[128] = a[2] + b[2];
@@ -706,10 +706,10 @@ void fn_800C2090(s32* dst, s32* a, s32* b) {
 /* Windows two 9-sample halves in place: a[i] = Q20(a[i] * w[2i]), b[-i] = Q20(a[i] * w[2i+1]), then the same
  * on a + 18 / b + 18 with the next 18 coefficients (lbl_8031D5E0). Both halves walk their pointers (*a++, *b--)
  * and one table pointer (*w++); a + 18 / b + 18 are saved first. EXACT 2026-11-08. */
-void fn_800C21D8(s32* a, s32* b) {
+void MP3_WindowMixedLongSubbands(s32* a, s32* b) {
     s32* a2 = a + 18;
     s32* b2 = b + 18;
-    s32* w = lbl_8031D5E0;
+    s32* w = gMp3MixedLongWindow;
     s32 x, c0, c1;
 
     x = *a;
@@ -813,8 +813,8 @@ void fn_800C21D8(s32* a, s32* b) {
  * - a window local is folded into its use only where it is assigned for the last time. The original computes
  *   both products before the first store in steps 7 and 8 only, so the second window value must be assigned for
  *   the last time in both: odd steps use their own local (d1). */
-void fn_800C2590(s32* cur, s32* prev, s32* out1, s32* out2) {
-    s32 (*w)[2] = (s32 (*)[2])lbl_8031D670;
+void MP3_OverlapLongEven(s32* cur, s32* prev, s32* out1, s32* out2) {
+    s32 (*w)[2] = (s32 (*)[2])gMp3LongEvenWindow;
     s32 x;
     s32 c0, c1;
     s32 d1;
@@ -915,8 +915,8 @@ void fn_800C2590(s32* cur, s32* prev, s32* out1, s32* out2) {
 /* Like fn_800C2590 with the other window table (lbl_8031D6B8) and alternating signs on prev: even steps
  * add to out1 and subtract from out2, odd steps the reverse (verified against a simulation of the
  * original). Same shape as fn_800C2590, see the notes there. */
-void fn_800C280C(s32* cur, s32* prev, s32* out1, s32* out2) {
-    s32 (*w)[2] = (s32 (*)[2])lbl_8031D6B8;
+void MP3_OverlapLongOdd(s32* cur, s32* prev, s32* out1, s32* out2) {
+    s32 (*w)[2] = (s32 (*)[2])gMp3LongOddWindow;
     s32 x;
     s32 c0, c1;
     s32 d1;
@@ -1017,9 +1017,9 @@ void fn_800C280C(s32* cur, s32* prev, s32* out1, s32* out2) {
 /* IMDCT output, first window half: copies prev[0..5] and writes prev[17-i] - cur[i] backwards from out2;
  * the last three use Q20 window coefficients. prev[17-i] is read through a pointer walking down from prev + 17,
  * and the coefficients through *w++ then w[k]. Matches; behaviour also checked in a PPC simulation. */
-void fn_800C2A88(s32* cur, s32* prev, s32* out1, s32* out2) {
+void MP3_OverlapStopEven(s32* cur, s32* prev, s32* out1, s32* out2) {
     s32* pp = prev + 17;
-    s32* w = lbl_8031D700;
+    s32* w = gMp3StopEvenWindow;
     s32 i;
     s32 x, c0, c1, y0, y1;
 
@@ -1054,9 +1054,9 @@ void fn_800C2A88(s32* cur, s32* prev, s32* out1, s32* out2) {
 /* Second window half: like fn_800C2A88 with lbl_8031D718 and alternating signs (verified 100/100 against
  * a simulation of the original), with the same downward prev pointer and *w++ coefficients. NonMatching:
  * 105/105, same instructions; the original keeps prev + 17 as the base for prev[10]/prev[9]. */
-void fn_800C2C18(s32* cur, s32* prev, s32* out1, s32* out2) {
+void MP3_OverlapStopOdd(s32* cur, s32* prev, s32* out1, s32* out2) {
     s32* pp = prev + 17;
-    s32* w = lbl_8031D718;
+    s32* w = gMp3StopOddWindow;
     s32 x, c0, c1, y0, y1;
 
     x = -cur[0];
@@ -1102,8 +1102,8 @@ void fn_800C2C18(s32* cur, s32* prev, s32* out1, s32* out2) {
 
 /* Nine Q20 window pairs: out1[i] = x * w[2i], out2[-i] = x * w[2i + 1] (lbl_8031D730). The table is walked
  * with *w++ (gives the original's lwzu). */
-void fn_800C2DBC(s32* in, s32* out1, s32* out2) {
-    s32* w = lbl_8031D730;
+void MP3_SaveLongOverlap(s32* in, s32* out1, s32* out2) {
+    s32* w = gMp3LongOverlapWindow;
     s32 x, c0, c1, y0, y1;
 
     x = in[0];
@@ -1167,8 +1167,8 @@ void fn_800C2DBC(s32* in, s32* out1, s32* out2) {
 
 /* IMDCT output for the first block: copies in[0..5] forward, zeroes out2 backwards, and the last three
  * are Q20 window pairs (lbl_8031D778, walked with *w++). */
-void fn_800C2F98(s32* cur, s32* out1, s32* out2) {
-    s32* w = lbl_8031D778;
+void MP3_SaveStartOverlap(s32* cur, s32* out1, s32* out2) {
+    s32* w = gMp3StartOverlapWindow;
     s32 i;
     s32 x, c0, c1;
 
@@ -1202,8 +1202,8 @@ void fn_800C2F98(s32* cur, s32* out1, s32* out2) {
  * window values before multiplying, out[23] finishes its first product before loading the second sample, and the
  * statement sizes need three of the first six rows without the 64-bit temporary (which three is not determined;
  * the mirrored rows are used here). The rows after out[23] are not constrained. */
-void fn_800C3088(s32* out, s32* in1, s32* in2, s32* in3) {
-    s32* w = lbl_8031D790;
+void MP3_WindowShortBlocks(s32* out, s32* in1, s32* in2, s32* in3) {
+    s32* w = gMp3ShortWindow;
     s32 x, x2, c, c2;
     s64 a, b;
 
@@ -1349,13 +1349,13 @@ void fn_800C3088(s32* out, s32* in1, s32* in2, s32* in3) {
 
 /* IMDCT stage dispatcher: window stage, then the butterfly stage on win + 1 and src advanced by 4 bytes
  * (mode 0) or 2 bytes. win/src are byte-addressed in the original (addi 1 / 4 / 2). */
-void fn_800C34B4(s32* dst, u8* src, s32 win, s32 mode) {
+void MP3_Synthesize32(s32* dst, u8* src, s32 win, s32 mode) {
     if (mode == 0) {
-        fn_800C3960(dst, lbl_802F4088, win, src, 0x3ff, mode);
-        fn_800C3574(dst, lbl_802F4108, win + 1, src + 4, mode);
+        MP3_SynthesizeSamples0And16(dst, gMp3SynthesisWindow0And16, win, src, 0x3ff, mode);
+        MP3_SynthesizeMirroredSamples(dst, gMp3SynthesisWindowPairs, win + 1, src + 4, mode);
     } else {
-        fn_800C3960(dst, lbl_802F4088, win, src, 0x3ff, mode);
-        fn_800C3574(dst, lbl_802F4108, win + 1, src + 2, mode);
+        MP3_SynthesizeSamples0And16(dst, gMp3SynthesisWindow0And16, win, src, 0x3ff, mode);
+        MP3_SynthesizeMirroredSamples(dst, gMp3SynthesisWindowPairs, win + 1, src + 2, mode);
     }
 }
 
@@ -1367,7 +1367,7 @@ void fn_800C34B4(s32* dst, u8* src, s32 win, s32 mode) {
 /* Helper name unproven: the 64-bit product of the synthesis windows, through an inline. */
 static inline s64 Mul64(s32 a, s32 b) { return (s64)a * b; }
 
-void fn_800C3574(s32* v, const s32* w, s32 pos, u8* out, s32 mode) {
+void MP3_SynthesizeMirroredSamples(s32* v, const s32* w, s32 pos, u8* out, s32 mode) {
     s64 a, b;
     s32 sa, sb;
     s32 x, y, u;
@@ -1458,7 +1458,7 @@ void fn_800C3574(s32* v, const s32* w, s32 pos, u8* out, s32 mode) {
 
 /* Polyphase synthesis: samples 0 and 16 (16 + 8 MACs). Verified 100/100 against a simulation of the original.
  * Each MAC is written index, sample, window, multiply (i = idx; x = v[i]; y = w[k]; acc += Mul64(x, y)), EXACT 2026-11-08. */
-void fn_800C3960(s32* v, const s32* w, s32 pos, u8* out, s32 mask, s32 mode) {
+void MP3_SynthesizeSamples0And16(s32* v, const s32* w, s32 pos, u8* out, s32 mask, s32 mode) {
     s64 a;
     s64 b;
     s32 sa, sb;
@@ -1584,20 +1584,20 @@ MP3Decoder* TMCCMP3Init(u8* header, u32 b, s32 buf, s32 size) {
     d = MP3_ArenaAlloc(sizeof(MP3Decoder));
     MP3_Fill((u32*)d, 0, sizeof(MP3Decoder));
     d->lsf = 0;
-    d->unk8 = 0;
-    d->unkC = 0;
-    d->unk14 = 0;
-    d->unk18 = 0;
-    d->unk9CC[0] = 0;
-    d->unk9CC[1] = 0;
-    d->unk9CC[2] = 0;
-    d->unk9CC[3] = 0;
-    d->unk9CC[4] = 0;
-    d->unk9CC[5] = 0;
-    d->unk9CC[6] = 0;
+    d->input_bitpos = 0;
+    d->main_bitpos = 0;
+    d->ring_write_bitpos = 0;
+    d->ring_write_bytepos = 0;
+    d->tables_ready[0] = 0;
+    d->tables_ready[1] = 0;
+    d->tables_ready[2] = 0;
+    d->tables_ready[3] = 0;
+    d->tables_ready[4] = 0;
+    d->tables_ready[5] = 0;
+    d->tables_ready[6] = 0;
     d->is_init = 0;
-    d->unk27C = 0x400;
-    d->unk278 = b;
+    d->synth_pos = 0x400;
+    d->input_bytes = b;
     MP3_ParseHeader(d, header);
     return d;
 }
@@ -1612,7 +1612,7 @@ void MP3_Delete(u32 p) {
  * for long, short and mixed blocks; also sets the region counts, preflag and intensity scale. Rewritten from
  * the original's structure (math from ChatGPT round 24); behaviour verified against the original in a PPC
  * simulation (400 random cases, bit reader from the original). Matches. */
-void fn_800C3DA0(MP3Decoder* d, u8* ring, u32 flags, s16* sf_long, s16* sf_long0, s16 (*sf_short)[3], s16 part2_3,
+void MP3_DecodeScalefactors(MP3Decoder* d, u8* ring, u32 flags, s16* sf_long, s16* sf_long0, s16 (*sf_short)[3], s16 part2_3,
                  s16 sfc, s16* scfsi, s8 gr, s8 ch, s16* bound, s16* region0, s16* region1, s16* preflag,
                  s16* is_scale) {
     s8 i;
@@ -1634,10 +1634,10 @@ void fn_800C3DA0(MP3Decoder* d, u8* ring, u32 flags, s16* sf_long, s16* sf_long0
     s8 nr3;
 
     if (d->lsf == 0) {
-        len1 = lbl_802F44C8[sfc];
-        len2 = lbl_802F44D8[sfc];
-        d->unkC = d->unk10;
-        d->unk10 += part2_3;
+        len1 = gMp3Mpeg1ScalefactorBits1[sfc];
+        len2 = gMp3Mpeg1ScalefactorBits2[sfc];
+        d->main_bitpos = d->part_end_bitpos;
+        d->part_end_bitpos += part2_3;
         *bound = 0;
         if (flags & 7) {
             if (flags & 6) {
@@ -1646,22 +1646,22 @@ void fn_800C3DA0(MP3Decoder* d, u8* ring, u32 flags, s16* sf_long, s16* sf_long0
             }
             if (scfsi[0] == 0 || gr == 0) {
                 for (i = 0; i < 6; i++) {
-                    sf_long[i] = MP3_GetBitsRing(ring, len1, (u32*)&d->unkC);
+                    sf_long[i] = MP3_GetBitsRing(ring, len1, (u32*)&d->main_bitpos);
                 }
             }
             if (scfsi[1] == 0 || gr == 0) {
                 for (i = 6; i < 11; i++) {
-                    sf_long[i] = MP3_GetBitsRing(ring, len1, (u32*)&d->unkC);
+                    sf_long[i] = MP3_GetBitsRing(ring, len1, (u32*)&d->main_bitpos);
                 }
             }
             if (scfsi[2] == 0 || gr == 0) {
                 for (i = 11; i < 16; i++) {
-                    sf_long[i] = MP3_GetBitsRing(ring, len2, (u32*)&d->unkC);
+                    sf_long[i] = MP3_GetBitsRing(ring, len2, (u32*)&d->main_bitpos);
                 }
             }
             if (scfsi[3] == 0 || gr == 0) {
                 for (i = 16; i < 21; i++) {
-                    sf_long[i] = MP3_GetBitsRing(ring, len2, (u32*)&d->unkC);
+                    sf_long[i] = MP3_GetBitsRing(ring, len2, (u32*)&d->main_bitpos);
                 }
             }
             if (gr == 1) {
@@ -1690,16 +1690,16 @@ void fn_800C3DA0(MP3Decoder* d, u8* ring, u32 flags, s16* sf_long, s16* sf_long0
             *region0 = 7;
             *region1 = 36;
             for (i = 0; i < 8; i++) {
-                sf_long[i] = MP3_GetBitsRing(ring, len1, (u32*)&d->unkC);
+                sf_long[i] = MP3_GetBitsRing(ring, len1, (u32*)&d->main_bitpos);
             }
             for (sfb = 3; sfb < 6; sfb++) {
                 for (w = 0; w < 3; w++) {
-                    sf_short[sfb][w] = MP3_GetBitsRing(ring, len1, (u32*)&d->unkC);
+                    sf_short[sfb][w] = MP3_GetBitsRing(ring, len1, (u32*)&d->main_bitpos);
                 }
             }
             for (sfb = 6; sfb < 12; sfb++) {
                 for (w = 0; w < 3; w++) {
-                    sf_short[sfb][w] = MP3_GetBitsRing(ring, len2, (u32*)&d->unkC);
+                    sf_short[sfb][w] = MP3_GetBitsRing(ring, len2, (u32*)&d->main_bitpos);
                 }
             }
         } else if (flags & 0x10) {
@@ -1707,12 +1707,12 @@ void fn_800C3DA0(MP3Decoder* d, u8* ring, u32 flags, s16* sf_long, s16* sf_long0
             *region1 = 36;
             for (sfb = 0; sfb < 6; sfb++) {
                 for (w = 0; w < 3; w++) {
-                    sf_short[sfb][w] = MP3_GetBitsRing(ring, len1, (u32*)&d->unkC);
+                    sf_short[sfb][w] = MP3_GetBitsRing(ring, len1, (u32*)&d->main_bitpos);
                 }
             }
             for (sfb = 6; sfb < 12; sfb++) {
                 for (w = 0; w < 3; w++) {
-                    sf_short[sfb][w] = MP3_GetBitsRing(ring, len2, (u32*)&d->unkC);
+                    sf_short[sfb][w] = MP3_GetBitsRing(ring, len2, (u32*)&d->main_bitpos);
                 }
             }
         }
@@ -1876,21 +1876,21 @@ void fn_800C3DA0(MP3Decoder* d, u8* ring, u32 flags, s16* sf_long, s16* sf_long0
                 sf_short[sfb][w] = 0;
             }
         }
-        d->unkC = d->unk10;
-        d->unk10 += part2_3;
+        d->main_bitpos = d->part_end_bitpos;
+        d->part_end_bitpos += part2_3;
         *bound = 0;
         if (flags & 0x18) {
             if (flags & 8) {
                 *region0 = 7;
                 *region1 = 36;
                 for (i = 0; i < 6; i++) {
-                    *sf_long++ = MP3_GetBitsRing(ring, slen0, (u32*)&d->unkC);
+                    *sf_long++ = MP3_GetBitsRing(ring, slen0, (u32*)&d->main_bitpos);
                 }
                 t = nr0 - 6;
                 end = t / 3 + 3;
                 for (sfb = 3; sfb < end; sfb++) {
                     for (w = 0; w < 3; w++) {
-                        sf_short[sfb][w] = MP3_GetBitsRing(ring, slen0, (u32*)&d->unkC);
+                        sf_short[sfb][w] = MP3_GetBitsRing(ring, slen0, (u32*)&d->main_bitpos);
                     }
                 }
                 start = t / 3 + 3;
@@ -1898,21 +1898,21 @@ void fn_800C3DA0(MP3Decoder* d, u8* ring, u32 flags, s16* sf_long, s16* sf_long0
                 end = t / 3 + 3;
                 for (sfb = start; sfb < end; sfb++) {
                     for (w = 0; w < 3; w++) {
-                        sf_short[sfb][w] = MP3_GetBitsRing(ring, slen1, (u32*)&d->unkC);
+                        sf_short[sfb][w] = MP3_GetBitsRing(ring, slen1, (u32*)&d->main_bitpos);
                     }
                 }
                 start = t / 3 + 3;
                 end = (nr2 + t) / 3 + 3;
                 for (sfb = start; sfb < end; sfb++) {
                     for (w = 0; w < 3; w++) {
-                        sf_short[sfb][w] = MP3_GetBitsRing(ring, slen2, (u32*)&d->unkC);
+                        sf_short[sfb][w] = MP3_GetBitsRing(ring, slen2, (u32*)&d->main_bitpos);
                     }
                 }
                 start = (nr2 + t) / 3 + 3;
                 end = (nr3 + (nr2 + t)) / 3 + 3;
                 for (sfb = start; sfb < end; sfb++) {
                     for (w = 0; w < 3; w++) {
-                        sf_short[sfb][w] = MP3_GetBitsRing(ring, slen3, (u32*)&d->unkC);
+                        sf_short[sfb][w] = MP3_GetBitsRing(ring, slen3, (u32*)&d->main_bitpos);
                     }
                 }
             } else {
@@ -1921,7 +1921,7 @@ void fn_800C3DA0(MP3Decoder* d, u8* ring, u32 flags, s16* sf_long, s16* sf_long0
                 end = nr0 / 3;
                 for (sfb = 0; sfb < end; sfb++) {
                     for (w = 0; w < 3; w++) {
-                        sf_short[sfb][w] = MP3_GetBitsRing(ring, slen0, (u32*)&d->unkC);
+                        sf_short[sfb][w] = MP3_GetBitsRing(ring, slen0, (u32*)&d->main_bitpos);
                     }
                 }
                 start = nr0 / 3;
@@ -1929,21 +1929,21 @@ void fn_800C3DA0(MP3Decoder* d, u8* ring, u32 flags, s16* sf_long, s16* sf_long0
                 end = t / 3;
                 for (sfb = start; sfb < end; sfb++) {
                     for (w = 0; w < 3; w++) {
-                        sf_short[sfb][w] = MP3_GetBitsRing(ring, slen1, (u32*)&d->unkC);
+                        sf_short[sfb][w] = MP3_GetBitsRing(ring, slen1, (u32*)&d->main_bitpos);
                     }
                 }
                 start = t / 3;
                 end = (nr2 + t) / 3;
                 for (sfb = start; sfb < end; sfb++) {
                     for (w = 0; w < 3; w++) {
-                        sf_short[sfb][w] = MP3_GetBitsRing(ring, slen2, (u32*)&d->unkC);
+                        sf_short[sfb][w] = MP3_GetBitsRing(ring, slen2, (u32*)&d->main_bitpos);
                     }
                 }
                 start = (nr2 + t) / 3;
                 end = (nr3 + (nr2 + t)) / 3;
                 for (sfb = start; sfb < end; sfb++) {
                     for (w = 0; w < 3; w++) {
-                        sf_short[sfb][w] = MP3_GetBitsRing(ring, slen3, (u32*)&d->unkC);
+                        sf_short[sfb][w] = MP3_GetBitsRing(ring, slen3, (u32*)&d->main_bitpos);
                     }
                 }
             }
@@ -1953,21 +1953,21 @@ void fn_800C3DA0(MP3Decoder* d, u8* ring, u32 flags, s16* sf_long, s16* sf_long0
                 *region1 = 36;
             }
             for (i = 0; i < nr0; i++) {
-                sf_long[i] = MP3_GetBitsRing(ring, slen0, (u32*)&d->unkC);
+                sf_long[i] = MP3_GetBitsRing(ring, slen0, (u32*)&d->main_bitpos);
             }
             end = nr0 + nr1;
             for (i = nr0; i < end; i++) {
-                sf_long[i] = MP3_GetBitsRing(ring, slen1, (u32*)&d->unkC);
+                sf_long[i] = MP3_GetBitsRing(ring, slen1, (u32*)&d->main_bitpos);
             }
             start = nr0 + nr1;
             end = start + nr2;
             for (i = start; i < end; i++) {
-                sf_long[i] = MP3_GetBitsRing(ring, slen2, (u32*)&d->unkC);
+                sf_long[i] = MP3_GetBitsRing(ring, slen2, (u32*)&d->main_bitpos);
             }
             start = nr0 + nr1 + nr2;
             end = start + nr3;
             for (i = start; i < end; i++) {
-                sf_long[i] = MP3_GetBitsRing(ring, slen3, (u32*)&d->unkC);
+                sf_long[i] = MP3_GetBitsRing(ring, slen3, (u32*)&d->main_bitpos);
             }
         }
     }
@@ -2014,7 +2014,7 @@ void MP3_Fill(u32* p, u32 value, u32 size) {
  * interleaved when mode == 0, else planar with the second channel n samples later).
  * The first call per channel indexes out[k * 64] / out[k * 32] and the second out[i2 + 1] / out[i1 + n], which gives
  * the original's four counters. NonMatching: 90/90, same instructions; registers differ. */
-void fn_800C4CF4(MP3Decoder* d, s32* buf, s32* vb, s16* out, s8 channels, s32 mode) {
+void MP3_SynthesizeGranule(MP3Decoder* d, s32* buf, s32* vb, s16* out, s8 channels, s32 mode) {
     struct { s32* w; s32 n; } st;  /* Struct unproven: window pointer and second-channel offset as fields of a small local */
     s32 i1;
     s32 i2;
@@ -2031,26 +2031,26 @@ void fn_800C4CF4(MP3Decoder* d, s32* buf, s32* vb, s16* out, s8 channels, s32 mo
     i2 = 0;
     i1 = 0;
     for (k = 0; k < 18; k++) {
-        if ((d->unk27C -= 0x40) < 0) {
-            d->unk27C = 0x3C0;
+        if ((d->synth_pos -= 0x40) < 0) {
+            d->synth_pos = 0x3C0;
         }
         p = buf;
         v = st.w;
         for (ch = 0; ch < channels; ch++) {
-            fn_800C4E5C(v, p + d->unk27C);
+            MP3_SynthesisDCT32(v, p + d->synth_pos);
             p += 1024;
             v += 32;
         }
         if (channels == 2) {
             if (mode == 0) {
-                fn_800C34B4(buf, (u8*)&out[k * 64], d->unk27C, mode);
-                fn_800C34B4(buf + 1024, (u8*)&out[i2 + 1], d->unk27C, mode);
+                MP3_Synthesize32(buf, (u8*)&out[k * 64], d->synth_pos, mode);
+                MP3_Synthesize32(buf + 1024, (u8*)&out[i2 + 1], d->synth_pos, mode);
             } else {
-                fn_800C34B4(buf, (u8*)&out[k * 32], d->unk27C, mode);
-                fn_800C34B4(buf + 1024, (u8*)&out[i1 + st.n], d->unk27C, mode);
+                MP3_Synthesize32(buf, (u8*)&out[k * 32], d->synth_pos, mode);
+                MP3_Synthesize32(buf + 1024, (u8*)&out[i1 + st.n], d->synth_pos, mode);
             }
         } else {
-            fn_800C34B4(buf, (u8*)&out[k * 32], d->unk27C, 1);
+            MP3_Synthesize32(buf, (u8*)&out[k * 32], d->synth_pos, 1);
         }
         st.w += 64;
         i2 += 64;
@@ -2065,18 +2065,18 @@ void fn_800C4CF4(MP3Decoder* d, s32* buf, s32* vb, s16* out, s8 channels, s32 mo
  * Z, X, Y, which is the order of the loads in the original).
  * An in-place b[x] += b[y] array chain is NOT it (MWCC keeps the array stores: 254 instructions).
  * Verified equal to the previous transcription on random inputs. Returns 0. */
-s32 fn_800C4E5C(s32* in, s32* out) {
+s32 MP3_SynthesisDCT32(s32* in, s32* out) {
     s32 b[32];
     s32 a;
     s32 c;
     s32 d;
     s32 t;
     MP3_Reorder32((u32 *) b, (u32 *) in, 0);
-    fn_800C51BC(b, b + 16, lbl_8031D7C0);
-    fn_800C5298(b, b + 8, lbl_8031D7C0 + 16);
-    fn_800C5430(b, b + 4, lbl_8031D7C0 + 24);
-    fn_800C5508(b, b + 2, lbl_8031D7C0 + 28);
-    fn_800C55D8(b, b + 1, lbl_8031D7C0 + 30);
+    MP3_DCTButterflies16(b, b + 16, gMp3SynthesisDctWeights);
+    MP3_DCTButterflies8(b, b + 8, gMp3SynthesisDctWeights + 16);
+    MP3_DCTButterflies4(b, b + 4, gMp3SynthesisDctWeights + 24);
+    MP3_DCTButterflies2(b, b + 2, gMp3SynthesisDctWeights + 28);
+    MP3_DCTButterflies1(b, b + 1, gMp3SynthesisDctWeights + 30);
     out[48] = -b[0];
     a = b[31] + b[30] + (b[24] + b[28]);
     out[47] = -(b[16] + a);
@@ -2131,7 +2131,7 @@ s32 fn_800C4E5C(s32* in, s32* out) {
 
 /* Q24 butterfly stage with a coefficient per word (c advances with the data, 4 words per block).
  * NonMatching: same opcodes, register pairs differ (42 diff lines; per-step forms don't change it). */
-void fn_800C51BC(s32* dst, s32* src, s32* c) {
+void MP3_DCTButterflies16(s32* dst, s32* src, s32* c) {
     s32 i;
     s64 wide_difference;
     s32 s;
@@ -2175,7 +2175,7 @@ void fn_800C51BC(s32* dst, s32* src, s32* c) {
 
 /* Q24 butterfly stage: two 16-word blocks, coefficients c[0..7] reused for both. Each step forms u = d + s
  * and t = d - s, then t * c[k]; the coefficient goes through u, except step 6 where it goes through s. */
-void fn_800C5298(s32* dst, s32* src, s32* c) {
+void MP3_DCTButterflies8(s32* dst, s32* src, s32* c) {
     s32 i;
     s32 s, d, u, t;
     for (i = 0; i < 2; i++) {
@@ -2196,7 +2196,7 @@ void fn_800C5298(s32* dst, s32* src, s32* c) {
 /* Q24 butterfly stage: words 0-3 of four 8-word blocks, coefficients c[0..3].
  * The last step keeps d - s in its own variable, the others reuse s: that is what reproduces the
  * original's register pairs (same in fn_800C5430/5508/55D8). */
-void fn_800C5430(s32* dst, s32* src, s32* c) {
+void MP3_DCTButterflies4(s32* dst, s32* src, s32* c) {
     s32 m0 = c[0];
     s32 m1 = c[1];
     s32 m2 = c[2];
@@ -2217,7 +2217,7 @@ void fn_800C5430(s32* dst, s32* src, s32* c) {
 /* Q24 butterfly stage: words 0,1,4,5 of four 8-word blocks, coefficients c[0], c[1].
  * The last step keeps d - s in its own variable, the others reuse s: that is what reproduces the
  * original's register pairs (same in fn_800C5430/5508/55D8). */
-void fn_800C5508(s32* dst, s32* src, s32* c) {
+void MP3_DCTButterflies2(s32* dst, s32* src, s32* c) {
     s32 m0 = c[0];
     s32 m1 = c[1];
     s32 i;
@@ -2236,7 +2236,7 @@ void fn_800C5508(s32* dst, s32* src, s32* c) {
 /* Q24 butterfly stage: even words of four 8-word blocks, coefficient *c.
  * The last step keeps d - s in its own variable, the others reuse s: that is what reproduces the
  * original's register pairs (same in fn_800C5430/5508/55D8). */
-void fn_800C55D8(s32* dst, s32* src, s32* c) {
+void MP3_DCTButterflies1(s32* dst, s32* src, s32* c) {
     s32 m = *c;
     s32 i;
     s32 s, d, t;
@@ -2308,7 +2308,7 @@ static inline void MP3_MidSide(s32* left, s32* right, s32 n) {
     }
 }
 
-void fn_800C57B0(s32 count0, s32 count1, u32 flags, MP3ChannelBuf* g) {
+void MP3_MidSideStereo(s32 count0, s32 count1, u32 flags, MP3ChannelBuf* g) {
     if (flags & 7) {
         MP3_MidSide(g[0].xr, g[1].xr, count0);
     } else if (flags & 8) {

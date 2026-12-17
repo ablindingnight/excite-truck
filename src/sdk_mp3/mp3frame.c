@@ -22,9 +22,9 @@ void MP3_IntensityStereo(MP3Decoder* d, u8* long_map, s16* long_edges, u32 flags
     s32 lim;
 
     if (flags & 7) {
-        i = d->unk9CC[5] == 0;
+        i = d->tables_ready[5] == 0;
         if (i) {
-            d->unk9CC[5] = 1;
+            d->tables_ready[5] = 1;
             for (b = 0; b < 21; b++) {
                 d->is_lb[b + 1] = long_edges[b];
             }
@@ -42,41 +42,41 @@ void MP3_IntensityStereo(MP3Decoder* d, u8* long_map, s16* long_edges, u32 flags
                 }
             }
             if (i >= lim) {
-                fn_800BD710(d, is_scale[1], sf_long[21 + long_map[i]], &out[0].xr[i], &out[1].xr[i]);
+                MP3_IntensityStereoPair(d, is_scale[1], sf_long[21 + long_map[i]], &out[0].xr[i], &out[1].xr[i]);
             }
         }
     } else if (flags & 0x10) {
-        if (d->unk9CC[6] == 0) {
-            d->unk9CC[6] = 1;
+        if (d->tables_ready[6] == 0) {
+            d->tables_ready[6] = 1;
             if (d->lsf == 0 && d->sr_index == 0) {
                 for (b = 0; b < 12; b++) {
-                    d->is_sb[b] = lbl_8031BFA8[b];
-                    d->is_sw[b] = lbl_8031BFC0[b];
+                    d->is_sb[b] = gMp3IntensityShortBounds44100[b];
+                    d->is_sw[b] = gMp3IntensityShortLimits44100[b];
                 }
             } else if (d->lsf == 0 && d->sr_index == 1) {
                 for (b = 0; b < 12; b++) {
-                    d->is_sb[b] = lbl_8031BFD0[b];
-                    d->is_sw[b] = lbl_8031BFE8[b];
+                    d->is_sb[b] = gMp3IntensityShortBounds48000[b];
+                    d->is_sw[b] = gMp3IntensityShortLimits48000[b];
                 }
             } else if (d->lsf == 0 && d->sr_index == 2) {
                 for (b = 0; b < 12; b++) {
-                    d->is_sb[b] = lbl_8031BFF8[b];
-                    d->is_sw[b] = lbl_8031C010[b];
+                    d->is_sb[b] = gMp3IntensityShortBounds32000[b];
+                    d->is_sw[b] = gMp3IntensityShortLimits32000[b];
                 }
             } else if (d->lsf == 1 && d->sr_index == 0) {
                 for (b = 0; b < 12; b++) {
-                    d->is_sb[b] = lbl_8031C020[b];
-                    d->is_sw[b] = lbl_8031C038[b];
+                    d->is_sb[b] = gMp3IntensityShortBounds22050[b];
+                    d->is_sw[b] = gMp3IntensityShortLimits22050[b];
                 }
             } else if (d->lsf == 1 && d->sr_index == 1) {
                 for (b = 0; b < 12; b++) {
-                    d->is_sb[b] = lbl_8031C048[b];
-                    d->is_sw[b] = lbl_8031C060[b];
+                    d->is_sb[b] = gMp3IntensityShortBounds24000[b];
+                    d->is_sw[b] = gMp3IntensityShortLimits24000[b];
                 }
             } else {
                 for (b = 0; b < 12; b++) {
-                    d->is_sb[b] = lbl_8031C070[b];
-                    d->is_sw[b] = lbl_8031C088[b];
+                    d->is_sb[b] = gMp3IntensityShortBounds16000[b];
+                    d->is_sw[b] = gMp3IntensityShortLimits16000[b];
                 }
             }
         }
@@ -99,53 +99,53 @@ void MP3_IntensityStereo(MP3Decoder* d, u8* long_map, s16* long_edges, u32 flags
                     }
                 }
                 for (w = 0; w < 3; w++) {
-                    fn_800BD710(d, is_scale[1], sf_short[12 + band][w], &out[0].sxr[w][i], &out[1].sxr[w][i]);
+                    MP3_IntensityStereoPair(d, is_scale[1], sf_short[12 + band][w], &out[0].sxr[w][i], &out[1].sxr[w][i]);
                 }
             }
         }
     } else {
-        if (d->unk9CC[4] == 0) {
-            d->unk9CC[4] = 1;
+        if (d->tables_ready[4] == 0) {
+            d->tables_ready[4] = 1;
             if (d->lsf == 0) {
                 for (b = 0; b < 8; b++) {
-                    d->is_mb[b] = lbl_80559250[b];
-                    d->is_mlim[b] = lbl_80559258[b];
+                    d->is_mb[b] = gMp3IntensityMixedBoundsMpeg1[b];
+                    d->is_mlim[b] = gMp3IntensityMixedLimitsMpeg1[b];
                 }
                 if (d->sr_index == 0) {
                     for (b = 0; b < 12; b++) {
-                        d->is_sb[b] = lbl_8031BFA8[b];
-                        d->is_sw[b] = lbl_8031BFC0[b];
+                        d->is_sb[b] = gMp3IntensityShortBounds44100[b];
+                        d->is_sw[b] = gMp3IntensityShortLimits44100[b];
                     }
                 } else if (d->sr_index == 1) {
                     for (b = 0; b < 12; b++) {
-                        d->is_sb[b] = lbl_8031BFD0[b];
-                        d->is_sw[b] = lbl_8031BFE8[b];
+                        d->is_sb[b] = gMp3IntensityShortBounds48000[b];
+                        d->is_sw[b] = gMp3IntensityShortLimits48000[b];
                     }
                 } else {
                     for (b = 0; b < 12; b++) {
-                        d->is_sb[b] = lbl_8031BFF8[b];
-                        d->is_sw[b] = lbl_8031C010[b];
+                        d->is_sb[b] = gMp3IntensityShortBounds32000[b];
+                        d->is_sw[b] = gMp3IntensityShortLimits32000[b];
                     }
                 }
             } else {
                 for (b = 0; b < 6; b++) {
-                    d->is_mb[b] = lbl_80559260[b];
-                    d->is_mlim[b] = lbl_80559268[b];
+                    d->is_mb[b] = gMp3IntensityMixedBoundsMpeg2[b];
+                    d->is_mlim[b] = gMp3IntensityMixedLimitsMpeg2[b];
                 }
                 if (d->sr_index == 0) {
                     for (b = 0; b < 12; b++) {
-                        d->is_sb[b] = lbl_8031C020[b];
-                        d->is_sw[b] = lbl_8031C038[b];
+                        d->is_sb[b] = gMp3IntensityShortBounds22050[b];
+                        d->is_sw[b] = gMp3IntensityShortLimits22050[b];
                     }
                 } else if (d->sr_index == 1) {
                     for (b = 0; b < 12; b++) {
-                        d->is_sb[b] = lbl_8031C048[b];
-                        d->is_sw[b] = lbl_8031C060[b];
+                        d->is_sb[b] = gMp3IntensityShortBounds24000[b];
+                        d->is_sw[b] = gMp3IntensityShortLimits24000[b];
                     }
                 } else {
                     for (b = 0; b < 12; b++) {
-                        d->is_sb[b] = lbl_8031C070[b];
-                        d->is_sw[b] = lbl_8031C088[b];
+                        d->is_sb[b] = gMp3IntensityShortBounds16000[b];
+                        d->is_sw[b] = gMp3IntensityShortLimits16000[b];
                     }
                 }
             }
@@ -164,7 +164,7 @@ void MP3_IntensityStereo(MP3Decoder* d, u8* long_map, s16* long_edges, u32 flags
                         break;
                     }
                 }
-                fn_800BD710(d, is_scale[1], sf_long[21 + band], &out[0].xr[i], &out[1].xr[i]);
+                MP3_IntensityStereoPair(d, is_scale[1], sf_long[21 + band], &out[0].xr[i], &out[1].xr[i]);
             }
         }
         for (i = 12; i < d->short_bands; i++) {
@@ -182,7 +182,7 @@ void MP3_IntensityStereo(MP3Decoder* d, u8* long_map, s16* long_edges, u32 flags
                     }
                 }
                 for (w = 0; w < 3; w++) {
-                    fn_800BD710(d, is_scale[1], sf_short[12 + band][w], &out[0].sxr[w][i], &out[1].sxr[w][i]);
+                    MP3_IntensityStereoPair(d, is_scale[1], sf_short[12 + band][w], &out[0].sxr[w][i], &out[1].sxr[w][i]);
                 }
             }
         }
@@ -192,24 +192,24 @@ void MP3_IntensityStereo(MP3Decoder* d, u8* long_map, s16* long_edges, u32 flags
 /* Intensity stereo for one value pair. MPEG-1: two Q20 ratio tables indexed by the scalefactor.
  * MPEG-2: on first use, copies one of two 33-entry ratio tables (by channel mode) into the decoder,
  * then odd scalefactors scale the right channel and copy it left, even ones scale into the left. */
-void fn_800BD710(MP3Decoder* d, s32 ch, s32 sf, s32* r, s32* l) {
+void MP3_IntensityStereoPair(MP3Decoder* d, s32 ch, s32 sf, s32* r, s32* l) {
     s32 i;
     s32 k;
 
     if (d->lsf == 0) {
-        *l = (s32)(((s64)*r * lbl_802F3258[sf]) >> 20);
-        *r = (s32)(((s64)*r * lbl_802F3238[sf]) >> 20);
+        *l = (s32)(((s64)*r * gMp3IntensityRightGains[sf]) >> 20);
+        *r = (s32)(((s64)*r * gMp3IntensityLeftGains[sf]) >> 20);
         return;
     }
     if (d->is_init == 0) {
         d->is_init = 1;
         if (ch == 1) {
             for (i = 0; i < 33; i++) {
-                d->is_table[i] = lbl_802F3320[i];
+                d->is_table[i] = gMp3IntensityLsfGainsScale1[i];
             }
         } else {
             for (i = 0; i < 33; i++) {
-                d->is_table[i] = lbl_802F3278[i];
+                d->is_table[i] = gMp3IntensityLsfGainsScale0[i];
             }
         }
     }
@@ -235,8 +235,8 @@ static inline void MP3_AliasButterflies(s32* lo, s32* hi) {
     s32 t1;
 
     for (i = 0; i < 8; i++) {
-        cs = lbl_802F33C8[i];
-        ca = lbl_802F33E8[i];
+        cs = gMp3AliasDirectWeights[i];
+        ca = gMp3AliasCrossWeights[i];
         t1 = MP3_Mul24(*hi, cs) + MP3_Mul24(*lo, ca);
         t0 = MP3_Mul24(*lo, cs) - MP3_Mul24(*hi, ca);
         *lo = t0;
@@ -303,7 +303,7 @@ u32 MP3_GetBits(u32 unused, const u8* buf, s16 n, s32* pos) {
             idx++;
         }
         take = left < avail ? left : avail;
-        val = lbl_802F3408[avail] & buf[idx];
+        val = gMp3ByteBitMasks[avail] & buf[idx];
         val >>= avail - take;
         result |= val << (left - take);
         avail -= take;
@@ -337,7 +337,7 @@ u32 MP3_GetBitsRing(u8* buf, s32 n, u32* pos) {
             avail = 8;
         }
         take = n < avail ? n : avail;
-        val = lbl_802F3408[avail] & buf[idx];
+        val = gMp3ByteBitMasks[avail] & buf[idx];
         val >>= avail - take;
         result |= val << (n - take);
         avail -= take;

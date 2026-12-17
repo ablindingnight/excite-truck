@@ -32,18 +32,18 @@ typedef struct MP3Decoder {
     s8 channels;              /* 0x0 */
     u8 pad1[3];
     s32 lsf;                  /* 0x4: MPEG-2 low sampling frequency */
-    s32 unk8;                 /* 0x8 */
-    s32 unkC;                 /* 0xC */
-    s32 unk10;                /* 0x10: main data start (bits) */
-    s32 unk14;                /* 0x14 */
-    s32 unk18;                /* 0x18 */
+    s32 input_bitpos;         /* 0x8 */
+    s32 main_bitpos;          /* 0xC */
+    s32 part_end_bitpos;      /* 0x10: main data start (bits) */
+    s32 ring_write_bitpos;    /* 0x14 */
+    s32 ring_write_bytepos;   /* 0x18 */
     s16 sr_index;             /* 0x1C */
     s16 mode_ext;             /* 0x1E: bit 1 = M/S stereo */
     s16 sf_long[2][2][21];    /* 0x20: long-block scalefactors [gr][ch] */
     s16 sf_short[2][2][12][3]; /* 0xC8: short-block scalefactors [gr][ch][band][win] */
     u8 pad1E8[0x278 - 0x1E8];
-    u32 unk278;               /* 0x278 */
-    s16 unk27C;               /* 0x27C: synthesis window position */
+    u32 input_bytes;          /* 0x278 */
+    s16 synth_pos;            /* 0x27C: synthesis window position */
     u8 pad27E[0x288 - 0x27E];
     s16 count1_end;           /* 0x288 */
     u8 long_map[576];         /* 0x28A */
@@ -55,7 +55,7 @@ typedef struct MP3Decoder {
     s32 short_bands;          /* 0x9C0: short-block bands per window */
     s32 short_end;            /* 0x9C4: lines covered by the short-block bands */
     s32 band_count;           /* 0x9C8 */
-    s32 unk9CC[7];            /* 0x9CC: [0] mixed map built, [1] long map built, [2] short map built, [3] band tables copied */
+    s32 tables_ready[7];      /* 0x9CC: [0] mixed map built, [1] long map built, [2] short map built, [3] band tables copied */
     s32 is_init;              /* 0x9E8: MPEG-2 intensity table built */
     u8 is_sw[12];             /* 0x9EC: intensity stereo short-band line limits */
     u8 is_mlim[8];            /* 0x9F8: mixed-block long-band line limits */
@@ -100,18 +100,18 @@ void MP3_Dequantize(MP3Decoder* d, u8* long_map, u8* short_map, u8* mixed_map, s
                     u32* block_flags, MP3ChannelBuf* out, s16* in, s16* global_gain, s16* subblock_gain,
                     s16* sf_scale, s16* sf_long, s16 (*sf_short)[3], s16* preflag);
 
-void fn_800C57B0(s32 count0, s32 count1, u32 flags, MP3ChannelBuf* g);
+void MP3_MidSideStereo(s32 count0, s32 count1, u32 flags, MP3ChannelBuf* g);
 
 #endif
 
 void MP3_IntensityStereo(MP3Decoder* d, u8* long_map, s16* long_edges, u32 flags, MP3ChannelBuf* out, s16* sf_long,
                          s16 (*sf_short)[3], s16* is_scale, s16 bound);
-void fn_800BD710(MP3Decoder* d, s32 ch, s32 sf, s32* r, s32* l);
+void MP3_IntensityStereoPair(MP3Decoder* d, s32 ch, s32 sf, s32* r, s32* l);
 void MP3_Antialias(s32 sblim, s32 start, s8 channels, s32 mixed, MP3ChannelBuf* g);
 s32 MP3_FindSync(u32 ctx, const u8* buf, s32* pos);
 u32 MP3_GetBits(u32 unused, const u8* buf, s16 n, s32* pos);
 u32 MP3_GetBitsRing(u8* buf, s32 n, u32* pos);
-void fn_800C3DA0(MP3Decoder* d, u8* ring, u32 flags, s16* sf_long, s16* sf_long0, s16 (*sf_short)[3], s16 part2_3,
+void MP3_DecodeScalefactors(MP3Decoder* d, u8* ring, u32 flags, s16* sf_long, s16* sf_long0, s16 (*sf_short)[3], s16 part2_3,
                  s16 sfc, s16* scfsi, s8 gr, s8 ch, s16* bound, s16* region0, s16* region1, s16* preflag,
                  s16* is_scale);
 /* TMCCMP3Decode: formerly MP3_DecodeFrame. Name from the diagnostic string "mp3: TMCCMP3Decode returns ..."
@@ -143,32 +143,32 @@ void fn_800C18A0(s32* in, s32* out);
 void fn_800C1984(s32* in, s32* out);
 void fn_800C1A80(s32* a, s32* b, s32* out);
 void fn_800C1C1C(s32* in, s32* out);
-void fn_800C1E88(s32* coeff, s32* input, s32* output);
-void fn_800C1F6C(s32* dst, s32* a, s32* b);
-void fn_800C2090(s32* dst, s32* a, s32* b);
-void fn_800C4CF4(MP3Decoder* d, s32* buf, s32* vb, s16* out, s8 channels, s32 mode);
-s32 fn_800C4E5C(s32* in, s32* out);
-void fn_800C21D8(s32* a, s32* b);
-void fn_800C2590(s32* cur, s32* prev, s32* out1, s32* out2);
-void fn_800C280C(s32* cur, s32* prev, s32* out1, s32* out2);
-void fn_800C2A88(s32* cur, s32* prev, s32* out1, s32* out2);
-void fn_800C2C18(s32* cur, s32* prev, s32* out1, s32* out2);
-void fn_800C2DBC(s32* in, s32* out1, s32* out2);
-void fn_800C2F98(s32* cur, s32* out1, s32* out2);
-void fn_800C5298(s32* dst, s32* src, s32* c);
-void fn_800C3960(s32* v, const s32* w, s32 pos, u8* out, s32 mask, s32 mode);
-void fn_800C3574(s32* v, const s32* w, s32 pos, u8* out, s32 mode);
-void fn_800C3088(s32* out, s32* in1, s32* in2, s32* in3);
-void fn_800C34B4(s32* dst, u8* src, s32 win, s32 mode);
-void fn_800C51BC(s32* dst, s32* src, s32* c);
-void fn_800C5430(s32* dst, s32* src, s32* c);
-void fn_800C5508(s32* dst, s32* src, s32* c);
-void fn_800C55D8(s32* dst, s32* src, s32* c);
+void MP3_IMDCTShortDotProducts(s32* coeff, s32* input, s32* output);
+void MP3_OverlapAddEven(s32* dst, s32* a, s32* b);
+void MP3_OverlapAddOdd(s32* dst, s32* a, s32* b);
+void MP3_SynthesizeGranule(MP3Decoder* d, s32* buf, s32* vb, s16* out, s8 channels, s32 mode);
+s32 MP3_SynthesisDCT32(s32* in, s32* out);
+void MP3_WindowMixedLongSubbands(s32* a, s32* b);
+void MP3_OverlapLongEven(s32* cur, s32* prev, s32* out1, s32* out2);
+void MP3_OverlapLongOdd(s32* cur, s32* prev, s32* out1, s32* out2);
+void MP3_OverlapStopEven(s32* cur, s32* prev, s32* out1, s32* out2);
+void MP3_OverlapStopOdd(s32* cur, s32* prev, s32* out1, s32* out2);
+void MP3_SaveLongOverlap(s32* in, s32* out1, s32* out2);
+void MP3_SaveStartOverlap(s32* cur, s32* out1, s32* out2);
+void MP3_DCTButterflies8(s32* dst, s32* src, s32* c);
+void MP3_SynthesizeSamples0And16(s32* v, const s32* w, s32 pos, u8* out, s32 mask, s32 mode);
+void MP3_SynthesizeMirroredSamples(s32* v, const s32* w, s32 pos, u8* out, s32 mode);
+void MP3_WindowShortBlocks(s32* out, s32* in1, s32* in2, s32* in3);
+void MP3_Synthesize32(s32* dst, u8* src, s32 win, s32 mode);
+void MP3_DCTButterflies16(s32* dst, s32* src, s32* c);
+void MP3_DCTButterflies4(s32* dst, s32* src, s32* c);
+void MP3_DCTButterflies2(s32* dst, s32* src, s32* c);
+void MP3_DCTButterflies1(s32* dst, s32* src, s32* c);
 
 void MP3_Dequantize(MP3Decoder* d, u8* long_map, u8* short_map, u8* mixed_map, s16* long_edges, s16* short_edges,
                     u32* block_flags, MP3ChannelBuf* out, s16* in, s16* global_gain, s16* subblock_gain,
                     s16* sf_scale, s16* sf_long, s16 (*sf_short)[3], s16* preflag);
 
-void fn_800C57B0(s32 count0, s32 count1, u32 flags, MP3ChannelBuf* g);
+void MP3_MidSideStereo(s32 count0, s32 count1, u32 flags, MP3ChannelBuf* g);
 
 #endif
