@@ -158,7 +158,7 @@ void FreeFabricManagers(void);
 void DriverModelEnd(void);
 void UnloadTrackGrafForRace(void);
 void OnWorldTeardown(RaceSetup* s);
-WorldState* PhysicsGetStatePacked(void);
+StatePacket* PhysicsGetStatePacked(void);
 void UpdateManualFabric(void);
 void RequestTerChunkPrefetch(const ValVec3* pos);
 void UpdateTerrainChunkStreaming(void);
@@ -184,7 +184,7 @@ struct Float4 {
 
 extern const Float4 kSplitAspectScale = {{1.0f, 1.0f, 2.0f, 2.0f}};  // aspect scale per split count
 
-WorldState* gWorld;  // the world being run
+StatePacket* gWorld;  // the world being run
 u8 lbl_8055EB08;
 s32 gLastWorldSerial;
 u8 gWorldRunning;
@@ -427,12 +427,12 @@ f32 GetWorldFrameTime(void) { return gWorldFrameTime; }
 
 s32 GetDashboardOverlayTexture(void) { return -1; }
 
-WorldState* GetWorld(void) { return gWorld; }
+StatePacket* GetWorld(void) { return gWorld; }
 
 RaceProgress* GetRaceProgress(void) { return &gWorld->progress; }
 
 void UpdateWorld(void) {
-    WorldState* w;
+    StatePacket* w;
     s64 start;
     int i;
     start = GetMicroseconds();
@@ -447,13 +447,13 @@ void UpdateWorld(void) {
     }
     gWorldUpdated = 1;
     for (i = 0; i < gViewCount; i++) {
-        WView& v = gWorld->views[i];
+        CamView& v = gWorld->views[i];
         if (GetWorldRaceOpts()->flags & 2) {
-            v.cam.rot.x.x *= -1.0f;
-            v.cam.rot.x.y *= -1.0f;
-            v.cam.rot.x.z *= -1.0f;
+            v.pose.rot.x.x *= -1.0f;
+            v.pose.rot.x.y *= -1.0f;
+            v.pose.rot.x.z *= -1.0f;
         }
-        gViewCameras[i].cam = v.cam;
+        gViewCameras[i].cam = v.pose;
         gViewCameras[i].prev = gViewCameras[i].flags;
         gViewCameras[i].flags = v.flags;
     }
@@ -462,7 +462,7 @@ void UpdateWorld(void) {
         ResetWorldState();
     }
     for (i = 0; i < gAnimObjectCount; i++) {
-        gWorldAnimObjects[i]->Update(w->anim);
+        gWorldAnimObjects[i]->Update(w->phobs);
     }
     for (i = 0; i < GetHumanPlayerCount(); i++) {
         SetCarParamsAndOrder(i, &gWorld->racers[i]);
@@ -638,11 +638,11 @@ int GetViewCar(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
     }
-    return gWorld->views[view].player;
+    return gWorld->views[view].car;
 }
 
 int PollWorldPlayerButtonEvent(int view, s32* event_type, s32* event_arg) {
-    WView* v = &gWorld->views[view];
+    CamView* v = &gWorld->views[view];
     u32 event_count = v->button_event_count;
     if (event_count != gLastViewButtonEventCounts[view]) {
         gLastViewButtonEventCounts[view] = event_count;
@@ -711,7 +711,7 @@ void fn_801E882C(void) { lbl_8055EB08 = 1; }
 
 s32 GetWorldFadeAlpha(void) {
     if (gWorld) {
-        return gWorld->menuState;
+        return gWorld->fade;
     }
     return 0xFF;
 }
@@ -738,15 +738,15 @@ f32 GetViewFarPlane(int view) {
 }
 
 void GetViewRect(s32* x, s32* y, s32* w, s32* h, int view) {
-    WView* v;
+    CamView* v;
     if (view < 0) {
         view = gDrawnViewIndex;
     }
     v = &gWorld->views[view];
-    *x = v->vx;
-    *y = v->vy;
-    *w = v->vw;
-    *h = v->vh;
+    *x = v->x;
+    *y = v->y;
+    *w = v->w;
+    *h = v->h;
 }
 
 f32 GetViewAspectScale(int view) {
@@ -757,7 +757,7 @@ f32 GetViewAspectScale(int view) {
     }
     k = kSplitAspectScale;
     n = gViewCount - 1;
-    return gWorld->views[view].aspect * k.v[n];
+    return gWorld->views[view].tanHalf * k.v[n];
 }
 
 u32 ViewShowsCarBody(int view) {

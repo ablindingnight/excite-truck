@@ -515,7 +515,7 @@ void RacingOverlay::Draw(void) {
         }
     }
     if (gRaceInfo->flags & 0x20) {
-        WView* hits = &GetWorld()->views[gRaceInfo->player];
+        CamView* hits = &GetWorld()->views[gRaceInfo->player];
         WorldHitInfo* hit = hits->hits;
         int j;
         for (j = 0; j < 4; j++, hit++) {

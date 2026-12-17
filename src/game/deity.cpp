@@ -975,20 +975,20 @@ int InitializeDeitySnapshot(RaceStandings* snapshot) {
 s32 GetLeaderLap(void);
 
 void FillDeityStatus(StatePacket* status) {
-    memset(&status->leaderLap, 0, 0x1C);
-    status->leaderLap = GetLeaderLap();
-    status->first = GetCarIdByPlace(0);
+    memset(&status->progress, 0, sizeof(RaceProgress));
+    status->progress.leaderLap = GetLeaderLap();
+    status->progress.first = GetCarIdByPlace(0);
     s32 m = gWaitingForGreenFlag;
     if (gAutoStartGreenFlag) {
         m = 0;
     }
-    status->a574 = m;
-    status->a578 = m;
-    status->green = gGreenFlagTime;
-    status->left = GetTimeToGreenFlag();
-    status->laps = gTotalLaps;
+    status->progress.unk14 = m;
+    status->progress.unk18 = m;
+    status->progress.start = gGreenFlagTime;
+    status->progress.time = GetTimeToGreenFlag();
+    status->progress.laps = gTotalLaps;
     for (int i = 0; i < gDeityCarCount; i++) {
-        status->race_states[i] = *gDeityProxyList[i].State();
+        status->racers[i] = *gDeityProxyList[i].State();
     }
     if (!GetRaceState()) {
         if (gGreenFlagTimeSet) {

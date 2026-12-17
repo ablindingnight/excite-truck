@@ -1355,7 +1355,7 @@ inline int FreestyleChallenge::DrawResults(int a) {
 }
 
 inline int ChalList::Key(int k) {
-    if (GetWorld()->menuState == 0) {
+    if (GetWorld()->fade == 0) {
         if (!exit) {
             switch (k) {
             case kKeyUp: {

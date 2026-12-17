@@ -137,7 +137,7 @@ void EnableTrackCollision(void);
 void fn_80265D60(void);
 void InitializeDamageSlots(void);
 void fn_802E4C18(int );
-void UpdateCameraTracking(void* car, int i);
+void UpdateCameraTracking(CamView* view, int idx);
 void* CopySizedBuffer(void* dst, const void* src);
 }
 
@@ -1125,19 +1125,19 @@ StatePacket* PackPhysicsState(void) {
     int i;
     p->serial = gPhysMessageSerial;
     buf = p->phobs;
-    p->nViews = gPlayerViewCount;
+    p->numViews = gPlayerViewCount;
     for (i = 0; i < kWorldViewSlots; i++) {
-        p->views[i] = gPlayerCarIndices[i];
+        p->cams[i] = gPlayerCarIndices[i];
     }
     if (!IsReplayRecording() || IsSingleViewCameraMode(GetCameraMode(0)) || IsPhysicsPacketPlayback()) {
-        p->nViews = 1;
+        p->numViews = 1;
     }
-    gPhysViewCount = p->nViews;
+    gPhysViewCount = p->numViews;
     for (i = 0; i < gPlayerViewCount; i++) {
-        CarStateOut* c = &p->cars[i];
+        CamView* c = &p->views[i];
         UpdateCameraTracking(c, i);
-        c->id = gPlayerButtonEvents[i].id;
-        c->count = gPlayerButtonEvents[i].count;
+        c->button_event_id = gPlayerButtonEvents[i].id;
+        c->button_event_count = gPlayerButtonEvents[i].count;
     }
     SetSoundListenerCount(gPhysViewCount);
     f32 now = gPhysicsTime;

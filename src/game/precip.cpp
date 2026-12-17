@@ -293,7 +293,7 @@ void DrawWeatherEffects(void) {
 }
 
 void DrawLightning(void) {
-    WView* s = &GetWorld()->views[GetCurrentViewIndex()];
+    CamView* s = &GetWorld()->views[GetCurrentViewIndex()];
     if (!(FAbs(s->flash) <= __float_epsilon[0])) {
         int a = Alpha(255.0f * s->flash);
         BeginWeatherDraw(gPrecipWhiteTexture);
@@ -303,7 +303,7 @@ void DrawLightning(void) {
     if (!((f32)__fabs(s->lightning) <= __float_epsilon[0]) && gPrecipModel != -1) {
         ValMatrix m;
         m.pos = GetCameraMatrix()->pos;
-        m.rot.SetRotY(s->ang);
+        m.rot.SetRotY(s->angle);
         SetDrawAlpha(MinF(1.0f, 2.0f * s->lightning));
         DrawWholeModel(gPrecipModel, &m);
         ResetTevAlpha();

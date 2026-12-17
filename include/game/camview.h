@@ -3,8 +3,18 @@
 
 #include "game/camrec.h"
 
-// The view the camera manager fills for one player each frame (0xE0 bytes): pose, projection, viewport rect and
-// what the camera follows.
+// One of four recent hits for a view, written by dmginfo and trailer and read by the racing HUD.
+struct WorldHitInfo {
+    s32 id;              // offset 0x0
+    f32 age;             // offset 0x4
+    f32 damage;          // offset 0x8
+    f32 display_damage;  // offset 0xC
+    f32 amount;          // offset 0x10
+    s32 damage_state;    // offset 0x14
+};
+
+// One player's view in the state packet (0xE0 bytes). The camera manager fills the pose, the projection, the viewport
+// rect and what the camera follows; phystask adds the button event, dmginfo the hits and weather the lightning.
 struct CamView {
     ValMatrix pose;  // offset 0x0
     f32 fov;         // offset 0x30
@@ -23,7 +33,12 @@ struct CamView {
     s16 carId;       // offset 0x64
     u8 pad66[2];
     s32 flags;       // offset 0x68
-    u8 pad6C[0xE0 - 0x6C];
+    s32 button_event_count;  // offset 0x6C
+    u32 button_event_id;     // offset 0x70
+    WorldHitInfo hits[4];    // offset 0x74
+    f32 lightning;   // offset 0xD4
+    f32 flash;       // offset 0xD8
+    f32 angle;       // offset 0xDC
 };
 
 #endif

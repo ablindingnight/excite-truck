@@ -489,7 +489,7 @@ void DrawSkyAndLightning(void) {
             DrawWholeModel(gSkyModel, &cam);
         }
         gModelHandlers[6]->Draw(0);
-        WView* view = &GetWorld()->views[GetCurrentViewIndex()];
+        CamView* view = &GetWorld()->views[GetCurrentViewIndex()];
         if (!(FAbs(view->lightning) <= __float_epsilon[0])) {
             int brightness = ClampByte(255.0f * view->lightning);
             mrFullscreenAdd(ARGB(0xFF, brightness, brightness, brightness));
@@ -498,7 +498,7 @@ void DrawSkyAndLightning(void) {
             m.pos.x = camera_frame->pos.x;
             m.pos.y = camera_frame->pos.y;
             m.pos.z = camera_frame->pos.z;
-            m.rot.SetRotY(view->ang);
+            m.rot.SetRotY(view->angle);
             f32 k = 2.0f * view->lightning;
             SetDrawAlpha(MinF(1.0f, k));
             DrawWholeModel(gLightningModel, &m);

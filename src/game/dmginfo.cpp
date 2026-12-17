@@ -75,10 +75,10 @@ void UpdateDamageSlots(void) {
 void FillDamageInfo(StatePacket* race) {
     DmgInfoSlot* slot;
     WorldHitInfo* out_slot;
-    for (int i = 0; i < race->nViews; i++) {
-        CarStateOut* player = &race->cars[i];
-        out_slot = player->hits;
-        slot = gDamageCarInfo[player->player].slots;
+    for (int i = 0; i < race->numViews; i++) {
+        CamView* view = &race->views[i];
+        out_slot = view->hits;
+        slot = gDamageCarInfo[view->car].slots;
         for (int j = 0; j < 4; j++, slot++, out_slot++) {
             out_slot->id = slot->id;
             out_slot->age = slot->age;

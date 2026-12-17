@@ -155,15 +155,15 @@ void ResetTrailer(int slot) {
 void FillTrailerDamageEntries(StatePacket* damage_entries) {
     Trailer* t;
     s32 id;
-    CarStateOut* e;
+    CamView* e;
     WorldHitInfo* out;
     int i;
     int j;
     if (GetPhysicsRaceOpts()->type & 0x400) {
-        e = damage_entries->cars;
-        for (i = 0; i < damage_entries->nViews; e++, i++) {
-            if (e->player >= 0 && e->player < gTrailerCount) {
-                t = gTrailers[e->player];
+        e = damage_entries->views;
+        for (i = 0; i < damage_entries->numViews; e++, i++) {
+            if (e->car >= 0 && e->car < gTrailerCount) {
+                t = gTrailers[e->car];
             } else {
                 t = 0;
             }
