@@ -167,8 +167,7 @@ f32 CalculateViewAngleScale(const CamRec* p, f32* scale) {
 void ApplyCameraZoomOffsets(s32* cam, f32 lift, ValVec3* pos, ValVec3* target) {
     CamRect* height_tracking = &gCamRects[*cam];
     f32 e = Ease(height_tracking->v[3]);
-    f32 t = Ramp(height_tracking->v[1], 0.0f, 20.0f);
-    f32 k = Lerp(0.0f, 1.0f, t);
+    f32 k = LerpRange(0.0f, 20.0f, 0.0f, 1.0f, height_tracking->v[1]);
     pos->y = pos->y + lift * (-4.0f * (k * e));
     RVec3 look_dir;
     look_dir.x = target->x - pos->x;

@@ -1071,8 +1071,7 @@ void DrawLivePopup(int car) {
     }
     f32 t = popup->time < 0.25f ? popup->time : 3.0f - popup->time;
     f32 out = box->w + (640.0f - (box->pos.x + box->w));
-    f32 k = Ramp(t, 0.0f, 0.25f);
-    f32 slide = Lerp(out, 0.0f, k);
+    f32 slide = LerpRange(0.0f, 0.25f, out, 0.0f, t);
     if (box) {
         GartElem draw_box;
         draw_box = *box;

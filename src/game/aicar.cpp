@@ -879,8 +879,7 @@ void ComputeAiGridTarget(AIDriver* driver, AITarget* target, f32 t) {
     f32 speed = GetAiPitSpeed();
     if (GetPhysicsFlags() & 0x400) {
         f32 now = gPhysicsTime;
-        f32 k = Clamp(InvLerp(0.0f, 7.0f, now - GetGreenFlagTime()), 0.0f, 1.0f);
-        speed = Lerp(0.0f, speed, k);
+        speed = LerpRange(0.0f, 7.0f, 0.0f, speed, now - GetGreenFlagTime());
     }
     if (g->grid.ahead == 0) {
         target->speed = speed;
@@ -1047,15 +1046,15 @@ void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 t) {
     driver->TargetLineAhead(0.65f * ahead, 0, &target->speed, 0);
     target->speed = target->speed * GetAiDriverSkill(driver);
     if (driver->held) {
-        f32 k = Clamp(InvLerp(driver->times.held, driver->times.held + 10.0f, driver->now.time), 0.0f, 1.0f);
-        target->speed = target->speed * Lerp(1.0f, 0.8f, Lerp(0.0f, 1.0f, k));
+        target->speed = target->speed * Lerp(1.0f, 0.8f, LerpRange(driver->times.held, driver->times.held + 10.0f, 0.0f, 1.0f,
+                                                                   driver->now.time));
     }
     f32 side = GetAiSideOffset(driver, t, 0);
     target->x += driver->drive.lineSide.x * side;
     target->y = target->y + driver->drive.lineSide.y * side;
     if (driver->mode == 3) {
-        f32 k = Clamp(InvLerp(driver->times.finish_time, driver->times.finish_time + 12.0f, driver->now.time), 0.0f, 1.0f);
-        target->speed = target->speed * Lerp(1.0f, 0.7f, k);
+        target->speed = target->speed * LerpRange(driver->times.finish_time, driver->times.finish_time + 12.0f, 1.0f, 0.7f,
+                                                  driver->now.time);
     }
     if (DbgFlag(0x20)) {
         ChaseLineTargets(driver, target);
@@ -2283,8 +2282,7 @@ void UpdateAiCarControls(AIDriver* d) {
         v.y = 1.0f;
         f32 lat = SumProd(v.y, d->drive.dir.x, -v.x, d->drive.dir.y);
         if (rev) {
-            f32 t = Clamp(InvLerp(0.0f, 0.05f, (f32)__fabs(stopped)), 0.0f, 1.0f);
-            throttle = Lerp(1.0f, 0.0f, t);
+            throttle = LerpRange(0.0f, 0.05f, 1.0f, 0.0f, (f32)__fabs(stopped));
             steer = (lat + 0.9f * d->body->avel.y) / d->wheel_lock;
             steer = Clamp(steer, -1.0f, 1.0f);
         } else {

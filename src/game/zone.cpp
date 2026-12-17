@@ -1903,8 +1903,7 @@ int ZoneHud::Update(ZoneCar* zone_car) {
     SafeSprintf(score, 0x14, "%d", hits);
     if (time_bonus && start > 0.0f) {
         f32 now = gPhysicsTime;
-        f32 u = Clamp(InvLerp(0.0f, 1.0f, now - start), 0.0f, 1.0f);
-        shown = Lerp(0.0f, time_bonus + 0.5f, u);
+        shown = LerpRange(0.0f, 1.0f, 0.0f, time_bonus + 0.5f, now - start);
         left = time_bonus - shown;
     }
     SafeSprintf(bonus, 0x14, "%d", shown);

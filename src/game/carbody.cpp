@@ -1379,10 +1379,8 @@ void PreStepCarBody(CarBody* car) {
         f32 grow = LerpRange(0.7f, 1.5f, 1.0f, 0.2f, car->timeInWater);
         RVec3 front;
         AddScaledVec3(&front, car->mtx.pos, car->mtx.rot.z, 2.0f);
-        f32 df = Ramp(front.y, surf, surf - 0.4f);
-        f32 lf = Lerp(0.0f, 1.0f, df);
-        f32 tf = Ramp(car->timeInWater, 0.0f, 0.3f);
-        f32 liftF = Lerp(0.2f, 1.0f, tf);
+        f32 lf = LerpRange(surf, surf - 0.4f, 0.0f, 1.0f, front.y);
+        f32 liftF = LerpRange(0.0f, 0.3f, 0.2f, 1.0f, car->timeInWater);
         liftF *= 0.5f * grow;
         f32 pushF = lf * liftF;
         pushF *= car->Mass();
@@ -1391,10 +1389,8 @@ void PreStepCarBody(CarBody* car) {
         car->AddForceAt(ff, front);
         RVec3 back;
         AddScaledVec3(&back, car->mtx.pos, car->mtx.rot.z, -2.0f);
-        f32 db = Ramp(back.y, surf, surf - 0.4f);
-        f32 lb = Lerp(0.0f, 1.0f, db);
-        f32 tb = Clamp(InvLerp(0.2f, 0.8f, car->timeInWater), 0.0f, 1.0f);
-        f32 liftB = Lerp(0.1f, 1.0f, tb);
+        f32 lb = LerpRange(surf, surf - 0.4f, 0.0f, 1.0f, back.y);
+        f32 liftB = LerpRange(0.2f, 0.8f, 0.1f, 1.0f, car->timeInWater);
         liftB *= 0.3f * grow;
         f32 pushB = lb * liftB;
         pushB *= car->Mass();
@@ -1434,8 +1430,8 @@ void PreStepCarBody(CarBody* car) {
             }
             if (!boosting || !car->OnGas()) {
                 if (car->speed > car->speed_limit) {
-                    f32 over = Ramp(car->speed, car->speed_limit, Mph(5.0f) + car->speed_limit);
-                    f32 k = heatTune.v[12] * (9.81f * (-Lerp(0.0f, 1.0f, over) * car->Mass())) / car->speed;
+                    f32 over = LerpRange(car->speed_limit, Mph(5.0f) + car->speed_limit, 0.0f, 1.0f, car->speed);
+                    f32 k = heatTune.v[12] * (9.81f * (-over * car->Mass())) / car->speed;
                     RVec3 f;
                     f.x = car->vel.x * k;
                     f.y = car->vel.y * k;

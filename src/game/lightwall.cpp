@@ -144,8 +144,7 @@ void DrawGateBarSegment(const ValVec3* from, const ValVec3* to, s32 tex, f32 fad
         AddScaledVec3(&seg.a, seg.a, dir, len / 2);
         AddScaledVec3(&seg.b, seg.b, dir, -len / 2);
     }
-    f32 m = Clamp(InvLerp(0.0f, 0.5f, fade), 0.0f, 1.0f);
-    int alpha = (int)Lerp(0.0f, 200.0f, m);
+    int alpha = (int)LerpRange(0.0f, 0.5f, 0.0f, 200.0f, fade);
     u32 c = (alpha << 24) | 0xFFFFFFF;
     f32 fu0 = u0 / 256.0f;
     f32 fu1 = u1 / 256.0f;

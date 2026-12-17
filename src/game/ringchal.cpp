@@ -362,8 +362,7 @@ void RingResults::Update(int score, int rings, int bonus) {
         int n = 0;
         if (bonus && start > 0.0f) {
             f32 now = gPhysicsTime;
-            f32 t = Ramp(now - start, 0.0f, 1.0f);
-            n = Lerp(0.0f, 0.5f + bonus, t);
+            n = LerpRange(0.0f, 1.0f, 0.0f, 0.5f + bonus, now - start);
             shown = bonus - n;
         }
         SafeSprintf(timeLeft, 0x14, "%d", n);
@@ -949,8 +948,7 @@ inline void Arena::Tally(void) {
                 break;
             }
             if (!NearZeroF(a)) {
-                f32 t = Ramp(gPhysicsTime - stats->data[k].time, 0.0f, b);
-                f32 v = Lerp(a, 0.0f, t);
+                f32 v = LerpRange(0.0f, b, a, 0.0f, gPhysicsTime - stats->data[k].time);
                 sLongCheer->SetVolume(v);
             }
         }
