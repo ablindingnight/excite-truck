@@ -296,9 +296,9 @@ void UpdateJoystickInput(Remote* remote, const KStatus* status) {
     remote->status.buttons[3] = (hold >> 12) & 1;
     remote->status.buttons[5] = (hold >> 15) & 1;
     remote->status.info.b |= 0x20;
-    remote->status.acc[0] = 0.01f * -status->accZ;
-    remote->status.acc[1] = 0.01f * status->accY;
-    remote->status.acc[2] = 0.01f * -status->accX;
+    remote->status.acc.x = 0.01f * -status->accZ;
+    remote->status.acc.y = 0.01f * status->accY;
+    remote->status.acc.z = 0.01f * -status->accX;
 }
 
 s8 gLastRemoteErrors[8] = {6, 6, 6, 6};

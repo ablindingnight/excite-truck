@@ -607,7 +607,7 @@ inline void AchievementTrophyModel::Turn(f32 dt) {
         gTrophyAngle += dt * (3.1415927f * (minus + plus));
         RVec3 v;
         if (pad.info.b & 0x20) {
-            v = *(const RVec3*)pad.acc;
+            v = *(const RVec3*)&pad.acc;
         } else {
             v.Set(pad.x, -SqrtF(MaxF(0.0f, 1.0f - SquareFloat(pad.x) + SquareFloat(pad.y))), pad.y);
         }

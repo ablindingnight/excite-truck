@@ -2,6 +2,7 @@
 #define GAME_JOY_H
 
 #include "game/common.h"
+#include "game/math_types.h"
 
 // joy.cpp's pad state (ReadJoyStatus fills one; inputbind.cpp keeps arrays of them, 0x64 apart). Names are guesses.
 
@@ -20,7 +21,7 @@ struct JoyStatus {
     u8 buttons[32];  // offset 0x20
     u32 dir;         // offset 0x40
     JoyInfo info;    // offset 0x44
-    f32 acc[3];      // offset 0x54
+    ValVec3 acc;     // offset 0x54
     u8 lowBattery;   // offset 0x60
 };
 
