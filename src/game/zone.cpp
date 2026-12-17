@@ -78,27 +78,6 @@ void* CreateTriggerMaster(void);
 extern "C" f32 GetZonePhysicsTime(void);
 extern u8 gZoneSuddenDeath;
 
-struct Truck {
-    u8 pad0[0x54];
-    ZoneVec3 vel;  // offset 0x54
-    ZoneVec3 position;  // offset 0x60
-    u8 pad6C[0x94 - 0x6C];
-    ZoneVec3 pos;  // offset 0x94
-    u8 padA0[0x118 - 0xA0];
-    f32 dirX;  // offset 0x118
-    u8 pad11C[0x4];
-    f32 dirZ;  // offset 0x120
-    u8 pad124[0x270 - 0x124];
-    DeityBlob* src;  // offset 0x270
-    u8 pad274[0x59C - 0x274];
-    s32 model;  // offset 0x59C
-    u8 pad5A0[0x5BC - 0x5A0];
-    f32 dt;  // offset 0x5BC
-    u8 pad5C0[0x2690 - 0x5C0];
-    f32 boost;  // offset 0x2690
-};
-extern "C" Truck* GetRaceCarRec(int index);
-
 static inline int ClampI(int x, int lo, int hi) {
     if (x > lo) {
         lo = x;
@@ -110,6 +89,7 @@ static inline int ClampI(int x, int lo, int hi) {
 }
 #include "game/floor.h"
 #include "game/vec3_inl.h"
+#include "game/carbody.h"
 
 // One gate: two posts on the ground plane, an optional ring height.
 // The end points: retail copies them as one 24-byte block in Gate::operator=, so they form one struct.
@@ -312,7 +292,7 @@ struct ZoneCar {
             AddTime(kGateTimeBonus);
         }
     }
-    void SetWidth(Truck* truck) {
+    void SetWidth(RaceCarRec* truck) {
         const ModelInfo* model = GetModelInfo(truck->model);
         gateWidth = model->box[1] - model->box[0];
     }
@@ -620,7 +600,7 @@ extern "C" u32 GetZoneLevelColor(u32 i);
 struct CenterLine;
 extern "C" void PlaceCarAtLineOffset(Respawn* placement, LineFollower* follower, f32 side, f32 dist);  // placecar.cpp
 
-static inline int Boosting(Truck* truck) { return !NearZero(truck->boost); }
+static inline int Boosting(RaceCarRec* truck) { return !NearZero(truck->damage); }
 
 namespace {
 class ZoneMaster : public GameMode {
@@ -680,7 +660,7 @@ public:
     int Paused(f32 now) { return 0; }
     ZoneLevel* CurLevel(void) const { return &levels->levels[level]; }
     Gate* FirstGate(int car) const {
-        Truck* truck = GetRaceCarRec(car);
+        RaceCarRec* truck = GetRaceCarRec(car);
         f32 path_distance = truck->src->Ideal()->travel;
         return NextGate(FindGateBefore(CurLevel(), path_distance));
     }
@@ -834,8 +814,8 @@ static inline void Offset(V2& q, const V2& p, const V2& d, f32 s) {
     q.y = p.y + d.y * s;
 }
 /* The point a little behind the truck along its heading. */
-static inline void TailPoint(V2& q, const V2& p, Truck* truck) {
-    V2C dir(truck->dirX, truck->dirZ);
+static inline void TailPoint(V2& q, const V2& p, RaceCarRec* truck) {
+    V2C dir(truck->vel.x, truck->vel.z);
     Offset(q, p, dir, -0.083416760f);
 }
 
@@ -849,7 +829,7 @@ const f32 kGateTimeBonus = 5.0f;
 int CheckGateCrossing(ZoneCar* zone_car, int car) {
     Gate* gate = zone_car->gate;
     int r = 0;
-    Truck* truck = GetRaceCarRec(car);
+    RaceCarRec* truck = GetRaceCarRec(car);
     ZoneVec3 mid;  // declared ahead of pos: retail's frame has it above
     ZoneVec3 pos;
     V2 p;
@@ -857,7 +837,7 @@ int CheckGateCrossing(ZoneCar* zone_car, int car) {
     V2 a;
     V2 b;
     V2 ab;
-    AddScaledVec3(&pos, truck->pos, truck->vel, truck->dt);
+    AddScaledVec3(&pos, truck->world.pos, truck->mtx.rot.z, truck->front_extent_z);
     p.x = pos.x;
     p.y = pos.z;
     TailPoint(q, p, truck);
@@ -906,7 +886,7 @@ int CheckGateCrossing(ZoneCar* zone_car, int car) {
         f32 zv = mid.z;
         ring.x = mid.x;
         ring.z = zv;
-        AddScaledVec3(&at, truck->pos, truck->vel, truck->dt);
+        AddScaledVec3(&at, truck->world.pos, truck->mtx.rot.z, truck->front_extent_z);
         if (PSVECSquareDistance(&at, &ring) > half * half) {
             r = 1;
         }
@@ -2338,16 +2318,16 @@ inline int ZoneMaster::HandleKey(int p, int key) {
         b294 = 1;
     }
     if (key == 'r') {
-        Truck* truck = GetRaceCarRec(0);
+        RaceCarRec* truck = GetRaceCarRec(0);
         V2 tan;
         f32 half;
         f32 len;
         DebugPrint(";;;ring loc @ %d", gPhysicsFrame);
         DebugPrint("table Zone");
-        DebugPrint("\tring_y %.2f", truck->position.y);
-        DebugPrint("\tcenter %.2f,%.2f", truck->position.x, truck->position.z);
-        tan.x = truck->dirX;
-        tan.y = truck->dirZ;
+        DebugPrint("\tring_y %.2f", truck->mtx.pos.y);
+        DebugPrint("\tcenter %.2f,%.2f", truck->mtx.pos.x, truck->mtx.pos.z);
+        tan.x = truck->vel.x;
+        tan.y = truck->vel.z;
         half = PSVECDistance(&levels->levels->gates->a, &levels->levels->gates->b) * 0.5f;
         len = sqrt(Len2(tan.x, tan.y));
         f32 mag = (f32)__fabs(len);
