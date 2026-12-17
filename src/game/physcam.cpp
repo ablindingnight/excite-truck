@@ -479,7 +479,6 @@ void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam);
 
 
 void UpdateCameraRumble(u8* rumble, int a, f32* frame, u8* tv, CarBody* car);
-void UpdateTracksideCamera(CamRec* p, const f32* w, const f32* eye, f32 fov);
 
 // The track's pit/route mode (3 = none).
 static inline int PitMode(LineFollower* track) {

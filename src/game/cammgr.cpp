@@ -60,7 +60,7 @@ class CenterLine;
 
 extern "C" {
   // Start longitude on the ideal line; a negative argument selects the default lead time.
-void BuildFixedCameraFrame(ValMatrix* rec, const IdealPoint* seg, f32 t, f32 k);
+void BuildFixedCameraFrame(ValMatrix* rec, const IdealPoint* seg, f32 t, f32 angle);
 }
 
 extern ValMatrix gTracksideCamFrame;  // trackside camera frames

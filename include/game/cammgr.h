@@ -50,4 +50,13 @@ void UpdateCamMode(CamRec* c, u8* own, int idx);
 
 
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov);
+#ifdef __cplusplus
+}
+#endif
+
 #endif
