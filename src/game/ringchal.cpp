@@ -579,7 +579,7 @@ inline int Arena::CountFiles(ValueNode* cfg) {
 
 inline int Arena::CountRingSets(void) {
     ValueNode* cfg = GetRaceEventInfo()->node;
-    const char* key = (const char*)GetDifficultyTuningString("ring_file_key");
+    const char* key = GetDifficultyTuningString("ring_file_key");
     int found;
     int n = 0;
     if (cfg->Has(key)) {

@@ -307,7 +307,7 @@ void Obstacle::Init(BodyDesc* d) {
         AddBodyCorner(this, c, spring);
         c.z *= (-1.0f);
         AddBodyCorner(this, c, spring);
-        shape = (CollShape*)new ("horse-volume") SphereGroup(&mtx, this);
+        shape = new ("horse-volume") SphereGroup(&mtx, this);
         f32 r = q->shape.f[0] / 2.0f;
         AddSpherePart(shape, RVec3(0.0f, 0.0f, -(q->shape.f[2] / 2.0f - r)),
                     RVec3(1.0f, 1.0f, 1.0f), r, k, skin, 1.0f, 0.0f);
@@ -399,13 +399,13 @@ void Obstacle::Init(BodyDesc* d) {
             }
         }
         FreeValueTable(table);
-        shape = (CollShape*)new ("polyvol") PolyShape(&mtx, pl, n, &lo, &hi, k, skin);
+        shape = new ("polyvol") PolyShape(&mtx, pl, n, &lo, &hi, k, skin);
         this->hold_rest_pose = 1;
         corners = 0;
         break;
     }
     case 20: {
-        shape = (CollShape*)new ("pmshvol") MeshShape(&mtx, q->shape.name, this);
+        shape = new ("pmshvol") MeshShape(&mtx, q->shape.name, this);
         this->hold_rest_pose = 1;
         corners = 0;
         break;
@@ -416,7 +416,7 @@ void Obstacle::Init(BodyDesc* d) {
         RVec3 c(origin.x, 0.305f + q->shape.f[2], q->shape.f[5] - 0.305f);
         CollShape* ball = new ("barrier-sphere") SphereShape(this, ObFrameOf(this), k, skin, 0.305f, c);
         AddShape(ball);
-        shape = (CollShape*)new ("barrier-wall") OrientedBoxShape(&mtx, RVec3(hx - q->shape.f[0], hy - q->shape.f[2], q->shape.f[5] - 0.305f),
+        shape = new ("barrier-wall") OrientedBoxShape(&mtx, RVec3(hx - q->shape.f[0], hy - q->shape.f[2], q->shape.f[5] - 0.305f),
                                                                         this, k, skin, hx, hy, 0.61f);
         AddBodyCorner(this, RVec3(q->shape.f[0], q->shape.f[2] - 0.0254f, q->shape.f[4]), spring);
         AddBodyCorner(this, RVec3(q->shape.f[1], q->shape.f[2] - 0.0254f, q->shape.f[4]), spring);

@@ -116,14 +116,14 @@ void LoadPhobConfig(PhobConfig* config, ValueNode* node) {
 void LoadPhobConfigByName(PhobConfig* config, const char* name) {
     const char* files[2] = {"trk_sobj.val", "race.res/sobj.val"};
     for (u32 i = 0; i < 2; i++) {
-        ValueTable* table = (ValueTable*)TryLoadValueTable(files[i]);
+        ValueTable* table = TryLoadValueTable(files[i]);
         if (table) {
             if (table->HasChild(name)) {
                 LoadPhobConfig(config, table->FindChild(name));
-                FreeValueTable((ValueTable*)table);
+                FreeValueTable(table);
                 return;
             }
-            FreeValueTable((ValueTable*)table);
+            FreeValueTable(table);
         }
     }
     GamePanic("mut_phob: could not find config '%s'", name);

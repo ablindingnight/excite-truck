@@ -179,7 +179,7 @@ public:
     f32 DropHeight(void) { return 60.0f; }
     void PickDrop(V2* xz, s16* h) {
         if (GetPhysicsRaceOpts()->type & 0x10000) {
-            RigidBody* car_body = (RigidBody*)GetRaceCarRec(car);
+            RigidBody* car_body = GetRaceCarRec(car);
             RVec3 p;
             AddScaledVec3(&p, car_body->mtx.pos, car_body->vel, 2.0f);
             f32 spread = 10.0f;

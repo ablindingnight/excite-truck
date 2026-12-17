@@ -679,7 +679,7 @@ void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, 
         }
         ScaleVector(&f, tangent_velocity, -75000.0f);
         const f32 value = -2400.0f;
-        f32 mass = ((RigidBody*)o)->mass;
+        f32 mass = o->mass;
         f32 m = mass * value;
         f.x = f.x + slip->x * m;
         f.y = f.y + slip->y * m;
@@ -830,7 +830,7 @@ int collide_explicit_sphere_box(CollShape* shape, BoxShape* box, const RVec3* sp
         }
         RigidBody* rb = (RigidBody*)box->owner;
         if (rb) {
-            ScaleVector(&d, ((RigidBody*)rb)->vel, -1.0f);
+            ScaleVector(&d, rb->vel, -1.0f);
             len = PSVECMag(&d);
             if (debug) {
                 DebugPrint("tunneling: %1.2f", len);
@@ -1111,7 +1111,7 @@ int CollideSphereCapsule(CollShape* shape, const RVec3* sphere_center, TubeShape
     if (CollideSphereTubeSide(shape, sphere_center, tube, sphere_radius)) {
         return 1;
     }
-    TubeShape* t = (TubeShape*)tube;
+    TubeShape* t = tube;
     const ValMatrix* m = t->frame;
     f32 h = t->Half();
     RVec3 a;
@@ -2951,7 +2951,7 @@ PolyShape::PolyShape(const ValMatrix* id, const char* name, f32 s0, f32 s1) : Co
     ext = t->FindChild("extents");
     this->lo = ext->GetVec3("min");
     this->hi = ext->GetVec3("max");
-    for (i = 0; (n = (ValueNode*)t->GetChild(i)) != 0; i++) {
+    for (i = 0; (n = t->GetChild(i)) != 0; i++) {
         if (strcmp(n->GetName(), "plane") == 0) {
             pl = &this->planes[this->n++];
             pl->n = n->GetVec3("n");
@@ -3169,7 +3169,7 @@ void MeshShape::DrawDebug(void) {
 void NotifySolGroupRemoved(void* resource, void* user) {
     SolGroup* group = (SolGroup*)resource;
     for (int i = 0; i < group->count; i++) {
-        NotifyStaticObjectRemoved((StaticCollObject*)group->items[i]);
+        NotifyStaticObjectRemoved(group->items[i]);
     }
 }
 
@@ -3220,7 +3220,7 @@ void EnableAllStaticColl(SolGroup* group) {
 void NotifySolGroupAdded(SolGroup* group) {
     if (group) {
         for (int i = 0; i < group->count; i++) {
-            NotifyStaticObjectAdded((StaticCollObject*)group->items[i]);
+            NotifyStaticObjectAdded(group->items[i]);
         }
     }
 }

@@ -506,7 +506,7 @@ static inline void FindGap(CarBody* race_car, V2* steer, u8 side, int flatten, i
                 V2C w;
                 TransformPoint2DToWorld(&w, &target, &f);
                 if (steer) {
-                    SetV2(*steer, (const V2&)w);
+                    SetV2(*steer, w);
                 }
                 RVec3 spot;
                 ((Spot*)&spot)->From(w);

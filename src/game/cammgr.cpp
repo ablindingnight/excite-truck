@@ -637,7 +637,7 @@ extern f32 gCrashCameraStartTime;
 // Crash camera: for three seconds after a crash, fade the crash volume out and back in (the cheer the
 // other way) and swing the camera once round a pivot ahead of it; then restore the volume and resume.
 void HandleCrashCameraEffect(CamRec* c) {
-    f32 t = 0.001f * (f32)(s32)GetMilliseconds() - gCrashCameraStartTime;
+    f32 t = 0.001f * (f32)GetMilliseconds() - gCrashCameraStartTime;
     if (t > 3.0f) {
         gCrashCameraActive = 0;
         gCrashCameraStartTime = -999.0f;

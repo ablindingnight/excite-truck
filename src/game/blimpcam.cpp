@@ -281,7 +281,7 @@ void UpdateDebugCamera(int player) {
         spin.z = 0.0f;
         static RVec3 velocity(0.0f, 0.0f, 0.0f);
         static RVec3 lastSpin(0.0f, 0.0f, 0.0f);
-        dt = MinF((f32)(s32)(GetMilliseconds() - gKeyCamLastTime) / 1000.0f, 1.0f / 30.0f);
+        dt = MinF((f32)(GetMilliseconds() - gKeyCamLastTime) / 1000.0f, 1.0f / 30.0f);
         gKeyCamLastTime = GetMilliseconds();
         CamScl(&velocity, 0.7f);
         CamScl(&lastSpin, 0.7f);

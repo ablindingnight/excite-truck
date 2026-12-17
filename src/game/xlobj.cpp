@@ -153,7 +153,7 @@ inline void FillA(Shadow* shadow, ValueNode* node, const ValMatrix* object_frame
     side.SetXZ(object_frame->rot.x);
     NormalizeVector(&side);
     org.SetXZ(object_frame->pos);
-    V2C size = (const V2C&)(const V2&)node->GetPoint("size");
+    V2C size = (const V2C&)node->GetPoint("size");
     ScaleVector2f(&along, &along, size.y);
     ScaleVector2f(&side, &side, size.y);
     f32 k = -1.0f;

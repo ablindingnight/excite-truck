@@ -899,7 +899,7 @@ void ComputeAiGridTarget(AIDriver* driver, AITarget* target, f32 t) {
         }
     } else {
         f32 gap = Ft(2.0f) + (gAiCarLength + GetAiCarHalfLength());
-        f32 dist = PSVECDistance(&((RigidBody*)g->grid.ahead)->mtx.pos, &driver->body->mtx.pos);
+        f32 dist = PSVECDistance(&g->grid.ahead->mtx.pos, &driver->body->mtx.pos);
         if (dist > gap) {
             target->speed = LerpRange(gap, 2.0f * gap, speed, Mph(10.0f) + speed, dist);
         } else {
