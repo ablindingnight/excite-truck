@@ -15,7 +15,8 @@ f32 GetGroundHeightWithHint(s16* flags, f32 x, f32 z);
 int SnapToGroundWithHint(s16* flags, ValVec3* pos);
 int GetGroundAt(s16* flags, ValVec3* pos, ValVec3* normal, s32* material);
 int QueryGroundAt(s16* flags, ValVec3* pos, ValVec3* normal, s32* material, f32 x, f32 z);
-int ProjectPointToGround(s16* flags, const ValVec3* at, ValVec3* outPos, ValVec3* outNormal, s32* material, f32 maxDist);
+int ProjectPointToGround(s16* flags, const ValVec3* at, ValVec3* outPos, ValVec3* outNormal, s32* material,
+                         f32 maxDist);
 f32 GetGroundHeightKeepHint(const s16* flags, f32 x, f32 z);
 int SnapToGroundKeepHint(const s16* flags, ValVec3* pos);
 int GetGroundAtXZ(const s16* flags, ValVec3* pos, ValVec3* normal, s32* material, f32 x, f32 z);

@@ -330,7 +330,8 @@ public:
 };
 
 extern "C" {
-void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* cfg, f32 power_scale, f32 torque_rpm_scale, f32 power_rpm_scale);
+void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* cfg, f32 power_scale, f32 torque_rpm_scale,
+                                f32 power_rpm_scale);
 void InitCarBodyModule(void);
 void ShutdownCarBodyModule(void);
 void CreateCarManagers(void);

@@ -15,7 +15,8 @@ struct CarDrawState;  // game/carbody.h
 struct CarInfo {
     u8 active;         // offset 0x0
     s32 index;         // offset 0x4
-    CarDrawState* draw;  // offset 0x8: the car's draw state in the frame buffer (carmodel InitializeDashboardGauges sets it)
+    CarDrawState*
+        draw;  // offset 0x8: the car's draw state in the frame buffer (carmodel InitializeDashboardGauges sets it)
     DState params;     // offset 0xC, the race state, copied from the deity each frame
     CarDef setup;      // offset 0x44, who drives what
 };

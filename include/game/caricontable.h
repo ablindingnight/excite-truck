@@ -18,7 +18,10 @@ template <int N> struct IconName {
     void Append(const char* s) {
         char* d = text;
         int n = N;
-        while (*d) { n--; d++; }
+        while (*d) {
+            n--;
+            d++;
+        }
         if (n > 0) { SafeStrCopy(d, s, n); }
     }
 };

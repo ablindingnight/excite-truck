@@ -46,7 +46,8 @@ public:
     virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n) { return 0; }
     virtual void vf1C(const RVec3& force, const RVec3& contact_point, int kind, void* c);
     virtual void Push(void* by, const RVec3& impulse, const RVec3& at, int kind, const RVec3* at2, void* c, f32 weight);
-    virtual void OnImpulse(const RVec3* impulse, const RVec3* contact_point, int kind, void* c, void* by);  // impulse notice, forwarded to the owner (sphcoll)
+    virtual void OnImpulse(const RVec3* impulse, const RVec3* contact_point, int kind, void* c,
+                           void* by);  // impulse notice, forwarded to the owner (sphcoll)
     virtual void Reset(void) {}
     virtual void SetData(u8* q);
     virtual u32 GetData(void);
