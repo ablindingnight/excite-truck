@@ -6,6 +6,7 @@
 // draws it. The 25-entry screen-mode table (gGameModeTable, SetGameMode) is unrelated to the GameMode
 // race-rules class.
 // Talks to: world, physics, overlay, escape, awards, cammgr, voldash, tedash and the other debug dashes.
+#include "game/voldash.h"
 #include "game/overlay.h"
 #include "game/trackmusic.h"
 #include "game/terrpick.h"
@@ -92,17 +93,14 @@ extern f32 gDMADrawTime;  // last DMA draw time
 void SpuSetBankPauseVolume(int mode, int on);
 
 void LoadCarTexture(void);
-void InitVolumeDash(void);
 void fn_80265D74(void);
 void ResetProf(void);
 u32 ProfGetMilliseconds(void);
 void fn_80265D78(void);
-void FreeVolumeDash(void);
 void ForgetSplitScreenCarTexture(void);
 int fn_80231504(int );
 void DrawWhiteout(void);
 
-void SetVolumeDashCallbacks(int (*key_callback)(int, int), void (*draw_callback)(void));
 #ifdef __MWERKS__
 int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend r3, retail callers read it whole
 #else
@@ -133,11 +131,6 @@ void fn_80296070(void);
 int fn_80296068(int );
 void DrawArtAnimViewer(void);
 int HandleArtTimingKey(int key);
-void DrawVolumeDash(void);
-int HandleVolumeDashKey(int key);
-void UpdateVolumeDash(void);
-void OpenVolumeDash(void);
-void CloseVolumeDash(void);
 void DrawGarageTweaks(void);
 int HandleGarageInput(int key);
 void ResetTweakFadeTimer(void);

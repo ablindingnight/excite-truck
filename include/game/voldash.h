@@ -1,0 +1,17 @@
+#ifndef GAME_VOLDASH_H
+#define GAME_VOLDASH_H
+// Opens volume controls and handles their screen input.
+#include "game/common.h"
+
+extern "C" {
+void InitVolumeDash(void);
+void FreeVolumeDash(void);
+void OpenVolumeDash(void);
+void CloseVolumeDash(void);
+void DrawVolumeDash(void);
+void UpdateVolumeDash(void);
+int HandleVolumeDashKey(int key);
+void SetVolumeDashCallbacks(int (*key_callback)(int, int), void (*draw_callback)(void));
+}
+
+#endif
