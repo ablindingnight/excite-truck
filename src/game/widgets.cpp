@@ -423,25 +423,8 @@ struct RollingRow {
 };
 extern "C" {
 
-struct SelectBooleanNavigationRelativeNew {
-    char base[0x2c8];
-    int count;
-    int* selected;
-    bool available[33];
-};
-// Observed 33-slot navigation prefix. The local bounds array keeps the original position/count lifetimes.
-// The forward byte sum preserves PPC32 operand order; pointer-preserving alternative is retained for port work.
-void SelectNextNavItem(UIWidget* self);
-struct NavigationPreviousNew {
-    char prefix[0x2c8];
-    int count;
-    int* selected;
-    unsigned char available[33];
-};
-// Observed navigation prefix only; the forward-wrap byte-address sum retains the original 32-bit operand order.
-// A pointer-preserving counterpart differs by one commuted add and is saved for the later PC port.
+// The forward scans still form byte addresses in 32-bit words.
 typedef char NavigationPreviousAddressWordCheckNew[(sizeof(void*) == sizeof(u32)) ? 1 : -1];
-void UpdateNavigationSelection(UIWidget* self);
 void ScrollRollingRows(ButtonList* self, int delta);
 }
 
@@ -3353,38 +3336,38 @@ void BottomBar::Draw(void) {
     DrawColoredText(labels[selected], font, (2.0f) + selectedX, y - (2.0f), color, 12, scale, (0.0f), (1.0f));
 }
 void SelectNextNavItem(UIWidget* self) {
-    SelectBooleanNavigationRelativeNew* f = (SelectBooleanNavigationRelativeNew*)self;
+    BottomBar* f = (BottomBar*)self;
     int* value = f->selected;
     int selected = *value;
     int bounds[2] = {selected + 1, f->count};
     int step = 1;
     for (; bounds[0] < bounds[1]; bounds[0]++, step++) {
-        if (((SelectBooleanNavigationRelativeNew*)((unsigned int)f + ((unsigned int)selected + (unsigned int)step)))
+        if (((BottomBar*)((unsigned int)f + ((unsigned int)selected + (unsigned int)step)))
                 ->available[0]) {
             *value += step;
             return RefreshNavSelection(self);
         }
     }
     for (int step = selected; step > 0; step--) {
-        if (((SelectBooleanNavigationRelativeNew*)((char*)f + (unsigned int)(selected - step)))->available[0]) {
+        if (f->available[selected - step]) {
             *value -= step;
             return RefreshNavSelection(self);
         }
     }
 }
 void UpdateNavigationSelection(UIWidget* self) {
-    NavigationPreviousNew* f = (NavigationPreviousNew*)self;
+    BottomBar* f = (BottomBar*)self;
     int* value = f->selected;
     int selected = *value;
     for (int step = 1; selected - step >= 0; step++) {
-        if (((NavigationPreviousNew*)((char*)f + ((unsigned int)selected - (unsigned int)step)))->available[0]) {
+        if (((BottomBar*)((char*)f + ((unsigned int)selected - (unsigned int)step)))->available[0]) {
             *value -= step;
             RefreshNavSelection(self);
             return;
         }
     }
     for (int step = f->count - selected - 1; step > 0; step--) {
-        if (((NavigationPreviousNew*)(((unsigned int)f + (unsigned int)selected) + (unsigned int)step))->available[0]) {
+        if (((BottomBar*)(((unsigned int)f + (unsigned int)selected) + (unsigned int)step))->available[0]) {
             *value += step;
             RefreshNavSelection(self);
             return;
