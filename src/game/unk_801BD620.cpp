@@ -203,11 +203,10 @@ extern "C" {
 float abs_float_value(double x);  // fabsf wrapper
 float sqrt_float_value(double x);  // sqrtf wrapper (out of line in the original)
 
-// Absolute value through a by-value f32 parameter (helper name unproven): retail loads each lane into f0 and
-// copies it into f1 (fmr) only after storing the previous result, the parameter-object shape.
+// Absolute value through a by-value f32 parameter (helper name unproven).
 static inline f32 ScalarAbs(f32 v) {
     return abs_float_value(v);
-}  // by-value inline wrapper: shape retail-required (fmr f1,f0), name unproven
+}  // a by-value wrapper the game needs; name unproven
 static inline f32 SolverSqrt(f32 v) {
     return sqrt_float_value(v);
 }  // same shape (name unproven); NOT game/sqrtf.h's SqrtF ((f32)sqrt) - port trap
@@ -493,7 +492,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         f32 quaternionDiagonalOne =
             zero +
             zeroAndOne
-                .w; // second instance of "one" for half of the diagonal (retail computes every diagonal term twice; the copies appear after colouring); name unproven
+                .w; // a second "one" for half of the diagonal (the game computes every diagonal term twice); name unproven
         quaternionInvLength = zeroAndOne.w / SolverSqrt(quaternionAndNormScratch.x);
         SolverVector doubledQuaternionSquares;
         SolverVector diagonalOneValues;
@@ -564,7 +563,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         SetRowXYZ(*velocityRow, velocityOutput);
         SolverVector positionOutput(position);
         SolverVector angularVelocityOutput(
-            angularVelocity); // retail stack object 0x1850 (restored; 0e8671d42 had dropped it)
+            angularVelocity);
         SetRowXYZ(*positionRow, positionOutput);
         SetRowXYZ(*angularVelocityRow, angularVelocityOutput);
         SolverVector quaternionOutput;
@@ -945,14 +944,14 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         drivelineSpeed.x = quaternionAndReductionScratch.x;
         clutchSlip.x = drivelineSpeed.x - engineSpeed.x;
         clutchSlipScale.x =
-            (zeroAndOne.y + zeroAndOne.w); // retail splats f29 = zero + 1 into each of these, not a copy chain
+            (zeroAndOne.y + zeroAndOne.w); // the game computes zero + 1 into each of these
         scaledClutchSlip.x = clutchSlip.x * clutchSlipScale.x;
         clutchSlipUpper.x = (zeroAndOne.y + zeroAndOne.w);
         upperLimitedClutchSlip.x = MinF(scaledClutchSlip.x, clutchSlipUpper.x);
         minClutchSlip = zero + lbl_805627D8;
         clutchSlipLower.x = minClutchSlip;
         clampedClutchSlip.x = MaxF(upperLimitedClutchSlip.x,
-                                   clutchSlipLower.x); // retail frsp f2,f18 = store-forward of upperLimitedClutchSlip.x
+                                   clutchSlipLower.x);
         f32 clutchTorqueCoefficient = kSolverClutchTorqueScale;
         clutchTorqueScale.x = zero + clutchTorqueCoefficient;
         scaledGearRatio.w = controls.gearRatio * (zero + kSolverGearEngagementScale);
@@ -1372,7 +1371,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             projectedContactPositionValue.y = wheelWorldPosition.y - contactNormalOffset.y;
             projectedContactPositionValue.z = wheelWorldPosition.z - contactNormalOffset.z;
             SolverVector projectedContactPosition(
-                projectedContactPositionValue); // retail stack object 0x0BD0 (restored; 0e8671d42 had dropped it)
+                projectedContactPositionValue);
             SolverVector contactArmValue;
             contactArmValue.x = projectedContactPosition.x - wheelWorldPosition.x;
             contactArmValue.y = projectedContactPosition.y - wheelWorldPosition.y;
@@ -1401,7 +1400,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             contactDepth.y =
                 zeroAndOne.y +
                 nonnegativeContactDepth
-                    .x; // zero read straight from zeroAndOne.y: this late instance is hoisted first and becomes THE zero register (f31)
+                    .x; // zero is read straight from zeroAndOne.y
             contactWeightScale.x = zero + kSolverContactWeightScale;
             scaledContactWeight.y = contactDepth.y * contactWeightScale.x;
             contactWeightValue.x = zero + scaledContactWeight.y;
@@ -1487,7 +1486,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             SolverVector absoluteRollingSpeed(ScalarAbs(wheelRollingSpeed.x));
             SolverVector slipDecayOne((zeroAndOne.y + zeroAndOne.w));
             SolverVector slipDecayFactor(
-                (zero + lbl_80562804)); // retail stack objects 0x0940/0x0930 (restored, see below)
+                (zero + lbl_80562804));
             SolverVector slipDecayLower(minSlipDecay);
             SolverVector slipDecay((MaxF(absoluteRollingSpeed.x, slipDecayLower.x)));
             SCALE_XYZ_LOCAL(slipDecayVelocity, slip, slipDecay.x);
