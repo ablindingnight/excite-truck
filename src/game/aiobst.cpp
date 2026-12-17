@@ -414,21 +414,11 @@ inline IdealFollower* GetTrack(CarBody* rc) { return rc->src->Ideal(); }
 
 // Looks ahead of the car for a gap between the obstacles and the player cars. Returns 1 when it has to steer into one,
 // and then puts the point to aim for in *steer. vel is the caller's local; why it is lent is not known. Name unproven.
-static inline int FindGap(CarBody* race_car, V2* steer, u8 side, int flatten, int seg,
-                          const ValVec3*& vel) {
-    ValMatrix f = CopyFrameAhead(race_car->mtx);
-    Opts opts;
+static inline int FindGap(ValMatrix& f, Opts& opts, Obst* obstacle, const ValVec3* vel,
+                          V2* steer, int flatten, f32 range) {
     Bins bins;
     int i;
-    int found;
-    f32 curSpeed = race_car->speed;
-    const f32 scaledSpeed = 0.6f * curSpeed;
-    f32 range = MAX(20.0f, scaledSpeed);
-    opts.side = side;
-    Obst* obstacle = gAiObstacleIndex->data[seg];
-    vel = &race_car->vel;
-    opts.Init();
-    found = 0;
+    int found = 0;
     for (i = 0; i < 64; i++) {
         bins.bins[i].dist = range;
         bins.bins[i].type = 0;
@@ -520,11 +510,19 @@ extern "C" {
 // Picks a gap for the car to steer into; returns whether it had to.
 int FindAIObstacleGap(CarBody* race_car, V2* steer, u8 side, int flatten) {
     int found = 0;
-    const ValVec3* vel;
     if (gAiObstacleIndex) {
         IdealFollower* trk = GetTrack(race_car);
         int seg = trk->il.seg - trk->line->points;
-        found = FindGap(race_car, steer, side, flatten, seg, vel);
+        ValMatrix f = CopyFrameAhead(race_car->mtx);
+        Opts opts;
+        f32 curSpeed = race_car->speed;
+        const f32 scaledSpeed = 0.6f * curSpeed;
+        f32 range = MAX(20.0f, scaledSpeed);
+        opts.side = side;
+        Obst* obstacle = gAiObstacleIndex->data[seg];
+        const ValVec3* vel = &race_car->vel;
+        opts.Init();
+        found = FindGap(f, opts, obstacle, vel, steer, flatten, range);
     }
     return found;
 }
