@@ -113,10 +113,10 @@ int DrawTuneDash(void) {
                     }
                     DrawTextElementf(&name, "%s", it->name);
                     switch (it->type) {
-                    case 1:
+                    case kTuneFloat:
                         DrawTextElementf(&value, "%1.2f", *(f32*)it->value);
                         break;
-                    case 0:
+                    case kTuneSwitch:
                         DrawTextElementf(&value, "%s", *(u8*)it->value ? "on" : "off");
                         break;
                     }
@@ -160,14 +160,14 @@ int HandleTuneInput(u32 key) {
             if (gTuneDashSelection >= 0 && gTuneDashSelection < gTuneDashItemCount) {
                 TuneItem* it = &gTuneDashItems[gTuneDashSelection];
                 switch (it->type) {
-                case 1:
+                case kTuneFloat:
                     if (key == kKeyRight) {
                         *(f32*)it->value = MinF(it->max, *(f32*)it->value + it->step);
                     } else {
                         *(f32*)it->value = MaxF(it->min, *(f32*)it->value - it->step);
                     }
                     break;
-                case 0:
+                case kTuneSwitch:
                     *(bool*)it->value = !*(bool*)it->value;
                     break;
                 }
@@ -186,7 +186,7 @@ void AddTuneFloat(const char* name, f32* value, f32 min, f32 max, f32 step) {
     if (gTuneDashItemCount < 0x40) {
         TuneItem* it = &gTuneDashItems[gTuneDashItemCount++];
         it->name = name;
-        it->type = 1;
+        it->type = kTuneFloat;
         it->value = value;
         it->min = min;
         it->max = max;
@@ -198,7 +198,7 @@ void AddTuneSwitch(const char* name, u8* value) {
     if (gTuneDashItemCount < 0x40) {
         TuneItem* it = &gTuneDashItems[gTuneDashItemCount++];
         it->name = name;
-        it->type = 0;
+        it->type = kTuneSwitch;
         it->value = value;
     }
 }

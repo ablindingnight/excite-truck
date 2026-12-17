@@ -3,6 +3,12 @@
 // tunedash.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
+enum TuneItemType {
+    kTuneSwitch = 0,
+    kTuneFloat = 1,
+};
+
+
 extern "C" {
 void InitTuneDash(void);
 void FreeTuneDash(void);
