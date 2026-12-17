@@ -26,7 +26,6 @@ extern "C" {
 
 void ResetMemCardChunks(void);
 void MemCardSystemEndOperation(void);
-void WaitForResourceSet(const char* name);
 
 s32 NANDCreateAsync(const char* path, u8 perm, u8 attr, void (*cb)(s32, void*), void* block);
 }

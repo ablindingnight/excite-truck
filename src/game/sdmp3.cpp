@@ -16,6 +16,7 @@
 #include <revolution/OS/OSThread.h>
 #include <string.h>
 #include "game/mathutil.h"
+#include "game/file.h"
 
 extern "C" {
 int OSReport(const char* fmt, ...);
@@ -37,7 +38,6 @@ void* TMCCMP3Init(u8* buf, u32 n, u8* heap, s32 size);
 void MP3_Delete(void* d);
 void TMCCMP3GetInfo(void* d, void* info);
 s32 TMCCMP3Decode(void* d, s16* out, u8* buf, u32 n, s32 pcm, s32* used, s32 mode);
-void InitSdFileSystem(void);
 void* CreateSpuStream(const char* name, s32 size, s32 a, int (*fill)(void*, int, int), int ch);
 void FreeSpuStream(void* sample);
 void* SpuAllocVoice(void* sample);

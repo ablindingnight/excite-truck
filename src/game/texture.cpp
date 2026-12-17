@@ -56,8 +56,6 @@ struct TexListEntry {
 };
 
 extern "C" {
-AsyncResource* ResourceGetStream(const char* name, u32 type, u32* version);
-void DeleteAsyncResource(AsyncResource* resource);
 void BeginTextureRenderTarget(void* gx);
 void EndTextureRenderTarget(void* gx);
 void SetGroundTextureSlot(int i, GXTex* gx);

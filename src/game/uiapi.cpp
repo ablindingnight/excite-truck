@@ -121,7 +121,6 @@ extern "C" CycleList* gGenericButtonList;
 extern "C" NameList* gGenericTabList;
 extern "C" int gUIStartMemory;
 extern "C" void WidgetWindowsEnd(void);
-extern "C" void LoadResourceSetNow(const char*);
 extern "C" void InitWidgetWindows(void);
 
 extern "C" int gUIBegun;
@@ -357,7 +356,6 @@ extern "C" void PollMappedDialog(void) {
     }
 }
 
-extern "C" int ResourceExists(const char*);
 // Image/text reference handed to buttons ("StyleImage", "rimg", "timg").
 // The three image classes and UICustom declare their virtuals in retail's emission order (see the note at
 // "Deferred inline code" near the end of the file); a new virtual keeps its slot at the end of the table.

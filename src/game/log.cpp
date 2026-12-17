@@ -8,7 +8,7 @@
 #include <stdarg.h>
 
 extern "C" {
-int FileCreate(const char* name);  // open file
+  // open file
 void exit(int code);
 }
 

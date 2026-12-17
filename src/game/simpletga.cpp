@@ -10,7 +10,7 @@
 #include "game/moduletag.h"
 
 extern "C" {
-s32 LoadFileFromSystem(const char* name);             // open for reading
+             // open for reading
 int FileReadExact(s32 fd, void* buf, s32 n);     // read, checked
 }
 

@@ -32,6 +32,7 @@
 #include <revolution/VI/vi.h>
 #include "game/spu.h"
 #include "game/gx.h"
+#include "game/file.h"
 
 extern "C" {
 void* radmalloc(u32 bytes);  // allocate
@@ -471,7 +472,6 @@ void fn_802E2A54(void) {}
 void fn_802E2A58(void) {}
 
 void CallHooksBegin(void);
-void FileInit(void);
 void InitScratchBuffer(void);
 void InitializeSystemConfig(void);
 void InitStreamFile(void);
@@ -489,7 +489,6 @@ void ResetKeyboardChannel(void);
 void StrmEnd(void);
 void SystemConfigEnd(void);
 void ScratchEnd(void);
-void FileShutdown(void);
 void CallHooksEnd(void);
 
 int KernelInit(void) {

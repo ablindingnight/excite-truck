@@ -2,10 +2,9 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/random.h"
+#include "game/res.h"
 
 extern "C" {
-int InitializeTocLib(void);
-void ResourceEnd(void);
 }
 
 

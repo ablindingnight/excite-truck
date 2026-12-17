@@ -54,4 +54,18 @@ void fn_802E3D00(void);
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+int FileCreate(const char* name);
+void FileInit(void);
+void FileShutdown(void);
+void InitSdFileSystem(void);
+int IsFileReadDone(int id);
+int LoadFileFromSystem(const char* name);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

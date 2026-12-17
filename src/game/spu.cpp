@@ -198,7 +198,6 @@ extern int gSpuPackageCount;
 extern int gSpuCacheCount;
 extern struct SpuSample **gSpuCache;
 struct SpuSample *GetSpuSample(char *name);
-extern void LoadResourceSetNow(const char *name);
 extern int LoadSpuPackageSample(ResEntry* entry, u32 type, ResourceSet* set, void* context);
 extern int LoadSpuSampleToCache(char *name);
 extern int gSpuActiveVoiceCount;
@@ -579,7 +578,6 @@ extern int gSpuPackageCount;
 extern int gSpuCacheCount;
 extern struct SpuSample **gSpuCache;
 struct SpuSample *GetSpuSample(char *name);
-extern void LoadResourceSetNow(const char *name);
 extern int LoadSpuSampleToCache(char *name);
 int SpuResourceFilter(ResEntry* entry, u32 type, ResourceSet*, void*) {
     if (type == 0x53465830) return LoadSpuSampleToCache(entry->name);

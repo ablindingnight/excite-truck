@@ -44,7 +44,7 @@
 const f32 kTreeCellScale = 2;
 
 extern "C" {
-int ResourceExists(const char* name);       // resource exists
+       // resource exists
 void InitializeTreeHitSystem(void);
 void CleanUpTreeData(void);
 void InitializeTreeObstacles(void);

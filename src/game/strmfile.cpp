@@ -9,7 +9,6 @@
 #include "game/strcopy.h"
 
 extern "C" {
-int IsFileReadDone(int id);
 }
 
 struct StrmFile {

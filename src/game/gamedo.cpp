@@ -33,6 +33,7 @@
 #include "game/gamedb.h"
 #include "game/gx.h"
 #include "game/uiapi.h"
+#include "game/res.h"
 
 extern "C" {
 int fn_80265D58(void);
@@ -69,7 +70,6 @@ void ShowKioskLoadScreen(int track, int eve, int difficulty);
 void BeginRaceCarStates(RaceSetup* rs, DAVMap* dav, int a, int b);
 void EndRaceCarStates(RaceSetup* rs, DAVMap* dav);
 void FinishLoadingScreen(void);
-void ReloadTocLibrary(void);
 int GetRollCallPlayerCount(void);
 void ResetRollCall(void);
 void GetRollCallPlayer(int i, u32* vehicle, u32* color, s32* pad);

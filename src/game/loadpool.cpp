@@ -6,11 +6,12 @@
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/asyncres.h"
+#include "game/res.h"
 
 
 extern "C" {
-AsyncResource* ResourceGetStream(const char* name, u32 type, u32* info);  // ResourceGetStream
-void DeleteAsyncResource(AsyncResource* resource);                                 // ResourceStreamClose
+  // ResourceGetStream
+                                 // ResourceStreamClose
 }
 
 

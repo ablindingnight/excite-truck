@@ -3,6 +3,7 @@
 // "SW2Movie") - and their fade animations and notifications. Names are guesses apart from the strings.
 // Talks to: window, uiapi, uistyle, gtext, gart, image, gxcanvas, swfanim, movieinfo.
 #include "game/movieinfo.h"
+#include "game/res.h"
 
 struct gArtSet;
 #include "game/mem.h"
@@ -329,7 +330,7 @@ void UpdateViewportDimensions(ModelWidget*,float);
 
 extern "C" {
 
-extern "C" void UpdateMovie(MovieInfo* movie);extern "C" void RenderMovieInfo(MovieInfo* movie, f32 x, f32 y, f32 w, f32 h);
+
 void UnlockSelectionPrefix(BottomBar*);
 void MarkParentWidgetDirty(MenuState* self);
 void MenuStateWatchValue(MenuState* self,int key,void* value,int size);
@@ -358,7 +359,6 @@ int CheckHitAreaBounds(Slider* self,int x,int y);
 
 
 extern "C" {
-extern "C" void FreeMovieInfo(MovieInfo* movie);
 }
 
 struct MenuRecord {char base[0x20];void* context;int(*callback)(void*);};
@@ -366,7 +366,7 @@ struct MenuRowPrefix {void* handle;char rest[32];};
 struct MenuSelectionPrefix {char base[0x244];MenuRowPrefix* rows;unsigned char active;char pad249[3];int row,column;};
 extern "C" {
 
-int ResourceExists(const char*);MenuRecord* GetTableEntry(void*,int);
+MenuRecord* GetTableEntry(void*,int);
 }
 
 struct KeyDetect {char label[24];Binding* binding;};
@@ -412,7 +412,7 @@ extern "C" {
 }
 
 extern "C" {
-extern "C" MovieInfo* OpenMoviePlayInfo(const char* name, int flag);extern "C" int IsMoviePlaybackFinished(MovieInfo* movie);extern "C" int MovieInfoMatchesName(const char* want, const char* name);
+
 }
 
 extern "C" {
