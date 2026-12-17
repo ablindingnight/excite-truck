@@ -65,7 +65,7 @@ void CalculateCameraPoseFromCar(CamRec* c) {
     }
     c->pose = c->carFrame;
     CarBody* car = c->car;
-    MulVecM(&w, car->look_back ? (const CVec3*)&car->lookback_head_pos_x : (const CVec3*)&car->head_pos_x, &c->pose.rot);
+    MulVecM(&w, car->look_back ? &car->lookback_head_pos : &car->head_pos, &c->pose.rot);
     c->pose.pos.x = c->pose.pos.x + w.x;
     c->pose.pos.y = c->pose.pos.y + w.y;
     c->pose.pos.z = c->pose.pos.z + w.z;

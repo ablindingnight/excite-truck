@@ -218,12 +218,8 @@ public:
     f32 chase_camera_height;                    // offset 0x5B8
     f32 front_extent_z;                    // offset 0x5BC
     f32 head_pitch;                    // offset 0x5C0
-    f32 head_pos_x;                    // offset 0x5C4
-    f32 head_pos_y;                    // offset 0x5C8
-    f32 head_pos_z;                    // offset 0x5CC
-    f32 lookback_head_pos_x;                    // offset 0x5D0
-    f32 lookback_head_pos_y;                    // offset 0x5D4
-    f32 lookback_head_pos_z;                    // offset 0x5D8
+    RVec3 head_pos;                    // offset 0x5C4
+    RVec3 lookback_head_pos;                    // offset 0x5D0
     f32 gravity_boost;                    // offset 0x5DC
     f32 down_gravity_boost;                    // offset 0x5E0
     f32 scale;                    // offset 0x5E4
