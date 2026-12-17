@@ -72,7 +72,6 @@ struct HeaderPacket {
     u16 z;     // offset 0xA
 };
 
-typedef s32 (*ReplayEventHandler)(u8* data, s32 arg);
 
 struct ReplayEvents {
     u8 unk0[0x200];             // offset 0x0

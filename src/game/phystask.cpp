@@ -114,9 +114,7 @@ void InitializeCornerPool(void);
 void StartTrackCollision(void);
   // camera manager start-up; retail passes the view count, the callee ignores it
 void InitObstacleParticles(void);
-void SetEventHandler(int type, s32 (*handler)(void*));
 void StopAllRumble(void);
-void PhysReplayUninstallEventHandler(s32 (*handler)(void*));
 void DestroyCornerPool(void);
 void ReleaseSolGroups(void);
 void ClearBoostManager(void);
@@ -744,7 +742,8 @@ s64 GetPhysClockDeviation(PhysClock* clock) {
 s32 GetPhysicsTickDeviation(PhysClock* clock) { return GetPhysClockDeviation(clock) / 16683; }
 
 
-s32 HandlePhobPrintEvent(u16* message) {
+s32 HandlePhobPrintEvent(u8* data, s32) {
+    const u16* message = (const u16*)data;
     PhobPrint((const char*)(message + 2));
     return message[0] + 4;
 }
@@ -910,7 +909,7 @@ void InitializeRacePhysics(s32 stream) {
     gPhysicsClock.Reset();
     InitializeWeatherSounds();
     ActSeqResetAll();
-    SetEventHandler(9, (s32 (*)(void*))HandlePhobPrintEvent);
+    SetEventHandler(9, HandlePhobPrintEvent);
     Seeds();
     KeepSystemAlive();
     ResetRacePhysics();
@@ -934,7 +933,7 @@ void CollVolume::PostRace(void) {}  // empty; in every collision vtable
 void CleanupRaceSession(void) {
     int i;
     StopAllRumble();
-    PhysReplayUninstallEventHandler((s32 (*)(void*))HandlePhobPrintEvent);
+    PhysReplayUninstallEventHandler(HandlePhobPrintEvent);
     ClearWeatherEffects();
     CleanupCameraManager();
     FreeExternalImpulseTable();

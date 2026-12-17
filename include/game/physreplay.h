@@ -3,6 +3,9 @@
 // physreplay.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
+// Replay dispatch supplies packet bytes and gReplayEventArgument; returns bytes consumed.
+typedef s32 (*ReplayEventHandler)(u8* data, s32 arg);
+
 #ifdef __cplusplus
 class Phob;
 #endif
@@ -13,6 +16,8 @@ extern "C" {
 
 
 int IsPhysicsPacketPlayback(void);
+void SetEventHandler(int type, ReplayEventHandler handler);
+void PhysReplayUninstallEventHandler(ReplayEventHandler handler);
 #ifdef __cplusplus
 }
 #endif
