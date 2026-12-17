@@ -14,6 +14,7 @@ struct Video;
 #include "game/movieinfo.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/tvtx.h"
 #include "game/file.h"
 #include "game/kernel.h"
 #include "game/mem.h"
@@ -627,12 +628,6 @@ void UpdateBinkMovie(BinkMovie* r) {
     }
 }
 
-struct MVtx {
-    f32 x, y, z;
-    u32 c;
-    f32 u, v;
-};
-
 const GXColorS10 gBinkZeroTevColor = {0, 0, 0, 0};
 
 void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
@@ -642,14 +637,14 @@ void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
         return;
     }
     Begin2DDraw(-1);
-    MVtx v[4];
+    TVtx v[4];
     for (int i = 0; i < 4; i++) {
-        v[i].x = i & 1 ? 60.0f : 0.0f;
-        v[i].y = i & 2 ? 40.0f : 0.0f;
-        v[i].z = 0.0f;
+        v[i].pos.x = i & 1 ? 60.0f : 0.0f;
+        v[i].pos.y = i & 2 ? 40.0f : 0.0f;
+        v[i].pos.z = 0.0f;
         v[i].u = i & 1 ? 1.0f : 0.0f;
         v[i].v = i & 2 ? 1.0f : 0.0f;
-        v[i].c = -1;
+        v[i].color = -1;
     }
     u16 ix[6] = {0, 1, 2, 2, 1, 3};
     mrDrawIndexedColorTriangles(v, 4, ix, 6);

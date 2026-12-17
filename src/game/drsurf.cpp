@@ -10,6 +10,7 @@
 #include <string.h>
 
 #include "game/common.h"
+#include "game/tvtx.h"
 #include "revolution/MTX.h"
 #include "game/valvec4.h"
 #include "game/mem.h"
@@ -1060,14 +1061,8 @@ void ShutdownVertexFormats(void) {
     DebugPrint("total ymorph verts = %d", gYMorphVertexCount);
 }
 
-struct ColVtx {
-    ValVec3 pos;  // offset 0x0
-    u32 color;    // offset 0xC
-    f32 u, v;     // offset 0x10
-};
-
 void DrawColVtxTriangles(const void* vertices, int unused, const u16* idx, int n) {
-    const ColVtx* verts = (const ColVtx*)vertices;
+    const TVtx* verts = (const TVtx*)vertices;
     gGxLightingOn = 0;
     gGxTexState.lmap = 0;
     gGxTexState.mode = 0;
@@ -1082,7 +1077,7 @@ void DrawColVtxTriangles(const void* vertices, int unused, const u16* idx, int n
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
     GXBegin(GX_TRIANGLES, GX_VTXFMT0, (u16)n);
     for (int i = 0; i < n; i++) {
-        ColVtx v;
+        TVtx v;
         f32 x;
         f32 y;
         f32 z;

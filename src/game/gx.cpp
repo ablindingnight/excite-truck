@@ -16,6 +16,7 @@
 
 #include <string.h>
 #include "game/common.h"
+#include "game/tvtx.h"
 #include "revolution/MTX.h"
 #include "game/file.h"
 #include "game/kernel.h"
@@ -1998,17 +1999,11 @@ int UpdateVisTest(VisTest* t, const V3* p) {
 
 void fn_802D3BB0(void*) {}
 
-struct QuadVtx {
-    V3 pos;
-    u32 color;
-    f32 u, v;
-};
-
 void DrawVisTestQuad(VisTest* t, f32 r, const V3* c, const V3* a, const V3* b, u32 color) {
     int alpha = t->vis * (color >> 24);
     u32 col = (alpha << 24) | (color & 0xFFFFFF);
     u16 i[6] = {0, 1, 2, 1, 2, 3};
-    QuadVtx v[4];
+    TVtx v[4];
     v[0].pos.x = c->x + a->x * r;
     v[0].pos.y = c->y + a->y * r;
     v[0].pos.z = c->z + a->z * r;

@@ -8,6 +8,7 @@
 #include "game/drtex.h"
 #include "game/v2.h"
 #include "game/common.h"
+#include "game/tvtx.h"
 #include "game/matrixutil.h"
 #include "game/mrender.h"
 #include "game/res.h"
@@ -21,12 +22,6 @@
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
 #include <math.h>
-
-struct EVtx {
-    f32 x, y, z;  // offset 0x0
-    u32 color;    // offset 0xC
-    f32 u, v;     // offset 0x10
-};
 
 // A sky band texture and the elevation (degrees) it is drawn at.
 struct EnvTex {
@@ -68,19 +63,19 @@ void DrawEnvMapPreview(s32 rt) {
     for (u32 i = 0; i < 2; i++) {
         Begin2DDraw(tex[i]);
         u16 idx[6] = {0, 1, 2, 1, 2, 3};
-        EVtx vertices[4];
-        vertices[0].x = 50.0f;
-        vertices[0].y = 50.0f;
-        vertices[0].z = 0.0f;
-        vertices[1].x = 306.0f;
-        vertices[1].y = 50.0f;
-        vertices[1].z = 0.0f;
-        vertices[2].x = 50.0f;
-        vertices[2].y = 306.0f;
-        vertices[2].z = 0.0f;
-        vertices[3].x = 306.0f;
-        vertices[3].y = 306.0f;
-        vertices[3].z = 0.0f;
+        TVtx vertices[4];
+        vertices[0].pos.x = 50.0f;
+        vertices[0].pos.y = 50.0f;
+        vertices[0].pos.z = 0.0f;
+        vertices[1].pos.x = 306.0f;
+        vertices[1].pos.y = 50.0f;
+        vertices[1].pos.z = 0.0f;
+        vertices[2].pos.x = 50.0f;
+        vertices[2].pos.y = 306.0f;
+        vertices[2].pos.z = 0.0f;
+        vertices[3].pos.x = 306.0f;
+        vertices[3].pos.y = 306.0f;
+        vertices[3].pos.z = 0.0f;
         vertices[2].u = 0.0f;
         vertices[0].u = 0.0f;
         vertices[3].u = 1.0f;

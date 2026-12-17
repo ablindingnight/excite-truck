@@ -4,6 +4,7 @@
 // Talks to: mrender, texture, keybd, joy, vidsetup.
 #include "game/matrixutil.h"
 #include "game/common.h"
+#include "game/tvtx.h"
 #include "game/mrender.h"
 
 #include "game/joy.h"
@@ -19,13 +20,6 @@ extern "C" {
 
 
 }
-
-
-struct MTVtx {
-    ValV3 pos;   // offset 0x0
-    u32 color;   // offset 0xC
-    f32 u, v;    // offset 0x10
-};
 
 extern "C" {
 
@@ -46,7 +40,7 @@ void RunModelTextureViewer(void) {
         ClearRenderScreen(3);
         SetupCameraProjection(0.2f, 1000.0f, 1.5707964f);
         SetRenderCamera(&view);
-        MTVtx v[4];
+        TVtx v[4];
         v[0].u = 0.0f;
         v[0].v = 0.0f;
         v[0].color = 0xFFFFFFFF;

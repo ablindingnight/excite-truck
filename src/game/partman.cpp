@@ -8,6 +8,7 @@
 // apart from the strings.
 // Talks to: efxman, trkefx, texture, mrender, random.
 #include "game/common.h"
+#include "game/tvtx.h"
 #include "game/plainvec.h"
 #include "game/efxman.h"
 #include "game/random.h"
@@ -40,12 +41,6 @@ struct Particle {
     f32 size;    // offset 0x24
 };
 
-struct PVtx {
-    V3 pos;     // offset 0x0
-    u32 color;  // offset 0xC
-    f32 u, v;   // offset 0x10
-};
-
 struct QuadBatch {
     QuadBatch(void) {
         for (int i = 0; i < 8; i++) {
@@ -58,7 +53,7 @@ struct QuadBatch {
         }
         n = 0;
     }
-    void Add(const PVtx* quad) {
+    void Add(const TVtx* quad) {
         if (n >= 8) {
             mrDrawIndexedColorTriangles(v, n * 4, idx, n * 6);
             n = 0;
@@ -74,7 +69,7 @@ struct QuadBatch {
             n = 0;
         }
     }
-    PVtx v[32];   // offset 0x0
+    TVtx v[32];   // offset 0x0
     u16 idx[48];  // offset 0x300
     s32 n;        // offset 0x360
 };
@@ -875,7 +870,7 @@ void PartSys::DrawSprites(Particle* particle, int n) {
         color = ARGB(a, r, g, b);
         int rot = particle->rot;
         int turn[2] = {(rot >> 1) & 1, ((rot + 1) & 2) >> 1};
-        PVtx q[4];
+        TVtx q[4];
         AddScaledVec3(&q[0].pos, pos, d1, size);
         AddScaledVec3(&q[1].pos, pos, d2, size);
         AddScaledVec3(&q[2].pos, pos, d1, -size);
@@ -921,7 +916,7 @@ void PartSys::DrawAnimated(Particle* particle, int n) {
         u8 r = Byte(255.0f * (redConst + redRamp * t));
         u8 a = Byte(particle->size * (fade * (255.0f * (alphaConst + alphaRamp * t))));
         u32 color = ARGB(a, r, g, b);
-        PVtx q[4];
+        TVtx q[4];
         AddScaledVec3(&q[0].pos, pos, d1, size);
         AddScaledVec3(&q[1].pos, pos, d2, size);
         AddScaledVec3(&q[2].pos, pos, d1, -size);
@@ -970,7 +965,7 @@ void PartSys::DrawRotating(Particle* particle, int n) {
         d.z = m.pos.z - pos.z;
         f32 ratio = PSVECDotProduct(&d, &d) / (1.0f + farDist * farDist);
         f32 fade = Clamp(nearAlpha + ratio * (1.0f - nearAlpha), 0.0f, 1.0f);
-        PVtx q[4];
+        TVtx q[4];
         q[0].pos.x = pos.x + a.x * -size;
         q[0].pos.y = pos.y + a.y * -size;
         q[0].pos.z = pos.z + a.z * -size;
@@ -990,7 +985,7 @@ void PartSys::DrawRotating(Particle* particle, int n) {
         q[1].u = q[2].u = 1.0f;
         q[0].v = q[1].v = 0.0f;
         q[2].v = q[3].v = 1.0f;
-        PVtx* v = q;
+        TVtx* v = q;
         for (int k = 0; k < 4; k++, v++) {
             f32 lit = 255.0f * ParticleLightFraction(v->pos, pos, inv, shade);
             u8 al = MinI(MaxI((int)(particle->size * (fade * (255.0f * (alphaConst + alphaRamp * t)))), 0), 0xFF);
