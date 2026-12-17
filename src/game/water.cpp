@@ -469,7 +469,7 @@ WaterEnvMap::~WaterEnvMap(void) {
 
 extern "C" inline void CopySkyboxRotation(Mat3* out, const Mat3* in) { *out = *in; }
 
-extern "C" inline void fn_802C00A0(f32* fov) {}
+extern "C" inline void AdjustEnvMapFov(f32* fov) {}
 
 extern "C" inline void DrawEnvMapSun(const Skybox* skybox, const ValMatrix* view, f32 scale) {
     if (skybox->sun == -2) {
@@ -500,7 +500,7 @@ inline void WaterEnvMap::RenderFaces(f32 h, const ValMatrix& m) {
     int i;
     f32 hf = h;
     Skybox* k = sky;
-    fn_802C00A0(&hf);
+    AdjustEnvMapFov(&hf);
     Perspective ps(0.1f, 2.0f, hf);
     for (i = 0; i < 6; i++) {
         ValMatrix f;

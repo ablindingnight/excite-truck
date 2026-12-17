@@ -31,7 +31,7 @@ struct RaceSetup;
 #include "game/efxman.h"
 
 // Address-only name kept private until the function has a proven role.
-extern "C" void fn_80176BA8(void);
+extern "C" void FormatRaceTimes(void);
 #include "game/carrival.h"
 #include "game/swlmap.h"
 #include "game/water.h"
@@ -461,7 +461,7 @@ void UpdateWorld(void) {
     for (i = 0; i < GetHumanPlayerCount(); i++) {
         SetCarParamsAndOrder(i, &gWorld->racers[i]);
     }
-    fn_80176BA8();
+    FormatRaceTimes();
     EfxResetParticleTime();
     UpdateAllEfx();
     UpdateTrackModels();

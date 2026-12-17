@@ -276,7 +276,7 @@ s32 gBlackFrameCount;   // black frames
 s32 gGxRetracesSinceFlip;   // retraces since flip
 u8 gScanlineEffect;    // scanline effect
 GXTex* gGxAmbientMap;
-GXTex* lbl_8055FD58;
+GXTex* gGxEnvATexture;
 GXTex* gBoundEnvMapTex;
 u8 gGxDestinationAlpha;    // dst alpha
 GXRenderModeObj* gRenderMode;
@@ -1806,7 +1806,7 @@ GXTexObj* gxPrepareTwoStageIndirectMap(void) { return PrepareIndirectEnvMapTextu
 
 GXTexObj* gxPrepareThreeStageIndirectMap(void) { return PrepareIndirectEnvMapTexture(); }
 
-GXTexObj* gxGetEnvATexture(void) { return &lbl_8055FD58->obj; }
+GXTexObj* gxGetEnvATexture(void) { return &gGxEnvATexture->obj; }
 
 void ApplyGxBlendMode(void) {
     ApplyBlend();
@@ -1997,7 +1997,7 @@ int UpdateVisTest(VisTest* t, const V3* p) {
     return t->vis >= 2.0f / 255.0f;
 }
 
-void fn_802D3BB0(void*) {}
+void DrawVisibilityTest(void*) {}
 
 void DrawVisTestQuad(VisTest* t, f32 r, const V3* c, const V3* a, const V3* b, u32 color) {
     int alpha = t->vis * (color >> 24);

@@ -410,7 +410,7 @@ AIDriver::AIDriver(void) {
 extern "C" {
 
 void SetAiSteerDamping(AIDriver* driver, int on);
-void fn_8019416C(AIDriver* d, const char* why);
+void LogAiDriverEvent(AIDriver* d, const char* why);
 
 void AIDriver::Connect(void) {
     if (connected) {
@@ -615,7 +615,7 @@ void AIDriver::Reset(void) {
     tick = index * 4;
 }
 
-void fn_8019416C(AIDriver* d, const char* why) {}
+void LogAiDriverEvent(AIDriver* d, const char* why) {}
 
 void SetAiThrottle(AIDriver* driver, f32 throttle) {
     driver->ctl.throttle = Clamp(throttle, 0.0f, 1.0f);
@@ -1162,7 +1162,7 @@ void UpdateAiDriverFlag(AIDriver* driver) {
 }
 
 void PickAiSideOffset(AIDriver* driver, f32 side_hint);
-void fn_801961F8(AIDriver* d, const char* why);
+void LogAiDriverState(AIDriver* d, const char* why);
 
 void UpdateAIDrivingConditions(AIDriver* driver) {
     if (driver->spinout_pending && driver->body->airborne > 0) {
@@ -1170,7 +1170,7 @@ void UpdateAIDrivingConditions(AIDriver* driver) {
         StartCarSpinout(driver->body);
     }
     if (!((f32)__fabs(driver->body->damage) <= __float_epsilon[0])) {
-        fn_801961F8(driver, "i am damaged");
+        LogAiDriverState(driver, "i am damaged");
     }
     PickAiSideOffset(driver, 0.0f);
     SetAiSteerDamping(driver, driver->now.time - driver->times.bumped > 1.0f);
@@ -1190,7 +1190,7 @@ void UpdateAIDrivingConditions(AIDriver* driver) {
         break;
     }
     if ((f32)__fabs(driver->now.lateral) > 1.0f + driver->now.trackHalf && !(driver->flags & 8)) {
-        fn_8019416C(driver, "offroad");
+        LogAiDriverEvent(driver, "offroad");
     }
     int z = driver->body->airborne == 0;
     if (z && !driver->wasAirborne) {
@@ -1362,7 +1362,7 @@ void UpdateAiLineState(AIDriver* driver) {
     }
 }
 
-void fn_801961F8(AIDriver* d, const char* why) {}
+void LogAiDriverState(AIDriver* d, const char* why) {}
 
 void ApplyAiRaceSpeedPolicy(AIDriver* driver) {
     driver->drive.target.speed = driver->drive.target.speed * GetOrbitSpeedFactor(driver->index);
@@ -1402,7 +1402,7 @@ void IdleAiCar(AIDriver* driver) {
 void AiRefreshDrivingState(AIDriver* driver) { RefreshAiDrivingState(driver); }
 
 void UpdateActiveAiCar(AIDriver* driver) {
-    fn_801961F8(driver, 0);
+    LogAiDriverState(driver, 0);
     f32 v = driver->body->speed;
     gAiDistanceAccumulator += (2.0f * 0.016683351f) * v;
     gProxerPtr->SetActive(driver->index, 1);

@@ -305,6 +305,6 @@ void NetCar::GetBlend(Blend* blend) {
         blend->at.z = 1.0f;
         blend->k = 1.0f;
     } else {
-        *blend = *fn_80265D98();
+        *blend = *GetNetCarBlend();
     }
 }

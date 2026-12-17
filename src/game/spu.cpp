@@ -47,7 +47,7 @@ volatile int gSpuPlayingRemotes;
 int gSpuRemotesUsedIndex;
 void* gSpuAramBuffer;
 volatile unsigned char gSpuRefilling;
-char lbl_8055FFB5;
+char gDtkResetSeen;
 
 extern "C" {
 
@@ -169,7 +169,7 @@ typedef struct SpuVoice {
 } SpuVoice;
 
 
-extern char lbl_8055FFB5;
+extern char gDtkResetSeen;
 extern int gSpuOutputMode;  // SoundOutputMode: mono, stereo or surround
 extern void SpuHandleWpadConnect(int channel, int result);
 extern float gRemoteSpeakerVolumes[];
@@ -1110,7 +1110,7 @@ const char* SpuGetSampleName(SpuSample *) {
 }
 
 void OnDtkReset(void) {
-    lbl_8055FFB5 = 1;
+    gDtkResetSeen = 1;
 }
 
 int DtkResetHandler(int arg0, int) {

@@ -167,7 +167,7 @@ void SpawnSmallFireSmoke(const ValVec3* position, const ValVec3* velocity) {
     EmitParticles(gMiscSmokeManager->small, position, velocity);
 }
 
-void fn_80288A70(const void*, const ValVec3*, f32) {}
+void SpawnExplosionSmoke(const void*, const ValVec3*, f32) {}
 
 void UpdateSmokeEffects(const EfxEntry* car_entry, int n) {
     if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {

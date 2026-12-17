@@ -121,7 +121,7 @@ void VidInitGlare(int n) { InitGlareStreaks(n); }
 
 void VidSetGlarePower(int i, f32 power) { SetGlarePower(i, power); }
 
-void fn_802C2C68(int, int) { fn_802DD750(); }
+void SetJumpCamGlare(int, int) { fn_802DD750(); }
 
 void VidClearGlare(void) { ClearGlareStreaks(); }
 

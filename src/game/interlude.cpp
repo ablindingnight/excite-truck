@@ -2270,7 +2270,7 @@ int HandleInterludeEditorKey(int key) {
     return 1;
 }
 
-void fn_801C9830(void) {}
+void DrawInterludePicking(void) {}
 
 void InitInterludeMenus(void) {
     BuildInterludeEditorMenus();
@@ -2652,7 +2652,7 @@ void DrawInterludeEditor(void) {
     }
     EndUITextDraw();
     if (gInterludePicking) {
-        fn_801C9830();
+        DrawInterludePicking();
     }
     if (gInterludeEventCount > 0 && gSelectedInterludeEvent < gInterludeEventCount) {
         SetRenderCamera(GetViewCamera(0));

@@ -12,10 +12,10 @@ int LoadStreamBank(const char* name);
 void UnloadAudioBank(s32 bank);
 void StrmPlayBankSample(s32 a, s32 b, s32 c);
 #ifdef __MWERKS__
-void fn_802E7684(f32 volume);
+void StrmSetBankPauseVolume(f32 volume);
 #else
 // PORT: the Wii path keeps the game's float argument, see SpuSetBankPauseVolume
-void fn_802E7684(s32 a);  // strmbank.cpp's definition: an int
+void StrmSetBankPauseVolume(s32 a);  // strmbank.cpp's definition: an int
 #endif
 }
 
@@ -42,14 +42,14 @@ void SpuPlayBankSpeech(s32 a, s32 b) { StrmPlayBankSample(gSpuBank, a, b); }
 void SpuSetBankPauseVolume(int mode, int on) {
     f32 v = mode == 1 ? 1.0f : 0.5f;
 #ifdef __MWERKS__
-    // BUG in the game: strmbank's fn_802E7684 takes an int, but the volume is passed as a float, so it gets whatever
+    // BUG in the game: strmbank's StrmSetBankPauseVolume takes an int, but the volume is passed as a float, so it gets whatever
     // `mode` left behind. Harmless on the Wii, garbage on x86.
-    fn_802E7684(on ? v : 0.0f);
+    StrmSetBankPauseVolume(on ? v : 0.0f);
 #else
     // PORT: the Wii path keeps the game's arguments, see the comment above
     (void)on;
     (void)v;
-    fn_802E7684(mode);  // what the callee actually receives
+    StrmSetBankPauseVolume(mode);  // what the callee actually receives
 #endif
 }
 

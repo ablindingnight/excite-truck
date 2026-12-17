@@ -22,7 +22,7 @@ int IsRemoteCarConnected(int);
 void OnWorldBegin(RaceSetup*);
 void OnWorldEnd(void);
 void Stub16ModeDraw(void);
-struct Blend* fn_80265D98(void);
+struct Blend* GetNetCarBlend(void);
 }
 
 #endif

@@ -188,12 +188,12 @@ typedef char SolverRowLaneCheck[
 
 // The unit's float constants are named objects defined after IntegrateCarDynamics, so that they are not folded: the
 // game adds 0 + 12 at run time.
-extern "C" const f32 lbl_805627A8, lbl_805627AC, kSolverSubstepCount, kSolverStepDuration, kSolverSubstepFraction,
+extern "C" const f32 kSolverZero, kSolverOne, kSolverSubstepCount, kSolverStepDuration, kSolverSubstepFraction,
     kSolverGravity, kSolverLinearVelocityUpperBound, kSolverLinearVelocityLowerBound, kSolverAngularVelocityUpperBound,
-    kSolverAngularVelocityLowerBound, lbl_805627D0, kSolverSqrtTwo, lbl_805627D8, kSolverClutchTorqueScale,
+    kSolverAngularVelocityLowerBound, kSolverHalf, kSolverSqrtTwo, kSolverNegativeOne, kSolverClutchTorqueScale,
     kSolverGearEngagementScale, kSolverEngineTorqueScale, kSolverInverseEngineInertia, kSolverBrakeRateScale,
     kSolverSuspensionRateScale, kSolverContactDistanceUpperBound, kSolverContactDistanceLowerBound,
-    kSolverContactWeightScale, kSolverNormalForceUpperBound, lbl_80562804, kSolverSlipResponseScale,
+    kSolverContactWeightScale, kSolverNormalForceUpperBound, kSolverTwo, kSolverSlipResponseScale,
     kSolverFrictionCoefficientFloor, kSolverFrictionForceFloor, kSolverNormalizedSlipFloor,
     kSolverLowSlipCubicCoefficient, kSolverLowSlipQuadraticCoefficient, kSolverLowSlipLinearCoefficient,
     kSolverHighSlipInverseSquareCoefficient, kSolverHighSlipInverseCoefficient, kSolverHighSlipConstant,
@@ -247,14 +247,14 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
     s16 wheelForceRowIndex;
     s16 wheelsRemaining;
 
-    zeroAndOne.x = lbl_805627A8;
-    zeroAndOne.y = lbl_805627A8;
-    zeroAndOne.z = lbl_805627A8;
-    zeroAndOne.w = lbl_805627AC;
-    vectorScratch.x = lbl_805627A8;
-    vectorScratch.y = lbl_805627A8;
-    vectorScratch.z = lbl_805627A8;
-    vectorScratch.w = lbl_805627A8;
+    zeroAndOne.x = kSolverZero;
+    zeroAndOne.y = kSolverZero;
+    zeroAndOne.z = kSolverZero;
+    zeroAndOne.w = kSolverOne;
+    vectorScratch.x = kSolverZero;
+    vectorScratch.y = kSolverZero;
+    vectorScratch.z = kSolverZero;
+    vectorScratch.w = kSolverZero;
     // Scale incoming force and torque for the twelve substeps.
     SCALE_ROW_XYZ_ASSIGN(solverRows[forceRowIndex], zeroAndOne.x + kSolverSubstepCount);
     MVec4* torqueAccumulatorRow = &solverRows[torqueRowIndex];
@@ -433,7 +433,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         position.y = integratedPosition.y;
         position.z = integratedPosition.z;
         // Integrate and normalize the orientation quaternion, then rebuild its basis.
-        SolverVector halfValue(zero + lbl_805627D0);
+        SolverVector halfValue(zero + kSolverHalf);
         SolverVector halfAngularVelocity;
         halfAngularVelocity.x = angularVelocity.x * halfValue.x;
         halfAngularVelocity.y = angularVelocity.y * halfValue.x;
@@ -947,7 +947,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         scaledClutchSlip.x = clutchSlip.x * clutchSlipScale.x;
         clutchSlipUpper.x = (zeroAndOne.y + zeroAndOne.w);
         upperLimitedClutchSlip.x = MinF(scaledClutchSlip.x, clutchSlipUpper.x);
-        minClutchSlip = zero + lbl_805627D8;
+        minClutchSlip = zero + kSolverNegativeOne;
         clutchSlipLower.x = minClutchSlip;
         clampedClutchSlip.x = MaxF(upperLimitedClutchSlip.x,
                                    clutchSlipLower.x);
@@ -968,7 +968,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         engineTorqueFactor.x = ((zero + kSolverEngineTorqueScale));
         scaledEngineTorque.w = engineTorque.w * engineTorqueFactor.x;
         netEngineTorqueValue.w = (scaledEngineTorque.w + clutchTorque.x);
-        negativeOneValue.x = (zero + lbl_805627D8);
+        negativeOneValue.x = (zero + kSolverNegativeOne);
         netEngineTorque.x = zeroAndOne.y + netEngineTorqueValue.w;
         negativeGearRatio.w = controls.gearRatio * negativeOneValue.x;
         drivelineTorque.x = (clutchTorque.x * negativeGearRatio.w);
@@ -1038,7 +1038,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         upperLimitedBrakeRates.y = MinF(scaledBrakeRates.y, brakeUpperLimit.x);
         upperLimitedBrakeRates.z = MinF(scaledBrakeRates.z, brakeUpperLimit.x);
         upperLimitedBrakeRates.w = MinF(scaledBrakeRates.w, brakeUpperLimit.x);
-        brakeLowerLimit.x = (zero + lbl_805627D8);
+        brakeLowerLimit.x = (zero + kSolverNegativeOne);
         clampedBrakeRates.x = MaxF(upperLimitedBrakeRates.x, brakeLowerLimit.x);
         clampedBrakeRates.y = MaxF(upperLimitedBrakeRates.y, brakeLowerLimit.x);
         clampedBrakeRates.z = MaxF(upperLimitedBrakeRates.z, brakeLowerLimit.x);
@@ -1104,7 +1104,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         upperLimitedSuspensionRates.y = MinF(scaledSuspensionRatesCopy.y, suspensionRateUpper.x);
         upperLimitedSuspensionRates.z = MinF(scaledSuspensionRatesCopy.z, suspensionRateUpper.x);
         upperLimitedSuspensionRates.w = MinF(scaledSuspensionRatesCopy.w, suspensionRateUpper.x);
-        suspensionRateLower.x = (zero + lbl_805627D8);
+        suspensionRateLower.x = (zero + kSolverNegativeOne);
         clampedSuspensionRates.x = MaxF(upperLimitedSuspensionRates.x, suspensionRateLower.x);
         clampedSuspensionRates.y = MaxF(upperLimitedSuspensionRates.y, suspensionRateLower.x);
         clampedSuspensionRates.z = MaxF(upperLimitedSuspensionRates.z, suspensionRateLower.x);
@@ -1113,7 +1113,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         absoluteSuspensionRates.y = ScalarAbs(clampedSuspensionRates.y);
         absoluteSuspensionRates.z = ScalarAbs(clampedSuspensionRates.z);
         absoluteSuspensionRates.w = ScalarAbs(clampedSuspensionRates.w);
-        suspensionNegativeOne.x = (zero + lbl_805627D8);
+        suspensionNegativeOne.x = (zero + kSolverNegativeOne);
         negativeSuspensionMagnitudes.x = absoluteSuspensionRates.x * suspensionNegativeOne.x;
         negativeSuspensionMagnitudes.y = absoluteSuspensionRates.y * suspensionNegativeOne.x;
         negativeSuspensionMagnitudes.z = absoluteSuspensionRates.z * suspensionNegativeOne.x;
@@ -1480,19 +1480,19 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             SolverVector slipInput(slipRows[wheelSlipRowIndex].slip);
             SolverVector slip(slipInput);
             SolverVector wheelRollingSpeed((wheelRate.x * contactArm.y));
-            minSlipDecay = (zero + zeroAndOne.w) * (zero + lbl_80562804);
+            minSlipDecay = (zero + zeroAndOne.w) * (zero + kSolverTwo);
             SolverVector absoluteRollingSpeed(ScalarAbs(wheelRollingSpeed.x));
             SolverVector slipDecayOne((zeroAndOne.y + zeroAndOne.w));
             SolverVector slipDecayFactor(
-                (zero + lbl_80562804));
+                (zero + kSolverTwo));
             SolverVector slipDecayLower(minSlipDecay);
             SolverVector slipDecay((MaxF(absoluteRollingSpeed.x, slipDecayLower.x)));
             SCALE_XYZ_LOCAL(slipDecayVelocity, slip, slipDecay.x);
             SolverVector slipRate;
             SubVec(&slipRate, &tangentialContactVelocity, &slipDecayVelocity);
             SolverVector slipGain((zero + kSolverSlipResponseScale));
-            SolverVector slipGainFactor((zero + lbl_80562804));
-            SolverVector slipResponseGain(((zero + kSolverSlipResponseScale) * (zero + lbl_80562804)));
+            SolverVector slipGainFactor((zero + kSolverTwo));
+            SolverVector slipResponseGain(((zero + kSolverSlipResponseScale) * (zero + kSolverTwo)));
             SCALE_XYZ_LOCAL(slipResponse, slipRate, slipResponseGain.x);
             SolverVector slipResponseCopy(slipResponse);
             SCALE_XYZ_LOCAL(slipDelta, slipResponseCopy, substepDuration.w);
@@ -1898,8 +1898,8 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
 }
 
 // .sdata2 0x805627A8..0x80562838, in address order
-const f32 lbl_805627A8 = 0.0f;
-const f32 lbl_805627AC = 1.0f;
+const f32 kSolverZero = 0.0f;
+const f32 kSolverOne = 1.0f;
 const f32 kSolverSubstepCount = 12.0f;
 const f32 kSolverStepDuration = 0.0192f;
 const f32 kSolverSubstepFraction = 0.08333f;
@@ -1908,9 +1908,9 @@ const f32 kSolverLinearVelocityUpperBound = 200.0f;
 const f32 kSolverLinearVelocityLowerBound = -200.0f;
 const f32 kSolverAngularVelocityUpperBound = 20.0f;
 const f32 kSolverAngularVelocityLowerBound = -20.0f;
-const f32 lbl_805627D0 = 0.5f;
+const f32 kSolverHalf = 0.5f;
 const f32 kSolverSqrtTwo = 1.4142135f;
-const f32 lbl_805627D8 = -1.0f;
+const f32 kSolverNegativeOne = -1.0f;
 const f32 kSolverClutchTorqueScale = 900.0f;
 const f32 kSolverGearEngagementScale = 1000.0f;
 const f32 kSolverEngineTorqueScale = 0.999f;
@@ -1921,7 +1921,7 @@ const f32 kSolverContactDistanceUpperBound = 3.0f;
 const f32 kSolverContactDistanceLowerBound = -3.0f;
 const f32 kSolverContactWeightScale = 10000.0f;
 const f32 kSolverNormalForceUpperBound = 500000.0f;
-const f32 lbl_80562804 = 2.0f;
+const f32 kSolverTwo = 2.0f;
 const f32 kSolverSlipResponseScale = 5.0f;
 const f32 kSolverFrictionCoefficientFloor = 0.01f;
 const f32 kSolverFrictionForceFloor = 500.0f;

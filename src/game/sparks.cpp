@@ -41,7 +41,7 @@ public:
 #include "game/trkefx.h"
 
 extern "C" {
-void fn_80288A70(const void* , const ValVec3* , f32 );
+void SpawnExplosionSmoke(const void* , const ValVec3* , f32 );
 }
 
 
@@ -463,7 +463,7 @@ int HandleExplosionEvent(const void* evp) {
     const SparkEv* ev = (const SparkEv*)evp;
     ValVec3 v;
     SetVec(&v, 0.0f, 0.0f, 0.0f);
-    fn_80288A70(ev, &v, ev->pos.x);
+    SpawnExplosionSmoke(ev, &v, ev->pos.x);
     // NOTE (form unproven, verdict: legitimate source): single-use local; it sets the load order. The real form is unknown.
     f32 x = ev->pos.x;
     AddExplosionSequence(&ev->vel, gExplosionSequencePtr, x);

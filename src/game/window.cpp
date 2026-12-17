@@ -169,7 +169,7 @@ void CloseWindowWidgets(Window* win) {
     SuppressKeySound();
 }
 
-void fn_80217478(Window* win) {}
+void PlayWindowOpenSound(Window* win) {}
 
 void CallWindowFade(Window* win, int phase, f32* times, f32 t) {
     if (win->fade) {

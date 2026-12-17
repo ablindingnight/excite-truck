@@ -210,7 +210,7 @@ struct PopWarnValue {
     ValueLabel label;  // offset 0x14
 };
 
-PopWarnValue lbl_80498958;
+PopWarnValue gPopWarnValue;
 
 extern "C" {
 int BlinkKioskGroup(int*);

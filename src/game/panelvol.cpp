@@ -129,7 +129,7 @@ inline f32 GetPanelTime(void) { return gPhysicsTime; }
 
 inline s32 GetPanelCarModel(CarBody* car) { return car->model; }
 
-inline s32 fn_801C0168(CarBody* car) { return car->f5A4; }
+inline s32 GetCarBodyColor(CarBody* car) { return car->f5A4; }
 
 inline void SetCollVolumeOffset(CollVolume* volume, const ValVec3* off) {
     volume->offset = *off;
@@ -196,7 +196,7 @@ static inline void SetupPanel(PanelVol* panel, CarBody* car, s32 part, const Val
     panel->owner = car;
     panel->model = GetPanelCarModel(car);
     panel->part = part;
-    panel->car = fn_801C0168(panel->owner);
+    panel->car = GetCarBodyColor(panel->owner);
     SetCollVolumeOffset(panel, off);
     RVec3 neg;
     ScaleVector(&neg, *off, -1.0f);

@@ -184,7 +184,7 @@ void EndGTextDraw(void);
 void DrawGlyphQuad(GTextFont* font, int codepoint, f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1);
 
 
-int fn_80231504(int) { return 0; }
+int SwapTextDrawState(int) { return 0; }
 
 int FindFontEntryByName(const char* name) {
     for (int i = 0; i < gFontTrackerPtr->count; i++) {

@@ -322,7 +322,7 @@ XScale* AddRoadScale(int i) {
     return e;
 }
 
-int fn_802B9100(FanCell* c) { return 0; }
+int IsFanCellHidden(FanCell* c) { return 0; }
 
 inline f32 Ceil(f32 x) { return ceil(x); }
 
@@ -415,7 +415,7 @@ void FillFanCellItems(s16 size) {
                 int cnt = c->count;
                 for (int j = 0; j < cnt; j++) {
                     Item* it = c->data[j];
-                    if (it->type == 2 && fn_802B9100(cell)) {
+                    if (it->type == 2 && IsFanCellHidden(cell)) {
                         continue;
                     }
                     gFanCellItems->Push(it);

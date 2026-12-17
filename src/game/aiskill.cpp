@@ -76,7 +76,7 @@ void CheckTableElementExists(ValueNode* node, const char* key, const char* table
 }
 
 // Stripped by the linker; keeps its message in place.
-f32 fn_8013A660_ghost(void* ghost) {
+f32 GetGhostSkillTime(void* ghost) {
     if (!ghost) {
         GamePanic("AI: Warning: No ghost data.");
     }
@@ -255,7 +255,7 @@ void InitializeSkillOverrides(V2* ovr, const s32* cars) {
 void PrintConsoleMessage(const char* fmt, ...) {}
 
 // Stripped by the linker (the "skill" debug command); keeps its messages in place.
-void fn_8013B490_cmd(const char* arg) {
+void HandleSkillCommand(const char* arg) {
     f32 speed_factor;
     f32 skill_range;
     int on;

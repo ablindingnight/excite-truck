@@ -154,7 +154,7 @@ PartSys* gSplashParticles;         // splash emitter
 s32 lbl_8055F7FC;
 
 // Editing interface hooks; dead-stripped from the game but their strings remain.
-extern "C" void fn_8029C1C0(ValueNode* node, WaterIface* w) {
+extern "C" void LoadFlatWaterSettings(ValueNode* node, WaterIface* w) {
     GamePanic("water iface");
     GamePanic("Flat Water");
     node->GetReal("amplitude");
@@ -535,7 +535,7 @@ WaterPool::WaterPool(const PoolDesc* pool_desc, const PoolGeom* geometry, const 
 }
 
 // More editing interface hooks.
-extern "C" void fn_8029D460(ValueNode* n, f32 theta, f32 x, f32 y) {
+extern "C" void HandleWaterEditCommand(ValueNode* n, f32 theta, f32 x, f32 y) {
     GamePanic("theta %f", theta);
     GamePanic("origin %f %f", x, y);
     GamePanic("origin = (%0.2f, %0.2f), theta = %0.2f", x, y, theta);

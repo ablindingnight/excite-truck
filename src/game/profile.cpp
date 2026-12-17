@@ -24,7 +24,7 @@
 #include "game/eventpath.h"
 
 // Retail's first .sdata2 entry (name unproven). A whole number, so MWCC keeps the load.
-const f32 lbl_80563930 = 1;
+const f32 kProfileTextDepth = 1;
 
 // Both states are file-local (unnamed namespace): retail's Key reaches its keyboard rows from the .data section base
 // (ordinary pooled literals, not weak @STRING@ objects), and those rows sit after the vtables, i.e. Key is compiled in
@@ -489,14 +489,14 @@ void ProfileTextState::Draw(void) {
         width=font.scale*width;DrawColoredQuad(0xFFFFFFFF, x, y, x+width, y - (f32)height, 0.0f);
     }
     f32 callY=y;f32 callX=x;
-    DrawColoredText(displayed, font.font, callX, callY, font.color, font.align, font.scale, lbl_80563930, font.width_scale);
+    DrawColoredText(displayed, font.font, callX, callY, font.color, font.align, font.scale, kProfileTextDepth, font.width_scale);
     // Original prefix starts at sp+0x10; capacity 18 is inferred from slot names,
     // not independently recoverable from the non-bounds-checked sprintf call.
     char prefix[18];
     sprintf(prefix, "%*.*s", cursor, cursor, text);
     f32 width = CalculateTextWidth(font.font, prefix, font.width_scale) * font.scale;
     f32 cursorX = x + width;
-    DrawColoredQuad(0xFFFFD03F, cursorX - lbl_80563930, y, lbl_80563930 + cursorX,
+    DrawColoredQuad(0xFFFFD03F, cursorX - kProfileTextDepth, y, kProfileTextDepth + cursorX,
                y - (f32)h, 0.0f);
 }
 

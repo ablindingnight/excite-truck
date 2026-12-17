@@ -145,14 +145,14 @@ const char* GetAllocationTypeName(int type) {
 
 u32 MemAlignUp(u32 x, u32 a) { return (x + a - 1) & ~(a - 1); }
 
-void fn_80128208(const char* name) {}
+void MemDebugMark(const char* name) {}
 
 int InitializeMemorySystem(u32 unused) {
     void* base0;
     void* base1;
     u32 size0;
     u32 size1;
-    fn_80128208("MemBegin");
+    MemDebugMark("MemBegin");
     gMemoryInitialized = 1;
     gNextAllocAlign = 0;
     base1 = 0;
@@ -176,7 +176,7 @@ void ShutdownMemorySystems(void) {
 }
 
 // Stripped from ET; only its string remains.
-void MemVerifyAll(void) { fn_80128208("MemVerify"); }
+void MemVerifyAll(void) { MemDebugMark("MemVerify"); }
 
 void fn_801282E8(void) {}
 

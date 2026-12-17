@@ -279,7 +279,7 @@ CarModel::~CarModel(void) {
 
 extern "C" {
 
-int fn_801ECB60(CarModel* m) { return m->car->turbo_time_left > __float_epsilon[0]; }
+int IsCarModelBoosting(CarModel* m) { return m->car->turbo_time_left > __float_epsilon[0]; }
 
 void UpdateCarLodBasedOnDistance(CarModel* m) {
     f32 distance = GetDistanceToCamera(&m->frame.pos);
@@ -305,7 +305,7 @@ void UpdateCarLodBasedOnDistance(CarModel* m) {
 f32 ApplyCarLightScale(CarModel* m) { return SetRenderLightScale(gCarLighting.alpha * m->car->alpha); }
 
 int GetCarModelDrawPass(CarModel* m) {
-    return fn_801ECB60(m) || m == gPlayerCarModel;
+    return IsCarModelBoosting(m) || m == gPlayerCarModel;
 }
 
 void DrawCarRider(CarModel* m);

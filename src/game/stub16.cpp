@@ -55,6 +55,6 @@ void OnWorldEnd(void) {}
 
 void Stub16ModeDraw(void) {}
 
-Blend* fn_80265D98(void) { return 0; }
+Blend* GetNetCarBlend(void) { return 0; }
 
 }  // extern "C"

@@ -53,7 +53,7 @@ void DrawWindowCursor(void);
 void fn_80230DA0(void);
 void RunWidgetWindowFrame(void);
 void PresentWindowCloseFrames(void);
-void fn_80217478(Window* win);
+void PlayWindowOpenSound(Window* win);
 
 
 extern u8 lbl_8055F024;
@@ -403,7 +403,7 @@ s32 RunWindow(Window* w) {
     if (prev) {
         UpdateWindowPointer(prev, gPointerX, gPointerY);
         if (!w->noSound) {
-            fn_80217478(gActiveWindow);
+            PlayWindowOpenSound(gActiveWindow);
         }
     }
     PopAnimState();

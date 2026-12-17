@@ -248,7 +248,7 @@ const char* GetUnlockReason(const char* name) {
     return GetLocalizedString("EventPath:CONGRATULATIONS");
 }
 
-extern "C" BOOL fn_80019430(void) {
+extern "C" BOOL IsUnlockAllEnabled(void) {
     return FALSE;
 }
 
@@ -272,7 +272,7 @@ BOOL IsExtremeChassisUnlocked(void) {
     if (gAllUnlocked) {
         return TRUE;
     }
-    return fn_80019430() || AllExtremeCarsUnlocked2() || IsCareerComplete();
+    return IsUnlockAllEnabled() || AllExtremeCarsUnlocked2() || IsCareerComplete();
 }
 
 const char* GetAllExtremesChassis(void) {
@@ -294,7 +294,7 @@ BOOL IsCareerComplete(void) {
     if (gAllUnlocked) {
         return TRUE;
     }
-    return fn_80019430() || IsCareerDone(2);
+    return IsUnlockAllEnabled() || IsCareerDone(2);
 }
 
 const char* GetCareerCompletedChassis(void) {

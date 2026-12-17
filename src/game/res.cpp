@@ -63,7 +63,7 @@ ResourceSet* gLoadedResourceSets;  // loaded sets
 const char* gResourcePathPrefix = "\\";
 
 extern "C" {
-void fn_8012A46C(void* p, const char* what);
+void CheckResourceData(void* p, const char* what);
 void NoteResourceReadError(void);
 void FixResourceEntryHeader(ResEntry* entry);
 void SwapResSetHeader(ResSetHeader* h);
@@ -239,12 +239,12 @@ void FixResourceEntryHeader(ResEntry* entry) {
     entry->info &= 0xFFFF;
 }
 
-void fn_8012A46C(void* p, const char* what) {}
+void CheckResourceData(void* p, const char* what) {}
 
 int ValidateResourceChecksum(ResourceSet* set, int idx, ResEntry* entry, u8* base) {
     int ok;
     entry->data = (ResData*)(base + entry->offset - 8);
-    fn_8012A46C(entry->data->body, "toc fixup");
+    CheckResourceData(entry->data->body, "toc fixup");
     ok = (entry->crc - ComputeCrc32(entry->data->body, entry->size)) == 0;
     if (ok) {
         if (entry->flags & 8) {
@@ -537,7 +537,7 @@ const char* ParseStarPrefix(const char* name, bool* star) {
     return name;
 }
 
-int fn_8012B50C(ResEntry* a, ResEntry* b) {
+int IsResEntryOverride(ResEntry* a, ResEntry* b) {
     if ((a->flags & 0x20) && (b->flags & 0x10)) {
         return 1;
     }
@@ -565,7 +565,7 @@ ResourceSet* FindResourceEntry(const char* name, int* idx, int flags) {
             for (i = 0; i < set->hdr.resCount; i++) {
                 if (!strcasecmp(set->entries[i].name, resName)) {
                     if (*idx != -1) {
-                        fn_8012B50C(&found->entries[*idx], &set->entries[i]);
+                        IsResEntryOverride(&found->entries[*idx], &set->entries[i]);
                     } else {
                         found = set;
                         *idx = i;
@@ -608,7 +608,7 @@ int LoadResourceFile(ResourceSet* set, int idx) {
                     e->flags |= 0xC;
                     e->data = d;
                     e->mem = mem;
-                    fn_8012A46C(d->body, "extracted res");
+                    CheckResourceData(d->body, "extracted res");
                     DebugPrint("EXTRACTION: LOADED %s/%s %d msec", set, e, GetMilliseconds() - start);
                 } else {
                     DebugPrint("res: crc failure on extraction: %s", e);
@@ -650,7 +650,7 @@ void* LoadResourceData(const char* name, u32 type, u32* info, s32* sizeOut, bool
                 }
                 *info = e->info;
                 data = e->data->body;
-                fn_8012A46C(data, "ResourceGet");
+                CheckResourceData(data, "ResourceGet");
             } else {
                 char want[5];
                 char have[5];

@@ -49,7 +49,7 @@ struct FlareSet {
 
 extern "C" {
 VisTest* AllocateVisibilityTest(void* , f32 rate);
-void fn_802D3BB0(void* );
+void DrawVisibilityTest(void* );
 }
 
 static u8 gSunFlareEnabled;
@@ -274,7 +274,7 @@ void DrawSunAndFlares(void) {
     {
         int old = SetFogEnabled(0);
         if (gSunSprite.visible) {
-            fn_802D3BB0(gSunSprite.obj);
+            DrawVisibilityTest(gSunSprite.obj);
         }
         if (gSunSprite.visible) {
             DrawSunSprite();

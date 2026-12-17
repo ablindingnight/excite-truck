@@ -73,7 +73,7 @@ void ParseLookaheadParams(LineParams* params, ValueNode* node) {
 }
 
 // Stripped by the linker; keeps its literals in place.
-ValueNode* fn_8013BD5C_exit(ValueNode* node) {
+ValueNode* FindLineInfoExitPath(ValueNode* node) {
     ValueNode* n = node->FindChild("lineinfo");
     return n ? n->FindChild("exit_path") : 0;
 }

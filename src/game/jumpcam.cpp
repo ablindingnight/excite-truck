@@ -7,7 +7,7 @@
 #include "game/deity.h"
 
 // Address-only name kept private until the function has a proven role.
-extern "C" void fn_802C2C68(int , int );
+extern "C" void SetJumpCamGlare(int , int );
 #include <string.h>
 #include "game/common.h"
 #include "game/carbody.h"
@@ -134,7 +134,7 @@ void HandleJumpCameraActivation(int player) {
                 if (gJumpCamHeartSound) {
                     gJumpCamHeartSound->PlayLoop();
                 }
-                fn_802C2C68(0, 1);
+                SetJumpCamGlare(0, 1);
                 SetPhysicsSpeedMode(kPhysicsSlowMotion);
                 gJumpCamStates[player].blend = 0.85f;
             }
@@ -161,7 +161,7 @@ void HandleJumpCameraActivation(int player) {
                     }
                 }
             } else {
-                fn_802C2C68(-1, 0);
+                SetJumpCamGlare(-1, 0);
                 ClearSoundPrimaryOnly();
                 SetPhysicsSpeedMode(kPhysicsRealTime);
                 SetPauseState(0);

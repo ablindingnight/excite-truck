@@ -31,7 +31,7 @@ extern "C" {
 
 extern "C" {
 
-void fn_80273B4C(CamRec* cr) {
+void TurnCameraForLookBack(CamRec* cr) {
     CarBody* car = cr->car;
     if (car) {
         f32 side = car->look_back ? -1.0f : 1.0f;
@@ -110,7 +110,7 @@ void CalculateCameraPoseFromCar(CamRec* c) {
         c->pose.pos.y = c->pose.pos.y + c->carFrame.rot.y.y * g;
         c->pose.pos.z = c->pose.pos.z + c->carFrame.rot.y.z * g;
     }
-    fn_80273B4C(c);
+    TurnCameraForLookBack(c);
     euler.x = c->car->head_pitch;
     euler.y = 0.0f;
     euler.z = 0.0f;
@@ -142,7 +142,7 @@ void UpdateCameraFrame(CamRec* cr) {
     cr->pose.pos.x = cr->pose.pos.x + world_offset.x;
     cr->pose.pos.y = cr->pose.pos.y + world_offset.y;
     cr->pose.pos.z = cr->pose.pos.z + world_offset.z;
-    fn_80273B4C(cr);
+    TurnCameraForLookBack(cr);
 }
 
 void UpdateCarMountedCamera(CamRec* p) { UpdateCameraFrame(p); }

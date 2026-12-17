@@ -18,8 +18,8 @@ void fn_80296060(void) {}
 
 void fn_80296064(void) {}
 
-int fn_80296068(int) { return 0; }
+int Mode11Key(int) { return 0; }
 
-void fn_80296070(void) {}
+void Mode11Draw(void) {}
 
 }  // extern "C"

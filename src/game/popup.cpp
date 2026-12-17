@@ -53,7 +53,7 @@ struct PopupDef {
 
 extern "C" {
 void DrawBetaPopupStub(int , int , int );
-void fn_801DE88C(int id);
+void ReleaseBuiltinPopup(int id);
 void DrawBuiltinPopup(int id);
 void DismissPopup(void);
 }
@@ -88,7 +88,7 @@ void LoadPopupLayouts(int id) {
     }
 }
 
-void fn_801DE88C(int id) {}
+void ReleaseBuiltinPopup(int id) {}
 
 void DrawBuiltinPopup(int id) {
     PopupDef* popup = &gPopupDefs[id];
@@ -206,7 +206,7 @@ void ClearPopupResources(void) {
             gxForgetTexture(d->tex);
             d->tex = -1;
         }
-        fn_801DE88C(i);
+        ReleaseBuiltinPopup(i);
     }
     FreeVolumeHandle(&gPopupVolumeHandle);
     if (gLevelUpSound) {

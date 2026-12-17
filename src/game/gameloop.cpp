@@ -97,7 +97,7 @@ void LoadCarTexture(void);
 void fn_80265D74(void);
 void fn_80265D78(void);
 void ForgetSplitScreenCarTexture(void);
-int fn_80231504(int );
+int SwapTextDrawState(int );
 void DrawWhiteout(void);
 
 // overlay.cpp / escape.cpp / replay.cpp / raceload.cpp (C++ linkage; this part of the file sits in an extern "C" block)
@@ -111,8 +111,8 @@ void DrawLodDebugInfo(void);
 int HandleDebugInput(int key);
 void DrawSoundDashMenu(void);
 int HandleSoundControlInput(int key);
-void fn_80296070(void);
-int fn_80296068(int );
+void Mode11Draw(void);
+int Mode11Key(int );
 void DrawArtAnimViewer(void);
 int HandleArtTimingKey(int key);
 void DrawGarageTweaks(void);
@@ -123,15 +123,15 @@ int HandleTedashKey(int key);
 }
 
 
-void fn_8000AC98(void);
-int fn_8000AC9C(int key);
-void fn_8000ACA4(void);
-void fn_8000ACA8(void);
-void fn_8000ACAC(void);
+void Mode23Draw(void);
+int Mode23Key(int key);
+void Mode23Update(void);
+void Mode23Enter(void);
+void Mode23Leave(void);
 void DrawTuneMode(void);
 int HandleTuneModeKey(int key);
-void fn_8000AD20(void);
-int fn_8000AD24(int key);
+void Mode6Draw(void);
+int Mode6Key(int key);
 void DrawDemoText(void);
 
 // Index into gGameModeTable (SetGameMode, gGameModeIndex): which overlay draws and takes keys.
@@ -168,12 +168,12 @@ GameModeEntry gGameModeTable[25] = {
     {Stub6ModeDraw, Stub6ModeKey, NULL, NULL, NULL},
     {DrawLodDebugInfo, HandleDebugInput, NULL, NULL, NULL},
     {DrawClearDashMode, NULL, NULL, NULL, NULL},
-    {fn_8000AD20, fn_8000AD24, NULL, NULL, NULL},
+    {Mode6Draw, Mode6Key, NULL, NULL, NULL},
     {DeityModeDraw, DeityModeKey, NULL, NULL, NULL},
     {ProfModeDraw, ProfModeKey, NULL, NULL, NULL},
     {CarBodyModeDraw, CarBodyModeKey, NULL, NULL, NULL},
     {DrawSoundDashMenu, HandleSoundControlInput, NULL, NULL, NULL},
-    {fn_80296070, fn_80296068, NULL, NULL, NULL},
+    {Mode11Draw, Mode11Key, NULL, NULL, NULL},
     {DrawDemoText, NULL, NULL, NULL, NULL},
     {TerrEditModeDraw, TerrEditModeKey, TerrEditModeUpdate, TerrEditModeEnter, TerrEditModeLeave},
     {DrawInterludeEditor, HandleInterludeKey, NULL, NULL, NULL},
@@ -185,7 +185,7 @@ GameModeEntry gGameModeTable[25] = {
     {DrawGarageTweaks, HandleGarageInput, NULL, ResetTweakFadeTimer, LeaveGarageTweaks},
     {DrawTedash, HandleTedashKey, UpdateTedash, EnterTedash, LeaveTedash},
     {OvEditModeDraw, OvEditModeKey, OvEditModeUpdate, OvEditModeEnter, OvEditModeLeave},
-    {fn_8000AC98, fn_8000AC9C, fn_8000ACA4, fn_8000ACA8, fn_8000ACAC},
+    {Mode23Draw, Mode23Key, Mode23Update, Mode23Enter, Mode23Leave},
     {DrawTrackMusicMenu, HandleTrackMusicKey, UpdateTrackMusicMenu, OpenTrackMusicMenu, CloseTrackMusicMenu},
 };
 
@@ -213,15 +213,15 @@ s32 gConsecutiveRaces;        // consecutive races
 u8 gVolumeDashFromEscape;
 u8 gHomeButtonWasActive;
 
-void fn_8000AC98(void) {}
+void Mode23Draw(void) {}
 
-int fn_8000AC9C(int key) { return 0; }
+int Mode23Key(int key) { return 0; }
 
-void fn_8000ACA4(void) {}
+void Mode23Update(void) {}
 
-void fn_8000ACA8(void) {}
+void Mode23Enter(void) {}
 
-void fn_8000ACAC(void) {}
+void Mode23Leave(void) {}
 
 void DrawTuneMode(void) {
     if (!DrawTuneDash()) {
@@ -236,9 +236,9 @@ int HandleTuneModeKey(int key) {
     return HandleRaceOverlayKey(key);
 }
 
-void fn_8000AD20(void) {}
+void Mode6Draw(void) {}
 
-int fn_8000AD24(int key) { return 0; }
+int Mode6Key(int key) { return 0; }
 
 int ShouldSaveTextStateForDraw(void) {
     switch (gCurrentGameMode - gGameModeTable) {
@@ -389,9 +389,9 @@ static const char* InterludeKey(void) { return "interlude_disabled"; }
 void DrawActiveGameMode(void) {
     if (gCurrentGameMode->draw) {
         if (ShouldSaveTextStateForDraw()) {
-            int saved = fn_80231504(0);
+            int saved = SwapTextDrawState(0);
             gCurrentGameMode->draw();
-            fn_80231504(saved);
+            SwapTextDrawState(saved);
         } else {
             gCurrentGameMode->draw();
         }

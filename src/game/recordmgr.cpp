@@ -157,7 +157,7 @@ extern "C" {
 
 int IsHumanDriverType(s32 type) { return type == kCarPlayer; }
 
-int fn_801AE610(s32 p, int place) { return 0; }
+int GetRacePlaceBonus(s32 p, int place) { return 0; }
 
 int HasFinishedFlag(u32 flags) { return flags & 1; }
 
@@ -181,7 +181,7 @@ void CalculateRaceBonuses(s32 p) {
     for (i = 0; i < gRaceEntries.count; i++) {
         RaceResult* r = &gRaceResults->r[i];
         if (IsRaceResultFinished(r)) {
-            r->x10 = fn_801AE610(p, r->place);
+            r->x10 = GetRacePlaceBonus(p, r->place);
             r->bonus = 0;
             if (r->points != 0) {
                 r->bonus += 5;

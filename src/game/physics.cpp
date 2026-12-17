@@ -356,7 +356,7 @@ StatePacket* PhysicsGetStatePacked(void) {
     return pkt;
 }
 
-void fn_80176BA8(void) {
+void FormatRaceTimes(void) {
     const char* fmts[] = {"%s%s%01d:%02d%c%02d", "%s%02d%c%02d", "%s%s%01d:%02d%c%01d", "%s%02d%c%01d"};
 }
 

@@ -65,7 +65,7 @@ void UnloadAudioBank(s32 bank) {
 
 void StrmPlayBankSample(s32 a, s32 b, s32 c) { gStreamBank->vf14(a, b, c); }
 
-void fn_802E7684(s32 a) { gStreamBank->vf20(a); }
+void StrmSetBankPauseVolume(s32 a) { gStreamBank->vf20(a); }
 
 StrmBank* CreateNullStreamBank(void) {
     OSGetConsoleType();
