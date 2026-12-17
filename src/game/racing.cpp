@@ -59,7 +59,6 @@ extern "C" {
 
 int IsScoreShown(void);
 int RecordsGetScore(int view, int team, u8* out);
-CarInfo* GetCarInfoByOrder(int index);
 extern u8 gDriverWarningShown;
 }
 

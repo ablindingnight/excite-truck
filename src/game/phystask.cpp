@@ -13,6 +13,7 @@
 #include "game/sound.h"
 #include "game/popup.h"
 #include "game/treehit.h"
+#include "game/carinfo.h"
 
 struct StatePacket;
 #include "game/sphcoll.h"
@@ -75,8 +76,6 @@ void ReplayHeldEffects(void);
 void UpdateMusicState(void);
 void UpdateHeightDeforms(void);
 void ProcessAlarmEvents(void);
-void UpdateAICarStates(void);
-void UpdateProxer(void);
 void CollidePhobs(void* list, int n);
 void UpdateWeatherEffects(void);
 void fn_80265D88(void);
@@ -92,7 +91,6 @@ s32 CreateMemStream(s32 buffer);
 void ResetMemStreamPosition(s32 stream);
 void DeleteMemStream(s32 stream);
 s64 __div2i(s64 a, s64 b);
-void SetCarSetupType(int car, s32 kind);
 void ResetWorldMorphs(void);
 void InitializeCrashMode(void);
 void InitializePathManager(void);

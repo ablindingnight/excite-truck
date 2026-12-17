@@ -1554,7 +1554,6 @@ struct CarList {
 };
 
 extern "C" {
-int EvaluateBuildQueryCase(int car);
 
 // Updates every active AI driver: paused/scripted ones only get the base update and path step, the rest
 // run the full pipeline; then each listed driver's v48.

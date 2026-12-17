@@ -96,7 +96,6 @@ extern "C" {
 
 }  // extern "C"
 extern "C" {
-CarInfo* GetCarInfoByOrder(int index);
 }  // extern "C"
 extern "C" {
 }  // extern "C"

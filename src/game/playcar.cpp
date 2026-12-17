@@ -9,6 +9,7 @@
 #include "game/amaster.h"
 #include "game/groundvis.h"
 #include "game/physreplay.h"
+#include "game/aidriver.h"
 
 class CarBody;
 #include "game/mem.h"
@@ -247,9 +248,6 @@ public:
 
 
 extern "C" {
-IDriver* CreateAIDriver(void);
-IDriver* GetArenaDriverByType(u32 type);
-IDriver* CreateParkDriver(void);
 
 // Builds the local player's car: driver, hybrid controller and the car itself.
 SpringCar* BuildLocalPlayerCar(void) {

@@ -36,4 +36,16 @@ void InitializeCarInfo(int idx, CarDrawState* draw, const CarDef* setup);
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+CarInfo* GetCarInfoByOrder(int i);
+void FreeCarInfo(void);
+void InitializeCarManager(void);
+void SetCarDrawState(int idx, CarDrawState* draw);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

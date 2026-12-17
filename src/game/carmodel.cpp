@@ -7,6 +7,7 @@
 // Talks to: animobj (base), wheelmod, drivmod, model, mrender, world, stuntpart.
 #include "game/stuntpart.h"
 #include "game/phystask.h"
+#include "game/carinfo.h"
 
 struct CarDef;
 struct CarDrawState;
@@ -69,8 +70,7 @@ struct BoneArg {
 
 extern "C" {
 
-extern "C" void InitializeCarInfo(int idx, CarDrawState* draw, const CarDef* setup);
-void SetCarDrawState(int idx, CarDrawState* draw);  // carinfo.cpp
+  // carinfo.cpp
 void* CreateDriverModel(const char* name, s32 model, s32 inst);
 void FreeDriverModel(void* p);
 void DrawDriverModel(void* p, CarDrawState* c, int a);

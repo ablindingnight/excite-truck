@@ -110,9 +110,7 @@ AICarInfo::AICarInfo(s32 i) {
 
 extern "C" {
 const char* GetEventAiString(const char* key, const char* def);
-int EvaluateBuildQueryCase(int i);
 s32 GetCarNumber(int i);
-IDriver* CreateAIDriver(void);
 IDriver* CreateNullDriver(void);
 IDriver* NewParkDriver(void);
 

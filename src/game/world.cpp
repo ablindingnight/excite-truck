@@ -141,7 +141,6 @@ extern "C" {
 void ReflectWaterForView(int view);
 void ResetCameraProjection(void);
 void LoadEnvironmentMaps(int a);
-void InitializeCarManager(void);
 extern "C" void BeginRaceResults(const RaceSetup* setup);
 void OnWorldSetup(RaceSetup* s);
 void BeginHeightDeforms(void);
@@ -163,7 +162,6 @@ void FreeTerChunks(void);
 void ReleaseTrackGrafLists(void);
 void FreeFabricManagers(void);
 void EndRaceResults(void);
-void FreeCarInfo(void);
 void ResetSkyAndFog(void);
 void DriverModelEnd(void);
 void FreeEnvMaps(void);
