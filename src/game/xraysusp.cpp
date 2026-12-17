@@ -159,7 +159,8 @@ void DrawXraySuspensionSide(XraySide* suspension_side, const ValMatrix* root, co
     GetJointWorldPosition(&p, suspension_side->shock, root);
     SubVec(&d, &p, &q);
     PSVECNormalize(&d, &d);
-    f32 shock = -suspension_side->side * (f32)atan2(suspension_side->side * PSVECDotProduct(&d, &root->rot.x), PSVECDotProduct(&d, &root->rot.y));
+    f32 shock = -suspension_side->side * (f32)atan2(suspension_side->side * PSVECDotProduct(&d, &root->rot.x),
+                                                    PSVECDotProduct(&d, &root->rot.y));
     SetJointRotationZ(suspension_side->shaft, shock - lower);
     SetJointRotationZ(suspension_side->shock, shock);
     GetJointWorldPosition(&q, suspension_side->spring, root);

@@ -686,7 +686,8 @@ public:
         zone_car->stats.rating = zone_car->rating;
         bonus = TimeBonusPoints(zone_car);
         zone_car->stats.bonus = bonus;
-        zone_car->bonus = zone_car->stats.mult * zone_car->stats.one * (zone_car->stats.score * zone_car->stats.one2) + (bonus + zone_car->stats.perfect);
+        zone_car->bonus = zone_car->stats.mult * zone_car->stats.one * (zone_car->stats.score * zone_car->stats.one2) +
+                          (bonus + zone_car->stats.perfect);
         zone_car->bonusT = GetZonePhysicsTime();
         zone_car->score_star_timer.Start();
         zone_car->gate_time_scale_timer.Start();
@@ -815,7 +816,8 @@ int CheckGateCrossing(ZoneCar* zone_car, int car) {
     V2 ab;
     AddScaledVec3(&pos, truck->world.pos, truck->mtx.rot.z, truck->front_extent_z);
     p.SetXZ(pos);
-    TailPoint(q, p, truck);    a.SetXZ(gate->a);
+    TailPoint(q, p, truck);
+    a.SetXZ(gate->a);
 
     b.SetXZ(gate->b);
     ab.x = a.x - b.x;
@@ -950,7 +952,9 @@ extern "C" CSubTaskMgr* CreateZoneSubTask(void) { return new ("zstm") ZoneSubTas
 extern Tune gZoneTuning;
 extern "C" void LoadZoneTuneParams(Tune* tuning, ValueNode* node);
 
-ZoneMaster::ZoneMaster(const RaceSetup* race) : level_timer(0.8f), perfect_level_timer(0.8f), time_gain_timer(1.0f), time_penalty_timer(1.0f), expired_bonus_timer(2.0f) {
+ZoneMaster::ZoneMaster(const RaceSetup* race)
+    : level_timer(0.8f), perfect_level_timer(0.8f), time_gain_timer(1.0f), time_penalty_timer(1.0f),
+      expired_bonus_timer(2.0f) {
     ValueTable* conf;
     int i;
     int n;
@@ -1177,7 +1181,8 @@ void ProjectGateOntoLine(Gate* gate, Gate* prev, Gate* next) {
         f32 inv;
         f32 t;
         pa.x = a->x;
-        pa.y = a->z;        pb.SetXZ(*b);
+        pa.y = a->z;
+        pb.SetXZ(*b);
 
         d.x = pb.x - pa.x;
         d.y = pb.y - pa.y;
@@ -1291,7 +1296,9 @@ void LoadZoneTuneParams(Tune* tuning, ValueNode* node) {
 }  // extern "C"
 
 ZoneCar::ZoneCar(void)
-    : bonus_timer(1.0f), miss_timer(1.25f), time_missed_timer(1.25f), gate_hit_timer(1.25f), combo_milestone_timer(1.65f), tC0(1.0f), gate_time_scale_timer(0.5f), streak_end_timer(0.5f), score_star_timer(0.5f) {}
+    : bonus_timer(1.0f), miss_timer(1.25f), time_missed_timer(1.25f), gate_hit_timer(1.25f),
+      combo_milestone_timer(1.65f), tC0(1.0f), gate_time_scale_timer(0.5f), streak_end_timer(0.5f),
+      score_star_timer(0.5f) {}
 
 ZoneMaster::~ZoneMaster(void) {
     int i;
@@ -1514,17 +1521,20 @@ extern "C" void fn_zone_WideOpen(ILayout* layout, int mode, int mult, f32* out) 
 void ZoneMaster::DrawBonus(int p, ZoneCar* zone_car) const {
     if (zone_car->gate) {
         f32 k = zone_car->BonusScale();
-        f32 a = LerpRange(0.0f, gZoneTuning.timeBonusLen, 1.0f, 0.0f, GetZonePhysicsTime() - zone_car->bonusT - gZoneTuning.timeBonusStartT);
+        f32 a = LerpRange(0.0f, gZoneTuning.timeBonusLen, 1.0f, 0.0f,
+                          GetZonePhysicsTime() - zone_car->bonusT - gZoneTuning.timeBonusStartT);
         ArtElem* pie = mainLyt->FindArt("bonus_pie");
         f32 r = pie->w * k;
         f32 x = pie->pos.x;
         f32 y = pie->pos.y;
         int n = a * 360.0f;
         if (n > 0) {
-            DrawOverlayArc(x, y, r, 0.0f, 0xFF00FF00, n, DegToRad(90.0f), DegToRad(1.0f), tex[4], 0.0f, 0.0f, 1.0f, 1.0f);
+            DrawOverlayArc(x, y, r, 0.0f, 0xFF00FF00, n, DegToRad(90.0f), DegToRad(1.0f), tex[4], 0.0f, 0.0f, 1.0f,
+                           1.0f);
             DrawOverlayArc(x, y, r, 0.0f, 0xFF000000, 1, DegToRad(90.0f), DegToRad(4.0f), tex[4], 0.0f, 0.0f, 1.0f,
                         1.0f);
-            DrawOverlayArc(x, y, r, 0.0f, 0xFF000000, 1, DegToRad(90.0f) + DegToRad(n), DegToRad(4.0f), tex[4], 0.0f, 0.0f, 1.0f, 1.0f);
+            DrawOverlayArc(x, y, r, 0.0f, 0xFF000000, 1, DegToRad(90.0f) + DegToRad(n), DegToRad(4.0f), tex[4], 0.0f,
+                           0.0f, 1.0f, 1.0f);
         }
         mainLyt->FindArt("score_star_art");
         {
@@ -1754,7 +1764,8 @@ void ZoneMaster::DrawTimer(int p, ZoneCar* zone_car) const {
             if (k == 2) {
                 col = 0xFFFFFF;
             }
-            DrawLerpedArtElem(arts[k - 1], arts[k], -1, col, tex[3], Ease(LerpRange(keys[k - 1], keys[k], 0.0f, 1.0f, age)));
+            DrawLerpedArtElem(arts[k - 1], arts[k], -1, col, tex[3],
+                              Ease(LerpRange(keys[k - 1], keys[k], 0.0f, 1.0f, age)));
         }
     }
 }
@@ -1797,11 +1808,14 @@ void ZoneMaster::DrawGateBonus(int p, ZoneCar* zone_car) const {
             CenterArtElem(&s0);
             if (zone_car->stats.bonus > 0) {
                 DrawLerpedArtElem(&s0, &s2, -1, 0xFFFFFF, tex[3],
-                            LerpRange(0.0f, zone_car->score_star_timer.len / 2, 0.0f, 1.0f, GetZonePhysicsTime() - zone_car->score_star_timer.start));
+                                  LerpRange(0.0f, zone_car->score_star_timer.len / 2, 0.0f, 1.0f,
+                                            GetZonePhysicsTime() - zone_car->score_star_timer.start));
                 DrawLerpedArtElem(&s1, &s2, -1, 0xFFFFFF, tex[3],
-                            LerpRange(zone_car->score_star_timer.len / 2, zone_car->score_star_timer.len, 0.0f, 1.0f, GetZonePhysicsTime() - zone_car->score_star_timer.start));
+                                  LerpRange(zone_car->score_star_timer.len / 2, zone_car->score_star_timer.len, 0.0f,
+                                            1.0f, GetZonePhysicsTime() - zone_car->score_star_timer.start));
             } else {
-                DrawLerpedArtElem(&s1, &s2, -1, 0xFFFFFF, tex[3], Clamp(zone_car->score_star_timer.Progress() * 2.0f, 0.0f, 1.0f));
+                DrawLerpedArtElem(&s1, &s2, -1, 0xFFFFFF, tex[3],
+                                  Clamp(zone_car->score_star_timer.Progress() * 2.0f, 0.0f, 1.0f));
             }
         }
     }
@@ -2350,7 +2364,8 @@ inline int ZoneMaster::DrawIntro(int view) {
             if (text_elem && intro_head && star_body_start && star_body_end) {
                 char buf[0x14];
                 TextElem it;
-                DrawBlendedTextElement(text_elem, intro_head, Ease(a), GetLocalizedString("PreRaceOverlay:STARS_NEEDED"));
+                DrawBlendedTextElement(text_elem, intro_head, Ease(a),
+                                       GetLocalizedString("PreRaceOverlay:STARS_NEEDED"));
                 FormatIntegerBuffer(buf, 0x14, GetGradeScoreThreshold(GetPassingGrade()));
                 it = *star_body_start;
                 it.pos.x -= GetTextElemWidth(&it, buf) * 0.5f;
