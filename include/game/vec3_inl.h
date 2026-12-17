@@ -13,7 +13,11 @@
 extern "C" {
 inline void AddVec3(ValVec3* out, const ValVec3& a, const ValVec3& b) { AddVec(out, &a, &b); }
 
-inline void SubtractVec3(ValVec3* out, const ValVec3& a, const ValVec3& b) { SubVec(out, &a, &b); }
+inline void SubtractVec3(ValVec3* out, const ValVec3& a, const ValVec3& b) {
+    out->x = a.x - b.x;
+    out->y = a.y - b.y;
+    out->z = a.z - b.z;
+}
 
 inline void AddScaledVec3(ValVec3* out, const ValVec3& a, const ValVec3& d, f32 k) {
     out->x = a.x + d.x * k;
@@ -37,9 +41,8 @@ inline void TransformPointByMtx(ValVec3* out, const ValVec3& v, const ValMatrix*
 
 // out = p in m's frame: subtract the origin, then dot with each axis. out may be p.
 inline void InverseTransformPoint(ValVec3* out, const ValVec3& p, const ValMatrix* m) {
-    out->x = p.x - m->pos.x;
-    out->y = p.y - m->pos.y;
-    out->z = p.z - m->pos.z;
+    const ValVec3& origin = m->pos;
+    SubtractVec3(out, p, origin);
     f32 x = Dot3(out->x, m->rot.x.x, out->y, m->rot.x.y, out->z, m->rot.x.z);
     f32 y = Dot3(out->x, m->rot.y.x, out->y, m->rot.y.y, out->z, m->rot.y.z);
     f32 z = Dot3(out->x, m->rot.z.x, out->y, m->rot.z.y, out->z, m->rot.z.z);

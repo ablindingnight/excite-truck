@@ -10,7 +10,6 @@
 #include "game/joint.h"
 #include "game/model.h"
 #include "game/log.h"
-#include "game/tadds.h"
 #include "game/moduletag.h"
 #include "game/carbody.h"
 #include "game/units.h"
@@ -308,32 +307,19 @@ extern "C" {
 
 // Poses the rider's bones on the skeleton points: each bone sits on its point (in the model's frame f)
 // and, when it has a child, is turned from its bind direction to aim at the child.
-}
-template <class O, class A, class B> static inline void TSub(O* o, const A* a, const B* b) { o->x = a->x - b->x; o->y = a->y - b->y; o->z = a->z - b->z; }  // Shared point and bone-direction subtraction.
-extern "C" {
-
 void ComputeRiderBonePoses(ValMatrix* out, const BVec* pts, const BoneLink* links, int n, const Bone* bind, const ValMatrix* f) {
     for (int i = 0; i < n; i++) {
         const BoneLink* link = &links[i];
         ValMatrix* bone_pose = &out[link->index];
         const BRot* bind_rotation = &bind[link->index].rest.rot;
         BVec v;
-        const ValVec3* origin = &f->pos;
-        TSub(&v, &pts[link->point], origin);
-        {
-            f32 x = Dot3(v.x, f->rot.x.x, v.y, f->rot.x.y, v.z, f->rot.x.z);
-            f32 y = Dot3(v.x, f->rot.y.x, v.y, f->rot.y.y, v.z, f->rot.y.z);
-            f32 z = Dot3(v.x, f->rot.z.x, v.y, f->rot.z.y, v.z, f->rot.z.z);
-            v.x = x;
-            v.y = y;
-            v.z = z;
-        }
+        InverseTransformPoint(&v, pts[link->point], f);
         bone_pose->pos = v;
         if (link->child >= 0) {
             BVec c;
             InverseTransformPoint(&c, pts[link->child], f);
             BVec d;
-            TSub(&d, &c, &v);
+            SubtractVec3(&d, c, v);
             f32 len = PSVECMag(&d);
             BRot m;
             if (len > 0.001f) {
@@ -489,8 +475,8 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     TurnEuler(&pose[3].rot, RVec3(1.5f * car->sway_angle.z - lean, y, z));
     links = gRiderLinks;
     ComputeRiderBonePoses(pose, pts, links.l, 6, bones, &m);
-    TAddS(&pose[9].pos, &pose[9].pos, &pose[8].rot.x, In(3.0f));
-    TAddS(&pose[6].pos, &pose[6].pos, &pose[5].rot.x, In(3.0f));
+    AddScaledVec3(&pose[9].pos, pose[9].pos, pose[8].rot.x, In(3.0f));
+    AddScaledVec3(&pose[6].pos, pose[6].pos, pose[5].rot.x, In(3.0f));
     TurnEuler(&pose[0].rot, RVec3(d->yaw, 0.0f, 0.0f));
     BVec root = pose[0].pos;
     for (int i = 0; i < n; i++) {
