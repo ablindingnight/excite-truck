@@ -67,7 +67,6 @@ struct BoneArg {
 };
 
 extern "C" {
-s32 GetDashboardOverlayTexture(void);
 
 extern "C" void InitializeCarInfo(int idx, CarDrawState* draw, const CarDef* setup);
 void SetCarDrawState(int idx, CarDrawState* draw);  // carinfo.cpp

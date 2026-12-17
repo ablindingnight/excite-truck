@@ -44,4 +44,31 @@ void NormalizeVec3(ValVec3* v);
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void CalculateBillboardFrame(ValMatrix* billboard_frame);
+TrackMod* CreateAmbientColorModifier(void);
+TrackMod* CreateAxisFacingTrackModifier(void);
+TrackMod* CreateFacingTestTrackModifier(void);
+TrackMod* CreateFlareSource(void);
+TrackMod* CreateFogColorHandler(void);
+TrackMod* CreateGenericTrackModifier(void);
+TrackMod* CreateMultiFacingTrackModifier(void);
+TrackMod* CreateOptTerrain(void);
+TrackMod* CreatePinkTriangleManager(void);
+TrackMod* CreatePointFacingHandler(void);
+TrackMod* CreateRotatorTrackModifier(void);
+TrackMod* CreateScrollingTrackModifier(void);
+TrackMod* CreateShadowColorTrackModifier(void);
+TrackMod* CreateSkyTrackModifier(void);
+TrackMod* CreateSunIntensityHandler(void);
+TrackMod* CreateSunTMH(void);
+TrackMod* CreateWaterTrackModifier(void);
+TrackMod* CreateXfaderTrackModifier(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

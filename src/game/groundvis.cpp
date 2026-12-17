@@ -3,6 +3,8 @@
 // Names are guesses apart from the value keys and messages.
 // Talks to: gmat, xlobj, objplace, tree, faninfo, mrender.
 #include "game/xlobj.h"
+#include "game/world.h"
+#include "game/trackobj.h"
 
 struct UMat;
 #include "game/terrpick.h"
@@ -60,9 +62,6 @@ struct GroundStack {
 
 extern "C" {
 extern "C" f32 GetHeightfieldHeight(ValVec3* normal, f32 x, f32 z);
-ValMatrix* GetViewCamera(s32 a);
-void DrawStaticObList(void);
-void DrawOneSidedStaticObjects(void);
 void DrawTerChunks(void);
 void DrawShadowVolumePass(int a);
 void InitGmat(void);

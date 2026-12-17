@@ -4,6 +4,7 @@
 // Talks to: idealres, idealline, arenabnd, random.
 #include "game/racesetup.h"
 #include "game/arenabnd.h"
+#include "game/world.h"
 
 struct RaceSetup;
 #include "game/bound.h"
@@ -34,7 +35,7 @@ struct IdealLineRes;
 struct Bound;
 
 extern "C" {
-extern "C" RaceSetup* GetWorldRaceSetup(void);  // track name
+  // track name
 IdealLineRes* LoadIdealLineResource(const char* name);
 void FreeIdealLineResources(IdealLineRes** line_resource);
 void MapRacingLineToCenterLine(IdealLineRes* a, IdealLineRes* b);

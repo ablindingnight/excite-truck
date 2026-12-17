@@ -39,7 +39,6 @@ public:
 #include "game/trkefx.h"
 
 extern "C" {
-int DidViewCut(int view);
 void fn_80288A70(const void* ev, const Vec* v, f32 x);
 Chunks* CreateDefaultChunkSystem(int type, const char* base, int inst, const char* remap);
 }

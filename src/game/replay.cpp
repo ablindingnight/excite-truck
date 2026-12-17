@@ -45,19 +45,13 @@
 
 extern "C" {
 
-void UpdateWorld(void);
 void UpdateUIFrameTime(void);
 
-void QueueNextViewTarget(int unk);
-void QueuePrevViewTarget(int unk);
 void SetDebugCameraMode(int cam);
 
-void SetViewTargetCar(int index, int unk);
 void StartReplayAndPauseAwards(void);
 int HasEarnedGrade(void);
-void SetWorldViewMode(int a, int b);
 int IsPlaybackFinished(void);
-void SelectNextViewCar(int unk);
 void fn_801E882C(void);
 }
 void DrawFade2(f32 t);

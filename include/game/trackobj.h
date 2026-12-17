@@ -36,4 +36,23 @@ void InitTrackObjects(RaceSetup* race);
 }
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+s32 AllocObjectHandles(s32 count);
+void DrawStaticObList(void);
+void DrawOneSidedAnimObjects(void);
+void DrawOneSidedStaticObjects(void);
+void DrawTrackObjects(void);
+void FinishTrackObjects(void);
+void LoadTrackObjectVolumes(void);
+void PlaceObjectWithLift(const char* name, const ValMatrix* placement_frame, ValueNode* node);
+void ResetTrackObjects(void);
+void ShutdownTrackObjects(void);
+void UpdateTrackAnimsAndSounds(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

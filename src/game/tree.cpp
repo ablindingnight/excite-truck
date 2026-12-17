@@ -38,6 +38,7 @@
 #include "game/shapes.h"
 #include "game/byteswap.h"
 #include "game/mathutil.h"
+#include "game/trackmod.h"
 
 // Query cell scale. The name is unproven.
 const f32 kTreeCellScale = 2;
@@ -54,7 +55,6 @@ void UpdateTreeShakeAnimations(f32 time);
 extern "C" {
 extern "C" s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
 extern "C" ValueTable* LoadTableWithLoader(ValueTable* (*loader)(const char*), const char* name);
-void CalculateBillboardFrame(ValMatrix* billboard_frame);
 }
 
 // A fan-grid draw cell (0x10): which placed trees it covers.

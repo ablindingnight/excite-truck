@@ -103,7 +103,6 @@ extern "C" void RecordFinishPlace(int car, long place);
 void DisableAwardsForCar(int car);
 void EnableAwardsForCar(int car);
 void AwardsCarCollision(int car, int a, int b);
-void SetRaceState(int a);
 }  // extern "C"
 extern "C" {
 f32 CalculateTimeDifference(const IdealFollower* a, const IdealFollower* b);

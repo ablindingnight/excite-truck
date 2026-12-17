@@ -27,10 +27,11 @@
 #include "game/mathutil.h"
 #include "game/blockalloc.h"
 #include <math.h>
+#include "game/trackmod.h"
 
 extern "C" {
 extern "C" s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
-void CalculateBillboardFrame(ValMatrix* billboard_frame);                  // camera facing matrix
+                  // camera facing matrix
 }
 
 namespace {

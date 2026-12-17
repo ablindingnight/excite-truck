@@ -125,7 +125,7 @@ typedef int (*FacingFn)(const ValMatrix* f);
 
 // A static object drawn from the lists (0x48).
 struct StaticOb {
-    StaticOb(ObstacleObjDesc* d, const ValMatrix* f, ValMatrix* v, s32 i);
+    StaticOb(ObstacleObjDesc* obstacle_desc, const ValMatrix* placement_frame, ValMatrix* collision_frame, s32 object_id);
     ~StaticOb(void) { mrModelUnload(model); }
     s32 model;         // offset 0x0
     ValMatrix frame;      // offset 0x4
@@ -208,8 +208,7 @@ struct ShadowRef {
 // A static object with a shadow, drawn as an animated model (0x58).
 class StaticObject : public AnimModel {
 public:
-public:
-    StaticObject(const char* msg, const char* model, FacingFn fn, const ShadowDesc* s, int one_sided);
+public: StaticObject(const char* msg, const char* mdl, FacingFn fn, const ShadowDesc* s, int one_sided);
     virtual ~StaticObject(void);
     virtual void Draw(void);
     virtual void DrawShadow(void);
@@ -349,7 +348,6 @@ void fn_80203FF8(void);
 
 
 int GetMaxStreamedAnims(void);
-void RegisterAnimObj(AnimObj* anim_obj);
 void* BuildStaticCollisionTable(SolBuilder* b);
 void PhysTaskSetSolGroup(void*);
 void AddStaticShadow(const char* model, const ValMatrix* f, u32 mask, f32 extend, f32 cutoff);

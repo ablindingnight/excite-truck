@@ -24,9 +24,9 @@
 #include "game/strcopy.h"
 #include "game/maxf.h"
 #include <math.h>
+#include "game/trackobj.h"
 
 extern "C" {
-s32 AllocObjectHandles(int count);
 }
 
 
@@ -35,7 +35,6 @@ extern "C" {
 }
 
 
-extern "C" void PlaceObjectWithLift(const char* model, const ValMatrix* placement_frame, ValueNode* node);
 
 // A tree class (0x60).
 struct TreeClass {

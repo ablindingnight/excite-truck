@@ -82,7 +82,6 @@ struct ViewCam {
 extern "C" {
 extern f32 gDMADrawTime;  // last DMA draw time
 void SpuSetBankPauseVolume(int i, int x);
-void BeginWorld(RaceSetup* rs);
 
 void StartAwardRecordAnimation(void);
 void LoadTutorialAssets(void);
@@ -98,7 +97,6 @@ void FreeVolumeDash(void);
 void ForgetSplitScreenCarTexture(void);
 void UnloadTutorialAssets(void);
 void ClearAwardDisplay(void);
-void EndWorld(RaceSetup* rs);
 void FinalizeRaceResults(void);
 void FillRaceStandings(RaceStandings* res);
 int fn_80231504(int unk);
@@ -113,10 +111,6 @@ void NetworkRequestRaceRestart(int unk);
 void NetworkRequestRaceExit(void);
 void DisableHumanAwards(void);
 int HandlePopupInput(int key);
-void SetViewTargetCar(int index, int player);
-int PollWorldPlayerButtonEvent(int player, s32* type, s32* arg);
-int GetWorldViewMode(int player);
-void SetWorldViewMode(int player, int unk);
 int TutorialAllowsPause(void);
 void ProcessPlayerInput(void);
 #ifdef __MWERKS__
@@ -124,7 +118,6 @@ int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend
 #else
 char IsVolumeDashOpen(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
-void UpdateWorld(void);
 #ifdef __MWERKS__
 extern "C" int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
 #else

@@ -22,6 +22,7 @@
 #include <math.h>
 #include "game/groundvis.h"
 #include "game/efxman.h"
+#include "game/trackobj.h"
 
 class MList;  // mlist.cpp: the batched render lists
 
@@ -79,9 +80,7 @@ void CalcMList(MList* l, int a, int b, int c, f32 x, f32 y);
 void FlushRenderQueue(int pass);
 void ClearDrawnMList(void);
 void DrawTerChunks(void);
-void CalculateBillboardFrame(ValMatrix* f);
 int IsFixedNearFar(void);
-void DrawStaticObList(void);
 void DrawShadowVolumePass(int a);
 void DrawManualFabric(void);
 
@@ -93,29 +92,11 @@ void DrawGroundSky(void);
 
 
 extern "C" {
-TrackMod* CreateGenericTrackModifier(void);
-TrackMod* CreatePointFacingHandler(void);
-TrackMod* CreateAxisFacingTrackModifier(void);
-TrackMod* CreateSkyTrackModifier(void);
-TrackMod* CreateMultiFacingTrackModifier(void);
-TrackMod* CreateRotatorTrackModifier(void);
-TrackMod* CreateSunTMH(void);
-TrackMod* CreatePinkTriangleManager(void);
-TrackMod* CreateAmbientColorModifier(void);
-TrackMod* CreateShadowColorTrackModifier(void);
-TrackMod* CreateSunIntensityHandler(void);
-TrackMod* CreateFogColorHandler(void);
-TrackMod* CreateOptTerrain(void);
 TrackMod* CreateLinearPathTMH(void);
 TrackMod* CreateLinearDroneTMH(void);
-TrackMod* CreateXfaderTrackModifier(void);
-TrackMod* CreateFlareSource(void);
-TrackMod* CreateWaterTrackModifier(void);
 TrackMod* CreateHermitePathTMH(void);
 TrackMod* CreateHermiteDroneTMH(void);
 TrackMod* CreateFabricTMH(void);
-TrackMod* CreateFacingTestTrackModifier(void);
-TrackMod* CreateScrollingTrackModifier(void);
 TrackMod* CreateSanityTMH(void);
 }
 

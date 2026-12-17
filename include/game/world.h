@@ -6,6 +6,10 @@ struct RaceSetup;
 #include "game/common.h"
 
 #ifdef __cplusplus
+class AnimObj;
+#endif
+
+#ifdef __cplusplus
 extern "C" {
 #endif
 
@@ -27,9 +31,9 @@ s32 GetWorldNumPlayers(void);
 }
 #endif
 
-extern "C" void SetWorldCallback(void (*callback)(void), const char* owner);
+extern "C" void SetWorldCallback(void (*f)(void), const char* );
 
-extern "C" void ClearWorldCallback(void (*callback)(void));
+extern "C" void ClearWorldCallback(void (*)(void));
 
 #ifdef __cplusplus
 extern "C" {
@@ -42,6 +46,30 @@ u32 ViewShowsCarSuspension(int view);
 u32 ViewShowsTargetCarShadow(int view);
 RaceSetup* GetWorldRaceSetup(void);
 void DrawWorld(int unused, void (*cb)(void));
+#ifdef __cplusplus
+}
+#endif
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+int DidViewCut(int view);
+f32 GetViewFarPlane(int view);
+f32 GetViewNearPlane(int view);
+s32 GetWorldViewMode(int i);
+void RegisterAnimObj(AnimObj* anim_obj);
+void SetViewTargetCar(int player, int view);
+void SetWorldViewMode(int i, s32 v);
+void UpdateWorld(void);
+void BeginWorld(RaceSetup* setup);
+void EndWorld(RaceSetup* setup);
+s32 GetDashboardOverlayTexture(void);
+int PollWorldPlayerButtonEvent(int view, s32* event_type, s32* event_arg);
+void QueueNextViewTarget(int view);
+void QueuePrevViewTarget(int view);
+void SelectNextViewCar(int view);
+void SetRaceState(s32 state);
 #ifdef __cplusplus
 }
 #endif

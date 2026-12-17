@@ -51,6 +51,7 @@
 #include "game/strcat.h"
 #include "game/keycode.h"
 #include "game/joy.h"
+#include "game/trackmod.h"
 
 extern UIObjectsImpl* gAchievementViewObjects;
 extern bool gAchViewShown;
@@ -597,7 +598,6 @@ extern f32 gTrophyAngle;     // trophy spin angle
 extern ValVec3 gTrophyViewDir;  // smoothed view direction
 
 extern "C" {
-extern "C" void NormalizeVec3(ValVec3* v);
 inline void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
 inline f32 TrophyDotProduct(const ValVec3* a, const ValVec3* b);
 inline void smooth_trophy_view_direction(Mat3* rot, ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);

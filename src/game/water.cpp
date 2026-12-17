@@ -38,6 +38,7 @@
 // A coloured, textured vertex (0x18).
 #include "game/wvert.h"
 #include "game/vec3_inl.h"
+#include "game/world.h"
 
 // A 2x4 texture matrix.
 struct TexMtx {
@@ -45,12 +46,6 @@ struct TexMtx {
 };
 
 extern "C" {
-int GetViewCar(int view);
-f32 GetWorldFrameTime(void);
-f32 GetWorldTime(void);
-int GetWorldNumPlayers(void);
-int GetCurrentViewIndex(void);
-int GetViewCount(void);
 void EnableTextureMatrix(void);
 void DisableTextureMatrix(void);
 extern "C" void LoadTextureMatrix(int i, const f32 m[2][4]);

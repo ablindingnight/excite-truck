@@ -2456,7 +2456,6 @@ inline void BetaMaster::Load(void) { LoadLevel(); }
 
 extern "C" {
 
-s32 AllocObjectHandles(int a);
 }
 
 static inline void SatModel(const char* name, const char* tex) {

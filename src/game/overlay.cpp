@@ -52,6 +52,7 @@
 #include "game/dashhelper.h"
 #include "macros.h"
 #include "game/controls.h"
+#include "game/world.h"
 
 
 // Two AI tuning constants defined here (first in this unit's .sdata2) and read by aidriver.
@@ -82,15 +83,10 @@ struct RetryFlags {
 };
 
 extern "C" {
-int GetViewTargetCar(int player);
-int GetViewCar(int player);
 extern u8 lbl_8055F024;
 void fn_80230DA0(void);
-int GetViewCount(void);
 
 
-void GetViewRect(s32* x, s32* y, s32* w, s32* h, int player);
-int GetRaceState(void);
 }  // extern "C"
 extern "C" {
 void DrawPlayerNameBox(const char* text, int unk);
@@ -112,7 +108,6 @@ void DeleteDashSoundPlayer(void);
 void FreeDashText(void);
 }  // extern "C"
 extern "C" {
-f32 GetWorldTime(void);
 void UpdateTutorialCamera(void);
 int DrawPopup(void);
 int DrawTutorial(void);

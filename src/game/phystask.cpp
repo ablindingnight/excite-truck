@@ -7,6 +7,7 @@
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
 #include "game/actseq.h"
+#include "game/trackobj.h"
 
 struct StatePacket;
 #include "game/sphcoll.h"
@@ -117,7 +118,6 @@ void LoadMorphAndRegionData(void);
 void InitAwards(void);
 void LoadPopupDefinitions(void);
 void CreateBoostManager(void);
-void FinishTrackObjects(void);
 void LoadTrackSolution(void);
 void InitializeCornerPool(void);
 void CreateReplay(void);

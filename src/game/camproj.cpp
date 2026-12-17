@@ -13,8 +13,6 @@
 
 
 extern "C" {
-f32 GetViewNearPlane(int cam);
-f32 GetViewFarPlane(int cam);
 void PrepareTrackRenderResources(void);
 void ClearGrafLists(void);
 void UpdateModelHandlers(void);

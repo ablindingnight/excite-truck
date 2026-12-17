@@ -138,12 +138,9 @@ void ClearGxFogRange(void);
 
 void fn_8028E61C(PartParams* d);
 ValueTable* GetTrackEffectTable(int i);
-int DidViewCut(int view);
 int BeginPrecipStrip(int n, const ValVec3* vel, f32 a, u8 alpha);
 void AddTriStripQuad(f32 x, f32 y, f32 z);
 void EndTriStripSprites(void);
-f32 GetViewNearPlane(int view);
-f32 GetViewFarPlane(int view);
 
 int BeginBillboards(int n);
 void DrawBillboardQuad(u32 color, int i, f32 size, f32 x, f32 y, f32 z);

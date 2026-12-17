@@ -4,6 +4,7 @@
 // Main types: CarUIModel, CarUIScreen; the resource loaders are asynchronous.
 // Talks to: model, wheelmod, mrender, cenvmap, res (loading); used by garage and other menu screens.
 #include "game/stuntpart.h"
+#include "game/trackmod.h"
 
 struct CarSetup;
 #include "game/carbody.h"
@@ -385,7 +386,6 @@ void CarUIModel::DrawEfx(void) {
 
 
 extern "C" {
-void CalculateBillboardFrame(ValMatrix* billboard_frame);
 void LoadEnvironmentMaps(int a);
 void FreeEnvMaps(void);
 void UpdateEnvMaps(const ValMatrix* cam, const ValVec3* position, int objects);
