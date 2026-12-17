@@ -37,8 +37,8 @@ struct BodyDesc;
 class CollVolume;
 
 
-struct WheelDesc {
-    u8 pad0[0x18];
+// A loose wheel's description.
+struct WheelDesc : RigidDesc {
     f32 radius;  // offset 0x18
     f32 stiff;   // offset 0x1C
     f32 stiffK;  // offset 0x20

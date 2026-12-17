@@ -79,6 +79,7 @@
 #include "game/aicar.h"
 #include "game/vec3_inl.h"
 #include "game/carlayout.h"
+#include "game/rpacket.h"
 
 // Two tuning values set together.
 struct F32Pair {
@@ -2796,12 +2797,7 @@ extern "C" {
 void SetCarLink(CarBody* car, u32 v) { car->link = v; }
 
 // A car's network/replay state packet (quantized).
-struct CbPacket {
-    u8 pad0[0x8];
-    u8 x[4];       // 0x08 position x (unaligned f32)
-    u8 pad0C[0x4];
-    u8 z[4];       // 0x10 position z
-    u8 pad14[0xC];
+struct CbPacket : RPacket {
     u16 rpm;       // 0x20
     u8 steer;      // 0x22
     u8 throttle;   // 0x23
@@ -2913,8 +2909,8 @@ void CarBody::ApplyPackets(const RPacket* cur_, const RPacket* prev_, f32 t, s32
     *prev_size = 0x44;
     *cur_size = 0x44;
     f32 x, z;
-    PkCopy(&x, prev->x, 4);
-    PkCopy(&z, prev->z, 4);
+    PkCopy(&x, &prev->pos.x, 4);
+    PkCopy(&z, &prev->pos.z, 4);
     GroundUpdateHeightHint(hint, x, z);
 }
 
