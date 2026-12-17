@@ -3344,61 +3344,6 @@ int RaycastTrackMesh(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal,
     return 0;
 }
 
-// Provisional original ownership: out-of-line destructors in retail function order.
-PolyShape::~PolyShape(void) {}
-RingVol::~RingVol(void) {}
-RagdollShape::~RagdollShape(void) {}
-TubeShape::~TubeShape(void) {}
-OffsetSphereShape::~OffsetSphereShape(void) {}
-BoxSphereShape::~BoxSphereShape(void) {}
-AttachedSphereShape::~AttachedSphereShape(void) {}
-FlatSphereShape::~FlatSphereShape(void) {}
-
-f32 SphereShape::Radius(void) {
-    return this->radius; }
-
-void SphereGroup::vf48(void) {
-    this->last_update_frame = -1; }
-
-f32 BoxShape::Radius(void) {
-    return this->radius; }
-
-f32 RagdollShape::Radius(void) {
-    return this->radius; }
-
-f32 RingVol::Radius(void) {
-    return this->ring; }
-
-int CollShape::IntersectRay(const RVec3*, const RVec3*, f32*, RVec3*) { return 0; }
-
-// Provisional original ownership: out-of-line destructors in retail function order.
-StaticCollObject::~StaticCollObject(void) {}
-
-ValueNode* StaticCollObject::Desc(void) { return node; }
-
-RVec3* StaticCollObject::Position(void) { return (RVec3*)&pose.pos; }
-
-int StaticCollObject::IsEnabled(void) { return enabled; }
-
-void StaticCollObject::SetEnabled(u32 on) { SetStaticCollEnabled(this, on); }
-
-void StaticCollObject::SetSurface(int surface) {
-    if (shape) {
-        shape->SetSurface(surface);
-    }
-}
-
-s32 StaticCollObject::GetSurface(void) {
-    if (shape) {
-        return shape->surface;
-    }
-    return -1;
-}
-
-u32 StaticCollObject::GetEventId(void) { return event_id; }
-
-void StaticCollObject::SetEventId(u32 id) { event_id = id; }
-
 u8 gSpringCarLiftEnabled = 1;  // read by springcar.cpp; last object of .sdata
 
 }  // extern "C"

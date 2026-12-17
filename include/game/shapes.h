@@ -6,6 +6,7 @@
 #include "game/rmtx.h"
 #include "game/body.h"
 #include "game/collshape.h"
+#include "game/sphcoll.h"
 #include "game/maxf.h"
 
 // The collision shape classes (sphcoll.cpp defines their members and emits their vtables). One declaration for
@@ -54,7 +55,7 @@ public:
     virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal);
     virtual void Reset(void);
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
-    virtual f32 Radius(void);
+    virtual f32 Radius(void) { return radius; }
     virtual void DrawDebug(void);
     virtual ~SphereShape(void) {}
     f32 Rad(void) const { return radius; }  // Name of the getter unproven
@@ -78,7 +79,6 @@ public:
     }
     virtual void Collide(CollShape* other);
     virtual void CollideGround(void);
-    virtual ~FlatSphereShape(void);
     f32 across;  // offset 0x54
     f32 along;   // offset 0x58
 };
@@ -91,7 +91,6 @@ public:
     virtual void UpdatePosition(void);
     virtual void CollideGround(void);
     virtual void OnImpulse(const RVec3* impulse, const RVec3* contact_point, int kind, void* ctx, void* by);
-    virtual ~AttachedSphereShape(void);
     u8* attach;  // offset 0x54: the attachment
     f32 attachment_offset_x;     // offset 0x58
 };
@@ -103,7 +102,6 @@ public:
     BoxSphereShape(const ValMatrix* m, const RVec3* c, CollVolume* o, f32 k, f32 skin, f32 a, f32 hx, f32 hy, f32 hz);
     virtual void CollideGround(void);
     virtual void Reset(void);
-    virtual ~BoxSphereShape(void);
     f32 friction;     // offset 0x54: scales the corner friction limit
     RVec3 half;       // offset 0x58: the box half sizes
     RVec3 slip[8];    // offset 0x64: the slip of each corner
@@ -115,7 +113,6 @@ class OffsetSphereShape : public SphereShape {
 public:
     virtual void vf1C(const RVec3& force, const RVec3& contact_point, int kind, void* c);
     virtual void Reset(void);
-    virtual ~OffsetSphereShape(void);
     PlainRVec3 localOffset;  // offset 0x54: the local centre is reset from here
     u8 pad60[0x78 - 0x60];
     u8 b78;                  // offset 0x78
@@ -144,7 +141,7 @@ public:
     virtual f32 Radius(void);
     virtual void SetSurface(int v);
     virtual void vf44(u32 v);
-    virtual void vf48(void);
+    virtual void vf48(void) { last_update_frame = -1; }
     virtual void DrawDebug(void);
     CollShape* vols[16];  // offset 0x24: the spheres
     SpherePart parts[16];  // offset 0x64: each sphere, unscaled
@@ -194,7 +191,6 @@ public:
     virtual void CollideGround(void);
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual void DrawDebug(void);
-    virtual ~TubeShape(void);
 };
 
 // A box ('BOX '; vtable __vt__8BoxShape): half sizes 0x24, bounding radius 0x30. Adds slot vf50. Each builder
@@ -253,7 +249,7 @@ public:
     virtual void Collide(CollShape* other);
     virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n);
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
-    virtual f32 Radius(void);
+    virtual f32 Radius(void) { return radius; }
     virtual void DrawDebug(void);
     virtual ~BoxShape(void) {}
     virtual const ValMatrix* vf50(void) const;  // the frame it collides in
@@ -284,9 +280,8 @@ public:
     RagdollShape(const ValMatrix* frame, PSys* strip, CollVolume* owner, f32 r);
     virtual void Collide(CollShape* other);
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
-    virtual f32 Radius(void);
+    virtual f32 Radius(void) { return radius; }
     virtual void DrawDebug(void);
-    virtual ~RagdollShape(void);
     f32 radius;  // offset 0x24
     s32 first_particle;     // offset 0x28
     s32 particle_end;     // offset 0x2C
@@ -304,9 +299,8 @@ public:
     virtual void Collide(CollShape* other);
     virtual void CollideGround(void);
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
-    virtual f32 Radius(void);
+    virtual f32 Radius(void) { return ring; }
     virtual void DrawDebug(void);
-    virtual ~RingVol(void);
     f32 inner;  // offset 0x24
     f32 ring;   // offset 0x28
 };
@@ -334,7 +328,6 @@ public:
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void);
     virtual void DrawDebug(void);
-    virtual ~PolyShape(void);
     RVec3 lo;        // offset 0x24: bounds
     RVec3 hi;        // offset 0x30
     PolyPlane planes[8];  // offset 0x3C
@@ -379,16 +372,25 @@ class StaticCollObject : public SurfBody {
 public:
     StaticCollObject(bool swap, u8* vol);  // from file data; its volume is built in place at vol
     StaticCollObject(u32 a, u32 b, CollShape* s, const ValMatrix* f, ValueNode* node);  // trackobj's solid objects
-    virtual ValueNode* Desc(void);
+    virtual ~StaticCollObject(void) {}
+    virtual ValueNode* Desc(void) { return node; }
     virtual const char* DynoName(void);
-    virtual RVec3* Position(void);
-    virtual int IsEnabled(void);
-    virtual void SetEnabled(u32 on);
-    virtual void SetSurface(int surface);
-    virtual s32 GetSurface(void);
-    virtual u32 GetEventId(void);
-    virtual void SetEventId(u32 id);
-    virtual ~StaticCollObject(void);
+    virtual RVec3* Position(void) { return &pose.pos; }
+    virtual int IsEnabled(void) { return enabled; }
+    virtual void SetEnabled(u32 on) { SetStaticCollEnabled(this, on); }
+    virtual void SetSurface(int surface) {
+        if (shape) {
+            shape->SetSurface(surface);
+        }
+    }
+    virtual s32 GetSurface(void) {
+        if (shape) {
+            return shape->surface;
+        }
+        return -1;
+    }
+    virtual u32 GetEventId(void) { return event_id; }
+    virtual void SetEventId(u32 id) { event_id = id; }
     ValMatrix pose;     // offset 0x4
     s32 event_id;            // offset 0x34, the scripted event it starts when hit (soevent)
     u32 id;                 // offset 0x38
