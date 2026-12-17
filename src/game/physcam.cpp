@@ -1052,17 +1052,7 @@ int CamRegion::Weight(CarBody* car, f32* weight, int type) {
 
 // One "cam" table: position, extras, field of view ("new_fov", or old-style "fov" * 0.75), type and
 // flags, plus an optional end pose ("x_a"...) the camera moves to.
-/* Helper name unproven */
-static inline int CameraEffectValueOf(const int& value) { return value; }
-/* Helper name unproven: the complete byte-effect mask calculation. */
-static inline int ComposeCameraEffects(int first, int shakey, int rumble, int blur) {
-    // The bits stay literals (kTvCamShakey, kTvCamRumble, kTvCamFocusBlur): an enum constant in these
-    // ternaries changes TvCamera::Load's code.
-    int s = shakey ? 2 : 0;
-    int r = rumble ? 4 : 0;
-    int b = blur ? 8 : 0;
-    return first | s | r | b;
-}
+
 int TvCamera::Load(ValueNode* node) {
     if (node->Has("x") && node->Has("y") && node->Has("z") && (node->Has("fov") || node->Has("new_fov")) && node->Has("type")) {
         pos.x = node->GetFloat("x");
@@ -1081,7 +1071,12 @@ int TvCamera::Load(ValueNode* node) {
         int shakey = node->GetBool("shakey", 0);
         int rumble = node->GetBool("rumble", 0);
         int blur = node->GetBool("focus_blur", 0);
-        flags = ComposeCameraEffects(CameraEffectValueOf(funky), shakey, rumble, blur);
+        // kTvCamFunkyFov, kTvCamShakey, kTvCamRumble, kTvCamFocusBlur
+        u32 bits = funky;
+        int s = shakey ? 2 : 0;
+        int r = rumble ? 4 : 0;
+        int b = blur ? 8 : 0;
+        flags = bits | s | r | b;
         switch (type) {
         case kTvCamSPan:
             type = kTvCamPan;
