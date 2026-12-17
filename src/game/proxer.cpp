@@ -190,12 +190,8 @@ int DoCarsOverlap(int i, int j) {
     CarBody* cb = GetRaceCarRec(j);
     const ModelInfo* info = GetModelInfo(car->model);
     const ModelInfo* mb = GetModelInfo(cb->model);
-    int r = 0;
-    if (WillBeAhead(&car->mtx, &cb->mtx, info->box[5], mb->box[4]) &&
-        WillBeAhead(&cb->mtx, &car->mtx, mb->box[5], info->box[4])) {
-        r = 1;
-    }
-    return r;
+    return WillBeAhead(&car->mtx, &cb->mtx, info->box[5], mb->box[4]) &&
+        WillBeAhead(&cb->mtx, &car->mtx, mb->box[5], info->box[4]);
 }
 
 }  // extern "C"
@@ -227,11 +223,8 @@ void Proxer::Process(void) {
             dy += lapLen * -(dy > 0.0f ? 1.0f : -1.0f);
         }
         pairs[k].dpos.y = dy;
-        close = 0;
         f32 two = 2.0f;
-        if (AbsFloat(dy) < gap * two && DoCarsOverlap(pairs[k].a, pairs[k].b)) {
-            close = 1;
-        }
+        close = AbsFloat(dy) < gap * two && DoCarsOverlap(pairs[k].a, pairs[k].b);
         pairs[k].close = close;
         pairs[k].time = 123.0f;
         if (a->sec & b->sec) {

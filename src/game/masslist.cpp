@@ -68,12 +68,8 @@ s32 gMassListUpdatingCar = -1;
 extern "C" {
 
 int IsPositionSane(const ValVec3* position) {
-    int r = 0;
-    if (position->x >= -100000.0f && position->x <= 100000.0f && position->y >= -100000.0f && position->y <= 100000.0f &&
-        position->z >= -100000.0f && position->z <= 100000.0f) {
-        r = 1;
-    }
-    return r;
+    return position->x >= -100000.0f && position->x <= 100000.0f && position->y >= -100000.0f &&
+        position->y <= 100000.0f && position->z >= -100000.0f && position->z <= 100000.0f;
 }
 
 void AllocMassLists(int n) {

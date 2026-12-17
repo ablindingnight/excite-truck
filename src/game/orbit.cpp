@@ -469,10 +469,7 @@ static inline void UpdateCar(OrbitCarState* car_state, DeityCar* car) {
             }
             UpdateRampTarget(&car_state->sf, gOrbitConfigParams.speedAdjust + f * gOrbitSpeedFactor);
         }
-        hold = 0;
-        if (gOrbitConfigParams.holdCycle && (diff < gOrbitConfigParams.minLon || diff > gOrbitConfigParams.maxLon)) {
-            hold = 1;
-        }
+        hold = gOrbitConfigParams.holdCycle && (diff < gOrbitConfigParams.minLon || diff > gOrbitConfigParams.maxLon);
         if (hold) {
             DelayRoleStart(car_state->role);
         }

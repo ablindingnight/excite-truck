@@ -140,10 +140,7 @@ int NetCar::Lost(void) const {
     if (state > 0) {
         r = FramesToSeconds(gPhysicsFrame, ptab[0].frame) > 2.0f;
     } else {
-        r = 0;
-        if (GetRaceState() == 1 && GetMilliseconds() - time > 2000) {
-            r = 1;
-        }
+        r = GetRaceState() == 1 && GetMilliseconds() - time > 2000;
     }
     return r;
 }

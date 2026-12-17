@@ -582,10 +582,7 @@ void Obstacle::Update(void) {
             if (spin_friction_limit > 0.0f) {
                 ApplyObstacleSpinFriction(this);
             }
-            int up = 0;
-            if (upright && mtx.rot.y.y > 0.5f) {
-                up = 1;
-            }
+            int up = upright && mtx.rot.y.y > 0.5f;
             upright = up;
         } else {
             RigidBody::Update();

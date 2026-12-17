@@ -582,11 +582,8 @@ void AddPhob(CollVolume* p) {
 }
 
 int HandlePhobMessageType(BodyDesc* message) {
-    int car = 0;
     u32 t = message->kind;
-    if (t == 'CAR ' || t == 'PCAR' || t == 'ACAR' || t == 'NCAR') {
-        car = 1;
-    }
+    int car = t == 'CAR ' || t == 'PCAR' || t == 'ACAR' || t == 'NCAR';
     if (car) {
         return 0;
     }

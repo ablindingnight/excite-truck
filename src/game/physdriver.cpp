@@ -262,10 +262,7 @@ inline void PhysDriver::Update(f32 dt) {
     }
     eBrakeInput = GetJoystickAxisValue(&eBrakeButton);
     if (!freeShift) {
-        u8 rev = 0;
-        if (IsBindingPressed(&reverseButton) || IsBindingPressed(&altReverseButton)) {
-            rev = 1;
-        }
+        u8 rev = IsBindingPressed(&reverseButton) || IsBindingPressed(&altReverseButton);
         reverseHeld = rev;
     }
     if (IsDigitalBinding(&clutchButton)) {
@@ -282,10 +279,7 @@ inline void PhysDriver::Update(f32 dt) {
     }
     helpHeld = IsBindingPressed(&helpButton);
     {
-        u8 horn = 0;
-        if (IsBindingPressed(&hornButton) || IsBindingPressed(&horn2Button)) {
-            horn = 1;
-        }
+        u8 horn = IsBindingPressed(&hornButton) || IsBindingPressed(&horn2Button);
         hornHeld = horn;
     }
     throttleJustPressed = IsBindingJustPressed(&throttleButton);

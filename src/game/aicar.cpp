@@ -258,10 +258,7 @@ void TransformPointToLocalXZ(V2* out, const V2* in, const ValMatrix* frame) {
 void ToAiCarLocalXZ(AIDriver* driver, V2* v) { TransformPointToLocalXZ(v, v, &driver->body->world); }
 
 void AIDriver::OnImpulse(const RVec3* pt, const RVec3* imp, int a, u8* other) {
-    int isCar = 0;
-    if (other && ((RigidBody*)other)->type == 'PCAR') {
-        isCar = 1;
-    }
+    int isCar = other && ((RigidBody*)other)->type == 'PCAR';
     if (isCar) {
         times.bumped = now.time;
         if (DbgFlag(0x20)) {
@@ -522,10 +519,7 @@ void AIDriver::Reset(void) {
     times.airborne_start = -1000.0f;
     times.overheat = PickAiOverheatTime();
     obstacle_offset = 0.0f;
-    u8 on = 0;
-    if ((GetPhysicsFlags() & 0x800) && body->def.type != kCarPlayer) {
-        on = 1;
-    }
+    u8 on = (GetPhysicsFlags() & 0x800) && body->def.type != kCarPlayer;
     asleep = on;
     wasAirborne = 0;
     memset(&now, 0, sizeof(now));
@@ -1661,10 +1655,7 @@ void DecayAiPassNudge(AIDriver* driver) {
     }
     if ((f32)AbsD(driver->pass.nudge) < (f32)AbsD(driver->pass.lastNudge)) {
         f32 t = driver->pass.nudgeTime;
-        int ok = 0;
-        if (!IsNan(t) && IsFinite(t)) {
-            ok = 1;
-        }
+        int ok = !IsNan(t) && IsFinite(t);
         if (!ok) {
             driver->pass.nudgeTime = driver->now.time + GetRandomFloatInRange(3, gAiPassHysteresisMin, gAiPassHysteresisMax);
         }
@@ -2098,11 +2089,8 @@ void SteerAroundFollowedCar(AIDriver* driver, AITarget* target) {
             f32 side;
             f32 k = FAbs(driver->tail.lateral_heading);
             f32 w = lo + k * (hi - lo);
-            int mine = 0;
             AIDriver* o = gAiDrivers[driver->tail.car];
-            if (o && driver->index == o->tail.car) {
-                mine = 1;
-            }
+            int mine = o && driver->index == o->tail.car;
             f32 off;
             side = driver->tail.side;
             off = side - driver->tail.predicted_lateral;
@@ -2112,19 +2100,13 @@ void SteerAroundFollowedCar(AIDriver* driver, AITarget* target) {
             if (wide && SignDiffers(off, side) && !mine) {
                 off = side > 0.0f ? 1.0f : -1.0f;
             }
-            int moved = 0;
-            if (driver->tail.car != driver->tail.lastCar || driver->tail.time > 1.1f) {
-                moved = 1;
-            }
+            int moved = driver->tail.car != driver->tail.lastCar || driver->tail.time > 1.1f;
             if (moved) {
                 driver->tail.pass_side_offset = off;
             }
             f32 gap = Ft(3.0f) + 0.5f * (w + gAiCarWidth);
             if (FAbs(off) < gap) {
-                int busy = 0;
-                if (driver->avoid.right.valid || driver->avoid.left.valid) {
-                    busy = 1;
-                }
+                int busy = driver->avoid.right.valid || driver->avoid.left.valid;
                 if (busy && SignDiffers(off, driver->avoid.x)) {
                     RequestAIYield(driver, driver->avoid.car, 0);
                 }
@@ -2236,10 +2218,7 @@ static inline void EaseAndNudge(AITarget* target, f32 b, AIDriver* driver, f32 l
         f32 r = span * ((x - driver->pass.CarSpeed()) - Mph(30.0f)) / Mph(60.0f);
         r = Clamp(r, 0.0f, span);
         r = 1.0f + r;
-        int go = 0;
-        if (driver->pass.nudgeTime < 0.0f || driver->now.time > driver->pass.nudgeTime) {
-            go = 1;
-        }
+        int go = driver->pass.nudgeTime < 0.0f || driver->now.time > driver->pass.nudgeTime;
         if (go) {
             driver->pass.nudgeTime = -1.0f;
             f32 side = driver->turn == 1 ? -1.0f : 1.0f;
@@ -2432,10 +2411,7 @@ void UpdateAiCarControls(AIDriver* d) {
         }
         f32 wait = 4.0f;
         int on = ((s32)GetPhysicsRaceOpts()->type >> 19) & 1;
-        int late = 0;
-        if (d->now.time > d->times.overheat && d->body->def.type != kCarPlayer) {
-            late = 1;
-        }
+        int late = d->now.time > d->times.overheat && d->body->def.type != kCarPlayer;
         if (on && d->now.time - d->times.turbo > wait) {
             int tap = GetOrbitTurboTap();
             int go = IsAboveOrbitThrottle(d->ctl.throttle) && (!tap || d->now.time - d->times.airborne_start > 0.016683351f);

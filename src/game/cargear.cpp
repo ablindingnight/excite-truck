@@ -149,10 +149,7 @@ void CarGear::Compute(int car) {
         target = selected_gear;
     }
     if (selected_gear != gear) {
-        int back = 0;
-        if (selected_gear == prev && selected_gear < gear) {
-            back = 1;
-        }
+        int back = selected_gear == prev && selected_gear < gear;
         f32 wait = back ? 2.5f : 0.5f;
         if (selected_gear >= 1 && gear >= 1 && !(sinceShift > wait)) {
             selected_gear = gear;
