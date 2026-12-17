@@ -326,7 +326,12 @@ static inline int EscDraw(const char* text, f32 x, f32 y, f32 z, f32 h, u32 colo
     return 0;
 }
 
-static inline int EscAdv(const char* const& text, f32 h, double& adv) {
+// How far a piece of text moves the pen.
+struct TextAdvance {
+    f32 width;
+};
+
+static inline int EscAdv(const char*& text, f32 h, TextAdvance& adv) {
     EscSeq* escape;
     if (*text == '\\') {
         s32 i;
@@ -338,9 +343,9 @@ static inline int EscAdv(const char* const& text, f32 h, double& adv) {
                     const f32 width = GetPictureWidth(escape->art, escape->artIdx);
                     const f32 assetScale = escape->scale;
                     const f32 postspace = escape->postspace;
-                    adv = assetScale * (art_scale * width) + assetScale * (postspace * art_scale);
+                    adv.width = assetScale * (art_scale * width) + assetScale * (postspace * art_scale);
                 } else {
-                    adv = h * escape->scale;
+                    adv.width = h * escape->scale;
                 }
                 return strlen(gTextEscapeSequences.data[i].name) + 1;
             }
@@ -353,11 +358,12 @@ void DrawFormattedTextWithEscapes(const char* text, GTextFont* font, f32 x, f32 
     const char* text_cursor = text;
     strlen(text_cursor);
     while (*text_cursor) {
-        double adv = h;
+        TextAdvance adv;
+        adv.width = h;
         int skip = EscAdv(text_cursor, h, adv);
         if (skip > 0) {
             text_cursor += skip;
-            x += (f32)adv;
+            x += adv.width;
             continue;
         }
         const char* next;
@@ -582,18 +588,18 @@ void SetOutlineColor(u32 mask) { gOutlineColor = mask; }
 
 void SetDefaultOutlineColor(void) { gOutlineColor = gDefaultOutlineColor; }
 
-static inline int EscWidth(const char* text, const int& i, f32 h, double& adv) {
+static inline int EscWidth(const char* text, int& i, f32 h, TextAdvance& adv) {
     EscSeq* escape;
-    if ((s8)text[i] == '\\') {
+    if (text[i] == '\\') {
         for (s32 j = 0; j < gTextEscapeSequences.count; j++) {
             if (strncasecmp(text + i + 1, gTextEscapeSequences[j].Name(), strlen(gTextEscapeSequences[j].Name())) == 0) {
                 escape = gTextEscapeSequences.At(j);
                 if (escape->art) {
                     h /= (GetArtHeight(escape->art, escape->artIdx));
                     f32 art_width = GetPictureWidth(escape->art, escape->artIdx);
-                    adv = escape->scale * (h * art_width) + escape->scale * (escape->postspace * h);
+                    adv.width = escape->scale * (h * art_width) + escape->scale * (escape->postspace * h);
                 } else {
-                    adv = h * escape->scale;
+                    adv.width = h * escape->scale;
                 }
                 return strlen(gTextEscapeSequences.data[j].name) + 1;
             }
@@ -601,11 +607,6 @@ static inline int EscWidth(const char* text, const int& i, f32 h, double& adv) {
     }
     return 0;
 }
-
-/* Helper name unproven */
-struct GTextAdv {
-    double v;
-};
 
 f32 CalculateTextWidth(GTextFont* font, const char* text, f32 xs) {
     f32 w;
@@ -619,12 +620,12 @@ f32 CalculateTextWidth(GTextFont* font, const char* text, f32 xs) {
     i = 0;
     strlen(text);
     while (text[i]) {
-        GTextAdv adv;
-        adv.v = (f32)font->height;
-        int skip = EscWidth(text, i, (f32)font->height, adv.v);
+        TextAdvance adv;
+        adv.width = (f32)font->height;
+        int skip = EscWidth(text, i, font->height, adv);
         if (skip) {
             i += skip;
-            w += (f32)adv.v;
+            w += adv.width;
             continue;
         }
         const char* next;
@@ -938,12 +939,12 @@ f32 CalculateTextRenderWidth(int idx) {
     const char* s = gIngameTextBuffer[idx].text;
     strlen(s);
     while (s[i]) {
-        GTextAdv adv;
-        adv.v = (f32)font->height;
-        int skip = EscWidth(s, i, (f32)font->height, adv.v);
+        TextAdvance adv;
+        adv.width = (f32)font->height;
+        int skip = EscWidth(s, i, font->height, adv);
         if (skip) {
             i += skip;
-            w += (f32)adv.v;
+            w += adv.width;
             continue;
         }
         const char* next;
