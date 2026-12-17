@@ -64,11 +64,7 @@ public:
     virtual int CanFocus(void) { return 0; }   // 0x68
     virtual int Slot6C(int key) { return 0; }  // 0x6C
     virtual int HitTest(int x, int y) {       // 0x70: hit test
-        int hit = 0;
-        if (x >= left && x < right && y >= top && y < bottom) {
-            hit = 1;
-        }
-        return hit;
+        return x >= left && x < right && y >= top && y < bottom;
     }
     virtual void PropertyChanged(int key, void* value) {  // 0x74: property changed
         if (shown != 0) {
@@ -150,9 +146,7 @@ public:
     virtual int Hit(int x, int y, int testX, int testY) {                      // fn_8021583C: tests Rect
         int left, top, right, bottom;
         Rect(x, y, &left, &top, &right, &bottom);
-        int result = 0;
-        if (testX >= left && testX < right && testY >= top && testY < bottom) result = 1;
-        return result;
+        return testX >= left && testX < right && testY >= top && testY < bottom;
     }
     virtual int Frames(void) { return 1; }                                     // fn_802154B8
 };

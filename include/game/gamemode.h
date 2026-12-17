@@ -101,11 +101,7 @@ public:
     virtual int CanCarBeDamaged(int car) { return 1; }
     virtual int vfD0(void) { return 0; }
     virtual int vfD4(int car) {
-        int r = 0;
-        if (HasGreenFlagStarted() && !IsCarActive(car)) {
-            r = 1;
-        }
-        return r;
+        return HasGreenFlagStarted() && !IsCarActive(car);
     }
     virtual int vfD8(void) { return 0; }
     virtual int UsesStuckTimer(void) { return 1; }

@@ -13,11 +13,7 @@ inline int MenuWidgetBase::vf08(void) { return flag8; }
 inline int MenuWidgetBase::IsSelected(void) { return selected; }
 
 inline int MenuWidgetBase::IsSelectedForKeyChannel(void) const {
-    int result = 0;
-    if (selected != 0 && id == GetLastKeyChannel()) {
-        result = 1;
-    }
-    return result;
+    return selected != 0 && id == GetLastKeyChannel();
 }
 
 inline int MenuWidgetBase::vf14(void) { return 1; }

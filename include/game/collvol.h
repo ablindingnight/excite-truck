@@ -81,11 +81,7 @@ public:
 // Is the volume a car of any kind (generic, player, AI or network)? Name unproven.
 static inline int IsCar(const CollVolume* o) {
     u32 t = o->type;
-    int r = 0;
-    if (t == 'CAR ' || t == 'PCAR' || t == 'ACAR' || t == 'NCAR') {
-        r = 1;
-    }
-    return r;
+    return t == 'CAR ' || t == 'PCAR' || t == 'ACAR' || t == 'NCAR';
 }
 
 #endif
