@@ -15,6 +15,7 @@
 #include "game/sound.h"
 #include "game/deity.h"
 #include "game/tutorial.h"
+#include "game/awards.h"
 
 // Address-only name kept private until the function has a proven role.
 extern "C" void fn_802D08C4(int unk);
@@ -84,7 +85,6 @@ extern "C" {
 extern f32 gDMADrawTime;  // last DMA draw time
 void SpuSetBankPauseVolume(int i, int x);
 
-void StartAwardRecordAnimation(void);
 void LoadCarTexture(void);
 void InitVolumeDash(void);
 void LoadTedashValues(void);
@@ -95,7 +95,6 @@ void fn_80265D78(void);
 void FreeTedash(void);
 void FreeVolumeDash(void);
 void ForgetSplitScreenCarTexture(void);
-void ClearAwardDisplay(void);
 void FinalizeRaceResults(void);
 void FillRaceStandings(RaceStandings* res);
 int fn_80231504(int unk);
@@ -107,7 +106,6 @@ void SetVolumeDashCallbacks(int (*fn)(int, int), void (*draw)(void));
 int IsNetworkHost(void);
 void NetworkRequestRaceRestart(int unk);
 void NetworkRequestRaceExit(void);
-void DisableHumanAwards(void);
 int HandlePopupInput(int key);
 void ProcessPlayerInput(void);
 #ifdef __MWERKS__
@@ -120,7 +118,6 @@ extern "C" int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp;
 #else
 extern "C" int IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
-void SubmitAwards(void);
 
 // overlay.cpp / escape.cpp / replay.cpp / raceload.cpp (C++ linkage; this part of the file sits in an extern "C" block)
 extern "C++" {

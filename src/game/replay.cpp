@@ -43,6 +43,7 @@
 #include "game/sound.h"
 #include "game/phystask.h"
 #include "game/uiapi.h"
+#include "game/awards.h"
 
 extern "C" {
 
@@ -50,7 +51,6 @@ extern "C" {
 void SetDebugCameraMode(int cam);
 
 void StartReplayAndPauseAwards(void);
-int HasEarnedGrade(void);
 int IsPlaybackFinished(void);
 void fn_801E882C(void);
 }

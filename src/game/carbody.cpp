@@ -2433,7 +2433,6 @@ void ClearCarStuck(CarBody* car) {
 
 // A 3x4 frame: rotation rows, then the position.
 
-void ResetCarLineFollowers(s32 car, s32 reset, IdealPoint* start);
 void BuildSpringSystem(CarBody* car);
 
 }  // extern "C"

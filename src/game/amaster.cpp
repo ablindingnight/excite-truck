@@ -21,11 +21,11 @@
 #include "game/eventtype.h"
 #include "game/deity.h"
 #include "game/tutorial.h"
+#include "game/awards.h"
 
 
 extern "C" {
 void CareerAdjustDamage(int car, PlayerLook* look);
-void AwardsCarCollision(int a, int b, int c);
 CSubTaskMgr* CreateSubTaskManager(int a);
 }
 

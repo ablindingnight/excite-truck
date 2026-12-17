@@ -7,6 +7,7 @@
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
 #include "game/actseq.h"
+#include "game/awards.h"
 #include "game/trackobj.h"
 
 struct StatePacket;
@@ -68,7 +69,6 @@ void PhysReplayRecordBodies(Phob** list, int n);
 void ProcessReplayData(Phob** list, int n);
 void UpdateDebugCamera(int a);
 void fn_80265D84(void);
-void ProcessGreenFlagActivation(void);
 void UpdateJumpCams(void);
 void UpdateDamageSlots(void);
 void ReplayHeldEffects(void);
@@ -80,7 +80,6 @@ void UpdateAICarStates(void);
 void UpdateProxer(void);
 void CollidePhobs(void* list, int n);
 void UpdateWeatherEffects(void);
-void ProcessLapCrossings(void);
 void fn_80265D88(void);
 s32 ProfAdvancePhysicsTick(void);
 void SetPhobStatePacketOffset(void* p, s32 offset);
@@ -108,14 +107,13 @@ void fn_801B06C8(void);
 void InitializeAlarmEvents(void);
 void InitializeDamageInfo(void);
 void LoadGarageValues(void);
-void InitDeity(EventDesc* race_desc);  // deity.cpp
+  // deity.cpp
 void LoadGoalLineSound(void);
 void InitializeSoundEffects(void);
 void PSysBegin(void);
 void LoadSoEvents(void);
 void ClearMutPhobs(void);
 void LoadMorphAndRegionData(void);
-void InitAwards(void);
 void LoadPopupDefinitions(void);
 void CreateBoostManager(void);
 void LoadTrackSolution(void);
@@ -124,7 +122,6 @@ void CreateReplay(void);
 void StartTrackCollision(void);
   // camera manager start-up; retail passes the view count, the callee ignores it
 void InitObstacleParticles(void);
-void StoreCenterLineLength(void);
 void InitializeWeatherSounds(void);
 void SetEventHandler(int type, s32 (*handler)(void*));
 void EnablePhysicsReplay(void);
@@ -135,13 +132,11 @@ void DestroyCornerPool(void);
 void ReleaseSolGroups(void);
 void ClearBoostManager(void);
 void ClearPopupResources(void);
-void ShutdownAwards(void);
 void UnloadMorphGroups(void);
 void MutPhobEnd(void);
 void SoEventEnd(void);
 void PSysEnd(void);
 void FreeJumpCams(void);
-void FreeDeity(void);
 void FreeTireList(void);
 void fn_801B06CC(void);
 void FreeRaceMusic(void);
@@ -160,20 +155,15 @@ void SavePopupSeenFlags(void);
 void ResetCollisionSounds(void);
 void ClearJumpCamStates(void);
 void ResetTreeHits(void);
-void ResetDeity(void);
 void ResetRecordManagers(void);
 void EnableTrackCollision(void);
-void ResetDeityRace(void);
 void fn_80265D60(void);
 void InitializeDamageSlots(void);
-void ResetAwardsForRace(void);
 void ResetRaceMusic(void);
 void ResetLightning(void);
 void fn_802E4C18(int a);
 void StartReplayPlayback(void);
-void PauseAwardsIfEnabled(void);
 void EndReplayPlayback(void);
-void ResumeAwards(void);
 void UpdateCameraTracking(void* car, int i);
 extern "C" void SetPlayerLightning(StatePacket* race);
 void* CopySizedBuffer(void* dst, const void* src);

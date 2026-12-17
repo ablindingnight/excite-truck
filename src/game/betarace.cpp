@@ -3199,7 +3199,6 @@ inline Color LerpColor(Color a, Color b, f32 t) {
 inline Palette* Pickup::GetPalette(void) { return &((Palette*)colors)[kind + which]; }
 
 extern "C" {
-void DrawAwardPopup(int a);
 }  // extern "C"
 
 inline void BetaMaster::DrawOverlay(int view) const {

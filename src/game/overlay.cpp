@@ -54,6 +54,7 @@
 #include "game/controls.h"
 #include "game/world.h"
 #include "game/tutorial.h"
+#include "game/awards.h"
 
 
 // Two AI tuning constants defined here (first in this unit's .sdata2) and read by aidriver.
@@ -91,8 +92,6 @@ void fn_80230DA0(void);
 }  // extern "C"
 extern "C" {
 
-void DrawAwards(void);
-int IsAwardRecordAnimationDone(void);
 }  // extern "C"
 extern "C" {
 CarInfo* GetCarInfoByOrder(int index);
@@ -106,7 +105,6 @@ int HandlePopupInput(int key);
 void StartReturnToCarCam(int player);
 }  // extern "C"
 extern "C" {
-int HasEarnedGrade(void);
 }
 
 

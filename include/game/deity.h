@@ -8,6 +8,10 @@
 #include "game/ilpos.h"
 
 #ifdef __cplusplus
+struct EventDesc;
+#endif
+
+#ifdef __cplusplus
 struct RaceStandings;
 struct StatePacket;
 #endif
@@ -174,8 +178,27 @@ void TeleportCarNearPlace(int car_index, s32 place);
 void TeleportCarToTrack(int car_index);
 void DeityEnterPostRace(void);
 void DeityModeDraw(void);
-int DeityModeKey(int unused);
+int DeityModeKey(int );
 void FillDeityStatus(StatePacket* status);
+#ifdef __cplusplus
+}
+#endif
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void FinishRaceState(void);
+void FreeDeity(void);
+f32 GetGreenFlagTime(void);
+void InitDeity(EventDesc* race_desc);
+void ProcessGreenFlagActivation(void);
+void ProcessLapCrossings(void);
+void ResetCarLineFollowers(int i, int reset, IdealPoint* start);
+void ResetDeity(void);
+void ResetDeityRace(void);
+void StoreCenterLineLength(void);
+void UpdateQualifyInfo(int i, s32 start, f32 qual);
 #ifdef __cplusplus
 }
 #endif

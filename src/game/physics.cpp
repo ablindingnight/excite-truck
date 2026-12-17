@@ -25,6 +25,7 @@
 #include "game/raceopts.h"
 #include "game/physstate.h"
 #include "game/physdriver.h"
+#include "game/deity.h"
 
 extern "C" {
 void ClearWeatherLoaded(void);
@@ -52,7 +53,6 @@ void SwapCarControllers(s32 a, s32 b);
 void InitializeRacePhysics(s32 s);
 void RunPhysicsTicks(void);
 void EnterPostRacePhysics(void);
-void FinishRaceState(void);
 void PostRacePhobs(void);
 f32 __cvt_sll_flt(s64 v);
 }

@@ -38,6 +38,7 @@
 #include "game/raceresultentry.h"
 #include "game/statepacket.h"
 #include "game/vec3_inl.h"
+#include "game/awards.h"
 
 extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
@@ -99,15 +100,11 @@ DAI* CreateSubTaskManager(int a);
 
 int IsMovingBackward(IdealFollower* f, void* p, f32 k);
 void OnDeityCarUpdate(int car, f32 t);
-extern "C" void RecordFinishPlace(int car, long place);
-void DisableAwardsForCar(int car);
-void EnableAwardsForCar(int car);
-void AwardsCarCollision(int car, int a, int b);
 }  // extern "C"
 extern "C" {
 f32 CalculateTimeDifference(const IdealFollower* a, const IdealFollower* b);
 
-int IsDeityCarPlayer(int car);
+int IsDeityCarPlayer(int i);
 
 int IsTeleportSpotBlocked(const V2* pos, const V2* dir) {
     for (f32 distance = 0.0f; distance < 33.333332f; distance += 6.0f) {

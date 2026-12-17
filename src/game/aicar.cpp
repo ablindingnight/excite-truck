@@ -862,7 +862,6 @@ f32 PingPongSmoothStep(f32 a, f32 b, f32 p, f32 x) {
 
 
 extern "C" {
-f32 GetGreenFlagTime(void);
 class LineFollower;
 
 void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 t);

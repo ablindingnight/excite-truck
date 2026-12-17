@@ -283,7 +283,6 @@ void ClearAwardDisplayObjects(void);
 int IsAwardCarActive(int car);
 int IsMultiplayer(void);
 int HasEarnedRequiredGrade(void);
-void DisableHumanAwards(void);
 void UpdateRecordAnimation(Results* r, StatsModule* m);
 void SetupRecordAnimation(Results* r);
 

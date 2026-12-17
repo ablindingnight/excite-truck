@@ -24,7 +24,6 @@ void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
            // racer count
           // racer id
            // total laps
-void UpdateQualifyInfo(int, int, f32);
 extern "C" s32 GetLeagueIndex(void);
 }
 
