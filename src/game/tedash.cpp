@@ -379,23 +379,8 @@ int CheckTextElementHover(const TextElem* text_elem, const char* text) {
     } else {
         off = -w / 2.0f;
     }
-    int r = 0;
-    int inY = 0;
-    int inX = 0;
-    if ((f32)gTedashCursor.s.x >= x + off && (f32)gTedashCursor.s.x < right + off) {
-        inX = 1;
-    }
-    if (inX) {
-        if ((f32)gTedashCursor.s.y >= text_elem->pos.y) {
-            inY = 1;
-        }
-    }
-    if (inY) {
-        if ((f32)gTedashCursor.s.y < text_elem->pos.y + h) {
-            r = 1;
-        }
-    }
-    return r;
+    return (f32)gTedashCursor.s.x >= x + off && (f32)gTedashCursor.s.x < right + off &&
+           (f32)gTedashCursor.s.y >= text_elem->pos.y && (f32)gTedashCursor.s.y < text_elem->pos.y + h;
 }
 
 void DrawTedashText(TextElem* text_elem, const char* fmt, ...) {
