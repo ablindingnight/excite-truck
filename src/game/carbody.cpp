@@ -388,7 +388,7 @@ CarBody::CarBody(void) {
 extern "C" {
 
   // carlayout.cpp
-u8* InitDeityCarSlot(s32 car_index, CarBody* body);
+DeityCar* InitDeityCarSlot(s32 car_index, CarBody* body);
 void fn_801836DC(CarBody* p, CarDesc* desc);
 void LoadCarBodyMesh(CarBody* car, const CarDesc* cfg);
 CbPart* CreateEngineSound(CarBody* p);
@@ -474,7 +474,7 @@ void CarBody::Init(BodyDesc* d) {
     cd->iy = setup.my / (0.4545f * 0.305f * 0.305f);
     cd->iz = setup.mz / (0.4545f * 0.305f * 0.305f);
     RigidBody::Init(d);
-    ((u8*&)src) = InitDeityCarSlot(index, this);
+    src = InitDeityCarSlot(index, this);
     RegisterRaceCar(this, index);
     suspension_y_offset = -In(chassis->GetFloat("susp_y", 0.0f));
     wheel_lock = setup.wheelLock;
