@@ -20,6 +20,7 @@ class LineFollower;
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/catchup.h"
 #include "game/eventtype.h"
 #include "game/league.h"
 #include "game/deity.h"
@@ -830,25 +831,6 @@ void ResetInterlude(void) {
     }
 }
 
-// CarPlace, Respawn: game/respawn.h.
-
-
-// Motion targets for the gas/brake controller (catchup).
-struct IMotion {
-    f32 p1, v1, a1;
-    f32 p2, v2, a2;
-};
-
-
-extern "C" {
-// Kept private until tutorial's TCar view shares CarBody's type.
-  // gas
-// Kept private until tutorial's TCar view shares CarBody's type.
-  // brake
-f32 CalculateCatchupAcceleration(IMotion* m);
-}
-
-
 extern "C" {
 int CountLoadingTerChunks(void);
 void SpuPlayBankSpeech(s32 sample, int a);
@@ -1156,7 +1138,7 @@ void UpdateInterludeAiOrders(void) {
                     f32 gap = PSVECDotProduct(&rel, &car->mtx.rot.z) - order->z;
                     f32 carSpeed = car->speed;
                     f32 a = 0.5f + (order->speed - carSpeed);
-                    IMotion m;
+                    Motion m;
                     m.p2 = 0.0f;
                     f32 leadSpeed = lead->speed;
                     m.v2 = leadSpeed;

@@ -2,24 +2,10 @@
 // solver feeds the acceleration correction, including when the leading body stops before interception.
 // Names are guesses.
 #include "game/common.h"
+#include "game/catchup.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"
 #include <math.h>
-
-
-
-struct Motion {
-    f32 p1;  // offset 0x0
-    f32 v1;  // offset 0x4
-    f32 a1;  // offset 0x8
-    f32 p2;  // offset 0xC
-    f32 v2;  // offset 0x10
-    f32 a2;  // offset 0x14
-
-    f32 Dp(void) const { return p2 - p1; }
-    f32 Dv(void) const { return v2 - v1; }
-};
-
 
 s32 gCatchupCase;  // solver case
 
