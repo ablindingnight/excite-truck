@@ -26,7 +26,7 @@ class Window;
 class UIWidget {  /* Class name unproven */
 public:
     UIWidget(int l, int t, int r, int b, int k);  // widgets fn_80218F34
-    UIWidget(struct WidgetDesc* desc);                              // widgets fn_80218F80
+    UIWidget(struct UIDesc* desc);                              // widgets fn_80218F80
     virtual ~UIWidget(void);                                         // widgets fn_8021915C
     virtual void Open(void) {}             // 0x0C
     virtual void Close(void) {}             // 0x10
@@ -338,7 +338,7 @@ public:
 
 class ArtWidget : public UIWidget {  /* Class name unproven (allocation tag "ArtWidget"); vtable lbl_8033F434 */
 public:
-    ArtWidget(struct WidgetDesc* desc, const char* text, void* value);  // fn_80219A28
+    ArtWidget(struct UIDesc* desc, const char* text, void* value);  // fn_80219A28
     virtual ~ArtWidget(void);                    // fn_80219E44
     virtual void DrawCanvas(void* context) {}        // inline: TU-end copy fn_802298F8
     virtual void Draw(void);                   // fn_80219FE0
@@ -684,7 +684,7 @@ public:
 
 class SimpleSlider : public UIWidget {  /* Class name unproven (allocation tag "SimpleSlider"); vtable lbl_8033E7F4 */
 public:
-    SimpleSlider(struct WidgetDesc* desc, float* value, int divisions, float minimum, float maximum);  // fn_8021FF34
+    SimpleSlider(struct UIDesc* desc, float* value, int divisions, float minimum, float maximum);  // fn_8021FF34
     virtual ~SimpleSlider(void);   // fn_8022003C
     virtual void OnAddedToWindow(void);     // fn_8022071C
     virtual void Draw(void);     // fn_802200AC
@@ -756,7 +756,7 @@ public:
 
 class CircleList : public UIWidget {  /* Class name unproven (allocation tag "CircleList"); vtable lbl_8033E560 */
 public:
-    CircleList(struct WidgetDesc* desc, void* list);  // fn_80222BDC
+    CircleList(struct UIDesc* desc, void* list);  // fn_80222BDC
     virtual ~CircleList(void);                   // fn_80222C8C
     virtual void Draw(void);                   // fn_80222CFC
     StringList* list;            // 0x244
@@ -800,7 +800,7 @@ public:
 class CycleList;
 class MenuImage : public UIWidget {  /* Class name unproven (allocation tag "MenuImage"); vtable lbl_8033E3D4 */
 public:
-    MenuImage(WidgetDesc* desc, void* context);  // fn_80223AB4
+    MenuImage(UIDesc* desc, void* context);  // fn_80223AB4
     virtual ~MenuImage(void);  // fn_80223B94
     virtual void Draw(void);  // fn_80223C20
     virtual void Update(void);  // fn_80223CC4
@@ -815,7 +815,7 @@ struct MovieInfo;
 
 class MovieWidget : public UIWidget {  /* Class name unproven (allocation tag "MovieWidget"); vtable lbl_8033E350 */
 public:
-    MovieWidget(struct WidgetDesc* desc, const char* name);  // fn_80223CF0
+    MovieWidget(struct UIDesc* desc, const char* name);  // fn_80223CF0
     virtual ~MovieWidget(void);                  // fn_80223FAC
     virtual void Draw(void);                   // fn_8022419C
     virtual void Update(void);                   // fn_80224028
@@ -830,7 +830,7 @@ public:
 
 class DynamicLoadBackground : public UIWidget {  /* Class name unproven (allocation tag "DynamicLoadBackground"); vtable lbl_8033E2CC */
 public:
-    DynamicLoadBackground(WidgetDesc* desc);  // fn_802241C8
+    DynamicLoadBackground(UIDesc* desc);  // fn_802241C8
     virtual ~DynamicLoadBackground(void);  // fn_802242A4
     virtual void Draw(void);  // fn_80224328
     float x, y, width, height;   // 0x244
@@ -838,7 +838,7 @@ public:
 };
 class FadeButton : public UIWidget {  /* Class name unproven (allocation tag "FadeButton"); vtable lbl_8033E248 */
 public:
-    FadeButton(void* context, WidgetDesc* desc, int (*callback)(void*) , int* frame);  // fn_8022435C
+    FadeButton(void* context, UIDesc* desc, int (*callback)(void*) , int* frame);  // fn_8022435C
     virtual ~FadeButton(void);  // fn_802244C8
     virtual void OnAddedToWindow(void);  // fn_8022455C
     virtual void Draw(void);  // fn_802248FC
@@ -863,7 +863,7 @@ public:
 
 class TextBox : public UIWidget {  /* Class name unproven (allocation tag "TextBox"); vtable lbl_8033E1C4 */
 public:
-    TextBox(int context, WidgetDesc* desc);  // fn_80224B54
+    TextBox(int context, UIDesc* desc);  // fn_80224B54
     virtual ~TextBox(void);  // fn_80224D40
     virtual void Draw(void);  // fn_80224E74
     int context;                 // 0x244
@@ -878,7 +878,7 @@ public:
 
 class ButtonList : public UIWidget {  /* Class name unproven (allocation tag "ButtonList"); vtable lbl_8033E140 */
 public:
-    ButtonList(CycleList* list, struct WidgetDesc* desc);  // fn_8022553C
+    ButtonList(CycleList* list, struct UIDesc* desc);  // fn_8022553C
     virtual ~ButtonList(void);     // fn_80225828
     virtual void OnAddedToWindow(void);     // fn_802258C8
     virtual void Draw(void);     // fn_80225B6C
@@ -899,7 +899,7 @@ public:
 
 class RotImage : public UIWidget {  /* Class name unproven (allocation tag "RotImage"); vtable lbl_8033E0BC */
 public:
-    RotImage(WidgetDesc* desc);  // fn_802269A8
+    RotImage(UIDesc* desc);  // fn_802269A8
     virtual ~RotImage(void);  // fn_80226AD0
     virtual void Draw(void);  // fn_80226B6C
     gArtSet* image;                 // 0x244
@@ -909,7 +909,7 @@ public:
 };
 class ControlButton : public UIWidget {  /* Class name unproven (allocation tag "ControlButton"); vtable lbl_8033E038 */
 public:
-    ControlButton(struct WidgetDesc* desc);  // fn_80226CBC
+    ControlButton(struct UIDesc* desc);  // fn_80226CBC
     virtual ~ControlButton(void);            // fn_80226F00
     virtual void Draw(void);               // fn_80226F94
     gArtSet* image;              // 0x244
@@ -921,7 +921,7 @@ public:
 
 class ColorBackground : public UIWidget {  /* Class name unproven (allocation tag "ColorBackground"); vtable lbl_8033DFB4 */
 public:
-    ColorBackground(WidgetDesc* desc);  // fn_802270DC
+    ColorBackground(UIDesc* desc);  // fn_802270DC
     virtual ~ColorBackground(void);  // fn_80227244
     virtual void Draw(void);  // fn_802272D4
     float x, y, width, height;   // 0x244
@@ -934,7 +934,7 @@ public:
 };
 class TopTabDisplay : public UIWidget {  /* Class name unproven (allocation tag "TopTabDisplay"); vtable lbl_8033DF30 */
 public:
-    TopTabDisplay(void* list, struct WidgetDesc* desc, void* title);  // fn_80227E84
+    TopTabDisplay(void* list, struct UIDesc* desc, void* title);  // fn_80227E84
     virtual ~TopTabDisplay(void);  // fn_80227F5C
     virtual void Draw(void);     // fn_80228010
     bool fixedOrigin;            // 0x244
@@ -947,7 +947,7 @@ public:
 
 class TabBox : public UIWidget {  /* Class name unproven (allocation tag "TabBox"); vtable lbl_8033DEAC */
 public:
-    TabBox(WidgetDesc* desc);  // fn_80227D00
+    TabBox(UIDesc* desc);  // fn_80227D00
     virtual ~TabBox(void);  // fn_80227D64
     virtual void Draw(void);  // fn_80227DE8
     gArtSet* image;              // 0x244
@@ -957,7 +957,7 @@ class SwfAnim;
 class DynoTex;
 class UISW2Movie : public UIWidget {  /* Class name unproven (allocation tag "UISW2Movie"); vtable lbl_8033DE28 */
 public:
-    UISW2Movie(struct WidgetDesc* desc, SwfAnim* movie);  // fn_80228418
+    UISW2Movie(struct UIDesc* desc, SwfAnim* movie);  // fn_80228418
     virtual ~UISW2Movie(void);   // fn_802284BC
     virtual void Draw(void);   // fn_8022854C
     virtual void Update(void);   // fn_80228554
@@ -967,7 +967,7 @@ public:
 
 class DynoTexWidget : public UIWidget {  /* Class name unproven (allocation tag "DynoTexWidget"); vtable lbl_8033DDA4 */
 public:
-    DynoTexWidget(struct WidgetDesc* desc, DynoTex* texture, int* frame);  // fn_8022855C
+    DynoTexWidget(struct UIDesc* desc, DynoTex* texture, int* frame);  // fn_8022855C
     virtual ~DynoTexWidget(void) {}  // inline: its copy fn_8022A0CC follows the TU's code
     virtual void Draw(void);       // fn_802285B8
     DynoTex* texture;                // 0x244
@@ -977,8 +977,8 @@ public:
 class MenuCustomView;
 class ModelWidget : public UIWidget {  /* Class name unproven (allocation tag "ModelWidget"); vtable lbl_8033DD20 */
 public:
-    ModelWidget(struct WidgetDesc* desc, const char* name);                          // fn_802286E4: builds a default view
-    ModelWidget(struct WidgetDesc* desc, MenuCustomView* target, const char* name);  // fn_8022886C
+    ModelWidget(struct UIDesc* desc, const char* name);                          // fn_802286E4: builds a default view
+    ModelWidget(struct UIDesc* desc, MenuCustomView* target, const char* name);  // fn_8022886C
     virtual ~ModelWidget(void);  // fn_802288E0
     virtual void Open(void);   // fn_8022897C
     virtual void Close(void);   // fn_80228DAC

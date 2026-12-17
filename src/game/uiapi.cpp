@@ -685,7 +685,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         if (button) handler = button->value;
         else handler = (void*)default_button_action;
         void* watched = value ? value->value : 0;
-        p = new ("FadeButton") FadeButton(image, (WidgetDesc*)desc, (int (*)(void*))handler, (int*)watched);
+        p = new ("FadeButton") FadeButton(image, desc, (int (*)(void*))handler, (int*)watched);
         widgets[count++] = p;
         break;
     }
@@ -709,7 +709,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
             widgets[count++] = p;
             break;
         }
-        p = new ("ArtWidget") ArtWidget((WidgetDesc*)desc, path, watched);
+        p = new ("ArtWidget") ArtWidget(desc, path, watched);
         widgets[count++] = p;
         break;
     }
@@ -910,7 +910,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
     }
     case 35: {
         UIStyle* list = FindStyle(styles, desc->style, 0xa);
-        p = new ("CircleList") CircleList((WidgetDesc*)desc, list ? (StringList*)list->value : gGenericList);
+        p = new ("CircleList") CircleList(desc, list ? (StringList*)list->value : gGenericList);
         widgets[count++] = p;
         break;
     }
@@ -971,17 +971,17 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
     }
     case 38: {
         UIStyle* menu = FindStyle(styles, desc->style, 0xe);
-        p = new ("MenuImage") MenuImage((WidgetDesc*)desc, menu ? menu->value : (void*)gGenericButtonList);
+        p = new ("MenuImage") MenuImage(desc, menu ? menu->value : (void*)gGenericButtonList);
         widgets[count++] = p;
         break;
     }
     case 39: {
         UIStyle* movie = FindStyle(styles, desc->style, 3);
         if (movie) {
-            p = new ("MovieWidget") MovieWidget((WidgetDesc*)desc, (const char*)movie->value);
+            p = new ("MovieWidget") MovieWidget(desc, (const char*)movie->value);
             widgets[count++] = p;
         } else {
-            p = new ("MovieWidget") MovieWidget((WidgetDesc*)desc, (const char*)0);
+            p = new ("MovieWidget") MovieWidget(desc, (const char*)0);
             widgets[count++] = p;
         }
         break;
@@ -990,58 +990,58 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         UIStyle* model = FindStyle(styles, desc->style, 0x13);
         UIStyle* name = FindStyle(styles, desc->style, 3);
         if (model) {
-            p = new ("ModelWidget") ModelWidget((WidgetDesc*)desc, (MenuCustomView*)model->value, (const char*)(name ? name->value : 0));
+            p = new ("ModelWidget") ModelWidget(desc, (MenuCustomView*)model->value, (const char*)(name ? name->value : 0));
             widgets[count++] = p;
         } else {
-            p = new ("ModelWidget") ModelWidget((WidgetDesc*)desc, (const char*)(name ? name->value : 0));
+            p = new ("ModelWidget") ModelWidget(desc, (const char*)(name ? name->value : 0));
             widgets[count++] = p;
         }
         break;
     }
     case 41:
-        p = new ("DynamicLoadBackground") DynamicLoadBackground((WidgetDesc*)desc);
+        p = new ("DynamicLoadBackground") DynamicLoadBackground(desc);
         widgets[count++] = p;
         break;
     case 43: {
         UIStyle* text = FindStyle(styles, desc->style, 3);
-        p = new ("TextBox") TextBox((int)(text ? text->value : 0), (WidgetDesc*)desc);
+        p = new ("TextBox") TextBox((int)(text ? text->value : 0), desc);
         widgets[count++] = p;
         break;
     }
     case 44: {
         UIStyle* menu = FindStyle(styles, desc->style, 0xe);
-        p = new ("ButtonList") ButtonList((CycleList*)(menu ? menu->value : (void*)gGenericButtonList), (WidgetDesc*)desc);
+        p = new ("ButtonList") ButtonList((CycleList*)(menu ? menu->value : (void*)gGenericButtonList), desc);
         widgets[count++] = p;
         break;
     }
     case 45:
-        p = new ("RotImage") RotImage((WidgetDesc*)desc);
+        p = new ("RotImage") RotImage(desc);
         widgets[count++] = p;
         break;
     case 46:
-        p = new ("ControlButton") ControlButton((WidgetDesc*)desc);
+        p = new ("ControlButton") ControlButton(desc);
         widgets[count++] = p;
         break;
     case 47:
-        p = new ("ColorBackground") ColorBackground((WidgetDesc*)desc);
+        p = new ("ColorBackground") ColorBackground(desc);
         widgets[count++] = p;
         break;
     case 48: {
         UIStyle* tabs = FindStyle(styles, desc->style, 0xf);
         UIStyle* text = FindStyle(styles, desc->style, 3);
         void* first = tabs ? tabs->value : (void*)gGenericTabList;
-        p = new ("TopTabDisplay") TopTabDisplay(first, (WidgetDesc*)desc, text ? text->value : 0);
+        p = new ("TopTabDisplay") TopTabDisplay(first, desc, text ? text->value : 0);
         widgets[count++] = p;
         break;
     }
     case 51:
-        p = new ("TabBox") TabBox((WidgetDesc*)desc);
+        p = new ("TabBox") TabBox(desc);
         widgets[count++] = p;
         break;
     case 50: {
         UIStyle* range = FindStyle(styles, desc->style, 9);
         UIStyle* steps = FindStyle(styles, desc->style, 2);
-        p = new ("SimpleSlider") SimpleSlider((WidgetDesc*)desc, (float*)(range ? range->value : 0), steps ? *(int*)steps->value : 10,
+        p = new ("SimpleSlider") SimpleSlider(desc, (float*)(range ? range->value : 0), steps ? *(int*)steps->value : 10,
                                range ? IntBitsToFloat((s32)range->arg1) : 0.0f,
                                range ? IntBitsToFloat((s32)range->arg2) : 1.0f);
         widgets[count++] = p;
@@ -1049,14 +1049,14 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
     }
     case 52: {
         UIStyle* movie = FindStyle(styles, desc->style, 0x11);
-        p = new ("UISW2Movie") UISW2Movie((WidgetDesc*)desc, (SwfAnim*)(movie ? movie->value : 0));
+        p = new ("UISW2Movie") UISW2Movie(desc, (SwfAnim*)(movie ? movie->value : 0));
         widgets[count++] = p;
         break;
     }
     case 53: {
         UIStyle* texture = FindStyle(styles, desc->style, 0x12);
         UIStyle* frame = FindStyle(styles, desc->style, 2);
-        p = new ("DynoTexWidget") DynoTexWidget((WidgetDesc*)desc, (DynoTex*)(texture ? texture->value : 0), (int*)(frame ? frame->value : 0));
+        p = new ("DynoTexWidget") DynoTexWidget(desc, (DynoTex*)(texture ? texture->value : 0), (int*)(frame ? frame->value : 0));
         widgets[count++] = p;
         break;
     }
