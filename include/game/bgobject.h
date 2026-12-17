@@ -13,9 +13,7 @@ public:
     virtual void Update(void) = 0;  // 0xC
 };
 
-extern "C" {
   // add
                     // remove
-}
 
 #endif

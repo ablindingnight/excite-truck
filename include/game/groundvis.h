@@ -3,46 +3,29 @@
 
 #include "game/common.h"
 
-#ifdef __cplusplus
 struct UMat;
-#endif
-
-// groundvis.cpp: whether a point is over water.
-extern "C" int IsOverWater(const ValVec3& p);
 
 // groundvis.cpp's functions, as it defines them.
-#ifdef __cplusplus
+
 extern "C" {
-#endif
-
-int HasSwlmap(void);
-
-
-void ShutdownGroundVis(void);
-s32 GetWaterLayer(void);
 void InitGroundVis(void);
+void ShutdownGroundVis(void);
 void PrepareGroundSceneResources(void);
-void SetCurrentGroundSet(UMat* g);
-void BuildGroundForCurrentView(void);
-void BuildVisibleGround(const ValMatrix* cam);
-void DrawGround(void);
-int IsPositionOffRoad(const ValVec3* p);
-#ifdef __cplusplus
-}
-#endif
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-void DrawGroundPlacers(void);
-void DrawGroundSky(void);
-void DrawUIGround(void);
-void DrawWorldTrees(void);
-int IsCrystalMode(void);
 void LoadGroundTrees(void);
-#ifdef __cplusplus
+void BuildVisibleGround(const ValMatrix* cam);
+void BuildGroundForCurrentView(void);
+void DrawUIGround(void);
+void DrawGround(void);
+void DrawGroundPlacers(void);
+void DrawWorldTrees(void);
+void SetCurrentGroundSet(UMat* g);
+int IsPositionOffRoad(const ValVec3* p);
+// groundvis.cpp: whether a point is over water.
+int IsOverWater(const ValVec3& p);
+void DrawGroundSky(void);
+s32 GetWaterLayer(void);
+int HasSwlmap(void);
+int IsCrystalMode(void);
 }
-#endif
 
 #endif

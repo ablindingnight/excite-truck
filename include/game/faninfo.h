@@ -24,34 +24,17 @@ struct FanCell {
 };
 
 // faninfo.cpp's functions, as it defines them.
-#ifdef __cplusplus
+
 extern "C" {
-#endif
-
-FanCell*GetFanCell(short x, short z, int size);
-
-#ifdef __cplusplus
-}
-#endif
-
-extern "C" int PaintLayerWeight(short x, short z, int layer, u8 value, f32 strength);
-
-extern "C" void ComputeFanCellMaterial(short x, short z, int size);
-
-extern "C" void SetFanCellTreeFade(FanCell* fan_cell, s16 lod, f32 blend);
-
-extern "C" void SetTreeShadowOn(ValMatrix* m, u8 on);
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-void EndFanGround(void);
-void FanInfoSetVisibilityMasks(void);
-void FillDefaultFanCells(void);
 void InitFanGround(void);
-#ifdef __cplusplus
+void EndFanGround(void);
+FanCell*GetFanCell(short x, short z, int size);
+void ComputeFanCellMaterial(short x, short z, int size);
+void FillDefaultFanCells(void);
+void FanInfoSetVisibilityMasks(void);
+int PaintLayerWeight(short x, short z, int layer, u8 value, f32 strength);
+void SetFanCellTreeFade(FanCell* fan_cell, s16 lod, f32 blend);
+void SetTreeShadowOn(ValMatrix* m, u8 on);
 }
-#endif
 
 #endif

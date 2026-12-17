@@ -39,9 +39,7 @@ struct Shadow : Item {
     f32 mtx[2][4];   // offset 0x24
 };
 
-#ifdef __cplusplus
 extern "C" {
-#endif
 void InitXLObjects(void);
 void ShutdownXLObjects(void);
 void ClearXLObjects(void);
@@ -56,8 +54,6 @@ void AddStripToCellItems(FanCell* cell, u16** strip);
 void DrawPrio999Decals(ValVec3* verts, int nverts);
 void DrawTransparentObjects(ValVec3* verts, int nverts);
 void SetDecalTextureName(const char* name, int slot);
-#ifdef __cplusplus
 }
-#endif
 
 #endif

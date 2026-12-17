@@ -9,50 +9,29 @@ class CollShape;
 struct AnimInst;
 struct AnimRes;
 
-extern "C" ValMatrix* AddSolObj(CollShape* shape, const ValMatrix* placement_frame, s32 event);
-
-extern "C" AnimInst* CreateAnimationInstance(const char* name, int streaming, int flags);
-
-extern "C" void InitializeAnimationInstance(AnimInst* a, AnimRes* r, f32 t);
-
-extern "C" void ReleaseAnimRes(AnimRes* r);
-
-extern "C" AnimRes* LoadAnimationResource(const char* name);
-
-extern "C" void DrawAnimInst(AnimInst* a, const ValMatrix* m);
-
-extern "C" void SetAnimationLoopMode(AnimInst* a, int loop);
-
-extern "C" void LoadAnimationFrameData(AnimInst* a, f32 dt);
-
-extern "C" int IsAnimInstFinished(AnimInst* a);
-
-#ifdef __cplusplus
 extern "C" {
-#endif
-void EnsureTrackObjectsLoaded(RaceSetup*);
+AnimInst* CreateAnimationInstance(const char* name, int streaming, int flags);
+AnimRes* LoadAnimationResource(const char* name);
+void ReleaseAnimRes(AnimRes* r);
+void SetAnimationLoopMode(AnimInst* a, int loop);
+void InitializeAnimationInstance(AnimInst* a, AnimRes* r, f32 t);
+void LoadAnimationFrameData(AnimInst* a, f32 dt);
+void DrawAnimInst(AnimInst* a, const ValMatrix* m);
+int IsAnimInstFinished(AnimInst* a);
 void InitTrackObjects(RaceSetup* race);
-#ifdef __cplusplus
-}
-#endif
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-s32 AllocObjectHandles(s32 count);
-void DrawStaticObList(void);
-void DrawOneSidedAnimObjects(void);
-void DrawOneSidedStaticObjects(void);
+void ShutdownTrackObjects(void);
+void ResetTrackObjects(void);
+void EnsureTrackObjectsLoaded(RaceSetup*);
+void UpdateTrackAnimsAndSounds(void);
 void DrawTrackObjects(void);
+void DrawOneSidedAnimObjects(void);
+void DrawStaticObList(void);
+void DrawOneSidedStaticObjects(void);
+void PlaceObjectWithLift(const char* name, const ValMatrix* placement_frame, ValueNode* node);
+ValMatrix* AddSolObj(CollShape* shape, const ValMatrix* placement_frame, s32 event);
 void FinishTrackObjects(void);
 void LoadTrackObjectVolumes(void);
-void PlaceObjectWithLift(const char* name, const ValMatrix* placement_frame, ValueNode* node);
-void ResetTrackObjects(void);
-void ShutdownTrackObjects(void);
-void UpdateTrackAnimsAndSounds(void);
-#ifdef __cplusplus
+s32 AllocObjectHandles(s32 count);
 }
-#endif
 
 #endif

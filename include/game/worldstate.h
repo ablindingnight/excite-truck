@@ -48,6 +48,8 @@ struct WorldState {
     u8 anim[4];          // offset 0x2EE8
 };
 
+extern "C" {
+WorldState* GetWorld(void);
+}
 
-extern "C" WorldState* GetWorld(void);
 #endif

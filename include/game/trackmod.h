@@ -36,39 +36,27 @@ protected:
     }
 };
 
-#ifdef __cplusplus
 extern "C" {
-#endif
-void NormalizeVec3(ValVec3* v);
-#ifdef __cplusplus
-}
-#endif
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 void CalculateBillboardFrame(ValMatrix* billboard_frame);
-TrackMod* CreateAmbientColorModifier(void);
-TrackMod* CreateAxisFacingTrackModifier(void);
-TrackMod* CreateFacingTestTrackModifier(void);
-TrackMod* CreateFlareSource(void);
-TrackMod* CreateFogColorHandler(void);
 TrackMod* CreateGenericTrackModifier(void);
+TrackMod* CreatePointFacingHandler(void);
+TrackMod* CreateAxisFacingTrackModifier(void);
+TrackMod* CreateSkyTrackModifier(void);
+TrackMod* CreateSunTMH(void);
+TrackMod* CreateAmbientColorModifier(void);
+TrackMod* CreateShadowColorTrackModifier(void);
+TrackMod* CreateSunIntensityHandler(void);
+TrackMod* CreateFogColorHandler(void);
+TrackMod* CreateRotatorTrackModifier(void);
 TrackMod* CreateMultiFacingTrackModifier(void);
 TrackMod* CreateOptTerrain(void);
-TrackMod* CreatePinkTriangleManager(void);
-TrackMod* CreatePointFacingHandler(void);
-TrackMod* CreateRotatorTrackModifier(void);
-TrackMod* CreateScrollingTrackModifier(void);
-TrackMod* CreateShadowColorTrackModifier(void);
-TrackMod* CreateSkyTrackModifier(void);
-TrackMod* CreateSunIntensityHandler(void);
-TrackMod* CreateSunTMH(void);
-TrackMod* CreateWaterTrackModifier(void);
 TrackMod* CreateXfaderTrackModifier(void);
-#ifdef __cplusplus
+TrackMod* CreateFlareSource(void);
+TrackMod* CreateWaterTrackModifier(void);
+TrackMod* CreatePinkTriangleManager(void);
+TrackMod* CreateFacingTestTrackModifier(void);
+TrackMod* CreateScrollingTrackModifier(void);
+void NormalizeVec3(ValVec3* v);
 }
-#endif
 
 #endif

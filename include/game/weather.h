@@ -19,30 +19,17 @@ struct WeatherDef {
 };
 
 // weather.cpp's functions, as it defines them.
-#ifdef __cplusplus
+
 extern "C" {
-#endif
-
-WeatherDef*GetWeatherDef(void);
-
-void SetPlayerLightning(StatePacket* race);
-#ifdef __cplusplus
-}
-#endif
-
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-void ClearWeatherEffects(void);
 void ClearWeatherLoaded(void);
-void ForceLightning(void);
-void InitializeWeatherSounds(void);
 void InvalidateWeatherSettings(void);
+void InitializeWeatherSounds(void);
+void ClearWeatherEffects(void);
 void ResetLightning(void);
 void UpdateWeatherEffects(void);
-#ifdef __cplusplus
+void SetPlayerLightning(StatePacket* race);
+WeatherDef*GetWeatherDef(void);
+void ForceLightning(void);
 }
-#endif
 
 #endif
