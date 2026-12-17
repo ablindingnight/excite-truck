@@ -188,14 +188,12 @@ void QueueObjLoc(ObjList* list, const ValVec3* pos, u16 kind, f32 scale);
 
 extern "C" {
 
-static inline int NodeVisible(const Vec* center, f32 radius, f32 k, f32* dist) {
+static inline int NodeVisible(const ValVec3* center, f32 radius, f32 k, f32* dist) {
     // How far outside each cone a node may still lie and count as seen.
     f32 padH = 40.0f;
     f32 padV = 18.0f;
-    Vec d;
-    d.x = center->x - gGroundView.cam.pos.x;
-    d.y = center->y - gGroundView.cam.pos.y;
-    d.z = center->z - gGroundView.cam.pos.z;
+    ValVec3 d;
+    SubtractVec3(&d, *center, gGroundView.cam.pos);
     f32 depth = PSVECDotProduct(&d, &gGroundView.cam.rot.z);
     f32 r = radius * k;
     if (depth + r < gGroundView.znear || depth - r > gGroundView.zfar) {
@@ -641,7 +639,7 @@ static inline f32 GroundCellRadius(int half) {
 }
 
 // PROVISIONAL: original complete node center/vertical-scale query unproven.
-static inline f32 GroundNodeCenterScale(GroundNode* n, FanCell* cell, int half, Vec& center) {
+static inline f32 GroundNodeCenterScale(GroundNode* n, FanCell* cell, int half, ValVec3& center) {
     f32 k;
     if (half > 64) {
         center.x = n->x * gGroundCellSize;
@@ -709,7 +707,7 @@ void BuildVisibleGround(const ValMatrix* cam) {
         f32 dist = 0.0f;
         half = n->size / 2;
         f32 radius = GroundCellRadius(half);
-        Vec center;
+        ValVec3 center;
         f32 blend;
         f32 k;
         k = GroundNodeCenterScale(n, cell, half, center);

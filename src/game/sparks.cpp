@@ -236,10 +236,10 @@ void DrawAllSystems(void) {
     }
 }
 
-void AddExplosionSequence(const Vec* pos, FXSequence* seq, f32 scale) {
+void AddExplosionSequence(const ValVec3* pos, FXSequence* seq, f32 scale) {
     if (seq && (u32)gExplosions.count < 16) {
         gExplosions.ex[gExplosions.count].t = GetWorldTime();
-        gExplosions.ex[gExplosions.count].pos = *(const ValVec3*)pos;
+        gExplosions.ex[gExplosions.count].pos = *pos;
         gExplosions.ex[gExplosions.count].seq = seq;
         gExplosions.count++;
     }
