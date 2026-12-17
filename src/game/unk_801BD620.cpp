@@ -1420,10 +1420,9 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             normalContactSpeed.x = dotScratch.x;
             normalContactSpeed.x += dotScratch.y;
             normalContactSpeed.x += dotScratch.z;
-            SolverVector normalForceCeilingValue;
-            maxNormalForce = zero + (zero + kSolverNormalForceUpperBound);
+            SolverVector normalForceCeilingValue(zero + kSolverNormalForceUpperBound);
+            maxNormalForce = zero + normalForceCeilingValue.x;
             minNormalForce = zero + (zero + zero);  // the game computes x + x
-            normalForceCeilingValue.x = zero + kSolverNormalForceUpperBound;
             weightedContactDamping.x = contactDamping.x * contactWeight.y;
             SolverVector normalForceUpper;
             SolverVector upperLimitedNormalForce;
@@ -1536,7 +1535,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             frictionLimitValue.y = (normalForce.y * frictionCoefficient.y);
             SolverVector frictionLimitFloorValue((zero + kSolverFrictionForceFloor));
             SolverVector frictionLimitLower;
-            minFrictionLimit = zero + (zero + kSolverFrictionForceFloor);
+            minFrictionLimit = zero + frictionLimitFloorValue.x;
             frictionLimitLower.y = minFrictionLimit;
             SolverVector limitedFrictionLimit;
             limitedFrictionLimit.y = (MaxF(frictionLimitValue.y, frictionLimitLower.y));
