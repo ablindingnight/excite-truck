@@ -28,10 +28,10 @@ int FindFirstFile(const char* pattern, char* name, s32 n);  // find first
 int FileFindNext(int h, char* name, s32 n);                // find next
 void FileFindClose(int h);                                  // find close
 void CopyStringWithLimit(char* dst, const char* src, s32 n);
-int LoadStreamFile(const char* path);
-void GetStreamFileOffsetAndSize(int h, s32* sector, s32* size);
+int LoadStreamFile(const char* name);
+void GetStreamFileOffsetAndSize(int idx, s32* start, s32* size);
 int ReadStreamSector(s32 sector, void* buf, s32 size);  // start read
-int IsStreamReadDone(int h);                            // read done
+int IsStreamReadDone(int id);                            // read done
 void CloseStreamFile(int file);                           // finish read
 char* strlwr(char* s);
                       // MemFree

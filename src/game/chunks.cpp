@@ -84,8 +84,7 @@ struct CarColor {
 
 class CarChunks : public Chunks {
 public:
-public:
-    CarChunks(ValueNode* vn, const char* base);
+public: CarChunks(ValueNode* node, const char* base);
     virtual ~CarChunks(void);
     virtual void Reset(void);
     virtual void Update(void);
@@ -106,7 +105,7 @@ public:
 
 class TerrainChunks : public Chunks {
 public:
-    TerrainChunks(ValueNode* vn, const char* base, int inst, const char* remap);
+    TerrainChunks(ValueNode* node, const char* base, int inst, const char* remap);
     virtual ~TerrainChunks(void);
     virtual void Reset(void);
     virtual void Update(void);
@@ -125,7 +124,7 @@ public:
 
 class WoodChunks : public Chunks {
 public:
-    WoodChunks(ValueNode* vn, const char* base, int inst, const char* remap);
+    WoodChunks(ValueNode* node, const char* base, int inst, const char* remap);
     virtual ~WoodChunks(void);
     virtual void Reset(void);
     virtual void Update(void);

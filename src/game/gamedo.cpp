@@ -79,8 +79,8 @@ void fn_8023B5E0(void);
 }
 
 // gameloop.cpp / raceload.cpp (C++ linkage)
-void PreloadRace(RaceSetup* rs, DAVMap* dav);
-void UnloadRace(RaceSetup* rs);
+void PreloadRace(RaceSetup* setup, DAVMap* map);
+void UnloadRace(RaceSetup* setup);
 
 
 int gDirectToTrackPlayers = 1;  // players for direct-to-track starts

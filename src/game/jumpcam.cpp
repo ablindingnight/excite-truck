@@ -7,7 +7,7 @@
 #include "game/deity.h"
 
 // Address-only name kept private until the function has a proven role.
-extern "C" void fn_802C2C68(int a, int b);
+extern "C" void fn_802C2C68(int , int );
 #include <string.h>
 #include "game/common.h"
 #include "game/carbody.h"
