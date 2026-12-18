@@ -17,6 +17,7 @@ class UIWidget;
 #include "game/uitext.h"
 #include "game/musicplr.h"
 #include "game/vidsetup.h"
+#include "game/ptrint.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -660,7 +661,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         UIStyle* column = FindStyle(styles, desc->name, 0xd);
         p = new ("Column")
             Column(desc, (UITable*)(column ? column->value : gGenericUITable),
-                   (int)(column ? column->arg1 : 0));
+                   (int)(PtrInt)(column ? column->arg1 : 0));
         widgets[count++] = p;
         break;
     }
@@ -762,14 +763,14 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
             }
         }
         p = new ("IntArrowBtn")
-            IntArrowBtn(desc->x, desc->y + 1, (int*)value, (int)low, (int)high, -1, GetUIArrowImage(0, 1));
+            IntArrowBtn(desc->x, desc->y + 1, (int*)value, (int)(PtrInt)low, (int)(PtrInt)high, -1, GetUIArrowImage(0, 1));
         widgets[count++] = p;
         if (desc->dx - 37 > 10) {
             p = new ("IntSlider")
-                IntSlider(desc->x + 21, desc->y, desc->dx - 37, desc->dy, (int*)value, (int)low, (int)high);
+                IntSlider(desc->x + 21, desc->y, desc->dx - 37, desc->dy, (int*)value, (int)(PtrInt)low, (int)(PtrInt)high);
             widgets[count++] = p;
         }
-        p = new ("IntArrowBtn") IntArrowBtn(desc->x + desc->dx - 14, desc->y + 1, (int*)value, (int)low, (int)high, 1,
+        p = new ("IntArrowBtn") IntArrowBtn(desc->x + desc->dx - 14, desc->y + 1, (int*)value, (int)(PtrInt)low, (int)(PtrInt)high, 1,
                                             GetUIArrowImage(1, 1));
         widgets[count++] = p;
         break;
@@ -779,8 +780,8 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         float low = 0.0f;
         float high = 1.0f;
         if (range) {
-            low = IntBitsToFloat((s32)range->arg1);
-            high = IntBitsToFloat((s32)range->arg2);
+            low = IntBitsToFloat((s32)(PtrInt)range->arg1);
+            high = IntBitsToFloat((s32)(PtrInt)range->arg2);
         }
         if ((f32)__fabs(low - high) <= __float_epsilon[0]) {
             break;
@@ -906,7 +907,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
             buffer = input->value;
             capacity = input->arg1;
         }
-        p = new ("Input") Input(desc->x, desc->y, desc->dx, 10, (char*)buffer, (int)capacity, 1, desc->flags, 0);
+        p = new ("Input") Input(desc->x, desc->y, desc->dx, 10, (char*)buffer, (int)(PtrInt)capacity, 1, desc->flags, 0);
         widgets[count++] = p;
         break;
     }
@@ -1067,7 +1068,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         UIStyle* steps = FindStyle(styles, desc->style, 2);
         p = new ("SimpleSlider") SimpleSlider(
             desc, (float*)(range ? range->value : 0), steps ? *(int*)steps->value : 10,
-            range ? IntBitsToFloat((s32)range->arg1) : 0.0f, range ? IntBitsToFloat((s32)range->arg2) : 1.0f);
+            range ? IntBitsToFloat((s32)(PtrInt)range->arg1) : 0.0f, range ? IntBitsToFloat((s32)(PtrInt)range->arg2) : 1.0f);
         widgets[count++] = p;
         break;
     }
@@ -1191,13 +1192,13 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
         switch (s->kind) {
         case 6: {
             gUIWidgetGroup = 0;
-            UIHotKey* key = new ("HotKey") UIHotKey(s->arg1, (u16)(u32)s->arg2, s->value);
+            UIHotKey* key = new ("HotKey") UIHotKey(s->arg1, (u16)(UPtrInt)s->arg2, s->value);
             WidgetWindowAddWidget(win, key, -1);
             gUIWidgetGroup = -1;
             break;
         }
         case 8:
-            switch ((int)s->arg1) {
+            switch ((int)(PtrInt)s->arg1) {
             case kMenuCallbackOpen:
                 win->open = (void (*)(void))s->value;
                 break;
@@ -1543,8 +1544,8 @@ extern "C" s32 default_ok_dialog_poll(void) {
 inline int UIHotKey::HandleKey(int pressed) {
     if ((u32)pressed == key) {
         s32 (*callback)(s32) = (s32 (*)(s32))action;
-        if (callback == 0 || callback((s32)param) != 0) {
-            SetWidgetWindowResult((s32)param);
+        if (callback == 0 || callback((s32)(PtrInt)param) != 0) {
+            SetWidgetWindowResult((s32)(PtrInt)param);
         }
         return 1;
     }
