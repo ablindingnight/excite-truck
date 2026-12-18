@@ -728,7 +728,7 @@ void WaterSystem::Draw(void) {
     RVec3 anchor(cam.pos.x, 0.0f, cam.pos.z);
     BeginGroundDraw();
     TexMtx m = {{{0.04f, 0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.04f, 0.0f}}};
-    m.m[0][3] = fmod(0.39999998f * GetWorldTime(), 1.0);
+    m.m[0][3] = fmod(0.04f * 10.0f * GetWorldTime(), 1.0);
     LoadTextureMatrix(2, m.m);
     f32 sh = cam.pos.y;
     sh = MaxF(0.25f * sh, 1.0f);

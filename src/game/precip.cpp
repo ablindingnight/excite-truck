@@ -603,7 +603,7 @@ void SnowSystem::Frustum(void) {
     GetViewRect(&x, &y, &w, &h, view);
     f32 t = tan(half);
     tanHalf = t;
-    f32 k = 0.0050000004f;
+    f32 k = 0.1f * 0.05f;
     f32 s = f + n;
     f32 b = -0.1f * s - 2.0f * f * n;
     f32 c = n * (f * k) - 0.05f * (w * (4.0f * n)) * (f - n) / (2.0f * t);
