@@ -213,9 +213,9 @@ void AddSkidRibbonSegment(const ValVec3* p, const ValVec3* tan, const ValVec3* s
             v->pos.y = tp.y + gSkidTriStrip.p0.y * (1.0f + (2.0f * t3 - 3.0f * t2));
             v->pos.z = tp.z + gSkidTriStrip.p0.z * (1.0f + (2.0f * t3 - 3.0f * t2));
             v->pos.x += a.x * (-2.0f * t3 + 3.0f * t2);
-            f32* w = &v->pos.y;
-            w[0] += a.y * (-2.0f * t3 + 3.0f * t2);
-            w[1] += a.z * (-2.0f * t3 + 3.0f * t2);
+            f32 k = -2.0f * t3 + 3.0f * t2;
+            v->pos.y += a.y * k;
+            v->pos.z += a.z * k;
             v->u = 0.0f;
             v->v = t;
             v->color = c;
