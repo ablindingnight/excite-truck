@@ -254,7 +254,8 @@ void UpdateHingedParts(CarBody* car) {
             if (joint_state->angle > 1.0f) {
                 joint_state->angle = 1.0f;
                 joint_state->spin = MinF(joint_state->spin, 0.0f);
-            } else if (joint_state->angle < 0.044999998f) {
+            } else if (joint_state->angle < 0.9f * 0.05f) {
+                // The two factors are unproven: only their product is known.
                 if ((GetPhysicsRaceOpts()->type & 0x4000) && joint_state->spin < 0.0f && RandomInt(4, 10) < 1) {
                     joint_state->angle = 0.0f;
                     joint_state->spin = 0.0f;
