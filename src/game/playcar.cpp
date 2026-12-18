@@ -125,7 +125,7 @@ s32 gHybridDriverCount;
 f32 lbl_8055E51C;
 u8 gDriverWarningShown;
 u8 lbl_8055E521;
-u8 lbl_8055E522;
+u8 gCheckCarProgress;
 u8 gShowDriverWarnings;
 s32 gRecordedFrameCount;
 u8 gForceAiDriver;
@@ -268,9 +268,9 @@ CollVolume* BuildLocalPlayerCar(void) {
     HybridDriver* hyb;
     RaceOpts* prof = GetPhysicsRaceOpts();
     IDriver* ctl = GetGameMode()->CreateDriver();
-    lbl_8055E522 = (prof->type >> 8) & 1;
+    gCheckCarProgress = (prof->type >> 8) & 1;
     if (prof->type == kEventCrush) {
-        lbl_8055E522 = 0;
+        gCheckCarProgress = 0;
     }
     if (!ctl) {
         if (prof->type & kEventRaceFlag) {
@@ -623,7 +623,7 @@ void HybridDriver::UpdateControls(void) {
             progress_distance = Mph(40.0f) + (dist - kSix * Mph(40.0f));
         }
     }
-    if (IsChalListOpen() || !lbl_8055E522) {
+    if (IsChalListOpen() || !gCheckCarProgress) {
         progress_time = now;
         can_progress = 1;
     }
