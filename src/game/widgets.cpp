@@ -2281,7 +2281,7 @@ int Input::HandleKey(int key) {
     int capacity = this->capacity * stride;
     if (!focused) return 0;
     WidgetMarkDirty(this);
-    if ((unsigned int)key >= 0x160 && (unsigned int)key <= 0x169) key = (unsigned short)(key + 0xfed0);
+    if (key >= 0x160u && key <= 0x169u) key = (unsigned short)(key + 0xfed0);
     switch (key) {
         case kKeyHome:
             cursor = 0;
