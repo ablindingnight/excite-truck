@@ -517,17 +517,16 @@ extern "C" void StepControlsChoice(ControlsChoiceFields* self, int direction) {
 }
 
 ControlsChoiceFields::ControlsChoiceFields(const Binding* value) {
-    ControlsChoiceFields* self = this;
-    self->selected = -1;
-    int i = GetControlCount(self);
+    selected = -1;
+    int i = GetControlCount(this);
     while (i-- > 0) {
         Binding candidate;
         candidate.pad = 0;
         candidate.latched = 0;
         BindInputByIndex(&candidate, i);
-        if (candidate.type == value->type && candidate.bits == value->bits) self->selected = i;
+        if (candidate.type == value->type && candidate.bits == value->bits) selected = i;
     }
-    UpdateControlChoiceLabel(self);
+    UpdateControlChoiceLabel(this);
 }
 
 extern "C" void GetControlChoiceBinding(ControlsChoiceFields* self, Binding* out) {
