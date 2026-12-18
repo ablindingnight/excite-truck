@@ -51,19 +51,18 @@ void SaveRoadOpacityTga(void) {
     }
 }
 
-#pragma push
-#pragma global_optimizer off  /* Exact with the optimizer off for this function, the setting filecd.cpp and sdmp3.cpp also have; original spelling unproven. */
 void SetRoadOpacityPixel(int x, int z, u32 opacity) {
     if (gRoadOpacityImage) {
         u32 c = ARGB(opacity, opacity, opacity, opacity);
         s16 px = WorldToRoadOpacityPixel(x);
         s16 pz = WorldToRoadOpacityPixel(z);
         SimpleTGA* im = gRoadOpacityImage;
-        int row = im->height - 1 - pz;
-        im->pixels[px + row * im->width] = c;
+        // The image is stored bottom row first.
+        int i = im->height - 1 - pz;
+        i = px + i * im->width;
+        im->pixels[i] = c;
         SetTexturePixelI4(GetGxTexture(gRoadOpacityTexture), px, pz, c);
     }
 }
-#pragma pop
 
 }  // extern "C"
