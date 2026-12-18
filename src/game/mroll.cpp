@@ -50,7 +50,7 @@ void __construct_array(void* p, void* ctor, void* dtor, u32 size, u32 n);
 // One player's joined slot ("get_player_info").
 struct JoinSlot {
     s32 id;      // offset 0x0
-    u32 unk4;    // offset 0x4
+    u32 car_class;    // offset 0x4
     u32 car;     // offset 0x8
     u32 color;   // offset 0xC
 };
@@ -286,14 +286,14 @@ struct StatPanel {
 // The car picker: steps through the car list and updates the colour chooser and stat panel.
 class CarPicker : public MenuWidget {  /* Class name unproven */
 public:
-    CarPicker(s32* unk9COut, s32* idOut, ColorPick* colors, StatPanel* stats, CarUIScreen* screen);
+    CarPicker(s32* carClassOut, s32* idOut, ColorPick* colors, StatPanel* stats, CarUIScreen* screen);
     virtual ~CarPicker(void) { delete list; }
     virtual const char* Current(void);
     virtual void Prev(void);
     virtual void Next(void);
     virtual int Unlocked(void);  /* Helper name unproven */
 
-    s32* unk9COut;         // offset 0x10
+    s32* carClassOut;         // offset 0x10
     s32* idOut;            // offset 0x14
     ColorPick* colors;     // offset 0x18
     StatPanel* stats;      // offset 0x1C
@@ -310,7 +310,7 @@ public:
             const char* c = list->Name(i);
             VehicleInfo* v = FindVehicleNamed(c, 0);
             *idOut = v->id;
-            *unk9COut = v->car_class;
+            *carClassOut = v->car_class;
             SafeStrCopy(chassis, c, 0x20);
             SafeStrCopy(name, v->display_name, 0x20);
             unlocked = list->Unlocked(index);
@@ -477,7 +477,7 @@ struct RollPanel {
     s32 colorIndex;      // offset 0x578
 
     RollPanel(JoinSlot* s, int flag) : screen(0), color(&s->color, &colorIndex, &screen), stats(),
-        picker((s32*)&s->unk4, (s32*)&s->car, &color, &stats, &screen), sel(&s->id, (u8*)&screen) {
+        picker((s32*)&s->car_class, (s32*)&s->car, &color, &stats, &screen), sel(&s->id, (u8*)&screen) {
         AddCarSelectionItem(&sel, &picker);
         AddCarSelectionItem(&sel, &color);
         SetStatPanelFlag(&stats, flag);
@@ -655,8 +655,8 @@ CarSel::CarSel(s32* slot, u8* car) {
 }
 
 
-CarPicker::CarPicker(s32* unk9COut, s32* idOut, ColorPick* colors, StatPanel* stats, CarUIScreen* screen) {
-    this->unk9COut = unk9COut;
+CarPicker::CarPicker(s32* carClassOut, s32* idOut, ColorPick* colors, StatPanel* stats, CarUIScreen* screen) {
+    this->carClassOut = carClassOut;
     this->idOut = idOut;
     this->colors = colors;
     this->stats = stats;

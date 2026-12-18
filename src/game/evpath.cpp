@@ -134,7 +134,7 @@ public:
     IBracket* cup;    // offset 0x60
     u8 still;          // offset 0x64: no ease-in
     f32 timer;         // offset 0x68
-    s32 f6C;           // offset 0x6C
+    s32 baseX;           // offset 0x6C
     s32 style;         // offset 0x70
     char progress[10]; // offset 0x74: "done/total"
     char title[50];    // offset 0x7E: icon file
@@ -1243,7 +1243,7 @@ inline void EvCupBar::Enter(void) {
     if (cup) {
         m.vis = 0;
         JumpTo(GetX(), GetY());
-        f6C = GetX();
+        baseX = GetX();
         timer = 0.0f;
         if (cup) {
             if (cup->AllDone() && !perfect) {

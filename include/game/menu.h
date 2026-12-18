@@ -143,8 +143,8 @@ struct MenuDesc {
     const char* layout;  // offset 0x0
     MenuItem* items;     // offset 0x4
     int (*poll)(int*);   // offset 0x8
-    int unkC;            // offset 0xC
-    int unk10;           // offset 0x10
+    int foreLayout;            // offset 0xC
+    int backLayout;           // offset 0x10
 };
 
 // A slider row (type 9): the int argument words carry the range's two floats as their bits. The game reads each

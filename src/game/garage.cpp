@@ -251,7 +251,7 @@ public:
     char aaaText[0x10]; // offset 0x50
     char chassis[0x20]; // offset 0x60
     char name[0x40];    // offset 0x80
-    s32 fC0;            // offset 0xC0
+    s32 locker;            // offset 0xC0
     s32 icon;           // offset 0xC4, the star icon of an extreme car (-1 = none)
     CarIconTable* icons;    // offset 0xC8
     CarEntry* entries;  // offset 0xCC
@@ -414,7 +414,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
                     MenuItem("#car_name", cars.Name(), NoCaption()),
                     MenuItem("#color_name", paint.colorText, NoCaption()),
                     MenuItem("#car_position", 5, &ui.state, 0, 0),
-                    MenuItem("#locker", 2, &cars.fC0, 0, 0),
+                    MenuItem("#locker", 2, &cars.locker, 0, 0),
                     MenuItem("#car_bar_color", BarArt(bar), NoCaption()),
                     MenuItem("#races_run", cars.racesText, NoCaption()),
                     MenuItem("#aaa", cars.aaaText, NoCaption()),
@@ -510,7 +510,7 @@ inline void CarSlotList::ShowCar(s32 sel) {
     const char* name = list->Name(sel);
     VehicleInfo* info = FindVehicleNamed(name, 0);
     const char* base = name;
-    if (GetVehicleColor(info, 0)->unk8 && list->IsExtreme(sel)) {
+    if (GetVehicleColor(info, 0)->extreme && list->IsExtreme(sel)) {
         name = list->ExtremeName(sel);
     }
     VehicleInfo* vehicle = FindVehicleNamed(name, 0);
@@ -600,7 +600,7 @@ CarSlotList::CarSlotList(SessionScreen* list, s32* color, s32* car, StatPanel* p
                 GamePanic("mvehicle: can't find %s in caricons.val", name);
             }
         }
-        int on = GetVehicleColor(e->vehicle, 0)->unk8 && e->extreme;
+        int on = GetVehicleColor(e->vehicle, 0)->extreme && e->extreme;
         SlotAnim* s = &slots[i];
         if (on != s->sel) {
             s->sel = on;
@@ -614,7 +614,7 @@ CarSlotList::CarSlotList(SessionScreen* list, s32* color, s32* car, StatPanel* p
     this->sel = sel;
     pos = sel;
     ShowCar(sel);
-    fC0 = 1;
+    locker = 1;
 }
 
 }  // extern "C"
@@ -868,7 +868,7 @@ int CarPick::Key(int key) {
         u8 extreme = entry->extreme;
         if (extreme) {
             if (NearZero(fmod(AbsFloat(slots[sel].t), 1.0))) {
-                paint->unk8 = !paint->unk8 && extreme;
+                paint->extreme = !paint->extreme && extreme;
                 ShowCar(SelectedCar());
             } else {
                 SuppressKeySound();
@@ -1020,10 +1020,10 @@ int ColorPick::Key(int key) {
 void CarSlotList::Update(void) {
     int on;
     int i;
-    fC0 = ui->tint == 0;
+    locker = ui->tint == 0;
     for (i = 0; i < count; i++) {
         CarEntry* entry = &entries[i];
-        on = GetVehicleColor(entry->vehicle, 0)->unk8 && entry->extreme;
+        on = GetVehicleColor(entry->vehicle, 0)->extreme && entry->extreme;
         SlotAnim* slot_anim = &slots[i];
         if (on != slot_anim->sel) {
             slot_anim->sel = on;

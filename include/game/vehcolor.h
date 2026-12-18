@@ -7,7 +7,7 @@
 struct VehicleColor {
     s32 body;  // offset 0x0
     s32 trim;  // offset 0x4
-    u8 unk8;   // offset 0x8
+    u8 extreme;   // offset 0x8
 };
 
 #endif

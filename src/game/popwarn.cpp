@@ -409,8 +409,8 @@ void ShowWiiStrap(void) {
     desc.layout = "WiiStrap.lyt";
     desc.items = items;
     desc.poll = 0;
-    desc.unkC = 0;
-    desc.unk10 = 0;
+    desc.foreLayout = 0;
+    desc.backLayout = 0;
     SkipWindowCloseSound();
     UIDoMappedDialog(&desc, -999, -999, 1);
 }
@@ -757,8 +757,8 @@ int ShowTechDemo(void) {
     };
     desc.items = items;
     desc.poll = 0;
-    desc.unkC = 0;
-    desc.unk10 = 0;
+    desc.foreLayout = 0;
+    desc.backLayout = 0;
     return UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
@@ -779,8 +779,8 @@ int ShowMultiMenu(void) {
     desc.layout = "main_2.lyt";
     desc.items = items;
     desc.poll = 0;
-    desc.unkC = 0;
-    desc.unk10 = 0;
+    desc.foreLayout = 0;
+    desc.backLayout = 0;
     return UIDoMappedDialog(&desc, -999, -999, 1);
 }
 

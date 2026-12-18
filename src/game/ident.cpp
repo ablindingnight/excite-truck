@@ -38,7 +38,7 @@ struct IdentInfo {
 };
 
 struct IdentField {
-    s32 unk0;
+    s32 tag;
     s32 unk4;
     void** ptr;              // offset 0x8, set to this slot's copy
     u32 size;                // offset 0xC
@@ -62,7 +62,7 @@ void IdentSaveEvent(int event);
 void IdentRegisterField(s32 a, s32 b, void** ptr, u32 size, IdentFieldClear clear) {
     IdentField* f = &gIdentFields[gIdentFieldCount];
 
-    f->unk0 = a;
+    f->tag = a;
     f->unk4 = b;
     f->ptr = ptr;
     f->size = size;

@@ -310,7 +310,7 @@ void Statistic::Commit(void) {
         entry->values[slot].set = 1;
         v = GetPlayerVehicle(0);
         c = GetVehicleColor(v, 0);
-        entry->values[slot].choice = PackChoice(v->index, c->trim, c->unk8);
+        entry->values[slot].choice = PackChoice(v->index, c->trim, c->extreme);
         MarkIdentityUsed(identity);
     }
     dirty = 0;
@@ -746,7 +746,7 @@ int AddHighScore(int identity, s32 event, s32 key, const char* player, s32 score
             hs.time = time;
             v = GetPlayerVehicle(0);
             c = GetVehicleColor(v, 0);
-            hs.choice = PackChoice(v->index, c->trim, c->unk8);
+            hs.choice = PackChoice(v->index, c->trim, c->extreme);
             list->count = list->count > NUM_HIGH_SCORES - 1 ? NUM_HIGH_SCORES - 1 : list->count;
             memmove(&list->entries[pos] + 1, &list->entries[pos], (list->count - pos) * sizeof(HighScore));
             list->entries[pos] = hs;

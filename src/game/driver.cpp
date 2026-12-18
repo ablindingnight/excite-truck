@@ -544,7 +544,7 @@ void PickVehicleColor(const VehicleInfo* vehicle, int slot, VehicleColor* out) {
 
     memset(out, 0, sizeof(VehicleColor));
     color_index = vehicle->default_color;
-    out->unk8 = 0;
+    out->extreme = 0;
     if (color_index >= 0) {
         color_index = (color_index + slot) % vehicle->num_colors;
         out->body = color_index;
