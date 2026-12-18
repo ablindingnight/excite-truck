@@ -306,9 +306,8 @@ GXTex* create_generic_texture(const GXTexDesc* d, const char* name) {
     return t;
 }
 
-// Helper name unproven: bytes per CI4 row (two texels each). Used in place as the inner bound it stays a separate w / 2
-// (retail recomputes it after the named row); a plain `x < w / 2` here is CSE'd with row (315/318).
-static inline int BytesAcross(int w) { return w / 2; }
+// CI4 indices and I4 intensities both occupy one nibble per texel.
+static inline int Packed4Bytes(int texels) { return texels / 2; }
 
 void SwizzlePal4Texture(GXTexDesc* d, const char*) {
     s32 w = d->w;
@@ -318,8 +317,7 @@ void SwizzlePal4Texture(GXTexDesc* d, const char*) {
     tex = img->tex;
     int i;
     u8* pixel_byte = tex;
-    // Bound as a plain expression (the unroller duplicates its srawi); the byte read once into a local.
-    for (i = 0; i < w * h / 2; i++) {
+    for (i = 0; i < Packed4Bytes(w * h); i++) {
         u8 indices = *pixel_byte;
         *pixel_byte = indices >> 4 | indices << 4;
         pixel_byte++;
@@ -332,7 +330,7 @@ void SwizzlePal4Texture(GXTexDesc* d, const char*) {
     // Copied into GX 8x8 CI4 tiles. y and x are this function's locals (as inline locals they were coloured first).
     const u8* src = tmp;
     for (int y = 0; y < h; y++) {
-        for (int x = 0; x < BytesAcross(w); x++) {
+        for (int x = 0; x < Packed4Bytes(w); x++) {
             tex[((y / 8) * (row / 4) + x / 4) * 32 + (y % 8) * 4 + x % 4] = src[y * row + x];
         }
     }
@@ -388,7 +386,7 @@ GXTex* InitializeTextureWithAlpha(const GXTexDesc* d, const char* name) {
     t->hasAlpha = 1;
     GXGetTexBufferSize((u16)w, (u16)h, 14, GX_FALSE, 1);
     u8* alpha = d->data->alpha;
-    DCFlushRange(alpha, (u32)(w * h / 2));
+    DCFlushRange(alpha, Packed4Bytes(w * h));
     int mip = MipMapped(d->lods);
     GXInitTexObj(&t->obj2, alpha, (u16)w, (u16)h, GX_TF_I4, GX_REPEAT, GX_REPEAT, (GXBool)mip);
     if (mip) {
