@@ -290,7 +290,7 @@ public:
     virtual void Update(void);
     virtual int vf14(int car, s32 ai);
     virtual int vf1C(int x);
-    virtual void vf18(int a, int b, const RVec3* point, const RVec3* vector);
+    virtual void OnCarContact(int a, int b, const RVec3* point, const RVec3* vector);
     CrushTarget targets[kRaceCarSlots];  // offset 0x4
     s32 nCars;               // offset 0x124
     CrushMaster* master;     // offset 0x128
@@ -1296,7 +1296,7 @@ static inline void Punt(int attacker, int victim) {
     BreakOffDetachedParts(victim_car);
 }
 
-inline void CrushSubTaskMgr::vf18(int a, int b, const RVec3* point, const RVec3* vector) {
+inline void CrushSubTaskMgr::OnCarContact(int a, int b, const RVec3* point, const RVec3* vector) {
     if (master->IsCarActive(a) && master->IsCarActive(b)) {
         CrushMaster* m;
         int victim = -1;

@@ -651,7 +651,7 @@ void DeityCar::Update(void) {
     }
 }
 
-void DeityCar::v28(V2* pos, f32* speed, u32* flags) {
+void DeityCar::GetDriveTarget(V2* pos, f32* speed, u32* flags) {
     *flags = 0;
     if (gDeityAI) {
         gDeityAI->GetDriveTarget(pos, speed, index, &ai, flags);
@@ -1044,7 +1044,7 @@ s32 GetLeaderLap(void) { return gLeaderLap; }
 
 void NotifyDeityCarContact(CarBody* a, CarBody* b, const RVec3* point, const RVec3* vector) {
     if (gDeityAI) {
-        gDeityAI->vf18(a->index, b->index, point, vector);
+        gDeityAI->OnCarContact(a->index, b->index, point, vector);
     }
 }
 

@@ -1331,7 +1331,7 @@ void PlayerDriver::ReadControls(void) {
     target.x = 0.0f;
     target.y = 0.0f;
     targetSpeed = 0.0f;
-    body->src->v28(&target, &targetSpeed, &flags);
+    body->src->GetDriveTarget(&target, &targetSpeed, &flags);
 }
 
 

@@ -1067,7 +1067,7 @@ void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 t) {
     if (DbgFlag(0x20)) {
         ChaseLineTargets(driver, target);
     }
-    driver->deity->v28(target, &target->speed, &driver->flags);
+    driver->deity->GetDriveTarget(target, &target->speed, &driver->flags);
 }
 
 void ComputeAiOffsetTargetLine(AIDriver* driver, AITarget* target, f32 t) {

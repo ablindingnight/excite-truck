@@ -43,7 +43,7 @@ struct DState {
 
 // The race director's per-car interface (CarBody::src, GetDeityCarByIndex), DeityCar's abstract base: its 0x40 table
 // follows DeityCar's in .data (zero slots = pure virtuals). Its six default implementations are tiny inline stubs;
-// the kept copies were emitted first by carbody (v14, IsImpaired, ClearImpaired), playcar (v28), aicar (v2C) and
+// the kept copies were emitted first by carbody (v14, IsImpaired, ClearImpaired), playcar (GetDriveTarget), aicar (v2C) and
 // crushmaster (Impair), each right after its first virtual caller through a DeityBlob* (weak, first definition wins). The inline
 // destructor's copy and the weak table come from DeityCar's constructor in deity.cpp. Class and member names unproven.
 struct DeityBlob {
@@ -55,7 +55,7 @@ struct DeityBlob {
     virtual LineFollower* Line(void) = 0;     // 0x1C
     virtual CarBody* Car(void) = 0;              // 0x20
     virtual void v24(void) = 0;               // 0x24
-    virtual void v28(V2* pos, f32* speed, u32* flags) {}  // 0x28
+    virtual void GetDriveTarget(V2* pos, f32* speed, u32* flags) {}  // 0x28
     virtual void v2C(V2* pos, f32* speed, u32* flags) {}  // 0x2C
     virtual void Impair(int who) {}           // 0x30
     virtual void ClearImpaired(void) {}       // 0x34
@@ -74,7 +74,7 @@ public:
     virtual LineFollower* Line(void);     // 0x1C
     virtual CarBody* Car(void);              // 0x20
     virtual void v24(void);               // 0x24
-    virtual void v28(V2* pos, f32* speed, u32* flags);  // 0x28
+    virtual void GetDriveTarget(V2* pos, f32* speed, u32* flags);  // 0x28
     virtual void v2C(V2* pos, f32* speed, u32* flags);  // 0x2C
     virtual void Impair(int who);         // 0x30
     virtual void ClearImpaired(void);     // 0x34
