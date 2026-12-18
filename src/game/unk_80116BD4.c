@@ -809,46 +809,38 @@ s32 BinkDoFrame(StreamPlayer *player) {
                 RADCB_suspend_callback(gBinkCallbackHandler, player->queue);
             }
             while (remaining != 0) {
-                uintptr_t writeOffset;
-                uintptr_t decodeOffset = (uintptr_t)j * sizeof(StreamTrack);
-                t = (StreamTrack *)(decodeOffset + (uintptr_t)player->tracks);
-                room = t->ringSize - t->available;
-                BinkAudioDecompress((BinkAudio8011 *)t->handle, &out, &len, src, &src);
+                room = player->tracks[j].ringSize - player->tracks[j].available;
+                BinkAudioDecompress((BinkAudio8011 *)player->tracks[j].handle, &out, &len, src, &src);
                 if (len > remaining) {
                     len = remaining;
                 }
                 remaining -= len;
                 if (len > room) {
-                    uintptr_t readOffset;
                     over = len - room;
                     player->tracks[j].readPtr += over;
                     level = OSDisableInterrupts();
                     t = &player->tracks[j];
                     t->available -= over;
                     OSRestoreInterrupts(level);
-                    readOffset = (uintptr_t)j * sizeof(StreamTrack);
-                    t = (StreamTrack *)(readOffset + (uintptr_t)player->tracks);
-                    if (t->readPtr >= t->ringEnd) {
-                        t->readPtr -= t->ringSize;
+                    if (player->tracks[j].readPtr >= player->tracks[j].ringEnd) {
+                        player->tracks[j].readPtr -= player->tracks[j].ringSize;
                     }
                 }
                 level = OSDisableInterrupts();
                 t = &player->tracks[j];
                 t->available += len;
                 OSRestoreInterrupts(level);
-                writeOffset = (uintptr_t)j * sizeof(StreamTrack);
-                t = (StreamTrack *)(writeOffset + (uintptr_t)player->tracks);
-                room = t->ringEnd - t->writePtr;
+                room = player->tracks[j].ringEnd - player->tracks[j].writePtr;
                 if (room < len) {
                     if (room != 0) {
-                        memcpy(t->writePtr, out, room);
+                        memcpy(player->tracks[j].writePtr, out, room);
                         len -= room;
                         out = (s16 *)((u8 *)out + room);
                     }
                     memcpy(player->tracks[j].ringStart, out, len);
                     player->tracks[j].writePtr = player->tracks[j].ringStart + len;
                 } else {
-                    memcpy(t->writePtr, out, len);
+                    memcpy(player->tracks[j].writePtr, out, len);
                     player->tracks[j].writePtr += len;
                 }
             }
