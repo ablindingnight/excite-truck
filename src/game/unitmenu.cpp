@@ -12,16 +12,24 @@
 
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.
+template <class T, int N>
+struct MenuTable {
+    T entries[N];
+
+    const T& operator[](u32 i) const { return entries[i]; }
+};
+
 // Steps *out through a table of values, showing the matching label.
 class ValueMulti : public MenuWidget {
 public:
-    ValueMulti(int* out, const char** labels, int* values, int count) {
+    template <int N>
+    ValueMulti(int* out, const MenuTable<const char*, N>& labels, const MenuTable<int, N>& values) {
         index = 0;
-        this->values = values;
-        this->labels = labels;
-        this->count = count;
+        this->values = &values[0];
+        this->labels = &labels[0];
+        this->count = N;
         this->out = out;
-        for (int i = 0; i < count; i++) {
+        for (int i = 0; i < N; i++) {
             if (values[i] == *out) {
                 index = i;
             }
@@ -39,25 +47,23 @@ public:
     virtual const char* Current(void) { return labels[index]; }
     virtual int Value(void) { return values[index]; }
 
-    int index;            // offset 0x10
-    int* values;          // offset 0x14
-    const char** labels;  // offset 0x18
-    int count;            // offset 0x1C
-    int* out;             // offset 0x20
+    int index;                  // offset 0x10
+    const int* values;          // offset 0x14
+    const char* const* labels;  // offset 0x18
+    int count;                  // offset 0x1C
+    int* out;                   // offset 0x20
 };
 
 extern "C" {
 }
 
-#pragma push
-#pragma global_optimizer off  /* Exact with the optimizer off for this function, the setting filecd.cpp and sdmp3.cpp also have; original spelling unproven. */
 extern "C" void ShowUnitsMenu(void) {
     bool kph = false;
     SyncOptionBool(5, "units", &kph);
     int units = kph != 0;
-    int values[2] = {0, 1};
-    const char* labels[2] = {"MPH", "KPH"};
-    ValueMulti multi(&units, labels, values, 2);
+    MenuTable<int, 2> values = {{0, 1}};
+    MenuTable<const char*, 2> labels = {{"MPH", "KPH"}};
+    ValueMulti multi(&units, labels, values);
     MenuItem items[] = {
         MenuItem("units", 16, NULL, (MenuArg)&multi, 0),
         MenuItem(UiAnimeTick),
@@ -69,4 +75,3 @@ extern "C" void ShowUnitsMenu(void) {
     kph = units == 1;
     SetOptionBooleanValue(5, "units", kph);
 }
-#pragma pop
