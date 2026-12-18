@@ -280,7 +280,7 @@ int GetReplayCameraInput(void) {
         } else if (dir == kJoyUp) {
             camMode = 14;
         }
-        int any = pad.dir - 1 <= 7 && ((1 << (pad.dir - 1)) & 0x8B);
+        int any = pad.dir == 1 || pad.dir == 2 || pad.dir == 4 || pad.dir == 8;
         if (!any && gReplayCameraModeTime > 1.0f && camMode != 4) {
             camMode = 4;
         }
