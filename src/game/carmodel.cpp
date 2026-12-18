@@ -667,11 +667,6 @@ void CarModel::Set(const AnimSlot* s) {
     }
 }
 
-struct ShadowQuery {
-    s16 flags;
-    s32 hit;
-};
-
 void CarModel::DrawShadow(void) {
     f32 r = GetViewAspectScale(-1);
     f32 s = r * r;
@@ -685,16 +680,15 @@ void CarModel::DrawShadow(void) {
         return;
     }
     ValVec3 p = frame.pos;
-    ShadowQuery q;
-    q.flags = Flags();
+    s16 flags = Flags();
     ValVec3 up;
     up.x = 0.0f;
     up.y = 1.0f;
     up.z = 0.0f;
-    q.hit = 0;
+    s32 hit = 0;
     f32 k;
     f32 h;
-    if (GetGroundAt(&q.flags, &p, &up, &q.hit)) {
+    if (GetGroundAt(&flags, &p, &up, &hit)) {
         f32 d = -PSVECDotProduct(&up, GetLightDirection());
         h = frame.pos.y - p.y;
         k = 1.0f / (MaxF(0.1f, d));
