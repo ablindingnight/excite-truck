@@ -70,7 +70,8 @@ struct HermitePathData {
     HermiteKey keys[48];   // offset 0x10
     s32 count;             // offset 0x6D0
 
-    HermiteKey* Loop(int i) { return &keys[(count + i) % count]; }
+    // The key at an index on a looping path. Callers add the count first, so that a step back from key 0 stays positive.
+    HermiteKey* Loop(int i) { return &keys[i % count]; }
     HermiteKey* Ping(int i) {
         if (i >= count && i < count * 2) {
             return &keys[count * 2 - i - 1];
@@ -484,7 +485,7 @@ inline HermitePathData* HermiteDrone::PathData(void) {
 
 void HermiteDrone::UpdateLoop(f32 dt) {
     HermitePathData* data = PathData();
-    HermiteKey* k = data->Loop(seg);
+    HermiteKey* k = data->Loop(data->count + seg);
     f32 next_time = t + dt;
     f32 u = k->rate * next_time;
     if (u < 1.0f) {
@@ -493,13 +494,13 @@ void HermiteDrone::UpdateLoop(f32 dt) {
         t = t + (dt - 1.0f / k->rate);
         u = u - 1.0f;
         seg = (seg + 1) % data->count;
-        k = entry->data->Loop(seg);
+        k = entry->data->Loop(entry->data->count + seg);
         q0 = q1;
         v0 = v1;
-        HermitePathData* nextPath = entry->data;
-        q1 = nextPath->keys[(nextPath->count + (seg + 1)) % nextPath->count].rot;
-        nextPath = entry->data;
-        v1 = nextPath->keys[(nextPath->count + (seg + 1)) % nextPath->count].v;
+        HermitePathData* rotPath = entry->data;
+        q1 = rotPath->Loop(rotPath->count + (seg + 1))->rot;
+        HermitePathData* speedPath = entry->data;
+        v1 = speedPath->Loop(speedPath->count + (seg + 1))->v;
     }
     HermitePathData* path_data = entry->data;
     HermiteKey* keys = path_data->keys;
