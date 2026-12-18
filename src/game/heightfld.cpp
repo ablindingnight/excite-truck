@@ -172,25 +172,6 @@ static inline int Sample(int x, int z, f32* out, s32* mat, s16* unused) {
     return 0;
 }
 
-// PROVISIONAL real scalar polynomial operations; original names/boundaries unproven.
-// PROVISIONAL: actual coefficient difference from its two arithmetic inputs.
-static inline f32 HeightCoefficientDifference(f32 tangentSum, f32 twiceChord) {
-    return tangentSum - twiceChord;
-}
-
-static inline f32 HeightSplineQuadratic(f32 first, f32 second, f32 delta) {
-    return 3.0f * delta - 2.0f * first - second;
-}
-
-
-// PROVISIONAL: existing actual immutable square/cube basis; original API unproven.
-static inline f32 HeightPowerBasis(f32 value, f32& square) {
-    f32 localSquare = value * value;
-    f32 cube = localSquare * value;
-    square = localSquare;
-    return cube;
-}
-
 extern "C" {
 
 int SampleFakeHeightfield(int x, int z, f32* out, s32* mat, s16* unused) {
@@ -226,26 +207,34 @@ f32 EvalHeightPatch(const f32 g[4][4], f32 fx, f32 fz) {
     return CatmullRom(col[0], col[1], col[2], col[3], fz);
 }
 
-/* Helper name unproven */
-static inline f32 SplinePD(const f32* p, int stride, f32 t, f32* deriv) {
-    f32 d, t2, t3, p3, p2, p1, p0, k, m1, m2, c3, c2;
-    k = 0.5f;
-    p2 = p[stride * 2];
-    p0 = p[0];
-    p1 = p[stride];
-    p3 = p[stride * 3];
-    d = HeightCoefficientDifference(p2, p1);
-    t3 = HeightPowerBasis(t, t2);
-    m1 = k * (p2 - p0);
-    m2 = k * (p3 - p1);
-    f32 tangentSum = m1 + m2;
-    f32 twiceChord = 2.0f * d;
-    c2 = HeightSplineQuadratic(m1, m2, d);
-    c3 = HeightCoefficientDifference(tangentSum, twiceChord);
+// The same cubic; when `deriv` is given it also receives the slope at t. Name unproven.
+static inline f32 HermiteD(f32 p1, f32 p2, f32 m1, f32 m2, f32 t, f32* deriv) {
+    f32 d = p2 - p1;
+    f32 c3 = m1 + m2 - 2.0f * d;
+    f32 c2 = 3.0f * d - 2.0f * m1 - m2;
+    f32 t2 = t * t;
+    f32 t3 = t2 * t;
     if (deriv) {
         *deriv = m1 + (3.0f * c3 * t2 + 2.0f * c2 * t);
     }
     return p1 + (m1 * t + (c3 * t3 + c2 * t2));
+}
+
+// The smooth curve through four heights that lie `stride` floats apart, between the second and the third.
+// Name unproven.
+static inline f32 SplinePD(const f32* p, int stride, f32 t, f32* deriv) {
+    // PROVISIONAL: a test on stride stood here; its wording is unproven.
+    if (stride < 1) {
+        return 0.0f;
+    }
+    f32 p2 = p[stride * 2];
+    f32 p0 = p[0];
+    f32 p1 = p[stride];
+    f32 p3 = p[stride * 3];
+    f32 k = 0.5f;
+    f32 m1 = k * (p2 - p0);
+    f32 m2 = k * (p3 - p1);
+    return HermiteD(p1, p2, m1, m2, t, deriv);
 }
 
 // Height and slopes of a 4x4 patch at (fx, fz): one spline along each column, then one across the results.
