@@ -224,15 +224,15 @@ extern "C" void UpdateGameSound(GameSound* sound, Listener* listeners, int n) {
 void GameSound::Apply(Listener* l, int n) {
     if (paramDirty[0]) {
         paramDirty[0] = 0;
-        dev->vf44(param[0]);
+        dev->SetParam0(param[0]);
     }
     if (paramDirty[1]) {
         paramDirty[1] = 0;
-        dev->vf48(param[1]);
+        dev->SetParam1(param[1]);
     }
     if (paramDirty[2]) {
         paramDirty[2] = 0;
-        dev->vf4C(param[2]);
+        dev->SetParam2(param[2]);
     }
 }
 

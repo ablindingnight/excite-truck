@@ -27,9 +27,9 @@ public:
     virtual int Has3D(void) = 0;
     virtual void SetPan(f32 v) = 0;
     virtual void SetDepth(f32 v) = 0;
-    virtual void vf44(f32 v) {}
-    virtual void vf48(f32 v) {}
-    virtual void vf4C(f32 v) {}
+    virtual void SetParam0(f32 v) {}
+    virtual void SetParam1(f32 v) {}
+    virtual void SetParam2(f32 v) {}
     virtual void SetRemotes(u32 mask) {}
     virtual void Set3D(const ValVec3* vel, const ValVec3* pos) = 0;
     virtual void vf58(void) = 0;
@@ -86,7 +86,7 @@ public:
     }
     int Playing(void) { return playing; }
     int GetClass(void) const { return cls; }  // Name unproven.
-    // Sets device parameter 0 (sent through Sound::vf44 by Apply); name unproven.
+    // Sets device parameter 0 (sent through Sound::SetParam0 by Apply); name unproven.
     void SetParam0(f32 v) {
         paramDirty[0] = 1;
         param[0] = v;

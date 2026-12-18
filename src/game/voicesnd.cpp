@@ -148,9 +148,9 @@ public:
     virtual int Has3D(void) { return 0; }
     virtual void SetPan(f32 v) { pan = v; }
     virtual void SetDepth(f32 v) { depth = v; }
-    virtual void vf44(f32 v) { param2C = v; }
-    virtual void vf48(f32 v) { param30 = v; }
-    virtual void vf4C(f32 v) { param34 = v; }
+    virtual void SetParam0(f32 v) { param0 = v; }
+    virtual void SetParam1(f32 v) { param1 = v; }
+    virtual void SetParam2(f32 v) { param2 = v; }
     virtual void SetRemotes(u32 mask) { remote_mask = mask; }
     virtual void Set3D(const ValVec3* vel, const ValVec3* pos) { GamePanic("SndVoice::Set3D"); }
     virtual f32 GetLength(void) { return length; }
@@ -226,9 +226,9 @@ public:
             SpuVoice* handle = i == 0 ? handle0 : handle1;
             if (handle != 0) {
                 SetSpuVoiceDepth(handle, depth);
-                SetSpuVoiceParam0(handle, param2C);
-                SetSpuVoiceParam1(handle, param30);
-                SetSpuVoiceParam2(handle, param34);
+                SetSpuVoiceParam0(handle, param0);
+                SetSpuVoiceParam1(handle, param1);
+                SetSpuVoiceParam2(handle, param2);
                 SetSpuVoicePitch(handle, pitch);
                 SpuSetVoiceRemotes(handle, remote_mask);
             }
@@ -264,9 +264,9 @@ public:
     f32 pan;              // offset 0x20
     f32 pitch;            // offset 0x24
     f32 depth;          // offset 0x28
-    f32 param2C;          // offset 0x2C
-    f32 param30;          // offset 0x30
-    f32 param34;          // offset 0x34
+    f32 param0;          // offset 0x2C
+    f32 param1;          // offset 0x30
+    f32 param2;          // offset 0x34
     s32 remote_mask;          // offset 0x38
     u8 unscaled;          // offset 0x3C: volume not scaled by the effects volume
     u8 looped;            // offset 0x3D
@@ -449,9 +449,9 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
                     else h = p->handle1;
                     if (h) {
                         SetSpuVoiceDepth(h, p->depth);
-                        SetSpuVoiceParam0(h, p->param2C);
-                        SetSpuVoiceParam1(h, p->param30);
-                        SetSpuVoiceParam2(h, p->param34);
+                        SetSpuVoiceParam0(h, p->param0);
+                        SetSpuVoiceParam1(h, p->param1);
+                        SetSpuVoiceParam2(h, p->param2);
                         SetSpuVoicePitch(h, p->pitch);
                         SpuSetVoiceRemotes(h, p->remote_mask);
                     }
@@ -509,9 +509,9 @@ inline VoiceSound::VoiceSound(const char* name, int slot, u8 unscaled) {
     volume = 0.0f;
     pitch = 1.0f;
     depth = 1.0f;
-    param2C = 0.0f;
-    param30 = 0.0f;
-    param34 = 0.0f;
+    param0 = 0.0f;
+    param1 = 0.0f;
+    param2 = 0.0f;
     remote_mask = 0;
 }
 
