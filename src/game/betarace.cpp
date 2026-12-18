@@ -1537,10 +1537,8 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
     score += add + gain;
     // PROVISIONAL actual-value name and ownership; original spelling unproven.
     f32 previousShown = shown;
-    {
-        int m = !((f32)__fabs(score - previousShown) <= __float_epsilon[0]);
-        moving = m;
-    }
+    int m = !((f32)__fabs(score - previousShown) <= __float_epsilon[0]);
+    moving = m;
     flash[0] = MaxF(flash[0] - 0.016683351f, 0.0f);
     flash[1] = MaxF(flash[1] - 0.016683351f, 0.0f);
     flash[2] = MaxF(flash[2] - 0.016683351f, 0.0f);
