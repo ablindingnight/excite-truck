@@ -18,11 +18,12 @@ struct gxCanvas {
 // Sprite stamps are owned by gxcanvas.cpp.
 struct gxStamp;
 
-// The canvas format that SetCanvasSize uses; SetVideoMode writes it. The type is 8-aligned, which puts the
-// "canvas" string where the game has it (the struct form itself is unproven).
+// The canvas format that SetCanvasSize uses; SetVideoMode writes it. The game's object is 8 bytes (the first is the format,
+// the rest read 0 and nothing else touches them), which puts the "canvas" string where the game has it.
 struct CanvasDefault {
-    s8 fmt;     // offset 0x0
-} __attribute__((aligned(8)));
+    s8 fmt;      // offset 0x0
+    s8 rest[7];  // offset 0x1
+};
 
 extern "C" {
 gxCanvas* gxCanvasGet(const char* name);
