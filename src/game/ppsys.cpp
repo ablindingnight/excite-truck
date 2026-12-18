@@ -258,7 +258,7 @@ void RelaxPhysicsConstraints(PSys* sys) {
                 AddScaledVec3(&v, v, sys->up, -PSVECDotProduct(&sys->up, &v));
                 f32 vv = PSVECDotProduct(&v, &v);
                 if (vv > 0.00001f * 0.00001f) {
-                    f32 f = 0.0050000004f / (f32)sqrt(vv);
+                    f32 f = (0.1f * 0.05f) / (f32)sqrt(vv);
                     f = MinF(1.0f, f);
                     AddScaledVec3(p, *p, v, -f);
                 } else {
