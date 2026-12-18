@@ -559,6 +559,10 @@ public:
     }
 };
 
+// The scene owns the fade list (List() registers it with AddMListObject), so the handler never deletes it, as in
+// drone's DroneTMH. The delete that never runs has to stay. Spelling unproven.
+static const bool kHandlerOwnsList = false;
+
 // One cross-fading model (0x1C).
 
 struct XFader {
@@ -574,12 +578,9 @@ public:
         faders = 0;
         list = 0;
     }
-    // The release build compiles this destructor's debug report out, as in JSystem's JSUInputStream::~JSUInputStream
-    // (`if (!isGood()) OS_REPORT(...)`, tp): the inline test that is left is what keeps the destructor's own vtable store.
-    // Accessor name and the reported condition are unproven.
     virtual ~XFaderTMH(void) {
-        if (!HasFaders()) {
-            // OS_REPORT(...): compiled out in the release build
+        if (kHandlerOwnsList) {
+            delete list;
         }
     }
     virtual void Swap(TObj* track_obj) {
@@ -620,7 +621,6 @@ public:
         l->count++;
     }
     XFadeList* List(MList* scene);
-    bool HasFaders(void) const { return faders != 0; }
 
     XFader* faders;   // offset 0x4
     XFadeList* list;  // offset 0x8
