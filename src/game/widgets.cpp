@@ -795,11 +795,11 @@ UILabel::UILabel(int x, int y, int width, int style_id, int dx, int dy) : UIWidg
 }
 void UILabel::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
-    int frame = Slot84();
-    const char* text = Slot88();
+    int frame = Frame();
+    const char* text = Text();
     DrawStyledTextWithEffects(textStyle, textX, textY, text, frame);
 }
-int UILabel::Slot84(void) {
+int UILabel::Frame(void) {
     return 0;
 }
 void UILabel::Draw(void) {
@@ -808,14 +808,14 @@ void UILabel::Draw(void) {
     y = top;
     x = left;
     height = bottom - y;
-    frame = Slot84();
-    text = Slot88();
+    frame = Frame();
+    text = Text();
     int width = Width();
     DrawStyledText(textStyle, textX + x, textY + y, background_depth, width, height, text, frame, 0, (1.0f));
 }
 void UpdateWidgetBounds(UILabel* self) {
     int left, top, right, bottom;
-    const char* text = self->Slot88();
+    const char* text = self->Text();
     ConvertTextRect(self->textStyle, text, self->textX + self->left, self->textY + self->top, &left, &top, &right,
                     &bottom);
     left = MinI(left, self->left);
@@ -1142,9 +1142,9 @@ void TabButton::PropertyChanged(int mode, void*) {
         ShowWindowGroup(window, value, mode == 2 ? (0.0f) : (0.3f));
     else
         HideWindowGroup(window, value, mode == 2 ? (0.0f) : (0.3f));
-    Slot84();
+    Refresh();
 }
-int TabButton::Slot88(void) {
+int TabButton::Frame(void) {
     unsigned char observed = *GetUiWindowOpenedFlag();
     int mode = 0;
     if (observed) mode = 2;
@@ -1163,10 +1163,10 @@ void TabButton::Draw(void) {
     if (!*GetUiWindowOpenedFlag() && !selected) state.alpha *= (0.3f);
     AppendNodeToUIList(&state);
     int height = bottom - top;
-    child->Draw(posX, posY, UIImageButton::kind, Width(), height, Slot88());
+    child->Draw(posX, posY, UIImageButton::kind, Width(), height, Frame());
     PopUIContext();
 }
-int UIImageButton::Slot88(void) {return 0;}
+int UIImageButton::Frame(void) {return 0;}
 int TabButton::HandleKey(int key) {
     if (*GetUiWindowOpenedFlag()) {
         switch (key) {
@@ -1212,7 +1212,7 @@ void UIArrowButton::Update(void) {
             int limit = 10;
             while (elapsed < 0.0f) {
                 elapsed += period;
-                Slot84();
+                Step();
                 period = 1.0f / (2.0f + 1.0f / period);
                 if (--limit < 0) break;
             }
@@ -1232,7 +1232,7 @@ ArrowBtn::ArrowBtn(int x, int y, float* watched, int option, int mode, gArtSet* 
     this->mode = mode;
 }
 
-void ArrowBtn::Slot84(void) {
+void ArrowBtn::Step(void) {
     float step = (high - low) / (float)(option - 1);
     *watched += (float)mode * step;
     *watched = step * (float)(int)((0.5f) + *watched / step);
@@ -1246,7 +1246,7 @@ IntArrowBtn::IntArrowBtn(int x, int y, int* watched, int low, int high, int step
     this->high = high;
     this->step = step;
 }
-void IntArrowBtn::Slot84(void) {
+void IntArrowBtn::Step(void) {
     bool wrap = high - low == 2;
     *watched += step;
     if (*watched >= high) {
@@ -1267,7 +1267,7 @@ ScrollBtn::ScrollBtn(int x, int y, ListViewport* state, int direction, gArtSet* 
     this->direction = direction;
     this->state = state;
 }
-void ScrollBtn::Slot84(void) {
+void ScrollBtn::Step(void) {
     if (direction == 1) {
         SetListViewport(state, state->start + 1);
     } else {
@@ -1291,7 +1291,7 @@ void StaticText::Update(void) {
         WidgetMarkDirty(this);
     }
 }
-int StaticText::Slot84(void) {
+int StaticText::Frame(void) {
     int* value = this->value;
     if (value) return *value;
     return 0;
@@ -1516,7 +1516,7 @@ int SpinCtl::HandleKey(int key) {
     }
     return 0;
 }
-int SpinCtl::Slot84(void) {
+int SpinCtl::Frame(void) {
     return !focus ? 0 : *focus == token;
 }
 SpinText::SpinText(int x, int y, OptionValue* target, int style_id, int left, int right, int lineY, const char* label,
@@ -1625,12 +1625,12 @@ int SpinText::HandleKey(int key) {
     }
     return 0;
 }
-int SpinText::Slot84(void) {return 0;}
+int SpinText::Frame(void) {return 0;}
 SpinArrow::SpinArrow(int x, int y, gArtSet* handle, int direction, OptionValue* target)
     : UIArrowButton(x, y, handle), direction(direction) {
     this->target = target;
 }
-void SpinArrow::Slot84(void) {
+void SpinArrow::Step(void) {
     if (direction > 0)
         target->Inc();
     else
@@ -1734,7 +1734,7 @@ void Multi::OnAddedToWindow(void) {
         AddWidgetNotify(this, 1, focus, 4);
     }
 }
-int Multi::Slot84(void) {
+int Multi::Frame(void) {
 
     if (!focus) return 0;
     if (enabled) return *focus == token;
@@ -1857,14 +1857,14 @@ MutableMulti::MutableMulti(int x, int y, int dx, int dy, int text_style_id, Menu
     focus = 0;
     token = MakeWidgetToken(x, y);
 }
-const char* MutableMulti::Slot88(void) {return provider->Current();}
+const char* MutableMulti::Text(void) {return provider->Current();}
 void MutableMulti::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
         focus = UpdateMenuEntries(window, token, this);
         AddWidgetNotify(this, 1, focus, 4);
     }
 }
-int MutableMulti::Slot84(void) {
+int MutableMulti::Frame(void) {
 
     if (!focus) return 0;
     if (enabled) {
@@ -3058,10 +3058,10 @@ UIImageButton::UIImageButton(int x, int y, int kind, int dx, int dy, UIImage* ch
     posY = y;
     this->kind = kind;
     this->child = child;
-    Slot84();
+    Refresh();
 }
 UIImageButton::~UIImageButton(void) {delete child;}
-void UIImageButton::Slot84(void) {WidgetMarkDirty(this);}
+void UIImageButton::Refresh(void) {WidgetMarkDirty(this);}
 void UIImageButton::MoveTo(int x, int y) {
     UIWidget::MoveTo(x, y);
     posX = x;
@@ -4165,7 +4165,7 @@ int MenuBtn::Slot6C(int key) {
     if (focus && token != *focus) return 0;
     return key == kKeyEnter || key == kKeyUp || key == kKeyDown;
 }
-int MenuBtn::Slot88(void) {
+int MenuBtn::Frame(void) {
     if (!focus) return 0;
     int selected = token == *focus;
     unsigned int state;
@@ -4668,16 +4668,16 @@ int MakeWidgetToken(int x, int y) {
 
 inline void IButton::PressPrimary(int, int) {
     active = 1;
-    Slot84();
+    Refresh();
 }
 inline void IButton::ReleasePrimary(int, int) {
-    Slot84();
+    Refresh();
     active = 0;
     if (hovered && context != (void*)-66666) {
         if (!callback || callback(context)) SetWidgetWindowResult(reinterpret_cast<int>(context));
     }
 }
-inline int IButton::Slot88(void) {
+inline int IButton::Frame(void) {
     u32 result;
     if (context != (void*)-66666) {
         if (hovered)
@@ -4690,11 +4690,11 @@ inline int IButton::Slot88(void) {
     return result;
 }
 inline void IButton::Hover(void) {
-    Slot84();
+    Refresh();
     hovered = 1;
 }
 inline void IButton::Unhover(void) {
-    Slot84();
+    Refresh();
     hovered = 0;
 }
 inline void IButton::Update(void) {
@@ -4706,7 +4706,7 @@ inline void IButton::Update(void) {
 }
 
 
-inline int gText::Slot88(void) {
+inline int gText::Frame(void) {
     if (watched) return *watched;
     return 0;
 }
@@ -4716,17 +4716,17 @@ inline void RadioButton::Open(void) {
     PropertyChanged(0, 0);
 }
 inline void RadioButton::Hover(void) {
-    Slot84();
+    Refresh();
     hovered = 1;
 }
 inline void RadioButton::Unhover(void) {
-    Slot84();
+    Refresh();
     hovered = 0;
 }
 inline void RadioButton::PressPrimary(int, int) {
     if (watched) *watched = value;
 }
-inline int RadioButton::Slot88(void) {
+inline int RadioButton::Frame(void) {
     int result = 0;
     if (this->hovered) result = 2;
     int selected = 0;
@@ -4737,7 +4737,7 @@ inline int RadioButton::Slot88(void) {
 inline void UIImageButton::Draw(void) {
     int frame;
     int height = bottom - top;
-    frame = Slot88();
+    frame = Frame();
     int width = Width();
     child->Draw(posX, posY, kind, width, height, frame);
 }
@@ -4842,8 +4842,8 @@ inline void CDetect::Unhover(void) {
     hovered = 0;
     WidgetMarkDirty(this);
 }
-inline const char* CDetect::Slot88(void) {return buffer;}
-inline int CDetect::Slot84(void) {
+inline const char* CDetect::Text(void) {return buffer;}
+inline int CDetect::Frame(void) {
     int result = 0;
     if (hovered) result = 2;
     return result;

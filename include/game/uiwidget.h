@@ -100,16 +100,16 @@ public:
     unsigned char enabled;       // 0x24C
 };
 
-// Text label base of the "choice"/caption widgets (abstract): draws Slot88()'s text with
-// Slot84()'s frame. Class and slot names unproven; widgets call the native UILabel methods.
+// Text label base of the "choice"/caption widgets (abstract): draws Text() with
+// Frame()'s frame. Class name unproven; widgets call the native UILabel methods.
 class UILabel : public UIWidget {  /* Class name unproven */
 public:
     UILabel(int x, int y, int width, int style_id, int dx, int dy);
     virtual ~UILabel(void) {}
     virtual void DrawCanvas(void* context);
     virtual void Draw(void);
-    virtual int Slot84(void);                 // frame
-    virtual const char* Slot88(void) = 0;     // text
+    virtual int Frame(void);                 // frame
+    virtual const char* Text(void) = 0;     // text
     int textX, textY, background_depth, textStyle;   // 0x244: text x/y offsets, background depth, style ID
 };
 
@@ -208,8 +208,8 @@ public:
     virtual int HitTest(int x, int y);
     virtual void Draw(void);
     virtual void MoveBy(int dx, int dy);
-    virtual void Slot84(void);
-    virtual int Slot88(void);                    // the draw state
+    virtual void Refresh(void);
+    virtual int Frame(void);                    // the draw state
     UIImage* child;          // 0x244
     int posX, posY, kind;        // 0x248
 };
@@ -221,7 +221,7 @@ public:
     virtual ~IButton(void) {}
     virtual void PressPrimary(int , int );
     virtual void ReleasePrimary(int , int );
-    virtual int Slot88(void);
+    virtual int Frame(void);
     virtual void Hover(void);
     virtual void Unhover(void);
     virtual void Update(void);
@@ -239,7 +239,7 @@ public:
     virtual void ReleasePrimary(int , int );
     virtual int HandleKey(int key);
     virtual int Slot6C(int key);
-    virtual int Slot88(void);
+    virtual int Frame(void);
     int token;                   // 0x260
     int* focus;                  // 0x264
 };
@@ -259,8 +259,8 @@ public:
         hovered = 0;
     }
     virtual int HandleKey(int key);
-    virtual const char* Slot88(void) { return text; }
-    virtual int Slot84(void) {
+    virtual const char* Text(void) { return text; }
+    virtual int Frame(void) {
         int mode = 0;
         if (hovered) mode = 2;
         return (flag[0] != 0) | mode;
@@ -271,7 +271,7 @@ public:
 
 class UITable;
 
-// Animated arrow/step button (abstract: Slot84 is the press action). Class name unproven.
+// Animated arrow/step button (abstract: Step is the press action). Class name unproven.
 // Its in-class-declared PressPrimary/40/58/5C/70 are inline, defined in widgets.cpp.
 class UIArrowButton : public UIWidget {  /* Class name unproven */
 public:
@@ -285,7 +285,7 @@ public:
     virtual void Unhover(void);
     virtual int HitTest(int x, int y);
     virtual void Update(void);
-    virtual void Slot84(void) = 0;               // the press action
+    virtual void Step(void) = 0;               // the press action
     unsigned char active, pad245[3];             // 0x244
     float elapsed, period;                       // 0x248
     gArtSet* handle;                                // 0x250
@@ -295,7 +295,7 @@ class ArrowBtn : public UIArrowButton {  /* Class name unproven (allocation tag 
 public:
     ArrowBtn(int x, int y, float* watched, int option, int mode, gArtSet* handle, float low,
              float high);
-    virtual void Slot84(void);
+    virtual void Step(void);
     float* watched;              // 0x254
     float low, high;             // 0x258
     int option, mode;            // 0x260
@@ -305,7 +305,7 @@ class IntArrowBtn : public UIArrowButton { /* Class name unproven (allocation ta
 public:
     IntArrowBtn(int x, int y, int* watched, int low, int high, int step,
                 gArtSet* handle);
-    virtual void Slot84(void);
+    virtual void Step(void);
     int* watched;                // 0x254
     int low, high, step;         // 0x258
 };
@@ -321,7 +321,7 @@ class ScrollBtn : public UIArrowButton {  /* Class name unproven (allocation tag
 public:
     ScrollBtn(int x, int y, ListViewport* state, int direction,
               gArtSet* handle);
-    virtual void Slot84(void);
+    virtual void Step(void);
     int direction;               // 0x254
     ListViewport* state;  // 0x258
 };
@@ -331,7 +331,7 @@ class gText
 public:
     gText(int x, int y, int width, UIImage* value, void* watched);
     virtual ~gText(void);                        // empty
-    virtual int Slot88(void);
+    virtual int Frame(void);
 #ifdef __MWERKS__
     // Slot 0x8C is pure in the game's table (it holds 0), yet uiapi creates gText objects with plain new. So uiapi.cpp
     // defines GTEXT_SLOT8C_PURE empty before this header. The slot's meaning is unknown.
@@ -392,7 +392,7 @@ public:
     virtual void Unhover(void);
     virtual void PressPrimary(int , int );
     virtual int HandleKey(int key);
-    virtual int Slot88(void);
+    virtual int Frame(void);
     int* watched;                // 0x254
     int value;                   // 0x258
 };
@@ -408,7 +408,7 @@ public:
     virtual int HandleKey(int key);
     virtual int CanFocus(void);
     virtual void PropertyChanged(int mode, void* );
-    virtual int Slot88(void);
+    virtual int Frame(void);
     int* watched;                // 0x254
     int value;                   // 0x258
 };
@@ -418,8 +418,8 @@ public:
     StaticText(int x, int y, const char* label, int style_id, int* value, int width);
     virtual ~StaticText(void) {}
     virtual void Update(void);
-    virtual int Slot84(void);
-    virtual const char* Slot88(void) { return label; }
+    virtual int Frame(void);
+    virtual const char* Text(void) { return label; }
     const char* label;           // 0x254
     unsigned int unknown258, unknown25C, unknown260;
     int* value;                  // 0x264
@@ -478,7 +478,7 @@ public:
     Numeric(int x, int y, float* value, float scale, const char* format, float bias,
             int style_id);
     virtual void PropertyChanged(int , void* );
-    virtual const char* Slot88(void) { return text; }
+    virtual const char* Text(void) { return text; }
     float scale, bias;           // 0x254
     float* value;                // 0x25C
     const char* format;          // 0x260
@@ -493,8 +493,8 @@ public:
     virtual void Draw(void);
     virtual int HandleKey(int key);
     virtual void PropertyChanged(int , void* );
-    virtual int Slot84(void);
-    virtual const char* Slot88(void) { return text; }
+    virtual int Frame(void);
+    virtual const char* Text(void) { return text; }
     char text[80];               // 0x254
     OptionValue* target;  // 0x2A4
     int* focus;                  // 0x2A8
@@ -509,8 +509,8 @@ public:
     virtual void Draw(void);
     virtual int HandleKey(int key);
     virtual void PropertyChanged(int , void* );
-    virtual int Slot84(void);
-    virtual const char* Slot88(void) { return text; }
+    virtual int Frame(void);
+    virtual const char* Text(void) { return text; }
     char text[80];               // 0x254
     OptionValue* target;  // 0x2A4
     int* focus;                  // 0x2A8
@@ -525,7 +525,7 @@ class SpinArrow : public UIArrowButton {  /* Class name unproven (allocation tag
 public:
     SpinArrow(int x, int y, gArtSet* handle, int direction,
               OptionValue* target);
-    virtual void Slot84(void);
+    virtual void Step(void);
     OptionValue* target;        // 0x254
     int direction;               // 0x258
 };
@@ -552,7 +552,7 @@ public:
     IntNumeric(int x, int y, int* value, float scale, const char* format, float bias,
                int style_id);
     virtual void PropertyChanged(int , void* );
-    virtual const char* Slot88(void) { return text; }
+    virtual const char* Text(void) { return text; }
     float scale, bias;           // 0x254
     int* value;                  // 0x25C
     const char* format;          // 0x260
@@ -566,8 +566,8 @@ public:
     virtual void OnAddedToWindow(void);
     virtual void Draw(void);
     virtual int HandleKey(int key);
-    virtual int Slot84(void);
-    virtual const char* Slot88(void);
+    virtual int Frame(void);
+    virtual const char* Text(void);
     MenuWidget* provider;  // 0x254
     int* focus;                  // 0x258
     int token;                   // 0x25C
@@ -585,8 +585,8 @@ public:
     virtual void PressPrimary(int , int );
     virtual int HandleKey(int key);
     virtual void PropertyChanged(int , void* );
-    virtual int Slot84(void);
-    virtual const char* Slot88(void) { return text; }
+    virtual int Frame(void);
+    virtual const char* Text(void) { return text; }
     int* value;                  // 0x254
     int count;                   // 0x258
     int first, second, arrow_y;    // 0x25C
@@ -668,8 +668,8 @@ public:
     virtual void Hover(void);
     virtual void Unhover(void);
     virtual void PropertyChanged(int , void* );
-    virtual const char* Slot88(void);
-    virtual int Slot84(void);
+    virtual const char* Text(void);
+    virtual int Frame(void);
     char buffer[24];             // 0x254
     const char* action;          // 0x26C, what the control does
     Binding* value;              // 0x270
