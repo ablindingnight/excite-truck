@@ -1085,15 +1085,13 @@ void PlayerDriver::vf48(void) {
         f32 steer;
         f32 k;
         steer = Clamp(body->SteerAmount(), kNegOne, 1.0f);
-        CarBody* c2;
-        c2 = body;
-        boost = Clamp((c2->speed - Mph(4.0f)) / Mph(8.0f), 0.0f, 1.0f);
+        boost = Clamp((body->speed - Mph(4.0f)) / Mph(8.0f), 0.0f, 1.0f);
         f32 low;
         f32 high;
         high = 1.0f;
         low = 0.0f;
         f32 range = high - low;
-        f32 pr = steer * -c2->avel.y;
+        f32 pr = steer * -body->avel.y;
         roll = Clamp(pr * -20.0f, 0.0f, 1.0f);
         k = 1.0f - (range * roll) * (steer * steer);
         rx.x *= k;
