@@ -54,8 +54,7 @@ int ReadKey(void) {
         gKeyQueue[3] = 0;
     }
     u16 key = code;
-    // Written with &&: the game makes two compares.
-    if (!(key != kKeyF11 && key != kKeyF12)) {
+    if (key == kKeyF11 || key == kKeyF12) {
         if (gPreviousKey == kKeyAlt) {
             char name[0x20];
             sprintf(name, "shot%02d.tga", gScreenshotNumber);
