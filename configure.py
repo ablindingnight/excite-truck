@@ -1043,7 +1043,8 @@ config.libs.append(
             Object(Matching, "game/ovlayout.cpp"),
             Object(Matching, "game/betarace.cpp"),
             Object(Matching, "game/ilresmgr.cpp"),
-            Object(Matching, "game/stunts.cpp"),
+            # Built with a larger inline limit for the whole file (any value from 320 to 369 matches).
+            Object(Matching, "game/stunts.cpp", extra_cflags=['-pragma "inline_max_size(350)"']),
             Object(Matching, "game/aiobst.cpp"),
             Object(Matching, "game/gradesched.cpp"),
             Object(Matching, "game/aiutil.cpp"),

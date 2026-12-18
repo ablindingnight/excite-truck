@@ -1853,6 +1853,3 @@ int FindStuntTypeByName(const char* name) {
 }
 
 }  // extern "C"
-
-// The pragma is needed for the helper calls below; the original setting is unknown.
-#pragma inline_max_size(350)  // interior of the measured 319..369 window (320 and 350 both full-link verified)
