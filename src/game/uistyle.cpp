@@ -648,13 +648,13 @@ void DrawStyledLabel(int style, f32 x, f32 y, f32 depth, f32 width, f32 height, 
             CalculateScreenPositionF(&px, &py, lineX, lineY);
             int flags = 0;
             u32 color = s->foreground_colors[frame];
-            if (s->alignment_flags & 1) flags |= 1;
-            if (s->alignment_flags & 4) flags |= 4;
-            if (s->alignment_flags & 2) flags |= 2;
-            if (s->alignment_flags & 8) flags |= 8;
-            if (s->alignment_flags & 16) flags |= 16;
-            if (s->alignment_flags & 32) flags |= 32;
-            if (s->alignment_flags & 64) flags |= 64;
+            if (s->alignment_flags & kJustLeft) flags |= kJustLeft;
+            if (s->alignment_flags & kJustCenter) flags |= kJustCenter;
+            if (s->alignment_flags & kJustRight) flags |= kJustRight;
+            if (s->alignment_flags & kJustTop) flags |= kJustTop;
+            if (s->alignment_flags & kJustMiddle) flags |= kJustMiddle;
+            if (s->alignment_flags & kJustBaseline) flags |= kJustBaseline;
+            if (s->alignment_flags & kJustBottom) flags |= kJustBottom;
             f32 textZ = 0.0f;
             switch (effect) {
                 case 2:

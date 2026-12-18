@@ -12,6 +12,17 @@ struct UIStyleInputFields {
     float button_x, button_y;
     unsigned long ext_art;
 };
+// The bits of alignment_flags, here and in the text flags the style passes on: horizontal, then vertical. (The names are
+// the game's own, from the justify table in ovlayout.)
+enum UIJustBits {
+    kJustLeft = 0x1,
+    kJustRight = 0x2,
+    kJustCenter = 0x4,
+    kJustTop = 0x8,
+    kJustMiddle = 0x10,
+    kJustBaseline = 0x20,
+    kJustBottom = 0x40,
+};
 typedef char UIStyleInputSize88[sizeof(UIStyleInputFields) == 0x58 ? 1 : -1];
 // uistyle.cpp's functions, as it defines them.
 #include "game/common.h"
