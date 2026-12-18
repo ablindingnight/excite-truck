@@ -218,7 +218,6 @@ static inline void SetRowXYZ(MVec4& d, const SolverVector& s) {
 
 // Row bases index the shared 16-byte scratch table.
 void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStart, s16 wheelParamRowStart) {
-    u8* solverBytes = (u8*)solverData;
     MVec4* solverRows = (MVec4*)solverData;
     SolverSlipRow* slipRows = (SolverSlipRow*)solverData;
     SolverTyreFitRow* tyreFitRows = (SolverTyreFitRow*)solverData;
@@ -1890,10 +1889,10 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         SetRowXYZ(*torqueAccumulatorRow, torqueAccumulatorOutput);
         }
     }
-        // the game computes each row address from the index again here
+        // The game takes the row numbers as unsigned here and works out each row's address again.
         f32 rowScale = kSolverSubstepFraction;
-        SCALE_ROW_XYZ_VALUE((*(MVec4*)(solverBytes + forceRowIndex * 16)), zeroAndOne.x + rowScale);
-        SCALE_ROW_XYZ_VALUE((*(MVec4*)(solverBytes + torqueRowIndex * 16)), zeroAndOne.x + rowScale);
+        SCALE_ROW_XYZ_VALUE(solverRows[(u32)forceRowIndex], zeroAndOne.x + rowScale);
+        SCALE_ROW_XYZ_VALUE(solverRows[(u32)torqueRowIndex], zeroAndOne.x + rowScale);
     }
 }
 
