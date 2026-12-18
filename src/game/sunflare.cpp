@@ -222,9 +222,8 @@ void DrawLensFlares(FlareSet* flare_set) {
 }
 
 void DrawSunSprite(void) {
-    Sprite* s = &gSunSprite;
-    Begin2DDraw(s->tex);
-    DrawFlareSprite(s, 1);
+    Begin2DDraw(gSunSprite.tex);
+    DrawFlareSprite(&gSunSprite, 1);
     EndTexturedDraw();
 }
 
