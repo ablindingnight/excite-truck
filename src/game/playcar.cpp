@@ -1055,8 +1055,7 @@ void PlayerDriver::vf48(void) {
     }
     input->SetMaxGear(GetCarGearCount(body));
     gProxerPtr->SortCar(index);
-    car = body;
-    sp = AbsD(PSVECDotProduct(&car->vel, &car->mtx.rot.z));
+    sp = AbsD(PSVECDotProduct(&body->vel, &body->mtx.rot.z));
     f32 mag;
     CarBody* c4;
     f32 initialSteer = 0.0f;
