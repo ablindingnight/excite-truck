@@ -4053,7 +4053,7 @@ void fastidct8x8d(u8 *dst, s32 stride, s16 *block, const s32 *quant) {
 
         // Final output stage in libjpeg's order (pixels 0, 7, 1, 6, 2, 5, 4, 3), as in fastidct8x8: each pixel
         // goes into the word that holds its pair of the row (w0 = pixels 0 1, w1 = 2 3, w2 = 4 5, w3 = 6 7), then
-        // every pixel is doubled across. The doublings must follow all eight pixels, w3 before w2 before w1.
+        // every pixel is doubled across, the words in the order they were filled.
         w0 = (u8)((tmp0 + tmp7 + 0x7F) >> 8) << 16;
         w3 = (u8)((tmp0 - tmp7 + 0x7F) >> 8);
         w0 |= (u8)((tmp1 + tmp6 + 0x7F) >> 8);
@@ -4062,10 +4062,10 @@ void fastidct8x8d(u8 *dst, s32 stride, s16 *block, const s32 *quant) {
         w2 = (u8)((tmp2 - tmp5 + 0x7F) >> 8);
         w2 |= (u8)((tmp3 + tmp4 + 0x7F) >> 8) << 16;
         w1 |= (u8)((tmp3 - tmp4 + 0x7F) >> 8);
+        w0 |= w0 << 8;
         w3 |= w3 << 8;
         w2 |= w2 << 8;
         w1 |= w1 << 8;
-        w0 |= w0 << 8;
         ((u32 *)dst)[0] = w0;
         ((u32 *)dst)[1] = w1;
         ((u32 *)dst)[2] = w2;
