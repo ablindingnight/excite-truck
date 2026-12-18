@@ -723,9 +723,9 @@ void PlayWindowKeySound(Window* win, int key) {
     if (gKeySoundSuppressed) {
         return;
     }
-    if (key == kKeyEnter || (u32)key == kKeyPause) {
+    if (key == kKeyEnter || key == kKeyPause) {
         PlayUISound(2);
-    } else if ((u32)key == kKeyEscape) {
+    } else if (key == kKeyEscape) {
         PlayUISound(3);
     } else {
         PlayUISound(0);

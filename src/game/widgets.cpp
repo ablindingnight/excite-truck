@@ -3663,7 +3663,7 @@ int FadeButton::HandleKey(int key) {
 int FadeButton::Slot6C(int key) {
     int* focus = this->focus;
     if (focus && token != *focus) return 0;
-    return key == kKeyEnter || (unsigned int)key == kKeyUp || (unsigned int)key == kKeyDown;
+    return key == kKeyEnter || key == kKeyUp || key == kKeyDown;
 }
 TextBox::TextBox(int context, UIDesc* desc) : UIWidget(desc) {
     strcpy(text, "");
@@ -4115,7 +4115,7 @@ int ButtonList::HandleKey(int key) {
 }
 int ButtonList::Slot6C(int key) {
     if (focus && token != *focus) return 0;
-    return key == kKeyEnter || (unsigned int)key == kKeyUp || (unsigned int)key == kKeyDown;
+    return key == kKeyEnter || key == kKeyUp || key == kKeyDown;
 }
 void ScrollRollingRows(ButtonList* self, int delta) {
     for (int i = 0; i < self->list->rows; i++) {
@@ -4163,7 +4163,7 @@ int MenuBtn::HandleKey(int key) {
 }
 int MenuBtn::Slot6C(int key) {
     if (focus && token != *focus) return 0;
-    return key == kKeyEnter || (unsigned int)key == kKeyUp || (unsigned int)key == kKeyDown;
+    return key == kKeyEnter || key == kKeyUp || key == kKeyDown;
 }
 int MenuBtn::Slot88(void) {
     if (!focus) return 0;

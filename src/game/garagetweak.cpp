@@ -187,7 +187,7 @@ int HandleGarageInput(int key) {
         if (gGarageTweakSelection >= 0 && gGarageTweakSelection < gGarageTweakCount) {
             CarBody* car = GetLocalRaceCar();
             Tweak* t = &gGarageTweaks[gGarageTweakSelection];
-            if ((u32)key == kKeyRight) {
+            if (key == kKeyRight) {
                 *t->value = MinF(t->max, *t->value + t->step);
             } else {
                 *t->value = MaxF(t->min, *t->value - t->step);
