@@ -818,9 +818,7 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
         at.SetXZ(rec->mtx.pos);
 
         if (IsOverWater(*pos) || !IsCrushPositionClear(at)) {
-            {
-                SpotDst(&dst, pos);
-            }
+            SpotDst(&dst, pos);
             jump = 0;
             if (IsOverWater(*pos) && !IsInCrushForbiddenZone(&at)) {
                 jump = 1;
