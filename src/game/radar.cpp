@@ -42,10 +42,15 @@ f32 RadarClampStub(f32 t) { return Clamp(t, 0.0f, 1.0f); }
 
 /* Helper name unproven */
 static inline f32 Remap(f32 x, f32 inLo, f32 inHi, f32 outLo, f32 outHi) {
-    f32 hi = outHi;
-    f32 lo = outLo;
     f32 t = Clamp((x - inLo) / (inHi - inLo), 0.0f, 1.0f);
-    return lo + t * (hi - lo);
+    return outLo + t * (outHi - outLo);
+}
+
+// A point around the camera (within range) to its place in the radar rectangle lo..hi; z runs up the screen.
+// Helper name unproven.
+static inline void RadarScreenPos(V2& out, const ValVec3& p, f32 range, const V2& lo, const V2& hi) {
+    out.x = Remap(p.x, -range, range, lo.x, hi.x);
+    out.y = Remap(p.z, range, -range, lo.y, hi.y);
 }
 
 extern "C" {
@@ -162,8 +167,7 @@ void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
                     p.z *= k;
                 }
             }
-            screen.x = Remap(p.x, -range, range, origin.x, corner.x);
-            screen.y = Remap(p.z, range, -range, origin.y, corner.y);
+            RadarScreenPos(screen, p, range, origin, corner);
             DrawRadarBlip(layout, &screen, &d, i == self, scale, alpha);
         }
         EndStripDraw();
