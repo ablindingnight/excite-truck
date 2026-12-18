@@ -205,7 +205,7 @@ public:
     virtual void OnImpulse(const RVec3* a_, const RVec3* b_, int c, u8* d_);
     virtual void vf40(void);
     virtual void OnPlaced(void);
-    virtual void v48(void);
+    virtual void UpdateControls(void);
     Recorder* rec;          // offset 0x4
     IDriver* ai;            // offset 0x8 (whoever drives when the player does not)
     PlayerDriver* player;   // offset 0xC
@@ -241,8 +241,8 @@ public:
     virtual void OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other);
     virtual void OnImpulse(const RVec3* impulse, const RVec3* imp_, int a_, u8* other_);
     virtual void OnPlaced(void);
-    virtual void vf48(void);
-    virtual void vf4C(FieldSaver* saver);
+    virtual void ReadControls(void);
+    virtual void SaveOptions(FieldSaver* saver);
     virtual void vf50(void);
     bool autoShift;    // offset 0x4
     bool autoClutch;   // offset 0x5
@@ -526,7 +526,7 @@ int QuantizeTo4Bits(f32 x, f32 lo, f32 hi);
 int IsPlayerActive(s32 car);
 
 
-void HybridDriver::v48(void) {
+void HybridDriver::UpdateControls(void) {
     DState* info = deity->State();
     f32 now = gPhysicsTime;
     Recorder* rec = this->rec;
@@ -583,7 +583,7 @@ void HybridDriver::v48(void) {
         SwitchActiveDriver(this, player);
     }
     if (active == player) {
-        player->vf48();
+        player->ReadControls();
     } else {
         this->rec->SetRumble(0);
     }
@@ -684,7 +684,7 @@ ReplayPkt* GetRecorderPacket(Recorder* recorder) { return recorder->buf; }
 void UpdateHybridDriverControls(void) {
     HybridDriver** driver_slot = gHybridDrivers;
     for (int i = 0; i < gHybridDriverCount; i++) {
-        (*driver_slot)->v48();
+        (*driver_slot)->UpdateControls();
         driver_slot++;
     }
 }
@@ -930,7 +930,7 @@ public:
 
 extern "C" {
 
-void PlayerDriver::vf4C(FieldSaver* saver) {
+void PlayerDriver::SaveOptions(FieldSaver* saver) {
     SaveField fields[3] = {
         {&autoShift, 1, "auto_shifting"},
         {&autoClutch, 1, "auto_clutch"},
@@ -1008,7 +1008,7 @@ void* FindAssocEntry(s32 a, s32 b);
 // then works out the force-feedback wobble from the wheels and the car's spin.
 
 // The game had a second build-kind test here (see game/buildquery.h). What the original tested is unknown.
-void PlayerDriver::vf48(void) {
+void PlayerDriver::ReadControls(void) {
     RVec3 rx;
     f32 cl;
     RVec3 at;
