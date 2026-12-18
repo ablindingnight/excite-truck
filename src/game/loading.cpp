@@ -72,6 +72,7 @@ struct RaceGoals {
 };
 
 #include "game/grades.h"
+#include "game/strcopy.h"
 
 class LocString;
 
@@ -85,20 +86,6 @@ f32 CalculateTimeLimit(s32 event, s32 difficulty);
 
 #define MAX_TIP_CAMS 8
 #define NO_TEXTURE -2
-
-#define COPY_STRING(dst_, src_, size_)                                                                                 \
-    {                                                                                                                  \
-        const char* src = (src_);                                                                                      \
-        int n = (size_);                                                                                               \
-        char* dst = (dst_);                                                                                            \
-        while ((*dst++ = *src++) != '\0') {                                                                            \
-            if (--n <= 0) {                                                                                            \
-                dst[-1] = '\0';                                                                                        \
-                break;                                                                                                 \
-            }                                                                                                          \
-        }                                                                                                              \
-    }
-
 
 s32 gLoadingBarTopTexture = NO_TEXTURE;  // bar1_top.tex
 s32 gLoadingBarBottomTexture = NO_TEXTURE;  // bar1_bot.tex
@@ -351,7 +338,7 @@ void GetRecordString(u32 kind, char* buf, int size) {
     if (value != 0xFFFFFFFF) {
         StatsFormatValue(kind, value, buf, size);
     } else {
-        COPY_STRING(buf, gNoRecordText, size);
+        SafeStrCopy(buf, gNoRecordText, size);
     }
 }
 
@@ -472,9 +459,9 @@ void DrawLoadingScreen(int alpha, f32 t) {
             case 6: {
                 HighScore* rec = StatsGetHighScore(IdentGetCurrentSlot(), gLoadingEvent, gLoadingDifficulty, 0);
                 if (rec != NULL && rec->grade >= 0) {
-                    COPY_STRING(value, GetGradeDisplayName(rec->grade), sizeof(value));
+                    SafeStrCopy(value, GetGradeDisplayName(rec->grade), sizeof(value));
                 } else {
-                    COPY_STRING(value, gNoRecordText, sizeof(value));
+                    SafeStrCopy(value, gNoRecordText, sizeof(value));
                 }
                 label = GetLocalizedString("Records:LOAD_GRADE");
                 break;
@@ -484,7 +471,7 @@ void DrawLoadingScreen(int alpha, f32 t) {
                 if (rec != NULL && rec->score >= 0) {
                     FormatIntWithPrefix(value, sizeof(value), rec->score);
                 } else {
-                    COPY_STRING(value, gNoRecordText, sizeof(value));
+                    SafeStrCopy(value, gNoRecordText, sizeof(value));
                 }
                 label = GetLocalizedString("Records:LOAD_SCORE");
                 break;
