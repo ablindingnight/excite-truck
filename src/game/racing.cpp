@@ -73,12 +73,7 @@ extern const f32 kRaceStartLeadTime;
 #include "game/round.h"
 
 // HUD colours (not referenced by the surviving code).
-struct HudColors {
-    u32 c[15];
-};
-
-extern const HudColors gHudColors = {
-    {
+extern const u32 gHudColors[15] = {
         ARGB(0xDC, 0x00, 0x00, 0x00),
         ARGB(0x90, 0x90, 0x00, 0x00),
         ARGB(0xC8, 0x80, 0x00, 0x00),
@@ -94,7 +89,6 @@ extern const HudColors gHudColors = {
         ARGB(0x58, 0x00, 0x00, 0x00),
         ARGB(0x2D, 0x00, 0x00, 0x00),
         ARGB(0x64, 0x00, 0x00, 0x00),
-    },
 };
 
 RacingOverlay* gRacingOverlays[4];
