@@ -55,6 +55,7 @@ class UIWidget;
 inline UIImage::~UIImage(void) {}
 
 #include "game/locstring.h"
+#include "game/binding.h"
 
 extern "C" void SetWindowStyle(Window* win, int style_index, const UIContext* style);
 extern "C" void UIPlayVideo(const char* movie);
@@ -557,16 +558,11 @@ public:
 
 #include "game/floatvalue.h"
 
-class UIBox {
-public:
-    UIBox(void) {
-        unk4 = 0;
-        unkC = 0;
+struct DefaultBinding : Binding {
+    DefaultBinding() {
+        pad = 0;
+        latched = 0;
     }
-    u32 unk0;
-    u32 unk4;
-    u32 unk8;
-    u8 unkC;
 };
 
 struct DefaultListViewport : ListViewport {
@@ -589,7 +585,7 @@ LocString sReturn("UI:Return");
 static FloatValue sDefaultSpin(&gUIDefaultFloatValue, 0.0f, 100.0f, 1.0f, 0.0f, 1.0f);
 static OptionPair sDefaultMulti;
 static char sDefaultInput[0x40];
-static UIBox sDefaultControl;
+static DefaultBinding sDefaultControl;
 UICustomHandler gUICustomHandlers[16];
 static DefaultListViewport sDefaultView;
 
