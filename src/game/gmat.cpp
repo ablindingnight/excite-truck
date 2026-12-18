@@ -117,14 +117,14 @@ struct GStrip {
 };
 
 // Index blocks of one layer mask, newest first.
-// The array in GMat is filled by the inline ctor; the reset in ResetGMatGeometry assigns a zeroed plain base.
+// The array in GMat is filled by the inline ctor; Clear assigns a zeroed plain base.
 struct GListData {
     GBlock* head;  // offset 0x0
 };
 
 struct GList : GListData {
     GList(void) { head = 0; }
-    void Clear(void) { head = 0; }
+    void Clear(void) { GListData::operator=(GListData()); }
     bool Empty(void) { return head == 0; }
     GBlock* Head(void) { return head; }
 };
@@ -339,7 +339,7 @@ void ResetGMatGeometry(GMat* g) {
     ResetXLStrips();
     ResetBlockCount();
     for (int i = 0; i < 65; i++) {
-        (GListData&)g->lists[i] = GListData();
+        g->lists[i].Clear();
     }
     g->pending = 0;
     g->strips.count = 0;
