@@ -28,7 +28,7 @@
 
 // Copies at most n - 1 characters and always terminates.
 #include "game/strcopy.h"
-s32 gFriendlyNames;
+void* gFriendlyNames;  // the FriendlyNames state on the screen's stack, while there is one
 
 
 // A record line's car icon: a menu state. Same shape as recscreen's. Declared before FriendlyNames: the compiler
@@ -64,7 +64,7 @@ struct CarIconTable;
 class FriendlyNames : public MenuState {
 public:
     FriendlyNames(void) {
-        gFriendlyNames = (s32)this;
+        gFriendlyNames = this;
     }
     virtual ~FriendlyNames(void) { gFriendlyNames = 0; }
     virtual void Enter(void);
