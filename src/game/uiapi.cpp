@@ -1627,7 +1627,7 @@ inline void UICustom::Close(void) {
 }
 
 inline void UICustom::OnAddedToWindow(void) {
-    handler->Unk14();
+    handler->OnAddedToWindow();
 }
 
 inline void UICustom::Update(void) {
@@ -1637,7 +1637,7 @@ inline void UICustom::Update(void) {
 
 inline void UICustom::UpdateBackground(void) {
     UIWidget::UpdateBackground();
-    handler->Unk20();
+    handler->UpdateBackground();
 }
 
 inline void UICustom::PressPrimary(int x, int y) {
@@ -1767,9 +1767,9 @@ int gUISoundVoiceIndex;
 extern "C" {
 void Draw__9MenuStateFv(void);
 void Exit__9MenuStateFv(void);
-void Unk14__9MenuStateFv(void);
+void OnAddedToWindow__9MenuStateFv(void);
 void Changed__9MenuStateFiPv(void);
-void Unk20__9MenuStateFv(void);
+void UpdateBackground__9MenuStateFv(void);
 void Unk2C__9MenuStateFv(void);
 void Unk30__9MenuStateFv(void);
 void Unk34__9MenuStateFv(void);

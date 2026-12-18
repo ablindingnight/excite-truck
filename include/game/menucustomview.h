@@ -14,8 +14,8 @@ public:
     virtual void Update(int x, int y, int width, int height, float dt) = 0;   // 0x14
     virtual void PreDraw(void) {}
     virtual void Draw(void) = 0;                                              // 0x1C
-    virtual int Unk20(void) { return 0; }
-    virtual void Unk24(void) {}
+    virtual int HandleKey(void) { return 0; }
+    virtual void Close(void) {}
 };
 
 #endif

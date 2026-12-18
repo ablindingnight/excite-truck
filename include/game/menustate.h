@@ -25,12 +25,12 @@ public:
     virtual ~MenuState(void) {}
     virtual void Enter(void) {}   // 0x0C
     virtual void Exit(void) {}    // 0x10
-    virtual void Unk14(void) {}
+    virtual void OnAddedToWindow(void) {}
     virtual void Changed(int key, void* value) {
         MarkParentWidgetDirty(this);
     }  // 0x18: a property changed (UICustom::PropertyChanged forwards here)
     virtual void Update(void) {}  // 0x1C
-    virtual void Unk20(void) {}
+    virtual void UpdateBackground(void) {}
     virtual void DrawCanvas(gxCanvas*) {}  // 0x24: draw hook, given the canvas (UICustomHandler fills its rect)
     virtual void Draw(void) {}    // 0x28
     virtual void Unk2C(void) {}

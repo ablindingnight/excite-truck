@@ -4631,10 +4631,10 @@ void UpdateViewportDimensions(ModelWidget* widget, float dt) {
     widget->target->Update(widget->viewX, widget->viewY, widget->viewWidth, widget->viewHeight, dt);
 }
 int ModelWidget::HandleKey(int) {
-    return target->Unk20();
+    return target->HandleKey();
 }
 void ModelWidget::Close(void) {
-    target->Unk24();
+    target->Close();
 }
 void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int width, int) {
     SetCurrentCanvas(context);

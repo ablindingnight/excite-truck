@@ -134,7 +134,7 @@ public:
     CreditBackgroundFields(void);
     virtual ~CreditBackgroundFields(void);
     virtual void Update(void);
-    virtual void Unk20(void);
+    virtual void UpdateBackground(void);
     virtual void Draw(void);
 
     CreditFontGroupFields fire;   // offset 0x18
@@ -433,7 +433,7 @@ void CreditBackgroundFields::Update(void) {
     CreditUpdateGroup(&smoke, GetUIFrameTime());
 }
 
-void CreditBackgroundFields::Unk20(void) { Update(); }
+void CreditBackgroundFields::UpdateBackground(void) { Update(); }
 
 void CreditBackgroundFields::Draw(void) {
     CreditDrawGroup(&smoke);

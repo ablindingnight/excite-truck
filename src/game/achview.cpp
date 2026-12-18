@@ -144,7 +144,7 @@ public:
         gxForgetTexture(env);
     }
     virtual void Reset(void);
-    virtual void Unk24(void);
+    virtual void Close(void);
     virtual void Load(const char* name);
     virtual void Update(int x, int y, int w, int h, f32 dt);
     virtual void Draw(void);
@@ -541,7 +541,7 @@ inline void AchievementTrophyModel::Reset(void) {
     Load(model);
 }
 
-inline void AchievementTrophyModel::Unk24(void) {
+inline void AchievementTrophyModel::Close(void) {
     rot.Identity();
     model[0] = 0;
     level[0] = 0;

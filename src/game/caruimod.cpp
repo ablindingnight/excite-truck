@@ -791,7 +791,7 @@ void CarUIScreen::Load(const char* name) {
 
 void CarUIScreen::Reset(void) {}
 
-void CarUIScreen::Unk24(void) {}
+void CarUIScreen::Close(void) {}
 
 void CarUIScreen::Activate(void) {
     if (gCarUIViewCount == 0) {
@@ -1216,7 +1216,7 @@ void CarUIScreen::Draw(void) {
     SetRenderCamera(&saved);
 }
 
-int CarUIScreen::Unk20(void) { return 0; }
+int CarUIScreen::HandleKey(void) { return 0; }
 
 void CarUIState::Enter(void) { active = 1; }
 

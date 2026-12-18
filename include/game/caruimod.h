@@ -27,8 +27,8 @@ public:
     virtual void Update(int x, int y, int w, int h, f32 dt);
     virtual void PreDraw(void);
     virtual void Draw(void);
-    virtual int Unk20(void);
-    virtual void Unk24(void);
+    virtual int HandleKey(void);
+    virtual void Close(void);
     void Init(const char* view);
     void LoadView(const char* view);
     void Camera(int x, int y, int w, int h, f32 yaw, f32 pitch);
