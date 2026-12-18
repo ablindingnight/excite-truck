@@ -711,10 +711,10 @@ s32 HandlePhobPrintEvent(u8* data, s32) {
     return message[0] + 4;
 }
 
-// CollShape::DrawDebug (slot 0x4C of the sphcoll shape tables), by its linker name. Empty in the game; the debug
-// format string below is all that is left of its body.
+// CollShape::DrawDebug (slot 0x4C of the sphcoll shape tables) is empty in the game; the debug format string below
+// is all that is left of its body.
 static char kPhysTaskDumpCarsFormat[] = "PhysTaskDumpCars: %2d - (%3.2f, %3.2f, %3.2f) tri %d";
-extern "C" void DrawDebug__9CollShapeFv(void) {}
+void CollShape::DrawDebug(void) {}
 
 void CollVolume::Notify(const RVec3* v, const RVec3* at, int kind, void* c, void* by) {
 }  // empty; in every collision vtable

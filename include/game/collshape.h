@@ -57,7 +57,7 @@ public:
     virtual void SetSurface(int m) { surface = m; }
     virtual void vf44(u32 v);
     virtual void vf48(void) {}
-    virtual void DrawDebug(void) {}
+    virtual void DrawDebug(void);
     CollVolume* owner;  // 0x04
     u8* data;           // 0x08
     const ValMatrix* frame;  // 0x0C
