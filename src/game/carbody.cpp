@@ -2432,7 +2432,7 @@ void CarBody::SetState(const CarPlace* state) {
     ResetMassListCar(index, &frame, speed);
     ResetCarLineFollowers(index, 0, state->line_start_point);
     for (int i = 0; i < nAdded; i++) {
-        Shape(i)->vf48();
+        Shape(i)->InvalidatePosition();
     }
     for (int w = 0; w < 4; w++) {
         wheels[w].load = 0.0f;
@@ -2449,8 +2449,8 @@ void CarBody::SetState(const CarPlace* state) {
 
 extern "C" {
 
-// CollShape::vf48 (empty; slot 0x48 of the sphcoll shape tables), by its linker name: carbody only forward-declares CollShape.
-extern "C" void vf48__9CollShapeFv(void) {}
+// CollShape::InvalidatePosition (empty; slot 0x48 of the sphcoll shape tables), by its linker name: carbody only forward-declares CollShape.
+extern "C" void InvalidatePosition__9CollShapeFv(void) {}
 
 void MarkCarPlacementTime(CarBody* car) { car->placement_time = PhysicsTime(); }
 

@@ -141,7 +141,7 @@ public:
     virtual f32 Radius(void);
     virtual void SetSurface(int v);
     virtual void SetCarFrictionFlags(u32 v);
-    virtual void vf48(void) { last_update_frame = -1; }
+    virtual void InvalidatePosition(void) { last_update_frame = -1; }
     virtual void DrawDebug(void);
     CollShape* vols[16];  // offset 0x24: the spheres
     SpherePart parts[16];  // offset 0x64: each sphere, unscaled

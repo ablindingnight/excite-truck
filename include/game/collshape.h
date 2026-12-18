@@ -6,7 +6,7 @@
 // The collision shape base class (vtable 0x80333B98, emitted by sphcoll.cpp). Every unit that builds or uses
 // shapes includes this one declaration.
 //
-// The empty slots (vf0C, vf14, vf28, vf48, vf4C), SetSurface and the destructor are inline. vf18 is the first
+// The empty slots (vf0C, vf14, vf28, InvalidatePosition, vf4C), SetSurface and the destructor are inline. vf18 is the first
 // non-inline virtual and sphcoll defines it, so sphcoll emits the vtable.
 
 // game/common.h
@@ -56,7 +56,7 @@ public:
     virtual f32 Radius(void) = 0;
     virtual void SetSurface(int m) { surface = m; }
     virtual void SetCarFrictionFlags(u32 v);
-    virtual void vf48(void) {}
+    virtual void InvalidatePosition(void) {}
     virtual void DrawDebug(void);
     CollVolume* owner;  // 0x04
     u8* data;           // 0x08
