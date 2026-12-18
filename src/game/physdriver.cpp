@@ -164,8 +164,8 @@ inline void PhysDriver::Update(f32 dt) {
         }
     }
     {
-        f32 rate;
-        f32 ret = 1.9f * (rate = 2.5f * steerSpeed);
+        f32 rate = 2.5f * steerSpeed;
+        f32 ret = 1.9f * rate;
         f32 tot = ret + rate;
         if (steerAdd > 0.0f) {
             steerAdd = MaxF(steerAdd - ret * dt, 0.0f);
