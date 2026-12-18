@@ -245,6 +245,14 @@ typedef union __AXPBRMTIIR {
     AXPBBIQUAD biquad;
 } AXPBRMTIIR;
 
+// This game's AX (October 2006) still has the parameter-update block.
+typedef struct _AXPBUPDATE {
+    u16 updNum[3]; // at 0x0
+    u16 dataHi;    // at 0x6
+    u16 dataLo;    // at 0x8
+} AXPBUPDATE;
+
+// The parameter block as this game's AX lays it out (0x120 bytes).
 typedef struct _AXPB {
     u16 nextHi;                // at 0x0
     u16 nextLo;                // at 0x2
@@ -257,21 +265,21 @@ typedef struct _AXPB {
     u16 type;                  // at 0x12
     AXPBMIX mix;               // at 0x14
     AXPBITD itd;               // at 0x44
-    AXPBDPOP dpop;             // at 0x52
-    AXPBVE ve;                 // at 0x6A
-    AXPBADDR addr;             // at 0x6E
-    AXPBADPCM adpcm;           // at 0x7E
-    AXPBSRC src;               // at 0xA6
-    AXPBADPCMLOOP adpcmLoop;   // at 0xB4
-    AXPBLPF lpf;               // at 0xBA
-    AXPBBIQUAD biquad;         // at 0xC2
-    u16 remote;                // at 0xD6
-    u16 rmtMixerCtrl;          // at 0xD8
-    AXPBRMTMIX rmtMix;         // at 0xDA
-    AXPBRMTDPOP rmtDpop;       // at 0xFA
-    AXPBRMTSRC rmtSrc;         // at 0x10A
-    AXPBRMTIIR rmtIIR;         // at 0x114
-    u8 padding[0x140 - 0x128]; // at 0x128
+    AXPBUPDATE update;         // at 0x52
+    AXPBDPOP dpop;             // at 0x5C
+    AXPBVE ve;                 // at 0x74
+    AXPBADDR addr;             // at 0x78
+    AXPBADPCM adpcm;           // at 0x88
+    AXPBSRC src;               // at 0xB0
+    AXPBADPCMLOOP adpcmLoop;   // at 0xBE
+    AXPBLPF lpf;               // at 0xC4
+    AXPBLPF biquad;            // at 0xCC; a four-word filter stands where later AX has the biquad
+    u16 remote;                // at 0xD4
+    u16 rmtMixerCtrl;          // at 0xD6
+    AXPBRMTMIX rmtMix;         // at 0xD8
+    AXPBRMTDPOP rmtDpop;       // at 0xF8
+    AXPBRMTSRC rmtSrc;         // at 0x108
+    u8 padding[0x120 - 0x112]; // at 0x112
 } AXPB;
 
 #ifdef __cplusplus

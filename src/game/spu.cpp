@@ -309,7 +309,7 @@ void RefillStreamingVoiceBuffers(void) {
             v = &SPU_VOICES[i];
             s = v->sample;
             if (v->active && s != 0 && s->locked == 1 && !v->start) {
-                unsigned int pos = *(unsigned int *)((char *)v->vpb + 0x1BC);  // CLEANUP: AXVPB current address
+                unsigned int pos = *(unsigned int *)&v->vpb->pb.addr.currentAddressHi;  // high and low word in one read
                 if (s->adpcm) {
                     pos >>= 1;
                 } else {
