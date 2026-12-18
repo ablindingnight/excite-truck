@@ -56,7 +56,7 @@ void FillCarDefs(RaceSetup* setup) {
         VehicleInfo* v = FindVehicle(s->vehicle);
         s->flags = 0;
         s->vehicle_groups = v->groups;
-        s->unk64.v = 0.0f;
+        s->qualTime.v = 0.0f;
         SafeStrCopy(s->vehicleName, v->chassis, sizeof(s->vehicleName));
         s->type = kCarComputer;
         for (int p = 0; p < LeagueGetPlayerCount(); p++) {

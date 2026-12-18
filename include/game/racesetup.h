@@ -17,7 +17,7 @@ struct CarDef {
     s32 type;                 // offset 0x0
     char driverName[0x40];    // offset 0x4
     char vehicleName[0x20];   // offset 0x44
-    CarDefF unk64;         // offset 0x64: the qualifying time (0 = none)
+    CarDefF qualTime;         // offset 0x64: the qualifying time (0 = none)
     s32 driver;               // offset 0x68
     s32 vehicle;              // offset 0x6C
     u8 flags;                 // offset 0x70 (low two bits: player)

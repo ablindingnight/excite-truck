@@ -554,7 +554,7 @@ f32 GetOrbitSpeedFactor(int i) {
                     boost = 0.5f;
                 }
             } else {
-                boost = LerpRange(0.0f, 0.002f, 0.6f, 0.0f, GetDeityCarByIndex(i)->Line()->il.seg->unk24);
+                boost = LerpRange(0.0f, 0.002f, 0.6f, 0.0f, GetDeityCarByIndex(i)->Line()->il.seg->curvature);
             }
             gOrbitCarStates->data[i].boost = boost;
             f += boost;

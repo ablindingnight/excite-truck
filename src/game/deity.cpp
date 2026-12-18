@@ -833,7 +833,7 @@ inline void DeityCar::SetQual(void) { /* Name unproven */
     if (car->def.type == kCarComputer) {
         v = GetAiQualifyValue(index);
     }
-    f32 q = car->def.unk64.v;
+    f32 q = car->def.qualTime.v;
     if (!(FAbs(q) <= __float_epsilon[0])) {
         v = q;
     }

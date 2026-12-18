@@ -949,7 +949,7 @@ static inline const IdealPoint* NextPoint(const ILPos* position) { return positi
 static inline f32 InitialLineCurvature(AIDriver* driver, LineInfo* prm) {
     ILPos point;
     SampleIdealLineAhead(driver->ideal, prm->params.curvDist + prm->params.curvT * driver->now.speed, 0, 0, 0, &point);
-    return Lerp(point.seg->unk24, NextPoint(&point)->unk24, point.t);
+    return Lerp(point.seg->curvature, NextPoint(&point)->curvature, point.t);
 }
 
 // PROVISIONAL: target-speed output and clamped first lookahead distance.
@@ -1094,12 +1094,12 @@ void ComputeAiDriveTarget(AIDriver* driver, AITarget* target) {
         IdealPoint* b = driver->lines.prev.il.seg;
         IdealPoint* an = a->next;
         IdealPoint* bn = b->next;
-        f32 va = Lerp(a->unk24, an->unk24, driver->lines.cur.il.t);
-        f32 vb = Lerp(b->unk24, bn->unk24, driver->lines.prev.il.t);
+        f32 va = Lerp(a->curvature, an->curvature, driver->lines.cur.il.t);
+        f32 vb = Lerp(b->curvature, bn->curvature, driver->lines.prev.il.t);
         t = Lerp(vb, va, k);
     } else {
         IdealPoint* a = driver->lines.cur.il.seg;
-        t = Lerp(a->unk24, a->next->unk24, driver->lines.cur.il.t);
+        t = Lerp(a->curvature, a->next->curvature, driver->lines.cur.il.t);
     }
     if (driver->mode == 1) {
         ComputeAiGridTarget(driver, target, t);

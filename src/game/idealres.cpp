@@ -43,7 +43,7 @@ void SwapIdealPointData(IdealPoint* point, IdealLineRes* res) {
     SwapWord(&point->len);
     SwapWord(&point->dist);
     SwapWord(&point->speed);
-    SwapWord(&point->unk24);
+    SwapWord(&point->curvature);
     SwapWord(&point->width);
     SwapWord(&point->lateral_offset);
     SwapWord(&point->lon);
