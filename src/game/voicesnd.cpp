@@ -563,4 +563,4 @@ VoiceSoundMixer* gVoiceSoundMixer;
 s32 gSoundSampleCount;
 int gVoiceSoundPoolUsers;
 Pool* gVoiceSoundPool;
-u32 lbl_8055EE14 = ARGB(0x7F, 0, 0, 0);
+static const u32 kHalfBlack = ARGB(0x7F, 0, 0, 0);  // nothing in the shipped code reads it
