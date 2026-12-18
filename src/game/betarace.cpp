@@ -2979,8 +2979,7 @@ inline void BetaMaster::DrawEffects(void) {
 // DrawMorph), and their weak copies follow Draw in reverse first-use order like the original.
 inline void Pickup::DrawModel(Color col, bool spin) {
     if (spin) {
-        Color tmp = col;
-        UseColor(tmp);
+        UseColor(col);
         DrawSpin(RVec3(pos.x, pos.y, pos.z), solid_object);
     } else {
         DrawMorph(RVec3(pos.x, 1.25f + pos.y, pos.z), 0, 0);
