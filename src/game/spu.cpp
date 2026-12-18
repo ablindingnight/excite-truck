@@ -652,7 +652,9 @@ SpuSample *GetSpuSample(const char* name) {
     if (res == 0) {
         return 0;
     }
-    if ((magic = res->magic = 0xCFFE) != 0xCFFE) {
+    res->magic = 0xCFFE;
+    magic = res->magic;
+    if (magic != 0xCFFE) {
         GamePanic("spu: %s is not a GameCube ADPCM format file (%x != %x)", name, magic, 0xCFFE);
     }
     unsigned int size = res->size;
