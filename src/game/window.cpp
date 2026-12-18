@@ -566,7 +566,7 @@ void TickWindowWidgets(Window* win) {
 void DrawVisibleWidgets(Window* win) {
     for (int i = 0; i < win->count; i++) {
         if (Visible(win->widgets[i])) {
-            win->widgets[i]->Slot2C();
+            win->widgets[i]->PreDraw();
         }
     }
 }

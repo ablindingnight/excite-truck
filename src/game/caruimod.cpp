@@ -944,7 +944,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
     }
 }
 
-void CarUIScreen::Unk18(void) {
+void CarUIScreen::PreDraw(void) {
     ValVec3 t;
     t.x = 0.0f;
     t.y = 0.0f;

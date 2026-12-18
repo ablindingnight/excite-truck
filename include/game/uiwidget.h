@@ -35,7 +35,7 @@ public:
     virtual void MoveBy(int x, int y);     // 0x20: move by (dx, dy)
     virtual void DrawCanvas(void* );      // 0x24
     virtual void Draw(void) {}             // 0x28
-    virtual void Slot2C(void) {}             // 0x2C
+    virtual void PreDraw(void) {}             // 0x2C
     virtual void Slot30(void) {}             // 0x30
     virtual void Focus(void) {              // 0x34
         focused = 1;
@@ -1020,7 +1020,7 @@ public:
     virtual void Open(void);
     virtual void Close(void);
     virtual void Draw(void);
-    virtual void Slot2C(void);
+    virtual void PreDraw(void);
     virtual int HandleKey(int );
     virtual void Update(void);
     virtual void UpdateBackground(void);

@@ -25,7 +25,7 @@ public:
     virtual void Load(const char* name);
     virtual void Reset(void);
     virtual void Update(int x, int y, int w, int h, f32 dt);
-    virtual void Unk18(void);
+    virtual void PreDraw(void);
     virtual void Draw(void);
     virtual int Unk20(void);
     virtual void Unk24(void);

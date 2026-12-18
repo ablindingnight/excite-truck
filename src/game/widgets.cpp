@@ -4611,8 +4611,8 @@ void ModelWidget::Update(void) {
 void ModelWidget::UpdateBackground(void) {
     UpdateViewportDimensions(this, GetUIFrameTime());
 }
-void ModelWidget::Slot2C(void) {
-    target->Unk18();
+void ModelWidget::PreDraw(void) {
+    target->PreDraw();
 }
 void ModelWidget::Draw(void) {
     Viewport saved(viewX, viewY, viewWidth, viewHeight);
