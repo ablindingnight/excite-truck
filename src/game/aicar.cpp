@@ -1850,20 +1850,7 @@ void CheckAiCrowdedSides(AIDriver* driver);
 
 // Keeps the car between its neighbours: the left/right side hits narrow the allowed lateral band
 // [avoid.lo, avoid.hi]; when the band closes the two cars negotiate who yields, then the car is pulled toward the band.
-// PROVISIONAL-AICAR-NEIGHBOR-BAND-OWNERS: real interpolation input snapshot.
-// Existing V2/V2C layouts retained; original helper/input/scope ownership unproven.
 // Inherited dead blend-test debt retained, not validated here.
-// Retail's frame (96) holds two endpoint copies besides tgt/r/c: a caller V2 above tgt with only x stored (sp40)
-// and an inline V2 below r with only y stored (sp12). Both are written here; how the original produced them is
-// unproven (helper boundary and names PROVISIONAL).
-static inline V2 BlendAvoidanceSnapshot(f32 k, f32 xv, f32 yv, const V2& b, f32 bx) {
-    V2 ey;
-    ey.y = b.y;
-    V2 r;
-    r.y = Lerp(yv, ey.y, k);
-    r.x = Lerp(xv, bx, k);
-    return r;
-}
 void ApplyAiSideClearance(AIDriver* driver, AITarget* target) {
     f32 diff = 0.0f;
     int decay = 1;
@@ -1990,15 +1977,12 @@ void ApplyAiSideClearance(AIDriver* driver, AITarget* target) {
         f32 at = driver->avoid.line;
         driver->onOffsetLine = 1;
         V2 ex;
-        V2C tgt;
+        V2 tgt;
         tgt.x = line->drive.linePos.x + line->drive.lineSide.x * at;
         tgt.y = line->drive.linePos.y + line->drive.lineSide.y * at;
-        ex.x = tgt.x;
-        f32 xv = target->x;
-        f32 yv = target->y;
-        V2 c = BlendAvoidanceSnapshot(driver->avoid.weight, xv, yv, tgt, ex.x);
-        target->x = c.x;
-        target->y = c.y;
+        // The game copies the point here and never reads the copy (perhaps left from the blend tested above).
+        ex = tgt;
+        *(V2*)target = LerpV2(*target, tgt, driver->avoid.weight);
     }
     if (decay) {
         driver->avoid.weight *= 0.99f * 0.99f;
