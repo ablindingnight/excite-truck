@@ -164,8 +164,8 @@ RecordLine::RecordLine(void) {
     label = (char*)"";
     SafeStrCopy(value, (char*)"", 0x14);
     difficulty = 0;
-    char* empty;
-    name = (empty = (char*)"");
+    const char* empty = "";
+    name = empty;
     track = empty;
     text[0] = 0;
     widget.visible = 0;
