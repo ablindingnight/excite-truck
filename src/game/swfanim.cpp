@@ -170,13 +170,14 @@ void SwfAnim::LoadFile(const char* name) {
     }
     u32 i = 0;
     if (data->numShapes != 0) {
-        for (; i < data->numShapes; i++) {
+        while (i < data->numShapes) {
             SwapHalf(&data->shapes[i].tex);
             SwapWord(&data->shapes[i].color);
             for (int j = 0; j < 4; j++) {
                 SwapWord(&data->shapes[i].pts[j][0]);
                 SwapWord(&data->shapes[i].pts[j][1]);
             }
+            i++;
         }
     }
     for (u32 n = 0; n < data->numFrames; n++) {
