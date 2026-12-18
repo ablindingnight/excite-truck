@@ -71,7 +71,7 @@ void DeleteAchievementView(void) {
     gAchievementViewObjects = 0;
 }
 
-u32 fn_8025921C(void) { return 0; }
+u32 ShowAllTrophyLevels(void) { return 0; }
 
 }  // extern "C"
 
@@ -308,7 +308,7 @@ void AchViewTick(int x, f32* out, f32 v);
 int DrawAchievementTrophyView(AchView* av) {
     AchievementTrophyModel view;
     TrophyController* ctl;
-    if (fn_8025921C()) {
+    if (ShowAllTrophyLevels()) {
         ctl = new ("trophycontroller") TrophyController(&view, av->Category(), 5);
     } else {
         ctl = new ("trophycontroller") TrophyController(&view, av->Category(), av->Level());
@@ -883,7 +883,7 @@ inline int AchView::Key(int key) {
                 closing = 1;
                 result = -2;
             }
-        } else if ((level > 1 || fn_8025921C()) && !Flashing()) {
+        } else if ((level > 1 || ShowAllTrophyLevels()) && !Flashing()) {
             result = 3;
             closing = 1;
         } else {

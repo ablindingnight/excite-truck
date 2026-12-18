@@ -71,7 +71,7 @@ s32 gRemoteDeviceTypes[4];
 
 extern "C" {
 
-int fn_802E77B8(s32 chan) { return 0; }
+int IsResetComboEnabled(s32 chan) { return 0; }
 
 const char* GetControllerErrorString(s32 err) {
     switch (err) {
@@ -365,7 +365,7 @@ void UpdateRemoteControllerStatus(void) {
         } else {
             r->home = 0;
         }
-        int hold = fn_802E77B8(chan) && r->status.buttons[7] && r->status.buttons[5] && r->status.buttons[3];
+        int hold = IsResetComboEnabled(chan) && r->status.buttons[7] && r->status.buttons[5] && r->status.buttons[3];
         s32 t = GetMilliseconds();
         if (!hold) {
             r->lastHome = t;
