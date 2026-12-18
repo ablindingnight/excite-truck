@@ -329,10 +329,8 @@ f32 GetAiRaceSkill(int car) {
     if (gAiAttractMode) {
         return 1.0f - 0.01f * car;
     }
-    {
-        f32 r = GetSkillEntry(car)->race;
-        return r * gDroneSpeed;
-    }
+    f32 r = GetSkillEntry(car)->race;
+    return r * gDroneSpeed;
 }
 
 }  // extern "C"
