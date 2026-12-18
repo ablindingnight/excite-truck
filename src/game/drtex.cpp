@@ -144,7 +144,10 @@ void InitializeTextureObject(GXTex* t, const GXTexDesc* d) {
 }
 
 static inline u16 To565(const u8* rgb) {
-    return (rgb[0] << 8 & 0xF800) | (rgb[1] << 3 & 0x7E0) | ((rgb[2] & 0xF8) >> 3);
+    u16 r = (rgb[0] << 8) & 0xF800;
+    u16 g = (rgb[1] << 3) & 0x07E0;
+    u16 b = (rgb[2] & 0xF8) >> 3;
+    return r | g | b;
 }
 
 void ConvertPaletteTo565Alpha(u16* rgb, u16* alpha, const u32* pal, int n) {
@@ -154,14 +157,11 @@ void ConvertPaletteTo565Alpha(u16* rgb, u16* alpha, const u32* pal, int n) {
             u8 b[4];
         } color;
 #ifdef __MWERKS__
-        // Indexed: retail copies rgb/alpha/pal after the unroll setup and re-derives base + i for the remainder.
-        // The (s16) stores size each unrolled copy like retail (the >100-PCode block cut falls after copy 4);
-        // without them 164/162 instrs, s16* parameters do not do it either.
         color.word = pal[i];
         u32 alpha_word = color.b[3];
         alpha_word <<= 8;
-        rgb[i] = (s16)To565(color.b);
-        alpha[i] = (s16)(alpha_word & 0xFF00);
+        rgb[i] = To565(color.b);
+        alpha[i] = alpha_word & 0xFF00;
 #else
         // PORT: the palette words are little-endian on disc (A, B, G, R in memory) and the Wii's loader reversed
         // them to R, G, B, A; a little-endian host skips that swap, so reverse the word here. GX reads the TLUTs
