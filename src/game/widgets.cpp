@@ -46,6 +46,7 @@ class Window;
 #include "game/gtext.h"
 #include "game/fonttext.h"
 #include "game/uidraw.h"
+#include "game/ptrint.h"
 #include <math.h>
 #include "game/clamp01.h"
 #include "game/round.h"
@@ -297,7 +298,9 @@ void RefreshNavSelection(UIWidget*);
 struct RollingRow;
 #include "game/uilists.h"
 #include "game/math_types.h"
+#ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC
 typedef char CycleListSize28_391[sizeof(CycleList) == 28 ? 1 : -1];
+#endif
 
 // Observed initialized foreign address view only; no storage or original container ownership.
 
@@ -409,7 +412,9 @@ struct KeyDetect {
     char label[24];
     Binding* binding;
 };
+#ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC
 typedef char KeyDetectSize28[sizeof(KeyDetect) == 28 ? 1 : -1];
+#endif
 extern "C" {
 extern KeyDetect gKeyDetect;
 int UpdateKeyDetect(int* result);
@@ -422,8 +427,6 @@ struct RollingRow {
 };
 extern "C" {
 
-// The forward scans still form byte addresses in 32-bit words.
-typedef char NavigationPreviousAddressWordCheckNew[(sizeof(void*) == sizeof(u32)) ? 1 : -1];
 void ScrollRollingRows(ButtonList* self, int delta);
 }
 
@@ -3319,7 +3322,7 @@ void SelectNextNavItem(UIWidget* self) {
     int bounds[2] = {selected + 1, f->count};
     int step = 1;
     for (; bounds[0] < bounds[1]; bounds[0]++, step++) {
-        if (((BottomBar*)((unsigned int)f + ((unsigned int)selected + (unsigned int)step)))
+        if (((BottomBar*)((UPtrInt)f + ((UPtrInt)selected + (UPtrInt)step)))
                 ->available[0]) {
             *value += step;
             return RefreshNavSelection(self);
@@ -3344,7 +3347,7 @@ void UpdateNavigationSelection(UIWidget* self) {
         }
     }
     for (int step = f->count - selected - 1; step > 0; step--) {
-        if (((BottomBar*)(((unsigned int)f + (unsigned int)selected) + (unsigned int)step))->available[0]) {
+        if (((BottomBar*)(((UPtrInt)f + (unsigned int)selected) + (unsigned int)step))->available[0]) {
             *value += step;
             RefreshNavSelection(self);
             return;
