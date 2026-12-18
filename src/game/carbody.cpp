@@ -187,12 +187,8 @@ u8 gZoneLimiterShown;  // the zone-mode limiter message was shown
 
 extern "C" {
 
-// CarElem::ApplyCurve/Torque consumes this actual threshold/rate pair
-// as rate * max(0, rpm - threshold). Original name/API boundary unproven.
-inline void EngineCurve::SetFalloff(f32 start, f32 gradient) {
-    falloffStart = start;
-    falloffRate = gradient;
-}
+// Where the falloff starts, as a share of the hp rpm. PROVISIONAL: a factor of one stood here; its name is unproven.
+static const f32 kFalloffStartScale = 1.0f;
 
 // Builds the engine torque curve from v = {hp, hp rpm, peak torque, torque rpm, redline rpm, idle torque}: a
 // parabola through the torque peak and the hp point below it, another from the peak down to 30% at redline.
@@ -214,8 +210,9 @@ void BuildEngineTorqueCurve(EngineCurve* curve, const f32* v) {
     // GC3.0a5 emits its literal load/multiply at ISEL and removes them before pass 1;
     // the -2.0f pool entry remains before 8000 and 0.3. Natural source origin stays OPEN.
     slope = -2.0f * a;
-    // Preserve the ramp threshold while setting its normalized falloff rate.
-    curve->SetFalloff(curve->falloffStart, hp / 8000.0f);
+    // Past falloffStart the torque falls by falloffRate per rpm.
+    curve->falloffStart = kFalloffStartScale * curve->falloffStart;
+    curve->falloffRate = hp / 8000.0f;
     con = a * Sq(r0);
     low = 0.3f * v[2];
     peak2 = 1.3515152f * v[2];
