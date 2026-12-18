@@ -131,8 +131,6 @@ s32 gMemoryInitialized;
 void* gMem1HeapBase;
 void* gNewDisabledReturn;
 
-static inline u32 AlignUp(u32 x, u32 a);
-
 extern "C" {
 
 const char* GetAllocationTypeName(int type) {
@@ -293,8 +291,6 @@ void VerifyHeap(void* p) {}
 
 }  // extern "C"
 
-static inline u32 AlignUp(u32 x, u32 a) { return MemAlignUp(x, a); }
-
 void StackHeap::Init(void* b, u32 s) {
     size = s;
     used = 0;
@@ -331,7 +327,7 @@ StackBlock* StackHeap::FindFree(u32 size) { return 0; }
 
 void* StackHeap::Alloc(s32 size, const char* name, int type) {
     s32 orig = size;
-    size = AlignUp(size, 64);
+    size = MemAlignUp(size, 64);
     StackBlock* b = FindFree(size);
     if (b) {
         sprintf(b->name, "?%s (%d)", name, size);
@@ -357,13 +353,13 @@ void* StackHeap::Alloc(s32 size, const char* name, int type) {
     {
         u8* data = b->data;
         u8* q;
-        for (q = data + b->request; q < data + AlignUp(b->request, 4); q++) {
+        for (q = data + b->request; q < data + MemAlignUp(b->request, 4); q++) {
             *q = FILL_BYTE;
         }
     }
     used += size + 64;
     if (used < this->size) {
-        u32* c = (u32*)&b->data[AlignUp(b->request, 4)];
+        u32* c = (u32*)&b->data[MemAlignUp(b->request, 4)];
         *c++ = STACK_COOKIE;
     }
     peak = peak < used ? used : peak;
@@ -385,10 +381,10 @@ void StackHeap::Free(void* p, int type) {
     if (b->cookie != STACK_COOKIE) {
         GamePanic("MemFree: bad cookie at %x", b);
     }
-    if (*(u32*)((u8*)p + AlignUp(((StackBlock*)p - 1)->request, 4)) != STACK_COOKIE) {
+    if (*(u32*)((u8*)p + MemAlignUp(((StackBlock*)p - 1)->request, 4)) != STACK_COOKIE) {
         GamePanic("MemFree: overrun: footer cookie corruption in %s", b->name);
     }
-    for (u8* q = (u8*)p + b->request; q < (u8*)p + AlignUp(b->request, 4); q++) {
+    for (u8* q = (u8*)p + b->request; q < (u8*)p + MemAlignUp(b->request, 4); q++) {
         if (*q != FILL_BYTE) {
             GamePanic("MemFree: overrun: footer cookie corruption (%x:@EOB+%d) in %s (%2.2x != %2.2x)", q,
                         q - ((u8*)p + b->request), b->name, *q, FILL_BYTE);
@@ -462,7 +458,7 @@ void StackHeap::Verify(void) {
 }
 
 void* StackHeap::Avail(u32 s) {
-    s = AlignUp(s, 64);
+    s = MemAlignUp(s, 64);
     if (used < size - (s32)s) {
         return base + size - s;
     }
@@ -503,7 +499,7 @@ inline u8* LightStack::Top(void) { return base + used; }
 
 void* LightStack::Alloc(s32 s, const char* name, int type) {
     u32 total;
-    s32 aligned = AlignUp(s, 16);
+    s32 aligned = MemAlignUp(s, 16);
     total = aligned + 0x20;
     if (total + used > size) {
         GamePanic("LightStackAlloc: Out of room for %s:%dK", name, aligned / 1024);
@@ -542,7 +538,7 @@ void LightStack::Free(void* p, int type) {
 }
 
 void* LightStack::Avail(u32 s) {
-    s32 a = AlignUp(s, 64);
+    s32 a = MemAlignUp(s, 64);
     if (used < size - a) {
         return base + size - a;
     }
