@@ -500,11 +500,9 @@ void CrashCar(CarBody* car) {
     GetGameMode()->OnCarCrash(car);
     TutorialEvent(0, car->index, 0);
     InitCrashState(car->index);
-    f32 zero = 0.0f;
-    f32 k = 0.5f;
-    car->boostTime = zero;
-    car->damage = k;
-    car->turboTimeLeft = zero;
+    car->damage = 0.5f;
+    car->boostTime = 0.0f;
+    car->turboTimeLeft = 0.0f;
     car->crash_time = gPhysicsTime;
     car->crash_place = car->src->State()->place;
     car->overheatTime = 0.0f;
