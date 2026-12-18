@@ -165,12 +165,12 @@ public:
     virtual void SetRumbleA(f32 a, f32 b, f32 c) = 0;
     virtual void SetRumbleB(f32 strength, f32 turn, f32 coefficient) = 0;
     virtual void SetRumbleC(f32 a, f32 b) = 0;
-    virtual u8 vf5C(void) = 0;
-    virtual u8 vf60(void) = 0;
-    virtual int vf64(void) = 0;
+    virtual u8 IsDigitalSteer(void) = 0;
+    virtual u8 IsDigitalBrake(void) = 0;
+    virtual int IsDigitalThrottle(void) = 0;
     virtual u8 vf68(void) = 0;
-    virtual int vf6C(void) = 0;
-    virtual int vf70(void) = 0;
+    virtual int DrivingOptionSection(void) = 0;
+    virtual int OptionSection(void) = 0;
     virtual void Buttons(void) = 0;
     virtual void SetRumble(int a) = 0;
     virtual void PushTiltHistory(void) = 0;
@@ -375,12 +375,12 @@ struct Recorder : public RecorderIface {
     virtual void SetRumbleA(f32 a, f32 b, f32 c);
     virtual void SetRumbleB(f32 strength, f32 turn, f32 coefficient);
     virtual void SetRumbleC(f32 a, f32 b);
-    virtual u8 vf5C(void);
-    virtual u8 vf60(void);
-    virtual int vf64(void);
+    virtual u8 IsDigitalSteer(void);
+    virtual u8 IsDigitalBrake(void);
+    virtual int IsDigitalThrottle(void);
     virtual u8 vf68(void);
-    virtual int vf6C(void);
-    virtual int vf70(void);
+    virtual int DrivingOptionSection(void);
+    virtual int OptionSection(void);
     virtual void Buttons(void);
     virtual void SetRumble(int a);
     virtual void PushTiltHistory(void);
@@ -394,9 +394,9 @@ struct Recorder : public RecorderIface {
         pos = 0;
         gRecordedFrameCount = 0;
         if (IsReplayRecording()) {
-            cfg[0] = src->vf5C();
-            cfg[1] = src->vf64();
-            cfg[2] = src->vf60();
+            cfg[0] = src->IsDigitalSteer();
+            cfg[1] = src->IsDigitalThrottle();
+            cfg[2] = src->IsDigitalBrake();
             cfg[3] = src->vf68();
         }
     }
@@ -803,9 +803,9 @@ void PlayerDriver::Connect(void) {
     body->air_gravity_blend = 1.0f;
     bool shift = true;
     autoShift = shift;
-    SyncOptionBool(input->vf6C(), "auto_shifting", &autoShift);
+    SyncOptionBool(input->DrivingOptionSection(), "auto_shifting", &autoShift);
     autoClutch = true;
-    SyncOptionBool(input->vf6C(), "auto_clutch", &autoClutch);
+    SyncOptionBool(input->DrivingOptionSection(), "auto_clutch", &autoClutch);
     if (autoShift) {
         autoClutch = true;
     }
@@ -820,9 +820,9 @@ void PlayerDriver::Connect(void) {
     bool stability = true;
     bool braking = true;
     bool hardcore = false;
-    SyncOptionBool(input->vf6C(), "arc_stability_help", &stability);
-    SyncOptionBool(input->vf6C(), "arcade_braking_help", &braking);
-    SyncOptionBool(input->vf6C(), "hardcore_mode", &hardcore);
+    SyncOptionBool(input->DrivingOptionSection(), "arc_stability_help", &stability);
+    SyncOptionBool(input->DrivingOptionSection(), "arcade_braking_help", &braking);
+    SyncOptionBool(input->DrivingOptionSection(), "hardcore_mode", &hardcore);
     if (DbgFlag(4)) {
         hardcore = true;
     }
@@ -847,8 +847,8 @@ void Recorder::SetGear(int gear) {
     buf->gear = gear + 1;
 }
 
-int Recorder::vf6C(void) {
-    return src->vf6C(); }
+int Recorder::DrivingOptionSection(void) {
+    return src->DrivingOptionSection(); }
 
 u8 Recorder::vf68(void) {
     return cfg[3]; }
@@ -871,11 +871,11 @@ void PlayerDriver::Init(CarBody* car, CarDesc* desc) {
     jolt.z = 0.0f;
     memset(joltHist, 0, 0x10);
     joltScale = 1.0f;
-    GetOrSetOptionFloat(input->vf70(), "ff_jolt", &joltScale);
+    GetOrSetOptionFloat(input->OptionSection(), "ff_jolt", &joltScale);
 }
 
-int Recorder::vf70(void) {
-    return src->vf70(); }
+int Recorder::OptionSection(void) {
+    return src->OptionSection(); }
 
 void PlayerDriver::SetCar(CarBody* car) {
     body = car;
@@ -1046,7 +1046,7 @@ void PlayerDriver::vf48(void) {
     fwd = PSVECDotProduct(&car->vel, &car->mtx.rot.z);
     f32 sp;
     f32 ga;
-    f32 engaged = input->vf64() ? 1.0f : 0.0f;
+    f32 engaged = input->IsDigitalThrottle() ? 1.0f : 0.0f;
     f32 sum;
     if (!((GetPhysicsRaceOpts()->flags & 2))) {
         dir = 1.0f;
@@ -1385,7 +1385,7 @@ f32 Recorder::Steer(f32 speed) {
 void Recorder::SetMaxGear(int gear) {
     src->SetMaxGear(gear); }
 
-int Recorder::vf64(void) {
+int Recorder::IsDigitalThrottle(void) {
     return cfg[1]; }
 
 void PlayerDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {
@@ -1414,10 +1414,10 @@ void PlayerDriver::OnPlaced(void) {
 
 void PlayerDriver::vf50(void) {}
 
-u8 Recorder::vf5C(void) {
+u8 Recorder::IsDigitalSteer(void) {
     return cfg[0]; }
 
-u8 Recorder::vf60(void) {
+u8 Recorder::IsDigitalBrake(void) {
     return cfg[2]; }
 
 

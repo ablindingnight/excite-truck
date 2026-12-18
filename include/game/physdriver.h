@@ -37,12 +37,12 @@ public:
     virtual void SetRumbleA(f32 a, f32 b, f32 c) = 0;  // 0x50
     virtual void SetRumbleB(f32 a, f32 b, f32 c) = 0;  // 0x54
     virtual void SetRumbleC(f32 a, f32 b) = 0;         // 0x58
-    virtual int vf5C(void) = 0;          // 0x5C
-    virtual int vf60(void) = 0;          // 0x60
-    virtual int vf64(void) = 0;          // 0x64
+    virtual int IsDigitalSteer(void) = 0;          // 0x5C
+    virtual int IsDigitalBrake(void) = 0;          // 0x60
+    virtual int IsDigitalThrottle(void) = 0;          // 0x64
     virtual u8 vf68(void) = 0;           // 0x68
-    virtual s32 vf6C(void) = 0;          // 0x6C
-    virtual s32 vf70(void) = 0;          // 0x70
+    virtual s32 DrivingOptionSection(void) = 0;          // 0x6C
+    virtual s32 OptionSection(void) = 0;          // 0x70
     virtual void Buttons(void);          // 0x74
     virtual void SetRumble(u8 on);       // 0x78
     virtual void PushTiltHistory(void);  // 0x7C
@@ -75,12 +75,12 @@ public:
     virtual void SetRumbleA(f32 a, f32 b, f32 c);
     virtual void SetRumbleB(f32 a, f32 b, f32 c);
     virtual void SetRumbleC(f32 a, f32 b);
-    virtual int vf5C(void);
-    virtual int vf60(void);
-    virtual int vf64(void);
+    virtual int IsDigitalSteer(void);
+    virtual int IsDigitalBrake(void);
+    virtual int IsDigitalThrottle(void);
     virtual u8 vf68(void);
-    virtual s32 vf6C(void);
-    virtual s32 vf70(void);
+    virtual s32 DrivingOptionSection(void);
+    virtual s32 OptionSection(void);
     virtual void Buttons(void);
     virtual void SetRumble(u8 on);
     virtual void PushTiltHistory(void);

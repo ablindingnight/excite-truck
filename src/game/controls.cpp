@@ -402,7 +402,7 @@ extern "C" int ShowControlPopup(int) {
     Binding initial;
     initial.pad = gControlsController;
     initial.latched = 0;
-    ControlValueTableHandle table = gControlsDriver->vf70();
+    ControlValueTableHandle table = gControlsDriver->OptionSection();
     SaveInputBinding(&initial, gDefaultControls[gSelectedControl].key, table);
     ControlsChoiceFields choice(&initial);
     MenuItem items[] = {
@@ -419,7 +419,7 @@ extern "C" int ShowControlPopup(int) {
         selected.pad = gControlsController;
         selected.latched = 0;
         GetControlChoiceBinding(&choice, &selected);
-        table = gControlsDriver->vf70();
+        table = gControlsDriver->OptionSection();
         SaveBinding(&selected, gDefaultControls[gSelectedControl].key, table);
         FillControlsTable(gControlsTable);
         InitDriverInput();
@@ -484,7 +484,7 @@ extern "C" void FillControlsTable(ControlsTable* self) {
         self->Set(row, 0, title, 0);
         // The original calls the configuration object's virtual slot +0x70.
         // Its class name and the map's concrete type are deliberately unknown.
-        ControlValueTableHandle map = self->inputConfig->vf70();
+        ControlValueTableHandle map = self->inputConfig->OptionSection();
         SaveInputBinding(&input, action->key, map);
         char text[20];
         if (input.type == 0) {

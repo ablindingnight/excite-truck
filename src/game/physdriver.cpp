@@ -375,7 +375,7 @@ inline void PhysDriver::Init(void) {
     steerSpeed = MaxF(steerSpeed, 0.02f);
     thrSpeed = MaxF(thrSpeed, 0.02f);
     brkSpeed = MaxF(brkSpeed, 0.02f);
-    if (vf5C()) {
+    if (IsDigitalSteer()) {
         nonlin = 0.0f;
     }
     SetControllerForceFeedbackEnabled(force_feedback_enabled, ch);
@@ -528,7 +528,7 @@ extern "C" void PhysDriverUpdate(f32 dt) {
     }
 }
 
-int PhysDriver::vf5C(void) {
+int PhysDriver::IsDigitalSteer(void) {
     return forced || IsDigitalBinding(&steerLeftButton) || IsDigitalBinding(&steerRightButton);
 }
 
@@ -656,9 +656,9 @@ void DriverInterface::SetRumble(u8 on) {}
 
 void DriverInterface::PushTiltHistory(void) {}
 
-s32 PhysDriver::vf70(void) { return option_section; }
+s32 PhysDriver::OptionSection(void) { return option_section; }
 
-s32 PhysDriver::vf6C(void) { return driving_option_section; }
+s32 PhysDriver::DrivingOptionSection(void) { return driving_option_section; }
 
 void PhysDriver::SetRumbleA(f32 a, f32 b, f32 c) {
     rumA[0] = a;
@@ -689,7 +689,7 @@ f32 PhysDriver::Steer(void) {
     f32 lo = MinF(steer, -1.0f);
     hi = MinF(hi, steer + steerAdd);
     hi = MaxF(hi, lo);
-    if (vf5C()) {
+    if (IsDigitalSteer()) {
         hi = steer;
     }
     return hi;
@@ -768,11 +768,11 @@ f32 PhysDriver::Roll(void) { return rollInput; }
 
 u8 PhysDriver::LookBack(void) { return lookBackHeld; }
 
-int PhysDriver::vf60(void) {
+int PhysDriver::IsDigitalBrake(void) {
     return forced || IsDigitalBinding(&brakingButton);
 }
 
-int PhysDriver::vf64(void) {
+int PhysDriver::IsDigitalThrottle(void) {
     return forced || IsDigitalBinding(&throttleButton);
 }
 
