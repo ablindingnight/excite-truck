@@ -1763,20 +1763,4 @@ int gUICustomHandlerIndex;
 int gUISoundVoiceIndex;
 }
 
-// Legacy MenuState linker-name declarations; native classes now provide the methods and vtables.
-extern "C" {
-void Draw__9MenuStateFv(void);
-void Exit__9MenuStateFv(void);
-void OnAddedToWindow__9MenuStateFv(void);
-void Changed__9MenuStateFiPv(void);
-void UpdateBackground__9MenuStateFv(void);
-void Unk2C__9MenuStateFv(void);
-void Unk30__9MenuStateFv(void);
-void Unk34__9MenuStateFv(void);
-void Unk38__9MenuStateFv(void);
-void Unk3C__9MenuStateFv(void);
-void Unk40__9MenuStateFv(void);
-void Update__9MenuStateFv(void);
-}
-
 // Handler and widget vtables are emitted from the native C++ classes.
