@@ -485,9 +485,7 @@ int IsCompositeType(const char* type) { return strcasecmp(type, "composite") == 
 
 int IsAnimationType(const char* type) { return strcasecmp(type, "animation") == 0; }
 
-static inline const char* ObstacleSoundKey() { return "sound"; }
-
-int IsObstacleSoundType(const char* type) { return strcasecmp(type, ObstacleSoundKey()) == 0; }
+int IsObstacleSoundType(const char* type) { return strcasecmp(type, "sound") == 0; }
 
 ObjDesc* ParseObjectChildren(ValueNode* node);
 ObjDesc* CreateAnimDesc(ValueNode* node);
@@ -1028,7 +1026,7 @@ void InitTrackObjects(RaceSetup* race) {
     gNextSolObjectId = 10000;
     gStreamedAnimCount = 0;
     gAnimObjectProperties = FindObjectPropertiesNode("anim");
-    gObstacleSoundProps = FindObjectPropertiesNode(ObstacleSoundKey());
+    gObstacleSoundProps = FindObjectPropertiesNode("sound");
     TerrainPickBeginObjects(race);
     RegisterEventHandler(UpdateStaticObjectVisibility, 0xC);
 }
@@ -1674,15 +1672,12 @@ inline void AnimDesc::Create(const PlacedObj* placed_obj) {
     PushObject(&gTrackAnimObjects, anim_obj);
 }
 
-
-static inline const char* ObstacleVolumeKey() { return "volume"; }
-
 inline EWSound::EWSound(const PlacedObj* o) : pos(o->frame.pos) {
     f32 vol;
     const char* name;
     ValueNode* node = o->node;
-    name = node->GetString(ObstacleSoundKey(), gObstacleSoundProps->GetValue(ObstacleSoundKey()));
-    vol = node->GetFloat(ObstacleVolumeKey(), gObstacleSoundProps->GetFloat(ObstacleVolumeKey()));
+    name = node->GetString("sound", gObstacleSoundProps->GetValue("sound"));
+    vol = node->GetFloat("volume", gObstacleSoundProps->GetFloat("volume"));
     snd = Create3DSound(name, kSndClassWind, &gZeroSoundVelocity, &pos);
     if (snd) {
         snd->SetVolume(vol);

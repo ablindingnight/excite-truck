@@ -353,13 +353,10 @@ void DrawColoredTextElem(const TextElem* text_elem, const char* text) {
                              text_elem->elemJust), y, text);
 }
 
-
-static inline const char* LayoutTextFormat() { return "%s"; }
-
 void DrawTextElemString(const TextElem* text_elem, const char* text) {
     f32 y = OverlayToScreenY(text_elem->pos.y);
     DrawFormattedTextElement(text_elem->scale, text_elem->color, text_elem->just, OverlayToScreenX(text_elem->pos.x,
-                             text_elem->elemJust), y, LayoutTextFormat(), text);
+                             text_elem->elemJust), y, "%s", text);
 }
 
 void DrawGartElemPart(const GartElem* elem, gArtSet* art, int part) {
@@ -688,16 +685,16 @@ public:
             if (label) {
                 if (!selected->target) {
                     DrawFormattedString(0.6f, -1, 9, OverlayToScreenX(selected->r.x, 4),
-                                        OverlayToScreenY(selected->r.y), LayoutTextFormat(), label);
+                                        OverlayToScreenY(selected->r.y), "%s", label);
                 } else if (selected == edit_context->hover) {
                     DrawFormattedString(0.6f, -1, 12,
                                         OverlayToScreenX(selected->r.x + selected->target->pos.x, 4),
                                         OverlayToScreenY(selected->r.y + selected->target->pos.y - 10.0f),
-                                        LayoutTextFormat(), label);
+                                        "%s", label);
                     QueueColoredRectangle(OverlayToScreenX(20.0f, 4), OverlayToScreenY(60.0f), 150.0f, 15.0f,
                                           0x40000000);
                     DrawFormattedString(0.6f, -1, 9, OverlayToScreenX(20.0f, 4), OverlayToScreenY(60.0f),
-                                        LayoutTextFormat(), selected->target->name);
+                                        "%s", selected->target->name);
                 }
             }
         }
@@ -1155,7 +1152,7 @@ void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, f32 t, c
         GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
     }
     InterpolateTextElement(&blended_elem, orig, item, t);
-    DrawTextElementf(&blended_elem, LayoutTextFormat(), buf);
+    DrawTextElementf(&blended_elem, "%s", buf);
 }
 
 void DrawBlendedColoredTextElement(const TextElem* orig, const TextElem* item, f32 t, const char* fmt, ...) {
@@ -1169,7 +1166,7 @@ void DrawBlendedColoredTextElement(const TextElem* orig, const TextElem* item, f
         GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
     }
     InterpolateTextElement(&blended_elem, orig, item, t);
-    DrawColoredTextElementf(&blended_elem, LayoutTextFormat(), buf);
+    DrawColoredTextElementf(&blended_elem, "%s", buf);
 }
 
 void DrawLerpedArtElem(const ArtElem* from, const ArtElem* to, u32 c0, u32 c1, s32 tex, f32 t) {
@@ -1293,7 +1290,7 @@ inline void OverlayCmd::Draw(void) {
     }
     for (i = 0; i < texts->count; i++) {
         TextCmd* c = &texts->data[i];
-        DrawLayoutTextF(layout, c->elem, LayoutTextFormat(), c->text);
+        DrawLayoutTextF(layout, c->elem, "%s", c->text);
     }
 }
 
