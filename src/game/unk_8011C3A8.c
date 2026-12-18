@@ -653,9 +653,13 @@ void CheckReadHuff4PairBundle(Bundle8011 *bundle, BitReader8011 *bits) {
     u32 *next;
     u32 value;
     u32 count;
-    u32 mask, lo, hi, e;
-    u8 *dst, *lookup, *symbols;
+    u32 lo, hi, e;
     u32 width;
+    u32 maxBits;
+    u8 *dst;
+    u8 *lookup;
+    u8 *symbols;
+    u32 ones;
 
     if (bundle->cur != bundle->end) return;
     count = bits->count;
@@ -674,25 +678,24 @@ void CheckReadHuff4PairBundle(Bundle8011 *bundle, BitReader8011 *bits) {
         count -= width;
     }
     if (len != 0) {
-        mask = bundle->maxBits;
         dst = bundle->data;
+        maxBits = bundle->maxBits;
         bundle->cur = dst;
         bundle->end = dst + len;
-        width = mask;
-        mask = 0xFFFFFFFFU >> (32 - mask);
+        ones = 0xFFFFFFFFU;
         lookup = bundle->lookup;
         symbols = bundle->symbols;
         do {
             len--;
-            if (count >= width) {
-                e = lookup[value & mask];
+            if (count >= maxBits) {
+                e = lookup[value & (ones >> (32 - maxBits))];
                 lo = symbols[e & 15];
                 e >>= 4;
                 value >>= e;
                 count -= e;
             } else {
                 u32 word = *next;
-                e = lookup[(value | (word << count)) & mask];
+                e = lookup[(ones >> (32 - maxBits)) & (value | (word << count))];
                 lo = symbols[e & 15];
                 e >>= 4;
                 if (count >= e) {
@@ -704,15 +707,15 @@ void CheckReadHuff4PairBundle(Bundle8011 *bundle, BitReader8011 *bits) {
                     count = count + 32 - e;
                 }
             }
-            if (count >= width) {
-                e = lookup[value & mask];
+            if (count >= maxBits) {
+                e = lookup[value & (ones >> (32 - maxBits))];
                 hi = symbols[e & 15];
                 e >>= 4;
                 value >>= e;
                 count -= e;
             } else {
                 u32 word = *next;
-                e = lookup[(value | (word << count)) & mask];
+                e = lookup[(ones >> (32 - maxBits)) & (value | (word << count))];
                 hi = symbols[e & 15];
                 e >>= 4;
                 if (count >= e) {
