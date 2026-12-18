@@ -56,11 +56,6 @@ struct EfxGlobals {
 
 // CarInfo: game/carinfo.h (GetCarInfo; was a local CarDef view).
 
-struct EfxShort {
-    EfxShort(s16 v) { x = v; }
-    s16 x;
-};
-
 extern "C" {
 void DrawBoostAreas(void);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
