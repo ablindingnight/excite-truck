@@ -369,9 +369,8 @@ int RenderAchievementViewer(AchView* av) {
     SafeSprintf(toNext, 0x20, "%d %s", av->q.total - av->q.profile, GetLocalizedString("Achievements:UP") + 1);
     s32 iconColor[7];
     s32 barColor[7];
-    s32 levels[7];
+    int levels[7];
     s32* vals[7];
-    s32* slots = levels;
     for (u32 i = 0; i < 7; i++) {
         s32 cat = gAchievementCategories[i].category;
         if (cat == av->q.category) {
@@ -384,8 +383,8 @@ int RenderAchievementViewer(AchView* av) {
             AchQuery q;
             q.category = cat;
             AchievementsQuery(&q);
-            slots[i] = AchievementsGetLevel(cat, av->q.category > cat ? q.total : q.profile);
-            vals[i] = &levels[i];
+            levels[i] = AchievementsGetLevel(cat, av->q.category > cat ? q.total : q.profile);
+            vals[i] = (s32*)levels + i;
         }
     }
     if (av->counting && av->levelUp) {
