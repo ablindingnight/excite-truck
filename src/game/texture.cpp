@@ -1079,9 +1079,7 @@ static inline void RankVisibleTexture(int i) {
     }
 }
 
-// Try to discard one state-2 resident slot, stopping after the first candidate.
-// This helper form is retained only for the match.
-// Original helper structure and name unconfirmed.
+// Discards the first state-2 resident slot; ok tells whether a discard record was free. Name unconfirmed.
 static inline void DiscardOneResident(TexCache* cache, int& ok) {
     for (MipSlot* slot = cache->resident; slot; slot = slot->next) {
         if (slot->state == 2) {
@@ -1100,7 +1098,7 @@ void UpdateTextureCache(void) {
     }
     if (!gTextureCacheEnabled) {
         TexCache* cache = gTextureCache;
-        int ok;
+        int ok = 0;
         DiscardOneResident(cache, ok);
     }
     TexCache* cache = gTextureCache;
