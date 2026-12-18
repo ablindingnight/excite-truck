@@ -121,7 +121,6 @@ extern "C" int lbl_8055EF3C;
 extern "C" StringList* gGenericList;
 extern "C" StringList* gGenericMenuList;
 extern "C" int gUIWidgetGroup;
-extern "C" void LoadTimerEnd__FPCc(const char* name, int);
 
 static inline void SetSound(UISoundSlot* slot, const char* bank, float volume) {
     slot->bank = bank;
@@ -243,7 +242,7 @@ extern "C" void UIBeginMode(int mode) {
     lbl_8055EF3C = -1;
     gUIWidgetGroup = -1;
     if (timer) {
-        LoadTimerEnd__FPCc("-UIBegin", 0);
+        ((void (*)(const char*, int))LoadTimerEnd)("-UIBegin", 0);  // retail passes a second argument (0)
     }
     SafeStrCopy(gLastLayoutName, gFirstLayoutName, 100);
     const char* label = lite ? "UIBeginLite" : "UIBegin";
