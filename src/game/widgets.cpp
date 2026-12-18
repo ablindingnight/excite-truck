@@ -3337,7 +3337,7 @@ void UpdateNavigationSelection(UIWidget* self) {
     int* value = f->selected;
     int selected = *value;
     for (int step = 1; selected - step >= 0; step++) {
-        if (((BottomBar*)((char*)f + ((unsigned int)selected - (unsigned int)step)))->available[0]) {
+        if (f->available[selected - (unsigned int)step]) {
             *value -= step;
             RefreshNavSelection(self);
             return;
