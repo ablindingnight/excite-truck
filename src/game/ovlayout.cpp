@@ -29,6 +29,7 @@
 #include "game/simplearray.h"
 #include "game/dashhelper.h"
 #include "game/lerpv2.h"
+#include "game/strcopy.h"
 
 extern "C" {
   // screen height
@@ -83,25 +84,13 @@ f32 gOverlayOffsetX;  // x offset
 f32 gOverlayOffsetY;  // y offset
 u8 gCenterOverlayElems;   // element positions are centred
 
-static inline void StrCopyN(char* dest, int capacity, const char* src) {
-    char* write_ptr = dest;
-    int k = capacity;
-    const char* read_ptr = src;
-    while ((*write_ptr++ = *read_ptr++) != 0) {
-        if (--k <= 0) {
-            write_ptr[-1] = 0;
-            break;
-        }
-    }
-}
-
 static inline void StrCat(char* dest, int capacity, const char* src) {
     while (*dest) {
         capacity--;
         dest++;
     }
     if (capacity > 0) {
-        StrCopyN(dest, capacity, src);
+        SafeStrCopy(dest, src, capacity);
     }
 }
 
@@ -869,7 +858,7 @@ void Layout::BuildEditRects(void) {
 }
 
 extern "C" void copy_overlay_layout_name(char* dest, const char* src, int capacity, int pad) {
-    StrCopyN(dest, capacity, src);
+    SafeStrCopy(dest, src, capacity);
 }
 
 LayoutCmd::LayoutCmd(Layout* layout) { owner = layout; }

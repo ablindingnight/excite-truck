@@ -34,6 +34,7 @@ typedef void (*IdentFieldClear)(void);
 #define VEHICLE_NO_AI 8
 
 #include "game/vehcolor.h"
+#include "game/strcopy.h"
 
 struct PlayerLookSlot {
     u8 valid;         // offset 0x0
@@ -46,19 +47,6 @@ struct PlayerUnk8 {
 };
 
 extern "C" void SetDefaultPlayerLook(PlayerLook* p);
-
-#define COPY_STRING(dst_, src_, size_)                                                                                 \
-    {                                                                                                                  \
-        const char* src = (src_);                                                                                      \
-        int n = (size_);                                                                                               \
-        char* dst = (dst_);                                                                                            \
-        while ((*dst++ = *src++) != '\0') {                                                                            \
-            if (--n <= 0) {                                                                                            \
-                dst[-1] = '\0';                                                                                        \
-                break;                                                                                                 \
-            }                                                                                                          \
-        }                                                                                                              \
-    }
 
 DriverInfo gPlayerDrivers[MAX_PLAYERS];
 VehicleInfo gPlayerVehicles[MAX_PLAYERS];
@@ -294,7 +282,7 @@ void SetPlayer(int slot, s32 id, s32 vehicle, u32 color) {
 }
 
 void SetPlayerName(const char* name, int slot) {
-    COPY_STRING(gPlayerDrivers[slot].name, name, sizeof(gPlayerDrivers[slot].name));
+    SafeStrCopy(gPlayerDrivers[slot].name, name, sizeof(gPlayerDrivers[slot].name));
 }
 
 void ClearPlayer(int slot) {
@@ -408,7 +396,7 @@ void LoadDriver(ValueNode* node) {
     id = node->GetInt("number", gDriverCount);
     name = node->GetString("name", NULL);
     if (name != NULL) {
-        COPY_STRING(driver->name, name, sizeof(driver->name));
+        SafeStrCopy(driver->name, name, sizeof(driver->name));
     } else {
         SafeSprintf(driver->name, sizeof(driver->name), "defname-%d", driver->index);
     }
@@ -432,7 +420,7 @@ void LoadVehicle(ValueNode* node) {
 
     vehicle->index = gVehicleCount;
     vehicle->id = gVehicleCount | 0x40000000;
-    COPY_STRING(vehicle->chassis, node->GetValue("chassis"), sizeof(vehicle->chassis));
+    SafeStrCopy(vehicle->chassis, node->GetValue("chassis"), sizeof(vehicle->chassis));
     vehicle->chassis[0] = toupper(vehicle->chassis[0]);
     extreme = node->GetBool("is_extreme_car", 0);
     magical = node->GetBool("is_magical_car", 0);
@@ -443,7 +431,7 @@ void LoadVehicle(ValueNode* node) {
         char* suffix;
 
         vehicle->base = 0;
-        COPY_STRING(base, vehicle->chassis, sizeof(base));
+        SafeStrCopy(base, vehicle->chassis, sizeof(base));
         suffix = strrchr(base, '_');
         if (suffix != NULL) {
             *suffix = '\0';
@@ -464,14 +452,14 @@ void LoadVehicle(ValueNode* node) {
     } else {
         vehicle->base = vehicle->id;
     }
-    COPY_STRING(vehicle->display_name,
+    SafeStrCopy(vehicle->display_name,
                 node->GetString("display_name", base_name != NULL ? base_name : vehicle->chassis),
                 sizeof(vehicle->display_name));
-    COPY_STRING(vehicle->texture, "invalid.tex", sizeof(vehicle->texture));
+    SafeStrCopy(vehicle->texture, "invalid.tex", sizeof(vehicle->texture));
     {
         char key[0x40];
         SafeSprintf(key, sizeof(key), "CarName:%s", vehicle->display_name);
-        COPY_STRING(vehicle->display_name, GetLocalizedString(key), sizeof(vehicle->display_name));
+        SafeStrCopy(vehicle->display_name, GetLocalizedString(key), sizeof(vehicle->display_name));
     }
     for (vehicle->num_colors = 0; vehicle->num_colors < MAX_BODY_COLORS; vehicle->num_colors++) {
         char key[0x20];

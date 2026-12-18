@@ -23,6 +23,7 @@
 #include "game/keycode.h"
 #include "game/physdriver.h"
 #include "game/rjoy.h"
+#include "game/strcopy.h"
 
 extern "C" {
 struct ControlActionInfoFields {
@@ -487,15 +488,7 @@ extern "C" void FillControlsTable(ControlsTable* self) {
         SaveInputBinding(&input, action->key, map);
         char text[20];
         if (input.type == 0) {
-            const char* src = gNothingText;
-            int n = 20;
-            char* dst = text;
-            while ((*dst++ = *src++) != 0) {
-                if (--n <= 0) {
-                    dst[-1] = 0;
-                    break;
-                }
-            }
+            SafeStrCopy(text, gNothingText, 20);
         } else GetBindingText(text, 20, &input);
         self->Set(row, 1, text, 0);
     }
@@ -505,15 +498,7 @@ extern "C" void FillControlsTable(ControlsTable* self) {
 extern "C" void UpdateControlChoiceLabel(void* pointer) {
     ControlsChoiceFields* self = (ControlsChoiceFields*)pointer;
     if (self->selected == -1) {
-        const char* src = gNothingText;
-            int n = 20;
-            char* dst = self->label;
-        while ((*dst++ = *src++) != 0) {
-            if (--n <= 0) {
-                dst[-1] = 0;
-                break;
-            }
-        }
+        SafeStrCopy(self->label, gNothingText, 20);
     } else {
         Binding input;
         input.pad = 0;
