@@ -600,51 +600,20 @@ void CopyEfbToRenderTarget(void) {
 
 GXTex* GetBoundBaseTexture(void) { return gBoundBaseTex; }
 
-static inline u32 BlendPixel(const u32* pa, const u32* pb, u32 ka, u32 kb) { /* name unproven */
+// One pixel of the blend: each of the four channels is (a * ka + b * kb) / 256. Name unproven.
+static inline u32 BlendPixel(const u32* pa, const u32* pb, u32 ka, u32 kb) {
+    // PROVISIONAL: cb stood before ca in the original's declarations; why is unproven.
+    u32 out = 0;
     u32 cb;
     u32 ca;
-    u32 a0;
-    unsigned int b0;
-    u32 a1;
-    unsigned int b1;
-    u32 a2;
-    unsigned int b2;
-    u32 a3;
-    unsigned int b3;
     ca = *pa;
     cb = *pb;
-    b0 = cb & 0xFF;
-    a0 = ca & 0xFF;
-    ca >>= 8;
-    a1 = ca & 0xFF;
-    ca >>= 8;
-    cb >>= 8;
-    b1 = cb & 0xFF;
-    cb >>= 8;
-    a2 = ca & 0xFF;
-    a3 = ca >> 8 & 0xFF;
-    b2 = cb & 0xFF;
-    b3 = cb >> 8 & 0xFF;
-    a0 *= ka;
-    b0 *= kb;
-    a1 *= ka;
-    b1 *= kb;
-    a2 *= ka;
-    b2 *= kb;
-    a3 *= ka;
-    b3 *= kb;
-    b0 = a0 + b0;
-    b1 = a1 + b1;
-    b2 = a2 + b2;
-    ca = a3 + b3;
-    b3 = b0 >> 8;
-    b1 = (s32)b1 >> 8 << 8;
-    b3 |= b1;
-    b2 = (b2 >> 8) << 16;
-    b3 |= b2;
-    ca = (ca >> 8) << 24;
-    b3 |= ca;
-    return b3;
+    for (int c = 0; c < 4; c++) {
+        out |= (((ca & 0xFF) * ka + (cb & 0xFF) * kb) >> 8) << (c * 8);
+        ca >>= 8;
+        cb >>= 8;
+    }
+    return out;
 }
 
 static inline void BlendRun(u32* dst_pixel, u32* first_pixel, u32* second_pixel, int n,
