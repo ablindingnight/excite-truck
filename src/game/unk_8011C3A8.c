@@ -4116,8 +4116,7 @@ void FastmIDCT8x8WithMotion(u8 *dst, s32 stride, s16 *block, s32 q, u8 *src, s32
         s7 = block[56];
         s1 = block[8];
         s2 = block[16];
-        // The cast keeps CodeWarrior from reassociating the zero-test ORs.
-        if (((s7 | (s32)((u32)s6 | (u32)s5)) | ((s4 | s3) | (s1 | s2))) == 0) {
+        if ((s7 | (s6 | s5 | (s4 | s3 | (s1 | s2)))) == 0) {
             // All AC terms are zero: the column is the dequantized DC value.
             s32 dc = (block[0] * quant[0]) >> 11;
             block++;
