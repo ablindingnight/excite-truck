@@ -43,5 +43,7 @@ public:
     unsigned long magic;     // offset 0x28
     signed long sel;       // offset 0x2C
 };
+#ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC
 typedef char UITableObservedSize48[sizeof(UITable) == 48 ? 1 : -1];
+#endif
 #endif
