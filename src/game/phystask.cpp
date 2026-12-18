@@ -132,7 +132,7 @@ void ClearAlarmEvents(void);
 void ResetCollisionSounds(void);
 void ClearJumpCamStates(void);
 void EnableTrackCollision(void);
-void fn_80265D60(void);
+void NetworkResetRace(void);
 void InitializeDamageSlots(void);
 void fn_802E4C18(int );
 void UpdateCameraTracking(CamView* view, int idx);
@@ -990,7 +990,7 @@ void ResetRacePhysics(void) {
     for (i = 0; i < kRaceCarSlots; i++) {
         gPhysMessageHistory[i].name[0] = 0;
     }
-    fn_80265D60();
+    NetworkResetRace();
     InitializeDamageSlots();
     if (!IsNetworkSessionActive()) {
         gPhysicsClock.Reset();

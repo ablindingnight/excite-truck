@@ -70,13 +70,13 @@ void ZoneShutdown(void);
 void RemoveMemCardDialogs(void);
 void fn_8000D878(void);
 
-void fn_80265D48(void);
+void NetworkInit(void);
 void BeginAppResources(void);
 void RunGxTest(void);
 void RunModelTextureViewer(void);
 void RunFrontEnd(void);
 void CleanUpResources(void);
-void fn_80265D4C(void);
+void NetworkShutdown(void);
 
 void GameDoEve(int track, int eve);
 }
@@ -242,7 +242,7 @@ void PlayEves(void);
 void DirectToTrackDefault(void);
 
 void AppMain(void) {
-    fn_80265D48();
+    NetworkInit();
     BeginAppResources();
     AppInit();
     DebugPrint("AppMain is 0x%x", AppMain);
@@ -259,7 +259,7 @@ void AppMain(void) {
     }
     AppShutdown();
     CleanUpResources();
-    fn_80265D4C();
+    NetworkShutdown();
 }
 
 // Name of the contest/eve/track to jump straight into ("$name"/"@name" picks a contest).

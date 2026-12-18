@@ -94,8 +94,8 @@ extern f32 gDMADrawTime;  // last DMA draw time
 void SpuSetBankPauseVolume(int mode, int on);
 
 void LoadCarTexture(void);
-void fn_80265D74(void);
-void fn_80265D78(void);
+void NetworkRaceBegin(void);
+void NetworkRaceEnd(void);
 void ForgetSplitScreenCarTexture(void);
 int SwapTextDrawState(int );
 void DrawWhiteout(void);
@@ -337,7 +337,7 @@ void gameloop_begin(RaceSetup* setup) {
     gRaceRunning = 1;
     gCurrentGameMode = NULL;
     SetGameMode(terrEdit ? kModeTerrEdit : kModeRace);
-    fn_80265D74();
+    NetworkRaceBegin();
     MemForbidWhenDisabled();
     ClearSoundPrimaryOnly();
     ResetProf();
@@ -348,7 +348,7 @@ void gameloop_end(RaceSetup* setup) {
     int i;
     ProfGetMilliseconds();
     MemAllowWhenDisabled();
-    fn_80265D78();
+    NetworkRaceEnd();
     for (i = 0; i < 4; i++) {
         SetOptionInt(i + 12, "last_race_cam", gRacingCams[i].cam);
     }

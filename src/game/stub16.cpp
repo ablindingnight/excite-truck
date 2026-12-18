@@ -23,9 +23,9 @@ void NetCarInit(CarBody*, s32) {}
 
 void NetCarDestroy(CarBody*) {}
 
-void fn_80265D48(void) {}
+void NetworkInit(void) {}
 
-void fn_80265D4C(void) {}
+void NetworkShutdown(void) {}
 
 void NetworkRequestRaceExit(void) {}
 
@@ -33,15 +33,15 @@ void NetworkRequestRaceRestart(int) {}
 
 int fn_80265D58(void) { return 0; }
 
-void fn_80265D60(void) {}
+void NetworkResetRace(void) {}
 
 int IsNetworkSessionActive(void) { return 0; }
 
 int IsNetworkHost(void) { return 0; }
 
-void fn_80265D74(void) {}
+void NetworkRaceBegin(void) {}
 
-void fn_80265D78(void) {}
+void NetworkRaceEnd(void) {}
 
 int IsRemoteCarConnected(int) { return 0; }
 
