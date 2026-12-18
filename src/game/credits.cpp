@@ -424,10 +424,8 @@ extern "C" void SpawnCreditsFire(f32 x, f32 y) {
     CalculateScreenPosition(&screenX, &screenY, (int)x, (int)y);
     screenX += x - (f32)(int)x;
     screenY -= y - (f32)(int)y;
-    CreditBackgroundFields* self = gCreditBackground;
-    ValPoint firePosition={screenX,screenY};self->fire.Spawn(firePosition);
-    self = gCreditBackground;
-    ValPoint smokePosition={screenX,(5.0f)+screenY};self->smoke.Spawn(smokePosition);
+    ValPoint firePosition={screenX,screenY};gCreditBackground->fire.Spawn(firePosition);
+    ValPoint smokePosition={screenX,(5.0f)+screenY};gCreditBackground->smoke.Spawn(smokePosition);
 }
 
 void CreditBackgroundFields::Update(void) {
