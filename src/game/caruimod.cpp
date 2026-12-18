@@ -579,7 +579,7 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
     if (gCarUITrackScene || mode == 0) {
         f32 d = dist;
         f32 offX = 0.0f;
-        f32 offY = offX;
+        f32 offY = 0.0f;
         int w2 = (f32)ceil(w / GetWidescreenScale());
         x -= (w2 - w) / 2;
         f32 fx = x;
