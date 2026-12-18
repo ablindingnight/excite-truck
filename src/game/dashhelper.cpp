@@ -498,7 +498,8 @@ void DrawDashBarRows(int player) {
             break;
         case 10:
             size = 20.0f;
-            f32 cy = ty + 0.5f * size;
+            half = 0.5f;
+            f32 cy = ty + half * size;
             DrawFormattedString(1.0f, GetDashTextColor(row->a), 0x12, x9, ty, "%s", row);
             if (row->b >= 0) {
                 DrawSpriteWithSize(gReplayButtonArt, row->b, x9, cy, size, size);
