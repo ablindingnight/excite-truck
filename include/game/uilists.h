@@ -33,6 +33,8 @@ public:
     signed long count;            // offset 0x40
     signed long selected_index;            // offset 0x44
 };
+#ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC
 typedef char CycleListSize28[sizeof(CycleList) == 28 ? 1 : -1];
+#endif
 typedef char NameListObservedPrefix72[sizeof(NameList) == 72 ? 1 : -1];
 #endif
