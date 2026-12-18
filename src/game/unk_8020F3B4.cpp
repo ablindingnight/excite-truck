@@ -430,8 +430,9 @@ extern "C" void ShutdownTrackMusic(void) {
     delete gTrackMusicGoalLineSound;
     gTrackMusicGoalLineSound = 0;
 }
+#include "game/replay.h"
+#include "game/loading.h"
 extern "C" {
-extern long IsReplayScreenActive__Fv(void);
 extern unsigned char gTrackMusicSongCountChanged;
 extern unsigned char gTrackMusicRequestSuppressionEnabled;
 extern long gTrackMusicRequestWindowStartTime;
@@ -440,7 +441,7 @@ void ResetTrackMusic(void) {
     gTrackMusicSongCountChanged = 0;
     gTrackMusicRequestSuppressionEnabled = 0;
     gTrackMusicRequestWindowStartTime = 0;
-    if (IsReplayScreenActive__Fv() == 0 && IsArenaDone() == 0 &&
+    if (IsReplayScreenActive() == 0 && IsArenaDone() == 0 &&
         gTrackMusicIndex == GetTrackMusicPresetIndex(1)) {
         gTrackMusicIndex = GetTrackMusicPresetIndex(0);
         ClearMp3TrackRequest();
@@ -501,7 +502,6 @@ long GetTrackMusicMode(void) {
 }
  
 extern VolumeHandle* gTrackMusicVolumeHandle;
-extern long IsLoadingActive__Fv(void);
 extern long gTrackMusicRequestWindowStartTime;
 
 }  // extern "C"
@@ -527,9 +527,9 @@ extern "C" void UpdateTrackMusic(unsigned char muted) {
     }
     gTrackMusicSongCount = count;
 
-    loading = IsLoadingActive__Fv() && !IsReplayScreenActive__Fv();
+    loading = IsLoadingActive() && !IsReplayScreenActive();
     busy = 1;
-    if (!IsArenaDone() && !IsReplayScreenActive__Fv()) {
+    if (!IsArenaDone() && !IsReplayScreenActive()) {
         busy = 0;
     }
 
