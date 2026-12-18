@@ -27,16 +27,16 @@ steers code generation, statements in an unnatural order, or an optimisation `#p
 function. Ordinary code that the original could have had (an unused function, a real helper, a project-wide
 compiler setting) is not a trick.
 
-**1,107** such sites have been found so far. As of 2026-12-17, **924 are fixed, 118 are open** and 65 were cleared after a second look.
-Of the open ones, 103 are tricks and 15 are suspected: mostly helpers used only once, with no proof either way. Six more are
+**1,107** such sites have been found so far. As of 2026-12-17, **928 are fixed, 113 are open** and 66 were cleared after a second look.
+Of the open ones, 98 are tricks and 15 are suspected: mostly helpers used only once, with no proof either way. Six more are
 approved for now but still artificial. The open number went up on 2026-12-16 because a fresh reading of the source added 41 sites, nearly
 half of them already fixed, and again on 2026-12-17, when a reading of the 320 files no audit had covered added 80 more (such as a test
 that is always true, or a constant like 0.39999998f that nobody would type). The list is still not complete: about 110 more candidates
 from that reading could go either way and wait for a closer look.
 
-The 65 cleared sites are not tricks: 35 are real functions (the shipped code, or a failed attempt to write it any ordinary way
+The 66 cleared sites are not tricks: 35 are real functions (the shipped code, or a failed attempt to write it any ordinary way
 without them, shows that a separate function was there; their names are ours), 5 are ordinary code that only looked odd, and
-at 25 places the shipped game itself does something odd, such as storing a value that nothing reads or testing the same value twice.
+at 26 places the shipped game itself does something odd, such as storing a value that nothing reads or testing the same value twice.
 
 Our count has been wrong before, so here is how. Until 2026-12-16 this page said 798 fixed of 1,005. That was too high: the tool
 took a site as fixed when its line had moved or been reworded, and some sites were listed twice. Reading the doubtful ones again put
