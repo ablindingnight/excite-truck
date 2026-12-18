@@ -307,8 +307,7 @@ void CheckReadRLEHuff4Bundle(Bundle8011 *bundle, BitReader8011 *reader) {
             memset(bundle->data, code, count);
         }
     } else {
-        dst = bundle->data;
-        bundle->end = dst; bundle->cur = dst + 4;
+        bundle->end = bundle->data; bundle->cur = bundle->data + 4;
     }
     reader->next = bits;
     reader->value = value; reader->count = bitCount;
@@ -597,8 +596,7 @@ void CheckReadHuff4Bundle(Bundle8011 *bundle, BitReader8011 *bits) {
         }
         if (!(bit & 1)) {
             w.width = bundle->maxBits;
-            w.mask = 0xFFFFFFFFU;
-            w.mask >>= 32 - w.width;
+            w.mask = 0xFFFFFFFFU >> (32 - w.width);
             dst = bundle->data;
             lookup = bundle->lookup;
             symbols = bundle->symbols;
@@ -856,9 +854,8 @@ void CheckReadHuff4SBundle(Bundle8011 *bundle, BitReader8011 *bits) {
             memset(bundle->data, sym, len);
         }
     } else {
-        dst = bundle->data;
-        bundle->end = dst;
-        bundle->cur = dst + 4;
+        bundle->end = bundle->data;
+        bundle->cur = bundle->data + 4;
     }
     bits->next = next;
     bits->value = value;
@@ -972,9 +969,8 @@ void CheckReadDelta16Bundle(Bundle8011 *bundle, BitReader8011 *reader) {
             count -= n;
         }
     } else {
-        dst = (s16 *)bundle->data;
-        bundle->end = (u8 *)dst;
-        bundle->cur = (u8 *)(dst + 2);
+        bundle->end = bundle->data;
+        bundle->cur = bundle->data + 4;
     }
     reader->next = bits;
     reader->value = value;
