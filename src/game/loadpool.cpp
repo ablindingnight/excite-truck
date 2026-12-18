@@ -50,7 +50,10 @@ LoadPool* InitializeLoadPool(LoadPool* pool, s32 count, s32 slotSize) {
 LoadPool::~LoadPool(void) {
     for (int i = 0; i < count; i++) {
         LoadSlot* s = &slots[i];
-        if (s->state != 0 && s->state == 1) {
+        if (s->state == 0) {
+            continue;
+        }
+        if (s->state == 1) {
             DebugPrint("loadpool: canceling stream...");
             s->res->Cancel();
             DeleteAsyncResource(s->res);
