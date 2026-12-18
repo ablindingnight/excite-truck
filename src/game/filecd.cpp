@@ -50,8 +50,7 @@ public:
 };
 
 
-// FileCD's in-class methods are compiled without the global optimizer: Read keeps its always-false sync flag and
-// tests its wait loop at the top. The pragmas must wrap the whole class.
+// Compiled without the global optimizer: FileCD's operator new and delete keep their search loops as written. The pragmas must wrap the class.
 #pragma push
 #pragma global_optimizer off
 class FileCD : public File {
