@@ -44,7 +44,7 @@ public:
     virtual void Collide(CollShape* other) = 0;
     virtual void CollideGround(void) {}
     virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n) { return 0; }
-    virtual void vf1C(const RVec3& force, const RVec3& contact_point, int kind, void* c);
+    virtual void OnHit(const RVec3& force, const RVec3& contact_point, int kind, void* c);
     virtual void Push(void* by, const RVec3& impulse, const RVec3& at, int kind, const RVec3* at2, void* c, f32 weight);
     virtual void OnImpulse(const RVec3* impulse, const RVec3* contact_point, int kind, void* c,
                            void* by);  // impulse notice, forwarded to the owner (sphcoll)
@@ -55,7 +55,7 @@ public:
     virtual void GetBounds(RVec3* lo, RVec3* hi) const = 0;
     virtual f32 Radius(void) = 0;
     virtual void SetSurface(int m) { surface = m; }
-    virtual void vf44(u32 v);
+    virtual void SetCarFrictionFlags(u32 v);
     virtual void vf48(void) {}
     virtual void DrawDebug(void);
     CollVolume* owner;  // 0x04

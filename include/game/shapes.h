@@ -111,7 +111,7 @@ public:
 // Class name unproven.
 class OffsetSphereShape : public SphereShape {
 public:
-    virtual void vf1C(const RVec3& force, const RVec3& contact_point, int kind, void* c);
+    virtual void OnHit(const RVec3& force, const RVec3& contact_point, int kind, void* c);
     virtual void Reset(void);
     ValVec3 localOffset;     // offset 0x54: the local centre is reset from here
     u8 pad60[0x78 - 0x60];
@@ -140,7 +140,7 @@ public:
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void);
     virtual void SetSurface(int v);
-    virtual void vf44(u32 v);
+    virtual void SetCarFrictionFlags(u32 v);
     virtual void vf48(void) { last_update_frame = -1; }
     virtual void DrawDebug(void);
     CollShape* vols[16];  // offset 0x24: the spheres
@@ -193,7 +193,7 @@ public:
     virtual void DrawDebug(void);
 };
 
-// A box ('BOX '; vtable __vt__8BoxShape): half sizes 0x24, bounding radius 0x30. Adds slot vf50. Each builder
+// A box ('BOX '; vtable __vt__8BoxShape): half sizes 0x24, bounding radius 0x30. Adds slot GetFrame. Each builder
 // inlines its own constructor form (overloads below; they differ, e.g. in the order of the radius sum).
 enum BoxWallForm { BOX_WALL };  // selects BoxShape's track wall constructor
 class BoxShape : public CollShape {
@@ -252,7 +252,7 @@ public:
     virtual f32 Radius(void) { return radius; }
     virtual void DrawDebug(void);
     virtual ~BoxShape(void) {}
-    virtual const ValMatrix* vf50(void) const;  // the frame it collides in
+    virtual const ValMatrix* GetFrame(void) const;  // the frame it collides in
     f32 HalfX(void) const { return half.x; }  // Names of the getters unproven
     f32 HalfY(void) const { return half.y; }
     f32 HalfZ(void) const { return half.z; }
@@ -264,14 +264,14 @@ public:
 };
 
 // A box that keeps its own pose (0x44): a copy of the frame's rotation, and its world centre (0x68) (vtable
-// 0x80333868). Adds slot vf54 (that pose). Class name unproven.
+// 0x80333868). Adds slot GetPose (that pose). Class name unproven.
 class OrientedBoxShape : public BoxShape {
 public:
     OrientedBoxShape(const ValMatrix* a, const RVec3& c, CollVolume* b, f32 s0, f32 s1, f32 hx, f32 hy, f32 hz);
     virtual void UpdatePosition(void);
-    virtual ValMatrix* vf54(void);
+    virtual ValMatrix* GetPose(void);
     RVec3 centre;        // offset 0x38
-    ValMatrix pose;           // offset 0x44: its own copy of the frame's rotation, and (0x68) its world centre (vf54)
+    ValMatrix pose;           // offset 0x44: its own copy of the frame's rotation, and (0x68) its world centre (GetPose)
 };
 
 // A ragdoll limb volume ('RAGD'; vtable 0x80333818; built by panelvol's strips). Class name unproven.

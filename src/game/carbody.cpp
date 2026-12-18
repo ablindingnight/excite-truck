@@ -628,9 +628,9 @@ void BuildCarBodyCollision(CarBody* car, CarDesc* desc) {
     car->uses_ground_collision = 1;
     car->body_shape->SetSurface(0x6D);
     if (car->type == 'PCAR') {
-        car->body_shape->vf44(1);
+        car->body_shape->SetCarFrictionFlags(1);
     } else {
-        car->body_shape->vf44(6);
+        car->body_shape->SetCarFrictionFlags(6);
     }
 }
 
