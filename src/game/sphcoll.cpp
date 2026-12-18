@@ -3012,7 +3012,7 @@ void PolyShape::GetBounds(RVec3* lo, RVec3* hi) const {
     TransformPointByMtx(&pts[0], this->lo, this->frame);
     TransformPointByMtx(&pts[1], this->hi, this->frame);
     *lo = *hi = pts[0];
-    for (int i = 1; i < 2; i++) {
+    for (u32 i = 1; i < ARRAY_SIZE(pts); i++) {
         lo->x = MinF(lo->x, pts[i].x);
         lo->y = MinF(lo->y, pts[i].y);
         lo->z = MinF(lo->z, pts[i].z);
