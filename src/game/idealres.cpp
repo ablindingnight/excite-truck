@@ -356,10 +356,7 @@ ResExt* FindNextIdealLineExtType2(IdealLineRes* res, ResExt* prev) {
     ResExt* r;
     ResExt* e = prev ? prev->next : 0;
     r = 0;
-    switch ((u32)e) {
-    case 0:
-        e = res->ext;
-    }
+    e = e ? e : res->ext;
     for (; e; e = e->next) {
         if (e->type == 2) {
             r = e;
