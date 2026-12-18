@@ -249,11 +249,10 @@ int OffsetIdealLine(IdealLineRes* line, f32 lateral_displacement, f32 lap_center
             f32 w = GetLapDistanceFalloff(p->dist, lap, lap_center, radius);
             if (w > 0.0f) {
                 V2 m = V2C(Lerp(q->dir.x, p->dir.x, 0.5f), Lerp(q->dir.y, p->dir.y, 0.5f));
-                V2 n = m;
-                Perpendicular(&n);
+                Perpendicular(&m);
                 p->lateral_offset += w * step;
-                p->pos.x += n.x * (w * step);
-                p->pos.y += n.y * (w * step);
+                p->pos.x += m.x * (w * step);
+                p->pos.y += m.y * (w * step);
             }
             end = line->points;
             q = p;
