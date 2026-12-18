@@ -607,14 +607,13 @@ void HybridDriver::v48(void) {
         f32 moved = dist - progress_distance;
         int stopped;
         int lap = (body->src->State()->flags >> 2) & 1;
-        car = body;
-        stopped = NearZero(car->damage);
+        stopped = NearZero(body->damage);
         if (stopped) {
-            stopped = now - car->placement_time >= 5.0f;
+            stopped = now - body->placement_time >= 5.0f;
         }
         if (lap && stopped) {
             can_progress = 0;
-        } else if (moved > kSix * Mph(40.0f) || moved < -500.0f || !stopped || !IsPositionOffRoad(&car->mtx.pos)) {
+        } else if (moved > kSix * Mph(40.0f) || moved < -500.0f || !stopped || !IsPositionOffRoad(&body->mtx.pos)) {
             progress_distance = dist;
             progress_time = MaxF(progress_time, now);
             can_progress = 1;
