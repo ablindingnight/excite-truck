@@ -69,8 +69,9 @@ extern "C" {
 // Clears both join slots.
 void ClearJoinSlots(void) {
     JoinSlot* j = gJoinSlots;
-    j++->id = -1;
-    j->id = -1;
+    for (int i = 0; i < 2; i++) {
+        (j++)->id = -1;
+    }
 }
 
 // Number of joined players.
