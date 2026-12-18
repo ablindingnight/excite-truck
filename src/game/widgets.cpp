@@ -2334,7 +2334,7 @@ int Input::HandleKey(int key) {
                 FocusPrevFromWidget(this);
             break;
         default:
-            if (!(key & 0x100) && (unsigned int)key > 31) {
+            if (!(key & 0x100) && key > 31u) {
                 text = buffer;
                 if (strlen(text) < (unsigned int)(capacity - 1)) {
                     int i = strlen(text) + 1;
