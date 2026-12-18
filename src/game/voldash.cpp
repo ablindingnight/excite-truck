@@ -299,7 +299,7 @@ void UpdateVolumeDash(void) {
 }
 
 int HandleVolumeDashKey(int key) {
-    int var_r31 = 1;
+    int play_sound = 1;
 
     switch (key) {
     case kKeyUp:
@@ -314,21 +314,21 @@ int HandleVolumeDashKey(int key) {
             if (!((float)__fabs(gVolumeDashMusicVolume) <= __float_epsilon[0])) {
                 gVolumeDashLeftTime = 0.001f * (float)GetMilliseconds();
             } else {
-                var_r31 = 0;
+                play_sound = 0;
             }
             break;
         case 1:
             if (!((float)__fabs(gVolumeDashEffectsVolume) <= __float_epsilon[0])) {
                 gVolumeDashLeftTime = 0.001f * (float)GetMilliseconds();
             } else {
-                var_r31 = 0;
+                play_sound = 0;
             }
             break;
         case 4:
             gVolumeDashLeftTime = 0.001f * (float)GetMilliseconds();
             break;
         default:
-            var_r31 = 0;
+            play_sound = 0;
             break;
         }
         DecreaseVolumeDashValue(gVolumeDashSelection);
@@ -339,21 +339,21 @@ int HandleVolumeDashKey(int key) {
             if (gVolumeDashMusicVolume < 1.0f) {
                 gVolumeDashRightTime = 0.001f * (float)GetMilliseconds();
             } else {
-                var_r31 = 0;
+                play_sound = 0;
             }
             break;
         case 1:
             if (gVolumeDashEffectsVolume < 1.0f) {
                 gVolumeDashRightTime = 0.001f * (float)GetMilliseconds();
             } else {
-                var_r31 = 0;
+                play_sound = 0;
             }
             break;
         case 4:
             gVolumeDashRightTime = 0.001f * (float)GetMilliseconds();
             break;
         default:
-            var_r31 = 0;
+            play_sound = 0;
             break;
         }
         IncreaseVolumeDashValue(gVolumeDashSelection);
@@ -374,12 +374,12 @@ int HandleVolumeDashKey(int key) {
         break;
     case kKeyEscape:
     case kKeyPause:
-        var_r31 = 0;
+        play_sound = 0;
         break;
     default:
         return 0;
     }
-    if (var_r31 != 0) {
+    if (play_sound != 0) {
         PlayNextSound();
     }
     return 1;

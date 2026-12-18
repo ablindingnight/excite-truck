@@ -303,14 +303,14 @@ typedef char CycleListSize28_391[sizeof(CycleList) == 28 ? 1 : -1];
 
 
 extern "C" {
-static inline unsigned int PaletteGrayColorObservedNew(int r, int g, int b, int a) {
+static inline unsigned int PackArgb(int r, int g, int b, int a) {
     return ((unsigned int)(unsigned char)a << 24) | ((unsigned int)(unsigned char)r << 16) |
            ((unsigned int)(unsigned char)g << 8) | (unsigned char)b;
 }
 }
 
 extern "C" {void UpdateRollingRows(ButtonList* self);
-static inline float PaletteFractionObservedNew(float current, float low, float high) {
+static inline float BandFraction(float current, float low, float high) {
     float extent = high - low;
     float offset = current - low;
     return (float)AbsD(offset) / (float)AbsD(extent);
@@ -3921,41 +3921,41 @@ void UpdateRollingRows(ButtonList* self) {
     }
 }
 void ButtonList::Draw(void) {
-    int var_r23;
-    int *temp_r4;
-    int temp_r0;
-    int var_r14;
-    unsigned int var_ctr;
-    float *var_r18;
-    RollingRow *temp_r16;
-    const float *var_r4;
-    unsigned int var_r6;
-    unsigned int var_r5;
-    int var_r7;
-    unsigned char *var_r17;
-    int temp_r21;
-    int temp_r5;
+    int unfocused;
+    int *focus_token;
+    int focused;
+    int row;
+    unsigned int left;
+    float *alpha_tab;
+    RollingRow *row_tab;
+    const float *band_top;
+    unsigned int gray_from;
+    unsigned int gray_to;
+    int band;
+    unsigned char *gray_tab;
+    int gray;
+    int shadow_gray;
 
-    float var_f4_8;
+    float alpha_from;
 
 
-    float var_f2;
-    float var_f3;
+    float alpha_to;
+    float rising;
 
-    float var_f30;
-    float var_f3_2;
-    float temp_f1;
-    float var_f29;
-    float var_f28;
-    float var_f27;
-    float temp_f26;
-    float temp_f25;
-    float temp_f24;
-    float temp_f2_2;
-    float var_f5;
+    float t_min;
+    float falling;
+    float row_y;
+    float t_max;
+    float margin;
+    float reach_lines;
+    float alpha;
+    float shadow_offset;
+    float alpha_scale;
+    float band_low;
+    float t;
 
-    float temp_f0;
-    float temp_f0_2;
+    float rising_raw;
+    float falling_raw;
 
 
     UpdateRollingRows(this);
@@ -3963,21 +3963,21 @@ void ButtonList::Draw(void) {
         if (((float) __fabs(this->elapsed) <= *__float_epsilon) || (GetElapsedSeconds() < this->nextStamp)) {
             this->nextStamp = GetElapsedSeconds();
         }
-        temp_f0 = this->elapsed + ((4.0f) * (GetElapsedSeconds() - this->nextStamp));
-        var_f3 = (1.0f);
-        var_f3 = MinF(var_f3, temp_f0);
-        var_f3 = MaxF(var_f3, (0.001f));
-        this->elapsed = var_f3;
+        rising_raw = this->elapsed + ((4.0f) * (GetElapsedSeconds() - this->nextStamp));
+        rising = (1.0f);
+        rising = MinF(rising, rising_raw);
+        rising = MaxF(rising, (0.001f));
+        this->elapsed = rising;
         this->nextStamp = GetElapsedSeconds();
     } else {
         if (((float) __fabs(this->elapsed - (1.0f)) <= *__float_epsilon) || (GetElapsedSeconds() < this->nextStamp)) {
             this->nextStamp = GetElapsedSeconds();
         }
-        temp_f0_2 = this->elapsed - ((4.0f) * (GetElapsedSeconds() - this->nextStamp));
-        var_f3_2 = (0.999f);
-        var_f3_2 = MinF(var_f3_2, temp_f0_2);
-        var_f3_2 = MaxF(var_f3_2, (0.0f));
-        this->elapsed = var_f3_2;
+        falling_raw = this->elapsed - ((4.0f) * (GetElapsedSeconds() - this->nextStamp));
+        falling = (0.999f);
+        falling = MinF(falling, falling_raw);
+        falling = MaxF(falling, (0.0f));
+        this->elapsed = falling;
         this->nextStamp = GetElapsedSeconds();
     }
 
@@ -4003,7 +4003,7 @@ void ButtonList::Draw(void) {
     normal[6] = LerpRange(1.0f, 3.0f, 0.0f, 0.35f, (float)this->count);
     normal[7] = LerpRange(2.0f, 3.0f, 0.0f, 0.15f, (float)this->count);
     normal[8] = LerpRange(3.0f, 4.0f, 0.0f, 0.15f, (float)this->count);
-    var_r23 = 0;
+    unfocused = 0;
     unsigned char colorsA[9] = {255, 255, 255, 255, 255, 255, 255, 255, 255};
 
 
@@ -4013,65 +4013,65 @@ void ButtonList::Draw(void) {
     float alternate[9] = {0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 
 
-    temp_r4 = this->focus;
-    if ((temp_r4 != 0) && (this->token != *temp_r4)) {
-        var_r23 = 1;
+    focus_token = this->focus;
+    if ((focus_token != 0) && (this->token != *focus_token)) {
+        unfocused = 1;
     }
-    temp_r0 = var_r23 == 0;
-    var_r18 = (temp_r0 != 0 ? &normal[0] : &alternate[0]);
-    var_r17 = (temp_r0 != 0 ? &colorsA[0] : &colorsB[0]);
-    var_f29 = (1.0f);
-    var_r14 = 0;
-    var_f30 = (0.0f);
+    focused = unfocused == 0;
+    alpha_tab = (focused != 0 ? &normal[0] : &alternate[0]);
+    gray_tab = (focused != 0 ? &colorsA[0] : &colorsB[0]);
+    t_max = (1.0f);
+    row = 0;
+    t_min = (0.0f);
 
-    for(;var_r14<this->list->rows;var_r14++){
-    temp_f24 = (255.0f);
-    temp_f25 = (1.5f);
-    var_f27 = (3.0f);
-    var_f28 = (0.5f);
-        temp_r16 = this->rows;
-        temp_f1 = temp_r16[var_r14].current;
-        float radiusHeight391 = this->lineHeight;
-        float radiusProduct391 = var_f27 * radiusHeight391;
-        float bound = var_f28 + radiusProduct391;
-        if (!((float)AbsD(temp_f1-this->y) > bound)) {
-            var_f4_8 = (0.0f);
-            var_r4 = &positions[0];
-            var_f2 = var_f4_8;
-            var_r6 = 0;
-            var_r5 = 0;
-            var_r7 = 0;
-            for (var_ctr = 9; var_ctr != 0; --var_ctr) {
-                if ((temp_f1 <= var_r4[0]) && (temp_f1 > var_r4[1])) {
-                    var_f4_8 = var_r18[var_r7];
-                    var_r6 = var_r17[var_r7];
-                    var_f2 = var_r18[var_r7 + 1];
-                    var_r5 = var_r17[var_r7 + 1];
+    for(;row<this->list->rows;row++){
+    alpha_scale = (255.0f);
+    shadow_offset = (1.5f);
+    reach_lines = (3.0f);
+    margin = (0.5f);
+        row_tab = this->rows;
+        row_y = row_tab[row].current;
+        float line_height = this->lineHeight;
+        float reach = reach_lines * line_height;
+        float bound = margin + reach;
+        if (!((float)AbsD(row_y-this->y) > bound)) {
+            alpha_from = (0.0f);
+            band_top = &positions[0];
+            alpha_to = alpha_from;
+            gray_from = 0;
+            gray_to = 0;
+            band = 0;
+            for (left = 9; left != 0; --left) {
+                if ((row_y <= band_top[0]) && (row_y > band_top[1])) {
+                    alpha_from = alpha_tab[band];
+                    gray_from = gray_tab[band];
+                    alpha_to = alpha_tab[band + 1];
+                    gray_to = gray_tab[band + 1];
                     break;
                 }
-                var_r4++;
-                var_r7++;
+                band_top++;
+                band++;
             }
-            temp_f2_2 = (&positions[0])[var_r7];
-            float highPosition391 = positions[var_r7 + 1];
-            var_f5 = PaletteFractionObservedNew(temp_r16[var_r14].current, temp_f2_2, highPosition391);
-            temp_f26 = var_f4_8 + (var_f5 * (var_f2 - var_f4_8));
-            if (var_f29 < var_f5) var_f5 = var_f29;
-            var_f5 = (var_f5 > var_f30) ? var_f5 : var_f30;
+            band_low = (&positions[0])[band];
+            float band_high = positions[band + 1];
+            t = BandFraction(row_tab[row].current, band_low, band_high);
+            alpha = alpha_from + (t * (alpha_to - alpha_from));
+            if (t_max < t) t = t_max;
+            t = (t > t_min) ? t : t_min;
 
-            temp_r21 = (int) ((float) var_r6 + (var_f5 * ((float) var_r5 - (float) var_r6)));
-            temp_r5 = 0xFF - (unsigned char) temp_r21;
+            gray = (int) ((float) gray_from + (t * ((float) gray_to - (float) gray_from)));
+            shadow_gray = 0xFF - (unsigned char) gray;
             {
                 unsigned int shadowColorWord =
-                    PaletteGrayColorObservedNew(temp_r5, temp_r5, temp_r5, (int)(temp_f24 * temp_f26));
-                DrawTextScaled1(this->list->NameAt(var_r14), this->font, shadowColorWord, 0xC, temp_f25 + this->x,
-                                temp_r16[var_r14].current - temp_f25, (0.0f));
+                    PackArgb(shadow_gray, shadow_gray, shadow_gray, (int)(alpha_scale * alpha));
+                DrawTextScaled1(this->list->NameAt(row), this->font, shadowColorWord, 0xC, shadow_offset + this->x,
+                                row_tab[row].current - shadow_offset, (0.0f));
             }
             {
                 unsigned int foregroundColorWord =
-                    PaletteGrayColorObservedNew(temp_r21, temp_r21, temp_r21, (int)(temp_f24 * temp_f26));
-                DrawTextScaled1(this->list->NameAt(var_r14), this->font, foregroundColorWord, 0xC, this->x,
-                                this->rows[var_r14].current, (0.0f));
+                    PackArgb(gray, gray, gray, (int)(alpha_scale * alpha));
+                DrawTextScaled1(this->list->NameAt(row), this->font, foregroundColorWord, 0xC, this->x,
+                                this->rows[row].current, (0.0f));
             }
         }
     }
