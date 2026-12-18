@@ -44,7 +44,7 @@ enum {
 struct MutPose : PhobPose {
     s32 model;   // offset 0x34
     s32 mask;    // offset 0x38
-    s32 unk3C;   // offset 0x3C
+    s32 color;   // offset 0x3C
 };
 
 #include "game/mutphob.h"
@@ -243,7 +243,7 @@ void MutPhob::FillDrawState(u8* buf) {
     p->hint = hint[0];
     p->model = model;
     p->mask = mask;
-    p->unk3C = 0;
+    p->color = 0;
 }
 
 void MutPhob::OnHit(const RVec3* f, const RVec3* at, int hit_kind, void* c) {

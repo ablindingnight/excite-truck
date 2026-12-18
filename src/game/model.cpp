@@ -508,12 +508,12 @@ static inline void FixJoints(MJointTable* joints) {
 
 struct MBone {
     u32 words[12];  // offset 0x0
-    u32 unk30;      // offset 0x30
-    u32 unk34;      // offset 0x34
+    u32 parent;      // offset 0x30
+    u32 dest;      // offset 0x34
 };
 
 struct MBoneTable : MExtra {
-    u32 padC;        // offset 0xC
+    u32 numDest;        // offset 0xC
     MBone bones[1];  // offset 0x10
 };
 
@@ -545,8 +545,8 @@ static inline void FixBones(MBoneTable* bones) {
             b[2] = t;
 #endif
         }
-        SwapWord(&p->unk30);
-        SwapWord(&p->unk34);
+        SwapWord(&p->parent);
+        SwapWord(&p->dest);
         p++;
     }
 }
