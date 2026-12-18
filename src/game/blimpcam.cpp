@@ -189,11 +189,6 @@ ValMatrix gBlimpCamFrame;
 
 extern s32 gDebugCamControlMode;        // the debug camera's control mode (0 keyboard, 1 pad, 2 free camera)
 extern u8 gDebugCamModeButtonHeld;         // the mode button last frame
-extern s32 gKeyCamLastTime;        // the keyboard camera's last update time (ms)
-extern u32 gOrbitCamLastTime;        // the orbit camera's last update time (ms)
-extern f32 gOrbitCamYaw;        // its yaw
-extern f32 gOrbitCamPitch;        // its pitch
-extern u32 gPadCamLastTime;        // the pad camera's last update time (ms)
 
 
 
@@ -288,6 +283,7 @@ void UpdateDebugCamera(int player) {
         spin.z = 0.0f;
         static RVec3 velocity(0.0f, 0.0f, 0.0f);
         static RVec3 lastSpin(0.0f, 0.0f, 0.0f);
+        static s32 gKeyCamLastTime;  // the keyboard camera's last update time (ms)
         dt = MinF((f32)(GetMilliseconds() - gKeyCamLastTime) / 1000.0f, 1.0f / 30.0f);
         gKeyCamLastTime = GetMilliseconds();
         CamScl(&velocity, 0.7f);
@@ -364,6 +360,9 @@ void UpdateDebugCamera(int player) {
         ValVec3 yawE;
         ValVec3 pitchE;
         ValVec3 v;
+        static u32 gOrbitCamLastTime;  // the orbit camera's last update time (ms)
+        static f32 gOrbitCamYaw;
+        static f32 gOrbitCamPitch;
         u32 now = GetMilliseconds();
         u32 last = gOrbitCamLastTime;
         f32 dt;
@@ -421,6 +420,7 @@ void UpdateDebugCamera(int player) {
         gOrbitCamYaw = yaw;
     } else {
         // Stick flight of the current camera; the trigger and a button boost it.
+        static u32 gPadCamLastTime;  // the pad camera's last update time (ms)
         u32 now = GetMilliseconds();
         u32 last = gPadCamLastTime;
         f32 dt;
@@ -697,11 +697,3 @@ CamGate SetFlyCamGate(CamGate value) {
 extern CamGate gFlyCamGate;
 
 }  // extern "C"
-
-// .sbss owned by this unit (0x8055F4E0-0x8055F518), in address order.
-s8 lbl_8055F503;
-s32 gKeyCamLastTime;
-u32 gOrbitCamLastTime;
-f32 gOrbitCamYaw;
-f32 gOrbitCamPitch;
-u32 gPadCamLastTime;
