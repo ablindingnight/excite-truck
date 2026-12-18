@@ -953,8 +953,7 @@ void UpdatePlayerAutoReverse(PlayerDriver* driver) {
     f32 speed = driver->input->Brake();
     int busy = driver->input->Horn();
     bool moving = speed > 0.1f;
-    body = driver->body;
-    f32 d = PSVECDotProduct(&body->mtx.rot.z, &body->vel);
+    f32 d = PSVECDotProduct(&driver->body->mtx.rot.z, &driver->body->vel);
     int steady;
     if (driver->auto_reverse_state == 4) {
         steady = moving && d < Mph(2.0f);
