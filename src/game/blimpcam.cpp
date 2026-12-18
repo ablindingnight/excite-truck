@@ -206,20 +206,21 @@ static __inline int CamIsZero(const ValVec3* v) {
 // The debug camera, once a frame: the mode button cycles keyboard / pad / free camera control of the saved
 // frame (the pad modes move whichever camera is current), then the replay cameras follow their car.
 // Helper name unproven: the orbit camera's two keyboard axes from the d-pad bits. Forward/back (z) tests its plus
-// key first, strafe (x) its minus key first.
-static inline f32 OrbitKeys(JoyStatus& pad, f32 v, f32 speed, f32& z) {  // name unproven
-    z = v;
+// key first, strafe (x) its minus key first. Strafe is returned, forward/back goes out through z.
+static inline f32 OrbitKeys(JoyStatus& pad, f32 speed, f32& z) {  // name unproven
+    f32 x = 0.0f;
+    z = 0.0f;
     if (pad.dir & 1) {
         z = speed;
     } else if (pad.dir & 4) {
         z = -speed;
     }
     if (pad.dir & 8) {
-        v = -speed;
+        x = -speed;
     } else if (pad.dir & 2) {
-        v = speed;
+        x = speed;
     }
-    return v;
+    return x;
 }
 
 
@@ -414,7 +415,7 @@ void UpdateDebugCamera(int player) {
         TurnEuler(&gFreeCamPose.rot, yawE);
         pitchE.Set(-gOrbitCamPitch, 0.0f, 0.0f);
         TurnEuler(&gFreeCamPose.rot, pitchE);
-        x = OrbitKeys(pad, 0.0f, speed, z);
+        x = OrbitKeys(pad, speed, z);
         v.Set(x, ZeroN(), z);
         CamMove(&gFreeCamPose, &v);
         gOrbitCamYaw = yaw;
