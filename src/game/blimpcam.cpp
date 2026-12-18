@@ -471,9 +471,9 @@ void UpdateDebugCamera(int player) {
                     ValVec3 e;
                     ValVec3 v;
                     e.Set(turn * -ApplyFlyPadDeadzone(pad.y), turn * ApplyFlyPadDeadzone(pad.x), roll * turn);
-                    TurnEuler(&(&gFreeCamPose)->rot, e);
+                    TurnEuler(&gFreeCamPose.rot, e);
                     v.Set(pad.ax3 * speed, 0.1f * (lift * speed), -pad.ax2 * speed);
-                    CamMove((&gFreeCamPose), &v);
+                    CamMove(&gFreeCamPose, &v);
                 }
                 break;
             case 1: {
@@ -544,7 +544,7 @@ void UpdateDebugCamera(int player) {
                 ValVec3 p;
 
                 QuatSlerp(&smoothed_rot, &gBlimpCamState.rot, &q, 0.05f);
-                if (!((s32)gBlimpCamFlags & 2)) {
+                if (!(gBlimpCamFlags & 2)) {
                     WriteQuaternionMatrix(tgt.rot, &smoothed_rot);
                 } else {
                     tgt.rot.Identity();
@@ -571,7 +571,7 @@ void UpdateDebugCamera(int player) {
             gBlimpCamState.pos.z = 0.0f;
         }
         MulRigidMtx(&gFreeCamPose, gBlimpCamState.pose, &tgt);
-        if ((s32)gBlimpCamFlags & 1) {
+        if (gBlimpCamFlags & 1) {
             f32 floor = 1.0f + GetGroundHeightWithHint(&gBlimpCamState.hint, gFreeCamPose.pos.x, gFreeCamPose.pos.z);
             gFreeCamPose.pos.y = MaxF(gFreeCamPose.pos.y, floor);
         }
