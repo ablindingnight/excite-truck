@@ -111,13 +111,11 @@ f32 RanmarNextFloat(Ranmar* generator) {
     if (generator->c < 0.0f) {
         generator->c += generator->cm;
     }
-    {
-        f32 res = uni - generator->c;
-        if (res < 0.0f) {
-            res = 1.0f + res;
-        }
-        return res;
+    f32 res = uni - generator->c;
+    if (res < 0.0f) {
+        res = 1.0f + res;
     }
+    return res;
 }
 
 }  // extern "C"
