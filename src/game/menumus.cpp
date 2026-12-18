@@ -66,7 +66,7 @@ void UpdateMusicVolume(void) {
         }
         SetTrackMusicVolume(v);
         for (int i = 0; i < 3; i++) {
-            for (int part = 0; part < 1; part++) {
+            for (int part = 0; part < sizeof(gRaceMusicTracks[i].snd) / sizeof(gRaceMusicTracks[i].snd[0]); part++) {
                 if (gRaceMusicTracks[i].snd[part]) {
                     gRaceMusicTracks[i].snd[part]->SetVolume(0.0f);
                 }
@@ -79,7 +79,7 @@ void UpdateMusicVolume(void) {
         }
         SetTrackMusicVolume(0.0f);
         for (int i = 0; i < 3; i++) {
-            for (int part = 0; part < 1; part++) {
+            for (int part = 0; part < sizeof(gRaceMusicTracks[i].snd) / sizeof(gRaceMusicTracks[i].snd[0]); part++) {
                 if (gRaceMusicTracks[i].snd[part]) {
                     gRaceMusicTracks[i].snd[part]->SetVolume(gRaceMusicPaused ? 0.2f * music : music);
                 }
@@ -117,7 +117,7 @@ void LoadMusicTracks(void) {
             WaitForResourceSet(song);
             HeapGuard guard;
             LoadSoundPackage(gTrackMusicSongName);
-            for (int part = 0; part < 1; part++) {
+            for (int part = 0; part < sizeof(t->snd) / sizeof(t->snd[0]); part++) {
                 if (t->name[0]) {
                     t->snd[part] = CreateSound2D(t->name, kSndClassUi);
                 }
@@ -146,7 +146,7 @@ void FreeRaceMusic(void) {
     gGoalLineSound = NULL;
     ShutdownTrackMusic();
     for (int i = 0; i < 3; i++) {
-        for (int part = 0; part < 1; part++) {
+        for (int part = 0; part < sizeof(gRaceMusicTracks[i].snd) / sizeof(gRaceMusicTracks[i].snd[0]); part++) {
             if (gRaceMusicTracks[i].snd[part]) {
                 gRaceMusicTracks[i].snd[part]->Stop();
                 delete gRaceMusicTracks[i].snd[part];
@@ -236,14 +236,14 @@ void UpdateMusicState(void) {
                     sting = 1;
                 }
             }
-            for (int part = 0; part < 1; part++) {
+            for (int part = 0; part < sizeof(t->snd) / sizeof(t->snd[0]); part++) {
                 if (t->snd[part] && !sting) {
                     t->snd[part]->PlayLoop();
                     t->snd[part]->SetPitch(1.0f);
                 }
             }
         } else {
-            for (int part = 0; part < 1; part++) {
+            for (int part = 0; part < sizeof(t->snd) / sizeof(t->snd[0]); part++) {
                 if (t->snd[part]) {
                     t->snd[part]->Stop();
                 }
@@ -281,7 +281,7 @@ void LoadTrackMusic(const char* track) {
     QueueResourceSet(gPostraceSongName);
     for (i = 0; i < 3; i++) {
         MusicTrack* t = &gRaceMusicTracks[i];
-        for (int alt = 0; alt < 1; alt++) {
+        for (int alt = 0; alt < sizeof(t->snd) / sizeof(t->snd[0]); alt++) {
             switch (i) {
             case 0:
                 SafeSprintf(t->name, 0x20, "mus_%s%s.sfx", name, alt == 1 ? ".2" : "");
