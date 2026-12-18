@@ -23,7 +23,9 @@ enum UIJustBits {
     kJustBaseline = 0x20,
     kJustBottom = 0x40,
 };
+#ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC
 typedef char UIStyleInputSize88[sizeof(UIStyleInputFields) == 0x58 ? 1 : -1];
+#endif
 // uistyle.cpp's functions, as it defines them.
 #include "game/common.h"
 

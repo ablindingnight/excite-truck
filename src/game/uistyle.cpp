@@ -38,10 +38,12 @@ struct UIStyleRecordFields {
     gArtSet* art;  // art sets (gArt)
     gArtSet* button_art;
 };
+#ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC
 typedef char CheckUIStyleRecord[sizeof(UIStyleRecordFields) == 0x74 ? 1 : -1];
 
 typedef char CheckUIStyleInput[sizeof(UIStyleInputFields) == 0x58 ? 1 : -1];
 typedef char CheckStylePointerWidth[(sizeof(void*) == 4 && sizeof(u32) == 4) ? 1 : -1];
+#endif
 struct UIStyleNameFields {
     int value;
     const char* name;
