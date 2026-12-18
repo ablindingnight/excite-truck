@@ -526,8 +526,8 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
     other_shape->OnHit(imp, pq, shape->surface, pb);
 }
 
-u32 CollShape::GetData(void) {
-    return (u32)this->data; }
+UPtrInt CollShape::GetData(void) {
+    return (UPtrInt)this->data; }
 
 // Contact between p and q along n; volumes without an owner hand the test to q with the normal flipped.
 void DispatchSphereContact(CollShape* shape, CollShape* other_shape, const RVec3* contact_point, const RVec3* normal,

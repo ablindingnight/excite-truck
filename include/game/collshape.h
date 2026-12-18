@@ -2,6 +2,7 @@
 #define GAME_COLLSHAPE_H
 
 #include "game/common.h"
+#include "game/ptrint.h"
 
 // The collision shape base class (vtable 0x80333B98, emitted by sphcoll.cpp). Every unit that builds or uses
 // shapes includes this one declaration.
@@ -50,7 +51,7 @@ public:
                            void* by);  // impulse notice, forwarded to the owner (sphcoll)
     virtual void Reset(void) {}
     virtual void SetData(u8* q);
-    virtual u32 GetData(void);
+    virtual UPtrInt GetData(void);
     virtual void SetFrame(ValMatrix* p_v);
     virtual void GetBounds(RVec3* lo, RVec3* hi) const = 0;
     virtual f32 Radius(void) = 0;
