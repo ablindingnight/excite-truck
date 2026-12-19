@@ -95,14 +95,14 @@ void TrackArtSet(gArtSet* art_set) {
     if (art_set) {
         TrackNode* n = gArtSetTrackerList;
         if (n == NULL) {
-            gArtSetTrackerList = (TrackNode*)operator new(8, "gArt tracker");
+            gArtSetTrackerList = (TrackNode*)operator new(sizeof(TrackNode), "gArt tracker");
             gArtSetTrackerList->set = art_set;
             gArtSetTrackerList->next = NULL;
         } else {
             while (n->next != NULL) {
                 n = n->next;
             }
-            TrackNode* t = (TrackNode*)operator new(8, "gArt tracker");
+            TrackNode* t = (TrackNode*)operator new(sizeof(TrackNode), "gArt tracker");
             n->next = t;
             t->set = art_set;
             t->next = NULL;
