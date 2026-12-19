@@ -65,6 +65,18 @@ struct HermiteKey {
     f32 rate;   // offset 0x20
 };
 
+// The key at an index on a path that runs forward and then back (mirrored at the ends), over a key array and its count.
+// HermitePathData::Ping uses it, and UpdateReverse calls it on its own keys/count locals. Name unproven.
+static inline HermiteKey* PingK(HermiteKey* keys, int count, int i) {
+    if (i >= count && i < count * 2) {
+        return &keys[count * 2 - i - 1];
+    }
+    if (i >= 0) {
+        return &keys[i % count];
+    }
+    return &keys[-i];
+}
+
 struct HermitePathData {
     char name[0x10];       // offset 0x0
     HermiteKey keys[48];   // offset 0x10
@@ -72,15 +84,7 @@ struct HermitePathData {
 
     // The key at an index on a looping path. Callers add the count first, so that a step back from key 0 stays positive.
     HermiteKey* Loop(int i) { return &keys[i % count]; }
-    HermiteKey* Ping(int i) {
-        if (i >= count && i < count * 2) {
-            return &keys[count * 2 - i - 1];
-        }
-        if (i >= 0) {
-            return &keys[i % count];
-        }
-        return &keys[-i];
-    }
+    HermiteKey* Ping(int i) { return PingK(keys, count, i); }
     HermiteKey* Clamp(int i) {
         if (i >= 0 && i < count) {
             return &keys[i];
@@ -509,18 +513,6 @@ void HermiteDrone::UpdateLoop(f32 dt) {
     Curve(&keys[(n - 1) % count], k, &keys[(n + 1) % count], &keys[(n + 2) % count], u);
     Turn(u);
     v = v0 + u * (v1 - v0);
-}
-
-// Helper name unproven: Ping (mirror at the ends) over a key array and count passed in, as UpdateForward indexes
-// its own keys/count locals.
-static inline HermiteKey* PingK(HermiteKey* keys, int count, int i) {
-    if (i >= count && i < count * 2) {
-        return &keys[count * 2 - i - 1];
-    }
-    if (i >= 0) {
-        return &keys[i % count];
-    }
-    return &keys[-i];
 }
 
 // Helper name/API unproven: resolve the first key and expose its borrowed array for subsequent neighbour queries.
