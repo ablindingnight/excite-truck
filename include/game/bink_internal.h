@@ -188,6 +188,69 @@ typedef struct StreamTrack {
 #define AUDIO_DCT(type) (((type) >> 28) & 1)  // DCT codec (else RDFT)
 #define AUDIO_RATE(type) ((type) & 0xFFFF)
 
+// The DVD file reader's state inside BinkIO8011::iodata: a ring buffer filled ahead by async reads.
+typedef struct BinkFile8011 {
+    DVDFileInfo fi;               // 0x00 (io 0x54)
+    volatile u32 filePos;         // 0x3C next file offset to read into the ring
+    u32 skip;                     // 0x40
+    u32 bufPos;                   // 0x44 file offset of the ring's head
+    u8 *bufHead;                  // 0x48 oldest unread byte
+    volatile u32 bufEmpty;        // 0x4C free bytes in the ring
+    u8 *buf;                      // 0x50 ring start (0 = unbuffered)
+    u8 *bufEnd;                   // 0x54 ring end
+    u8 *bufTail;                  // 0x58 next byte to fill
+    u32 dontClose;                // 0x5C
+    u32 startOfs;                 // 0x60
+    u32 fileSize;                 // 0x64
+    u32 simulate;                 // 0x68 simulated read rate (bytes/s), 0 = off
+    s32 simTime;                  // 0x6C
+    volatile u32 cancelling;      // 0x70 set while CancelReadRequests cancels the pending read
+    u32 wasWorking;               // 0x74 io->working when the read started
+    u32 readStart;                // 0x78 timer at the read's start, then its duration
+    struct BinkIO8011 *io;        // 0x7C owner, for the DVD callback
+} BinkFile8011;
+
+// RAD's Bink I/O object as the Wii library lays it out (the GameCube one has no slots at 0x18 and 0x50).
+// Layout and reader logic cross-checked against the n100f decomp's GameCube Bink (ngcfile.c), used as a
+// reference only; the code here is written from this game's own instructions.
+// The status fields are volatile: the stream callbacks update them from interrupt context.
+typedef struct BinkIO8011 {
+    u32 (*readHeader)(struct BinkIO8011 *io, s32 offset, void *dest, u32 size);                // 0x00
+    u32 (*readFrame)(struct BinkIO8011 *io, u32 frame, s32 offset, void *dest, u32 size);      // 0x04
+    u32 (*getBufferSize)(struct BinkIO8011 *io, u32 size);                                      // 0x08
+    void (*setInfo)(struct BinkIO8011 *io, void *buf, u32 size, u32 filesize, u32 simulate);   // 0x0C
+    u32 (*idle)(struct BinkIO8011 *io);                                                         // 0x10
+    void (*close)(struct BinkIO8011 *io);                                                       // 0x14
+    s32 (*bg_control)(void*, s32);                                                                                // 0x18
+    void *bink;                                                                                 // 0x1C
+    volatile u32 readError;       // 0x20
+    volatile u32 doingRead;       // 0x24
+    volatile u32 bytesRead;       // 0x28
+    volatile u32 working;         // 0x2C
+    volatile u32 totalTime;       // 0x30
+    volatile u32 foregroundTime;  // 0x34
+    volatile u32 idleTime;        // 0x38
+    volatile u32 threadTime;      // 0x3C
+    volatile u32 bufSize;         // 0x40
+    volatile u32 bufHighUsed;     // 0x44
+    volatile u32 curBufSize;      // 0x48
+    volatile u32 curBufUsed;      // 0x4C
+    volatile u32 background_suspended;           // 0x50
+    union {
+        BinkFile8011 file;        // the DVD file reader's state (BinkFileOpen)
+        u8 bytes[160];            // its room on the Wii (the state uses 0x80 of it)
+    } iodata;                     // 0x54
+    void (*suspend)(struct BinkIO8011 *io);       // 0xF4
+    s32 (*trySuspend)(struct BinkIO8011 *io);     // 0xF8
+    void (*resume)(struct BinkIO8011 *io);        // 0xFC
+    void (*idleOn)(struct BinkIO8011 *io);        // 0x100
+    u8 callbacks[0x1C];           // 0x104 RAD callback registration
+    u8 unk120[0x24];              // 0x120
+} BinkIO8011;
+
+
+#define BINKFILE(io) ((BinkFile8011 *)(io)->iodata.bytes)
+
 // A streamed music/voice player (0x388 bytes). Only the fields named here are understood.
 typedef struct StreamPlayer {
     u32 width;                          // 0x00
@@ -214,31 +277,10 @@ typedef struct StreamPlayer {
     u32 peak_rate_frame;                          // 0xD8
     s32 paused;                         // 0xDC
     u8 padE0[0xE4 - 0xE0];
-    s32 setData;                        // 0xE4  start of the current set's data
+    PtrInt setData;                     // 0xE4  start of the current set's data
     void *memoryData;                   // 0xE8  set when playing from memory
     s32 *setIndex;                      // 0xEC  file offset of each set (low bit is a flag)
-    // 0xF0: the file reader (BinkFileOpen for DVD files); its state follows its functions.
-    s32 (*readerRead)(void *reader, s32 pos, void *dst, u32 size);             // 0xF0
-    s32 (*readerSeek)(void *reader, s32 set, s32 offset, s32 dst, s32 size);  // 0xF4
-    u32 (*readerBufSize)(void *reader, u32 size);                              // 0xF8
-    void (*readerStart)(void *reader, void *buf, u32 bufSize, u32 total, s32 arg);  // 0xFC
-    s32 (*readerFill)(void *reader);    // 0x100
-    void (*readerClose)(void *reader);  // 0x104
-    u8 pad108[0x10C - 0x108];
-    struct StreamPlayer *self;          // 0x10C
-    s32 reader_error;                         // 0x110
-    s32 reader_doing_read;                         // 0x114
-    u8 pad118[0x11C - 0x118];
-    volatile s32 busy;                  // 0x11C  also read by the decode callbacks
-    u8 pad120[0x124 - 0x120];
-    s32 readTime;                       // 0x124
-    s32 reader_idle_time;                         // 0x128
-    s32 reader_thread_time;                         // 0x12C
-    u8 pad130[0x138 - 0x130];
-    volatile u32 readerCapacity;        // 0x138  the reader's current buffer size (volatile in RAD's BINKIO)
-    volatile u32 readerFilled;          // 0x13C  bytes buffered
-    u8 pad140[0x1F4 - 0x140];
-    u8 request[0x234 - 0x1F4];          // 0x1F4
+    BinkIO8011 reader;                  // 0xF0  the file reader (BinkFileOpen for DVD files)
     void *readBuffer;                   // 0x234
     u32 readBufSize;                    // 0x238
     u32 width2;                         // 0x23C
@@ -496,64 +538,6 @@ typedef struct StreamAllocator {
     void (*free)(void *p);
 } StreamAllocator;
 
-// RAD's Bink I/O object as the Wii library lays it out (the GameCube one has no slots at 0x18 and 0x50).
-// Layout and reader logic cross-checked against the n100f decomp's GameCube Bink (ngcfile.c), used as a
-// reference only; the code here is written from this game's own instructions.
-// The status fields are volatile: the stream callbacks update them from interrupt context.
-typedef struct BinkIO8011 {
-    u32 (*readHeader)(struct BinkIO8011 *io, s32 offset, void *dest, u32 size);                // 0x00
-    u32 (*readFrame)(struct BinkIO8011 *io, u32 frame, s32 offset, void *dest, u32 size);      // 0x04
-    u32 (*getBufferSize)(struct BinkIO8011 *io, u32 size);                                      // 0x08
-    void (*setInfo)(struct BinkIO8011 *io, void *buf, u32 size, u32 filesize, u32 simulate);   // 0x0C
-    u32 (*idle)(struct BinkIO8011 *io);                                                         // 0x10
-    void (*close)(struct BinkIO8011 *io);                                                       // 0x14
-    s32 (*bg_control)(void*, s32);                                                                                // 0x18
-    void *bink;                                                                                 // 0x1C
-    volatile u32 readError;       // 0x20
-    volatile u32 doingRead;       // 0x24
-    volatile u32 bytesRead;       // 0x28
-    volatile u32 working;         // 0x2C
-    volatile u32 totalTime;       // 0x30
-    volatile u32 foregroundTime;  // 0x34
-    volatile u32 idleTime;        // 0x38
-    volatile u32 threadTime;      // 0x3C
-    volatile u32 bufSize;         // 0x40
-    volatile u32 bufHighUsed;     // 0x44
-    volatile u32 curBufSize;      // 0x48
-    volatile u32 curBufUsed;      // 0x4C
-    volatile u32 background_suspended;           // 0x50
-    u8 iodata[160];               // 0x54: the file state (BinkFile8011)
-    void (*suspend)(struct BinkIO8011 *io);       // 0xF4
-    s32 (*trySuspend)(struct BinkIO8011 *io);     // 0xF8
-    void (*resume)(struct BinkIO8011 *io);        // 0xFC
-    void (*idleOn)(struct BinkIO8011 *io);        // 0x100
-    u8 callbacks[0x1C];           // 0x104 RAD callback registration
-    u8 unk120[0x24];              // 0x120
-} BinkIO8011;
-
-// The DVD file reader's state inside BinkIO8011::iodata: a ring buffer filled ahead by async reads.
-typedef struct BinkFile8011 {
-    DVDFileInfo fi;               // 0x00 (io 0x54)
-    volatile u32 filePos;         // 0x3C next file offset to read into the ring
-    u32 skip;                     // 0x40
-    u32 bufPos;                   // 0x44 file offset of the ring's head
-    u8 *bufHead;                  // 0x48 oldest unread byte
-    volatile u32 bufEmpty;        // 0x4C free bytes in the ring
-    u8 *buf;                      // 0x50 ring start (0 = unbuffered)
-    u8 *bufEnd;                   // 0x54 ring end
-    u8 *bufTail;                  // 0x58 next byte to fill
-    u32 dontClose;                // 0x5C
-    u32 startOfs;                 // 0x60
-    u32 fileSize;                 // 0x64
-    u32 simulate;                 // 0x68 simulated read rate (bytes/s), 0 = off
-    s32 simTime;                  // 0x6C
-    volatile u32 cancelling;      // 0x70 set while CancelReadRequests cancels the pending read
-    u32 wasWorking;               // 0x74 io->working when the read started
-    u32 readStart;                // 0x78 timer at the read's start, then its duration
-    struct BinkIO8011 *io;        // 0x7C owner, for the DVD callback
-} BinkFile8011;
-
-#define BINKFILE(io) ((BinkFile8011 *)(io)->iodata)
 
 extern u32 radreadngc(void * file, u32 offset, PtrInt dest, u32 bytes);
 extern void dosimulate(void * arg0, s32 arg1, s32 arg2);

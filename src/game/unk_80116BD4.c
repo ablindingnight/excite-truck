@@ -264,7 +264,7 @@ void inittimer(void* arg0) {
 void GotoFrame(StreamPlayer *player, s32 next) {
     int set;
     s32 now;
-    s32 base;
+    PtrInt base;
     set = next;
     if (next != 0) set = next - 1;
     player->unk2F8 = 0;
@@ -278,13 +278,13 @@ void GotoFrame(StreamPlayer *player, s32 next) {
             player->stalled = 1;
         }
     }
-    base = (s32)player->memoryData;
+    base = (PtrInt)player->memoryData;
     if (base != 0) {
         player->setData = base + ((player->setIndex[set] & ~1) - (player->setIndex[0] & ~1));
     } else {
         s32 a = player->setIndex[set] & ~1;
         s32 b = player->setIndex[set + 1] & ~1;
-        player->readerSeek(&player->readerRead, set, a, player->setData, b - a);
+        player->reader.readFrame(&player->reader, set, a, (void *)player->setData, b - a);
     }
     if (player->numTracks != 0) checksound(player);
     player->curSet = set + 1;
@@ -399,20 +399,20 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
             open = gBinkOpenReader;
         }
         gBinkOpenReader = 0;
-        if (!open(&local.readerRead, name, flags)) {
+        if (!open(&local.reader, name, flags)) {
             if ((s8)gBinkError[0] == 0) {
                 BinkSetError((u8 *)gBinkErrorStrings);
             }
             return 0;
         }
-        local.readerRead(&local.readerRead, 0, &hdr, sizeof(hdr));
+        local.reader.readHeader(&local.reader, 0, &hdr, sizeof(hdr));
     }
     if ((hdr.magic != 'fKIB' && hdr.magic != 'gKIB' && hdr.magic != 'hKIB' && hdr.magic != 'iKIB') ||
-        local.reader_error != 0) {
+        local.reader.readError != 0) {
         BinkSetError((u8 *)gBinkErrorStrings + 0x14);
     close:
         if (!(flags & 0x04000000)) {
-            local.readerClose(&local.readerRead);
+            local.reader.close(&local.reader);
         }
         return 0;
     }
@@ -510,7 +510,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
         goto close;
     }
     memcpy(p, &local, sizeof(StreamPlayer));
-    p->self = p;
+    p->reader.bink = p;
     *p->histIdle = 0;
     *p->histDecode = 0;
     *p->between_frame_time_history = 0;
@@ -523,11 +523,11 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
         p->audioIds = (s32 *)((u8 *)name + p->numAudio * 8 + 0x2C);
         p->setIndex = (s32 *)((u8 *)name + p->numAudio * 12 + 0x2C);
     } else {
-        p->readerRead(&p->readerRead, -1, p->audioMaxSize, p->numAudio * 4);
-        p->readerRead(&p->readerRead, -1, p->audioFlags, p->numAudio * 4);
-        p->readerRead(&p->readerRead, -1, p->audioIds, p->numAudio * 4);
-        p->readerRead(&p->readerRead, -1, p->setIndex, (p->numIndex + 1) * 4);
-        if (p->reader_error) {
+        p->reader.readHeader(&p->reader, -1, p->audioMaxSize, p->numAudio * 4);
+        p->reader.readHeader(&p->reader, -1, p->audioFlags, p->numAudio * 4);
+        p->reader.readHeader(&p->reader, -1, p->audioIds, p->numAudio * 4);
+        p->reader.readHeader(&p->reader, -1, p->setIndex, (p->numIndex + 1) * 4);
+        if (p->reader.readError) {
             BinkSetError((u8 *)gBinkErrorStrings + 0x68);
             goto close;
         }
@@ -589,7 +589,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     if (fromMemory) {
         p->memoryData = (u8 *)name + (p->setIndex[0] & ~1);
     } else {
-        p->readBufSize = p->readerBufSize(&p->readerRead, p->readBufSize);
+        p->readBufSize = p->reader.getBufferSize(&p->reader, p->readBufSize);
         if (p->readBufSize >= p->fileSize * 9 / 10) {
             flags |= 0x2000;
             p->flags |= 0x2000;
@@ -603,17 +603,17 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
                 }
                 goto freeplayer;
             }
-            p->readerStart(&p->readerRead, 0, 0, p->fileSize + 8, startArg);
-            p->readerSeek(&p->readerRead, 0, p->setIndex[0] & ~1, (s32)p->memoryData, n);
-            p->readerClose(&p->readerRead);
-            p->readTime = 0;
+            p->reader.setInfo(&p->reader, 0, 0, p->fileSize + 8, startArg);
+            p->reader.readFrame(&p->reader, 0, p->setIndex[0] & ~1, p->memoryData, n);
+            p->reader.close(&p->reader);
+            p->reader.foregroundTime = 0;
         } else {
             pushmalloc((void **)&p->setData, p->largestFrame);
             p->readBuffer = bpopmalloc(p, p->readBufSize);
             if (p->readBuffer == 0) {
                 p->readBufSize = 0;
             }
-            p->readerStart(&p->readerRead, p->readBuffer, p->readBufSize, p->fileSize + 8, startArg);
+            p->reader.setInfo(&p->reader, p->readBuffer, p->readBufSize, p->fileSize + 8, startArg);
         }
     }
     p->frameBuffer[p->frameBufferSize] = 0;
@@ -713,7 +713,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
         }
     }
     if (p->memoryData == 0 && !(flags & 0x200000)) {
-        while (p->readerFill(&p->readerRead)) {
+        while (p->reader.idle(&p->reader)) {
         }
     }
     return p;
@@ -761,7 +761,7 @@ s32 BinkDoFrame(StreamPlayer *player) {
         player->unk328 = 0;
     }
     player->unk2F8 = 0;
-    player->busy = 1;
+    player->reader.working = 1;
     player->frameStart = RADTimerRead();
     old = player->histPos;
     if (--player->histPos < 0) {
@@ -771,20 +771,20 @@ s32 BinkDoFrame(StreamPlayer *player) {
     player->histDecode[player->histPos] = player->decodeTime;
     player->histIdle[player->histPos] = player->idleTime;
     player->between_frame_time_history[player->histPos] = player->between_frame_time;
-    player->histRead[player->histPos] = player->readTime;
-    player->reader_idle_time_history[player->histPos] = player->reader_idle_time;
-    player->reader_thread_time_history[player->histPos] = player->reader_thread_time;
+    player->histRead[player->histPos] = player->reader.foregroundTime;
+    player->reader_idle_time_history[player->histPos] = player->reader.idleTime;
+    player->reader_thread_time_history[player->histPos] = player->reader.threadTime;
     if (player->first_decode_time == 0) {
         player->histFrameStart[old] = player->frameStart - mult64anddiv(1000, player->rateDen, player->rateNum);
         player->first_decode_time = player->frameStart;
-        player->reader_thread_time = 0;
-        player->reader_idle_time = 0;
+        player->reader.threadTime = 0;
+        player->reader.idleTime = 0;
     } else if (player->numTracks != 0) {
         checksound(player);
     }
     data = (u8 *)player->setData;
     player->frame_profile_start = player->frameStart;
-    if (player->reader_error) {
+    if (player->reader.readError) {
         player->done = 1;
     }
     if (player->done) {
@@ -855,10 +855,10 @@ s32 BinkDoFrame(StreamPlayer *player) {
         if (player->preserve_frame_buffer == 0) {
             memset(player->frameBuffer, 0, player->frameBufferSize);
         }
-        if (player->memoryData == 0 && player->reader_doing_read == 0) {
-            u32 n = player->maxFrameSize < player->readerCapacity ? player->maxFrameSize : player->readerCapacity;
-            if (player->readerFilled < (n * 4 - n) >> 2) {
-                player->readerFill(&player->readerRead);
+        if (player->memoryData == 0 && player->reader.doingRead == 0) {
+            u32 n = player->maxFrameSize < player->reader.curBufSize ? player->maxFrameSize : player->reader.curBufSize;
+            if (player->reader.curBufUsed < (n * 4 - n) >> 2) {
+                player->reader.idle(&player->reader);
             }
         }
         {
@@ -878,7 +878,7 @@ s32 BinkDoFrame(StreamPlayer *player) {
     player->decodeTime += player->frameEnd - now;
     player->last_decoded_frame = player->curSet;
     player->prevSet = player->curSet;
-    player->busy = 0;
+    player->reader.working = 0;
     return 0;
 }
 
@@ -897,9 +897,9 @@ void BinkNextFrame(StreamPlayer *player) {
     s32 resync = 0;
     u32 i;
     if (player != 0) {
-        player->busy = 1;
+        player->reader.working = 1;
         player->unk2F8 = 0;
-        player->busy = 0;
+        player->reader.working = 0;
         for (i = 0; i < player->numTracks; i++) {
             if (player->tracks[i].dirty != 0) {
                 player->tracks[i].dirty = 0;
@@ -913,8 +913,8 @@ void BinkNextFrame(StreamPlayer *player) {
             RADCB_suspend_callback(gBinkCallbackHandler, player->queue);
             BinkSetSoundOnOff(player, 0);
             for (;;) {
-                u32 lim = (player->readerCapacity * 29) >> 5;
-                if (player->readerFilled >= lim || player->readerFill(&player->readerRead) == 0) {
+                u32 lim = (player->reader.curBufSize * 29) >> 5;
+                if (player->reader.curBufUsed >= lim || player->reader.idle(&player->reader) == 0) {
                     break;
                 }
             }
@@ -924,13 +924,13 @@ void BinkNextFrame(StreamPlayer *player) {
             BinkSetSoundOnOff(player, 1);
             RADCB_resume_callback(gBinkCallbackHandler, player->queue);
         }
-        player->busy = 1;
+        player->reader.working = 1;
         if (player->numTracks != 0) {
             checksound(player);
         }
         timeframe(player, RADTimerRead());
         GotoFrame(player, player->curSet < player->numSets ? player->curSet + 1 : 1);
-        player->busy = 0;
+        player->reader.working = 0;
     }
 }
 
@@ -940,7 +940,7 @@ void BinkClose(StreamPlayer *player) {
     u32 i;
     if (player != 0) {
         BinkPause(player, 1);
-        switch (RADCB_unregister_2_callbacks(0, player->request, player->numTracks != 0 ? gBinkCallbackHandler : 0, player->queue, 1)) {
+        switch (RADCB_unregister_2_callbacks(0, player->reader.callbacks, player->numTracks != 0 ? gBinkCallbackHandler : 0, player->queue, 1)) {
         case 2:
             gBinkCallbackHandler = 0;
             break;
@@ -960,7 +960,7 @@ void BinkClose(StreamPlayer *player) {
                 radfree(player->memoryData);
             }
         } else {
-            player->readerClose(&player->readerRead);
+            player->reader.close(&player->reader);
             radfree(player->readBuffer);
         }
         if (player->extra != 0) {
