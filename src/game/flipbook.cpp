@@ -30,7 +30,7 @@ struct FlipFrame {
     u32 color;     // offset 0x14
     s32 tex;       // offset 0x18
     f32 size;      // offset 0x1C
-    ValV3 offset;   // offset 0x20
+    RVec3 offset;   // offset 0x20
     u32 blend;     // offset 0x2C
 };
 
@@ -153,7 +153,7 @@ int ParseFlipFrameData(FlipFrame* f, ValueNode* node, const FlipFrame* def) {
     } else {
         f->size = def->size;
     }
-    (ValVec3&)f->offset = node->GetVec3Or("offset", def->offset);
+    f->offset = node->GetVec3Or("offset", def->offset);
     f->blend = ParseBlendFlags(node, def->blend);
     return 1;
 }
@@ -319,7 +319,7 @@ int InterpolateFlipbookFrame(FlipBook* b, f32 t, const ValVec3* pos) {
     f32 v2 = (flags & 1) ? Lerp(from_frame->v2, n->v2, k) : from_frame->v2;
     u32 color = (flags & 2) ? LerpColorBytes(from_frame->color, n->color, k) : from_frame->color;
     f32 size = (flags & 8) ? Lerp(fr[0]->size, fr[1]->size, k) : fr[0]->size;
-    const ValV3& frame_offset = (flags & 8) ? ValV3(Lerp(fr[0]->offset.x, fr[1]->offset.x, k),
+    const RVec3& frame_offset = (flags & 8) ? ValV3(Lerp(fr[0]->offset.x, fr[1]->offset.x, k),
                                                    Lerp(fr[0]->offset.y, fr[1]->offset.y, k),
                                                    Lerp(fr[0]->offset.z, fr[1]->offset.z, k))
                                            : fr[0]->offset;
