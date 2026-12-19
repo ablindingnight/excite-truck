@@ -598,19 +598,17 @@ void DrawWindowContent(Window* win) {
         f32 alpha = Alpha(widget);
         BOOL pushed = 0;
         if (alpha < 0.9f && win->fadeStyle) {
+            s32 x;
+            u32 mask;
+            s32 y;
             pushed = 1;
             UIContext tmp;
             tmp = *GetTopUIContext();
             f32 a = Alpha(widget);
-            {
-                s32 x;
-                u32 mask;
-                s32 y;
-                y = widget->top;
-                x = widget->left;
-                mask = widget->group;
-                win->fadeStyle(&tmp, mask, x, y, widget->Width(), widget->bottom - y, 0, a);
-            }
+            y = widget->top;
+            x = widget->left;
+            mask = widget->group;
+            win->fadeStyle(&tmp, mask, x, y, widget->Width(), widget->bottom - y, 0, a);
             AppendNodeToUIList(&tmp);
         }
         widget->Draw();
