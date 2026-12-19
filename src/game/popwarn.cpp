@@ -398,6 +398,9 @@ void ShowMonsterLogo(void) { ShowBootLogoLayout("LogoMnst.lyt"); }
 
 void ShowDolbyLogo(void) { ShowBootLogoLayout("LogoDlby.lyt"); }
 
+// Sets the colour the next DrawText call uses.
+static inline void SetTextColor(GTextStyle* s, u32 c) { s->color = c; }
+
 // Never called: the wrist strap notice. Only its screen's table and destructor are in the game.
 void ShowWiiStrap(void) {
     StrapScreen s;
@@ -451,8 +454,7 @@ public:
             gArtSet* art = cur ? tileSel : tile;
             DrawArtPictureAtPosition(art, 0, 200.0f + off - GetPictureWidth(art, 0), 100.0f, 0.0f);
             DrawArtPictureRect(tracks, 30.0f + off, 70.0f, 0.0f, 140.0f, 140.0f, i, cur ? 0xFFFFFF00 : 0xC0202020);
-            GTextStyle* tx = text;
-            tx->color = cur ? 0xFFFFFF00 : 0xC0202020;
+            SetTextColor(text, cur ? 0xFFFFFF00 : 0xC0202020);
             DrawTextFormatted(text, 100.0f + off - 20.0f, -86.0f, i == 0 ? "FIJI" : "MEXICO");
         }
         pos = Lerp(pos, sel, 0.05f);
