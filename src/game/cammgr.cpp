@@ -904,7 +904,7 @@ void UpdateIdealFollower(void) {
 // Hit shake for chase cameras: for half a second after a bump the camera wobbles about all three axes
 // (a sine wave per axis plus jitter), easing out with the time since the hit.
 void UpdateChaseCameraShake(CamRec* c, int idx) {
-    f32 t, amp, twoPi;
+    f32 t, amp, cycles;
     if (!IsCameraRacerSlotActive(idx) && !IsPhysicsPaused()) {
         int m = c->mode;
         bool chase = (m >= 0 && m < 10) || m == 0xE;
@@ -913,14 +913,14 @@ void UpdateChaseCameraShake(CamRec* c, int idx) {
             if (t < 0.5f) {
                 amp = c->shake_strength * Ease((0.5f - t) / 0.5f);
                 if (amp > 0.05f) {
-                    twoPi = 9.0f;
+                    cycles = 9.0f;
                     // Each axis: jitter plus a sine wave, the three waves at slightly different rates.
                     RVec3 w(amp * (GetRandomFloatInRange(0, -DegToRad(3.0f), DegToRad(3.0f)) +
-                                   sinf(6.2831855f * t * twoPi) * DegToRad(7.0f)),
+                                   sinf(6.2831855f * t * cycles) * DegToRad(7.0f)),
                             amp * (GetRandomFloatInRange(0, -DegToRad(3.0f), DegToRad(3.0f)) +
-                                   sinf(0.8f * (6.2831855f * t) * twoPi) * DegToRad(7.0f)),
+                                   sinf(0.8f * (6.2831855f * t) * cycles) * DegToRad(7.0f)),
                             amp * (GetRandomFloatInRange(0, -DegToRad(3.0f), DegToRad(3.0f)) +
-                                   sinf(1.2f * (6.2831855f * t) * twoPi) * DegToRad(7.0f)));
+                                   sinf(1.2f * (6.2831855f * t) * cycles) * DegToRad(7.0f)));
                     Mat3 rot;
                     SetRotVec(&rot, w);
                     Mat3Mul(&c->pose.rot, &c->pose.rot, &rot);
