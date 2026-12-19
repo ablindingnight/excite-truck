@@ -1762,7 +1762,7 @@ got_memory:
     result += offset;
     *((u8 *)result - 1) = offset;
     *((u8 *)result - 2) = mode;
-    if (mode == 3) *(void **)(result - 8) = gRadUserFree;
+    if (mode == 3) *(void **)(result - (4 + sizeof(void *))) = gRadUserFree;  // below the offset and mode bytes
     return (void *)result;
 }
 
@@ -1770,7 +1770,7 @@ got_memory:
 void radfree(void *allocation) {
     u8 *ptr = allocation;
     if (ptr == 0) return;
-    if (ptr[-2] == 3) ((void (*)(void *))*(void **)(ptr - 8))(ptr - ptr[-1]);
+    if (ptr[-2] == 3) ((void (*)(void *))*(void **)(ptr - (4 + sizeof(void *))))(ptr - ptr[-1]);
     else free(ptr - ptr[-1]);
 }
 

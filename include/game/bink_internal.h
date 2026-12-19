@@ -10,6 +10,7 @@
 #include "game/homebtn.h"
 #include <string.h>
 #include <types.h>
+#include "game/ptrint.h"  // PtrInt in the declarations below
 #include <revolution/AX/AXPB.h>
 extern f64 cos(f64);
 extern f64 sin(f64);
@@ -554,13 +555,13 @@ typedef struct BinkFile8011 {
 
 #define BINKFILE(io) ((BinkFile8011 *)(io)->iodata)
 
-extern u32 radreadngc(void * file, u32 offset, s32 dest, u32 bytes);
+extern u32 radreadngc(void * file, u32 offset, PtrInt dest, u32 bytes);
 extern void dosimulate(void * arg0, s32 arg1, s32 arg2);
 extern void intelendian(u32 * data, u32 size);
 
 extern f32 gBinkFxpScales[];
 
-extern u32 BinkFileReadHeader(BinkIO8011 * io, s32 offset, s32 dest, u32 bytes);
+extern u32 BinkFileReadHeader(BinkIO8011 * io, s32 offset, PtrInt dest, u32 bytes);
 extern u32 BinkFileReadFrame(BinkIO8011 * io, u32 frame, s32 offset, void * dest, u32 size);
 extern s32 BinkFileGetBufferSize(s32 arg0, s32 arg1);
 extern void BinkFileSetInfo(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);

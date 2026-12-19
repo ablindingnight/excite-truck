@@ -479,10 +479,10 @@ void intelendian(u32 *data, u32 size) {
 
 // Reads `len` bytes at `offset` into `dst` through an aligned stack buffer, waiting for each chunk.
 // Returns the bytes read, or 0 when the drive reports an error.
-u32 radreadngc(void *file, u32 offset, s32 dest, u32 bytes) {
+u32 radreadngc(void *file, u32 offset, PtrInt dest, u32 bytes) {
     u8 buf[0x400 + 31];
-    u8 *aligned = (u8 *)(((u32)buf + 31) & ~31);
-    u32 cap = ((u32)(buf + sizeof(buf)) - (u32)aligned) & ~31;
+    u8 *aligned = (u8 *)(((UPtrInt)buf + 31) & ~31);
+    u32 cap = ((UPtrInt)(buf + sizeof(buf)) - (UPtrInt)aligned) & ~31;
     u32 total = 0;
     u32 chunk;
     while (bytes != 0) {
@@ -533,7 +533,7 @@ void CancelReadRequests(void *io_state) {
     io->doingRead = 0;
 }
 
-u32 BinkFileReadHeader(BinkIO8011 *io, s32 offset, s32 dest, u32 bytes) {
+u32 BinkFileReadHeader(BinkIO8011 *io, s32 offset, PtrInt dest, u32 bytes) {
     u32 result, current, remaining;
     if (offset != -1 && BINKFILE(io)->filePos != (u32)offset) {
         BINKFILE(io)->filePos = (u32)offset;
