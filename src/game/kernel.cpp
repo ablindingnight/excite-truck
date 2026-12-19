@@ -11,6 +11,7 @@
 #include "game/mem.h"
 #include "game/homebtn.h"
 #include "game/common.h"
+#include "game/ptrint.h"
 #include "game/kernel.h"
 #include "game/discerr.h"
 #include "game/log.h"
@@ -228,7 +229,7 @@ int AllocateVideoFrames(Video* video) {
     void* mem = radmalloc(ramps + frame * video->info.count + 0x7F);
     if (mem) {
         video->mem = mem;
-        u8* p = (u8*)(((u32)mem + 0x7F) & ~0x7F);
+        u8* p = (u8*)(((UPtrInt)mem + 0x7F) & ~0x7F);
         for (int k = 0; k < video->info.count; k++) {
             if (video->info.frames[k].y.wanted) {
                 video->info.frames[k].y.buffer = p;
@@ -283,7 +284,7 @@ void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f3
     }
     // The target branches (beq; li 1; b; li 0); every if/else or ?: form becomes branch-free (neg/or/srwi) here.
     // A switch with default first reproduces it; the original may have switched on a related format value.
-    switch ((u32)video->info.frames[0].a.buffer) {
+    switch ((UPtrInt)video->info.frames[0].a.buffer) {
     default:
         hasAlpha = 1;
         break;

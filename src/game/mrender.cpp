@@ -694,7 +694,7 @@ void CopyScreenTexture(void) {
 
 void* DrawListWrapper::operator new(size_t size, const char* tag) {
     if (gDrawListWrapperPoolUsers == 0) {
-        gDrawListWrapperPool = new ("DrawListWrapper::pool") Pool("DrawListWrapper::pool", 0x10, 0x18);
+        gDrawListWrapperPool = new ("DrawListWrapper::pool") Pool("DrawListWrapper::pool", 0x10, sizeof(DrawListWrapper));
     }
     void* p = gDrawListWrapperPool->Alloc();
     if (p) {

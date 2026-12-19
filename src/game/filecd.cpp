@@ -170,10 +170,10 @@ public:
 
 struct FileNode {
     u8 used;        // offset 0x0
-    u8 data[0x90];  // offset 0x1
+    u8 data[sizeof(FileCD)];  // offset 0x1
 };
 
-u8 gFileDiskStorage[8];
+u8 gFileDiskStorage[sizeof(FileDisk)];
 void* gFileAllocFailReturn;
 u8 gDiscReadBuffer[0x20000];  // read buffer
 FileNode gFileNodes[0x10];

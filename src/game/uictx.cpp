@@ -38,7 +38,7 @@ UIContextTracker* gUIContextTrackerPtr;
 
 void* cnode::operator new(size_t size, const char* tag) {
     if (gUIContextNodePoolUsers == 0) {
-        gUIContextNodePool = new ("cnode::pool") Pool("cnode::pool", 0x20, 8);
+        gUIContextNodePool = new ("cnode::pool") Pool("cnode::pool", 0x20, sizeof(cnode));
     }
     void* node = gUIContextNodePool->Alloc();
     if (node) {
@@ -57,7 +57,7 @@ void cnode::operator delete(void* p) {
 
 void* UIContext::operator new(size_t size, const char* tag) {
     if (gUIContextPoolUsers == 0) {
-        gUIContextPool = new ("UIContext::pool") Pool("UIContext::pool", 0x20, 0x3C);
+        gUIContextPool = new ("UIContext::pool") Pool("UIContext::pool", 0x20, sizeof(UIContext));
     }
     void* ctx = gUIContextPool->Alloc();
     if (ctx) {

@@ -314,7 +314,7 @@ SoundSample* GetSoundSample(int i) { return &gSoundSamples[i]; }
 // Voices are 0x54-byte blocks from a shared pool, created on first use and deleted with its last block.
 void* VoiceSound::operator new(size_t size, const char* tag) {
     if (gVoiceSoundPoolUsers == 0) {
-        gVoiceSoundPool = new ("VoiceSound::pool") Pool("VoiceSound::pool", 0x200, 0x54);
+        gVoiceSoundPool = new ("VoiceSound::pool") Pool("VoiceSound::pool", 0x200, sizeof(VoiceSound));
     }
     void* p = gVoiceSoundPool->Alloc();
     if (p) {

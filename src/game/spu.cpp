@@ -12,6 +12,7 @@
 // This is the game's Spu sound layer. It was C++ (it uses delete[], and bool results are stored unmasked), so it is
 // compiled as C++ with C names.
 #include "game/common.h"
+#include "game/ptrint.h"
 #include "game/res.h"
 #include "game/asyncresset.h"
 #include "game/mem.h"
@@ -487,11 +488,11 @@ void SpuBegin(void) {
         SPU_VOICES[i].channel = i;
         SPU_VOICES[i].vpb = vpb;
     }
-    gSpuZeroAram = (int)gSpuAramAllocation + (gSpuAramBufferSize - 0x20000);
+    gSpuZeroAram = (int)(PtrInt)gSpuAramAllocation + (gSpuAramBufferSize - 0x20000);
     SetMemAlignment(0x20);
     zero = new ("zero_buf") unsigned char[0x20000];
     memset(zero, 0, 0x20000);
-    CopyToAram((void *)gSpuZeroAram, zero, 0x20000, 1);
+    CopyToAram((void *)(UPtrInt)(u32)gSpuZeroAram, zero, 0x20000, 1);
     operator delete[](zero);
     AXRegisterCallback(RefillStreamingVoiceBuffers);
     InitDtk();
@@ -666,7 +667,7 @@ SpuSample *GetSpuSample(const char* name) {
     float rate = (float)res->rate / 22050.0f;
     s = &gSpuSamples[free];
     memset(s, 0, sizeof(SpuSample));
-    unsigned int addr = (unsigned int)res->data;
+    UPtrInt addr = (UPtrInt)res->data;
     if (addr & 0x1F) {
         GamePanic("spu: %s is misaligned (%p)!", base, addr);
     }
@@ -728,7 +729,7 @@ SpuSample *CreateSpuStream(const char *name, u32 size, int format, int (*fill)(v
     s->data = new ("stream_buf") unsigned char[size];
     memset(s->data, 0, size);
     s->loop = 1;
-    s->addr = (unsigned int)s->data - 0x80000000;
+    s->addr = (unsigned int)(UPtrInt)s->data - 0x80000000;
     s->size = size;
     s->refs = 1;
     s->locked = 1;
