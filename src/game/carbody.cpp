@@ -2068,8 +2068,7 @@ void StepCarBodies(void) {
         f32 zeroMagnitude = (f32)__fabs(car->spinout_time_left);
         int isZero = zeroMagnitude <= __float_epsilon[0];
         if (!isZero) {
-            f32 off = 0.0f;
-            a.w = a.w * off;
+            a.w *= 0.0f;
         }
         x->drag_and_height = MVec4(a.x, a.y, a.z, a.w);
         f32 wa;
