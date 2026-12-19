@@ -914,10 +914,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         driveSplit.y = driveSplitInput.y;
         driveSplit.z = driveSplitInput.z;
         driveSplit.w = driveSplitInput.w;
-        drivelineSpeedParts.x =
-            (driveSplit.x *
-             gearedWheelRates
-                 .x); // driveSplit = copy of driveSplitInput; reading the copy keeps driveSplit one stack object
+        drivelineSpeedParts.x = (driveSplit.x * gearedWheelRates.x);
         drivelineSpeedParts.y = (driveSplit.y * gearedWheelRates.y);
         drivelineSpeedParts.z = (driveSplit.z * gearedWheelRates.z);
         drivelineSpeedParts.w = (driveSplit.w * gearedWheelRates.w);
