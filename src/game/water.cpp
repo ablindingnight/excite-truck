@@ -429,14 +429,10 @@ inline Skybox::Skybox(const char* sunTex) {
 
 WaterEnvMap::WaterEnvMap(void) {
     target = CreateRenderTargetTexture(0x100, 0x100, 0, 0);
-    {
-        const char* name = "worldmodel.mod";
-        LoadModel(&world, name);
-    }
-    {
-        const char* name = "wenv_mod.mod";
-        LoadModel(&envModel, name);
-    }
+    const char* name = "worldmodel.mod";
+    LoadModel(&world, name);
+    name = "wenv_mod.mod";
+    LoadModel(&envModel, name);
     if (gWaterSkyboxUsers == 0) {
         gWaterSkybox = new ("skybox") Skybox("env_sun.tex");
     }
