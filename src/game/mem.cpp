@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/ptrint.h"
 #include "game/kernel.h"
 #include "game/mem.h"
 #include "game/log.h"
@@ -98,7 +99,7 @@ public:
     virtual void Dump(int flags);
     virtual void Align(s32 align) {
         if (align > 64) {
-            u32 top = (u32)base + used;
+            UPtrInt top = (UPtrInt)base + used;
             if ((top + 64) & (align - 1)) {
                 u8* p = (u8*)Alloc((align - ((top + 128) & (align - 1))) & (align - 1), "internal", 3);
                 ((StackBlock*)p - 1)->inUse = 0;
@@ -312,8 +313,8 @@ void StackHeap::Init(void* b, u32 s) {
 
 void StackHeap::Shutdown(void) {
     DebugPrint("stackmem: Max alloc: %dK  Highest address: 0x%x (%dK)", peak / 1024, highest,
-                (u32)highest >> 10);
-    DebugPrint("stackmem: Lowest address: 0x%x (%dK)  Range: %dK", lowest, (u32)lowest >> 10,
+                (u32)(UPtrInt)highest >> 10);
+    DebugPrint("stackmem: Lowest address: 0x%x (%dK)  Range: %dK", lowest, (u32)(UPtrInt)lowest >> 10,
                 (u32)(highest - lowest) >> 10);
     DebugPrint("stackmem: Unused: %dK", (size - peak) / 1024);
     if (used) {

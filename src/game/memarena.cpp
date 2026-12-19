@@ -2,6 +2,7 @@
 // Names are guesses apart from the message.
 // Main function: GetMemoryArena ("mem: bad memory id %d"). Called from: mem.
 #include "game/common.h"
+#include "game/ptrint.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include <revolution/OS/OSArena.h>
@@ -9,14 +10,14 @@
 
 
 extern "C" void GetMemoryArena(int id, void** start, u32* size) {
-    u32 hi = 0;
-    u32 lo = 0;
+    UPtrInt hi = 0;
+    UPtrInt lo = 0;
     if (id == 0) {
-        lo = (u32)OSGetMEM1ArenaLo();
-        hi = (u32)OSGetMEM1ArenaHi();
+        lo = (UPtrInt)OSGetMEM1ArenaLo();
+        hi = (UPtrInt)OSGetMEM1ArenaHi();
     } else if (id == 1) {
-        lo = (u32)OSGetMEM2ArenaLo();
-        hi = (u32)OSGetMEM2ArenaHi();
+        lo = (UPtrInt)OSGetMEM2ArenaLo();
+        hi = (UPtrInt)OSGetMEM2ArenaHi();
     } else {
         GamePanic("mem: bad memory id %d", id);
     }
