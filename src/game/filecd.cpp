@@ -50,7 +50,8 @@ public:
 };
 
 
-// Compiled without the global optimizer: FileCD's operator new and delete keep their search loops as written. The pragmas must wrap the class.
+// Read is compiled without the global optimizer: its test of sync, which is always 0, is still in the game's code.
+// A function written inside a class takes the setting in force at the class's closing brace, so the pragmas wrap the class.
 #pragma push
 #pragma global_optimizer off
 class FileCD : public File {
