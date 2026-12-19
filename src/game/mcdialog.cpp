@@ -225,9 +225,8 @@ void ShowMemCardStatus(int status) {
 }
 
 void UpdateMemDialogLines(void) {
-    u8* lit = gSaveSpinnerLit;
-    for (int i = 0; i < 3; i++, lit++) {
-        if (*lit) {
+    for (int i = 0; i < 3; i++) {
+        if (gSaveSpinnerLit[i]) {
             UIShowGroup(i + 1);
         } else {
             UIHideGroup(i + 1);

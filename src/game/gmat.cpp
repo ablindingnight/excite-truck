@@ -501,11 +501,10 @@ inline void GMat::DrawWorldMapAndOcean(void) {
 inline void GMat::LoadTexScales(void) {
     ValVec3 v[2];
     FixedSimpleArray<GTex, 6>* texs = &layers.At(0)->texs;
-    ValVec3* p = v;
-    for (int k = 0; k < texs->Count(); k++, p++) {
-        p->x = texs->At(k)->u;
-        p->y = texs->At(k)->v;
-        p->z = 1.0f / 2048.0f;
+    for (int k = 0; k < texs->Count(); k++) {
+        v[k].x = texs->At(k)->u;
+        v[k].y = texs->At(k)->v;
+        v[k].z = 1.0f / 2048.0f;
     }
     ApplyBoneCmd(NewBoneVectorCmd(1, v, 2));
 }
