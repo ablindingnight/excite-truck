@@ -2,6 +2,7 @@
 #define GAME_TRAILEVENT_H
 
 #include "game/common.h"
+#include "game/ptrint.h"
 
 // The physics messages that more than one file knows: the sender fills one and the handler registered for its number
 // reads it. Their names are guesses.
@@ -57,7 +58,7 @@ struct GlassMsg {
 // Message 9: an obstacle's torch is lit or put out. obstacles sends it, fire keeps the flame.
 struct TorchFire {
     ValVec3 pos;  // offset 0x0
-    u32 key;      // offset 0xC: the obstacle's address, to tell the torches apart
+    UPtrInt key;  // offset 0xC: the obstacle's address, to tell the torches apart
     u8 on;        // offset 0x10
 };
 

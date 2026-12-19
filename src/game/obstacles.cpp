@@ -606,7 +606,7 @@ void Obstacle::Update(void) {
     if (report_hit_point) {
         TorchFire m;
         TransformPointByMtx(&m.pos, hitOffset, &world);
-        m.key = (u32)this;
+        m.key = (UPtrInt)this;
         m.on = upright;
         AppendPhysMsg(9, &m, sizeof(TorchFire));
     }

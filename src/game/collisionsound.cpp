@@ -401,7 +401,7 @@ void BuildCollisionSoundTree(CollisionSoundManager* self) {
         self->nodes[i].left = 0;
         self->nodes[i].right = 0;
     }
-    qsort(self->nodes, 43, 16, (int (*)(const void*, const void*))CompareNodeKeys);
+    qsort(self->nodes, 43, sizeof(Node), (int (*)(const void*, const void*))CompareNodeKeys);
     self->root = BuildCollisionSoundSubtree(self, self->nodes, 43);
 }
 

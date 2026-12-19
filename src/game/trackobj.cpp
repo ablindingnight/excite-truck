@@ -968,7 +968,7 @@ void CountAndSortStaticObjects(void) {
                 gSortedStaticObjects[n++] = o;
             }
         }
-        qsort(gSortedStaticObjects, gStaticObjectCount, 4, CompareStaticObIds);
+        qsort(gSortedStaticObjects, gStaticObjectCount, sizeof(StaticOb*), CompareStaticObIds);
     }
 }
 

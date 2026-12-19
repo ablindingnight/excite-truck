@@ -589,7 +589,7 @@ void XLEndAddObjects(void) {
         FillFanCellItems(sz);
     }
     gFanCellItems->Shrink();
-    SortArray(gXLTexEntries.data, gXLTexEntries.count, 4, CompareTexEntryPrio);
+    SortArray(gXLTexEntries.data, gXLTexEntries.count, sizeof(TexEntry*), CompareTexEntryPrio);
 }
 
 void SetXLItemOn(Item* it, u8 on) { it->on = on; }

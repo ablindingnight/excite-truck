@@ -38,6 +38,7 @@
 #include "game/viewport.h"
 #include "game/gx.h"
 #include "game/uivertex.h"
+#include "game/ptrint.h"
 
 // Start/finish marker shared by all maps.
 
@@ -544,7 +545,7 @@ static inline void NodeAt(const IdealPoint* segment, f32 t, V2* position, V2* di
     direction->y = Lerp(segment->dir.y, segment->next->dir.y, t);
 }
 
-void DrawIdealLineStrip(int index, f32 width) {
+void DrawIdealLineStrip(PtrInt index, f32 width) {
     LineFollower it;
     V2 p;
     V2 d;
@@ -617,8 +618,8 @@ void DrawIdealLineStrip(int index, f32 width) {
 
 void DrawRacingLinesOnMap(f32 width) {
     int i;
-    int id;
-    for (i = 0; (id = (int)GetRacingLines()->GetRacingLine(i)) != 0; i++) {
+    PtrInt id;
+    for (i = 0; (id = (PtrInt)GetRacingLines()->GetRacingLine(i)) != 0; i++) {
         DrawIdealLineStrip(id, width);
     }
 }
