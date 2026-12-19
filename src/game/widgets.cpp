@@ -1872,7 +1872,7 @@ int MutableMulti::Frame(void) {
     if (!focus) return 0;
     if (enabled) {
         int status;
-        if (provider->vf08())
+        if (provider->UsesOwnSelection())
             status = provider->IsSelected();
         else
             status = (*focus == token);
@@ -1882,7 +1882,7 @@ int MutableMulti::Frame(void) {
 }
 int MutableMulti::HandleKey(int key) {
 
-    if (provider->vf08()) {
+    if (provider->UsesOwnSelection()) {
         if (!provider->IsSelectedForKeyChannel()) return 0;
     } else {
         if (!focus) return 0;
@@ -1904,14 +1904,14 @@ int MutableMulti::HandleKey(int key) {
                 SuppressKeySound();
             return 1;
         case kKeyUp:
-            if (!provider->vf08() && window->menuCount > 1) {
+            if (!provider->UsesOwnSelection() && window->menuCount > 1) {
                 UpdateWindowMenuSelection(window);
                 UpdateUIPulse(0);
                 return 1;
             }
             break;
         case kKeyDown:
-            if (!provider->vf08() && window->menuCount > 1) {
+            if (!provider->UsesOwnSelection() && window->menuCount > 1) {
                 UpdateMenuSelection(window);
                 UpdateUIPulse(0);
                 return 1;
@@ -1922,7 +1922,7 @@ int MutableMulti::HandleKey(int key) {
 }
 void MutableMulti::Draw(void) {
     int selected;
-    if (provider->vf08())
+    if (provider->UsesOwnSelection())
         selected = provider->IsSelected();
     else {
         selected = 0;

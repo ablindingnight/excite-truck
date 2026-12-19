@@ -8,7 +8,7 @@ extern "C" {
 int GetLastKeyChannel(void);
 }
 
-inline int MenuWidgetBase::vf08(void) { return flag8; }
+inline int MenuWidgetBase::UsesOwnSelection(void) { return flag8; }
 
 inline int MenuWidgetBase::IsSelected(void) { return selected; }
 
