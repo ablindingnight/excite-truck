@@ -2833,9 +2833,8 @@ void CarBody::ApplyPackets(const RPacket* cur_, const RPacket* prev_, f32 t, s32
         f32 s0 = PkUnpack(prev_wheel[2], 255.0f, 0.0f, 2.0f);
         f32 s1 = PkUnpack(cur_wheel[2], 255.0f, 0.0f, 2.0f);
         w->prevSlip = w->slip = Lerp(s1, s0, t);
-        f32 a0;
         f32 a1 = PkUnpack(cur_wheel[0], 255.0f, -6.2831855f, 6.2831855f);
-        a0 = PkUnpack(prev_wheel[0], 255.0f, -6.2831855f, 6.2831855f);
+        f32 a0 = PkUnpack(prev_wheel[0], 255.0f, -6.2831855f, 6.2831855f);
         if (a0 > a1) {
             if (a0 - a1 > 3.1415927f) {
                 a1 += 6.2831855f;
