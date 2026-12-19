@@ -2,6 +2,9 @@
 #define GAME_MUTPHOB_H
 #include "game/common.h"
 #include "game/rigid.h"
+#ifndef __MWERKS__
+#include "game/shapes.h"  // shapeBuf's size
+#endif
 
 struct PhobConfig;
 
@@ -31,7 +34,11 @@ public:
     u32 shapeType;    // offset 0x23C
     f32 shapeRadius;  // offset 0x240
     CollShape* shape; // offset 0x244
-    u8 shapeBuf[0x54];  // offset 0x248
+#ifdef __MWERKS__  // the Wii size: the pointers make the shapes larger on a 64-bit PC
+    u8 shapeBuf[0x54];  // offset 0x248: one of the three shapes, built in place (a SphereShape exactly)
+#else
+    u8 shapeBuf[sizeof(BoxSphereShape)];  // one of the three shapes, built in place: the largest
+#endif
 };
 
 extern "C" {

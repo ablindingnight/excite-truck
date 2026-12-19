@@ -174,6 +174,10 @@ MutPhob::~MutPhob(void) {
     radius = 0.0f;
 }
 
+#ifdef __MWERKS__  // the Wii size: shapeBuf holds a SphereShape exactly; the pointers make it larger on a 64-bit PC
+typedef char SphereShapeFillsShapeBuf[(sizeof(SphereShape) == 0x54) ? 1 : -1];
+#endif
+
 void MutPhob::Init(BodyDesc* d) {
     RigidBody::Init(d);
     shape = (CollShape*)shapeBuf;
