@@ -1113,8 +1113,8 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
         w = LerpRange(now, now - 0.25f, 0.0f, 1.0f, c->prev.start);
         f32 s = PSVECMag(&c->car->push);
         s *= scale;
-        f32 value = 0.25f;
-        s = (value < s) ? 0.25f : s;
+        f32 maxShake = 0.25f;
+        s = (maxShake < s) ? maxShake : s;
         f32 bump = w * s;
         f32 curF158 = c->shakeStartTime;
         f32 e = Ease((0.5f - (now - curF158)) / 0.5f);
