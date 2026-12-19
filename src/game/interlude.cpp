@@ -867,7 +867,6 @@ void debug_event(void) {
         gInterludeFading = GetWorldFadeAlpha() != 0;
     }
     CarPlace place;
-    CarPlace* pl;
     int blocked = 0;
     if (gInterludeResetting && gInterludeResetFrames > 4 && !CountLoadingTerChunks()) {
         DebugPrint("interlude: reset completed");
@@ -876,7 +875,6 @@ void debug_event(void) {
     if (gInterludeResetting) {
         gInterludeTimeOffset = -gPhysicsTime;
     }
-    pl = &place;
     while (!blocked && gInterludeEventIndex < gInterludeEventCount) {
         InterludeEvent* event = &gInterludeActionList[gInterludeEventIndex];
         if (!(t >= event->time)) {
@@ -990,13 +988,13 @@ void debug_event(void) {
                 place.place.Identity();
                 switch (tp->where) {
                 case kIlWhereEntry:
-                    PlaceInterludeCar(pl, tp->pt.x + k * tp->pt.y, tp->yaw);
+                    PlaceInterludeCar(&place, tp->pt.x + k * tp->pt.y, tp->yaw);
                     break;
                 case kIlWhereWorldPt: {
                     IV2 pt;
                     pt.x = tp->pt.x + tp->offset.x * k;
                     pt.y = tp->pt.y + tp->offset.y * k;
-                    PlaceCarWithYaw(pl, &pt, tp->yaw);
+                    PlaceCarWithYaw(&place, &pt, tp->yaw);
                     break;
                 }
                 case kIlWhereStart: {
@@ -1008,7 +1006,7 @@ void debug_event(void) {
                         place = pose;
                     } else if (GetPhysicsRaceOpts()->type & kEventRaceFlag) {
                         f32 spacing = 0.61f + (GetLeague(-1)->carLen + GetAiCarHalfLength());
-                        PlaceCarAtLineOffset(pl, GetDeityCar(i)->Ideal(), 0.0f, off.y + -spacing * k);
+                        PlaceCarAtLineOffset(&place, GetDeityCar(i)->Ideal(), 0.0f, off.y + -spacing * k);
                     } else {
                         ValMatrix f;
                         f = car->block.place;
@@ -1023,7 +1021,7 @@ void debug_event(void) {
                         f.pos.z += f.rot.z.z * oy;
                         f32 yaw = Heading(f);
                         IV2 pt = XZ(f.pos);
-                        PlaceCarWithYaw(pl, &pt, yaw);
+                        PlaceCarWithYaw(&place, &pt, yaw);
                     }
                     break;
                 }
