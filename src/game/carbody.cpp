@@ -2133,9 +2133,10 @@ void CarBody::PostUpdate(void) {
     AddScaledVec3(&sway_accel, sway_accel, local_accel, 1.0f - 0.95f);
     sway_accel.z = 0.0f;
     sway_accel.y = 0.0f;
-    f32 hi = DegToRad(15.0f);  // upper pitch limit (15 deg): a named local, so retail loads it before the lower clamp
-    if (sway_angle.z < -DegToRad(2.5f)) {
-        sway_angle.z = -DegToRad(2.5f);
+    f32 hi = DegToRad(15.0f);  // pitch limits
+    f32 lo = -DegToRad(2.5f);
+    if (sway_angle.z < lo) {
+        sway_angle.z = lo;
         sway_velocity.z = MaxF(sway_velocity.z, 0.0f);
     }
     sway_angle.z = MinF(hi, sway_angle.z);
