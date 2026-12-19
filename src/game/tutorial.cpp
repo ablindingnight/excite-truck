@@ -1382,10 +1382,8 @@ inline void ChalList::Start(void) {
     a.y = 0.0f;
     SetLapBannerLine(&b, &a);
     SetNamedCamera("challist", 0);
-    {
-        QueuePopup(GetLocalizedString("Tutorial:FINISHED_HEAD"), (GetLocalizedString("Tutorial:FINISHED_BODY")),
-                   DrawTutorialPopup, 0);
-    }
+    QueuePopup(GetLocalizedString("Tutorial:FINISHED_HEAD"), (GetLocalizedString("Tutorial:FINISHED_BODY")),
+               DrawTutorialPopup, 0);
 }
 
 inline void ChalList::Update(void) {

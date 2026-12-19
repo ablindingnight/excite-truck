@@ -641,11 +641,9 @@ int GetPhysicsTicksToRun(PhysClock* clock) {
         return gPhysicsPaused ? 1 : n;
     }
     gPhysicsTickAlpha = 1.0f;
-    {
-        if (DbgFlag(0x600)) {
-            clock->resync = 1;
-            return 3;
-        }
+    if (DbgFlag(0x600)) {
+        clock->resync = 1;
+        return 3;
     }
     n = 1;
     mode = GetPhysicsSpeedMode();

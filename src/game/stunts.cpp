@@ -522,10 +522,8 @@ inline void TimedTracker::StopTimed(const CarBody* race_car, int achievement) {
     if (dur > 0.0f) {
         Finish(p);
     }
-    {
-        int last = ranks.count - 1;
-        n = ranks.data[last].scored;
-    }
+    int last = ranks.count - 1;
+    n = ranks.data[last].scored;
     if (n > 0 && GetPhysPlayerCount() == 1 && race_car->def.type == kCarPlayer && !IsReplayPlaying()) {
         AchievementsAdd(achievement, n);
     }
