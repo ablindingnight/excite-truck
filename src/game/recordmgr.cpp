@@ -21,7 +21,7 @@
 #include "game/league.h"
 
 extern "C" {
-void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
+void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
            // racer count
           // racer id
            // total laps

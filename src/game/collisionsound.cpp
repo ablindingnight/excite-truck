@@ -74,7 +74,7 @@ extern const KeyInfo gCollisionKeyInfo[43];
 
 
 void __destroy_arr(void*, void*, int, int);
-void qsort(void*, unsigned long, unsigned long, int (*)(const void*, const void*));
+void qsort(void*, size_t, size_t, int (*)(const void*, const void*));
 extern int gCollisionEffectFrames[kRaceCarSlots];
 extern CollisionSoundManager* gCollisionSoundManagerPtr;
 

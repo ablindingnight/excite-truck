@@ -1734,7 +1734,7 @@ extern void *gRadUserFree;
 extern u32 gPushedCount;
 extern void ***gPushedSlots;
 extern u32 *gPushedSizes;
-extern void *malloc(u32);
+extern void *malloc(size_t);
 extern void free(void *);
 extern void *radmalloc(s32);
 void *radmalloc(s32 bytes) {
