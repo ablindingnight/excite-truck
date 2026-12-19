@@ -564,7 +564,8 @@ void SetupCameraProjection(f32 near, f32 far, f32 fov) {
     gCameraSecHalfFov = 1.0f / a;
     gCameraTanHalfFovY = gCameraTanHalfFov / gViewportAspect;
     f32 v = atan(gCameraTanHalfFovY);
-    gCameraSecHalfFovY = 1.0f / (f32)sin(1.5707964f - 2.0f * v / 2.0f);
+    f32 fovY = 2.0f * v;
+    gCameraSecHalfFovY = 1.0f / (f32)sin(1.5707964f - fovY / 2);
     f32 aspect = is2D ? 1.0f : gWidescreenScale / gLetterboxScale;
     SetGxProjection(gCameraNear, gCameraFar, fov, aspect);
     SetTextureSizeScale(gViewportWidth, gCameraTanHalfFov);
