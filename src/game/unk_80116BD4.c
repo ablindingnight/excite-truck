@@ -110,8 +110,7 @@ s32 RADTimerRead(void) {
 // Allocates `size` bytes for player p, counting them (plus allocator overhead) in its memory total.
 void *bpopmalloc(void *p, s32 size) {
     u32 overhead = GetBinkPushedTotal();
-    s32 *fields = (s32 *)p;
-    fields[0x290 / 4] += size + overhead;
+    ((StreamPlayer *)p)->memUsed += size + overhead;
     return popmalloc(size);
 }
 
@@ -250,12 +249,13 @@ void checksound(StreamPlayer *player) {
 }
 
 void inittimer(void* arg0) {
- if(*(s32*)((u8*)arg0+0x268)==0) {
+ StreamPlayer *p = (StreamPlayer *)arg0;
+ if(p->startTime==0) {
   s32 value=RADTimerRead();
-  s32 count=*(s32*)((u8*)arg0+0x258);
-  *(s32*)((u8*)arg0+0x268)=value;
-  *(s32*)((u8*)arg0+0x26c)=count-1;
-  *(s32*)((u8*)arg0+0x330)=0;
+  s32 count=p->decoded_frame_count;
+  p->startTime=value;
+  p->unk26C=count-1;
+  p->pauseTime=0;
  }
 }
 
@@ -884,11 +884,12 @@ s32 BinkDoFrame(StreamPlayer *player) {
 }
 
 void timeframe(void *arg0, s32 arg1) {
-    s32 temp_r0 = *(s32 *)((u8 *)arg0 + 0x264);
+    StreamPlayer *p = (StreamPlayer *)arg0;
+    s32 temp_r0 = p->frameEnd;
     if (temp_r0 != 0) {
-        s32 temp_r5 = *(s32 *)((u8 *)arg0 + 0x29c);
-        *(s32 *)((u8 *)arg0 + 0x29c) = temp_r5 + (arg1 - temp_r0);
-        *(s32 *)((u8 *)arg0 + 0x264) = 0;
+        s32 temp_r5 = p->between_frame_time;
+        p->between_frame_time = temp_r5 + (arg1 - temp_r0);
+        p->frameEnd = 0;
     }
 }
 
@@ -973,19 +974,20 @@ void BinkClose(StreamPlayer *player) {
 }
 
 void endframe(void *arg0, s32 arg1) {
-    s32 temp_r0 = *(s32*)((u8*)arg0 + 0x274);
+    StreamPlayer *p = (StreamPlayer *)arg0;
+    s32 temp_r0 = p->frame_profile_start;
     if (temp_r0 != 0) {
-        u32 temp_r5 = *(u32*)((u8*)arg0 + 0x278);
+        u32 temp_r5 = p->unk278;
         u32 temp_r6 = arg1 - temp_r0;
-        *(s32*)((u8*)arg0 + 0x274) = 0;
+        p->frame_profile_start = 0;
         if (temp_r6 > temp_r5) {
-            *(u32*)((u8*)arg0 + 0x280) = temp_r5;
-            *(s32*)((u8*)arg0 + 0x284) = *(s32*)((u8*)arg0 + 0x27C);
-            *(u32*)((u8*)arg0 + 0x278) = temp_r6;
-            *(s32*)((u8*)arg0 + 0x27C) = *(s32*)((u8*)arg0 + 0xC);
-        } else if (temp_r6 > *(u32*)((u8*)arg0 + 0x280)) {
-            *(u32*)((u8*)arg0 + 0x280) = temp_r6;
-            *(s32*)((u8*)arg0 + 0x284) = *(s32*)((u8*)arg0 + 0xC);
+            p->unk280 = temp_r5;
+            p->unk284 = p->unk27C;
+            p->unk278 = temp_r6;
+            p->unk27C = p->curSet;
+        } else if (temp_r6 > p->unk280) {
+            p->unk280 = temp_r6;
+            p->unk284 = p->curSet;
         }
     }
 }

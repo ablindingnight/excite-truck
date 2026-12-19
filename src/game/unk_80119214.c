@@ -1,81 +1,85 @@
 // Bink, AX sound output and DVD file reader: code 0x80119214-0x8011AE18.
 // Unit name is provisional. Automated-decompiler source.
 #include "game/bink_internal.h"
+#include <revolution/AX/AXVPB.h>
 
 void BinkSetMemory(void *malloc_callback, void *free_callback) {
     RADSetMemory(malloc_callback, free_callback);
 }
 
 static void SetStreamVolumePan(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    void *temp_r31 = (u8*)arg0 + 0x14C;
-    memset(temp_r31, 0, 0x30);
-    *(s16*)temp_r31 = arg2;
-    *(s16*)((u8*)temp_r31 + 4) = arg3;
-    *(s16*)((u8*)arg0 + 0x1AC) = arg1;
-    *(s16*)((u8*)arg0 + 0x1AE) = 0;
-    *(s32*)((u8*)arg0 + 0x144) = 3;
-    *(s32*)((u8*)arg0 + 0x1C) |= 0x212;
+    AXVPB *voice = (AXVPB *)arg0;
+    AXPBMIX *mix = &voice->pb.mix;
+    memset(mix, 0, sizeof(AXPBMIX));
+    mix->vL = arg2;
+    mix->vR = arg3;
+    voice->pb.ve.currentVolume = arg1;
+    voice->pb.ve.currentDelta = 0;
+    voice->pb.mixerCtrl = 3;
+    voice->sync |= 0x212;
 }
 
 static void set_rate_volume_and_pan(void *arg0) {
-    if (*(void **)((u8 *)arg0 + 0x7C) != 0) {
-        SetStreamVolumePan(*(void **)((u8 *)arg0 + 0x7C), *(s32 *)((u8 *)arg0 + 0xA4), *(s32 *)((u8 *)arg0 + 0xA8),
-                    *(s32 *)((u8 *)arg0 + 0x78) == 1 ? *(s32 *)((u8 *)arg0 + 0xAC) : 0);
+    StreamTrack *track = (StreamTrack *)arg0;
+    if (track->voices[0] != 0) {
+        SetStreamVolumePan(track->voices[0], track->volume, track->panL,
+                    track->channels == 1 ? track->panR : 0);
     }
-    if (*(void **)((u8 *)arg0 + 0x80) != 0) {
-        SetStreamVolumePan(*(void **)((u8 *)arg0 + 0x80), *(s32 *)((u8 *)arg0 + 0xA4), 0, *(s32 *)((u8 *)arg0 + 0xAC));
+    if (track->voices[1] != 0) {
+        SetStreamVolumePan(track->voices[1], track->volume, 0, track->panR);
     }
 }
 
 static void clear(void *arg0, u32 arg1, u32 arg2) {
     u32 len;
     u32 n;
+    StreamTrack *track = (StreamTrack *)((u8 *)arg0 - offsetof(StreamTrack, voices));
     len = arg2;
-    if (arg2 + arg1 > *(u32 *)((u8 *)arg0 + 0x18)) {
-        len = *(u32 *)((u8 *)arg0 + 0x18) - arg1;
+    if (arg2 + arg1 > track->bufSize) {
+        len = track->bufSize - arg1;
     }
-    if (*(s32 *)((u8 *)arg0 + 4) != 0) {
+    if (track->voices[1] != 0) {
         arg1 >>= 1;
         n = len >> 1;
-        memset(*(u8 **)((u8 *)arg0 + 8) + arg1, 0, n);
-        DCFlushRange(*(u8 **)((u8 *)arg0 + 8) + arg1, n);
-        memset(*(u8 **)((u8 *)arg0 + 0xC) + arg1, 0, n);
-        DCFlushRange(*(u8 **)((u8 *)arg0 + 0xC) + arg1, n);
+        memset((u8 *)track->bufL + arg1, 0, n);
+        DCFlushRange((u8 *)track->bufL + arg1, n);
+        memset((u8 *)track->bufR + arg1, 0, n);
+        DCFlushRange((u8 *)track->bufR + arg1, n);
         if (len < arg2) {
             n = (arg2 - len) >> 1;
-            memset(*(u8 **)((u8 *)arg0 + 8), 0, n);
-            DCFlushRange(*(u8 **)((u8 *)arg0 + 8), n);
-            memset(*(u8 **)((u8 *)arg0 + 0xC), 0, n);
-            DCFlushRange(*(u8 **)((u8 *)arg0 + 0xC), n);
+            memset((u8 *)track->bufL, 0, n);
+            DCFlushRange((u8 *)track->bufL, n);
+            memset((u8 *)track->bufR, 0, n);
+            DCFlushRange((u8 *)track->bufR, n);
         }
     } else {
-        memset(*(u8 **)((u8 *)arg0 + 8) + arg1, 0, len);
-        DCFlushRange(*(u8 **)((u8 *)arg0 + 8) + arg1, len);
+        memset((u8 *)track->bufL + arg1, 0, len);
+        DCFlushRange((u8 *)track->bufL + arg1, len);
         if (len < arg2) {
             n = arg2 - len;
-            memset(*(u8 **)((u8 *)arg0 + 8), 0, n);
-            DCFlushRange(*(u8 **)((u8 *)arg0 + 8), n);
+            memset((u8 *)track->bufL, 0, n);
+            DCFlushRange((u8 *)track->bufL, n);
         }
     }
 }
 
-static void set_both_state(void *arg0, s32 state) {
+static void set_both_state(void *arg0, u16 state) {
     void *v;
-    if ((v = *(void **)arg0) != NULL) {
+    if ((v = ((void **)arg0)[0]) != NULL) {
         AXSetVoiceState(v, state);
     }
-    if ((v = *(void **)((u8 *)arg0 + 4)) != NULL) {
+    if ((v = ((void **)arg0)[1]) != NULL) {
         AXSetVoiceState(v, state);
     }
 }
 
 static void resume_stream_voices(void *arg0) {
     set_both_state(arg0, 1);
-    *(s32 *)((u8 *)arg0 + 0x38) = 0;
+    ((StreamTrack *)((u8 *)arg0 - offsetof(StreamTrack, voices)))->stopping = 0;
 }
 
 static s32 get_pos(void* arg0) {
- return *(u16*)((u8*)arg0+0x1be) + (*(u16*)((u8*)arg0+0x1bc)<<16);
+ return ((AXVPB *)arg0)->pb.addr.currentAddressLo + (((AXVPB *)arg0)->pb.addr.currentAddressHi<<16);
 }
 
 static s32 GoodGetCurrentPosition(void *arg0) {
@@ -83,26 +87,27 @@ static s32 GoodGetCurrentPosition(void *arg0) {
     s32 current;
     s32 result;
     do {
-        first = get_pos(*(void **)arg0);
-        get_pos(*(void **)arg0);
-        result = get_pos(*(void **)arg0);
+        first = get_pos(((void **)arg0)[0]);
+        get_pos(((void **)arg0)[0]);
+        result = get_pos(((void **)arg0)[0]);
     } while ((u32)(result - first) >= 0x400);
-    current = result * 2 - *(s32 *)((u8 *)arg0 + 0x10);
-    if (*(s32 *)((u8 *)arg0 + 4) != 0)
+    current = result * 2 - ((StreamTrack *)((u8 *)arg0 - offsetof(StreamTrack, voices)))->physL;
+    if (((void **)arg0)[1] != 0)
         current *= 2;
     return current;
 }
 
 static void start_streaming(void *arg0) {
-    *(s32 *)((u8 *)arg0 + 0x34) = 1;
+    StreamTrack *track = (StreamTrack *)((u8 *)arg0 - offsetof(StreamTrack, voices));
+    track->ending = 1;
     resume_stream_voices(arg0);
-    *(s32 *)((u8 *)arg0 + 0x48) = GoodGetCurrentPosition(arg0);
-    *(s32 *)((u8 *)arg0 + 0x50) = RADTimerRead();
+    track->lastPos = GoodGetCurrentPosition(arg0);
+    track->lastTime = RADTimerRead();
 }
 
 static void pause_stream_voices(void *arg0) {
     set_both_state(arg0, 0);
-    *(s32 *)((u8 *)arg0 + 0x38) = 1;
+    ((StreamTrack *)((u8 *)arg0 - offsetof(StreamTrack, voices)))->stopping = 1;
 }
 
 // Moves buffered data from a track's ring into its voice buffers, splitting interleaved stereo into the left and
@@ -219,43 +224,43 @@ s32 NullTrackGetBuffer(void) { return 0; }
 s32 NullTrackCommit(void) { return 0; }
 
 static void set_addrs(void* arg0, s32 arg1) {
-    extern void AXSetVoiceAddr(void*, s16*);
     s16 rect[8];
     u32 width;
     u32 limit;
     u32 x0;
     u32 x1;
+    StreamTrack *track = (StreamTrack *)((u8 *)arg0 - offsetof(StreamTrack, voices));
     rect[0] = 1;
     rect[1] = 10;
-    width = *(u32*)((u8*)arg0 + 0x10);
+    width = track->physL;
     x0 = width >> 1;
-    x1 = ((width + *(u32*)((u8*)arg0 + 0x1C)) >> 1) - 1;
+    x1 = ((width + track->voiceSize) >> 1) - 1;
     if (arg1 != 0)
         limit = x0;
     else
-        limit = *(u32*)(*(u32*)arg0 + 0x1BC);
+        limit = *(u32*)&((AXVPB *)track->voices[0])->pb.addr.currentAddressHi;
     rect[2] = x0 >> 16;
     rect[3] = x0;
     rect[4] = x1 >> 16;
     rect[5] = x1;
     rect[6] = limit >> 16;
     rect[7] = limit;
-    AXSetVoiceAddr(*(void**)arg0, rect);
-    if (*(void**)((u8*)arg0 + 4) != 0) {
-        u32 height = *(u32*)((u8*)arg0 + 0x14);
+    AXSetVoiceAddr(track->voices[0], (AXPBADDR *)rect);
+    if (track->voices[1] != 0) {
+        u32 height = track->physR;
         u32 y0 = height >> 1;
-        u32 y1 = ((height + *(u32*)((u8*)arg0 + 0x1C)) >> 1) - 1;
+        u32 y1 = ((height + track->voiceSize) >> 1) - 1;
         if (arg1 != 0)
             limit = y0;
         else
-            limit = *(u32*)(*(u32*)((u8*)arg0 + 4) + 0x1BC);
+            limit = *(u32*)&((AXVPB *)track->voices[1])->pb.addr.currentAddressHi;
         rect[2] = y0 >> 16;
         rect[3] = y0;
         rect[4] = y1 >> 16;
         rect[5] = y1;
         rect[6] = limit >> 16;
         rect[7] = limit;
-        AXSetVoiceAddr(*(void**)((u8*)arg0 + 4), rect);
+        AXSetVoiceAddr(track->voices[1], (AXPBADDR *)rect);
     }
 }
 

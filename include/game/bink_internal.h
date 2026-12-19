@@ -295,10 +295,13 @@ typedef struct StreamPlayer {
     s32 frameStart;                     // 0x260
     s32 frameEnd;                       // 0x264
     s32 startTime;                      // 0x268
-    u8 pad26C[0x270 - 0x26C];
+    s32 unk26C;                         // 0x26C
     s32 two_frame_duration_ms;                         // 0x270
     s32 frame_profile_start;                         // 0x274
-    u8 pad278[0x288 - 0x278];
+    u32 unk278;                         // 0x278
+    s32 unk27C;                         // 0x27C
+    u32 unk280;                         // 0x280
+    s32 unk284;                         // 0x284
     s32 running;                        // 0x288
     s32 decode_video;                         // 0x28C
     u32 memUsed;                        // 0x290
@@ -501,7 +504,6 @@ typedef s32 (*BinkSoundOpen8011)(StreamTrack *t, u32 rate, s32 bits, s32 chans, 
 
 extern void DCFlushRange(void *, u32);
 
-extern void AXSetVoiceState(void *vpb, s32 state);
 
 extern f64 pow(f64, f64);
 
