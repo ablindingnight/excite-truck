@@ -2442,7 +2442,7 @@ inline void ZoneHud::Init(void) {
     SafeStrCopy(totalText, "150", 0x14);
     FormatTime(timeLeft, 0x14, 2, 15.0f);
     level = GetDifficultyLevel() + 1;
-    animId = layout->Add("a_zone_finish.val", (int)(b));
+    animId = layout->Add("a_zone_finish.val", b);
     timeBonusAnim = CreateSound2D("pr_gatechal1.sfx", kSndClassCountdown);
     noTimeBonusAnim = CreateSound2D("pr_gatechal1_nobonus.sfx", kSndClassCountdown);
     ringAnim = CreateSound2D("pr_gatechal2.sfx", kSndClassCountdown);

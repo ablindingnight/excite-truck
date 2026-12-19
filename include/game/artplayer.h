@@ -5,6 +5,7 @@
 
 struct ArtXform;  // artanim.cpp
 struct ArtList;   // artanim.cpp
+struct ValueBinding;
 
 // A player for a set of named art animations (artanim.cpp): add by name, start/pause/resume, update and draw
 // through an optional art transform. awards, betarace, crushmaster, ringchal and zone own one. Names are guesses.
@@ -12,7 +13,7 @@ class ArtAnimManager {
 public:
     ArtAnimManager(int n);
     ~ArtAnimManager(void);
-    int Add(const char* name, int map);
+    int Add(const char* name, ValueBinding* map);
     void Start(int i);
     void PauseAnim(int i);
     void Resume(int i);

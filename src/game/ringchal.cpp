@@ -1182,7 +1182,7 @@ inline void RingResults::Load(void) {
     SafeStrCopy(finalScore, "150", 0x14);
     FormatTime(timeBonus, 0x14, 2, 75.0f);
     difficulty_level = GetDifficultyLevel() + 1;
-    finish_animation = layout->Add("a_ring_finish.val", (int)(b));
+    finish_animation = layout->Add("a_ring_finish.val", b);
     sBonus = CreateSound2D("pr_ringchal1.sfx", kSndClassCountdown);
     sNoBonus = CreateSound2D("pr_ringchal1_nobonus.sfx", kSndClassCountdown);
     result_sound = CreateSound2D("pr_ringchal2.sfx", kSndClassCountdown);

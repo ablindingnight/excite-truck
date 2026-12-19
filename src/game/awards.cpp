@@ -1149,7 +1149,7 @@ static inline int BindRecords(Results* r, int diff) {
         MakeVec4Cmd("5", &r->scales[8]),
         gBindingEnd,
     };
-    return r->anim->Add("a_records.val", (int)bindings);
+    return r->anim->Add("a_records.val", bindings);
 }
 
 // Records animation setup: binds the layout, loads the sounds and resets.

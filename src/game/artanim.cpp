@@ -665,8 +665,8 @@ ArtAnimManager::~ArtAnimManager(void) {
     delete list;
 }
 
-int ArtAnimManager::Add(const char* name, int map) {
-    ArtAnim* anim = LoadArtAnim(name, (ValueBinding*)map);
+int ArtAnimManager::Add(const char* name, ValueBinding* map) {
+    ArtAnim* anim = LoadArtAnim(name, map);
     if (anim) {
         ArtAnimEntry* item = list->Add();
         SafeStrCopy(item->name, name, 100);

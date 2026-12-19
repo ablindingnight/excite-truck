@@ -632,7 +632,7 @@ inline void CrushResults::Load(void) {
     SafeStrCopy(finalScore, "150", 0x14);
     FormatTime(timeBonus, 0x14, 2, 75.0f);
     difficulty_level = GetDifficultyLevel() + 1;
-    finish_animation = layout->Add("a_crush_finish.val", (int)(bindings));
+    finish_animation = layout->Add("a_crush_finish.val", bindings);
     sBonus = CreateSound2D("pr_crushchal1.sfx", kSndClassCountdown);
     sNoBonus = CreateSound2D("pr_crushchal1_nobonus.sfx", kSndClassCountdown);
     result_sound = CreateSound2D("pr_crushchal2.sfx", kSndClassCountdown);

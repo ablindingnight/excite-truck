@@ -2313,7 +2313,7 @@ inline void FinishAnimation::Setup(void) {
         SafeStrCopy(stuntValue[i].s, "33", sizeof(stuntValue[i].s));
     }
     difficulty_level = GetDifficultyLevel() + 1;
-    animArg = anim->Add("a_beta_finish.val", (int)table);
+    animArg = anim->Add("a_beta_finish.val", table);
     bonusSnd = CreateSound2D("pr_score.sfx", kSndClassCountdown);
     noBonusSnd = CreateSound2D("pr_score_nobonus.sfx", kSndClassCountdown);
     transitionSnd = CreateSound2D("pr_transition.sfx", kSndClassCountdown);
