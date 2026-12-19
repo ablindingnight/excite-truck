@@ -27,16 +27,16 @@ steers code generation, statements in an unnatural order, or an optimisation `#p
 function. Ordinary code that the original could have had (an unused function, a real helper, a project-wide
 compiler setting) is not a trick.
 
-**1,296** such sites have been found so far. As of 2026-12-18, **962 are fixed, 203 are open** and 131 were cleared after a second look.
-Of the open ones, 83 are tricks and 120 are suspected: mostly helpers used only once, with no proof either way. Six more are
+**1,296** such sites have been found so far. As of 2026-12-18, **962 are fixed, 199 are open** and 135 were cleared after a second look.
+Of the open ones, 80 are tricks and 119 are suspected: mostly helpers used only once, with no proof either way. Six more are
 approved for now but still artificial. The open number went up on 2026-12-16 because a fresh reading of the source added 41 sites, nearly
 half of them already fixed, and again on 2026-12-17, when a reading of the 320 files no audit had covered added 80 more (such as a test
 that is always true, or a constant like 0.39999998f that nobody would type). A closer look at the candidates from that reading
 added 43 more the same day and 18 more on 2026-12-18; a fresh reading of every file that day added 128 more. Most of them are only suspected. The list is still not complete.
 
-The 131 cleared sites are not tricks: 46 are real functions (the shipped code, or a failed attempt to write it any ordinary way
-without them, shows that a separate function was there; their names are ours), 14 are ordinary code that only looked odd, and
-at 71 places the shipped game itself does something odd, such as storing a value that nothing reads or testing the same value twice.
+The 135 cleared sites are not tricks: 46 are real functions (the shipped code, or a failed attempt to write it any ordinary way
+without them, shows that a separate function was there; their names are ours), 16 are ordinary code that only looked odd, and
+at 73 places the shipped game itself does something odd, such as storing a value that nothing reads or testing the same value twice.
 
 Our count has been wrong before, so here is how. Until 2026-12-16 this page said 798 fixed of 1,005. That was too high: the tool
 took a site as fixed when its line had moved or been reworded, and some sites were listed twice. Reading the doubtful ones again put
