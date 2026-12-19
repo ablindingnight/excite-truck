@@ -743,12 +743,14 @@ public:
 };
 }
 
-static inline void LoadSound(GameSound*& sound, const char* name) {
-    sound = CreateSound2D(name, kSndClassCountdown);
-    if (!sound) {
-        GamePanic("%s does not exist", name);
+#define LOAD_SOUND(sound, file)                         \
+    {                                                   \
+        const char* name = file;                        \
+        sound = CreateSound2D(name, kSndClassCountdown); \
+        if (!sound) {                                   \
+            GamePanic("%s does not exist", name);       \
+        }                                               \
     }
-}
 
 
 u8 gZoneSuddenDeath;
@@ -1016,22 +1018,10 @@ ZoneMaster::ZoneMaster(const RaceSetup* race)
     AddTuneFloat("Start Time", &gZoneTuning.bigLifeTimer, 2.0f, 60.0f, 2.0f);
     volume = 1.0f;
     GetOrSetOptionFloat(4, "effects_volume", &volume);
-    {
-        const char* name = "fcount.sfx";
-        LoadSound(fcount, name);
-    }
-    {
-        const char* name = "levelup.sfx";
-        LoadSound(levelup, name);
-    }
-    {
-        const char* name = "missflag.sfx";
-        LoadSound(missflag, name);
-    }
-    {
-        const char* name = "ringhit.sfx";
-        LoadSound(ringhit, name);
-    }
+    LOAD_SOUND(fcount, "fcount.sfx");
+    LOAD_SOUND(levelup, "levelup.sfx");
+    LOAD_SOUND(missflag, "missflag.sfx");
+    LOAD_SOUND(ringhit, "ringhit.sfx");
     level_color = -1;
     results_locked = 0;
     ringModel = mrModelLoad("unitring.mod", 0, 0);
