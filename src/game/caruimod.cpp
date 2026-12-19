@@ -931,11 +931,9 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
             }
             UpdateMenuParticles();
         }
-        f32 b;
-        f32 c;
-        f32 a;
-        f32 d;
-        GetProjectionParams(&a, &b, &c, &d);
+        f32 nearZ, farZ;  // unused: the camera's projection is read and dropped
+        f32 tanHalf, sinHalf;
+        GetProjectionParams(&tanHalf, &nearZ, &farZ, &sinHalf);
         if (time > 2.0f) {
             yaw = yaw + (6.2831855f / 15.0f) * dt;
             pitch = Lerp(pitch, 0.197f, 0.02f);
