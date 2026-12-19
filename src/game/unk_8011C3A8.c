@@ -1683,10 +1683,11 @@ extern u32 gPushedCount;
 // when full.
 void pushmalloc(void **slot, u32 amount) {
     if (gPushedCapacity == gPushedCount) {
-        void ***slots = radmalloc(gPushedCapacity * 16);
-        u32 *sizes = (u32 *)((u8 *)slots + gPushedCapacity * 8);
-        memcpy(slots, gPushedSlots, gPushedCapacity * 4);
-        memcpy(sizes, gPushedSizes, gPushedCapacity * 4);
+        // One block for the doubled list: the slots, then their sizes.
+        void ***slots = radmalloc(gPushedCapacity * (2 * (sizeof(void **) + sizeof(u32))));
+        u32 *sizes = (u32 *)((u8 *)slots + gPushedCapacity * (2 * sizeof(void **)));
+        memcpy(slots, gPushedSlots, gPushedCapacity * sizeof(void **));
+        memcpy(sizes, gPushedSizes, gPushedCapacity * sizeof(u32));
         gPushedCapacity *= 2;
         if (gPushedCapacity != 64) {
             radfree(gPushedSlots);
@@ -4792,8 +4793,8 @@ void ReadBPLossyWithMotion(u8 *dst, s32 dstStride, BitReader8011 *bits, u32 limi
 extern void clear(void *, u32, u32);
 
 /* .sdata owned by this unit (0x80559948-0x80559954), in address order. */
-extern u8 gPushedSizeBuffer[0x80];
-extern u8 gPushedSlotBuffer[0x80];
+extern u8 gPushedSizeBuffer[0x20 * sizeof(u32)];
+extern u8 gPushedSlotBuffer[0x20 * sizeof(void **)];
 void ***gPushedSlots = (void ***)gPushedSlotBuffer;
 u32 *gPushedSizes = (u32 *)gPushedSizeBuffer;
 u32 gPushedCapacity = 0x20;
@@ -4814,8 +4815,8 @@ const u8 gBinkRunPatterns[16][64] = {
 };
 
 /* .bss owned by this unit (0x8041D628-0x8041D728), in REVERSE address order: this C unit emits globals last-defined first. */
-u8 gPushedSlotBuffer[0x80];
-u8 gPushedSizeBuffer[0x80];
+u8 gPushedSlotBuffer[0x20 * sizeof(void **)];  // the first 0x20 slots (gPushedCapacity)
+u8 gPushedSizeBuffer[0x20 * sizeof(u32)];      // and their sizes
 
 /* .sbss owned by this unit (0x8055DEF0-0x8055DF00), in REVERSE address order: this C unit emits globals last-defined first. */
 void *gRadUserFree;
