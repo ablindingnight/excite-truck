@@ -2,6 +2,7 @@
 // Unit name is provisional.
 // Automated-decompiler source with raw offsets and placeholder types.
 #include "game/bink_internal.h"
+#include "game/ptrint.h"
 #include <math.h>
 
 /* .data owned by this unit (0x80329DA8-0x80329E2C): the Huffman table pointers; the switch jump tables of
@@ -270,7 +271,7 @@ void CheckReadRLEHuff4Bundle(Bundle8011 *bundle, BitReader8011 *reader) {
                     w |= w << 16;
                     /* Run fill as the target has it: a byte loop over the whole run when dst is unaligned (the word and
                      * tail loops after it never run), whole words when aligned (runs are multiples of 4 bytes). */
-                    if ((u32)dst & 3) {
+                    if ((UPtrInt)dst & 3) {
                         do {
                             *dst++ = w;
                         } while (--rl);
@@ -1417,7 +1418,7 @@ u32 *ExpandPlane(void *dstIn, void *prevIn, u32 width, u32 height, s32 pitch, u3
                         d0 = dst;
                         d1 = dst + pitch;
                         pitch2 = pitch + pitch;
-                        if ((u32)colors.cur & 3) {
+                        if ((UPtrInt)colors.cur & 3) {
                             for (i = 0; i < 8; i++) {
                                 b = colors.cur[0];
                                 w = colors.cur[1];
@@ -1487,9 +1488,9 @@ u32 *ExpandPlane(void *dstIn, void *prevIn, u32 width, u32 height, s32 pitch, u3
                 d0 = dst;
                 s1 = s0 + pitch;
                 d1 = dst + pitch;
-                if (!(((u32)dst | (u32)s0) & 7)) {
+                if (!(((UPtrInt)dst | (UPtrInt)s0) & 7)) {
                     BINK_ROWS8_2(BINK_ROW_F64, d0, d1, pitch, s0, s1, pitch);
-                } else if (!(((u32)dst | (u32)s0) & 3)) {
+                } else if (!(((UPtrInt)dst | (UPtrInt)s0) & 3)) {
                     BINK_ROWS8_2(BINK_ROW_U32, d0, d1, pitch, s0, s1, pitch);
                 } else {
                     BINK_ROWS8_2(BINK_ROW_U8, d0, d1, pitch, s0, s1, pitch);
@@ -1600,9 +1601,9 @@ u32 *ExpandPlane(void *dstIn, void *prevIn, u32 width, u32 height, s32 pitch, u3
                 {
                     u8 *d0 = dst;
                     u8 *d1 = dst + pitch;
-                    if (!(((u32)dst | (u32)colors.cur) & 7)) {
+                    if (!(((UPtrInt)dst | (UPtrInt)colors.cur) & 7)) {
                         BINK_ROWS8_1(BINK_RAW_F64, d0, d1, pitch);
-                    } else if (!(((u32)dst | (u32)colors.cur) & 3)) {
+                    } else if (!(((UPtrInt)dst | (UPtrInt)colors.cur) & 3)) {
                         BINK_ROWS8_1(BINK_RAW_U32, d0, d1, pitch);
                     } else {
                         BINK_ROWS8_1(BINK_RAW_U8, d0, d1, pitch);
@@ -1739,20 +1740,20 @@ extern void *malloc(size_t);
 extern void free(void *);
 extern void *radmalloc(s32);
 void *radmalloc(s32 bytes) {
-    s32 base;
+    PtrInt base;
     u8 offset;
     u32 mode;
-    s32 result;
+    PtrInt result;
     if (bytes == 0 || (u32)bytes == 0xFFFFFFFF) return 0;
     if (gRadUserMalloc != 0) {
-        result = ((s32 (*)(s32))gRadUserMalloc)(bytes + 0x40);
+        result = ((PtrInt (*)(s32))gRadUserMalloc)(bytes + 0x40);
         if (result != 0) {
             if (result == -1) return 0;
             mode = 3;
             goto got_memory;
         }
     }
-    result = (s32)malloc(bytes + 0x40);
+    result = (PtrInt)malloc(bytes + 0x40);
     if (result == 0) return 0;
     mode = 0;
 got_memory:
