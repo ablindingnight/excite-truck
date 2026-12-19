@@ -81,7 +81,7 @@ public:
     CarBody* car;  // offset 0x8
 };
 
-extern const f32 lbl_80560108;
+extern const f32 kGridStartLeadFactor;
 extern const f32 kGridRowStartDelay;
 extern Proxer* gProxer;  // AI system
 
@@ -289,7 +289,7 @@ u32 fn_80134D54(void) {
 f32 GetGridStartLeadTime(void) {
     u32 x = fn_80134D54();
     int n = (gRacingCarCount + 1) / 2;
-    return 4.0f + lbl_80560108 * x + n * kGridRowStartDelay;
+    return 4.0f + kGridStartLeadFactor * x + n * kGridRowStartDelay;
 }
 
 f32 GetDefaultStartLeadTime(void) { return 4.0f; }

@@ -61,7 +61,7 @@
 
 
 // Two AI tuning constants defined here (first in this unit's .sdata2) and read by aidriver.
-extern const f32 lbl_80560108 = 4.0f;
+extern const f32 kGridStartLeadFactor = 4.0f;
 extern const f32 kGridRowStartDelay = 4.0f;
 
 // Saves the viewport and sets a new one; the destructor restores it (mrender.cpp).

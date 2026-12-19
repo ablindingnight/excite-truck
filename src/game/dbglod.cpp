@@ -37,12 +37,12 @@ int gDebugLodCar = -1;    // selected car
 int gDebugLodWheel = -1;    // selected wheel
 const char* gLodCarName = "";
 const char* gLodWheelName = "";
-bool lbl_8055AEDC = true;
+bool gDebugToggleC = true;
 
 const char* gLodDebugText;
-bool lbl_8055EA8C;
-bool lbl_8055EA8D;
-bool lbl_8055EA8E;
+bool gDebugToggleN;
+bool gDebugToggleE;
+bool gDebugRequestM;
 bool gShowDebugLog;  // show log
 bool gDebugWireframe;  // wireframe
 DbgLog gDbgLog;
@@ -114,13 +114,13 @@ int HandleDebugInput(int key) {
         gLodFactor += 0.2f;
         break;
     case 'n':
-        lbl_8055EA8C = !lbl_8055EA8C;
+        gDebugToggleN = !gDebugToggleN;
         break;
     case 'c':
-        lbl_8055AEDC = !lbl_8055AEDC;
+        gDebugToggleC = !gDebugToggleC;
         break;
     case 'm':
-        lbl_8055EA8E = true;
+        gDebugRequestM = true;
         break;
     case 'l':
         gShowDebugLog = !gShowDebugLog;
@@ -129,7 +129,7 @@ int HandleDebugInput(int key) {
         gDebugWireframe = !gDebugWireframe;
         break;
     case 'E':
-        lbl_8055EA8D = !lbl_8055EA8D;
+        gDebugToggleE = !gDebugToggleE;
         break;
     case 11:
         GetCarLighting();
