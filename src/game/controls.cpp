@@ -375,18 +375,16 @@ extern "C" void RestoreControllerAssignments(void) {
 }
 
 extern "C" ControlActionInfoFields* get_control_info(const char* key) {
-    const ControlActionInfoFields* info = all_controls;
-    for (int i = 0; i < 29; i++, info++) {
-        if (!strcasecmp(info->key, key)) return (ControlActionInfoFields*)&all_controls[i];
+    for (int i = 0; i < 29; i++) {
+        if (!strcasecmp(all_controls[i].key, key)) return (ControlActionInfoFields*)&all_controls[i];
     }
     GamePanic("get_control_info: %s was not found in all_controls.", key);
     return 0;
 }
 
 extern "C" ControlActionDescriptorFields* FindDefaultControl(const char* key) {
-    const ControlActionDescriptorFields* info = gDefaultControls;
-    for (int i = 0; i < 17; i++, info++) {
-        if (!strcasecmp(info->key, key)) return (ControlActionDescriptorFields*)&gDefaultControls[i];
+    for (int i = 0; i < 17; i++) {
+        if (!strcasecmp(gDefaultControls[i].key, key)) return (ControlActionDescriptorFields*)&gDefaultControls[i];
     }
     return 0;
 }
