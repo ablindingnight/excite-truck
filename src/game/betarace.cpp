@@ -3228,10 +3228,10 @@ inline int BetaMaster::DrawClosure(int view) const {
 inline void BetaMaster::DrawPlayerClosure(int view) {
     int n = GetViewCount();
     if (n > 1) {
-        int any = 0;
+        bool any = false;
         int i;
         for (i = 0; i < n; i++) {
-            any = (any | IsCarActive(GetViewCar(i))) != 0;
+            any |= IsCarActive(GetViewCar(i));
         }
         if (any) {
             cars[GetViewTargetCar(view)].DrawBonusStar(gBetaMultiLayout, view);
