@@ -45,6 +45,7 @@ class CarBody;
 #include "game/replay.h"
 #include "game/modeinl.h"
 #include "game/ease.h"
+#include "game/getenum.h"
 #include "game/tutorial.h"
 #include "game/awards.h"
 #include "game/grades.h"
@@ -2488,8 +2489,7 @@ inline Pickup::Pickup(ValueNode* node) {
     name = node->GetName();
     objs[0] = LoadActionSequence(node->GetName());
     const char* types = "bank\0jump\0misc\0spin\0multi";
-    const char* const& key = "type";
-    kind = node->Has(key) ? node->GetEnum(key, types) : 2;
+    kind = GetEnumOr(node, "type", types, 2);
     big = node->GetBool("visible", 1);
     kind = kPickupSpin;
     if (kind == kPickupMulti) {
