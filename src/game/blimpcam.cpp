@@ -232,10 +232,11 @@ struct Rate4 {
 static const Rate4 mr0 = {{1.0f, 0.1f, 10.0f, 0.01f}};
 static const Rate4 tr0 = {{0.05f, 0.0125f, 0.15f, 0.0025f}};
 
-static inline f32 ZeroN(void) {
-    f32 r = 0.0f;
-    return r;
-}  // name unproven
+// Helper name unproven: a level move vector, x and z with no height.
+static __inline void SetFlat(ValVec3* v, f32 x, f32 z) {
+    f32 y = 0.0f;
+    v->Set(x, y, z);
+}
 void UpdateDebugCamera(int player) {
     JoyStatus pad;
     JoyStatus keys;
@@ -416,7 +417,7 @@ void UpdateDebugCamera(int player) {
         pitchE.Set(-gOrbitCamPitch, 0.0f, 0.0f);
         TurnEuler(&gFreeCamPose.rot, pitchE);
         x = OrbitKeys(pad, speed, z);
-        v.Set(x, ZeroN(), z);
+        SetFlat(&v, x, z);
         CamMove(&gFreeCamPose, &v);
         gOrbitCamYaw = yaw;
     } else {
