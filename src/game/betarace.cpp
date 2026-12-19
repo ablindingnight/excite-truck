@@ -238,10 +238,8 @@ struct PlaceBonus {
                     SafeSprintf(buf, sizeof(buf), "bonus_%d", i + 1);
                     table[i] = node->GetIntValue(buf);
                 }
-                {
-                    s32 last = n - 1;
-                    table[last] = 0;
-                }
+                s32 last = n - 1;
+                table[last] = 0;
                 multiBase = node->GetInt("multi_base", multiBase);
                 multiRate = node->GetInt("multi_rate", multiRate);
             }
