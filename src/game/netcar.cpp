@@ -238,8 +238,7 @@ void NetCar::Snap(void) {
     ResetGroundHint(&s.surface_flags);
     SetState(&s);
     ptab[1] = ptab[2] = ptab[0];
-    ValVec3 zero;
-    zero.Set(0.0f, 0.0f, 0.0f);
+    RVec3 zero(0.0f, 0.0f, 0.0f);
     ptab[1].frame--;
     ptab[2].frame -= 2;
     v[2].Set(zero);
