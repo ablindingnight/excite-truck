@@ -231,6 +231,8 @@ extern "C" {
 // The four functions below are written callee first (refill, poll, previous cup, next cup) and generated
 // deferred: the compiler then emits them in reverse order, which is where the target has them (next cup,
 // previous cup, poll, refill, the refill copy after the two handlers that expand it).
+// FROZEN: generation is deferred here because the function order forces it (the out-of-line FillTimeRecordRows comes
+// after its pasted copies); why the developers deferred this group is unknown.
 #pragma defer_codegen on
 // Refills the records screen for the current cup: the cup name header and, per event, the best time over
 // the three difficulties with the car/colour it was set with.
