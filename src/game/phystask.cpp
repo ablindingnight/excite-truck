@@ -6,6 +6,7 @@
 // Types include PCAR, ACAR, TRLR, STAT, BALL and OBST. UpdatePhysicsTick is the tick; PackPhysicsState
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
+#include <stddef.h>
 #include "game/prof.h"
 #include "game/menumus.h"
 #include "game/world.h"
@@ -863,7 +864,7 @@ void InitializeRacePhysics(MemBuffer* bodies) {
     gPhysMessageSerial = 0;
     gPhysViewCount = gPlayerViewCount = n > 1 ? n : 1;
     InitializeCameraManager(gPhysViewCount);
-    gPhysMessage = (StatePacket*)MemAlloc("PhysMessage", gPhysMessageSize + 0x2EE8);
+    gPhysMessage = (StatePacket*)MemAlloc("PhysMessage", gPhysMessageSize + offsetof(StatePacket, phobs));
     InitObstacleParticles();
     KeepSystemAlive();
     StoreCenterLineLength();

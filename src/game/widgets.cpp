@@ -1720,7 +1720,7 @@ Multi::Multi(int x, int y, int* value, const char* list, int style_id, int first
     this->arrow_y = arrow_y;
     this->value = value;
     count = 0;
-    choices = (const char**)operator new[](CountNullTerminatedStrings(list) * 4, "multi_vlist");
+    choices = (const char**)operator new[](CountNullTerminatedStrings(list) * sizeof(const char*), "multi_vlist");
     while (*list) {
         choices[count++] = list;
         list += strlen(list) + 1;

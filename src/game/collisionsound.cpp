@@ -383,7 +383,7 @@ void InitializeSoundPools(CollisionSoundManager* self) {
             at++;
         int count = at - first;
         if (count < 1) GamePanic("collide: sound pool %d is empty!", pool);
-        self->pools[pool].items = (SoundTuple*)operator new[](count * 8, "sound pool");
+        self->pools[pool].items = (SoundTuple*)operator new[](count * sizeof(SoundTuple), "sound pool");
         self->pools[pool].count = count;
         self->pools[pool].index = 0;
         for (int i = 0; i < count; i++) {
