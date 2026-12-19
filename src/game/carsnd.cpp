@@ -39,16 +39,16 @@ public:
     virtual ~CarSound();        // 0x08
     virtual void Update();      // 0x0C
     virtual void Reset();       // 0x10
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
+    virtual void PlayOverheatStart();
+    virtual void PlayWaterBounce();
+    virtual void PlayBackfire();
+    virtual void PlayNiceLand();
+    virtual void PlayBadLand();
+    virtual void PlayTurboTap();
     virtual void Land(float sink);  // 0x2C
-    virtual void vf30();
+    virtual void PlayWaterSink();
     virtual void vf34();
-    virtual void vf38();
+    virtual void QueueInvulnerableSound();
 
     CarBody *vehicle;  /* 0x04 */
     GameSound *backfire;
@@ -414,19 +414,19 @@ void CarSound::Reset() {
         RouteSoundToPlayer(overheatStart, owner, mode);
 }
 
-void CarSound::vf14() {
+void CarSound::PlayOverheatStart() {
     if (overheatStart != 0) {
         overheatStart->Play();
     }
 }
 
-void CarSound::vf18() {
+void CarSound::PlayWaterBounce() {
     if (waterBounce != 0) {
         waterBounce->Play();
     }
 }
 
-void CarSound::vf1C() {
+void CarSound::PlayBackfire() {
     if (backfire != 0) {
         backfire->SetVolume(1.0f);
         backfire->Play();
@@ -439,23 +439,23 @@ void CarSound::Land(float farg0) {
     }
 }
 
-void CarSound::vf20() {
+void CarSound::PlayNiceLand() {
     if (niceLand != 0) {
         niceLand->Play();
     }
 }
 
-void CarSound::vf24() {
+void CarSound::PlayBadLand() {
     if (badLand != 0) {
         badLand->Play();
     }
 }
-void CarSound::vf28() {
+void CarSound::PlayTurboTap() {
     if (turboTap != 0) {
         turboTap->Play();
     }
 }
-void CarSound::vf30() {
+void CarSound::PlayWaterSink() {
     if (waterSink != 0) {
         waterSink->Play();
     }
@@ -464,7 +464,7 @@ void CarSound::vf34() {
 
 }
 
-void CarSound::vf38() {
+void CarSound::QueueInvulnerableSound() {
     startPending = 1;
 }
 

@@ -945,7 +945,7 @@ void PreStepCarBody(CarBody* car) {
     if (car->smoothed_throttle - car->throttleInput > 0.2f) {
         car->smoothed_throttle = 0.0f;
         if (RandomInt(4, 10) < 3) {
-            car->car_sound->vf1C();
+            car->car_sound->PlayBackfire();
             BackfireEvt ev;
             ev.car = car->index;
             ev.x = 1.0f;
@@ -1111,7 +1111,7 @@ void PreStepCarBody(CarBody* car) {
             if (ramp) {
                 if (tilt < 0.9f && car->airTime > 0.5f) {
                     if (!((f32)__fabs(gBadLandingBounceTime) <= __float_epsilon[0])) {
-                        car->car_sound->vf24();
+                        car->car_sound->PlayBadLand();
                     }
                     car->bad_landing_bounce_time = gBadLandingBounceTime;
                     AwardBetaCar(car->index, 2, 0.9f - tilt);
@@ -1125,7 +1125,7 @@ void PreStepCarBody(CarBody* car) {
                     car->boostTime = car->setupA.jbTime * boost;
                     AwardBetaCar(car->index, 1, sink);
                     TutorialEvent(2, car->index, 0);
-                    car->car_sound->vf20();
+                    car->car_sound->PlayNiceLand();
                 } else {
                     car->car_sound->Land(sink);
                 }
@@ -1242,7 +1242,7 @@ void PreStepCarBody(CarBody* car) {
                 car->jump_boost_active = 1;
                 s32 id = car->index;
                 AppendPhysEvent(13, &id, 4);
-                car->car_sound->vf28();
+                car->car_sound->PlayTurboTap();
                 AwardBetaCar(car->index, 6, 0.0f);
                 TutorialEvent(1, car->index, 0);
                 car->AddImpulse(1.0f, RVec3(0.0f, 10.0f * car->Mass(), 0.0f), car->mtx.pos);
@@ -1374,7 +1374,7 @@ void PreStepCarBody(CarBody* car) {
     }
     if (car->timeInWater > 0.01f || (car->airborne > 0 && IsOverWater(car->mtx.pos) && deep)) {
         if ((f32)__fabs(car->timeInWater) <= __float_epsilon[0]) {
-            car->car_sound->vf30();
+            car->car_sound->PlayWaterSink();
             if (NearZero(car->damage)) {
                 CrashCar(car);
             }
@@ -1459,7 +1459,7 @@ void PreStepCarBody(CarBody* car) {
             car->engineHeat = heatTune.v[6];
             car->overheatTime = heatTune.v[8];
             TryShowPopup(6, 1);
-            car->car_sound->vf14();
+            car->car_sound->PlayOverheatStart();
         }
     }
     f32 vol = GetCarRumbleLevel(car->index);
@@ -2465,7 +2465,7 @@ int HasCarReachedJumpAirTime(CarBody* car) { return car->airTime > driveTune.v[1
 void StartCarTurbo(CarBody* car) {
     if (!IsCarFinished(car->index)) {
         car->turboTimeLeft = gTurboTimes.a;
-        car->car_sound->vf38();
+        car->car_sound->QueueInvulnerableSound();
     }
 }
 
