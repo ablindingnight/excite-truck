@@ -1741,7 +1741,7 @@ void CollShape::OnImpulse(const RVec3* impulse, const RVec3* contact_point, int 
 
 void CollShape::SetData(u8* q) {
     this->data = q;
-    this->SetFrame((ValMatrix*)(q + 4));
+    this->SetFrame(&((StaticCollObject*)q)->pose);
 }
 
 void CollShape::SetFrame(ValMatrix* p_v) {
