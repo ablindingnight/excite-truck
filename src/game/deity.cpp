@@ -520,8 +520,7 @@ void ResetDeityLineFollowers(DeityCar* c, int reset, IdealPoint* start) {
     V2C pos;
     pos.SetXZ(p);
     V2C dir;
-    car = c->car;
-    dir.SetXZ(car->mtx.rot.z);
+    dir.SetXZ(c->car->mtx.rot.z);
 #ifndef __MWERKS__
     // PORT: a follower that was never positioned has a null segment, which Start would read (a fault on the PC).
     if (!start && !c->follower->il.seg && c->follower->line) {
