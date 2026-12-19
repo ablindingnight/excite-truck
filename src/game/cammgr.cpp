@@ -1032,10 +1032,9 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
         case 0x15:
         {
             RestoreSavedCameraPose(c);
-            f32 zero = 0.0f;
-            c->vel.x = zero;
-            c->vel.y = zero;
-            c->vel.z = zero;
+            c->vel.x = 0.0f;
+            c->vel.y = 0.0f;
+            c->vel.z = 0.0f;
             *own = 1;
             break;
         }
