@@ -3258,11 +3258,11 @@ const char* StaticCollObject::DynoName(void) { return node->GetString("dyno", "u
 void DropAttachedVolumeToGround(StaticCollObject* obj) {
     obj->enabled = 1;
     obj->shape->UpdatePosition();
-    u8* o = (u8*)obj->shape;
-    s32 type = ((CollShape*)o)->type;
+    CollShape* shape = obj->shape;
+    s32 type = shape->type;
     if (type == 'SPHR') {
-        GetGroundHeightAt(((SphereShape*)o)->world_center.x, ((SphereShape*)o)->world_center.z,
-                          &((SphereShape*)o)->world_center.y, 0);
+        GetGroundHeightAt(((SphereShape*)shape)->world_center.x, ((SphereShape*)shape)->world_center.z,
+                          &((SphereShape*)shape)->world_center.y, 0);
         GetGroundHeightAt(obj->pose.pos.x, obj->pose.pos.z, &obj->pose.pos.y, 0);
     }
     if (type == 'TUBE') {
