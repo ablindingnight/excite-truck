@@ -238,20 +238,13 @@ void NetCar::Snap(void) {
     ResetGroundHint(&s.surface_flags);
     SetState(&s);
     ptab[1] = ptab[2] = ptab[0];
-    {
-        RVec3 z(0.0f, 0.0f, 0.0f);
-        ptab[1].frame--;
-        ptab[2].frame -= 2;
-        v[2].x = z.x;
-        v[2].y = z.y;
-        v[2].z = z.z;
-        v[1].x = z.x;
-        v[1].y = z.y;
-        v[1].z = z.z;
-        v[0].x = z.x;
-        v[0].y = z.y;
-        v[0].z = z.z;
-    }
+    ValVec3 zero;
+    zero.Set(0.0f, 0.0f, 0.0f);
+    ptab[1].frame--;
+    ptab[2].frame -= 2;
+    v[2].Set(zero);
+    v[1].Set(zero);
+    v[0].Set(zero);
 }
 
 extern "C" f32 InterpolatePacketRotation(Quat* out, const Packet* from_packet, const Packet* to_packet, s32 frame) {
