@@ -3436,9 +3436,7 @@ inline void BetaCar::Reset(void) {
     f5C = 0.0f;
     f60 = 0.0f;
     {
-        EventDesc* d = GetPhysicsRaceOpts();
-        EventDesc* e = GetPhysicsRaceOpts();
-        HighScore* high_score = StatsGetHighScore(IdentGetCurrentSlot(), e->event, d->difficulty, 0);
+        HighScore* high_score = StatsGetHighScore(IdentGetCurrentSlot(), GetPhysicsRaceOpts()->event, GetPhysicsRaceOpts()->difficulty, 0);
         if (high_score) {
             shownInt = high_score->score;
         } else {
