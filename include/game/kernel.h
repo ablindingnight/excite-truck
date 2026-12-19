@@ -25,7 +25,9 @@ struct Video {
     s32 busy[2];        // offset 0x1D0
 };
 
+#ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC
 typedef char VideoSize1D8[sizeof(Video) == 0x1D8 ? 1 : -1];
+#endif
 
 struct KDate {
     u16 year;   // offset 0x0

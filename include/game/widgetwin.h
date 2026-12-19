@@ -12,6 +12,7 @@ void InitWidgetWindows(void);
 void WidgetWindowsEnd(void);
 Window* CreateWidgetWindow(const char* background, s32 x, s32 y, s32 width, s32 height, s32 f);
 void DeleteUnmanagedWindow(Window* w);
+// The result is a small int (a button's result, a movie's -2), never a pointer, even where widgets.cpp casts a void* context.
 void SetWidgetWindowResult(s32 result);
 void HideWidgetGroup(Window* window, int group, f32 t);
 void ShowWidgetGroup(Window* window, int group, f32 t);

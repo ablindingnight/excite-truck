@@ -111,7 +111,7 @@ void AnimateWidgetFadeOut(UIWidget* self, float duration);
 
 void UpdateWidgetBounds(UILabel* self);
 
-// Window completion takes a signed result; callback contexts remain opaque.
+// Window completion takes a signed result; the void* contexts passed to it hold small int results, never pointers.
 
 
 
