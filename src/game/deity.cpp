@@ -535,9 +535,8 @@ void ResetDeityLineFollowers(DeityCar* c, int reset, IdealPoint* start) {
 void AttachDeityCarToLines(DeityCar* c) {
     CarBody* car = c->car;
     GetRacingLines()->Snap(car->index, &car->mtx.pos.x);
-    CarBody* k = c->car;
     ValVec3 q;
-    AddScaledVec3(&q, k->world.pos, k->mtx.rot.z, k->front_extent_z);
+    AddScaledVec3(&q, c->car->world.pos, c->car->mtx.rot.z, c->car->front_extent_z);
     V2C p;
     p.SetXZ(q);
     c->line->Attach(GetRacingLines()->LineFor(c->index), &p, 0);
@@ -547,7 +546,7 @@ void AttachDeityCarToLines(DeityCar* c) {
     if (!c->line->il.seg) {
         IdealLineRes* rl = GetRacingLines()->LineFor(c->index);
         c->line->SetPosition(
-            &p, 0, (k->world.pos.x == k->world.pos.x && __fabs(k->world.pos.x) < 1e6f) ? 0 : (rl ? rl->points : 0));
+            &p, 0, (c->car->world.pos.x == c->car->world.pos.x && __fabs(c->car->world.pos.x) < 1e6f) ? 0 : (rl ? rl->points : 0));
         if (!c->line->il.seg && rl) {
             c->line->SetPosition(&p, 0, rl->points);
         }
@@ -585,9 +584,8 @@ extern "C" {
 void DeityCar::Update(void) {
     f32 now = gPhysicsTime;
     state.lap_time = now - finishTime;
-    CarBody* k = car;
     ValVec3 q;
-    AddScaledVec3(&q, k->world.pos, k->mtx.rot.z, k->front_extent_z);
+    AddScaledVec3(&q, car->world.pos, car->mtx.rot.z, car->front_extent_z);
     V2C p;
     p.SetXZ(q);
     PathSet* ps = GetRacingLines();
