@@ -108,10 +108,7 @@ int FXSeqNode::Init(ValueNode* node) {
     FXElem* effect = CreateElem(node);
     if (effect) {
         start = node->GetFloat("start_t");
-        const ValVec3& v = node->GetVec3Or("offset", ValV3(0.0f, 0.0f, 0.0f));
-        offset.x = v.x;
-        offset.y = v.y;
-        offset.z = v.z;
+        offset = node->GetVec3Or("offset", ValV3(0.0f, 0.0f, 0.0f));
         elem = effect;
         end = start + effect->GetLength();
     }
