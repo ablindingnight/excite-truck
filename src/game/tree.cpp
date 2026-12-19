@@ -407,14 +407,9 @@ void AddTreeShadowsOfType(TreeType* t) {
 }
 
 TListEntry* FindListEntryByName(TListFile* list_file, const char* name) {
-    u32 n;
-    TListEntry* entries;
-    u32 i;
-    n = list_file->n;
-    for (i = 0; i < n; i++) {
-        entries = list_file->entries;
-        if (strcmp(entries[i].name, name) == 0) {
-            return &entries[i];
+    for (u32 i = 0; i < list_file->n; i++) {
+        if (strcmp(list_file->entries[i].name, name) == 0) {
+            return &list_file->entries[i];
         }
     }
     return 0;
