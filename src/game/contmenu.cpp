@@ -23,15 +23,6 @@
 #include "game/joy.h"
 
 
-static inline void DrawText(const MenuState& menu, int style, int dx, int dy, const char* key, int color) {
-    int x, y, w, h;
-    h = menu.h;
-    w = menu.w;
-    y = menu.y;
-    x = menu.x;
-    DrawStyledText(style, x + dx, y + dy, 0, w, h, GetLocalizedString(key), color, 0, 1.0f);
-}
-
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.
 extern "C" {

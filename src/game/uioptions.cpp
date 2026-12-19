@@ -218,11 +218,7 @@ public:
         return 1;
     }
     virtual void Draw(void) {
-        s32 h0 = h;
-        s32 w0 = w;
-        s32 y0 = y;
-        s32 x0 = x;
-        DrawStyledText(0xCB, x0, y0, 0, w0, h0, GetLocalizedString("UIOptions:ERASEDATA"), sel, 0, 1.0f);
+        DrawText(*this, 0xCB, 0, 0, "UIOptions:ERASEDATA", sel);
     }
     virtual int Armed(void) { return armed; }
 
@@ -264,11 +260,7 @@ public:
         }
     }
     virtual void Draw(void) {
-        s32 h0 = h;
-        s32 w0 = w;
-        s32 y0 = y;
-        s32 x0 = x;
-        DrawStyledText(0xC9, x0, y0, 0, w0, h0, GetLocalizedString("UIOptions:SFXVOLUME"), sel, 0, 1.0f);
+        DrawText(*this, 0xC9, 0, 0, "UIOptions:SFXVOLUME", sel);
     }
 };
 
@@ -287,11 +279,7 @@ public:
         }
     }
     virtual void Draw(void) {
-        s32 h0 = h;
-        s32 w0 = w;
-        s32 y0 = y;
-        s32 x0 = x;
-        DrawStyledText(0xC9, x0, y0, 0, w0, h0, GetLocalizedString("UIOptions:MUSICVOLUME"), sel, 0, 1.0f);
+        DrawText(*this, 0xC9, 0, 0, "UIOptions:MUSICVOLUME", sel);
     }
 };
 
@@ -320,11 +308,7 @@ public:
         }
     }
     virtual void Draw(void) {
-        s32 h0 = h;
-        s32 w0 = w;
-        s32 y0 = y;
-        s32 x0 = x;
-        DrawStyledText(0xC9, x0, y0, 0, w0, h0, GetLocalizedString("UIOptions:ICONS"), sel, 0, 1.0f);
+        DrawText(*this, 0xC9, 0, 0, "UIOptions:ICONS", sel);
     }
 
     u8 special;  // offset 0x1C
@@ -377,11 +361,7 @@ public:
         enabled = en;
     }
     virtual void Draw(void) {
-        s32 h0 = h;
-        s32 w0 = w;
-        s32 y0 = y;
-        s32 x0 = x;
-        DrawStyledText(0xC9, x0, y0, 0, w0, h0, GetLocalizedString("UIOptions:RACE_MUSIC"), sel, 0, 1.0f);
+        DrawText(*this, 0xC9, 0, 0, "UIOptions:RACE_MUSIC", sel);
     }
 
     s32 sel;              // offset 0x18

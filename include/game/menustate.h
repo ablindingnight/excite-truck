@@ -2,6 +2,8 @@
 #define GAME_MENUSTATE_H
 
 #include "game/common.h"
+#include "game/locale.h"
+#include "game/uistyle.h"
 
 struct gxCanvas;
 struct gArtSet;
@@ -55,5 +57,15 @@ public:
     s32 h;      // offset 0x10
     UIWidget* widget;  // offset 0x14
 };
+
+// Draws a localized string in the state's rectangle, offset by dx, dy (contmenu, uioptions).
+static inline void DrawText(const MenuState& menu, int style, int dx, int dy, const char* key, int color) {
+    int x, y, w, h;
+    h = menu.h;
+    w = menu.w;
+    y = menu.y;
+    x = menu.x;
+    DrawStyledText(style, x + dx, y + dy, 0, w, h, GetLocalizedString(key), color, 0, 1.0f);
+}
 
 #endif
