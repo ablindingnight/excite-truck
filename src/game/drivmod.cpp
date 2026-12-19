@@ -119,15 +119,11 @@ DriverModel* CreateFullBodyDriverModel(const char* name, int skel, int inst) {
     ValVec3 left_hand;
     GetJointPosition(&left_hand, driver_model->lhand);
     ValVec3 lfoot;
-    lfoot.x = left_hand.x;
-    lfoot.y = left_hand.y;
-    lfoot.z = left_hand.z;
+    lfoot = left_hand;
     ValVec3 right_hand;
     GetJointPosition(&right_hand, driver_model->rhand);
     ValVec3 rfoot;
-    rfoot.x = right_hand.x;
-    rfoot.y = right_hand.y;
-    rfoot.z = right_hand.z;
+    rfoot = right_hand;
     Bone bones[32];
     s32 n = 32;
     CopyBoneSet(driver_model->skel, bones, &n);
