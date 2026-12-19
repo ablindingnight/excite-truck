@@ -2420,10 +2420,9 @@ Slider::Slider(int x, int y, int width, int height, float* value, float minimum,
     token = MakeWidgetToken(x, y);
 }
 void Slider::OnAddedToWindow(void) {
-    UIWidget* self = this;
     if (JoyUsesMenuFocus()) {
-        focus = UpdateMenuEntries(self->window, token, self);
-        AddWidgetNotify(self, 1, focus, 4);
+        focus = UpdateMenuEntries(window, token, this);
+        AddWidgetNotify(this, 1, focus, 4);
     }
 }
 int Slider::HandleKey(int key) {
@@ -2817,9 +2816,8 @@ void ScrollBar::PointerMove(int x, int y) {
         } else {
             int total = view->total;
             float ratio = (float)total / (float)Width();
-            ListViewport* state = view;
             int value = (int)(ratio * (float)(x + grabX));
-            SetListViewport(state, value);
+            SetListViewport(view, value);
         }
     }
 }
@@ -4733,8 +4731,7 @@ inline int RadioButton::Frame(void) {
     int result = 0;
     if (this->hovered) result = 2;
     int selected = 0;
-    int* value = watched;
-    if (value && *value == this->value) selected = 1;
+    if (watched && *watched == this->value) selected = 1;
     return (selected != 0) | result;
 }
 inline void UIImageButton::Draw(void) {

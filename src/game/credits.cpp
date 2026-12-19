@@ -248,21 +248,20 @@ extern "C" {
 void SpawnCreditsFire(f32 x, f32 y);
 }
 inline void CreditFontGroupFields::Spawn(const ValPoint& position) {
-    CreditFontGroupFields* self = this;
-    self->elapsed += self->desc.emissionRate;
-    if (self->elapsed > (1.0f) && self->glyphs.HasRoom()) {
-        self->elapsed -= (1.0f);
-        CreditGlyphFields* glyph = self->glyphs.Add();
+    elapsed += desc.emissionRate;
+    if (elapsed > (1.0f) && glyphs.HasRoom()) {
+        elapsed -= (1.0f);
+        CreditGlyphFields* glyph = glyphs.Add();
         glyph->position.x = position.x;
         glyph->position.y = position.y;
-        f32 angle = GetRandomFloatInRange(6, self->desc.angleMin, self->desc.angleMax);
-        f32 speed = GetRandomFloatInRange(6, self->desc.speedMin, self->desc.speedMax);
+        f32 angle = GetRandomFloatInRange(6, desc.angleMin, desc.angleMax);
+        f32 speed = GetRandomFloatInRange(6, desc.speedMin, desc.speedMax);
         glyph->velocity.values[0] = speed * (f32)cos((f64)angle);
         glyph->velocity.values[1] = speed * (f32)sin((f64)angle);
         glyph->angle = GetRandomFloatInRange(6, (0.0f), (6.2831855f));
-        glyph->angularVelocity = GetRandomFloatInRange(6, self->desc.spinMin, self->desc.spinMax);
-        glyph->remaining = self->desc.lifetime;
-        glyph->glyph = RandomInt(6, CountArtSetPictures(self->resource));
+        glyph->angularVelocity = GetRandomFloatInRange(6, desc.spinMin, desc.spinMax);
+        glyph->remaining = desc.lifetime;
+        glyph->glyph = RandomInt(6, CountArtSetPictures(resource));
     }
 }
 extern "C" {

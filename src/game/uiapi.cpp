@@ -1608,8 +1608,7 @@ inline void CvsImage::Rect(int x, int y, int* left, int* top, int* right, int* b
     int var_r0;
     *left = x;
     *top = y;
-    gxCanvas* temp = value;
-    var_r0 = temp != 0 ? temp->w : 0;
+    var_r0 = value != 0 ? value->w : 0;
     *right = *left + var_r0;
     *bottom = *top + count;
 }

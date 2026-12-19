@@ -428,8 +428,7 @@ void AIDriver::Connect(void) {
 
 void AIDriver::Stop(void) {
     connected = 0;
-    CarBody* car = body;
-    car->nAdded = car->nSub;
+    body->nAdded = body->nSub;
 }
 
 AIDriver::~AIDriver(void) {

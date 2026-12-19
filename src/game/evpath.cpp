@@ -1527,10 +1527,9 @@ inline void EvEventBar::Update(void) {
 
 
 inline int ScoreAccumulator::Best(void) const {
-    ScoreTally* score_tally = tally;
-    if (score_tally) {
-        s32 v = (s32)((f32)score_tally->from + score_tally->acc);
-        s32 m = score_tally->to;
+    if (tally) {
+        s32 v = (s32)((f32)tally->from + tally->acc);
+        s32 m = tally->to;
         return v < m ? v : m;
     }
     return inner->Best();
@@ -1540,9 +1539,8 @@ inline int ScoreAccumulator::Best(void) const {
 inline int ScoreAccumulator::Key(int key) {
     switch (key) {
     case 0xD: {
-        ScoreTally* score_tally = tally;
-        if (score_tally && !counted) {
-            score_tally->acc = (f32)(score_tally->to - score_tally->from);
+        if (tally && !counted) {
+            tally->acc = (f32)(tally->to - tally->from);
             return 1;
         }
         break;
@@ -1638,9 +1636,8 @@ inline void ScoreAccumulator::Update(void) {
 
 
 inline void ScoreAccumulator::Enter(void) {
-    ScoreTally* score_tally = tally;
-    if (score_tally) {
-        score_tally->acc = 0.0f;
+    if (tally) {
+        tally->acc = 0.0f;
         counted = 0;
         shown = 0;
         perfect = Unlocked();
