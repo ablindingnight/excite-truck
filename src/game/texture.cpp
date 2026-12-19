@@ -260,7 +260,7 @@ s32 LoadTextureSpan(const char* name) {
     return span;
 }
 
-void InitializeTextureDescriptor(GXTexDesc* desc, const TTHeader* header, s32 mode, u32 data, s32 user) {
+void InitializeTextureDescriptor(GXTexDesc* desc, const TTHeader* header, s32 mode, UPtrInt data, s32 user) {
     memset(desc, 0, sizeof(GXTexDesc));
     desc->flags = header->mips & 1;
     desc->format = header->flags & 0x7F;
@@ -284,7 +284,7 @@ void InitializeTextureDescriptor(GXTexDesc* desc, const TTHeader* header, s32 mo
     }
 }
 
-GXTex* CreateSceneTexture(const TTHeader* header, const char* name, int render_target, u32 data, s32 kind) {
+GXTex* CreateSceneTexture(const TTHeader* header, const char* name, int render_target, UPtrInt data, s32 kind) {
     GXTexDesc desc;
     if (!IsOutsideScene() && name != gMip0Name) {
         DebugPrint("texture: create %s in scene", name);
@@ -293,7 +293,7 @@ GXTex* CreateSceneTexture(const TTHeader* header, const char* name, int render_t
     return drCreateTexture(&desc, name);
 }
 
-void FixupTextureHeader(TTHeader* header, const char* name, u32 data, s32 kind) {
+void FixupTextureHeader(TTHeader* header, const char* name, UPtrInt data, s32 kind) {
     if (!(header->flags & 0x80)) {
         GXTexDesc desc;
         SwapWord(&header->data);
@@ -686,7 +686,7 @@ TTHeader* CreateTextureHeader(int w, int h, u8 fmt, u8 flags, u16 zhint, u8 wrap
     return header;
 }
 
-GXTex* LoadTextureMip0(void* res, u32 data, s32 kind) {
+GXTex* LoadTextureMip0(void* res, UPtrInt data, s32 kind) {
     TTHeader* h = (TTHeader*)res;
     FixupTextureHeader(h, "mip0", 0, kind);
     return CreateSceneTexture(h, gMip0Name, 0, data, kind);
@@ -962,7 +962,7 @@ void ProcessTextureLoadCompletion(TexCache* cache) {
                 if (header) {
                     TexListEntry* entry = &gTextureList[load->tex];
                     entry->mip0Mem = load->mem;
-                    entry->mip0 = LoadTextureMip0(header, (u32)load->gx, gTextureList[load->tex].kind);
+                    entry->mip0 = LoadTextureMip0(header, (UPtrInt)load->gx, gTextureList[load->tex].kind);
                     load->gx = 0;
                     DeleteAsyncResource(load->res);
                     load->res = 0;
