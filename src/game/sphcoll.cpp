@@ -246,12 +246,7 @@ void ComputeFrictionImpulse(RVec3* out, const RVec3* contact_point, const RVec3*
     rel.x = rel.x - normal_velocity.x;
     rel.y = rel.y - normal_velocity.y;
     rel.z = rel.z - normal_velocity.z;
-    f.x = rel.x;
-    f.y = rel.y;
-    f.z = rel.z;
-    f.x *= -1000.0f;
-    f.y *= -1000.0f;
-    f.z *= -1000.0f;
+    ScaleVector(&f, rel, -1000.0f);
     f32 mag = PSVECMag(&f);
     f32 fb = other_shape->Skin();
     f32 fa = shape->Skin();
