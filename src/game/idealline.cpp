@@ -16,6 +16,7 @@
 #include "game/mathutil.h"
 #include "game/units.h"
 #include <math.h>
+#include "game/ptrint.h"
 
 extern "C" {
 void LoadRacingLines(void);
@@ -357,7 +358,7 @@ int LineFollower::SetLine(IdealLineRes* centerline) {
     if (centerline != line) {
         Clear();
         line = centerline;
-        switch ((u32)centerline) {
+        switch ((UPtrInt)centerline) {
         default:
             return 1;
         case 0:

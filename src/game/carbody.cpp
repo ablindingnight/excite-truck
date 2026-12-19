@@ -850,6 +850,7 @@ void CarBody::PostRace(void) {
 #include "game/surftype.h"
 #include "game/springcar.h"
 #include "game/idriver.h"
+#include "game/ptrint.h"
 
 extern "C" {
 void UpdatePlayerCarControls(void);
@@ -2278,7 +2279,7 @@ void CarBody::FillDrawState(u8* buf) {
 extern "C" {
 
 // Kept private: sharing the array-backed damage snapshot with the caller still changes exact Wii bodies.
-void ApplyCarImpactDamage(CarBody* p, const ValVec3* imp, const ValVec3* at, int a, s32 id, int kind, u8* other, int c);
+void ApplyCarImpactDamage(CarBody* p, const ValVec3* imp, const ValVec3* at, int a, s32 id, int kind, u8* other, PtrInt c);
 
 }  // extern "C"
 
@@ -2347,7 +2348,7 @@ void CarBody::OnImpulse(const RVec3* imp, const RVec3* at, int kind, void* other
         InverseTransformPoint(&local_point, *at, &fr);
         RVec3 local_impulse;
         MulVecT(&local_impulse, &hit, &fr.rot);
-        ApplyCarImpactDamage(this, &local_impulse, &local_point, 0, otherId, kind, (u8*)other, (int)by);
+        ApplyCarImpactDamage(this, &local_impulse, &local_point, 0, otherId, kind, (u8*)other, (PtrInt)by);
     }
 }
 

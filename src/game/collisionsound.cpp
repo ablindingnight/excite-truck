@@ -53,8 +53,10 @@ struct CollisionSoundManager {
     CollisionSoundSlot entries[16];
     int next;
 };
+#ifdef __MWERKS__  // the Wii sizes: the pointers make them larger on a 64-bit PC
 typedef char EntrySize[(sizeof(Entry) == 0x2c) ? 1 : -1];
 typedef char ManagerSize[(sizeof(CollisionSoundManager) == 0x5c0) ? 1 : -1];
+#endif
 struct SoundInfo {
     const char* name;
     int pool;

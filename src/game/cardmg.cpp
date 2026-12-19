@@ -491,6 +491,7 @@ void DentBodyPoint(CarBody* car, int i, const ValVec3* push, int from, int depth
 #include "game/gamemode.h"
 #include "game/nearzero.h"
 #include "game/deity.h"
+#include "game/ptrint.h"
 
 extern "C" {
 void InitCrashState(int car);
@@ -555,7 +556,7 @@ static inline void BreakAtBox(CarBody* car, DamagePart* part_desc) {
 // the nearest body point and spreads the dent, breaks off parts and lights pushed past their limits, and
 // raises the car's impairment.
 void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, int flip, s32 other, int kind, u8*,
-                          int) {
+                          PtrInt) {
     GlassMsg msg;
     LightPart* point_helper;
     CbJoint* joint_state;
