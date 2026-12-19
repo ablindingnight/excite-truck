@@ -602,8 +602,7 @@ void HybridDriver::UpdateControls(void) {
             progress_time = MaxF(progress_time, now);
         }
     } else {
-        CarBody* car = body;
-        f32 dist = car->src->Ideal()->travel;
+        f32 dist = body->src->Ideal()->travel;
         f32 moved = dist - progress_distance;
         int stopped;
         int lap = (body->src->State()->flags >> 2) & 1;
