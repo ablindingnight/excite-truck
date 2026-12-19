@@ -356,13 +356,7 @@ void PlayCollisionSound(CollisionSoundManager* self, const RVec3* position, Coll
         entry->key2 = second;
         entry->time = gPhysicsTime;
         float gain = MinF(1.0f, amplitude * choice->gain);
-        RVec3 zero;
-        zero.x = 0.0f;
-        zero.y = 0.0f;
-        zero.z = 0.0f;
-        entry->vel.x = zero.x;
-        entry->vel.y = zero.y;
-        entry->vel.z = zero.z;
+        entry->vel = RVec3(0.0f, 0.0f, 0.0f);
         entry->pos.x = position->x;
         entry->pos.y = position->y;
         entry->pos.z = position->z;

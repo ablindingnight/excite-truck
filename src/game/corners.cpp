@@ -163,11 +163,7 @@ void Corner::Hit(RigidBody* body) {
 }
 
 void Corner::Stop(void) {
-    RVec3 zero;
-    zero.x = 0.0f;
-    zero.y = 0.0f;
-    zero.z = 0.0f;
-    vel = zero;
+    vel = RVec3(0.0f, 0.0f, 0.0f);
 }
 
 extern "C" {
