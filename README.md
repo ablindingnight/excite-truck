@@ -27,7 +27,7 @@ steers code generation, statements in an unnatural order, or an optimisation `#p
 function. Ordinary code that the original could have had (an unused function, a real helper, a project-wide
 compiler setting) is not a trick.
 
-**1,299** such sites have been found so far. As of 2026-12-18, **995 are fixed, 111 are open** and 193 were cleared after a second look.
+**1,300** such sites have been found so far. As of 2026-12-19, **996 are fixed, 111 are open** and 193 were cleared after a second look.
 Of the open ones, 47 are tricks and 64 are suspected: mostly helpers used only once, with no proof either way. Six more are
 approved for now but still artificial. The open number went up on 2026-12-16 because a fresh reading of the source added 41 sites, nearly
 half of them already fixed, and again on 2026-12-17, when a reading of the 320 files no audit had covered added 80 more (such as a test
