@@ -1029,7 +1029,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         break;
     case kWidgetTextBox: {
         UIStyle* text = FindStyle(styles, desc->style, 3);
-        p = new ("TextBox") TextBox((int)(text ? text->value : 0), desc);
+        p = new ("TextBox") TextBox((PtrInt)(text ? text->value : 0), desc);
         widgets[count++] = p;
         break;
     }

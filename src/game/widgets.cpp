@@ -3668,7 +3668,7 @@ int FadeButton::Slot6C(int key) {
     if (focus && token != *focus) return 0;
     return key == kKeyEnter || key == kKeyUp || key == kKeyDown;
 }
-TextBox::TextBox(int context, UIDesc* desc) : UIWidget(desc) {
+TextBox::TextBox(PtrInt context, UIDesc* desc) : UIWidget(desc) {
     strcpy(text, "");
     localized = 0;
     switch (desc->fielda0) {
@@ -3686,7 +3686,7 @@ TextBox::TextBox(int context, UIDesc* desc) : UIWidget(desc) {
     if (context)
         this->context = context;
     else
-        this->context = (int)GetLocalizedString(desc->style);
+        this->context = (PtrInt)GetLocalizedString(desc->style);
     font = gTextGetFont(desc->name);
     style = desc->field90;
     flags = desc->flags;

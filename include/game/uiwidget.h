@@ -4,6 +4,7 @@
 #include "game/image.h"
 #include "game/optionvalue.h"
 #include "game/menuwidget.h"
+#include "game/ptrint.h"
 
 // The game's mangled names use unsigned int (Ui). The u32 in types.h is unsigned long (Ul).
 
@@ -899,10 +900,10 @@ public:
 
 class TextBox : public UIWidget {  /* Class name unproven (allocation tag "TextBox") */
 public:
-    TextBox(int context, UIDesc* desc);
+    TextBox(PtrInt context, UIDesc* desc);
     virtual ~TextBox(void);
     virtual void Draw(void);
-    int context;                 // 0x244
+    PtrInt context;              // 0x244 the text it draws (a const char*)
     GTextFont* font;             // 0x248
     int style, flags;            // 0x24C
     float scale;                 // 0x254
