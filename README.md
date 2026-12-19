@@ -28,7 +28,7 @@ function. Ordinary code that the original could have had (an unused function, a 
 compiler setting) is not a trick.
 
 **1,299** such sites have been found so far. As of 2026-12-18, **994 are fixed, 113 are open** and 192 were cleared after a second look.
-Of the open ones, 47 are tricks and 66 are suspected: mostly helpers used only once, with no proof either way. Six more are
+Of the open ones, 48 are tricks and 65 are suspected: mostly helpers used only once, with no proof either way. Six more are
 approved for now but still artificial. The open number went up on 2026-12-16 because a fresh reading of the source added 41 sites, nearly
 half of them already fixed, and again on 2026-12-17, when a reading of the 320 files no audit had covered added 80 more (such as a test
 that is always true, or a constant like 0.39999998f that nobody would type). A closer look at the candidates from that reading
