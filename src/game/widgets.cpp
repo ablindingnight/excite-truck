@@ -81,7 +81,7 @@ void UpdateWidgetBounds(UILabel* self);
 void InitializeWidgetFragment(UIWidget* self, int left, int top, int right, int bottom, int kind);
 
 void UpdateWidgetFadeAnimation(UIWidget* self);
-int memcmp(const void*, const void*, unsigned long);
+int memcmp(const void*, const void*, size_t);
 
 void SetWidgetSize(UIWidget* self, int width, int height);
 int AddWidgetNotify(UIWidget* self, int key, void* value, int bytes);
@@ -3009,7 +3009,7 @@ void MenuGrid::ReleasePrimary(int x, int y) {
     if (row >= 0 && column >= 0) {
         TableEntry* record = GetTableEntry(table->entries[row].list, column);
         if (!record->callback || record->callback(record->context))
-            SetWidgetWindowResult(reinterpret_cast<int>(record->context));
+            SetWidgetWindowResult((int)reinterpret_cast<PtrInt>(record->context));
     }
     row = -1;
     column = -1;
@@ -3511,12 +3511,12 @@ void MovieWidget::Update(void) {
         if (name) {
             movie = OpenMoviePlayInfo(name, !notify);
             if (!movie && notify) {
-                if (!callback || callback(context)) SetWidgetWindowResult(reinterpret_cast<int>(context));
+                if (!callback || callback(context)) SetWidgetWindowResult((int)reinterpret_cast<PtrInt>(context));
             }
         }
     } else {
         if (notify && IsMoviePlaybackFinished(movie)) {
-            if (!callback || callback(context)) SetWidgetWindowResult(reinterpret_cast<int>(context));
+            if (!callback || callback(context)) SetWidgetWindowResult((int)reinterpret_cast<PtrInt>(context));
         }
         if (name && !MovieInfoMatchesName(movie->name, name)) {
             FreeMovieInfo(movie);
@@ -3652,7 +3652,7 @@ int FadeButton::HandleKey(int key) {
     switch (key) {
         case kKeyEnter:
             if (callback && !callback(context)) return 1;
-            SetWidgetWindowResult(reinterpret_cast<int>(context));
+            SetWidgetWindowResult((int)reinterpret_cast<PtrInt>(context));
             return 1;
         case kKeyUp:
             UpdateWindowMenuSelection(window);
@@ -4110,7 +4110,7 @@ int ButtonList::HandleKey(int key) {
             void* context;
             int (*callback)(void*) = list->callback;
             context = (void*)list->Value();
-            if (!callback || callback(context)) SetWidgetWindowResult(reinterpret_cast<int>(context));
+            if (!callback || callback(context)) SetWidgetWindowResult((int)reinterpret_cast<PtrInt>(context));
             return 1;
         }
     }
@@ -4143,7 +4143,7 @@ void MenuBtn::PressPrimary(int, int) {
 }
 void MenuBtn::ReleasePrimary(int, int) {
     if (hovered) {
-        if (!callback || callback(context)) SetWidgetWindowResult(reinterpret_cast<int>(context));
+        if (!callback || callback(context)) SetWidgetWindowResult((int)reinterpret_cast<PtrInt>(context));
     }
 }
 int MenuBtn::HandleKey(int key) {
@@ -4151,7 +4151,7 @@ int MenuBtn::HandleKey(int key) {
     if (token != *focus) return 0;
     switch (key) {
         case kKeyEnter:
-            if (!callback || callback(context)) SetWidgetWindowResult(reinterpret_cast<int>(context));
+            if (!callback || callback(context)) SetWidgetWindowResult((int)reinterpret_cast<PtrInt>(context));
             return 1;
         case kKeyUp:
             UpdateWindowMenuSelection(window);
@@ -4677,7 +4677,7 @@ inline void IButton::ReleasePrimary(int, int) {
     Refresh();
     active = 0;
     if (hovered && context != (void*)-66666) {
-        if (!callback || callback(context)) SetWidgetWindowResult(reinterpret_cast<int>(context));
+        if (!callback || callback(context)) SetWidgetWindowResult((int)reinterpret_cast<PtrInt>(context));
     }
 }
 inline int IButton::Frame(void) {
@@ -4703,7 +4703,7 @@ inline void IButton::Unhover(void) {
 inline void IButton::Update(void) {
 
     if (activate_while_held && active && hovered) {
-        if (!callback || callback(context)) SetWidgetWindowResult(reinterpret_cast<int>(context));
+        if (!callback || callback(context)) SetWidgetWindowResult((int)reinterpret_cast<PtrInt>(context));
     }
     UIWidget::Update();
 }

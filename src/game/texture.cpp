@@ -8,6 +8,7 @@
 #include "game/drtex.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/ptrint.h"
 #include "game/res.h"
 #include "game/mem.h"
 #include "game/kernel.h"
@@ -313,7 +314,7 @@ TTHeader* LoadTextureHeader(const char* name, s32 kind) {
     bool swapped = 0;
     TTHeader* h = (TTHeader*)ResourceGet(name, 'TEX ', &ver, &size, &first, &swapped);
     if (h) {
-        if ((u32)h & 0x7F) {
+        if ((UPtrInt)h & 0x7F) {
             GamePanic("tt_texture(%s) misaligned (0x%x)", name, h);
         }
         if (ver != 15) {

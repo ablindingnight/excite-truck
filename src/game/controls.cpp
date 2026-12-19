@@ -155,7 +155,9 @@ public:
     int selected;
     char label[20];
 };
+#ifdef __MWERKS__
 typedef char CheckChoiceSize[sizeof(ControlsChoiceFields) == 0x28 ? 1 : -1];
+#endif
 void StepControlsChoice(ControlsChoiceFields* self, int direction);
 void GetControlChoiceBinding(ControlsChoiceFields* self, Binding* out);
 }
