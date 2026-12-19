@@ -1057,7 +1057,6 @@ void PlayerDriver::ReadControls(void) {
     gProxerPtr->SortCar(index);
     sp = AbsD(PSVECDotProduct(&body->vel, &body->mtx.rot.z));
     f32 mag;
-    CarBody* c4;
     f32 initialSteer = 0.0f;
     st = input->Steer(sp);
     SetCarSteering(body, dir * (initialSteer + st));
@@ -1239,11 +1238,10 @@ void PlayerDriver::ReadControls(void) {
     f32 gb;
     wob *= joltScale;
     wob *= 0.009f;
-    c4 = body;
-    f32 gr = c4->wheels[3].comp;
-    f32 gl = c4->wheels[2].comp;
+    f32 gr = body->wheels[3].comp;
+    f32 gl = body->wheels[2].comp;
     grip = gl + gr;
-    rough = PSVECMag(&c4->push);
+    rough = PSVECMag(&body->push);
     lim = body->stallTime;
     lim = MinF(1.0f, 10.0f * lim);
     ga = 0.033000004f * rough + lim;

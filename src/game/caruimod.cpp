@@ -1159,14 +1159,13 @@ void CarUIScreen::Draw(void) {
     if (bg != -1) {
         ValMatrix id;
         id.Identity();
-        ValMatrix* f = &id;
         if (gCarUITrackScene) {
             id.pos.x = cam.pos.x;
             id.pos.y = cam.pos.y;
             id.pos.z = cam.pos.z;
-            DrawWholeModel(bg, f);
+            DrawWholeModel(bg, &id);
         } else {
-            DrawModelMasked(bg, f, 0, 1);
+            DrawModelMasked(bg, &id, 0, 1);
         }
     }
     if (gCarUITrackScene) {
