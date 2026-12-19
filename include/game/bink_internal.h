@@ -329,7 +329,7 @@ typedef struct StreamPlayer {
     s32 preserve_frame_buffer;                         // 0x2F4
     s32 unk2F8;                         // 0x2F8
     u8 pad2FC[0x300 - 0x2FC];
-    u32 planeSizes[9];                  // 0x300  video plane buffer sizes
+    UPtrInt planeSizes[9];              // 0x300  video plane buffer sizes, then the buffers (pushmalloc)
     u8 pad324[0x328 - 0x324];
     s32 unk328;                         // 0x328
     u8 pad32C[0x330 - 0x32C];
@@ -358,7 +358,7 @@ typedef struct BinkAudio8011 {
     u32 flags;         // 0x30 bit 0: DCT (per channel) instead of RDFT (interleaved)
 } BinkAudio8011;
 void BinkAudioDecompress(BinkAudio8011 *decoder, s16 **out, u32 *outLen, u8 *src, u8 **next);
-u32 ExpandBink(void *video, s32 blockMap, s32 blocksWide, s32 *data, s32 keyframe, s32 bufs, s32 flags, s32 videoFlags);
+u32 ExpandBink(void *video, PtrInt blockMap, s32 blocksWide, s32 *data, s32 keyframe, PtrInt bufs, s32 flags, s32 videoFlags);
 void inittimer(void *arg0);
 void checksound(StreamPlayer *player);
 
@@ -548,7 +548,7 @@ extern f32 gBinkFxpScales[];
 extern u32 BinkFileReadHeader(BinkIO8011 * io, s32 offset, PtrInt dest, u32 bytes);
 extern u32 BinkFileReadFrame(BinkIO8011 * io, u32 frame, s32 offset, void * dest, u32 size);
 extern s32 BinkFileGetBufferSize(s32 arg0, s32 arg1);
-extern void BinkFileSetInfo(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern void BinkFileSetInfo(void* arg0, PtrInt arg1, s32 arg2, s32 arg3, s32 arg4);
 extern s32 BinkFileIdle(DVDFileInfo* info);
 extern void BinkFileClose(void* io_state);
 extern s32 BinkFileBGControl(void* arg0, s32 arg1);

@@ -333,39 +333,40 @@ void bink_sound_callback(s32 arg0, s32 arg1) {
 }
 
 void BinkGetFrameBuffersInfo(void *player, void *frame_buffers) {
-    s32 *out = (s32 *)frame_buffers;
+    StreamPlayer *p = (StreamPlayer *)player;
+    BinkFrameBuffers8011 *out = (BinkFrameBuffers8011 *)frame_buffers;
     s32 temp_r5;
     u32 half;
 
-    out[5] = 0;
-    out[1] = (*(s32 *)((u8 *)player + 0x23C) + 7) & ~7;
-    out[2] = (*(s32 *)((u8 *)player + 0x240) + 7) & ~7;
-    half = (u32)(*(s32 *)((u8 *)player + 0x23C) + 1);
-    out[3] = ((half >> 1) + 7) & ~7;
-    half = (u32)(*(s32 *)((u8 *)player + 0x240) + 1);
-    out[6] = 1;
+    out->current_frame = 0;
+    out->width = (p->width2 + 7) & ~7;
+    out->height = (p->height2 + 7) & ~7;
+    half = (u32)(p->width2 + 1);
+    out->cWidth = ((half >> 1) + 7) & ~7;
+    half = (u32)(p->height2 + 1);
+    out->frames[0].y.wanted = 1;
     temp_r5 = ((half >> 1) + 7) & ~7;
-    out[9] = 1;
-    out[4] = temp_r5;
-    out[12] = 1;
-    temp_r5 = (*(u32 *)((u8 *)player + 0x20) >> 20) & 1;
-    out[7] = 0;
-    out[15] = temp_r5;
-    out[10] = 0;
-    out[13] = 0;
-    out[16] = 0;
-    out[8] = 0;
-    out[11] = 0;
-    out[14] = 0;
-    out[17] = 0;
-    if (*(s32 *)((u8 *)player + 0x380) != 0) { out[0] = 1; return; }
-    out[18] = 1; out[0] = 2;
-    out[19] = 0; out[20] = 0; out[21] = 1; out[22] = 0;
-    out[23] = 0; out[24] = 1; out[25] = 0; out[26] = 0;
-    out[27] = temp_r5; out[28] = 0; out[29] = 0;
+    out->frames[0].cr.wanted = 1;
+    out->cHeight = temp_r5;
+    out->frames[0].cb.wanted = 1;
+    temp_r5 = (p->flags >> 20) & 1;
+    out->frames[0].y.buffer = 0;
+    out->frames[0].a.wanted = temp_r5;
+    out->frames[0].cr.buffer = 0;
+    out->frames[0].cb.buffer = 0;
+    out->frames[0].a.buffer = 0;
+    out->frames[0].y.pitch = 0;
+    out->frames[0].cr.pitch = 0;
+    out->frames[0].cb.pitch = 0;
+    out->frames[0].a.pitch = 0;
+    if (p->all_keyframes != 0) { out->count = 1; return; }
+    out->frames[1].y.wanted = 1; out->count = 2;
+    out->frames[1].y.buffer = 0; out->frames[1].y.pitch = 0; out->frames[1].cr.wanted = 1; out->frames[1].cr.buffer = 0;
+    out->frames[1].cr.pitch = 0; out->frames[1].cb.wanted = 1; out->frames[1].cb.buffer = 0; out->frames[1].cb.pitch = 0;
+    out->frames[1].a.wanted = temp_r5; out->frames[1].a.buffer = 0; out->frames[1].a.pitch = 0;
 }
 
-void BinkRegisterFrameBuffers(void* player,s32 frame_buffers){if(player)*(s32*)((u8*)player+0xb8)=frame_buffers;}
+void BinkRegisterFrameBuffers(void *player, void *frame_buffers) { if (player) ((StreamPlayer *)player)->video = frame_buffers; }
 // BinkOpen: opens `name` (or a file image in memory with flag 0x04000000) and sets up the player, its frame
 // buffers, frame index, read buffer and sound tracks. Returns 0 on failure (the reason is in gBinkError).
 StreamPlayer *BinkOpen(void *name, u32 flags) {
@@ -863,8 +864,8 @@ s32 BinkDoFrame(StreamPlayer *player) {
         }
         {
             u32 set = player->curSet - 1;
-            player->videoResult = ExpandBink(player->video, (s32)player->frameBuffer, (s32)player->blocksWide, (s32 *)data,
-                                         player->setIndex[set] & 1, (s32)player->planeSizes, player->flags, player->videoFlags);
+            player->videoResult = ExpandBink(player->video, (PtrInt)player->frameBuffer, (s32)player->blocksWide, (s32 *)data,
+                                         player->setIndex[set] & 1, (PtrInt)player->planeSizes, player->flags, player->videoFlags);
         }
     }
     if (player->numTracks != 0) {

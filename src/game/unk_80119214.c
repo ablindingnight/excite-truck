@@ -554,8 +554,8 @@ u32 BinkFileReadHeader(BinkIO8011 *io, s32 offset, PtrInt dest, u32 bytes) {
 
 void dosimulate(void *arg0, s32 arg1, s32 arg2) {
     s32 temp_r0, temp_r31, temp_r3, temp_r3_2, temp_r4, var_r31;
-    s32 *counter = (s32 *)((u8 *)arg0 + 0xC0);
-    temp_r31 = mult64anddiv(arg1, 0x3E8, *(s32 *)((u8 *)arg0 + 0xBC));
+    s32 *counter = &((BinkIO8011 *)arg0)->iodata.file.simTime;
+    temp_r31 = mult64anddiv(arg1, 0x3E8, ((BinkIO8011 *)arg0)->iodata.file.simulate);
     temp_r3 = RADTimerRead();
     var_r31 = temp_r3;
     *counter = *counter + (temp_r31 - (temp_r3 - arg2));
@@ -817,27 +817,27 @@ s32 BinkFileGetBufferSize(s32 arg0, s32 arg1) {
     return (arg1 + 0x7FFF) & 0xFFFF8000;
 }
 
-void BinkFileSetInfo(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    s32* p = (s32*)arg0;
+void BinkFileSetInfo(void *arg0, PtrInt arg1, s32 arg2, s32 arg3, s32 arg4) {
+    BinkIO8011 *io = (BinkIO8011 *)arg0;
     s32 level = OSDisableInterrupts();
     arg2 &= 0xFFFF8000;
-    p[0xA0/4] = arg2;
-    p[0x40/4] = arg2;
-    p[0xA4/4] = arg1;
-    p[0x9C/4] = arg1;
-    p[0xAC/4] = arg1;
-    p[0xA8/4] = arg1 + arg2;
-    p[0x4C/4] = 0;
-    p[0xB8/4] = arg3;
-    p[0xBC/4] = arg4;
-    p[0xD0/4] = (s32)arg0;
+    BINKFILE(io)->bufEmpty = arg2;
+    io->bufSize = arg2;
+    BINKFILE(io)->buf = (u8 *)arg1;
+    BINKFILE(io)->bufHead = (u8 *)arg1;
+    BINKFILE(io)->bufTail = (u8 *)arg1;
+    BINKFILE(io)->bufEnd = (u8 *)(arg1 + arg2);
+    io->curBufUsed = 0;
+    BINKFILE(io)->fileSize = arg3;
+    BINKFILE(io)->simulate = arg4;
+    BINKFILE(io)->io = io;
     OSRestoreInterrupts(level);
 }
 
 void BinkFileClose(void *io_state) {
     CancelReadRequests(io_state);
-    if (*(s32 *)((u8 *)io_state + 0xB0) == 0) {
-        DVDClose((DVDFileInfo *)((u8 *)io_state + 0x54));
+    if (((BinkIO8011 *)io_state)->iodata.file.dontClose == 0) {
+        DVDClose(&((BinkIO8011 *)io_state)->iodata.file.fi);
     }
 }
 

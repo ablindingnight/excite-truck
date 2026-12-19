@@ -991,7 +991,7 @@ s32 getbunsize(s32 arg0, u32 arg1, u32 arg2, u32 arg3) {
 }
 
 void ExpandBundleSizes(void* arg0, u32 arg1) {
-    s32* out = (s32*)arg0;
+    PtrInt* out = (PtrInt*)arg0;
     out[0] = getbunsize(0x200, arg1, 4, 1);
     out[1] = getbunsize(0x200, arg1 >> 1, 4, 1);
     out[2] = getbunsize(0x200, arg1, 8, 0x40);
@@ -1635,7 +1635,7 @@ u32 *ExpandPlane(void *dstIn, void *prevIn, u32 width, u32 height, s32 pitch, u3
 
 // Decodes a video frame into the next frame buffer (alpha, luma, then the two chroma planes); returns the number
 // of skipped blocks in the luma plane (in block pairs).
-u32 ExpandBink(void *video, s32 blockMap, s32 blocksWide, s32 *data, s32 keyframe, s32 bufs, s32 flags,
+u32 ExpandBink(void *video, PtrInt blockMap, s32 blocksWide, s32 *data, s32 keyframe, PtrInt bufs, s32 flags,
                 s32 videoFlags) {
     s32 cur;
     BinkFrameBuffers8011 *v = video;
