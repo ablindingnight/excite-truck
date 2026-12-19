@@ -214,11 +214,9 @@ void Proxer::Process(void) {
         pair->dvel.x = b->vel.x - a->vel.x;
         pair->dvel.y = b->vel.y - a->vel.y;
         pairs[k].SetPos(a, b);
-        {
-            f32 ay = a->pos.y;
-            f32 by = b->pos.y;
-            dy = by - ay;
-        }
+        f32 ay = a->pos.y;
+        f32 by = b->pos.y;
+        dy = by - ay;
         if (AbsFloat(dy) > lapLen / 2.0f && !((a->sec | b->sec) & 8)) {
             dy += lapLen * -(dy > 0.0f ? 1.0f : -1.0f);
         }

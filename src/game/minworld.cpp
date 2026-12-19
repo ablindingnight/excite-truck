@@ -97,9 +97,7 @@ void KeepBodyOnRing(MassSet* body, f32 speed) {
         e.y = e.y * k;
     }
     V2 t = e;
-    {
-        Perp(&t);
-    }
+    Perp(&t);
     len = SqrtF(Len2(t.x, t.y));
     if (!(FAbs(len) <= __float_epsilon[0])) {
         f32 k = speed / len;
