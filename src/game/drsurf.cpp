@@ -223,7 +223,7 @@ void DrawSkinnedSurfTwoTex(Surf* s) {
     SkinVtx* v;
     int n = s->nverts;
     v = (SkinVtx*)s->verts;
-    ValVec3* out = (ValVec3*)AllocDynData(n * 0xC);
+    ValVec3* out = (ValVec3*)AllocDynData(n * sizeof(ValVec3));
     if (out) {
         Skin2(v, out, n);
         GXSetArray(GX_VA_POS, out, 0xC);
@@ -257,7 +257,7 @@ void DrawSkinnedSurfNrmTex(Surf* s) {
     SkinVtx* v;
     int n = s->nverts;
     v = (SkinVtx*)s->verts;
-    ValVec3* out = (ValVec3*)AllocDynData(n * 0xC);
+    ValVec3* out = (ValVec3*)AllocDynData(n * sizeof(ValVec3));
     if (!out) {
         DrawUnskinnedSurfNrmTex(s);
         return;
@@ -273,7 +273,7 @@ void DrawSkinnedSurfClrTex(Surf* s) {
     SkinVtx* v;
     int n = s->nverts;
     v = (SkinVtx*)s->verts;
-    ValVec3* out = (ValVec3*)AllocDynData(n * 0xC);
+    ValVec3* out = (ValVec3*)AllocDynData(n * sizeof(ValVec3));
     if (out) {
         Skin2(v, out, n);
         GXSetArray(GX_VA_POS, out, 0xC);
@@ -287,7 +287,7 @@ void DrawDirectionalSurf(Surf* s) {
     DirVtx* v;
     int n = s->nverts;
     v = (DirVtx*)s->verts;
-    ValVec3* out = (ValVec3*)AllocDynData(n * 0xC);
+    ValVec3* out = (ValVec3*)AllocDynData(n * sizeof(ValVec3));
     if (out) {
         if (!Queue(&gBoneDeltaQueue, n, v, out)) {
             ValVec3* o = out;
@@ -328,7 +328,7 @@ void DrawMorphSurf(Surf* s) {
     MorphVtx* v;
     int n = s->nverts;
     v = (MorphVtx*)s->verts;
-    ValVec3* out = (ValVec3*)AllocDynData(n * 0xC);
+    ValVec3* out = (ValVec3*)AllocDynData(n * sizeof(ValVec3));
     if (out) {
         MorphVtx* m = v;
         ValVec3* o = out;
@@ -350,7 +350,7 @@ void DrawYMorphSurf(Surf* s) {
     PSVECDistance(&gGxCamera.pos, &v->pos);
     int n = s->nverts;
     gYMorphVertexCount += n;
-    ValVec3* out = (ValVec3*)AllocDynData(n * 0xC);
+    ValVec3* out = (ValVec3*)AllocDynData(n * sizeof(ValVec3));
     if (out) {
         if (!Queue(&gYMorphQueue, n, v, out)) {
             YMorphVtx* m = v;
@@ -401,7 +401,7 @@ void DrawSkinMorphSurf(Surf* s) {
     SkinMorphVtx* v;
     int n = s->nverts;
     v = (SkinMorphVtx*)s->verts;
-    ValVec3* out = (ValVec3*)AllocDynData(n * 0xC);
+    ValVec3* out = (ValVec3*)AllocDynData(n * sizeof(ValVec3));
     if (out) {
         ValVec3* o = out;
         for (int i = n; i > 0; i--) {
@@ -445,7 +445,7 @@ void DrawSkinYMorphSurf(Surf* s) {
     SkinYMorphVtx* v;
     int n = s->nverts;
     v = (SkinYMorphVtx*)s->verts;
-    ValVec3* out = (ValVec3*)AllocDynData(n * 0xC);
+    ValVec3* out = (ValVec3*)AllocDynData(n * sizeof(ValVec3));
     if (out) {
         ValVec3* o = out;
         for (int i = n; i > 0; i--) {
@@ -464,7 +464,7 @@ void DrawDirYMorphSurf(Surf* s) {
     DirYMorphVtx* v;
     int n = s->nverts;
     v = (DirYMorphVtx*)s->verts;
-    ValVec3* out = (ValVec3*)AllocDynData(n * 0xC);
+    ValVec3* out = (ValVec3*)AllocDynData(n * sizeof(ValVec3));
     if (out) {
         if (!Queue(&gBoneDeltaYMorphQueue, n, v, out)) {
             ValVec3* o = out;
@@ -503,7 +503,7 @@ void DrawMatrixSkinnedSurf(Surf* s) {
     const ValMatrix* ma;
     const SkinVtx* v = (const SkinVtx*)s->verts;
     n = s->nverts;
-    out = (ValVec3*)AllocDynData(0xC * n);
+    out = (ValVec3*)AllocDynData(n * sizeof(ValVec3));
     if (out) {
         for (int i = 0; i < n; i++) {
             f32 w1;
@@ -536,7 +536,7 @@ void DrawSkinnedSurfNrm(Surf* s) {
     SkinVtx* v;
     int n = s->nverts;
     v = (SkinVtx*)s->verts;
-    ValVec3* out = (ValVec3*)AllocDynData(n * 0xC);
+    ValVec3* out = (ValVec3*)AllocDynData(n * sizeof(ValVec3));
     if (!out) {
         DrawUnskinnedSurfNrm(s);
         return;
@@ -552,7 +552,7 @@ void DrawShadowVolumeSurf(Surf* s) {
     ValVec3* p = (ValVec3*)s->verts;
     ValVec3* nrm = (ValVec3*)s->attr;
     int n = s->nverts;
-    ValVec3* out = (ValVec3*)AllocDynData(n * 0xC);
+    ValVec3* out = (ValVec3*)AllocDynData(n * sizeof(ValVec3));
     if (out) {
         ValVec3 l;
         const ValVec3* dir = GetGxLightDir();
@@ -657,8 +657,8 @@ static inline void SurfFog(Surf* s, int n, u32* col, f32* uv) {
 
 void DrawDistanceFadedSurface(Surf* s) {
     int n = s->nverts;
-    u32* col = (u32*)AllocDynData(n * 4);
-    f32* uv = (f32*)AllocDynData(n * 8);
+    u32* col = (u32*)AllocDynData(n * sizeof(*col));
+    f32* uv = (f32*)AllocDynData(n * 2 * sizeof(*uv));
     if (!col || !uv) {
         return;
     }
