@@ -855,8 +855,11 @@ void ResourceEnd(void) {
 
 const char* GetResourceName(void* data) {
     const char* name = "res:unknown";
-    if (data && ((u32*)data)[-1] == 'MGI!') {
-        name = ((ResEntry**)data)[-2]->name;
+    if (data) {
+        ResData* res = (ResData*)((u8*)data - offsetof(ResData, body));
+        if (res->magic == 'MGI!') {
+            name = res->entry->name;
+        }
     }
     return name;
 }
