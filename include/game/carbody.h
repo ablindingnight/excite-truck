@@ -181,7 +181,7 @@ public:
     CarSetup setupB;             // offset 0x464
     s32 model;                   // offset 0x59C
     s32 model_flags;                    // offset 0x5A0
-    s32 f5A4;                    // offset 0x5A4
+    s32 color;                   // offset 0x5A4
     f32 speed_limit;                    // offset 0x5A8
     f32 suspension_y_offset;                    // offset 0x5AC
     f32 wheel_lock;                    // offset 0x5B0
@@ -273,14 +273,14 @@ public:
     ValVec3 sway_accel;                   // offset 0x266C
     s32 ilpos;                   // offset 0x2678
     s32 steerYawDamping;         // offset 0x267C
-    u8 f2680;                    // offset 0x2680
+    u8 remote_air_control;       // offset 0x2680
     u8 pad2681[0x2684 - 0x2681];
     f32 air_gravity;                   // offset 0x2684
     f32 terrain_launch_time;                   // offset 0x2688
     s32 damage_state;                   // offset 0x268C
     f32 damage;                   // offset 0x2690
     f32 display_damage;                   // offset 0x2694
-    f32 f2698;                   // offset 0x2698
+    f32 min_damage;              // offset 0x2698
     f32 damage_display_delay;                   // offset 0x269C
     f32 crash_time;                   // offset 0x26A0
     s32 crash_place;                   // offset 0x26A4

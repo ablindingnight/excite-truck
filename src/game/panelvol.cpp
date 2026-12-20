@@ -129,7 +129,7 @@ inline f32 GetPanelTime(void) { return gPhysicsTime; }
 
 inline s32 GetPanelCarModel(CarBody* car) { return car->model; }
 
-inline s32 GetCarBodyColor(CarBody* car) { return car->f5A4; }
+inline s32 GetCarBodyColor(CarBody* car) { return car->color; }
 
 inline void SetCollVolumeOffset(CollVolume* volume, const ValVec3* off) {
     volume->offset = *off;

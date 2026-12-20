@@ -797,7 +797,7 @@ PlayerDriver::PlayerDriver(void) {
 
 void PlayerDriver::Connect(void) {
     RecorderIface* gb = input;
-    body->f2680 = gb->vf68();
+    body->remote_air_control = gb->vf68();
     body->steerYawDamping = 0;
     body->air_gravity_blend = 1.0f;
     bool shift = true;
@@ -853,7 +853,7 @@ u8 Recorder::vf68(void) {
     return cfg[3]; }
 
 void PlayerDriver::Stop(void) {
-    body->f2680 = 0;
+    body->remote_air_control = 0;
     SetCarBoostHeld(body, 0);
     body->throttle_pressed = 0;
     input->SetRumble(0);

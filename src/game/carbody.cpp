@@ -399,9 +399,9 @@ void CarBody::Init(BodyDesc* d) {
     CarDesc* cd = (CarDesc*)d;
     char path[0x50];
     CarSetup setup;
-    f2680 = 0;
+    remote_air_control = 0;
     model = cd->lodModel;
-    f5A4 = cd->color;
+    color = cd->color;
     model_flags = cd->def.vehicle_groups;
     if (model_flags == 0) {
         model_flags = 0x0FF807FF;
@@ -733,7 +733,7 @@ void ResetCarBody(CarBody* car) {
     car->damage_state = 0;
     car->damage = 0.0f;
     car->display_damage = 0.0f;
-    car->f2698 = 0.0f;
+    car->min_damage = 0.0f;
     car->damage_display_delay = 0.0f;
     car->stuckTime = 0.0f;
     memset(&car->crash_time, 0, 8);
@@ -1182,10 +1182,10 @@ void PreStepCarBody(CarBody* car) {
         f32 wantR = -roll - car->mtx.rot.x.y * (1.0f - FAbs(car->mtx.rot.z.y));
         f32 wp = PSVECDotProduct(&car->avel, RightOf(car));
         f32 wr = PSVECDotProduct(&car->avel, &car->mtx.rot.z);
-        f32 gainP = car->f2680 ? 1.0f : 0.25f;
-        f32 gainR = car->f2680 ? 1.0f : 0.25f;
+        f32 gainP = car->remote_air_control ? 1.0f : 0.25f;
+        f32 gainR = car->remote_air_control ? 1.0f : 0.25f;
         f32 lead = 5.0f * LerpRange(0.15f, 0.5f, 0.0f, 0.5f, car->airTime);
-        if (!car->f2680) {
+        if (!car->remote_air_control) {
             lead = 0.0f;
         }
         f32 tp = gainP * (car->inertia.x * ((wantP - wp) + lead * (pitch - nose))) / 0.016683351f;
@@ -1463,7 +1463,7 @@ void PreStepCarBody(CarBody* car) {
         dir.x = car->vel.x * inv;
         dir.y = car->vel.y * inv;
         dir.z = car->vel.z * inv;
-        if (car->f2680) {
+        if (car->remote_air_control) {
             RVec3 d2;
             d2.y = 0.25f * dir.y;
             d2.x = dir.x;
@@ -2168,7 +2168,7 @@ void CarBody::FillDrawState(u8* buf) {
     draw_state->overheat = this->overheatTime;
     draw_state->damage[0] = this->squishy ? MaxF(this->damage, 0.01f) : this->damage;
     draw_state->damage[1] = this->display_damage;
-    draw_state->damage[2] = this->f2698;
+    draw_state->damage[2] = this->min_damage;
     draw_state->damage_state = this->damage_state;
     f32 turbo_time = this->turboTimeLeft;
     bool turbo = turbo_time > __float_epsilon[0];
