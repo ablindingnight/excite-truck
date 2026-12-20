@@ -63,7 +63,7 @@ public:
     virtual gArtSet* CursorImage(void) { return 0; }   // 0x60
     virtual int HandleKey(int );             // 0x64
     virtual int CanFocus(void) { return 0; }   // 0x68
-    virtual int Slot6C(int key) { return 0; }  // 0x6C
+    virtual int WantsKey(int key) { return 0; }  // 0x6C
     virtual int HitTest(int x, int y) {       // 0x70: hit test
         return x >= left && x < right && y >= top && y < bottom;
     }
@@ -240,7 +240,7 @@ public:
     virtual void PressPrimary(int , int );
     virtual void ReleasePrimary(int , int );
     virtual int HandleKey(int key);
-    virtual int Slot6C(int key);
+    virtual int WantsKey(int key);
     virtual int Frame(void);
     int token;                   // 0x260
     int* focus;                  // 0x264
@@ -881,7 +881,7 @@ public:
     virtual void OnAddedToWindow(void);
     virtual void Draw(void);
     virtual int HandleKey(int key);
-    virtual int Slot6C(int key);
+    virtual int WantsKey(int key);
     virtual void PropertyChanged(int , void* );
     virtual void Update(void);
     int frame, mode;             // 0x244
@@ -921,7 +921,7 @@ public:
     virtual void OnAddedToWindow(void);
     virtual void Draw(void);
     virtual int HandleKey(int key);
-    virtual int Slot6C(int key);
+    virtual int WantsKey(int key);
     virtual void Update(void);
     CycleList* list;       // 0x244
     GTextFont* font;             // 0x248

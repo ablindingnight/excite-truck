@@ -3655,7 +3655,7 @@ int FadeButton::HandleKey(int key) {
     }
     return 0;
 }
-int FadeButton::Slot6C(int key) {
+int FadeButton::WantsKey(int key) {
     int* focus = this->focus;
     if (focus && token != *focus) return 0;
     return key == kKeyEnter || key == kKeyUp || key == kKeyDown;
@@ -4108,7 +4108,7 @@ int ButtonList::HandleKey(int key) {
     }
     return 0;
 }
-int ButtonList::Slot6C(int key) {
+int ButtonList::WantsKey(int key) {
     if (focus && token != *focus) return 0;
     return key == kKeyEnter || key == kKeyUp || key == kKeyDown;
 }
@@ -4156,7 +4156,7 @@ int MenuBtn::HandleKey(int key) {
     }
     return 0;
 }
-int MenuBtn::Slot6C(int key) {
+int MenuBtn::WantsKey(int key) {
     if (focus && token != *focus) return 0;
     return key == kKeyEnter || key == kKeyUp || key == kKeyDown;
 }
