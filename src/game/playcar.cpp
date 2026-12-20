@@ -124,7 +124,7 @@ ReplayPkt* gReplayPacketBuffers[kLocalPlayerSlots];
 s32 gHybridDriverCount;
 f32 lbl_8055E51C;
 u8 gDriverWarningShown;
-u8 lbl_8055E521;
+u8 gHideHybridRider;
 u8 gCheckCarProgress;
 u8 gShowDriverWarnings;
 s32 gRecordedFrameCount;
@@ -456,7 +456,7 @@ u32 HybridDriver::Flags(void) {
             if (!can_progress) {
                 f |= 0x10;
             }
-            if (lbl_8055E521) {
+            if (gHideHybridRider) {
                 f |= 0x100;
             }
             return f;

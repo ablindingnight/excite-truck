@@ -397,9 +397,9 @@ void DrawCarModels(CarModel* m, u32 pass) {
 
 void DrawCarRider(CarModel* m) {
     if (m->rider) {
-        int hide = m->lods[m->curLod].rider && !(m->car->raceFlags & 0x100);
+        int show = m->lods[m->curLod].rider && !(m->car->raceFlags & 0x100);
         ApplyCarLightScale(m);
-        DrawDriverModel(m->rider, m->car, hide);
+        DrawDriverModel(m->rider, m->car, show);
     }
 }
 
