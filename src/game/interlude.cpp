@@ -2560,10 +2560,10 @@ void DrawInterludeEditor(void) {
         f32 dur = MaxF(gInterludeDuration, 0.01f);
         f32 scale = 250.0f / dur;
         for (int i = 0; i < gInterludeEventCount; i++) {
-            InterludeEvent* ev = gInterludeActionList;
-            int color = FloatsNearlyEqual(ev[i].time, ev[gSelectedInterludeEvent].time) ? -1 : 0xFF000000;
-            f32 timev = ev[i].time;
-            int x = (int)(0.5f + timev * scale) + 10;
+            const InterludeEvent& selected = gInterludeActionList[gSelectedInterludeEvent];
+            const InterludeEvent& event = gInterludeActionList[i];
+            int color = FloatsNearlyEqual(event.time, selected.time) ? -1 : 0xFF000000;
+            int x = (int)(0.5f + event.time * scale) + 10;
             x = x <= 260 ? x : 260;
             DrawUIRect(x, 90, x + 1, 105, color);
         }
