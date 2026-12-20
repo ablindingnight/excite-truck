@@ -138,9 +138,8 @@ void UpdateJoyPad(JoyPad* p, int chan, KeyMap* m) {
     if (active) {
         ProcessJoyPadInput(p, chan, m);
     }
-    const s32* mapping = gJoyButtonMap;
-    for (int i = 0; i < 14; ++mapping, ++i) {
-        s32 idx = *mapping;
+    for (int i = 0; i < 14; ++i) {
+        s32 idx = gJoyButtonMap[i];
         if (idx >= 0 && (key = m->keys[i]) != 0 && active) {
             const u8 b = p->status.buttons[idx];
             if (b) {
