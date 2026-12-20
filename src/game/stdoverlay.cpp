@@ -423,7 +423,7 @@ inline void LapTitleOverlay::Draw(int player, int unused) {
             items = side == 0 ? left : right;
             for (i = 0; i < 4; i++) {
                 SafeSprintf(name, sizeof(name), "%s_%d", side == 0 ? "left" : "right", i);
-                *items++ = layout->Find(name);
+                items[i] = layout->Find(name);
             }
         }
         info = GetRaceProgress();
