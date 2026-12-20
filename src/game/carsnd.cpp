@@ -231,9 +231,8 @@ void CarSound::Update() {
         float base;
         float t;
         float step;
-        car = vehicle;
-        base = car->usingBoost == 0 ? 0.75f : 0.66f;
-        t = Clamp(InvLerp(base, 0.05f + base, car->engineHeat), 0.0f, 1.0f);
+        base = vehicle->usingBoost == 0 ? 0.75f : 0.66f;
+        t = Clamp(InvLerp(base, 0.05f + base, vehicle->engineHeat), 0.0f, 1.0f);
         step = Lerp(0.0f, 1.0f, t) - boostLevel;
         step = Clamp(step, -0.1f, 0.1f);
         boostLevel += step;
@@ -270,11 +269,10 @@ void CarSound::Update() {
     }
 
     if (manualBoost != 0) {
-        car = vehicle;
-        int enabled = car->usingBoost;
+        int enabled = vehicle->usingBoost;
         speedAlpha = 1.0f;
         if (enabled) {
-            float x = car->engineHeat;
+            float x = vehicle->engineHeat;
             float level;
             manualBoost->PlayLoop();
             level = 0.75f + 0.75f * (x * x);
