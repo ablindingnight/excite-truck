@@ -916,11 +916,10 @@ void PartSys::DrawAnimated(Particle* particle, int n) {
         d.z = m.pos.z - pos.z;
         f32 ratio = PSVECDotProduct(&d, &d) / (1.0f + farDist * farDist);
         f32 fade = Clamp(nearAlpha + ratio * (1.0f - nearAlpha), 0.0f, 1.0f);
-        u8 b = Byte(255.0f * (blueConst + blueRamp * t));
-        u8 g = Byte(255.0f * (greenConst + greenRamp * t));
-        u8 r = Byte(255.0f * (redConst + redRamp * t));
-        u8 a = Byte(particle->size * (fade * (255.0f * (alphaConst + alphaRamp * t))));
-        u32 color = ARGB(a, r, g, b);
+        u32 color = ARGB(Byte(particle->size * (fade * (255.0f * (alphaConst + alphaRamp * t)))),
+                         Byte(255.0f * (redConst + redRamp * t)),
+                         Byte(255.0f * (greenConst + greenRamp * t)),
+                         Byte(255.0f * (blueConst + blueRamp * t)));
         TVtx q[4];
         AddScaledVec3(&q[0].pos, pos, d1, size);
         AddScaledVec3(&q[1].pos, pos, d2, size);
