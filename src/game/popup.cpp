@@ -156,9 +156,8 @@ int FindPopupIndex(const char* name) {
 
 void LoadPopupDefinitions(void) {
     PopupDef* d;
-    const char* file;
     SyncOptionInt(Prefs(), "popups_seen", &gPopupsSeen);
-    file = "popups.val";
+    const char* file = "popups.val";
     gPopupTable = TryLoadValueTable(file);
     if (gPopupTable) {
         int i = 0;
