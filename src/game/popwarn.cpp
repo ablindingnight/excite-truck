@@ -53,14 +53,6 @@
 struct gArtSet;
 
 
-// A popup that waits for the card, then counts down before closing.
-struct WaitPopup {
-    u8 pad0[0x18];  // offset 0x0
-    u8* card;       // offset 0x18
-    u8 done;        // offset 0x1C
-    f32 timer;      // offset 0x20
-};
-
 struct ModeEntry {
     s32 a;            // offset 0x0
     const char* lyt;  // offset 0x4
