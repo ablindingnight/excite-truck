@@ -1165,11 +1165,10 @@ void DrawLerpedArtElem(const ArtElem* from, const ArtElem* to, u32 c0, u32 c1, s
 }
 
 u32 LerpPackedColor(u32 a, u32 b, f32 t) {
-    u8 c0 = InterpolateAndClampValue(a & 0xFF, b & 0xFF, t);
-    u8 c1 = InterpolateAndClampValue((a >> 8) & 0xFF, (b >> 8) & 0xFF, t);
-    u8 c2 = InterpolateAndClampValue((a >> 16) & 0xFF, (b >> 16) & 0xFF, t);
-    u8 c3 = InterpolateAndClampValue(a >> 24, b >> 24, t);
-    return ARGB(c3, c2, c1, c0);
+    return ARGB(InterpolateAndClampValue(a >> 24, b >> 24, t),
+                InterpolateAndClampValue((a >> 16) & 0xFF, (b >> 16) & 0xFF, t),
+                InterpolateAndClampValue((a >> 8) & 0xFF, (b >> 8) & 0xFF, t),
+                InterpolateAndClampValue(a & 0xFF, b & 0xFF, t));
 }
 
 
