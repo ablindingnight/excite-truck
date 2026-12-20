@@ -551,7 +551,7 @@ void DustTrail::Impact(const TrailEvent* trail_event) {
         GetEfxCar(trail_event->who);
         h = 0.5f * (f32)__fabs(trail_event->vel.y);
         m.y = trail_event->dir;
-        PSVECCrossProduct(&m.y, &(const RVec3&)RVec3(0.0f, 0.0f, 1.0f), &m.x);
+        CalculateVectorCrossProduct(&m.x, m.y, RVec3(0.0f, 0.0f, 1.0f));
         PSVECCrossProduct(&m.x, &m.y, &m.z);
         Mat3RotY(&rot, 3.1415927f / n);
         RVec3 half_vel(0.5f * trail_event->vel.x, 0.0f, 0.5f * trail_event->vel.z);
