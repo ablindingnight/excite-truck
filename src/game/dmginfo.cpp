@@ -6,6 +6,7 @@
 #include "game/statepacket.h"
 #include "game/moduletag.h"
 #include "game/carbody.h"
+#include "game/mathutil.h"
 
 
 struct DmgInfoSlot {
@@ -15,11 +16,7 @@ struct DmgInfoSlot {
             if (age > 1.5f) {
                 id = -1;
             } else if (age > 0.5f) {
-                f32 a = amount - 0.5f * 0.016683351f;
-                if (0.0f > a) {
-                    a = 0.0f;
-                }
-                amount = a;
+                amount = MaxF(0.0f, amount - 0.5f * 0.016683351f);
             }
         }
     }
