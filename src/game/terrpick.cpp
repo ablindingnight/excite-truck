@@ -6,6 +6,7 @@ struct RaceSetup;
 #include "game/vidsetup.h"
 #include "game/mrender.h"
 #include "game/common.h"
+#include "game/floatops.h"
 #include "game/ground.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -94,7 +95,7 @@ int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* surface_flags, co
         if (!fail) {
             if (hit.y > p.y) {
                 back = 1;
-            } else if ((f32)__fabs(hit.y - p.y) > In(1.0f)) {
+            } else if (FAbs(hit.y - p.y) > In(1.0f)) {
                 if (halved) {
                     step *= 0.5f;
                 }
