@@ -906,7 +906,7 @@ void PreStepCarBody(CarBody* car) {
         }
         if (car->airborne > 2) {
             f32 roll = PSVECDotProduct(&car->avel, &car->mtx.rot.y);
-            if ((f32)__fabs(roll) < 2.0f) {
+            if (FAbs(roll) < 2.0f) {
                 f32 a = LerpRange(0.0f, 1.0f, 0.0f, 1.0f, car->spinout_time_left);
                 f32 m = car->Mass();
                 f32 gain = LerpRange(Mph(10.0f), Mph(30.0f), 0.0f, 1.0f, car->speed);
@@ -970,7 +970,7 @@ void PreStepCarBody(CarBody* car) {
                 car->self_right_time = 0.0f;
             } else if (!(FAbs(car->mtx.rot.z.y) > 0.5f)) {
                 f32 side = -car->mtx.rot.x.y;
-                if ((f32)__fabs(-car->mtx.rot.x.y) < 0.01f) {
+                if (FAbs(-car->mtx.rot.x.y) < 0.01f) {
                     side = 0.1f;
                 }
                 RVec3 axis;
@@ -1095,7 +1095,7 @@ void PreStepCarBody(CarBody* car) {
         if (!IsOverWater(car->mtx.pos)) {
             if (ramp) {
                 if (tilt < 0.9f && car->airTime > 0.5f) {
-                    if (!((f32)__fabs(gBadLandingBounceTime) <= __float_epsilon[0])) {
+                    if (!(FAbs(gBadLandingBounceTime) <= __float_epsilon[0])) {
                         car->car_sound->PlayBadLand();
                     }
                     car->bad_landing_bounce_time = gBadLandingBounceTime;
@@ -1223,7 +1223,7 @@ void PreStepCarBody(CarBody* car) {
         if (car->jump_boost_pending && car->airTime >= 0.3f) {
             car->jump_boost_pending = 0;
             if (car->vel.y > Mph(5.0f) &&
-                (f32)__fabs(car->overheatTime) <= __float_epsilon[0] && NearZero(car->damage)) {
+                FAbs(car->overheatTime) <= __float_epsilon[0] && NearZero(car->damage)) {
                 car->jump_boost_active = 1;
                 s32 id = car->index;
                 AppendPhysEvent(13, &id, 4);
@@ -1294,15 +1294,15 @@ void PreStepCarBody(CarBody* car) {
                 car->AddForceAt(f, car->mtx.pos);
                 DebugPrint("%d: terrain morph pants-kick: %.2f MPH, terr %.2f MPH", gPhysicsFrame, push / 0.44444445f,
                            floor / 0.44444445f);
-                if ((f32)__fabs(car->terrain_launch_time) <= __float_epsilon[0]) {
+                if (FAbs(car->terrain_launch_time) <= __float_epsilon[0]) {
                     AwardBetaCar(car->index, 8, 0.0f);
                 }
                 car->terrain_launch_time = 1.0f;
             }
-            if (!((f32)__fabs(car->terrain_launch_time) <= __float_epsilon[0])) {
+            if (!(FAbs(car->terrain_launch_time) <= __float_epsilon[0])) {
                 car->terrain_launch_time = 1.0f;
             }
-        } else if (!((f32)__fabs(car->terrain_launch_time) <= __float_epsilon[0])) {
+        } else if (!(FAbs(car->terrain_launch_time) <= __float_epsilon[0])) {
             if (car->vel.y > Mph(2.0f)) {
                 car->terrain_launch_time = 1.0f;
             }
@@ -1358,7 +1358,7 @@ void PreStepCarBody(CarBody* car) {
         deep = 1;
     }
     if (car->timeInWater > 0.01f || (car->airborne > 0 && IsOverWater(car->mtx.pos) && deep)) {
-        if ((f32)__fabs(car->timeInWater) <= __float_epsilon[0]) {
+        if (FAbs(car->timeInWater) <= __float_epsilon[0]) {
             car->car_sound->PlayWaterSink();
             if (NearZero(car->damage)) {
                 CrashCar(car);
@@ -2913,7 +2913,7 @@ void CarBody::Notify(const RVec3* v, const RVec3* at, int kind, void* c, void* b
 extern "C" {
 
 void SetCarBodyScale(CarBody* car, f32 scale) {
-    if ((f32)__fabs(car->scale - scale) <= __float_epsilon[0]) {
+    if (FAbs(car->scale - scale) <= __float_epsilon[0]) {
         return;
     }
     car->scale = scale;
