@@ -210,12 +210,6 @@ static inline f32 ScalarAbs(f32 v) {
 static inline f32 SolverSqrt(f32 v) {
     return sqrt_float_value(v);
 }  // same shape (name unproven); NOT game/sqrtf.h's SqrtF ((f32)sqrt) - port trap
-static inline void SetRowXYZ(MVec4& d, const SolverVector& s) {
-    d.x = s.x;
-    d.y = s.y;
-    d.z = s.z;
-}  // helper name unproven
-
 // Row bases index the shared 16-byte scratch table.
 void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStart, s16 wheelParamRowStart) {
     MVec4* solverRows = (MVec4*)solverData;
@@ -558,12 +552,12 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         quaternionCrossSums.y = quaternionCrossSums.z;
         basisY.x = quaternionCrossSums.y;
         SolverVector velocityOutput(velocity);
-        SetRowXYZ(*velocityRow, velocityOutput);
+        velocityRow->Set(velocityOutput);
         SolverVector positionOutput(position);
         SolverVector angularVelocityOutput(
             angularVelocity);
-        SetRowXYZ(*positionRow, positionOutput);
-        SetRowXYZ(*angularVelocityRow, angularVelocityOutput);
+        positionRow->Set(positionOutput);
+        angularVelocityRow->Set(angularVelocityOutput);
         SolverVector quaternionOutput;
         quaternionOutput.x = quaternion.x;
         quaternionOutput.y = quaternion.y;
@@ -572,7 +566,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         SolverVector basisXOutput(basisX);
         SolverVector basisYOutput(basisY);
         SolverVector basisZOutput(basisZ);
-        SetRowXYZ(*quaternionRow, quaternionOutput);
+        quaternionRow->Set(quaternionOutput);
         quaternionRow->w = quaternionOutput.w;
         SolverVector forceClearValues;
         forceClearValues.x = zeroAndOne.y;
@@ -1874,16 +1868,16 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         torqueAccumulatorOutput.x = accumulatedTorque.x;
         torqueAccumulatorOutput.y = accumulatedTorque.y;
         torqueAccumulatorOutput.z = accumulatedTorque.z;
-        SetRowXYZ(*wheelAngleRow, wheelAngleOutput);
+        wheelAngleRow->Set(wheelAngleOutput);
         wheelAngleRow->w = wheelAngleOutput.w;
-        SetRowXYZ(*suspensionVelocityRow, suspensionVelocityOutput);
+        suspensionVelocityRow->Set(suspensionVelocityOutput);
         suspensionVelocityRow->w = suspensionVelocityOutput.w;
-        SetRowXYZ(*wheelRateRow, wheelRateOutput);
+        wheelRateRow->Set(wheelRateOutput);
         wheelRateRow->w = wheelRateOutput.w;
-        SetRowXYZ(*suspensionTravelRow, suspensionTravelOutput);
+        suspensionTravelRow->Set(suspensionTravelOutput);
         suspensionTravelRow->w = suspensionTravelOutput.w;
-        SetRowXYZ(*forceAccumulatorRow, forceAccumulatorOutput);
-        SetRowXYZ(*torqueAccumulatorRow, torqueAccumulatorOutput);
+        forceAccumulatorRow->Set(forceAccumulatorOutput);
+        torqueAccumulatorRow->Set(torqueAccumulatorOutput);
         }
     }
         // The game takes the row numbers as unsigned here and works out each row's address again.
