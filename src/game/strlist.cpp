@@ -16,24 +16,25 @@ void ClearStringList(char* list, int) {
     list[0] = 0;
 }
 
-void AppendStringToList(char* list0, int size0, const char* text) {
-    char* list = list0;
-    int size = size0;
-    while (*list != 0) {
+// Adds text after the last string of the list, if it still fits. end walks to the end, left is the room behind it.
+void AppendStringToList(char* list, int size, const char* text) {
+    char* end = list;
+    int left = size;
+    while (*end != 0) {
         do {
-            size--;
-        } while (*++list != 0);
-        list++;
-        size--;
+            left--;
+        } while (*++end != 0);
+        end++;
+        left--;
     }
-    if (size > 0) {
-        SafeStrCopy(list, text, size);
-        int len = strlen(list) + 1;
-        size -= len;
-        if (size >= 1) {
-            list[len] = 0;
+    if (left > 0) {
+        SafeStrCopy(end, text, left);
+        int len = strlen(end) + 1;
+        left -= len;
+        if (left >= 1) {
+            end[len] = 0;
         } else {
-            *(list + len - 2) = 0;
+            *(end + len - 2) = 0;
         }
     }
 }
