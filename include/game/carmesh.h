@@ -5,7 +5,7 @@
 #include "game/psys.h"
 
 struct CarMeshAerial {
-    f32 unkA8;  // offset 0x0: 1 - this is the spring's stiffness
+    f32 flexibility;  // offset 0x0: 1 - this is the spring's stiffness
     s32 point;  // offset 0x4
 };
 

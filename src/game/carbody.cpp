@@ -2569,7 +2569,7 @@ void BuildSpringSystem(CarBody* car) {
             edges[i].a = i * 2;
             edges[i].b = i * 2 + 1;
             edges[i].extra = 0.0f;
-            edges[i].stiff = 1.0f - car->mesh->aerials[i].unkA8;
+            edges[i].stiff = 1.0f - car->mesh->aerials[i].flexibility;
             pins[i].idx = i * 2;
             pins[i].mtx = &car->world;
             pins[i].at = 0;
