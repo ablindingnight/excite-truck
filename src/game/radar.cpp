@@ -40,17 +40,11 @@ extern "C" {
 // Stripped by the linker; its constants come first in the pool.
 f32 RadarClampStub(f32 t) { return Clamp(t, 0.0f, 1.0f); }
 
-/* Helper name unproven */
-static inline f32 Remap(f32 x, f32 inLo, f32 inHi, f32 outLo, f32 outHi) {
-    f32 t = Clamp((x - inLo) / (inHi - inLo), 0.0f, 1.0f);
-    return outLo + t * (outHi - outLo);
-}
-
 // A point around the camera (within range) to its place in the radar rectangle lo..hi; z runs up the screen.
 // Helper name unproven.
 static inline void RadarScreenPos(V2& out, const ValVec3& p, f32 range, const V2& lo, const V2& hi) {
-    out.x = Remap(p.x, -range, range, lo.x, hi.x);
-    out.y = Remap(p.z, range, -range, lo.y, hi.y);
+    out.x = LerpRange(-range, range, lo.x, hi.x, p.x);
+    out.y = LerpRange(range, -range, lo.y, hi.y, p.z);
 }
 
 extern "C" {
