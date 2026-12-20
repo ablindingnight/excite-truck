@@ -4,6 +4,7 @@
 // with a PWM accumulator and watches the radio sensitivity. Names are guesses apart from the strings.
 // Talks to: kernel (reset callback, clock), homebtn, discerr, sysconfig (rumble setting), mem, spu (remote
 // speaker). Used by joy, physdriver, phystask, contmenu, controls, escape and mroll.
+#include "game/round.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/rjoy.h"
@@ -405,8 +406,7 @@ void StopRumble(s32 chan) { SetRemoteRumble(chan, 0.0f, 0.0f); }
 void SetControllerForceFeedbackEnabled(int, int) {}
 
 void SetRemoteRumble(s32 chan, f32 strength, f32 b) {
-    f32 v = 65535.0f * (strength - 0.01f);
-    int x = (int)(v < 0.0f ? v - 0.5f : 0.5f + v);
+    int x = Round(65535.0f * (strength - 0.01f));
     x = x > 0 ? x : 0;
     gRemoteControllers[chan].rumble = x < 0xFFFF ? x : 0xFFFF;
 }

@@ -4,6 +4,7 @@
 // re-timed and reordered, and export to "intrlude.txt"). Every function is written; the player state at
 // gInterludePlayer is still addressed by offsets in places. Names are guesses apart from the strings.
 // Talks to: phystask (car placement), cammgr (camera takeover), world, dashhelper, file.
+#include "game/round.h"
 #include "game/menumus.h"
 #include "game/camproj.h"
 #include "game/mrender.h"
@@ -1332,9 +1333,8 @@ void ApplyInterludeFade(s32* alpha) {
     if (gInterludeActive) {
         f32 t = GetInterludeTime();
         if (t < 1.0f) {
-            f32 v = 255.0f * (1.0f - t);
             int a = *alpha;
-            int x = (int)(v < 0.0f ? v - 0.5f : 0.5f + v);
+            int x = Round(255.0f * (1.0f - t));
             if (x > a) {
                 a = x;
             }

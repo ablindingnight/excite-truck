@@ -334,7 +334,7 @@ void SetupFixedCameraPose(CamRec* cr) {
     SetRotVec(&local_frame.rot, RVec3(DegToRad(preset.rot.x), DegToRad(preset.rot.y), DegToRad(preset.rot.z)));
     MulRigidMtx(&cr->pose, local_frame, &cr->carFrame);
     f32 fovv = preset.fov;
-    cr->fov = 0.017453292f * fovv;
+    cr->fov = DegToRad(fovv);
 }
 
 // As SetupFixedCameraPose, but the offset follows the car's first point (0x2450) instead of the preset's.
@@ -350,7 +350,7 @@ void SetupWheelCameraPose(CamRec* cr) {
     SetRotVec(&local_frame.rot, RVec3(DegToRad(preset.rot.x), DegToRad(preset.rot.y), DegToRad(preset.rot.z)));
     MulRigidMtx(&cr->pose, local_frame, &cr->carFrame);
     f32 fovv = preset.fov;
-    cr->fov = 0.017453292f * fovv;
+    cr->fov = DegToRad(fovv);
 }
 
 // As SetupFixedCameraPose, but the offset follows the car's second point (0x2538) instead of the preset's.
@@ -365,7 +365,7 @@ void SetupReverseWheelCameraPose(CamRec* cr) {
     SetRotVec(&local_frame.rot, RVec3(DegToRad(preset.rot.x), DegToRad(preset.rot.y), DegToRad(preset.rot.z)));
     MulRigidMtx(&cr->pose, local_frame, &cr->carFrame);
     f32 fovv = preset.fov;
-    cr->fov = 0.017453292f * fovv;
+    cr->fov = DegToRad(fovv);
 }
 
 void SetupButtCameraPose(CamRec* cr) {
@@ -376,7 +376,7 @@ void SetupButtCameraPose(CamRec* cr) {
     SetRotVec(&local_frame.rot, RVec3(DegToRad(preset.rot.x), DegToRad(preset.rot.y), DegToRad(preset.rot.z)));
     MulRigidMtx(&cr->pose, local_frame, &cr->carFrame);
     f32 fovv = preset.fov;
-    cr->fov = 0.017453292f * fovv;
+    cr->fov = DegToRad(fovv);
 }
 
 
@@ -428,7 +428,7 @@ void CalculateCameraPoseFromCarFrame(CamRec* cr) {
     SetRotVec(&local_frame.rot, RVec3(DegToRad(preset.rot.x), DegToRad(preset.rot.y), DegToRad(preset.rot.z)));
     MulRigidMtx(&cr->pose, local_frame, &f);
     f32 fovv = preset.fov;
-    cr->fov = 0.017453292f * fovv;
+    cr->fov = DegToRad(fovv);
 }
 
 void RestoreSavedCameraPose(CamRec* cr) {

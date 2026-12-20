@@ -4,6 +4,7 @@
 // Also MenuDoDemo, the real main-menu loop; boot logos and the Wii strap screen; the kiosk attract loop
 // (HandleKioskAttractLoop).
 // Talks to: mmain (caller), eve, unlocks, ident, profile, tutorial, gart, gtext.
+#include "game/round.h"
 #include "game/menumus.h"
 #include "game/mem.h"
 #include "game/dbgflag.h"
@@ -255,8 +256,7 @@ public:
                 a = MaxF(a, b);
             }
         }
-        f32 v = 255.0f * a;
-        int c = (int)(v < 0.0f ? v - 0.5f : 0.5f + v);
+        int c = Round(255.0f * a);
         c = MAX(c, 0);
         c = MIN(c, 255);
         FillScreen((c << 24) | 0xFFFFFF);

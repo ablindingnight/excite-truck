@@ -685,7 +685,7 @@ void SnowSystem::Spawn(void) {
         f32 ay = 1.0f - AbsFloat(g.y);
         f32 rx = EfxRandomFloat(-ax, ax);
         f32 ry = EfxRandomFloat(-ay, ay);
-        f32 z = near + r * (far - near);
+        f32 z = Lerp(near, far, r);
         ValVec3 p;
         p.Set(tx * z * (g.x + rx), ty * z * (g.y + ry), z);
         Add(&p);
@@ -835,7 +835,7 @@ void RainSystem::Spawn(void) {
             f32 ay = 1.0f - AbsFloat(g.y);
             f32 rx = EfxRandomFloat(-ax, ax);
             f32 ry = EfxRandomFloat(-ay, ay);
-            f32 z = near + r * (far - near);
+            f32 z = Lerp(near, far, r);
             ValVec3 p;
             p.Set(tx * z * (g.x + rx), ty * z * (g.y + ry), z);
             Add(&p);

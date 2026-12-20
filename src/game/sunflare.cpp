@@ -1,6 +1,7 @@
 // Sun and lens flare (0x80291784-0x802924E8, "flare.val", "burst.tex"): a sun sprite and up to 8 flare
 // sprites strung along a rod through the screen centre, shown only on clear days. Names are guesses.
 // Talks to: weather, trkefx, mrender, texture, gx, sky.
+#include "game/clamp01.h"
 #include "game/graf.h"
 #include "game/common.h"
 #include "game/vidsetup.h"
@@ -307,8 +308,7 @@ void SetSunColor(u32 rgb) {
 
 void SetSunFlareIntensity(f32 intensity) {
     if (gSunFlareEnabled) {
-        intensity = (1.0f < intensity) ? 1.0f : intensity;
-        intensity = (intensity > 0.0f) ? intensity : 0.0f;
+        intensity = Clamp01(intensity);
         gSunSprite.color = ((int)(255.0f * intensity) << 24) | (gSunSprite.color & 0xFFFFFF);
         SunFlare* flare = gSunFlareSet.flares;
         for (int i = 0; i < gSunFlareSet.count; flare++, i++) {

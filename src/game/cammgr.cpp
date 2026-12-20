@@ -124,8 +124,8 @@ void ResetCamShake(CamShake* s) {
 void InitializeShakeEntries(void) {
     ShakeEntry* entry = gCamShakeTable;
     for (int i = 0; i < 100; i++) {
-        entry->x = 0.017453292f * GetRandomFloatInRange(6, -gCamShakeMaxX, gCamShakeMaxX);
-        entry->y = 0.017453292f * GetRandomFloatInRange(6, -gCamShakeMaxY, gCamShakeMaxY);
+        entry->x = DegToRad(GetRandomFloatInRange(6, -gCamShakeMaxX, gCamShakeMaxX));
+        entry->y = DegToRad(GetRandomFloatInRange(6, -gCamShakeMaxY, gCamShakeMaxY));
         entry->n = RandomIntInRange(6, gCamShakeMinTime, gCamShakeMaxTime);
         entry++;
     }
@@ -147,8 +147,8 @@ void UpdateCamShake(CamShake* s, s32 now, int paused) {
     s->t = Ease((f32)s->acc / (f32)gCamShakeTable[s->idx].n);
     ShakeEntry* current_sample = &gCamShakeTable[s->idx];
     ShakeEntry* next_sample = &gCamShakeTable[(s->idx + 1) % 100];
-    s->x = current_sample->x + s->t * (next_sample->x - current_sample->x);
-    s->y = current_sample->y + s->t * (next_sample->y - current_sample->y);
+    s->x = Lerp(current_sample->x, next_sample->x, s->t);
+    s->y = Lerp(current_sample->y, next_sample->y, s->t);
 }
 
 // out = from + dir * scale (0x10), lifted by |dir| * rise (0x14).
@@ -974,7 +974,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     if (!IsPhysicsPaused()) {
         f32 r = RumbleForSpeed(c->car->speed);
         if (!c->reset && !c->carReset) {
-            c->speedFrac = c->speedFrac + 0.05f * (r - c->speedFrac);
+            c->speedFrac = Lerp(c->speedFrac, r, 0.05f);
         } else {
             c->speedFrac = r;
         }

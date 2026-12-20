@@ -143,7 +143,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
         d = PSVECDotProduct(&v, &n);
         t = time / ramp;
         t = Clamp(t, 0.0f, 1.0f);
-        target = vel + t * (depth - vel);
+        target = Lerp(vel, depth, t);
         AddScaledVec3(&p, car->mtx.pos, v, 0.016683351f);
         dist = PlaneDist(&n, &p, &owner->frame->pos);
         // Unused, as in the game: only the compare of the stored distance is left (what it fed is unproven).

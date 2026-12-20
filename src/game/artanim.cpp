@@ -373,7 +373,7 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
             n = frames[k];
             key->t = t0 + ArtGetKeyTime(n, named, &prev->t);
             if (n->Has("spin")) {
-                AxisQuat(&key->q, ValV3(0.0f, 0.0f, -(0.017453292f * n->GetFloat("spin", 0.0f))));
+                AxisQuat(&key->q, ValV3(0.0f, 0.0f, -DegToRad(n->GetFloat("spin", 0.0f))));
             } else {
                 const char* q = n->GetString("q", "0,0,0,1");
                 if (sscanf(q, "%f,%f,%f,%f", &key->q.x, &key->q.y, &key->q.z, &key->q.w) != 4) {

@@ -119,8 +119,8 @@ void GetStartLine(V2* pos, V2* dir) {
     it.Locate((V2*)path->points, 0, &h, 0);
     IdealPoint* n = FindStartLineSegment(path->points, h.seg, line);
     for (f32 t = 0.0f; t < 1.0f; t += 0.025f) {
-        pos->x = n->pos.x + t * (n->next->pos.x - n->pos.x);
-        pos->y = n->pos.y + t * (n->next->pos.y - n->pos.y);
+        pos->x = Lerp(n->pos.x, n->next->pos.x, t);
+        pos->y = Lerp(n->pos.y, n->next->pos.y, t);
         if (ProjectVectorOntoDirection(&path->points->dir, pos, &path->points->pos) >= 0.0f) {
             break;
         }

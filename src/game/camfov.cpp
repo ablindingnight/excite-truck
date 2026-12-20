@@ -140,9 +140,9 @@ f32 CalculateCameraFieldOfView(const CamRec* cr) {
     } else if (IsPhysicsPaused() || IsLoadingActive() || cr->car->airborne < 1) {
         r = cr->lastFov;
     } else if (boost && GetDeityCar(cr->car->index)->State()->mode != 1) {
-        r = cr->lastFov + 0.05f * (r - cr->lastFov);
+        r = Lerp(cr->lastFov, r, 0.05f);
     } else {
-        r = cr->lastFov + 0.02f * (fov - cr->lastFov);
+        r = Lerp(cr->lastFov, fov, 0.02f);
     }
     return r;
 }
@@ -481,7 +481,7 @@ void UpdatePhysicsChaseCamera(int mode, int prev, CamRec* c) {
         if (c->car->look_back) {
             on *= -1.0f;
         }
-        c->view_direction_state = c->view_direction_state + 0.1f * (on - c->view_direction_state);
+        c->view_direction_state = Lerp(c->view_direction_state, on, 0.1f);
         ValVec3* forward;
         int reverse = c->view_direction_state < 0.0f;
         int back = PSVECDotProduct(&c->trailPose.rot.z, &c->carVel) < 0.0f;
@@ -514,7 +514,7 @@ void UpdatePhysicsChaseCamera(int mode, int prev, CamRec* c) {
         c->trailPose.rot.z.z = d.z * inv;
         f32 t = Ramp(PSVECMag(&c->carVel), Mph(3.0f), Mph(63.0f));
         f32 s = EaseQuadratic(t, -0.5f);
-        s = s + 0.9f * (c->headingEase - s);
+        s = Lerp(s, c->headingEase, 0.9f);
         c->headingEase = s;
         ValVec3 f = c->carFrame.rot.z;
         if (reverse) {
@@ -530,7 +530,7 @@ void UpdatePhysicsChaseCamera(int mode, int prev, CamRec* c) {
         f.y *= inv2;
         f.z *= inv2;
         if (PSVECDotProduct(&f, &c->trailPose.rot.z) > -0.95f) {
-            f32 w = s + 0.7f * (1.0f - s);
+            f32 w = Lerp(s, 1.0f, 0.7f);
             c->trailPose.rot.z = RVec3(Lerp(f.x, c->trailPose.rot.z.x, w), Lerp(f.y, c->trailPose.rot.z.y, w),
                                        Lerp(f.z, c->trailPose.rot.z.z, w));
         } else {
@@ -630,7 +630,7 @@ void UpdateChaseCameraView(CamRec* c) {
         } else {
             k = EaseQuadratic(t, -0.5f);
         }
-        s = k + 0.9f * (c->headingEase - k);
+        s = Lerp(k, c->headingEase, 0.9f);
         c->headingEase = s;
         ValVec3 f = c->carFrame.rot.z;
         if (moving) {
@@ -645,7 +645,7 @@ void UpdateChaseCameraView(CamRec* c) {
         f.x *= inv2;
         f.y *= inv2;
         f.z *= inv2;
-        f32 w = s + 0.7f * (1.0f - s);
+        f32 w = Lerp(s, 1.0f, 0.7f);
         c->trailPose.rot.z = RVec3(Lerp(f.x, c->trailPose.rot.z.x, w), Lerp(f.y, c->trailPose.rot.z.y, w),
                                    Lerp(f.z, c->trailPose.rot.z.z, w));
     } else {

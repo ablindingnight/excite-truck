@@ -6,6 +6,7 @@
 // Types include PCAR, ACAR, TRLR, STAT, BALL and OBST. UpdatePhysicsTick is the tick; PackPhysicsState
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
+#include "game/round.h"
 #include <stddef.h>
 #include "game/prof.h"
 #include "game/menumus.h"
@@ -629,7 +630,7 @@ int GetPhysicsTicksToRun(PhysClock* clock) {
         d = d < 50000 ? d : 50000;
         tick = 16683.0f * speed;
         clock->last = now;
-        ti = (int)(tick < 0.0f ? tick - 0.5f : 0.5f + tick);
+        ti = Round(tick);
         if (!gPhysicsPaused) {
             gPhysicsTickAlpha += (f32)d / (f32)(ti < 1 ? 1 : ti);
         }
