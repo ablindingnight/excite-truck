@@ -2203,9 +2203,7 @@ Input::Input(int x, int y, int width, int height, char* buffer, int capacity, in
     cursor = strlen(buffer);
     AddWidgetNotify(this, 0, buffer, this->capacity * this->stride);
     if (second) {
-        int height = GetImageHeight(second);
-        int width = Width();
-        SetWidgetSize(this, width, height);
+        SetWidgetSize(this, Width(), GetImageHeight(second));
     }
 }
 // Never called (stripped from the game); kept because the game has its message. Helper name and body unproven.
@@ -2639,9 +2637,7 @@ IntSlider::IntSlider(int x, int y, int width, int height, int* value, int minimu
     background = gxGetImage("slider1.img");
     marker = gxGetImage("slider2.img");
     if (background) {
-        int height = GetImageHeight(background);
-        int width = Width();
-        SetWidgetSize(this, width, height);
+        SetWidgetSize(this, Width(), GetImageHeight(background));
     }
     dragging = 0;
     focus = 0;
@@ -2751,9 +2747,7 @@ ScrollBar::ScrollBar(int x, int y, int width, int height, ListViewport* view, in
         int width = GetImageWidth(this->track);
         SetWidgetSize(self, width, self->bottom - self->top);
     } else {
-        int height = GetImageHeight(this->track);
-        int width = self->Width();
-        SetWidgetSize(self, width, height);
+        SetWidgetSize(self, self->Width(), GetImageHeight(this->track));
     }
     this->view = view;
     this->horizontal = horizontal;
