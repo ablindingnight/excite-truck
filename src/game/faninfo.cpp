@@ -16,8 +16,6 @@
 #include "game/mapcell.h"
 
 extern "C" {
-void WaitForAsyncResourceSet(const char* name);
-int ReleaseResource(void* res);
 u32 GetLayerWeight(short x, short z, int layer);
 }
 

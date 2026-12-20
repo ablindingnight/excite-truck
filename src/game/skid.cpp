@@ -60,8 +60,6 @@ void AddSkidRibbonSegment(const ValVec3* p, const ValVec3* a, const ValVec3* b, 
 }
 
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
-
 extern const f32 kSkidLodBias = log2(2.2222223f);
 u8 gSkidMarksReady;
 SkidPt* gSkidPointPool;     // point pool

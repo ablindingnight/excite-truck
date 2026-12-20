@@ -956,8 +956,6 @@ public:
     FixedSimpleArray<Entry, 10> list;  // offset 0x18
 };
 
-int IsUnlockAll(void);
-
 extern "C" {
 int IsCareerDone(int i);
 

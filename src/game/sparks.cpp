@@ -45,8 +45,6 @@ void SpawnExplosionSmoke(const void* , const ValVec3* , f32 );
 }
 
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
-
 #include "game/mat3_inl.h"
 #include "game/vec3_inl.h"
 

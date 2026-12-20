@@ -8,6 +8,7 @@
 #include "game/carlisten.h"
 #include "game/mem.h"
 #include "game/common.h"
+#include "game/physics.h"
 #include "game/gamemode.h"
 #include "game/phystask.h"
 #include "game/res.h"
@@ -65,9 +66,6 @@ void DropAttachedVolumeToGround(StaticCollObject* obj);
 extern "C" {
 void HandleCarHitSObj(StaticCollObject* obj, const RVec3* pos, CarBody* car);
 }
-
-
-extern s32 gPhysicsFrame;
 
 
 extern "C" {
@@ -290,7 +288,6 @@ static inline f32 ClampExt(f32 v, f32 e) {
     return MaxF(v, -e);
 }
 
-extern f32 __float_epsilon[];  // FLT_EPSILON
 void ProcessCollisionResponse(CollShape* a, CollShape* b, const ValVec3& at, const ValVec3& f,
                               const ValVec3& n, int surface);     // collision sound
 
@@ -584,8 +581,6 @@ int CollideSphereWithPoint(CollShape* shape, const RVec3* sphere_center, const R
 void SphereCollidePoint(SphereShape* sphere, const RVec3* contact_point, int surface, CollShape* other_shape) {
     CollideSphereWithPoint(sphere, &sphere->world_center, contact_point, surface, other_shape, sphere->radius);
 }
-
-extern f32 __float_epsilon[];  // FLT_EPSILON
 
 // Sphere (c, r) of p against sphere (d, s) of q: reports the contact (normal flattened in y) to the
 // volume that has an owner.
@@ -1533,8 +1528,6 @@ f32 CalculateContactImpulse(const RVec3* com, const RVec3* contact_velocity, con
     return 0.0f;
 }
 
-extern f32 __float_epsilon[];       // FLT_EPSILON
-
 // Clips the ray parameter range [*tmin, *tmax] against the slab |o + t*d| <= r.
 int ClipRayToSlab(f32* tmin, f32* tmax, f32 origin, f32 direction, f32 half_extent) {
     if ((f32)__fabs(direction) <= __float_epsilon[0]) {
@@ -1958,7 +1951,6 @@ void BoxSphereShape::Reset(void) {
     }
 }
 
-extern f32 gPhysicsTime;  // race time
 extern "C" void CollisionSoundWaterEntry(CollShape* shape, const RVec3* at, const RVec3* velocity);
 
 // Box (half extents at 0x58) on the ground: each of the eight corners below the track height gets a spring

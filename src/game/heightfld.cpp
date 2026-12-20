@@ -84,9 +84,6 @@ struct Deform {
     } terms[3];
 };
 
-extern "C" {
-void WaitForAsyncResourceSet(const char* name);
-}
 
 
 f32 gHeightMorphWeights[75];          // layer weights

@@ -34,10 +34,7 @@
 #include "game/gx.h"
 #include "game/uiapi.h"
 #include "game/res.h"
-
-extern "C" {
-int fn_80265D58(void);
-}
+#include "game/heapmark.h"
 
 #include "game/raceresultentry.h"
 

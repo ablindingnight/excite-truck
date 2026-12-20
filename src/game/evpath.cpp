@@ -12,6 +12,7 @@ class Window;
 #include "game/mem.h"
 #include "game/uiobjs.h"
 #include "game/common.h"
+#include "game/pathcareer.h"
 #include "game/stattype.h"
 #include "game/uidraw.h"
 #include "game/eventpath.h"
@@ -599,8 +600,6 @@ int CanLeaveCupScreen(int) {
 
 }  // extern "C"
 
-int IsUnlockAll(void);
-
 extern "C" {
 
 // Moves the cursor to the current event's slot; returns whether it is selectable.
@@ -1120,7 +1119,6 @@ void FreeEvPathAssets(void) { FreeEvPathUIObjects(); }
 
 #include "game/sessionscreen.h"
 
-const char* GetCareerCompletedChassis(void);
 const char* GetCareerCompletedReason(void);
 
 extern "C" {

@@ -13,6 +13,7 @@ struct HighScore;
 #include <string.h>
 
 #include "game/common.h"
+#include "game/sfline.h"
 #include "game/stattype.h"
 #include "game/voldash.h"
 #include "game/gtext.h"
@@ -77,9 +78,6 @@ struct RaceGoals {
 
 class LocString;
 
-extern "C" {
-void GetStartLine(V2* center, V2* dir);
-}  // extern "C"
 extern "C" {
 f32 CalculateTimeLimit(s32 event, s32 difficulty);
 }
