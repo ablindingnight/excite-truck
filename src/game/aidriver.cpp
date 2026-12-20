@@ -36,9 +36,6 @@ void FreeAiObstacles(void);
 void ClearAiSkillActive(void);
 void ResetCatchupState(void);
 void TickCatchup(void);
-// Kept private until tutorial's TCar view shares CarBody's type.
-// Kept private until tutorial's TCar view shares CarBody's type.
-// Kept private until tutorial's TCar view shares CarBody's type.
 }
 
 class IDriver;

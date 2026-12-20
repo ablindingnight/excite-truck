@@ -83,7 +83,6 @@ CreditsKeyEnabler* gCreditsKeyEnabler;
 u8 gCreditsSkippable;
 
 
-void* __construct_new_array(void*, void*, void*, unsigned long, unsigned long);
 void ParseCreditItem(CreditItemFields* self, ValueNode* node);
 }
 extern "C" {
