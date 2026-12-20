@@ -604,18 +604,16 @@ void DrawStyledLabel(int style, f32 x, f32 y, f32 depth, f32 width, f32 height, 
         if (frame == 1) {
             int suffix = (int)s->ext_art;
             if (suffix >= 0) {
-                f32 w;
-                f32 h = GetArtHeight(s->art, current);
-                w = GetPictureWidth(s->art, (int)s->ext_art);
-                f32 dx = GetPictureWidth(s->art, current);
-                DrawArtPictureRect(s->art, px+dx, py, 0.0f, w, h, suffix, 0xFFFFFFFF);
+                DrawArtPictureRect(s->art, px + GetPictureWidth(s->art, current), py, 0.0f,
+                                   GetPictureWidth(s->art, (int)s->ext_art), GetArtHeight(s->art, current),
+                                   suffix, 0xFFFFFFFF);
             }
         }
         if (s->button_art && frame == 1) {
             int overlay = (int)s->button_picture;
-            f32 h = GetArtHeight(s->button_art, overlay);
-            f32 w = GetPictureWidth(s->button_art, (int)s->button_picture);
-            DrawArtPictureRect(s->button_art, px+s->button_x, py+s->button_y, 0.0f, w, h, overlay, 0xFFFFFFFF);
+            DrawArtPictureRect(s->button_art, px + s->button_x, py + s->button_y, 0.0f,
+                               GetPictureWidth(s->button_art, (int)s->button_picture),
+                               GetArtHeight(s->button_art, overlay), overlay, 0xFFFFFFFF);
         }
     } else if (alternate) {
         f32 px, py;
