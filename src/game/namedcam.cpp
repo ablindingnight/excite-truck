@@ -216,7 +216,7 @@ void SetNamedCamera(const char* name, int blend) {
     if (blend) {
         StartNamedCamTransition(&gLiveNamedCam.pose, &c->pose, 0, 0x22, gLiveNamedCam.fov, c->fov, 1.0f);
     } else {
-        memcpy(&gLiveNamedCam, c, 0x48);
+        memcpy(&gLiveNamedCam, c, sizeof(gLiveNamedCam));
         gNamedCamTransitions[0].active = 0;
     }
 }
@@ -229,7 +229,7 @@ void ActivateNamedCamera(const char* name, int mode) {
         GetCameraPoseAndFov(0, &pose, &fov);
         StartNamedCamTransition(&pose, &c->pose, 0, 0x22, fov, c->fov, 2.0f);
     } else {
-        memcpy(&gLiveNamedCam, c, 0x48);
+        memcpy(&gLiveNamedCam, c, sizeof(gLiveNamedCam));
         gNamedCamTransitions[0].active = 0;
     }
 }
