@@ -339,38 +339,38 @@ extern "C" void SetOrSyncOptionBool(ControlValueTableHandle object, const char* 
 }
 
 extern "C" void ResetControls(int controller, int reset, int write) {
-const ControlKeyDefaultFields* value;
 Binding input;
-const ControlActionInfoFields* info;
 ControlValueTableHandle table;
 input.pad = controller;
 input.latched = 0;
 table = controller + 8;
-info = all_controls;
-for (int i = 0; i < 29; i++, info++) {
-    const ControlActionDescriptorFields* defaults = FindDefaultControl(info->key);
+for (int i = 0; i < 29; i++) {
+    const ControlActionDescriptorFields* defaults = FindDefaultControl(all_controls[i].key);
     if (defaults) {
         input.type = 0;
-        if (!reset) SaveInputBinding(&input, info->key, table);
-        if (input.type == 0) SetOptionString(table, info->key, defaults->defaultValue);
+        if (!reset) SaveInputBinding(&input, all_controls[i].key, table);
+        if (input.type == 0) SetOptionString(table, all_controls[i].key, defaults->defaultValue);
     } else
-        SetOptionString(table, info->key, "");
+        SetOptionString(table, all_controls[i].key, "");
 }
-    value = gDefaultControlOptions;
-    for (int i = 0; i < 8; i++, value++) SetOptionString(table, value->key, value->value);
+    for (int i = 0; i < 8; i++) {
+        SetOptionString(table, gDefaultControlOptions[i].key, gDefaultControlOptions[i].value);
+    }
     SetOrSyncOptionBool(table, "force_feedback", 1, write);
 }
 
 extern "C" void SaveControllerAssignments(void) {
     gSavedControllerCount = LeagueGetPlayerCount();
-    int* out = gSavedPlayerControllers;
-    for (int i = 0; i < gSavedControllerCount; out++, i++) *out = GetPlayerController(i);
+    for (int i = 0; i < gSavedControllerCount; i++) {
+        gSavedPlayerControllers[i] = GetPlayerController(i);
+    }
 }
 
 extern "C" void RestoreControllerAssignments(void) {
     LeagueSetPlayerCount(gSavedControllerCount);
-    int* controller_slot = gSavedPlayerControllers;
-    for (int i = 0; i < gSavedControllerCount; controller_slot++, i++) SetPlayerController(*controller_slot, i);
+    for (int i = 0; i < gSavedControllerCount; i++) {
+        SetPlayerController(gSavedPlayerControllers[i], i);
+    }
     gSavedControllerCount = -1;
 }
 
@@ -478,14 +478,13 @@ extern "C" void FillControlsTable(ControlsTable* self) {
     Binding input;
     input.pad = self->controller;
     input.latched = 0;
-    const ControlActionDescriptorFields* action = gDefaultControls;
-    for (int row = 0; row < 17; row++, action++) {
-        const char* title = get_control_info(action->key)->displayName;
+    for (int row = 0; row < 17; row++) {
+        const char* title = get_control_info(gDefaultControls[row].key)->displayName;
         self->Set(row, 0, title, 0);
         // The original calls the configuration object's virtual slot +0x70.
         // Its class name and the map's concrete type are deliberately unknown.
         ControlValueTableHandle map = self->inputConfig->OptionSection();
-        SaveInputBinding(&input, action->key, map);
+        SaveInputBinding(&input, gDefaultControls[row].key, map);
         char text[20];
         if (input.type == 0) {
             SafeStrCopy(text, gNothingText, 20);
