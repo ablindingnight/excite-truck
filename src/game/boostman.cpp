@@ -112,14 +112,10 @@ void FreeArenaBound(void* p);
 void RenderBoostArea(BoostArea* area, u32 color);
 }
 
-static inline void Vertex(u32 color, int idx, const Spot& position, f32 u, f32 v) {
-    AddStripDrawVertex(position.x, position.y, position.z, u, v, color, idx);
-}
-
 
 inline void BoostVtx::Emit(u32 draw_color, int idx) {
     color = draw_color;
-    Vertex(color, idx, pos, u, v);
+    AddStripDrawVertex(pos, u, v, color, idx);
 }
 
 inline int Max(int a, int b) { return b > a ? b : a; }
@@ -365,7 +361,7 @@ void RenderBoostArea(BoostArea* area, u32 color) {
                 int k = area->Index(x, j);
                 vertex->color = color;
                 vertex = &vertices[k];
-                Vertex(vertex->color, 1, vertex->pos, vertex->u, vertex->v);
+                AddStripDrawVertex(vertex->pos, vertex->u, vertex->v, vertex->color, 1);
                 area->Vtx(i, j)->Emit(color, 1);
             }
         }

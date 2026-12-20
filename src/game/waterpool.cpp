@@ -568,12 +568,7 @@ void UpdateWaterPool(WaterPool* pool) {
     UpdateWaterSimulation(pool);
 }
 
-/* Helper names unproven: one textured vertex (boostman.cpp has one like it), and one of the pool's. */
-static inline void Vertex(const Vec& q, f32 u, f32 v, u32 color, int idx) {
-    AddStripDrawVertex(q.x, q.y, q.z, u, v, color, idx);
-}
-
-static inline void DrawVertex(const PoolVtx& v, int idx) { Vertex(v.pos, v.s, v.t, v.color, idx); }
+static inline void DrawVertex(const PoolVtx& v, int idx) { AddStripDrawVertex(v.pos, v.s, v.t, v.color, idx); }
 
 void DrawWaterPool(WaterPool* pool) {
     int n = (pool->ny - 1) * (pool->nx * 2);

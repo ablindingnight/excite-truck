@@ -1168,10 +1168,6 @@ void ExhaustTorchMan::Load(void) {
     cell = 1.0f / grid;
 }
 
-static inline void Vertex(u32 color, int idx, const ValVec3& pos, f32 u, f32 v) {
-    AddStripDrawVertex(pos.x, pos.y, pos.z, u, v, color, idx);
-}  /* Helper name unproven */
-
 void ExhaustTorchMan::DrawEdge(const ValVec3* center, int frame, const ValVec3* right, const ValVec3* up, f32 len) {
     ValVec3 corners[4];
     f32 u0;
@@ -1184,10 +1180,10 @@ void ExhaustTorchMan::DrawEdge(const ValVec3* center, int frame, const ValVec3* 
     AddScaledVec3(&corners[1], corners[0], *right, 2.0f * len);
     AddScaledVec3(&corners[2], corners[0], *up, -2.0f * len);
     AddScaledVec3(&corners[3], corners[1], *up, -2.0f * len);
-    Vertex(0xC0FFFFFF, 0, corners[0], u0, v0);
-    Vertex(0xC0FFFFFF, 0, corners[1], u1, v0);
-    Vertex(0xC0FFFFFF, 1, corners[2], u0, v1);
-    Vertex(0xC0FFFFFF, 1, corners[3], u1, v1);
+    AddStripDrawVertex(corners[0], u0, v0, 0xC0FFFFFF, 0);
+    AddStripDrawVertex(corners[1], u1, v0, 0xC0FFFFFF, 0);
+    AddStripDrawVertex(corners[2], u0, v1, 0xC0FFFFFF, 1);
+    AddStripDrawVertex(corners[3], u1, v1, 0xC0FFFFFF, 1);
 }
 
 void ExhaustTorchMan::DrawFace(const TorchEntry* torch_entry, int frame, f32 len) {
@@ -1201,18 +1197,18 @@ void ExhaustTorchMan::DrawFace(const TorchEntry* torch_entry, int frame, f32 len
     AddScaledVec3(&corners[1], corners[0], torch_entry->pose.rot.y, 2.0f * len);
     AddScaledVec3(&corners[2], corners[0], torch_entry->pose.rot.z, 2.0f * len);
     AddScaledVec3(&corners[3], corners[1], torch_entry->pose.rot.z, 2.0f * len);
-    Vertex(0xC0FFFFFF, 0, corners[0], u0, v0);
-    Vertex(0xC0FFFFFF, 0, corners[1], u1, v0);
-    Vertex(0xC0FFFFFF, 1, corners[2], u0, v1);
-    Vertex(0xC0FFFFFF, 1, corners[3], u1, v1);
+    AddStripDrawVertex(corners[0], u0, v0, 0xC0FFFFFF, 0);
+    AddStripDrawVertex(corners[1], u1, v0, 0xC0FFFFFF, 0);
+    AddStripDrawVertex(corners[2], u0, v1, 0xC0FFFFFF, 1);
+    AddStripDrawVertex(corners[3], u1, v1, 0xC0FFFFFF, 1);
     AddScaledVec3(&corners[0], torch_entry->pose.pos, torch_entry->pose.rot.x, -len);
     AddScaledVec3(&corners[1], corners[0], torch_entry->pose.rot.y, 2.0f * len);
     AddScaledVec3(&corners[2], corners[0], torch_entry->pose.rot.x, 2.0f * len);
     AddScaledVec3(&corners[3], corners[1], torch_entry->pose.rot.x, 2.0f * len);
-    Vertex(0xC0FFFFFF, 0, corners[0], u0, v0);
-    Vertex(0xC0FFFFFF, 0, corners[1], u1, v0);
-    Vertex(0xC0FFFFFF, 1, corners[2], u0, v1);
-    Vertex(0xC0FFFFFF, 1, corners[3], u1, v1);
+    AddStripDrawVertex(corners[0], u0, v0, 0xC0FFFFFF, 0);
+    AddStripDrawVertex(corners[1], u1, v0, 0xC0FFFFFF, 0);
+    AddStripDrawVertex(corners[2], u0, v1, 0xC0FFFFFF, 1);
+    AddStripDrawVertex(corners[3], u1, v1, 0xC0FFFFFF, 1);
 }
 
 void ExhaustTorchMan::DrawEdges(void) {
