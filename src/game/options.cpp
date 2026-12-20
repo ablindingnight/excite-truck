@@ -124,7 +124,7 @@ void SetOptionFloatValue(int section, const char* name, f32 setting) {
     FindOrCreateOptionItem(&it, section, name);
     it->value.f = setting;
     it->value.i = (int)setting;
-    it->value.b = 0.0f != setting;
+    it->value.b = setting != 0.0f;
     sprintf(it->value.s, "%f", setting);
     it->type = 4;
 }
