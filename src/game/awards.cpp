@@ -191,10 +191,9 @@ inline void Results::Reset(void) {
     scales[1].Set(1.0f, 0.0f, 0.0f, 0.0f);
     scales[2].Set(1.0f, 0.0f, 0.0f, 0.0f);
     scales[3].Set(1.0f, 0.0f, 0.0f, 0.0f);
-    ValVec4* recordScale = scales + 4;
-    int remaining = 5;
-    while (remaining--) {
-        (recordScale++)->Set(1.0f, 0.0f, 0.0f, 0.0f);
+    int i = 4;
+    while (i < 9) {
+        scales[i++].Set(1.0f, 0.0f, 0.0f, 0.0f);
     }
     nameScale.Set(1.0f, 0.0f, 0.0f, 0.0f);
     if (anim) {
