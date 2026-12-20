@@ -397,8 +397,7 @@ void StepPSysWithForce(PSys* sys, const RVec3& org, const RVec3& up, const RVec3
 // Keeps particles [first, last) out of a box (frame m, half extents half): a particle that ends the step inside
 // is pushed back out through the face it came in by. Optionally returns the weighted mean of the pushed
 // particles (center) and their accumulated push (push).
-// The body of PushPSysFromBox (inline, name unproven): its vectors are declared where they are constructed; as an
-// inline body their stack slots ascend in construction order (sum, force, was, p, q, prev, v, d), as in retail.
+// Inline implementation of PushPSysFromBox. Helper name unproven.
 static inline void BoxPush(PSys* sys, const ValMatrix* box_frame, const RVec3& half, const RVec3& vel, int first,
                            int last, RVec3* center, RVec3* push) {
     if (last < 0) {

@@ -13,8 +13,7 @@ extern "C" void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t) {
     f32 cosom = a->w * b->w + a->x * b->x + a->y * b->y + a->z * b->z;
     if (cosom < 0.0f) {
         cosom = -cosom;
-        // The source quaternion is flipped in place although it comes in as const: retail loads it above the
-        // stack saves, which needs the const, and negates with the scale inline.
+        // Negates source quaternion a in place to take the shortest arc despite its const parameter.
         QuatScale((Quat*)a, a, -1.0f);
     }
     f32 sinom = sqrtf(AbsD(1.0f - cosom * cosom));

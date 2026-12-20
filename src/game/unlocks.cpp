@@ -33,8 +33,7 @@ struct ChassisUnlock {
 
 u8 gAllUnlocked;
 ValueTable* gUnlockTable;
-// The chassis list lives in a wrapper object (its registered dtor is the wrapper's implicit one);
-// the unlockables list is a plain FixedSimpleArray.
+// Chassis unlock table (stored in its own wrapper struct alongside the flat unlockables list).
 struct ChassisTable {
     FixedSimpleArray<ChassisUnlock, 32> list;
 };

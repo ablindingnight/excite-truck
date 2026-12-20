@@ -1,8 +1,7 @@
 // The memory card dialog (0x80245080-0x8024683C): its messages, choices and save progress, and installing/removing it as
 // the active dialog. When "mc_dialog.lyt" loads, the dialog is a layout menu; otherwise it falls back to a plain
-// background drawn by the MemCardDialogBg member. Class and field names are inferred from the retail callers and
-// resource names. The classes are file-local: their inline methods come out after the static initializer, and their
-// strings share the file's pool.
+// background drawn by the MemCardDialogBg member. Class and field names are inferred from callers and
+// resource names.
 // Main types: MemCardDialogMgr, MemCardDialogBg.
 // Talks to: gtext, gart, uidraw, image, res, kernel.
 #include "game/mem.h"
@@ -403,8 +402,6 @@ inline void MemCardDialogMgr::ShowMsg(const McMsg* message) {
 }
 
 // Runs a memory card choice dialog (up to four options) on the layout, or on the plain background.
-
-// cfg is a pointer to const (retail loads through it float above the stores to this->cfg and the choice copies).
 inline int MemCardDialogMgr::Run(const McDialogCfg* cfg) {
     if (!layout) {
         return bg.Run(cfg);

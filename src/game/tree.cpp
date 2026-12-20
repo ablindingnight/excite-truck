@@ -196,8 +196,6 @@ ValueTable* gTreeClassTable;
 TListFile* gTreeListFile;
 TreePreloader* gTreePreloaderPtr;
 
-// Its implicit destructor (SimpleArray's inlined) is emitted at the end of this unit and registered by __sinit; it is
-// the function at 0x802BE30C that the split used to give faninfo as "~FanCell" (aids audit 2, 2026-11-17).
 FixedSimpleArray<TreeType, 16> gTreeTypes;
 
 extern "C" {

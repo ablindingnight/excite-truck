@@ -243,7 +243,7 @@ extern "C" void UIBeginMode(int mode) {
     lbl_8055EF3C = -1;
     gUIWidgetGroup = -1;
     if (timer) {
-        ((void (*)(const char*, int))LoadTimerEnd)("-UIBegin", 0);  // retail passes a second argument (0)
+        ((void (*)(const char*, int))LoadTimerEnd)("-UIBegin", 0);  // LoadTimerEnd takes one arg, but this call site passes an unused trailing 0
     }
     SafeStrCopy(gLastLayoutName, gFirstLayoutName, 100);
     const char* label = lite ? "UIBeginLite" : "UIBegin";

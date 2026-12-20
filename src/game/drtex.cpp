@@ -346,7 +346,7 @@ void SwizzlePal8Texture(GXTexDesc* d, const char*) {
     SetMemAlignment(0x20);
     u8* tmp = new ("pal8_tmp") u8[w * h];
     memcpy(tmp, tex, w * h);
-    // Rows read by index (retail re-derives src + y*w + x for the unrolled remainder; a walking pointer carries over).
+    // Swizzle linear 8-bit paletted texels into 8x4 GX tiles.
     const u8* src = tmp;
     for (int y = 0; y < h; y++) {
         for (int x = 0; x < w; x++) {

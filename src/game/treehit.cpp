@@ -79,10 +79,6 @@ LastHit gLastTreeHits[kRaceCarSlots];
 
 #include "game/carlisten.h"
 
-// Same class as betarace's/actseq's IPickupListener (AddRaceListener registers it): the name must match so that the
-// linker keeps one copy of the table.
-
-
 extern "C" {
 TreeClass* FindTreeClassById(int id);
 void EndTreeShake(Shake* shake);

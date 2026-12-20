@@ -31,8 +31,7 @@
 void* gFriendlyNames;  // the FriendlyNames state on the screen's stack, while there is one
 
 
-// A record line's car icon: a menu state. Same shape as recscreen's. Declared before FriendlyNames: the compiler
-// emits vtables in reverse declaration order.
+// A record line's car icon menu state (shared layout with recscreen).
 namespace {
 #include "game/recordicon.h"
 }  // namespace
