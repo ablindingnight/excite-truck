@@ -92,12 +92,17 @@ static inline IV2& operator-=(IV2& a, const IV2& b) {
 }
 
 
+struct CamEvent;
+
 // One timed event: 0x30C bytes, kept sorted by (time, order).
 struct InterludeEvent {
     f32 time;   // offset 0x0: < -1 = deleted
     s32 order;  // offset 0x4: tie-break between events at the same time
     s32 type;   // offset 0x8
     u8 body[0x300];
+
+    const CamEvent* AsCamera() const { return (const CamEvent*)this; }
+    CamEvent* AsCamera() { return (CamEvent*)this; }
 };
 
 struct SoundEvent {
@@ -656,7 +661,7 @@ void LoadInterlude(const char* name) {
             strncpy(((DebugEvent*)event)->msg, node->GetValue("msg"), 0x17);
             break;
         case kIlEventCamera: {
-            CamEvent* camera_event = (CamEvent*)event;
+            CamEvent* camera_event = event->AsCamera();
             f32 fov = node->GetFloat("fov", 90.0f);
             camera_event->fov = 0.017453292f * fov;
             const ValVec3& o = node->GetVec3("origin");
@@ -915,7 +920,7 @@ void debug_event(void) {
             break;
         }
         case kIlEventCamera: {
-            CamEvent* camera_event = (CamEvent*)event;
+            CamEvent* camera_event = event->AsCamera();
             CamPlay* camera_play = &gInterludePlayer.play;
             camera_play->start = camera_event->time;
             camera_play->end = camera_event->end;
@@ -1502,11 +1507,6 @@ void BeginInterludeTimeEdit(void) {
     sprintf(gInterludeInputLine, "%.2f", gInterludeActionList[gSelectedInterludeEvent].time);
 }
 
-/* Helper name unproven */
-static inline CamEvent* AsCameraEvent(InterludeEvent* events, int index) {
-    return (CamEvent*)&events[index];
-}
-
 void SetInterludeEventTime(void) {
     if (gInterludeEventCount > 0) {
         f32 t = atof(gInterludeInputLine);
@@ -1518,8 +1518,8 @@ void SetInterludeEventTime(void) {
         }
         InterludeEvent* events = gInterludeActionList;
         const int index = gSelectedInterludeEvent;
-        CamEvent* camera_event = AsCameraEvent(events, index);
-        if (camera_event->type == kIlEventCamera) {
+        CamEvent* camera_event = events[index].AsCamera();
+        if (events[index].type == kIlEventCamera) {
             camera_event->end = t + (camera_event->end - events[index].time);
         }
         gInterludeActionList[gSelectedInterludeEvent].time = TruncateToHundredths(t);
@@ -2305,7 +2305,7 @@ void WriteInterludeEvent(const InterludeEvent* event, int fd) {
         break;
     }
     case kIlEventCamera: {
-        const CamEvent* camera_event = (const CamEvent*)event;
+        const CamEvent* camera_event = event->AsCamera();
         FilePrintf(fd, "\t\ttype\tcamera\r\n");
         FilePrintf(fd, "\t\tfov\t%.2f\r\n", RadiansToDegrees(camera_event->fov));
         FilePrintf(fd, "\t\torigin\t%.2f, %.2f, %.2f\r\n", camera_event->pos.x, camera_event->pos.y,
