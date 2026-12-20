@@ -599,7 +599,7 @@ CarSlotList::CarSlotList(SessionScreen* list, s32* color, s32* car, StatPanel* p
         SlotAnim* s = &slots[i];
         if (on != s->sel) {
             s->sel = on;
-            s->t = (f32)__fabs(s->t);
+            s->t = FAbs(s->t);
         }
         s->shown = on;
         s->t = 0.0f;
@@ -1020,7 +1020,7 @@ void CarSlotList::Update(void) {
         SlotAnim* slot_anim = &slots[i];
         if (on != slot_anim->sel) {
             slot_anim->sel = on;
-            slot_anim->t = (f32)__fabs(slot_anim->t);
+            slot_anim->t = FAbs(slot_anim->t);
         }
     }
     UpdateAnims();
@@ -1047,7 +1047,7 @@ void SlotStrip::Draw(void) {
     f32 fade = GetWidgetWindowFade();
     for (int i = 0; i < count; i++) {
         SlotAnim* slot_anim = &slots[i];
-        f32 s = 1.0f - (f32)__fabs(slot_anim->t);
+        f32 s = 1.0f - FAbs(slot_anim->t);
         s = MinF(s, fade);
         f32 h = 48.0f * s;
         f32 x = 82.5f * (i - pos) - 41.25f;
