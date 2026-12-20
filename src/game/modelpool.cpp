@@ -61,7 +61,7 @@ struct ModelPool {
     ModelPool(s32 n, s32 max_loads, s32 slotSize) {
         count = n;
         max = max_loads;
-        LoadPool* lp = (LoadPool*)operator new(0x10, kLoadPoolTag);
+        LoadPool* lp = (LoadPool*)operator new(sizeof(LoadPool), kLoadPoolTag);
         loads = lp ? InitializeLoadPool(lp, max, slotSize) : lp;
         slots = new (kModelPoolTag) ModelSlot[count];
         time = 0;

@@ -144,7 +144,7 @@ void CarUIModel::Reset(void) {
     rwheels = 0;
     fwheels = 0;
     name[0] = 0;
-    memset(&efx, 0, 0x3D8);
+    memset(&efx, 0, offsetof(CarUIModel, name) - offsetof(CarUIModel, efx));
     efx = -1;
     frame.Identity();
     for (int i = 0; i < sizeof(wheels) / sizeof(wheels[0]); i++) {

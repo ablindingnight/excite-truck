@@ -393,7 +393,7 @@ void InitializeCameraManager(int nViews) {
     GetPhysicsRaceOpts();
     CamRec* c = gCameraRecords;
     for (int i = 0; i < kWorldViewSlots;) {
-        memset(c, 0, 0x228);
+        memset(c, 0, sizeof(CamRec));
         c->view_index = i++;
         c->zoomTime = 0.0f;
         c->blendTime = 0.0f;
