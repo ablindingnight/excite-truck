@@ -488,7 +488,7 @@ public:
     virtual ~RotatorTMH(void);
     RotatorTMH(void) { list = 0; }
     virtual void Swap(TObj* track_obj) {
-        u8* p = (u8*)track_obj + 0x18;
+        u8* p = (u8*)track_obj + offsetof(TObj, piece1);
         int i;
         for (i = 0; i < 3; i++, p += 12) {
             SwapWord(p);
