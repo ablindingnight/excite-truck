@@ -135,9 +135,9 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
         s->spin = turn;
         if (MinF(room[0], room[1]) < 10.0f) {
             if (room[0] > room[1]) {
-                s->spin = -(f32)__fabs(s->spin);
+                s->spin = -FAbs(s->spin);
             } else {
-                s->spin = (f32)__fabs(s->spin);
+                s->spin = FAbs(s->spin);
             }
         }
         f32 swing = DegToRad(135.0f);  // 3*pi/4

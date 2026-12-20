@@ -662,7 +662,7 @@ void BeginWaterMaterial(s32 target, s32 ind, f32 scale, f32 uvScale, s32 tex, u3
         f32 size = 5.0f * scale;
         f32 l = Log2(size);
         f32 d = Log2(128.0f) - l;
-        f32 e = ceil(0.1f + (f32)__fabs(d));
+        f32 e = ceil(0.1f + FAbs(d));
         f32 sign = d > 0.0f ? 1.0f : -1.0f;
         int s = sign * e;
         s = MinI(MaxI(s, -46), 17);

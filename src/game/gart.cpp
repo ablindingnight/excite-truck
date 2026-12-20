@@ -7,6 +7,7 @@
 // guesses apart from the strings.
 // Talks to: texture, res, uidraw, mrender; used across the menus and the HUD.
 #include "game/common.h"
+#include "game/floatops.h"
 #include "game/mrender.h"
 #include "game/res.h"
 #include "game/uidraw.h"
@@ -30,7 +31,7 @@ const char* GetStringTableEntry(StringTable* t, int row, int lang);
 }
 
 static inline int NearZero(f32 x) {
-    if ((f32)__fabs(x) <= __float_epsilon[0]) {
+    if (FAbs(x) <= __float_epsilon[0]) {
         return 1;
     }
     return 0;

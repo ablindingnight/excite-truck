@@ -301,7 +301,7 @@ void UpdateStuntTrail(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
             PSVECCrossProduct(&n, &car->m.rot.y, &c);
             for (u32 j = 0; j < 2; j++) {
                 f32 m = PSVECMag(&w[j]);
-                f32 d = (f32)__fabs(PSVECDotProduct(&c, &w[j]) / m);
+                f32 d = FAbs(PSVECDotProduct(&c, &w[j]) / m);
                 if (d > best) {
                     best = d;
                     s[0] = w[j];
@@ -369,7 +369,7 @@ void UpdateStuntReentry(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
     } else {
         stunt_part->reentryAmt = MaxF(stunt_part->reentryAmt - 8.0f * dt, 0.0f);
     }
-    if ((f32)__fabs(dt) <= __float_epsilon[0]) {
+    if (FAbs(dt) <= __float_epsilon[0]) {
         return;
     }
     if (EfxRandomFloat(0.0f, 1.0f) < stunt_part->reentryAmt) {

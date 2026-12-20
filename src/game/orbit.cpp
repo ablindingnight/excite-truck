@@ -180,7 +180,7 @@ struct OrbitCarState {
 };
 
 
-#define NearEq(a, b) ((f32)__fabs((a) - (b)) <= __float_epsilon[0])
+#define NearEq(a, b) (FAbs((a) - (b)) <= __float_epsilon[0])
 
 static inline f32 RampValue(const Ramp* ramp) {
     f32 t1 = ramp->t1;
