@@ -24,11 +24,10 @@ u8 DecodeBase64Char(char character) {
 }
 
 u32 DecodeBase64Quad(const char* text) {
-    const char* character = text;
     u32 decoded = 0;
-    for (int i = 0; i < 4; i++, character++) {
+    for (int i = 0; i < 4; i++) {
         decoded <<= 6;
-        u8 sextet = DecodeBase64Char(*character);
+        u8 sextet = DecodeBase64Char(text[i]);
         if (!(sextet & 0xC0)) {
             decoded |= sextet;
         } else {
