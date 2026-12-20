@@ -357,9 +357,9 @@ int SortByLapTimeAndRank(const void* pa, const void* pb) {
     DeityCar* b = &gDeityProxyList[*(const s32*)pb];
     bool aFin = gTotalLaps + 1 == a->finishLap;
     bool bFin = gTotalLaps + 1 == b->finishLap;
-    s32 ap = ((DState*)a->State2())->lap;
+    s32 ap = a->State2()->lap;
     s32 ar;
-    s32 bp = ((DState*)b->State2())->lap;
+    s32 bp = b->State2()->lap;
     ar = a->rank;
     s32 br = b->rank;
     if (aFin && bFin) {
