@@ -152,7 +152,7 @@ static void try_a_mix(StreamTrack *track) {
         level = OSDisableInterrupts();
         track->available -= n;
         OSRestoreInterrupts(level);
-        if ((u32)src >= (u32)track->ringEnd) {
+        if ((u8 *)src >= track->ringEnd) {
             src = (u16 *)track->ringStart;
         }
         track->readPtr = (u8 *)src;
