@@ -353,10 +353,9 @@ void NameChooser::Accept(void) {
 
 void NameChooser::Backspace(void) {
     RemoveTrailingUnderscore(buf);
-    char* s = buf;
-    if (strlen(s) != 0) {
-        int n = strlen(s);
-        s[n - 1] = 0;
+    if (strlen(buf) != 0) {
+        int n = strlen(buf);
+        buf[n - 1] = 0;
     }
     AppendUnderscoreIfNeeded(buf, max);
 }
