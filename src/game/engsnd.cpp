@@ -31,6 +31,14 @@ extern "C" {
 
 // A fade window: full between lo and hi, fading out over 1/invLo below and 1/invHi above.
 struct FadeWindow {
+    void Init(f32 t1, f32 t2, f32 t3, f32 t4, f32 g) {
+        lo = t2;
+        hi = t3;
+        invLo = 1.0f / (t2 - t1);
+        invHi = 1.0f / (t4 - t3);
+        gain = g;
+    }
+
     f32 lo;     // offset 0x0
     f32 hi;     // offset 0x4
     f32 invLo;  // offset 0x8
@@ -40,16 +48,8 @@ struct FadeWindow {
 
 /* Helper name unproven */
 static inline void LoadWindow(FadeWindow* w, ValueNode* node) {
-    f32 g = node->GetFloat("gain", 1.0f);
-    f32 t4 = node->GetFloat("t4", 110000.0f);
-    f32 t3 = node->GetFloat("t3", 100000.0f);
-    f32 t2 = node->GetFloat("t2", -100000.0f);
-    f32 t1 = node->GetFloat("t1", -110000.0f);
-    w->lo = t2;
-    w->hi = t3;
-    w->invLo = 1.0f / (t2 - t1);
-    w->invHi = 1.0f / (t4 - t3);
-    w->gain = g;
+    w->Init(node->GetFloat("t1", -110000.0f), node->GetFloat("t2", -100000.0f), node->GetFloat("t3", 100000.0f),
+            node->GetFloat("t4", 110000.0f), node->GetFloat("gain", 1.0f));
 }
 
 struct EngineSample {
