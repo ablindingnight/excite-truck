@@ -416,7 +416,7 @@ extern "C" void AllocFabricVerts(Fabric* f, const Quad* quad) {
     f->verts = new ("fabric verts") RVec3[n * 2];
     f->cur = f->verts;
     f->prev = f->verts + n;
-    f->draw = (DrawVert*)new ("fabric draw tab") u8[n * sizeof(DrawVert)];
+    f->draw = new ("fabric draw tab") DrawVert[n];
     f->count = n;
     for (r = 0; r < f->rows; r++) {
         f32 t = (f32)r / (f32)(f->rows - 1);
@@ -484,7 +484,7 @@ void InitFabric(Fabric* f, const Quad* quad, const char* tex, int style, u32 fla
 }
 
 void FreeFabricVerts(Fabric* f) {
-    delete[] (u8*)f->draw;
+    delete[] f->draw;
     delete[] f->verts;
 }
 
@@ -655,9 +655,9 @@ static inline BOOL Paused(void) { return (f32)__fabs(GetWorldFrameTime()) <= __f
 void UniformFabricMan::Update(MList* ctx) {
     f32 gravity;
     BOOL run = !Paused();
-    Fabric* f = fabrics;
     int i;
-    for (i = 0; i < count; f++, i++) {
+    for (i = 0; i < count; i++) {
+        Fabric* f = &fabrics[i];
         if (run) {
             f32 wind = f->wind;
             gravity = f->gravity;
@@ -677,9 +677,9 @@ void UniformFabricMan::Update(MList* ctx) {
 }
 
 void UniformFabricMan::Draw(void) {
-    Fabric* f = fabrics;
     int i;
-    for (i = 0; i < count; f++, i++) {
+    for (i = 0; i < count; i++) {
+        Fabric* f = &fabrics[i];
         if (f->visible) {
             DrawFabricMesh(f);
         }
@@ -779,9 +779,9 @@ ManualFabricMan::~ManualFabricMan(void) {
 
 void ManualFabricMan::Update(void) {
     f32 gravity;
-    Fabric* f = fabrics;
     int i;
-    for (i = 0; i < count; f++, i++) {
+    for (i = 0; i < count; i++) {
+        Fabric* f = &fabrics[i];
         f32 wind = f->wind;
         gravity = f->gravity;
         ValVec3 force;
@@ -798,9 +798,9 @@ void ManualFabricMan::Update(void) {
 }
 
 void ManualFabricMan::Draw(void) {
-    Fabric* f = fabrics;
     int i;
-    for (i = 0; i < count; f++, i++) {
+    for (i = 0; i < count; i++) {
+        Fabric* f = &fabrics[i];
         DrawFabricMesh(f);
     }
 }
