@@ -309,7 +309,7 @@ int HandlePopupInput(int key) {
 }
 
 void QueuePopup(const char* arg, const char* text, PopupDrawFn draw, IOverlayCmd* drawer) {
-    PopupDef* d = &gQueuedPopups.data[gQueuedPopups.count++];
+    PopupDef* d = gQueuedPopups.Add();
     d->draw = draw;
     d->drawer = drawer;
     d->arg = arg;

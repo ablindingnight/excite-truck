@@ -409,7 +409,7 @@ public:
         for (s = n->GetChildAt(0); s; s = n->GetChildAt(++i)) {
             if (strcasecmp(s->GetName(), "stunt") == 0) {
                 const char* names[4] = {"nice_landing", "turbo_jump", "pow_item", "morph_trigger"};
-                r = &stunts.data[stunts.count++];
+                r = stunts.Add();
                 type = s->GetValue("type");
                 r->type = -1;
                 for (k = 0; k < 4; k++) {
@@ -1186,7 +1186,7 @@ inline void Challenge::Init(void) {
         n = node;
         tokens.count = 0;
         if (n && HasChild(n, "end")) {
-            TutorialToken* t = &tokens.data[tokens.count++];
+            TutorialToken* t = tokens.Add();
             Bound* p = ParseBoundPoints(n->FindChild("end"));
             const V2* points = p->pts;
             t->SetLine(p, points);

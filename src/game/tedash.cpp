@@ -473,7 +473,7 @@ static inline u32 BrushLevel(SimpleTGA* img, u32 x, u32 y) {
 // Load the brush directory while temporarily allowing image allocation.
 static inline void LoadBrushFiles(char* name, char* path, const char* dir, int find_handle) {
     do {
-        Brush* brush = &gTedashBrushes.data[gTedashBrushes.count++];
+        Brush* brush = gTedashBrushes.Add();
         SafeStrCopy(brush->name, name, 0x20);
         if (strchr(brush->name, '.')) {
             *strchr(brush->name, '.') = 0;
@@ -1143,7 +1143,7 @@ void AddTedashStat(const char* name, u32* value) {
     SafeStrCopy(stat.name, name, 0x20);
     stat.value = value;
     stat.peak = 0;
-    gTedashStats.data[gTedashStats.count++] = stat;
+    gTedashStats.Push(stat);
 }
 
 void EnterTedash(void) {

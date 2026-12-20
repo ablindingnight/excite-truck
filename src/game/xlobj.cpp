@@ -304,7 +304,7 @@ TexEntry* GetRacingLineTexEntry(int slot, const XScale* tex_scale) {
 f32 ShadowCellSize(int n) { return (f32)n; }
 
 XScale* AddRoadScale(int i) {
-    XScale* e = &gRoadScales.data[gRoadScales.count++];
+    XScale* e = gRoadScales.Add();
     e->prio = 0;
     e->v = 0.04857316f;
     ValueNode* root = GetUMatGlobalParams();
@@ -494,7 +494,7 @@ void AddRacingLine(IdealLineRes* line, int idx) {
                 pt = s->pts;
                 for (int k = 0; k < s->count; k++, pt++) {
                     const ILPos& smp = DecodePackedLinePosition(&it, pt->idx);
-                    o = &gRoadObjects->data[gRoadObjects->count++];
+                    o = gRoadObjects->Add();
                     o->Init(pt->x, pt->y, sc);
                     smp.Pos(&o->pos);
                     smp.Dir(&o->dir);
@@ -550,7 +550,7 @@ void XLAddRacingLines(void) {
 void RotateV2By90(V2* v);
 
 Shadow* AddTreeShadow(ValueNode* node, const V2* pos, f32 scale) {
-    Shadow* s = &gTreeShadowList->data[gTreeShadowList->count++];
+    Shadow* s = gTreeShadowList->Add();
     FillB(s, node, pos, scale);
     const char* tex = node->GetValue("texture");
     TexEntry* te = FindTex(tex, 999);
@@ -563,7 +563,7 @@ Shadow* AddTreeShadow(ValueNode* node, const V2* pos, f32 scale) {
 // Allocate and fill a shadow, then link it into its texture list.
 // This out-of-line operation is also called by ringchal.cpp. Original name unconfirmed.
 Shadow* CreateShadowEntry(ValueNode* node, const ValMatrix* object_frame) {
-    Shadow* shadow = &gTreeShadowList->data[gTreeShadowList->count++];
+    Shadow* shadow = gTreeShadowList->Add();
     FillA(shadow, node, object_frame);
     const char* tex = node->GetValue("texture");
     TexEntry* texture_entry = FindTex(tex, node->GetInt("prio", 888));

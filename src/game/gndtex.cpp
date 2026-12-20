@@ -594,7 +594,7 @@ void EndGroundModelBatch(void) {
 void DrawGroundModel(Surf* model, const ValMatrix* xf, f32 alpha) {
     if (gGroundModelBatching) {
         gGroundModelBatch.model = model;
-        Inst* e = &gGroundModelBatch.list.data[gGroundModelBatch.list.count++];
+        Inst* e = gGroundModelBatch.list.Add();
         e->xf = *xf;
         e->alpha = alpha;
         if (gGroundModelBatch.list.count + 1 > gGroundModelBatch.list.cap) {

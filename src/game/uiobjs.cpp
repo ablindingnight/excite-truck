@@ -42,7 +42,7 @@ UIObjectsImpl::~UIObjectsImpl(void) {
 }
 
 void UIObjectsImpl::AddImage(const char* name, const char* file, int frame) {
-    UIImageDef* e = &images.data[images.count++];
+    UIImageDef* e = images.Add();
     SafeStrCopy(e->name, name, sizeof(e->name));
     SafeStrCopy(e->file, file, sizeof(e->file));
     e->img = gArtGet(file);
@@ -50,13 +50,13 @@ void UIObjectsImpl::AddImage(const char* name, const char* file, int frame) {
 }
 
 void UIObjectsImpl::AddFont(const char* name, const char* file) {
-    UIFont* e = &fonts.data[fonts.count++];
+    UIFont* e = fonts.Add();
     SafeStrCopy(e->name, name, sizeof(e->name));
     e->style = new ("gText") GTextStyle(file);
 }
 
 void UIObjectsImpl::AddSound(const char* name, const char* file, u8 loop) {
-    UISound* e = &sounds.data[sounds.count++];
+    UISound* e = sounds.Add();
     SafeStrCopy(e->name, name, sizeof(e->name));
     e->snd = CreateSound2D(file, kSndClassUi);
     e->volume = 1.0f;

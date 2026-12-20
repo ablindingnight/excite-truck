@@ -61,7 +61,7 @@ struct BlockAlloc {
         pool = new ("idxbuf[]") T[blocks.cap << 9];
         for (int i = 0; i < blocks.cap; i++) {
             T* p = &pool[i * N];
-            IdxBlock<T>* b = &blocks.data[blocks.count++];
+            IdxBlock<T>* b = blocks.Add();
             b->data = p;
             b->cap = N;
             b->count = 0;
@@ -352,7 +352,7 @@ u16 AddGMatVertex(GMat* g, const ValVec3* v) {
         return 0;
     }
     if (g->verts.HasRoom()) {
-        g->verts.data[g->verts.count++] = *v;
+        g->verts.Push(*v);
     }
     return g->verts.count - 1;
 }
@@ -406,7 +406,7 @@ void EndGroundBatch(GMat* g, FanCell* ctx, GBatch* batch, s16 layer, f32 alpha) 
     if (fade) {
         if (g->strips.HasRoom()) {
             f32 a = 1.0f - alpha;
-            GStrip* strip = &g->strips.data[g->strips.count++];
+            GStrip* strip = g->strips.Add();
             strip->alpha = a;
             strip->idx = idx;
         }

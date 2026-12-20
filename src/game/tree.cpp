@@ -341,7 +341,7 @@ void LoadTreeClassData(void) {
         ValueNode* node;
         for (int i = 0; (node = gTreeClassTable->GetChild(i)) != 0; i++) {
             if (IsTreeDyno(node)) {
-                t = &gTreeTypes.data[gTreeTypes.count++];
+                t = gTreeTypes.Add();
                 t->name = node->GetValue("name");
                 t->shadow = node->FindChild("tree_shadow");
                 t->far.Load(node->GetValue("far_model"));
