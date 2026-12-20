@@ -247,7 +247,7 @@ public:
     u8 Confirmable(void) {
         if (active) {
             for (int i = 0; i < count; i++) {
-                if (!items[i]->vf14()) {
+                if (!items[i]->IsConfirmable()) {
                     return 0;
                 }
             }

@@ -16,7 +16,7 @@ inline int MenuWidgetBase::IsSelectedForKeyChannel(void) const {
     return selected != 0 && id == GetLastKeyChannel();
 }
 
-inline int MenuWidgetBase::vf14(void) { return 1; }
+inline int MenuWidgetBase::IsConfirmable(void) { return 1; }
 
 inline int MenuWidget::HasPrevious(void) { return 1; }
 
