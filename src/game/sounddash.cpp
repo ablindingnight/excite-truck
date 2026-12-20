@@ -80,7 +80,7 @@ int HandleSoundControlInput(int key) {
             int sel = gSoundDashSelection;
             if (sel < GetSoundSampleCount()) {
                 SoundSample* s = GetSoundSample(sel);
-                f32 v = 0.01f + s->volume;
+                f32 v = s->volume + 0.01f;
                 s->volume = MinF(v, 2.0f);
                 return 1;
             }
