@@ -153,7 +153,9 @@ public:
     int length;      // offset 0xB4
     f32 offset;      // offset 0xB8: seconds before typing starts
 };
+#ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC
 typedef char CreditsFireTextSize[sizeof(CreditsFireText) == 0xBC ? 1 : -1];
+#endif
 
 // "ExtraDelay" item: swaps the text-hold time gCreditsHoldTime while its page is shown.
 class CreditsExtraDelay : public MenuState {
@@ -187,9 +189,11 @@ public:
     CreditsQuitHotkey(void) {}
     virtual int Key(int key);
 };
+#ifdef __MWERKS__  // the Wii sizes: the pointers make them larger on a 64-bit PC
 typedef char CreditDescriptorSize[sizeof(CreditTextDescFields) == 0x3C ? 1 : -1];
 typedef char CreditGroupSize[sizeof(CreditFontGroupFields) == 0x60 ? 1 : -1];
 typedef char CreditBackgroundSize[sizeof(CreditBackgroundFields) == 0xD8 ? 1 : -1];
+#endif
 extern const CreditTextDescFields gCreditsFire;
 extern CreditTextDescFields gCreditsSmoke;
 

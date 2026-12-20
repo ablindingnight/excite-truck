@@ -4,6 +4,7 @@
 // coins. Pickups are kept in groups (one per table, with a bounding circle) and drawn spinning; a car
 // collects a pickup when it falls in the car's footprint. Names are guesses apart from the strings.
 // Talks to: betarace (scoring), arenabnd, ground, model, mrender.
+#include "game/ptrint.h"
 #include "game/pickup.h"
 #include "game/arenabnd.h"
 #include "game/phystask.h"
@@ -524,7 +525,7 @@ inline void Pickup::Draw(void) {
                              (((col >> 8) & 0xFF) >> 1) << 8 | ((col & 0xFF) >> 1));
         ValMatrix* x;
         SetDrawAlpha((f32)(col >> 24) / 255.0f);
-        x = &gPickupSpinFrames[((s32)type / 12) & 15];
+        x = &gPickupSpinFrames[((PtrInt)type / 12) & 15];
         x->pos.x = pos.x;
         x->pos.y = pos.y;
         x->pos.z = pos.z;
