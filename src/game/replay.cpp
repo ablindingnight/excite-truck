@@ -161,8 +161,7 @@ void DrawReplayPrompts(int camera) {
     struct PromptIter {  /* Helper name unproven */
         s32 action;
         ActionPrompt* prompt;
-        PromptIter() : action(0), prompt(0) {}
-    } it;
+    };
 
     f32 t;
     f32 x;
@@ -208,8 +207,8 @@ void DrawReplayPrompts(int camera) {
         {
             LayoutOffset off(x, y);
             n = 0;
-            for (i = 0, it.prompt = gReplayPrompts; i < 7; i++, it.prompt++) {
-                it.action = it.prompt->action;
+            for (i = 0; i < 7; i++) {
+                PromptIter it = {gReplayPrompts[i].action, &gReplayPrompts[i]};
                 for (int j = 0; j < gReplayActionList.count; j++) {
                     if (it.action == gReplayActionList[j]) {
                         SafeSprintf(name, sizeof(name), "prompt%d", n);
