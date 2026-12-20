@@ -381,9 +381,9 @@ int LoadGrafResource(const char* name) {
     const char* sky = "psky.mod";
     if (ResourceExists(sky)) {
         ValMatrix* parallax_scale;
-        s32 model = gSkyModel = mrModelLoad(sky, 0, 0);
+        gSkyModel = mrModelLoad(sky, 0, 0);
         parallax_scale = 0;
-        if (FindJointMatrixByName(model, "parallax_scale", &parallax_scale)) {
+        if (FindJointMatrixByName(gSkyModel, "parallax_scale", &parallax_scale)) {
             gParallaxScale = parallax_scale->rot.x.x;
         }
     } else {
