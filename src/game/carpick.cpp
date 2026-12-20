@@ -216,7 +216,7 @@ void RunTimeRecordsScreen(void) {
 
 CarIconWidget::~CarIconWidget(void) { gArtForget(art); }
 
-// Shows the car and colour a record was set with (an inline member: its `this` ranks above the loop walkers).
+// Sets the car model and colour displayed for a record entry.
 inline void CarIconWidget::SetChoice(StatChoice choice) {
     color = choice.color;
     valid = choice.flag;
@@ -228,9 +228,7 @@ inline void CarIconWidget::SetChoice(StatChoice choice) {
 extern "C" {
 
 
-// The four functions below are written callee first (refill, poll, previous cup, next cup) and generated
-// deferred: the compiler then emits them in reverse order, which is where the target has them (next cup,
-// previous cup, poll, refill, the refill copy after the two handlers that expand it).
+// Written callee first; the compiler emits these functions in reverse order.
 #pragma defer_codegen on
 // Refills the records screen for the current cup: the cup name header and, per event, the best time over
 // the three difficulties with the car/colour it was set with.

@@ -70,8 +70,7 @@ struct BoostArea {
     Spot center;      // offset 0x10
 };
 
-// All boost areas. Count() and At() are defined further down: retail has them out of line around RenderBoostArea, as if
-// the drawing of all areas had been over the inline limit (ours estimates 422 of 513). Name unproven.
+// Fixed-capacity array of active boost areas (Count() and At() are defined below near RenderBoostArea). Name unproven.
 struct BoostAreaArray : SimpleArray<BoostArea> {
     BoostAreaArray(void) : SimpleArray<BoostArea>(storage, 100) {}
     int Count(void) const;

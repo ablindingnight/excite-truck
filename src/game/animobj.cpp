@@ -38,7 +38,7 @@ AnimObj::AnimObj(void) {
     flags = kAnimObjectInitialFlags;
 }
 
-// msg is a message block, not a name; retail's symbol (Bind__7AnimObjFPCc) shows it travels as const char*.
+// Binds this object to a physics message block (passed as const char* rather than a string name).
 void AnimObj::Bind(const char* msg) { PhysicsAddMessage((s32*)msg, &offset); }
 
 void AnimObj::Update(u8* data) { Set((const AnimSlot*)(data + offset)); }

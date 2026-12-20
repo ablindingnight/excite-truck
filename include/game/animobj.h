@@ -5,8 +5,7 @@
 
 struct AnimSlot;
 
-// Retail has no WObj table of its own: every unit that includes this emits weak Update/PostDraw copies and the linker
-// drops them (world.cpp, animobj.cpp, trackobj.cpp).
+// Base interface for world objects managed by world.cpp.
 class WObj {
 public:
     virtual ~WObj(void) {}
@@ -15,8 +14,7 @@ public:
     virtual void PostDraw(void) {}  // 0x14
 };
 
-// An animated object's frame: a pose that starts as the identity. Retail writes the identity twice (rot.x.x is
-// stored before and again after), so the member has a constructor of its own. Name unproven.
+// An animated object's pose matrix, initialized to identity on construction. Name unproven.
 struct AnimFrame : ValMatrix {
     AnimFrame(void) { Identity(); }
     AnimFrame& operator=(const ValMatrix& m) {

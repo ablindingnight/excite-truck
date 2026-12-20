@@ -34,7 +34,7 @@ f32 PSVECDotProduct(const void* a, const void* b);
 void SortArray(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));  // qsort
 }
 
-// The racer's frame accessor (carbody.h's CarBody; retail keeps its weak copy here).
+// Returns the racer's transform matrix (CarBody declared in carbody.h).
 inline ValMatrix* CarBody::Mtx(void) { return &mtx; }
 
 extern "C" {
@@ -245,7 +245,7 @@ int GetLateralVelocityBin(int n, const ValVec3* vel, const ValVec3* right) {
 
 }  // extern "C"
 
-const f32 kWidth = 18;  // the lane width the bins cover; a whole number, so MWCC computes the next two at startup
+const f32 kWidth = 18;  // the lane width covered by the obstacle bins
 extern const f32 kBin;
 const f32 gObstBinWidth = kWidth * kBin;
 const f32 kGap = 3.2889998f;  // the gap a car fits through
@@ -401,7 +401,7 @@ struct Bins {
     ObstBin bins[64];
 };
 
-// Spot: game/spot.h. Its From is defined here (retail's one copy, called by aiobst, ball and boostman).
+// Converts a 2D point into a horizontal Spot (declared in game/spot.h; also used by ball and boostman).
 inline void Spot::From(const V2C& v) {
     x = v.x;
     y = 0.0f;

@@ -1147,9 +1147,7 @@ static inline void SetGQR6(void) {
 
 #define LC_BUF(i) ((u8*)0xE0000000 + ((i) << 13))
 
-// Helper name unproven: skins one two-bone deform job. Each vertex indexes the job's source and destination (the
-// target reloads both every time). The job loop is in ProcessDeformQueues itself: its counter k is coloured after the
-// inline's values like a named local (as an inline local it took r9, retail r12).
+// Skins one two-bone deform job from j->src into j->dst. Helper name unproven.
 static inline void SkinJob(DeformJob* j) {
     int n = j->n;
     for (int i = 0; i < n; i++) {
@@ -1182,7 +1180,6 @@ void ProcessDeformQueues(void) {
     gTwoBoneQueue.count = 0;
     SetGQR6();
     SetGQR6();
-    // Through q: retail reads jobs[0].n via the queue base (a direct &global folds it to an absolute address).
     q = &gYMorphQueue;
     int count = q->count;
     if (count) {

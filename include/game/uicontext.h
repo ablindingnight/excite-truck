@@ -1,7 +1,6 @@
 #ifndef UICONTEXT_H
 #define UICONTEXT_H
-// The UI draw context (uictx.cpp produces it; widgets/gtext/uidraw/widgetwin read it). Layout from the matched
-// producer; the scalar at 0x34 is still unnamed and distinct from scale at 0x38.
+// The UI draw context (produced by uictx.cpp; read by widgets, gtext, uidraw, and widgetwin).
 #include "game/common.h"
 #include "game/math_types.h"
 class UIContext {

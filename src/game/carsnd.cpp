@@ -25,8 +25,7 @@
 #include "game/vecmul.h"
 #include "game/replay.h"
 
-// Compiled as C++ (2026-11-03): the unit owns a ModuleTag, registered by its static initializer (the 8-byte
-// function after the code, formerly the separate split unk_8020F3AC). Free exports retain C linkage; CarSound members use C++ linkage.
+// Free exports use C linkage; CarSound members and the unit's ModuleTag static initializer use C++ linkage.
 
 extern "C" {
 

@@ -1,6 +1,6 @@
 #ifndef GAME_UILISTS_H
 #define GAME_UILISTS_H
-// Shared list models from the matched UITable producer. This does not establish new runtime bounds or allocation extents.
+// Shared list models used by UITable (CycleList and NameList).
 class CycleList {
 public:
     CycleList(const char** n, const signed long* v, int c, int (*f)(void*));
