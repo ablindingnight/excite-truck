@@ -60,6 +60,8 @@ struct Ramp {
     f32 rate;  // offset 0x10
 };
 
+extern f32 gOrbitTime;  // time, defined below
+
 // A value cycling smoothly between min and max (a full cycle is 4 * half).
 struct Osc {
     f32 min;    // offset 0x0
@@ -67,6 +69,13 @@ struct Osc {
     f32 half;   // offset 0x8
     f32 start;  // offset 0xC
     f32 Period(void) const { return 2.0f * half; }
+    void Set(f32 low, f32 high, f32 cycle) {
+        min = low;
+        max = high;
+        half = cycle / 2.0f;
+    }
+    // Starts somewhere in the cycle, so that the trucks don't all move in step.
+    void RandomizeStart(void) { start = gOrbitTime - GetRandomFloatInRange(3, 0.0f, 2.0f * half); }
 };
 
 struct Role : Osc {
@@ -131,7 +140,7 @@ struct OrbitCarState {
         dist = 0.0f;
         lane.from = lane.to = 0.0f;
         lane.t0 = lane.t1 = 0.0f;
-        wander.start = gOrbitTime - GetRandomFloatInRange(3, 0.0f, 2.0f * wander.half);
+        wander.RandomizeStart();
         role = 0;
         suicide = 0;
         infTurbo = 0;
@@ -210,13 +219,9 @@ void LoadOrbitRoles(ValueNode* table) {
     for (int i = 0; (node = table->GetChildAt(i)) != 0; i++) {
         if (strcmp(node->GetName(), "role") == 0) {
             r = &gOrbitRoles.data[gOrbitRoles.count++];
-            f32 cycle = node->GetFloat("cycle_t");
-            f32 max = node->GetFloat("max_lon");
-            r->min = node->GetFloat("min_lon");
-            r->max = max;
-            r->half = cycle / 2.0f;
+            r->Set(node->GetFloat("min_lon"), node->GetFloat("max_lon"), node->GetFloat("cycle_t"));
             r->owner = -1;
-            r->start = gOrbitTime - GetRandomFloatInRange(3, 0.0f, 2.0f * r->half);
+            r->RandomizeStart();
         }
     }
 }
@@ -367,11 +372,7 @@ void InitializeOrbitParameters(int n, const CarDef* cars, const RaceOpts* race) 
 }  // extern "C"
 
 OrbitCarState::OrbitCarState(void) : sf(gOrbitConfigParams.setSpeed), lane(0.4f) {
-    f32 cycle = GetRandomFloatInRange(3, 8.0f, 15.0f);
-    f32 w = gOrbitConfigParams.crazyWid;
-    wander.max = w;
-    wander.min = -w;
-    wander.half = cycle / 2.0f;
+    wander.Set(-gOrbitConfigParams.crazyWid, gOrbitConfigParams.crazyWid, GetRandomFloatInRange(3, 8.0f, 15.0f));
 }
 
 extern "C" {
@@ -398,7 +399,7 @@ void ResetOrbit(void) {
     for (int k = 0; k < gOrbitRoles.count; k++) {
         Role* r = gOrbitRoles.At(k);
         r->owner = -1;
-        r->start = gOrbitTime - GetRandomFloatInRange(3, 0.0f, 2.0f * r->half);
+        r->RandomizeStart();
     }
 }
 
