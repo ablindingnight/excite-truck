@@ -2567,9 +2567,9 @@ void BuildSpringSystem(CarBody* car) {
         PanelVert verts[8];
         PEdgeDesc edges[4];
         PPinDesc pins[4];
-        int n = car->mesh->nAerials;
-        int pin_count = car->mesh->nAerials;  // edge count read on its own (retail keeps it in r8 across the loop)
-        int vertex_count = n * 2;
+        int edge_count, pin_count;
+        pin_count = edge_count = car->mesh->nAerials;
+        int vertex_count = pin_count * 2;
         for (int i = 0; i < car->mesh->nAerials; i++) {
             const RVec3& pos = car->world.pos;
             // indexed (not through a PanelVert* local): the copy then re-rounds mass/collision_radius (retail frsp f3,f5 / f2,f4)
@@ -2587,7 +2587,7 @@ void BuildSpringSystem(CarBody* car) {
             pins[i].mtx = &car->world;
             pins[i].at = 0;
         }
-        InitPSys(car->aerialSys, vertex_count, verts, n, edges, pin_count, pins);
+        InitPSys(car->aerialSys, vertex_count, verts, edge_count, edges, pin_count, pins);
     }
 }
 
