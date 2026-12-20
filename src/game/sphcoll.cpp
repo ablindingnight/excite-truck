@@ -1603,7 +1603,12 @@ struct BoxAxis {
     f32 ext;
 };
 
-u8 gBoxEdgeTube[0x30];  // scratch tube volume for box edges
+// Scratch tube volume for box edges.
+#ifdef __MWERKS__
+u8 gBoxEdgeTube[0x30];
+#else  // pointers make the shape larger on a 64-bit PC
+u8 gBoxEdgeTube[sizeof(TubeShape)];
+#endif
 
 // p against box q's edges: the four edges along each of q's x and z axes are tested as tubes of
 // radius 0.75 inset by that radius.
