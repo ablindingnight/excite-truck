@@ -1156,9 +1156,7 @@ void CollideSphereFlatSphere(SphereShape* sphere, FlatSphereShape* flat_sphere) 
         f32 k = (f32)__fabs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
         r = flat_sphere->across + k * (flat_sphere->along - flat_sphere->across);
     } else {
-        f32 b = flat_sphere->along;
-        f32 a = flat_sphere->across;
-        r = MaxF(a, b);
+        r = MaxF(flat_sphere->across, flat_sphere->along);
     }
     flat_sphere->radius = r;
     CollideSphereSphere(sphere, flat_sphere, 0, 0);
@@ -1181,9 +1179,7 @@ void CollideTubeFlatSphere(TubeShape* tube, FlatSphereShape* flat_sphere) {
         f32 c = (f32)__fabs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
         r = flat_sphere->across + c * (flat_sphere->along - flat_sphere->across);
     } else {
-        f32 b = flat_sphere->along;
-        f32 a = flat_sphere->across;
-        r = MaxF(a, b);
+        r = MaxF(flat_sphere->across, flat_sphere->along);
     }
     flat_sphere->radius = r;
     SphereCollideTube(flat_sphere, tube);
@@ -1208,9 +1204,7 @@ void CollideFlatSphereBox(FlatSphereShape* flat_sphere, BoxShape* box, const RVe
         f32 k = (f32)__fabs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
         r = flat_sphere->across + k * (flat_sphere->along - flat_sphere->across);
     } else {
-        f32 hi = flat_sphere->along;
-        f32 lo = flat_sphere->across;
-        r = MaxF(lo, hi);
+        r = MaxF(flat_sphere->across, flat_sphere->along);
     }
     flat_sphere->radius = r;
     CollideSphereWithBox(flat_sphere, box, off, dir);
@@ -1233,9 +1227,7 @@ static inline void FlatRadius(FlatSphereShape* flat_sphere, const RVec3* contact
         f32 k = (f32)__fabs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
         r = flat_sphere->across + k * (flat_sphere->along - flat_sphere->across);
     } else {
-        f32 hi = flat_sphere->along;
-        f32 lo = flat_sphere->across;
-        r = MaxF(lo, hi);
+        r = MaxF(flat_sphere->across, flat_sphere->along);
     }
     flat_sphere->radius = r;
 }
@@ -1264,9 +1256,7 @@ void CollideFlatSphereRing(FlatSphereShape* flat_sphere, RingVol* ring) {
         f32 k = (f32)__fabs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
         r = flat_sphere->across + k * (flat_sphere->along - flat_sphere->across);
     } else {
-        f32 b = flat_sphere->along;
-        f32 a = flat_sphere->across;
-        r = MaxF(a, b);
+        r = MaxF(flat_sphere->across, flat_sphere->along);
     }
     flat_sphere->radius = r;
     CollideSphereRing(flat_sphere, ring);
@@ -3027,9 +3017,7 @@ void PolyShape::GetBounds(RVec3* lo, RVec3* hi) const {
 }
 
 f32 PolyShape::Radius(void) {
-    f32 a = PSVECDotProduct(&this->hi, &this->hi);
-    f32 b = PSVECDotProduct(&this->lo, &this->lo);
-    return (f32)sqrt(MaxF(b, a));
+    return (f32)sqrt(MaxF(PSVECDotProduct(&this->lo, &this->lo), PSVECDotProduct(&this->hi, &this->hi)));
 }
 
 // Sphere (and flat sphere 'FLSR') against the world: each point attached to the owner body
@@ -3175,9 +3163,7 @@ void MeshShape::GetBounds(RVec3* lo, RVec3* hi) const {
 }
 
 f32 MeshShape::Radius(void) {
-    f32 a = PSVECDotProduct(&this->max, &this->max);
-    f32 b = PSVECDotProduct(&this->min, &this->min);
-    return (f32)sqrt(MaxF(b, a));
+    return (f32)sqrt(MaxF(PSVECDotProduct(&this->min, &this->min), PSVECDotProduct(&this->max, &this->max)));
 }
 
 void MeshShape::DrawDebug(void) {
