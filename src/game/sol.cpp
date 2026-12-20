@@ -255,7 +255,7 @@ SolGroup* BuildStaticCollisionTable(StaticCollObject** head) {
     {
         QuadTree root;
         gSolEntriesUsed = 0;
-        gSolEntries = (SolEntry*)new ("sobjlnode") u8[0x8000 * sizeof(SolEntry)];
+        gSolEntries = new ("sobjlnode") SolEntry[0x8000];
         InsertSolObjects(&root, list, n);
         delete[] list;
         delete[] gSolEntries;
@@ -273,7 +273,7 @@ SolGroup* BuildStaticCollisionTable(StaticCollObject** head) {
     {
         QuadTree root;
         gSolEntriesUsed = 0;
-        gSolEntries = (SolEntry*)new ("sobjlnode") u8[0x8000 * sizeof(SolEntry)];
+        gSolEntries = new ("sobjlnode") SolEntry[0x8000];
         InsertSolObjects(&root, t->items, t->count);
         memset(&gSolFlatten, 0, sizeof(gSolFlatten));
         gSolFlatten.base = 0;
