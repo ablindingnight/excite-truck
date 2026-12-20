@@ -1105,7 +1105,7 @@ void PlayerDriver::ReadControls(void) {
         rx.z *= m;
         PcAddScaled(&at, &car->mtx.pos.x, &car->mtx.rot.z.x, -2.0f);
         if (GetCarGear(body) < 0) {
-            if ((f32)__fabs(fwd) < Mph(10.0f)) {
+            if (FAbs(fwd) < Mph(10.0f)) {
                 rx.x *= kNegOne;
                 rx.y *= kNegOne;
                 rx.z *= kNegOne;
@@ -1178,7 +1178,7 @@ void PlayerDriver::ReadControls(void) {
     SetCarClutchEngagement(body, MaxF(cl, c));
     if (gAirliftEnabled && input->Airlift()) {
         int calm;
-        calm = (f32)__fabs(body->damage) <= __float_epsilon[0];
+        calm = FAbs(body->damage) <= __float_epsilon[0];
         if (!gAirliftHeld && (gAirliftEnabled || calm)) {
             RespawnArenaCar(index);
         }
@@ -1216,7 +1216,7 @@ void PlayerDriver::ReadControls(void) {
         SetCarSteering(body, 0.0f);
     }
     yaw = -PSVECDotProduct(&jolt, &body->mtx.rot.x);
-    side = (f32)__fabs(PSVECDotProduct(&jolt, &body->mtx.rot.z));
+    side = FAbs(PSVECDotProduct(&jolt, &body->mtx.rot.z));
     if (yaw < 0.0f) {
         s = kNegOne;
     } else {
