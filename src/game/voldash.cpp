@@ -179,7 +179,6 @@ void DrawVolumeDash(void) {
             char paneName[0x20];
             char textName[0x20];
             const char *text = GetLocalizedString(labels[i]);
-            TextElem box;
             GartElem *pane;
 
             switch (i) {
@@ -199,7 +198,7 @@ void DrawVolumeDash(void) {
             SafeSprintf(paneName, sizeof(paneName), "item%d_button", i);
             SafeSprintf(textName, sizeof(textName), "item%d", i);
             bool selected = i == gVolumeDashSelection;
-            box = *gVolumeDashLayout->Find(textName);
+            TextElem box = *gVolumeDashLayout->Find(textName);
             unsigned char alpha = 0xFF;
             float scale = 0.0f;
             if (selected) {
@@ -207,15 +206,13 @@ void DrawVolumeDash(void) {
             }
             pane = gVolumeDashLayout->FindBox(paneName);
             if (pane != 0) {
-                GartElem back;
-                back = *pane;
+                GartElem back = *pane;
                 if (i == 2 && CanSelectSdMusicVolume() == 0) {
                     back.color = HalveAlpha(back.color);
                 }
                 DrawLayoutArtPart(gVolumeDashLayout, &back, "menu_artset", selected ? 1 : 2);
                 if (selected) {
-                    GartElem glow;
-                    glow = *pane;
+                    GartElem glow = *pane;
                     glow.pos.x = glow.pos.x - 0.5f * glow.w * scale;
                     glow.pos.y = glow.pos.y - 0.5f * glow.h * scale;
                     glow.w = glow.w * (1.0f + scale);
@@ -258,8 +255,7 @@ void DrawVolumeDash(void) {
                 SafeSprintf(arrowName, sizeof(arrowName), "%s_left_arrow", textName);
                 arrow = gVolumeDashLayout->FindBox(arrowName);
                 if (arrow != 0) {
-                    GartElem a;
-                    a = *arrow;
+                    GartElem a = *arrow;
                     t = Ramp(now, gVolumeDashLeftTime, 0.4f, -0.4f);
                     a.color = leftColor;
                     a.pos.x = a.pos.x - Lerp(0.0f, 10.0f, t);
@@ -268,8 +264,7 @@ void DrawVolumeDash(void) {
                 SafeSprintf(arrowName, sizeof(arrowName), "%s_right_arrow", textName);
                 arrow = gVolumeDashLayout->FindBox(arrowName);
                 if (arrow != 0) {
-                    GartElem a;
-                    a = *arrow;
+                    GartElem a = *arrow;
                     t = Ramp(now, gVolumeDashRightTime, 0.4f, -0.4f);
                     a.color = rightColor;
                     a.pos.x += Lerp(0.0f, 10.0f, t);
