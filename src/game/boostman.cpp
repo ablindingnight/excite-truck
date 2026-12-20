@@ -126,12 +126,6 @@ inline int Max(int a, int b) { return b > a ? b : a; }
 
 inline f32 Dist(const V2* a, const V2* b) { return Distance2D(a, b); }
 
-inline Bound* NewBound(s32 n) {
-    Bound* bound = (Bound*)MemAlloc("arenabnd", n * sizeof(V2) + 8);
-    bound->cap = n;
-    bound->n = n;
-    return bound;
-}
 
 
 namespace {
