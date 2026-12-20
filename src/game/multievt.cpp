@@ -39,11 +39,6 @@ const char* gLastMpDifficultyKey = "last_mp_difficulty";
 #include "game/statstable.h"
 #include "game/eventtype.h"
 
-struct NamedValue {
-    const char* name;
-    s32 value;
-};
-
 struct NameEntry {
     s32 id;
     const char* name;
