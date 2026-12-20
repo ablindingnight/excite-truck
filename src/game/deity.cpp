@@ -340,7 +340,7 @@ void TeleportCarNearPlace(int car_index, s32 place) {
 int CanCountCarLapCrossings(int car_index) {
     int ok = 1;
     int busy = 0;
-    if (gDeityAI && gDeityAI->vf14(car_index, gDeityProxyList[car_index].ai)) {
+    if (gDeityAI && gDeityAI->CanCountLaps(car_index, gDeityProxyList[car_index].ai)) {
         busy = 1;
     }
     if (!busy) {
@@ -658,7 +658,7 @@ void DeityCar::GetDriveTarget(V2* pos, f32* speed, u32* flags) {
 void DeityCar::v2C(V2* pos, f32* speed, u32* flags) {
     *flags = 0;
     if (gDeityAI) {
-        gDeityAI->vf10(pos, speed, index, &ai, flags);
+        gDeityAI->GetGridTarget(pos, speed, index, &ai, flags);
     }
 }
 

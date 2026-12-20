@@ -941,8 +941,8 @@ class ZoneSubTask : public CSubTaskMgr {
 public:
     virtual ~ZoneSubTask(void) {}
     virtual int GetDriveTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) { return 0; }
-    virtual int vf10(V2* pos, f32* speed, int car, s32* ai, u32* flags) { return 0; }
-    virtual int vf14(int car, s32 ai) { return GetCarLap(car) < 10; }
+    virtual int GetGridTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) { return 0; }
+    virtual int CanCountLaps(int car, s32 ai) { return GetCarLap(car) < 10; }
     virtual int vf1C(int x) { return x; }
 };
 

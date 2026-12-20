@@ -285,10 +285,10 @@ public:
     }
     // implicit dtor
     virtual int GetDriveTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags);
-    virtual int vf10(V2* pos, f32* speed, int car, s32* ai, u32* flags);
+    virtual int GetGridTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags);
     virtual void Reset(void);
     virtual void Update(void);
-    virtual int vf14(int car, s32 ai);
+    virtual int CanCountLaps(int car, s32 ai);
     virtual int vf1C(int x);
     virtual void OnCarContact(int a, int b, const RVec3* point, const RVec3* vector);
     CrushTarget targets[kRaceCarSlots];  // offset 0x4
@@ -1179,7 +1179,7 @@ inline int CrushSubTaskMgr::GetDriveTarget(V2* pos, f32* speed, int car, s32* ai
     return 1;
 }
 
-inline int CrushSubTaskMgr::vf10(V2* pos, f32* speed, int car, s32* ai, u32* flags) {
+inline int CrushSubTaskMgr::GetGridTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) {
     CarBody* rec = GetRaceCarRec(car);
     ValVec3 p;
     AddScaledVec3(&p, rec->mtx.pos, rec->mtx.rot.z, 50.0f);
@@ -1251,7 +1251,7 @@ inline void CrushSubTaskMgr::Update(void) {
     }
 }
 
-inline int CrushSubTaskMgr::vf14(int car, s32 ai) { return 0; }
+inline int CrushSubTaskMgr::CanCountLaps(int car, s32 ai) { return 0; }
 
 inline int CrushSubTaskMgr::vf1C(int x) { return 0; }
 

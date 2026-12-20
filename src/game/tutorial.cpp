@@ -622,14 +622,14 @@ public:
         }
         return 0;
     }
-    virtual int vf10(V2* pos, f32* speed, int car, s32* ai, u32* flags) {
+    virtual int GetGridTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) {
         if (gCarBodies[car]) {
             *speed = 0.0f;
             gTutorialChallenges[gTutorialChallengeIndex]->Get(speed, car);
         }
         return 0;
     }
-    virtual int vf14(int car, s32 ai) { return 1; }
+    virtual int CanCountLaps(int car, s32 ai) { return 1; }
     virtual int vf1C(int x) { return 0; }
 };
 

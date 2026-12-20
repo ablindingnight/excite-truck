@@ -21,8 +21,8 @@ class ISubTaskMgr {
 public:
     virtual ~ISubTaskMgr(void) = 0;
     virtual int GetDriveTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) = 0;
-    virtual int vf10(V2* pos, f32* speed, int car, s32* ai, u32* flags) = 0;
-    virtual int vf14(int car, s32 ai) = 0;
+    virtual int GetGridTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) = 0;
+    virtual int CanCountLaps(int car, s32 ai) = 0;
     virtual void OnCarContact(int a, int b, const RVec3* point, const RVec3* vector) = 0;
     virtual int vf1C(int x) = 0;
     virtual void Update(void) = 0;
@@ -37,8 +37,8 @@ class CSubTaskMgr : public ISubTaskMgr {
 public:
     virtual ~CSubTaskMgr(void) {}
     virtual int GetDriveTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags);
-    virtual int vf10(V2* pos, f32* speed, int car, s32* ai, u32* flags);
-    virtual int vf14(int car, s32 ai);
+    virtual int GetGridTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags);
+    virtual int CanCountLaps(int car, s32 ai);
     virtual void OnCarContact(int a, int b, const RVec3* point, const RVec3* vector);
     virtual int vf1C(int x);
     virtual void Update(void);
