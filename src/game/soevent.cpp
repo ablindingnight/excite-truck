@@ -25,6 +25,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/plainvec.h"
 #include "game/mathutil.h"
+#include "game/floatops.h"
 #include "game/deity.h"
 #include "game/vec3_inl.h"
 
@@ -323,7 +324,7 @@ void SpawnEventChunks(SoSpawn* spawn_config, StaticCollObject* obj, const RVec3*
         p->OnHit(&f, &xf.pos, surf, 0);
         f.Set(GetRandomFloatInRange(4, 0.0f, 1.0f), GetRandomFloatInRange(4, 0.0f, 1.0f),
               GetRandomFloatInRange(4, 0.0f, 1.0f));
-        if (!((f32)__fabs(PSVECDotProduct(&f, &f)) <= __float_epsilon[0])) {
+        if (!(FAbs(PSVECDotProduct(&f, &f)) <= __float_epsilon[0])) {
             PSVECNormalize(&f, &f);
             f32 r = GetRandomFloatInRange(4, 0.0f, chunk->randScale);
             f.x *= r;
