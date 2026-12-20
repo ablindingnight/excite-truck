@@ -591,15 +591,6 @@ ValueNode* GetInterludeEventNode(void) { return GetEvent(GetPhysicsRaceOpts()->e
 
 #include "game/getenum.h"
 
-// Default point, a temporary built in place (the two-float twin of plainvec.h's ValV3).
-
-// Helper name unproven: copies a point read from the table (the result stays a plain temporary).
-static inline void CopyP(IV2* d, const ValPoint& s) {
-    d->x = s.x;
-    d->y = s.y;
-}
-
-
 // Loads the interlude for this event (or the override name) from the .val file: its duration and its
 // "action" tables.
 // Default vector, a temporary built in place.
@@ -708,14 +699,14 @@ void LoadInterlude(const char* name) {
             case kIlWhereWorldPt: {
                 // The point objects are temporaries: the result, the by-value default (the `def` parameter of GetPointOr), then the
                 // default built in place.
-                CopyP(&t->pt, node->GetPoint("pt"));
+                SetV2(t->pt, node->GetPoint("pt"));
                 t->yaw = node->GetFloat("yaw");
-                CopyP(&t->offset, node->GetPointOr("offset", ValPoint(V2C(0.0f, 0.0f))));
+                SetV2(t->offset, node->GetPointOr("offset", ValPoint(V2C(0.0f, 0.0f))));
                 break;
             }
             case kIlWhereStart: {
                 t->yaw = node->GetFloat("yaw", 0.0f);
-                CopyP(&t->pt, node->GetPointOr("offset", ValPoint(V2C(0.0f, 0.0f))));
+                SetV2(t->pt, node->GetPointOr("offset", ValPoint(V2C(0.0f, 0.0f))));
                 break;
             }
             default:
