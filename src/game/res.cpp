@@ -239,7 +239,7 @@ void CheckResourceData(void* p, const char* what) {}
 
 int ValidateResourceChecksum(ResourceSet* set, int idx, ResEntry* entry, u8* base) {
     int ok;
-    entry->data = (ResData*)(base + entry->offset - 8);
+    entry->data = (ResData*)(base + entry->offset - offsetof(ResData, body));
     CheckResourceData(entry->data->body, "toc fixup");
     ok = (entry->crc - ComputeCrc32(entry->data->body, entry->size)) == 0;
     if (ok) {
