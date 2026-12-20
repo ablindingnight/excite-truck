@@ -154,7 +154,7 @@ void ResetSmoke(void) {
 void DrawSmoke(int mode) {}
 
 void UpdateSmoke(void) {
-    if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
+    if (FAbs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
     }
 }
@@ -170,7 +170,7 @@ void SpawnSmallFireSmoke(const ValVec3* position, const ValVec3* velocity) {
 void SpawnExplosionSmoke(const void*, const ValVec3*, f32) {}
 
 void UpdateSmokeEffects(const EfxEntry* car_entry, int n) {
-    if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
+    if (FAbs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
     }
     const EfxEntry* p = car_entry;

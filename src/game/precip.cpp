@@ -279,7 +279,7 @@ void DrawWeatherEffects(void) {
         gSnowSystemPtr->Draw();
     }
     f32 f = GetWorld()->views[0].flash;
-    if (!((f32)__fabs(f) <= __float_epsilon[0])) {
+    if (!(FAbs(f) <= __float_epsilon[0])) {
         int a = Alpha(0.5f * (255.0f * f));
         BeginWeatherDraw(gPrecipWhiteTexture);
         DrawTexturedScreenRect(0, 0, gScreenWidth, gScreenHeight, 0.0f, 0.0f, 1.0f, 1.0f, a << 24 | 0xFFFFFF);
@@ -295,7 +295,7 @@ void DrawLightning(void) {
         DrawTexturedScreenRect(0, 0, gScreenWidth, gScreenHeight, 0.0f, 0.0f, 1.0f, 1.0f, a << 24 | 0xE6F0FF);
         EndWeatherDraw();
     }
-    if (!((f32)__fabs(s->lightning) <= __float_epsilon[0]) && gPrecipModel != -1) {
+    if (!(FAbs(s->lightning) <= __float_epsilon[0]) && gPrecipModel != -1) {
         ValMatrix m;
         m.pos = GetCameraMatrix()->pos;
         m.rot.SetRotY(s->angle);
@@ -392,7 +392,7 @@ void SplashRainOnCars(const EfxEntry* hits, int n) {
     int m;
     int k2;
     Droplet* d;
-    if ((f32)__fabs(GetPrecipDeltaTime()) <= __float_epsilon[0] || !gRainDropletParticles) {
+    if (FAbs(GetPrecipDeltaTime()) <= __float_epsilon[0] || !gRainDropletParticles) {
         return;
     }
     f32 maxDist = 56.25f;
@@ -611,7 +611,7 @@ void SnowSystem::Frustum(void) {
 }
 
 void SnowSystem::Drift(void) {
-    if ((f32)__fabs(GetPrecipDeltaTime()) <= __float_epsilon[0]) {
+    if (FAbs(GetPrecipDeltaTime()) <= __float_epsilon[0]) {
         return;
     }
     driftX = EfxRandomFloat(-1.5f, 1.5f);

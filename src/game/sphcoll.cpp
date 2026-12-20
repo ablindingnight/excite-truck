@@ -473,7 +473,7 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
             tt2.y = ta2.y + tb2.y;
             tt2.z = ta2.z + tb2.z;
             f32 jt = -1.0f * PSVECDotProduct(rp, &tv) / (ima + imb + VDot(&tv, &tt2));
-            jt = ClampExt(jt, (f32)__fabs(j * mu));
+            jt = ClampExt(jt, FAbs(j * mu));
             J.x = J.x + tv.x * jt;
             J.y = J.y + tv.y * jt;
             J.z = J.z + tv.z * jt;
@@ -740,7 +740,7 @@ int CollideSphereTubeSide(CollShape* shape, const RVec3* sphere_center, TubeShap
     f32 len = tube->half;
     if (local_center.z < len && local_center.z > -len) {
         f32 dist = (f32)sqrt(Sq(local_center.x) + Sq(local_center.y));
-        if (!((f32)__fabs(dist) <= __float_epsilon[0])) {
+        if (!(FAbs(dist) <= __float_epsilon[0])) {
             f32 R = tube->rad;
             sphere_radius += -dist + R;
             if (sphere_radius > 0.0f) {
@@ -974,7 +974,7 @@ int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, c
     c.y = sphere->world_center.y;
     c.z = sphere->world_center.z;
     InverseTransformPoint(&local_point, c, &f);
-    if (!dir || local_point.x * dir->x > 0.0f || (f32)__fabs(dir->y) > box->HalfY()) {
+    if (!dir || local_point.x * dir->x > 0.0f || FAbs(dir->y) > box->HalfY()) {
         f32* localX = &local_point.x;
         Clip(localX, box->half.x, &in, 1);
     }
@@ -1147,7 +1147,7 @@ void CollideSphereFlatSphere(SphereShape* sphere, FlatSphereShape* flat_sphere) 
         d.x *= inv;
         d.y *= inv;
         d.z *= inv;
-        f32 k = (f32)__fabs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
+        f32 k = FAbs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
         r = flat_sphere->across + k * (flat_sphere->along - flat_sphere->across);
     } else {
         r = MaxF(flat_sphere->across, flat_sphere->along);
@@ -1170,7 +1170,7 @@ void CollideTubeFlatSphere(TubeShape* tube, FlatSphereShape* flat_sphere) {
         d.x *= inv;
         d.y *= inv;
         d.z *= inv;
-        f32 c = (f32)__fabs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
+        f32 c = FAbs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
         r = flat_sphere->across + c * (flat_sphere->along - flat_sphere->across);
     } else {
         r = MaxF(flat_sphere->across, flat_sphere->along);
@@ -1195,7 +1195,7 @@ void CollideFlatSphereBox(FlatSphereShape* flat_sphere, BoxShape* box, const RVe
         d.x *= inv;
         d.y *= inv;
         d.z *= inv;
-        f32 k = (f32)__fabs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
+        f32 k = FAbs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
         r = flat_sphere->across + k * (flat_sphere->along - flat_sphere->across);
     } else {
         r = MaxF(flat_sphere->across, flat_sphere->along);
@@ -1218,7 +1218,7 @@ static inline void FlatRadius(FlatSphereShape* flat_sphere, const RVec3* contact
         d.x *= inv;
         d.y *= inv;
         d.z *= inv;
-        f32 k = (f32)__fabs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
+        f32 k = FAbs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
         r = flat_sphere->across + k * (flat_sphere->along - flat_sphere->across);
     } else {
         r = MaxF(flat_sphere->across, flat_sphere->along);
@@ -1247,7 +1247,7 @@ void CollideFlatSphereRing(FlatSphereShape* flat_sphere, RingVol* ring) {
         d.x *= inv;
         d.y *= inv;
         d.z *= inv;
-        f32 k = (f32)__fabs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
+        f32 k = FAbs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
         r = flat_sphere->across + k * (flat_sphere->along - flat_sphere->across);
     } else {
         r = MaxF(flat_sphere->across, flat_sphere->along);
@@ -1348,7 +1348,7 @@ int CollideTubes(TubeShape* tube, TubeShape* other_tube, int clamp, CollShape* w
         w.z = mid.z - cb.z;
         t = PSVECDotProduct(&db, &w);
     } else {
-        if (!((f32)__fabs(nn) <= __float_epsilon[0])) {
+        if (!(FAbs(nn) <= __float_epsilon[0])) {
         m.x.x = d.x;
         m.x.y = db.x;
         m.x.z = n.x;
@@ -1391,7 +1391,7 @@ int CollideTubes(TubeShape* tube, TubeShape* other_tube, int clamp, CollShape* w
     diff.y = pb.y - pa.y;
     diff.z = pb.z - pa.z;
     f32 dist = PSVECMag(&diff);
-    if ((f32)__fabs(dist) <= __float_epsilon[0]) {
+    if (FAbs(dist) <= __float_epsilon[0]) {
         return 0;
     }
     f32 rb = other_tube->rad;
@@ -1516,7 +1516,7 @@ f32 CalculateContactImpulse(const RVec3* com, const RVec3* contact_velocity, con
         MulVecM(&t, &rn, iinv);
         PSVECCrossProduct(&t, &r, &u);
         f32 denom = 1.0f / mass + PSVECDotProduct(&un, &u);
-        if ((f32)__fabs(denom) > 1e-7f) {
+        if (FAbs(denom) > 1e-7f) {
             f32 j = (-(1.0f + restitution) * PSVECDotProduct(&vel, &un)) / denom;
             f32 cap = 100000.0f;
             cap = MinF(cap, j);
@@ -1528,7 +1528,7 @@ f32 CalculateContactImpulse(const RVec3* com, const RVec3* contact_velocity, con
 
 // Clips the ray parameter range [*tmin, *tmax] against the slab |o + t*d| <= r.
 int ClipRayToSlab(f32* tmin, f32* tmax, f32 origin, f32 direction, f32 half_extent) {
-    if ((f32)__fabs(direction) <= __float_epsilon[0]) {
+    if (FAbs(direction) <= __float_epsilon[0]) {
         if (origin < -half_extent || origin > half_extent) {
             return 0;
         }
@@ -3013,7 +3013,7 @@ f32 PolyShape::Radius(void) {
 /* Helper name unproven: the radius a flat sphere shows to what is below it. */
 static inline void SetFlatRadiusDown(FlatSphereShape* flat_sphere) {
     RVec3 down(0.0f, -1.0f, 0.0f);
-    f32 k = (f32)__fabs(PSVECDotProduct(&down, &flat_sphere->frame->rot.y));
+    f32 k = FAbs(PSVECDotProduct(&down, &flat_sphere->frame->rot.y));
     flat_sphere->radius = flat_sphere->across + k * (flat_sphere->along - flat_sphere->across);
 }
 

@@ -158,7 +158,7 @@ void InitializeCarDamage(CarBody* car, CarDesc* desc) {
     if (car->look.damage_tweak >= -0.0001f) {
         car->damage_factor = car->damage_factor * car->look.damage_tweak;
     } else {
-        car->damage_factor = (f32)__fabs(car->look.damage_tweak);
+        car->damage_factor = FAbs(car->look.damage_tweak);
     }
     if (car->def.type == kCarPlayer) {
         ValueNode* node = GetEvent(GetPhysicsRaceOpts()->event)->node;
@@ -699,7 +699,7 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
                 joint_state->state == kPartHanging) {
                 ValVec3* g = car->goal + joint_state->point;
                 if (PSVECDotProduct(g, g) > t->size * t->size) {
-                    if (!((f32)__fabs(PSVECDotProduct(&t->axis, &t->axis)) <= __float_epsilon[0])) {
+                    if (!(FAbs(PSVECDotProduct(&t->axis, &t->axis)) <= __float_epsilon[0])) {
                         if ((u32)t->kind <= 1) {
                             if (joint_state->state != kPartHanging) {
                                 joint_state->state = kPartHanging;
@@ -946,7 +946,7 @@ void DetachWheelFromCar(CarBody* car, int wheel_index) {
     RVec3 vel;
     car->VelAt(&vel, &frame.pos);
     f32 s = w->load;
-    if ((f32)__fabs(s) < 5.0f) {
+    if (FAbs(s) < 5.0f) {
         s = s < 0.0f ? -5.0f : 5.0f;
     }
     f32 spin = w->load;

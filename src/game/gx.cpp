@@ -788,7 +788,7 @@ void BeginGxFrame(void) {
     GXInvalidateVtxCache();
     GXSetDrawSync(1);
     gGxFrame++;
-    if (!gGxFog.range && !((f32)__fabs(gGxFog.depth) <= FEPS)) {
+    if (!gGxFog.range && !(FAbs(gGxFog.depth) <= FEPS)) {
         gGxFog.range = 1;
         gGxFog.dirty = 1;
     }
@@ -880,7 +880,7 @@ void SetGxFogColor(u8 r, u8 g, u8 b) {
 
 void SetFogRange(f32 start, f32 end, f32 depth) {
     gGxFog.start = start;
-    if (!((f32)__fabs(depth) <= FEPS)) {
+    if (!(FAbs(depth) <= FEPS)) {
         gGxFog.range = 1;
         gGxFog.end = start + (end - start) / depth;
     } else {

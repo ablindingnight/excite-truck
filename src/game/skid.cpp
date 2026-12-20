@@ -6,6 +6,7 @@
 #include "game/mem.h"
 #include <math.h>
 #include "game/common.h"
+#include "game/floatops.h"
 #include "game/efxcar.h"
 #include "game/efxman.h"
 #include "game/world.h"
@@ -106,7 +107,7 @@ void ResetSkidMarks(void) {
 
 void CompactActiveSkidStrips(void) {
     if (gSkidMarksReady) {
-        if (!((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0])) {
+        if (!(FAbs(GetWorldFrameTime()) <= __float_epsilon[0])) {
             CompactSkidStrips();
         }
     }
@@ -360,7 +361,7 @@ void UpdateWheelSkid(const EfxEntry* car_entry, int wi, f32 now) {
 }
 
 void UpdateSkidMarks(const EfxEntry* car_entry, int n) {
-    if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
+    if (FAbs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
     }
     f32 maxd = 40000.0f;

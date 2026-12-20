@@ -17,7 +17,7 @@
 
 static inline void SetLength(ValVec3* v, f32 len) {
     f32 m = PSVECMag(v);
-    if ((f32)__fabs(m) <= __float_epsilon[0]) {
+    if (FAbs(m) <= __float_epsilon[0]) {
         return;
     }
     f32 s = len / m;
@@ -105,7 +105,7 @@ void LoadDebugGeometry(void) {
     gDebugWhiteTexture = LoadTextureByName("white_zr.tex", 0);
     gDebugSphereModel = mrModelLoad("sphere.mod", 0, 0);
     GetModelBounds(gDebugSphereModel, &x0, &y0, &z0, &x1, &y1, &z1);
-    gDebugSphereRadius = (f32)__fabs(y1 - y0) / 2;
+    gDebugSphereRadius = FAbs(y1 - y0) / 2;
 }
 
 void FreeDebugGeometry(void) {

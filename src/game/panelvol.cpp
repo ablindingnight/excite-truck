@@ -260,8 +260,8 @@ static inline void SetupPanel(PanelVol* panel, CarBody* car, s32 part, const Val
 }
 
 int ShedPanel(CarBody* car, s32 part, const ValVec3* off, const ValVec3* lo, const ValVec3* hi, int n, const s32* ids) {
-    if ((f32)__fabs(lo->x - hi->x) <= __float_epsilon[0] && (f32)__fabs(lo->y - hi->y) <= __float_epsilon[0] &&
-        (f32)__fabs(lo->z - hi->z) <= __float_epsilon[0]) {
+    if (FAbs(lo->x - hi->x) <= __float_epsilon[0] && FAbs(lo->y - hi->y) <= __float_epsilon[0] &&
+        FAbs(lo->z - hi->z) <= __float_epsilon[0]) {
         return 0;
     }
     PanelVol* p = 0;

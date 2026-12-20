@@ -230,11 +230,11 @@ void DrawVolumeDash(void) {
 
                 switch (i) {
                 case 0:
-                    if ((float)__fabs(gVolumeDashMusicVolume) <= __float_epsilon[0]) canDec = 0;
+                    if (FAbs(gVolumeDashMusicVolume) <= __float_epsilon[0]) canDec = 0;
                     if (1.0f == gVolumeDashMusicVolume) canInc = 0;
                     break;
                 case 1:
-                    if ((float)__fabs(gVolumeDashEffectsVolume) <= __float_epsilon[0]) canDec = 0;
+                    if (FAbs(gVolumeDashEffectsVolume) <= __float_epsilon[0]) canDec = 0;
                     if (1.0f == gVolumeDashEffectsVolume) canInc = 0;
                     break;
                 case 2:
@@ -306,14 +306,14 @@ int HandleVolumeDashKey(int key) {
     case kKeyLeft:
         switch (gVolumeDashSelection) {
         case 0:
-            if (!((float)__fabs(gVolumeDashMusicVolume) <= __float_epsilon[0])) {
+            if (!(FAbs(gVolumeDashMusicVolume) <= __float_epsilon[0])) {
                 gVolumeDashLeftTime = 0.001f * (float)GetMilliseconds();
             } else {
                 play_sound = 0;
             }
             break;
         case 1:
-            if (!((float)__fabs(gVolumeDashEffectsVolume) <= __float_epsilon[0])) {
+            if (!(FAbs(gVolumeDashEffectsVolume) <= __float_epsilon[0])) {
                 gVolumeDashLeftTime = 0.001f * (float)GetMilliseconds();
             } else {
                 play_sound = 0;

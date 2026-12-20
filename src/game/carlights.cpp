@@ -191,8 +191,8 @@ void DrawCarLights(void) {
                 Rotate(&a, axes, 0.0f, 0.0f, 1.0f);
                 ValVec3 b;
                 Rotate(&b, axes, 1.0f, 0.0f, 0.0f);
-                int a1 = ClampByte(196.0f * (f32)__fabs(PSVECDotProduct(&d, &a)));
-                int a2 = ClampByte(196.0f * (f32)__fabs(PSVECDotProduct(&d, &b)));
+                int a1 = ClampByte(196.0f * FAbs(PSVECDotProduct(&d, &a)));
+                int a2 = ClampByte(196.0f * FAbs(PSVECDotProduct(&d, &b)));
                 u32 c1 = ARGB(a1, light->r, light->g, light->b);
                 u32 c2 = ARGB(a2, light->r, light->g, light->b);
                 ValVec3 e;

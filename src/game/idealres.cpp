@@ -222,10 +222,10 @@ void ProcessTypeOneExtensions(IdealLineRes* res) {
 f32 GetLapDistanceFalloff(f32 a, f32 lap, f32 b, f32 radius) {
     f32 d = a - b;
     f32 x;
-    if ((f32)__fabs(d) > lap / 2) {
+    if (FAbs(d) > lap / 2) {
         d -= lap * (d > 0.0f ? 1.0f : -1.0f);
     }
-    x = Clamp(1.0f - (f32)__fabs(d) / radius, 0.0f, 1.0f);
+    x = Clamp(1.0f - FAbs(d) / radius, 0.0f, 1.0f);
     return Ease(x);
 }
 

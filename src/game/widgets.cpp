@@ -3953,7 +3953,7 @@ void ButtonList::Draw(void) {
 
     UpdateRollingRows(this);
     if ((int) this->enabled == 0) {
-        if (((float) __fabs(this->elapsed) <= *__float_epsilon) || (GetElapsedSeconds() < this->nextStamp)) {
+        if ((FAbs(this->elapsed) <= *__float_epsilon) || (GetElapsedSeconds() < this->nextStamp)) {
             this->nextStamp = GetElapsedSeconds();
         }
         rising_raw = this->elapsed + ((4.0f) * (GetElapsedSeconds() - this->nextStamp));
@@ -3963,7 +3963,7 @@ void ButtonList::Draw(void) {
         this->elapsed = rising;
         this->nextStamp = GetElapsedSeconds();
     } else {
-        if (((float) __fabs(this->elapsed - (1.0f)) <= *__float_epsilon) || (GetElapsedSeconds() < this->nextStamp)) {
+        if ((FAbs(this->elapsed - (1.0f)) <= *__float_epsilon) || (GetElapsedSeconds() < this->nextStamp)) {
             this->nextStamp = GetElapsedSeconds();
         }
         falling_raw = this->elapsed - ((4.0f) * (GetElapsedSeconds() - this->nextStamp));

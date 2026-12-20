@@ -323,7 +323,7 @@ s32 RunWindow(Window* w) {
     UpdateUIFrameTime();
     UpdateUIFrameTime();
     rate = 1.0f / MaxF(fade[0], 0.01f);
-    t = (f32)__fabs(fade[0]) <= __float_epsilon[0] ? 1.0f : 0.0f;
+    t = FAbs(fade[0]) <= __float_epsilon[0] ? 1.0f : 0.0f;
     started = 0;
     gWidgetWindowFade = t;
     while (!gWidgetWindowHasResult) {
@@ -364,7 +364,7 @@ s32 RunWindow(Window* w) {
     CallWindowFade(w, 0, fade, 0.0f);
     rateOut = 1.0f / MaxF(fade[1], 0.01f);
     tOut = 1.0f;
-    if ((f32)__fabs(fade[1]) <= __float_epsilon[0]) {
+    if (FAbs(fade[1]) <= __float_epsilon[0]) {
         tOut = 0.0f;
     }
     gWidgetWindowFade = tOut;
