@@ -11,7 +11,7 @@
 
 // The collision shape classes (sphcoll.cpp defines their members and emits their vtables). One declaration for
 // every unit that builds or uses them (port ODR work, 2026-11-16). Constructors other units inline are declared
-// inline here. Field names unproven unless noted.
+// inline here. Class and field names are unproven unless noted.
 
 class PSys;
 
@@ -84,7 +84,7 @@ public:
 };
 
 // A sphere re-centred on its attachment (+0x54) each step (vtable 0x80333AA8). The game never constructs it;
-// its vtable is emitted because its members are defined in sphcoll. Class name unproven.
+// its vtable is emitted because its members are defined in sphcoll.
 class AttachedSphereShape : public SphereShape {
 public:
     AttachedSphereShape(u32 data, u32 swap);
@@ -96,7 +96,7 @@ public:
 };
 
 // A sphere bounding a box, with the box half sizes and a 24-float cache (vtable 0x80333A58; constructor at 0x8019F564,
-// which mutphob calls). Class name unproven.
+// which mutphob calls).
 class BoxSphereShape : public SphereShape {
 public:
     BoxSphereShape(const ValMatrix* m, const RVec3* c, CollVolume* o, f32 k, f32 skin, f32 a, f32 hx, f32 hy, f32 hz);
@@ -108,7 +108,6 @@ public:
 };
 
 // A sphere whose local centre is reset from +0x54 (vtable 0x80333A08). The game never constructs it.
-// Class name unproven.
 class OffsetSphereShape : public SphereShape {
 public:
     virtual void OnHit(const RVec3& force, const RVec3& contact_point, int kind, void* c);
@@ -118,7 +117,7 @@ public:
     u8 b78;                  // offset 0x78
 };
 
-// One sphere of a SphereGroup, unscaled. Name unproven.
+// One sphere of a SphereGroup, unscaled.
 struct SpherePart {
     ValVec3 center;  // offset 0x0
     f32 radius;      // offset 0xC
@@ -127,7 +126,7 @@ struct SpherePart {
 class OrientedBoxShape;
 
 // A group of collision volumes ('GRUP', 0x184 bytes; vtable 0x803339B8): parts at 0x178 (count 0x174) and a
-// box around them at 0x17C. carbody and obstacles call its SphereGroup constructor. Class name unproven.
+// box around them at 0x17C. carbody and obstacles call its SphereGroup constructor.
 class SphereGroup : public CollShape {
 public:
     SphereGroup(const ValMatrix* a, CollVolume* b);
@@ -154,7 +153,7 @@ public:
 };
 
 // The capsule base of TubeShape (vtable 0x80333968): radius 0x24, half length 0x28 along the frame's axis.
-// Abstract (vf10 and vf38 stay pure). Class name unproven.
+// Abstract (vf10 and vf38 stay pure).
 class TubeBase : public CollShape {
 public:
     TubeBase(u32 a, u32 swap);  // from file data, byte-swapped when `swap`
@@ -264,7 +263,7 @@ public:
 };
 
 // A box that keeps its own pose (0x44): a copy of the frame's rotation, and its world centre (0x68) (vtable
-// 0x80333868). Adds slot GetPose (that pose). Class name unproven.
+// 0x80333868). Adds slot GetPose (that pose).
 class OrientedBoxShape : public BoxShape {
 public:
     OrientedBoxShape(const ValMatrix* a, const RVec3& c, CollVolume* b, f32 s0, f32 s1, f32 hx, f32 hy, f32 hz);
@@ -274,7 +273,7 @@ public:
     ValMatrix pose;           // offset 0x44: its own copy of the frame's rotation, and (0x68) its world centre (GetPose)
 };
 
-// A ragdoll limb volume ('RAGD'; vtable 0x80333818; built by panelvol's strips). Class name unproven.
+// A ragdoll limb volume ('RAGD'; vtable 0x80333818; built by panelvol's strips).
 class RagdollShape : public CollShape {
 public:
     RagdollShape(const ValMatrix* frame, PSys* strip, CollVolume* owner, f32 r);
@@ -318,7 +317,7 @@ struct PolyCurve {
     f32 radius;    // offset 0x18
 };
 
-// A convex polygon volume ('POLY', 0xE0 bytes; vtable 0x80333778). Class name unproven.
+// A convex polygon volume ('POLY', 0xE0 bytes; vtable 0x80333778).
 class PolyShape : public CollShape {
 public:
     PolyShape(const ValMatrix* a, const PolyPlane* planes, s32 n, const RVec3* lo, const RVec3* hi, f32 f1, f32 f2);
@@ -348,7 +347,7 @@ struct PMesh {
 };
 
 // A mesh volume ('PMSH'; vtable 0x80333728; built from a named mesh by obstacles, or from file data); owns its mesh
-// at 0x24. Class name unproven.
+// at 0x24.
 class MeshShape : public CollShape {
 public:
     MeshShape(const ValMatrix* id, const char* name, CollVolume* owner);  // from the named mesh (0x40 bytes)
@@ -366,7 +365,7 @@ public:
 
 // A static world object with a collision volume (vtable 0x803336F8; built by the constructor at 0x801A4A8C, or from file data):
 // pose 0x04, its collision shape 0x3C (sol bounds and deletes it through it), the next object 0x44. Not a CollShape.
-// Declared last, as in sphcoll. Class name unproven.
+// Declared last, as in sphcoll.
 class StaticCollObject : public SurfBody {
 public:
     StaticCollObject(bool swap, u8* vol);  // from file data; its volume is built in place at vol

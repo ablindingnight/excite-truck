@@ -193,7 +193,7 @@ void ShowMemCardStatus(int status) {
         break;
     }
     gMemCardStatusCloseTime = GetMilliseconds() + 100;
-    const char* blank = "";  // name unproven
+    const char* blank = "";
     MenuItem items[] = {
         MenuItem(UpdateMemDialogLines),
         MenuItem("circle1", 2, &circle1, 0, 0),
@@ -237,14 +237,14 @@ void UpdateMemDialogLines(void) {
 int IsMemCardMessageDone(int* result) { return gMemCardStatusCloseTime < GetMilliseconds(); }
 
 void ShowSettingsCorruptDialog(void) {
-    const char* tTitle = "Settings are corrupt";  // name unproven
-    const char* tLine1 = "Unable to load settings.";  // name unproven
-    const char* tLine2 = "Press A to continue.";  // name unproven
-    const char* b3 = "";  // name unproven
-    const char* b4 = "";  // name unproven
-    const char* b5 = "";  // name unproven
-    const char* tA = "A - Continue";  // name unproven
-    const char* b8 = "";  // name unproven
+    const char* tTitle = "Settings are corrupt";
+    const char* tLine1 = "Unable to load settings.";
+    const char* tLine2 = "Press A to continue.";
+    const char* b3 = "";
+    const char* b4 = "";
+    const char* b5 = "";
+    const char* tA = "A - Continue";
+    const char* b8 = "";
     MenuItem items[] = {
         MenuItem(kKeyEnter, -2),
         MenuItem(CaptionContext(4), "title", tTitle),
@@ -265,14 +265,14 @@ void ShowSettingsCorruptDialog(void) {
 }
 
 int ShowOutOfRoomDialog(void) {
-    const char* outOfRoom = "Out of Room";  // name unproven
-    const char* notEnough = "Your Xbox does not have enough";  // name unproven
-    const char* freeBlocks = "free blocks to store settings.";  // name unproven
-    const char* pressA = "Press A to continue without saving";  // name unproven
-    const char* orB = "or B to free more blocks.";  // name unproven
-    const char* aContinue = "A - Continue";  // name unproven
-    const char* freeMore = "B - Free More Blocks";  // name unproven
-    const char* blank = "";  // name unproven
+    const char* outOfRoom = "Out of Room";
+    const char* notEnough = "Your Xbox does not have enough";
+    const char* freeBlocks = "free blocks to store settings.";
+    const char* pressA = "Press A to continue without saving";
+    const char* orB = "or B to free more blocks.";
+    const char* aContinue = "A - Continue";
+    const char* freeMore = "B - Free More Blocks";
+    const char* blank = "";
     MenuItem items[] = {
         MenuItem(kKeyEnter, -2),
         MenuItem(kKeyEscape, -1),
@@ -294,14 +294,14 @@ int ShowOutOfRoomDialog(void) {
 }
 
 int ShowFormatMemCardDialog(void) {
-    const char* tTitle = "Format";  // name unproven
-    const char* tLine1 = "Format your memory card  ?";  // name unproven
-    const char* b2 = "";  // name unproven
-    const char* tLine3 = "This will erase any saved games";  // name unproven
-    const char* b4 = "";  // name unproven
-    const char* b5 = "";  // name unproven
-    const char* tR = "FORMAT";  // name unproven
-    const char* tL = "DON'T SAVE";  // name unproven
+    const char* tTitle = "Format";
+    const char* tLine1 = "Format your memory card  ?";
+    const char* b2 = "";
+    const char* tLine3 = "This will erase any saved games";
+    const char* b4 = "";
+    const char* b5 = "";
+    const char* tR = "FORMAT";
+    const char* tL = "DON'T SAVE";
     MenuItem items[] = {
         MenuItem(kKeyEnter, -2),
         MenuItem(kKeyEscape, -1, ConfirmDontEverSave),
@@ -322,14 +322,14 @@ int ShowFormatMemCardDialog(void) {
 }
 
 int ShowMemoryCardNotFoundDialog(void) {
-    const char* notFound = "Memory Card Not Found";  // name unproven
-    const char* insertCard = "Please insert a memory card";  // name unproven
-    const char* atLeast = "with at least 280KB of free space";  // name unproven
-    const char* intoSlot = "into MEMORY CARD slot 1";  // name unproven
-    const char* blank = "";  // name unproven
-    const char* blank2 = "";  // name unproven
-    const char* retry = "RETRY";  // name unproven
-    const char* dontSave = "DON'T SAVE";  // name unproven
+    const char* notFound = "Memory Card Not Found";
+    const char* insertCard = "Please insert a memory card";
+    const char* atLeast = "with at least 280KB of free space";
+    const char* intoSlot = "into MEMORY CARD slot 1";
+    const char* blank = "";
+    const char* blank2 = "";
+    const char* retry = "RETRY";
+    const char* dontSave = "DON'T SAVE";
     MenuItem items[] = {
         MenuItem(kKeyEnter, -2),
         MenuItem(kKeyEscape, -1, ConfirmDontEverSave),
@@ -350,14 +350,14 @@ int ShowMemoryCardNotFoundDialog(void) {
 }
 
 int ShowSaveToCardPrompt(void) {
-    const char* save = "Save Here?";  // name unproven
-    const char* askSave = "Do you wish to save your game";  // name unproven
-    const char* toCard = "to the memory card in";  // name unproven
-    const char* slot1 = "MEMORY CARD slot 1?";  // name unproven
-    const char* blank = "";  // name unproven
-    const char* blank2 = "";  // name unproven
-    const char* yes = "YES";  // name unproven
-    const char* dontSave = "DON'T SAVE";  // name unproven
+    const char* save = "Save Here?";
+    const char* askSave = "Do you wish to save your game";
+    const char* toCard = "to the memory card in";
+    const char* slot1 = "MEMORY CARD slot 1?";
+    const char* blank = "";
+    const char* blank2 = "";
+    const char* yes = "YES";
+    const char* dontSave = "DON'T SAVE";
     MenuItem items[] = {
         MenuItem(kKeyEnter, -2),
         MenuItem(kKeyEscape, -1, ConfirmDontEverSave),
@@ -378,14 +378,14 @@ int ShowSaveToCardPrompt(void) {
 }
 
 int ShowOverwriteSaveDialog(void) {
-    const char* overwrite = "Overwrite Old Game?";  // name unproven
-    const char* savedGame = "There is a saved game on this memory";  // name unproven
-    const char* willOverwrite = "card. Saving now will overwrite";  // name unproven
-    const char* previous = "your previous saved game.";  // name unproven
-    const char* blank = "";  // name unproven
-    const char* blank2 = "";  // name unproven
-    const char* saveText = "SAVE";  // name unproven
-    const char* dontSave = "DON'T SAVE";  // name unproven
+    const char* overwrite = "Overwrite Old Game?";
+    const char* savedGame = "There is a saved game on this memory";
+    const char* willOverwrite = "card. Saving now will overwrite";
+    const char* previous = "your previous saved game.";
+    const char* blank = "";
+    const char* blank2 = "";
+    const char* saveText = "SAVE";
+    const char* dontSave = "DON'T SAVE";
     MenuItem items[] = {
         MenuItem(kKeyEnter, -2),
         MenuItem(kKeyEscape, -1, ConfirmDontEverSave),

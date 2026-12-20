@@ -162,7 +162,7 @@ struct ObjSet {
     u8 Load(ValueNode* set, ValueTable** dynos);
     void CreateShadows(void);
     void CheckTeleport(CollVolume* car);
-    // The current teleport. Name unproven.
+    // The current teleport.
     ObjTeleport* Current(void) const { return &teles->data[teleport_index]; }
     ObjTeleport* Next(void) const {
         int i = teleport_index;
@@ -208,7 +208,7 @@ struct ArenaTimer {
 
 }  // namespace
 
-// A value table this unit owns and releases (FreeValueTable) when it goes; not tableref.h's TableRef. Name unproven.
+// A value table this unit owns and releases (FreeValueTable) when it goes; not tableref.h's TableRef.
 struct OwnedTable {
     ~OwnedTable(void) { FreeValueTable(t); }
     ValueTable* t;
@@ -275,7 +275,7 @@ struct PlayerData {
         score = 0;
         ClearStuck();
     }
-    // The stuck flag and its timer always change together. Names unproven.
+    // The stuck flag and its timer always change together.
     void SetStuck(void) {
         stuck = 1;
         stuck_time = 0.0f;
@@ -606,7 +606,7 @@ inline int Arena::CountRingSets(void) {
 
 inline void ArenaTimer::Set(f32 t) { limit = t; }
 
-// Reads the time limit, loads every object file, counts the ring sets and builds the per-set stats. Name unproven.
+// Reads the time limit, loads every object file, counts the ring sets and builds the per-set stats.
 inline void Arena::Setup(void) {
     char name[0x1E];
     ValueNode* cfg = GetRaceEventInfo()->node;
@@ -665,7 +665,6 @@ inline RingChalMaster::RingChalMaster(const RaceSetup* race) {
 
 extern "C" GameMode* CreateRingChalMaster(const RaceSetup* race) { return new ("ringchalmaster") RingChalMaster(race); }
 
-/* Helper name unproven */
 static inline int CountDynos(const ObjSet& set) {
     int c = 0;
     for (int j = 0; j < set.infos->count; j++) {
@@ -685,7 +684,6 @@ inline s32 Arena::Size(void) {
 }
 
 
-// Name unproven.
 inline void ObjSet::CreateShadows(void) {
     for (int j = 0; j < infos->count; j++) {
         ObjInfo* o = infos->At(j);
@@ -719,7 +717,7 @@ inline void Arena::SetName(char* buf, int n) {
 }
 
 
-/* Helper name unproven: shows every object of a set. */
+// Shows every object of a set.
 static inline void ShowSetObjs(ObjSet* object_set) {
     int i;
     for (i = 0; i < object_set->infos->count; i++) {
@@ -881,7 +879,7 @@ inline void Arena::Step(PlayerData* player) {
     }
 }
 
-// Helper name unproven: the countdown, score tally and cheer fade.
+// The countdown, score tally and cheer fade.
 // The panic message inside names this function (Freestyle::get_ring_point_value_from_difficulty).
 static inline int RingLevelFromPoints(int points) {
     switch (points) {
@@ -955,7 +953,6 @@ inline void Arena::Tally(void) {
     }
 }
 
-/* Helper name unproven */
 inline void Arena::Reset(void) {
     if (initial_difficulty == 0) {
         difficulty = 0;
@@ -1362,7 +1359,6 @@ static inline int TeleCheck(Arena& arena, PlayerData* player, u8* out) {
 
 
 // A parked player car: holding pad button 0x10 starts the player's stuck timer, letting go clears it.
-/* Helper name unproven */
 inline void RingChalMaster::PadStuck(int car, CarBody* race_car) {
     SpringCar* s = (SpringCar*)race_car;
     if ((s->ctl->Flags() & 0x10) && !players[car]->Stuck()) {

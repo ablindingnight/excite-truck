@@ -9,7 +9,8 @@
 // The game's mangled names use unsigned int (Ui). The u32 in types.h is unsigned long (Ul).
 
 // The menu widget framework shared by uiapi.cpp and widgets.cpp.
-// Class and slot names are unproven; the slot names follow the calls in widgets.cpp. Every widget vtable in the
+// Class, helper and slot names are unproven, apart from the allocation tags noted below; the slot names follow the
+// calls in widgets.cpp. Every widget vtable in the
 // two units derives from UIWidget, whose own vtable is emitted by widgets.cpp (its destructor, the key function, is
 // defined there). The default slots are in-class inlines: every unit emits weak copies of the ones its tables need,
 // and the linker keeps the first in link order, which are uiapi's (0x80215414.. and 0x80215BAC..). Slots
@@ -23,7 +24,7 @@ struct UIWidgetProperty {
 };
 
 class Window;
-class UIWidget {  /* Class name unproven */
+class UIWidget {
 public:
     UIWidget(int l, int t, int r, int b, int k);
     UIWidget(struct UIDesc* desc);
@@ -91,8 +92,8 @@ public:
 };
 
 // A widget that drags its window by its stored offset (no constructor in widgets.cpp, so the
-// table is emitted for its key function). Class name unproven; declared before UILabel (its vtable follows UILabel's).
-class UIDragArea : public UIWidget {  /* Class name unproven */
+// table is emitted for its key function). Declared before UILabel (its vtable follows UILabel's).
+class UIDragArea : public UIWidget {
 public:
     virtual void PressPrimary(int x, int y);
     virtual void ReleasePrimary(int a, int b) { enabled = 0; }
@@ -102,8 +103,8 @@ public:
 };
 
 // Text label base of the "choice"/caption widgets (abstract): draws Text() with
-// Frame()'s frame. Class name unproven; widgets call the native UILabel methods.
-class UILabel : public UIWidget {  /* Class name unproven */
+// Frame()'s frame. Widgets call the native UILabel methods.
+class UILabel : public UIWidget {
 public:
     UILabel(int x, int y, int width, int style_id, int dx, int dy);
     virtual ~UILabel(void) {}
@@ -117,7 +118,7 @@ public:
 // uiapi's key binding widget: calls its mapped action when the key is pressed. Declared before UIImage
 // because its vtable follows UIImage's (vtables come out in reverse declaration order).
 // No declared destructor (implicit: 0x80215348); HandleKey is an inline of uiapi.cpp.
-class UIHotKey : public UIWidget {  /* Class name unproven */
+class UIHotKey : public UIWidget {
 public:
     virtual int HandleKey(int pressed);
     unsigned short key;            // 0x244
@@ -134,7 +135,7 @@ public:
 // its weak copies are the ones kept; widgets' copy of the table is the zero-filled duplicate.
 // The two draws are overloads of one name with the 6-argument one declared first, which decides their slots
 // (6-argument 0x0C, 4-argument 0x10).
-class UIImage {  /* Class name unproven */
+class UIImage {
 public:
     virtual inline ~UIImage(void);
 
@@ -159,32 +160,32 @@ struct GTextFont;
 
 // widgets.cpp's image drawers. uiapi's make_image builds AnimationPrefix and ImagePrefix.
 // The declaration order matters.
-class ResourcePrefix : public UIImage {  /* Class name unproven */
+class ResourcePrefix : public UIImage {
 public:
     ResourcePrefix(const char* path, const char* label);
     virtual ~ResourcePrefix(void);
     virtual void Draw(int x, int y, int , unsigned int );
     virtual void Rect(int first, int second, int* left, int* top, int* right, int* bottom);
-    virtual void Extra(void) {}  /* Helper name unproven */
+    virtual void Extra(void) {}
     virtual int Frames(void) { return 1; }
 
     GTextFont* resource;  // 0x4
     const char* text;     // 0x8
 };
 
-class ImagePrefix : public UIImage {  /* Class name unproven */
+class ImagePrefix : public UIImage {
 public:
     ImagePrefix(const char* path);  // "aimg"
     virtual ~ImagePrefix(void);
     virtual void Draw(int x, int y, int unused, unsigned int p_frame);
     virtual void Rect(int first, int second, int* left, int* top, int* right, int* bottom);
-    virtual void Extra(void) {}  /* Helper name unproven */
+    virtual void Extra(void) {}
     virtual int Frames(void) { return 1; }
 
     gArtSet* image;  // 0x4
 };
 
-class AnimationPrefix : public UIImage {  /* Class name unproven */
+class AnimationPrefix : public UIImage {
 public:
     AnimationPrefix(const char* path, int w, int h);  // "iimg"
     virtual ~AnimationPrefix(void);
@@ -192,16 +193,16 @@ public:
     virtual void Rect(int first, int second, int* left, int* top, int* right, int* bottom);
     virtual int Hit(int x, int y, int testX, int testY);
     virtual int Frames(void);
-    virtual int PictureCount(void);  /* Helper name unproven */
+    virtual int PictureCount(void);
 
     gArtSet* handle;  // 0x4
     float width;     // 0x8
     float height;    // 0xC
 };
 
-// A widget drawn by an owned child image (class name unproven). Its MoveBy, Slot28 and HitTest and its
+// A widget drawn by an owned child image. Its MoveBy, Slot28 and HitTest and its
 // subclasses' small slots are inline members defined in widgets.cpp (the TU-end copies).
-class UIImageButton : public UIWidget {  /* Class name unproven */
+class UIImageButton : public UIWidget {
 public:
     UIImageButton(int x, int y, int kind, int dx, int dy, UIImage* child);
     virtual ~UIImageButton(void);                // deletes the child
@@ -215,7 +216,7 @@ public:
     int posX, posY, kind;        // 0x248
 };
 
-class IButton : public UIImageButton {  /* Class name unproven (allocation tag "IButton") */
+class IButton : public UIImageButton {  // allocation tag "IButton"
 public:
     IButton(void* context, int x, int y, int dx, int dy, UIImage* child, int (*callback)(void*), unsigned char a,
             unsigned char b);
@@ -231,7 +232,7 @@ public:
     void* context;               // 0x25C
 };
 
-class MenuBtn : public IButton {  /* Class name unproven (allocation tag "MenuBtn") */
+class MenuBtn : public IButton {  // allocation tag "MenuBtn"
 public:
     MenuBtn(void* context, int x, int y, int dx, int dy, UIImage* child,
             int (*callback)(void*));
@@ -246,7 +247,7 @@ public:
 };
 
 // The first UILabel subclass; declared after the image prefixes so its vtable comes out before theirs.
-class CheckBox : public UILabel {  /* Class name unproven (allocation tag "CheckBox") */
+class CheckBox : public UILabel {  // allocation tag "CheckBox"
 public:
     CheckBox(int x, int y, const char* text, unsigned char* flag,
              int style_id);
@@ -272,9 +273,9 @@ public:
 
 class UITable;
 
-// Animated arrow/step button (abstract: Step is the press action). Class name unproven.
+// Animated arrow/step button (abstract: Step is the press action).
 // Its in-class-declared PressPrimary/40/58/5C/70 are inline, defined in widgets.cpp.
-class UIArrowButton : public UIWidget {  /* Class name unproven */
+class UIArrowButton : public UIWidget {
 public:
     UIArrowButton(int x, int y, gArtSet* handle);
     virtual ~UIArrowButton(void) {}
@@ -292,7 +293,7 @@ public:
     gArtSet* handle;                                // 0x250
 };
 
-class ArrowBtn : public UIArrowButton {  /* Class name unproven (allocation tag "ArrowBtn") */
+class ArrowBtn : public UIArrowButton {  // allocation tag "ArrowBtn"
 public:
     ArrowBtn(int x, int y, float* watched, int option, int mode, gArtSet* handle, float low,
              float high);
@@ -302,7 +303,7 @@ public:
     int option, mode;            // 0x260
 };
 
-class IntArrowBtn : public UIArrowButton { /* Class name unproven (allocation tag "IntArrowBtn") */
+class IntArrowBtn : public UIArrowButton {  // allocation tag "IntArrowBtn"
 public:
     IntArrowBtn(int x, int y, int* watched, int low, int high, int step,
                 gArtSet* handle);
@@ -318,7 +319,7 @@ struct ListViewport {
     int End() const { return start + page; }
 };
 
-class ScrollBtn : public UIArrowButton {  /* Class name unproven (allocation tag "ScrollBtn") */
+class ScrollBtn : public UIArrowButton {  // allocation tag "ScrollBtn"
 public:
     ScrollBtn(int x, int y, ListViewport* state, int direction,
               gArtSet* handle);
@@ -328,7 +329,7 @@ public:
 };
 
 class gText
-    : public UIImageButton { /* Class name unproven (allocation tags "gText"/"imgstamproll") */
+    : public UIImageButton {  // allocation tags "gText"/"imgstamproll"
 public:
     gText(int x, int y, int width, UIImage* value, void* watched);
     virtual ~gText(void);                        // empty
@@ -348,7 +349,7 @@ public:
     int* watched;                // 0x254
 };
 
-class ArtWidget : public UIWidget {  /* Class name unproven (allocation tag "ArtWidget") */
+class ArtWidget : public UIWidget {  // allocation tag "ArtWidget"
 public:
     ArtWidget(struct UIDesc* desc, const char* text, void* value);
     virtual ~ArtWidget(void);
@@ -369,7 +370,7 @@ public:
     bool nativeSize;             // 0x280
 };
 
-class BackWidget : public UIWidget {  /* Class name unproven (allocation tag "BackWidget") */
+class BackWidget : public UIWidget {  // allocation tag "BackWidget"
 public:
     BackWidget(const char* textureName, unsigned char a, unsigned char b, int option, float amount);
     virtual ~BackWidget(void);                   // empty: no vptr store
@@ -385,7 +386,7 @@ public:
 };
 
 class RadioButton
-    : public UIImageButton { /* Class name unproven (allocation tags "RadioButton"/"BRadioButton") */
+    : public UIImageButton {  // allocation tags "RadioButton"/"BRadioButton"
 public:
     RadioButton(int x, int y, int kind, void* watched, UIImage* child);
     virtual void Open(void);
@@ -399,7 +400,7 @@ public:
 };
 
 class TabButton
-    : public UIImageButton { /* Class name unproven (allocation tags "TabButton"/"BTabButton") */
+    : public UIImageButton {  // allocation tags "TabButton"/"BTabButton"
 public:
     TabButton(int x, int y, int kind, void* watched, UIImage* child);
     virtual void Open(void);
@@ -414,7 +415,7 @@ public:
     int value;                   // 0x258
 };
 
-class StaticText : public UILabel {  /* Class name unproven (allocation tag "StaticText") */
+class StaticText : public UILabel {  // allocation tag "StaticText"
 public:
     StaticText(int x, int y, const char* label, int style_id, int* value, int width);
     virtual ~StaticText(void) {}
@@ -428,7 +429,7 @@ public:
 };
 
 struct RotatingChoiceDescriptorNew;
-class CustomText : public StaticText {  /* Class name unproven (allocation tag "CustomText") */
+class CustomText : public StaticText {  // allocation tag "CustomText"
 public:
     CustomText(int x, int y, const char* label, int* value, int width);  // stripped
     CustomText(RotatingChoiceDescriptorNew* desc, const char* label, int* value);
@@ -442,8 +443,8 @@ public:
 };
 
 // Concrete widgets defined in widgets.cpp and built by uiapi's factory. Names are the allocation tags
-// passed to operator new (class names unproven). Declared in reverse order (vtables come out reversed).
-class Column : public UIWidget {  /* Class name unproven (allocation tag "Column") */
+// passed to operator new. Declared in reverse order (vtables come out reversed).
+class Column : public UIWidget {  // allocation tag "Column"
 public:
     Column(UIDesc* desc, UITable* provider, int column);
     virtual ~Column(void);
@@ -456,7 +457,7 @@ public:
     int column, iconOffset;      // 0x25C
 };
 
-class ColorRect : public UIWidget {  /* Class name unproven (no constructor in widgets.cpp) */
+class ColorRect : public UIWidget {  // no constructor in widgets.cpp
 public:
     virtual void DrawCanvas(void* context);
     int rectX, rectY, rectW, rectH;              // 0x244
@@ -464,7 +465,7 @@ public:
 };
 
 struct Font;
-class RichCaption : public UIWidget {  /* Class name unproven (no constructor in widgets.cpp) */
+class RichCaption : public UIWidget {  // no constructor in widgets.cpp
 public:
     inline virtual ~RichCaption(void);           // defined in widgets.cpp
     virtual void DrawCanvas(void* context);
@@ -474,7 +475,7 @@ public:
     Font* renderer;                              // 0x348
 };
 
-class Numeric : public UILabel {  /* Class name unproven (allocation tag "Numeric") */
+class Numeric : public UILabel {  // allocation tag "Numeric"
 public:
     Numeric(int x, int y, float* value, float scale, const char* format, float bias,
             int style_id);
@@ -486,7 +487,7 @@ public:
     char text[0x50];             // 0x264
 };
 
-class SpinCtl : public UILabel {  /* Class name unproven (allocation tag "SpinCtl") */
+class SpinCtl : public UILabel {  // allocation tag "SpinCtl"
 public:
     SpinCtl(int x, int y, OptionValue* target, int style_id, int left, int right,
             int lineY);
@@ -502,7 +503,7 @@ public:
     int token, left, right, lineY;  // 0x2AC
 };
 
-class SpinText : public UILabel {  /* Class name unproven (allocation tag "SpinText") */
+class SpinText : public UILabel {  // allocation tag "SpinText"
 public:
     SpinText(int x, int y, OptionValue* target, int style_id, int left, int right, int lineY, const char* label,
              int alignment);
@@ -522,7 +523,7 @@ public:
     bool showArrows;             // 0x2D0
 };
 
-class SpinArrow : public UIArrowButton {  /* Class name unproven (allocation tag "SpinArrow") */
+class SpinArrow : public UIArrowButton {  // allocation tag "SpinArrow"
 public:
     SpinArrow(int x, int y, gArtSet* handle, int direction,
               OptionValue* target);
@@ -531,7 +532,7 @@ public:
     int direction;               // 0x258
 };
 
-class SpinSldr : public UIWidget {  /* Class name unproven (allocation tag "SpinSldr") */
+class SpinSldr : public UIWidget {  // allocation tag "SpinSldr"
 public:
     SpinSldr(int x, int y, int dx, int dy, OptionValue* provider);
     virtual ~SpinSldr(void);
@@ -548,7 +549,7 @@ public:
     float elapsed;               // 0x258
 };
 
-class IntNumeric : public UILabel {  /* Class name unproven (allocation tag "IntNumeric") */
+class IntNumeric : public UILabel {  // allocation tag "IntNumeric"
 public:
     IntNumeric(int x, int y, int* value, float scale, const char* format, float bias,
                int style_id);
@@ -560,7 +561,7 @@ public:
     char text[0x50];             // 0x264
 };
 
-class MutableMulti : public UILabel {  /* Class name unproven (allocation tag "MutableMulti") */
+class MutableMulti : public UILabel {  // allocation tag "MutableMulti"
 public:
     MutableMulti(int x, int y, int dx, int dy, int text_style_id, MenuWidget* provider);
     virtual ~MutableMulti(void) {}
@@ -576,7 +577,7 @@ public:
     int style_id;            // 0x268
 };
 
-class Multi : public UILabel {  /* Class name unproven (allocation tag "Multi") */
+class Multi : public UILabel {  // allocation tag "Multi"
 public:
     Multi(int x, int y, int* value, const char* list, int style_id, int first, int second, int arrow_y);
     virtual ~Multi(void);
@@ -597,7 +598,7 @@ public:
     int token;                   // 0x2C0
 };
 
-class CustomMulti : public Multi {  /* Class name unproven (allocation tag "CustomMulti") */
+class CustomMulti : public Multi {  // allocation tag "CustomMulti"
 public:
     CustomMulti(int x, int y, int* value, const char* list, const char* first, int second, int third,
                 int fourth);
@@ -606,7 +607,7 @@ public:
 };
 
 class StringList;
-class ListBox : public UIWidget {  /* Class name unproven (allocation tag "ListBox") */
+class ListBox : public UIWidget {  // allocation tag "ListBox"
 public:
     ListBox(int x, int y, int width, int height, StringList* list, int* selected,
             ListViewport* view);
@@ -630,7 +631,7 @@ public:
     unsigned char active;        // 0x268
 };
 
-class DropdownList : public ListBox {  /* Class name unproven (no constructor in widgets.cpp) */
+class DropdownList : public ListBox {  // no constructor in widgets.cpp
 public:
     DropdownList(int x, int y, int w, int h, StringList* list, int* selected);  // stripped
     virtual void DrawCanvas(void* context);
@@ -639,7 +640,7 @@ public:
     int width, height;           // 0x26C
 };
 
-class Input : public UIWidget {  /* Class name unproven (allocation tag "Input") */
+class Input : public UIWidget {  // allocation tag "Input"
 public:
     Input(int x, int y, int width, int height, char* buffer, int capacity, int stride, int font,
           bool clear);
@@ -662,7 +663,7 @@ public:
 };
 
 struct Binding;
-class CDetect : public UILabel {  /* Class name unproven (allocation tag "CDetect") */
+class CDetect : public UILabel {  // allocation tag "CDetect"
 public:
     CDetect(int x, int y, const char* action, Binding* value, int style_id);
     virtual void ReleasePrimary(int , int );
@@ -676,7 +677,7 @@ public:
     Binding* value;              // 0x270
 };
 
-class Slider : public UIWidget {  /* Class name unproven (allocation tag "Slider") */
+class Slider : public UIWidget {  // allocation tag "Slider"
 public:
     Slider(int x, int y, int width, int height, float* value, float minimum, int rate, float maximum);
     virtual ~Slider(void) {
@@ -715,7 +716,7 @@ public:
     int token;                   // 0x278
 };
 
-class SimpleSlider : public UIWidget {  /* Class name unproven (allocation tag "SimpleSlider") */
+class SimpleSlider : public UIWidget {  // allocation tag "SimpleSlider"
 public:
     SimpleSlider(struct UIDesc* desc, float* value, int divisions, float minimum, float maximum);
     virtual ~SimpleSlider(void);
@@ -731,7 +732,7 @@ public:
 };
 
 class ScrollBar
-    : public UIWidget { /* Class name unproven (allocation tags "VScrollBar"/"HScrollBar") */
+    : public UIWidget {  // allocation tags "VScrollBar"/"HScrollBar"
 public:
     ScrollBar(int x, int y, int width, int height, ListViewport* view, int horizontal);
     virtual ~ScrollBar(void) {
@@ -752,13 +753,13 @@ public:
 };
 
 struct gxCanvas;
-class CanvasWidget : public UIWidget {  /* Class name unproven (no constructor in widgets.cpp) */
+class CanvasWidget : public UIWidget {  // no constructor in widgets.cpp
 public:
     virtual void DrawCanvas(void* context);
     gxCanvas* canvas;                            // 0x244
 };
 
-class IntSlider : public UIWidget {  /* Class name unproven (allocation tag "IntSlider") */
+class IntSlider : public UIWidget {  // allocation tag "IntSlider"
 public:
     IntSlider(int x, int y, int width, int height, int* value, int minimum, int maximum);
     virtual ~IntSlider(void);
@@ -780,7 +781,7 @@ public:
     int token;                   // 0x260
 };
 
-class MenuGrid : public UIWidget {  /* Class name unproven (no constructor in widgets.cpp) */
+class MenuGrid : public UIWidget {  // no constructor in widgets.cpp
 public:
     virtual void DrawCanvas(void* context);
     virtual void PressPrimary(int x, int y);
@@ -791,7 +792,7 @@ public:
     int row, column;             // 0x24C
 };
 
-class CircleList : public UIWidget {  /* Class name unproven (allocation tag "CircleList") */
+class CircleList : public UIWidget {  // allocation tag "CircleList"
 public:
     CircleList(struct UIDesc* desc, void* list);
     virtual ~CircleList(void);
@@ -802,7 +803,7 @@ public:
     float radius, rate;          // 0x250
 };
 
-class BottomBar : public UIWidget {  /* Class name unproven (allocation tag "BottomBar") */
+class BottomBar : public UIWidget {  // allocation tag "BottomBar"
 public:
     BottomBar(int x, int y, const StringList* list, int* selectedInput);
     virtual ~BottomBar(void);
@@ -822,7 +823,7 @@ public:
     bool locked;                   // 0x41C
 };
 
-class BarTab : public BottomBar {  /* Class name unproven (allocation tag "BarTab") */
+class BarTab : public BottomBar {  // allocation tag "BarTab"
 public:
     BarTab(int x, int y, void* model, int* watched);
     virtual void Open(void);
@@ -834,7 +835,7 @@ public:
 };
 
 class CycleList;
-class MenuImage : public UIWidget {  /* Class name unproven (allocation tag "MenuImage") */
+class MenuImage : public UIWidget {  // allocation tag "MenuImage"
 public:
     MenuImage(UIDesc* desc, void* context);
     virtual ~MenuImage(void);
@@ -849,7 +850,7 @@ public:
 };
 struct MovieInfo;
 
-class MovieWidget : public UIWidget {  /* Class name unproven (allocation tag "MovieWidget") */
+class MovieWidget : public UIWidget {  // allocation tag "MovieWidget"
 public:
     MovieWidget(struct UIDesc* desc, const char* name);
     virtual ~MovieWidget(void);
@@ -865,7 +866,7 @@ public:
 };
 
 class DynamicLoadBackground
-    : public UIWidget { /* Class name unproven (allocation tag "DynamicLoadBackground") */
+    : public UIWidget {  // allocation tag "DynamicLoadBackground"
 public:
     DynamicLoadBackground(UIDesc* desc);
     virtual ~DynamicLoadBackground(void);
@@ -873,7 +874,7 @@ public:
     float x, y, width, height;   // 0x244
     gArtSet* image;                 // 0x254
 };
-class FadeButton : public UIWidget {  /* Class name unproven (allocation tag "FadeButton") */
+class FadeButton : public UIWidget {  // allocation tag "FadeButton"
 public:
     FadeButton(void* context, UIDesc* desc, int (*callback)(void*) , int* frame);
     virtual ~FadeButton(void);
@@ -898,7 +899,7 @@ public:
     UIContext* scope;            // 0x288
 };
 
-class TextBox : public UIWidget {  /* Class name unproven (allocation tag "TextBox") */
+class TextBox : public UIWidget {  // allocation tag "TextBox"
 public:
     TextBox(PtrInt context, UIDesc* desc);
     virtual ~TextBox(void);
@@ -913,7 +914,7 @@ public:
     UIContext* asset;            // 0x29C
 };
 
-class ButtonList : public UIWidget {  /* Class name unproven (allocation tag "ButtonList") */
+class ButtonList : public UIWidget {  // allocation tag "ButtonList"
 public:
     ButtonList(CycleList* list, struct UIDesc* desc);
     virtual ~ButtonList(void);
@@ -934,7 +935,7 @@ public:
     int token;                   // 0x280
 };
 
-class RotImage : public UIWidget {  /* Class name unproven (allocation tag "RotImage") */
+class RotImage : public UIWidget {  // allocation tag "RotImage"
 public:
     RotImage(UIDesc* desc);
     virtual ~RotImage(void);
@@ -944,7 +945,7 @@ public:
     float x, y, height, width;   // 0x24C
     int value;                   // 0x25C
 };
-class ControlButton : public UIWidget {  /* Class name unproven (allocation tag "ControlButton") */
+class ControlButton : public UIWidget {  // allocation tag "ControlButton"
 public:
     ControlButton(struct UIDesc* desc);
     virtual ~ControlButton(void);
@@ -957,7 +958,7 @@ public:
 };
 
 class ColorBackground
-    : public UIWidget { /* Class name unproven (allocation tag "ColorBackground") */
+    : public UIWidget {  // allocation tag "ColorBackground"
 public:
     ColorBackground(UIDesc* desc);
     virtual ~ColorBackground(void);
@@ -970,7 +971,7 @@ public:
     float blend, angle;          // 0x268
     bool reverse;                // 0x270
 };
-class TopTabDisplay : public UIWidget {  /* Class name unproven (allocation tag "TopTabDisplay") */
+class TopTabDisplay : public UIWidget {  // allocation tag "TopTabDisplay"
 public:
     TopTabDisplay(void* list, struct UIDesc* desc, void* title);
     virtual ~TopTabDisplay(void);
@@ -983,7 +984,7 @@ public:
     gArtSet* panel;              // 0x258
 };
 
-class TabBox : public UIWidget {  /* Class name unproven (allocation tag "TabBox") */
+class TabBox : public UIWidget {  // allocation tag "TabBox"
 public:
     TabBox(UIDesc* desc);
     virtual ~TabBox(void);
@@ -993,7 +994,7 @@ public:
 
 class SwfAnim;
 class DynoTex;
-class UISW2Movie : public UIWidget {  /* Class name unproven (allocation tag "UISW2Movie") */
+class UISW2Movie : public UIWidget {  // allocation tag "UISW2Movie"
 public:
     UISW2Movie(struct UIDesc* desc, SwfAnim* movie);
     virtual ~UISW2Movie(void);
@@ -1003,7 +1004,7 @@ public:
     unsigned char owned;         // 0x248
 };
 
-class DynoTexWidget : public UIWidget {  /* Class name unproven (allocation tag "DynoTexWidget") */
+class DynoTexWidget : public UIWidget {  // allocation tag "DynoTexWidget"
 public:
     DynoTexWidget(struct UIDesc* desc, DynoTex* texture, int* frame);
     virtual ~DynoTexWidget(void) {}
@@ -1013,7 +1014,7 @@ public:
 };
 
 class MenuCustomView;
-class ModelWidget : public UIWidget {  /* Class name unproven (allocation tag "ModelWidget") */
+class ModelWidget : public UIWidget {  // allocation tag "ModelWidget"
 public:
     ModelWidget(struct UIDesc* desc, const char* name);                          // builds a default view
     ModelWidget(struct UIDesc* desc, MenuCustomView* target, const char* name);

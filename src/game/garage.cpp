@@ -126,7 +126,7 @@ struct SlotAnim {
     s32 sel;    // offset 0x4
     f32 t;      // offset 0x8
 
-    // One step of the press animation (name unproven).
+    // One step of the press animation.
     void Step(f32 dt) {
         if (sel != shown) {
             t = t + 6.0f * dt;
@@ -199,7 +199,6 @@ void CarStatsShutdown(void);
 
 namespace {
 
-/* Class name unproven */
 // The slot strip: one animated slot per entry of a garage list, plus the icon frame art.
 class SlotStrip : public MenuState {
 public:
@@ -222,7 +221,6 @@ public:
     s32 sel;          // offset 0x2C
 };
 
-/* Class name unproven */
 // The car slot list: one animated slot and one entry per car of `list`, starting on the car `car` points at.
 class CarSlotList : public SlotStrip {
 public:
@@ -258,7 +256,6 @@ public:
     SessionScreen* list;   // offset 0xD0
 };
 
-/* Class name unproven */
 // The car list, the garage's current list while it runs.
 class CarPick : public CarSlotList {
 public:
@@ -270,7 +267,6 @@ public:
     virtual int Key(int key);
 };
 
-/* Class name unproven */
 // The paint list: one entry per colour of the chosen car.
 class ColorPick : public CarSlotList {
 public:
@@ -307,7 +303,7 @@ inline u32 CarSlotList::GetSelColor(void) const {
 // The garage: pick a car (unless the list has only one), then its paint; "3" opens the car's tuning screen.
 // Returns 0 when backed out.
 struct BarArts { const char* art[3]; };
-inline const char* BarArt(int bar) {  // name unproven
+inline const char* BarArt(int bar) {
     static const BarArts arts = {{"car_bar1_e.art", "car_bar1_s.art", "car_bar1_m.art"}};
     BarArts a = *(BarArts*)&arts;
     // The index is read through a reference, so it is read again for each menu.
@@ -315,7 +311,7 @@ inline const char* BarArt(int bar) {  // name unproven
     return a.art[b];
 }
 
-static inline SessionScreen* MakeColorList(CarPick& cars) {  // name unproven
+static inline SessionScreen* MakeColorList(CarPick& cars) {
     VehicleInfo* vehicle = FindVehicleNamed(cars.Chassis(), 0);
     SessionScreen* colors = CreateChassisList(vehicle->num_colors);
     for (int i = 0; i < vehicle->num_colors; i++) {
@@ -324,7 +320,6 @@ static inline SessionScreen* MakeColorList(CarPick& cars) {  // name unproven
     return colors;
 }
 
-// name unproven
 struct SlotIter {
     CarSlotList* list;
     CarEntry* At(int i) { return GetCarSlotEntry(list, i); }
@@ -774,7 +769,6 @@ struct ChassisEntry {
 
 }  // namespace
 
-/* Class name unproven */
 // The garage's list of cars ("ChassisList"), filled by the callers.
 class ChassisList : public SessionScreen {
 public:
@@ -909,7 +903,7 @@ extern "C" {
 // with its colour.
 }  // extern "C"
 
-// v mapped from a..b to 0..1 and clamped (as in ring.cpp). Name unproven.
+// v mapped from a..b to 0..1 and clamped (as in ring.cpp).
 
 void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha) {
     f32 s, pw;           // the star pulse and its width
@@ -968,7 +962,6 @@ void ColorPick::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha
 
 extern "C" {
 
-// Name unproven.
 static inline void SetVehicleColor(VehicleInfo* vehicle, int i, int color) {
     if (i == 0) {
         GetVehicleColor(vehicle, 0)->body = color;

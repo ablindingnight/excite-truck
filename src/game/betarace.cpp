@@ -591,7 +591,7 @@ public:
     virtual ~CarHud(void);
     virtual StuntEvent* Alloc(void);
     f32 Advance(void);
-    // Method name unproven. Ends the stunts on show and returns the points to add: a finish banks the finished ones,
+    // Ends the stunts on show and returns the points to add: a finish banks the finished ones,
     // a crash throws away the running ones and returns 0 (the game's Wipe adds that 0.0f to the score).
     f32 EndStunts(bool crashed) {
         f32 add = 0.0f;
@@ -726,8 +726,8 @@ struct Pickup {
         }
     }
     void Draw(Color col);
-    void DrawModel(Color col, bool spin);  // Name unproven
-    void DrawQuestion(Color col);          // Name unproven
+    void DrawModel(Color col, bool spin);
+    void DrawQuestion(Color col);
     Palette* GetPalette(void);
     void Update(void);
     int Take(const CarBody* race_car);
@@ -899,7 +899,6 @@ struct RaceTimer {
     int Finishing(void) const { return limit - now < finishTimeout; }
     f32 FinishTimeout(void) const { return finishTimeout; }
     f32 Limit(void) const { return limit; }
-    /* Helper name unproven */
     f32 Left(void) const {
         f32 l = limit - now;
         return MaxF(0.0f, l);
@@ -967,7 +966,7 @@ public:
     virtual void Removed(SurfBody* unused_body);
     virtual void Hit(SurfBody* event, int car, const RVec3* unused_impulse);
     void b2Body(SurfBody* event, int car);
-    void InitCar(int i);  // name unproven: one car's HUD/stunt/texture setup (inline, its locals number after a1's)
+    void InitCar(int i);  // One car's HUD/stunt/texture setup (inline, its locals number after a1's)
     virtual void Added(Body* body);
     virtual void Removed(Body* unused_body);
     virtual void Hit(Body* body, int car);
@@ -1420,7 +1419,7 @@ f32 CarResult::SinceFinish(const BetaCar* beta_car) {
     return t;
 }
 
-// Moves the stunt pop-ups on and returns the points of one that just ended. Name unproven.
+// Moves the stunt pop-ups on and returns the points of one that just ended.
 inline f32 CarHud::Advance(void) {
     StuntIter it(&pending, 0);
     while (it.Valid()) {
@@ -1488,7 +1487,7 @@ inline s32 Coins::Collect(int id) {
     return 0;
 }
 
-// Sends effect `id` at a point, with the car's speed. Name unproven.
+// Sends effect `id` at a point, with the car's speed.
 static inline void SpawnEffect(const ValVec3& pos, const CarBody* car, int id) {
     Spawn ev;
     ev.pos.x = pos.x;
@@ -1500,7 +1499,7 @@ static inline void SpawnEffect(const ValVec3& pos, const CarBody* car, int id) {
     AppendPhysEvent(10, &ev, sizeof(ev));
 }
 
-// Whether the car takes this pickup now: a spin trigger it has driven through, or any other within 5 metres. Name unproven.
+// Whether the car takes this pickup now: a spin trigger it has driven through, or any other within 5 metres.
 inline int Pickup::Take(const CarBody* race_car) {
     if (kind == kPickupSpin) {
         if ((f32)__fabs(respawn) <= __float_epsilon[0]) {
@@ -2239,7 +2238,7 @@ inline BetaMaster::~BetaMaster(void) {
 
 
 
-// Creates one finish animation (name unproven).
+// Creates one finish animation.
 inline void FinishAnimation::Create(void) {
     anim = new ("artanim_man") ArtAnimManager(2);
     Setup();
@@ -2334,7 +2333,7 @@ inline void BetaMaster::UnloadOverlays(void) {
     }
 }
 
-// Reads the speed threshold and the score factor from the "betarace" table. Name unproven.
+// Reads the speed threshold and the score factor from the "betarace" table.
 inline void BetaMaster::LoadTuning(void) {
     TableRef ref("betarace", "info");
     ValueNode* const n = ref.node;
@@ -2345,13 +2344,13 @@ inline void BetaMaster::LoadTuning(void) {
     }
 }
 
-// Sets the default speed threshold, then loads the tuning. Name unproven.
+// Sets the default speed threshold, then loads the tuning.
 inline void BetaMaster::LoadInfo(void) {
     hispeedThresh = Mph(130.0f);
     LoadTuning();
 }
 
-// Loads the pickups of the event's trigger file that fit the difficulty. Returns 0 when there is no such file. Name unproven.
+// Loads the pickups of the event's trigger file that fit the difficulty. Returns 0 when there is no such file.
 inline int BetaMaster::LoadTriggers(void) {
     ValueTable* triggerFile =
         TryLoadValueTable(GetEvent(GetPhysicsRaceOpts()->event)->node->GetString("trigger_file", "triggers.val"));
@@ -2371,7 +2370,7 @@ inline int BetaMaster::LoadTriggers(void) {
     return 0;
 }
 
-// Loads the pickups written in the event itself. Name unproven.
+// Loads the pickups written in the event itself.
 inline void BetaMaster::LoadEventTriggers(void) {
     ValueNode* ev = GetEvent(GetPhysicsRaceOpts()->event)->node;
     ValueNode* n;
@@ -2383,7 +2382,7 @@ inline void BetaMaster::LoadEventTriggers(void) {
     }
 }
 
-// Loads the puddles: the circle around each bound's points. Name unproven.
+// Loads the puddles: the circle around each bound's points.
 inline void BetaMaster::LoadPuddles(void) {
     ValueTable* puddleFile = TryLoadValueTable("puddles.val");
     if (puddleFile) {
@@ -2658,7 +2657,6 @@ static inline void LaunchBump(Token* token) {
     token->Show();
 }
 
-/* Helper name unproven */
 // One bump token per call; the two loops over the bump lists are in BetaMaster::Update with their own counters
 // (aids audit 2, 2026-11-17: replaces a list helper whose counter was the caller's local passed by reference).
 static inline void UpdateBump(Token* token) {
@@ -2696,7 +2694,7 @@ static inline void UpdateBump(Token* token) {
 
 // The star loop body is an inline method and the spin block a helper, as the game is built.
 
-inline void Pickup::Update(void) {  /* Helper name unproven */
+inline void Pickup::Update(void) {
     if (solid_object) {
         ValMatrix* body = solid_object;
         f32 ang;
@@ -2946,7 +2944,7 @@ inline void DrawMorph(const RVec3& pos, int tex, int realClock);
 inline void DrawSpin(const RVec3& pos, const ValMatrix* src);
 
 
-// Draws a big pickup while the player's meter is full. Name unproven.
+// Draws a big pickup while the player's meter is full.
 inline void BetaMaster::DrawBig(Pickup* pickup, int on) {
     if (NearZero(pickup->respawn) && on && pickup->big) {
         pickup->Draw(LerpColor(pickup->GetPalette()->c[1], pickup->GetPalette()->c[0], GetPickupColorPulse()));
@@ -3695,7 +3693,6 @@ inline void BetaMaster::b2Body(SurfBody* event, int car) {
 inline void BetaMaster::Hit(SurfBody* event, int car, const RVec3* unused_impulse) { b2Body(event, car); }
 
 namespace {
-/* Name unproven */
 inline f32 Token::TakePoints(Body* collider) {
     if (collider == body && active) {
         active = 0;
@@ -3705,7 +3702,6 @@ inline f32 Token::TakePoints(Body* collider) {
     return 0.0f;
 }
 
-/* Name unproven */
 inline int Token::TakeInv(Body* collider, int car) {
     if (collider == body && active) {
         CarBody* race_car = GetRaceCarRec(car);
