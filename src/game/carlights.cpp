@@ -5,6 +5,7 @@
 // Talks to: efxman, mrender, texture, weather (night and rain).
 #include "game/raceopts.h"
 #include "game/common.h"
+#include "game/vec3_inl.h"
 #include "game/tvtx.h"
 #include "game/efxcar.h"
 #include "game/mrender.h"
@@ -179,7 +180,7 @@ void DrawCarLights(void) {
             d.x = position.x - eye.x;
             d.y = position.y - eye.y;
             d.z = position.z - eye.z;
-            if (PSVECDotProduct(&d, &d) > 0.1f) {
+            if (GetVec3SquaredLength(d) > 0.1f) {
                 PSVECNormalize(&d, &d);
                 ValVec3 dir;
                 MulVecM(&dir, &light->off, axes);
@@ -228,7 +229,7 @@ void DrawCarLights(void) {
             d.x = position.x - eye.x;
             d.y = position.y - eye.y;
             d.z = position.z - eye.z;
-            if (PSVECDotProduct(&d, &d) > 0.1f) {
+            if (GetVec3SquaredLength(d) > 0.1f) {
                 PSVECNormalize(&d, &d);
                 ValVec3 dir;
                 MulVecM(&dir, &light->off, axes);

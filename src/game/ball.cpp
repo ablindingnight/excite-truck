@@ -248,7 +248,7 @@ extern "C" void PushNearbyBodies(f32 radius, f32 force, const RVec3* center, Rig
                 d.x = center->x - other_body->mtx.pos.x;
                 d.y = center->y - other_body->mtx.pos.y;
                 d.z = center->z - other_body->mtx.pos.z;
-                f32 d2 = PSVECDotProduct(&d, &d);
+                f32 d2 = GetVec3SquaredLength(d);
                 if (d2 < radius * radius && d2 > 0.0001f) {
                     f32 fall;
                     RVec3 at;

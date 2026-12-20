@@ -9,6 +9,7 @@
 #include <revolution/MTX/vec.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/vec3_inl.h"
 #include "game/trailevent.h"
 #include "game/phystask.h"
 #include "game/physreplay.h"
@@ -200,7 +201,7 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
     }
     if (!special && kind >= 8) allowed = false;
     CarBody* firstCar = GetCarBodyFromContact(first);
-    if (firstCar && allowed && impact * impact > 25000000.0f && PSVECDotProduct(&relative, &relative) > 64.0f) {
+    if (firstCar && allowed && impact * impact > 25000000.0f && GetVec3SquaredLength(relative) > 64.0f) {
         CarBody* secondCar = second ? GetCarBodyFromContact(second) : 0;
         CollisionMessage message;
         float ay;
@@ -242,7 +243,7 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
             PhysReplayRecordMessage(kReplayCollision, &queuedOther, 0x38);
         }
     }
-    if (PSVECDotProduct(&firstVelocity, &firstVelocity) > 25.0f && IsCarAgainstWorld(first, kind)) {
+    if (GetVec3SquaredLength(firstVelocity) > 25.0f && IsCarAgainstWorld(first, kind)) {
         SurfaceMessage surface;
         surface.position = position;
         surface.velocity = firstVelocity;
@@ -272,7 +273,7 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
     else
         magnitudeVector = vectorA;
     if (!IsCollisionSoundRecent(gCollisionSoundManagerPtr, first, second)) {
-        bool loud = PSVECDotProduct(&magnitudeVector, &magnitudeVector) > 250000.0f;
+        bool loud = GetVec3SquaredLength(magnitudeVector) > 250000.0f;
         if (loud) {
             float magnitude = PSVECMag(&magnitudeVector);
             float capped = MinF(35000.0f, magnitude);

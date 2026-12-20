@@ -866,7 +866,7 @@ void PartSys::DrawSprites(Particle* particle, int n) {
         d.x = m.pos.x - pos.x;
         d.y = m.pos.y - pos.y;
         d.z = m.pos.z - pos.z;
-        f32 ratio = PSVECDotProduct(&d, &d) / (1.0f + farDist * farDist);
+        f32 ratio = GetVec3SquaredLength(d) / (1.0f + farDist * farDist);
         fade = Clamp(nearAlpha + ratio * (1.0f - nearAlpha), 0.0f, 1.0f);
         b = Byte(255.0f * (blueConst + blueRamp * t));
         g = Byte(255.0f * (greenConst + greenRamp * t));
@@ -914,7 +914,7 @@ void PartSys::DrawAnimated(Particle* particle, int n) {
         d.x = m.pos.x - pos.x;
         d.y = m.pos.y - pos.y;
         d.z = m.pos.z - pos.z;
-        f32 ratio = PSVECDotProduct(&d, &d) / (1.0f + farDist * farDist);
+        f32 ratio = GetVec3SquaredLength(d) / (1.0f + farDist * farDist);
         f32 fade = Clamp(nearAlpha + ratio * (1.0f - nearAlpha), 0.0f, 1.0f);
         u32 color = ARGB(Byte(particle->size * (fade * (255.0f * (alphaConst + alphaRamp * t)))),
                          Byte(255.0f * (redConst + redRamp * t)),
@@ -967,7 +967,7 @@ void PartSys::DrawRotating(Particle* particle, int n) {
         d.x = m.pos.x - pos.x;
         d.y = m.pos.y - pos.y;
         d.z = m.pos.z - pos.z;
-        f32 ratio = PSVECDotProduct(&d, &d) / (1.0f + farDist * farDist);
+        f32 ratio = GetVec3SquaredLength(d) / (1.0f + farDist * farDist);
         f32 fade = Clamp(nearAlpha + ratio * (1.0f - nearAlpha), 0.0f, 1.0f);
         TVtx q[4];
         q[0].pos.x = pos.x + a.x * -size;

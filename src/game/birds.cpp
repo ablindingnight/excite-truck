@@ -12,6 +12,7 @@
 
 #include "game/rmtx.h"
 #include "game/common.h"
+#include "game/vec3_inl.h"
 #include "game/model.h"
 #include "game/efxman.h"
 #include "game/ground.h"
@@ -78,7 +79,7 @@ static inline void InitBoid(Boid* bird, const BoidDesc* d, const RVec3& pos) {
     bird->pos.y = pos.y;
     bird->pos.z = pos.z;
     bird->vel.Set(EfxRandomFloat(-10.0f, 10.0f), 0.0f, EfxRandomFloat(-10.0f, 10.0f));
-    if ((f32)__fabs(PSVECDotProduct(&bird->vel, &bird->vel)) <= __float_epsilon[0]) {
+    if ((f32)__fabs(GetVec3SquaredLength(bird->vel)) <= __float_epsilon[0]) {
         bird->vel.x = 1.0f;
     }
     PSVECNormalize(&bird->vel, &bird->vel);
@@ -283,7 +284,7 @@ inline void Flock::Draw(void) {
         frame.rot.z.x = bird->vel.x;
         frame.rot.z.y = bird->vel.y;
         frame.rot.z.z = bird->vel.z;
-        if ((f32)__fabs(PSVECDotProduct(&frame.rot.z, &frame.rot.z)) <= __float_epsilon[0]) {
+        if ((f32)__fabs(GetVec3SquaredLength(frame.rot.z)) <= __float_epsilon[0]) {
             frame.rot.z.x = 0.0f;
             frame.rot.z.y = 0.0f;
             frame.rot.z.z = 1.0f;

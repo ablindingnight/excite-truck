@@ -4,6 +4,7 @@
 #include "game/quat.h"
 #include "game/matrixutil.h"
 #include "game/common.h"
+#include "game/vec3_inl.h"
 
 
 #include "game/moduletag.h"
@@ -43,7 +44,7 @@ void CalculateCameraMatrix(ValMatrix* out, const ValVec3& eye, const ValVec3& ta
     d.y = target.y - eye.y;
     d.z = target.z - eye.z;
     out->rot.Identity();
-    if (PSVECDotProduct(&d, &d) < 1.0f) {
+    if (GetVec3SquaredLength(d) < 1.0f) {
         return;
     }
     if (FAbs(d.x) < 0.01f && FAbs(d.z) < 0.01f) {
