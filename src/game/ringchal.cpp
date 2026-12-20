@@ -1327,19 +1327,11 @@ static inline int TeleCheck(Arena& arena, PlayerData* player, u8* out) {
         if (s->teles && s->teles->count > 0 && s->teles->data[s->teleport_index].triggered) {
             CarBody* race_car = GetRaceCarRec(player->index);
             ObjTeleport* t = s->Current();
-            V2 d;
             V2C a;
             V2C b;
-            f32 dz;
-            f32 dx;
             a.SetXZ(t->mtx.pos);
-
             b.SetXZ(race_car->mtx.pos);
-            dx = a.x - b.x;
-            dz = a.y - b.y;
-            d.x = dx;
-            d.y = dz;
-            f64 wide = sqrt(d.x * d.x + d.y * d.y);
+            f64 wide = sqrt(DistanceSquared2D(a, b));
             f32 radius = t->radius;
             f32 distance = (f32)wide;
             bool outside = distance > radius;
