@@ -97,7 +97,7 @@ public:
     virtual int vfBC(void) { return 0; }
     virtual void LockResults(void) {}
     virtual void UnlockResults(void) {}
-    virtual void vfC8(void) {}
+    virtual void PreStepCars(void) {}
     virtual int CanCarBeDamaged(int car) { return 1; }
     virtual int vfD0(void) { return 0; }
     virtual int vfD4(int car) {

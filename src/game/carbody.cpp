@@ -1661,7 +1661,7 @@ void StepCarBodies(void) {
         UpdateAiDriversHook();
     }
     UpdateInterludeAiOrders();
-    GetGameMode()->vfC8();
+    GetGameMode()->PreStepCars();
     n = 0;
     GetMassListArrays(&mass, &contact, &cross, &cx, &n);
     for (i = 0; i < n; i++) {
