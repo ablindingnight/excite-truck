@@ -313,10 +313,10 @@ f32 RemapRange(f32 a, f32 b, f32 c, f32 d, f32 x) {
 }
 
 ValPoint ScreenToLayoutPoint(const CursorState* screen_point) {
-    ValPoint r;
     f32 x = RemapRange(0.0f, GetViewportWidth(), 0.0f, 640.0f, screen_point->x);
     f32 top = GetViewportHeight() / 2 - 0.75f * GetViewportWidth() / 2.0f;
     f32 y = RemapRange(top, top + 0.75f * GetViewportWidth(), 0.0f, 480.0f, screen_point->y);
+    ValPoint r;
     r.x = x;
     r.y = y;
     return r;
