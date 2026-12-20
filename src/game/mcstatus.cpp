@@ -525,7 +525,7 @@ inline void MemBar::Draw(void) {
         f32 lw = GetPictureWidth(art, 0);
         f32 rw = GetPictureWidth(art, 2);
         f32 mid = fw - lw - rw;
-        f32 total = rw + (lw + mid);
+        f32 total = lw + mid + rw;
         f32 ah = GetArtHeight(art, 0);
         sx = (sx + 0.5f * fw) - 0.5f * total;
         sy = (sy + 0.5f * fh) - 0.5f * ah;
