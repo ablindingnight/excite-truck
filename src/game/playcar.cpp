@@ -31,6 +31,7 @@ class CarBody;
 #include "game/raceopts.h"
 #include "game/rvec.h"
 #include "game/rigid.h"
+#include "game/ball.h"
 #include "game/carbody.h"
 #include "game/deity.h"
 #include "game/idealline.h"
@@ -977,17 +978,10 @@ int Recorder::Horn(void) {
 
 }  // extern "C"
 
-// A rumble/force-feedback channel (FindAssocEntry).
-class Rumble {
-public:
-    virtual void Play(CarBody* car, void* msg);  // 0x08
-};
-
-struct RumbleMsg {
-    u8 kind;
+struct BallInput {
+    u8 pressed;
     u8 pad;
 };
-
 
 extern u8 gDisableLowSpeedSteeringAssist;
 extern u8 gAirliftEnabled;
@@ -1199,13 +1193,12 @@ void PlayerDriver::ReadControls(void) {
     } else {
         SetCarBoostHeld(body, hold);
         if (DbgFlag(8)) {
-            Rumble* r;
-            r = (Rumble*)FindAssocEntry(index, 0);
-            if (r) {
-                RumbleMsg msg = {0};
-                msg.kind = input->Horn();
+            IBallListener* listener = static_cast<IBallListener*>(FindAssocEntry(index, 0));
+            if (listener) {
+                BallInput msg = {0};
+                msg.pressed = input->Horn();
                 if (!body->src->State()->impaired) {
-                    r->Play(body, &msg);
+                    listener->Input(body, &msg.pressed);
                 }
             }
         }

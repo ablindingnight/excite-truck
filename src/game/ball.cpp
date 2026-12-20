@@ -29,6 +29,7 @@
 #include "game/rvec.h"
 #include "game/collvol.h"
 #include "game/rigid.h"
+#include "game/ball.h"
 #include "game/shapes.h"
 #include "game/carbody.h"
 #include "game/mathutil.h"
@@ -86,13 +87,6 @@ struct BallDesc : public RigidDesc {
 };
 
 struct RPacket;
-
-class IBallListener {
-public:
-    virtual void Input(RigidBody* src, u8* pressed) = 0;
-    virtual void Status(const char** text, u8* flash) = 0;
-    virtual bool GetPos(f32* xz, f32* vxz) = 0;
-};
 
 class Ball : public RigidBody, public IBallListener {
 public:
