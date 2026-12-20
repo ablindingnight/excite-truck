@@ -187,14 +187,7 @@ void UpdateFunkyFov(FunkyFov* f, s32 now, int paused, int fresh, f32 fov) {
     }
     f->acc += now - f->last;
     f->last = now;
-    f32 ease_end;
-    f32 elapsed = f->acc;
-    ease_end = gFunkyFovEaseEnd;
-    f32 ease_start = gFunkyFovEaseStart;
-    f32 hi = 1.0f;
-    f32 x = (elapsed - ease_start) / (ease_end - ease_start);
-    x = Clamp(x, 0.0f, hi);
-    f->t = Ease(Lerp(0.0f, 1.0f, x));
+    f->t = Ease(LerpRange(gFunkyFovEaseStart, gFunkyFovEaseEnd, 0.0f, 1.0f, f->acc));
 }
 
 extern f32 gEasedPositionGap;
@@ -1080,10 +1073,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
         case 0x1E:
         {
             f32 t = 0.0f;
-            f32 speed = Lerp(4.0f, 1.0f, t);
-            f32 height = Lerp(300.0f, 5.0f, t);
-            f32 radius = Lerp(20.0f, 5.0f, t);
-            OrbitCameraAroundCar(c, radius, height, speed);
+            OrbitCameraAroundCar(c, Lerp(20.0f, 5.0f, t), Lerp(300.0f, 5.0f, t), Lerp(4.0f, 1.0f, t));
             break;
         }
         case 0x1B:
