@@ -685,14 +685,11 @@ void PhysDriver::SetMaxGear(int gear_limit) {
 }
 
 f32 PhysDriver::Steer(void) {
-    f32 hi = MaxF(steer, 1.0f);
-    f32 lo = MinF(steer, -1.0f);
-    hi = MinF(hi, steer + steerAdd);
-    hi = MaxF(hi, lo);
+    f32 result = Clamp(steer + steerAdd, MinF(steer, -1.0f), MaxF(steer, 1.0f));
     if (IsDigitalSteer()) {
-        hi = steer;
+        result = steer;
     }
-    return hi;
+    return result;
 }
 
 f32 PhysDriver::Throttle(void) { return MinF(throttle + throttleAdd, 1.0f); }
