@@ -143,7 +143,7 @@ static inline void RecordCrossing(s32 car, f32 crossing_time) {
                 break;
             }
         }
-        memmove(&gCrossingQueue.e[i] + 1, &gCrossingQueue.e[i], (gCrossingQueue.n - i) * 8);
+        memmove(&gCrossingQueue.e[i] + 1, &gCrossingQueue.e[i], (gCrossingQueue.n - i) * sizeof(Crossing));
         gCrossingQueue.e[i] = crossing;
         gCrossingQueue.n++;
     }
