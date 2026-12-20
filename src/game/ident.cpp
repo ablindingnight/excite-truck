@@ -108,14 +108,7 @@ int IdentGetCurrentSlot(void) {
 
 void IdentSetSlotName(const char* name) {
     gIdentInfoData->slots[gIdentInfoData->current].state = 2;
-    int n = NAME_LEN;
-    char* dst = gIdentInfoData->slots[gIdentInfoData->current].name;
-    while ((*dst++ = *name++) != '\0') {
-        if (--n <= 0) {
-            dst[-1] = '\0';
-            return;
-        }
-    }
+    SafeStrCopy(gIdentInfoData->slots[gIdentInfoData->current].name, name, NAME_LEN);
 }
 
 void IdentClearSlot(void) {

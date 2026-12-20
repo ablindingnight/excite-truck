@@ -53,13 +53,7 @@ static inline void StrCatN(char* dest, int capacity, const char* src) {
         p++;
     }
     if (k > 0) {
-        const char* q = src;
-        while ((*p++ = *q++) != 0) {
-            if (--k <= 0) {
-                p[-1] = 0;
-                break;
-            }
-        }
+        SafeStrCopy(p, src, k);
     }
 }
 

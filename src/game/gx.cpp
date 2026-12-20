@@ -4,6 +4,7 @@
 // texture-environment presets, region screenshots, visibility (z peek) tests and a couple of debug
 // helpers. Names are guesses apart from the strings.
 // Talks to: kernel, drsurf, drtex, tevbink, discerr; called by mrender and vidsetup.
+#include "game/strcopy.h"
 #include "game/bonemgr.h"
 #include "game/bg.h"
 #include "game/drsurf.h"
@@ -1029,14 +1030,7 @@ void TakeScreenshot(const char* name, int announce) {
         return;
     }
     gScreenshotRunning = 1;
-    int n = 0x100;
-    char* d = gScreenshotName;
-    while ((*d++ = *name++) != 0) {
-        if (--n <= 0) {
-            d[-1] = 0;
-            break;
-        }
-    }
+    SafeStrCopy(gScreenshotName, name, 0x100);
     if (announce) {
         DebugPrint("gx: taking %d x %d screenshot!", gScreenshotTilesX * gExternalFrameBuffer.w,
                     gScreenshotTilesY * gExternalFrameBuffer.h);

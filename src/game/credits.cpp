@@ -2,6 +2,7 @@
 // What it holds: the credits screen (ShowCredits) - pages and items from credits.val with fades, a
 // background movie (credits.bik), "fire text" and smoke art, extra delays and a quit hotkey.
 // Talks to: widgetwin (runs it as a menu), uistyle, gart, uidraw, musicplr, random.
+#include "game/strcopy.h"
 #include "game/uistyle.h"
 #include "game/musicplr.h"
 #include "game/mem.h"
@@ -452,14 +453,7 @@ CreditsFireText::CreditsFireText(void) {
 
 void CreditsFireText::Set(int style, const char* src_text, f32 delay) {
     style_id = style;
-    int n = 150;
-    char* dst = text;
-    while ((*dst++ = *src_text++) != 0) {
-        if (--n <= 0) {
-            dst[-1] = 0;
-            break;
-        }
-    }
+    SafeStrCopy(text, src_text, 150);
     length = strlen(text);
     offset = delay;
 }

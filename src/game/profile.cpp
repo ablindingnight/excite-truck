@@ -147,15 +147,7 @@ public:
     void ToggleShift() {
         upper = !upper;
         const char* key = upper ? "UIKeyboard:SHIFT_UPPER" : "UIKeyboard:SHIFT_LOWER";
-        const char* src = GetLocalizedString(key);
-        char* dst = shiftLabel;
-        int n = 10;
-        while ((*dst++ = *src++) != 0) {
-            if (--n <= 0) {
-                dst[-1] = 0;
-                break;
-            }
-        }
+        SafeStrCopy(shiftLabel, GetLocalizedString(key), sizeof(shiftLabel));
     }
     GTextStyle font;
 };

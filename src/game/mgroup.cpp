@@ -2,6 +2,7 @@
 // terrain regions over its time window) and the water/lava overlay model lists that blend between
 // the groups' states. Names are guesses apart from the file names, keys and messages.
 // Time windows are start_t / stop_t. Talks to: phystask (morph weights in the packet), model, eve.
+#include "game/strcopy.h"
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -58,15 +59,7 @@ extern "C" void ClearMorphRegions(MorphRegion** head);
 
 struct MorphGroup {
     MorphGroup(ValueNode* node, ValueTable* regionTable) {
-        const char* s = node->GetValue(kGroupName);
-        char* d = name;
-        int n = sizeof(name);
-        while ((*d++ = *s++) != '\0') {
-            if (--n <= 0) {
-                d[-1] = '\0';
-                break;
-            }
-        }
+        SafeStrCopy(name, node->GetValue(kGroupName), sizeof(name));
         regions = NULL;
         AddMorphRegions(&regions, node, kMorphRegion, regionTable);
         next = NULL;
