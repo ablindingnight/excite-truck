@@ -33,7 +33,6 @@ void WrapAndAddTextRows(const char* text, int type);
 void AddDashboardTextRow(const char* text, s32 a, s32 b, s32 c, s32 type, f32 slide);
 void DrawPlayerDashRows(int player);
 void DrawNiceBox(u32 color, f32 x, f32 y, f32 w, f32 h);
-// The art set comes last: loading's two callers load the width constant before the art pointer (FACTS 2026-11-17 14:00).
 void DrawNineSliceBox(u32 color, f32 x, f32 y, f32 w, f32 h, gArtSet* art);
 void DrawArcSegment(u32 color, int segs, s32 tex, f32 x, f32 y, f32 w, f32 h, f32 start, f32 step, f32 u0, f32 v0,
                     f32 u1, f32 v1);

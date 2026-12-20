@@ -294,8 +294,6 @@ void StartReturnToCarCam(int slot) {
     PSVECCrossProduct(&car.rot.x, &car.rot.y, &car.rot.z);
     PSVECNormalize(&car.rot.z, &car.rot.z);
     ResetGroundHint(&rec->camGroundHint);
-    // The offset is copied whole at its declaration (retail moves all seven words, the fov float included; an
-    // assignment to an earlier declaration moves the fov with lfs/stfs). The axis is stored after the position.
     CamOffset o = kReturnToCarCamOffset;
     rel.pos.Set(o.pos.x, o.pos.y, o.pos.z);
     f32 scale = src->car->scale;

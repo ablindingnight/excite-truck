@@ -60,7 +60,7 @@
 #include "game/binding.h"
 
 
-// Two AI tuning constants defined here (first in this unit's .sdata2) and read by aidriver.
+// Two AI grid-start tuning constants read by aidriver.
 extern const f32 kGridStartLeadFactor = 4.0f;
 extern const f32 kGridRowStartDelay = 4.0f;
 

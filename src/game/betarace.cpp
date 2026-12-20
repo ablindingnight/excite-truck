@@ -1066,7 +1066,6 @@ inline u8 ColG(u32 color) { return color >> 16; }
 extern "C" {
 }  // extern "C"
 
-// .sbss in address order: these come before the stunt-text local statics' guard bytes.
 ILayout* gBetaLayout;
 ILayout* gBetaLayout2Player;
 ILayout* gBetaMultiLayout;
@@ -2240,8 +2239,7 @@ inline BetaMaster::~BetaMaster(void) {
 
 
 
-// Helper name unproven: creates one finish animation. Setup stays a call because this inlined body, with Setup
-// expanded, is over the inline size limit.
+// Creates one finish animation (name unproven).
 inline void FinishAnimation::Create(void) {
     anim = new ("artanim_man") ArtAnimManager(2);
     Setup();

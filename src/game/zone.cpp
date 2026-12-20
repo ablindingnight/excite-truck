@@ -91,7 +91,7 @@ static inline int ClampI(int x, int lo, int hi) {
 #include "game/carbody.h"
 
 // One gate: two posts on the ground plane, an optional ring height.
-// The end points: retail copies them as one 24-byte block in Gate::operator=, so they form one struct.
+// The two end posts of a gate.
 struct GateSeg {
     ZoneVec3 a;     // offset 0x0
     ZoneVec3 b;     // offset 0xC
@@ -547,8 +547,7 @@ struct EventRing {
     Entry storage[8];
 };
 
-// The HUD layouts, owned. A class of its own: retail's destructor has one more level than the shared array's (names
-// unproven).
+// Owned list of HUD layouts (name unproven).
 struct LayoutList : FixedSimpleArray<ILayout*, 16> {
     void DeleteAll(void) {
         for (int i = 0; i < count; i++) {
@@ -798,9 +797,7 @@ static inline void TailPoint(V2& q, const V2& p, CarBody* truck) {
     Offset(q, p, dir, -0.083416760f);
 }
 
-// Seconds a gate adds (a constant of ZoneCar). Defined here, between the first function that pools 0.5f and
-// CheckGateCrossing: retail holds it as the second .sdata2 entry, separate from the pooled 5.0f literal of the tuning
-// loader. Defining it above its users would let the compiler fold it into them.
+// Seconds a gate adds.
 const f32 ZoneCar::kGateTimeBonus = 5.0f;
 
 // Did the truck's step (p = predicted position, q = a little behind it) cross the car's gate line?
@@ -809,7 +806,7 @@ int CheckGateCrossing(ZoneCar* zone_car, int car) {
     Gate* gate = zone_car->gate;
     int r = 0;
     CarBody* truck = GetRaceCarRec(car);
-    ZoneVec3 mid;  // declared ahead of pos: retail's frame has it above
+    ZoneVec3 mid;
     ZoneVec3 pos;
     V2C p;
     V2 q;
@@ -1630,7 +1627,7 @@ void ZoneMaster::DrawMissed(int p, ZoneCar* zone_car) const {
     }
 }
 
-// Emit the time-warning arc constants after the function, in retail pool order.
+// Full segment count for the time-warning arc.
 const f32 ZoneMaster::kArcFullSegments = 100.0f;
 
 void ZoneMaster::DrawGateStar(int p, ZoneCar* zone_car) const {

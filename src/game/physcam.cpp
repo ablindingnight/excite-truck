@@ -670,7 +670,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
                 r->focus_distance = MaxF(focus, 5.0f);
             }
         } else if (idx != -10) {
-            ValMatrix top;  // looking straight down from 1000 above the car (one 0x30 object in retail)
+            ValMatrix top;  // looking straight down from 1000 above the car
             top.pos.x = 0.0f;
             top.pos.y = 1000.0f;
             top.pos.z = 0.0f;
@@ -691,8 +691,6 @@ void UpdateTvCamera(int mode, CamRec* r) {
     }
 }
 
-// Defined here, below the functions that own the warned* flags: retail's .sbss has those four static locals between
-// gCameraCycleRequested and these three.
 extern const f32 kRegionEpsilonSq = Sq(0.01f);
 u8 gCamRegionsUseLongitude;
 f32 gCamRegionLongitude;

@@ -35,8 +35,7 @@ struct Phrase {
 };
 
 
-// Never called, so the linker strips these; their message and constants are left behind in the
-// string and float pools (the pool order needs them before the table).
+// Unused range check retained for its panic message.
 void SpotterCheckCount(int n) {
     if (n >= 129) {
         GamePanic("spotter: too many phrases");

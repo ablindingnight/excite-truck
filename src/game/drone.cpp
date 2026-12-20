@@ -36,7 +36,6 @@ void __destroy_arr(void* p, void* dtor, u32 size, u32 n);
 // A track object instance handed to its handler.
 #include "game/tobj.h"
 
-// drone keeps its dead weak TrackMod and TrackInst tables (zero blocks after its own; FACTS 2026-11-17 08:29).
 #include "game/trackinst.h"
 #include "game/vec3_inl.h"
 

@@ -40,7 +40,7 @@ struct UMat;
 #include "game/rvec.h"
 #include <math.h>
 #include "game/efxman.h"
-// Cell size in world units: retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
+// Cell size in world units.
 const f32 gGroundCellSize = 2;
 
 // A quadtree node waiting to be visited.
@@ -67,7 +67,7 @@ extern "C" {
 void DrawTerChunks(void);
 #ifdef __MWERKS__
 u32 AddGMatVertex(GMat* t,
-                  const ValVec3* p);  // defined u16 in gmat.cpp; MWCC callees extend r3, retail callers read it whole
+                  const ValVec3* p);  // defined u16 in gmat.cpp; keep the 32-bit return declaration on Wii builds
 #else
 u16 AddGMatVertex(GMat* g, const ValVec3* v);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
@@ -134,9 +134,7 @@ extern "C" {
 
 void FreeU16Array(u16** p);
 
-// The inline quadtree helpers (MaskLevel .. DrawNode) are defined HERE, before the first function: retail keeps the
-// eight s16 corner tables of DrawNode right after the cell size in .sdata2, i.e. the helper was parsed before the
-// early functions created their literals. Prototypes for what the helpers call follow.
+// Forward declarations for the inline quadtree helpers below.
 void AllocGroundWeightTable(int n);
 void FreeU16Array(u16** p);
 void SetGroundCameraQuadrant(const ValMatrix* cam);

@@ -582,9 +582,7 @@ inline void smooth_trophy_view_direction(Mat3* rot, ValVec3* out, const ValVec3*
 }  // extern "C"
 
 
-// The visibility test stays in the virtual; the work is one inline body (Turn). Turn calls Mat3Mul twice, and
-// Mat3Mul alone is over MWCC's nested-inline budget (FACTS 2026-11-17 fable-rules2), so every helper Turn uses
-// stays a call and the weak copies follow Update in reverse first-use order. No pragma is involved.
+// Updates the visible trophy model.
 inline void AchievementTrophyModel::Update(int x, int y, int w, int h, f32 dt) {
     if (handle == -1 || !shown) {
         return;
@@ -592,9 +590,8 @@ inline void AchievementTrophyModel::Update(int x, int y, int w, int h, f32 dt) {
     Turn(dt);
 }
 
-// Turns the trophy: the +/- buttons spin it, the stick or pointer tilts it, then the frame at p + 0x84
-// (right, up, forward) is rebuilt around the tilted up vector. Every vector is declared where it is constructed: an
-// inlined body's stack slots ascend in declaration order, which is retail's layout (v 8, side 20, ... r 80, spin 92).
+// Turns the trophy: the +/- buttons spin it, the stick or pointer tilts it, then the orientation basis
+// (right, up, forward) is rebuilt around the tilted up vector.
 inline void AchievementTrophyModel::Turn(f32 dt) {
     JoyStatus pad;
     if (ReadJoyStatus(&pad, 0)) {
@@ -673,8 +670,6 @@ inline f32 GetRangeMidpoint(f32* r);
 }  // extern "C"
 
 // Places the trophy: scaled to the view and moved in front of the camera so its size class fills the screen.
-// An inline body (its locals take the low stack slots in declaration order); its one Mat3Mul puts it over the
-// nested-inline budget, so its helpers stay calls and their weak copies follow Draw.
 inline void AchievementTrophyModel::Place(void) {
     Mat3 scale;
     f32 bounds[6];

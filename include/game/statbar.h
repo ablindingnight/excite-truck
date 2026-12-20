@@ -18,10 +18,7 @@ extern const s32 kStatLevelThresholds[3];  // stat level thresholds (mroll.cpp)
 CarStats* CarStatsLookup(const char* chassis);
 
 // One stat bar: a menu state that draws one stat's caption. Every member is inline:
-// mroll.cpp (car select) and garage.cpp both build StatPanels, so each emits weak copies of the constructor, the
-// destructor, the virtuals and the table. The linker keeps mroll's; garage's table copy is the blanked 0x64 block
-// between SlotStrip's and SessionScreen's tables, and its "uifnt_o.gtx" / "UICar:STAT_%i_TEXT_%i" strings stay in
-// garage's .data. FACTS 2026-11-17 "zero blocks".
+// Stat bar widget shared by car select (mroll.cpp) and garage (garage.cpp).
 class StatBar : public MenuState {
 public:
     StatBar(void) {

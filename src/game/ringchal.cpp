@@ -1319,7 +1319,7 @@ inline void RingChalMaster::UnloadOverlays(void) {
 
 
 // The teleport test: 1 when the car is at or facing away from the current teleport (out = held long enough),
-// 0 otherwise; reaching the last teleport clears it. Its 'return 0' paths share one block in retail.
+// 0 otherwise; reaching the last teleport clears it.
 static inline int TeleCheck(Arena& arena, PlayerData* player, u8* out) {
     ObjSet* s;
     if (arena.curSet < arena.nFiles) {
@@ -1727,8 +1727,7 @@ inline void RingChalMaster::Update(void) {
                     SafeStrCopy(results.challenge_complete_2, "", 0x14);
                 }
                 {
-                    // Two casts of the time, the grade's first: every cast owns its own conversion slot, handed out in
-                    // source order, and retail reads the grade's from the lower one (FACTS 2026-11-17 12:50).
+                    // Remaining time in whole seconds (used for both grade and final score).
                     int gradeSecs = (int)arena.timer.t;
                     int secs = (int)arena.timer.t;
                     int total = arena.total_score;
