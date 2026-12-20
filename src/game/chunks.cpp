@@ -165,10 +165,6 @@ struct TypeName {
     s32 type;
 };
 
-struct ChunkTypeTable {
-    TypeName t[3];
-};
-
 // A texture remap request (0x2C).
 
 extern "C" {
