@@ -2368,7 +2368,7 @@ void UpdateAiCarControls(AIDriver* d) {
             f.x = c->mtx.rot.z.x * k;
             f.y = c->mtx.rot.z.y * k;
             f.z = c->mtx.rot.z.z * k;
-            d->body->AddForceAt(f, c->mtx.pos);
+            d->Body()->AddForceAt(f, c->mtx.pos);
         }
     }
     if ((d->flags & 0x140) == 0x140) {
@@ -2432,10 +2432,9 @@ void UpdateAiCarControls(AIDriver* d) {
     if (v > Mph(100.0f)) {
         f32 over = Clamp(d->drive.target.speed - v, 0.0f, Mph(120.0f) * 0.016683351f);
         if (over > 0.0f && (f32)__fabs(steer) < 0.05f && IsWithinOrbitRjDistance(d->index)) {
-            CarBody*& downhillCar = car;
-            downhillCar = d->body;
+            const ValMatrix& frame = d->Body()->mtx;
             RVec3 n;
-            GetHeightfieldHeight(&n, downhillCar->mtx.pos.x, downhillCar->mtx.pos.z);
+            GetHeightfieldHeight(&n, frame.pos.x, frame.pos.z);
             IdealPoint* p = d->lines.cur.il.seg;
             RVec3 dir;
             dir.Set(p->dir.x, 0.0f, p->dir.y);
@@ -2449,11 +2448,11 @@ void UpdateAiCarControls(AIDriver* d) {
             dir.y *= inv;
             dir.z *= inv;
             dir.y *= 1.1f;
-            f32 k = over * d->body->mass / 0.016683351f;
+            f32 k = over * d->Body()->mass / 0.016683351f;
             dir.x *= k;
             dir.y *= k;
             dir.z *= k;
-            d->body->AddForceAt(dir, downhillCar->mtx.pos);
+            d->Body()->AddForceAt(dir, frame.pos);
         }
     }
 }
