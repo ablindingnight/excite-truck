@@ -284,7 +284,7 @@ void AIDriver::OnImpulse(const RVec3* pt, const RVec3* imp, int a, u8* other) {
 
 int ShouldBrakeForCrossingCar(RigidBody* a, RigidBody* b) {
     int r = 0;
-    if ((f32)__fabs(PSVECDotProduct(&a->mtx.rot.z, &b->mtx.rot.z)) < 0.5f) {
+    if (FAbs(PSVECDotProduct(&a->mtx.rot.z, &b->mtx.rot.z)) < 0.5f) {
         RVec3 d;
         d.x = b->mtx.pos.x - a->mtx.pos.x;
         d.y = b->mtx.pos.y - a->mtx.pos.y;
@@ -313,7 +313,7 @@ void AIDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {
             if (PSVECDotProduct(&rel, &body->mtx.rot.z) > 0.0f) {
                 f32 forward_speed = PSVECDotProduct(&other_body->vel, &other_body->mtx.rot.z);
                 if (forward_speed > Mph(10.0f)) {
-                    if ((f32)__fabs(PSVECDotProduct(&other_body->vel, &other_body->mtx.rot.x) / forward_speed) >
+                    if (FAbs(PSVECDotProduct(&other_body->vel, &other_body->mtx.rot.x) / forward_speed) >
                         0.176f) {
                         hitBrake += 0.1f;
                     }
@@ -333,7 +333,7 @@ void AIDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {
         n.x *= inv;
         n.y *= inv;
         n.z *= inv;
-        if ((f32)__fabs(PSVECDotProduct(&n, &body->world.rot.z)) > 0.5f) {
+        if (FAbs(PSVECDotProduct(&n, &body->world.rot.z)) > 0.5f) {
             f32 v = now.speed;
             if (v < Mph(50.0f)) {
                 if (kind != 0x6D || v < Mph(5.0f)) {
@@ -681,7 +681,7 @@ void UpdateAiLostTime(AIDriver* driver) {
             } else {
                 v = SumProd(cur.dir.y, cur.off.x, -cur.dir.x, cur.off.y);
             }
-            ok = (f32)__fabs(v) < lateral_limit;
+            ok = FAbs(v) < lateral_limit;
         }
         if (!ok && driver->times.lost >= lost_limit) {
             GetGameMode()->RespawnCar(driver->index);
@@ -1499,7 +1499,7 @@ void UpdateAiTruckAttitude(AIDriver* driver) {
         SetCarRollInput(driver->body, MaxF(a, -1.0f));
     } else {
         f32 range = 1.0f;
-        f32 k = Clamp(AiRamp((f32)__fabs(driver->ctl.steer), 0.0f, range), 0.0f, 1.0f);
+        f32 k = Clamp(AiRamp(FAbs(driver->ctl.steer), 0.0f, range), 0.0f, 1.0f);
         f32 a = gain * (driver->body->mtx.rot.z.y - Lerp(0.7f, -0.4f, k));
         a = MinF(1.0f, a);
         SetCarPitchInput(driver->body, MaxF(a, -1.0f));
@@ -1634,7 +1634,7 @@ void UpdateAiStuckRecovery(AIDriver* driver) {
         RequestCarGear(driver->body, -1);
         SetCarBrake(driver->body, 0.0f);
         SetCarClutchEngagement(driver->body, 1.0f);
-        if ((f32)__fabs(driver->now.speed) < Mph(10.0f)) {
+        if (FAbs(driver->now.speed) < Mph(10.0f)) {
             SetCarThrottle(driver->body, 1.0f);
         }
         if (driver->now.speed < Mph(10.0f)) {
@@ -1940,7 +1940,7 @@ void ApplyAiSideClearance(AIDriver* driver, AITarget* target) {
         } else if (pos > driver->avoid.hi) {
             diff = driver->avoid.hi - pos;
         }
-        if ((f32)__fabs(diff) > 0.01f) {
+        if (FAbs(diff) > 0.01f) {
             if (IsAiCarDisconnected(driver->avoid.car)) {
                 driver->flags |= 0x40;
                 target->speed -= Mph(5.0f);
@@ -2154,7 +2154,7 @@ int ConsiderPassTarget(AIDriver* driver, const NearCar* nearby_car) {
         f32 x = AddScaledF(nearby_car->rel.y, nearby_car->vel.y, k);
         bool ahead = nearby_car->rel.y > 0.5f * gAiCarLength;
         bool in_window = x < lim && x > -5.0f * gAiCarLength && ahead;
-        bool aligned = (f32)__fabs(z) < hi;
+        bool aligned = FAbs(z) < hi;
         if (IsAwake(nearby_car->other) && in_window && aligned) {
             SetAiPassTarget(driver, nearby_car, nearby_car->rel.y, x);
             r = 1;
@@ -2279,7 +2279,7 @@ void UpdateAiCarControls(AIDriver* d) {
         v.y = 1.0f;
         f32 lat = SumProd(v.y, d->drive.dir.x, -v.x, d->drive.dir.y);
         if (rev) {
-            throttle = LerpRange(0.0f, 0.05f, 1.0f, 0.0f, (f32)__fabs(stopped));
+            throttle = LerpRange(0.0f, 0.05f, 1.0f, 0.0f, FAbs(stopped));
             steer = (lat + 0.9f * d->body->avel.y) / d->wheel_lock;
             steer = Clamp(steer, -1.0f, 1.0f);
         } else {
@@ -2432,7 +2432,7 @@ void UpdateAiCarControls(AIDriver* d) {
     f32 v = d->now.speed;
     if (v > Mph(100.0f)) {
         f32 over = Clamp(d->drive.target.speed - v, 0.0f, Mph(120.0f) * 0.016683351f);
-        if (over > 0.0f && (f32)__fabs(steer) < 0.05f && IsWithinOrbitRjDistance(d->index)) {
+        if (over > 0.0f && FAbs(steer) < 0.05f && IsWithinOrbitRjDistance(d->index)) {
             const ValMatrix& frame = d->Body()->mtx;
             RVec3 n;
             GetHeightfieldHeight(&n, frame.pos.x, frame.pos.z);
