@@ -37,11 +37,6 @@ struct AnimKey {
     RVec4 q;   // offset 0x8
 };
 
-struct PackedKey {
-    u32 hi;  // offset 0x0
-    u32 lo;  // offset 0x4
-};
-
 // An .an0 resource.
 struct AnimRes {
     s32 numFrames;        // offset 0x0
