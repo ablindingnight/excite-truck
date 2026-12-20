@@ -107,7 +107,6 @@ int IsBracketPassed(const char* name);
 int IsBracketUnlocked(const char* name);
 void GetBracketPathText(const char* name, char* out, int n);
 bool IsPathFullyUnlocked(IPath* p);
-int IsEventPathDone(IPath* p);
 
 int LoadContestEvent(Contest* c, ValueNode* n) {
     c->node = n;

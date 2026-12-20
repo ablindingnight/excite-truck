@@ -131,7 +131,6 @@ public:
 
 
 extern "C" {
-extern "C" void RegisterEfxCallback(EfxCallback cb);
 
 void fn_8028E61C(PartParams* d);
 

@@ -69,7 +69,6 @@ void HandleCarHitSObj(StaticCollObject* obj, const RVec3* pos, CarBody* car);
 
 
 extern "C" {
-extern "C" void DrawDebugSphere(const ValVec3* pos, f32 radius, u32);
 void ScaleAndDrawDebugFrame(const ValMatrix* m, f32 sx, f32 sy, f32 sz, u32 color);
 int CollideSphereWithPoint(CollShape* shape, const RVec3* sphere_center, const RVec3* contact_point, int surface,
                            CollShape* other_shape, f32 sphere_radius);

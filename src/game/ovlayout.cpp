@@ -47,7 +47,6 @@ struct ArtElem;
 struct GartElem;
 struct GartSet;
 extern "C" {
-void ParseTextElem(TextElem* text_elem, ValueNode* node);
 void ParseGartSet(GartSet* gart_set, ValueNode* node);
 }
 

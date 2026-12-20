@@ -374,8 +374,6 @@ void UpdateViewportDimensions(ModelWidget* widget, float dt);
 extern "C" {
 
 
-void UnlockSelectionPrefix(BottomBar* self);
-void MarkParentWidgetDirty(MenuState* self);
 void MenuStateWatchValue(MenuState* self, int key, void* value, int size);
 void LockSelectionPrefix(BottomBar* self);
 void UnlockSelectionPrefix(BottomBar* self);
