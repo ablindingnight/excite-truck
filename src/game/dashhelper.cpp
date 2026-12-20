@@ -741,8 +741,7 @@ void DrawGoText(void) {
         TextElem* text_elem = gDashLapTitleLayout->Find("321GO_in");
         TextElem* out = gDashLapTitleLayout->Find("321GO_out");
         if (text_elem && out) {
-            TextElem in_elem;
-            in_elem = *text_elem;
+            TextElem in_elem = *text_elem;
             TextElem out_elem = *out;
             in_elem.color = (alpha << 24) | (in_elem.color & 0xFFFFFF);
             out_elem.color = in_elem.color;
@@ -1256,16 +1255,13 @@ void SetScreenViewports(int n) {
     int top;
     int bottom;
     ScreenBox views[4];
-    f32 l;
-    f32 r;
-    f32 t;
     int rows;
 
     gDashViewCount = n;
     CalculateScreenMargins(&top, &bottom, &left, &right);
-    l = left;
-    r = right;
-    t = top;
+    f32 l = left;
+    f32 r = right;
+    f32 t = top;
     f32 b = bottom;
     if (n == 1) {
         views[0].top = t;
