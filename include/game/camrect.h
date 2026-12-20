@@ -1,12 +1,12 @@
 #ifndef GAME_CAMRECT_H
 #define GAME_CAMRECT_H
+// Per-viewport camera height-tracking floats (gCamRects in camfov.cpp). Names are guesses.
 
 #include <types.h>
 
+// Four camera height-tracking parameters for one viewport (camfov.cpp).
 class CamRect {
 public:
-    // Inline: the game holds one copy, at the end of camfov (the unit that builds the CamRect array), and it reads
-    // camfov's 0.0 there.
     CamRect(void) {
         f32 z = 0.0f;
         v[0] = z;
@@ -14,7 +14,7 @@ public:
         v[3] = z;
         v[2] = z;
     }
-    f32 v[4];
+    f32 v[4];  // offset 0x0
 };
 
 #endif

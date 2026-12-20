@@ -1,5 +1,6 @@
 #ifndef GAME_ARTELEM_H
 #define GAME_ARTELEM_H
+// HUD art and coloured-box elements (ovlayout.cpp loads them, race and overlay screens draw them). Names are guesses.
 #include "game/common.h"
 #include "game/ilayout.h"
 

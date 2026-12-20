@@ -1,10 +1,9 @@
 #ifndef GAME_ANIMSLOT_H
 #define GAME_ANIMSLOT_H
-// AnimSlot: one declaration for the units that each carried an identical copy (animobj, carmodel, wheelmod). Port ODR work,
-// 2026-11-16 (samesize.py). Names unproven.
+// Animation pose slots read from the physics state packet (animobj.cpp, carmodel.cpp, wheelmod.cpp). Names are guesses.
 #include "game/common.h"
 
-// An animation slot.
+// Base pose and terrain-hint slot shared by animated world objects.
 struct AnimSlot {
     ValMatrix pose;  // offset 0x0
     s16 hint;        // offset 0x30

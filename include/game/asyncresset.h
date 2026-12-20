@@ -1,15 +1,18 @@
 #ifndef GAME_ASYNCRESSET_H
 #define GAME_ASYNCRESSET_H
+// Resource archives (.res): file headers, table of contents, background loader (res.cpp). Names are guesses.
 #include "game/common.h"
 
 struct ResEntry;
 
+// Loaded resource payload header ('MGI!') stored inside a mounted ResourceSet.
 struct ResData {
     ResEntry* entry;  // offset 0x0
     u32 magic;        // offset 0x4 ('MGI!')
     u8 body[4];       // offset 0x8
 };
 
+// One named, typed, CRC-checked entry inside a resource set's table of contents.
 struct ResEntry {
     char name[0x20];  // offset 0x0
     u32 type;         // offset 0x20
@@ -23,6 +26,7 @@ struct ResEntry {
     void* mem;        // offset 0x40
 };
 
+// Fixed header at the start of a resource set's table-of-contents block.
 struct ResTocHeader {
     u32 version;     // offset 0x0
     u32 size;        // offset 0x4
@@ -31,6 +35,7 @@ struct ResTocHeader {
     u32 loadSize;    // offset 0x10
 };
 
+// Table-of-contents header followed by the inline array of ResEntry records.
 struct ResToc {
     u32 version;          // offset 0x0
     u32 size;             // offset 0x4
@@ -40,6 +45,7 @@ struct ResToc {
     ResEntry entries[1];  // offset 0x14
 };
 
+// On-disc 'RST0' archive header for a .res resource set.
 struct ResSetHeader {
     u32 magic;         // offset 0x0 ('RST0')
     u32 headerSize;    // offset 0x4
@@ -56,6 +62,7 @@ struct ResSetHeader {
     u32 unk30;
 };
 
+// Reference-counted mounted .res archive managed by res.cpp.
 class ResourceSet {
 public:
     inline ResourceSet(void);
@@ -79,6 +86,7 @@ public:
     u8 pending;          // offset 0xAD
 };
 
+// Background-streamed .res archive loader polled by AsyncSetQueue (res.cpp).
 class AsyncResourceSet {
 public:
     inline AsyncResourceSet(s32 size, const char* name);
