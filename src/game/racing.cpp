@@ -339,7 +339,7 @@ void RacingOverlay::DrawLapInfo(void) {
     char label1[64];
     char label2[64];
     f32 time1 = 0.0f;
-    f32 time2 = time1;
+    f32 time2 = 0.0f;
     int showLaps = 1;
     RaceInfo* ri;
 
