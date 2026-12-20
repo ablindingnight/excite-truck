@@ -701,8 +701,7 @@ inline StatsModule::StatsModule(void) {
         off[i] = 1;
     }
     for (int i = 1; i <= 7; i++) {
-        StatDesc* d = &desc;
-        StatHandler* handler = StatHandler_Create(StatsGetTypeFromIndex(i), d);
+        StatHandler* handler = StatHandler_Create(StatsGetTypeFromIndex(i), &desc);
         *handlers.Add() = handler;
     }
     sfx = CreateSound2D("levelup.sfx", kSndClassCountdown);
