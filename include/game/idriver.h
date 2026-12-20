@@ -27,7 +27,7 @@ public:
     virtual void PostRace(void);
     virtual void OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other);
     virtual void OnImpulse(const RVec3* pt, const RVec3* imp, int a, u8* other);
-    virtual void vf40(void);
+    virtual void Lap(void);
     virtual void OnPlaced(void);
 };
 

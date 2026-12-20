@@ -203,7 +203,7 @@ public:
     virtual void PostRace(void);
     virtual void OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other);
     virtual void OnImpulse(const RVec3* a_, const RVec3* b_, int c, u8* d_);
-    virtual void vf40(void);
+    virtual void Lap(void);
     virtual void OnPlaced(void);
     virtual void UpdateControls(void);
     Recorder* rec;          // offset 0x4
@@ -737,7 +737,7 @@ void HybridDriver::OnImpulse(const RVec3* a_, const RVec3* b_, int c, u8* d_) {
     active->OnImpulse(a_, b_, c, d_);
 }
 
-void HybridDriver::vf40(void) {
+void HybridDriver::Lap(void) {
     fn_801B6664(this); }
 
 void HybridDriver::OnPlaced(void) {

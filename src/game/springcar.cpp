@@ -286,7 +286,7 @@ void SpringCar::OnImpulse(const RVec3* impulse, const RVec3* contact_point, int 
 
 void SpringCar::Lap(void) {
     CarBody::Lap();
-    ctl->vf40();
+    ctl->Lap();
 }
 
 void SpringCar::SetState(const CarPlace* body_state) {
