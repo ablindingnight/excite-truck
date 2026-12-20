@@ -644,7 +644,7 @@ void CarModel::Set(const AnimSlot* s) {
     f32 k;
     int i;
 
-    AnimObj::Set((const AnimSlot*)car);
+    AnimObj::Set(car);
     k = ((const CarDrawState*)s)->scale;
     scale = k;
     if (FAbs(k - 1.0f) <= __float_epsilon[0]) {

@@ -44,8 +44,8 @@ void AnimObj::Bind(const char* msg) { PhysicsAddMessage((s32*)msg, &offset); }
 void AnimObj::Update(u8* data) { Set((const AnimSlot*)(data + offset)); }
 
 void AnimObj::Set(const AnimSlot* s) {
-    frame = s->frame;
-    flags = s->flags;
+    frame = s->pose;
+    flags = s->hint;
 }
 
 s16 AnimObj::Flags(void) { return flags; }

@@ -2,6 +2,7 @@
 #define GAME_CARBODY_H
 
 #include "game/common.h"
+#include "game/animslot.h"
 
 enum DamageHelperLimits {
     kDamageHelperSlots = 16,
@@ -95,10 +96,7 @@ struct CarDrawPart {
 
 // The car's draw state: what CarBody::FillDrawState writes into the frame buffer at its a8 offset (0xFA8 bytes) for the
 // renderer and damage code. Field names unproven.
-struct CarDrawState {
-    ValMatrix pose;                // offset 0x0
-    s16 hint;                 // offset 0x30
-    u8 pad32[0x34 - 0x32];
+struct CarDrawState : public AnimSlot {
     f32 engine_rpm;                  // offset 0x34
     f32 drive_throttle;                  // offset 0x38
     f32 steer_amount;                  // offset 0x3C
