@@ -27,14 +27,14 @@ steers code generation, statements in an unnatural order, or an optimisation `#p
 function. Ordinary code that the original could have had (an unused function, a real helper, a project-wide
 compiler setting) is not a trick.
 
-**1,299** such sites have been found so far. As of 2026-12-20, **1,016 are fixed, 63 are open** and 220 were cleared after a second look.
-Of the open ones, 32 are tricks and 31 are suspected: mostly helpers used only once, with no proof either way. Six more are
+**1,299** such sites have been found so far. As of 2026-12-20, **1,020 are fixed, 60 are open** and 219 were cleared after a second look.
+Of the open ones, 32 are tricks and 28 are suspected: mostly helpers used only once, with no proof either way. Six more are
 approved for now but still artificial. The open number went up on 2026-12-16 because a fresh reading of the source added 41 sites, nearly
 half of them already fixed, and again on 2026-12-17, when a reading of the 320 files no audit had covered added 80 more (such as a test
 that is always true, or a constant like 0.39999998f that nobody would type). A closer look at the candidates from that reading
 added 43 more the same day and 18 more on 2026-12-18; a fresh reading of every file that day added 131 more. Most of them are only suspected. The list is still not complete.
 
-The 220 cleared sites are not tricks: 48 are real functions (the shipped code, or a failed attempt to write it any ordinary way
+The 219 cleared sites are not tricks: 47 are real functions (the shipped code, or a failed attempt to write it any ordinary way
 without them, shows that a separate function was there; their names are ours), 17 are ordinary code that only looked odd, and
 at 155 places the shipped game itself does something odd, such as storing a value that nothing reads or testing the same value twice.
 
