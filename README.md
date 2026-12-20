@@ -48,7 +48,7 @@ Casts between our own look-alike vector and matrix types are counted separately:
 Fixing the open sites, without changing a single byte of the built game, is the remaining work.
 
 PC port: [Nice Crash](https://github.com/ablindingnight/nice-crash) builds this source as a native Windows game
-(you supply your own disc). Its latest release is [v0.5.2](https://github.com/ablindingnight/nice-crash/releases/tag/v0.5.2).
+(you supply your own disc). See its [latest release](https://github.com/ablindingnight/nice-crash/releases/latest).
 
 Names: about 1,460 functions that only had address names (`fn_XXXXXXXX`) were given descriptive names, proposed by
 a local model from each function's code and callers and then reviewed. Most names in the game code are our guesses,
