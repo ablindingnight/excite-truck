@@ -21,6 +21,7 @@
 #include <string.h>
 #include <math.h>
 #include "game/mathutil.h"
+#include "game/ease.h"
 #include "game/vec3_inl.h"
 #include "game/vecmul.h"
 // Passed to SetSlowMotionScale (name unproven). A whole number, so it is kept apart from the pooled 3.0f.
@@ -185,16 +186,7 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
     SetSlowMotionScale(kRacerSlotSlowMotionScale);
     SetPhysicsSpeedMode(kPhysicsSlowMotion);
     f32 k = MinF(1.0f, 3000.0f * (3.0f * s->t));
-    f32 e;
-    if (k < -1.0f) {
-        e = -1.0f;
-    } else if (k > 1.0f) {
-        e = 1.0f;
-    } else if (k > 0.0f) {
-        e = k * (-2.0f * k * k) + 3.0f * k * k;
-    } else {
-        e = k * (-2.0f * k * k) - 3.0f * k * k;
-    }
+    f32 e = Ease(k);
     InterpolateCameraMatrix(&cam->pose, &s->frame, &f, e);
     cam->fov = s->fov + e * (DegToRad(75.0f) - s->fov);
     cam->mode = 5;
