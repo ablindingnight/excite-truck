@@ -52,4 +52,12 @@ inline void InverseTransformPoint(ValVec3* out, const ValVec3& p, const ValMatri
 }
 }
 
+// A point of frame f in its parent's space.
+static inline void ToWorld(ValVec3* out, const Vec* in, const ValMatrix* f) {
+    MulVecM(out, in, &f->rot);
+    out->x += f->pos.x;
+    out->y += f->pos.y;
+    out->z += f->pos.z;
+}
+
 #endif

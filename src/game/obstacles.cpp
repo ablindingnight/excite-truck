@@ -204,14 +204,6 @@ static inline f32 ObAbsDiff(f32 a, f32 b) { return (f32)__fabs(a - b); }
 static inline const ValMatrix* ObFrameOf(const CollVolume* volume) { return &volume->mtx; }
 
 
-// out = v carried into the world by m.
-static inline void ToWorld(ValVec3* out, const ValMatrix* m, const ValVec3* v) {
-    MulVecM(out, v, &m->rot);
-    out->x += m->pos.x;
-    out->y += m->pos.y;
-    out->z += m->pos.z;
-}
-
 // Builds an obstacle's body from its placement record: rigid body, pose, mass-derived spring, then the contact
 // corners and collision shape for its type (ball, boxes, post, wall, horse, cone, barrel, wedge, poly volume,
 // barrier, tube, mesh corners), the shared surface kind, corner friction, the linked obstacle chain and its path.
@@ -913,9 +905,9 @@ void FencePole::FillDrawState(u8* buf) {
     RigidBody::FillDrawState(buf);
     if (prev) {
         ValVec3 a;
-        ToWorld(&a, &mtx, &anchor);
+        ToWorld(&a, &anchor, &mtx);
         ValVec3 b;
-        ToWorld(&b, &prev->mtx, &prev->anchor);
+        ToWorld(&b, &prev->anchor, &prev->mtx);
     }
 }
 
