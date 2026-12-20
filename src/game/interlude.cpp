@@ -822,7 +822,7 @@ void ResetInterlude(void) {
             gInterludeSongNonOverlapping = 0;
         }
         if ((gInterludeActive = (GetPhysicsFlags() >> 14) & 1) != 0) {
-            memset(gInterludeCarOrders, 0, 0xA0);
+            memset(gInterludeCarOrders, 0, sizeof(gInterludeCarOrders));
             GetRaceCarRec(GetPlayerCarIndex(0));
         }
     }
@@ -1888,7 +1888,7 @@ void BuildInterludeEditorMenus(void) {
     Menu* m;
     int i;  // the running item index
     gInterludeMenus = new ("menu") Menu[33];
-    memset(gInterludeMenus, 0, 528);
+    memset(gInterludeMenus, 0, 33 * sizeof(Menu));
     m = &gInterludeMenus[0];
     m->title = "INTERLUDE EDITOR";
     m->count = 11;
