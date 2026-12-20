@@ -763,12 +763,11 @@ inline int CoinBoxPickupMaker::Make(ValueNode* node, PickupObjMan* manager, cons
     manager->BeginGroup(b, -1);
     for (i = 0; i <= nx; i++) {
         f32 t = (0.5f * rest + (f32)i * params[0]) / w;
-        f32 l;
         int ny;
         int j;
         const V2C pa = LerpV2(b->pts[i0], b->pts[(a + 1) % 4], t);
         const V2C pb = LerpV2(b->pts[(a + 3) % 4], b->pts[i2], t);
-        l = Dist(&pb, &pa);
+        f32 l = Dist(&pb, &pa);
         ny = 1;
         {
             int s = (int)(l / params[0]);
