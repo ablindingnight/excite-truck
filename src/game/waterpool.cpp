@@ -393,18 +393,6 @@ extern "C" void FreeShallowWater(void) {
     gShallowWaterCount = 0;
 }
 
-struct SplashColor {
-    SplashColor(void) {}
-    SplashColor(f32 red, f32 green, f32 blue) {
-        r = red;
-        g = green;
-        b_ = blue;
-    }
-    f32 r;
-    f32 g;
-    f32 b_;
-};
-
 extern "C" void CreateWaterSplashParticles(void) {
     const char* tex = "splash.tex";
     f32 shading = 0.75f;
