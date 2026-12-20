@@ -159,20 +159,6 @@ void FreeFlocks(void) {
 
 }
 
-extern "C" {
-
-// Helper name unproven: alias-safe vector sum.
-static inline void AddPosition(RVec3* out, const RVec3& p, const RVec3& off) {
-    f32 x = p.x + off.x;
-    f32 y = p.y + off.y;
-    f32 z = p.z + off.z;
-    out->x = x;
-    out->y = y;
-    out->z = z;
-}
-
-}
-
 inline void Flock::Init(void) {
     Boid* bird;
     BoidDesc desc;
@@ -192,7 +178,7 @@ inline void Flock::Init(void) {
     for (int j = 0; j < birds.count; j++) {
         bird = &birds[j];
         RVec3 off(EfxRandomFloat(-r, r), EfxRandomFloat(-r, r), EfxRandomFloat(-r, r));
-        AddPosition(&pos, lead.pos, off);
+        AddVec(&pos, &lead.pos, &off);
         InitBoid(bird, &desc, pos);
     }
 }
