@@ -434,7 +434,6 @@ extern void *gRadUserMalloc;
 extern void *gRadUserFree;
 extern void ***gPushedSlots;
 extern u32 *gPushedSizes;
-extern s32 BinkFileIdle(DVDFileInfo * info);
 extern s32 OSDisableInterrupts(void);
 extern s32 OSEnableInterrupts(void);
 extern s32 OSRestoreInterrupts(s32);
@@ -541,18 +540,18 @@ typedef struct StreamAllocator {
 } StreamAllocator;
 
 
-extern u32 radreadngc(void * file, u32 offset, PtrInt dest, u32 bytes);
+extern u32 radreadngc(void *file, u32 offset, u8 *dest, u32 bytes);
 extern void dosimulate(void * arg0, s32 arg1, s32 arg2);
 extern void intelendian(u32 * data, u32 size);
 
 extern f32 gBinkFxpScales[];
 
-extern u32 BinkFileReadHeader(BinkIO8011 * io, s32 offset, PtrInt dest, u32 bytes);
-extern u32 BinkFileReadFrame(BinkIO8011 * io, u32 frame, s32 offset, void * dest, u32 size);
-extern s32 BinkFileGetBufferSize(s32 arg0, s32 arg1);
-extern void BinkFileSetInfo(void* arg0, PtrInt arg1, s32 arg2, s32 arg3, s32 arg4);
-extern s32 BinkFileIdle(DVDFileInfo* info);
-extern void BinkFileClose(void* io_state);
+extern u32 BinkFileReadHeader(BinkIO8011 *io, s32 offset, void *dest, u32 bytes);
+extern u32 BinkFileReadFrame(BinkIO8011 *io, u32 frame, s32 offset, void *dest, u32 size);
+extern u32 BinkFileGetBufferSize(BinkIO8011 *io, u32 size);
+extern void BinkFileSetInfo(BinkIO8011 *io, void *buf, u32 size, u32 fileSize, u32 simulate);
+extern u32 BinkFileIdle(BinkIO8011 *io);
+extern void BinkFileClose(BinkIO8011 *io);
 extern s32 BinkFileBGControl(void* arg0, s32 arg1);
 
 // RAD's branch-free clamp of v to 16 bits (lo = 0x7FFF8000, hi = 0x80007FFF, d is scratch), in assembly: subfc/subfe

@@ -223,44 +223,45 @@ s32 NullTrackGetBuffer(void) { return 0; }
 
 s32 NullTrackCommit(void) { return 0; }
 
-static void set_addrs(void* arg0, s32 arg1) {
-    s16 rect[8];
-    u32 width;
-    u32 limit;
-    u32 x0;
-    u32 x1;
-    StreamTrack *track = (StreamTrack *)((u8 *)arg0 - offsetof(StreamTrack, voices));
-    rect[0] = 1;
-    rect[1] = 10;
-    width = track->physL;
-    x0 = width >> 1;
-    x1 = ((width + track->voiceSize) >> 1) - 1;
-    if (arg1 != 0)
-        limit = x0;
+// AX counts 16-bit samples here. The loop end is inclusive.
+static void set_addrs(void **voices, s32 restart) {
+    AXPBADDR addr;
+    u32 leftBase;
+    u32 current;
+    u32 leftStart;
+    u32 leftEnd;
+    StreamTrack *track = (StreamTrack *)((u8 *)voices - offsetof(StreamTrack, voices));
+    addr.loopFlag = 1;
+    addr.format = 10;
+    leftBase = track->physL;
+    leftStart = leftBase >> 1;
+    leftEnd = ((leftBase + track->voiceSize) >> 1) - 1;
+    if (restart != 0)
+        current = leftStart;
     else
-        limit = *(u32*)&((AXVPB *)track->voices[0])->pb.addr.currentAddressHi;
-    rect[2] = x0 >> 16;
-    rect[3] = x0;
-    rect[4] = x1 >> 16;
-    rect[5] = x1;
-    rect[6] = limit >> 16;
-    rect[7] = limit;
-    AXSetVoiceAddr(track->voices[0], (AXPBADDR *)rect);
+        current = *(u32*)&((AXVPB *)track->voices[0])->pb.addr.currentAddressHi;
+    addr.loopAddressHi = leftStart >> 16;
+    addr.loopAddressLo = leftStart;
+    addr.endAddressHi = leftEnd >> 16;
+    addr.endAddressLo = leftEnd;
+    addr.currentAddressHi = current >> 16;
+    addr.currentAddressLo = current;
+    AXSetVoiceAddr(track->voices[0], &addr);
     if (track->voices[1] != 0) {
-        u32 height = track->physR;
-        u32 y0 = height >> 1;
-        u32 y1 = ((height + track->voiceSize) >> 1) - 1;
-        if (arg1 != 0)
-            limit = y0;
+        u32 rightBase = track->physR;
+        u32 rightStart = rightBase >> 1;
+        u32 rightEnd = ((rightBase + track->voiceSize) >> 1) - 1;
+        if (restart != 0)
+            current = rightStart;
         else
-            limit = *(u32*)&((AXVPB *)track->voices[1])->pb.addr.currentAddressHi;
-        rect[2] = y0 >> 16;
-        rect[3] = y0;
-        rect[4] = y1 >> 16;
-        rect[5] = y1;
-        rect[6] = limit >> 16;
-        rect[7] = limit;
-        AXSetVoiceAddr(track->voices[1], (AXPBADDR *)rect);
+            current = *(u32*)&((AXVPB *)track->voices[1])->pb.addr.currentAddressHi;
+        addr.loopAddressHi = rightStart >> 16;
+        addr.loopAddressLo = rightStart;
+        addr.endAddressHi = rightEnd >> 16;
+        addr.endAddressLo = rightEnd;
+        addr.currentAddressHi = current >> 16;
+        addr.currentAddressLo = current;
+        AXSetVoiceAddr(track->voices[1], &addr);
     }
 }
 
@@ -484,7 +485,7 @@ void intelendian(u32 *data, u32 size) {
 
 // Reads `len` bytes at `offset` into `dst` through an aligned stack buffer, waiting for each chunk.
 // Returns the bytes read, or 0 when the drive reports an error.
-u32 radreadngc(void *file, u32 offset, PtrInt dest, u32 bytes) {
+u32 radreadngc(void *file, u32 offset, u8 *dest, u32 bytes) {
     u8 buf[0x400 + 31];
     u8 *aligned = (u8 *)(((UPtrInt)buf + 31) & ~31);
     u32 cap = ((UPtrInt)(buf + sizeof(buf)) - (UPtrInt)aligned) & ~31;
@@ -517,7 +518,7 @@ u32 radreadngc(void *file, u32 offset, PtrInt dest, u32 bytes) {
         if (chunk > bytes) {
             chunk = bytes;
         }
-        memcpy((void *)dest, aligned, chunk);
+        memcpy(dest, aligned, chunk);
         dest += chunk;
         total += chunk;
         bytes -= chunk;
@@ -538,7 +539,7 @@ void CancelReadRequests(void *io_state) {
     io->doingRead = 0;
 }
 
-u32 BinkFileReadHeader(BinkIO8011 *io, s32 offset, PtrInt dest, u32 bytes) {
+u32 BinkFileReadHeader(BinkIO8011 *io, s32 offset, void *dest, u32 bytes) {
     u32 result, current, remaining;
     if (offset != -1 && BINKFILE(io)->filePos != (u32)offset) {
         BINKFILE(io)->filePos = (u32)offset;
@@ -675,8 +676,7 @@ void ReadKickoff(BinkIO8011 *io) {
     }
 }
 
-s32 BinkFileIdle(DVDFileInfo *info) {
-    BinkIO8011 *io = (BinkIO8011 *)info;
+u32 BinkFileIdle(BinkIO8011 *io) {
     s32 status;
     if (io->readError != 0) return 0;
     if (io->background_suspended != 0) return 0;
@@ -714,7 +714,7 @@ s32 BinkFileBGControl(void *arg0, s32 arg1) {
         if (io->background_suspended == 1)
             io->background_suspended = 0;
         if (arg1 & 0x80000000)
-            BinkFileIdle(arg0);
+            BinkFileIdle(io);
     }
     return io->background_suspended;
 }
@@ -761,7 +761,7 @@ u32 BinkFileReadFrame(BinkIO8011 *io, u32 frame, s32 offset, void *dest, u32 siz
 
     if (BINKFILE(io)->buf == 0) {
         t = RADTimerRead();
-        amt = radreadngc(&BINKFILE(io)->fi, BINKFILE(io)->filePos, (PtrInt)dest, size);
+        amt = radreadngc(&BINKFILE(io)->fi, BINKFILE(io)->filePos, dest, size);
         if (amt < size) {
             io->readError = 1;
             CancelReadRequests(io);
@@ -818,31 +818,31 @@ u32 BinkFileReadFrame(BinkIO8011 *io, u32 frame, s32 offset, void *dest, u32 siz
     return amt;
 }
 
-s32 BinkFileGetBufferSize(s32 arg0, s32 arg1) {
-    return (arg1 + 0x7FFF) & 0xFFFF8000;
+u32 BinkFileGetBufferSize(BinkIO8011 *io, u32 size) {
+    return (size + 0x7FFF) & 0xFFFF8000;
 }
 
-void BinkFileSetInfo(void *arg0, PtrInt arg1, s32 arg2, s32 arg3, s32 arg4) {
-    BinkIO8011 *io = (BinkIO8011 *)arg0;
+void BinkFileSetInfo(BinkIO8011 *io, void *buf, u32 size, u32 fileSize, u32 simulate) {
     s32 level = OSDisableInterrupts();
-    arg2 &= 0xFFFF8000;
-    BINKFILE(io)->bufEmpty = arg2;
-    io->bufSize = arg2;
-    BINKFILE(io)->buf = (u8 *)arg1;
-    BINKFILE(io)->bufHead = (u8 *)arg1;
-    BINKFILE(io)->bufTail = (u8 *)arg1;
-    BINKFILE(io)->bufEnd = (u8 *)(arg1 + arg2);
+    size &= 0xFFFF8000;
+    BINKFILE(io)->bufEmpty = size;
+    io->bufSize = size;
+    BINKFILE(io)->buf = buf;
+    BINKFILE(io)->bufHead = buf;
+    BINKFILE(io)->bufTail = buf;
+    // An unbuffered movie passes a null base and zero bytes.
+    BINKFILE(io)->bufEnd = (u8 *)((UPtrInt)buf + size);
     io->curBufUsed = 0;
-    BINKFILE(io)->fileSize = arg3;
-    BINKFILE(io)->simulate = arg4;
+    BINKFILE(io)->fileSize = fileSize;
+    BINKFILE(io)->simulate = simulate;
     BINKFILE(io)->io = io;
     OSRestoreInterrupts(level);
 }
 
-void BinkFileClose(void *io_state) {
-    CancelReadRequests(io_state);
-    if (((BinkIO8011 *)io_state)->iodata.file.dontClose == 0) {
-        DVDClose(&((BinkIO8011 *)io_state)->iodata.file.fi);
+void BinkFileClose(BinkIO8011 *io) {
+    CancelReadRequests(io);
+    if (BINKFILE(io)->dontClose == 0) {
+        DVDClose(&BINKFILE(io)->fi);
     }
 }
 
@@ -863,12 +863,12 @@ s32 BinkFileOpen(BinkIO8011 *io, const char *name, u32 flags) {
             return 0;
     }
 
-    io->readHeader = (void *)BinkFileReadHeader;
-    io->readFrame = (void *)BinkFileReadFrame;
-    io->getBufferSize = (void *)BinkFileGetBufferSize;
-    io->setInfo = (void *)BinkFileSetInfo;
-    io->idle = (void *)BinkFileIdle;
-    io->close = (void *)BinkFileClose;
+    io->readHeader = BinkFileReadHeader;
+    io->readFrame = BinkFileReadFrame;
+    io->getBufferSize = BinkFileGetBufferSize;
+    io->setInfo = BinkFileSetInfo;
+    io->idle = BinkFileIdle;
+    io->close = BinkFileClose;
     io->bg_control = BinkFileBGControl;
     return 1;
 }
