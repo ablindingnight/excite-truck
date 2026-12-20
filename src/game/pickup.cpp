@@ -837,9 +837,7 @@ inline int PoopPickupMaker::Make(ValueNode* node, PickupObjMan* manager, const f
     sscanf(node->GetName(), "poop_%d", &id);
     manager->BeginGroup(0, id);
     for (i = 0; (c = node->GetChildAt(i)) != 0; i++) {
-        f32 hit = c->GetFloat("hit");
-        ValPoint loc = c->GetPoint("loc");
-        manager->Add(1, loc, hit);
+        manager->Add(1, c->GetPoint("loc"), c->GetFloat("hit"));
     }
     manager->grouping = 0;
     return 1;
