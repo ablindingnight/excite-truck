@@ -203,13 +203,13 @@ f32 GetOrbitRaceLength(const RaceOpts* race) {
     return len * GetEventLaps(race);
 }
 
-// The helper's original structure and name are unconfirmed.
-static inline void ReadRoles(ValueNode* table) {
-    int i;
+void LoadOrbitRoles(ValueNode* table) {
+    gOrbitRoles.count = 0;
+    Role* r;
     ValueNode* node;
-    for (i = 0; (node = table->GetChildAt(i)) != 0; i++) {
+    for (int i = 0; (node = table->GetChildAt(i)) != 0; i++) {
         if (strcmp(node->GetName(), "role") == 0) {
-            Role* r = &gOrbitRoles.data[gOrbitRoles.count++];
+            r = &gOrbitRoles.data[gOrbitRoles.count++];
             f32 cycle = node->GetFloat("cycle_t");
             f32 max = node->GetFloat("max_lon");
             r->min = node->GetFloat("min_lon");
@@ -219,11 +219,6 @@ static inline void ReadRoles(ValueNode* table) {
             r->start = gOrbitTime - GetRandomFloatInRange(3, 0.0f, 2.0f * r->half);
         }
     }
-}
-
-void LoadOrbitRoles(ValueNode* table) {
-    gOrbitRoles.count = 0;
-    ReadRoles(table);
 }
 
 void LoadOrbitConfigParams(ValueNode* table) {
