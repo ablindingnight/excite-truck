@@ -66,14 +66,6 @@ struct TCell {
 
 class CollShape;
 
-// A placed tree (0x44).
-struct Tree {
-    RVec3 normal;   // offset 0x0
-    ValMatrix mtx;      // offset 0xC
-    f32 scale;     // offset 0x3C (in the file: radius)
-    f32 drop;      // offset 0x40
-};
-
 struct TreeRec {
     u8 pad0[0x4];
     Shadow* hit;      // offset 0x4
