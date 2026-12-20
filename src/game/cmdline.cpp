@@ -10,6 +10,7 @@
 #include "game/cmdline.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
+#include "game/strcopy.h"
 
 typedef void (*OptionHandler)(const char* arg);
 
@@ -89,19 +90,12 @@ void ParseOptions(const char* cmdline) {
             char arg[0x100] = {0};
 
             if (option_text[strlen(opt->name)] == ':') {
-                const char* src = option_text + strlen(opt->name) + 1;
-                int n = sizeof(arg);
-                char* dst = arg;
-
-                while ((*dst++ = *src++) != '\0') {
-                    if (--n <= 0) {
-                        dst[-1] = '\0';
-                        break;
-                    }
+                SafeStrCopy(arg, option_text + strlen(opt->name) + 1, sizeof(arg));
+                char* end = arg;
+                while (*end != '\0' && !isspace(*end)) {
+                    end++;
                 }
-                for (dst = arg; *dst != '\0' && !isspace(*dst); dst++) {
-                }
-                *dst = '\0';
+                *end = '\0';
             }
             opt->handler(arg);
         }
