@@ -18,10 +18,6 @@
 #include "game/strcopy.h"
 #include "game/pathcareer.h"
 
-extern "C" {
-void AddMemCardChunk(u32 code, u32, void* buf, s32 size, void (*cb)(int));
-}
-
 
 
 #define NUM_CATEGORIES 8

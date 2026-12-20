@@ -14,6 +14,7 @@
 #include "game/mrender.h"
 #include "game/uidraw.h"
 #include "game/res.h"
+#include "game/mcsys.h"
 #include "game/physics.h"
 #include "game/ident.h"
 #include "game/identevent.h"
@@ -392,11 +393,6 @@ extern "C" void DrawThreePartBar(ILayout *panel, const char *art_name, long firs
         } while (i < 3);
     }
 }
-extern "C" {
-
- 
-void AddMemCardChunk(u32 cookie, u32 version, void* data, s32 size, void (*cb)(int));
-}  // extern "C"
   // ident.cpp
 extern "C" {
 void RegisterTrackMusicSaveData(void) {

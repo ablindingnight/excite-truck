@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/phystask.h"
 #include "game/carbody.h"
 #include "game/aidriver.h"
 #include "game/physics.h"
@@ -35,7 +36,6 @@ void FreeAiObstacles(void);
 void ClearAiSkillActive(void);
 void ResetCatchupState(void);
 void TickCatchup(void);
-BodyDesc* GetCurrentPhobMsg(void);
 // Kept private until tutorial's TCar view shares CarBody's type.
 // Kept private until tutorial's TCar view shares CarBody's type.
 // Kept private until tutorial's TCar view shares CarBody's type.

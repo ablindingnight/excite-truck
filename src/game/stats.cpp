@@ -20,11 +20,7 @@
 #include "game/stattype.h"
 #include "game/rvec.h"
 #include "game/dashhelper.h"
-
-extern "C" {
-void AddMemCardChunk(u32 cookie, u32 version, void* data, s32 size, void (*cb)(int));
-}
-
+#include "game/mcsys.h"
 
 #include "game/vehcolor.h"
 #include "game/identevent.h"

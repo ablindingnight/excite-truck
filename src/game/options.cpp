@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/mcsys.h"
 #include "game/options.h"
 #include "game/res.h"
 #include "game/log.h"
@@ -17,7 +18,6 @@
 
 extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-void AddMemCardChunk(u32 code, u32, void* buf, s32 size, void (*cb)(int));
 }
 
 #define OPT_SECTION_NONE 18

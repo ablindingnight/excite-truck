@@ -29,7 +29,6 @@ struct TagSlot {
 };
 
 extern "C" {
-RegUser* FindCarRegEntry(s32 id);
 int IsRegUserActive(RegUser* r);
 s32 GetRegUserSlot(RegUser* r);
 int IsRegUserListed(const RegUser* u);

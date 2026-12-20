@@ -99,7 +99,6 @@ struct ItemPool {
 };
 
 extern "C" {
-int ReleaseResourceWithCallback(void* p, void (*cb)(void*, void*), void* arg);
 const char* GetResourceName(void* data);
 void DrawSurfWithState(Surf* p);
 void drSetWaterWavePeriod(void);

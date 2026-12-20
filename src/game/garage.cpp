@@ -183,16 +183,16 @@ int CarChoose2bMenuCallback(int* item) { return PollFrontEndSelectionMenu(item);
 }  // extern "C"
 
 
+#include "game/heapmark.h"
+
 extern "C" {
 void ShowCarTuneMenu(const char* chassis);
-int fn_80265D58(void);
 int ConfirmGarageCar(int);
 int PickRandomGarageCar(int);
 }
 void CarStatsInit(void);
 void CarStatsShutdown(void);
 
-#include "game/heapmark.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 #include "game/clamp01.h"

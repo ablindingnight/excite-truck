@@ -9,6 +9,7 @@ enum LocalPlayerLimits {
 };
 
 
+struct BodyDesc;
 struct StatePacket;
 struct RVec3;
 class CollVolume;
@@ -48,6 +49,7 @@ void PhobPrintPlayer(s32 pad, const char* fmt, ...);
 void PostPlayerButtonEvent(int i, u32 hi, u32 lo);
 StatePacket* PackPhysicsState(void);
 u8* GetPhysMessagePhobs(void);
+BodyDesc* GetCurrentPhobMsg(void);
 }
 
 extern f32 gPhysicsTickAlpha;  // render interpolation factor between the last two physics steps (1 = current frame)

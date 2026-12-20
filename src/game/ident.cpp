@@ -14,9 +14,9 @@
 #include "game/strcopy.h"
 #include "game/identevent.h"
 #include "game/mcchunk.h"
+#include "game/mcsys.h"
 
 extern "C" {
-void AddMemCardChunk(u32 code, u32, void* buf, s32 size, void (*cb)(int));
 int IsCareerModeActive(void);
 }
 

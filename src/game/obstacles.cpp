@@ -145,7 +145,6 @@ PSysObj* gFenceRopeSystem;
 
 extern "C" {
 
-BodyDesc* GetCurrentPhobMsg(void);
 Obstacle* CreateDynamicObstacle(void);
 
 // Creates the obstacle object for the current track's obstacle type.

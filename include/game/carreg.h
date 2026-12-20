@@ -46,6 +46,7 @@ struct RegTable {
 };
 
 extern "C" {
+RegUser* FindCarRegEntry(s32 id);
 s32 GetRegUserRating(RegUser* u, s32 key);
 }
 

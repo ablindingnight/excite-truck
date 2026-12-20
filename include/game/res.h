@@ -21,6 +21,7 @@ int ResourceExists(const char* name);
 void*ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got);
 void ForEachResourceInSet(int (*cb)(ResEntry*, u32, ResourceSet*, void*), void* arg, const char* setName);
 int ReleaseResource(void* res);
+int ReleaseResourceWithCallback(void* p, void (*cb)(void*, void*), void* arg);
 void ResourceEnd(void);
 AsyncResource* ResourceGetStream(const char* name, u32 type, u32* info);
 void DeleteAsyncResource(AsyncResource* resource);

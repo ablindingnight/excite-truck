@@ -15,7 +15,6 @@
 void fn_RegTableUser(RegTable* t) { delete[] t; }  /* Helper name unproven */
 
 extern "C" {
-RegUser* FindCarRegEntry(s32 id);
 void SetCarRival(int , int );  // empty in the shipped game
 }
 

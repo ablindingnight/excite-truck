@@ -4,6 +4,7 @@
 #include "game/common.h"
 
 extern "C" {
+void AddMemCardChunk(u32 cookie, u32 version, void* data, s32 size, void (*cb)(int));
 void ResetMemCardChunks(void);
 void MemCardSystemEndOperation(void);
 int MemCardSystemLoad(void);
