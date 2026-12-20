@@ -270,8 +270,8 @@ void DrawWhiteout(void) {
         dur = gCrashRecoveryWindow / 3.0f;
         f32 x = 0.1f + (dur - (GetWorldTime() - m->cars[car].time));
         left = 0.0f;
-        left = (left > x) ? left : x;
-        if (!((f32)__fabs(left) <= __float_epsilon[0])) {
+        left = MaxF(left, x);
+        if (!(FAbs(left) <= __float_epsilon[0])) {
             whiteout = m->layout->FindBox("whiteout");
             f32 t = Clamp((left - dur / 2.0f) / (0.1f - dur / 2.0f), 0.0f, 1.0f);
             whiteout->color = ((int)Lerp(0.0f, 255.0f, t) << 24) | 0xFFFFFF;

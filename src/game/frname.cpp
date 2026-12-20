@@ -160,8 +160,8 @@ void RunStuntRecordsScreen(void) {
 
 
 RecordLine::RecordLine(void) {
-    label = (char*)"";
-    SafeStrCopy(value, (char*)"", 0x14);
+    label = "";
+    SafeStrCopy(value, "", 0x14);
     difficulty = 0;
     const char* empty = "";
     name = empty;

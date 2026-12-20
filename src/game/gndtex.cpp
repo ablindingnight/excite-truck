@@ -182,12 +182,11 @@ void LoadGroundTexMatrix(void) {
 }
 
 int SetupGroundLayerStages(GXTex** layers, int mode) {
-    GXTex** layer_slot = layers;
     int stage = 0;
     int map = 0;
     GXTex* t;
     for (int i = 0; i < gBoundGroundLayers; i++) {
-        t = *layer_slot;
+        t = layers[i];
         int base = map;
         GXLoadTexObj(&t->obj, (GXTexMapID)(map++));
         if (t->hasAlpha) {
@@ -198,7 +197,6 @@ int SetupGroundLayerStages(GXTex** layers, int mode) {
         int color_stage = stage++;
         GXSetTevOrder((GXTevStageID)color_stage, (GXTexCoordID)i, (GXTexMapID)base,
                       (GXChannelID)(GetGroundTevChannel(mode, i)));
-        layer_slot++;
     }
     GXSetNumTexGens((u8)gBoundGroundLayers);
     return stage;
