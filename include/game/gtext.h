@@ -21,27 +21,7 @@ void ReleaseGTextFont(GTextFont* font);
 // gtext.cpp's functions, as it defines them.
 #include "game/common.h"
 
-// How DrawTextFormatted draws its text. Names unproven.
-struct GTextStyle {
-    GTextStyle(void) {}
-    GTextStyle(const char* name) {
-        font = 0;
-        color = -1;
-        align = 9;
-        scale = 1.0f;
-        width_scale = 1.0f;
-        font = gTextGetFont(name);
-    }
-    ~GTextStyle(void) {
-        ReleaseGTextFont(font);
-        font = 0;
-    }
-    GTextFont* font;  // offset 0x0
-    u32 color;        // offset 0x4
-    int align;        // offset 0x8
-    f32 scale;        // offset 0xC
-    f32 width_scale;  // offset 0x10
-};
+struct GTextStyle;
 
 extern "C" {
 void InitializeFontSystem(void);
@@ -79,5 +59,31 @@ void RenderTextWithOutline(void);
 void ClearIngameText(void);
 void DrawTextFormatted(GTextStyle* style, f32 x, f32 y, const char* fmt, ...);
 }
+
+// A font with the look of its text: DrawTextFormatted and the profile screen draw with it. Names unproven.
+struct GTextStyle {
+    GTextStyle(void) {}
+    GTextStyle(const char* name) {
+        font = 0;
+        color = -1;
+        align = 9;
+        scale = 1.0f;
+        width_scale = 1.0f;
+        font = gTextGetFont(name);
+    }
+    ~GTextStyle(void) {
+        ReleaseGTextFont(font);
+        font = 0;
+    }
+    f32 Width(const char* text) const { return CalculateTextWidth(font, text, width_scale) * scale; }
+    void Draw(const char* text, f32 x, f32 y, f32 z) const {
+        DrawColoredText(text, font, x, y, color, align, scale, z, width_scale);
+    }
+    GTextFont* font;  // offset 0x0
+    u32 color;        // offset 0x4
+    int align;        // offset 0x8
+    f32 scale;        // offset 0xC
+    f32 width_scale;  // offset 0x10
+};
 
 #endif

@@ -513,19 +513,15 @@ void ProfileTextState::Draw(void) {
     else {
         font.color = 0xFF000000;
         int height = h;
-        f32 width = CalculateTextWidth(font.font, text, font.width_scale);
-        width = font.scale * width;
+        f32 width = font.Width(text);
         DrawColoredQuad(0xFFFFFFFF, x, y, x + width, y - (f32)height, 0.0f);
     }
-    f32 callY = y;
-    f32 callX = x;
-    DrawColoredText(displayed, font.font, callX, callY, font.color, font.align, font.scale, kProfileTextDepth,
-                    font.width_scale);
+    font.Draw(displayed, x, y, kProfileTextDepth);
     // Original prefix starts at sp+0x10; capacity 18 is inferred from slot names,
     // not independently recoverable from the non-bounds-checked sprintf call.
     char prefix[18];
     sprintf(prefix, "%*.*s", cursor, cursor, text);
-    f32 width = CalculateTextWidth(font.font, prefix, font.width_scale) * font.scale;
+    f32 width = font.Width(prefix);
     f32 cursorX = x + width;
     DrawColoredQuad(0xFFFFD03F, cursorX - kProfileTextDepth, y, kProfileTextDepth + cursorX,
                y - (f32)h, 0.0f);
@@ -536,8 +532,7 @@ void ProfileKeyboardState::Enter(void) {
     f32 width = (f32)w;
     f32 cellHeight = (f32)h / 4.0f;
     cellWidth = width / 10.0f;
-    f32 textWidth = CalculateTextWidth(font.font, "BS", font.width_scale);
-    textWidth = font.scale * textWidth;
+    f32 textWidth = font.Width("BS");
     f32 fitWidth = (cellWidth - 5.5f) / textWidth;
     int fontHeight = GetGTextFontHeight(font.font);
     f32 heightGap = cellHeight - 5.5f;

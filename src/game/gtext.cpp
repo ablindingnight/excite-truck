@@ -1124,7 +1124,7 @@ void DrawTextFormatted(GTextStyle* style, f32 x, f32 y, const char* fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
     vsprintf(buf, fmt, ap);
-    DrawColoredText(buf, style->font, x, y, style->color, style->align, style->scale, 1.0f, style->width_scale);
+    style->Draw(buf, x, y, 1.0f);
 }
 
 // Unused (the canvas path was removed): the linker strips the function, while the object keeps its string.
