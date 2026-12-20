@@ -109,7 +109,7 @@ extern "C" {
 
 static inline void SetLen(ValVec3* v, f32 len) {
     f32 m = PSVECMag(v);
-    if (!((f32)__fabs(m) <= __float_epsilon[0])) {
+    if (!(FAbs(m) <= __float_epsilon[0])) {
         f32 k = len / m;
         v->x *= k;
         v->y *= k;

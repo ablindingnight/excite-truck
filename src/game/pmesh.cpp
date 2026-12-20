@@ -194,7 +194,7 @@ int RaycastPMesh(PMesh* mesh, const ValVec3* org, const ValVec3* dir, f32* t, Va
             n = TriNormal(tr);
             f32 d = tr->d;
             f32 dn = PSVECDotProduct(dir, n);
-            if ((f32)__fabs(dn) < 0.001f) {
+            if (FAbs(dn) < 0.001f) {
                 continue;
             }
             f32 s = (d - PSVECDotProduct(org, n)) / dn;

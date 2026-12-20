@@ -132,7 +132,7 @@ void RigidBody::SetMass(f32 mass_lb, f32 ix, f32 iy, f32 iz) {
 }
 
 void RigidBody::AddForceAt(const RVec3& f, const RVec3& at) {
-    if (!((f32)__fabs(PSVECDotProduct(&f, &f)) <= __float_epsilon[0])) {
+    if (!(FAbs(PSVECDotProduct(&f, &f)) <= __float_epsilon[0])) {
         RVec3 r;
         RVec3 t;
         r.x = at.x - mtx.pos.x;

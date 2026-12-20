@@ -232,7 +232,7 @@ void ClearArtAnims(void) { gArtAnimCount = 0; }
 // Quaternion from a rotation vector (angle = its length). Name unproven.
 static inline void AxisQuat(Quat* q, const ValVec3& axis) {
     f32 d = PSVECDotProduct(&axis, &axis);
-    if (!((f32)__fabs(d) <= __float_epsilon[0])) {
+    if (!(FAbs(d) <= __float_epsilon[0])) {
         f32 len = sqrt(d);
         f32 half = 0.5f * len;
         d = sin(half);

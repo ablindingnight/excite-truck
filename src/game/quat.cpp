@@ -17,7 +17,7 @@ extern "C" void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t) {
         QuatScale((Quat*)a, a, -1.0f);
     }
     f32 sinom = sqrtf(AbsD(1.0f - cosom * cosom));
-    if ((f32)__fabs(sinom) < __float_epsilon[0]) {
+    if (FAbs(sinom) < __float_epsilon[0]) {
         *out = *a;
     } else {
         f32 omega = atan2f(sinom, cosom);

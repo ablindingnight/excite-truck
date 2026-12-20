@@ -547,7 +547,7 @@ void SetupCameraProjection(f32 near, f32 far, f32 fov) {
     gCameraFovAngle = fov;
     gCameraProjection.fov = fov;
     if (!is2D || gRenderTextureWidescreenFov) {
-        if (!((f32)__fabs(gWidescreenScale - 1.0f) <= __float_epsilon[0])) {
+        if (!(FAbs(gWidescreenScale - 1.0f) <= __float_epsilon[0])) {
             f32 q = (f32)tan(0.5f * fov) / gWidescreenScale;
             fov = 2.0f * (f32)atan(q);
         }

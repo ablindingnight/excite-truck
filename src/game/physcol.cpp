@@ -250,7 +250,7 @@ int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3
     f32 t = PSVECDotProduct(&dir, &d);
     int hit = 0;
     *outBody = 0;
-    if ((f32)__fabs(dir.y) > 0.9f) {
+    if (FAbs(dir.y) > 0.9f) {
         int nc = 5;
         PhobCell* cells[5];
         FindCellNeighbors(cells, &nc, from);

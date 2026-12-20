@@ -110,7 +110,7 @@ void Corner::Hit(RigidBody* body) {
             vel.z = vel.z * s;
         }
         f32 k;
-        if ((f32)__fabs(damping) <= __float_epsilon[0]) {
+        if (FAbs(damping) <= __float_epsilon[0]) {
             k = depth * spring * (vn < 0.0f ? 1.0f : 0.2f);
         } else {
             k = depth * spring - vn * damping;

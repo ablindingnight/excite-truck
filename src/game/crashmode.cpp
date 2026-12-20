@@ -331,7 +331,7 @@ void CrashMode::Update(void) {
     for (i = 0; i < gCarBodyCount; i++) {
         race_car = Car(i);
         crash_state = &cars[i];
-        if ((f32)__fabs(race_car->damage) <= __float_epsilon[0]) {
+        if (FAbs(race_car->damage) <= __float_epsilon[0]) {
             continue;
         }
         crash_state->elapsed += 0.016683352f;

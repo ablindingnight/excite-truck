@@ -154,7 +154,7 @@ void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
             alpha = LerpRange(2.0f * range, 6.0f * range, 1.0f, 0.3f, dist);
             if (dist > range) {
                 f32 mag = PSVECMag(&p);
-                if (!((f32)__fabs(mag) <= __float_epsilon[0])) {
+                if (!(FAbs(mag) <= __float_epsilon[0])) {
                     f32 k = range / mag;
                     p.x *= k;
                     p.y *= k;

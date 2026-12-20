@@ -446,7 +446,7 @@ void UpdateEfxCarData(void) {
         effect_car->vel.x = draw->vel.x;
         effect_car->vel.y = draw->vel.y;
         effect_car->vel.z = draw->vel.z;
-        if (!((f32)__fabs(PSVECDotProduct(&draw->vel, &draw->vel)) <= __float_epsilon[0])) {
+        if (!(FAbs(PSVECDotProduct(&draw->vel, &draw->vel)) <= __float_epsilon[0])) {
             ScaleVector(&effect_car->dir, draw->vel, 1.0f / (f32)sqrt(PSVECDotProduct(&draw->vel, &draw->vel)));
         } else {
             effect_car->dir.x = 0.0f;

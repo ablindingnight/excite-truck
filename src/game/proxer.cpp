@@ -305,7 +305,7 @@ int Proxer::Compare(Pair* pair, Pair* other_pair) {
                 return 0;
             } else {
                 f32 d = pair->time - other_pair->time;
-                if ((f32)__fabs(d) < 0.01f) {
+                if (FAbs(d) < 0.01f) {
                     return 0;
                 }
                 if (d > 0.0f) {

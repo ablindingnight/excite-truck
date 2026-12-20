@@ -9,6 +9,7 @@
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/floatops.h"
 #include "game/gamelistener.h"
 #include "game/racesetup.h"
 #include "game/carinfo.h"
@@ -268,7 +269,7 @@ f32 GetRaceBestLap(int i, f32* rate) {
 }
 
 int CompareFloatsEpsilon(f32 a, f32 b) {
-    if ((f32)__fabs(a - b) <= __float_epsilon[0]) {
+    if (FAbs(a - b) <= __float_epsilon[0]) {
         return 0;
     }
     if (b < a) {

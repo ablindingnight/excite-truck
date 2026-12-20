@@ -53,7 +53,7 @@ V2 gSFLineAcross;  // across the track
 extern "C" {
 
 void DrawSFLineSquare(s16* h, V2* o, const V2* a, const V2* b, f32 size, f32 alpha, int white) {
-    if (white && !((f32)__fabs(alpha) <= __float_epsilon[0])) {
+    if (white && !(FAbs(alpha) <= __float_epsilon[0])) {
         int al = ClampByte(Round(255.0f * alpha));
         u32 c = (u8)-white;
         for (int i = 0; i < 4; i++) {

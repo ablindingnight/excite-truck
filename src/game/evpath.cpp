@@ -1403,7 +1403,7 @@ inline void EvCupBar::Draw(void) {
         x = cx + radius * (f32)cos(a);
         y = cy + radius * (f32)sin(a);
         if (cup->Get(i)->Unlocked()) {
-            if (!((f32)__fabs(fill[i] - 1.0f) <= __float_epsilon[0])) {
+            if (!(FAbs(fill[i] - 1.0f) <= __float_epsilon[0])) {
                 GetUIObjects()->DrawImage("star_small_empty", 20, -1, x, y);
                 GetUIObjects()->DrawImageScaled("star_small_full", 20, -1, x, y, 2.0f - fill[i]);
             } else {

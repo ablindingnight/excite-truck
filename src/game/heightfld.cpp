@@ -660,7 +660,7 @@ int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 min_height, int capa
     if (li >= 0) {
         GLayer* l = &gTrackGround->layers[li];
         for (;;) {
-            if ((f32)__fabs(l->base + l->scale * l->h[lx][lz]) > min_height && n < capacity) {
+            if (FAbs(l->base + l->scale * l->h[lx][lz]) > min_height && n < capacity) {
                 out[n++] = l->weight;
             }
             if (l->next < 0) {

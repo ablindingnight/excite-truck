@@ -1734,7 +1734,7 @@ inline void StaticObject::DrawShadow(void) {
     } else {
         a = shadow.extend;
     }
-    if (!((f32)__fabs(a) <= __float_epsilon[0])) {
+    if (!(FAbs(a) <= __float_epsilon[0])) {
         DrawModelShadowVolume(shadow.h, &frame, -1, a);
     }
 }

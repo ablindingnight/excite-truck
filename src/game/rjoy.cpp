@@ -105,7 +105,7 @@ f32 ApplyDeadzoneAndClamp(f32 x, f32 dead) {
 // Average of two sideways samples, blended toward a squared response curve (blend 0 in this build).
 f32 CalculateSteerResponse(f32 x) {
     f32 v = 0.5f * (ApplyDeadzoneAndClamp(x - 0.05f, 0.1f) + ApplyDeadzoneAndClamp(0.05f + x, 0.1f));
-    return Lerp(v, (f32)__fabs(v) * v, 0.0f);
+    return Lerp(v, FAbs(v) * v, 0.0f);
 }
 
 void UpdateRumbleMotor(s32 chanArg, s32 a) {

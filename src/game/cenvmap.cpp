@@ -128,7 +128,7 @@ void SelectSkyTextureByElevation(ValVec3 dir) {
 /* Helper name unproven */
 
 void DrawEnvMapSky(const ValVec3* v, const ValMatrix* f, ValMatrix* out) {
-    if ((f32)__fabs(f->rot.z.y) < 0.999f) {
+    if (FAbs(f->rot.z.y) < 0.999f) {
         ValVec3 d;
         ValMatrix m;
         d.x = v->x - f->pos.x;

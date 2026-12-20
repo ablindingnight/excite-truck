@@ -1056,7 +1056,7 @@ inline void Challenge::Update(void) {
             passed = 1;
         }
     } else {
-        if ((f32)__fabs(endTime) <= __float_epsilon[0]) {
+        if (FAbs(endTime) <= __float_epsilon[0]) {
             StartReturnToCarCam(0);
             for (int i = 0; i < GetRacerCount(); i++) {
                 GetGameMode()->OnCarFinish(gCarBodies[i], i);

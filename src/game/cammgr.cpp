@@ -520,7 +520,7 @@ static inline f32 CameraRumble(CamRec* c) {
         if (chase) {
             rumble = GetCarRumbleLevel(c->target);
             return rumble * LerpRange(0.97f, 0.87f, 1.0f, 0.5f,
-                                      (f32)__fabs(PSVECDotProduct(&c->pose.rot.z, &c->carFrame.rot.z)));
+                                      FAbs(PSVECDotProduct(&c->pose.rot.z, &c->carFrame.rot.z)));
         }
     }
     return 0.0f;

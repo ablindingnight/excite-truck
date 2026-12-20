@@ -198,7 +198,7 @@ void RegisterPathClient(RigidBody* obj, const char* id, const char* path);
 }
 
 
-static inline f32 ObAbsDiff(f32 a, f32 b) { return (f32)__fabs(a - b); }
+static inline f32 ObAbsDiff(f32 a, f32 b) { return FAbs(a - b); }
 
 // The frame (pose matrix) a body's collision shapes hang off.
 static inline const ValMatrix* ObFrameOf(const CollVolume* volume) { return &volume->mtx; }

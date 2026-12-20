@@ -3,6 +3,7 @@
 // Main functions: GetGroundAt, SnapToGroundWithHint.
 // Talks to: heightfld; used widely by physics, cameras and effects.
 #include "game/common.h"
+#include "game/floatops.h"
 #include "game/ground.h"
 #include "game/heightfld.h"
 #include "game/moduletag.h"
@@ -31,7 +32,7 @@ int ProjectToGroundPlane(const ValVec3* from, const ValVec3* at, ValVec3* outPos
     d.y = at->y - ground_pos.y;
     d.z = at->z - ground_pos.z;
     dist = PSVECDotProduct(&n, &d);
-    if ((f32)__fabs(dist) < maxDist) {
+    if (FAbs(dist) < maxDist) {
         f32 t = -dist;
         outPos->x = at->x + n.x * t;
         outPos->y = at->y + n.y * t;

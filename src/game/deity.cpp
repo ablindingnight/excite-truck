@@ -366,7 +366,7 @@ int SortByLapTimeAndRank(const void* pa, const void* pb) {
         // Read both finish times before comparing them.
         f32 ta = a->finishTime;
         f32 tb = b->finishTime;
-        if ((f32)__fabs(ta - tb) <= __float_epsilon[0]) {
+        if (FAbs(ta - tb) <= __float_epsilon[0]) {
             return 0;
         }
         if (b->finishTime < a->finishTime) {

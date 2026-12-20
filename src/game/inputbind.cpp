@@ -218,7 +218,7 @@ int FindValidInputBinding(Binding* out) {
                     }
                 } else {
                     f32 v = GetJoystickAxisValue(&b);
-                    if ((f32)__fabs(GetPrevBindingAxis(&b)) < 0.25 && v > 0.5f) {
+                    if (FAbs(GetPrevBindingAxis(&b)) < 0.25 && v > 0.5f) {
                         *out = b;
                         return 1;
                     }
