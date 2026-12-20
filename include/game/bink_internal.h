@@ -33,7 +33,7 @@ extern const u8 gBinkHuffLookup13[];
 extern const u8 gBinkHuffLookup14[];
 extern const u8 gBinkHuffLookup15[];
 
-extern void read_rle_samples(f32 * arg0, s32 arg1, void * reader, f32 * arg3, s32 arg4);
+extern void read_rle_samples(f32 * arg0, s32 arg1, void * reader, f32 * arg3, PtrInt arg4);
 typedef struct {
     u32 value;
     u32 *next;
@@ -140,7 +140,7 @@ typedef struct StreamTrack {
     u8 *ringEnd;     // 0x30
     u8 *writePtr;    // 0x34
     u8 *readPtr;     // 0x38
-    s32 handle;      // 0x3C
+    PtrInt handle;      // 0x3C
     u32 available;   // 0x40
     s32 eightBit;    // 0x44  (16-bit data delivered as 8-bit)
     s32 deadline;    // 0x48
@@ -379,7 +379,7 @@ void endframe(void *arg0, s32 arg1);
 void GotoFrame(struct StreamPlayer *player, s32 next);
 u32 dosilence(struct StreamTrack *track);
 s32 RADTimerRead(void);
-void close_audio_decoder(s32 decoder);
+void close_audio_decoder(PtrInt decoder);
 s32 RADCB_unregister_2_callbacks(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4);
 void RADCB_suspend_callback(void *handler, void *callback_node);
 void radfree(void *allocation);
@@ -457,8 +457,8 @@ extern u32 GetBinkPushedTotal(void);
 extern void *popmalloc(s32 bytes);
 
 extern u8 gBinkError[];
-extern s32 (*gBinkSoundSystemOpen)(s32);
-extern s32 gBinkSoundTrackOpen;
+extern PtrInt (*gBinkSoundSystemOpen)(PtrInt);
+extern PtrInt gBinkSoundTrackOpen;
 extern s32 gBinkOpenCount;
 
 extern s32 RADTimerRead(void);
@@ -472,7 +472,7 @@ void pushmalloc(void **slot, u32 amount);
 void ExpandBundleSizes(void *arg0, u32 arg1);
 void *RADCB_allocate_handler(s32 count);
 void RADCB_resume_handler(void *handler);
-void RADCB_register_callback(void *handler, void *node, s32 tick_callback, s32 done_callback);
+void RADCB_register_callback(void *handler, void *node, PtrInt tick_callback, PtrInt done_callback);
 
 // Bink file header.
 typedef struct BinkHeader8011 {
@@ -507,11 +507,11 @@ extern void DCFlushRange(void *, u32);
 
 extern f64 pow(f64, f64);
 
-extern s32 gBinkAXMemoryFuncs[];
+extern PtrInt gBinkAXMemoryFuncs[];
 extern s32 gBinkAXTrackCount;
 extern void ReadKickoff(struct BinkIO8011 * io);
 extern void TRKGetFreeBuffer(void *);
-extern s32 gBinkAXMemoryFuncs[2];  // the sample buffer allocator: alloc, free
+extern PtrInt gBinkAXMemoryFuncs[2];  // the sample buffer allocator: alloc, free
 extern s32 gBinkAXTrackCount;
 extern void AXFreeVoice(void *);
 typedef StreamTrack StreamChannel;  // the voice side of a track

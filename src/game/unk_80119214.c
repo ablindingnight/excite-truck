@@ -761,7 +761,7 @@ u32 BinkFileReadFrame(BinkIO8011 *io, u32 frame, s32 offset, void *dest, u32 siz
 
     if (BINKFILE(io)->buf == 0) {
         t = RADTimerRead();
-        amt = radreadngc(&BINKFILE(io)->fi, BINKFILE(io)->filePos, (s32)dest, size);
+        amt = radreadngc(&BINKFILE(io)->fi, BINKFILE(io)->filePos, (PtrInt)dest, size);
         if (amt < size) {
             io->readError = 1;
             CancelReadRequests(io);
@@ -876,4 +876,4 @@ s32 BinkFileOpen(BinkIO8011 *io, const char *name, u32 flags) {
 /* .sbss owned by this unit (0x8055DEE0-0x8055DEF0), in REVERSE address order: this C unit emits globals last-defined first. */
 s32 lbl_8055DEEC;  /* unreferenced (a gap in the target) */
 s32 gBinkAXTrackCount;
-s32 gBinkAXMemoryFuncs[2];
+PtrInt gBinkAXMemoryFuncs[2];

@@ -127,9 +127,9 @@ void BinkSetError(const u8 *message) {
         src++;
     } while (1);
 }
-s32 BinkSetSoundSystem(s32 (*arg0)(s32), s32 arg1) {
-    s32 (*func)(s32);
-    s32 result;
+s32 BinkSetSoundSystem(PtrInt (*arg0)(PtrInt), PtrInt arg1) {
+    PtrInt (*func)(PtrInt);
+    PtrInt result;
     if (arg0 == 0)
         return 0;
     func = gBinkSoundSystemOpen;
@@ -137,7 +137,7 @@ s32 BinkSetSoundSystem(s32 (*arg0)(s32), s32 arg1) {
         func = arg0;
         gBinkSoundSystemOpen = arg0;
     }
-    if ((u32)func != (u32)arg0) {
+    if ((UPtrInt)func != (UPtrInt)arg0) {
         if (gBinkOpenCount == 0) {
             gBinkSoundSystemOpen = arg0;
         } else {
@@ -676,7 +676,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
                     if (p->tracks[track].fillTarget > p->tracks[track].ringSize) {
                         p->tracks[track].fillTarget = p->tracks[track].ringSize;
                     }
-                    p->tracks[track].handle = (s32)BinkAudioDecompressOpen(
+                    p->tracks[track].handle = (PtrInt)BinkAudioDecompressOpen(
                         AUDIO_RATE(p->audioFlags[p->trackIds[track]]), AUDIO_STEREO(p->audioFlags[p->trackIds[track]]) + 1,
                         !AUDIO_VALID(p->audioFlags[p->trackIds[track]]) && AUDIO_DCT(p->audioFlags[p->trackIds[track]]));
                     if (p->tracks[track].handle == 0) {
@@ -709,7 +709,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
                 }
             }
             if (gBinkCallbackHandler != 0) {
-                RADCB_register_callback(gBinkCallbackHandler, p->queue, (s32)bink_get_priority_sound, (s32)bink_sound_callback);
+                RADCB_register_callback(gBinkCallbackHandler, p->queue, (PtrInt)bink_get_priority_sound, (PtrInt)bink_sound_callback);
             }
         }
     }
@@ -1092,6 +1092,6 @@ s32 gBinkFrameRateDen;
 s32 (*gBinkOpenReader)(void *reader, void *name, u32 flags);
 void *gBinkCallbackHandler;
 s32 gBinkOpenCount;
-s32 gBinkSoundTrackOpen;
-s32 (*gBinkSoundSystemOpen)(s32);
+PtrInt gBinkSoundTrackOpen;
+PtrInt (*gBinkSoundSystemOpen)(PtrInt);
 s64 gBinkTimerStart;

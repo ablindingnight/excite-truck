@@ -57,7 +57,7 @@ void quanttos16chans2(s16 *samples, f32 *input_samples, u32 sample_count, f32 sc
     register u32 hi = 0x80007FFF;
     register u32 r;
     u32 i;
-    right = (f32 *)((sample_count << 2) + (u32)input_samples);
+    right = (f32 *)((sample_count << 2) + (UPtrInt)input_samples);
     for (i = 0; i < sample_count; i++) {
         l = (s32)(*input_samples * scale);
         r = (s32)(scale * *right);
@@ -71,7 +71,7 @@ void quanttos16chans2(s16 *samples, f32 *input_samples, u32 sample_count, f32 sc
     }
 }
 
-void read_rle_samples(f32 *arg0, s32 arg1, void *reader, f32 *arg3, s32 arg4) {
+void read_rle_samples(f32 *arg0, s32 arg1, void *reader, f32 *arg3, PtrInt arg4) {
     u32 var_r29;
     s32 var_r28;
     f32 *var_r27;
@@ -238,7 +238,7 @@ void read_rle_samples(f32 *arg0, s32 arg1, void *reader, f32 *arg3, s32 arg4) {
     ((BitReader8011 *)reader)->count = var_r24;
 }
 
-s32 Unquant(s32 size, f32 gain, u32 channels, s32 flags, s32 arg3, s32 arg4, s32 output, u32 *input, u32 bands, s32 arg8) {
+s32 Unquant(s32 size, f32 gain, u32 channels, s32 flags, PtrInt arg3, PtrInt arg4, PtrInt output, u32 *input, u32 bands, PtrInt arg8) {
     f32 buffer[4096];
     f32 factors[26];
     BitReader8011 bits;
@@ -420,8 +420,8 @@ BinkAudio8011 *BinkAudioDecompressOpen(u32 rate, u32 channels, u32 flags) {
 // Decodes one Bink audio frame from `src`: returns the output samples (cross-faded with the previous frame's tail)
 // and their size, saves the new tail, and sets *next past the frame's data.
 void BinkAudioDecompress(BinkAudio8011 *decoder, s16 **out, u32 *outLen, u8 *src, u8 **next) {
-    s32 used = Unquant(decoder->frameSize, decoder->scale, decoder->channels, decoder->flags, (s32)decoder->quant, (s32)decoder->transform,
-                           (s32)decoder->output, (u32 *)src, decoder->numBands, (s32)decoder->bands);
+    s32 used = Unquant(decoder->frameSize, decoder->scale, decoder->channels, decoder->flags, (PtrInt)decoder->quant, (PtrInt)decoder->transform,
+                           (PtrInt)decoder->output, (u32 *)src, decoder->numBands, (PtrInt)decoder->bands);
     if (decoder->first) {
         decoder->first = 0;
     } else {
@@ -443,7 +443,7 @@ void BinkAudioDecompress(BinkAudio8011 *decoder, s16 **out, u32 *outLen, u8 *src
     }
 }
 
-void close_audio_decoder(s32 decoder) {
+void close_audio_decoder(PtrInt decoder) {
     radfree((void *)decoder);
 }
 
@@ -555,9 +555,9 @@ void RAD_callback_timer(OSAlarm *alarm) {
 
 // Creates a sound request queue for `count` entries (negative counts are taken as positive).
 void *RADCB_allocate_handler(s32 count) {
-    RadCbHandler *q = radmalloc(0x40);
+    RadCbHandler *q = radmalloc(sizeof(RadCbHandler));
     if (q != NULL) {
-        memset(q, 0, 0x40);
+        memset(q, 0, sizeof(RadCbHandler));
         q->state = 0;
         q->holds = 1;
         q->list = 0;
@@ -572,7 +572,7 @@ void *RADCB_allocate_handler(s32 count) {
 }
 
 // Queues request `arg1` (callbacks arg2/arg3) on `arg0` with interrupts disabled.
-void RADCB_register_callback(void *handler, void *node, s32 tick_callback, s32 done_callback) {
+void RADCB_register_callback(void *handler, void *node, PtrInt tick_callback, PtrInt done_callback) {
     RadCbHandler *h = (RadCbHandler *)handler;
     RadCbNode *n = (RadCbNode *)node;
     s32 level = OSDisableInterrupts();
