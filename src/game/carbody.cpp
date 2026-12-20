@@ -21,6 +21,7 @@
 #include "game/rigid.h"
 #include "game/common.h"
 #include "game/valtable.h"
+#include "game/getenum.h"
 #include "game/stuntpart.h"
 #include "game/weather.h"
 #include "game/rvec4.h"
@@ -392,17 +393,10 @@ void NotifyCarInit(s32 car);
 void BuildCarBodyCollision(CarBody* car, CarDesc* desc);
 }  // extern "C"
 struct BodyDesc;
-extern "C" {
 
 // CarBody::Init: copies the descriptor's identity and setup blocks, reads the chassis tuning from
 // "<model>.car/physics.val" (camera, head positions in inches, suspension, speed limiter, gravity boosts),
 // sets up the rigid body, wheels, collision shapes and sub-systems, then resets the body.
-/* Helper name unproven (interlude has the same one for ValueNode) */
-static inline s32 GetEnumOr(ValueNode* node, const char* key, const char* names, s32 def) {
-    return node->Has(key) ? node->GetEnum(key, names) : def;
-}
-}  // extern "C"
-
 void CarBody::Init(BodyDesc* d) {
     CarDesc* cd = (CarDesc*)d;
     char path[0x50];
