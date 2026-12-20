@@ -112,10 +112,7 @@ public:
             f32 a = r->speed * GetWorldTime();
             m.rot.SetRotY(a);
             Mat3Mul(&m.rot, &m.rot, r->rot);
-            f32* pos = &m.pos.x;
-            pos[0] = r->pos.x;
-            pos[1] = r->pos.y;
-            pos[2] = r->pos.z;
+            m.pos = r->pos;
             UpdateMatrixSlot(ctx, r->id, &m);
         }
     }
