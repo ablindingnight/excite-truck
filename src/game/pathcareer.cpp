@@ -67,8 +67,6 @@ void RegisterCareerCallbacks(void) {
     IdentRegisterCallback(ClearCareerSlot);
 }
 
-int IsCareerDone(int i);
-
 SessionScreen* FilterAvailableCars(u32 flags) {
     bool limit;
     int unlocked;

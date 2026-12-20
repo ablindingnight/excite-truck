@@ -50,13 +50,9 @@ void ProcessWidgetWindowUpdate(void);
 
 void RenderWidgetWindows(void);
 void DrawWindowCursor(void);
-void fn_80230DA0(void);
 void RunWidgetWindowFrame(void);
 void PresentWindowCloseFrames(void);
 void PlayWindowOpenSound(Window* win);
-
-
-extern u8 lbl_8055F024;
 }
 
 

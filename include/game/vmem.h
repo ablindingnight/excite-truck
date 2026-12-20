@@ -20,6 +20,7 @@ public:
 extern "C" {
 VirtualMemory* AllocateVirtualMemory(int n);
 VirtualMemory* VirtualMemoryCreate(int n);
+void fn_802E4C18(int);
 }
 
 #endif

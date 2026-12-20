@@ -17,6 +17,7 @@ f32 GetHeightfieldHeight(ValVec3* normal, f32 x, f32 z);
 void AddHeightDeform(f32* out, int fixed, f32 x, f32 z);
 void ApplyHeightDeforms(void);
 f32 GetUndeformedGroundHeight(f32 x, f32 z);
+f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z);
 }
 
 #endif

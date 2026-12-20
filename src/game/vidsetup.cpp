@@ -15,6 +15,7 @@
 #include "game/gx.h"
 #include "game/texture.h"
 #include "game/unk_80127398.h"
+#include "game/vmem.h"
 
 struct ClearColor {
     f32 r;
@@ -30,7 +31,6 @@ void fn_802CF5F8(u32 );
 void AllocAnimStreamBuffers(void);
 void FreeAnimStreamBuffers(void);
 void fn_802CF5FC(void);
-void fn_802E4C18(int );
 void InitGlareStreaks(int n);
 void SetGlarePower(int i, f32 power);
 void fn_802DD750(void);

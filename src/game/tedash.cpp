@@ -106,9 +106,6 @@ struct Cmd2 {
 extern "C" {
 void ExtractTweakersFromLayer(SimpleArray<ObjItem>* out, u8** clumpy, SetPlacer* set, int layer);
 void WriteRacingLine(int , void* );
-int FindFirstFile(const char* pattern, char* name, int n);
-int FileFindNext(int h, char* name, int n);
-void FileFindClose(int h);
 void SaveMaterialMapTgas(void);
 void SaveRoadOpacityTga(void);
 void SetRoadOpacityPixel(int x, int z, u32 opacity);

@@ -39,6 +39,7 @@ struct StatePacket;
 #include "game/csreplay.h"
 #include "game/interlude.h"
 #include "game/recordmgr.h"
+#include "game/vmem.h"
 #include "game/league.h"
 #include "game/cammgr.h"
 #include "game/phystask.h"
@@ -136,7 +137,6 @@ void ClearJumpCamStates(void);
 void EnableTrackCollision(void);
 void NetworkResetRace(void);
 void InitializeDamageSlots(void);
-void fn_802E4C18(int );
 void UpdateCameraTracking(CamView* view, int idx);
 }
 

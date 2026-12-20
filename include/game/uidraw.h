@@ -34,6 +34,8 @@ void CalculateScreenMargins(int* top, int* bottom, int* left, int* right);
 void DrawTexturedQuad(float x, float y, float w, float h, long tex, float u0, float v0, float u1, float v1,
                       unsigned long color);
 char* FormatNumberWithCommas(char* buf, int size, u32 value);
+void fn_80230DA0(void);
+extern u8 lbl_8055F024;
 }
 
 #endif

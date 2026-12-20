@@ -19,4 +19,9 @@ struct CarMesh : PSysDesc {
     s32 nPoints;    // offset 0xDC
 };
 
+extern "C" {
+CarMesh* LoadCarMesh(const char* name);
+void ReleaseCarMesh(CarMesh* mesh);
+}
+
 #endif

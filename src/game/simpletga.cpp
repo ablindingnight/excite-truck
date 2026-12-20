@@ -10,11 +10,6 @@
 #include "game/moduletag.h"
 
 extern "C" {
-             // open for reading
-int FileReadExact(s32 fd, void* buf, s32 n);     // read, checked
-}
-
-extern "C" {
 
 int IsTgaBppSupported(u32 bpp) {
     return bpp == 32 || bpp == 24;

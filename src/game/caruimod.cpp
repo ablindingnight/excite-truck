@@ -63,8 +63,6 @@ static f32 FarClip(void) { return 2250.0f; }
 #include "game/carmesh.h"
 
 extern "C" {
-CarMesh* LoadCarMesh(const char* name);
-void ReleaseCarMesh(CarMesh* mesh);
 s32 mrCreateBoneVectorCommand(int a, ValVec3* p, s32 n);
 s32 mrCreateBoneVectorWordCommand(int a, ValVec3* p, s32 n, int b, s32* c, int d);
 }

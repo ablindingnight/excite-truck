@@ -949,7 +949,6 @@ public:
 };
 
 extern "C" {
-int IsCareerDone(int i);
 
 // The demo main menu: works out which modes are open, then runs the menu (career and challenge go
 // through their difficulty popups). Returns the chosen entry.

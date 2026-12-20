@@ -88,15 +88,6 @@ struct RetryFlags {
 };
 
 extern "C" {
-extern u8 lbl_8055F024;
-void fn_80230DA0(void);
-
-
-}  // extern "C"
-extern "C" {
-
-}  // extern "C"
-extern "C" {
 }  // extern "C"
 extern "C" {
 }  // extern "C"

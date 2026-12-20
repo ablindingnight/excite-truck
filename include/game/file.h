@@ -49,6 +49,10 @@ void FilePrintf(int id, const char* fmt, ...);
 void fn_802E3D00(void);
 int LoadFileFromSystem(const char* name);
 int CreateFileFromName(const char* name);
+int FileReadExact(int id, void* buf, s32 len);
+s32 FindFirstFile(const char* pattern, char* name, s32 n);
+s32 FileFindNext(s32 handle, char* name, s32 n);
+void FileFindClose(s32 handle);
 void InitSdFileSystem(void);
 FileSystem* CreateSdFileSystem(void);
 }

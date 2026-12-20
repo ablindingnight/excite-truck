@@ -97,7 +97,6 @@ struct RPacket;
 
 extern "C" {
 void ResetCarBody(CarBody* car);
-CarMesh* LoadCarMesh(const char* name);
 }
 
 // The car body's tuning: the live bodies, then the landing, drive and heat (boost) tunables.
@@ -152,7 +151,6 @@ struct HeatTune {
 };
 
 extern "C" {
-void ReleaseCarMesh(CarMesh* p);
 f32 GetDriveBoostScale(void);
 void UpdateFlappingParts(CarBody* car);
 void RegisterCarBodyTunables(void);
@@ -848,8 +846,6 @@ void CarBody::PostRace(void) {
 
 extern "C" {
 void UpdatePlayerCarControls(void);
-                            
-void fn_801BF1B4(void);
 int GetGroundSurfaceType(const ValVec3* p);
 }
 
@@ -859,10 +855,7 @@ f32 GetLandingBoostTime(void);
 void AwardBetaCar(s32 id, int kind, f32 v);
 int HasCarReachedJumpAirTime(CarBody* car);
 int IsCarInBoostArea(s32 id);
-f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z);  // heightfld; retail passes p + 0x6C first
-
 int GetBetaMeterTotal(s32 id);
-  // heightfld.cpp defines it with the same parameters (unused)
 }
 
 extern "C" {

@@ -37,6 +37,7 @@
 #include "game/deity.h"
 #include "game/aicar.h"
 #include "game/uidraw.h"
+#include "game/heightfld.h"
 
 inline f32 CarBody::Speed(void) const { return speed; }
 
@@ -890,7 +891,6 @@ inline void CloseCallTracker::Bump(const CarBody* race_car, int kind, void* othe
 }
 
 extern "C" {
-f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z);
 int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 min_height, int capacity);
 }  // extern "C"
 extern "C" {

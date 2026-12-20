@@ -30,10 +30,6 @@ struct MWSpeed {
     f32 speed;  // offset 0x4
 };
 
-extern "C" {
-void fn_801BF1B4(void);
-}
-
 #define NearZero(x) ((f32)__fabs(x) <= __float_epsilon[0])
 
 s32 gMinWorldBodyCount;      // body count

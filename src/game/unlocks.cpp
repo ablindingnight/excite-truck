@@ -16,7 +16,6 @@
 extern "C" {
 void SortArray(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 s32 GetCurrentSlotPoints(void);
-int IsCareerDone(int i);
 }  // extern "C"
 
 
