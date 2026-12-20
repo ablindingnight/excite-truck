@@ -488,7 +488,7 @@ WaterPool::WaterPool(const PoolDesc* pool_desc, const PoolGeom* geometry, const 
         GamePanic("water: too small or too big (%dx%d)", nx, ny);
     }
     buf = new ("water mesh") s16[ny * (nx * 2)];
-    memset(buf, 0, ny * (nx * 4));
+    memset(buf, 0, ny * (nx * 2 * sizeof(*buf)));
     cur = buf;
     prev = buf + nx * ny;
     desc = *pool_desc;
