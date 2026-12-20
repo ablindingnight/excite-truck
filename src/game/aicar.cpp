@@ -868,7 +868,8 @@ void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 t);
 
 
 // The speed bonus toward another car: n . (a - b). A template (name unproven): retail emits it right after
-// ComputeAiGridTarget and BEFORE the DeityBlob::v2C copy that function queues; a plain or inline function comes after the copy.
+// ComputeAiGridTarget and BEFORE the DeityBlob::GetGridTarget copy that function queues;
+// a plain or inline function comes after the copy.
 template <class V>
 f32 DotDiff(const V* n, const V* a, const V* b) {
     V v;
@@ -924,7 +925,7 @@ void ComputeAiGridTarget(AIDriver* driver, AITarget* target, f32 t) {
         target->speed = 0.0f;
         driver->flags |= 0x10;
     }
-    driver->deity->v2C(target, &target->speed, &driver->flags);
+    driver->deity->GetGridTarget(target, &target->speed, &driver->flags);
     driver->flags |= 0x826;
 }
 

@@ -655,7 +655,7 @@ void DeityCar::GetDriveTarget(V2* pos, f32* speed, u32* flags) {
     }
 }
 
-void DeityCar::v2C(V2* pos, f32* speed, u32* flags) {
+void DeityCar::GetGridTarget(V2* pos, f32* speed, u32* flags) {
     *flags = 0;
     if (gDeityAI) {
         gDeityAI->GetGridTarget(pos, speed, index, &ai, flags);
