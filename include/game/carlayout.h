@@ -1,10 +1,10 @@
 #ifndef GAME_CARLAYOUT_H
 #define GAME_CARLAYOUT_H
-// A car damage layout (carlayout.cpp, shared and reference-counted per car name): its deformable bones with
-// travel limits, the links between them, the wheel bones and the per-bone bounding boxes (cardmg walks them; the
-// car body keeps a pointer, CarBody::layout). One declaration for every unit (port ODR work, 2026-11-16).
+// A car damage layout (carlayout.cpp, shared and reference-counted per car name): deformable bones with travel
+// limits, bone links, wheel bones, and per-bone bounds (walked by cardmg; referenced by CarBody::layout).
 #include "game/common.h"
 
+// One deformable damage bone and its travel limits (carlayout.cpp).
 struct LayoutBone {
     int id;           // offset 0x0
     ValVec3 min;      // offset 0x4: travel limits, in metres
@@ -15,11 +15,13 @@ struct LayoutBone {
     u8 welded;        // offset 0x30
 };
 
+// Axis-aligned bounding box for a damage bone.
 struct LayoutBounds {
     ValVec3 min;  // offset 0x0
     ValVec3 max;  // offset 0xC
 };
 
+// Constraint link connecting two deformable damage bones.
 struct LayoutLink {
     int i;       // offset 0x0
     int j;       // offset 0x4

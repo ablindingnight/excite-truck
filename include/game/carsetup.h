@@ -1,7 +1,6 @@
 #ifndef GAME_CARSETUP_H
 #define GAME_CARSETUP_H
-// CarSetup: one declaration for the units that each carried an identical copy (carsetup, caruimod, masslist). Port ODR work,
-// 2026-11-16 (samesize.py). Names unproven.
+// Per-car physics setup and tuning multipliers shared by carsetup, caruimod, and masslist. Names are guesses.
 #include "game/common.h"
 #include "game/valvec3.h"
 #include "game/wheelsetup.h"

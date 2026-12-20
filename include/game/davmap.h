@@ -1,10 +1,10 @@
 #ifndef GAME_DAVMAP_H
 #define GAME_DAVMAP_H
-// A driver-and-vehicle map (davmap.cpp): which drivers race and which vehicles they get. One declaration for every
-// unit (port ODR work, 2026-11-16).
+// A driver-and-vehicle map (davmap.cpp): assigns drivers and vehicles to race slots. Names are guesses.
 #include "game/raceopts.h"
 #include "game/common.h"
 
+// Parallel lists of driver and vehicle IDs selected for one race (davmap.cpp).
 class DAVMap {
 public:
     void Add(s32 driver, s32 vehicle);

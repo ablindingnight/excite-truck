@@ -5,10 +5,8 @@
 
 class RigidBody;
 
-// A contact corner: a point on a rigid body that pushes back from the ground (corners.cpp defines Hit and Stop and
-// pools them). A body keeps its corners in a list (RigidBody::contacts, 0xD0). One declaration for corners, rigid,
-// carbody and obstacles (port ODR work, 2026-11-16). Name unproven.
-// A contact point in body space.
+// A contact corner: a body-space point on a rigid body that pushes back from the ground (pooled by corners.cpp,
+// linked via RigidBody::contacts at 0xD0; used by rigid, carbody, and obstacles). Name is a guess.
 struct Corner {
     Corner(void) {
         pos.x = 0.0f;
