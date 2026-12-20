@@ -102,7 +102,7 @@ inline CarSound::CarSound(CarBody *vehicle) {
     }
     this->backfire = Create3DSound("backfire.sfx", kSndClassCrash, vel, pos);
     this->boostSoundCount = 0;
-    memset(this->boostSounds, 0, 8);
+    memset(this->boostSounds, 0, sizeof(this->boostSounds));
     this->boostSound = 0;
     for (i = 0; i < 2; i++) {
         SafeSprintf(buf, 0x20, "boost%d.sfx", i + 1);

@@ -433,7 +433,7 @@ static inline void RemoveIdleLoader(ResourceLoader* loader, ResourceLoader** slo
         delete loader;
     }
     gResourceLoaderCount--;
-    memmove(slot, slot + 1, (gResourceLoaderCount - index) * 4);
+    memmove(slot, slot + 1, (gResourceLoaderCount - index) * sizeof(*slot));
 }
 
 
