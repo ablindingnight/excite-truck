@@ -436,7 +436,7 @@ f32 TruncateToHundredths(f32 t) {
     return (int)(t * PowInt(2, 10.0f)) / d;
 }
 
-int FloatsNearlyEqual(f32 a, f32 b) { return (f32)__fabs(a - b) <= __float_epsilon[0]; }
+int FloatsNearlyEqual(f32 a, f32 b) { return FAbs(a - b) <= __float_epsilon[0]; }
 
 f32 RadiansToDegrees(f32 x) { return 180.0f * x / 3.1415927f; }
 
@@ -1160,7 +1160,7 @@ void UpdateInterludeAiOrders(void) {
                 SetCarSteerInput(car, Clamp(order->x, -1.0f, 1.0f));
             } else if (order->kind != kIlHowFollow && order->kind != kIlHowLineFollow) {
                 f32 cur = car->speed;
-                if (!((f32)__fabs(speed) <= __float_epsilon[0])) {
+                if (!(FAbs(speed) <= __float_epsilon[0])) {
                     SetCarThrottle(car, Clamp(0.5f * (speed - cur), 0.0f, 1.0f));
                     SetCarBrake(car, Clamp(0.5f * (cur - speed), 0.0f, 1.0f));
                 } else {
@@ -1654,7 +1654,7 @@ static inline f32 Angle(const IV2& b, const IV2& a) {
     IV2 na;
     IV2 nb;
     f32 la = a.x * a.x + a.y * a.y;
-    if (!((f32)__fabs(la - 1.0f) <= __float_epsilon[0])) {
+    if (!(FAbs(la - 1.0f) <= __float_epsilon[0])) {
         na = a;
         f32 inv = 1.0f / (f32)sqrt(la);
         na.x *= inv;
@@ -1664,7 +1664,7 @@ static inline f32 Angle(const IV2& b, const IV2& a) {
     f32 by = b.y;
     f32 bx = b.x;
     f32 lb = bx * bx + by * by;
-    if (!((f32)__fabs(lb - 1.0f) <= __float_epsilon[0])) {
+    if (!(FAbs(lb - 1.0f) <= __float_epsilon[0])) {
         nb = b;
         f32 inv = 1.0f / (f32)sqrt(lb);
         nb.x *= inv;
