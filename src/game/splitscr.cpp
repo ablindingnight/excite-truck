@@ -142,8 +142,7 @@ void DrawSplitScreenDivider(void) {
 }
 
 void DrawSplitScreenMessages(void) {
-    ValMatrix saved;
-    saved = *GetCameraMatrix();
+    ValMatrix saved = *GetCameraMatrix();
     ValMatrix m;
     GetScreenCameraFrame(&m);
     m.rot.y.x *= -1.0f;
