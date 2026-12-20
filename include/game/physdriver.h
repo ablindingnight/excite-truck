@@ -40,7 +40,7 @@ public:
     virtual int IsDigitalSteer(void) = 0;          // 0x5C
     virtual int IsDigitalBrake(void) = 0;          // 0x60
     virtual int IsDigitalThrottle(void) = 0;          // 0x64
-    virtual u8 vf68(void) = 0;           // 0x68
+    virtual u8 IsWiiRemote(void) = 0;    // 0x68
     virtual s32 DrivingOptionSection(void) = 0;          // 0x6C
     virtual s32 OptionSection(void) = 0;          // 0x70
     virtual void Buttons(void);          // 0x74
@@ -78,7 +78,7 @@ public:
     virtual int IsDigitalSteer(void);
     virtual int IsDigitalBrake(void);
     virtual int IsDigitalThrottle(void);
-    virtual u8 vf68(void);
+    virtual u8 IsWiiRemote(void);
     virtual s32 DrivingOptionSection(void);
     virtual s32 OptionSection(void);
     virtual void Buttons(void);
@@ -164,7 +164,7 @@ public:
     bool freeShift;   // offset 0x341
     bool steering_gain_boost;        // offset 0x342
     bool linear_steering;        // offset 0x343
-    bool b344;        // offset 0x344
+    bool is_wii_remote;  // offset 0x344
     bool digThrottle;  // offset 0x345
     bool digBraking;  // offset 0x346
     u8 pad347;

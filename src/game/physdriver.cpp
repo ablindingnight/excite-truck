@@ -147,7 +147,7 @@ inline void PhysDriver::Update(f32 dt) {
         f32 r = GetJoystickAxisValue(&steerRightButton);
         f32 l = GetJoystickAxisValue(&steerLeftButton);
         f32 v = -l + r;
-        if (b344) {
+        if (is_wii_remote) {
             steer = ApplyDeadzoneAndOvershoot(v, steerDead, steerOver);
         } else if (!linear_steering) {
             steer = ApplyDeadzoneAndOvershoot(v, steerDead, steerOver);
@@ -489,11 +489,11 @@ inline void PhysDriver::Init(void) {
         dpad[1].pad = c;
         dpad[2].pad = c;
         dpad[3].pad = c;
-        b344 = 0;
+        is_wii_remote = 0;
         if (ReadJoyStatus(&info, c) && (info.info.b & 0x10)) {
-            b344 = 1;
+            is_wii_remote = 1;
         }
-        b344 = 1;
+        is_wii_remote = 1;
     }
 }
 
@@ -632,7 +632,7 @@ inline PhysDriver::PhysDriver(int i) {
     freeShift = 0;
     steering_gain_boost = 0;
     linear_steering = 0;
-    b344 = 0;
+    is_wii_remote = 0;
     Init();
 }
 
@@ -773,4 +773,4 @@ int PhysDriver::IsDigitalThrottle(void) {
     return forced || IsDigitalBinding(&throttleButton);
 }
 
-u8 PhysDriver::vf68(void) { return b344; }
+u8 PhysDriver::IsWiiRemote(void) { return is_wii_remote; }

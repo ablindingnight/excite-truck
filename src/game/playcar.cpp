@@ -168,7 +168,7 @@ public:
     virtual u8 IsDigitalSteer(void) = 0;
     virtual u8 IsDigitalBrake(void) = 0;
     virtual int IsDigitalThrottle(void) = 0;
-    virtual u8 vf68(void) = 0;
+    virtual u8 IsWiiRemote(void) = 0;
     virtual int DrivingOptionSection(void) = 0;
     virtual int OptionSection(void) = 0;
     virtual void Buttons(void) = 0;
@@ -378,7 +378,7 @@ struct Recorder : public RecorderIface {
     virtual u8 IsDigitalSteer(void);
     virtual u8 IsDigitalBrake(void);
     virtual int IsDigitalThrottle(void);
-    virtual u8 vf68(void);
+    virtual u8 IsWiiRemote(void);
     virtual int DrivingOptionSection(void);
     virtual int OptionSection(void);
     virtual void Buttons(void);
@@ -397,7 +397,7 @@ struct Recorder : public RecorderIface {
             cfg[0] = src->IsDigitalSteer();
             cfg[1] = src->IsDigitalThrottle();
             cfg[2] = src->IsDigitalBrake();
-            cfg[3] = src->vf68();
+            cfg[3] = src->IsWiiRemote();
         }
     }
 };
@@ -797,7 +797,7 @@ PlayerDriver::PlayerDriver(void) {
 
 void PlayerDriver::Connect(void) {
     RecorderIface* gb = input;
-    body->remote_air_control = gb->vf68();
+    body->remote_air_control = gb->IsWiiRemote();
     body->steerYawDamping = 0;
     body->air_gravity_blend = 1.0f;
     bool shift = true;
@@ -849,7 +849,7 @@ void Recorder::SetGear(int gear) {
 int Recorder::DrivingOptionSection(void) {
     return src->DrivingOptionSection(); }
 
-u8 Recorder::vf68(void) {
+u8 Recorder::IsWiiRemote(void) {
     return cfg[3]; }
 
 void PlayerDriver::Stop(void) {
