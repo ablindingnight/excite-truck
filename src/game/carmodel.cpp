@@ -510,7 +510,7 @@ void CarModel::Draw(void) {
     DrawCarModels(this, 1);
 }
 
-void CarModel::vf24(void) {
+void CarModel::DrawSecondPass(void) {
     DrawCarModels(this, 0);
 }
 

@@ -575,7 +575,7 @@ void DrawWorldView(void) {
             for (i = 0; i < kRaceCarSlots; i++, pp++) {
                 CarModel* p = (u32)i < kRaceCarSlots ? *pp : 0;
                 if (p) {
-                    p->vf24();
+                    p->DrawSecondPass();
                 }
             }
         }

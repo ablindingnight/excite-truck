@@ -71,7 +71,7 @@ public:
     virtual void PostDraw(void);
     virtual void DrawShadow(void);
     virtual void Set(const AnimSlot* s);
-    virtual void vf24(void);
+    virtual void DrawSecondPass(void);
 
     CarDrawState* car;          // offset 0x3C
     s32 index;              // offset 0x40
