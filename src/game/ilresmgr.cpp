@@ -26,7 +26,7 @@ struct RaceSetup;
 #include "game/raceopts.h"
 #include "game/gamedb.h"
 #include "game/carbody.h"
-#include "game/strcopy.h"
+#include "game/strcat.h"
 
 #define ARRAY_COUNT(a) (sizeof(a) / sizeof((a)[0]))
 
@@ -40,21 +40,6 @@ IdealLineRes* LoadIdealLineResource(const char* name);
 void FreeIdealLineResources(IdealLineRes** line_resource);
 void MapRacingLineToCenterLine(IdealLineRes* a, IdealLineRes* b);
 IdealPoint* FindClosestIdealPoint(V2* position, V2* d, IdealLineRes* line);
-}
-
-
-
-
-static inline void StrCatN(char* dest, int capacity, const char* src) {
-    char* p = dest;
-    int k = capacity;
-    while (*p != 0) {
-        k--;
-        p++;
-    }
-    if (k > 0) {
-        SafeStrCopy(p, src, k);
-    }
 }
 
 extern "C" {
@@ -349,7 +334,7 @@ inline LineSet::LineSet(ValueNode* set, LineSource* center) {
         e = lines.Add();
         e->line = LoadRacingLine(name, center);
         SafeStrCopy(sideKey, key, sizeof(sideKey));
-        StrCatN(sideKey, sizeof(sideKey), "_side");
+        StrNCat(sideKey, "_side", sizeof(sideKey));
         side = set->GetString(sideKey, "");
         {
             int sd;
