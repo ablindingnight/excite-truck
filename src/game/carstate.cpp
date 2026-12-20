@@ -28,8 +28,8 @@ extern "C" {
 void ResetCarStateStruct(CarState* s) {
     memset(s, 0, 0x2B4);
     s->damage_state = 0;
-    s->time = 0.0f;
-    s->duration = 0.0f;
+    s->damage = 0.0f;
+    s->min_damage = 0.0f;
     for (int i = 0; i < 164; i++) {
         s->col.c[i][0] = 0x80;
         s->col.c[i][1] = 0x80;
@@ -69,7 +69,7 @@ CarStateBlock* FindVehicleBlockById(s32 id) {
     return 0;
 }
 
-f32 GetCarStateTime(CarStateBlock* state) { return state->state.time; }
+f32 GetCarStateTime(CarStateBlock* state) { return state->state.damage; }
 
 u8 LerpColorByte(u32 from, u32 to, f32 t) {
     int channel = ROUND(Lerp(from, to, t));
@@ -82,11 +82,11 @@ void FadeCarStateColors(CarStateBlock* state, f32 dt) {
     CarState* s;
     int i;
     s = &state->state;
-    f32 time = state->state.time;
-    f32 left = MaxF(state->state.duration, time - dt);
-    f32 total = MaxF(time, 0.001f);
+    f32 damage = state->state.damage;
+    f32 left = MaxF(state->state.min_damage, damage - dt);
+    f32 total = MaxF(damage, 0.001f);
     f32 t = 1.0f - left / total;
-    s->time = left;
+    s->damage = left;
     s->damage_state = 0;
     for (i = 0, dent_bytes = s->col.c[0]; i < 164; i++, dent_bytes += 4) {
         dent_bytes[0] = LerpColorByte(dent_bytes[0], 0x80, t);
@@ -101,8 +101,8 @@ void FadeCarStateColors(CarStateBlock* state, f32 dt) {
 
 void CopyCarStateBlock(const CarStateBlock* block, CarState* out) {
     out->col = block->state.col;
-    out->time = block->state.time;
-    out->duration = block->state.duration;
+    out->damage = block->state.damage;
+    out->min_damage = block->state.min_damage;
     out->damage_state = block->state.damage_state;
     out->broken_parts = block->state.broken_parts;
     out->flags = block->state.flags;
@@ -110,8 +110,8 @@ void CopyCarStateBlock(const CarStateBlock* block, CarState* out) {
 
 void StoreCarState(CarStateBlock* state, const CarState* in) {
     state->state.col = in->col;
-    state->state.time = in->time;
-    state->state.duration = in->duration;
+    state->state.damage = in->damage;
+    state->state.min_damage = in->min_damage;
     state->state.damage_state = in->damage_state;
     state->state.broken_parts = in->broken_parts;
     state->state.flags = in->flags;

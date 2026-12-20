@@ -15,8 +15,8 @@ struct CarFlags {
 
 struct CarState {
     CarColors col;   // offset 0x0
-    f32 time;        // offset 0x290
-    f32 duration;    // offset 0x294
+    f32 damage;      // offset 0x290
+    f32 min_damage;  // offset 0x294
     s32 damage_state;        // offset 0x298
     s32 broken_parts;        // offset 0x29C
     CarFlags flags;  // offset 0x2A0

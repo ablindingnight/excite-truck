@@ -869,10 +869,10 @@ extern "C" {
 
 // Restores the damage state saved by SaveDamageState.
 void RestoreDamageState(CarBody* car, const CarState* q) {
-    f32 h = q->time;
+    f32 h = q->damage;
     car->damage = h;
     car->display_damage = h;
-    car->min_damage = q->duration;
+    car->min_damage = q->min_damage;
     car->damage_state = q->damage_state;
     const f32 dentSpan = In(40.0f);
     for (int i = 0; i < car->nPoints; i++) {
@@ -894,8 +894,8 @@ extern "C" {
 
 // Saves the damage state (dents packed to bytes, part states) into a snapshot.
 void SaveDamageState(CarBody* car, CarState* q) {
-    q->time = car->damage;
-    q->duration = car->min_damage;
+    q->damage = car->damage;
+    q->min_damage = car->min_damage;
     q->damage_state = car->damage_state;
     for (int i = 0; i < car->nPoints; i++) {
         q->col.c[i][0] = PackDent(car->goal[i].x);
