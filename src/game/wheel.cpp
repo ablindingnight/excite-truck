@@ -18,6 +18,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/collshape.h"
 #include "game/rvec.h"
+#include "game/vec3_inl.h"
 #include "game/rmtx.h"
 #include "game/collvol.h"
 #include "game/rigid.h"
@@ -160,13 +161,6 @@ void Wheel::Reset(void) {
     SetActive(0);
 }
 
-/* Helper name unproven. */
-static inline RVec3 Cross(const ValVec3& a, const ValVec3& b) {
-    RVec3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
-
 void Wheel::Update(void) {
     if (live) {
         RigidBody::Update();
@@ -183,7 +177,8 @@ void Wheel::Update(void) {
         int park = 1;
         if (spin > 0.01f) {
             f32 lean = mtx.rot.x.y;
-            RVec3 t = Cross(mtx.rot.x, RVec3(0.0f, 1.0f, 0.0f));
+            RVec3 t;
+            CalculateVectorCrossProduct(&t, mtx.rot.x, RVec3(0.0f, 1.0f, 0.0f));
             lean = Ft(Lbf(10.0f)) * lean;
             f32 len = PSVECMag(&t);
             f32 k = lean / ((1.0f > len) ? 1.0f : len);
