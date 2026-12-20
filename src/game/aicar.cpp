@@ -485,6 +485,16 @@ f32 PickAiOverheatTime(void) { return GetRandomFloatInRange(3, gAiMinOverheatTim
 
 void UpdateAiLinePosition(AIDriver* driver, f32 at_time);
 
+// Helper name unproven.
+static inline void ResetAvoidanceSides(AIDriver::Avoid& avoid) {
+    avoid.left.count = 0;
+    avoid.left.best = -1000.0f;
+    avoid.right.count = 0;
+    avoid.right.best = 1000.0f;
+    avoid.right.valid = 0;
+    avoid.left.valid = 0;
+}
+
 void AIDriver::Reset(void) {
     f32 reset_time = gPhysicsTime;
     gAiDistanceAccumulator = 0.0f;
@@ -569,12 +579,7 @@ void AIDriver::Reset(void) {
         pass.lastCar = -1;
         pass.valid = 0;
         pass.speed = 0.0f;
-        avoid.left.count = 0;
-        avoid.left.best = -1000.0f;
-        avoid.right.count = 0;
-        avoid.right.best = 1000.0f;
-        avoid.right.valid = 0;
-        avoid.left.valid = 0;
+        ResetAvoidanceSides(avoid);
         avoid.lo = 0.0f;
         avoid.laneLo = 0.0f;
         avoid.hi = 0.0f;
@@ -1695,12 +1700,7 @@ void ScanAiNearbyCars(AIDriver* driver) {
     driver->avoid.right.valid = 0;
     driver->tail.valid = 0;
     driver->tail.count = 0;
-    driver->avoid.left.count = 0;
-    driver->avoid.left.best = -1000.0f;
-    driver->avoid.right.count = 0;
-    driver->avoid.right.best = 1000.0f;
-    driver->avoid.right.valid = 0;
-    driver->avoid.left.valid = 0;
+    ResetAvoidanceSides(driver->avoid);
     f32 lo = -half;
     driver->avoid.lo = lo;
     driver->avoid.laneLo = lo;
