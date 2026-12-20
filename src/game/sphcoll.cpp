@@ -27,6 +27,7 @@
 #include "game/corner.h"
 #include <string.h>
 #include "game/byteswap.h"
+#include "game/fixedtable.h"
 
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
 
@@ -1605,9 +1606,6 @@ u8 gBoxEdgeTube[sizeof(TubeShape)];
 }
 extern "C" {
 
-// Axis lookup shared by the edge direction and its two neighbouring half axes.
-static inline BoxAxis& BoxHalfAxisAt(BoxAxis* axes, u32 index) { return axes[index]; }
-
 int CollideTubeBoxEdges(TubeShape* tube, BoxShape* box) {
     TubeShape* t;
     ValMatrix fr = *box->GetFrame();
@@ -1615,17 +1613,17 @@ int CollideTubeBoxEdges(TubeShape* tube, BoxShape* box) {
     const f32 halfY = box->half.y;
     const f32 halfZ = box->half.z;
     bool hit = false;
-    BoxAxis ax[3] = {{fr.rot.x, halfX}, {fr.rot.y, halfY}, {fr.rot.z, halfZ}};
+    FixedTable<BoxAxis, 3> ax = {{{fr.rot.x, halfX}, {fr.rot.y, halfY}, {fr.rot.z, halfZ}}};
     int i;
     for (i = 0; i < 3; i++) {
         if (i == 1) {
             continue;
         }
         ValMatrix e;  // the edge: its two cross axes, its own axis (z) and its centre
-        BoxAxis* aa = &BoxHalfAxisAt(ax, (i + 1) % 3);
-        BoxAxis* ab = &BoxHalfAxisAt(ax, (i + 2) % 3);
+        BoxAxis* aa = &ax[(i + 1) % 3];
+        BoxAxis* ab = &ax[(i + 2) % 3];
         int j;
-        BoxAxis& ai = BoxHalfAxisAt(ax, i);
+        BoxAxis& ai = ax[i];
         e.rot.z.x = ai.dir.x;
         e.rot.z.y = ai.dir.y;
         e.rot.z.z = ai.dir.z;

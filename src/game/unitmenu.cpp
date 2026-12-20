@@ -9,21 +9,16 @@
 #include "game/halfblack.h"
 #include "game/menuwidget.h"
 #include "game/keycode.h"
+#include "game/fixedtable.h"
 
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.
-template <class T, int N>
-struct MenuTable {
-    T entries[N];
-
-    const T& operator[](u32 i) const { return entries[i]; }
-};
 
 // Steps *out through a table of values, showing the matching label.
 class ValueMulti : public MenuWidget {
 public:
     template <int N>
-    ValueMulti(int* out, const MenuTable<const char*, N>& labels, const MenuTable<int, N>& values) {
+    ValueMulti(int* out, const FixedTable<const char*, N>& labels, const FixedTable<int, N>& values) {
         index = 0;
         this->values = &values[0];
         this->labels = &labels[0];
@@ -61,8 +56,8 @@ extern "C" void ShowUnitsMenu(void) {
     bool kph = false;
     SyncOptionBool(5, "units", &kph);
     int units = kph != 0;
-    MenuTable<int, 2> values = {{0, 1}};
-    MenuTable<const char*, 2> labels = {{"MPH", "KPH"}};
+    FixedTable<int, 2> values = {{0, 1}};
+    FixedTable<const char*, 2> labels = {{"MPH", "KPH"}};
     ValueMulti multi(&units, labels, values);
     MenuItem items[] = {
         MenuItem("units", 16, NULL, (MenuArg)&multi, 0),
