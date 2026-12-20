@@ -54,6 +54,7 @@ struct HighScore;
 #include <math.h>
 #include "game/eventtype.h"
 #include "game/keycode.h"
+#include "game/argb.h"
 
 // One leg of the tips camera sequence.
 struct TipCam {
@@ -364,7 +365,7 @@ void DrawLoadingScreen(int alpha, f32 t) {
     y0 = 0.5f * gScreenHeight;
     y1 = y0 - 256.0f;
     y2 = y1 - 256.0f;
-    color = (alpha << 24) | 0xFFFFFF;
+    color = ARGB(alpha, 0xFF, 0xFF, 0xFF);
     bar_colors[0] = 0xFF259327;
     bar_colors[1] = 0xFFB71B00;
     bar_colors[2] = 0xFF003FA8;
@@ -402,9 +403,8 @@ void DrawLoadingScreen(int alpha, f32 t) {
                          gLoadingTipsBoxArt);
 
         int rows[3] = {10, 8, 9};
-        int* row = rows;
-        for (int i = 0; i < sizeof(rows) / sizeof(rows[0]); row++, i++) {
-            int kind = *row;
+        for (int i = 0; i < sizeof(rows) / sizeof(rows[0]); i++) {
+            int kind = rows[i];
             const char* label = "";
             char value[0x40] = {0};
             f32 y;
