@@ -26,6 +26,7 @@ struct ResultsScreen {
     // Accessor name unproven. The key handler reads the state through it once and directly afterwards,
     // so the field is loaded twice.
     int Active(void) const { return state != 0; }
+    int CanContinue(void) const { return state == 2; }
 };
 
 // Sound cues, score text and animation controls shared by the ring and crush challenges.

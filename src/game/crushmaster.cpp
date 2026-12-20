@@ -1045,12 +1045,12 @@ inline int CrushMaster::DrawClosure(int view) const {
     return results.state != 4;
 }
 
-inline int CrushMaster::CanContinue(void) const { return results.state == 2; }
+inline int CrushMaster::CanContinue(void) const { return results.CanContinue(); }
 
 inline int CrushMaster::HandleKey(int p, int key) {
     int r = 0;
     if (CanContinue() && key == 'X') {
-        if (results.state == 2) {
+        if (results.CanContinue()) {
             results.continue_pressed = 1;
         }
         r = 1;

@@ -1481,7 +1481,7 @@ int ZoneMaster::DrawClosure(int view) const {
     return hud.state != 4;
 }
 
-int ZoneMaster::CanContinue(void) const { return hud.state == 2; }
+int ZoneMaster::CanContinue(void) const { return hud.CanContinue(); }
 
 void ZoneMaster::DrawOverlay(int view) const { DrawHud(view); }
 
