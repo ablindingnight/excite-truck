@@ -14,10 +14,10 @@ public:
     virtual ~StrmBank(void) {}
     virtual int LoadBank(const char* name) = 0;
     virtual void UnloadBank(s32 a) = 0;
-    virtual void vf14(s32 a, s32 b, s32 c) = 0;
+    virtual void PlaySample(s32 a, s32 b, s32 c) = 0;
     virtual void vf18(void) = 0;
     virtual void vf1C(void) = 0;
-    virtual void vf20(s32 a) = 0;
+    virtual void SetPauseVolume(s32 a) = 0;
     virtual int vf24(void) = 0;
     virtual int vf28(void) = 0;
     virtual void vf2C(void) = 0;
@@ -29,10 +29,10 @@ class NullStrmBank : public StrmBank {
 public:
     virtual int LoadBank(const char* name) { return 1; }
     virtual void UnloadBank(s32 a) {}
-    virtual void vf14(s32 a, s32 b, s32 c) {}
+    virtual void PlaySample(s32 a, s32 b, s32 c) {}
     virtual void vf18(void) {}
     virtual void vf1C(void) {}
-    virtual void vf20(s32 a) {}
+    virtual void SetPauseVolume(s32 a) {}
     virtual int vf24(void) { return 0; }
     virtual int vf28(void) { return 0; }
     virtual void vf2C(void) {}
@@ -63,9 +63,9 @@ void UnloadAudioBank(s32 bank) {
     DebugPrint("-StrmUnloadBank");
 }
 
-void StrmPlayBankSample(s32 a, s32 b, s32 c) { gStreamBank->vf14(a, b, c); }
+void StrmPlayBankSample(s32 a, s32 b, s32 c) { gStreamBank->PlaySample(a, b, c); }
 
-void StrmSetBankPauseVolume(s32 a) { gStreamBank->vf20(a); }
+void StrmSetBankPauseVolume(s32 a) { gStreamBank->SetPauseVolume(a); }
 
 StrmBank* CreateNullStreamBank(void) {
     OSGetConsoleType();
