@@ -32,6 +32,7 @@
 #include "game/round.h"
 #include "game/vec3_inl.h"
 #include "game/v2.h"
+#include "game/v2ops.h"
 
 struct PoolDesc {
     f32 scale;      // offset 0x0
@@ -446,11 +447,6 @@ extern "C" void FreeWaterSplashParticles(void) {
     }
 }
 
-// Helper name unproven: arguments read right to left, stores left to right.
-static inline void SetPt(ValPoint* o, f32 x, f32 y) {
-    o->x = x;
-    o->y = y;
-}
 extern "C" void SplashCarInWater(EfxCar* car) {
     for (int i = 0; i < 4; i++) {
         if (car->wheels[i].flags & 8) {
@@ -474,9 +470,9 @@ extern "C" void SplashCarInWater(EfxCar* car) {
         v.y = car->vel.y + car->m.rot.x.y * kick;
         v.z = car->vel.z + car->m.rot.x.z * kick;
         up = MinF(5.0f, up);
-        ValPoint flat;
+        V2C flat;
         AddScaledVec3(&v, v, car->m.rot.y, up);
-        SetPt(&flat, car->vel.x, car->vel.z);
+        flat.Set(car->vel.x, car->vel.z);
         f32 s = SqrtF(flat.x * flat.x + flat.y * flat.y);
         int n = (int)(0.25f * s) < 6 ? (int)(0.25f * s) : 6;
         for (int k = 0; k < n; k++) {
@@ -720,8 +716,8 @@ void AddWaterPoolHeight(WaterPool* pool, int x, int y, f32 amount) {
 
 int IsPointInWaterPool(WaterPool* pool, const ValVec3* position) {
     int in = 0;
-    ValPoint d;
-    SetPt(&d, position->x - pool->origin.x, position->z - pool->origin.z);
+    V2C d;
+    d.Set(position->x - pool->origin.x, position->z - pool->origin.z);
     f32 v = Dot2D(d.x, d.y, pool->dyx, pool->dyz);
     f32 u = Dot2D(d.x, d.y, pool->dxx, pool->dxz);
     int inside = 0;
@@ -736,25 +732,19 @@ int IsPointInWaterPool(WaterPool* pool, const ValVec3* position) {
     return in;
 }
 
-/* Helper name unproven: o = a + b * k. */
-static inline void MadPt(ValPoint* o, const ValPoint& a, const ValPoint& b, f32 k) {
-    o->x = a.x + b.x * k;
-    o->y = a.y + b.y * k;
-}
-
 void SplashBodyInPool(WaterPool* pool, const ValVec3* position, const ValVec3* vel, f32 body_radius) {
     ValVec3 base ;
     ValVec3 pos ;
     ValVec3 w ;
-    ValPoint d;
-    ValPoint v;
+    V2C d;
+    V2C v;
     ValPoint q;
     ValPoint dir;
     if (position->y - body_radius > pool->origin.y - 0.1f) {
         return;
     }
-    SetPt(&d, position->x - pool->origin.x, position->z - pool->origin.z);
-    SetPt(&v, vel->x, vel->z);
+    d.Set(position->x - pool->origin.x, position->z - pool->origin.z);
+    v.Set(vel->x, vel->z);
     f32 s2 = v.x * v.x + v.y * v.y;
     if (AbsFloat(s2) <= __float_epsilon[0]) {
         return;
@@ -763,7 +753,7 @@ void SplashBodyInPool(WaterPool* pool, const ValVec3* position, const ValVec3* v
     f32 depth = sqrt(body_radius * body_radius - dy * dy);
     f32 speed = sqrtf(Len2(v.x, v.y));
     f32 inv = 1.0f / speed;
-    MadPt(&q, d, v, depth * inv);
+    AddScaled(&q, &d, depth * inv, &v);
     int gx = Round(Dot2D(q.x, q.y, pool->dxx, pool->dxz));
     int gy = Round(Dot2D(q.x, q.y, pool->dyx, pool->dyz));
     if (gx < 1 || gx >= pool->nx - 1 || gy < 1 || gy >= pool->ny - 1) {
