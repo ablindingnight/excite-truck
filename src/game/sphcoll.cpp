@@ -1692,10 +1692,10 @@ int CollideTubeWithBox(TubeShape* tube, BoxShape* box) {
 int CollideTubeBox(TubeShape* tube, BoxShape* box) {
     const ValMatrix* fq = box->GetFrame();
     const ValMatrix* fp = tube->frame;
-    f32 x = fp->pos.x - fq->pos.x;
-    f32 y = fp->pos.y - fq->pos.y;
-    f32 z = fp->pos.z - fq->pos.z;
-    RVec3 d(x, y, z);
+    ValVec3 d;
+    d.x = fp->pos.x - fq->pos.x;
+    d.y = fp->pos.y - fq->pos.y;
+    d.z = fp->pos.z - fq->pos.z;
     bool hit = false;
     hit |= CollideTubeWithBox(tube, box);
     return hit;
