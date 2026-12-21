@@ -1,4 +1,4 @@
-// Terrain picking (0x80203FE0-0x80204330): a set of stub hooks, plus the screen-to-terrain pick that
+// Terrain picking: a set of stub hooks, plus the screen-to-terrain pick that
 // walks a ray from the camera until it lands on the ground. Names are guesses apart from the message.
 #include "game/terrpick.h"
 

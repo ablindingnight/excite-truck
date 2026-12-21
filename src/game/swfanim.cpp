@@ -1,4 +1,4 @@
-// SW2 vector animations (0x80238BF4-0x8023995C): a "SWF2" resource of textured quads/triangles
+// SW2 vector animations: a "SWF2" resource of textured quads/triangles
 // ("shapes"), colour transforms and frames of placed items (2x3 matrix + shape + colour transform),
 // played back at the file's frame rate and drawn in 640x480 screen space. Names are guesses apart
 // from the strings.

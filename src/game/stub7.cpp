@@ -1,4 +1,4 @@
-// A stripped unit (0x801B06C8-0x801B06D8): 2 empty functions and its statics. Names are guesses.
+// A stripped unit: 2 empty functions and its statics. Names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
 

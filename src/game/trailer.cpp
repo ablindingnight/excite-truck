@@ -1,4 +1,4 @@
-// Trailers (0x801B8CC0-0x801BA088, "trlr_car"): a car body towed by the car with the same index, held
+// Trailers ("trlr_car"): a car body towed by the car with the same index, held
 // by a hitch constraint between the "hitch" joints of the two models (or fixed offsets for the
 // alternative low hitch). The trailer's yaw is damped towards the car's; if the hitch stays stretched
 // for 5 seconds while the car is moving it is reglued behind the car. Names are guesses apart from

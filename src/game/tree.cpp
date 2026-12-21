@@ -1,4 +1,4 @@
-// Trees (0x802BC334-0x802BE30C): tree types from "treeclass.val" ("dyno" entries: near/far models and
+// Trees: tree types from "treeclass.val" ("dyno" entries: near/far models and
 // their textures, trunk cylinder "cyl_p1"/"cyl_p2"/"rad", "base_rad", "sway_radius", "tree_run",
 // "surf_type", "tree_shadow"), the placed trees from "treelist.trl" ('TLST' v2, byte-swapped and relocated
 // on load) with their collision cylinders ("tree-volume") and tree-hit registration, the fan-cell grid the

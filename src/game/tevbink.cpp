@@ -1,4 +1,4 @@
-// TEV presets and Bink movies (0x802DEAC4-0x802E1728): the fixed texture-environment setups (and their
+// TEV presets and Bink movies: the fixed texture-environment setups (and their
 // cleanups) that the GX state code picks per surface mode - envmaps, lightmaps, specular, indirect
 // warps, the ground layers - followed by the Bink movie player on its own SimpleHeap: open/close,
 // per-frame decode, and drawing the frame as a YUV quad. Names are guesses apart from the strings.

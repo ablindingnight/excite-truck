@@ -1,4 +1,4 @@
-// Textures (0x802CA0E4-0x802CCBC0, texture.cpp): the 512-slot texture table (reference-counted "TEX "
+// Textures: the 512-slot texture table (reference-counted "TEX "
 // tt_texture resources by name, render targets, the null and lightmap textures) and the mip0 texture
 // cache that streams the full-resolution level of big textures (".tm0") into a 1.5M SimpleHeap by
 // on-screen size, discarding the least useful ones a couple of frames later. Names are guesses apart

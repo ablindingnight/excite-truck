@@ -1,4 +1,4 @@
-// Four empty functions and the unit's statics (0x8000D7F0-0x8000D82C).
+// Four empty functions and the unit's statics.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"

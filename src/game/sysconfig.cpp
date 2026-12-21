@@ -1,4 +1,4 @@
-// System settings (0x802E98C8-0x802E9A3C): reads the console settings (aspect ratio, sound mode,
+// System settings: reads the console settings (aspect ratio, sound mode,
 // progressive scan, Wii Remote rumble and speaker volume) once and caches them. Names are guesses apart from
 // the message.
 // Talks to: kernel (init), homebtn, rjoy.

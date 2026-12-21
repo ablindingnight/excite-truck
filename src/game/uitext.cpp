@@ -1,4 +1,4 @@
-// UI text overlay (0x8023875C-0x80238BF4): screen-space text and rectangles in pixel coordinates,
+// UI text overlay: screen-space text and rectangles in pixel coordinates,
 // drawn through the SWF text path when available, else with the uifnt bitmap font. Names are guesses.
 // Talks to: gtext, mrender, res, uidraw.
 #include "game/vidsetup.h"

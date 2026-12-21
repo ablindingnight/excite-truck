@@ -1,4 +1,4 @@
-// Tune dashboard (0x80204330-0x80204AA4): a debug list of tweakable floats and switches drawn with
+// Tune dashboard: a debug list of tweakable floats and switches drawn with
 // tunedash.val, edited with the arrow keys and faded out after a few seconds without input. Names
 // are guesses apart from the file names, element names and messages.
 // Talks to: ovlayout, dashhelper, uidraw, joy.

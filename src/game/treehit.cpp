@@ -1,4 +1,4 @@
-// Tree hits (0x802C110C-0x802C2074): track trees are registered per tree class (from the class's config:
+// Tree hits: track trees are registered per tree class (from the class's config:
 // "no_wobble", a "drop_model" with its "count" and "drop_hit" height, and up to eight "efx_event_id%d"
 // events). When a car hits a tree the tree wobbles (one of eight shake slots tilts its matrix with a damped
 // sine for two seconds), the class's dropped models are thrown out with random velocity and spin, and the

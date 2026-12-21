@@ -1,4 +1,4 @@
-// Video setup (0x802C2A48-0x802C2CAC): picks the video mode, brings up and tears down the
+// Video setup: picks the video mode, brings up and tears down the
 // graphics modules, and keeps the clear color. Names are guesses.
 // Also the fog range, and FinishVideoFrame, which shows the frame and runs the HOME menu logic and the
 // background tasks (UpdateSystemNow). Talks to: gx, mrender, texture, glare, unk_80127398, bg.

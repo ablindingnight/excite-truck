@@ -1,4 +1,4 @@
-// Weather (0x801E1874-0x801E1F8C): fog, precipitation and lightning settings from the track's
+// Weather: fog, precipitation and lightning settings from the track's
 // "weather" table, the lightning flash state machine, and rain/thunder sounds. Names are guesses
 // apart from the value keys and sound names.
 // Updated in the physics tick (phystask calls UpdateWeatherEffects).

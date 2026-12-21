@@ -1,4 +1,4 @@
-// WheelMod models (0x801EFF4C-0x801F1C24, "wheelmod"): wheel classes loaded from "<class>.val" (tire/rim
+// WheelMod models ("wheelmod"): wheel classes loaded from "<class>.val" (tire/rim
 // diameter and width, up to 8 distance LODs of left/right models in slow- and fast-spin remaps, and a
 // shadow), the wheels of each car (registered per car and wheel slot), their pose from the car's wheel
 // state, LOD/shadow drawing, and an animation object that draws an attached car wheel. Names are

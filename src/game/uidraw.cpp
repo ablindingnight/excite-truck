@@ -1,4 +1,4 @@
-// UI drawing helpers (0x80230090-0x80231504): UI start-up and shut-down, screen-wrapped rectangles and
+// UI drawing helpers: UI start-up and shut-down, screen-wrapped rectangles and
 // text, filled and textured quads, colour fading by the current UI context, the shared pulse/flash
 // timer, TV safe-area margins and number formatting with thousands separators. Names are guesses.
 // Talks to: uictx, gtext, gart, gback, mrender; used by all menu screens.

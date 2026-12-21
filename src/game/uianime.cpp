@@ -1,4 +1,4 @@
-// UI animation sets (0x80236728-0x8023875C, uianime.cpp): a stack of animation states for menu screens.
+// UI animation sets: a stack of animation states for menu screens.
 // Each pushed state loads "a_<screen>.val": keyframed "present"/"unpresent" tracks per UI object
 // (offset, alpha, scale over time) and named "special" one-shot animations, and applies them to the UI
 // objects by anim_index as the screen transitions in or out. Names are guesses apart from the strings.

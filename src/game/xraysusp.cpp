@@ -1,4 +1,4 @@
-// X-ray suspension view (0x801EF190-0x801EFF4C): the car's front suspension drawn through the body. A
+// X-ray suspension view: the car's front suspension drawn through the body. A
 // context ("xray_context") holds the chassis model and, per side, a spinning hub model ("spin_l.mod" /
 // "spin_r.mod") and the joints of the upper and lower mounts, shock, shaft and spring. Each frame the
 // mounts are aimed at the wheel, the shock and shaft follow, and the spring is stretched between its

@@ -1,4 +1,4 @@
-// Track model handlers (0x801F1C24-0x801F4CD8, "trackmod"): the per-type handlers ("TMH") for
+// Track model handlers ("trackmod"): the per-type handlers ("TMH") for
 // special track model objects: camera-facing sprites (point, axis and multi-angle facing), the sky
 // cone mask, the sun and the lighting colours, rotators, cross-faders, flare sources, scrolling
 // textures, the facing test and its per-frame instances. Objects are created by name; their data is

@@ -1,4 +1,4 @@
-// Loose wheels (0x801AFC28-0x801B06C8): up to 16 rigid spheres ("wheel-volume") that a crashing car throws
+// Loose wheels: up to 16 rigid spheres ("wheel-volume") that a crashing car throws
 // off. Each spawn takes the next wheel of the pool, places it at the car wheel's pose and velocity and gives it
 // that wheel's radius; a wheel is live for 40 seconds (it collides after the first 0.3), keeps rolling upright
 // with a small torque, and is parked below the world (y -500) when idle or off the ground. Also packs its

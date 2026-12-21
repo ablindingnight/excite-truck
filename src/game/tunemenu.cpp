@@ -1,4 +1,4 @@
-// Tuning menu (0x80257C10-0x80257FB8): the garage screen's sliders for a car's handling scales.
+// Tuning menu: the garage screen's sliders for a car's handling scales.
 // Names are guesses apart from the layout and element names.
 // Main function: ShowCarTuneMenu (mass, mass moment, power...). Talks to: carsetup, opsound; called from garage.
 #include "game/common.h"

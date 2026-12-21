@@ -1,4 +1,4 @@
-// Options menu (0x802399AC-0x8023B5E0, "options.lyt" / "options_uni.lyt"): the main options screen
+// Options menu ("options.lyt" / "options_uni.lyt"): the main options screen
 // (sound, screen, controller, extras, soundtracks, credits, aspect ratio, audio, erase data, units,
 // stats) and the universal options page with its widgets: aspect ratio and audio mode lists, music and
 // sound effect sliders, the track music choice, the icon set and the erase-data button. Names are

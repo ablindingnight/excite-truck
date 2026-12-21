@@ -1,4 +1,4 @@
-// Surface types (0x801D02B0-0x801D0590): per-surface grip/slip/drag/sound/effect, overridden from
+// Surface types: per-surface grip/slip/drag/sound/effect, overridden from
 // trksurf.val or surftype.val, and the surface-name to id lookup. Names are guesses apart from keys.
 // Talks to: eve; used by carbody, roadsnd, mutphob, trackobj, tree and actseq.
 #include <string.h>
