@@ -601,7 +601,7 @@ public:
     }
     virtual void ToggleEdit(void) { editing = !editing; }
     virtual int IsEditing(void) { return editing; }
-    // PROVISIONAL: original ownership/name of the complete Gart drawing operation.
+    // Renders the active Gart element overlay in layout edit mode. Name unproven.
     inline void DrawGartEditor(void) {
         u32 col;
         EditContext* edit_context;
@@ -624,7 +624,7 @@ public:
             }
         }
     }
-    // PROVISIONAL: original ownership/name of complete actual Art display loop.
+    // Renders editable Art elements in layout edit mode. Name unproven.
     inline void DrawArtEditor(void) {
         ArtElem* elem;
         EditContext* edit_context;
@@ -643,7 +643,7 @@ public:
             }
         }
     }
-    // PROVISIONAL: original ownership/name of complete actual rectangle display loop.
+    // Renders editable layout rectangles and selection highlights. Name unproven.
     inline void DrawRectangleEditor(void) {
         const char* label;
         EditRect* selected;

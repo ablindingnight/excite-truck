@@ -596,7 +596,7 @@ void ApplyTerrainBrush(ValVec3* pos, Brush* b, void (*cb)(s16, s16, int)) {
         BuildKind brush = BuildMode();
         if (brush == kBuildRetail) {
             int mode = gTedashMode;
-            // PROVISIONAL: scaled-height input/result ownership is inferred.
+            // Compute scaled terrain brush height and snap cursor Z to grid stride.
             u32 nh = scale * height;
             int alignedZ = signedZ & ~maskZ;
             cz = (s16)alignedZ;
@@ -947,7 +947,7 @@ void ScaleCursorTo640x480(CursorState* cursor) {
     cursor->y = cursor->y * 480 / gScreenHeight;
 }
 
-// PROVISIONAL: worker/input shape, next-column return, destination byte view, first-use immutable pointer, and local ownership/order are inferred.
+// Column-step wrapper used when scanning terrain brush masks. Name unproven.
 struct BrushNextColumn { u32 value; };
 static inline BrushNextColumn NextBrushColumn(u32 x) {
     BrushNextColumn v = {x + 1};

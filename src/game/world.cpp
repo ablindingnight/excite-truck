@@ -982,10 +982,10 @@ void LoadRaceWalls(RaceSetup* setup) {
     if (file) {
         ValueTable* table = LoadValueTable(file);
         int n = 0;
-        // PROVISIONAL current-node value begins at its actual resource acquisition.
+        // Walk road-boundary child nodes in the world setup table.
         ValueNode* node = table->GetChild(0);
         while (node) {
-            // PROVISIONAL comparison results, matching their actual bool-valued expressions.
+            // Classify each boundary node by left/right side and line type.
             bool right = strncasecmp(node->GetName(), "Right", 5) == 0;
             strncasecmp(node->GetName(), "Left", 4);
             bool line = strstr(node->GetName(), "line") != 0;
@@ -1025,7 +1025,7 @@ void LoadRaceWalls(RaceSetup* setup) {
                         cur.y = 0.0f;
                         cur.z = p.y;
                         cur.y = GroundY(p);
-                        // PROVISIONAL complete consumed midpoint value, as exact Path's XYZ Set.
+                        // Midpoint between the previous and current road-edge samples.
                         c.Set(Lerp(cur.x, prev.x, 0.5f),
                               Lerp(cur.y, prev.y, 0.5f),
                               Lerp(cur.z, prev.z, 0.5f));

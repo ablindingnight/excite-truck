@@ -1,5 +1,4 @@
-// Bink, audio decoder and RAD callback handlers: code 0x8011AE18-0x8011C3A8.
-// Unit name is provisional. Automated-decompiler source.
+// Bink audio decoder and RAD audio/video callback handlers. File name unproven.
 #include "game/bink_internal.h"
 #include "game/ptrint.h"
 

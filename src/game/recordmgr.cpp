@@ -145,7 +145,7 @@ Lap2 gRaceBestLaps[kRaceCarSlots];
 RaceCars gRaceEntries;
 // Sorted entry indices; separate owner inferred from actual pooled address operation.
 static s32 sRaceOrder[kRaceCarSlots];
-// Four 16-byte race scratch slots; name/ownership provisional from reset use.
+// Four 16-byte per-slot race scratch buffers cleared at race start. Name unproven.
 static u8 sRaceScratch[4][0x10];
 
 struct Leaders {

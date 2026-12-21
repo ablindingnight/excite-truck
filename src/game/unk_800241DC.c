@@ -1,5 +1,4 @@
-// Code 0x800241DC-0x800242CC, imported from the upstream project (github.com/orangedude27/excite-truck,
-// CC0; file src/auto/text_800241DC_.c). Unit name is provisional.
+// Binary search helper imported from github.com/orangedude27/excite-truck (CC0). File name unproven.
 #include <types.h>
 
 // A binary search (bsearch-shaped: key, base, count, element size, compare), library-style code: built with the

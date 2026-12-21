@@ -1,6 +1,5 @@
-// Bink, second unit: code 0x8011C3A8-0x80127398 (bundle and plane decoder, allocators, FFT, IDCT, residue readers).
-// Unit name is provisional.
-// Automated-decompiler source with raw offsets and placeholder types.
+// Bink video decoder: bundle and plane expansion, FFT/DCT transforms, IDCT, and residue readers.
+// File name unproven.
 #include "game/bink_internal.h"
 #include "game/ptrint.h"
 #include <math.h>

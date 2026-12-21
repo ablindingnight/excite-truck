@@ -117,8 +117,7 @@ void UpdateCameraRumble(CamLink* link, int paused, ValMatrix* pose, const ValVec
 extern ValMatrix gFreeCamPose;
 extern f32 gCameraFov;
 
-// PROVISIONAL: original shared constructor definition ownership.
-// Inline emission puts the retained constructor after the generated unit initializer.
+// Initializes a camera record's shake state and defaults.
 inline CamRec::CamRec(void) {
     InitCamShake(&shakeState);
     InitFunkyFov(&funkyFov);

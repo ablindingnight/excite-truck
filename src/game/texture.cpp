@@ -765,9 +765,7 @@ void DestroyTextureCache(void) {
     gTextureCache = 0;
 }
 
-// Cancel the pending load for this texture and detach its discard references.
-// This helper form is retained only for the match.
-// Original helper structure and name unconfirmed.
+// Cancels a pending mip load for this texture and detaches its discard entries. Name unproven.
 static inline void ForgetMipLoadInDiscards(TexCache* cache, MipLoad* load) {
     for (MipDiscard* discard = cache->discards; discard; discard = discard->next) {
         if (discard->load == load) {
@@ -885,9 +883,8 @@ static inline int QueueTextureMipDiscard(TexCache* cache, s32 id, s32 frame, Mip
 // Slot a scores lower than b (so a can be evicted for b).
 static inline int ScoreLess(const MipSlot* a, const MipSlot* b) { return a->score < b->score; }
 
-// Starts loading the mip0 of texture id, evicting resident ones from victim on if the heap is full. Returns whether
-// it started. This helper boundary preserves CodeWarrior inline emission order in the tested build;
-// the original helper boundary and name are unproven.
+// Starts loading mip0 for texture id, evicting resident textures from victim on if the heap is
+// full. Returns non-zero if the load started. Name unproven.
 static inline int StartMipLoad(TexCache* cache, s32 id, MipSlot* victim) {
     int started = 0;
     MipLoad* load = cache->freeLoads;

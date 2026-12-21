@@ -2,9 +2,8 @@
 // Generated from the declarations of unk_80116BD4.c when the unit was split (2026-11-16, Bink session).
 #ifndef GAME_BINK_INTERNAL_H
 #define GAME_BINK_INTERNAL_H
-// Code 0x80116BD4-0x801274C0, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
-// CC0; file src/auto/text_801166C8_.c). Unit name is provisional.
-// Automated-decompiler source with raw offsets and placeholder types.
+// Shared internal Bink player structures imported from github.com/orangedude27/excite-truck (CC0).
+// File name unproven.
 #include "game/bg.h"
 #include "game/bink.h"
 #include "game/homebtn.h"

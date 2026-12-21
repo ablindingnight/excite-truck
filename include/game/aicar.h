@@ -74,7 +74,7 @@ public:
     virtual void OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other);
     virtual void OnImpulse(const RVec3* pt, const RVec3* imp, int a, u8* other);
     virtual void OnPlaced(void);
-    // Some code reaches the body through the const accessor, whose read MWCC does not merge with a plain one.
+    // Read-only accessor for the AI driver's CarBody.
     CarBody* Body(void) const { return body; }
     // The lines blend over 1.5 s when the car changes line.
     struct Followers {

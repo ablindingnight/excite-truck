@@ -286,8 +286,7 @@ static inline void FillPoint(SkidPt* point, const EfxCar* car, const EfxWheel* w
     point->alpha = MIN(a, 0xFFFF);
 }
 
-// Inline boundary supported by MWCC register allocation: pasted plainly, s is numbered first (38 rows off);
-// retail needs it created where &t->strips[idx] is computed (colwhy window scan). Original helper structure and name unconfirmed.
+// Appends a new skid-mark quad segment for a wheel onto the active strip. Name unproven.
 inline void SkidType::Append(int idx, EfxCar* car, EfxWheel* w) {
     SkidStrip* s;
     SkidPt* p;

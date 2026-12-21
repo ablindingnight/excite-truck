@@ -1,5 +1,4 @@
-// Bink, AX sound output and DVD file reader: code 0x80119214-0x8011AE18.
-// Unit name is provisional. Automated-decompiler source.
+// Bink Wii AX sound output and DVD streaming file reader. File name unproven.
 #include "game/bink_internal.h"
 #include <revolution/AX/AXVPB.h>
 

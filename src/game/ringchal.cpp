@@ -808,10 +808,7 @@ inline RingChalMaster::~RingChalMaster(void) {
 }
 
 
-// Inline boundary supported by MWCC inline size budget: Step=513 (>512), expanded at pass 7.
-// Helper-free bodies inline ActivateObjSet/ActivateRingSet/ClearGems/Deactivate/PointValue/SetName/ShowSetGems,
-// both RArray::At types (1+7), PlayerData::Car/Stuck, ArenaTimer::Get, Rings x2, CheckTeleport and Time:
-// 22 retail call sites lost. Nine distinct bodies miss (five: 1085/1091/1081/1087/1083 rows).
+// Advances ring-challenge timers, ring sets, gem pickups, and car progress each frame.
 // Original helper structure and name unconfirmed.
 inline void Arena::Step(PlayerData* player) {
     char name[0x1E];
@@ -1085,9 +1082,7 @@ inline void RingChalMaster::FillResults(RaceStandings* out_results) {
     }
 }
 
-// Inline boundary supported by MWCC inline size budget: Open returns 513 against 512 and expands on pass 7.
-// Without it, Load (461 in the plain paste) and Reset (124) inline on pass 0 in five distinct bodies
-// (316/318/317/317/321 diff rows). Original helper structure and name unconfirmed.
+// Opens the ring-challenge results overlay and loads its ArtAnim layout. Name unproven.
 inline void RingResults::Open(void) {
     layout = new ("ArtAnimManager") ArtAnimManager(1);
     Load();

@@ -58,8 +58,7 @@ struct RVec3 : ValVec3 {
     }
 };
 
-// Reconstructed 3x3 matrix, stored here as rows x, y and z. Row-pointer access preserves the CodeWarrior output;
-// it does not prove the original storage declaration or access spelling. Names unproven.
+// 3x3 rotation/basis matrix stored as three row vectors (x, y, z). Names unproven.
 struct Mat3 {
     float Trace(void) const {
         const Vec* m = &x;

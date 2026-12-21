@@ -2951,8 +2951,7 @@ void MenuState::Finish(int result) { SetWidgetWindowResult(result); }
 
 extern "C" {
 extern const u32 gColorBlue;
-// PROVISIONAL: helper/scratch names and form, caller ownership and row walker are unproven.
-// Every scratch value feeds existing geometry, selection, count or text work.
+// Draws the menu grid cells, selection cursor, and item text onto the active canvas.
 void MenuGrid::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     int l = left;

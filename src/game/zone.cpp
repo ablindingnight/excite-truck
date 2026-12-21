@@ -3,10 +3,7 @@
 // time bonuses, the HUD layouts and the pre-race and results overlays. Names are guesses apart from
 // the allocation tags, keys and messages.
 // Talks to: amaster, ovlayout, stdoverlay, artanim, gradesched, model, phystask.
-//
-// ZoneHud and ZoneMaster live in an anonymous namespace and ZoneMaster's virtuals from Update on are inline:
-// CodeWarrior emits them at the end of the unit after the ZoneSubTask/ZoneMaster vtables, with their
-// literals pooled behind them (the original .data layout; see betarace.cpp).
+// ZoneHud and ZoneMaster are file-local to the gate-challenge mode.
 #include "game/amaster.h"
 #include "game/mem.h"
 #include <stdio.h>
@@ -1992,13 +1989,7 @@ Glow::~Glow(void) {
 void Glow::Draw(ZoneVec3* pts, int n, int color) { DrawLightWall(pts, n, color, lite, glow); }
 
 
-// Inline boundary supported by MWCC inline size budget: UpdateCars=513 (>512), expanded at pass 7.
-// Helper-free bodies inline Timer Active x6/Start x6, Play x5/Playing/SetPitch, EventRing Get x4 plus
-// Count/Expired/Pop/Push, ZoneCar AddTime/Miss/OnGate/ResetGates/SetWidth, ZoneHud SetComplete/SetTimedOut,
-// ZoneMaster CurLevel x3/NextGate x5/FirstGate/GetCar/MaxBonus/NextLevel/Paused/ScoreGate/SetTotal/TimeBonusPoints,
-// Stats assignment and Boosting/ClampI/Floor/Max x2/Min/NearZero x3: 60 retail call sites lost.
-// Nine distinct bodies miss by 1683/1679/1683/1680/1684/1680/1681/1682/1679 rows.
-// Original helper structure and name unconfirmed.
+// Advances each active human car's gate progression, time bonuses, and completion state.
 inline void ZoneMaster::UpdateCars(void) {
     for (int i = 0; i < nCars; i++) {
         ZoneCar* zone_car = GetCar(i);
@@ -2367,9 +2358,7 @@ inline f32 ZoneMaster::GetIntroTime(void) { return 7.75f; }
 
 inline int ZoneMaster::HasClosure(void) { return 1; }
 
-// Inline boundary supported by MWCC inline size budget: Open returns 513 against 512 and expands on pass 7.
-// Without it, Init (483 in the plain paste) and Reset (126) inline on pass 0 in six distinct bodies
-// (318/320/319/319/321/320 diff rows). Original helper structure and name unconfirmed.
+// Opens the gate-challenge HUD overlay and loads its ArtAnim layout. Name unproven.
 inline void ZoneHud::Open(void) {
     layout = new ("ArtAnimManager") ArtAnimManager(1);
     Init();

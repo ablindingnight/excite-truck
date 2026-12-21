@@ -145,8 +145,7 @@ typedef char CarDrawStateSize[sizeof(CarDrawState) == 0xFA8 ? 1 : -1];
 class CarBody : public RigidBody {
 public:
     CarBody(void);
-    // The destructor is declared first: MWCC emits the vtable where the first-declared non-inline virtual is
-    // defined, and Init's body is an extern "C" aid in carbody.cpp. (Overrides keep their base slots in any order.)
+    // Destructor and body initialization virtual hooks (slots 0x0C and 0x08).
     virtual ~CarBody(void);           // 0x0C
     virtual void Init(BodyDesc* d);   // 0x08
     virtual void Reset(void);         // 0x10

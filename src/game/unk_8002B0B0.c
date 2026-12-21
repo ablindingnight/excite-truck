@@ -1,12 +1,8 @@
-// Code 0x8002B0B0-0x8002B0D8, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
-// CC0; file src/auto/text_8002B0B0_.c). Unit name is provisional.
-// Automated-decompiler source with raw offsets and placeholder types.
+// Single-precision sqrt wrapper imported from github.com/orangedude27/excite-truck (CC0).
+// File name unproven.
 #include "types.h"
 #include <math.h>
-// Built with the runtime flags and exceptions on (-Cpp_exceptions on): the original object has an exception table entry for the
-// function (extab 8 + extabindex 12 bytes), as the MSL objects built that way do.
-// Code of main that had no source file yet: decomp.wtf gave it this one.
-// split_file divides it into the game's real files (file_status shows its range).
+// Computes single-precision square root via double-precision sqrt.
 
 f32 sqrt_float_value(f64 x) {
     return (f32) sqrt((f32) x);

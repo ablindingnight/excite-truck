@@ -23,7 +23,7 @@
 #include "game/keycode.h"
 #include "game/eventpath.h"
 
-// Retail's first .sdata2 entry (name unproven). A whole number, so MWCC keeps the load.
+// Depth value used when drawing profile menu text. Name unproven.
 const f32 kProfileTextDepth = 1;
 
 // Both states are file-local (unnamed namespace): retail's Key reaches its keyboard rows from the .data section base
@@ -237,7 +237,7 @@ u8 gDemoProfileMenuShown;
 u8 gProfileMenuTransitionInEnabled;
 
 
-// Menu records preserve five-word physical layout; callback source types remain provisional.
+// Five-word menu item records for the profile screens.
 
 
 }
