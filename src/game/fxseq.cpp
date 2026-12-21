@@ -128,14 +128,13 @@ f32 FXSequence::GetLength(void) {
 
 FXSequence* FXSequence::Load(const char* name) {
     int n;
-    FXSequence* seq;
+    FXSequence* seq = NULL;
     ValueTable* table;
     ValueNode* node;
     int total;
     int k;
     int ok;
     int i;
-    seq = NULL;
     if (ResourceExists(name)) {
         table = LoadValueTable(name);
         n = 0;
