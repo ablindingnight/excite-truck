@@ -53,7 +53,6 @@ char gScriptMovieName[0x100];  // movie name
 
 static inline ScriptNode* NodeAt(int i) { return &gScriptCamNodes[i]; }
 
-static inline ScriptNode* NodeAt(int i);
 
 extern "C" {
 
