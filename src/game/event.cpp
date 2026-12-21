@@ -58,7 +58,7 @@ void DispatchEventQueue(EventQueue* q) {
         for (u32 i = 0; i < 4; i++, handler++) {
             if (*handler) {
                 u8 buf[0x400];
-                memcpy(buf, payload, 0x400);
+                memcpy(buf, payload, sizeof(buf));
                 len = (*handler)(buf);
             }
         }

@@ -3729,7 +3729,7 @@ void TextBox::Draw(void) {
         while (*text) {
             ++lines;
             const char* begin = text;
-            memset(firstPass, 0, 512);
+            memset(firstPass, 0, sizeof(firstPass));
             char* destination = firstPass;
             do {
                 const char* next = NextResourceTextGlyphNew(text);
@@ -3755,7 +3755,7 @@ void TextBox::Draw(void) {
     text = (const char*)context;
     while (*text) {
         const char* begin = text;
-        memset(output, 0, 512);
+        memset(output, 0, sizeof(output));
         int size = 0;
         while (scale * CalculateTextWidth(font, output, (1.0f)) < width && *text && *text != '\n') {
             const char* next = NextResourceTextGlyphNew(text);
@@ -4566,7 +4566,7 @@ void DynoTexWidget::Draw(void) {
 }
 ModelWidget::ModelWidget(UIDesc* desc, const char* name) : UIWidget(desc), name(name), target(0) {
     owned = 0;
-    memset(lastName, 0, 32);
+    memset(lastName, 0, sizeof(lastName));
     ModelView* view = new ("def_ui_model") ModelView(desc);
     target = view;
     owned = 1;
@@ -4575,7 +4575,7 @@ ModelWidget::ModelWidget(UIDesc* desc, const char* name) : UIWidget(desc), name(
 ModelWidget::ModelWidget(UIDesc* desc, MenuCustomView* target, const char* name) : UIWidget(desc), name(name) {
     this->target = target;
     owned = 0;
-    memset(lastName, 0, 32);
+    memset(lastName, 0, sizeof(lastName));
 }
 ModelWidget::~ModelWidget(void) {
     if (owned) {

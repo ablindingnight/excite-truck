@@ -834,7 +834,7 @@ void PlayerDriver::Connect(void) {
     jolt.x = 0.0f;
     jolt.y = 0.0f;
     jolt.z = 0.0f;
-    memset(joltHist, 0, 0x10);
+    memset(joltHist, 0, sizeof(joltHist));
 }
 
 void Recorder::SetThrottle(f32 throttle) {
@@ -867,7 +867,7 @@ void PlayerDriver::Init(CarBody* car, CarDesc* desc) {
     jolt.x = 0.0f;
     jolt.y = 0.0f;
     jolt.z = 0.0f;
-    memset(joltHist, 0, 0x10);
+    memset(joltHist, 0, sizeof(joltHist));
     joltScale = 1.0f;
     GetOrSetOptionFloat(input->OptionSection(), "ff_jolt", &joltScale);
 }

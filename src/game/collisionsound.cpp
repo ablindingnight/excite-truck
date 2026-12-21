@@ -165,7 +165,7 @@ void InitializeCollisionSoundManager() {
 
 void ResetCollisionSounds() {
     ResetCollisionSoundHistory(gCollisionSoundManagerPtr);
-    memset(gCollisionEffectFrames, 0, 0x20);
+    memset(gCollisionEffectFrames, 0, sizeof(gCollisionEffectFrames));
 }
 
 void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& position, const RVec3& inputA,

@@ -18,8 +18,8 @@ void SetScratchOwner(const char* owner) { gScratchOwner = owner; }
 
 void ClearScratchOwner(void) { gScratchOwner = 0; }
 
-void CopyFromScratchBuffer(void* dst) { memcpy(dst, gScratchBuffer, 0x4000); }
+void CopyFromScratchBuffer(void* dst) { memcpy(dst, gScratchBuffer, sizeof(gScratchMemory)); }
 
-void CopyToScratchBuffer(const void* src) { memcpy(gScratchBuffer, src, 0x4000); }
+void CopyToScratchBuffer(const void* src) { memcpy(gScratchBuffer, src, sizeof(gScratchMemory)); }
 
 }  // extern "C"
