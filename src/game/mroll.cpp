@@ -809,8 +809,7 @@ void ColorPick::Draw(void) {
         f32 y;
         CalculateScreenPosition(&x, &y, this->x, this->y);
         f32 w = this->w;
-        f32 h;
-        h = this->h;
+        f32 h = this->h;
         f32 cell = w / 3.5f;
         s32 now = GetElapsedSeconds() * 1000.0f;
         f32 t = Clamp((now - this->time) / 250.0f, 0.0f, 1.0f);
