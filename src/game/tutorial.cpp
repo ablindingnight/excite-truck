@@ -1017,8 +1017,8 @@ inline void Challenge::Collect(void) {
                             if (!t->crossed[n]) {
                                 V2C v;
                                 v.SetXZ(car->vel);
-                                if (v.x * v.x + v.y * v.y > 0.001f) {
-                                    f32 inv = 1.0f / (f32)sqrt(v.x * v.x + v.y * v.y);
+                                if (Len2(v.x, v.y) > 0.001f) {
+                                    f32 inv = 1.0f / (f32)sqrt(Len2(v.x, v.y));
                                     ScaleVector2f(&v, &v, inv);
                                     if (Dot2D(v.x, v.y, t->dir.x, t->dir.y) > 0.1f) {
                                         got++;
@@ -1092,7 +1092,7 @@ static inline f32 InitBoundaryEdgeSquaredLength(const V2* pts, const Bound* boun
     V2 d;
     d.y = b->y - c->y;
     d.x = b->x - c->x;
-    return d.x * d.x + d.y * d.y;
+    return Len2(d.x, d.y);
 }
 
 }  // namespace
@@ -1555,7 +1555,7 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
                 pos = LerpV2(pts[best], pts[next], 0.5f);
                 dir.x = pts[(best + 2) % 3].x - pos.x;
                 dir.y = pts[(best + 2) % 3].y - pos.y;
-                inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
+                inv = 1.0f / (f32)sqrt(Len2(dir.x, dir.y));
                 ScaleVector2f(&dir, &dir, inv);
             }
             if (place->GetBool("on_racingline", 1)) {
@@ -1566,7 +1566,7 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
                 it.Locate(&pos, 0, &h, 0);
                 h.Pos(&pos);
                 h.Dir(&dir);
-                inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
+                inv = 1.0f / (f32)sqrt(Len2(dir.x, dir.y));
                 ScaleVector2f(&dir, &dir, inv);
             }
             CarPlace* placement = (CarPlace*)carp;

@@ -264,7 +264,7 @@ int OffsetIdealLine(IdealLineRes* line, f32 lateral_displacement, f32 lap_center
             IdealPoint* nx = q->next;
             q->dir.x = nx->pos.x - q->pos.x;
             q->dir.y = nx->pos.y - q->pos.y;
-            f32 len = sqrt(q->dir.x * q->dir.x + q->dir.y * q->dir.y);
+            f32 len = sqrt(Len2(q->dir.x, q->dir.y));
             if (0.01f > len) {
                 len = 0.01f;
             }

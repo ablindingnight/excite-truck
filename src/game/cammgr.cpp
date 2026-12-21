@@ -248,9 +248,9 @@ void UpdateCameraRumble(CamLink* link, int paused, ValMatrix* pose, const ValVec
     }
     if (near) {
         f32 a = InvLerp(gCamShakeMinSpeed, gCamShakeFullSpeed, near->driven_wheel_speed);
-        f32 ka = Lerp(0.0f, 1.0f, Clamp(a, 0.0f, 1.0f));
+        f32 ka = LerpClamped(0.0f, 1.0f, a);
         f32 b = InvLerp(gPassByRangeSq, 0.0f, best);
-        f32 k = ka * Lerp(0.0f, 1.0f, Clamp(b, 0.0f, 1.0f));
+        f32 k = ka * LerpClamped(0.0f, 1.0f, b);
         f32 move = gCamShakePosScale * k;
         f32 turn = gCamShakeRotScale * k;
         if (gShakeCamPosition) {
@@ -302,9 +302,9 @@ void UpdateTracksideCamera(CamRec* c, const ValVec3& w, const ValVec3* eye, f32 
     }
     if (near) {
         f32 a = InvLerp(gCamShakeMinSpeed, gCamShakeFullSpeed, near->driven_wheel_speed);
-        f32 ka = Lerp(0.0f, 1.0f, Clamp(a, 0.0f, 1.0f));
+        f32 ka = LerpClamped(0.0f, 1.0f, a);
         f32 b = InvLerp(gPassByRangeSq, 0.0f, best);
-        f32 k = ka * Lerp(0.0f, 1.0f, Clamp(b, 0.0f, 1.0f));
+        f32 k = ka * LerpClamped(0.0f, 1.0f, b);
         f32 move = gCamShakePosScale * k;
         f32 turn = gCamShakeRotScale * k;
         if (gShakeCamPosition) {

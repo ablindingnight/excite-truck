@@ -415,7 +415,7 @@ static inline TreeSet* CreateTreeSet(TListEntry* entry, TreeType* tree_type) {
             r.scale = PSVECMag(&tr->mtx.rot.z);
             r.dx = tr->mtx.rot.z.x;
             r.dz = tr->mtx.rot.z.z;
-            f32 inv = 1.0f / (f32)sqrt(r.dx * r.dx + r.dz * r.dz);
+            f32 inv = 1.0f / (f32)sqrt(Len2(r.dx, r.dz));
             r.dx *= inv;
             r.dz *= inv;
             InitTreeRec(&s->list->data[j], &r, tree_type);

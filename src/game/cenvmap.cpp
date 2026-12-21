@@ -158,7 +158,7 @@ void DrawEnvMapSky(const ValVec3* v, const ValMatrix* f, ValMatrix* out) {
         ValVec3* light_dir = GetLightDirection();
         V2C h;
         h.SetXZ(*light_dir);
-        f32 len = sqrt(h.x * h.x + h.y * h.y);
+        f32 len = sqrt(Len2(h.x, h.y));
         len = MaxF(0.01f, len);
         f32 s = 1.0f / len;
         ScaleVector2f(&h, &h, s);

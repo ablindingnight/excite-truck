@@ -13,6 +13,7 @@
 #include "game/math_types.h"
 #include <math.h>
 #include "game/vec3_inl.h"
+#include "game/mathutil.h"
 
 
 // Mtx33: mtx33.h.
@@ -72,7 +73,7 @@ void DrawBoats(void) {
         bob = sin(3.1415927f * (boat.phase + gPhysicsTime));
         f32 now = gPhysicsTime;
         f32 s = sin(0.5f * (3.1415927f * (boat.phase + now)));
-        roll = 0.017453292f * (6.0f * s);
+        roll = DegToRad(6.0f * s);
         ang.x = roll;
         ang.y = 0.0f;
         ang.z = roll;

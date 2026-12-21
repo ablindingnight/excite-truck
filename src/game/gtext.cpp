@@ -268,7 +268,7 @@ void DrawUiArtItems(const ValMatrix* xform) {
                 AddVec3(&p, p, xform->pos);
             }
             f32 context_scale = GetTopUIContext()->scale;
-            context_scale = (context_scale > 0.001f) ? context_scale : 0.001f;
+            context_scale = MaxF(context_scale, 0.001f);
             f32 inv_scale = 1.0f / context_scale;
             DrawArtPictureRect(escape->art, p.x - 0.5f * (inv_scale * art_item->w - art_item->w),
                                p.y + 0.5f * (inv_scale * art_item->h - art_item->h), p.z, inv_scale * art_item->w,

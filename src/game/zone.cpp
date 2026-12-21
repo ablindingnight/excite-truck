@@ -1167,13 +1167,13 @@ void ProjectGateOntoLine(Gate* gate, Gate* prev, Gate* next) {
 
         d.x = pb.x - pa.x;
         d.y = pb.y - pa.y;
-        len = sqrt(d.x * d.x + d.y * d.y);
+        len = sqrt(Len2(d.x, d.y));
         inv = 1.0f / len;
         ScaleVector2f(&d, &d, inv);
         r.SetXZ(*p);
         e.x = r.x - pa.x;
         e.y = r.y - pa.y;
-        t = d.x * e.x + d.y * e.y;
+        t = Dot2D(d.x, d.y, e.x, e.y);
         r.x = pa.x + d.x * t;
         r.y = pa.y + d.y * t;
         FromGround(p, &r);

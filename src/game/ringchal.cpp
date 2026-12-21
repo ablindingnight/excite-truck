@@ -1387,7 +1387,7 @@ static inline void Sub(V2& r, const V2& a, const V2& b) {
 
 
 static inline void Normalize(V2& v) {
-    f32 inv = 1.0f / (f32)sqrt((v.x * v.x + v.y * v.y));
+    f32 inv = 1.0f / (f32)sqrt(Len2(v.x, v.y));
     ScaleVector2f(&v, &v, inv);
 }
 
@@ -1762,7 +1762,7 @@ inline void ObjSet::CheckTeleport(CollVolume* car) {
         dz = a.y - b.y;
         d.x = dx;
         d.y = dz;
-        f32 distance = sqrt(d.x * d.x + d.y * d.y);
+        f32 distance = sqrt(Len2(d.x, d.y));
         f32 radius = t->radius;
         if (distance < radius) {
             data[cur].triggered = 0;

@@ -1643,7 +1643,7 @@ static inline f32 Angle(const IV2& b, const IV2& a) {
     const IV2* pb = &b;
     IV2 na;
     IV2 nb;
-    f32 la = a.x * a.x + a.y * a.y;
+    f32 la = Len2(a.x, a.y);
     if (!(FAbs(la - 1.0f) <= __float_epsilon[0])) {
         na = a;
         f32 inv = 1.0f / (f32)sqrt(la);
@@ -1652,7 +1652,7 @@ static inline f32 Angle(const IV2& b, const IV2& a) {
     }
     f32 by = b.y;
     f32 bx = b.x;
-    f32 lb = bx * bx + by * by;
+    f32 lb = Len2(bx, by);
     if (!(FAbs(lb - 1.0f) <= __float_epsilon[0])) {
         nb = b;
         f32 inv = 1.0f / (f32)sqrt(lb);

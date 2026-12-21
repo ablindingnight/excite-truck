@@ -496,7 +496,7 @@ void AddRacingLine(IdealLineRes* line, int idx) {
                     o->Init(pt->x, pt->y, sc);
                     smp.Pos(&o->pos);
                     smp.Dir(&o->dir);
-                    f32 inv = 1.0f / (f32)sqrt(o->dir.x * o->dir.x + o->dir.y * o->dir.y);
+                    f32 inv = 1.0f / (f32)sqrt(Len2(o->dir.x, o->dir.y));
                     o->dir.x *= inv;
                     o->dir.y *= inv;
                     o->v = fmod(sc->v * smp.Dist(), 1.0);
