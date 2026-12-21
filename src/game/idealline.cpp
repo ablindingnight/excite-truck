@@ -87,7 +87,7 @@ IdealPoint* FindClosestIdealPoint(V2* position, V2* d, IdealLineRes* line) {
             DotFromOrigin2D(&seg->next->dir, position, &seg->next->pos) < 0.0f) {
             V2 v;
             CalculateVectorDifference(&v, position, &seg->pos);
-            f32 x = __fabs(Dot2D(seg->dir.y, -seg->dir.x, v.x, v.y));
+            f32 x = AbsD(Dot2D(seg->dir.y, -seg->dir.x, v.x, v.y));
             if (x < best) {
                 found = seg;
                 best = x;

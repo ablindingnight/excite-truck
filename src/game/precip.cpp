@@ -885,9 +885,7 @@ void Mist::Update(void) {
         f32 k = -rad * (1.0f / (f32)sqrt(Len2(back.x, back.y)));
         ScaleVector2f(&back, &back, k);
         ValPoint side = back;
-        f32 t = side.x;
-        side.x = side.y;
-        side.y = -t;
+        Perpendicular(&side);
         for (int i = 0; i < count; i++) {
             RVec3* p = &pts[i];
             if (PSVECSquareDistance(p, &center) < rad * rad) {

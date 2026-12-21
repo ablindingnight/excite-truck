@@ -144,9 +144,7 @@ void InitSFLine(void) {
         gSFLineLodBias = log2(1.0f / 3.0f);
         GetStartLine(&gSFLineCenter, &gSFLineAlong);
         gSFLineAcross = gSFLineAlong;
-        f32 t = gSFLineAcross.x;
-        gSFLineAcross.x = gSFLineAcross.y;
-        gSFLineAcross.y = -t;
+        Perpendicular(&gSFLineAcross);
         ResetGroundHint(&h);
         f32 halfScale = 0.5f;
         f32 inner = 0.5f * (0.75f * width);

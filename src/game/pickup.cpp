@@ -383,9 +383,7 @@ inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* manager, co
             // The unit normal of the segment. There is no third vector: perp starts as a copy of dir.
             V2 perp = dir;
             V2 base;
-            f32 x = perp.x;
-            perp.x = perp.y;
-            perp.y = -x;
+            Perpendicular(&perp);
             inv = 1.0f / (f32)sqrt(Len2(perp.x, perp.y));
             ScaleVector2f(&perp, &perp, inv);
             base.x = seg[0].x + dir.x * t;

@@ -1161,7 +1161,7 @@ void PlayerDriver::ReadControls(void) {
     SetCarClutchEngagement(body, MaxF(cl, c));
     if (gAirliftEnabled && input->Airlift()) {
         int calm;
-        calm = FAbs(body->damage) <= __float_epsilon[0];
+        calm = NearZero(body->damage);
         if (!gAirliftHeld && (gAirliftEnabled || calm)) {
             RespawnArenaCar(index);
         }

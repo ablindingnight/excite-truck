@@ -26,6 +26,7 @@
 #include "game/mathutil.h"
 #include <math.h>
 #include "game/movieinfo.h"
+#include "game/nearzero.h"
 
 
 
@@ -383,7 +384,7 @@ extern "C" f32 GetCreditsTextElapsedTime(void) {
     return (-1.0f);
 }
 
-extern "C" int IsCreditsTextDelayOver(void) { return (f32)__fabs((f64)gCreditsFade->value) <= __float_epsilon[0]; }
+extern "C" int IsCreditsTextDelayOver(void) { return NearZero((f64)gCreditsFade->value); }
 
 extern "C" void ResetCreditsPageHoldTime(void) { gCreditsFade->saved = gCreditsHoldTime; }
 

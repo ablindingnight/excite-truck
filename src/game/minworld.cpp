@@ -22,6 +22,7 @@
 #include <math.h>
 #include "game/vec3_inl.h"
 #include "game/v2ops.h"
+#include "game/nearzero.h"
 
 // Ring radius (name unproven). A whole number, so it is loaded, not folded.
 const f32 kMWRingRadius = 325;
@@ -79,7 +80,7 @@ void KeepBodyOnRing(MassSet* body, f32 speed) {
         d.y = 0.0f;
     }
     len = sqrt(Len2(d.x, d.y));
-    if (!(FAbs(len) <= __float_epsilon[0])) {
+    if (!NearZero(len)) {
         f32 k = kMWRingRadius / len;
         ScaleVector2f(&d, &d, k);
     }
@@ -94,7 +95,7 @@ void KeepBodyOnRing(MassSet* body, f32 speed) {
     V2 t = e;
     Perp(&t);
     len = SqrtF(Len2(t.x, t.y));
-    if (!(FAbs(len) <= __float_epsilon[0])) {
+    if (!NearZero(len)) {
         f32 k = speed / len;
         ScaleVector2f(&t, &t, k);
     }

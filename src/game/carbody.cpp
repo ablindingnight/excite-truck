@@ -2238,7 +2238,7 @@ void CarBody::OnImpulse(const RVec3* imp, const RVec3* at, int kind, void* other
                 PSVECNormalize(&dir, &dir);
             }
             f32 car_speed = AbsD(PSVECDotProduct(&dir, &vel));
-            f32 other_speed = __fabs(PSVECDotProduct(&dir, &((CarBody*)other)->vel));
+            f32 other_speed = AbsD(PSVECDotProduct(&dir, &((CarBody*)other)->vel));
             f32 speed_delta = other_speed - car_speed;
             if (speed_delta > Mph(15.0f) && other_speed > 1.5f * car_speed) {
                 scale = MinF(other_speed / MaxF(car_speed, 0.001f), 5.0f);

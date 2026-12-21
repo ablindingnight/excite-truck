@@ -21,6 +21,7 @@
 #include "game/haschild.h"
 #include "game/timedkey.h"
 #include "game/uiapi.h"
+#include "game/swap.h"
 
 
 
@@ -428,9 +429,7 @@ void UiAnimeWindowCallback(int which, f32* out, f32 t) {
         out[0] = gCurrentUiAnimeState->present ? gCurrentUiAnimeState->present->Length() : 0.0f;
         out[1] = gCurrentUiAnimeState->unpresent ? gCurrentUiAnimeState->unpresent->Length() : 0.0f;
         if (!gCurrentUiAnimeState->reverse) {
-            f32 presentLength = out[0];
-            out[0] = out[1];
-            out[1] = presentLength;
+            Swap(out[0], out[1]);
         }
         if (gCurrentUiAnimeState->flags[0x1F]) {
             out[0] = 0.0f;

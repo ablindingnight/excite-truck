@@ -25,6 +25,7 @@
 #include <math.h>
 #include "game/clamp01.h"
 #include "game/vec3_inl.h"
+#include "game/nearzero.h"
 
 extern f32 gCamLiftParams[];
 
@@ -574,7 +575,7 @@ void UpdateChaseCameraView(CamRec* c) {
     if (FAbs(on - c->view_direction_state) <= __float_epsilon[0]) {
         f32 altitude = c->car->forwardSpeed;
         int below = altitude < -0.1f;
-        int moving = !(FAbs(on) <= __float_epsilon[0]);
+        int moving = !NearZero(on);
         ValVec3 d;
         SubtractVec3(&d, target, c->trailPose.pos);
         f32 len = PSVECMag(&d);

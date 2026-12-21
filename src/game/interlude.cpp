@@ -58,6 +58,7 @@ class LineFollower;
 #include "game/rotvec.h"
 #include "game/plainvec.h"
 #include "game/v2.h"
+#include "game/nearzero.h"
 #include "game/floatops.h"
 #include "game/units.h"
 #include "game/clamp01.h"
@@ -439,7 +440,7 @@ f32 TruncateToHundredths(f32 t) {
     return (int)(t * PowInt(2, 10.0f)) / d;
 }
 
-int FloatsNearlyEqual(f32 a, f32 b) { return FAbs(a - b) <= __float_epsilon[0]; }
+int FloatsNearlyEqual(f32 a, f32 b) { return NearZero(a - b); }
 
 f32 RadiansToDegrees(f32 x) { return 180.0f * x / 3.1415927f; }
 

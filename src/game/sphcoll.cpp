@@ -2046,13 +2046,13 @@ void SphereGroup::Collide(CollShape* other) {
     } else if (type == 'BOX ') {
         RVec3 d;
         FromBoxCentre(&d, this, (BoxShape*)other);
-        f32 xDistance = __fabs(PSVECDotProduct(&d, &other->frame->rot.x));
+        f32 xDistance = AbsD(PSVECDotProduct(&d, &other->frame->rot.x));
         f32 xExtent = ((BoxShape*)other)->half.x;
         f32 xLimit = this->radius + xExtent;
         if (!(xDistance < xLimit)) {
             return;
         }
-        f32 zDistance = __fabs(PSVECDotProduct(&d, &other->frame->rot.z));
+        f32 zDistance = AbsD(PSVECDotProduct(&d, &other->frame->rot.z));
         f32 zExtent = ((BoxShape*)other)->half.z;
         f32 zLimit = this->radius + zExtent;
         if (zDistance < zLimit) {

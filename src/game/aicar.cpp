@@ -1984,7 +1984,7 @@ int CheckFollowTarget(AIDriver* driver, const NearCar* nearby_car) {
     }
     if (ok && id != driver->rival) {
         v = GetPredictedLineX(nearby_car);
-        ax = __fabs(v);
+        ax = AbsD(v);
         lim = driver->now.lateral + nearby_car->rel.x;
         dist = (f32)ax;
         w = 5.0f + driver->now.laneHalf;
