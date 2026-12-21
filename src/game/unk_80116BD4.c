@@ -317,14 +317,14 @@ u32 high1secrate(s32 count, u32 *values, s32 offset, s32 *outIndex, s32 *outFlag
     return maxDiff;
 }
 
-s32 bink_get_priority_sound(s32 arg0, s32 arg1) {
+s32 bink_get_priority_sound(PtrInt arg0, s32 arg1) {
     StreamPlayer *p = (StreamPlayer *)((u8 *)arg0 - ((u8 *)((StreamPlayer *)arg0)->queue - (u8 *)arg0));
     s32 v = p->tick;
     return v != arg1 ? -1 - v : 0;
 }
 
 // Queue callback: `arg0` is the player's queue entry; feeds the player's tracks and stores the tick.
-void bink_sound_callback(s32 arg0, s32 arg1) {
+void bink_sound_callback(PtrInt arg0, s32 arg1) {
     // container-of: the player that owns this queue entry
     StreamPlayer *p = (StreamPlayer *)((u8 *)arg0 - ((u8 *)((StreamPlayer *)arg0)->queue - (u8 *)arg0));
     if (p->numTracks) checksound(p);
