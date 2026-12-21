@@ -119,7 +119,7 @@ public:
             if (drive_status == 0) {
                 break;
             }
-            OSReport(("filecd: DVD status = %d\n"), drive_status);
+            OSReport("filecd: DVD status = %d\n", drive_status);
             VIFlush();
             VIWaitForRetrace();
         }
