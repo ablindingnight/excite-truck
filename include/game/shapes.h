@@ -9,9 +9,8 @@
 #include "game/sphcoll.h"
 #include "game/maxf.h"
 
-// The collision shape classes (sphcoll.cpp defines their members and emits their vtables). One declaration for
-// every unit that builds or uses them (port ODR work, 2026-11-16). Constructors other units inline are declared
-// inline here. Class and field names are unproven unless noted.
+// Collision shape hierarchy (defined in sphcoll.cpp; used by cars, obstacles, and world geometry).
+// Class and field names unproven unless noted.
 
 class PSys;
 

@@ -1,8 +1,6 @@
 #ifndef GAME_SLIDERITEM_H
 #define GAME_SLIDERITEM_H
-// MenuRange + SliderItem: one declaration for the units that each carried an identical copy (opsound, uioptions).
-// Port ODR work, 2026-11-17. Included where MenuRange was (MenuItem's inline range constructor uses it before
-// SliderItem). Names unproven.
+// Slider range and menu-row helper structs (used by menu and opsound). Names unproven.
 #include "game/common.h"
 
 struct MenuRange {

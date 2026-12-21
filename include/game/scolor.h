@@ -1,7 +1,6 @@
 #ifndef GAME_SCOLOR_H
 #define GAME_SCOLOR_H
-// SColor: one declaration for the units that each carried an identical copy (smoke, stuntpart). Port ODR work,
-// 2026-11-16 (samesize.py). Names unproven.
+// Floating-point RGB colour triple for particle systems. Names unproven.
 #include "game/common.h"
 
 struct SColor {

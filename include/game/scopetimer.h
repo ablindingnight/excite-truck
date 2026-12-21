@@ -1,12 +1,9 @@
 #ifndef GAME_SCOPETIMER_H
 #define GAME_SCOPETIMER_H
-// ScopeTimer: one declaration for the units that each carried an identical copy (groundvis, xlobj). Port ODR work,
-// 2026-11-16 (samesize.py). Names unproven.
+// Scoped diagnostic timer that logs slow blocks (used by groundvis and xlobj). Names unproven.
 #include "game/common.h"
 #include "game/kernel.h"
 #include "game/log.h"
-
-// Self-contained for the PC build (port ODR check, 2026-11-17).
 
 // Times a block and reports it when it runs long.
 struct ScopeTimer {

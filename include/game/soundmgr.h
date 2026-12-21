@@ -1,6 +1,7 @@
 #ifndef GAME_SOUNDMGR_H
 #define GAME_SOUNDMGR_H
 
+// Sound manager lists and audio subsystem interface (soundmgr.cpp; drives Mixer and GameSound instances).
 #include "game/common.h"
 #include "game/bgobject.h"
 #include "game/listener.h"

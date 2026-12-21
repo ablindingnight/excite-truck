@@ -1,6 +1,7 @@
 #ifndef GAME_STATBAR_H
 #define GAME_STATBAR_H
 
+// Vehicle stat-bar menu widget helpers (used by garage and mroll).
 #include <string.h>
 #include "game/common.h"
 #include "game/uidraw.h"

@@ -1,6 +1,7 @@
 #ifndef GAME_STATISTIC_H
 #define GAME_STATISTIC_H
 
+// Tracked career/race statistic wrapper class (stats.cpp; used by awards, carpick, evpath, mstats, recscreen).
 #include "game/common.h"
 #include "game/vehchoice.h"
 

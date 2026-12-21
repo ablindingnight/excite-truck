@@ -1,7 +1,7 @@
 #ifndef GAME_SHADOWLOD_H
 #define GAME_SHADOWLOD_H
-// One shadow level of detail: a model and the distance it is used to (carmodel.cpp stores the distance, wheelmod.cpp
-// its square). Shared by carmodel.h and wheelmod (port ODR). Names unproven.
+// Shadow LOD entry: model handle and cutoff distance (squared in wheelmod.cpp; used by carmodel and
+// wheelmod). Names unproven.
 #include "game/common.h"
 
 struct ShadowLod {

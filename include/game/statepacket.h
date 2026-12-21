@@ -1,5 +1,7 @@
 #ifndef GAME_STATEPACKET_H
 #define GAME_STATEPACKET_H
+
+// Per-frame player physics/input state packets (used by playcar, physreplay, phystask, gamemode).
 #include "game/world.h"
 #include "game/raceopts.h"
 #include "game/event.h"

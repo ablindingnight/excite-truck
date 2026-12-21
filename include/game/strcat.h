@@ -1,8 +1,6 @@
 #ifndef GAME_STRCAT_H
 #define GAME_STRCAT_H
-// Bounded append: walks to dst's terminator counting n down, then SafeStrCopy's the rest (carmodel, keyboard, locale,
-// res, tevbink, uianime carried identical copies as StrCat/StrNCat). One definition for the port (aids audit 3,
-// 2026-11-17: each unit converted only where code-identical).
+// Bounded string append built on SafeStrCopy (used by carmodel, keyboard, locale, res, tevbink, uianime).
 #include "game/strcopy.h"
 
 /* Helper name unproven */

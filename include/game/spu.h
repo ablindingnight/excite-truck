@@ -1,5 +1,7 @@
 #ifndef GAME_SPU_H
 #define GAME_SPU_H
+
+// Low-level Wii AX/DSP voice and audio output-mode interface (spu.cpp; called by voicesnd, mixer, sdmp3, kernel).
 #include "game/common.h"
 
 enum SpuOutputModeCacheState {

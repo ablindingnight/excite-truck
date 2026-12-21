@@ -5,8 +5,8 @@
 #include "game/carbody.h"
 #include "game/collshape.h"
 
-// The player/AI-driven car body (springcar.cpp; vtable there): a CarBody steered by an IDriver, kept on the track
-// by spring walls and a lift. One declaration for every unit (port ODR work, 2026-11-16). Names unproven.
+// Player/AI-driven CarBody subclass steered by an IDriver with track spring walls and lift
+// (springcar.cpp). Names unproven.
 
 class SpringCar;
 class IDriver;  // idriver.h

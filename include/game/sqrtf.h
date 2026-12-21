@@ -1,7 +1,6 @@
 #ifndef GAME_SQRTF_H
 #define GAME_SQRTF_H
-// A float square root through the double sqrt (minworld, pickup, ball). One definition for the port
-// (aids audit 2, 2026-11-17: the three units carried identical copies).
+// Single-precision square root wrapper over double sqrt (used by minworld, pickup, and ball).
 #include "types.h"
 
 extern "C" {

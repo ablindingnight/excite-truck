@@ -1,7 +1,6 @@
 #ifndef GAME_SOUNDSAMPLE_H
 #define GAME_SOUNDSAMPLE_H
-// SoundSample: one declaration for the units that each carried an identical copy (sounddash, voicesnd). Port ODR work,
-// 2026-11-16 (samesize.py). Names unproven.
+// Named audio sample descriptor with playback volume (used by sounddash and voicesnd). Names unproven.
 #include "game/common.h"
 
 struct SoundSample {
