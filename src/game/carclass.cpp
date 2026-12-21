@@ -1,6 +1,5 @@
-// Car classes (0x8013C748-0x8013C9F4): the SUV/Truck/Featherweight/Heavyweight/Extreme classes, each
-// bound to its table in carclass.val, and the lookup of a chassis's class. Names are guesses.
-// Used by driver and davmap when picking vehicles.
+// Car classes: the SUV/Truck/Featherweight/Heavyweight/Extreme classes, each bound to its table
+// in carclass.val, and chassis class lookup. Called by: davmap, driver, eve, garage, mroll, unlkmenu.
 #include <string.h>
 #include "game/common.h"
 #include "game/carclass.h"

@@ -1,9 +1,7 @@
-// Background tasks (0x80127B5C-0x801281A0, "bg:" in its messages): up to ten per-frame hooks, each a
-// plain function or an object with an Update method, run once a frame (or when 16 ticks have passed);
-// removals during a run are deferred. Names are guesses.
-// Run through unk_80127398: UpdateSystem (when due) and UpdateSystemNow (at once, from FinishVideoFrame).
-// Panics with "bg: too many tasks" when full. Main functions: RegisterBackgroundTask,
-// RegisterBgTaskObject, UpdateBackgroundTasks. Tasks include joy, music, mp3, memcard and the sound manager.
+// Background tasks ("bg:" in its messages): up to ten per-frame hooks, each a plain function or an
+// object with an Update method, run once a frame (or when 16 ticks have passed); removals during a run
+// are deferred. Run through unk_80127398 (UpdateSystem / UpdateSystemNow); panics with "bg: too many
+// tasks" when full. Called by: engsnd, gx, joy, kernel, musicplr, res, rmemcard, sdmp3, soundmgr.
 #include "game/bg.h"
 #include "game/common.h"
 #include "game/kernel.h"

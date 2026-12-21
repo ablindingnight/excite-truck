@@ -1,7 +1,6 @@
-// Car gearboxes (0x801D14EC-0x801D1C68): a Drawable that owns one gearbox per car. Each gearbox takes
-// its ratios from the car, finds the upshift speeds by sweeping the engine curve (carelem) until the
-// next gear pulls harder, and shifts automatically with a short delay between shifts. Names are
-// guesses apart from the "carelmgr"/"carelem" tags.
+// Car gearboxes: a Drawable that owns one gearbox per car. Each gearbox takes its ratios from the car,
+// finds the upshift speeds by sweeping the engine curve (carelem) until the next gear pulls harder,
+// and shifts automatically with a short delay between shifts. Called by: carbody, phystask.
 #include "game/raceopts.h"
 #include "game/mem.h"
 #include <stdlib.h>

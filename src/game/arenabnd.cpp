@@ -1,8 +1,6 @@
-// Arena bounds (0x8013990C-0x8013A1E8): polygon bounds read from "boundN" entries of value tables
-// ("x, y" pairs), point-in-polygon tests against one bound or a whole set, and the per-event external
-// table lookup. Names are guesses apart from the message prefixes.
-// Race modes and boost pads use it to tell whether a truck is inside an area (users include
-// crushmaster, boostman, deity and orbit).
+// Arena bounds: polygon bounds read from "boundN" entries of value tables ("x, y" pairs),
+// point-in-polygon tests against one bound or a whole set, and the per-event external table lookup.
+// Called by: actseq, boostman, crushmaster, deity, ilresmgr, orbit. Names are guesses apart from prefixes.
 #include "game/arenabnd.h"
 #include <stdio.h>
 #include <string.h>

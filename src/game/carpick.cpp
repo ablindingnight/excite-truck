@@ -1,5 +1,5 @@
-// Car pick screen (0x8025E034-0x8025FE8C): the car icon grid ("caricona.art", "caricons0.tex", ...)
-// with the chassis/uv fields. Names are guesses apart from the strings.
+// Car pick screen: the car icon grid ("caricona.art", "caricons0.tex", ...) with chassis/UV fields
+// and time-records vehicle picker. Called by: recscreen. Names are guesses apart from the strings.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"

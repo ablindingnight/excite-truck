@@ -1,6 +1,6 @@
-// Collision volumes (0x80179D08-0x8017B0B0): a physics object's set of collision shapes with its world
-// transform (and last frame's), plus the box volume ("box-volume" shapes). Some CollVolume virtuals live in
-// the neighbouring physics object unit. Names are guesses apart from the strings.
+// Collision volumes: a physics object's set of collision shapes with its world transform (and last
+// frame's), plus the box volume ("box-volume" shapes). Some CollVolume virtuals live in the
+// neighbouring physics object unit. Names are guesses apart from the strings.
 #include "game/quat.h"
 #include "game/common.h"
 #include "game/mem.h"

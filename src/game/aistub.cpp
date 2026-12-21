@@ -1,5 +1,5 @@
-// AI hooks (0x8013A1E8-0x8013A264): empty per-race and per-car callbacks the AI driver calls into.
-// Names are guesses.
+// AI hooks: empty per-race and per-car callbacks the AI driver calls into.
+// Called by: aidriver, gameloop, physics. Names are guesses.
 #include "game/aistub.h"
 #include "game/common.h"
 #include "game/moduletag.h"

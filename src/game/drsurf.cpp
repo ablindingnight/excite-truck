@@ -1,9 +1,8 @@
-// Surface drawing (0x802D3F34-0x802D7564, "drgc/surf"): draws NDL2 surfaces through their display lists,
-// one path per vertex format - plain, two-bone weighted (bone deltas or skin matrices), morph targets,
-// "y-morph" wobble, shadow-volume extrusion and the distance-faded environment layer. Large deformed
-// meshes are queued and run through the locked cache in one batch. Also loads (byte-swaps and relocates)
-// surfaces and builds and caches the per-format vertex descriptor display lists. Names are guesses apart
-// from the strings.
+// Surface drawing ("drgc/surf"): draws NDL2 surfaces through their display lists, one path per vertex
+// format - plain, two-bone weighted (bone deltas or skin matrices), morph targets, "y-morph" wobble,
+// shadow-volume extrusion and the distance-faded environment layer. Large deformed meshes are queued
+// and run through the locked cache in one batch. Also loads (byte-swaps and relocates) surfaces and
+// builds/caches per-format vertex descriptor display lists. Called by: drtex, gndtex, gx, model, mrender.
 #include "game/bonemgr.h"
 #include "game/drsurf.h"
 #include "game/byteswap.h"

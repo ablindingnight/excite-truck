@@ -1,5 +1,5 @@
-// A small association table (0x801D0BE4-0x801D0CF0): up to 16 (key, key) -> pointer entries with lookup,
-// insert and remove-by-value. Names are guesses.
+// A small association table: up to 16 (key, key) -> pointer entries with lookup,
+// insert and remove-by-value. Called by: ball, physics, playcar. Names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
 

@@ -1,7 +1,7 @@
-// Car rivals (0x8027AA08-0x8027ABF8): when enabled, each racing car looks through the other cars of
-// the current race and picks the one it rates lowest in its registry map; past a threshold the pair
-// is reported (to a hook that is empty in the shipped game). The unit's other data is unreferenced
-// here (its users were stripped). Names are guesses.
+// Car rivals: when enabled, each racing car looks through the other cars of the current race and picks
+// the one it rates lowest in its registry map; past a threshold the pair is reported (to a hook that is
+// empty in the shipped game). The unit's other data is unreferenced here (its users were stripped).
+// Called by: aiskill, carbody, cartags, overlay, physdriver, racing. Names are guesses.
 #include "game/common.h"
 #include "game/carrival.h"
 #include "game/moduletag.h"

@@ -1,4 +1,5 @@
-// A small unit (0x802E7770-0x802E77B8): runs an optional callback, plus empty hooks. Names are guesses.
+// A small callback-hook unit: runs an optional callback, plus empty hooks.
+// Called by: kernel, spu. Names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
 

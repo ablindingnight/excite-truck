@@ -1,5 +1,5 @@
-// Two listener registries (0x801D0590-0x801D0BE4): objects add themselves and get broadcast
-// callbacks; car events are only forwarded for car-type objects. Names are guesses.
+// Two listener registries: objects add themselves and get broadcast callbacks; car events are only
+// forwarded for car-type objects. Called by: actseq, betarace, modeinl, obstacles, sphcoll, treehit.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/carbody.h"

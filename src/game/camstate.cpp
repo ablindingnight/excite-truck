@@ -1,5 +1,5 @@
-// Camera states (0x80273B4C-0x80276068): the physics camera's per-mode state objects and their
-// update routines. Names are guesses.
+// Camera states: the physics camera's per-mode state objects and their update routines.
+// Called by: cammgr, physcam. Names are guesses.
 #include "game/camfov.h"
 #include "game/namedcam.h"
 #include "game/camstate.h"

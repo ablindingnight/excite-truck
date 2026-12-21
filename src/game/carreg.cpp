@@ -1,5 +1,5 @@
-// A registry of up to 12 objects looked up by id (0x8027ABF8-0x8027AD4C), plus small accessors on
-// the registered objects. Names are guesses.
+// A registry of up to 12 objects looked up by id, plus small accessors on the registered objects.
+// Called by: carrival, cartags. Names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/carreg.h"

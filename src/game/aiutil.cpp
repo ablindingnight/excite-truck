@@ -1,5 +1,5 @@
-// Small 2D vector helpers and stubs (0x80160B14-0x80160CE4), next to a 20-entry pointer list that nothing
-// here uses any more. Names are guesses.
+// Small 2D vector helpers and stubs, next to a 20-entry pointer list that nothing
+// here uses any more. Called by: boostman, xlobj. Names are guesses.
 #include "game/common.h"
 #include "game/mem.h"
 #include "game/moduletag.h"

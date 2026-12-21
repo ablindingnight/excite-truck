@@ -1,6 +1,6 @@
 // Catch-up acceleration control for two bodies moving along a line. A quadratic intersection-time
 // solver feeds the acceleration correction, including when the leading body stops before interception.
-// Names are guesses.
+// Called by: interlude. Names are guesses.
 #include "game/common.h"
 #include "game/catchup.h"
 #include "game/moduletag.h"

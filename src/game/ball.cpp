@@ -1,7 +1,7 @@
-// Ball (0x8017D378-0x8017EB80): the "Ball" physics object, a rigid sphere ("ball-volume") parked under the
-// track per car. A player drops or throws it ("Arming" -> "Press" status), and it explodes on a hard enough
-// hit, pushing every body within range away ("explode.sfx"). Also registered as a status/input listener for
-// its car. Names are guesses apart from the strings.
+// Ball: the "Ball" physics object, a rigid sphere ("ball-volume") parked under the track per car.
+// A player drops or throws it ("Arming" -> "Press" status), and it explodes on a hard enough hit,
+// pushing every body within range away ("explode.sfx"). Registered via assoc as an IBallListener.
+// Called by: phystask, playcar. Names are guesses apart from the strings.
 #include "game/mem.h"
 #include "game/physics.h"
 #include "game/idealline.h"

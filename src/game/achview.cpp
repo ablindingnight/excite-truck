@@ -1,6 +1,6 @@
-// Achievements viewer (0x80259148-0x8025C028): the trophy cabinet ("trophy", "cnt1".."cnt3",
+// Achievements viewer: the trophy cabinet ("trophy", "cnt1".."cnt3",
 // "MenuDoAchievementsViewer: bad return value %d ...") with its camera orbit and trophy spin
-// helpers. Names are guesses apart from the strings.
+// helpers. Called by: pathcareer, recscreen. Names are guesses apart from the strings.
 #include "game/gx.h"
 #include "game/achieve.h"
 #include "game/drtex.h"
