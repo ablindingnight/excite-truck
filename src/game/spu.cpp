@@ -460,7 +460,7 @@ void SpuBegin(void) {
     float *vol;
     int i;
     AXVPB *vpb;
-    void *zero;
+    unsigned char *zero;
 
     DebugPrint("+SpuBegin");
     gSpuOutputMode = kSoundStereo;
@@ -493,7 +493,7 @@ void SpuBegin(void) {
     zero = new ("zero_buf") unsigned char[0x20000];
     memset(zero, 0, 0x20000);
     CopyToAram((void *)(UPtrInt)(u32)gSpuZeroAram, zero, 0x20000, 1);
-    operator delete[](zero);
+    delete[] zero;
     AXRegisterCallback(RefillStreamingVoiceBuffers);
     InitDtk();
     OSCreateAlarm(&gSpuAlarm);
