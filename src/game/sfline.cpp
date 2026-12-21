@@ -159,7 +159,7 @@ void InitSFLine(void) {
                 V2 q;
                 SFCorner(&q, &gSFLineCenter, &gSFLineAlong, &gSFLineAcross, 1.5f * j, 1.5f * i - (width * halfScale));
                 V2C d(q.x - gSFLineCenter.x, q.y - gSFLineCenter.y);
-                f32 a = ((f32)sqrt(d.x * d.x + d.y * d.y) - inner) / range;
+                f32 a = ((f32)sqrt(Len2(d.x, d.y)) - inner) / range;
                 if (one < a) {
                     a = one;
                 }

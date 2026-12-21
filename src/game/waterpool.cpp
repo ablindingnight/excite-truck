@@ -462,7 +462,7 @@ extern "C" void SplashCarInWater(EfxCar* car) {
         V2C flat;
         AddScaledVec3(&v, v, car->m.rot.y, up);
         flat.Set(car->vel.x, car->vel.z);
-        f32 s = SqrtF(flat.x * flat.x + flat.y * flat.y);
+        f32 s = SqrtF(Len2(flat.x, flat.y));
         int n = (int)(0.25f * s) < 6 ? (int)(0.25f * s) : 6;
         for (int k = 0; k < n; k++) {
             ValVec3 q = p;
@@ -729,7 +729,7 @@ void SplashBodyInPool(WaterPool* pool, const ValVec3* position, const ValVec3* v
     }
     d.Set(position->x - pool->origin.x, position->z - pool->origin.z);
     v.Set(vel->x, vel->z);
-    f32 s2 = v.x * v.x + v.y * v.y;
+    f32 s2 = Len2(v.x, v.y);
     if (AbsFloat(s2) <= __float_epsilon[0]) {
         return;
     }

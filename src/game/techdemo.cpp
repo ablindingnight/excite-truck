@@ -6,6 +6,7 @@
 #include "game/arenabnd.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "game/carbody.h"
 #include "game/mem.h"
 #include "game/ground.h"
@@ -158,7 +159,7 @@ inline void TechDemoMaster::Start(void) {
             zone->done = 0;
             {
                 V2C e(b->pts[0].x - b->pts[2].x, b->pts[0].y - b->pts[2].y);
-                best = e.x * e.x + e.y * e.y;
+                best = Len2(e.x, e.y);
             }
             V2 d;
             s16 h[4];
@@ -167,7 +168,7 @@ inline void TechDemoMaster::Start(void) {
                 dx = b->pts[edge].x - b->pts[edge + 1].x;
                 d.x = dx;
                 d.y = dy;
-                f32 len = d.x * d.x + d.y * d.y;
+                f32 len = Len2(d.x, d.y);
                 if (len > best) {
                     best = len;
                     start = edge;

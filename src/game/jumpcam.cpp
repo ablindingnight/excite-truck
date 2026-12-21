@@ -147,7 +147,7 @@ void HandleJumpCameraActivation(int player) {
             for (i = 0; i < gJumpCamPointCount && !found; i++) {
                 JumpPt* j = &gJumpCamPoints[i];
                 V2C d(p.x - j->x, p.y - j->z);
-                if (d.x * d.x + d.y * d.y < Sq(j->rad)) {
+                if (Len2(d.x, d.y) < Sq(j->rad)) {
                     s->jump = i;
                     found = 1;
                     s->time = now;

@@ -2420,7 +2420,7 @@ inline void BetaMaster::LoadPuddles(void) {
                 f32 dx = pts[j].x - c.x;
                 d.y = dy;
                 d.x = dx;
-                dd = d.x * d.x + d.y * d.y;
+                dd = Len2(d.x, d.y);
                 maxd = MaxF(maxd, dd);
             }
             r = sqrt(maxd);
@@ -2578,7 +2578,7 @@ inline Pickup::Pickup(ValueNode* node) {
             f32 len;
             dir.x = s0->dir.x + ts.t * (s0->next->dir.x - s0->dir.x);
             dir.y = Lerp(s0->dir.y, s0->next->dir.y, ts.t);
-            len = sqrt(dir.x * dir.x + dir.y * dir.y);
+            len = sqrt(Len2(dir.x, dir.y));
             dir.x *= 1.0f / len;
             dir.y *= 1.0f / len;
             fwd.x = m.rot.z.x;

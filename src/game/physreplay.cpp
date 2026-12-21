@@ -95,7 +95,7 @@ static inline f32 ReplayFraction(u32 packed_fraction) {
 
 static inline f32 Unpack(u32 packed_fraction, f32 lo, f32 hi) {
     const f32 f = ReplayFraction(packed_fraction);
-    return lo + f * (hi - lo);
+    return Lerp(lo, hi, f);
 }
 
 static inline f32 UnpackX(u32 packed_fraction) {

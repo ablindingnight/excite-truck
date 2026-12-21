@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/floatops.h"
 #include "game/res.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -93,7 +94,7 @@ public:
         if (sscanf(s, "%f, %f", &a, &b) != 2) {
             GamePanic("Bad scale value \"%s\" for \"%s\" in \"%s\"", s, key, GetName());
         }
-        return a + t * (b - a);
+        return Lerp(a, b, t);
     }
     virtual ValVec3 GetVec3(const char* key) {
         ValVec3 v;

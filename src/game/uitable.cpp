@@ -197,7 +197,7 @@ f32 FloatValue::GetFrac(void) { return (*value - min) / (max - min); }
 
 void FloatValue::SetFrac(f32 fraction) {
     f32 s = step;
-    *value = s * (int)(0.5f + (min + fraction * (max - min)) / s);
+    *value = s * (int)(0.5f + (Lerp(min, max, fraction)) / s);
 }
 
 void IntValue::Format(char* buf, int size) { sprintf(buf, fmt, *value); }

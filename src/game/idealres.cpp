@@ -231,7 +231,7 @@ f32 GetLapDistanceFalloff(f32 a, f32 lap, f32 b, f32 radius) {
 
 static inline f32 NextDist(const IdealPoint* point) {
     V2C d(point->pos.x - point->next->pos.x, point->pos.y - point->next->pos.y);
-    return sqrt(d.x * d.x + d.y * d.y);
+    return sqrt(Len2(d.x, d.y));
 }
 
 int OffsetIdealLine(IdealLineRes* line, f32 lateral_displacement, f32 lap_center, f32 radius) {

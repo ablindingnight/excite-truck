@@ -196,7 +196,7 @@ public:
         f32 t = Clamp((now - time) / 250.0f, 0.0f, 1.0f);
         f32 e = Ease(t);
         time = now;
-        pos = pos + e * (target - pos);
+        pos = Lerp(pos, target, e);
         target = color;
     }
 

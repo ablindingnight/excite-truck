@@ -60,7 +60,7 @@ static inline void PlaceBall(const ILPos& pos, V2* xz, f32 off) {
     xz->y = Lerp(pos.seg->pos.y, pos.seg->next->pos.y, pos.t);
     dir.x = Lerp(pos.seg->dir.x, pos.seg->next->dir.x, pos.t);
     dir.y = Lerp(pos.seg->dir.y, pos.seg->next->dir.y, pos.t);
-    inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
+    inv = 1.0f / (f32)sqrt(Len2(dir.x, dir.y));
     dir.x *= inv;
     dir.y *= inv;
     {

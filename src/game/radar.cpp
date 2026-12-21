@@ -113,7 +113,7 @@ void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
         return;
     }    h.SetXZ(cam->rot.z);
 
-    len = 1.0f / (f32)sqrt(h.x * h.x + h.y * h.y);
+    len = 1.0f / (f32)sqrt(Len2(h.x, h.y));
     h.x *= len;
     h.y *= len;
     m.rot.z.y = 0.0f;
@@ -141,7 +141,7 @@ void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
             MulVecT(&v, &car->mtx.rot.z, &m.rot);
             d.SetXZ(v);
             d.y *= -1.0f;
-            len = sqrt(d.x * d.x + d.y * d.y);
+            len = sqrt(Len2(d.x, d.y));
             if (0.01f > len) {
                 len = 0.01f;
             }

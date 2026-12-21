@@ -140,7 +140,7 @@ void UpdateShadowAlpha(void) {
             alpha = s->alpha;
             f32 t = (dist - s->radius - zero) / range;
             t = Clamp(t, zero, one);
-            alpha = alpha + t * (zero - alpha);
+            alpha = Lerp(alpha, zero, t);
         } else {
             alpha = s->alpha;
         }

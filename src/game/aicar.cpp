@@ -215,7 +215,7 @@ void TransformPoint2DToWorld(V2* out, const V2* in, const ValMatrix* frame) {
     V2 r;
     dir.SetXZ(frame->rot.z);
 
-    f32 len = (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
+    f32 len = (f32)sqrt(Len2(dir.x, dir.y));
     len = MaxF(0.01f, len);
     f32 inv = 1.0f / len;
     dir.x *= inv;
@@ -242,7 +242,7 @@ void TransformPointToLocalXZ(V2* out, const V2* in, const ValMatrix* frame) {
     V2 rel;
     dir.SetXZ(frame->rot.z);
 
-    f32 len = (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
+    f32 len = (f32)sqrt(Len2(dir.x, dir.y));
     len = MaxF(0.01f, len);
     f32 inv = 1.0f / len;
     dir.x *= inv;
@@ -1128,7 +1128,7 @@ void UpdateAiDriveTarget(AIDriver* driver) {
     f32 y = driver->drive.target.y;
     driver->drive.dir.x = x;
     driver->drive.dir.y = y;
-    f32 l = (f32)sqrt(x * x + y * y);
+    f32 l = (f32)sqrt(Len2(x, y));
     l = MaxF(0.01f, l);
     f32 inv = 1.0f / l;
     driver->drive.dir.x = driver->drive.dir.x * inv;
@@ -1801,7 +1801,7 @@ void SteerAIAroundObstacles(AIDriver* driver, V2* target_pos) {
         V2 hit;
         V2C dir;
         dir.SetXZ(car->world.rot.x);
-        f32 l = (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
+        f32 l = (f32)sqrt(Len2(dir.x, dir.y));
         l = MaxF(0.01f, l);
         f32 inv = 1.0f / l;
         dir.x *= inv;
@@ -2187,7 +2187,7 @@ static inline f32 PassingEaseLow(void) { return gAiCarLength; }
 static inline void EaseAndNudge(AITarget* target, f32 b, AIDriver* driver, f32 lo, f32 hi, f32 x) {
     f32 y = target->k;
     f32 k = Clamp((driver->pass.nextDist - lo) / (hi - lo), 0.0f, 1.0f);
-    target->k = b + (y - b) * k;
+    target->k = Lerp(b, y, k);
     if (driver->avoid.right.valid) {
         driver->pass.hold = 30;
     }
@@ -2230,7 +2230,7 @@ void UpdateAiPass(AIDriver* driver, AITarget* target) {
                 base_speed = driver->pass.CarSpeed();
                 f32 k = Clamp((driver->pass.nextDist - lo) / (hi - lo), 0.0f, 1.0f);
                 // PROVISIONAL: shared result name/scope unproven; both real stores consume it.
-                f32 easedSpeed = base_speed + (target_speed - base_speed) * k;
+                f32 easedSpeed = Lerp(base_speed, target_speed, k);
                 driver->pass.speed = target->speed = easedSpeed;
                 EaseAndNudge(target, driver->pass.prediction_time, driver, lo, hi, target_speed);
             }
@@ -2302,7 +2302,7 @@ void UpdateAiCarControls(AIDriver* d) {
         f32 speed = PSVECDotProduct(&c->mtx.rot.z, &c->vel);
         f32 hi = Mph(8.0f) + d->drive.target.speed;
         f32 lo = Mph(3.0f) + d->drive.target.speed;
-        f32 t = Clamp((speed - lo) / (hi - lo), 0.0f, 1.0f);
+        f32 t = Clamp(InvLerp(lo, hi, speed), 0.0f, 1.0f);
         grip = Lerp(0.0f, 1.0f, t);
         if (AbsFloat(d->drive.target.speed) <= __float_epsilon[0]) {
             brake = 1.0f;

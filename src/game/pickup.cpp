@@ -288,7 +288,7 @@ const StripTable gCoinStripNames = {{
 
 static inline f32 Dist(const BoundPt* a, const BoundPt* b) {
     V2C d(b->x - a->x, b->y - a->y);
-    return sqrt(d.x * d.x + d.y * d.y);
+    return sqrt(Len2(d.x, d.y));
 }
 
 inline int CoinStripPickupMaker::Match(const char* name) {
@@ -624,7 +624,7 @@ PickupCounts CollectPickups(int player) {
             } else if (g->enabled) {
                 if (g->hasBound) {
                     V2C d(pos.x - g->c.x, pos.y - g->c.y);
-                    if (!((f32)sqrt(d.x * d.x + d.y * d.y) < r + g->radius)) {
+                    if (!((f32)sqrt(Len2(d.x, d.y)) < r + g->radius)) {
                         continue;
                     }
                 }

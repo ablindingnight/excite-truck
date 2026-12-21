@@ -11,6 +11,7 @@ struct RaceSetup;
 #include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "game/res.h"
 #include "game/random.h"
 #include "game/mem.h"
@@ -195,7 +196,7 @@ public:
         for (i = 0; i < lines.count; i++) {
             IdealPoint* q = FindClosestIdealPoint(&p, 0, lines[i].line);
             V2C d(p.x - q->pos.x, p.y - q->pos.y);
-            f32 dd = d.x * d.x + d.y * d.y;
+            f32 dd = Len2(d.x, d.y);
             if (dd < best) {
                 bi = i;
                 best = dd;

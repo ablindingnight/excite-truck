@@ -784,7 +784,7 @@ static inline void SpotDst(ValVec3* dst, const ValVec3* position) {
 }
 
 static inline void NormV2(V2* d) {
-    f32 len = sqrt(d->x * d->x + d->y * d->y);
+    f32 len = sqrt(Len2(d->x, d->y));
     len = MaxF(0.01f, len);
     d->x *= 1.0f / len;
     d->y *= 1.0f / len;
@@ -1141,7 +1141,7 @@ inline void CrushTarget::PickTarget(int car, f32 base, f32 max_angle, f32 min_an
         dir.SetXZ(rec->mtx.rot.z);
 
         {
-            f32 len = sqrt(dir.x * dir.x + dir.y * dir.y);
+            f32 len = sqrt(Len2(dir.x, dir.y));
             if (!(FAbs(len) <= __float_epsilon[0])) {
                 f32 k = dist / len;
                 dir.x *= k;
@@ -1233,7 +1233,7 @@ inline void CrushTarget::Retarget(int i) {
 inline void CrushTarget::Step(int i, const V2& pos) {
     V2C d(pos.x - x, pos.y - y);
     f32 radius = 75.0f;
-    if (d.x * d.x + d.y * d.y < Sq(radius) || gPhysicsTime > until) {
+    if (Len2(d.x, d.y) < Sq(radius) || gPhysicsTime > until) {
         Retarget(i);
     }
 }

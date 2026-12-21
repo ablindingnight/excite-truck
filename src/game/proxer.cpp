@@ -103,7 +103,7 @@ void Proxer::Update(int i) {
         f32 next = s->next->lateral_offset;
         f32 fraction = f->il.t;
         f32 lateral = f->lateral;
-        x = lateral + (base + fraction * (next - base));
+        x = lateral + (Lerp(base, next, fraction));
         if (direction) {
             x = -x;
         }

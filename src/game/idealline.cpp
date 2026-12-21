@@ -144,7 +144,7 @@ void LineFollower::Locate(V2* position, V2* input_dir, ILPos* out, int unused) c
             dv.y *= inv;
             v.x = position->x - pt.x;
             v.y = position->y - pt.y;
-            f32 a = dv.x * v.x + dv.y * v.y;
+            f32 a = Dot2D(dv.x, dv.y, v.x, v.y);
             if (FAbs(a) < 0.0005f) {
                 break;
             }
@@ -169,7 +169,7 @@ inline f32 LineFollower::Project(IdealPoint* segment, f32 t, V2* position) {
     pos.y = segment->pos.y + t * (segment->next->pos.y - segment->pos.y);
     dir.x = segment->dir.x + t * (segment->next->dir.x - segment->dir.x);
     dir.y = segment->dir.y + t * (segment->next->dir.y - segment->dir.y);
-    len = (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
+    len = (f32)sqrt(Len2(dir.x, dir.y));
     one = 1.0f;
     inv = one / len;
     dx = dir.x * inv;
@@ -271,7 +271,7 @@ int LineFollower::Step(V2* position) {
         dir.x = s->dir.x + t * (s->next->dir.x - s->dir.x);
         f32 sdy = s->dir.y;
         dir.y = sdy + t * (s->next->dir.y - sdy);
-        f32 inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
+        f32 inv = 1.0f / (f32)sqrt(Len2(dir.x, dir.y));
         f32 dx = dir.x * inv;
         f32 dy = dir.y * inv;
         f32 ox = position->x - pos.x;
@@ -337,7 +337,7 @@ void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* 
     if (outDir) {
         outDir->x = segment->dir.x + t * (segment->next->dir.x - segment->dir.x);
         outDir->y = segment->dir.y + t * (segment->next->dir.y - segment->dir.y);
-        f32 inv = 1.0f / (f32)sqrt(outDir->x * outDir->x + outDir->y * outDir->y);
+        f32 inv = 1.0f / (f32)sqrt(Len2(outDir->x, outDir->y));
         outDir->x *= inv;
         outDir->y *= inv;
     }

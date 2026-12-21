@@ -73,7 +73,7 @@ void KeepBodyOnRing(MassSet* body, f32 speed) {
     d.SetXZ(p);
     V2 e;
     f32 len;
-    if (d.x * d.x + d.y * d.y < 1.0f) {
+    if (Len2(d.x, d.y) < 1.0f) {
         d.x = 1.0f;
         d.y = 0.0f;
     }
@@ -88,7 +88,7 @@ void KeepBodyOnRing(MassSet* body, f32 speed) {
     body->pos = p;
     e = d;
     {
-        f32 k = 1.0f / SqrtF(e.x * e.x + e.y * e.y);
+        f32 k = 1.0f / SqrtF(Len2(e.x, e.y));
         e.x = e.x * k;
         e.y = e.y * k;
     }

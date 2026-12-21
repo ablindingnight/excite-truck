@@ -705,7 +705,7 @@ void RacingOverlay::DrawHeat(void) {
     if (box) {
         f32 y;
         f32 x;
-        f32 angle = start + heat * (end - start);
+        f32 angle = Lerp(start, end, heat);
         LayoutToScreenPos(&x, &y, box->pos.x, box->pos.y, box->elemJust);
         DrawNeedle(x, y, box->w, box->h, angle);
     }

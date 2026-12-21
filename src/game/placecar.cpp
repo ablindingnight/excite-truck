@@ -91,7 +91,7 @@ void CalculateCarPositionAndDirection(CarPlace* placement, const ILPos* line_pos
     V2 dir;
     dir.x = Lerp(segment->dir.x, segment->next->dir.x, t);
     dir.y = Lerp(segment->dir.y, segment->next->dir.y, t);
-    f32 inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
+    f32 inv = 1.0f / (f32)sqrt(Len2(dir.x, dir.y));
     nx = dir.x * inv;
     dir.x = nx;
     dir.y *= inv;
@@ -283,7 +283,7 @@ void PlaceCarAtTeleport(CarPlace* placement, const ObjTeleport* teleport) {
     pos.SetXZ(teleport->mtx.pos);
 
     dir.SetXZ(teleport->mtx.rot.z);
-    f32 inv = 1.0f / MaxF(0.01f, (f32)sqrt(dir.x * dir.x + dir.y * dir.y));
+    f32 inv = 1.0f / MaxF(0.01f, (f32)sqrt(Len2(dir.x, dir.y)));
     dir.x *= inv;
     dir.y *= inv;
     PlaceCarOnGround(placement, &pos, &dir);
