@@ -1,4 +1,4 @@
-// Track obstacles (0x801A9660-0x801ADB44): the obstacle factory ("fencepst", "obst", "DynamicObstacle"),
+// Track obstacles: the obstacle factory ("fencepst", "obst", "DynamicObstacle"),
 // static and dynamic obstacle rigid bodies, the extents/plane/polyvol/pmshvol readers and the
 // fence-pole binding ("fencepole: binding to %p"). Some names are descriptive.
 // Talks to: rigid, corners, sphcoll, carlisten, pathman, model.

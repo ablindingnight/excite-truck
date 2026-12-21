@@ -1,4 +1,4 @@
-// Render state ("mr", 0x802C82C0-0x802CA0A4): the display mode (normal, widescreen, letterbox), the
+// Render state ("mr"): the display mode (normal, widescreen, letterbox), the
 // viewport and its save/restore object, the camera matrix and its 2D/3D projection setups, the field
 // of view with its derived frustum factors, sphere/point visibility tests, fog and clear colours,
 // fullscreen and screen-rectangle fills, the "mrDrawList" pooled draw lists and the light

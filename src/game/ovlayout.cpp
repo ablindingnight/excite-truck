@@ -1,4 +1,4 @@
-// Overlay layouts (0x80144F40-0x80149588): the .val-driven 2D layout sets used by every HUD/overlay -
+// Overlay layouts: the .val-driven 2D layout sets used by every HUD/overlay -
 // text, art and gart (solid box) elements and gart sets, their tabular save format for the in-game
 // overlay editor ("OVEdit"), element lookup and the drawing helpers built on them. Names are guesses
 // apart from the keys, messages and allocation tags.

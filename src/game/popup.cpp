@@ -1,4 +1,4 @@
-// Tutorial popups (0x801DE7E8-0x801DF6FC): the one-time hint screens ("Nice Landing!", morphs, excite
+// Tutorial popups: the one-time hint screens ("Nice Landing!", morphs, excite
 // turbo/jump/overheat...) read from popups.val, remembered per save slot in "popups_seen", shown with a
 // box, text and "Press A to continue" (or a caller-supplied draw callback for queued popups), with the
 // music ducked while one is up and an instruction sound per press. Names are guesses apart from the

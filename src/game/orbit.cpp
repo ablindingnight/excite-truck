@@ -3,7 +3,7 @@
 #include "game/race.h"
 #include "game/mem.h"
 #include "game/bound.h"
-// Orbit (0x801659D0-0x80167834): the computer trucks' rubber band around the player. orbit.val (the
+// Orbit: the computer trucks' rubber band around the player. orbit.val (the
 // "orbit_table" tuning subtable) lists "role"s, target distances to the player that cycle smoothly between
 // min_lon and max_lon, and a "config" block. Each computer truck takes a free role and steers its speed
 // factor (and its lane: ideal line or the crazy line) toward that distance; far ahead or behind it gets

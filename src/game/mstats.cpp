@@ -1,4 +1,4 @@
-// Records screen (0x80257284-0x80257C10): browses the profile's best results by track and event
+// Records screen: browses the profile's best results by track and event
 // in two lists, with the selected event's statistics beside them. Names are guesses apart from
 // the layout and element names.
 // Main type: RecordsState. Talks to: stats, eve, race, ident, uitable, opsound.

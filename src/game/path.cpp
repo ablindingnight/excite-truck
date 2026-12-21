@@ -1,4 +1,4 @@
-// Recorded paths (0x801D9CC4-0x801DA6EC): "PPth" path files (named paths of timed position + rotation
+// Recorded paths: "PPth" path files (named paths of timed position + rotation
 // keys, byte-swapped on load when needed) and a follower that steps along one path in time and
 // evaluates the pose, velocity and angular velocity between two keys. Names are guesses apart from
 // the messages.

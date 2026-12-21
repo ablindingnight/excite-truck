@@ -1,4 +1,4 @@
-// Panel volumes (0x801BF214-0x801C109C): loose body panels ("panelvol"). A pool of rigid bodies, each a
+// Panel volumes: loose body panels ("panelvol"). A pool of rigid bodies, each a
 // quad that a car sheds (Attach): the quad is built from a box on the car, hangs off a cloth/strip
 // simulation (CreatePSysObj handle) and is re-fitted to the simulated corners every update. A body
 // is reused when free, else the oldest one is taken. Names are guesses apart from the strings.

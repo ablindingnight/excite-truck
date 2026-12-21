@@ -1,4 +1,4 @@
-// Mutable physics objects (0x801D32D0-0x801D4734): the chunks a scripted-object event (soevent) knocks off
+// Mutable physics objects: the chunks a scripted-object event (soevent) knocks off
 // an object. A pool of rigid bodies, each with one inline collision shape (sphere, tube, hinged tube or a
 // box bounded by a sphere) set up from a "phob_config" (inline or by name from trk_sobj.val or
 // race.res/sobj.val). A chunk lives "max_life" seconds and is then parked below the world (y -1000);

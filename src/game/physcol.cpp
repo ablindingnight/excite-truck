@@ -1,4 +1,4 @@
-// Physics collision (0x801E1F8C-0x801E2C1C): pairs the physics objects of the frame against each other
+// Physics collision: pairs the physics objects of the frame against each other
 // (through the PhobList grid) and against the two static collision trees (the track's track.sol
 // and one supplied by the game), and casts rays against the same ("PhysCollideCheckRay"), falling
 // back to a slow test of every object for near-horizontal rays. Names are guesses apart from the

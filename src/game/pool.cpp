@@ -1,4 +1,4 @@
-// Fixed-size object pool (0x8012A13C-0x8012A388): a free list carved from one MemAlloc block (or a
+// Fixed-size object pool: a free list carved from one MemAlloc block (or a
 // caller-supplied buffer). Names are guesses.
 // Main type: Pool (Init, Reset, Alloc, Free; "Panic: out of memory in pool(%s)"). Talks to: mem.
 #include "game/common.h"

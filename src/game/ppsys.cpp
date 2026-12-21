@@ -1,4 +1,4 @@
-// Point-particle systems (0x801C109C-0x801C2F58): "ppsys", the Verlet cloth/strip solver behind the loose
+// Point-particle systems: "ppsys", the Verlet cloth/strip solver behind the loose
 // panels (panelvol). Particles (position, previous position, acceleration, two per-particle weights and a
 // free flag) are joined by distance sticks and pinned to moving frames by anchors; a step integrates,
 // relaxes the constraints and resets the accelerations to gravity. Names are guesses apart from the strings.

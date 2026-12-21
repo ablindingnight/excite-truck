@@ -1,4 +1,4 @@
-// Physics driver input (0x8017EB80-0x8018185C): the per-player DriverInterface objects that turn controller
+// Physics driver input: the per-player DriverInterface objects that turn controller
 // input (dead spots, overshoot, smoothing) into steering/throttle/brake for the physics, plus rumble and
 // the button event messages. Names are guesses apart from the strings.
 // Talks to: rjoy, joy, inputbind, options, playcar, phystask.

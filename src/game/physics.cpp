@@ -1,4 +1,4 @@
-// Physics/race state (0x80176460-0x80177814): the race-wide physics state machine (init stream, running,
+// Physics/race state: the race-wide physics state machine (init stream, running,
 // restart, post-race), the race mode requests with their screen fader, the frame clock and the physics
 // state listeners. Names are guesses apart from the strings.
 // States: init, idle, running, new mode, post-race, end. Main functions: BeginPhysicsInit /

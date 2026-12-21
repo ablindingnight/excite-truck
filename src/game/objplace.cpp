@@ -1,4 +1,4 @@
-// Ground object placement (0x802B1D38-0x802B3FC4): sets of ground objects ("gobject") per ground material.
+// Ground object placement: sets of ground objects ("gobject") per ground material.
 // A set has one MatPlacer per "matN" entry; each holds weighted ObjectPlacers (model, weight, sway, scale
 // range, axis facing) and a shuffled 128-slot table saying which object goes on which slot. Instances are
 // queued per frame into blocks from a shared allocator and drawn with 16 random rotations per object,

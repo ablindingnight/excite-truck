@@ -1,4 +1,4 @@
-// Name entry (0x8023FA50-0x8023FE20): the on-screen keyboard menu that asks for a player name and
+// Name entry: the on-screen keyboard menu that asks for a player name and
 // stores it as the identity's default name. Names are guesses apart from the strings.
 // Layout "namenter.lyt". Talks to: keyboard, ident, opsound.
 #include "game/mem.h"

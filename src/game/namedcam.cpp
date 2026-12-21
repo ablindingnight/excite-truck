@@ -1,4 +1,4 @@
-// Named cameras (0x80276068-0x80278214): the named camera sets ("namedcam", "rddefault", "raceday",
+// Named cameras: the named camera sets ("namedcam", "rddefault", "raceday",
 // "house") and the timed camera transitions ("physcam: Clock looped during camera transition!!").
 // Written partly against raw field offsets (the camera record layout is in game/camrec.h). Names are
 // guesses apart from the strings.
