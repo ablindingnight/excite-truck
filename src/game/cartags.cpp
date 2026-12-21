@@ -96,13 +96,12 @@ int CompareCameraDistances(const void* pa, const void* pb) {
 
 void DrawCarPlaceTags(void) {
     int order[kRaceCarSlots];
-    int* q;
     int i;
     if (IsReplayPlaying()) {
         return;
     }
-    for (i = 0, q = order; i < GetHumanPlayerCount(); q++, i++) {
-        *q = i;
+    for (i = 0; i < GetHumanPlayerCount(); i++) {
+        order[i] = i;
     }
     qsort(order, GetHumanPlayerCount(), sizeof(int), CompareCameraDistances);
     f32 lift = 2.0f;
@@ -110,8 +109,8 @@ void DrawCarPlaceTags(void) {
     f32 farDist = 7056.0f;
     int car;
     int j;
-    for (j = 0, q = order; j < GetHumanPlayerCount(); q++, j++) {
-        car = *q;
+    for (j = 0; j < GetHumanPlayerCount(); j++) {
+        car = order[j];
         CarInfo* car_info;
         CarDrawState* car_obj;
         f32 distance_sq;
