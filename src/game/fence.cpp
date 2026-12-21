@@ -72,7 +72,7 @@ void DrawFences(void) {
                 vertices[vertex].color = 0xFFFFFFFF;
                 vertices[vertex + 1] = vertices[vertex];
                 vertices[vertex + 1].pos.y += 0.15f;
-                vertices[vertex + 1].v = (0.25f + v0);
+                vertices[vertex + 1].v = v0 + 0.25f;
                 if (j > 0) {
                     u16* triangle_indices = &idx[(j - 1) * 6];
                     int base_vertex = (j - 1) * 2;
