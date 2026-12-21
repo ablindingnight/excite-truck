@@ -29,9 +29,6 @@ struct TagSlot {
 };
 
 extern "C" {
-int IsRegUserActive(RegUser* r);
-s32 GetRegUserSlot(RegUser* r);
-int IsRegUserListed(const RegUser* u);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 }
 

@@ -26,6 +26,7 @@ void DrawGroundSky(void);
 s32 GetWaterLayer(void);
 int HasSwlmap(void);
 int IsCrystalMode(void);
+int GetGroundSurfaceType(const ValVec3* p);
 }
 
 #endif

@@ -37,4 +37,6 @@ extern "C" {
 void CreateCarGearMgr(void);
 }
 
+extern CarGear* gCarGears;
+
 #endif

@@ -44,8 +44,6 @@ extern "C" {
 void SortArray(void* base, u32 num, u32 size, int (*cmp)(const void*, const void*));  // qsort
 ResExt* FindNextIdealLineExtType2(IdealLineRes* line, ResExt* prev);
 s32 GetRoadOpacityTexture(void);
-void DrawXLObjectFans(void* verts, int nverts, const u16* idx, int n);
-void DrawVertexStrip(void* verts, int nverts, const u16* idx, int n);
 }
 
 #include "game/scopetimer.h"

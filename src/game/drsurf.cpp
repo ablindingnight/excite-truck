@@ -143,11 +143,6 @@ struct DeformQueue {
 };
 
 extern f32 gGxPositionMatrix[4][4];
-extern ValMatrix gGxModelMatrix;
-extern ValMatrix gGxCamera;
-extern ValVec3 gGxCameraSide;
-
-extern ValMatrix gBoneMatrices[22];
 extern u8 gGxResetCurrentMtx;
 
 extern u32 gGxDirtyBits;

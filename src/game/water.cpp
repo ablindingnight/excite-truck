@@ -50,8 +50,6 @@ extern "C" {
 
 void SkyDraw(void);
 void RenderFarTreeBatch(f32 range);
-void* GroundAllocDrawData(u32 size);
-void BeginWaterMaterial(s32 target, s32 ind, f32 scale, f32 uvScale, s32 tex, u32 color);
 }
 
 struct PtTable {

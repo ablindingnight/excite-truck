@@ -48,6 +48,9 @@ struct RegTable {
 extern "C" {
 RegUser* FindCarRegEntry(s32 id);
 s32 GetRegUserRating(RegUser* u, s32 key);
+int IsRegUserActive(RegUser* u);
+s32 GetRegUserSlot(RegUser* u);
+int IsRegUserListed(const RegUser* u);
 }
 
 #endif

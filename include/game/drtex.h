@@ -48,4 +48,7 @@ void SetTexturePixelI4(GXTex* t, int x, int y, u32 color);
 u32 ReadTexturePixel(GXTex* t, int x, int y);
 }
 
+extern GXTex* gBoundEnvMap;
+extern GXTex* gBoundLightmapTex;
+
 #endif

@@ -207,14 +207,9 @@ struct PointLight {
     f32 radius;     // offset 0x10
 };
 
-extern u8 gBoneWordsChanged;
-extern GXTex* gBoundEnvMap;
-extern GXTex* gBoundLightmapTex;
 #include "game/gxtex.h"
 #include "game/simpletga.h"
 extern GXTex* gRenderTargetTex;  // drtex.cpp's render target (null when drawing to the frame buffer)
-extern volatile u8 gGxFrameInProgress;
-extern u32 gBoneWords[4];
 
 f32 gGxPositionMatrix[4][4];      // loaded position matrix
 ValMatrix gGxModelMatrix;           // view

@@ -19,4 +19,8 @@ void MarkBoneMgrDirty(void);
 int BoneMgrUsesUnskinnedSurfaces(void);
 }
 
+extern ValMatrix gBoneMatrices[22];
+extern u8 gBoneWordsChanged;
+extern u32 gBoneWords[4];
+
 #endif

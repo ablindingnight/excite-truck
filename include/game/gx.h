@@ -85,5 +85,8 @@ extern u8 gGxAlphaRef;
 extern s32 gGxFrame;
 extern u32 gGxRenderFlags;  // render flags
 extern RVec3 gBoneVectors[81];
+extern ValMatrix gGxModelMatrix;
+extern ValMatrix gGxCamera;
+extern ValVec3 gGxCameraSide;
 
 #endif

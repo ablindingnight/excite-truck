@@ -11,4 +11,6 @@ void SetupSystemCallbacks(void);
 void ClearPostRetraceCallback(void);
 }
 
+extern volatile u8 gGxFrameInProgress;
+
 #endif

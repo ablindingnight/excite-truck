@@ -164,7 +164,6 @@ static HeatTune heatTune;        // 0x80434950
 extern u8 gHeatMode;
 
 extern F32Pair gTurboTimes;
-extern CarGear* gCarGears;
 
 extern s32 lbl_8055E4D4;
 f32 lbl_8055A3A0 = 1.0f;  // physics writes it
@@ -846,7 +845,6 @@ void CarBody::PostRace(void) {
 
 extern "C" {
 void UpdatePlayerCarControls(void);
-int GetGroundSurfaceType(const ValVec3* p);
 }
 
 extern "C" {
