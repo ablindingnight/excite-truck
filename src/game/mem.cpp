@@ -1,4 +1,4 @@
-// Memory (0x801281A0-0x801292CC): MemAlloc/MemFree and the global operator new/delete on top of two
+// Memory: MemAlloc/MemFree and the global operator new/delete on top of two
 // "stackmem" heaps (MEM1/MEM2) with cookie-checked block headers, plus the light stack allocator.
 // Names are guesses.
 // Each allocation carries a text tag. Talks to: kernel, memarena; used everywhere.

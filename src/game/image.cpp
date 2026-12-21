@@ -1,4 +1,4 @@
-// Image helpers (0x802C5130-0x802C5390): null-safe wrappers around the gx image module.
+// Image helpers: null-safe wrappers around the gx image module.
 // Names are guesses.
 // Get, release, picture count, size, bounds test, draw and cropped draw.
 // Called from: window, widgets, uiapi, uistyle, keyboard, mcstatus, popwarn, unlkmenu.

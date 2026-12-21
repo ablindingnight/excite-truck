@@ -1,4 +1,4 @@
-// gx canvases (0x802C2CAC-0x802C5130): software pixel buffers in 16-bit (1 = ARGB4444, 3 = RGB555,
+// gx canvases: software pixel buffers in 16-bit (1 = ARGB4444, 3 = RGB555,
 // 4 = RGB565) or 32-bit (5 = ARGB8888) formats, with a clip rect, a current-canvas pointer for point/
 // rect/line drawing, format-converting copies and alpha blits between canvases, "CANV" resources, and
 // RLE-encoded "STMP" stamps drawn through a 256-entry palette. Colours are passed as a pair of 16-bit

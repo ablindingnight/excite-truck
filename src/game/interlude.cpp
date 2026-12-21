@@ -1,4 +1,4 @@
-// Interludes (0x801C2F58-0x801CB2D8): scripted race intros/outros from "intrlude.val" ("action_list"
+// Interludes: scripted race intros/outros from "intrlude.val" ("action_list"
 // of timed events: camera moves, fades, sounds, car teleports, AI think orders, waits and text), plus the
 // in-game interlude editor (menus driven by the debug keyboard, an input line, an event list that can be
 // re-timed and reordered, and export to "intrlude.txt"). Every function is written; the player state at

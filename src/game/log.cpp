@@ -1,4 +1,4 @@
-// Debug log (0x802E3028-0x802E321C): the log file, the debug print (compiled out in this build), and the
+// Debug log: the log file, the debug print (compiled out in this build), and the
 // fatal paths (ABEND / PANIC). Names are guesses apart from the strings.
 // The log file is "log.log". Talks to: file, version.
 #include "game/common.h"

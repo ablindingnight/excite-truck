@@ -1,4 +1,4 @@
-// AI leagues (0x80137950-0x80137D58): the four AI driver leagues (Dirt, Modified, Truck, Cup), each
+// AI leagues: the four AI driver leagues (Dirt, Modified, Truck, Cup), each
 // loading "<name>.val" for its car width/length, the current league selection, and the player-to-driver
 // table. Names are guesses.
 // Talks to: driver; used by aiwidth and the AI.

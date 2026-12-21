@@ -1,4 +1,4 @@
-// Name entry keyboard (0x80243478-0x802445FC): an on-screen keyboard menu state. The keys are a
+// Name entry keyboard: an on-screen keyboard menu state. The keys are a
 // 5x16 table of labels; two-letter labels hold the lower and upper case. The edited string ends in a
 // '_' cursor while the keyboard is open. Names are guesses apart from the strings.
 // Main type: NameChooser. Talks to: gtext, uidraw, image, locale, opsound.

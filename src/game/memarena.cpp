@@ -1,4 +1,4 @@
-// Memory arenas (0x802E3DF8-0x802E3EB0): the usable MEM1/MEM2 range, start aligned to 128 bytes.
+// Memory arenas: the usable MEM1/MEM2 range, start aligned to 128 bytes.
 // Names are guesses apart from the message.
 // Main function: GetMemoryArena ("mem: bad memory id %d"). Called from: mem.
 #include "game/common.h"

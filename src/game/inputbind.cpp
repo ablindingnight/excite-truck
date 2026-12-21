@@ -1,4 +1,4 @@
-// Input bindings (0x801A75B4-0x801A9660): named controls ("Joystick Up", "Key_SPACE", ...) for the
+// Input bindings: named controls ("Joystick Up", "Key_SPACE", ...) for the
 // pads, keyboard and mouse, their current and previous-frame values, edge detection, reading and
 // writing them as option strings and finding the control the player is pressing. Names are guesses
 // apart from the strings.

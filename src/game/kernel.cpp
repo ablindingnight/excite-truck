@@ -1,4 +1,4 @@
-// Kernel (0x802E1728-0x802E3028): the program entry, system init/shutdown order, stack overrun guard,
+// Kernel: the program entry, system init/shutdown order, stack overrun guard,
 // millisecond/microsecond clocks, the reset/power-off path with its veto callbacks, and the overlay that
 // draws a planar YUV(A) video frame through indirect texturing (two colour-ramp lookup textures turn the
 // chroma planes into RGB). Names are guesses apart from the strings.

@@ -1,4 +1,4 @@
-// Morph groups (0x801D9120-0x801D9CC4): terrain morph groups from mmorph.val (each moving a set of
+// Morph groups: terrain morph groups from mmorph.val (each moving a set of
 // terrain regions over its time window) and the water/lava overlay model lists that blend between
 // the groups' states. Names are guesses apart from the file names, keys and messages.
 // Time windows are start_t / stop_t. Talks to: phystask (morph weights in the packet), model, eve.

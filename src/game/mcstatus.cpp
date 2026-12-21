@@ -1,4 +1,4 @@
-// The memory card dialog (0x80245080-0x8024683C): its messages, choices and save progress, and installing/removing it as
+// The memory card dialog: its messages, choices and save progress, and installing/removing it as
 // the active dialog. When "mc_dialog.lyt" loads, the dialog is a layout menu; otherwise it falls back to a plain
 // background drawn by the MemCardDialogBg member. Class and field names are inferred from callers and
 // resource names.

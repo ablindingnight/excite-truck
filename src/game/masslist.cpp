@@ -1,4 +1,4 @@
-// Car mass lists (0x801BD628-0x801BF214): per-car point-mass tables ("masslist") and the contact lists
+// Car mass lists: per-car point-mass tables ("masslist") and the contact lists
 // built from them each frame ("cslist", "cclist", "cxlist", "alist"), plus a 256-entry scratch table of
 // 4-float records. Names are guesses apart
 // from the strings.

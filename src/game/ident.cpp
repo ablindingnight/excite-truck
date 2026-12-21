@@ -1,4 +1,4 @@
-// Player profile slots ("IdentInfo", 0x8000D884-0x8000DFA8). The block is registered with the
+// Player profile slots ("IdentInfo"). The block is registered with the
 // save system under 'Idnt'; other modules register extra per-slot fields that live after it, and
 // get notified when the current slot changes. Names are guesses.
 // Other modules add their per-slot fields with IdentRegisterField.

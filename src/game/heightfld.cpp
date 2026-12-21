@@ -1,4 +1,4 @@
-// Track heightfield (0x801DB348-0x801DDE78, heightfld.cpp): the "track.gnd" ground grid - 32x32 tiles of
+// Track heightfield: the "track.gnd" ground grid - 32x32 tiles of
 // 16-bit heights placed on a 96x96 tile index, each with run-length surface materials and a chain of
 // weighted displacement layers - sampled with Catmull-Rom splines for height and normal; plus a
 // procedural fake heightfield used when there is no track, and deformation records that track how the
