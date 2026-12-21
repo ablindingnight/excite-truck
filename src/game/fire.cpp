@@ -15,6 +15,7 @@ struct EfxInfo;
 #include "game/valmatrix_mul.h"
 #include "game/efxcar.h"
 #include "game/common.h"
+#include "game/floatops.h"
 #include "game/mrender.h"
 #include "game/efxman.h"
 #include "game/random.h"
@@ -411,7 +412,7 @@ void DrawFireEffects(int) {
 }
 
 void UpdateFireEffects(void) {
-    if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
+    if (FAbs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
     }
     gEngineFireManager->Update();
@@ -1285,8 +1286,7 @@ inline void BackfireMan::Fire(int car, const BackfireEvt* ev) {
         return;
     }
     EfxInfo* model = GetEffectInfo(car);
-    int n;
-    n = model->n;
+    int n = model->n;
     BackfireEntry* backfire_entry = &entries[ev->Car()];
     if (ev->mode < 0) {
         backfire_entry->state = 2;
