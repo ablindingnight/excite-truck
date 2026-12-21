@@ -21,7 +21,6 @@
 #include "game/spu.h"
 
 extern "C" {
-void LoadSpuSampleSet(const char* name);
 void fn_802E5824(void);
 void fn_802E5828(void);
 }

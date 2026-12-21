@@ -49,6 +49,7 @@ void InitDtk(void);
 void DtkEnd(void);
 void SpuFormatVoiceStatus(int arg0, char* arg1);
 void SpuNotifyRemoteConnection(int channel, int result);
+void LoadSpuSampleSet(const char* name);
 extern volatile u8 gSpuRefilling;
 }
 

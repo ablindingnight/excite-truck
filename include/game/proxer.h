@@ -81,5 +81,6 @@ void BuildProxer(void);
 }
 
 extern Proxer* gProxerPtr;
+extern Proxer* gProxer;
 
 #endif

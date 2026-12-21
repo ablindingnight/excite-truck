@@ -36,6 +36,7 @@ int OpenStreamBuf(StreamBuf* stream, const char* name, u32 type, u32* info);
 s32 GetStreamBufPosition(StreamBuf* stream);
 void UpdateStreamBuf(StreamBuf* stream);
 int ReadStreamBuf(StreamBuf* stream, void* dst, s32 bytes);
+const char* GetResourceName(void* data);
 }
 
 #endif

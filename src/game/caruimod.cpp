@@ -376,11 +376,6 @@ void CarUIModel::DrawEfx(void) {
 #include "game/asyncresset.h"
 
 
-extern "C" {
-void EmitUIStuntSpin(const ValMatrix* f, const ValVec3* off, f32 a, f32 b, f32 c);
-}
-
-
 // The custom view: the zero-filled copy of its table is the 0x28 bytes after MenuState's.
 // Declared first: the compiler emits a unit's weak vtables in reverse declaration order.
 #include "game/menucustomview.h"

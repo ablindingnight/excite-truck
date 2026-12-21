@@ -13,4 +13,6 @@ void EnterTedash(void);
 void LeaveTedash(void);
 }
 
+extern bool gDebugGroundLayerDraw;
+
 #endif

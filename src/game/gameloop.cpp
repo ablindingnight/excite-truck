@@ -94,8 +94,6 @@ extern f32 gDMADrawTime;  // last DMA draw time
 void SpuSetBankPauseVolume(int mode, int on);
 
 void LoadCarTexture(void);
-void NetworkRaceBegin(void);
-void NetworkRaceEnd(void);
 void ForgetSplitScreenCarTexture(void);
 int SwapTextDrawState(int );
 void DrawWhiteout(void);

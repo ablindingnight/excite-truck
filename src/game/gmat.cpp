@@ -163,7 +163,6 @@ struct GMat {
 u32 gGmatTriangleCount;  // gmat triangles
 u32 gWorldMapTriangleCount;  // world map triangles
 GAllocator* gGmatAllocator;
-extern bool gDebugGroundLayerDraw;  // draw debug
 FixedSimpleArray<GMat*, 32> gGroundMaterials;
 static ValVec3 gOceanCorners[8];  // ocean corners
 const f32 kWorldScale = 2;

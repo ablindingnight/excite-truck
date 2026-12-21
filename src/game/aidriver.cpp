@@ -80,7 +80,6 @@ public:
 
 extern const f32 kGridStartLeadFactor;
 extern const f32 kGridRowStartDelay;
-extern Proxer* gProxer;  // AI system
 
 f32 gGreenFlagLon;  // green flag distance
 f32 gAiRttGreenFlagLon;  // green flag distance (reverse)

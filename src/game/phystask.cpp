@@ -86,7 +86,6 @@ void fn_80265D88(void);
 void SetPhobStatePacketOffset(CollVolume* p, s32 offset);
 int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* hit, RVec3* n, s32* tri, CollVolume** body,
                         CollVolume** list, int count, int (*filter)(s32));
-void PhysReplayAddBody(void* p);
 void MemStreamReadS32(MemStream* stream, s32* out);
 s32 GetStreamPosition(MemStream* stream);
 void MemStreamMap(MemStream* stream, void** out, s32 bytes);

@@ -25,6 +25,8 @@ void EnablePhysicsReplay(void);
 void PhysReplayRecordBodies(CollVolume** list, int n);
 void SetEventHandler(int type, ReplayEventHandler handler);
 void PhysReplayUninstallEventHandler(ReplayEventHandler handler);
+void PhysReplayRecordMessage(int type, const void* data, int size);
+void PhysReplayAddBody(void* p);
 }
 
 #endif

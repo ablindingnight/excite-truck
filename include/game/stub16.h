@@ -23,6 +23,8 @@ void OnWorldBegin(RaceSetup*);
 void OnWorldEnd(void);
 void Stub16ModeDraw(void);
 struct Blend* GetNetCarBlend(void);
+void NetworkRaceBegin(void);
+void NetworkRaceEnd(void);
 }
 
 #endif

@@ -99,7 +99,6 @@ struct ItemPool {
 };
 
 extern "C" {
-const char* GetResourceName(void* data);
 void DrawSurfWithState(Surf* p);
 void drSetWaterWavePeriod(void);
 void drSetWaterWaveAmplitude(void);

@@ -101,7 +101,6 @@ struct SoundMessage {
     }
 };
 typedef char SoundMessageSize[(sizeof(SoundMessage) == 0x14) ? 1 : -1];
-void PhysReplayRecordMessage(int, const void*, int);
 void NotifyDeityCarContact(CarBody*, CarBody*, const RVec3*, const RVec3*);
 int IsCollisionSoundRecent(CollisionSoundManager* self, const CollShape* first, const CollShape* second);
 void PlayCollisionSound(CollisionSoundManager* self, const RVec3* position, CollShape* first, CollShape* second,
