@@ -28,7 +28,6 @@ struct TutorialChoice {
 extern "C" {
        // lessons passed
        // set count
-int CountEventChallenges(int set);  // lessons in a set
 }
 
 int gNextLessonSet;  // set holding the next lesson

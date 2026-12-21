@@ -29,7 +29,6 @@
 #include "game/roadsound.h"
 
 extern "C" {
-void fn_801DCDA0(void);
 void LoadSoundSamples(const char* name);
 s32 SpuQueueLoadBank(const char* name);
 void UnloadAudioBankQueue(s32 );

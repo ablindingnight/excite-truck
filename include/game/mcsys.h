@@ -11,6 +11,7 @@ int MemCardSystemLoad(void);
 int MemCardSystemSave(void);
 int SaveMemCard(void);
 void fn_802E712C(void);
+void fn_802E6CA4(int);
 }
 
 #endif

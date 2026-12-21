@@ -309,8 +309,6 @@ struct EWState {
 
 extern "C" {
 int DecodeBase64String(void* out, s32 size, const char* text);
-void fn_80204050(void);
-void fn_80203FF8(void);
 
 
 

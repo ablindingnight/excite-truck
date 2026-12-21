@@ -12,6 +12,7 @@ void AddTriStripQuad(f32 x, f32 y, f32 z);
 void EndTriStripSprites(void);
 int InitSkidSpline(int max, int subdiv, f32 scale);
 void EndTriStripMode(void);
+void AddSkidRibbonSegment(const ValVec3* p, const ValVec3* tan, const ValVec3* side, int draw, f32 alpha);
 }
 
 #endif

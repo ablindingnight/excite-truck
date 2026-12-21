@@ -45,6 +45,8 @@ void DrawModelShadowVolume(s32 i, const ValMatrix* frame, u32 mask, f32 t);
 void mrDrawScrollingModelInRange(s32 i, const ValMatrix* frame, s32 cull_mode, f32 a, f32 b, f32 range);
 void mrSetWaterWavePeriod(f32);
 void mrSetWaterWaveAmplitude(f32);
+void fn_802C6C30(void);
+void fn_802C8218(int on);
 }
 
 static inline void UnloadModelHandle(s32* inst) {

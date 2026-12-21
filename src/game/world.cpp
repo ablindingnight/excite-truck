@@ -147,10 +147,8 @@ void DriverModelBegin(void);
 void WaitForTrackResources(void);
 extern "C" {
 int LoadTrackGrafForRace(RaceSetup* s);
-void fn_802C6C30(void);
 void InitTerrainChunks(void);
 void fn_8000D878(void);
-void fn_802C8218(int on);
 void FreeTerChunks(void);
 void FreeFabricManagers(void);
 void DriverModelEnd(void);

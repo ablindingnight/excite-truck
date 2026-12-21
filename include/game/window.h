@@ -95,6 +95,7 @@ void DisableWidgetGroup(Window* win, int group);
 void MoveWindowGroup(Window* win, int group, int a, int b);
 void AddWidgetToWindow(Window* win, UIWidget* widget, int group);
 void FocusWindowWidgetById(Window* win, int id);
+void PlayWindowOpenSound(Window* win);
 }
 
 #endif

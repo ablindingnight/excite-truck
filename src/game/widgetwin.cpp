@@ -52,7 +52,6 @@ void RenderWidgetWindows(void);
 void DrawWindowCursor(void);
 void RunWidgetWindowFrame(void);
 void PresentWindowCloseFrames(void);
-void PlayWindowOpenSound(Window* win);
 }
 
 

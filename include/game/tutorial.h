@@ -30,6 +30,7 @@ int FindTutorialEvent(int n);
 int CountTutorialEvents(void);
 void RunTutorialEvent(int n);
 int HandleTutorialMenuChoice(int key);
+int CountEventChallenges(int event);
 }
 
 #endif

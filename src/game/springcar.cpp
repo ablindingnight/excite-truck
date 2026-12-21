@@ -38,7 +38,7 @@ extern "C" {
 
 }
 
-extern u8 gSpringCarLiftEnabled;
+#include "game/sphcoll.h"
 
 
 static f32 PlaneDist(const RVec3* n, const RVec3* p, const ValVec3* o);

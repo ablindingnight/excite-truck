@@ -20,7 +20,6 @@
 #include "game/unk_80127398.h"
 
 extern "C" {
-void fn_802E6CA4(int );
 void MenuDoDemo(void);
 void HandleKioskAttractLoop(void);
 }

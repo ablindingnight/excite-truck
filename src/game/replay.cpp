@@ -52,7 +52,6 @@ extern "C" {
 void SetDebugCameraMode(int cam);
 
 int IsPlaybackFinished(void);
-void fn_801E882C(void);
 }
 
 struct ActionPrompt {
