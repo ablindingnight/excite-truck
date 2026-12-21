@@ -1,7 +1,6 @@
 #ifndef GAME_POOL_H
 #define GAME_POOL_H
-// A fixed-size block allocator (pool.cpp; the ctor, Alloc and Free are pool.cpp's inline definitions, emitted weak
-// there). One declaration for every unit (port ODR work, 2026-11-16).
+// Fixed-size block pool allocator (pool.cpp; used by bonemgr, gmat, gx, mem, model, sound).
 #include "game/common.h"
 
 class Pool {

@@ -1,6 +1,7 @@
 #ifndef GAME_RACEINFO_H
 #define GAME_RACEINFO_H
 
+// Active race HUD/overlay state struct (owned by overlay.cpp; read by racing and HUD overlays).
 #include "game/common.h"
 
 struct RaceOpts;      // game/raceopts.h

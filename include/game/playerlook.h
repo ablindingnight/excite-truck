@@ -1,5 +1,7 @@
 #ifndef GAME_PLAYERLOOK_H
 #define GAME_PLAYERLOOK_H
+
+// Per-car engine/boost/speed tuning modifiers adjusted by race modes (used by carbody and gamemode).
 #include "game/common.h"
 
 struct PlayerLook {

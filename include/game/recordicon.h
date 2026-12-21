@@ -1,7 +1,6 @@
 #ifndef GAME_RECORDICON_H
 #define GAME_RECORDICON_H
-// RecordIcon: one declaration for the units that each carried an identical copy (frname, recscreen). Port ODR work,
-// 2026-11-16 (samesize.py). Names unproven.
+// Vehicle icon preview widget for time-record screens (used by frname and recscreen). Names unproven.
 #include "game/common.h"
 #include "game/caricontable.h"
 #include "game/gart.h"

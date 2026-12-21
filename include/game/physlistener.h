@@ -1,5 +1,7 @@
 #ifndef GAME_PHYSLISTENER_H
 #define GAME_PHYSLISTENER_H
+
+// Race physics lifecycle callback interface (dispatched by physics.cpp to registered subsystems).
 #include "game/common.h"
 
 class IRaceListener {

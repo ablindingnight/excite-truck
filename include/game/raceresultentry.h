@@ -1,7 +1,7 @@
 #ifndef GAME_RACERESULTENTRY_H
 #define GAME_RACERESULTENTRY_H
-// RaceResultEntry: one declaration for the units that each carried an identical copy (gamedo, gameloop). Port ODR work,
-// 2026-11-16 (samesize.py). Names unproven.
+// Per-car finish record and RaceStandings table (filled by race modes; consumed by gamedo and gameloop).
+// Names unproven.
 #include "game/raceopts.h"
 #include "game/common.h"
 

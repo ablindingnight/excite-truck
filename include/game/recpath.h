@@ -1,8 +1,7 @@
 #ifndef GAME_RECPATH_H
 #define GAME_RECPATH_H
-// Recorded paths (path.cpp): a "PPth" file holds named paths of timed position + rotation keys; a PathFollower
-// steps along one (pathman.cpp's clients hold one each). Named RecPath here: eventpath.cpp's career bracket path
-// owns the name Path (__vt__4Path). One declaration for every unit (port ODR work, 2026-11-16). Names unproven.
+// Recorded keyframe paths (path.cpp "PPth" files and pathman.cpp PathFollower; distinct from
+// eventpath.cpp's career Path). Names unproven.
 #include "game/common.h"
 
 struct PathKey;  // path.cpp: time, position, rotation (0x20)

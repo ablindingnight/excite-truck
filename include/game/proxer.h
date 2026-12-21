@@ -1,7 +1,7 @@
 #ifndef GAME_PROXER_H
 #define GAME_PROXER_H
-// The race's car proximity tracker (proxer.cpp): per-car records (CarRec, stride-spaced) and the car pairs it
-// keeps sorted by closeness for the AI. One declaration for every unit (port ODR work, 2026-11-16). Names unproven.
+// Car proximity tracker (proxer.cpp): per-car records and closeness-sorted car pairs for AI.
+// Names unproven.
 #include "game/common.h"
 #include "game/v2.h"
 

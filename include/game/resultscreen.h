@@ -1,6 +1,7 @@
 #ifndef GAME_RESULTSCREEN_H
 #define GAME_RESULTSCREEN_H
 
+// Shared post-event grade/results screen helper (used by ringchal, crushmaster, and zone).
 #include <string.h>
 #include "game/physics.h"
 #include "game/artplayer.h"
@@ -12,7 +13,7 @@
 
 namespace {
 
-// State shared by the challenge results screens (ringchal RingResults, crushmaster CrushResults, zone ZoneHud). Names are unconfirmed.
+// Shared state for challenge results screens (ringchal, crushmaster, zone). Names unconfirmed.
 struct ResultsScreen {
     s32 state;               // offset 0x0
     f32 start;               // offset 0x4
