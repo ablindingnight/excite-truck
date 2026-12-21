@@ -1,7 +1,8 @@
 // Bone manager: bone pose commands built in a 100K stack allocator ("StackAlloc", each block framed by
 // a used marker and its size) - a set of vectors or matrices for a range of bone slots, optionally with
 // a list of extra words - and applied by copying them into the shared bone vector/matrix/word tables.
-// Applying no command applies the default pose (80 zero vectors). Called by: drsurf, gx, model, mrender.
+// Applying no command applies the default pose (80 zero vectors).
+// Called by: animobj, carmodel, drsurf, gmat, gx, model.
 #include "game/bonemgr.h"
 #include "game/mem.h"
 #include "game/gx.h"

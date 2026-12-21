@@ -1,7 +1,7 @@
 #ifndef GAME_FLOOR_H
 #define GAME_FLOOR_H
 
-// Single-precision floor helper (used by heightfld, blimpcam, carbody, betarace, xlobj, zone).
+// Single-precision floor helper (used by betarace, xlobj and zone).
 #include <math.h>
 #include "types.h"
 

@@ -1,6 +1,6 @@
 #ifndef GAME_POOL_H
 #define GAME_POOL_H
-// Fixed-size block pool allocator (pool.cpp; used by bonemgr, gmat, gx, mem, model, sound).
+// Fixed-size block pool allocator (pool.cpp; used by joint, mrender, res, sound, uictx, voicesnd).
 #include "game/common.h"
 
 class Pool {
