@@ -61,7 +61,6 @@ void UpdateMatrixSlot(MList* m, int i, const ValMatrix* mtx);
 int IsMListPieceVisible(MList* list, s32 piece_index);
 void HideMListPiece(MList* list, s32 piece_index);
 void* mrCreateTextureScrollCommand(f32 u, f32 v, f32 w);
-extern u16 lbl_802F9B20[6];
 }
 
 extern "C" {
