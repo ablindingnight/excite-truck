@@ -33,7 +33,7 @@ int gSpuPackageCount;
 void* gSpuAramAllocation;
 void* gSpuAramBase;
 unsigned int gSpuAramBufferSize;
-int gSpuZeroAram;
+PtrInt gSpuZeroAram;
 int gSpuOutputMode;
 struct SpuSample* gSpuSamples;
 struct SpuVoice* gSpuVoices;  // holds the voice table pointer
@@ -435,7 +435,7 @@ void SpuResetRemoteVolumes(void) {
 
 extern void *gSpuAramAllocation;
 extern void *gSpuAramBase;
-extern int gSpuZeroAram;  // ARAM address of the zero area
+extern PtrInt gSpuZeroAram;  // ARAM address of the zero area
 
 extern void AIInit(void *);
 extern void AXInit(void);
@@ -487,11 +487,11 @@ void SpuBegin(void) {
         SPU_VOICES[i].channel = i;
         SPU_VOICES[i].vpb = vpb;
     }
-    gSpuZeroAram = (int)(PtrInt)gSpuAramAllocation + (gSpuAramBufferSize - 0x20000);
+    gSpuZeroAram = (PtrInt)gSpuAramAllocation + (gSpuAramBufferSize - 0x20000);
     SetMemAlignment(0x20);
     zero = new ("zero_buf") unsigned char[0x20000];
     memset(zero, 0, 0x20000);
-    CopyToAram((void *)(UPtrInt)(u32)gSpuZeroAram, zero, 0x20000, 1);
+    CopyToAram((void *)gSpuZeroAram, zero, 0x20000, 1);
     delete[] zero;
     AXRegisterCallback(RefillStreamingVoiceBuffers);
     InitDtk();
@@ -936,7 +936,7 @@ void UpdateSpuVoices(void) {
                             addr.loopAddressHi = start >> 16;
                             addr.loopAddressLo = start;
                         } else {
-                            loop = gSpuZeroAram / 2;
+                            loop = (int)gSpuZeroAram / 2;
                             addr.loopAddressHi = loop >> 16;
                             addr.loopAddressLo = loop;
                         }
