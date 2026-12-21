@@ -1,7 +1,7 @@
 #include "game/mem.h"
 #include <stdlib.h>
 #include "game/gart.h"
-// gArt (0x80234D44-0x80236550): reference-counted 2D art sets. An art set is a texture plus a ".tab"
+// gArt: reference-counted 2D art sets. An art set is a texture plus a ".tab"
 // table of pictures (texture rectangles and sizes), drawn as screen quads; open sets are tracked so
 // they can be reported and freed at shutdown. Also a small set of named textures (dynotex). Names are
 // guesses apart from the strings.

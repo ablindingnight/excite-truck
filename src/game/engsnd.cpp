@@ -1,4 +1,4 @@
-// Engine sounds (0x80209448-0x80209D4C): a car's engine samples from its engine sound file, each
+// Engine sounds: a car's engine samples from its engine sound file, each
 // faded in and out by rpm and throttle windows and pitched by rpm, louder for the local player's
 // car, and all faded out while loading or after the race. Names are guesses apart from the keys and
 // messages.

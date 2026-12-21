@@ -1,4 +1,4 @@
-// GX texture driver (0x802D7564-0x802D98F8, "drgc/tex"): the 450-entry GX texture table behind
+// GX texture driver ("drgc/tex"): the 450-entry GX texture table behind
 // texture.cpp - creating GXTexObjs (and alpha companions) from tt_texture descriptors, converting
 // palettes to RGB565/IA8 TLUTs, swizzling raw 4/8-bit images into the GX tiled layouts, binding
 // textures to TEXMAP0/1 (base), 2/4 (envmap) and 3 (lightmap), render-target copies, and texel

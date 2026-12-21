@@ -1,4 +1,4 @@
-// Event paths (0x8027AD4C-0x8027D304): the career and challenge progressions. Each save slot holds three
+// Event paths: the career and challenge progressions. Each save slot holds three
 // career paths and two challenge paths (ep_career.val / ep_chal.val) of brackets, each a list of contests
 // ("event_goal" entries naming an event by contest_name). A reference-counted "EventPathOracle" indexes
 // every bracket and contest of both files so lock/unlock state and the path texts can be looked up by name;

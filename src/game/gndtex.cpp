@@ -1,4 +1,4 @@
-// Ground texture renderer (0x802DB2D4-0x802DD4FC): the TEV/texgen setups for the ground layers (up to
+// Ground texture renderer: the TEV/texgen setups for the ground layers (up to
 // three bound layer textures blended by mode), the indexed triangle-strip emitter the ground builder
 // draws through, the per-instance model batcher that lights small objects from the ground lightmap
 // (a CPU texel fetch from the 512x512 RGBA8 layer or a per-model texture matrix) and the indirect

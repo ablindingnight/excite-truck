@@ -1,4 +1,4 @@
-// Garage tweak menu (0x801DDE78-0x801DE7E8): a debug page that lists the tunable values of the first
+// Garage tweak menu: a debug page that lists the tunable values of the first
 // local player's car (collected through the car's tweak visitor), lets left/right step them within
 // their range, up/down pick one and "RESTORE DEFAULTS" reset them, and draws the list with the
 // garage.val layout, fading out a few seconds after the last input. Names are guesses apart from the

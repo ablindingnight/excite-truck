@@ -1,4 +1,4 @@
-// Path drones (0x801FC914-0x801FFB08): track model handlers for linear and Hermite object paths
+// Path drones: track model handlers for linear and Hermite object paths
 // ("LinearPathTMH", "HermitePathTMH") that spawn drone objects from named pools at random
 // intervals, and the drone handlers ("LinearDroneTMH", "HermiteDroneTMH") whose managers own the
 // drones and move them along the paths: linear segments with interpolated speed and up vector, or

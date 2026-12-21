@@ -1,4 +1,4 @@
-// Ground queries (0x801E9C84-0x801EA1FC): height, surface point and normal lookups on the track
+// Ground queries: height, surface point and normal lookups on the track
 // collision mesh, with optional surface-flags and material outputs. Names are guesses.
 // Main functions: GetGroundAt, SnapToGroundWithHint.
 // Talks to: heightfld; used widely by physics, cameras and effects.

@@ -1,4 +1,4 @@
-// Car effects manager (0x8028777C-0x802888D8): drives the per-car effect subsystems (init,
+// Car effects manager: drives the per-car effect subsystems (init,
 // reset, update, draw), keeps a per-frame snapshot of every car's state and a distance-sorted
 // car list for the effect callbacks, reads each car's efx.val, and owns the effects random
 // number generator. Names are guesses apart from the allocation tags and messages.

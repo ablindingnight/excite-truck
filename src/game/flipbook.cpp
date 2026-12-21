@@ -1,4 +1,4 @@
-// Flip books (0x802960A0-0x802971B0): animated billboards read from a .val resource - a "default" block and
+// Flip books: animated billboards read from a .val resource - a "default" block and
 // a list of "frame" blocks (duration t, uv rectangle, colour as "0x..." plus alpha/red/green/blue bytes,
 // texture, size, offset and which parts blend into the next frame). Loaded books are shared by name and
 // reference counted. Drawing picks the frame at time t, eases towards the next one and draws a camera-facing

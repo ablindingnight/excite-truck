@@ -1,4 +1,4 @@
-// Ground visibility (0x802AE5E0-0x802B0628): sets up and tears down the terrain subsystems,
+// Ground visibility: sets up and tears down the terrain subsystems,
 // keeps the active ground set, and walks the terrain quadtree to build per-frame visibility masks.
 // Names are guesses apart from the value keys and messages.
 // Talks to: gmat, xlobj, objplace, tree, faninfo, mrender.

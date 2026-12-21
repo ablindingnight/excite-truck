@@ -1,4 +1,4 @@
-// Disc and reset monitor (0x802D98F8-0x802D9C5C): watches the DVD drive state and the reset and
+// Disc and reset monitor: watches the DVD drive state and the reset and
 // power buttons from the retrace callback, and shows the disc error screens until the problem is
 // gone. Names are guesses apart from the messages.
 // drIdle is the background task.

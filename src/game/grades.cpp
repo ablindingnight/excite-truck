@@ -1,4 +1,4 @@
-// Race grades S-D (0x8001D7D8-0x8001DA5C): names, display names, and per-grade score thresholds
+// Race grades S-D: names, display names, and per-grade score thresholds
 // read from a .val table. Names are guesses.
 // Keys include "passing_grade" and "default_bad_grade".
 // Talks to: eve; used by gradesched, loading and the results screens.

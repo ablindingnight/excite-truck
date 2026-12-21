@@ -1,4 +1,4 @@
-// Debug LOD page (0x801E45CC-0x801E4A2C): a debug-menu page showing the LOD factor, the selected car
+// Debug LOD page: a debug-menu page showing the LOD factor, the selected car
 // and wheel, the wireframe and cache flags, with key handlers for them. Names are guesses.
 // Talks to: uitext, texture.
 #include <stdio.h>

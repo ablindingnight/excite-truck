@@ -1,4 +1,4 @@
-// Menu backgrounds (0x8022F248-0x80230090, "gBack"): textured quads drawn in camera space behind the
+// Menu backgrounds ("gBack"): textured quads drawn in camera space behind the
 // menus, kept in a list. A background can slowly spin and drift with random jitter. The state of the
 // last freed background is kept so that one created again with the same texture carries on where it
 // left off. Names are guesses apart from the strings.

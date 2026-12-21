@@ -1,4 +1,4 @@
-// Recent-damage records per car (0x801CEC80-0x801CEFAC): four slots per car that age out, copied
+// Recent-damage records per car: four slots per car that age out, copied
 // into the race's per-player display data. Names are guesses.
 #include "game/raceopts.h"
 #include "game/mem.h"
