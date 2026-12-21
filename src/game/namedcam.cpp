@@ -263,10 +263,9 @@ void StartReturnToCarCam(int slot) {
     ValMatrix rel;
     const CamRec* src = GetCameraRec(slot);
     gReturnCamRecords[slot] = *src;
-    CamRec* rec = &gReturnCamRecords[slot];
     gNamedCamPitch[slot] = 0.0f;
-    look = rec->pose;
-    if (!IsCameraModeAllowed(rec->nextMode) || !src->car->nAdded) {
+    look = gReturnCamRecords[slot].pose;
+    if (!IsCameraModeAllowed(gReturnCamRecords[slot].nextMode) || !src->car->nAdded) {
         gReturnCamRecords[slot].nextMode = 4;
         f32 d = GetCameraPitchOffset(gReturnCamRecords[slot].nextMode, 0.0f);
         AddScaledVec3(&look.pos, gReturnCamRecords[slot].carFrame.pos, gReturnCamRecords[slot].carFrame.rot.z, d);
@@ -292,7 +291,7 @@ void StartReturnToCarCam(int slot) {
     PSVECNormalize(&car.rot.x, &car.rot.x);
     PSVECCrossProduct(&car.rot.x, &car.rot.y, &car.rot.z);
     PSVECNormalize(&car.rot.z, &car.rot.z);
-    ResetGroundHint(&rec->camGroundHint);
+    ResetGroundHint(&gReturnCamRecords[slot].camGroundHint);
     CamOffset o = kReturnToCarCamOffset;
     rel.pos.Set(o.pos.x, o.pos.y, o.pos.z);
     f32 scale = src->car->scale;
