@@ -1384,7 +1384,7 @@ void ZoneMaster::DrawNextGate(void) {
 inline void ZoneMaster::MarkHitGates(FixedSimpleArray<GateHit, 8>& hits) {
     Gate* hit_gate;
     ZoneVec3* endpoint;
-    if (!((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0])) {
+    if (!(FAbs(GetWorldFrameTime()) <= __float_epsilon[0])) {
         int i;
         for (i = 0; i < hits.count; i++) {
             hit_gate = hits[i].gate;
@@ -1459,7 +1459,7 @@ extern "C" f32 ScreenToCenteredX(f32 x) { return x - 320.0f; }
 extern "C" f32 ScreenToCenteredY(f32 y) { return 240.0f - y; }
 
 int ZoneMaster::DrawClosure(int view) const {
-    if ((f32)__fabs(results_delay) <= __float_epsilon[0]) {
+    if (FAbs(results_delay) <= __float_epsilon[0]) {
         if (hud.accept_skip) {
             DrawOverlay(view);
         }
@@ -2140,7 +2140,7 @@ inline void ZoneMaster::Update(void) {
         UpdateCars();
     } else {
         results_delay = MaxF(0.0f, results_delay - 0.016683351f);
-        if ((f32)__fabs(results_delay) <= __float_epsilon[0]) {
+        if (FAbs(results_delay) <= __float_epsilon[0]) {
             int car = GetPlayerCarIndex(0);
             hud.Update(&cars[car]);
         }

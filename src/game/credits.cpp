@@ -394,7 +394,7 @@ void CreditsFade::Enter(void) {
 }
 
 void CreditsFade::Update(void) {
-    if ((f32)__fabs(saved) <= __float_epsilon[0]) {
+    if (FAbs(saved) <= __float_epsilon[0]) {
         Finish(0);
         SkipWindowCloseSound();
     }

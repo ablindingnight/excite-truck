@@ -757,7 +757,7 @@ template <class MAN, class P> DroneTMH<MAN, P>::~DroneTMH(void) {
 
 template <class D, class P, class PL, int M> void DroneMan<D, P, PL, M>::Update(MList* ctx) {
     f32 dt = GetWorldFrameTime();
-    if ((f32)__fabs(dt) <= __float_epsilon[0]) {
+    if (FAbs(dt) <= __float_epsilon[0]) {
         return;
     }
     pools.Update(dt);

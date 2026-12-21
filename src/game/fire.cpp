@@ -508,8 +508,8 @@ int RingFireMan::Snap(FireRing* ring, const ValVec3* pos, const ValVec3* d1, con
     EndProfileZone();
     SubtractVec3(&e1, first_end, p);
     SubtractVec3(&e2, second_end, p);
-    if ((f32)__fabs(PSVECDotProduct(&e1, &e1)) <= __float_epsilon[0] ||
-        (f32)__fabs(PSVECDotProduct(&e2, &e2)) <= __float_epsilon[0]) {
+    if (FAbs(PSVECDotProduct(&e1, &e1)) <= __float_epsilon[0] ||
+        FAbs(PSVECDotProduct(&e2, &e2)) <= __float_epsilon[0]) {
         return 0;
     }
     ring->patch_center.x = p.x;
@@ -1399,7 +1399,7 @@ int HandleBoostFireEvent(const void* ev) {
 
 void UpdateFireCarEffects(const EfxEntry* car_entry, int n) {
     f32 dt = GetWorldFrameTime();
-    if ((f32)__fabs(dt) <= __float_epsilon[0]) {
+    if (FAbs(dt) <= __float_epsilon[0]) {
         return;
     }
     for (int i = 0; i < n; car_entry++, i++) {

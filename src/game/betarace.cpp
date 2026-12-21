@@ -1499,7 +1499,7 @@ static inline void SpawnEffect(const ValVec3& pos, const CarBody* car, int id) {
 // Whether the car takes this pickup now: a spin trigger it has driven through, or any other within 5 metres.
 inline int Pickup::Take(const CarBody* race_car) {
     if (kind == kPickupSpin) {
-        if ((f32)__fabs(respawn) <= __float_epsilon[0]) {
+        if (FAbs(respawn) <= __float_epsilon[0]) {
             int index = race_car->index;
             if (hit[index]) {
                 if (big) {
@@ -1512,7 +1512,7 @@ inline int Pickup::Take(const CarBody* race_car) {
         }
         return 0;
     }
-    if ((f32)__fabs(respawn) <= __float_epsilon[0] && PSVECSquareDistance(&race_car->mtx.pos, &pos) < 25.0f) {
+    if (FAbs(respawn) <= __float_epsilon[0] && PSVECSquareDistance(&race_car->mtx.pos, &pos) < 25.0f) {
         respawn = ActSeqGetResetTime(objs[which]);
         return 1;
     }
@@ -1531,7 +1531,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
     score += add + gain;
     // Flag whether the displayed score still needs to tick toward the actual score.
     f32 previousShown = shown;
-    int m = !((f32)__fabs(score - previousShown) <= __float_epsilon[0]);
+    int m = !(FAbs(score - previousShown) <= __float_epsilon[0]);
     moving = m;
     flash[0] = MaxF(flash[0] - 0.016683351f, 0.0f);
     flash[1] = MaxF(flash[1] - 0.016683351f, 0.0f);
@@ -3703,7 +3703,7 @@ inline int Token::TakeInv(Body* collider, int car) {
 inline void BetaMaster::Hit(Body* body, int car) {
     int i;
     CarBody* race_car = GetRaceCarRec(car);
-    if (race_car && (f32)__fabs(race_car->damage) <= __float_epsilon[0] && IsCarActive(car) && !IsTutorialDone() &&
+    if (race_car && FAbs(race_car->damage) <= __float_epsilon[0] && IsCarActive(car) && !IsTutorialDone() &&
         race_car->def.type == kCarPlayer) {
         for (i = 0; i < bumps.count; i++) {
             f32 pts = bumps[i]->TakePoints(body);

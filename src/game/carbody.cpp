@@ -2004,7 +2004,7 @@ void StepCarBodies(void) {
         car->drive_brake = brake;
         GVec4 a = GVec4(x->drag_and_height);
         a.w = car->setupA.collideCmHeight - car->setupA.cmHeight;
-        f32 zeroMagnitude = (f32)__fabs(car->spinout_time_left);
+        f32 zeroMagnitude = FAbs(car->spinout_time_left);
         int isZero = zeroMagnitude <= __float_epsilon[0];
         if (!isZero) {
             a.w *= 0.0f;

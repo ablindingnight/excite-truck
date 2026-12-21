@@ -1161,7 +1161,7 @@ void UpdateAIDrivingConditions(AIDriver* driver) {
         driver->spinout_pending = 0;
         StartCarSpinout(driver->body);
     }
-    if (!((f32)__fabs(driver->body->damage) <= __float_epsilon[0])) {
+    if (!(FAbs(driver->body->damage) <= __float_epsilon[0])) {
         LogAiDriverState(driver, "i am damaged");
     }
     PickAiSideOffset(driver, 0.0f);
@@ -1170,7 +1170,7 @@ void UpdateAIDrivingConditions(AIDriver* driver) {
     case 1:
     {
         f32 off = driver->pitLine;
-        if ((f32)__fabs(driver->now.lateral - off) < Ft(2.0f)) {
+        if (FAbs(driver->now.lateral - off) < Ft(2.0f)) {
             driver->pitStep = 2;
         }
         break;
