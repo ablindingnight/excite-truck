@@ -209,7 +209,6 @@ struct PointLight {
 
 #include "game/gxtex.h"
 #include "game/simpletga.h"
-extern GXTex* gRenderTargetTex;  // drtex.cpp's render target (null when drawing to the frame buffer)
 
 f32 gGxPositionMatrix[4][4];      // loaded position matrix
 ValMatrix gGxModelMatrix;           // view

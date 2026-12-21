@@ -138,7 +138,6 @@ void NetworkResetRace(void);
 void InitializeDamageSlots(void);
 }
 
-extern s32 gExternalImpulseCount;
 
 struct RPacket;
 struct PhysClock {

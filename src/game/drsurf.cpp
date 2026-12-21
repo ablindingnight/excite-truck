@@ -142,12 +142,6 @@ struct DeformQueue {
     s32 count;              // offset 0x4000
 };
 
-extern f32 gGxPositionMatrix[4][4];
-extern u8 gGxResetCurrentMtx;
-
-extern u32 gGxDirtyBits;
-extern u8 gGxLightingOn;
-extern u32 gGxTevColor2;
 
 static f32 gGxMorphWeights[0x4C];       // morph weights
 static DLEntry gVertexFormatLists[0x80];   // vertex format display lists

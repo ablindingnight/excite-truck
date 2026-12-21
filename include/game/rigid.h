@@ -83,6 +83,8 @@ void AllocExternalImpulseTable(int n);
 void FreeExternalImpulseTable(void);
 }
 
+extern s32 gExternalImpulseCount;
+
 // Initialise and attach a spring contact for cars and obstacles.
 template<class Point>
 static inline void AddBodyCorner(RigidBody* body, const Point& pos, f32 spring) {

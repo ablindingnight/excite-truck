@@ -94,5 +94,11 @@ extern ValMatrix gGxModelMatrix;
 extern ValMatrix gGxCamera;
 extern ValVec3 gGxCameraSide;
 extern s32 gLastFinishedFrame;
+extern f32 gGxPositionMatrix[4][4];
+extern f32 gDMADrawTime;
+extern u8 gGxResetCurrentMtx;
+extern u32 gGxDirtyBits;
+extern u8 gGxLightingOn;
+extern u32 gGxTevColor2;
 
 #endif

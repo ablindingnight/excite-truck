@@ -90,7 +90,6 @@ struct ViewCam {
 #include "game/keycode.h"
 
 extern "C" {
-extern f32 gDMADrawTime;  // last DMA draw time
 void SpuSetBankPauseVolume(int mode, int on);
 
 void LoadCarTexture(void);
