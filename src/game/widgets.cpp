@@ -944,15 +944,7 @@ void ArtWidget::Update(void) {
             if (strncasecmp(cached, text, 31) != 0) {
                 if (image) gArtForget(image);
                 image = gArtGet(text);
-                const char* source = text;
-                int remaining = 32;
-                char* destination = cached;
-                while ((*destination++ = *source++) != 0) {
-                    if (--remaining <= 0) {
-                        destination[-1] = 0;
-                        break;
-                    }
-                }
+                SafeStrCopy(cached, text, 32);
             }
             break;
     }
