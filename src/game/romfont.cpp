@@ -1,4 +1,4 @@
-// ROM font text (0x802DACD4-0x802DB2A0): loads the console's ROM font and draws boot-screen
+// ROM font text: loads the console's ROM font and draws boot-screen
 // messages with it straight onto a cleared screen. Names are guesses apart from the messages.
 // Also error messages ("dr: can't init ROM font!"). Talks to: gx, drtex, gxcanvas; used by discerr.
 #include <string.h>

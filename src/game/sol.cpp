@@ -1,4 +1,4 @@
-// Static object lookup ("sol", 0x801B53E4-0x801B5F40): the track's solid objects are sorted into a
+// Static object lookup ("sol"): the track's solid objects are sorted into a
 // quadtree (cells split until they are under 50 units, objects go into every cell their bounds touch),
 // then flattened into one "SOL" block of u16 tables - per cell the first/last entry and the first child
 // - that the collision code walks. Touching box ends are flagged first so joined boxes collide smoothly.

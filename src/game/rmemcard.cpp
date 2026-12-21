@@ -1,4 +1,4 @@
-// Save data on NAND ("rmemcard", 0x802E86D4-0x802E98C8): reads the save file, checks the banner, asks the
+// Save data on NAND ("rmemcard"): reads the save file, checks the banner, asks the
 // player through the NAND dialogs (no space, too many files, corrupted file, ...) and writes the banner and
 // the save asynchronously (create, open, write, close) from a state machine polled by the frame callback,
 // blocking with a timeout where the caller needs a result. Names are guesses apart from the strings.

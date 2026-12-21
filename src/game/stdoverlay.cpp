@@ -1,4 +1,4 @@
-// Standard race HUD overlays (0x8001DA5C-0x8001EF38, "stdoverlay" in its debug message): score, overheat
+// Standard race HUD overlays ("stdoverlay" in its debug message): score, overheat
 // warning, grade, lap title, continue prompt and out-of-time text, drawn from the betalyt/betares/laptitle
 // layout sets. Class and function names are guesses.
 // Talks to: ovlayout, gradesched, locale, sound, phystask; used by the race modes.

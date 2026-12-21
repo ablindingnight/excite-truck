@@ -1,4 +1,4 @@
-// Sound manager (0x80207960-0x80208A18, soundmgr.cpp): every live sound sorted by sound class, the
+// Sound manager: every live sound sorted by sound class, the
 // listeners, the voice budget per class for the current quality setting, the one-shot sounds that
 // are freed when they stop, and creating device sounds through the mixer. Names are guesses apart
 // from the file name and messages.

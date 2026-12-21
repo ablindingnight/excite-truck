@@ -1,4 +1,4 @@
-// Records screen (0x8025C028-0x8025CE78): the records/achievements layout ("records.lyt",
+// Records screen: the records/achievements layout ("records.lyt",
 // "achievements", "tricks", "times", "track") with the car icon textures ("caricons0.tex", ...).
 // Names are guesses apart from the strings.
 // Picks between achievements, tricks and times and opens the matching screen.

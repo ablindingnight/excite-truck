@@ -1,4 +1,4 @@
-// SD card MP3 player (0x802E9A3C-0x802EC4BC): scans the SD card for .mp3 files (EXCITE TRUCK folder
+// SD card MP3 player: scans the SD card for .mp3 files (EXCITE TRUCK folder
 // first, then the root), reads ID3 tags, and decodes the chosen track on its own thread into a ring of
 // PCM that two streamed voices (left/right) pull from, waiting for the voices to drain when the sample
 // rate or channel count changes. Built-in tracks can also be played from 'MMP3' resources. Names are

@@ -1,4 +1,4 @@
-// Race results (0x801AE600-0x801AFAC8): the per-car result table ("RaceResultTable": finish time, place,
+// Race results: the per-car result table ("RaceResultTable": finish time, place,
 // points, best lap, flags), per-car lap tables ("CarLapTable"/"LapResultTable", 501 laps each, only for
 // 0x50-type entries), the race entry list copied from the race setup, and the end-of-race pass: mark the
 // unfinished cars, sort the entries (by score, or by best time in time trials), hand the leftover points

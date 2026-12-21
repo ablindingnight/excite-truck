@@ -3,7 +3,7 @@
 #include "game/dot.h"
 #include "game/mem.h"
 #include "game/partsys.h"
-// Sparks and debris (0x8028A664-0x8028CED8): short and long impact sparks drawn as streaks,
+// Sparks and debris: short and long impact sparks drawn as streaks,
 // glass shards, terrain chunks thrown up by skidding or fast wheels, the debris chunk system,
 // paint splats and the explosion sequences. Names are guesses apart from the allocation tags,
 // file names and value keys.

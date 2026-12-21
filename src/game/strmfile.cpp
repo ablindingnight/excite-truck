@@ -1,4 +1,4 @@
-// Stream files (0x802E72B8-0x802E7578): a table of up to 256 named stream files laid out on a virtual
+// Stream files: a table of up to 256 named stream files laid out on a virtual
 // sector range, with lookup by sector or name and sector reads. Names are guesses apart from the message.
 // InitStreamFile is called from kernel.cpp. Talks to: file.
 #include <string.h>

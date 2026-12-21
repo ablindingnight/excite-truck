@@ -1,4 +1,4 @@
-// Spotter phrases (0x801B664C-0x801B6670 and the sinit): the radio spotter's call table (sound
+// Spotter phrases (with its sinit): the radio spotter's call table (sound
 // files, subtitle, repeat delay), a leftover of the stock-car game this engine came from. The code
 // that used it was stripped, leaving empty functions. Names are guesses apart from the strings.
 // Called from: playcar (the empty stubs); gSpotterPhrases has no outside users.

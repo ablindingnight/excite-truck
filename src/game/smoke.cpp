@@ -3,7 +3,7 @@
 
 struct EfxInfo;
 #include "game/partsys.h"
-// Car smoke (0x802888D8-0x8028A664): engine smoke by damage state, exhaust puffs from the
+// Car smoke: engine smoke by damage state, exhaust puffs from the
 // exhaust parts, fire smoke and radiator steam, plus the shared small/large fire smoke
 // emitters. Names are guesses apart from the allocation tags, emitter names and value keys.
 // Managers: EngineSmokeMan, ExhaustSmokeMan, RadiatorSmokeMan, MiscSmokeMan. Talks to: efxman, partman.

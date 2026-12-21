@@ -1,4 +1,4 @@
-// Double-null-terminated string lists (0x8022D0D8-0x8022D228): clear, append and count. Names are guesses.
+// Double-null-terminated string lists: clear, append and count. Names are guesses.
 // Called from: eve, uiapi, widgets.
 #include <string.h>
 #include "game/common.h"

@@ -1,4 +1,4 @@
-// Skag bags (0x802B3FC4-0x802B4FB0): grids of randomly scattered placement points from "skagbag.val".
+// Skag bags: grids of randomly scattered placement points from "skagbag.val".
 // Each level of detail ("rad" 1, 2, 4, ...) is a 32x32 grid of cells; a cell points at a bag of points in a
 // 2x2 square, split into four quadrants. Root bags are random; a child bag at radius r is built from the four
 // parent bags around it, taking points quadrant by quadrant and rescaling them. Each point then looks up six

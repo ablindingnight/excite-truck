@@ -1,4 +1,4 @@
-// Sky (0x802C0D70-0x802C110C): the sky model and the sun direction, taken from the track's "sun"
+// Sky: the sky model and the sun direction, taken from the track's "sun"
 // object and clamped to a minimum elevation. Names are guesses apart from the messages and keys.
 // The model is "sky.mod". Talks to: model, joint, res, mrender, sunflare, precip.
 #include "game/matrixutil.h"

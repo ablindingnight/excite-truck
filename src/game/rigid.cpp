@@ -1,4 +1,4 @@
-// Rigid bodies (0x8017B0B0-0x8017D378): a collision volume with mass, an inertia tensor, linear and angular
+// Rigid bodies: a collision volume with mass, an inertia tensor, linear and angular
 // velocity, accumulated force and torque, and a list of pending impulses (from a pool of 0x28-byte records,
 // "ext_imp_tab") that are averaged and applied once per tick, with the hit object notified. Also packs and
 // unpacks the velocity into the state packet and keeps the body in its collision-grid cell. Names are guesses

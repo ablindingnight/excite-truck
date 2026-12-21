@@ -1,4 +1,4 @@
-// Split-screen overlay (0x802057A8-0x802062E8): with more than one player view, a divider down the
+// Split-screen overlay: with more than one player view, a divider down the
 // middle of the screen, a progress bar per player beside it (filled by race distance, with a car
 // icon), and the START/FINISH labels at the ends of the bars. Names are guesses apart from the
 // keys and the texture name.
