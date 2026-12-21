@@ -6,6 +6,7 @@
 // Talks to: efxman, partman, trkefx, model, mrender, world.
 #include <string.h>
 #include "game/common.h"
+#include "game/floatops.h"
 #include "game/efxcar.h"
 #include "game/carmodel.h"
 #include "game/mrender.h"
@@ -211,7 +212,7 @@ void FreeWaterPools(void) {
 }
 
 void UpdateWaterPools(void) {
-    if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
+    if (FAbs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
     }
     for (int i = 0; i < gWaterPoolCount; i++) {
@@ -265,7 +266,7 @@ static f32 RippleDamp(f32 a, f32 b) {
 
 extern "C" void SplashCars(const EfxEntry* car_entry, int n) {
     f32 far = 2500.0f;
-    if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
+    if (FAbs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
     }
     for (int i = 0; i < n; car_entry++, i++) {
