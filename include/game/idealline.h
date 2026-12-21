@@ -27,8 +27,8 @@ public:
     int Update(V2* position);
     void SetPosition(V2* position, V2* input_dir, IdealPoint* start);
     void Locate(V2* position, V2* input_dir, ILPos* out, int unused) const;
-    f32 Project(IdealPoint* segment, f32 t, V2* position);
-    int Step(V2* position);
+    f32 Project(IdealPoint* segment, f32 t, const V2* position);
+    int Step(const V2* position);
 
     ILPos il;      // offset 0x4
     V2 dir;        // offset 0x10

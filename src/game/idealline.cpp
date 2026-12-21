@@ -117,7 +117,7 @@ IdealPoint* FindClosestIdealPoint(V2* position, V2* d, IdealLineRes* line) {
     return found;
 }
 
-int TryLocateIdealLinePosition(const LineFollower* f, V2* p, IdealPoint** seg, f32* t) { return 0; }
+int TryLocateIdealLinePosition(const LineFollower* f, const V2* p, IdealPoint** seg, f32* t) { return 0; }
 
 }  // extern "C"
 
@@ -159,7 +159,7 @@ void LineFollower::Locate(V2* position, V2* input_dir, ILPos* out, int unused) c
     }
 }
 
-inline f32 LineFollower::Project(IdealPoint* segment, f32 t, V2* position) {
+inline f32 LineFollower::Project(IdealPoint* segment, f32 t, const V2* position) {
     f32 len, one, inv;
     f32 dx, dy, ox, oy;
     f32 x, half, width, margin;
@@ -187,10 +187,7 @@ inline f32 LineFollower::Project(IdealPoint* segment, f32 t, V2* position) {
 
 
 
-#pragma push
-// The pragma is needed here; why is unknown.
-#pragma opt_lifetimes off
-int LineFollower::Step(V2* position) {
+int LineFollower::Step(const V2* position) {
 #ifndef __MWERKS__
     if (!il.seg) {  // PORT: no line near the car, nothing to step along (the Wii reads address 0 and survives)
         return 0;
@@ -211,22 +208,25 @@ int LineFollower::Step(V2* position) {
                 if (s->ilpos == 0) {
                     r = 0;
                 }
-                // Measure distance from the query point to this ideal-line segment.
-                f32 inputY;
-                f32 value = s->pos.x;
-                f32 coord = position->x;
-                pos.x = value;
-                f32 offsetX = coord - value;
+                f32 inputY, inputX;
+                f32 offsetY, offsetX;
+
+                f32 startX = s->pos.x;
+                inputX = position->x;
+                pos.x = startX;
+                offsetX = inputX - startX;
+
                 inputY = position->y;
-                coord = s->pos.y;
-                pos.y = coord;
-                value = inputY - coord;
+                f32 startY = s->pos.y;
+                pos.y = startY;
+                offsetY = inputY - startY;
+
                 dir.x = s->dir.x;
                 f32 headingY = s->dir.y;
                 dir.y = headingY;
                 off.x = offsetX;
-                off.y = value;
-                a = (dir.x * offsetX + headingY * value) / s->len;
+                off.y = offsetY;
+                a = (dir.x * offsetX + headingY * offsetY) / s->len;
                 if (a < 1.0f) {
                     t = MaxF(t, a);
                     break;
@@ -279,7 +279,6 @@ int LineFollower::Step(V2* position) {
         return 2;
     }
 }
-#pragma pop
 
 
 extern "C" {
