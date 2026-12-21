@@ -26,6 +26,7 @@
 #include "game/maxf.h"
 #include <math.h>
 #include "game/trackobj.h"
+#include "game/vec3_inl.h"
 
 extern "C" {
 }
@@ -306,9 +307,7 @@ void UpdateTreeShakeAnimations(f32 time) {
                 RVec3 a;
                 f32 w = (f32)sin(9.0f * MaxF(t, 0.0f));
                 f32 k = (1.0f - t / 2.0f) * (10.0f * 0.017453292f * w);
-                a.x = s->axis.x * k;
-                a.y = s->axis.y * k;
-                a.z = s->axis.z * k;
+                ScaleVector(&a, s->axis, k);
                 TurnOuter(&m.rot, a);
                 *s->tree = m;
             } else {

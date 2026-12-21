@@ -187,9 +187,7 @@ u32 ParseWaterColor(const char* text, u32 def) {
 
 void NormalizePVec(ValVec3* v) {
     f32 s = 1.0f / MaxF(0.001f, PSVECMag(v));
-    v->x *= s;
-    v->y *= s;
-    v->z *= s;
+    ScaleVector(v, *v, s);
 }
 
 void LoadWaterGraphicsSettings(void) {
@@ -662,9 +660,7 @@ void WaterSystem::Draw(void) {
     }
     fwd.y = 0.0f;
     f32 inv = 1.0f / MaxF(0.01f, PSVECMag(&fwd));
-    fwd.x *= inv;
-    fwd.y *= inv;
-    fwd.z *= inv;
+    ScaleVector(&fwd, fwd, inv);
     ValVec3 side;
     CalculateVectorCrossProduct(&side, fwd, RVec3(0.0f, 1.0f, 0.0f));
     for (int r = 0; r < 64; r++) {
@@ -676,14 +672,10 @@ void WaterSystem::Draw(void) {
         }
         f32 dist = Lerp(nd, far, t);
         dist += tilt;
-        p.x += fwd.x * dist;
-        p.y += fwd.y * dist;
-        p.z += fwd.z * dist;
+        p.AddScaled(fwd, dist);
         // The row point in camera space: its offset from the camera, turned by the camera's three rows.
         ValVec3 lc;
-        lc.x = p.x - cam.pos.x;
-        lc.y = p.y - cam.pos.y;
-        lc.z = p.z - cam.pos.z;
+        SubtractVec3(&lc, p, cam.pos);
         f32 x = Dot3(lc.x, cam.rot.x.x, lc.y, cam.rot.x.y, lc.z, cam.rot.x.z);
         f32 y = Dot3(lc.x, cam.rot.y.x, lc.y, cam.rot.y.y, lc.z, cam.rot.y.z);
         f32 z = Dot3(lc.x, cam.rot.z.x, lc.y, cam.rot.z.y, lc.z, cam.rot.z.z);
@@ -691,9 +683,7 @@ void WaterSystem::Draw(void) {
         lc.y = y;
         lc.z = z;
         ValVec3 rel;
-        rel.x = p.x - cam.pos.x;
-        rel.y = p.y - cam.pos.y;
-        rel.z = p.z - cam.pos.z;
+        SubtractVec3(&rel, p, cam.pos);
         f32 depth = lc.z;
         NormalizePVec(&rel);
         f32 f = Clamp(1.0f - -rel.y, 0.0f, 1.0f);
@@ -702,9 +692,7 @@ void WaterSystem::Draw(void) {
             TVtx* v = &verts[r * 16 + c];
             f32 u = (2.0f * (f32)c / 15.0f - 1.0f) * depth * sx;
             ValVec3 wp;
-            wp.x = p.x + side.x * u;
-            wp.y = p.y + side.y * u;
-            wp.z = p.z + side.z * u;
+            AddScaledVec3(&wp, p, side, u);
             v->pos = wp;
             v->color = col;
             ValVec3 s;

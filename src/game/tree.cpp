@@ -261,9 +261,7 @@ void TransformTreeMatrix(ValMatrix* src, ValMatrix* dst, RVec3* normal, const TR
     RVec3 c;
     MulVecM(&c, &tree_type->cyl.center, src->rot);
     ScaleVector(&c, c, placement->scale);
-    dst->pos.x = src->pos.x + c.x;
-    dst->pos.y = src->pos.y + c.y;
-    dst->pos.z = src->pos.z + c.z;
+    AddVec3(&dst->pos, src->pos, c);
     MulVecM(&dst->rot.z, &tree_type->cyl.axis, src->rot);
     dst->rot.x.x = 1.0f;
     dst->rot.x.y = 0.0f;
@@ -273,15 +271,9 @@ void TransformTreeMatrix(ValMatrix* src, ValMatrix* dst, RVec3* normal, const TR
     PSVECNormalize(&dst->rot.y, &dst->rot.y);
     PSVECNormalize(&dst->rot.x, &dst->rot.x);
     f32 s = placement->scale;
-    src->rot.x.x *= s;
-    src->rot.x.y *= s;
-    src->rot.x.z *= s;
-    src->rot.y.x *= s;
-    src->rot.y.y *= s;
-    src->rot.y.z *= s;
-    src->rot.z.x *= s;
-    src->rot.z.y *= s;
-    src->rot.z.z *= s;
+    ScaleVector(&src->rot.x, src->rot.x, s);
+    ScaleVector(&src->rot.y, src->rot.y, s);
+    ScaleVector(&src->rot.z, src->rot.z, s);
 }
 
 CollShape* CreateTreeVolume(const TCyl* cylinder, int id, f32 scale) {
@@ -320,9 +312,7 @@ static inline void ReadCyl(TreeType* tree_type, ValueNode* node, RVec3& center) 
     const ValVec3 p2 = node->GetVec3("cyl_p2");
     center.Set(Lerp(p1.x, p2.x, 0.5f), Lerp(p1.y, p2.y, 0.5f), Lerp(p1.z, p2.z, 0.5f));
     tree_type->cyl.center = center;
-    tree_type->cyl.axis.x = p1.x - p2.x;
-    tree_type->cyl.axis.y = p1.y - p2.y;
-    tree_type->cyl.axis.z = p1.z - p2.z;
+    SubtractVec3(&tree_type->cyl.axis, p1, p2);
     tree_type->cyl.half = PSVECMag(&tree_type->cyl.axis) / 2.0f;
     PSVECNormalize(&tree_type->cyl.axis, &tree_type->cyl.axis);
 }
@@ -560,15 +550,9 @@ static inline void DrawTreeBillboards(TreeType* t, SimpleArray<TreeRec>* trees, 
                         Settle(tr);
                         f32 s = tr->mtx.rot.y.y;
                         m.pos = tr->mtx.pos;
-                        m.rot.x.x = cam.rot.x.x * s;
-                        m.rot.x.y = cam.rot.x.y * s;
-                        m.rot.x.z = cam.rot.x.z * s;
-                        m.rot.y.x = cam.rot.y.x * s;
-                        m.rot.y.y = cam.rot.y.y * s;
-                        m.rot.y.z = cam.rot.y.z * s;
-                        m.rot.z.x = cam.rot.z.x * s;
-                        m.rot.z.y = cam.rot.z.y * s;
-                        m.rot.z.z = cam.rot.z.z * s;
+                        ScaleVector(&m.rot.x, cam.rot.x, s);
+                        ScaleVector(&m.rot.y, cam.rot.y, s);
+                        ScaleVector(&m.rot.z, cam.rot.z, s);
                         DrawGroundModel(&prim->surface, &m, a);
                         gTreesDrawn++;
                         gTreeTriangleCount += tris;
@@ -671,15 +655,9 @@ static inline void DrawFarBillboards(TreeType* t, SimpleArray<TreeRec>* trees, S
                         ValMatrix m;
                         f32 s = tr->mtx.rot.y.y;
                         m.pos = tr->mtx.pos;
-                        m.rot.x.x = cam.rot.x.x * s;
-                        m.rot.x.y = cam.rot.x.y * s;
-                        m.rot.x.z = cam.rot.x.z * s;
-                        m.rot.y.x = cam.rot.y.x * s;
-                        m.rot.y.y = cam.rot.y.y * s;
-                        m.rot.y.z = cam.rot.y.z * s;
-                        m.rot.z.x = cam.rot.z.x * s;
-                        m.rot.z.y = cam.rot.z.y * s;
-                        m.rot.z.z = cam.rot.z.z * s;
+                        ScaleVector(&m.rot.x, cam.rot.x, s);
+                        ScaleVector(&m.rot.y, cam.rot.y, s);
+                        ScaleVector(&m.rot.z, cam.rot.z, s);
                         DrawGroundModel(&prim->surface, &m, a);
                     }
                 }

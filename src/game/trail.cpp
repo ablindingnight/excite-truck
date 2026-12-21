@@ -840,9 +840,7 @@ void SandTrail::Emit(const EfxEntry* racer, int wheel) {
         f32 k;
         ScaleVector(&v, racer->car->vel, 0.8f);
         k = 0.05f * (side * racer->car->speed);
-        v.x = v.x + racer->car->m.rot.x.x * k;
-        v.y = v.y + racer->car->m.rot.x.y * k;
-        v.z = v.z + racer->car->m.rot.x.z * k;
+        AddScaledVec3(&v, v, racer->car->m.rot.x, k);
         EmitParticleTrail(sys, &wh->world, &v, 5.0f);
     }
 }
@@ -893,14 +891,10 @@ void WaterTrail::Emit(const EfxEntry* racer, int wheel) {
         Xform(&p, racer->car);
         body = racer->car;
         k = 0.2f + 0.05f * (side * body->speed);
-        v.x = body->vel.x + body->m.rot.x.x * k;
-        v.y = body->vel.y + body->m.rot.x.y * k;
-        v.z = body->vel.z + body->m.rot.x.z * k;
+        AddScaledVec3(&v, body->vel, body->m.rot.x, k);
         up = 0.2f + 0.09f * body->speed;
         up = MinF(2.5f, up);
-        v.x = v.x + body->m.rot.y.x * up;
-        v.y = v.y + body->m.rot.y.y * up;
-        v.z = v.z + body->m.rot.y.z * up;
+        AddScaledVec3(&v, v, body->m.rot.y, up);
         EmitParticleTrail(sys, &p, &v, -side * EfxRandomFloat(0.0f, 3.1415927f));
     }
 }
@@ -955,14 +949,10 @@ void MudTrail::Emit(const EfxEntry* racer, int wheel) {
         Xform(&p, racer->car);
         body = racer->car;
         k = 0.2f + 0.05f * (side * body->speed);
-        v.x = body->vel.x + body->m.rot.x.x * k;
-        v.y = body->vel.y + body->m.rot.x.y * k;
-        v.z = body->vel.z + body->m.rot.x.z * k;
+        AddScaledVec3(&v, body->vel, body->m.rot.x, k);
         up = 0.2f + 0.09f * body->speed;
         up = MinF(2.5f, up);
-        v.x = v.x + body->m.rot.y.x * up;
-        v.y = v.y + body->m.rot.y.y * up;
-        v.z = v.z + body->m.rot.y.z * up;
+        AddScaledVec3(&v, v, body->m.rot.y, up);
         EmitParticleTrail(sys, &p, &v, -side * EfxRandomFloat(0.0f, 3.1415927f));
     }
 }
@@ -1055,13 +1045,9 @@ void Paint::Update(void) {
         Mark* m = &marks[i];
         if (m->born > cutoff) {
             RVec3 v;
-            v.x = m->vel.x * k;
-            v.y = m->vel.y * k;
-            v.z = m->vel.z * k;
+            ScaleVector(&v, m->vel, k);
             v.y = v.y - g;
-            out->pos.x = m->pos.x + v.x * dt;
-            out->pos.y = m->pos.y + v.y * dt;
-            out->pos.z = m->pos.z + v.z * dt;
+            AddScaledVec3(&out->pos, m->pos, v, dt);
             out->vel.x = v.x;
             out->vel.y = v.y;
             out->vel.z = v.z;

@@ -1,6 +1,7 @@
 // Terrain picking: a set of stub hooks, plus the screen-to-terrain pick that
 // walks a ray from the camera until it lands on the ground. Names are guesses apart from the message.
 #include "game/terrpick.h"
+#include "game/vec3_inl.h"
 
 struct RaceSetup;
 #include "game/vidsetup.h"
@@ -65,17 +66,11 @@ int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* surface_flags, co
     s16 local_surface_flags[2];
     int halfW = gScreenWidth / 2;
     f32 depth = halfW / gProjectionScale;
-    dir.x = cam->rot.z.x * depth;
-    dir.y = cam->rot.z.y * depth;
-    dir.z = cam->rot.z.z * depth;
+    ScaleVector(&dir, cam->rot.z, depth);
     f32 dx = sx - halfW;
-    dir.x += cam->rot.x.x * dx;
-    dir.y += cam->rot.x.y * dx;
-    dir.z += cam->rot.x.z * dx;
+    dir.AddScaled(cam->rot.x, dx);
     f32 dy = -(f32)(sy - gScreenHeight / 2);
-    dir.x += cam->rot.y.x * dy;
-    dir.y += cam->rot.y.y * dy;
-    dir.z += cam->rot.y.z * dy;
+    dir.AddScaled(cam->rot.y, dy);
     PSVECNormalize(&dir, &dir);
     if (surface_flags == NULL) {
         surface_flags = local_surface_flags;
@@ -85,9 +80,7 @@ int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* surface_flags, co
     int fail;
     int halved = 0;
     do {
-        p.x = cam->pos.x + dir.x * dist;
-        p.y = cam->pos.y + dir.y * dist;
-        p.z = cam->pos.z + dir.z * dist;
+        AddScaledVec3(&p, cam->pos, dir, dist);
         hit = p;
         int back = 0;
         ResetGroundHint(surface_flags);

@@ -308,12 +308,8 @@ void UpdateStuntTrail(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
                     ScaleVec(&s[1], &w[j], -1.0f);
                 }
             }
-            stunt_part->pts[0].x = s[0].x + car->m.pos.x;
-            stunt_part->pts[0].y = s[0].y + car->m.pos.y;
-            stunt_part->pts[0].z = s[0].z + car->m.pos.z;
-            stunt_part->pts[1].x = s[1].x + car->m.pos.x;
-            stunt_part->pts[1].y = s[1].y + car->m.pos.y;
-            stunt_part->pts[1].z = s[1].z + car->m.pos.z;
+            AddVec(&stunt_part->pts[0], &s[0], &car->m.pos);
+            AddVec(&stunt_part->pts[1], &s[1], &car->m.pos);
             const f32 stepTime = (f32)AbsD(dt);
             for (int i = 1; i < 8; i++) {
                 ValVec3 a = car->dir;
@@ -326,9 +322,7 @@ void UpdateStuntTrail(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
                 f32 normalScale = (1.0f - t) * k * unitWeight;
                 ScaleVector(&a, a, spinScale);
                 ScaleVector(&b, b, normalScale);
-                sum.x = b.x + a.x;
-                sum.y = b.y + a.y;
-                sum.z = b.z + a.z;
+                AddVec3(&sum, b, a);
                 AddScaledVec3(&stunt_part->pts[i * 2], stunt_part->pts[i * 2 - 2], sum, 0.125f);
                 AddScaledVec3(&stunt_part->pts[i * 2 + 1], stunt_part->pts[i * 2 - 1], sum, 0.125f);
                 if (!(stepTime <= __float_epsilon[0]) &&
@@ -444,12 +438,8 @@ void DrawStuntSparks(void* cam, const StuntPart* stunt_part, const EfxCar* car) 
                 f32 sz = stunt_part->sizeZ * (f32)sin(ang) / 2.0f;
                 ValVec3 v[2];
                 for (int i = 0; i < 2; i++) {
-                    v[i].x = m.pos.x + m.rot.x.x * cx;
-                    v[i].y = m.pos.y + m.rot.x.y * cx;
-                    v[i].z = m.pos.z + m.rot.x.z * cx;
-                    v[i].x = v[i].x + m.rot.z.x * sz;
-                    v[i].y = v[i].y + m.rot.z.y * sz;
-                    v[i].z = v[i].z + m.rot.z.z * sz;
+                    AddScaledVec3(&v[i], m.pos, m.rot.x, cx);
+                    AddScaledVec3(&v[i], v[i], m.rot.z, sz);
                     f32 h = i ? stunt_part->sizeY / 2.0f - 0.4f : 0.4f + stunt_part->sizeY / 2.0f;
                     AddScaledVec3(&v[i], v[i], m.rot.y, h);
                     u32 color = Round(255.0f * stunt_part->sparkAmt) << 24 | 0xFFFFFF;

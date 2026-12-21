@@ -7,6 +7,7 @@
 #include "game/shadowvol.h"
 #include "game/racesetup.h"
 #include "game/sphcoll.h"
+#include "game/vec3_inl.h"
 
 struct RaceSetup;
 #include "game/solgroup.h"
@@ -352,9 +353,7 @@ s32 gNextSolObjectId;
 u8 gPlacedObjectAlternate;
 
 static inline void Lift(ValMatrix* placement_frame, f32 h) {
-    placement_frame->pos.x += placement_frame->rot.y.x * h;
-    placement_frame->pos.y += placement_frame->rot.y.y * h;
-    placement_frame->pos.z += placement_frame->rot.y.z * h;
+    placement_frame->pos.AddScaled(placement_frame->rot.y, h);
 }
 
 static inline int IsSkipType(ValueNode* node) {
@@ -381,9 +380,7 @@ static inline void StartAnim(TrackAnimObj* anim_obj) {
 static inline int FacingMode(const ValMatrix* object_frame, const ValVec3* axis) {
     ValMatrix* cam = GetCameraMatrix();
     ValVec3 d;
-    d.x = object_frame->pos.x - cam->pos.x;
-    d.y = object_frame->pos.y - cam->pos.y;
-    d.z = object_frame->pos.z - cam->pos.z;
+    SubtractVec3(&d, object_frame->pos, cam->pos);
     int behind = PSVECDotProduct(&d, axis) < 0.0f;
     return (behind ? 0x10 : 0x20) | 1;
 }
@@ -397,9 +394,7 @@ void FixRightHandedBasis(ValMatrix* object_frame) {
     ValVec3 c;
     PSVECCrossProduct(&object_frame->rot.x, &object_frame->rot.y, &c);
     if (PSVECDotProduct(&c, &object_frame->rot.z) < 0.0f) {
-        object_frame->rot.x.x *= -1.0f;
-        object_frame->rot.x.y *= -1.0f;
-        object_frame->rot.x.z *= -1.0f;
+        ScaleVector(&object_frame->rot.x, object_frame->rot.x, -1.0f);
     }
 }
 

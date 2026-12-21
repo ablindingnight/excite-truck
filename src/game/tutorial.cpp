@@ -8,6 +8,7 @@
 #include "game/keybd.h"
 #include "game/league.h"
 #include "game/options.h"
+#include "game/vec3_inl.h"
 
 struct EventInfo;
 
@@ -1575,9 +1576,7 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
             CarPlace* placement = (CarPlace*)carp;
             PlaceCarOnGround(placement, &pos, &dir);
             spd = Mph(place->GetFloat("speed", 0.0f));
-            placement->vel.x = placement->place.rot.z.x * spd;
-            placement->vel.y = placement->place.rot.z.y * spd;
-            placement->vel.z = placement->place.rot.z.z * spd;
+            ScaleVector(&placement->vel, placement->place.rot.z, spd);
             speed[idx] = spd;
             return 1;
         }

@@ -11,6 +11,7 @@
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/tvtx.h"
+#include "game/vec3_inl.h"
 
 struct SkidQuad {
     ValVec3 dir;  // offset 0x0
@@ -116,12 +117,8 @@ void AddTriStripQuad(f32 x, f32 y, f32 z) {
     TVtx* v3 = &gTriStripVertices[n + 3];
     v0->pos.Set(x - q->half, y, z);
     v1->pos.Set(x + q->half, y, z);
-    v2->pos.x = v0->pos.x + q->dir.x;
-    v2->pos.y = v0->pos.y + q->dir.y;
-    v2->pos.z = v0->pos.z + q->dir.z;
-    v3->pos.x = v1->pos.x + q->dir.x;
-    v3->pos.y = v1->pos.y + q->dir.y;
-    v3->pos.z = v1->pos.z + q->dir.z;
+    AddVec3(&v2->pos, v0->pos, q->dir);
+    AddVec3(&v3->pos, v1->pos, q->dir);
     v2->u = 0.0f;
     v0->u = 0.0f;
     v3->u = 1.0f;
@@ -161,12 +158,8 @@ void AddSkidRibbonSegment(const ValVec3* p, const ValVec3* tan, const ValVec3* s
     }
     ValVec3 a;
     ValVec3 b;
-    a.x = p->x - side->x;
-    a.y = p->y - side->y;
-    a.z = p->z - side->z;
-    b.x = p->x + side->x;
-    b.y = p->y + side->y;
-    b.z = p->z + side->z;
+    SubtractVec3(&a, *p, *side);
+    AddVec3(&b, *p, *side);
     if (gSkidTriStrip.count > 0 && draw) {
         f32 len = GetDistanceToCamera(&gSkidTriStrip.p0);
         int n = gSkidTriStrip.subdiv;

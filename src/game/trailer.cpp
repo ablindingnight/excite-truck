@@ -79,9 +79,7 @@ inline Trailer::Trailer(void) {
 // Puts the trailer behind its car with the hitch points together and reattaches the hitch.
 inline void Trailer::Reglue(void) {
     RVec3 d;
-    d.x = hitchCar.x - hitchLocal.x;
-    d.y = hitchCar.y - hitchLocal.y;
-    d.z = hitchCar.z - hitchLocal.z;
+    SubtractVec3(&d, hitchCar, hitchLocal);
     d.x -= offset.x;
     d.y -= offset.y;
     d.z -= offset.z;
@@ -92,29 +90,21 @@ inline void Trailer::Reglue(void) {
     s.surface_flags = -1;
     CarBody* c = car;
     MulVec(&s.place.pos, &d, &c->world.rot.x);
-    s.place.pos.x += c->world.pos.x;
-    s.place.pos.y += c->world.pos.y;
-    s.place.pos.z += c->world.pos.z;
+    AddVec3(&s.place.pos, s.place.pos, c->world.pos);
     s.place.rot = car->world.rot;
     f32 v = PSVECDotProduct(&car->vel, &mtx.rot.z);
-    s.vel.x = s.place.rot.z.x * v;
-    s.vel.y = s.place.rot.z.y * v;
-    s.vel.z = s.place.rot.z.z * v;
+    ScaleVector(&s.vel, s.place.rot.z, v);
     s.line_start_point = 0;
     s.surface_flags = car->hint[0];
     SetState(&s);
     hitch.owner = this;
     if (!low) {
         RVec3 at;
-        at.x = hitchLocal.x + offset.x;
-        at.y = hitchLocal.y + offset.y;
-        at.z = hitchLocal.z + offset.z;
+        AddVec3(&at, hitchLocal, offset);
         AttachHitchToBody(&hitch, &at, car, Lbf(1000.0f) / 0.0254f, Ft(10.0f));
     } else {
         RVec3 at;
-        at.x = hitchLocal.x + offset.x;
-        at.y = hitchLocal.y + offset.y;
-        at.z = hitchLocal.z + offset.z;
+        AddVec3(&at, hitchLocal, offset);
         AttachHitch(&hitch, &at, car, &hitchCar, Lbf(1000.0f) / 0.0254f, 10.0f);
     }
 }
@@ -227,9 +217,7 @@ inline void Trailer::Update(void) {
         RVec3 l;
         RVec3 dv;
         InverseTransformPoint(&l, c->mtx.pos, &mtx);
-        dv.x = vel.x - c->vel.x;
-        dv.y = vel.y - c->vel.y;
-        dv.z = vel.z - c->vel.z;
+        SubtractVec3(&dv, vel, c->vel);
         f32 a = 0.15f * PSVECDotProduct(&dv, &mtx.rot.z);
         a = (0.25f < a) ? 0.25f : a;
         a = (a > -0.25f) ? a : -0.25f;
@@ -253,15 +241,11 @@ inline void Trailer::Update(void) {
     if (low) {
         RVec3 a;
         MulVec(&a, &hitchLocal, &world.rot.x);
-        a.x += world.pos.x;
-        a.y += world.pos.y;
-        a.z += world.pos.z;
+        AddVec3(&a, a, world.pos);
         RVec3 b;
         CarBody* c = car;
         MulVec(&b, &hitchCar, &c->world.rot.x);
-        b.x += c->world.pos.x;
-        b.y += c->world.pos.y;
-        b.z += c->world.pos.z;
+        AddVec3(&b, b, c->world.pos);
         Fence m;
         m.type = 1;
         m.id = car->index;

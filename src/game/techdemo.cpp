@@ -20,6 +20,7 @@
 #include "game/gamedb.h"
 #include "game/deity.h"
 #include "game/physics.h"
+#include "game/vec3_inl.h"
 
 extern "C" {
       // sequence by name
@@ -104,12 +105,8 @@ inline void TechDemoMaster::End(void) {}
 inline void ActZone::Check(int car) {
     if (!done && GetDeityCarLap(car) >= lap && IsCarInBound(GetRaceCarRec(car), bound)) {
         ValVec3 m;
-        m.x = pt[0].x + pt[1].x;
-        m.y = pt[0].y + pt[1].y;
-        m.z = pt[0].z + pt[1].z;
-        m.x *= 0.5f;
-        m.y *= 0.5f;
-        m.z *= 0.5f;
+        AddVec3(&m, pt[0], pt[1]);
+        ScaleVector(&m, m, 0.5f);
         StartActionSequenceWithRumble(seq, 1, 1, &m);
         done = 1;
     }

@@ -39,6 +39,7 @@
 #include "game/viewport.h"
 #include "game/gx.h"
 #include "game/uivertex.h"
+#include "game/vec3_inl.h"
 
 // Start/finish marker shared by all maps.
 
@@ -313,15 +314,11 @@ static inline void DrawPlacedMarker(const MapMarker& marker, ValMatrix* basis, f
         MulVecT(&rel, &rel, &basis->rot);
         {
             f32 s = w / 2.0f / radius;
-            rel.x *= s;
-            rel.y *= s;
-            rel.z *= s;
+            ScaleVector(&rel, rel, s);
         }
         if (PSVECDotProduct(&rel, &rel) > (w / 2.0f) * (w / 2.0f)) {
             PSVECNormalize(&rel, &rel);
-            rel.x *= w / 2.0f;
-            rel.y *= w / 2.0f;
-            rel.z *= w / 2.0f;
+            ScaleVector(&rel, rel, w / 2.0f);
         }
         size = GetPictureWidth(marker.art, marker.part);
         f32 halfSize = size / 2.0f;
@@ -343,9 +340,7 @@ static inline void DrawFinalMarker(SFMarker* marker, ValMatrix* basis, const V2&
     MulVecT(&rel, &rel, &basis->rot);
     {
         f32 s = w / 2.0f / radius;
-        rel.x *= s;
-        rel.y *= s;
-        rel.z *= s;
+        ScaleVector(&rel, rel, s);
     }
     if (PSVECDotProduct(&rel, &rel) < (w / 2.0f) * (w / 2.0f)) {
         f32 size;
@@ -431,9 +426,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     basis.rot.z.z = 1.0f;
     PSVECCrossProduct(&basis.rot.y, &basis.rot.z, &basis.rot.x);
     if (GetWorldRaceOpts()->flags & 2) {
-        basis.rot.x.x *= -1.0f;
-        basis.rot.x.y *= -1.0f;
-        basis.rot.x.z *= -1.0f;
+        ScaleVector(&basis.rot.x, basis.rot.x, -1.0f);
     }
     u32 color = ApplyTopUIAlpha(-1);
     f32 zero = 0.0f;
@@ -444,21 +437,15 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         v.y = c.y * (0.5f * radius);
         v.z = c.z * (0.5f * radius);
         MulVecM(&v, &v, &basis.rot);
-        v.x += basis.pos.x;
-        v.y += basis.pos.y;
-        v.z += basis.pos.z;
+        AddVec3(&v, v, basis.pos);
         f32 pu = 0.5f + 0.5f * scale * v.x;
         f32 tu = pu + map->origin.x / map->texSize;
         SetUIVertex(&verts[i], color, x + w * (1.0f + 0.5f * c.x) / 2.0f, y + h * (0.5f * c.y - 1.0f) / 2.0f, zero, tu,
                     MapTextureV(map->origin, map->texSize, v.y, 0.5f * scale));
         if (i < 20) {
-            v.x = c.x * radius;
-            v.y = c.y * radius;
-            v.z = c.z * radius;
+            ScaleVector(&v, c, radius);
             MulVecM(&v, &v, &basis.rot);
-            v.x += basis.pos.x;
-            v.y += basis.pos.y;
-            v.z += basis.pos.z;
+            AddVec3(&v, v, basis.pos);
             f32 du = map->origin.x / map->texSize;
             f32 pu = 0.5f + 0.5f * scale * v.x;
             f32 tu = pu + du;
@@ -500,9 +487,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         MulVecT(&rel, &(rel -= basis.pos), &basis.rot);
         {
             f32 s = w / 2.0f / radius;
-            rel.x *= s;
-            rel.y *= s;
-            rel.z *= s;
+            ScaleVector(&rel, rel, s);
         }
         if (!(PSVECDotProduct(&rel, &rel) < (w / 2.0f) * (w / 2.0f))) {
             continue;

@@ -21,6 +21,7 @@
 #include "game/mathutil.h"
 #include "game/clamp01.h"
 #include "game/dashhelper.h"
+#include "game/vec3_inl.h"
 
 // CarInfo: game/carinfo.h; its draw state: game/carbody.h (0x2C8 = distance along this lap).
 extern "C" {
@@ -145,9 +146,7 @@ void DrawSplitScreenMessages(void) {
     ValMatrix saved = *GetCameraMatrix();
     ValMatrix m;
     GetScreenCameraFrame(&m);
-    m.rot.y.x *= -1.0f;
-    m.rot.y.y *= -1.0f;
-    m.rot.y.z *= -1.0f;
+    ScaleVector(&m.rot.y, m.rot.y, -1.0f);
     SetRenderCamera(&m);
     static LocString finish("SplitScreen:FINISH");
     static LocString start("SplitScreen:START");

@@ -137,9 +137,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
         f32 target;
         f32 dist;
         int ramping;
-        v.x = acc->x + car->vel.x;
-        v.y = acc->y + car->vel.y;
-        v.z = acc->z + car->vel.z;
+        AddVec3(&v, *acc, car->vel);
         d = PSVECDotProduct(&v, &n);
         t = time / ramp;
         t = Clamp(t, 0.0f, 1.0f);
@@ -165,17 +163,11 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
                 pen = 0.0f;
             }
             total = extra + pen;
-            f.x = n.x * total;
-            f.y = n.y * total;
-            f.z = n.z * total;
-            acc->x = acc->x + f.x;
-            acc->y = acc->y + f.y;
-            acc->z = acc->z + f.z;
+            ScaleVector(&f, n, total);
+            AddVec3(acc, *acc, f);
             {
                 f32 k = car->mass / 0.016683351f;
-                imp.x = f.x * k;
-                imp.y = f.y * k;
-                imp.z = f.z * k;
+                ScaleVector(&imp, f, k);
             }
             climbMax = Mph(1.0f);
             if (v.y > climbMax && car->airborne == 0) {
@@ -193,9 +185,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
                 f32 m = Mph(40.0f) / pen;
                 m = MinF(1.0f, m);
                 m = 0.8f * m;
-                pt.x = car->mtx.pos.x + at.x * m;
-                pt.y = car->mtx.pos.y + at.y * m;
-                pt.z = car->mtx.pos.z + at.z * m;
+                AddScaledVec3(&pt, car->mtx.pos, at, m);
             } else {
                 pt.x = car->mtx.pos.x;
                 pt.y = car->mtx.pos.y;
@@ -215,9 +205,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
 
 static f32 PlaneDist(const RVec3* n, const RVec3* p, const ValVec3* o) {
     RVec3 d;
-    d.x = p->x - o->x;
-    d.y = p->y - o->y;
-    d.z = p->z - o->z;
+    SubtractVec3(&d, *p, *o);
     return PSVECDotProduct(n, &d);
 }
 
@@ -328,9 +316,7 @@ void Lift::Apply(SpringCar* car) {
     if (car->avel.x > DegToRad(15.0f)) {
         f32 k = 2.0f * (-0.1f - car->mtx.rot.z.y);
         k = MaxF(0.0f, k);
-        at.x = car->mtx.pos.x + car->mtx.rot.z.x * k;
-        at.y = car->mtx.pos.y + car->mtx.rot.z.y * k;
-        at.z = car->mtx.pos.z + car->mtx.rot.z.z * k;
+        AddScaledVec3(&at, car->mtx.pos, car->mtx.rot.z, k);
     } else {
         at.x = car->mtx.pos.x;
         at.y = car->mtx.pos.y;
