@@ -1,4 +1,4 @@
-// Skeletal animation streams (0x801E68D4-0x801E76A8): "Anim" .an0 resources of packed 64-bit
+// Skeletal animation streams: "Anim" .an0 resources of packed 64-bit
 // keyframes (bone, time, 12-bit quaternion or 16-bit root translation), resident or streamed through
 // eight 16K buffers, played on a model's bone set by blending each bone between its last two keys.
 // Names are guesses apart from the strings.

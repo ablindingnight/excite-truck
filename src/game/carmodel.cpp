@@ -1,4 +1,4 @@
-// Car models (0x801EC1D4-0x801EEFC8, carmodel.cpp): the drawable car bound to a racer's physics state -
+// Car models: the drawable car bound to a racer's physics state -
 // LOD models from "<car>.car/lod.val" (with mirror/shadow LODs and per-LOD wheel/rider flags), bone
 // surfaces, the xray efx mesh, the four wheels and the cockpit gauges (speedometer, tachometer, oil,
 // water, fuel, volt needles and the speedo slider). Car 0 draws every car each pass, the player's own

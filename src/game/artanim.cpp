@@ -1,4 +1,4 @@
-// Art animations (0x802AC0E8-0x802AE2E0): keyframed UI art animations loaded from .val files
+// Art animations: keyframed UI art animations loaded from .val files
 // (elements with paths of timed keys), the loaded-animation cache, the per-screen player list
 // and a debug viewer. Names are guesses apart from the allocation tags, value keys and messages.
 // The element player (DrawArtAnim) finds each path's current key pair, eases and interpolates

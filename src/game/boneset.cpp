@@ -1,4 +1,4 @@
-// Model bone sets (0x801E592C-0x801E68D4): the 'MRBN' chunk of a model (bones with a rest frame,
+// Model bone sets: the 'MRBN' chunk of a model (bones with a rest frame,
 // parent and skin-matrix slot), building world matrices from an animation pose (root translation plus
 // one quaternion per bone) and from given world frames, then handing the skin matrices to the model.
 // Names are guesses.

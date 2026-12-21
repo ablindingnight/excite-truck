@@ -1,4 +1,4 @@
-// Driver/vehicle map (0x8001786C-0x8001880C): decides which drivers race in which vehicles. The
+// Driver/vehicle map: decides which drivers race in which vehicles. The
 // players come first, then randomly shuffled AI drivers, vehicles and body colours, optionally
 // overridden by the track's "force_chassis" or an event's explicit "vehicle_map". The "DAVMap" /
 // "davmap:" messages give the name; the rest are guesses.

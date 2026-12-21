@@ -1,4 +1,4 @@
-// Boost areas (0x801E0710-0x801E1874): the "BoostMan" race listener. It reads the event's booster
+// Boost areas: the "BoostMan" race listener. It reads the event's booster
 // file ("boosters.val"), turns each three-point ArenaBound into a quad laid along the ground (a grid of
 // ground-snapped vertices), tells whether a car's wheels are on one, and draws the grids with the
 // line/arrow textures in a per-player colour (yellow while boosting). Names are guesses apart from

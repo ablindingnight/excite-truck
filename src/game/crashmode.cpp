@@ -1,4 +1,4 @@
-// Crash recovery (0x801DF6FC-0x801E06E4): after a crash the player shakes the remote to pump a boost bar
+// Crash recovery: after a crash the player shakes the remote to pump a boost bar
 // (crashpump/crashbst/crashfail sounds); a full bar relaunches the car with a boost, otherwise it
 // times out. Also scores the crash by the damage taken (crash.val "crash_scores") and draws the bar,
 // the shake prompt and the white-out flash with crashlyt.val. Names are guesses apart from the

@@ -1,4 +1,4 @@
-// Animated world objects (0x801EAB2C-0x801EAFD4): objects bound to the physics state packet by a message block
+// Animated world objects: objects bound to the physics state packet by a message block
 // (a tag word, a size word, then the object's own data). AnimObj::Bind adds the block to the physics init
 // stream (PhysicsAddMessage) and keeps its offset in the packet; each update copies the pose (and flags)
 // from there. A model object (AnimModel) draws a loaded model at the pose; a point object (AnimPoint) draws

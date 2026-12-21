@@ -1,4 +1,4 @@
-// Camera manager (0x80265DD8-0x8026A600): the per-player camera records, camera type dispatch
+// Camera manager: the per-player camera records, camera type dispatch
 // ("Unrecognized camera type (%d) (id=%d)", "Physcam: get_camera_frame: ..."), crash and cheer
 // sound cues ("crash_vol", "cheer3.sfx") and the per-slot shake levels. Names are guesses apart
 // from the strings.

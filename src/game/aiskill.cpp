@@ -1,4 +1,4 @@
-// AI skill (0x8013A660-0x8013B7B4): reads each contest's skill range and speed factor (directly or
+// AI skill: reads each contest's skill range and speed factor (directly or
 // interpolated between easy/medium/hard by AI strength), then spreads the AI drivers' start and race
 // speeds across that range in a shuffled order, with per-driver overrides. Names are guesses apart from
 // the value keys and messages.

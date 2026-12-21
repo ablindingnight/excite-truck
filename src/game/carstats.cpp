@@ -1,4 +1,4 @@
-// Car stats (0x8001880C-0x80018B70): one entry per chassis from car_stats.val, each with up to five
+// Car stats: one entry per chassis from car_stats.val, each with up to five
 // numbered stat name/value pairs. "CarStatsLookup" is the engine's own name (from its message); the
 // others are guesses.
 // Shown in the truck select and garage screens; CarStatsInit and CarStatsShutdown wrap the table.

@@ -1,4 +1,4 @@
-// Birds (0x802A81F0-0x802A8FEC): flocks from "birds.val". Each flock has a leader boid that wanders around a
+// Birds: flocks from "birds.val". Each flock has a leader boid that wanders around a
 // ground point and up to 32 birds that follow it; a boid turns toward its target at a turn rate scaled by its
 // distance band and speeds up the farther it is. Drawn with up to four bird models. Names are guesses apart
 // from the strings.

@@ -1,4 +1,4 @@
-// Achievements (0x8001EF38-0x8001FD7C): eight categories with level schedules from
+// Achievements: eight categories with level schedules from
 // achievements.val, per-profile totals saved under 'ACHV', and race/session accumulators with
 // per-model stats. The "Achievements"/"AchievementsGetValue" prefixes come from its messages; the
 // other names are guesses.

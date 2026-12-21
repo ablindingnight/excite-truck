@@ -1,4 +1,4 @@
-// Replay playback flags (0x801CEFAC-0x801CF080): whether replays are enabled and whether one is playing.
+// Replay playback flags: whether replays are enabled and whether one is playing.
 // Names are guesses apart from the debug messages.
 // CSReplayStartReplayPlayback / CSReplayEndReplayPlayback are named from its messages.
 // Talks to: recordmgr.

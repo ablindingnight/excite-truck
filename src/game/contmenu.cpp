@@ -1,4 +1,4 @@
-// Controller options menu (0x80263080-0x80263F30, "contunified.lyt"): a rumble and a speaker toggle
+// Controller options menu ("contunified.lyt"): a rumble and a speaker toggle
 // for each of two controllers, saved to the "force_feedback" / "controller_speaker" options, and a
 // "decide" button. The items are menu states. Names are guesses apart from the strings.
 // Main function: MenuDoControlUnified.

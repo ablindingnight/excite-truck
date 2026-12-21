@@ -1,4 +1,4 @@
-// CRC-32 (0x80132E7C-0x80133010): MSB-first, polynomial 0x04C11DB7, with the first four bytes taken
+// CRC-32: MSB-first, polynomial 0x04C11DB7, with the first four bytes taken
 // inverted as the initial value (no augmentation). Used for resource and save-data checks.
 // Main function: ComputeCrc32. Called from: res and mcsys.
 #include "game/common.h"

@@ -1,6 +1,6 @@
 #include "game/mem.h"
 #include "game/simplearray.h"
-// Challenge event path screen (0x8025FE8C-0x80262FCC): the challenge map
+// Challenge event path screen: the challenge map
 // ("EventPath:CHALLENGE_DIFFICULTY_%d_UNLOCKED", "EventPath:CONGRATULATIONS"), its title/message
 // popup, the "%s/%s" progress counters and the list descriptors behind it. Names are guesses apart
 // from the strings.
