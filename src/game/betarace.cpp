@@ -1550,7 +1550,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
             d = 1000.0f * 0.016683351f + 0.5f * (d - 1000.0f * 0.016683351f);
         }
         shown += d;
-        if ((s32)(shown < 0.0f ? shown - 0.5f : shown + 0.5f) > shownInt) {
+        if (Round(shown) > shownInt) {
             countUp += 0.016683351f;
         }
     }

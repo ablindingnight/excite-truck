@@ -20,6 +20,7 @@
 #include "game/mathutil.h"
 #include "game/strcat.h"
 #include "game/strcopy.h"
+#include "game/round.h"
 
 extern "C" {
 }
@@ -218,7 +219,7 @@ int PaintLayerWeight(short x, short z, int layer, u8 value, f32 strength) {
                 next[layer] = value;
                 for (int i = 0; i < 6; i++) {
                     f32 f = Lerp(cur[i], next[i], strength);
-                    int r = (int)((f < 0.0f) ? f - 0.5f : 0.5f + f);
+                    int r = Round(f);
                     next[i] = r;
                 }
                 if (locked != -1) {

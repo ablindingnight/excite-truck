@@ -18,6 +18,7 @@
 #include "game/strcopy.h"
 #include "game/floatops.h"
 #include "game/mathutil.h"
+#include "game/round.h"
 
 extern "C" {
 
@@ -33,9 +34,6 @@ struct ScriptNode {
 
 extern "C" {
 }
-
-
-#define ROUND(x) ((x) < 0.0f ? (x) - 0.5f : (x) + 0.5f)
 
 
 ScriptNode* gScriptCamNodes;  // nodes
@@ -192,12 +190,12 @@ void SetForceCameraMovie(u8 v) { gForceCameraMovie = v; }
 
 void SetScriptMovieStart(f32 sec) {
     f32 t = sec / 0.016683351f;
-    gScriptMovieStartFrame = ROUND(t);
+    gScriptMovieStartFrame = Round(t);
 }
 
 void SetMovieEndFrame(f32 sec) {
     f32 t = sec / 0.016683351f;
-    gScriptMovieEndFrame = ROUND(t);
+    gScriptMovieEndFrame = Round(t);
 }
 
 int GetScriptMovieRange(f32* start, f32* end) {

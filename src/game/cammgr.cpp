@@ -57,6 +57,7 @@
 #include "game/rotvec.h"
 #include <math.h>
 #include "game/vec3_inl.h"
+#include "game/floatops.h"
 
 struct IdealLineRes;
 
@@ -336,8 +337,7 @@ void SetSplitScreenView(CamView* p, int idx) {
 
 void SetViewClipPlanes(CamView* p) {
     f32 t = InvLerp(DegToRad(22.5f), DegToRad(67.5f), p->fov);
-    f32 c = (1.0f < t) ? 1.0f : t;
-    c = MaxF(c, 0.0f);
+    f32 c = Clamp01(t);
     f32 k = -2.5f;
     p->nearZ = 3.0f + c * k;
     p->farZ = gCameraFarPlane * (GetPhysViewCount() == 1 ? 1.0f : 0.8f);
@@ -918,7 +918,7 @@ extern f32 gCameraPushShakeGain;
 // Camera rumble target for a car speed: rumble per speed, capped at 1.
 static inline f32 RumbleForSpeed(f32 speed) {
     f32 r = 0.030000001f * speed;
-    return (1.0f < r) ? 1.0f : r;
+    return MinF(1.0f, r);
 }
 
 // Runs camera type c->mode for one frame: follows the car's frame, flags cuts (a mode change other than

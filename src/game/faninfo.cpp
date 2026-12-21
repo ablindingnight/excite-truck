@@ -14,6 +14,7 @@
 #include <math.h>
 
 #include "game/mapcell.h"
+#include "game/round.h"
 
 extern "C" {
 u32 GetLayerWeight(short x, short z, int layer);
@@ -215,7 +216,7 @@ void FanInfoSetVisibilityMasks(void) {
                 for (short z = s - 0x200; z < 0x200; z += s * 2) {
                     FanCell* cell = GetFanCell(x, z, s);
                     f32 h = GetHeightfieldHeight(0, x * kMapCellSize, z * kMapCellSize) - -12.0f;
-                    int height_index = (int)((h < 0.0f) ? h - 0.5f : 0.5f + h);
+                    int height_index = Round(h);
                     cell->bits = (cell->bits & ~0x7FC000) | (height_index << 14);
                     cell->bits = (cell->bits & ~0x3C00) | ((int)((f32)ceil(4.0f / 3.0f) - 1.0f) << 10);
                 }

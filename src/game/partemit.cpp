@@ -30,6 +30,7 @@ struct PartSys;
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 #include "game/vec3_inl.h"
+#include "game/round.h"
 
 
 // chunks.cpp's class, with its slots.
@@ -468,7 +469,7 @@ void ApplyEmitterFog(const EmitterDef* emitter, const Spawn* spawn) {
             t = MaxF(t, 0.0f);
             a = 255.0f * emitter->fogDensity;
             f32 f = Lerp(a, 0.0f, t);
-            int add = f < 0.0f ? f - 0.5f : f + 0.5f;
+            int add = Round(f);
             int c = ClampByte(add + (gFullScreenTints[i] >> 24));
             gFullScreenTints[i] = ARGB(c, emitter->fogColor >> 16, emitter->fogColor >> 8, emitter->fogColor);
         }

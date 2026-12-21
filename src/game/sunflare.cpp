@@ -202,8 +202,7 @@ void DrawLensFlares(FlareSet* flare_set) {
     SunFlare* flare = flare_set->flares;
     for (int i = 0; i < flare_set->count; flare++, i++) {
         f32 t = i * step + flare->slide * slideK;
-        t = (1.0f < t) ? 1.0f : t;
-        t = MaxF(t, 0.0f);
+        t = Clamp01(t);
         RVec3 p(Lerp(start.x, end.x, t), Lerp(start.y, end.y, t), Lerp(start.z, end.z, t));
         TransformWorldToScreen(&p, &flare->pos);
         if (flare->visible && IsScreenPointVisible(&flare->pos, 0.0f)) {

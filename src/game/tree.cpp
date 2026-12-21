@@ -42,6 +42,7 @@
 #include "game/trackmod.h"
 #include "game/gmat.h"
 #include "game/umat.h"
+#include "game/floatops.h"
 
 // Query cell scale. The name is unproven.
 const f32 kTreeCellScale = 2;
@@ -651,7 +652,7 @@ static inline void DrawFarBillboards(TreeType* t, SimpleArray<TreeRec>* trees, S
                     f32 d = PSVECSquareDistance(&tr->mtx.pos, eye);
                     if (d <= r2) {
                         f32 a = (r2 - d) / span;
-                        a = (1.0f < a) ? 1.0f : a;
+                        a = MinF(1.0f, a);
                         ValMatrix m;
                         f32 s = tr->mtx.rot.y.y;
                         m.pos = tr->mtx.pos;

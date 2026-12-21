@@ -9,6 +9,7 @@
 #include "game/halfblack.h"
 #include "game/gart.h"
 #include "game/image.h"
+#include "game/round.h"
 
 extern "C" {
 
@@ -46,7 +47,7 @@ int GetImagePictureCount(gArtSet* img) {
 int GetImageWidth(gArtSet* img) {
     if (img) {
         f32 f = GetPictureWidth(img, 0);
-        return f < 0.0f ? f - 0.5f : 0.5f + f;
+        return Round(f);
     }
     return 1;
 }
@@ -54,7 +55,7 @@ int GetImageWidth(gArtSet* img) {
 int GetImageHeight(gArtSet* img) {
     if (img) {
         f32 f = GetArtHeight(img, 0);
-        return f < 0.0f ? f - 0.5f : 0.5f + f;
+        return Round(f);
     }
     return 1;
 }

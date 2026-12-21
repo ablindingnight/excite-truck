@@ -219,11 +219,9 @@ inline void Trailer::Update(void) {
         InverseTransformPoint(&l, c->mtx.pos, &mtx);
         SubtractVec3(&dv, vel, c->vel);
         f32 a = 0.15f * PSVECDotProduct(&dv, &mtx.rot.z);
-        a = (0.25f < a) ? 0.25f : a;
-        a = (a > -0.25f) ? a : -0.25f;
+        a = Clamp(a, -0.25f, 0.25f);
         f32 s = 0.2f * l.x - 0.3f * avel.y - a;
-        s = (1.0f < s) ? 1.0f : s;
-        s = (s > -1.0f) ? s : -1.0f;
+        s = Clamp(s, -1.0f, 1.0f);
         SetCarSteering(this, s);
     }
     if (!detached) {

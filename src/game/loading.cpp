@@ -56,6 +56,7 @@ struct HighScore;
 #include "game/eventtype.h"
 #include "game/keycode.h"
 #include "game/argb.h"
+#include "game/round.h"
 
 // One leg of the tips camera sequence.
 struct TipCam {
@@ -661,7 +662,7 @@ void LoadingFadeOut(void) {
 
             s = MaxF(s, 0.0f);
             a = Lerp(255.0f, 0.0f, s);
-            alpha = a < 0.0f ? a - 0.5f : 0.5f + a;
+            alpha = Round(a);
 
             if (alpha > 0) {
                 DrawLoadingBackground(alpha);
