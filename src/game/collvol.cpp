@@ -16,6 +16,7 @@
 #include "game/mathutil.h"
 #include "game/rotvec.h"
 #include <math.h>
+#include "game/vec3_inl.h"
 
 
 
@@ -132,9 +133,7 @@ void CollVolume::PostUpdate(void) {}
 void CollVolume::Transform(void) {
     prev = world;
     MulVecM(&world.pos, &offset, &mtx.rot);
-    world.pos.x += mtx.pos.x;
-    world.pos.y += mtx.pos.y;
-    world.pos.z += mtx.pos.z;
+    AddVec3(&world.pos, world.pos, mtx.pos);
     world.rot = mtx.rot;
     if (IsActive() && IsRigidBody()) {
         int i;
@@ -158,9 +157,7 @@ s32 CollVolume::FillPacket(RPacket* p) {
 
 void CollVolume::Xform(RVec3* out, const RVec3* in) {
     MulVecM(out, in, &mtx.rot);
-    out->x += mtx.pos.x;
-    out->y += mtx.pos.y;
-    out->z += mtx.pos.z;
+    AddVec3(out, *out, mtx.pos);
 }
 
 PhobStatic::PhobStatic(void) {}

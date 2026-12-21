@@ -1,4 +1,5 @@
 #include "game/event.h"
+#include "game/vec3_inl.h"
 
 struct EfxInfo;
 #include "game/ground.h"
@@ -496,12 +497,8 @@ int RingFireMan::Snap(FireRing* ring, const ValVec3* pos, const ValVec3* d1, con
     ValVec3 second_end;
     ValVec3 e1;
     ValVec3 e2;
-    first_end.x = p.x + d1->x;
-    first_end.y = p.y + d1->y;
-    first_end.z = p.z + d1->z;
-    second_end.x = p.x + d2->x;
-    second_end.y = p.y + d2->y;
-    second_end.z = p.z + d2->z;
+    AddVec3(&first_end, p, *d1);
+    AddVec3(&second_end, p, *d2);
     BeginProfileZone(gFireOwnerName, gFireProfileCategory);
     if (!SnapToGroundWithHint(hint, &p) || !SnapToGroundWithHint(hint, &first_end) ||
         !SnapToGroundWithHint(hint, &second_end)) {
@@ -509,12 +506,8 @@ int RingFireMan::Snap(FireRing* ring, const ValVec3* pos, const ValVec3* d1, con
         return 0;
     }
     EndProfileZone();
-    e1.x = first_end.x - p.x;
-    e1.y = first_end.y - p.y;
-    e1.z = first_end.z - p.z;
-    e2.x = second_end.x - p.x;
-    e2.y = second_end.y - p.y;
-    e2.z = second_end.z - p.z;
+    SubtractVec3(&e1, first_end, p);
+    SubtractVec3(&e2, second_end, p);
     if ((f32)__fabs(PSVECDotProduct(&e1, &e1)) <= __float_epsilon[0] ||
         (f32)__fabs(PSVECDotProduct(&e2, &e2)) <= __float_epsilon[0]) {
         return 0;
@@ -614,9 +607,7 @@ void EngineFireMan::Draw(void) {
         if (cars[i].t > 0.0f) {
             const EfxCar* car = GetEfxCar(i);
             MulVecM(&emit_pos, &cars[i].pos, &car->m.rot);
-            emit_pos.x = emit_pos.x + car->m.pos.x;
-            emit_pos.y = emit_pos.y + car->m.pos.y;
-            emit_pos.z = emit_pos.z + car->m.pos.z;
+            AddVec3(&emit_pos, emit_pos, car->m.pos);
             if (!seq->Play(now - cars[i].t, &emit_pos)) {
                 cars[i].t = -1.0f;
             }
@@ -631,9 +622,7 @@ void EngineFireMan::Set(int car_index, u8 on) {
             const EfxCar* car = GetEfxCar(car_index);
             ValVec3 emit_pos;
             MulVecM(&emit_pos, &cars[car_index].pos, &car->m.rot);
-            emit_pos.x = emit_pos.x + car->m.pos.x;
-            emit_pos.y = emit_pos.y + car->m.pos.y;
-            emit_pos.z = emit_pos.z + car->m.pos.z;
+            AddVec3(&emit_pos, emit_pos, car->m.pos);
         }
         cars[car_index].on = on;
     }
@@ -643,9 +632,7 @@ void EngineFireMan::Emit(EngineEntry* engine) {
     const EfxCar* car = GetEfxCar(engine - cars);
     ValVec3 emit_pos;
     MulVecM(&emit_pos, &engine->pos, &car->m.rot);
-    emit_pos.x = emit_pos.x + car->m.pos.x;
-    emit_pos.y = emit_pos.y + car->m.pos.y;
-    emit_pos.z = emit_pos.z + car->m.pos.z;
+    AddVec3(&emit_pos, emit_pos, car->m.pos);
     emit_pos.x = emit_pos.x + GetRandomFloatInRange(0, -engine->spread.x, engine->spread.x);
     emit_pos.y = emit_pos.y + GetRandomFloatInRange(0, -engine->spread.y, engine->spread.y);
     emit_pos.z = emit_pos.z + GetRandomFloatInRange(0, -engine->spread.z, engine->spread.z);
@@ -704,12 +691,8 @@ void RingSlots::Add(int id, const ValVec3* p, const ValVec3* e1, const ValVec3* 
         slot->time = GetWorldTime();
         slot->alpha = 0.0f;
         ValVec3 corners[4];
-        corners[0].x = p->x + e1->x;
-        corners[0].y = p->y + e1->y;
-        corners[0].z = p->z + e1->z;
-        corners[0].x += e2->x;
-        corners[0].y += e2->y;
-        corners[0].z += e2->z;
+        AddVec3(&corners[0], *p, *e1);
+        AddVec3(&corners[0], corners[0], *e2);
         AddScaledVec3(&corners[1], corners[0], *e1, -2.0f);
         AddScaledVec3(&corners[2], corners[0], *e2, -2.0f);
         AddScaledVec3(&corners[3], corners[2], *e1, -2.0f);
@@ -863,9 +846,7 @@ void BigRingMan::Make(BigRing* ring, const ValMatrix* frame, f32 radius) {
     rot.SetRotZ(6.2831855f / n);
     Mat3 basis = frame->rot;
     for (int i = 0; i < n; i++) {
-        ring->pts[i].x = frame->pos.x + basis.y.x * radius;
-        ring->pts[i].y = frame->pos.y + basis.y.y * radius;
-        ring->pts[i].z = frame->pos.z + basis.y.z * radius;
+        AddScaledVec3(&ring->pts[i], frame->pos, basis.y, radius);
         Mat3Mul(&basis, &rot, &basis);
     }
     ring->count = n;
@@ -938,9 +919,7 @@ int GroundFire::Moved(const EfxCar* c) {
 void GroundFire::Corners(ValVec3* center, ValVec3* e1, ValVec3* e2) {
     const Mat3& rows = m.rot;
     MulVecM(center, &off, &rows);
-    center->x = center->x + m.pos.x;
-    center->y = center->y + m.pos.y;
-    center->z = center->z + m.pos.z;
+    AddVec3(center, *center, m.pos);
     ScaleVector(e1, rows.x, 0.4f);
     ScaleVector(e2, rows.z, 0.75f);
 }
@@ -1070,14 +1049,10 @@ void BoostFireMan::Calc(int car_index, const EfxCar* car) {
     BoostEntry* boost_entry = Entry(car_index);
     GetEffectInfo(car_index);
     MulVecM(&boost_entry->pts[0], &car->wheels[2].pos, &car->m.rot);
-    boost_entry->pts[0].x = boost_entry->pts[0].x + car->m.pos.x;
-    boost_entry->pts[0].y = boost_entry->pts[0].y + car->m.pos.y;
-    boost_entry->pts[0].z = boost_entry->pts[0].z + car->m.pos.z;
+    AddVec3(&boost_entry->pts[0], boost_entry->pts[0], car->m.pos);
     boost_entry->pts[0].y += 0.5f;
     MulVecM(&boost_entry->pts[1], &car->wheels[3].pos, &car->m.rot);
-    boost_entry->pts[1].x = boost_entry->pts[1].x + car->m.pos.x;
-    boost_entry->pts[1].y = boost_entry->pts[1].y + car->m.pos.y;
-    boost_entry->pts[1].z = boost_entry->pts[1].z + car->m.pos.z;
+    AddVec3(&boost_entry->pts[1], boost_entry->pts[1], car->m.pos);
     boost_entry->pts[1].y += 0.5f;
 }
 

@@ -294,21 +294,15 @@ void CarUIModel::SetPose(const ValMatrix* f, const f32* wheel_y, const f32* stee
     ValVec3 t;
     frame = *f;
     MulVecM(&world_offset, &offset, &frame.rot);
-    frame.pos.x = frame.pos.x + world_offset.x;
-    frame.pos.y = frame.pos.y + world_offset.y;
-    frame.pos.z = frame.pos.z + world_offset.z;
+    AddVec3(&frame.pos, frame.pos, world_offset);
     for (int i = 0; i < 4; i++) {
         wheelY[i] = wheel_y[i];
         int left = IsLeft(i);
         w = *f;
         MulVecM(&t, &wheelPos[i], &w.rot);
-        w.pos.x = w.pos.x + t.x;
-        w.pos.y = w.pos.y + t.y;
-        w.pos.z = w.pos.z + t.z;
+        AddVec3(&w.pos, w.pos, t);
         f32 h = wheel_y[i];
-        w.pos.x = w.pos.x + w.rot.y.x * h;
-        w.pos.y = w.pos.y + w.rot.y.y * h;
-        w.pos.z = w.pos.z + w.rot.y.z * h;
+        AddScaledVec3(&w.pos, w.pos, w.rot.y, h);
         if (!left) {
             flip_rotation.x = 0.0f;
             flip_rotation.y = 3.1415927f;
@@ -529,12 +523,8 @@ void InitializeCarSlotView(MinWorldSlot* slot_view, s32 model, CarUIModel* ui_mo
         // PROVISIONAL: the original midpoint vector type and construction are unproven.
         ValV3 mid(Lerp(front_left.x, front_right.x, 0.5f), Lerp(front_left.y, front_right.y, 0.5f),
                   Lerp(front_left.z, front_right.z, 0.5f));
-        slot_view->frame.rot.z.x = mid.x - rear_center.x;
-        slot_view->frame.rot.z.y = mid.y - rear_center.y;
-        slot_view->frame.rot.z.z = mid.z - rear_center.z;
-        slot_view->frame.rot.x.x = front_right.x - front_left.x;
-        slot_view->frame.rot.x.y = front_right.y - front_left.y;
-        slot_view->frame.rot.x.z = front_right.z - front_left.z;
+        SubtractVec3(&slot_view->frame.rot.z, mid, rear_center);
+        SubtractVec3(&slot_view->frame.rot.x, front_right, front_left);
         PSVECCrossProduct(&slot_view->frame.rot.z, &slot_view->frame.rot.x, &slot_view->frame.rot.y);
         PSVECCrossProduct(&slot_view->frame.rot.y, &slot_view->frame.rot.z, &slot_view->frame.rot.x);
         PSVECNormalize(&slot_view->frame.rot.x, &slot_view->frame.rot.x);
@@ -548,14 +538,10 @@ void InitializeCarSlotView(MinWorldSlot* slot_view, s32 model, CarUIModel* ui_mo
             const ValVec3& wheel = ui_model->WheelPosition(1);
             f32 h = -slot_view->wheelY[1];
             back = -(In(6.0f) + wheel.z);
-            slot_view->frame.pos.x = mid.x + slot_view->frame.rot.z.x * back;
-            slot_view->frame.pos.y = mid.y + slot_view->frame.rot.z.y * back;
-            slot_view->frame.pos.z = mid.z + slot_view->frame.rot.z.z * back;
+            AddScaledVec3(&slot_view->frame.pos, mid, slot_view->frame.rot.z, back);
             f32 zero = 0.0f;
             f32 lift = zero + (h + (-wheel.y + rad));
-            slot_view->frame.pos.x = slot_view->frame.pos.x + slot_view->frame.rot.y.x * lift;
-            slot_view->frame.pos.y = slot_view->frame.pos.y + slot_view->frame.rot.y.y * lift;
-            slot_view->frame.pos.z = slot_view->frame.pos.z + slot_view->frame.rot.y.z * lift;
+            AddScaledVec3(&slot_view->frame.pos, slot_view->frame.pos, slot_view->frame.rot.y, lift);
         } else {
             slot_view->frame.pos = gCarUICameraTarget;
         }

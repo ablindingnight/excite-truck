@@ -21,9 +21,7 @@ static inline void SetLength(ValVec3* v, f32 len) {
         return;
     }
     f32 s = len / m;
-    v->x *= s;
-    v->y *= s;
-    v->z *= s;
+    ScaleVector(v, *v, s);
 }
 
 
@@ -72,9 +70,7 @@ void DrawDebugFrameAxes(const ValMatrix* m, u32 c0, u32 c1) {
             dir.y = i & 2 ? 1.0f : -1.0f;
             dir.z = -1.0f;
             MulVecM(&pos, &dir, &m->rot);
-            pos.x += m->pos.x;
-            pos.y += m->pos.y;
-            pos.z += m->pos.z;
+            AddVec3(&pos, pos, m->pos);
             AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c0, 1);
             AddScaledVec3(&pos, pos, m->rot.z, 2.0f);
             AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c1, 1);
@@ -158,18 +154,14 @@ void DrawDebugSphere(const ValVec3* pos, f32 radius, u32) {
 void DrawDebugBox(const ValVec3* a, const ValVec3* b, f32 width, u32 c0, u32 c1) {
     ValVec3 d;
     ValMatrix f;
-    d.x = b->x - a->x;
-    d.y = b->y - a->y;
-    d.z = b->z - a->z;
+    SubtractVec3(&d, *b, *a);
     BuildBasisFromDirection(&d, &f.rot);
     f.rot.z.x = d.x / 2;
     f.rot.z.y = d.y / 2;
     f.rot.z.z = d.z / 2;
     SetLength(&f.rot.x, width / 2);
     SetLength(&f.rot.y, width / 2);
-    f.pos.x = a->x + f.rot.z.x;
-    f.pos.y = a->y + f.rot.z.y;
-    f.pos.z = a->z + f.rot.z.z;
+    AddVec3(&f.pos, *a, f.rot.z);
     DrawDebugFrameAxes(&f, c0, c1);
 }
 
@@ -189,9 +181,7 @@ void DrawCameraFacingTriangle(const ValVec3* pos, f32 size, u32 color) {
     vertices[2] = t;
     u16 idx[3] = {0, 1, 2};
     ValMatrix* cam = GetCameraMatrix();
-    vertices[0].pos.x = pos->x + cam->rot.y.x * size;
-    vertices[0].pos.y = pos->y + cam->rot.y.y * size;
-    vertices[0].pos.z = pos->z + cam->rot.y.z * size;
+    AddScaledVec3(&vertices[0].pos, *pos, cam->rot.y, size);
     vertices[1].pos.x = pos->x + cam->rot.y.x * (0.5f * -size);
     vertices[1].pos.y = pos->y + cam->rot.y.y * (0.5f * -size);
     vertices[1].pos.z = pos->z + cam->rot.y.z * (0.5f * -size);
@@ -213,32 +203,20 @@ void DrawCameraFacingTriangle(const ValVec3* pos, f32 size, u32 color) {
 // Red/green/blue axis bars of the frame.
 void DrawAxisIndicator(const ValMatrix* m, f32 len, f32 width) {
     ValVec3 p;
-    p.x = m->pos.x + m->rot.x.x * len;
-    p.y = m->pos.y + m->rot.x.y * len;
-    p.z = m->pos.z + m->rot.x.z * len;
+    AddScaledVec3(&p, m->pos, m->rot.x, len);
     DrawLineSegment(&m->pos, &p, 0xFFFF0000, width);
-    p.x = m->pos.x + m->rot.y.x * len;
-    p.y = m->pos.y + m->rot.y.y * len;
-    p.z = m->pos.z + m->rot.y.z * len;
+    AddScaledVec3(&p, m->pos, m->rot.y, len);
     DrawLineSegment(&m->pos, &p, 0xFF00FF00, width);
-    p.x = m->pos.x + m->rot.z.x * len;
-    p.y = m->pos.y + m->rot.z.y * len;
-    p.z = m->pos.z + m->rot.z.z * len;
+    AddScaledVec3(&p, m->pos, m->rot.z, len);
     DrawLineSegment(&m->pos, &p, 0xFF0000FF, width);
 }
 
 void ScaleAndDrawDebugFrame(const ValMatrix* m, f32 sx, f32 sy, f32 sz, u32 color) {
     ValMatrix f;
     f.pos = m->pos;
-    f.rot.x.x = m->rot.x.x * sx;
-    f.rot.x.y = m->rot.x.y * sx;
-    f.rot.x.z = m->rot.x.z * sx;
-    f.rot.y.x = m->rot.y.x * sy;
-    f.rot.y.y = m->rot.y.y * sy;
-    f.rot.y.z = m->rot.y.z * sy;
-    f.rot.z.x = m->rot.z.x * sz;
-    f.rot.z.y = m->rot.z.y * sz;
-    f.rot.z.z = m->rot.z.z * sz;
+    ScaleVector(&f.rot.x, m->rot.x, sx);
+    ScaleVector(&f.rot.y, m->rot.y, sy);
+    ScaleVector(&f.rot.z, m->rot.z, sz);
     DrawDebugFrameAxes(&f, color, color);
 }
 

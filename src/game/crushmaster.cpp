@@ -111,9 +111,7 @@ static inline void SetLen(ValVec3* v, f32 len) {
     f32 m = PSVECMag(v);
     if (!(FAbs(m) <= __float_epsilon[0])) {
         f32 k = len / m;
-        v->x *= k;
-        v->y *= k;
-        v->z *= k;
+        ScaleVector(v, *v, k);
     }
 }
 
@@ -825,9 +823,7 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
             }
             if (jump) {
                 t = 4.0f;
-                v.x = dst.x - pos->x;
-                v.y = dst.y - pos->y;
-                v.z = dst.z - pos->z;
+                SubtractVec3(&v, dst, *pos);
                 ScaleVector(&v, v, 1.0f / t);
                 v.y += 9.81f * t;
                 placement.place.pos.x = rec->mtx.pos.x;
@@ -1270,23 +1266,17 @@ static inline void Punt(int attacker, int victim) {
     tgt.y = race_car->mtx.pos.y + race_car->mtx.rot.z.y * ahead;
     tgt.z = race_car->mtx.pos.z + race_car->mtx.rot.z.z * ahead;
     victim_car = GetRaceCarRec(victim);
-    imp.x = tgt.x - victim_car->mtx.pos.x;
-    imp.y = tgt.y - victim_car->mtx.pos.y;
-    imp.z = tgt.z - victim_car->mtx.pos.z;
+    SubtractVec3(&imp, tgt, victim_car->mtx.pos);
     len = PSVECMag(&imp);
     len = MaxF(0.01f, len);
     {
         f32 inv = 1.0f / len;
-        imp.x *= inv;
-        imp.y *= inv;
-        imp.z *= inv;
+        ScaleVector(&imp, imp, inv);
     }
     {
         f32 curFD4 = victim_car->mass;
         f32 kk = 40.0f * curFD4 / 0.0166833512f;
-        imp.x *= kk;
-        imp.y *= kk;
-        imp.z *= kk;
+        ScaleVector(&imp, imp, kk);
     }
     f32 fD4v = victim_car->mass;
     imp.y = Mph(40.0f) * fD4v / 0.0166833512f;

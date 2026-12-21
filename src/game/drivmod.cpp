@@ -166,9 +166,7 @@ DriverModel* CreateFullBodyDriverModel(const char* name, int skel, int inst) {
     driver_model->body.Identity();
     ValVec3 off;
     MulVecM(&off, &driver_model->butt, &driver_model->body.rot);
-    driver_model->body.pos.x = driver_model->body.pos.x + off.x;
-    driver_model->body.pos.y = driver_model->body.pos.y + off.y;
-    driver_model->body.pos.z = driver_model->body.pos.z + off.z;
+    AddVec3(&driver_model->body.pos, driver_model->body.pos, off);
     driver_model->rest = driver_model->body;
     GetJointMatrix(&driver_model->wheelMtx, driver_model->wheel);
     PanelVert verts[7] = {
@@ -234,16 +232,12 @@ DriverModel* CreateDriverModel(const char* name, int skel, int inst) {
     Bone bones[32];
     s32 n = 32;
     CopyBoneSet(driver_model->skel, bones, &n);
-    driver_model->butt.x = right_shoulder.x - bones[4].rest.pos.x;
-    driver_model->butt.y = right_shoulder.y - bones[4].rest.pos.y;
-    driver_model->butt.z = right_shoulder.z - bones[4].rest.pos.z;
+    SubtractVec3(&driver_model->butt, right_shoulder, bones[4].rest.pos);
     driver_model->butt.y += In(3.0f);
     driver_model->body.Identity();
     ValVec3 off;
     MulVecM(&off, &driver_model->butt, &driver_model->body.rot);
-    driver_model->body.pos.x = driver_model->body.pos.x + off.x;
-    driver_model->body.pos.y = driver_model->body.pos.y + off.y;
-    driver_model->body.pos.z = driver_model->body.pos.z + off.z;
+    AddVec3(&driver_model->body.pos, driver_model->body.pos, off);
     driver_model->rest = driver_model->body;
     GetJointMatrix(&driver_model->wheelMtx, driver_model->wheel);
     PanelVert verts[7] = {
@@ -324,9 +318,7 @@ void ComputeRiderBonePoses(ValMatrix* out, const RVec3* pts, const BoneLink* lin
             if (len > 0.001f) {
                 f32 k = -1.0f / len;
                 // The unit direction stays in m's first row until m is computed.
-                m.x.x = d.x * k;
-                m.x.y = d.y * k;
-                m.x.z = d.z * k;
+                ScaleVector(&m.x, d, k);
                 ValVec3 axis;
                 PSVECCrossProduct(&bind_rotation->x, &m.x, &axis);
                 RMat33 r;
@@ -360,9 +352,7 @@ extern const RiderLinks gRiderLinks;
 static inline void OffsetOrigin(ValMatrix* m, const ValVec3* p) {
     ValVec3 off;
     MulVecM(&off, p, &m->rot);
-    m->pos.x = m->pos.x + off.x;
-    m->pos.y = m->pos.y + off.y;
-    m->pos.z = m->pos.z + off.z;
+    AddVec3(&m->pos, m->pos, off);
 }
 void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     ValMatrix pose[32];

@@ -11,6 +11,7 @@
 #include "game/stuntpart.h"
 #include "game/phystask.h"
 #include "game/carinfo.h"
+#include "game/vec3_inl.h"
 
 struct CarDef;
 struct CarDrawState;
@@ -427,9 +428,7 @@ void DrawCarBoneSurfs(CarModel* m) {
             if (bone_frame->mask & mask) {
                 if (mirror) {
                     f = bone_frame->frame;
-                    f.rot.x.x *= -1.0f;
-                    f.rot.x.y *= -1.0f;
-                    f.rot.x.z *= -1.0f;
+                    ScaleVector(&f.rot.x, f.rot.x, -1.0f);
                     DrawModelMasked(m->models[m->curLod], &f, h, bone_frame->mask);
                 } else {
                     DrawModelMasked(m->models[m->curLod], &bone_frame->frame, h, bone_frame->mask);
@@ -441,9 +440,7 @@ void DrawCarBoneSurfs(CarModel* m) {
             if (mirror) {
                 ValMatrix f;
                 f = m->scaled;
-                f.rot.x.x *= -1.0f;
-                f.rot.x.y *= -1.0f;
-                f.rot.x.z *= -1.0f;
+                ScaleVector(&f.rot.x, f.rot.x, -1.0f);
                 DrawModelMasked(m->models[m->curLod], &f, h, mask);
             } else {
                 DrawModelMasked(m->models[m->curLod], &m->scaled, h, mask);
@@ -492,9 +489,7 @@ void DrawCarXrayMesh(CarModel* m) {
         facing_vector->z = v.z;
         facing_vector = &m->car->meshPoints[m->facingNeg];
         f32 neg = -1.0f;
-        facing_vector->x = v.x * neg;
-        facing_vector->y = v.y * neg;
-        facing_vector->z = v.z * neg;
+        ScaleVector(facing_vector, v, neg);
         s32 h = mrCreateBoneVectorCommand(1, &m->car->meshPoints[1], m->xrayBones);
         if (m->curLod <= 1 && !(m->car->flags & 0x20)) {
             DrawModelMasked(m->xray, &m->scaled, h, m->suspGroup);
@@ -564,9 +559,7 @@ static inline void OffsetDashboardFrame(ValMatrix& f) {
     off.y = 1.1f;
     off.z = 0.12f;
     MulVecM(&w, &off, &f.rot);
-    f.pos.x = f.pos.x + w.x;
-    f.pos.y = f.pos.y + w.y;
-    f.pos.z = f.pos.z + w.z;
+    AddVec3(&f.pos, f.pos, w);
 }
 
 void DrawDashboardOverlay(CarModel* m) {
@@ -602,17 +595,11 @@ void DrawDashboardOverlay(CarModel* m) {
         k.y = 0.0254f;
         k.z = 0.127f;
         f32 s = m->car->drive_throttle;
-        bone_vectors[1].x = k.x * s;
-        bone_vectors[1].y = k.y * s;
-        bone_vectors[1].z = k.z * s;
+        ScaleVector(&bone_vectors[1], k, s);
         s = m->car->brake_input;
-        bone_vectors[2].x = k.x * s;
-        bone_vectors[2].y = k.y * s;
-        bone_vectors[2].z = k.z * s;
+        ScaleVector(&bone_vectors[2], k, s);
         s = 1.0f - m->car->drive_brake;
-        bone_vectors[3].x = k.x * s;
-        bone_vectors[3].y = k.y * s;
-        bone_vectors[3].z = k.z * s;
+        ScaleVector(&bone_vectors[3], k, s);
         bone_vectors[20] = bone_vectors[1];
         bone_vectors[21] = bone_vectors[21];  // the target loads and rewrites both
         bone_vectors[22] = bone_vectors[22];
@@ -652,15 +639,9 @@ void CarModel::Set(const AnimSlot* s) {
     } else {
 
         scaled.pos = frame.pos;
-        scaled.rot.x.x = frame.rot.x.x * k;
-        scaled.rot.x.y = frame.rot.x.y * k;
-        scaled.rot.x.z = frame.rot.x.z * k;
-        scaled.rot.y.x = frame.rot.y.x * k;
-        scaled.rot.y.y = frame.rot.y.y * k;
-        scaled.rot.y.z = frame.rot.y.z * k;
-        scaled.rot.z.x = frame.rot.z.x * k;
-        scaled.rot.z.y = frame.rot.z.y * k;
-        scaled.rot.z.z = frame.rot.z.z * k;
+        ScaleVector(&scaled.rot.x, frame.rot.x, k);
+        ScaleVector(&scaled.rot.y, frame.rot.y, k);
+        ScaleVector(&scaled.rot.z, frame.rot.z, k);
     }
     for (i = 0; i < 4; i++) {
         PoseWheelFromState(wheels[i], &car->wheels[i], &frame, scale);

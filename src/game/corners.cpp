@@ -75,22 +75,16 @@ void Corner::Hit(RigidBody* body) {
         return;
     }
     MulVecM(&world_pos, &pos, &body->mtx.rot);
-    world_pos.x = world_pos.x + body->mtx.pos.x;
-    world_pos.y = world_pos.y + body->mtx.pos.y;
-    world_pos.z = world_pos.z + body->mtx.pos.z;
+    AddVec3(&world_pos, world_pos, body->mtx.pos);
     f32 depth = 0.0f;
     material = 0;
     int found = QueryGroundAt(body->hint, &hit, &n, &material, world_pos.x, world_pos.z);
     if (found) {
-        d.x = hit.x - world_pos.x;
-        d.y = hit.y - world_pos.y;
-        d.z = hit.z - world_pos.z;
+        SubtractVec3(&d, hit, world_pos);
         depth = PSVECDotProduct(&d, &n);
     }
     if (!found || depth > 0.15f) {
-        n.x = world_pos.x - body->mtx.pos.x;
-        n.y = world_pos.y - body->mtx.pos.y;
-        n.z = world_pos.z - body->mtx.pos.z;
+        SubtractVec3(&n, world_pos, body->mtx.pos);
         PSVECNormalize(&n, &n);
         ScaleVector(&n, n, -1.0f);
         depth = 0.2f;
@@ -98,16 +92,12 @@ void Corner::Hit(RigidBody* body) {
     if (depth > 0.0f) {
         body->VelAt(&point_velocity, &world_pos);
         f32 vn = PSVECDotProduct(&point_velocity, &n);
-        tangent_velocity.x = point_velocity.x + n.x * -vn;
-        tangent_velocity.y = point_velocity.y + n.y * -vn;
-        tangent_velocity.z = point_velocity.z + n.z * -vn;
+        AddScaledVec3(&tangent_velocity, point_velocity, n, -vn);
         AddScaledVec3(&vel, vel, tangent_velocity, 1.0f / 59.94f);  // one NTSC frame
         f32 mag = PSVECMag(&vel);
         if (mag > 0.02f) {
             f32 s = 0.02f / mag;
-            vel.x = vel.x * s;
-            vel.y = vel.y * s;
-            vel.z = vel.z * s;
+            ScaleVector(&vel, vel, s);
         }
         f32 k;
         if (FAbs(damping) <= __float_epsilon[0]) {
@@ -116,38 +106,26 @@ void Corner::Hit(RigidBody* body) {
             k = depth * spring - vn * damping;
             k = MaxF(0.0f, k);
         }
-        imp.x = n.x * k;
-        imp.y = n.y * k;
-        imp.z = n.z * k;
+        ScaleVector(&imp, n, k);
         f32 massv = body->mass;
         f32 c = -3.0f * massv;
-        fr.x = tangent_velocity.x * c;
-        fr.y = tangent_velocity.y * c;
-        fr.z = tangent_velocity.z * c;
+        ScaleVector(&fr, tangent_velocity, c);
         f32 curMass = body->mass;
         f32 c2 = -30.0f * curMass;
-        fr.x = fr.x + vel.x * c2;
-        fr.y = fr.y + vel.y * c2;
-        fr.z = fr.z + vel.z * c2;
+        AddScaledVec3(&fr, fr, vel, c2);
         f32 fm = PSVECMag(&fr);
         f32 lim = k * friction;
         lim = MaxF(lim, 4.45f);
         if (fm > lim) {
             f32 s = lim / fm;
-            fr.x = fr.x * s;
-            fr.y = fr.y * s;
-            fr.z = fr.z * s;
+            ScaleVector(&fr, fr, s);
         }
-        imp.x = imp.x + fr.x;
-        imp.y = imp.y + fr.y;
-        imp.z = imp.z + fr.z;
+        AddVec3(&imp, imp, fr);
         body->OnHit(&imp, &world_pos, material, 0);
         f32 j = CalculateContactImpulse(&body->mtx.pos, &point_velocity, &body->worldInvI, &world_pos, &n, body->mass,
                                         0.0f);
         if (j > 0.0f) {
-            normal_impulse.x = n.x * j;
-            normal_impulse.y = n.y * j;
-            normal_impulse.z = n.z * j;
+            ScaleVector(&normal_impulse, n, j);
             CollShape* by = body->Shape();
             f32 w = MaxF(0.001f, depth);
             body->Push(by, 0, &normal_impulse, &world_pos, material, 0, 0, w);

@@ -321,20 +321,14 @@ void LinearDrone::Advance(f32 dt) {
     const LinearKey* p0 = &path->keys[seg];
     const LinearKey* p1 = &path->keys[seg] + 1;
     ValVec3 d;
-    d.x = p1->pos.x - p0->pos.x;
-    d.y = p1->pos.y - p0->pos.y;
-    d.z = p1->pos.z - p0->pos.z;
+    SubtractVec3(&d, p1->pos, p0->pos);
     f32 inv = 1.0f / PSVECMag(&d);
     f32 s = inv * PSVECDistance(&frame.pos, &p0->pos);
     f32 step = inv * (dt * (p0->speed0 + s * (p0->speed1 - p0->speed0)));
     ValVec3 next_pos;
-    next_pos.x = frame.pos.x + d.x * step;
-    next_pos.y = frame.pos.y + d.y * step;
-    next_pos.z = frame.pos.z + d.z * step;
+    AddScaledVec3(&next_pos, frame.pos, d, step);
     ValVec3 rem;
-    rem.x = p1->pos.x - next_pos.x;
-    rem.y = p1->pos.y - next_pos.y;
-    rem.z = p1->pos.z - next_pos.z;
+    SubtractVec3(&rem, p1->pos, next_pos);
     if (PSVECDotProduct(&d, &rem) <= 0.0f) {
         seg++;
         if (seg >= path->count - 1) {
@@ -344,23 +338,17 @@ void LinearDrone::Advance(f32 dt) {
         }
         p0 = p1;
         p1 = &path->keys[seg] + 1;
-        d.x = p1->pos.x - p0->pos.x;
-        d.y = p1->pos.y - p0->pos.y;
-        d.z = p1->pos.z - p0->pos.z;
+        SubtractVec3(&d, p1->pos, p0->pos);
         inv = 1.0f / PSVECMag(&d);
         f32 over = inv * PSVECMag(&rem);
-        frame.pos.x = p0->pos.x + d.x * over;
-        frame.pos.y = p0->pos.y + d.y * over;
-        frame.pos.z = p0->pos.z + d.z * over;
+        AddScaledVec3(&frame.pos, p0->pos, d, over);
     } else {
         frame.pos = next_pos;
     }
     if (seg + 2 < path->count) {
         const ValVec3* p2 = &path->keys[seg + 2].pos;
         ValVec3 d2;
-        d2.x = p2->x - p1->pos.x;
-        d2.y = p2->y - p1->pos.y;
-        d2.z = p2->z - p1->pos.z;
+        SubtractVec3(&d2, *p2, p1->pos);
         f32 u = inv * PSVECDistance(&frame.pos, &p0->pos);
         ValVec3 up;
         up.Set(Lerp(p0->up.x, p1->up.x, u), Lerp(p0->up.y, p1->up.y, u), Lerp(p0->up.z, p1->up.z, u));
@@ -371,9 +359,7 @@ void LinearDrone::Advance(f32 dt) {
         PSVECNormalize(&frame.rot.z, &frame.rot.z);
     } else {
         frame.rot.x = p0->up;
-        frame.rot.z.x = d.x * inv;
-        frame.rot.z.y = d.y * inv;
-        frame.rot.z.z = d.z * inv;
+        ScaleVector(&frame.rot.z, d, inv);
     }
     PSVECCrossProduct(&frame.rot.z, &frame.rot.x, &frame.rot.y);
 }
@@ -449,22 +435,14 @@ void HermiteDrone::Curve(const HermiteKey* k0, const HermiteKey* k1, const Hermi
     ValVec3 m0;
     ValVec3 m1;
     if (k0) {
-        m0.x = k2->pos.x - k0->pos.x;
-        m0.y = k2->pos.y - k0->pos.y;
-        m0.z = k2->pos.z - k0->pos.z;
+        SubtractVec3(&m0, k2->pos, k0->pos);
     } else {
-        m0.x = k2->pos.x - k1->pos.x;
-        m0.y = k2->pos.y - k1->pos.y;
-        m0.z = k2->pos.z - k1->pos.z;
+        SubtractVec3(&m0, k2->pos, k1->pos);
     }
     if (k3) {
-        m1.x = k3->pos.x - k1->pos.x;
-        m1.y = k3->pos.y - k1->pos.y;
-        m1.z = k3->pos.z - k1->pos.z;
+        SubtractVec3(&m1, k3->pos, k1->pos);
     } else {
-        m1.x = k2->pos.x - k1->pos.x;
-        m1.y = k2->pos.y - k1->pos.y;
-        m1.z = k2->pos.z - k1->pos.z;
+        SubtractVec3(&m1, k2->pos, k1->pos);
     }
     f32 u2 = u * u;
     f32 u3 = u * u2;

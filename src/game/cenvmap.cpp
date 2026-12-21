@@ -101,9 +101,7 @@ void SelectSkyTextureByElevation(ValVec3 dir) {
     f32 m = PSVECMag(&dir);
     m = MaxF(m, 0.001f);
     f32 s = 1.0f / m;
-    dir.x *= s;
-    dir.y *= s;
-    dir.z *= s;
+    ScaleVector(&dir, dir, s);
     f32 y = -dir.y;
     f32 elev = 180.0f * (f32)asin(MaxF(0.0f, y)) / 3.1415927f;
     GXTex* result = 0;
@@ -131,9 +129,7 @@ void DrawEnvMapSky(const ValVec3* v, const ValMatrix* f, ValMatrix* out) {
     if (FAbs(f->rot.z.y) < 0.999f) {
         ValVec3 d;
         ValMatrix m;
-        d.x = v->x - f->pos.x;
-        d.y = v->y - f->pos.y;
-        d.z = v->z - f->pos.z;
+        SubtractVec3(&d, *v, f->pos);
         m.pos.x = 0.0f;
         m.pos.y = 0.0f;
         m.pos.z = 0.0f;
@@ -151,9 +147,7 @@ void DrawEnvMapSky(const ValVec3* v, const ValMatrix* f, ValMatrix* out) {
         PSVECCrossProduct(&m.rot.y, &m.rot.z, &m.rot.x);
         BeginTexturedDrawWithMatrix(gCarEnvMapTexture, &m);
         *out = m;
-        out->rot.x.x *= -1.0f;
-        out->rot.x.y *= -1.0f;
-        out->rot.x.z *= -1.0f;
+        ScaleVector(&out->rot.x, out->rot.x, -1.0f);
     } else {
         SelectSkyTextureByElevation(ValV3(0.0f, 0.0f, 1.0f));
         BeginTexturedDrawWorld(gCarEnvMapTexture);
@@ -197,9 +191,7 @@ static inline void EnvProject(const ValMatrix* m, const ValVec3& w, ValVec3& d, 
             len = 0.01f;
         }
         f32 s = 1.0f / len;
-        d.x *= s;
-        d.y *= s;
-        d.z *= s;
+        ScaleVector(&d, d, s);
     }
     sx = (256.0f / 3.46f) * d.x / (1.0f + d.y);
     sy = (256.0f / 3.46f) * d.z / (1.0f + d.y);
@@ -264,9 +256,7 @@ void DrawEnvMapTreeBatch(s32 tex, const ValVec3* pts, u32 stride, int n, f32 w, 
             const ValVec3* tree_pos = (const ValVec3*)((const u8*)pts + i * stride);
             ValVec3 corner;
             ValVec3 d;
-            d.x = tree_pos->x - gEnvMapFrame.pos.x;
-            d.y = tree_pos->y - gEnvMapFrame.pos.y;
-            d.z = tree_pos->z - gEnvMapFrame.pos.z;
+            SubtractVec3(&d, *tree_pos, gEnvMapFrame.pos);
             V2 side;
             side.x = d.z;
             side.y = -d.x;

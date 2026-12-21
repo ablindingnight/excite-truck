@@ -28,12 +28,8 @@ struct EfxInfo;
 // A corner of a light's quad.
 struct LightVtx : TVtx {
     void SetPosition(const ValVec3* center, const ValVec3* right, const ValVec3* up, f32 w, f32 h) {
-        pos.x = center->x + right->x * w;
-        pos.y = center->y + right->y * w;
-        pos.z = center->z + right->z * w;
-        pos.x += up->x * h;
-        pos.y += up->y * h;
-        pos.z += up->z * h;
+        AddScaledVec3(&pos, *center, *right, w);
+        pos.AddScaled(*up, h);
     }
 };
 
@@ -169,14 +165,10 @@ void DrawCarLights(void) {
             CarLight* light = &light_set->lights[j];
             ValVec3 position;
             MulVecM(&position, &light->frame->pos, axes);
-            position.x = position.x + car->m.pos.x;
-            position.y = position.y + car->m.pos.y;
-            position.z = position.z + car->m.pos.z;
+            AddVec3(&position, position, car->m.pos);
             ValVec3 d;
             const ValVec3& eye = cam->pos;
-            d.x = position.x - eye.x;
-            d.y = position.y - eye.y;
-            d.z = position.z - eye.z;
+            SubtractVec3(&d, position, eye);
             if (GetVec3SquaredLength(d) > 0.1f) {
                 PSVECNormalize(&d, &d);
                 ValVec3 dir;
@@ -218,14 +210,10 @@ void DrawCarLights(void) {
             CarLight* light = &light_set->lights[j];
             ValVec3 position;
             MulVecM(&position, &light->frame->pos, axes);
-            position.x = position.x + car->m.pos.x;
-            position.y = position.y + car->m.pos.y;
-            position.z = position.z + car->m.pos.z;
+            AddVec3(&position, position, car->m.pos);
             ValVec3 d;
             const ValVec3& eye = cam->pos;
-            d.x = position.x - eye.x;
-            d.y = position.y - eye.y;
-            d.z = position.z - eye.z;
+            SubtractVec3(&d, position, eye);
             if (GetVec3SquaredLength(d) > 0.1f) {
                 PSVECNormalize(&d, &d);
                 ValVec3 dir;

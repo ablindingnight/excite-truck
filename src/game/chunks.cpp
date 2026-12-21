@@ -8,6 +8,7 @@
 #include "game/chunks.h"
 #include "game/remap.h"
 #include "game/ground.h"
+#include "game/vec3_inl.h"
 
 struct Remap;
 #include "game/mem.h"
@@ -284,21 +285,15 @@ void ReleaseChunkSystem(Chunks* sys) {
 
 int BounceChunkOffPlane(ValVec3* pos, ValVec3* vel, const ValVec3* hit, const ValVec3* normal) {
     ValVec3 d;
-    d.x = pos->x - hit->x;
-    d.y = pos->y - hit->y;
-    d.z = pos->z - hit->z;
+    SubtractVec3(&d, *pos, *hit);
     f32 dist = PSVECDotProduct(&d, normal);
     if (dist < 0.0f) {
         f32 vn = PSVECDotProduct(vel, normal);
         f32 back = -dist;
-        pos->x = pos->x + normal->x * back;
-        pos->y = pos->y + normal->y * back;
-        pos->z = pos->z + normal->z * back;
+        AddScaledVec3(pos, *pos, *normal, back);
         f32 a = AbsD(vn);
         f32 k = 0.4f * a - vn;
-        vel->x = vel->x + normal->x * k;
-        vel->y = vel->y + normal->y * k;
-        vel->z = vel->z + normal->z * k;
+        AddScaledVec3(vel, *vel, *normal, k);
         return 1;
     }
     return 0;
@@ -465,16 +460,12 @@ void CarChunks::Step(void) {
         u8 spin = src_chunk->spin;
         s32 state = src_chunk->state;
         ValVec3 velocity;
-        velocity.x = src_chunk->vel.x * drag;
-        velocity.y = src_chunk->vel.y * drag;
-        velocity.z = src_chunk->vel.z * drag;
+        ScaleVector(&velocity, src_chunk->vel, drag);
         velocity.y = velocity.y - 9.81f * dt * grav;
         ValVec3 position = src_chunk->frame.pos;
         s16 slot = src_chunk->slot;
         if (state == 2) {
-            position.x = position.x + velocity.x * dt;
-            position.y = position.y + velocity.y * dt;
-            position.z = position.z + velocity.z * dt;
+            AddScaledVec3(&position, position, velocity, dt);
             ValVec3 hit = position;
             ValVec3 nrm;
             nrm.x = 0.0f;
@@ -493,9 +484,7 @@ void CarChunks::Step(void) {
                 state = 3;
             }
         } else if (state == 3) {
-            position.x = position.x + velocity.x * dt;
-            position.y = position.y + velocity.y * dt;
-            position.z = position.z + velocity.z * dt;
+            AddScaledVec3(&position, position, velocity, dt);
         } else {
             if (!(nage < 2.0f)) {
                 continue;
@@ -611,16 +600,12 @@ void TerrainChunks::Step(void) {
         u8 spin = src_chunk->spin;
         s32 state = src_chunk->state;
         ValVec3 velocity;
-        velocity.x = src_chunk->vel.x * drag;
-        velocity.y = src_chunk->vel.y * drag;
-        velocity.z = src_chunk->vel.z * drag;
+        ScaleVector(&velocity, src_chunk->vel, drag);
         velocity.y = velocity.y - 9.81f * dt * grav;
         ValVec3 position = src_chunk->frame.pos;
         s16 slot = src_chunk->slot;
         if (state == 2) {
-            position.x = position.x + velocity.x * dt;
-            position.y = position.y + velocity.y * dt;
-            position.z = position.z + velocity.z * dt;
+            AddScaledVec3(&position, position, velocity, dt);
             ValVec3 hit = position;
             ValVec3 nrm;
             nrm.x = 0.0f;
@@ -639,9 +624,7 @@ void TerrainChunks::Step(void) {
                 state = 3;
             }
         } else if (state == 3) {
-            position.x = position.x + velocity.x * dt;
-            position.y = position.y + velocity.y * dt;
-            position.z = position.z + velocity.z * dt;
+            AddScaledVec3(&position, position, velocity, dt);
         } else {
             if (!(nage < 2.0f)) {
                 continue;
@@ -746,13 +729,9 @@ void WoodChunks::Step(void) {
             continue;
         }
         ValVec3 velocity;
-        velocity.x = src_chunk->vel.x * drag;
-        velocity.y = src_chunk->vel.y * drag;
-        velocity.z = src_chunk->vel.z * drag;
+        ScaleVector(&velocity, src_chunk->vel, drag);
         velocity.y -= 9.81f * dt * grav;
-        out->frame.pos.x = src_chunk->frame.pos.x + velocity.x * dt;
-        out->frame.pos.y = src_chunk->frame.pos.y + velocity.y * dt;
-        out->frame.pos.z = src_chunk->frame.pos.z + velocity.z * dt;
+        AddScaledVec3(&out->frame.pos, src_chunk->frame.pos, velocity, dt);
         out->frame.rot = gChunkSpins[src_chunk->spin].rot;
         out->vel = velocity;
         out->age = src_chunk->age + dt;

@@ -109,9 +109,7 @@ int CompareNodeKeys(const Node* a, const Node* b);
 Node* BuildCollisionSoundSubtree(CollisionSoundManager* self, Node* nodes, int count);
 SoundTuple* NextCollisionSound(CollisionSoundManager* self, u32 key);
 inline void ScaleVInto(const RVec3& p, float f, RVec3& result) {
-    result.x = p.x * f;
-    result.y = p.y * f;
-    result.z = p.z * f;
+    ScaleVector(&result, p, f);
 }
 
 int IsCarAgainstWorld(const CollShape* self, int kind) {
@@ -188,9 +186,7 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
         secondVelocity.y = 0.0f;
         secondVelocity.z = 0.0f;
     }
-    relative.x = firstVelocity.x - secondVelocity.x;
-    relative.y = firstVelocity.y - secondVelocity.y;
-    relative.z = firstVelocity.z - secondVelocity.z;
+    SubtractVec3(&relative, firstVelocity, secondVelocity);
     float impact = PSVECDotProduct(&vectorB, &vectorA);
     bool allowed = true;
     int special = 0;

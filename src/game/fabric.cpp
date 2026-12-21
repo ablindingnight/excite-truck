@@ -242,9 +242,7 @@ void CalculateFabricCorner(TVtx* out, ValueNode* node, const ValMatrix* frame) {
     V2C uv = node->GetPoint("uv");
     ValVec3 c = node->GetVec3Or("color", ValV3(1.0f, 1.0f, 1.0f));
     MulVecM(&out->pos, &offset, &frame->rot);
-    out->pos.x += frame->pos.x;
-    out->pos.y += frame->pos.y;
-    out->pos.z += frame->pos.z;
+    AddVec3(&out->pos, out->pos, frame->pos);
     out->u = uv.x;
     out->v = uv.y;
     out->color = ARGB(0xFF, ClampByte(255.0f * c.x), ClampByte(255.0f * c.y), ClampByte(255.0f * c.z));
@@ -511,12 +509,8 @@ void IntegrateFabric(Fabric* f, const ValVec3* force, f32 drag) {
         RVec3* cur_vertex;
         cur_vertex = &f->cur[i];
         prev_vertex = &f->prev[i];
-        t.x = a.x + cur_vertex->x * k1;
-        t.y = a.y + cur_vertex->y * k1;
-        t.z = a.z + cur_vertex->z * k1;
-        prev_vertex->x = t.x + prev_vertex->x * k2;
-        prev_vertex->y = t.y + prev_vertex->y * k2;
-        prev_vertex->z = t.z + prev_vertex->z * k2;
+        AddScaledVec3(&t, a, *cur_vertex, k1);
+        AddScaledVec3(prev_vertex, t, *prev_vertex, k2);
     }
     {
         cur_vertex = f->cur;
@@ -653,9 +647,7 @@ void UniformFabricMan::Update(MList* ctx) {
             ValVec3 force;
             ValVec3 w;
             GetWindVelocity(&w);
-            force.x = w.x * wind;
-            force.y = w.y * wind;
-            force.z = w.z * wind;
+            ScaleVector(&force, w, wind);
             force.y -= gravity;
             IntegrateFabric(f, &force, f->drag);
             RelaxFabricSticks(f);
@@ -776,9 +768,7 @@ void ManualFabricMan::Update(void) {
         ValVec3 force;
         ValVec3 w;
         GetWindVelocity(&w);
-        force.x = w.x * wind;
-        force.y = w.y * wind;
-        force.z = w.z * wind;
+        ScaleVector(&force, w, wind);
         force.y -= gravity;
         IntegrateFabric(f, &force, f->drag);
         RelaxFabricSticks(f);
@@ -838,9 +828,7 @@ void ReadFabricQuad(Quad* quad, const void* data, ValueNode* node) {
     quad->c[1] = c1;
     const TVtx& c2 = mesh->corners[mesh->indices[2]];
     quad->c[2] = c2;
-    quad->c[3].pos.x = quad->c[2].pos.x + quad->c[1].pos.x;
-    quad->c[3].pos.y = quad->c[2].pos.y + quad->c[1].pos.y;
-    quad->c[3].pos.z = quad->c[2].pos.z + quad->c[1].pos.z;
+    AddVec3(&quad->c[3].pos, quad->c[2].pos, quad->c[1].pos);
     quad->c[3].pos.x -= quad->c[0].pos.x;
     quad->c[3].pos.y -= quad->c[0].pos.y;
     quad->c[3].pos.z -= quad->c[0].pos.z;

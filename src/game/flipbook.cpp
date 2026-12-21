@@ -62,9 +62,7 @@ void DrawFlipbookQuad(const ValVec3* center, u32 color, s32 tex, f32 size, f32 u
     f32 uv[8];
     const ValMatrix* m = GetCameraMatrix();
     TVtx vertices[4];
-    d.x = m->rot.x.x * -size;
-    d.y = m->rot.x.y * -size;
-    d.z = m->rot.x.z * -size;
+    ScaleVector(&d, m->rot.x, -size);
     AddScaledVec3(&d, d, m->rot.y, size);
     FlipCornerAdd(&vertices[0].pos, center, &d);
     AddScaledVec3(&vertices[2].pos, *center, d, -1.0f);

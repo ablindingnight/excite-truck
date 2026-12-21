@@ -10,6 +10,7 @@
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/plainvec.h"
+#include "game/vec3_inl.h"
 
 struct FlipBook;
 
@@ -196,9 +197,7 @@ int FXSequence::Play(f32 t, const ValVec3* pos) {
         FXSeqNode* n = &nodes[i];
         if (t >= n->start && t <= n->end) {
             ValVec3 effect_pos;
-            effect_pos.x = pos->x + n->offset.x;
-            effect_pos.y = pos->y + n->offset.y;
-            effect_pos.z = pos->z + n->offset.z;
+            AddVec3(&effect_pos, *pos, n->offset);
             n->elem->Play(t - n->start, &effect_pos);
         }
     }

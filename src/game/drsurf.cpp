@@ -304,12 +304,8 @@ static inline void ApplyMorph(ValVec3* o, const ValVec3& p, const Vertex* v) {
     a.Set(DecodeMorphDelta(v->a[0]), DecodeMorphDelta(v->a[1]), DecodeMorphDelta(v->a[2]));
     ValVec3 b;
     b.Set(DecodeMorphDelta(v->b[0]), DecodeMorphDelta(v->b[1]), DecodeMorphDelta(v->b[2]));
-    o->x = p.x + a.x * wa;
-    o->y = p.y + a.y * wa;
-    o->z = p.z + a.z * wa;
-    o->x = o->x + b.x * wb;
-    o->y = o->y + b.y * wb;
-    o->z = o->z + b.z * wb;
+    AddScaledVec3(o, p, a, wa);
+    AddScaledVec3(o, *o, b, wb);
 }
 
 void DrawMorphSurf(Surf* s) {
@@ -550,9 +546,7 @@ void DrawShadowVolumeSurf(Surf* s) {
         for (int i = 0; i < n; i++) {
             if (PSVECDotProduct(nrm, &l) < 0.0f) {
                 f32 e = gShadowExtrusion;
-                o->x = p->x + l.x * e;
-                o->y = p->y + l.y * e;
-                o->z = p->z + l.z * e;
+                AddScaledVec3(o, *p, l, e);
             } else {
                 o->x = p->x;
                 o->y = p->y;

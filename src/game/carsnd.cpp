@@ -24,6 +24,7 @@
 #include "game/mathutil.h"
 #include "game/vecmul.h"
 #include "game/replay.h"
+#include "game/vec3_inl.h"
 
 // Free exports use C linkage; CarSound members and the unit's ModuleTag static initializer use C++ linkage.
 
@@ -302,9 +303,7 @@ void CarSound::Update() {
         mag = PSVECMag(&dir);
         mag = MaxF(mag, 0.01f);
         inv = 1.0f / mag;
-        dir.x *= inv;
-        dir.y *= inv;
-        dir.z *= inv;
+        ScaleVector(&dir, dir, inv);
         single = GetPhysViewCount() == 1;
         boosting = !IsChalListOpen() && single && vehicle->mtx.pos.y - ground > 75.0f && air_time > 1.35f &&
             dir.y > -0.3f && (!HasTrackMusic() || HasNoTrackMusic());
@@ -337,9 +336,7 @@ void CarSound::Update() {
         car = vehicle;
         const ValVec3 *in = &wheel->local;
         MulVecM(&world_point, in, &car->mtx.rot);
-        world_point.x += car->mtx.pos.x;
-        world_point.y += car->mtx.pos.y;
-        world_point.z += car->mtx.pos.z;
+        AddVec3(&world_point, world_point, car->mtx.pos);
         if (world_point.y < GetWaterHeight()) {
             underwater = 1;
             break;
