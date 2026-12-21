@@ -2,8 +2,8 @@
 // Called by: app.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/mcsys.h"
 
-extern "C" void AddMemCardChunk(u32 code, u32 version, void* buf, s32 size, void (*cb)(int));
 
 u8 gRepChunkData[0xC];
 

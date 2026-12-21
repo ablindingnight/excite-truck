@@ -391,8 +391,6 @@ void CarSound::Update() {
 }
 
 
-  /* replay.cpp (C++ linkage) */
-extern "C" void RouteSoundToPlayer(GameSound *sound, s32 player, int on);
 
 // Applies the current mode (0 while IsReplayScreenActive is set, otherwise 2) to the three optional parts.
 void CarSound::Reset() {
