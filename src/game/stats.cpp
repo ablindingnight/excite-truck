@@ -48,18 +48,7 @@ typedef void (*IdentCallback)(int slot, int event);
 #define STF_COMPARE_LOWER 0x20000
 #define STF_COMPARE_HIGHER 0x40000
 
-#define COPY_STRING(dst_, src_, size_)                                                                                 \
-    {                                                                                                                  \
-        const char* src = (src_);                                                                                      \
-        int n = (size_);                                                                                               \
-        char* dst = (dst_);                                                                                            \
-        while ((*dst++ = *src++) != '\0') {                                                                            \
-            if (--n <= 0) {                                                                                            \
-                dst[-1] = '\0';                                                                                        \
-                break;                                                                                                 \
-            }                                                                                                          \
-        }                                                                                                              \
-    }
+#define COPY_STRING(dst_, src_, size_) SafeStrCopy((dst_), (src_), (size_))
 
 struct StatValue {
     u32 value;    // offset 0x0

@@ -106,16 +106,7 @@ template<int N> struct NameBuffer {
     char text[N];
     operator char*() { return text; }
     operator const char*() const { return text; }
-    void CopyFrom(const char* src) {
-        char* dst = text;
-        int n = N;
-        while ((*dst++ = *src++) != 0) {
-            if (--n <= 0) {
-                dst[-1] = 0;
-                break;
-            }
-        }
-    }
+    void CopyFrom(const char* src) { SafeStrCopy(text, src, N); }
 };
 typedef char AchievementNameSize20[(sizeof(NameBuffer<20>) == 20) ? 1 : -1];
 typedef char AchievementNameSize50[(sizeof(NameBuffer<50>) == 50) ? 1 : -1];
