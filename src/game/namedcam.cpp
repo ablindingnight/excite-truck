@@ -261,18 +261,16 @@ void StartReturnToCarCam(int slot) {
     ValMatrix look;
     ValMatrix car;
     ValMatrix rel;
-    CamRec* src = GetCameraRec(slot);
+    const CamRec* src = GetCameraRec(slot);
     gReturnCamRecords[slot] = *src;
     CamRec* rec = &gReturnCamRecords[slot];
     gNamedCamPitch[slot] = 0.0f;
     look = rec->pose;
     if (!IsCameraModeAllowed(rec->nextMode) || !src->car->nAdded) {
-        s32 view = slot;
-        gReturnCamRecords[view].nextMode = 4;
-        f32 d = GetCameraPitchOffset(4, 0.0f);
-        const ValVec3& forward = gReturnCamRecords[view].carFrame.rot.z;
-        AddScaledVec3(&look.pos, gReturnCamRecords[view].carFrame.pos, forward, d);
-        look.rot.z = forward;
+        gReturnCamRecords[slot].nextMode = 4;
+        f32 d = GetCameraPitchOffset(gReturnCamRecords[slot].nextMode, 0.0f);
+        AddScaledVec3(&look.pos, gReturnCamRecords[slot].carFrame.pos, gReturnCamRecords[slot].carFrame.rot.z, d);
+        look.rot.z = gReturnCamRecords[slot].carFrame.rot.z;
         look.rot.y.x = 0.0f;
         look.rot.y.y = 1.0f;
         look.rot.y.z = 0.0f;
