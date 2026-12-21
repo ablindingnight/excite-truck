@@ -1,8 +1,7 @@
 #ifndef GAME_DEITY_H
 #define GAME_DEITY_H
-// The race director's per-car record (deity.cpp's DeityCar): the car's race state (DState, returned by State()),
-// its line position on the ideal and racing lines, its followers and its car. One declaration for every unit (port
-// ODR work, 2026-11-16). Names unproven.
+// The race director's per-car record (deity.cpp's DeityCar): race state (DState, via State()),
+// ideal/racing line positions, followers, and car pointer. Names unproven.
 #include "game/common.h"
 #include "game/centerline.h"
 #include "game/ilpos.h"

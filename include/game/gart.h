@@ -1,9 +1,8 @@
 #ifndef GAME_GART_H
 #define GAME_GART_H
 
-// Opaque reference-counted 2D art set; also backs the null-safe image API. Not a font record.
-// Built-in types only (some units define their own u32). The gArt API (gart.cpp), one declaration for every caller. The handle is a gArtSet* everywhere: units that kept it
-// in an int/u32 field truncate it on a 64-bit PC (port hazard C2, 2026-11-16). Every function is null-safe on the set.
+// Reference-counted 2D art sets (gart.cpp; built-in types only; not a font record). Use gArtSet* handles
+// throughout. Width, height and count return zero for a null set; pass a live set to draw or release.
 typedef struct gArtSet gArtSet;  // C includers need the typedef
 
 extern "C" {

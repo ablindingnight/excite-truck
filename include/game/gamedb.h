@@ -1,8 +1,7 @@
 #ifndef GAME_GAMEDB_H
 #define GAME_GAMEDB_H
-// The game database records (events, tracks, unlockables, vehicles, drivers) and their getters (events and
-// tracks: eve.cpp; vehicles and drivers: driver.cpp). One declaration for every unit (port ODR work,
-// 2026-11-16); fields are the union of what the units read. Field names unproven.
+// Game database records (events, tracks, unlockables, vehicles, drivers) and lookup getters
+// (events/tracks in eve.cpp; vehicles/drivers in driver.cpp). Field names unproven.
 #include "game/common.h"
 
 #include "game/event.h"

@@ -1,5 +1,8 @@
 #ifndef GAME_DRTEX_H
 #define GAME_DRTEX_H
+
+// Low-level GX texture descriptors and texture-pool API (drtex.cpp; used by texture, gx, gndtex, romfont).
+// Names unproven.
 #include "game/common.h"
 #include "game/gxtex.h"
 

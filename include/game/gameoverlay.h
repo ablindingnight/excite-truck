@@ -1,7 +1,6 @@
 #ifndef GAME_GAMEOVERLAY_H
 #define GAME_GAMEOVERLAY_H
-// GameOverlay: one declaration for the units that each carried an identical copy (overlay, racing). Port ODR work,
-// 2026-11-16 (samesize.py). Names unproven.
+// Base interface for full-screen and per-player HUD overlays (used by overlay and racing). Names unproven.
 #include "game/common.h"
 
 // Camera: common.h's ValMatrix.

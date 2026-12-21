@@ -1,7 +1,6 @@
 #ifndef GAME_FIXEDSTR_H
 #define GAME_FIXEDSTR_H
-// FixedStr: one declaration for the units that each carried an identical copy (awards, betarace). Port ODR work,
-// 2026-11-16 (samesize.py). Names unproven.
+// Fixed-capacity character buffer template (used by awards and betarace). Names unproven.
 #include "game/common.h"
 #include "game/strcopy.h"
 

@@ -1,11 +1,9 @@
 #ifndef GAME_FLAGGUARD_H
 #define GAME_FLAGGUARD_H
-// FlagGuard: one declaration for the units that each carried an identical copy (app, popwarn). Port ODR work,
-// 2026-11-16 (samesize.py). Names unproven.
+// Scoped RAII guard that sets bit 0 of gGameFlags and restores it on exit (used by app and popwarn).
+// Names unproven.
 #include "game/dbgflag.h"
 #include "game/common.h"
-
-// Self-contained for the PC build (port ODR check, 2026-11-17).
 
 class FlagGuard {
 public:

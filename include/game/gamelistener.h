@@ -1,7 +1,6 @@
 #ifndef GAME_GAMELISTENER_H
 #define GAME_GAMELISTENER_H
-// GameListener: one declaration for the units that each carried an identical copy (gamedo, gameloop). Port ODR work,
-// 2026-11-16 (samesize.py). Names unproven.
+// Lifecycle callback interface for a race/event session (used by gamedo and gameloop). Names unproven.
 #include "game/common.h"
 #include "game/raceresultentry.h"
 
