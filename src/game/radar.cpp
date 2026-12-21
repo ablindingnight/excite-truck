@@ -156,9 +156,7 @@ void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
                 f32 mag = PSVECMag(&p);
                 if (!(FAbs(mag) <= __float_epsilon[0])) {
                     f32 k = range / mag;
-                    p.x *= k;
-                    p.y *= k;
-                    p.z *= k;
+                    ScaleVector(&p, p, k);
                 }
             }
             RadarScreenPos(screen, p, range, origin, corner);

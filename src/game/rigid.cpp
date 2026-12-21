@@ -135,39 +135,25 @@ void RigidBody::AddForceAt(const RVec3& f, const RVec3& at) {
     if (!(FAbs(PSVECDotProduct(&f, &f)) <= __float_epsilon[0])) {
         RVec3 r;
         RVec3 t;
-        r.x = at.x - mtx.pos.x;
-        r.y = at.y - mtx.pos.y;
-        r.z = at.z - mtx.pos.z;
+        SubtractVec3(&r, at, mtx.pos);
         PSVECCrossProduct(&r, &f, &t);
-        force.x += f.x;
-        force.y += f.y;
-        force.z += f.z;
-        torque.x += t.x;
-        torque.y += t.y;
-        torque.z += t.z;
+        AddVec3(&force, force, f);
+        AddVec3(&torque, torque, t);
     }
 }
 
 void RigidBody::AddTorque(const RVec3& t) {
-    torque.x += t.x;
-    torque.y += t.y;
-    torque.z += t.z;
+    AddVec3(&torque, torque, t);
 }
 
 void RigidBody::AddImpulse(f32 w, const RVec3& v, const RVec3& at) {
     RVec3 r;
     RVec3 t;
     impW += w;
-    impF.x += v.x * w;
-    impF.y += v.y * w;
-    impF.z += v.z * w;
-    r.x = at.x - mtx.pos.x;
-    r.y = at.y - mtx.pos.y;
-    r.z = at.z - mtx.pos.z;
+    impF.AddScaled(v, w);
+    SubtractVec3(&r, at, mtx.pos);
     PSVECCrossProduct(&r, &v, &t);
-    impT.x += t.x * w;
-    impT.y += t.y * w;
-    impT.z += t.z * w;
+    impT.AddScaled(t, w);
 }
 
 static inline ImpRec* AllocImp(void) {
@@ -184,9 +170,7 @@ void RigidBody::Push(CollShape* obj, void* by, const RVec3* impulse, const RVec3
         if (p) {
             p->obj = obj;
             p->by = by;
-            p->v.x = impulse->x * weight;
-            p->v.y = impulse->y * weight;
-            p->v.z = impulse->z * weight;
+            ScaleVector(&p->v, *impulse, weight);
             if (at2) {
                 p->at = *at2;
             } else {
@@ -213,24 +197,16 @@ void RigidBody::ClearImpulses(void) {
 
 void RigidBody::VelAt(RVec3* out, const RVec3* point) {
     RVec3 r;
-    r.x = point->x - mtx.pos.x;
-    r.y = point->y - mtx.pos.y;
-    r.z = point->z - mtx.pos.z;
+    SubtractVec3(&r, *point, mtx.pos);
     PSVECCrossProduct(&avel, &r, out);
-    out->x += vel.x;
-    out->y += vel.y;
-    out->z += vel.z;
+    AddVec3(out, *out, vel);
 }
 
 void RigidBody::AccelAt(RVec3* out, const RVec3* point) {
     RVec3 r;
-    r.x = point->x - mtx.pos.x;
-    r.y = point->y - mtx.pos.y;
-    r.z = point->z - mtx.pos.z;
+    SubtractVec3(&r, *point, mtx.pos);
     PSVECCrossProduct(&aaccel, &r, out);
-    out->x += accel.x;
-    out->y += accel.y;
-    out->z += accel.z;
+    AddVec3(out, *out, accel);
 }
 
 /* Helper name unproven: hands each pending impulse, scaled by the total weight, to its object. */
@@ -239,9 +215,7 @@ inline void RigidBody::NotifyAll(void) {
     for (i = 0; i < nImp; i++) {
         ImpRec* p = imps[i];
         f32 k = 1.0f / impW;
-        p->v.x *= k;
-        p->v.y *= k;
-        p->v.z *= k;
+        ScaleVector(&p->v, p->v, k);
         if (p->obj) {
             p->obj->OnImpulse(&p->v, &p->at, p->kind, p->c, p->by);
         } else {
@@ -272,12 +246,8 @@ void RigidBody::Update(void) {
     if (!(FAbs(impW) <= __float_epsilon[0])) {
 
         inv = 1.0f / impW;
-        impF.x *= inv;
-        impF.y *= inv;
-        impF.z *= inv;
-        impT.x *= inv;
-        impT.y *= inv;
-        impT.z *= inv;
+        ScaleVector(&impF, impF, inv);
+        ScaleVector(&impT, impT, inv);
         AddScaledVec3(&force, force, impF, 59.94f);
         AddScaledVec3(&torque, torque, impT, 59.94f);
         for (i = 0; i < nImp; i++) {
@@ -288,9 +258,7 @@ void RigidBody::Update(void) {
                     q = imps[j];
                     if (p->by == q->by) {
                         RVec3 mid;
-                        p->v.x += q->v.x;
-                        p->v.y += q->v.y;
-                        p->v.z += q->v.z;
+                        AddVec3(&p->v, p->v, q->v);
                         mid.Set(Lerp(p->at.x, q->at.x, 0.5f), Lerp(p->at.y, q->at.y, 0.5f),
                                 Lerp(p->at.z, q->at.z, 0.5f));
                         p->at = mid;
@@ -314,18 +282,14 @@ void RigidBody::Update(void) {
     ScaleVector(&accel, force, invMass);
     if (PSVECDotProduct(&vel, &vel) > 90000.0f) {
         PSVECNormalize(&vel, &vel);
-        vel.x *= 300.0f;
-        vel.y *= 300.0f;
-        vel.z *= 300.0f;
+        ScaleVector(&vel, vel, 300.0f);
     }
     AddScaledVec3(&mtx.pos, mtx.pos, vel, 0.016683351f);
     MulVecM(&aaccel, &torque, &worldInvI);
     AddScaledVec3(&avel, avel, aaccel, 0.016683351f);
     if (PSVECDotProduct(&avel, &avel) > 100.0f) {
         PSVECNormalize(&avel, &avel);
-        avel.x *= 10.0f;
-        avel.y *= 10.0f;
-        avel.z *= 10.0f;
+        ScaleVector(&avel, avel, 10.0f);
     }
     {
         ValMatrix r;
@@ -365,12 +329,8 @@ void RigidBody::Flush(RVec3* out_force, RVec3* out_torque) {
     if (!(FAbs(impW) <= __float_epsilon[0])) {
         int i;
         f32 inv = 1.0f / impW;
-        impF.x *= inv;
-        impF.y *= inv;
-        impF.z *= inv;
-        impT.x *= inv;
-        impT.y *= inv;
-        impT.z *= inv;
+        ScaleVector(&impF, impF, inv);
+        ScaleVector(&impT, impT, inv);
         AddScaledVec3(&force, force, impF, 59.94f);
         AddScaledVec3(&torque, torque, impT, 59.94f);
         NotifyAll();
@@ -434,9 +394,7 @@ void RigidBody::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na,
     copy_replay_velocity_bytes(&va, &a->vel, sizeof(va));
     copy_replay_velocity_bytes(&vb, &b->vel, sizeof(vb));
     vel.Set(Lerp(va.x, vb.x, t), Lerp(va.y, vb.y, t), Lerp(va.z, vb.z, t));
-    accel.x = vb.x - va.x;
-    accel.y = vb.y - va.y;
-    accel.z = vb.z - va.z;
+    SubtractVec3(&accel, vb, va);
     accel.x *= 1.0f / (6.0f * 0.016683351f);
     accel.y *= 1.0f / (6.0f * 0.016683351f);
     accel.z *= 1.0f / (6.0f * 0.016683351f);

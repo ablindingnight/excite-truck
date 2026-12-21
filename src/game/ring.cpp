@@ -25,6 +25,7 @@
 #include "game/carbody.h"
 #include "game/plainvec.h"
 #include "game/mathutil.h"
+#include "game/vec3_inl.h"
 
 
 
@@ -221,16 +222,12 @@ inline void RingMaster::CheckOrder(RingSet* set) {
         int k;
         Ring* a = &gRings[set->first];
         Ring* b = &gRings.data[set->first + 1];
-        d0.x = b->frame.pos.x - a->frame.pos.x;
-        d0.y = b->frame.pos.y - a->frame.pos.y;
-        d0.z = b->frame.pos.z - a->frame.pos.z;
+        SubtractVec3(&d0, b->frame.pos, a->frame.pos);
         for (k = set->first + 2; k < set->first + set->count; k++) {
             ValVec3 d;
             Ring* p = &gRings[k - 1];
             Ring* q = &gRings.data[k];
-            d.x = q->frame.pos.x - p->frame.pos.x;
-            d.y = q->frame.pos.y - p->frame.pos.y;
-            d.z = q->frame.pos.z - p->frame.pos.z;
+            SubtractVec3(&d, q->frame.pos, p->frame.pos);
             if (PSVECDotProduct(&d, &d0) < 0.0f) {
                 DebugPrint("----------------------------------------------------");
                 DebugPrint("rings(%s): THESE RINGS ARE OUT OF ORDER", set->name);
@@ -352,15 +349,9 @@ static inline void UpdateRings(int set) {
                 ValMatrix m;
                 SetDrawAlpha(a);
                 m = r->frame;
-                m.rot.x.x *= a;
-                m.rot.x.y *= a;
-                m.rot.x.z *= a;
-                m.rot.y.x *= a;
-                m.rot.y.y *= a;
-                m.rot.y.z *= a;
-                m.rot.z.x *= a;
-                m.rot.z.y *= a;
-                m.rot.z.z *= a;
+                ScaleVector(&m.rot.x, m.rot.x, a);
+                ScaleVector(&m.rot.y, m.rot.y, a);
+                ScaleVector(&m.rot.z, m.rot.z, a);
                 if (r->passed) {
                     DrawModelMasked(r->type->model, &m, -1, 4);
                     if (now - r->passTime > 0.5f && r->active) {
@@ -407,9 +398,7 @@ int CountRingsPassedByPlayer(const char* name, int player) {
             if (strcasecmp(gRingSets[i].name, name) == 0) {
                 Ring* r = &gRings[i];
                 ValVec3 d;
-                d.x = r->frame.pos.x - rec->mtx.pos.x;
-                d.y = r->frame.pos.y - rec->mtx.pos.y;
-                d.z = r->frame.pos.z - rec->mtx.pos.z;
+                SubtractVec3(&d, r->frame.pos, rec->mtx.pos);
                 if (PSVECDotProduct(&d, &r->frame.rot.z) < 0.0f) {
                     n++;
                 }

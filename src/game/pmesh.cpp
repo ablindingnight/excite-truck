@@ -83,9 +83,7 @@ void FindSphereMeshContacts(PMesh* mesh, const ValVec3* pos, RVec3* out, int* co
             int k;
             for (k = 0; k < 3; k++) {
                 ValVec3 d;
-                d.x = proj.x - tv[k].x;
-                d.y = proj.y - tv[k].y;
-                d.z = proj.z - tv[k].z;
+                SubtractVec3(&d, proj, tv[k]);
                 f32 e = PSVECDotProduct(&d, &t->edge[k]);
                 if (e > radius) {
                     goto next;
@@ -147,9 +145,7 @@ void FindSphereMeshContacts(PMesh* mesh, const ValVec3* pos, RVec3* out, int* co
                     ValVec3 w;
                     if (mesh_frame) {
                         MulVecM(&w, &cp, &mesh_frame->rot);
-                        w.x += mesh_frame->pos.x;
-                        w.y += mesh_frame->pos.y;
-                        w.z += mesh_frame->pos.z;
+                        AddVec3(&w, w, mesh_frame->pos);
                     } else {
                         w.x = cp.x;
                         w.y = cp.y;
@@ -167,13 +163,9 @@ void FindSphereMeshContacts(PMesh* mesh, const ValVec3* pos, RVec3* out, int* co
 // Squared distance of p from the line through o along dir (unit).
 f32 GetSquaredDistanceToLine(const ValVec3* point, const ValVec3* origin, const ValVec3* dir) {
     ValVec3 d;
-    d.x = point->x - origin->x;
-    d.y = point->y - origin->y;
-    d.z = point->z - origin->z;
+    SubtractVec3(&d, *point, *origin);
     f32 t = -PSVECDotProduct(&d, dir);
-    d.x += dir->x * t;
-    d.y += dir->y * t;
-    d.z += dir->z * t;
+    d.AddScaled(*dir, t);
     return PSVECDotProduct(&d, &d);
 }
 
@@ -200,16 +192,12 @@ int RaycastPMesh(PMesh* mesh, const ValVec3* org, const ValVec3* dir, f32* t, Va
             f32 s = (d - PSVECDotProduct(org, n)) / dn;
             if (s >= 0.0f && s < *t) {
                 ValVec3 p;
-                p.x = org->x + dir->x * s;
-                p.y = org->y + dir->y * s;
-                p.z = org->z + dir->z * s;
+                AddScaledVec3(&p, *org, *dir, s);
                 int in = 1;
                 for (int k = 0; k < 3; k++) {
                     ValVec3 v = mesh->verts[tr->v[k]];
                     ValVec3 e;
-                    e.x = p.x - v.x;
-                    e.y = p.y - v.y;
-                    e.z = p.z - v.z;
+                    SubtractVec3(&e, p, v);
                     if (PSVECDotProduct(&e, &tr->edge[k]) > __float_epsilon[0]) {
                         in = 0;
                     }
@@ -282,24 +270,16 @@ void DrawPMeshWireframe(PMesh* mesh, const ValMatrix* xf) {
         ValVec3 v[3];
         for (int k = 0; k < 3; k++) {
             MulVecM(&v[k], &mesh->verts[t->v[k]], &f.rot);
-            v[k].x += f.pos.x;
-            v[k].y += f.pos.y;
-            v[k].z += f.pos.z;
+            AddVec3(&v[k], v[k], f.pos);
         }
         ValVec3 e1;
         ValVec3 e2;
         ValVec3 nrm;
         ValVec3 d;
-        e1.x = v[1].x - v[0].x;
-        e1.y = v[1].y - v[0].y;
-        e1.z = v[1].z - v[0].z;
-        e2.x = v[2].x - v[0].x;
-        e2.y = v[2].y - v[0].y;
-        e2.z = v[2].z - v[0].z;
+        SubtractVec3(&e1, v[1], v[0]);
+        SubtractVec3(&e2, v[2], v[0]);
         PSVECCrossProduct(&e1, &e2, &nrm);
-        d.x = v[0].x - cam.pos.x;
-        d.y = v[0].y - cam.pos.y;
-        d.z = v[0].z - cam.pos.z;
+        SubtractVec3(&d, v[0], cam.pos);
         if (PSVECDotProduct(&nrm, &d) > 0.0f) {
             continue;
         }

@@ -204,25 +204,19 @@ void EngineSmokeMan::Update(int i, int state) {
         const EfxCar* c = GetEfxCar(i);
         ValVec3 p;
         MulVecM(&p, &pos[i], &c->m.rot);
-        p.x = p.x + c->m.pos.x;
-        p.y = p.y + c->m.pos.y;
-        p.z = p.z + c->m.pos.z;
+        AddVec3(&p, p, c->m.pos);
         EmitParticles(light, &p, &c->vel);
     } else if (state == 6 || state == 7) {
         const EfxCar* c = GetEfxCar(i);
         ValVec3 p;
         MulVecM(&p, &pos[i], &c->m.rot);
-        p.x = p.x + c->m.pos.x;
-        p.y = p.y + c->m.pos.y;
-        p.z = p.z + c->m.pos.z;
+        AddVec3(&p, p, c->m.pos);
         EmitParticles(heavy, &p, &c->vel);
     } else if (state == 10 || state == 11) {
         const EfxCar* c = GetEfxCar(i);
         ValVec3 p;
         MulVecM(&p, &pos[i], &c->m.rot);
-        p.x = p.x + c->m.pos.x;
-        p.y = p.y + c->m.pos.y;
-        p.z = p.z + c->m.pos.z;
+        AddVec3(&p, p, c->m.pos);
         EmitParticles(fire, &p, &c->vel);
     }
 }
@@ -427,9 +421,7 @@ void ExhaustSmokeMan::Emit(PartSys* emitter, int car, int part) {
     ValVec3 p;
     ValVec3 d;
     MulVecM(&p, &exhaust_frame->pos, &smoke_car->m.rot);
-    p.x = p.x + smoke_car->m.pos.x;
-    p.y = p.y + smoke_car->m.pos.y;
-    p.z = p.z + smoke_car->m.pos.z;
+    AddVec3(&p, p, smoke_car->m.pos);
     MulVecM(&d, &exhaust_frame->rot.y, &smoke_car->m.rot);
     AddScaledVec3(&d, smoke_car->vel, d, 1.75f);
     EmitParticles(emitter, &p, &d);
@@ -592,13 +584,9 @@ void RadiatorSmokeMan::Emit(int i) {
     ValVec3 p;
     ValVec3 d;
     MulVecM(&p, &pt->pos, &c->m.rot);
-    p.x = p.x + c->m.pos.x;
-    p.y = p.y + c->m.pos.y;
-    p.z = p.z + c->m.pos.z;
+    AddVec3(&p, p, c->m.pos);
     ScaleVector(&d, pt->dir, 0.7f);
     MulVecM(&d, &d, &c->m.rot);
-    d.x = d.x + c->vel.x;
-    d.y = d.y + c->vel.y;
-    d.z = d.z + c->vel.z;
+    AddVec3(&d, d, c->vel);
     EmitParticles(emitter, &p, &d);
 }

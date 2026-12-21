@@ -317,9 +317,7 @@ void Sound3D::Update(Listener* listeners, int n) {
                     if (dist > 0.1f) {
                         f32 w = 1.0f / dist;
                         const ValVec3* right = &listeners->mtx->rot.x;
-                        d.x *= w;
-                        d.y *= w;
-                        d.z *= w;
+                        ScaleVector(&d, d, w);
                         wsum += w;
                         f32 p = PSVECDotProduct(&d, right);
                         if (dist < 1.5f) {

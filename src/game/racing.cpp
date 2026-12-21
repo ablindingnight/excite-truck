@@ -42,6 +42,7 @@
 #include "game/dashhelper.h"
 #include "game/mat3_inl.h"
 #include "game/mathutil.h"
+#include "game/vec3_inl.h"
 
 // CarInfo: game/carinfo.h.
 
@@ -652,9 +653,7 @@ void RacingOverlay::DrawNeedle(f32 x, f32 y, f32 len, f32 width, f32 angle) {
         pts[i].x = i < 2 ? len - 14.0f : -14.0f;
         pts[i].z = 0.0f;
         MulVecM(&pts[i], &pts[i], &frame.rot);
-        pts[i].x += frame.pos.x;
-        pts[i].y += frame.pos.y;
-        pts[i].z += frame.pos.z;
+        AddVec3(&pts[i], pts[i], frame.pos);
     }
     BeginTexturedDrawWorld(zoneTex);
     BeginTriStrip(4);

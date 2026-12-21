@@ -153,9 +153,7 @@ void PlaceCarOnGrid(Respawn* respawn, int car, int mode) {
     PlaceCarAlongLine(respawn, f, 0, side, row, 0.0f);
     if (respawn->mode == 1) {
         f32 v = GetAiPitSpeed();
-        respawn->vel.x = respawn->place.rot.z.x * v;
-        respawn->vel.y = respawn->place.rot.z.y * v;
-        respawn->vel.z = respawn->place.rot.z.z * v;
+        ScaleVector(&respawn->vel, respawn->place.rot.z, v);
     } else {
         respawn->vel.x = 0.0f;
         respawn->vel.y = 0.0f;
@@ -231,13 +229,9 @@ void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
     if (!fail) {
         GetGroundAt(&placement->surface_flags, &m.pos, &up, &info.a);
         ValVec3 e1;
-        e1.x = pts[1].x - pts[0].x;
-        e1.y = pts[1].y - pts[0].y;
-        e1.z = pts[1].z - pts[0].z;
+        SubtractVec3(&e1, pts[1], pts[0]);
         ValVec3 e2;
-        e2.x = pts[2].x - pts[0].x;
-        e2.y = pts[2].y - pts[0].y;
-        e2.z = pts[2].z - pts[0].z;
+        SubtractVec3(&e2, pts[2], pts[0]);
         PSVECCrossProduct(&e2, &e1, &up);
         PSVECNormalize(&up, &up);
     } else {

@@ -20,6 +20,7 @@
 
 
 #include "game/phobnode.h"
+#include "game/vec3_inl.h"
 
 typedef int (*RayFilter)(s32 id);
 
@@ -238,15 +239,11 @@ static inline void QuadRay(SolGroup* group, const RVec3* from, RayQuery* query, 
 int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3* outNormal, s32* outSurf,
                         CollVolume** outBody, CollVolume** list, int n, RayFilter filter) {
     RVec3 d;
-    d.x = to->x - from->x;
-    d.y = to->y - from->y;
-    d.z = to->z - from->z;
+    SubtractVec3(&d, *to, *from);
     f32 len = PSVECMag(&d);
     f32 inv = 1.0f / MaxF(0.01f, len);
     RVec3 dir;
-    dir.x = d.x * inv;
-    dir.y = d.y * inv;
-    dir.z = d.z * inv;
+    ScaleVector(&dir, d, inv);
     f32 t = PSVECDotProduct(&dir, &d);
     int hit = 0;
     *outBody = 0;
@@ -334,9 +331,7 @@ int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3
     }
     if (hit) {
         f32 tt = t;
-        outPos->x = from->x + dir.x * tt;
-        outPos->y = from->y + dir.y * tt;
-        outPos->z = from->z + dir.z * tt;
+        AddScaledVec3(outPos, *from, dir, tt);
     }
     return hit;
 }

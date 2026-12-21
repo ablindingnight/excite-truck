@@ -14,6 +14,7 @@
 #include "game/shapes.h"
 #include "game/maxf.h"
 #include "game/solgroup.h"
+#include "game/vec3_inl.h"
 
 
 
@@ -80,13 +81,9 @@ void GetBoxEndsOnGround(CollShape* shape, RVec3* a, RVec3* b) {
     const BoxShape* box = (const BoxShape*)shape;
     const ValMatrix* m = shape->frame;
     f32 h = box->half.z;
-    a->x = m->pos.x + m->rot.z.x * h;
-    a->y = m->pos.y + m->rot.z.y * h;
-    a->z = m->pos.z + m->rot.z.z * h;
+    AddScaledVec3(a, m->pos, m->rot.z, h);
     h = -box->half.z;
-    b->x = m->pos.x + m->rot.z.x * h;
-    b->y = m->pos.y + m->rot.z.y * h;
-    b->z = m->pos.z + m->rot.z.z * h;
+    AddScaledVec3(b, m->pos, m->rot.z, h);
     b->y = 0.0f;
     a->y = 0.0f;
 }

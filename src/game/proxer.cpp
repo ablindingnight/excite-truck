@@ -20,6 +20,7 @@
 #include "game/plainvec.h"
 #include "game/mathutil.h"
 #include "game/units.h"
+#include "game/vec3_inl.h"
 
 
 inline void Pair::SetPos(const CarRec* a, const CarRec* b) {
@@ -173,15 +174,9 @@ bool WillBeAhead(const ValMatrix* a, const ValMatrix* b, f32 ta, f32 tb) {
     ValVec3 pa;
     ValVec3 pb;
     ValVec3 d;
-    pa.x = a->pos.x + a->rot.z.x * ta;
-    pa.y = a->pos.y + a->rot.z.y * ta;
-    pa.z = a->pos.z + a->rot.z.z * ta;
-    pb.x = b->pos.x + b->rot.z.x * tb;
-    pb.y = b->pos.y + b->rot.z.y * tb;
-    pb.z = b->pos.z + b->rot.z.z * tb;
-    d.x = pa.x - pb.x;
-    d.y = pa.y - pb.y;
-    d.z = pa.z - pb.z;
+    AddScaledVec3(&pa, a->pos, a->rot.z, ta);
+    AddScaledVec3(&pb, b->pos, b->rot.z, tb);
+    SubtractVec3(&d, pa, pb);
     return PSVECDotProduct(&d, &b->rot.z) > 0.0f;
 }
 

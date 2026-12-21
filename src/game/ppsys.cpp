@@ -93,9 +93,7 @@ PSys::PSys(int nPart, int nStick, int nAnchor, int nLink) {
 PSys::~PSys(void) { delete[] mem; }
 
 static inline void AddTo(RVec3* out, const RVec3* v) {
-    out->x += v->x;
-    out->y += v->y;
-    out->z += v->z;
+    AddVec3(out, *out, *v);
 }
 
 static inline void AddPart(PSys* sys, const RVec3* position, f32 b, f32 collision_radius) {
@@ -161,17 +159,11 @@ void IntegratePSys(PSys* sys) {
         RVec3* previous_position = &sys->old[i];
         RVec3* acceleration = &sys->acc[i];
         RVec3 t = *position;
-        position->x *= keep;
-        position->y *= keep;
-        position->z *= keep;
-        position->x += previous_position->x * damp;
-        position->y += previous_position->y * damp;
-        position->z += previous_position->z * damp;
+        ScaleVector(position, *position, keep);
+        position->AddScaled(*previous_position, damp);
         f32 dt = sys->dt;
         f32 dt2 = dt * dt;
-        position->x += acceleration->x * dt2;
-        position->y += acceleration->y * dt2;
-        position->z += acceleration->z * dt2;
+        position->AddScaled(*acceleration, dt2);
         *previous_position = t;
     }
 }

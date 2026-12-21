@@ -41,9 +41,7 @@ extern "C" {
 
 f32 DistanceAlongAxis(const ValVec3* a, const ValVec3* b, const ValVec3* axis) {
     ValVec3 d;
-    d.x = a->x - b->x;
-    d.y = a->y - b->y;
-    d.z = a->z - b->z;
+    SubtractVec3(&d, *a, *b);
     return PSVECDotProduct(&d, axis);
 }
 
@@ -57,9 +55,7 @@ extern "C" {
 static inline void AddRotated(ValVec3* o, const Mat3& m, const ValVec3& v) {
     ValVec3 off;
     MulVecM(&off, &v, &m);
-    o->x += off.x;
-    o->y += off.y;
-    o->z += off.z;
+    AddVec3(o, *o, off);
 }
 
 int UpdateCrashOrbitCamera(CamRec* cam, int i) {
@@ -163,9 +159,7 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
         ValVec3 at = cam->carFrame.pos;
         AddScaledVec3(&at, at, cam->carFrame.rot.y, 0.7f);
         ValVec3 d;
-        d.x = at.x - s->pos.x;
-        d.y = at.y - s->pos.y;
-        d.z = at.z - s->pos.z;
+        SubtractVec3(&d, at, s->pos);
         s->target = at;
         s->vel = RVec3(Lerp(s->vel.x, d.x, 0.2f), Lerp(s->vel.y, d.y, 0.2f), Lerp(s->vel.z, d.z, 0.2f));
         s->pos.AddScaled(s->vel, 1.0f);

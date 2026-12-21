@@ -1092,19 +1092,13 @@ void PlayerDriver::ReadControls(void) {
         rx.z = rx.z + car->mtx.rot.x.z * g;
         f32 tr = body->drive_brake;
         m = 30000.0f * air * tr;
-        rx.x *= m;
-        rx.y *= m;
-        rx.z *= m;
+        ScaleVector(&rx, rx, m);
         PcAddScaled(&at, &car->mtx.pos.x, &car->mtx.rot.z.x, -2.0f);
         if (GetCarGear(body) < 0) {
             if (FAbs(fwd) < Mph(10.0f)) {
-                rx.x *= kNegOne;
-                rx.y *= kNegOne;
-                rx.z *= kNegOne;
+                ScaleVector(&rx, rx, kNegOne);
             } else {
-                rx.x *= 0.0f;
-                rx.y *= 0.0f;
-                rx.z *= 0.0f;
+                ScaleVector(&rx, rx, 0.0f);
             }
         }
         body->AddForceAt(rx, at);
@@ -1117,18 +1111,12 @@ void PlayerDriver::ReadControls(void) {
         BuildKind build = BuildMode();
         if (build == kBuildRetail) {
             PcAddScaled(&f, &pushed->mtx.rot.z.x, &pushed->mtx.rot.y.x, 0.0f);
-            f.x *= forceScale * air;
-            f.y *= forceScale * air;
-            f.z *= forceScale * air;
+            ScaleVector(&f, f, forceScale * air);
             f32 b = input->Brake();
             f32 q = lean * lean;
-            f.x *= b;
-            f.y *= b;
-            f.z *= b;
+            ScaleVector(&f, f, b);
             q = 1.0f - q;
-            f.x *= q;
-            f.y *= q;
-            f.z *= q;
+            ScaleVector(&f, f, q);
             PcAddScaled(&at2, &pushed->mtx.pos.x, &pushed->mtx.rot.z.x, -2.0f);
             if (fwd > -Mph(8.0f)) {
                 body->AddForceAt(f, at2);

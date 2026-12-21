@@ -38,6 +38,7 @@
 
 // A position on a camera path: the segment and how far along it.
 #include "game/ilpos.h"
+#include "game/vec3_inl.h"
 
 extern "C" {
 void TileCamRegionLongitudes(LineFollower* line, u32 id);
@@ -662,9 +663,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
             }
             if (tv->flags & kTvCamFocusBlur) {
                 ValVec3 d;
-                d.x = r->carFrame.pos.x - r->pose.pos.x;
-                d.y = r->carFrame.pos.y - r->pose.pos.y;
-                d.z = r->carFrame.pos.z - r->pose.pos.z;
+                SubtractVec3(&d, r->carFrame.pos, r->pose.pos);
                 f32 focus = PSVECDotProduct(&d, &r->pose.rot.z);
                 focus = gCamFocusDistance < 0.0f ? focus : gCamFocusDistance;
                 r->focus_distance = MaxF(focus, 5.0f);

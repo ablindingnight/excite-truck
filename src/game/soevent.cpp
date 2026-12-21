@@ -123,9 +123,7 @@ void ReplayHeldEffects(void) {
             } else {
                 CarBody* car = gCarBodies[i];
                 MulVec(&m.pos, &h->pos, &car->mtx.rot.x);
-                m.pos.x += car->mtx.pos.x;
-                m.pos.y += car->mtx.pos.y;
-                m.pos.z += car->mtx.pos.z;
+                AddVec3(&m.pos, m.pos, car->mtx.pos);
                 m.vel = car->vel;
                 m.slot = car->hint[0];
                 m.id = h->effect;
@@ -286,9 +284,7 @@ void PlayHitEffects(const SoEffects* effects, const RVec3* pos, CarBody* car, in
             held->active = 1;
             held->effect = m.id;
             held->time = e->dur + now;
-            held->pos.x = pos->x - car->mtx.pos.x;
-            held->pos.y = pos->y - car->mtx.pos.y;
-            held->pos.z = pos->z - car->mtx.pos.z;
+            SubtractVec3(&held->pos, *pos, car->mtx.pos);
             MulVecTSelf(&held->pos, &car->mtx.rot.x);
         }
     }
@@ -318,18 +314,14 @@ void SpawnEventChunks(SoSpawn* spawn_config, StaticCollObject* obj, const RVec3*
         RVec3 hit = *pos;
         p->OnHit(&f, &hit, surf, 0);
         f32 pm = p->mass / 0.016683351f;
-        f.x = chunk->throwVel.x * pm;
-        f.y = chunk->throwVel.y * pm;
-        f.z = chunk->throwVel.z * pm;
+        ScaleVector(&f, chunk->throwVel, pm);
         p->OnHit(&f, &xf.pos, surf, 0);
         f.Set(GetRandomFloatInRange(4, 0.0f, 1.0f), GetRandomFloatInRange(4, 0.0f, 1.0f),
               GetRandomFloatInRange(4, 0.0f, 1.0f));
         if (!(FAbs(PSVECDotProduct(&f, &f)) <= __float_epsilon[0])) {
             PSVECNormalize(&f, &f);
             f32 r = GetRandomFloatInRange(4, 0.0f, chunk->randScale);
-            f.x *= r;
-            f.y *= r;
-            f.z *= r;
+            ScaleVector(&f, f, r);
             p->OnHit(&f, &xf.pos, surf, 0);
         }
     }

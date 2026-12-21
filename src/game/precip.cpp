@@ -397,9 +397,7 @@ void SplashRainOnCars(const EfxEntry* hits, int n) {
     const RainSystem* r = gRainSystemPtr;
     f32 inv = -(1.0f / (f32)sqrt(PSVECDotProduct(&r->vel, &r->vel)));
     ValVec3 dir;
-    dir.x = r->vel.x * inv;
-    dir.y = r->vel.y * inv;
-    dir.z = r->vel.z * inv;
+    ScaleVector(&dir, r->vel, inv);
     for (int i = 0; i < n; hits++, i++) {
         DropSource* s = &gDropSources[hits->index];
         if (hits->dist > maxDist || !hits->active || s->count < 1) {
@@ -430,9 +428,7 @@ void SplashRainOnCars(const EfxEntry* hits, int n) {
                     AddScaledVec3(&p, d->origin, d->sv, a);
                     AddScaledVec3(&p, p, d->tv, b);
                     MulVecM(&p, &p, &o->m.rot);
-                    p.x = p.x + o->m.pos.x;
-                    p.y = p.y + o->m.pos.y;
-                    p.z = p.z + o->m.pos.z;
+                    AddVec3(&p, p, o->m.pos);
                     EmitParticles(gRainDropletParticles, &p, &vel);
                 }
             }
@@ -536,9 +532,7 @@ void SnowSystem::Update(void) {
     MulVecT(&grav, &g, &cam.rot);
     ScaleVector(&vel, grav, 0.05f);
     if (!DidViewCut(view)) {
-        d.x = lastPos.x - cam.pos.x;
-        d.y = lastPos.y - cam.pos.y;
-        d.z = lastPos.z - cam.pos.z;
+        SubtractVec3(&d, lastPos, cam.pos);
         MulTSelf(&cam.rot, &d);
         AddScaledVec3(&vel, vel, d, 0.2f);
         PSVECCrossProduct(&cam.rot.z, &lastDir, &c);
@@ -635,12 +629,8 @@ void SnowSystem::Move(f32 turn, const ValMatrix* cam, const ValVec3* d) {
         RVec3* p = &pts[i];
         ValVec3* w = &wob[i % 8];
         ValVec3 v;
-        v.x = p->x + wind.x;
-        v.y = p->y + wind.y;
-        v.z = p->z + wind.z;
-        v.x += w->x * dt;
-        v.y += w->y * dt;
-        v.z += w->z * dt;
+        AddVec3(&v, *p, wind);
+        v.AddScaled(*w, dt);
         v.x += turn * v.z;
         if (v.z > near && v.z < far && Sq(v.x) < Sq(v.z * tx) && Sq(v.y) < Sq(v.z * ty)) {
             out->x = v.x;
@@ -780,16 +770,12 @@ void RainSystem::Move(const ValVec3* d) {
     f32 ty = tanHalf;
     f32 k = -10.0f * GetPrecipDeltaTime();
     ValVec3 m;
-    m.x = d->x + dir.x * k;
-    m.y = d->y + dir.y * k;
-    m.z = d->z + dir.z * k;
+    AddScaledVec3(&m, *d, dir, k);
     RVec3* out = pts;
     for (int i = 0; i < count; i++) {
         RVec3* p = &pts[i];
         ValVec3 v;
-        v.x = p->x + m.x;
-        v.y = p->y + m.y;
-        v.z = p->z + m.z;
+        AddVec3(&v, *p, m);
         if (v.z > near && v.z < far && Sq(v.x) < Sq(0.25f + v.z * tx) &&
             Sq(v.y) < Sq(0.25f + v.z * ty)) {
             out->x = v.x;
@@ -905,9 +891,7 @@ void Mist::Update(void) {
         for (int i = 0; i < count; i++) {
             RVec3* p = &pts[i];
             if (PSVECSquareDistance(p, &center) < rad * rad) {
-                p->x = p->x + dv.x;
-                p->y = p->y + dv.y;
-                p->z = p->z + dv.z;
+                AddVec3(p, *p, dv);
             } else {
                 f32 r = EfxRandomFloat(-0.75f, 0.75f);
                 f32 s = 1.0f - r * r;

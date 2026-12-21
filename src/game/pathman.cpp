@@ -19,6 +19,7 @@
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 #include "game/heightfld.h"
+#include "game/vec3_inl.h"
 
 struct PathFile;
 struct ValMatrix;
@@ -250,12 +251,8 @@ inline void PathMan::Update(void) {
             RVec3 vel;
             RVec3 spin;
             if (EvalPathFollower(c->follower, &mtx, &vel, &spin)) {
-                vel.x *= 59.94f;
-                vel.y *= 59.94f;
-                vel.z *= 59.94f;
-                spin.x *= 59.94f;
-                spin.y *= 59.94f;
-                spin.z *= 59.94f;
+                ScaleVector(&vel, vel, 59.94f);
+                ScaleVector(&spin, spin, 59.94f);
                 if (c->grounded) {
                     mtx.pos.y = GetGroundHeightNoHint(mtx.pos.x, mtx.pos.z) + c->groundOffset;
                 }
