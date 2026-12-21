@@ -1,7 +1,6 @@
 #ifndef GAME_LERPMTX_H
 #define GAME_LERPMTX_H
-// Blends two 3x4 frames word by word (panelvol, wheel, mutphob, ball). One definition for the port (aids audit 2,
-// 2026-11-17: the units carried identical copies).
+// Linear interpolation of 3x4 transform frames and physics-to-draw pose blending (panelvol, wheel, mutphob, ball).
 #include "game/common.h"
 #include "game/rmtx.h"
 #include "game/floatops.h"

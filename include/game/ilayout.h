@@ -1,7 +1,7 @@
 #ifndef GAME_ILAYOUT_H
 #define GAME_ILAYOUT_H
-// A screen layout's lookup interface (ovlayout.cpp's Layout implements it): the named text, art, box and art-set
-// elements, and the in-game layout editor. One declaration for every unit (port ODR work, 2026-11-16).
+// Screen layout lookup interface (implemented by ovlayout.cpp's Layout): named text, art, box, and
+// art-set elements plus layout-editor hooks.
 #include "game/common.h"
 
 // What every layout element has.

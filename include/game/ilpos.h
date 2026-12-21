@@ -1,7 +1,7 @@
 #ifndef GAME_ILPOS_H
 #define GAME_ILPOS_H
-// A position on a centre line: the segment's start point, the fraction along it and a mode (idealline.cpp).
-// One declaration for every unit (port ODR work, 2026-11-16). Names unproven.
+// Position on a track centre line: segment start, fraction along the segment, and mode (idealline.cpp;
+// used by deity and AI followers). Names unproven.
 #include "game/centerline.h"
 
 struct ILPos {

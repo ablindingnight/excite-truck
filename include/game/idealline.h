@@ -8,8 +8,7 @@ struct ILPos;
 #include "game/centerline.h"
 #include "game/ilpos.h"
 
-// The track's ideal/centre line and its followers (idealline.cpp), shared by its users (port: one definition of each
-// class). Moved verbatim from idealline.cpp, ObstaclesVtable 2026-11-16.
+// Track ideal/centre-line followers (idealline.cpp; used by deity, AI drivers, and race modes).
 
 class LineFollower {
 public:

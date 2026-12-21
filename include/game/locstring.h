@@ -1,7 +1,6 @@
 #ifndef GAME_LOCSTRING_H
 #define GAME_LOCSTRING_H
-// A localised string looked up by key and cached (locale.cpp): Get() re-fetches the text after a language
-// change (gLocaleVersion counts them). One declaration for every unit (port ODR work, 2026-11-16).
+// Cached localised string looked up by key (locale.cpp); Get() refreshes whenever gLocaleVersion changes.
 #include "game/common.h"
 
 class LocString {

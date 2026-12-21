@@ -1,7 +1,7 @@
 #ifndef GAME_LAYOUTOFFSET_H
 #define GAME_LAYOUTOFFSET_H
-// LayoutOffset: one declaration for the units that each carried an identical copy (ovlayout, replay). Port ODR work,
-// 2026-11-16 (samesize.py). Names unproven.
+// Scoped RAII helper pushing a 2D offset onto the screen-layout origin (used by ovlayout and replay).
+// Names unproven.
 #include "game/common.h"
 
 // Pushes an offset onto the layout origin for the lifetime of the object.

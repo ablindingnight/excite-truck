@@ -1,6 +1,8 @@
 #ifndef GAME_LAYOUTART_H
 #define GAME_LAYOUTART_H
 
+// Convenience helpers for drawing named ILayout art and text elements (used by HUD and race modes).
+
 #include "game/ilayout.h"
 
 extern "C" {

@@ -1,7 +1,6 @@
 #ifndef GAME_LERPV2_H
 #define GAME_LERPV2_H
-// The point a fraction t of the way from a to b. aicar, pickup, ringchal and tutorial carried identical copies;
-// one definition (night lane B, 2026-12-09).
+// 2D point linear interpolation (used by aicar, pickup, ringchal, and tutorial).
 #include "game/v2.h"
 #include "game/mathutil.h"
 

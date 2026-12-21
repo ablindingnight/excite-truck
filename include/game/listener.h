@@ -1,7 +1,6 @@
 #ifndef GAME_LISTENER_H
 #define GAME_LISTENER_H
-// Listener: one declaration for the units that each carried an identical copy (sound, soundmgr). Port ODR work,
-// 2026-11-16 (samesize.py). Names unproven.
+// 3D audio listener pose and velocity binding (used by sound and soundmgr). Names unproven.
 #include "game/common.h"
 #include "game/valvec3.h"
 

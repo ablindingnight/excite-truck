@@ -6,9 +6,8 @@
 
 class RigidBody;
 
-// A spring joint between a point on its owner body and a point on another body (or a fixed world point): the
-// trailer's hitch to its car, obstacles' dynamic links. obstacles.cpp's InitHitch/AD148/AD28C set it up and
-// ApplyJointSpringDamping applies it. One declaration for every unit (port ODR work, 2026-11-16). Field names unproven.
+// Spring joint between a point on its owner body and another body (or fixed world point): trailer hitches
+// and dynamic obstacle links (set up and stepped by obstacles.cpp). Field names unproven.
 struct Hitch {
     Hitch(void) {
         owner = 0;
