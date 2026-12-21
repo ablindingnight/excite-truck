@@ -187,9 +187,9 @@ int MemCardSystemSave(void) {
     h->count = gMemCardChunkCount;
     memset(h->data, 0, total - 0x20D0);
     u8* p = h->data;
-    m = gMemCardChunks;
-    ch = h->chunks;
-    for (i = 0; i < gMemCardChunkCount; m++, ch++, i++) {
+    for (i = 0; i < gMemCardChunkCount; i++) {
+        m = &gMemCardChunks[i];
+        ch = &h->chunks[i];
         ch->cookie = m->cookie;
         ch->version = m->version;
         ch->size = m->size;
