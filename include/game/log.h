@@ -7,7 +7,7 @@ int LogBuildInfo(void);
 void CloseLogFile(void);
 void DebugPrint(const char* fmt, ...);  // debug print
 void Abend(const char* msg);
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
+void GamePanic(const char* fmt, ...);  // fatal: DebugVPrint (stub), then Abend null-write + infinite loop
 }
 
 #endif

@@ -49,8 +49,8 @@ public:
     virtual void ApplyPackets(const RPacket* cur, const RPacket* b, f32 t, s32* cur_size, s32* prev_size);  // 0x30
     virtual s32 FillPacket(RPacket* p);    // 0x34
     virtual void vf38(u8* out) { *out = 0; }      // 0x38
-    // 0x3C: the volume as a rigid body: 0 in the base, `this` in RigidBody (whose override is empty, and
-    // phob clears a RigidBody field, 0x1E4, through the result). Name unproven.
+    // 0x3C: the volume as a rigid body: 0 in the base, `this` in RigidBody (compiles to a bare blr; phob
+    // clears RigidBody +0x1E4 through the result). Name unproven.
     virtual RigidBody* GetRigidBody(void) { return 0; }
     virtual int IsRigidBody(void) { return 0; }  // 0x40
     virtual int IsActive(void) { return 1; }     // 0x44

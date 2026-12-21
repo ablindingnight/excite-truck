@@ -31,7 +31,7 @@ extern "C" {
 // Language and units.
 void LoadUnitAbbreviations(const char* valName);
 void LocaleLoadGenesis(const char* name);
-// Formatters: each writes at most size bytes into buf.
+// Formatters: SafeSprintf-based ones panic after overflow; FormatIntegerWithCommas ignores size.
 void LocaleFormatDate(char* buf, u32 size, int day, int month, int year);
 void UnloadCurrentLanguage(void);
 // Localized strings by key.

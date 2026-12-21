@@ -7,7 +7,7 @@
 // DispatchEventQueue supplies a read-only byte payload; handlers return its size.
 typedef int (*EventHandler)(const void* event_data);
 
-// StatePacket stores a length followed by up to 0x1000 payload bytes.
+// EventQueue stores a length followed by up to 0x1000 payload bytes.
 struct EventQueue {
     // Copies only the bytes in use. Defined in physics.cpp.
     EventQueue& operator=(const EventQueue& src);

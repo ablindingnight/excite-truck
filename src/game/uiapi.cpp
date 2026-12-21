@@ -1501,7 +1501,7 @@ extern "C" int ShowYesNoDialogSimple(const char* title, const char* message, int
     return ShowYesNoDialog(title, message, 0, defaultNo);
 }
 
-// Was the last layout UIBegin/UIDoMappedDialog saw the given one?
+// Returns nonzero if gLastLayoutName still equals gFirstLayoutName ("__first", before any dialog layout).
 extern "C" int IsFirstLayout(void) { return strcasecmp(gLastLayoutName, gFirstLayoutName) == 0; }
 
 extern "C" int gUIWidgetGroup;

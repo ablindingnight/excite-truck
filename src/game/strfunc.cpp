@@ -1,5 +1,5 @@
-// String helpers (0x801345D8-0x8013471C, "strfunc:" in its message): a bounded sprintf that warns on
-// overflow, and a bounded copy that turns spaces into underscores. Names are guesses.
+// String helpers (0x801345D8-0x8013471C, "strfunc:" in its message): a sprintf wrapper that panics on
+// overflow after formatting, and a bounded copy that turns spaces into underscores. Names are guesses.
 // Main functions: SafeSprintf, CopyWithUnderscores. Used to build file and resource names.
 #include <stdio.h>
 #include "game/common.h"

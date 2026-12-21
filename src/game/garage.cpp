@@ -300,8 +300,6 @@ inline u32 CarSlotList::GetSelColor(void) const {
     return GetVehicleColor(vehicle, 0)->trim;
 }
 
-// The garage: pick a car (unless the list has only one), then its paint; "3" opens the car's tuning screen.
-// Returns 0 when backed out.
 struct BarArts { const char* art[3]; };
 inline const char* BarArt(int bar) {
     static const BarArts arts = {{"car_bar1_e.art", "car_bar1_s.art", "car_bar1_m.art"}};

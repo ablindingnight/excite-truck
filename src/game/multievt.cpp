@@ -59,7 +59,6 @@ extern PathEventList* gEventUnlockList;
 extern u8 gMultiEventTesting;
 extern char* gMultiEventStatsText;
 
-// Copies at most n characters, always terminating.
 
 char gCareerEventTextureName[0x24];
 PathEventList* gEventUnlockList;

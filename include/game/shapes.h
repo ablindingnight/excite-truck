@@ -125,8 +125,8 @@ struct SpherePart {
 
 class OrientedBoxShape;
 
-// A group of collision volumes ('GRUP', 0x184 bytes; vtable 0x803339B8): parts at 0x178 (count 0x174) and a
-// box around them at 0x17C. carbody and obstacles call its SphereGroup constructor.
+// A group of collision volumes ('GRUP', 0x184 bytes; vtable 0x803339B8): parts at 0x64 (count 0x174), radius
+// at 0x178, and a box around them at 0x17C. carbody and obstacles call its SphereGroup constructor.
 class SphereGroup : public CollShape {
 public:
     SphereGroup(const ValMatrix* a, CollVolume* b);

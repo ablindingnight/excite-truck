@@ -2129,7 +2129,7 @@ extern "C" {
 
 void FillCarFlappingParts(CarBody* car, CarDrawState* draw_state);
 
-// Fills this car's render snapshot (0xFA8 bytes at buf + 0x8): the body pose interpolated between the last
+// Fills this car's render snapshot (0xFA8 bytes at buf + draw_state_offset): the body pose interpolated
 // two physics steps, state flags and gauges, and the four wheels (interpolated hub positions, suspension and
 // spin). If a wheel sinks below its contact height, the whole body is lifted by the deepest one.
 }  // extern "C"
