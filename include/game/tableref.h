@@ -1,7 +1,6 @@
 #ifndef GAME_TABLEREF_H
 #define GAME_TABLEREF_H
-// TableRef: one declaration for the units that each carried a copy (arenabnd, trackobj, betarace). Port ODR work,
-// 2026-11-16 (samesize.py). Names unproven.
+// RAII reference to a loaded ValueNode table (used by arenabnd, trackobj, and betarace). Names unproven.
 #include "game/common.h"
 
 struct TableRef {

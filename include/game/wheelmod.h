@@ -1,5 +1,7 @@
 #ifndef GAME_WHEELMOD_H
 #define GAME_WHEELMOD_H
+
+// Animated wheel model and blur/shadow state (wheelmod.cpp; owned by CarModel).
 #include "game/animobj.h"
 #include "game/animslot.h"
 

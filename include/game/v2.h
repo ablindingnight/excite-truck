@@ -1,8 +1,7 @@
 #ifndef GAME_V2_H
 #define GAME_V2_H
-// A 2D point/vector (track-plane x and z, screen x and y). One declaration for every unit (port ODR work,
-// 2026-11-16): V2 (common.h) is the plain ctor-less form most units copy word by word; V2C adds the constructors the units
-// that build V2 values need (idealline, arenabnd), with the same layout.
+// 2D point/vector helpers extending common.h's plain V2 with constructors (V2C; used by idealline,
+// arenabnd, and AI math).
 #include "game/common.h"
 #include "game/valvec3.h"
 #include <math.h>

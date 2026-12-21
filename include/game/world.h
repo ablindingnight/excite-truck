@@ -1,6 +1,7 @@
 #ifndef GAME_WORLD_H
 #define GAME_WORLD_H
 
+// World rendering, split-screen view limits, and scene-object registration API (world.cpp).
 enum WorldViewLimits {
     kWorldViewSlots = 4,
 };

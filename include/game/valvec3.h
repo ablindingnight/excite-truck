@@ -4,8 +4,8 @@
 #include <revolution/MTX/vectype.h>
 #include "types.h"
 
-// The game's canonical plain 3-vector, built on the SDK's Vec (no constructor: copies as a plain struct). common.h and
-// math_types.h use it (vector unification, 2026-11-16). Name unproven.
+// Canonical plain 3-vector built on Revolution SDK Vec (no constructor; used by common.h and
+// math_types.h). Name unproven.
 
 extern "C" {
 double cos(double x);

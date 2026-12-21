@@ -1,6 +1,7 @@
 #ifndef GAME_TRACKOBJ_H
 #define GAME_TRACKOBJ_H
 
+// Track object, animation-instance, and prop loader API (trackobj.cpp; called by world and race setup).
 struct RaceSetup;
 
 #include "game/common.h"

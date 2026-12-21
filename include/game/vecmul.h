@@ -1,9 +1,7 @@
 #ifndef GAME_VECMUL_H
 #define GAME_VECMUL_H
-// Row vector times the first three rows of a matrix held as an array of vectors (out = in * m), on any
-// three-field vector types, safe when out aliases in, and the plain
-// three-float setter. The particle and light units carried identical copies (MulVec, SetVec); one definition for
-// the port (aids audit 3, 2026-11-17: each unit converted only where code-identical).
+// 3-vector by 3x3 row-matrix multiply (MulVec, alias-safe) and 3-float setter (SetVec; used by
+// particle and lighting units).
 #include <revolution/MTX/vectype.h>
 #include "game/mathutil.h"
 #include "game/valvec3.h"

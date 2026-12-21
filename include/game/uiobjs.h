@@ -1,5 +1,7 @@
 #ifndef GAME_UIOBJS_H
 #define GAME_UIOBJS_H
+
+// Named UI image, font, and sound asset registries (uiobjs.cpp; used by achview, evpath, garage).
 #include <string.h>
 #include "game/common.h"
 #include "game/gart.h"
