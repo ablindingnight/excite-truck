@@ -10,6 +10,7 @@
 
 #include <math.h>
 #include "game/common.h"
+#include "game/round.h"
 #include "game/sfline.h"
 #include "game/vidsetup.h"
 #include "game/res.h"
@@ -355,7 +356,7 @@ static inline void DrawFinalMarker(SFMarker* marker, ValMatrix* basis, const V2&
         size = GetPictureWidth(marker->art, 0);
         fade = Ease(1.0f - PSVECDotProduct(&rel, &rel) / ((w / 2.0f) * (w / 2.0f)));
         a = 255.0f * fade;
-        DrawRotatedPicture(marker->art, 0, ARGB((int)(a < 0.0f ? a - 0.5f : 0.5f + a), 0xFF, 0xFF, 0xFF),
+        DrawRotatedPicture(marker->art, 0, ARGB(Round(a), 0xFF, 0xFF, 0xFF),
                     c.x + rel.x, c.y + rel.y, 0.0f, size, size, marker->angle + marker->camera_angle_offset);
     }
 }

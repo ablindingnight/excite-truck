@@ -24,6 +24,7 @@
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 #include "game/rjoy.h"
+#include "game/round.h"
 
 // Compiled as C++ (2026-11-03): the unit owns a ModuleTag registered by its static initializer (the 8-byte function
 // after the code, formerly the separate split unk_802E6B48) and the globals after it (.sbss 0x8055FF70..0x8055FFB8,
@@ -354,7 +355,7 @@ float SpuClampVolume(float volume) { return volume > 1.0f ? 1.0f : (volume < 0.0
 // Converts a 0..1 volume to a remote-speaker mix level (0..0x8000), rounding to nearest.
 unsigned short ConvertVolumeToSpeakerMix(float volume) {
     float value = 32768.0f * volume;
-    int converted = (int)(value < 0.0f ? value - 0.5f : value + 0.5f);
+    int converted = Round(value);
     return MinI(MaxI(converted, 0), 0x8000);
 }
 
