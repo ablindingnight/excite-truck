@@ -383,6 +383,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     s32 f;
     void *buf;
 
+    // Open the Bink stream (or memory buffer) and validate its header.
     open = (s32 (*)(void *, void *, u32))BinkFileOpen;
     if (!(flags & 0x4000)) {
         gBinkSoundTrackCount = 1;
@@ -420,6 +421,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
         BinkSetError((u8 *)gBinkErrorStrings + 0x25);
         goto close;
     }
+    // Configure video dimensions, scaling/version flags, frame rate, and history size.
     local.width = hdr.width;
     local.height = hdr.height;
     local.width2 = hdr.width;
@@ -477,6 +479,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     if (local.histSize == 0) {
         local.histSize = 1;
     }
+    // Allocate player, timing histories, bundle buffers, and frame/audio index tables.
     pushmalloc((void **)&local.frameBuffer, local.frameBufferSize + 16);
     pushmalloc((void **)&local.histFrameStart, local.histSize * 4);
     pushmalloc((void **)&local.histIdle, local.histSize * 4);
@@ -533,6 +536,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
         }
     }
     p->maxFrameSize = high1secrate(p->numSets, (u32 *)p->setIndex, p->histSize, (s32 *)&p->peak_rate_frame, &p->all_keyframes);
+    // Allocate Y, Cr, Cb, and optional alpha frame buffers unless caller supplies them.
     if (!(flags & 0x400)) {
         BinkGetFrameBuffersInfo(p, &fb);
         any = 0;
@@ -575,6 +579,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
             memcpy(buf, &fb, sizeof(fb));
         }
     }
+    // Set up streaming read buffer or full memory preload, then seek to frame 1.
     if ((flags & 0x01000000) && gBinkReadBufferSize != -1) {
         p->readBufSize = gBinkReadBufferSize;
         gBinkReadBufferSize = -1;
@@ -626,6 +631,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     p->decode_video = 1;
     GotoFrame(p, 1);
     p->openTime = RADTimerRead() - p->openTime;
+    // Match requested sound tracks and open their output rings and audio decoders.
     p->tracks->gain = 0x10000;
     p->numTracks = 0;
     if (p->numAudio != 0 && gBinkSoundTrackCount != 0) {
@@ -698,6 +704,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
             track++;
         }
     }
+    // Register the audio callback handler and prime the file reader before returning.
     if (p->numTracks != 0) {
         p->running = 1;
         if (p->tracks[0].unk60 == 0) {

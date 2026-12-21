@@ -90,6 +90,7 @@ inline void PhysDriver::Update(f32 dt) {
     u8 dthr;
     u8 dbrk;
     DButton* b;
+    // Reinitialize if controller changed and detect analog steering/pedal capability flags.
     if (GetPlayerController(car) != ch) {
         DebugPrint("driver: controller changed for player %d", car);
         Init();
@@ -118,6 +119,7 @@ inline void PhysDriver::Update(f32 dt) {
             }
         }
     }
+    // Update primary steering (digital ramp or analog curve/smoothing) and secondary steering.
     if (forced || IsDigitalBinding(&steerLeftButton) || IsDigitalBinding(&steerRightButton)) {
         {
             f32 rate;
@@ -186,6 +188,7 @@ inline void PhysDriver::Update(f32 dt) {
             steerAdd = -1.0f;
         }
     }
+    // Update primary and secondary throttle inputs (digital ramp or analog axis).
     b = &throttleButton;
     if (!ControlExists(&throttleButton)) {
         b = &digThrottleButton;
@@ -218,6 +221,7 @@ inline void PhysDriver::Update(f32 dt) {
     } else {
         throttleAdd = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(&throttle2Button), thrDead, thrOver);
     }
+    // Update primary and secondary brake inputs (digital ramp or analog axis).
     {
     DButton* bb = &brakingButton;
     if (!ControlExists(&brakingButton)) {
@@ -260,6 +264,7 @@ inline void PhysDriver::Update(f32 dt) {
     } else {
         brakeAdd = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(&braking2Button), brkDead, brkOver);
     }
+    // Read e-brake, reverse, clutch, auxiliary buttons, and look/pitch/roll camera axes.
     eBrakeInput = GetJoystickAxisValue(&eBrakeButton);
     if (!freeShift) {
         u8 rev = IsBindingPressed(&reverseButton) || IsBindingPressed(&altReverseButton);
@@ -305,6 +310,7 @@ inline void PhysDriver::Update(f32 dt) {
         f32 a = GetJoystickAxisValue(&rollLeftButton);
         rollInput = GetJoystickAxisValue(&rollRightButton) - a;
     }
+    // Update manual gear selection (sequential or direct bindings) and controller rumble.
     if (!freeShift) {
         if (IsBindingPressed(&upshiftButton)) {
             if (!shiftHeld) {

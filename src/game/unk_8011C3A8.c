@@ -1231,6 +1231,7 @@ u32 *ExpandPlane(void *dstIn, void *prevIn, u32 width, u32 height, s32 pitch, u3
     s32 rowSkip;
     s32 i;
 
+    // Initialize bitstream reader and open/prime the nine Bink data bundles.
     rowSkip = pitch * 8 - width;
     idx = 0;
     skipCount = 0;
@@ -1259,6 +1260,7 @@ u32 *ExpandPlane(void *dstIn, void *prevIn, u32 width, u32 height, s32 pitch, u3
     StartReadHuff4Bundle(&xOff, &bits);
     StartReadHuff4Bundle(&yOff, &bits);
     StartReadHuff4Bundle(&runs, &bits);
+    // Decode 8-pixel block rows, refilling every symbol bundle per row.
     for (y = 0; y < height; y += 8) {
         CheckReadRLEHuff4Bundle(&types, &bits);
         CheckReadRLEHuff4Bundle(&subTypes, &bits);
@@ -1288,6 +1290,7 @@ u32 *ExpandPlane(void *dstIn, void *prevIn, u32 width, u32 height, s32 pitch, u3
             }
             case 1:  // scaled: one 8x8 block drawn as 16x16
                 if (!((y >> 3) & 1)) {
+                    // On even block rows, decode a 2x-scaled 16x16 block subtype.
                     switch (*subTypes.cur++) {
                     case 3: {
                         u32 run;
@@ -1375,6 +1378,7 @@ u32 *ExpandPlane(void *dstIn, void *prevIn, u32 width, u32 height, s32 pitch, u3
                         BINK_FILL16(d1);
                         break;
                     }
+                    // Two-color pattern and raw pixel 2x-scaled 16x16 block decoders.
                     case 8: {
                         u32 c0;
                         u32 c1;
@@ -1470,6 +1474,7 @@ u32 *ExpandPlane(void *dstIn, void *prevIn, u32 width, u32 height, s32 pitch, u3
                     }
                     }
                 }
+                // Mark both covered 8x8 columns in the block map and skip the second.
                 blockMap[idx >> 1] = 1;
                 idx += step;
                 blockMap[idx >> 1] = 1;
@@ -1615,6 +1620,7 @@ u32 *ExpandPlane(void *dstIn, void *prevIn, u32 width, u32 height, s32 pitch, u3
             dst += 8;
             prev += 8;
         }
+        // Advance block map and plane pointers to the next 8-pixel row.
         if (step == 1) {
             if (y & 8) {
                 blockMap += blocksWide;
@@ -4455,6 +4461,7 @@ void readlossy(s8* block, BitReader8011* bits, u32 limit) {
     u32 e;
     u8 nz[64];
     u8 list[128];
+    // Read the 3-bit starting plane count and seed the four initial worklist entries.
     avail = bits->count;
     next = bits->next;
     value = bits->value;
@@ -4480,6 +4487,7 @@ void readlossy(s8* block, BitReader8011* bits, u32 limit) {
     for (k = planes + 1; k != 0; k--) {
         nm = -mask;
         nz_p = nz;
+        // Refine previously discovered non-zero coefficients at the current bit plane.
         for (i = 0; i < nzCount; i++) {
             if (avail == 0) {
                 bit = *next;
@@ -4501,6 +4509,7 @@ void readlossy(s8* block, BitReader8011* bits, u32 limit) {
             nz_p++;
         }
 
+        // Walk the active worklist to split groups and decode newly non-zero entries.
         p = start;
         while (p < end) {
             e = *p;
@@ -4536,6 +4545,7 @@ void readlossy(s8* block, BitReader8011* bits, u32 limit) {
                             e = e >> 2;
                             p++;
                             group4:
+                        // Decode 4 entries (e..e+3): defer zeros, read signs for non-zeros.
                         if (avail == 0) {
                             bit = *next;
                             avail = 31;
@@ -4695,6 +4705,7 @@ void readlossy(s8* block, BitReader8011* bits, u32 limit) {
         mask >>= 1;
     }
 
+    // Write updated bit-reader cursor and buffered bits back to the caller.
     done:
     bits->next = next;
 

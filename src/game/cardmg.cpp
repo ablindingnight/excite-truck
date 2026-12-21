@@ -518,6 +518,7 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
     LightPart* point_helper;
     CbJoint* joint_state;
     DamagePart* t;
+    // Add impact to body squish and check early-outs, rollovers, and special surfaces.
     f32 mass = car->mass;
     f32 inv = -0.1f / mass;
     car->squish_velocity.AddScaled(*imp, inv);
@@ -542,6 +543,7 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
             return;
         }
     }
+    // Orient impulse and test spinout and immediate-crash thresholds when undamaged.
     ValVec3 di = *imp;
     if (flip) {
         ScaleVector(&di, di, -1.0f);
@@ -591,6 +593,7 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
     }
     // This local is never read, but the game stores it. Name and form unproven.
     RVec3 bp(0.0f, 0.0f, 0.0f);
+    // Find the closest unwelded body point within range of the impact location.
     const LayoutBone* best = 0;
     f32 bestD = 100000.0f;
     for (int i = 1; i < car->nPoints; i++) {
@@ -606,6 +609,7 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
             }
         }
     }
+    // Dent the closest body point and spread displacement to surrounding points.
     if (best) {
         ValVec3 g0 = car->goal[best->id];
         DentBodyPoint(car, best->id, &di, -1, 0);
@@ -643,6 +647,7 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
                 g->z = Clamp(g->z, point->min.z, point->max.z);
             }
         }
+        // Unhinge or detach damage parts whose attached body point deformed past its limit.
         joint_state = car->joints;
         t = gDamageParts;
         for (int i = 0; i < 17; i++) {
@@ -690,6 +695,7 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
             joint_state++;
             t++;
         }
+        // Trigger helper-point damage: shatter glass, detach wheels, or pop the hood.
         point_helper = gDamagePointHelpers;
         for (int i = 0; i < 13; i++) {
             int idx = point_helper->index;
@@ -731,6 +737,7 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
             point_helper++;
         }
     }
+    // Accumulate progressive damage state and impair the car once damage exceeds 1.0.
     f32 was = car->damage;
     if (GetPhysicsRaceOpts()->type & 0x4000) {
         int hit = 0;

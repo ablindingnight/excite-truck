@@ -843,6 +843,7 @@ void ResetTrailer(int slot);
 // The interlude player, once per frame: runs every event whose time has come, in order. A wait (cars to
 // cross a point) or a fade still running holds the queue and pauses the clock.
 void debug_event(void) {
+    // Apply pending pause, finish past duration, and track fade and terrain-reset state.
     if (gInterludePausePending) {
         PausePhysics();
         gInterludePausePending = 0;
@@ -881,6 +882,7 @@ void debug_event(void) {
         }
         gInterludeEventIndex++;
         switch (event->type) {
+        // Wait until a masked car crosses the target point, or print a debug message.
         case kIlEventWait: {
             WaitEvent* wait_event = (WaitEvent*)event;
             switch (wait_event->kind) {
@@ -911,6 +913,7 @@ void debug_event(void) {
             PhobPrint("%s", d->msg);
             break;
         }
+        // Configure camera playback, run blocking fade-out effect, or play speech/music.
         case kIlEventCamera: {
             CamEvent* camera_event = event->AsCamera();
             CamPlay* camera_play = &gInterludePlayer.play;
@@ -969,6 +972,7 @@ void debug_event(void) {
             }
             break;
         }
+        // Teleport masked real cars to entry, world, or start-relative poses with velocity.
         case kIlEventTeleport: {
             TeleportEvent* tp = (TeleportEvent*)event;
             int k = 0;
@@ -1034,6 +1038,7 @@ void debug_event(void) {
             }
             break;
         }
+        // Assign AI driving orders to masked cars or display interlude overlay text.
         case kIlEventThink: {
             ThinkEvent* think_event = (ThinkEvent*)event;
             AIOrder* order = gInterludeCarOrders;
@@ -1059,6 +1064,7 @@ void debug_event(void) {
             DebugPrint("interlude: unhandled event type %d", event->type);
             break;
         }
+        // Rewind time offset and keep event index parked while a blocking event waits.
         if (blocked) {
             gInterludeTimeOffset -= t - event->time;
             gInterludeEventIndex--;
@@ -1869,6 +1875,7 @@ static inline void SetItem(DebugMenuEntry* it, const char* label, void (*fn)(voi
 void BuildInterludeEditorMenus(void) {
     Menu* m;
     int i;  // the running item index
+    // Allocate the 33-menu table and populate the root interlude editor menu (0).
     gInterludeMenus = new ("menu") Menu[33];
     memset(gInterludeMenus, 0, 33 * sizeof(Menu));
     m = &gInterludeMenus[0];
@@ -1887,6 +1894,7 @@ void BuildInterludeEditorMenus(void) {
     SetItem(&m->items[i++], "Set duration", StartInterludeTextMessage, 12, 0);
     SetItem(&m->items[i++], "Reload Interlude", interlude_no_action, 8, 0);
     SetItem(&m->items[i++], "Global event time...", interlude_no_action, 9, 0);
+    // Global time, reload, duration, text message, and fade-effect submenus (9, 10, 8, 12, 1, 3).
     m = &gInterludeMenus[9];
     m->title = "GLOBAL EVENT TIME";
     m->count = 3;
@@ -1930,6 +1938,7 @@ void BuildInterludeEditorMenus(void) {
     i = 0;
     SetItem(&m->items[i++], "Add Fadeout", AddInterludeFadeEvent, 0, 0);
     SetItem(&m->items[i++], "Cancel", interlude_no_action, 0, 0);
+    // Camera destination/transition (2, 32) and sound/sample configuration submenus (4, 31).
     m = &gInterludeMenus[2];
     m->title = "MOVE CAM TO DEST";
     m->count = 2;
@@ -1963,6 +1972,7 @@ void BuildInterludeEditorMenus(void) {
     i = 0;
     SetItem(&m->items[i++], "Set Sample", SetInterludeSample, 4, 0);
     SetItem(&m->items[i++], "Cancel", CancelInterludeMenu, 4, 0);
+    // Car teleport configuration wizard submenus (5, 13-19).
     m = &gInterludeMenus[5];
     m->title = "TELEPORT TYPE";
     m->count = 3;
@@ -2020,6 +2030,7 @@ void BuildInterludeEditorMenus(void) {
     i = 0;
     SetItem(&m->items[i++], "Continue", AddInterludeTeleportEvent, 0, 0);
     SetItem(&m->items[i++], "Cancel", ResetInterludeEntry, 0, 0);
+    // AI driving-order ("think") configuration wizard submenus (6, 23, 27, 24-26).
     m = &gInterludeMenus[6];
     m->title = "DO WHAT?";
     m->count = 6;
@@ -2066,6 +2077,7 @@ void BuildInterludeEditorMenus(void) {
     i = 0;
     SetItem(&m->items[i++], "Continue", AddInterludeThinkEvent, 0, 0);
     SetItem(&m->items[i++], "Cancel", CancelInterludeThink, 0, 0);
+    // Wait-until-cross-point configuration wizard submenus (7, 20-22).
     m = &gInterludeMenus[7];
     m->title = "WAIT TYPE";
     m->count = 2;
@@ -2094,6 +2106,7 @@ void BuildInterludeEditorMenus(void) {
     i = 0;
     SetItem(&m->items[i++], "Set wait point", AddInterludeWaitEvent, 0, 0);
     SetItem(&m->items[i++], "Cancel", ResetInterludeEntry, 0, 0);
+    // Event list management, deletion confirmation, and time-editing submenus (11, 28-30).
     m = &gInterludeMenus[11];
     m->title = "EVENT LIST";
     m->count = 6;

@@ -1154,12 +1154,14 @@ static inline void CopyXYZ(f32* pout, u8* in, int pc, int stride) {
 
 void ProcessDeformQueues(void) {
     DeformQueue* q;
+    // Run queued two-bone vertex skinning jobs directly into their destination buffers.
     for (int k = 0; k < gTwoBoneQueue.count; k++) {
         SkinJob(&gTwoBoneQueue.jobs[k]);
     }
     gTwoBoneQueue.count = 0;
     SetGQR6();
     SetGQR6();
+    // Stream Y-morph jobs via double-buffered locked-cache DMA and pack XYZ positions.
     q = &gYMorphQueue;
     int count = q->count;
     if (count) {
@@ -1224,6 +1226,7 @@ void ProcessDeformQueues(void) {
         gYMorphQueue.count = 0;
     }
     SetGQR6();
+    // Stream directional Y-morph jobs via locked-cache DMA, adding side and Y-morph offsets.
     q = &gBoneDeltaYMorphQueue;
     count = q->count;
     if (count) {
@@ -1311,6 +1314,7 @@ void ProcessDeformQueues(void) {
         gBoneDeltaYMorphQueue.count = 0;
     }
     SetGQR6();
+    // Stream bone-delta jobs via double-buffered locked-cache DMA and pack XYZ positions.
     q = &gBoneDeltaQueue;
     count = q->count;
     if (count) {

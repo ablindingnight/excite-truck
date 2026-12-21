@@ -218,6 +218,7 @@ void Obstacle::Init(BodyDesc* d) {
     f32 spring;
     f32 skin;
     ObstacleDesc* const q = (ObstacleDesc*)d;
+    // Initialize rigid body, reset obstacle state, and set initial pose and spring stiffness.
     RigidBody::Init(d);
     this->hold_rest_pose = 0;
     this->awake = 1;
@@ -245,6 +246,7 @@ void Obstacle::Init(BodyDesc* d) {
     origin.z = 0.0f;
     spring = 0.4f * k;
     s32 kind = q->surface;
+    // Build collision shape and contact corners for the descriptor's obstacle type.
     switch (q->type) {
     case 0:
     case 17:
@@ -472,6 +474,7 @@ void Obstacle::Init(BodyDesc* d) {
         corners = 0;
         break;
     }
+    // Apply ground-collision overrides, attach shape, set corner friction, and save rest pose.
     if (q->flags & 4) {
         corners = 1;
     }
@@ -487,6 +490,7 @@ void Obstacle::Init(BodyDesc* d) {
         c->friction = 2.0f;
     }
     restPose = mtx;
+    // Link obstacle into a circular chain when flagged, grouped by bit 1 of flags.
     this->chain = 0;
     if (q->flags & 1) {
         u32 group = q->flags & 2;
@@ -505,6 +509,7 @@ void Obstacle::Init(BodyDesc* d) {
     } else {
         gLastChainedObstacle = 0;
     }
+    // Register path-following client when descriptor specifies a path and mark shapes 0x72.
     if (q->node && q->node->Has("path")) {
         int i;
         path = q->node->GetValue("path");

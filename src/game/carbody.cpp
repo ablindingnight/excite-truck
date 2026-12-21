@@ -864,6 +864,7 @@ static inline const Vec* RightOf(CarBody* car) {
 // track boost/overheat state and tricks (flips and spins counted while airborne), and drive the sound/FX hooks.
 void PreStepCarBody(CarBody* car) {
     ContactSet* sol;
+    // Clamp controls while loading, refresh solver wheel contacts, and track boost hold.
     if (IsLoadingActive()) {
         car->steerInput = 0.0f;
         car->throttleInput = 0.0f;
@@ -886,6 +887,7 @@ void PreStepCarBody(CarBody* car) {
     } else {
         car->boostHeldTime = 0.0f;
     }
+    // Apply airborne spinout torque and emit boost or throttle-lift backfire events.
     car->spinout_time_left = MaxF(0.0f, car->spinout_time_left - 0.016683351f);
     if (!NearZero(car->spinout_time_left)) {
         if (car->speed < Mph(20.0f)) {
@@ -927,6 +929,7 @@ void PreStepCarBody(CarBody* car) {
         }
     }
     car->smoothed_throttle = Lerp(car->throttleInput, car->smoothed_throttle, 0.99f);
+    // Self-right overturned cars and damp angular velocity while settling from a jump.
     f32 airLift = 0.0f;
     int still;
     if (!(GetPhysicsRaceOpts()->type & 0x4000)) {
@@ -990,6 +993,7 @@ void PreStepCarBody(CarBody* car) {
         }
         car->landing_settle_frame = car->landing_settle_frame + 1;
     }
+    // Smooth ground normal, evaluate stunt landings, and apply landing impact forces.
     RVec3 a;
     RVec3 b;
     RVec3 up;
@@ -1122,6 +1126,7 @@ void PreStepCarBody(CarBody* car) {
         AddScaledVec3(&f, f, car->ground_normal, n);
         car->AddForceAt(f, car->mtx.pos);
     }
+    // Apply airborne pitch/roll torque, jump boost, stall, and glide speed control.
     if (NearZero(car->damage) && car->airTime > 0.15f &&
         NearZero(car->spinout_time_left)) {
         f32 stall = MinF(1.0f, 10.0f * car->stallTime);
@@ -1227,6 +1232,7 @@ void PreStepCarBody(CarBody* car) {
         ScaleVector(&f, dir, k);
         car->AddForceAt(f, car->mtx.pos);
     }
+    // Handle terrain-morph launches, boost/air timers, and water sink buoyancy.
     if (car->type == 'PCAR') {
         f32 x = car->mtx.pos.x;
         f32 z = car->mtx.pos.z;
@@ -1343,6 +1349,7 @@ void PreStepCarBody(CarBody* car) {
     } else {
         car->timeInWater = 0.0f;
     }
+    // Update engine heat, boost overheating, non-boost speed drag, and rumble level.
     f32 cool;
     if (car->airTime < 0.4f) {
         if (sunk) {
@@ -1397,6 +1404,7 @@ void PreStepCarBody(CarBody* car) {
     f32 want = loud ? 1.0f : 0.0f;
     f32 dvc = Clamp(want - vol, -2.0f * 0.016683351f, 2.0f * 0.016683351f);
     SetCarRumbleLevel(car->index, vol + dvc);
+    // Apply yaw/air-spin trick torque, pitch-scaled air gravity, stuck state, and squish.
     int trick = 0;
     if (NearZero(car->damage) && NearZero(car->spinout_time_left)) {
         f32 yaw = (1.0f / 3.0f) * (car->forwardSpeed * (car->steerAmount * car->wheel_lock));
@@ -1595,6 +1603,7 @@ void StepCarBodies(void) {
     CxEntry* cx;
     s32 n;
     s32 i;
+    // Update drivers, pre-step cars, push forces/state to the solver, and step it.
     UpdatePlayerCarControls();
     if (IsInterludePlaying() == 0) {
         UpdateAiDriversHook();
@@ -1667,6 +1676,7 @@ void StepCarBodies(void) {
         f32 s;
         x = &cross[i];
         e = &cx[i];
+        // Compute surface grip/slip and apply grounded drag, boost, and brake forces.
         GVec4 grip4 = GVec4(x->base_tyre_force_fit);
         f32 lb = 0.0f;
         air = Clamp(1.0f - car->speed, lb, 1.0f);
@@ -1740,6 +1750,7 @@ void StepCarBodies(void) {
             }
             car->AddForceAt(force, car->mtx.pos);
         }
+        // Write updated drag, tyre force fit, and damaged-wheel wobble to the solver.
         GVec4 v = GVec4(x->drag_and_height);
         f32 brake;
         if (car->airTime > 0.25f) {
@@ -1768,6 +1779,7 @@ void StepCarBodies(void) {
             x->camber_angles = MVec4(s0[0], s0[1], s0[2], s0[3]);
         }
         bool player = car->type == 'PCAR' && (((SpringCar*)car)->ctl->Flags() & 0x20);
+        // Read solved pose, velocities, and accelerations back into the car body.
         ValMatrix fr;
         fr.pos.Set(m->pos.x, m->pos.y, m->pos.z);
         fr.rot.x.Set(m->rot[0].x, m->rot[0].y, m->rot[0].z);
@@ -1814,6 +1826,7 @@ void StepCarBodies(void) {
         car->driven_wheel_speed = rpm.y;
         steer = car->steerAmount;
         CarGear* gear;
+        // Update per-wheel spin, steer, contact forces, slip clamp, and ground flags.
         grounded = 0;
         for (int j = 0; j < 4; j++) {
             CbWheel* w = &car->wheels[j];
@@ -1864,6 +1877,7 @@ void StepCarBodies(void) {
         }
         car->airborne = grounded;
         c->wheel_angles = MVec4(w1.x, w1.y, w1.z, w1.w);
+        // Rate-limit steering and apply damage, overheat, speed, and slip cuts.
         ds = car->steerInput - car->steerAmount;
         lim = ds * car->steerAmount > 0.0f ? 7.5f * 0.016683351f : 15.0f * 0.016683351f;
         if (lim < ds) {
@@ -1946,6 +1960,7 @@ void StepCarBodies(void) {
         if ((f32)!NearZero(gear->shiftTime)) {  // a bool converted to float
             brake = 0.0f;
         }
+        // Enforce surface/boost top-speed cap, push solver controls, and post-step.
         boosting = 1;
         car->requested_drive_throttle = throttle;
         vmax = car->speed_limit;

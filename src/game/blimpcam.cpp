@@ -246,6 +246,7 @@ void UpdateDebugCamera(int player) {
     ValVec3 up;
     Quat q;
     Quat smoothed_rot;
+    // Read controller/keyboard input, cycle camera control mode, and handle fly-cam.
     if (IsTakingScreenshot()) {
         return;
     }
@@ -269,6 +270,7 @@ void UpdateDebugCamera(int player) {
         UpdateFlyCam();
         return;
     }
+    // Keyboard free-camera: damped translation, Euler rotation, and FOV keys.
     if (gDebugCamControlMode == 0) {
         f32 dt;
         int shift;
@@ -461,6 +463,7 @@ void UpdateDebugCamera(int player) {
         if (pad.dir & 4) {
             lift = (-1.0f * speed);
         }
+        // Adjust FOV when holding button 5; otherwise apply movement for the blimp mode.
         if (pad.buttons[5]) {
             gCameraFov = Clamp(gCameraFov + pad.y * fovRate, lo, hi);
         } else {
@@ -512,6 +515,7 @@ void UpdateDebugCamera(int player) {
             }
         }
     }
+    // Mode 1: aim the camera directly at the target race car.
     if (gBlimpCamMode == 1 && player) {
         CarBody* car = GetRaceCarRec(GetCameraTarget(0));
         if (!car) {
@@ -526,6 +530,7 @@ void UpdateDebugCamera(int player) {
             Orthonormalize(frame);
         }
     } else if (gBlimpCamMode == 2 && player) {
+        // Mode 2: follow the target car with smoothed orientation/position and ground clamp.
         const ValMatrix* f;
         s32 id = GetCameraTarget(0);
         CarBody* car = GetRaceCarRec(id);

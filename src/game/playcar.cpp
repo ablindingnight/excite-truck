@@ -1027,6 +1027,7 @@ void PlayerDriver::ReadControls(void) {
     RVec3 u;
     int hold;
     f32 yaw;
+    // Update auto-reverse and forward player steering and throttle inputs to the car.
     UpdatePlayerAutoReverse(this);
     f32 fwd;
     V2 target;
@@ -1062,6 +1063,7 @@ void PlayerDriver::ReadControls(void) {
     } else {
         air = 0.5f;
     }
+    // Apply low-speed grounded launch and steering-assist force at the rear of the car.
     if (gPhysicsFrame - last_hit_frame > 10 && (car = body)->drive_throttle > 0.9f && fwd < Mph(10.0f) &&
         car->airborne >= 3 && !gDisableLowSpeedSteeringAssist) {
         f32 roll;
@@ -1123,6 +1125,7 @@ void PlayerDriver::ReadControls(void) {
             }
         }
     }
+    // Apply brake, handbrake, air pitch/roll, gear shifting, clutch, and airlift respawn.
     if (auto_reverse_state != 3) {
         SetCarBrake(body, input->Brake());
     } else {
@@ -1166,6 +1169,7 @@ void PlayerDriver::ReadControls(void) {
     } else {
         gAirliftHeld = 0;
     }
+    // Apply boost/horn input, or lock controls when frozen, in menu, or impaired.
     hold = input->Horn();
     if (IsPhysicsFrozen() || IsChalListOpen()) {
         SetCarBrake(body, 1.0f);
@@ -1194,6 +1198,7 @@ void PlayerDriver::ReadControls(void) {
         SetCarThrottle(body, 0.0f);
         SetCarSteering(body, 0.0f);
     }
+    // Compute 4-frame collision jolt wobble, wheel grip, and chassis roughness.
     yaw = -PSVECDotProduct(&jolt, &body->mtx.rot.x);
     side = FAbs(PSVECDotProduct(&jolt, &body->mtx.rot.z));
     if (yaw < 0.0f) {
@@ -1226,6 +1231,7 @@ void PlayerDriver::ReadControls(void) {
     roughness_rumble = 0.8f * roughness_rumble + 0.0039600004f * rough;
     gb = roughness_rumble + 0.2f * Clamp(grip, 0.0f, 1.0f);
     fn_8018AE54(body);
+    // Drive force-feedback rumble channels from bounce, wobble, roughness, and slip.
     odd = (gPhysicsFrame >> 1) & 1;
     if (!IsPhysicsFrozen() && IsReplayRecording() && !IsChalListOpen() &&
         NearZero(body->damage)) {
@@ -1299,6 +1305,7 @@ void PlayerDriver::ReadControls(void) {
     } else {
         input->SetRumble(0);
     }
+    // Update look-back state, clear collision jolt, and refresh the drive target.
     input->Look();
     body->look_back = input->LookBack();
     jolt.x = 0.0f;

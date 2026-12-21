@@ -669,6 +669,7 @@ void* Mp3ThreadMain(void* arg) {
             OSSleepTicks((s64)(OSMillisecondsToTicks(50)));
         }
         OSLockMutex(&gMp3Mutex);
+        // Reset decoder/reader and rescan tracks on SD card change.
         if (gSdChangedSignal.Poll()) {
             if (gMp3Decoder) {
                 MP3_Delete(gMp3Decoder);
@@ -682,6 +683,7 @@ void* Mp3ThreadMain(void* arg) {
             gMp3TracksChangedSignal.Raise();
             gMp3FadingOut = 0;
         }
+        // Open a requested track and read any trailing ID3v1 tag.
         if (!r && gRequestedMp3Track != -1 && gRequestedMp3Track < gScannedTrackCount) {
             pos = 0;
             size = 0;
@@ -696,6 +698,7 @@ void* Mp3ThreadMain(void* arg) {
             }
             gRequestedMp3Track = -1;
         }
+        // Start fade-out and jump to EOF when track abort is requested.
         if (gMp3AbortRequested) {
             if (!gMp3FadingOut) {
                 gMp3FadeStart = GetMilliseconds();
@@ -725,6 +728,7 @@ void* Mp3ThreadMain(void* arg) {
                 done = 0;
                 int off = 0;
                 bool hdr = false;
+                // Parse leading ID3v2.2/v2.3 tags and advance past the header.
                 if (!gMp3Decoder && strncmp((char*)gMp3Buffer, "ID3", 3) == 0) {
                     // Actual header workspace; original organization remains unproven.
                     int lowBytes;
@@ -790,6 +794,7 @@ void* Mp3ThreadMain(void* arg) {
                     pos += tagSize;
                     hdr = true;
                 }
+                // Locate MPEG frame sync and initialize/validate the MP3 decoder.
                 if (!hdr) {
                     bool found = false;
                     for (int i = 0; i < Min(0x400, n); i++) {
@@ -840,6 +845,7 @@ void* Mp3ThreadMain(void* arg) {
                         }
                     }
                 }
+                // Sync output format, pump decoded PCM frames, and track buffer fill.
                 if (gMp3Decoder) {
                     const s32 channels = info.channels;
                     gMp3SampleRate = info.sampleRate;
@@ -878,6 +884,7 @@ void* Mp3ThreadMain(void* arg) {
             } else {
                 DebugPrint("mp3: FAFseek fails");
             }
+            // Close reader and decoder on EOF or error and clear abort state.
             if (pos >= size) {
                 DebugPrint("mp3: done with current file!");
                 done = 1;

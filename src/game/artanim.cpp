@@ -259,6 +259,7 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
     ValueNode* paths[64];
     ValueNode* frames[128];
     ValVec3 off;
+    // Allocate ArtAnim, load its value table, and collect elem and path child nodes.
     ArtAnim* a = new ("artanim") ArtAnim;
     memset(a, 0, sizeof(ArtAnim));
     a->refs = 1;
@@ -282,6 +283,7 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
     a->elems = new ("animelem") AnimElem[nElems];
     a->nPaths = nPaths;
     a->paths = new ("animpath") ArtPath[nPaths];
+    // Parse each animation element (3D model or styled text) and resolve map bindings.
     for (int i = 0; i < nElems; i++) {
         node = elems[i];
         AnimElem* e = &a->elems[i];
@@ -352,6 +354,7 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
     }
     // The path loops count with the local nPaths.
     for (int i = 0; i < nPaths; i++) {
+        // Parse keyframe timing, rotation, position, scale, alpha, and curve for this path.
         ArtPath* path = &a->paths[i];
         int nFrames;
         ValueNode* path_node = paths[i];
@@ -416,6 +419,7 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
             key->signal = n->GetInt("signal", prev ? prev->signal : 0);
         }
     }
+    // Apply optional global offset, scale, and alpha multiplier to every path keyframe.
     if (table->HasChild("global_transform")) {
         ValueNode* global_node = table->FindChild("global_transform");
         if (global_node->Has("xy")) {
@@ -442,6 +446,7 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
             }
         }
     }
+    // Compute total animation duration from the last keyframe and register the ArtAnim.
     a->length = 0.0f;
     for (int i = 0; i < a->nPaths; i++) {
         ArtPath* path = &a->paths[i];

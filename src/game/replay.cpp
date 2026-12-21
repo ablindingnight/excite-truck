@@ -552,6 +552,7 @@ void RunReplay(void) {
     int camera;
     ValMatrix cam;
 
+    // Initialize replay layout, clock, prompt timers, physics playback, and menu selection.
     gReplayRequests[0] = 0;
     gReplayRequests[1] = 0;
     SetReplayRecording(0);
@@ -585,6 +586,7 @@ void RunReplay(void) {
     ResetOverlaysForReplay();
     SetWorldViewMode(0, 0);
     GetMilliseconds();
+    // Main replay loop: handle exit fade countdown, auto-restart, and pause/HOME-menu sync.
     while (!exiting || frames < 60) {
         BuildReplayActions();
         if (exiting) {
@@ -617,6 +619,7 @@ void RunReplay(void) {
                 ResumePhysics();
             }
         }
+        // Read input and handle results-menu navigation when the menu is open.
         if (IsKeyWaiting()) {
             u32 key = ReadKey();
             if (IsHomeButtonActive() || FindDriverIndex(GetLastKeyChannel()) < 0) {
@@ -656,6 +659,7 @@ void RunReplay(void) {
                     break;
                 }
             } else {
+                // Map key to a replay action and dispatch camera/playback/UI commands.
                 if (GetWorldFadeAlpha()) {
                     key = 0;
                 }
@@ -767,6 +771,7 @@ void RunReplay(void) {
                 }
             }
         }
+        // Update world camera and render the replay scene with fade and letterbox bars.
         camera = GetReplayCameraInput();
         BeginRenderFrame();
         SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
@@ -784,6 +789,7 @@ void RunReplay(void) {
             SetPrimaryOnlyFlag();
         }
         DrawLetterboxBars(0);
+        // Advance replay clock, draw results menu or prompts/overlay, and present frame.
         int now = GetMilliseconds();
         if (!IsHomeButtonActive()) {
             gReplayClock.time += now - gReplayClock.last;
@@ -814,6 +820,7 @@ void RunReplay(void) {
         UpdateMenuJoyPads();
         FinishVideoFrame();
     }
+    // Restore camera, audio, and recording state, free layout, and record exit choice.
     SetPrimaryOnlyFlag();
     EndReplayAndResumeAwards();
     SetViewTargetCar(player, 0);

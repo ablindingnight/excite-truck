@@ -314,6 +314,7 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
     fq = other_shape->frame;
     pb = (RigidBody*)shape->owner;
     qb = (RigidBody*)other_shape->owner;
+    // Handle wall-hit notification surface (0x3EA) and trigger-only surfaces (>= 1000).
     if (other_surface == 0x3EA) {
         NotifyCarHitWall(pb, other_shape);
         return;
@@ -328,6 +329,7 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
         shape->Push(other_shape, RVec3(0.0f, 0.0f, 0.0f), *contact_point, shape_surface, contact_point, qb, 0.001f);
         return;
     }
+    // Compute contact points, relative velocity, and penetration spring plus friction force.
     pa.x = contact_point->x;
     pa.y = contact_point->y;
     pa.z = contact_point->z;
@@ -374,6 +376,7 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
     AddVec3(&imp, imp, fr);
     SubtractVec3(&ra, *contact_point, fp->pos);
     SubtractVec3(&rb, *contact_point, fq->pos);
+    // Resolve closing normal impulse using both bodies' inverse mass and inertia.
     if (vn < 0.0f) {
         PSVECCrossProduct(&ra, normal, &ca);
         PSVECCrossProduct(&rb, normal, &cb);
@@ -402,6 +405,7 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
         }
         f32 j = -(1.0f + e) * PSVECDotProduct(rp, normal) / (ima + imb + VDot(normal, &tt));
         ScaleVector(&J, *normal, j);
+        // Add clamped tangential friction impulse along the sliding velocity.
         f32 fq2 = other_shape->Skin();
         f32 fp2 = shape->Skin();
         f32 mu = 0.5f * (fp2 + fq2);
@@ -433,6 +437,7 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
             jt = ClampExt(jt, FAbs(j * mu));
             AddScaledVec3(&J, J, tv, jt);
         }
+        // Handle destructible tree hits, apply impulses, and trigger collision sound.
         f32 w = 1.0f;
         if (pb && IsCarObj(pb) && (u32)(other_surface - 0x73) <= 1) {
             int fast = ((CarBody*)pb)->destroys_trees || ((CarBody*)pb)->IsTurboOn();
@@ -461,6 +466,7 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
             ProcessCollisionResponse(shape, other_shape, *contact_point, J, *normal, other_shape->surface);
         }
     }
+    // Deliver continuous penetration-spring force to both shapes via OnHit.
     shape->OnHit(imp, pa, other_shape->surface, qb);
     ScaleVector(&imp, imp, -1.0f);
     other_shape->OnHit(imp, pq, shape->surface, pb);

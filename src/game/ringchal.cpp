@@ -1459,11 +1459,13 @@ inline void RingChalMaster::DrawRings(void) const {
     int j;
     TextElem* text_elem;
     ILayout* l = layout;
+    // Draw challenge timer and look up ring-set HUD layout elements.
     arena.timer.Draw(l);
     setScore = l->Find("ring_set_score");
     setIcon = l->FindBox("ring_set_icon");
     arrowIcon = l->FindBox("arrow_icon");
     starScore = l->FindBox("star_score");
+    // Draw each set row: star icon, completed score/flying stars, or active pulse.
     for (i = 0; i < arena.nSets; i++) {
         GartElem icon = *setIcon;
         TextElem txt = *setScore;
@@ -1535,6 +1537,7 @@ inline void RingChalMaster::DrawRings(void) const {
             ALPHA(hl.color, 1.0f - k);
             DrawLayoutArtPart(l, &hl, "star_art", 0);
         }
+        // Animate post-set hit/miss banner text and follow-up "next ring" prompt.
         if (dt < 3.4f) {
             text_elem = l->Find("next_ring");
             TextElem* msg;
@@ -1579,6 +1582,7 @@ inline void RingChalMaster::DrawRings(void) const {
             }
         }
     }
+    // Draw current-set pointer arrow, easing downward when advancing sets.
     if (!arena.done) {
         GartElem arrow = *arrowIcon;
         if (arena.curSet > 0) {
@@ -1597,6 +1601,7 @@ inline void RingChalMaster::DrawRings(void) const {
         next = l->FindBox("next_ring");
         GartElem tr = *target;
         s = arena.curSet;
+        // On set advance, play sound and animate next ring scaling and sliding to target.
         if (arena.curSet > 0 && !arena.done) {
             f32 k = 1.7f + 0.2f;
             f32 a = Time() - arena.stats->At(arena.curSet - 1)->time;
@@ -1643,6 +1648,7 @@ inline void RingChalMaster::DrawRings(void) const {
                 }
             }
         }
+        // Draw the active target ring graphic (5, 10, or 15) and its label.
         if (!arena.done) {
             switch (arena.stats->At(s)->best) {
             case 15:

@@ -603,6 +603,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
     UIWidget* p;
     gUIWidgetGroup = desc->group;
     switch (desc->type) {
+    // Text labels, styled text/images, and table columns.
     case kWidgetStaticText: {
         UIStyle* text = FindStyle(styles, desc->style, 3);
         if (text) {
@@ -664,6 +665,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
+    // Buttons, art/background widgets, checkboxes, and radio buttons.
     case kWidgetButton: {
         UIStyle* button = FindStyle(styles, desc->style, 0);
         UIStyle* text = desc->name[0] == '#' ? FindStyle(styles, desc->name + 1, 3) : 0;
@@ -740,6 +742,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
+    // Integer and float range sliders with arrow buttons and numeric displays.
     case kWidgetIntRange: {
         void* value;
         void* low;
@@ -816,6 +819,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
+    // Spin controls, multi-choice selectors, tab buttons, and text input.
     case kWidgetSpinControl: {
         UIStyle* spin = FindStyle(styles, desc->style, 0xc);
         void* target = spin ? spin->value : &sDefaultSpin;
@@ -910,6 +914,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
+    // Custom widgets, lists, scrollbars, and control-binding detectors.
     case kWidgetCustom: {
         UIStyle* custom = FindStyle(styles, desc->style, 5);
         if (custom) {
@@ -976,6 +981,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         widgets[count++] = p;
         break;
     }
+    // Navigation bars, media/model views, backgrounds, and animated/texture widgets.
     case kWidgetBottomBar: {
         UIStyle* selected = FindStyle(styles, desc->style, 2);
         UIStyle* list = FindStyle(styles, desc->style, 0xa);
@@ -1089,6 +1095,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
         GamePanic("Unknown type: %d", desc->type);
         break;
     }
+    // Bind optional group style and register all created widgets with the window.
     UIStyle* group = FindStyle(styles, desc->style, 0x14);
     if (!group) {
         group = FindStyle(styles, desc->name, 0x14);

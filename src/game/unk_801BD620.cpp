@@ -366,6 +366,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         velocity.x = integratedVelocity.x;
         velocity.y = integratedVelocity.y;
         velocity.z = integratedVelocity.z;
+        // Transform body torque to local inertia and integrate angular velocity and position.
         SolverVector torqueInput(*torqueAccumulatorRow);
         SolverVector bodyTorque(torqueInput);
         SolverVector torqueBasisXProducts;
@@ -551,6 +552,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         basisZ.y = basisZ.w + quaternionCrossSums.x;
         quaternionCrossSums.y = quaternionCrossSums.z;
         basisY.x = quaternionCrossSums.y;
+        // Store integrated body state and clear the force and torque accumulators.
         SolverVector velocityOutput(velocity);
         velocityRow->Set(velocityOutput);
         SolverVector positionOutput(position);
@@ -839,6 +841,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             (SolverDragAndHeightRow*)&solverRows[wheelParamRowBase + kDragAndHeightRow];
         suspensionTravel.z = suspensionTravelInput.z;
         suspensionTravel.w = suspensionTravelInput.w;
+        // Apply quadratic velocity drag and compute per-wheel steering angles with toe.
         dragVelocityInput.x = velocityRow->x;
         dragVelocityInput.y = velocityRow->y;
         dragVelocityInput.z = velocityRow->z;
@@ -895,6 +898,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         wheelSteering.y = steeringValues.y;
         wheelSteering.z = steeringValues.z;
         wheelSteering.w = steeringValues.w;
+        // Compute clutch slip and drive torque, split to wheels, and step engine speed.
         gearedWheelRates.x = wheelRate.x * controls.gearRatio;
         gearedWheelRates.y = wheelRate.y * controls.gearRatio;
         gearedWheelRates.z = wheelRate.z * controls.gearRatio;
@@ -1018,6 +1022,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         quaternionAndReductionScratch.x = wheelReductionPairs.x + wheelReductionPairs.z;
         drivenWheelSpeedOutput.y = zeroAndOne.y + quaternionAndReductionScratch.x;
         engineStateRow->drivenWheelSpeed = drivenWheelSpeedOutput.y;
+        // Apply per-wheel brake torques and rear axle speed-difference coupling.
         brakeRateScale.x = ((zero + kSolverBrakeRateScale));
         scaledBrakeRates.x = wheelRate.x * (zero + kSolverBrakeRateScale);
         scaledBrakeRates.y = wheelRate.y * ((zero + kSolverBrakeRateScale));
@@ -1189,6 +1194,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         suspensionForce.y = dampedSuspensionForces.y;
         suspensionForce.z = dampedSuspensionForces.z;
         suspensionForce.w = dampedSuspensionForces.w;
+        // Add bump-stop compression forces and left-right axle sway bar reactions.
         SolverWheelRow* bumpStopHeightsRow = (SolverWheelRow*)&solverRows[wheelParamRowBase + kBumpStopHeightsRow];
         bumpStopHeightInput.x = bumpStopHeightsRow->frontLeft;
         bumpStopHeightInput.y = bumpStopHeightsRow->frontRight;
@@ -1433,6 +1439,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             normalForceVector.y = contactPlaneNormal.y * (normalForce.y);
             normalForceVector.z = contactPlaneNormal.z * (normalForce.y);
             SolverVector contactForce(normalForceVector);
+            // Compute contact-patch tangential velocity from wheel translation and spin.
             SolverVector wheelSpinVelocity;
             wheelSpinVelocity.x = wheelAxle.x * (wheelRate.x);
             wheelSpinVelocity.y = wheelAxle.y * (wheelRate.x);
@@ -1546,6 +1553,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             SolverVector normalizedSlipOutput;
             normalizedSlipOutput.w = zeroAndOne.w * normalizedSlipLength.x;
             slipRows[wheelSlipRowIndex].normalizedLength = normalizedSlipOutput.w;
+            // Blend low-slip cubic and high-slip inverse curves for tyre force and torque.
             SolverVector inverseSlipNumerator;
             inverseSlipNumerator.x = zeroAndOne.y + zeroAndOne.w;
             SolverVector inverseSlipValue;
