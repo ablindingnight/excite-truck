@@ -56,11 +56,10 @@ void SetRoadOpacityPixel(int x, int z, u32 opacity) {
         u32 c = ARGB(opacity, opacity, opacity, opacity);
         s16 px = WorldToRoadOpacityPixel(x);
         s16 pz = WorldToRoadOpacityPixel(z);
-        SimpleTGA* im = gRoadOpacityImage;
         // The image is stored bottom row first.
-        int i = im->height - 1 - pz;
-        i = px + i * im->width;
-        im->pixels[i] = c;
+        int i = gRoadOpacityImage->height - 1 - pz;
+        i = px + i * gRoadOpacityImage->width;
+        gRoadOpacityImage->pixels[i] = c;
         SetTexturePixelI4(GetGxTexture(gRoadOpacityTexture), px, pz, c);
     }
 }
