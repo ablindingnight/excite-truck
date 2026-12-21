@@ -1325,7 +1325,7 @@ inline f32 JumpComboTracker::Rate(const CarBody* race_car) {
     return r;
 }
 
-// Moves this car one step through being thrown: on the ground, in the air, landed, timed, counted.
+// Moves this car one step through being thrown: contact, lift-off, time aloft, counted.
 // Returns whether the throw still runs. Method name unproven.
 inline int ThrowTarget::Update(ActionSequence* seq, int alive) {
     prev = state;
@@ -1336,12 +1336,12 @@ inline int ThrowTarget::Update(ActionSequence* seq, int alive) {
     if (!race_car) {
         return 0;
     }
-    int air = race_car->airborne > 0;
+    int grounded = race_car->airborne > 0;
     switch (state) {
     case 1:
         if (race_car) {
             int next = 2;
-            if (air) {
+            if (grounded) {
                 next = 3;
             }
             state = next;
@@ -1350,20 +1350,20 @@ inline int ThrowTarget::Update(ActionSequence* seq, int alive) {
         }
         break;
     case 2:
-        if (air) {
+        if (grounded) {
             state = 3;
         }
         break;
     case 3:
-        if (!air) {
+        if (!grounded) {
             s16 q[4];
-            int at[7];
+            int at[10];
             state = 2;
             ResetGroundHint(q);
             f32 g = GetTerrainMorphSpeedAt(q, race_car->mtx.pos.x, race_car->mtx.pos.z);
             if (g > Mph(10.0f) && race_car->vel.y - g > Mph(1.0f)) {
                 ResetGroundHint(q);
-                int n = FindGroundLayersAt(q, race_car->mtx.pos.x, race_car->mtx.pos.z, at, 1e-7f, 10);
+                int n = FindGroundLayersAt(q, race_car->mtx.pos.x, race_car->mtx.pos.z, at, 1e-7f, ARRAY_COUNT(at));
                 if (ActSeqFindHandle(seq, at, n)) {
                     state = 4;
                     timer = 1.0f;
@@ -1375,7 +1375,7 @@ inline int ThrowTarget::Update(ActionSequence* seq, int alive) {
         timer -= 0.016683351f;
         if (timer < 0.0f) {
             state = 5;
-        } else if (air) {
+        } else if (grounded) {
             state = 3;
         }
         break;
