@@ -2865,7 +2865,7 @@ void SetCarBodyScale(CarBody* car, f32 scale) {
     car->scale = scale;
     ScaleSphereGroup(car->body_shape, car->scale);
     f32 k = car->scale;
-    f32 k2 = k * k;
+    f32 k2 = Sq(k);
     car->setupA.mx = car->setupB.mx * k2;
     car->setupA.my = car->setupB.my * k2;
     car->setupA.mz = car->setupB.mz * k2;

@@ -444,7 +444,7 @@ void HermiteDrone::Curve(const HermiteKey* k0, const HermiteKey* k1, const Hermi
     } else {
         SubtractVec3(&m1, k2->pos, k1->pos);
     }
-    f32 u2 = u * u;
+    f32 u2 = Sq(u);
     f32 u3 = u * u2;
     ValVec3 a;
     ScaleVector(&a, k1->pos, 2.0f * u3 - 3.0f * u2 + 1.0f);

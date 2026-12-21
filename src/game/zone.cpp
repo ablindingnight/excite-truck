@@ -1764,7 +1764,7 @@ void ZoneMaster::DrawMissedFlag(int p, ZoneCar* zone_car) const {
         TextElem* text_elem = mainLyt->Find("missed_start");
         TextElem* missed_end = mainLyt->Find("missed_end");
         f32 t = zone_car->miss_timer.Progress();
-        DrawBlendedColoredTextElement(text_elem, missed_end, t * t, text_elem->defText);
+        DrawBlendedColoredTextElement(text_elem, missed_end, Sq(t), text_elem->defText);
     }
 }
 

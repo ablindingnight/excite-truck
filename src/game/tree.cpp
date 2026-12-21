@@ -635,10 +635,10 @@ static inline void DrawFarBillboards(TreeType* t, SimpleArray<TreeRec>* trees, S
     if (t->far.tris <= 10) {
         BeginTexturedDrawWorld(GetSwlMapTexture());
         BeginGroundModelBatch(&t->far.prim->surface, t->far.texture);
-        f32 r2 = range * range;
+        f32 r2 = Sq(range);
         f32 fade = 50.0f;
         f32 in = range - fade;
-        f32 span = r2 - in * in;
+        f32 span = r2 - Sq(in);
         ValMatrix cam;
         CalculateBillboardFrame(&cam);
         const ValVec3* eye = &GetViewCamera(-1)->pos;

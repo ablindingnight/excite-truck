@@ -189,7 +189,7 @@ extern "C" {
 
 void ClearChunkSystems(void) { gChunkSystems.Clear(); }
 
-static inline f64 Rest(f32 x, f32 used) { return sqrt(1.0f - x * x - used); }
+static inline f64 Rest(f32 x, f32 used) { return sqrt(1.0f - Sq(x) - used); }
 
 void InitChunkSpins(void) {
     Spin* spin = gChunkSpins;

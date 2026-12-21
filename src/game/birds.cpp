@@ -218,7 +218,7 @@ inline void UpdateBoid(Boid* bird, const RVec3* target) {
     f32 dot = to[0] * directionX + to[1] * directionZ;
     steer = EfxRandomFloat(0.0f, 1.0f);
     f32 half = bird->desc.radius / 2.0f;
-    if (d2 > half * half && dot > (f32)cos(DegToRad(3.0f))) {
+    if (d2 > Sq(half) && dot > (f32)cos(DegToRad(3.0f))) {
         steer = 0.0f;
     }
     steer = gBirdFrameTime * (LerpRange(Sq(bird->desc.radius / 3.0f), Sq(bird->desc.radius), 0.0f, steer, d2) *

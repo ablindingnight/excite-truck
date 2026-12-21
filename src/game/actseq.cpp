@@ -1346,7 +1346,7 @@ int Obstacle_ASE::Load(ValueNode* node) {
                 effect->id = node->GetIntValue(key);
                 SafeSprintf(key, 0x14, "effect_min_v_%d", i);
                 f32 min_speed = node->GetFloat(key, 0.0f);
-                effect->minV2 = min_speed * min_speed;
+                effect->minV2 = Sq(min_speed);
             }
         }
         speed1 = node->GetFloat("speed1", 0.0f);

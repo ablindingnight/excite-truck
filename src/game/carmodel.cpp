@@ -650,11 +650,11 @@ void CarModel::Set(const AnimSlot* s) {
 
 void CarModel::DrawShadow(void) {
     f32 r = GetViewAspectScale(-1);
-    f32 s = r * r;
+    f32 s = Sq(r);
     f32 scale = GetSquaredDistanceToCamera(&frame.pos);
     s = scale * s;
     int i = numShadows - 1;
-    while (i >= 0 && s < shadows[i].dist * shadows[i].dist) {
+    while (i >= 0 && s < Sq(shadows[i].dist)) {
         i--;
     }
     if (i < 0 || (index == GetViewCar(-1) && !ViewShowsTargetCarShadow(-1))) {
