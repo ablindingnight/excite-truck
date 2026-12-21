@@ -465,10 +465,9 @@ void ResetActionSequences(void) {
 }
 
 ActionSequence* FindActionSequenceByName(const char* name) {
-    ActionSequence** sequence_slot = gActionSequences.data;
     int n = gActionSequences.count;
-    for (int i = 0; i < n; sequence_slot++, i++) {
-        ActionSequence* sequence = *sequence_slot;
+    for (int i = 0; i < n; i++) {
+        ActionSequence* sequence = gActionSequences.data[i];
         if (strcmp(sequence->name, name) == 0) {
             return sequence;
         }
