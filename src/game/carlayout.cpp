@@ -14,6 +14,7 @@
 #include "game/carres.h"
 #include "game/units.h"
 #include "game/carlayout.h"
+#include "game/vec3_inl.h"
 
 
 
@@ -21,9 +22,7 @@ CarLayout* gCarLayouts;  // loaded layouts
 
 static inline void SetInches(ValVec3* dst, const ValVec3& v) {
     *dst = v;
-    dst->x *= 0.0254f;
-    dst->y *= 0.0254f;
-    dst->z *= 0.0254f;
+    ScaleVector(dst, *dst, 0.0254f);
 }
 
 extern "C" {

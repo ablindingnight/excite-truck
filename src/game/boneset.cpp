@@ -20,6 +20,7 @@
 
 #include "game/mtx33.h"
 #include "game/quat.h"
+#include "game/vec3_inl.h"
 
 extern "C" {
 s32 NewBoneFrameCmd(int a, const ValMatrix* m, s32 n);
@@ -74,9 +75,7 @@ s32 ComputeBoneTransforms(const BoneSet* set, const RVec4* pose, int n, ValMatri
         m.Transpose();
         Mat3Mul(&t.rot, &m, &rot);
         MulVecM(&t.pos, &local.pos, &t.rot);
-        t.pos.x *= -1.0f;
-        t.pos.y *= -1.0f;
-        t.pos.z *= -1.0f;
+        ScaleVector(&t.pos, t.pos, -1.0f);
         MulRigidMtx(&a, t, &local);
         MulRigidMtx(&world[i], a, &parent);
     }

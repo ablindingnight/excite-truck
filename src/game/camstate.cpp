@@ -23,6 +23,7 @@
 #include "game/vecmul.h"
 #include "game/rotvec.h"
 #include <math.h>
+#include "game/vec3_inl.h"
 
 
 extern "C" {
@@ -66,9 +67,7 @@ void CalculateCameraPoseFromCar(CamRec* c) {
     c->pose = c->carFrame;
     CarBody* car = c->car;
     MulVecM(&w, car->look_back ? &car->lookback_head_pos : &car->head_pos, &c->pose.rot);
-    c->pose.pos.x = c->pose.pos.x + w.x;
-    c->pose.pos.y = c->pose.pos.y + w.y;
-    c->pose.pos.z = c->pose.pos.z + w.z;
+    AddVec3(&c->pose.pos, c->pose.pos, w);
     s32 material = 0;
     static f32 cosLimit = (f32)cos(DegToRad(30.0f));
     if (!GetGroundAtXZ(c->car->hint, &pos, &n, &material, c->carFrame.pos.x, c->carFrame.pos.z)) {
@@ -78,17 +77,13 @@ void CalculateCameraPoseFromCar(CamRec* c) {
     } else {
         f32 t = (PSVECDotProduct(&n, &c->carFrame.rot.y) - cosLimit) / (1.0f - cosLimit);
         f32 s = MaxF(0.0f, t);
-        n.x = n.x * s;
-        n.y = n.y * s;
-        n.z = n.z * s;
+        ScaleVector(&n, n, s);
         n.x = n.x + c->carFrame.rot.y.x * (1.0f - s);
         n.y = n.y + c->carFrame.rot.y.y * (1.0f - s);
         n.z = n.z + c->carFrame.rot.y.z * (1.0f - s);
     }
     f32 k = c->reset ? 0.0f : 0.95f;
-    c->smoothed_up.x = c->smoothed_up.x * k;
-    c->smoothed_up.y = c->smoothed_up.y * k;
-    c->smoothed_up.z = c->smoothed_up.z * k;
+    ScaleVector(&c->smoothed_up, c->smoothed_up, k);
     c->smoothed_up.x = c->smoothed_up.x + n.x * (1.0f - k);
     c->smoothed_up.y = c->smoothed_up.y + n.y * (1.0f - k);
     c->smoothed_up.z = c->smoothed_up.z + n.z * (1.0f - k);
@@ -102,13 +97,9 @@ void CalculateCameraPoseFromCar(CamRec* c) {
         bounce.Set(GetCarBounceX(c->car), GetCarBounceY(c->car), GetCarBounceZ(c->car));
         AddScaledVec3(&c->smoothed_bounce, c->smoothed_bounce, bounce, 1.0f - 0.96f);
         f32 f = 5.0f * (-0.005f * GetCarBounceZ(c->car));
-        c->pose.pos.x = c->pose.pos.x + c->carFrame.rot.z.x * f;
-        c->pose.pos.y = c->pose.pos.y + c->carFrame.rot.z.y * f;
-        c->pose.pos.z = c->pose.pos.z + c->carFrame.rot.z.z * f;
+        AddScaledVec3(&c->pose.pos, c->pose.pos, c->carFrame.rot.z, f);
         f32 g = 2.0f * (5.0f * (-0.005f * (GetCarBounceY(c->car) - 0.9f * c->smoothed_bounce.y)));
-        c->pose.pos.x = c->pose.pos.x + c->carFrame.rot.y.x * g;
-        c->pose.pos.y = c->pose.pos.y + c->carFrame.rot.y.y * g;
-        c->pose.pos.z = c->pose.pos.z + c->carFrame.rot.y.z * g;
+        AddScaledVec3(&c->pose.pos, c->pose.pos, c->carFrame.rot.y, g);
     }
     TurnCameraForLookBack(c);
     euler.x = c->car->head_pitch;
@@ -139,9 +130,7 @@ void UpdateCameraFrame(CamRec* cr) {
     f32 h = car->wheels[1].local.z - In(55.0f);
     local_offset.Set(0.0f, 0.8f, -0.1f + h);
     MulVecM(&world_offset, &local_offset, &cr->pose.rot);
-    cr->pose.pos.x = cr->pose.pos.x + world_offset.x;
-    cr->pose.pos.y = cr->pose.pos.y + world_offset.y;
-    cr->pose.pos.z = cr->pose.pos.z + world_offset.z;
+    AddVec3(&cr->pose.pos, cr->pose.pos, world_offset);
     TurnCameraForLookBack(cr);
 }
 
@@ -202,9 +191,7 @@ void UpdateCameraOrientation(CamRec* cr, f32 fov, f32 dist, f32 zoom, f32 stiff)
     f32 d = PSVECDistance(&cr->pose.pos, &cr->look_at);
     if (dist > 0.0f) {
         f32 k = (1.0f - stiff) * (d - dist);
-        cr->pose.pos.x = cr->pose.pos.x + cr->pose.rot.z.x * k;
-        cr->pose.pos.y = cr->pose.pos.y + cr->pose.rot.z.y * k;
-        cr->pose.pos.z = cr->pose.pos.z + cr->pose.rot.z.z * k;
+        AddScaledVec3(&cr->pose.pos, cr->pose.pos, cr->pose.rot.z, k);
     }
     d = PSVECDistance(&cr->pose.pos, &cr->look_at);
     f32 lo = DegToRad(18.75f);
@@ -246,9 +233,7 @@ void AdjustCameraForGround(CamRec* c, const ValVec3* move) {
     ValVec3 w;
     c->pose = c->carFrame;
     MulVecM(&w, move, &c->pose.rot);
-    c->pose.pos.x = c->pose.pos.x + w.x;
-    c->pose.pos.y = c->pose.pos.y + w.y;
-    c->pose.pos.z = c->pose.pos.z + w.z;
+    AddVec3(&c->pose.pos, c->pose.pos, w);
     s32 material = 0;
     static f32 cosLimit = (f32)cos(DegToRad(30.0f));
     if (!GetGroundAtXZ(c->car->hint, &pos, &n, &material, c->carFrame.pos.x, c->carFrame.pos.z)) {
@@ -258,17 +243,13 @@ void AdjustCameraForGround(CamRec* c, const ValVec3* move) {
     } else {
         f32 t = (PSVECDotProduct(&n, &c->carFrame.rot.y) - cosLimit) / (1.0f - cosLimit);
         f32 s = MaxF(0.0f, t);
-        n.x = n.x * s;
-        n.y = n.y * s;
-        n.z = n.z * s;
+        ScaleVector(&n, n, s);
         n.x = n.x + c->carFrame.rot.y.x * (1.0f - s);
         n.y = n.y + c->carFrame.rot.y.y * (1.0f - s);
         n.z = n.z + c->carFrame.rot.y.z * (1.0f - s);
     }
     f32 k = c->reset ? 0.0f : 0.9f;
-    c->smoothed_up.x = c->smoothed_up.x * k;
-    c->smoothed_up.y = c->smoothed_up.y * k;
-    c->smoothed_up.z = c->smoothed_up.z * k;
+    ScaleVector(&c->smoothed_up, c->smoothed_up, k);
     c->smoothed_up.x = c->smoothed_up.x + n.x * (1.0f - k);
     c->smoothed_up.y = c->smoothed_up.y + n.y * (1.0f - k);
     c->smoothed_up.z = c->smoothed_up.z + n.z * (1.0f - k);
@@ -287,9 +268,7 @@ void UpdateTvCloseupCamera(CamRec* cr) {
     f32 m = PSVECMag(&d);
     if (m > Ft(600.0f)) {
         f32 s = -(m - Ft(600.0f)) / m;
-        cr->pose.pos.x = cr->pose.pos.x + d.x * s;
-        cr->pose.pos.y = cr->pose.pos.y + d.y * s;
-        cr->pose.pos.z = cr->pose.pos.z + d.z * s;
+        AddScaledVec3(&cr->pose.pos, cr->pose.pos, d, s);
     }
     UpdateCameraOrientation(cr, -1.0f, 25.0f, 6.0f, 0.15f);
 }
@@ -319,9 +298,7 @@ void AdjustCameraPosition(CamRec* cr, f32 k, f32 dist) {
     SubtractVec3(&d, cr->carFrame.pos, cr->pose.pos);
     f32 distance_error = PSVECDotProduct(&cr->pose.rot.z, &d) - dist;
     f32 t = distance_error * k;
-    cr->pose.pos.x += cr->pose.rot.z.x * t;
-    cr->pose.pos.y += cr->pose.rot.z.y * t;
-    cr->pose.pos.z += cr->pose.rot.z.z * t;
+    cr->pose.pos.AddScaled(cr->pose.rot.z, t);
 }
 
 // A fixed camera placement: offset from the car frame, rotation vector in degrees, field of view.
@@ -389,9 +366,7 @@ void OrbitCameraAroundCar(CamRec* cr, f32 radius, f32 height, f32 speed) {
     cr->orbitAngle = BumpAngle(speed, gPhysicsTime);
     RVec3 pos;
     RVec3 off(radius * (f32)cos(cr->orbitAngle), 0.0f, radius * (f32)sin(cr->orbitAngle));
-    pos.x = cr->carFrame.pos.x + off.x;
-    pos.y = cr->carFrame.pos.y + off.y;
-    pos.z = cr->carFrame.pos.z + off.z;
+    AddVec3(&pos, cr->carFrame.pos, off);
     if (!SnapToGroundWithHint(&cr->camGroundHint, &pos)) {
         pos.y = 2.0f + gOrbitCamGroundY;
         RVec3 t(Lerp(pos.x, cr->carFrame.pos.x, 0.5f), Lerp(pos.y, cr->carFrame.pos.y, 0.5f),

@@ -262,9 +262,7 @@ void UpdateHingedParts(CarBody* car) {
             ValMatrix m;
             m.pos = joint_state->on->pos;
             ValVec3* hub = car->ease + joint_state->hub;
-            m.pos.x += hub->x;
-            m.pos.y += hub->y;
-            m.pos.z += hub->z;
+            AddVec3(&m.pos, m.pos, *hub);
             ValVec3 e;
             ScaleVec(&e, &part_desc->axis, joint_state->angle);
             ValVec3 er;
@@ -286,9 +284,7 @@ void UpdateHingedParts(CarBody* car) {
             ValMatrix m;
             m.pos = joint_state->on->pos;
             ValVec3* hub = car->ease + joint_state->hub;
-            m.pos.x += hub->x;
-            m.pos.y += hub->y;
-            m.pos.z += hub->z;
+            AddVec3(&m.pos, m.pos, *hub);
             ValVec3 e;
             ScaleVec(&e, &part_desc->axis, joint_state->angle);
             ValVec3 er;
@@ -297,13 +293,9 @@ void UpdateHingedParts(CarBody* car) {
             joint_state->prev = joint_state->cur;
             if (GetPhysicsRaceOpts()->flags & 2) {
                 ValMatrix cf = car->world;
-                cf.rot.x.x *= -1.0f;
-                cf.rot.x.y *= -1.0f;
-                cf.rot.x.z *= -1.0f;
+                ScaleVector(&cf.rot.x, cf.rot.x, -1.0f);
                 ComposeFrameTransform(&joint_state->cur, &cf, &m);
-                joint_state->cur.rot.x.x *= -1.0f;
-                joint_state->cur.rot.x.y *= -1.0f;
-                joint_state->cur.rot.x.z *= -1.0f;
+                ScaleVector(&joint_state->cur.rot.x, joint_state->cur.rot.x, -1.0f);
             } else {
                 ComposeFrameTransform(&joint_state->cur, &car->world, &m);
             }
@@ -354,9 +346,7 @@ inline void CarBody::ListDamageParts(CarDrawState* draw_state) {
 void UpdateCarDamageModel(CarBody* car, CarDrawState* draw_state) {
     ValVec3* eased_points = car->ease;
     for (int i = 0; i < car->nPoints; i++) {
-        car->ease[i].x *= 0.8f;
-        car->ease[i].y *= 0.8f;
-        car->ease[i].z *= 0.8f;
+        ScaleVector(&car->ease[i], car->ease[i], 0.8f);
         car->ease[i].AddScaled(car->goal[i], 1.0f - 0.8f);
         draw_state->dents[i] = eased_points[i];
     }
@@ -394,9 +384,7 @@ void DentBodyPoint(CarBody* car, int i, const ValVec3* push, int from, int depth
     f32 k = 10.0f * ((0.305f / Lbf(10000.0f)) * pt->weakness);
     f32 mag = PSVECMag(push);
     ValVec3 d;
-    d.x = push->x * k;
-    d.y = push->y * k;
-    d.z = push->z * k;
+    ScaleVector(&d, *push, k);
     d.y = MinF(d.y, 0.0f);
     ValVec3* g = car->goal + pt->id;
     g->AddScaled(d, 2.0f);
@@ -404,9 +392,7 @@ void DentBodyPoint(CarBody* car, int i, const ValVec3* push, int from, int depth
         ValVec3 n = pt->center;
         PSVECNormalize(&n, &n);
         f32 out = -PSVECDotProduct(g, &n);
-        g->x += n.x * out;
-        g->y += n.y * out;
-        g->z += n.z * out;
+        g->AddScaled(n, out);
     }
     g->x = Clamp(g->x, pt->min.x, pt->max.x);
     g->y = Clamp(g->y, pt->min.y, pt->max.y);
@@ -415,9 +401,7 @@ void DentBodyPoint(CarBody* car, int i, const ValVec3* push, int from, int depth
         int other;
         ValVec3* point_goal = car->goal + i;
         ValVec3 at;
-        at.x = pt->center.x + point_goal->x;
-        at.y = pt->center.y + point_goal->y;
-        at.z = pt->center.z + point_goal->z;
+        AddVec3(&at, pt->center, *point_goal);
         for (int n = 0; n < car->layout->numLinks; n++) {
             const LayoutLink* link = &car->layout->links[n];
             other = link->i;
@@ -436,41 +420,27 @@ void DentBodyPoint(CarBody* car, int i, const ValVec3* push, int from, int depth
                 op.y = positionY;
                 op.z = other_point->center.z + other_goal->z;
                 ValVec3 dir;
-                dir.x = op.x - at.x;
-                dir.y = op.y - at.y;
-                dir.z = op.z - at.z;
+                SubtractVec3(&dir, op, at);
                 f32 len = PSVECMag(&dir);
                 ValVec3 f;
                 if (len > 0.01f) {
                     f32 inv = 1.0f / len;
-                    dir.x *= inv;
-                    dir.y *= inv;
-                    dir.z *= inv;
+                    ScaleVector(&dir, dir, inv);
                     f32 t = -PSVECDotProduct(&dir, push);
-                    f.x = push->x + dir.x * t;
-                    f.y = push->y + dir.y * t;
-                    f.z = push->z + dir.z * t;
+                    AddScaledVec3(&f, *push, dir, t);
                     f32 c = link->planar;
-                    f.x *= c;
-                    f.y *= c;
-                    f.z *= c;
+                    ScaleVector(&f, f, c);
                     f32 s = link->linear * PSVECDotProduct(push, &dir);
-                    f.x += dir.x * s;
-                    f.y += dir.y * s;
-                    f.z += dir.z * s;
+                    f.AddScaled(dir, s);
                     ValVec3 up;
                     up.x = 0.0f;
                     up.y = 1.0f;
                     up.z = 0.0f;
                     f32 m = mag * link->pop;
-                    f.x += up.x * m;
-                    f.y += up.y * m;
-                    f.z += up.z * m;
+                    f.AddScaled(up, m);
                 } else {
                     f32 a = link->linear;
-                    f.x = push->x * a;
-                    f.y = push->y * a;
-                    f.z = push->z * a;
+                    ScaleVector(&f, *push, a);
                 }
                 DentBodyPoint(car, other, &f, i, depth + 1);
             }
@@ -533,12 +503,8 @@ static inline int HitCorner(const ValVec3* at) {
 static inline void BreakAtBox(CarBody* car, DamagePart* part_desc) {
     LayoutBounds* b = &car->layout->bounds[part_desc->bit];
     ValVec3 center_offset;
-    center_offset.x = b->min.x + b->max.x;
-    center_offset.y = b->min.y + b->max.y;
-    center_offset.z = b->min.z + b->max.z;
-    center_offset.x *= -0.5f;
-    center_offset.y *= -0.5f;
-    center_offset.z *= -0.5f;
+    AddVec3(&center_offset, b->min, b->max);
+    ScaleVector(&center_offset, center_offset, -0.5f);
     ShedPanel(car, 1 << part_desc->bit, &center_offset, &b->min, &b->max, part_desc->num_anchors, &part_desc->x38);
 }
 
@@ -554,9 +520,7 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
     DamagePart* t;
     f32 mass = car->mass;
     f32 inv = -0.1f / mass;
-    car->squish_velocity.x += imp->x * inv;
-    car->squish_velocity.y += imp->y * inv;
-    car->squish_velocity.z += imp->z * inv;
+    car->squish_velocity.AddScaled(*imp, inv);
     if (!CanCarBeDamaged(car)) {
         return;
     }
@@ -580,9 +544,7 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
     }
     ValVec3 di = *imp;
     if (flip) {
-        di.x *= -1.0f;
-        di.y *= -1.0f;
-        di.z *= -1.0f;
+        ScaleVector(&di, di, -1.0f);
     }
     ValVec3 da = *at;
     f32 mag = PSVECMag(&di);
@@ -652,26 +614,18 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
         PSVECNormalize(&nd, &nd);
         ValVec3* gb = car->goal + best->id;
         ValVec3 dg;
-        dg.x = g0.x - gb->x;
-        dg.y = g0.y - gb->y;
-        dg.z = g0.z - gb->z;
+        SubtractVec3(&dg, g0, *gb);
         f32 moved = AbsFloat(PSVECDotProduct(&nd, &dg));
         gb = car->goal + best->id;
         ValVec3 c0;
-        c0.x = best->center.x + gb->x;
-        c0.y = best->center.y + gb->y;
-        c0.z = best->center.z + gb->z;
+        AddVec3(&c0, best->center, *gb);
         for (int i = 1; i < car->nPoints; i++) {
             const LayoutBone* point = &car->layout->bones[i];
             ValVec3 w;
             ValVec3 r;
             ValVec3* g = car->goal + point->id;
-            w.x = point->center.x + g->x;
-            w.y = point->center.y + g->y;
-            w.z = point->center.z + g->z;
-            r.x = w.x - c0.x;
-            r.y = w.y - c0.y;
-            r.z = w.z - c0.z;
+            AddVec3(&w, point->center, *g);
+            SubtractVec3(&r, w, c0);
             f32 push = MinF(PSVECDotProduct(&nd, &r), moved);
             if (push > 0.0f) {
                 f32 r2 = PSVECDotProduct(&r, &r);
@@ -683,9 +637,7 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
                     s = 1.0f;
                 }
                 f32 m = -push * s;
-                g->x += nd.x * m;
-                g->y += nd.y * m;
-                g->z += nd.z * m;
+                g->AddScaled(nd, m);
                 g->x = Clamp(g->x, point->min.x, point->max.x);
                 g->y = Clamp(g->y, point->min.y, point->max.y);
                 g->z = Clamp(g->z, point->min.z, point->max.z);
@@ -950,12 +902,8 @@ void DetachWheelFromCar(CarBody* car, int wheel_index) {
     }
     f32 spin = w->load;
     RVec3 imp;
-    imp.x = frame.rot.x.x * spin;
-    imp.y = frame.rot.x.y * spin;
-    imp.z = frame.rot.x.z * spin;
-    imp.x += car->avel.x;
-    imp.y += car->avel.y;
-    imp.z += car->avel.z;
+    ScaleVector(&imp, frame.rot.x, spin);
+    AddVec3(&imp, imp, car->avel);
     SpawnLooseWheel(car->index, wheel_index, &frame, &vel, &imp);
     w->flags |= 8;
 }

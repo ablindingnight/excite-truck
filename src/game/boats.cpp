@@ -12,6 +12,7 @@
 #include "game/simplearray.h"
 #include "game/math_types.h"
 #include <math.h>
+#include "game/vec3_inl.h"
 
 
 // Mtx33: mtx33.h.
@@ -77,15 +78,11 @@ void DrawBoats(void) {
         ang.z = roll;
         TurnEuler(&frame.rot, ang);
         ValVec3& pos = frame.pos;
-        pos.x += boat.pos.x;
-        pos.y += boat.pos.y;
-        pos.z += boat.pos.z;
+        AddVec3(&pos, pos, boat.pos);
         off.x = 0.0f;
         off.y = 0.5f + 0.6f * bob;
         off.z = 0.0f;
-        pos.x += off.x;
-        pos.y += off.y;
-        pos.z += off.z;
+        AddVec3(&pos, pos, off);
         DrawWholeModel(boat.model, &frame);
     }
 }

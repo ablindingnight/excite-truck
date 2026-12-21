@@ -431,12 +431,8 @@ void CarBody::Init(BodyDesc* d) {
     lookback_head_pos.z = head_pos.z;
     const ValVec3& back = chassis->GetVec3Or("lookback_head_pos", lookback_head_pos);
     lookback_head_pos.Set(back);
-    head_pos.x *= 0.0254f;
-    head_pos.y *= 0.0254f;
-    head_pos.z *= 0.0254f;
-    lookback_head_pos.x *= 0.0254f;
-    lookback_head_pos.y *= 0.0254f;
-    lookback_head_pos.z *= 0.0254f;
+    ScaleVector(&head_pos, head_pos, 0.0254f);
+    ScaleVector(&lookback_head_pos, lookback_head_pos, 0.0254f);
     head_pitch = 0.0174f * chassis->GetFloat("head_pitch");
     const char* treeClasses = "light\0medium\0heavy\0\0";
     treehit_class = GetEnumOr(chassis, "treehit_class", treeClasses, 1);
@@ -525,9 +521,7 @@ extern "C" {
 static inline RVec3 BodyPoint(const CarBody* car, f32 x, f32 y, f32 z) {
     RVec3 at(x, y, z);
     RVec3 r;
-    r.x = at.x - car->offset.x;
-    r.y = at.y - car->offset.y;
-    r.z = at.z - car->offset.z;
+    SubtractVec3(&r, at, car->offset);
     return r;
 }
 
@@ -971,20 +965,14 @@ void PreStepCarBody(CarBody* car) {
                     side = 0.1f;
                 }
                 RVec3 axis;
-                axis.x = car->mtx.rot.z.x * side;
-                axis.y = car->mtx.rot.z.y * side;
-                axis.z = car->mtx.rot.z.z * side;
+                ScaleVector(&axis, car->mtx.rot.z, side);
                 f32 m = car->mass;
                 f32 k = m * 9.81f * 30.0f * 0.305f;
                 RVec3 t;
-                t.x = axis.x * k;
-                t.y = axis.y * k;
-                t.z = axis.z * k;
+                ScaleVector(&t, axis, k);
                 f32 spin = 5.0f * (PSVECDotProduct(&car->avel, &axis) - 1.5f);
                 f32 damp = 1.0f - Clamp(spin, 0.0f, 1.0f);
-                t.x = t.x * damp;
-                t.y = t.y * damp;
-                t.z = t.z * damp;
+                ScaleVector(&t, t, damp);
                 car->AddTorque(t);
             }
         }
@@ -1009,21 +997,15 @@ void PreStepCarBody(CarBody* car) {
     RVec3 a;
     RVec3 b;
     RVec3 up;
-    a.x = car->wheels[0].plane.ground.x - car->wheels[3].plane.ground.x;
-    a.y = car->wheels[0].plane.ground.y - car->wheels[3].plane.ground.y;
-    a.z = car->wheels[0].plane.ground.z - car->wheels[3].plane.ground.z;
-    b.x = car->wheels[1].plane.ground.x - car->wheels[2].plane.ground.x;
-    b.y = car->wheels[1].plane.ground.y - car->wheels[2].plane.ground.y;
-    b.z = car->wheels[1].plane.ground.z - car->wheels[2].plane.ground.z;
+    SubtractVec3(&a, car->wheels[0].plane.ground, car->wheels[3].plane.ground);
+    SubtractVec3(&b, car->wheels[1].plane.ground, car->wheels[2].plane.ground);
     PSVECCrossProduct(&a, &b, &up);
     car->ground_normal = RVec3(Lerp(car->ground_normal.x, up.x, 0.05f), Lerp(car->ground_normal.y, up.y, 0.05f),
                                Lerp(car->ground_normal.z, up.z, 0.05f));
     f32 len = PSVECMag(&car->ground_normal);
     if (len > 0.01f) {
         f32 inv = 1.0f / len;
-        car->ground_normal.x = car->ground_normal.x * inv;
-        car->ground_normal.y = car->ground_normal.y * inv;
-        car->ground_normal.z = car->ground_normal.z * inv;
+        ScaleVector(&car->ground_normal, car->ground_normal, inv);
     } else {
         car->ground_normal.x = 0.0f;
         car->ground_normal.y = 1.0f;
@@ -1034,9 +1016,7 @@ void PreStepCarBody(CarBody* car) {
         dn < Mph(10.0f) && car->airborne > 0) {
         f32 k = (Mph(10.0f) - dn) * car->Mass() / 0.016683351f;
         RVec3 f;
-        f.x = car->ground_normal.x * k;
-        f.y = car->ground_normal.y * k;
-        f.z = car->ground_normal.z * k;
+        ScaleVector(&f, car->ground_normal, k);
         car->AddForceAt(f, car->mtx.pos);
     }
 
@@ -1057,9 +1037,7 @@ void PreStepCarBody(CarBody* car) {
         }
         ValVec3 dir = car->vel;
         f32 inv = 1.0f / MaxF(1.0f, PSVECMag(&car->vel));
-        dir.x = dir.x * inv;
-        dir.y = dir.y * inv;
-        dir.z = dir.z * inv;
+        ScaleVector(&dir, dir, inv);
         f32 into = -PSVECDotProduct(&dir, &car->ground_normal);
         RVec3 slope;
         RVec3 ahead;
@@ -1068,13 +1046,9 @@ void PreStepCarBody(CarBody* car) {
         AddScaledVec3(&behind, car->mtx.pos, car->vel, -2.0f);
         ahead.y = GetGroundHeightKeepHint(car->hint, ahead.x, ahead.z);
         behind.y = GetGroundHeightKeepHint(car->hint, behind.x, behind.z);
-        slope.x = ahead.x - behind.x;
-        slope.y = ahead.y - behind.y;
-        slope.z = ahead.z - behind.z;
+        SubtractVec3(&slope, ahead, behind);
         inv = 1.0f / MaxF(0.01f, PSVECMag(&slope));
-        slope.x = slope.x * inv;
-        slope.y = slope.y * inv;
-        slope.z = slope.z * inv;
+        ScaleVector(&slope, slope, inv);
         f32 flat = PSVECDotProduct(&slope, &car->ground_normal);
         int smooth = 0;
         if (0.5f * (flat / -0.2f + into / 0.4f) > 1.0f && gCarHardLandingEnabled) {
@@ -1127,9 +1101,7 @@ void PreStepCarBody(CarBody* car) {
             f32 ex = MaxF(sink - Mph(30.0f), 0.0f);
             f32 k = ex * car->mass / 0.016683351f;
             RVec3 f;
-            f.x = car->ground_normal.x * k;
-            f.y = car->ground_normal.y * k;
-            f.z = car->ground_normal.z * k;
+            ScaleVector(&f, car->ground_normal, k);
             car->AddForceAt(f, car->mtx.pos);
         }
     }
@@ -1149,13 +1121,9 @@ void PreStepCarBody(CarBody* car) {
         f32 mass2 = car->mass;
         f32 k = lateralGain * mass2 / 0.016683351f;
         RVec3 f;
-        f.x = right.x * k;
-        f.y = right.y * k;
-        f.z = right.z * k;
+        ScaleVector(&f, right, k);
         f32 n = -PSVECDotProduct(&car->ground_normal, &f);
-        f.x = f.x + car->ground_normal.x * n;
-        f.y = f.y + car->ground_normal.y * n;
-        f.z = f.z + car->ground_normal.z * n;
+        AddScaledVec3(&f, f, car->ground_normal, n);
         car->AddForceAt(f, car->mtx.pos);
     }
     if (NearZero(car->damage) && car->airTime > 0.15f &&
@@ -1168,9 +1136,7 @@ void PreStepCarBody(CarBody* car) {
         fl.y = 0.0f;
         f32 m = MaxF(1.0f, PSVECMag(&fl));
         f32 inv = 1.0f / m;
-        fl.x = fl.x * inv;
-        fl.y = fl.y * inv;
-        fl.z = fl.z * inv;
+        ScaleVector(&fl, fl, inv);
         if (PSVECDotProduct(&fl, &car->mtx.rot.z) < -0.2f) {
             ScaleVector(&fl, fl, -1.0f);
         }
@@ -1187,13 +1153,9 @@ void PreStepCarBody(CarBody* car) {
         }
         f32 tp = gainP * (car->inertia.x * ((wantP - wp) + lead * (pitch - nose))) / 0.016683351f;
         RVec3 t;
-        t.x = car->mtx.rot.x.x * tp;
-        t.y = car->mtx.rot.x.y * tp;
-        t.z = car->mtx.rot.x.z * tp;
+        ScaleVector(&t, car->mtx.rot.x, tp);
         f32 tr = gainR * (car->inertia.z * (wantR - wr)) / 0.016683351f;
-        t.x = t.x + car->mtx.rot.z.x * tr;
-        t.y = t.y + car->mtx.rot.z.y * tr;
-        t.z = t.z + car->mtx.rot.z.z * tr;
+        AddScaledVec3(&t, t, car->mtx.rot.z, tr);
         car->AddTorque(t);
     }
     if (car->landing_settle_frame == 7) {
@@ -1205,9 +1167,7 @@ void PreStepCarBody(CarBody* car) {
         f32 sideMass = car->mass;
         f32 k = 0.5f * (sideSpeed * sideMass);
         RVec3 f;
-        f.x = side.x * k;
-        f.y = side.y * k;
-        f.z = side.z * k;
+        ScaleVector(&f, side, k);
         car->AddForceAt(f, car->mtx.pos);
     }
     f32 stalled = car->stallTime;
@@ -1261,18 +1221,14 @@ void PreStepCarBody(CarBody* car) {
         dir.y = 0.0f;
         f32 m = MaxF(0.01f, PSVECMag(&dir));
         f32 inv = 1.0f / m;
-        dir.x = dir.x * inv;
-        dir.y = dir.y * inv;
-        dir.z = dir.z * inv;
+        ScaleVector(&dir, dir, inv);
         f32 forceScale = want < flat ? 1.0f + 4.0f * car->brake_input : 1.0f;
         // PROVISIONAL: named glide speed-error and mass input ownership is unproven.
         f32 speedError = want - flat;
         f32 glideMass = car->mass;
         f32 k = forceScale * (speedError * glideMass);
         RVec3 f;
-        f.x = dir.x * k;
-        f.y = dir.y * k;
-        f.z = dir.z * k;
+        ScaleVector(&f, dir, k);
         car->AddForceAt(f, car->mtx.pos);
     }
     if (car->type == 'PCAR') {
@@ -1364,9 +1320,7 @@ void PreStepCarBody(CarBody* car) {
         f32 k = -2.0f * car->Mass();
         RVec3 f;
         car->timeInWater += 0.016683351f;
-        f.x = car->vel.x * k;
-        f.y = car->vel.y * k;
-        f.z = car->vel.z * k;
+        ScaleVector(&f, car->vel, k);
         car->AddForceAt(f, car->mtx.pos);
         f32 surf = 0.35f + GetWaterHeight();
         f32 grow = LerpRange(0.7f, 1.5f, 1.0f, 0.2f, car->timeInWater);
@@ -1428,9 +1382,7 @@ void PreStepCarBody(CarBody* car) {
                     f32 over = LerpRange(car->speed_limit, Mph(5.0f) + car->speed_limit, 0.0f, 1.0f, car->speed);
                     f32 k = heatTune.v[12] * (9.81f * (-over * car->Mass())) / car->speed;
                     RVec3 f;
-                    f.x = car->vel.x * k;
-                    f.y = car->vel.y * k;
-                    f.z = car->vel.z * k;
+                    ScaleVector(&f, car->vel, k);
                     if (car->type == 'PCAR') {
                         car->AddForceAt(f, car->mtx.pos);
                     }
@@ -1457,9 +1409,7 @@ void PreStepCarBody(CarBody* car) {
         RVec3 t;
         RVec3 dir;
         f32 inv = 1.0f / m;
-        dir.x = car->vel.x * inv;
-        dir.y = car->vel.y * inv;
-        dir.z = car->vel.z * inv;
+        ScaleVector(&dir, car->vel, inv);
         if (car->remote_air_control) {
             RVec3 d2;
             d2.y = 0.25f * dir.y;
@@ -1563,9 +1513,7 @@ void PreStepCarBody(CarBody* car) {
         f32 m2 = 30000.0f * Sq(e);
         f32 lt = LerpRange(0.1f, 0.3f, 1.0f, 0.2f, car->airTime);
         f32 k = m2 * lt * (yaw * sk - spin);
-        t.x = car->mtx.rot.y.x * k;
-        t.y = car->mtx.rot.y.y * k;
-        t.z = car->mtx.rot.y.z * k;
+        ScaleVector(&t, car->mtx.rot.y, k);
         car->AddTorque(t);
     }
     int spins = car->air_spin_count - (car->air_spin_direction != 0);
@@ -1627,9 +1575,7 @@ void PreStepCarBody(CarBody* car) {
         if (car->squish_pitch_input > 0.3f) {
             f32 k = 2.0f * (9.81f * (car->squish_velocity.y * car->mass));
             RVec3 f;
-            f.x = car->mtx.rot.y.x * k;
-            f.y = car->mtx.rot.y.y * k;
-            f.z = car->mtx.rot.y.z * k;
+            ScaleVector(&f, car->mtx.rot.y, k);
             car->AddForceAt(f, car->mtx.pos);
         }
     }
@@ -2238,18 +2184,14 @@ void CarBody::FillDrawState(u8* buf) {
     draw_state->placement_serial = this->placement_serial;
     UpdateCarDamageModel(this, draw_state);
     if (sink > 0.01f) {
-        draw_state->pose.pos.x = draw_state->pose.pos.x + draw_state->pose.rot.y.x * sink;
-        draw_state->pose.pos.y = draw_state->pose.pos.y + draw_state->pose.rot.y.y * sink;
-        draw_state->pose.pos.z = draw_state->pose.pos.z + draw_state->pose.rot.y.z * sink;
+        AddScaledVec3(&draw_state->pose.pos, draw_state->pose.pos, draw_state->pose.rot.y, sink);
         for (int i = 0; i < 4; i++) {
             wheels->pos.y = MaxF(wheels->pos.y - sink, -In(24.0f));
             wheels++;
         }
         CarDrawPart* draw_part = draw_state->parts;
         for (int i = 0; i < draw_state->nParts; i++) {
-            draw_part->frame.pos.x = draw_part->frame.pos.x + draw_state->pose.rot.y.x * sink;
-            draw_part->frame.pos.y = draw_part->frame.pos.y + draw_state->pose.rot.y.y * sink;
-            draw_part->frame.pos.z = draw_part->frame.pos.z + draw_state->pose.rot.y.z * sink;
+            AddScaledVec3(&draw_part->frame.pos, draw_part->frame.pos, draw_state->pose.rot.y, sink);
             draw_part++;
         }
     }
@@ -2318,9 +2260,7 @@ void CarBody::OnImpulse(const RVec3* imp, const RVec3* at, int kind, void* other
         k *= 10.0f;
     }
     f32 force = mag * k;
-    hit.x *= k;
-    hit.y *= k;
-    hit.z *= k;
+    ScaleVector(&hit, hit, k);
     if (force > 741.6667f) {
         const ValMatrix* m = &mtx;
         const ValVec3* com = &offset;
@@ -2379,9 +2319,7 @@ void CarBody::SetState(const CarPlace* state) {
     frame = state->place;
     ScaleVector(&off, offset, -1.0f);
     MulVecM(&rotated, &off, &frame.rot);
-    frame.pos.x = frame.pos.x + rotated.x;
-    frame.pos.y = frame.pos.y + rotated.y;
-    frame.pos.z = frame.pos.z + rotated.z;
+    AddVec3(&frame.pos, frame.pos, rotated);
     mtx = frame;
     Transform();
     block.vel.x = state->vel.x;

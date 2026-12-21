@@ -15,6 +15,7 @@
 #include <revolution/MTX/vec.h>
 #include <revolution/MTX/mtxtypes.h>  // Vec
 #include "game/physics.h"
+#include "game/vec3_inl.h"
 
 extern "C" {
   // physics.cpp: adds the block to the init stream, returns its packet offset
@@ -94,9 +95,7 @@ void AnimObj::DrawShadow(void) {}
 f32 AnimObj::Depth(void) {
     ValMatrix* camera = GetCameraMatrix();
     ValVec3 d;
-    d.x = frame.pos.x - camera->pos.x;
-    d.y = frame.pos.y - camera->pos.y;
-    d.z = frame.pos.z - camera->pos.z;
+    SubtractVec3(&d, frame.pos, camera->pos);
     return PSVECDotProduct(&d, &camera->rot.z);
 }
 

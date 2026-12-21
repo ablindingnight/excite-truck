@@ -5,6 +5,7 @@
 // Run each tick by UpdateAiDrivers, which StepCarBodies (carbody.cpp) calls through UpdateAiDriversHook.
 // Talks to: idealline, proxer (nearby cars), aiobst, orbit (rubber-banding), deity, carbody.
 #include "game/orbit.h"
+#include "game/vec3_inl.h"
 
 struct ILPos;
 #include "game/amaster.h"
@@ -287,9 +288,7 @@ int ShouldBrakeForCrossingCar(RigidBody* a, RigidBody* b) {
     int r = 0;
     if (FAbs(PSVECDotProduct(&a->mtx.rot.z, &b->mtx.rot.z)) < 0.5f) {
         RVec3 d;
-        d.x = b->mtx.pos.x - a->mtx.pos.x;
-        d.y = b->mtx.pos.y - a->mtx.pos.y;
-        d.z = b->mtx.pos.z - a->mtx.pos.z;
+        SubtractVec3(&d, b->mtx.pos, a->mtx.pos);
         f32 s = PSVECDotProduct(&d, &a->mtx.rot.z);
         r = s > -PSVECDotProduct(&d, &b->mtx.rot.z);
     }
@@ -308,9 +307,7 @@ void AIDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {
         if (other_body->type == 'PCAR') {
             RVec3 rel;
             CarBody* car = body;
-            rel.x = other_body->mtx.pos.x - car->mtx.pos.x;
-            rel.y = other_body->mtx.pos.y - car->mtx.pos.y;
-            rel.z = other_body->mtx.pos.z - car->mtx.pos.z;
+            SubtractVec3(&rel, other_body->mtx.pos, car->mtx.pos);
             if (PSVECDotProduct(&rel, &body->mtx.rot.z) > 0.0f) {
                 f32 forward_speed = PSVECDotProduct(&other_body->vel, &other_body->mtx.rot.z);
                 if (forward_speed > Mph(10.0f)) {
@@ -331,9 +328,7 @@ void AIDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {
         f32 m = PSVECMag(&n);
         m = MaxF(0.01f, m);
         f32 inv = 1.0f / m;
-        n.x *= inv;
-        n.y *= inv;
-        n.z *= inv;
+        ScaleVector(&n, n, inv);
         if (FAbs(PSVECDotProduct(&n, &body->world.rot.z)) > 0.5f) {
             f32 v = now.speed;
             if (v < Mph(50.0f)) {
@@ -392,9 +387,7 @@ void ApplyAiWreckImpulse(AIDriver* driver) {
     imp.x = 10.0f;
     imp.y = 0.0f;
     imp.z = 0.0f;
-    at.x = car->world.pos.x + imp.x;
-    at.y = car->world.pos.y + imp.y;
-    at.z = car->world.pos.z + imp.z;
+    AddVec3(&at, car->world.pos, imp);
     driver->body->AddImpulse(1.0f, pos, at);
 }
 
@@ -866,9 +859,7 @@ void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 t);
 template <class V>
 f32 DotDiff(const V* n, const V* a, const V* b) {
     V v;
-    v.x = a->x - b->x;
-    v.y = a->y - b->y;
-    v.z = a->z - b->z;
+    SubtractVec3(&v, *a, *b);
     return PSVECDotProduct(n, &v);
 }
 
@@ -1305,9 +1296,7 @@ void UpdateAiLinePosition(AIDriver* driver, f32 at_time) {
     if (recent) {
         f32 s = car->front_extent_z;
         RVec3 p;
-        p.x = car->world.pos.x + car->mtx.rot.z.x * s;
-        p.y = car->world.pos.y + car->mtx.rot.z.y * s;
-        p.z = car->world.pos.z + car->mtx.rot.z.z * s;
+        AddScaledVec3(&p, car->world.pos, car->mtx.rot.z, s);
         V2C q;
         q.SetXZ(p);
         driver->lines.prev.Update(&q);
@@ -1457,9 +1446,7 @@ void ReactToAICarThrown(AIDriver* driver) {
             f32 v = car->mass;
             f32 k = 59.94f * (1000.0f * v) * s;
             RVec3 torque;
-            torque.x = car->mtx.rot.x.x * k;
-            torque.y = car->mtx.rot.x.y * k;
-            torque.z = car->mtx.rot.x.z * k;
+            ScaleVector(&torque, car->mtx.rot.x, k);
             driver->body->AddTorque(torque);
         }
     }
@@ -2359,9 +2346,7 @@ void UpdateAiCarControls(AIDriver* d) {
         if (c->airborne >= 3 && c->speed < Mph(40.0f)) {
             f32 k = -Lbf(4000.0f) * Clamp(throttle, 0.0f, 1.0f);
             RVec3 f;
-            f.x = c->mtx.rot.z.x * k;
-            f.y = c->mtx.rot.z.y * k;
-            f.z = c->mtx.rot.z.z * k;
+            ScaleVector(&f, c->mtx.rot.z, k);
             d->Body()->AddForceAt(f, c->mtx.pos);
         }
     }
@@ -2438,14 +2423,10 @@ void UpdateAiCarControls(AIDriver* d) {
             f32 m = PSVECMag(&dir);
             m = MaxF(0.01f, m);
             f32 inv = 1.0f / m;
-            dir.x *= inv;
-            dir.y *= inv;
-            dir.z *= inv;
+            ScaleVector(&dir, dir, inv);
             dir.y *= 1.1f;
             f32 k = over * d->Body()->mass / 0.016683351f;
-            dir.x *= k;
-            dir.y *= k;
-            dir.z *= k;
+            ScaleVector(&dir, dir, k);
             d->Body()->AddForceAt(dir, frame.pos);
         }
     }

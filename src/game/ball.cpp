@@ -149,9 +149,7 @@ public:
             vel += *v;
         } else {
             f32 s = 40.0f * speed_scale;
-            vel.x = v->x + mtx.rot.z.x * s;
-            vel.y = v->y + mtx.rot.z.y * s;
-            vel.z = v->z + mtx.rot.z.z * s;
+            AddScaledVec3(&vel, *v, mtx.rot.z, s);
             if (DbgFlag(8)) {
                 state = 0;
                 timer = GetBallPhysicsTime() + 1.5f;
@@ -239,9 +237,7 @@ extern "C" void PushNearbyBodies(f32 radius, f32 force, const RVec3* center, Rig
             RigidBody* other_body = it.nd->phob->IsRigidBody() ? (RigidBody*)it.nd->phob : 0;
             if (other_body) {
                 RVec3 d;
-                d.x = center->x - other_body->mtx.pos.x;
-                d.y = center->y - other_body->mtx.pos.y;
-                d.z = center->z - other_body->mtx.pos.z;
+                SubtractVec3(&d, *center, other_body->mtx.pos);
                 f32 d2 = GetVec3SquaredLength(d);
                 if (d2 < radius * radius && d2 > 0.0001f) {
                     f32 fall;
@@ -254,17 +250,11 @@ extern "C" void PushNearbyBodies(f32 radius, f32 force, const RVec3* center, Rig
                         fall = 1.0f - SqrtF(d2) / radius;
                     }
                     PSVECNormalize(&d, &d);
-                    at.x = other_body->mtx.pos.x + d.x;
-                    at.y = other_body->mtx.pos.y + d.y;
-                    at.z = other_body->mtx.pos.z + d.z;
+                    AddVec3(&at, other_body->mtx.pos, d);
                     f32 rnd = GetRandomFloatInRange(3, -0.2f, 0.2f);
-                    at.x += other_body->mtx.rot.x.x * rnd;
-                    at.y += other_body->mtx.rot.x.y * rnd;
-                    at.z += other_body->mtx.rot.x.z * rnd;
+                    at.AddScaled(other_body->mtx.rot.x, rnd);
                     rnd = GetRandomFloatInRange(3, -0.2f, 0.2f);
-                    at.x += other_body->mtx.rot.z.x * rnd;
-                    at.y += other_body->mtx.rot.z.y * rnd;
-                    at.z += other_body->mtx.rot.z.z * rnd;
+                    at.AddScaled(other_body->mtx.rot.z, rnd);
                     d.y -= 0.15f;
                     imp.x = d.x * (-fall * force);
                     imp.y = d.y * (-fall * force);

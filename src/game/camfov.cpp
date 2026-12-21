@@ -39,9 +39,7 @@ void SetupCameraLookAt(const ValVec3& pos, const ValVec3& target, CamRec* cr, co
     cr->pose.pos.y = pos.y;
     cr->pose.pos.z = pos.z;
     RVec3 d;
-    d.x = target.x - cr->pose.pos.x;
-    d.y = target.y - cr->pose.pos.y;
-    d.z = target.z - cr->pose.pos.z;
+    SubtractVec3(&d, target, cr->pose.pos);
     if (PSVECDotProduct(&d, &d) < 1.0f) {
         return;
     }
@@ -170,13 +168,9 @@ void ApplyCameraZoomOffsets(s32* cam, f32 lift, ValVec3* pos, ValVec3* target) {
     f32 k = LerpRange(0.0f, 20.0f, 0.0f, 1.0f, height_tracking->v[1]);
     pos->y = pos->y + lift * (-4.0f * (k * e));
     RVec3 look_dir;
-    look_dir.x = target->x - pos->x;
-    look_dir.y = target->y - pos->y;
-    look_dir.z = target->z - pos->z;
+    SubtractVec3(&look_dir, *target, *pos);
     f32 s = -1.0f - 0.5f * Ease(height_tracking->v[3]);
-    pos->x = target->x + look_dir.x * s;
-    pos->y = target->y + look_dir.y * s;
-    pos->z = target->z + look_dir.z * s;
+    AddScaledVec3(pos, *target, look_dir, s);
 }
 
 int IsCamGroundType(s32 n);
@@ -349,22 +343,16 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
         d.z = c->vel.z;
     } else {
         f32 inv = 1.0f / PSVECMag(&c->vel);
-        d.x = c->vel.x * inv;
-        d.y = c->vel.y * inv;
-        d.z = c->vel.z * inv;
+        ScaleVector(&d, c->vel, inv);
     }
     if (!IsPhysicsPaused()) {
         if (still || PSVECDotProduct(&d, &c->pose.rot.z) >= 0.0f) {
             f32 k = -9.0f * 0.016683351f * PSVECDotProduct(&d, &c->pose.rot.x);
-            c->pose.pos.x = c->pose.pos.x + c->pose.rot.x.x * k;
-            c->pose.pos.y = c->pose.pos.y + c->pose.rot.x.y * k;
-            c->pose.pos.z = c->pose.pos.z + c->pose.rot.x.z * k;
+            AddScaledVec3(&c->pose.pos, c->pose.pos, c->pose.rot.x, k);
         } else {
             f32 k = -9.0f * 0.016683351f *
                     (PSVECDotProduct(&d, &c->pose.rot.x) > 0.0f ? 1.0f : -1.0f);
-            c->pose.pos.x = c->pose.pos.x + c->pose.rot.x.x * k;
-            c->pose.pos.y = c->pose.pos.y + c->pose.rot.x.y * k;
-            c->pose.pos.z = c->pose.pos.z + c->pose.rot.x.z * k;
+            AddScaledVec3(&c->pose.pos, c->pose.pos, c->pose.rot.x, k);
         }
     }
     SetupCameraLookAt(c->pose.pos, tgt, c, RVec3(0.0f, 1.0f, 0.0f));
@@ -383,16 +371,12 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
     f32 pitch = Lerp(CalculateCameraPitchOffset(c->blendFromMode, c->zoomTime),
                      CalculateCameraPitchOffset(mode, c->zoomTime), ease);
     f32 back = pitch * (k * scale) - dist;
-    c->pose.pos.x = tgt.x + c->pose.rot.z.x * back;
-    c->pose.pos.y = tgt.y + c->pose.rot.z.y * back;
-    c->pose.pos.z = tgt.z + c->pose.rot.z.z * back;
+    AddScaledVec3(&c->pose.pos, tgt, c->pose.rot.z, back);
     c->trailPose = c->pose;
     c->pose.pos.y = c->pose.pos.y - 0.1f;
     if (seven || c->car->look_back) {
         ScaleVector(&c->pose.pos, c->carFrame.pos, 2.0f);
-        c->pose.pos.x = c->pose.pos.x - c->trailPose.pos.x;
-        c->pose.pos.y = c->pose.pos.y - c->trailPose.pos.y;
-        c->pose.pos.z = c->pose.pos.z - c->trailPose.pos.z;
+        SubtractVec3(&c->pose.pos, c->pose.pos, c->trailPose.pos);
         f32 h = 5.0f;
         switch (mode) {
         case 4:
@@ -489,45 +473,31 @@ void UpdatePhysicsChaseCamera(int mode, int prev, CamRec* c) {
         }
         ValVec3 d;
         if (!back) {
-            d.x = target.x - c->trailPose.pos.x;
-            d.y = target.y - c->trailPose.pos.y;
-            d.z = target.z - c->trailPose.pos.z;
+            SubtractVec3(&d, target, c->trailPose.pos);
         } else {
-            d.x = target.x - c->trailPose.pos.x;
-            d.y = target.y - c->trailPose.pos.y;
-            d.z = target.z - c->trailPose.pos.z;
+            SubtractVec3(&d, target, c->trailPose.pos);
             f32 m = 2.0f * PSVECDotProduct(&d, &c->trailPose.rot.z);
             ValVec3 q;
-            q.x = c->trailPose.pos.x + c->trailPose.rot.z.x * m;
-            q.y = c->trailPose.pos.y + c->trailPose.rot.z.y * m;
-            q.z = c->trailPose.pos.z + c->trailPose.rot.z.z * m;
-            d.x = q.x - target.x;
-            d.y = q.y - target.y;
-            d.z = q.z - target.z;
+            AddScaledVec3(&q, c->trailPose.pos, c->trailPose.rot.z, m);
+            SubtractVec3(&d, q, target);
         }
         f32 len = PSVECMag(&d);
         len = MaxF(len, 0.1f);
         f32 inv = 1.0f / len;
-        c->trailPose.rot.z.x = d.x * inv;
-        c->trailPose.rot.z.y = d.y * inv;
-        c->trailPose.rot.z.z = d.z * inv;
+        ScaleVector(&c->trailPose.rot.z, d, inv);
         f32 t = Ramp(PSVECMag(&c->carVel), Mph(3.0f), Mph(63.0f));
         f32 s = EaseQuadratic(t, -0.5f);
         s = Lerp(s, c->headingEase, 0.9f);
         c->headingEase = s;
         ValVec3 f = c->carFrame.rot.z;
         if (reverse) {
-            f.x *= -1.0f;
-            f.y *= -1.0f;
-            f.z *= -1.0f;
+            ScaleVector(&f, f, -1.0f);
         }
         f.y *= 0.2f;
         f32 m = PSVECMag(&f);
         m = MaxF(0.05f, m);
         f32 inv2 = 1.0f / m;
-        f.x *= inv2;
-        f.y *= inv2;
-        f.z *= inv2;
+        ScaleVector(&f, f, inv2);
         if (PSVECDotProduct(&f, &c->trailPose.rot.z) > -0.95f) {
             f32 w = Lerp(s, 1.0f, 0.7f);
             c->trailPose.rot.z = RVec3(Lerp(f.x, c->trailPose.rot.z.x, w), Lerp(f.y, c->trailPose.rot.z.y, w),
@@ -535,17 +505,13 @@ void UpdatePhysicsChaseCamera(int mode, int prev, CamRec* c) {
         } else {
             RVec3 side(c->trailPose.rot.z.z, c->trailPose.rot.z.y, -c->trailPose.rot.z.x);
             f32 kk = 0.1f * (PSVECDotProduct(&side, &f) > 0.0f ? 1.0f : -1.0f);
-            c->trailPose.rot.z.x = c->trailPose.rot.z.x + side.x * kk;
-            c->trailPose.rot.z.y = c->trailPose.rot.z.y + side.y * kk;
-            c->trailPose.rot.z.z = c->trailPose.rot.z.z + side.z * kk;
+            AddScaledVec3(&c->trailPose.rot.z, c->trailPose.rot.z, side, kk);
         }
         forward = &c->trailPose.rot.z;
         f32 n = PSVECMag(forward);
         n = MaxF(0.05f, n);
         f32 inv3 = 1.0f / n;
-        forward->x = forward->x * inv3;
-        forward->y = forward->y * inv3;
-        forward->z = forward->z * inv3;
+        ScaleVector(forward, *forward, inv3);
         AddScaledVec3(&c->trailPose.pos, target, *forward, -13.0f);
         ValVec3 fw = c->trailPose.rot.z;
         f32 out = -dist;
@@ -612,15 +578,11 @@ void UpdateChaseCameraView(CamRec* c) {
         int below = altitude < -0.1f;
         int moving = !(FAbs(on) <= __float_epsilon[0]);
         ValVec3 d;
-        d.x = target.x - c->trailPose.pos.x;
-        d.y = target.y - c->trailPose.pos.y;
-        d.z = target.z - c->trailPose.pos.z;
+        SubtractVec3(&d, target, c->trailPose.pos);
         f32 len = PSVECMag(&d);
         len = MaxF(len, 0.1f);
         f32 inv = 1.0f / len;
-        c->trailPose.rot.z.x = d.x * inv;
-        c->trailPose.rot.z.y = d.y * inv;
-        c->trailPose.rot.z.z = d.z * inv;
+        ScaleVector(&c->trailPose.rot.z, d, inv);
         f32 t = Ramp(PSVECMag(&c->carVel), Mph(3.0f), Mph(63.0f));
         f32 k;
         if ((moving && !below) || (below && !moving)) {
@@ -633,33 +595,23 @@ void UpdateChaseCameraView(CamRec* c) {
         c->headingEase = s;
         ValVec3 f = c->carFrame.rot.z;
         if (moving) {
-            f.x *= -1.0f;
-            f.y *= -1.0f;
-            f.z *= -1.0f;
+            ScaleVector(&f, f, -1.0f);
         }
         f.y *= 0.2f;
         f32 m = PSVECMag(&f);
         m = MaxF(0.05f, m);
         f32 inv2 = 1.0f / m;
-        f.x *= inv2;
-        f.y *= inv2;
-        f.z *= inv2;
+        ScaleVector(&f, f, inv2);
         f32 w = Lerp(s, 1.0f, 0.7f);
         c->trailPose.rot.z = RVec3(Lerp(f.x, c->trailPose.rot.z.x, w), Lerp(f.y, c->trailPose.rot.z.y, w),
                                    Lerp(f.z, c->trailPose.rot.z.z, w));
     } else {
-        c->trailPose.rot.z.x *= -1.0f;
-        c->trailPose.rot.z.y *= -1.0f;
-        c->trailPose.rot.z.z *= -1.0f;
+        ScaleVector(&c->trailPose.rot.z, c->trailPose.rot.z, -1.0f);
     }
     f32 back = -13.0f * CarScale(c->car);
-    c->trailPose.pos.x = target.x + c->trailPose.rot.z.x * back;
-    c->trailPose.pos.y = target.y + c->trailPose.rot.z.y * back;
-    c->trailPose.pos.z = target.z + c->trailPose.rot.z.z * back;
+    AddScaledVec3(&c->trailPose.pos, target, c->trailPose.rot.z, back);
     f32 out = -dist * CarScale(c->car);
-    c->pose.pos.x = c->carFrame.pos.x + c->trailPose.rot.z.x * out;
-    c->pose.pos.y = c->carFrame.pos.y + c->trailPose.rot.z.y * out;
-    c->pose.pos.z = c->carFrame.pos.z + c->trailPose.rot.z.z * out;
+    AddScaledVec3(&c->pose.pos, c->carFrame.pos, c->trailPose.rot.z, out);
     c->pose.pos.y = c->pose.pos.y + lift * c->car->scale;
     ValVec3 eye = c->pose.pos;
     if (SnapToGroundKeepHint(c->car->hint, &eye)) {

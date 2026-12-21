@@ -56,6 +56,7 @@
 #include "game/vecmul.h"
 #include "game/rotvec.h"
 #include <math.h>
+#include "game/vec3_inl.h"
 
 struct IdealLineRes;
 
@@ -255,9 +256,7 @@ void UpdateCameraRumble(CamLink* link, int paused, ValMatrix* pose, const ValVec
         if (gShakeCamPosition) {
             RVec3 j(GetRandomFloatInRange(6, -move, move), GetRandomFloatInRange(6, -move, move),
                     GetRandomFloatInRange(6, -move, move));
-            pose->pos.x += j.x;
-            pose->pos.y += j.y;
-            pose->pos.z += j.z;
+            AddVec3(&pose->pos, pose->pos, j);
         }
         if (gShakeCamRotation) {
             RVec3 w(GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn),
@@ -311,9 +310,7 @@ void UpdateTracksideCamera(CamRec* c, const ValVec3& w, const ValVec3* eye, f32 
         if (gShakeCamPosition) {
             RVec3 j(GetRandomFloatInRange(6, -move, move), GetRandomFloatInRange(6, -move, move),
                     GetRandomFloatInRange(6, -move, move));
-            c->pose.pos.x += j.x;
-            c->pose.pos.y += j.y;
-            c->pose.pos.z += j.z;
+            AddVec3(&c->pose.pos, c->pose.pos, j);
         }
         if (gShakeCamRotation) {
             RVec3 w(GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn),
@@ -364,9 +361,7 @@ void AdjustCameraNearPlane(CamView* p) {
         near_corner.y = cy;
         near_corner.z = nearZ;
         MulVecM(&world_corner, &near_corner, &p->pose.rot);
-        world_corner.x += p->pose.pos.x;
-        world_corner.y += p->pose.pos.y;
-        world_corner.z += p->pose.pos.z;
+        AddVec3(&world_corner, world_corner, p->pose.pos);
         f32 d = GetGroundHeightNoHint(world_corner.x, world_corner.z) - world_corner.y;
         lift = MaxF(lift, d);
     }
@@ -656,18 +651,14 @@ void HandleCrashCameraEffect(CamRec* c) {
     f32 dist = PSVECDistance(&car.pos, &cam.pos);
     ValMatrix f;
     f = cam;
-    f.pos.x += f.rot.z.x * dist;
-    f.pos.y += f.rot.z.y * dist;
-    f.pos.z += f.rot.z.z * dist;
+    f.pos.AddScaled(f.rot.z, dist);
     ValVec3 euler;
     euler.x = 0.0f;
     euler.y = ang;
     euler.z = 0.0f;
     TurnOuter(&f.rot, euler);
     f32 back = -dist;
-    f.pos.x += f.rot.z.x * back;
-    f.pos.y += f.rot.z.y * back;
-    f.pos.z += f.rot.z.z * back;
+    f.pos.AddScaled(f.rot.z, back);
     c->pose = f;
 }
 
@@ -777,23 +768,15 @@ void UpdateIdealLineCamera(CamRec* c) {
         for (int k = 0; k < 2; k++) {
             ValVec3 res;
             MulVecM(&res, &in, &fr[k].rot);
-            res.x += fr[k].pos.x;
-            res.y += fr[k].pos.y;
-            res.z += fr[k].pos.z;
-            o->a.x += res.x * half;
-            o->a.y += res.y * half;
-            o->a.z += res.z * half;
+            AddVec3(&res, res, fr[k].pos);
+            o->a.AddScaled(res, half);
         }
         RVec3 in2 = m[i][1];
         for (k = 0; k < 2; k++) {
             ValVec3 res2;
             MulVecM(&res2, &in2, &fr[k].rot);
-            res2.x += fr[k].pos.x;
-            res2.y += fr[k].pos.y;
-            res2.z += fr[k].pos.z;
-            o->b.x += res2.x * half;
-            o->b.y += res2.y * half;
-            o->b.z += res2.z * half;
+            AddVec3(&res2, res2, fr[k].pos);
+            o->b.AddScaled(res2, half);
         }
         for (k = 0; k < 2; k++) {
             f32* d = &o->up.x;
@@ -953,9 +936,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     c->vel.z = c->carVel.z;
     ValVec3 d;
     MulVecM(&d, off, &c->carFrame.rot);
-    c->carFrame.pos.x += d.x;
-    c->carFrame.pos.y += d.y;
-    c->carFrame.pos.z += d.z;
+    AddVec3(&c->carFrame.pos, c->carFrame.pos, d);
     if (c->mode != c->prevMode && !(c->mode == 4 && c->prevMode == 0x19) && !(c->prevMode == 4 && c->mode == 0x19)) {
         c->reset = 1;
     }

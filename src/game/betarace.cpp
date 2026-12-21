@@ -3083,15 +3083,9 @@ inline void DrawMorph(const RVec3& pos, int tex, int realClock) {
 }
 
 static inline void ScaleRot(Mat3* m, f32 s) {
-    m->x.x *= s;
-    m->x.y *= s;
-    m->x.z *= s;
-    m->y.x *= s;
-    m->y.y *= s;
-    m->y.z *= s;
-    m->z.x *= s;
-    m->z.y *= s;
-    m->z.z *= s;
+    ScaleVector(&m->x, m->x, s);
+    ScaleVector(&m->y, m->y, s);
+    ScaleVector(&m->z, m->z, s);
 }
 
 inline void DrawSpin(const RVec3& pos, const ValMatrix* src) {
@@ -3110,12 +3104,8 @@ inline void DrawSpin(const RVec3& pos, const ValMatrix* src) {
     ScaleVector(&n, c, -1.0f);
     MulVecM(&n, &n, &b.rot);
     f32 lift = 0.0f;
-    b.pos.x += n.x;
-    b.pos.y += n.y;
-    b.pos.z += n.z;
-    b.pos.x += c.x;
-    b.pos.y += c.y;
-    b.pos.z += c.z;
+    AddVec3(&b.pos, b.pos, n);
+    AddVec3(&b.pos, b.pos, c);
     b.pos.y += lift;
     a.pos.y += lift;
     // PROVISIONAL actual shared rotation-scale value owner; original name/ownership unproven.

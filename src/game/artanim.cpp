@@ -6,6 +6,7 @@
 // ArtAnimManager is the per-screen player list.
 // Talks to: valtable, model, gtext/uitext; used by awards, crushmaster and other HUD and menu code.
 #include "game/mem.h"
+#include "game/vec3_inl.h"
 
 struct GTextFont;
 #include "game/physics.h"
@@ -435,12 +436,8 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
             ArtPath* path = &a->paths[i];
             for (int k = 0; k < path->nKeys; k++) {
                 ArtKey* key = &path->keys[k];
-                key->pos.x = key->pos.x + off.x;
-                key->pos.y = key->pos.y + off.y;
-                key->pos.z = key->pos.z + off.z;
-                key->scale.x = key->scale.x * scale;
-                key->scale.y = key->scale.y * scale;
-                key->scale.z = key->scale.z * scale;
+                AddVec3(&key->pos, key->pos, off);
+                ScaleVector(&key->scale, key->scale, scale);
                 key->alpha = key->alpha * alpha;
             }
         }
@@ -544,14 +541,10 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
                         Lerp(from_key->pos.z, to_key->pos.z, u));
                 f32 parent_scale = parent ? parent->scale : 1.0f;
                 if (parent) {
-                    pos.x = pos.x + parent->pos.x;
-                    pos.y = pos.y + parent->pos.y;
-                    pos.z = pos.z + parent->pos.z;
+                    AddVec3(&pos, pos, parent->pos);
                 }
                 WriteQuaternionMatrix(m.rot, &q);
-                m.pos.x = pos.x * parent_scale;
-                m.pos.y = pos.y * parent_scale;
-                m.pos.z = pos.z * parent_scale;
+                ScaleVector(&m.pos, pos, parent_scale);
                 f32 alpha = Lerp(from_key->alpha, to_key->alpha, u);
                 scale.Set(Lerp(from_key->scale.x, to_key->scale.x, u),
                           Lerp(from_key->scale.y, to_key->scale.y, u),
@@ -560,28 +553,18 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
                 f32 elem_scale = 1.0f;
                 if (e->xform) {
                     ArtXform* elem_xform = e->xform;
-                    m.pos.x = m.pos.x + elem_xform->pos.x * parent_scale;
-                    m.pos.y = m.pos.y + elem_xform->pos.y * parent_scale;
-                    m.pos.z = m.pos.z + elem_xform->pos.z * parent_scale;
+                    AddScaledVec3(&m.pos, m.pos, elem_xform->pos, parent_scale);
                     elem_scale *= e->xform->scale;
                 }
                 if (e->type == 2) {
                     MulVecM(&off, &e->model.off, &m.rot);
-                    m.pos.x = m.pos.x + off.x;
-                    m.pos.y = m.pos.y + off.y;
-                    m.pos.z = m.pos.z + off.z;
+                    AddVec3(&m.pos, m.pos, off);
                     f32 sx = elem_scale * (parent_scale * (scale.x * e->model.scale));
-                    m.rot.x.x = m.rot.x.x * sx;
-                    m.rot.x.y = m.rot.x.y * sx;
-                    m.rot.x.z = m.rot.x.z * sx;
+                    ScaleVector(&m.rot.x, m.rot.x, sx);
                     f32 sy = elem_scale * (parent_scale * (scale.y * e->model.scale));
-                    m.rot.y.x = m.rot.y.x * sy;
-                    m.rot.y.y = m.rot.y.y * sy;
-                    m.rot.y.z = m.rot.y.z * sy;
+                    ScaleVector(&m.rot.y, m.rot.y, sy);
                     f32 sz = elem_scale * (parent_scale * (scale.z * e->model.scale));
-                    m.rot.z.x = m.rot.z.x * sz;
-                    m.rot.z.y = m.rot.z.y * sz;
-                    m.rot.z.z = m.rot.z.z * sz;
+                    ScaleVector(&m.rot.z, m.rot.z, sz);
                     SetDrawAlpha(alpha);
                     s32 group = e->model.mapped ? *e->model.mapped : e->model.group;
                     if (group < 0) {

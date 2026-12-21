@@ -35,6 +35,7 @@
 #include "game/bound.h"
 #include "game/physics.h"
 #include "game/heightfld.h"
+#include "game/vec3_inl.h"
 
 // One grid vertex of a boost area. Not a TVtx: its position is a Spot, which is set from a ground point.
 struct BoostVtx {
@@ -279,9 +280,7 @@ static inline int InArea(BoostMan* m, CarBody* rec) {
         for (j = 0; j < 4; j++) {
             ValVec3 p = ws[j].local;
             MulVecM(&p, &p, &rec->mtx.rot);
-            p.x += rec->mtx.pos.x;
-            p.y += rec->mtx.pos.y;
-            p.z += rec->mtx.pos.z;
+            AddVec3(&p, p, rec->mtx.pos);
             BoostArea* area = &m->areas[i];
             hit = area->bound && IsPointInBound(area->bound, p.x, p.z);
             if (hit) {

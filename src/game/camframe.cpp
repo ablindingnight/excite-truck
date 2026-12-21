@@ -40,9 +40,7 @@ void InterpolateCameraMatrix(ValMatrix* out, const ValMatrix* a, const ValMatrix
 void CalculateCameraMatrix(ValMatrix* out, const ValVec3& eye, const ValVec3& target, const ValVec3& up) {
     RVec3 d;
     out->pos = eye;
-    d.x = target.x - eye.x;
-    d.y = target.y - eye.y;
-    d.z = target.z - eye.z;
+    SubtractVec3(&d, target, eye);
     out->rot.Identity();
     if (GetVec3SquaredLength(d) < 1.0f) {
         return;

@@ -40,6 +40,7 @@
 #include "game/nearzero.h"
 #include "game/dashhelper.h"
 #include "game/weather.h"
+#include "game/vec3_inl.h"
 
 
 extern "C" {
@@ -1379,9 +1380,7 @@ int Obstacle_ASE::Begin(int reverse) {
                 bodies[i]->SetAwake(1);
             } else {
                 PSVECNormalize(&dir, &dir);
-                vel.x = dir.x * speed;
-                vel.y = dir.y * speed;
-                vel.z = dir.z * speed;
+                ScaleVector(&vel, dir, speed);
                 bodies[i]->Push(&vel, &throwPt);
             }
         }

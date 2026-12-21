@@ -27,6 +27,7 @@
 #include <math.h>
 #include "game/clamp01.h"
 #include "game/quat.h"
+#include "game/vec3_inl.h"
 
 // The unit's module tag, registered by its static initializer (the 8-byte function after the code, formerly the
 // separate split unk_8026E224).
@@ -193,9 +194,7 @@ extern u8 gDebugCamModeButtonHeld;         // the mode button last frame
 
 
 static __inline void CamScl(ValVec3* v, f32 k) {
-    v->x *= k;
-    v->y *= k;
-    v->z *= k;
+    ScaleVector(v, *v, k);
 }
 static __inline int CamIsZero(const ValVec3* v) {
     return 0.0f == v->x && 0.0f == v->y && 0.0f == v->z;
@@ -489,16 +488,12 @@ void UpdateDebugCamera(int player) {
             case 3: {
                 ValMatrix* f = &gBlimpCamFrame;
                 f32 s = speed * ApplyFlyPadDeadzone(pad.ax3);
-                gFreeCamPose.pos.x += f->rot.x.x * s;
-                gFreeCamPose.pos.y += f->rot.x.y * s;
-                gFreeCamPose.pos.z += f->rot.x.z * s;
+                gFreeCamPose.pos.AddScaled(f->rot.x, s);
                 gFreeCamPose.pos.x += f->rot.y.x * (0.1f * (lift * speed));
                 gFreeCamPose.pos.y += f->rot.y.y * (0.1f * (lift * speed));
                 gFreeCamPose.pos.z += f->rot.y.z * (0.1f * (lift * speed));
                 s = speed * -ApplyFlyPadDeadzone(pad.ax2);
-                gFreeCamPose.pos.x += f->rot.z.x * s;
-                gFreeCamPose.pos.y += f->rot.z.y * s;
-                gFreeCamPose.pos.z += f->rot.z.z * s;
+                gFreeCamPose.pos.AddScaled(f->rot.z, s);
                 break;
             }
             case 2:
@@ -522,9 +517,7 @@ void UpdateDebugCamera(int player) {
         if (!car) {
             return;
         }
-        gFreeCamPose.rot.z.x = car->mtx.pos.x - gFreeCamPose.pos.x;
-        gFreeCamPose.rot.z.y = car->mtx.pos.y - gFreeCamPose.pos.y;
-        gFreeCamPose.rot.z.z = car->mtx.pos.z - gFreeCamPose.pos.z;
+        SubtractVec3(&gFreeCamPose.rot.z, car->mtx.pos, gFreeCamPose.pos);
         up.Set(0.0f, 1.0f, 0.0f);
         if (Sq(gFreeCamPose.rot.z.x) + Sq(gFreeCamPose.rot.z.z) > 0.01f) {
             ValMatrix* const frame = &gFreeCamPose;
@@ -598,9 +591,7 @@ void UpdateBlimpCamera(CamRec* c) {
             source_car = GetRaceCarRec(gBlimpCamCar);
             target_car = GetRaceCarRec(idx);
             f = source_car->mtx;
-            f.pos.x += gFreeCamPose.pos.x;
-            f.pos.y += gFreeCamPose.pos.y;
-            f.pos.z += gFreeCamPose.pos.z;
+            AddVec3(&f.pos, f.pos, gFreeCamPose.pos);
             CalculateCameraMatrix(&c->pose, f.pos, target_car->mtx.pos, RVec3(0.0f, 1.0f, 0.0f));
         } else {
             c->pose.Identity();

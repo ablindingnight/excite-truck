@@ -84,9 +84,7 @@ static inline void InitBoid(Boid* bird, const BoidDesc* d, const RVec3& pos) {
     }
     PSVECNormalize(&bird->vel, &bird->vel);
     f32 speed = bird->desc.speedMin;
-    bird->vel.x *= speed;
-    bird->vel.y *= speed;
-    bird->vel.z *= speed;
+    ScaleVector(&bird->vel, bird->vel, speed);
 }
 
 extern "C" {
@@ -240,13 +238,9 @@ inline void UpdateBoid(Boid* bird, const RVec3* target) {
     RotateVector(&bird->vel, (const f32*)&m, &bird->vel);
     PSVECNormalize(&bird->vel, &bird->vel);
     f32 spd = LerpClamped(bird->desc.speedMin, bird->desc.speedMax, InvLerp(0.0f, Sq(bird->desc.radius), d2));
-    bird->vel.x *= spd;
-    bird->vel.y *= spd;
-    bird->vel.z *= spd;
+    ScaleVector(&bird->vel, bird->vel, spd);
     f32 dt = gBirdFrameTime;
-    bird->pos.x += bird->vel.x * dt;
-    bird->pos.y += bird->vel.y * dt;
-    bird->pos.z += bird->vel.z * dt;
+    bird->pos.AddScaled(bird->vel, dt);
 }
 
 }  // extern "C"
