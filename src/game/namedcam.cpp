@@ -155,8 +155,7 @@ void InterpolateCameraPose(ValMatrix* out, f32* fov, int slot) {
     QuatSlerp(&q, &gNamedCamTransitions[slot].q0, &gNamedCamTransitions[slot].q1, e);
     const CamShot* s = &gNamedCamTransitions[slot];
     WriteQuaternionMatrix(out->rot, &q);
-    // PROVISIONAL: the original vector type/copy boundary is unproven. This
-    // uses the shared three-value Set and scalar Lerp helpers for the real pose.
+    // Interpolate the camera position along the eased curve between start and end poses.
     ValVec3 v;
     v.Set(Lerp(s->p0.x, s->p1.x, e),
           Lerp(s->p0.y, s->p1.y, e),

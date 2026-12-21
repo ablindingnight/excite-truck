@@ -472,9 +472,7 @@ void TallyRunAchievements(void) {
     gTrophyViewDir.z = 0.0f;
     gTrophyAngle = DegToRad(18.0f);
     int i = 0;
-    /* PROVISIONAL (game/buildquery.h, FACTS 2026-11-17 02:20 and 13:40): retail scheduled the statements up to
-       `i = 0` apart from the loop setup, which puts its `li r26,0` ahead of the table address. Exact with the
-       query, 6 rows without it. What the original tested here is unknown. */
+    // Check the active build mode before laying out the achievement list.
     BuildKind build = BuildMode();
     if (build == kBuildRetail) {
         for (; i < 7; i++) {

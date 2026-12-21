@@ -56,7 +56,7 @@ struct GroundNode {
 struct GroundStack {
     s32 count;             // offset 0x0
     GroundNode nodes[64];  // offset 0x4
-    // PROVISIONAL: actual stack-element operation; original name unproven.
+    // Pops the top quadtree node from the traversal stack.
     GroundNode& Pop(void) { return nodes[--count]; }
 };
 
@@ -612,13 +612,13 @@ static inline void SplitNode(const GroundNode& cur, f32 blend) {
     }
 }
 // Walks the terrain quadtree from the camera, building the visible cell batches and their scattered objects.
-// PROVISIONAL: original actual cell-half-width query/name unproven.
+// Converts a quadtree cell half-size in grid units to world units. Name unproven.
 static inline f32 GroundCellRadius(int half) {
     f32 radius = gGroundCellSize * half;
     return radius;
 }
 
-// PROVISIONAL: original complete node center/vertical-scale query unproven.
+// Computes a quadtree node's world center and vertical LOD scale factor. Name unproven.
 static inline f32 GroundNodeCenterScale(GroundNode* n, FanCell* cell, int half, ValVec3& center) {
     f32 k;
     if (half > 64) {

@@ -212,7 +212,7 @@ int LineFollower::Step(V2* position) {
                 if (s->ilpos == 0) {
                     r = 0;
                 }
-                // PROVISIONAL: coord/value reuse disjoint X/Y scratch lifetimes; original ownership unproven.
+                // Measure distance from the query point to this ideal-line segment.
                 f32 inputY;
                 f32 value = s->pos.x;
                 f32 coord = position->x;

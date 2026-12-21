@@ -43,7 +43,7 @@ struct Node {
     Node* left;
     Node* right;
 };
-// PROVISIONAL natural containment hypothesis; original type names unknown.
+// Wrapper slot for one collision-sound table entry. Name unproven.
 struct CollisionSoundSlot { Entry value; };
 struct CollisionSoundManager {
     CollisionSoundManager(void);

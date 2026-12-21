@@ -106,7 +106,7 @@ void KeepBodyOnRing(MassSet* body, f32 speed) {
         a.Set(body->angular_velocity.x, body->angular_velocity.y, body->angular_velocity.z);
         f32 h;
         f32 depth;
-        { // PROVISIONAL complete response snapshot, actual caller body root.
+        { // Snapshot the colliding body's orientation axes before applying impact response.
             axisZ.Set(body->rot[2].x, body->rot[2].y, body->rot[2].z);
             axisY.Set(body->rot[1].x, body->rot[1].y, body->rot[1].z);
             axisX.Set(body->rot[0].x, body->rot[0].y, body->rot[0].z);

@@ -24,7 +24,7 @@ u32 gEmptyFanItems;
 
 u8 gFanInfoLoaded;            // loaded from faninfo.fnf
 FanCell* gFanInfoGrids[0x41];  // grids by cell size
-// PROVISIONAL: ground-data and outside-cell types and names are unproven.
+// Fallback ground cell returned for queries outside the track bounds. Name unproven.
 struct DefaultGroundData {
     u32 bits;
 };

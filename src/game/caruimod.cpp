@@ -520,7 +520,7 @@ void InitializeCarSlotView(MinWorldSlot* slot_view, s32 model, CarUIModel* ui_mo
         const ValVec3& front_right = GetFramePosition(model, "front_r");
         const ValVec3& front_left = GetFramePosition(model, "front_l");
         const ValVec3& rear_center = GetFramePosition(model, "rear_c");
-        // PROVISIONAL: the original midpoint vector type and construction are unproven.
+        // Aim the preview frame forward from the rear center toward the front-wheel midpoint.
         ValV3 mid(Lerp(front_left.x, front_right.x, 0.5f), Lerp(front_left.y, front_right.y, 0.5f),
                   Lerp(front_left.z, front_right.z, 0.5f));
         SubtractVec3(&slot_view->frame.rot.z, mid, rear_center);
@@ -553,7 +553,7 @@ void InitializeCarSlotView(MinWorldSlot* slot_view, s32 model, CarUIModel* ui_mo
 }  // extern "C"
 
 
-// PROVISIONAL: original viewport helper API/input ownership is unproven.
+// Positions the vehicle preview camera and viewport for the given yaw and pitch.
 void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
     if (gCarUITrackScene || mode == 0) {
         f32 d = dist;
@@ -612,14 +612,14 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
         } else {
             InitializeCarSlotView(&pose, bg, model);
         }
-        // PROVISIONAL: original pitch-workspace lifetime and borrowed multiply input.
+        // Step pitch upward until the camera clears the terrain beneath it.
         Mat3 rx;
         for (int i = 0; i < 400; i++) {
             rx.SetRotX(pitch);
             cam.rot.SetRotY(yaw);
             Mat3Mul(&cam.rot, &rx, &cam.rot);
             AddScaledVec3(&cam.pos, gCarUICameraTarget, cam.rot.z, -d);
-            // PROVISIONAL: original camera-axis translation grouping is unproven.
+            // Apply horizontal screen-space offset along the camera right axis.
             AddScaledVec3(&cam.pos, cam.pos, cam.rot.x, -offX);
             f32 clearance;
             f32 ny = -offY;
@@ -1004,7 +1004,7 @@ void CarUIScreen::DrawLights(void) {
     }
 }
 
-// PROVISIONAL: real vertex input ownership; the original helper API is unproven.
+// Writes one position and vertex color into the preview floor mesh. Name unproven.
 static inline void SetFloorVertex(TVtx* dst, f32 x, f32 y, f32 z, u32 color) {
     dst->pos.x = x;
     dst->pos.y = y;

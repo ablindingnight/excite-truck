@@ -278,7 +278,7 @@ static inline void SetStick(Stick* stick, const RVec3* vertices, int a, int b) {
     stick->b = b;
     stick->rest = PSVECSquareDistance(&vertices[a], &vertices[b]);
 }
-// PROVISIONAL: row-base scope and direct endpoint input ownership; exact code does not prove original source.
+// Builds horizontal, vertical, and diagonal constraint sticks for the cloth grid.
 void BuildFabricSticks(Fabric* f) {
     Stick* s;
     int n;
@@ -334,7 +334,7 @@ inline int Fabric::AnchorCount(int style) {
     return n;
 }
 
-// PROVISIONAL: running output counter owns the first two anchors; source ownership remains unproven.
+// Pins the cloth corners or edges according to the selected anchor style.
 void InitializeFabricAnchors(Fabric* f, int style) {
     int n = f->AnchorCount(style);
     Anchor* a;
@@ -376,11 +376,7 @@ void InitializeFabricAnchors(Fabric* f, int style) {
 Anchor::Anchor(void) {}
 
 
-// PROVISIONAL: color input ownership and scalar helper boundaries are unproven.
-// Earlier converted-start reference is superseded by the existing float Lerp helper.
-
-
-// PROVISIONAL: real word inputs use start/end order; original API and scopes unproven.
+// Linearly blends two packed 32-bit RGBA colors per byte channel. Name unproven.
 static inline u32 LerpColor(u32 a, u32 b, f32 t) {
     u32 c;
     u8* pa = (u8*)&a;
@@ -406,8 +402,7 @@ static inline void LerpVert2(DrawVert* out, const DrawVert& a, const DrawVert& b
     out->color = LerpColor(a.color, b.color, t);
 }
 
-// PROVISIONAL: direct position values and row-position construction order; original ownership unproven.
-// PROVISIONAL: row vector declarations own storage before draw locals; source scopes unproven.
+// Allocates cloth vertices and interpolates initial positions across the quad.
 extern "C" void AllocFabricVerts(Fabric* f, const Quad* quad) {
     int n = f->rows * f->cols;
     int r;

@@ -611,7 +611,7 @@ void BlitAlphaSourceOver(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas
 }
 
 // ARGB8888 source over a 555/565 destination.
-// PROVISIONAL actual inverse-opacity operation; private API/name unproven.
+// Returns the destination blend weight (255 - alpha). Name unproven.
 static inline u32 RemainingOpacity(u32 alpha) { return 0xFF - alpha; }
 
 void AlphaBlitCanvasTo16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy) {

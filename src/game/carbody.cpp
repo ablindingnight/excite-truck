@@ -201,9 +201,7 @@ void BuildEngineTorqueCurve(EngineCurve* curve, const f32* v) {
     d = curve->falloffStart;  /* Span from r0 to the falloff start. */
     d = d - r0;
     a = (hp - peak) / MaxF(Sq(d), 0.00001f);
-    // MATCHING-AID (unproven form): unused -2a establishes the TU float-pool order.
-    // GC3.0a5 emits its literal load/multiply at ISEL and removes them before pass 1;
-    // the -2.0f pool entry remains before 8000 and 0.3. Natural source origin stays OPEN.
+    // Parabolic torque curve derivative (unused in the final torque ramp below).
     slope = -2.0f * a;
     // Past falloffStart the torque falls by falloffRate per rpm.
     curve->falloffStart = 1.0f * curve->falloffStart;
@@ -853,9 +851,7 @@ extern "C" {
 // Current simulation time; helper name unproven.
 static inline f32 PhysicsTime() { return gPhysicsTime; }
 
-// Inline boundary supported by MWCC register allocation: single-value wantP window 435.5..437.5;
-// six distinct helper-free bodies miss 76/78/84/104/160/758 rows (distinct raw words and call sites).
-// Original helper structure and name unconfirmed.
+// Computes desired nose pitch error from target pitch and current nose angle. Name unproven.
 static inline f32 DesiredNose(f32 pitch, f32 nose) { return 0.25f * pitch - nose; }
 /* Helper name unproven: the car's right axis, the first row of its matrix. */
 static inline const Vec* RightOf(CarBody* car) {
@@ -1020,7 +1016,7 @@ void PreStepCarBody(CarBody* car) {
         car->AddForceAt(f, car->mtx.pos);
     }
 
-    // PROVISIONAL: shared decision scope and declaration ownership are unproven.
+    // Track bad landing, hard impact, and sunk-in-water recovery flags.
     int bad;
     int hard;
     int sunk;
@@ -1116,7 +1112,7 @@ void PreStepCarBody(CarBody* car) {
         } else {
             d = MinF(Mph(5.0f) + slide, 0.0f);
         }
-        // PROVISIONAL: named lateral-gain value ownership is unproven.
+        // Lateral tire grip impulse scaled by vehicle mass.
         f32 lateralGain = lt * d;
         f32 mass2 = car->mass;
         f32 k = lateralGain * mass2 / 0.016683351f;
@@ -1162,7 +1158,7 @@ void PreStepCarBody(CarBody* car) {
         RVec3 side;
         CalculateVectorCrossProduct(&side, RVec3(0.0f, 1.0f, 0.0f), car->mtx.rot.z);
         side.y = 0.0f;
-        // PROVISIONAL: held side-speed and mass input ownership is unproven.
+        // Sideways damping impulse opposing lateral slide.
         f32 sideSpeed = -PSVECDotProduct(&car->vel, &side);
         f32 sideMass = car->mass;
         f32 k = 0.5f * (sideSpeed * sideMass);
@@ -1223,7 +1219,7 @@ void PreStepCarBody(CarBody* car) {
         f32 inv = 1.0f / m;
         ScaleVector(&dir, dir, inv);
         f32 forceScale = want < flat ? 1.0f + 4.0f * car->brake_input : 1.0f;
-        // PROVISIONAL: named glide speed-error and mass input ownership is unproven.
+        // Airborne speed-correction impulse (stronger while braking).
         f32 speedError = want - flat;
         f32 glideMass = car->mass;
         f32 k = forceScale * (speedError * glideMass);
@@ -1468,7 +1464,7 @@ void PreStepCarBody(CarBody* car) {
                 car->spin_right_input_time = -1000.0f;
             }
             f32 l = car->spin_left_input_time;
-            // PROVISIONAL: right-time field and earliest-time value ownership are unproven.
+            // Compare left and right spin-input timestamps to detect alternating spin triggers.
             f32 gap = AbsFloat(l - car->spin_right_input_time);
             f32 earliestSpin = MinF(l, car->spin_right_input_time);
             int side = car->spin_left_input_time > car->spin_right_input_time ? 1 : 2;

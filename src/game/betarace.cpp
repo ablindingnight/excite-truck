@@ -5,12 +5,7 @@
 // messages.
 // Per-car state: BetaCar. Created by amaster.
 // Talks to: amaster, stunts, pickup, ring, ovlayout, locale, awards, model.
-//
-// BetaMaster, FinishAnimation and Pickup live in an anonymous namespace and their methods from the
-// destructor on are inline: CodeWarrior emits them at the end of the unit, after BetaMaster's vtable
-// and its listener bases' vtables, with their literals pooled behind those vtables (the original
-// .data layout). Inline callees defined after their caller are called, not inlined, in the original
-// (LoadOverlays -> Setup, Load -> Pickup ctor, DrawEffects -> Draw); those callers are compiled without inlining.
+// BetaMaster, FinishAnimation, and Pickup are file-local to this mode.
 #include "game/pickup.h"
 #include "game/remap.h"
 #include "game/actseq.h"
@@ -1010,8 +1005,8 @@ public:
 }
 
 // ---------------------------------------------------------------------------------------------------
-// The stunt column, the stunt pop-up and the score stars of a car's HUD (shared by the race HUD and the
-// results screen). Compiled with an inline depth of one: helpers called from here are out of line.
+// The stunt column, the stunt pop-up, and the score stars of a car's HUD (shared by the race HUD
+// and the results screen).
 
 class LocString;
 
@@ -1533,7 +1528,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
     s32 gain = master->coins.Collect(id);
     add = hud->Advance();
     score += add + gain;
-    // PROVISIONAL actual-value name and ownership; original spelling unproven.
+    // Flag whether the displayed score still needs to tick toward the actual score.
     f32 previousShown = shown;
     int m = !((f32)__fabs(score - previousShown) <= __float_epsilon[0]);
     moving = m;
@@ -1592,7 +1587,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
         meter = MinF(1.0f, m);
     }
     meterSmooth += 0.1f * (meter - meterSmooth);
-    // PROVISIONAL clamp expression ownership; original spelling unproven.
+    // Decay the full-meter flash timer toward zero.
     fullFlash = 0.0f > (fullFlash - 0.016683351f) ? 0.0f : (fullFlash - 0.016683351f);
     if (IsMeterFull()) {
         int j;
@@ -2614,7 +2609,7 @@ inline Pickup::Pickup(ValueNode* node) {
         hx = 1.0f + 1.5f * (box[1] - box[0]) / 2.0f;
         hz = 1.0f + 1.5f * (box[5] - box[4]) / 2.0f;
         hy = 1.0f + (box[3] - box[2]);
-        // PROVISIONAL existing owner/frame overload with actual null/zero base fields; original overload unproven.
+        // Collision trigger box surrounding the spinning pickup.
         vol = new ("spinvol") BoxShape(0, 0, 0.0f, 0.0f, hx, hy, hx);
         vol->SetSurface(1000);
         object_handle = AllocObjectHandles(1);
@@ -2657,8 +2652,7 @@ static inline void LaunchBump(Token* token) {
     token->Show();
 }
 
-// One bump token per call; the two loops over the bump lists are in BetaMaster::Update with their own counters
-// (aids audit 2, 2026-11-17: replaces a list helper whose counter was the caller's local passed by reference).
+// Advances one active bump token's animation and collision check.
 static inline void UpdateBump(Token* token) {
     if (token->active) {
         ValMatrix frame;
@@ -3096,7 +3090,7 @@ inline void DrawSpin(const RVec3& pos, const ValMatrix* src) {
     a = *src;
     b = a;
     GetModelBox(gPickupQuestionModel, box);
-    // PROVISIONAL actual Z half-extent owner and inline X extent; original spelling/ownership unproven.
+    // Center the question-mark pickup model within its bounding box.
     const f32 halfz = (box[5] - box[4]) / 2.0f;
     const f32 deltay = box[3] - box[2];
     ValV3 c(box[0] + (box[1] - box[0]) / 2.0f, box[2] + deltay / 2.0f, box[4] + halfz);
@@ -3108,7 +3102,7 @@ inline void DrawSpin(const RVec3& pos, const ValMatrix* src) {
     AddVec3(&b.pos, b.pos, c);
     b.pos.y += lift;
     a.pos.y += lift;
-    // PROVISIONAL actual shared rotation-scale value owner; original name/ownership unproven.
+    // Normalize rotation scale on both pickup display transforms.
     f32 rotationScale = 1.0f;
     ScaleRot(&b.rot, rotationScale);
     ScaleRot(&a.rot, rotationScale);
@@ -3560,8 +3554,7 @@ inline CarHud::CarHud(int car, int acar) {
     }
 }
 
-// PROVISIONAL: actual track-name input and/or consumed icon text workspace; original ownership/name unproven.
-// PROVISIONAL: original stunt-list construction helper name/ownership.
+// Initializes per-car stunt HUD state, icon labels, and score trackers.
 
 inline void BetaMaster::InitCar(int i) {
         bool acar = (u32)gCarBodies[i]->type == 'ACAR';

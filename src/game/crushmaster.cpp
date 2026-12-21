@@ -8,11 +8,7 @@
 // ("crush_nogo.val"). Tuning comes from the config's "crush_table". It shares the results overlay with the
 // ring challenge. Names are guesses apart from the strings.
 // Talks to: amaster, arenabnd, gradesched, ovlayout, stdoverlay, artanim, phystask.
-//
-// CrushResults, CrushMaster and CrushSubTaskMgr live in an anonymous namespace and their methods from
-// ~CrushMaster on are inline, so CodeWarrior emits them at the end of the unit after the two vtables, with
-// their literals pooled behind them (the original .data layout; see betarace.cpp). LoadOverlays calls Reset/Load
-// instead of inlining them, so it is compiled without inlining.
+// CrushResults, CrushMaster, and CrushSubTaskMgr are file-local to this mode.
 #include "game/physics.h"
 #include <stdio.h>
 #include <string.h>

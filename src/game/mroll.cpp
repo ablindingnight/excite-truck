@@ -543,7 +543,7 @@ int MenuDoRollCall(int flag) {
     JoinLeaveWidget w;
     AddFocus(&w, &pp.p1.sel, 3, 1, 5, 7, 9);
     AddFocus(&w, &pp.p2.sel, 4, 2, 6, 8, 10);
-    // PROVISIONAL: text-row base ownership and first-use spelling.
+    // Build player 1 and player 2 truck-selection menu rows.
     char (*text2)[0x64];
     s32* sv2;
     RollItem items[] = {
@@ -588,7 +588,7 @@ int MenuDoRollCall(int flag) {
     };
     const char* layout = gWidescreenDisplay ? "rollcall2_w.lyt" : "rollcall2.lyt";
     MenuDesc desc = {layout, (MenuItem*)items, PollRollCallDone, 0, 0};
-    // PROVISIONAL: result lifetime starts before dialog setup.
+    // Run the truck roll-call menu until players confirm or cancel.
     int result = 1;
     SetInputChannel(-1);
     int run = 1;

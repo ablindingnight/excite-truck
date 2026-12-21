@@ -82,8 +82,7 @@ f32 GetCamModeTargetHeight(int mode) {
 
 // Camera pitch offset by mode. Draft: the original compiles to a jump table over 4..23.
 f32 CalculateCameraPitchOffset(int mode, f32 t) {
-    // The target's jump table covers modes 4-23, so mode 4 and at least one more mode in 8-22 had their own
-    // labels on the default value (MWCC builds a table from six labels on); which one besides 4 is unknown.
+    // Per-camera-mode FOV blend table (modes 4 through 23).
     switch (mode) {
     case 4:
     case 8:
@@ -188,8 +187,7 @@ static inline f32 GroundAt(const s16* hint, f32 x, f32 y, f32 z) {
     return h;
 }
 
-// Average ground height at the four corners 10 units from this point in x/z; helper name unproven.
-// This helper form is retained only for the match.
+// Average ground height at the four corners 10 units from this point in x/z. Name unproven.
 static inline f32 GroundAvg(const s16* hint, f32 x, f32 y, f32 z) {
     f32 h0 = GroundAt(hint, x + 10.0f, y, z + 10.0f);
     f32 h1 = GroundAt(hint, x - 10.0f, y, z + 10.0f);

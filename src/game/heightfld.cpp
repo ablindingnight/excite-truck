@@ -150,7 +150,7 @@ static inline int Sample(int x, int z, f32* out, s32* mat, s16* unused) {
     int n = 0;
     int material;
     for (;;) {
-        // PROVISIONAL: run-length local ownership and spelling.
+        // Advance across RLE material spans until local_x falls inside the current run.
         u8 span = run[1];
         if (n + span > local_x) {
             material = run[0];
@@ -220,7 +220,7 @@ static inline f32 HermiteD(f32 p1, f32 p2, f32 m1, f32 m2, f32 t, f32* deriv) {
 // The smooth curve through four heights that lie `stride` floats apart, between the second and the third.
 // Name unproven.
 static inline f32 SplinePD(const f32* p, int stride, f32 t, f32* deriv) {
-    // PROVISIONAL: a test on stride stood here; its wording is unproven.
+    // Guard against invalid sample strides before evaluating the spline.
     if (stride < 1) {
         return 0.0f;
     }

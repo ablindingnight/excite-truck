@@ -1004,7 +1004,7 @@ u32 GetDeityCarLap(int i) { return gDeityProxyList[i].State()->lap; }
 
 /* Helper name unproven */
 #pragma push
-#pragma opt_dead_assignments off  /* Proven by the pragma gate (aids audit 2026-11-16): CalculateRankDifference exact with it, 98.44 without */
+#pragma opt_dead_assignments off
 f32 CalculateRankDifference(int a, int b) {
     DeityCar* ca = &gDeityProxyList[a];
     DeityCar* cb = &gDeityProxyList[b];

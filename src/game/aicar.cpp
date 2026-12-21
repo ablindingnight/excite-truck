@@ -926,11 +926,7 @@ extern "C" {
 
 // The AI's driving target: how far ahead to look (from the line's curvature speed), the line point and
 // speed there, ramp-ups after a start or restart, the steering offset, and (debug) chasing the car ahead.
-// PROVISIONAL real initial line-curvature query; shared ABI unchanged.
-// PROVISIONAL-AICAR-LINE-QUERY-OWNERS: real driver/parameter inputs and line-position query.
-// The position is constructed before its distance expression is evaluated.
-// Original helper APIs, boundaries, constness, and local ownership are unproven.
-// GENUINE_DEBT: all inherited raw-layout, type, scope, and helper debt is retained.
+// Samples track curvature ahead of the car on its current ideal line.
 // The line point after a position. Name unproven.
 static inline const IdealPoint* NextPoint(const ILPos* position) { return position->seg->next; }
 
@@ -940,7 +936,7 @@ static inline f32 InitialLineCurvature(AIDriver* driver, LineInfo* prm) {
     return Lerp(point.seg->curvature, NextPoint(&point)->curvature, point.t);
 }
 
-// PROVISIONAL: target-speed output and clamped first lookahead distance.
+// Picks the initial lookahead distance and base target speed from line curvature.
 static inline f32 InitialTargetDistance(AIDriver* driver, AITarget* target) {
     LineInfo* prm = driver->line;
     f32 curvature = InitialLineCurvature(driver, prm);
@@ -959,7 +955,7 @@ static inline void QueryLinePositionSpeedAndOffset(LineFollower* follower, f32 a
     *lateral_offset = Lerp(point.seg->lateral_offset, NextPoint(&point)->lateral_offset, point.t);
 }
 
-// PROVISIONAL: two real line samples and their actual conditional speed result.
+// Samples both the previous and current ideal lines during a line transition.
 inline void AIDriver::QueryTransitionTargets(f32 ahead, f32 at,
                                              V2* prev_pos, V2* prev_dir, ILPos* prev_il,
                                              V2* cur_pos, V2* cur_dir, ILPos* cur_il, f32* speed, V2* pos) {
@@ -1004,14 +1000,14 @@ inline void AIDriver::TargetLineAhead(f32 ahead, V2* pos, f32* speed, f32* later
         SampleIdealLineAhead(&lines.cur, ahead, pos, 0, speed, 0);
     }
 }
-// PROVISIONAL: complete real relative-position query and used forward value.
+// Returns the longitudinal distance between two cars from their pair record.
 static inline f32 RelativeForwardDistance(Pair* pair, int car) {
     V2 rel;
     GetPairRelativePos(pair, car, &rel);
     return rel.y;
 }
 
-// PROVISIONAL: complete real debug chase-target update.
+// Debug chase mode: overrides the AI target to track the rival car ahead.
 static inline void ChaseLineTargets(AIDriver* driver, AITarget* target) {
     s32 lead = driver->rival;
     if (lead != -1) {
@@ -1840,7 +1836,7 @@ void ApplyAiSideClearance(AIDriver* driver, AITarget* target) {
             driver->avoid.lo = MaxF(driver->avoid.lo, lo);
         }
         if (driver->avoid.right.valid) {
-            // PROVISIONAL: names for real neighbor-center and previous-bound values.
+            // Projected lateral center of the neighbor car on the right.
             f32 c0 = driver->avoid.right.hit.rel.x;
             f32 v0 = driver->avoid.right.hit.vel.x;
             f32 relativeCenter = c0 + 0.5f * v0;
@@ -1940,10 +1936,7 @@ void ApplyAiSideClearance(AIDriver* driver, AITarget* target) {
     }
     if (driver->avoid.weight > 0.05f) {
         // The target still tests the line-switch blend (now - switch time < length) here and drops the result,
-        // like the dead spin clamp in cardmg DetachWheelFromCar; the original's use of it is unknown.
-        // PROVISIONAL: the blend picks the line record the target point is read from (both arms the same here).
-        // The empty arm is a register copy that only disappears after scheduling, and the avoidance offset (0xE4)
-        // is read after the join: retail's order (an `at` read before the test, as before, scheduled it early).
+        // True while still within the 1.5 s transition window after a line switch.
         int blend = driver->now.time - driver->lines.switchTime < 1.5f;
         AIDriver* line = driver;
         if (blend) {
@@ -2157,12 +2150,7 @@ void SetAiPassTarget(AIDriver* driver, const NearCar* nearby_car, f32 distance, 
 
 // Lane blending while passing: eases the target lines towards the pass line (by how far into the pass zone the
 // car is) and, when the pass slows down, nudges the lateral offset away from the other car.
-/* Helper name unproven: the tail of UpdateAiPass; the boundary is needed (in place: UpdateAiPass 99.14 -> 98.84 with b as a local, 97.71 with d->pass.prediction_time written out) */
-// PROVISIONAL: original passing input query names/existence unproven.
-// Inline boundary supported by MWCC register allocation: exact replay; lo has
-// relative window 60.5..61.5 preserving every mapped definition's side.
-// Five distinct helper-free bodies miss: plain 62, inner bounds 72, non-rival
-// bounds 72, direct length 50, shared AddScaledF bound 20 (asmcmp rows).
+// Eases the passing target speed and nudges the AI target during a pass. Name unproven.
 // Original helper structure and name unconfirmed.
 static inline f32 PassingEaseLow(void) { return gAiCarLength; }
 
@@ -2211,7 +2199,7 @@ void UpdateAiPass(AIDriver* driver, AITarget* target) {
                 f32 target_speed = target->speed;
                 base_speed = driver->pass.CarSpeed();
                 f32 k = Clamp((driver->pass.nextDist - lo) / (hi - lo), 0.0f, 1.0f);
-                // PROVISIONAL: shared result name/scope unproven; both real stores consume it.
+                // Apply the eased passing speed to both the pass state and active target.
                 f32 easedSpeed = Lerp(base_speed, target_speed, k);
                 driver->pass.speed = target->speed = easedSpeed;
                 EaseAndNudge(target, driver->pass.prediction_time, driver, lo, hi, target_speed);

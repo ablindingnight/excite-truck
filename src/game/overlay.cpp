@@ -4,10 +4,7 @@
 // come from the screens' GetName strings; the file and function names are guesses.
 // Screens include IntroOverlay, ClosureOverlay and ResultsOverlay.
 // Talks to: gameloop, amaster (race rules), racing, stdoverlay, dashhelper, ovlayout, loading.
-//
-// CodeWarrior emits an inline function right after the first function that references it (in
-// reverse order of first reference), and defers the rest to the end of the unit; the order of the
-// definitions below follows from that.
+// Overlay screen classes are defined below alongside their per-frame update and draw hooks.
 #include "game/namedcam.h"
 #include "game/overlay.h"
 #include "game/amaster.h"

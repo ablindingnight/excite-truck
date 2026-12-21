@@ -419,9 +419,7 @@ static inline void Fix(u8** p, TexImage* img) {
     }
 }
 
-// opt_propagation off (scoped): with it the unrolled 3-pointer loop leaves no copy behind (retail's image pointer is
-// r7 above name r4, byte temporary r5 and the loop pointer r6); without it the last iteration keeps an addi. Pragma
-// unproven: no plain-code spelling found (G4 2026-11-17, ATTEMPTS).
+// Copies the 32-byte texture header name and populates the texture image descriptor.
 #pragma push
 #pragma opt_propagation off
 void SwizzlePalettedTexture(GXTexDesc* d, const char* name) {
@@ -601,7 +599,7 @@ GXTex* GetBoundBaseTexture(void) { return gBoundBaseTex; }
 
 // One pixel of the blend: each of the four channels is (a * ka + b * kb) / 256. Name unproven.
 static inline u32 BlendPixel(const u32* pa, const u32* pb, u32 ka, u32 kb) {
-    // PROVISIONAL: cb stood before ca in the original's declarations; why is unproven.
+    // Blend four 8-bit channels of two packed pixels using weights ka and kb.
     u32 out = 0;
     u32 cb;
     u32 ca;

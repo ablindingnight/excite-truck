@@ -400,8 +400,7 @@ void DrawSkinMorphSurf(Surf* s) {
     }
 }
 
-// Inline boundary supported by MWCC register allocation: exact replay; morph weight wa fits the window between the same definitions; six helper-free misses.
-// Original helper structure and name unconfirmed.
+// Adds two-target Y-axis morph displacement to a skinned vertex position. Name unproven.
 static inline void ApplySkinYMorph(ValVec3* o, const ValVec3& p, const SkinYMorphVtx* v) {
     f32 wa = gGxMorphWeights[v->ia];
     f32 wb = gGxMorphWeights[v->ib];
@@ -412,8 +411,7 @@ static inline void ApplySkinYMorph(ValVec3* o, const ValVec3& p, const SkinYMorp
     o->z = p.z;
 }
 
-// Inline boundary supported by MWCC register allocation: exact replay; w1 fits the window between the same definitions; five natural misses.
-// Original helper structure and name unconfirmed.
+// Evaluates a two-bone skinned vertex with Y-axis morphing. Name unproven.
 static inline void SkinYMorphVertex(ValVec3* o, const SkinYMorphVtx* v) {
     const ValVec3* ba = &gBoneVectors[v->bone_vector_index_a];
     const ValVec3* bb = &gBoneVectors[v->bone_vector_index_b];

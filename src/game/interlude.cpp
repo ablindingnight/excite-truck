@@ -2600,7 +2600,7 @@ void DrawInterludeEditor(void) {
         DrawInterludeText(270, yy, buf, -1);
     }
     if (gInterludeEventListOpen) {
-        // PROVISIONAL: original shared doubled-line value/row ownership unproven.
+        // Draw the scrollable event-list panel for the interlude editor.
         int rowStart = h * 2;
         int yy;
         DrawInterludeRect(10, 125, 260, rowStart * 2 + h * 10 + 125, bg);

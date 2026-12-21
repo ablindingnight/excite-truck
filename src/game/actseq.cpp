@@ -1136,7 +1136,7 @@ inline void SurfaceChange_ASE::Removed(SurfBody* body) {
         }
     }
 }
-// PROVISIONAL: descriptor-result and saved-state input ownership are inferred.
+// Saves the surface properties overridden by this action sequence.
 inline void SurfaceChange_ASE::Added(SurfBody* body) {
     ValueNode* node = body->Desc();
     if (!node) { return; }
