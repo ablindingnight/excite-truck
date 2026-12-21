@@ -1982,13 +1982,7 @@ int ZoneHud::Update(ZoneCar* zone_car) {
 }
 
 extern "C" {
-}  // extern "C"
-extern "C" {
-void fn_801352B8(void* it);
-int fn_80135D60(void* it, int index);
-void fn_8013530C(void* it, int unk);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-
 }
 
 extern "C" void ZoneInit(void) {}
