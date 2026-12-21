@@ -177,14 +177,15 @@ T* InlineVec<T, N>::At(int i) {
     return &this->data[i];
 }
 
-struct SetPlacer : InlineVec<MatPlacer*, 6> {
+struct SetPlacer {
+    InlineVec<MatPlacer*, 6> layers;
     SetPlacer(void);
     void ClearLists(void);
     ~SetPlacer(void) {
-        for (int j = 0; j < count; j++) {
-            delete data[j];
+        for (int j = 0; j < layers.count; j++) {
+            delete layers.data[j];
         }
-        count = 0;
+        layers.count = 0;
     }
 
     const char* name;  // offset 0x24
@@ -386,7 +387,7 @@ inline NodeSetPlacer::NodeSetPlacer(ValueNode* node) {
             break;
         }
         MatPlacer* m = new ("ObjectSetPlacer") MatPlacer(node->FindChild(name), i - 1);
-        Push(m);
+        layers.Push(m);
     }
     this->name = node->GetValue("name");
 }
@@ -427,8 +428,8 @@ SetPlacer* FindSetPlacerByName(const char* name) {
 // Empties every placer list of the set.
 inline void SetPlacer::ClearLists(void) {
     int k;
-    for (int i = 0; i < count; i++) {
-        MatPlacer* m = data[i];
+    for (int i = 0; i < layers.count; i++) {
+        MatPlacer* m = layers.data[i];
         gObjLocAllocator->blocks.count = 0;
         for (k = 0; k < m->NumPlacers(); k++) {
             ObjectPlacer* p = m->placers[k];
@@ -444,11 +445,11 @@ void ResetSetPlacer(SetPlacer* set) {
 }
 
 void DrawSetPlacer(SetPlacer* placer) {
-    SetPlacer* set = placer;
+    InlineVec<MatPlacer*, 6>& layers = placer->layers;
     gGroundObjectsDrawn = 0;
     gGroundObjectTriangleCount = 0;
-    for (int i = 0; i < set->Count(); i++) {
-        (*set->At(i))->Draw();
+    for (int i = 0; i < layers.Count(); i++) {
+        (*layers.At(i))->Draw();
     }
 }
 
@@ -511,17 +512,17 @@ template MatPlacer** InlineVec<MatPlacer*, 6>::At(int);
 
 extern "C" {
 void ExtractTweakersFromLayer(SimpleArray<ObjItem>* out, u8** clumpy, SetPlacer* set, int layer) {
-    if (layer >= 0 && layer < set->count) {
-        set->data[layer]->GetTweakers(out, clumpy);
+    if (layer >= 0 && layer < set->layers.count) {
+        set->layers.data[layer]->GetTweakers(out, clumpy);
     } else {
-        DebugPrint("GetTweakers(%d): This layer index is out of range (%d->%d)", layer, 0, set->count);
+        DebugPrint("GetTweakers(%d): This layer index is out of range (%d->%d)", layer, 0, set->layers.count);
     }
 }
 
 void UpdateSetPlacer(SetPlacer* placer) {
-    SetPlacer* set = placer;
-    for (int i = 0; i < set->Count(); i++) {
-        (*set->At(i))->Update();
+    InlineVec<MatPlacer*, 6>& layers = placer->layers;
+    for (int i = 0; i < layers.Count(); i++) {
+        (*layers.At(i))->Update();
     }
 }
 
@@ -570,8 +571,8 @@ extern "C" {
 
 ObjList* GetPlacedObjectList(SetPlacer* set, u16 id, int layer) {
     ObjList* r = 0;
-    if (layer >= 0 && layer < set->count) {
-        ObjectPlacer* p = set->data[layer]->slots[id & 127];
+    if (layer >= 0 && layer < set->layers.count) {
+        ObjectPlacer* p = set->layers.data[layer]->slots[id & 127];
         r = 0;
         if (p) {
             r = 0;
@@ -596,4 +597,4 @@ void QueueObjLoc(ObjList* list, const ValVec3* pos, u16 kind, f32 scale) {
 
 }  // extern "C"
 
-extern "C" int GetGroundObjectLayerCount(SetPlacer* v) { return v->count; }
+extern "C" int GetGroundObjectLayerCount(SetPlacer* v) { return v->layers.count; }
