@@ -548,7 +548,6 @@ void IntegrateFabricVerlet(Fabric* f, const ValVec3* forces, f32 drag) {
 }
 
 void RelaxFabricSticks(Fabric* f) {
-    f32 dx;
     f32 half = 0.5f;
     f32 negativeHalf = -0.5f;
     int i;
@@ -558,21 +557,11 @@ void RelaxFabricSticks(Fabric* f) {
         RVec3* second_vertex = &f->cur[stick->b];
         ValVec3 d;
         f32 k;
-        f32 kb;
-        f32 ka;
-        d.x = second_vertex->x - first_vertex->x;
-        d.y = second_vertex->y - first_vertex->y;
-        d.z = second_vertex->z - first_vertex->z;
-        k = half - stick->rest / (stick->rest + PSVECDotProduct(&d, &d));
-        ka = half * k;
-        kb = negativeHalf * k;
-        dx = d.x;
-        first_vertex->x += dx * ka;
-        first_vertex->y += d.y * ka;
-        first_vertex->z += d.z * ka;
-        second_vertex->x += d.x * kb;
-        second_vertex->y += d.y * kb;
-        second_vertex->z += d.z * kb;
+        SubtractVec3(&d, *second_vertex, *first_vertex);
+        const f32 lengthSq = GetVec3SquaredLength(d);
+        k = half - stick->rest / (stick->rest + lengthSq);
+        first_vertex->AddScaled(d, half * k);
+        second_vertex->AddScaled(d, negativeHalf * k);
     }
 }
 
