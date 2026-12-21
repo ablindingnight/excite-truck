@@ -1,7 +1,6 @@
-// Code 0x8026B844-0x8026E224, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
-// CC0; file src/auto/text_8026B840_.c).
-// Automated-decompiler source with raw offsets and placeholder types.
-// Compiled as C++: the pad struct is copied member by member.
+// Free-flying blimp/debug camera (0x8026B844-0x8026E224): manual camera fly-through, pad input, and pose update.
+// Originally imported from github.com/orangedude27/excite-truck (CC0); now typed C++. Names unproven.
+// Talks to: cammgr, camframe, camrec, carbody, joy, keybd, eventq, vidsetup.
 #include "game/vidsetup.h"
 #include "game/valmatrix_mul.h"
 #include "types.h"

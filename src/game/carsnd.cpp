@@ -1,7 +1,7 @@
-// Code 0x8020DE74-0x8020F3AC, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
-// CC0; file src/auto/text_8020DE74_.c), where its functions match exactly.
-// The attribution above describes the imported starting point; this file now uses typed CarSound members.
-// Remaining helper and slot names are unproven.
+// Per-car audio (0x8020DE74-0x8020F3AC): boost, overheat, water splash/sink, backfire, landing, and invulnerability
+// sound cues driven by CarBody through CarSoundBase. Originally imported from github.com/orangedude27/excite-truck
+// (CC0); now typed C++. Remaining helper and slot names are unproven.
+// Talks to: sound, soundmgr, trackmusic, menumus, carbody, ground, water.
 #include "game/menumus.h"
 #include "game/trackmusic.h"
 #include "game/mem.h"

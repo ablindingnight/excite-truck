@@ -6,11 +6,9 @@
 #include <revolution/AX/AXPB.h>
 #include <revolution/AX/AXAlloc.h>
 
-// Code 0x802E4D84-0x802E6B48, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
-// CC0; file src/auto/text_802E4D84_.c).
-// Automated-decompiler source with raw offsets and placeholder types.
-// This is the game's Spu sound layer. It was C++ (it uses delete[], and bool results are stored unmasked), so it is
-// compiled as C++ with C names.
+// Low-level Wii AX/SPU audio layer (0x802E4D84-0x802E6B48): ARAM sample cache, voice channel pool, WPAD speaker
+// routing, and streaming audio playback. Originally imported from github.com/orangedude27/excite-truck (CC0); now
+// typed C++. Talks to: voicesnd, strmbank, spubank, res, mem, kernel, Revolution AX/WPAD SDK.
 #include "game/common.h"
 #include "game/ptrint.h"
 #include "game/res.h"

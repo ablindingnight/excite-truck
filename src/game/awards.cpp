@@ -2,8 +2,8 @@
 // per tracked stat type (int or real) holds the player's record plus the best other event's record; pushing
 // a value that beats them queues a "live update" pop-up (awards_lyt.val). It also takes the place, score,
 // grade and race time once per race, feeds achievements and the high-score table, and runs the records
-// animation (awards_pr.val / awardsart.art). Single-player only (Off() = more than one player). The records
-// animation setup (SetupRecordAnimation) and the pop-up draw are decompiled. Names are guesses apart from the strings.
+// animation (awards_pr.val / awardsart.art). Single-player only (Off() = more than one player).
+// Names are guesses apart from the strings.
 // Handlers: IntStatHandler / RealStatHandler.
 // Talks to: stats, achieve, betarace, ovlayout and artanim (pop-ups), ident.
 #include "game/achieve.h"
