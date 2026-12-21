@@ -577,13 +577,13 @@ int MenuDoRollCall(int flag) {
         RollItem((text2 = pp.p2.stats.text)[0], NoCaption(), "#stat_text_1_p2"),
         RollItem(2, sv2, &pp.p2.stats.stats.stats[0].value, 0, 0, "#stat_art_1_p2"),
         RollItem(text2[1], NoCaption(), "#stat_text_2_p2"),
-        RollItem(2, sv2 + 2 * 1, 0, 0, "#stat_art_2_p2"),
+        RollItem(2, sv2 + (sizeof(CarStat) / sizeof(s32)) * 1, 0, 0, "#stat_art_2_p2"),
         RollItem(text2[2], NoCaption(), "#stat_text_3_p2"),
-        RollItem(2, sv2 + 2 * 2, 0, 0, "#stat_art_3_p2"),
+        RollItem(2, sv2 + (sizeof(CarStat) / sizeof(s32)) * 2, 0, 0, "#stat_art_3_p2"),
         RollItem(text2[3], NoCaption(), "#stat_text_4_p2"),
         RollItem(5, &pp.p2.stats.bars[3], 0, 0, "#stat_custom_4_p2"),
         RollItem(text2[4], NoCaption(), "#stat_text_5_p2"),
-        RollItem(2, sv2 + 2 * 4, 0, 0, "#stat_art_5_p2"),
+        RollItem(2, sv2 + (sizeof(CarStat) / sizeof(s32)) * 4, 0, 0, "#stat_art_5_p2"),
         RollItem(sMenuEnd),
     };
     const char* layout = gWidescreenDisplay ? "rollcall2_w.lyt" : "rollcall2.lyt";
