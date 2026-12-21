@@ -934,7 +934,7 @@ void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alp
             DrawArtPictureRect(art, (x + 0.5f * w) - 0.5f * pw, k == 0 ? y + ph : y - h, 0.0f, pw, ph, part, c);
         }
     }
-    int k = shown > 0 ? shown : 0;
+    int k = MaxI(shown, 0);
     k = k >= 1 ? 1 : k;
     CarIcon* ic = &icons->icons[entry->icon[k]];
     u1 = ic->u1;

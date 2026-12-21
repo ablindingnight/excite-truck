@@ -315,10 +315,10 @@ void FixupGround(GroundHeader* g) {
             gGroundTileOriginX = minX = maxX = t->x;
             gGroundTileOriginZ = minZ = maxZ = t->z;
         } else {
-            minX = gGroundTileOriginX = t->x < gGroundTileOriginX ? t->x : gGroundTileOriginX;
-            minZ = gGroundTileOriginZ = t->z < gGroundTileOriginZ ? t->z : gGroundTileOriginZ;
-            maxX = t->x > maxX ? t->x : maxX;
-            maxZ = t->z > maxZ ? t->z : maxZ;
+            minX = gGroundTileOriginX = MinI(t->x, gGroundTileOriginX);
+            minZ = gGroundTileOriginZ = MinI(t->z, gGroundTileOriginZ);
+            maxX = MaxI(t->x, maxX);
+            maxZ = MaxI(t->z, maxZ);
         }
     }
     DebugPrint("ground: grid %d,%d - %d,%d (%d x %d)", minX, minZ, maxX, maxZ, maxX - minX, maxZ - minZ);

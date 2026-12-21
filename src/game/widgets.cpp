@@ -56,6 +56,7 @@ class Window;
   // uiapi.cpp
 // Saves the viewport and sets a new one; the destructor restores it (mrender.cpp).
 #include "game/viewport.h"
+#include "game/floatops.h"
 
 struct RotatingChoiceDescriptorNew;
 static inline float MapScopeNew(float screen, float value, float span) {
@@ -872,7 +873,7 @@ void InitializeArtWidget(ArtWidget* self, int mode, const char* text, int index,
                 float width = CalculateTextWidth(self->font, text, (1.0f));
                 width = width > (1.0f) ? width : (1.0f);
                 float other = (float)(self->bottom - self->top) / width;
-                self->scale = sharedWidth < other ? sharedWidth : other;
+                self->scale = MinF(sharedWidth, other);
             }
             break;
         case 2:
@@ -886,7 +887,7 @@ void InitializeArtWidget(ArtWidget* self, int mode, const char* text, int index,
                 sharedWidth = (1.0f);
                 if (width > sharedWidth) sharedWidth = width;
                 float other = (float)self->Width() / sharedWidth;
-                self->scale = scale < other ? scale : other;
+                self->scale = MinF(scale, other);
             }
             break;
         case 9:
@@ -909,7 +910,7 @@ void InitializeArtWidget(ArtWidget* self, int mode, const char* text, int index,
                 sharedWidth = (1.0f);
                 if (width > sharedWidth) sharedWidth = width;
                 float other = (float)self->Width() / sharedWidth;
-                self->scale = scale < other ? scale : other;
+                self->scale = MinF(scale, other);
             }
             break;
         default:
@@ -2039,7 +2040,7 @@ void ListBox::Update(void) {
         if (elapsed < (0.0f) || elapsed >= (0.15f)) {
             float remaining = this->elapsed - (0.15f);
             float cap = (-0.15f);
-            this->elapsed = cap > remaining ? cap : remaining;
+            this->elapsed = MaxF(cap, remaining);
             SetListViewport(view, view->start + direction);
             if (direction < 0)
                 *selected = view->start;
@@ -2114,7 +2115,7 @@ int ListBox::HandleKey(int key) {
         case kKeyPageDown: {
             int last = this->list->used - 1;
             int next = *this->selected + view->page;
-            *this->selected = last < next ? last : next;
+            *this->selected = MinI(last, next);
             SetListViewport(view, view->start + view->page);
             UpdateListSelection(this);
             return 1;

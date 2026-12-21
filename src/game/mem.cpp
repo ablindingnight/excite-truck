@@ -11,6 +11,7 @@
 #include "game/mem.h"
 #include "game/log.h"
 #include "game/moduletag.h"
+#include "game/mathutil.h"
 
 #define STACK_COOKIE 'STKA'  // 'STKA'
 #define FILL_BYTE 0xE3
@@ -517,7 +518,7 @@ void* LightStack::Alloc(s32 s, const char* name, int type) {
     }
     used += total;
     memset(data, FILL_BYTE, aligned);
-    peak = used > peak ? used : peak;
+    peak = MaxI(used, peak);
     return data;
 }
 

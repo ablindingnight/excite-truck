@@ -619,7 +619,7 @@ static inline void SurfFog(Surf* s, int n, u32* col, f32* uv) {
         f32 dist = PSVECSquareDistance(p, &d);
         u32 v = *src;
         int x = MAX((int)((u8)v * (1.0f - dist * k)), 0);
-        int lo = x < 0xFF ? x : 0xFF;
+        int lo = MinI(x, 0xFF);
         FogColor o;
         o.w = v & ~0xFF;
         o.f.a = lo;

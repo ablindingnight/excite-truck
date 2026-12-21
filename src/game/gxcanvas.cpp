@@ -14,6 +14,7 @@
 #include "game/blendpair.h"
 #include "game/gxcanvas.h"
 #include "game/byteswap.h"
+#include "game/mathutil.h"
 
 extern "C" {
 void BlitCanvasToDisplay(void* , int , int );
@@ -131,8 +132,8 @@ void ReleaseCanvas(gxCanvas* c) { ReleaseResource(c); }
 void SetCanvasClip(gxCanvas* c, int x0, int y0, int x1, int y1) {
     c->bounds.left = x0 >= 0 ? x0 : 0;
     c->bounds.top = y0 >= 0 ? y0 : 0;
-    c->bounds.right = x1 < c->w ? x1 : c->w;
-    c->bounds.bottom = y1 < c->h ? y1 : c->h;
+    c->bounds.right = MinI(x1, c->w);
+    c->bounds.bottom = MinI(y1, c->h);
 }
 
 void ResetCanvasClip(gxCanvas* c) {

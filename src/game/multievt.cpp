@@ -38,6 +38,7 @@ const char* gLastMpDifficultyKey = "last_mp_difficulty";
 // The course stats table (mstats.cpp).
 #include "game/statstable.h"
 #include "game/eventtype.h"
+#include "game/mathutil.h"
 
 struct NameEntry {
     s32 id;
@@ -203,7 +204,7 @@ public:
     virtual ~DiffPicker(void) {}
     virtual void Prev(void) {
         s32 v = cur - 1;
-        cur = v > 0 ? v : 0;
+        cur = MaxI(v, 0);
     }
     virtual void Next(void) {
         s32 v = cur + 1;

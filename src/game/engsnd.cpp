@@ -27,6 +27,7 @@ extern "C" {
 #include "game/carres.h"
 #include "game/cartypes.h"
 #include "game/carbody.h"
+#include "game/maxf.h"
 
 
 // A fade window: full between lo and hi, fading out over 1/invLo below and 1/invHi above.
@@ -194,7 +195,7 @@ inline void EngineSound::UpdateSample(f32 engine_rpm, EngineSample* sample, f32 
     if (0.2f < level_delta) {
         level_delta = 0.2f;
     }
-    level_delta = (level_delta > -0.2f) ? level_delta : -0.2f;
+    level_delta = MaxF(level_delta, -0.2f);
     sample->level += level_delta;
     sample->snd->SetVolume((0.5f + 0.5f * fadeIn) * (sample->level * vol));
 }

@@ -478,7 +478,7 @@ void RacingOverlay::Draw(void) {
     }
     if (gRaceInfo->flags & 1) {
         int total = gRaceInfo->info->laps;
-        int lap = gRaceInfo->stats->lap > 1 ? gRaceInfo->stats->lap : 1;
+        int lap = MaxI(gRaceInfo->stats->lap, 1);
         DrawLapCounter(layout, MinI(lap, total), total, 1);
     }
     if (gRaceInfo->flags & 0x10) {
