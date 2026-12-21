@@ -297,11 +297,9 @@ void AllocateReplayBuffers(void) {
 
 void FreeReplayPktBuffers(void) {
     s32 n = LeagueGetPlayerCount();
-    ReplayPkt** a = gReplayPacketBuffers;
     for (int i = 0; i < n; i++) {
-        delete[] * a;
-        *a = 0;
-        a++;
+        delete[] gReplayPacketBuffers[i];
+        gReplayPacketBuffers[i] = 0;
     }
 }
 
