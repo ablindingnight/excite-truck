@@ -22,6 +22,7 @@ class UIWidget;
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/floatops.h"
 #include "game/sound.h"
 #include "game/image.h"
 #include "game/res.h"
@@ -783,7 +784,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
             low = IntBitsToFloat((s32)(PtrInt)range->arg1);
             high = IntBitsToFloat((s32)(PtrInt)range->arg2);
         }
-        if ((f32)__fabs(low - high) <= __float_epsilon[0]) {
+        if (FAbs(low - high) <= __float_epsilon[0]) {
             break;
         }
         if (!desc->field9c) {
