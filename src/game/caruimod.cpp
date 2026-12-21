@@ -1035,10 +1035,8 @@ static inline void SetFloorVertex(TVtx* dst, f32 x, f32 y, f32 z, u32 color) {
 void CarUIScreen::DrawFloor(f32 a, u32 color) {
     f32 z0;
     FillScreen(-1);
-    ValMatrix saved;
-    saved = *GetCameraMatrix();
-    ValMatrix f;
-    f = saved;
+    ValMatrix saved = *GetCameraMatrix();
+    ValMatrix f = saved;
     f.pos.y *= -1.0f;
     CarUIModel* m = model;
     if (m->loaded) {
