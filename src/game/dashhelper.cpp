@@ -140,7 +140,7 @@ public:
             int i;
             color = 0x66000000;
             n = CountArtSetPictures(art);
-            i = n < 8 ? n : 8;
+            i = MinI(n, 8);
             while (i-- > 0) {
                 parts[i].w = GetPictureWidth(art, i);
                 parts[i].h = GetArtHeight(art, i);

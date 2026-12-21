@@ -170,8 +170,8 @@ static inline void MulTSelf(const void* basis, ValVec3* v) {
 
 static inline int Alpha(f32 a) {
     int i = (int)a;
-    i = i > 0 ? i : 0;
-    return i < 0xFF ? i : 0xFF;
+    i = MaxI(i, 0);
+    return MinI(i, 0xFF);
 }
 
 extern "C" {
@@ -555,7 +555,7 @@ void SnowSystem::Update(void) {
 }
 
 static inline int ClipGridEdge(s32 limit, int edge) {
-    return limit < edge ? limit : edge;
+    return MinI(limit, edge);
 }
 
 void SnowSystem::Draw(void) {
@@ -566,8 +566,8 @@ void SnowSystem::Draw(void) {
     BeginTexturedDrawWithMatrix(flakeTex, GetCameraMatrix());
     f32 a = 1.0f / (4.0f * PSVECMag(&vel));
     int i = 255.0f * a;
-    i = i < 0 ? 0 : i;
-    if (BeginPrecipStrip(count, &vel, 0.05f, i < 0xFF ? i : 0xFF)) {
+    i = MaxI(0, i);
+    if (BeginPrecipStrip(count, &vel, 0.05f, MinI(i, 0xFF))) {
         for (int j = 0; j < count; j++) {
             AddTriStripQuad(pts[j].x, pts[j].y, pts[j].z);
         }
@@ -939,12 +939,12 @@ void Mist::Draw(void) {
             for (int i = 0; i < count; i++) {
                 RVec3* p = &pts[i];
                 int b = (int)(a - k * PSVECSquareDistance(p, &center));
-                b = b > 0 ? b : 0;
+                b = MaxI(b, 0);
                 f32 s = 0.5f * size;
                 f32 x = p->x;
                 f32 y = p->y;
                 f32 z = p->z;
-                DrawBillboardQuad((b < a ? b : a) << 24 | 0xFFFFFF, i, s, x, y, z);
+                DrawBillboardQuad((MinI(b, a)) << 24 | 0xFFFFFF, i, s, x, y, z);
             }
             EndBillboards();
         }

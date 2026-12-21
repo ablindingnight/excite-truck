@@ -351,7 +351,7 @@ inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* manager, co
     }
     {
         int s = (int)(len / params[1]);
-        steps = s > 1 ? s : 1;
+        steps = MaxI(s, 1);
     }
     spacing = len / (f32)steps;
     manager->BeginGroup(b, id);
@@ -680,8 +680,8 @@ static inline int PickCoinRingRound(int j, int i, int ny, int nx) {
     if (i > nx - i) {
         i = nx - i;
     }
-    lo = i < j ? i : j;
-    hi = i > j ? i : j;
+    lo = MinI(i, j);
+    hi = MaxI(i, j);
     v = hi + lo / 2;
     if (v < 3) {
         return 3;

@@ -808,7 +808,7 @@ void SetupGraphicsFifo(void) {
 void FinishGxFrame(void) {
     DrawHomeMenu();
     s32 used = gDynDataUsed + gDynDataUsageAdjustment;
-    gDynDataMaxUsed = used > gDynDataMaxUsed ? used : gDynDataMaxUsed;
+    gDynDataMaxUsed = MaxI(used, gDynDataMaxUsed);
     ProcessDeformQueues();
     GXFlush();
     GXSetDrawSync(2);

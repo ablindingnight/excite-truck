@@ -15,6 +15,7 @@ struct UMat;
 #include <stdio.h>
 #include "game/strcat.h"
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "game/umat.h"
 #include "game/ovlayout.h"
 #include "game/eventq.h"
@@ -859,10 +860,10 @@ int AdjustItemDensity(int drag_delta, const char* name) {
     int v;
     s32* density = list[idx].density;
     v = *density + drag_delta / 2;
-    int c = v > 0 ? v : 0;
-    if (*density != (c < 0x80 ? c : 0x80)) {
-        c = v > 0 ? v : 0;
-        *density = c < 0x80 ? c : 0x80;
+    int c = MaxI(v, 0);
+    if (*density != (MinI(c, 0x80))) {
+        c = MaxI(v, 0);
+        *density = MinI(c, 0x80);
         UpdateSetPlacer(world->set_placer);
         ResolveSkagGrids(world->set_placer);
         changed = 1;

@@ -171,8 +171,8 @@ static const char* gFabricAnchorStyles[5] = {"top corners", "all corners", "top 
 
 
 static inline int ClampI(int v, int lo, int hi) {
-    int a = v > lo ? v : lo;
-    return a < hi ? a : hi;
+    int a = MaxI(v, lo);
+    return MinI(a, hi);
 }
 
 

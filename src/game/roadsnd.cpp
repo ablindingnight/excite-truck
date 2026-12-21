@@ -94,7 +94,7 @@ void RoadSound::Update(void) {
     int surface = 0;
     for (int w = 0; w < 4; w++) {
         s32 s = c->wheels[w].groundH;
-        surface = s > surface ? s : surface;
+        surface = MaxI(s, surface);
     }
     gain = 0.25f * c->airborne;
     speed = c->speed;

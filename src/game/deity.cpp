@@ -164,7 +164,7 @@ inline void DeityCar::CountCrossing(IdealPoint* from, IdealPoint* to) {  /* Name
         for (IdealPoint* p = to->next, *e = from->next; p != e; p = p->next) {
             if (p->ilpos == 0) {
                 s32 l = state.lap - 1;
-                state.lap = l > 0 ? l : 0;
+                state.lap = MaxI(l, 0);
                 break;
             }
         }
@@ -628,7 +628,7 @@ void DeityCar::Update(void) {
     }
     if (r == 1) {
         s32 l = state.lap - 1;
-        state.lap = l > 0 ? l : 0;
+        state.lap = MaxI(l, 0);
     }
     if (GetGameMode()->UsesStuckTimer()) {
         UpdateStuckTimer(this);

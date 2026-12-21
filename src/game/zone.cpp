@@ -274,7 +274,7 @@ struct ZoneCar {
     void OnGate(void) {
         combo++;
         gates++;
-        maxCombo = maxCombo > combo ? maxCombo : combo;
+        maxCombo = MaxI(maxCombo, combo);
         if (refill) {
             refill = 0;
             AddTime(kGateTimeBonus);

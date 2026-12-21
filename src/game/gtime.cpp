@@ -1,6 +1,7 @@
 // Global game time (0x80236550-0x80236728): tick bookkeeping with pause/resume, a seconds accessor and an
 // auto-reset before the float conversion loses precision. Names are guesses apart from the message.
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "game/gtime.h"
 #include "game/kernel.h"
 #include "game/homebtn.h"
@@ -40,7 +41,7 @@ void ResumeGameTime(void) {
     if (gGameTimePaused) {
         s32 d = GetMilliseconds() - gTimeNow;
         d = d + gTimeBase - 16;
-        gTimeBase = d > 1 ? d : 1;
+        gTimeBase = MaxI(d, 1);
         gGameTimePaused = 0;
     }
     UpdateGlobalTime();

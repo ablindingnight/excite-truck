@@ -490,7 +490,7 @@ int ProfileTextState::Key(int key) {
     case 0x20: {
         active = 1;
         int next = cursor - 1;
-        cursor = next < 0 ? 0 : next;
+        cursor = MaxI(0, next);
         break;
     }
     default: return 0;

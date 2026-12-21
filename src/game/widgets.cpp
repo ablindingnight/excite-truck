@@ -868,7 +868,7 @@ void InitializeArtWidget(ArtWidget* self, int mode, const char* text, int index,
             if (font) {
                 self->font = gTextGetFont(font);
                 int height = GetGTextFontHeight(self->font);
-                height = height < 1 ? 1 : height;
+                height = MaxI(1, height);
                 sharedWidth = (float)self->Width() / (float)height;
                 float width = CalculateTextWidth(self->font, text, (1.0f));
                 width = width > (1.0f) ? width : (1.0f);
@@ -881,7 +881,7 @@ void InitializeArtWidget(ArtWidget* self, int mode, const char* text, int index,
                 self->font = gTextGetFont(font);
                 int h = GetGTextFontHeight(self->font);
                 float height = (float)(self->bottom - self->top);
-                h = h < 1 ? 1 : h;
+                h = MaxI(1, h);
                 float scale = height / (float)h;
                 float width = CalculateTextWidth(self->font, text, (1.0f));
                 sharedWidth = (1.0f);
@@ -904,7 +904,7 @@ void InitializeArtWidget(ArtWidget* self, int mode, const char* text, int index,
                 self->font = gTextGetFont(font);
                 int h = GetGTextFontHeight(self->font);
                 float height = (float)(self->bottom - self->top);
-                h = h < 1 ? 1 : h;
+                h = MaxI(1, h);
                 float scale = height / (float)h;
                 float width = CalculateTextWidth(self->font, text, (1.0f));
                 sharedWidth = (1.0f);
@@ -2122,7 +2122,7 @@ int ListBox::HandleKey(int key) {
         }
         case kKeyPageUp: {
             int next = *this->selected - view->page;
-            *this->selected = next < 0 ? 0 : next;
+            *this->selected = MaxI(0, next);
             SetListViewport(view, view->start - view->page);
             UpdateListSelection(this);
             return 1;

@@ -626,8 +626,8 @@ int GetPhysicsTicksToRun(PhysClock* clock) {
         s32 d = (s32)(now - clock->last);
         f32 tick;
         int ti;
-        d = d > 0 ? d : 0;
-        d = d < 50000 ? d : 50000;
+        d = MaxI(d, 0);
+        d = MinI(d, 50000);
         tick = 16683.0f * speed;
         clock->last = now;
         ti = Round(tick);
@@ -668,8 +668,8 @@ int GetPhysicsTicksToRun(PhysClock* clock) {
                 if ((n < 0 ? -n : n) > 10) {
                     clock->resync = 1;
                 }
-                n = n > 0 ? n : 0;
-                n = n < 4 ? n : 4;
+                n = MaxI(n, 0);
+                n = MinI(n, 4);
             } else if (IsNetworkSessionActive()) {
                 if (n > 12) {
                     n = 12;
@@ -688,8 +688,8 @@ int GetPhysicsTicksToRun(PhysClock* clock) {
                     }
                     clock->resync = 1;
                 }
-                n = n > 0 ? n : 0;
-                n = n < 8 ? n : 8;
+                n = MaxI(n, 0);
+                n = MinI(n, 8);
             }
         }
     } else {
@@ -863,7 +863,7 @@ void InitializeRacePhysics(MemBuffer* bodies) {
     AllocExternalImpulseTable(0x200);
     int n = gPhysPlayerCount;
     gPhysMessageSerial = 0;
-    gPhysViewCount = gPlayerViewCount = n > 1 ? n : 1;
+    gPhysViewCount = gPlayerViewCount = MaxI(n, 1);
     InitializeCameraManager(gPhysViewCount);
     gPhysMessage = (StatePacket*)MemAlloc("PhysMessage", gPhysMessageSize + offsetof(StatePacket, phobs));
     InitObstacleParticles();

@@ -542,7 +542,7 @@ void DustTrail::Emit(const EfxEntry* racer, int wheel) {
 void DustTrail::Impact(const TrailEvent* trail_event) {
     f32 now = GetWorldTime();
     int count = 0.0125f * trail_event->force;
-    int n = count < 4 ? count : 4;
+    int n = MinI(count, 4);
     if (trail_event->who >= 0 && n > 0 && st[trail_event->who].lastHit + 0.01f < now) {
         TBasis m;
         TBasis rot;

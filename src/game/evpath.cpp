@@ -343,7 +343,7 @@ struct ScoreTally {
     s32 Value(void) const {
         s32 m = to;
         s32 v = (s32)((f32)from + acc);
-        return v < m ? v : m;
+        return MinI(v, m);
     }
 };
 
@@ -526,7 +526,7 @@ int ShowCupSelectionScreen(s32* sel, IPath* path) {
     CareerLevel level = (CareerLevel)diff;
     EvCupBar bars[5];
     int count = path->Count();
-    int n = count < 5 ? count : 5;
+    int n = MinI(count, 5);
     for (int i = 0; i < n; i++) {
         bars[i].SetCup(path->Get(i), 0);
     }
@@ -933,7 +933,7 @@ int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath*
     }
     EvEventBar bars[5];
     int count = br->Count();
-    int n = count < 5 ? count : 5;
+    int n = MinI(count, 5);
     DynoTex maps(n, GetDifficultyBool("mirror_mode", br->Difficulty(), -1));
     int start = -1;
     int cur = *event;
@@ -1528,7 +1528,7 @@ inline int ScoreAccumulator::Best(void) const {
     if (tally) {
         s32 v = (s32)((f32)tally->from + tally->acc);
         s32 m = tally->to;
-        return v < m ? v : m;
+        return MinI(v, m);
     }
     return inner->Best();
 }

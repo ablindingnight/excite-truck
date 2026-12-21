@@ -150,7 +150,7 @@ TextElem* GetLapBody1(int player) {
 }
 
 void DrawPlayerLapCounter(int player, int lap, int total) {
-    DrawLapCounter(gRacingOverlays[player]->layout, lap < 1 ? 1 : lap, total, 0);
+    DrawLapCounter(gRacingOverlays[player]->layout, MaxI(1, lap), total, 0);
 }
 
 static inline void PrintInt(TextElem* item, s32 value) {
@@ -478,7 +478,7 @@ void RacingOverlay::Draw(void) {
     if (gRaceInfo->flags & 1) {
         int total = gRaceInfo->info->laps;
         int lap = gRaceInfo->stats->lap > 1 ? gRaceInfo->stats->lap : 1;
-        DrawLapCounter(layout, lap < total ? lap : total, total, 1);
+        DrawLapCounter(layout, MinI(lap, total), total, 1);
     }
     if (gRaceInfo->flags & 0x10) {
         CarDrawState* t = gRaceInfo->truck;
@@ -607,11 +607,11 @@ void RacingOverlay::DrawStandings(void) {
         before += place - (n - 2);
         after = n - place;
     }
-    before = before < 0 ? 0 : before;
+    before = MaxI(0, before);
     i = place - before;
-    after = after < 0 ? 0 : after;
+    after = MaxI(0, after);
     y = 85.0f;
-    for (i = i < 1 ? 1 : i; i < gRaceInfo->stats->place; i++) {
+    for (i = MaxI(1, i); i < gRaceInfo->stats->place; i++) {
         DrawFormattedString(1.0f, -1, 9, -280.0f, y, "%d. %s", i, GetCarInfoByOrder(i - 1)->setup.driverName);
         y -= 20.0f;
     }

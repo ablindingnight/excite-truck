@@ -84,7 +84,7 @@ struct MLBatch {
 struct MLRange {
     // Widens the range to cover batch i.
     void Add(int i) {
-        lo = i < lo ? i : lo;
+        lo = MinI(i, lo);
         hi = i + 1 > hi ? i + 1 : hi;
     }
     s32 lo;     // offset 0x0 (first batch)

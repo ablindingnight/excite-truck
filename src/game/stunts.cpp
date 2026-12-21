@@ -1464,8 +1464,8 @@ inline f32 RingTracker::Rate(const CarBody* race_car) {
     int play = 0;
     int i;
     if (snd && (queued += pending) > 0) {
-        int n = count > 0 ? count : 0;
-        n = n < 4 ? n : 4;
+        int n = MaxI(count, 0);
+        n = MinI(n, 4);
         snd->SetPitch(gRingPitches[n]);
         play = 1;
     }

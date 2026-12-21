@@ -3,6 +3,7 @@
 // Titled "SOUND DASH". Talks to: voicesnd, spu, file, uitext.
 #include <stdio.h>
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "game/uitext.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -60,7 +61,7 @@ int HandleSoundControlInput(int key) {
     case kKeyUp:
         if (!gSoundDashPage) {
             int n = gSoundDashSelection - 1;
-            gSoundDashSelection = n < 0 ? 0 : n;
+            gSoundDashSelection = MaxI(0, n);
             return 1;
         }
         break;

@@ -825,8 +825,8 @@ void PartSys::Integrate(ValVec3* out, const Particle* particle, f32 age) {
 
 static inline u8 Byte(f32 x) {
     int v = (int)x;
-    v = v > 0 ? v : 0;
-    return v < 0xFF ? v : 0xFF;
+    v = MaxI(v, 0);
+    return MinI(v, 0xFF);
 }
 
 

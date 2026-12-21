@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "game/uidraw.h"
 #include "game/carclass.h"
 #include "game/kernel.h"
@@ -154,7 +155,7 @@ int UnlockList::Key(int key) {
     default:
         return 0;
     }
-    int t = top > 0 ? top : 0;
+    int t = MaxI(top, 0);
     top = t < count - 3 ? t : count - 3;
     return 1;
 }

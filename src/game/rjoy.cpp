@@ -407,8 +407,8 @@ void SetControllerForceFeedbackEnabled(int, int) {}
 
 void SetRemoteRumble(s32 chan, f32 strength, f32 b) {
     int x = Round(65535.0f * (strength - 0.01f));
-    x = x > 0 ? x : 0;
-    gRemoteControllers[chan].rumble = x < 0xFFFF ? x : 0xFFFF;
+    x = MaxI(x, 0);
+    gRemoteControllers[chan].rumble = MinI(x, 0xFFFF);
 }
 
 void SetControllerRumbleB(int, f32, f32, f32) {}

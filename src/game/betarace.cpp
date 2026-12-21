@@ -1609,7 +1609,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
             boosts++;
             meter = 0.0f;
             meterSmooth = 0.0f;
-            maxBoosts = boosts > maxBoosts ? boosts : maxBoosts;
+            maxBoosts = MaxI(boosts, maxBoosts);
         }
         for (j = 0; j < puddles->count; j++) {
             Puddle* puddle = puddles->data[j];
@@ -1647,7 +1647,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
         AwardBetaCar(id, 3, *(f32*)&star);
         star = 0;
         boosts++;
-        maxBoosts = boosts > maxBoosts ? boosts : maxBoosts;
+        maxBoosts = MaxI(boosts, maxBoosts);
     }
     if (GetDeityCarByIndex(id)->State()->mode == 0 && race_car->def.type == kCarPlayer &&
         race_car->speed > Mph(100.0f)) {

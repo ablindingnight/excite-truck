@@ -8,6 +8,7 @@
 #include "game/mem.h"
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "game/uiapi.h"
 #include "game/carrival.h"
 #include "game/mixer.h"
@@ -81,10 +82,10 @@ int UpdateDisplayAudioMenu(int* result) {
         int v;
         if (left) {
             v = adjust - 5;
-            v = v < 0 ? 0 : v;
+            v = MaxI(0, v);
         } else {
             v = adjust + 5;
-            v = v > 70 ? 70 : v;
+            v = MinI(70, v);
         }
         int d = v - adjust;
         gDisplayMenuSlide += d;
