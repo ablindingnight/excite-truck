@@ -267,8 +267,7 @@ extern "C" void PushNearbyBodies(f32 radius, f32 force, const RVec3* center, Rig
                     at.z += other_body->mtx.rot.z.z * rnd;
                     d.y -= 0.15f;
                     imp.x = d.x * (-fall * force);
-                    f32 yv = d.y;
-                    imp.y = (-fall * force) * yv;
+                    imp.y = d.y * (-fall * force);
                     imp.z = d.z * (-fall * force);
                     other_body->Push(0, 0, &imp, &at, 1001, 0, source_car, 1.0f);
                 }
