@@ -13,6 +13,7 @@
 // game/common.h
 class CollVolume;
 class RigidBody;
+class StaticCollObject;
 
 // The root of the shapes: only a virtual destructor. Its 0xC table is weak: the linker keeps betarace's, the first; the
 // copies in sphcoll, mutphob, obstacles, trackobj, tree and world keep their space as zeros. Class name unproven.
@@ -27,7 +28,7 @@ public:
     f32 Stiff(void) const { return stiff; }  // Names of the getters unproven
     f32 Skin(void) const { return skin; }
     CollShape(void) {}  // fields set by the builder (betarace's spin box)
-    CollShape(u32 a, u32 swap);  // from file data, byte-swapped when `swap`
+    CollShape(StaticCollObject* obj, u32 swap);  // from file data, byte-swapped when `swap`
     // Parameter form, inlined into every builder; store order as mutphob's copy (the only order that keeps
     // SphereGroup and PolyShape identical).
     CollShape(const ValMatrix* frame_, CollVolume* owner_, s32 type_, f32 k, f32 s) {

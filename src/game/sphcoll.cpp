@@ -1732,7 +1732,7 @@ void CollShape::SetFrame(ValMatrix* p_v) {
     this->frame = p_v; }
 
 // Collision volume base constructor from file data (byte-swapped when `swap`).
-CollShape::CollShape(u32 a, u32 swap) {
+CollShape::CollShape(StaticCollObject* obj, u32 swap) {
     if (swap) {
         SwapWord(&this->type);
         SwapWord(&this->stiff);
@@ -1740,13 +1740,13 @@ CollShape::CollShape(u32 a, u32 swap) {
         SwapWord(&this->surface);
         SwapWord(&this->car_friction_flags);
     }
-    this->data = (u8*)a;
+    this->data = (u8*)obj;
     this->owner = 0;
-    this->frame = (ValMatrix*)(a + 4);
+    this->frame = &obj->pose;
 }
 
 // Sphere volume constructor from file data (byte-swapped when `swap`).
-SphereShape::SphereShape(u32 a, u32 swap) : CollShape(a, swap) {
+SphereShape::SphereShape(StaticCollObject* obj, u32 swap) : CollShape(obj, swap) {
     if (swap) {
         SwapWord(&this->radius);
         SwapWords(&this->center, 3);
@@ -1888,7 +1888,7 @@ void FlatSphereShape::CollideGround(void) {}
 
 // Nothing calls this, so the linker stripped it. It must exist: it is where SphereShape's inline destructor comes out.
 // The parameters are a guess (SphereShape's own).
-AttachedSphereShape::AttachedSphereShape(u32 data, u32 swap) : SphereShape(data, swap) {}
+AttachedSphereShape::AttachedSphereShape(StaticCollObject* obj, u32 swap) : SphereShape(obj, swap) {}
 
 // Re-centres the sphere on its attachment (offset by 0x58 / lift), then refreshes it.
 void AttachedSphereShape::UpdatePosition(void) {
@@ -2498,7 +2498,7 @@ void ScaleSphereGroup(SphereGroup* group, f32 s) {
     b->half.z = z;
 }
 
-TubeBase::TubeBase(u32 a, u32 swap) : CollShape(a, swap) {
+TubeBase::TubeBase(StaticCollObject* obj, u32 swap) : CollShape(obj, swap) {
     if (swap) {
         SwapWord(&this->rad);
         SwapWord(&this->half);
@@ -2560,7 +2560,7 @@ void TubeBase::DrawDebug(void) {
     DrawLineSegment(&a, &b, 0x40FFFF00, 2.0f * this->rad);
 }
 
-TubeShape::TubeShape(u32 a, u32 swap) : TubeBase(a, swap) {}
+TubeShape::TubeShape(StaticCollObject* obj, u32 swap) : TubeBase(obj, swap) {}
 
 // Axis-aligned bounds of the volume: both axis end points (org +- axis * k), widened by k.
 void TubeShape::GetBounds(RVec3* lo, RVec3* hi) const {
@@ -2632,7 +2632,7 @@ void TubeShape::DrawDebug(void) {
     }
 }
 
-BoxShape::BoxShape(u32 a, u32 swap) : CollShape(a, swap) {
+BoxShape::BoxShape(StaticCollObject* obj, u32 swap) : CollShape(obj, swap) {
     if (swap) {
         SwapWord(&this->half);
         SwapWord(&this->half.y);
@@ -2866,7 +2866,7 @@ f32 SphereGroup::Radius(void) {
 void RagdollShape::DrawDebug(void) {
     DrawDebugSphere(&this->frame->pos, this->radius, kRed); }
 
-RingVol::RingVol(u32 a, u32 swap) : CollShape(a, swap) {
+RingVol::RingVol(StaticCollObject* obj, u32 swap) : CollShape(obj, swap) {
     if (swap) {
         SwapWord(&this->inner);
         SwapWord(&this->ring);
@@ -3093,8 +3093,8 @@ MeshShape::MeshShape(const ValMatrix* id, const char* name, CollVolume* owner)
     }
 }
 
-MeshShape::MeshShape(u32 a, u32 b) : CollShape(a, b) {
-    if (b) {
+MeshShape::MeshShape(StaticCollObject* obj, u32 swap) : CollShape(obj, swap) {
+    if (swap) {
         this->mesh = (PMesh*)(this + 1);
         SwapPMesh(this->mesh);
     }
@@ -3295,19 +3295,19 @@ StaticCollObject::StaticCollObject(bool swap, u8* vol) {
     }
     switch (tag) {
     case 'BOX ':
-        this->shape = new (vol) BoxShape((u32)this, swap);
+        this->shape = new (vol) BoxShape(this, swap);
         break;
     case 'SPHR':
-        this->shape = new (vol) SphereShape((u32)this, swap);
+        this->shape = new (vol) SphereShape(this, swap);
         break;
     case 'TUBE':
-        this->shape = new (vol) TubeShape((u32)this, swap);
+        this->shape = new (vol) TubeShape(this, swap);
         break;
     case 'RING':
-        this->shape = new (vol) RingVol((u32)this, swap);
+        this->shape = new (vol) RingVol(this, swap);
         break;
     case 'PMSH':
-        this->shape = new (vol) MeshShape((u32)this, swap);
+        this->shape = new (vol) MeshShape(this, swap);
         break;
     default:
         this->shape = 0;
