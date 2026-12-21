@@ -12,10 +12,8 @@ static inline void SetItem(MenuWidgetBase* w, u8 selected, s32 player);
 // HasPrevious/HasNext are the weak copies uiapi.cpp emits after its __sinit (IsSelectedForKeyChannel is const); __vt__10MenuWidget is at 0x8033D720. Derived widgets:
 // controls' ControlsChoiceFields, popwarn's ValueLabel, setmenu's StringMulti, unitmenu's ValueMulti.
 //
-// This header only DECLARES the virtuals. A unit that also includes menuwidget_inl.h sees their inline bodies and
-// emits weak copies of both vtables; the linker keeps the menu unit's first copies and zero-fills the duplicates'
-// space (the 0x48-byte .data tails of controls and setmenu). A unit that sees only the declarations (unitmenu)
-// refers to the shared tables and emits none, like the original (KC 2026-11-04).
+// Declarations only: include menuwidget_inl.h in units that also define the inline virtual bodies;
+// units including only this header reference the shared vtables without emitting duplicates.
 class MenuWidgetBase {
 public:
     MenuWidgetBase(u8 f8 = 0);  // mroll's ColorPick starts with flag8 set

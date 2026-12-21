@@ -1,8 +1,7 @@
 #ifndef GAME_MODELINFO_H
 #define GAME_MODELINFO_H
-// A loaded "MODL" model resource (model.cpp: LoadModelInfo loads one by name, GetModelInfo by index): its draw
-// elements, surface lists, extras, bounding sphere and box. One declaration for every unit (port ODR work,
-// 2026-11-16; carmodel/waterpool radius+center and chunks count/texs were views). Names unproven.
+// Loaded "MODL" model resource (model.cpp): draw elements, surface lists, extras, and bounding
+// sphere/box (used by carmodel, chunks, waterpool, and model). Names unproven.
 #include "game/common.h"
 #include "game/surf.h"
 #include "game/valvec3.h"

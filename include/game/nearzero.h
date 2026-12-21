@@ -1,8 +1,6 @@
 #ifndef GAME_NEARZERO_H
 #define GAME_NEARZERO_H
-// |x| <= FLT_EPSILON through the float fabs. Several units carried identical copies (betarace's out-of-line weak copy
-// shows it is a plain, non-static inline); one definition for the port (aids audit 3, 2026-11-17: each unit converted
-// only where code-identical).
+// Returns non-zero when |x| <= __float_epsilon[0] (used by carbody, cardmg, betarace, crashmode).
 #include "game/common.h"
 #include "game/floatops.h"
 

@@ -1,5 +1,7 @@
 #ifndef GAME_MCDIALOG_H
 #define GAME_MCDIALOG_H
+
+// Memory-card / NAND dialog configuration structs and modal dialog runner (mcdialog.cpp).
 #include "game/common.h"
 
 struct McMsg;

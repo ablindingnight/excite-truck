@@ -1,9 +1,7 @@
 #ifndef GAME_MIXER_H
 #define GAME_MIXER_H
-// A sound device (mixer.cpp's NullMixer, voicesnd's VoiceSoundMixer): creates the device Sounds and is told about
-// the listeners. sound.cpp and soundmgr.cpp define a few defaults; the vtable lives with mixer.cpp's vf14. Slot
-// signatures follow VoiceSoundMixer's overrides. One declaration for every unit (port ODR work, 2026-11-16).
-// vfXX names unproven.
+// Sound-device mixer base interface (implemented by NullMixer in mixer.cpp and VoiceSoundMixer in
+// voicesnd.cpp; defaults in sound.cpp and soundmgr.cpp). vfXX names unproven.
 #include "game/common.h"
 
 class Sound;

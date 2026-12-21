@@ -1,5 +1,7 @@
 #ifndef GAME_MUTPHOB_H
 #define GAME_MUTPHOB_H
+
+// Dynamic breakable/movable physics obstacle (MutPhob, derived from RigidBody; mutphob.cpp).
 #include "game/common.h"
 #include "game/rigid.h"
 #ifndef __MWERKS__

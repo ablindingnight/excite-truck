@@ -5,8 +5,8 @@
 
 struct IdealLineRes;
 
-// The set of lines the AI follows (ilresmgr's RacingLines is the one GetRacingLines returns). The destructor is the
-// LAST slot, so 0x08 is a plain virtual. One declaration for ilresmgr, deity and orbit (port vtable views, 2026-11-16).
+// AI centre-line and racing-line provider interface (implemented by ilresmgr; used by deity and orbit).
+// Note: the virtual destructor sits in the final slot.
 class PathSet {
 public:
     virtual IdealLineRes* GetLine(int i) = 0;              // 0x08 centre line

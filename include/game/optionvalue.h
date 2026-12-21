@@ -1,7 +1,7 @@
 #ifndef GAME_OPTIONVALUE_H
 #define GAME_OPTIONVALUE_H
-// OptionValue: one declaration for the units that each carried an identical copy (uiapi, uitable). Port ODR work,
-// 2026-11-16 (samesize.py). Names unproven.
+// Abstract interface for editable menu option values (implemented in uitable.cpp; driven by uiapi.cpp).
+// Names unproven.
 #include "game/common.h"
 
 class OptionValue {

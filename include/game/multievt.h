@@ -1,5 +1,7 @@
 #ifndef GAME_MULTIEVT_H
 #define GAME_MULTIEVT_H
+
+// Single-race and multiplayer event-selection menu entry points (multievt.cpp).
 #include "game/common.h"
 
 extern "C" {

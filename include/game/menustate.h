@@ -1,6 +1,7 @@
 #ifndef GAME_MENUSTATE_H
 #define GAME_MENUSTATE_H
 
+// Base handler state for menu widgets (used by popwarn, carpick, garage, and other menus).
 #include "game/common.h"
 #include "game/locale.h"
 #include "game/uistyle.h"
