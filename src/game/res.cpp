@@ -1483,8 +1483,6 @@ struct StreamBuf {
     s32 pos;              // offset 0x28
 };
 
-extern "C" void UpdateStreamBuf(StreamBuf* stream);
-
 extern "C" StreamBuf* CreateResourceStreamBuf(s32 size) {
     StreamBuf* b = (StreamBuf*)operator new(sizeof(StreamBuf), "resbuf");
     u8* data;

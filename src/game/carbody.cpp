@@ -58,6 +58,7 @@
 
 #include "game/carbody.h"
 #include "game/carmesh.h"
+#include "game/carres.h"
 #include "game/carelem.h"
 #include "game/cargear.h"
 #include "game/deity.h"
@@ -635,7 +636,6 @@ public:
 };
 
 extern "C" void NotifyCarDestroyed(s32 car);
-extern "C" void DecrementLayoutReference(CarLayout* layout);
 extern "C" void FreeCarFlappingParts(CarBody* car);
 
 CarBody::~CarBody(void) {

@@ -1595,7 +1595,6 @@ inline int StpImage::Frames(void) {
     return GetStampFrameCount(value);
 }
 
-extern "C" void ReleaseCanvas(gxCanvas*);
 inline CvsImage::~CvsImage(void) {
     if (value != 0) ReleaseCanvas(value);
 }

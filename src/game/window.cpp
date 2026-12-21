@@ -35,7 +35,6 @@ u32 GetWidgetGroupMask(int group);
 void AllowKeySound(void);
 void SetCanvasSize(gxCanvas* canvas, int w, int h);
 void FreeCanvasPixels(gxCanvas* canvas);
-void ReleaseCanvas(gxCanvas* canvas);
 int FindWidgetAtPosition(Window* win, s32 x, s32 y);
 void PlayWindowKeySound(Window* win, int key);
 int FindWindowWidgetIndex(Window* win, UIWidget* widget);

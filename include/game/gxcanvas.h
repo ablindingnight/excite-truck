@@ -41,6 +41,7 @@ s32 GetStampHeight(gxStamp* st);
 s32 GetStampFrameCount(gxStamp* st);
 void GetStampOffset(gxStamp* st, s32* ox, s32* oy);
 void DrawCanvasText(int x, int y, const char* str, u32 color);
+void ReleaseCanvas(gxCanvas* c);
 // Software canvas colors (defined in gxcanvas.cpp).
 extern const u32 gColorBlack;  // debug text shadow color (fonttext)
 extern const u32 gColorWhite;  // debug text color (fonttext)
