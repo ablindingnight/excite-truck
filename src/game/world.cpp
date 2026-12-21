@@ -30,8 +30,6 @@ struct RaceSetup;
 #include "game/physics.h"
 #include "game/efxman.h"
 
-// Address-only name kept private until the function has a proven role.
-extern "C" void FormatRaceTimes(void);
 #include "game/carrival.h"
 #include "game/swlmap.h"
 #include "game/water.h"

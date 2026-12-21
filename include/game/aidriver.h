@@ -4,6 +4,7 @@
 #include "game/common.h"
 
 class IDriver;
+class CollVolume;
 
 class RaceSetup;
 
@@ -23,6 +24,7 @@ IDriver* CreateAIDriver(void);
 IDriver* GetArenaDriverByType(u32 type);
 IDriver* CreateParkDriver(void);
 s32 GetRacingCarCount(void);
+CollVolume* CreateAICar(void);
 }
 
 #endif

@@ -29,4 +29,6 @@ void EmitDustTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 siz
 void EmitParticleTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 angVel);
 }
 
+extern u8 allow_particle_add;
+
 #endif

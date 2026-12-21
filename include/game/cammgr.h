@@ -7,6 +7,7 @@
 typedef int (*CamGate)(s32 x, s32 y);
 
 class CarBody;
+struct CamView;
 
 extern "C" {
 s32 GetBlimpCamMode(void);
@@ -36,6 +37,7 @@ void GetCameraPoseAndFov(int view_index, ValMatrix* out, f32* fov);
 void UpdateCamMode(CamRec* c, u8* own, int idx);
 f32 GetCamZoomTimer(int i);
 void SetCameraFarPlane(f32 farPlane);
+void UpdateCameraTracking(CamView* view, int idx);
 }
 
 extern u8 gTvCamInCar;

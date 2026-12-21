@@ -69,7 +69,6 @@ void HandleCarHitSObj(StaticCollObject* obj, const RVec3* pos, CarBody* car);
 
 
 extern "C" {
-void ScaleAndDrawDebugFrame(const ValMatrix* m, f32 sx, f32 sy, f32 sz, u32 color);
 int CollideSphereWithPoint(CollShape* shape, const RVec3* sphere_center, const RVec3* contact_point, int surface,
                            CollShape* other_shape, f32 sphere_radius);
 int CollideSpheresAt(CollShape* shape, const RVec3* sphere_center, CollShape* other_shape, const RVec3* other_center,
@@ -263,8 +262,6 @@ void NotifyCarHitWall(CollVolume* car, CollShape* wall) {
         ((SpringCar*)car)->HitWall(wall);
     }
 }
-
-void GetMassListWheelPos(int car, int wheel, ValVec3* out);  // wheel position (masslist.cpp)
 
 static inline int IsCarObj(const CollVolume* obj) {
     if (obj) {

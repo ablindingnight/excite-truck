@@ -44,9 +44,13 @@ void RestartPhysListeners(void);
 void NotifyPhysicsPaused(void);
 void AddPhysicsListener(IRaceListener* l);
 void RemovePhysicsListener(IRaceListener* listener);
+void FormatRaceTimes(void);
 }
 
 extern f32 gPhysicsTime;
 extern s32 gPhysicsFrame;
+extern s32 gPhysicsPauseRequest;
+extern s32 gPhysMessageSize;
+extern u8 gPhysicsPaused;
 
 #endif

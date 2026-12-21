@@ -94,6 +94,7 @@ void GetMassListArrays(MassSet** m, ContactSet** cs, CrossSet** cc, CxEntry** cx
 void PostUpdateAllCars(void);
 void SetMassListFlag(int car, u8 on);
 void fn_801BF1B4(void);
+void GetMassListWheelPos(int car, int i, ValVec3* out);
 }
 
 #endif

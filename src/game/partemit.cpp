@@ -112,8 +112,6 @@ void* search_sorted_array(const void* key, const void* base, u32 count, u32 size
 void DrawVisibleTerChunks(void);
 }
 
-extern u8 allow_particle_add;
-
 s32 gEmitterNameCount;  // effect names
 s32 gEmitterDefCount;  // emitter definitions
 u32* gFullScreenTints; // per-view fog overlay colour

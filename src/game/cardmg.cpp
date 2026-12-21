@@ -510,7 +510,6 @@ void CrashCar(CarBody* car) {
 }
 
 f32 gImpactDamageMultiplier = 4.0f;  // kind 0x73 hits only
-int CanCarBeDamaged(CarBody* car);
 
 // Which corner of the car a body-space point is nearest: 0/1 front left/right, 3/2 rear left/right.
 // Bug in the game: the rear branch tests `front` again (false there) instead of `left`, so a rear hit is always

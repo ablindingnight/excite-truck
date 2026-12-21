@@ -137,12 +137,8 @@ void ClearJumpCamStates(void);
 void EnableTrackCollision(void);
 void NetworkResetRace(void);
 void InitializeDamageSlots(void);
-void UpdateCameraTracking(CamView* view, int idx);
 }
 
-extern s32 gPhysicsPauseRequest;
-extern s32 gPhysMessageSize;
-extern u8 gPhysicsPaused;
 extern s32 gExternalImpulseCount;
 
 struct RPacket;
@@ -475,7 +471,6 @@ CollVolume* CreateWheelPhob(void) { return new ("WheelPhob") Wheel; }
 CollVolume* CreateMutablePhob(void) { return new ("MutablePhob") MutPhob; }
 
 CollVolume* BuildLocalPlayerCar(void);
-CollVolume* CreateAICar(void);
 CollVolume* CreateTrailer(void);
 CollVolume* CreateBall(void);
 CollVolume* CreateTrackObstacle(void);

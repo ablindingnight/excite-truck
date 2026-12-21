@@ -37,6 +37,7 @@ ValVec3 GetEffectNodeVector(const EfxInfo* model, const char* node, const char* 
 ValVec3 GetNodeVector3(const EfxInfo* model, const char* node, const char* key, ValVec3 def);
 ValMatrix* GetCarExhaustFrame(EfxInfo* model, int exhaust_index);
 EfxInfo* GetEffectInfo(s32 i);
+int FindEfxCarJoint(EfxInfo* model, const char* name, ValMatrix** out);
 }
 
 #endif

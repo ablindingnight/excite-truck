@@ -41,10 +41,7 @@ struct QuadIdx {
     u16 i[6];
 };
 
-extern "C" {
 // WeatherDef: game/weather.h.
-int FindEfxCarJoint(EfxInfo* model, const char* name, ValMatrix** frame);
-}
 
 
 

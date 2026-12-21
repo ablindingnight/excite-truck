@@ -134,6 +134,7 @@ void RunCareer(int which);
 void AddSneakerScores(void);
 s32 GetCareerPassingGrade(void);
 void CareerAdjustDamage(int, struct PlayerLook*);
+s32 GetCurrentSlotPoints(void);
 }
 
 void AchievementsCommitSession(void);

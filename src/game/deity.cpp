@@ -81,7 +81,6 @@ s32 gCarsByPlace[kRaceCarSlots];  // cars by place
 
 extern "C" {
 void PlaceCarAtLinePos(CarPlace* placement, const ILPos* line_pos, f32 side);
-void SetCarLink(CarBody* car, u32 v);
   // physics.cpp: the race seed
 CSubTaskMgr* CreateSubTaskManager(int a);
 

@@ -361,6 +361,8 @@ int CarBodyModeKey(int key);
 void CarBodyModeDraw(void);
 void RegisterRaceCar(CarBody* race_car, int i);
 CarBody* GetRaceCarRec(int i);
+int CanCarBeDamaged(CarBody* car);
+void SetCarLink(CarBody* car, u32 v);
 }
 
 // Construction order. GetRaceCarRec uses a separate table indexed by car number.
