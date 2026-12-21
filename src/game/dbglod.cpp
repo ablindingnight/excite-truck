@@ -26,6 +26,8 @@ struct DbgLog {
     int count;  // offset 0x80
 };
 
+// 38 keyboard scan codes followed by 0xFF. The first three match the LOD hint below.
+// DrawLodDebugInfo uses this address as a base for strings farther along in the data.
 // DUMP_DATA lbl_80339930 u8
 static u8 lbl_80339930[] = {
 #include "dumpdata/lbl_80339930.inc"
