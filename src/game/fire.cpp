@@ -1422,7 +1422,7 @@ void UpdateFireCarEffects(const EfxEntry* car_entry, int n) {
 
 int HandleFireEvent(const void* ev) {
     gTorchFireManager->Add((const TorchFire*)ev);
-    return 0x14;
+    return sizeof(TorchFire);
 }
 
 }  // extern "C"
