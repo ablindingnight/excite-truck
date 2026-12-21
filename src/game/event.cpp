@@ -65,7 +65,7 @@ void DispatchEventQueue(EventQueue* q) {
         if (len != -1) {
             pos += len + 1;
         } else {
-            GamePanic("world/event.cpp: No handler for evt type %d", *((u8*)q + pos + 4));
+            GamePanic("world/event.cpp: No handler for evt type %d", ((u8*)q->data)[pos]);
             break;
         }
     }
