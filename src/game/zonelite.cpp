@@ -127,10 +127,9 @@ void InitLapBanner(void) {
         GetStartLine(&gZoneLinePos, &gZoneLineDir);
         gZoneLineNormal = gZoneLineDir;
         Perpendicular(&gZoneLineNormal);
-        LapModel* m = gLapModels;
-        for (u32 i = 0; i < 4; i++, m++) {
-            if (ResourceExists(m->name)) {
-                m->model = mrModelLoad(m->name, 0, 0);
+        for (u32 i = 0; i < 4; i++) {
+            if (ResourceExists(gLapModels[i].name)) {
+                gLapModels[i].model = mrModelLoad(gLapModels[i].name, 0, 0);
             }
         }
         SetZoneLine(&gZoneLinePos, &gZoneLineDir);
