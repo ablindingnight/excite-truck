@@ -17,6 +17,7 @@
 #include "game/idealline.h"
 #include "game/stub16.h"
 #include "game/recordmgr.h"
+#include "game/vec3_inl.h"
 
 struct RaceOpts;
 
@@ -439,9 +440,7 @@ void UpdateWorld(void) {
     for (i = 0; i < gViewCount; i++) {
         CamView& v = gWorld->views[i];
         if (GetWorldRaceOpts()->flags & 2) {
-            v.pose.rot.x.x *= -1.0f;
-            v.pose.rot.x.y *= -1.0f;
-            v.pose.rot.x.z *= -1.0f;
+            ScaleVector(&v.pose.rot.x, v.pose.rot.x, -1.0f);
         }
         gViewCameras[i].cam = v.pose;
         gViewCameras[i].prev = gViewCameras[i].flags;
@@ -1044,12 +1043,8 @@ void LoadRaceWalls(RaceSetup* setup) {
                         PSVECCrossProduct(&mtx.rot.y, &mtx.rot.z, &mtx.rot.x);
                         mtx.pos.y += 125.0f;
                         if (right) {
-                            mtx.rot.x.x *= -1.0f;
-                            mtx.rot.x.y *= -1.0f;
-                            mtx.rot.x.z *= -1.0f;
-                            mtx.rot.z.x *= -1.0f;
-                            mtx.rot.z.y *= -1.0f;
-                            mtx.rot.z.z *= -1.0f;
+                            ScaleVector(&mtx.rot.x, mtx.rot.x, -1.0f);
+                            ScaleVector(&mtx.rot.z, mtx.rot.z, -1.0f);
                         }
                         box = new ("wallvol") BoxShape(BOX_WALL, 0.2f, 375.0f, len);
                         box->SetSurface(0x3EA);

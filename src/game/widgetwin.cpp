@@ -6,6 +6,7 @@
 #include "game/gtime.h"
 #include "game/unk_80127398.h"
 #include "game/rmemcard.h"
+#include "game/vec3_inl.h"
 
 // Address-only name kept private until the function has a proven role.
 extern "C" void fn_801282E8(void);
@@ -137,9 +138,7 @@ void RenderWidgetWindows(void) {
             SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
             v.Set(-(f32)w->x, w->y, 0.0f);
             MulVecM(&t, &v, &m.rot);
-            m.pos.x += t.x;
-            m.pos.y += t.y;
-            m.pos.z += t.z;
+            AddVec3(&m.pos, m.pos, t);
             SetRenderCamera(&m);
             SetUIPulseEnabled(w == gActiveWindow);
             DrawWindowContent(w);

@@ -6,6 +6,7 @@
 // Talks to: carmodel, model, res, world, ground.
 #include "game/shadowvol.h"
 #include "game/ground.h"
+#include "game/vec3_inl.h"
 
 struct Remap;
 #include "game/wheelmod.h"
@@ -367,22 +368,14 @@ void PoseWheelFromState(WheelMod* wheel, const CarDrawWheel* state, const ValMat
     wheel->spin = state->spin;
     int left = wheel->index == 0 || wheel->index == 2;
     MulVec(&wheel->mtx.pos, &pos, &car_frame->rot.x);
-    wheel->mtx.pos.x += car_frame->pos.x;
-    wheel->mtx.pos.y += car_frame->pos.y;
-    wheel->mtx.pos.z += car_frame->pos.z;
+    AddVec3(&wheel->mtx.pos, wheel->mtx.pos, car_frame->pos);
     wheel->mtx.rot = car_frame->rot;
     TurnEuler(&wheel->mtx.rot, RVec3(0.0f, 0.0f, state->camber_angle));
     TurnEuler(&wheel->mtx.rot, RVec3(0.0f, state->steer + (left ? 0.0f : 3.1415927f), 0.0f));
     if (!(FAbs(scale - 1.0f) <= __float_epsilon[0])) {
-        wheel->mtx.rot.x.x *= scale;
-        wheel->mtx.rot.x.y *= scale;
-        wheel->mtx.rot.x.z *= scale;
-        wheel->mtx.rot.y.x *= scale;
-        wheel->mtx.rot.y.y *= scale;
-        wheel->mtx.rot.y.z *= scale;
-        wheel->mtx.rot.z.x *= scale;
-        wheel->mtx.rot.z.y *= scale;
-        wheel->mtx.rot.z.z *= scale;
+        ScaleVector(&wheel->mtx.rot.x, wheel->mtx.rot.x, scale);
+        ScaleVector(&wheel->mtx.rot.y, wheel->mtx.rot.y, scale);
+        ScaleVector(&wheel->mtx.rot.z, wheel->mtx.rot.z, scale);
     }
 }
 
@@ -464,9 +457,7 @@ void RotateWheelForSpin(WheelMod* w, int lod, f32 spin) {
         TurnEuler(&m.rot, RVec3(spin * (left ? 1.0f : -1.0f), 0.0f, 0.0f));
     }
     f32 k = w->cls->scale;
-    m.rot.x.x *= k;
-    m.rot.x.y *= k;
-    m.rot.x.z *= k;
+    ScaleVector(&m.rot.x, m.rot.x, k);
     int model;
     if (fast) {
         model = l->fast[w->side];

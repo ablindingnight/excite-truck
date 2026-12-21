@@ -878,17 +878,13 @@ int CheckGateCrossing(ZoneCar* zone_car, int car) {
 int CheckGateProximity(const Gate* gate, const ValMatrix* car_frame, f32* distance_squared) {
     ZoneVec3 mid = gate->Center();
     ZoneVec3 d;
-    d.x = mid.x - car_frame->pos.x;
-    d.y = mid.y - car_frame->pos.y;
-    d.z = mid.z - car_frame->pos.z;
+    SubtractVec3(&d, mid, car_frame->pos);
     f32 dist2 = PSVECDotProduct(&d, &d);
     int r = 0;
     if (dist2 < 525.0f * 525.0f) {
         r = PSVECDotProduct(&d, &car_frame->rot.z) > -0.1f;
         if (!r) {
-            d.x = gate->b.x - car_frame->pos.x;
-            d.y = gate->b.y - car_frame->pos.y;
-            d.z = gate->b.z - car_frame->pos.z;
+            SubtractVec3(&d, gate->b, car_frame->pos);
             r = PSVECDotProduct(&d, &car_frame->rot.z) > -0.1f;
         }
         if (r && distance_squared) {
@@ -1834,23 +1830,15 @@ void ZoneMaster::DrawRing(const Gate* gate, int c) const {
     ValMatrix m;
     f32 s;
     m.pos = gate->Center();
-    m.rot.x.x = gate->a.x - gate->b.x;
-    m.rot.x.y = gate->a.y - gate->b.y;
-    m.rot.x.z = gate->a.z - gate->b.z;
+    SubtractVec3(&m.rot.x, gate->a, gate->b);
     PSVECNormalize(&m.rot.x, &m.rot.x);
     m.rot.y.Set(0.0f, 1.0f, 0.0f);
     PSVECCrossProduct(&m.rot.x, &m.rot.y, &m.rot.z);
     f32 size = 20.0f;
     s = PSVECDistance(&gate->a, &gate->b) / size;
-    m.rot.x.x *= s;
-    m.rot.x.y *= s;
-    m.rot.x.z *= s;
-    m.rot.y.x *= s;
-    m.rot.y.y *= s;
-    m.rot.y.z *= s;
-    m.rot.z.x *= s;
-    m.rot.z.y *= s;
-    m.rot.z.z *= s;
+    ScaleVector(&m.rot.x, m.rot.x, s);
+    ScaleVector(&m.rot.y, m.rot.y, s);
+    ScaleVector(&m.rot.z, m.rot.z, s);
     m.pos.y = gate->ringY;
     DrawModelMasked(ringModel, &m, -1, c);
 }

@@ -167,12 +167,8 @@ void Wheel::Update(void) {
         if (mtx.pos.y < -500.0f) {
             mtx.pos.y = -500.0f;
         }
-        avel.x *= 1.0f - 0.002f * 0.016683351f;
-        avel.y *= 1.0f - 0.002f * 0.016683351f;
-        avel.z *= 1.0f - 0.002f * 0.016683351f;
-        vel.x *= 1.0f - 0.02f * 0.016683351f;
-        vel.y *= 1.0f - 0.02f * 0.016683351f;
-        vel.z *= 1.0f - 0.02f * 0.016683351f;
+        ScaleVector(&avel, avel, 1.0f - 0.002f * 0.016683351f);
+        ScaleVector(&vel, vel, 1.0f - 0.02f * 0.016683351f);
         f32 spin = PSVECMag(&avel);
         int park = 1;
         if (spin > 0.01f) {
@@ -182,9 +178,7 @@ void Wheel::Update(void) {
             lean = Ft(Lbf(10.0f)) * lean;
             f32 len = PSVECMag(&t);
             f32 k = lean / ((1.0f > len) ? 1.0f : len);
-            t.x *= k;
-            t.y *= k;
-            t.z *= k;
+            ScaleVector(&t, t, k);
             AddTorque(t);
             AddTorque(RVec3(0.0f, 100.0f * (PSVECDotProduct(&mtx.rot.x, &vel) / spin), 0.0f));
             RVec3 pos = mtx.pos;

@@ -133,9 +133,7 @@ void DrawXraySuspensionSide(XraySide* suspension_side, const ValMatrix* root, co
     ValVec3 p;
     w = *wheel;
     f32 k = In(8.5f) * -suspension_side->side;
-    w.pos.x += root->rot.x.x * k;
-    w.pos.y += root->rot.x.y * k;
-    w.pos.z += root->rot.x.z * k;
+    w.pos.AddScaled(root->rot.x, k);
     hub = w;
     if (suspension_side->side > 0.0f) {
         TurnEuler(&hub.rot, RVec3(0.0f, 3.1415927f, 0.0f));

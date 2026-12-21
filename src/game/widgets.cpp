@@ -5,6 +5,7 @@
 #include "game/movieinfo.h"
 #include "game/res.h"
 #include "game/joy.h"
+#include "game/vec3_inl.h"
 
 struct gArtSet;
 #include "game/mem.h"
@@ -256,9 +257,7 @@ extern "C" {
 static inline void ChoiceApplyOffsetNew(ValMatrix* pose, const Vec* input) {
     ValVec3 translated;
     MulVecM(&translated, input, pose->rot);
-    pose->pos.x += translated.x;
-    pose->pos.y += translated.y;
-    pose->pos.z += translated.z;
+    AddVec3(&pose->pos, pose->pos, translated);
 }
 }
 

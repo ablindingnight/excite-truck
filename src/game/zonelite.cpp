@@ -22,6 +22,7 @@
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
 #include "game/eventtype.h"
+#include "game/vec3_inl.h"
 
 
 struct LapModel {
@@ -100,13 +101,9 @@ void SetZoneLine(const V2* pos, const V2* dir) {
     gZoneLineMatrix.pos.x = gZoneLineStart.x + gZoneLineMatrix.pos.x;
     gZoneLineMatrix.pos.y = yBase + gZoneLineMatrix.pos.y;
     gZoneLineMatrix.pos.z = gZoneLineStart.z + gZoneLineMatrix.pos.z;
-    gZoneLineMatrix.pos.x *= 0.5f;
-    gZoneLineMatrix.pos.y *= 0.5f;
-    gZoneLineMatrix.pos.z *= 0.5f;
+    ScaleVector(&gZoneLineMatrix.pos, gZoneLineMatrix.pos, 0.5f);
     gZoneLineMatrix.pos.y = StyleMaximum(gZoneLineStart.y, gZoneLineEnd.y);
-    gZoneLineMatrix.rot.x.x = gZoneLineEnd.x - gZoneLineStart.x;
-    gZoneLineMatrix.rot.x.y = gZoneLineEnd.y - gZoneLineStart.y;
-    gZoneLineMatrix.rot.x.z = gZoneLineEnd.z - gZoneLineStart.z;
+    SubtractVec3(&gZoneLineMatrix.rot.x, gZoneLineEnd, gZoneLineStart);
     gZoneLineMatrix.rot.x.y = 0.0f;
     gZoneLineMatrix.rot.y.x = 0.0f;
     gZoneLineMatrix.rot.y.y = 1.0f;
@@ -116,9 +113,7 @@ void SetZoneLine(const V2* pos, const V2* dir) {
     PSVECNormalize(&gZoneLineMatrix.rot.z, &gZoneLineMatrix.rot.z);
     PSVECCrossProduct(&gZoneLineMatrix.rot.z, &gZoneLineMatrix.rot.x, &gZoneLineMatrix.rot.y);
     if (GetWorldRaceOpts()->flags & 2) {
-        gZoneLineMatrix.rot.x.x *= -1.0f;
-        gZoneLineMatrix.rot.x.y *= -1.0f;
-        gZoneLineMatrix.rot.x.z *= -1.0f;
+        ScaleVector(&gZoneLineMatrix.rot.x, gZoneLineMatrix.rot.x, -1.0f);
     }
 }
 
