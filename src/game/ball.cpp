@@ -239,7 +239,7 @@ extern "C" void PushNearbyBodies(f32 radius, f32 force, const RVec3* center, Rig
                 RVec3 d;
                 SubtractVec3(&d, *center, other_body->mtx.pos);
                 f32 d2 = GetVec3SquaredLength(d);
-                if (d2 < radius * radius && d2 > 0.0001f) {
+                if (d2 < Sq(radius) && d2 > 0.0001f) {
                     f32 fall;
                     RVec3 at;
                     RVec3 imp;
@@ -314,7 +314,7 @@ void Ball::Init(BodyDesc* desc) {
     f32 skin = ball_desc->skin;
     f32 radius = In(ball_desc->radius);
     f32 k = Lbf(ball_desc->stiff) / 0.0254f;
-    f32 stiff = k * (kk * kk);
+    f32 stiff = k * Sq(kk);
     RVec3 c(0.0f, 0.0f, 0.0f);
     car = ball_desc->car;
     mtx.pos = Home(car);

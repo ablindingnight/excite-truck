@@ -533,7 +533,7 @@ void RingFireMan::Tick(FireRing* ring, f32 dt) {
     }
     ring->life = ring->life - dt;
     f32 a = GetRandomFloatInRange(0, -1.0f, 1.0f);
-    f32 s = sqrt(1.0f - a * a);
+    f32 s = sqrt(1.0f - Sq(a));
     f32 b = GetRandomFloatInRange(0, -s, s);
     RVec3 velocity(0.0f, 0.0f, 0.0f);
     ValVec3 emit_pos;

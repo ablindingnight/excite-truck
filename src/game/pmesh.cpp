@@ -177,7 +177,7 @@ int RaycastPMesh(PMesh* mesh, const ValVec3* org, const ValVec3* dir, f32* t, Va
     int hit = 0;
     for (int i = 0; i < mesh->numCells; i++) {
         PCell* c = &mesh->cells[i];
-        f32 r2 = c->radius * c->radius;
+        f32 r2 = Sq(c->radius);
         if (GetSquaredDistanceToLine(&c->center, org, dir) > r2) {
             continue;
         }

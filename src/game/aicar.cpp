@@ -1094,7 +1094,7 @@ void ComputeAiDriveTarget(AIDriver* driver, AITarget* target) {
             AITarget tmp = *target;
             ComputeAiOffsetTargetLine(driver, &tmp, t);
             f32 k = (driver->now.time - driver->times.start) / driver->startBlend;
-            LerpRVec3(driver, target, &tmp, target, k * k);
+            LerpRVec3(driver, target, &tmp, target, Sq(k));
         }
     }
     BlendAiToPitLine(driver, target);

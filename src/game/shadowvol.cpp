@@ -135,7 +135,7 @@ void UpdateShadowAlpha(void) {
         f32 d2 = PSVECSquareDistance(&camPos, &s->mtx.pos);
         d2 *= scale;
         f32 alpha;
-        if (d2 > s->radius * s->radius) {
+        if (d2 > Sq(s->radius)) {
             f32 dist = sqrt(d2);
             alpha = s->alpha;
             f32 t = (dist - s->radius - zero) / range;

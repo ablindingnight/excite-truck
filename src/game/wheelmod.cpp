@@ -162,7 +162,7 @@ void ParseWheelLodEntries(WheelClass* wheel_class, ValueNode* node, const char* 
         if (sscanf(node->GetValue(key), "%f %s", &dist, flags) != 2) {
             GamePanic("wheelmod: bad lod entry in %s: %s", file, node->GetValue(key));
         }
-        lod->dist2 = dist * dist;
+        lod->dist2 = Sq(dist);
         lod->spin = strchr(flags, 'y') != 0;
         lod++;
     }
@@ -219,11 +219,11 @@ void LoadWheelShadowModels(WheelShadow* shadow, ValueNode* node) {
             }
             shadow->lods[shadow->count].model = mrModelLoad(path, 0, 0);
             f32 d = node->GetFloat(key);
-            shadow->lods[shadow->count].dist = d * d;
+            shadow->lods[shadow->count].dist = Sq(d);
         }
         shadow->baseLen = node->GetFloat("base_len");
         f32 off = node->GetFloat("off_dist", 500.0f);
-        shadow->offDist2 = off * off;
+        shadow->offDist2 = Sq(off);
     } else {
         shadow->lods[0].model = mrModelLoad(node->GetValue("model"), 0, 0);
         shadow->lods[0].dist = 0.0f;
@@ -419,7 +419,7 @@ void DrawWheelShadow(WheelMod* wheel, const ValMatrix* wheel_frame, f32 height) 
 void DrawWheelGroundShadow(WheelMod* wheel, const ValMatrix* wheel_frame, s16 hint) {
     WheelShadow* s = &wheel->cls->shadow;
     f32 zoom = GetViewAspectScale(-1);
-    zoom = zoom * zoom;
+    zoom = Sq(zoom);
     f32 d2 = GetSquaredDistanceToCamera(&wheel->mtx.pos);
     d2 *= zoom;
     int i;
@@ -437,7 +437,7 @@ f32 GetTireRadius(WheelMod* w) { return w->cls->tireRadius; }
 
 int GetWheelLODFromDistance(WheelMod* w, const ValVec3* pos) {
     f32 zoom = GetViewAspectScale(-1);
-    zoom = zoom * zoom;
+    zoom = Sq(zoom);
     f32 d2 = GetSquaredDistanceToCamera(pos);
     d2 *= zoom;
     for (int i = 0; i < w->cls->numLods; i++) {

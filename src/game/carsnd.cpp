@@ -276,7 +276,7 @@ void CarSound::Update() {
             float x = vehicle->engineHeat;
             float level;
             manualBoost->PlayLoop();
-            level = 0.75f + 0.75f * (x * x);
+            level = 0.75f + 0.75f * Sq(x);
             manualBoost->SetVolume(speedAlpha);
             manualBoost->SetPitch(level);
         } else {

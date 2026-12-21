@@ -196,7 +196,7 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
     }
     if (!special && kind >= 8) allowed = false;
     CarBody* firstCar = GetCarBodyFromContact(first);
-    if (firstCar && allowed && impact * impact > 25000000.0f && GetVec3SquaredLength(relative) > 64.0f) {
+    if (firstCar && allowed && Sq(impact) > 25000000.0f && GetVec3SquaredLength(relative) > 64.0f) {
         CarBody* secondCar = second ? GetCarBodyFromContact(second) : 0;
         CollisionMessage message;
         float ay;

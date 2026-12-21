@@ -436,7 +436,7 @@ void DrawArrowMarker(const ValVec3* at, u32 color, f32 size) {
 
 static inline f32 Parab(f32 t, f32 w) {
     f32 x = t - w;
-    return 1.0f - x * x / (w * w);
+    return 1.0f - Sq(x) / Sq(w);
 }
 
 void DrawCarArrowMarker(int id) {

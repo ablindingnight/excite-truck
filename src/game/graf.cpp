@@ -490,7 +490,7 @@ void DrawTrackGraf(void) {
     }
 }
 
-void SetGrafCullDistanceBias(f32 distance_bias) { gGrafBoxCullParams[0] = distance_bias * distance_bias; }
+void SetGrafCullDistanceBias(f32 distance_bias) { gGrafBoxCullParams[0] = Sq(distance_bias); }
 
 
 void DrawSkyAndLightning(void) {

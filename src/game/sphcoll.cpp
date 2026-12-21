@@ -140,7 +140,7 @@ int CollideSpherePolyhedron(const ValVec3* sphere_center, PolyShape* shape, RVec
         f32 distance = PSVECDotProduct(&local_center, &plane->n) - plane->d;
         d = distance + a;
         if (d >= 0.001f) {
-            sum += d * d;
+            sum += Sq(d);
             q = &push[count++];
             q->n = plane->n;
             q->d = d;
@@ -156,7 +156,7 @@ int CollideSpherePolyhedron(const ValVec3* sphere_center, PolyShape* shape, RVec
         pen = curve->radius - m;
         if (m > 0.01f && pen > 0.001f) {
             q = &push[count++];
-            sum += pen * pen;
+            sum += Sq(pen);
             q->n.x = dd.x * (-1.0f / m);
             q->n.y = dd.y * (-1.0f / m);
             q->n.z = dd.z * (-1.0f / m);
@@ -867,7 +867,7 @@ int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, c
         d2 = PSVECSquareDistance(&sphere->world_center, &w);
     }
     f32 rr = box->Rad() + sphere->Rad();
-    if (d2 > rr * rr) {
+    if (d2 > Sq(rr)) {
         return 0;
     }
     f = *box->GetFrame();
@@ -1298,7 +1298,7 @@ int CollideCapsuleCapsule(TubeShape* tube, TubeShape* other_tube) {
     f32 rq = other_tube->Radius();
     f32 rp = tube->Radius();
     f32 r = rp + rq;
-    f32 r2 = r * r;
+    f32 r2 = Sq(r);
     if (PSVECDotProduct(&d, &d) < r2) {
         bool hit = false;
         hit |= CollideTubeAndCaps(tube, other_tube);
@@ -1334,7 +1334,7 @@ int IntersectRaySphere(const RVec3* from, const RVec3* dir, f32* t, RVec3* norma
     SubtractVec3(&m, *from, *sphere_center);
     f32 b = 2.0f * PSVECDotProduct(&m, dir);
     f32 mm = PSVECDotProduct(&m, &m);
-    f32 disc = b * b - 4.0f * (mm - sphere_radius * sphere_radius);
+    f32 disc = Sq(b) - 4.0f * (mm - Sq(sphere_radius));
     if (disc > 1e-5f) {
         f32 t0 = 0.5f * (-b - (f32)sqrt(disc));
         if (t0 >= 0.0f && t0 < *t) {
@@ -1896,8 +1896,8 @@ void BoxSphereShape::CollideGround(void) {
         sub += In(1.0f + s);
         if (sub > 0.0f) {
             f32 r = this->radius;
-            f32 area = 3.1415927f * (r * r);
-            f32 vol = 0.4f * ((4.0f / 3.0f * 3.1415927f) * r * (r * r));
+            f32 area = 3.1415927f * Sq(r);
+            f32 vol = 0.4f * ((4.0f / 3.0f * 3.1415927f) * r * Sq(r));
             f32 speed = PSVECMag(&bv);
             f32 dk = -area * (500.0f + 10.0f * speed);
             ScaleVector(&drag, bv, dk);
@@ -2029,7 +2029,7 @@ static inline void HitGroup(SphereGroup* group, SphereGroup* other_group) {
     }
     f32 dd = DistSq(&group->frame->pos, &other_group->frame->pos);
     f32 r = group->radius + other_group->radius;
-    if (dd < r * r) {
+    if (dd < Sq(r)) {
         UpdateSphereGroup(other_group);
         for (int i = 0; i < other_group->count; i++) {
             CollideSphereWithBox((SphereShape*)other_group->vols[i], group->child, 0, 0);
@@ -2319,7 +2319,7 @@ int TubeBase::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n
             AddScaledVec3(&on, *org, *axis, s);
             f32 d2 = PSVECSquareDistance(&hit, &on);
             f32 r = this->rad;
-            if (d2 < r * r) {
+            if (d2 < Sq(r)) {
                 SubtractVec3(n, hit, on);
                 f32 len = PSVECMag(n);
                 f32 k = 0.001f;
@@ -2573,7 +2573,7 @@ void RagdollShape::Collide(CollShape* other) {
     if (other->type == 'GRUP') {
         f32 dd = DistSq(&this->frame->pos, &other->frame->pos);
         f32 r = this->radius + other->Radius();
-        if (dd < r * r) {
+        if (dd < Sq(r)) {
             OrientedBoxShape* box = ((SphereGroup*)other)->child;
             RVec3 c = box->centre;
             RVec3 vel;
@@ -2604,7 +2604,7 @@ void RagdollShape::Collide(CollShape* other) {
     } else if (other->type == 'BOX ') {
         f32 dd = DistSq(&this->frame->pos, &(((BoxShape*)other)->GetFrame())->pos);
         f32 r = this->radius + ((BoxShape*)other)->Rad();
-        if (dd < r * r) {
+        if (dd < Sq(r)) {
             RVec3 vel;
             vel.x = 0.0f;
             vel.y = 0.0f;

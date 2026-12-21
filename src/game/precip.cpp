@@ -873,7 +873,7 @@ void Mist::Reset(void) {
 void Mist::Update(void) {
     f32 d2 = PSVECSquareDistance(&GetViewCamera(0)->pos, &center);
     f32 a;
-    if (d2 > rad * rad) {
+    if (d2 > Sq(rad)) {
         f32 dt = GetPrecipDeltaTime();
         ValPoint back;
         ValVec3 dv;
@@ -894,7 +894,7 @@ void Mist::Update(void) {
                 AddVec3(p, *p, dv);
             } else {
                 f32 r = EfxRandomFloat(-0.75f, 0.75f);
-                f32 s = 1.0f - r * r;
+                f32 s = 1.0f - Sq(r);
                 p->Set(center.x + side.x * r + back.x * s, center.y + EfxRandomFloat(0.0f, hit),
                        center.z + side.y * r + back.y * s);
             }

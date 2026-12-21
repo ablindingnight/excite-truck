@@ -514,7 +514,7 @@ void DustTrail::Emit(const EfxEntry* racer, int wheel) {
     EfxWheel* wh = &racer->car->wheels[wheel];
     bool rear;
     f32 a;
-    if (racer->dist > 48400.0f || wh->angular_speed * wh->angular_speed < 100.0f) {
+    if (racer->dist > 48400.0f || Sq(wh->angular_speed) < 100.0f) {
         return;
     }
     rear = wheel == 2 || wheel == 3;
@@ -531,7 +531,7 @@ void DustTrail::Emit(const EfxEntry* racer, int wheel) {
                 EmitDustTrail(medium, &p, &racer->car->vel, a);
             }
         }
-        if (rear && wh->angular_speed * wh->angular_speed > 900.0f) {
+        if (rear && Sq(wh->angular_speed) > 900.0f) {
             if (Full(st[racer->index].phase[wheel - 2])) {
                 paint->Add(&p, &racer->car->vel, a);
             }
@@ -877,7 +877,7 @@ WaterTrail::~WaterTrail(void) { DestroyParticleSystem(sys); }
 
 void WaterTrail::Emit(const EfxEntry* racer, int wheel) {
     EfxWheel* wh = &racer->car->wheels[wheel];
-    if (racer->dist > 2500.0f || wh->angular_speed * wh->angular_speed < 100.0f) {
+    if (racer->dist > 2500.0f || Sq(wh->angular_speed) < 100.0f) {
         return;
     }
     {
@@ -935,7 +935,7 @@ void MudTrail::Reset(void) {
 
 void MudTrail::Emit(const EfxEntry* racer, int wheel) {
     EfxWheel* wh = &racer->car->wheels[wheel];
-    if (racer->dist > 2500.0f || wh->angular_speed * wh->angular_speed < 100.0f) {
+    if (racer->dist > 2500.0f || Sq(wh->angular_speed) < 100.0f) {
         return;
     }
     {

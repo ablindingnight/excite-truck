@@ -819,12 +819,12 @@ f32 FindTrackCircleIntersection(LineFollower* track, const f32* center, f32 a, f
     f32 wrap = track->line->Length(0);
     if (a > b) {
         f32 span = b - (a - wrap);
-        if (span * span < kRegionEpsilonSq) {
+        if (Sq(span) < kRegionEpsilonSq) {
             return a;
         }
     } else {
         f32 span = b - a;
-        if (span * span < kRegionEpsilonSq) {
+        if (Sq(span) < kRegionEpsilonSq) {
             return a;
         }
     }
@@ -900,7 +900,7 @@ void CamRegion::Prepare(LineFollower* line) {
     f32 wrap;
     f32 rad = cam->radius;
     wrap = line->GetLine()->Length(0);
-    f32 r2 = rad * rad;
+    f32 r2 = Sq(rad);
     line->il.mode = camera_group_to_line_mode(cam->group);
     IdealPoint* first = line->GetLine()->Points();
     IdealPoint* seg;
@@ -919,7 +919,7 @@ void CamRegion::Prepare(LineFollower* line) {
         rel.y = s.y - center.y;
         f32 b = 2.0f * Dot2D(rel.x, rel.y, dir.x, dir.y);
         f32 c = Sq(rel.x) + Sq(rel.y) - r2;
-        f32 disc = b * b - 4.0f * a * c;
+        f32 disc = Sq(b) - 4.0f * a * c;
         d = __fabs(a);
         m = (f32)d;
         if (!(m <= __float_epsilon[0]) && disc > 0.0f) {

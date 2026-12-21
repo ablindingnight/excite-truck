@@ -579,7 +579,7 @@ void SparkSys::DrawAll(const ValMatrix* cam, const ValMatrix* prev) {
         ValVec3 d;
         f32 a = invLife * (now - s->t);
         // opaque white with the given alpha; the shared ARGB inline is the boundary (in place: DrawAll 100 -> 99.58)
-        u32 color = ARGB((int)(255.0f * (1.0f - a * a)), 0xFF, 0xFF, 0xFF);
+        u32 color = ARGB((int)(255.0f * (1.0f - Sq(a))), 0xFF, 0xFF, 0xFF);
         AddScaledVec3(&p, s->pos, s->vel, 5.0f * -dt);
         p.x -= prev->pos.x;
         p.y -= prev->pos.y;
@@ -664,7 +664,7 @@ void ShardSys::Draw(void) {
             ScaleVector(&a, s->axis, now - s->t);
             SetRotVec(&r, a);
             f32 d = PSVECDotProduct(&r.y, &light);
-            int al = (int)(192.0f * (d * d));
+            int al = (int)(192.0f * Sq(d));
             u32 color = ARGB(ClampByte(al), 0xFF, 0xFF, 0xFF);
             ValVec3 p;
             AddStripDrawVertex(s->pos.x, s->pos.y, s->pos.z, 0.0f, 1.0f, color, 0);

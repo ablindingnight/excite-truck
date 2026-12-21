@@ -611,8 +611,8 @@ PickupCounts CollectPickups(int player) {
             hi.y = MaxF(l.z, 0.0f) + 1.1f * dims->HalfZ();
             const f32 len = dims->half.z;
             const f32 wid = dims->half.x;
-            const f32 lengthSquared = len * len;
-            const f32 widthSquared = wid * wid;
+            const f32 lengthSquared = Sq(len);
+            const f32 widthSquared = Sq(wid);
             const f32 radiusSquared = widthSquared + lengthSquared;
             r = SqrtF(radiusSquared);
         }

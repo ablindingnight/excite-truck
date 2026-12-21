@@ -16,7 +16,7 @@ extern "C" void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t) {
         // Negates source quaternion a in place to take the shortest arc despite its const parameter.
         QuatScale((Quat*)a, a, -1.0f);
     }
-    f32 sinom = sqrtf(AbsD(1.0f - cosom * cosom));
+    f32 sinom = sqrtf(AbsD(1.0f - Sq(cosom)));
     if (FAbs(sinom) < __float_epsilon[0]) {
         *out = *a;
     } else {

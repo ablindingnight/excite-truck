@@ -202,7 +202,7 @@ BoneCmd* NewTextureScrollCmd(f32 a, f32 b, f32 c) {
     f32 v[3];
     v[0] = a;
     v[1] = b;
-    v[2] = 1.0f / (c * c);
+    v[2] = 1.0f / Sq(c);
     BoneMgr* m = gBoneManager;
     return m->NewCmd(1, v, 1, sizeof(v), 0, 0);
 }

@@ -44,7 +44,7 @@ void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2) {
             f32 d = PSVECDistance(p, eye);
             if (d < 225.0f) {
                 f32 k = 2.0f * d / 225.0f - 1.0f;
-                int a = (int)(196.0f * (1.0f - k * k));
+                int a = (int)(196.0f * (1.0f - Sq(k)));
                 int alpha = MinI(MaxI(a, 16), 196);
                 f32 w = 5.0f * (d - 25.0f) / 200.0f;
                 if (1.0f > w) {
@@ -74,7 +74,7 @@ void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2) {
             f32 d = PSVECDistance(pts, eye);
             if (d < 225.0f) {
                 f32 k = 2.0f * d / 225.0f - 1.0f;
-                int a = (int)(196.0f * (1.0f - k * k));
+                int a = (int)(196.0f * (1.0f - Sq(k)));
                 int alpha = MinI(MaxI(a, 16), 196);
                 f32 w = 5.0f * (d - 25.0f) / 200.0f;
                 if (1.0f > w) {

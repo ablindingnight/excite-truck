@@ -534,7 +534,7 @@ extern "C" {
 
 int IsWaterPoolVisible(WaterPool* pool) {
     f32 z = GetViewAspectScale(-1);
-    z = z * z;
+    z = Sq(z);
     f32 s = GetSquaredDistanceToCamera(&pool->center);
     s *= z;
     f32 lim = (250.0f + pool->radius) * (250.0f + pool->radius);
@@ -654,7 +654,7 @@ void SetPoolVertex(WaterPool* pool, PoolVtx* vertex, int x, int y) {
 void UpdateWaterSimulation(WaterPool* pool) {
     f32 damp = 0.9f + 0.1f * pool->desc.damping;
     f32 c = 4.5f * (1.0f - pool->desc.rate) * GetWorldFrameTime();
-    c = c * c;
+    c = Sq(c);
     f32 a = 2.0f - 4.0f * c;
     for (int y = 1; y < pool->ny - 1; y++) {
         for (int x = 1; x < pool->nx - 1; x++) {
@@ -724,7 +724,7 @@ void SplashBodyInPool(WaterPool* pool, const ValVec3* position, const ValVec3* v
         return;
     }
     f32 dy = position->y - pool->origin.y;
-    f32 depth = sqrt(body_radius * body_radius - dy * dy);
+    f32 depth = sqrt(Sq(body_radius) - Sq(dy));
     f32 speed = sqrtf(Len2(v.x, v.y));
     f32 inv = 1.0f / speed;
     AddScaled(&q, &d, depth * inv, &v);

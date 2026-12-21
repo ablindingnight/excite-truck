@@ -120,7 +120,7 @@ struct StuntEmitters {
         f32 g;
         f32 t;
         t = 0.3f;
-        t2 = t * t;
+        t2 = Sq(t);
         e.maxParticles = 300;
         e.maxLife = t;
         e.spewRate = 1.0f;

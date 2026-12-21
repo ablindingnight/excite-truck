@@ -25,7 +25,7 @@ int SolveQuadraticMotion(const Motion* m, f32* t, f32* miss) {
     f32 b = m->Dv();
     f32 c = m->Dp();
     if (!IsCatchupNearZero(a)) {
-        f32 disc = b * b - 4.0f * a * c;
+        f32 disc = Sq(b) - 4.0f * a * c;
         if (disc >= 0.0f) {
             f32 r[2];
             r[0] = (-b + (f32)sqrt(disc)) / (2.0f * a);
@@ -70,7 +70,7 @@ f32 ComputeCatchupAcceleration(const Motion* m) {
         } else {
             f32 dp = m->Dp();
             f32 dv = m->Dv();
-            r = dv * dv / (2.0f * dp);
+            r = Sq(dv) / (2.0f * dp);
             if (HasOppositeSigns(m->Dv(), m->Dp())) {
                 r = -r;
             }

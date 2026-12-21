@@ -238,7 +238,7 @@ void UpdateCameraRumble(CamLink* link, int paused, ValMatrix* pose, const ValVec
             u32 lap = trk->il.seg ? trk->il.seg->type : 3;
             d += trk->line->len[lap];
         }
-        if (d * d < gPassByRangeSq) {
+        if (Sq(d) < gPassByRangeSq) {
             f32 sq = PSVECSquareDistance(eye, car_pos);
             if (sq < best) {
                 best = sq;
@@ -292,7 +292,7 @@ void UpdateTracksideCamera(CamRec* c, const ValVec3& w, const ValVec3* eye, f32 
             u32 lap = trk->il.seg ? trk->il.seg->type : 3;
             d += trk->line->len[lap];
         }
-        if (d * d < gPassByRangeSq) {
+        if (Sq(d) < gPassByRangeSq) {
             f32 sq = PSVECSquareDistance(eye, car_pos);
             if (sq < best) {
                 best = sq;

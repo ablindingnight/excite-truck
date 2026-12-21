@@ -1115,7 +1115,7 @@ void PlayerDriver::ReadControls(void) {
             PcAddScaled(&f, &pushed->mtx.rot.z.x, &pushed->mtx.rot.y.x, 0.0f);
             ScaleVector(&f, f, forceScale * air);
             f32 b = input->Brake();
-            f32 q = lean * lean;
+            f32 q = Sq(lean);
             ScaleVector(&f, f, b);
             q = 1.0f - q;
             ScaleVector(&f, f, q);

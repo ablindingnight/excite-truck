@@ -1645,7 +1645,7 @@ static inline void AnimSetup(TrackAnimObj* anim_obj, AnimDesc* anim_desc, ValueN
         } else {
             anim_obj->liveRad2 = 100.0f;
         }
-        anim_obj->liveRad2 = anim_obj->liveRad2 * anim_obj->liveRad2;
+        anim_obj->liveRad2 = Sq(anim_obj->liveRad2);
     } else {
         anim_obj->state = 2;
         StartAnim(anim_obj);
@@ -1717,11 +1717,11 @@ inline void StaticObject::Draw(void) {
 
 inline void StaticObject::DrawShadow(void) {
     f32 s = GetViewAspectScale(-1);
-    f32 s2 = s * s;
+    f32 s2 = Sq(s);
     f32 dd = GetSquaredDistanceToCamera(&frame.pos);
     f32 d2 = dd * s2;
     f32 a;
-    if (d2 > shadow.cutoff * shadow.cutoff) {
+    if (d2 > Sq(shadow.cutoff)) {
         f32 d = (f32)sqrt(d2);
         a = LerpRange(0.0f, 5.0f, shadow.extend, 0.0f, d - shadow.cutoff);
     } else {

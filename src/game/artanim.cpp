@@ -535,7 +535,7 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
                 if (from_key->curve == 1) {
                     u = Ease(u);
                 } else if (from_key->curve == 2) {
-                    u = u * u;
+                    u = Sq(u);
                 } else if (from_key->curve == 3) {
                     u = 1.0f - (1.0f - u) * (1.0f - u);
                 }
