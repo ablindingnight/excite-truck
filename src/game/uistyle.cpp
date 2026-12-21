@@ -2,6 +2,7 @@
 // What it holds: UI styles ("styles.val") - text and box styles for menus, their margins and text width
 // measuring, including multi-line text ("UIStyle: too many styles").
 // Talks to: gtext, fonttext, gart, image, gxcanvas, uidraw.
+#include "game/argb.h"
 #include "game/locale.h"
 #include <stdlib.h>
 #include <stdio.h>
@@ -540,7 +541,7 @@ static inline f32 BlendStyleByte(u32 a, u32 b, f32 t) {
     return Lerp(af, bf, t);
 }
 static inline u32 PackStyleARGB(u32 alpha, u32 red, u32 green, u32 blue) {
-    return (alpha << 24) | ((red & 255) << 16) | ((green & 255) << 8) | (blue & 255);
+    return ARGB(alpha, red, green, blue);
 }
 u32 BlendStyleARGB(u32 a, u32 b, f32 t) {
     return PackStyleARGB(
@@ -901,7 +902,7 @@ u32 ParseUIStyleColor(const char* text) {
         u32 l = ((c2 & 255) | ((c1 & 255) << 8));
         result = l | h;
     } else if (n == 4)
-        result = ((c0 & 255) << 24) | ((c1 & 255) << 16) | ((c2 & 255) << 8) | (c3 & 255);
+        result = ARGB(c0, c1, c2, c3);
     else
         result = 0xFFFF00FF;
     return result;

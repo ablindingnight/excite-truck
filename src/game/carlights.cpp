@@ -3,6 +3,7 @@
 // apart from the node names and value keys.
 // Light nodes are named like "left headlight"; textures lights.tex and glowz.tex.
 // Talks to: efxman, mrender, texture, weather (night and rain).
+#include "game/argb.h"
 #include "game/raceopts.h"
 #include "game/common.h"
 #include "game/vec3_inl.h"
@@ -223,7 +224,7 @@ void DrawCarLights(void) {
                 f32 k = 1.0f - t;
                 DrawCarLightQuad(&position, &right, &up, (light->w + k * light->w) / 2.0f,
                                  (light->h + k * light->h) / 2.0f,
-                                 0x80000000 | light->r << 16 | light->g << 8 | light->b, -1);
+                                 ARGB(0x80, light->r, light->g, light->b), -1);
             }
         }
     }

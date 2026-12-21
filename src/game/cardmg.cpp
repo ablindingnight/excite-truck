@@ -931,10 +931,10 @@ void BreakOffDetachedParts(CarBody* car) {
 class CarDamageModuleTag : public ModuleTag {
 public:
     CarDamageModuleTag() {
-        gDamageParts[0].axis.x = -40.0f * 0.017453292f;
-        gDamageParts[1].axis.x = 40.0f * 0.017453292f;
-        gDamageParts[8].axis.y = 70.0f * 0.017453292f;
-        gDamageParts[9].axis.y = -70.0f * 0.017453292f;
+        gDamageParts[0].axis.x = DegToRad(-40.0f);
+        gDamageParts[1].axis.x = DegToRad(40.0f);
+        gDamageParts[8].axis.y = DegToRad(70.0f);
+        gDamageParts[9].axis.y = DegToRad(-70.0f);
     }
 };
 CarDamageModuleTag gCarDamageModuleTag;

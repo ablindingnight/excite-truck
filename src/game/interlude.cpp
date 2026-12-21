@@ -656,7 +656,7 @@ void LoadInterlude(const char* name) {
         case kIlEventCamera: {
             CamEvent* camera_event = event->AsCamera();
             f32 fov = node->GetFloat("fov", 90.0f);
-            camera_event->fov = 0.017453292f * fov;
+            camera_event->fov = DegToRad(fov);
             const ValVec3& o = node->GetVec3("origin");
             camera_event->pos.x = o.x;
             camera_event->pos.y = o.y;

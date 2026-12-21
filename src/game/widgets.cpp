@@ -2,6 +2,7 @@
 // multi-choice (Multi), list boxes, text input, art and 3D model views, MovieWidget (menu background movies,
 // "SW2Movie") - and their fade animations and notifications. Names are guesses apart from the strings.
 // Talks to: window, uiapi, uistyle, gtext, gart, image, gxcanvas, swfanim, movieinfo.
+#include "game/argb.h"
 #include "game/movieinfo.h"
 #include "game/res.h"
 #include "game/joy.h"
@@ -306,8 +307,7 @@ typedef char CycleListSize28_391[sizeof(CycleList) == 28 ? 1 : -1];
 
 extern "C" {
 static inline unsigned int PackArgb(int r, int g, int b, int a) {
-    return ((unsigned int)(unsigned char)a << 24) | ((unsigned int)(unsigned char)r << 16) |
-           ((unsigned int)(unsigned char)g << 8) | (unsigned char)b;
+    return ARGB(a, r, g, b);
 }
 }
 
