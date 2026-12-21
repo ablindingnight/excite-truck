@@ -505,15 +505,16 @@ void InitGroundVis(void) {
     dist[6] = 2.0f * (128.0f * gGroundCellSize);
     dist[7] = 256.0f * gGroundCellSize;
     f32 sum = dist[0];
-    int scale = 2;
+    int childSize = 2;
     f32* out = &gGroundLodDistances[1];
     f32* next = &dist[1];
     for (int i = 0; i < 7; i++) {
-        f32 size = *next;
-        f32 d = (1.4142f * (0.5f * gGroundCellSize)) * (f32)(scale * 2 + scale);
+        f32 spacing = *next;
+        // Minimum gap is the sum of the half-diagonals of a child and its parent.
+        f32 minGap = (1.4142f * (0.5f * gGroundCellSize)) * (childSize + 2 * childSize);
         *out = sum;
-        sum += MaxF(d, size);
-        scale *= 2;
+        sum += MaxF(minGap, spacing);
+        childSize *= 2;
         out++;
         next++;
     }
