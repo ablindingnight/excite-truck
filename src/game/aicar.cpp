@@ -1629,10 +1629,8 @@ void UpdateAiStuckRecovery(AIDriver* driver) {
     }
 }
 
-extern "C" int __fpclassifyf(f32 x);
-
-static inline int IsNan(f32 x) { return __fpclassifyf(x) == 1; }
-static inline int IsFinite(f32 x) { return __fpclassifyf(x) > 2; }
+static inline int IsNan(f32 x) { return isnan(x); }
+static inline int IsFinite(f32 x) { return isfinite(x); }
 
 void DecayAiPassNudge(AIDriver* driver) {
     driver->pass.nudge *= driver->pass.nudgeDecay;
