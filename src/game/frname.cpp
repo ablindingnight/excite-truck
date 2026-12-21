@@ -1,5 +1,5 @@
-// Friendly name screen (0x8025CE78-0x8025E034): the player name entry ("friendly_name") with the
-// car icons ("caricona.art", "caricons0.tex", ...). Names are guesses apart from the strings.
+// Friendly name screen: the player name entry ("friendly_name") with the car icons ("caricona.art",
+// "caricons0.tex", ...). Called by: recscreen. Names are guesses apart from the strings.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"

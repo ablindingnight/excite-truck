@@ -1,4 +1,5 @@
-// A stripped unit (0x80265D38-0x80265DCC): 21 empty virtual stubs and its statics. Names are guesses.
+// A stripped unit: 21 empty virtual stubs and its statics.
+// Called by: app, carinfo, escape, gameloop, netcar, phystask. Names are guesses.
 #include "game/common.h"
 
 struct RaceSetup;

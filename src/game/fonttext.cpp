@@ -1,5 +1,5 @@
-// Bitmap font text (0x801E4A2C-0x801E4E44): string widths, line heights and aligned, formatted
-// drawing, with a debug-text fallback when no font is loaded. Names are guesses.
+// Bitmap font text: string widths, line heights and aligned, formatted drawing, with a debug-text
+// fallback when no font is loaded. Called by: credits, gtext, replay, uistyle, widgets.
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"

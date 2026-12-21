@@ -1,5 +1,5 @@
-// Player tires (0x80279370-0x80279464): four tires for each of four players, reset to their defaults.
-// Names are guesses.
+// Player tires: four tires for each of four players, reset to their defaults.
+// Called by: cartype, playcar. Names are guesses.
 #include "game/common.h"
 #include "game/playertires.h"
 #include "game/moduletag.h"

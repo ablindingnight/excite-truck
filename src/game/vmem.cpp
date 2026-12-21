@@ -1,5 +1,5 @@
-// Virtual memory buffer (0x802E4C14-0x802E4D84): a heap block handed out by offset, plus a bounded string
-// copy. Names are guesses apart from the strings.
+// Virtual memory buffer: a heap block handed out by offset, plus a bounded string copy.
+// Names are guesses apart from the strings.
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/log.h"

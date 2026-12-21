@@ -1,5 +1,4 @@
-// A stripped unit (0x8023995C-0x802399AC): no code left, only its statics and the empty names of the three callback
-// items. Names are guesses.
+// A stripped unit: no code left, only its statics and the empty names of the three callback items.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"

@@ -1,5 +1,5 @@
-// Isolated profile research: 26 owning functions; initialized-data ownership
-// and full-source placement remain incomplete. Native component proofs are separate.
+// Player profile management: loading, saving, creating, deleting, and displaying profile slots
+// on memory card. Talks to: achieve, ident, mcsys, rmemcard, uiapi, locale. Called by: popwarn.
 #include "game/achieve.h"
 #include "game/mem.h"
 #include <stdio.h>

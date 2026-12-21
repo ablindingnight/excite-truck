@@ -1,4 +1,4 @@
-// A stripped unit (0x802DB2A0-0x802DB2D4): 10 empty functions and its statics. Names are guesses.
+// A stripped unit: 10 empty functions and its statics. Called by: gxcanvas, model, texture.
 #include "game/common.h"
 #include "game/moduletag.h"
 

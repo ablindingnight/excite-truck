@@ -1,5 +1,5 @@
 // Wireless privacy warning shown by name entry, and memory card status registration.
-// Where this unit begins and ends is unproven.
+// Called by: nameent. Where this unit begins and ends is unproven.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"

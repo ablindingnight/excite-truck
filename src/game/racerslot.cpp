@@ -1,5 +1,5 @@
-// Racer slots (0x8026A63C-0x8026B118): the four per-racer records built at start-up, the slot
-// constructor and the distance-along-axis helper. Names are guesses.
+// Racer slots: the four per-racer records built at start-up, the slot constructor and the
+// distance-along-axis helper. Called by: awards, betarace, cammgr, racing. Names are guesses.
 #include "game/amaster.h"
 #include "game/ground.h"
 #include "game/cammgr.h"

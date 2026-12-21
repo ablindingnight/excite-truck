@@ -1,6 +1,6 @@
-// Light walls (0x802A96E8-0x802A9F30): scrolling camera-facing light strips standing on a list of points,
-// fading out with distance from the camera, plus a single fading textured gate between two points. Names
-// are guesses.
+// Light walls: scrolling camera-facing light strips standing on a list of points, fading out with
+// distance from the camera, plus a single fading textured gate between two points.
+// Called by: tutorial, zone. Names are guesses.
 #include "game/common.h"
 #include "game/world.h"
 #include "game/tristrip.h"

@@ -1,5 +1,5 @@
-// Loading screen state (0x802445FC-0x8024497C): the menu state shown while a race loads; it fades
-// the music and the screen over its duration. Names are guesses apart from the layout name.
+// Loading screen state: the menu state shown while a race loads; it fades the music and the screen
+// over its duration. Names are guesses apart from the layout name.
 #include "game/loading.h"
 #include "game/common.h"
 #include "game/uidraw.h"

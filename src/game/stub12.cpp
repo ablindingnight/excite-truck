@@ -1,5 +1,5 @@
-// A stripped unit (0x80296058-0x802960A0): the car light set
-// constructor, 5 empty functions and its statics. Names are guesses.
+// A stripped unit: the car light set constructor, 5 empty functions and its statics.
+// Called by: gameloop. Names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"

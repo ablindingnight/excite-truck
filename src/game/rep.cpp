@@ -1,5 +1,5 @@
-// Registers a 12-byte memory-card chunk tagged 'Rep0' with no event callback
-// (0x80019864-0x80019898). The block contents are not yet identified.
+// Registers a 12-byte memory-card chunk tagged 'Rep0' with no event callback (contents unidentified).
+// Called by: app.
 #include "game/common.h"
 #include "game/moduletag.h"
 

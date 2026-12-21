@@ -1,6 +1,6 @@
-// Best-score records (0x80144E38-0x80144F40): a per-level table of 8 scores and the lookup that also
-// reports whether a slot holds the level's best. The table pointer and flag are never set by any other
-// unit. Names are guesses.
+// Best-score records: a per-level table of 8 scores and the lookup that also reports whether a slot
+// holds the level's best. The table pointer and flag are never set by any other unit.
+// Called by: racing. Names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
 

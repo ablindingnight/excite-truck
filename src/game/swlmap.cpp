@@ -1,5 +1,5 @@
-// The "swlmap" top-down map texture (0x802C26F0-0x802C2914): loads swlmap.tex, or makes a
-// 512x512 render target to draw it into. Names are guesses.
+// The "swlmap" top-down map texture: loads swlmap.tex, or makes a 512x512 render target to draw it
+// into. Called by: gmat, groundvis, objplace, tree, world, xlobj. Names are guesses.
 #include "game/common.h"
 #include "game/vidsetup.h"
 #include "game/mrender.h"
