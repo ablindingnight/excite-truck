@@ -88,7 +88,7 @@ CarTint gCarLighting;
 
 extern const f32 WheelTurnAngle;
 extern const f32 gWheelTurnScale = WheelTurnAngle;
-extern const s32 lbl_8055EBC0 = ARGB(0xFF, 0xFF, 0xFF, 0);
+extern const s32 kCarBoneYellow = ARGB(0xFF, 0xFF, 0xFF, 0);
 u8 gCarModelUpdateForced;
 CarModel* gPlayerCarModel;  // the player's own car
 
@@ -416,7 +416,7 @@ void DrawCarBoneSurfs(CarModel* m) {
         u32 mask = m->car->model_flags & bone_surface->mask;
         BoneArg arg;
         arg.a = m->GetColor();
-        arg.b = lbl_8055EBC0;
+        arg.b = kCarBoneYellow;
         if (FAbs(m->car->damage[0]) <= __float_epsilon[0]) {
             MarkBoneMgrDirty();
         }
