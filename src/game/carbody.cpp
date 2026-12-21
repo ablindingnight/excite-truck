@@ -185,45 +185,46 @@ u8 gZoneLimiterShown;  // the zone-mode limiter message was shown
 
 extern "C" {
 
-// Builds the engine torque curve from v = {hp, hp rpm, peak torque, torque rpm, redline rpm, idle torque}: a
-// parabola through the torque peak and the hp point below it, another from the peak down to 30% at redline.
+// v holds horsepower, power rpm, peak torque, torque rpm, idle rpm and drag.
+// The low side fits 30% of peak torque at idle. The high side fits the power point.
+// Both sides add back the linear drag term. Extra falloff starts at the power rpm.
 void BuildEngineTorqueCurve(EngineCurve* curve, const f32* v) {
-    f32 tq, idle, lin, top, red;  // names unproven
-    f32 r0, peak, hp, d, a, slope, con, low, peak2, b;
+    f32 powerPointTorque, highB, lin, peakRpm, idleRpm;  // names unproven
+    f32 torqueRpm, peak, hp, d, a, slope, con, low, peak2, b;
     curve->falloffStart = v[1];
     curve->drag = 1.3515152f * (v[5]);
     curve->peak = v[3];
-    tq = 5252.0f * v[0] / MaxF(v[1], 0.00001f);  // torque at the hp point
-    r0 = v[3];
+    powerPointTorque = 5252.0f * v[0] / MaxF(v[1], 0.00001f);  // torque at the hp point
+    torqueRpm = v[3];
     peak = 1.3515152f * v[2];
-    hp = 1.3515152f * tq;
+    hp = 1.3515152f * powerPointTorque;
     curve->floor = 0.0f;
-    d = curve->falloffStart;  /* Span from r0 to the falloff start. */
-    d = d - r0;
+    d = curve->falloffStart;  /* Span from peak torque to the falloff start. */
+    d = d - torqueRpm;
     a = (hp - peak) / MaxF(Sq(d), 0.00001f);
     // Parabolic torque curve derivative (unused in the final torque ramp below).
     slope = -2.0f * a;
     // Past falloffStart the torque falls by falloffRate per rpm.
     curve->falloffStart = 1.0f * curve->falloffStart;
     curve->falloffRate = hp / 8000.0f;
-    con = a * Sq(r0);
+    con = a * Sq(torqueRpm);
     low = 0.3f * v[2];
     peak2 = 1.3515152f * v[2];
     lin = -2.0f * a;
-    lin = lin * r0;
+    lin = lin * torqueRpm;
     curve->hiA = a;
     low = 1.3515152f * low;
-    idle = curve->drag;
-    idle = idle + lin;
+    highB = curve->drag;
+    highB = highB + lin;
     curve->hiC = peak + con;
-    curve->hiB = idle;
-    top = curve->peak;
-    red = v[4];
-    d = red - top;
+    curve->hiB = highB;
+    peakRpm = curve->peak;
+    idleRpm = v[4];
+    d = idleRpm - peakRpm;
     b = (low - peak2) / MaxF(Sq(d), 0.0001f);
     curve->loA = b;
-    curve->loB = curve->drag + -2.0f * b * top;
-    curve->loC = peak2 + b * Sq(top);
+    curve->loB = curve->drag + -2.0f * b * peakRpm;
+    curve->loC = peak2 + b * Sq(peakRpm);
 }
 static f32 RpmFromRad(f32 angular_speed) { return angular_speed / (6.2831855f / 60.0f); } /* Helper name unproven */
 
