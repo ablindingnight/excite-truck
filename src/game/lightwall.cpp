@@ -45,14 +45,7 @@ void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2) {
             if (d < 225.0f) {
                 f32 k = 2.0f * d / 225.0f - 1.0f;
                 int a = (int)(196.0f * (1.0f - k * k));
-                int lo = 16;
-                if (a > 16) {
-                    lo = a;
-                }
-                int alpha = 196;
-                if (lo < 196) {
-                    alpha = lo;
-                }
+                int alpha = MinI(MaxI(a, 16), 196);
                 f32 w = 5.0f * (d - 25.0f) / 200.0f;
                 if (1.0f > w) {
                     w = 1.0f;
@@ -88,14 +81,7 @@ void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2) {
             if (d < 225.0f) {
                 f32 k = 2.0f * d / 225.0f - 1.0f;
                 int a = (int)(196.0f * (1.0f - k * k));
-                int lo = 16;
-                if (a > 16) {
-                    lo = a;
-                }
-                int alpha = 196;
-                if (lo < 196) {
-                    alpha = lo;
-                }
+                int alpha = MinI(MaxI(a, 16), 196);
                 f32 w = 5.0f * (d - 25.0f) / 200.0f;
                 if (1.0f > w) {
                     w = 1.0f;
