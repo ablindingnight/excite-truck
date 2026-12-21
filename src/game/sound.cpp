@@ -32,7 +32,6 @@ extern "C" {
 }
 
 class GameSound;
-extern "C" void RouteSoundToPlayer(GameSound* sound, s32 player, int on);
 
 SoundManager* gSoundManagerPtr;  // sound manager
 u8 gNoSoundDevices;

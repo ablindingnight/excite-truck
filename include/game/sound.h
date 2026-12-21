@@ -204,6 +204,7 @@ Sound2D* CreateSound2D(const char* name, int cls);
 Sound2D* CreateSound2DInPlace(const char* name, int cls, void* mem, int );
 void DestroyGameSound(GameSound* sound);
 void LogSoundGrabFailure(const char* name);
+void RouteSoundToPlayer(GameSound* sound, s32 player, int on);
 }
 
 #endif

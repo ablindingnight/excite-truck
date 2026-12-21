@@ -265,7 +265,6 @@ BOOL AllExtremeCarsUnlocked2(void) {
     return AllExtremeCarsUnlocked();
 }
 
-BOOL IsCareerComplete(void);
 
 BOOL IsExtremeChassisUnlocked(void) {
     if (gAllUnlocked) {

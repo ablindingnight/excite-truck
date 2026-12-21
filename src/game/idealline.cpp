@@ -6,6 +6,7 @@
 // Talks to: ilresmgr and idealres (line data); used by aicar, deity, aiobst.
 #include "game/mem.h"
 #include "game/common.h"
+#include "game/physics.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -24,7 +25,6 @@ void FreeRacingLines(void);
 }
 
 
-extern f32 gPhysicsTime;  // current race time
 
 
 

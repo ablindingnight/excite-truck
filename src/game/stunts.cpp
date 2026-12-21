@@ -894,7 +894,6 @@ extern "C" {
 int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 min_height, int capacity);
 }  // extern "C"
 extern "C" {
-void RouteSoundToPlayer(GameSound* sound, int player, int on);
 }
 
 // One-shot stunts reported with a value (crashes).
