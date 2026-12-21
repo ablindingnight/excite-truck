@@ -21,6 +21,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
 #include "game/uivertex.h"
+#include "game/vec3_inl.h"
 
 
 
@@ -304,9 +305,7 @@ void UpdateBackgroundMatrix(Background* bg, f32 dt) {
     drift.y = bg->vy * dt;
     drift.z = 0.0f;
     if (bg->drifts) {
-        bg->mtx.pos.x += drift.x;
-        bg->mtx.pos.y += drift.y;
-        bg->mtx.pos.z += drift.z;
+        AddVec3(&bg->mtx.pos, bg->mtx.pos, drift);
     }
     // Make the turned rows square and one long again.
     ValVec3 z;

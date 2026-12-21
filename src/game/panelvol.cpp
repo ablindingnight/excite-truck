@@ -27,6 +27,7 @@
 #include "game/mathutil.h"
 
 #include "game/shapes.h"
+#include "game/vec3_inl.h"
 
 struct RPacket;
 class CollShape;
@@ -158,9 +159,7 @@ inline void UpdateSphereCenter(CollShape* shape, const RVec3* center) {
 inline void MoveFrameLocal(ValMatrix* m, const RVec3* v) {
     RVec3 t;
     MulVec(&t, v, &m->rot.x);
-    m->pos.x = m->pos.x + t.x;
-    m->pos.y = m->pos.y + t.y;
-    m->pos.z = m->pos.z + t.z;
+    AddVec3(&m->pos, m->pos, t);
 }
 
 inline void SetCollVolumeMatrix(CollVolume* volume, const ValMatrix* m) {

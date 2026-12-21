@@ -9,6 +9,7 @@
 #include "game/camproj.h"
 #include "game/mrender.h"
 #include "game/dashhelper.h"
+#include "game/vec3_inl.h"
 
 struct ILPos;
 class LineFollower;
@@ -889,9 +890,7 @@ void debug_event(void) {
                         CarBody* car = GetRaceCarRec(i);
                         if (car) {
                             ValVec3 d;
-                            d.x = car->world.pos.x - wait_event->pt.x;
-                            d.y = car->world.pos.y - wait_event->pt.y;
-                            d.z = car->world.pos.z - wait_event->pt.z;
+                            SubtractVec3(&d, car->world.pos, wait_event->pt);
                             if (PSVECDotProduct(&d, &car->vel) > 0.1f) {
                                 blocked = 0;
                             }
@@ -1010,9 +1009,7 @@ void debug_event(void) {
                         TurnEuler(&f.rot, RVec3(0.0f, tp->yaw, 0.0f));
                         f32 ox = off.x;
                         f32 oy = off.y;
-                        f.pos.x += f.rot.x.x * ox;
-                        f.pos.y += f.rot.x.y * ox;
-                        f.pos.z += f.rot.x.z * ox;
+                        f.pos.AddScaled(f.rot.x, ox);
                         f.pos.x += f.rot.z.x * oy;
                         f.pos.y += f.rot.z.y * oy;
                         f.pos.z += f.rot.z.z * oy;
@@ -1027,9 +1024,7 @@ void debug_event(void) {
                     break;
                 }
                 f32 spd = tp->speed;
-                place.vel.x = place.place.rot.z.x * spd;
-                place.vel.y = place.place.rot.z.y * spd;
-                place.vel.z = place.place.rot.z.z * spd;
+                ScaleVector(&place.vel, place.place.rot.z, spd);
                 car->SetState(&place);
                 if (CarTypeIsReal(car->def.type, 0) && (GetPhysicsRaceOpts()->type & 0x1400)) {
                     ResetTrailer(i);
@@ -1127,9 +1122,7 @@ void UpdateInterludeAiOrders(void) {
                 SetCarSteerInput(car, Clamp(0.1f * side + 0.9f * -car->avel.y, -1.0f, 1.0f));
                 if (order->kind == kIlHowFollow || order->kind == kIlHowLineFollow) {
                     ValVec3 rel;
-                    rel.x = lead->mtx.pos.x - car->mtx.pos.x;
-                    rel.y = lead->mtx.pos.y - car->mtx.pos.y;
-                    rel.z = lead->mtx.pos.z - car->mtx.pos.z;
+                    SubtractVec3(&rel, lead->mtx.pos, car->mtx.pos);
                     f32 gap = PSVECDotProduct(&rel, &car->mtx.rot.z) - order->z;
                     f32 carSpeed = car->speed;
                     f32 a = 0.5f + (order->speed - carSpeed);
@@ -1201,9 +1194,7 @@ static inline void MulVec(ValVec3* out, const ValVec3* in, Mat3* m) {
 static inline void AddRotated(ValVec3* acc, const ValVec3* in, Mat3* m) {
     ValVec3 d;
     MulVec(&d, in, m);
-    acc->x += d.x;
-    acc->y += d.y;
-    acc->z += d.z;
+    AddVec3(acc, *acc, d);
 }
 
 int ApplyInterludeCamera(CamView* view, int idx) {
@@ -1248,14 +1239,10 @@ int ApplyInterludeCamera(CamView* view, int idx) {
     view->pose.pos.z = gInterludePlayer.play.pos.z;
     view->pose.rot = gInterludePlayer.play.rot;
     ValVec3 move;
-    move.x = gInterludePlayer.play.v.x * dt;
-    move.y = gInterludePlayer.play.v.y * dt;
-    move.z = gInterludePlayer.play.v.z * dt;
+    ScaleVector(&move, gInterludePlayer.play.v, dt);
     AddRotated(&view->pose.pos, &move, &view->pose.rot);
     ValVec3 turn;
-    turn.x = gInterludePlayer.play.av.x * dt;
-    turn.y = gInterludePlayer.play.av.y * dt;
-    turn.z = gInterludePlayer.play.av.z * dt;
+    ScaleVector(&turn, gInterludePlayer.play.av, dt);
     Mat3 r;
     SetRotVec(&r, turn);
     Mat3Mul(&view->pose.rot, &r, &view->pose.rot);
@@ -1410,13 +1397,9 @@ void AddInterludeCameraEvent(void) {
         CalculateRelativeTransform(&rel, gInterludeCameraEnd, &gInterludeCameraStart);
         MtxToRotVec(rel.rot, &camera_event->av);
         f32 inv1 = 1.0f / gInterludeCamTransitionTime;
-        camera_event->av.x *= inv1;
-        camera_event->av.y *= inv1;
-        camera_event->av.z *= inv1;
+        ScaleVector(&camera_event->av, camera_event->av, inv1);
         f32 inv2 = 1.0f / gInterludeCamTransitionTime;
-        camera_event->v.x = rel.pos.x * inv2;
-        camera_event->v.y = rel.pos.y * inv2;
-        camera_event->v.z = rel.pos.z * inv2;
+        ScaleVector(&camera_event->v, rel.pos, inv2);
     } else {
         camera_event->av.x = 0.0f;
         camera_event->av.y = 0.0f;

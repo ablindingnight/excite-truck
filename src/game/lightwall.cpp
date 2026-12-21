@@ -53,20 +53,14 @@ void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2) {
                 u32 c = (alpha << 24) | rgb;
                 ValVec3 v;
                 f32 s = 0.5f * -w;
-                v.x = p->x + right->x * s;
-                v.y = p->y + right->y * s;
-                v.z = p->z + right->z * s;
+                AddScaledVec3(&v, *p, *right, s);
                 AddStripDrawVertex(v.x, v.y, v.z, 0.0f, v0, c, 0);
-                v.x += right->x * w;
-                v.y += right->y * w;
-                v.z += right->z * w;
+                v.AddScaled(*right, w);
                 AddStripDrawVertex(v.x, v.y, v.z, 1.0f, v0, c, 0);
                 v.y += 105.0f;
                 AddScaledVec3(&v, v, *right, -w);
                 AddStripDrawVertex(v.x, v.y, v.z, 0.0f, v1, color & 0xFFFFFF, 1);
-                v.x += right->x * w;
-                v.y += right->y * w;
-                v.z += right->z * w;
+                v.AddScaled(*right, w);
                 AddStripDrawVertex(v.x, v.y, v.z, 1.0f, v1, color & 0xFFFFFF, 1);
             }
         }
@@ -89,23 +83,17 @@ void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2) {
                 u32 c = (alpha << 24) | (color & 0xFFFFFF);
                 ValVec3 v;
                 f32 s = 2.0f * -w;
-                v.x = pts->x + right->x * s;
-                v.y = pts->y + right->y * s;
-                v.z = pts->z + right->z * s;
+                AddScaledVec3(&v, *pts, *right, s);
                 AddScaledVec3(&v, v, cam->rot.z, 0.1f);
                 AddStripDrawVertex(v.x, v.y, v.z, 0.0f, v0, c, 0);
                 s = 4.0f * w;
-                v.x += right->x * s;
-                v.y += right->y * s;
-                v.z += right->z * s;
+                v.AddScaled(*right, s);
                 AddStripDrawVertex(v.x, v.y, v.z, 1.0f, v0, c, 0);
                 v.y += 105.0f;
                 AddScaledVec3(&v, v, *right, 4.0f * -w);
                 AddStripDrawVertex(v.x, v.y, v.z, 0.0f, v1, color & 0xFFFFFF, 1);
                 s = 4.0f * w;
-                v.x += right->x * s;
-                v.y += right->y * s;
-                v.z += right->z * s;
+                v.AddScaled(*right, s);
                 AddStripDrawVertex(v.x, v.y, v.z, 1.0f, v1, color & 0xFFFFFF, 1);
             }
         }
@@ -123,9 +111,7 @@ void DrawGateBarSegment(const ValVec3* from, const ValVec3* to, s32 tex, f32 fad
     if (PSVECSquareDistance(&seg.a, &seg.b) < len * len) {
         len -= seg.Length();
         ValVec3 dir;
-        dir.x = seg.a.x - seg.b.x;
-        dir.y = seg.a.y - seg.b.y;
-        dir.z = seg.a.z - seg.b.z;
+        SubtractVec3(&dir, seg.a, seg.b);
         PSVECNormalize(&dir, &dir);
         AddScaledVec3(&seg.a, seg.a, dir, len / 2);
         AddScaledVec3(&seg.b, seg.b, dir, -len / 2);

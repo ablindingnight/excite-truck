@@ -532,9 +532,7 @@ void ApplyObstacleSpinFriction(Obstacle* ob) {
     } else if (ad > 0.01f) {
         imp = -d / 2.0f;
     }
-    ob->avel.x = ob->avel.x + ob->mtx.rot.z.x * imp;
-    ob->avel.y = ob->avel.y + ob->mtx.rot.z.y * imp;
-    ob->avel.z = ob->avel.z + ob->mtx.rot.z.z * imp;
+    AddScaledVec3(&ob->avel, ob->avel, ob->mtx.rot.z, imp);
 }
 
 }  // extern "C"
@@ -569,12 +567,8 @@ void Obstacle::Update(void) {
             vel.z = 0.0f;
         } else if (!hold_rest_pose) {
             RigidBody::Update();
-            vel.x *= 1.0f - 0.01f * 0.016683351f;
-            vel.y *= 1.0f - 0.01f * 0.016683351f;
-            vel.z *= 1.0f - 0.01f * 0.016683351f;
-            avel.x *= 1.0f - 0.01f * 0.016683351f;
-            avel.y *= 1.0f - 0.01f * 0.016683351f;
-            avel.z *= 1.0f - 0.01f * 0.016683351f;
+            ScaleVector(&vel, vel, 1.0f - 0.01f * 0.016683351f);
+            ScaleVector(&avel, avel, 1.0f - 0.01f * 0.016683351f);
             if (spin_friction_limit > 0.0f) {
                 ApplyObstacleSpinFriction(this);
             }
@@ -690,12 +684,8 @@ public:
         RVec3 push;
         RVec3 at;
         f32 s = mass / (1.0f / 59.94f);
-        push.x = velocity_delta->x * s;
-        push.y = velocity_delta->y * s;
-        push.z = velocity_delta->z * s;
-        at.x = mtx.pos.x + local_offset->x;
-        at.y = mtx.pos.y + local_offset->y;
-        at.z = mtx.pos.z + local_offset->z;
+        ScaleVector(&push, *velocity_delta, s);
+        AddVec3(&at, mtx.pos, *local_offset);
         OnHit(&push, &at, 100, 0);
     }
     virtual void SetState(const ValMatrix* pose, const RVec3& linear_velocity, const RVec3& angular_velocity) {
@@ -843,9 +833,7 @@ void FencePole::Reset(void) {
                         v->pos.x = b.x * (1.0f - t);
                         v->pos.y = b.y * (1.0f - t);
                         v->pos.z = b.z * (1.0f - t);
-                        v->pos.x += a.x * t;
-                        v->pos.y += a.y * t;
-                        v->pos.z += a.z * t;
+                        v->pos.AddScaled(a, t);
                         v->mass = 1.0f;
                         v->collision_radius = 1.0f;
                     }
@@ -882,9 +870,7 @@ void FencePole::Update(void) {
         vel.x = 0.0f;
         vel.y = 0.0f;
         vel.z = 0.0f;
-        avel.x *= 0.9f;
-        avel.y *= 0.9f;
-        avel.z *= 0.9f;
+        ScaleVector(&avel, avel, 0.9f);
         ValVec3 c;
         PSVECCrossProduct(&mtx.rot.y, &restPose.rot.y, &c);
         if (mtx.rot.y.y < 0.92f) {
@@ -983,9 +969,7 @@ void AttachHitch(Hitch* hitch, const RVec3* a, RigidBody* other, const RVec3* b,
     } else {
         wb = *b;
     }
-    d.x = wb.x - wa.x;
-    d.y = wb.y - wa.y;
-    d.z = wb.z - wa.z;
+    SubtractVec3(&d, wb, wa);
     hitch->stretch = PSVECMag(&d);
     f32 len = hitch->stretch;
     InitHitch(hitch, b, other, a, x, y);
@@ -1010,9 +994,7 @@ void ApplyJointSpringDamping(Hitch* hitch) {
     } else {
         wb = hitch->at;
     }
-    d.x = wb.x - wa.x;
-    d.y = wb.y - wa.y;
-    d.z = wb.z - wa.z;
+    SubtractVec3(&d, wb, wa);
     f32 len = PSVECMag(&d);
     hitch->horizontal_length = (f32)sqrt(Sq(d.x) + Sq(d.z));
     f32 stretch = len - hitch->stretch;
@@ -1028,9 +1010,7 @@ void ApplyJointSpringDamping(Hitch* hitch) {
         force.x = zero;
         force.y = zero;
         force.z = zero;
-        dir.x = d.x * inv;
-        dir.y = d.y * inv;
-        dir.z = d.z * inv;
+        ScaleVector(&dir, d, inv);
         hitch->owner->VelAt(&va, &wa);
         if (hitch->other) {
             hitch->other->VelAt(&vb, &wb);
@@ -1039,24 +1019,16 @@ void ApplyJointSpringDamping(Hitch* hitch) {
             vb.y = 0.0f;
             vb.z = 0.0f;
         }
-        dv.x = vb.x - va.x;
-        dv.y = vb.y - va.y;
-        dv.z = vb.z - va.z;
+        SubtractVec3(&dv, vb, va);
         f32 c = hitch->damp;
-        force.x = dv.x * c;
-        force.y = dv.y * c;
-        force.z = dv.z * c;
+        ScaleVector(&force, dv, c);
         if (len > hitch->stretch) {
             f32 k = hitch->k * (len - hitch->stretch);
-            force.x = force.x + dir.x * k;
-            force.y = force.y + dir.y * k;
-            force.z = force.z + dir.z * k;
+            AddScaledVec3(&force, force, dir, k);
         }
         hitch->owner->AddForceAt(force, wa);
         if (hitch->other) {
-            force.x *= -1.0f;
-            force.y *= -1.0f;
-            force.z *= -1.0f;
+            ScaleVector(&force, force, -1.0f);
             hitch->other->AddForceAt(force, wa);
         }
     }
@@ -1073,9 +1045,7 @@ void HitVisit::Visit(Obstacle* obstacle) {
 
     RVec3 push;
     f32 scale = 5.0f;
-    push.x = v.x * scale;
-    push.y = v.y * scale;
-    push.z = v.z * scale;
+    ScaleVector(&push, v, scale);
     RVec3 adjusted(Lerp(at.x, obstacle->mtx.pos.x, 0.8f), Lerp(at.y, obstacle->mtx.pos.y, 0.8f),
                    Lerp(at.z, obstacle->mtx.pos.z, 0.8f));
 

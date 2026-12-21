@@ -23,6 +23,7 @@
 #include "game/gvec4.h"
 #include "game/mvec4.h"
 #include "game/masslist.h"
+#include "game/vec3_inl.h"
 
 // These uncalled, reconstructed functions retain 0.0f and 1.0f before -1.0f in this unit's constant order.
 // That order does not prove original functions, their bodies or their source placement. Names unproven.
@@ -233,9 +234,7 @@ void ResetMassListCar(int car, const ValMatrix* mtx, f32 forward_speed) {
     s->torque_accumulator = MassVec(0.0f, 0.0f, 0.0f);
     s->force_accumulator = MassVec(0.0f, 0.0f, 0.0f);
     ValVec3 v;
-    v.x = mtx->rot.z.x * forward_speed;
-    v.y = mtx->rot.z.y * forward_speed;
-    v.z = mtx->rot.z.z * forward_speed;
+    ScaleVector(&v, mtx->rot.z, forward_speed);
     s->vel = v;
     s->angular_velocity = MassVec(0.0f, 0.0f, 0.0f);
     GVec4 k(x->wheel_radii);
@@ -263,9 +262,7 @@ void ResetMassListCar(int car, const ValMatrix* mtx, f32 forward_speed) {
         in.Set(x->wheel_anchors[i].x, x->wheel_anchors[i].y, x->wheel_anchors[i].z);
         ValVec3 out;
         MulVecM(&out, &in, &mtx->rot);
-        out.x += mtx->pos.x;
-        out.y += mtx->pos.y;
-        out.z += mtx->pos.z;
+        AddVec3(&out, out, mtx->pos);
         c->wheel[i] = out;
     }
     memset(e, 0, sizeof(CxEntry));
@@ -297,14 +294,10 @@ void BlendCarContact(int car, int i, const RVec3* pt, const RVec3* n) {
     const ValVec3& normal = cs->nrm[i];
     RVec3 nrm(normal.x, normal.y, normal.z);
     RVec3 d;
-    d.x = p.x - ref.x;
-    d.y = p.y - ref.y;
-    d.z = p.z - ref.z;
+    SubtractVec3(&d, p, ref);
     f32 base = PSVECDotProduct(&d, &nrm);
     RVec3 e;
-    e.x = p.x - pt->x;
-    e.y = p.y - pt->y;
-    e.z = p.z - pt->z;
+    SubtractVec3(&e, p, *pt);
     f32 pen = PSVECDotProduct(&e, n) - base;
     if (pen > 0.2f || PSVECDotProduct(n, &nrm) < -0.2f) {
         return;

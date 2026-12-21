@@ -9,6 +9,7 @@
 #include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 #include "game/plainvec.h"
+#include "game/vec3_inl.h"
 
 extern "C" {
 
@@ -28,15 +29,11 @@ int ProjectToGroundPlane(const ValVec3* from, const ValVec3* at, ValVec3* outPos
     if (!ProjectToGround(flags, from, &ground_pos, &n, material)) {
         return 0;
     }
-    d.x = at->x - ground_pos.x;
-    d.y = at->y - ground_pos.y;
-    d.z = at->z - ground_pos.z;
+    SubtractVec3(&d, *at, ground_pos);
     dist = PSVECDotProduct(&n, &d);
     if (FAbs(dist) < maxDist) {
         f32 t = -dist;
-        outPos->x = at->x + n.x * t;
-        outPos->y = at->y + n.y * t;
-        outPos->z = at->z + n.z * t;
+        AddScaledVec3(outPos, *at, n, t);
         outNormal->x = n.x;
         outNormal->y = n.y;
         outNormal->z = n.z;

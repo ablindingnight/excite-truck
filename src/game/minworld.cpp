@@ -124,12 +124,8 @@ void KeepBodyOnRing(MassSet* body, f32 speed) {
             f32 u3 = Mul(u * u, u);
             f32 v3 = Mul(v * v, v);
             // Two complete scaled-vector additions; keep each lane X then Z.
-            a.x = a.x + axisX.x * u3;
-            a.y = a.y + axisX.y * u3;
-            a.z = a.z + axisX.z * u3;
-            a.x = a.x + axisZ.x * v3;
-            a.y = a.y + axisZ.y * v3;
-            a.z = a.z + axisZ.z * v3;
+            AddScaledVec3(&a, a, axisX, u3);
+            AddScaledVec3(&a, a, axisZ, v3);
             ScaleVector(&a, a, 0.98f);
         }
         body->angular_velocity = a;

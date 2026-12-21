@@ -214,12 +214,8 @@ void MutPhob::Update(void) {
         SwingMutPhobUpright(this, now);
     } else if (now < time + maxLife) {
         RigidBody::Update();
-        vel.x *= 1.0f - 0.01f * 0.016683351f;
-        vel.y *= 1.0f - 0.01f * 0.016683351f;
-        vel.z *= 1.0f - 0.01f * 0.016683351f;
-        avel.x *= 1.0f - 0.01f * 0.016683351f;
-        avel.y *= 1.0f - 0.01f * 0.016683351f;
-        avel.z *= 1.0f - 0.01f * 0.016683351f;
+        ScaleVector(&vel, vel, 1.0f - 0.01f * 0.016683351f);
+        ScaleVector(&avel, avel, 1.0f - 0.01f * 0.016683351f);
     } else {
         ParkMutPhob(this);
         nImp = 0;
@@ -359,9 +355,7 @@ void SwingMutPhobUpright(MutPhob* chunk, f32 now) {
         k = (0.0f < k) ? 0.0f : k;
         k = 0.9f + k;
         k = (0.0f > k) ? 0.0f : k;
-        chunk->avel.x *= k;
-        chunk->avel.y *= k;
-        chunk->avel.z *= k;
+        ScaleVector(&chunk->avel, chunk->avel, k);
         AddScaledVec3(&chunk->avel, chunk->avel, axis, 0.2f);
         chunk->mtx.pos = chunk->home.pos;
         chunk->CollVolume::Transform();

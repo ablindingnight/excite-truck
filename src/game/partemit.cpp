@@ -412,9 +412,7 @@ void CalculateSpawnParameters(SpawnParams* params, const EmitterDef* emitter, co
     f32 k = emitter->speedScale * PSVECMag(&spawn->vel);
     k = MinF(1.0f, k);
     params->count = emitter->spewK + emitter->spewM * k;
-    params->pos.x = spawn->pos.x + emitter->offset.x;
-    params->pos.y = spawn->pos.y + emitter->offset.y;
-    params->pos.z = spawn->pos.z + emitter->offset.z;
+    AddVec3(&params->pos, spawn->pos, emitter->offset);
     params->vel.Set(spawn->vel.x * emitter->vScale.x, spawn->vel.y * emitter->vScale.y,
                     spawn->vel.z * emitter->vScale.x);
     params->pt.x = emitter->ptK.x + emitter->ptM.x * k;
@@ -458,12 +456,8 @@ void ApplyEmitterFog(const EmitterDef* emitter, const Spawn* spawn) {
         ValMatrix v = *GetViewCamera(i);
         RVec3 p;
         RVec3 diff;
-        p.x = spawn->pos.x + emitter->offset.x;
-        p.y = spawn->pos.y + emitter->offset.y;
-        p.z = spawn->pos.z + emitter->offset.z;
-        diff.x = p.x - v.pos.x;
-        diff.y = p.y - v.pos.y;
-        diff.z = p.z - v.pos.z;
+        AddVec3(&p, spawn->pos, emitter->offset);
+        SubtractVec3(&diff, p, v.pos);
         f32 r2 = Sq(emitter->radius);
         f32 d2 = PSVECDotProduct(&diff, &diff);
         if (d2 < r2) {
@@ -493,9 +487,7 @@ int HandleEmitterSpawnEvent(const void* ev) {
             if (d->chunk.enabled) {
                 SpawnParticleChunks(d, &se);
             }
-            se.pos.x = se.pos.x + d->dpos.x;
-            se.pos.y = se.pos.y + d->dpos.y;
-            se.pos.z = se.pos.z + d->dpos.z;
+            AddVec3(&se.pos, se.pos, d->dpos);
         }
     }
     return 0x20;

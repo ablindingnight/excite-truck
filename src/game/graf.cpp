@@ -26,6 +26,7 @@
 #include "game/groundvis.h"
 #include "game/efxman.h"
 #include "game/trackobj.h"
+#include "game/vec3_inl.h"
 
 class MList;  // mlist.cpp: the batched render lists
 
@@ -499,9 +500,7 @@ void DrawSkyAndLightning(void) {
             ValMatrix cam;
             GetRenderCamera(&cam);
             f32 s = 1.0f - gParallaxScale;
-            cam.pos.x *= s;
-            cam.pos.y *= s;
-            cam.pos.z *= s;
+            ScaleVector(&cam.pos, cam.pos, s);
             cam.rot.Identity();
             DrawWholeModel(gSkyModel, &cam);
         }

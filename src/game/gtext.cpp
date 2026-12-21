@@ -1,5 +1,6 @@
 #include "game/mem.h"
 #include "game/floatval.h"
+#include "game/vec3_inl.h"
 
 struct TTHeader;
 #include <stdio.h>
@@ -264,9 +265,7 @@ void DrawUiArtItems(const ValMatrix* xform) {
             p.Set(art_item->x, art_item->y, art_item->z);
             if (xform) {
                 MulVecM(&p, &p, &xform->rot);
-                p.x += xform->pos.x;
-                p.y += xform->pos.y;
-                p.z += xform->pos.z;
+                AddVec3(&p, p, xform->pos);
             }
             f32 context_scale = GetTopUIContext()->scale;
             context_scale = (context_scale > 0.001f) ? context_scale : 0.001f;

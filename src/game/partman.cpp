@@ -842,12 +842,8 @@ void PartSys::DrawSprites(Particle* particle, int n) {
     t0 = gParticleTime;
     ValVec3 d1;
     ValVec3 d2;
-    d1.x = cam->rot.y.x - cam->rot.x.x;
-    d1.y = cam->rot.y.y - cam->rot.x.y;
-    d1.z = cam->rot.y.z - cam->rot.x.z;
-    d2.x = cam->rot.y.x + cam->rot.x.x;
-    d2.y = cam->rot.y.y + cam->rot.x.y;
-    d2.z = cam->rot.y.z + cam->rot.x.z;
+    SubtractVec3(&d1, cam->rot.y, cam->rot.x);
+    AddVec3(&d2, cam->rot.y, cam->rot.x);
     QuadBatch batch;
     for (i = 0; i < n; particle++, i++) {
         f32 t;
@@ -863,9 +859,7 @@ void PartSys::DrawSprites(Particle* particle, int n) {
         m = *GetCameraMatrix();
         ValVec3 d;
         u32 color;
-        d.x = m.pos.x - pos.x;
-        d.y = m.pos.y - pos.y;
-        d.z = m.pos.z - pos.z;
+        SubtractVec3(&d, m.pos, pos);
         f32 ratio = GetVec3SquaredLength(d) / (1.0f + farDist * farDist);
         fade = Clamp(nearAlpha + ratio * (1.0f - nearAlpha), 0.0f, 1.0f);
         b = Byte(255.0f * (blueConst + blueRamp * t));
@@ -911,9 +905,7 @@ void PartSys::DrawAnimated(Particle* particle, int n) {
         Integrate(&pos, particle, age);
         ValMatrix m = *GetCameraMatrix();
         ValVec3 d;
-        d.x = m.pos.x - pos.x;
-        d.y = m.pos.y - pos.y;
-        d.z = m.pos.z - pos.z;
+        SubtractVec3(&d, m.pos, pos);
         f32 ratio = GetVec3SquaredLength(d) / (1.0f + farDist * farDist);
         f32 fade = Clamp(nearAlpha + ratio * (1.0f - nearAlpha), 0.0f, 1.0f);
         u32 color = ARGB(Byte(particle->size * (fade * (255.0f * (alphaConst + alphaRamp * t)))),
@@ -964,9 +956,7 @@ void PartSys::DrawRotating(Particle* particle, int n) {
         RotateParticleAxes(&a, &b, ang, cam);
         ValMatrix m = *GetCameraMatrix();
         ValVec3 d;
-        d.x = m.pos.x - pos.x;
-        d.y = m.pos.y - pos.y;
-        d.z = m.pos.z - pos.z;
+        SubtractVec3(&d, m.pos, pos);
         f32 ratio = GetVec3SquaredLength(d) / (1.0f + farDist * farDist);
         f32 fade = Clamp(nearAlpha + ratio * (1.0f - nearAlpha), 0.0f, 1.0f);
         TVtx q[4];

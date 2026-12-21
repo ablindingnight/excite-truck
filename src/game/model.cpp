@@ -150,9 +150,7 @@ static inline bool IsQueued(u32 type) {
 
 static inline void Transform(ValVec3* out, const ValVec3* in, const ValMatrix* frame) {
     MulVecM(out, in, &frame->rot);
-    out->x = out->x + frame->pos.x;
-    out->y = out->y + frame->pos.y;
-    out->z = out->z + frame->pos.z;
+    AddVec(out, out, &frame->pos);
 }
 
 extern "C" {

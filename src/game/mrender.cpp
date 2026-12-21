@@ -28,6 +28,7 @@
 #include <math.h>
 #include "game/texture.h"
 #include "game/model.h"
+#include "game/vec3_inl.h"
 
 
 extern "C" {
@@ -205,9 +206,7 @@ void SetupCameraOrientation(ValMatrix* cam, const ValVec3* eye, const ValVec3* t
     up.y = 1.0f;
     up.z = 0.0f;
     cam->pos = *eye;
-    cam->rot.z.x = target->x - eye->x;
-    cam->rot.z.y = target->y - eye->y;
-    cam->rot.z.z = target->z - eye->z;
+    SubtractVec3(&cam->rot.z, *target, *eye);
     PSVECNormalize(&cam->rot.z, &cam->rot.z);
     PSVECCrossProduct(&up, &cam->rot.z, &cam->rot.x);
     PSVECNormalize(&cam->rot.x, &cam->rot.x);
@@ -475,9 +474,7 @@ int TestPointVisibility(const ValVec3* center, u8* visible, f32* depth, f32 radi
     }
     ValMatrix* c = &gRenderCamera;
     ValVec3 d;
-    d.x = center->x - c->pos.x;
-    d.y = center->y - c->pos.y;
-    d.z = center->z - c->pos.z;
+    SubtractVec3(&d, *center, c->pos);
     f32 z = PSVECDotProduct(&d, &c->rot.z);
     if (z < gCameraNear - radius || z > gCameraFar + radius) {
         return 0;
@@ -736,14 +733,10 @@ void DrawListWrapper::Add(int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t) {
         f32 dist = PSVECDistance(&pos, &p);
         if (dist > radius) {
             ValVec3 d;
-            d.x = p.x - pos.x;
-            d.y = p.y - pos.y;
-            d.z = p.z - pos.z;
+            SubtractVec3(&d, p, pos);
             PSVECNormalize(&d, &d);
             f32 grow = 0.5f * (dist - radius);
-            pos.x += d.x * grow;
-            pos.y += d.y * grow;
-            pos.z += d.z * grow;
+            pos.AddScaled(d, grow);
             radius = 0.5f * (radius + dist);
         }
     }

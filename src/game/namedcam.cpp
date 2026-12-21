@@ -34,6 +34,7 @@
 #include "game/ease.h"
 #include <math.h>
 #include "game/nearzero.h"
+#include "game/vec3_inl.h"
 
 // A named camera setup ("namedcam" entries in the camera file).
 struct NamedCam {
@@ -297,9 +298,7 @@ void StartReturnToCarCam(int slot) {
     CamOffset o = kReturnToCarCamOffset;
     rel.pos.Set(o.pos.x, o.pos.y, o.pos.z);
     f32 scale = src->car->scale;
-    rel.pos.x *= scale;
-    rel.pos.y *= scale;
-    rel.pos.z *= scale;
+    ScaleVector(&rel.pos, rel.pos, scale);
     SetRotVec(&rel.rot, RVec3(DegToRad(o.rot.x), DegToRad(o.rot.y), DegToRad(o.rot.z)));
     MulRigidMtx(&gReturnToCarCamFrames[slot], rel, &car);
     CalculateRelativeTransform(&gReturnToCarCamFrames[slot], gReturnToCarCamFrames[slot], &look);
@@ -380,9 +379,7 @@ int GetNamedCameraPose(const char* name, ValMatrix* out, f32* fov) {
 static inline void MoveCamLocal(ValMatrix* cam, const ValVec3* step) {
     ValVec3 offset;
     MulVecM(&offset, step, &cam->rot);
-    cam->pos.x += offset.x;
-    cam->pos.y += offset.y;
-    cam->pos.z += offset.z;
+    AddVec3(&cam->pos, cam->pos, offset);
 }
 
 // Points a camera at a target, level with the ground. Helper name unproven.

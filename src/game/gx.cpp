@@ -55,6 +55,7 @@
 #include "game/unk_80127398.h"
 #include "game/mrender.h"
 #include "game/discerr.h"
+#include "game/vec3_inl.h"
 
 // GXColor: the SDK's.
 
@@ -969,9 +970,7 @@ void SetGxCamera(const ValMatrix* cam) {
     mag = MaxF(mag, 0.05f);
     f32 inv = 1.0f / mag;
     gGxModelViewDirty = 1;
-    gGxCameraSide.x *= inv;
-    gGxCameraSide.y *= inv;
-    gGxCameraSide.z *= inv;
+    ScaleVector(&gGxCameraSide, gGxCameraSide, inv);
 }
 
 void SetGxAmbientMap(GXTex* p) { gGxAmbientMap = p; }
@@ -1372,31 +1371,23 @@ void UpdateViewportSettings(void) {
 void SetupLightWithDirection(GXLightObj* l, const ValVec3* pos, const ValVec3* cam, GXColor color, f32 radius) {
     GXInitLightColor(l, color);
     ValVec3 d;
-    d.x = pos->x + cam->x;
-    d.y = pos->y + cam->y;
-    d.z = pos->z + cam->z;
+    AddVec3(&d, *pos, *cam);
     f32 mag = PSVECMag(&d);
     mag = MaxF(mag, 0.001f);
     f32 inv = -1.0f / mag;
-    d.x *= inv;
-    d.y *= inv;
-    d.z *= inv;
+    ScaleVector(&d, d, inv);
     GXInitSpecularDirHA(l, cam->x, cam->y, -cam->z, d.x, d.y, -d.z);
     GXInitLightAttn(l, 0.0f, 0.0f, 1.0f, radius / 2.0f, 0.0f, 1.0f - radius / 2.0f);
 }
 
 void SetupGxLights(void) {
     ValVec3 d;
-    d.x = gGxModelMatrix.pos.x - gGxCamera.pos.x;
-    d.y = gGxModelMatrix.pos.y - gGxCamera.pos.y;
-    d.z = gGxModelMatrix.pos.z - gGxCamera.pos.z;
+    SubtractVec3(&d, gGxModelMatrix.pos, gGxCamera.pos);
     f32 mag = PSVECMag(&d);
     mag = MaxF(mag, 0.001f);
     f32 inv = 1.0f / mag;
     gGxLightCount = 0;
-    d.x *= inv;
-    d.y *= inv;
-    d.z *= inv;
+    ScaleVector(&d, d, inv);
     if (gGxPointLightCount > 0) {
         PointLight* p = gGxPointLights;
         GXLightObj* o = gGxLightObjs;
@@ -1722,9 +1713,7 @@ void InvertCameraMatrix(void) {
     out->rot = m->rot;
     out->rot.Transpose();
     MulVecT(&out->pos, &m->pos, &m->rot);
-    out->pos.x *= -1.0f;
-    out->pos.y *= -1.0f;
-    out->pos.z *= -1.0f;
+    ScaleVector(&out->pos, out->pos, -1.0f);
     GXSetCurrentMtx(GX_PNMTX0);
 }
 
@@ -1992,18 +1981,10 @@ void DrawVisTestQuad(VisTest* t, f32 r, const ValVec3* c, const ValVec3* a, cons
     u32 col = (alpha << 24) | (color & 0xFFFFFF);
     u16 i[6] = {0, 1, 2, 1, 2, 3};
     TVtx v[4];
-    v[0].pos.x = c->x + a->x * r;
-    v[0].pos.y = c->y + a->y * r;
-    v[0].pos.z = c->z + a->z * r;
-    v[1].pos.x = c->x + b->x * r;
-    v[1].pos.y = c->y + b->y * r;
-    v[1].pos.z = c->z + b->z * r;
-    v[2].pos.x = c->x + b->x * -r;
-    v[2].pos.y = c->y + b->y * -r;
-    v[2].pos.z = c->z + b->z * -r;
-    v[3].pos.x = c->x + a->x * -r;
-    v[3].pos.y = c->y + a->y * -r;
-    v[3].pos.z = c->z + a->z * -r;
+    AddScaledVec3(&v[0].pos, *c, *a, r);
+    AddScaledVec3(&v[1].pos, *c, *b, r);
+    AddScaledVec3(&v[2].pos, *c, *b, -r);
+    AddScaledVec3(&v[3].pos, *c, *a, -r);
     v[0].color = v[1].color = v[2].color = v[3].color = col;
     v[0].u = v[2].u = 0.0f;
     v[1].u = v[3].u = 1.0f;
