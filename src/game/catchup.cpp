@@ -85,21 +85,24 @@ f32 ComputeCatchupAcceleration(const Motion* m) {
 
 f32 ComputeCatchupAccelerationWithStop(const Motion* m) {
     f32 t;
-    f32 component;
-    if ((component = m->v2) > 0.0f && (component = m->a2) < 0.0f && SolveQuadraticMotion(m, &t, 0)) {
-        f32 a2v = m->a2;
-        f32 stop = -m->v2 / a2v;
-        if (stop <= t) {
-            f32 square = stop * stop;
-            f32 advance = m->p2 + stop * m->v2;
-            f32 p = advance + 0.5f * m->a2 * square;
-            Motion stopped_motion = *m;
-            stopped_motion.p2 = p;
-            stopped_motion.a2 = 0.0f;
-            stopped_motion.v2 = 0.0f;
-            f32 r = ComputeCatchupAcceleration(&stopped_motion);
-            gCatchupCase += 6;
-            return r;
+    f32 v2 = m->v2;
+    if (v2 > 0.0f) {
+        f32 a2 = m->a2;
+        if (a2 < 0.0f && SolveQuadraticMotion(m, &t, 0)) {
+            f32 a2v = m->a2;
+            f32 stop = -m->v2 / a2v;
+            if (stop <= t) {
+                f32 square = stop * stop;
+                f32 advance = m->p2 + stop * m->v2;
+                f32 p = advance + 0.5f * m->a2 * square;
+                Motion stopped_motion = *m;
+                stopped_motion.p2 = p;
+                stopped_motion.a2 = 0.0f;
+                stopped_motion.v2 = 0.0f;
+                f32 r = ComputeCatchupAcceleration(&stopped_motion);
+                gCatchupCase += 6;
+                return r;
+            }
         }
     }
     return ComputeCatchupAcceleration(m);
