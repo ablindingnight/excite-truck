@@ -3,6 +3,7 @@
 // guesses apart from the config key and texture.
 // Texture sfsquare.tex, switch "show_ground_sfline". Talks to: idealline, ground, mrender, texture.
 #include "game/common.h"
+#include "game/v2ops.h"
 
 struct DrawListWrapper;
 #include "game/pathset.h"
@@ -72,8 +73,7 @@ void DrawSFLineSquare(s16* h, V2* o, const V2* a, const V2* b, f32 size, f32 alp
 // Projects (a - b) onto dir.
 f32 ProjectVectorOntoDirection(const V2* dir, const V2* a, const V2* b) {
     V2 d;
-    d.x = a->x - b->x;
-    d.y = a->y - b->y;
+    CalculateVectorDifference(&d, a, b);
     f32 dx = dir->x;
     f32 dy = dir->y;
     return dx * d.x + dy * d.y;

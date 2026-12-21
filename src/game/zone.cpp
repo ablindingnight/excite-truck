@@ -68,6 +68,7 @@
 #include "game/round.h"
 #include "game/stopsound.h"
 #include "game/dashhelper.h"
+#include "game/v2ops.h"
 
 const char* GetTrackResourceFileName(void);
 extern "C" {
@@ -1171,8 +1172,7 @@ void ProjectGateOntoLine(Gate* gate, Gate* prev, Gate* next) {
         d.y = pb.y - pa.y;
         len = sqrt(d.x * d.x + d.y * d.y);
         inv = 1.0f / len;
-        d.x *= inv;
-        d.y *= inv;
+        ScaleVector2f(&d, &d, inv);
         r.SetXZ(*p);
         e.x = r.x - pa.x;
         e.y = r.y - pa.y;
@@ -2281,8 +2281,7 @@ inline int ZoneMaster::HandleKey(int p, int key) {
         len = sqrt(Len2(tan.x, tan.y));
         f32 mag = (f32)__fabs(len);
         if (!(mag <= __float_epsilon[0])) {
-            tan.x *= half / len;
-            tan.y *= half / len;
+            ScaleVector2f(&tan, &tan, half / len);
         }
         DebugPrint("\ttan %.2f, %.2f", tan.x, tan.y);
         DebugPrint("end");

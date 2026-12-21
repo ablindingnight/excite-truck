@@ -2,6 +2,7 @@
 #include "game/partman.h"
 #include "game/gx.h"
 #include "game/tristrip.h"
+#include "game/v2ops.h"
 
 struct EfxInfo;
 #include "game/ground.h"
@@ -882,8 +883,7 @@ void Mist::Update(void) {
         back.y = v.z;
         dv.z = v.z * dt;
         f32 k = -rad * (1.0f / (f32)sqrt(Len2(back.x, back.y)));
-        back.x *= k;
-        back.y *= k;
+        ScaleVector2f(&back, &back, k);
         ValPoint side = back;
         f32 t = side.x;
         side.x = side.y;

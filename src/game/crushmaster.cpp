@@ -67,6 +67,7 @@
 #include <math.h>
 #include "game/stopsound.h"
 #include "game/dashhelper.h"
+#include "game/v2ops.h"
 
 // Art animation player (artanim.cpp).
 struct ArtXform;  // artanim.cpp
@@ -373,8 +374,7 @@ V2 FindClearCrushSpot(const V2* center, int tries, f32 start_radius, f32 radius_
         o.x = r;
         o.y = 0.0f;
         Rotate(&o, GetRandomFloatInRange(3, 0.0f, 6.2831855f));
-        p.x = center->x + o.x;
-        p.y = center->y + o.y;
+        AddVector2D(&p, center, &o);
         if (IsCrushPositionClear(p)) {
             break;
         }
@@ -784,8 +784,7 @@ static inline void SpotDst(ValVec3* dst, const ValVec3* position) {
 static inline void NormV2(V2* d) {
     f32 len = sqrt(Len2(d->x, d->y));
     len = MaxF(0.01f, len);
-    d->x *= 1.0f / len;
-    d->y *= 1.0f / len;
+    ScaleVector2f(d, d, 1.0f / len);
 }
 
 
@@ -1140,8 +1139,7 @@ inline void CrushTarget::PickTarget(int car, f32 base, f32 max_angle, f32 min_an
             f32 len = sqrt(Len2(dir.x, dir.y));
             if (!(FAbs(len) <= __float_epsilon[0])) {
                 f32 k = dist / len;
-                dir.x *= k;
-                dir.y *= k;
+                ScaleVector2f(&dir, &dir, k);
             }
         }
         Rotate(&dir, GetRandomFloatInRange(3, DegToRad(min_angle), DegToRad(max_angle)));

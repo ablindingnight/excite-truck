@@ -26,6 +26,7 @@
 #include "game/cartypes.h"
 #include "game/vecmul.h"
 #include "game/vec3_inl.h"
+#include "game/v2ops.h"
 
 extern "C" {
 }
@@ -106,8 +107,7 @@ void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
     V2C d;
     V2 screen;
     V2C size(bg->w, bg->h);
-    corner.x = origin.x + size.x;
-    corner.y = origin.y + size.y;
+    AddVector2D(&corner, &origin, &size);
     cam = GetViewCamera(GetCarPlayerIndex(GetRaceCarRec(self)));
     if (FAbs(cam->rot.z.x) <= __float_epsilon[0] && FAbs(cam->rot.z.z) <= __float_epsilon[0]) {
         return;
@@ -146,8 +146,7 @@ void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
                 len = 0.01f;
             }
             len = 1.0f / len;
-            d.x *= len;
-            d.y *= len;
+            ScaleVector2f(&d, &d, len);
             InverseTransformPoint(&p, car->mtx.pos, &m);
             dist = PSVECMag(&p);
             scale = LerpRange(0.7f * range, 2.0f * range, 1.0f, 0.6f, dist);

@@ -39,6 +39,7 @@
 // A position on a camera path: the segment and how far along it.
 #include "game/ilpos.h"
 #include "game/vec3_inl.h"
+#include "game/v2ops.h"
 
 extern "C" {
 void TileCamRegionLongitudes(LineFollower* line, u32 id);
@@ -912,8 +913,7 @@ void CamRegion::Prepare(LineFollower* line) {
         f32 m;
         seg->PosAt(0.0f, &s);
         seg->PosAt(1.0f, &e);
-        dir.x = e.x - s.x;
-        dir.y = e.y - s.y;
+        CalculateVectorDifference(&dir, &e, &s);
         f32 a = Sq(dir.x) + Sq(dir.y);
         rel.x = s.x - center.x;
         rel.y = s.y - center.y;

@@ -14,6 +14,7 @@
 #include "game/carbody.h"
 #include "game/v2.h"
 #include "game/gamedb.h"
+#include "game/v2ops.h"
 
 
 const char* GetTrackResourceFileName(void);
@@ -130,8 +131,7 @@ int IsPointInBound(const Bound* b, f32 x, f32 y) {
         }
         {
             V2 e;
-            e.x = to_point->x - from_point->x;
-            e.y = to_point->y - from_point->y;
+            CalculateVectorDifference(&e, to_point, from_point);
             const f32 perp_x = e.y;
             e.y = -e.x;
             e.x = perp_x;

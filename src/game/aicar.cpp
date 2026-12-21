@@ -6,6 +6,7 @@
 // Talks to: idealline, proxer (nearby cars), aiobst, orbit (rubber-banding), deity, carbody.
 #include "game/orbit.h"
 #include "game/vec3_inl.h"
+#include "game/v2ops.h"
 
 struct ILPos;
 #include "game/amaster.h"
@@ -219,8 +220,7 @@ void TransformPoint2DToWorld(V2* out, const V2* in, const ValMatrix* frame) {
     f32 len = (f32)sqrt(Len2(dir.x, dir.y));
     len = MaxF(0.01f, len);
     f32 inv = 1.0f / len;
-    dir.x *= inv;
-    dir.y *= inv;
+    ScaleVector2f(&dir, &dir, inv);
     org.SetXZ(frame->pos);
     side.x = dir.y;
     side.y = -dir.x;
@@ -246,8 +246,7 @@ void TransformPointToLocalXZ(V2* out, const V2* in, const ValMatrix* frame) {
     f32 len = (f32)sqrt(Len2(dir.x, dir.y));
     len = MaxF(0.01f, len);
     f32 inv = 1.0f / len;
-    dir.x *= inv;
-    dir.y *= inv;
+    ScaleVector2f(&dir, &dir, inv);
     org.SetXZ(frame->pos);
     side.x = dir.y;
     side.y = -dir.x;
@@ -1122,8 +1121,7 @@ void UpdateAiDriveTarget(AIDriver* driver) {
     f32 l = (f32)sqrt(Len2(x, y));
     l = MaxF(0.01f, l);
     f32 inv = 1.0f / l;
-    driver->drive.dir.x = driver->drive.dir.x * inv;
-    driver->drive.dir.y = driver->drive.dir.y * inv;
+    ScaleVector2f(&driver->drive.dir, &driver->drive.dir, inv);
 }
 
 void DecayAiSteerDamp(AIDriver* driver) { driver->steerDamp *= 0.9409f; }
@@ -1348,8 +1346,7 @@ void UpdateAiLineState(AIDriver* driver) {
         il.Pos(&pos);
         il.Dir(&dir);
         f32 inv = 1.0f / (f32)sqrt(Len2(dir.x, dir.y));
-        dir.x *= inv;
-        dir.y *= inv;
+        ScaleVector2f(&dir, &dir, inv);
         driver->drive.linePos.x = pos.x;
         driver->drive.linePos.y = pos.y;
         driver->drive.lineSide.x = dir.y;
@@ -1791,8 +1788,7 @@ void SteerAIAroundObstacles(AIDriver* driver, V2* target_pos) {
         f32 l = (f32)sqrt(Len2(dir.x, dir.y));
         l = MaxF(0.01f, l);
         f32 inv = 1.0f / l;
-        dir.x *= inv;
-        dir.y *= inv;
+        ScaleVector2f(&dir, &dir, inv);
         if (FindAIObstacleGap(driver->body, &hit, 0, o)) {
             f32 t = driver->now.time;
             f32 lo = t - 0.9f;
@@ -1820,8 +1816,7 @@ void SteerAIAroundObstacles(AIDriver* driver, V2* target_pos) {
 
 f32 DotVec2Difference(const V2* n, const V2* a, const V2* b) {
     V2 v;
-    v.x = a->x - b->x;
-    v.y = a->y - b->y;
+    CalculateVectorDifference(&v, a, b);
     f32 nx = n->x;
     return nx * v.x + n->y * v.y;
 }

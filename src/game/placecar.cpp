@@ -28,6 +28,7 @@
 
 #include "game/league.h"
 #include "game/vec3_inl.h"
+#include "game/v2ops.h"
 
 struct GroundInfo {
     s32 a;
@@ -278,8 +279,7 @@ void PlaceCarAtTeleport(CarPlace* placement, const ObjTeleport* teleport) {
 
     dir.SetXZ(teleport->mtx.rot.z);
     f32 inv = 1.0f / MaxF(0.01f, (f32)sqrt(Len2(dir.x, dir.y)));
-    dir.x *= inv;
-    dir.y *= inv;
+    ScaleVector2f(&dir, &dir, inv);
     PlaceCarOnGround(placement, &pos, &dir);
 }
 

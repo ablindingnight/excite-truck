@@ -62,6 +62,7 @@
 #include "game/strcopy.h"
 #include "game/dashhelper.h"
 #include "game/deity.h"
+#include "game/v2ops.h"
 
 // Art animation player (artanim.cpp).
 struct ArtXform;  // artanim.cpp
@@ -1392,8 +1393,7 @@ static inline void Sub(V2& r, const V2& a, const V2& b) {
 
 static inline void Normalize(V2& v) {
     f32 inv = 1.0f / (f32)sqrt((v.x * v.x + v.y * v.y));
-    v.x *= inv;
-    v.y *= inv;
+    ScaleVector2f(&v, &v, inv);
 }
 
 

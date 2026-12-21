@@ -38,6 +38,7 @@
 #include "game/keycode.h"
 #include "game/simplearray.h"
 #include "game/dashhelper.h"
+#include "game/v2ops.h"
 // One saved event selection: 64 entries per identity, four identities.
 // SetTrackMusicEntry writes both strings; mode 0 is off and 1 is shuffled.
 struct TrackMusicEntry {
@@ -641,8 +642,7 @@ extern "C" void DrawTrackMusicMenu(void) {
         }
         mark = gTrackMusicLayout->FindBox("item0_box");
         if (mark != 0 && name != 0) {
-            cursor.x = mark->pos.x - name->pos.x;
-            cursor.y = mark->pos.y - name->pos.y;
+            CalculateVectorDifference(&cursor, &mark->pos, &name->pos);
         }
         base = gTrackMusicPage * 10;
         for (i = base; i < gTrackMusicSongs.count && i < base + 10; i++) {

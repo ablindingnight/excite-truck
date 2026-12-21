@@ -40,6 +40,7 @@
 #include "game/gx.h"
 #include "game/uivertex.h"
 #include "game/vec3_inl.h"
+#include "game/v2ops.h"
 
 // Start/finish marker shared by all maps.
 
@@ -346,8 +347,7 @@ static inline void DrawFinalMarker(SFMarker* marker, ValMatrix* basis, const V2&
         f32 size;
         f32 fade;
         f32 a;
-        delta.x = tp.x - marker->pos.x;
-        delta.y = tp.y - marker->pos.y;
+        CalculateVectorDifference(&delta, &tp, &marker->pos);
         size = GetPictureWidth(marker->art, 0);
         fade = Ease(1.0f - PSVECDotProduct(&rel, &rel) / ((w / 2.0f) * (w / 2.0f)));
         a = 255.0f * fade;
@@ -577,8 +577,7 @@ void DrawIdealLineStrip(IdealLineRes* line, f32 width) {
             {
                 f32 inv = 1.0f / (f32)sqrt(Len2(d.x, d.y));
                 f32 dx;
-                d.x *= inv;
-                d.y *= inv;
+                ScaleVector2f(&d, &d, inv);
                 dx = d.x;
                 d.x = d.y;
                 d.y = -dx;

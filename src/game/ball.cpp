@@ -38,6 +38,7 @@
 #include "game/phobnode.h"
 #include <math.h>
 #include "game/vec3_inl.h"
+#include "game/v2ops.h"
 
 extern "C" {
 
@@ -61,8 +62,7 @@ static inline void PlaceBall(const ILPos& pos, V2* xz, f32 off) {
     dir.x = Lerp(pos.seg->dir.x, pos.seg->next->dir.x, pos.t);
     dir.y = Lerp(pos.seg->dir.y, pos.seg->next->dir.y, pos.t);
     inv = 1.0f / (f32)sqrt(Len2(dir.x, dir.y));
-    dir.x *= inv;
-    dir.y *= inv;
+    ScaleVector2f(&dir, &dir, inv);
     {
         f32 t = dir.x;
         dir.x = dir.y;

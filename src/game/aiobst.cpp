@@ -28,6 +28,7 @@
 #include "game/math_types.h"
 #include "game/safedelete.h"
 #include <math.h>
+#include "game/v2ops.h"
 
 extern "C" {
 f32 PSVECDotProduct(const void* a, const void* b);
@@ -531,8 +532,7 @@ int FindAIObstacleGap(CarBody* race_car, V2* steer, u8 side, int flatten) {
 
 inline f32 View::Ahead(const V2C* p, const V2& o) const {
     V2 d;
-    d.x = p->x - o.x;
-    d.y = p->y - o.y;
+    CalculateVectorDifference(&d, p, &o);
     f32 fx = fwd.x;
     f32 fy = fwd.y;
     return fx * d.x + fy * d.y;
@@ -540,8 +540,7 @@ inline f32 View::Ahead(const V2C* p, const V2& o) const {
 
 inline f32 View::Side(const V2C* p, const V2& o) const {
     V2 d;
-    d.x = p->x - o.x;
-    d.y = p->y - o.y;
+    CalculateVectorDifference(&d, p, &o);
     f32 sx = fwd.y;
     f32 sz = -fwd.x;
     return sx * d.x + sz * d.y;
@@ -554,8 +553,7 @@ inline View::View(const ValMatrix& f) {
     fwd.y = f.rot.z.z;
     len = sqrt(fwd.x * fwd.x + fwd.y * fwd.y);
     inv = 1.0f / MaxF(0.01f, len);
-    fwd.x *= inv;
-    fwd.y *= inv;
+    ScaleVector2f(&fwd, &fwd, inv);
     at.x = f.pos.x;
     at.y = f.pos.z;
     right.x = fwd.y;

@@ -15,6 +15,7 @@
 #include "game/remap.h"
 #include "game/actseq.h"
 #include "game/stats.h"
+#include "game/v2ops.h"
 
 struct Remap;
 
@@ -2411,8 +2412,7 @@ inline void BetaMaster::LoadPuddles(void) {
                 c.x += pts[k].x;
                 c.y += pts[k].y;
             }
-            c.x *= 1.0f / k;
-            c.y *= 1.0f / k;
+            ScaleVector2f(&c, &c, 1.0f / k);
             maxd = 0.0f;
             for (j = 0; j < k; j++) {
                 f32 dd;

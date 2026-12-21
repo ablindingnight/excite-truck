@@ -22,6 +22,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
 #include <math.h>
+#include "game/v2ops.h"
 
 // A sky band texture and the elevation (degrees) it is drawn at.
 struct EnvTex {
@@ -160,8 +161,7 @@ void DrawEnvMapSky(const ValVec3* v, const ValMatrix* f, ValMatrix* out) {
         f32 len = sqrt(h.x * h.x + h.y * h.y);
         len = MaxF(0.01f, len);
         f32 s = 1.0f / len;
-        h.x *= s;
-        h.y *= s;
+        ScaleVector2f(&h, &h, s);
         h.x *= -1.0f;
         h.y *= -1.0f;
         f32 angle = -(f32)atan2(-h.x, h.y);
@@ -172,8 +172,7 @@ void DrawEnvMapSky(const ValVec3* v, const ValMatrix* f, ValMatrix* out) {
         AddStripDrawVertex(p.x, 0.0f, p.y, -0.20710647f, -0.20710647f, -1, 0);
         Rotate2D(&p, -1.5707964f);
         AddStripDrawVertex(p.x, 0.0f, p.y, 1.2071065f, -0.20710647f, -1, 0);
-        p.x *= -1.0f;
-        p.y *= -1.0f;
+        ScaleVector2f(&p, &p, -1.0f);
         AddStripDrawVertex(p.x, 0.0f, p.y, -0.20710647f, 1.2071065f, -1, 1);
         Rotate2D(&p, 1.5707964f);
         AddStripDrawVertex(p.x, 0.0f, p.y, 1.2071065f, 1.2071065f, -1, 1);
@@ -263,8 +262,7 @@ void DrawEnvMapTreeBatch(s32 tex, const ValVec3* pts, u32 stride, int n, f32 w, 
             f32 len = sqrt(Len2(side.x, side.y));
             if (len > 0.1f) {
                 f32 s = 1.0f / len;
-                side.x *= s;
-                side.y *= s;
+                ScaleVector2f(&side, &side, s);
                 for (k = 0; k < 4; k++) {
                     corner = *tree_pos;
                     f32 sx, sy;

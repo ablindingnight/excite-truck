@@ -9,6 +9,7 @@
 #include "game/league.h"
 #include "game/options.h"
 #include "game/vec3_inl.h"
+#include "game/v2ops.h"
 
 struct EventInfo;
 
@@ -1018,8 +1019,7 @@ inline void Challenge::Collect(void) {
                                 v.SetXZ(car->vel);
                                 if (v.x * v.x + v.y * v.y > 0.001f) {
                                     f32 inv = 1.0f / (f32)sqrt(v.x * v.x + v.y * v.y);
-                                    v.x *= inv;
-                                    v.y *= inv;
+                                    ScaleVector2f(&v, &v, inv);
                                     if (Dot2D(v.x, v.y, t->dir.x, t->dir.y) > 0.1f) {
                                         got++;
                                         t->active = 0;
@@ -1118,14 +1118,12 @@ inline void TutorialToken::SetLine(Bound* p, const V2* points) {
     V2 b;
     b.x = ends[1].x;
     b.y = ends[1].z;
-    mid.x = a.x + b.x;
-    mid.y = a.y + b.y;
+    AddVector2D(&mid, &a, &b);
     mid.x *= 0.5f;
     mid.y *= 0.5f;
     V2* c = &path->pts[(best + 1) % path->n];
     V2 d1;
-    d1.x = c->x - b.x;
-    d1.y = c->y - b.y;
+    CalculateVectorDifference(&d1, c, &b);
     V2 d2;
     d2.x = a.x - b.x;
     d2.y = a.y - b.y;
@@ -1558,8 +1556,7 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
                 dir.x = pts[(best + 2) % 3].x - pos.x;
                 dir.y = pts[(best + 2) % 3].y - pos.y;
                 inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
-                dir.x *= inv;
-                dir.y *= inv;
+                ScaleVector2f(&dir, &dir, inv);
             }
             if (place->GetBool("on_racingline", 1)) {
                 LineFollower it;
@@ -1570,8 +1567,7 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
                 h.Pos(&pos);
                 h.Dir(&dir);
                 inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
-                dir.x *= inv;
-                dir.y *= inv;
+                ScaleVector2f(&dir, &dir, inv);
             }
             CarPlace* placement = (CarPlace*)carp;
             PlaceCarOnGround(placement, &pos, &dir);

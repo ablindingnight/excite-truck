@@ -18,6 +18,7 @@
 #include "game/units.h"
 #include <math.h>
 #include "game/ptrint.h"
+#include "game/v2ops.h"
 
 extern "C" {
 void LoadRacingLines(void);
@@ -35,8 +36,7 @@ extern "C" {
 
 f32 DotFromOrigin2D(const V2* dir, const V2* p, const V2* origin) {
     V2 d;
-    d.x = p->x - origin->x;
-    d.y = p->y - origin->y;
+    CalculateVectorDifference(&d, p, origin);
     return Dot2D(dir->x, dir->y, d.x, d.y);
 }
 
@@ -85,8 +85,7 @@ IdealPoint* FindClosestIdealPoint(V2* position, V2* d, IdealLineRes* line) {
         if (DotFromOrigin2D(&seg->dir, position, &seg->pos) > 0.0f &&
             DotFromOrigin2D(&seg->next->dir, position, &seg->next->pos) < 0.0f) {
             V2 v;
-            v.x = position->x - seg->pos.x;
-            v.y = position->y - seg->pos.y;
+            CalculateVectorDifference(&v, position, &seg->pos);
             f32 x = __fabs(Dot2D(seg->dir.y, -seg->dir.x, v.x, v.y));
             if (x < best) {
                 found = seg;
@@ -101,8 +100,7 @@ IdealPoint* FindClosestIdealPoint(V2* position, V2* d, IdealLineRes* line) {
         do {
             V2 v;
             f32 a;
-            v.x = position->x - seg->pos.x;
-            v.y = position->y - seg->pos.y;
+            CalculateVectorDifference(&v, position, &seg->pos);
             a = Sq(DotFromOrigin2D(&seg->dir, position, &seg->pos)) + Sq(Dot2D(seg->dir.y, -seg->dir.x, v.x, v.y));
             if (a < best) {
                 found = seg;
@@ -140,8 +138,7 @@ void LineFollower::Locate(V2* position, V2* input_dir, ILPos* out, int unused) c
             out->Pos(&pt);
             out->Dir(&dv);
             f32 inv = 1.0f / (f32)sqrt(Len2(dv.x, dv.y));
-            dv.x *= inv;
-            dv.y *= inv;
+            ScaleVector2f(&dv, &dv, inv);
             v.x = position->x - pt.x;
             v.y = position->y - pt.y;
             f32 a = Dot2D(dv.x, dv.y, v.x, v.y);
@@ -338,8 +335,7 @@ void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* 
         outDir->x = segment->dir.x + t * (segment->next->dir.x - segment->dir.x);
         outDir->y = segment->dir.y + t * (segment->next->dir.y - segment->dir.y);
         f32 inv = 1.0f / (f32)sqrt(Len2(outDir->x, outDir->y));
-        outDir->x *= inv;
-        outDir->y *= inv;
+        ScaleVector2f(outDir, outDir, inv);
     }
     if (outIl) {
         s32 mode = follower->il.mode;

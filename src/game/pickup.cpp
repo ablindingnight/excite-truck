@@ -31,6 +31,7 @@
 #include "game/carbody.h"
 #include "game/mathutil.h"
 #include <math.h>
+#include "game/v2ops.h"
 
 extern "C" {
 
@@ -378,8 +379,7 @@ inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* manager, co
             if (1.0f < t) {
                 t = 1.0f;
             }
-            dir.x = seg[1].x - seg[0].x;
-            dir.y = seg[1].y - seg[0].y;
+            CalculateVectorDifference(&dir, &seg[1], &seg[0]);
             // The unit normal of the segment. There is no third vector: perp starts as a copy of dir.
             V2 perp = dir;
             V2 base;
@@ -387,8 +387,7 @@ inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* manager, co
             perp.x = perp.y;
             perp.y = -x;
             inv = 1.0f / (f32)sqrt(Len2(perp.x, perp.y));
-            perp.x *= inv;
-            perp.y *= inv;
+            ScaleVector2f(&perp, &perp, inv);
             base.x = seg[0].x + dir.x * t;
             base.y = seg[0].y + dir.y * t;
             rt = rainbowTypes;

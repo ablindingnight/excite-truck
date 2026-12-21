@@ -7,6 +7,7 @@
 // Talks to: valtable, model, gtext/uitext; used by awards, crushmaster and other HUD and menu code.
 #include "game/mem.h"
 #include "game/vec3_inl.h"
+#include "game/v2ops.h"
 
 struct GTextFont;
 #include "game/physics.h"
@@ -383,8 +384,7 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
             }
             if (n->Has("xy")) {
                 V2C v = n->GetPoint("xy");
-                v.x = v.x + pxy.x;
-                v.y = v.y + pxy.y;
+                AddVector2D(&v, &v, &pxy);
                 key->pos.x = v.x - 320.0f;
                 key->pos.y = 240.0f - v.y;
                 key->pos.z = 0.0f;

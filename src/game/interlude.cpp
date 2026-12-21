@@ -10,6 +10,7 @@
 #include "game/mrender.h"
 #include "game/dashhelper.h"
 #include "game/vec3_inl.h"
+#include "game/v2ops.h"
 
 struct ILPos;
 class LineFollower;
@@ -1640,8 +1641,7 @@ static inline f32 Angle(const IV2& b, const IV2& a) {
     if (!(FAbs(la - 1.0f) <= __float_epsilon[0])) {
         na = a;
         f32 inv = 1.0f / (f32)sqrt(la);
-        na.x *= inv;
-        na.y *= inv;
+        ScaleVector2f(&na, &na, inv);
         pa = &na;
     }
     f32 by = b.y;
@@ -1650,8 +1650,7 @@ static inline f32 Angle(const IV2& b, const IV2& a) {
     if (!(FAbs(lb - 1.0f) <= __float_epsilon[0])) {
         nb = b;
         f32 inv = 1.0f / (f32)sqrt(lb);
-        nb.x *= inv;
-        nb.y *= inv;
+        ScaleVector2f(&nb, &nb, inv);
         pb = &nb;
     }
     return atan2(pa->x * pb->y - pb->x * pa->y, pa->x * pb->x + pa->y * pb->y);
