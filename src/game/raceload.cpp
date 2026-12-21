@@ -223,7 +223,7 @@ void PreloadRace(RaceSetup* setup, DAVMap* map) {
         QueueCarResource(setup->cars.defs[i].vehicleName);
     }
     QueueResourceSet("overlays.res");
-    LoadTrackMusic(setup->track);
+    LoadTrackMusic(setup);
     MarkRaceMusicReady(setup);
 }
 

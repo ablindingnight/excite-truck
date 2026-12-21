@@ -3,6 +3,8 @@
 // Chooses menu music and controls race music fades.
 #include "game/common.h"
 
+struct RaceSetup;
+
 extern "C" {
 void LoadGoalLineSound(void);
 void FreeRaceMusic(void);
@@ -15,7 +17,7 @@ void SetMenuMusicVolume(f32 volume);
 void SetRaceMusicFadeTarget(f32 target);
 void fn_8020C918(int unused);
 void PlayMenuSong(int unused);
-void LoadTrackMusic(const char* track);
+void LoadTrackMusic(const RaceSetup* setup);
 }
 
 #endif

@@ -4,6 +4,7 @@
 // The pre-race song is "mus_prerace.sng".
 // Talks to: sound, unk_8020F3B4 (track music choices), loading, world.
 #include "game/menumus.h"
+#include "game/racesetup.h"
 #include "game/trackmusic.h"
 #include "game/amaster.h"
 #include "game/common.h"
@@ -272,8 +273,8 @@ void fn_8020C918(int) {}
 
 void PlayMenuSong(int) {}
 
-void LoadTrackMusic(const char* track) {
-    const char* name = track;
+void LoadTrackMusic(const RaceSetup* setup) {
+    const char* track = setup->track;
     int i;
     SafeSprintf(gTrackMusicSongName, 0x20, "mus_%s.sng", track);
     QueueResourceSet(gTrackMusicSongName);
@@ -284,7 +285,7 @@ void LoadTrackMusic(const char* track) {
         for (int alt = 0; alt < sizeof(t->snd) / sizeof(t->snd[0]); alt++) {
             switch (i) {
             case 0:
-                SafeSprintf(t->name, 0x20, "mus_%s%s.sfx", name, alt == 1 ? ".2" : "");
+                SafeSprintf(t->name, 0x20, "mus_%s%s.sfx", track, alt == 1 ? ".2" : "");
                 break;
             case 1:
                 SafeSprintf(t->name, 0x20, "mus_prerace.sfx");
