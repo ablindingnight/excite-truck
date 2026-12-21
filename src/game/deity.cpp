@@ -11,6 +11,7 @@
 // Talks to: idealline, phystask, amaster, awards, arenabnd, carbody.
 #include <string.h>
 #include "game/common.h"
+#include "game/nearzero.h"
 #include "game/physreplay.h"
 #include "game/cammgr.h"
 #include "game/phystask.h"
@@ -831,7 +832,7 @@ inline void DeityCar::SetQual(void) { /* Name unproven */
         v = GetAiQualifyValue(index);
     }
     f32 q = car->def.qualTime.v;
-    if (!(FAbs(q) <= __float_epsilon[0])) {
+    if (!(NearZero(q))) {
         v = q;
     }
     state.qual = v;

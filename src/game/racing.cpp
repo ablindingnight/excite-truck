@@ -8,6 +8,7 @@
 #include <string.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/ease.h"
 #include "game/layoutart.h"
 #include "game/options.h"
 #include "game/carrival.h"
@@ -125,15 +126,7 @@ f32 FadeCurve(f32 t) {
     if (0.0f == t || 1.0f == t) {
         return t;
     }
-    if (t < -1.0f) {
-        r = -1.0f;
-    } else if (t > 1.0f) {
-        r = 1.0f;
-    } else if (t > 0.0f) {
-        r = t * (-2.0f * t * t) + 3.0f * t * t;
-    } else {
-        r = t * (-2.0f * t * t) - 3.0f * t * t;
-    }
+    r = Ease(t);
     return r;
 }
 

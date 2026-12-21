@@ -13,6 +13,7 @@ struct ILPos;
 #include "game/buildquery.h"
 #include "game/lerpv2.h"
 #include "game/common.h"
+#include "game/ease.h"
 #include "game/gamemode.h"
 #include "game/league.h"
 #include "game/controls.h"
@@ -844,15 +845,7 @@ f32 PingPongSmoothStep(f32 a, f32 b, f32 p, f32 x) {
         x = p - x;
     }
     f32 t = x / (p / 2.0f);
-    if (t < -1.0f) {
-        s = -1.0f;
-    } else if (t > 1.0f) {
-        s = 1.0f;
-    } else if (t > 0.0f) {
-        s = -2.0f * t * t * t + 3.0f * t * t;
-    } else {
-        s = -2.0f * t * t * t - 3.0f * t * t;
-    }
+    s = Ease(t);
     return a + s * (b - a);
 }
 

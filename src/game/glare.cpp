@@ -195,8 +195,7 @@ static inline void GlareVtx(GVtx* buf, int* n, Streak* s, f32 fx, f32 fy, u32 co
 void DrawLightStreakEffect(Streak* s, int pass, f32 scale, f32 k) {
     f32 powerv = s->power;
     int alpha = (int)(k * (255.0f * powerv));
-    alpha = alpha > 0 ? alpha : 0;
-    u32 color = (alpha < 0xFF ? alpha : 0xFF) | 0xFFFFFF00;
+    u32 color = ClampByte(alpha) | 0xFFFFFF00;
     f32 du = (0.01f * (0.5f * (scale * (s->u1 - s->u0)))) / 1.01f;
     f32 dv = (0.01f * (0.5f * (scale * (s->v1 - s->v0)))) / 1.01f;
     int n = 0;
