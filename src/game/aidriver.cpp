@@ -108,7 +108,7 @@ void FindEventAINode(void) {
 void ClearEventAiNode(void) { gEventAiNode = 0; }
 
 // Stripped by the linker; its literal and constants come first in the pools.
-f32 fn_80134770_flag_offset(void) { return Ft(GetAiTunable("flag_offset", 350.0f)); }
+f32 GetGreenFlagOffset(void) { return Ft(GetAiTunable("flag_offset", 350.0f)); }
 
 static inline f32 DefaultGreenFlag(void) {
     f32 offset = Ft(GetAiTunable("flag_offset", 350.0f));
