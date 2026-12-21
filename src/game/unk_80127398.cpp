@@ -1,7 +1,6 @@
-// Code 0x80127398-0x801274C8: the callback lists run from the Bink/streaming alarms and the static
-// initializer of their queue. Split from unk_80116BD4, whose Bink code is built with other compiler flags.
-// One function was imported verbatim from the upstream project (github.com/orangedude27/excite-truck, CC0;
-// file src/auto/text_801274C0_.c). Unit name is provisional.
+// Streaming alarm callback lists: queues and dispatches Bink/streaming OSAlarm callbacks.
+// Talks to: bg, homebtn, kernel (OSAlarm); called by Bink/streaming init and alarm handlers.
+// Adapted in part from upstream (github.com/orangedude27/excite-truck, CC0).
 #include "game/bg.h"
 #include "game/homebtn.h"
 #include "game/common.h"

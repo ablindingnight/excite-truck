@@ -1,8 +1,6 @@
-// UI API layer (0x8021165C-0x802160AC): UIShowGroup/UIHideGroup/UIMoveGroup/UIGetMenuIndex... on the
-// active window, plus menu-state glue. The unit ends with __sinit and the weak inline functions it emits after it
-// (MenuWidget/UICustomHandler/OptionPair/FloatValue dtors, OptionPair and MenuWidget(Base) virtuals,
-// UICustomHandler::DrawCanvas), up to 0x802160AC where widgetwin.cpp starts. Imported from the upstream project
-// (github.com/orangedude27/excite-truck, CC0), with raw offsets and placeholder classes from an automated decompiler.
+// UI API layer: UIShowGroup/UIHideGroup/UIMoveGroup/UIGetMenuIndex and menu-state glue on the
+// active window. Talks to: widgetwin, widgets, uitable, bink, keybd, joy; called by menus.
+// Adapted from upstream (github.com/orangedude27/excite-truck, CC0).
 #include "game/namedcam.h"
 #include "game/bink.h"
 #include "game/keybd.h"

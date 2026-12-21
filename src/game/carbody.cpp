@@ -1,7 +1,6 @@
-// Car body (0x8018185C-0x8018BFA0): the truck's chassis, suspension and wheel setup ("Chassis",
-// "Front", "Rear", "susp_y", "squishy", "car_box", "car-volume"), terrain morph kicks and the
-// per-car tuning accessors. Mostly typed; a few raw offsets remain. Names are guesses apart from
-// the strings.
+// Car body: truck chassis, suspension and wheel setup ("Chassis", "Front", "Rear", "susp_y",
+// "squishy", "car_box", "car-volume"), terrain morph kicks, and per-car tuning accessors.
+// Names are guesses apart from the strings.
 // CarBody is 0x2700 bytes. Each tick StepCarBodies runs the AI drivers, then every car's pre-step, the
 // mass lists and the rigid-body integrator, then applies drag, boost and air control; the player's truck
 // (type tag PCAR) gets its own steering response and speed limiting.

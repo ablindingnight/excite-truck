@@ -26,9 +26,9 @@
 #include "game/moduletag.h"
 #include "game/gamedb.h"
 #include "game/raceopts.h"
-// Code 0x8020F3B4-0x802114F4, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
-// CC0; file src/auto/text_8020F3B4_.c). Unit name is provisional.
-// Automated-decompiler source with raw offsets and placeholder types.
+// Saved event music / SD MP3 picker menu: maps per-identity event selections to tracks or SD MP3 files.
+// Talks to: sdmp3, trackmusic, musicplr, mcsys, ident, menu; called by options/event menus.
+// Adapted from upstream (github.com/orangedude27/excite-truck, CC0).
   
 #include "game/gart.h"
 #include "game/menu.h"
