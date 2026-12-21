@@ -861,7 +861,7 @@ int AdjustItemDensity(int drag_delta, const char* name) {
     s32* density = list[idx].density;
     v = *density + drag_delta / 2;
     int c = MaxI(v, 0);
-    if (*density != (MinI(c, 0x80))) {
+    if (*density != MinI(c, 0x80)) {
         c = MaxI(v, 0);
         *density = MinI(c, 0x80);
         UpdateSetPlacer(world->set_placer);

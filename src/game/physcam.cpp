@@ -832,7 +832,7 @@ f32 FindTrackCircleIntersection(LineFollower* track, const f32* center, f32 a, f
     pa.Pos(&qa);
     da.y = qa.y - center[1];
     da.x = qa.x - center[0];
-    f32 ea = (f32)AbsD(radius_squared - (Len2(da.x, da.y)));
+    f32 ea = (f32)AbsD(radius_squared - Len2(da.x, da.y));
     if (ea < kRegionEpsilonSq) {
         return a;
     }
@@ -840,7 +840,7 @@ f32 FindTrackCircleIntersection(LineFollower* track, const f32* center, f32 a, f
     pb.Pos(&qb);
     db.y = qb.y - center[1];
     db.x = qb.x - center[0];
-    f32 eb = (f32)AbsD(radius_squared - (Len2(db.x, db.y)));
+    f32 eb = (f32)AbsD(radius_squared - Len2(db.x, db.y));
     if (eb < kRegionEpsilonSq) {
         return b;
     }
@@ -918,7 +918,7 @@ void CamRegion::Prepare(LineFollower* line) {
         f32 a = Sq(dir.x) + Sq(dir.y);
         rel.x = s.x - center.x;
         rel.y = s.y - center.y;
-        f32 b = 2.0f * (Dot2D(rel.x, rel.y, dir.x, dir.y));
+        f32 b = 2.0f * Dot2D(rel.x, rel.y, dir.x, dir.y);
         f32 c = Sq(rel.x) + Sq(rel.y) - r2;
         f32 disc = b * b - 4.0f * a * c;
         d = __fabs(a);

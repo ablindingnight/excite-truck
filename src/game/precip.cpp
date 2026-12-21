@@ -944,7 +944,7 @@ void Mist::Draw(void) {
                 f32 x = p->x;
                 f32 y = p->y;
                 f32 z = p->z;
-                DrawBillboardQuad((MinI(b, a)) << 24 | 0xFFFFFF, i, s, x, y, z);
+                DrawBillboardQuad(MinI(b, a) << 24 | 0xFFFFFF, i, s, x, y, z);
             }
             EndBillboards();
         }

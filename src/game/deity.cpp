@@ -832,7 +832,7 @@ inline void DeityCar::SetQual(void) { /* Name unproven */
         v = GetAiQualifyValue(index);
     }
     f32 q = car->def.qualTime.v;
-    if (!(NearZero(q))) {
+    if (!NearZero(q)) {
         v = q;
     }
     state.qual = v;

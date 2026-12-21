@@ -945,7 +945,7 @@ void PreStepCarBody(CarBody* car) {
     if (!(GetPhysicsRaceOpts()->type & 0x4000)) {
         still = NearZero(car->damage);
     } else {
-        still = !(NearZero(car->damage - 1.0f));
+        still = !NearZero(car->damage - 1.0f);
     }
     if (!NearZero(car->spinout_time_left)) {
         still = 0;
@@ -1962,7 +1962,7 @@ void StepCarBodies(void) {
             if (sp > Mph(35.0f)) {
                 cl = sp;
                 cl = MinF(Mph(100.0f), cl);
-                steerK = steerK * (Lerp(1.0f, 1.2692307f + -0.017307691f * cl, g));
+                steerK = steerK * Lerp(1.0f, 1.2692307f + -0.017307691f * cl, g);
             }
             if (sp > 0.0f) {
                 t = Clamp((sp / 20.0f) * 0.44444445f, 0.0f, 1.0f);
@@ -2436,7 +2436,7 @@ void MarkCarPlacementTime(CarBody* car) { car->placement_time = PhysicsTime(); }
 void StartCarDriveBoost(CarBody* car, f32 duration) {
     car->driveBoostActive = 1;
     f32 m = car->look.boost_duration_factor * GetDriveBoostScale();
-    car->boostTime = car->setupA.jbTime * (Lerp(m, driveTune.v[0], duration));
+    car->boostTime = car->setupA.jbTime * Lerp(m, driveTune.v[0], duration);
 }
 
 int HasCarReachedJumpAirTime(CarBody* car) { return car->airTime > driveTune.v[1]; }
