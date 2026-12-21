@@ -89,7 +89,7 @@ extern const f32 kReplayXSpan;
 
 static inline f32 ReplayFraction(u32 packed_fraction) {
     f32 f = RP_MIN(kUnitMax, InvLerp(0.0f, 65535.0f, packed_fraction));
-    f = (f > 0.0f) ? f : 0.0f;
+    f = MaxF(f, 0.0f);
     return f;
 }
 

@@ -147,6 +147,7 @@ public:
 
 // The AI driver (aidriver.cpp's new AIDriver). Field names unproven; fXX names are offsets.
 #include "game/aicar.h"
+#include "game/floatops.h"
 
 extern "C" {
 
@@ -201,7 +202,7 @@ int fn_80193184(AIDriver* d, int car) {
 
 f32 CalculateAiLookaheadTime(f32 t, f32 a, f32 b, f32 len) {
     f32 k = Clamp(1.0f - t / len, 0.0f, 1.0f);
-    return a + k * (b - a);
+    return Lerp(a, b, k);
 }
 
 f32 GetAITemperance(f32 t, f32 len) {
@@ -838,7 +839,7 @@ f32 PingPongSmoothStep(f32 a, f32 b, f32 p, f32 x) {
     }
     f32 t = x / (p / 2.0f);
     s = Ease(t);
-    return a + s * (b - a);
+    return Lerp(a, b, s);
 }
 
 
@@ -898,7 +899,7 @@ void ComputeAiGridTarget(AIDriver* driver, AITarget* target, f32 t) {
             f32 lo = speed - Mph(10.0f);
             lo = MaxF(0.0f, lo);
             f32 k = Clamp((dist - (Ft(2.0f) + gAiCarLength)) / (gap - (Ft(2.0f) + gAiCarLength)), 0.0f, 1.0f);
-            target->speed = lo + k * (speed - lo);
+            target->speed = Lerp(lo, speed, k);
         }
     }
     target->speed =

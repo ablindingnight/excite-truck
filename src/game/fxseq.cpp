@@ -73,6 +73,7 @@ public:
 };
 
 #include "game/fxseq.h"
+#include "game/mathutil.h"
 
 extern "C" FXElem* CreateFlipBookElem(ValueNode* node);
 
@@ -122,7 +123,7 @@ f32 FXSequence::GetLength(void) {
     f32 len = 0.0f;
     for (int i = 0; i < count; i++) {
         f32 end_time = nodes[i].end;
-        len = (len > end_time) ? len : end_time;
+        len = MaxF(len, end_time);
     }
     return len;
 }

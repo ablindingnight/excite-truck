@@ -202,9 +202,7 @@ void FinishRenderFrame(void) {
 
 void SetupCameraOrientation(ValMatrix* cam, const ValVec3* eye, const ValVec3* target) {
     ValVec3 up;
-    up.x = 0.0f;
-    up.y = 1.0f;
-    up.z = 0.0f;
+    up.Set(0.0f, 1.0f, 0.0f);
     cam->pos = *eye;
     SubtractVec3(&cam->rot.z, *target, *eye);
     PSVECNormalize(&cam->rot.z, &cam->rot.z);

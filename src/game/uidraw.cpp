@@ -316,12 +316,12 @@ void WrapPairToRange(f32* a, f32* b, f32 lo, f32 hi, f32 range) {
     f32 x0 = *a;
     f32 x1 = *b;
     if (x0 < lo && x1 < lo) {
-        f32 m = (x0 > x1) ? x0 : x1;
+        f32 m = MaxF(x0, x1);
         int n = (int)((lo - m) / range) + 1;
         x0 += n * range;
         x1 += n * range;
     } else if (x0 > hi && x1 > hi) {
-        f32 m = (x0 < x1) ? x0 : x1;
+        f32 m = MinF(x0, x1);
         int n = (int)((m - hi) / range) + 1;
         x0 -= n * range;
         x1 -= n * range;
@@ -357,7 +357,7 @@ f32 GetUIPulseWave(f32 t, f32 period) {
 }
 
 f32 GetUIPulseAt(f32 now, f32 period) {
-    period = (period > 0.01f) ? period : 0.01f;
+    period = MaxF(period, 0.01f);
     f32 t = (now - gUIPulseStartTime) / period;
     if (t < 0.5f) {
         return t;
@@ -389,8 +389,7 @@ void GetUIHighlightColor(u32* color) { *color = 0xFFFFCA44; }
 void GetUIPulseGlow(u8* alpha, f32* grow, u32* color, int real) {
     f32 p = GetUIPulse(real);
     int a = (int)LerpRange(0.0f, 0.25f, 255.0f, 0.0f, p);
-    a = (a > 0) ? a : 0;
-    *alpha = (a < 255) ? a : 255;
+    *alpha = ClampByte(a);
     *grow = LerpRange(0.0f, 0.25f, 0.0f, 0.4f, p);
     GetUIHighlightColor(color);
 }

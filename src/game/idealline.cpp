@@ -162,10 +162,8 @@ inline f32 LineFollower::Project(IdealPoint* segment, f32 t, V2* position) {
     f32 len, one, inv;
     f32 dx, dy, ox, oy;
     f32 x, half, width, margin;
-    pos.x = segment->pos.x + t * (segment->next->pos.x - segment->pos.x);
-    pos.y = segment->pos.y + t * (segment->next->pos.y - segment->pos.y);
-    dir.x = segment->dir.x + t * (segment->next->dir.x - segment->dir.x);
-    dir.y = segment->dir.y + t * (segment->next->dir.y - segment->dir.y);
+    segment->PosAt(t, &pos);
+    segment->DirAt(t, &dir);
     len = (f32)sqrt(Len2(dir.x, dir.y));
     one = 1.0f;
     inv = one / len;
@@ -415,7 +413,7 @@ void IdealFollower::Start(V2* position, V2* input_dir, int resetTimes, IdealPoin
     }
     latSpeed = 0.0f;
     speed = 0.0f;
-    travel = il.seg->dist + il.seg->len * il.t;
+    travel = il.Dist();
     lateral = Dot2D(dir.y, -dir.x, off.x, off.y);
     last = 0;
     prev = 0;

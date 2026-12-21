@@ -18,6 +18,7 @@
 
 // A menu state; most slots are empty defaults.
 #include "game/menustate.h"
+#include "game/mathutil.h"
 
 class LoadScreenState : public MenuState {
 public:
@@ -50,7 +51,7 @@ public:
     virtual void Draw(void) {
         DrawLoadingFull();
         int a = 255 - ((GetMilliseconds() - start) * 255) / (duration - 50);
-        u8 alpha = (a > 0) ? a : 0;
+        u8 alpha = MaxI(a, 0);
         if (alpha) {
             FillScreen(alpha << 24);
         }

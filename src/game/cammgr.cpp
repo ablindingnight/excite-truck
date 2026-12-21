@@ -337,7 +337,7 @@ void SetSplitScreenView(CamView* p, int idx) {
 void SetViewClipPlanes(CamView* p) {
     f32 t = InvLerp(DegToRad(22.5f), DegToRad(67.5f), p->fov);
     f32 c = (1.0f < t) ? 1.0f : t;
-    c = (c > 0.0f) ? c : 0.0f;
+    c = MaxF(c, 0.0f);
     f32 k = -2.5f;
     p->nearZ = 3.0f + c * k;
     p->farZ = gCameraFarPlane * (GetPhysViewCount() == 1 ? 1.0f : 0.8f);
@@ -1085,7 +1085,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
         f32 s = PSVECMag(&c->car->push);
         s *= scale;
         f32 maxShake = 0.25f;
-        s = (maxShake < s) ? maxShake : s;
+        s = MinF(maxShake, s);
         f32 bump = w * s;
         f32 curF158 = c->shakeStartTime;
         f32 e = Ease((0.5f - (now - curF158)) / 0.5f);

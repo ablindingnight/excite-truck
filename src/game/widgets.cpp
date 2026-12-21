@@ -4040,7 +4040,7 @@ void ButtonList::Draw(void) {
             t = BandFraction(row_tab[row].current, band_low, band_high);
             alpha = alpha_from + (t * (alpha_to - alpha_from));
             if (t_max < t) t = t_max;
-            t = (t > t_min) ? t : t_min;
+            t = MaxF(t, t_min);
 
             gray = (int) ((float) gray_from + (t * ((float) gray_to - (float) gray_from)));
             shadow_gray = 0xFF - (unsigned char) gray;

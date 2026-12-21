@@ -962,9 +962,7 @@ void SetGxCamera(const ValMatrix* cam) {
     ProcessDeformQueues();
     gGxCamera = *cam;
     ValVec3 up;
-    up.x = 0.0f;
-    up.y = 1.0f;
-    up.z = 0.0f;
+    up.Set(0.0f, 1.0f, 0.0f);
     PSVECCrossProduct(&up, &cam->rot.z, &gGxCameraSide);
     f32 mag = PSVECMag(&gGxCameraSide);
     mag = MaxF(mag, 0.05f);

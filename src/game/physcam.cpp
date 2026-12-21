@@ -364,10 +364,10 @@ int find_best_region(CarBody* car, int type) {
         f32* heading = &gCamRegionLongitude;
         if (IsPhysicsPacketPlayback()) {
             ILPos pos = DecodePackedLinePosition(track, car->ilpos);
-            *heading = pos.seg->dist + pos.seg->len * pos.t;
+            *heading = pos.Dist();
         } else {
             ILPos pos = DecodePackedLinePosition(track, GetAbsoluteIlpos(track, &track->il));
-            *heading = pos.seg->dist + pos.seg->len * pos.t;
+            *heading = pos.Dist();
         }
     }
     r = gCamRegions;
@@ -954,7 +954,7 @@ void CamRegion::Prepare(LineFollower* line) {
         CamRegionPrint("failed to find intersection, using lame method");
         ILPos pos;
         line->Locate(&center, 0, &pos, 0);
-        f32 mid = pos.seg->dist + pos.seg->len * pos.t;
+        f32 mid = pos.Dist();
         f32 lo = mid - rad;
         if (rad > mid) {
             lo += wrap;
