@@ -40,6 +40,7 @@
 #include "game/ilpos.h"
 #include "game/vec3_inl.h"
 #include "game/v2ops.h"
+#include "game/floatops.h"
 
 extern "C" {
 void TileCamRegionLongitudes(LineFollower* line, u32 id);
@@ -802,9 +803,9 @@ void GetLinePointAt(LineFollower* src, f32* out, f32 at) {
     f32 t = pos.t;
     IdealPoint* q = pos.seg;
     f32 x = q->pos.x;
-    out[0] = x + t * (q->next->pos.x - x);
+    out[0] = Lerp(x, q->next->pos.x, t);
     f32 y = q->pos.y;
-    out[1] = y + t * (q->next->pos.y - y);
+    out[1] = Lerp(y, q->next->pos.y, t);
 }
 
 

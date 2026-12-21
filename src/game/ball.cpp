@@ -39,6 +39,7 @@
 #include <math.h>
 #include "game/vec3_inl.h"
 #include "game/v2ops.h"
+#include "game/floatops.h"
 
 extern "C" {
 
@@ -187,7 +188,7 @@ public:
                 pp.seg = pp.seg->next;
             }
             f32 ppT = pp.t;
-            f32 w = pp.seg->width + ppT * (pp.seg->next->width - pp.seg->width);
+            f32 w = Lerp(pp.seg->width, pp.seg->next->width, ppT);
             f32 off = GetRandomFloatInRange(4, -w / 2.0f, w / 2.0f);
             PlaceBall(pp, xz, off);
             RVec3 p;

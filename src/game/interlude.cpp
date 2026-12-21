@@ -58,6 +58,7 @@ class LineFollower;
 #include "game/rotvec.h"
 #include "game/plainvec.h"
 #include "game/v2.h"
+#include "game/floatops.h"
 #include "game/units.h"
 #include "game/clamp01.h"
 #include "game/ease.h"
@@ -1286,7 +1287,7 @@ int ApplyInterludeCamera(CamView* view, int idx) {
         }
         BlendInterludeCameras(&view->pose, &gInterludePlayer.prev, &view->pose, u);
         gInterludePlayer.play.fov =
-            gInterludePlayer.prevFov + u * (gInterludePlayer.play.fov - gInterludePlayer.prevFov);
+            Lerp(gInterludePlayer.prevFov, gInterludePlayer.play.fov, u);
     } else {
         gInterludePlayer.prev = view->pose;
         f32 fovv = gInterludePlayer.play.fov;

@@ -15,6 +15,7 @@
 #include "game/simplearray.h"
 #include "game/mathutil.h"
 #include "game/phystask.h"
+#include "game/floatops.h"
 
 namespace {
 extern char kOverlay[];
@@ -288,7 +289,7 @@ void SetMorphGroupPosition(MorphGroup* group, f32 t) {
     if (!gMGroupsLocked) {
         group->t = t;
         for (MorphRegion* r = group->regions; r; r = r->next) {
-            SetWorldMorphWeight(r->index, r->start + t * (r->stop - r->start));
+            SetWorldMorphWeight(r->index, Lerp(r->start, r->stop, t));
         }
     }
 }

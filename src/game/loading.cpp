@@ -57,6 +57,7 @@ struct HighScore;
 #include "game/keycode.h"
 #include "game/argb.h"
 #include "game/round.h"
+#include "game/floatops.h"
 
 // One leg of the tips camera sequence.
 struct TipCam {
@@ -296,7 +297,7 @@ void GetTipsCamera(ValMatrix* out, f32* out_fov) {
         }
         InterpolateCameraMatrix(&cam, &tc->start, &tc->end, s);
         OrthonormalizeFrame(&cam);
-        fov = tc->start_fov + s * (tc->end_fov - tc->start_fov);
+        fov = Lerp(tc->start_fov, tc->end_fov, s);
     }
     *out = cam;
     *out_fov = fov;

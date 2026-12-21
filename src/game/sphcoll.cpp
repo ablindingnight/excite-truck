@@ -54,6 +54,7 @@ static inline RVec3 VMax(const ValVec3& a, const ValVec3& b) {
 #include "game/w3.h"
 #include "game/vec3_inl.h"
 #include "game/dbgdraw.h"
+#include "game/floatops.h"
 
 extern "C" void OnCarHitStaticObject(u8* p, const RVec3* contact_point, void* f, const RVec3* impulse);
 
@@ -1039,7 +1040,7 @@ void CollideSphereFlatSphere(SphereShape* sphere, FlatSphereShape* flat_sphere) 
         f32 inv = 1.0f / (f32)sqrt(distance_squared);
         ScaleVector(&d, d, inv);
         f32 k = FAbs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
-        r = flat_sphere->across + k * (flat_sphere->along - flat_sphere->across);
+        r = Lerp(flat_sphere->across, flat_sphere->along, k);
     } else {
         r = MaxF(flat_sphere->across, flat_sphere->along);
     }
@@ -1058,7 +1059,7 @@ void CollideTubeFlatSphere(TubeShape* tube, FlatSphereShape* flat_sphere) {
         f32 inv = 1.0f / (f32)sqrt(distance_squared);
         ScaleVector(&d, d, inv);
         f32 c = FAbs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
-        r = flat_sphere->across + c * (flat_sphere->along - flat_sphere->across);
+        r = Lerp(flat_sphere->across, flat_sphere->along, c);
     } else {
         r = MaxF(flat_sphere->across, flat_sphere->along);
     }
@@ -1079,7 +1080,7 @@ void CollideFlatSphereBox(FlatSphereShape* flat_sphere, BoxShape* box, const RVe
         f32 inv = 1.0f / (f32)sqrt(distance_squared);
         ScaleVector(&d, d, inv);
         f32 k = FAbs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
-        r = flat_sphere->across + k * (flat_sphere->along - flat_sphere->across);
+        r = Lerp(flat_sphere->across, flat_sphere->along, k);
     } else {
         r = MaxF(flat_sphere->across, flat_sphere->along);
     }
@@ -1098,7 +1099,7 @@ static inline void FlatRadius(FlatSphereShape* flat_sphere, const RVec3* contact
         f32 inv = 1.0f / (f32)sqrt(distance_squared);
         ScaleVector(&d, d, inv);
         f32 k = FAbs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
-        r = flat_sphere->across + k * (flat_sphere->along - flat_sphere->across);
+        r = Lerp(flat_sphere->across, flat_sphere->along, k);
     } else {
         r = MaxF(flat_sphere->across, flat_sphere->along);
     }
@@ -1123,7 +1124,7 @@ void CollideFlatSphereRing(FlatSphereShape* flat_sphere, RingVol* ring) {
         f32 inv = 1.0f / (f32)sqrt(distance_squared);
         ScaleVector(&d, d, inv);
         f32 k = FAbs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
-        r = flat_sphere->across + k * (flat_sphere->along - flat_sphere->across);
+        r = Lerp(flat_sphere->across, flat_sphere->along, k);
     } else {
         r = MaxF(flat_sphere->across, flat_sphere->along);
     }
@@ -2793,7 +2794,7 @@ f32 PolyShape::Radius(void) {
 static inline void SetFlatRadiusDown(FlatSphereShape* flat_sphere) {
     RVec3 down(0.0f, -1.0f, 0.0f);
     f32 k = FAbs(PSVECDotProduct(&down, &flat_sphere->frame->rot.y));
-    flat_sphere->radius = flat_sphere->across + k * (flat_sphere->along - flat_sphere->across);
+    flat_sphere->radius = Lerp(flat_sphere->across, flat_sphere->along, k);
 }
 
 void PolyShape::Collide(CollShape* other) {

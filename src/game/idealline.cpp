@@ -19,6 +19,7 @@
 #include <math.h>
 #include "game/ptrint.h"
 #include "game/v2ops.h"
+#include "game/floatops.h"
 
 extern "C" {
 void LoadRacingLines(void);
@@ -261,11 +262,11 @@ int LineFollower::Step(V2* position) {
     } else {
         IdealPoint* s = il.seg;
         f32 t = il.t;
-        pos.x = s->pos.x + t * (s->next->pos.x - s->pos.x);
-        pos.y = s->pos.y + t * (s->next->pos.y - s->pos.y);
-        dir.x = s->dir.x + t * (s->next->dir.x - s->dir.x);
+        pos.x = Lerp(s->pos.x, s->next->pos.x, t);
+        pos.y = Lerp(s->pos.y, s->next->pos.y, t);
+        dir.x = Lerp(s->dir.x, s->next->dir.x, t);
         f32 sdy = s->dir.y;
-        dir.y = sdy + t * (s->next->dir.y - sdy);
+        dir.y = Lerp(sdy, s->next->dir.y, t);
         f32 inv = 1.0f / (f32)sqrt(Len2(dir.x, dir.y));
         f32 dx = dir.x * inv;
         f32 dy = dir.y * inv;
@@ -326,12 +327,12 @@ void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* 
         t += dt;
     }
     if (outPos) {
-        outPos->x = segment->pos.x + t * (segment->next->pos.x - segment->pos.x);
-        outPos->y = segment->pos.y + t * (segment->next->pos.y - segment->pos.y);
+        outPos->x = Lerp(segment->pos.x, segment->next->pos.x, t);
+        outPos->y = Lerp(segment->pos.y, segment->next->pos.y, t);
     }
     if (outDir) {
-        outDir->x = segment->dir.x + t * (segment->next->dir.x - segment->dir.x);
-        outDir->y = segment->dir.y + t * (segment->next->dir.y - segment->dir.y);
+        outDir->x = Lerp(segment->dir.x, segment->next->dir.x, t);
+        outDir->y = Lerp(segment->dir.y, segment->next->dir.y, t);
         f32 inv = 1.0f / (f32)sqrt(Len2(outDir->x, outDir->y));
         ScaleVector2f(outDir, outDir, inv);
     }
@@ -342,7 +343,7 @@ void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* 
         outIl->mode = mode;
     }
     if (outSpeed) {
-        *outSpeed = segment->speed + t * (segment->next->speed - segment->speed);
+        *outSpeed = Lerp(segment->speed, segment->next->speed, t);
     }
 }
 

@@ -38,6 +38,7 @@ void __destroy_arr(void* p, void* dtor, u32 size, u32 n);
 
 #include "game/trackinst.h"
 #include "game/vec3_inl.h"
+#include "game/floatops.h"
 
 // One key of a linear path (0x20).
 struct LinearKey {
@@ -324,7 +325,7 @@ void LinearDrone::Advance(f32 dt) {
     SubtractVec3(&d, p1->pos, p0->pos);
     f32 inv = 1.0f / PSVECMag(&d);
     f32 s = inv * PSVECDistance(&frame.pos, &p0->pos);
-    f32 step = inv * (dt * (p0->speed0 + s * (p0->speed1 - p0->speed0)));
+    f32 step = inv * (dt * Lerp(p0->speed0, p0->speed1, s));
     ValVec3 next_pos;
     AddScaledVec3(&next_pos, frame.pos, d, step);
     ValVec3 rem;
@@ -489,7 +490,7 @@ void HermiteDrone::UpdateLoop(f32 dt) {
     int n = count + seg;
     Curve(&keys[(n - 1) % count], k, &keys[(n + 1) % count], &keys[(n + 2) % count], u);
     Turn(u);
-    v = v0 + u * (v1 - v0);
+    v = Lerp(v0, v1, u);
 }
 
 void HermiteDrone::UpdateReverse(f32 dt) {
@@ -541,7 +542,7 @@ void HermiteDrone::UpdateReverse(f32 dt) {
         Curve(previous, k, PingK(keys, count, seg + 1), PingK(keys, count, seg + 2), u);
     }
     Turn(u);
-    v = v0 + u * (v1 - v0);
+    v = Lerp(v0, v1, u);
 }
 
 
@@ -573,7 +574,7 @@ void HermiteDrone::UpdateRestock(f32 dt) {
     int prev = currentSegment - 1;
     Curve(path_data->Clamp(prev), k, path_data->Clamp(currentSegment + 1), path_data->Clamp(currentSegment + 2), u);
     Turn(u);
-    v = v0 + u * (v1 - v0);
+    v = Lerp(v0, v1, u);
 }
 
 LinearPathTMH::LinearPathTMH(void) {

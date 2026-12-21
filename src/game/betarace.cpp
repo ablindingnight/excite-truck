@@ -58,6 +58,7 @@ class CarBody;
 #include "game/stdoverlay.h"
 #include "game/ovlayout.h"
 #include "game/ground.h"
+#include "game/floatops.h"
 #include "game/world.h"
 #include "game/dbgdraw.h"
 #include "game/model.h"
@@ -1999,10 +2000,10 @@ void BetaCar::DrawBonusStar(ILayout* layout, int n) {
                 f32 q = f * f;
                 f32 s = 1.0f - Sq(1.0f - f);
                 star_elem = *from_star;
-                star_elem.pos.x = from_star->pos.x + s * (to_star->pos.x - from_star->pos.x);
-                star_elem.pos.y = from_star->pos.y + q * (to_star->pos.y - from_star->pos.y);
-                star_elem.w = from_star->w + q * (to_star->w - from_star->w);
-                star_elem.h = from_star->h + q * (to_star->h - from_star->h);
+                star_elem.pos.x = Lerp(from_star->pos.x, to_star->pos.x, s);
+                star_elem.pos.y = Lerp(from_star->pos.y, to_star->pos.y, q);
+                star_elem.w = Lerp(from_star->w, to_star->w, q);
+                star_elem.h = Lerp(from_star->h, to_star->h, q);
                 star_elem.color = LerpPackedColor(from_star->color, to_star->color, f);
             }
             DrawLayoutArtPart(layout, &star_elem, "star_art", 0);

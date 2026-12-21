@@ -124,7 +124,7 @@ void InterpolateCameraAnimation(CamRec* cam) {
         f32 t = (gPhysicsFrame - from_node->tick) / span;
         t = Clamp(t, 0.0f, 1.0f);
         InterpolateCameraMatrix(&cam->pose, &from_node->frame, &to_node->frame, t);
-        cam->fov = from_node->fov + t * (to_node->fov - from_node->fov);
+        cam->fov = Lerp(from_node->fov, to_node->fov, t);
         if (gScriptMovieArmed && !gCameraMovieRunning && gPhysicsFrame >= gScriptMovieStartFrame &&
             gPhysicsFrame < gScriptMovieStartFrame + 10) {
             gScriptMovieArmed = 0;

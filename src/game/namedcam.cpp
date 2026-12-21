@@ -35,6 +35,7 @@
 #include <math.h>
 #include "game/nearzero.h"
 #include "game/vec3_inl.h"
+#include "game/floatops.h"
 
 // A named camera setup ("namedcam" entries in the camera file).
 struct NamedCam {
@@ -163,7 +164,7 @@ void InterpolateCameraPose(ValMatrix* out, f32* fov, int slot) {
     out->pos.x = v.x;
     out->pos.y = v.y;
     out->pos.z = v.z;
-    *fov = s->fov0 + e * (s->fov1 - s->fov0);
+    *fov = Lerp(s->fov0, s->fov1, e);
 }
 
 NamedCam* FindNamedCamera(const char* name) {

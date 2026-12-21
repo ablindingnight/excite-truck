@@ -58,6 +58,7 @@
 #include "game/gamedb.h"
 #include "game/nearzero.h"
 #include <revolution/MTX/vec.h>
+#include "game/floatops.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 #include "game/units.h"
@@ -1228,8 +1229,8 @@ void Gate::Scale(f32 factor) {
         f32 my = ay + (by - ay) * 0.5f;
         f32 mx = ax + (bx - ax) * 0.5f;
         ZoneVec3 mid(mx, my, mz);
-        a = ZoneVec3(mid.x + s * (ax - mid.x), mid.y + s * (ay - mid.y), mid.z + s * (az - mid.z));
-        b = ZoneVec3(mid.x + s * (bx - mid.x), mid.y + s * (by - mid.y), mid.z + s * (bz - mid.z));
+        a = ZoneVec3(Lerp(mid.x, ax, s), Lerp(mid.y, ay, s), Lerp(mid.z, az, s));
+        b = ZoneVec3(Lerp(mid.x, bx, s), Lerp(mid.y, by, s), Lerp(mid.z, bz, s));
     }
 }
 

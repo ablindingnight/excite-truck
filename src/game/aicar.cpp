@@ -784,7 +784,7 @@ f32 GetAiSideOffset(AIDriver* driver, f32 t, int steer) {
     driver->wander.cur = LerpClamped(driver->wander.start, driver->wander.tgt,
                                      (driver->now.time - driver->wander.t0) / driver->wander.dur);
     f32 k = GetOrbitSideOffset(driver->index, &wander);
-    driver->wander.cur = driver->wander.cur + k * (wander - driver->wander.cur);
+    driver->wander.cur = Lerp(driver->wander.cur, wander, k);
     f32 slow = gAiMoveoutFactor * (5.0f * gAiCarWidth * driver->tuning.cur.moveout);
     f32 fast = 1.5f * gAiCarWidth * gAiYellowMoveoutFactor;
     f32 resp = GetAITemperance(t, driver->line_length);
