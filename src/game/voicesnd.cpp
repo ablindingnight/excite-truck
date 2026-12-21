@@ -21,8 +21,6 @@
 #include "game/spu.h"
 
 extern "C" {
-void fn_802E5824(void);
-void fn_802E5828(void);
 }
 
 #include "game/soundsample.h"

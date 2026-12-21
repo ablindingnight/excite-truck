@@ -39,7 +39,6 @@ u32 __cvt_fp2unsigned(double v);
 
 
 
-extern s32 gLastFinishedFrame;  // frame
 
 
 

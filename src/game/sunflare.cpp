@@ -49,8 +49,6 @@ struct FlareSet {
 };
 
 extern "C" {
-VisTest* AllocateVisibilityTest(void* , f32 rate);
-void DrawVisibilityTest(void* );
 }
 
 static u8 gSunFlareEnabled;

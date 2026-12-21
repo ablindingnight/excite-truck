@@ -9,8 +9,6 @@
 #include <stdarg.h>
 
 extern "C" {
-int GetDebugTextWidth(const char* str);  // debug text width
-int GetDebugTextHeight(void);           // debug text height
 }
 
 

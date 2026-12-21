@@ -34,7 +34,6 @@
 #include <math.h>
 
 extern "C" {
-void LoadGxPositionMatrix(const ValMatrix* m, int slot);
 
 // GXTexObj: the SDK's.
 
