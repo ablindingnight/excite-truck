@@ -208,6 +208,7 @@ void CarSound::Update() {
     bool single;
     int k;
 
+    // Invulnerability, boost-heat warning, and turbo sound loops.
     if (invulnerable != 0) {
         int begin = !is_magical_car && startPending;
         if (begin) {
@@ -284,6 +285,7 @@ void CarSound::Update() {
         }
     }
 
+    // Airborne wind rush, high-jump music ducking, and engine overheat loop.
     if (airSound != 0) {
         float air_time;
         float ground;
@@ -329,6 +331,7 @@ void CarSound::Update() {
         }
     }
 
+    // Wheel water check, splash/water-drive loops, and sideways dirt-skid loop.
     underwater = 0;
     wheel = vehicle->wheels;
     for (k = 0; k < 4; k++) {

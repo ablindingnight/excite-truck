@@ -937,6 +937,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     ValVec3 d;
     MulVecM(&d, off, &c->carFrame.rot);
     AddVec3(&c->carFrame.pos, c->carFrame.pos, d);
+    // Detect mode or car switches, reset ground hints, and smooth speed rumble.
     if (c->mode != c->prevMode && !(c->mode == 4 && c->prevMode == 0x19) && !(c->prevMode == 4 && c->mode == 0x19)) {
         c->reset = 1;
     }
@@ -960,6 +961,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
             c->speedFrac = r;
         }
     }
+    // Dispatch the active camera mode (crash orbit overrides the normal mode switch).
     if (!UpdateCrashOrbitCamera(c, idx)) {
         switch (c->mode) {
         case 0:
@@ -1077,6 +1079,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     PushScriptCamNode(c);
     c->prevMode = c->mode;
     c->lastFov = c->fov;
+    // Trigger or decay impact push shake for eligible camera modes.
     if (IsPushShakeCamMode(c->mode) && !c->reset && !c->carReset) {
         f32 w;
         f32 now = gPhysicsTime;

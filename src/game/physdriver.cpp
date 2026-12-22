@@ -362,6 +362,7 @@ inline void PhysDriver::Init(void) {
     brkOver = 0.1f;
     forced = 0;
     freeShift = 0;
+    // Load steering, throttle, and brake dead-zone/speed options and clamp ranges.
     GetOrSetOptionFloat(option_section, "steer_dead_spot", &steerDead);
     GetOrSetOptionFloat(option_section, "throttle_dead_spot", &thrDead);
     GetOrSetOptionFloat(option_section, "brake_dead_spot", &brkDead);
@@ -393,6 +394,7 @@ inline void PhysDriver::Init(void) {
             SaveInputBinding(&dpad[k], sel[k], option_section);
         }
     }
+    // Bind driving controls, force-feedback curves, digital/pedal flags, and free-shift gears.
     SaveInputBinding((&steerLeftButton), "steer_left", option_section);
     SaveInputBinding((&steerRightButton), "steer_right", option_section);
     SaveInputBinding((&steer2LeftButton), "steer2_left", option_section);
@@ -459,6 +461,7 @@ inline void PhysDriver::Init(void) {
     }
     SaveInputBinding((&freeRev), "free_reverse", option_section);
     {
+        // Assign the player's controller channel to every binding and mark Wii Remote mode.
         s32 c = ch;
         steerLeftButton.pad = c;
         steerRightButton.pad = c;

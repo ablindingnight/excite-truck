@@ -2041,6 +2041,7 @@ static inline void HitGroup(SphereGroup* group, SphereGroup* other_group) {
 void SphereGroup::Collide(CollShape* other) {
     RVec3* h;
     s32 type = other->type;
+    // Dispatch against another sphere group or an oriented box (including car wheel contacts).
     if (type == 'GRUP') {
         HitGroup(this, (SphereGroup*)other);
     } else if (type == 'BOX ') {
@@ -2108,6 +2109,7 @@ void SphereGroup::Collide(CollShape* other) {
             }
         }
     } else if (type == 'SPHR' || type == 'FLSR') {
+        // Handle spheres, tubes, rings, and ragdoll shapes.
         RVec3 c = this->child->centre;
         CollVolume* pb = this->owner;
         if (pb) {
@@ -2128,6 +2130,7 @@ void SphereGroup::Collide(CollShape* other) {
     } else if (type == 'RAGD') {
         other->Collide(this);
     } else if (type == 'POLY') {
+        // Collide sphere volumes and car wheels against convex polyhedra or triangle meshes.
         int id;
         CarBody* car;
         UpdateSphereGroup(this);

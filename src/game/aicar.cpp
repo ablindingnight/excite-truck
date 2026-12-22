@@ -2233,6 +2233,7 @@ void UpdateAiCarControls(AIDriver* d) {
     stopped = 0.0f;
     f32 brake = 0.0f;
     f32 steer;
+    // Choose steering (wide recovery vs target line) and split throttle, brake, and gear.
     int rev = d->drive.target.speed < stopped;
     int wide = rev ? d->drive.target.y < -1.0f : d->drive.target.y > 1.0f;
     if (wide) {
@@ -2277,6 +2278,7 @@ void UpdateAiCarControls(AIDriver* d) {
             brake = 1.0f;
         }
     }
+    // Apply yield lifts, flag overrides, pit limits, and feed controls to the car body.
     if (d->talk.liftTimer) {
         if (--d->talk.liftTimer > 10) {
             f32 gap = d->tuning.cur.checks < 2.0f ? Mph(30.0f) : Mph(10.0f);
@@ -2349,6 +2351,7 @@ void UpdateAiCarControls(AIDriver* d) {
     if (pit) {
         d->flags |= 0x800;
     }
+    // Decide turbo and overheat timing, orbit flags, and high-speed downhill push.
     if (!(d->flags & 0x800)) {
         if (HasOrbitInfTurbo(d->index)) {
             d->body->engineHeat = 0.0f;

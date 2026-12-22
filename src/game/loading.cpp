@@ -371,6 +371,7 @@ void DrawLoadingScreen(int alpha, f32 t) {
     if (gLoadingTutorial) {
         bar_color = 0;
     }
+    // Draw the difficulty-tinted progress bar backdrop, frame, and track title/subtitle.
     DrawTexturedQuad(x0, y0, x1 - x0, y0 - y1, gLoadingBarBackTopTexture, 0.0f, 0.0f, 1.0f, 1.0f, bar_color);
     DrawTexturedQuad(x0, y1, x1 - x0, y1 - y2, gLoadingBarBackBottomTexture, 0.0f, 0.0f, 1.0f, 1.0f, bar_color);
     DrawTexturedQuad(x0, y0, x1 - x0, y0 - y1, gLoadingBarTopTexture, 0.0f, 0.0f, 1.0f, 1.0f, color);
@@ -380,6 +381,7 @@ void DrawLoadingScreen(int alpha, f32 t) {
     DrawColoredText(gLoadingTitle, gLoadingFont, title_x, title_y, color, 9, 1.1733334f, 0.0f, 1.0f);
     DrawColoredText(gLoadingSubtitle, gLoadingFont, sub_x, sub_y, color, 9, 0.88000005f, 0.0f, 1.0f);
     show_goals = !gShowLoadingTip;
+    // Slide in the loading tip panel when tips are shown.
     if (!gLoadingTutorial && gShowLoadingTip) {
         f32 eased = Ease(t);
         f32 panelSlide = gScreenWidth * (4.0f * eased);
@@ -393,6 +395,7 @@ void DrawLoadingScreen(int alpha, f32 t) {
         DrawWrappedText(gLoadingTipText, gLoadingFont, -1, 0x11, 0, 20.0f + box_x, box_y - 50.0f, 410.0f, 0.51333332f,
                     0.0f, 1.0f);
     }
+    // Slide in the 1P race-goals panel (stars, time limit, laps, or saved records).
     if (!gLoadingTutorial && show_goals && GetNumPlayers() == 1) {
         f32 eased = Ease(t);
         f32 panelLeft = 160.0f;

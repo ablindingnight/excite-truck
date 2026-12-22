@@ -568,6 +568,7 @@ void DrawStyledLabel(int style, f32 x, f32 y, f32 depth, f32 width, f32 height, 
         else
             cycleColor = BlendStyleARGB(s->foreground_colors[2], s->foreground_colors[0], t);
     }
+    // Compute pulse/cycle text effects, then draw the label's image, art set, or colored backdrop.
     if (s->image) {
         f32 px, py;
         CalculateScreenPositionF(&px, &py, x, y);
@@ -629,6 +630,7 @@ void DrawStyledLabel(int style, f32 x, f32 y, f32 depth, f32 width, f32 height, 
             px -= gCurrentUnits.sys.ui.conv + width;
         DrawColoredQuad(s->background_colors[frame], px, py, px + width, py - height, depth);
     }
+    // Split multiline text on newlines, align vertically, and draw each line with its effect.
     if (text && s->text_font) {
         int lineHeight = GetGTextFontHeight(s->text_font);
         int lines = CountCharacterOccurrences((const signed char*)text, 10) + 1;

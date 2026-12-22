@@ -674,6 +674,7 @@ void ResetCarBody(CarBody* car) {
     ClearCarStuck(car);
     car->nAdded = car->nSub;
     SetCarLink(car, 0);
+    // Clear driver inputs, boost/air timers, sway, damage, and spin state.
     car->clutch_engagement = 0.0f;
     car->forwardSpeed = 0.0f;
     car->speed = 0.0f;
@@ -749,6 +750,7 @@ void ResetCarBody(CarBody* car) {
     car->push.x = 0.0f;
     car->push.y = 0.0f;
     car->push.z = 0.0f;
+    // Reapply tuned setup and clear goal/ease vectors, body joints, and wheel state.
     ApplyCarSetupToPhysics(car->index, &car->setupA);
     for (int i = 0; i < 162; i++) {
         memset(&car->goal[i], 0, sizeof(RVec3));
@@ -800,6 +802,7 @@ void ResetCarBody(CarBody* car) {
         w->sound = 0;
         w->flags = 0;
     }
+    // Place the car back on its start pose, restore damage state, and reset wipers and sound.
     IdealFollower* f = GetDeityCar(car->index)->Ideal();
     f->il.mode = 0;
     InitCarStart(&car->block, car->index, car->def.type);

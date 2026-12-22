@@ -3940,6 +3940,7 @@ void ButtonList::Draw(void) {
 
 
     UpdateRollingRows(this);
+    // Advance focus fade timer and build the 9 vertical alpha/gray interpolation bands.
     if ((int) this->enabled == 0) {
         if ((FAbs(this->elapsed) <= *__float_epsilon) || (GetElapsedSeconds() < this->nextStamp)) {
             this->nextStamp = GetElapsedSeconds();
@@ -4005,6 +4006,7 @@ void ButtonList::Draw(void) {
     row = 0;
     t_min = (0.0f);
 
+    // Draw each visible row with band-interpolated alpha, drop shadow, and foreground text.
     for(;row<this->list->rows;row++){
     alpha_scale = (255.0f);
     shadow_offset = (1.5f);

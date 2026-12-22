@@ -374,6 +374,7 @@ void RunDebugReplay(void) {
     StartRecordingOnTick();
     u32 paused = IsPhysicsPaused() == 0;
     int resume = 0;
+    // Main debug-replay loop: sync audio pause state, render the world, and draw A/B markers.
     while (!done) {
         u32 p = IsPhysicsPaused();
         if (p != paused) {
@@ -422,6 +423,7 @@ void RunDebugReplay(void) {
             resume = 0;
             PausePhysics();
         }
+        // Handle debug keyboard shortcuts (A/B clip marks, TGA movie capture, stepping, cameras).
         if (IsKeyWaiting()) {
             u32 key = ReadKey();
             switch ((u16)key) {
