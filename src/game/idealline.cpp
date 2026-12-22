@@ -177,12 +177,10 @@ inline f32 LineFollower::Project(IdealPoint* segment, f32 t, const V2* position)
     off.x = offsetX;
     off.y = offsetY;
 
-    f32 lateralDistance = (f32)AbsD(offsetY * unitX + -offsetX * unitY);
-    f32 half, halfWidth, margin;
-    margin = Ft(15.0f);
-    half = 0.5f;
-    halfWidth = il.seg->width * half;
-    wide = lateralDistance > margin + halfWidth;
+    f32 limit = Ft(15.0f) + il.seg->width / 2.0f;
+    f32 lateral = offsetY * unitX + -offsetX * unitY;
+    f32 lateralDistance = (f32)AbsD(lateral);
+    wide = lateralDistance > limit;
     return Dot2D(unitX, unitY, offsetX, offsetY) / segment->len;
 }
 
