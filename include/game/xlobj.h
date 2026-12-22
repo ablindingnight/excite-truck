@@ -17,9 +17,7 @@ struct Item : BlockList<u16*, 4> {
     u32 Type(void) { return type; }
     struct Shadow* AsShadow(void) { return (struct Shadow*)this; }
     struct Obj* AsObj(void) { return (struct Obj*)this; }
-    // Helper unproven: the game keeps the string "road_inhibits_skags" after Grid's, so it belongs to an inline member of
-    // a class; Item is the likeliest owner.
-    int InhibitsSkags(void) { return GetUMatGlobalParams()->GetBool("road_inhibits_skags", 1); }
+    int InhibitsSkags(void) { return type == 2 && GetUMatGlobalParams()->GetBool("road_inhibits_skags", 1); }
     u32 type;    // offset 0x8
     u8 on;       // offset 0xC
     Item* next;  // offset 0x10

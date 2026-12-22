@@ -418,11 +418,7 @@ void FillFanCellItems(s16 size) {
                         continue;
                     }
                     gFanCellItems->Push(it);
-                    int inhibit = 0;
-                    if (it->type == 2 && it->InhibitsSkags()) {
-                        inhibit = 1;
-                    }
-                    if (inhibit) {
+                    if (it->InhibitsSkags()) {
                         cell->bits |= 0x800000;
                     }
                     if (it->type == 2) {
