@@ -1,5 +1,5 @@
-// Streaming alarm callback lists: queues and dispatches Bink/streaming OSAlarm callbacks.
-// Talks to: bg, homebtn, kernel (OSAlarm); called by Bink/streaming init and alarm handlers.
+// Pumps the home menu and background tasks, and tracks race abort requests.
+// On exit, runs the callback list for the exit code before calling PlatExitProcess.
 // Adapted in part from upstream (github.com/orangedude27/excite-truck, CC0).
 #include "game/bg.h"
 #include "game/homebtn.h"

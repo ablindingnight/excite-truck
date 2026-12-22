@@ -6,7 +6,7 @@ struct TTHeader;
 #include <types.h>
 
 extern "C" {
-// Resource lookup used by optional texture loading (res.cpp).
+// Defined in res.cpp. achview and betarace use it to check for optional resources.
 int ResourceExists(const char* name);
 void InitializeTextureList(void);
 void ReleaseTextureCache(void);

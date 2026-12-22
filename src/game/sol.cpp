@@ -3,7 +3,7 @@
 // then flattened into one "SOL" block of u16 tables - per cell the first/last entry and the first child
 // - that the collision code walks. Touching box ends are flagged first so joined boxes collide smoothly.
 // Names are guesses apart from the strings.
-// Talks to: sphcoll; used by obstacles.
+// trackobj calls BuildStaticCollisionTable to build the SOL block.
 #include "game/sphcoll.h"
 #include <string.h>
 #include "game/common.h"
