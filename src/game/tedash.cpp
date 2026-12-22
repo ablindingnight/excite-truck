@@ -944,26 +944,19 @@ void ScaleCursorTo640x480(CursorState* cursor) {
     cursor->y = cursor->y * 480 / gScreenHeight;
 }
 
-// Column-step wrapper used when scanning terrain brush masks. Name unproven.
-struct BrushNextColumn { u32 value; };
-static inline BrushNextColumn NextBrushColumn(u32 x) {
-    BrushNextColumn v = {x + 1};
-    return v;
-}
-
 static inline void RotateBrushSized(Brush* brush, const Brush& tmp, int op, u32 h, u32 w) {
     char* destination;
     int x;
     int y;
     u32 r;
     u32 l;
+    int next;
     const u8* pixels = tmp.data;
-    for (x = 0; x < brush->w; x++) {
-        BrushNextColumn next = NextBrushColumn(x);
+    for (x = 0, next = 1; x < brush->w; x++, next++) {
         u32 rowLast = h - x - 1;
         l = rowLast * w;
         destination = &brush->name[x];  // column x, counted from the brush's first byte
-        r = w * next.value - 1;
+        r = w * next - 1;
         for (y = 0; y < brush->h; y++) {
             if (op == 6) {
                 destination[offsetof(Brush, data) + y * brush->w] = pixels[(int)(r - y)];
