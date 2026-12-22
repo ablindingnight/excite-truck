@@ -1613,11 +1613,11 @@ inline void CvsImage::DrawFrame(int x, int y, unsigned int frame) {
 }
 
 inline void CvsImage::Rect(int x, int y, int* left, int* top, int* right, int* bottom) {
-    int var_r0;
+    int width;
     *left = x;
     *top = y;
-    var_r0 = value != 0 ? value->w : 0;
-    *right = *left + var_r0;
+    width = value != 0 ? value->w : 0;
+    *right = *left + width;
     *bottom = *top + count;
 }
 
