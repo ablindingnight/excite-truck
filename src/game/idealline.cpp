@@ -160,29 +160,30 @@ void LineFollower::Locate(V2* position, V2* input_dir, ILPos* out, int unused) c
 }
 
 inline f32 LineFollower::Project(IdealPoint* segment, f32 t, const V2* position) {
-    f32 len, one, inv;
-    f32 dx, dy, ox, oy;
-    f32 x, half, width, margin;
     segment->PosAt(t, &pos);
     segment->DirAt(t, &dir);
-    len = (f32)sqrt(Len2(dir.x, dir.y));
-    one = 1.0f;
-    inv = one / len;
-    dx = dir.x * inv;
-    dy = dir.y;
-    dy *= inv;
-    ox = position->x - pos.x;
-    oy = position->y - pos.y;
-    dir.x = dx;
-    dir.y = dy;
-    off.x = ox;
-    off.y = oy;
-    x = (f32)AbsD(oy * dx + -ox * dy);
+    f32 len = (f32)sqrt(Len2(dir.x, dir.y));
+    f32 one = 1.0f;
+    f32 invLen = one / len;
+
+    f32 headingX = dir.x;
+    f32 headingY = dir.y;
+    f32 unitX = headingX * invLen;
+    f32 unitY = headingY * invLen;
+    f32 offsetX = position->x - pos.x;
+    f32 offsetY = position->y - pos.y;
+    dir.x = unitX;
+    dir.y = unitY;
+    off.x = offsetX;
+    off.y = offsetY;
+
+    f32 lateralDistance = (f32)AbsD(offsetY * unitX + -offsetX * unitY);
+    f32 half, halfWidth, margin;
     margin = Ft(15.0f);
     half = 0.5f;
-    width = il.seg->width * half;
-    wide = x > margin + width;
-    return (dx * ox + dy * oy) / segment->len;
+    halfWidth = il.seg->width * half;
+    wide = lateralDistance > margin + halfWidth;
+    return Dot2D(unitX, unitY, offsetX, offsetY) / segment->len;
 }
 
 
