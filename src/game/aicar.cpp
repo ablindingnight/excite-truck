@@ -1477,8 +1477,7 @@ void UpdateAiTruckAttitude(AIDriver* driver) {
         a = MinF(1.0f, a);
         SetCarRollInput(driver->body, MaxF(a, -1.0f));
     } else {
-        f32 k = Clamp(AiRamp(FAbs(driver->ctl.steer), 0.0f, 1.0f), 0.0f, 1.0f);
-        f32 a = gain * (driver->body->mtx.rot.z.y - Lerp(0.7f, -0.4f, k));
+        f32 a = gain * (driver->body->mtx.rot.z.y - LerpRange(0.0f, 1.0f, 0.7f, -0.4f, FAbs(driver->ctl.steer)));
         a = MinF(1.0f, a);
         SetCarPitchInput(driver->body, MaxF(a, -1.0f));
         SetCarRollInput(driver->body, 0.0f);
@@ -2141,39 +2140,7 @@ void SetAiPassTarget(AIDriver* driver, const NearCar* nearby_car, f32 distance, 
 
 // Lane blending while passing: eases the target lines towards the pass line (by how far into the pass zone the
 // car is) and, when the pass slows down, nudges the lateral offset away from the other car.
-// Eases the passing target speed and nudges the AI target during a pass. Name unproven.
-// Original helper structure and name unconfirmed.
-static inline f32 PassingEaseLow(void) { return gAiCarLength; }
-
-static inline void EaseAndNudge(AITarget* target, f32 b, AIDriver* driver, f32 lo, f32 hi, f32 x) {
-    f32 y = target->k;
-    f32 k = Clamp((driver->pass.nextDist - lo) / (hi - lo), 0.0f, 1.0f);
-    target->k = Lerp(b, y, k);
-    if (driver->avoid.right.valid) {
-        driver->pass.hold = 30;
-    }
-    if (driver->pass.hold == 0 && driver->mode != 3) {
-        f32 hi = 10.0f;
-        f32 span = hi - 1.0f;
-        f32 lim = 4.0f * gAiCarWidth * gAiPushoutFactor;
-        f32 r = span * ((x - driver->pass.CarSpeed()) - Mph(30.0f)) / Mph(60.0f);
-        r = Clamp(r, 0.0f, span);
-        r = 1.0f + r;
-        int go = driver->pass.nudgeTime < 0.0f || driver->now.time > driver->pass.nudgeTime;
-        if (go) {
-            driver->pass.nudgeTime = -1.0f;
-            f32 side = driver->turn == 1 ? -1.0f : 1.0f;
-            f32 sgn = driver->pass.side - Ft(2.0f * side) > 0.0f ? 1.0f : -1.0f;
-            sgn = -sgn;
-            f32 p = driver->pass.nudge + 0.08f * r * sgn;
-            p = Clamp(p, -lim, lim);
-            driver->pass.nudge = p;
-        }
-    }
-}
-
 void UpdateAiPass(AIDriver* driver, AITarget* target) {
-    f32 base_speed;
     if (driver->pass.hold > 0) {
         driver->pass.hold--;
     }
@@ -2182,18 +2149,37 @@ void UpdateAiPass(AIDriver* driver, AITarget* target) {
             driver->pass.nudgeDecay = GetRandomFloatInRange(3, gAiMinHangout, gAiMaxHangout);
             driver->pass.lastCar = driver->pass.car;
         }
-        f32 lo = PassingEaseLow();
-        f32 hi = lo + 0.8f * driver->tuning.cur.pushSens * lo;
+        f32 hi = gAiCarLength + 0.8f * driver->tuning.cur.pushSens * gAiCarLength;
+        f32 lo = gAiCarLength;
         bool ok = !driver->tail.valid || driver->tail.car != driver->pass.car;
         if (driver->pass.car != driver->rival && ok) {
             if ((f32)AbsD(driver->pass.side) < gAiPushLatSensitivity * gAiCarWidth) {
+                // Ease the speed and the line weight towards the pass, by how far into the pass zone the car is.
                 f32 target_speed = target->speed;
-                base_speed = driver->pass.CarSpeed();
-                f32 k = Clamp((driver->pass.nextDist - lo) / (hi - lo), 0.0f, 1.0f);
-                // Apply the eased passing speed to both the pass state and active target.
-                f32 easedSpeed = Lerp(base_speed, target_speed, k);
-                driver->pass.speed = target->speed = easedSpeed;
-                EaseAndNudge(target, driver->pass.prediction_time, driver, lo, hi, target_speed);
+                driver->pass.speed = target->speed =
+                    LerpRange(lo, hi, driver->pass.CarSpeed(), target_speed, driver->pass.nextDist);
+                target->k = LerpRange(lo, hi, driver->pass.prediction_time, target->k, driver->pass.nextDist);
+                if (driver->avoid.right.valid) {
+                    driver->pass.hold = 30;
+                }
+                // Nudge the lateral offset away from the other car, harder the more the wanted speed exceeds its speed.
+                if (driver->pass.hold == 0 && driver->mode != 3) {
+                    f32 top = 10.0f;
+                    f32 span = top - 1.0f;
+                    f32 lim = 4.0f * gAiCarWidth * gAiPushoutFactor;
+                    f32 r = 1.0f + Clamp(span * ((target_speed - driver->pass.CarSpeed()) - Mph(30.0f)) / Mph(60.0f),
+                                         0.0f, span);
+                    int go = driver->pass.nudgeTime < 0.0f || driver->now.time > driver->pass.nudgeTime;
+                    if (go) {
+                        driver->pass.nudgeTime = -1.0f;
+                        f32 side = driver->turn == 1 ? -1.0f : 1.0f;
+                        f32 sgn = driver->pass.side - Ft(2.0f * side) > 0.0f ? 1.0f : -1.0f;
+                        sgn = -sgn;
+                        f32 p = driver->pass.nudge + 0.08f * r * sgn;
+                        p = Clamp(p, -lim, lim);
+                        driver->pass.nudge = p;
+                    }
+                }
             }
         }
     }
