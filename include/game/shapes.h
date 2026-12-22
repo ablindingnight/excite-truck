@@ -42,9 +42,7 @@ public:
         ground_slip.z = 0.0f;
         in_water = 0;
         water_height = 0.0f;
-        center.x = c.x;
-        center.y = c.y;
-        center.z = c.z;
+        center.Set(c);
         if (owner) {
             AddCollVolumeOffset(owner, &center);
         }
