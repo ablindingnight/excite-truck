@@ -74,6 +74,7 @@ void Corner::Hit(RigidBody* body) {
     if (Dot3(c.x, body->mtx.rot.x.y, c.y, body->mtx.rot.y.y, c.z, body->mtx.rot.z.y) > 0.0f) {
         return;
     }
+    // Transform downward-facing corner to world space and measure terrain penetration depth and normal.
     MulVecM(&world_pos, &pos, &body->mtx.rot);
     AddVec3(&world_pos, world_pos, body->mtx.pos);
     f32 depth = 0.0f;
@@ -89,6 +90,7 @@ void Corner::Hit(RigidBody* body) {
         ScaleVector(&n, n, -1.0f);
         depth = 0.2f;
     }
+    // Compute spring-damped normal and clamped friction forces, apply hit effects, and push the body out.
     if (depth > 0.0f) {
         body->VelAt(&point_velocity, &world_pos);
         f32 vn = PSVECDotProduct(&point_velocity, &n);

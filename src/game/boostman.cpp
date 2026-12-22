@@ -172,6 +172,7 @@ inline int BoostMan::AddArea(ValueNode* node) {
     area = &areas.data[areas.count++];
     b = ParseBoundPoints(node);
     ok = 0;
+    // Build a 4-corner oriented rectangle from the 3-point bound and sample its heightfield vertex grid.
     if (b->n == 3) {
         int best = -1;
         int k;
@@ -219,6 +220,7 @@ inline int BoostMan::AddArea(ValueNode* node) {
                 vertex->v = 1.0f - s;
             }
         }
+        // Expand the 2D trigger polygon outward for detection and cache its world-space center.
         NormalizeVector(&side);
         AddScaled(&area->bound->pts[0], &area->bound->pts[0], 1.0f, &side);
         AddScaled(&area->bound->pts[0], &area->bound->pts[0], -2.0f, &dir);

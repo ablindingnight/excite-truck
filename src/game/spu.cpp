@@ -633,6 +633,7 @@ SpuSample *GetSpuSample(const char* name) {
         base = name;
     }
     free = -1;
+    // Reuse an already-loaded unlocked sample with the same basename or reserve the first free slot.
     for (i = 0; i < 0x100; i++) {
         if (gSpuSamples[i].refs != 0) {
             if (strcasecmp(base, gSpuSamples[i].name) == 0 && gSpuSamples[i].locked == 0) {
@@ -646,6 +647,7 @@ SpuSample *GetSpuSample(const char* name) {
     if (free < 0) {
         GamePanic("Spu: out of samples (%s)", name);
     }
+    // Load and validate the sample resource, compute playback duration, and populate the slot header.
     res = SpuGetSampleResource(name);
     if (res == 0) {
         return 0;

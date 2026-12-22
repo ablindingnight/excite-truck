@@ -189,6 +189,7 @@ void RelaxPhysicsConstraints(PSys* sys) {
     RVec3 v;
     RVec3 r;
     for (pass = 0; pass < 2; pass++) {
+        // Snap active anchors to their world transforms, then project directional link constraints.
         for (i = 0; i < sys->nAnchor; i++) {
             PAnchor* a = &sys->anchors[i];
             if (a->on) {
@@ -218,6 +219,7 @@ void RelaxPhysicsConstraints(PSys* sys) {
             AddScaledVec3(pa, *pa, proj, wb * k);
             AddScaledVec3(pb, *pb, proj, -wa * k);
         }
+        // Enforce stick distance constraints weighted by inverse particle masses.
         for (i = 0; i < sys->nStick; i++) {
             PStick* st = &sys->sticks[i];
             RVec3* pa = &sys->pos[st->a];
@@ -240,6 +242,7 @@ void RelaxPhysicsConstraints(PSys* sys) {
                 AddScaledVec3(pb, *pb, d2, -wa * k);
             }
         }
+        // Push particles out of the ground plane and damp tangential sliding motion.
         for (i = 0; i < sys->nPart; i++) {
             RVec3* p = &sys->pos[i];
             SubVec(&v, p, &sys->old[i]);

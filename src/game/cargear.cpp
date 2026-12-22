@@ -122,6 +122,7 @@ void CarGear::Compute(int car) {
         gear = request;
     }
     int selected_gear = target;
+    // Honor explicit gear requests or evaluate automatic upshift/downshift speed thresholds.
     if (request != -10) {
         target = request;
         selected_gear = request;
@@ -149,6 +150,7 @@ void CarGear::Compute(int car) {
         }
         target = selected_gear;
     }
+    // Enforce shift cooldown timers, apply brief throttle cut/blip during shifts, and update drive ratio.
     if (selected_gear != gear) {
         int back = selected_gear == prev && selected_gear < gear;
         f32 wait = back ? 2.5f : 0.5f;

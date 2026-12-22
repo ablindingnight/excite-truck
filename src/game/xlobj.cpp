@@ -712,6 +712,7 @@ void DrawPrio999Decals(ValVec3* verts, int nverts) {
 }
 
 void DrawTransparentObjects(ValVec3* verts, int nverts) {
+    // Draw the queued transparent entries (all but priority 999) grouped by texture, then clear their items.
     Item* head;
     Block<u16*> *c;
     u16* st;
@@ -760,6 +761,7 @@ void DrawTransparentObjects(ValVec3* verts, int nverts) {
                 break;
             case 2: {
 
+                // Render layered road-decal strips with the swl map, ground layer, and road opacity textures.
                 BeginTexturedDrawWorld(GetSwlMapTexture());
                 BeginVertexStrips();
                 SetGroundLayerTexture(te->tex, 1);

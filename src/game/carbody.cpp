@@ -2741,6 +2741,7 @@ void CarBody::ApplyPackets(const RPacket* cur_, const RPacket* prev_, f32 t, s32
     const CbPacket* cur = (const CbPacket*)cur_;
     const CbPacket* prev = (const CbPacket*)prev_;
     int teleport = (prev->flags >> 9) & 1;
+    // Apply rigid-body pose packets (skipping interpolation on teleport) and blend RPM, steering, and pedals.
     if (teleport) {
         RigidBody::ApplyPackets(cur_, cur_, t, cur_size, prev_size);
     } else {
@@ -2780,6 +2781,7 @@ void CarBody::ApplyPackets(const RPacket* cur_, const RPacket* prev_, f32 t, s32
     CbWheel* w = wheels;
     const u8* cur_wheel = cur->wheel[0];
     const u8* prev_wheel = prev->wheel[0];
+    // For all four wheels, unpack and interpolate slip, wrapped spin angle, load, and compression, and copy the flags.
     for (int i = 0; i < 4; i++) {
         f32 s0 = PkUnpack(prev_wheel[2], 255.0f, 0.0f, 2.0f);
         f32 s1 = PkUnpack(cur_wheel[2], 255.0f, 0.0f, 2.0f);
@@ -2809,6 +2811,7 @@ void CarBody::ApplyPackets(const RPacket* cur_, const RPacket* prev_, f32 t, s32
         cur_wheel += 5;
         prev_wheel += 5;
     }
+    // Sync gear, ideal-line progress, packet byte sizes, and ground height hint from the packet.
     CarGear* rec = &gCarGears[index];
     rec->gear = cur->gear;
     rec->request = cur->gear;

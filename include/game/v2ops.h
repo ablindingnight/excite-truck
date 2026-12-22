@@ -3,6 +3,7 @@
 // 2D vector arithmetic through pointers (boostman, xlobj). The linker kept aiutil's copies of the first five and
 // boostman's of AddScaled and Dot. Names unproven.
 #include "game/v2.h"
+#include "game/dot3.h"
 
 inline void NormalizeVector(V2* v) {
     f32 inv = 1.0f / sqrt(v->x * v->x + v->y * v->y);
@@ -44,11 +45,7 @@ inline void AddScaled(V2* r, const V2* a, f32 s, const V2* b) {
 }
 
 inline f32 Dot(const V2* a, const V2* b) {
-    f32 x;
-    f32 y;
-    y = b->y;
-    x = b->x;
-    return a->x * x + a->y * y;
+    return Dot2D(a->x, a->y, b->x, b->y);
 }
 
 #endif

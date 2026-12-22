@@ -444,6 +444,7 @@ void CarChunks::InitColors(void) {
 }
 
 void CarChunks::Step(void) {
+    // Step active car debris under drag and gravity, bouncing off terrain or sinking once settled.
     f32 dt = GetWorldFrameTime();
     f32 drag = 1.0f - 0.2f * dt;
     BeginProfileZone(gChunkOwnerName, gChunkProfileCategory);
@@ -509,6 +510,7 @@ void CarChunks::Step(void) {
         out++;
         n++;
     }
+    // Store the compacted surviving car debris count.
     count = n;
     EndProfileZone();
 }
@@ -584,6 +586,7 @@ void TerrainChunks::FreeModels(void) {
 }
 
 void TerrainChunks::Step(void) {
+    // Step active terrain chunks under drag and gravity, bouncing off terrain or sinking once settled.
     f32 dt = GetWorldFrameTime();
     f32 drag = 1.0f - 0.2f * dt;
     BeginProfileZone(gChunkOwnerName, gChunkProfileCategory);
@@ -648,6 +651,7 @@ void TerrainChunks::Step(void) {
         out++;
         n++;
     }
+    // Store the compacted surviving terrain chunk count.
     count = n;
     EndProfileZone();
 }

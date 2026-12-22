@@ -500,6 +500,7 @@ static inline int PitMode(LineFollower* track) {
 void UpdateTvCamera(int mode, CamRec* r) {
     IdealFollower* track = r->car->src->Ideal();
     int group;
+    // Map the car's pit mode to a camera-region group.
     switch (PitMode(track)) {
     case 1:
         group = 0;
@@ -537,6 +538,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
         }
         if (idx >= 0) {
             TvCamera* tv = &gTvCameras[r->tvCameraIndex];
+            // Interpolate moving TV cameras along track longitude, then apply camera shake and FOV easing.
             if (tv->moves) {
                 CamRegion* r = &gCamRegions[idx];
                 if (gCamRegionsUseLongitude) {
@@ -604,6 +606,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
                 UpdateFunkyFov(&r->funkyFov, GetMilliseconds(), IsPhysicsPaused(), fresh, r->fov);
                 r->fov = r->lastFov = Lerp(r->funkyFov.target, r->fov, r->funkyFov.t);
             }
+            // Compute the camera pose for the chosen TV camera type.
             switch (tv->type) {
             case kTvCamPan:
                 UpdateCameraOrientation(r, DegToRad(tv->fov), -1.0f, -1.0f, 0.0f);

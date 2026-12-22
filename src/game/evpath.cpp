@@ -528,6 +528,7 @@ int ShowCupSelectionScreen(s32* sel, IPath* path) {
     EvCupBar bars[5];
     int count = path->Count();
     int n = MinI(count, 5);
+    // Set up one cup bar per cup in the path (at most five).
     for (int i = 0; i < n; i++) {
         bars[i].SetCup(path->Get(i), 0);
     }
@@ -568,6 +569,7 @@ int ShowCupSelectionScreen(s32* sel, IPath* path) {
     };
     MenuDesc desc = {"ep_chcup.lyt", 0, PollFrontEndSelectionMenu, 0, 0};
     desc.items = items;
+    // Highlight or advance to the next cup, run the dialog, and reset temporary cup-bar globals.
     if (gAdvanceToNextCup) {
         gAdvanceToNextCup = 0;
         SelectEvent(*sel);
@@ -1139,6 +1141,7 @@ int BrowseCareerEvent(s32* sel, IPath* path, const CareerResult* res) {
     int fresh = *sel == -1;
     s32 b = -1;
     s32 e = -1;
+    // Locate the first incomplete cup and event on a fresh entry, or find the previously selected event.
     if (fresh) {
         for (int i = 0; i < path->Count(); i++) {
             IBracket* cup = path->Get(i);
@@ -1172,6 +1175,7 @@ int BrowseCareerEvent(s32* sel, IPath* path, const CareerResult* res) {
     }
     int ok = 0;
     s32 prev = b;
+    // Loop between cup selection and cup events, presenting newly unlocked difficulties, cars, and credits.
     for (int skip = !fresh; skip || ShowCupSelectionScreen(&b, path); skip = 0) {
         IBracket* cup = path->Get(b);
         if (b != prev) {

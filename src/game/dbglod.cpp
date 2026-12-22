@@ -89,6 +89,7 @@ void DrawLodDebugInfo(void) {
 
 int HandleDebugInput(int key) {
     int handled = 1;
+    // Dispatch developer keyboard shortcuts for DMA testing, LOD scaling, and debug draw toggles.
     switch (key) {
     case 't':
         if (IsPhysicsPaused()) {
@@ -147,6 +148,7 @@ int HandleDebugInput(int key) {
         handled = 0;
         break;
     }
+    // Clamp the adjusted LOD scale factor to [0.2, 20.0].
     if (gLodFactor > 20.0f) {
         gLodFactor = 20.0f;
     }

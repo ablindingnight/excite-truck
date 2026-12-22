@@ -270,6 +270,7 @@ inline int MemCardDialogBg::Run(const McDialogCfg* cfg) {
         f32 y;
         int r;
         ValMatrix cam;
+        // Render the memory-card prompt background, pulsing choice list, and accept footer each frame.
         BeginRenderFrame();
         SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
         ClearRenderScreen(2);
@@ -306,6 +307,7 @@ inline int MemCardDialogBg::Run(const McDialogCfg* cfg) {
         DrawLetterboxBars(1);
         FinishRenderFrame();
         FinishVideoFrame();
+        // Handle up/down/confirm pad input and poll the optional background status callback.
         UpdateMenuJoyPads();
         if (IsKeyWaiting()) {
             u16 key = ReadKey();

@@ -68,6 +68,7 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
             ok = 0;
         }
     }
+    // Bail out when the crash orbit does not apply, restoring normal physics speed if this slot was active.
     if (IsReplayPlaying() || cam->mode == 0x11 || cam->mode == 0x15 || (GetPhysicsRaceOpts()->type & 0x4000) || ok) {
         if (s->active) {
             SetPhysicsSpeedMode(kPhysicsRealTime);
@@ -100,6 +101,7 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
         SetPhysicsSpeedMode(kPhysicsRealTime);
         return 0;
     }
+    // On crash entry, probe both sides for clearance and choose an orbit start angle and spin direction.
     if (!s->active) {
         f32 room[2] = {1000.0f, 1000.0f};
         for (int k = 0; k < 2; k++) {
@@ -154,6 +156,7 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
     } else {
         cam->reset = 0;
     }
+    // Smoothly track the car, orbit behind it above ground height, and ease into slow-motion camera pose.
     s->t += 0.016683351f * (gPhysicsFrame - s->frameNo);
     if (gPhysicsFrame != s->frameNo) {
         ValVec3 at = cam->carFrame.pos;

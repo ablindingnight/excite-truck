@@ -956,6 +956,7 @@ extern "C" {
 // The demo main menu: works out which modes are open, then runs the menu (career and challenge go
 // through their difficulty popups). Returns the chosen entry.
 int ShowMainMenu(void) {
+    // Determine unlocked career and challenge menu tiers and build the list of active mode badges.
     gMainMenuMode = 0;
     int n = CountMandatoryChallenges();
     bool ok = GetTutorialLevel() > n;
@@ -1008,6 +1009,7 @@ int ShowMainMenu(void) {
         MenuItem("records", 0, 0, 16, 0),
         sMenuEnd,
     };
+    // Run the main menu dialog and chain into career or challenge difficulty pickers when selected.
     for (;;) {
         int r;
         if (gInCareerDifficultyMenu) {

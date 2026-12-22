@@ -160,6 +160,7 @@ void AddSkidRibbonSegment(const ValVec3* p, const ValVec3* tan, const ValVec3* s
     ValVec3 b;
     SubtractVec3(&a, *p, *side);
     AddVec3(&b, *p, *side);
+    // Pick distance-based subdivision count, flush if the batch is full, and emit the starting edge pair.
     if (gSkidTriStrip.count > 0 && draw) {
         f32 len = GetDistanceToCamera(&gSkidTriStrip.p0);
         int n = gSkidTriStrip.subdiv;
@@ -189,6 +190,7 @@ void AddSkidRibbonSegment(const ValVec3* p, const ValVec3* tan, const ValVec3* s
         v1->v = 0.0f;
         gTriStripVertexCount++;
         v1->color = c0;
+        // Sample cubic Hermite spline segments between the previous and current edges to build the ribbon.
         for (int i = 1; i <= n; i++) {
             f32 t = i * step;
             f32 t2 = t * t;

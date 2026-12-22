@@ -782,6 +782,7 @@ inline f32 CloseCallTracker::Rate(const CarBody* race_car) {
     int any;
     CloseCallSlot* s;
     int n;
+    // Expire old turbo state, reset the airborne/boost flags until the first close call, then track wheel contact.
     if (turbo) {
         f32 turboLimit = 10.0f;
         if ((now - turboTime) > turboLimit || !race_car->IsTurboOn()) {
@@ -812,6 +813,7 @@ inline f32 CloseCallTracker::Rate(const CarBody* race_car) {
     n = 0;
     any = 0;
     s = slots;
+    // Mark close-call slots done after the 0.1s delay; the first one plays feedback and bumps the count.
     for (int i = 0; i < kRaceCarSlots; i++, s++) {
         if (!s->done && now - s->time > 0.1f) {
             s->done = 1;

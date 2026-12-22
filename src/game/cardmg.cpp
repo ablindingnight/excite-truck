@@ -386,6 +386,7 @@ void DentBodyPoint(CarBody* car, int i, const ValVec3* push, int from, int depth
     ValVec3 d;
     ScaleVector(&d, *push, k);
     d.y = MinF(d.y, 0.0f);
+    // Move the dent goal by the scaled push, project out any outward component, and clamp to bone bounds.
     ValVec3* g = car->goal + pt->id;
     g->AddScaled(d, 2.0f);
     if (PSVECDotProduct(g, &pt->center) > 0.0f) {
@@ -397,6 +398,7 @@ void DentBodyPoint(CarBody* car, int i, const ValVec3* push, int from, int depth
     g->x = Clamp(g->x, pt->min.x, pt->max.x);
     g->y = Clamp(g->y, pt->min.y, pt->max.y);
     g->z = Clamp(g->z, pt->min.z, pt->max.z);
+    // Pass planar, axial, and upward pop forces on to linked neighbor bones, up to three links from the hit bone.
     if (depth <= 2) {
         int other;
         ValVec3* point_goal = car->goal + i;

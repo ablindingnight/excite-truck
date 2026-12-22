@@ -580,6 +580,7 @@ void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, 
     int n;
     s32 surf;
     RigidBody* o = (RigidBody*)shape->owner;
+    // Resolve contacts against the track collision mesh before testing the heightfield ground.
     if (gTrackCollisionMesh) {
         n = 64;
         FindSphereMeshContacts(gTrackCollisionMesh, sphere_center, hits, &n, 0, sphere_radius);
@@ -588,6 +589,7 @@ void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, 
             CollideSphereWithPoint(shape, sphere_center, h, 0x6E, 0, sphere_radius);
         }
     }
+    // Project onto the ground plane, compute spring, slip friction, and spin damping, and apply impulse.
     if (ProjectPointToGround(o->hint, sphere_center, &pt, &nrm, &surf, sphere_radius)) {
         f32 dx = sphere_center->x - pt.x;
         f32 dy = sphere_center->y - pt.y;
