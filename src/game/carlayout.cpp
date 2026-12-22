@@ -29,7 +29,7 @@ extern "C" {
 
 int PlayMovieFile(const char*) { return 0; }
 
-void fn_80278A24(void) {}
+void ShowOptionsCredits(void) {}
 
 // Fallback for a bone missing from the table.
 void SetBoneDefaultBounds(LayoutBone* b) {

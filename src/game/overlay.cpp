@@ -300,7 +300,7 @@ struct Overlays {
     GameOverlay* replay;             // offset 0x54
     EndOverlay* closure;             // offset 0x58
     GameOverlay* results;            // offset 0x5C
-    GameOverlay* unk60;              // offset 0x60
+    GameOverlay* extraOverlay;       // offset 0x60
 };
 
 const char* gResetButtonName = "the  A  Button";
@@ -416,9 +416,9 @@ void SetRaceInfoPlayer(int player) {
     }
 }
 
-void fn_800057BC(void) {
+void DrawOverlayUiHook(void) {
     if (lbl_8055F024) {
-        fn_80230DA0();
+        UIDrawStrippedOverlay();
     }
 }
 
@@ -622,7 +622,7 @@ void CreateOverlays(void) {
     } else {
         gOverlaySet.results = new ("ResultsOverlay") ResultsOverlay;
     }
-    gOverlaySet.unk60 = 0;
+    gOverlaySet.extraOverlay = 0;
 }
 
 void EndRaceFromResults(bool restart, bool retry) {
@@ -953,8 +953,8 @@ void ShutdownRaceOverlays(void) {
         delete gOverlaySet.postRace;
         gOverlaySet.postRace = 0;
     }
-    if (gOverlaySet.unk60) {
-        delete gOverlaySet.unk60;
+    if (gOverlaySet.extraOverlay) {
+        delete gOverlaySet.extraOverlay;
     }
     memset(&gOverlaySet, 0, sizeof(gOverlaySet));
     FreeVolumeHandle(&gDashboardVolumeHandle);
@@ -1018,7 +1018,7 @@ void DrawRaceOverlay(void) {
     }
     DrawPaTestPrompt();
     FlushDashDrawing();
-    fn_800057BC();
+    DrawOverlayUiHook();
     LoadingFadeOut();
 }
 
@@ -1035,7 +1035,7 @@ void DrawReplayOverlay(int) {
     gRaceInfoData.stats = &gRaceInfo->racer->params;
     gRaceInfoData.time = GetWorldTime();
     gOverlaySet.replay->Draw();
-    fn_800057BC();
+    DrawOverlayUiHook();
     FlushDashDrawing();
     ResetTevAlpha();
 }

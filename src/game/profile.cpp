@@ -245,7 +245,7 @@ u8 gProfileMenuTransitionInEnabled;
 
 // Definitions in address order.
 extern "C" {
-void fn_8024C370(void) {}
+void ShowSoundtrackMenu(void) {}
 
 }
 

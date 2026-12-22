@@ -333,7 +333,7 @@ void WrapPairToRange(f32* a, f32* b, f32 lo, f32 hi, f32 range) {
 // Stripped from ET; only its constant remains.
 f32 UIDrawStrippedRamp(void) { return 0.25f; }
 
-void fn_80230DA0(void) {}
+void UIDrawStrippedOverlay(void) {}
 
 void SetUIPulsePhase(f32 t, f32 period) {
     gUIPulseStartTime = t;

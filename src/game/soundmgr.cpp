@@ -54,7 +54,7 @@ ValVec3 gDefaultListenerVel;
 
 extern "C" {
 
-void fn_80207960(void) {}
+void OnSoundManagerInit(void) {}
 
 int IsUnscaledSoundClass(int cls) {
     switch (cls) {
@@ -72,7 +72,7 @@ SoundList::SoundList(void) {
 }
 
 SoundManager::SoundManager(Mixer* mixer) {
-    fn_80207960();
+    OnSoundManagerInit();
     all.first = new ("SoundManager::snd_tab") GameSound*[0xF0];
     all.count = 0;
     this->mixer = mixer;

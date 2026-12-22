@@ -10,7 +10,7 @@ void ResetProf(void);
 u32 ProfGetMilliseconds(void);
 void ProfModeDraw(void);
 int ProfModeKey(int key);
-void fn_80127964(void);
+void ProfOnMemOp(void);
 void ProfAdvanceRenderFrame(void);
 s32 ProfAdvancePhysicsTick(void);
 }

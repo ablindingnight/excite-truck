@@ -82,8 +82,8 @@ void SetGxBlendMode(u16 blend);
 void LoadGxPositionMatrix(const ValMatrix* m, int slot);
 VisTest* AllocateVisibilityTest(void*, f32 rate);
 void DrawVisibilityTest(void*);
-void fn_802CF5F8(u32);
-void fn_802CF5FC(void);
+void SetGxVideoModeIndex(u32);
+void ShutdownGxVideo(void);
 }
 
 extern u8 gGxAlphaRef;

@@ -141,7 +141,7 @@ void InitGlareStreaks(int n) {
 
 void SetGlarePower(int i, f32 power) { gGlareStreaks.s[i].power = power; }
 
-void fn_802DD750(void) {}
+void SetGlareForJumpCam(void) {}
 
 void SetupGlareDraw(void);
 void EndGlare(void);

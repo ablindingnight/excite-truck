@@ -216,7 +216,7 @@ void ProcessWidgetWindowUpdate(void) {
         OptE3Demo();
     }
     if (lbl_8055F024) {
-        fn_80230DA0();
+        UIDrawStrippedOverlay();
     }
     FinishRenderFrame();
     FinishVideoFrame();

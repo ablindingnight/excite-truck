@@ -31,7 +31,7 @@ void AllocAnimStreamBuffers(void);
 void FreeAnimStreamBuffers(void);
 void InitGlareStreaks(int n);
 void SetGlarePower(int i, f32 power);
-void fn_802DD750(void);
+void SetGlareForJumpCam(void);
 void ClearGlareStreaks(void);
 
 }  // extern "C"
@@ -63,7 +63,7 @@ void SetVideoMode(s32 mode) {
 
 void InitVideo(int unused) {
     SetVideoMode(2);
-    fn_802CF5F8(VidGetVideoModeInfo(2)->index);
+    SetGxVideoModeIndex(VidGetVideoModeInfo(2)->index);
     InitializeTextureList();
     lbl_8055FBA8 = 0;
     CreateJointPool();
@@ -79,7 +79,7 @@ void ShutdownVideo(void) {
     ShutdownRenderState();
     DeleteJointPool();
     ReleaseTextureCache();
-    fn_802CF5FC();
+    ShutdownGxVideo();
 }
 
 void FinishVideoFrame(void) {
@@ -119,7 +119,7 @@ void VidInitGlare(int n) { InitGlareStreaks(n); }
 
 void VidSetGlarePower(int i, f32 power) { SetGlarePower(i, power); }
 
-void SetJumpCamGlare(int, int) { fn_802DD750(); }
+void SetJumpCamGlare(int, int) { SetGlareForJumpCam(); }
 
 void VidClearGlare(void) { ClearGlareStreaks(); }
 

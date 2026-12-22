@@ -196,7 +196,7 @@ s32 GetHeapUsedBytes(int arena) {
 
 void* MemAllocTyped(const char* name, s32 size, int type) {
     void* p;
-    fn_80127964();
+    ProfOnMemOp();
     if (!gMemEnabled && gMemPanicIfDisabled) {
         GamePanic("MemAlloc(%s): Subsystem is disabled.", name);
     }
@@ -242,7 +242,7 @@ void MemFree(void* p, int type) {
     if (gMemEnabled && !p) {
         return;
     }
-    fn_80127964();
+    ProfOnMemOp();
     if (!gMemEnabled && gMemPanicIfDisabled) {
         GamePanic("MemFree: Subsystem is disabled.");
     }

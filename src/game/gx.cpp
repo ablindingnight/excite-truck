@@ -599,9 +599,9 @@ void ResetAlphaCompare(void) {
     GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_OR, GX_NEVER, 0);
 }
 
-void fn_802CF5F8(u32) {}
+void SetGxVideoModeIndex(u32) {}
 
-void fn_802CF5FC(void) {}
+void ShutdownGxVideo(void) {}
 
 void InitializeGraphicsSystem(void) {
     lbl_8055FD7C = 0;

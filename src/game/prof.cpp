@@ -181,7 +181,7 @@ void ProfModeDraw(void) {}
 
 int ProfModeKey(int) { return 0; }
 
-void fn_80127964(void) {}
+void ProfOnMemOp(void) {}
 
 void ProfUpdate(void) {
     u64 now = GetMicroseconds();

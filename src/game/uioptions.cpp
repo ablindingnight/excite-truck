@@ -44,10 +44,10 @@ void ShowSoundOptions(void);
 void LoadDisplayLayout(void);
 void LoadAudioLayout(void);
 void ShowAdjustMenu(void);
-void fn_80278A24(void);
+void ShowOptionsCredits(void);
 void ShowUnlockMenu(void);
 void ShowUnitsMenu(void);
-void fn_8024C370(void);
+void ShowSoundtrackMenu(void);
 void ShowStatsMenu(void);
 void MenuDoControlUnified(void);
 int ConfirmEraseBody(int unused);
@@ -473,7 +473,7 @@ void RunOptionsScreen(void) {
             ShowAdjustMenu();
             break;
         case 16:
-            fn_80278A24();
+            ShowOptionsCredits();
             break;
         case 9:
             ShowUnlockMenu();
@@ -482,7 +482,7 @@ void RunOptionsScreen(void) {
             ShowUnitsMenu();
             break;
         case 11:
-            fn_8024C370();
+            ShowSoundtrackMenu();
             break;
         case 13:
             ShowStatsMenu();
