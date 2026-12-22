@@ -557,8 +557,7 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
                 AnimElem* e = &a->elems[path->elem];
                 f32 elem_scale = 1.0f;
                 if (e->xform) {
-                    ArtXform* elem_xform = e->xform;
-                    AddScaledVec3(&m.pos, m.pos, elem_xform->pos, parent_scale);
+                    AddScaledVec3(&m.pos, m.pos, e->xform->pos, parent_scale);
                     elem_scale *= e->xform->scale;
                 }
                 if (e->type == 2) {
