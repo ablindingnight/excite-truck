@@ -738,7 +738,7 @@ void RunReplay(void) {
                     break;
                 case 0x15:
                     if (IsPhysicsPaused()) {
-                        fn_801E882C();
+                        MarkWorldResumed();
                         ResumePhysics();
                     } else {
                         PausePhysics();

@@ -2040,7 +2040,7 @@ void BetaCar::Finish(const CarBody* race_car) {
 }
 
 extern "C" {
-void fn_80167834(void);
+void OnBetaMasterInit(void);
 }
 
 BetaMaster* gBetaMaster;
@@ -2068,7 +2068,7 @@ inline BetaMaster::BetaMaster(void) {
     preraceSnd = CreateSound2D("prerace.sfx", kSndClassCountdown);
     prerace_started = 0;
     gBetaDigitFont = gTextGetFont("digiface.gtx");
-    fn_80167834();
+    OnBetaMasterInit();
     InitRings();
 }
 
@@ -2173,7 +2173,7 @@ f32 CalculateTimeLimit(int event, int difficulty) {
 }  // extern "C"
 
 extern "C" {
-void fn_80167838(void);
+void OnBetaMasterShutdown(void);
 }
 
 inline BetaMaster::~BetaMaster(void) {
@@ -2229,7 +2229,7 @@ inline BetaMaster::~BetaMaster(void) {
     RemoveCarListener(this);
     RemovePhysicsListener(this);
     gBetaMaster = 0;
-    fn_80167838();
+    OnBetaMasterShutdown();
     ShutdownRings();
 }
 
@@ -2626,11 +2626,11 @@ inline Pickup::Pickup(ValueNode* node) {
 }
 
 extern "C" {
-void fn_8016783C(void);
+void OnBetaMasterReset(void);
 }
 
 inline void BetaMaster::Reset(void) {
-    fn_8016783C();
+    OnBetaMasterReset();
     if (coins.enabled) {
         memset(coins.cars, 0, sizeof(coins.cars));
         DisablePickupGroups(1);
@@ -2645,7 +2645,7 @@ inline void BetaMaster::Reset(void) {
 extern "C" {
 }  // extern "C"
 extern "C" {
-void fn_80167840(CarBody* rc);
+void OnBetaMasterUpdatePlayerCar(CarBody* rc);
 }
 
 extern f32 gSpinTriggerWobbleSpeed;  // spin trigger wobble speed
@@ -2766,7 +2766,7 @@ inline void BetaMaster::Update(void) {
                     coins.cars[i].active = 1;
                 }
                 if (GetNumPlayers() == 1) {
-                    fn_80167840(GetRaceCarRec(i));
+                    OnBetaMasterUpdatePlayerCar(GetRaceCarRec(i));
                 }
                 n = CountPlayerRingEffects(i);
                 if (n > 0) {
@@ -2831,7 +2831,7 @@ inline void BetaMaster::Update(void) {
 }
 
 extern "C" {
-void fn_80167844(void);
+void OnBetaMasterDrawEffects(void);
 }
 
 inline int BetaMaster::GetOverlayFlags(int p) {
@@ -2963,7 +2963,7 @@ inline void BetaMaster::DrawEffects(void) {
             }
         }
     }
-    fn_80167844();
+    OnBetaMasterDrawEffects();
     UpdateRingSet();
 }
 

@@ -258,7 +258,7 @@ public:
     s32 difficulty;                // offset 0x44
     u8 complete;                        // offset 0x48
     u8 done;                        // offset 0x49
-    u8 b4A;                        // offset 0x4A
+    u8 ringSetActive;              // offset 0x4A
     u8 pad4B;
     GameSound* sRingHit;              // offset 0x4C
     GameSound* sCheerHit;             // offset 0x50
@@ -396,7 +396,7 @@ inline Arena::Arena(void) {
     map_marker = -1;
     complete = 0;
     done = 0;
-    b4A = 1;
+    ringSetActive = 1;
     star_pulse_time = 0.0f;
     nSets = 0;
     nFiles = 0;
@@ -820,14 +820,14 @@ inline void Arena::Step(PlayerData* player) {
         stats->At(curSet)->score = timer.Get();
         hit = CountPlayerRingEffects(car->Rings());
         left = CountRingsPassedByPlayer(name, car->Rings());
-        if (left == 0 && !b4A) {
-            b4A = 1;
+        if (left == 0 && !ringSetActive) {
+            ringSetActive = 1;
             ActivateRingSet();
         }
-        if (b4A && map_marker == -1) {
+        if (ringSetActive && map_marker == -1) {
             ShowSetGems();
         }
-        if ((hit > 0 || left == CountRingsNamed(name) || (left > 0 && car->Air() > 1)) && b4A) {
+        if ((hit > 0 || left == CountRingsNamed(name) || (left > 0 && car->Air() > 1)) && ringSetActive) {
             stats->At(curSet)->time = Time();
             Deactivate(curSet);
             if (hit > 0) {
@@ -861,7 +861,7 @@ inline void Arena::Step(PlayerData* player) {
                 }
             }
             if (curSet < nSets - 1) {
-                b4A = 0;
+                ringSetActive = 0;
                 curSet++;
                 stats->At(curSet)->best = PointValue();
                 ActivateObjSet();
@@ -962,7 +962,7 @@ inline void Arena::Reset(void) {
     total_score = 0;
     complete = 0;
     done = 0;
-    b4A = 1;
+    ringSetActive = 1;
     star_pulse_time = 0.0f;
     if (nFiles < nSets) {
         DebugPrint("WARNING: There are less Freestyle object sets than Freestyle ring sets");
@@ -1078,7 +1078,7 @@ inline void RingChalMaster::FillResults(RaceStandings* out_results) {
         out_results->entries[i].status = 0;
         out_results->entries[i].score = players[i]->score;
         out_results->entries[i].place = 1;
-        out_results->unkC = 1;
+        out_results->isRingChallenge = 1;
     }
 }
 

@@ -462,7 +462,7 @@ void FillRaceStandings(RaceStandings* standings) {
         int n = gRaceEntries.count;
         standings->count = n;
         standings->player_count = 0;
-        standings->unkC = 0;
+        standings->isRingChallenge = 0;
         standings->leader_done = 1;
         for (int i = 0; i < n; i++) {
             RaceResultEntry* row = &standings->entries[i];

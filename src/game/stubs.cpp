@@ -12,4 +12,4 @@ extern "C" void OnWorldTeardown(RaceSetup*) {}
 
 extern "C" void OnDeityCarUpdate(int, f32) {}
 
-extern "C" void fn_8000D7FC(void) {}
+extern "C" void OnWorldUpdate(void) {}

@@ -52,7 +52,7 @@ s32 GetRaceState(void);
 void SetRaceState(s32 state);
 void GetWindVelocity(ValVec3* out);
 void GetWind(ValVec3* dir, f32* strength);
-void fn_801E882C(void);
+void MarkWorldResumed(void);
 }
 
 #endif

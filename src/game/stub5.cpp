@@ -8,14 +8,14 @@ class CarBody;
 
 extern "C" {
 
-void fn_80167834(void) {}
+void OnBetaMasterInit(void) {}
 
-void fn_80167838(void) {}
+void OnBetaMasterShutdown(void) {}
 
-void fn_8016783C(void) {}
+void OnBetaMasterReset(void) {}
 
-void fn_80167840(CarBody*) {}
+void OnBetaMasterUpdatePlayerCar(CarBody*) {}
 
-void fn_80167844(void) {}
+void OnBetaMasterDrawEffects(void) {}
 
 }  // extern "C"

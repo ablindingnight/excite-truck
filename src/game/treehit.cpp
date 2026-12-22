@@ -193,7 +193,7 @@ Shake* GetNextTreeShake(void) {
     return s;
 }
 
-void fn_802C1A08(void);
+void ResetTreeHitState(void);
 
 void InitializeTreeHitSystem(void) {
     gTreeCount = 0;
@@ -212,7 +212,7 @@ void InitializeTreeHitSystem(void) {
     }
     gNextTreeShake = 0;
     ResetTreeHits();
-    fn_802C1A08();
+    ResetTreeHitState();
 }
 
 void CleanUpTreeData(void) {
@@ -332,7 +332,7 @@ void ResetTreeHits(void) {
     }
 }
 
-void fn_802C1A08(void) {}
+void ResetTreeHitState(void) {}
 
 static inline int ObjId(SurfBody* tree) {
     return tree->GetEventId() - gTreeHandleBase;

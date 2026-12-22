@@ -21,7 +21,7 @@ struct RaceStandings {
     s32 count;   // offset 0x0
     s32 player_count;    // offset 0x4
     s32 races;   // offset 0x8
-    u8 unkC;     // offset 0xC
+    u8 isRingChallenge;  // offset 0xC
     u8 leader_done; // offset 0xD
     u8 unfinished;  // offset 0xE: a player is still racing (deity), then the race was aborted (gameloop)
     RaceResultEntry entries[kRaceCarSlots];  // offset 0x10

@@ -689,7 +689,7 @@ void game_loop(void) {
     }
 }
 
-void fn_8000BD64(void) {
+void ResetRaceFrameStats(void) {
     lbl_8034F5F8.x = DemoFar;
     lbl_8034F5F8.z = 0.0f;
     lbl_8034F5F8.y = 0.0f;
@@ -770,7 +770,7 @@ void RunRace(RaceSetup* setup, GameListener* listener) {
             StartPhysicsMode(0x10002, 0);
             int maxFrames = OptProfile() ? 500 : 0;
             int frames = 0;
-            fn_8000BD64();
+            ResetRaceFrameStats();
             while (gRaceRunning) {
                 game_loop();
                 if (gRaceRunning) {

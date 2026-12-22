@@ -858,7 +858,7 @@ inline void CrushMaster::FillResults(RaceStandings* r) {
     r->count = nCars;
     r->player_count = 1;
     r->leader_done = IsDone();
-    r->unkC = 0;
+    r->isRingChallenge = 0;
     for (i = 0, entry = r->entries; i < r->count; entry++, i++) {
         entry->status = IsPlayerCar(i) == 0;
         entry->place = i;

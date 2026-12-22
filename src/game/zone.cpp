@@ -736,7 +736,7 @@ public:
     s32 level_color;        // offset 0x288
     Gate* nextGate;  // offset 0x28C
     f32 nextT;       // offset 0x290
-    u8 b294;         // offset 0x294
+    u8 debugContinue;  // offset 0x294
     u8 pad295[0x298 - 0x295];
 };
 }
@@ -2160,7 +2160,7 @@ inline void ZoneMaster::Reset(void) {
     int j;
     Gate* gate;
     gZoneSuddenDeath = 0;
-    b294 = 0;
+    debugContinue = 0;
     nextGate = 0;
     for (level_index = 0; level_index < levels->n; level_index++) {
         level_data = &levels->levels[level_index];
@@ -2201,7 +2201,7 @@ inline void ZoneMaster::FillResults(RaceStandings* results) {
     results->count = nCars;
     results->player_count = nHumans;
     results->leader_done = IsDone();
-    results->unkC = 0;
+    results->isRingChallenge = 0;
     for (i = 0; i < nCars; i++) {
         RaceResultEntry* entry = &results->entries[i];
         entry->status = 0;
@@ -2262,7 +2262,7 @@ inline int ZoneMaster::HandleKey(int p, int key) {
         unk4 = (unk4 + 1) % 2;
     }
     if (CanContinue() && key == 'X') {
-        b294 = 1;
+        debugContinue = 1;
     }
     if (key == 'r') {
         CarBody* truck = GetRaceCarRec(0);

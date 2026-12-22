@@ -162,7 +162,7 @@ void FreeAIRaceData(void) {
     DestroyProxer();
 }
 
-void fn_80134994(void) {}
+void UpdateRaceAi(void) {}
 
 void ResetRaceAi(void) {
     ResetCatchupState();
@@ -277,13 +277,13 @@ f32 GetGreenFlagLon(void) {
     return gGreenFlagLon;
 }
 
-u32 fn_80134D54(void) {
+u32 GetGridStartExtraLead(void) {
     GetPhysicsFlags();
     return 0;
 }
 
 f32 GetGridStartLeadTime(void) {
-    u32 x = fn_80134D54();
+    u32 x = GetGridStartExtraLead();
     int n = (gRacingCarCount + 1) / 2;
     return 4.0f + kGridStartLeadFactor * x + n * kGridRowStartDelay;
 }

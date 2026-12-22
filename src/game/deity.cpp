@@ -940,7 +940,7 @@ int InitializeDeitySnapshot(RaceStandings* snapshot) {
     memset(snapshot, 0, sizeof(RaceStandings));
     snapshot->count = gDeityCarCount;
     snapshot->player_count = gDeityPlayerCount;
-    snapshot->unkC = 0;
+    snapshot->isRingChallenge = 0;
     snapshot->leader_done = gLeaderDone;
     snapshot->unfinished = gPlayerCarsFinished < gDeityPlayerCount;
     for (int i = 0; i < gDeityCarCount; i++) {

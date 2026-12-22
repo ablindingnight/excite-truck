@@ -159,8 +159,8 @@ StatePacket* PhysicsGetStatePacked(void);
 void UpdateManualFabric(void);
 void RequestTerChunkPrefetch(const ValVec3* pos);
 void UpdateTerrainChunkStreaming(void);
-void fn_80134994(void);
-void fn_8000D7FC(void);
+void UpdateRaceAi(void);
+void OnWorldUpdate(void);
 void ApplyWeatherFog(void);
 void fn_8001A1F0(void);
 
@@ -172,7 +172,7 @@ void DrawGlare(void);
 void DisableFog(void);
 void DrawBoats(void);
 void ResetSmoke(void);
-void fn_802C1A08(void);
+void ResetTreeHitState(void);
 }
 
 StatePacket* gWorld;  // the world being run
@@ -472,8 +472,8 @@ void UpdateWorld(void) {
         RequestTerChunkPrefetch(&CarAt(GetViewCar(0))->frame.pos);
     }
     UpdateTerrainChunkStreaming();
-    fn_80134994();
-    fn_8000D7FC();
+    UpdateRaceAi();
+    OnWorldUpdate();
     gWorldUpdateTime = (s32)(GetMicroseconds() - start) / 1000.0f;
 }
 
@@ -696,7 +696,7 @@ void SetWorldCallback(void (*f)(void), const char*) { gWorldCallback = f; }
 
 void ClearWorldCallback(void (*)(void)) { gWorldCallback = 0; }
 
-void fn_801E882C(void) { lbl_8055EB08 = 1; }
+void MarkWorldResumed(void) { lbl_8055EB08 = 1; }
 
 s32 GetWorldFadeAlpha(void) {
     if (gWorld) {
@@ -831,7 +831,7 @@ void ResetWorldState(void) {
     }
     ResetAllEfx();
     ResetTrackObjects();
-    fn_802C1A08();
+    ResetTreeHitState();
     memset(gLastViewButtonEventCounts, 0, sizeof(gLastViewButtonEventCounts));
     gWorldFrameTime = gLastWorldTime = 0.0f;
 }
