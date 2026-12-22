@@ -581,12 +581,12 @@ void SparkSys::DrawAll(const ValMatrix* cam, const ValMatrix* prev) {
         // opaque white with the given alpha; the shared ARGB inline is the boundary (in place: DrawAll 100 -> 99.58)
         u32 color = ARGB((int)(255.0f * (1.0f - Sq(a))), 0xFF, 0xFF, 0xFF);
         AddScaledVec3(&p, s->pos, s->vel, 5.0f * -dt);
-        p.x -= prev->pos.x;
-        p.y -= prev->pos.y;
-        p.z -= prev->pos.z;
+        const ValVec3& origin = prev->pos;
+        p.x -= origin.x;
+        p.y -= origin.y;
+        p.z -= origin.z;
         MulVecM(&p, &p, &m);
-        const ValVec3& eye = cam->pos;
-        AddVec3(&p, p, eye);
+        AddVec3(&p, p, cam->pos);
         SubtractVec3(&d, p, s->pos);
         f32 sign = PSVECDotProduct(&cam->rot.y, &d) > 0.0f ? 1.0f : -1.0f;
         ValVec3 q[4];
