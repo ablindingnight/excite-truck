@@ -365,30 +365,17 @@ void EndStripDraw(void) {
     gRenderDrawState = 2;
 }
 
-// World point to screen: camera space first (the camera read as twelve floats: three axes, then the position),
+// World point to screen: camera space first (take off the camera position, then a dot with each camera axis),
 // then the viewport mapping.
 void TransformWorldToScreen(const ValVec3* world_point, ValVec3* out) {
-    const f32* m = (const f32*)&gRenderCamera;
-    f32 z;
-    f32 y;
-    f32 x = world_point->x - m[9];
+    const Vec* r = &gRenderCamera.rot.x;
+    SubtractVec3(out, *world_point, gRenderCamera.pos);
+    f32 x = Dot3(out->x, r[0].x, out->y, r[0].y, out->z, r[0].z);
+    f32 y = Dot3(out->x, r[1].x, out->y, r[1].y, out->z, r[1].z);
+    f32 z = Dot3(out->x, r[2].x, out->y, r[2].y, out->z, r[2].z);
     out->x = x;
-    y = world_point->y - m[10];
     out->y = y;
-    z = world_point->z - m[11];
     out->z = z;
-    f32 ry = m[1];
-    f32 rz = m[2];
-    f32 vx = x * m[0] + y * ry + z * rz;
-    f32 uy = m[4];
-    f32 uz = m[5];
-    f32 vy = x * m[3] + y * uy + z * uz;
-    f32 fy = m[7];
-    f32 fz = m[8];
-    f32 vz = x * m[6] + y * fy + z * fz;
-    out->x = vx;
-    out->y = vy;
-    out->z = vz;
     f32 depth = MaxF(gCameraNear, out->z);
     f32 k = 1.0f / (gCameraTanHalfFov * depth);
     f32 sx = k * out->x;
