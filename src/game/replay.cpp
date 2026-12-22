@@ -95,14 +95,9 @@ void BuildReplayActions(void) {
     static const s32 multi[] = {0xF};
     static const s32 basic[] = {0x1, 0x15, 0x14, 0x13};
     static const s32 advanced[] = {0x1, 0x15, 0x14, 0x13, 0x10};
-    // The D-pad actions are stored with the remaining replay action IDs.
-    static const struct {
-        s32 dir[4];
-        s32 other[14];
-    } navigation = {
-        {0x2, 0x3, 0x4, 0x5},
-        {0xE, 7, 8, 9, 0xA, 0xB, 0xC, 0xD, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B},
-    };
+    // The D-pad actions, then the remaining replay action IDs, which nothing here pushes.
+    static const s32 dpad[] = {0x2, 0x3, 0x4, 0x5};
+    static const s32 other[] = {0xE, 7, 8, 9, 0xA, 0xB, 0xC, 0xD, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B};
 
     gReplayActionList.Clear();
     if (GetNumPlayers() > 1) {
@@ -121,8 +116,8 @@ void BuildReplayActions(void) {
     }
     for (int j = 0; j < gReplayActionList.count; j++) {
         if (gReplayActionList[j] == 1) {
-            for (s32 i = 0; i < sizeof(navigation.dir) / sizeof(navigation.dir[0]); i++) {
-                gReplayActionList.Push(navigation.dir[i]);
+            for (s32 i = 0; i < sizeof(dpad) / sizeof(dpad[0]); i++) {
+                gReplayActionList.Push(dpad[i]);
             }
             break;
         }
