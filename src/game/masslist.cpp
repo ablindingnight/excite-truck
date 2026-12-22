@@ -156,6 +156,7 @@ void ApplyCarSetupToPhysics(int car, const CarSetup* setup) {
         MVec4(setup->brake * setup->front_brake_bias, setup->brake * setup->front_brake_bias,
               setup->brake * (1.0f - setup->front_brake_bias), setup->brake * (1.0f - setup->front_brake_bias));
     {
+        // Fit linear load-to-grip and load-to-slip curves between 800 lbf and 2000 lbf.
         f32 g = 0.9f * setup->grip;
         f32 lf = setup->loadFactor;
         f32 sl = 0.25f * setup->slip;
@@ -171,6 +172,7 @@ void ApplyCarSetupToPhysics(int car, const CarSetup* setup) {
         x->tyre_force_fit = MVec4(c0, ka, b0 - kb * x0, kb);
         x->base_tyre_force_fit = x->tyre_force_fit;
     }
+    // Compute resting wheel anchor positions from weight balance, track width, and static sag.
     for (i = 0; i < 4; i++) {
         const WheelSetup* w = &setup->wheels[i];
         int front = !(i & 2);

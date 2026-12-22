@@ -429,6 +429,7 @@ void RestoreOptionsMenuIndex(void) { UISetMenuIndex(gOptionsMenuIndex); }
 void RunOptionsScreen(void) {
     int done = 0;
     do {
+        // Each pass builds the options menu items; the loop ends when the player backs out or erases save data.
         MenuItem items[] = {
             MenuItem(RestoreOptionsMenuIndex),
             MenuItem(SaveOptionsMenuIndex),
@@ -449,6 +450,7 @@ void RunOptionsScreen(void) {
         };
         MenuDesc desc = {"options.lyt", 0, 0, 0, 0};
         desc.items = items;
+        // Dispatch the selected submenu, exiting on cancel (-1/-2) or save erase (6).
         switch (UIDoMappedDialog(&desc, -999, -999, 1)) {
         case 15:
             EditDefaultPlayerName(IdentGetCurrentSlot());

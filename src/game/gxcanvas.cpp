@@ -807,6 +807,7 @@ void DrawStampFrame(gxStamp* st, int x, int y, int frame, u16* pal) {
     if (frame >= st->frames) {
         return;
     }
+    // Clip the stamp bounds against the active canvas and pick the 555 or 565 palette.
     ox = x - st->ox;
     oy = y - st->oy;
     row = c->bounds.top - oy < 0 ? 0 : c->bounds.top - oy;
@@ -824,6 +825,7 @@ void DrawStampFrame(gxStamp* st, int x, int y, int frame, u16* pal) {
     } else {
         lut = st->pal565;
     }
+    // Decode each RLE scanline, clipping left-edge pixels and skipping transparent runs.
     for (; row < rowEnd; row++) {
         run = st->rows[st->h * frame + row];
         u16* dst_pixel = GetPixelAddress(gCurrentCanvas, ox, row + oy);

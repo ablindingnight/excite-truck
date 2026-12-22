@@ -1268,6 +1268,7 @@ void SetScreenViewports(int n) {
     f32 r = right;
     f32 t = top;
     f32 b = bottom;
+    // Split the safe-area margins into 1 full-screen, 2 stacked, or 4 quadrant view boxes.
     if (n == 1) {
         views[0].top = t;
         views[0].bottom = b;
@@ -1322,6 +1323,7 @@ void SetScreenViewports(int n) {
     int cnt = gDashViewCount;
     rows = ((cnt > 1) + 1) * 2;
     int cols = ((cnt > 2) + 1) * 2;
+    // Convert each view box into centered HUD bounds and store its layout and center point.
     for (int i = 0; i < cnt; i++) {
         gPlayerViewLayouts[i].top = 480.0f / rows - views[i].top;
         gPlayerViewLayouts[i].bottom = -480.0f / rows + views[i].bottom;

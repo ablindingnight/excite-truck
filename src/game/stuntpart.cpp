@@ -267,6 +267,7 @@ static f32 Smooth(f32 t) {
 
 void UpdateStuntTrail(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
     stunt_part->phase = fmod(stunt_part->phase + 8.0f * dt, 1.0);
+    // Grow opacity when triggered, not held and at power 0.35+; else fade; clear on wheel[2] contact or flag 8.
     if (stunt_part->power >= 0.35f && !stunt_part->hold && stunt_part->trig) {
         stunt_part->trig = 0;
         f32 growth = MinF(stunt_part->grow + 2.0f * dt, 1.0f);
@@ -311,6 +312,7 @@ void UpdateStuntTrail(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
             AddVec(&stunt_part->pts[0], &s[0], &car->m.pos);
             AddVec(&stunt_part->pts[1], &s[1], &car->m.pos);
             const f32 stepTime = (f32)AbsD(dt);
+            // Extrude 7 ribbon segments behind the car and randomly spawn trail particles along them.
             for (int i = 1; i < 8; i++) {
                 ValVec3 a = car->dir;
                 f32 t = i / 8.0f;

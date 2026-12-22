@@ -328,6 +328,7 @@ void DrawCarModels(CarModel* m, u32 pass) {
             UpdateCarLodBasedOnDistance(*model_slot);
         }
     }
+    // Gather all active opponent cars separately so the current view car draws last.
     CarModel* mine = CarAt(GetViewCar(-1));
     CarModel* list[kRaceCarSlots];
     int n = 0;
@@ -342,6 +343,7 @@ void DrawCarModels(CarModel* m, u32 pass) {
     gCarLighting.alpha = SetRenderLightScale(1.0f);
     u32 old_ambient = SetRenderAmbientColor(gCarLighting.c0);
     u32 old_light = SetRenderLightColor(gCarLighting.c1);
+    // Draw opponent riders, bone surfaces, and wheels in three passes, then draw the view car.
     for (int i = 0; i < n; i++) {
         CarModel* draw_model = list[i];
         u32 t = GetCarModelDrawPass(draw_model);

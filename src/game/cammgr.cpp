@@ -730,6 +730,7 @@ void UpdateIdealLineCamera(CamRec* c) {
     f32 t;
     f32 half = 0.5f;
     zero = 0.0f;
+    // Build averaged world-space offset, look-at, and up vectors for the source and target mounts.
     for (int i = 0; i < 2; i++) {
         int j;
         int k;
@@ -786,6 +787,7 @@ void UpdateIdealLineCamera(CamRec* c) {
             }
         }
     }
+    // Interpolate camera position, target, up vector, and FOV between the two mounts.
     t = gPhysicsTime - c->mount.start;
     f32 ka;
     ka = gCamMounts[gCamMountFrom].on ? Ease(t / gCamMountBlendTime) : t / gCamMountBlendTime;

@@ -383,6 +383,7 @@ void UpdatePhysicsTick(void) {
         UpdateHeightDeforms();
     }
     net = IsPhysicsPacketPlayback();
+    // Step terrain morphs, AI, drivers, collisions, and weather unless paused outside playback.
     if (net || !paused) {
         for (int i = 0; i < 75; i++) {
             SetHeightMorphSpeed(i, 59.94f * (gWorldMorphWeights[i] - gPrevWorldMorphWeights[i]));
@@ -428,6 +429,7 @@ void UpdatePhysicsTick(void) {
     } else {
         UpdatePhysDrivers(0.016683351f);
     }
+    // Check lap crossings, advance the physics frame when unpaused, and restore screenshot pause.
     ProcessLapCrossings();
     NetworkPhysicsPostStep();
     if (!paused) {

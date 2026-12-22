@@ -115,6 +115,7 @@ int MemCardSystemLoad(void) {
         DebugPrint("(%x, %x, %d, %d)", h->magic, h->version, h->headerSize, h->dataSize);
         DebugPrint("data_size = %d", dataSize);
     } else {
+        // Verify the CRC32 and chunk table, then copy each chunk and fire pre/post-load callbacks.
         u32 sum = ComputeCrc32(h->data, h->dataSize);
         if (sum != h->checksum) {
             DebugPrint("Memcard: bad checksum (%x != %x)", sum, h->checksum);
@@ -150,6 +151,7 @@ int MemCardSystemLoad(void) {
         }
     }
     MemFreeType1(h);
+    // Notify chunk callbacks if any registered chunk missed loading; trigger save if read failed.
     if (!ok) {
         int missing = 0;
         for (i = 0; i < gMemCardChunkCount; i++) {

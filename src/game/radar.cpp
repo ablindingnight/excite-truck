@@ -108,6 +108,7 @@ void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
     V2 screen;
     V2C size(bg->w, bg->h);
     AddVector2D(&corner, &origin, &size);
+    // Build a horizontal camera basis in XZ for projecting car positions onto the radar.
     cam = GetViewCamera(GetCarPlayerIndex(GetRaceCarRec(self)));
     if (FAbs(cam->rot.z.x) <= __float_epsilon[0] && FAbs(cam->rot.z.z) <= __float_epsilon[0]) {
         return;
@@ -131,6 +132,7 @@ void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
     m.pos = cam->pos;
     BeginTexturedDrawWorld(tex);
     if (BeginStripDraw(0x20)) {
+        // Project each racing car into radar space, clamping distant blips to the radar radius.
         for (i = gCarBodyCount - 1; i >= 0; i--) {
             car = GetRaceCarRec(i);
             if (!IsCarRacing(i)) {

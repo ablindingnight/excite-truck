@@ -368,6 +368,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
                      gGarageSelections.alt ? &gGarageSelections.pairs[slot].c : &gGarageSelections.pairs[slot].a,
                      &panel, &ui);
         for (;;) {
+            // Show the vehicle picker when more than one chassis is available.
             if (!gGarageSelections.alt) {
                 MenuItem items[] = {
                     MenuItem("#car_model", 0x13, &ui, 0, 0),
@@ -400,6 +401,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
                 HeapMark mark("choosevehicle1");
                 dialog_result = UIDoMappedDialog(&desc, -999, -999, 1);
             }
+            // Open the paint picker directly for a single chassis, or after confirming a car.
             if (gGarageSelections.alt || dialog_result == -2) {
                 HeapMark mark("choosevehicle2");
                 SessionScreen* colors = MakeColorList(cars);

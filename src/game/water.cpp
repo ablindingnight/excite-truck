@@ -352,6 +352,7 @@ inline Skybox::Skybox(const char* sunTex) {
     } else {
         sun = -2;
     }
+    // Create six 256x256 cubemap face render targets and orient each face camera frame.
     for (int i = 0; i < 6; i++) {
         faces[i] = CreateRenderTargetTexture(0x100, 0x100, 0, 0x60);
         ValMatrix* f = &frames[i];
@@ -390,6 +391,7 @@ inline Skybox::Skybox(const char* sunTex) {
     frames[5].rot.z.x = 0.0f;
     frames[5].rot.z.y = -1.0f;
     frames[5].rot.z.z = 0.0f;
+    // Initialize the unit quad vertices and two-triangle index list used to draw each face.
     quad[0].pos.x = -1.0f;
     quad[0].pos.y = 1.0f;
     quad[0].pos.z = 1.0f;

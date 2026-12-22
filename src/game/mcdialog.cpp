@@ -100,6 +100,7 @@ void ShowMemCardStatus(int status) {
     char line1[128] = {0};
     char line2[128] = {0};
     char line3[128] = {0};
+    // Fill the dialog title and up to three body lines for this memory-card status.
     switch (status) {
     case kMcLoading:
         strcpy(title, "Loading...");
@@ -160,6 +161,7 @@ void ShowMemCardStatus(int status) {
     int circle1 = 1;
     int circle2 = 0;
     int circle3 = 0;
+    // Set the three progress circles and lit spinner indicators using fall-through stages.
     switch (status) {
     case kMcLoaded:
         circle3 = 1;

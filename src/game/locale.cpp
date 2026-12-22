@@ -337,6 +337,7 @@ void FormatTime(char* buf, s32 size, int fields, f32 secs) {
     s32 hours = (int)secs / 3600;
     out[0] = 0;
     int started = 0;
+    // Append hours, minutes, seconds, tenths, and hundredths up to the requested field depth.
     if (fields >= 0 && hours > 0) {
         SafeSprintf(hBuf, sizeof(hBuf), "%d", hours);
         StrNCat(out, hBuf, sizeof(out));
@@ -379,6 +380,7 @@ void FormatTime(char* buf, s32 size, int fields, f32 secs) {
         StrNCat(out, cBuf, sizeof(out));
         started = 1;
     }
+    // Prefix the output with control byte 1 and replace digits and punctuation with glyph escapes.
     SafeSprintf(buf, size, "%c", 1);
     {
         const DigitGlyph glyphs[] = {

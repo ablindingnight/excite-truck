@@ -2426,6 +2426,7 @@ void DrawInterludeEventDetails(const InterludeEvent* event, int x, int y, int h)
     if (gInterludeEventCount == 0 || gSelectedInterludeEvent >= gInterludeEventCount) {
         return;
     }
+    // Format and draw debug inspector lines for the selected interlude event type.
     switch (event->type) {
     case kIlEventDebug:
         sprintf(buf, "Msg: %s", ((const DebugEvent*)event)->msg);
@@ -2485,6 +2486,7 @@ void DrawInterludeEventDetails(const InterludeEvent* event, int x, int y, int h)
         break;
     }
     case kIlEventText: {
+        // Truncate title and body strings to 49 characters for the two-line text preview.
         const ShowEvent* t = (const ShowEvent*)event;
         char line[50] = {0};
         strncpy(line, t->title, 0x31);

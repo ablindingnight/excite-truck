@@ -176,6 +176,7 @@ inline int CrashMode::DrawGauge(int view) {
     f32 fade = dur / 7.0f;
     f32 now = GetWorldTime();
     f32 left = MaxF(0.0f, dur - (now - crash_state->time));
+    // Draw the split boost gauge, and animate the tap prompt once the recovery countdown hits zero.
     if (left > dur - fade || !crash_state->boosted) {
         u32 c0 = PackRgba(0xFF, 0x1E, 0x64, 0xF0);
         u32 c1 = PackRgba(0xFF, 0xF0, 0x32, 0);
@@ -228,6 +229,7 @@ inline int CrashMode::DrawGauge(int view) {
             DrawText(layout, "press_text");
         }
     }
+    // Blend the boost confirmation text outward while the post-boost countdown is still running.
     if (!NearZero(left) && crash_state->boosted) {
         f32 d = gCrashRecoveryWindow / GetSlowMotionScale();
         f32 k = Ease(LerpRange(d - fade, d - d / 2.0f, 0.0f, 1.0f, left));
@@ -335,6 +337,7 @@ void CrashMode::Update(void) {
             continue;
         }
         crash_state->elapsed += 0.016683352f;
+        // Accumulate crash damage from velocity and spin, awarding the threshold score once elapsed.
         if (!crash_state->scored) {
             f32 spin = PSVECMag(&race_car->avel);
             f32 speed = PSVECMag(&race_car->vel);
@@ -360,6 +363,7 @@ void CrashMode::Update(void) {
             window *= 1.5f;
         }
         done = 0;
+        // Handle single-player throttle pumping during the crash window, then respawn after recovery.
         if (crash_state->time < 0.0f && !crash_state->boosted) {
             if (race_car->throttle_pressed && since < window && GetPhysPlayerCount() == 1) {
                 crash_state->pump += 0.1f;

@@ -81,6 +81,7 @@ void DrawScrollingRect(f32 x, u32 color, int flags, f32 y, f32 z, f32 w, f32 h, 
     f32 y0 = y;
     f32 x1 = x0 + w;
     f32 y1 = y0 + h;
+    // Scroll the rectangle along Y (bit 0), X (bit 1), or Z (bit 2) by t * speed.
     if (flags & 1) {
         y0 = y + t * speed;
         y1 = y0 + h;
@@ -104,6 +105,7 @@ void DrawScrollingRect(f32 x, u32 color, int flags, f32 y, f32 z, f32 w, f32 h, 
         b -= margin;
         tp += margin;
     }
+    // When wrap flags (8 or 16) are set, wrap bounds and draw the overflow quad before the primary quad.
     if ((flags & 8) || (flags & 16)) {
         WrapPairToRange(&x0, &x1, l, r, -l + r);
         WrapPairToRange(&y0, &y1, b, tp, -b + tp);

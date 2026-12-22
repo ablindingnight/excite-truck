@@ -154,6 +154,7 @@ void DrawCarLights(void) {
     LightSet* light_set;
     EfxCar* car;
     int i;
+    // First pass: draw two crossed light quads per car light, skipping hidden or distant cars.
     BeginTexturedDrawWorld(gCarLightsTexture);
     for (i = 0; i < GetEfxCarCount(); i++) {
         light_set = &gCarLightSets[i];
@@ -199,6 +200,7 @@ void DrawCarLights(void) {
         }
     }
     EndTexturedDraw();
+    // Second pass: draw a camera-facing glow billboard over each visible light.
     BeginTexturedDrawWorld(gCarGlowTexture);
     for (i = 0; i < GetEfxCarCount(); i++) {
         light_set = &gCarLightSets[i];

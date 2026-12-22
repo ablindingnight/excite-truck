@@ -203,6 +203,7 @@ void UpdateMusicState(void) {
         track = -1;
     }
     gPostRaceMusicDuck = 1.0f;
+    // Play the goal-line sting when a non-replay race ends and duck the track music during it.
     if (over && !gMusicRaceOver) {
         gMusicRaceOver = 1;
         if (!IsReplayScreenActive()) {
@@ -228,6 +229,7 @@ void UpdateMusicState(void) {
     gRaceMusicFade = Clamp(gRaceMusicFade + d, 0.0f, 1.0f);
     UpdateMusicVolume();
     t = gRaceMusicTracks;
+    // Loop the active music track unless the finish sting is playing, and stop the other two.
     for (int i = 0; i < 3; i++, t++) {
         if (i == track) {
             int sting = 0;
