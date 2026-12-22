@@ -1000,7 +1000,7 @@ void PreStepCarBody(CarBody* car) {
     }
     if (car->landing_settle_frame >= 1 && car->landing_settle_frame <= 6) {
         RVec3 t;
-        ScaleTo(&t.x, &car->avel.x, -10000.0f);
+        ScaleVec(&t, &car->avel, -10000.0f);
         if (NearZero(car->spinout_time_left)) {
             car->AddTorque(t);
         }
@@ -1575,7 +1575,7 @@ void PreStepCarBody(CarBody* car) {
     }
     if (car->squishy) {
         RVec3 a;
-        ScaleTo(&a.x, &car->squish_offset.x, -30.0f);
+        ScaleVec(&a, &car->squish_offset, -30.0f);
         AddScaledVec3(&a, a, car->squish_velocity, -3.0f);
         if (car->airborne > 0) {
             f32 s = car->RollInput();
@@ -1660,7 +1660,7 @@ void StepCarBodies(void) {
         m->torque_accumulator = T;
         if (PSVECDotProduct(&car->avel, &car->avel) > 100.0f) {
             PSVECNormalize(&car->avel, &car->avel);
-            ScaleTo(&car->avel.x, &car->avel.x, 10.0f);
+            ScaleVec(&car->avel, &car->avel, 10.0f);
         }
         m->pos = car->mtx.pos;
         m->vel = car->vel;

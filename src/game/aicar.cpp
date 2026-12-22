@@ -1595,7 +1595,7 @@ void UpdateAiStuckRecovery(AIDriver* driver) {
     case 0: {
         CarBody* car = driver->body;
         RVec3 reverse_force;
-        ScaleTo(&reverse_force.x, &car->world.rot.z.x, -Lbf(10000.0f));
+        ScaleVec(&reverse_force, &car->world.rot.z, -Lbf(10000.0f));
         driver->Body()->AddForceAt(reverse_force, driver->body->world.pos);
     }
     case 1: {
@@ -1619,7 +1619,7 @@ void UpdateAiStuckRecovery(AIDriver* driver) {
             SetCarClutchEngagement(driver->body, 0.0f);
             CarBody* car = driver->body;
             RVec3 low_speed_force;
-            ScaleTo(&low_speed_force.x, &car->world.rot.z.x, -Lbf(7000.0f));
+            ScaleVec(&low_speed_force, &car->world.rot.z, -Lbf(7000.0f));
             driver->Body()->AddForceAt(low_speed_force, driver->body->world.pos);
         }
         break;
