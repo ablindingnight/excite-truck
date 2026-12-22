@@ -1074,25 +1074,31 @@ const u8 gBinkHuffMaxBits[16] = {
 #include "dumpdata/gBinkHuffMaxBits.inc"
 };
 // Pattern masks: the pixels of a 4-bit (masks) or 2-bit (scaled masks) pattern nibble that take colour 1 / colour 0.
+// Each entry holds four 1-byte pixel lane masks (0x00 or 0xFF) in display order, stored as {u8[4]} so a little-endian
+// host keeps raw byte order instead of reversing the lanes, and unioned with u32 for 4-byte alignment and word loads.
 // They are separate arrays defined above ExpandPlane: each is addressed from the start of this unit's .rodata.
+typedef union BinkMaskWord {
+    u8 b[4];
+    u32 w;
+} BinkMaskWord;
 // 4-pixel masks, colour 1
-// DUMP_DATA bink_masks1 u32
-const u32 bink_masks1[16] = {
+// DUMP_DATA bink_masks1 {u8[4]}
+const BinkMaskWord bink_masks1[16] = {
 #include "dumpdata/bink_masks1.inc"
 };
 // 4-pixel masks, colour 0
-// DUMP_DATA bink_masks0 u32
-const u32 bink_masks0[16] = {
+// DUMP_DATA bink_masks0 {u8[4]}
+const BinkMaskWord bink_masks0[16] = {
 #include "dumpdata/bink_masks0.inc"
 };
 // doubled 2-pixel masks, colour 1
-// DUMP_DATA bink_smasks1 u32
-const u32 bink_smasks1[4] = {
+// DUMP_DATA bink_smasks1 {u8[4]}
+const BinkMaskWord bink_smasks1[4] = {
 #include "dumpdata/bink_smasks1.inc"
 };
 // doubled 2-pixel masks, colour 0
-// DUMP_DATA bink_smasks0 u32
-const u32 bink_smasks0[4] = {
+// DUMP_DATA bink_smasks0 {u8[4]}
+const BinkMaskWord bink_smasks0[4] = {
 #include "dumpdata/bink_smasks0.inc"
 };
 
@@ -1192,12 +1198,18 @@ void FastmIDCT8x8WithMotion(u8 *dst, s32 stride, s16 *block, s32 q, u8 *src, s32
     ((u32 *)(d))[1] = c;     \
     ((u32 *)(d))[2] = c;     \
     ((u32 *)(d))[3] = c
-#define BINK_PAT8(d, k)                                                         \
-    p = *pattern.cur++;                                                         \
-    ((u32 *)(d))[0] = (c0 & bink_masks0[p & 15]) | (c1 & bink_masks1[p & 15]);  \
-    ((u32 *)(d))[1] = (c0 & bink_masks0[p >> 4]) | (c1 & bink_masks1[p >> 4])
+#define BINK_PAT8(d, k)                                                             \
+    p = *pattern.cur++;                                                             \
+    ((u32 *)(d))[0] = (c0 & bink_masks0[p & 15].w) | (c1 & bink_masks1[p & 15].w);  \
+    ((u32 *)(d))[1] = (c0 & bink_masks0[p >> 4].w) | (c1 & bink_masks1[p >> 4].w)
 // Doubles the two pixels of a u16 into four.
 #define BINK_DOUBLE2(w) (((w) << 8) | ((w) & 0xFF)) | (((w) << 16) & 0xFF000000)
+#ifdef __MWERKS__
+#define BINK_PACK_PAIR(p0, p1) (((p1) | ((p1) << 8)) | (((p0) << 24) | ((p0) << 16)))
+#else
+// PORT: on little-endian hosts, p0 occupies the low 16 bits and p1 the high 16 bits of the stored u32.
+#define BINK_PACK_PAIR(p0, p1) (((p0) | ((p0) << 8)) | (((p1) << 24) | ((p1) << 16)))
+#endif
 
 #pragma push
 #pragma global_optimizer off  // The optimizer must be off here: it would move one arm out of each if/else on readColors.
@@ -1395,16 +1407,16 @@ u32 *ExpandPlane(void *dstIn, void *prevIn, u32 width, u32 height, s32 pitch, u3
                         for (i = 0; i < 8; i++) {
                             u32 p = *pattern.cur++;
                             u32 w;
-                            w = (c0 & bink_smasks0[p & 3]) | (c1 & bink_smasks1[p & 3]);
+                            w = (c0 & bink_smasks0[p & 3].w) | (c1 & bink_smasks1[p & 3].w);
                             ((u32 *)d0)[0] = w;
                             ((u32 *)d1)[0] = w;
-                            w = (c0 & bink_smasks0[(p >> 2) & 3]) | (c1 & bink_smasks1[(p >> 2) & 3]);
+                            w = (c0 & bink_smasks0[(p >> 2) & 3].w) | (c1 & bink_smasks1[(p >> 2) & 3].w);
                             ((u32 *)d0)[1] = w;
                             ((u32 *)d1)[1] = w;
-                            w = (c0 & bink_smasks0[(p >> 4) & 3]) | (c1 & bink_smasks1[(p >> 4) & 3]);
+                            w = (c0 & bink_smasks0[(p >> 4) & 3].w) | (c1 & bink_smasks1[(p >> 4) & 3].w);
                             ((u32 *)d0)[2] = w;
                             ((u32 *)d1)[2] = w;
-                            w = (c0 & bink_smasks0[p >> 6]) | (c1 & bink_smasks1[p >> 6]);
+                            w = (c0 & bink_smasks0[p >> 6].w) | (c1 & bink_smasks1[p >> 6].w);
                             ((u32 *)d0)[3] = w;
                             ((u32 *)d1)[3] = w;
                             d0 = d1 + pitch;
@@ -1425,22 +1437,22 @@ u32 *ExpandPlane(void *dstIn, void *prevIn, u32 width, u32 height, s32 pitch, u3
                             for (i = 0; i < 8; i++) {
                                 b = colors.cur[0];
                                 w = colors.cur[1];
-                                w = (w | (w << 8)) | ((b << 24) | (b << 16));
+                                w = BINK_PACK_PAIR(b, w);
                                 ((u32 *)(d0))[0] = w;
                                 ((u32 *)(d1))[0] = w;
                                 b = colors.cur[2];
                                 w = colors.cur[3];
-                                w = (w | (w << 8)) | ((b << 24) | (b << 16));
+                                w = BINK_PACK_PAIR(b, w);
                                 ((u32 *)(d0))[1] = w;
                                 ((u32 *)(d1))[1] = w;
                                 b = colors.cur[4];
                                 w = colors.cur[5];
-                                w = (w | (w << 8)) | ((b << 24) | (b << 16));
+                                w = BINK_PACK_PAIR(b, w);
                                 ((u32 *)(d0))[2] = w;
                                 ((u32 *)(d1))[2] = w;
                                 b = colors.cur[6];
                                 w = colors.cur[7];
-                                w = (w | (w << 8)) | ((b << 24) | (b << 16));
+                                w = BINK_PACK_PAIR(b, w);
                                 ((u32 *)(d0))[3] = w;
                                 ((u32 *)(d1))[3] = w;
                                 colors.cur += 8;
@@ -4061,6 +4073,7 @@ void fastidct8x8d(u8 *dst, s32 stride, s16 *block, const s32 *quant) {
         // Final output stage in libjpeg's order (pixels 0, 7, 1, 6, 2, 5, 4, 3), as in fastidct8x8: each pixel
         // goes into the word that holds its pair of the row (w0 = pixels 0 1, w1 = 2 3, w2 = 4 5, w3 = 6 7), then
         // every pixel is doubled across, the words in the order they were filled.
+#ifdef __MWERKS__
         w0 = (u8)((tmp0 + tmp7 + 0x7F) >> 8) << 16;
         w3 = (u8)((tmp0 - tmp7 + 0x7F) >> 8);
         w0 |= (u8)((tmp1 + tmp6 + 0x7F) >> 8);
@@ -4069,6 +4082,17 @@ void fastidct8x8d(u8 *dst, s32 stride, s16 *block, const s32 *quant) {
         w2 = (u8)((tmp2 - tmp5 + 0x7F) >> 8);
         w2 |= (u8)((tmp3 + tmp4 + 0x7F) >> 8) << 16;
         w1 |= (u8)((tmp3 - tmp4 + 0x7F) >> 8);
+#else
+        // PORT: on little-endian hosts, the earlier pixel of each pair goes into the low 16 bits.
+        w0 = (u8)((tmp0 + tmp7 + 0x7F) >> 8);
+        w3 = (u8)((tmp0 - tmp7 + 0x7F) >> 8) << 16;
+        w0 |= (u8)((tmp1 + tmp6 + 0x7F) >> 8) << 16;
+        w3 |= (u8)((tmp1 - tmp6 + 0x7F) >> 8);
+        w1 = (u8)((tmp2 + tmp5 + 0x7F) >> 8);
+        w2 = (u8)((tmp2 - tmp5 + 0x7F) >> 8) << 16;
+        w2 |= (u8)((tmp3 + tmp4 + 0x7F) >> 8);
+        w1 |= (u8)((tmp3 - tmp4 + 0x7F) >> 8) << 16;
+#endif
         w0 |= w0 << 8;
         w3 |= w3 << 8;
         w2 |= w2 << 8;
