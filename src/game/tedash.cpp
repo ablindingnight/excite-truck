@@ -955,6 +955,7 @@ static inline void RotateBrushSized(Brush* brush, const Brush& tmp, int op, u32 
     for (x = 0, next = 1; x < brush->w; x++, next++) {
         u32 rowLast = h - x - 1;
         l = rowLast * w;
+        // The shipped game keeps the column's start in a pointer of its own, set before the row loop.
         destination = &brush->name[x];  // column x, counted from the brush's first byte
         r = w * next - 1;
         for (y = 0; y < brush->h; y++) {

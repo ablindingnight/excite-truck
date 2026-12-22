@@ -302,6 +302,7 @@ inline u32 CarSlotList::GetSelColor(void) const {
 struct BarArts { const char* art[3]; };
 inline const char* BarArt(int bar) {
     static const BarArts arts = {{"car_bar1_e.art", "car_bar1_s.art", "car_bar1_m.art"}};
+    // The shipped game copies the three art names out of the table each time a menu is built.
     BarArts a = *(BarArts*)&arts;
     // The index is read through a reference, so it is read again for each menu.
     const int& b = bar;

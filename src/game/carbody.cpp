@@ -206,7 +206,8 @@ void BuildEngineTorqueCurve(EngineCurve* curve, const f32* v) {
     a = (hp - peak) / MaxF(Sq(d), 0.00001f);
     // The parabola's slope factor, worked out but never used; the line is still in the shipped game.
     slope = -2.0f * a;
-    // Past falloffStart the torque falls by falloffRate per rpm.
+    // Past falloffStart the torque falls by falloffRate per rpm. The shipped game also writes falloffStart back to
+    // itself here.
     curve->falloffStart = 1.0f * curve->falloffStart;
     curve->falloffRate = hp / 8000.0f;
     con = a * Sq(torqueRpm);

@@ -1041,7 +1041,8 @@ int GetQueuedTextLength(void) {
     return total;
 }
 
-/* Helper name unproven */
+// The shipped game loads the text buffer pointer a second time at its one use, so it is passed by reference here.
+// Name unproven.
 static inline const char* ItemText(TextItem*& items, int idx) { return items[idx].text; }
 
 /* Helper name unproven */

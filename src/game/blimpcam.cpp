@@ -204,7 +204,8 @@ static __inline int CamIsZero(const ValVec3* v) {
 // The debug camera, once a frame: the mode button cycles keyboard / pad / free camera control of the saved
 // frame (the pad modes move whichever camera is current), then the replay cameras follow their car.
 // Helper name unproven: the orbit camera's two keyboard axes from the d-pad bits. Forward/back (z) tests its plus
-// key first, strafe (x) its minus key first. Strafe is returned, forward/back goes out through z.
+// key first, strafe (x) its minus key first. Strafe is returned, forward/back goes out through z. The shipped game
+// reads the keys here and builds the level move vector in SetFlat below, each as a small function of its own.
 static inline f32 OrbitKeys(JoyStatus& pad, f32 speed, f32& z) {  // name unproven
     f32 x = 0.0f;
     z = 0.0f;

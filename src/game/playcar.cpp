@@ -221,7 +221,7 @@ public:
     s32 pad;                // offset 0x28
     f32 progress_time;                // offset 0x2C
     f32 progress_distance;                // offset 0x30
-    // The volatile keeps a store that the game has. Form unproven.
+    // Reset writes 0 and then 1 to this flag, and the shipped game keeps both stores.
     volatile bool can_progress;      // offset 0x34
     u8 pad35[3];
     u8 reset_tires_on_connect;                 // offset 0x38

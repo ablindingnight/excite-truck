@@ -156,7 +156,8 @@ ActionPrompt gReplayPrompts[7] = {
     {0x11, "\\1", NULL},
 };
 void DrawReplayPrompts(int camera) {
-    // The prompt being listed and its action.
+    // The prompt being listed and its action. The shipped game keeps the two together in a small record, one per
+    // prompt, as it walks the list.
     struct PromptIter {  /* Helper name unproven */
         s32 action;
         ActionPrompt* prompt;

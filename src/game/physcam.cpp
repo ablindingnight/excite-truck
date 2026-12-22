@@ -362,6 +362,7 @@ int find_best_region(CarBody* car, int type) {
     int altIdx = -1;
     if (gCamRegionsUseLongitude) {
         IdealFollower* track = car->src->Ideal();
+        // The shipped game takes this global's address once, before the playback test; both branches store through it.
         f32* heading = &gCamRegionLongitude;
         if (IsPhysicsPacketPlayback()) {
             ILPos pos = DecodePackedLinePosition(track, car->ilpos);

@@ -521,6 +521,7 @@ void HermiteDrone::UpdateReverse(f32 dt) {
     if (path_data->count - 1 != seg % path_data->count) {
         // The previous key, picked as Ping does; the key array is kept for the next two.
         int i = seg - 1;
+        // The shipped game fetches the path again here, as it does in its sibling update functions.
         HermitePathData* curve_path = entry->data;
         HermiteKey* keys;
         int count = curve_path->count;
