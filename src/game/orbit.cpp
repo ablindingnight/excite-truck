@@ -403,7 +403,7 @@ void ResetOrbit(void) {
     }
 }
 
-inline f32 GetOrbitRampValue(Ramp* ramp) { return RampValue(ramp); }
+inline f32 GetOrbitRampValue(const Ramp* ramp) { return RampValue(ramp); }
 
 inline void DelayRoleStart(Role* role) { role->start += 0.016683351f; }
 
@@ -566,7 +566,7 @@ f32 GetOrbitSideOffset(int i, f32* wander) {
     if (IsOrbitActive()) {
         OrbitCarState* s = gOrbitCarStates->At(i);
         *wander = OscValue(&s->wander);
-        return RampValue(&s->lane);
+        return GetOrbitRampValue(&s->lane);
     }
     *wander = 0.0f;
     return 0.0f;

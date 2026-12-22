@@ -315,17 +315,19 @@ void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* 
 }  // extern "C"
 
 int LineFollower::SetLine(IdealLineRes* centerline) {
+    int result;
     if (centerline != line) {
         Clear();
         line = centerline;
-        switch ((UPtrInt)centerline) {
-        default:
-            return 1;
-        case 0:
-            return 0;
+        if (line) {
+            result = 1;
+        } else {
+            result = 0;
         }
+    } else {
+        result = 2;
     }
-    return 2;
+    return result;
 }
 
 IdealFollower::IdealFollower(int withTimes, IdealLineRes* centerline) {
