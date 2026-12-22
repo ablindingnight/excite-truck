@@ -24,29 +24,29 @@ void OpenReadBundle(u8 *data, Bundle8011 *bundle, s32 arg2, u32 arg3, s32 arg4, 
 }
 
 s32 simpmergesort(u32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s32 arg4) {
-    s32 var_r7 = arg4;
-    s32 var_r8 = arg4;
-    s32 var_r9 = 0;
+    s32 leftCount = arg4;
+    s32 rightCount = arg4;
+    s32 bitsUsed = 0;
     u8 *out = arg1;
     u8 *left = arg2;
     u8 *right = arg3;
     do {
-        var_r9++;
+        bitsUsed++;
         if (arg0 & 1) {
             *out++ = *right++;
-            var_r8--;
+            rightCount--;
         } else {
             *out++ = *left++;
-            var_r7--;
+            leftCount--;
         }
         arg0 >>= 1;
-    } while (var_r7 != 0 && var_r8 != 0);
-    if (var_r7 != 0) {
-        do { *out++ = *left++; var_r7--; } while (var_r7 != 0);
-    } else if (var_r8 != 0) {
-        do { *out++ = *right++; var_r8--; } while (var_r8 != 0);
+    } while (leftCount != 0 && rightCount != 0);
+    if (leftCount != 0) {
+        do { *out++ = *left++; leftCount--; } while (leftCount != 0);
+    } else if (rightCount != 0) {
+        do { *out++ = *right++; rightCount--; } while (rightCount != 0);
     }
-    return var_r9;
+    return bitsUsed;
 }
 
 // Peeks `width` bits into v without consuming them.
@@ -981,12 +981,12 @@ void CheckReadDelta16Bundle(Bundle8011 *bundle, BitReader8011 *reader) {
 }
 
 s32 getbunsize(s32 arg0, u32 arg1, u32 arg2, u32 arg3) {
-    u32 var_r5 = arg2;
+    u32 bitsPerValue = arg2;
     u32 temp;
-    if (var_r5 <= 8U) var_r5 = 8;
-    else if (var_r5 < 0x10U) var_r5 = 0x10;
-    temp = var_r5 * arg3;
-    return (((u32)(arg0 * var_r5) >> 3) + ((temp * (arg1 >> 3)) >> 3) + 3) & 0xFFFFFFFC;
+    if (bitsPerValue <= 8U) bitsPerValue = 8;
+    else if (bitsPerValue < 0x10U) bitsPerValue = 0x10;
+    temp = bitsPerValue * arg3;
+    return (((u32)(arg0 * bitsPerValue) >> 3) + ((temp * (arg1 >> 3)) >> 3) + 3) & 0xFFFFFFFC;
 }
 
 void ExpandBundleSizes(void* arg0, u32 arg1) {
