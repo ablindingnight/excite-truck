@@ -28,32 +28,6 @@ enum MenuCallbackType {
 };
 
 struct MenuItem {
-    // Caption text with the context passed by reference.
-    MenuItem(const CaptionContext& context, const char* n, const char* t) {
-        type = 3;
-        name = n;
-        data = t;
-        // The address of CaptionContext also names its first int member.
-        arg0 = *reinterpret_cast<const int*>(&context);
-        arg1 = 0;
-    }
-
-    MenuItem(const char* n, CaptionContext context, const char* t) {
-        name = n;
-        type = 3;
-        data = t;
-        arg0 = context.value;
-        arg1 = 0;
-    }
-
-    // A text item (type 3).
-    MenuItem(const char* n, const char* t, CaptionContext context = CaptionContext()) {
-        type = 3;
-        name = n;
-        data = t;
-        arg0 = context.value;
-        arg1 = 0;
-    }
     // A text item with the default caption (captionctx.h).
     MenuItem(const char* n, const char* t, const NoCaption& none) {
         CaptionContext c(none);

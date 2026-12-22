@@ -23,6 +23,7 @@ struct HighScore;
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/menucaption.h"
 #include "game/halfblack.h"
 #include "game/gart.h"
 #include "game/caricontable.h"
@@ -168,28 +169,28 @@ void ShowEventRecordsMenu(int event, int difficulty) {
         SafeStrCopy(best, GetLocalizedString("EventPath:NO_BEST_TIME"), 20);
     }
     MenuItem items[] = {
-        MenuItem("location", location, NoCaption()),
-        MenuItem("best_time", best, NoCaption()),
-        MenuItem("time_head", head, NoCaption()),
-        MenuItem("#score_1", rows[0].score, NoCaption()),
-        MenuItem("#grade_1", rows[0].grade, NoCaption()),
-        MenuItem("#time_1", rows[0].time, NoCaption()),
+        CaptionItem("location", location, 0),
+        CaptionItem("best_time", best, 0),
+        CaptionItem("time_head", head, 0),
+        CaptionItem("#score_1", rows[0].score, 0),
+        CaptionItem("#grade_1", rows[0].grade, 0),
+        CaptionItem("#time_1", rows[0].time, 0),
         MenuItem("car_icon_1", 5, &icons[0], 0, 0),
-        MenuItem("#score_2", rows[1].score, NoCaption()),
-        MenuItem("#grade_2", rows[1].grade, NoCaption()),
-        MenuItem("#time_2", rows[1].time, NoCaption()),
+        CaptionItem("#score_2", rows[1].score, 0),
+        CaptionItem("#grade_2", rows[1].grade, 0),
+        CaptionItem("#time_2", rows[1].time, 0),
         MenuItem("car_icon_2", 5, &icons[1], 0, 0),
-        MenuItem("#score_3", rows[2].score, NoCaption()),
-        MenuItem("#grade_3", rows[2].grade, NoCaption()),
-        MenuItem("#time_3", rows[2].time, NoCaption()),
+        CaptionItem("#score_3", rows[2].score, 0),
+        CaptionItem("#grade_3", rows[2].grade, 0),
+        CaptionItem("#time_3", rows[2].time, 0),
         MenuItem("car_icon_3", 5, &icons[2], 0, 0),
-        MenuItem("#score_4", rows[3].score, NoCaption()),
-        MenuItem("#grade_4", rows[3].grade, NoCaption()),
-        MenuItem("#time_4", rows[3].time, NoCaption()),
+        CaptionItem("#score_4", rows[3].score, 0),
+        CaptionItem("#grade_4", rows[3].grade, 0),
+        CaptionItem("#time_4", rows[3].time, 0),
         MenuItem("car_icon_4", 5, &icons[3], 0, 0),
-        MenuItem("#score_5", rows[4].score, NoCaption()),
-        MenuItem("#grade_5", rows[4].grade, NoCaption()),
-        MenuItem("#time_5", rows[4].time, NoCaption()),
+        CaptionItem("#score_5", rows[4].score, 0),
+        CaptionItem("#grade_5", rows[4].grade, 0),
+        CaptionItem("#time_5", rows[4].time, 0),
         MenuItem("car_icon_5", 5, &icons[4], 0, 0),
         MenuItem(kKeyEscape, -2),
         sMenuEnd,

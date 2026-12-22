@@ -14,6 +14,7 @@
 #include "game/locale.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/menucaption.h"
 #include "game/halfblack.h"
 #include "game/gart.h"
 #include "game/caricontable.h"
@@ -162,38 +163,33 @@ void RunTimeRecordsScreen(void) {
     screen.cur = 0;
     screen.all = screen.lists[2];
     FillTimeRecordRows(&screen);
-    /* What the text items must reproduce is compiler-verified (handoff FACTS 2026-11-17 03:37 and 05:35). The
-       compiler cuts a block every 100 instructions while it selects instructions; a text item costs 12 of them
-       (a temporary for the default context, its load, the stores), a five-argument item 10. Retail's second zero
-       register (`li r18,0`, from "#cup_name_5"'s arg1 through item 16) appears where a cut falls between a
-       context temporary and its load. The NoCaption() default (captionctx.h, names unproven) gives that layout. */
     MenuItem items[] = {
         MenuItem(HideUnavailableCups),
-        MenuItem("#cup_name_1", screen.names[0].name, NoCaption()),
+        CaptionItem("#cup_name_1", screen.names[0].name, 0),
         MenuItem("#cup_select_1", 2, &screen.names[0].state, 0, 0),
-        MenuItem("#cup_name_2", screen.names[1].name, NoCaption()),
+        CaptionItem("#cup_name_2", screen.names[1].name, 0),
         MenuItem("#cup_select_2", 2, &screen.names[1].state, 0, 0),
-        MenuItem("#cup_name_3", screen.names[2].name, NoCaption()),
+        CaptionItem("#cup_name_3", screen.names[2].name, 0),
         MenuItem("#cup_select_3", 2, &screen.names[2].state, 0, 0),
-        MenuItem("#cup_name_4", screen.names[3].name, NoCaption()),
+        CaptionItem("#cup_name_4", screen.names[3].name, 0),
         MenuItem("#cup_select_4", 2, &screen.names[3].state, 0, 0),
-        MenuItem("#cup_name_5", screen.names[4].name, NoCaption()),
+        CaptionItem("#cup_name_5", screen.names[4].name, 0),
         MenuItem("#cup_select_5", 2, &screen.names[4].state, 0, 0),
-        MenuItem("#event_location_1", screen.rows[0].name, NoCaption()),
-        MenuItem("#event_course_1", screen.rows[0].course, NoCaption()),
-        MenuItem("#event_time_1", screen.rows[0].value, NoCaption()),
-        MenuItem("#event_location_2", screen.rows[1].name, NoCaption()),
-        MenuItem("#event_course_2", screen.rows[1].course, NoCaption()),
-        MenuItem("#event_time_2", screen.rows[1].value, NoCaption()),
-        MenuItem("#event_location_3", screen.rows[2].name, NoCaption()),
-        MenuItem("#event_course_3", screen.rows[2].course, NoCaption()),
-        MenuItem("#event_time_3", screen.rows[2].value, NoCaption()),
-        MenuItem("#event_location_4", screen.rows[3].name, NoCaption()),
-        MenuItem("#event_course_4", screen.rows[3].course, NoCaption()),
-        MenuItem("#event_time_4", screen.rows[3].value, NoCaption()),
-        MenuItem("#event_location_5", screen.rows[4].name, NoCaption()),
-        MenuItem("#event_course_5", screen.rows[4].course, NoCaption()),
-        MenuItem("#event_time_5", screen.rows[4].value, NoCaption()),
+        CaptionItem("#event_location_1", screen.rows[0].name, 0),
+        CaptionItem("#event_course_1", screen.rows[0].course, 0),
+        CaptionItem("#event_time_1", screen.rows[0].value, 0),
+        CaptionItem("#event_location_2", screen.rows[1].name, 0),
+        CaptionItem("#event_course_2", screen.rows[1].course, 0),
+        CaptionItem("#event_time_2", screen.rows[1].value, 0),
+        CaptionItem("#event_location_3", screen.rows[2].name, 0),
+        CaptionItem("#event_course_3", screen.rows[2].course, 0),
+        CaptionItem("#event_time_3", screen.rows[2].value, 0),
+        CaptionItem("#event_location_4", screen.rows[3].name, 0),
+        CaptionItem("#event_course_4", screen.rows[3].course, 0),
+        CaptionItem("#event_time_4", screen.rows[3].value, 0),
+        CaptionItem("#event_location_5", screen.rows[4].name, 0),
+        CaptionItem("#event_course_5", screen.rows[4].course, 0),
+        CaptionItem("#event_time_5", screen.rows[4].value, 0),
         MenuItem("car_icon_1", 5, screen.icons[0], 0, 0),
         MenuItem("car_icon_2", 5, screen.icons[1], 0, 0),
         MenuItem("car_icon_3", 5, screen.icons[2], 0, 0),

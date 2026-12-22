@@ -23,6 +23,7 @@
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/menucaption.h"
 #include "game/halfblack.h"
 #include "game/gart.h"
 #include "game/mathutil.h"
@@ -389,8 +390,8 @@ inline void MemCardDialogMgr::ShowMsg(const McMsg* message) {
     }
     MemBar bar(message->frac);
     MenuItem items[] = {
-        MenuItem("#title", message->title, CaptionContext(strlen(message->title))),
-        MenuItem("#msg", message->text, CaptionContext(strlen(message->text))),
+        CaptionItem("#title", message->title, strlen(message->title)),
+        CaptionItem("#msg", message->text, strlen(message->text)),
         MenuItem("progress", 5, &bar, 0, 0),
         sMenuEnd,
     };
@@ -423,16 +424,16 @@ inline int MemCardDialogMgr::Run(const McDialogCfg* cfg) {
     MenuItem items[] = {
         MenuItem("__first", 5, &state, 0, 0),
         MenuItem(SetupMemCardMenuItems),
-        MenuItem("#title", cfg->title, CaptionContext(strlen(cfg->title))),
-        MenuItem("#msg", cfg->text, CaptionContext(strlen(cfg->text))),
+        CaptionItem("#title", cfg->title, strlen(cfg->title)),
+        CaptionItem("#msg", cfg->text, strlen(cfg->text)),
         MenuItem("#option_1", 0, 0, choices[0].result, 0),
-        MenuItem("#option_1", choices[0].title),
+        CaptionItem("#option_1", choices[0].title, 0),
         MenuItem("#option_2", 0, 0, choices[1].result, 0),
-        MenuItem("#option_2", choices[1].title),
+        CaptionItem("#option_2", choices[1].title, 0),
         MenuItem("#option_3", 0, 0, choices[2].result, 0),
-        MenuItem("#option_3", choices[2].title),
+        CaptionItem("#option_3", choices[2].title, 0),
         MenuItem("#option_4", 0, 0, choices[3].result, 0),
-        MenuItem("#option_4", choices[3].title),
+        CaptionItem("#option_4", choices[3].title, 0),
         sMenuEnd,
     };
     MenuDesc desc = {0, 0, (int (*)(int*))RunMemCardMenuCheck, 0, 0};

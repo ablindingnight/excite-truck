@@ -14,6 +14,7 @@
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/menucaption.h"
 #include "game/halfblack.h"
 #include "game/menuwidget_inl.h"
 
@@ -212,7 +213,6 @@ extern "C" {
 
 
 
-// CaptionContext: game/menu.h.
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.
 int ShowControlPopup(int);
@@ -248,8 +248,8 @@ extern "C" void ShowControlsMenu(int controller) {
         MenuItem(kKeyEnter, 0, ShowControlPopup),
         MenuItem(kKeyEscape, -1),
         MenuItem(0x6F, 0, HandleResetControls),
-        MenuItem("#controller_name", GetControllerSocketName(controller)),
-        MenuItem("#profile_name", IdentGetSlotName(IdentGetCurrentSlot())),
+        CaptionItem("#controller_name", GetControllerSocketName(controller), 0),
+        CaptionItem("#profile_name", IdentGetSlotName(IdentGetCurrentSlot()), 0),
         sMenuEnd
     };
     MenuDesc desc = {"controltab.lyt", 0, 0, 0, 0};

@@ -31,6 +31,7 @@ class Window;
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/menucaption.h"
 #include "game/halfblack.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
@@ -2367,7 +2368,6 @@ int UpdateKeyDetect(int* result) {
     }
     return 0;
 }
-typedef char CaptionContextSize4[sizeof(CaptionContext) == 4 ? 1 : -1];
 extern "C" {}
 extern "C" {int UpdateKeyDetect(int* result);}
 void CDetect::ReleasePrimary(int, int) {
@@ -2376,7 +2376,7 @@ void CDetect::ReleasePrimary(int, int) {
     strcpy(gKeyDetect.label, buffer);
     KeyDetect* file = &gKeyDetect;
     file->binding = value;
-    MenuItem items[] = {MenuItem("title", "Set Control", CaptionContext(128)), MenuItem("message", 3, action, 128, 0),
+    MenuItem items[] = {CaptionItem("title", "Set Control", 128), MenuItem("message", 3, action, 128, 0),
                         MenuItem("no", 0, 0, -1, 0), MenuItem(kKeyEscape, -1), sMenuEnd};
 
 

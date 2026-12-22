@@ -42,6 +42,7 @@ class UIWidget;
 #include <types.h>
 #include "game/red.h"
 #include "game/menu.h"
+#include "game/menucaption.h"
 #include "game/halfblack.h"
 #include "game/stringlist.h"
 #include "game/gart.h"
@@ -1445,8 +1446,8 @@ extern "C" void ShowOkDialogWithPoll(const char* title, const char* message, int
         MenuItem("ok", 0, NULL, -2, 0),
         MenuItem(kKeyEscape, -1),
         MenuItem(kKeyEnter, -2),
-        MenuItem("buttonok", caption, CaptionContext(4)),
-        MenuItem("title", title, CaptionContext(0x20)),
+        CaptionItem("buttonok", caption, 4),
+        CaptionItem("title", title, 0x20),
         MenuItem("message", message, 4),
         sMenuEnd,
     };
@@ -1484,7 +1485,7 @@ extern "C" int ShowYesNoDialog(const char* title, const char* message, int (*pol
     UIYesNoHandler handler(defaultNo);
     MenuItem items[] = {
         MenuItem("__first", 5, &handler, 0, 0),
-        MenuItem(CaptionContext(4), "title", title),
+        CaptionItem("title", title, 4),
         MenuItem("message", message, 4),
         MenuItem("yes", 0, NULL, -2, 0),
         MenuItem("no", 0, NULL, -3, 0),

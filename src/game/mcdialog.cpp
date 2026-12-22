@@ -80,10 +80,6 @@ void InitializeSaveMenu(CardTask* task) {
     delete strings.list;
 }
 
-// A blank caption item whose context is read through its address at item entry. Helper name and form unproven.
-static inline MenuItem BlankItem(const char* n, const char* t, CaptionContext context) {
-    return MenuItem(n, 3, t, *reinterpret_cast<const int*>(&context), 0);
-}
 // ShowMemCardStatus's status: the dialog title and which spinner circles are lit.
 enum MemCardStatus {
     kMcLoading = 0,      // "Loading..."
@@ -199,14 +195,14 @@ void ShowMemCardStatus(int status) {
         MenuItem("circle1", 2, &circle1, 0, 0),
         MenuItem("circle2", 2, &circle2, 0, 0),
         MenuItem("circle3", 2, &circle3, 0, 0),
-        MenuItem("title", title, CaptionContext(32)),
-        MenuItem("line1", line1, CaptionContext(128)),
-        MenuItem("line2", 3, line2, 128, 0),
-        MenuItem("line3", 3, line3, 128, 0),
-        BlankItem("line4", blank, 4),
-        MenuItem("line5", 3, blank, 4, 0),
-        MenuItem("lbutton", 3, blank, 4, 0),
-        MenuItem("rbutton", 3, blank, 4, 0),
+        CaptionItem("title", title, 32),
+        CaptionItem("line1", line1, 128),
+        CaptionItem("line2", line2, 128),
+        CaptionItem("line3", line3, 128),
+        CaptionItem("line4", blank, 4),
+        CaptionItem("line5", blank, 4),
+        CaptionItem("lbutton", blank, 4),
+        CaptionItem("rbutton", blank, 4),
         sMenuEnd,
     };
     MenuDesc desc = {"mem3line.lyt", items, IsMemCardMessageDone, 0, 0};
@@ -247,14 +243,14 @@ void ShowSettingsCorruptDialog(void) {
     const char* b8 = "";
     MenuItem items[] = {
         MenuItem(kKeyEnter, -2),
-        MenuItem(CaptionContext(4), "title", tTitle),
-        MenuItem(CaptionContext(4), "line1", tLine1),
-        MenuItem(CaptionContext(4), "line2", tLine2),
-        MenuItem(CaptionContext(4), "line3", b3),
-        MenuItem(CaptionContext(4), "line4", b4),
-        MenuItem(CaptionContext(4), "line5", b5),
-        MenuItem(CaptionContext(4), "rbutton", tA),
-        MenuItem("lbutton", b8, CaptionContext(4)),
+        CaptionItem("title", tTitle, 4),
+        CaptionItem("line1", tLine1, 4),
+        CaptionItem("line2", tLine2, 4),
+        CaptionItem("line3", b3, 4),
+        CaptionItem("line4", b4, 4),
+        CaptionItem("line5", b5, 4),
+        CaptionItem("rbutton", tA, 4),
+        CaptionItem("lbutton", b8, 4),
         sMenuEnd,
     };
     gMemCardRemoved = 0;
@@ -276,14 +272,14 @@ int ShowOutOfRoomDialog(void) {
     MenuItem items[] = {
         MenuItem(kKeyEnter, -2),
         MenuItem(kKeyEscape, -1),
-        MenuItem(CaptionContext(4), "title", outOfRoom),
-        MenuItem("line1", notEnough, CaptionContext(4)),
-        MenuItem("line2", 3, freeBlocks, 4, 0),
-        MenuItem("line3", 3, pressA, 4, 0),
-        MenuItem("line4", 3, orB, 4, 0),
-        MenuItem("line5", blank, CaptionContext(4)),
-        BlankItem("rbutton", aContinue, CaptionContext(4)),
-        MenuItem("lbutton", freeMore, CaptionContext(4)),
+        CaptionItem("title", outOfRoom, 4),
+        CaptionItem("line1", notEnough, 4),
+        CaptionItem("line2", freeBlocks, 4),
+        CaptionItem("line3", pressA, 4),
+        CaptionItem("line4", orB, 4),
+        CaptionItem("line5", blank, 4),
+        CaptionItem("rbutton", aContinue, 4),
+        CaptionItem("lbutton", freeMore, 4),
         sMenuEnd,
     };
     gMemCardRemoved = 0;
@@ -305,14 +301,14 @@ int ShowFormatMemCardDialog(void) {
     MenuItem items[] = {
         MenuItem(kKeyEnter, -2),
         MenuItem(kKeyEscape, -1, ConfirmDontEverSave),
-        MenuItem(CaptionContext(4), "title", tTitle),
-        MenuItem(CaptionContext(4), "line1", tLine1),
-        MenuItem(CaptionContext(4), "line2", b2),
-        MenuItem(CaptionContext(4), "line3", tLine3),
-        MenuItem(CaptionContext(4), "line4", b4),
-        MenuItem(CaptionContext(4), "line5", b5),
-        BlankItem("rbutton", tR, 4),
-        MenuItem("lbutton", tL, CaptionContext(4)),
+        CaptionItem("title", tTitle, 4),
+        CaptionItem("line1", tLine1, 4),
+        CaptionItem("line2", b2, 4),
+        CaptionItem("line3", tLine3, 4),
+        CaptionItem("line4", b4, 4),
+        CaptionItem("line5", b5, 4),
+        CaptionItem("rbutton", tR, 4),
+        CaptionItem("lbutton", tL, 4),
         sMenuEnd,
     };
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};
@@ -333,14 +329,14 @@ int ShowMemoryCardNotFoundDialog(void) {
     MenuItem items[] = {
         MenuItem(kKeyEnter, -2),
         MenuItem(kKeyEscape, -1, ConfirmDontEverSave),
-        MenuItem(CaptionContext(4), "title", notFound),
-        MenuItem("line1", 3, insertCard, 4, 0),
-        MenuItem(CaptionContext(4), "line2", atLeast),
-        MenuItem(CaptionContext(4), "line3", intoSlot),
-        MenuItem("line4", blank, CaptionContext(4)),
-        MenuItem(CaptionContext(4), "line5", blank2),
-        BlankItem("rbutton", retry, 4),
-        MenuItem("lbutton", dontSave, CaptionContext(4)),
+        CaptionItem("title", notFound, 4),
+        CaptionItem("line1", insertCard, 4),
+        CaptionItem("line2", atLeast, 4),
+        CaptionItem("line3", intoSlot, 4),
+        CaptionItem("line4", blank, 4),
+        CaptionItem("line5", blank2, 4),
+        CaptionItem("rbutton", retry, 4),
+        CaptionItem("lbutton", dontSave, 4),
         sMenuEnd,
     };
     MenuDesc desc = {NULL, NULL, PollMemCardInserted, 0, 0};
@@ -361,14 +357,14 @@ int ShowSaveToCardPrompt(void) {
     MenuItem items[] = {
         MenuItem(kKeyEnter, -2),
         MenuItem(kKeyEscape, -1, ConfirmDontEverSave),
-        MenuItem(CaptionContext(4), "title", save),
-        MenuItem("line1", 3, askSave, 4, 0),
-        MenuItem(CaptionContext(4), "line2", toCard),
-        MenuItem(CaptionContext(4), "line3", slot1),
-        MenuItem("line4", blank, CaptionContext(4)),
-        MenuItem(CaptionContext(4), "line5", blank2),
-        BlankItem("rbutton", yes, 4),
-        MenuItem("lbutton", dontSave, CaptionContext(4)),
+        CaptionItem("title", save, 4),
+        CaptionItem("line1", askSave, 4),
+        CaptionItem("line2", toCard, 4),
+        CaptionItem("line3", slot1, 4),
+        CaptionItem("line4", blank, 4),
+        CaptionItem("line5", blank2, 4),
+        CaptionItem("rbutton", yes, 4),
+        CaptionItem("lbutton", dontSave, 4),
         sMenuEnd,
     };
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};
@@ -389,14 +385,14 @@ int ShowOverwriteSaveDialog(void) {
     MenuItem items[] = {
         MenuItem(kKeyEnter, -2),
         MenuItem(kKeyEscape, -1, ConfirmDontEverSave),
-        MenuItem(CaptionContext(4), "title", overwrite),
-        MenuItem("line1", 3, savedGame, 4, 0),
-        MenuItem(CaptionContext(4), "line2", willOverwrite),
-        MenuItem(CaptionContext(4), "line3", previous),
-        MenuItem("line4", blank, CaptionContext(4)),
-        MenuItem(CaptionContext(4), "line5", blank2),
-        BlankItem("rbutton", saveText, 4),
-        MenuItem("lbutton", dontSave, CaptionContext(4)),
+        CaptionItem("title", overwrite, 4),
+        CaptionItem("line1", savedGame, 4),
+        CaptionItem("line2", willOverwrite, 4),
+        CaptionItem("line3", previous, 4),
+        CaptionItem("line4", blank, 4),
+        CaptionItem("line5", blank2, 4),
+        CaptionItem("rbutton", saveText, 4),
+        CaptionItem("lbutton", dontSave, 4),
         sMenuEnd,
     };
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};

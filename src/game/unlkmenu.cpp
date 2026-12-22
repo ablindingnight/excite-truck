@@ -13,6 +13,7 @@
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/menucaption.h"
 #include "game/halfblack.h"
 #include "game/menustate.h"
 #include "game/gamedb.h"
@@ -119,8 +120,7 @@ extern "C" int UnlockMenuForward(int) { return AdvanceMenu(); }
 // Build the rating caption from the title buffer and its capacity.
 // The helper's original structure and name are unconfirmed.
 static inline MenuItem MakeRatingLabel(const UnlockList& list) {
-    const CaptionContext context(sizeof(list.title));
-    return MenuItem(context, "#rating", list.title);
+    return CaptionItem("#rating", list.title, sizeof(list.title));
 }
 
 extern "C" void ShowUnlockMenu(void) {

@@ -11,6 +11,7 @@
 #include "game/moduletag.h"
 #include "game/mixer.h"
 #include "game/menu.h"
+#include "game/menucaption.h"
 #include "game/sound.h"
 #include "game/menustate.h"
 
@@ -191,7 +192,7 @@ void ShowSoundMenu(const char* layout) {
                 MenuItem("quality", 7, &gOptionsSoundQuality, (MenuArg)qualityChoices, 0),
                 MenuItem("race_music", 7, &gOptionsRaceMusicEnabled, (MenuArg)musicChoices, 0),
                 MenuItem("mixer", 2, &mixer, 0, 0),
-                MenuItem("mixer_name", mixerName, CaptionContext(0x100)),
+                CaptionItem("mixer_name", mixerName, 0x100),
                 MenuItem("circle_list", 10, &list, 0, 0),
                 MenuItem(kKeyEscape, -1, SoundMenuForward),
                 MenuItem(sound_menu_exit),

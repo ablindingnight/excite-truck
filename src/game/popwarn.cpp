@@ -161,8 +161,8 @@ int DisplayControllerTypeWarning(int) {
             PadWait w(chan);
             MenuItem items[] = {
                 MenuItem(0, 5, &w, 0, 0),
-                MenuItem("title", GetLocalizedString("WARN:CAUTION_TITLE")),
-                MenuItem("message", GetLocalizedString("WARN:BAD_CONTROLLER_TYPE_MSG")),
+                CaptionItem("title", GetLocalizedString("WARN:CAUTION_TITLE"), 0),
+                CaptionItem("message", GetLocalizedString("WARN:BAD_CONTROLLER_TYPE_MSG"), 0),
                 sMenuEnd,
             };
             MenuDesc desc = {"pop_warn.lyt", 0, 0, 0, 0};

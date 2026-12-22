@@ -11,6 +11,7 @@
 #include "game/uianime.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/menucaption.h"
 #include "game/halfblack.h"
 #include "game/gamedb.h"
 
@@ -69,7 +70,7 @@ extern "C" void ShowStatsMenu(void) {
         MenuItem("event", 13, &state.events, 0, 0),
         MenuItem("record", 13, &state.stats, 0, 0),
         MenuItem("value", 13, &state.stats, 1, 0),
-        MenuItem("#profile_name", IdentGetSlotName(IdentGetCurrentSlot())),
+        CaptionItem("#profile_name", IdentGetSlotName(IdentGetCurrentSlot()), 0),
         MenuItem(kKeyEscape, -1),
         MenuItem(UiAnimeTick),
         sMenuEnd,

@@ -3,9 +3,10 @@
 
 #include "game/menu.h"
 
-// A caption whose text buffer the menu may rewrite (context: the buffer size). Helper name unproven.
-static inline MenuItem CaptionItem(const char* name, const char* text, CaptionContext context) {
-    return MenuItem(context, name, text);
+// A nonzero size gives the capacity of a text buffer the menu may rewrite. Helper name unproven.
+static inline MenuItem CaptionItem(const char* name, const char* text, size_t size) {
+    // The shipped game reads the buffer size back from memory as an int.
+    return MenuItem(name, 3, text, *(int*)&size, 0);
 }
 
 #endif

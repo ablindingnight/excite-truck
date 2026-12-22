@@ -28,6 +28,7 @@
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/menucaption.h"
 #include "game/halfblack.h"
 #include "game/gart.h"
 #include "game/sound.h"
@@ -408,8 +409,8 @@ struct PathScreenBuf {
         SafeSprintf(buf, 100, "EventPath:CHALLENGE_DIFFICULTY_%d_UNLOCKED", difficulty);
         MenuItem items[] = {
             MenuItem(0, &sUnlockAnim),
-            MenuItem("title", GetLocalizedString("EventPath:CONGRATULATIONS")),
-            MenuItem("message", GetLocalizedString(buf)),
+            CaptionItem("title", GetLocalizedString("EventPath:CONGRATULATIONS"), 0),
+            CaptionItem("message", GetLocalizedString(buf), 0),
             MenuItem(kKeyEnter, -2),
             MenuItem(Fade),
             sMenuEnd,
