@@ -488,8 +488,7 @@ void DrawCarXrayMesh(CarModel* m) {
         facing_vector->y = v.y;
         facing_vector->z = v.z;
         facing_vector = &m->car->meshPoints[m->facingNeg];
-        f32 neg = -1.0f;
-        ScaleVector(facing_vector, v, neg);
+        ScaleVector(facing_vector, v, -1.0f);
         s32 h = mrCreateBoneVectorCommand(1, &m->car->meshPoints[1], m->xrayBones);
         if (m->curLod <= 1 && !(m->car->flags & 0x20)) {
             DrawModelMasked(m->xray, &m->scaled, h, m->suspGroup);
