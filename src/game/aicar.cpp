@@ -51,8 +51,6 @@ struct ILPos;
 #include "game/eventtype.h"
 #include "game/cartypes.h"
 
-#define F32(p, o) (*(f32*)((u8*)(p) + (o)))
-
 extern "C" {
 void SetAISpeedFactor(s32 car, f32 speed_factor);
 struct SkillEntry;
@@ -745,8 +743,8 @@ void TryPitAiCar(AIDriver* driver, const char* why) {
     }
 }
 
-static inline f32 Blend(AIDriver* driver, AITune* from, AITune* to, int offset) {
-    return LerpClamped(F32(from, offset), F32(to, offset), (driver->now.time - driver->tuning.start) / to->onT);
+static inline f32 Blend(AIDriver* driver, f32 from, f32 to, AITune* tune) {
+    return LerpClamped(from, to, (driver->now.time - driver->tuning.start) / tune->onT);
 }
 
 void UpdateAIExceptionBlend(AIDriver* driver) {
@@ -756,11 +754,16 @@ void UpdateAIExceptionBlend(AIDriver* driver) {
         driver->tuning.to = e;
         driver->tuning.start = driver->now.time;
     }
-    driver->tuning.cur.passout = Blend(driver, driver->tuning.from, driver->tuning.to, 0x8);
-    driver->tuning.cur.moveout = Blend(driver, driver->tuning.from, driver->tuning.to, 0x4);
-    driver->tuning.cur.pushSens = Blend(driver, driver->tuning.from, driver->tuning.to, 0xC);
-    driver->tuning.cur.lookahead = Blend(driver, driver->tuning.from, driver->tuning.to, 0x10);
-    driver->tuning.cur.checks = Blend(driver, driver->tuning.from, driver->tuning.to, 0x14);
+    driver->tuning.cur.passout =
+        Blend(driver, driver->tuning.from->passout, driver->tuning.to->passout, driver->tuning.to);
+    driver->tuning.cur.moveout =
+        Blend(driver, driver->tuning.from->moveout, driver->tuning.to->moveout, driver->tuning.to);
+    driver->tuning.cur.pushSens =
+        Blend(driver, driver->tuning.from->pushSens, driver->tuning.to->pushSens, driver->tuning.to);
+    driver->tuning.cur.lookahead =
+        Blend(driver, driver->tuning.from->lookahead, driver->tuning.to->lookahead, driver->tuning.to);
+    driver->tuning.cur.checks =
+        Blend(driver, driver->tuning.from->checks, driver->tuning.to->checks, driver->tuning.to);
 }
 
 void UpdateAiDriverFlag(AIDriver* driver);
