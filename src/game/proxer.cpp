@@ -200,6 +200,7 @@ void Proxer::Process(void) {
     int n;
     GetLeague(-1);
     n = count * (count - 1) / 2;
+    // For every unordered car pair, compute wrapped track-space separation, relative velocity, and overlap.
     for (k = 0; k < n; k++) {
         CarRec* a = Rec(pairs[k].a);
         CarRec* b = Rec(pairs[k].b);
@@ -220,6 +221,7 @@ void Proxer::Process(void) {
         close = AbsFloat(dy) < gap * two && DoCarsOverlap(pairs[k].a, pairs[k].b);
         pairs[k].close = close;
         pairs[k].time = 123.0f;
+        // Estimate closing time and set approach flags when both cars share a section bit.
         if (a->sec & b->sec) {
             Pair* q = &pairs[k];
             if (!pairs[k].close) {

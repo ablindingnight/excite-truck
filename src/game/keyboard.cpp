@@ -217,6 +217,7 @@ void NameChooser::Draw(void) {
     f32 px;
     f32 py;
     CalculateScreenPosition(&px, &py, x, y);
+    // Draw all key backgrounds and the unselected labels first. Draw the selected key's glow and label last.
     for (pass = 0; pass < 2; pass++) {
         rowp = gKeyboardKeys[0];
         for (r = 0; r < 5; r++, rowp += 16) {
@@ -273,6 +274,7 @@ void NameChooser::Draw(void) {
             }
         }
     }
+    // Draw the current name characters above the grid with a blinking highlight on the active cursor slot.
     u32 color;
     int n;
     f32 nx = 50.0f + px;

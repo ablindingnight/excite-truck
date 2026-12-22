@@ -649,6 +649,7 @@ void BuildVisibleGround(const ValMatrix* cam) {
     f32 above = -10.0f + gGroundView.cam.pos.y - GetGroundHeightNoHint(gGroundView.cam.pos.x, gGroundView.cam.pos.z);
     gGroundDistanceBias = GetTerrainPickDistanceBias() + (MaxF(0.0f, above));
 
+    // Keep both the tangent and reciprocal cosine of each half angle for the ground visibility tests.
     f32 aspect = GetViewportAspect();
     f32 fov = GetEffectiveFov();
     f32 hfov = 2.0f * (f32)atan((f32)tan(fov / 2.0f) / aspect);
@@ -661,6 +662,7 @@ void BuildVisibleGround(const ValMatrix* cam) {
     f32 tmp;
     GetProjectionParams(&tmp, &gGroundView.znear, &gGroundView.zfar, &tmp);
 
+    // Seed the quadtree stack with the full 1024x1024 root node and initialize its edge weights.
     u16* root = gGroundWeightTable + gGroundMaskOffsets[MaskLevel(0x400)];
     memset(root, -1, (0x400 + 1) * 8);
     GroundNode* top = &gGroundNodeStack.nodes[gGroundNodeStack.count++];
@@ -674,6 +676,7 @@ void BuildVisibleGround(const ValMatrix* cam) {
     top->edge[2] = root + 0xC03;
     top->edge[3] = root + 0x802;
 
+    // Walk the quadtree on a stack. Skip hidden nodes and split only when a finer level is needed.
     FanCell* cell = 0;
     while (gGroundNodeStack.count != 0) {
         GroundNode* n = &gGroundNodeStack.Pop();

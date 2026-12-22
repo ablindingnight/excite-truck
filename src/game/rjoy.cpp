@@ -290,6 +290,7 @@ void UpdateJoystickInput(Remote* remote, const KPADStatus* status) {
 s8 gLastRemoteErrors[8] = {6, 6, 6, 6};
 void UpdateRemoteControllerStatus(void) {
     s32 now = GetMilliseconds();
+    // Throttle polling to ~15 ms and toggle IR pointer tracking when the HOME menu opens or closes.
     if (gLastJoyPollTime < now && now - gLastJoyPollTime < 15) {
         return;
     }
@@ -311,6 +312,7 @@ void UpdateRemoteControllerStatus(void) {
     s8* last;
     Remote* q;
     int chan;
+    // Read each remote and check HOME and reset. Only one controller info request can be pending at a time.
     for (chan = 0; chan < 4; chan++) {
         r = &gRemoteControllers[chan];
         type = &gRemoteDeviceTypes[chan];

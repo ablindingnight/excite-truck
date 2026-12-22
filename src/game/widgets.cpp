@@ -3723,6 +3723,7 @@ void TextBox::Draw(void) {
     float left = (float)this->left;
     ResourceOrigin origin;
     origin.y = (float)top;
+    // With flag 16, count wrapped lines first so the block can be centered vertically.
     if (this->flags & 16) {
         int lines = 0;
         while (*text) {
@@ -3752,6 +3753,7 @@ void TextBox::Draw(void) {
     }
     int line = 0;
     text = (const char*)context;
+    // Word-wrap each line into output, replace '^' with spaces, and draw aligned or justified text.
     while (*text) {
         const char* begin = text;
         memset(output, 0, sizeof(output));
@@ -4479,6 +4481,7 @@ void TopTabDisplay::Draw(void) {
     int count = list->Count();
     nextX = (2.0f) + x;
     bool multiple = count > 1;
+    // When multiple tabs exist, draw the top tab strip with active/inactive labels.
     if (multiple) {
         for (int index = 0; index < count; index++) {
             bool active = index == selected;
@@ -4508,6 +4511,7 @@ void TopTabDisplay::Draw(void) {
     capWidth = multiple ? (leftWidth + rightWidth) : (0.0f);
     bodyWidth = available - capWidth;
     bodyHeight = GetArtHeight(frame, 5);
+    // Draw the tab content box, centered header title bar with optional end caps, and outer frame.
     DrawTabBoxBackground(left, y - frameHeight, available, (float)(this->bottom - this->top));
     nextX = left;
     if (multiple) {

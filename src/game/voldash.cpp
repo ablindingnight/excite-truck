@@ -296,6 +296,7 @@ void UpdateVolumeDash(void) {
 int HandleVolumeDashKey(int key) {
     int play_sound = 1;
 
+    // Up and down select a row. Left and right change its value. The SD row has its own callback.
     switch (key) {
     case kKeyUp:
         MoveVolumeDashSelection(-1);
@@ -329,6 +330,7 @@ int HandleVolumeDashKey(int key) {
         DecreaseVolumeDashValue(gVolumeDashSelection);
         break;
     case kKeyRight:
+        // Right raises a volume or cycles the edit mode. A volume at its limit gets no arrow flash.
         switch (gVolumeDashSelection) {
         case 0:
             if (gVolumeDashMusicVolume < 1.0f) {

@@ -613,6 +613,7 @@ int GetPhysicsTicksToRun(PhysClock* clock) {
     if (UseScriptMovieTickRate()) {
         return 1;
     }
+    // Slow-motion mode accumulates fractional physics ticks in gPhysicsTickAlpha from elapsed microseconds.
     if (GetPhysicsSpeedMode() == kPhysicsSlowMotion) {
         f32 speed = GetSlowMotionScale();
         s64 now = GetMicroseconds();
@@ -650,6 +651,7 @@ int GetPhysicsTicksToRun(PhysClock* clock) {
             BusyWaitMilliseconds(20);
         }
     }
+    // Convert the clock difference to ticks. Playback, network and local races have different catch-up limits.
     if (!fixed) {
         if (clock->resync) {
             clock->frame = gPhysicsFrame;

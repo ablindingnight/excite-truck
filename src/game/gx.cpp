@@ -1239,6 +1239,7 @@ void UpdateRenderState(void) {
     u32 f = gGxRenderFlags;
     u32 d = gGxDirtyBits | (f ^ gGxLastFlags);
     gGxDirtyBits = 0;
+    // Apply changed render-flag bits (Z mode, color/alpha masks, TEV color, dst alpha, and blend).
     if (d) {
         if (d & 6) {
             if (f & 6) {
@@ -1277,6 +1278,7 @@ void UpdateRenderState(void) {
         }
         gGxLastFlags = gGxRenderFlags;
     }
+    // Flush pending alpha-compare, blend-mode, bone-color, and fog state updates to GX.
     if (gGxAlphaRef != gGxAppliedAlphaRef) {
         GXSetAlphaCompare(GX_GREATER, gGxAlphaRef, GX_AOP_OR, GX_NEVER, 0);
         gGxAppliedAlphaRef = gGxAlphaRef;
@@ -1295,6 +1297,7 @@ void UpdateRenderState(void) {
         GXSetFog(gGxFog.range ? GX_FOG_PERSP_LIN : GX_FOG_NONE, gGxFog.color, gGxFog.start, gGxFog.end, gGxFog.nearZ,
                  gGxFog.farZ);
     }
+    // Upload directional light parameters and toggle hardware lighting channel control when dirty.
     if (gGxLight.dirty) {
         gGxLight.dirty = 0;
         GXColor w = CreateGXColor(0xFF, 0xFF, 0xFF, 0xFF);

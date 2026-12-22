@@ -316,6 +316,7 @@ void DrawDashRows(int player) {
     if (gDashLeftRows.count < 1) {
         return;
     }
+    // Position the stack from the screen or player view, leaving room for the first row.
     if (player < 0) {
         top = GetDashScreenTop();
     } else {
@@ -344,6 +345,7 @@ void DrawDashRows(int player) {
         f32 xr = x + w - 5.0f;
         f32 x10 = 5.0f + x5;
         f32 ty = 1.0f + (y - h / 2.0f);
+        // Each row selects its own text, counter or bar. The flashing ratio hides its value briefly.
         switch (row->type) {
         case 1:
             DrawColoredTextWithShadow(1.0f, GetDashTextColor(row->a), 0x11, x10, ty, "%s", row);

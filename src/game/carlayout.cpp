@@ -50,6 +50,7 @@ void ParseCarBoneLayout(CarLayout* l, ValueTable* boneTable, ValueTable* modTabl
         int i;
         l->numBones = 0;
         l->bones[0].id = 0;
+        // Overrides change travel limits and the link center. Weld and damage settings come from the base bone.
         for (i = 1; i < 162; i++) {
             ValueNode* node;
             char key[0x20];
@@ -77,6 +78,7 @@ void ParseCarBoneLayout(CarLayout* l, ValueTable* boneTable, ValueTable* modTabl
                 SetBoneDefaultBounds(bone);
             }
         }
+        // Count and allocate inter-bone deformation links, validating endpoint bone indices.
         ValueNode* child;
         l->numLinks = 0;
         int childIndex = 0;
@@ -104,6 +106,7 @@ void ParseCarBoneLayout(CarLayout* l, ValueTable* boneTable, ValueTable* modTabl
                 }
             }
         }
+        // Read the four wheel bone mappings (lf, rf, lr, rr) and their per-axis scale factors.
         for (w = 0; w < 4; w++) {
             ValueNode* node;
             const char* names[4] = {"lf", "rf", "lr", "rr"};

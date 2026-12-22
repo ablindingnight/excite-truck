@@ -541,6 +541,7 @@ static const MenuDesc gOptionsMenuDesc = {"options_uni.lyt", 0, UpdateOptionsScr
 
 extern "C" void ShowOptionsMenu(void) {
     int run;
+    // Load current display, audio, track-music, volume, and icon-set settings into choice widgets.
     sCur.aspectOld = sCur.aspect = GetDisplayType();
     {
         VideoList aspect(&sCur.aspect, GetLocalizedString("Display:STANDARD"), GetLocalizedString("Display:WIDESCREEN"),
@@ -571,6 +572,7 @@ extern "C" void ShowOptionsMenu(void) {
                         TrackCaption trackCap(&track);
                         IconCaption iconCap;
                         SoundCaption sound;
+                        // Bind all option rows, sliders, erase button, and hotkeys to options_uni.lyt.
                         MenuItem items[] = {
                             MenuItem(0, 5, &sound, 0, 0),
                             MenuItem("cvideo", 5, &aspect, 0, 0),
@@ -592,6 +594,7 @@ extern "C" void ShowOptionsMenu(void) {
                         desc.items = items;
                         sSaved = sCur;
                         run = 1;
+                        // Keep the menu open for adjustments, controls and credits. Exit on save or profile erase.
                         while (run) {
                             switch (UIDoMappedDialog(&desc, -999, -999, 1)) {
                             case -2:

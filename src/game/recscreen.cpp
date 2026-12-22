@@ -127,6 +127,7 @@ void ShowEventRecordsMenu(int event, int difficulty) {
         icons[k].icons = set;
         icons[k].visible = 0;
     }
+    // Load the top 5 high-score rows (score, grade, time, and vehicle icon) for this event and difficulty.
     for (int i = 0; i < 5; i++) {
         SafeStrCopy(rows[i].score, "-", 20);
         rows[i].grade = "-";
@@ -144,6 +145,7 @@ void ShowEventRecordsMenu(int event, int difficulty) {
         }
         FormatTime(rows[i].time, 20, 3, time);
     }
+    // Format the track location header and event best-time string, then show the ep_records.lyt modal dialog.
     EventInfo* e = GetEvent(event);
     const char* track;
     if (e->node->Has("track")) {

@@ -1200,6 +1200,7 @@ int CollideTubes(TubeShape* tube, TubeShape* other_tube, int clamp, CollShape* w
     f32 nn = PSVECDotProduct(&n, &n);
     f32 la = tube->half;
     f32 lb = other_tube->half;
+    // For nearly parallel tubes, project the midpoint onto both axes. Otherwise solve for the closest pair.
     if (nn < 0.1f) {
         AddVec3(&mid, ca, cb);
         mid.x /= 2.0f;
@@ -1229,6 +1230,7 @@ int CollideTubes(TubeShape* tube, TubeShape* other_tube, int clamp, CollShape* w
             return 0;
         }
     }
+    // Clamp parameters to segment half-lengths (or reject out-of-range hits when clamp is off).
     if (!clamp) {
         if (s < -la || s > la || t < -lb || t > lb) {
             return 0;
@@ -1247,6 +1249,7 @@ int CollideTubes(TubeShape* tube, TubeShape* other_tube, int clamp, CollShape* w
             t = lb;
         }
     }
+    // Evaluate the closest points on both axes and emit a contact when radii overlap.
     AddScaledVec3(&pa, ca, da, s);
     AddScaledVec3(&pb, cb, db, t);
     SubtractVec3(&diff, pb, pa);

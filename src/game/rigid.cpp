@@ -235,6 +235,7 @@ void RigidBody::Update(void) {
     RVec3 g;
     RVec3 dr;
 
+    // Apply gravity, evaluate contact corners and ground collision, then average and dispatch impulses.
     g.Set(0.0f, 9.81f * -mass, 0.0f);
     force += g;
     for (c = contacts; c; c = c->next) {
@@ -250,6 +251,7 @@ void RigidBody::Update(void) {
         ScaleVector(&impT, impT, inv);
         AddScaledVec3(&force, force, impF, 59.94f);
         AddScaledVec3(&torque, torque, impT, 59.94f);
+        // For each pair from the same body, add the impulses and move the contact halfway to the second point.
         for (i = 0; i < nImp; i++) {
             p = imps[i];
             if (p->by) {
@@ -278,6 +280,7 @@ void RigidBody::Update(void) {
     }
     impW = 0.0f;
     nImp = 0;
+    // Integrate clamped linear and angular velocity, rotate orientation, and refresh world inverse inertia.
     AddScaledVec3(&vel, vel, force, 0.016683351f * invMass);
     ScaleVector(&accel, force, invMass);
     if (PSVECDotProduct(&vel, &vel) > 90000.0f) {

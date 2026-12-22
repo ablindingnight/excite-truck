@@ -93,6 +93,7 @@ inline CarSound::CarSound(CarBody *vehicle) {
     player = vehicle->index;
     const long type = vehicle->type;
     isCar = type == 'PCAR';
+    // Only PCAR gets water bounce, airtime and normal landing. All vehicles can play a bad landing.
     if (isCar) {
         this->waterBounce = Create3DSound("waterbounce.sfx", kSndClassCrash, vel, pos);
         this->airSound = Create3DSound("airtime.sfx", kSndClassWind, vel, pos);
@@ -143,6 +144,7 @@ inline CarSound::CarSound(CarBody *vehicle) {
     if (this->waterOut != 0) this->waterOut->player = player;
     this->dirtSkid = Create3DSound("dirtskid.sfx", kSndClassCrash, vel, pos);
     if (this->dirtSkid != 0) this->dirtSkid->player = player;
+    // PCAR also gets the nice landing and turbo tap sounds, plus the dashboard warnings.
     if (isCar) {
         this->niceLand = Create3DSound("niceland.sfx", kSndClassCrash, vel, pos);
         this->turboTap = Create3DSound("boost_turbotap.sfx", kSndClassCrash, vel, pos);

@@ -643,6 +643,7 @@ void MenuDoDemo(void) {
             int stay = 1;
             do {
                 SetInputChannel(0);
+                // Route the main menu choice to a profile, race mode or other screen.
                 switch (ShowMainMenu()) {
                 case 1:
                     InitializeProfileSlot();
@@ -666,6 +667,7 @@ void MenuDoDemo(void) {
                     MenuDoChallengeMode(1);
                     break;
                 case 8: {
+                    // Two-player races need both of the first two controllers connected.
                     FlagGuard guard;
                     StartHeadToHeadMode();
                     if (!AreFirstTwoControllersConnected()) {
@@ -688,6 +690,7 @@ void MenuDoDemo(void) {
                     MemCardSystemSave();
                     break;
                 case 11: {
+                    // Quick single-player race using the active profile slot and last controller.
                     FlagGuard guard;
                     SetPlayerName(IdentGetDefaultName(0), 0);
                     LeagueSetPlayerCount(1);

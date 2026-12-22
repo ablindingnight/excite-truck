@@ -1101,6 +1101,7 @@ void CarUIScreen::Draw(void) {
     ValMatrix saved;
     saved = *GetCameraMatrix();
     MinWorldSlot p;
+    // Sample truck pose (live track scene or garage slot), configure camera, lighting, and floor reflection.
     if (gCarUITrackScene) {
         GetMinWorldSlot(index, &p);
         for (int i = 0; i < 4; i++) {
@@ -1128,6 +1129,7 @@ void CarUIScreen::Draw(void) {
     if (model->loaded) {
         model->SetPose(&p.frame, p.wheelY, &p.spin.x);
     }
+    // Track scenes draw the whole background and terrain. Other screens start with the first layer.
     if (mode == 1) {
         DrawFloor(refl, reflColor);
     }
@@ -1156,6 +1158,7 @@ void CarUIScreen::Draw(void) {
     if (mode == 1) {
         DrawLights();
     }
+    // Apply optional silhouette tint or stunt fog, draw the truck, foreground layer 2, and particles.
     ColorState st;
     if (tint) {
         st.alpha = SetFogEnabled(1);

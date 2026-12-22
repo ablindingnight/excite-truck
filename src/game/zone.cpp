@@ -1886,6 +1886,7 @@ int ZoneHud::Update(ZoneCar* zone_car) {
     final = zone_car->finalScore;
     left = time_bonus;
     total = zone_car->total;
+    // Sum gate hits, animate the time-bonus countdown, and format total score and grade strings.
     int hits = 0;
     for (int k = 1; k < 4; k++) {
         hits += zone_car->hits[k];
@@ -1919,6 +1920,7 @@ int ZoneHud::Update(ZoneCar* zone_car) {
     if (show_time_left) {
         accept_skip = 0;
     }
+    // Pause on the grade until the player continues, then stop the outro on the final score.
     switch (state) {
     case 0:
         layout->Start(animId);

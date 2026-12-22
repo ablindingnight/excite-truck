@@ -545,6 +545,7 @@ void BuildCarBodyCollision(CarBody* car, CarDesc* desc) {
     f32 mass = 4938240000.0f;
     f32 invMass = 0.5f / mass;
     damp = 0.3f;
+    // Add left/right wheel contact corners from the "wheel" joint and offset the model bounds into body space.
     GetModelBounds(car->model, &minX, &maxX, &minY, &maxY, &minZ, &maxZ);
     Joint* wheel = CreateJoint(car->model, "wheel", -1);
     if (wheel) {
@@ -565,6 +566,7 @@ void BuildCarBodyCollision(CarBody* car, CarDesc* desc) {
         maxZ -= In(30.0f);
     }
     car->front_extent_z = maxZ;
+    // Populate the body's sphere group with 12 bumper/side spheres spanning rear, middle, and front rows.
     SphereGroup* shape = new ("car-volume") SphereGroup(&car->mtx, car);
     car->body_shape = shape;
     f32 zRear = maxZ - 0.45000002f;
@@ -607,6 +609,7 @@ void BuildCarBodyCollision(CarBody* car, CarDesc* desc) {
                   invMass);
     AddSpherePart(car->body_shape, BodyPoint(car, xFront, In(10.0f) + yFront, zFront), front, 0.45f, stiff, damp, mass,
                   invMass);
+    // Use one box for the whole sphere group. PCAR takes different friction flags from other bodies.
     RVec3 center(0.5f * (maxX + minX), 0.5f * (maxY + minY), 0.5f * (maxZ + minZ));
     OrientedBoxShape* box = new ("car_box") OrientedBoxShape(
         &car->mtx, center, car, 5.0f * stiff, damp, 0.5f * (maxX - minX), 0.5f * (maxY - minY), 0.5f * (maxZ - minZ));
