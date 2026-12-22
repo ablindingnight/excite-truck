@@ -44,7 +44,7 @@ void SetupCameraLookAt(const ValVec3& pos, const ValVec3& target, CamRec* cr, co
     if (PSVECDotProduct(&d, &d) < 1.0f) {
         return;
     }
-    if (AbsF(d.x) < 0.01f && AbsF(d.z) < 0.01f) {
+    if (FAbs(d.x) < 0.01f && FAbs(d.z) < 0.01f) {
         return;
     }
     cr->pose.rot.z.x = d.x;

@@ -8,9 +8,6 @@
 
 #include <revolution/MTX/vec.h>
 
-// |x| as a float (a plain (f32)__fabs(x) allocates the compare differently).
-static inline f32 AbsF(f32 x) { return __fabs(x); }
-
 // Rebuilds the camera pose's rows (CamRec::pose, 0x58) as an orthonormal basis that keeps the view axis (row 2).
 static inline void Orthonormalize(ValMatrix* p) {
     RVec3 x;
