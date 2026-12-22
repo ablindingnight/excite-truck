@@ -1089,10 +1089,7 @@ static inline int InitWrappedBoundaryIndex(const Bound* boundary, int index) {
 static inline f32 InitBoundaryEdgeSquaredLength(const V2* pts, const Bound* boundary, int index) {
     const V2* c = &pts[InitWrappedBoundaryIndex(boundary, index)];
     const V2* b = &pts[InitWrappedBoundaryIndex(boundary, index - 1)];
-    V2 d;
-    d.y = b->y - c->y;
-    d.x = b->x - c->x;
-    return Len2(d.x, d.y);
+    return CalculateDistanceSquared(b, c);
 }
 
 }  // namespace

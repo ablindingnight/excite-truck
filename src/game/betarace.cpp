@@ -2590,25 +2590,9 @@ inline Pickup::Pickup(ValueNode* node) {
         PSVECCrossProduct(&b, &a, &cr);
         bool ccw = cr.y > 0.0f;
         if (ccw) {
-            f32 leftZ;
-            f32 leftX;
-            f32 rightX;
-            f32 rightZ;
-            rightZ = fwd.y;
-            leftZ = dir.y;
-            rightX = fwd.x;
-            leftX = dir.x;
-            angle = acos(leftX * rightX + leftZ * rightZ);
+            angle = acos(Dot2D(dir.x, dir.y, fwd.x, fwd.y));
         } else {
-            f32 leftZ;
-            f32 leftX;
-            f32 rightX;
-            f32 rightZ;
-            rightZ = fwd.y;
-            leftZ = dir.y;
-            rightX = fwd.x;
-            leftX = dir.x;
-            angle = -(f32)acos(leftX * rightX + leftZ * rightZ);
+            angle = -(f32)acos(Dot2D(dir.x, dir.y, fwd.x, fwd.y));
         }
         hx = 1.0f + 1.5f * (box[1] - box[0]) / 2.0f;
         hz = 1.0f + 1.5f * (box[5] - box[4]) / 2.0f;

@@ -1602,11 +1602,7 @@ void UpdateAiStuckRecovery(AIDriver* driver) {
         V2 v;
         v.x = 0.0f;
         v.y = 1.0f;
-        f32 ax;
-        f32 ay;
-        ay = driver->drive.dir.y;
-        ax = driver->drive.dir.x;
-        f32 s = -(v.y * ax + -v.x * ay);
+        f32 s = -Dot2D(v.y, -v.x, driver->drive.dir.x, driver->drive.dir.y);
         s = Clamp(s, -1.0f, 1.0f);
         SetCarSteerInput(driver->body, s);
         RequestCarGear(driver->body, -1);
@@ -2013,15 +2009,7 @@ void ConsiderFollowTarget(AIDriver* driver, s32 id, f32 prediction_time, f32 pre
         IdealFollower* o = GetDeityCar(id)->Ideal();
         if (o) {
             driver->tail.valid = 1;
-            f32 ox;
-            f32 vy;
-            f32 oy;
-            f32 vx;
-            vy = v.y;
-            oy = o->perp.y;
-            ox = o->perp.x;
-            vx = v.x;
-            f32 s = 1.1f * (ox * vx + oy * vy);
+            f32 s = 1.1f * Dot2D(o->perp.x, o->perp.y, v.x, v.y);
             driver->tail.side = predicted_side;
             driver->tail.car = id;
             driver->tail.predicted_lateral = driver->now.lateral + driver->now.latSpeed * prediction_time;

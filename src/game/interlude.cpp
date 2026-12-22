@@ -1655,9 +1655,7 @@ static inline f32 Angle(const IV2& b, const IV2& a) {
         ScaleVector2f(&na, &na, inv);
         pa = &na;
     }
-    f32 by = b.y;
-    f32 bx = b.x;
-    f32 lb = Len2(bx, by);
+    f32 lb = Len2(b.x, b.y);
     if (!(FAbs(lb - 1.0f) <= __float_epsilon[0])) {
         nb = b;
         f32 inv = 1.0f / (f32)sqrt(lb);
