@@ -23,12 +23,6 @@ LineInfo* GetLineInfoByName(const char* name);
 void FreeLineInfo(LineInfo* line_info);
 }
 
-// A V2 read from a big-endian file (was V2::Swap).
-static inline void SwapV2(V2* v) {
-    SwapWord(&v->x);
-    SwapWord(&v->y);
-}
-
 #include "game/resext.h"
 
 enum { FALSE_, TRUE_ };
@@ -36,9 +30,7 @@ enum { FALSE_, TRUE_ };
 extern "C" {
 
 void SwapIdealPointData(IdealPoint* point, IdealLineRes* res) {
-    for (int i = 0; i < 2; i++) {
-        SwapV2(&(&point->pos)[i]);
-    }
+    SwapWords(point, 4);
     SwapWord(&point->ilpos);
     SwapWord(&point->len);
     SwapWord(&point->dist);
