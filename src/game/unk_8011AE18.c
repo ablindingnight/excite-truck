@@ -71,170 +71,170 @@ void quanttos16chans2(s16 *samples, f32 *input_samples, u32 sample_count, f32 sc
 }
 
 void read_rle_samples(f32 *arg0, s32 arg1, void *reader, f32 *arg3, PtrInt arg4) {
-    u32 var_r29;
-    s32 var_r28;
-    f32 *var_r27;
-    u32 *var_r26;
-    u32 var_r25;
-    u32 var_r24;
-    u32 *var_r7;
-    f32 var_f1;
-    f32 var_f29;
-    f32 var_f28;
-    u32 *var_r5;
-    u32 *var_r5_2;
-    f32 *var_r8;
-    s32 temp_r0;
-    int temp_r18;
-    s32 temp_r4;
-    s32 temp_r4_2;
+    u32 runEnd;
+    s32 bandIndex;
+    f32 *out;
+    u32 *nextWord;
+    u32 bits;
+    u32 bitsLeft;
+    u32 *bandEdge;
+    f32 signedScale;
+    f32 scale;
+    f32 negativeScale;
+    u32 *firstEdge;
+    u32 *skippedEdge;
+    f32 *nextScale;
+    s32 bitsNeeded;
+    int runSize;
+    s32 highBits;
+    s32 joinedBits;
     s32 temp_r5_3;
-    s32 temp_r6;
+    s32 bandOffset;
     struct { f32 *b; f32 *a; } rd;  /* Struct unproven: the two float read cursors as fields of a small local */
-    s32 temp_r6_2;
+    s32 sampleBits;
     s32 var_ctr;
-    s32 var_r0_2;
-    s32 var_r5_3;
-    s32 var_r0_3;
-    u32 temp_r9;
-    u32 temp_r10;
-    u32 temp_r5;
-    u32 temp_r5_2;
-    u32 var_r0;
+    s32 runCode;
+    s32 magnitude;
+    s32 sampleWidth;
+    u32 magnitudeMask;
+    u32 sampleWord;
+    u32 runWord;
+    u32 widthWord;
+    u32 flagBits;
     u32 var_r24_2;
-    u32 var_r3;
-    u32 var_r4_3;
+    u32 sampleIndex;
+    u32 signBits;
 
-    var_f28 = var_f29 = 0.0f;
-    var_r26 = ((BitReader8011 *)reader)->next;
-    var_r25 = ((BitReader8011 *)reader)->value;
-    var_r24 = ((BitReader8011 *)reader)->count;
+    negativeScale = scale = 0.0f;
+    nextWord = ((BitReader8011 *)reader)->next;
+    bits = ((BitReader8011 *)reader)->value;
+    bitsLeft = ((BitReader8011 *)reader)->count;
     rd.a = arg3;
-    var_r5 = (u32 *)arg4;
-    var_r28 = 0;
-    while (*var_r5 * 2 < 2) {
-        var_f29 = *rd.a;
+    firstEdge = (u32 *)arg4;
+    bandIndex = 0;
+    while (*firstEdge * 2 < 2) {
+        scale = *rd.a;
         rd.a++;
-        var_r5++;
-        var_r28++;
-        var_f28 = -var_f29;
+        firstEdge++;
+        bandIndex++;
+        negativeScale = -scale;
     }
 
-    var_r27 = (f32 *)((u8 *)arg0 + 8);
-    var_r3 = 2U;
-    while (var_r3 < (u32)arg1) {
-        if (var_r24 == 0) {
-            var_r0 = *var_r26;
-            var_r24 = 0x1F;
-            var_r26++;
-            var_r25 = var_r0 >> 1U;
+    out = (f32 *)((u8 *)arg0 + 8);
+    sampleIndex = 2U;
+    while (sampleIndex < (u32)arg1) {
+        if (bitsLeft == 0) {
+            flagBits = *nextWord;
+            bitsLeft = 0x1F;
+            nextWord++;
+            bits = flagBits >> 1U;
         } else {
-            var_r0 = var_r25;
-            var_r25 = var_r25 >> 1U;
-            var_r24--;
+            flagBits = bits;
+            bits = bits >> 1U;
+            bitsLeft--;
         }
-        if (var_r0 & 1) {
-            if (var_r24 < 4U) {
-                temp_r5 = *var_r26;
-                temp_r0 = 4 - var_r24;
-                var_r26++;
-                temp_r4 = temp_r5 << var_r24;
-                var_r24 += 0x1C;
-                temp_r4_2 = var_r25 | temp_r4;
-                var_r25 = temp_r5 >> temp_r0;
-                var_r0_2 = temp_r4_2 & 0xF;
+        if (flagBits & 1) {
+            if (bitsLeft < 4U) {
+                runWord = *nextWord;
+                bitsNeeded = 4 - bitsLeft;
+                nextWord++;
+                highBits = runWord << bitsLeft;
+                bitsLeft += 0x1C;
+                joinedBits = bits | highBits;
+                bits = runWord >> bitsNeeded;
+                runCode = joinedBits & 0xF;
             } else {
-                var_r0_2 = var_r25 & 0xF;
-                var_r25 = var_r25 >> 4U;
-                var_r24 -= 4;
+                runCode = bits & 0xF;
+                bits = bits >> 4U;
+                bitsLeft -= 4;
             }
-            var_r29 = var_r3 + (gBinkAudioRunLengths[var_r0_2] * 8U);
+            runEnd = sampleIndex + (gBinkAudioRunLengths[runCode] * 8U);
         } else {
-            var_r29 = var_r3 + 8U;
+            runEnd = sampleIndex + 8U;
         }
-        if (var_r29 > (u32)arg1) var_r29 = arg1;
+        if (runEnd > (u32)arg1) runEnd = arg1;
 
-        if (var_r24 < 4U) {
-            temp_r5_2 = *var_r26;
-            temp_r0 = 4 - var_r24;
-            var_r26++;
-            temp_r4 = temp_r5_2 << var_r24;
-            var_r24 += 0x1C;
-            temp_r4_2 = var_r25 | temp_r4;
-            var_r25 = temp_r5_2 >> temp_r0;
-            var_r0_3 = temp_r4_2 & 0xF;
+        if (bitsLeft < 4U) {
+            widthWord = *nextWord;
+            bitsNeeded = 4 - bitsLeft;
+            nextWord++;
+            highBits = widthWord << bitsLeft;
+            bitsLeft += 0x1C;
+            joinedBits = bits | highBits;
+            bits = widthWord >> bitsNeeded;
+            sampleWidth = joinedBits & 0xF;
         } else {
-            var_r0_3 = var_r25 & 0xF;
-            var_r25 = var_r25 >> 4U;
-            var_r24 -= 4;
+            sampleWidth = bits & 0xF;
+            bits = bits >> 4U;
+            bitsLeft -= 4;
         }
 
-        if (var_r0_3 == 0) {
-            temp_r18 = var_r29 - var_r3;
-            memset(var_r27, 0, temp_r18 * 4);
-            rd.b = arg3 + var_r28;
-            var_r3 = var_r29;
-            var_r27 += temp_r18;
-            var_r5_2 = (u32 *)arg4 + var_r28;
-            while (var_r29 > (u32)(*var_r5_2 * 2)) {
-                var_f29 = *rd.b;
+        if (sampleWidth == 0) {
+            runSize = runEnd - sampleIndex;
+            memset(out, 0, runSize * 4);
+            rd.b = arg3 + bandIndex;
+            sampleIndex = runEnd;
+            out += runSize;
+            skippedEdge = (u32 *)arg4 + bandIndex;
+            while (runEnd > (u32)(*skippedEdge * 2)) {
+                scale = *rd.b;
                 rd.b++;
-                var_r5_2++;
-                var_r28++;
-                var_f28 = -var_f29;
+                skippedEdge++;
+                bandIndex++;
+                negativeScale = -scale;
             }
         } else {
-            temp_r6 = var_r28 * 4;
-            var_r7 = (u32 *)arg4 + var_r28;
-            var_r8 = arg3 + var_r28;
-            temp_r9 = -1U >> (0x20 - var_r0_3);
-            temp_r18 = var_r29 - var_r3;
-            while (var_r3 < var_r29) {
-                if (var_r3 == (u32)(*var_r7 * 2)) {
-                    var_f29 = *var_r8;
-                    var_r7++;
-                    var_r8++;
-                    var_r28++;
-                    var_f28 = -var_f29;
+            bandOffset = bandIndex * 4;
+            bandEdge = (u32 *)arg4 + bandIndex;
+            nextScale = arg3 + bandIndex;
+            magnitudeMask = -1U >> (0x20 - sampleWidth);
+            runSize = runEnd - sampleIndex;
+            while (sampleIndex < runEnd) {
+                if (sampleIndex == (u32)(*bandEdge * 2)) {
+                    scale = *nextScale;
+                    bandEdge++;
+                    nextScale++;
+                    bandIndex++;
+                    negativeScale = -scale;
                 }
-                if ((u32)var_r24 < var_r0_3) {
-                    temp_r10 = *var_r26;
-                    var_r26++;
-                    temp_r6_2 = var_r25 | (temp_r10 << var_r24);
-                    var_r25 = temp_r10 >> (var_r0_3 - var_r24);
-                    var_r5_3 = temp_r9 & temp_r6_2;
-                    var_r24 = var_r24 + 0x20 - var_r0_3;
+                if ((u32)bitsLeft < sampleWidth) {
+                    sampleWord = *nextWord;
+                    nextWord++;
+                    sampleBits = bits | (sampleWord << bitsLeft);
+                    bits = sampleWord >> (sampleWidth - bitsLeft);
+                    magnitude = magnitudeMask & sampleBits;
+                    bitsLeft = bitsLeft + 0x20 - sampleWidth;
                 } else {
-                    var_r5_3 = var_r25 & temp_r9;
-                    var_r25 = var_r25 >> var_r0_3;
-                    var_r24 -= var_r0_3;
+                    magnitude = bits & magnitudeMask;
+                    bits = bits >> sampleWidth;
+                    bitsLeft -= sampleWidth;
                 }
-                if (var_r5_3 != 0) {
-                    if (var_r24 == 0) {
-                        var_r4_3 = *var_r26;
-                        var_r24 = 0x1F;
-                        var_r26++;
-                        var_r25 = var_r4_3 >> 1U;
+                if (magnitude != 0) {
+                    if (bitsLeft == 0) {
+                        signBits = *nextWord;
+                        bitsLeft = 0x1F;
+                        nextWord++;
+                        bits = signBits >> 1U;
                     } else {
-                        var_r4_3 = var_r25;
-                        var_r25 = var_r25 >> 1U;
-                        var_r24--;
+                        signBits = bits;
+                        bits = bits >> 1U;
+                        bitsLeft--;
                     }
-                    if (var_r4_3 & 1) var_f1 = var_f28;
-                    else var_f1 = var_f29;
-                    *var_r27 = (f32)var_r5_3 * var_f1;
-                    var_r27++;
+                    if (signBits & 1) signedScale = negativeScale;
+                    else signedScale = scale;
+                    *out = (f32)magnitude * signedScale;
+                    out++;
                 } else {
-                    *var_r27 = 0.0f;
-                    var_r27++;
+                    *out = 0.0f;
+                    out++;
                 }
-                var_r3++;
+                sampleIndex++;
             }
         }
     }
-    ((BitReader8011 *)reader)->next = var_r26;
-    ((BitReader8011 *)reader)->value = var_r25;
-    ((BitReader8011 *)reader)->count = var_r24;
+    ((BitReader8011 *)reader)->next = nextWord;
+    ((BitReader8011 *)reader)->value = bits;
+    ((BitReader8011 *)reader)->count = bitsLeft;
 }
 
 s32 Unquant(s32 size, f32 gain, u32 channels, s32 flags, PtrInt arg3, PtrInt arg4, PtrInt output, u32 *input, u32 bands, PtrInt arg8) {
