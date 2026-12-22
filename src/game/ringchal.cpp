@@ -1393,9 +1393,7 @@ static inline void Normalize(V2& v) {
 
 
 inline int RingChalMaster::GetStartPosition(Respawn* out, int idx, int c) {
-    int i;
     int k;
-    V2* w;
     ValueNode* cfg = GetRaceEventInfo()->node;
     if (cfg) {
         char name[0x10];
@@ -1410,12 +1408,7 @@ inline int RingChalMaster::GetStartPosition(Respawn* out, int idx, int c) {
             mid.y = 0.0f;
             dir.x = 0.0f;
             dir.y = 0.0f;
-            w = pts;
-            for (i = 0; i < 3; i++, w++) {
-                ReadBound(node, i, w);
-            }
-            k = LongestTriangleSide(pts);
-            mid = LerpV2(pts[k], pts[(k + 1) % 3], 0.5f);
+            k = LongestTriangleSide(node, pts, &mid);
             Sub(dir, pts[(k + 2) % 3], mid);
             Normalize(dir);
             if (node->GetBool("on_racingline", 1)) {

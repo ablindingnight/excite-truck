@@ -1537,22 +1537,15 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
             V2 pts[3];
             V2 pos;
             V2 dir;
-            int k;
             int best;
             f32 spd;
             pos.x = 0.0f;
             pos.y = 0.0f;
             dir.x = 0.0f;
             dir.y = 0.0f;
-            V2* w = pts;
-            for (k = 0; k < 3; w++, k++) {
-                ReadBound(place, k, w);
-            }
-            best = LongestTriangleSide(pts);
+            best = LongestTriangleSide(place, pts, &pos);
             {
                 f32 inv;
-                int next = (best + 1) % 3;
-                pos = LerpV2(pts[best], pts[next], 0.5f);
                 dir.x = pts[(best + 2) % 3].x - pos.x;
                 dir.y = pts[(best + 2) % 3].y - pos.y;
                 inv = 1.0f / (f32)sqrt(Len2(dir.x, dir.y));
