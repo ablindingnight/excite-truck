@@ -642,6 +642,7 @@ void DrawBrushCellLine(int x, int z, int alpha, u32 color, f32 h) {
     DrawLineSegment(&p, &q, (color & 0xFFFFFF) | (alpha << 24), w);
 }
 
+// The cell center offset and line width share this value. The cell spacing uses a separate 2.0f.
 const f32 lbl_80564C88 = 2.0f;
 
 void DrawBrushCell(s16 x, s16 z, int alpha) { DrawBrushCellLine(x, z, alpha, 0xFFFFFFFF, 0.2f); }

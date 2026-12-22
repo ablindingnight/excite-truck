@@ -317,6 +317,7 @@ FrameTimes gFrameTimes;
 RaceInfo gRaceInfoData;
 
 Overlays gOverlaySet;
+// The startup code sets gRaceInfo to point at gRaceInfoData.
 static inline RaceInfo* GetRaceInfo(void) { return &gRaceInfoData; }
 RaceInfo* gRaceInfo = GetRaceInfo();
 VolumeHandle* gDashboardVolumeHandle;

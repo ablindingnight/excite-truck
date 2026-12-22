@@ -168,6 +168,7 @@ inline void FillB(Shadow* shadow, ValueNode* node, const V2* pos, f32 scale) {
     V2C along;
     V2C side;
     V2C size;
+    // Use the V2 returned by GetPoint("size") directly while the temporary is still alive.
     ScaleVector2f(&size, &(const V2&)node->GetPoint("size"), scale);
     RVec3 sun = *GetLightDirection();
     V2C dir;
