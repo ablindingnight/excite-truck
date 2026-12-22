@@ -3,6 +3,7 @@
 // A car's engine curve (carelem.cpp; gCarElems holds one per car): carelem fills it from the tuned setup,
 // cargear reads the torque. Names unproven.
 #include "game/common.h"
+#include "game/mathutil.h"
 
 // The torque curve (carbody's BuildEngineTorqueCurve builds it): one parabola above the torque peak and one below it.
 struct EngineCurve {
@@ -35,17 +36,14 @@ public:
     f32 Torque(f32 x) {
         f32 t;
         if (x > curve.peak) {
-            f32 sq;
             f32 d = x - curve.falloffStart;
             if (0.0f > d) {
                 d = 0.0f;
             }
-            sq = x * x;
-            t = curve.hiC + (curve.hiB * x + curve.hiA * sq) - curve.falloffRate * d;
+            t = curve.hiC + (curve.hiB * x + curve.hiA * Sq(x)) - curve.falloffRate * d;
             t = curve.floor > t ? curve.floor : t;
         } else {
-            f32 sq = x * x;
-            t = curve.loC + (curve.loB * x + curve.loA * sq);
+            t = curve.loC + (curve.loB * x + curve.loA * Sq(x));
         }
         return t;
     }
