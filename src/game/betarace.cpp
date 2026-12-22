@@ -1717,7 +1717,15 @@ static inline int TimeArtIndex(void) {
 namespace {
 
 // Draws the "bonanza" coin counter and the three stars that fly into it.
-inline void DrawBonanza(Coins* coins, CoinCar* car) {
+inline void DrawBonanza(BetaMaster* master, int id) {
+    Coins* coins = &master->coins;
+    if (!coins->enabled || !coins->obj) {
+        return;
+    }
+    CoinCar* car = &coins->cars[id];
+    if (!car->active) {
+        return;
+    }
     char buf[0x14];
     GartElem* start_star = 0;
     GartElem* mid_star = 0;
@@ -1832,14 +1840,7 @@ void BetaCar::DrawHud(ILayout* layout, int view) const {
     if (pal) {
         return;
     }
-    {
-        Coins* coins = &master->coins;
-        int me = id;
-        CoinCar* car;
-        if (coins->enabled && coins->obj && (car = &coins->cars[me])->active) {
-            DrawBonanza(coins, car);
-        }
-    }
+    DrawBonanza(master, id);
     if (!out) {
         TextElem* t = layout->Find("nice_landing");
         if (t) {
