@@ -1408,7 +1408,6 @@ void Column::Draw(void) {
     int y = top;
     end = start + list->visible;
     if (list->used < end) end = list->used;
-    int zero = 0;
     for (int i = start; i < end; i++) {
         int flags = 0;
         const char* label = list->Get(i, column, &flags);
@@ -1421,7 +1420,7 @@ void Column::Draw(void) {
                 DrawImageWithParams(image, frame, px, py, (0.0f), (25.0f), (25.0f));
             }
         }
-        DrawStyledText(style_id, x, y, 0, 0, 0, label, flags, zero, (1.0f));
+        DrawStyledText(style_id, x, y, 0, 0, 0, label, flags, 0, (1.0f));
         y += rowHeight;
     }
 }
