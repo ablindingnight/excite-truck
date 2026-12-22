@@ -904,6 +904,7 @@ void UpdateSpuVoices(void) {
         }
         bool muted = IsHomeButtonActive() || IsDiscErrorActive();
         level = OSDisableInterrupts();
+        // Walks the voices by byte offset, as the shipped game does.
         for (i = 0, off = 0; i < 0x20; i++, off += sizeof(SpuVoice)) {
             v = (SpuVoice *)((unsigned char *)SPU_VOICES + off);
             wasPlaying = v->wasPlaying;

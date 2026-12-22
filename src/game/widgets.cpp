@@ -3703,7 +3703,7 @@ static inline const char* NextResourceTextGlyphNew(const char* text) {
     if ((*utf8 & 0xe0) == 0xc0) return text + 2;
     return text + 1;
 }
-/* Helper name unproven */
+// The text box's top edge, kept in a one-float struct as the shipped game has it. Name unproven.
 struct ResourceOrigin{float y;};
 void TextBox::Draw(void) {
 

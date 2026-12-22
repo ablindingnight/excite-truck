@@ -805,6 +805,7 @@ public:
 
 SessionScreen* CreateChassisList(int n) { return new ("ChassisList") ChassisList(n); }
 
+// The body of SlotStrip::Update once more, as an inline for CarSlotList::Update: the shipped game has two copies.
 inline void SlotStrip::UpdateAnims(void) {
     int i;
     SlotAnim* slot_anim;

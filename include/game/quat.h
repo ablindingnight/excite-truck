@@ -64,6 +64,8 @@ template <class Q> static inline void LerpQ(Q* q, const Q* a, const Q* b, f32 f)
 // The rotation of a matrix as a quaternion; the largest diagonal picks the axis when the trace is not positive
 // (names unproven).
 template <class Q> static inline void MtxToQuat(const Mat3& r, Q* q) {
+    // The classic m[i][j] form: the matrix is read through a plain float view beside the const Trace(), so the
+    // shipped game reads the diagonal again when it picks the axis.
     f32 (*m)[3] = (f32(*)[3])&r;
     f32 tr = r.Trace();
     if (tr > 0.0f) {

@@ -925,6 +925,7 @@ public:
     virtual void Award(f32 v, CarBody* race_car, int kind) {
         if (kind == 3) {
             int i;
+            // The sequence handle arrives in the float argument; the union reads its bits back, as the shipped game does.
             union {
                 f32 value;
                 ActionSequence* sequence;

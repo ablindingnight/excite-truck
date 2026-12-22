@@ -902,7 +902,7 @@ void CreateRaceCars(const RaceSetup* setup) {
     const CarDef* d;
     int i;
     CarDesc racer;
-    CarDesc* rp = &racer;
+    CarDesc* rp = &racer;  // one setup record on the stack, filled in for each car and handed to either car constructor
     WaitForResourceSet("hobbyset.res");
     WaitForResourceSet("part.res");
     cars = &setup->cars;

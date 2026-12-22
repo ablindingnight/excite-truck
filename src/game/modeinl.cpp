@@ -112,7 +112,9 @@ DECL_WEAK void Mat3::SetEuler(f32 y, f32 x, f32 z) {
     MultiplyMat3(this, &r, this);
 }
 
-// RVec3's and ValMatrix's own members, given a body here under their link names.
+// RVec3's and ValMatrix's own members, given a body here under their link names. The shipped game has five such
+// copies in this file (here and below) with no caller left; the code that used them is gone, most likely removed by
+// the linker.
 extern "C" {
 
 DECL_WEAK void __ct__5RVec3Ffff(RVec3* out, f32 x, f32 y, f32 z) { out->Set(x, y, z); }

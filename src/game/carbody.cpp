@@ -199,10 +199,12 @@ void BuildEngineTorqueCurve(EngineCurve* curve, const f32* v) {
     peak = 1.3515152f * v[2];
     hp = 1.3515152f * powerPointTorque;
     curve->floor = 0.0f;
-    d = curve->falloffStart;  /* Span from peak torque to the falloff start. */
+    // The span from peak torque to the falloff start, built in two steps like highB and lin below, as the
+    // shipped game does.
+    d = curve->falloffStart;
     d = d - torqueRpm;
     a = (hp - peak) / MaxF(Sq(d), 0.00001f);
-    // Parabolic torque curve derivative (unused in the final torque ramp below).
+    // The parabola's slope factor, worked out but never used; the line is still in the shipped game.
     slope = -2.0f * a;
     // Past falloffStart the torque falls by falloffRate per rpm.
     curve->falloffStart = 1.0f * curve->falloffStart;
@@ -1679,7 +1681,7 @@ void StepCarBodies(void) {
         e = &cx[i];
         // Compute surface grip/slip and apply grounded drag, boost, and brake forces.
         GVec4 grip4 = GVec4(x->base_tyre_force_fit);
-        f32 lb = 0.0f;
+        f32 lb = 0.0f;  // the low-speed weight's lower bound, held in a variable as the shipped game has it
         air = Clamp(1.0f - car->speed, lb, 1.0f);
         f32 ds;
         f32 grip;

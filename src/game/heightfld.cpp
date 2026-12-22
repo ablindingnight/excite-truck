@@ -384,7 +384,7 @@ GroundHeader* GenerateHeightField(void) {
         int dz = z - 128;
         for (int x = 0; x < gFakeHeightfield.h; x++) {
             int dx = x - 128;
-            FloatVal h = 0.0f;
+            FloatVal h = 0.0f;  // the one-float FloatVal, as the shipped game has it
             f32 k = 1.0f;
             f32 r2 = Sq(dz) + Sq(dx);
             if (r2 > 36.25f * 36.25f && r2 < 2025.0f) {

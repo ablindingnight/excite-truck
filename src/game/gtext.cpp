@@ -588,6 +588,7 @@ void SetOutlineColor(u32 mask) { gOutlineColor = mask; }
 
 void SetDefaultOutlineColor(void) { gOutlineColor = gDefaultOutlineColor; }
 
+// adv is the one-float FloatVal, as in the shipped game: an escape's width is handed back through it.
 static inline int EscWidth(const char* text, int& i, f32 h, FloatVal& adv) {
     EscSeq* escape;
     if (text[i] == '\\') {
