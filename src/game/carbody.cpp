@@ -1481,10 +1481,9 @@ void PreStepCarBody(CarBody* car) {
                 car->spin_left_input_time = -1000.0f;
                 car->spin_right_input_time = -1000.0f;
             }
-            f32 l = car->spin_left_input_time;
             // Compare left and right spin-input timestamps to detect alternating spin triggers.
-            f32 gap = AbsFloat(l - car->spin_right_input_time);
-            f32 earliestSpin = MinF(l, car->spin_right_input_time);
+            f32 gap = AbsFloat(car->spin_left_input_time - car->spin_right_input_time);
+            f32 earliestSpin = MinF(car->spin_left_input_time, car->spin_right_input_time);
             int side = car->spin_left_input_time > car->spin_right_input_time ? 1 : 2;
             if (gap < 0.6f && now - earliestSpin < 1.0f && held &&
                 (car->air_spin_chain_direction == 0 || side == car->air_spin_chain_direction)) {
