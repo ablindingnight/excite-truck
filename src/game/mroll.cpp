@@ -492,50 +492,13 @@ struct RollPanels {
     RollPanel p1;  // offset 0x0
     RollPanel p2;  // offset 0x57C
     RollPanels(int flag) : p1(&gJoinSlots[0], flag), p2(&gJoinSlots[1], flag) {}
+    char* Text(int player, int i) { return (&p1)[player].stats.text[i]; }
+    s32* Value(int player, int i) { return &(&p1)[player].stats.stats.stats[i].value; }
 };
 
 extern "C" {
 
 // MenuDoRollCall: both players pick a car and colour ("rollcall2.lyt"); returns 1 to go on, 0 to go back.
-// The roll-call item records. Same layout as MenuItem, but the name parameter comes last. Class name and form unproven.
-struct RollItem {
-    RollItem(int t, const void* d, MenuArg a0, int a1, const char* n) {
-        type = t;
-        name = n;
-        data = d;
-        arg0 = a0;
-        arg1 = a1;
-    }
-    RollItem(const char* t, const NoCaption& none, const char* n) {
-        CaptionContext c(none);
-        type = 3;
-        name = n;
-        data = t;
-        arg0 = c.value;
-        arg1 = 0;
-    }
-    // A stat-bar item that also hands its value pointer back as the base of the following rows. /* form unproven */
-    RollItem(int t, s32*& base, s32* d, MenuArg a0, int a1, const char* n) {
-        type = t;
-        name = n;
-        data = base = d;
-        arg0 = a0;
-        arg1 = a1;
-    }
-    RollItem(const MenuItem& end) {
-        name = end.name;
-        type = end.type;
-        data = end.data;
-        arg0 = end.arg0;
-        arg1 = end.arg1;
-    }
-    const char* name;
-    int type;
-    const void* data;
-    MenuArg arg0;
-    int arg1;
-};
-
 int MenuDoRollCall(int flag) {
     CarStatsInit();
     LoadCarClassFile();
@@ -544,50 +507,48 @@ int MenuDoRollCall(int flag) {
     AddFocus(&w, &pp.p1.sel, 3, 1, 5, 7, 9);
     AddFocus(&w, &pp.p2.sel, 4, 2, 6, 8, 10);
     // Build player 1 and player 2 truck-selection menu rows.
-    char (*text2)[0x64];
-    s32* sv2;
-    RollItem items[] = {
-        RollItem(5, &w, 0, 0, NULL),
-        RollItem(5, &pp.p1.sel, 0, 0, NULL),
-        RollItem(0x13, &pp.p1.screen, 0, 0, "#carmodel_1"),
-        RollItem(pp.p1.picker.chassis, NoCaption(), "#carmodel_1"),
-        RollItem(0x10, NULL, (MenuArg)&pp.p1.picker, 0, "#model_1"),
-        RollItem(5, static_cast<MenuState*>(&pp.p1.color), 0, 0, "#color_1"),
-        RollItem(2, &pp.p1.picker.unlocked, 0, 0, "#locker_1"),
-        RollItem(pp.p1.sel.name, NoCaption(), "#controller_1"),
-        RollItem(5, &pp.p1.screen.state, 0, 0, "#car_position_1"),
-        RollItem(pp.p1.stats.text[0], NoCaption(), "#stat_text_1_p1"),
-        RollItem(2, &pp.p1.stats.stats.stats[0].value, 0, 0, "#stat_art_1_p1"),
-        RollItem(pp.p1.stats.text[1], NoCaption(), "#stat_text_2_p1"),
-        RollItem(2, &pp.p1.stats.stats.stats[1].value, 0, 0, "#stat_art_2_p1"),
-        RollItem(pp.p1.stats.text[2], NoCaption(), "#stat_text_3_p1"),
-        RollItem(2, &pp.p1.stats.stats.stats[2].value, 0, 0, "#stat_art_3_p1"),
-        RollItem(pp.p1.stats.text[3], NoCaption(), "#stat_text_4_p1"),
-        RollItem(5, &pp.p1.stats.bars[3], 0, 0, "#stat_custom_4_p1"),
-        RollItem(pp.p1.stats.text[4], NoCaption(), "#stat_text_5_p1"),
-        RollItem(2, &pp.p1.stats.stats.stats[4].value, 0, 0, "#stat_art_5_p1"),
-        RollItem(5, &pp.p2.sel, 0, 0, NULL),
-        RollItem(0x13, &pp.p2.screen, 0, 0, "#carmodel_2"),
-        RollItem(pp.p2.picker.chassis, NoCaption(), "#carmodel_2"),
-        RollItem(0x10, NULL, (MenuArg)&pp.p2.picker, 0, "#model_2"),
-        RollItem(5, static_cast<MenuState*>(&pp.p2.color), 0, 0, "#color_2"),
-        RollItem(2, &pp.p2.picker.unlocked, 0, 0, "#locker_2"),
-        RollItem(pp.p2.sel.name, NoCaption(), "#controller_2"),
-        RollItem(5, &pp.p2.screen.state, 0, 0, "#car_position_2"),
-        RollItem((text2 = pp.p2.stats.text)[0], NoCaption(), "#stat_text_1_p2"),
-        RollItem(2, sv2, &pp.p2.stats.stats.stats[0].value, 0, 0, "#stat_art_1_p2"),
-        RollItem(text2[1], NoCaption(), "#stat_text_2_p2"),
-        RollItem(2, sv2 + (sizeof(CarStat) / sizeof(s32)) * 1, 0, 0, "#stat_art_2_p2"),
-        RollItem(text2[2], NoCaption(), "#stat_text_3_p2"),
-        RollItem(2, sv2 + (sizeof(CarStat) / sizeof(s32)) * 2, 0, 0, "#stat_art_3_p2"),
-        RollItem(text2[3], NoCaption(), "#stat_text_4_p2"),
-        RollItem(5, &pp.p2.stats.bars[3], 0, 0, "#stat_custom_4_p2"),
-        RollItem(text2[4], NoCaption(), "#stat_text_5_p2"),
-        RollItem(2, sv2 + (sizeof(CarStat) / sizeof(s32)) * 4, 0, 0, "#stat_art_5_p2"),
-        RollItem(sMenuEnd),
+    MenuItem items[] = {
+        MenuItem(0, 5, &w, 0, 0),
+        MenuItem(0, 5, &pp.p1.sel, 0, 0),
+        MenuItem("#carmodel_1", 0x13, &pp.p1.screen, 0, 0),
+        MenuItem("#carmodel_1", pp.p1.picker.chassis, NoCaption()),
+        MenuItem("#model_1", 0x10, NULL, (MenuArg)&pp.p1.picker, 0),
+        MenuItem("#color_1", 5, static_cast<MenuState*>(&pp.p1.color), 0, 0),
+        MenuItem("#locker_1", 2, &pp.p1.picker.unlocked, 0, 0),
+        MenuItem("#controller_1", pp.p1.sel.name, NoCaption()),
+        MenuItem("#car_position_1", 5, &pp.p1.screen.state, 0, 0),
+        MenuItem("#stat_text_1_p1", pp.Text(0, 0), NoCaption()),
+        MenuItem("#stat_art_1_p1", 2, pp.Value(0, 0), 0, 0),
+        MenuItem("#stat_text_2_p1", pp.Text(0, 1), NoCaption()),
+        MenuItem("#stat_art_2_p1", 2, pp.Value(0, 1), 0, 0),
+        MenuItem("#stat_text_3_p1", pp.Text(0, 2), NoCaption()),
+        MenuItem("#stat_art_3_p1", 2, pp.Value(0, 2), 0, 0),
+        MenuItem("#stat_text_4_p1", pp.Text(0, 3), NoCaption()),
+        MenuItem("#stat_custom_4_p1", 5, &pp.p1.stats.bars[3], 0, 0),
+        MenuItem("#stat_text_5_p1", pp.Text(0, 4), NoCaption()),
+        MenuItem("#stat_art_5_p1", 2, pp.Value(0, 4), 0, 0),
+        MenuItem(0, 5, &pp.p2.sel, 0, 0),
+        MenuItem("#carmodel_2", 0x13, &pp.p2.screen, 0, 0),
+        MenuItem("#carmodel_2", pp.p2.picker.chassis, NoCaption()),
+        MenuItem("#model_2", 0x10, NULL, (MenuArg)&pp.p2.picker, 0),
+        MenuItem("#color_2", 5, static_cast<MenuState*>(&pp.p2.color), 0, 0),
+        MenuItem("#locker_2", 2, &pp.p2.picker.unlocked, 0, 0),
+        MenuItem("#controller_2", pp.p2.sel.name, NoCaption()),
+        MenuItem("#car_position_2", 5, &pp.p2.screen.state, 0, 0),
+        MenuItem("#stat_text_1_p2", pp.Text(1, 0), NoCaption()),
+        MenuItem("#stat_art_1_p2", 2, pp.Value(1, 0), 0, 0),
+        MenuItem("#stat_text_2_p2", pp.Text(1, 1), NoCaption()),
+        MenuItem("#stat_art_2_p2", 2, pp.Value(1, 1), 0, 0),
+        MenuItem("#stat_text_3_p2", pp.Text(1, 2), NoCaption()),
+        MenuItem("#stat_art_3_p2", 2, pp.Value(1, 2), 0, 0),
+        MenuItem("#stat_text_4_p2", pp.Text(1, 3), NoCaption()),
+        MenuItem("#stat_custom_4_p2", 5, &pp.p2.stats.bars[3], 0, 0),
+        MenuItem("#stat_text_5_p2", pp.Text(1, 4), NoCaption()),
+        MenuItem("#stat_art_5_p2", 2, pp.Value(1, 4), 0, 0),
+        sMenuEnd,
     };
     const char* layout = gWidescreenDisplay ? "rollcall2_w.lyt" : "rollcall2.lyt";
-    MenuDesc desc = {layout, (MenuItem*)items, PollRollCallDone, 0, 0};
+    MenuDesc desc = {layout, items, PollRollCallDone, 0, 0};
     // Run the truck roll-call menu until players confirm or cancel.
     int result = 1;
     SetInputChannel(-1);
