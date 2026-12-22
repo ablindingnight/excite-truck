@@ -189,14 +189,13 @@ extern "C" {
 
 void ClearChunkSystems(void) { gChunkSystems.Clear(); }
 
-static inline f64 Rest(f32 x, f32 used) { return sqrt(1.0f - Sq(x) - used); }
+static inline f32 Rest(f32 x, f32 used) { return sqrt(1.0f - Sq(x) - used); }
 
 void InitChunkSpins(void) {
     Spin* spin = gChunkSpins;
     for (int i = 0; i < 6; i++, spin++) {
         f32 x = Rand(-1.0f, 1.0f);
-        f32 r = Rest(x, 0.0f);
-        f32 y = Rand(-(f32)Rest(x, 0.0f), r);
+        f32 y = Rand(-Rest(x, 0.0f), Rest(x, 0.0f));
         f32 z = Rest(x, Sq(y));
         f32 sign = Rand(-1.0f, 1.0f) > 0.0f ? 1.0f : -1.0f;
         ValVec3 a;
