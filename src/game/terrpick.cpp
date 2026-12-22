@@ -54,7 +54,7 @@ int AreTreesEnabled(void) { return 1; }
 void TerrainExcavateCell(s32, f32, f32) {}
 void TerrainExcavateBegin(V2* min_corner, V2* max_corner) {}
 void TerrainExcavateEnd(void) {}
-void fn_80204050(void) {}
+void TerrainPickAfterSolLoad(void) {}
 
 // Finds the terrain under screen point (sx, sy); returns 0 when there is none.
 int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* surface_flags, const ValMatrix* cam, int sx, int sy) {

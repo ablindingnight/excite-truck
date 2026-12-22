@@ -9,8 +9,8 @@
 struct ModelInfo;
 
 struct TObj {
-    void* Data(void) { return &d2C; }  // the handler's data (0x2C on)
-    const void* Data(void) const { return &d2C; }
+    void* Data(void) { return &param0; }  // the handler's data (0x2C on)
+    const void* Data(void) const { return &param0; }
 
     s32 kind;         // offset 0x0 (1: it has a handler)
     s32 model;        // offset 0x4 (mrModelLoad handle)
@@ -21,8 +21,8 @@ struct TObj {
     s32 piece1;       // offset 0x18: its piece in graf's list1
     s32 piece0;       // offset 0x1C: its piece in graf's list0
     RVec3 pos;        // offset 0x20
-    s32 d2C;          // offset 0x2C: first word of the handler's data
-    f32 d30;          // offset 0x30
+    s32 param0;       // offset 0x2C: first word of the handler's data
+    f32 param1;       // offset 0x30
     Mat3 rot;         // offset 0x34
 };
 

@@ -160,7 +160,7 @@ void init_display_list(GNode* root);
 void CreateGrafModelHandler(TrackMod** slot, TrackMod* (*create)(void));
 void DestroyGModelHandler(TrackMod** slot);
 
-s32 fn_801EAFD4(GNode* n) {
+s32 GetGrafSubNodeParam(GNode* n) {
     if (n->type == 0x103) {
         return n->sub.e;
     }
@@ -174,7 +174,7 @@ void TraverseGrafTree(GNode* root, GrafVisitor* visitor) {
     GNode* n = root;
     while (n) {
         if (n->type & 0x100) {
-            fn_801EAFD4(n);
+            GetGrafSubNodeParam(n);
             TraverseGrafTree(n->sub.child, visitor);
         } else {
             switch (n->type) {
@@ -293,7 +293,7 @@ void init_display_list(GNode* root) {
         case 0x101:
         case 0x102:
         case 0x103:
-            fn_801EAFD4(n);
+            GetGrafSubNodeParam(n);
             init_display_list(n->sub.child);
             break;
         case 4: {

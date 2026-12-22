@@ -420,7 +420,7 @@ void DrawStuntTrail(void* cam, StuntPart* stunt_part, const EfxCar* car) {
     EndTexturedDraw();
 }
 
-void fn_802AAF00(void* cam, StuntPart* p, const EfxCar* car) {}
+void DrawStuntReentry(void* cam, StuntPart* p, const EfxCar* car) {}
 
 void DrawStuntSparks(void* cam, const StuntPart* stunt_part, const EfxCar* car) {
     ValMatrix m = car->m;
@@ -517,7 +517,7 @@ void DrawAllStuntParts(void) {
         const EfxCar* car = GetEfxCar(i);
         StuntPart* p = &gStuntParts[i];
         DrawStuntTrail(cam, p, car);
-        fn_802AAF00(cam, p, car);
+        DrawStuntReentry(cam, p, car);
         DrawStuntSparks(cam, p, car);
     }
 }

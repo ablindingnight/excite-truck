@@ -424,7 +424,7 @@ void load_ground(int fake) {
     LoadSurfaceTypes();
 }
 
-void fn_801DCDA0(void) {}
+void QueueTrackHeightfield(void) {}
 
 void FreeTrackHeightfield(void) {
     if (gFakeHeightfield.data) {

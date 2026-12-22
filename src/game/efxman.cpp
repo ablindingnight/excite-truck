@@ -129,7 +129,7 @@ EfxCallback gEfxCallbacks[16];
 
 extern "C" {
 
-void fn_8028777C(RaceSetup* a) {}
+void OnLoadAllEffects(RaceSetup* a) {}
 
 void InitEfxSystems(RaceSetup* a) {
     gEfxCallbackCount = 0;
@@ -155,7 +155,7 @@ void LoadPlayerCarEffects(void);
 void SetRandomSeed(u32 seed);
 
 void LoadAllEffects(RaceSetup* a) {
-    fn_8028777C(a);
+    OnLoadAllEffects(a);
     InitializeEfxCars(a);
     LoadPlayerCarEffects();
     LoadBirdFlocks();

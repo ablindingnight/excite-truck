@@ -491,7 +491,7 @@ public:
         SwapWord(&track_obj->slot);
     }
     void DrawObject(TObj* track_obj) {
-        f32 a = track_obj->d30 * GetWorldTime();
+        f32 a = track_obj->param1 * GetWorldTime();
         ValMatrix m;
         Mat3RotY(&m.rot, a);
         Mat3Mul(&m.rot, &m.rot, &track_obj->rot);
@@ -514,8 +514,8 @@ public:
             AddMListObject(scene, nl);
         }
         l = list;
-        speed = o->d30;
-        rid = o->d2C;
+        speed = o->param1;
+        rid = o->param0;
         l->Check();
         r = &l->rots[l->count];
         r->id = rid;
@@ -536,9 +536,9 @@ public:
     // 0x30
     virtual void Unk30(void) {}
     virtual void Swap(TObj* track_obj) {
-        u8* p = (u8*)&track_obj->d2C;
+        u8* p = (u8*)&track_obj->param0;
         SwapWord(p);
-        track_obj->d2C = 1 << (track_obj->d2C - 1);
+        track_obj->param0 = 1 << (track_obj->param0 - 1);
     }
     virtual void Draw(TObj* list) {}
     virtual void Link(TObj* o, MList* list0, s32 piece0, MList* list1, s32 piece1) {
@@ -572,7 +572,7 @@ public:
         }
     }
     virtual void Swap(TObj* track_obj) {
-        SwapWords(&track_obj->d2C, 2);
+        SwapWords(&track_obj->param0, 2);
     }
     virtual void Init(TObj* o) {}
     virtual void Draw(TObj* list) {
@@ -603,8 +603,8 @@ public:
         f->pos.y = o->pos.y + MidOf(b[2], b[3], 0.5f);
         f->pos.z = o->pos.z + MidOf(b[4], b[5], 0.5f);
         f->model = o->model;
-        f->scale = 1.0f / (*(const f32*)&o->d2C - o->d30);
-        f->start = o->d30;
+        f->scale = 1.0f / (*(const f32*)&o->param0 - o->param1);
+        f->start = o->param1;
         l->fades[l->count].id = id;
         l->count++;
     }
@@ -627,7 +627,7 @@ class FlareSourceTMH : public TrackMod {
 public:
     virtual ~FlareSourceTMH(void);
     virtual void Swap(TObj* track_obj) {
-        SwapWords(&track_obj->d2C, 5);
+        SwapWords(&track_obj->param0, 5);
     }
     virtual void Init(TObj* o) { GamePanic("trackmod: local flare sources not support"); }
     virtual void Draw(TObj* list) {}
@@ -640,7 +640,7 @@ public:
         u8* p;
         int i;
         GamePanic("Water objects not currently supported");
-        p = (u8*)&track_obj->d2C;
+        p = (u8*)&track_obj->param0;
         for (i = 0; i < 3; i++, p += 12) {
             SwapWord(p);
             SwapWord(p + 4);
@@ -659,7 +659,7 @@ public:
         ScrollList* l;
         Scroll* s;
         ValueNode* node;
-        u8* data = (u8*)&o->d2C;
+        u8* data = (u8*)&o->param0;
         if (!list) {
             ScrollList* nl = new ("ScrollingMLO") ScrollList;
             list = nl;
@@ -726,7 +726,7 @@ void CalculateBillboardFrame(ValMatrix* billboard_frame) {
     PSVECCrossProduct(&billboard_frame->rot.z, &billboard_frame->rot.x, &billboard_frame->rot.y);
 }
 
-u8* GetTObjData(TObj* track_obj) { return (u8*)&track_obj->d2C; }
+u8* GetTObjData(TObj* track_obj) { return (u8*)&track_obj->param0; }
 
 // Whether the frame's forward normal points toward the camera.
 int IsFaceFacingCamera(const ValMatrix* face_frame) {
@@ -846,7 +846,7 @@ void MultiFacingTMH::Draw(TObj* list) {
 SkyTMH::~SkyTMH(void) { obj = 0; }
 
 void SkyTMH::Swap(TObj* track_obj) {
-    SwapWords(&track_obj->d2C, 128);
+    SwapWords(&track_obj->param0, 128);
 }
 
 void SkyTMH::Init(TObj* track_obj) { obj = track_obj; }
@@ -863,7 +863,7 @@ void SkyTMH::Draw(TObj* list) {
         mtx.pos.x = cam->pos.x;
         mtx.pos.y = cam->pos.y;
         mtx.pos.z = cam->pos.z;
-        cone = (f32*)&obj->d2C;
+        cone = (f32*)&obj->param0;
         if (mode == 1) {
             f32 half;
             u32 i;

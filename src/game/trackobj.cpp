@@ -1267,7 +1267,7 @@ void LoadTrackObjectVolumes(void) {
         }
         sol_file->release(sol_file);
     }
-    fn_80204050();
+    TerrainPickAfterSolLoad();
     for (object = gStaticObList; object; object = object->next) {
         if (!object->vol) {
             GetGroundHeightAt(object->frame.pos.x, object->frame.pos.z, &object->frame.pos.y, 0);

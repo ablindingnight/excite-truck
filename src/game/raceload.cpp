@@ -129,7 +129,7 @@ void QueueTrackResources(void) {
     if (gHasTrackWeather) {
         QueueResourceSet(gTrackWeatherFileName);
     }
-    fn_801DCDA0();
+    QueueTrackHeightfield();
 }
 
 void ReleaseTrackResources(void) {

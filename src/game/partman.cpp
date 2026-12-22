@@ -166,7 +166,7 @@ void ClearTypeTable(TypeTable* types);
 int FindPartTypeByName(TypeTable* types, const char* name, s32* idx);
 void SortPartSysByPriority(SysList* all);
 void OnPartSysCreated(const char* name, PartSys* s);
-void fn_8028F5A4(void);
+void OnParticleManagerInit(void);
 void EmitSizedParticle(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 size);
 void EmitParticleEffect(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 scale);
 void EmitSpinningParticle(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 angVel);
@@ -215,7 +215,7 @@ void UpdateAllItems(void) {
 }
 
 void InitParticleManager(void) {
-    fn_8028F5A4();
+    OnParticleManagerInit();
     ClearTypeTable(&gPartTypes);
     ClearSysList(&gParamPartSysList);
     ClearSysList(&gPartSysList);
@@ -593,7 +593,7 @@ int PowerOf4Sqrt(int n) {
 
 void OnPartSysCreated(const char* name, PartSys* s) {}
 
-void fn_8028F5A4(void) {}
+void OnParticleManagerInit(void) {}
 
 }  // extern "C"
 
@@ -614,9 +614,9 @@ struct PartTweak : TweakBase {
     u8 on;                // offset 0x11C: set by Enable, cleared by Disable
 };
 
-extern "C" void fn_802916E4(PartTweak* t);
+extern "C" void ReleasePartTweak(PartTweak* t);
 
-PartTweak::~PartTweak(void) { fn_802916E4(this); }
+PartTweak::~PartTweak(void) { ReleasePartTweak(this); }
 
 static inline f32 Wave(f32 a) {
     f32 x = (f32)fmod(a, 6.2831855f) - 3.1415927f;
@@ -999,7 +999,7 @@ int PartTweak::vf14(void) { return 0; }
 
 extern "C" {
 
-void fn_802916E4(PartTweak* t) {}
+void ReleasePartTweak(PartTweak* t) {}
 
 }  // extern "C"
 
