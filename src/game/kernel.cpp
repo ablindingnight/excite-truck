@@ -282,15 +282,12 @@ void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f3
         f32 scaled = 0.5f + 255.0f * alpha;
         a = (int)scaled;
     }
-    // The target branches (beq; li 1; b; li 0); every if/else or ?: form becomes branch-free (neg/or/srwi) here.
-    // A switch with default first reproduces it; the original may have switched on a related format value.
-    switch ((UPtrInt)video->info.frames[0].a.buffer) {
-    default:
+    GXTexMapID alphaMap;
+    if (video->info.frames[0].a.buffer) {
         hasAlpha = 1;
-        break;
-    case 0:
+        alphaMap = GX_TEXMAP5;
+    } else {
         hasAlpha = 0;
-        break;
     }
     video->busy[video->info.current_frame] = 1;
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
@@ -308,7 +305,7 @@ void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f3
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
     GXSetVtxDesc(GX_VA_TEX1, GX_DIRECT);
     if (hasAlpha) {
-        GXLoadTexObj(&video->tex[video->info.current_frame].a, GX_TEXMAP5);
+        GXLoadTexObj(&video->tex[video->info.current_frame].a, alphaMap);
     }
     GXSetNumChans(1);
     GXSetNumTexGens(4);
@@ -354,7 +351,7 @@ void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f3
     if (hasAlpha) {
         GXSetTevIndirect(GX_TEVSTAGE3, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_STU, GX_ITM_0, GX_ITW_OFF, GX_ITW_OFF,
                          GX_FALSE, GX_FALSE, GX_ITBA_OFF);
-        GXSetTevOrder(GX_TEVSTAGE3, GX_TEXCOORD3, GX_TEXMAP5, GX_COLOR0A0);
+        GXSetTevOrder(GX_TEVSTAGE3, GX_TEXCOORD3, alphaMap, GX_COLOR0A0);
         GXSetTevColorIn(GX_TEVSTAGE3, GX_CC_APREV, GX_CC_CPREV, GX_CC_KONST, GX_CC_ZERO);
         GXSetTevColorOp(GX_TEVSTAGE3, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
         GXSetTevAlphaIn(GX_TEVSTAGE3, GX_CA_ZERO, GX_CA_TEXA, GX_CA_RASA, GX_CA_ZERO);
