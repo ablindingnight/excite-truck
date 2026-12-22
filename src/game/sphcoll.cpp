@@ -614,9 +614,7 @@ void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, 
             ScaleVector(slip, *slip, s);
         }
         ScaleVector(&f, tangent_velocity, -75000.0f);
-        const f32 value = -2400.0f;
-        f32 mass = o->mass;
-        f32 m = mass * value;
+        f32 m = -2400.0f * o->Mass();
         AddScaledVec3(&f, f, *slip, m);
         f32 fm = PSVECMag(&f);
         f32 lim = k * shape->Skin();
