@@ -101,13 +101,13 @@ struct Recorder;
 
 extern "C" {
 void SpotterUpdate(void);
-void fn_801B6664(HybridDriver* p);
+void SpotterOnLap(HybridDriver* p);
 void SwitchActiveDriver(HybridDriver* driver, IDriver* next);
 void InitPlayerTires(HybridDriver* driver);
 void SpotterSetCar(CarBody* car);
 void ResetPlayerTires(s32 pad);
 IDriver* GetHybridPlayerDriver(HybridDriver* driver);
-void fn_801B6660(void);
+void SpotterOnApplyPackets(void);
 void SpotterReset(void);
 int IsSpotterStarted(void);
 void SpotterEnd(void);
@@ -216,7 +216,7 @@ public:
     s32 index;              // offset 0x1C
     CarBody* body;          // offset 0x20
     u8 help_held;                 // offset 0x24
-    bool f25;               // offset 0x25
+    bool manualStart;       // offset 0x25
     bool f26;               // offset 0x26
     s32 pad;                // offset 0x28
     f32 progress_time;                // offset 0x2C
@@ -425,7 +425,7 @@ void HybridDriver::Init(CarBody* car, CarDesc* desc) {
     Recorder* recorder = new ("repl_di") Recorder(pad);
     rec = recorder;
     player->input = recorder;
-    f25 = desc->start.mode == 0;
+    manualStart = desc->start.mode == 0;
     f26 = desc->start.mode != 0;
     body = car;
     index = car->index;
@@ -567,7 +567,7 @@ void HybridDriver::UpdateControls(void) {
         bool late = gPhysicsTime - body->placement_time < 0.4f;
         if (info->mode == 3 || gForceAiDriver || OptPaTest() || late) {
             SwitchActiveDriver(this, ai);
-        } else if (f25) {
+        } else if (manualStart) {
             if (!f26) {
                 SwitchActiveDriver(this, player);
             } else {
@@ -702,8 +702,8 @@ void HybridDriver::Update(void) {
 
 void HybridDriver::Reset(void) {
     this->help_held = 1;
-    this->f25 = 0;
-    this->f26 = !this->f25;
+    this->manualStart = 0;
+    this->f26 = !this->manualStart;
     gDriverWarningShown = 0;
     Recorder* recorder = rec;
     if (IsReplayRecording()) {
@@ -740,7 +740,7 @@ void HybridDriver::OnImpulse(const RVec3* a_, const RVec3* b_, int c, u8* d_) {
 }
 
 void HybridDriver::Lap(void) {
-    fn_801B6664(this); }
+    SpotterOnLap(this); }
 
 void HybridDriver::OnPlaced(void) {
     IDriver* o = active;
@@ -779,7 +779,7 @@ void HybridDriver::ApplyPackets(const u8* a, const u8* b, f32 t, int* size_a, in
     ai->ApplyPackets(a + ax, b + ay, t, &bx, &by);
     *size_a = ax + bx;
     *size_b = ay + by;
-    fn_801B6660();
+    SpotterOnApplyPackets();
     body->look_back = 0;
 }
 

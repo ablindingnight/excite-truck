@@ -382,7 +382,7 @@ void PostUpdateAllCars(void) {
     }
 }
 
-void fn_801BF1B4(void) {}
+void MassListPostStep(void) {}
 
 void SetMassListFlag(int car, u8 on) { gMassListFlags[car] = on; }
 

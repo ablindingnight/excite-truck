@@ -348,7 +348,7 @@ public:
         dur = 0.0f;
         unreported_distance = 0.0f;
         since = 0.0f;
-        f264 = 0.0f;
+        stuntDist = 0.0f;
         Hide();
     }
     virtual void Stop(const CarBody* rc) {
@@ -375,7 +375,7 @@ public:
         Ended(dur);
     }
     dur = 0.0f;
-    f264 = 0.0f;
+    stuntDist = 0.0f;
     since += 0.016683351f;
     return pts;
 }
@@ -383,7 +383,7 @@ public:
         Hide();
         dur = 0.0f;
         StopEffect();
-        f264 = 0.0f;
+        stuntDist = 0.0f;
         since = 0.016683351f;
     }
     virtual s32 Value(void) const { return dur; }
@@ -400,7 +400,7 @@ public:
                 f32 d = 0.016683351f * race_car->Speed();
                 dur += d;
                 unreported_distance += d;
-                f264 += d;
+                stuntDist += d;
             }
             Refresh();
             if (dur > minT && Rank() > 0) {
@@ -430,7 +430,7 @@ public:
     f32 since;   // offset 0x258
     f32 dur;     // offset 0x25C
     f32 unreported_distance;    // offset 0x260
-    f32 f264;    // offset 0x264
+    f32 stuntDist;  // offset 0x264
     StatType stat;  // offset 0x268
     Blip* blip;  // offset 0x26C
 };

@@ -17,8 +17,8 @@ struct PlayerLook {
     f32 power_rpm_factor;  // offset 0x24
     f32 mass_factor;  // offset 0x28
     f32 f2C;  // offset 0x2C
-    f32 f30;  // offset 0x30
-    f32 f34;  // offset 0x34
+    f32 gripFactorA;  // offset 0x30
+    f32 gripFactorB;  // offset 0x34
     f32 tire_slip_factor;  // offset 0x38
     f32 f3C;  // offset 0x3C
     f32 f40;  // offset 0x40

@@ -18,8 +18,8 @@ extern "C" void SetDefaultPlayerLook(PlayerLook* p) {
     p->power_rpm_factor = 1.0f;
     p->mass_factor = 1.0f;
     p->f2C = 1.0f;
-    p->f30 = 1.0f;
-    p->f34 = 1.0f;
+    p->gripFactorA = 1.0f;
+    p->gripFactorB = 1.0f;
     p->tire_slip_factor = 1.0f;
     p->f3C = 0.0f;
     p->f40 = 0.0f;

@@ -5,8 +5,8 @@
 
 extern "C" {
 
-void fn_801B06C8(void) {}
+void OnRacePhysicsInit(void) {}
 
-void fn_801B06CC(void) {}
+void OnRacePhysicsCleanup(void) {}
 
 }  // extern "C"

@@ -76,13 +76,13 @@ extern "C" {
 int IsPlaybackFinished(void);
 void SampleFenceRopes(void);
 void UpdateDebugCamera(int player);
-void fn_80265D84(void);
+void NetworkPhysicsPreStep(void);
 void UpdateJumpCams(void);
 void UpdateDamageSlots(void);
 void ReplayHeldEffects(void);
 void ProcessAlarmEvents(void);
 void CollidePhobs(CollVolume** list, int n);
-void fn_80265D88(void);
+void NetworkPhysicsPostStep(void);
 void SetPhobStatePacketOffset(CollVolume* p, s32 offset);
 int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* hit, RVec3* n, s32* tri, CollVolume** body,
                         CollVolume** list, int count, int (*filter)(s32));
@@ -100,7 +100,7 @@ void InitializePathManager(void);
 void InitPhobList(void);
 void InitializeCollisionSoundManager(void);
 void InitializeTireList(void);
-void fn_801B06C8(void);
+void OnRacePhysicsInit(void);
 void InitializeAlarmEvents(void);
 void InitializeDamageInfo(void);
 void LoadGarageValues(void);
@@ -122,7 +122,7 @@ void UnloadMorphGroups(void);
 void SoEventEnd(void);
 void FreeJumpCams(void);
 void FreeTireList(void);
-void fn_801B06CC(void);
+void OnRacePhysicsCleanup(void);
 void FreeGarageTweak(void);
 void FreeDamageInfo(void);
 void FreeAlarmEvents(void);
@@ -372,7 +372,7 @@ void UpdatePhysicsTick(void) {
     }
     const u8 paused = gPhysicsPaused;
     gPhysMsgBuffer.size = 0;
-    fn_80265D84();
+    NetworkPhysicsPreStep();
     ProcessGreenFlagActivation();
     UpdateJumpCams();
     UpdateDamageSlots();
@@ -429,7 +429,7 @@ void UpdatePhysicsTick(void) {
         UpdatePhysDrivers(0.016683351f);
     }
     ProcessLapCrossings();
-    fn_80265D88();
+    NetworkPhysicsPostStep();
     if (!paused) {
         NotifyPhysicsPaused();
         SetPhysicsFrame(gPhysicsFrame + 1);
@@ -806,7 +806,7 @@ void InitializeRacePhysics(MemBuffer* bodies) {
     InitializeCollisionSoundManager();
     LoadTrackMesh();
     InitializeTireList();
-    fn_801B06C8();
+    OnRacePhysicsInit();
     InitializeAlarmEvents();
     InitializeDamageInfo();
     InitCarBodyModule();
@@ -917,7 +917,7 @@ void CleanupRaceSession(void) {
     FreeJumpCams();
     FreeDeity();
     FreeTireList();
-    fn_801B06CC();
+    OnRacePhysicsCleanup();
     FreeInterludeActionList();
     FreeRaceMusic();
     FreeGarageTweak();

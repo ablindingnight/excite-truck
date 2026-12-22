@@ -198,7 +198,7 @@ void UpdateMinWorldSlots(void) {
         w->wheel_angles = MVec4(s->spin.x, s->spin.y, s->spin.z, s->spin.w);
         s->valid = 1;
     }
-    fn_801BF1B4();
+    MassListPostStep();
 }
 
 void UpdateMinWorld(f32 dt) {

@@ -383,7 +383,7 @@ extern "C" {
 
   // carlayout.cpp
 DeityCar* InitDeityCarSlot(s32 car_index, CarBody* body);
-void fn_801836DC(CarBody* p, CarDesc* desc);
+void OnCarBodyInit(CarBody* p, CarDesc* desc);
 void LoadCarBodyMesh(CarBody* car, const CarDesc* cfg);
 CbPart* CreateEngineSound(CarBody* p);
 TireSound* CreateTireSound(CarBody* p);
@@ -445,7 +445,7 @@ void CarBody::Init(BodyDesc* d) {
     LoadCarChassisParams(&setup, table);
     ApplyTweakMultipliers(&setup, FindOrAddTweakMultiplier(def.vehicleName));
     setup.mass = setup.mass * look.mass_factor;
-    setup.grip = setup.grip * (0.5f * (look.f30 + look.f34));
+    setup.grip = setup.grip * (0.5f * (look.gripFactorA + look.gripFactorB));
     setup.slip = setup.slip * look.tire_slip_factor;
     for (s32 i = 0; i < 4; i++) {
         ValueNode* axle = table->FindChild((i == 0 || i == 1) ? "Front" : "Rear");
@@ -490,7 +490,7 @@ void CarBody::Init(BodyDesc* d) {
         ValVec3* d = &wheels[w].local;
         d->Set(params->wheel_anchors[w].x, params->wheel_anchors[w].y, params->wheel_anchors[w].z);
     }
-    fn_801836DC(this, cd);
+    OnCarBodyInit(this, cd);
     BuildCarBodyCollision(this, cd);
     InitializeCarDamage(this, cd);
     LoadCarBodyMesh(this, cd);
@@ -624,7 +624,7 @@ void BuildCarBodyCollision(CarBody* car, CarDesc* desc) {
     }
 }
 
-void fn_801836DC(CarBody* p, CarDesc* desc) {}
+void OnCarBodyInit(CarBody* p, CarDesc* desc) {}
 
 }  // extern "C"
 
@@ -2051,7 +2051,7 @@ void StepCarBodies(void) {
         car->src->Update();
         car->PostStep();
     }
-    fn_801BF1B4();
+    MassListPostStep();
 }
 
 // Per-frame body update: the effect parts, the settle timer, and the body sway, a damped spring

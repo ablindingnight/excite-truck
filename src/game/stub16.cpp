@@ -46,9 +46,9 @@ void NetworkRaceEnd(void) {}
 
 int IsRemoteCarConnected(int) { return 0; }
 
-void fn_80265D84(void) {}
+void NetworkPhysicsPreStep(void) {}
 
-void fn_80265D88(void) {}
+void NetworkPhysicsPostStep(void) {}
 
 void OnWorldBegin(RaceSetup*) {}
 

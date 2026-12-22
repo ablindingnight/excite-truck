@@ -138,9 +138,9 @@ void SpotterReset(void) {}
 
 void SpotterUpdate(void) {}
 
-void fn_801B6660(void) {}
+void SpotterOnApplyPackets(void) {}
 
-void fn_801B6664(HybridDriver*) {}
+void SpotterOnLap(HybridDriver*) {}
 
 int IsSpotterStarted(void) { return 0; }
 

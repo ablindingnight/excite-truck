@@ -93,7 +93,7 @@ void BlendCarContact(int car, int i, const RVec3* pt, const RVec3* n);
 void GetMassListArrays(MassSet** m, ContactSet** cs, CrossSet** cc, CxEntry** cx, s32* n);
 void PostUpdateAllCars(void);
 void SetMassListFlag(int car, u8 on);
-void fn_801BF1B4(void);
+void MassListPostStep(void);
 void GetMassListWheelPos(int car, int i, ValVec3* out);
 }
 

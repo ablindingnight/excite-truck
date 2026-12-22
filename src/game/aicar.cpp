@@ -190,7 +190,7 @@ void CountAIFollower(AIDriver* d, int car) {
     }
 }
 
-int fn_80193184(AIDriver* d, int car) {
+int GetAiTalkFlag(AIDriver* d, int car) {
     AIDriver* driver = gAiDrivers[car];
     if (driver) {
         return driver->talk.f2;
@@ -2076,7 +2076,7 @@ void SteerAroundFollowedCar(AIDriver* driver, AITarget* target) {
                 driver->tail.line = LerpRange(0.0f, driver->tail.time, driver->now.lateral, passLine, currentOffset);
                 driver->tail.weight =
                     Lerp(driver->tail.weight, LerpRange(4.0f, 0.7f, 0.0f, 1.0f, driver->tail.time), 0.5f);
-                if (!fn_80193184(driver, driver->tail.car)) {
+                if (!GetAiTalkFlag(driver, driver->tail.car)) {
                     f32 base = driver->now.speed + driver->tail.relSpeed;
                     target->speed = Lerp(target->speed, Lerp(base, target->speed, 0.9f / (f32)driver->tail.count),
                                           driver->tail.weight);
