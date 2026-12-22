@@ -604,12 +604,7 @@ static inline void SurfFog(Surf* s, int n, u32* col, f32* uv) {
     f32 k = gBoneVectors[1].z;
     SubtractVec3(&d, gGxCamera.pos, gGxModelMatrix.pos);
     const Vec* r = &gGxModelMatrix.rot.x;
-    f32 x = Dot3(d.x, r[0].x, d.y, r[0].y, d.z, r[0].z);
-    f32 y = Dot3(d.x, r[1].x, d.y, r[1].y, d.z, r[1].z);
-    f32 z = Dot3(d.x, r[2].x, d.y, r[2].y, d.z, r[2].z);
-    d.x = x;
-    d.y = y;
-    d.z = z;
+    MulVecTSelf(&d, r);
     t = uv;
     for (i = 0; i < n;) {
         f32 dist = PSVECSquareDistance(p, &d);

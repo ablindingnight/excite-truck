@@ -370,12 +370,7 @@ void EndStripDraw(void) {
 void TransformWorldToScreen(const ValVec3* world_point, ValVec3* out) {
     const Vec* r = &gRenderCamera.rot.x;
     SubtractVec3(out, *world_point, gRenderCamera.pos);
-    f32 x = Dot3(out->x, r[0].x, out->y, r[0].y, out->z, r[0].z);
-    f32 y = Dot3(out->x, r[1].x, out->y, r[1].y, out->z, r[1].z);
-    f32 z = Dot3(out->x, r[2].x, out->y, r[2].y, out->z, r[2].z);
-    out->x = x;
-    out->y = y;
-    out->z = z;
+    MulVecTSelf(out, r);
     f32 depth = MaxF(gCameraNear, out->z);
     f32 k = 1.0f / (gCameraTanHalfFov * depth);
     f32 sx = k * out->x;
