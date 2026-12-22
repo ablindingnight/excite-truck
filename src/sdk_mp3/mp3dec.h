@@ -139,10 +139,10 @@ s32 MP3_DecodeBigValues(HuffState* d, u8* buf, s16* out, s32 big_values, u32 blo
 void MP3_Reorder32(u32* dst, u32* src, s32 mode);
 void MP3_IMDCT(MP3Decoder* d, s32 (*work)[32][36], s32 (*prev)[32][18], s32 (*outbuf)[32], u32* block_flags,
                MP3ChannelBuf* out);
-void fn_800C18A0(s32* in, s32* out);
-void fn_800C1984(s32* in, s32* out);
-void fn_800C1A80(s32* a, s32* b, s32* out);
-void fn_800C1C1C(s32* in, s32* out);
+void MP3_IMDCTLong(s32* in, s32* out);
+void MP3_IMDCTLongButterflies(s32* in, s32* out);
+void MP3_IMDCTLongCombine(s32* a, s32* b, s32* out);
+void MP3_IMDCT9Core(s32* in, s32* out);
 void MP3_IMDCTShortDotProducts(s32* coeff, s32* input, s32* output);
 void MP3_OverlapAddEven(s32* dst, s32* a, s32* b);
 void MP3_OverlapAddOdd(s32* dst, s32* a, s32* b);

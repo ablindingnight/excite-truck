@@ -334,7 +334,7 @@ void MP3_IMDCT(MP3Decoder* d, s32 (*work)[32][36], s32 (*prev)[32][18], s32 (*ou
             if (t1 & 1) {
                 for (sb = 0; sb < d->band_count; sb++) {
                     t0 = (sb << 4) + (sb << 1);
-                    fn_800C18A0(&out[ch].xr[t0], work[ch][sb]);
+                    MP3_IMDCTLong(&out[ch].xr[t0], work[ch][sb]);
                     if (!(sb & 1)) {
                         MP3_OverlapLongEven(work[ch][sb], prev[ch][sb], &outbuf[ch][sb], &outbuf2[ch][sb]);
                     } else {
@@ -345,7 +345,7 @@ void MP3_IMDCT(MP3Decoder* d, s32 (*work)[32][36], s32 (*prev)[32][18], s32 (*ou
             } else {
                 for (sb = 0; sb < d->band_count; sb++) {
                     t0 = (sb << 4) + (sb << 1);
-                    fn_800C18A0(&out[ch].xr[t0], work[ch][sb]);
+                    MP3_IMDCTLong(&out[ch].xr[t0], work[ch][sb]);
                     if (block_flags[ch] & 2) {
                         if (!(sb & 1)) {
                             MP3_OverlapLongEven(work[ch][sb], prev[ch][sb], &outbuf[ch][sb], &outbuf2[ch][sb]);
@@ -367,7 +367,7 @@ void MP3_IMDCT(MP3Decoder* d, s32 (*work)[32][36], s32 (*prev)[32][18], s32 (*ou
         } else if (t1 & 8) {
             for (sb = 0; sb < 2; sb++) {
                 t0 = (sb << 4) + (sb << 1);
-                fn_800C18A0(&out[ch].xr[t0], work[ch][sb]);
+                MP3_IMDCTLong(&out[ch].xr[t0], work[ch][sb]);
                 MP3_WindowMixedLongSubbands(work[ch][sb], work[ch][sb] + 17);
             }
             pa = work[ch][d->band_count - 1];
@@ -445,12 +445,12 @@ void MP3_IMDCT(MP3Decoder* d, s32 (*work)[32][36], s32 (*prev)[32][18], s32 (*ou
     }
 }
 
-/* 18-point IMDCT front end: fn_800C1984 into a stack buffer, then out[0..8] = tmp[9..17] and
+/* 18-point IMDCT front end: MP3_IMDCTLongButterflies into a stack buffer, then out[0..8] = tmp[9..17] and
  * out[18..26] = -tmp[8..0]. */
-void fn_800C18A0(s32* in, s32* out) {
+void MP3_IMDCTLong(s32* in, s32* out) {
     s32 tmp[18];
 
-    fn_800C1984(in, tmp);
+    MP3_IMDCTLongButterflies(in, tmp);
     out[0] = tmp[9];
     out[1] = tmp[10];
     out[2] = tmp[11];
@@ -471,9 +471,9 @@ void fn_800C18A0(s32* in, s32* out) {
     out[26] = -tmp[0];
 }
 
-/* 9 Q20 butterflies (in[i] with in[17 - i]) into sum/difference halves for fn_800C1A80.
+/* 9 Q20 butterflies (in[i] with in[17 - i]) into sum/difference halves for MP3_IMDCTLongCombine.
  * NonMatching: only the order of the first two loads differs. */
-void fn_800C1984(s32* in, s32* out) {
+void MP3_IMDCTLongButterflies(s32* in, s32* out) {
     s32 a[9];
     s32 b[9];
     s32 i;
@@ -487,19 +487,19 @@ void fn_800C1984(s32* in, s32* out) {
         p = p - q;
         b[i] = (s32)(((s64)p * gMp3LongImdctDifferenceWeights[i]) >> 20);
     }
-    fn_800C1A80(a, b, out);
+    MP3_IMDCTLongCombine(a, b, out);
 }
 
-/* IMDCT stage: fn_800C1C1C on both halves, then the interleaved recombination (odd outputs from the
+/* IMDCT stage: MP3_IMDCT9Core on both halves, then the interleaved recombination (odd outputs from the
  * running differences of tmp2). From DeepSeek's draft, with out[1] computed from out[0]. */
-void fn_800C1A80(s32* a, s32* b, s32* out);
-void fn_800C1C1C(s32* in, s32* out);
-void fn_800C1A80(s32* a, s32* b, s32* out) {
+void MP3_IMDCTLongCombine(s32* a, s32* b, s32* out);
+void MP3_IMDCT9Core(s32* in, s32* out);
+void MP3_IMDCTLongCombine(s32* a, s32* b, s32* out) {
     s32 tmp1[9];
     s32 tmp2[9];
 
-    fn_800C1C1C(a, tmp1);
-    fn_800C1C1C(b, tmp2);
+    MP3_IMDCT9Core(a, tmp1);
+    MP3_IMDCT9Core(b, tmp2);
 
     out[0] = tmp1[0];
     out[1] = tmp2[0] - out[0];
@@ -539,7 +539,7 @@ void fn_800C1A80(s32* a, s32* b, s32* out) {
  * like a local, not like an expression temporary. Three spellings are forced by operand order alone:
  * d35 + d62 for g, "- -d80" in the argument of h, and -(x4 + x4) + u for out[6]. */
 #define MP3_Q20(x, k) ((s32)(((s64)(x) * (k)) >> 20))
-void fn_800C1C1C(s32* in, s32* out) {
+void MP3_IMDCT9Core(s32* in, s32* out) {
     s32 t;
     s32 i0;
     s32 i1;
