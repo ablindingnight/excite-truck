@@ -260,6 +260,7 @@ f32 GetJoystickAxisValue(const Binding* binding) {
     }
     JoyStatus* pad_state = &gCurrentPads[binding->pad];
     switch (binding->type) {
+    // Pad axes use split directions for codes 0-15, inverted full range for 16-23 and full range for 24-31.
     case 2:
         switch (binding->code) {
         case 0:
@@ -328,6 +329,7 @@ f32 GetJoystickAxisValue(const Binding* binding) {
             return 0.5f * (1.0f + pad_state->ax7);
         }
         break;
+    // Test a numbered pad button or a direction mask.
     case 3:
         if (binding->code >= 0 && (u32)binding->code < 32) {
             return pad_state->buttons[binding->code] ? 1.0f : 0.0f;
@@ -335,6 +337,7 @@ f32 GetJoystickAxisValue(const Binding* binding) {
         break;
     case 4:
         return (pad_state->dir & binding->bits) ? 1.0f : 0.0f;
+    // Read the mouse axes or buttons, or check a key if keyboard bindings are enabled.
     case 5:
         switch (binding->code) {
         case 0:

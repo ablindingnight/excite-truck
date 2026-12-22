@@ -909,6 +909,7 @@ void CamRegion::Prepare(LineFollower* line) {
     int k = 0;
     int done = 0;
     seg = first;
+    // Walk the ideal line segments and solve the quadratic line-circle intersection against this camera's radius.
     do {
         int n = 0;
         double d;
@@ -952,6 +953,7 @@ void CamRegion::Prepare(LineFollower* line) {
             done = 1;
         }
     } while (!done);
+    // If no segment crossed the circle directly, fall back to binary-searching around the nearest track longitude.
     if (k == 0) {
         CamRegionPrint("failed to find intersection, using lame method");
         ILPos pos;
@@ -981,6 +983,7 @@ void CamRegion::Prepare(LineFollower* line) {
     } else {
         dual = 0;
     }
+    // Test the first midpoint. Rotate the crossings, swap the endpoints or drop the second interval as needed.
     GetLinePointAt(line, &pt.x, 0.5f * (longitudes[0] + longitudes[1]));
     d1.y = pt.y - center.y;
     d1.x = pt.x - center.x;

@@ -216,6 +216,7 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
         if (!LoadTrackVehicleMap(&vehicle, &color, GetEvent(sel)->track, which)) {
             continue;
         }
+        // Snapshot the selected contest's unlock and completion state before launching the event.
         int bi = -1;
         int ci = -1;
         int wasUnlocked = 0;
@@ -246,6 +247,7 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
         bool hadSpecial = special && IsSpecialChassisUnlocked(v->chassis);
         int hadExtreme = IsExtremeChassisUnlocked();
         int hadCareer = IsCareerComplete();
+        // Configure player slot, score limiter, and passing grade, then run the selected career event.
         FreeEvPathAssets();
         SetPlayer(0, driver, vehicle, color);
         SetPlayerName(IdentGetSlotName(IdentGetCurrentSlot()), 0);
@@ -265,6 +267,7 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
         AchSetScoreLimiter(0);
         path = getPath(which);
         LoadEvPathAssets();
+        // After any completed race, show newly unlocked vehicles, commit achievements, and record progress deltas.
         if (out.races > 0) {
             CalculateCareerPoints();
             int newBest = path->Get(bi)->Get(ci)->Best();

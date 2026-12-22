@@ -411,6 +411,7 @@ void DrawDashBarRows(int player) {
     if (gDashRightRows.count < 1) {
         return;
     }
+    // Use the viewport edges for a player and screen coordinates for the shared dashboard.
     if (player < 0) {
         right = GetScreenLeft();
     } else {
@@ -448,6 +449,7 @@ void DrawDashBarRows(int player) {
         x5 = 5.0f + x;
         f32 xr = x + w;
         ty = 1.0f + (y - h / 2.0f);
+        // Render each queued row by type (labels, counters, blinking ratios, progress/speed bars, or button prompts).
         switch (row->type) {
         case 1:
             DrawFormattedString(1.1f, GetDashTextColor(row->a), 0x12, x9, ty, "%s", row);
@@ -509,6 +511,7 @@ void DrawDashBarRows(int player) {
         maxSlide = MaxF(maxSlide, row->slide);
         y -= h - 1.0f;
     }
+    // The final width and height queries use row type zero and discard their results.
     int part = GetDashRowPart(0);
     int part2 = GetDashRowPart2(0);
     GetPictureWidth(gDashRightRows.art, part);

@@ -1095,6 +1095,7 @@ void UpdateInterludeAiOrders(void) {
             pos.x = car->mtx.pos.x;
             pos.y = car->mtx.pos.z;
             line->Update(&pos);
+            // Compute steering target per standing order (world point, ideal line lookahead, or offset from lead car).
             if (order->kind != kIlHowDonut && order->kind != kIlHowPark) {
                 int ahead = 1;
                 IV2 tgt(0.0f, 0.0f);
@@ -1129,6 +1130,7 @@ void UpdateInterludeAiOrders(void) {
                 FromGround(&to, &tgt);
                 f32 side = PSVECDotProduct(&to, &car->mtx.rot.x);
                 SetCarSteerInput(car, Clamp(0.1f * side + 0.9f * -car->avel.y, -1.0f, 1.0f));
+                // Follow orders regulate throttle and brake using the catchup acceleration solver.
                 if (order->kind == kIlHowFollow || order->kind == kIlHowLineFollow) {
                     ValVec3 rel;
                     SubtractVec3(&rel, lead->mtx.pos, car->mtx.pos);
@@ -1156,6 +1158,7 @@ void UpdateInterludeAiOrders(void) {
                     }
                 }
             }
+            // Apply full-throttle spin for donut orders or simple proportional speed hold for non-follow orders.
             if (order->kind == kIlHowDonut) {
                 SetCarThrottle(car, 1.0f);
                 SetCarBrake(car, 0.0f);
@@ -2285,6 +2288,7 @@ const char* GetNthPackedString(const char* strings, int n) {
 void WriteInterludeEvent(const InterludeEvent* event, int fd) {
     FilePrintf(fd, "\ttable action\r\n");
     FilePrintf(fd, "\t\tt\t%.2f\r\n", event->time);
+    // Serialize camera, effect, and sound event fields in interlude .val table syntax.
     switch (event->type) {
     case kIlEventDebug: {
         const DebugEvent* d = (const DebugEvent*)event;
@@ -2319,6 +2323,7 @@ void WriteInterludeEvent(const InterludeEvent* event, int fd) {
         FilePrintf(fd, "\t\tsample\t%u\r\n", sound_event->sample);
         break;
     }
+    // Serialize vehicle movement, AI think orders, wait triggers, and overlay text events.
     case kIlEventTeleport: {
         const TeleportEvent* t = (const TeleportEvent*)event;
         FilePrintf(fd, "\t\ttype\tteleport\r\n");

@@ -776,6 +776,7 @@ void InitializeRacePhysics(MemBuffer* bodies) {
     int i;
     MemStream* s;
     int pass;
+    // Reset core managers, RNG seeds, centerline follower, and player view slots.
     ClearUpdateList();
     gCarElemCount = *GetPhysicsSeed();
     CreateCarManagers();
@@ -797,6 +798,7 @@ void InitializeRacePhysics(MemBuffer* bodies) {
     gPhysPlayerCount = LeagueGetPlayerCount();
     gNextPhob = 0;
     KeepSystemAlive();
+    // Load track geometry, collision/audio/FX subsystems, awards, arena master, and track solution.
     ResetPhysReplay();
     InitPhobList();
     InitializeCollisionSoundManager();
@@ -836,6 +838,7 @@ void InitializeRacePhysics(MemBuffer* bodies) {
     gPhysicsTickMessageBuffer.queue.size = 0;
     gPhysMsgBuffer.size = 0;
     gPhysEventBuffer.size = 0;
+    // Rewind the object stream for each of three passes before setting up replay, cameras and state packets.
     s = CreateMemStream(bodies);
     InitializeCornerPool();
     KeepSystemAlive();

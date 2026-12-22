@@ -631,6 +631,7 @@ extern "C" void DrawTrackMusicMenu(void) {
         step.y = 0.0f;
         cursor.x = 0.0f;
         cursor.y = 0.0f;
+        // Measure row spacing and cursor offset from the layout, then draw up to ten songs on this page.
         name = gTrackMusicLayout->Find("item0");
         num = gTrackMusicLayout->Find("num0");
         next = gTrackMusicLayout->Find("item1");
@@ -676,6 +677,7 @@ extern "C" void DrawTrackMusicMenu(void) {
             DrawTextElementf(&nameBox, "%s", buf);
             DrawTextElementf(&numBox, "%d.", i + 1);
         }
+        // Draw the Default / Default All and (when MP3s exist) Random / Random All option buttons.
         {
             TextElem *opt = gTrackMusicLayout->Find("default_item");
             if (opt != 0) {
@@ -749,6 +751,7 @@ extern "C" void DrawTrackMusicMenu(void) {
                 }
             }
         }
+        // Draw the footer prompts, page counter, and left/right page arrows.
         DrawTextElemDefault(gTrackMusicLayout->Find("select_song_prompt"));
         DrawLayoutTextF(gTrackMusicLayout, "page_count", "%d / %d", gTrackMusicPage + 1, gTrackMusicPageCount);
         DrawTextElemDefault(gTrackMusicLayout->Find("page_label"));

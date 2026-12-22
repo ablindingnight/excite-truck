@@ -1807,6 +1807,7 @@ void BoxSphereShape::CollideGround(void) {
     at.x = this->world_center.x;
     at.y = this->world_center.y;
     at.z = this->world_center.z;
+    // Probe below the box center. Surface 7 selects water handling. Other hits test all eight corners.
     if (ProjectPointToGround(rb->hint, &at, &pos, &nrm, &surf, GetRadius() + 1.5f)) {
         if (surf == 7) {
             if (!this->in_water) {
@@ -1841,6 +1842,7 @@ void BoxSphereShape::CollideGround(void) {
                 SubtractVec3(&d, pos, w);
                 f32 depth = PSVECDotProduct(&d, &nrm);
                 RVec3* acc = &slip[i];
+                // Limit friction from corner slip and velocity, then apply any positive normal impulse.
                 if (depth > 0.0f) {
                     rb->VelAt(&vel, &w);
                     f32 vn = PSVECDotProduct(&vel, &nrm);
@@ -1885,6 +1887,7 @@ void BoxSphereShape::CollideGround(void) {
             slip[i].z = 0.0f;
         }
     }
+    // Water drag has linear and quadratic terms. A sine wave varies the depth used for buoyancy.
     if (this->in_water) {
         RVec3 bv;
         RVec3 drag;

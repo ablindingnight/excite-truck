@@ -983,6 +983,8 @@ void ArtWidget::Draw(void) {
     CalculateScreenPosition(&x, &y, left, top);
     mode = this->mode;
     {
+        // Modes 0 and 1 scroll solid strips. Mode 9 draws a bar with optional end caps and mode 8 pulses icons.
+        // Modes 3 and 6 draw static art, modes 2, 4 and 5 draw text, and mode 7 fills a rectangle.
         switch (mode) {
         case 0:
         case 1:
@@ -1015,6 +1017,7 @@ void ArtWidget::Draw(void) {
             }
             break;
         case 8:
+            // Even frame indices pulse gently in size on a 1-second sine cycle.
             pulseImage = this->image;
             if (pulseImage != 0) {
                 pulseWatch = watched;
@@ -1058,6 +1061,7 @@ void ArtWidget::Draw(void) {
             }
             break;
         case 2:
+            // The remaining modes scroll text along either axis, draw a marquee or fill a rectangle.
             shaderImage = font;
             if (shaderImage != 0) {
                 DrawTextScrollingX(text, shaderImage, x, y, zero, scale, color, 9, (float) index, time, (60.0f));

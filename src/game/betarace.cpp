@@ -1292,6 +1292,7 @@ int FinishAnimation::Update(const CarResult* result, const StuntList* stunts, s3
     } else {
         title.Set(GetLocalizedString("ResultsOverlay:WINNING_BONUS"));
     }
+    // Format placement, animated finish-bonus tally, base/total scores, grades, and stunt breakdown rows.
     place_bonus = result->bonus;
     shown = 0;
     if (place_bonus && bonusStart > 0.0f) {
@@ -1327,6 +1328,7 @@ int FinishAnimation::Update(const CarResult* result, const StuntList* stunts, s3
         SafeStrCopy(stuntLabel[i].s, "", sizeof(stuntLabel[i].s));
         SafeStrCopy(stuntValue[i].s, "", sizeof(stuntValue[i].s));
     }
+    // Pause the finish overlay after the bonus animation and wait for go before playing the exit.
     anim->Update();
     switch (state) {
     case 0:
@@ -2730,6 +2732,7 @@ inline void BetaMaster::Update(void) {
         stars[i]->Update();
     }
     found = 0;
+    // Start pre-race audio during the lead-in and start the race timer at the green flag outside tutorials.
     lead = GetTimeToGreenFlag();
     if (!prerace_started && lead < 8.0f) {
         prerace_started = 1;
@@ -2744,6 +2747,7 @@ inline void BetaMaster::Update(void) {
     if (coins.enabled) {
         UpdatePickups();
     }
+    // Check timeouts, enable pickups, award ring bonuses and advance player finish overlays.
     for (int i = 0; i < gCarBodyCount; i++) {
         BetaCar* beta_car = &cars[i];
         beta_car->Update(&stars, &puddles);
@@ -2803,6 +2807,7 @@ inline void BetaMaster::Update(void) {
         timer.running = 0;
         StopSound(timer.tick);
     }
+    // Advance the race countdown clock, play tick/timeout audio, and update the turtle catchup state.
     if (timer.running) {
         timer.now += 0.016683351f;
         if (timer.Expired()) {

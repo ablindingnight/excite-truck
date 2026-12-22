@@ -419,6 +419,7 @@ void CarBody::Init(BodyDesc* d) {
     if (!AreRivalsEnabled()) {
         state_block = 0;
     }
+    // Load chassis parameters from physics.val, converting head positions from inches to meters and pitch to radians.
     SafeSprintf(path, 0x50, "%s.car/physics.val", def.vehicleName);
     ValueTable* table = LoadValueTable(path);
     ValueNode* chassis = table->FindChild("Chassis");
@@ -452,6 +453,7 @@ void CarBody::Init(BodyDesc* d) {
         wheels[i].compression_limit_y = In(axle->GetFloat("max_compression", 8.0f)) - wheels[i].radius;
         setup.wheels[i].radius = wheels[i].radius;
     }
+    // Convert the setup mass back to lb and the moments of inertia to lb*ft^2 for the rigid body.
     cd->mass = setup.mass / 0.4545f;
     cd->ix = setup.mx / (0.4545f * 0.305f * 0.305f);
     cd->iy = setup.my / (0.4545f * 0.305f * 0.305f);
@@ -478,6 +480,7 @@ void CarBody::Init(BodyDesc* d) {
     if (type == 'ACAR') {
         setup.torqueBalance = 0.75f;
     }
+    // Push the tuned setup into the physics solver, copy wheel anchors, and create collision, damage, mesh, and audio.
     setupA = setup;
     setupB = setupA;
     ApplyCarSetupToPhysics(index, &setupA);
@@ -2108,6 +2111,7 @@ void CarBody::FillDrawState(u8* buf) {
     if (!NearZero(this->damage)) {
         flags |= 0x20;
     }
+    // Copy the driving and damage state, then update the turbo time and model flags.
     draw_state->engine_rpm = this->engineRpm;
     draw_state->speedXZ = sqrt(Sq(vel.x) + Sq(vel.z));
     draw_state->steer_amount = this->steerAmount;
@@ -2148,6 +2152,7 @@ void CarBody::FillDrawState(u8* buf) {
     draw_state->sway_angle.x = this->sway_angle.x;
     draw_state->sway_angle.y = this->sway_angle.y;
     draw_state->sway_angle.z = this->sway_angle.z;
+    // Interpolate each wheel's suspension position and spin across the current physics tick, tracking max body sink.
     f32 sink = 0.0f;
     CarDrawWheel* wheels = draw_state->wheels;
     CbWheel* wheel = this->wheels;
@@ -2200,6 +2205,7 @@ void CarBody::FillDrawState(u8* buf) {
     draw_state->alpha = this->light_scale;
     draw_state->scale = this->scale;
     draw_state->placement_serial = this->placement_serial;
+    // Refresh damage visuals, lift the chassis and parts out of any wheel over-compression, and update flapping parts.
     UpdateCarDamageModel(this, draw_state);
     if (sink > 0.01f) {
         AddScaledVec3(&draw_state->pose.pos, draw_state->pose.pos, draw_state->pose.rot.y, sink);

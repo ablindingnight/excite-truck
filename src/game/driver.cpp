@@ -426,6 +426,7 @@ void LoadVehicle(ValueNode* node) {
     magical = node->GetBool("is_magical_car", 0);
     no_ai = node->GetBool("no_ai", 0);
     base_name = NULL;
+    // Link extreme variants ("_e") back to their base chassis in both directions.
     if (extreme) {
         char base[0x40];
         char* suffix;
@@ -452,6 +453,7 @@ void LoadVehicle(ValueNode* node) {
     } else {
         vehicle->base = vehicle->id;
     }
+    // Resolve the localized car name and parse body_color1..N swatches (falling back to DEFAULT_COLOR).
     SafeStrCopy(vehicle->display_name,
                 node->GetString("display_name", base_name != NULL ? base_name : vehicle->chassis),
                 sizeof(vehicle->display_name));
@@ -476,6 +478,7 @@ void LoadVehicle(ValueNode* node) {
     }
     vehicle->default_color = node->GetInt("default_body_color_idx", 0) - 1;
     vehicle->car_class = FindCarClassByChassis(vehicle->chassis);
+    // Build capability flags and toggleable model-group bitmask from group_1..N entries.
     vehicle->flags = 0;
     if (node->GetBool("is_trailer", 0)) {
         vehicle->flags |= VEHICLE_TRAILER;

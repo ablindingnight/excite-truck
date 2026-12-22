@@ -1119,6 +1119,7 @@ extern "C" const char* gLastMappedLayoutName;
 extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int y, int flags, int widgetWindow) {
     UIStyle* styles = map->styles;
     UILayout* layout;
+    // Load or build the layout, apply its optional camera, and size the window to any background image.
     if (map->name) {
         if (StartsWithDollar((u8*)map->name)) {
             layout = BuildMenuLayout(map);
@@ -1170,6 +1171,7 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
         for (d = map->back->descs; d->type != kWidgetEnd; d++) {
         }
     }
+    // Insert "__first" custom widgets before the optional back layout and the main layout.
     int i;
     for (i = 0; styles[i].kind != 0x7B; i++) {
         UIStyle* s = &styles[i];
@@ -1192,6 +1194,7 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
     for (d = layout->descs; d->type != kWidgetEnd; d++) {
         CreateWidgetFromDesc(win, d, styles);
     }
+    // Wire up hotkeys, window lifecycle/fade callbacks, and trailing custom handlers.
     int haveBack = 0;
     for (i = 0; styles[i].kind != 0x7B; i++) {
         UIStyle* s = &styles[i];

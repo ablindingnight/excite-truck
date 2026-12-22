@@ -445,6 +445,7 @@ void RacingOverlay::Draw(void) {
     if (!gRaceInfo->flags) {
         return;
     }
+    // Update the viewport. During a crash orbit only the optional boost gauge can be drawn.
     if (gRaceInfo->view != view) {
         Enter();
     }
@@ -472,6 +473,7 @@ void RacingOverlay::Draw(void) {
             }
         }
     }
+    // Draw place, lap counter, player damage bar, and recent opponent-hit damage bars.
     if (gRaceInfo->flags & 2) {
         DrawLayoutTextF(layout, "place_numerator", "%d", gRaceInfo->stats->place);
         DrawLayoutTextF(layout, "place_suffix", "%s", GetOrdinalSuffix(gRaceInfo->stats->place));
@@ -509,6 +511,7 @@ void RacingOverlay::Draw(void) {
             }
         }
     }
+    // Draw lap splits, wrong-way/try-again warnings, standings, score, track map or progress bar, and action text.
     if ((gRaceInfo->flags & 0x40) && gRaceInfo->numViews < 3) {
         UpdateLapInfo();
     }

@@ -228,6 +228,7 @@ void LoadAnimationFrameData(AnimInst* a, f32 dt) {
         if (a->buf) {
             UpdateStreamBuf(a->buf);
         }
+        // Stream and unpack 64-bit keyframes (resident or from stream buffer) until caught up with playback time.
         while (a->frame < r->numFrames) {
             AnimKey k;
             if (a->lastFrame != a->frame) {
@@ -250,6 +251,7 @@ void LoadAnimationFrameData(AnimInst* a, f32 dt) {
                 f32 c = AMIN(1.0f, Dequant(time_code, 0.0f, 65535.0f));
                 c = MaxF(c, 0.0f);
                 k.t = Lerp(0.0f, 17.05f, c);
+                // Bone codes above zero store 12 bits per quaternion component. Code zero stores 16 bits per root axis.
                 if (bone_code != 0) {
                     u32 qz = ((u32)(v >> 32) >> 4) & 0xFFF0;
                     u32 qy = ((u32)(v >> 28) & 0xFFF) << 4;
@@ -302,6 +304,7 @@ void LoadAnimationFrameData(AnimInst* a, f32 dt) {
             InitializeAnimationInstance(a, r, 0.0f);
         }
     }
+    // Interpolate each bone pose between its bracketing keyframes (normalized quaternion lerp, or linear for root).
     for (int i = 0; i < a->numBones + 1; i++) {
         BoneKey* bone_key = &a->bones[i];
         f32 t0 = bone_key->t0;

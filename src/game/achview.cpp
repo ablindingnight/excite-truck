@@ -358,6 +358,7 @@ int RenderAchievementViewer(AchView* av) {
     SetTrophy(&back, av->q.category, av->level);
     char toNext[0x20];
     SafeSprintf(toNext, 0x20, "%d %s", av->q.total - av->q.profile, GetLocalizedString("Achievements:UP") + 1);
+    // Populate per-category highlight colors and level pointers (active category uses live tallying level).
     s32 iconColor[7];
     s32 barColor[7];
     s32 levels[7];
@@ -381,6 +382,7 @@ int RenderAchievementViewer(AchView* av) {
     if (av->counting && av->levelUp) {
         SetUiAnimFile("a_ep_achieve_new.val");
     }
+    // Bind front/back trophy previews, active category stats, and all seven category level bars.
     MenuItem items[] = {
         MenuItem(AchViewTick),
         MenuItem("achievement_custom", 5, av, 0, 0),
@@ -437,6 +439,7 @@ int RenderAchievementViewer(AchView* av) {
     if (av->counting) {
         SkipWindowCloseSound();
     }
+    // On result -2, wait for a level-up tally to reach 1.5 before returning.
     int dialog_result = UIDoMappedDialog(&desc, -999, -999, 1);
     int wait = 1;
     while (wait) {

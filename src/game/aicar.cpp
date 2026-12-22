@@ -493,6 +493,7 @@ void AIDriver::Reset(void) {
     f32 reset_time = gPhysicsTime;
     gAiDistanceAccumulator = 0.0f;
     gAiPackOffTrackMode = GetPhysicsMode() == kPhysModePackOffTrack;
+    // Clear the race state and put past event times well before the start.
     memset(&aim, 0, sizeof(aim));
     memset(&drive, 0, sizeof(drive));
     memset(&avoid, 0, sizeof(avoid));
@@ -553,6 +554,7 @@ void AIDriver::Reset(void) {
     avoid.left.valid = 0;
     s32* f = &ideal->il.mode;
     BuildKind build = BuildMode();
+    // In retail builds, clear avoidance, tailing, wander, and passing state explicitly.
     if (build == kBuildRetail) {
         onOffsetLine = 0;
         avoid.push = 0.0f;
@@ -582,6 +584,7 @@ void AIDriver::Reset(void) {
         tail.count = 0;
         *f = 0;
     }
+    // Attach player cars to the lines and reset the follower position if takeover requires it.
     if (body->def.type == kCarPlayer) {
         AttachCarToLines(index);
         int take = 0;
