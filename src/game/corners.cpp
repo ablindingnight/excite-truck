@@ -107,12 +107,8 @@ void Corner::Hit(RigidBody* body) {
             k = MaxF(0.0f, k);
         }
         ScaleVector(&imp, n, k);
-        f32 massv = body->mass;
-        f32 c = -3.0f * massv;
-        ScaleVector(&fr, tangent_velocity, c);
-        f32 curMass = body->mass;
-        f32 c2 = -30.0f * curMass;
-        AddScaledVec3(&fr, fr, vel, c2);
+        ScaleVector(&fr, tangent_velocity, -3.0f * body->Mass());
+        AddScaledVec3(&fr, fr, vel, -30.0f * body->Mass());
         f32 fm = PSVECMag(&fr);
         f32 lim = k * friction;
         lim = MaxF(lim, 4.45f);
