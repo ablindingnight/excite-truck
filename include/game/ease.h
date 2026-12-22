@@ -1,6 +1,7 @@
 #ifndef GAME_EASE_H
 #define GAME_EASE_H
-// Odd smoothstep: -2|x|^3 + 3x^2 with the sign of x, clamped to -1..1 (used by camera, UI, and race modes).
+// Odd smoothstep: -2|x|^3 + 3x^2 with the sign of x, clamped to -1..1 (used by cammgr, camfov, namedcam,
+// caruimod, loading, mroll, betarace, chalpath, ringchal and zone). Twelve more files call it.
 #include "types.h"
 
 // modeinl.cpp holds the copy the linker kept. Helper name unproven

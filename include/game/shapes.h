@@ -9,7 +9,8 @@
 #include "game/sphcoll.h"
 #include "game/maxf.h"
 
-// Collision shape hierarchy (defined in sphcoll.cpp; used by cars, obstacles, and world geometry).
+// Collision shape hierarchy (defined in sphcoll.cpp; used by carbody, wheel, obstacles,
+// trackobj, pmesh and world).
 // Class and field names unproven unless noted.
 
 class PSys;

@@ -1,7 +1,7 @@
 #ifndef GAME_V2_H
 #define GAME_V2_H
-// 2D point/vector helpers extending common.h's plain V2 with constructors (V2C; used by idealline,
-// arenabnd, and AI math).
+// 2D point/vector helpers extending common.h's plain V2 with constructors (V2C; used by arenabnd,
+// aicar, aiobst, aiutil and deity).
 #include "game/common.h"
 #include "game/valvec3.h"
 #include <math.h>

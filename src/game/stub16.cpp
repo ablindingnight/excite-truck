@@ -1,4 +1,4 @@
-// A stripped unit: 21 empty virtual stubs and its statics.
+// A stripped unit: 21 C-linkage network and race hooks with empty bodies or fixed return values, and its statics.
 // Called by: app, carinfo, escape, gameloop, netcar, phystask. Names are guesses.
 #include "game/common.h"
 

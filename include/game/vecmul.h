@@ -1,7 +1,7 @@
 #ifndef GAME_VECMUL_H
 #define GAME_VECMUL_H
 // 3-vector by 3x3 row-matrix multiply (MulVec, alias-safe) and 3-float setter (SetVec; used by
-// particle and lighting units).
+// fire, sparks, stuntpart, carlights and playcar). Other files call them too.
 #include <revolution/MTX/vectype.h>
 #include "game/mathutil.h"
 #include "game/valvec3.h"

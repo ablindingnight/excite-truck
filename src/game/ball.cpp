@@ -1,7 +1,8 @@
 // Ball: the "Ball" physics object, a rigid sphere ("ball-volume") parked under the track per car.
 // A player drops or throws it ("Arming" -> "Press" status), and it explodes on a hard enough hit,
 // pushing every body within range away ("explode.sfx"). Registered via assoc as an IBallListener.
-// Called by: phystask, playcar. Names are guesses apart from the strings.
+// Called by: phystask. Its body table creates the ball with CreateBall. playcar finds the ball through assoc
+// and sends it input as an IBallListener. Names are guesses apart from the strings.
 #include "game/mem.h"
 #include "game/physics.h"
 #include "game/idealline.h"

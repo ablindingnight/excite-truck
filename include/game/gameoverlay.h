@@ -1,6 +1,7 @@
 #ifndef GAME_GAMEOVERLAY_H
 #define GAME_GAMEOVERLAY_H
-// Base interface for full-screen and per-player HUD overlays (used by overlay and racing). Names unproven.
+// Base interface for full-screen and per-player HUD overlays (used by overlay; racingoverlay.h derives
+// RacingOverlay from it). Names unproven.
 #include "game/common.h"
 
 // Camera: common.h's ValMatrix.

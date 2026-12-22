@@ -1,6 +1,6 @@
 #ifndef GAME_W3_H
 #define GAME_W3_H
-// Three-word copy helper struct (used by modeinl and sphcoll). Names unproven.
+// Three-word copy helper struct (used by modeinl). Names unproven.
 #include "game/common.h"
 
 struct W3 {

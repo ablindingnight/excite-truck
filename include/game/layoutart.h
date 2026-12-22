@@ -1,7 +1,8 @@
 #ifndef GAME_LAYOUTART_H
 #define GAME_LAYOUTART_H
 
-// Convenience helpers for drawing named ILayout art and text elements (used by HUD and race modes).
+// Convenience helpers for drawing named ILayout art and text elements (used by betarace, crashmode,
+// ringchal and stdoverlay).
 
 #include "game/ilayout.h"
 
