@@ -227,9 +227,7 @@ void ComputeFrictionImpulse(RVec3* out, const RVec3* contact_point, const RVec3*
     SubtractVec3(&rel, rel, normal_velocity);
     ScaleVector(&f, rel, -1000.0f);
     f32 mag = PSVECMag(&f);
-    f32 fb = other_shape->Skin();
-    f32 fa = shape->Skin();
-    f32 lim = 0.5f * friction_scale * (fa + fb);
+    f32 lim = 0.5f * friction_scale * (shape->Skin() + other_shape->Skin());
     if (mag > lim) {
         f32 k = lim / mag;
         ScaleVector(&f, f, k);
@@ -407,9 +405,7 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
         f32 j = -(1.0f + e) * PSVECDotProduct(rp, normal) / (ima + imb + VDot(normal, &tt));
         ScaleVector(&J, *normal, j);
         // Add clamped tangential friction impulse along the sliding velocity.
-        f32 fq2 = other_shape->Skin();
-        f32 fp2 = shape->Skin();
-        f32 mu = 0.5f * (fp2 + fq2);
+        f32 mu = 0.5f * (shape->Skin() + other_shape->Skin());
         AddScaledVec3(&tv, rel, *normal, -vn);
         f32 tl = PSVECMag(&tv);
         if (tl > 0.05f) {

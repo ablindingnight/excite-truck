@@ -2042,9 +2042,7 @@ void ListBox::Update(void) {
         this->elapsed += GetUIFrameTime();
         float elapsed = this->elapsed;
         if (elapsed < (0.0f) || elapsed >= (0.15f)) {
-            float remaining = this->elapsed - (0.15f);
-            float cap = (-0.15f);
-            this->elapsed = MaxF(cap, remaining);
+            this->elapsed = MaxF(-0.15f, this->elapsed - 0.15f);
             SetListViewport(view, view->start + direction);
             if (direction < 0)
                 *selected = view->start;
