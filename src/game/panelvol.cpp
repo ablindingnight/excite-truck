@@ -92,25 +92,6 @@ void SetRMtxIdentity(ValMatrix* m);
 
 }
 
-static inline void Orthonormalize(Mat3* m) {
-    RVec3 a(m->x.x, m->x.y, m->x.z);
-    RVec3 b;
-    RVec3 c(m->z.x, m->z.y, m->z.z);
-    PSVECCrossProduct(&c, &a, &b);
-    PSVECNormalize(&a, &a);
-    PSVECNormalize(&b, &b);
-    PSVECCrossProduct(&a, &b, &c);
-    m->x.x = a.x;
-    m->x.y = a.y;
-    m->x.z = a.z;
-    m->y.x = b.x;
-    m->y.y = b.y;
-    m->y.z = b.z;
-    m->z.x = c.x;
-    m->z.y = c.y;
-    m->z.z = c.z;
-}
-
 inline PanelVol::PanelVol(void) {
     owner = 0;
     model = -1;
@@ -169,7 +150,18 @@ inline void SetCollVolumeMatrix(CollVolume* volume, const ValMatrix* m) {
 
 inline s16* GetVolumeGroundHint(CollVolume* volume) { return volume->hint; }
 
-inline void OrthonormalizeMatrix(Mat3* m) { Orthonormalize(m); }
+inline void OrthonormalizeMatrix(Mat3* m) {
+    Mat3 basis;
+    basis.x.Set(m->x.x, m->x.y, m->x.z);
+    basis.z.Set(m->z.x, m->z.y, m->z.z);
+    PSVECCrossProduct(&basis.z, &basis.x, &basis.y);
+    PSVECNormalize(&basis.x, &basis.x);
+    PSVECNormalize(&basis.y, &basis.y);
+    PSVECCrossProduct(&basis.x, &basis.y, &basis.z);
+    m->x.Set(basis.x);
+    m->y.Set(basis.y);
+    m->z.Set(basis.z);
+}
 
 inline void ResetMat3Scale(Mat3* m) { m->SetScale(1.0f); }
 
