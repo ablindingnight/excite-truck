@@ -305,6 +305,7 @@ s32 RunWindow(Window* w) {
     SetScanlineEffect(0);
     gUiWindowOpened = 1;
     GetMouseState(&gPointerX, &gPointerY, &b);
+    // Open the window, save the previous active window, and configure its fade-in rate.
     fade[0] = 0.0f;
     prev = gActiveWindow;
     gActiveWindow = w;
@@ -324,6 +325,7 @@ s32 RunWindow(Window* w) {
     t = FAbs(fade[0]) <= __float_epsilon[0] ? 1.0f : 0.0f;
     started = 0;
     gWidgetWindowFade = t;
+    // Run the active update/fade-in loop until a widget sets a result or the race aborts.
     while (!gWidgetWindowHasResult) {
         UpdateGlobalTime();
         if (gActiveWindow) {
@@ -359,6 +361,7 @@ s32 RunWindow(Window* w) {
     } else {
         SetUiAnimeReverse();
     }
+    // Reverse UI animations, play the fade-out loop, then close widgets and restore the prior window.
     CallWindowFade(w, 0, fade, 0.0f);
     rateOut = 1.0f / MaxF(fade[1], 0.01f);
     tOut = 1.0f;

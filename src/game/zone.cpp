@@ -2005,6 +2005,7 @@ inline void ZoneMaster::UpdateCars(void) {
                 if (zone_car->bonusT < 0.0f) {
                     zone_car->bonusT = now;
                 }
+                // Check either bonus-ring gates or standard score gates (advancing level on quota).
                 if (zone_car->gate->ring) {
                     switch (CheckGateCrossing(zone_car, i)) {
                     case 0:
@@ -2085,6 +2086,7 @@ inline void ZoneMaster::UpdateCars(void) {
                     }
                     }
                 }
+                // Tick down the remaining clock, check sudden-death timeout, and pop expired ring bonuses.
                 zone_car->clock = MaxF(Boosting(GetRaceCarRec(i)) ? 0.5f : 0.0f, zone_car->clock - 0.016683351f);
                 if (!zone_car->AddTime(-0.016683351f) && !missflag->Playing()) {
                     missflag->Play();
@@ -2107,6 +2109,7 @@ inline void ZoneMaster::UpdateCars(void) {
             if (perfect_level_timer.Active() && level_timer.Active()) {
                 level_timer.Start();
             }
+            // Finish the run on final level, timeout, or zero lives and bank the remaining-time bonus.
             if (finished || NearZero(zone_car->timeLeft) || gZoneTuning.highestLevel == level || zone_car->lives < 0) {
                 if (NearZero(zone_car->timeLeft)) {
                     hud.SetTimedOut();

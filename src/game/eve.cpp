@@ -276,6 +276,7 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
 
     memset(t, 0, sizeof(Track));
     t->index = index;
+    // Resolve the track's league, name, car class, and optional chassis allow-list.
     ClearStringList(leagues, sizeof(leagues));
     for (i = 0; i < 4; i++) {
         const char* name = GetLeague(i)->name;
@@ -315,6 +316,7 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
         }
     }
     t->node = node;
+    // Reject contest-only keys at track scope and ensure speed_factor/skill_range appear together.
     CheckNoField("event_type", node, t->title);
     CheckNoField("laps", node, t->title);
     CheckNoField("drivers", node, t->title);
@@ -326,6 +328,7 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
             GamePanic("eve: Eve %s must have both speed_factor and skill_range or neither", t->title);
         }
     }
+    // Parse each child "contest" node into gEventTable with its event type, driver cap, and terrain mask.
     terrain = node->GetInt("terrain_mask", 0);
     for (j = 0; (child = node->GetChildAt(j)) != NULL; j++) {
         if (strcasecmp(child->GetName(), "contest") == 0) {

@@ -911,6 +911,7 @@ static inline void StartTally(ScoreAccumulator& acc, IContest* contest, int delt
 int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath* path) {
     int diff = br->Difficulty();
     ScoreAccumulator acc;
+    // Flag auto-exit and cup advancement when a newly earned cup or unlock triggers.
     if (res->newly[2]) {
         int i;
         for (i = 0; i < path->Count(); i++) {
@@ -948,6 +949,7 @@ int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath*
             cur++;
         }
     }
+    // Populate up to five event bars, attach the score tally to an improved event, and queue track maps.
     for (int i = 0; i < n; i++) {
         IContest* c = br->Get(i);
         if (res->improved && c->EventId() == res->event) {
@@ -1027,6 +1029,7 @@ int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath*
         MenuItem(EvPathTick),
         sMenuEnd,
     };
+    // Run the cup-event selection dialog, return the chosen slot, and clear browse state.
     const char* layout = "ep_chevent.lyt";
     MenuDesc desc = {layout, items, PollFrontEndSelectionMenu, 0, 0};
     if (res->improved) {

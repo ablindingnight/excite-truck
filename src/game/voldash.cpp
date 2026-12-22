@@ -161,6 +161,7 @@ void DrawVolumeDash(void) {
     if (gVolumeDashDrawCallback != 0) {
         gVolumeDashDrawCallback();
     }
+    // Set up the overlay camera, dark translucent backdrop, and localized volume menu title.
     ResetTransformMatrix(&camera);
     SetRenderCamera(&camera);
     SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
@@ -169,6 +170,7 @@ void DrawVolumeDash(void) {
     if (gVolumeDashLayout != 0) {
         DrawLayoutTextF(gVolumeDashLayout, "title", "%s", GetLocalizedString("Volume:TITLE"));
     }
+    // Draw each menu row (Music, Effects, SD Card) with its button panel, pulse glow, and text.
     const char* labels[] = {"Volume:MUSIC", "Volume:EFFECTS", "Volume:SD_CARD"};
     if (gVolumeDashLayout != 0) {
         for (long i = 0; i < sizeof(labels) / sizeof(labels[0]); i++) {
@@ -218,6 +220,7 @@ void DrawVolumeDash(void) {
                     DrawLayoutArtPart(gVolumeDashLayout, &glow, "menu_artset", 1);
                 }
             }
+            // Animate and fade the left/right adjustment arrows for the currently selected row.
             if (selected && i >= 0 && (i < 5 || i == 4)) {
                 int canDec = 1;
                 int canInc = 1;

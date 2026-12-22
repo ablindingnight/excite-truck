@@ -292,6 +292,7 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
     f32 dist = carDistance + off;
     f32 lift = c->car->chase_camera_height;
     int air = c->car->terrain_launch_time > 0.0f;
+    // Reset blend state and snap the trailing camera position on mode reset or terrain launch.
     if (c->reset || air) {
         c->blendTime = 0.0f;
         if (!IsCameraModeValid(prev) && mode != 23) {
@@ -333,6 +334,7 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
                         (lift + Lerp(GetCamModeTargetHeight(c->blendFromMode), GetCamModeTargetHeight(mode), ease));
     c->pose = c->trailPose;
     SetupCameraLookAt(c->pose.pos, tgt, c, RVec3(0.0f, 1.0f, 0.0f));
+    // Swing the camera laterally toward the car's velocity direction before applying speed-based pullback.
     d.Set(0.0f, 0.0f, 0.0f);
     int still = 0;
     if (PSVECDotProduct(&c->vel, &c->vel) < 1.0f) {
@@ -373,6 +375,7 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
     AddScaledVec3(&c->pose.pos, tgt, c->pose.rot.z, back);
     c->trailPose = c->pose;
     c->pose.pos.y = c->pose.pos.y - 0.1f;
+    // Mirror the camera in front of the car during look-back, then snap above ground and smooth eye lift.
     if (seven || c->car->look_back) {
         ScaleVector(&c->pose.pos, c->carFrame.pos, 2.0f);
         SubtractVec3(&c->pose.pos, c->pose.pos, c->trailPose.pos);

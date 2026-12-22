@@ -535,6 +535,7 @@ void HybridDriver::UpdateControls(void) {
         frame = rec->cap - 1;
     }
     rec->buf = rec->start + frame;
+    // Pack quantized steering/pedal/tilt inputs during replay recording, or pause at end of playback.
     if (IsReplayRecording()) {
         if (frame >= rec->pos) {
             gRecordedFrameCount = rec->pos = frame + 1;
@@ -561,6 +562,7 @@ void HybridDriver::UpdateControls(void) {
     if (body->airborne) {
         this->rec->PushTiltHistory();
     }
+    // Decide whether the human driver or AI driver currently controls this car.
     if (!lbl_8055E529) {
         bool late = gPhysicsTime - body->placement_time < 0.4f;
         if (info->mode == 3 || gForceAiDriver || OptPaTest() || late) {
@@ -595,6 +597,7 @@ void HybridDriver::UpdateControls(void) {
     } else {
         help_held = 0;
     }
+    // Track forward progress for stuck-car respawns and trigger the one-shot off-road warning.
     u8 off = 0;
     if (GetGameMode()->CheckCarStuck(index, &off)) {
         if ((can_progress = !off)) {

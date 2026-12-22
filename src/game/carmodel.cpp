@@ -705,6 +705,7 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
     use->GetString("base_texa", 0);
     char mdl[64];
     SafeSprintf(mdl, 64, "%s/%s", dir, use->GetValue("model"));
+    // Parse distance thresholds and mirror flags for each LOD level from lod.val.
     for (;;) {
         char key[64];
         SafeSprintf(key, 64, "lod%d", m->numLods);
@@ -725,6 +726,7 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
     if (m->mirrorLod >= m->numLods) {
         m->mirrorLod = m->numLods - 1;
     }
+    // Load optional shadow-caster models and record their bounding radius.
     if (table->HasChild("shadow")) {
         ValueNode* shadow_node = table->FindChild("shadow");
         const char* shadow_model = shadow_node->GetValue("model");
@@ -757,6 +759,7 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
     if (!ResourceExists(cm)) {
         SafeSprintf(cm, 32, "%s0.mod", mdl);
     }
+    // Load all LOD models, chassis/rider/x-ray meshes, then parse bone-surface visibility groups.
     for (int i = 0; i < m->numLods; i++) {
         char model_path[64];
         SafeSprintf(model_path, 64, "%s%d.mod", mdl, i);

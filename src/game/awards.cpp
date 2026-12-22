@@ -554,6 +554,7 @@ void UpdateRecordAnimation(Results* r, StatsModule* m) {
     } else {
         r->timeHeading.Set(GetLocalizedString("RecordsAnim:EXTRA_TIME"));
     }
+    // Populate the race-time record banner and top-five high-score rows for this event.
     if (gStatsModule->hasTime && rec.IsNewRecord(gStatsModule->time)) {
         r->recordTitle.Set("");
         r->newRecordTitle.Set(newTitle);
@@ -594,6 +595,7 @@ void UpdateRecordAnimation(Results* r, StatsModule* m) {
     if (rank >= 0 && rank < sizeof(r->rows) / sizeof(r->rows[0])) {
         ranked = 1;
     }
+    // Step the slide-in animation state machine, stopping the loop SFX and playing land/fail cues.
     switch (r->state) {
     case 0:
         r->anim->Start(r->animId);
@@ -639,6 +641,7 @@ void UpdateRecordAnimation(Results* r, StatsModule* m) {
         GamePanic("RecordsAnimation: invalid state %d", r->state);
         break;
     }
+    // Apply the pulse scale and row offset to highlight a newly ranked high-score slot.
     if (ranked) {
         f32 s = 1.0f + 0.2f * r->t;
         r->scales[0].x = s;

@@ -79,6 +79,7 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
     memset(f, 0, sizeof(UILayout));
     f->descs = new ("autoitem") UIDesc[0x100];
     memset(f->descs, 0, sizeof(UIDesc) * 0x100);
+    // Start the fallback layout with a full-screen background image and centered title.
     int n = 0;
     UIDesc* elem = &f->descs[n++];
     elem->type = kWidgetArt;
@@ -103,6 +104,7 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
     elem->fieldb0 = 26;
     elem->field84 = 2;
     int y = 90;
+    // Map each menu style entry to its matching widget descriptor (slider, choice, button, etc.).
     for (UIStyle* item = desc->styles; item->kind != 0x7B; item++) {
         int row_step = 30;
         int label = 1;
@@ -195,6 +197,7 @@ UILayout* BuildMenuLayout(const UIMapping* desc) {
                 row_step = 50;
             }
         }
+        // Add a left-hand caption label for non-button rows and step down to the next row.
         if (label && item->name) {
             elem = &f->descs[n++];
             elem->type = kWidgetStyledText;
