@@ -190,7 +190,7 @@ inline void CalculatePanelMatrix(PanelVol* panel, ValMatrix* out, const RVec3* p
 inline const RVec3* GetBodyAngVel(RigidBody* car) { return &car->avel; }
 
 static inline void SetupPanel(PanelVol* panel, CarBody* car, s32 part, const ValVec3* off, const ValVec3* lo,
-                              const ValVec3* hi, int n, const s32*& ids) {
+                              const ValVec3* hi, int n, const s32* ids) {
     int i;
     panel->lastUsed = GetPanelTime();
     panel->owner = car;
@@ -247,8 +247,8 @@ static inline void SetupPanel(PanelVol* panel, CarBody* car, s32 part, const Val
     CalculatePanelMatrix(panel, &frame, pts);
     CalculateRelativeTransform(&panel->rest, m, &frame);
     PPinDesc links[2];
-    for (i = 0; i < n; ids++, i++) {
-        links[i].idx = *ids;
+    for (i = 0; i < n; i++) {
+        links[i].idx = ids[i];
         links[i].mtx = car->Mtx();
         links[i].at = 0;
     }
