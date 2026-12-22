@@ -35,10 +35,6 @@ public:
 };
 
 
-namespace {
-extern const f32 kFadeLower;
-extern const f32 kFadeRange;
-}
 int gShadowCasterCount;            // caster count
 StaticShadow* gStaticShadows;  // static shadows
 int gStaticShadowCount;            // static shadow count
