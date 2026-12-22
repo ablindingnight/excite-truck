@@ -79,13 +79,8 @@ int QueryGroundAt(s16* flags, ValVec3* pos, ValVec3* normal, s32* material, f32 
 int ProjectPointToGround(s16* flags, const ValVec3* at, ValVec3* outPos, ValVec3* outNormal, s32* material,
                          f32 maxDist) {
     ValVec3 probe_pos;
-    f32 z;
-    f32 y;
-    f32 x;
-    x = at->x;
-    y = at->y;
-    z = at->z;
-    probe_pos.Set(x, y - (0.5f + maxDist), z);
+    probe_pos = *at;
+    probe_pos.y -= 0.5f + maxDist;
     if (ProjectToGroundPlane(&probe_pos, at, outPos, outNormal, flags, 0, maxDist)) {
         probe_pos.x = outPos->x;
         probe_pos.y = outPos->y;
