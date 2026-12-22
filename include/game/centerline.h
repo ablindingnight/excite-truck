@@ -3,22 +3,21 @@
 // A track's line (the centre line or a racing line) as loaded from its ideal-line resource: idealres.cpp relocates it in
 // place and idealline.cpp walks it. The points form a ring; a point's ilpos is its 16.16 position along the line.
 #include "game/common.h"
+#include "game/floatops.h"
 #include "game/v2.h"
 
 struct LineInfo;  // aiexc.h
 struct ResExt;  // idealres.cpp: an extension block chained after the points
 
-static inline f32 ILerpT(f32 t, f32 a, f32 b) { return a + t * (b - a); }
-
 struct IdealPoint {
     // Point and heading at fraction t of the way to the next point (names unproven).
     void PosAt(f32 t, V2* o) const {
-        o->x = ILerpT(t, pos.x, next->pos.x);
-        o->y = ILerpT(t, pos.y, next->pos.y);
+        o->x = Lerp(pos.x, next->pos.x, t);
+        o->y = Lerp(pos.y, next->pos.y, t);
     }
     void DirAt(f32 t, V2* o) const {
-        o->x = ILerpT(t, dir.x, next->dir.x);
-        o->y = ILerpT(t, dir.y, next->dir.y);
+        o->x = Lerp(dir.x, next->dir.x, t);
+        o->y = Lerp(dir.y, next->dir.y, t);
     }
     V2 pos;            // offset 0x0
     V2 dir;            // offset 0x8
