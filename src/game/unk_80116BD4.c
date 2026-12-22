@@ -334,7 +334,7 @@ void bink_sound_callback(PtrInt arg0, s32 arg1) {
 void BinkGetFrameBuffersInfo(void *player, void *frame_buffers) {
     StreamPlayer *p = (StreamPlayer *)player;
     BinkFrameBuffers8011 *out = (BinkFrameBuffers8011 *)frame_buffers;
-    s32 temp_r5;
+    s32 planeValue;
     u32 half;
 
     out->current_frame = 0;
@@ -344,13 +344,13 @@ void BinkGetFrameBuffersInfo(void *player, void *frame_buffers) {
     out->cWidth = ((half >> 1) + 7) & ~7;
     half = (u32)(p->height2 + 1);
     out->frames[0].y.wanted = 1;
-    temp_r5 = ((half >> 1) + 7) & ~7;
+    planeValue = ((half >> 1) + 7) & ~7;
     out->frames[0].cr.wanted = 1;
-    out->cHeight = temp_r5;
+    out->cHeight = planeValue;
     out->frames[0].cb.wanted = 1;
-    temp_r5 = (p->flags >> 20) & 1;
+    planeValue = (p->flags >> 20) & 1;
     out->frames[0].y.buffer = 0;
-    out->frames[0].a.wanted = temp_r5;
+    out->frames[0].a.wanted = planeValue;
     out->frames[0].cr.buffer = 0;
     out->frames[0].cb.buffer = 0;
     out->frames[0].a.buffer = 0;
@@ -362,7 +362,7 @@ void BinkGetFrameBuffersInfo(void *player, void *frame_buffers) {
     out->frames[1].y.wanted = 1; out->count = 2;
     out->frames[1].y.buffer = 0; out->frames[1].y.pitch = 0; out->frames[1].cr.wanted = 1; out->frames[1].cr.buffer = 0;
     out->frames[1].cr.pitch = 0; out->frames[1].cb.wanted = 1; out->frames[1].cb.buffer = 0; out->frames[1].cb.pitch = 0;
-    out->frames[1].a.wanted = temp_r5; out->frames[1].a.buffer = 0; out->frames[1].a.pitch = 0;
+    out->frames[1].a.wanted = planeValue; out->frames[1].a.buffer = 0; out->frames[1].a.pitch = 0;
 }
 
 void BinkRegisterFrameBuffers(void *player, void *frame_buffers) { if (player) ((StreamPlayer *)player)->video = frame_buffers; }
@@ -891,10 +891,10 @@ s32 BinkDoFrame(StreamPlayer *player) {
 
 void timeframe(void *arg0, s32 arg1) {
     StreamPlayer *p = (StreamPlayer *)arg0;
-    s32 temp_r0 = p->frameEnd;
-    if (temp_r0 != 0) {
-        s32 temp_r5 = p->between_frame_time;
-        p->between_frame_time = temp_r5 + (arg1 - temp_r0);
+    s32 lastEnd = p->frameEnd;
+    if (lastEnd != 0) {
+        s32 total = p->between_frame_time;
+        p->between_frame_time = total + (arg1 - lastEnd);
         p->frameEnd = 0;
     }
 }
@@ -981,18 +981,18 @@ void BinkClose(StreamPlayer *player) {
 
 void endframe(void *arg0, s32 arg1) {
     StreamPlayer *p = (StreamPlayer *)arg0;
-    s32 temp_r0 = p->frame_profile_start;
-    if (temp_r0 != 0) {
-        u32 temp_r5 = p->unk278;
-        u32 temp_r6 = arg1 - temp_r0;
+    s32 start = p->frame_profile_start;
+    if (start != 0) {
+        u32 longest = p->unk278;
+        u32 duration = arg1 - start;
         p->frame_profile_start = 0;
-        if (temp_r6 > temp_r5) {
-            p->unk280 = temp_r5;
+        if (duration > longest) {
+            p->unk280 = longest;
             p->unk284 = p->unk27C;
-            p->unk278 = temp_r6;
+            p->unk278 = duration;
             p->unk27C = p->curSet;
-        } else if (temp_r6 > p->unk280) {
-            p->unk280 = temp_r6;
+        } else if (duration > p->unk280) {
+            p->unk280 = duration;
             p->unk284 = p->curSet;
         }
     }
