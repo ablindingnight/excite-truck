@@ -1535,14 +1535,14 @@ void SwapQuadtreeNodeBytes(u8* tree, int i) {
 #if !defined(__MWERKS__) && !defined(GAME_FILE_DATA_NEEDS_SWAP)
     return;  // PC: the little-endian quadtree is already native (see byteswap.h)
 #endif
-    u8* n = tree + i * 8;
-    SwapHalf(n);
-    SwapHalf(n + 2);
-    SwapHalf(n + 4);
-    SwapHalf(n + 6);
-    if (*(u16*)(n + 4)) {
+    QuadNode* n = (QuadNode*)tree + i;
+    SwapHalf((u8*)&n->first);
+    SwapHalf((u8*)&n->end);
+    SwapHalf((u8*)&n->child);
+    SwapHalf((u8*)&n->pad6);
+    if (n->child) {
         for (int k = 0; k < 4; k++) {
-            SwapQuadtreeNodeBytes(tree, *(u16*)(n + 4) + k);
+            SwapQuadtreeNodeBytes(tree, n->child + k);
         }
     }
 }
@@ -2334,19 +2334,14 @@ int TubeBase::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n
     return 0;
 }
 
-// Axis + centre of a tube volume (plain data, copied as words).
-struct TubeSeg {
-    ValVec3 dir;  // offset 0x0
-    ValVec3 mid;  // offset 0xC
-};
-
 // Debug-draws the tube as a capsule.
 void TubeBase::DrawDebug(void) {
-    TubeSeg s = *(TubeSeg*)&this->frame->rot.z;
+    ValVec3 mid = this->frame->pos;
+    ValVec3 dir = this->frame->rot.z;
     ValVec3 a;
     ValVec3 b;
-    AddScaledVec3(&a, s.mid, s.dir, this->half);
-    AddScaledVec3(&b, s.mid, s.dir, -this->half);
+    AddScaledVec3(&a, mid, dir, this->half);
+    AddScaledVec3(&b, mid, dir, -this->half);
     DrawLineSegment(&a, &b, 0x40FFFF00, 2.0f * this->rad);
 }
 
