@@ -304,8 +304,7 @@ void AIDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {
         RigidBody* other_body = (RigidBody*)other;
         if (other_body->type == 'PCAR') {
             RVec3 rel;
-            CarBody* car = body;
-            SubtractVec3(&rel, other_body->mtx.pos, car->mtx.pos);
+            SubtractVec3(&rel, other_body->mtx.pos, body->mtx.pos);
             if (PSVECDotProduct(&rel, &body->mtx.rot.z) > 0.0f) {
                 f32 forward_speed = PSVECDotProduct(&other_body->vel, &other_body->mtx.rot.z);
                 if (forward_speed > Mph(10.0f)) {
