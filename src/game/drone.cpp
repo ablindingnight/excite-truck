@@ -503,16 +503,12 @@ void HermiteDrone::UpdateReverse(f32 dt) {
         t = t + (dt - 1.0f / k->rate);
         u = u - 1.0f;
         seg = (seg + 1) % (path_data->count * 2);
-        k = entry->data->Ping(seg);
+        k = PathData()->Ping(seg);
         q0 = q1;
         v0 = v1;
+        q1 = PathData()->Ping(seg + 1)->rot;
+        v1 = PathData()->Ping(seg + 1)->v;
         int next = seg + 1;
-        HermitePathData* nextPath = entry->data;
-        q1 = nextPath->Ping(next)->rot;
-        next = seg + 1;
-        nextPath = entry->data;
-        v1 = nextPath->Ping(next)->v;
-        next = seg + 1;
         if (next >= path_data->count && next < path_data->count * 2) {
             Mtx33 m;
             Mtx33 r;
