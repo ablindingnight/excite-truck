@@ -361,7 +361,7 @@ int find_best_region(CarBody* car, int type) {
     int bestIdx = -1;
     int altIdx = -1;
     if (gCamRegionsUseLongitude) {
-        IdealFollower* track = ((DeityCar*)car->src)->Ideal();
+        IdealFollower* track = car->src->Ideal();
         f32* heading = &gCamRegionLongitude;
         if (IsPhysicsPacketPlayback()) {
             ILPos pos = DecodePackedLinePosition(track, car->ilpos);
@@ -497,7 +497,7 @@ static inline int PitMode(LineFollower* track) {
 // camera's type. Without TV cameras it uses a grid-snapped default; with no region, an overhead view.
 
 void UpdateTvCamera(int mode, CamRec* r) {
-    IdealFollower* track = ((DeityCar*)r->car->src)->Ideal();
+    IdealFollower* track = r->car->src->Ideal();
     int group;
     switch (PitMode(track)) {
     case 1:
@@ -1039,7 +1039,7 @@ int CamRegion::Weight(CarBody* car, f32* weight, int type) {
     }
     int ok = 1;
     if (gCamRegionsUseLongitude) {
-        f32 wrap = ((DeityCar*)car->src)->Ideal()->line->len[0];
+        f32 wrap = car->src->Ideal()->line->len[0];
         if (IsInWrappedRange(gCamRegionLongitude, longitudes[0], longitudes[1], wrap) ||
             (dual && IsInWrappedRange(gCamRegionLongitude, longitudes[2], longitudes[3], wrap))) {
             *weight = 1.0f;
