@@ -566,15 +566,8 @@ void mrModelFixup(ModelInfo* info, const char* name) {
     SwapWord(&info->nLists);
     SwapWord(&info->lists);
     SwapWord(&info->maxInst);
-    f32* f = &info->radius;
-    for (int k = 0; k < 4; k += 2) {
-        SwapWord(&f[k]);
-        SwapWord(&f[k + 1]);
-    }
-    for (int k = 0; k < 6; k += 2) {
-        SwapWord(&info->box[k]);
-        SwapWord(&info->box[k + 1]);
-    }
+    SwapWords(&info->radius, 4);
+    SwapWords(info->box, 6);
     SwapWord(&info->pad44);
     Relocate(info->elems, base);
     int i;

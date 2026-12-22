@@ -531,10 +531,7 @@ void CopyCanvas32To16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* d
             int n = w;
             do {
                 u32 pixel = gxReadPixel32(src_pixel++);
-                int r = (pixel >> 16) & 0xFF;
-                int g = (pixel >> 8) & 0xFF;
-                int b = pixel & 0xFF;
-                *dst_pixel++ = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+                *dst_pixel++ = gxPack555((pixel >> 16) & 0xFF, (pixel >> 8) & 0xFF, pixel & 0xFF);
             } while (--n > 0);
             src_pixel += sskip;
             dst_pixel += dskip;
