@@ -15,22 +15,20 @@ struct GVec4 {
         z = c;
         w = d;
     }
-    GVec4(MVec4 s) { Set(RVec3(s.x, s.y, s.z), s.W()); }
+    GVec4(MVec4 s) {
+        RVec3 p(s.x, s.y, s.z);
+        x = p.x;
+        y = p.y;
+        z = p.z;
+        w = s.W();
+    }
     GVec4& operator=(MVec4 s) {
-        Set(s.W(), RVec3(s.x, s.y, s.z));
+        RVec3 p(s.x, s.y, s.z);
+        x = p.x;
+        y = p.y;
+        z = p.z;
+        w = s.W();
         return *this;
-    }
-    void Set(f32 w_, const RVec3& p) {
-        x = p.x;
-        y = p.y;
-        z = p.z;
-        w = w_;
-    }
-    void Set(const RVec3& p, const FloatVal w_) {
-        x = p.x;
-        y = p.y;
-        z = p.z;
-        w = w_;
     }
     f32& operator[](int i) { return (&x)[i]; }
     f32 x, y, z, w;

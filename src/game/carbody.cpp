@@ -1604,6 +1604,11 @@ void CarBody::PostStep(void) {
 
 extern "C" {
 
+static inline void ReadWheelVector(GVec4& dst, MVec4 s) {
+    RVec3 p(s.x, s.y, s.z);
+    dst.Set(p.x, p.y, p.z, s.W());
+}
+
 // One physics step for every live car: run each body's pre-step (PreStepCarBody), feed contacts, accumulated forces
 // and the body state into the solver records, step the solver, then per car apply drag, boost, lift and
 // air-control forces, read the solved pose and velocities back, rebuild the four wheels' contact state, and work
@@ -1821,11 +1826,11 @@ void StepCarBodies(void) {
         GVec4 w2;
         GVec4 w3;
         GVec4 w4;
-        w0 = c->wheel_angular_speeds;
-        w1 = c->wheel_angles;
-        w2 = c->suspension_travel;
-        w4 = x->steering_limits;
-        w3 = x->toe_offsets;
+        ReadWheelVector(w0, c->wheel_angular_speeds);
+        ReadWheelVector(w1, c->wheel_angles);
+        ReadWheelVector(w2, c->suspension_travel);
+        ReadWheelVector(w4, x->steering_limits);
+        ReadWheelVector(w3, x->toe_offsets);
         GVec4 w5(x->camber_angles);
         GVec4 ctl(
             c->controls);  // never read: retail copies c->controls here too (dead stores in its frame); name unproven
