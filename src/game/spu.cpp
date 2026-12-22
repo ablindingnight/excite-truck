@@ -618,31 +618,29 @@ extern SpuSampleRes *SpuGetSampleResource(const char* name);
 // when it is not cached yet.
 SpuSample *GetSpuSample(const char* name) {
     const char *base;
-    struct {
-        const char* slash;
-        int i;
-    } sp_; // Struct unproven.
+    const char* slash;
+    int i;
     int free;
     SpuSampleRes *res;
-    SpuSample *s;
+    UPtrInt addr;
     float length;
     unsigned short magic;
 
-    sp_.slash = strrchr(name, '/');
-    if (sp_.slash != 0) {
-        base = sp_.slash + 1;
+    slash = strrchr(name, '/');
+    if (slash != 0) {
+        base = slash + 1;
     } else {
         base = name;
     }
     free = -1;
-    for (sp_.i = 0; sp_.i < 0x100; sp_.i++) {
-        if (gSpuSamples[sp_.i].refs != 0) {
-            if (strcasecmp(base, gSpuSamples[sp_.i].name) == 0 && gSpuSamples[sp_.i].locked == 0) {
-                gSpuSamples[sp_.i].refs++;
-                return &gSpuSamples[sp_.i];
+    for (i = 0; i < 0x100; i++) {
+        if (gSpuSamples[i].refs != 0) {
+            if (strcasecmp(base, gSpuSamples[i].name) == 0 && gSpuSamples[i].locked == 0) {
+                gSpuSamples[i].refs++;
+                return &gSpuSamples[i];
             }
         } else if (free < 0) {
-            free = sp_.i;
+            free = i;
         }
     }
     if (free < 0) {
@@ -659,18 +657,18 @@ SpuSample *GetSpuSample(const char* name) {
     }
     unsigned int size = res->size;
     length = (float)(size >> 1) / 22050.0f;
-    size = (size + 0x3F) & ~0x3F;
+    unsigned int alignedSize = (size + 0x3F) & ~0x3F;
     if (res->format == 1) {
         length *= 3.488817f;
     }
     float rate = (float)res->rate / 22050.0f;
-    s = &gSpuSamples[free];
+    SpuSample *s = &gSpuSamples[free];
     memset(s, 0, sizeof(SpuSample));
-    UPtrInt addr = (UPtrInt)res->data;
+    addr = (UPtrInt)res->data;
     if (addr & 0x1F) {
         GamePanic("spu: %s is misaligned (%p)!", base, addr);
     }
-    s->size = size;
+    s->size = alignedSize;
     s->refs = 1;
     s->locked = 0;
     s->adpcm = res->format == 1;
