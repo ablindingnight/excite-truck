@@ -12,15 +12,12 @@ struct CaptionContext {
     CaptionContext(CaptionKind kind) : value(kind) {}
 };
 
-// The default caption of a text item: MenuItem(name, text, NoCaption()). It holds a caption style and converts to
-// the kind an item stores; the item builds its context from that kind (CaptionContext c(none)).
-// The style and the kind are two types on purpose; merging them changes the compiled game.
-/* Names unproven. */
-enum CaptionStyle { kCaptionPlain };
+// The default caption of a text item: MenuItem(name, text, NoCaption()). It converts to the kind an item stores;
+// the item builds its context from that kind (CaptionContext c(none)). Name unproven.
 struct NoCaption {
-    CaptionStyle style;
-    NoCaption(void) : style(kCaptionPlain) {}
-    operator CaptionKind() const { return (CaptionKind)style; }
+    CaptionKind kind;
+    NoCaption(void) : kind(kCaptionNone) {}
+    operator CaptionKind() const { return (CaptionKind)kind; }
 };
 
 #endif
