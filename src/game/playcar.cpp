@@ -501,20 +501,20 @@ extern "C" ReplayPkt* GetRecorderPacket(Recorder* recorder);
 
 static inline ReplayPkt& CurPkt(Recorder* recorder) { return *GetRecorderPacket(recorder); }
 static inline void SetSteer(Recorder* recorder, int steer) { CurPkt(recorder).steer = steer; }
-static inline void SetV10(Recorder* recorder, int throttle_input) { CurPkt(recorder).throttle = throttle_input; }
-static inline void SetV14(Recorder* recorder, int brake) { CurPkt(recorder).brake = brake; }
-static inline void SetV18(Recorder* recorder, int clutch) { CurPkt(recorder).input.clutch = clutch; }
-static inline void SetV1C(Recorder* recorder, int ebrake) { CurPkt(recorder).input.ebrake = ebrake; }
+static inline void SetThrottle(Recorder* recorder, int throttle_input) { CurPkt(recorder).throttle = throttle_input; }
+static inline void SetBrake(Recorder* recorder, int brake) { CurPkt(recorder).brake = brake; }
+static inline void SetClutch(Recorder* recorder, int clutch) { CurPkt(recorder).input.clutch = clutch; }
+static inline void SetEBrake(Recorder* recorder, int ebrake) { CurPkt(recorder).input.ebrake = ebrake; }
 static inline void SetGear(Recorder* recorder, u8 gear) { CurPkt(recorder).gear = gear; }
-static inline void SetV34(Recorder* recorder, u8 reverse) { CurPkt(recorder).reverse = reverse; }
-static inline void SetV38(Recorder* recorder, u8 help) { CurPkt(recorder).help = help; }
-static inline void SetV3C(Recorder* recorder, u8 airlift) { CurPkt(recorder).airlift = airlift; }
-static inline void SetV2C(Recorder* recorder, u8 horn) { CurPkt(recorder).horn = horn; }
-static inline void SetV30(Recorder* recorder, u8 throttle_pressed) {
+static inline void SetReverse(Recorder* recorder, u8 reverse) { CurPkt(recorder).reverse = reverse; }
+static inline void SetHelp(Recorder* recorder, u8 help) { CurPkt(recorder).help = help; }
+static inline void SetAirlift(Recorder* recorder, u8 airlift) { CurPkt(recorder).airlift = airlift; }
+static inline void SetHorn(Recorder* recorder, u8 horn) { CurPkt(recorder).horn = horn; }
+static inline void SetThrottlePressed(Recorder* recorder, u8 throttle_pressed) {
     CurPkt(recorder).throttle_pressed = throttle_pressed;
 }
-static inline void SetV44(Recorder* recorder, int pitch) { CurPkt(recorder).pitch = pitch; }
-static inline void SetV48(Recorder* recorder, int roll) { CurPkt(recorder).roll = roll; }
+static inline void SetPitch(Recorder* recorder, int pitch) { CurPkt(recorder).pitch = pitch; }
+static inline void SetRoll(Recorder* recorder, int roll) { CurPkt(recorder).roll = roll; }
 
 extern u8 lbl_8055E529;
 
@@ -541,18 +541,18 @@ void HybridDriver::UpdateControls(void) {
             gRecordedFrameCount = rec->pos = frame + 1;
         }
         SetSteer(rec, QuantizeTo16Bits(rec->src->Steer(speed), kNegThree, 3.0f));
-        SetV14(rec, ConvertRangeToByte(rec->src->Brake(), 0.0f, 1.0f));
-        SetV10(rec, ConvertRangeToByte(rec->src->Throttle(), 0.0f, 1.0f));
-        SetV18(rec, QuantizeTo4Bits(rec->src->ClutchEngagement(), 0.0f, 1.0f));
-        SetV1C(rec, QuantizeTo4Bits(rec->src->EBrake(), 0.0f, 1.0f));
+        SetBrake(rec, ConvertRangeToByte(rec->src->Brake(), 0.0f, 1.0f));
+        SetThrottle(rec, ConvertRangeToByte(rec->src->Throttle(), 0.0f, 1.0f));
+        SetClutch(rec, QuantizeTo4Bits(rec->src->ClutchEngagement(), 0.0f, 1.0f));
+        SetEBrake(rec, QuantizeTo4Bits(rec->src->EBrake(), 0.0f, 1.0f));
         SetGear(rec, rec->src->Gear() + 1);
-        SetV34(rec, rec->src->Reverse());
-        SetV38(rec, rec->src->Help());
-        SetV3C(rec, rec->src->Airlift());
-        SetV2C(rec, rec->src->Horn());
-        SetV30(rec, rec->src->ThrottlePressed());
-        SetV44(rec, ConvertRangeToByte(rec->src->Pitch(), kNegOne, 1.0f));
-        SetV48(rec, ConvertRangeToByte(rec->src->Roll(), kNegOne, 1.0f));
+        SetReverse(rec, rec->src->Reverse());
+        SetHelp(rec, rec->src->Help());
+        SetAirlift(rec, rec->src->Airlift());
+        SetHorn(rec, rec->src->Horn());
+        SetThrottlePressed(rec, rec->src->ThrottlePressed());
+        SetPitch(rec, ConvertRangeToByte(rec->src->Pitch(), kNegOne, 1.0f));
+        SetRoll(rec, ConvertRangeToByte(rec->src->Roll(), kNegOne, 1.0f));
     }
     if (IsReplayPlaying() && frame >= rec->pos - 1) {
         PausePhysics();

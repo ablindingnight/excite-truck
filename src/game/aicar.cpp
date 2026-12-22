@@ -1333,11 +1333,11 @@ void UpdateAiLineState(AIDriver* driver) {
     driver->now.travel = driver->ideal->travel;
     driver->now.latSpeed = driver->ideal->latSpeed;
     driver->talk.f2 = 0;
-    f32 speedScale = 0.5f;
+    f32 lookaheadTime = 0.5f;
     f32 ahead = MAX(gAiCarLength, 0.3f * driver->now.speed);
     ILPos il;
     SampleIdealLineAhead(driver->ideal, ahead, 0, 0, &driver->drive.line_speed_ahead, &il);
-    driver->drive.follow_lookahead_time = speedScale;
+    driver->drive.follow_lookahead_time = lookaheadTime;
     driver->drive.ahead = il;
     if (driver->drive.ahead.seg->type == 3) {
         driver->drive.line_speed_ahead = 40.0f;
@@ -2313,7 +2313,7 @@ void UpdateAiCarControls(AIDriver* d) {
         break;
     }
     d->hitBrake *= 0.9025f;
-    f32 full = 1.0f;
+    f32 clutch = 1.0f;
     if (brake > 0.01f) {
         throttle = 0.0f;
     }
@@ -2328,7 +2328,7 @@ void UpdateAiCarControls(AIDriver* d) {
     } else {
         RequestCarGear(d->body, sign);
     }
-    SetCarClutchEngagement(d->body, full);
+    SetCarClutchEngagement(d->body, clutch);
     if (sign == -1) {
         CarBody* c = d->body;
         if (c->airborne >= 3 && c->speed < Mph(40.0f)) {

@@ -48,6 +48,9 @@ public:
     virtual void Update(void);
     virtual void FillDrawState(u8* buf);
     virtual int IsActive(void);
+    // The radius of the panel's collision shape (names unproven).
+    static const f32 kShapeRadius;
+    static f32 ShapeRadius(void) { return kShapeRadius; }
     CarBody* owner;     // offset 0x1EC
     s32 model;     // offset 0x1F0
     s32 part;      // offset 0x1F4
@@ -77,12 +80,6 @@ PanelVol* gPanelVols[16];
 static const PEdgeDesc kPanelEdges[6] = {
 #include "dumpdata/kPanelEdges.inc"
 };
-
-namespace {
-extern const f32 kPanelShapeRadius;
-// Radius query (name/API unproven), parsed before its initializer is visible.
-static inline f32 PanelShapeRadius() { return kPanelShapeRadius; }
-}
 
 extern "C" {
 inline f32 SquareFloat(f32 x) { return x * x; }
@@ -311,14 +308,12 @@ void PanelVol::Init(BodyDesc* d) {
     f20C = 3.0f;
     f210 = -0.2f;
     RVec3 c(0.0f, 0.0f, 0.0f);
-    CollShape* shape = new (PanelAllocTag<PanelVol>::text) RagdollShape(&mtx, strip, this, PanelShapeRadius());
+    CollShape* shape = new (PanelAllocTag<PanelVol>::text) RagdollShape(&mtx, strip, this, ShapeRadius());
     AddShape(shape);
     uses_ground_collision = 0;
 }
 
-namespace {
-const f32 kPanelShapeRadius = 0.25f;
-}
+const f32 PanelVol::kShapeRadius = 0.25f;
 
 void PanelVol::Reset(void) {
     owner = 0;
