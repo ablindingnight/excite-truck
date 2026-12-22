@@ -514,7 +514,12 @@ void CopyCanvasRegionWithFormatConversion(gxCanvas* src, int x0, int y0, int x1,
     }
 }
 
-static inline u32 gxReadPixel32(const u32* pixel) { return *pixel; }
+static inline u16 ConvertArgb8888ToRgb555(u32 pixel) {
+    return gxPack555((pixel >> 16) & 0xFF, (pixel >> 8) & 0xFF, pixel & 0xFF);
+}
+static inline u16 ConvertArgb8888ToRgb565(u32 pixel) {
+    return gxPack565((pixel >> 16) & 0xFF, (pixel >> 8) & 0xFF, pixel & 0xFF);
+}
 
 void CopyCanvas32To16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy) {
     int w = x1 - x0;
@@ -530,8 +535,7 @@ void CopyCanvas32To16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* d
         do {
             int n = w;
             do {
-                u32 pixel = gxReadPixel32(src_pixel++);
-                *dst_pixel++ = gxPack555((pixel >> 16) & 0xFF, (pixel >> 8) & 0xFF, pixel & 0xFF);
+                *dst_pixel++ = ConvertArgb8888ToRgb555(*src_pixel++);
             } while (--n > 0);
             src_pixel += sskip;
             dst_pixel += dskip;
@@ -540,8 +544,7 @@ void CopyCanvas32To16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* d
         do {
             int n = w;
             do {
-                u32 pixel = gxReadPixel32(src_pixel++);
-                *dst_pixel++ = gxPack565((pixel >> 16) & 0xFF, (pixel >> 8) & 0xFF, pixel & 0xFF);
+                *dst_pixel++ = ConvertArgb8888ToRgb565(*src_pixel++);
             } while (--n > 0);
             src_pixel += sskip;
             dst_pixel += dskip;
