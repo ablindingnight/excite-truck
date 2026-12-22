@@ -317,9 +317,17 @@ static inline SessionScreen* MakeColorList(CarPick& cars) {
     return colors;
 }
 
+// Walks the entries of a car slot list; it starts on the first one. Name unproven.
 struct SlotIter {
+    SlotIter(CarSlotList* slots) {
+        list = slots;
+        Set(0);
+    }
+    void Set(int i) { cur = GetCarSlotEntry(list, i); }
+    int Count(void) { return GetCarSlotCount(list); }
+    CarEntry* operator->(void) { return cur; }
     CarSlotList* list;
-    CarEntry* At(int i) { return GetCarSlotEntry(list, i); }
+    CarEntry* cur;
 };
 
 inline ColorPick::ColorPick(SessionScreen* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui, u32* out)
@@ -328,11 +336,10 @@ inline ColorPick::ColorPick(SessionScreen* list, s32* color, s32* car, StatPanel
     colors = list;
     this->out = out;
     SetCarSlotSelection(this, GetGarageSelectedColor(this), 1);
-    SlotIter it = {this};
-    CarEntry* e = it.At(0);
-    for (int i = 0; i < GetCarSlotCount(it.list); i++) {
-        e = it.At(i);
-        e->value = e->vehicle->colors[i];
+    SlotIter it(this);
+    for (int i = 0; i < it.Count(); i++) {
+        it.Set(i);
+        it->value = it->vehicle->colors[i];
     }
     ShowSelectionColor(this);
 }
