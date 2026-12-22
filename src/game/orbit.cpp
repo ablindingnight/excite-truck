@@ -57,6 +57,7 @@ struct Ramp {
         from = to = 0.0f;
         t0 = t1 = 0.0f;
     }
+    f32 Value() const;
     f32 rate;  // offset 0x10
 };
 
@@ -182,16 +183,15 @@ struct OrbitCarState {
 
 #define NearEq(a, b) (FAbs((a) - (b)) <= __float_epsilon[0])
 
-static inline f32 RampValue(const Ramp* ramp) {
-    f32 t1 = ramp->t1;
-    f32 t0 = ramp->t0;
-    if (NearEq(t0, t1)) {
-        return ramp->from;
+inline f32 Ramp::Value() const {
+    f32 end = t1;
+    f32 start = t0;
+    if (NearEq(start, end)) {
+        return from;
     } else {
-        return LerpRange(t0, t1, ramp->from, ramp->to, gOrbitTime);
+        return LerpRange(start, end, from, to, gOrbitTime);
     }
 }
-
 
 static inline f32 OscValue(const Osc* oscillator) {
     const f32 period = oscillator->Period();
@@ -403,13 +403,13 @@ void ResetOrbit(void) {
     }
 }
 
-inline f32 GetOrbitRampValue(const Ramp* ramp) { return RampValue(ramp); }
+inline f32 GetOrbitRampValue(const Ramp* ramp) { return ramp->Value(); }
 
 inline void DelayRoleStart(Role* role) { role->start += 0.016683351f; }
 
 inline void UpdateRampTarget(Ramp* ramp, f32 target) {
     if (!NearEq(target, ramp->to)) {
-        f32 cur = RampValue(ramp);
+        f32 cur = ramp->Value();
         ramp->to = target;
         ramp->from = cur;
         ramp->t0 = gOrbitTime;
