@@ -1,21 +1,9 @@
 #ifndef GAME_LOGOMOVER_H
 #define GAME_LOGOMOVER_H
 
+#include "game/ease.h"
+#include "game/floatops.h"
 #include "game/menustate.h"
-
-// Odd smoothstep: -1 below -1, 1 above 1.
-static inline f32 SmoothSign(f32 v) {
-    if (v < -1.0f) {
-        return -1.0f;
-    }
-    if (v > 1.0f) {
-        return 1.0f;
-    }
-    if (v > 0.0f) {
-        return v * (-2.0f * v * v) + 3.0f * v * v;
-    }
-    return v * (-2.0f * v * v) - 3.0f * v * v;
-}
 
 // A LogoMover's motion state (from 0x18): eases from (fromX, fromY) to (toX, toY).
 struct LogoMotion {
@@ -130,7 +118,7 @@ public:
         }
         case 2: {
             f32 v = m.t < 1.0f ? m.t : 1.0f;
-            k = SmoothSign(v);
+            k = Ease(v);
             break;
         }
         default:
