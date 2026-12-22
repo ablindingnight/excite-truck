@@ -99,10 +99,9 @@ struct CreditTextDescFields {
     f32 emissionRate;
     f32 lifetime, fadeTime, size, sizeDelta;
 };
-struct CreditVelocityArrayObservedNew {f32 values[2];};
 struct CreditGlyphFields {
     ValPoint position;
-    CreditVelocityArrayObservedNew velocity;
+    ValPoint velocity;
     f32 angle, angularVelocity, remaining;
     u32 glyph;
 };
@@ -220,8 +219,8 @@ static inline void CreditUpdateGroup(CreditFontGroupFields* self, f32 delta) {
         if (glyph->remaining < __float_epsilon[0])
             self->glyphs.RemoveAt(index);
         else {
-            f32& vx = glyph->velocity.values[0];
-            f32& vy = glyph->velocity.values[1];
+            f32& vx = glyph->velocity.x;
+            f32& vy = glyph->velocity.y;
             vx += self->desc.accelerationX * delta;
             vy += self->desc.accelerationY * delta;
             glyph->position.x += vx * delta;
@@ -261,8 +260,8 @@ inline void CreditFontGroupFields::Spawn(const ValPoint& position) {
         glyph->position.y = position.y;
         f32 angle = GetRandomFloatInRange(6, desc.angleMin, desc.angleMax);
         f32 speed = GetRandomFloatInRange(6, desc.speedMin, desc.speedMax);
-        glyph->velocity.values[0] = speed * (f32)cos((f64)angle);
-        glyph->velocity.values[1] = speed * (f32)sin((f64)angle);
+        glyph->velocity.x = speed * (f32)cos((f64)angle);
+        glyph->velocity.y = speed * (f32)sin((f64)angle);
         glyph->angle = GetRandomFloatInRange(6, (0.0f), (6.2831855f));
         glyph->angularVelocity = GetRandomFloatInRange(6, desc.spinMin, desc.spinMax);
         glyph->remaining = desc.lifetime;
