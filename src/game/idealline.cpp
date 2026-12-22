@@ -235,22 +235,13 @@ int LineFollower::Step(const V2* position) {
         il.t = t;
         return r;
     } else {
-        IdealPoint* s = il.seg;
-        f32 t = il.t;
-        pos.x = Lerp(s->pos.x, s->next->pos.x, t);
-        pos.y = Lerp(s->pos.y, s->next->pos.y, t);
-        dir.x = Lerp(s->dir.x, s->next->dir.x, t);
-        f32 sdy = s->dir.y;
-        dir.y = Lerp(sdy, s->next->dir.y, t);
+        il.seg->PosAt(il.t, &pos);
+        il.seg->DirAt(il.t, &dir);
         f32 inv = 1.0f / (f32)sqrt(Len2(dir.x, dir.y));
-        f32 dx = dir.x * inv;
-        f32 dy = dir.y * inv;
-        f32 ox = position->x - pos.x;
-        f32 oy = position->y - pos.y;
-        dir.x = dx;
-        dir.y = dy;
-        off.x = ox;
-        off.y = oy;
+        dir.x *= inv;
+        dir.y *= inv;
+        off.x = position->x - pos.x;
+        off.y = position->y - pos.y;
         return 2;
     }
 }
