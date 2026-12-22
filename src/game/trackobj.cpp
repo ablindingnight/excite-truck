@@ -1160,7 +1160,7 @@ void UpdateTrackAnimsAndSounds(void) {
             }
         }
     }
-    fn_80203FF8();
+    OnTrackAnimsAndSoundsUpdated();
 }
 
 void DrawTrackObjects(void) {

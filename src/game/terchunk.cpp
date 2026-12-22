@@ -26,7 +26,7 @@
 
 extern "C" {
 s32 mrCreateTextureScrollCommand(f32 a, f32 b, f32 c);
-void fn_801DCEF0(int );
+void OnHeightfieldFallback(int );
 }
 
 struct ModelPool;
@@ -199,7 +199,7 @@ void DrawTerChunks(void) {
     if (gTerChunksDisabled) {
         int ground_hint = GetCarInfo(GetViewTargetCar(-1))->draw->hint;
         if (ground_hint >= 0) {
-            fn_801DCEF0(ground_hint);
+            OnHeightfieldFallback(ground_hint);
         }
         return;
     }

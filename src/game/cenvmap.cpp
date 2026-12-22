@@ -388,7 +388,7 @@ void UpdateEnvMaps(const ValMatrix* cam, const ValVec3* position, int objects) {
     SetGxAmbientMap(GetGxTexture(gAmbientMapTexture));
 }
 
-void fn_80203EC0(void) {}
+void OnEnvMapAfterTrackDraw(void) {}
 
 void EndEnvironmentMapCapture(void) {
     if (EnvMapSkipsObjectCapture() == 0) {

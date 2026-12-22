@@ -32,7 +32,7 @@ void NetworkRequestRaceExit(void) {}
 
 void NetworkRequestRaceRestart(int) {}
 
-int fn_80265D58(void) { return 0; }
+int GetHeapMarkExtra(void) { return 0; }
 
 void NetworkResetRace(void) {}
 

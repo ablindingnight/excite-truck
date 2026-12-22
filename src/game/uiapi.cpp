@@ -1245,7 +1245,7 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
 }
 
 
-extern "C" void fn_80236950(void);
+extern "C" void FinishUiAnimsForLayout(void);
 
 // UIDoMappedDialog: builds the mapped window, runs it until it returns a result, then tears it down.
 extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
@@ -1267,7 +1267,7 @@ extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
     if (gUIMode) {
         fn_802E3D00();
     }
-    fn_80236950();
+    FinishUiAnimsForLayout();
     DeleteUnmanagedWindow(win);
     gUIDialogPoll = poll;
     FreeMappedLayouts(map);
@@ -1537,12 +1537,12 @@ extern "C" void GetSpinCtlLayout(s32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32
     *arg3 = arg5 + 4;
 }
 
-extern "C" void fn_802152C8(void) {
+extern "C" void OnDefaultOkDialogPoll(void) {
 }
 
-extern "C" void fn_802152C8(void);
+extern "C" void OnDefaultOkDialogPoll(void);
 extern "C" s32 default_ok_dialog_poll(void) {
-    fn_802152C8();
+    OnDefaultOkDialogPoll();
     return 0;
 }
 

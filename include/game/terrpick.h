@@ -30,7 +30,7 @@ void TerrainExcavateBegin(V2* min_corner, V2* max_corner);
 void TerrainExcavateEnd(void);
 int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* surface_flags, const ValMatrix* cam, int sx, int sy);
 void TerrainPickAfterSolLoad(void);
-void fn_80203FF8(void);
+void OnTrackAnimsAndSoundsUpdated(void);
 }
 
 #endif

@@ -468,7 +468,7 @@ void SetHeightMorphWeight(int i, f32 w) { gHeightMorphWeights[i] = w; }
 
 void SetHeightMorphSpeed(int i, f32 w) { gHeightMorphSpeeds[i] = w; }
 
-void fn_801DCEF0(int) {}
+void OnHeightfieldFallback(int) {}
 
 void ResetHeightDeforms(void) { gHeightDeformCount[0] = 0; }
 

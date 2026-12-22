@@ -293,7 +293,7 @@ void FreeAnimationState(AnimState* state);
 void SetUiAnimFileName(const char* name);
 void UiAnimeWindowCallback(int which, f32* out, f32 t);
 void LoadPendingUiAnims(const char* name, const char* parent);
-void fn_80237A9C(void);
+void FinishUiAnimsForLayoutImpl(void);
 void StartSpecialUiAnimeImpl(const char* name);
 void StopSpecialUiAnimeImpl(const char* name);
 int GetSpecialUiAnimeStateImpl(const char* name);
@@ -367,7 +367,7 @@ void UiAnimeTick(int which, f32* out, f32 t) { UiAnimeWindowCallback(which, out,
 
 void LoadUiAnimsForLayout(const char* name) { LoadPendingUiAnims(name, GetLastLayoutName()); }
 
-void fn_80236950(void) { fn_80237A9C(); }
+void FinishUiAnimsForLayout(void) { FinishUiAnimsForLayoutImpl(); }
 
 void StartSpecialUiAnime(const char* name) { StartSpecialUiAnimeImpl(name); }
 
@@ -421,7 +421,7 @@ void LoadPendingUiAnims(const char* name, const char* parent) {
     gUiAnimFileName[0] = 0;
 }
 
-void fn_80237A9C(void) {}
+void FinishUiAnimsForLayoutImpl(void) {}
 
 
 void UiAnimeWindowCallback(int which, f32* out, f32 t) {

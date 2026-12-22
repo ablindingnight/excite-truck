@@ -32,7 +32,7 @@ f32 GetRaceWallTextureHeight(void) { return 16.0f; }
 void TerrainPickEnd(void) {}
 void TerrainPickBegin(void) {}
 f32 GetTerrainPickDistanceBias(void) { return 0.0f; }
-void fn_80203FF8(void) {}
+void OnTrackAnimsAndSoundsUpdated(void) {}
 void TerrEditModeEnter(void) {}
 void TerrEditModeLeave(void) {}
 void TerrEditModeUpdate(void) {}

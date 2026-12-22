@@ -6,7 +6,7 @@
 #include "game/mem.h"
 
 extern "C" {
-int fn_80265D58(void);
+int GetHeapMarkExtra(void);
 }
 
 // Heap use at the start of an event, for leak checks.
@@ -16,7 +16,7 @@ public:
         this->name = name;
         heap0 = GetHeapUsedBytes(0);
         heap1 = GetHeapUsedBytes(1);
-        other = fn_80265D58();
+        other = GetHeapMarkExtra();
     }
     ~HeapMark(void) {}
 

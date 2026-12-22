@@ -7,7 +7,7 @@ extern "C" {
 void LoadEnvironmentMaps(int mode);
 void FreeEnvMaps(void);
 void UpdateEnvMaps(const ValMatrix* cam, const ValVec3* position, int objects);
-void fn_80203EC0(void);
+void OnEnvMapAfterTrackDraw(void);
 void EndEnvironmentMapCapture(void);
 void DrawEnvMapDebug(void);
 void SetAutogenEnvMap(const char* unused);

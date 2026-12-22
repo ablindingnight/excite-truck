@@ -273,7 +273,7 @@ void FreeTrackMap(TrackMap* map) {
     }
 }
 
-void fn_8001A1F0(void) {}
+void OnTrackMapFrame(void) {}
 
 
 static inline f32 MapTextureV(const V2& origin, f32 size, f32 y, f32 halfScale) {

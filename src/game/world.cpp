@@ -162,7 +162,7 @@ void UpdateTerrainChunkStreaming(void);
 void UpdateRaceAi(void);
 void OnWorldUpdate(void);
 void ApplyWeatherFog(void);
-void fn_8001A1F0(void);
+void OnTrackMapFrame(void);
 
 void DrawSplitScreenOverlay(void);
 void DrawSunAndFlares(void);
@@ -493,7 +493,7 @@ void DrawWorld(int unused, void (*cb)(void)) {
     ApplyWeatherFog();
     RenderSwlMap();
     UpdateEnvMaps(&gViewCameras[0].cam, &CarAt(GetViewCar(0))->frame.pos, gViewCount == 1);
-    fn_8001A1F0();
+    OnTrackMapFrame();
     SetWorldClearColor();
     SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
     SetTextureCacheEnabled(gViewCount <= 2);
@@ -558,7 +558,7 @@ void DrawWorldView(void) {
         SetRenderCamera(&s->cam);
         VidSetGlarePower(gDrawnViewIndex, GetViewGlarePower(-1));
         DrawSkyAndTrack(&s->cam, 0);
-        fn_80203EC0();
+        OnEnvMapAfterTrackDraw();
         BeginModelQueue();
         DrawWorldObjects();
         DrawAllTexPriorities();

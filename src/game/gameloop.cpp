@@ -698,7 +698,7 @@ void ResetRaceFrameStats(void) {
     lbl_8034F604.y = 0.0f;
 }
 
-void fn_8000BD98(int frames) {}
+void FinishRaceFrameStats(int frames) {}
 
 int HandleCameraKey(int player, int key, s32* cam) {
     int n;
@@ -781,7 +781,7 @@ void RunRace(RaceSetup* setup, GameListener* listener) {
                     gRaceRunning = 0;
                 }
             }
-            fn_8000BD98(frames);
+            FinishRaceFrameStats(frames);
             DebugPrint("gameloop: last frames' DMADrawTime: %1.2f", gDMADrawTime);
             gameloop_postrace(&result);
             if (listener) {
