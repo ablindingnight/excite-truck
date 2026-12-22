@@ -162,29 +162,17 @@ void LineFollower::Locate(V2* position, V2* input_dir, ILPos* out, int unused) c
 inline f32 LineFollower::Project(IdealPoint* segment, f32 t, const V2* position) {
     segment->PosAt(t, &pos);
     segment->DirAt(t, &dir);
-    f32 len = (f32)sqrt(Len2(dir.x, dir.y));
-    f32 one = 1.0f;
-    f32 invLen = one / len;
-
-    f32 headingX = dir.x;
-    f32 headingY = dir.y;
-    f32 unitX = headingX * invLen;
-    f32 unitY = headingY * invLen;
-    f32 offsetX = position->x - pos.x;
-    f32 offsetY = position->y - pos.y;
-    dir.x = unitX;
-    dir.y = unitY;
-    off.x = offsetX;
-    off.y = offsetY;
-
+    f32 invLen = 1.0f / (f32)sqrt(Len2(dir.x, dir.y));
+    dir.x *= invLen;
+    dir.y *= invLen;
+    off.x = position->x - pos.x;
+    off.y = position->y - pos.y;
     f32 limit = Ft(15.0f) + il.seg->width / 2.0f;
-    f32 lateral = offsetY * unitX + -offsetX * unitY;
+    f32 lateral = off.y * dir.x + -off.x * dir.y;
     f32 lateralDistance = (f32)AbsD(lateral);
     wide = lateralDistance > limit;
-    return Dot2D(unitX, unitY, offsetX, offsetY) / segment->len;
+    return Dot2D(dir.x, dir.y, off.x, off.y) / segment->len;
 }
-
-
 
 int LineFollower::Step(const V2* position) {
 #ifndef __MWERKS__
@@ -207,25 +195,13 @@ int LineFollower::Step(const V2* position) {
                 if (s->ilpos == 0) {
                     r = 0;
                 }
-                f32 inputY, inputX;
-                f32 offsetY, offsetX;
-
-                f32 startX = s->pos.x;
-                inputX = position->x;
-                pos.x = startX;
-                offsetX = inputX - startX;
-
-                inputY = position->y;
-                f32 startY = s->pos.y;
-                pos.y = startY;
-                offsetY = inputY - startY;
-
+                pos.x = s->pos.x;
+                pos.y = s->pos.y;
                 dir.x = s->dir.x;
-                f32 headingY = s->dir.y;
-                dir.y = headingY;
-                off.x = offsetX;
-                off.y = offsetY;
-                a = (dir.x * offsetX + headingY * offsetY) / s->len;
+                dir.y = s->dir.y;
+                off.x = position->x - pos.x;
+                off.y = position->y - pos.y;
+                a = Dot2D(dir.x, dir.y, off.x, off.y) / s->len;
                 if (a < 1.0f) {
                     t = MaxF(t, a);
                     break;
