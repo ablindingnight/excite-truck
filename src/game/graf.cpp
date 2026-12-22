@@ -216,9 +216,7 @@ void FixupModelResources(TObj* m) {
         SwapWord(&m->slot);
         SwapWord(&m->piece1);
         SwapWord(&m->piece0);
-        for (int i = 0; i < 3; ++i) {
-            SwapWord(&(&m->pos.x)[i]);
-        }
+        SwapWords(&m->pos, 3);
     }
 }
 
