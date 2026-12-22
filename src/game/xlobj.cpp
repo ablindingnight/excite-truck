@@ -517,10 +517,9 @@ void XLAddRacingLines(void) {
     IdealLineRes* first = GetRacingLines()->GetRacingLine(0);
     IdealLineRes* l = first;
     int i = 0;
-    while (lines.count + 1 <= lines.cap && i < 3) {
+    while (lines.HasRoom() && i < 3) {
         if (l) {
-            IdealLineRes*& slot = lines.data[lines.count++];
-            slot = l;
+            lines.Push(l);
         }
         i++;
         l = GetRacingLines()->GetRacingLine(i);
