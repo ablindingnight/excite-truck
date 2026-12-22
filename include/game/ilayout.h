@@ -7,6 +7,7 @@
 // What every layout element has.
 struct ElemBase {
     ElemBase(void) {}
+    ElemBase(const ElemBase& o) : name(o.name), pos(o.pos), elemJust(o.elemJust) {}
     const char* name;  // offset 0x0
     V2 pos;            // offset 0x4
     s32 elemJust;      // offset 0xC

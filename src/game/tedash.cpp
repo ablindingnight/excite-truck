@@ -807,8 +807,6 @@ void UpdateMaterialMapPage(void) {
     PopulateLayerDropdown();
 }
 
-#pragma push
-#pragma opt_loop_invariants off
 void UpdateObjectStatistics(void) {
     if (gTedashObjectLayer == 6) {
         DrawTedashText(gTedashLayout->Find("objects"), "All Objects");
@@ -849,7 +847,6 @@ void UpdateObjectStatistics(void) {
     }
     DrawTedashText(gTedashLayout->Find("objects"), "Object layer: %d", gTedashObjectLayer + 1);
 }
-#pragma pop
 
 int AdjustItemDensity(int drag_delta, const char* name) {
     int changed = 0;
