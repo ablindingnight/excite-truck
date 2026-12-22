@@ -34,11 +34,12 @@ void InitializeSystemConfig(void) {
         GamePanic("config: SCCheckStatus returns error!");
     }
     switch (SCGetAspectRatio()) {
+    case SC_ASPECT_STD:
     default:
-        gSystemAspectRatio = 0;
+        gSystemAspectRatio = SC_ASPECT_STD;
         break;
-    case 1:
-        gSystemAspectRatio = 1;
+    case SC_ASPECT_WIDE:
+        gSystemAspectRatio = SC_ASPECT_WIDE;
         break;
     }
     switch (SCGetSoundMode()) {
