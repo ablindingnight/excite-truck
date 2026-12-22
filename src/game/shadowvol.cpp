@@ -121,13 +121,7 @@ void UnloadModelInstances(void) {
 }
 
 void UpdateShadowAlpha(void) {
-    f32 range;
-    f32 zero;
-    f32 one;
     ValVec3 camPos = GetCameraMatrix()->pos;
-    zero = kFadeLower;
-    one = 1.0f;
-    range = kFadeRange;
     for (int i = 0; i < gStaticShadowCount; i++) {
         StaticShadow* s = &gStaticShadows[i];
         f32 scale = GetViewAspectScale(-1);
@@ -137,10 +131,7 @@ void UpdateShadowAlpha(void) {
         f32 alpha;
         if (d2 > Sq(s->radius)) {
             f32 dist = sqrt(d2);
-            alpha = s->alpha;
-            f32 t = (dist - s->radius - zero) / range;
-            t = Clamp(t, zero, one);
-            alpha = Lerp(alpha, zero, t);
+            alpha = LerpRange(0.0f, 5.0f, s->alpha, 0.0f, dist - s->radius);
         } else {
             alpha = s->alpha;
         }
@@ -164,8 +155,3 @@ void StoreStaticShadow(const char* model, const ValMatrix* mtx, u32 color, f32 a
 
 }  // extern "C"
 
-// The pool defines the upper bound before the lower bound.
-namespace {
-const f32 kFadeLower = 0.0f;
-const f32 kFadeRange = 5.0f;
-}
