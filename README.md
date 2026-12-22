@@ -27,16 +27,16 @@ steers code generation, statements in an unnatural order, or an optimisation `#p
 function. Ordinary code that the original could have had (an unused function, a real helper, a project-wide
 compiler setting) is not a trick.
 
-**1,366** such sites have been found so far. As of 2026-12-22, **1,082 are fixed, 7 are open** and 277 were cleared after a second look.
-Of the open ones, all 7 are tricks: mostly helpers used only once, with no proof either way. Two more are
+**1,366** such sites have been found so far. As of 2026-12-22, **1,084 are fixed, 3 are open** and 279 were cleared after a second look.
+Of the open ones, all 3 are tricks: mostly helpers used only once, with no proof either way. Two more are
 approved for now but still artificial (it was six; the other four are now in the numbers above). The open number went up on 2026-12-16 because a fresh reading of the source added 41 sites, nearly
 half of them already fixed, and again on 2026-12-17, when a reading of the 320 files no audit had covered added 80 more (such as a test
 that is always true, or a constant like 0.39999998f that nobody would type). A closer look at the candidates from that reading
-added 43 more the same day and 18 more on 2026-12-18; a fresh reading of every file that day added 131 more. Most of them are only suspected. On 2026-12-22 two fresh readings with the newest rules added 63 more (39 tricks, 24 that the shipped game really does); 29 were fixed the same morning. The list is still not complete.
+added 43 more the same day and 18 more on 2026-12-18; a fresh reading of every file that day added 131 more. Most of them are only suspected. On 2026-12-22 two fresh readings with the newest rules added 63 more (39 tricks, 24 that the shipped game really does); 31 were fixed the same day. The list is still not complete.
 
-The 277 cleared sites are not tricks: 48 are real functions (the shipped code, or a failed attempt to write it any ordinary way
+The 279 cleared sites are not tricks: 48 are real functions (the shipped code, or a failed attempt to write it any ordinary way
 without them, shows that a separate function was there; their names are ours), 18 are ordinary code that only looked odd, and
-at 211 places the shipped game itself does something odd, such as storing a value that nothing reads or testing the same value twice.
+at 213 places the shipped game itself does something odd, such as storing a value that nothing reads or testing the same value twice.
 
 Our count has been wrong before, so here is how. Until 2026-12-16 this page said 798 fixed of 1,005. That was too high: the tool
 took a site as fixed when its line had moved or been reworded, and some sites were listed twice. Reading the doubtful ones again put
