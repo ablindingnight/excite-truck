@@ -798,8 +798,7 @@ PlayerDriver::PlayerDriver(void) {
 
 
 void PlayerDriver::Connect(void) {
-    RecorderIface* gb = input;
-    body->remote_air_control = gb->IsWiiRemote();
+    body->remote_air_control = input->IsWiiRemote();
     body->steerYawDamping = 0;
     body->air_gravity_blend = 1.0f;
     bool shift = true;
