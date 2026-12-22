@@ -3298,38 +3298,35 @@ void BottomBar::Draw(void) {
 }
 void SelectNextNavItem(UIWidget* self) {
     BottomBar* f = (BottomBar*)self;
-    int* value = f->selected;
-    int selected = *value;
-    int bounds[2] = {selected + 1, f->count};
-    int step = 1;
-    for (; bounds[0] < bounds[1]; bounds[0]++, step++) {
-        if (((BottomBar*)((UPtrInt)f + ((UPtrInt)selected + (UPtrInt)step)))
-                ->available[0]) {
-            *value += step;
+    int selected = *f->selected;
+    int i = selected + 1;
+    int count = f->count;
+    for (int step = 1; i < count; i++, step++) {
+        if (f->available[*f->selected + step]) {
+            *f->selected += step;
             return RefreshNavSelection(self);
         }
     }
     for (int step = selected; step > 0; step--) {
-        if (f->available[selected - step]) {
-            *value -= step;
+        if (f->available[*f->selected - step]) {
+            *f->selected -= step;
             return RefreshNavSelection(self);
         }
     }
 }
 void UpdateNavigationSelection(UIWidget* self) {
     BottomBar* f = (BottomBar*)self;
-    int* value = f->selected;
-    int selected = *value;
+    int selected = *f->selected;
     for (int step = 1; selected - step >= 0; step++) {
-        if (f->available[selected - (unsigned int)step]) {
-            *value -= step;
+        if (f->available[*f->selected - step]) {
+            *f->selected -= step;
             RefreshNavSelection(self);
             return;
         }
     }
     for (int step = f->count - selected - 1; step > 0; step--) {
-        if (((BottomBar*)(((UPtrInt)f + (unsigned int)selected) + (unsigned int)step))->available[0]) {
-            *value += step;
+        if (f->available[*f->selected + step]) {
+            *f->selected += step;
             RefreshNavSelection(self);
             return;
         }
