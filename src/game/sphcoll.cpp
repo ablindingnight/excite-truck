@@ -2837,16 +2837,13 @@ void PolyShape::Collide(CollShape* other) {
 
 // Debug draw: a line from the frame origin along each of the volume's rays (direction * length, frame space).
 void PolyShape::DrawDebug(void) {
-    const f32* d = (const f32*)this->planes;
     u32 color = kRed;
     RVec3 o = this->frame->pos;
     RVec3 v;
     RVec3 w;
-    for (int i = 0; i < this->n; d += 4, i++) {
-        f32 len = d[3];
-        v.x = d[0] * len;
-        v.y = d[1] * len;
-        v.z = d[2] * len;
+    for (int i = 0; i < this->n; i++) {
+        const PolyPlane* p = &this->planes[i];
+        ScaleVector(&v, p->n, p->d);
         const ValMatrix* f = this->frame;
         MulVecM(&w, &v, &f->rot);
         AddVec3(&w, w, f->pos);
