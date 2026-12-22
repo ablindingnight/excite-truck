@@ -276,16 +276,16 @@ static void Volume(StreamTrack *track, s32 volume) {
 
 static void Pan(StreamTrack *track, s32 pan) {
     s32 value = pan;
-    f32 temp_f31;
-    f32 temp_f3;
-    f32 temp_f1;
+    f32 fraction;
+    f32 leftGain;
+    f32 rightGain;
     if (value < 0) value = 0;
     if (value > 0x10000) value = 0x10000;
-    temp_f31 = (f32)value / 65536.0f;
-    temp_f3 = (f32)pow(1.0f - temp_f31, 0.3f);
-    track->panL = (s32)(32768.0f * temp_f3);
-    temp_f1 = (f32)pow(temp_f31, 0.3f);
-    track->panR = (s32)(32768.0f * temp_f1);
+    fraction = (f32)value / 65536.0f;
+    leftGain = (f32)pow(1.0f - fraction, 0.3f);
+    track->panL = (s32)(32768.0f * leftGain);
+    rightGain = (f32)pow(fraction, 0.3f);
+    track->panR = (s32)(32768.0f * rightGain);
     set_rate_volume_and_pan(track);
 }
 
@@ -305,12 +305,12 @@ static s32 SetOnOff(StreamTrack *track, s32 run) {
 }
 
 static s32 Pause(StreamTrack *track, s32 paused) {
-    s32 *var_r3;
+    s32 *stoppingFlag;
     if (paused != 0) {
         if (track->ending != 0) {
             pause_stream_voices(track->voices);
         }
-        var_r3 = &track->stopping;
+        stoppingFlag = &track->stopping;
         track->stopping = 1;
     } else {
         if (track->ending == 0) {
@@ -320,10 +320,10 @@ static s32 Pause(StreamTrack *track, s32 paused) {
         } else {
             resume_stream_voices(track->voices);
         }
-        var_r3 = &track->stopping;
+        stoppingFlag = &track->stopping;
         track->stopping = 0;
     }
-    return *var_r3;
+    return *stoppingFlag;
 }
 
 // Stops and releases the voices of a channel, then frees its sample buffer.
@@ -558,20 +558,20 @@ u32 BinkFileReadHeader(BinkIO8011 *io, s32 offset, void *dest, u32 bytes) {
 }
 
 void dosimulate(void *arg0, s32 arg1, s32 arg2) {
-    s32 temp_r0, temp_r31, temp_r3, temp_r3_2, temp_r4, var_r31;
+    s32 remaining, targetTime, readEnd, now, elapsed, waitStart;
     s32 *counter = &((BinkIO8011 *)arg0)->iodata.file.simTime;
-    temp_r31 = mult64anddiv(arg1, 0x3E8, ((BinkIO8011 *)arg0)->iodata.file.simulate);
-    temp_r3 = RADTimerRead();
-    var_r31 = temp_r3;
-    *counter = *counter + (temp_r31 - (temp_r3 - arg2));
+    targetTime = mult64anddiv(arg1, 0x3E8, ((BinkIO8011 *)arg0)->iodata.file.simulate);
+    readEnd = RADTimerRead();
+    waitStart = readEnd;
+    *counter = *counter + (targetTime - (readEnd - arg2));
     while (*counter > 0) {
         do {
-            temp_r3_2 = RADTimerRead();
-            temp_r0 = *counter;
-            temp_r4 = temp_r3_2 - var_r31;
-        } while (temp_r4 < temp_r0);
-        var_r31 = temp_r3_2;
-        *counter = temp_r0 - temp_r4;
+            now = RADTimerRead();
+            remaining = *counter;
+            elapsed = now - waitStart;
+        } while (elapsed < remaining);
+        waitStart = now;
+        *counter = remaining - elapsed;
     }
 }
 
