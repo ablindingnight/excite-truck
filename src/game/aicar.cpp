@@ -1477,8 +1477,7 @@ void UpdateAiTruckAttitude(AIDriver* driver) {
         a = MinF(1.0f, a);
         SetCarRollInput(driver->body, MaxF(a, -1.0f));
     } else {
-        f32 range = 1.0f;
-        f32 k = Clamp(AiRamp(FAbs(driver->ctl.steer), 0.0f, range), 0.0f, 1.0f);
+        f32 k = Clamp(AiRamp(FAbs(driver->ctl.steer), 0.0f, 1.0f), 0.0f, 1.0f);
         f32 a = gain * (driver->body->mtx.rot.z.y - Lerp(0.7f, -0.4f, k));
         a = MinF(1.0f, a);
         SetCarPitchInput(driver->body, MaxF(a, -1.0f));
