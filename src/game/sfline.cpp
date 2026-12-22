@@ -131,9 +131,6 @@ void InitSFLine(void) {
     InitLapBanner();
     if (ShouldShowGroundSFLine()) {
         int n;
-        f32 negative;
-        f32 zero;
-        f32 range;
         s16 h;
         gSFLineSquareTexture = LoadTextureByName("sfsquare.tex", 0);
         f32 len = 45.0f;
@@ -147,22 +144,13 @@ void InitSFLine(void) {
         Perpendicular(&gSFLineAcross);
         ResetGroundHint(&h);
         f32 halfScale = 0.5f;
-        f32 inner = 0.5f * (0.75f * width);
         for (int i = 0; i < n; i++) {
-            range = (width * halfScale) - inner;
-            f32 one = 1.0f;
-            zero = 0.0f;
-            negative = -1.0f;
             for (int j = 0; j < 3; j++) {
                 V2 q;
                 SFCorner(&q, &gSFLineCenter, &gSFLineAlong, &gSFLineAcross, 1.5f * j, 1.5f * i - (width * halfScale));
                 V2C d(q.x - gSFLineCenter.x, q.y - gSFLineCenter.y);
-                f32 a = ((f32)sqrt(Len2(d.x, d.y)) - inner) / range;
-                if (one < a) {
-                    a = one;
-                }
-                a = MaxF(a, zero);
-                DrawSFLineSquare(&h, &q, &gSFLineAlong, &gSFLineAcross, 1.5f, one + a * negative, (i + j) & 1);
+                f32 a = LerpRange(0.5f * (0.75f * width), width * halfScale, 1.0f, 0.0f, (f32)sqrt(Len2(d.x, d.y)));
+                DrawSFLineSquare(&h, &q, &gSFLineAlong, &gSFLineAcross, 1.5f, a, (i + j) & 1);
             }
         }
     } else {
