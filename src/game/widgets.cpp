@@ -1778,8 +1778,6 @@ void Multi::Draw(void) {
     gArtSet* firstImage;
     gArtSet* secondImage;
     float zero;
-    float firstWidth;
-    float secondWidth;
     float scale;
     float firstHeight;
     float secondHeight;
@@ -1796,14 +1794,12 @@ void Multi::Draw(void) {
         y = zero;
         CalculateScreenPosition(&x, &y, first, arrow_y);
         firstHeight = scale * (float) GetImageHeight(firstImage);
-        firstWidth = (float) GetImageWidth(firstImage);
         DrawImageWithParams(firstImage, selected, x, y - ((float)GetImageHeight(firstImage) - firstHeight), zero,
-                            firstWidth, firstHeight);
+                            (float)GetImageWidth(firstImage), firstHeight);
         CalculateScreenPosition(&x, &y, second, arrow_y);
         secondHeight = scale * (float) GetImageHeight(secondImage);
-        secondWidth = (float) GetImageWidth(secondImage);
         DrawImageWithParams(secondImage, selected, x, y - ((float)GetImageHeight(secondImage) - secondHeight), zero,
-                            secondWidth, secondHeight);
+                            (float)GetImageWidth(secondImage), secondHeight);
     }
 }
 void Multi::DrawCanvas(void* context) {
@@ -2240,13 +2236,10 @@ void Input::DrawCanvas(void* context) {
     ResetCanvasClip(context);
 }
 void Input::Draw(void) {
-    float height;
     if (second) {
         float x = (float)(left - gLayoutWidth / 2);
         float y = (float)(gLayoutHeight / 2 - top);
-        height = (float)GetImageHeight(second);
-        float width = (float)Width();
-        DrawImageWithParams(second, 0, x, y, (0.0f), width, height);
+        DrawImageWithParams(second, 0, x, y, (0.0f), (float)Width(), (float)GetImageHeight(second));
     }
     DrawStyledText(font, left, top, 0, 0, 0, this->buffer, focused != 0, 0, (1.0f));
     if (focused) {
@@ -2256,7 +2249,7 @@ void Input::Draw(void) {
         strcpy(buffer, this->buffer);
         if (cursor >= 0) buffer[cursor] = 0;
         x += (float)CalculateStyleTextWidth(font, buffer);
-        height = (float)CalculateStyleTextHeight(font, buffer);
+        float height = (float)CalculateStyleTextHeight(font, buffer);
         DrawColoredQuad(0xffffff00u, x, y - (3.0f), (1.0f) + x, (3.0f) + (y - height), (0.0f));
     }
 }
