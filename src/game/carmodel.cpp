@@ -519,35 +519,22 @@ void CarModel::PostDraw(void) {
     }
 }
 
-struct P2 {
-    // Two floats copied together. The double view is unproven.
-    union {
-        f64 d;
-        struct {
-            union {
-                f32 a;
-                u32 ia;
-            };
-            union {
-                f32 b;
-                u32 ib;
-            };
-        };
-    };
+// A dashboard corner pairs a colored point with its texture coordinates. Name unproven.
+struct DashVtx {
+    struct ColoredPoint {
+        ValVec3 pos;
+        u32 color;
+    } point;
+    V2 uv;
 };
 
-// Each vertex is built in a three-element local array and copied to its destination.
-static inline void SetVtx(P2* v, f32 x, f32 y, f32 s, f32 t) {
-    P2 vtx[3];
-    vtx[0].a = x;
-    vtx[0].b = y;
-    vtx[1].a = 0.0f;
-    vtx[1].ib = 0xFFFFFFFF;
-    vtx[2].a = s;
-    vtx[2].b = t;
-    v[0] = vtx[0];
-    v[1] = vtx[1];
-    v[2] = vtx[2];
+static inline void SetVtx(DashVtx* out, f32 x, f32 y, f32 s, f32 t) {
+    DashVtx vtx;
+    vtx.point.pos.Set(x, y, 0.0f);
+    vtx.point.color = 0xFFFFFFFF;
+    vtx.uv.x = s;
+    vtx.uv.y = t;
+    *out = vtx;
 }
 
 extern "C" {
@@ -568,11 +555,11 @@ void DrawDashboardOverlay(CarModel* m) {
     s32 tex = GetDashboardOverlayTexture();
     if (tex != -1) {
         ValMatrix f;
-        P2 vertices[12] = {0};
+        DashVtx vertices[4] = {};
         SetVtx(&vertices[0], -0.09f, -0.0225f, 0.0f, 0.25f);
-        SetVtx(&vertices[3], 0.09f, -0.0225f, 1.0f, 0.25f);
-        SetVtx(&vertices[6], 0.09f, 0.0225f, 1.0f, 0.0f);
-        SetVtx(&vertices[9], -0.09f, 0.0225f, 0.0f, 0.0f);
+        SetVtx(&vertices[1], 0.09f, -0.0225f, 1.0f, 0.25f);
+        SetVtx(&vertices[2], 0.09f, 0.0225f, 1.0f, 0.0f);
+        SetVtx(&vertices[3], -0.09f, 0.0225f, 0.0f, 0.0f);
         u16 idx[6] = {0, 3, 1, 1, 3, 2};
         f = m->frame;
         OffsetDashboardFrame(f);
