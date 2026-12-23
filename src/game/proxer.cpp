@@ -37,7 +37,7 @@ Proxer::Proxer(s32 n) {
     s32 size;
     count = n;
     pairs = new ("proxer delta") Pair[n * (n - 1) / 2 > 1 ? n * (n - 1) / 2 : 1];
-    stride = (n * 3) * sizeof(Pair*) + 0x18;
+    stride = (n * 3) * sizeof(Pair*) + offsetof(CarRec, table);
     size = n * stride;
     recs = (u8*)MemAlloc("proxer tab", size);
     if (recs && pairs) {

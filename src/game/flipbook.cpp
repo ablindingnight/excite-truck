@@ -213,7 +213,7 @@ void InitializeFlipFrame(FlipFrame* f) {
     f->v2 = 1.0f;
     f->u2 = 1.0f;
     f->t = 0.1f;
-    f->size = 0.7072136f;
+    f->size = 1.0f / 1.414f;
     f->tex = -1;
     f->blend = 10;
     f->color = 0xFFFFFFFF;

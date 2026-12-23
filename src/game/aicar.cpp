@@ -1123,7 +1123,7 @@ void UpdateAiDriveTarget(AIDriver* driver) {
     ScaleVector2f(&driver->drive.dir, &driver->drive.dir, inv);
 }
 
-void DecayAiSteerDamp(AIDriver* driver) { driver->steerDamp *= 0.9409f; }
+void DecayAiSteerDamp(AIDriver* driver) { driver->steerDamp *= 0.97f * 0.97f; }
 
 void UpdateAiDriverFlag(AIDriver* driver) {
     DState* s = driver->now.state;
@@ -1261,7 +1261,7 @@ void UpdateAiStuckState(AIDriver* driver) {
             driver->pitStep = 2;
         }
     } else {
-        driver->stuck *= 0.984064f;
+        driver->stuck *= 0.992f * 0.992f;
     }
     driver->tick++;
 }
@@ -2269,7 +2269,7 @@ void UpdateAiCarControls(AIDriver* d) {
         }
         break;
     }
-    d->hitBrake *= 0.9025f;
+    d->hitBrake *= 0.95f * 0.95f;
     f32 clutch = 1.0f;
     if (brake > 0.01f) {
         throttle = 0.0f;

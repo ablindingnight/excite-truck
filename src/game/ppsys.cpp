@@ -51,7 +51,7 @@ PSys::PSys(int nPart, int nStick, int nAnchor, int nLink) {
     int anchor_bytes = nAnchor * sizeof(PAnchor);
     maxAnchor = nAnchor;
     maxLink = nLink;
-    mem = new ("psys_mem") u8[anchor_bytes + stick_bytes + (nLink * sizeof(PLink) + nPart * 0x30)];
+    mem = new ("psys_mem") u8[anchor_bytes + stick_bytes + (nLink * sizeof(PLink) + nPart * (3 * sizeof(RVec3) + 2 * sizeof(f32) + sizeof(s32)))];
     u8* cursor = mem;
     pos = (RVec3*)cursor;
     cursor += nPart * sizeof(RVec3);

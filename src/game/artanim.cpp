@@ -323,7 +323,7 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
                 e->text.scale = node->GetFloat("scale", 1.0f);
             } else {
                 e->fontHandle = gTextGetFont("uifnt_o.gtx");
-                e->text.scale = 0.73333335f * node->GetFloat("scale", 1.0f);
+                e->text.scale = 11.0f / 15.0f * node->GetFloat("scale", 1.0f);
             }
             e->text.color = ParseHexColor(node->GetString("color", ""));
             e->text.justify = ParseJustifyFlags(node->GetString("justify", "center_middle"));

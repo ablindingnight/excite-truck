@@ -269,7 +269,7 @@ static void Volume(StreamTrack *track, s32 volume) {
     f32 temp;
     if (value < 0) value = 0;
     if (value > 0x7fff) value = 0x7fff;
-    temp = (f32) pow((f32)value, 1.6666666f);
+    temp = (f32) pow((f32)value, 5.0f / 3.0f);
     track->volume = (s32)(0.000976582407f * temp);
     set_rate_volume_and_pan(track);
 }

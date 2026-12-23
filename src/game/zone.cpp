@@ -792,7 +792,7 @@ static inline void Offset(V2& q, const V2& p, const V2& d, f32 s) {
 /* The point a little behind the truck along its heading. */
 static inline void TailPoint(V2& q, const V2& p, CarBody* truck) {
     V2C dir(truck->vel.x, truck->vel.z);
-    Offset(q, p, dir, -0.083416760f);
+    Offset(q, p, dir, -5.0f * (1.0f / 59.94f));
 }
 
 // Seconds a gate adds.

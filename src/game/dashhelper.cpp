@@ -608,7 +608,7 @@ void DrawCenterTextRows(int player) {
 
 void LoadDashFonts(const char* font) {
     gDashTextFont = LoadTextFont(font);
-    gDashTextHeight = 0.73333335f * GetGTextFontHeight(gDashTextFont);
+    gDashTextHeight = 11.0f / 15.0f * GetGTextFontHeight(gDashTextFont);
     gDashDigitWidth = GetMaxDigitWidth();
     gDashBigTextFont = gTextGetFont("bigtext.gtx");
 }
@@ -869,7 +869,7 @@ void DrawFormattedString(f32 scale, u32 color, int flags, f32 x, f32 y, const ch
     va_start(args, fmt);
     vsprintf(buf, fmt, args);
     va_end(args);
-    QueueText(buf, color, flags, 0, x, y, 0.73333335f * scale);
+    QueueText(buf, color, flags, 0, x, y, 11.0f / 15.0f * scale);
 }
 
 void DrawColoredTextWithShadow(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...) {
@@ -878,8 +878,8 @@ void DrawColoredTextWithShadow(f32 scale, u32 color, int flags, f32 x, f32 y, co
     va_start(args, fmt);
     vsprintf(buf, fmt, args);
     va_end(args);
-    QueueText(buf, color & 0xFF000000, flags, 0, 2.0f + x, y - 2.0f, 0.73333335f * scale);
-    QueueText(buf, color, flags, 0, x, y, 0.73333335f * scale);
+    QueueText(buf, color & 0xFF000000, flags, 0, 2.0f + x, y - 2.0f, 11.0f / 15.0f * scale);
+    QueueText(buf, color, flags, 0, x, y, 11.0f / 15.0f * scale);
 }
 
 void FormatAndPrintText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...) {
@@ -888,7 +888,7 @@ void FormatAndPrintText(f32 scale, u32 color, int flags, f32 x, f32 y, const cha
     va_start(args, fmt);
     vsprintf(buf, fmt, args);
     va_end(args);
-    DrawColoredText(buf, gDashTextFont, x, y, color, flags, 0.73333335f * scale, 0.0f, 1.0f);
+    DrawColoredText(buf, gDashTextFont, x, y, color, flags, 11.0f / 15.0f * scale, 0.0f, 1.0f);
 }
 
 void DrawFormattedTextElement(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...) {
@@ -911,7 +911,7 @@ void DrawFormattedText(f32 scale, u32 color, int flags, f32 x, f32 y, f32 w, con
     va_start(args, fmt);
     vsprintf(buf, fmt, args);
     va_end(args);
-    DrawWrappedText(buf, gDashTextFont, color, flags, 1, x, y, w, 0.73333335f * scale, 0.0f, 1.0f);
+    DrawWrappedText(buf, gDashTextFont, color, flags, 1, x, y, w, 11.0f / 15.0f * scale, 0.0f, 1.0f);
 }
 
 void DrawFormattedColoredText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...) {
@@ -955,10 +955,10 @@ int CalculateTextWidthForSize(int size, const char* text) {
 }
 
 f32 CalculateDashTextWidth(const char* text, f32 scale) {
-    return 0.73333335f * (scale * CalculateTextWidth(gDashTextFont, text, 1.0f));
+    return 11.0f / 15.0f * (scale * CalculateTextWidth(gDashTextFont, text, 1.0f));
 }
 
-f32 GetDashTextHeight(f32 scale) { return 0.73333335f * (scale * GetGTextFontHeight(gDashTextFont)); }
+f32 GetDashTextHeight(f32 scale) { return 11.0f / 15.0f * (scale * GetGTextFontHeight(gDashTextFont)); }
 
 int ScaleDashTextSize(int size) { return size * GetGTextFontHeight(gDashTextFont) / gDashTextHeight; }
 
@@ -1367,7 +1367,7 @@ f32 GetMaxDigitWidth(void) {
     for (int i = 0; i < 10; i++) {
         char buf[8];
         sprintf(buf, "%c", (char)('0' + i));
-        f32 w = 0.73333335f * CalculateTextWidth(gDashTextFont, buf, 1.0f);
+        f32 w = 11.0f / 15.0f * CalculateTextWidth(gDashTextFont, buf, 1.0f);
         if (w > max) {
             max = w;
         }

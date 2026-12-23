@@ -91,7 +91,7 @@ extern "C" {
 int IsDeityCarPlayer(int i);
 
 int IsTeleportSpotBlocked(const V2* pos, const V2* dir) {
-    for (f32 distance = 0.0f; distance < 33.333332f; distance += 6.0f) {
+    for (f32 distance = 0.0f; distance < 100.0f / 3.0f; distance += 6.0f) {
         V2 probe_pos;
         probe_pos.x = pos->x + dir->x * distance;
         probe_pos.y = pos->y + dir->y * distance;

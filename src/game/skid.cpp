@@ -60,7 +60,7 @@ extern "C" {
 }
 
 
-extern const f32 kSkidLodBias = log2(2.2222223f);
+extern const f32 kSkidLodBias = log2(20.0f / 9.0f);
 u8 gSkidMarksReady;
 SkidPt* gSkidPointPool;     // point pool
 SkidStrip* gSkidStripPool;  // strip pool

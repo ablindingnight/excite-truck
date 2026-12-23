@@ -756,7 +756,7 @@ CountryScreen::CountryScreen(PathEventList* events) {
         }
     }
     SortArray(groups.data, groups.count, sizeof(GroupEntry), (int (*)(const void*, const void*))CompareGroupEntries);
-    memset(slots, 0, 0x208);
+    memset(slots, 0, sizeof(slots));
     sel = -1;
 }
 
