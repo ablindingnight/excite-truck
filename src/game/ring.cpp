@@ -229,12 +229,12 @@ inline void RingMaster::CheckOrder(RingSet* set) {
     if (set->count > 2) {
         ValVec3 d0;
         int k;
-        Ring* a = &gRings[set->first];
+        Ring* a = &gRings.data[set->first];
         Ring* b = &gRings.data[set->first + 1];
         SubtractVec3(&d0, b->frame.pos, a->frame.pos);
         for (k = set->first + 2; k < set->first + set->count; k++) {
             ValVec3 d;
-            Ring* p = &gRings[k - 1];
+            Ring* p = &gRings.data[k - 1];
             Ring* q = &gRings.data[k];
             SubtractVec3(&d, q->frame.pos, p->frame.pos);
             if (PSVECDotProduct(&d, &d0) < 0.0f) {

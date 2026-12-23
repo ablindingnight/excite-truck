@@ -432,14 +432,14 @@ void Obstacle::Init(BodyDesc* d) {
         corners = 1;
         break;
     case 16: {
-        f32 x = q->shape.f[0];
-        f32 y = q->shape.f[1];
-        f32 z = q->shape.f[2];
+        f32 x = q->shape.dx;
+        f32 y = q->shape.dy;
+        f32 z = q->shape.dz;
         CreateBoxCollisionCorners(this, x / 2.0f, y / 2.0f, z / 2.0f, spring);
         shape = new ("box1:box-volume") BoxShape(this, ObFrameOf(this), k, skin, x / 2.0f, y / 2.0f, z / 2.0f);
-        this->hitOffset.x = q->shape.f[3];
-        this->hitOffset.y = q->shape.f[4];
-        this->hitOffset.z = q->shape.f[5];
+        this->hitOffset.x = q->shape.fire_offset.x;
+        this->hitOffset.y = q->shape.fire_offset.y;
+        this->hitOffset.z = q->shape.fire_offset.z;
         this->report_hit_point = 1;
         this->upright = 1;
         corners = 0;

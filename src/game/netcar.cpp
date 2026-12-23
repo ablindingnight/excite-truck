@@ -268,11 +268,10 @@ void NetCar::Rotate(Blend* blend) {
     Quat q2;
     Quat q;
     Quat cur;
-    f32 k;
     InterpolatePacketRotation(&q1, &ptab[1], &ptab[0], now);
     InterpolatePacketRotation(&q2, &ptab[2], &ptab[1], now);
     QuatSlerp(&q, &q2, &q1, t);
-    k = blend->k;
+    f32 k = blend->k;
     t += dt;
     MtxToQuat(mtx.rot, &cur);
     QuatSlerp(&q, &cur, &q, k);

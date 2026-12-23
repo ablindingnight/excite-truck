@@ -489,8 +489,10 @@ inline void UpdateRumbleEffects(PhysDriver* driver) {
     if (!IsPhysicsPaused() && !IsPhysicsPacketPlayback() && !IsInterludePlaying() && driver->force_feedback_enabled &&
         driver->rumble) {
         SetControllerRumbleA(driver->ch, driver->rumA[2] + driver->rumA[0] * k, driver->rumA[1] * k);
+        f32 b0 = driver->rumB[0] * k;
         f32 b1 = driver->rumB[1];
-        SetControllerRumbleB(driver->ch, driver->rumB[0] * k, b1, driver->rumB[2] * k);
+        f32 b2 = driver->rumB[2] * k;
+        SetControllerRumbleB(driver->ch, b0, b1, b2);
         SetRemoteRumble(driver->ch, 0.4f * AbsFloat(driver->rumC[0] * k), AbsFloat(driver->rumC[1]));
     } else {
         StopRumble(driver->ch);

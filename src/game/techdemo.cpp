@@ -25,7 +25,7 @@
 extern "C" {
       // sequence by name
                   // car count
-int GetDeityCarLap(int car);               // lap
+u32 GetDeityCarLap(int car);               // lap
 
 }
 
@@ -103,7 +103,7 @@ inline void TechDemoMaster::Draw(void) {
 inline void TechDemoMaster::End(void) {}
 
 inline void ActZone::Check(int car) {
-    if (!done && GetDeityCarLap(car) >= lap && IsCarInBound(GetRaceCarRec(car), bound)) {
+    if (!done && (int)GetDeityCarLap(car) >= lap && IsCarInBound(GetRaceCarRec(car), bound)) {
         ValVec3 m;
         AddVec3(&m, pt[0], pt[1]);
         ScaleVector(&m, m, 0.5f);

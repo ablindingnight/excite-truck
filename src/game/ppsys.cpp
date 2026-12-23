@@ -151,17 +151,13 @@ static inline void AddAnchorAt(PSys* sys, s32 part_index, const ValMatrix* ancho
 extern "C" {
 
 void IntegratePSys(PSys* sys) {
-    f32 damp;
-    f32 keep;
-    keep = 1.995f;
-    damp = -0.995f;
     for (int i = 0; i < sys->nPart; i++) {
         RVec3* position = &sys->pos[i];
         RVec3* previous_position = &sys->old[i];
         RVec3* acceleration = &sys->acc[i];
         RVec3 t = *position;
-        ScaleVector(position, *position, keep);
-        position->AddScaled(*previous_position, damp);
+        ScaleVector(position, *position, 1.995f);
+        position->AddScaled(*previous_position, -0.995f);
         f32 dt = sys->dt;
         f32 dt2 = dt * dt;
         position->AddScaled(*acceleration, dt2);

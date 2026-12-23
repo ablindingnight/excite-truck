@@ -35,7 +35,7 @@ void Pool::Init(const char* tag, s32 block_count, s32 size, void* buffer) {
 // Links all count blocks, starting at the free pointer, into one free list (each block's first word points at the
 // next) and sets the used count to 0.
 void Pool::Reset(void) {
-    u8* end = (u8*)free + (count - 1) * elemSize;
+    u8* end = (u8*)free + (count - 1) * ElemSize();
     for (u8* q = (u8*)free; q < end; q += ElemSize()) {
         *(void**)q = q + ElemSize();
     }

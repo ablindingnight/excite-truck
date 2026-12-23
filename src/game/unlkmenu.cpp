@@ -84,7 +84,7 @@ public:
             f32 nameY = rowY - 3.0f;
             f32 ptsY = rowY - 4.0f;
             f32 lockY = 2.0f + rowY;
-            textY = rowY - 4.0f;
+            textY = ptsY;
             char buf[0x40] = {0};
             if (strcasecmp(u->type, "car") == 0) {
                 sprintf(buf, "%s Car", GetCarClassNameById(FindCarClassByChassis(u->name)));

@@ -663,15 +663,13 @@ void ShardSys::Reset(void) { count = 0; }
 void ShardSys::Step(void) {
     f32 age = GetWorldTime() - 2.0f;
     f32 dt = GetWorldFrameTime();
-    f32 drag;
     f32 down = 0.75f * (9.81f * dt);
     Shard* out = pts;
-    drag = 1.0f;
     for (int i = 0; i < count; i++) {
         Shard* s = &pts[i];
         if (s->t > age) {
             ValVec3 v;
-            ScaleVector(&v, s->vel, drag);
+            ScaleVector(&v, s->vel, 1.0f);
             v.y -= down;
             AddScaledVec3(&out->pos, s->pos, v, dt);
             out->vel = v;

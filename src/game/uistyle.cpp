@@ -334,16 +334,12 @@ void CalculateTextBounds(int style, const char* text, f32 x, f32 y, f32* outLeft
             if (s->text_font) dy = -(f32)GetGTextFontAscent(s->text_font);
         }
         width += 0.5f * (GetFontTextWidth(s->bitmap_font, "X") + 1);
-        int b;
-        int a;
-        a = s->off_offset_x;
-        b = s->on_offset_x;
+        int b = s->on_offset_x;
+        int a = s->off_offset_x;
         left = StyleMinimum(left, (x + dx) + (b < a ? b : a));
         right = StyleMaximum(right, (width + (x + dx)) + (b > a ? b : a));
-        int lowerOffset;
-        int upperOffset;
-        upperOffset = s->off_offset_y;
-        lowerOffset = s->on_offset_y;
+        int lowerOffset = s->on_offset_y;
+        int upperOffset = s->off_offset_y;
         top = StyleMinimum(top, (y + dy) + (lowerOffset < upperOffset ? lowerOffset : upperOffset));
         bottom = StyleMaximum(bottom, (height + (y + dy)) + (lowerOffset > upperOffset ? lowerOffset : upperOffset));
     }
