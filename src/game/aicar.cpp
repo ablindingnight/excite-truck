@@ -1393,7 +1393,7 @@ void AiRefreshDrivingState(AIDriver* driver) { RefreshAiDrivingState(driver); }
 void UpdateActiveAiCar(AIDriver* driver) {
     LogAiDriverState(driver, 0);
     f32 v = driver->body->speed;
-    gAiDistanceAccumulator += (2.0f * 0.016683351f) * v;
+    gAiDistanceAccumulator += (2.0f * (1.0f / 59.94f)) * v;
     gProxerPtr->SetActive(driver->index, 1);
     DecayAiSteerDamp(driver);
     UpdateAIDrivingConditions(driver);
@@ -1751,7 +1751,7 @@ int ConsiderAvoidTarget(AIDriver* driver, const NearCar* nearby_car) {
 
 void BlendAiToPitLine(AIDriver* driver, V2* target_pos) {
     if (driver->pitStep && driver->mode != 1) {
-        driver->pitBlend += 0.5f * 0.016683351f;
+        driver->pitBlend += 0.5f * (1.0f / 59.94f);
         f32 k = driver->pitBlend;
         f32 off = driver->pitLine;
         V2 tgt;
@@ -1778,7 +1778,7 @@ void SteerAIAroundObstacles(AIDriver* driver, V2* target_pos) {
         if (FindAIObstacleGap(driver->body, &hit, 0, o)) {
             f32 t = driver->now.time;
             f32 lo = t - 0.9f;
-            f32 hi = 4.0f * 0.016683351f + driver->times.last_obstacle_time;
+            f32 hi = 4.0f * (1.0f / 59.94f) + driver->times.last_obstacle_time;
             t = MinF(t, hi);
             t = MaxF(t, lo);
             driver->times.last_obstacle_time = t;
@@ -2324,7 +2324,8 @@ void UpdateAiCarControls(AIDriver* d) {
         if (on && d->now.time - d->times.turbo > wait) {
             int tap = GetOrbitTurboTap();
             int go =
-                IsAboveOrbitThrottle(d->ctl.throttle) && (!tap || d->now.time - d->times.airborne_start > 0.016683351f);
+                IsAboveOrbitThrottle(d->ctl.throttle) &&
+                (!tap || d->now.time - d->times.airborne_start > 1.0f / 59.94f);
             int heat = d->body->engineHeat >= 0.55f;
             if (go) {
                 if (!heat || late) {
@@ -2356,7 +2357,7 @@ void UpdateAiCarControls(AIDriver* d) {
     }
     f32 v = d->now.speed;
     if (v > Mph(100.0f)) {
-        f32 over = Clamp(d->drive.target.speed - v, 0.0f, Mph(120.0f) * 0.016683351f);
+        f32 over = Clamp(d->drive.target.speed - v, 0.0f, Mph(120.0f) * (1.0f / 59.94f));
         if (over > 0.0f && FAbs(steer) < 0.05f && IsWithinOrbitRjDistance(d->index)) {
             const ValMatrix& frame = d->Body()->mtx;
             RVec3 n;
@@ -2372,7 +2373,7 @@ void UpdateAiCarControls(AIDriver* d) {
             f32 inv = 1.0f / m;
             ScaleVector(&dir, dir, inv);
             dir.y *= 1.1f;
-            f32 k = over * d->Body()->mass / 0.016683351f;
+            f32 k = over * d->Body()->mass / (1.0f / 59.94f);
             ScaleVector(&dir, dir, k);
             d->Body()->AddForceAt(dir, frame.pos);
         }

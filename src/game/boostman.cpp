@@ -431,7 +431,7 @@ void BoostMan::Pause(void) {
             if (boosting && speed > players[i].last) {
                 players[i].timer = 1.0f;
             } else {
-                players[i].timer -= 0.016683351f / 1.5f;
+                players[i].timer -= (1.0f / 59.94f) / 1.5f;
             }
             players[i].last = speed;
             if (players[i].timer > 0.0f) {

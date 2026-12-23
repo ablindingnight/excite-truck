@@ -219,17 +219,17 @@ void UpdateCameraHeightTracking(CamRec* cr, ValVec3* pos, ValVec3* target) {
             r->v[0] = avg - c.y;
             r->v[2] = 0.0f;
         } else {
-            r->v[2] += 0.016683351f;
+            r->v[2] += 1.0f / 59.94f;
         }
         h = r->v[0] + (c.y - avg);
         rv = r->v[2];
         t = Ramp(rv, 0.0f, 1.0f);
         // Ease the tracked height towards h: slowly up at first, and faster down on the ground than in the air.
-        up = 0.016683351f * Lerp(400.0f, 20.0f, t);
+        up = (1.0f / 59.94f) * Lerp(400.0f, 20.0f, t);
         if (onGround) {
-            down = 400.0f * 0.016683351f;
+            down = 400.0f * (1.0f / 59.94f);
         } else {
-            down = 20.0f * 0.016683351f;
+            down = 20.0f * (1.0f / 59.94f);
         }
         if (h < r->v[1]) {
             lo = r->v[1] - down;
@@ -242,10 +242,10 @@ void UpdateCameraHeightTracking(CamRec* cr, ValVec3* pos, ValVec3* target) {
         }
         zoom = GetCamZoomTimer(car->index) > 0.0f;
         if (zoom) {
-            v = 2.5f * 0.016683351f + r->v[3];
+            v = 2.5f * (1.0f / 59.94f) + r->v[3];
             r->v[3] = MinF(v, 1.0f);
         } else {
-            v = r->v[3] - 0.5f * 0.016683351f;
+            v = r->v[3] - 0.5f * (1.0f / 59.94f);
             r->v[3] = MaxF(v, 0.0f);
         }
     }
@@ -311,7 +311,7 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
     f32 ease = Ease(t);
     if (mode == 23) {
         if (!IsPhysicsPaused()) {
-            c->zoomTime += 0.016683351f;
+            c->zoomTime += 1.0f / 59.94f;
         }
         ease = 1.0f;
     }
@@ -339,10 +339,10 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
     }
     if (!IsPhysicsPaused()) {
         if (still || PSVECDotProduct(&d, &c->pose.rot.z) >= 0.0f) {
-            f32 k = -9.0f * 0.016683351f * PSVECDotProduct(&d, &c->pose.rot.x);
+            f32 k = -9.0f * (1.0f / 59.94f) * PSVECDotProduct(&d, &c->pose.rot.x);
             AddScaledVec3(&c->pose.pos, c->pose.pos, c->pose.rot.x, k);
         } else {
-            f32 k = -9.0f * 0.016683351f *
+            f32 k = -9.0f * (1.0f / 59.94f) *
                     (PSVECDotProduct(&d, &c->pose.rot.x) > 0.0f ? 1.0f : -1.0f);
             AddScaledVec3(&c->pose.pos, c->pose.pos, c->pose.rot.x, k);
         }
@@ -409,7 +409,7 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
     UpdateCameraHeightTracking(c, &c->pose.pos, &tgt);
     SetupCameraLookAt(c->pose.pos, tgt, c, RVec3(0.0f, 1.0f, 0.0f));
     if (!IsPhysicsPaused()) {
-        f32 b2 = 0.016683351f + c->blendTime;
+        f32 b2 = 1.0f / 59.94f + c->blendTime;
         c->blendTime = MinF(b2, 100.0f);
     }
 }

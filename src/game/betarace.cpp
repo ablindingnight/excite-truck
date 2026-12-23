@@ -418,7 +418,7 @@ public:
 
 
 static inline int SlowMotion(void) { return GetPhysicsSpeedMode() == kPhysicsSlowMotion; }
-static inline f32 FrameDt(void) { return (SlowMotion() ? GetSlowMotionScale() : 1.0f) * 0.016683351f; }
+static inline f32 FrameDt(void) { return (SlowMotion() ? GetSlowMotionScale() : 1.0f) * (1.0f / 59.94f); }
 
 #include "game/floor.h"
 
@@ -1461,7 +1461,7 @@ inline s32 Coins::Collect(int id) {
             PickupCounts f = CollectPickups(id);
             for (int i = 0; i < 4; i++) {
                 if (car->flash[i] > 0.0f) {
-                    car->flash[i] -= 0.016683351f;
+                    car->flash[i] -= 1.0f / 59.94f;
                 }
             }
             const s32 count = f.n[1];
@@ -1524,11 +1524,11 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
     f32 previousShown = shown;
     int m = !(FAbs(score - previousShown) <= FLT_EPSILON);
     moving = m;
-    flash[0] = MaxF(flash[0] - 0.016683351f, 0.0f);
-    flash[1] = MaxF(flash[1] - 0.016683351f, 0.0f);
-    flash[2] = MaxF(flash[2] - 0.016683351f, 0.0f);
-    flash[3] = MaxF(flash[3] - 0.016683351f, 0.0f);
-    flash[4] = MaxF(flash[4] - 0.016683351f, 0.0f);
+    flash[0] = MaxF(flash[0] - 1.0f / 59.94f, 0.0f);
+    flash[1] = MaxF(flash[1] - 1.0f / 59.94f, 0.0f);
+    flash[2] = MaxF(flash[2] - 1.0f / 59.94f, 0.0f);
+    flash[3] = MaxF(flash[3] - 1.0f / 59.94f, 0.0f);
+    flash[4] = MaxF(flash[4] - 1.0f / 59.94f, 0.0f);
     if (moving) {
         f32 t = (4.0f / 59.94f) + fade;
         fade = MinF(1.0f, t);
@@ -1538,12 +1538,12 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
     }
     {
         f32 d = score - shown;
-        if (d > 1000.0f * 0.016683351f) {
-            d = 1000.0f * 0.016683351f + 0.5f * (d - 1000.0f * 0.016683351f);
+        if (d > 1000.0f * (1.0f / 59.94f)) {
+            d = 1000.0f * (1.0f / 59.94f) + 0.5f * (d - 1000.0f * (1.0f / 59.94f));
         }
         shown += d;
         if (Round(shown) > shownInt) {
-            countUp += 0.016683351f;
+            countUp += 1.0f / 59.94f;
         }
     }
     {
@@ -1579,7 +1579,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
     }
     meterSmooth += 0.1f * (meter - meterSmooth);
     // Decay the full-meter flash timer toward zero.
-    fullFlash = 0.0f > (fullFlash - 0.016683351f) ? 0.0f : (fullFlash - 0.016683351f);
+    fullFlash = 0.0f > (fullFlash - 1.0f / 59.94f) ? 0.0f : (fullFlash - 1.0f / 59.94f);
     if (IsMeterFull()) {
         int j;
         int busy;
@@ -1590,7 +1590,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
             }
             fullFlash = 2.0f;
         }
-        fullTime += 0.016683351f;
+        fullTime += 1.0f / 59.94f;
         busy = stars->count != 0;
         if (fullTime > 3.0f && !busy) {
             boosts++;
@@ -2670,7 +2670,7 @@ inline void Pickup::Update(void) {
         solid_object->rot.SetRotY(ang);
     }
     if (ActSeqTriggerResets(objs[which]) || ActSeqOutsideActiveLaps(objs[which])) {
-        f32 object_frame = respawn - 0.016683351f;
+        f32 object_frame = respawn - 1.0f / 59.94f;
         if (0.0f > object_frame) {
             object_frame = 0.0f;
         }
@@ -2678,10 +2678,10 @@ inline void Pickup::Update(void) {
     }
     if (!ActSeqCanStart(objs[which])) {
         f32 object_frame = respawn;
-        respawn = MaxF(object_frame, 0.016683351f);
+        respawn = MaxF(object_frame, 1.0f / 59.94f);
     }
     if (kind == kPickupMulti) {
-        switchLeft -= 0.016683351f;
+        switchLeft -= 1.0f / 59.94f;
         if (switchLeft < 0.0f) {
             which = 1 - which;
             switchLeft = switchTime;
@@ -2773,7 +2773,7 @@ inline void BetaMaster::Update(void) {
     }
     // Advance the race countdown clock, play tick/timeout audio, and update the turtle catchup state.
     if (timer.running) {
-        timer.now += 0.016683351f;
+        timer.now += 1.0f / 59.94f;
         if (timer.Expired()) {
             StopSound(timer.tick);
             if (timer.timeout && !timer.timeout_played) {

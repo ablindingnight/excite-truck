@@ -588,7 +588,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
     }
     if (!IsPhysicsPaused()) {
         for (int i = 0; i < kRaceCarSlots; i++) {
-            f32 v = gCamZoomTimers[i] - 0.016683351f;
+            f32 v = gCamZoomTimers[i] - 1.0f / 59.94f;
             gCamZoomTimers[i] = (0.0f > v) ? 0.0f : v;
         }
     }

@@ -412,7 +412,7 @@ void UpdateRumbleSound(void) {
         return;
     }
     if (gRumbleSound.time > 0.0f) {
-        gRumbleSound.time -= 0.016683351f;
+        gRumbleSound.time -= 1.0f / 59.94f;
         gRumbleSound.snd->SetVolume(MinF(1.0f, gRumbleSound.time));
         gRumbleSound.snd->PlayLoop();
     } else {
