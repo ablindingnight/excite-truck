@@ -78,6 +78,7 @@ public:
 
     int Left(void) const { return left; }
     int Top(void) const { return top; }
+    int Height(void) const { return bottom - top; }
 
     int left, top, right, bottom, kind;           // 0x04
     unsigned char hovered, focused, shown, enabled;           // 0x18

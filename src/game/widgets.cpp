@@ -799,15 +799,8 @@ int UILabel::Frame(void) {
     return 0;
 }
 void UILabel::Draw(void) {
-    const char* text;
-    int frame, height, x, y;
-    x = left;
-    y = top;
-    height = bottom - y;
-    frame = Frame();
-    text = Text();
-    int width = Width();
-    DrawStyledText(textStyle, textX + x, textY + y, background_depth, width, height, text, frame, 0, (1.0f));
+    DrawStyledText(textStyle, textX + Left(), textY + Top(), background_depth, Width(), Height(), Text(), Frame(), 0,
+                   1.0f);
 }
 void UpdateWidgetBounds(UILabel* self) {
     int left, top, right, bottom;
@@ -1154,8 +1147,7 @@ void TabButton::Draw(void) {
     int selected = watched && *watched == value;
     if (!*GetUiWindowOpenedFlag() && !selected) state.alpha *= (0.3f);
     AppendNodeToUIList(&state);
-    int height = bottom - top;
-    child->Draw(posX, posY, UIImageButton::kind, Width(), height, Frame());
+    child->Draw(posX, posY, UIImageButton::kind, Width(), Height(), Frame());
     PopUIContext();
 }
 int UIImageButton::Frame(void) {return 0;}
@@ -4685,11 +4677,7 @@ inline int RadioButton::Frame(void) {
     return (selected != 0) | result;
 }
 inline void UIImageButton::Draw(void) {
-    int frame;
-    int height = bottom - top;
-    frame = Frame();
-    int width = Width();
-    child->Draw(posX, posY, kind, width, height, frame);
+    child->Draw(posX, posY, kind, Width(), Height(), Frame());
 }
 inline void TabButton::Focus(void) {
     focused = 1;
