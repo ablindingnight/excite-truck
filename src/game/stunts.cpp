@@ -392,7 +392,7 @@ public:
 
     virtual f32 Rate(const CarBody* race_car) {
         f32 r = 0.0f;
-        if (NearZero(((CarBody*)race_car)->F2690()) && Airborne(race_car)) {
+        if (NearZero(((CarBody*)race_car)->Damage()) && Airborne(race_car)) {
             if (dur > minT) {
                 Show();
             }

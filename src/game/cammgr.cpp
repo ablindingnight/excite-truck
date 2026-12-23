@@ -1076,8 +1076,8 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
         f32 maxShake = 0.25f;
         s = MinF(maxShake, s);
         f32 bump = w * s;
-        f32 curF158 = c->shakeStartTime;
-        f32 e = Ease((0.5f - (now - curF158)) / 0.5f);
+        f32 shakeStartTime = c->shakeStartTime;
+        f32 e = Ease((0.5f - (now - shakeStartTime)) / 0.5f);
         f32 currentShake = c->shake_strength * e;
         if (bump > 0.04f && bump > currentShake) {
             c->shakeStartTime = now;

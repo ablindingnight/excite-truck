@@ -387,8 +387,8 @@ struct ZoneHud : public ResultsScreen {
         InitText(grade);
         InitText(noBonusText);
         InitText(timeLeft);
-        InitText(textC6);
-        InitText(textDA);
+        InitText(challengeComplete1);
+        InitText(challengeComplete2);
         InitText(failText);
     }
     ~ZoneHud(void) { Clear(); }
@@ -438,14 +438,14 @@ struct ZoneHud : public ResultsScreen {
     }
     int Update(ZoneCar* zone_car);
     void SetComplete(void) {
-        SafeStrCopy(textC6, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_1"), 0x14);
-        SafeStrCopy(textDA, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_2"), 0x14);
+        SafeStrCopy(challengeComplete1, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_1"), 0x14);
+        SafeStrCopy(challengeComplete2, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_2"), 0x14);
         SafeStrCopy(failText, "", 0x14);
     }
     void SetTimedOut(void) {
         SafeStrCopy(failText, GetLocalizedString("ResultsOverlay:TIMED_OUT"), 0x14);
-        SafeStrCopy(textC6, "", 0x14);
-        SafeStrCopy(textDA, "", 0x14);
+        SafeStrCopy(challengeComplete1, "", 0x14);
+        SafeStrCopy(challengeComplete2, "", 0x14);
     }
     void ResetState(void) {
         state = 0;
@@ -490,8 +490,8 @@ struct ZoneHud : public ResultsScreen {
     char grade[0xA];         // offset 0x94
     char noBonusText[0x14];  // offset 0x9E
     char timeLeft[0x14];     // offset 0xB2
-    char textC6[0x14];       // offset 0xC6
-    char textDA[0x14];       // offset 0xDA
+    char challengeComplete1[0x14]; // offset 0xC6
+    char challengeComplete2[0x14]; // offset 0xDA
     char failText[0x14];     // offset 0xEE
     u8 pad102[0x104 - 0x102];
     s32 level;   // offset 0x104
@@ -2364,8 +2364,8 @@ inline void ZoneHud::Init(void) {
         CreateCommandWithText("grade", grade),
         CreateCommandWithText("final_score_no_time_bonus", noBonusText),
         CreateCommandWithText("time_left", timeLeft),
-        CreateCommandWithText("challenge_complete_1", textC6),
-        CreateCommandWithText("challenge_complete_2", textDA),
+        CreateCommandWithText("challenge_complete_1", challengeComplete1),
+        CreateCommandWithText("challenge_complete_2", challengeComplete2),
         CreateCommandWithText("out_of_time_message", failText),
         MakeModelIntCmd("difficulty_level", &level),
         gBindingEnd,

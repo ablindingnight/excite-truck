@@ -1271,8 +1271,8 @@ static inline void Punt(int attacker, int victim) {
     len = MaxF(0.01f, len);
     f32 inv = 1.0f / len;
     ScaleVector(&imp, imp, inv);
-    f32 curFD4 = victim_car->mass;
-    f32 kk = 40.0f * curFD4 / (1.0f / 59.94f);
+    f32 mass = victim_car->mass;
+    f32 kk = 40.0f * mass / (1.0f / 59.94f);
     ScaleVector(&imp, imp, kk);
     f32 fD4v = victim_car->mass;
     imp.y = Mph(40.0f) * fD4v / (1.0f / 59.94f);

@@ -157,7 +157,7 @@ static f32 PumpWindow(void) { return gCrashRecoveryWindow / 3.0f; }
 
 inline int CrashMode::DrawGauge(int view) {
     int car = GetViewCar(view);
-    if (NearZero(Car(car)->F2690())) {
+    if (NearZero(Car(car)->Damage())) {
         return 0;
     }
     if (GetViewCount() > 1) {

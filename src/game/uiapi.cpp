@@ -339,13 +339,13 @@ extern "C" void UpdateUIFrameTime(void) {
 }
 
 extern "C" void PollMappedDialog(Window*) {
-    s32 sp8;
+    s32 result;
     s32 (*cb)(s32 *);
     cb = gUIDialogPoll;
-    sp8 = -2;
+    result = -2;
     if (cb != 0) {
-        if (cb(&sp8) != 0) {
-            SetWidgetWindowResult(sp8);
+        if (cb(&result) != 0) {
+            SetWidgetWindowResult(result);
         }
     }
 }

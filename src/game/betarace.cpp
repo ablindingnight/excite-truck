@@ -1406,7 +1406,7 @@ inline f32 CarHud::Advance(void) {
             if (it->IsReady()) {
                 it->SetValue(Floor(it->Value()));
                 if (!current) {
-                    if (NearZero(GetRaceCarRec(racer)->F2690()) || it->Type() == kStuntCrash) {
+                    if (NearZero(GetRaceCarRec(racer)->Damage()) || it->Type() == kStuntCrash) {
                         played = 0;
                         current = it.Get();
                         if (RoundToNearestInt(current->Value()) == 5 && bigSnd) {

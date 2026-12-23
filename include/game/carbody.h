@@ -308,13 +308,13 @@ public:
 
     // Accessors used by race modes. Retail keeps Mtx in aiobst, Rings in ringchal and Speed and Air in stunts.
     ValMatrix* Mtx(void);           // the car's frame (&mtx)
-    f32 F2690(void);           // damage, at 0x2690 (non-const in retail)
+    f32 Damage(void);          // damage, at 0x2690 (non-const in retail)
     f32 Speed(void) const;     // speed
     s32 Air(void) const;       // airborne (0 while airborne)
     s32 Rings(void);           // player index used by ring counters (ringchal)
 };
 
-inline f32 CarBody::F2690(void) { return damage; }
+inline f32 CarBody::Damage(void) { return damage; }
 
 // Takes the car's tunables one by one (AddCarTuningEntries; garagetweak's Collector). Name unproven.
 class TweakVisitor {

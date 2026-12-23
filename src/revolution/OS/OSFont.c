@@ -403,14 +403,14 @@ const char* OSGetFontTexel(const char* str, void* dst, s32 xOfs, s32 arg3,
     int j;
     int i;
     u32 sheet;
-    u8* local_4C;
+    u8* palette;
     u8* widthTable;
     u8* tex;
     s32 local_44;
 
     str = (const char*)ParseString(OSGetFontEncode(), (const u8*)str, &font,
                                    &code);
-    local_4C = &font->c0;
+    palette = &font->c0;
 
     /**
      * Find font code texture (See OSGetFontTexture)
@@ -447,7 +447,7 @@ const char* OSGetFontTexel(const char* str, void* dst, s32 xOfs, s32 arg3,
             local_48 = (xOfs + j) % 2;
 
             *local_24 |=
-                (u8)(local_4C[(*local_20 >> (6 - (local_44 * 2))) & 3] &
+                (u8)(palette[(*local_20 >> (6 - (local_44 * 2))) & 3] &
                      (local_48 != 0 ? 0x0F : 0xF0));
         }
     }
