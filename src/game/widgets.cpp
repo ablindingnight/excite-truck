@@ -352,9 +352,9 @@ extern "C" {
 
 extern "C" {
 
-void SetCanvasClip(void*, int, int, int, int);
+void SetCanvasClip(gxCanvas*, int, int, int, int);
 void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int width, int);
-void ResetCanvasClip(void*);
+void ResetCanvasClip(gxCanvas*);
 extern const u32 gColorYellow;
 }
 
@@ -489,7 +489,7 @@ public:
         angle = (0.0f);
         speed = (0.0f);
         if (ResourceExists(desc->name)) resource = mrModelLoad(desc->name, 0, 0);
-        if (desc->field9c) speed = (6.2831855f) / (float)desc->field9c;
+        if (desc->field9c) speed = (2.0f * 3.1415927f) / (float)desc->field9c;
         matrix.Identity();
     }
     virtual ~ModelView(void) {
@@ -1039,7 +1039,7 @@ void ArtWidget::Draw(void) {
             if (pulseFrame % 2 == 0) {
                 pulseSpan = (10.0f);
                 double phase = fmod(GetElapsedSeconds(), 1.0);
-                extra = (pulseSpan * ((0.5f) + ((0.5f) * (float)sin((double)((6.2831855f) * (float)phase))))) -
+                extra = (pulseSpan * ((0.5f) + ((0.5f) * (float)sin((double)((2.0f * 3.1415927f) * (float)phase))))) -
                         (pulseSpan / 2.0f);
 
                 DrawArtPictureRect(pulseImage, x - (0.5f) * extra, y + (0.5f) * extra, (0.0f),
@@ -1362,9 +1362,9 @@ CustomText::CustomText(RotatingChoiceDescriptorNew* desc, const char* label, int
         this->pose = 0;
     else {
         ValVec3 rotation;
-        rotation.x = (0.017453292f) * x;
-        rotation.y = (0.017453292f) * y;
-        rotation.z = (0.017453292f) * z;
+        rotation.x = (3.1415927f / 180.0f) * x;
+        rotation.y = (3.1415927f / 180.0f) * y;
+        rotation.z = (3.1415927f / 180.0f) * z;
         TurnEuler(&pose.rot, rotation);
         input.x = -input.x;
         input.y = -input.y;
@@ -2292,20 +2292,20 @@ void Input::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     x = left;
     y = top;
-    SetCanvasClip(context, x, y, x + Width(), bottom);
+    SetCanvasClip((gxCanvas*)context, x, y, x + Width(), bottom);
     UIWidget::DrawCanvas(context);
     if (second != 0) {
         DrawClippedImageH((gxCanvas*)context, second, Left(), Top(), Width(), 0);
     }
     x = left;
     y = top;
-    SetCanvasClip(context, x, y, x + Width(), bottom);
+    SetCanvasClip((gxCanvas*)context, x, y, x + Width(), bottom);
     DrawStyledTextWithEffects(font, left, top, buffer, focused != 0);
     if ((int) focused != 0) {
         CalculateTextCursorPosition(font, buffer, cursor, &cursorX, &cursorY);
         DrawCanvasLine(cursorX + left, cursorY + top + 2, cursorX + left, cursorY + top + 0xC, gColorYellow);
     }
-    ResetCanvasClip(context);
+    ResetCanvasClip((gxCanvas*)context);
 }
 // Draws the second image (if any) and the text, and a yellow cursor bar at the text cursor while focused.
 void Input::Draw(void) {
@@ -3300,8 +3300,8 @@ void CircleList::Draw(void) {
         for (i1 = 0; i1 < count; i1++) {
             total += CalculateTextWidth(font, list->Get(i1, 0), (1.0f));
         }
-        spacing = (((6.2831855f) * radius) - total) / (float)count;
-        scale = (-6.2831855f) / (total + (spacing * (float)count));
+        spacing = (((2.0f * 3.1415927f) * radius) - total) / (float)count;
+        scale = (-(2.0f * 3.1415927f)) / (total + (spacing * (float)count));
         CalculateScreenPosition(&x, &y, left, top);
         src = GetTopUIContext();
         dst = CreateUIContext(&src->xf, src->alpha);

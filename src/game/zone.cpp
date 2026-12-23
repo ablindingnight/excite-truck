@@ -1594,7 +1594,7 @@ void ZoneMaster::DrawMissed(int p, ZoneCar* zone_car) const {
     if (zone_car->timeLeft < gZoneTuning.lowTimeWarnT) {
         f32 f = 1.0f - zone_car->timeLeft / gZoneTuning.lowTimeWarnT;
         DrawOverlayArc(320.0f, 160.0f, 50.0f, 0.0f, ((int)(255.0f * f) << 24) | 0xFFFFFF, kArcFullSegments * (1.0f - f),
-                    1.5707964f, 6.2831855f / 100.0f, tex[2], 0.0f, 0.0f, 1.0f, 1.0f);
+                    DegToRad(90.0f), 6.2831855f / 100.0f, tex[2], 0.0f, 0.0f, 1.0f, 1.0f);
     }
 }
 
