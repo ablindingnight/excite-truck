@@ -602,8 +602,7 @@ PickupCounts CollectPickups(int player) {
             BoxShape* dims;
             InverseTransformPoint(&l, gPickupTracks[player].pos, &rec->mtx);
             dims = car->child;
-            f32 x = l.x;
-            lo.x = MinF(x, 0.0f) - 1.1f * dims->HalfX();
+            lo.x = MinF(l.x, 0.0f) - 1.1f * dims->HalfX();
             lo.y = MinF(l.z, 0.0f) - 1.1f * dims->HalfZ();
             hi.x = MaxF(l.x, 0.0f) + 1.1f * dims->HalfX();
             hi.y = MaxF(l.z, 0.0f) + 1.1f * dims->HalfZ();

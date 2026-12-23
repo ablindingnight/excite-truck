@@ -1177,16 +1177,14 @@ inline void Challenge::Init(void) {
     if (sscanf(node->GetString("pillar_color", "#ffffff00"), "#%x", &color) != 1) {
         color = -1;
     }
-    {
-        n = node;
-        tokens.count = 0;
-        if (n && HasChild(n, "end")) {
-            TutorialToken* t = tokens.Add();
-            Bound* p = ParseBoundPoints(n->FindChild("end"));
-            const V2* points = p->pts;
-            t->SetLine(p, points);
-            needed++;
-        }
+    n = node;
+    tokens.count = 0;
+    if (n && HasChild(n, "end")) {
+        TutorialToken* t = tokens.Add();
+        Bound* p = ParseBoundPoints(n->FindChild("end"));
+        const V2* points = p->pts;
+        t->SetLine(p, points);
+        needed++;
     }
 }
 

@@ -90,7 +90,7 @@ static OSHeapCell* DLInsert(OSHeapCell* list, OSHeapCell* child) {
 }
 
 void* OSAllocFromHeap(s32 handle, s32 size) {
-    OSHeapDescriptor* hd = &HeapArray[handle];
+    OSHeapDescriptor* hd;
     OSHeapCell* cell;
     u32 avail;
 

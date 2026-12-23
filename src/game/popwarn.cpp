@@ -314,7 +314,7 @@ public:
             }
             return 0;
         case kKeyEnter:
-            if ((u32)mode & 1) {
+            if (mode & 1) {
                 kind = 2;
                 break;
             }

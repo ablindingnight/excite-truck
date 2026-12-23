@@ -983,10 +983,8 @@ ZoneMaster::ZoneMaster(const RaceSetup* race)
     if (GetEvent(GetPhysicsRaceOpts()->event)->node->GetBool("use_triggers", 1)) {
         triggers = CreateTriggerMaster();
     }
-    {
-        file = GetEvent(GetPhysicsRaceOpts()->event)->node->GetString("zonefile", "zones");
-        SafeSprintf(buf, sizeof(buf), "*%s/%s.va0", GetTrackResourceFileName(), file);
-    }
+    file = GetEvent(GetPhysicsRaceOpts()->event)->node->GetString("zonefile", "zones");
+    SafeSprintf(buf, sizeof(buf), "*%s/%s.va0", GetTrackResourceFileName(), file);
     t = TryLoadValueTable(buf);
     conf = TryLoadValueTable("zoneconf.val");
     if (t) {
@@ -1420,11 +1418,9 @@ void ZoneMaster::DrawEffects(void) {
                     break;
                 }
                 gate->Settle();
-                {
-                    h = hits.Add();
-                    h->gate = gate;
-                    h->dist = sqrt(d2);
-                }
+                h = hits.Add();
+                h->gate = gate;
+                h->dist = sqrt(d2);
             }
             gate = NextGate(gate);
         }

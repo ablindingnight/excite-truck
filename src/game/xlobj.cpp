@@ -454,7 +454,6 @@ static inline void FreeTexEntry(TexEntry* entry) {
 }
 
 void ShutdownXLObjects(void) {
-    TexEntry* e;
     SafeDelete(gTreeShadowList);
     SafeDelete(gRoadObjects);
     for (int i = 0; i < gXLTexEntries.count; i++) {

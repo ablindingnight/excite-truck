@@ -106,8 +106,6 @@ void DrawSoundDashMenu(void) {
         DrawUIRect(7, 7, 350, 448, 0x8C000000);
         for (i = 0; i < 32; i++) {
             char buf[0x110];
-            int y;
-            int x;
             SpuFormatVoiceStatus(i, buf);
             {
                 int col = i / 16;

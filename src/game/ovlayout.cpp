@@ -261,7 +261,6 @@ static inline void WriteElemLine(SimpleArray<TextElem>* elements, int i, char* t
 
 void WriteTabularTextLayout(SimpleArray<TextElem>* elements, int file) {
     char text_buf[0x130];
-    TextElem* e;
     char just[0x40];
     int i;
     FilePrintf(file, "tabular text\r\n");

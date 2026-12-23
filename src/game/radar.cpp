@@ -121,9 +121,7 @@ void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
     m.rot.x.y = 0.0f;
     m.rot.z.x = h.x;
     m.rot.z.z = h.y;
-    {
-        Perpendicular(&h);
-    }
+    Perpendicular(&h);
     m.rot.x.x = h.x;
     m.rot.x.z = h.y;
     m.rot.y.x = 0.0f;

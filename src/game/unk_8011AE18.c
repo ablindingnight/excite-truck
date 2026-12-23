@@ -88,11 +88,9 @@ void read_rle_samples(f32 *arg0, s32 arg1, void *reader, f32 *arg3, PtrInt arg4)
     int runSize;
     s32 highBits;
     s32 joinedBits;
-    s32 temp_r5_3;
     s32 bandOffset;
     struct { f32 *b; f32 *a; } rd;  /* Struct unproven: the two float read cursors as fields of a small local */
     s32 sampleBits;
-    s32 var_ctr;
     s32 runCode;
     s32 magnitude;
     s32 sampleWidth;
@@ -101,7 +99,6 @@ void read_rle_samples(f32 *arg0, s32 arg1, void *reader, f32 *arg3, PtrInt arg4)
     u32 runWord;
     u32 widthWord;
     u32 flagBits;
-    u32 var_r24_2;
     u32 sampleIndex;
     u32 signBits;
 

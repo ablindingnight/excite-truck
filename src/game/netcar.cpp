@@ -66,13 +66,6 @@ struct RPacket;
 struct BodyDesc;
 
 extern "C" {
-// Kept private until tutorial's TCar view shares CarBody's type.
-// Kept private until tutorial's TCar view shares CarBody's type.
-// Kept private until tutorial's TCar view shares CarBody's type.
-void Transform__10CollVolumeFv(CarBody* b);
-}
-
-extern "C" {
 
 f32 CalculatePositionWithAcceleration(f32 p, f32 v, f32 a, f32 t) { return p + v * t + t * (0.5f * a * t); }
 
@@ -167,7 +160,7 @@ void NetCar::Update(void) {
         state = 0;
         waiting = 1;
         mtx = home;
-        Transform__10CollVolumeFv(this);
+        Transform();
         vel.x = 0.0f;
         vel.y = 0.0f;
         vel.z = 0.0f;
@@ -225,7 +218,7 @@ void NetCar::Extrapolate(Blend* blend) {
         d.z = PositionSlope(tn, 0.0, ptab[2].pose.pos.z, t1, ptab[1].pose.pos.z, t0, ptab[0].pose.pos.z);
     }
     mtx.pos = InterpolatePosition(mtx.pos, p, blend->at);
-    Transform__10CollVolumeFv(this);
+    Transform();
     vel = InterpolatePosition(vel, d, blend->at);
 }
 

@@ -24,16 +24,16 @@ u16* VFipf_w_strcpy(u16* dst, const u16* src) {
 }
 
 s32 VFipf_w_strncmp(const u16* s1, const u16* s2, u32 length) {
-    const u16* p1;  // Present in DWARF but unused here.
-    const u16* p2;  // Present in DWARF but unused here.
+    const u16* p1 = s1;
+    const u16* p2 = s2;
 
     while (length != 0) {
-        if (*s1 == L'\0' || *s2 == L'\0' || *s1 != *s2) {
-            return (int)(*s1 - *s2);
+        if (*p1 == L'\0' || *p2 == L'\0' || *p1 != *p2) {
+            return (int)(*p1 - *p2);
         }
 
-        s1++;
-        s2++;
+        p1++;
+        p2++;
         length--;
     }
     return 0;

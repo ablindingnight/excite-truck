@@ -774,7 +774,6 @@ public:
 inline f32 CloseCallTracker::Rate(const CarBody* race_car) {
     f32 now = gPhysicsTime;
     f32 r;
-    int full;
     int any;
     CloseCallSlot* s;
     int n;
@@ -1062,10 +1061,7 @@ public:
             Score(&pts);
             Hide();
         }
-        {
-            int last = ranks.count - 1;
-            n = ranks[last].scored;
-        }
+        n = ranks[ranks.count - 1].scored;
         if (n > 0 && GetPhysPlayerCount() == 1 && race_car->def.type == kCarPlayer && !IsReplayPlaying()) {
             AchievementsAdd(7, n);
         }
@@ -1284,7 +1280,6 @@ public:
 
 inline f32 JumpComboTracker::Rate(const CarBody* race_car) {
     f32 r;
-    int full;
     int n;
     if (race_car->airborne > 0) {
         ground += 0.016683351f;
@@ -1386,7 +1381,6 @@ inline int ThrowTarget::Update(ActionSequence* seq, int alive) {
 
 inline f32 ThrowTracker::Rate(const CarBody* race_car) {
     f32 r;
-    int full;
     if (active) {
         int i;
         int alive = ActSeqIsRunning(handle);
@@ -1416,7 +1410,6 @@ inline f32 ThrowTracker::Rate(const CarBody* race_car) {
 
 inline f32 SpinTracker::Rate(const CarBody* race_car) {
     f32 r;
-    int full;
     if (!(FAbs(angle) <= __float_epsilon[0])) {
         spins += rolls;
         if (Round(angle) > 0) {
@@ -1458,7 +1451,6 @@ inline void SpinTracker::Crash(const CarBody* race_car) {
 
 inline f32 RingTracker::Rate(const CarBody* race_car) {
     f32 r;
-    int full;
     int play = 0;
     int i;
     if (snd && (queued += pending) > 0) {

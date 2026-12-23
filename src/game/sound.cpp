@@ -158,8 +158,7 @@ extern "C" void RouteSoundToPlayer(GameSound* sound, s32 player, int on) {
         }
     }
     if (idx >= 0 && on) {
-        sound->maskDirty = 1;
-        sound->mask = 1 << idx;
+        sound->SetMask(1 << idx);
     } else {
         sound->SetMask(0);
     }

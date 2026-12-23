@@ -856,12 +856,9 @@ extern "C" void OpenTrackMusicMenu(void) {
     if (mode == kTrackMusicShuffle) {
         gTrackMusicSelection = -1;
     } else if (mode == kTrackMusicFixedSong) {
-        n = gTrackMusicIndex;
-        if (n >= 0) {
-            q = n / 10;
-            r = n % 10;
-            gTrackMusicPage = q;
-            gTrackMusicSelection = r;
+        if (gTrackMusicIndex >= 0) {
+            gTrackMusicPage = gTrackMusicIndex / 10;
+            gTrackMusicSelection = gTrackMusicIndex % 10;
         }
     }
 }

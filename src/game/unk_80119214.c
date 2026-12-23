@@ -656,22 +656,20 @@ void ReadKickoff(BinkIO8011 *io) {
 
     if (BINKFILE(io)->cancelling || (status != 0 && status != 10))
         return;
-    {
-        if (BINKFILE(io)->bufEmpty >= 0x8000 && left) {
-            BINKFILE(io)->wasWorking = io->working;
-            BINKFILE(io)->readStart = RADTimerRead();
-            io->doingRead = 1;
-            if (left > 0x8000)
-                left = 0x8000;
-            else if (left & 31) {
-                BINKFILE(io)->skip = -left & 31;
-                left += BINKFILE(io)->skip;
-            }
-            DVDReadAsyncPrio(&BINKFILE(io)->fi, BINKFILE(io)->bufTail, left,
-                             BINKFILE(io)->filePos - BINKFILE(io)->skip + BINKFILE(io)->startOfs, DVDReadCallback, 0);
-        } else {
-            io->curBufSize = io->curBufUsed;
+    if (BINKFILE(io)->bufEmpty >= 0x8000 && left) {
+        BINKFILE(io)->wasWorking = io->working;
+        BINKFILE(io)->readStart = RADTimerRead();
+        io->doingRead = 1;
+        if (left > 0x8000)
+            left = 0x8000;
+        else if (left & 31) {
+            BINKFILE(io)->skip = -left & 31;
+            left += BINKFILE(io)->skip;
         }
+        DVDReadAsyncPrio(&BINKFILE(io)->fi, BINKFILE(io)->bufTail, left,
+                         BINKFILE(io)->filePos - BINKFILE(io)->skip + BINKFILE(io)->startOfs, DVDReadCallback, 0);
+    } else {
+        io->curBufSize = io->curBufUsed;
     }
 }
 

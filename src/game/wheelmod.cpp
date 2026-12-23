@@ -315,7 +315,7 @@ void UnloadWheelLodModels(void) {
 WheelMod::WheelMod(const char* name, s32 car_index, s32 i) {
     cls = FindOrCreateWheel(name);
     int left = 0;
-    state = left;
+    state = 0;
     car = car_index;
     index = i;
     if (i == 0 || i == 2) {

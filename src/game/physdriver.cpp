@@ -275,8 +275,7 @@ inline void PhysDriver::Update(f32 dt) {
     // Read e-brake, reverse, clutch, auxiliary buttons, and look/pitch/roll camera axes.
     eBrakeInput = GetJoystickAxisValue(&eBrakeButton);
     if (!freeShift) {
-        u8 rev = IsBindingPressed(&reverseButton) || IsBindingPressed(&altReverseButton);
-        reverseHeld = rev;
+        reverseHeld = IsBindingPressed(&reverseButton) || IsBindingPressed(&altReverseButton);
     }
     if (IsDigitalBinding(&clutchButton)) {
         if (IsBindingPressed(&clutchButton)) {
@@ -291,10 +290,7 @@ inline void PhysDriver::Update(f32 dt) {
         clutchInput = GetJoystickAxisValue(&clutchButton);
     }
     helpHeld = IsBindingPressed(&helpButton);
-    {
-        u8 horn = IsBindingPressed(&hornButton) || IsBindingPressed(&horn2Button);
-        hornHeld = horn;
-    }
+    hornHeld = IsBindingPressed(&hornButton) || IsBindingPressed(&horn2Button);
     throttleJustPressed = IsBindingJustPressed(&throttleButton);
     if (GetFramesSincePause() < 40) {
         hornHeld = 0;

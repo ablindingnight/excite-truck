@@ -56,8 +56,6 @@ static inline void CollideShapes(CollVolume* volume, CollShape* shape) {
 // Collides every shape of the other volume against the first volume's parts;
 // skipped when both start with surface 0x72.
 void CollideVolumes(CollVolume* volume, CollVolume* other_volume) {
-    CollShape* shape;
-    int j;
     int i;
     if (volume->nAdded && volume->Shape(0)->surface == 0x72 && other_volume->nAdded &&
         other_volume->Shape(0)->surface == 0x72) {

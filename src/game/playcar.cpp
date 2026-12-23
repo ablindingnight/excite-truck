@@ -1018,7 +1018,6 @@ void PlayerDriver::ReadControls(void) {
     f32 sn;
     f32 s;
     CarBody* car;
-    RVec3 f2;
     f32 wob;
     f32 ax;
     f32 ay;

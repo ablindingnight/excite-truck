@@ -330,7 +330,6 @@ void RigidBody::Flush(RVec3* out_force, RVec3* out_torque) {
         (nAdded > 0 ? sub[0] : 0)->CollideGround();
     }
     if (!(FAbs(impW) <= __float_epsilon[0])) {
-        int i;
         f32 inv = 1.0f / impW;
         ScaleVector(&impF, impF, inv);
         ScaleVector(&impT, impT, inv);

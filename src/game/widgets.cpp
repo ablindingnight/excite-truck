@@ -782,12 +782,12 @@ void UIDragArea::PointerMove(int x, int y) {
 
     Window* window = this->window;
     if (enabled) {
-        int dx = (int)((unsigned int)offsetX + (unsigned int)x);
-        int dy = (int)((unsigned int)offsetY + (unsigned int)y);
+        int dx = offsetX + x;
+        int dy = offsetY + y;
         int wx = window->x;
         int wy = window->y;
-        window->x = (int)((unsigned int)dx + (unsigned int)wx);
-        window->y = (int)((unsigned int)wy + (unsigned int)dy);
+        window->x = dx + wx;
+        window->y = wy + dy;
     }
 }
 // A text label drawn in a UI style (style_id); the subclasses supply the text and the frame to use.
@@ -857,7 +857,7 @@ void InitializeArtWidget(ArtWidget* self, int mode, const char* text, int index,
     self->scale = (1.0f);
     const char* font = 0;
     if (mode != 6 && mode != 3) font = (const char*)value;
-    float sharedScale, sharedWidth;
+    float sharedWidth;
     switch (mode) {
         case 0:case 1:case 7:break;
         case 4:
@@ -3651,7 +3651,6 @@ int FadeButton::HandleKey(int key) {
     return 0;
 }
 int FadeButton::WantsKey(int key) {
-    int* focus = this->focus;
     if (focus && token != *focus) return 0;
     return key == kKeyEnter || key == kKeyUp || key == kKeyDown;
 }
@@ -4056,7 +4055,7 @@ void ButtonList::Draw(void) {
                 band_top++;
                 band++;
             }
-            band_low = (&positions[0])[band];
+            band_low = positions[band];
             float band_high = positions[band + 1];
             t = BandFraction(row_tab[row].current, band_low, band_high);
             alpha = alpha_from + (t * (alpha_to - alpha_from));
