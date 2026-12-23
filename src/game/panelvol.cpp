@@ -51,6 +51,7 @@ public:
     // The radius of the panel's collision shape (names unproven).
     static const f32 kShapeRadius;
     static f32 ShapeRadius(void) { return kShapeRadius; }
+    CollShape* NewShape(void) { return new ("panelvol") RagdollShape(&mtx, strip, this, ShapeRadius()); }
     CarBody* owner;     // offset 0x1EC
     s32 model;     // offset 0x1F0
     s32 part;      // offset 0x1F4
@@ -287,13 +288,6 @@ PanelVol::~PanelVol(void) {
     DeletePSysObj(strip);
 }
 
-namespace {
-// Template instantiation places the allocation tag after the vtable.
-template <class T> struct PanelAllocTag {
-    static char text[];
-};
-}
-
 void PanelVol::Init(BodyDesc* d) {
     RigidDesc desc;
     memset(&desc, 0, sizeof(desc));
@@ -311,7 +305,7 @@ void PanelVol::Init(BodyDesc* d) {
     f20C = 3.0f;
     f210 = -0.2f;
     RVec3 c(0.0f, 0.0f, 0.0f);
-    CollShape* shape = new (PanelAllocTag<PanelVol>::text) RagdollShape(&mtx, strip, this, ShapeRadius());
+    CollShape* shape = NewShape();
     AddShape(shape);
     uses_ground_collision = 0;
 }
@@ -402,8 +396,4 @@ void PanelVol::FillDrawState(u8* buf) {
     draw_state->model = model;
     draw_state->part = part;
     draw_state->car = car;
-}
-
-namespace {
-template <class T> char PanelAllocTag<T>::text[] = "panelvol";
 }
