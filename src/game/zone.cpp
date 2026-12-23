@@ -1211,27 +1211,11 @@ void Gate::Scale(f32 factor) {
     b.y = 0.0f;
     a.y = 0.0f;
     d = PSVECDistance(&a, &b);
-    f32 s = factor / d;
-    {
-        f32 ay;
-        f32 az;
-        f32 ax;
-        f32 bx;
-        f32 by;
-        f32 bz;
-        bz = b.z;
-        az = a.z;
-        by = b.y;
-        ay = a.y;
-        bx = b.x;
-        ax = a.x;
-        f32 mz = az + (bz - az) * 0.5f;
-        f32 my = ay + (by - ay) * 0.5f;
-        f32 mx = ax + (bx - ax) * 0.5f;
-        ZoneVec3 mid(mx, my, mz);
-        a = ZoneVec3(Lerp(mid.x, ax, s), Lerp(mid.y, ay, s), Lerp(mid.z, az, s));
-        b = ZoneVec3(Lerp(mid.x, bx, s), Lerp(mid.y, by, s), Lerp(mid.z, bz, s));
-    }
+    ZoneVec3 mid(Lerp(a.x, b.x, 0.5f), Lerp(a.y, b.y, 0.5f), Lerp(a.z, b.z, 0.5f));
+    a = ZoneVec3(Lerp(mid.x, a.x, factor / d), Lerp(mid.y, a.y, factor / d),
+                 Lerp(mid.z, a.z, factor / d));
+    b = ZoneVec3(Lerp(mid.x, b.x, factor / d), Lerp(mid.y, b.y, factor / d),
+                 Lerp(mid.z, b.z, factor / d));
 }
 
 Gate& Gate::operator=(const Gate& gate) {
