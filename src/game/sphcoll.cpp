@@ -596,15 +596,9 @@ void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, 
         f32 depth = sphere_radius - PSVECDotProduct(&nrm, &dv);
         o->VelAt(&v, &pt);
         f32 k = depth * shape->Stiff();
-        f32 vn = -PSVECDotProduct(&v, &nrm);
-        f32 ny = nrm.y;
-        f32 nx = nrm.x;
-        imp.x = nx * k;
-        imp.y = ny * k;
-        imp.z = nrm.z * k;
-        tangent_velocity.x = v.x + nx * vn;
-        tangent_velocity.y = v.y + ny * vn;
-        tangent_velocity.z = v.z + nrm.z * vn;
+        f32 vn = PSVECDotProduct(&v, &nrm);
+        ScaleVector(&imp, nrm, k);
+        AddScaledVec3(&tangent_velocity, v, nrm, -vn);
         AddScaledVec3(slip, *slip, tangent_velocity, 0.016683351f);
         f32 dm = PSVECMag(slip);
         if (dm > 0.02f) {
