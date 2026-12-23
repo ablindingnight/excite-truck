@@ -656,7 +656,7 @@ void CarBody::Reset(void) {
 extern "C" {
 void SetCarBodyScale(CarBody* car, f32 scale);
 void SetCarLink(CarBody* car, u32 v);
-void InitCarStart(Respawn* pose, s32 car, s32 player);
+void InitCarStart(Respawn* pose, int car, int player);
 
 // Puts the body back to its start state: clears the suspension/sway/damage state, the joints and the
 // wheels, re-places the car on its start pose and reapplies the tuned setup.
@@ -843,7 +843,7 @@ void UpdatePlayerCarControls(void);
 extern "C" {
 f32 GetLandingAirTimeBoostFactor(void);
 f32 GetLandingBoostTime(void);
-void AwardBetaCar(s32 id, int kind, f32 v);
+void AwardBetaCar(int id, int kind, f32 v);
 int HasCarReachedJumpAirTime(CarBody* car);
 int IsCarInBoostArea(s32 id);
 int GetBetaMeterTotal(s32 id);

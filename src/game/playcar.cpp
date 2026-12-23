@@ -102,7 +102,7 @@ void SpotterOnLap(HybridDriver* p);
 void SwitchActiveDriver(HybridDriver* driver, IDriver* next);
 void InitPlayerTires(HybridDriver* driver);
 void SpotterSetCar(CarBody* car);
-void ResetPlayerTires(s32 pad);
+void ResetPlayerTires(int pad);
 IDriver* GetHybridPlayerDriver(HybridDriver* driver);
 void SpotterOnApplyPackets(void);
 void SpotterReset(void);
