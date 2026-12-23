@@ -509,9 +509,7 @@ void DrawSkyAndLightning(void) {
             mrFullscreenAdd(ARGB(0xFF, brightness, brightness, brightness));
             ValMatrix* camera_frame = GetCameraMatrix();
             ValMatrix m;
-            m.pos.x = camera_frame->pos.x;
-            m.pos.y = camera_frame->pos.y;
-            m.pos.z = camera_frame->pos.z;
+            m.pos = camera_frame->pos;
             m.rot.SetRotY(view->angle);
             f32 k = 2.0f * view->lightning;
             SetDrawAlpha(MinF(1.0f, k));

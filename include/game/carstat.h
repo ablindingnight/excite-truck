@@ -2,7 +2,6 @@
 #define GAME_CARSTAT_H
 // Displayed vehicle stat bars read from carstats.cpp by garage and mroll. Names are guesses.
 #include "game/common.h"
-#include "game/bink_internal.h"
 
 // One named vehicle stat entry (name and 0..10 rating).
 struct CarStat {

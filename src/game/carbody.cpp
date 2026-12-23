@@ -2512,7 +2512,6 @@ void BuildSpringSystem(CarBody* car) {
         int vertex_count = pin_count * 2;
         for (int i = 0; i < car->mesh->nAerials; i++) {
             const RVec3& pos = car->world.pos;
-            // indexed (not through a PanelVert* local): the copy then re-rounds mass/collision_radius (retail frsp f3,f5 / f2,f4)
             verts[i * 2].pos.x = pos.x;
             verts[i * 2].pos.y = pos.y;
             verts[i * 2].pos.z = pos.z;

@@ -19,7 +19,6 @@ extern "C" {
 void OnDebugCarLightRead(void);
 }
 
-#include "game/unkstatics16.h"
 
 struct DbgLog {
     char text[0x80];

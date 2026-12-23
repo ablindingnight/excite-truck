@@ -19,15 +19,9 @@ static inline void Orthonormalize(ValMatrix* p) {
     PSVECNormalize(&x, &x);
     PSVECNormalize(&y, &y);
     PSVECCrossProduct(&x, &y, &z);
-    p->rot.x.x = x.x;
-    p->rot.x.y = x.y;
-    p->rot.x.z = x.z;
-    p->rot.y.x = y.x;
-    p->rot.y.y = y.y;
-    p->rot.y.z = y.z;
-    p->rot.z.x = z.x;
-    p->rot.z.y = z.y;
-    p->rot.z.z = z.z;
+    p->rot.x = x;
+    p->rot.y = y;
+    p->rot.z = z;
 }
 
 #endif
