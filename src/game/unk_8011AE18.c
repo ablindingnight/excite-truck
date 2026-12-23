@@ -88,7 +88,6 @@ void read_rle_samples(f32 *arg0, s32 arg1, void *reader, f32 *arg3, PtrInt arg4)
     int runSize;
     s32 highBits;
     s32 joinedBits;
-    s32 bandOffset;
     struct { f32 *b; f32 *a; } rd;  /* Struct unproven: the two float read cursors as fields of a small local */
     s32 sampleBits;
     s32 runCode;
@@ -181,7 +180,6 @@ void read_rle_samples(f32 *arg0, s32 arg1, void *reader, f32 *arg3, PtrInt arg4)
                 negativeScale = -scale;
             }
         } else {
-            bandOffset = bandIndex * 4;
             bandEdge = (u32 *)arg4 + bandIndex;
             nextScale = arg3 + bandIndex;
             magnitudeMask = -1U >> (0x20 - sampleWidth);

@@ -177,7 +177,7 @@ GTextStyle* UIObjectsImpl::SetStyle(const char* name, u32 flags, int size, u32 c
 void UIObjectsImpl::PlaySound(const char* name) {
     int i = FindSound(name);
     if (i >= 0) {
-        UISound* e = Sound(i);
+        UISound* e = &sounds[i];
         if (e->snd) {
             e->snd->SetVolume(e->volume * GetEffectsVolume());
             if (e->loop) {

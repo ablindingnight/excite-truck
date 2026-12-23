@@ -56,7 +56,6 @@ public:
         return -1;
     }
     UIImageDef* Image(int i) { return &images.data[i]; }
-    UISound* Sound(int i) { return &sounds.data[i]; }
     int FindFont(const char* name) {
         for (int i = 0; i < fonts.count; i++) {
             if (SameName(fonts.data[i].name, name)) {

@@ -928,9 +928,7 @@ u32 ParseUIStyleColor(const char* text) {
     if (sscanf(text, "0x%x", &result) == 1) return result;
     int n = sscanf(text, "%d, %d, %d, %d", &c0, &c1, &c2, &c3);
     if (n == 3) {
-        u32 h = (0xFF000000 | ((c0 & 255) << 16));
-        u32 l = ((c2 & 255) | ((c1 & 255) << 8));
-        result = l | h;
+        result = ARGB(0xFF, c0, c1, c2);
     } else if (n == 4)
         result = ARGB(c0, c1, c2, c3);
     else

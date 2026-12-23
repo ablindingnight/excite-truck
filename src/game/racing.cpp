@@ -353,12 +353,10 @@ void RacingOverlay::DrawLapInfo(void) {
     f32 time1 = 0.0f;
     f32 time2 = 0.0f;
     int showLaps = 1;
-    RaceInfo* ri;
 
     label1[0] = 0;
     label2[0] = 0;
-    ri = gRaceInfo;
-    if (ri->mode != 1) {
+    if (gRaceInfo->mode != 1) {
         strcpy(title, "Lap  Info");
         if (gRaceInfo->stats->best > 0.1f) {
             strcpy(label1, "Best:");

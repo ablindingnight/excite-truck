@@ -585,8 +585,6 @@ void dosimulate(void *arg0, s32 arg1, s32 arg2) {
 // DVDReadCallback: an async read of the ring finished. Checks the length (a full 0x8000 block, or the rest
 // of the file plus the alignment skip), drops the skip bytes, advances the ring and the counters, then starts
 // the next read unless the reader is suspended.
-static __inline u32 BinkLeft(BinkFile8011 *file) { return file->fileSize - file->filePos; }
-
 void DVDReadCallback(s32 result, DVDFileInfo *fi) {
     BinkIO8011 *io = ((BinkFile8011 *)fi)->io;
 
@@ -594,7 +592,7 @@ void DVDReadCallback(s32 result, DVDFileInfo *fi) {
         return;
 
     if (result != 0x8000) {
-        u32 left = BinkLeft(BINKFILE(io));
+        u32 left = BINKFILE(io)->fileSize - BINKFILE(io)->filePos;
         if (result != left + BINKFILE(io)->skip) {
             io->doingRead = 0;
             io->readError = 1;

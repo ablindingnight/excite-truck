@@ -313,12 +313,6 @@ typedef char CycleListSize28_391[sizeof(CycleList) == 28 ? 1 : -1];
 // Observed initialized foreign address view only; no storage or original container ownership.
 
 
-extern "C" {
-static inline unsigned int PackArgb(int r, int g, int b, int a) {
-    return ARGB(a, r, g, b);
-}
-}
-
 extern "C" {void UpdateRollingRows(ButtonList* self);
 // How far current is from low, as a fraction of the distance from low to high (absolute values).
 static inline float BandFraction(float current, float low, float high) {
@@ -4092,10 +4086,8 @@ void ButtonList::Draw(void) {
 
 
     float alpha_to;
-    float rising;
 
     float t_min;
-    float falling;
     float row_y;
     float t_max;
     float margin;
@@ -4117,20 +4109,14 @@ void ButtonList::Draw(void) {
             this->nextStamp = GetElapsedSeconds();
         }
         rising_raw = this->elapsed + ((4.0f) * (GetElapsedSeconds() - this->nextStamp));
-        rising = (1.0f);
-        rising = MinF(rising, rising_raw);
-        rising = MaxF(rising, (0.001f));
-        this->elapsed = rising;
+        this->elapsed = MaxF(MinF(1.0f, rising_raw), 0.001f);
         this->nextStamp = GetElapsedSeconds();
     } else {
         if ((FAbs(this->elapsed - (1.0f)) <= FLT_EPSILON) || (GetElapsedSeconds() < this->nextStamp)) {
             this->nextStamp = GetElapsedSeconds();
         }
         falling_raw = this->elapsed - ((4.0f) * (GetElapsedSeconds() - this->nextStamp));
-        falling = (0.999f);
-        falling = MinF(falling, falling_raw);
-        falling = MaxF(falling, (0.0f));
-        this->elapsed = falling;
+        this->elapsed = MaxF(MinF(0.999f, falling_raw), 0.0f);
         this->nextStamp = GetElapsedSeconds();
     }
 
@@ -4216,11 +4202,11 @@ void ButtonList::Draw(void) {
             gray = (int) ((float) gray_from + (t * ((float) gray_to - (float) gray_from)));
             shadow_gray = 0xFF - (unsigned char) gray;
             unsigned int shadowColorWord =
-                PackArgb(shadow_gray, shadow_gray, shadow_gray, (int)(alpha_scale * alpha));
+                ARGB((int)(alpha_scale * alpha), shadow_gray, shadow_gray, shadow_gray);
             DrawTextScaled1(this->list->NameAt(row), this->font, shadowColorWord, 0xC, shadow_offset + this->x,
                             row_tab[row].current - shadow_offset, (0.0f));
             unsigned int foregroundColorWord =
-                PackArgb(gray, gray, gray, (int)(alpha_scale * alpha));
+                ARGB((int)(alpha_scale * alpha), gray, gray, gray);
             DrawTextScaled1(this->list->NameAt(row), this->font, foregroundColorWord, 0xC, this->x,
                             this->rows[row].current, (0.0f));
         }

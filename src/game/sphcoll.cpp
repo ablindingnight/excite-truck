@@ -581,11 +581,7 @@ void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, 
     }
     // Project onto the ground plane, compute spring, slip friction, and spin damping, and apply impulse.
     if (ProjectPointToGround(o->hint, sphere_center, &pt, &nrm, &surf, sphere_radius)) {
-        f32 dx = sphere_center->x - pt.x;
-        f32 dy = sphere_center->y - pt.y;
-        dv.x = dx;
-        dv.y = dy;
-        dv.z = sphere_center->z - pt.z;
+        SubtractVec3(&dv, *sphere_center, pt);
         f32 depth = sphere_radius - PSVECDotProduct(&nrm, &dv);
         o->VelAt(&v, &pt);
         f32 k = depth * shape->Stiff();
@@ -1148,17 +1144,6 @@ int ClosestApproachOfLines(const ValVec3* p0, const ValVec3* d0, const ValVec3* 
 
 // Tube p against tube q: closest points of the two axes (parameters clamped to the half lengths when
 // `clamp`, else out-of-range is a miss); overlapping radii report one contact at the midpoint.
-
-// Helper name unproven.
-static inline RVec3 Midpoint(const RVec3& a, const RVec3& b) {
-    RVec3 r;
-    AddVec3(&r, a, b);
-    r.x /= 2.0f;
-    r.y /= 2.0f;
-    r.z /= 2.0f;
-    return r;
-}
-
 int CollideTubes(TubeShape* tube, TubeShape* other_tube, int clamp, CollShape* who) {
     Mat3 m;
     RVec3 ca;
@@ -1246,7 +1231,11 @@ int CollideTubes(TubeShape* tube, TubeShape* other_tube, int clamp, CollShape* w
     if (pen < 0.0f) {
         return 0;
     }
-    RVec3 at = Midpoint(pa, pb);
+    RVec3 at;
+    AddVec3(&at, pa, pb);
+    at.x /= 2.0f;
+    at.y /= 2.0f;
+    at.z /= 2.0f;
     RVec3 nrm;
     ScaleVector(&nrm, diff, -1.0f / dist);
     DispatchSphereContact(who ? who : tube, other_tube, &at, &nrm, 0, 0, pen, 0.0f, 0.0f);
@@ -2022,7 +2011,6 @@ static inline void HitGroup(SphereGroup* group, SphereGroup* other_group) {
 }
 
 void SphereGroup::Collide(CollShape* other) {
-    RVec3* h;
     s32 type = other->type;
     // Dispatch against another sphere group or an oriented box (including car wheel contacts).
     if (type == 'GRUP') {
@@ -2154,7 +2142,7 @@ void SphereGroup::Collide(CollShape* other) {
                 int n = 64;
                 FindSphereMeshContacts(((MeshShape*)other)->mesh, &c, hits, &n, other->frame, 2.0f);
                 for (int k = 0; k < n; k++) {
-                    h = &hits[k];
+                    RVec3* h = &hits[k];
                     RVec3 d;
                     SubtractVec3(&d, c, *h);
                     f32 len = PSVECMag(&d);
