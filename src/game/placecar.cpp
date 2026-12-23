@@ -30,11 +30,6 @@
 #include "game/vec3_inl.h"
 #include "game/v2ops.h"
 
-struct GroundInfo {
-    s32 a;
-    s32 b;
-};
-
 // Respawn, CarPlace: game/respawn.h.
 extern "C" {
 
@@ -229,7 +224,7 @@ void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
     FromGround(&pts[1], &b);
     Add2(&b, &b, &n, -1.0f);
     FromGround(&pts[2], &b);
-    GroundInfo info;
+    s32 tri;
     ResetGroundHint(&placement->surface_flags);
     int fail = 0;
     for (int i = 0; i < 3; i++) {
@@ -239,7 +234,7 @@ void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
         }
     }
     if (!fail) {
-        GetGroundAt(&placement->surface_flags, &m.pos, &up, &info.a);
+        GetGroundAt(&placement->surface_flags, &m.pos, &up, &tri);
         ValVec3 e1;
         SubtractVec3(&e1, pts[1], pts[0]);
         ValVec3 e2;
@@ -248,7 +243,7 @@ void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
         PSVECNormalize(&up, &up);
     } else {
         ResetGroundHint(&placement->surface_flags);
-        GetGroundAt(&placement->surface_flags, &m.pos, &up, &info.a);
+        GetGroundAt(&placement->surface_flags, &m.pos, &up, &tri);
     }
     BuildOrthonormalBasis(&m, &up, dir);
     AddScaledVec3(&m.pos, m.pos, m.rot.y, 0.6286f);
