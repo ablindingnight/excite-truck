@@ -568,7 +568,7 @@ WaterBase* CreateWaterSystem(void) {
 }
 
 /* Helper names and scoped auto-inline setting unproven. */
-static double WaterScrollOffset(f32 ticks) { return fmod(0.39999998f * ticks, 1.0); }
+static double WaterScrollOffset(f32 ticks) { return fmod(0.04f * 10.0f * ticks, 1.0); }
 // Which of the four viewport conversions in Draw went through WaterCoordinate is unknown.
 static f32 WaterCoordinate(int index) { return (f32)index; }
 

@@ -84,10 +84,10 @@ PhobCell* GetPhobCell(const ValVec3* pos, f32 radius) {
 // Gives the cells that the box of the position +- 9.6 in x and z touches (1, 2 or 4), then the large-object list; n
 // counts that list too.
 void FindCellNeighbors(PhobCell** out, int* n, const ValVec3* pos) {
-    int x0 = CellIndex(pos->x - 9.5999994f);
-    int x1 = CellIndex(9.5999994f + pos->x);
-    int z0 = CellIndex(pos->z - 9.5999994f);
-    int z1 = CellIndex(9.5999994f + pos->z);
+    int x0 = CellIndex(pos->x - 0.48f * 20.0f);
+    int x1 = CellIndex(0.48f * 20.0f + pos->x);
+    int z0 = CellIndex(pos->z - 0.48f * 20.0f);
+    int z1 = CellIndex(0.48f * 20.0f + pos->z);
     if (x0 != x1) {
         if (z0 != z1) {
             *n = 4;

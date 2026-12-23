@@ -1066,14 +1066,13 @@ void PlayerDriver::ReadControls(void) {
     if (gPhysicsFrame - last_hit_frame > 10 && (car = body)->drive_throttle > 0.9f && fwd < Mph(10.0f) &&
         car->airborne >= 3 && !gDisableLowSpeedSteeringAssist) {
         f32 roll;
-        f32 boost;
         f32 m;
         PcAddScaled(&rx, &car->mtx.rot.z.x, &car->mtx.rot.y.x, 0.0f);
         f32 g;
         f32 steer;
         f32 k;
         steer = Clamp(body->SteerAmount(), -1.0f, 1.0f);
-        boost = Clamp((body->speed - Mph(4.0f)) / Mph(8.0f), 0.0f, 1.0f);
+        f32 boost = Clamp((body->speed - Mph(4.0f)) / Mph(8.0f), 0.0f, 1.0f);
         f32 low;
         f32 high;
         low = 0.0f;
@@ -1226,8 +1225,8 @@ void PlayerDriver::ReadControls(void) {
     rough = PSVECMag(&body->push);
     lim = body->stallTime;
     lim = MinF(1.0f, 10.0f * lim);
-    ga = 0.033000004f * rough + lim;
-    roughness_rumble = 0.8f * roughness_rumble + 0.0039600004f * rough;
+    ga = 0.33f * 0.1f * rough + lim;
+    roughness_rumble = 0.8f * roughness_rumble + 0.33f * 0.1f * 0.12f * rough;
     gb = roughness_rumble + 0.2f * Clamp(grip, 0.0f, 1.0f);
     fn_8018AE54(body);
     // Drive force-feedback rumble channels from bounce, wobble, roughness, and slip.

@@ -355,7 +355,7 @@ BOOL RealStatistic::IsNewRecord(f32 v) {
 IntStatistic::IntStatistic(int identity, u32 type, s32 event, int slot) : Statistic(identity, type, event, slot) {}
 
 s32 IntStatistic::GetDefault(void) {
-    return *(s32*)GetDefaultPtr();
+    return *GetDefaultPtr();
 }
 
 s32 IntStatistic::GetValue(void) {

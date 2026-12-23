@@ -3736,7 +3736,7 @@ void FadeButton::Update(void) {
                 float wave = 0.45f + ((0.1f) + 0.45f * (float)sin((float)-speed * (GetElapsedSeconds() - elapsed)));
                 alpha = MinF((0.1f) + (float)speed * (GetElapsedSeconds() - elapsed), wave);
             } else if (pressed) {
-                if (alpha < 0.105000004f) {
+                if (alpha < 0.1f + 0.005f) {
                     pressed = 0;
                     alpha = (0.1f);
                 } else
