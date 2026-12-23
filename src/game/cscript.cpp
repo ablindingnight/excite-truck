@@ -198,6 +198,8 @@ void SetMovieEndFrame(f32 sec) {
     gScriptMovieEndFrame = Round(t);
 }
 
+// Gives the script movie's start and end frames as seconds (frames / 59.94); returns whether both are set and the end
+// is not before the start.
 int GetScriptMovieRange(f32* start, f32* end) {
     *start = (1.0f / 59.94f) * gScriptMovieStartFrame;
     *end = (1.0f / 59.94f) * gScriptMovieEndFrame;

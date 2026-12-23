@@ -225,6 +225,8 @@ void UnloadRaceWallModel(void);
 void DrawWorldObjects(void);
 f32 GetViewGlarePower(int view);
 
+// Sets the sound player count and clears the sound player ids; then each player car entry gives its car number to the
+// sound player id of its player number (flags & 3).
 void AssignPlayerCarIndices(RaceSetup* setup) {
     int n = GetNumPlayers();
     int i;
@@ -832,6 +834,7 @@ void ResetWorldState(void) {
     gWorldFrameTime = gLastWorldTime = 0.0f;
 }
 
+// Hooks up a loose wheel animation object ('WHLP', mass 60, radius 18, stiffness 500).
 void CreateWheelAnim(void) {
     WheelSlot w;
     w.tag = 'WHLP';
@@ -854,6 +857,7 @@ static void EwobPlacementFailed(f32 x, f32 z) {
 
 static const char* EwobTorchName(void) { return "tiki_torch"; }
 
+// Hooks up an animation point for a 'Panl' header with no other data.
 void AddPanelAnimPoint(void) {
     WobHeader a;
     memset(&a, 0, sizeof(a));
@@ -862,6 +866,7 @@ void AddPanelAnimPoint(void) {
     RegisterAnimObj(new ("MutableWob") AnimPoint(&a));
 }
 
+// Hooks up a mutable animation point ('MUTP', mass 100, inertias 1000).
 void CreateMutableWob(void) {
     MutSlot m;
     m.tag = 'MUTP';
@@ -947,6 +952,8 @@ void CreateRaceObjects(RaceSetup* setup) {
     }
 }
 
+// When the race wall model exists, draws it at the viewed car's height scrolling with the world time and that height,
+// in mode 2 (mode 1 when flag 2 of the race options is set), within range 50.
 void DrawRaceWall(void) {
     if (gRaceWallModel != -1) {
         ValMatrix m;

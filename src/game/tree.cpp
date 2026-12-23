@@ -324,6 +324,8 @@ inline void TreeModel::Load(const char* name) {
     tris = GetModelDataTriCount(prim);
 }
 
+// Loads treeclass.val and, for each dyno tree class, adds a tree type with its name, shadow, far and near models,
+// sway_radius, tree_run (default 1), surface type (default "tree"), class, and trunk cylinder (rad and base_rad).
 void LoadTreeClassData(void) {
     TreeType* t;
     gTreeClassTable = LoadTableWithLoader(TryLoadValueTable, "treeclass.val");

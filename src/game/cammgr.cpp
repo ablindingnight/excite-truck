@@ -1181,6 +1181,7 @@ void GetCameraPoseAndFov(int view_index, ValMatrix* out, f32* fov) {
 
 void UpdateCamMode(CamRec* c, u8* own, int idx) { UpdateCameraMode(c, own, idx); }
 
+// The zoom timer of car i; 0 for an index out of range.
 f32 GetCamZoomTimer(int i) {
     if (i >= 0 && i < sizeof(gCamZoomTimers) / sizeof(gCamZoomTimers[0])) {
         return gCamZoomTimers[i];
@@ -1190,6 +1191,7 @@ f32 GetCamZoomTimer(int i) {
 
 void SetCameraFarPlane(f32 farPlane) { gCameraFarPlane = farPlane; }
 
+// Sets the zoom timer of the car whose number is in the event to 0.5 (ignored out of range); returns 4.
 int HandleCameraZoomEvent(const void* event_data) {
     const s32* car_index = (const s32*)event_data;
     s32 i = *car_index;

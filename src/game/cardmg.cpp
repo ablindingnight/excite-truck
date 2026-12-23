@@ -315,6 +315,9 @@ void UpdateHingedParts(CarBody* car) {
 
 /* Name unproven: hides the parts that are gone (state 3) and lists the flying ones (states 2, 4) with their frame
    interpolated to the tick. */
+// Fills the draw state's part list: for each of the 17 joints that is on and neither intact nor staying attached, a
+// gone part clears its model flag bit, and a hanging or swinging one is listed with its frame (blended between its
+// previous and current frames by the tick alpha) and mask bit.
 inline void CarBody::ListDamageParts(CarDrawState* draw_state) {
     int i;
     CbJoint* joint_state = joints;

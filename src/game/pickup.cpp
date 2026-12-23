@@ -130,6 +130,9 @@ struct PickupObjMan {
     u8 grouping;                        // offset 0x1E158
 };
 
+// Starts a new pickup group at the next object, with the given id: with a bound its center and a radius (1.1 times
+// the farthest point's distance), without one none. Pickups added from now on belong to it, until grouping is
+// switched off.
 inline void PickupObjMan::BeginGroup(Bound* bound, int id) {
     PickupGroup* g = groups.Add();
     if (bound) {
@@ -156,6 +159,9 @@ inline void PickupObjMan::BeginGroup(Bound* bound, int id) {
     grouping = 1;
 }
 
+// Adds a pickup of the type on the ground at the position, raised by the type's yoff plus the hover, not taken, and
+// counted in its type. It joins the current group; when not grouping it starts a group of its own after a group with
+// a bound (or the first).
 inline void PickupObjMan::Add(int type, const V2& pos, f32 hover) {
     Pickup* pickup = &objs.data[objs.count++];
     pickup->type = 0;
@@ -228,6 +234,8 @@ PickupTrack gPickupTracks[kRaceCarSlots];
 
 
 
+// Loads the model of each of the 5 pickup types and clears its count; for a model that loaded, takes the radius (half
+// the largest box side) and yoff (minus the box's lowest y). Is not grouping.
 inline PickupObjMan::PickupObjMan(void) {
     PickupType* t = gPickupTypes;
     int i;
@@ -254,6 +262,7 @@ inline PickupObjMan::PickupObjMan(void) {
 
 extern "C" {
 
+// The table entry for the pickup type; an unknown type is fatal.
 PickupType* get_pickup_type_info(int type) {
     PickupType* t;
     for (t = gPickupTypes; t->type != 6; t++) {
@@ -297,6 +306,10 @@ inline int CoinStripPickupMaker::Match(const char* name) {
     return strncasecmp(name, p, strlen(p)) == 0;
 }
 
+// For a node whose name matches (and whose bound has 2 or more points): lays pickups along the bound's line, steps of
+// about params[1] long, each step with a row of count pickups across (params[2] apart, centered). The rainbow strip
+// is 5 across with types 1, 2, 3, 2, 1; other names give the type, count and id from their prefix (scanf format).
+// Returns 1 when it made a group.
 inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* manager, const f32* params) {
     const char* pre;
     StripName* s;
@@ -407,6 +420,8 @@ inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* manager, co
 
 extern "C" {
 
+// Sets the 16 pickup spin frames to rotations about Y that turn once a second (from the physics frame plus the tick
+// alpha), each offset by 1/16 of a turn.
 void UpdatePickupSpinFrames(void) {
     ValMatrix* m = gPickupSpinFrames;
     int i;
@@ -458,6 +473,7 @@ void InitPickups(void) {
 
 }  // extern "C"
 
+// Clears the pickup types' counts, the objects' types and the groups, and unloads each type's model.
 inline PickupObjMan::~PickupObjMan(void) {
     int i;
     for (i = 0; i < 5; i++) {

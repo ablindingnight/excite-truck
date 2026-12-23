@@ -1,6 +1,6 @@
 // Ball: the "Ball" physics object, a rigid sphere ("ball-volume") parked under the track per car.
-// A player drops or throws it ("Arming" -> "Press" status), and it explodes on a hard enough hit,
-// pushing every body within range away ("explode.sfx"). Registered via assoc as an IBallListener.
+// A player throws it (Drop only runs with debug flag 0x80) ("Arming" -> "Press" status), and it explodes on a hard
+// enough hit, pushing every body within range away ("explode.sfx"). Registered via assoc as an IBallListener.
 // Called by: phystask. Its body table creates the ball with CreateBall. playcar finds the ball through assoc
 // and sends it input as an IBallListener. Names are guesses apart from the strings.
 #include "game/mem.h"
@@ -56,6 +56,8 @@ extern "C" f32 GetBallPhysicsTime(void);
 RVec3 Home(int car);
 
 
+// Gives the x-z point on the ideal line at the position (blended between the segment and the next), moved by off
+// sideways.
 static inline void PlaceBall(const ILPos& pos, V2* xz, f32 off) {
     V2C dir;
     f32 inv;
@@ -214,6 +216,7 @@ public:
 
 extern "C" f32 GetBallPhysicsTime(void) { return gPhysicsTime; }
 
+// A parked position for the car: the first point of the track center line, at height -1000 + 2 * car.
 RVec3 Home(int car) {
     IdealFollower* t = GetUtilCenterline();
     IdealPoint* point = t->line->Points();
@@ -265,6 +268,8 @@ extern "C" void PushNearbyBodies(f32 radius, f32 force, const RVec3* center, Rig
 
 extern "C" CollVolume* CreateBall(void) { return new ("Ball") Ball; }
 
+// The status text and whether it flashes for the state: 0 "Arming", 1 none, 2 "Press  " (flashing), 3 "Exploded";
+// anything else "UNK".
 inline void Ball::GetStatus(const char** text, u8* flash) {
     switch (state) {
     case 0:
@@ -290,12 +295,15 @@ inline void Ball::GetStatus(const char** text, u8* flash) {
     }
 }
 
+// Adds a sphere shape (surface 1001) with the stiffness, skin, radius and center.
 inline void Ball::CreateShape(f32 stiff, f32 skin, f32 radius, const RVec3& c) {
     SphereShape* sphere = new ("ball-volume") SphereShape(this, &mtx, stiff, skin, radius, c);
     sphere->SetSurface(1001);
     AddShape(sphere);
 }
 
+// Notes the start and explosion positions and makes the three 3D sounds: start (chkstart.sfx), roll (chkroll.sfx,
+// following the ball) and explosion (explode.sfx).
 inline void Ball::CreateSounds(void) {
     startPos = mtx.pos;
     explPos = mtx.pos;

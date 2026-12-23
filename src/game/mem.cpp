@@ -327,6 +327,9 @@ void StackHeap::Shutdown(void) {
 
 StackBlock* StackHeap::FindFree(u32 size) { return 0; }
 
+// Allocates a block of the size rounded up to 64: FindFree always gives 0 here, so no free block is reused; the block
+// is added at the top (not fitting is fatal, "exceeded stack"). The data is filled with the fill byte and guarded by
+// cookies; used, peak, lowest and highest are updated.
 void* StackHeap::Alloc(s32 size, const char* name, int type) {
     s32 orig = size;
     size = MemAlignUp(size, 64);
@@ -495,6 +498,8 @@ void LightStack::Shutdown(void) { DebugPrint("LightStackAllocator: Max alloc %dK
 // First free byte: used when allocating a block and when collapsing the stack.
 inline u8* LightStack::Top(void) { return base + used; }
 
+// Allocates from the top of the light stack: the size rounded up to 16 plus 0x20 for the marks 0xAAAA5555 (before)
+// and 0xFEEDFACE (after); running out of room is fatal. The data is filled with the fill byte and the peak updated.
 void* LightStack::Alloc(s32 s, const char* name, int type) {
     u32 total;
     s32 aligned = MemAlignUp(s, 16);

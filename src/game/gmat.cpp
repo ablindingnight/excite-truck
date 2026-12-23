@@ -389,6 +389,9 @@ int BeginGroundBatch(GMat* g, GBatch* out, FanCell* in, s16 layer) {
     return ok;
 }
 
+// Ends the pending ground batch: takes the unused part of its 24 entries off the block's count, adds a strip with
+// alpha 1 - alpha for layer 4 when the alpha is under 1 (and there is room), and adds the batch's index array to the
+// cell's items.
 void EndGroundBatch(GMat* g, FanCell* ctx, GBatch* batch, s16 layer, f32 alpha) {
     if (!g) {
         return;

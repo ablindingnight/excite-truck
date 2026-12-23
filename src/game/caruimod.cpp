@@ -955,6 +955,9 @@ void CarUIScreen::PreDraw(void) {
 
 
 
+// Draws the model's shadow four times, once for each light direction: (0, 1, 0), then (0.7, -0.7, 0), (0, -0.7, 0.7)
+// and (-0.7, -0.7, 0), each turned by the camera's heading with the camera's tilt removed. A pass is drawn only when
+// BeginShadowAlphaDraw succeeds and the model is loaded, and the screen is copied after each pass that began.
 void CarUIScreen::DrawLights(void) {
     Vec dirs[3] = {{0.7f, -0.7f, 0.0f}, {0.0f, -0.7f, 0.7f}, {-0.7f, -0.7f, 0.0f}};
     ValMatrix f;

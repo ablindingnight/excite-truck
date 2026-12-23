@@ -117,6 +117,7 @@ void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z);
 
 static inline int Full(f32 v) { return v > 1.0f - FLT_EPSILON; }
 
+// Subtracts 1 from v when it has reached 1, then adds step.
 static inline void Wrap(f32& v, f32 step) {
     if (v > 1.0f - FLT_EPSILON) {
         v = v - 1.0f;
@@ -250,6 +251,7 @@ struct TrailType {
 PartSys* gPaintTrailParticles;           // paint trail particles
 TrailSys* gTerrainTrails[8];  // per terrain
 
+// Turns the point by the car's rotation and moves it by the car's position (car space to world).
 static inline void Xform(RVec3* p, const EfxCar* body) {
     MulVecM(p, p, &body->m.rot);
     p->x = p->x + body->m.pos.x;
@@ -265,6 +267,9 @@ int HandleTrailSurfaceInteraction(const void* event_data);
 void CreatePaintTrailEffects(void);
 void FreeTrailParticles(void);
 
+// Clears the table and, for each of the 8 terrain surfaces that has a "trail" node under terrain_<n> in the track
+// effects, creates its trail system; then hooks up the wheel trail emitting, creates the paint trail particles and
+// hooks up the surface event handler (event type 5).
 void InitializeTerrainTrails(void) {
     int i;
     memset(gTerrainTrails, 0, sizeof(gTerrainTrails));
@@ -285,6 +290,7 @@ void InitializeTerrainTrails(void) {
     RegisterEventHandler(HandleTrailSurfaceInteraction, 5);
 }
 
+// Removes the surface event handler, frees the paint trail particles and deletes each terrain trail system.
 void FreeTerrainTrails(void) {
     int i;
     EventUnInstallHandler(HandleTrailSurfaceInteraction);
@@ -329,6 +335,8 @@ extern "C" void DrawTerrainTrails(int) {
 
 extern "C" {
 
+// The trail type number for a name (dust 1, asphalt 2, grass 3, sand 4, water 5, mud 6, ignoring case); an unknown
+// name is fatal.
 u32 ParseTrailTypeString(const char* name) {
     TrailType types[6] = {
         {"dust", 1}, {"asphalt", 2}, {"grass", 3}, {"sand", 4}, {"water", 5}, {"mud", 6},
@@ -343,6 +351,8 @@ u32 ParseTrailTypeString(const char* name) {
     return 0;
 }
 
+// Makes the trail system of the node's "type". When a terrain already has a system of that type, a virtual trail that
+// shares it is made instead.
 TrailSys* CreateTrailSystem(ValueNode* cfg) {
     u32 type = ParseTrailTypeString(cfg->GetValue("type"));
     int i;
@@ -370,6 +380,8 @@ TrailSys* CreateTrailSystem(ValueNode* cfg) {
     }
 }
 
+// Unless the world frame time is 0, for each active car and each of its 4 wheels in contact with a surface 0 to 7
+// that has a trail system (above the water when there is water), has that system emit for the wheel.
 void EmitWheelTrails(const EfxEntry* racers, int n) {
     int i;
     if (NearZero(GetWorldFrameTime())) {
@@ -390,6 +402,8 @@ void EmitWheelTrails(const EfxEntry* racers, int n) {
     }
 }
 
+// For a surface event on a surface that has a trail system: an impact when the force is above 200, else a touch.
+// Returns the event's size.
 int HandleTrailSurfaceInteraction(const void* event_data) {
     const TrailEvent* trail_event = (const TrailEvent*)event_data;
     if (trail_event->surface >= 0 && trail_event->surface < 8 && gTerrainTrails[trail_event->surface]) {
@@ -406,6 +420,8 @@ int HandleTrailSurfaceInteraction(const void* event_data) {
 
 extern "C" {
 
+// When debug flag 8 is set, creates the "paint trail" particle system (128 particles, life 0.35, yellow, from
+// splash.tex); otherwise there is none.
 void CreatePaintTrailEffects(void) {
     const char* tex = "splash.tex";
     if (DbgFlag(8)) {
@@ -438,6 +454,7 @@ void CreatePaintTrailEffects(void) {
     }
 }
 
+// Destroys the paint trail particle system, if there is one.
 void FreeTrailParticles(void) {
     if (gPaintTrailParticles) {
         DestroyParticleSystem(gPaintTrailParticles);
@@ -446,6 +463,7 @@ void FreeTrailParticles(void) {
 }
 }
 
+// Makes the small, medium, event and paint effects from the node's texture.
 DustTrail::DustTrail(ValueNode* cfg) {
     const char* tex = cfg->GetValue("texture");
     InitSmall(tex);
@@ -454,6 +472,7 @@ DustTrail::DustTrail(ValueNode* cfg) {
     InitPaint(tex);
 }
 
+// Deletes the paint and destroys the event, medium and small particle systems.
 DustTrail::~DustTrail(void) {
     delete paint;
     DestroyParticleSystem(event);
@@ -461,6 +480,7 @@ DustTrail::~DustTrail(void) {
     DestroyParticleSystem(small);
 }
 
+// Sets each car's two phases to 0 and 0.5, its last hit time to 0 and its touch phase to 0, and resets the paint.
 void DustTrail::Reset(void) {
     int i;
     for (i = 0; i < GetEfxCarCount(); i++) {
@@ -472,6 +492,9 @@ void DustTrail::Reset(void) {
     paint->Reset();
 }
 
+// For each car (with water, skipped when none of its wheels is in contact above the water) advances its two phases
+// (which wrap at 1) by the larger of speed * 0.075 * frame time and a slip term from the rear wheels' compression (at
+// most 0.1 a call); unless the frame time is (nearly) 0 also updates the paint.
 void DustTrail::Update(void) {
     EfxWheel* wh;
     f32 rate = 0.075f * GetWorldFrameTime();
@@ -509,6 +532,11 @@ void DustTrail::Update(void) {
 
 void DustTrail::Draw(void) { paint->Draw(); }
 
+// Skips cars beyond a squared camera distance of 48400 (220) and wheels with angular speed squared under 100.
+// Otherwise, with the point raised 0.2 and 0.4 behind the wheel along its spin, emits small dust (rear wheels, 2 and
+// 3, also medium dust) within a squared camera distance of 2500 (50), its size from the rear wheels' compression
+// (0.25 to 1); a rear wheel with angular speed squared over 900 and a full phase also adds a paint mark, whatever the
+// distance.
 void DustTrail::Emit(const EfxEntry* racer, int wheel) {
     EfxWheel* wh = &racer->car->wheels[wheel];
     bool rear;
@@ -536,6 +564,10 @@ void DustTrail::Emit(const EfxEntry* racer, int wheel) {
     }
 }
 
+// For a hit with a car (who is 0 or more; the only caller passes force over 200) and 0.0125 * force of at least 1 (n
+// is that, at most 4), at most once per 0.01 s per car: emits n rounds of dust around a point 0.35 above the hit,
+// each round turned by 180 / n degrees, two particles on each side (0.15 and 0.5 out), thrown sideways at half of the
+// vertical speed, plus half the hit's horizontal velocity.
 void DustTrail::Impact(const TrailEvent* trail_event) {
     f32 now = GetWorldTime();
     int count = 0.0125f * trail_event->force;
@@ -574,6 +606,7 @@ void DustTrail::Impact(const TrailEvent* trail_event) {
     }
 }
 
+// Emits event dust at the touch point when the car's touch phase is full, then advances that phase by 0.1.
 void DustTrail::Touch(const TrailEvent* trail_event) {
     if (Full(st[trail_event->who].touch)) {
         EmitParticles(event, &trail_event->pos, &trail_event->vel);
@@ -581,6 +614,7 @@ void DustTrail::Touch(const TrailEvent* trail_event) {
     Wrap(st[trail_event->who].touch, 0.1f);
 }
 
+// Makes the "small trail dust" particle system: 512 particles living 0.25 s, white, fading out and growing.
 void DustTrail::InitSmall(const char* tex) {
     PartParams d;
     d.maxParticles = 0x200;
@@ -607,6 +641,8 @@ void DustTrail::InitSmall(const char* tex) {
     small = CreateParticleSystem(&d, "small trail dust", tex);
 }
 
+// Makes the "medium trail dust" particle system: 512 particles living 1 s, white, fading out and growing larger than
+// the small dust.
 void DustTrail::InitMedium(const char* tex) {
     PartParams d;
     d.maxParticles = 0x200;
@@ -633,6 +669,7 @@ void DustTrail::InitMedium(const char* tex) {
     medium = CreateParticleSystem(&d, "medium trail dust", tex);
 }
 
+// Makes the "event dust" particle system: 256 particles living 1 s, white, fading out.
 void DustTrail::InitEvent(const char* tex) {
     PartParams d;
     d.maxParticles = 0x100;
@@ -658,6 +695,7 @@ void DustTrail::InitEvent(const char* tex) {
     event = CreateParticleSystem(&d, "event dust", tex);
 }
 
+// Makes the paint effect (up to 0x834 marks living 3.5 s) from the texture.
 void DustTrail::InitPaint(const char* tex) {
     PaintDesc d;
     d.max = 0x834;
@@ -683,17 +721,21 @@ void DustTrail::InitPaint(const char* tex) {
     paint = new ("large dust") Paint(&d, tex);
 }
 
+// Makes the small and large effects from the node's texture.
 AsphaltTrail::AsphaltTrail(ValueNode* cfg) {
     const char* tex = cfg->GetValue("texture");
     InitSmall(tex);
     InitLarge(tex);
 }
 
+// Destroys the large and small particle systems.
 AsphaltTrail::~AsphaltTrail(void) {
     DestroyParticleSystem(large);
     DestroyParticleSystem(small);
 }
 
+// Within a squared camera distance of 2500 (50) and with wheel compression of 5 or more, emits a trail particle at
+// the wheel, large above compression 37.5, else small, its spin from the wheel's angular speed (the sign by side).
 void AsphaltTrail::Emit(const EfxEntry* racer, int wheel) {
     EfxCar* body = racer->car;
     EfxWheel* wh = &body->wheels[wheel];
@@ -775,6 +817,8 @@ GrassTrail::GrassTrail(ValueNode* cfg) { Init(cfg->GetValue("texture")); }
 
 GrassTrail::~GrassTrail(void) { DestroyParticleSystem(sys); }
 
+// Within a squared camera distance of 2500 (50) and with wheel compression of 5 or more, emits a particle at the
+// wheel moving along the car's up axis (5.5) plus 0.8 of its velocity, with a random x and z spread of 0.1 * speed.
 void GrassTrail::Emit(const EfxEntry* racer, int wheel) {
     EfxCar* body = racer->car;
     EfxWheel* wh = &body->wheels[wheel];
@@ -822,6 +866,9 @@ SandTrail::SandTrail(ValueNode* cfg) { Init(cfg->GetValue("texture")); }
 
 SandTrail::~SandTrail(void) { DestroyParticleSystem(sys); }
 
+// Skips wheels beyond a squared camera distance of 2500 (50) or with compression under 5 and angular speed under 10.
+// Otherwise emits a particle at the wheel moving at 0.8 of the car's velocity, pushed sideways along the car's x axis
+// by 0.05 * speed toward the wheel's side.
 void SandTrail::Emit(const EfxEntry* racer, int wheel) {
     EfxWheel* wh = &racer->car->wheels[wheel];
     if (racer->dist > 2500.0f || wh->compression < 5.0f && wh->angular_speed < 10.0f) {
@@ -866,6 +913,10 @@ WaterTrail::WaterTrail(ValueNode* cfg) { Init(cfg->GetValue("texture")); }
 
 WaterTrail::~WaterTrail(void) { DestroyParticleSystem(sys); }
 
+// Skips wheels beyond a squared camera distance of 2500 (50) or with angular speed squared under 100. Otherwise emits
+// a particle behind the wheel (0.25 up), moving at the car's velocity plus (0.2 + 0.05 * speed * side) along the
+// car's x axis and (0.2 + 0.09 * speed, at most 2.5) along its y axis, with a random spin from 0 to pi whose sign is
+// opposite the side.
 void WaterTrail::Emit(const EfxEntry* racer, int wheel) {
     EfxWheel* wh = &racer->car->wheels[wheel];
     if (racer->dist > 2500.0f || Sq(wh->angular_speed) < 100.0f) {
@@ -915,6 +966,7 @@ MudTrail::MudTrail(ValueNode* cfg) { Init(cfg->GetValue("texture")); }
 
 MudTrail::~MudTrail(void) { DestroyParticleSystem(sys); }
 
+// Clears each car's touch phase.
 void MudTrail::Reset(void) {
     int i;
     for (i = 0; i < GetEfxCarCount(); i++) {
@@ -922,6 +974,10 @@ void MudTrail::Reset(void) {
     }
 }
 
+// Skips wheels beyond a squared camera distance of 2500 (50) or with angular speed squared under 100. Otherwise emits
+// a particle behind the wheel (0.25 up), moving at the car's velocity plus (0.2 + 0.05 * speed * side) along the
+// car's x axis and (0.2 + 0.09 * speed, at most 2.5) along its y axis, with a random spin from 0 to pi whose sign is
+// opposite the side.
 void MudTrail::Emit(const EfxEntry* racer, int wheel) {
     EfxWheel* wh = &racer->car->wheels[wheel];
     if (racer->dist > 2500.0f || Sq(wh->angular_speed) < 100.0f) {
@@ -944,6 +1000,8 @@ void MudTrail::Emit(const EfxEntry* racer, int wheel) {
     EmitParticleTrail(sys, &p, &v, -side * EfxRandomFloat(0.0f, 3.1415927f));
 }
 
+// Emits a particle at the touch point with a random spin when the car's touch phase is full, then advances that phase
+// by 0.1.
 void MudTrail::Touch(const TrailEvent* trail_event) {
     if (Full(touch[trail_event->who])) {
         EmitParticleTrail(sys, &trail_event->pos, &trail_event->vel, EfxRandomFloat(-3.1415927f, 3.1415927f));
@@ -974,6 +1032,10 @@ void MudTrail::Init(const char* tex) {
     sys = CreateParticleSystem(&d, "trail mud", tex);
 }
 
+// Makes room for desc->max marks and takes the life, spawn rate, velocity scale, jitter, lift, gravity (times 9.81)
+// and drag from the description; the size and alpha curves are two linear pieces meeting at their mid points; loads
+// the named texture, takes pointSize (log2 of 2 over the size at 0.5 of the life, used as the texture LOD bias when
+// drawing) and resets.
 Paint::Paint(const PaintDesc* desc, const char* name) {
     marks = new ("bilinear partsys") Mark[desc->max];
     cap = desc->max;
@@ -998,16 +1060,20 @@ Paint::Paint(const PaintDesc* desc, const char* name) {
     Reset();
 }
 
+// Forgets the texture and frees the marks.
 Paint::~Paint(void) {
     gxForgetTexture(tex);
     delete[] marks;
 }
 
+// Empties the marks and clears the spawn phase.
 void Paint::Reset(void) {
     n = 0;
     accum = 0.0f;
 }
 
+// When there is room and the spawn phase is full, adds a mark at the position with the velocity scaled and jittered
+// (plus the lift upward), noting the time and alpha.
 void Paint::Add(const RVec3* pos, const ValVec3* vel, f32 alpha) {
     if (n < cap && Full(accum)) {
         Mark* m = &marks[n];
@@ -1021,6 +1087,8 @@ void Paint::Add(const RVec3* pos, const ValVec3* vel, f32 alpha) {
     }
 }
 
+// Drops the marks older than life; moves the others by their velocity, which loses drag * frame time of itself and
+// gravity downward each call; advances the spawn phase by the rate.
 void Paint::Update(void) {
     f32 cutoff = GetWorldTime() - life;
     f32 dt = GetWorldFrameTime();
@@ -1047,6 +1115,8 @@ void Paint::Update(void) {
     Wrap(accum, rate);
 }
 
+// Draws each mark as a billboard of the texture, its size and alpha from the curves at its age as a fraction of life
+// (and its own alpha).
 void Paint::Draw(void) {
     if (n >= 1) {
         f32 old = SwapTexLodBias(pointSize);

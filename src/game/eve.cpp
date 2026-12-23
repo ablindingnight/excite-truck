@@ -507,6 +507,8 @@ void SortEves(void) {
     }
 }
 
+// For each make-your-own track adds its events to its contest count and zeroes its events; then disables every event
+// whose track is one of those tracks.
 void FixupMyoEves(void) {
     int i;
     int j;

@@ -190,6 +190,10 @@ void InitBirdFlocks(void) {
     }
 }
 
+// Steers a bird toward the target in the x-z plane and moves it. The turn is a random fraction (none when pointing
+// within 3 degrees of the target and farther than half the radius), scaled by the squared distance (from 0 at (radius
+// / 3) squared up to full at radius squared), times the turn rate and the frame time; speed goes from speedMin to
+// speedMax as the squared distance goes from 0 to radius squared.
 inline void UpdateBoid(Boid* bird, const RVec3* target) {
     V2 dir;
     dir.x = bird->vel.x;
@@ -265,6 +269,7 @@ void UpdateFlocks(void) {
 }
 
 }
+// Draws each bird's model (the models are used in turn) facing along its velocity, with up as (0, 1, 0).
 inline void Flock::Draw(void) {
     Boid* bird;
     for (int j = 0; j < birds.count; j++) {

@@ -1027,8 +1027,11 @@ int IsInWrappedRange(f32 x, f32 a, f32 b, f32 m) {
 }
 
 
-// How strongly `r` applies to `car` (0..1 into *weight); returns whether the region is usable.
 }  // extern "C"
+// How strongly this region applies to the car, into *weight (0 when it has no cameras or the type does not match).
+// When longitudes are used and the car is inside them the weight is 1 and the region is usable; otherwise the weight
+// is 1 within the camera's radius and falls as 1 / (1 + distance past it). Returns whether the region is usable (0
+// when longitudes are used and the car is outside them).
 int CamRegion::Weight(CarBody* car, f32* weight, int type) {
     *weight = 0.0f;
     if (!cam->cameraCount) {

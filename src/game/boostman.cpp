@@ -416,6 +416,10 @@ static inline int Boosting(const CarBody* rec) {
     return rec->IsBoosting() && rec->driveBoostActive;
 }
 
+// For each view: resets the player's slot when its car changed; while that car is boosting and its boostTime has
+// risen the timer is set to 1, else it falls by 1 / 59.94 / 1.5; then, for a slot with a car, color1 is -1 and color0
+// 0xFFFFFF00 while the timer is above 0; color1 -1 and color0 0xFFFF0000 when flag is set; else color1 0xFF7F7F7F and
+// color0 0.
 void BoostMan::Pause(void) {
     int i;
     for (i = 0; i < GetViewCount(); i++) {

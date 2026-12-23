@@ -355,6 +355,7 @@ static inline void Lift(ValMatrix* placement_frame, f32 h) {
     placement_frame->pos.AddScaled(placement_frame->rot.y, h);
 }
 
+// Whether the node's "type" is one of the names on the skip list.
 static inline int IsSkipType(ValueNode* node) {
     int i;
     SkipList skip = MakeSkipList();
@@ -367,6 +368,7 @@ static inline int IsSkipType(ValueNode* node) {
     return 0;
 }
 
+// Starts the object's animation: from a randomly chosen stream, unless its state is 1, which starts with no stream.
 static inline void StartAnim(TrackAnimObj* anim_obj) {
     if (anim_obj->state != 1) {
         int i = RandomIntInRange(0, 0, anim_obj->count);
@@ -376,6 +378,7 @@ static inline void StartAnim(TrackAnimObj* anim_obj) {
     }
 }
 
+// Gives 0x11 when the dot product of the vector from the camera to the object with the axis is negative, else 0x21.
 static inline int FacingMode(const ValMatrix* object_frame, const ValVec3* axis) {
     ValMatrix* cam = GetCameraMatrix();
     ValVec3 d;
@@ -397,6 +400,7 @@ void FixRightHandedBasis(ValMatrix* object_frame) {
     }
 }
 
+// Decodes the node's base 64 value for the key into out; returns 0 when the node has no such key.
 int ReadValueForKey(ValueNode* node, const char* key, void* out, int size) {
     int r = 0;
     if (node->Has(key)) {
@@ -405,6 +409,8 @@ int ReadValueForKey(ValueNode* node, const char* key, void* out, int size) {
     return r;
 }
 
+// Reads the frame from the node's base 64 value for the key (word swapped), or else from its basis_x, basis_y,
+// basis_z and origin; then fixes the basis to be right handed.
 void ReadOFrameTransform(ValMatrix* object_frame, ValueNode* node, const char* key) {
     if (ReadValueForKey(node, key, object_frame, sizeof(ValMatrix))) {
         SwapWords(object_frame, sizeof(ValMatrix) / sizeof(u32));
@@ -418,6 +424,8 @@ void ReadOFrameTransform(ValMatrix* object_frame, ValueNode* node, const char* k
 }
 }
 
+// Reads a placed object's frame (lifted by the drop height) when the node has unfloat_frame64, its difficulty level
+// (the current one when none is given) and its node.
 void ObjDesc::Read(PlacedObj* placed_obj, ValueNode* node) {
     if (node->Has("unfloat_frame64")) {
         ReadOFrameTransform(&placed_obj->frame, node, "unfloat_frame64");
@@ -433,6 +441,7 @@ void ObjDesc::Read(PlacedObj* placed_obj, ValueNode* node) {
 
 extern "C" {
 
+// Sets the drop: 0.0254 plus the model's box bottom (0 with no model), unless the node gives drop_height.
 void CalculateDropHeight(ValueNode* node, ObjDesc* object_desc) {
     if (object_desc->model[0]) {
         ModelInfo* info = LoadModelInfo(object_desc->model);
@@ -444,6 +453,8 @@ void CalculateDropHeight(ValueNode* node, ObjDesc* object_desc) {
     object_desc->drop = node->GetFloat("drop_height", object_desc->drop);
 }
 
+// Reads the node's local_frame (identity when it has none) and, with a parent, puts it in the parent's frame. Returns
+// whether there was either.
 int InitializeFrameFromLocal(ValMatrix* object_frame, ValueNode* node, const ValMatrix* parent) {
     ValueNode* local_frame = node->FindChild("local_frame");
     if (local_frame) {
@@ -457,6 +468,7 @@ int InitializeFrameFromLocal(ValMatrix* object_frame, ValueNode* node, const Val
     return local_frame || parent;
 }
 
+// Reads the shadow's model, extend and cutoff distances and the normal and id of each "group" child.
 void ParseShadowDescriptor(ShadowDesc* shadow_desc, ValueNode* node) {
     shadow_desc->model = node->GetValue("model");
     shadow_desc->extend = node->GetFloat("extend_dist");
@@ -519,6 +531,8 @@ ObjDesc* ParseObjectDescription(ValueNode* node, const ValMatrix* parent, int na
     return object_desc;
 }
 
+// Reads the animation model (default the node's model) and up to 8 streams (anim_stream, anim_stream2 and on,
+// stopping at the first that is missing), and the looped and streaming flags (default on).
 inline AnimDesc::AnimDesc(ValueNode* vn) : ObjDesc(0) {
     char key[32];
     animModel = vn->GetString("anim_model", vn->GetValue("model"));
@@ -579,6 +593,7 @@ ObjDesc* CreateObstacleDescriptor(ValueNode* node) {
     return new ("ObstacleDI") ObstacleObjDesc(node);
 }
 
+// Whether the node's "type" is one of the names on the skip list.
 int IsTypeInSkipList(ValueNode* node) {
     SkipList skip = MakeSkipList();
     const char* type = node->GetValue("type");
@@ -592,6 +607,7 @@ int IsTypeInSkipList(ValueNode* node) {
 }
 }
 
+// The index of the node's "type" in the obstacle type names; an unknown type is fatal.
 static inline u32 FindShape(ValueNode* node) {
     TypeList names = sTypes;
     const char* type = node->GetValue("type");
@@ -749,6 +765,8 @@ ObjDesc::ObjDesc(void) {
 
 extern "C" {
 
+// Reads the node's "object" children, in the node's local frame when it has one, as a list linked through sibling
+// (the last one read comes first).
 ObjDesc* ParseObjectChildren(ValueNode* node) {
     ValMatrix parent_frame;
     const ValMatrix* parent = 0;
@@ -773,6 +791,7 @@ ObjDesc* ParseObjectChildren(ValueNode* node) {
 
 void AddObjDesc(ObjDesc** list, ObjDesc* object_desc);
 
+// Reads the object description from the node and adds it to the list of all descriptions.
 ObjDesc* RegisterObjDesc(ValueNode* node) {
     ObjDesc* object_desc = ParseObjectDescription(node, 0, 1);
     AddObjDesc(&gObjDescs, object_desc);
@@ -788,6 +807,7 @@ int IsDynoNode(ValueNode* node) { return strcasecmp(node->GetName(), "dyno") == 
 
 int IsObjectPropertiesNode(ValueNode* node) { return strcasecmp(node->GetName(), "object_properties") == 0; }
 
+// Loads the class file named by the format and adds it to the list; one with no table is dropped.
 void LoadClassFile(const char* fmt, ...) {
     char buf[0x100];
     va_list ap;
@@ -802,6 +822,7 @@ void LoadClassFile(const char* fmt, ...) {
     }
 }
 
+// Searches the class files for a node that passes pred and has the name; not finding one is fatal.
 ValueNode* FindNamedValueNode(int (*pred)(ValueNode*), const char* name) {
     ValueNode* n = 0;
     ClassFile* e = gClassFiles;
@@ -825,6 +846,7 @@ ValueNode* FindDynoNode(const char* name) { return FindNamedValueNode(IsDynoNode
 
 ValueNode* FindObjectPropertiesNode(const char* name) { return FindNamedValueNode(IsObjectPropertiesNode, name); }
 
+// The description of that name that is already in the list, made from the dyno node when there is none yet.
 ObjDesc* FindOrCreateObjDesc(const char* name) {
     ObjDesc* object_desc;
     for (object_desc = gObjDescs; object_desc; object_desc = object_desc->next) {
@@ -838,6 +860,8 @@ ObjDesc* FindOrCreateObjDesc(const char* name) {
     return object_desc;
 }
 
+// With flags & 2, creates the description and each of its siblings in the parent's frame (each sibling's frame is
+// relative to it); with flags & 1, calls OnObjectPlaced for the parent.
 void CreatePlacedObject(ObjDesc* object_desc, const PlacedObj* parent, u32 flags) {
     if (flags & 2) {
         u32 placement_flags;
@@ -862,6 +886,8 @@ void CreatePlacedObject(ObjDesc* object_desc, const PlacedObj* parent, u32 flags
     }
 }
 
+// Makes the object named by the node's "dyno", unless it is of the wrong difficulty level or is the Star while
+// invincibility tokens are off (both are only logged). A forbidden object is fatal unless flags & 4.
 void CreateDynamicObject(ValueNode* node, u32 flags) {
     const char* name = node->GetValue("dyno");
     ObjDesc* object_desc = FindOrCreateObjDesc(name);
@@ -879,6 +905,7 @@ void CreateDynamicObject(ValueNode* node, u32 flags) {
     }
 }
 
+// Creates each "object" child of the node.
 void ProcessObjectChildren(ValueNode* node, u32 flags) {
     ValueNode* child;
     int i = 0;
@@ -890,6 +917,7 @@ void ProcessObjectChildren(ValueNode* node, u32 flags) {
     }
 }
 
+// Deletes the siblings that follow the description.
 void DeleteSiblingObjects(ObjDesc* object_desc) {
     ObjDesc* sibling_desc = object_desc->sibling;
     while (sibling_desc) {
@@ -899,6 +927,7 @@ void DeleteSiblingObjects(ObjDesc* object_desc) {
     }
 }
 
+// Deletes each description with its siblings and empties the list.
 void FreeObjDescs(ObjDesc** list) {
     ObjDesc* object_desc = *list;
     while (object_desc) {
@@ -910,6 +939,7 @@ void FreeObjDescs(ObjDesc** list) {
     *list = 0;
 }
 
+// Loads the value table, if the file exists, and creates its "objects" children.
 void LoadObjectDefinitions(const char* file, u32 flags) {
     ValueTable* table = TryLoadValueTable(file);
     if (table) {
@@ -920,6 +950,8 @@ void LoadObjectDefinitions(const char* file, u32 flags) {
     }
 }
 
+// Creates the objects of the event's table, def_objects.val, bonusitems.val (when the event has load_bonus_items)
+// with flags 3, and trackwob.val with flags 2.
 void LoadTrackObjects(void) {
     TableRef r("eventwob", "objects");
     if (r.node) {
@@ -964,6 +996,8 @@ void CountAndSortStaticObjects(void) {
     }
 }
 
+// Event handler: finds the static object with the message's id (binary search of the sorted list) and sets its
+// visible flag. Returns 8.
 int UpdateStaticObjectVisibility(const void* event_data) {
     const ObjMsg* visibility_msg = (const ObjMsg*)event_data;
     if (gSortedStaticObjects) {
@@ -985,6 +1019,7 @@ int UpdateStaticObjectVisibility(const void* event_data) {
     return 8;
 }
 
+// Whether there is a player car and each player's vehicle has flag 4.
 int AllPlayerVehiclesFlagged(RaceSetup* race) {
     RaceSlot* slot;
     int found = 0;
@@ -1001,6 +1036,11 @@ int AllPlayerVehiclesFlagged(RaceSetup* race) {
     return found;
 }
 
+// Clears the description list, the static object lists and counters (the animation object and sound lists are left as
+// they are), loads the class files (race.res/obstacle.val, the track's obstacle.val, trackwob.val, treeclass.val),
+// sets the loading flag, notes whether the invincibility tokens are off, makes the solid object builder, looks up the
+// anim and sound object properties (fatal when missing), starts the terrain pick objects and hooks up the visibility
+// event (type 0xC).
 void InitTrackObjects(RaceSetup* race) {
     gObjDescs = 0;
     LoadClassFile("race.res/obstacle.val");
@@ -1028,6 +1068,8 @@ void ClearAnimationObjectList(TrackAnimObj** list);
 void DeleteClassFileList(ClassFile** list);
 void ClearSoundList(EWSound** list);
 
+// Removes the visibility handler and frees the object lists, descriptions, class files, sounds and the solid object
+// builder.
 void ShutdownTrackObjects(void) {
     EventUnInstallHandler(UpdateStaticObjectVisibility);
     TerrainPickEndObjects();
@@ -1046,6 +1088,7 @@ void ShutdownTrackObjects(void) {
     ClearSoundList(&gEWSounds);
 }
 
+// Deletes each object of the list and empties it.
 void DeleteStaticObList(StaticOb** list) {
     StaticOb* object = *list;
     while (object) {
@@ -1056,6 +1099,7 @@ void DeleteStaticObList(StaticOb** list) {
     *list = 0;
 }
 
+// Deletes each object of the list and empties it.
 void ClearAnimationObjectList(TrackAnimObj** list) {
     TrackAnimObj* anim_obj = *list;
     while (anim_obj) {
@@ -1066,6 +1110,7 @@ void ClearAnimationObjectList(TrackAnimObj** list) {
     *list = 0;
 }
 
+// Deletes each class file of the list and empties it.
 void DeleteClassFileList(ClassFile** list) {
     ClassFile* class_file = *list;
     while (class_file) {
@@ -1076,6 +1121,7 @@ void DeleteClassFileList(ClassFile** list) {
     *list = 0;
 }
 
+// Deletes each sound of the list and empties it.
 void ClearSoundList(EWSound** list) {
     EWSound* sound = *list;
     while (sound) {
@@ -1712,6 +1758,8 @@ inline void StaticObject::Draw(void) {
 
 
 
+// Draws the shadow volume with the alpha shadow.extend within shadow.cutoff of the camera (distance scaled by the
+// view aspect), fading to 0 over the next 5; nothing is drawn at 0.
 inline void StaticObject::DrawShadow(void) {
     f32 s = GetViewAspectScale(-1);
     f32 s2 = Sq(s);

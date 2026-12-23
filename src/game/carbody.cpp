@@ -2051,11 +2051,13 @@ void StepCarBodies(void) {
     MassListPostStep();
 }
 
-// Per-frame body update: the effect parts, the settle timer, and the body sway, a damped spring
-// (velocity 0x2654, angle 0x2660) driven by the filtered body-space acceleration (0x266C); only the
-// pitch is kept, held between -2.5 and 15 degrees.
 }  // extern "C"
 
+// After the physics step: updates the engine, tire and car sounds; after 0.5 s (counted in frames of 1 / 59.94) the
+// displayed damage rises toward the damage by 0.5 / 59.94 per call (or drops to it at once when it is lower); and the
+// body sway runs as a damped spring on sway_angle (force = minus the acceleration in the car's frame, minus 1.5 *
+// sway_accel, 5 * sway_velocity and 100 * sway_angle), where sway_accel is that acceleration filtered by 0.95 and
+// keeps only its x. Only the pitch (z) of sway_angle is limited, to between -2.5 and 15 degrees.
 void CarBody::PostUpdate(void) {
     RVec3 local_accel;
     RVec3 force;
@@ -2099,11 +2101,11 @@ extern "C" {
 
 void FillCarFlappingParts(CarBody* car, CarDrawState* draw_state);
 
+}  // extern "C"
+
 // Fills this car's render snapshot (0xFA8 bytes at buf + draw_state_offset): the body pose interpolated
 // two physics steps, state flags and gauges, and the four wheels (interpolated hub positions, suspension and
 // spin). If a wheel sinks below its contact height, the whole body is lifted by the deepest one.
-}  // extern "C"
-
 void CarBody::FillDrawState(u8* buf) {
     CarDrawState* draw_state = (CarDrawState*)(buf + this->draw_state_offset);
     memset(draw_state, 0, sizeof(CarDrawState));
@@ -2819,10 +2821,11 @@ static inline int Pack(f32 x, f32 lo, f32 hi, f32 range) {
 
 extern "C" {
 
-// Writes the car's state into a network/replay packet: engine and control values, then per wheel
-// (steer angle, suspension, spin, slip) and its contact flags.
 }  // extern "C"
 
+// Writes the car's state into a network/replay packet: rpm, steer, throttle and brake (once for the car), the boost
+// (always full), the ideal line position, the flags and gear, then per wheel its spin, load, slip, compression and
+// flags (bit 1 set when it is grounded).
 s32 CarBody::FillPacket(RPacket* pk_) {
     CbPacket* pk = (CbPacket*)pk_;
     RigidBody::FillPacket(pk_);
@@ -2869,6 +2872,8 @@ void CarBody::Notify(const RVec3* v, const RVec3* at, int kind, void* c, void* b
 
 extern "C" {
 
+// Does nothing when the scale is unchanged. Otherwise scales the body shape and rebuilds setupA from setupB: mx, my
+// and mz by scale squared; the wheelbase, tracks, collideCmHeight and ride heights by scale; then applies the setup.
 void SetCarBodyScale(CarBody* car, f32 scale) {
     if (FAbs(car->scale - scale) <= FLT_EPSILON) {
         return;

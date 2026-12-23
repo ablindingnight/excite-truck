@@ -1174,6 +1174,7 @@ void InterpolateTextElement(TextElem* out, const TextElem* from, const TextElem*
     out->color = LerpPackedColor(from->color, to->color, t);
 }
 
+// Copies from, then blends its position, texture coordinates and size toward to by t.
 void InterpolateArtElement(ArtElem* out, const ArtElem* from, const ArtElem* to, f32 t) {
     *out = *from;
     out->pos = LerpV2(from->pos, to->pos, t);

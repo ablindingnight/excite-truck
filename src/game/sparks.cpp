@@ -146,6 +146,9 @@ int HandleExplosionEvent(const void* evp);
 int HandleGlassShardEvent(const void* evp);
 int HandlePaintSplatEvent(const void* evp);
 
+// Makes the short (128, life 0.5) and long (96, life 1) spark systems, the glass shards (96), the debris chunks and
+// the explosion sequence (expseq.val), loads the terrain chunk data, makes the paint splash effect and hooks up the
+// event handlers for sparks (0), impacts (1), explosions (2), glass (7) and paint splats (8).
 void InitializeSparkEffects(void) {
     gShortSparks = new ("short sparks") SparkSys(0x80, 0.5f);
     gLongSparks = new ("long sparks") SparkSys(0x60, 1.0f);
@@ -162,6 +165,8 @@ void InitializeSparkEffects(void) {
     RegisterEventHandler(HandlePaintSplatEvent, 8);
 }
 
+// Removes the event handlers, frees the paint splat emitter, the terrain chunk systems, the explosion sequence and
+// the debris, glass and spark systems (the terrain chunk emitting hook and the explosion list are left as they are).
 void FreeSparkEffects(void) {
     EventUnInstallHandler(HandlePaintSplatEvent);
     EventUnInstallHandler(HandleGlassShardEvent);
@@ -184,6 +189,7 @@ void FreeSparkEffects(void) {
     gLongSparks = 0;
 }
 
+// Resets the spark, shard and debris systems and each terrain chunk system.
 void ResetSparkSystems(void) {
     gShortSparks->Reset();
     gLongSparks->Reset();
@@ -196,6 +202,7 @@ void ResetSparkSystems(void) {
     }
 }
 
+// Updates the spark, shard and debris systems and each terrain chunk system.
 void UpdateSparkSystems(void) {
     gShortSparks->Update();
     gLongSparks->Update();
@@ -208,6 +215,7 @@ void UpdateSparkSystems(void) {
     }
 }
 
+// Draws the short sparks, long sparks and glass shards, and runs the explosion sequences.
 void DrawSparkEffects(int) {
     gShortSparks->Draw();
     gLongSparks->Draw();
@@ -215,6 +223,7 @@ void DrawSparkEffects(int) {
     UpdateExplosions();
 }
 
+// Draws the debris chunks and each terrain chunk system.
 void DrawAllSystems(void) {
     gDebrisChunks->Draw();
     for (int i = 0; i < 8; i++) {
@@ -224,6 +233,7 @@ void DrawAllSystems(void) {
     }
 }
 
+// Starts the sequence at the position, noting the time; ignored without a sequence or when 16 are already running.
 void AddExplosionSequence(const ValVec3* pos, FXSequence* seq, f32 scale) {
     if (seq && (u32)gExplosions.count < 16) {
         gExplosions.ex[gExplosions.count].t = GetWorldTime();
@@ -233,6 +243,8 @@ void AddExplosionSequence(const ValVec3* pos, FXSequence* seq, f32 scale) {
     }
 }
 
+// Plays each running explosion sequence at its age; a sequence that is finished is replaced by the last one in the
+// list.
 void UpdateExplosions(void) {
     f32 now = GetWorldTime();
     for (int i = 0; i < gExplosions.count;) {
@@ -247,6 +259,9 @@ void UpdateExplosions(void) {
 
 void EmitTerrainChunks(const EfxEntry* car_entry, int n);
 
+// For each of the 8 terrain surfaces that has a "chunk" node under terrain_<n>, makes a chunk system with its texture
+// and reads skid_thresh, skid_chance and random_chance (defaults 2.5, 20 and 2; the chances held between 0 and 100).
+// Always hooks up the terrain chunk emitting.
 void LoadTerrainChunkData(void) {
     int n = 0;
     for (int i = 0; i < 8; i++) {
@@ -274,6 +289,7 @@ void LoadTerrainChunkData(void) {
     RegisterEfxCallback(EmitTerrainChunks);
 }
 
+// Deletes each terrain chunk system.
 void FreeTerChunkSystems(void) {
     for (int i = 0; i < 8; i++) {
         TerChunk* tc = &gTerChunkSystems[i];
@@ -284,6 +300,10 @@ void FreeTerChunkSystems(void) {
     }
 }
 
+// Unless the world frame time is 0, for each active car within 2500 and each wheel in contact with a surface that has
+// a chunk system (and flag 8 not set), rolls a number below 100: above the compression threshold and under the skid
+// chance it throws a chunk from the tire's edge; otherwise, with the wheel spinning faster than 25 and under the
+// random chance, it throws one backward from the wheel.
 void EmitTerrainChunks(const EfxEntry* car_entry, int n) {
     const EfxWheel* w;
     if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
@@ -343,6 +363,8 @@ void EmitTerrainChunks(const EfxEntry* car_entry, int n) {
     }
 }
 
+// When debug flag 8 is set, creates the "paint splat" particle system (128 particles living 0.5 s, yellow, from
+// splash.tex); otherwise there is none.
 void CreatePaintSplashEffect(void) {
     const char* tex = "splash.tex";
     if (DbgFlag(8)) {
@@ -375,6 +397,7 @@ void CreatePaintSplashEffect(void) {
     }
 }
 
+// Destroys the paint splat particle system, if there is one.
 void FreePaintSplatEmitter(void) {
     if (gPaintSplatParticles) {
         DestroyParticleSystem(gPaintSplatParticles);
@@ -383,6 +406,9 @@ void FreePaintSplatEmitter(void) {
 }
 
 
+// For a collision whose impulse (the magnitude of vectorA) is 500 or more (n = 0.002 * magnitude, at most 0x60):
+// throws n debris chunks and 1.5 * n sparks of each kind from the point, and, for a terrain surface 0 to 7 with a
+// chunk system, n / 3 terrain chunks. Returns the message size.
 int ProcessImpactEffects(const void* evp) {
     const CollisionMessage* ev = (const CollisionMessage*)evp;
     f32 mag = PSVECMag(&ev->vectorA);
@@ -438,6 +464,8 @@ int ProcessImpactEffects(const void* evp) {
     return sizeof(CollisionMessage);
 }
 
+// Emits 2 short and 2 long sparks near the point (within 0.15), moving at half the event's velocity with a spread of
+// 0.05 of its speed. Returns the message size.
 int HandleSparkEvent(const void* evp) {
     const SurfaceMessage* ev = (const SurfaceMessage*)evp;
     ValVec3 v;
@@ -453,6 +481,7 @@ int HandleSparkEvent(const void* evp) {
     return sizeof(SurfaceMessage);
 }
 
+// Starts the explosion sequence at the event's vel (SpawnExplosionSmoke is called but does nothing). Returns 0x14.
 int HandleExplosionEvent(const void* evp) {
     const SparkEv* ev = (const SparkEv*)evp;
     ValVec3 v;
@@ -464,6 +493,8 @@ int HandleExplosionEvent(const void* evp) {
     return 0x14;
 }
 
+// Emits a random number of glass shards (0x18 up to 0x30) at the position, moving at 0.05 of the event's velocity
+// with a spread of 6. Returns the message size.
 int HandleGlassShardEvent(const void* evp) {
     const GlassMsg* ev = (const GlassMsg*)evp;
     ValVec3 v;
@@ -472,6 +503,8 @@ int HandleGlassShardEvent(const void* evp) {
     return sizeof(GlassMsg);
 }
 
+// Emits 20 paint splat particles, with the event's vel as the position and its pos as the direction (the emitter
+// exists only with debug flag 8, and this does not check). Returns the message size.
 int HandlePaintSplatEvent(const void* evp) {
     const SparkEv* ev = (const SparkEv*)evp;
     for (int i = 0; i < 20; i++) {
@@ -482,6 +515,7 @@ int HandlePaintSplatEvent(const void* evp) {
 
 }  // extern "C"
 
+// Makes room for n sparks with the lifetime and loads spark.tex.
 SparkSys::SparkSys(int n, f32 lifetime) {
     pts = new ("sparks") Spark[n];
     count = 0;
@@ -499,6 +533,7 @@ SparkSys::~SparkSys(void) {
     delete[] pts;
 }
 
+// Removes all sparks and sets the four saved view matrices to the identity.
 void SparkSys::Reset(void) {
     count = 0;
     for (int i = 0; i < 4; i++) {
@@ -508,6 +543,9 @@ void SparkSys::Reset(void) {
 
 void SparkSys::Update(void) { Step(); }
 
+// Draws the sparks for the current view as streaks, each reaching back along its velocity by 5 frame times (shifted
+// for the camera's change since the last draw, taken from the view's saved camera unless the view was cut), then
+// saves the camera.
 void SparkSys::Draw(void) {
     ValMatrix cam;
     int view = GetCurrentViewIndex();
@@ -526,6 +564,8 @@ void SparkSys::Draw(void) {
     views[view] = cam;
 }
 
+// Adds up to n sparks (as many as there is room for) at the position, each with the velocity plus a random amount up
+// to the spread on each axis, stamped with the time.
 void SparkSys::Emit(int n, const ValVec3* pos, const ValVec3* vel, f32 spread) {
     f32 now = GetWorldTime();
     int room = max - count;
@@ -543,6 +583,8 @@ void SparkSys::Emit(int n, const ValVec3* pos, const ValVec3* vel, f32 spread) {
     count += k;
 }
 
+// Drops the sparks older than the lifetime and moves the others by their velocity, which is scaled by 1 - 0.5 * dt
+// each step and falls by 0.2 of gravity.
 void SparkSys::Step(void) {
     f32 age = GetWorldTime() - life;
     f32 dt = GetWorldFrameTime();
@@ -606,6 +648,7 @@ void SparkSys::DrawAll(const ValMatrix* cam, const ValMatrix* prev) {
     EndStripDraw();
 }
 
+// Makes room for n shards and loads shard.tex.
 ShardSys::ShardSys(int n) {
     pts = new ("shard tab") Shard[n];
     count = 0;
@@ -623,6 +666,8 @@ ShardSys::~ShardSys(void) {
 
 void ShardSys::Reset(void) { count = 0; }
 
+// Drops the shards older than 2 s and moves the others by their velocity, which falls under 0.75 of gravity (no
+// drag).
 void ShardSys::Step(void) {
     f32 age = GetWorldTime() - 2.0f;
     f32 dt = GetWorldFrameTime();
@@ -648,6 +693,8 @@ void ShardSys::Step(void) {
 
 
 
+// Draws each shard as a triangle spinning about its own axis for as long as it has lived, its alpha 192 times the
+// squared dot of its rotated y axis with the light direction.
 void ShardSys::Draw(void) {
     if (count < 1) {
         return;
@@ -679,6 +726,9 @@ void ShardSys::Draw(void) {
     SwapTexLodBias(old);
 }
 
+// Adds up to n shards (as many as there is room for) at the position, each with the velocity plus a random amount up
+// to the spread on each axis and a random spin vector (each component within plus or minus 4 pi), stamped with the
+// time.
 void ShardSys::Emit(int n, const ValVec3* pos, const ValVec3* vel, f32 spread) {
     f32 now = GetWorldTime();
     int room = max - count;

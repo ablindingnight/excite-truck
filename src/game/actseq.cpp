@@ -412,6 +412,9 @@ void AddRumbleSoundTime(ActionSequence* s, const ValVec3* pos) {
     gRumbleSound.time += 3.0f;
 }
 
+// Counts the rumble sound's time down by one frame (1 / 59.94 s) while it is above 0, setting the volume to the
+// smaller of 1 and the time and keeping the sound looping; when the time has run out, stops it. Does nothing without
+// a sound.
 void UpdateRumbleSound(void) {
     Sound3D* sound = gRumbleSound.snd;
     if (!sound) {
@@ -1366,6 +1369,9 @@ int Obstacle_ASE::Load(ValueNode* node) {
 }
 
 
+// Only in state 1: gives each body a random direction between dir1 and dir2 and a random speed between speed1 and
+// speed2 and pushes it at throwPt (a zero direction or speed just wakes the body). The state then becomes 2
+// (startFrame noted) when resetTimeout is above 0, else 3. Returns 1 when it began, else 0.
 int Obstacle_ASE::Begin(int reverse) {
     if (state == 1) {
         for (int i = 0; i < bodies.count; i++) {

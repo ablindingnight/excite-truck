@@ -83,6 +83,9 @@ f32 ComputeCatchupAcceleration(const Motion* m) {
     return r;
 }
 
+// When the second body moves forward but is slowing (v2 above 0, a2 below 0) and it comes to a stop no later than the
+// catch-up time, works out the acceleration as if it had stopped there (position at the stop, speed and acceleration
+// 0) and adds 6 to gCatchupCase; otherwise the plain ComputeCatchupAcceleration.
 f32 ComputeCatchupAccelerationWithStop(const Motion* m) {
     f32 t;
     f32 v2 = m->v2;

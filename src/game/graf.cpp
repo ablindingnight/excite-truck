@@ -146,6 +146,7 @@ public:
 
 // Turns a file offset into a pointer: byte order first, then the base. Zero stays a null pointer.
 template <class T>
+// Swaps the byte order of the pointer and, when it is not null, adds the base address to it.
 void FixupGrafPointer(T*& p, u32 base) {
     SwapWord(&p);
     if (p) {
@@ -160,6 +161,7 @@ void init_display_list(GNode* root);
 void CreateGrafModelHandler(TrackMod** slot, TrackMod* (*create)(void));
 void DestroyGModelHandler(TrackMod** slot);
 
+// For a node of type 0x103 the sub node's e; for 0x101 its a; otherwise 0.
 s32 GetGrafSubNodeParam(GNode* n) {
     if (n->type == 0x103) {
         return n->sub.e;
@@ -205,6 +207,8 @@ void ResetGrafCullParameters(void) {
     gGrafBoxCullParams[1] = 1.0f;
 }
 
+// Swaps the byte order of the object's fields, turns its info offset into a pointer and fixes up the model info
+// ("simple_model"); for a kind 1 object also swaps its type, slot, pieces and position.
 void FixupModelResources(TObj* m) {
     SwapWord(&m->model);
     SwapWord(&m->info);
@@ -322,18 +326,21 @@ void ReleaseGrafModels(GNode* root) {
     TraverseGrafTree(root, &releaser);
 }
 
+// Makes each of the 24 model handlers with its track modifier factory.
 void CreateGrafModelHandlers(void) {
     for (u32 i = 0; i < 24; i++) {
         CreateGrafModelHandler(&gModelHandlers[i], gTrackModifierFactories[i].create);
     }
 }
 
+// Destroys the 24 model handlers.
 void DeleteGrafModelHandlers(void) {
     for (u32 i = 0; i < 24; i++) {
         DestroyGModelHandler(&gModelHandlers[i]);
     }
 }
 
+// Applies each of the 24 model handlers.
 void StartModelHandlers(void) {
     for (u32 i = 0; i < 24; i++) {
         gModelHandlers[i]->Apply();
@@ -343,6 +350,7 @@ void StartModelHandlers(void) {
 
 void CreateGrafModelHandler(TrackMod** slot, TrackMod* (*create)(void)) { *slot = create(); }
 
+// Deletes the handler in the slot, if any, and clears the slot.
 void DestroyGModelHandler(TrackMod** slot) {
     if (*slot) {
         delete *slot;
@@ -392,6 +400,8 @@ int LoadGrafResource(const char* name) {
     return gGrafResource != 0;
 }
 
+// Unloads the lightning and sky models and, with a graf resource, releases its models, handlers and the resource
+// itself; without one it shuts the ground visibility down.
 void UnloadGrafResource(void) {
     mrModelUnload(gLightningModel);
     gLightningModel = -1;
@@ -409,6 +419,7 @@ void UnloadGrafResource(void) {
     }
 }
 
+// With a graf resource, sorts and sets up the render batches of its two lists; otherwise prepares the ground scene.
 void PrepareTrackRenderResources(void) {
     if (gGrafResource) {
         SortAndInitializeRenderBatches(gGrafResource->list0);
@@ -418,6 +429,7 @@ void PrepareTrackRenderResources(void) {
     }
 }
 
+// Releases the graf resource's two lists.
 void ClearGrafLists(void) {
     if (gGrafResource) {
         ReleaseMList(gGrafResource->list0);
@@ -425,6 +437,7 @@ void ClearGrafLists(void) {
     }
 }
 
+// Updates each of the 24 model handlers, when there is a graf resource.
 void UpdateModelHandlers(void) {
     if (gGrafResource) {
         for (u32 i = 0; i < 24; i++) {
@@ -434,12 +447,14 @@ void UpdateModelHandlers(void) {
 }
 
 
+// With more than one view, sets up the water reflection for that view's camera and field of view.
 void ReflectWaterForView(int view) {
     if (GetViewCount() > 1) {
         ReflectWaterCamera(GetViewCamera(view), GetViewFov(view));
     }
 }
 
+// Without a graf resource: builds the ground for the current view and, with one view, sets up the water reflection.
 void PrepareGroundForView(void) {
     if (!gGrafResource) {
         BuildGroundForCurrentView();
@@ -491,6 +506,10 @@ void DrawTrackGraf(void) {
 void SetGrafCullDistanceBias(f32 distance_bias) { gGrafBoxCullParams[0] = Sq(distance_bias); }
 
 
+// With the graf resource: draws model handler 3, the sky model (when there is one) at the camera position scaled by 1
+// - gParallaxScale (no rotation), handler 6, and, when the view has lightning, a gray full-screen flash of 255 *
+// lightning and the lightning model turned by the view's angle at alpha min(1, 2 * lightning). Without the resource
+// it draws the ground sky.
 void DrawSkyAndLightning(void) {
     if (gGrafResource) {
         gModelHandlers[3]->Draw(0);
@@ -523,6 +542,7 @@ void DrawSkyAndLightning(void) {
 
 f32 GetSkyParallaxScale(void) { return gParallaxScale; }
 
+// Loads the ground trees when there is no graf resource.
 void LoadTrackTrees(void) {
     if (!gGrafResource) {
         LoadGroundTrees();
@@ -531,6 +551,8 @@ void LoadTrackTrees(void) {
 
 }  // extern "C"
 
+// Frees the model's primitives and the model, if it has one; for a kind 1 object also lets its model handler release
+// it.
 void GrafReleaser::Visit(TObj* m, ModelInfo* info, s32 model) {
     if (m->model != -1) {
         FreeModelPrims(info);

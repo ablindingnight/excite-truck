@@ -247,6 +247,9 @@ static inline void SetupPanel(PanelVol* panel, CarBody* car, s32 part, const Val
     SetPanelVelocity(panel->strip, car->Vel(), &cm->pos, av);
 }
 
+// Gives a shed body panel a panel volume: returns 0 when lo and hi are the same point; otherwise uses the first
+// volume with no owner, else the one used longest ago (lowest lastUsed), sets it up for the car and part and returns
+// 1.
 int ShedPanel(CarBody* car, s32 part, const ValVec3* off, const ValVec3* lo, const ValVec3* hi, int n, const s32* ids) {
     if (FAbs(lo->x - hi->x) <= FLT_EPSILON && FAbs(lo->y - hi->y) <= FLT_EPSILON &&
         FAbs(lo->z - hi->z) <= FLT_EPSILON) {

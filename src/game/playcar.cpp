@@ -1362,6 +1362,7 @@ int Recorder::IsDigitalThrottle(void) {
 void PlayerDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {
     last_hit_frame = gPhysicsFrame; }
 
+// Copies the car's lap, driven wheel speed and x and z bounce to the physics stats.
 void PlayerDriver::Update(void) {
     GetPhysStats()->unk0 = 0;
     GetPhysStats()->lap = GetDeityCarLap(index);

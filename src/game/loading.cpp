@@ -125,6 +125,8 @@ const char* gLoadingSubtitle;  // subtitle
 s32 gLoadingEvent;  // event
 s32 gLoadingDifficulty;  // difficulty
 
+// Waits for race.res, then loads the loading screen's two fonts, its background and tips box art and the four loading
+// bar textures.
 void LoadingInit(void) {
     WaitForResourceSet("race.res");
     gLoadingFont = gTextGetFont("uifnt_o.gtx");
@@ -137,6 +139,7 @@ void LoadingInit(void) {
     gLoadingBarBackBottomTexture = LoadTextureByName("bar1bkbot.tex", 0);
 }
 
+// Goes idle and frees the bar textures, the fonts and the art.
 void LoadingShutdown(void) {
     gLoadingState = kLoadingIdle;
     gxForgetTexture(gLoadingBarBackBottomTexture);
@@ -157,12 +160,15 @@ void LoadingShutdown(void) {
     gLoadingTipsBoxArt = NULL;
 }
 
+// Starts skipping the loading screen: notes the time and restarts the physics.
 void LoadingSkip(void) {
     gLoadingSkipping = 1;
     gLoadingSkipTime = GetMilliseconds();
     RestartPhysics();
 }
 
+// Starts the loading screen: both the start time and the tip camera's start are now, and it is active and not
+// skipping.
 void LoadingResetTimers(void) {
     gTipCameraStartTime = gLoadingStartTime = GetMilliseconds();
     gLoadingSkipTime = 0;
@@ -175,12 +181,15 @@ void LoadingStop(void) {
     gLoadingSkipping = 0;
 }
 
+// Draws the "Tips:LOADING" text at (230, -194) in the color.
 void DrawLoadingText(u32 color) {
     static LocString s_loading("Tips:LOADING");
 
     DrawColoredText(s_loading.Get(), gLoadingFont, 230.0f, -194.0f, color, 0x12, 11.0f / 15.0f, 0.0f, 1.0f);
 }
 
+// Writes the string key of tip idx + 1 for the event type: TipsRing for freestyle, TipsZone for zone, TipsCrush for
+// crush, Tips for the others.
 void GetTipKey(int idx, s32 type, char* buf, u32 size) {
     switch (type) {
     case kEventFreestyle:
@@ -207,6 +216,7 @@ void LoadingExit(void) {
     EnterVolumeDash(0);
 }
 
+// A value falling from 255 to 0 between 0.3 s and about 1.3 s after the loading started.
 int GetLoadingFade(void) {
     s32 t = ((s32)(GetMilliseconds() - gLoadingStartTime) - 300) * 256 / 1000;
 
@@ -302,6 +312,8 @@ void GetTipsCamera(ValMatrix* out, f32* out_fov) {
     *out_fov = fov;
 }
 
+// While skipping, ends the loading screen when the world fade is above 0xF0 or 1.2 s have passed. While it is still
+// active, sets the tips camera as the camera.
 void LoadingUpdate(void) {
     if (gLoadingActive && !gLoadingSkipping) {
         GetMilliseconds();
@@ -322,6 +334,8 @@ void LoadingUpdate(void) {
     }
 }
 
+// Draws the background art with the alpha, centered, 4/3 of the screen width wide (16:9 over 4:3) and the screen
+// height high.
 void DrawLoadingBackground(int alpha) {
     f32 width = ((16.0f / 9.0f) * gScreenWidth) / (4.0f / 3.0f);
     f32 height = gScreenHeight;
@@ -330,6 +344,7 @@ void DrawLoadingBackground(int alpha) {
 }
 
 
+// Writes the player's record of that kind for the event and difficulty, or the no record text when there is none.
 void GetRecordString(u32 kind, char* buf, int size) {
     u32 value = StatsGetValue(IdentGetCurrentSlot(), kind, gLoadingEvent, gLoadingDifficulty, -1);
 
@@ -516,6 +531,8 @@ int LoadingDraw(void) {
     return 1;
 }
 
+// While the loading screen is active (and not skipping, with no fade and no last key channel): key 0x58 skips it and
+// Escape calls LoadingExit, which opens the volume dash. Returns 1 while it is active, even when the key did nothing.
 int LoadingHandleKey(int key) {
     if (gLoadingActive) {
         if (!gLoadingSkipping && !GetWorldFadeAlpha() && !GetLastKeyChannel()) {
@@ -535,6 +552,10 @@ int LoadingHandleKey(int key) {
 
 s32 gLastLoadingTip = -1;  // last tip shown
 
+// Starts the loading screen: the title from the track's name (a tutorial event has the tutorial title instead) and
+// the subtitle from the event, the race goals (laps, the stars of the passing grade from the grade table, which keep
+// their old value when the difficulty has no table, the time limit), and a random tip for the event type (up to 10
+// tries not to repeat the last one); the tip is shown unless the event is kEventExcite.
 void LoadingBegin(const EventInfo* info, s32 difficulty) {
     static char s_key[0x40];
     s32 type;
@@ -593,6 +614,7 @@ void LoadingStop3(void) {
     LoadingStop();
 }
 
+// Draws the loading screen at full strength: the background, the screen and the text.
 void DrawLoadingFull(void) {
     DrawLoadingBackground(0xFF);
     DrawLoadingScreen(0xFF, 0.0f);
@@ -617,6 +639,7 @@ BOOL IsLoading(void) {
     return gLoadingActive;
 }
 
+// Whether the loading screen is active and its fade is still above 0.
 BOOL IsLoadingFading(void) {
     if (gLoadingActive) {
         return GetLoadingFade() > 0;
@@ -624,6 +647,8 @@ BOOL IsLoadingFading(void) {
     return 0;
 }
 
+// Draws a frame of the loading screen (its elements, then the full screen or only the text, by state); returns 1 when
+// it did, 0 when idle.
 BOOL LoadingFrame(void) {
     if (gLoadingState != kLoadingIdle) {
         ValMatrix ctx;
@@ -644,6 +669,7 @@ BOOL LoadingFrame(void) {
     return 0;
 }
 
+// Whether the loading is over: not while fading out, else when it is not active or is being skipped.
 BOOL IsLoadingDone(void) {
     if (gLoadingFadingOut) {
         return 0;
@@ -652,6 +678,8 @@ BOOL IsLoadingDone(void) {
 }
 
 
+// While fading out: draws the background and screen with the alpha 255 until 0.5 s after the start, then falling to 0
+// at 1.5 s; from 1.5 s the fade out is over.
 void LoadingFadeOut(void) {
     if (gLoadingFadingOut) {
         s32 dt = GetMilliseconds() - gLoadingStartTime;

@@ -276,6 +276,10 @@ void GetScreenCameraFrame(ValMatrix* m) {
     m->pos.Set(gViewportX + 0.5f * gViewportWidth, gViewportY + 0.5f * gViewportHeight, -d);
 }
 
+// Builds the view for 2D drawing: x axis scaled by 1 / widescreen scale (unless the screen scale is ignored), y
+// flipped, and the position at the middle of the viewport with z = -d, where d is half the viewport width over the
+// tangent of half the field of view (also over the widescreen scale, unless it is ignored); that puts it behind the z
+// = 0 plane.
 void Get2DViewMatrix(ValMatrix* m) {
     f32 d = 0.5f * gViewportWidth / gCameraTanHalfFov;
     if (!gIgnoreScreenScale) {
@@ -378,6 +382,8 @@ void TransformWorldToScreen(const ValVec3* world_point, ValVec3* out) {
 
 f32 GetViewportAspect(void) { return gViewportAspect; }
 
+// Whether the point's depth is between the near and far planes and its x and y lie inside the viewport widened by
+// margin.
 int IsScreenPointVisible(const ValVec3* screen_point, f32 margin) {
     return screen_point->z > gCameraNear + FLT_EPSILON && screen_point->z < gCameraFar - FLT_EPSILON &&
         screen_point->x >= gViewportX - margin && screen_point->x < margin + (gViewportX + gViewportWidth) &&
@@ -514,6 +520,9 @@ f32 GetEffectiveFov(void) { return gEffectiveFov; }
 
 f32 GetCameraFovAngle(void) { return gCameraFovAngle; }
 
+// Sets the near and far planes and the field of view, widened for the widescreen scale (except in 2D without the
+// render texture widescreen fov); keeps the sine, tangent and secant of half the angle, and the vertical tangent from
+// the viewport aspect; sets the GX projection and the texture size scale.
 void SetupCameraProjection(f32 near, f32 far, f32 fov) {
     u8 is2D = gIgnoreScreenScale;
     gCameraNear = near;

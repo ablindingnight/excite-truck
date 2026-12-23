@@ -255,6 +255,10 @@ void InitCrashState(int car) {
     crash_state->score = -1;
 }
 
+// For a single player who is racing, with the physics running and the tutorial not done, draws a white flash over the
+// screen width after a crash. The time left is the recovery window / 3 minus the time since the car's time mark (set
+// when the boost fills or the crash window ends), plus 0.1 (not below 0); the alpha rises from 0 (time left window /
+// 6 or more) to 255 (time left 0.1 or less), and nothing is drawn once the time left is 0.
 void DrawWhiteout(void) {
     int car;
     f32 dur;

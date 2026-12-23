@@ -1881,6 +1881,8 @@ int BetaCar::Results(FinishAnimation* animation) {
     return animation->Update(&result, stunts, coins->Count(id));
 }
 
+// For a car that did not DNF, draws the finish animation: scaled 1.5 at (8.5, 39) with 2 players, else with no
+// transform.
 void BetaCar::SetResultsView(FinishAnimation* animation) {
     GetWorldTime();
     if (!result.dnf) {
@@ -3056,6 +3058,8 @@ inline Palette* Pickup::GetPalette(void) { return &colors[kind + which]; }
 extern "C" {
 }  // extern "C"
 
+// Draws the times page when it is showing; otherwise edits the 1 or 2 player layout and draws the HUD of the view's
+// car and the award popup.
 inline void BetaMaster::DrawOverlay(int view) const {
     if (show_times_page) {
         DrawTimesPage();
@@ -3305,6 +3309,10 @@ enum SoundRoute { SOUND_ROUTE_MIX = 0, SOUND_ROUTE_PLAYER = 2 };
 
 extern f32 gAcarStartMeter;  // starting meter of the ACAR
 
+// Clears the result and the race state (score, star, meter, boosts, flashes); shownInt takes the event's saved high
+// score (0 if none) and the meter starts at gAcarStartMeter for an 'ACAR' body. The HUD's pending stunts and its
+// current one go back to the free list and the stunt and star sounds are routed to the player (to the mix in a
+// replay).
 inline void BetaCar::Reset(void) {
     overtime = -1.0f;
     result.score = 0;
@@ -3504,6 +3512,8 @@ inline void BetaMaster::InitCar(int i) {
         }
 }
 
+// Sets up every car, puts the bump and invincibility tokens on the ground, and sets the timer limit from the event's
+// time limit (3600 when flag 1 is set); with more than one physics player the finish timeout is 30.99.
 inline void BetaMaster::Start(void) {
     int i = 0;
     nCars = gCarBodyCount;
@@ -3601,6 +3611,8 @@ inline int Token::TakeInv(Body* collider, int car) {
 
 }  // namespace
 
+// For an undamaged active player car, while the tutorial is not done: collects points from the bump tokens (score
+// grows by points above 0.5, with the coin sound) and the invincibility tokens (star sound, turbo started).
 inline void BetaMaster::Hit(Body* body, int car) {
     int i;
     CarBody* race_car = GetRaceCarRec(car);

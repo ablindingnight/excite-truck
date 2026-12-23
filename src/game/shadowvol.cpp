@@ -116,6 +116,8 @@ void UnloadModelInstances(void) {
     gStaticShadowCount = 0;
 }
 
+// Draws each static shadow volume: its alpha is its own within its radius of the camera (distance scaled by the view
+// aspect) and fades to 0 over the next 5; nothing is drawn at 0.
 void UpdateShadowAlpha(void) {
     ValVec3 camPos = GetCameraMatrix()->pos;
     for (int i = 0; i < gStaticShadowCount; i++) {

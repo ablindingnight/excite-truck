@@ -920,6 +920,7 @@ void FixupSurfaceHeader(Surf* s, u32 base) {  // one surface: header swap, file 
     s->dlBlocks = size;
 }
 
+// Byte-swaps the facing count (nfacing) and then that many 4 byte words from off0.
 void SwapSurfaceFacingData(Surf* s) {
     int i;
     SwapWord(&s->nfacing);
@@ -928,6 +929,10 @@ void SwapSurfaceFacingData(Surf* s) {
     }
 }
 
+// Relocates the surface's display list and swaps its facing data (format 0x1A). A format 0x13 surface whose vertices
+// all carry the color tags 0x4C or 0x4D (second index 0) is a fatal "color facing surf got through" panic, so the
+// conversion written after it is never reached. A format 0x19 surface with those tags is turned into format 0x1B,
+// each vertex's weight becoming 10 * weight / 255, positive for 0x4C and negative for 0x4D.
 void FixupVertexSurf(Surf* s, u32 base, const char* name) {
     FixupSurfaceHeader(s, base);
     SwapWord(&s->dlSize);

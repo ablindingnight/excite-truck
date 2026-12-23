@@ -265,6 +265,7 @@ DriverModel* CreateDriverModel(const char* name, int skel, int inst) {
     return driver_model;
 }
 
+// Frees the driver model's joints, particle object, bone set and model, then the object itself (NULL does nothing).
 void FreeDriverModel(DriverModel* p) {
     if (p) {
         FreeJoint(p->wheel);

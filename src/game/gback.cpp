@@ -95,6 +95,7 @@ BackNode* FindBackgroundNodeByName(const char* name) {
     return 0;
 }
 
+// Adds the background to the end of the tracker list with 1 reference (NULL does nothing).
 void InitializeBackgroundTracker(Background* bg) {
     if (bg) {
         BackNode* n = gBackgroundTrackerList;
@@ -163,6 +164,11 @@ void RestoreBackgroundState(Background* bg) {
     bg->driftMax = saved->driftMax;
 }
 
+// Makes a background from the named texture (NULL when there is no name): the texture and the texScale argument when
+// the resource exists, else texture -1 and scale 0. Unless the texture is the saved background's (whose state is
+// restored instead, texScale included), the spins, drifts and dist come from the arguments and the other drift and
+// spin settings start at their defaults (limits 30, 0.18, 4.5, 0.0015 and 0.035, size 720 by 480). It is added to the
+// tracker list.
 Background* CreateBackgroundWithTexture(const char* tex, u8 spins, u8 drifts, s32 texScale, f32 dist) {
     if (!tex) {
         return 0;
@@ -197,6 +203,7 @@ Background* CreateBackgroundWithTexture(const char* tex, u8 spins, u8 drifts, s3
     return bg;
 }
 
+// Takes the background's node out of the tracker list and deletes it.
 void RemoveBackgroundNode(Background* bg) {
     BackNode* prev = 0;
     BackNode* n = gBackgroundTrackerList;
@@ -219,6 +226,7 @@ void RemoveBackgroundNode(Background* bg) {
     delete n;
 }
 
+// Saves the background's state, forgets its texture, takes it out of the tracker list and deletes it.
 void FreeBackground(Background* bg) {
     SaveBackgroundState(bg);
     gxForgetTexture(bg->tex);

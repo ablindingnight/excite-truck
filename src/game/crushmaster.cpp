@@ -105,6 +105,7 @@ extern "C" {
 #include "game/vec3_inl.h"
 #include "game/ease.h"
 
+// Scales the vector to the given length (unless it is nearly zero).
 static inline void SetLen(ValVec3* v, f32 len) {
     f32 m = PSVECMag(v);
     if (!(FAbs(m) <= FLT_EPSILON)) {
@@ -382,6 +383,9 @@ V2 FindClearCrushSpot(const V2* center, int tries, f32 start_radius, f32 radius_
 
 u32 DarkenColor(u32 color) { return ((color >> 1) & 0x7F7F7F) | (color & 0xFF000000); }
 
+// Draws a downward pointing arrow whose tip is at the position: two triangles crossed at the tip, size high and 0.66
+// * size wide, in the color (the tip darker), once with the white texture and once more with reduced alpha and no
+// texture.
 void DrawArrowMarker(const ValVec3* at, u32 color, f32 size) {
     ValVec3 up;
     ValVec3 fwd;
@@ -438,6 +442,8 @@ static inline f32 Parab(f32 t, f32 w) {
     return 1.0f - Sq(x) / Sq(w);
 }
 
+// Draws a yellow arrow marker above the car; its size goes from 14 to 28 as the watcher's distance goes from 200 to
+// 700, and it is raised by 4 plus 40 times a repeating parabola (period 2, offset by the car's id).
 void DrawCarArrowMarker(int id) {
     CarBody* car = GetRaceCarRec(id);
     f32 size = LerpRange(200.0f, 700.0f, 14.0f, 28.0f, PSVECDistance(&car->mtx.pos, WatcherPos()));
@@ -545,6 +551,10 @@ inline void CrushResults::Init(void) {
     Reset();
 }
 
+// Loads crushlyt.val, sets up a record for each of the first nCars cars (the human player count; the human flag from
+// IsPlayerCar) and reads the tuning values from the crush_table node: timeout 180, AI speeds and times, radar,
+// infinite turbo, points per kill 10 and the rest, each with its default; then the spawn points point0, point1, ...
+// of the event's "spawns" node (up to the room there is, 16) and initializes the results.
 inline void CrushMaster::LoadOverlays(void) {
     int i;
     ValueNode* node;
@@ -673,6 +683,12 @@ inline void CrushMaster::Finish(f32 now) {
     finishTime = now;
 }
 
+// Starts the pre-race sound 6.75 s before the green flag (one player, no tutorial or replay) and keeps the end time
+// at now + timeout until the green flag. Keeps the human cars' engine heat at 0 with infinite turbo and sets inactive
+// AI cars' to 0.9. While not done: when no AI car is alive it shows the win message and then finishes with the
+// challenge complete text; when the time is up with AI cars left it finishes with the timed out text. Once done and
+// the kill message is over, it updates the results from player 0's score, the points of their kills (points per kill
+// times kills) and their bonus.
 inline void CrushMaster::Update(void) {
     f32 now = gPhysicsTime;
     int i;
@@ -927,6 +943,9 @@ inline void CrushMaster::DrawKills(int car) const {
     }
 }
 
+// Draws the view's overlay: the radar (always, or while the turbo button is held, and only for an active car), the
+// kills (DrawKills), the time left (in seconds or as a race time) with the stop watch art while AI cars are alive,
+// the lame kill, kill, awesome kill and win messages with their easing, and the score (the points of the kills only).
 inline void CrushMaster::DrawOverlay(int view) const {
     int car = GetViewCar(view);
     int radar = 1;
@@ -1039,6 +1058,9 @@ inline int CrushMaster::HandleKey(int p, int key) {
 }
 
 
+// Before the green flag, unless a tutorial task is active, draws the stars needed to pass (the number is the score
+// threshold of the passing grade) while the time to the flag is under 6.75 s and the time limit while it is under 5.5
+// s (both are drawn together after that), each easing in; returns 1.
 inline int CrushMaster::DrawIntro(int view) {
     f32 t = GetRaceProgress()->time;
     f32 end0 = 6.75f;
@@ -1097,6 +1119,12 @@ extern "C" {
 
 
 
+// Picks a point 220 ahead of the car, turned by a random angle between min_angle and max_angle. When the path to it
+// is not clear (IsCrushPathClear) it tries again (up to 20 tries in all) with a wider angle range, a shorter distance
+// (down to 40), a shorter duration (down to 2) and a speed of 0.7 times the last, but at least 40 mph; those
+// reductions happen only after a failed try, so a first-try success keeps the base speed. After the 20th failed try
+// the last point is kept, with the speed and duration reduced once more than its test used. Stores the point, the
+// speed and the end time (duration, 10 at first, after now).
 inline void CrushTarget::PickTarget(int car, f32 base, f32 max_angle, f32 min_angle) {
     f32 dur = 10.0f;
     f32 speed = base;

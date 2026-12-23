@@ -334,6 +334,7 @@ static inline int DarkenPixel(int pixel) {
 
 void OnGxPreRetrace(u32 count);
 
+// Packs the four bytes into a GXColor.
 GXColor CreateGXColor(u8 r, u8 g, u8 b, u8 a) {
     GXColor c;
     c.r = r;
@@ -345,6 +346,8 @@ GXColor CreateGXColor(u8 r, u8 g, u8 b, u8 a) {
 
 GXColor ConvertArgbToGxColor(u32 argb) { return CreateGXColor(argb >> 16, argb >> 8, argb, argb >> 24); }
 
+// Makes the external frame buffer (2 bytes a pixel, the render mode's frame buffer width by external height; its
+// allocation uses the width rounded up to 16) and clears it.
 void InitializeFrameBuffer(void) {
     GXRenderModeObj* rm = gRenderMode;
     u32 n = ((rm->fbWidth + 15) & 0xFFF0) * rm->xfbHeight * 2;
@@ -389,6 +392,8 @@ void InitializeVideoMode(void) {
     gOverscanRenderMode.viXOrigin -= 5;
 }
 
+// Reset callback: on a reset of 1, stops the retrace callback, waits for the drawing to be done and blacks out the
+// screen. Returns 0.
 int ResetDisplayAndFlush(int reset, int) {
     if (reset == 1) {
         ClearPostRetraceCallback();
@@ -424,6 +429,8 @@ void HandleDrawSyncToken(u16 token) {
 
 u16 gDrawSyncToken = 2;   // draw sync token
 
+// Draw sync callback: goes through the tokens 1 and 2 in turn, handing each to HandleDrawSyncToken, until it has
+// handled the one that arrived.
 void OnGxDrawSync(u16 token) {
     do {
         if (++gDrawSyncToken > 2) {
@@ -433,6 +440,7 @@ void OnGxDrawSync(u16 token) {
     } while (gDrawSyncToken != token);
 }
 
+// Starts the blink effect over the rectangle.
 void StartGxBlink(s32 x, s32 y, s32 w, s32 h) {
     gGxBlink.x = x;
     gGxBlink.y = y;
@@ -581,6 +589,7 @@ void OnGxPreRetrace(u32 count) {
 
 u8 gGxRegisterReset = 1;
 
+// Hooks up the "GX" reset callback the first time only.
 void RegisterGxResetOnce(void) {
     if (gGxRegisterReset) {
         gGxRegisterReset = 0;
@@ -590,6 +599,7 @@ void RegisterGxResetOnce(void) {
 
 void OnGxReset(void) {}
 
+// Sets the alpha reference to 0 and the alpha test to pass above 0.
 void ResetAlphaCompare(void) {
     gGxAlphaRef = 0;
     gGxAppliedAlphaRef = 0;
@@ -760,6 +770,9 @@ void CleanupGraphicsAndDisplay(void) {
     gDynData = 0;
 }
 
+// Starts a frame: resets the vertex format state and the bone manager, marks the texture state dirty and no light
+// set, flushes the GX FIFO, sets draw sync 1 and counts the frame; fog range mode is switched on when it was off but
+// a depth is set.
 void BeginGxFrame(void) {
     GXFifoObj fifo;
     void* rd;
@@ -786,6 +799,8 @@ void BeginGxFrame(void) {
     }
 }
 
+// Aborts the frame and starts GX again with the CPU fifo's own buffer and size, then sets up the graphics context and
+// the video mode.
 void SetupGraphicsFifo(void) {
     GXFifoObj fifo;
     GXGetCPUFifo(&fifo);
@@ -833,6 +848,8 @@ void WaitGxFrame(void) {
     FinishGxFrame();
 }
 
+// Clears the retrace count, the light set count and the frame in progress flag, and sets the display and viewport up
+// again.
 void ResetGraphicsState(void) {
     gGxRetraceCount = 0;
     OnGxReset();
@@ -846,6 +863,8 @@ void DirtyAllGxState(void) { gGxDirtyBits = -1; }
 
 void SetGxRenderFlags(u32 flags) { gGxRenderFlags = flags; }
 
+// Takes size bytes (rounded up to 32) from the dynamic data buffer; when 0x177000 would be passed it starts again at
+// the start of the buffer.
 void* AllocDynData(u32 size) {
     s32 n = (size + 0x1F) & ~0x1F;
     s32 used = gDynDataUsed;
@@ -866,6 +885,8 @@ void SetGxFogColor(u8 r, u8 g, u8 b) {
     gGxFog.dirty = 1;
 }
 
+// Sets the fog start. With a depth the range mode is on and the end is start + (end - start) / depth; without, the
+// end is as given and range mode is off. Stores the depth and marks the fog changed.
 void SetFogRange(f32 start, f32 end, f32 depth) {
     gGxFog.start = start;
     if (!(FAbs(depth) <= FLT_EPSILON)) {
@@ -879,6 +900,7 @@ void SetFogRange(f32 start, f32 end, f32 depth) {
     gGxFog.dirty = 1;
 }
 
+// Sets the light's alpha and the first TEV color to white with alpha a (0 to 1, as 0 to 255).
 void SetGxTevAlpha(f32 a) {
     f32 x = Clamp((int)(255.5f * a), 0.0f, 255.0f);
     GXColor c;
@@ -890,6 +912,7 @@ void SetGxTevAlpha(f32 a) {
     gGxTexState.dirty = 1;
 }
 
+// Sets the light state's ambient color (alpha 255).
 void SetGxAmbientColor(u8 r, u8 g, u8 b) {
     gGxLight.state.amb.r = r;
     gGxLight.state.amb.g = g;
@@ -898,6 +921,7 @@ void SetGxAmbientColor(u8 r, u8 g, u8 b) {
     gGxLight.dirty = 1;
 }
 
+// Sets the light state's color.
 void SetGxLightColor(u8 r, u8 g, u8 b) {
     gGxLight.state.color.r = r;
     gGxLight.state.color.g = g;
@@ -906,12 +930,15 @@ void SetGxLightColor(u8 r, u8 g, u8 b) {
     gGxLight.dirty = 1;
 }
 
+// Sets the light state's direction and scale.
 void SetGxLightDirection(const ValVec3* dir, f32 scale) {
     gGxLight.state.dir = *dir;
     gGxLight.state.scale = scale;
     gGxLight.dirty = 1;
 }
 
+// Sets the viewport. When not drawing to a render target, y and h are scaled by 448 / 480 first. Draws the pending
+// clear quad before the change.
 void SetGxViewport(s32 x, s32 y, s32 w, s32 h) {
     if (gRenderTargetTex == 0) {
         y = 0.5f + 448.0f * y / 480.0f;
@@ -927,12 +954,14 @@ void SetGxViewport(s32 x, s32 y, s32 w, s32 h) {
     gGxViewSetup.aspect = (f32)w / (f32)h;
 }
 
+// Sets the screen clear color and whether the color is cleared (on); the depth is always cleared.
 void ClearGxScreen(u32 color, u8 on) {
     gGxViewSetup.overlayC = on;
     gGxViewSetup.overlayZ = 1;
     gGxViewSetup.overlay = ConvertArgbToGxColor(color);
 }
 
+// Sets the near and far planes, the field of view and the zoom (and the fog's near and far to the same planes).
 void SetGxProjection(f32 n, f32 f, f32 fovy, f32 zoom) {
     gGxViewSetup.dirty = 1;
     gGxViewSetup.nearZ = n;
@@ -945,6 +974,8 @@ void SetGxProjection(f32 n, f32 f, f32 fovy, f32 zoom) {
     gGxFog.dirty = 1;
 }
 
+// Takes the camera matrix and works out its sideways direction (up crossed with the camera's z axis, at least 0.05
+// long before it is made unit length).
 void SetGxCamera(const ValMatrix* cam) {
     ProcessDeformQueues();
     gGxCamera = *cam;
@@ -960,6 +991,8 @@ void SetGxCamera(const ValMatrix* cam) {
 
 void SetGxAmbientMap(GXTex* p) { gGxAmbientMap = p; }
 
+// Stores the view and the current light state as a light set and returns its number plus 1; 0 when there are already
+// 0x800.
 s32 AddLightSet(const ValMatrix* view) {
     s32 n = gGxLightSetCount;
     if (n >= 0x800) {
@@ -1001,6 +1034,8 @@ void GXCheckEnvMap(const char* name, int lut, int alpha) {
     }
 }
 
+// Starts a screenshot with the name (it only begins taking tiles when announce is set); when one is in progress, it
+// is aborted instead.
 void TakeScreenshot(const char* name, int announce) {
     if (gScreenshotTile >= 0) {
         DebugPrint("gx: aborting screenshot...");
@@ -1023,6 +1058,7 @@ void GXScreenshotNumbered(int n) {
     TakeScreenshot(name, 1);
 }
 
+// Sets how many tiles across and down a screenshot is made of, and whether it is raw.
 void SetScreenshotTiles(s32 tx, s32 ty, u8 raw) {
     gScreenshotRaw = raw;
     gScreenshotTilesX = tx;
@@ -1126,6 +1162,8 @@ void TakeGxScreenshot(void) {
 // Never called (see GXCheckEnvMap).
 void GXPrintRow(const f32* v) { DebugPrint(" %5.2f %5.2f %5.2f %5.2f ", v[0], v[1], v[2], v[3]); }
 
+// Sets the viewport to the render mode's frame buffer width and embedded height (with the field jitter when field
+// rendering) and invalidates the vertex and texture caches.
 void SetupViewportAndInvalidateCaches(void) {
     GXRenderModeObj* rm = gRenderMode;
     if (rm->field_rendering) {
@@ -1164,6 +1202,7 @@ void CopyDisplayToFrameBuffer(void) {
     DirtyAllGxState();
 }
 
+// Turns the matrix into a 3 by 4 one, with the z row negated.
 void ConvertMatrixToOpenGLFormat(Mtx out, const ValMatrix* m) {
     out[0][0] = m->rot.x.x;
     out[1][0] = m->rot.x.y;
@@ -1179,6 +1218,8 @@ void ConvertMatrixToOpenGLFormat(Mtx out, const ValMatrix* m) {
     out[2][3] = -m->pos.z;
 }
 
+// Pass 0 draws what passes alpha at the reference or below, with the z test on and no z write; pass 1 draws what is
+// above it, with z writes.
 void SetAlphaPassState(int pass) {
     if (pass == 0) {
         GXSetAlphaCompare(GX_LEQUAL, gGxAlphaRef, GX_AOP_OR, GX_NEVER, 0);
@@ -1189,6 +1230,7 @@ void SetAlphaPassState(int pass) {
     }
 }
 
+// Maps the blend factors 8 and 9 to 2 and 3; others stay.
 int ConvertBlendMode(int f) {
     switch (f) {
     case 8:
@@ -1199,6 +1241,7 @@ int ConvertBlendMode(int f) {
     return f;
 }
 
+// Sets the blend: none, or the factors from the high and low byte of the blend mode.
 static inline void ApplyBlend(void) {
     if (gGxBlendMode == kBlendNone) {
         GXSetBlendMode(GX_BM_NONE, GX_BL_ZERO, GX_BL_ZERO, GX_LO_NOOP);
@@ -1210,6 +1253,7 @@ static inline void ApplyBlend(void) {
     }
 }
 
+// The color with r, g and b scaled by s and the alpha kept.
 static inline GXColor ScaleColor(const GXColor& c, f32 s) {
     GXColor out;
     out.r = (int)(s * c.r);
@@ -1341,6 +1385,7 @@ void UpdateGxProjection(void) {
     GXSetProjection(m, GX_PERSPECTIVE);
 }
 
+// When the viewport has changed, sets it and the scissor to it.
 void UpdateViewportSettings(void) {
     if (!gGxViewSetup.vpDirty) {
         return;
@@ -1356,6 +1401,9 @@ void UpdateViewportSettings(void) {
     ResetVertexFormatState();
 }
 
+// Sets up a light with the color, the cam vector (a light position or direction given by SetupGxLights) as the
+// specular direction, and the half vector, the negated unit vector of pos + cam (z negated), and an attenuation that
+// uses the radius.
 void SetupLightWithDirection(GXLightObj* l, const ValVec3* pos, const ValVec3* cam, GXColor color, f32 radius) {
     GXInitLightColor(l, color);
     ValVec3 d;
@@ -1404,6 +1452,8 @@ void SetupGxLights(void) {
     GXSetChanCtrl(GX_ALPHA1, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
 }
 
+// Loads texture matrix 1: u is half of minus the y components of the model's x, y and z axes, plus 0.5; v is the
+// constant 0.5.
 void LoadVerticalTexMatrix(void) {
     f32 m[2][4] = {{0.0f, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 0.0f, 0.5f}};
     m[0][0] = 0.5f * -gGxModelMatrix.rot.x.y;
@@ -1538,6 +1588,7 @@ void DrawGxClearQuad(void) {
     ResetVertexFormatState();
 }
 
+// Brings the projection, viewport, clear quad and render state up to date.
 void UpdateGxDrawState(void) {
     UpdateGxProjection();
     UpdateViewportSettings();
@@ -1545,6 +1596,7 @@ void UpdateGxDrawState(void) {
     UpdateRenderState();
 }
 
+// Turns off the indirect stages and makes the 4 TEV stages direct.
 void ResetGxIndirectStages(void) {
     GXSetNumIndStages(0);
     for (int i = 0; i < 4; i++) {
@@ -1626,6 +1678,7 @@ void SetupTextureEffectStages(void) {
     }
 }
 
+// Sets one color channel (color 1 with no lighting) and the TEV swap modes.
 void SetupChannelOne(void) {
     GXSetNumChans(1);
     GXSetChanCtrl(GX_COLOR1, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
@@ -1695,6 +1748,8 @@ ValVec3* GetGxLightDir(void) { return &gGxLight.state.dir; }
 
 GXRenderModeObj* GetGxRenderMode(void) { return gRenderMode; }
 
+// Works out the inverse of the camera's matrix (its transpose, and the position turned and negated) and selects
+// position matrix 0.
 void InvertCameraMatrix(void) {
     const ValMatrix* m = &gGxCamera;
     ValMatrix* out = &gGxInverseCamera;
@@ -1705,6 +1760,8 @@ void InvertCameraMatrix(void) {
     GXSetCurrentMtx(GX_PNMTX0);
 }
 
+// Loads the matrix, relative to the camera, as position matrix slot (slot 0 also marks the model view as changed and
+// drops the light set).
 void LoadGxPositionMatrix(const ValMatrix* m, int slot) {
     if (slot == 0) {
         gGxModelViewDirty = 1;
@@ -1718,6 +1775,7 @@ void LoadGxPositionMatrix(const ValMatrix* m, int slot) {
 
 void LoadGxPosMtx0(const ValMatrix* m) { LoadGxPositionMatrix(m, 0); }
 
+// Waits for the drawing to be done, gives the external frame buffer's size and holds it.
 u16* GetFramebuffer(s32* w, s32* h) {
     GXDrawDone();
     VIFlush();
@@ -1727,6 +1785,8 @@ u16* GetFramebuffer(s32* w, s32* h) {
     return gExternalFrameBuffer.cur;
 }
 
+// Releases the hold, makes the external frame buffer the next one shown, waits for a retrace and shows the picture
+// (the screen is no longer black).
 void UpdateFrameBuffer(void) {
     gExternalFrameBuffer.hold = 0;
     DCFlushRange(gExternalFrameBuffer.cur,
@@ -1773,6 +1833,7 @@ GXTexObj* gxPrepareThreeStageIndirectMap(void) { return PrepareIndirectEnvMapTex
 
 GXTexObj* gxGetEnvATexture(void) { return &gGxEnvATexture->obj; }
 
+// Applies the blend mode and notes it as the applied one.
 void ApplyGxBlendMode(void) {
     ApplyBlend();
     gGxAppliedBlendMode = gGxBlendMode;
@@ -1798,6 +1859,8 @@ int BeginShadowAlphaPass(int) {
     return 1;
 }
 
+// Marks all state as changed, clears the shadow alpha pass flag and sets no culling and TEV stage 0 only (texture
+// coordinate 0, map 0, color channel 0 with alpha) to modulate the texture with that color.
 void SetupRenderState(void) {
     gGxTexState.dirty = 1;
     DirtyAllGxState();
@@ -1891,6 +1954,7 @@ void DrawShadowAlphaBuffer(u32 color) {
     DrawFullScreenQuad();
 }
 
+// Frees all 0x40 visibility tests and empties the queue.
 void ResetVisTests(void) {
     for (int i = 0; i < 0x40; i++) {
         gVisTests.tests[i].used = 0;
@@ -1899,6 +1963,7 @@ void ResetVisTests(void) {
     gVisTests.count = 0;
 }
 
+// A visibility test still in use is fatal.
 void AssertNoActiveVisibilityTests(void) {
     VisTest* t = gVisTests.tests;
     for (int i = 0; i < 0x40; i++) {
@@ -1909,6 +1974,8 @@ void AssertNoActiveVisibilityTests(void) {
     }
 }
 
+// For each queued test, reads the depth at its point; it is a hit when the test's z is less than that. Empties the
+// queue.
 void ResolveVisTests(void) {
     for (int i = 0; i < gVisTests.count; i++) {
         VisTest* t = gVisTests.queue[i];
@@ -1964,6 +2031,8 @@ int UpdateVisTest(VisTest* t, const ValVec3* p) {
 
 void DrawVisibilityTest(void*) {}
 
+// Draws a quad whose corners are c plus or minus r * a and c plus or minus r * b (a diamond), with the color's alpha
+// times the test's vis.
 void DrawVisTestQuad(VisTest* t, f32 r, const ValVec3* c, const ValVec3* a, const ValVec3* b, u32 color) {
     int alpha = t->vis * (color >> 24);
     u32 col = (alpha << 24) | (color & 0xFFFFFF);
@@ -1992,6 +2061,7 @@ void DisableTextureMatrix(void) { gGxTexState.texMtx = 0; }
 
 void LoadTextureMatrix(int i, const f32 m[2][4]) { GXLoadTexMtxImm(m, (u32)(i * 3 + 0x1E), GX_MTX_2x4); }
 
+// Reports the first overflow and every 64th after it, counts it and clears the overflow and the break point.
 void HandleGxFifoOverflow(void) {
     static s32 overflows;
     if ((overflows & 0x3F) == 0) {
@@ -2002,6 +2072,7 @@ void HandleGxFifoOverflow(void) {
     GXDisableBreakPt();
 }
 
+// Loads the texture as the indirect one (map 2), with the matrix scaling u and v and the exponent scale.
 void SetIndirectTexture(GXTex* tex, f32 u, f32 v, int scale) {
     gGxTexState.ind = 1;
     GXLoadTexObj(&tex->obj, GX_TEXMAP2);
@@ -2011,6 +2082,7 @@ void SetIndirectTexture(GXTex* tex, f32 u, f32 v, int scale) {
 
 void ClearIndirectTexture(void) { gGxTexState.ind = 0; }
 
+// Sets the scanline effect, and clears the blink and the frames since the flip.
 void SetScanlineEffect(u8 on) {
     gScanlineEffect = on;
     gGxRetracesSinceFlip = 0;

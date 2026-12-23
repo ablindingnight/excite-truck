@@ -60,6 +60,7 @@ AnimModel::~AnimModel(void) { mrModelUnload(model); }
 
 void AnimModel::Draw(void) { DrawWholeModel(model, &frame); }
 
+// Binds to the message block, clears the point and sets its sprite to -1.
 AnimPoint::AnimPoint(const void* msg) {
     Bind(msg);
     memset(&point, 0, sizeof(point));

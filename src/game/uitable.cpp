@@ -44,6 +44,7 @@ public:
 #include "game/mathutil.h"
 
 static inline f32 Snap(f32 v, f32 s) { return s * (int)(0.5f + v / s); }
+// Whether a and b differ by no more than FLT_EPSILON.
 static inline int NearEq(f32 a, f32 b) {
     f32 d = AbsD(a - b);
     if (d <= FLT_EPSILON) {

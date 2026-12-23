@@ -318,6 +318,9 @@ inline SingleLine::SingleLine(LineSource* center) {
     line = LoadRacingLine(node->GetString("ghostline_basename", node->GetString("line_basename", "")), center);
 }
 
+// Reads line1, line2, ... from the set (while there is room; at least line1 is required), each with its side from
+// line<N>_side ('r' is 1, 'l' is 0, else 2), then the legal_transition_regions and min_change_t and max_change_t
+// (defaults 15 and 60); prints a summary and resets.
 inline LineSet::LineSet(ValueNode* set, LineSource* center) {
     int i;
     const char* prefix = "line";

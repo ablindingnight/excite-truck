@@ -21,6 +21,10 @@
 
 #include "game/achquery.h"
 
+// One event of a bracket at one difficulty: its grade table, best (the saved score), bestGrade (GetEventTopGrade: the
+// first set score cutoff of the grade table, a score rather than a grade), and the flags unlocked (set from
+// IsContestPassed), open (IsContestOpen) and done (HasContestTopGrade). Its destructor invalidates it
+// (InvalidateContest).
 class Contest : public IContest {
 public:
     Contest(void) {
@@ -69,6 +73,8 @@ public:
     u8 hasBest;        // offset 0x38
 };
 
+// A group of up to 6 contests with an id, a name, a difficulty and a text, flagged unlocked, open, all done and gated.
+// Its destructor clears it (ClearBracket).
 class Bracket : public IBracket {
 public:
     Bracket(void) { valid = 0; }
@@ -96,6 +102,7 @@ public:
     u8 gated;                    // offset 0x1F3
 };
 
+// A career or challenge path: up to 6 brackets (career says which kind). Its destructor unloads it (UnloadPath).
 class Path : public IPath {
 public:
     Path(void) : table(0) {}
@@ -159,11 +166,13 @@ inline Bracket::~Bracket(void) { ClearBracket(this); }
 
 inline Contest::~Contest(void) { InvalidateContest(this); }
 
+// The paths of one save slot: 3 career paths and 2 challenge paths.
 struct SlotPaths {
     Path career[3];  // offset 0x0
     Path chal[2];    // offset 0x2370
 };
 
+// The career figures that are saved: points and percent.
 struct CareerSave {
     s32 points;   // offset 0x0
     s32 percent;  // offset 0x4

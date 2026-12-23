@@ -368,6 +368,7 @@ CarChunks::~CarChunks(void) { FreeModels(); }
 
 void CarChunks::Reset(void) { count = 0; }
 
+// Steps the chunks, unless the world frame time is 0.
 void CarChunks::Update(void) {
     if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
         return;
@@ -530,6 +531,7 @@ TerrainChunks::~TerrainChunks(void) { FreeModels(); }
 
 void TerrainChunks::Reset(void) { count = 0; }
 
+// Steps the chunks, unless the world frame time is 0.
 void TerrainChunks::Update(void) {
     if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
         return;
@@ -669,6 +671,7 @@ WoodChunks::~WoodChunks(void) { FreeModels(); }
 
 void WoodChunks::Reset(void) { count = 0; }
 
+// Steps the chunks, unless the world frame time is 0.
 void WoodChunks::Update(void) {
     if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
         return;

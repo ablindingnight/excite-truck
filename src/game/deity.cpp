@@ -352,6 +352,8 @@ int CanCountCarLapCrossings(int car_index) {
     return ok;
 }
 
+// qsort order for car numbers: cars that finished (finishLap is the total laps + 1) come first, by lower finish time;
+// then the others by higher lap, and for equal laps by higher rank value.
 int SortByLapTimeAndRank(const void* pa, const void* pb) {
     DeityCar* a = &gDeityProxyList[*(const s32*)pa];
     DeityCar* b = &gDeityProxyList[*(const s32*)pb];
@@ -425,6 +427,8 @@ void SetFlagBit(u32* flags, u32 bit, int on) {
     }
 }
 
+// Counts the calls in a row in which the car moves backward along its line (IsMovingBackward at 16 / 3.6); flag 4 of
+// the state is set while that count is above 29.97.
 void UpdateStuckTimer(DeityCar* c) {
     if (IsMovingBackward(c->follower, &c->car->vel, 16.0f / 3.6f)) {
         c->stuck++;

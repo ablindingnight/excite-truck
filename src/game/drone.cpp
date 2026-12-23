@@ -597,6 +597,9 @@ void LinearPathTMH::Init(TObj* track_obj) {
     count++;
 }
 
+// Unless the world frame time is 0, counts each path's timer down by it; when a timer runs out a drone is taken from
+// the path's pool (only if the pool has one free) and the timer is set to a random time between the path's
+// intervalMin and intervalMax.
 void LinearPathTMH::Update(void) {
     f32 dt = GetWorldFrameTime();
     if ((f32)__fabs(dt) <= FLT_EPSILON) {
@@ -749,6 +752,7 @@ template <class MAN, class P> DroneTMH<MAN, P>::~DroneTMH(void) {
     }
 }
 
+// Updates the pools by the world frame time (nothing when it is 0).
 template <class D, class P, class PL, int M> void DroneMan<D, P, PL, M>::Update(MList* ctx) {
     f32 dt = GetWorldFrameTime();
     if (FAbs(dt) <= FLT_EPSILON) {

@@ -1317,6 +1317,8 @@ inline void GateSeg::Settle(s16* ground_hint) {
 }
 
 /* Helper name unproven: the bar drawn above the next gate. */
+// Draws a gate bar between the two points, 10 above the higher one, with rows 0 to 0x48 of the bar texture (0x48 to
+// 0x72 for the last level) and fade t.
 inline void ZoneMaster::DrawGateBar(const ValVec3& from, const ValVec3& to, f32 t) {
     ValVec3 a = from;
     ValVec3 b = to;
@@ -1361,6 +1363,7 @@ void ZoneMaster::DrawNextGate(void) {
 
 
 /* Helper name unproven: handles the gates hit this frame. */
+// Unless the world frame time is 0, sets fire at both ends of each hit gate that is not a ring.
 inline void ZoneMaster::MarkHitGates(FixedSimpleArray<GateHit, 8>& hits) {
     Gate* hit_gate;
     ZoneVec3* endpoint;

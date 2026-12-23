@@ -181,6 +181,7 @@ struct OrbitCarState {
 };
 
 
+// Whether a and b differ by no more than FLT_EPSILON.
 static inline int NearEq(f32 a, f32 b) {
     if (FAbs(a - b) <= FLT_EPSILON) {
         return 1;

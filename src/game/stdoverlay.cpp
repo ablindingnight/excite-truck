@@ -154,6 +154,8 @@ f32 Timer::Progress(void) const {
     return Clamp((Now() - start) / len, 0.0f, 1.0f);
 }
 
+// Loads the beta (one and two player), results (one and two player) and lap title layouts and makes the six standard
+// overlays (score, overheat, grade, lap title, continue, out of time).
 void InitOverlays(void) {
     gOverlayBetaLayout = LoadOverlayLayout("betalyt.val");
     gOverlayBetaLayout2Player = LoadOverlayLayout("betalyt_2.val");
@@ -168,6 +170,7 @@ void InitOverlays(void) {
     gStandardOverlays[5] = new ("OutOfTimeOverlay") OutOfTimeOverlay;
 }
 
+// Deletes the five layouts and the six standard overlays.
 void ShutdownOverlays(void) {
     delete gOverlayLapTitleLayout;
     gOverlayLapTitleLayout = NULL;
@@ -185,6 +188,7 @@ void ShutdownOverlays(void) {
     }
 }
 
+// Resets each standard overlay.
 void ResetOverlays(void) {
     for (u32 i = 0; i < sizeof(gStandardOverlays) / sizeof(gStandardOverlays[0]); i++) {
         gStandardOverlays[i]->Reset();
@@ -216,6 +220,8 @@ inline ScoreOverlay::~ScoreOverlay(void) {
     gxForgetTexture(tex);
 }
 
+// Draws the score art for the difficulty (art 0, 2 or 4 for levels 0 to 2) and star, and the score text; with one
+// player also the slash and the score the passing grade needs (GetCurrentGradeThreshold).
 inline void ScoreOverlay::Draw(int player, int score) {
     ILayout* layout = GetLayout();
     int diff;
@@ -262,6 +268,10 @@ inline void ScoreOverlay::Draw(int player, int score) {
 
 inline OverheatOverlay::~OverheatOverlay(void) {}
 
+// While the truck is overheated the level is 1 (the start time noted on the rise); otherwise it falls by 2 / 59.94 a
+// call. While the level is above 0.01 draws the "overheat" text, pulsing between its two colors and settling over 1
+// to 1.4 s after the start, with the level as alpha; else, with the engine heat above 0.66, draws the pulsing
+// warning.
 inline void OverheatOverlay::Draw(int player, int unused) {
     CarBody* truck = GetRaceCarRec(player);
     TextElem* text_elem;
@@ -312,6 +322,7 @@ inline void OverheatOverlay::Draw(int player, int unused) {
     }
 }
 
+// Clears each player's start time (-999), level and engine heat.
 inline void OverheatOverlay::Reset(void) {
     for (int i = 0; i < sizeof(state) / sizeof(state[0]); i++) {
         state[i].start = -999.0f;
@@ -320,12 +331,16 @@ inline void OverheatOverlay::Reset(void) {
     }
 }
 
+// Deletes the sound, if any.
 inline GradeOverlay::~GradeOverlay(void) {
     if (sound) {
         delete sound;
     }
 }
 
+// Draws the grade circle, the title and the grade name for the score's grade (0 to 4). When the grade changes it
+// starts the fade timer (grade 4) or the pop timer (others): the title and the grade fade in from scale 2, or the
+// grade pops from 1 to 1.7 and back. Remembers the grade.
 inline void GradeOverlay::Draw(int player, int score) {
     int grade = FindGradeForScore(score);
     ILayout* layout = GetLayout();
@@ -387,6 +402,9 @@ inline void GradeOverlay::Reset(void) {
 
 inline LapTitleOverlay::~LapTitleOverlay(void) {}
 
+// Notes the time when the player's lap goes up. For 0.8 s after that, on laps up to 3 other than 1 (lap 0 too; and not
+// past the race's laps), draws the two lap title texts (the lap left and right strings, or the final lap ones on the
+// last lap) moving between four layout poses, the keys being at 0, 0.15, 0.65 and 0.8 s.
 inline void LapTitleOverlay::Draw(int player, int unused) {
     char name[32];
     char leftText[32];
@@ -461,6 +479,7 @@ inline void LapTitleOverlay::Draw(int player, int unused) {
     }
 }
 
+// Clears each car's lap and start time (-999).
 inline void LapTitleOverlay::Reset(void) {
     for (int i = 0; i < kRaceCarSlots; i++) {
         state[i].lap = 0;

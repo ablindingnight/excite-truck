@@ -112,6 +112,8 @@ static inline void MakeSkinPose(ValMatrix* out, ValMatrix world, const ValMatrix
     SubtractVec3(&out->pos, out->pos, rest.pos);
 }
 
+// Copies world[0] to *root when given, builds the skin pose of each bone that has a destination (dest 0 or more) from
+// its world pose and rest pose, and queues them as a bone frame command, whose result it returns.
 s32 UpdateBoneTransforms(const BoneSet* set, const ValMatrix* world, int n, ValMatrix* root) {
     ValMatrix skin[32];
     if (root) {

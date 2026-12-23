@@ -1353,10 +1353,11 @@ inline void EvCupBar::Update(void) {
 
 extern "C" {
 
-// The fill level of each of an event icon's stars.
-// Draws the event's stars on an arc under its icon: full, empty, or empty with the fill fading in.
 }  // extern "C"
 
+// When the bar has a cup and shows stars, draws the event's stars on an arc under its icon: a star that is not
+// unlocked is empty; an unlocked one is full when its fill is 1, else the empty star with the full star drawn over
+// it, scaled by 2 - fill.
 inline void EvCupBar::Draw(void) {
     if (!cup || !showStars) {
         return;
@@ -1442,9 +1443,9 @@ static inline void RefreshEvent(EvEventBar* event_bar) {
     }
 }
 
-// Event bar setup: jumps into place and takes the event's passed/perfected state as already seen.
 }  // extern "C"
 
+// Event bar setup: jumps into place and takes the event's passed/perfected state as already seen.
 inline void EvEventBar::Enter(void) {
     LogoMover::Enter();
     if (contest) {
@@ -1462,9 +1463,9 @@ inline void EvEventBar::Enter(void) {
 
 extern "C" {
 
-// Event bar frame: motion, refresh, slides out while current (its menu items follow), state markers.
 }  // extern "C"
 
+// Event bar frame: motion, refresh, slides out while current (its menu items follow), state markers.
 inline void EvEventBar::Update(void) {
     LogoMover::Update();
     if (contest) {

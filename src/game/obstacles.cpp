@@ -806,11 +806,11 @@ void CreateObstacleParticles(void) {
 
 extern "C" {
 
+}  // extern "C"
+
 // Once the last fence pole of the course has registered, builds the rope cloth that joins them: one particle
 // pinned at each pole top, four free particles strung between neighbouring bound poles (slack sticks), and the
 // collision sphere range of each span.
-}  // extern "C"
-
 void FencePole::Reset(void) {
     Obstacle::Reset();
     if (index == gFencePoleCount - 1 && gFenceRopeSystem) {

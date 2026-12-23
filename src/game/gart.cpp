@@ -36,6 +36,7 @@ const char* GetStringTableEntry(StringTable* t, int row, int lang);
 
 }
 
+// Whether x is within FLT_EPSILON of 0.
 static inline int NearZero(f32 x) {
     if (FAbs(x) <= FLT_EPSILON) {
         return 1;
@@ -411,6 +412,7 @@ f32 GArtStrippedToFloat(int i) { return i; }
 
 }  // extern "C"
 
+// Makes room for max entries, none used yet, with no current texture (-2); keeps the flip flag.
 DynoTex::DynoTex(int max, int flip) {
     this->max = max;
     entries = new ("dynotex") Entry[max];
@@ -419,6 +421,7 @@ DynoTex::DynoTex(int max, int flip) {
     this->flip = flip;
 }
 
+// Forgets each entry's texture and the current one (if any) and frees the entries.
 DynoTex::~DynoTex(void) {
     for (int i = 0; i < count; i++) {
         gxForgetTexture(entries[i].tex);

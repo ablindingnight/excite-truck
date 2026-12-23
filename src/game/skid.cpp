@@ -105,6 +105,7 @@ void ResetSkidMarks(void) {
     }
 }
 
+// Compacts the skid strips once the skid marks are ready, unless the world frame time is 0.
 void CompactActiveSkidStrips(void) {
     if (gSkidMarksReady) {
         if (!(FAbs(GetWorldFrameTime()) <= FLT_EPSILON)) {
@@ -367,6 +368,9 @@ void UpdateWheelSkid(const EfxEntry* car_entry, int wi, f32 now) {
     }
 }
 
+// Unless the world frame time is 0: for each active car whose distance is under 40000 and whose placement serial is
+// unchanged, updates the skid of its four wheels; otherwise clears its four wheel slots (type -1). Remembers the
+// placement serial.
 void UpdateSkidMarks(const EfxEntry* car_entry, int n) {
     if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
         return;

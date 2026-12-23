@@ -167,6 +167,9 @@ void ResetEmittersAndTints(void) {
     }
 }
 
+// Now and then ("allow_particle_add is false") warns when particle adding is off; moves each emitter instance with
+// its object (its velocity is the change in position times 1 / 59.94 plus its own v) and fires the always-on
+// instances while the physics is running.
 void UpdateParticleEmitters(void) {
     if (allow_particle_add != 1) {
         if (gParticleAddWarningCount == 0) {

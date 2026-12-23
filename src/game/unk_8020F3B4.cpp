@@ -455,6 +455,8 @@ void SetTrackMusicVolume(float volume) {
     SetMp3Volume(volume);
 }
 
+// All off or all shuffle sets every event's track music to that for the current identity; per event leaves each
+// event's own setting.
 void SetTrackMusicMode(long mode) {
     switch (mode) {
     case kTrackMusicAllOff:

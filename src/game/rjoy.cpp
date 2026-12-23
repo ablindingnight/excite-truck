@@ -424,6 +424,7 @@ const char* GetControllerSocketName(s32 chan) {
     return names[chan];
 }
 
+// Stores the remote's tilt angle, held between -30 and 15 degrees, in its 16 entry history.
 void PushRemoteTiltHistory(s32 chan) {
     Remote* r = &gRemoteControllers[chan];
     f32 lo = -DegToRad(30.0f);

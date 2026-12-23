@@ -107,6 +107,8 @@ static UnitSystem s_custom = gImperialUnits;
 
 
 
+// Reads a unit's name, short name (the name when absent), conversion factor and precision from the node, keeping the
+// current values of the others when absent.
 static inline void ReadUnit(ValueNode* node, Unit* unit) {
     unit->name = node->GetString("name", unit->name);
     unit->sname = node->GetString("sname", unit->name);
@@ -116,6 +118,8 @@ static inline void ReadUnit(ValueNode* node, Unit* unit) {
 
 extern "C" {
 
+// Sets the abbreviations of the metric and imperial units from their strings; then, with a file name, reads the
+// custom units (distances, speed, liquid volume, engine displacement, mass, UI width) from its table.
 void LoadUnitAbbreviations(const char* valName) {
     gMetricUnits.s_dist.name = s_metersAbbr.Get();
     gMetricUnits.l_dist.name = s_kmAbbr.Get();
@@ -174,6 +178,8 @@ void LocaleFormatDate(char* buf, u32 size, int day, int month, int year) {
     SafeSprintf(buf, size, "%d", year);
 }
 
+// Swaps the byte order of the count and each entry's key and text offsets, and makes the offsets into addresses
+// inside the file.
 void FixLanguageFileEntries(LangFile* language_file) {
     int i;
     SwapWord(&language_file->count);
@@ -185,6 +191,7 @@ void FixLanguageFileEntries(LangFile* language_file) {
     }
 }
 
+// Releases the current language's resources and notes that none is loaded.
 void UnloadCurrentLanguage(void) {
     if (s_lang.cur >= 0 && s_lang.cur < sizeof(gLanguages) / sizeof(gLanguages[0])) {
         ResourceSetForget(gLanguages[s_lang.cur].res);
@@ -192,6 +199,7 @@ void UnloadCurrentLanguage(void) {
     s_lang.cur = -1;
 }
 
+// The text for the key (compared without regard to case) in the loaded language file, or NULL.
 const char* LookupLocalizedString(const char* key) {
     if (s_lang.file) {
         for (int i = 0; i < s_lang.file->count; i++) {
@@ -205,6 +213,8 @@ const char* LookupLocalizedString(const char* key) {
 
 const char* GetLanguageResName(void) { return gLanguages[gLanguageIndex].res; }
 
+// Loads the language file, takes the custom units as the system ones and uses a comma as the separator for metric
+// units, else a period.
 void InitializeLanguageSettings(void) {
     gLocaleInitialized = 1;
     s_lang.cur = -1;
@@ -213,6 +223,7 @@ void InitializeLanguageSettings(void) {
     s_cur.sep = s_cur.sys.metric ? ',' : '.';
 }
 
+// Unloads the language and clears the file and buffer.
 void ResetLanguageData(void) {
     UnloadCurrentLanguage();
     s_lang.file = 0;
@@ -220,6 +231,7 @@ void ResetLanguageData(void) {
     gLocaleInitialized = 0;
 }
 
+// Replaces each period with the current separator, when that is not a period.
 void ReplacePeriodsWithSeparator(char* text) {
     if (gCurrentUnits.sep != '.') {
         char* period;
@@ -229,6 +241,8 @@ void ReplacePeriodsWithSeparator(char* text) {
     }
 }
 
+// Formats the value times the unit's conversion factor (with its precision, none for 0), after a byte 1; mode 1 adds
+// the short name and mode 2 the full name.
 void FormatUnitValueWithSuffix(char* buf, s32 size, const Unit* unit, int mode, f32 value) {
     if (unit->precis == 0) {
         SafeSprintf(buf, size, "%c%d", 1, (int)(value * unit->conv));
@@ -247,6 +261,8 @@ void FormatUnitValueWithSuffix(char* buf, s32 size, const Unit* unit, int mode, 
     }
 }
 
+// Writes the value backward from an end position worked out from its digit count, with a comma between each 3 digits
+// and a minus sign (after the leading byte 1) for a negative number. Puts the byte 1 at buf[0] and returns buf.
 char* FormatIntegerWithCommas(char* buf, s32 size, s32 value) {
     int offset;
     int neg = value < 0;
@@ -306,6 +322,7 @@ void FormatDistanceValue(char* buf, s32 size, int mode, f32 value) {
 
 char* FormatIntegerBuffer(char* buf, s32 size, s32 value) { return FormatIntegerWithCommas(buf, size, value); }
 
+// A score of 1000 or more gives the "Locale:OUT_OF_BOUNDS_SCORE" string; any other the number with commas.
 void FormatOutOfBoundsScore(char* buf, s32 size, s32 value) {
     if (value >= 1000) {
         SafeStrCopy(buf, GetLocalizedString("Locale:OUT_OF_BOUNDS_SCORE"), size);
@@ -317,6 +334,9 @@ void FormatOutOfBoundsScore(char* buf, s32 size, s32 value) {
 
 void FormatRaceTime(char* buf, s32 size, f32 secs) { FormatTime(buf, size, 3, secs); }
 
+// Formats a time (-FLT_MAX gives the "empty time" string). fields 0 to 4 gives hours, minutes, seconds, tenths and
+// hundredths up to that field; hours and minutes are left out while they are 0 and nothing came before, and after the
+// first field written minutes and seconds have 2 digits.
 void FormatTime(char* buf, s32 size, int fields, f32 secs) {
     char out[100];
     char hBuf[10];
@@ -402,8 +422,10 @@ for (char* p = out; *p; p++) {
 }
 }
 
+// Formats the number after a byte 1.
 void FormatIntWithPrefix(char* buf, s32 size, s32 value) { SafeSprintf(buf, size, "%c%d", 1, value); }
 
+// The localized ordinal text for n: by its last digit (ZEROTH to NINTH), but TENTH for 10 to 19.
 const char* GetOrdinalSuffix(int n) {
     const char* ords[] = {
         "Ordinal:ZEROTH", "Ordinal:FIRST",   "Ordinal:SECOND", "Ordinal:THIRD",  "Ordinal:FOURTH",
@@ -415,9 +437,13 @@ const char* GetOrdinalSuffix(int n) {
     return GetLocalizedString(ords[n % 10]);
 }
 
+// Formats n and its ordinal suffix (the text after its first byte).
 void FormatOrdinal(char* buf, s32 size, int n) { SafeSprintf(buf, size, "%d%s", n, GetOrdinalSuffix(n) + 1); }
 
 
+// For a language number in range: unloads the current language, loads that language's resource set, copies its
+// lang.lng (version 1; otherwise a "Bad version" message) and fixes its entries, loads units.val and remembers the
+// language.
 void LoadLanguageFile(int lang) {
     if (lang >= 0 && lang < sizeof(gLanguages) / sizeof(gLanguages[0])) {
         UnloadCurrentLanguage();

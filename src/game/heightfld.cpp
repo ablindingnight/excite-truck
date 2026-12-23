@@ -368,6 +368,8 @@ GroundHeader* LoadGroundHeader(void) {
 void ReleaseHeightHeader(void* p) { ReleaseResource(p); }
 
 
+// Makes a fake 256 by 256 height field and its header (scaled over 1024 map cells): heights from sums of sine and
+// cosine waves of falling amplitude, damped along a ring around the middle.
 GroundHeader* GenerateHeightField(void) {
     gFakeHeightfield.h = 256;
     gFakeHeightfield.w = 256;
@@ -551,6 +553,10 @@ f32 GetHeightfieldHeight(ValVec3* normal, f32 x, f32 z) {
 }
 
 
+// Records how the terrain height at (x, z) depends on the 75 morph weights: each weight set to 1 in turn, the 3
+// largest height changes are kept as terms (weight number and change). The base height is the height with all weights
+// 0 (h0) plus (*out minus a reference height; the reference is the height with the current weights when fixed is set,
+// else h0).
 void AddHeightDeform(f32* out, int fixed, f32 x, f32 z) {
     Deform* deform = &gHeightDeforms[gHeightDeformCount[0]++];
     deform->out = out;

@@ -1355,6 +1355,9 @@ inline int ChalList::Key(int k) {
     return 0;
 }
 
+// Opens the challenge list: selects the level reached when a new tutorial level was passed (not past the count),
+// clears pick, exit and done, moves the lap banner line out of the way, switches to the "challist" camera and queues
+// the finished popup.
 inline void ChalList::Start(void) {
     V2 b;
     V2 a;

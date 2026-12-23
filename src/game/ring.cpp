@@ -1,7 +1,7 @@
-// Rings: the stunt/freestyle rings of a ring challenge. The ring types are the
-// stunt_ring_N.mod / freestyle_ring_N.mod models (N = radius), the contest's "ring_file" lists "ring_set"s of
-// "ring"s (radius + frame64). Sets are switched on and off by name; a car passes a ring by getting within its
-// radius, and rings fade in, flash and fade out. Names are guesses apart from the strings.
+// Rings: the stunt/freestyle rings of a ring challenge. The ring types are the stunt_ring_N.mod / freestyle_ring_N.mod
+// models (N = radius), the contest table's entry named by the tuning string "ring_file_key" lists "ring_set"s of
+// "ring"s (radius + frame64). Sets are switched on and off by name; a car passes a live ring by getting within its
+// radius (plus 1 in radius score mode), and rings fade in and fade out. Names are guesses apart from the strings.
 // Talks to: ringchal and betarace (scoring), model, res, phystask.
 #include "game/ring.h"
 #include "game/mem.h"
@@ -139,6 +139,8 @@ MechaSimpleArray<RingSet> gRingSets;
 
 #include "game/strcopy.h"
 
+// Loads the ring model of radius i (freestyle_ring_i.mod in radius score mode, else stunt_ring_i.mod) when that file
+// exists.
 inline void RingType::Make(int i) {
     if (radiusScoreMode) {
         SafeSprintf(name, 30, "freestyle_ring_%d.mod", i);
@@ -155,6 +157,7 @@ inline void RingType::Make(int i) {
 
 inline int RingType::Fits(const Ring* ring) { return radius == ring->radius; }
 
+// The index of the first ring type that fits the ring, or -1.
 inline int Ring::FindType(void) {
     int k;
     for (k = 0; k < gRingTypes.count; k++) {
@@ -165,6 +168,8 @@ inline int Ring::FindType(void) {
     return -1;
 }
 
+// Reads a ring's radius and frame64 from the node and finds its type; a missing value or type is only logged and the
+// ring stays invalid. A new ring is not active.
 inline void Ring::Load(ValueNode* node) {
     if (node->Has("radius")) {
         if (node->Has("frame64")) {
@@ -189,6 +194,8 @@ inline void Ring::Load(ValueNode* node) {
 }
 
 
+// Reads the set's name and its "ring" children, keeping the valid rings (dropping the others) and checking their
+// order. The set starts disabled.
 inline void RingSet::Load(ValueNode* node) {
     if (node->Has("name")) {
         ValueNode* c;
@@ -216,6 +223,8 @@ inline void RingSet::Load(ValueNode* node) {
     }
 }
 
+// For a set of more than 2 rings, logs "THESE RINGS ARE OUT OF ORDER" when a step from one ring to the next points
+// against the step from the first ring to the second.
 inline void RingMaster::CheckOrder(RingSet* set) {
     if (set->count > 2) {
         ValVec3 d0;
@@ -238,6 +247,7 @@ inline void RingMaster::CheckOrder(RingSet* set) {
     }
 }
 
+// Enables the set and starts each of its rings.
 inline void RingSet::Enable(void) {
     int k;
     enabled = 1;
@@ -246,6 +256,7 @@ inline void RingSet::Enable(void) {
     }
 }
 
+// Disables the set and stops each of its rings.
 inline void RingSet::Disable(void) {
     int k;
     enabled = 0;
@@ -254,6 +265,8 @@ inline void RingSet::Disable(void) {
     }
 }
 
+// For a live ring: when the car is within the radius (plus 1 in radius score mode), marks the ring passed with the
+// physics time and returns 1.
 inline int Ring::Check(CarBody* rec) {
     int hit = 0;
     if (Live()) {
@@ -282,6 +295,7 @@ void InitRings(void) {
     LoadRingSetsFromTable();
 }
 
+// Disables every ring set and resets every ring.
 void ResetRingSystem(void) {
     int i;
     for (i = 0; i < gRingSets.count; i++) {
@@ -292,6 +306,7 @@ void ResetRingSystem(void) {
     }
 }
 
+// Enables each set of that name; returns whether there was one.
 int ActivateRingSetByName(const char* name) {
     int found = 0;
     int i;
@@ -305,6 +320,7 @@ int ActivateRingSetByName(const char* name) {
     return found;
 }
 
+// Disables each set of that name.
 void FindAndDisableRingSet(const char* name) {
     int i;
     for (i = 0; i < gRingSets.count; i++) {
@@ -318,6 +334,8 @@ void FindAndDisableRingSet(const char* name) {
 }
 extern "C" {
 
+// How many live rings the player's car is passing now (Ring::Check counts only live rings and marks them passed); 0
+// without a car.
 int CountPlayerRingEffects(int player) {
     CarBody* rec = GetRaceCarRec(player);
     if (rec) {
@@ -334,6 +352,9 @@ int CountPlayerRingEffects(int player) {
 }
 
 /* Helper name unproven: updates the rings of one set, last first. */
+// Draws the set's rings, last first, fading each in or out over 0.25 s by scaling its model and its alpha
+// (SetDrawAlpha): a passed ring is drawn with mask 4, others with mask 2, and a ring that is drawn (alpha above 0.01)
+// and was passed goes inactive 0.5 s after it was passed.
 static inline void UpdateRings(int set) {
     Ring* r;
     f32 now;
@@ -367,6 +388,7 @@ static inline void UpdateRings(int set) {
     }
 }
 
+// Draws all the ring sets.
 void UpdateRingSet(void) {
     int i;
     for (i = 0; i < gRingSets.count; i++) {
@@ -379,6 +401,8 @@ void ShutdownRings(void) {
     UnloadRingData();
 }
 
+// Goes through the sets: for one of that name where the ring with the same index as the set (gRings[i], not the set's
+// own first ring) has that radius, returns that ring's x and z; (0, 0) when none.
 V2 FindRingPosition(const char* name, int radius) {
     int i;
     for (i = 0; i < gRingSets.count; i++) {
@@ -389,6 +413,9 @@ V2 FindRingPosition(const char* name, int radius) {
     return V2C(0.0f, 0.0f);
 }
 
+// Goes through the sets: for each of that name counts the ring with the same index as the set (gRings[i], not the
+// set's own rings) when the player's car is past it, that is when the dot product of the car-to-ring vector with the
+// ring's own z axis is negative.
 int CountRingsPassedByPlayer(const char* name, int player) {
     int n = 0;
     CarBody* rec = GetRaceCarRec(player);
@@ -408,6 +435,7 @@ int CountRingsPassedByPlayer(const char* name, int player) {
     return n;
 }
 
+// The number of ring sets of that name.
 int CountRingsNamed(const char* name) {
     int n = 0;
     int i;
@@ -419,6 +447,8 @@ int CountRingsNamed(const char* name) {
     return n;
 }
 
+// Reads radius_score_mode and loads ring types for the radii 1 to 99 whose model file exists, keeping the first 5
+// found (the list has room for 5).
 void InitializeRadiusScoreRings(void) {
     int i;
     radiusScoreMode = GetRaceEventInfo()->node->GetBool("radius_score_mode", 0);

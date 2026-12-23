@@ -709,6 +709,8 @@ void NonUniformFabricMan::Draw(void) {
     }
 }
 
+// Adds a fabric (more than 8 is fatal) from the quad and texture, with the node's anchor, flags, gravity (times
+// 9.81), wind, drag and random_wind; it starts visible with the given id.
 void NonUniformFabricMan::Add(Quad* quad, void* tex, ValueNode* node, s32 id) {
     WindFabric* f;
     int style;

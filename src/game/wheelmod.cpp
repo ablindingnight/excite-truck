@@ -525,6 +525,7 @@ u32 CreateModelMaskFromState(u32 state) {
 
 
 
+// Binds to the message block, clears its slot, has no wheel yet and adds itself as a shadow caster.
 WheelAnim::WheelAnim(const void* msg) {
     Bind(msg);
     memset(&slot, 0, sizeof(WheelPose));

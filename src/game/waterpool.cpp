@@ -211,6 +211,7 @@ void FreeWaterPools(void) {
     OnWaterPoolsFreed();
 }
 
+// Updates every water pool, unless the world frame time is 0.
 void UpdateWaterPools(void) {
     if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
         return;
@@ -552,6 +553,8 @@ void AddWaterPoolHeight(WaterPool* pool, int x, int y, f32 amount);
 void UpdateWaterSimulation(WaterPool* pool);
 void SetPoolVertex(WaterPool* pool, PoolVtx* vertex, int x, int y);
 
+// Each time the timer reaches 1, adds a random ripple (up to ripple_amplitude) at a random inner point and takes 1
+// off the timer; the timer grows by the pool's amount each call. Then runs the water simulation.
 void UpdateWaterPool(WaterPool* pool) {
     if (pool->timer >= 1.0f - FLT_EPSILON) {
         f32 amount = EfxRandomFloat(-pool->desc.ripple_amplitude, pool->desc.ripple_amplitude);

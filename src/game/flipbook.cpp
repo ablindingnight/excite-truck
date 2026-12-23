@@ -290,6 +290,12 @@ void ForgetFlipBook(FlipBook* b) { ReleaseFlipBook(b); }
 
 
 
+// Finds the frame that time t falls in (each frame lasts its own t; returns 0 when t is past the end) and draws it at
+// pos. With s = (start of the frame - t) / its length (0 at the start of the frame, falling to -1 at its end) and k =
+// Ease(s), the next frame's (the last one stays) blend flags choose what moves toward it by k: the texture coordinates
+// (flag 1), the color (flag 2) and the size and offset (flag 8). With flag 4 two quads are drawn: the first frame's
+// texture with alpha * (1 - k), which rises from alpha to 2 * alpha (kept in a byte), and the second frame's with alpha
+// minus that (0 or less, so it wraps in the byte). Returns 1.
 int InterpolateFlipbookFrame(FlipBook* b, f32 t, const ValVec3* pos) {
     FlipFrame* fr[2] = {0, 0};
     f32 start = 0.0f;

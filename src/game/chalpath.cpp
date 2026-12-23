@@ -628,9 +628,10 @@ void EventNode::Update(void) {
 
 extern "C" {
 
-// Event node: its tile (pulsing while selected), name, grade and "score/target".
 }  // extern "C"
 
+// Event node: its tile (pulsing while selected, unless the challenge records are showing), name, grade and
+// "score/target".
 void EventNode::Draw(void) {
     static f32 sTextY = -(f32)h / 2.0f;
     char line[30];
@@ -698,9 +699,10 @@ void LevelNode::Update(void) {
 
 extern "C" {
 
-// Difficulty node: its tile and label; while selected a highlight frame grows and shrinks around it.
 }  // extern "C"
 
+// Difficulty node: its tile and label; while selected, a highlight frame grows and shrinks around it, unless the
+// focus is shown, when it stays big.
 void LevelNode::Draw(void) {
     f32 x;
     f32 y;

@@ -41,6 +41,9 @@ void ClearCarTweaks(void) {
 
 void CarSetupEnd(void) {}
 
+// Fills the setup with the default car: 3250 lb, 60 inch tracks and a 108 inch wheelbase, four gears (3.8, 2.2, 1.65,
+// 1.15) with a final drive of 4, a 300 hp engine (redline 6000, idle 1000), and four wheels with a 14 inch radius,
+// the rear springs lighter than the front.
 void InitializeVehiclePhysicsParams(CarSetup* s) {
     memset(s, 0, sizeof(CarSetup));
     s->mass = Lb(3250.0f);

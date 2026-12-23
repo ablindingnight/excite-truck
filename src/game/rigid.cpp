@@ -131,6 +131,7 @@ void RigidBody::SetMass(f32 mass_lb, f32 ix, f32 iy, f32 iz) {
     worldInvI = invI;
 }
 
+// Adds the force and its torque about the body's position ((at - position) x f); a zero force does nothing.
 void RigidBody::AddForceAt(const RVec3& f, const RVec3& at) {
     if (!(FAbs(PSVECDotProduct(&f, &f)) <= FLT_EPSILON)) {
         RVec3 r;
@@ -381,6 +382,8 @@ void RigidBody::UpdateCell(void) {
 
 extern "C" void copy_replay_velocity_bytes(void* dst, const void* src, int n) { CopyBytesForward((u8*)dst, (const u8*)src, n); }
 
+// Clears the impulse count and applies the volume's part of the packets; the velocity is the blend of the two
+// packets' velocities by t and the acceleration their difference over 6 / 59.94. Both sizes used are 0x20.
 void RigidBody::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb) {
     RVec3 va;
     RVec3 vb;

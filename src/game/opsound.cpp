@@ -154,6 +154,9 @@ void InitializeSoundMenu(void) {
     UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
+// Loads the audio settings and shows the sound menu: sliders for video, effects, announcer, music and tire volume,
+// the sound quality and in-game music choices and the mixer. Afterwards the music (on when its volume is above 0.01),
+// spotter, tire and video volumes and the race music setting are saved as options.
 void ShowSoundMenu(const char* layout) {
     LoadAudioSettings();
     f32 music = gOptionsMusicVolume;

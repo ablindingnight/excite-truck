@@ -244,6 +244,8 @@ void DrawLightStreakEffect(Streak* s, int pass, f32 scale, f32 k) {
 
 void ClearGlareStreaks(void) { gGlareStreaks.count = 0; }
 
+// Sets the drawing state for the glare quads: indexed position, texture and color vertices, a viewport of the blur
+// size, an orthographic projection, vertex colors, no depth test or write, and the alpha test for alpha above 0.
 void SetupGlareDraw(void) {
     GXVtxDescList desc[4] = {{GX_VA_POS, GX_INDEX8}, {GX_VA_TEX0, GX_INDEX8}, {GX_VA_CLR0, GX_INDEX8}, {GX_VA_NULL, GX_NONE}};
     GXClearVtxDesc();

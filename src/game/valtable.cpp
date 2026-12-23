@@ -184,6 +184,7 @@ public:
 };
 
 
+// The value for the key, looking in the parent tables too; a missing key is fatal.
 inline const char* ValueNodeImpl::GetValue(const char* key) {
     ValuePair* p = FindPairInherited(key);
     if (!p) {

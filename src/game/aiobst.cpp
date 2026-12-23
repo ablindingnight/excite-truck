@@ -526,6 +526,7 @@ int FindAIObstacleGap(CarBody* race_car, V2* steer, u8 side, int flatten) {
 
 }  // extern "C"
 
+// How far p is ahead of o along the view's forward direction: fwd . (p - o).
 inline f32 View::Ahead(const V2C* p, const V2& o) const {
     V2 d;
     CalculateVectorDifference(&d, p, &o);

@@ -204,6 +204,8 @@ extern "C" {
 // Imported calls only; no reconstruction in the held AX/SPU range.
 
 }
+// Ages each glyph of the group by delta, removing those whose time has run out; the others get the group's
+// acceleration added to their velocity, then move by it and turn by their angular velocity.
 static inline void CreditUpdateGroup(CreditFontGroupFields* self, f32 delta) {
     for (int index = 0; index < self->glyphs.count;) {
         CreditGlyphFields* glyph = self->glyphs.At(index);
@@ -381,6 +383,8 @@ void CreditsFade::Enter(void) {
     result = (0.0f);
 }
 
+// When saved is 0 it finishes (Finish(0)) and skips the window close sound (and carries on). Counts value and saved
+// down by the UI frame time (not below 0); result grows once the credits text delay is over.
 void CreditsFade::Update(void) {
     if (FAbs(saved) <= FLT_EPSILON) {
         Finish(0);
@@ -448,6 +452,10 @@ void CreditsFireText::Set(int style, const char* src_text, f32 delay) {
 struct CreditTextBoundsNew {
     f32 left, top, right, bottom;
 };
+// Types the line out: 30 characters a second from the line's offset time (nothing before it), drawn as a styled label
+// with only the characters so far (aligned by the style flags 2 and 4), while fire is spawned at a caret at the end
+// of the typed text plus 0 to 9 units across the next character. While it is still typing the page hold time is
+// reset.
 void CreditsFireText::Draw(void) {
     f32 elapsed = GetCreditsTextElapsedTime();
     if (elapsed < offset) return;
@@ -511,6 +519,7 @@ void CreditsKeyEnabler::Enter(void) {
     remaining = duration;
 }
 
+// Resets the page hold time; counts remaining down by the UI frame time, and sets done once it has run out.
 void CreditsKeyEnabler::Update(void) {
     ResetCreditsPageHoldTime();
     if (remaining > FLT_EPSILON) remaining -= GetUIFrameTime();

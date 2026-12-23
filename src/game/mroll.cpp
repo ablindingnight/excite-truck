@@ -636,6 +636,7 @@ extern "C" {
 
 }  // extern "C"
 
+// Clears the stats and the five text strings.
 StatPanel::StatPanel(void) {
     memset(&stats, 0, sizeof(stats));
     int i;
@@ -884,9 +885,9 @@ void JoinLeaveWidget::Enter(void) {
 
 extern "C" {
 
-// Every tenth frame, drops players whose controller is gone back to the join prompt.
 }  // extern "C"
 
+// Every tenth frame, drops players whose controller is gone back to the join prompt.
 void JoinLeaveWidget::Update(void) {
     if (++gJoinLeaveFrames % 10 == 0) {
         for (u32 i = 0; i < 2; i++) {
@@ -907,9 +908,13 @@ void JoinLeaveWidget::Update(void) {
 extern "C" {
 
 
-// Join/leave input: Back steps a player back (or leaves), Enter confirms, joins or starts the race.
 }  // extern "C"
 
+// Join/leave input for the first two key channels. Escape: a player who owns a group steps it back one state (when
+// that returns it to the first step, the group's state becomes 2 and player 0's ends the roll call with result 0,
+// another player only gets the UI sound); with no group it ends the roll call with result 0. Enter: when all are
+// ready, player 0 ends the roll call with result 2 (the others only get the UI sound); else confirms the player's
+// group, or joins its own controller's group when that is free (state 1).
 int JoinLeaveWidget::Key(int key) {
     int ctrl = GetLastKeyChannel();
     if (ctrl >= 2) {

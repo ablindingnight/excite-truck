@@ -650,6 +650,11 @@ void SetAiSteerDamping(AIDriver* driver, int on) {
 
 
 
+// Keeps the driver's lost time. While loading is active flag 0x10 is set (it is not cleared here; with it set the car
+// counts as on track). Without flag 0x10 the driver is on track when its speed is over 15 mph and its distance from
+// the line (blended from the previous line over 1.5 s after a line switch) is under 60; when it is not and the lost
+// time is 8 or more, the car is respawned and the time cleared. The lost time grows by 254 / 59.94 per call when not
+// on track, else shrinks by that (not below 0).
 void UpdateAiLostTime(AIDriver* driver) {
     if (IsLoadingActive()) {
         driver->flags |= 0x10;
@@ -1158,6 +1163,11 @@ void UpdateAiDriverFlag(AIDriver* driver) {
 void PickAiSideOffset(AIDriver* driver, f32 side_hint);
 void LogAiDriverState(AIDriver* d, const char* why);
 
+// Per-call upkeep of an AI driver: starts a pending spinout once the body is airborne, logs damage and going off the
+// track (|lateral| over 1 + trackHalf, unless flag 8), picks the side offset, sets the steer damping (on with flag
+// 0x20 or when more than 1 s has passed since the last bump, else off), steps the pit stops (step 1 to 2 within 2 ft
+// of the pit line, then sleeps under 1 mph at step 2) and records the time in times.airborne_start when
+// body->airborne becomes 0.
 void UpdateAIDrivingConditions(AIDriver* driver) {
     if (driver->spinout_pending && driver->body->airborne > 0) {
         driver->spinout_pending = 0;
@@ -1390,6 +1400,8 @@ void IdleAiCar(AIDriver* driver) {
 
 void AiRefreshDrivingState(AIDriver* driver) { RefreshAiDrivingState(driver); }
 
+// Logs the state, adds 2 / 59.94 times the speed to gAiDistanceAccumulator, marks the driver active in the proxer,
+// decays the steer damping and runs the driving conditions and stuck state updates.
 void UpdateActiveAiCar(AIDriver* driver) {
     LogAiDriverState(driver, 0);
     f32 v = driver->body->speed;
@@ -1749,6 +1761,8 @@ int ConsiderAvoidTarget(AIDriver* driver, const NearCar* nearby_car) {
     return 0;
 }
 
+// While in the pit steps (pitStep set, mode not 1): pitBlend grows by 0.5 / 59.94 per call and target_pos moves
+// toward the point pitLine to the side of the line position, by that blend.
 void BlendAiToPitLine(AIDriver* driver, V2* target_pos) {
     if (driver->pitStep && driver->mode != 1) {
         driver->pitBlend += 0.5f * (1.0f / 59.94f);
@@ -1764,6 +1778,11 @@ void BlendAiToPitLine(AIDriver* driver, V2* target_pos) {
 f32 DotVec2Difference(const V2* n, const V2* a, const V2* b);
 
 
+// Above 10 mph, asks FindAIObstacleGap for a gap point. When there is one it replaces target_pos, the time is noted
+// (the current time, at most the last time + 4 frames, then at least now - 0.9), obstacle_offset becomes the car-
+// direction component of (gap - old target) and flag 0x800 is set (0x40 too when the raw speed is above 40). When
+// there is none, for 0.9 s after the last one target_pos is pushed along the car's direction by obstacle_offset
+// fading out.
 void SteerAIAroundObstacles(AIDriver* driver, V2* target_pos) {
     if (driver->now.speed > Mph(10.0f)) {
         s32 o = GetOrbitSuicide(driver->index);
@@ -1799,6 +1818,7 @@ void SteerAIAroundObstacles(AIDriver* driver, V2* target_pos) {
     }
 }
 
+// n . (a - b) in two dimensions.
 f32 DotVec2Difference(const V2* n, const V2* a, const V2* b) {
     V2 v;
     CalculateVectorDifference(&v, a, b);

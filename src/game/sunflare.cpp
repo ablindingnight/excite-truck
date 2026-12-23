@@ -127,6 +127,8 @@ void FreeSunSprite(void) {
     s->obj = NULL;
 }
 
+// Puts the sun on the screen at the given depth and marks it visible when that point is on screen (with its radius as
+// margin) and the visibility test passes.
 void UpdateSunVisibility(const RVec3* sun_position, f32 depth) {
     TransformWorldToScreen(sun_position, &gSunSprite.pos);
     gSunSprite.pos.z = depth;
@@ -257,6 +259,8 @@ void HideSunFlares(void) {
     }
 }
 
+// When the sun flare and its drawing are enabled, with fog off: draws the visibility test and the sun sprite when the
+// sun sprite is visible, and the lens flares when their own flag is visible.
 void DrawSunAndFlares(void) {
     if (!gSunFlareEnabled || !gSunFlareDrawEnabled) {
         return;

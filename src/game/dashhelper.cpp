@@ -262,6 +262,8 @@ int GetDashRowPart(int type) { return gDashRowTypes[type].part; }
 
 int GetDashRowPart2(int type) { return gDashRowTypes[type].part2; }
 
+// Draws a bar: for a type 9 row with c above 0, a glow (alpha 2.55 * c) behind it; then a white bar b percent of the
+// full width and a bar of the color a percent wide; the row's text goes over the middle of it.
 void DrawDashRow(const DashRow* row, u32 color, f32 x, f32 y) {
     if (row->c > 0 && row->type == 9) {
         DrawDashSolidRect(((int)(2.55f * row->c) << 24) | 0xFDB300, x, y + kBarHeight / 2.0f, kBarWidth, kBarHeight);
@@ -271,6 +273,7 @@ void DrawDashRow(const DashRow* row, u32 color, f32 x, f32 y) {
     DrawColoredTextWithShadow(1.0f, -1, 0x14, x + kBarWidth / 2.0f, y, "%s", row);
 }
 
+// Draws the same bar as DrawDashRow, with the row's text at its left end (4 in).
 void DrawSpeedGaugeBar(const DashRow* row, u32 color, f32 x, f32 y) {
     if (row->c > 0 && row->type == 9) {
         DrawDashSolidRect(((int)(2.55f * row->c) << 24) | 0xFDB300, x, y + kBarHeight / 2.0f, kBarWidth, kBarHeight);
@@ -280,6 +283,7 @@ void DrawSpeedGaugeBar(const DashRow* row, u32 color, f32 x, f32 y) {
     DrawColoredTextWithShadow(1.0f, -1, 0x11, 4.0f + x, y, "%s", row);
 }
 
+// The text color for a kind: 1 red, 2 green, 3 blue, 4 yellow; white for 0 and anything else.
 u32 GetDashTextColor(int kind) {
     switch (kind) {
     case 0:
@@ -296,6 +300,8 @@ u32 GetDashTextColor(int kind) {
     }
 }
 
+// The bar color for a value (a percent): at 15 or less white in the second half of each second and red in the first,
+// then red up to 40, orange up to 70, green above.
 u32 GetDashBarColor(int value) {
     if (value <= 15 && (f32)fmod(GetWorldTime(), 1.0) > 0.5f) {
         return 0xFFFFFFFF;
@@ -522,6 +528,8 @@ void DrawDashBarRows(int player) {
     f32 sw = gScreenWidth;
 }
 
+// The text scale of a center item: 1 with more than 2 views (before the type is looked at, so other types are not
+// fatal then), else 1 for type 11 and 14, 1.5 for 12, 1.8 for 13; other types are fatal.
 f32 GetCenterItemScale(int type) {
     if (GetViewCount() > 2) {
         return 1.0f;
@@ -542,6 +550,7 @@ f32 GetCenterItemScale(int type) {
     return 1.0f;
 }
 
+// The color of a center item: orange for 12 and 14, white for 11 and 13; other types are fatal.
 u32 GetCenterItemColor(int type) {
     switch (type) {
     case 11:
@@ -559,6 +568,8 @@ u32 GetCenterItemColor(int type) {
     return 0xFFFFFFFF;
 }
 
+// The y of the center text: with one view 100 below the top (of the dashboard, or of the player's view); with more,
+// the screen center (or a point between the player's view center and top) plus half the height.
 f32 GetCenterTextTop(int player, f32 height) {
     f32 y;
     if (GetViewCount() == 1) {
@@ -606,6 +617,8 @@ void DrawCenterTextRows(int player) {
     }
 }
 
+// Loads the dashboard text font, takes the text height (0.7333 of the font's) and the widest digit, and loads the big
+// text font (bigtext.gtx).
 void LoadDashFonts(const char* font) {
     gDashTextFont = LoadTextFont(font);
     gDashTextHeight = 11.0f / 15.0f * GetGTextFontHeight(gDashTextFont);
@@ -613,6 +626,7 @@ void LoadDashFonts(const char* font) {
     gDashBigTextFont = gTextGetFont("bigtext.gtx");
 }
 
+// Releases the big text font and the text buffer and clears the text font.
 void FreeDashText(void) {
     ReleaseGTextFont(gDashBigTextFont);
     FreeTextBuffer();
@@ -626,12 +640,14 @@ void UnloadHelpArrow(void) {
     gHelpArrowModel = -1;
 }
 
+// Loads the countdown art and the low and high countdown sounds (321low.sfx and 321high.sfx).
 void LoadStartSounds(const char* name) {
     gDashCountdownArt = gArtGet(name);
     gDashCountdownLowSound = CreateSound2D("321low.sfx", kSndClassCountdown);
     gDashCountdownHighSound = CreateSound2D("321high.sfx", kSndClassCountdown);
 }
 
+// Frees the countdown art and sounds.
 void ClearDashboardResources(void) {
     if (gDashCountdownArt) {
         gArtForget(gDashCountdownArt);
@@ -650,6 +666,7 @@ void LoadDashRowArts(const char* left, const char* right) {
     gDashRightRows.art = gArtGet(right);
 }
 
+// Frees the art of the left and right rows.
 void FreeDashRowArt(void) {
     if (gDashLeftRows.art) {
         gArtForget(gDashLeftRows.art);
@@ -659,12 +676,14 @@ void FreeDashRowArt(void) {
     }
 }
 
+// Loads the dashboard font art and the two fonts.
 void LoadArtFontTextures(const char* art, const char* font, const char* font2) {
     gDashFontArt = gArtGet(art);
     gDashFont = gTextGetFont(font);
     gDashFont2 = gTextGetFont(font2);
 }
 
+// Frees the font art and the two fonts.
 void FreeDashArtFonts(void) {
     if (gDashFontArt) {
         gArtForget(gDashFontArt);
@@ -682,6 +701,7 @@ void FreeDashArtFonts(void) {
 
 void LoadDashUIElemsArt(const char* name) { gDashUIElemsArt = gArtGet(name); }
 
+// Frees the UI elements art.
 void FreeDashUIElemsArt(void) {
     if (gDashUIElemsArt) {
         gArtForget(gDashUIElemsArt);
@@ -691,6 +711,7 @@ void FreeDashUIElemsArt(void) {
 
 void LoadReplayButtonArt(const char* name) { gReplayButtonArt = gArtGet(name); }
 
+// Frees the replay button art.
 void FreeReplayButtonArt(void) {
     if (gReplayButtonArt) {
         gArtForget(gReplayButtonArt);
@@ -700,6 +721,7 @@ void FreeReplayButtonArt(void) {
 
 void LoadNiceBoxArt(const char* name) { gNiceBoxArt = gArtGet(name); }
 
+// Frees the nice box art.
 void FreeNiceBoxArt(void) {
     if (gNiceBoxArt) {
         gArtForget(gNiceBoxArt);
@@ -795,6 +817,7 @@ void LoadDashboardAssets(void) {
     gLastCountdownNumber = -1;
 }
 
+// Frees the center box art, the digit font, the lap title layout and the other dashboard art, fonts and resources.
 void FreeDashHelper(void) {
     if (gDashCenterBox.art) {
         gArtForget(gDashCenterBox.art);
@@ -817,6 +840,8 @@ void FreeDashHelper(void) {
 
 void UpdateDashHelper(void) { DrawGoText(); }
 
+// Draws the continue button's background: a square piece (part 4) the height of the replay button art times scale,
+// plus 10, and a stretched piece (part 5) 640 wide after it.
 void DrawContinueBackground(f32 x, f32 y, f32 scale) {
     f32 size;
     f32 bx;
@@ -831,6 +856,8 @@ void DrawContinueBackground(f32 x, f32 y, f32 scale) {
     DrawSpriteWithSize(gDashUIElemsArt, 5, bx + size, by, 640.0f, size);
 }
 
+// Draws the text centered at the top of the dashboard in the first font (35 high), over the two background pictures
+// of the font art, with a black shadow 2 to the right and 2 down.
 void DrawCenteredTextWithBackground(const char* text) {
     f32 scale = 35.0f / GetGTextFontHeight(gDashFont);
     f32 x = GetCenterX();
@@ -846,6 +873,8 @@ void DrawCenteredTextWithBackground(const char* text) {
     PrintFormattedText(gDashFont, -1, 12, x, y, 0.0f, scale, 1.0f, "%s", text);
 }
 
+// Draws the text centered, 27 high, in the second font, on a dark box 14 wider than it with a picture at each end and
+// a black shadow.
 void DrawCenteredText(const char* text) {
     f32 scale = 27.0f / GetGTextFontHeight(gDashFont2);
     f32 x = GetCenterX();
@@ -863,6 +892,7 @@ void DrawCenteredText(const char* text) {
     PrintFormattedText(gDashFont2, -1, 0x14, x, ty, 0.0f, scale, 1.0f, "%s", text);
 }
 
+// Formats the text and queues it to draw (scale times 0.7333).
 void DrawFormattedString(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...) {
     va_list args;
     char buf[0x200];
@@ -872,6 +902,7 @@ void DrawFormattedString(f32 scale, u32 color, int flags, f32 x, f32 y, const ch
     QueueText(buf, color, flags, 0, x, y, 11.0f / 15.0f * scale);
 }
 
+// Formats the text and queues it twice: in black (the color's alpha only) 2 right and 2 down, then in the color.
 void DrawColoredTextWithShadow(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...) {
     va_list args;
     char buf[0x200];
@@ -882,6 +913,7 @@ void DrawColoredTextWithShadow(f32 scale, u32 color, int flags, f32 x, f32 y, co
     QueueText(buf, color, flags, 0, x, y, 11.0f / 15.0f * scale);
 }
 
+// Formats the text and draws it now in the dashboard text font.
 void FormatAndPrintText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...) {
     va_list args;
     char buf[0x200];
@@ -891,6 +923,8 @@ void FormatAndPrintText(f32 scale, u32 color, int flags, f32 x, f32 y, const cha
     DrawColoredText(buf, gDashTextFont, x, y, color, flags, 11.0f / 15.0f * scale, 0.0f, 1.0f);
 }
 
+// Formats the text and prints it in the digit font (nothing without that font); the length check of 512 comes after
+// the formatting, so it cannot stop an overflow.
 void DrawFormattedTextElement(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...) {
     va_list args;
     char buf[0x200];
@@ -905,6 +939,7 @@ void DrawFormattedTextElement(f32 scale, u32 color, int flags, f32 x, f32 y, con
     }
 }
 
+// Formats the text and queues it wrapped to the width w, in the dashboard text font (the lines are drawn later).
 void DrawFormattedText(f32 scale, u32 color, int flags, f32 x, f32 y, f32 w, const char* fmt, ...) {
     va_list args;
     char buf[0x200];
@@ -914,6 +949,7 @@ void DrawFormattedText(f32 scale, u32 color, int flags, f32 x, f32 y, f32 w, con
     DrawWrappedText(buf, gDashTextFont, color, flags, 1, x, y, w, 11.0f / 15.0f * scale, 0.0f, 1.0f);
 }
 
+// Formats the text and draws it in the big text font.
 void DrawFormattedColoredText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...) {
     va_list args;
     char buf[0x200];
@@ -923,6 +959,8 @@ void DrawFormattedColoredText(f32 scale, u32 color, int flags, f32 x, f32 y, con
     DrawColoredText(buf, gDashBigTextFont, x, y, color, flags, scale, 0.0f, 1.0f);
 }
 
+// Draws the player's name in a bevelled dark box around the text at the player's view center (with 2 or fewer players
+// the box is bigger and 40 lower).
 void DrawPlayerNameBox(const char* text, int player) {
     int many = LeagueGetPlayerCount() > 2;
     f32 scale = many ? 1.0f : 1.2f;
@@ -941,6 +979,8 @@ void DrawPlayerNameBox(const char* text, int player) {
 
 void ShowMessageText(const char* text, int) { WrapAndAddTextRows(text, 13); }
 
+// Draws the text on a dark box sized for text size 16, with x and y as in a 640 by 480 screen; the text itself is
+// drawn at scale 1 (GetTextScaleForSize(gDashTextHeight)), centered (flag 4) on the box's left x.
 void DrawTextWithBackground(int x, int y, const char* text) {
     f32 w = 14.0f + CalculateTextWidthForSize(16, text);
     f32 h = 6.0f + ScaleDashTextSize(16);
@@ -964,12 +1004,14 @@ int ScaleDashTextSize(int size) { return size * GetGTextFontHeight(gDashTextFont
 
 f32 GetTextScaleForSize(int size) { return (f32)size / (f32)gDashTextHeight; }
 
+// Draws a rectangle of one color.
 void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h) {
     BeginDashTexDraw();
     DrawGradientRectangle(x, y, w, h, color, color);
     EndDashTexDraw();
 }
 
+// Draws a rectangle that goes from color0 on its left to color1 on its right; y is its top, and it extends h down.
 void DrawGradientRectangle(f32 x, f32 y, f32 w, f32 h, u32 color0, u32 color1) {
     TVtx vertices[4] ALIGN(16);
     SetUIVertex(&vertices[0], color0, x, y, 1.0f, 0.0f, 0.0f);
@@ -984,6 +1026,7 @@ void BeginDashTexDraw(void) { BeginTexturedDrawWorld(-1); }
 
 void EndDashTexDraw(void) { EndTexturedDraw(); }
 
+// Queues a rectangle to draw later (up to 256 are kept; more are ignored).
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color) {
     QueuedRect rect;
     rect.x = x;
@@ -997,6 +1040,7 @@ void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color) {
     }
 }
 
+// Draws the queued rectangles and empties the queue.
 void DrawQueuedRectangles(void) {
     if (gQueuedRectangleCount > 0) {
         BeginDashTexDraw();
@@ -1009,6 +1053,7 @@ void DrawQueuedRectangles(void) {
     }
 }
 
+// Queues a 1 high bevel line: a light one at the position and a dark one 1 lower and 1 right.
 void QueueDashHorizontalLine(f32 x, f32 y, f32 w) {
     if (gQueuedRectangleCount < 255) {
         QueuedRect light_rect = {x, y, w, 1.0f, gDashBevelLight, gDashBevelLight};
@@ -1018,6 +1063,7 @@ void QueueDashHorizontalLine(f32 x, f32 y, f32 w) {
     }
 }
 
+// Queues a 1 wide bevel line: a light one at the position and a dark one 1 lower and 1 right.
 void QueueVerticalBevelLine(f32 x, f32 y, f32 h) {
     if (gQueuedRectangleCount < 255) {
         QueuedRect light_rect = {x, y, 1.0f, h, gDashBevelLight, gDashBevelLight};
@@ -1027,6 +1073,7 @@ void QueueVerticalBevelLine(f32 x, f32 y, f32 h) {
     }
 }
 
+// Draws the art's part at its own size, or stretched to w by h when either is not 0.
 void DrawSpriteWithSize(gArtSet* art, int part, f32 x, f32 y, f32 w, f32 h) {
     if (0.0f == w && 0.0f == h) {
         DrawArtPictureAtPosition(art, part, x, y, 1.0f);
@@ -1039,6 +1086,7 @@ void ClearDashLeftRows(void);
 void ClearDashRightRows(void);
 void ResetCounters(void);
 
+// Clears the left and right rows and the counters (ResetCounters, which also clears the center rows).
 void ClearDashRows(void) {
     ClearDashLeftRows();
     ClearDashRightRows();
@@ -1060,6 +1108,8 @@ void ResetCounters(void) {
     gDashCenterRows.wide = 0;
 }
 
+// Adds a left row with the text (cut to 40 characters), the values a and b (bar percents for types 6 to 9; for types
+// 1 to 5 a color kind, a counter or a ratio), the type and the slide; c is 0.
 void AddDashboardRow(const char* text, s32 a, s32 b, s32 type, f32 slide) {
     DashRow* row = AddRow(&gDashLeftRows);
     strncpy(row->text, text, 40);
@@ -1115,6 +1165,7 @@ void WrapAndAddTextRows(const char* text, int type) {
     }
 }
 
+// The same as AddDashboardRow, with c given.
 void AddDashboardTextRow(const char* text, s32 a, s32 b, s32 c, s32 type, f32 slide) {
     DashRow* row = AddRow(&gDashLeftRows);
     strncpy(row->text, text, 40);
@@ -1126,6 +1177,7 @@ void AddDashboardTextRow(const char* text, s32 a, s32 b, s32 c, s32 type, f32 sl
     row->c = c;
 }
 
+// Draws the player's left, right and center rows (the right rows hold labels, counters and prompts too).
 void DrawPlayerDashRows(int player) {
     DrawDashRows(player);
     DrawDashBarRows(player);
@@ -1362,6 +1414,7 @@ f32 GetPlayerViewBoxRight(int player) { return gPlayerViewBoxes[player].right; }
 
 f32 GetPlayerViewTopEdge(int player) { return gPlayerViewBoxes[player].top; }
 
+// The width of the widest of the digits 0 to 9 in the dashboard text font (times 0.7333).
 f32 GetMaxDigitWidth(void) {
     f32 max = 0.0f;
     for (int i = 0; i < 10; i++) {

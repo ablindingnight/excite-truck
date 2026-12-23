@@ -356,6 +356,9 @@ public:
 }  // namespace
 
 
+// With a layout: writes the ring count; with a bonus and a start time the counted amount n grows from 0 to the bonus
+// over 1 s, timeLeft showing n and timeBonus the rest as a time (with noBonus, timeBonus and bonusTitle are blank;
+// timeLeft is still written); then updates the score.
 void RingResults::Update(int score, int rings, int bonus) {
     if (layout) {
         FormatIntegerBuffer(countText, 0x14, rings);
@@ -1647,6 +1650,7 @@ inline void RingChalMaster::DrawRings(void) const {
     }
 }
 
+// Draws the view car's score overlays when it has a player record, then the rings.
 inline void RingChalMaster::DrawOverlay(int view) const {
     PlayerData* p = players.data[GetViewCar(view)];
     if (p) {

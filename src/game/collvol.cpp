@@ -84,6 +84,7 @@ CollVolume::~CollVolume(void) {
     }
 }
 
+// Appends the shape to the sub shape list and raises the volume's radius to the shape's radius when that is larger.
 void CollVolume::AddShape(CollShape* shape) {
     int n = nAdded;
     sub[n] = shape;

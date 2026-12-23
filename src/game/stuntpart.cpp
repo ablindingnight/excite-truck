@@ -354,6 +354,10 @@ static inline RVec3 MtxEllipsePoint(const ValMatrix* m, f32 ang, f32 rx, f32 rz)
     return pos;
 }
 
+// The reentry amount rises by 8 per second (to 1) when the reentry flag was set, clearing it, and falls by 8 per
+// second (to 0) otherwise. With that amount as the chance, and the turbo time left at 1.5 or more, emits an effect at
+// a random point on the car's ellipse and up to twice half the stunt part's height above it (nothing is emitted when
+// dt is 0).
 void UpdateStuntReentry(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
     f32 hx = 0.5f * stunt_part->sizeX;
     f32 hz = 0.5f * stunt_part->sizeZ;
@@ -551,6 +555,9 @@ static inline f32 StepStuntFog(f32* fog_time, f32 turbo_left, f32 dt) {
     return z;
 }
 
+// Picks a new random fog color each frame (red 240 to 255, green 250 to 255, blue 140 to 255) unless the frame time
+// is 0, steps the stunt fog with the car's turbo time left, saves the fog state (and the previous on flag), turns fog
+// on and sets it with that color and the range from z to 1000 + z.
 inline void StuntPart::ApplyFog(const EfxCar* car) {
     f32 dt = GetWorldFrameTime();
     if (!((f32)__fabs(dt) <= FLT_EPSILON)) {
