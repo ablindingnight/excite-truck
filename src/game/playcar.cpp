@@ -79,13 +79,6 @@ extern const f32 kRaceStartLeadTime = 3.0f;
 f32 lbl_8055A468 = 7.5f;
 f32 lbl_8055A46C = 12.5f;
 
-#define k255 255.0f
-#define kTwo 2.0f
-#define kNegThree -3.0f
-#define kSix 6.0f
-#define k65535 65535.0f
-
-
 // A raw pad value mapped from [inLo, inHi] onto [outLo, outHi], clamped (helper name unproven).
 static inline f32 PadRange(u32 v, f32 inLo, f32 inHi, f32 outLo, f32 outHi) {
     return LerpRange(inLo, inHi, outLo, outHi, (f32)v);
@@ -535,7 +528,7 @@ void HybridDriver::UpdateControls(void) {
         if (frame >= rec->pos) {
             gRecordedFrameCount = rec->pos = frame + 1;
         }
-        SetSteer(rec, QuantizeTo16Bits(rec->src->Steer(speed), kNegThree, 3.0f));
+        SetSteer(rec, QuantizeTo16Bits(rec->src->Steer(speed), -3.0f, 3.0f));
         SetBrake(rec, ConvertRangeToByte(rec->src->Brake(), 0.0f, 1.0f));
         SetThrottle(rec, ConvertRangeToByte(rec->src->Throttle(), 0.0f, 1.0f));
         SetClutch(rec, QuantizeTo4Bits(rec->src->ClutchEngagement(), 0.0f, 1.0f));
@@ -609,14 +602,14 @@ void HybridDriver::UpdateControls(void) {
         }
         if (lap && stopped) {
             can_progress = 0;
-        } else if (moved > kSix * Mph(40.0f) || moved < -500.0f || !stopped || !IsPositionOffRoad(&body->mtx.pos)) {
+        } else if (moved > 6.0f * Mph(40.0f) || moved < -500.0f || !stopped || !IsPositionOffRoad(&body->mtx.pos)) {
             progress_distance = dist;
             progress_time = MaxF(progress_time, now);
             can_progress = 1;
-        } else if (now - progress_time > kSix) {
+        } else if (now - progress_time > 6.0f) {
             can_progress = 0;
-            progress_time = now - kSix + 1.0f;
-            progress_distance = dist - kSix * Mph(40.0f) + Mph(40.0f);
+            progress_time = now - 6.0f + 1.0f;
+            progress_distance = dist - 6.0f * Mph(40.0f) + Mph(40.0f);
         }
     }
     if (IsChalListOpen() || !gCheckCarProgress) {

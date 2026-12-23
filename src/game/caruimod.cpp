@@ -1157,7 +1157,7 @@ void CarUIScreen::Draw(void) {
         GetFogRange(&st.a, &st.b, &st.c);
         StoreAndSetFogRange(1.0f, 1.01f, 1.0f);
     } else {
-        memset(&st, 0, 0x14);
+        memset(&st, 0, sizeof(st));
     }
     if (shine && !tint) {
         SetStuntFog(refl, reflColor);

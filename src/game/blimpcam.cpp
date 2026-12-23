@@ -180,8 +180,6 @@ BlimpCam gBlimpCamState;
 ValMatrix gBlimpCamFrame;
 
 
-extern s32 gDebugCamControlMode;        // the debug camera's control mode (0 keyboard, 1 pad, 2 free camera)
-extern u8 gDebugCamModeButtonHeld;         // the mode button last frame
 
 
 
@@ -670,7 +668,6 @@ void SetBlimpCamFlags(u32 hi) {
     gBlimpCamFlags = hi;
 }
 
-extern u32 gBlimpCamFlags;
 u32 GetBlimpCamFlags(void) {
     return gBlimpCamFlags;
 }
@@ -680,7 +677,5 @@ CamGate SetFlyCamGate(CamGate value) {
     gFlyCamGate = value;
     return old;
 }
-
-extern CamGate gFlyCamGate;
 
 }  // extern "C"

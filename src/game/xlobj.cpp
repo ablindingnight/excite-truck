@@ -274,8 +274,7 @@ static inline TexEntry* FindTex(const char* name, int prio) {
             return e;
         }
     }
-    TexEntry** d = gXLTexEntries.data + gXLTexEntries.count++;
-    return *d = new ("xlte") TexEntry(name, prio);
+    return *gXLTexEntries.Add() = new ("xlte") TexEntry(name, prio);
 }
 
 extern "C" {

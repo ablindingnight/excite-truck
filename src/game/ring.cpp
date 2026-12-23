@@ -425,10 +425,7 @@ void InitializeRadiusScoreRings(void) {
     gRingTypes.Reserve(5);
     for (i = 1; gRingTypes.HasRoom() && i < 100; i++) {
         RingType* t = gRingTypes.Add();
-        if (t->loaded) {
-            mrModelUnload(t->model);
-            t->loaded = 0;
-        }
+        t->Unload();
         t->Make(i);
         if (!t->loaded) {
             gRingTypes.RemoveLast();

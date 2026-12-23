@@ -86,7 +86,6 @@ void FreePhysDrivers(void) {
 }  // extern "C"
 
 extern "C" {
-f32 ApplyDeadzoneAndOvershoot(f32 x, f32 dead, f32 over);
 inline void UpdateRumbleEffects(PhysDriver* driver);
 }
 

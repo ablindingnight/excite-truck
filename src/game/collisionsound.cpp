@@ -211,15 +211,15 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
         message.vectorB = vectorB;
         message.kind = kind;
         message.car = firstCar->index;
-        AppendPhysMsg(1, &message, 0x38);
+        AppendPhysMsg(1, &message, sizeof(message));
         CollisionMessage queued = message;
-        PhysReplayRecordMessage(kReplayCollision, &queued, 0x38);
+        PhysReplayRecordMessage(kReplayCollision, &queued, sizeof(queued));
         if (secondCar) {
             ScaleVector(&message.velocity, message.velocity, -1.0f);
             message.car = secondCar->index;
-            AppendPhysMsg(1, &message, 0x38);
+            AppendPhysMsg(1, &message, sizeof(message));
             CollisionMessage queuedOther = message;
-            PhysReplayRecordMessage(kReplayCollision, &queuedOther, 0x38);
+            PhysReplayRecordMessage(kReplayCollision, &queuedOther, sizeof(queuedOther));
         }
     }
     if (GetVec3SquaredLength(firstVelocity) > 25.0f && IsCarAgainstWorld(first, kind)) {
@@ -228,7 +228,7 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
         surface.velocity = firstVelocity;
         surface.material = first->owner->hint[0];
         surface.car = firstCar ? firstCar->index : -1;
-        AppendPhysMsg(0, &surface, 0x20);
+        AppendPhysMsg(0, &surface, sizeof(surface));
     }
     if (firstCar && kind < 8 && gCollisionEffectFrames[firstCar->index] < gPhysicsFrame) {
         TrailEvent effect;
@@ -238,7 +238,7 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
         effect.force = impact;
         effect.who = firstCar->index;
         effect.surface = kind;
-        AppendPhysMsg(5, &effect, 0x30);
+        AppendPhysMsg(5, &effect, sizeof(effect));
         gCollisionEffectFrames[firstCar->index] = gPhysicsFrame;
     }
     if (firstCar && kind == 109) {
@@ -260,7 +260,7 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
             float capped = MinF(35000.0f, magnitude);
             float amplitude = 0.3f + 0.7f * (capped / 35000.0f);
             SoundMessage message(1234, position, amplitude);
-            PhysReplayRecordMessage(kReplaySound, &message, 0x14);
+            PhysReplayRecordMessage(kReplaySound, &message, sizeof(message));
             PlayCollisionSound(gCollisionSoundManagerPtr, &position, first, second, kind, amplitude);
         }
     }

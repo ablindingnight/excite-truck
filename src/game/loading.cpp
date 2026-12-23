@@ -391,8 +391,8 @@ void DrawLoadingScreen(int alpha, f32 t) {
 
         static LocString s_title("Tips:TITLE");
         CalculateTextWidth(gLoadingFont, s_title.Get(), 1.0f);
-        DrawWrappedText(gLoadingTipText, gLoadingFont, -1, 0x11, 0, 20.0f + box_x, box_y - 50.0f, 410.0f, 1.1f * (7.0f / 15.0f),
-                    0.0f, 1.0f);
+        DrawWrappedText(gLoadingTipText, gLoadingFont, -1, 0x11, 0, 20.0f + box_x, box_y - 50.0f, 410.0f,
+                        1.1f * (7.0f / 15.0f), 0.0f, 1.0f);
     }
     // Slide in the 1P race-goals panel (stars, time limit, laps, or saved records).
     if (!gLoadingTutorial && show_goals && GetNumPlayers() == 1) {

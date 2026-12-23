@@ -967,7 +967,7 @@ void PreStepCarBody(CarBody* car) {
                 car->self_right_time = 0.0f;
             } else if (!(FAbs(car->mtx.rot.z.y) > 0.5f)) {
                 f32 side = -car->mtx.rot.x.y;
-                if (FAbs(-car->mtx.rot.x.y) < 0.01f) {
+                if (FAbs(side) < 0.01f) {
                     side = 0.1f;
                 }
                 RVec3 axis;

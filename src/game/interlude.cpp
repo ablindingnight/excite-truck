@@ -748,6 +748,8 @@ void LoadInterlude(const char* name) {
     FreeValueTable(value_table);
 }
 
+void InitInterludeMenus(void);
+
 void ClearInterludeState(void) {
     gInterludeSongNonOverlapping = 0;
     gInterludeFading = 0;
@@ -759,7 +761,6 @@ void ClearInterludeState(void) {
     gInterludeTimeOffset = 0.0f;
     gInterludeMessage.time = -999.0f;
     gInterludeMessage.title = 0;
-    void InitInterludeMenus(void);
     InitInterludeMenus();
 }
 
@@ -770,8 +771,9 @@ void InitInterlude(void) {
     LoadInterlude("intrlude.val");
 }
 
+void EndInterludeEditorMenus(void);
+
 void FreeInterludeActionList(void) {
-    void EndInterludeEditorMenus(void);
     EndInterludeEditorMenus();
     if (gInterludeActionList) {
         delete[] gInterludeActionList;
