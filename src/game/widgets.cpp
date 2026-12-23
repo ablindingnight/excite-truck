@@ -3825,7 +3825,7 @@ TextBox::TextBox(const char* context, UIDesc* desc) : UIWidget(desc) {
     if (!(FAbs(x) <= FLT_EPSILON && FAbs(y) <= FLT_EPSILON && FAbs(z) <= FLT_EPSILON))
         InitTextBoxRotation(this, x, y, z);
 }
-// Deletes its context when it owns it, releases the font and clears the text.
+// Deletes its UI context (asset) when it owns it, releases the font, drops the text pointer and clears the text.
 TextBox::~TextBox(void) {
     if (owned) DeleteUIContext(asset);
     ReleaseGTextFont(font);
@@ -3833,7 +3833,7 @@ TextBox::~TextBox(void) {
     context = 0;
     strcpy(text, "");
 }
-// Gives the text box its own context turned by the three angles (in degrees).
+// Gives the text box its own UI context (asset) turned by the three angles (in degrees).
 void InitTextBoxRotation(TextBox* self, float x, float y, float z) {
     self->owned = 1;
     self->asset = CreateIdentityUIContext();
