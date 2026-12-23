@@ -1,3 +1,6 @@
+// Low-level Wii AX/SPU audio layer (0x802E4D84-0x802E6B48): ARAM sample cache, voice channel pool, WPAD speaker
+// routing, and streaming audio playback. Originally imported from github.com/orangedude27/excite-truck (CC0); now
+// typed C++. Talks to: voicesnd, strmbank, spubank, res, mem, kernel, Revolution AX/WPAD SDK.
 #include "revolution/WPAD/WPAD.h"
 #include "game/kernel.h"
 #include "game/spu.h"
@@ -10,9 +13,6 @@
 #include <revolution/OS/OSAddress.h>
 #include <revolution/OS/OSTime.h>
 
-// Low-level Wii AX/SPU audio layer (0x802E4D84-0x802E6B48): ARAM sample cache, voice channel pool, WPAD speaker
-// routing, and streaming audio playback. Originally imported from github.com/orangedude27/excite-truck (CC0); now
-// typed C++. Talks to: voicesnd, strmbank, spubank, res, mem, kernel, Revolution AX/WPAD SDK.
 #include "game/common.h"
 #include "game/ptrint.h"
 #include "game/res.h"

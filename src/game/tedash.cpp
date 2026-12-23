@@ -1,3 +1,8 @@
+// Terrain editor dashboard (0x802B5B18-0x802B8E50): the debug overlay ("tedash.val") for painting the
+// track's material and road-opacity maps with .tga brushes, browsing object layers and their densities
+// and scales, dumping the world model, and the stats columns other units add. Names are guesses
+// apart from the strings.
+// Talks to: lweight, roadopac, objplace, simpletga, ovlayout, dashhelper, file.
 #include "game/objplace.h"
 #include "game/terrpick.h"
 #include "game/gmat.h"
@@ -6,11 +11,6 @@
 struct UMat;
 #include "game/faninfo.h"
 #include "game/cammgr.h"
-// Terrain editor dashboard (0x802B5B18-0x802B8E50): the debug overlay ("tedash.val") for painting the
-// track's material and road-opacity maps with .tga brushes, browsing object layers and their densities
-// and scales, dumping the world model, and the stats columns other units register. Names are guesses
-// apart from the strings.
-// Talks to: lweight, roadopac, objplace, simpletga, ovlayout, dashhelper, file.
 #include "game/vidsetup.h"
 #include <stdio.h>
 #include "game/strcat.h"

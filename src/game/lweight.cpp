@@ -1,10 +1,10 @@
-#include "game/faninfo.h"
-#include "game/drtex.h"
-#include "game/gxtex.h"
 // Layer weights: the six terrain material weight maps (matmap_b/g/r and
 // matmap2_b/g/r), editor painting into them, and saving them back as two .tga images. Names are
 // guesses apart from the file names and messages.
 // Talks to: texture, drtex, simpletga, res; used by faninfo and the terrain editor.
+#include "game/faninfo.h"
+#include "game/drtex.h"
+#include "game/gxtex.h"
 #include "game/texture.h"
 #include "game/res.h"
 #include <string.h>

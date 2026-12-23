@@ -1,6 +1,3 @@
-#include "game/common.h"
-#include "game/gamelistener.h"
-#include "game/moduletag.h"
 // Career path classes and the career runner: the concrete Path / Bracket / Contest
 // classes behind the abstract event-path interfaces (their constructors, destructors and accessors; the
 // loading code is in eventpath.cpp), the per-slot career points save block, the vehicle list offered for an
@@ -8,6 +5,9 @@
 // from the strings.
 // The career points save chunk is 'PCRR'; RunCareer / RunCareerEvent play the contests.
 // Talks to: eventpath, evpath (screens), eve, driver, ident, unlocks, achieve, gamedo.
+#include "game/common.h"
+#include "game/gamelistener.h"
+#include "game/moduletag.h"
 #include "game/pathcareer.h"
 #include "game/menu.h"
 #include "game/halfblack.h"

@@ -1,8 +1,3 @@
-#include "game/orbit.h"
-#include "game/amaster.h"
-#include "game/race.h"
-#include "game/mem.h"
-#include "game/bound.h"
 // Orbit: the computer trucks' rubber band around the player. orbit.val (the
 // "orbit_table" tuning subtable) lists "role"s, target distances to the player that cycle smoothly between
 // min_lon and max_lon, and a "config" block. Each computer truck takes a free role and steers its speed
@@ -11,6 +6,11 @@
 // and when the player cannot finish in time the "turtle" mode turns it all off. Names are guesses apart
 // from the strings.
 // Talks to: aicar, phystask, amaster, arenabnd, random.
+#include "game/orbit.h"
+#include "game/amaster.h"
+#include "game/race.h"
+#include "game/mem.h"
+#include "game/bound.h"
 #include "game/physics.h"
 #include <stdlib.h>
 #include <string.h>

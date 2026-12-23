@@ -1,7 +1,3 @@
-#include "game/raceopts.h"
-#include "game/cardmg.h"
-#include "game/mem.h"
-#include "game/bound.h"
 // Crush challenge master (0x80171D38-0x80176460): the "crushmaster" game mode. The player hunts AI trucks
 // in an arena before the clock runs out; kills are graded by distance and speed ("cr_kill_ok"/"cr_awesome"),
 // a radar points at the remaining trucks and crushed trucks respawn away from the forbidden zones
@@ -9,6 +5,10 @@
 // ring challenge. Names are guesses apart from the strings.
 // Talks to: amaster, arenabnd, gradesched, ovlayout, stdoverlay, artanim, phystask.
 // CrushResults, CrushMaster, and CrushSubTaskMgr are file-local to this mode.
+#include "game/raceopts.h"
+#include "game/cardmg.h"
+#include "game/mem.h"
+#include "game/bound.h"
 #include "game/physics.h"
 #include <stdio.h>
 #include <string.h>

@@ -1,3 +1,8 @@
+// Fire effects (0x80297D5C-0x8029C1C4): engine fires, ground (ring) fires under burning cars,
+// the big ring fires, boost flames from the rear wheels, exhaust backfire torches drawn as
+// textured cross quads, and event-driven torch fires. Names are guesses apart from the
+// allocation tags, value keys, file names and messages.
+// Talks to: efxman, event, partman, mrender, texture, ground.
 #include "game/event.h"
 #include "game/vec3_inl.h"
 
@@ -6,11 +11,6 @@ struct EfxInfo;
 #include "game/dot.h"
 #include "game/mem.h"
 #include "game/partsys.h"
-// Fire effects (0x80297D5C-0x8029C1C4): engine fires, ground (ring) fires under burning cars,
-// the big ring fires, boost flames from the rear wheels, exhaust backfire torches drawn as
-// textured cross quads, and event-driven torch fires. Names are guesses apart from the
-// allocation tags, value keys, file names and messages.
-// Talks to: efxman, event, partman, mrender, texture, ground.
 #include "game/carmodel.h"
 #include <string.h>
 #include "game/valmatrix_mul.h"

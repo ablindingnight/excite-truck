@@ -1,14 +1,14 @@
+// Track particle emitters (0x8029F03C-0x802A0940): "trkeffect_*" emitter definitions from the track
+// tables (spew counts, spread points, offsets, particle system and/or chunk spawner, fog fade near the
+// camera), the "emitter" instances placed by "partemit.val" (optionally attached to moving objects and
+// always on), and the world events that fire them. Names are guesses apart from the strings.
+// Also screen tints. Talks to: efxman, partman, chunks, event, trkefx, terchunk, world.
 #include "game/chunks.h"
 #include "game/partman.h"
 #include "game/event.h"
 #include "game/mem.h"
 #include "game/partsys.h"
 #include "game/partparams.h"
-// Track particle emitters (0x8029F03C-0x802A0940): "trkeffect_*" emitter definitions from the track
-// tables (spew counts, spread points, offsets, particle system and/or chunk spawner, fog fade near the
-// camera), the "emitter" instances placed by "partemit.val" (optionally attached to moving objects and
-// always on), and the world events that fire them. Names are guesses apart from the strings.
-// Also screen tints. Talks to: efxman, partman, chunks, event, trkefx, terchunk, world.
 #include <string.h>
 #include "game/collvol.h"
 #include "game/common.h"

@@ -6,9 +6,9 @@ A matching decompilation is necessary for this, but not sufficient. The work bel
 
 ## 1. Real types instead of raw offsets
 
-Many units once used raw-offset helpers such as `F32(p, 0x1C)` and `PTR(p, 0x24)` to reach matches quickly. They compile identically, but they lock the code to the Wii's 32-bit memory layout. On a 64-bit target, pointers grow and every later offset shifts.
+Many units once used raw-offset helpers such as `F32(p, 0x1C)` and `PTR(p, 0x24)` to reach matches quickly. They compile identically, but they lock the code to the Wii's 32-bit memory layout. On a 64-bit target, pointers grow and every later offset shifts. Almost all of them are gone: one use of the helpers is left, the `F32(m, 0xC)` read in `AttachedSphereShape::UpdatePosition` in `src/game/sphcoll.cpp` (the `F32` macro is defined there), which also reads a vector at `m + 0x30`.
 
-- Replace raw offsets with real `struct`/`class` definitions as layouts become known. Ghidra struct recovery and cross-references help here.
+- Replace the last helper use (sphcoll) with a real `struct`/`class` field when its layout is known; the few hand casts left (the Bink header at `name + 0x2C`, mem.cpp's block header at `p - 0x10`) want the same treatment, and new code uses real types. Ghidra struct recovery and cross-references help here.
 - Give recovered types and fields descriptive names. Keep an `// offset 0xNN` comment on each field.
 - When a raw-offset form is still needed for a match, note the intended type nearby.
 

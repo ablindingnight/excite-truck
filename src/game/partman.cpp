@@ -1,12 +1,12 @@
-#include "game/partman.h"
-#include "game/mem.h"
-#include "game/partsys.h"
 // Particle manager (0x8028DF58-0x80291784): particle systems built from .val tables ("Max_particles",
 // "Spew_rate", colour/size/alpha ramps...), shared by name with a reference count, kept in a ring buffer
 // of particles per system, sorted by priority bucket and texture for drawing, and drawn as camera-facing
 // quads in batches of eight (plain, animated flipbook, and rotating/shaded variants). Names are guesses
 // apart from the strings.
 // Talks to: efxman, trkefx, texture, mrender, random.
+#include "game/partman.h"
+#include "game/mem.h"
+#include "game/partsys.h"
 #include "game/common.h"
 #include "game/tvtx.h"
 #include "game/plainvec.h"

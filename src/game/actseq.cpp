@@ -1,7 +1,3 @@
-#include "game/actseq.h"
-#include "game/arenabnd.h"
-#include "game/ring.h"
-#include "game/bound.h"
 // Action sequences (0x801D4734-0x801D8FF8): scripted track events from actseq.val (and the event's own
 // action_sequence_file). A sequence holds up to 64 events (obstacles, camera shakes, track effects,
 // sounds, text, ring masters, world morphs, physics paths, surface changes, embedded effects,
@@ -10,6 +6,10 @@
 // and an on-screen text line are shared. Names are guesses apart from the strings.
 // Main type: ActionSequence, with one *_ASE class per event kind.
 // Talks to: phystask (runs inside the physics tick), mgroup (morphs), crushmaster, sound, valtable.
+#include "game/actseq.h"
+#include "game/arenabnd.h"
+#include "game/ring.h"
+#include "game/bound.h"
 #include "game/physics.h"
 #include <string.h>
 #include "game/common.h"

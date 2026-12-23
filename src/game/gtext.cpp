@@ -1,3 +1,8 @@
+// gText (0x80231504-0x80234D44): bitmap fonts ("GTEX" files, byte-swapped when built big-endian), a
+// font tracker with reference counts, UTF-8 string drawing and measuring, escape sequences that draw
+// gArt pictures inline ("esc_seq.val"), outlined text, word-wrapped and vertical text, and a buffer of
+// text drawn later in-game. Names are guesses apart from the strings.
+// Talks to: gart, texture, res, uidraw, mrender; used by every menu and HUD screen.
 #include "game/mem.h"
 #include "game/floatval.h"
 #include "game/vec3_inl.h"
@@ -6,11 +11,6 @@ struct TTHeader;
 #include <stdio.h>
 #include "game/vecmul.h"
 #include "game/gart.h"
-// gText (0x80231504-0x80234D44): bitmap fonts ("GTEX" files, byte-swapped when built big-endian), a
-// font tracker with reference counts, UTF-8 string drawing and measuring, escape sequences that draw
-// gArt pictures inline ("esc_seq.val"), outlined text, word-wrapped and vertical text, and a buffer of
-// text drawn later in-game. Names are guesses apart from the strings.
-// Talks to: gart, texture, res, uidraw, mrender; used by every menu and HUD screen.
 #include "game/common.h"
 #include "game/mrender.h"
 #include "game/res.h"
