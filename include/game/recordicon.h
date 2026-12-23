@@ -8,6 +8,8 @@
 #include "game/gamedb.h"
 #include "game/vehchoice.h"
 
+// Each unit that includes this gets its own copy (frname and recscreen each have one).
+namespace {
 class RecordIcon : public MenuState {
 public:
     RecordIcon(void) {
@@ -37,5 +39,6 @@ static inline void ConfigureRecordChoice(RecordIcon* icon, const VehicleChoice& 
 }
 
 }
+}  // namespace
 
 #endif

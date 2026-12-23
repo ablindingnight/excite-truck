@@ -94,9 +94,7 @@ void HandleRecordsMenu(void) {
 
 // A car icon in a records row: a menu state (__vt__10RecordIcon). Constructed and destroyed inline as the stack array
 // in the records screen.
-namespace {
 #include "game/recordicon.h"
-}  // namespace
 
 // One high score row: score, grade and time text.
 struct ScoreRow {

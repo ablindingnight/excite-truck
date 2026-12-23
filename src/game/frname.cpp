@@ -33,9 +33,7 @@ void* gFriendlyNames;  // the FriendlyNames state on the screen's stack, while t
 
 
 // A record line's car icon menu state (shared layout with recscreen).
-namespace {
 #include "game/recordicon.h"
-}  // namespace
 
 // One stat record line on the friendly-name screen.
 struct RecordLine {
