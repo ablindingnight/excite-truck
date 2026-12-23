@@ -371,7 +371,7 @@ V2 FindClearCrushSpot(const V2* center, int tries, f32 start_radius, f32 radius_
         V2 o;
         o.x = r;
         o.y = 0.0f;
-        Rotate(&o, GetRandomFloatInRange(3, 0.0f, 6.2831855f));
+        Rotate(&o, GetRandomFloatInRange(3, 0.0f, 2.0f * M_PI));
         AddVector2D(&p, center, &o);
         if (IsCrushPositionClear(p)) {
             break;

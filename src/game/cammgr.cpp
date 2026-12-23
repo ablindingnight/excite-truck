@@ -462,7 +462,7 @@ void ResetCameraManager(void) {
         ResetGroundHint(&c->camGroundHint);
         c->prev.pose.rot.Identity();
         c->prev.pose.pos.Set(0.0f, 0.0f, 0.0f);
-        c->prev.fov = 1.5707964f;
+        c->prev.fov = M_PI / 2.0f;
         c->prev.start = -1000.0f;
         c++;
     }
@@ -878,11 +878,11 @@ void UpdateChaseCameraShake(CamRec* c, int idx) {
                     cycles = 9.0f;
                     // Each axis: jitter plus a sine wave, the three waves at slightly different rates.
                     RVec3 w(amp * (GetRandomFloatInRange(0, -DegToRad(3.0f), DegToRad(3.0f)) +
-                                   sinf(6.2831855f * t * cycles) * DegToRad(7.0f)),
+                                   sinf(2.0f * M_PI * t * cycles) * DegToRad(7.0f)),
                             amp * (GetRandomFloatInRange(0, -DegToRad(3.0f), DegToRad(3.0f)) +
-                                   sinf(0.8f * (6.2831855f * t) * cycles) * DegToRad(7.0f)),
+                                   sinf(0.8f * (2.0f * M_PI * t) * cycles) * DegToRad(7.0f)),
                             amp * (GetRandomFloatInRange(0, -DegToRad(3.0f), DegToRad(3.0f)) +
-                                   sinf(1.2f * (6.2831855f * t) * cycles) * DegToRad(7.0f)));
+                                   sinf(1.2f * (2.0f * M_PI * t) * cycles) * DegToRad(7.0f)));
                     Mat3 rot;
                     SetRotVec(&rot, w);
                     Mat3Mul(&c->pose.rot, &c->pose.rot, &rot);

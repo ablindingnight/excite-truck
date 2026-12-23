@@ -324,8 +324,8 @@ void Obstacle::Init(BodyDesc* d) {
         ValVec3 v = start;
         AddBodyCorner(this, v, spring);
         f32 m[9];
-        cs = cos(1.5707964f);
-        f32 sn = sin(1.5707964f);
+        cs = cos(M_PI / 2.0f);
+        f32 sn = sin(M_PI / 2.0f);
         m[0] = cs;
         m[1] = 0.0f;
         m[2] = -sn;

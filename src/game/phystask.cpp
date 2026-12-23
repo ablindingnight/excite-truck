@@ -391,7 +391,7 @@ void UpdatePhysicsTick(void) {
         s32 k = gWorldMorphTestIndex;
         if (k >= 0 && k < 75) {
             f32 now = gPhysicsTime;
-            f32 sn = sin(6.2831855f * (0.25f * now));
+            f32 sn = sin(2.0f * M_PI * (0.25f * now));
             SetWorldMorphWeight(k, 0.5f + 0.5f * sn);
         }
         ProcessAlarmEvents();

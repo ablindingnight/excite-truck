@@ -99,7 +99,7 @@ struct ObjRot {
     }
     void Randomize(const ObjScale& limits) {
         scale = GetRandomFloatInRange(0, limits.min, limits.max);
-        SetRotY(GetRandomFloatInRange(0, 0.0f, 6.2831855f));
+        SetRotY(GetRandomFloatInRange(0, 0.0f, 2.0f * M_PI));
     }
     void SetRotY(f32 angle) {
         rot.SetRotY(angle);
@@ -485,8 +485,8 @@ inline void ObjectPlacer::Draw(ValMatrix* x) {
         f32 t = GetWorldTime();
         ObjRot* r = this->rots;
         for (int k = 0; k < sizeof(this->rots) / sizeof(this->rots[0]); k++, r++) {
-            r->rot.y.x = this->sway * sinf(fmodf(3.1415927f * k / 5.0f + t, 6.2831855f));
-            r->rot.y.z = this->sway * cosf(fmodf(3.1415927f * k / 5.0f + (2.0f * t), 6.2831855f));
+            r->rot.y.x = this->sway * sinf(fmodf(M_PI * k / 5.0f + t, 2.0f * M_PI));
+            r->rot.y.z = this->sway * cosf(fmodf(M_PI * k / 5.0f + (2.0f * t), 2.0f * M_PI));
         }
     }
     BeginTexturedDrawWorld(GetSwlMapTexture());

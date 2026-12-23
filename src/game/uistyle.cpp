@@ -580,9 +580,9 @@ void DrawStyledLabel(int style, f32 x, f32 y, f32 depth, f32 width, f32 height, 
     int effect = alternate ? s->on_text_effect : s->off_text_effect;
     u32 cycleColor = 0xFFFFFFFF;
     if (effect == 5 || effect == 6) {
-        f32 phase = (f32)fmod((double)(2.0f * 3.1415927f * GetElapsedSeconds()), 3.0f * 3.1415927f);
+        f32 phase = (f32)fmod((double)(2.0f * M_PI * GetElapsedSeconds()), 3.0f * M_PI);
         f32 t = 1.0f;
-        if (phase < 3.1415927f) t = 1.0f - (f32)sin((double)phase);
+        if (phase < M_PI) t = 1.0f - (f32)sin((double)phase);
         if (alternate)
             cycleColor = BlendStyleARGB(s->foreground_colors[3], s->foreground_colors[1], t);
         else

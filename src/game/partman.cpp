@@ -636,19 +636,19 @@ extern "C" void ReleasePartTweak(PartTweak* t);
 PartTweak::~PartTweak(void) { ReleasePartTweak(this); }
 
 static inline f32 Wave(f32 a) {
-    f32 x = (f32)fmod(a, 6.2831855f) - 3.1415927f;
+    f32 x = (f32)fmod(a, 2.0f * M_PI) - M_PI;
     if (!(*(u32*)&x & 0x80000000)) {
-        f32 t = 2.0f * x / 3.1415927f - 1.0f;
+        f32 t = 2.0f * x / M_PI - 1.0f;
         return 1.0f - t * t;
     }
     f32 y = -x;
-    f32 t = 2.0f * y / 3.1415927f - 1.0f;
+    f32 t = 2.0f * y / M_PI - 1.0f;
     return -(1.0f - t * t);
 }
 
 extern "C" void RotateParticleAxes(ValVec3* right_axis, ValVec3* up_axis, f32 angle, const ValMatrix* camera_frame) {
     f32 s = Wave(angle);
-    f32 c = Wave(1.5707964f + angle);
+    f32 c = Wave(M_PI / 2.0f + angle);
     right_axis->x = c * camera_frame->rot.x.x + s * camera_frame->rot.y.x;
     right_axis->y = c * camera_frame->rot.x.y + s * camera_frame->rot.y.y;
     right_axis->z = c * camera_frame->rot.x.z + s * camera_frame->rot.y.z;
@@ -965,9 +965,9 @@ void PartSys::DrawRotating(Particle* particle, int n) {
         size = 0.5f * (sizeConst + sizeRamp * age + 0.5f * sizeAccel * Sq(age));
         size = MaxF(size, 0.001f);
         inv = 1.0f / (1.414f * size);
-        f32 ang = 6.2831855f * particle->spin / 256.0f + particle->angVel * age * (angConst + angRamp * t);
-        ang = (f32)fmod(ang, 6.2831855f);
-        ang = 6.2831855f + ang;
+        f32 ang = 2.0f * M_PI * particle->spin / 256.0f + particle->angVel * age * (angConst + angRamp * t);
+        ang = (f32)fmod(ang, 2.0f * M_PI);
+        ang = 2.0f * M_PI + ang;
         ValVec3 pos;
         Integrate(&pos, particle, age);
         ValVec3 a;

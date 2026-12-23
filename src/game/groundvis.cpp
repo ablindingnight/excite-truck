@@ -654,10 +654,10 @@ void BuildVisibleGround(const ValMatrix* cam) {
     f32 fov = GetEffectiveFov();
     f32 hfov = 2.0f * (f32)atan((f32)tan(fov / 2.0f) / aspect);
     gGroundView.coneV.tanHalf = tan(fov / 2.0f);
-    f32 cosV = (f32)sin(1.5707964f - fov / 2.0f);
+    f32 cosV = (f32)sin(M_PI / 2.0f - fov / 2.0f);
     gGroundView.coneV.secHalf = 1.0f / cosV;
     gGroundView.coneH.tanHalf = tan(hfov / 2.0f);
-    f32 cosH = (f32)sin(1.5707964f - hfov / 2.0f);
+    f32 cosH = (f32)sin(M_PI / 2.0f - hfov / 2.0f);
     gGroundView.coneH.secHalf = 1.0f / cosH;
     f32 tmp;
     GetProjectionParams(&tmp, &gGroundView.znear, &gGroundView.zfar, &tmp);

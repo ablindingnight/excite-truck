@@ -489,7 +489,7 @@ public:
         angle = (0.0f);
         speed = (0.0f);
         if (ResourceExists(desc->name)) resource = mrModelLoad(desc->name, 0, 0);
-        if (desc->field9c) speed = (2.0f * 3.1415927f) / (float)desc->field9c;
+        if (desc->field9c) speed = (2.0f * M_PI) / (float)desc->field9c;
         matrix.Identity();
     }
     virtual ~ModelView(void) {
@@ -1039,7 +1039,7 @@ void ArtWidget::Draw(void) {
             if (pulseFrame % 2 == 0) {
                 pulseSpan = (10.0f);
                 double phase = fmod(GetElapsedSeconds(), 1.0);
-                extra = (pulseSpan * ((0.5f) + ((0.5f) * (float)sin((double)((2.0f * 3.1415927f) * (float)phase))))) -
+                extra = (pulseSpan * ((0.5f) + ((0.5f) * (float)sin((double)((2.0f * M_PI) * (float)phase))))) -
                         (pulseSpan / 2.0f);
 
                 DrawArtPictureRect(pulseImage, x - (0.5f) * extra, y + (0.5f) * extra, (0.0f),
@@ -1362,9 +1362,9 @@ CustomText::CustomText(RotatingChoiceDescriptorNew* desc, const char* label, int
         this->pose = 0;
     else {
         ValVec3 rotation;
-        rotation.x = (3.1415927f / 180.0f) * x;
-        rotation.y = (3.1415927f / 180.0f) * y;
-        rotation.z = (3.1415927f / 180.0f) * z;
+        rotation.x = (M_PI / 180.0f) * x;
+        rotation.y = (M_PI / 180.0f) * y;
+        rotation.z = (M_PI / 180.0f) * z;
         TurnEuler(&pose.rot, rotation);
         input.x = -input.x;
         input.y = -input.y;
@@ -3300,8 +3300,8 @@ void CircleList::Draw(void) {
         for (i1 = 0; i1 < count; i1++) {
             total += CalculateTextWidth(font, list->Get(i1, 0), (1.0f));
         }
-        spacing = (((2.0f * 3.1415927f) * radius) - total) / (float)count;
-        scale = (-(2.0f * 3.1415927f)) / (total + (spacing * (float)count));
+        spacing = (((2.0f * M_PI) * radius) - total) / (float)count;
+        scale = (-(2.0f * M_PI)) / (total + (spacing * (float)count));
         CalculateScreenPosition(&x, &y, left, top);
         src = GetTopUIContext();
         dst = CreateUIContext(&src->xf, src->alpha);

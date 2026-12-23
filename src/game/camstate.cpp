@@ -108,7 +108,7 @@ void CalculateCameraPoseFromCar(CamRec* c) {
     TurnEuler(&c->pose.rot, euler);
     if (c->car->look_back) {
         flipEuler.x = 0.0f;
-        flipEuler.y = 3.1415927f;
+        flipEuler.y = M_PI;
         flipEuler.z = 0.0f;
         TurnEuler(&c->pose.rot, flipEuler);
     }
@@ -140,7 +140,7 @@ void UpdateCarMountedCamera(CamRec* p) { UpdateCameraFrame(p); }
 // Camera frame (0x58) = the car-relative frame (0xC0) turned about y by pi and lifted.
 void UpdateCameraFrameFromCar(CamRec* cr) {
     cr->pose = cr->carFrame;
-    RVec3 euler(0.0f, 3.1415927f, 0.0f);
+    RVec3 euler(0.0f, M_PI, 0.0f);
     TurnEuler(&cr->pose.rot, euler);
     RVec3 local_offset(0.0f, 0.8f, 0.0f);
     ValVec3 world_offset;
@@ -150,7 +150,7 @@ void UpdateCameraFrameFromCar(CamRec* cr) {
 
 void UpdateOverheadCamera(int unused, CamRec* cr) {
     cr->pose.Identity();
-    TurnEuler(&cr->pose.rot, RVec3(1.5707964f, 0.0f, 0.0f));
+    TurnEuler(&cr->pose.rot, RVec3(M_PI / 2.0f, 0.0f, 0.0f));
     cr->pose.pos.x = cr->carFrame.pos.x;
     cr->pose.pos.y = cr->carFrame.pos.y;
     cr->pose.pos.z = cr->carFrame.pos.z;

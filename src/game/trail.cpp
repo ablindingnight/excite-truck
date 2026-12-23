@@ -582,7 +582,7 @@ void DustTrail::Impact(const TrailEvent* trail_event) {
         m.y = trail_event->dir;
         CalculateVectorCrossProduct(&m.x, m.y, RVec3(0.0f, 0.0f, 1.0f));
         PSVECCrossProduct(&m.x, &m.y, &m.z);
-        Mat3RotY(&rot, 3.1415927f / n);
+        Mat3RotY(&rot, M_PI / n);
         RVec3 half_vel(0.5f * trail_event->vel.x, 0.0f, 0.5f * trail_event->vel.z);
         ValVec3 c = trail_event->pos;
         c.y += 0.35f;
@@ -936,7 +936,7 @@ void WaterTrail::Emit(const EfxEntry* racer, int wheel) {
     up = 0.2f + 0.09f * body->speed;
     up = MinF(2.5f, up);
     AddScaledVec3(&v, v, body->m.rot.y, up);
-    EmitParticleTrail(sys, &p, &v, -side * EfxRandomFloat(0.0f, 3.1415927f));
+    EmitParticleTrail(sys, &p, &v, -side * EfxRandomFloat(0.0f, M_PI));
 }
 
 void WaterTrail::Init(const char* tex) {
@@ -997,14 +997,14 @@ void MudTrail::Emit(const EfxEntry* racer, int wheel) {
     up = 0.2f + 0.09f * body->speed;
     up = MinF(2.5f, up);
     AddScaledVec3(&v, v, body->m.rot.y, up);
-    EmitParticleTrail(sys, &p, &v, -side * EfxRandomFloat(0.0f, 3.1415927f));
+    EmitParticleTrail(sys, &p, &v, -side * EfxRandomFloat(0.0f, M_PI));
 }
 
 // Emits a particle at the touch point with a random spin when the car's touch phase is full, then advances that phase
 // by 0.1.
 void MudTrail::Touch(const TrailEvent* trail_event) {
     if (Full(touch[trail_event->who])) {
-        EmitParticleTrail(sys, &trail_event->pos, &trail_event->vel, EfxRandomFloat(-3.1415927f, 3.1415927f));
+        EmitParticleTrail(sys, &trail_event->pos, &trail_event->vel, EfxRandomFloat(-M_PI, M_PI));
     }
     Wrap(touch[trail_event->who], 0.1f);
 }

@@ -37,8 +37,8 @@ void ClampSunElevation(ValVec3* d) {
     f32 h = sqrt(Sq(d->x) + Sq(d->z));
     f32 up = -d->y;
     if ((f32)atan(up / h) < kMinSunElevation) {
-        DebugPrint("sky: bad sun direction (%.0f < %.0f degrees); adjusting", 180.0f * (f32)atan(up / h) / 3.1415927f,
-                    180.0f * kMinSunElevation / 3.1415927f);
+        DebugPrint("sky: bad sun direction (%.0f < %.0f degrees); adjusting", 180.0f * (f32)atan(up / h) / M_PI,
+                    180.0f * kMinSunElevation / M_PI);
         d->x = d->x * ((f32)cos(kMinSunElevation) / h);
         d->y = -(f32)sin(kMinSunElevation);
         d->z = d->z * ((f32)cos(kMinSunElevation) / h);

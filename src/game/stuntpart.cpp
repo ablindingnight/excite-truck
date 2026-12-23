@@ -372,7 +372,7 @@ void UpdateStuntReentry(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
         return;
     }
     if (EfxRandomFloat(0.0f, 1.0f) < stunt_part->reentryAmt) {
-        f32 ang = EfxRandomFloat(-3.1415927f, 3.1415927f);
+        f32 ang = EfxRandomFloat(-M_PI, M_PI);
         RVec3 pos = MtxEllipsePoint(&car->m, ang, hx, hz);
         AddScaledVec3(&pos, pos, car->m.rot.y, EfxRandomFloat(0.0f, 2.0f * hy));
         ValVec3 vel = car->vel;
@@ -435,7 +435,7 @@ void DrawStuntSparks(void* cam, const StuntPart* stunt_part, const EfxCar* car) 
             BeginStripDraw(10);
             for (int j = 0; j < 5; j++) {
                 f32 fj = j;
-                f32 ang = 1.5707964f + 1.75f * ((fj - 1.0f) / 5.0f) + (k ? 3.1415927f : 0.0f);
+                f32 ang = M_PI / 2.0f + 1.75f * ((fj - 1.0f) / 5.0f) + (k ? M_PI : 0.0f);
                 if (stunt_part->sparkFlip) {
                     ang *= -1.0f;
                 }
@@ -601,7 +601,7 @@ void FreeUIStuntEmitters(void) {
 }
 
 void EmitUIStuntSpin(const ValMatrix* frame, const ValVec3* vel, f32 radius_x, f32 radius_z, f32 half_height) {
-    f32 ang = EfxRandomFloat(-3.1415927f, 3.1415927f);
+    f32 ang = EfxRandomFloat(-M_PI, M_PI);
     RVec3 pos = MtxEllipsePoint(frame, ang, radius_x, radius_z);
     AddScaledVec3(&pos, pos, frame->rot.y, EfxRandomFloat(0.0f, 2.0f * half_height));
     EmitCopySpin(gStuntEmittersPtr->e0, pos, *vel, 1.0f);

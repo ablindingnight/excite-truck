@@ -82,17 +82,17 @@ void UpdateFlyCam(void) {
     ValVec3 fwd = gFreeCamPose.rot.z;
     fwd.y = 0.0f;
     if (ReadJoyStatus(&pad, 0)) {
-        turn = 3.1415927f;
+        turn = M_PI;
         // As in UpdateDebugCamera, with no boost key here: the boost stays 1.
         f32 t = Ramp(pad.ax7, -1.0f, 1.0f);
         t = Lerp(1.0f, 6.0f, t);
         f32 boost = 1.0f;
         speed = boost * (100.0f * t);
         gFreeCamYaw += turn * (dt * ApplyFlyPadDeadzone(pad.x));
-        if (gFreeCamYaw > 6.2831855f) {
-            gFreeCamYaw -= 6.2831855f;
-        } else if (gFreeCamYaw < -6.2831855f) {
-            gFreeCamYaw += 6.2831855f;
+        if (gFreeCamYaw > (2.0f * M_PI)) {
+            gFreeCamYaw -= 2.0f * M_PI;
+        } else if (gFreeCamYaw < (-2.0f * M_PI)) {
+            gFreeCamYaw += 2.0f * M_PI;
         }
         gFreeCamPitch =
             Clamp(gFreeCamPitch + turn * (dt * ApplyFlyPadDeadzone(pad.y)), -DegToRad(60.0f), DegToRad(60.0f));
@@ -341,7 +341,7 @@ void UpdateDebugCamera(int player) {
         TurnEuler(&gFreeCamPose.rot, lastSpin);
     } else if (pad.info.b & 0x10) {
         // Orbit: the left stick turns about the vertical and tilts, the d-pad moves.
-        const f32 yawUnit = 30.0f * 0.017453292f;
+        const f32 yawUnit = 30.0f * (M_PI / 180.0f);
         ValVec3 yawE;
         ValVec3 pitchE;
         ValVec3 v;

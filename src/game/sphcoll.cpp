@@ -1860,13 +1860,13 @@ void BoxSphereShape::CollideGround(void) {
         f32 sub = this->water_height - this->world_center.y + GetRadius();
         rb->VelAt(&bv, &this->world_center);
         f32 now = gPhysicsTime;
-        f32 ph = fmod(this->world_center.x + 6.2831855f * now / 2.0f, 6.2831855f);
+        f32 ph = fmod(this->world_center.x + (2.0f * M_PI) * now / 2.0f, 2.0f * M_PI);
         f32 s = sin(ph);
         sub += In(1.0f + s);
         if (sub > 0.0f) {
             f32 r = this->radius;
-            f32 area = 3.1415927f * Sq(r);
-            f32 vol = 0.4f * ((4.0f / 3.0f * 3.1415927f) * r * Sq(r));
+            f32 area = M_PI * Sq(r);
+            f32 vol = 0.4f * ((4.0f / 3.0f * M_PI) * r * Sq(r));
             f32 speed = PSVECMag(&bv);
             f32 dk = -area * (500.0f + 10.0f * speed);
             ScaleVector(&drag, bv, dk);

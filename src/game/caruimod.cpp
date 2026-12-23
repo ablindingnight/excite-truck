@@ -311,7 +311,7 @@ void CarUIModel::SetPose(const ValMatrix* f, const f32* wheel_y, const f32* stee
         AddScaledVec3(&w.pos, w.pos, w.rot.y, h);
         if (!left) {
             flip_rotation.x = 0.0f;
-            flip_rotation.y = 3.1415927f;
+            flip_rotation.y = M_PI;
             flip_rotation.z = 0.0f;
             TurnEuler(&w.rot, flip_rotation);
         }
@@ -632,7 +632,7 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
             if (ground + clearance < cam.pos.y) {
                 break;
             }
-            pitch += 1.5707964f / 800.0f;
+            pitch += M_PI / 2.0f / 800.0f;
         }
     } else {
         cam.Identity();
@@ -873,7 +873,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
     time = time + dt;
     if (!model->loaded) {
         if (time > 2.0f) {
-            yaw = yaw + (6.2831855f / 15.0f) * dt;
+            yaw = yaw + (2.0f * M_PI / 15.0f) * dt;
             pitch = Lerp(pitch, 0.197f, 0.02f);
         }
         Camera(x, y, w, h, yaw, pitch);
@@ -911,7 +911,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
         f32 tanHalf, sinHalf;
         GetProjectionParams(&tanHalf, &nearZ, &farZ, &sinHalf);
         if (time > 2.0f) {
-            yaw = yaw + (6.2831855f / 15.0f) * dt;
+            yaw = yaw + (2.0f * M_PI / 15.0f) * dt;
             pitch = Lerp(pitch, 0.197f, 0.02f);
         }
         Camera(x, y, w, h, yaw, pitch);
@@ -1052,7 +1052,7 @@ void CarUIScreen::DrawFloor(f32 a, u32 color) {
     vertices[0].u = 0.0f;
     vertices[0].v = 0.0f;
     vertices[0].color = 0x20FFFFFF;
-    f32 step = 6.2831855f / 150.0f;
+    f32 step = 2.0f * M_PI / 150.0f;
     int i;
     for (i = 0; i < 150; i++) {
         f32 fi = i;

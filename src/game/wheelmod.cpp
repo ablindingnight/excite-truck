@@ -4,6 +4,7 @@
 // state, LOD/shadow drawing, and an animation object that draws an attached car wheel. Names are
 // guesses apart from the strings.
 // Talks to: carmodel, model, res, world, ground.
+#include <math.h>
 #include "game/shadowvol.h"
 #include "game/ground.h"
 #include "game/vec3_inl.h"
@@ -373,7 +374,7 @@ void PoseWheelFromState(WheelMod* wheel, const CarDrawWheel* state, const ValMat
     AddVec3(&wheel->mtx.pos, wheel->mtx.pos, car_frame->pos);
     wheel->mtx.rot = car_frame->rot;
     TurnEuler(&wheel->mtx.rot, RVec3(0.0f, 0.0f, state->camber_angle));
-    TurnEuler(&wheel->mtx.rot, RVec3(0.0f, state->steer + (left ? 0.0f : 3.1415927f), 0.0f));
+    TurnEuler(&wheel->mtx.rot, RVec3(0.0f, state->steer + (left ? 0.0f : M_PI), 0.0f));
     if (!(FAbs(scale - 1.0f) <= FLT_EPSILON)) {
         ScaleVector(&wheel->mtx.rot.x, wheel->mtx.rot.x, scale);
         ScaleVector(&wheel->mtx.rot.y, wheel->mtx.rot.y, scale);

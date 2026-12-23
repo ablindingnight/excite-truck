@@ -472,7 +472,7 @@ extern "C" void SplashCarInWater(EfxCar* car) {
             w.y = 2.0f * EfxRandomFloat(0.0f, a);
             w.z = w.z + EfxRandomFloat(-a, a);
             f32 dir = wheel_pos->x > 0.0f ? 1.0f : -1.0f;
-            EmitParticleTrail(gSplashParticles, &q, &w, -dir * EfxRandomFloat(0.0f, 3.1415927f));
+            EmitParticleTrail(gSplashParticles, &q, &w, -dir * EfxRandomFloat(0.0f, M_PI));
         }
     }
 }
@@ -770,7 +770,7 @@ void SplashWheelInPool(WaterPool* pool, EfxCar* car, int wheel) {
         up = MinF(5.0f, up);
         AddScaledVec3(&v, v, car->m.rot.y, up);
         f32 dir = wheel_pos->x > 0.0f ? 1.0f : -1.0f;
-        EmitParticleTrail(gSplashParticles, &at, &v, -dir * EfxRandomFloat(0.0f, 3.1415927f));
+        EmitParticleTrail(gSplashParticles, &at, &v, -dir * EfxRandomFloat(0.0f, M_PI));
     }
 }
 
@@ -868,7 +868,7 @@ void SplashWheelInShallow(WaterShallow* shallow, EfxCar* car, int wheel) {
         up = MinF(5.0f, up);
         AddScaledVec3(&v, v, car->m.rot.y, up);
         f32 dir = wheel_pos->x > 0.0f ? 1.0f : -1.0f;
-        EmitParticleTrail(gSplashParticles, &at, &v, -dir * EfxRandomFloat(0.0f, 3.1415927f));
+        EmitParticleTrail(gSplashParticles, &at, &v, -dir * EfxRandomFloat(0.0f, M_PI));
     }
 }
 

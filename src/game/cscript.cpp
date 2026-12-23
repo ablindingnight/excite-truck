@@ -2,6 +2,7 @@
 // replays them by interpolation, and drives screenshot "movie" capture over a tick range. Names
 // are guesses apart from the messages and allocation tag.
 // Talks to: camframe, gx (screenshots), cammgr.
+#include <math.h>
 #include "game/cscript.h"
 #include "game/cammgr.h"
 #include "game/gx.h"
@@ -152,7 +153,7 @@ void InterpolateCameraAnimation(CamRec* cam) {
         }
     } else {
         cam->pose.Identity();
-        cam->fov = 1.5707964f;
+        cam->fov = M_PI / 2.0f;
     }
 }
 

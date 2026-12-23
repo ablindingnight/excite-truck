@@ -2,6 +2,7 @@
 // apart from the strings.
 // Also a texture viewer; AppMain starts it when OptModelTest is set (-model_test).
 // Talks to: mrender, texture, keybd, joy, vidsetup.
+#include <math.h>
 #include "game/matrixutil.h"
 #include "game/common.h"
 #include "game/tvtx.h"
@@ -38,7 +39,7 @@ void RunModelTextureViewer(void) {
         SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
         SetRenderClearColor(0xFF7F7F7F);
         ClearRenderScreen(3);
-        SetupCameraProjection(0.2f, 1000.0f, 1.5707964f);
+        SetupCameraProjection(0.2f, 1000.0f, M_PI / 2.0f);
         SetRenderCamera(&view);
         TVtx v[4];
         v[0].u = 0.0f;

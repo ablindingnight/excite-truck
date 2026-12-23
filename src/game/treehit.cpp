@@ -306,7 +306,7 @@ void UpdateTreeShakeAnimations(f32 time) {
                 ValMatrix m = s->mtx;
                 RVec3 a;
                 f32 w = (f32)sin(9.0f * MaxF(t, 0.0f));
-                f32 k = (1.0f - t / 2.0f) * (10.0f * 0.017453292f * w);
+                f32 k = (1.0f - t / 2.0f) * (10.0f * (M_PI / 180.0f) * w);
                 ScaleVector(&a, s->axis, k);
                 TurnOuter(&m.rot, a);
                 *s->tree = m;

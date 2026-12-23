@@ -287,11 +287,11 @@ void GetTipsCamera(ValMatrix* out, f32* out_fov) {
     PSVECCrossProduct(&cam.rot.y, &cam.rot.z, &cam.rot.x);
     t = GetMilliseconds() - gLoadingStartTime;
     f32 phase = (t % 50000) / 50000.0f;
-    f32 angle = 6.2831855f * phase;
+    f32 angle = 2.0f * M_PI * phase;
     k = 5.0f + 20.0f * (-(f32)cos(angle) + 1.0f);
     cam.pos.AddScaled(cam.rot.z, k);
     cam.pos.y = 10.0f + GetGroundHeightNoHint(cam.pos.x, cam.pos.z);
-    fov = 1.5707964f;
+    fov = M_PI / 2.0f;
     if (gTipCamCount > 0) {
         TipCam* tc = &gTipCams[gCurrentTipCam];
         f32 s = 0.001f * (s32)(GetMilliseconds() - gTipCameraStartTime);

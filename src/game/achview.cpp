@@ -206,7 +206,7 @@ public:
         if (ReadJoyStatus(&pad, 0)) {
             f32 plus = (pad.dir & 2) ? 1.0f : 0.0f;
             f32 minus = (pad.dir & 8) ? -1.0f : 0.0f;
-            gTrophyAngle += dt * (3.1415927f * (minus + plus));
+            gTrophyAngle += dt * (M_PI * (minus + plus));
             RVec3 v;
             if (pad.info.b & 0x20) {
                 v = *(const RVec3*)&pad.acc;

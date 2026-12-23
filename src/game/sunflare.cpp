@@ -175,7 +175,7 @@ void DrawFlareSprite(const Sprite* sprite, int sun) {
         u32 color = (alpha << 24) | (sprite->color & 0xFFFFFF);
         if (!sun) {
             f32 sn;
-            f32 a = fmod((p.x - p.y) / 50.0f, 6.2831855f);
+            f32 a = fmod((p.x - p.y) / 50.0f, 2.0f * M_PI);
             sn = sin(a);
             f32 cs = cos(a);
             u.Set(cs, sn, 0.0f);

@@ -112,10 +112,10 @@ void CollVolume::ApplyPackets(const RPacket* cur, const RPacket* b, f32 t, s32* 
     RVec3 prev_rotation;
     CopyBytes(&cur_frame.pos, &cur->pos, 12);
     CopyBytes(&prev_frame.pos, &b->pos, 12);
-    cur_rotation.Set(Deq(cur->rot[0], -6.2831855f, 6.2831855f), Deq(cur->rot[1], -6.2831855f, 6.2831855f),
-                     Deq(cur->rot[2], -6.2831855f, 6.2831855f));
-    prev_rotation.Set(Deq(b->rot[0], -6.2831855f, 6.2831855f), Deq(b->rot[1], -6.2831855f, 6.2831855f),
-                      Deq(b->rot[2], -6.2831855f, 6.2831855f));
+    cur_rotation.Set(Deq(cur->rot[0], -2.0f * M_PI, 2.0f * M_PI), Deq(cur->rot[1], -2.0f * M_PI, 2.0f * M_PI),
+                     Deq(cur->rot[2], -2.0f * M_PI, 2.0f * M_PI));
+    prev_rotation.Set(Deq(b->rot[0], -2.0f * M_PI, 2.0f * M_PI), Deq(b->rot[1], -2.0f * M_PI, 2.0f * M_PI),
+                      Deq(b->rot[2], -2.0f * M_PI, 2.0f * M_PI));
     SetRotVec(cur_frame.rot, cur_rotation);
     SetRotVec(prev_frame.rot, prev_rotation);
     LerpRMtx(&mtx, &cur_frame, &prev_frame, t);
@@ -148,9 +148,9 @@ s32 CollVolume::FillPacket(RPacket* p) {
     RVec3 v;
     p->pos = mtx.pos;
     MtxToRotVec(mtx.rot, &v);
-    p->rot[0] = 0.5f + LerpRange(-6.2831855f, 6.2831855f, 0.0f, 65535.0f, v.x);
-    p->rot[1] = 0.5f + LerpRange(-6.2831855f, 6.2831855f, 0.0f, 65535.0f, v.y);
-    p->rot[2] = 0.5f + LerpRange(-6.2831855f, 6.2831855f, 0.0f, 65535.0f, v.z);
+    p->rot[0] = 0.5f + LerpRange(-2.0f * M_PI, 2.0f * M_PI, 0.0f, 65535.0f, v.x);
+    p->rot[1] = 0.5f + LerpRange(-2.0f * M_PI, 2.0f * M_PI, 0.0f, 65535.0f, v.y);
+    p->rot[2] = 0.5f + LerpRange(-2.0f * M_PI, 2.0f * M_PI, 0.0f, 65535.0f, v.z);
     return 0x14;
 }
 

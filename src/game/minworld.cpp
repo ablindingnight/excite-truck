@@ -48,7 +48,7 @@ extern "C" {
 
 // A frame at a random angle on the ring (radius 325), 4 above the ground there.
 void GetRandomRingFrame(ValMatrix* ring_frame) {
-    f32 a = GetRandomFloatInRange(0, 0.0f, 6.2831855f);
+    f32 a = GetRandomFloatInRange(0, 0.0f, 2.0f * M_PI);
     V2 d;
     d.x = 1.0f;
     d.y = 0.0f;
@@ -189,7 +189,7 @@ void UpdateMinWorldSlots(void) {
         GVec4 drop(w->suspension_travel);
         s->spin = w->wheel_angles;
         for (j = 0; j < 4; j++) {
-            s->spin[j] = fmod(6.2831855f + s->spin[j], 6.2831855f);
+            s->spin[j] = fmod(2.0f * M_PI + s->spin[j], 2.0f * M_PI);
             RVec3 p(c[j].x, c[j].y, c[j].z);
             s->wheelY[j] = p.y + drop[j];
         }

@@ -249,7 +249,7 @@ public:
         const RVec3& pos = track_obj->pos;
         SubtractVec3(&dir, pos, cam->pos);
         NormalizeVec3(&dir);
-        int seg = (int)(32.0f * (-TrackAtan2(dir.x, dir.z) / 6.2831855f));
+        int seg = (int)(32.0f * (-TrackAtan2(dir.x, dir.z) / (2.0f * M_PI)));
         if (seg < 0) {
             seg += 32;
         }
@@ -333,7 +333,7 @@ public:
         ny = -yy;
         if ((f32)atan(ny / h) < kMinSunElevation) {
             DebugPrint("trackmod: bad sun direction (%.0f < %.0f degrees); adjusting",
-                       180.0f * (f32)atan(ny / h) / 3.1415927f, 180.0f * kMinSunElevation / 3.1415927f);
+                       180.0f * (f32)atan(ny / h) / M_PI, 180.0f * kMinSunElevation / M_PI);
             d.x *= (f32)cos(kMinSunElevation) / h;
             d.y = -(f32)sin(kMinSunElevation);
             d.z *= (f32)cos(kMinSunElevation) / h;

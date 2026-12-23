@@ -70,9 +70,9 @@ void DrawBoats(void) {
         ValVec3 off;
         f32 bob;
         frame.Identity();
-        bob = sin(3.1415927f * (boat.phase + gPhysicsTime));
+        bob = sin(M_PI * (boat.phase + gPhysicsTime));
         f32 now = gPhysicsTime;
-        f32 s = sin(0.5f * (3.1415927f * (boat.phase + now)));
+        f32 s = sin(0.5f * (M_PI * (boat.phase + now)));
         roll = DegToRad(6.0f * s);
         ang.x = roll;
         ang.y = 0.0f;

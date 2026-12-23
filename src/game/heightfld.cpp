@@ -399,8 +399,8 @@ GroundHeader* GenerateHeightField(void) {
             f32 a = 15.0f;
             w = gFakeHeightfield.w;
             for (int n = w / 2; n > 16; n /= 2) {
-                h += a * (1.0f + (f32)sin(6.2831855f * ((f32)(z * 2) / n)));
-                h += a * (1.0f + (f32)cos(6.2831855f * ((f32)(x * 2) / n)));
+                h += a * (1.0f + (f32)sin(2.0f * M_PI * ((f32)(z * 2) / n)));
+                h += a * (1.0f + (f32)cos(2.0f * M_PI * ((f32)(x * 2) / n)));
                 a *= 0.6f * k;
             }
             gFakeHeightfield.data[w * x + z] = h;

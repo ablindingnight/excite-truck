@@ -164,7 +164,7 @@ void InitTrackMapCircle(void) {
         gTrackMapCircle[i].x = cos(a);
         gTrackMapCircle[i].y = sin(a);
         gTrackMapCircle[i].z = 0.0f;
-        a += 6.2831855f / 20.0f;
+        a += 2.0f * M_PI / 20.0f;
     }
     gTrackMapCircle[20].x = 0.0f;
     gTrackMapCircle[20].y = 0.0f;

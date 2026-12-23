@@ -222,8 +222,8 @@ f32 GetWaterSpeedScale(void) {
 
 f32 get_surface_wave_alpha(f32 x) {
     PtTable t = {{
-        {0.0f, 0.6f}, {0.2f * 3.1415927f, 0.4f}, {0.4f * 3.1415927f, 0.0f}, {3.1415927f, 0.0f},
-        {1.7f * 3.1415927f, 1.0f}, {1.9f * 3.1415927f, 1.0f}, {6.2831855f, 0.6f},
+        {0.0f, 0.6f}, {0.2f * M_PI, 0.4f}, {0.4f * M_PI, 0.0f}, {M_PI, 0.0f},
+        {1.7f * M_PI, 1.0f}, {1.9f * M_PI, 1.0f}, {2.0f * M_PI, 0.6f},
     }};
     for (unsigned int i = 1; i < 7; i++) {
         if (t.p[i].x > x) {
@@ -240,12 +240,12 @@ void DrawSurfWaves(void) {
     f32 k = GetWaterSpeedScale();
     gSurfWavePhase += k * GetWorldFrameTime();
     RingTable rings = {{
-        {0.65f, 0.0f, 0.0f}, {0.65f, 0.25f, 0.66f * 3.1415927f}, {0.65f, 0.5f, 1.33f * 3.1415927f},
+        {0.65f, 0.0f, 0.0f}, {0.65f, 0.25f, 0.66f * M_PI}, {0.65f, 0.5f, 1.33f * M_PI},
     }};
     PushCameraDepthScale(1.01f);
     EnableTextureMatrix();
     for (u32 i = 0; i < 3; i++) {
-        f32 a = fmod(gSurfWavePhase + rings.r[i].phase, 6.2831855f);
+        f32 a = fmod(gSurfWavePhase + rings.r[i].phase, 2.0f * M_PI);
         f32 h = LerpRange(-1.0f, 1.0f, 0.0f, 1.0f - rings.r[i].scale, cos(a));
         TexMtx m = {{{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f, 0.0f}}};
         f32 top = h + rings.r[i].scale;
@@ -513,7 +513,7 @@ inline void Skybox::RenderSides(void) {
         for (int i = 0; i < 6; i++) {
             BeginRenderTarget(faces[i]);
             SetRenderToTexture(faces[i], 0);
-            Perspective p(1.0f, 2000.0f, 1.5707964f);
+            Perspective p(1.0f, 2000.0f, M_PI / 2.0f);
             Viewport vp(0, 0, 0x100, 0x100);
             ValMatrix save;
             GetRenderCamera(&save);

@@ -718,7 +718,7 @@ void InitializeGraphicsContext(void) {
     ValV3 dir(0.0f, -1.0f, 0.0f);
     SetGxLightDirection(&dir, 1.0f);
     SetGxViewport(0, 0, gScreenWidth, gScreenHeight);
-    SetGxProjection(0.5f, 1000.0f, 1.5707964f, 1.0f);
+    SetGxProjection(0.5f, 1000.0f, M_PI / 2.0f, 1.0f);
     ValMatrix cam;
     cam.Identity();
     SetGxCamera(&cam);

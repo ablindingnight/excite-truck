@@ -2,6 +2,7 @@
 #define GAME_MATHUTIL_H
 
 // Small scalar helpers the game expands inline in many units, each defined once here. Helper names unproven.
+#include <math.h>
 #include "types.h"
 #include "game/argb.h"
 
@@ -22,7 +23,7 @@ inline f32 Sq(f32 x) { return x * x; }
 inline u32 AlphaRGB(f32 a, u32 rgb) { return ((int)(255.0f * a) << 24) | rgb; }
 // a product whose second factor arrives as an inline parameter (keeps the variable first)
 inline f32 Mul(f32 a, f32 b) { return a * b; }
-inline f32 DegToRad(f32 d) { return 0.017453292f * d; }
+inline f32 DegToRad(f32 d) { return (M_PI / 180.0f) * d; }
 
 #include "game/maxf.h"
 inline int MaxI(int a, int b) { return a > b ? a : b; }

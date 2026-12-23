@@ -1751,7 +1751,7 @@ void BetaCar::DrawHud(ILayout* layout, int view) const {
     if (!IsTutorialTaskActive() && gCarBodyCount > 1 && pts > shownInt && grade <= GetPassingGrade() && grade >= 0) {
         TextElem* t = layout->Find("high_score_title");
         if (t) {
-            f32 phase = 6.2831855f * countUp / 0.5f;
+            f32 phase = 2.0f * M_PI * countUp / 0.5f;
             TextElem e = *t;
             e.color = LerpPackedColor(0xFFFFFF00, 0xFF00FF00, 0.5f + 0.5f * (f32)sin(phase));
             DrawTextElemDefault(&e);
@@ -2586,7 +2586,7 @@ static inline void UpdateBump(Token* token) {
         frame.pos.x = token->pos.x;
         frame.pos.y = token->pos.y;
         frame.pos.z = token->pos.z;
-        angle = BumpAngle(3.1415927f, gPhysicsTime);
+        angle = BumpAngle(M_PI, gPhysicsTime);
         c = cosf(angle);
         s = sin(angle);
         frame.rot.x.x = c;
@@ -2617,7 +2617,7 @@ inline void Pickup::Update(void) {
         f32 ang;
         f32 w;
         f32 time = gPhysicsTime;
-        w = (f32)sin(6.2831855f * (f32)fmod(gSpinTriggerWobbleSpeed * time, 1.0));
+        w = (f32)sin(2.0f * M_PI * (f32)fmod(gSpinTriggerWobbleSpeed * time, 1.0));
         w *= DegToRad(30.0f);
         ang = w + this->angle;
         body->pos.x = this->pos.x;
@@ -2900,7 +2900,7 @@ inline void Pickup::DrawQuestion(Color col) {
     int old_light = SetRenderLightColor(0);
     RVec3 at;
     at = RVec3(pos.x, 1.25f + pos.y, pos.z);
-    f32 angle = 6.2831855f * (f32)fmod(0.5f * GetWorldTime(), 1.0);
+    f32 angle = 2.0f * M_PI * (f32)fmod(0.5f * GetWorldTime(), 1.0);
     ValMatrix m;
     m.pos = at;
     m.rot.SetRotY(angle);
@@ -2939,8 +2939,8 @@ inline void DrawMorph(const RVec3& pos, int tex, int realClock) {
     s32* ring;
     p.Set(pos.x, pos.y, pos.z);
     t = realClock ? 0.001f * GetMilliseconds() : GetWorldTime();
-    a1 = 6.2831855f * (f32)fmod(1.5f * t, 1.0);
-    a2 = 6.2831855f * (f32)fmod(0.5f * t, 1.0);
+    a1 = 2.0f * M_PI * (f32)fmod(1.5f * t, 1.0);
+    a2 = 2.0f * M_PI * (f32)fmod(0.5f * t, 1.0);
     ring = &gSpinTriggerModel;
     s = 0.75f;
     sc.SetScale(s);
@@ -2977,7 +2977,7 @@ inline void DrawMorph(const RVec3& pos, int tex, int realClock) {
     } else {
         DrawWholeModel(*ring, &b);
     }
-    q.SetRotY(1.5707964f);
+    q.SetRotY(M_PI / 2.0f);
     Mat3Mul(&b.rot, &b.rot, &q);
     Mat3Mul(&a.rot, &a.rot, &q);
     s *= 0.75f;

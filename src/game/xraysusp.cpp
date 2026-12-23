@@ -137,7 +137,7 @@ void DrawXraySuspensionSide(XraySide* suspension_side, const ValMatrix* root, co
     w.pos.AddScaled(root->rot.x, k);
     hub = w;
     if (suspension_side->side > 0.0f) {
-        TurnEuler(&hub.rot, RVec3(0.0f, 3.1415927f, 0.0f));
+        TurnEuler(&hub.rot, RVec3(0.0f, M_PI, 0.0f));
     }
     DrawWholeModel(suspension_side->hub, &hub);
     f32 quarter = DegToRad(45.0f);

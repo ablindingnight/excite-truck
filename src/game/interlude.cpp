@@ -419,7 +419,7 @@ f32 TruncateToHundredths(f32 t) {
 
 int FloatsNearlyEqual(f32 a, f32 b) { return NearZero(a - b); }
 
-f32 RadiansToDegrees(f32 x) { return 180.0f * x / 3.1415927f; }
+f32 RadiansToDegrees(f32 x) { return 180.0f * x / M_PI; }
 
 int IsInterludeCarInMask(u32 mask, int car) { return (mask & (1 << car)) != 0; }
 
@@ -788,9 +788,9 @@ void ResetInterlude(void) {
     memset(&gInterludePlayer, 0, sizeof(gInterludePlayer));
     PlayerState* player_state = &gInterludePlayer;
     player_state->play.rot.Identity();
-    player_state->play.fov = 1.5707964f;
+    player_state->play.fov = M_PI / 2.0f;
     player_state->prev.Identity();
-    player_state->prevFov = 1.5707964f;
+    player_state->prevFov = M_PI / 2.0f;
     gInterludeMessage.time = -999.0f;
     gInterludeMessage.title = 0;
     if (gInterludeEventCount == 0) {

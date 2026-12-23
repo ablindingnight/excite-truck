@@ -139,7 +139,7 @@ inline void RotateV2By90(V2* v) {
 
 inline void RotateVector2D(V2* v, f32 a) { Rotate2D(v, a); }
 
-inline f32 ConvertDegreesToRadians(f32 deg) { return 0.017453292f * deg; }
+inline f32 ConvertDegreesToRadians(f32 deg) { return (M_PI / 180.0f) * deg; }
 
 inline void FillA(Shadow* shadow, ValueNode* node, const ValMatrix* object_frame) {
     V2C org;

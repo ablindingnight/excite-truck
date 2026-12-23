@@ -510,7 +510,7 @@ void HermiteDrone::UpdateReverse(f32 dt) {
             Mtx33 m;
             Mtx33 r;
             WriteQuaternionMatrix(m, &q1);
-            r.SetRotY(3.1415927f);
+            r.SetRotY(M_PI);
             Mat3Mul(&m, &r, &m);
             MtxToQuat(m, &q1);
         }

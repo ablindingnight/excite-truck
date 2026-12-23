@@ -267,13 +267,13 @@ void UpdateJoystickInput(Remote* remote, const KPADStatus* status) {
     remote->status.dir = d;
     remote->angle = -(f32)atan2(x, y);
     f32 ang = remote->angle;
-    if (ang > 3.1415927f) {
-        ang -= 6.2831855f;
-    } else if (ang < -3.1415927f) {
-        ang += 6.2831855f;
+    if (ang > M_PI) {
+        ang -= 2.0f * M_PI;
+    } else if (ang < -M_PI) {
+        ang += 2.0f * M_PI;
     }
     remote->status.x = CalculateSteerResponse(Clamp1(-2.0f * status->acc.z));
-    remote->status.y = Clamp1((1.0f / 6.0f) * (-8.0f * ang / 3.1415927f));
+    remote->status.y = Clamp1((1.0f / 6.0f) * (-8.0f * ang / M_PI));
     remote->status.buttons[1] = (hold >> 9) & 1;
     remote->status.buttons[0] = (hold >> 8) & 1;
     remote->status.buttons[4] = (hold >> 11) & 1;

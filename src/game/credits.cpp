@@ -252,7 +252,7 @@ inline void CreditFontGroupFields::Spawn(const ValPoint& position) {
         f32 speed = GetRandomFloatInRange(6, desc.speedMin, desc.speedMax);
         glyph->velocity.x = speed * (f32)cos((f64)angle);
         glyph->velocity.y = speed * (f32)sin((f64)angle);
-        glyph->angle = GetRandomFloatInRange(6, (0.0f), (6.2831855f));
+        glyph->angle = GetRandomFloatInRange(6, (0.0f), (2.0f * M_PI));
         glyph->angularVelocity = GetRandomFloatInRange(6, desc.spinMin, desc.spinMax);
         glyph->remaining = desc.lifetime;
         glyph->glyph = RandomInt(6, CountArtSetPictures(resource));
@@ -263,8 +263,8 @@ void SpawnCreditsFire(f32 x, f32 y);
 
 
 const char* gCreditsMovie = "credits.bik";
-extern const CreditTextDescFields gCreditsFire={"cred_fire.art",3.1415927f/3.0f,2.0f*3.1415927f/3.0f,100.0f,200.0f,0.0f,200.0f,0.0f,0.0f,128,0.3f,0.5f,0.01f,1.5f,0.8f};
-CreditTextDescFields gCreditsSmoke={"cred_smoke.art",3.0f*3.1415927f/7.0f,4.0f*3.1415927f/7.0f,30.0f,40.0f,-50.0f,0.0f,-3.1415927f/6.0f,3.1415927f/6.0f,1024,0.4f,1.5f,0.3f,0.5f,1.0f};
+extern const CreditTextDescFields gCreditsFire={"cred_fire.art",M_PI/3.0f,2.0f*M_PI/3.0f,100.0f,200.0f,0.0f,200.0f,0.0f,0.0f,128,0.3f,0.5f,0.01f,1.5f,0.8f};
+CreditTextDescFields gCreditsSmoke={"cred_smoke.art",3.0f*M_PI/7.0f,4.0f*M_PI/7.0f,30.0f,40.0f,-50.0f,0.0f,-M_PI/6.0f,M_PI/6.0f,1024,0.4f,1.5f,0.3f,0.5f,1.0f};
 f32 gCreditsHoldTime = 1.5f;
 }
 

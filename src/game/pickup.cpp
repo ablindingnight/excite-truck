@@ -428,7 +428,7 @@ void UpdatePickupSpinFrames(void) {
     f32 sub = gPhysicsTickAlpha;
     f32 t = (1.0f / 59.94f) * ((f32)gPhysicsFrame + sub);
     for (i = 0; i < 16; i++) {
-        m->rot.SetRotY(6.2831855f * (t + (f32)i / 16.0f));
+        m->rot.SetRotY(2.0f * M_PI * (t + (f32)i / 16.0f));
         m++;
     }
 }

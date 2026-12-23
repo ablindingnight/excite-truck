@@ -83,7 +83,7 @@ void UpdateWeatherLightning(void) {
         if (w->lightning == 1 || gForceLightning) {
             if (RandomInt(4, 10) < 6 || gForceLightning) {
                 w->lightning = 2;
-                w->angle = GetRandomFloatInRange(4, 0.0f, 6.2831855f);
+                w->angle = GetRandomFloatInRange(4, 0.0f, 2.0f * M_PI);
             } else {
                 w->lightning = 3;
                 w->thunderAt = now + GetRandomFloatInRange(4, 0.5f, 1.5f);

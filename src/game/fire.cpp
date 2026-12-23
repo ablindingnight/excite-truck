@@ -892,7 +892,7 @@ void BigRingMan::Make(BigRing* ring, const ValMatrix* frame, f32 radius) {
     ring->emitter = CreateParticleSystem(&particles, "ring fire", gFireTextureName);
     int n = MIN((int)(4.0f * radius), 12);
     n = MAX(n, 1);
-    rot.SetRotZ(6.2831855f / n);
+    rot.SetRotZ(2.0f * M_PI / n);
     Mat3 basis = frame->rot;
     for (int i = 0; i < n; i++) {
         AddScaledVec3(&ring->pts[i], frame->pos, basis.y, radius);

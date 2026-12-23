@@ -555,12 +555,12 @@ void SetupCameraProjection(f32 near, f32 far, f32 fov) {
     gCameraSinHalfFov = s;
     gCameraTanHalfFov = t;
     gProjectionScale = t;
-    f32 a = sin(1.5707964f - fov / 2);
+    f32 a = sin(M_PI / 2.0f - fov / 2);
     gCameraSecHalfFov = 1.0f / a;
     gCameraTanHalfFovY = gCameraTanHalfFov / gViewportAspect;
     f32 v = atan(gCameraTanHalfFovY);
     f32 fovY = 2.0f * v;
-    gCameraSecHalfFovY = 1.0f / (f32)sin(1.5707964f - fovY / 2);
+    gCameraSecHalfFovY = 1.0f / (f32)sin(M_PI / 2.0f - fovY / 2);
     f32 aspect = is2D ? 1.0f : gWidescreenScale / gLetterboxScale;
     SetGxProjection(gCameraNear, gCameraFar, fov, aspect);
     SetTextureSizeScale(gViewportWidth, gCameraTanHalfFov);
@@ -634,7 +634,7 @@ void DrawLetterboxBars(int bars) {
     if (gLetterbox) {
         SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
         ClearRenderScreen(2);
-        SetupCameraProjection(gCameraNear, gCameraFar, 1.5707964f);
+        SetupCameraProjection(gCameraNear, gCameraFar, M_PI / 2.0f);
     }
     if ((gWidescreenDisplay || gLetterbox) && bars) {
         int side = (gScreenWidth - (int)(0.5f + gScreenWidth * gWidescreenScale)) / 2;

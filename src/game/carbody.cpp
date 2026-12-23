@@ -231,7 +231,7 @@ void BuildEngineTorqueCurve(EngineCurve* curve, const f32* v) {
     curve->loC = peak2 + b * Sq(peakRpm);
 }
 // Not called; it keeps its constant in place among the unit's constants. Helper name unproven.
-static f32 RpmFromRad(f32 angular_speed) { return angular_speed / (6.2831855f / 60.0f); }
+static f32 RpmFromRad(f32 angular_speed) { return angular_speed / (2.0f * M_PI / 60.0f); }
 
 void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* cfg, f32 power_scale, f32 torque_rpm_scale,
                                 f32 power_rpm_scale) {
@@ -1499,7 +1499,7 @@ void PreStepCarBody(CarBody* car) {
         } else {
             if (car->air_spin_direction) {
                 f32 sgn = car->air_spin_direction == 1 ? -1.0f : 1.0f;
-                yaw = (10.0f * 6.2831855f) * sgn;
+                yaw = (10.0f * (2.0f * M_PI)) * sgn;
                 ValVec3 fwd = car->mtx.rot.z;
                 fwd.y = 0.0f;
                 ValVec3 v = dir;
@@ -1781,9 +1781,9 @@ void StepCarBodies(void) {
             a = car->wheels[wh].spin;
             f32 s1[4] = {0};
             f32 s0[4] = {0};
-            s1[wh] = (a - 6.2831855f) * ((a - 3.1415927f) * (0.09829f * a)) * DegToRad(5.0f);
-            b = fmod(1.5707964f + a, 6.2831855f);
-            s0[wh] = -((b - 6.2831855f) * ((b - 3.1415927f) * (0.09829f * b))) * DegToRad(5.0f);
+            s1[wh] = (a - (2.0f * M_PI)) * ((a - M_PI) * (0.09829f * a)) * DegToRad(5.0f);
+            b = fmod(M_PI / 2.0f + a, 2.0f * M_PI);
+            s0[wh] = -((b - (2.0f * M_PI)) * ((b - M_PI) * (0.09829f * b))) * DegToRad(5.0f);
             x->toe_offsets = MVec4(s1[0], s1[1], s1[2], s1[3]);
             x->camber_angles = MVec4(s0[0], s0[1], s0[2], s0[3]);
         }
@@ -1828,7 +1828,7 @@ void StepCarBodies(void) {
             c->controls);  // never read: retail copies c->controls here too (dead stores in its frame); name unproven
         GVec4 rpm(c->engine_state);
         GVec4 w6(x->wheel_radii);
-        car->engineRpm = rpm.x / (6.2831855f / 60.0f);
+        car->engineRpm = rpm.x / (2.0f * M_PI / 60.0f);
         f32 rpmT = car->engineRpm;
         car->speed = PSVECMag(&car->vel);
         car->forwardSpeed = PSVECDotProduct(&car->vel, &car->mtx.rot.z);
@@ -1841,10 +1841,10 @@ void StepCarBodies(void) {
             CbWheel* w = &car->wheels[j];
             f32 load = w0[j];
             w->load = load;
-            f32 loadN = load / (6.2831855f / 60.0f);
+            f32 loadN = load / (2.0f * M_PI / 60.0f);
             w->loadN = loadN;
             w->spin = w1[j];
-            w1[j] = fmod(6.2831855f + w1[j], 6.2831855f);
+            w1[j] = fmod(2.0f * M_PI + w1[j], 2.0f * M_PI);
             w->prevSlip = w->slip;
             w->slip = w2[j];
             w->steer = asin(steer * w4[j] + w3[j]);
@@ -2025,10 +2025,10 @@ void StepCarBodies(void) {
         f32 wa;
         f32 gw = elem->engine_torque;
         f32 rx;
-        if (rpm.x > 500.0f * 6.2831855f / 60.0f) {
+        if (rpm.x > 500.0f * (2.0f * M_PI) / 60.0f) {
             rx = rpm.x;
         } else {
-            rx = 500.0f * 6.2831855f / 60.0f;
+            rx = 500.0f * (2.0f * M_PI) / 60.0f;
         }
         rpm.x = rx;
         rpm.w = gw;
@@ -2774,14 +2774,14 @@ void CarBody::ApplyPackets(const RPacket* cur_, const RPacket* prev_, f32 t, s32
         f32 s0 = PkUnpack(prev_wheel[2], 255.0f, 0.0f, 2.0f);
         f32 s1 = PkUnpack(cur_wheel[2], 255.0f, 0.0f, 2.0f);
         w->prevSlip = w->slip = Lerp(s1, s0, t);
-        f32 a1 = PkUnpack(cur_wheel[0], 255.0f, -6.2831855f, 6.2831855f);
-        f32 a0 = PkUnpack(prev_wheel[0], 255.0f, -6.2831855f, 6.2831855f);
+        f32 a1 = PkUnpack(cur_wheel[0], 255.0f, -2.0f * M_PI, 2.0f * M_PI);
+        f32 a0 = PkUnpack(prev_wheel[0], 255.0f, -2.0f * M_PI, 2.0f * M_PI);
         if (a0 > a1) {
-            if (a0 - a1 > 3.1415927f) {
-                a1 += 6.2831855f;
+            if (a0 - a1 > M_PI) {
+                a1 += 2.0f * M_PI;
             }
-        } else if (a1 - a0 > 3.1415927f) {
-            a0 += 6.2831855f;
+        } else if (a1 - a0 > M_PI) {
+            a0 += 2.0f * M_PI;
         }
         w->spin = Lerp(a1, a0, t);
         f32 l0 = PkUnpack(prev_wheel[1], 255.0f, -100.0f, 100.0f);
@@ -2849,7 +2849,7 @@ s32 CarBody::FillPacket(RPacket* pk_) {
             flags |= 1;
         }
         out[2] = Pack(w->slip, 0.0f, 2.0f, 255.0f);
-        out[0] = Pack(w->spin, -6.2831855f, 6.2831855f, 255.0f);
+        out[0] = Pack(w->spin, -2.0f * M_PI, 2.0f * M_PI, 255.0f);
         out[1] = Pack(w->load, -100.0f, 100.0f, 255.0f);
         out[3] = Pack(w->comp, 0.0f, 10.0f, 255.0f);
         out[4] = flags;

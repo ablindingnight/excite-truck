@@ -109,7 +109,7 @@ void SelectSkyTextureByElevation(ValVec3 dir) {
     f32 s = 1.0f / m;
     ScaleVector(&dir, dir, s);
     f32 y = -dir.y;
-    f32 elev = 180.0f * (f32)asin(MaxF(0.0f, y)) / 3.1415927f;
+    f32 elev = 180.0f * (f32)asin(MaxF(0.0f, y)) / M_PI;
     GXTex* result = 0;
     for (int i = 1; i < gEnvTextures.count; i++) {
         if (gEnvTextures[i].idx > elev) {
@@ -177,11 +177,11 @@ void DrawEnvMapSky(const ValVec3* v, const ValMatrix* f, ValMatrix* out) {
         p.y = 128.0f * 1.414213f;
         Rotate2D(&p, angle);
         AddStripDrawVertex(p.x, 0.0f, p.y, (0.5f - 0.5f * 1.414213f), (0.5f - 0.5f * 1.414213f), -1, 0);
-        Rotate2D(&p, -1.5707964f);
+        Rotate2D(&p, -M_PI / 2.0f);
         AddStripDrawVertex(p.x, 0.0f, p.y, (0.5f + 0.5f * 1.414213f), (0.5f - 0.5f * 1.414213f), -1, 0);
         ScaleVector2f(&p, &p, -1.0f);
         AddStripDrawVertex(p.x, 0.0f, p.y, (0.5f - 0.5f * 1.414213f), (0.5f + 0.5f * 1.414213f), -1, 1);
-        Rotate2D(&p, 1.5707964f);
+        Rotate2D(&p, M_PI / 2.0f);
         AddStripDrawVertex(p.x, 0.0f, p.y, (0.5f + 0.5f * 1.414213f), (0.5f + 0.5f * 1.414213f), -1, 1);
         EndStripDraw();
     }
@@ -218,7 +218,7 @@ void DrawEnvironmentRings(ValMatrix* m) {
         for (i = 0; i < 20; i++) {
             V2 p;
             f32 sx, sy;
-            a = 3.1415927f * (i * 2) / 20.0f;
+            a = M_PI * (i * 2) / 20.0f;
             p.x = 0.0f;
             ValVec3 w;
             p.y = dist;
@@ -328,7 +328,7 @@ void RenderEnvMap(const ValMatrix* cam, const ValVec3* position, int objects) {
         SetOverheadBasis(view.rot);
         SetRenderCamera(&view);
         SetRenderViewport(0, 0, 0x100, 0x100);
-        SetupCameraProjection(1.0f, 512.0f, 1.5707964f);
+        SetupCameraProjection(1.0f, 512.0f, M_PI / 2.0f);
         SetRenderClearColor(0xFF00FF00);
         ClearRenderScreen(-1);
         ValMatrix out;

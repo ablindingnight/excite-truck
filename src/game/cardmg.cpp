@@ -155,7 +155,7 @@ void InitializeCarDamage(CarBody* car, CarDesc* desc) {
             o.z = 0.0f;
             TransformPointByMtx(&v, o, joint_state->on);
             joint_state->hub = FindNearestDamagePoint(car, &v);
-            joint_state->limit = 1.5707964f;
+            joint_state->limit = M_PI / 2.0f;
         }
     }
     car->nPoints = car->layout->numBones;

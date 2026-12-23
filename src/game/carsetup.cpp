@@ -3,6 +3,7 @@
 // metric), plus a table of named tweak multipliers applied on top. Names are guesses apart from
 // the keys and messages.
 // Talks to: carbody (the consumer), valtable.
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
@@ -72,7 +73,7 @@ void InitializeVehiclePhysicsParams(CarSetup* s) {
     s->powerRpm = 8000.0f;
     s->redline = 6000.0f;
     s->idleSpeed = 1000.0f;
-    s->drag = Ft(Lbf(1.0f / 6.2831855f));
+    s->drag = Ft(Lbf(1.0f / (2.0f * M_PI)));
     s->ebHeat = 1.0f;
     s->ebStrength = 1.0f;
     s->jbTime = 1.0f;
