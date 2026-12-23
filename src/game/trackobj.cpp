@@ -688,7 +688,7 @@ static inline void ReadShape(ObstacleDesc* obstacle_desc, ValueNode* node) {
         obstacle_desc->shape.f[0] = node->GetFloat("dx");
         obstacle_desc->shape.f[1] = node->GetFloat("dy");
         obstacle_desc->shape.f[2] = node->GetFloat("dz");
-        ((ValVec3*)&obstacle_desc->shape.f[3])->Set(node->GetVec3("fire_offset"));
+        *(ValVec3*)&obstacle_desc->shape.f[3] = node->GetVec3("fire_offset");
         break;
     }
     case kObstCornerBall: {
@@ -1364,7 +1364,7 @@ void ParseObstacleShapeData(ObstacleDesc* obstacle_desc, ValueNode* node) {
         obstacle_desc->shape.f[0] = node->GetFloat("dx");
         obstacle_desc->shape.f[1] = node->GetFloat("dy");
         obstacle_desc->shape.f[2] = node->GetFloat("dz");
-        ((ValVec3*)&obstacle_desc->shape.f[3])->Set(node->GetVec3("fire_offset"));
+        *(ValVec3*)&obstacle_desc->shape.f[3] = node->GetVec3("fire_offset");
         break;
     }
     case kObstCornerBall: {

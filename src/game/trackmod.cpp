@@ -602,7 +602,7 @@ public:
         f->pos.y = o->pos.y + MidOf(b[2], b[3], 0.5f);
         f->pos.z = o->pos.z + MidOf(b[4], b[5], 0.5f);
         f->model = o->model;
-        f->scale = 1.0f / (*(const f32*)&o->param0 - o->param1);
+        f->scale = 1.0f / (*(const f32*)o->Data() - o->param1);
         f->start = o->param1;
         l->fades[l->count].id = id;
         l->count++;

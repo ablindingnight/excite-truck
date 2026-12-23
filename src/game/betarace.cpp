@@ -734,7 +734,7 @@ struct Pickup {
     s16 track[2];          // offset 0x30
     f32 respawn;           // offset 0x34
     s32 kind;              // offset 0x38
-    u32 colors[15];        // offset 0x3C
+    Palette colors[3];     // offset 0x3C
     u8 pad78[0x8C - 0x78];
     u32 glow[10];          // offset 0x8C
     BoxShape* vol;  // offset 0xB4
@@ -2481,21 +2481,21 @@ inline Pickup::Pickup(ValueNode* node) {
     ResetGroundHint(track);
     SnapToGroundWithHint(track, &mid);
     angle = 0.0f;
-    colors[0] = 0xFF00FF00;
-    colors[1] = 0xFF64FF64;
-    colors[2] = 0x6000FF00;
-    colors[3] = 0x6064FF64;
-    colors[4] = 0xFF00D200;
-    colors[5] = 0xFFFF0000;
-    colors[6] = 0xFFFF6464;
-    colors[7] = 0x60FF0000;
-    colors[8] = 0x60FF6464;
-    colors[9] = 0xFFD20000;
-    colors[10] = 0xFF0000FF;
-    colors[11] = 0xFF6464FF;
-    colors[12] = 0x600000FF;
-    colors[13] = 0x606464FF;
-    colors[14] = 0xFF0000D2;
+    colors[0].c[0] = 0xFF00FF00;
+    colors[0].c[1] = 0xFF64FF64;
+    colors[0].c[2] = 0x6000FF00;
+    colors[0].c[3] = 0x6064FF64;
+    colors[0].c[4] = 0xFF00D200;
+    colors[1].c[0] = 0xFFFF0000;
+    colors[1].c[1] = 0xFFFF6464;
+    colors[1].c[2] = 0x60FF0000;
+    colors[1].c[3] = 0x60FF6464;
+    colors[1].c[4] = 0xFFD20000;
+    colors[2].c[0] = 0xFF0000FF;
+    colors[2].c[1] = 0xFF6464FF;
+    colors[2].c[2] = 0x600000FF;
+    colors[2].c[3] = 0x606464FF;
+    colors[2].c[4] = 0xFF0000D2;
     glow[0] = 0xFF4000C4;
     glow[1] = 0xFF4064C4;
     glow[2] = 0x604000C4;
@@ -3070,7 +3070,7 @@ inline Color LerpColor(Color a, Color b, f32 t) {
     return c;
 }
 
-inline Palette* Pickup::GetPalette(void) { return &((Palette*)colors)[kind + which]; }
+inline Palette* Pickup::GetPalette(void) { return &colors[kind + which]; }
 
 extern "C" {
 }  // extern "C"

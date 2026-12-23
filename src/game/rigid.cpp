@@ -240,8 +240,8 @@ void RigidBody::Update(void) {
     for (c = contacts; c; c = c->next) {
         c->Hit(this);
     }
-    if ((nAdded > 0 ? sub[0] : 0) && ground_collision_enabled && uses_ground_collision) {
-        (nAdded > 0 ? sub[0] : 0)->CollideGround();
+    if (Shape() && ground_collision_enabled && uses_ground_collision) {
+        Shape()->CollideGround();
     }
     if (!(FAbs(impW) <= FLT_EPSILON)) {
 
@@ -321,8 +321,8 @@ void RigidBody::Update(void) {
 
 
 void RigidBody::Flush(RVec3* out_force, RVec3* out_torque) {
-    if ((nAdded > 0 ? sub[0] : 0) && ground_collision_enabled && uses_ground_collision) {
-        (nAdded > 0 ? sub[0] : 0)->CollideGround();
+    if (Shape() && ground_collision_enabled && uses_ground_collision) {
+        Shape()->CollideGround();
     }
     if (!(FAbs(impW) <= FLT_EPSILON)) {
         f32 inv = 1.0f / impW;

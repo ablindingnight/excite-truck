@@ -4822,10 +4822,10 @@ void ReadBPLossyWithMotion(u8 *dst, s32 dstStride, BitReader8011 *bits, u32 limi
 }
 
 /* .sdata owned by this unit (0x80559948-0x80559954), in address order. */
-extern u8 gPushedSizeBuffer[0x20 * sizeof(u32)];
-extern u8 gPushedSlotBuffer[0x20 * sizeof(void **)];
-void ***gPushedSlots = (void ***)gPushedSlotBuffer;
-u32 *gPushedSizes = (u32 *)gPushedSizeBuffer;
+extern u32 gPushedSizeBuffer[0x20];
+extern void **gPushedSlotBuffer[0x20];
+void ***gPushedSlots = gPushedSlotBuffer;
+u32 *gPushedSizes = gPushedSizeBuffer;
 u32 gPushedCapacity = 0x20;
 
 // .rodata tables of this unit (0x802F65C0-0x802F8E40): the Huffman and mask tables are defined above ExpandPlane
@@ -4844,8 +4844,8 @@ const u8 gBinkRunPatterns[16][64] = {
 };
 
 /* .bss owned by this unit (0x8041D628-0x8041D728), in REVERSE address order: this C unit emits globals last-defined first. */
-u8 gPushedSlotBuffer[0x20 * sizeof(void **)];  // the first 0x20 slots (gPushedCapacity)
-u8 gPushedSizeBuffer[0x20 * sizeof(u32)];      // and their sizes
+void **gPushedSlotBuffer[0x20];  // the first 0x20 slots (gPushedCapacity)
+u32 gPushedSizeBuffer[0x20];     // and their sizes
 
 /* .sbss owned by this unit (0x8055DEF0-0x8055DF00), in REVERSE address order: this C unit emits globals last-defined first. */
 void *gRadUserFree;
