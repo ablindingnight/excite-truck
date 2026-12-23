@@ -250,9 +250,9 @@ public:
 // The first UILabel subclass; declared after the image prefixes so its vtable comes out before theirs.
 class CheckBox : public UILabel {  // allocation tag "CheckBox"
 public:
-    CheckBox(int x, int y, const char* text, unsigned char* flag,
+    CheckBox(int x, int y, const char* text, bool* flag,
              int style_id);
-    virtual void PressPrimary(int a, int b) { *(bool*)flag = !*(bool*)flag; }
+    virtual void PressPrimary(int a, int b) { *flag = !*flag; }
     virtual void Hover(void) {
         if (shown) dirty = 1;
         hovered = 1;
@@ -268,7 +268,7 @@ public:
         if (hovered) mode = 2;
         return (flag[0] != 0) | mode;
     }
-    unsigned char* flag;         // 0x254
+    bool* flag;                  // 0x254
     char text[0x100];            // 0x258
 };
 

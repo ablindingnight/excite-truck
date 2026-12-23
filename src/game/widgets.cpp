@@ -834,7 +834,7 @@ void UpdateWidgetBounds(UILabel* self) {
     self->MoveTo(left, top);
     SetWidgetSize(self, right - left, bottom - top);
 }
-CheckBox::CheckBox(int x, int y, const char* text, unsigned char* flag, int style_id)
+CheckBox::CheckBox(int x, int y, const char* text, bool* flag, int style_id)
     : UILabel(x, y, 0, style_id, 0, 0) {
     strcpy(this->text, text);
     this->flag = flag;

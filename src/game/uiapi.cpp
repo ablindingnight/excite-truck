@@ -722,7 +722,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
     case kWidgetCheckBox: {
         UIStyle* flag = FindStyle(styles, desc->style, 1);
         p = new ("CheckBox") CheckBox(desc->x, desc->y, desc->name,
-                                      (unsigned char*)(flag ? flag->value : &gUIDefaultCheckValue), desc->flags);
+                                      (bool*)(flag ? flag->value : &gUIDefaultCheckValue), desc->flags);
         widgets[count++] = p;
         break;
     }
