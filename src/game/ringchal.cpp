@@ -45,6 +45,7 @@
 #include "game/idealline.h"
 #include "game/centerline.h"
 #include "game/gamemode.h"
+#include "game/gamemodector.h"
 #include "game/ilayout.h"
 
 #include "game/simplearray.h"
@@ -1759,6 +1760,3 @@ inline int PlayerData::Stuck(void) { return stuck; }
 
 
 static inline f32 Time(void) { return gPhysicsTime; }
-
-// GameMode's constructor after its use: RingChalMaster's constructor calls the out-of-line copy.
-#include "game/gamemodector.h"
