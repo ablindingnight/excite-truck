@@ -109,6 +109,37 @@ case the work here is useful to the original project. It is not affiliated with,
   say "imported from upstream (orangedude27/excite-truck, CC0)" or "via upstream" / "with upstream".
 - Contact: Discord `ablindingnight`.
 
+### Fun facts about the developers
+
+Rebuilding Excite Truck line by line means reading the code the way its makers wrote it. Along the way we got to know their habits, their jokes, and a few things they left behind.
+
+#### How they built it
+- **The tools.** The game was compiled with Metrowerks CodeWarrior for GameCube (version 3.0a5 is the best match so far), against the Wii SDK of September 2006. We use the same compiler, so every function we write has to come out byte for byte the same as theirs. [configure.py, docs/compiler.md]
+- **They thought in miles per hour.** Speeds, weights and lengths go through small unit macros: `Mph`, `Lb`, `Ft`, `In`. One mile per hour is stored as exactly 4/9 of a metre per second, slightly rounded. [include/game/units.h]
+- **One fade, written the same way everywhere.** When something should fade or ramp between two limits, the team almost always reached for one small helper, `LerpRange`. It turns up in more than 50 files. Matching their code often came down to using it the way they did. [include/game/floatops.h]
+- **Little walkers.** For stepping through lists they liked tiny helper objects: a stunt walker, a garage-slot walker, a physics-object walker. [betarace.cpp, garage.cpp, phobnode.h]
+- **Lots of safety nets.** The game code has more than 500 places where it stops with a clear message if something goes wrong, for example "the race time was pushed to me twice". The later Excitebots, by the same studio, doesn't have that message or two of its neighbours. [awards.cpp; the count is over src/game]
+
+#### Leftovers and jokes
+- **A race-radio spotter nobody hears.** The game carries a whole table of spotter calls with sound names, such as "Pacecar's out" and "Ten to go!". The code that would play them is empty. A stock-car origin is our guess. [spotter.cpp]
+- **Every turn is turn 1.** In that table, the calls for turns 1 to 4 all have the same subtitle, "in turn 1". A copy-and-paste slip nobody ever heard. [spotter.cpp]
+- **Programmers are people too.** One error message tells a colleague off for drawing text an old way, which it calls "so 1997". Another, deep in the resource loader, just says "wtf!". [gtext.cpp, res.cpp]
+- **A cutscene editor inside the game.** The cutscene code still has menus for a debug keyboard and an event list, and can save the script to a text file. [interlude.cpp]
+- **A start-up question that never comes.** A boot screen asks "Do you want to use interlaced mode?", but nothing shows it. [romfont.cpp]
+
+#### Secrets in the code
+- **Magic concrete.** Next to the normal ground types there is "magic_concrete". When two objects both start with it, the game skips their collision, so they pass straight through each other. Our reading is that this keeps moving obstacles from jamming. [surftype.cpp, physcol.cpp]
+- **The champion called SNEAKER.** An entry in a developer menu fills every high-score table, on every difficulty, with "SNEAKER": a score of 500 and a time of 1.1 seconds. [eventpath.cpp, popwarn.cpp]
+- **Turtle mode.** If you fall so far behind that you can't finish in time, the game logs "TURTLE ENABLED" and switches off the catch-up helper that keeps the rivals near you. [orbit.cpp]
+- **Trucks that do donuts.** The cutscene director can order a truck to park, follow a line, follow another truck, or do a "donut": full throttle, with the script steering. [interlude.cpp]
+- **A ball under every track.** Each truck in a race gets a ball parked far below the road. It can be armed, launched and set off, but nothing in the game turns it on. Perhaps a cut weapon, but that's a guess. [ball.cpp]
+- **Codes on the menus.** The show-floor demo listens for up, down, left, right, then turns the menu music off. Two more codes on the course screens, left right left right and left left right right, are written out but never checked. [popwarn.cpp, evpath.cpp]
+
+#### Slips we kept on purpose
+- **A clean-up that cleans once.** The code that frees leftover backgrounds switches its own loop off after the first one. Harmless, and we kept it: the rebuilt code must match the original exactly. [gback.cpp]
+- **A volume that never arrives.** One sound function passes a volume as a decimal number to a function that expects a whole number, so on the Wii the volume never gets through. It does no harm, because the receiving side does nothing in this game. Our PC port keeps the same behaviour on purpose. [spubank.cpp]
+- **Code that compiled to nothing.** The drone track handlers' clean-up held a statement that produced no instructions, yet left its mark on the code around it. We had to put it back, an "if" that can never be true, to get identical bytes. [drone.cpp]
+
 ### Credits
 
 Code adapted from other projects (all released under CC0):
