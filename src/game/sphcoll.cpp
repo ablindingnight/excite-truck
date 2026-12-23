@@ -54,7 +54,7 @@ static inline RVec3 VMax(const ValVec3& a, const ValVec3& b) {
     return RVec3(MaxF(a.x, b.x), MaxF(a.y, b.y), MaxF(a.z, b.z));
 }
 
-extern "C" void OnCarHitStaticObject(u8* p, const RVec3* contact_point, void* f, const RVec3* impulse);
+extern "C" void OnCarHitStaticObject(StaticCollObject* p, const RVec3* contact_point, void* f, const RVec3* impulse);
 
 // A bounding plane: unit normal plus distance.
 
@@ -71,7 +71,7 @@ extern "C" {
 int CollideSphereWithPoint(CollShape* shape, const RVec3* sphere_center, const RVec3* contact_point, int surface,
                            CollShape* other_shape, f32 sphere_radius);
 int CollideSpheresAt(CollShape* shape, const RVec3* sphere_center, CollShape* other_shape, const RVec3* other_center,
-                     u32 a, u32 b, f32 sphere_radius, f32 other_radius);
+                     CollShape* a, CollShape* b, f32 sphere_radius, f32 other_radius);
 int CollideSphereCapsule(CollShape* shape, const RVec3* sphere_center, TubeShape* tube, f32 sphere_radius);
 void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, RVec3* slip, f32 sphere_radius);
 int IntersectRaySphere(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal, const RVec3* sphere_center,
@@ -272,7 +272,7 @@ static inline f32 InvMass(f32 m) { return 1.0f / m; }
 static inline f32 VDot(const RVec3* a, const RVec3* b) { return PSVECDotProduct(a, b); }
 
 void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* contact_point, const RVec3* normal,
-                         u32 a, u32 b, f32 penetration, f32 u, f32 v) {
+                         CollShape* a, CollShape* b, f32 penetration, f32 u, f32 v) {
     RVec3 pa;
     RVec3 pq;
     RVec3 imp;
@@ -440,7 +440,7 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
                 int now = tree->IsEnabled();
                 if (was && !now) {
                     tree->SetEnabled(was);
-                    OnCarHitStaticObject(other_shape->data, contact_point, pb, &J);
+                    OnCarHitStaticObject((StaticCollObject*)other_shape->data, contact_point, pb, &J);
                     tree->SetEnabled(now);
                 }
             }
@@ -449,7 +449,7 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
         ScaleVector(&J, J, -1.0f);
         other_shape->Push(shape, J, pq, shape->surface, contact_point, pb, w);
         if (a) {
-            ProcessCollisionResponse((CollShape*)a, (CollShape*)b, *contact_point, J, *normal, other_shape->surface);
+            ProcessCollisionResponse(a, b, *contact_point, J, *normal, other_shape->surface);
         } else {
             ProcessCollisionResponse(shape, other_shape, *contact_point, J, *normal, other_shape->surface);
         }
@@ -465,7 +465,7 @@ UPtrInt CollShape::GetData(void) {
 
 // Contact between p and q along n; volumes without an owner hand the test to q with the normal flipped.
 void DispatchSphereContact(CollShape* shape, CollShape* other_shape, const RVec3* contact_point, const RVec3* normal,
-                           u32 a, u32 b, f32 penetration, f32 u, f32 v) {
+                           CollShape* a, CollShape* b, f32 penetration, f32 u, f32 v) {
     if (shape->owner || a) {
         ResolveShapeContact(shape, other_shape, contact_point, normal, a, b, penetration, u, v);
     } else {
@@ -518,7 +518,7 @@ void SphereCollidePoint(SphereShape* sphere, const RVec3* contact_point, int sur
 // Sphere (c, r) of p against sphere (d, s) of q: reports the contact (normal flattened in y) to the
 // volume that has an owner.
 int CollideSpheresAt(CollShape* shape, const RVec3* sphere_center, CollShape* other_shape, const RVec3* other_center,
-                     u32 a, u32 b, f32 sphere_radius, f32 other_radius) {
+                     CollShape* a, CollShape* b, f32 sphere_radius, f32 other_radius) {
     RVec3 dd;
     RVec3 n;
     RVec3 at;
@@ -621,7 +621,7 @@ void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, 
     }
 }
 
-int CollideSphereSphere(SphereShape* sphere, SphereShape* other_sphere, u32 a, u32 b) {
+int CollideSphereSphere(SphereShape* sphere, SphereShape* other_sphere, CollShape* a, CollShape* b) {
     f32 s = other_sphere->radius;
     return CollideSpheresAt(sphere, &sphere->world_center, other_sphere, &other_sphere->world_center, a, b,
                             sphere->radius, s);
@@ -1496,11 +1496,11 @@ int CollideTubeBox(TubeShape* tube, BoxShape* box) {
     return hit;
 }
 
-void SwapQuadtreeNodeBytes(u8* tree, int i) {
+void SwapQuadtreeNodeBytes(QuadNode* tree, int i) {
 #if !defined(__MWERKS__) && !defined(GAME_FILE_DATA_NEEDS_SWAP)
     return;  // PC: the little-endian quadtree is already native (see byteswap.h)
 #endif
-    QuadNode* n = (QuadNode*)tree + i;
+    QuadNode* n = tree + i;
     SwapHalf((u8*)&n->first);
     SwapHalf((u8*)&n->end);
     SwapHalf((u8*)&n->child);
@@ -1522,7 +1522,7 @@ void CollShape::Push(void* by, const RVec3& impulse, const RVec3& at, int kind, 
     if (owner) {
         Body()->Push(this, by, &impulse, &at, kind, at2, c, weight);
     } else if (data) {
-        OnCarHitStaticObject(data, &at, c, &impulse);
+        OnCarHitStaticObject((StaticCollObject*)data, &at, c, &impulse);
     }
 }
 
@@ -2890,10 +2890,10 @@ SolGroup* LoadSolFile(const char* name) {
             SwapWord(&group->items[i]);
             Relocate(group->items[i], (u32)group);
         }
-        for (i = 0; i < (s32)group->index_count; i++) {
+        for (i = 0; i < group->index_count; i++) {
             SwapHalf(&group->index[i]);
         }
-        SwapQuadtreeNodeBytes((u8*)group->nodes, 0);
+        SwapQuadtreeNodeBytes(group->nodes, 0);
         for (i = 0; i < group->count; i++) {
             u8* object_mem = (u8*)group->items[i];
             bool sw = swapped;
@@ -2964,11 +2964,11 @@ void NotifyStaticObjectRemoved(StaticCollObject* obj) {
     }
 }
 
-void OnCarHitStaticObject(u8* p, const RVec3* contact_point, void* f, const RVec3* impulse) {
-    if (((StaticCollObject*)p)->enabled) {
-        HandleCarHitSObj((StaticCollObject*)p, contact_point, (CarBody*)f);
-        if (((StaticCollObject*)p)->node) {
-            ProcessCarEvent((StaticCollObject*)p, contact_point, (CollVolume*)f, impulse);
+void OnCarHitStaticObject(StaticCollObject* p, const RVec3* contact_point, void* f, const RVec3* impulse) {
+    if (p->enabled) {
+        HandleCarHitSObj(p, contact_point, (CarBody*)f);
+        if (p->node) {
+            ProcessCarEvent(p, contact_point, (CollVolume*)f, impulse);
         }
     }
 }

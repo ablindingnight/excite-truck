@@ -32,7 +32,7 @@ struct UIStyleRecordFields {
     u32 background_colors[5]; // +8 is the font resource used by these helpers.
     f32 height;      // +0x34
     int alignment_flags;
-    u32 off_text_effect, on_text_effect, off_offset_x, off_offset_y, on_offset_x, on_offset_y, ext_art, button_picture;
+    int off_text_effect, on_text_effect, off_offset_x, off_offset_y, on_offset_x, on_offset_y, ext_art, button_picture;
     f32 button_x, button_y;
     gxStamp* stamp;
     gArtSet* image;
@@ -227,12 +227,12 @@ f32 GetStyledTextWidth(int i, const char* text) {
 int GetStyleMargin(int i, int axis, int mode) {
     UIStyleRecordFields* s = GetUIStyle(i);
     if (axis == 0) {
-        if (mode == 2) return (int)s->off_offset_x;
-        return (int)s->on_offset_x;
+        if (mode == 2) return s->off_offset_x;
+        return s->on_offset_x;
     }
     if (axis == 1) {
-        if (mode == 2) return (int)s->off_offset_y;
-        return (int)s->on_offset_y;
+        if (mode == 2) return s->off_offset_y;
+        return s->on_offset_y;
     }
     return 0;
 }
@@ -336,14 +336,14 @@ void CalculateTextBounds(int style, const char* text, f32 x, f32 y, f32* outLeft
         width += 0.5f * (GetFontTextWidth(s->bitmap_font, "X") + 1);
         int b;
         int a;
-        a = (int)s->off_offset_x;
-        b = (int)s->on_offset_x;
+        a = s->off_offset_x;
+        b = s->on_offset_x;
         left = StyleMinimum(left, (x + dx) + (b < a ? b : a));
         right = StyleMaximum(right, (width + (x + dx)) + (b > a ? b : a));
         int lowerOffset;
         int upperOffset;
-        upperOffset = (int)s->off_offset_y;
-        lowerOffset = (int)s->on_offset_y;
+        upperOffset = s->off_offset_y;
+        lowerOffset = s->on_offset_y;
         top = StyleMinimum(top, (y + dy) + (lowerOffset < upperOffset ? lowerOffset : upperOffset));
         bottom = StyleMaximum(bottom, (height + (y + dy)) + (lowerOffset > upperOffset ? lowerOffset : upperOffset));
     }
@@ -373,8 +373,8 @@ int FindNearestCharacterIndex(int style, const char* text, int targetX, int targ
 void CalculateTextCursorPosition(int style, const char* text, int n, int* outX, int* outY) {
     UIStyleRecordFields* s = GetUIStyle(style);
     char ch[2] = {0, 0};
-    int x = (int)s->off_offset_x;
-    int y = (int)s->off_offset_y;
+    int x = s->off_offset_x;
+    int y = s->off_offset_y;
     for(int i=0;*text && i<n;i++,text++) {
         if ((signed char)*text != 10) {
             ch[0] = *text;
@@ -387,7 +387,7 @@ void CalculateTextCursorPosition(int style, const char* text, int n, int* outX, 
                 y += GetGTextFontHeight(s->TextFont());
             else if (s->bitmap_font)
                 y += GetFontTotalHeight(s->bitmap_font);
-            x = (int)s->off_offset_x;
+            x = s->off_offset_x;
         }
     }
     *outX = x;
@@ -430,8 +430,8 @@ int CalculateStyleTextWidth(int style, const char* text) {
             right = width;
         else if (flags & 4)
             right = width / 2;
-        edge = (int)s->on_offset_x;
-        if ((int)s->off_offset_x > edge) edge = (int)s->off_offset_x;
+        edge = s->on_offset_x;
+        if (s->off_offset_x > edge) edge = s->off_offset_x;
         int extent = right + edge - left;
         return imageWidth>extent?imageWidth:extent;
     }
@@ -528,8 +528,8 @@ void DrawStyledTextWithEffects(int style, int x, int y, const char* text, u32 fr
                 const char* end = strchr(text, 10);
                 int n = end ? (end - text) : (int)strlen(text);
                 FormatAndDrawText(s->bitmap_font, 0, s->alignment_flags,
-                                  x + (alternate ? (int)s->on_offset_x : (int)s->off_offset_x),
-                                  y + (alternate ? (int)s->on_offset_y : (int)s->off_offset_y), text, n);
+                                  x + (alternate ? s->on_offset_x : s->off_offset_x),
+                                  y + (alternate ? s->on_offset_y : s->off_offset_y), text, n);
                 y += height;
                 end = strchr(text, 10);
                 text = end;
@@ -577,7 +577,7 @@ void DrawStyledLabel(int style, f32 x, f32 y, f32 depth, f32 width, f32 height, 
     u32 glowColor = s->foreground_colors[frame];
     u32 alternate = frame & 1;
     if ((int)(alternate ? s->on_text_effect : s->off_text_effect) == 1) GetUIPulseGlow(&alpha, &glow, &glowColor, 0);
-    int effect = alternate ? (int)s->on_text_effect : (int)s->off_text_effect;
+    int effect = alternate ? s->on_text_effect : s->off_text_effect;
     u32 cycleColor = 0xFFFFFFFF;
     if (effect == 5 || effect == 6) {
         f32 phase = (f32)fmod((double)(6.2831855f * GetElapsedSeconds()), 3.0f * 3.1415927f);
@@ -624,17 +624,17 @@ void DrawStyledLabel(int style, f32 x, f32 y, f32 depth, f32 width, f32 height, 
                 break;
         }
         if (frame == 1) {
-            int suffix = (int)s->ext_art;
+            int suffix = s->ext_art;
             if (suffix >= 0) {
                 DrawArtPictureRect(s->art, px + GetPictureWidth(s->art, current), py, 0.0f,
-                                   GetPictureWidth(s->art, (int)s->ext_art), GetArtHeight(s->art, current),
+                                   GetPictureWidth(s->art, s->ext_art), GetArtHeight(s->art, current),
                                    suffix, 0xFFFFFFFF);
             }
         }
         if (s->button_art && frame == 1) {
-            int overlay = (int)s->button_picture;
+            int overlay = s->button_picture;
             DrawArtPictureRect(s->button_art, px + s->button_x, py + s->button_y, 0.0f,
-                               GetPictureWidth(s->button_art, (int)s->button_picture),
+                               GetPictureWidth(s->button_art, s->button_picture),
                                GetArtHeight(s->button_art, overlay), overlay, 0xFFFFFFFF);
         }
     } else if (alternate) {
@@ -666,8 +666,8 @@ void DrawStyledLabel(int style, f32 x, f32 y, f32 depth, f32 width, f32 height, 
             strncpy(line, text, n);
             line[n] = 0;
             f32 px, py;
-            f32 lineX = x + (alternate ? (int)s->on_offset_x : (int)s->off_offset_x);
-            f32 lineY = y + (alternate ? (int)s->on_offset_y : (int)s->off_offset_y);
+            f32 lineX = x + (alternate ? s->on_offset_x : s->off_offset_x);
+            f32 lineY = y + (alternate ? s->on_offset_y : s->off_offset_y);
             CalculateScreenPositionF(&px, &py, lineX, lineY);
             int flags = 0;
             u32 color = s->foreground_colors[frame];

@@ -72,11 +72,11 @@ class IOverlayCmd;
 #include "game/haschild.h"
 #include "game/dashhelper.h"
 #include "game/deity.h"
+#include "game/raceresultentry.h"
 
 extern "C" {
 int FindStuntTypeByName(const char* name);  // stunt type by name
 void AddStuntWatcher(class StuntWatcher* w);          // add stunt watcher
-struct RaceStandings;
 void RunEventByIndex(int event, RaceStandings* out);
 }
 
@@ -944,7 +944,7 @@ void RunTutorialEvent(int n) {
     int ev;
     s32 driver;
     s32 vehicle;
-    u8 buf[0xB8];
+    RaceStandings standings;
     GetTutorialLevel();
     ev = FindTutorialEvent(n);
     e = GetEvent(ev);
@@ -967,7 +967,7 @@ void RunTutorialEvent(int n) {
     }
     gTutorialEvent = n;
     gTutorialFirstLevel = CountChallengesBeforeSet(n);
-    RunEventByIndex(ev, (RaceStandings*)buf);
+    RunEventByIndex(ev, &standings);
     gTutorialEvent = -1;
     gTutorialFirstLevel = -1;
     LeagueClearPlayer(0);

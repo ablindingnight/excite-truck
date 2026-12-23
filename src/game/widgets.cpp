@@ -83,8 +83,8 @@ struct gxCanvas;
 // String storage starts at +0x268; its declared capacity and the unknown fields remain unproved.
 extern "C" {
 void DrawTabBoxBackground(float x, float y, float width, float height);
-void SelectNextNavItem(UIWidget* self);
-void UpdateNavigationSelection(UIWidget* self);
+void SelectNextNavItem(BottomBar* f);
+void UpdateNavigationSelection(BottomBar* f);
 
 void InitializeWidgetFragment(UIWidget* self, int left, int top, int right, int bottom, int kind);
 void UpdateWidgetBounds(UILabel* self);
@@ -2815,7 +2815,6 @@ void CanvasWidget::DrawCanvas(void* context) {
 // images.
 ScrollBar::ScrollBar(int x, int y, int width, int height, ListViewport* view, int horizontal)
     : UIWidget(x, y, x + width, y + height, 0) {
-    UIWidget* self = this;
     if (!horizontal) {
         this->track = gxGetImage("vscroll.img");
         this->marker = gxGetImage("vthumb.img");
@@ -2823,16 +2822,16 @@ ScrollBar::ScrollBar(int x, int y, int width, int height, ListViewport* view, in
         this->track = gxGetImage("hscroll.img");
         this->marker = gxGetImage("hthumb.img");
     }
-    self->MoveTo(self->left, self->top);
+    this->MoveTo(this->left, this->top);
     if (!horizontal) {
         int width = GetImageWidth(this->track);
-        SetWidgetSize(self, width, self->bottom - self->top);
+        SetWidgetSize(this, width, this->bottom - this->top);
     } else {
-        SetWidgetSize(self, self->Width(), GetImageHeight(this->track));
+        SetWidgetSize(this, this->Width(), GetImageHeight(this->track));
     }
     this->view = view;
     this->horizontal = horizontal;
-    AddWidgetNotify(self, 0, view, 12);
+    AddWidgetNotify(this, 0, view, 12);
     this->dragging = 0;
 }
 // Start dragging: pressing the thumb keeps the grab offset, pressing the track outside it pages toward the press.
@@ -3416,40 +3415,38 @@ void BottomBar::Draw(void) {
 }
 // Moves the selection to the next available item to the right, or if there is none, to the first available one from
 // the left.
-void SelectNextNavItem(UIWidget* self) {
-    BottomBar* f = (BottomBar*)self;
+void SelectNextNavItem(BottomBar* f) {
     int selected = *f->selected;
     int i = selected + 1;
     int count = f->count;
     for (int step = 1; i < count; i++, step++) {
         if (f->available[*f->selected + step]) {
             *f->selected += step;
-            return RefreshNavSelection(self);
+            return RefreshNavSelection(f);
         }
     }
     for (int step = selected; step > 0; step--) {
         if (f->available[*f->selected - step]) {
             *f->selected -= step;
-            return RefreshNavSelection(self);
+            return RefreshNavSelection(f);
         }
     }
 }
 // Moves the selection to the next available item to the left, or if there is none, to the last available one from the
 // right.
-void UpdateNavigationSelection(UIWidget* self) {
-    BottomBar* f = (BottomBar*)self;
+void UpdateNavigationSelection(BottomBar* f) {
     int selected = *f->selected;
     for (int step = 1; selected - step >= 0; step++) {
         if (f->available[*f->selected - step]) {
             *f->selected -= step;
-            RefreshNavSelection(self);
+            RefreshNavSelection(f);
             return;
         }
     }
     for (int step = f->count - selected - 1; step > 0; step--) {
         if (f->available[*f->selected + step]) {
             *f->selected += step;
-            RefreshNavSelection(self);
+            RefreshNavSelection(f);
             return;
         }
     }

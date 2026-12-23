@@ -338,7 +338,7 @@ extern "C" void UpdateUIFrameTime(void) {
     gUILastFrameTime = now;
 }
 
-extern "C" void PollMappedDialog(void) {
+extern "C" void PollMappedDialog(Window*) {
     s32 sp8;
     s32 (*cb)(s32 *);
     cb = gUIDialogPoll;
@@ -743,35 +743,35 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
     }
     // Integer and float range sliders with arrow buttons and numeric displays.
     case kWidgetIntRange: {
-        void* value;
-        void* low;
-        void* high;
+        int* value;
+        int low;
+        int high;
         UIStyle* range = FindStyle(styles, desc->style, 2);
         if (range) {
-            value = range->value;
-            low = range->arg1;
-            high = range->arg2;
+            value = (int*)range->value;
+            low = (int)(PtrInt)range->arg1;
+            high = (int)(PtrInt)range->arg2;
         } else {
             UIStyle* list = FindStyle(styles, desc->style, 7);
             if (list) {
-                value = list->value;
+                value = (int*)list->value;
                 low = 0;
-                high = (void*)CountNullTerminatedStrings((const char*)list->arg1);
+                high = CountNullTerminatedStrings((const char*)list->arg1);
             } else {
                 value = &gUIDefaultIntValue;
                 low = 0;
-                high = (void*)5;
+                high = 5;
             }
         }
         p = new ("IntArrowBtn")
-            IntArrowBtn(desc->x, desc->y + 1, (int*)value, (int)(PtrInt)low, (int)(PtrInt)high, -1, GetUIArrowImage(0, 1));
+            IntArrowBtn(desc->x, desc->y + 1, value, low, high, -1, GetUIArrowImage(0, 1));
         widgets[count++] = p;
         if (desc->dx - 37 > 10) {
             p = new ("IntSlider")
-                IntSlider(desc->x + 21, desc->y, desc->dx - 37, desc->dy, (int*)value, (int)(PtrInt)low, (int)(PtrInt)high);
+                IntSlider(desc->x + 21, desc->y, desc->dx - 37, desc->dy, value, low, high);
             widgets[count++] = p;
         }
-        p = new ("IntArrowBtn") IntArrowBtn(desc->x + desc->dx - 14, desc->y + 1, (int*)value, (int)(PtrInt)low, (int)(PtrInt)high, 1,
+        p = new ("IntArrowBtn") IntArrowBtn(desc->x + desc->dx - 14, desc->y + 1, value, low, high, 1,
                                             GetUIArrowImage(1, 1));
         widgets[count++] = p;
         break;
@@ -904,12 +904,12 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
     case kWidgetTextInput: {
         UIStyle* input = FindStyle(styles, desc->style, 3);
         void* buffer = sDefaultInput;
-        void* capacity = (void*)0x40;
+        int capacity = 0x40;
         if (input) {
             buffer = input->value;
-            capacity = input->arg1;
+            capacity = (int)(PtrInt)input->arg1;
         }
-        p = new ("Input") Input(desc->x, desc->y, desc->dx, 10, (char*)buffer, (int)(PtrInt)capacity, 1, desc->flags, 0);
+        p = new ("Input") Input(desc->x, desc->y, desc->dx, 10, (char*)buffer, capacity, 1, desc->flags, 0);
         widgets[count++] = p;
         break;
     }
@@ -1257,7 +1257,7 @@ extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
     FocusWindowWidgetById(win, 0);
     gUIDialogPoll = (s32 (*)(s32*))desc->poll;
     const char* layout = desc->layout;
-    win->update = (void (*)(Window*))PollMappedDialog;
+    win->update = PollMappedDialog;
     LoadUiAnimsForLayout(layout);
     result = RunWindow(win);
     if (gUIMode) {
@@ -1427,7 +1427,7 @@ extern "C" void PlayUISound(s32 sound_index) {
     }
 }
 
-extern "C" s32 default_ok_dialog_poll(void);
+extern "C" int default_ok_dialog_poll(int*);
 
 // UIOkBox: title + message with a single OK button (group 31 is hidden while it shows).
 extern "C" void ShowOkDialogWithPoll(const char* title, const char* message, int (*poll)(int*)) {
@@ -1449,7 +1449,7 @@ extern "C" void ShowOkDialogWithPoll(const char* title, const char* message, int
     };
     MenuDesc desc = {"ok.lyt", items, NULL, 0, 0};
     if (!poll) {
-        poll = (int (*)(int*))default_ok_dialog_poll;
+        poll = default_ok_dialog_poll;
     }
     desc.poll = poll;
     UIDoMappedDialog(&desc, -999, -999, 1);
@@ -1537,7 +1537,7 @@ extern "C" void OnDefaultOkDialogPoll(void) {
 }
 
 extern "C" void OnDefaultOkDialogPoll(void);
-extern "C" s32 default_ok_dialog_poll(void) {
+extern "C" int default_ok_dialog_poll(int*) {
     OnDefaultOkDialogPoll();
     return 0;
 }
