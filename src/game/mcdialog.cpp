@@ -62,22 +62,21 @@ void InitializeSaveMenu(CardTask* task) {
     gSaveSpinnerCloseTime = now + 1500;
     gSaveSpinnerDone = 0;
     gSaveSpinnerPollTime = now + 1000;
-    struct { StringList* list; } strings;
-    strings.list = new ("string_list") StringList(14, 32);
+    StringList* list = new ("string_list") StringList(14, 32);
     for (int i = 0; i < 14; i++) {
-        StringListAdd(strings.list, "SAVING", 0);
+        StringListAdd(list, "SAVING", 0);
     }
     MenuItem items[] = {
         MenuItem(saving_dialog_enter),
         MenuItem(saving_dialog_exit),
         CaptionItem("title", task->Title(), strlen(task->Title())),
-        MenuItem("circle_list", 10, strings.list, 0, 0),
+        MenuItem("circle_list", 10, list, 0, 0),
         MenuItem(UiAnimeTick),
         sMenuEnd,
     };
     MenuDesc desc = {"msaving.lyt", items, UpdateSavingDialog, 0, 0};
     UIDoMappedDialog(&desc, -999, -999, 1);
-    delete strings.list;
+    delete list;
 }
 
 // ShowMemCardStatus's status: the dialog title and which spinner circles are lit.

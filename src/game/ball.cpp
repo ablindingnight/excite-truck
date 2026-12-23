@@ -241,7 +241,6 @@ extern "C" void PushNearbyBodies(f32 radius, f32 force, const RVec3* center, Rig
                     f32 fall;
                     RVec3 at;
                     RVec3 imp;
-                    f32 k;
                     if (other_body == self) {
                         fall = 1.0f;
                     } else {

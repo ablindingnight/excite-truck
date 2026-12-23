@@ -1580,8 +1580,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
         f32 k = (u32)race_car->type == 'ACAR' ? gAiMeterFillScale : 1.0f;
         f32 rate = meterObj->Rate(race_car);
         rate *= k;
-        f32 m = meter + 0.0004f * rate;
-        meter = MinF(1.0f, m);
+        meter = MinF(1.0f, meter + 0.0004f * rate);
     }
     meterSmooth += 0.1f * (meter - meterSmooth);
     // Decay the full-meter flash timer toward zero.

@@ -450,12 +450,9 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
         } else {
             *bone_pose = bone->rest;
         }
-        f32 xv = bone_pose->pos.x;
-        bone_pose->pos.x = xv + d->butt.x;
-        f32 yv = bone_pose->pos.y;
-        bone_pose->pos.y = yv + d->butt.y;
-        f32 zv = bone_pose->pos.z;
-        bone_pose->pos.z = zv + d->butt.z;
+        bone_pose->pos.x += d->butt.x;
+        bone_pose->pos.y += d->butt.y;
+        bone_pose->pos.z += d->butt.z;
     }
     f32 z = 2.5f * -car->sway_angle.x;
     z += car->steer_amount * DegToRad(-10.0f);

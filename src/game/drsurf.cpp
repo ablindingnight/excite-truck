@@ -444,10 +444,8 @@ void DrawDirYMorphSurf(Surf* s) {
                 ValVec3 p;
                 w = v->w;
                 AddScaledVec3(&p, v->pos, gGxCameraSide, w);
-                const int ia = v->ia;
-                wa = gGxMorphWeights[ia];
-                const int ib = v->ib;
-                wb = gGxMorphWeights[ib];
+                wa = gGxMorphWeights[v->ia];
+                wb = gGxMorphWeights[v->ib];
                 a = (1.0f / 255) * v->da;
                 b = (1.0f / 255) * v->db;
                 o->x = p.x;
