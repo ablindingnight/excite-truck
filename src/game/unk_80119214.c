@@ -1,6 +1,7 @@
 // Bink Wii AX sound output and DVD streaming file reader. File name unproven.
 #include "game/bink_internal.h"
 #include <revolution/AX/AXVPB.h>
+#include <revolution/OS/OSAddress.h>
 
 void BinkSetMemory(void *malloc_callback, void *free_callback) {
     RADSetMemory(malloc_callback, free_callback);
@@ -399,7 +400,7 @@ static s32 Open(StreamTrack *track, u32 freq, s32 bits, s32 chans, u32 flags, Bi
     buf = ((void *(*)(u32))gBinkAXMemoryFuncs[0])(track->bufSize);
     track->bufL = (s16 *)buf;
     track->bufR = (s16 *)(buf + *vs);
-    track->physL = (u32)buf - 0x80000000;
+    track->physL = (u32)OSCachedToPhysical(buf);
     track->physR = track->physL + *vs;
     track->minimum = track->chunk;
     track->volume = 0x7FFF;

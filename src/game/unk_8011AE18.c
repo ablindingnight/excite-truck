@@ -1,6 +1,7 @@
 // Bink audio decoder and RAD audio/video callback handlers. File name unproven.
 #include "game/bink_internal.h"
 #include "game/ptrint.h"
+#include <revolution/OS/OSTime.h>
 
 /* .data tables owned by this unit (0x80329B50-0x80329DA8), in address order. */
 // DUMP_DATA gBinkAudioRunLengths u8
@@ -622,7 +623,7 @@ void RADCB_resume_handler(void *handler) {
         if (h->holds == 0) {
             if (h->state == 0) {
                 OSSetPeriodicAlarm((OSAlarm *)h->alarm, OSGetTime(),
-                                   (1000 / h->rate) * (*(u32 *)0x800000F8 / 4 / 1000),
+                                   OS_MSEC_TO_TICKS(1000 / h->rate),
                                    (OSAlarmHandler)RAD_callback_timer);
             }
             h->state = 1;

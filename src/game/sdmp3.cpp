@@ -16,6 +16,7 @@
 #include "game/moduletag.h"
 #include <revolution/OS/OSMutex.h>
 #include <revolution/OS/OSThread.h>
+#include <revolution/OS/OSTime.h>
 #include <string.h>
 #include "game/mathutil.h"
 #include "game/file.h"
@@ -45,9 +46,6 @@ void TMCCMP3GetInfo(MP3Decoder* d, MP3Info* info);
 s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 n, s32 pcm, s32* used, s32 mode);
 }
 
-
-#define OS_TIMER_CLOCK (*(u32*)0x800000F8 / 4)
-#define OSMillisecondsToTicks(ms) ((ms) * (OS_TIMER_CLOCK / 1000))
 
 struct MP3Info {
     s32 mpeg1;        // offset 0x0
@@ -497,7 +495,7 @@ Mp3Reader* LoadMp3Track(int idx, s32* size) {
     } else {
         DebugPrint("mp3: can't open track %d", idx);
         if (gMp3ThreadRunning) {
-            OSSleepTicks((s64)(OSMillisecondsToTicks(1000)));
+            OSSleepTicks((s64)(OS_MSEC_TO_TICKS(1000)));
         }
     }
     return r;
@@ -660,10 +658,10 @@ void* Mp3ThreadMain(void* arg) {
     MP3Info info;
     while (gMp3ThreadRunning) {
         if (decoded) {
-            OSSleepTicks((s64)(OSMillisecondsToTicks(5)));
+            OSSleepTicks((s64)(OS_MSEC_TO_TICKS(5)));
             decoded = 0;
         } else {
-            OSSleepTicks((s64)(OSMillisecondsToTicks(50)));
+            OSSleepTicks((s64)(OS_MSEC_TO_TICKS(50)));
         }
         OSLockMutex(&gMp3Mutex);
         // Reset decoder/reader and rescan tracks on SD card change.
@@ -833,11 +831,11 @@ void* Mp3ThreadMain(void* arg) {
                             if (errs > 16) {
                                 DebugPrint("mp3: info is invalid--aborting track");
                                 done = 1;
-                                OSSleepTicks((s64)(OSMillisecondsToTicks(100)));
+                                OSSleepTicks((s64)(OS_MSEC_TO_TICKS(100)));
                             } else {
                                 DebugPrint("mp3: header invalid, skipping forward to retry (%d)", errs);
                                 pos += 0x780;
-                                OSSleepTicks((s64)(OSMillisecondsToTicks(30)));
+                                OSSleepTicks((s64)(OS_MSEC_TO_TICKS(30)));
                             }
                         }
                     }
@@ -851,16 +849,16 @@ void* Mp3ThreadMain(void* arg) {
                     if (gMp3SampleRate != gMp3PlayRate || gMp3Channels != gMp3RingChannels || gMp3FadingOut) {
                         DebugPrint("mp3: waiting for channel to starve");
                         for (int w = 0; gMp3Underruns[1] < 4 && !gMp3RestartRequested && gMp3Enabled; w++) {
-                            OSSleepTicks((s64)(OSMillisecondsToTicks(5)));
+                            OSSleepTicks((s64)(OS_MSEC_TO_TICKS(5)));
                         }
                         gMp3RingChannels = gMp3Channels;
                         gMp3WantedRate = gMp3SampleRate;
                         DebugPrint("mp3: waiting for sample rate change");
                         for (int w = 0; gMp3PlayRate != gMp3WantedRate && !gMp3RestartRequested && gMp3Enabled; w++) {
-                            OSSleepTicks((s64)(OSMillisecondsToTicks(5)));
+                            OSSleepTicks((s64)(OS_MSEC_TO_TICKS(5)));
                         }
                         DebugPrint("mp3: completed sample rate change");
-                        OSSleepTicks((s64)(OSMillisecondsToTicks(50)));
+                        OSSleepTicks((s64)(OS_MSEC_TO_TICKS(50)));
                         gMp3FadingOut = 0;
                     }
                     const s32 rp = gMp3ReadPositions[0];
@@ -990,7 +988,7 @@ void WaitForMp3Thread(void) {
     DebugPrint("mp3: waiting for thread to end");
     int t = 0;
     while (!gMp3ThreadFinished) {
-        OSSleepTicks((s64)(OSMillisecondsToTicks(5)));
+        OSSleepTicks((s64)(OS_MSEC_TO_TICKS(5)));
         t += 5;
         if (t > 1000) {
             DebugPrint("mp3: timed out waiting for thread to end");
@@ -1108,7 +1106,7 @@ void WaitForMp3TrackAbort(void) {
             DebugPrint("mp3: timed out!");
             break;
         }
-        OSSleepTicks((s64)(OSMillisecondsToTicks(5)));
+        OSSleepTicks((s64)(OS_MSEC_TO_TICKS(5)));
     }
 }
 

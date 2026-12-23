@@ -27,6 +27,7 @@
 #include <revolution/GX/GXTexture.h>
 #include <revolution/GX/GXTransform.h>
 #include <revolution/MTX/mtx.h>
+#include <revolution/OS/OSAddress.h>
 #include <revolution/OS/OSCache.h>
 #include "game/plainvec.h"
 #include "game/tvtx.h"
@@ -495,7 +496,7 @@ void SetCpuLightTexture(void) {
     if (GXGetTexObjWidth(&t->obj) != 0x200) {
         GamePanic("I only cpu-light from 512x512 textures");
     }
-    gLightmapTexels = (u8*)GXGetTexObjData(&t->obj) + 0x80000000;
+    gLightmapTexels = (u8*)OSPhysicalToCached((u32)GXGetTexObjData(&t->obj));
 }
 
 // Reads one texel (x, y) of the 512 wide texture from its 4 by 4 tiles.

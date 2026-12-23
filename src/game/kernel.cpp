@@ -569,21 +569,19 @@ int main(void) {
     return 0;
 }
 
-#define OS_BUS_CLOCK (*(u32*)0x800000F8)
-
-// Milliseconds since the first call (OS_BUS_CLOCK / 4 is the time base rate).
+// Milliseconds since the first call.
 s32 GetMilliseconds(void) {
     s64 t = OSGetTime();
     if (!gStartTime) {
         gStartTime = t;
     }
-    return (t - gStartTime) / ((OS_BUS_CLOCK / 4) / 1000);
+    return OS_TICKS_TO_MSEC(t - gStartTime);
 }
 
 // Microseconds since the first GetMilliseconds call.
 s64 GetMicroseconds(void) {
     s64 t = OSGetTime();
-    return ((t - gStartTime) * 8) / ((OS_BUS_CLOCK / 4) / 125000);
+    return OS_TICKS_TO_USEC(t - gStartTime);
 }
 
 void GetCurrentDate(KDate* date) {

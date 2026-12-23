@@ -5,6 +5,8 @@
 #include <string.h>
 #include <revolution/AX/AXPB.h>
 #include <revolution/AX/AXAlloc.h>
+#include <revolution/OS/OSAddress.h>
+#include <revolution/OS/OSTime.h>
 
 // Low-level Wii AX/SPU audio layer (0x802E4D84-0x802E6B48): ARAM sample cache, voice channel pool, WPAD speaker
 // routing, and streaming audio playback. Originally imported from github.com/orangedude27/excite-truck (CC0); now
@@ -449,10 +451,6 @@ extern long long OSGetTime(void);
 extern void RefillStreamingVoiceBuffers(void);
 extern void SendRemoteSpeakerAudio(OSAlarm*, OSContext*);
 
-#define OS_BUS_CLOCK (*(unsigned int *)0x800000F8)
-#define OS_TIMER_CLOCK (OS_BUS_CLOCK / 4)
-#define OSNanosecondsToTicks(nsec) (((nsec) * (OS_TIMER_CLOCK / 125000)) / 8000)
-
 // Starts the Spu: takes an ARAM buffer, starts AI/AX, allocates the sample, voice and cache tables, acquires the
 // 32 voices, clears the zero area at the end of ARAM, and starts the refill callback and the 150 Hz alarm.
 void SpuBegin(void) {
@@ -496,7 +494,7 @@ void SpuBegin(void) {
     AXRegisterCallback(RefillStreamingVoiceBuffers);
     InitDtk();
     OSCreateAlarm(&gSpuAlarm);
-    OSSetPeriodicAlarm(&gSpuAlarm, OSGetTime(), OSNanosecondsToTicks(6666667), SendRemoteSpeakerAudio);
+    OSSetPeriodicAlarm(&gSpuAlarm, OSGetTime(), OS_NSEC_TO_TICKS(6666667), SendRemoteSpeakerAudio);
     vol = gRemoteSpeakerVolumes;
     for (i = 0; i < 4; i++) {
         *vol++ = 1.0f;
@@ -728,7 +726,7 @@ SpuSample *CreateSpuStream(const char *name, u32 size, int format, int (*fill)(v
     s->data = new ("stream_buf") unsigned char[size];
     memset(s->data, 0, size);
     s->loop = 1;
-    s->addr = (unsigned int)(UPtrInt)s->data - 0x80000000;
+    s->addr = (unsigned int)(UPtrInt)OSCachedToPhysical(s->data);
     s->size = size;
     s->refs = 1;
     s->locked = 1;
