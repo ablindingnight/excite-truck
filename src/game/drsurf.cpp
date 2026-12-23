@@ -920,16 +920,17 @@ void FixupSurfaceHeader(Surf* s, u32 base) {  // one surface: header swap, file 
     s->dlBlocks = size;
 }
 
-void SwapSurfaceFacingData(u8* s) {
-    u8 a = s[0x34];
-    u8* p = s + 0x38;
-    u8 b = s[0x35];
+void SwapSurfaceFacingData(Surf* s) {
+    u8* n = (u8*)&s->nfacing;
+    u8 a = n[0];
+    u8* p = (u8*)&s->off0;
+    u8 b = n[1];
     int i;
-    s[0x34] = s[0x37];
-    s[0x37] = a;
-    s[0x35] = s[0x36];
-    s[0x36] = b;
-    for (i = 0; i < ((Surf*)s)->nfacing; i++) {
+    n[0] = n[3];
+    n[3] = a;
+    n[1] = n[2];
+    n[2] = b;
+    for (i = 0; i < s->nfacing; i++) {
         ReverseWordBytes(p);
         p += 4;
     }
@@ -942,7 +943,7 @@ void FixupVertexSurf(Surf* s, u32 base, const char* name) {
     Relocate(s->dl, base);
     // Vertex format 0x1A: colour-facing surfaces (0x13 ones are converted to it below).
     if ((int)s->fmt == 0x1A) {
-        SwapSurfaceFacingData((u8*)s);
+        SwapSurfaceFacingData(s);
     }
     if (s->fmt == 0x13) {
         SkinVtx* v = (SkinVtx*)s->verts;

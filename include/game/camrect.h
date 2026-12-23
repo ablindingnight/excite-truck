@@ -8,11 +8,7 @@
 class CamRect {
 public:
     CamRect(void) {
-        f32 z = 0.0f;
-        v[0] = z;
-        v[1] = z;
-        v[3] = z;
-        v[2] = z;
+        v[2] = v[3] = v[1] = v[0] = 0.0f;
     }
     f32 v[4];  // offset 0x0
 };

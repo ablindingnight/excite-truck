@@ -1895,7 +1895,7 @@ void StepCarBodies(void) {
         ds = MaxF(ds, -lim);
         car->steerAmount = car->steerAmount + ds;
         gear = &gCarGears[i];
-        f32* ground = &gCarElems[i].engine_torque;
+        CarElem* elem = &gCarElems[i];
         f32 adjustment = gear->shift_throttle_adjustment;
         throttle = Clamp(car->throttleInput + adjustment, 0.0f, 1.0f);
         if (!(GetPhysicsRaceOpts()->type & 0x4000) && !NearZero(car->damage)) {
@@ -1958,7 +1958,7 @@ void StepCarBodies(void) {
         }
         brake = car->clutch_engagement;
         throttle = MaxF(gas, (1.0f / 600.0f) * (1800.0f - rpmT));
-        if (rpmT > ground[12]) {
+        if (rpmT > elem->redline) {
             throttle = 0.0f;
         }
         hold = car->handbrake_input;
@@ -2024,7 +2024,7 @@ void StepCarBodies(void) {
         }
         x->drag_and_height = MVec4(a.x, a.y, a.z, a.w);
         f32 wa;
-        f32 gw = ground[0];
+        f32 gw = elem->engine_torque;
         f32 rx;
         if (rpm.x > 500.0f * 6.2831855f / 60.0f) {
             rx = rpm.x;
