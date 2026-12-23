@@ -157,28 +157,17 @@ struct MatPlacer {
 
 }  // namespace
 
-// The placers of a set. A FixedSimpleArray, but DrawSetPlacer and UpdateSetPlacer call its Count() and At(), so they are
-// kept out of line here.
-template <class T, int N>
-struct InlineVec : SimpleArray<T> {
-    InlineVec(void) : SimpleArray<T>(buf, N) {}
+// The layers of a set: room for six. Count() and At() are ordinary functions, defined further down beside the
+// two functions that call them.
+struct LayerList : SimpleArray<MatPlacer*> {
+    LayerList(void) : SimpleArray<MatPlacer*>(buf, 6) {}
     int Count(void);
-    T* At(int i);
-    T buf[N];  // offset 0xC
+    MatPlacer** At(int i);
+    MatPlacer* buf[6];  // offset 0xC
 };
 
-template <class T, int N>
-int InlineVec<T, N>::Count(void) {
-    return this->count;
-}
-
-template <class T, int N>
-T* InlineVec<T, N>::At(int i) {
-    return &this->data[i];
-}
-
 struct SetPlacer {
-    InlineVec<MatPlacer*, 6> layers;
+    LayerList layers;
     SetPlacer(void);
     void ClearLists(void);
     ~SetPlacer(void) {
@@ -458,7 +447,7 @@ void ResetSetPlacer(SetPlacer* set) {
 }
 
 void DrawSetPlacer(SetPlacer* placer) {
-    InlineVec<MatPlacer*, 6>& layers = placer->layers;
+    LayerList& layers = placer->layers;
     gGroundObjectsDrawn = 0;
     gGroundObjectTriangleCount = 0;
     for (int i = 0; i < layers.Count(); i++) {
@@ -468,7 +457,9 @@ void DrawSetPlacer(SetPlacer* placer) {
 
 }  // extern "C"
 
-template int InlineVec<MatPlacer*, 6>::Count(void);
+int LayerList::Count(void) {
+    return this->count;
+}
 
 inline void ObjectPlacer::Draw(ValMatrix* x) {
     Block<ObjLoc>* b;
@@ -521,7 +512,9 @@ inline void MatPlacer::Draw(void) {
     }
 }
 
-template MatPlacer** InlineVec<MatPlacer*, 6>::At(int);
+MatPlacer** LayerList::At(int i) {
+    return &this->data[i];
+}
 
 extern "C" {
 void ExtractTweakersFromLayer(SimpleArray<ObjItem>* out, u8** clumpy, SetPlacer* set, int layer) {
@@ -533,7 +526,7 @@ void ExtractTweakersFromLayer(SimpleArray<ObjItem>* out, u8** clumpy, SetPlacer*
 }
 
 void UpdateSetPlacer(SetPlacer* placer) {
-    InlineVec<MatPlacer*, 6>& layers = placer->layers;
+    LayerList& layers = placer->layers;
     for (int i = 0; i < layers.Count(); i++) {
         (*layers.At(i))->Update();
     }
