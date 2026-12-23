@@ -368,7 +368,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     TVtx verts[41] __attribute__((aligned(16)));
     u16 idx[180];
     ValMatrix basis;
-    V2 dir;
+    V2C dir;
     V2 tpos;
     SFMarker* sf;
     TruckDraw* draw;
@@ -397,8 +397,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     {
         CarBody* tr = GetRaceCarRec(view);
         CamRec* cam = GetCameraRec(map->player);
-        dir.x = cam->pose.rot.z.x;
-        dir.y = cam->pose.rot.z.z;
+        dir.SetXZ(cam->pose.rot.z);
         if (cam->car->look_back) {
             dir.x *= -1.0f;
             dir.y *= -1.0f;
@@ -413,10 +412,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         basis.pos.x = tpos.x;
         basis.pos.y = tpos.y;
         basis.pos.z = 0.0f;
-        f32 dx;
-        f32 dy = dir.y;
-        dx = dir.x;
-        SetVec(&basis.rot.y, dx, dy, 0.0f);
+        SetVec(&basis.rot.y, dir.x, dir.y, 0.0f);
     }
     PSVECNormalize(&basis.rot.y, &basis.rot.y);
     basis.rot.z.x = 0.0f;

@@ -330,6 +330,16 @@ void DrawMorphSurf(Surf* s) {
     }
 }
 
+// Two-target Y-axis displacement shared by plain and skinned Y-morph vertices. Name unproven.
+template <class Vertex>
+static inline void ApplyYMorph(ValVec3* o, const ValVec3& p, const Vertex* v) {
+    f32 wa = gGxMorphWeights[v->ia];
+    f32 wb = gGxMorphWeights[v->ib];
+    f32 a = DecodeMorphDelta(v->da);
+    f32 b = DecodeMorphDelta(v->db);
+    o->Set(p.x, p.y + a * wa + b * wb, p.z);
+}
+
 void DrawYMorphSurf(Surf* s) {
     YMorphVtx* v = (YMorphVtx*)s->verts;
     PSVECDistance(&gGxCamera.pos, &v->pos);
@@ -341,23 +351,8 @@ void DrawYMorphSurf(Surf* s) {
             YMorphVtx* m = v;
             ValVec3* o = out;
             for (; n > 0; n--) {
-                f32 vx;
-                f32 b;
-                f32 wb;
-                f32 wa;
-                f32 z;
-                f32 a;
-                wa = gGxMorphWeights[m->ia];
-                wb = gGxMorphWeights[m->ib];
-                a = (1.0f / 255) * m->da;
-                b = (1.0f / 255) * m->db;
+                ApplyYMorph(o, v->pos, m);
                 m++;
-                z = v->pos.z;
-                vx = v->pos.x;
-                f32 height = v->pos.y + a * wa + b * wb;
-                o->x = vx;
-                o->y = height;
-                o->z = z;
                 v++;
                 o++;
             }
@@ -401,17 +396,6 @@ void DrawSkinMorphSurf(Surf* s) {
     }
 }
 
-// Adds two-target Y-axis morph displacement to a skinned vertex position. Name unproven.
-static inline void ApplySkinYMorph(ValVec3* o, const ValVec3& p, const SkinYMorphVtx* v) {
-    f32 wa = gGxMorphWeights[v->ia];
-    f32 wb = gGxMorphWeights[v->ib];
-    f32 a = DecodeMorphDelta(v->da);
-    f32 b = DecodeMorphDelta(v->db);
-    o->x = p.x;
-    o->y = p.y + a * wa + b * wb;
-    o->z = p.z;
-}
-
 // Evaluates a two-bone skinned vertex with Y-axis morphing. Name unproven.
 static inline void SkinYMorphVertex(ValVec3* o, const SkinYMorphVtx* v) {
     const ValVec3* ba = &gBoneVectors[v->bone_vector_index_a];
@@ -421,7 +405,7 @@ static inline void SkinYMorphVertex(ValVec3* o, const SkinYMorphVtx* v) {
     ValVec3 p;
     AddScaledVec3(&p, v->pos, *ba, w0);
     AddScaledVec3(&p, p, *bb, w1);
-    ApplySkinYMorph(o, p, v);
+    ApplyYMorph(o, p, v);
 }
 
 void DrawSkinYMorphSurf(Surf* s) {
