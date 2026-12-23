@@ -905,7 +905,7 @@ extern f32 gCameraPushShakeGain;
 
 // Camera rumble target for a car speed: rumble per speed, capped at 1.
 static inline f32 RumbleForSpeed(f32 speed) {
-    f32 r = 0.030000001f * speed;
+    f32 r = 0.3f * 0.1f * speed;
     return MinF(1.0f, r);
 }
 

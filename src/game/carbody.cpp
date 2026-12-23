@@ -1924,7 +1924,11 @@ void StepCarBodies(void) {
             if (sp > Mph(35.0f)) {
                 cl = sp;
                 cl = MinF(Mph(100.0f), cl);
-                steerK = steerK * Lerp(1.0f, 1.2692307f + -0.017307691f * cl, g);
+                // The factor falls from 1 at 35 mph to 0.5 at 100 mph.
+                steerK = steerK * Lerp(1.0f,
+                                       (1.0f + 0.5f * Mph(35.0f) / (Mph(100.0f) - Mph(35.0f))) +
+                                           (-0.5f / (Mph(100.0f) - Mph(35.0f))) * cl,
+                                       g);
             }
             if (sp > 0.0f) {
                 t = Clamp((sp / 20.0f) * 0.44444445f, 0.0f, 1.0f);

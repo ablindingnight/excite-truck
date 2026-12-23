@@ -377,8 +377,8 @@ void DrawLoadingScreen(int alpha, f32 t) {
     DrawTexturedQuad(x0, y1, x1 - x0, y1 - y2, gLoadingBarBottomTexture, 0.0f, 0.0f, 1.0f, 1.0f, color);
     LayoutToScreenPos(&title_x, &title_y, 65.0f, 40.0f, 2);
     LayoutToScreenPos(&sub_x, &sub_y, 65.0f, 84.0f, 2);
-    DrawColoredText(gLoadingTitle, gLoadingFont, title_x, title_y, color, 9, 1.1733334f, 0.0f, 1.0f);
-    DrawColoredText(gLoadingSubtitle, gLoadingFont, sub_x, sub_y, color, 9, 0.88000005f, 0.0f, 1.0f);
+    DrawColoredText(gLoadingTitle, gLoadingFont, title_x, title_y, color, 9, 1.1f * (16.0f / 15.0f), 0.0f, 1.0f);
+    DrawColoredText(gLoadingSubtitle, gLoadingFont, sub_x, sub_y, color, 9, 1.1f * (12.0f / 15.0f), 0.0f, 1.0f);
     show_goals = !gShowLoadingTip;
     // Slide in the loading tip panel when tips are shown.
     if (!gLoadingTutorial && gShowLoadingTip) {
