@@ -242,12 +242,12 @@ static s32 nanddrv_get_fat_type(u8* buf, u32* p_num_data_sectors) {
 
     log2_bps = 0;
     temp = 0x200;
-    while ((temp = (temp >> 1) & 0x7FFF) != 0) {
+    while ((temp >>= 1) != 0) {
         log2_bps++;
     }
     log2_spc = 0;
     temp = 1;
-    while ((temp = (temp >> 1) & 0x7FFF) != 0) {
+    while ((temp >>= 1) != 0) {
         log2_spc++;
     }
 

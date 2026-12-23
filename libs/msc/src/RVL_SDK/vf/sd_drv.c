@@ -502,7 +502,6 @@ s32 pfd_sddrv_get_total_sectors(u32* p_total_sectors, u16* p_bps) {
 
 // Drive letters of the volumes mounted on p_disk's partitions; returns how many were stored.
 static u8 pfd_sddrv_get_drive_chars(struct PDM_DISK* p_disk, s8* p_drive, u8 num) {
-    struct PF_VOLUME_SET* p_vol_set;
     u32 i;
     u8 count;
     s8* p_dst;
@@ -515,11 +514,10 @@ static u8 pfd_sddrv_get_drive_chars(struct PDM_DISK* p_disk, s8* p_drive, u8 num
     }
     p_dst = p_drive;
     p_part = VFipdm_disk_set.partition;
-    p_vol_set = &VFipf_vol_set;
     count = 0;
     for (i = 0; i < 26; i++, p_part++) {
         if (VFipdm_part_is_open(p_part) && p_part->p_disk == p_disk) {
-            p_vol = p_vol_set->volumes;
+            p_vol = VFipf_vol_set.volumes;
             for (j = 0; j < 26; j++, p_vol++) {
                 if (p_vol->p_part == p_part) {
                     count++;
