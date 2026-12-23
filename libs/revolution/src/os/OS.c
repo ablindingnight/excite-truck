@@ -520,8 +520,7 @@ void OSInit(void) {
             if (OSIsMEM1Region(__ArenaLo)) {
                 mem1lo = BootInfo->arenaLo == NULL ? __ArenaLo : BootInfo->arenaLo;
 
-                // FAKEMATCH: ET reloads BootInfo and BootInfo->arenaLo for this check
-                if ((*(OSBootInfo* volatile*)&BootInfo)->arenaLo == NULL && BI2DebugFlag != NULL && *BI2DebugFlag < 2) {
+                if (BootInfo->arenaLo == NULL && BI2DebugFlag != NULL && *BI2DebugFlag < 2) {
                     mem1lo = (void*)OSRoundUp32B(_stack_addr);
                 }
             } else {

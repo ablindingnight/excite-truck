@@ -1204,9 +1204,7 @@ void WPADiConnCallback(u8 dev_handle, u8 open) {
         WPADiSendReadData(&p_wpd->stdCmdQueue, p_wpd->wmReadDataBuf, 1, WM_ADDR_MEM_1770, firmwareCheckCallback);
         __SetScreenSaverFlag(TRUE);
     } else {
-        // FAKEMATCH: the pool has 4 more bytes before "clean up command queue\n" (an extra
-        // empty literal in the original source).
-        DEBUGPrint("connection is closed\n\0\0\0\0");
+        DEBUGPrint("connection is closed\n");
         chan = _dev_handle_index[dev_handle];
         _dev_handle_index[dev_handle] = -1;
 
