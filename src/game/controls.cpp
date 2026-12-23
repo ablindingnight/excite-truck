@@ -520,9 +520,8 @@ extern "C" void UpdateControlChoiceLabel(void* pointer) {
 
 extern "C" void StepControlsChoice(ControlsChoiceFields* self, int direction) {
     int count = GetControlCount(self) + 1;
-    int next = count + direction;
-    ++self->selected;
-    self->selected = (self->selected + next) % count - 1;
+    self->selected++;
+    self->selected = (self->selected + (count + direction)) % count - 1;
     UpdateControlChoiceLabel(self);
 }
 
