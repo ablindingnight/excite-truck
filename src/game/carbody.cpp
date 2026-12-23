@@ -2222,7 +2222,7 @@ void CarBody::FillDrawState(u8* buf) {
 
 extern "C" {
 
-// Kept private: sharing the array-backed damage snapshot with the caller still changes exact Wii bodies.
+// Declared here: no header carries it.
 void ApplyCarImpactDamage(CarBody* p, const ValVec3* imp, const ValVec3* at, int a, s32 id, int kind, u8* other, PtrInt c);
 
 }  // extern "C"

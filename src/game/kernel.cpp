@@ -288,7 +288,7 @@ void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f3
     } else if (alpha <= 0.01f) {
         a = 0;
     } else {
-        // Written as a statement with two branches; a ?: changes the order of the constants.
+        // Alpha as a byte, rounded.
         f32 scaled = 0.5f + 255.0f * alpha;
         a = (int)scaled;
     }

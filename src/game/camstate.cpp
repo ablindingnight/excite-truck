@@ -313,7 +313,7 @@ void SetupFixedCameraPose(CamRec* cr) {
 }
 
 // As SetupFixedCameraPose, but the offset follows the car's first point (0x2450) instead of the preset's.
-// Snapshot the car point before changing the frame; the sum borrows that stable value.
+// The car point is read before the pose is replaced by the car frame.
 void SetupWheelCameraPose(CamRec* cr) {
     const CamPreset k = {{1.7f, 0.4f, -0.3f}, {8.0f, -21.0f, 0.0f}, 65.25f};
     CamPreset preset = k;

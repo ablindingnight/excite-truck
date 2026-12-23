@@ -24,7 +24,7 @@
 #include "game/v2ops.h"
 #include "game/nearzero.h"
 
-// Ring radius (name unproven). A whole number, so it is loaded, not folded.
+// Ring radius (name unproven).
 const f32 kMWRingRadius = 325;
 
 struct MWSpeed {

@@ -29,7 +29,7 @@
 // That order does not prove original functions, their bodies or their source placement. Names unproven.
 static f32 MassListZero(void) { return 0.0f; }
 static f32 MassListOne(void) { return 1.0f; }
-// A whole-number initialiser makes a real object at this place (the code is the same with -1.0f typed at the uses).
+// The sign that mirrors an offset to the other side of the car.
 static const f32 kMassListMinusOne = -1;
 
 s32 gMassListUsed;

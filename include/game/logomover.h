@@ -56,7 +56,7 @@ s32 GetControlGroup(MenuState* item);  // the menu group that holds an item
 class LogoMover : public MenuState {
 public:
     LogoMover(f32 time, s32 easing = 2) : m(time, easing) {}
-    // Resets motion state with vis=0, lastVis=1 (inlined: a call here makes the dtor store vptr first).
+    // Resets the motion state: the same stores as LogoMotion::Reset(1).
     virtual ~LogoMover(void) {
         m.active = 0;
         m.jumpOn = 0;
