@@ -378,10 +378,11 @@ static void CloseCallbackFromReload(s32 result, NANDCommandBlock* block) {
 static void FinishFromReload(void) {
     SCStatus status;
 
-_openFile:
-    Control.openFileType++;
-
-    if (Control.openFileType < SC_CONF_FILE_MAX) {
+    for (;;) {
+        Control.openFileType++;
+        if (Control.openFileType >= SC_CONF_FILE_MAX) {
+            break;
+        }
         Control.isFileOpen = FALSE;
 
         if (NANDPrivateOpenAsync(Control.filePaths[Control.openFileType],
@@ -390,8 +391,6 @@ _openFile:
                                  &Control.commandBlock) == NAND_RESULT_OK) {
             return;
         }
-
-        goto _openFile;
     }
 
 #ifdef GAME_REXE01
