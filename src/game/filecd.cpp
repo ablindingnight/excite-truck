@@ -26,37 +26,13 @@ class FileSystem;
 extern u8 gDiscReadBuffer[0x20000];  // read buffer
 
 namespace {
-class FileCD;
-
-class FileDisk : public FileSystem {
-public:
-    FileDisk(void) {
-        DVDInit();
-        ok = 1;
-        OSReport("filecd: started DVD services");
-    }
-    virtual ~FileDisk(void) {}
-    virtual File* Create(const char* name);
-    virtual File* Open(const char* name);
-    virtual File* OpenWrite(const char* name);
-    virtual File* OpenAppend(const char* name);
-    virtual void Close(File* f) { delete f; }
-    virtual void Print(const char* text) { OSReport("%s", text); }
-    static void* operator new(size_t size, const char* tag);
-    static void operator delete(void* p);
-    FileCD* OpenCD(const char* name);
-
-    u8 ok;  // offset 0x4
-};
-
-
 // Read is compiled without the global optimizer: its test of sync, which is always 0, is still in the game's code.
 // A function written inside a class takes the setting in force at the class's closing brace, so the pragmas wrap the class.
 #pragma push
 #pragma global_optimizer off
 class FileCD : public File {
 public:
-    FileCD(FileDisk* disk, const char* name) {
+    FileCD(FileSystem* disk, const char* name) {
         this->disk = disk;
         if (strncmp(name, ".\\", 2) == 0) {
             name += 2;
@@ -75,7 +51,11 @@ public:
             size = info.size;
         }
     }
-    virtual inline ~FileCD(void);
+    virtual ~FileCD(void) {
+        if (open && !DVDClose(&info)) {
+            DebugPrint("filecd: error closing file %s", name);
+        }
+    }
     // Moves to position (0 up to the file size); returns 0 otherwise.
     virtual int Seek(s32 position) {
         if (position >= 0 && position <= size) {
@@ -165,13 +145,53 @@ public:
     u8 open;           // offset 0x80
     s32 size;          // offset 0x84
     s32 pos;           // offset 0x88
-    FileDisk* disk;    // offset 0x8C
+    FileSystem* disk;  // offset 0x8C
 };
 #pragma pop
+
+class FileDisk : public FileSystem {
+public:
+    FileDisk(void) {
+        DVDInit();
+        ok = 1;
+        OSReport("filecd: started DVD services");
+    }
+    virtual ~FileDisk(void) {}
+    virtual File* Create(const char* name) {
+        DebugPrint("filecd: create not supported (%s)", name);
+        return NULL;
+    }
+    virtual File* Open(const char* name) { return OpenCD(name); }
+    virtual File* OpenWrite(const char* name) {
+        DebugPrint("filecd: open writable not supported (%s)", name);
+        return NULL;
+    }
+    virtual File* OpenAppend(const char* name) {
+        FileCD* file = OpenCD(name);
+        if (file) {
+            file->Seek(file->Size());
+        }
+        return NULL;
+    }
+    virtual void Close(File* f) { delete f; }
+    virtual void Print(const char* text) { OSReport("%s", text); }
+    static void* operator new(size_t size, const char* tag);
+    static void operator delete(void* p);
+    // Opens a file on the disc (a leading ".\" or "\" is dropped from the name); NULL when DVDOpen fails.
+    FileCD* OpenCD(const char* name) {
+        FileCD* file = new ("fdo") FileCD(this, name);
+        if (file->open) {
+            return file;
+        }
+        delete file;
+        return NULL;
+    }
+
+    u8 ok;  // offset 0x4
+};
+
+
 }  // namespace
-
-
-
 
 struct FileNode {
     u8 used;        // offset 0x0
@@ -215,42 +235,6 @@ extern "C" FileSystem* CreateFileDisk(void) {
         return disk;
     }
     delete disk;
-    return NULL;
-}
-
-// Opens a file on the disc (a leading ".\" or "\" is dropped from the name); NULL when DVDOpen fails.
-inline FileCD* FileDisk::OpenCD(const char* name) {
-    FileCD* file = new ("fdo") FileCD(this, name);
-    if (file->open) {
-        return file;
-    }
-    delete file;
-    return NULL;
-}
-
-inline File* FileDisk::Open(const char* name) { return OpenCD(name); }
-
-inline FileCD::~FileCD(void) {
-    if (open && !DVDClose(&info)) {
-        DebugPrint("filecd: error closing file %s", name);
-    }
-}
-
-inline File* FileDisk::Create(const char* name) {
-    DebugPrint("filecd: create not supported (%s)", name);
-    return NULL;
-}
-
-inline File* FileDisk::OpenWrite(const char* name) {
-    DebugPrint("filecd: open writable not supported (%s)", name);
-    return NULL;
-}
-
-inline File* FileDisk::OpenAppend(const char* name) {
-    FileCD* file = OpenCD(name);
-    if (file) {
-        file->Seek(file->Size());
-    }
     return NULL;
 }
 

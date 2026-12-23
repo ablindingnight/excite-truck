@@ -44,10 +44,6 @@
 
 // Interface of UIObjectsImpl (uiobjs.cpp).
 
-
-
-
-
 #include "game/strcopy.h"
 #include "game/strcat.h"
 #include "game/keycode.h"
@@ -100,6 +96,7 @@ extern const MenuDesc gTrophyPopupMenu = {"ep_trophy.lyt", 0, 0, 0, 0};
 extern u8 gAchievementDemo;     // demo: show every category one step ahead
 extern f32 gTrophyAngle;     // trophy spin angle
 extern ValVec3 gTrophyViewDir;  // smoothed view direction
+extern const f32 kTrophyViewFov;
 
 // Fixed-capacity name buffer (original class name unknown).
 // CopyFrom is a bounded copy that always terminates.
@@ -112,8 +109,15 @@ template<int N> struct NameBuffer {
 typedef char AchievementNameSize20[(sizeof(NameBuffer<20>) == 20) ? 1 : -1];
 typedef char AchievementNameSize50[(sizeof(NameBuffer<50>) == 50) ? 1 : -1];
 
-// The class order and the order of the methods inside each class are the target's: vtables flush in reverse class order,
-// then the methods from Reset on come out as deferred inlines in declaration order, with their strings after the vtables.
+extern "C" {
+inline void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
+inline f32 TrophyDotProduct(const ValVec3* a, const ValVec3* b);
+inline void smooth_trophy_view_direction(Mat3* rot, ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
+inline const Mat3* fn_8025B134(const Mat3* m);
+inline void CopyTrophyRotation(Mat3* d, const Mat3* s);
+inline f32 GetRangeMidpoint(f32* r);
+}  // extern "C"
+
 namespace {
 
 // The trophy model shown in the achievement viewer.
@@ -135,15 +139,137 @@ public:
         }
         gxForgetTexture(env);
     }
-    virtual void Reset(void);
-    virtual void Close(void);
-    virtual void Load(const char* name);
-    virtual void Update(int x, int y, int w, int h, f32 dt);
-    virtual void Draw(void);
+    virtual void Reset(void) {
+        rot.Identity();
+        Load(model);
+    }
+    virtual void Close(void) {
+        rot.Identity();
+        model[0] = 0;
+        level[0] = 0;
+    }
+    // Loads the trophy model "*uiaction.res/<name>.mo0" (replacing the old one) and resets its rotation.
+    virtual void Load(const char* name) {
+        if (handle != -1) {
+            mrModelUnload(handle);
+            handle = -1;
+        }
+        if (*name && strlen(name)) {
+            char buf[64];
+            SafeStrCopy(buf, "*uiaction.res/", 64);
+            StrNCat(buf, name, 64);
+            if (strrchr(buf, '.')) {
+                char* dot = strrchr(buf, '.');
+                *dot = 0;
+            }
+            StrNCat(buf, ".mo0", 64);
+            if (ResourceExists(buf)) {
+                handle = mrModelLoad(buf, 0, 0);
+            }
+        }
+        rot.Identity();
+    }
+    // Updates the visible trophy model.
+    virtual void Update(int x, int y, int w, int h, f32 dt) {
+        if (handle == -1 || !shown) {
+            return;
+        }
+        Turn(dt);
+    }
+    // Draws the placed trophy lit from a fixed direction, then restores the lighting and the perspective.
+    virtual void Draw(void) {
+        if (handle == -1 || !shown) {
+            return;
+        }
+        Place();
+        RVec3 dir(0.2f, -0.7f, 0.7f);
+        u32 oldAmb = SetRenderAmbientColor(0xFF646464);
+        u32 oldDiff = SetRenderLightColor(0xFFB4B4B4);
+        f32 oldSpec = SetRenderLightScale(1.0f);
+        ValVec3 saved = *GetLightDirection();
+        SetRenderLightDirection(&dir);
+        SetEnvMapActive(1);
+        LoadEnvironmentMapTexture(GetGxTexture(env));
+        Perspective persp(0.1f, 100.0f, kTrophyViewFov);
+        DrawWholeModel(handle, &xform);
+        SetEnvMapActive(0);
+        SetRenderLightDirection(&saved);
+        SetRenderLightScale(oldSpec);
+        SetRenderLightColor(oldDiff);
+        SetRenderAmbientColor(oldAmb);
+    }
     // Name unproven.
-    void Turn(f32 dt);
+    // Turns the trophy: the +/- buttons spin it, the stick or pointer tilts it, then the orientation basis
+    // (right, up, forward) is rebuilt around the tilted up vector.
+    void Turn(f32 dt) {
+        JoyStatus pad;
+        if (ReadJoyStatus(&pad, 0)) {
+            f32 plus = (pad.dir & 2) ? 1.0f : 0.0f;
+            f32 minus = (pad.dir & 8) ? -1.0f : 0.0f;
+            gTrophyAngle += dt * (3.1415927f * (minus + plus));
+            RVec3 v;
+            if (pad.info.b & 0x20) {
+                v = *(const RVec3*)&pad.acc;
+            } else {
+                v.Set(pad.x, -SqrtF(MaxF(0.0f, 1.0f - SquareFloat(pad.x) + SquareFloat(pad.y))), pad.y);
+            }
+            smooth_trophy_view_direction(&rot, &gTrophyViewDir, &gTrophyViewDir, &v, dt);
+            rot.y.Set(gTrophyViewDir.x, -gTrophyViewDir.y, gTrophyViewDir.z);
+            NormalizeVec3(&rot.y);
+        }
+        RVec3 side(1.0f, 0.0f, 0.0f);
+        RVec3 fwd(0.0f, 0.0f, 1.0f);
+        f32 tilt = AbsFloat(TrophyDotProduct(&side, &rot.y));
+        AbsFloat(TrophyDotProduct(&rot.y, &fwd));
+        if (tilt > 0.707f) {
+            RVec3 a;
+            RVec3 b;
+            RVec3 c;
+            ValVec3 r;
+            CalculateVectorCrossProduct(&c, side, rot.y);
+            CalculateVectorCrossProduct(&a, rot.y, c);
+            CalculateVectorCrossProduct(&b, rot.y, fwd);
+            LerpVec3(&r, &a, &b, LerpRange(0.707f, 0.996f, 0.0f, 1.0f, tilt));
+            CalculateVectorCrossProduct(&rot.z, r, rot.y);
+            NormalizeVec3(&rot.z);
+            CalculateVectorCrossProduct(&rot.x, rot.y, rot.z);
+        } else {
+            CalculateVectorCrossProduct(&rot.z, side, rot.y);
+            NormalizeVec3(&rot.z);
+            CalculateVectorCrossProduct(&rot.x, rot.y, rot.z);
+        }
+        Mat3 spin;
+        Mat3RotY(&spin, gTrophyAngle);
+        Mat3Mul(&rot, &spin, &rot);
+        Mat3Mul(&rot, &rot, &GetCameraMatrix()->rot);
+    }
     // Name unproven.
-    void Place(void);
+    // Places the trophy: scaled to the view and moved in front of the camera so its size class fills the screen.
+    void Place(void) {
+        Mat3 scale;
+        f32 bounds[6];
+        CopyTrophyRotation(&xform.rot, fn_8025B134(&rot));
+        const UIContext* ui = GetTopUIContext();
+        SetScaleMtx33(&scale, ui->scale, ui->scale, ui->scale);
+        Mat3Mul(&xform.rot, &xform.rot, &scale);
+        GetModelBox(handle, bounds);
+        TrophySizes sizes = gTrophySizes;
+        int level = levelNum;
+        if (level <= 0) {
+            DebugPrint("AchievementTrophyModel: bad level value %d", level);
+        } else {
+            f32 r = 4.3f * sizes.s[level - 1] / 2.0f;
+            f32 d = r / SinF(0.5f * kTrophyViewFov);
+            f32 nearD = 0.1f + r;
+            const ValMatrix* cam = GetCameraMatrix();
+            AddScaledVec3(&xform.pos, cam->pos, cam->rot.z, MaxF(d, nearD));
+            RVec3 c;
+            c.Set(GetRangeMidpoint(bounds), GetRangeMidpoint(bounds + 2), GetRangeMidpoint(bounds + 4));
+            RotateBoneVector(&c, &c, &xform);
+            SubtractVec3(&xform.pos, xform.pos, c);
+            AddVec3(&xform.pos, xform.pos, ui->xf.pos);
+        }
+    }
 
     char model[50];    // offset 0x4
     char level[20];    // offset 0x36
@@ -182,9 +308,52 @@ public:
         shownLevel = lvl;
     }
     virtual ~TrophyController(void) {}
-    virtual void Enter(void);
-    virtual void Update(void);
-    virtual int Key(int key);
+    virtual void Enter(void) {
+        s32 lvl = level;
+        shownLevel = lvl;
+        SetTrophy(view, category, lvl);
+        SafeSprintf(text, 0x50, "%s", AchievementsGetLevelModel(category, shownLevel));
+    }
+    virtual void Update(void) {
+        for (int i = 1; i <= 5; i++) {
+            if (shownLevel == i) {
+                UIShowGroup(i + 5);
+            } else {
+                UIHideGroup(i + 5);
+            }
+            if (i <= level) {
+                UIShowGroup(i);
+                UIHideGroup(i + 10);
+            } else {
+                UIShowGroup(i + 10);
+                UIHideGroup(i);
+            }
+        }
+    }
+    // Moves the shown level by d within [1, unlocked]; a bump sound when it can't move.
+    void StepLevel(int level_step) {
+        int old = shownLevel;
+        shownLevel = old + level_step;
+        shownLevel = MinI(MaxI(shownLevel, 1), level);
+        if (old != shownLevel) {
+            SetTrophy(view, category, shownLevel);
+            SafeSprintf(text, 0x50, "%s", AchievementsGetLevelModel(category, shownLevel));
+        } else {
+            SuppressKeySound();
+            PlayUISound(1);
+        }
+    }
+    virtual int Key(int key) {
+        switch (key) {
+        case kKeyDown:
+            StepLevel(-1);
+            return 1;
+        case kKeyUp:
+            StepLevel(1);
+            return 1;
+        }
+        return 0;
+    }
 
     AchievementTrophyModel* view;  // offset 0x18
     s32 level;         // offset 0x1C
@@ -213,10 +382,133 @@ public:
     virtual ~AchView(void) {}
     s32 Category(void) const { return q.category; }  // Names of the getters unproven
     s32 Level(void) const { return level; }
-    virtual void Enter(void);
-    virtual void Exit(void);
-    virtual void Update(void);
-    virtual int Key(int key);
+    // An achievement row: its value, level, next threshold and trophy model name.
+    virtual void Enter(void) {
+        Refresh();
+        started = 1;
+        closing = 0;
+        result = -1000;
+        if (counting) {
+            gAchievementViewObjects->SetSoundVolume("achieve_tally", 0.0f);
+            gAchievementViewObjects->PlaySound("achieve_tally");
+        }
+        UIHideGroup(0x10);
+        UIHideGroup(0xD);
+        previousModelName.CopyFrom(modelName);
+    }
+    virtual void Exit(void) {}
+    // Per-frame row update: swaps in a new trophy, counts the value up towards its best (with the tally
+    // sound), then shows the level arrows and markers.
+    virtual void Update(void) {
+        if (strcasecmp(previousModelName, modelName) != 0 && modelName.text[0]) {
+            StartSpecialUiAnime("trophy_present");
+            previousModelName.CopyFrom(modelName);
+        }
+        if (gAchViewShown && tally >= 0.8f) {
+            f32 next = shown + tallyRate * GetUIFrameTime();
+            f32 best = q.total;
+            shown = MinF(best, next);
+        }
+        u8 wasStarted = started;
+        started = (s32)(shown + FLT_EPSILON) < q.total;
+        tally += GetUIFrameTime();
+        if (started) {
+            f32 x = gAchViewFade;
+            f32 vol = MinF(1.0f, x);
+            gAchievementViewObjects->SetSoundVolume("achieve_tally", vol);
+        } else if (wasStarted) {
+            gAchievementViewObjects->StopSound("achieve_tally");
+            if (counting && levelUp) {
+                gAchievementViewObjects->PlaySound("achieve_trophy");
+                UIShowGroup(0x10);
+                tally = 0.0f;
+            }
+        }
+        if (closing) {
+            StopSpecialUiAnime("trophy_present");
+            SetWidgetWindowResult(result);
+        }
+        ShowValue();
+        if (level >= AchievementsGetLevelCount(q.category)) {
+            UIShowGroup(0x15);
+            UIHideGroup(0x14);
+        } else {
+            UIShowGroup(0x14);
+            UIHideGroup(0x15);
+        }
+        if (level == 0 || counting) {
+            UIHideGroup(0xF);
+        } else {
+            UIShowGroup(0xF);
+        }
+        if (counting) {
+            UIHideGroup(0xE);
+        } else {
+            UIShowGroup(0xE);
+        }
+        if (level < 2 || counting) {
+            UIHideGroup(0x11);
+        } else {
+            UIShowGroup(0x11);
+        }
+        if (started || Flashing()) {
+            UIHideGroup(0xD);
+        } else {
+            UIShowGroup(0xD);
+        }
+    }
+    virtual int Key(int key) {
+        if (started || Flashing()) {
+            SuppressKeySound();
+        }
+        switch (key) {
+        case kKeyEnter:
+            if (counting) {
+                if (started) {
+                    shown = (f32)q.total;
+                } else if (!Flashing()) {
+                    closing = 1;
+                    result = -2;
+                }
+            } else if ((level > 1 || ShowAllTrophyLevels()) && !Flashing()) {
+                result = 3;
+                closing = 1;
+            } else {
+                PlayUISound(1);
+                return 0;
+            }
+            break;
+        case kKeyEscape:
+            if (!counting) {
+                closing = 1;
+                result = -1;
+            } else {
+                return 0;
+            }
+            break;
+        case kKeyUp:
+            if (!counting) {
+                closing = 1;
+                result = 1;
+                SkipWindowCloseSound();
+            } else {
+                return 0;
+            }
+            break;
+        case kKeyDown:
+            if (!counting) {
+                closing = 1;
+                result = 2;
+                SkipWindowCloseSound();
+            } else {
+                return 0;
+            }
+            break;
+        default:
+            return 0;
+        }
+        return 1;
+    }
 
     void Refresh(void) {
         shown = (f32)q.profile;
@@ -280,8 +572,20 @@ public:
         level = row->level;
     }
     virtual ~TrophyFace(void) {}
-    virtual void Enter(void);
-    virtual void Update(void);
+    virtual void Enter(void) {
+        s32 lvl = level;
+        SetTrophy(view, category, lvl);
+    }
+    virtual void Update(void) {
+        AchView* o = owner;
+        if (o->levelUp && !o->started) {
+            s32 lvl = o->level;
+            level = lvl;
+            s32 cat = category = o->q.category;
+            SetTrophy(view, cat, lvl);
+            view->shown = 1;
+        }
+    }
 
     AchievementTrophyModel* view;  // offset 0x18
     AchView* owner;    // offset 0x1C
@@ -290,8 +594,6 @@ public:
 };
 
 }  // namespace
-
-
 
 extern "C" {
 void AchViewTick(int x, f32* out, f32 v);
@@ -529,104 +831,8 @@ void MenuDoAchievementsViewer(void) {
 
 }  // extern "C"
 
-inline void AchievementTrophyModel::Reset(void) {
-    rot.Identity();
-    Load(model);
-}
-
-inline void AchievementTrophyModel::Close(void) {
-    rot.Identity();
-    model[0] = 0;
-    level[0] = 0;
-}
-
-
-
-// Loads the trophy model "*uiaction.res/<name>.mo0" (replacing the old one) and resets its rotation.
-inline void AchievementTrophyModel::Load(const char* name) {
-    if (handle != -1) {
-        mrModelUnload(handle);
-        handle = -1;
-    }
-    if (*name && strlen(name)) {
-        char buf[64];
-        SafeStrCopy(buf, "*uiaction.res/", 64);
-        StrNCat(buf, name, 64);
-        if (strrchr(buf, '.')) {
-            char* dot = strrchr(buf, '.');
-            *dot = 0;
-        }
-        StrNCat(buf, ".mo0", 64);
-        if (ResourceExists(buf)) {
-            handle = mrModelLoad(buf, 0, 0);
-        }
-    }
-    rot.Identity();
-}
-
 extern f32 gTrophyAngle;     // trophy spin angle
 extern ValVec3 gTrophyViewDir;  // smoothed view direction
-
-extern "C" {
-inline void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
-inline f32 TrophyDotProduct(const ValVec3* a, const ValVec3* b);
-inline void smooth_trophy_view_direction(Mat3* rot, ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
-
-}  // extern "C"
-
-
-// Updates the visible trophy model.
-inline void AchievementTrophyModel::Update(int x, int y, int w, int h, f32 dt) {
-    if (handle == -1 || !shown) {
-        return;
-    }
-    Turn(dt);
-}
-
-// Turns the trophy: the +/- buttons spin it, the stick or pointer tilts it, then the orientation basis
-// (right, up, forward) is rebuilt around the tilted up vector.
-inline void AchievementTrophyModel::Turn(f32 dt) {
-    JoyStatus pad;
-    if (ReadJoyStatus(&pad, 0)) {
-        f32 plus = (pad.dir & 2) ? 1.0f : 0.0f;
-        f32 minus = (pad.dir & 8) ? -1.0f : 0.0f;
-        gTrophyAngle += dt * (3.1415927f * (minus + plus));
-        RVec3 v;
-        if (pad.info.b & 0x20) {
-            v = *(const RVec3*)&pad.acc;
-        } else {
-            v.Set(pad.x, -SqrtF(MaxF(0.0f, 1.0f - SquareFloat(pad.x) + SquareFloat(pad.y))), pad.y);
-        }
-        smooth_trophy_view_direction(&rot, &gTrophyViewDir, &gTrophyViewDir, &v, dt);
-        rot.y.Set(gTrophyViewDir.x, -gTrophyViewDir.y, gTrophyViewDir.z);
-        NormalizeVec3(&rot.y);
-    }
-    RVec3 side(1.0f, 0.0f, 0.0f);
-    RVec3 fwd(0.0f, 0.0f, 1.0f);
-    f32 tilt = AbsFloat(TrophyDotProduct(&side, &rot.y));
-    AbsFloat(TrophyDotProduct(&rot.y, &fwd));
-    if (tilt > 0.707f) {
-        RVec3 a;
-        RVec3 b;
-        RVec3 c;
-        ValVec3 r;
-        CalculateVectorCrossProduct(&c, side, rot.y);
-        CalculateVectorCrossProduct(&a, rot.y, c);
-        CalculateVectorCrossProduct(&b, rot.y, fwd);
-        LerpVec3(&r, &a, &b, LerpRange(0.707f, 0.996f, 0.0f, 1.0f, tilt));
-        CalculateVectorCrossProduct(&rot.z, r, rot.y);
-        NormalizeVec3(&rot.z);
-        CalculateVectorCrossProduct(&rot.x, rot.y, rot.z);
-    } else {
-        CalculateVectorCrossProduct(&rot.z, side, rot.y);
-        NormalizeVec3(&rot.z);
-        CalculateVectorCrossProduct(&rot.x, rot.y, rot.z);
-    }
-    Mat3 spin;
-    Mat3RotY(&spin, gTrophyAngle);
-    Mat3Mul(&rot, &spin, &rot);
-    Mat3Mul(&rot, &rot, &GetCameraMatrix()->rot);
-}
 
 extern "C" {
 inline void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t) {
@@ -653,64 +859,6 @@ f32 gAchViewFade;
 ValVec3 gTrophyViewDir;
 
 extern "C" {
-inline const Mat3* fn_8025B134(const Mat3* m);
-inline void CopyTrophyRotation(Mat3* d, const Mat3* s);
-inline f32 GetRangeMidpoint(f32* r);
-
-
-}  // extern "C"
-
-// Places the trophy: scaled to the view and moved in front of the camera so its size class fills the screen.
-inline void AchievementTrophyModel::Place(void) {
-    Mat3 scale;
-    f32 bounds[6];
-    CopyTrophyRotation(&xform.rot, fn_8025B134(&rot));
-    const UIContext* ui = GetTopUIContext();
-    SetScaleMtx33(&scale, ui->scale, ui->scale, ui->scale);
-    Mat3Mul(&xform.rot, &xform.rot, &scale);
-    GetModelBox(handle, bounds);
-    TrophySizes sizes = gTrophySizes;
-    int level = levelNum;
-    if (level <= 0) {
-        DebugPrint("AchievementTrophyModel: bad level value %d", level);
-    } else {
-        f32 r = 4.3f * sizes.s[level - 1] / 2.0f;
-        f32 d = r / SinF(0.5f * kTrophyViewFov);
-        f32 nearD = 0.1f + r;
-        const ValMatrix* cam = GetCameraMatrix();
-        AddScaledVec3(&xform.pos, cam->pos, cam->rot.z, MaxF(d, nearD));
-        RVec3 c;
-        c.Set(GetRangeMidpoint(bounds), GetRangeMidpoint(bounds + 2), GetRangeMidpoint(bounds + 4));
-        RotateBoneVector(&c, &c, &xform);
-        SubtractVec3(&xform.pos, xform.pos, c);
-        AddVec3(&xform.pos, xform.pos, ui->xf.pos);
-    }
-}
-
-// Draws the placed trophy lit from a fixed direction, then restores the lighting and the perspective.
-inline void AchievementTrophyModel::Draw(void) {
-    if (handle == -1 || !shown) {
-        return;
-    }
-    Place();
-    RVec3 dir(0.2f, -0.7f, 0.7f);
-    u32 oldAmb = SetRenderAmbientColor(0xFF646464);
-    u32 oldDiff = SetRenderLightColor(0xFFB4B4B4);
-    f32 oldSpec = SetRenderLightScale(1.0f);
-    ValVec3 saved = *GetLightDirection();
-    SetRenderLightDirection(&dir);
-    SetEnvMapActive(1);
-    LoadEnvironmentMapTexture(GetGxTexture(env));
-    Perspective persp(0.1f, 100.0f, kTrophyViewFov);
-    DrawWholeModel(handle, &xform);
-    SetEnvMapActive(0);
-    SetRenderLightDirection(&saved);
-    SetRenderLightScale(oldSpec);
-    SetRenderLightColor(oldDiff);
-    SetRenderAmbientColor(oldAmb);
-}
-
-extern "C" {
 inline f32 GetRangeMidpoint(f32* r) {
     f32 d = r[1] - r[0];
     f32 out = r[0];
@@ -724,202 +872,3 @@ inline const Mat3* fn_8025B134(const Mat3* m) { return m; }
 
 }  // extern "C"
 
-inline void TrophyController::Enter(void) {
-    s32 lvl = level;
-    shownLevel = lvl;
-    SetTrophy(view, category, lvl);
-    SafeSprintf(text, 0x50, "%s", AchievementsGetLevelModel(category, shownLevel));
-}
-
-inline void TrophyController::Update(void) {
-    for (int i = 1; i <= 5; i++) {
-        if (shownLevel == i) {
-            UIShowGroup(i + 5);
-        } else {
-            UIHideGroup(i + 5);
-        }
-        if (i <= level) {
-            UIShowGroup(i);
-            UIHideGroup(i + 10);
-        } else {
-            UIShowGroup(i + 10);
-            UIHideGroup(i);
-        }
-    }
-}
-
-
-
-// Moves the shown level by d within [1, unlocked]; a bump sound when it can't move.
-static inline void StepLevel(TrophyController* tc, int level_step) {
-    int old = tc->shownLevel;
-    tc->shownLevel = old + level_step;
-    tc->shownLevel = MinI(MaxI(tc->shownLevel, 1), tc->level);
-    if (old != tc->shownLevel) {
-        SetTrophy(tc->view, tc->category, tc->shownLevel);
-        SafeSprintf(tc->text, 0x50, "%s", AchievementsGetLevelModel(tc->category, tc->shownLevel));
-    } else {
-        SuppressKeySound();
-        PlayUISound(1);
-    }
-}
-
-inline int TrophyController::Key(int key) {
-    switch (key) {
-    case kKeyDown:
-        StepLevel(this, -1);
-        return 1;
-    case kKeyUp:
-        StepLevel(this, 1);
-        return 1;
-    }
-    return 0;
-}
-
-// An achievement row: its value, level, next threshold and trophy model name.
-inline void AchView::Enter(void) {
-    Refresh();
-    started = 1;
-    closing = 0;
-    result = -1000;
-    if (counting) {
-        gAchievementViewObjects->SetSoundVolume("achieve_tally", 0.0f);
-        gAchievementViewObjects->PlaySound("achieve_tally");
-    }
-    UIHideGroup(0x10);
-    UIHideGroup(0xD);
-    previousModelName.CopyFrom(modelName);
-}
-
-inline void AchView::Exit(void) {}
-
-// Per-frame row update: swaps in a new trophy, counts the value up towards its best (with the tally
-// sound), then shows the level arrows and markers.
-inline void AchView::Update(void) {
-    if (strcasecmp(previousModelName, modelName) != 0 && modelName.text[0]) {
-        StartSpecialUiAnime("trophy_present");
-        previousModelName.CopyFrom(modelName);
-    }
-    if (gAchViewShown && tally >= 0.8f) {
-        f32 next = shown + tallyRate * GetUIFrameTime();
-        f32 best = q.total;
-        shown = MinF(best, next);
-    }
-    u8 wasStarted = started;
-    started = (s32)(shown + FLT_EPSILON) < q.total;
-    tally += GetUIFrameTime();
-    if (started) {
-        f32 x = gAchViewFade;
-        f32 vol = MinF(1.0f, x);
-        gAchievementViewObjects->SetSoundVolume("achieve_tally", vol);
-    } else if (wasStarted) {
-        gAchievementViewObjects->StopSound("achieve_tally");
-        if (counting && levelUp) {
-            gAchievementViewObjects->PlaySound("achieve_trophy");
-            UIShowGroup(0x10);
-            tally = 0.0f;
-        }
-    }
-    if (closing) {
-        StopSpecialUiAnime("trophy_present");
-        SetWidgetWindowResult(result);
-    }
-    ShowValue();
-    if (level >= AchievementsGetLevelCount(q.category)) {
-        UIShowGroup(0x15);
-        UIHideGroup(0x14);
-    } else {
-        UIShowGroup(0x14);
-        UIHideGroup(0x15);
-    }
-    if (level == 0 || counting) {
-        UIHideGroup(0xF);
-    } else {
-        UIShowGroup(0xF);
-    }
-    if (counting) {
-        UIHideGroup(0xE);
-    } else {
-        UIShowGroup(0xE);
-    }
-    if (level < 2 || counting) {
-        UIHideGroup(0x11);
-    } else {
-        UIShowGroup(0x11);
-    }
-    if (started || Flashing()) {
-        UIHideGroup(0xD);
-    } else {
-        UIShowGroup(0xD);
-    }
-}
-
-
-inline int AchView::Key(int key) {
-    if (started || Flashing()) {
-        SuppressKeySound();
-    }
-    switch (key) {
-    case kKeyEnter:
-        if (counting) {
-            if (started) {
-                shown = (f32)q.total;
-            } else if (!Flashing()) {
-                closing = 1;
-                result = -2;
-            }
-        } else if ((level > 1 || ShowAllTrophyLevels()) && !Flashing()) {
-            result = 3;
-            closing = 1;
-        } else {
-            PlayUISound(1);
-            return 0;
-        }
-        break;
-    case kKeyEscape:
-        if (!counting) {
-            closing = 1;
-            result = -1;
-        } else {
-            return 0;
-        }
-        break;
-    case kKeyUp:
-        if (!counting) {
-            closing = 1;
-            result = 1;
-            SkipWindowCloseSound();
-        } else {
-            return 0;
-        }
-        break;
-    case kKeyDown:
-        if (!counting) {
-            closing = 1;
-            result = 2;
-            SkipWindowCloseSound();
-        } else {
-            return 0;
-        }
-        break;
-    default:
-        return 0;
-    }
-    return 1;
-}
-
-inline void TrophyFace::Enter(void) {
-    s32 lvl = level;
-    SetTrophy(view, category, lvl);
-}
-
-inline void TrophyFace::Update(void) {
-    AchView* o = owner;
-    if (o->levelUp && !o->started) {
-        s32 lvl = o->level;
-        level = lvl;
-        s32 cat = category = o->q.category;
-        SetTrophy(view, cat, lvl);
-        view->shown = 1;
-    }
-}

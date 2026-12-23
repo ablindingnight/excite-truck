@@ -36,7 +36,6 @@
 #include "game/nearzero.h"
 #include "game/round.h"
 #include "game/sessionscreen.h"
-// Weak strings come out in reverse definition order of their inline owners: StatBar, GetColorName, then IconPool.
 #include "game/statbar.h"
 #include "game/roll_strings.h"
 #include "game/caricontable.h"
@@ -45,8 +44,6 @@
 #include <string.h>
 #include "game/widgetwin.h"
 #include "game/joy.h"
-
-
 
 // The 3D car view (caruimod.cpp).
 #include "game/caruimod.h"
@@ -91,8 +88,6 @@ extern "C" {
   // menu fade-in (0..1)
 }
 
-
-
 static GarageFlags gGarageSelections;
 static char
     gGarageUnlockPointsText[0x70];  // "#unlock_pts" text; its own object (third in .bss, so the menu shares one base)
@@ -100,18 +95,12 @@ namespace {
 class CarPick;
 }
 
-
-
 // The car icon table (caricons.val): two icons per Car entry, plain and "_e"; shared by the car lists and
 // released with the last one.
 struct CarIconTable;
 CarIconTable* gCarIcons;
 s32 gCarIconsRefCount;
 CarPick* gGarageCarPick;
-
-
-
-
 
 // Animated slot: shown value chases the selected one.
 struct SlotAnim {
@@ -186,7 +175,19 @@ namespace {
 // The slot strip: one animated slot per entry of a garage list, plus the icon frame art.
 class SlotStrip : public MenuState {
 public:
-    SlotStrip(int n);
+    SlotStrip(int n) {
+        count = n;
+        slots = new ("icon") SlotAnim[count];
+        for (int i = 0; i < count; i++) {
+            SlotAnim* slot_anim = &slots[i];
+            slot_anim->sel = 0;
+            slot_anim->shown = 0;
+            slot_anim->t = 0.0f;
+        }
+        art = gArtGet("caricona.art");
+        tex = LoadTextureByName("cariconb.tex", 0);
+        sel = 0;
+    }
     virtual ~SlotStrip(void) {
         delete[] slots;
         gArtForget(art);
@@ -195,7 +196,18 @@ public:
     virtual void Update(void);
     virtual void Draw(void);
     virtual void DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha) = 0;  // 0x60
-    void UpdateAnims(void);
+    // The body of SlotStrip::Update once more, as an inline for CarSlotList::Update: the shipped game has two copies.
+    void UpdateAnims(void) {
+        int i;
+        SlotAnim* slot_anim;
+        f32 dt;
+        dt = GetUIFrameTime();
+        pos = pos + 0.2f * ((f32)sel - pos);
+        for (i = 0; i < count; i++) {
+            slot_anim = &slots[i];
+            slot_anim->Step(dt);
+        }
+    }
 
     SlotAnim* slots;  // offset 0x18
     s32 count;        // offset 0x1C
@@ -220,10 +232,57 @@ public:
     virtual void DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha);
     char* Chassis(void) { return chassis; }
     char* Name(void) { return name; }
-    u32 GetSelColor(void) const;
+    // Selected paint index of the current vehicle.
+    u32 GetSelColor(void) const {
+        VehicleInfo* vehicle = FindVehicleNamed(chassis, 0);
+        if (gGarageSelections.alt) {
+            return GetVehicleColor(vehicle, 0)->body;
+        }
+        return GetVehicleColor(vehicle, 0)->trim;
+    }
     s32 SelectedCar(void) const { return sel; }  // index of the car shown
-    void ShowCar(s32 sel);
-    void ShowCarColor(void);
+    // Shows car `sel` of the list: its name (the extreme version when owned), stats, unlock progress and paint.
+    void ShowCar(s32 sel) {
+        const char* name = list->Name(sel);
+        VehicleInfo* info = FindVehicleNamed(name, 0);
+        const char* base = name;
+        if (GetVehicleColor(info, 0)->extreme && list->IsExtreme(sel)) {
+            name = list->ExtremeName(sel);
+        }
+        VehicleInfo* vehicle = FindVehicleNamed(name, 0);
+        SafeStrCopy(chassis, vehicle->chassis, 0x20);
+        if (list->IsExtreme(sel)) {
+            SafeSprintf(this->name, 0x40, "\\extreme_star %s", vehicle->display_name + 1);
+        } else {
+            SafeStrCopy(this->name, vehicle->display_name, 0x40);
+        }
+        icon = list->IsExtreme(sel) ? 5 : -1;
+        *car = vehicle->id;
+        *color = vehicle->car_class;
+        SetPanelCar(panel, vehicle->chassis);
+        ui->nextTint = list->Unlocked(sel) == 0;
+        s32 races = -1;
+        s32 aaas = -1;
+        if (!GetUnlockReq(base, &races, &aaas)) {
+            aaas = -1;
+            races = -1;
+        }
+        if (!list->IsExtreme(sel) && races >= 0 && aaas >= 0) {
+            SafeSprintf(racesText, 0x10, "%d/%d", AchievementsGetModelStat(0, chassis), races);
+            SafeSprintf(aaaText, 0x10, "%d/%d", AchievementsGetModelStat(1, chassis), aaas);
+        } else {
+            FormatIntWithPrefix(racesText, 0x10, AchievementsGetModelStat(0, chassis));
+            FormatIntWithPrefix(aaaText, 0x10, AchievementsGetModelStat(1, chassis));
+        }
+        ShowCarColor();
+    }
+    // Tints the car with the selected slot's animation, or its saved paint.
+    void ShowCarColor(void) {
+        VehicleInfo* vehicle = FindVehicleNamed(chassis, 0);
+        u32 col = GetSelColor();
+        u32 anim = entries[sel].value;
+        ui->SetAnim(anim ? anim : vehicle->colors[col]);
+    }
 
     s32* color;         // offset 0x30
     s32* car;           // offset 0x34
@@ -275,14 +334,6 @@ void SetCarSlotSelection(CarSlotList* slots, s32 selection, int set);
 u32 GetGarageSelectedColor(CarSlotList* slots);
 }
 
-// Selected paint index of the current vehicle.
-inline u32 CarSlotList::GetSelColor(void) const {
-    VehicleInfo* vehicle = FindVehicleNamed(chassis, 0);
-    if (gGarageSelections.alt) {
-        return GetVehicleColor(vehicle, 0)->body;
-    }
-    return GetVehicleColor(vehicle, 0)->trim;
-}
 
 struct BarArts { const char* art[3]; };
 inline const char* BarArt(int bar) {
@@ -430,13 +481,6 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
     return dialog_result != -1;
 }
 
-// Tints the car with the selected slot's animation, or its saved paint.
-inline void CarSlotList::ShowCarColor(void) {
-    VehicleInfo* vehicle = FindVehicleNamed(chassis, 0);
-    u32 col = GetSelColor();
-    u32 anim = entries[sel].value;
-    ui->SetAnim(anim ? anim : vehicle->colors[col]);
-}
 
 // Remembers colour c as the car's body (alt) or trim colour.
 static inline void SaveColor(ColorPick* cp, s32 color_index) {
@@ -492,41 +536,6 @@ int ConfirmGarageCar(int) {
 
 // The same bounded copy written with a destination cursor.
 
-// Shows car `sel` of the list: its name (the extreme version when owned), stats, unlock progress and paint.
-inline void CarSlotList::ShowCar(s32 sel) {
-    const char* name = list->Name(sel);
-    VehicleInfo* info = FindVehicleNamed(name, 0);
-    const char* base = name;
-    if (GetVehicleColor(info, 0)->extreme && list->IsExtreme(sel)) {
-        name = list->ExtremeName(sel);
-    }
-    VehicleInfo* vehicle = FindVehicleNamed(name, 0);
-    SafeStrCopy(chassis, vehicle->chassis, 0x20);
-    if (list->IsExtreme(sel)) {
-        SafeSprintf(this->name, 0x40, "\\extreme_star %s", vehicle->display_name + 1);
-    } else {
-        SafeStrCopy(this->name, vehicle->display_name, 0x40);
-    }
-    icon = list->IsExtreme(sel) ? 5 : -1;
-    *car = vehicle->id;
-    *color = vehicle->car_class;
-    SetPanelCar(panel, vehicle->chassis);
-    ui->nextTint = list->Unlocked(sel) == 0;
-    s32 races = -1;
-    s32 aaas = -1;
-    if (!GetUnlockReq(base, &races, &aaas)) {
-        aaas = -1;
-        races = -1;
-    }
-    if (!list->IsExtreme(sel) && races >= 0 && aaas >= 0) {
-        SafeSprintf(racesText, 0x10, "%d/%d", AchievementsGetModelStat(0, chassis), races);
-        SafeSprintf(aaaText, 0x10, "%d/%d", AchievementsGetModelStat(1, chassis), aaas);
-    } else {
-        FormatIntWithPrefix(racesText, 0x10, AchievementsGetModelStat(0, chassis));
-        FormatIntWithPrefix(aaaText, 0x10, AchievementsGetModelStat(1, chassis));
-    }
-    ShowCarColor();
-}
 
 // Picks a random car for the garage and shows it.
 int PickRandomGarageCar(int) {
@@ -537,19 +546,6 @@ int PickRandomGarageCar(int) {
     return 0;
 }
 
-inline SlotStrip::SlotStrip(int n) {
-    count = n;
-    slots = new ("icon") SlotAnim[count];
-    for (int i = 0; i < count; i++) {
-        SlotAnim* slot_anim = &slots[i];
-        slot_anim->sel = 0;
-        slot_anim->shown = 0;
-        slot_anim->t = 0.0f;
-    }
-    art = gArtGet("caricona.art");
-    tex = LoadTextureByName("cariconb.tex", 0);
-    sel = 0;
-}
 
 // Reference-counted car icon manager shared by the car menus.
 
@@ -639,7 +635,18 @@ public:
             delete objects;
         }
     }
-    virtual void Enter(void);
+    virtual void Enter(void) {
+        ui->UnloadModel();
+        shown = -1;
+        model[0] = 0;
+        name[0] = 0;
+        message[0] = 0;
+        title[0] = 0;
+        wait = 0.0f;
+        hold = 20.0f;
+        UIHideGroup(0x1F);
+        revealed = 0;
+    }
     virtual void Update(void) {
         if (index >= 0 && index < list->Count()) {
             if (index != shown) {
@@ -689,7 +696,15 @@ public:
             UIShowGroup(0x1F);
         }
     }
-    virtual int Key(int key);
+    virtual int Key(int key) {
+        if (key == kKeyEnter) {
+            if (AbsFloat(wait) <= FLT_EPSILON || AbsFloat(hold) <= FLT_EPSILON) {
+                Finish(0);
+                return 1;
+            }
+        }
+        return 0;
+    }
 
     SessionScreen* list;      // offset 0x18
     u32* color;            // offset 0x1C
@@ -793,18 +808,6 @@ public:
 
 SessionScreen* CreateChassisList(int n) { return new ("ChassisList") ChassisList(n); }
 
-// The body of SlotStrip::Update once more, as an inline for CarSlotList::Update: the shipped game has two copies.
-inline void SlotStrip::UpdateAnims(void) {
-    int i;
-    SlotAnim* slot_anim;
-    f32 dt;
-    dt = GetUIFrameTime();
-    pos = pos + 0.2f * ((f32)sel - pos);
-    for (i = 0; i < count; i++) {
-        slot_anim = &slots[i];
-        slot_anim->Step(dt);
-    }
-}
 
 }  // extern "C"
 
@@ -872,8 +875,6 @@ int CarPick::Key(int key) {
     }
     return 0;
 }
-
-
 
 // A car's paint `i`, or white when out of range.
 static inline u32 PaintColor(CarEntry* entry, s32 color_index) {
@@ -1025,9 +1026,6 @@ void CarSlotList::Update(void) {
     }
 }
 
-
-
-
 extern "C" {
 
 
@@ -1057,26 +1055,4 @@ void SlotStrip::Draw(void) {
     DrawArtPictureRect(art, -41.25f, 5.0f + top, 0.0f, 82.5f, 58.0f, 2, -1);
 }
 
-// Enter/Update/Key are inline; their declaration order matters.
-inline void UnlockScreen::Enter(void) {
-    ui->UnloadModel();
-    shown = -1;
-    model[0] = 0;
-    name[0] = 0;
-    message[0] = 0;
-    title[0] = 0;
-    wait = 0.0f;
-    hold = 20.0f;
-    UIHideGroup(0x1F);
-    revealed = 0;
-}
 
-inline int UnlockScreen::Key(int key) {
-    if (key == kKeyEnter) {
-        if (AbsFloat(wait) <= FLT_EPSILON || AbsFloat(hold) <= FLT_EPSILON) {
-            Finish(0);
-            return 1;
-        }
-    }
-    return 0;
-}

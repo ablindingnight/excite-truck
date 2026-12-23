@@ -60,8 +60,6 @@ static __inline void CamMove(ValMatrix* f, const ValVec3* local) {
 
 // The free (debug) camera: stick yaw/pitch and movement, trigger boost, keys up/down, the pointer at a screen
 // edge pans (faster the higher the camera is), and the camera keeps its height above the ground.
-
-// The order of the constants matters.
 void UpdateFlyCam(void) {
     JoyStatus pad;
     s32 mouse_x;

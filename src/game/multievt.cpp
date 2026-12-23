@@ -55,9 +55,6 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing);
 // The difficulty names (Difficulty picker page and the replay movie path).
 extern const NameEntry gMultiDifficultyNames[3] = {{0, "Easy"}, {1, "Medium"}, {2, "Hard"}};
 
-
-
-
 char gCareerEventTextureName[0x24];
 PathEventList* gEventUnlockList;
 u8 gMultiEventTesting;
@@ -67,8 +64,6 @@ u8 gMultiCourseChosen;
 s32 gMultiEventMenuIndex = -1;
 
 extern "C" {
-
-
 
 int CheckTrackUnlock(EventInfo* event, const char* track) {
     u32 ok = event->type == kEventExcite;
@@ -115,8 +110,31 @@ struct EvPick {
     const char* name;  // offset 0x8
 };
 
+extern "C" {
+void SortArray(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
+int CompareStrings(const char** a, const char** b);
+}
+
+// The name an event is listed under.
+inline const char* EventFriendlyName(EventInfo* event) {
+    return event->node->GetString("friendly_name", GetEventDisplayName(event->id));
+}
+
+// The event's index within its track, or -1.
+inline int EventInfo::IndexInTrack(void) {
+    int n = GetTrack(track)->events;
+    for (int k = 0; k < n; k++) {
+        if (this == FindTrackEvent(track, k)) {
+            return k;
+        }
+    }
+    return -1;
+}
+
 // The preview movie of a track environment.
-inline void MoviePath(char* buf, const char* env);
+inline void MoviePath(char* buf, const char* env) { SafeSprintf(buf, 0x20, "%s/race.%s", env, "m2v"); }
+
+static inline EvPair& PairAtByte(EvPairs* pairs, int offset) { return *(EvPair*)((u8*)pairs->data + offset); }
 
 /* Class name unproven */
 // Event picker page: the courses of the chosen location.
@@ -134,8 +152,40 @@ public:
         cur = (n + cur - 1) % n;
     }
     virtual void Next(void) { cur = (cur + 1) % count; }
-    virtual void SetEnv(EvPairs** pairs, const char* env_);  // 0x30
-    virtual void Select(s32 track, s32 eve);               // 0x34
+    // Fills the course list with the events at tracks in environment env.
+    virtual void SetEnv(EvPairs** pairs, const char* env_) {
+        int i;
+        EventInfo* ev;
+        int offset;
+        int j;
+        env = env_;
+        cur = 0;
+        count = 0;
+        i = 0;
+        offset = 0;
+        for (; i < (*pairs)->count; offset += sizeof(EvPair), ++i) {
+            if (!strcasecmp(GetTrackEnviron(PairAtByte(*pairs, offset).track), env)) {
+                ev = PairAtByte(*pairs, offset).ev;
+                ents[count].track = ev->track;
+                ents[count].eve = ev->IndexInTrack();
+                j = gEventUnlockList->Find(ev->id);
+                if (gMultiEventTesting && j >= 0) {
+                    ents[count].name = gEventUnlockList->data[j].bracket;
+                } else {
+                    ents[count].name = EventFriendlyName(ev);
+                }
+                count++;
+            }
+        }
+    }  // 0x30
+    virtual void Select(s32 track, s32 eve) {
+        for (int i = 0; i < count; i++) {
+            if (track == ents[i].track && eve == ents[i].eve) {
+                cur = i;
+                return;
+            }
+        }
+    }               // 0x34
     virtual s32 Get(s32* track, s32* eve) {                 // 0x38
         EvPick* q = &ents[cur];
         s32 v1 = q->track;
@@ -162,7 +212,43 @@ struct LocEntry {
 /* Class name unproven */
 class LocPicker : public MenuWidget {
 public:
-    LocPicker(EvPairs** p, EvPicker* e, s32 lastTrack, s32 lastEve);
+    // Builds the whole page of the selected location.
+    LocPicker(EvPairs** p, EvPicker* e, s32 lastTrack, s32 lastEve) {
+        pairs = p;
+        events = e;
+        cur = 0;
+        // One row per track environment of the pairs.
+        list.count = 0;
+        for (int i = 0; i < (*pairs)->count; i++) {
+            const char* name = (*pairs)->data[i].track;
+            const char* env = GetTrackEnviron(name);
+            int found = 0;
+            for (int j = 0; j < list.count; j++) {
+                if (!strcasecmp(list[j].env, env)) {
+                    found = 1;
+                    break;
+                }
+            }
+            if (!found) {
+                LocEntry* e = list.Add();
+                e->name = GetTrackFriendlyName(name);
+                e->env = env;
+            }
+        }
+        SortArray(list.data, list.count, sizeof(LocEntry), (int (*)(const void*, const void*))CompareStrings);
+        if (lastTrack >= 0 && lastTrack < GetNumTracks()) {
+            const char* env = GetTrackEnviron(GetTrack(lastTrack)->name);
+            for (int j = 0; j < list.count; j++) {
+                if (!strcasecmp(env, list[j].env)) {
+                    cur = j;
+                    break;
+                }
+            }
+        }
+        events->SetEnv(pairs, list[cur].env);
+        e->Select(lastTrack, lastEve);
+        MoviePath(movie, list[cur].env);
+    }
     virtual ~LocPicker(void) { cur = 0; }
     virtual const char* Current(void) { return list[cur].name; }
     virtual void Prev(void) {
@@ -229,12 +315,37 @@ public:
 // Course texture page: a DynoTex of the event pictures plus the chosen course.
 class CourseTex : public DynoTex, public MenuState {
 public:
-    CourseTex(const PathEventList* unlocks);
+    CourseTex(const PathEventList* unlocks) : DynoTex(unlocks->count, 0) {
+        for (int i = 0; i < unlocks->count; i++) {
+            char buf[0x21];
+            const char* name = GetEvent(unlocks->data[i].id)->node->GetValue("name");
+            const char* const prefix = "career_";
+            if (!strncmp(name, prefix, strlen(prefix))) {
+                name += strlen(prefix);
+            }
+            SafeSprintf(buf, 0x21, "/%s.tex", name);
+            Add(unlocks->data[i].id, buf);
+        }
+    }
     virtual ~CourseTex(void) {}
     virtual void Enter(void) { Pick(); }
     virtual void Update(void) { Pick(); }
     // Takes the chosen course from the event picker.
-    void Pick(void);
+    void Pick(void) {
+        EvPicker* c = picker;
+        if (c) {
+            s32 track;
+            s32 eve;
+            c->Get(&track, &eve);
+            EventInfo* ev = FindTrackEvent(track, eve);
+            id = ev->id;
+            const char* name_ = ev->node->GetValue("friendly_name");
+            SafeStrCopy(name, name_, 100);
+        } else {
+            id = -1;
+            name[0] = 0;
+        }
+    }
 
     EvPicker* picker;  // offset 0x30
     s32 id;            // offset 0x34
@@ -299,89 +410,6 @@ public:
     s32 id;                         // offset 0x98
     s32 sel;                        // offset 0x9C
 };
-
-// Definition ownership/order unproven: preserve actual per-use literal addresses.
-// The name an event is listed under.
-inline const char* EventFriendlyName(EventInfo* event) {
-    return event->node->GetString("friendly_name", GetEventDisplayName(event->id));
-}
-
-inline void MoviePath(char* buf, const char* env) { SafeSprintf(buf, 0x20, "%s/race.%s", env, "m2v"); }
-
-inline void CourseTex::Pick(void) {
-    EvPicker* c = picker;
-    if (c) {
-        s32 track;
-        s32 eve;
-        c->Get(&track, &eve);
-        EventInfo* ev = FindTrackEvent(track, eve);
-        id = ev->id;
-        const char* name_ = ev->node->GetValue("friendly_name");
-        SafeStrCopy(name, name_, 100);
-    } else {
-        id = -1;
-        name[0] = 0;
-    }
-}
-
-// Defined out of class, after MoviePath.
-inline CourseTex::CourseTex(const PathEventList* unlocks) : DynoTex(unlocks->count, 0) {
-    for (int i = 0; i < unlocks->count; i++) {
-        char buf[0x21];
-        const char* name = GetEvent(unlocks->data[i].id)->node->GetValue("name");
-        const char* const prefix = "career_";
-        if (!strncmp(name, prefix, strlen(prefix))) {
-            name += strlen(prefix);
-        }
-        SafeSprintf(buf, 0x21, "/%s.tex", name);
-        Add(unlocks->data[i].id, buf);
-    }
-}
-
-
-
-extern "C" {
-void SortArray(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
-int CompareStrings(const char** a, const char** b);
-}
-
-/* Constructor boundary unproven: constructs the complete selected location page. */
-inline LocPicker::LocPicker(EvPairs** p, EvPicker* e, s32 lastTrack, s32 lastEve) {
-    pairs = p;
-    events = e;
-    cur = 0;
-    // One row per track environment of the pairs.
-    list.count = 0;
-    for (int i = 0; i < (*pairs)->count; i++) {
-        const char* name = (*pairs)->data[i].track;
-        const char* env = GetTrackEnviron(name);
-        int found = 0;
-        for (int j = 0; j < list.count; j++) {
-            if (!strcasecmp(list[j].env, env)) {
-                found = 1;
-                break;
-            }
-        }
-        if (!found) {
-            LocEntry* e = list.Add();
-            e->name = GetTrackFriendlyName(name);
-            e->env = env;
-        }
-    }
-    SortArray(list.data, list.count, sizeof(LocEntry), (int (*)(const void*, const void*))CompareStrings);
-    if (lastTrack >= 0 && lastTrack < GetNumTracks()) {
-        const char* env = GetTrackEnviron(GetTrack(lastTrack)->name);
-        for (int j = 0; j < list.count; j++) {
-            if (!strcasecmp(env, list[j].env)) {
-                cur = j;
-                break;
-            }
-        }
-    }
-    events->SetEnv(pairs, list[cur].env);
-    e->Select(lastTrack, lastEve);
-    MoviePath(movie, list[cur].env);
-}
 
 // Never called (stripped from the game); kept because the game has its message. Name and body are guesses.
 void MultiEvtTestingCheck(void) {
@@ -493,57 +521,6 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
 
 }  // extern "C"
 
-inline void EvPicker::Select(s32 track, s32 eve) {
-    for (int i = 0; i < count; i++) {
-        if (track == ents[i].track && eve == ents[i].eve) {
-            cur = i;
-            return;
-        }
-    }
-}
-
-
-
-// The event's index within its track, or -1.
-inline int EventInfo::IndexInTrack(void) {
-    int n = GetTrack(track)->events;
-    for (int k = 0; k < n; k++) {
-        if (this == FindTrackEvent(track, k)) {
-            return k;
-        }
-    }
-    return -1;
-}
-
-// Fills the course list with the events at tracks in environment env.
-static inline EvPair& PairAtByte(EvPairs* pairs, int offset) { return *(EvPair*)((u8*)pairs->data + offset); }
-
-inline void EvPicker::SetEnv(EvPairs** pairs, const char* env_) {
-    int i;
-    EventInfo* ev;
-    int offset;
-    int j;
-    env = env_;
-    cur = 0;
-    count = 0;
-    i = 0;
-    offset = 0;
-    for (; i < (*pairs)->count; offset += sizeof(EvPair), ++i) {
-        if (!strcasecmp(GetTrackEnviron(PairAtByte(*pairs, offset).track), env)) {
-            ev = PairAtByte(*pairs, offset).ev;
-            ents[count].track = ev->track;
-            ents[count].eve = ev->IndexInTrack();
-            j = gEventUnlockList->Find(ev->id);
-            if (gMultiEventTesting && j >= 0) {
-                ents[count].name = gEventUnlockList->data[j].bracket;
-            } else {
-                ents[count].name = EventFriendlyName(ev);
-            }
-            count++;
-        }
-    }
-}
-
 extern "C" {
 
 int CompareStrings(const char** a, const char** b) { return strcasecmp(*a, *b); }
@@ -551,9 +528,6 @@ int CompareStrings(const char** a, const char** b) { return strcasecmp(*a, *b); 
 int ChooseSingleRaceEvent(s32* track, s32* eve, s32* diff) { return ChooseMultiplayerEvent(track, eve, diff, 0); }
 
 }  // extern "C"
-
-
-
 
 extern "C" {
 int ChooseMultiplayerCourse(s32* key, const PathEventList* list);
