@@ -314,7 +314,7 @@ int InterpolateFlipbookFrame(FlipBook* b, f32 t, const ValVec3* pos) {
     f32 v2 = (flags & 1) ? Lerp(from_frame->v2, n->v2, k) : from_frame->v2;
     u32 color = (flags & 2) ? LerpColorBytes(from_frame->color, n->color, k) : from_frame->color;
     f32 size = (flags & 8) ? Lerp(fr[0]->size, fr[1]->size, k) : fr[0]->size;
-    const RVec3& frame_offset = (flags & 8) ? ValV3(Lerp(fr[0]->offset.x, fr[1]->offset.x, k),
+    RVec3 frame_offset = (flags & 8) ? ValV3(Lerp(fr[0]->offset.x, fr[1]->offset.x, k),
                                                    Lerp(fr[0]->offset.y, fr[1]->offset.y, k),
                                                    Lerp(fr[0]->offset.z, fr[1]->offset.z, k))
                                            : fr[0]->offset;

@@ -2025,9 +2025,8 @@ void SteerAroundFollowedCar(AIDriver* driver, AITarget* target) {
             f32 w = lo + k * (hi - lo);
             AIDriver* o = gAiDrivers[driver->tail.car];
             int mine = o && driver->index == o->tail.car;
-            f32 off;
             side = driver->tail.side;
-            off = side - driver->tail.predicted_lateral;
+            f32 off = side - driver->tail.predicted_lateral;
             f64 sideMagnitude = __fabs(side);
             f32 margin = 0.6f * (gAiCarWidth + w);
             int wide = (f32)sideMagnitude > driver->now.laneHalf - margin;
