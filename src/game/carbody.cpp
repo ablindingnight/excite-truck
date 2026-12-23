@@ -2284,7 +2284,7 @@ void CarBody::OnImpulse(const RVec3* imp, const RVec3* at, int kind, void* other
     }
     f32 force = mag * k;
     ScaleVector(&hit, hit, k);
-    if (force > 741.6667f) {
+    if (force > Lbf(500.0f) / 3.0f) {
         const ValMatrix* m = &mtx;
         const ValVec3* com = &offset;
         ValMatrix fr;
