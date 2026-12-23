@@ -145,21 +145,8 @@ typedef char SolverRowLaneCheck[
     offsetof(SolverInverseMassRow, inverseMass) == 12 &&
     offsetof(SolverWheelRow, rearRight) == 12 ? 1 : -1];
 
-#define SCALE_ROW_XYZ_VALUE(m, s)                                                                                      \
-    {                                                                                                                  \
-        SolverVector k_(s);                                                                                            \
-        SolverVector v_(m);                                                                                            \
-        SolverVector a_(v_);                                                                                           \
-        SolverVector r_;                                                                                               \
-        r_.x = a_.x * k_.x;                                                                                            \
-        r_.y = a_.y * k_.x;                                                                                            \
-        r_.z = a_.z * k_.x;                                                                                            \
-        SolverVector o_(r_);                                                                                           \
-        m.x = o_.x;                                                                                                    \
-        m.y = o_.y;                                                                                                    \
-        m.z = o_.z;                                                                                                    \
-    }
-#define SCALE_ROW_XYZ_ASSIGN(m, s)                                                                                     \
+// d.xyz = m.xyz * s, through copies of the row as the game makes them.
+#define SCALE_ROW_XYZ_ASSIGN(d, m, s)                                                                                  \
     {                                                                                                                  \
         SolverVector k_;                                                                                               \
         k_.x = (s);                                                                                                    \
@@ -170,9 +157,9 @@ typedef char SolverRowLaneCheck[
         r_.y = a_.y * k_.x;                                                                                            \
         r_.z = a_.z * k_.x;                                                                                            \
         SolverVector o_(r_);                                                                                           \
-        m.x = o_.x;                                                                                                    \
-        m.y = o_.y;                                                                                                    \
-        m.z = o_.z;                                                                                                    \
+        (d).x = o_.x;                                                                                                  \
+        (d).y = o_.y;                                                                                                  \
+        (d).z = o_.z;                                                                                                  \
     }
 #define CROSS_XYZ_PRODUCTS(a, b) vectorScratch.x = a.y * b.z; vectorScratch.y = a.z * b.x; vectorScratch.z = a.x * b.y
 #define DOT_XYZ_PRODUCTS(a, b) dotScratch.x = a.x * b.x; dotScratch.y = a.y * b.y; dotScratch.z = a.z * b.z
@@ -254,21 +241,10 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
     vectorScratch.z = kSolverZero;
     vectorScratch.w = kSolverZero;
     // Scale incoming force and torque for the twelve substeps.
-    SCALE_ROW_XYZ_ASSIGN(solverRows[forceRowIndex], zeroAndOne.x + kSolverSubstepCount);
+    SCALE_ROW_XYZ_ASSIGN(solverRows[forceRowIndex], solverRows[forceRowIndex], zeroAndOne.x + kSolverSubstepCount);
     MVec4* torqueAccumulatorRow = &solverRows[torqueRowIndex];
-    // SCALE_ROW_XYZ_ASSIGN of row a + 10, stored through its row pointer
-    SolverVector k_;
-    k_.x = zeroAndOne.x + kSolverSubstepCount;
-    SolverVector v_(solverRows[torqueRowIndex]);
-    SolverVector a_(v_);
-    SolverVector r_;
-    r_.x = a_.x * k_.x;
-    r_.y = a_.y * k_.x;
-    r_.z = a_.z * k_.x;
-    SolverVector o_(r_);
-    torqueAccumulatorRow->x = o_.x;
-    torqueAccumulatorRow->y = o_.y;
-    torqueAccumulatorRow->z = o_.z;
+    SCALE_ROW_XYZ_ASSIGN(*torqueAccumulatorRow, solverRows[torqueRowIndex],
+                         zeroAndOne.x + kSolverSubstepCount);
     substepsRemaining = 0xC;
     MVec4* forceAccumulatorRow = &solverRows[forceRowIndex];
     {
@@ -1889,8 +1865,10 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
     }
         // The game takes the row numbers as unsigned here and works out each row's address again.
         f32 rowScale = kSolverSubstepFraction;
-        SCALE_ROW_XYZ_VALUE(solverRows[(u32)forceRowIndex], zeroAndOne.x + rowScale);
-        SCALE_ROW_XYZ_VALUE(solverRows[(u32)torqueRowIndex], zeroAndOne.x + rowScale);
+        SCALE_ROW_XYZ_ASSIGN(solverRows[(u32)forceRowIndex], solverRows[(u32)forceRowIndex],
+                             zeroAndOne.x + rowScale);
+        SCALE_ROW_XYZ_ASSIGN(solverRows[(u32)torqueRowIndex], solverRows[(u32)torqueRowIndex],
+                             zeroAndOne.x + rowScale);
     }
 }
 

@@ -1048,8 +1048,9 @@ void PlayerDriver::ReadControls(void) {
         air = 0.5f;
     }
     // Apply low-speed grounded launch and steering-assist force at the rear of the car.
-    if (gPhysicsFrame - last_hit_frame > 10 && (car = body)->drive_throttle > 0.9f && fwd < Mph(10.0f) &&
-        car->airborne >= 3 && !gDisableLowSpeedSteeringAssist) {
+    if (gPhysicsFrame - last_hit_frame > 10 && body->drive_throttle > 0.9f && fwd < Mph(10.0f) &&
+        body->airborne >= 3 && !gDisableLowSpeedSteeringAssist) {
+        car = body;
         f32 roll;
         f32 m;
         PcAddScaled(&rx, &car->mtx.rot.z.x, &car->mtx.rot.y.x, 0.0f);
