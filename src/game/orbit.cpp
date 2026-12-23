@@ -181,15 +181,18 @@ struct OrbitCarState {
 };
 
 
-#define NearEq(a, b) (FAbs((a) - (b)) <= __float_epsilon[0])
+static inline int NearEq(f32 a, f32 b) {
+    if (FAbs(a - b) <= __float_epsilon[0]) {
+        return 1;
+    }
+    return 0;
+}
 
 inline f32 Ramp::Value() const {
-    f32 end = t1;
-    f32 start = t0;
-    if (NearEq(start, end)) {
+    if (NearEq(t0, t1)) {
         return from;
     } else {
-        return LerpRange(start, end, from, to, gOrbitTime);
+        return LerpRange(t0, t1, from, to, gOrbitTime);
     }
 }
 

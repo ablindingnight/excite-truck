@@ -2391,7 +2391,7 @@ inline void BetaMaster::LoadPuddles(void) {
             V2 pts[32];
             char buf[0x20];
             ValVec3 pos;
-            V2 d;
+            V2C d;
             V2 c;
             int k;
             int j;
@@ -2414,13 +2414,8 @@ inline void BetaMaster::LoadPuddles(void) {
             ScaleVector2f(&c, &c, 1.0f / k);
             maxd = 0.0f;
             for (j = 0; j < k; j++) {
-                f32 dd;
-                f32 dy = pts[j].y - c.y;
-                f32 dx = pts[j].x - c.x;
-                d.y = dy;
-                d.x = dx;
-                dd = Len2(d.x, d.y);
-                maxd = MaxF(maxd, dd);
+                d.Set(pts[j].x - c.x, pts[j].y - c.y);
+                maxd = MaxF(maxd, Len2(d.x, d.y));
             }
             r = sqrt(maxd);
             f32 z = c.y;

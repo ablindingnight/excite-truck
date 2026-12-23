@@ -136,8 +136,6 @@ static char LapKey[] = "lap";
 static char BoundsTag[] = "bound";
 
 inline void TechDemoMaster::Start(void) {
-    f32 dy;
-    f32 dx;
     f32 best;
     int k;
     int start;
@@ -158,13 +156,10 @@ inline void TechDemoMaster::Start(void) {
                 V2C e(b->pts[0].x - b->pts[2].x, b->pts[0].y - b->pts[2].y);
                 best = Len2(e.x, e.y);
             }
-            V2 d;
+            V2C d;
             s16 h[4];
             for (int edge = 0; edge < 2; edge++) {
-                dy = b->pts[edge].y - b->pts[edge + 1].y;
-                dx = b->pts[edge].x - b->pts[edge + 1].x;
-                d.x = dx;
-                d.y = dy;
+                d.Set(b->pts[edge].x - b->pts[edge + 1].x, b->pts[edge].y - b->pts[edge + 1].y);
                 f32 len = Len2(d.x, d.y);
                 if (len > best) {
                     best = len;
