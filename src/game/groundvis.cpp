@@ -415,12 +415,12 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
 }
 
 void AllocGroundWeightTable(int n) {
-    s32* p = &gGroundMaskOffsets[1];
+    int lvl = 1;
     int ofs = 0;
     for (int s = 2; s <= n; s *= 2) {
-        *p = ofs;
+        gGroundMaskOffsets[lvl] = ofs;
         ofs += (s + 1) * 4;
-        p++;
+        lvl++;
     }
     gGroundWeightTable = new ("wtab") u16[ofs];
 }

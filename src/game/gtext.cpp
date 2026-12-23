@@ -234,14 +234,9 @@ GTextFont* LoadOutlineFont(const char* name) {
 
 extern "C" {
 
-/* Helper name unproven */
-static inline ArtItem* ItemAt(int i) {
-    return &gUiArtItems[i];
-}
-
 void DrawUiArtItems(const ValMatrix* xform) {
     for (int i = 0; i < gUiArtItems.count; i++) {
-        ArtItem* art_item = ItemAt(i);
+        ArtItem* art_item = &gUiArtItems[i];
         EscSeq* escape = &gTextEscapeSequences[art_item->esc];
         u32 color = escape->takeColor ? art_item->color : ApplyTopUIAlpha((art_item->color & 0xFF000000) | 0xFFFFFF);
         if (escape->art) {
