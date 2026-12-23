@@ -450,7 +450,7 @@ void Obstacle::Init(BodyDesc* d) {
         int i;
         int j;
         corners = 0;
-        m = LoadModelInfo(&q->shape.name[0x14]);
+        m = LoadModelInfo(q->shape.model);
         for (i = 0; i < m->nExtras; i++) {
             extra = m->extras[i];
             if (extra->tag == 'MRJT') {

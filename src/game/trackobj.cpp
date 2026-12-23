@@ -702,14 +702,14 @@ static inline void ReadShape(ObstacleDesc* obstacle_desc, ValueNode* node) {
         obstacle_desc->shape.f[2] = 9.81f * node->GetFloat("rolling_linear_decel_g", 0.0f);
         break;
     case kObstTorch: {
-        obstacle_desc->shape.f[0] = node->GetFloat("dx");
-        obstacle_desc->shape.f[1] = node->GetFloat("dy");
-        obstacle_desc->shape.f[2] = node->GetFloat("dz");
-        *(ValVec3*)&obstacle_desc->shape.f[3] = node->GetVec3("fire_offset");
+        obstacle_desc->shape.dx = node->GetFloat("dx");
+        obstacle_desc->shape.dy = node->GetFloat("dy");
+        obstacle_desc->shape.dz = node->GetFloat("dz");
+        obstacle_desc->shape.fire_offset = node->GetVec3("fire_offset");
         break;
     }
     case kObstCornerBall: {
-        SafeStrCopy(&obstacle_desc->shape.name[0x14], node->GetValue("model"), 16);
+        SafeStrCopy(obstacle_desc->shape.model, node->GetValue("model"), 16);
         obstacle_desc->shape.a = node->GetFloat("rad");
         obstacle_desc->shape.b = node->GetFloat("y_rad", obstacle_desc->shape.a);
         obstacle_desc->shape.centre = node->GetVec3("offset");
@@ -1408,14 +1408,14 @@ void ParseObstacleShapeData(ObstacleDesc* obstacle_desc, ValueNode* node) {
         obstacle_desc->shape.f[2] = 9.81f * node->GetFloat("rolling_linear_decel_g", 0.0f);
         break;
     case kObstTorch: {
-        obstacle_desc->shape.f[0] = node->GetFloat("dx");
-        obstacle_desc->shape.f[1] = node->GetFloat("dy");
-        obstacle_desc->shape.f[2] = node->GetFloat("dz");
-        *(ValVec3*)&obstacle_desc->shape.f[3] = node->GetVec3("fire_offset");
+        obstacle_desc->shape.dx = node->GetFloat("dx");
+        obstacle_desc->shape.dy = node->GetFloat("dy");
+        obstacle_desc->shape.dz = node->GetFloat("dz");
+        obstacle_desc->shape.fire_offset = node->GetVec3("fire_offset");
         break;
     }
     case kObstCornerBall: {
-        SafeStrCopy(&obstacle_desc->shape.name[0x14], node->GetValue("model"), 16);
+        SafeStrCopy(obstacle_desc->shape.model, node->GetValue("model"), 16);
         obstacle_desc->shape.a = node->GetFloat("rad");
         obstacle_desc->shape.b = node->GetFloat("y_rad", obstacle_desc->shape.a);
         obstacle_desc->shape.centre = node->GetVec3("offset");

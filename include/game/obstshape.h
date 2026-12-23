@@ -48,9 +48,14 @@ struct ObstacleDesc : RigidDesc {  // kind: 'OBST'
     union {
         f32 f[9];         // the sizes; what they mean depends on the type
         char name[0x24];  // the file of a "polyhedra" or "phys_mesh"
-        struct {              // "corner_ball": the radius, the radius in height and the centre
+        struct {              // "torch": the sizes and where the fire sits
+            f32 dx, dy, dz;
+            ValVec3 fire_offset;
+        };
+        struct {              // "corner_ball": the radius, the radius in height, the centre and the model file
             f32 a, b;
             ValVec3 centre;
+            char model[16];
         };
     } shape;          // offset 0x58
     s32 solId;        // offset 0x7C
