@@ -26,7 +26,7 @@
 extern "C" {
 
 
-s32 NANDCreateAsync(const char* path, u8 perm, u8 attr, void (*cb)(s32, void*), void* block);
+s32 NANDCreateAsync(const char* path, u8 perm, u8 attr, NANDAsyncCallback cb, NANDCommandBlock* block);
 }
 
 
@@ -71,7 +71,7 @@ inline void ReportNandFailure(const char* what, s32 err);
         if (r != 0) {                                                                                                  \
             Fail(name, r);                                                                                             \
             if (closeOnFail) {                                                                                         \
-                NANDClose((NANDFileInfo*)file);                                                                        \
+                NANDClose(&file);                                                                                      \
             }                                                                                                          \
         } else {                                                                                                       \
             state = next;                                                                                              \
@@ -83,9 +83,8 @@ struct Writer {
     u32 len;           // offset 0x4
     const void* buf;   // offset 0x8
     char name[0x100];  // offset 0xC
-    u8 file[0x8C];     // offset 0x10C
-    void* user;        // offset 0x198: command block
-    u8 block[0xB4];    // offset 0x19C
+    NANDFileInfo file;  // offset 0x10C
+    NANDCommandBlock block;  // offset 0x198
     u8 done;           // offset 0x250
     s32 result;        // offset 0x254
     s32 err;           // offset 0x258
@@ -94,7 +93,7 @@ struct Writer {
         this->buf = buf;
         this->len = len;
         SafeStrCopy(this->name, name, 0x100);
-        user = this;
+        block.userData = this;
         err = 0;
         done = 0;
         result = 0;
@@ -105,7 +104,8 @@ struct Writer {
         s32 res;
         switch (state) {
         case kWriterCreate:
-            NAND_START(NANDCreateAsync(name, NAND_PERM_RUSR | NAND_PERM_WUSR, 0, SetWriteResult, &user),
+            NAND_START(NANDCreateAsync(name, NAND_PERM_RUSR | NAND_PERM_WUSR, 0,
+                                       (NANDAsyncCallback)SetWriteResult, &block),
                        "NANDCreateAsync", kWriterCreating, 0);
             break;
         case kWriterCreating:
@@ -114,8 +114,8 @@ struct Writer {
             }
             res = result;
             if (res == 0 || res == NAND_RESULT_EXISTS) {
-                NAND_START(NANDOpenAsync(name, (NANDFileInfo*)file, NAND_ACCESS_WRITE,
-                                         (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&user),
+                NAND_START(NANDOpenAsync(name, &file, NAND_ACCESS_WRITE,
+                                         (NANDAsyncCallback)SetWriteResult, &block),
                            "NANDOpenAsync", kWriterOpening, 0);
             } else {
                 if (res == NAND_RESULT_MAXFILES) {
@@ -132,8 +132,8 @@ struct Writer {
             }
             res = result;
             if (res == 0) {
-                NAND_START(NANDWriteAsync((NANDFileInfo*)file, buf, len, (NANDAsyncCallback)SetWriteResult,
-                                          (NANDCommandBlock*)&user),
+                NAND_START(NANDWriteAsync(&file, buf, len, (NANDAsyncCallback)SetWriteResult,
+                                          &block),
                            "NANDWriteAsync", kWriterWriting, 1);
             } else {
                 Fail("NANDOpenAsync", res);
@@ -146,11 +146,11 @@ struct Writer {
             res = result;
             if (res == (s32)len) {
                 NAND_START(
-                    NANDCloseAsync((NANDFileInfo*)file, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&user),
+                    NANDCloseAsync(&file, (NANDAsyncCallback)SetWriteResult, &block),
                     "NANDCloseAsync", kWriterClosing, 1);
             } else {
                 Fail("NANDWriteAsync", res);
-                NANDClose((NANDFileInfo*)file);
+                NANDClose(&file);
             }
             break;
         case kWriterClosing:
@@ -163,7 +163,7 @@ struct Writer {
                 DebugPrint("rmemcard: Wrote %db to %s", len, name);
             } else {
                 Fail("NANDCloseAsync", res);
-                NANDClose((NANDFileInfo*)file);
+                NANDClose(&file);
             }
             break;
         }
@@ -368,12 +368,12 @@ void ValidateMemoryCardSpace(s32 size) {
 }
 
 int test_banner_ok(void) {
-    u8 file[0x8C];
+    NANDFileInfo file;
     int ok = 0;
-    s32 r = NANDOpen("banner.bin", (NANDFileInfo*)file, NAND_ACCESS_READ);
+    s32 r = NANDOpen("banner.bin", &file, NAND_ACCESS_READ);
     if (r == 0) {
         u32 len = 0;
-        if (NANDGetLength((NANDFileInfo*)file, &len) == 0) {
+        if (NANDGetLength(&file, &len) == 0) {
             if (len == 0xF0A0) {
                 DebugPrint("rmemcard: test_banner_ok: banner is ok");
                 ok = 1;
@@ -383,7 +383,7 @@ int test_banner_ok(void) {
         } else {
             DebugPrint("rmemcard: test_banner_ok: banner length cannot be read.");
         }
-        NANDClose((NANDFileInfo*)file);
+        NANDClose(&file);
     } else {
         DebugPrint("rmemcard: test_banner_ok: can't open banner (%d)", r);
     }
@@ -391,11 +391,11 @@ int test_banner_ok(void) {
 }
 
 int ValidateNANDFile(const char* name) {
-    u8 file[0x8C];
+    NANDFileInfo file;
     int ok = 0;
-    if (NANDOpen(name, (NANDFileInfo*)file, NAND_ACCESS_READ) == 0) {
+    if (NANDOpen(name, &file, NAND_ACCESS_READ) == 0) {
         ok = 1;
-        NANDClose((NANDFileInfo*)file);
+        NANDClose(&file);
     }
     return ok;
 }
@@ -480,7 +480,7 @@ bool gFirstMemcardRead = true;
 extern "C" {
 
 int ReadMemoryCardFile(const char* name, void* dst, s32 size) {
-    u8 file[0x8C];
+    NANDFileInfo file;
     FileNameGuard guard(name);
     if (!BlockOnSaveTask("MemCardReadFile", MemCardEndCallback)) {
         return 0;
@@ -503,7 +503,7 @@ int ReadMemoryCardFile(const char* name, void* dst, s32 size) {
         }
         return 0;
     }
-    s32 r = NANDOpen(name, (NANDFileInfo*)file, NAND_ACCESS_READ);
+    s32 r = NANDOpen(name, &file, NAND_ACCESS_READ);
     if (r != 0) {
         DebugPrint("rmemcard: NANDOpen (R) returns %d", r);
         if (first) {
@@ -516,16 +516,16 @@ int ReadMemoryCardFile(const char* name, void* dst, s32 size) {
         if (size > 0x55730) {
             GamePanic("memcard: too big for ASYNC_MEMCARD_BYTES (%d > %d)", size, 0x55730);
         }
-        got = NANDRead((NANDFileInfo*)file, gMemcardAsyncBuffer, (u32)size);
+        got = NANDRead(&file, gMemcardAsyncBuffer, (u32)size);
         if (got == size) {
             memcpy(dst, gMemcardAsyncBuffer, size);
         }
     } else {
-        got = NANDRead((NANDFileInfo*)file, dst, (u32)size);
+        got = NANDRead(&file, dst, (u32)size);
     }
     if (got != size) {
         DebugPrint("rmemcard: NANDRead returns %d", got);
-        NANDClose((NANDFileInfo*)file);
+        NANDClose(&file);
         if (got == -4) {
             PromptNandWearCorrupt();
         } else if (PromptDeleteCorruptSave()) {
@@ -533,7 +533,7 @@ int ReadMemoryCardFile(const char* name, void* dst, s32 size) {
         }
         return 0;
     }
-    r = NANDClose((NANDFileInfo*)file);
+    r = NANDClose(&file);
     if (r != 0) {
         DebugPrint("rmemcard: NANDClose returns %d", r);
         return 0;
