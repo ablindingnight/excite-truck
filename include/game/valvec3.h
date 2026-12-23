@@ -29,6 +29,7 @@ struct ValVec3 : Vec {
         z -= v.z;
         return *this;
     }
+    // Adds v times s to this vector.
     void AddScaled(const ValVec3& v, f32 s) {
         x += v.x * s;
         y += v.y * s;
@@ -37,6 +38,7 @@ struct ValVec3 : Vec {
 };
 
 struct RVec3 : ValVec3 {
+    // Leaves the components unset.
     RVec3(void) {}
     RVec3(const ValVec3& v) : ValVec3(v) {}
     RVec3& operator=(const ValVec3& v) {
@@ -60,10 +62,12 @@ struct RVec3 : ValVec3 {
 
 // 3x3 rotation/basis matrix stored as three row vectors (x, y, z). Names unproven.
 struct Mat3 {
+    // The sum of the diagonal (x.x + y.y + z.z).
     float Trace(void) const {
         const Vec* m = &x;
         return m[0].x + m[1].y + m[2].z;
     }
+    // Sets a rotation of a radians about the x axis (rows: (1, 0, 0), (0, cos, sin), (0, -sin, cos)).
     void SetRotX(float a) {
         Vec* m = &x;
         float c = cos(a);
@@ -78,6 +82,7 @@ struct Mat3 {
         m[2].y = -s;
         m[2].z = c;
     }
+    // Sets a diagonal matrix with the three scales.
     void SetScale(float sx, float sy, float sz) {
         Vec* m = &x;
         m[0].x = sx;
@@ -91,6 +96,7 @@ struct Mat3 {
         m[2].z = sz;
     }
     void SetScale(float s) { SetScale(s, s, s); }
+    // Sets a rotation of a radians about the y axis (rows: (cos, 0, -sin), (0, 1, 0), (sin, 0, cos)).
     void SetRotY(float a) {
         Vec* m = &x;
         float c = cos(a);
@@ -105,6 +111,7 @@ struct Mat3 {
         m[2].y = 0.0f;
         m[2].z = c;
     }
+    // Sets a rotation of a radians about the z axis (rows: (cos, sin, 0), (-sin, cos, 0), (0, 0, 1)).
     void SetRotZ(float a) {
         Vec* m = &x;
         float c = cos(a);
@@ -130,6 +137,7 @@ struct Mat3 {
         return m;
     }
     void SetEuler(float y, float x, float z);
+    // Sets the identity matrix.
     void Identity(void) {
         Vec* m = &x;
         m[0].x = 1.0f;
@@ -142,6 +150,7 @@ struct Mat3 {
         m[2].y = 0.0f;
         m[2].z = 1.0f;
     }
+    // Transposes the matrix in place and returns it.
     Mat3& Transpose(void) {
         Vec* m = &x;
         float t;

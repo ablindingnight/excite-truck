@@ -98,6 +98,7 @@ static inline void StrCat(char* dest, int capacity, const char* src) {
 
 extern "C" {
 
+// ORs the flag of each table name that occurs in the text.
 u32 ParseFlagNames(const char* text, const FlagName* tbl) {
     const FlagName* flag_name = tbl;
     u32 flags = 0;
@@ -109,6 +110,7 @@ u32 ParseFlagNames(const char* text, const FlagName* tbl) {
     return flags;
 }
 
+// Writes the names of each table entry whose flag bits are all set in flags, joined by "_".
 char* FormatFlagNames(char* buf, int capacity, u32 flags, const FlagName* tbl) {
     buf[0] = 0;
     for (; tbl->name; tbl++) {
@@ -178,6 +180,7 @@ extern const f32 kLayoutLeftLimit = -180.0f;
 extern const f32 kLayoutWideOffset = 106.0f;
 
 
+// With flag 0x20, divides the width by the widescreen scale.
 f32 ScaleOverlayWidth(f32 width, u32 flags) {
     if (flags & 0x20) {
         width /= gWidescreenScale;
@@ -191,6 +194,7 @@ f32 LayoutXToScreen(f32 x) { return x + 320.0f; }
 
 f32 LayoutYToScreen(f32 y) { return 240.0f - y; }
 
+// Reads the key's value as a number, or as "a/b" a fraction.
 f32 ParseFraction(ValueNode* node, const char* key) {
     const char* text = node->GetValue(key);
     if (strchr(text, '/')) {
@@ -200,6 +204,8 @@ f32 ParseFraction(ValueNode* node, const char* key) {
     return atof(text);
 }
 
+// Reads an element's name, x, y and elem_just. When gCenterOverlayElems is set (a layout file with no info, or info
+// version below 1), x and y are converted from centered layout units: x + 320, 240 - y.
 void ParseElementPosition(ElemBase* elem, ValueNode* node) {
     elem->name = node->GetValue("name");
     elem->pos.x = node->GetFloat("x");
@@ -211,6 +217,7 @@ void ParseElementPosition(ElemBase* elem, ValueNode* node) {
     elem->elemJust = node->GetInt("elem_just", 0);
 }
 
+// Reads an art element's position, size (wid, hit) and texture coordinates (u0, u1, v0, v1; fractions allowed).
 void LoadArtElementDimensions(ArtElem* art_elem, ValueNode* node) {
     ParseElementPosition(art_elem, node);
     art_elem->w = node->GetFloat("wid");
@@ -221,6 +228,7 @@ void LoadArtElementDimensions(ArtElem* art_elem, ValueNode* node) {
     art_elem->v1 = ParseFraction(node, "v1");
 }
 
+// Reads a "#" hex number (written with 8 digits, so alpha included) as the color, or 0xFFFFFFFF when it does not parse.
 u32 ParseColorHexValue(ValueNode* node, const char* key) {
     u32 color;
     if (sscanf(node->GetValue(key), "#%x", &color) != 1) {
@@ -229,6 +237,7 @@ u32 ParseColorHexValue(ValueNode* node, const char* key) {
     return color;
 }
 
+// Reads a gart element's position, size and color.
 void ParseGartElem(GartElem* elem, ValueNode* node) {
     ParseElementPosition(elem, node);
     elem->w = node->GetFloat("wid");
@@ -236,6 +245,7 @@ void ParseGartElem(GartElem* elem, ValueNode* node) {
     elem->color = ParseColorHexValue(node, "color");
 }
 
+// Reads a text element's position, justification, scale, color and default text.
 void ParseTextElem(TextElem* text_elem, ValueNode* node) {
     ParseElementPosition(text_elem, node);
     text_elem->just = ParseFlagNames(node->GetValue("just"), gJustNames);
@@ -244,6 +254,7 @@ void ParseTextElem(TextElem* text_elem, ValueNode* node) {
     text_elem->defText = node->GetString("default_text", "XXX BADTEXT XXX");
 }
 
+// Reads the set's name and resource name and loads the art.
 void ParseGartSet(GartSet* gart_set, ValueNode* node) {
     gart_set->name = node->GetValue("name");
     gart_set->resource = node->GetValue("resource_name");
@@ -259,6 +270,7 @@ static inline void WriteElemLine(SimpleArray<TextElem>* elements, int i, char* t
                elem->color, elem->scale, just_names, elem->name, default_text);
 }
 
+// Writes the text elements as a "tabular text" table.
 void WriteTabularTextLayout(SimpleArray<TextElem>* elements, int file) {
     char text_buf[0x130];
     char just[0x40];
@@ -271,6 +283,7 @@ void WriteTabularTextLayout(SimpleArray<TextElem>* elements, int file) {
     FilePrintf(file, "end\r\n");
 }
 
+// Writes the art elements as a "tabular art" table.
 void WriteArtElementTable(SimpleArray<ArtElem>* elements, int file) {
     int i;
     FilePrintf(file, "tabular art\r\n");
@@ -283,6 +296,7 @@ void WriteArtElementTable(SimpleArray<ArtElem>* elements, int file) {
     FilePrintf(file, "end\r\n");
 }
 
+// Writes the gart elements as a "tabular gart" table.
 void WriteGartTable(SimpleArray<GartElem>* elements, int file) {
     int i;
     FilePrintf(file, "tabular gart\r\n");
@@ -295,6 +309,7 @@ void WriteGartTable(SimpleArray<GartElem>* elements, int file) {
     FilePrintf(file, "end\r\n");
 }
 
+// Writes the gart sets as a "tabular gart_set" table.
 void WriteGartSetTable(SimpleArray<GartSet>* elements, int file) {
     int i;
     FilePrintf(file, "tabular gart_set\r\n");
@@ -310,6 +325,8 @@ f32 RemapRange(f32 a, f32 b, f32 c, f32 d, f32 x) {
     return Lerp(c, d, InvLerp(a, b, x));
 }
 
+// Turns a viewport-relative point into a point of the 640 by 480 layout: x spans the viewport width, y spans a 4 by 3
+// box centered vertically in the viewport (not clamped).
 ValPoint ScreenToLayoutPoint(const CursorState* screen_point) {
     f32 x = RemapRange(0.0f, GetViewportWidth(), 0.0f, 640.0f, screen_point->x);
     f32 top = GetViewportHeight() / 2 - 0.75f * GetViewportWidth() / 2.0f;
@@ -320,6 +337,7 @@ ValPoint ScreenToLayoutPoint(const CursorState* screen_point) {
     return r;
 }
 
+// Places a 10 by 10 handle rectangle at x = 10 * the handle number.
 void SetRectPosition(Rect* r, int handle_index) {
     f32 s = 10.0f;
     r->x = s * handle_index;
@@ -328,18 +346,22 @@ void SetRectPosition(Rect* r, int handle_index) {
     r->w = s;
 }
 
+// Draws the text at the element's position, scale, color and justification.
 void DrawTextElement(const TextElem* text_elem, const char* text) {
     f32 y = OverlayToScreenY(text_elem->pos.y);
     DrawFormattedString(text_elem->scale, text_elem->color, text_elem->just, OverlayToScreenX(text_elem->pos.x,
                         text_elem->elemJust), y, text);
 }
 
+// Draws the text at the element's position, color and justification in the big text font, at once and at the element's
+// scale (DrawTextElement queues it at 11/15 of the scale).
 void DrawColoredTextElem(const TextElem* text_elem, const char* text) {
     f32 y = OverlayToScreenY(text_elem->pos.y);
     DrawFormattedColoredText(text_elem->scale, text_elem->color, text_elem->just, OverlayToScreenX(text_elem->pos.x,
                              text_elem->elemJust), y, text);
 }
 
+// Draws the text at the element's position in the digit font, at the element's scale; nothing without that font.
 void DrawTextElemString(const TextElem* text_elem, const char* text) {
     f32 y = OverlayToScreenY(text_elem->pos.y);
     DrawFormattedTextElement(text_elem->scale, text_elem->color, text_elem->just, OverlayToScreenX(text_elem->pos.x,
@@ -522,6 +544,7 @@ DynamicSimpleArray<T>* LoadElems(ValueTable* table, const char* name) {
 }
 
 template <typename T>
+// The element with that name (case ignored), or NULL.
 T* FindIn(const char* name, DynamicSimpleArray<T>* a) {
     int i;
     for (i = 0; i < a->count; i++) {
@@ -742,6 +765,7 @@ public:
 
 extern "C" {
 
+// Adds the layout to the editor's list; too many is only reported.
 void AddEditorLayout(Layout* layout) {
     if (gEditorLayouts.HasRoom()) {
         gEditorLayouts.Push(layout);
@@ -750,6 +774,7 @@ void AddEditorLayout(Layout* layout) {
     }
 }
 
+// Removes the layout from the editor's list.
 void RemoveLayoutFromContainer(Layout* layout) {
     int i = gEditorLayouts.Find(layout);
     if (i >= 0) {
@@ -764,6 +789,7 @@ ILayout* LoadOverlayLayout(const char* name) { return CheckOverlayLayout(new ("O
 
 extern "C" {
 
+// Deletes the layout and gives NULL when it has no table.
 Layout* CheckOverlayLayout(Layout* layout) {
     if (layout && !layout->table) {
         delete layout;
@@ -774,6 +800,7 @@ Layout* CheckOverlayLayout(Layout* layout) {
 
 }  // extern "C"
 
+// Removes it from the editor's list and frees the table, the edit context, the rects and its other arrays.
 Layout::~Layout(void) {
     RemoveLayoutFromContainer(this);
     if (table) {

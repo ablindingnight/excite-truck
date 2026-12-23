@@ -340,6 +340,7 @@ static void fn_8000545C(void) {}
 
 static void fn_80005460(void) {}
 
+// Takes the physics mode; the race info is split with two or more human players in mode 2, and not active in mode 0.
 void InitRaceInfo(void) {
     gRaceInfoData.mode = GetPhysicsMode();
     gRaceInfoData.split = 0;
@@ -352,6 +353,7 @@ void InitRaceInfo(void) {
     }
 }
 
+// Clears the frame time table and unk200 and unk208, and notes the time of the reset.
 void ResetFrameTimes(void) {
     int i;
     for (i = 0; i < sizeof(gFrameTimes.values) / sizeof(gFrameTimes.values[0]); i++) {
@@ -364,6 +366,8 @@ void ResetFrameTimes(void) {
 
 int HasArenaOverlay(void) { return gOverlaySet.arena != 0; }
 
+// 1 when the car the player's camera follows (GetViewTargetCar) is not racing (IsCarRacing); with event type flag 0x100
+// also when that car's mode is 3 or it is impaired.
 int IsPlayerFinished(int player) {
     u32 flags = GetWorldRaceOpts()->type;
     int index = GetViewTargetCar(player);
@@ -377,6 +381,7 @@ int IsPlayerFinished(int player) {
     return 0;
 }
 
+// Whether every player is finished.
 int AreAllPlayersFinished(void) {
     int i;
     for (i = 0; i < gRaceInfo->numPlayers; i++) {
@@ -393,6 +398,7 @@ int IsRaceIntroPending(void) { return GetCarInfoByIndex(0)->params.mode == 1; }
 
 void SetPlayerNextOverlay(int player, GameOverlay* overlay) { gOverlaySet.players[player].next = overlay; }
 
+// Sets the next overlay of every player.
 void SetNextOverlay(GameOverlay* overlay) {
     int n = gRaceInfo->numPlayers;
     int i;
@@ -401,6 +407,7 @@ void SetNextOverlay(GameOverlay* overlay) {
     }
 }
 
+// Fills the race info for the player: their view car, its racer record, truck and stats, and the arena overlay flags.
 void SetRaceInfoPlayer(int player) {
     CarInfo* racer;
     gRaceInfoData.player = player;
@@ -535,6 +542,7 @@ static void DrawPressPrompt(char* buf, const char* button, const char* action) {
 
 static void DrawReplayPrompt(char* buf, const char* button) { sprintf(buf, "Press %s to view replay", button); }
 
+// Works out the time since the last call from the millisecond clock (not below 0).
 void UpdateOverlayFrameTime(void) {
     int now = GetMilliseconds();
     f32 dt = (now - gOverlayLastTime) / 1000.0f;
@@ -544,6 +552,8 @@ void UpdateOverlayFrameTime(void) {
 
 inline const char* ClosureOverlay::GetName(void) { return "ClosureOverlay"; }
 
+// When the game mode has a closure that can continue and it is not done, draws the "Continue" button near the bottom
+// right.
 inline void ClosureOverlay::DrawContinue(void) {
     f32 x;
     f32 y;
@@ -557,6 +567,7 @@ inline void ClosureOverlay::DrawContinue(void) {
 
 inline int ClosureOverlay::IsDone(void) { return done; }
 
+// Shows "Your car is impaired" for the player when the race info's car (gRaceInfo->stats) is impaired.
 inline void ClosureOverlay::ShowMessage(int player) {
     const char* msg = 0;
     if (gRaceInfo->stats->impaired) {
@@ -624,6 +635,8 @@ void CreateOverlays(void) {
     gOverlaySet.extraOverlay = 0;
 }
 
+// Notes the choice, pauses the physics and starts the fade-out that ends the race, unless a physics fade is already
+// running.
 void EndRaceFromResults(bool restart, bool retry) {
     gResultsChoice.restart = restart;
     gResultsChoice.retry = retry;
@@ -644,6 +657,7 @@ void ClosureOverlay::Draw(void) {
     }
 }
 
+// Once finished, with an arena overlay, lets the game mode draw the player's closure.
 void ClosureOverlay::DrawPlayer(int player) {
     if (Finished() && HasArenaOverlay()) {
         GetGameMode()->DrawPlayerClosure(player);
@@ -656,6 +670,7 @@ void ArenaIntroOverlay::Draw(void) {
     }
 }
 
+// Clears flags 0x87 and 0x600 of the race info and draws the player's active overlay.
 void IntroOverlay::Draw(void) {
     gRaceInfoData.flags &= ~0x87;
     gRaceInfoData.flags &= ~0x600;
@@ -706,6 +721,7 @@ void ResultsOverlay::Draw(void) {
     }
 }
 
+// Moves the selection by dir, keeping it from 0 to 2.
 void ResultsOverlay::MoveSelection(int dir) {
     selection += dir;
     if (selection < 0) {
@@ -893,6 +909,7 @@ void ResultsOverlay::DrawTimes(void) {
     }
 }
 
+// When the truck has race flag 0x10, draws "Press <reset button> to RESET".
 void KioskDeadDriverOverlay::Draw(void) {
     char buf[0x48];
     if (gRaceInfo->truck->raceFlags & 0x10) {
@@ -1065,6 +1082,8 @@ int IsReplayChosen(void) { return gResultsChoice.active && gResultsChoice.restar
 int IsRetryChosen(void) { return gResultsChoice.active && gResultsChoice.retry; }
 
 
+// Offers the key to the loading screen, then the popup, then (as type 1000) the next overlay of the player whose
+// controller sent it; returns whether one of them took it.
 int HandleRaceOverlayKey(int key) {
     if (LoadingHandleKey(key)) {
         return 1;
@@ -1075,6 +1094,7 @@ int HandleRaceOverlayKey(int key) {
     return SendOverlayKey(FindDriverIndex(GetLastKeyChannel()), 1000, key);
 }
 
+// Gives the key to the player's next overlay, if it has one.
 int SendOverlayKey(int player, u32 type, int key) {
     GameOverlay* overlay = gOverlaySet.players[player].next;
     if (overlay) {
@@ -1088,6 +1108,8 @@ int PlayerOverlayAllowsEscapeMenu(int player) {
     return overlay != gOverlaySet.closure && overlay != gOverlaySet.postRace && overlay != gOverlaySet.results;
 }
 
+// Notes the player's finish time (and the end time when every player is finished) and starts the return to the car
+// camera.
 inline void ClosureOverlay::Enter(void) {
     times[gRaceInfo->player] = gRaceInfo->time;
     if (AreAllPlayersFinished()) {
@@ -1096,6 +1118,7 @@ inline void ClosureOverlay::Enter(void) {
     StartReturnToCarCam(gRaceInfo->player);
 }
 
+// Unless the truck has race flag 0x20, sets racing camera 0x20 for the player.
 inline void ClosureOverlay::ChooseCamera(void) {
     if (!(gRaceInfo->truck->raceFlags & 0x20)) {
         SetRacingCamera(0x20, gRaceInfo->player);
@@ -1154,6 +1177,7 @@ inline int ResultsOverlay::HandleKey(int player, u32 type, int key) {
     return HandleMenuKey(player, type, key);
 }
 
+// For events of type flag 0x200, draws the arena replay overlay.
 inline void ReplayOverlay::Draw(void) {
     if (gRaceInfo->event->type & 0x200) {
         DrawArenaReplayOverlay(gRaceInfo->player);

@@ -23,6 +23,8 @@ struct AITarget : V2 {
     f32 k;      // offset 0xC
 };
 
+// A nearby car from a proximity pair: the other car's number, its position and velocity relative to this car, and
+// this car's flag of the pair.
 struct NearCar {
     NearCar(void) {
         pair = 0;
@@ -52,6 +54,7 @@ struct NearCar {
     s32 other;   // offset 0x18
 };
 
+// The car found on one side (hit is valid when valid is set); Car() gives its number, or -1.
 struct SideHit {
     u8 valid;
     NearCar hit;
@@ -147,6 +150,7 @@ public:
     };
     struct Times {
         f32 f1D4;
+        // The lost time kept by UpdateAiLostTime.
         f32 lost;
         f32 finish_time;
         f32 f1E0;
@@ -154,10 +158,15 @@ public:
         f32 f1E8;
         f32 held;
         f32 f1F0;
+        // The time of the last impulse from a 'PCAR' body (set in OnImpulse); the steer damping comes on when flag 0x20
+        // is set or more than 1 s after it.
         f32 bumped;
+        // Set by SteerAIAroundObstacles each time it finds a gap: now, but at most 4/59.94 s past the old value and not
+        // below now - 0.9.
         f32 last_obstacle_time;
         f32 turbo;
         f32 overheat;
+        // The time recorded by UpdateAIDrivingConditions when the body stops being airborne.
         f32 airborne_start;
     };
     struct Wander {
@@ -169,6 +178,7 @@ public:
         f32 next;
         f32 offset;
     };
+    // The AI's steer, throttle and brake outputs (SetAiBrakeInput writes brake, clamped to 0 to 1).
     struct Controls {
         f32 steer;
         f32 throttle;

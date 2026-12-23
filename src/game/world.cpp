@@ -477,6 +477,7 @@ void UpdateWorld(void) {
     gWorldUpdateTime = (s32)(GetMicroseconds() - start) / 1000.0f;
 }
 
+// Draws each world object, then the effect systems and the track objects.
 void DrawWorldObjects(void) {
     int i;
     for (i = 0; i < gWorldObjectCount; i++) {
@@ -530,6 +531,7 @@ void DrawWorld(int unused, void (*cb)(void)) {
     }
 }
 
+// Sets each of the 75 morph weights from the world.
 void ApplyWorldMorphWeights(void) {
     int i;
     for (i = 0; i < 75; i++) {
@@ -537,6 +539,7 @@ void ApplyWorldMorphWeights(void) {
     }
 }
 
+// Sets up the water reflection for the drawn view (once the arena is over, only for view 0).
 void ReflectWaterForDrawnView(void) {
     if (!IsArenaOver() || gDrawnViewIndex == 0) {
         ReflectWaterForView(gDrawnViewIndex);
@@ -592,6 +595,7 @@ s32 GetWorldNumPlayers(void) { return gWorldPlayerCount; }
 
 s32 GetCurrentViewIndex(void) { return gDrawnViewIndex; }
 
+// Queues the previous camera target for the view (a negative view means the drawn view).
 void QueuePrevViewTarget(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
@@ -599,6 +603,7 @@ void QueuePrevViewTarget(int view) {
     QueuePrevCameraTarget(view);
 }
 
+// Queues the next camera target for the view (a negative view means the drawn view).
 void QueueNextViewTarget(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
@@ -606,6 +611,8 @@ void QueueNextViewTarget(int view) {
     QueueNextCameraTarget(view);
 }
 
+// Sets the view's next camera target to the next active car after the view's car, wrapping around (a negative view
+// means the drawn view).
 void SelectNextViewCar(int view) {
     int i;
     int start;
@@ -621,6 +628,7 @@ void SelectNextViewCar(int view) {
     SetCameraNextTarget(i, view);
 }
 
+// The car of the view (a negative view means the drawn view).
 int GetViewCar(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
@@ -628,6 +636,8 @@ int GetViewCar(int view) {
     return gWorld->views[view].car;
 }
 
+// When the view's button event count has changed since the last poll, gives the event type (the high 16 bits of its
+// id) and argument (the low 16) and returns 1.
 int PollWorldPlayerButtonEvent(int view, s32* event_type, s32* event_arg) {
     CamView* v = &gWorld->views[view];
     u32 event_count = v->button_event_count;
@@ -642,6 +652,7 @@ int PollWorldPlayerButtonEvent(int view, s32* event_type, s32* event_arg) {
     return 0;
 }
 
+// Sets the view's next camera target to the player (a negative view means the drawn view).
 void SetViewTargetCar(int player, int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
@@ -649,6 +660,7 @@ void SetViewTargetCar(int player, int view) {
     SetCameraNextTarget(player, view);
 }
 
+// The camera's car for the view (a negative view means the drawn view).
 s32 GetViewTargetCar(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
@@ -656,6 +668,7 @@ s32 GetViewTargetCar(int view) {
     return gWorld->cams[view];
 }
 
+// The view's camera matrix (a negative view means the drawn view).
 ValMatrix* GetViewCamera(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
@@ -663,6 +676,7 @@ ValMatrix* GetViewCamera(int view) {
     return &gViewCameras[view].cam;
 }
 
+// The view's field of view (a negative view means the drawn view).
 f32 GetViewFov(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
@@ -670,6 +684,7 @@ f32 GetViewFov(int view) {
     return gWorld->views[view].fov;
 }
 
+// 1 when flag 0x10 of the view's camera flags is set, or flag 0x20 differs from the previous world update's.
 int DidViewCut(int view) {
     ViewState* s;
     if (view < 0) {
@@ -696,6 +711,7 @@ void ClearWorldCallback(void (*)(void)) { gWorldCallback = 0; }
 
 void MarkWorldResumed(void) { lbl_8055EB08 = 1; }
 
+// The world's fade, or 255 when there is no world.
 s32 GetWorldFadeAlpha(void) {
     if (gWorld) {
         return gWorld->fade;
@@ -710,6 +726,7 @@ f32 GetViewGlarePower(int view) {
     return gWorld->views[view].rumble;
 }
 
+// The view's near plane (a negative view means the drawn view).
 f32 GetViewNearPlane(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
@@ -717,6 +734,7 @@ f32 GetViewNearPlane(int view) {
     return gWorld->views[view].nearZ;
 }
 
+// The view's far plane (a negative view means the drawn view).
 f32 GetViewFarPlane(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
@@ -724,6 +742,7 @@ f32 GetViewFarPlane(int view) {
     return gWorld->views[view].farZ;
 }
 
+// Gives the view's rectangle (a negative view means the drawn view).
 void GetViewRect(s32* x, s32* y, s32* w, s32* h, int view) {
     CamView* v;
     if (view < 0) {
@@ -736,6 +755,7 @@ void GetViewRect(s32* x, s32* y, s32* w, s32* h, int view) {
     *h = v->h;
 }
 
+// The view's tanHalf times 1 for one or two views, or 2 for three or four (a negative view means the drawn view).
 f32 GetViewAspectScale(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
@@ -746,6 +766,7 @@ f32 GetViewAspectScale(int view) {
     return gWorld->views[view].tanHalf * aspect_scale[split];
 }
 
+// Flag 1 of the view camera.
 u32 ViewShowsCarBody(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
@@ -753,6 +774,7 @@ u32 ViewShowsCarBody(int view) {
     return gViewCameras[view].flags & 1;
 }
 
+// Flag 2 of the view camera.
 u32 ViewShowsCarSuspension(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
@@ -760,6 +782,7 @@ u32 ViewShowsCarSuspension(int view) {
     return (gViewCameras[view].flags >> 1) & 1;
 }
 
+// Flag 4 of the view.
 u32 ViewShowsTargetCarShadow(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
@@ -767,6 +790,7 @@ u32 ViewShowsTargetCarShadow(int view) {
     return (gWorld->views[view].flags >> 2) & 1;
 }
 
+// Flag 8 of the view.
 u32 ViewShowsDashboard(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
@@ -778,6 +802,8 @@ s32 GetRaceState(void) { return gRaceState; }
 
 void SetRaceState(s32 state) { gRaceState = state; }
 
+// Picks a random wind direction (x and z from -1 to 1, y from -0.33 to 0.33, made unit length) and a strength from 0
+// to 3.
 void InitRandomWind(void) {
     gWind[0] = GetRandomFloatInRange(0, -1.0f, 1.0f);
     gWind[1] = GetRandomFloatInRange(0, -0.33f, 0.33f);
@@ -807,6 +833,7 @@ void UpdateWind(void) {
     gWind[3] = Clamp(gWind[3] + GetRandomFloatInRange(0, -0.2f, 0.2f), 0.0f, 3.0f);
 }
 
+// The wind direction times its strength.
 void GetWindVelocity(ValVec3* out) {
     f32 k = gWind[3];
     out->x = gWind[0] * k;
@@ -814,6 +841,7 @@ void GetWindVelocity(ValVec3* out) {
     out->z = gWind[2] * k;
 }
 
+// Gives the wind direction and strength.
 void GetWind(ValVec3* dir, f32* strength) {
     dir->x = gWind[0];
     dir->y = gWind[1];
@@ -821,6 +849,8 @@ void GetWind(ValVec3* dir, f32* strength) {
     *strength = gWind[3];
 }
 
+// Resets the shadow volumes and smoke, calls the world callback if set, then resets the effects, track objects and tree
+// hit state, and clears the button event counts and the world frame and last times.
 void ResetWorldState(void) {
     ResetShadowVolumes();
     ResetSmoke();
@@ -884,6 +914,7 @@ CarTypeMap gCarTypeMaps[] = {
     {0, 0, 0},
 };
 
+// The car type table entry for the type; an unknown type is fatal.
 CarTypeMap* FindCarTypeMap(int type) {
     CarTypeMap* m = gCarTypeMaps;
     while (m->tag) {
@@ -937,6 +968,7 @@ RaceSetup::RaceSetup(void) {
     memset(this, 0, sizeof(*this));
 }
 
+// Makes 5 wheel animations, the race cars, 12 panel animation points and 64 mutable wobs.
 void CreateRaceObjects(RaceSetup* setup) {
     int i;
     for (i = 0; i < 5; i++) {
@@ -1076,6 +1108,7 @@ static void FsBlendReport(const char* format, int a, int r, int g, int b, int co
     }
 }
 
+// Unloads the race wall model, if loaded.
 void UnloadRaceWallModel(void) {
     if (gRaceWallModel != -1) {
         mrModelUnload(gRaceWallModel);

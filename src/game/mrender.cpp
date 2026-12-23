@@ -187,18 +187,21 @@ void ShutdownRenderState(void) {
     mrModelEnd();
 }
 
+// Starts a render frame: resets the texture cache stats and starts the GX frame.
 void BeginRenderFrame(void) {
     gRenderDrawState = 1;
     ResetTextureCacheStats();
     BeginGxFrame();
 }
 
+// Ends the GX frame and updates the texture cache.
 void FinishRenderFrame(void) {
     FinishGxFrame();
     UpdateTextureCache();
     gRenderDrawState = 0;
 }
 
+// Points the camera from the eye at the target, with the x axis from up crossed with the view direction.
 void SetupCameraOrientation(ValMatrix* cam, const ValVec3* eye, const ValVec3* target) {
     ValVec3 up;
     up.Set(0.0f, 1.0f, 0.0f);
@@ -221,6 +224,7 @@ void SetRenderClearColor(u32 color) { gRenderClearColor = color; }
 
 }  // extern "C"
 
+// Saves the current viewport and sets the given one.
 Viewport::Viewport(int x, int y, int w, int h) {
     this->x = gViewportX;
     this->y = gViewportY;
@@ -314,6 +318,7 @@ void BeginTexturedDrawWorld(int tex) {
     BeginTexturedDraw(tex);
 }
 
+// Saves the render camera, sets the 2D view camera and starts a textured draw.
 void Begin2DDraw(int tex) {
     ValMatrix m;
     gSavedRenderCamera = gRenderCamera;
@@ -323,6 +328,7 @@ void Begin2DDraw(int tex) {
     BeginTexturedDrawWorld(tex);
 }
 
+// The same with the screen camera frame, which has no widescreen scaling of x.
 void Begin2DDrawUnscaled(int tex) {
     ValMatrix m;
     gSavedRenderCamera = gRenderCamera;
@@ -332,6 +338,7 @@ void Begin2DDrawUnscaled(int tex) {
     BeginTexturedDrawWorld(tex);
 }
 
+// Ends a textured draw and puts back the saved render camera, if one was saved.
 void EndTexturedDraw(void) {
     gRenderDrawState = 1;
     if (gRenderCameraSaved) {
@@ -344,6 +351,7 @@ void mrDrawIndexedColorTriangles(const void* vertices, int vertex_count, const u
     DrawColVtxTriangles(vertices, vertex_count, idx, index_count);
 }
 
+// Starts a triangle strip draw; returns whether it started.
 int BeginStripDraw(int prim) {
     if (BeginTriStrip(prim)) {
         gStripDrawOpen = 1;
@@ -402,6 +410,7 @@ void EndWeatherDraw(void) {
     EndTexturedDraw();
 }
 
+// Draws a textured rectangle as a 4 vertex strip.
 void DrawTexturedScreenRect(int x0, int y0, int x1, int y1, f32 u0, f32 v0, f32 u1, f32 v1, u32 color) {
     if (BeginTriStrip(4)) {
         AddStripVertex(x1, y0, 0.0f, u1, v0, color, 0);
@@ -427,6 +436,7 @@ void Begin2DUntexturedDraw(void) { Begin2DDraw(-1); }
 
 void End2DDraw(void) { EndTexturedDraw(); }
 
+// Draws a rectangle of one color as a 4 vertex strip.
 void DrawFilledRect(int x0, int y0, int x1, int y1, u32 color) {
     if (BeginTriStrip(4)) {
         AddStripVertex(x1, y0, 0.0f, 0.0f, 0.0f, color, 0);
@@ -437,6 +447,7 @@ void DrawFilledRect(int x0, int y0, int x1, int y1, u32 color) {
     }
 }
 
+// Fills the whole screen with the color.
 void FillScreen(u32 color) {
     Begin2DUntexturedDraw();
     DrawFilledRect(0, 0, gScreenWidth, gScreenHeight, color);
@@ -489,6 +500,7 @@ int TestSphereVisibility(const ValVec3* center, u8* visible, f32 radius) {
 
 int IsSphereOnScreen(const ValVec3* center, f32 radius) { return TestSphereVisibility(center, NULL, radius); }
 
+// Saves the near and far planes and sets both to scale times their value.
 void PushCameraDepthScale(f32 scale) {
     f32 near = gCameraNear;
     f32 far = gCameraFar;
@@ -554,6 +566,7 @@ void SetupCameraProjection(f32 near, f32 far, f32 fov) {
     SetTextureSizeScale(gViewportWidth, gCameraTanHalfFov);
 }
 
+// Gives the tangent and sine of half the field of view and the near and far planes.
 void GetProjectionParams(f32* tanHalf, f32* near, f32* far, f32* sinHalf) {
     *tanHalf = gCameraTanHalfFov;
     *near = gCameraNear;
@@ -565,6 +578,7 @@ void SetDrawAlpha(f32 alpha) { SetGxTevAlpha(alpha); }
 
 void ResetTevAlpha(void) { SetGxTevAlpha(1.0f); }
 
+// Sets the fog color (the rgb of the color) and returns the old one.
 u32 SetFogColor(u32 color) {
     u32 old = gRenderFogColor;
     gRenderFogColor = color;
@@ -572,6 +586,7 @@ u32 SetFogColor(u32 color) {
     return old;
 }
 
+// Sets the ambient color (the rgb of the color) and returns the old one.
 u32 SetRenderAmbientColor(u32 color) {
     u32 old = gRenderAmbientColor;
     gRenderAmbientColor = color;
@@ -579,6 +594,7 @@ u32 SetRenderAmbientColor(u32 color) {
     return old;
 }
 
+// Sets the light color (the rgb of the color) and returns the old one.
 u32 SetRenderLightColor(u32 color) {
     u32 old = gRenderLightColor;
     gRenderLightColor = color;
@@ -588,6 +604,7 @@ u32 SetRenderLightColor(u32 color) {
 
 void ApplyRenderLightScale(void) { SetGxLightDirection(&gRenderLightDir, gRenderLightScale); }
 
+// Sets the light scale and returns the old one.
 f32 SetRenderLightScale(f32 scale) {
     f32 old = gRenderLightScale;
     gRenderLightScale = scale;
@@ -650,6 +667,7 @@ s32 GetViewportWidth(void) { return gViewportWidth; }
 
 s32 GetViewportX(void) { return gViewportX; }
 
+// Sets the cull mode and returns the old one.
 s32 SwapCullMode(s32 mode) {
     s32 old = gRenderDepthMode;
     gRenderDepthMode = mode;
@@ -657,6 +675,7 @@ s32 SwapCullMode(s32 mode) {
     return old;
 }
 
+// Starts the shadow alpha pass with the color; returns whether it started.
 int BeginShadowAlphaDraw(int color) {
     ClearBoundTexture();
     if (BeginShadowAlphaPass(1)) {
@@ -730,6 +749,7 @@ void DrawListWrapper::Add(int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t) {
     count++;
 }
 
+// Draws the generic draw list when the sphere is on screen.
 void DrawListWrapper::Draw(void) {
     if (IsSphereOnScreen(&pos, radius)) {
         DrawGenericDrawList(fx);
