@@ -32,6 +32,7 @@
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/faninfo.h"
+#include "game/tree.h"
 #include <revolution/MTX/vec.h>
 #include <math.h>
 #include "game/collshape.h"

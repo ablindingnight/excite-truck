@@ -7,6 +7,7 @@
 // Talks to: tree, trackobj, phystask, actseq, random.
 #include "game/raceopts.h"
 #include "game/faninfo.h"
+#include "game/tree.h"
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"

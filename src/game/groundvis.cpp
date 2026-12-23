@@ -33,6 +33,7 @@ struct UMat;
 #include "game/red.h"
 #include "game/sunelev.h"
 #include "game/faninfo.h"
+#include "game/tree.h"
 #include "game/skagbag.h"
 #include "game/groundvis.h"
 #include "game/raceopts.h"

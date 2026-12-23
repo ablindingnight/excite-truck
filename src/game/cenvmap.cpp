@@ -32,7 +32,7 @@ struct EnvTex {
 
 #include "game/simplearray.h"
 #include "game/vec3_inl.h"
-#include "game/faninfo.h"
+#include "game/tree.h"
 
 
 s32 gEnvMapRenderTarget;  // render target

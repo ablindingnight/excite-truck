@@ -1,0 +1,29 @@
+#ifndef GAME_TREE_H
+#define GAME_TREE_H
+// The placed trees (tree.cpp): the record of one tree, and the functions other files call.
+#include "game/common.h"
+
+struct FanCell;  // faninfo.h
+struct Shadow;   // xlobj.h
+
+// One placed tree (tree.cpp). SetTreeShadowOn gets the matrix and steps back to the record.
+struct TreeRec {
+    u8 pad0[0x4];
+    Shadow* hit;      // offset 0x4
+    u8 pad8[0x4];
+    ValMatrix mtx;       // offset 0xC
+    ValMatrix* vol;   // offset 0x3C
+    f32 drop;       // offset 0x40
+};
+
+// What ForEachNearbyTree calls for each tree cell near a point whose far model has at most 10 triangles: the far
+// texture, the first tree's position, the record size, the tree count, half the model's width and its height.
+typedef void (*TreeQuery)(s32 handle, const ValVec3* pos, u32 size, int n, f32 r, f32 h);
+
+extern "C" {
+void SetFanCellTreeFade(FanCell* fan_cell, s16 lod, f32 blend);
+void SetTreeShadowOn(ValMatrix* m, u8 on);
+void ForEachNearbyTree(const ValVec3* pos, TreeQuery cb);
+}
+
+#endif
