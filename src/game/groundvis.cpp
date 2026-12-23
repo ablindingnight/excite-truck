@@ -683,8 +683,7 @@ void BuildVisibleGround(const ValMatrix* cam) {
         f32 radius = GroundCellRadius(half);
         ValVec3 center;
         f32 blend;
-        f32 k;
-        k = GroundNodeCenterScale(n, cell, half, center);
+        f32 k = GroundNodeCenterScale(n, cell, half, center);
         if (!NodeVisible(&center, radius, k, &dist)) {
             continue;
         }

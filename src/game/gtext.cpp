@@ -132,32 +132,7 @@ static inline void SwapUV(Glyph* glyph) {
 #if !defined(__MWERKS__) && !defined(GAME_FILE_DATA_NEEDS_SWAP)
     return;  // PC: the little-endian file data is already native (see byteswap.h)
 #endif
-    u8* uv_bytes = (u8*)&glyph->u0;
-    u8 t;
-    t = uv_bytes[0];
-    uv_bytes[0] = uv_bytes[3];
-    uv_bytes[3] = t;
-    t = uv_bytes[1];
-    uv_bytes[1] = uv_bytes[2];
-    uv_bytes[2] = t;
-    t = uv_bytes[4];
-    uv_bytes[4] = uv_bytes[7];
-    uv_bytes[7] = t;
-    t = uv_bytes[5];
-    uv_bytes[5] = uv_bytes[6];
-    uv_bytes[6] = t;
-    t = uv_bytes[8];
-    uv_bytes[8] = uv_bytes[11];
-    uv_bytes[11] = t;
-    t = uv_bytes[9];
-    uv_bytes[9] = uv_bytes[10];
-    uv_bytes[10] = t;
-    t = uv_bytes[12];
-    uv_bytes[12] = uv_bytes[15];
-    uv_bytes[15] = t;
-    t = uv_bytes[13];
-    uv_bytes[13] = uv_bytes[14];
-    uv_bytes[14] = t;
+    SwapWords(&glyph->u0, 4);
 }
 
 u32 gDefaultOutlineColor = ARGB(0xFF, 0, 0, 0);
