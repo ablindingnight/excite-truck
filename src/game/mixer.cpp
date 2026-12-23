@@ -69,17 +69,17 @@ extern LocString gNoSoundName;
 // The mixer used when there is no sound device.
 class NullMixer : public Mixer {
 public:
-    NullMixer(void) { memset(data, 0, sizeof(data)); }
+    NullMixer(void) { memset(&caps, 0, sizeof(caps)); }
     virtual ~NullMixer(void);
     virtual const char* Name(void) { return gNoSoundName.Get(); }
-    virtual MixerCaps* Caps(void) { return (MixerCaps*)data; }
+    virtual MixerCaps* Caps(void) { return &caps; }
     virtual int vf14(void) { return 1; }
     virtual int Begin(void) { return 1; }
     virtual void SetListeners(void* listeners) {}
     virtual void End(void) {}
     virtual Sound* CreateSound(const char* name, int mode, int unscaled) { return new ("Null Sound") NullSound; }
 
-    u32 data[3];  // offset 0x4: the caps
+    MixerCaps caps;  // offset 0x4
 };
 
 struct VolumeHandle {

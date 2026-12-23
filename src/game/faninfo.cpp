@@ -22,7 +22,7 @@ u32 GetLayerWeight(short x, short z, int layer);
 }
 
 
-u32 gEmptyFanItems;
+Item* gEmptyFanItems;
 
 u8 gFanInfoLoaded;            // loaded from faninfo.fnf
 FanCell* gFanInfoGrids[0x41];  // grids by cell size
@@ -128,7 +128,7 @@ void OnFanVisibilityMasksSet(void) {}
 
 void InitFanGround(void) {
     InitFanInfo();
-    gDefaultFanCell.items = (Item**)&gEmptyFanItems;
+    gDefaultFanCell.items = &gEmptyFanItems;
     gDefaultFanCell.head = 0;
     gDefaultFanCell.bits = 0x200;
     // Materials present: bit 2; dominant material: 2.

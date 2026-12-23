@@ -937,7 +937,7 @@ void UpdateSpuVoices(void) {
                             addr.loopAddressHi = start >> 16;
                             addr.loopAddressLo = start;
                         } else {
-                            loop = (int)gSpuZeroAram / 2;
+                            loop = gSpuZeroAram / 2;
                             addr.loopAddressHi = loop >> 16;
                             addr.loopAddressLo = loop;
                         }

@@ -576,7 +576,7 @@ void DrawStyledLabel(int style, f32 x, f32 y, f32 depth, f32 width, f32 height, 
     f32 glow = 0.0f;
     u32 glowColor = s->foreground_colors[frame];
     u32 alternate = frame & 1;
-    if ((int)(alternate ? s->on_text_effect : s->off_text_effect) == 1) GetUIPulseGlow(&alpha, &glow, &glowColor, 0);
+    if ((alternate ? s->on_text_effect : s->off_text_effect) == 1) GetUIPulseGlow(&alpha, &glow, &glowColor, 0);
     int effect = alternate ? s->on_text_effect : s->off_text_effect;
     u32 cycleColor = 0xFFFFFFFF;
     if (effect == 5 || effect == 6) {
@@ -848,7 +848,7 @@ void InitUIStyle(UIStyleRecordFields* style, const UIStyleInputFields* input) {
         else
             style->stamp = LoadStampWithVersionCheck(resource);
     }
-    style->button_picture = (u32)-1;
+    style->button_picture = -1;
 }
 // UI style slots that styles.val may name with style_name (gUIStyleNames); other slots, up to 255, are
 // given by number (style_index). kStyleMax is LookupStyleValue's result for an unknown name.

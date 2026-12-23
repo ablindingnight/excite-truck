@@ -14,7 +14,7 @@ struct McDialogCfg {
     const char* title;     // offset 0x0
     const char* text;      // offset 0x4
     const char* layout;    // offset 0x8
-    int (*check)(u8* p);   // offset 0xC
+    int (*check)(int* p);  // offset 0xC
     s32 select;            // offset 0x10
     s32 count;             // offset 0x14
     McChoice entries[4];   // offset 0x18

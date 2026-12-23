@@ -33,7 +33,7 @@
 #include "game/keybd.h"
 
 extern "C" {
-int RunMemCardMenuCheck(u8* p);
+int RunMemCardMenuCheck(int* p);
 int CheckMemCardRetries(void);
 inline void SetupMemCardMenuItems(void);
 
@@ -329,10 +329,10 @@ public:
                     return cfg->entries[sel].result;
                 }
             }
-            int (*check)(u8* p) = cfg->check;
+            int (*check)(int* p) = cfg->check;
             if (check) {
                 r = -1;
-                if (check((u8*)&r) == 1) {
+                if (check(&r) == 1) {
                     return r;
                 }
             }
@@ -432,7 +432,7 @@ public:
             CaptionItem("#option_4", choices[3].title, 0),
             sMenuEnd,
         };
-        MenuDesc desc = {0, 0, (int (*)(int*))RunMemCardMenuCheck, 0, 0};
+        MenuDesc desc = {0, 0, RunMemCardMenuCheck, 0, 0};
         desc.layout = cfg->layout ? cfg->layout : "mc_dialog.lyt";
         desc.items = items;
         SkipWindowCloseSound();
@@ -481,8 +481,8 @@ static MemCardDialogMgr gMemCardDialogs;
 
 extern "C" {
 
-int RunMemCardMenuCheck(u8* p) {
-    int (*check)(u8* p) = gMemCardDialogMgr->cfg->check;
+int RunMemCardMenuCheck(int* p) {
+    int (*check)(int* p) = gMemCardDialogMgr->cfg->check;
     return check && check(p) == 1;
 }
 

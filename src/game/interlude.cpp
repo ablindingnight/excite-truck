@@ -306,7 +306,7 @@ s32 gInterludeLeaderIndex;
 bool gInterludeCameraOff;
 u8 gGlobalEventTimeOn;     // global event time on
 f32 gInterludeGlobalEventTime;    // global event time
-s32 gInterludeNameOverride;
+const char* gInterludeNameOverride;
 
 PlayerState gInterludePlayer;
 Message gInterludeMessage;
@@ -589,7 +589,7 @@ void LoadInterlude(const char* name) {
         return;
     }
     ValueTable* value_table = LoadValueTable(name);
-    const char* table = gInterludeNameOverride ? (const char*)gInterludeNameOverride
+    const char* table = gInterludeNameOverride ? gInterludeNameOverride
                         : GetInterludeEventNode()->Has("interlude_name")
                             ? GetInterludeEventNode()->GetValue("interlude_name")
                             : GetEventTypeName(GetPhysicsRaceOpts()->type);
@@ -2372,7 +2372,7 @@ void SaveInterludeToFile(const char* name) {
     if (fd != -1) {
         const char* table;
         if (gInterludeNameOverride) {
-            table = (const char*)gInterludeNameOverride;
+            table = gInterludeNameOverride;
         } else if (GetInterludeEventNode()->Has("interlude_name")) {
             table = GetInterludeEventNode()->GetValue("interlude_name");
         } else {
