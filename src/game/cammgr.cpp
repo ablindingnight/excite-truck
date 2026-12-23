@@ -697,7 +697,7 @@ f32 gPassByRangeSq = Sq(30.0f);
 s32 gCamMountFrom;
 s32 gCamMountTo;
 s16 gCamGroundHint[kWorldViewSlots];
-extern const CamMount gCamMounts[3] = {
+const CamMount gCamMounts[3] = {
     {{0.0f, 0.7f, 0.0f}, {0.0f, 0.8f, 9.0f}, DegToRad(42.5f), 1},
     {{0.0f, -0.5f, -30.5f}, {0.0f, 2.1f, 1.0f}, DegToRad(55.0f), 1},
     {{0.1f, 1.1f, -0.2f}, {-9.5f, 2.5f, 4.2f}, DegToRad(60.0f), 0},
