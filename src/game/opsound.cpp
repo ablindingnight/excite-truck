@@ -164,54 +164,50 @@ void ShowSoundMenu(const char* layout) {
         music = 0.0f;
         gOptionsMusicVolume = music;
     }
-    {
-        const char* qualityChoices = qualities;
-        const char* musicChoices = raceMusic;
-        s32 mixer = GetCurrentMixerIndex();
-        char mixerName[0x100];
-        SoundOptions opts(&gOptionsEffectsVolume, &gOptionsMusicVolume, &gOptionsSoundQuality, &mixer, mixerName,
-                          &gOptionsSpotterVolume, &gOptionsTireVolume, &gOptionsVideoVolume);
-        if (opts.sound) {
-            opts.ResetPreview(music);
-        }
-        StringList list(0x11, 0x20);
-        for (int i = 0; i < 0x11; i++) {
-            StringListAdd(&list, "SOUND", 0);
-        }
-        {
-            MenuItem items[] = {
-                MenuItem(HideSoundMenuGroups),
-                MenuItem(0, 5, &opts, 0, 0),
-                MenuItem("default", 0, (void*)InitializeSoundOptions, 0, 0),
-                SliderRow("video_volume", &gOptionsVideoVolume, 0.0f, 1.0f),
-                SliderRow("sfx_volume", &gOptionsEffectsVolume, 0.0f, 1.0f),
-                SliderRow("announcer_volume", &gOptionsSpotterVolume, 0.0f, 1.0f),
-                SliderRow("music_volume", &gOptionsMusicVolume, 0.0f, 1.0f),
-                SliderRow("tire_volume", &gOptionsTireVolume, 0.0f, 1.0f),
-                MenuItem("back", 0, 0, -1, 0),
-                MenuItem("quality", 7, &gOptionsSoundQuality, (MenuArg)qualityChoices, 0),
-                MenuItem("race_music", 7, &gOptionsRaceMusicEnabled, (MenuArg)musicChoices, 0),
-                MenuItem("mixer", 2, &mixer, 0, 0),
-                CaptionItem("mixer_name", mixerName, 0x100),
-                MenuItem("circle_list", 10, &list, 0, 0),
-                MenuItem(kKeyEscape, -1, SoundMenuForward),
-                MenuItem(sound_menu_exit),
-                MenuItem(UiAnimeTick),
-                sMenuEnd,
-            };
-            MenuDesc desc = {layout, items, 0, 0, 0};
-            if (UIDoMappedDialog(&desc, -999, -999, 1) == -2) {
-                InitializeSoundMenu();
-            }
-        }
-        gOptionsMusicEnabled = gOptionsMusicVolume > 0.01f;
-        SetOptionFloatValue(4, "music_volume", gOptionsMusicVolume);
-        SetOptionBooleanValue(4, "music_enabled", gOptionsMusicEnabled);
-        SetOptionFloatValue(4, "spotter_volume", gOptionsSpotterVolume);
-        SetOptionFloatValue(4, "tire_volume", gOptionsTireVolume);
-        SetOptionFloatValue(4, "video_volume", gOptionsVideoVolume);
-        SetOptionInt(4, "race_music_enabled", gOptionsRaceMusicEnabled);
+    const char* qualityChoices = qualities;
+    const char* musicChoices = raceMusic;
+    s32 mixer = GetCurrentMixerIndex();
+    char mixerName[0x100];
+    SoundOptions opts(&gOptionsEffectsVolume, &gOptionsMusicVolume, &gOptionsSoundQuality, &mixer, mixerName,
+                      &gOptionsSpotterVolume, &gOptionsTireVolume, &gOptionsVideoVolume);
+    if (opts.sound) {
+        opts.ResetPreview(music);
     }
+    StringList list(0x11, 0x20);
+    for (int i = 0; i < 0x11; i++) {
+        StringListAdd(&list, "SOUND", 0);
+    }
+    MenuItem items[] = {
+        MenuItem(HideSoundMenuGroups),
+        MenuItem(0, 5, &opts, 0, 0),
+        MenuItem("default", 0, (void*)InitializeSoundOptions, 0, 0),
+        SliderRow("video_volume", &gOptionsVideoVolume, 0.0f, 1.0f),
+        SliderRow("sfx_volume", &gOptionsEffectsVolume, 0.0f, 1.0f),
+        SliderRow("announcer_volume", &gOptionsSpotterVolume, 0.0f, 1.0f),
+        SliderRow("music_volume", &gOptionsMusicVolume, 0.0f, 1.0f),
+        SliderRow("tire_volume", &gOptionsTireVolume, 0.0f, 1.0f),
+        MenuItem("back", 0, 0, -1, 0),
+        MenuItem("quality", 7, &gOptionsSoundQuality, (MenuArg)qualityChoices, 0),
+        MenuItem("race_music", 7, &gOptionsRaceMusicEnabled, (MenuArg)musicChoices, 0),
+        MenuItem("mixer", 2, &mixer, 0, 0),
+        CaptionItem("mixer_name", mixerName, 0x100),
+        MenuItem("circle_list", 10, &list, 0, 0),
+        MenuItem(kKeyEscape, -1, SoundMenuForward),
+        MenuItem(sound_menu_exit),
+        MenuItem(UiAnimeTick),
+        sMenuEnd,
+    };
+    MenuDesc desc = {layout, items, 0, 0, 0};
+    if (UIDoMappedDialog(&desc, -999, -999, 1) == -2) {
+        InitializeSoundMenu();
+    }
+    gOptionsMusicEnabled = gOptionsMusicVolume > 0.01f;
+    SetOptionFloatValue(4, "music_volume", gOptionsMusicVolume);
+    SetOptionBooleanValue(4, "music_enabled", gOptionsMusicEnabled);
+    SetOptionFloatValue(4, "spotter_volume", gOptionsSpotterVolume);
+    SetOptionFloatValue(4, "tire_volume", gOptionsTireVolume);
+    SetOptionFloatValue(4, "video_volume", gOptionsVideoVolume);
+    SetOptionInt(4, "race_music_enabled", gOptionsRaceMusicEnabled);
 }
 }
 

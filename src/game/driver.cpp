@@ -482,11 +482,9 @@ void LoadVehicle(ValueNode* node) {
                 node->GetString("display_name", base_name != NULL ? base_name : vehicle->chassis),
                 sizeof(vehicle->display_name));
     SafeStrCopy(vehicle->texture, "invalid.tex", sizeof(vehicle->texture));
-    {
-        char key[0x40];
-        SafeSprintf(key, sizeof(key), "CarName:%s", vehicle->display_name);
-        SafeStrCopy(vehicle->display_name, GetLocalizedString(key), sizeof(vehicle->display_name));
-    }
+    char key[0x40];
+    SafeSprintf(key, sizeof(key), "CarName:%s", vehicle->display_name);
+    SafeStrCopy(vehicle->display_name, GetLocalizedString(key), sizeof(vehicle->display_name));
     for (vehicle->num_colors = 0; vehicle->num_colors < MAX_BODY_COLORS; vehicle->num_colors++) {
         char key[0x20];
         SafeSprintf(key, sizeof(key), "body_color%d", vehicle->num_colors + 1);

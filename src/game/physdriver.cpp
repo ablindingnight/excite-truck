@@ -109,50 +109,46 @@ inline void PhysDriver::Update(f32 dt) {
     dbrk = digBraking;
     steering_gain_boost = 0;
     linear_steering = 0;
-    {
-        s32 c = throttleButton.pad;
-        JoyStatus info;
-        if (GetControllerInputKind(c) == 4) {
+    s32 c = throttleButton.pad;
+    JoyStatus info;
+    if (GetControllerInputKind(c) == 4) {
+        linear_steering = 1;
+        dthr = 0;
+        dbrk = 0;
+    }
+    if (ReadJoyStatus(&info, c)) {
+        if (info.info.b & 2) {
             linear_steering = 1;
             dthr = 0;
             dbrk = 0;
         }
-        if (ReadJoyStatus(&info, c)) {
-            if (info.info.b & 2) {
-                linear_steering = 1;
-                dthr = 0;
-                dbrk = 0;
-            }
-            if (info.info.b & 8) {
-                steering_gain_boost = 1;
-                linear_steering = 1;
-            }
+        if (info.info.b & 8) {
+            steering_gain_boost = 1;
+            linear_steering = 1;
         }
     }
     // Update primary steering (digital ramp or analog curve/smoothing) and secondary steering.
     if (forced || IsDigitalBinding(&steerLeftButton) || IsDigitalBinding(&steerRightButton)) {
-        {
-            f32 rate;
-            f32 ret = 1.9f * (rate = 2.5f * steerSpeed);
-            f32 tot = ret + rate;
-            if (steer > 0.0f) {
-                steer = MaxF(steer - ret * dt, 0.0f);
-            }
-            if (steer < 0.0f) {
-                steer = MinF(steer + ret * dt, 0.0f);
-            }
-            if (IsBindingPressed(&steerLeftButton)) {
-                steer -= tot * dt;
-            }
-            if (IsBindingPressed(&steerRightButton)) {
-                steer += tot * dt;
-            }
-            if (steer > 1.0f) {
-                steer = 1.0f;
-            }
-            if (steer < -1.0f) {
-                steer = -1.0f;
-            }
+        f32 rate;
+        f32 ret = 1.9f * (rate = 2.5f * steerSpeed);
+        f32 tot = ret + rate;
+        if (steer > 0.0f) {
+            steer = MaxF(steer - ret * dt, 0.0f);
+        }
+        if (steer < 0.0f) {
+            steer = MinF(steer + ret * dt, 0.0f);
+        }
+        if (IsBindingPressed(&steerLeftButton)) {
+            steer -= tot * dt;
+        }
+        if (IsBindingPressed(&steerRightButton)) {
+            steer += tot * dt;
+        }
+        if (steer > 1.0f) {
+            steer = 1.0f;
+        }
+        if (steer < -1.0f) {
+            steer = -1.0f;
         }
     } else {
         f32 prev = steer;
@@ -173,28 +169,26 @@ inline void PhysDriver::Update(f32 dt) {
             steer = Lerp(steer, prev, 0.4f);
         }
     }
-    {
-        f32 rate = 2.5f * steerSpeed;
-        f32 ret = 1.9f * rate;
-        f32 tot = ret + rate;
-        if (steerAdd > 0.0f) {
-            steerAdd = MaxF(steerAdd - ret * dt, 0.0f);
-        }
-        if (steerAdd < 0.0f) {
-            steerAdd = MinF(steerAdd + ret * dt, 0.0f);
-        }
-        if (IsBindingPressed(&steer2LeftButton)) {
-            steerAdd -= tot * dt;
-        }
-        if (IsBindingPressed(&steer2RightButton)) {
-            steerAdd += tot * dt;
-        }
-        if (steerAdd > 1.0f) {
-            steerAdd = 1.0f;
-        }
-        if (steerAdd < -1.0f) {
-            steerAdd = -1.0f;
-        }
+    f32 rate = 2.5f * steerSpeed;
+    f32 ret = 1.9f * rate;
+    f32 tot = ret + rate;
+    if (steerAdd > 0.0f) {
+        steerAdd = MaxF(steerAdd - ret * dt, 0.0f);
+    }
+    if (steerAdd < 0.0f) {
+        steerAdd = MinF(steerAdd + ret * dt, 0.0f);
+    }
+    if (IsBindingPressed(&steer2LeftButton)) {
+        steerAdd -= tot * dt;
+    }
+    if (IsBindingPressed(&steer2RightButton)) {
+        steerAdd += tot * dt;
+    }
+    if (steerAdd > 1.0f) {
+        steerAdd = 1.0f;
+    }
+    if (steerAdd < -1.0f) {
+        steerAdd = -1.0f;
     }
     // Update primary and secondary throttle inputs (digital ramp or analog axis).
     b = &throttleButton;
@@ -204,70 +198,60 @@ inline void PhysDriver::Update(f32 dt) {
         b = &digThrottleButton;
     }
     if (forced || dthr || IsDigitalBinding(b)) {
-        {
-            f32 up = 6.0f * thrSpeed;
-            f32 down = 1.5f * up;
-            if (IsBindingPressed(b)) {
-                throttle = MinF(throttle + up * dt, 1.0f);
-            } else {
-                throttle = MaxF(throttle - down * dt, 0.0f);
-            }
+        f32 up = 6.0f * thrSpeed;
+        f32 down = 1.5f * up;
+        if (IsBindingPressed(b)) {
+            throttle = MinF(throttle + up * dt, 1.0f);
+        } else {
+            throttle = MaxF(throttle - down * dt, 0.0f);
         }
     } else {
         throttle = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(b), thrDead, thrOver);
     }
     if (forced || IsDigitalBinding(&throttle2Button)) {
-        {
-            f32 up = 6.0f * thrSpeed;
-            f32 down = 1.5f * up;
-            if (IsBindingPressed(&throttle2Button)) {
-                throttleAdd = MinF(throttleAdd + up * dt, 1.0f);
-            } else {
-                throttleAdd = MaxF(throttleAdd - down * dt, 0.0f);
-            }
+        f32 up = 6.0f * thrSpeed;
+        f32 down = 1.5f * up;
+        if (IsBindingPressed(&throttle2Button)) {
+            throttleAdd = MinF(throttleAdd + up * dt, 1.0f);
+        } else {
+            throttleAdd = MaxF(throttleAdd - down * dt, 0.0f);
         }
     } else {
         throttleAdd = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(&throttle2Button), thrDead, thrOver);
     }
     // Update primary and secondary brake inputs (digital ramp or analog axis).
-    {
-    DButton* bb = &brakingButton;
-    if (!ControlExists(&brakingButton)) {
-        bb = &digBrakingButton;
-    } else if (dbrk && ControlExists(&digBrakingButton)) {
-        bb = &digBrakingButton;
+DButton* bb = &brakingButton;
+if (!ControlExists(&brakingButton)) {
+    bb = &digBrakingButton;
+} else if (dbrk && ControlExists(&digBrakingButton)) {
+    bb = &digBrakingButton;
+}
+if (forced || dbrk || IsDigitalBinding(bb)) {
+    f32 up = 12.0f * brkSpeed;
+    f32 down = 6.0f * brkSpeed;
+    if (brake > 0.0f) {
+        brake = MaxF(brake - down * dt, 0.0f);
     }
-    if (forced || dbrk || IsDigitalBinding(bb)) {
-        {
-            f32 up = 12.0f * brkSpeed;
-            f32 down = 6.0f * brkSpeed;
-            if (brake > 0.0f) {
-                brake = MaxF(brake - down * dt, 0.0f);
-            }
-            if (IsBindingPressed(bb)) {
-                brake += up * dt;
-            }
-            if (brake > 1.0f) {
-                brake = 1.0f;
-            }
-        }
-    } else {
-        brake = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(bb), brkDead, brkOver);
+    if (IsBindingPressed(bb)) {
+        brake += up * dt;
     }
+    if (brake > 1.0f) {
+        brake = 1.0f;
     }
+} else {
+    brake = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(bb), brkDead, brkOver);
+}
     if (forced || IsDigitalBinding(&braking2Button)) {
-        {
-            f32 up = 12.0f * brkSpeed;
-            f32 down = 6.0f * brkSpeed;
-            if (brakeAdd > 0.0f) {
-                brakeAdd = MaxF(brakeAdd - down * dt, 0.0f);
-            }
-            if (IsBindingPressed(&braking2Button)) {
-                brakeAdd += up * dt;
-            }
-            if (brakeAdd > 1.0f) {
-                brakeAdd = 1.0f;
-            }
+        f32 up = 12.0f * brkSpeed;
+        f32 down = 6.0f * brkSpeed;
+        if (brakeAdd > 0.0f) {
+            brakeAdd = MaxF(brakeAdd - down * dt, 0.0f);
+        }
+        if (IsBindingPressed(&braking2Button)) {
+            brakeAdd += up * dt;
+        }
+        if (brakeAdd > 1.0f) {
+            brakeAdd = 1.0f;
         }
     } else {
         brakeAdd = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(&braking2Button), brkDead, brkOver);
@@ -296,20 +280,16 @@ inline void PhysDriver::Update(f32 dt) {
         hornHeld = 0;
     }
     airliftHeld = IsBindingPressed(&airliftButton);
-    {
-        f32 l = GetJoystickAxisValue(&lookLeftButton);
-        f32 v = ApplyDeadzoneAndOvershoot(-l + GetJoystickAxisValue(&lookRightButton), 0.4f, 0.07f);
-        f32 k = 4.0f * dt;
-        lookInput += Clamp(v - lookInput, -k, k);
-    }
+    f32 l = GetJoystickAxisValue(&lookLeftButton);
+    f32 v = ApplyDeadzoneAndOvershoot(-l + GetJoystickAxisValue(&lookRightButton), 0.4f, 0.07f);
+    f32 k = 4.0f * dt;
+    lookInput += Clamp(v - lookInput, -k, k);
     lookBackHeld = IsBindingPressed(&lookBackButton);
     if (IsBindingPressed(&mirrorControlButton)) {
         lookBackHeld = 1;
     }
-    {
-        f32 a = GetJoystickAxisValue(&pitchUpButton);
-        pitchInput = GetJoystickAxisValue(&pitchDownButton) - a;
-    }
+    f32 a = GetJoystickAxisValue(&pitchUpButton);
+    pitchInput = GetJoystickAxisValue(&pitchDownButton) - a;
     {
         f32 a = GetJoystickAxisValue(&rollLeftButton);
         rollInput = GetJoystickAxisValue(&rollRightButton) - a;
@@ -391,13 +371,11 @@ inline void PhysDriver::Init(void) {
         nonlin = 0.0f;
     }
     SetControllerForceFeedbackEnabled(force_feedback_enabled, ch);
-    {
-        const char* sel[4] = {"sel_up", "sel_down", "sel_left", "sel_right"};
-        const char* pov[4] = {"POV Front", "POV Back", "POV Left", "POV Right"};
-        for (k = 0; k < 4; k++) {
-            BindInputKey(sel[k], pov[k], option_section);
-            SaveInputBinding(&dpad[k], sel[k], option_section);
-        }
+    const char* sel[4] = {"sel_up", "sel_down", "sel_left", "sel_right"};
+    const char* pov[4] = {"POV Front", "POV Back", "POV Left", "POV Right"};
+    for (k = 0; k < 4; k++) {
+        BindInputKey(sel[k], pov[k], option_section);
+        SaveInputBinding(&dpad[k], sel[k], option_section);
     }
     // Bind driving controls, force-feedback curves, digital/pedal flags, and free-shift gears.
     SaveInputBinding((&steerLeftButton), "steer_left", option_section);
@@ -457,58 +435,54 @@ inline void PhysDriver::Init(void) {
     BindInputToDevice((&freeG[4]), "POV Front");
     BindInputToDevice((&freeG[5]), "POV Left");
     BindInputToDevice((&freeRev), "POV Right");
-    {
-        int j;
-        for (j = 0; j < 6; j++) {
-            sprintf(buf, "free_g%d", j + 1);
-            SaveInputBinding((&freeG[j]), buf, option_section);
-        }
+    int j;
+    for (j = 0; j < 6; j++) {
+        sprintf(buf, "free_g%d", j + 1);
+        SaveInputBinding((&freeG[j]), buf, option_section);
     }
     SaveInputBinding((&freeRev), "free_reverse", option_section);
-    {
-        // Assign the player's controller channel to every binding and mark Wii Remote mode.
-        s32 c = ch;
-        steerLeftButton.pad = c;
-        steerRightButton.pad = c;
-        steer2LeftButton.pad = c;
-        steer2RightButton.pad = c;
-        throttleButton.pad = c;
-        brakingButton.pad = c;
-        eBrakeButton.pad = c;
-        throttle2Button.pad = c;
-        braking2Button.pad = c;
-        digThrottleButton.pad = c;
-        digBrakingButton.pad = c;
-        reverseButton.pad = c;
-        altReverseButton.pad = c;
-        upshiftButton.pad = c;
-        downshiftButton.pad = c;
-        clutchButton.pad = c;
-        hornButton.pad = c;
-        horn2Button.pad = c;
-        airliftButton.pad = c;
-        viewButton.pad = c;
-        raceInfoButton.pad = c;
-        carInfoButton.pad = c;
-        mirrorControlButton.pad = c;
-        helpButton.pad = c;
-        lookLeftButton.pad = c;
-        lookRightButton.pad = c;
-        lookBackButton.pad = c;
-        pitchUpButton.pad = c;
-        pitchDownButton.pad = c;
-        rollLeftButton.pad = c;
-        rollRightButton.pad = c;
-        dpad[0].pad = c;
-        dpad[1].pad = c;
-        dpad[2].pad = c;
-        dpad[3].pad = c;
-        is_wii_remote = 0;
-        if (ReadJoyStatus(&info, c) && (info.info.b & 0x10)) {
-            is_wii_remote = 1;
-        }
+    // Assign the player's controller channel to every binding and mark Wii Remote mode.
+    s32 c = ch;
+    steerLeftButton.pad = c;
+    steerRightButton.pad = c;
+    steer2LeftButton.pad = c;
+    steer2RightButton.pad = c;
+    throttleButton.pad = c;
+    brakingButton.pad = c;
+    eBrakeButton.pad = c;
+    throttle2Button.pad = c;
+    braking2Button.pad = c;
+    digThrottleButton.pad = c;
+    digBrakingButton.pad = c;
+    reverseButton.pad = c;
+    altReverseButton.pad = c;
+    upshiftButton.pad = c;
+    downshiftButton.pad = c;
+    clutchButton.pad = c;
+    hornButton.pad = c;
+    horn2Button.pad = c;
+    airliftButton.pad = c;
+    viewButton.pad = c;
+    raceInfoButton.pad = c;
+    carInfoButton.pad = c;
+    mirrorControlButton.pad = c;
+    helpButton.pad = c;
+    lookLeftButton.pad = c;
+    lookRightButton.pad = c;
+    lookBackButton.pad = c;
+    pitchUpButton.pad = c;
+    pitchDownButton.pad = c;
+    rollLeftButton.pad = c;
+    rollRightButton.pad = c;
+    dpad[0].pad = c;
+    dpad[1].pad = c;
+    dpad[2].pad = c;
+    dpad[3].pad = c;
+    is_wii_remote = 0;
+    if (ReadJoyStatus(&info, c) && (info.info.b & 0x10)) {
         is_wii_remote = 1;
     }
+    is_wii_remote = 1;
 }
 
 extern "C" {

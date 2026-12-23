@@ -507,11 +507,9 @@ void IntegrateFabric(Fabric* f, const ValVec3* force, f32 drag) {
         AddScaledVec3(&t, a, *cur_vertex, k1);
         AddScaledVec3(prev_vertex, t, *prev_vertex, k2);
     }
-    {
-        cur_vertex = f->cur;
-        f->cur = f->prev;
-        f->prev = cur_vertex;
-    }
+    cur_vertex = f->cur;
+    f->cur = f->prev;
+    f->prev = cur_vertex;
 }
 
 // Verlet step with a force per particle.
@@ -529,11 +527,9 @@ void IntegrateFabricVerlet(Fabric* f, const ValVec3* forces, f32 drag) {
         AddScaledVec3(&t, t, *prev_vertex, k2);
         AddScaledVec3(prev_vertex, t, *forces, step);
     }
-    {
-        RVec3* cur_vertex = f->cur;
-        f->cur = f->prev;
-        f->prev = cur_vertex;
-    }
+    RVec3* cur_vertex = f->cur;
+    f->cur = f->prev;
+    f->prev = cur_vertex;
 }
 
 void RelaxFabricSticks(Fabric* f) {
@@ -727,12 +723,10 @@ void NonUniformFabricMan::Add(Quad* quad, void* tex, ValueNode* node, s32 id) {
     f->f.gravity = 9.81f * node->GetFloat("gravity");
     f->f.wind = node->GetFloat("wind");
     f->f.drag = node->GetFloat("drag");
-    {
-        const ValVec3& r = node->GetVec3("random_wind");
-        f->random.x = r.x;
-        f->random.y = r.y;
-        f->random.z = r.z;
-    }
+    const ValVec3& r = node->GetVec3("random_wind");
+    f->random.x = r.x;
+    f->random.y = r.y;
+    f->random.z = r.z;
     count++;
 }
 

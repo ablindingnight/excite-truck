@@ -223,14 +223,12 @@ void NetCar::Extrapolate(Blend* blend) {
     p.x = CalculatePositionWithAcceleration(ptab[0].pose.pos.x, v[0].x, acc.x, s);
     p.y = CalculatePositionWithAcceleration(ptab[0].pose.pos.y, v[0].y, acc.y, s);
     p.z = CalculatePositionWithAcceleration(ptab[0].pose.pos.z, v[0].z, acc.z, s);
-    {
-        f32 t1 = PacketFrameTime(ptab[1].frame, ptab[2].frame);
-        f32 t0 = PacketFrameTime(ptab[0].frame, ptab[2].frame);
-        f32 tn = PacketFrameTime(now, ptab[2].frame);
-        d.x = PositionSlope(tn, 0.0, ptab[2].pose.pos.x, t1, ptab[1].pose.pos.x, t0, ptab[0].pose.pos.x);
-        d.y = PositionSlope(tn, 0.0, ptab[2].pose.pos.y, t1, ptab[1].pose.pos.y, t0, ptab[0].pose.pos.y);
-        d.z = PositionSlope(tn, 0.0, ptab[2].pose.pos.z, t1, ptab[1].pose.pos.z, t0, ptab[0].pose.pos.z);
-    }
+    f32 t1 = PacketFrameTime(ptab[1].frame, ptab[2].frame);
+    f32 t0 = PacketFrameTime(ptab[0].frame, ptab[2].frame);
+    f32 tn = PacketFrameTime(now, ptab[2].frame);
+    d.x = PositionSlope(tn, 0.0, ptab[2].pose.pos.x, t1, ptab[1].pose.pos.x, t0, ptab[0].pose.pos.x);
+    d.y = PositionSlope(tn, 0.0, ptab[2].pose.pos.y, t1, ptab[1].pose.pos.y, t0, ptab[0].pose.pos.y);
+    d.z = PositionSlope(tn, 0.0, ptab[2].pose.pos.z, t1, ptab[1].pose.pos.z, t0, ptab[0].pose.pos.z);
     mtx.pos = InterpolatePosition(mtx.pos, p, blend->at);
     Transform();
     vel = InterpolatePosition(vel, d, blend->at);

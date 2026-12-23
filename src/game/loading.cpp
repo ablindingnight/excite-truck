@@ -560,16 +560,14 @@ void LoadingBegin(const EventInfo* info, s32 difficulty) {
     ev = GetEvent(gLoadingEvent);
     GetTrack(ev->track);
     gLoadingRaceGoals.laps = ev->laps;
-    {
-        ValueNode* table = ev->node->FindChild(GetDifficultyString("grade_table", gLoadingDifficulty, gLoadingEvent));
-        if (table != NULL) {
-            Grades grades(table);
-            int grade = GetCareerPassingGrade();
-            if (grade == -1) {
-                grade = grades.passing;
-            }
-            gLoadingRaceGoals.stars = grades.GetThreshold(grade);
+    ValueNode* table = ev->node->FindChild(GetDifficultyString("grade_table", gLoadingDifficulty, gLoadingEvent));
+    if (table != NULL) {
+        Grades grades(table);
+        int grade = GetCareerPassingGrade();
+        if (grade == -1) {
+            grade = grades.passing;
         }
+        gLoadingRaceGoals.stars = grades.GetThreshold(grade);
     }
     gLoadingRaceGoals.time_limit = CalculateTimeLimit(gLoadingEvent, difficulty);
     for (count = 0;; count++) {

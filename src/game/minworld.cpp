@@ -93,10 +93,8 @@ void KeepBodyOnRing(MassSet* body, f32 speed) {
     p.z = d.y;
     body->pos = p;
     e = d;
-    {
-        f32 k = 1.0f / SqrtF(Len2(e.x, e.y));
-        ScaleVector2f(&e, &e, k);
-    }
+    f32 k = 1.0f / SqrtF(Len2(e.x, e.y));
+    ScaleVector2f(&e, &e, k);
     V2 t = e;
     Perp(&t);
     len = SqrtF(Len2(t.x, t.y));
@@ -104,36 +102,33 @@ void KeepBodyOnRing(MassSet* body, f32 speed) {
         f32 k = speed / len;
         ScaleVector2f(&t, &t, k);
     }
-    {
-        velocity.y = body->vel.y;
-        velocity.x = t.x;
-        velocity.z = t.y;
-        body->vel = velocity;
-        a.Set(body->angular_velocity.x, body->angular_velocity.y, body->angular_velocity.z);
-        f32 h;
-        f32 depth;
-        { // Snapshot the colliding body's orientation axes before applying impact response.
-            axisZ.Set(body->rot[2].x, body->rot[2].y, body->rot[2].z);
-            axisY.Set(body->rot[1].x, body->rot[1].y, body->rot[1].z);
-            axisX.Set(body->rot[0].x, body->rot[0].y, body->rot[0].z);
-        }
-        V2C zz(axisZ.x, axisZ.z);
-        a.y = -2.5f * AddScaledF(zz.x * e.x, e.y, zz.y);
-        h = GetHeightfieldHeight(&n, p.x, p.z);
-        depth = p.y - h;
-        depth = MaxF(0.0f, depth);
-        if (depth > 1.5f) {
-            f32 u = PSVECDotProduct(&n, &axisZ);
-            f32 v = -PSVECDotProduct(&n, &axisX);
-            f32 u3 = Mul(u * u, u);
-            f32 v3 = Mul(v * v, v);
-            // Two complete scaled-vector additions; keep each lane X then Z.
-            AddScaledVec3(&a, a, axisX, u3);
-            AddScaledVec3(&a, a, axisZ, v3);
-            ScaleVector(&a, a, 0.98f);
-        }
-        body->angular_velocity = a;
+    velocity.y = body->vel.y;
+    velocity.x = t.x;
+    velocity.z = t.y;
+    body->vel = velocity;
+    a.Set(body->angular_velocity.x, body->angular_velocity.y, body->angular_velocity.z);
+    f32 h;
+    f32 depth;
+    // Snapshot the colliding body's orientation axes before applying impact response.
+    axisZ.Set(body->rot[2].x, body->rot[2].y, body->rot[2].z);
+    axisY.Set(body->rot[1].x, body->rot[1].y, body->rot[1].z);
+    axisX.Set(body->rot[0].x, body->rot[0].y, body->rot[0].z);
+    V2C zz(axisZ.x, axisZ.z);
+    a.y = -2.5f * AddScaledF(zz.x * e.x, e.y, zz.y);
+    h = GetHeightfieldHeight(&n, p.x, p.z);
+    depth = p.y - h;
+    depth = MaxF(0.0f, depth);
+    if (depth > 1.5f) {
+        f32 u = PSVECDotProduct(&n, &axisZ);
+        f32 v = -PSVECDotProduct(&n, &axisX);
+        f32 u3 = Mul(u * u, u);
+        f32 v3 = Mul(v * v, v);
+        // Two complete scaled-vector additions; keep each lane X then Z.
+        AddScaledVec3(&a, a, axisX, u3);
+        AddScaledVec3(&a, a, axisZ, v3);
+        ScaleVector(&a, a, 0.98f);
     }
+    body->angular_velocity = a;
 }
 
 void ResetMinWorldCar(int i) {
@@ -151,11 +146,9 @@ void ShutdownMinWorld(void) {
 void CreateMinWorldCar(void) {
     int i = gMinWorldBodyCount++;
     AddMassListCar();
-    {
-        CarSetup c;
-        InitCarPhysicsParams(&c);
-        ApplyCarSetupToPhysics(i, &c);
-    }
+    CarSetup c;
+    InitCarPhysicsParams(&c);
+    ApplyCarSetupToPhysics(i, &c);
     memset(&gMinWorldSlots[i], 0, sizeof(MinWorldSlot));
     ResetMinWorldCar(i);
     gMinWorldSlots[i].valid = 1;

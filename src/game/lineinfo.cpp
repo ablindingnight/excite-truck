@@ -44,11 +44,9 @@ char* ExtractFilenameFromPath(char* buf, s32 n, const char* src) {
     if (strchr(p, '/')) {
         p = strchr(p, '/') + 1;
     }
-    {
-        char* dot = strrchr(p, '.');
-        if (dot) {
-            *dot = 0;
-        }
+    char* dot = strrchr(p, '.');
+    if (dot) {
+        *dot = 0;
     }
     return p;
 }

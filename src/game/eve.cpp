@@ -282,10 +282,8 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
         const char* name = GetLeague(i)->name;
         AppendStringToList(leagues, sizeof(leagues), name);
     }
-    {
-        const char* key = "league";
-        t->league = node->Has(key) ? node->GetEnum(key, leagues) : 0;
-    }
+    const char* key = "league";
+    t->league = node->Has(key) ? node->GetEnum(key, leagues) : 0;
     SafeStrCopy(t->name, node->GetValue("track"), sizeof(t->name));
     if (FindTrack(t->name) == -1) {
         GamePanic("Eve(%s):  I don't know track '%s'", file, t->name);
@@ -513,12 +511,10 @@ void FixupMyoEves(void) {
     int i;
     int j;
 
-    {
-        MyoTrack* t = gMakeYourOwnTracks;
-        for (i = 0; i < gMakeYourOwnTrackCount; i++, t++) {
-            t->num_contests += t->track.events;
-            t->track.events = 0;
-        }
+    MyoTrack* t = gMakeYourOwnTracks;
+    for (i = 0; i < gMakeYourOwnTrackCount; i++, t++) {
+        t->num_contests += t->track.events;
+        t->track.events = 0;
     }
     for (i = 0; i < gEventCount; i++) {
         EventInfo* event = &gEventTable[i];

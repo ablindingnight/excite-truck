@@ -381,27 +381,25 @@ void FormatTime(char* buf, s32 size, int fields, f32 secs) {
     }
     // Prefix the output with control byte 1 and replace digits and punctuation with glyph escapes.
     SafeSprintf(buf, size, "%c", 1);
-    {
-        const DigitGlyph glyphs[] = {
-            {'0', "\\d0"}, {'1', "\\d1"}, {'2', "\\d2"}, {'3', "\\d3"}, {'4', "\\d4"}, {'5', "\\d5"}, {'6', "\\d6"},
-            {'7', "\\d7"}, {'8', "\\d8"}, {'9', "\\d9"}, {'-', "\\d-"}, {':', "\\d:"}, {'.', "\\d."},
-        };
-    for (char* p = out; *p; p++) {
-        int found = 0;
-        u32 j;
-        for (j = 0; !found && j < sizeof(glyphs) / sizeof(glyphs[0]); j++) {
-            if (*p == glyphs[j].c) {
-                StrNCat(buf, glyphs[j].esc, size);
-                found = 1;
-            }
-        }
-        if (!found) {
-            char one[2] = "";
-            one[0] = *p;
-            StrNCat(buf, one, size);
+    const DigitGlyph glyphs[] = {
+        {'0', "\\d0"}, {'1', "\\d1"}, {'2', "\\d2"}, {'3', "\\d3"}, {'4', "\\d4"}, {'5', "\\d5"}, {'6', "\\d6"},
+        {'7', "\\d7"}, {'8', "\\d8"}, {'9', "\\d9"}, {'-', "\\d-"}, {':', "\\d:"}, {'.', "\\d."},
+    };
+for (char* p = out; *p; p++) {
+    int found = 0;
+    u32 j;
+    for (j = 0; !found && j < sizeof(glyphs) / sizeof(glyphs[0]); j++) {
+        if (*p == glyphs[j].c) {
+            StrNCat(buf, glyphs[j].esc, size);
+            found = 1;
         }
     }
+    if (!found) {
+        char one[2] = "";
+        one[0] = *p;
+        StrNCat(buf, one, size);
     }
+}
 }
 
 void FormatIntWithPrefix(char* buf, s32 size, s32 value) { SafeSprintf(buf, size, "%c%d", 1, value); }
@@ -425,24 +423,22 @@ void LoadLanguageFile(int lang) {
         UnloadCurrentLanguage();
         BumpLocaleVersion();
         LoadResourceSetNow(gLanguages[lang].res);
-        {
-            const char* name = "lang.lng";
-            s32 size = 0;
-            u32 version;
-            bool swap;
-            void* data = ResourceGet(name, 'LANG', &version, &size, 0, &swap);
-            if (data) {
-                memcpy(s_lang.buf, data, size);
-                ReleaseResource(data);
-                if (version == 1) {
-                    FixLanguageFileEntries(&s_lang.language);
-                } else {
-                    DebugPrint("Bad version on %s", name);
-                }
-                s_lang.file = &s_lang.language;
+        const char* name = "lang.lng";
+        s32 size = 0;
+        u32 version;
+        bool swap;
+        void* data = ResourceGet(name, 'LANG', &version, &size, 0, &swap);
+        if (data) {
+            memcpy(s_lang.buf, data, size);
+            ReleaseResource(data);
+            if (version == 1) {
+                FixLanguageFileEntries(&s_lang.language);
             } else {
-                DebugPrint("Can't load %s", name);
+                DebugPrint("Bad version on %s", name);
             }
+            s_lang.file = &s_lang.language;
+        } else {
+            DebugPrint("Can't load %s", name);
         }
         LoadUnitAbbreviations("units.val");
         s_lang.cur = lang;

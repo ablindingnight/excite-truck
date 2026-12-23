@@ -352,12 +352,10 @@ void* StackHeap::Alloc(s32 size, const char* name, int type) {
     b->cookie2 = STACK_COOKIE;
     top = b;
     memset(b->data, FILL_BYTE, size);
-    {
-        u8* data = b->data;
-        u8* q;
-        for (q = data + b->request; q < data + MemAlignUp(b->request, 4); q++) {
-            *q = FILL_BYTE;
-        }
+    u8* data = b->data;
+    u8* q;
+    for (q = data + b->request; q < data + MemAlignUp(b->request, 4); q++) {
+        *q = FILL_BYTE;
     }
     used += size + 64;
     if (used < this->size) {
@@ -510,12 +508,10 @@ void* LightStack::Alloc(s32 s, const char* name, int type) {
     *(u32*)blk = 0xAAAA5555;
     ((s32*)blk)[1] = type;
     u8* data = blk + 0x10;
-    {
-        u8* end = Top();
-        end += aligned;
-        ((u32*)end)[4] = 0xFEEDFACE;
-        ((u32*)end)[5] = aligned;
-    }
+    u8* end = Top();
+    end += aligned;
+    ((u32*)end)[4] = 0xFEEDFACE;
+    ((u32*)end)[5] = aligned;
     used += total;
     memset(data, FILL_BYTE, aligned);
     peak = MaxI(used, peak);

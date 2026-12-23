@@ -337,32 +337,28 @@ inline LineSet::LineSet(ValueNode* set, LineSource* center) {
         SafeStrCopy(sideKey, key, sizeof(sideKey));
         StrNCat(sideKey, "_side", sizeof(sideKey));
         side = set->GetString(sideKey, "");
-        {
-            int sd;
-            switch (*side) {
-            case 'r':
-                sd = 1;
-                break;
-            case 'l':
-                sd = 0;
-                break;
-            default:
-                sd = 2;
-                break;
-            }
-            e->side = sd;
+        int sd;
+        switch (*side) {
+        case 'r':
+            sd = 1;
+            break;
+        case 'l':
+            sd = 0;
+            break;
+        default:
+            sd = 2;
+            break;
         }
+        e->side = sd;
     }
     if (lines.count == 0) {
         GamePanic("ilresmgr: I expected at least \"line1\" in the racing line set");
     }
-    {
-        ValueNode* regs = set->FindChild("legal_transition_regions");
-        if (regs) {
-            ValueNode* node;
-            for (i = 0; (node = regs->GetChildAt(i)) != 0 && regions.HasRoom(); i++) {
-                regions.Push(ParseBoundPoints(node));
-            }
+    ValueNode* regs = set->FindChild("legal_transition_regions");
+    if (regs) {
+        ValueNode* node;
+        for (i = 0; (node = regs->GetChildAt(i)) != 0 && regions.HasRoom(); i++) {
+            regions.Push(ParseBoundPoints(node));
         }
     }
     minT = set->GetFloat("min_change_t", 15.0f);
