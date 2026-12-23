@@ -182,7 +182,7 @@ void UpdateParticleEmitters(void) {
             in->vel.x = o->mtx.pos.x - in->pos.x;
             in->vel.y = o->mtx.pos.y - in->pos.y;
             in->vel.z = o->mtx.pos.z - in->pos.z;
-            ScaleVector(&in->vel, in->vel, 0.016683351f);
+            ScaleVector(&in->vel, in->vel, 1.0f / 59.94f);
             in->vel += in->v;
             in->pos.x = o->mtx.pos.x;
             in->pos.y = o->mtx.pos.y;

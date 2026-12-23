@@ -245,7 +245,7 @@ inline void PathMan::Update(void) {
         PathClient* c = &clients[i];
         if (c->active || c->grounded) {
             if (c->active) {
-                StepPathFollower(c->follower, 0.016683352f * c->speed);
+                StepPathFollower(c->follower, (1.0f / 59.94f) * c->speed);
             }
             ValMatrix mtx;
             RVec3 vel;

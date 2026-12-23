@@ -222,8 +222,8 @@ void MutPhob::Update(void) {
         SwingMutPhobUpright(this, now);
     } else if (now < time + maxLife) {
         RigidBody::Update();
-        ScaleVector(&vel, vel, 1.0f - 0.01f * 0.016683351f);
-        ScaleVector(&avel, avel, 1.0f - 0.01f * 0.016683351f);
+        ScaleVector(&vel, vel, 1.0f - 0.01f * (1.0f / 59.94f));
+        ScaleVector(&avel, avel, 1.0f - 0.01f * (1.0f / 59.94f));
     } else {
         ParkMutPhob(this);
         nImp = 0;

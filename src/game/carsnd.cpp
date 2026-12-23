@@ -251,7 +251,7 @@ void CarSound::Update() {
         if (hit) {
             flashLevel = 1.0f;
         } else {
-            float f = flashLevel - 4.0f * 0.016683351f;
+            float f = flashLevel - 4.0f * (1.0f / 59.94f);
             flashLevel = MaxF(0.0f, f);
         }
         if (hit || flashLevel > 0.001f) {
@@ -383,7 +383,7 @@ void CarSound::Update() {
                 fade = MinF(fade, 1.0f);
                 dirtSkid->SetVolume(0.4f * (t * fade));
                 dirtSkid->PlayLoop();
-                driftTime += 0.016683351f;
+                driftTime += 1.0f / 59.94f;
             }
         }
         if (!shown) {

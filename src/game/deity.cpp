@@ -763,7 +763,7 @@ void ProcessGreenFlagActivation(void) {
         }
     }
     if (gWaitingForGreenFlag == 1 && IsLoadingActive()) {
-        gGreenFlagMessageTime += 0.016683351f;
+        gGreenFlagMessageTime += 1.0f / 59.94f;
     }
     if (gWaitingForGreenFlag == 1 && now > gGreenFlagMessageTime) {
         DebugPrint("deity: green flag!");
@@ -892,7 +892,7 @@ void ResetDeityRace(void) {
         gDeityAI->Reset();
     }
     f32 now = gPhysicsTime;
-    SetGreenFlagTime(2.0f * 0.016683351f + now);
+    SetGreenFlagTime(2.0f * (1.0f / 59.94f) + now);
     bool solo = gDeityCarCount == 1;
     f32 left = solo ? 0.0f : -kGridColumnOffset;
     f32 right = solo ? 0.0f : kGridColumnOffset;

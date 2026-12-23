@@ -241,7 +241,7 @@ void UpdateHingedParts(CarBody* car) {
             f32 t = -PSVECDotProduct(&torque, &axw);
             t = Clamp(t, -5.0f, 5.0f);
             f32 w = joint_state->spin + t;
-            joint_state->spin = w - 0.0002f * (0.016683351f * w);
+            joint_state->spin = w - 0.0002f * ((1.0f / 59.94f) * w);
             joint_state->spin = Clamp(joint_state->spin, -20.0f, 20.0f);
             if (joint_state->angle > 1.0f) {
                 joint_state->angle = 1.0f;
@@ -254,10 +254,10 @@ void UpdateHingedParts(CarBody* car) {
                     joint_state->state = kPartIntact;
                 } else {
                     joint_state->spin =
-                        joint_state->spin + 0.016683351f * (2000.0f * (0.9f * 0.05f - joint_state->angle));
+                        joint_state->spin + (1.0f / 59.94f) * (2000.0f * (0.9f * 0.05f - joint_state->angle));
                 }
             }
-            joint_state->angle = joint_state->angle + 0.016683351f * joint_state->spin;
+            joint_state->angle = joint_state->angle + (1.0f / 59.94f) * joint_state->spin;
             joint_state->angle = MaxF(joint_state->angle, -(0.9f * 0.05f));
             ValMatrix m;
             m.pos = joint_state->on->pos;
@@ -276,7 +276,7 @@ void UpdateHingedParts(CarBody* car) {
             }
             joint_state->spin = 0.0f;
         } else if (joint_state->on && joint_state->state == kPartSwinging) {
-            joint_state->angle = joint_state->angle + 0.016683351f * joint_state->spin;
+            joint_state->angle = joint_state->angle + (1.0f / 59.94f) * joint_state->spin;
             if (joint_state->angle < 0.0f || joint_state->angle > joint_state->limit) {
                 joint_state->angle = 2.0f * Clamp(joint_state->angle, 0.0f, joint_state->limit) - joint_state->angle;
                 joint_state->spin = -joint_state->spin;

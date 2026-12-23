@@ -426,7 +426,7 @@ void Obstacle::Init(BodyDesc* d) {
     case 18:
         shape = new ("obs-tubevolume")
             TubeShape(this, ObFrameOf(this), 0.9f * k, skin, q->shape.f[0], q->shape.f[1] / 2.0f - q->shape.f[0]);
-        this->spin_friction_limit = 0.016683351f * q->shape.f[2] / q->shape.f[0];
+        this->spin_friction_limit = (1.0f / 59.94f) * q->shape.f[2] / q->shape.f[0];
         AddBodyCorner(this, RVec3(q->shape.f[0], q->shape.f[0], 0.0f), spring / 2.0f);
         corners = 1;
         break;
@@ -572,8 +572,8 @@ void Obstacle::Update(void) {
             vel.z = 0.0f;
         } else if (!hold_rest_pose) {
             RigidBody::Update();
-            ScaleVector(&vel, vel, 1.0f - 0.01f * 0.016683351f);
-            ScaleVector(&avel, avel, 1.0f - 0.01f * 0.016683351f);
+            ScaleVector(&vel, vel, 1.0f - 0.01f * (1.0f / 59.94f));
+            ScaleVector(&avel, avel, 1.0f - 0.01f * (1.0f / 59.94f));
             if (spin_friction_limit > 0.0f) {
                 ApplyObstacleSpinFriction(this);
             }

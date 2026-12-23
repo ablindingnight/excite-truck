@@ -1268,11 +1268,11 @@ static inline void Punt(int attacker, int victim) {
     }
     {
         f32 curFD4 = victim_car->mass;
-        f32 kk = 40.0f * curFD4 / 0.0166833512f;
+        f32 kk = 40.0f * curFD4 / (1.0f / 59.94f);
         ScaleVector(&imp, imp, kk);
     }
     f32 fD4v = victim_car->mass;
-    imp.y = Mph(40.0f) * fD4v / 0.0166833512f;
+    imp.y = Mph(40.0f) * fD4v / (1.0f / 59.94f);
     RVec3 at = victim_car->mtx.pos;
     at.y += 0.5f;
     victim_car->AddForceAt(imp, at);

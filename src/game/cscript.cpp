@@ -189,18 +189,18 @@ void SetFreezeRequested(u8 v) { gFreezeRequested = v; }
 void SetForceCameraMovie(u8 v) { gForceCameraMovie = v; }
 
 void SetScriptMovieStart(f32 sec) {
-    f32 t = sec / 0.016683351f;
+    f32 t = sec / (1.0f / 59.94f);
     gScriptMovieStartFrame = Round(t);
 }
 
 void SetMovieEndFrame(f32 sec) {
-    f32 t = sec / 0.016683351f;
+    f32 t = sec / (1.0f / 59.94f);
     gScriptMovieEndFrame = Round(t);
 }
 
 int GetScriptMovieRange(f32* start, f32* end) {
-    *start = 0.016683351f * gScriptMovieStartFrame;
-    *end = 0.016683351f * gScriptMovieEndFrame;
+    *start = (1.0f / 59.94f) * gScriptMovieStartFrame;
+    *end = (1.0f / 59.94f) * gScriptMovieEndFrame;
     return gScriptMovieStartFrame >= 0 && gScriptMovieEndFrame >= gScriptMovieStartFrame;
 }
 

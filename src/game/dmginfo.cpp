@@ -12,11 +12,11 @@
 struct DmgInfoSlot {
     void Update(void) {
         if (id >= 0) {
-            age += 0.016683351f;
+            age += 1.0f / 59.94f;
             if (age > 1.5f) {
                 id = -1;
             } else if (age > 0.5f) {
-                amount = MaxF(0.0f, amount - 0.5f * 0.016683351f);
+                amount = MaxF(0.0f, amount - 0.5f * (1.0f / 59.94f));
             }
         }
     }
