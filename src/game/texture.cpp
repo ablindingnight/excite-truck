@@ -1015,7 +1015,7 @@ void ResetTextureCacheStats(void) {
     cache->best = 0;
     cache->resident = 0;
     cache->cut = 0;
-    if (!(u8)frame++) {
+    if ((frame++ & 0xFF) == 0) {
         cache->startTime = GetMilliseconds();
     }
 }

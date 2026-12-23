@@ -17,7 +17,6 @@
 #include "game/menu.h"
 #include "game/halfblack.h"
 #include "game/strcopy.h"
-#include <string.h>  // strlen as the intrinsic: the cursor read before it is reused after it (Key's delete loop)
 #include "game/menustate.h"
 #include "game/mathutil.h"
 #include "game/keycode.h"

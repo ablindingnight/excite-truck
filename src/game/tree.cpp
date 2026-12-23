@@ -726,8 +726,8 @@ TreeType* FindTreeForCell(TCell* cell) {
 typedef void (*TreeQuery)(s32 handle, const ValVec3* pos, u32 size, int n, f32 r, f32 h);
 
 void ForEachNearbyTree(const ValVec3* pos, TreeQuery cb) {
-    s16 bx = ((s16)(int)(pos->x / kTreeCellScale) / 128) * 128 + 0x40;
-    s16 bz = ((s16)(int)(pos->z / kTreeCellScale) / 128) * 128 + 0x40;
+    s16 bx = ((s16)(pos->x / kTreeCellScale) / 128) * 128 + 0x40;
+    s16 bz = ((s16)(pos->z / kTreeCellScale) / 128) * 128 + 0x40;
     for (int i = -0x80; i <= 0x80; i += 0x80) {
         for (int j = -0x80; j <= 0x80; j += 0x80) {
             FanCell* f = GetFanCell(bx + i, bz + j, 0x40);

@@ -67,5 +67,4 @@ CallbackList gCallbackLists[5];
 }  // extern "C"
 
 /* .sbss owned by this unit (0x8055DF00-0x8055DF09). */
-extern "C" u8 gRaceAbortRequested;
 u8 gRaceAbortRequested;

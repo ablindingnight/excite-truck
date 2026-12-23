@@ -138,7 +138,7 @@ FencePole* gFencePoles[64];
 
 
 Obstacle* gLastChainedObstacle;
-s32 gLastObstacleChainGroup;
+u32 gLastObstacleChainGroup;
 s32 gFencePoleCount;
 PSysObj* gFenceRopeSystem;
 
@@ -494,7 +494,7 @@ void Obstacle::Init(BodyDesc* d) {
     this->chain = 0;
     if (q->flags & 1) {
         u32 group = q->flags & 2;
-        if (gLastChainedObstacle && group == (u32)gLastObstacleChainGroup) {
+        if (gLastChainedObstacle && group == gLastObstacleChainGroup) {
             chain = gLastChainedObstacle;
             Obstacle* o = gLastChainedObstacle;
             while (o->chain != gLastChainedObstacle) {

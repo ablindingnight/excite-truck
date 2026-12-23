@@ -121,7 +121,7 @@ void GetStartLine(V2* pos, V2* dir) {
     IdealLineRes* line = GetRacingLines()->GetRacingLine(0);
     it.SetLine(line);
     ILPos h;
-    it.Locate((V2*)path->points, 0, &h, 0);
+    it.Locate(&path->points->pos, 0, &h, 0);
     IdealPoint* n = FindStartLineSegment(path->points, h.seg, line);
     for (f32 t = 0.0f; t < 1.0f; t += 0.025f) {
         pos->x = Lerp(n->pos.x, n->next->pos.x, t);

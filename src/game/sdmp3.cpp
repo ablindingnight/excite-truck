@@ -1035,7 +1035,7 @@ void InitializeMp3Audio(void) {
     InitSdFileSystem();
     gMp3ThreadRunning = 1;
     gMp3ThreadFinished = 0;
-    if (!OSCreateThread((OSThread*)gMp3Thread, (OSThreadFunc)Mp3ThreadMain, (void*)0, (void*)(gMp3ThreadStack + 0x3FE0), (u32)0x3FE0, (s32)14, (u16)1)) {
+    if (!OSCreateThread((OSThread*)gMp3Thread, (OSThreadFunc)Mp3ThreadMain, 0, (void*)(gMp3ThreadStack + 0x3FE0), 0x3FE0, 14, 1)) {
         GamePanic("mp3: can't create thread");
     }
     RegisterResetCallback(Mp3ResetHandler, "mp3");

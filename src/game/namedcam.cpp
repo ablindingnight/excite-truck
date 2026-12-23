@@ -177,7 +177,6 @@ NamedCam* FindNamedCamera(const char* name) {
 }
 
 void LoadCameraPose(NamedCam* camera, ValueNode* reader, int n);
-extern const char* gDefaultNamedCamName;
 
 // Reads one named camera and remembers the special "house" and default ones.
 void ReadNamedCamera(ValueNode* reader, const char* def) {

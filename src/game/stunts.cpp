@@ -1817,9 +1817,7 @@ void NotifyAllRacers(s32 type, int car, int rank) {
 }
 
 void AddStuntWatcher(StuntWatcher* w) {
-    StuntWatcher** d = gStuntWatchers.data;
-    int n = gStuntWatchers.count++;
-    d[n] = w;
+    gStuntWatchers.Push(w);
 }
 
 void RemoveStuntWatcher(StuntWatcher* w) {

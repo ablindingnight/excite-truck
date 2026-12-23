@@ -223,7 +223,7 @@ BOOL IsSpecialChassisUnlocked(const char* name) {
             return TRUE;
         }
         bool races = AchievementsGetModelStat(0, name) >= req->races_run;
-        BOOL grades = AchievementsGetModelStat(1, name) >= req->aaas;
+        bool grades = AchievementsGetModelStat(1, name) >= req->aaas;
         return races || grades;
     }
     return FALSE;

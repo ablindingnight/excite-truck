@@ -2389,7 +2389,7 @@ void TubeShape::DrawDebug(void) {
 
 BoxShape::BoxShape(StaticCollObject* obj, u32 swap) : CollShape(obj, swap) {
     if (swap) {
-        SwapWord(&this->half);
+        SwapWord(&this->half.x);
         SwapWord(&this->half.y);
         SwapWord(&this->half.z);
         SwapWord(&this->radius);
