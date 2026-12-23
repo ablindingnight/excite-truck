@@ -282,6 +282,7 @@ void UninstallCollisionSoundHandlers() {
     gCollisionSoundManagerPtr = 0;
 }
 
+// Starts with the position and velocity at 0 and no sound.
 inline Entry::Entry(void) {
     pos.x = 0.0f;
     pos.y = 0.0f;
@@ -291,6 +292,7 @@ inline Entry::Entry(void) {
     vel.z = 0.0f;
     sound = 0;
 }
+// Deletes the sound, if any.
 inline Entry::~Entry(void) {
     if (sound) {
         delete sound;
@@ -412,6 +414,7 @@ void InitializeCollisionSounds(CollisionSoundManager* self) {
     self->next = 0;
 }
 
+// Sets key1 and key2 of the 16 entries to 0 and their time to -5 (position, velocity and sounds are kept).
 void ClearCollisionEntries(CollisionSoundManager* self) {
     for (int i = 0; i < 16; i++) {
         self->entries[i].value.key1 = 0;
@@ -420,6 +423,7 @@ void ClearCollisionEntries(CollisionSoundManager* self) {
     }
 }
 
+// Orders nodes by key; two nodes with the same key are a fatal error.
 int CompareNodeKeys(const Node* a, const Node* b) {
     if (a->key < b->key) return -1;
     if (a->key > b->key) return 1;
@@ -427,6 +431,7 @@ int CompareNodeKeys(const Node* a, const Node* b) {
     return 0;
 }
 
+// Links the sorted nodes into a balanced tree, taking the middle node as the root of each part; returns the root.
 Node* BuildCollisionSoundSubtree(CollisionSoundManager* self, Node* nodes, int count) {
     if (count == 1) return nodes;
     int middle = count / 2;
@@ -436,6 +441,7 @@ Node* BuildCollisionSoundSubtree(CollisionSoundManager* self, Node* nodes, int c
     return nodes + middle;
 }
 
+// Searches the tree from node (node included) for the key; NULL when it is not there.
 Node* FindNodeByKey(CollisionSoundManager* self, Node* node, u32 key) {
     if (key < node->key) {
         if (node->left) return FindNodeByKey(self, node->left, key);

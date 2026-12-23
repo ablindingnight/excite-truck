@@ -47,6 +47,7 @@ Proxer::Proxer(s32 n) {
     lapLen = GetCenterLineLength();
 }
 
+// Frees the records and pairs and clears gProxerPtr.
 Proxer::~Proxer(void) {
     if (recs) {
         MemFreeType1(recs);
@@ -418,6 +419,7 @@ f32 GetPredictedLineX(const NearCar* nearby_car) {
 
 void CreateProxer(s32 n) { gProxerPtr = gProxer = new ("Proxer") Proxer(n); }
 
+// Deletes the proxer and clears both global pointers.
 void DestroyProxer(void) {
     delete gProxer;
     gProxer = 0;

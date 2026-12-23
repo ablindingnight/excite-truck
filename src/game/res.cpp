@@ -183,6 +183,8 @@ inline ResourceSet::ResourceSet(const char* set_name, const char* set_path, ResS
     Init(set_name, set_path, header, file);
 }
 
+// Sets the name and path, copies the header (or zeroes it), starts with 1 reference, loaded, and keeps the file
+// number.
 inline void ResourceSet::Init(const char* set_name, const char* set_path, ResSetHeader* header, int file) {
     SafeStrCopy(name, set_name, sizeof(name));
     SafeStrCopy(path, set_path, sizeof(path));
@@ -278,6 +280,7 @@ void* AsyncResource::operator new(size_t size, const char* name) {
     return p;
 }
 
+// Gives the block back to the pool; the pool is deleted along with the last one.
 void AsyncResource::operator delete(void* p) {
     gAsyncResourcePool->Free(p);
     if (--gAsyncResourcePoolUsers == 0) {
@@ -293,6 +296,7 @@ void CreateResourcePool(void) {
     gAsyncResourcePool->Free(p);
 }
 
+// Resets the user count and deletes the pool.
 void FreeAsyncResourcePool(void) {
     gAsyncResourcePoolUsers = 0;
     delete gAsyncResourcePool;
@@ -326,6 +330,7 @@ void NoteResourceReadError(void) {
     BusyWaitMilliseconds(50);
 }
 
+// Byte-swaps every field of the header.
 void SwapResSetHeader(ResSetHeader* h) {
     SwapWordLocal(&h->magic);
     SwapWordLocal(&h->headerSize);
@@ -365,6 +370,7 @@ int ValidateResourceSet(ResourceSet* set, s32 size) {
     return ok;
 }
 
+// Reads the header from the file, byte-swaps it and checks it; returns whether that all worked.
 int LoadResourceHeader(int fd, ResSetHeader* header, const char* name, u32 fileSize) {
     int ok = 0;
     if (FileReadExact(fd, header, sizeof(ResSetHeader))) {
@@ -374,6 +380,7 @@ int LoadResourceHeader(int fd, ResSetHeader* header, const char* name, u32 fileS
     return ok;
 }
 
+// Opens the file and reads its header; closes it again and returns -1 when the header is not good.
 int OpenResourceSetFile(const char* path, ResSetHeader* h) {
     int fd = LoadFileWithName(path);
     if (fd != -1 && !LoadResourceHeader(fd, h, path, GetFileSize(fd))) {
@@ -493,6 +500,7 @@ static void ResCacheReport(const char* name, s32 bytes, s32 ms, f32 kps) {
 
 static char sTrackExtension[] = ".trk";
 
+// For try 0 the path prefix plus the name; NULL for any other try.
 char* FormatResourcePath(char* buf, const char* name, int i) {
     char* path = 0;
     if (i == 0) {
@@ -553,6 +561,7 @@ const char* ParseStarPrefix(const char* name, bool* star) {
     return name;
 }
 
+// Whether a has flag 0x20 and b has flag 0x10.
 int IsResEntryOverride(ResEntry* a, ResEntry* b) {
     if ((a->flags & 0x20) && (b->flags & 0x10)) {
         return 1;
@@ -710,6 +719,8 @@ void ValidateResourceSetReferences(ResourceSet* set) {
 
 int CanUnloadResourceSet(ResourceSet* set) { return 1; }
 
+// Checks the set's references, takes it out of the list and, if there is a set, unloads it when loaded and deletes it
+// (CanUnloadResourceSet always says yes).
 void UnloadResourceSet(ResourceSet** list, ResourceSet* set) {
     if (CanUnloadResourceSet(set)) {
         ValidateResourceSetReferences(set);
@@ -723,6 +734,7 @@ void UnloadResourceSet(ResourceSet** list, ResourceSet* set) {
     }
 }
 
+// Unlinks the set from the list.
 void RemoveResourceSetFromList(ResourceSet** list, ResourceSet* set) {
     ResourceSet* s;
     while ((s = *list) != 0) {
@@ -761,6 +773,7 @@ int DecrementResourceReference(void* data, void (*cb)(void*, void*), void* arg) 
     return e->refs == 0;
 }
 
+// The first set in the list with that name (ignoring case); NULL if none.
 ResourceSet* FindResourceByName(ResourceSet* list, const char* name) {
     ResourceSet* s = list;
     while (s) {
@@ -824,6 +837,7 @@ void LoadResourceSetNow(const char* name) {
 void ResourceSetForget(const char* name) { ReleaseResourceSet(name); }
 
 
+// Reloads the table of contents library, if there is one.
 void ReloadTocLibrary(void) {
     if (gTocLibrary) {
         gTocLibrary->Reload();
@@ -891,6 +905,7 @@ void ResourceEnd(void) {
     }
 }
 
+// The name of the entry that the resource data belongs to; "res:unknown" for NULL or data without the resource magic.
 const char* GetResourceName(void* data) {
     const char* name = "res:unknown";
     if (data) {
@@ -973,6 +988,7 @@ u8* AsyncResource::Poll(s32* sizeOut) {
     return data;
 }
 
+// When a stream is open, closes it and forgets the buffer; with no stream open it does nothing.
 void AsyncResource::Cancel(void) {
     if (handle != -1) {
         CloseStreamFile(handle);
@@ -1000,6 +1016,8 @@ inline AsyncResourceSet::AsyncResourceSet(s32 size, const char* name) {
     fileSize = 0;
 }
 
+// State 2: closes the stream (if open) and unloads the set. State 3: checks the set's references, takes it out of the
+// loaded list and unloads it (no stream is closed). Other states: nothing. Then the state is 1.
 inline void AsyncResourceSet::Reset(void) {
     switch (state) {
     case 2:
@@ -1042,6 +1060,7 @@ inline int AsyncResourceSet::Ready(void) { return 1; }
 
 inline void AsyncResourceSet::CopyHeader(ResSetHeader* dest, const ResSetHeader* src) { *dest = *src; }
 
+// Tries the resource paths one after another until one opens; returns whether any did.
 inline int AsyncResourceSet::StartLoad(const char* name) {
     char path0[0x40];
     int ok = 0;
@@ -1090,6 +1109,8 @@ inline void AsyncResourceSet::Update(void) {
     }
 }
 
+// Update (which takes in a read only if it is already finished), then Reset (which drops an unfinished one), starts
+// the tries again from the first path and begins loading.
 inline int AsyncResourceSet::Restart(const char* name) {
     Update();
     Reset();
@@ -1118,6 +1139,7 @@ inline int AsyncResourceSet::Status(void) {
     return 0;
 }
 
+// Update (which takes in a read only if it is already finished), Reset, frees the buffer and sets the state to 0.
 inline AsyncResourceSet::~AsyncResourceSet(void) {
     Update();
     Reset();
@@ -1128,6 +1150,7 @@ inline AsyncResourceSet::~AsyncResourceSet(void) {
 s32 gAsyncResourceSetPoolUsers;  // AsyncResourceSet count
 Pool* gAsyncResourceSetPool;
 
+// Takes a block from a pool of 32 sets, made on first use.
 void* AsyncResourceSet::operator new(size_t size, const char* name) {
     void* p;
     if (gAsyncResourceSetPoolUsers == 0) {
@@ -1141,6 +1164,7 @@ void* AsyncResourceSet::operator new(size_t size, const char* name) {
     return p;
 }
 
+// Gives the block back to the pool; the pool is deleted along with the last one.
 void AsyncResourceSet::operator delete(void* p) {
     gAsyncResourceSetPool->Free(p);
     if (--gAsyncResourceSetPoolUsers == 0) {
@@ -1153,6 +1177,7 @@ extern "C" AsyncResourceSet* CreateAsyncResourceSet(s32 size, const char* name) 
     return new ("arsb") AsyncResourceSet(size, name);
 }
 
+// Unloads the set if it is loaded.
 ResourceSet::~ResourceSet(void) {
     if (loaded) {
         Unload();

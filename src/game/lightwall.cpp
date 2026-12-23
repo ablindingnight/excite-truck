@@ -29,6 +29,11 @@ struct LSeg {
 
 extern "C" {
 
+// Draws a 105 high strip standing on each point that is under 225 from the camera, across the camera's right
+// direction, scrolling the texture with the world time. Width is 5 * (distance - 25) / 200 (at least 1). The bottom
+// edge has alpha 196 * (1 - k^2), k = 2 * distance / 225 - 1, kept between 16 and 196; the top edge has alpha 0 (the
+// color without alpha), so the strip fades out upward. With tex2 a second, wider (4 times the width) pass is drawn
+// the same way.
 void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2) {
     const ValVec3* eye = &GetCameraMatrix()->pos;
     const ValVec3* right = &GetCameraMatrix()->rot.x;
@@ -102,6 +107,10 @@ void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2) {
     }
 }
 
+// Draws a bar between the two points, 10 above the higher one and lengthened to at least 16 long. The bar stands up
+// from the line by (v1 - v0) * length / 216 and uses the texture region (u0, v0) to (u1, v1), each divided by 256.
+// The alpha is (0 to 200 as fade goes from 0 to 0.5) with its low 4 bits forced on (the colour constant has seven
+// F's), so 15 to 207.
 void DrawGateBarSegment(const ValVec3* from, const ValVec3* to, s32 tex, f32 fade, int u0, int v0, int u1, int v1) {
     LSeg seg(from, to);
     f32 top = MaxF(seg.a.y, seg.b.y);

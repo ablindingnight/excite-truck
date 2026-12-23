@@ -259,6 +259,7 @@ void DrawColoredQuad(u32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 z) {
     EndTexturedDraw();
 }
 
+// A vertex at (x, y, z) with the colour and the texture coordinates (u, w).
 TVtx CreateUIVertex(u32 color, f32 x, f32 y, f32 z, f32 u, f32 w) {
     TVtx r;
     r.pos.x = x;
@@ -270,6 +271,7 @@ TVtx CreateUIVertex(u32 color, f32 x, f32 y, f32 z, f32 u, f32 w) {
     return r;
 }
 
+// Splits an ARGB colour into its four bytes.
 void ExtractColorComponents(u32 c, u8* a, u8* r, u8* g, u8* b) {
     *a = c >> 24;
     *r = c >> 16;
@@ -362,6 +364,7 @@ void SetUIPulsePhase(f32 t, f32 period) {
     gUIPulsePhase = period - gUIPulsePhase;
 }
 
+// A wave of the given period that swings between 0.5 and 1, with the pulse phase added to the time.
 f32 GetUIPulseWave(f32 t, f32 period) {
     f32 m = fmod(t + gUIPulsePhase, period);
     if (m < 0.0f) {
@@ -374,6 +377,8 @@ f32 GetUIPulseWave(f32 t, f32 period) {
     return m;
 }
 
+// The pulse value: rises from 0 to 0.5 over half a period after the pulse start, then follows GetUIPulseWave (the
+// period is at least 0.01).
 f32 GetUIPulseAt(f32 now, f32 period) {
     period = MaxF(period, 0.01f);
     f32 t = (now - gUIPulseStartTime) / period;
@@ -455,6 +460,7 @@ void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, s32 tex, f32 u0, f32 v0, f32 u
     EndTexturedDraw();
 }
 
+// Sets a vertex's position, colour and texture coordinates (u, w).
 void SetUIVertex(TVtx* vertex, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w) {
     vertex->pos.x = x;
     vertex->pos.y = y;

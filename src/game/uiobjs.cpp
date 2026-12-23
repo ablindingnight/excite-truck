@@ -111,6 +111,7 @@ void UIObjectsImpl::DrawImageScaled(const char* name, u32 flags, int color, f32 
     }
 }
 
+// The width of the named image's picture; 0 when there is no such image.
 f32 UIObjectsImpl::GetWidth(const char* name) {
     int i = FindImage(name);
     if (i >= 0) {
@@ -120,6 +121,7 @@ f32 UIObjectsImpl::GetWidth(const char* name) {
     return 0.0f;
 }
 
+// The height of the named image's picture; 0 when there is no such image.
 f32 UIObjectsImpl::GetHeight(const char* name) {
     int i = FindImage(name);
     if (i >= 0) {
@@ -129,6 +131,7 @@ f32 UIObjectsImpl::GetHeight(const char* name) {
     return 0.0f;
 }
 
+// The file of the named image; NULL when there is none.
 const char* UIObjectsImpl::GetFile(const char* name) {
     int i = FindImage(name);
     if (i >= 0) {
@@ -137,6 +140,7 @@ const char* UIObjectsImpl::GetFile(const char* name) {
     return NULL;
 }
 
+// The picture number of the named image; 0 when there is none.
 int UIObjectsImpl::GetFrame(const char* name) {
     int i = FindImage(name);
     if (i >= 0) {
@@ -145,6 +149,7 @@ int UIObjectsImpl::GetFrame(const char* name) {
     return 0;
 }
 
+// The style of the named font; NULL when there is none.
 GTextStyle* UIObjectsImpl::GetStyle(const char* name) {
     int i = FindFont(name);
     if (i >= 0) {
@@ -187,6 +192,7 @@ void UIObjectsImpl::PlaySound(const char* name) {
     }
 }
 
+// When the name is found and it has a sound object, stops that sound.
 void UIObjectsImpl::StopSound(const char* name) {
     int i = FindSound(name);
     if (i >= 0) {
@@ -197,6 +203,7 @@ void UIObjectsImpl::StopSound(const char* name) {
     }
 }
 
+// Stores the volume of the named sound.
 void UIObjectsImpl::SetSoundVolume(const char* name, f32 volume) {
     int i = FindSound(name);
     if (i >= 0) {

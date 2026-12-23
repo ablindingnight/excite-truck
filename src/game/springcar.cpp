@@ -70,6 +70,7 @@ void SpringCar::SetController(IDriver* controller) {
     }
 }
 
+// Calls SpringCarDestroy, then stops the controller and deletes it.
 SpringCar::~SpringCar(void) {
     SpringCarDestroy(this);
     ctl->Stop();
@@ -117,6 +118,8 @@ void SpringCar::PostStep(void) {
     }
 }
 
+// Resets the body, clears the walls and the lift, stops and reconnects the controller, and sets lost (a count of
+// failed ground checks) and dead to 0.
 void SpringCar::Reset(void) {
     CarBody::Reset();
     ClearWalls();
@@ -281,6 +284,7 @@ void SpringCar::OnHit(const RVec3* applied_force, const RVec3* contact_point, in
     }
 }
 
+// Passes the impulse to the body and the controller; kind 0x6D also resets the lift.
 void SpringCar::OnImpulse(const RVec3* impulse, const RVec3* contact_point, int kind, void* c, void* by) {
     CarBody::OnImpulse(impulse, contact_point, kind, c, by);
     ctl->OnImpulse(impulse, contact_point, kind, (u8*)c);
@@ -308,6 +312,7 @@ void SpringCar::SetState(const CarPlace* body_state) {
 // Replay packets are the car body's 0x44 bytes followed by the controller's own data.
 s32 SpringCar::GetPacketSize(const RPacket* packet) { return ctl->GetPacketSize((const u8*)packet + 0x44) + 0x44; }
 
+// Applies the body's part of the two packets, then the controller's part that follows it; the sizes used add up.
 void SpringCar::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb) {
     s32 x, y;
     int x2, y2;
@@ -317,6 +322,7 @@ void SpringCar::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na,
     *nb = y + y2;
 }
 
+// Writes the body's packet followed by the controller's; returns the total size.
 s32 SpringCar::FillPacket(RPacket* packet) {
     u8* p = (u8*)packet;
     u8* q = p + CarBody::FillPacket(packet);
@@ -324,6 +330,7 @@ s32 SpringCar::FillPacket(RPacket* packet) {
     return q - p;
 }
 
+// Fills the body's draw state, then sets its race flags from the controller.
 void SpringCar::FillDrawState(u8* buf) {
     CarBody::FillDrawState(buf);
     CarDrawState* r = (CarDrawState*)(buf + draw_state_offset);

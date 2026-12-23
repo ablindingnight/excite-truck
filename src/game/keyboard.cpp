@@ -206,6 +206,7 @@ void NameChooser::Enter(void) {
     }
 }
 
+// Removes the trailing underscore from the name and releases the box image and the font.
 void NameChooser::Exit(void) {
     RemoveTrailingUnderscore(buf);
     ReleaseImage(box);
@@ -368,6 +369,7 @@ void NameChooser::Accept(void) {
     }
 }
 
+// Drops the last character of the name (if any) and puts the underscore back when there is room.
 void NameChooser::Backspace(void) {
     RemoveTrailingUnderscore(buf);
     if (strlen(buf) != 0) {
