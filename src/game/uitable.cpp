@@ -46,7 +46,7 @@ public:
 static inline f32 Snap(f32 v, f32 s) { return s * (int)(0.5f + v / s); }
 static inline int NearEq(f32 a, f32 b) {
     f32 d = AbsD(a - b);
-    if (d <= __float_epsilon[0]) {
+    if (d <= FLT_EPSILON) {
         return 1;
     }
     return 0;

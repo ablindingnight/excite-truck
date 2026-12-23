@@ -696,12 +696,12 @@ public:
         SetPanelCar(panel, model);
         f32 t = wait - GetUIFrameTime();
         wait = MaxF(0.0f, t);
-        if (AbsFloat(wait) <= __float_epsilon[0]) {
+        if (AbsFloat(wait) <= FLT_EPSILON) {
             UIShowGroup(0x1F);
         }
         t = hold - GetUIFrameTime();
         hold = MaxF(0.0f, t);
-        if (AbsFloat(hold) <= __float_epsilon[0]) {
+        if (AbsFloat(hold) <= FLT_EPSILON) {
             UIShowGroup(0x1F);
         }
     }
@@ -1089,7 +1089,7 @@ inline void UnlockScreen::Enter(void) {
 
 inline int UnlockScreen::Key(int key) {
     if (key == kKeyEnter) {
-        if (AbsFloat(wait) <= __float_epsilon[0] || AbsFloat(hold) <= __float_epsilon[0]) {
+        if (AbsFloat(wait) <= FLT_EPSILON || AbsFloat(hold) <= FLT_EPSILON) {
             Finish(0);
             return 1;
         }

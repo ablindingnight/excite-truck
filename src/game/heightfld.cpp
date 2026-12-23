@@ -573,7 +573,7 @@ void AddHeightDeform(f32* out, int fixed, f32 x, f32 z) {
     for (int i = 0; i < 75; i++) {
         gHeightMorphWeights[i] = 1.0f;
         f32 dh = GetTerrainHeightOrDefault(x, z) - h0;
-        if (!(FAbs(dh) <= __float_epsilon[0])) {
+        if (!(FAbs(dh) <= FLT_EPSILON)) {
             if (n >= 3) {
                 int k = -1;
                 f32 m = 0.0f;
@@ -601,7 +601,7 @@ void AddHeightDeform(f32* out, int fixed, f32 x, f32 z) {
     int any = 0;
     for (int i = 0; i < 3; i++) {
         f32 a = AbsD(deform->terms[i].k);
-        if (!(a <= __float_epsilon[0])) {
+        if (!(a <= FLT_EPSILON)) {
             any = 1;
         }
     }

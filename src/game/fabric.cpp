@@ -624,7 +624,7 @@ UniformFabricMan::~UniformFabricMan(void) {
     count = 0;
 }
 
-static inline BOOL Paused(void) { return FAbs(GetWorldFrameTime()) <= __float_epsilon[0]; }
+static inline BOOL Paused(void) { return FAbs(GetWorldFrameTime()) <= FLT_EPSILON; }
 
 void UniformFabricMan::Update(MList* ctx) {
     f32 gravity;

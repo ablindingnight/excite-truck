@@ -182,7 +182,7 @@ struct OrbitCarState {
 
 
 static inline int NearEq(f32 a, f32 b) {
-    if (FAbs(a - b) <= __float_epsilon[0]) {
+    if (FAbs(a - b) <= FLT_EPSILON) {
         return 1;
     }
     return 0;

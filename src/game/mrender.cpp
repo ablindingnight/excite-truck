@@ -380,7 +380,7 @@ void TransformWorldToScreen(const ValVec3* world_point, ValVec3* out) {
 f32 GetViewportAspect(void) { return gViewportAspect; }
 
 int IsScreenPointVisible(const ValVec3* screen_point, f32 margin) {
-    return screen_point->z > gCameraNear + __float_epsilon[0] && screen_point->z < gCameraFar - __float_epsilon[0] &&
+    return screen_point->z > gCameraNear + FLT_EPSILON && screen_point->z < gCameraFar - FLT_EPSILON &&
         screen_point->x >= gViewportX - margin && screen_point->x < margin + (gViewportX + gViewportWidth) &&
         screen_point->y >= gViewportY - margin && screen_point->y < margin + (gViewportY + gViewportHeight);
 }
@@ -522,7 +522,7 @@ void SetupCameraProjection(f32 near, f32 far, f32 fov) {
     gCameraFovAngle = fov;
     gCameraProjection.fov = fov;
     if (!is2D || gRenderTextureWidescreenFov) {
-        if (!(FAbs(gWidescreenScale - 1.0f) <= __float_epsilon[0])) {
+        if (!(FAbs(gWidescreenScale - 1.0f) <= FLT_EPSILON)) {
             f32 q = (f32)tan(0.5f * fov) / gWidescreenScale;
             fov = 2.0f * (f32)atan(q);
         }

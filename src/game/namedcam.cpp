@@ -90,7 +90,7 @@ extern "C" f32 GetCamTransitionProgress(int i);
 // Starts transition `slot` from pose a to pose b over `dur` (nothing to do when they already match).
 void StartNamedCamTransition(const ValMatrix* from, const ValMatrix* to, int slot, int kind, f32 fovA, f32 fovB,
                              f32 dur) {
-    if (FAbs(fovA - fovB) <= __float_epsilon[0]) {
+    if (FAbs(fovA - fovB) <= FLT_EPSILON) {
         int same = NearZero(PSVECSquareDistance(&from->pos, &to->pos));
         if (same) {
             same = NearZero(PSVECSquareDistance(&from->rot.x, &to->rot.x));

@@ -273,7 +273,7 @@ void DrawWhiteout(void) {
         f32 x = 0.1f + (dur - (GetWorldTime() - m->cars[car].time));
         left = 0.0f;
         left = MaxF(left, x);
-        if (!(FAbs(left) <= __float_epsilon[0])) {
+        if (!(FAbs(left) <= FLT_EPSILON)) {
             whiteout = m->layout->FindBox("whiteout");
             f32 t = Clamp((left - dur / 2.0f) / (0.1f - dur / 2.0f), 0.0f, 1.0f);
             whiteout->color = ((int)Lerp(0.0f, 255.0f, t) << 24) | 0xFFFFFF;
@@ -333,7 +333,7 @@ void CrashMode::Update(void) {
     for (i = 0; i < gCarBodyCount; i++) {
         race_car = Car(i);
         crash_state = &cars[i];
-        if (FAbs(race_car->damage) <= __float_epsilon[0]) {
+        if (FAbs(race_car->damage) <= FLT_EPSILON) {
             continue;
         }
         crash_state->elapsed += 0.016683352f;

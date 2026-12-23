@@ -352,7 +352,7 @@ inline void MemCardDialogBg::ShowMsg(const McMsg* message) {
     DrawBackground(this);
     DrawMessage(this, const_cast<char*>(message->title), message->text);
     f32 frac = message->frac;
-    if (!(FAbs(frac) <= __float_epsilon[0])) {
+    if (!(FAbs(frac) <= FLT_EPSILON)) {
         char dots[0x40];
         strcpy(dots, "");
         for (int n = 0; n < (int)(30.0f * frac); n++) {

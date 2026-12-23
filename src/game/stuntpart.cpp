@@ -326,7 +326,7 @@ void UpdateStuntTrail(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
                 AddVec3(&sum, b, a);
                 AddScaledVec3(&stunt_part->pts[i * 2], stunt_part->pts[i * 2 - 2], sum, 0.125f);
                 AddScaledVec3(&stunt_part->pts[i * 2 + 1], stunt_part->pts[i * 2 - 1], sum, 0.125f);
-                if (!(stepTime <= __float_epsilon[0]) &&
+                if (!(stepTime <= FLT_EPSILON) &&
                     EfxRandomFloat(0.0f, 1.0f) < stunt_part->alpha * stunt_part->facing &&
                     EfxRandomFloat(0.0f, 1.0f) > t) {
                     f32 r = EfxRandomFloat(0.25f, 0.75f);
@@ -364,7 +364,7 @@ void UpdateStuntReentry(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
     } else {
         stunt_part->reentryAmt = MaxF(stunt_part->reentryAmt - 8.0f * dt, 0.0f);
     }
-    if (FAbs(dt) <= __float_epsilon[0]) {
+    if (FAbs(dt) <= FLT_EPSILON) {
         return;
     }
     if (EfxRandomFloat(0.0f, 1.0f) < stunt_part->reentryAmt) {
@@ -372,7 +372,7 @@ void UpdateStuntReentry(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
         RVec3 pos = MtxEllipsePoint(&car->m, ang, hx, hz);
         AddScaledVec3(&pos, pos, car->m.rot.y, EfxRandomFloat(0.0f, 2.0f * hy));
         ValVec3 vel = car->vel;
-        if (car->turbo_time_left >= 1.5f - __float_epsilon[0]) {
+        if (car->turbo_time_left >= 1.5f - FLT_EPSILON) {
             EmitCopySpin(gStuntEmittersPtr->e0, pos, vel, 1.0f);
         }
     }
@@ -553,7 +553,7 @@ static inline f32 StepStuntFog(f32* fog_time, f32 turbo_left, f32 dt) {
 
 inline void StuntPart::ApplyFog(const EfxCar* car) {
     f32 dt = GetWorldFrameTime();
-    if (!((f32)__fabs(dt) <= __float_epsilon[0])) {
+    if (!((f32)__fabs(dt) <= FLT_EPSILON)) {
         fogColor =
             ARGB(0xFF, RandomIntInRange(0, 240, 255), RandomIntInRange(0, 250, 255), RandomIntInRange(0, 140, 255));
     }

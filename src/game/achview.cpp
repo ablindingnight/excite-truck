@@ -230,7 +230,7 @@ public:
     void ShowValue(void) {
         s32 v;
         int show;
-        v = (s32)(shown + __float_epsilon[0]);
+        v = (s32)(shown + FLT_EPSILON);
         FormatIntWithPrefix(valueText, 0x14, v);
         show = 1;
         if (counting && (started || !levelUp)) {
@@ -808,7 +808,7 @@ inline void AchView::Update(void) {
         shown = MinF(best, next);
     }
     u8 wasStarted = started;
-    started = (s32)(shown + __float_epsilon[0]) < q.total;
+    started = (s32)(shown + FLT_EPSILON) < q.total;
     tally += GetUIFrameTime();
     if (started) {
         f32 x = gAchViewFade;

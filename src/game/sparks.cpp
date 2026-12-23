@@ -286,7 +286,7 @@ void FreeTerChunkSystems(void) {
 
 void EmitTerrainChunks(const EfxEntry* car_entry, int n) {
     const EfxWheel* w;
-    if (FAbs(GetWorldFrameTime()) <= __float_epsilon[0]) {
+    if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
         return;
     }
     f32 maxDist = 2500.0f;

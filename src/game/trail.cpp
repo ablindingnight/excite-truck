@@ -112,12 +112,12 @@ void EndBillboards(void);
 void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z);
 }
 
-#define NearZero(x) ((f32)__fabs(x) <= __float_epsilon[0])
+#define NearZero(x) ((f32)__fabs(x) <= FLT_EPSILON)
 
-static inline int Full(f32 v) { return v > 1.0f - __float_epsilon[0]; }
+static inline int Full(f32 v) { return v > 1.0f - FLT_EPSILON; }
 
 static inline void Wrap(f32& v, f32 step) {
-    if (v > 1.0f - __float_epsilon[0]) {
+    if (v > 1.0f - FLT_EPSILON) {
         v = v - 1.0f;
     }
     v = v + step;

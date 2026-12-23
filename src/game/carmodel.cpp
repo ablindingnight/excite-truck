@@ -296,7 +296,7 @@ CarModel::~CarModel(void) {
 
 extern "C" {
 
-int IsCarModelBoosting(CarModel* m) { return m->car->turbo_time_left > __float_epsilon[0]; }
+int IsCarModelBoosting(CarModel* m) { return m->car->turbo_time_left > FLT_EPSILON; }
 
 // Picks the first LOD whose distance limit is beyond the car's aspect-scaled camera distance, never finer than minLod.
 // The car being viewed is limited to LOD 1 at most.
@@ -442,7 +442,7 @@ void DrawCarBoneSurfs(CarModel* m) {
         BoneArg arg;
         arg.a = m->GetColor();
         arg.b = kCarBoneYellow;
-        if (FAbs(m->car->damage[0]) <= __float_epsilon[0]) {
+        if (FAbs(m->car->damage[0]) <= FLT_EPSILON) {
             MarkBoneMgrDirty();
         }
         s32 h = mrCreateBoneVectorWordCommand(1, &m->car->dents[bone_surface->first + 1],
@@ -652,7 +652,7 @@ void CarModel::Set(const AnimSlot* s) {
     AnimObj::Set(car);
     k = ((const CarDrawState*)s)->scale;
     scale = k;
-    if (FAbs(k - 1.0f) <= __float_epsilon[0]) {
+    if (FAbs(k - 1.0f) <= FLT_EPSILON) {
         scaled = frame;
     } else {
 

@@ -26,7 +26,7 @@ struct WeatherState {
     GameSound* thunder; // offset 0x18
 };
 
-#define NearZero(x) (FAbs(x) <= __float_epsilon[0])
+#define NearZero(x) (FAbs(x) <= FLT_EPSILON)
 
 u8 gWeatherLoaded;  // loaded
 u8 gForceLightning;  // force a strike

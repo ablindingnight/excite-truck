@@ -369,7 +369,7 @@ CarChunks::~CarChunks(void) { FreeModels(); }
 void CarChunks::Reset(void) { count = 0; }
 
 void CarChunks::Update(void) {
-    if (FAbs(GetWorldFrameTime()) <= __float_epsilon[0]) {
+    if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
         return;
     }
     Step();
@@ -531,7 +531,7 @@ TerrainChunks::~TerrainChunks(void) { FreeModels(); }
 void TerrainChunks::Reset(void) { count = 0; }
 
 void TerrainChunks::Update(void) {
-    if (FAbs(GetWorldFrameTime()) <= __float_epsilon[0]) {
+    if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
         return;
     }
     Step();
@@ -670,7 +670,7 @@ WoodChunks::~WoodChunks(void) { FreeModels(); }
 void WoodChunks::Reset(void) { count = 0; }
 
 void WoodChunks::Update(void) {
-    if (FAbs(GetWorldFrameTime()) <= __float_epsilon[0]) {
+    if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
         return;
     }
     Step();

@@ -456,7 +456,7 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
             }
             if (p->Playing()) {
                 p->frames++;
-                if (!p->paused && !(FAbs(p->pitch) <= __float_epsilon[0])) p->elapsed += gVoiceDeltaTime;
+                if (!p->paused && !(FAbs(p->pitch) <= FLT_EPSILON)) p->elapsed += gVoiceDeltaTime;
                 if (!p->looped && p->elapsed > p->maxTime) p->Stop();
             } else {
                 p->elapsed = 0;

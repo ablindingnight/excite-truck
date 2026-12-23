@@ -574,7 +574,7 @@ void UpdateChaseCameraView(CamRec* c) {
     c->fov = CalculateViewAngleScale(c, &dist);
     ValVec3 target = c->carFrame.pos;
     target.y += (wide ? 2.5f : 2.0f) * CarScale(c->car);
-    if (FAbs(on - c->view_direction_state) <= __float_epsilon[0]) {
+    if (FAbs(on - c->view_direction_state) <= FLT_EPSILON) {
         f32 altitude = c->car->forwardSpeed;
         int below = altitude < -0.1f;
         int moving = !NearZero(on);

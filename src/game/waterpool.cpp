@@ -144,7 +144,7 @@ void AddBetaRacePuddle(const ValVec3* pos, f32 radius);
 
 
 static inline int InRange(f32 v, f32 lo, f32 hi) {
-    return v >= lo - __float_epsilon[0] && v <= hi + __float_epsilon[0];
+    return v >= lo - FLT_EPSILON && v <= hi + FLT_EPSILON;
 }
 
 s32 gFlatWaterModel = -1;      // flat water model
@@ -212,7 +212,7 @@ void FreeWaterPools(void) {
 }
 
 void UpdateWaterPools(void) {
-    if (FAbs(GetWorldFrameTime()) <= __float_epsilon[0]) {
+    if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
         return;
     }
     for (int i = 0; i < gWaterPoolCount; i++) {
@@ -266,7 +266,7 @@ static f32 RippleDamp(f32 a, f32 b) {
 
 extern "C" void SplashCars(const EfxEntry* car_entry, int n) {
     f32 far = 2500.0f;
-    if (FAbs(GetWorldFrameTime()) <= __float_epsilon[0]) {
+    if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
         return;
     }
     for (int i = 0; i < n; car_entry++, i++) {
@@ -553,7 +553,7 @@ void UpdateWaterSimulation(WaterPool* pool);
 void SetPoolVertex(WaterPool* pool, PoolVtx* vertex, int x, int y);
 
 void UpdateWaterPool(WaterPool* pool) {
-    if (pool->timer >= 1.0f - __float_epsilon[0]) {
+    if (pool->timer >= 1.0f - FLT_EPSILON) {
         f32 amount = EfxRandomFloat(-pool->desc.ripple_amplitude, pool->desc.ripple_amplitude);
         int y = EfxRandomInt(1, pool->ny - 2);
         int x = EfxRandomInt(1, pool->nx - 2);
@@ -722,7 +722,7 @@ void SplashBodyInPool(WaterPool* pool, const ValVec3* position, const ValVec3* v
     d.Set(position->x - pool->origin.x, position->z - pool->origin.z);
     v.Set(vel->x, vel->z);
     f32 s2 = Len2(v.x, v.y);
-    if (AbsFloat(s2) <= __float_epsilon[0]) {
+    if (AbsFloat(s2) <= FLT_EPSILON) {
         return;
     }
     f32 dy = position->y - pool->origin.y;

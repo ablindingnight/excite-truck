@@ -89,7 +89,7 @@ extern "C" {
 
 
 #include "game/nearzero.h"
-#define NearZeroF(x) (FAbs(x) <= __float_epsilon[0])
+#define NearZeroF(x) (FAbs(x) <= FLT_EPSILON)
 
 struct IdealLineRes;
 

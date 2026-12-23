@@ -99,7 +99,7 @@ template <class Q> static inline void MtxToQuat(const Mat3& r, Q* q) {
 template <class Q> static inline void QuatToRotVec(const Q& q, ValVec3* out) {
     f32 ang = acos(q.w);
     f32 sn = sin(ang);
-    if ((f32)__fabs(sn) > __float_epsilon[0]) {
+    if ((f32)__fabs(sn) > FLT_EPSILON) {
         f32 k = 2.0f * ang / sn;
         out->x = q.x * k;
         out->y = q.y * k;

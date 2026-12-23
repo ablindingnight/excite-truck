@@ -20,7 +20,6 @@
 #include "game/strcat.h"
 
 
-extern f32 __float_max[];  // FLT_MAX (MSL)
 
 
 
@@ -326,7 +325,7 @@ void FormatTime(char* buf, s32 size, int fields, f32 secs) {
     char tBuf[10];
     char cBuf[10];
     char sep[8];
-    if (secs == -__float_max[0]) {
+    if (secs == -FLT_MAX) {
         SafeStrCopy(buf, GetLocalizedString("Locale:EMPTY_TIME_STRING"), size);
         return;
     }

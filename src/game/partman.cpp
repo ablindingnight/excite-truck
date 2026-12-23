@@ -88,7 +88,7 @@ struct PartSys : PartParams {
     void DrawAnimated(Particle* particle, int n);
     f32 CellOf(int n) { return n * cell; }
     void DrawRotating(Particle* particle, int n);
-    int CanEmit(void) { return accum >= 1.0f - __float_epsilon[0] && head != tail; }
+    int CanEmit(void) { return accum >= 1.0f - FLT_EPSILON && head != tail; }
     Particle* parts;  // offset 0x8C
     s32 head;         // offset 0x90
     s32 tail;         // offset 0x94
@@ -661,7 +661,7 @@ void PartSys::Reset(void) {
 }
 
 void PartSys::Update(f32 time) {
-    if (accum >= 1.0f - __float_epsilon[0]) {
+    if (accum >= 1.0f - FLT_EPSILON) {
         accum -= 1.0f;
     }
     int i = head;

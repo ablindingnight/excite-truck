@@ -132,7 +132,7 @@ void RigidBody::SetMass(f32 mass_lb, f32 ix, f32 iy, f32 iz) {
 }
 
 void RigidBody::AddForceAt(const RVec3& f, const RVec3& at) {
-    if (!(FAbs(PSVECDotProduct(&f, &f)) <= __float_epsilon[0])) {
+    if (!(FAbs(PSVECDotProduct(&f, &f)) <= FLT_EPSILON)) {
         RVec3 r;
         RVec3 t;
         SubtractVec3(&r, at, mtx.pos);
@@ -244,7 +244,7 @@ void RigidBody::Update(void) {
     if ((nAdded > 0 ? sub[0] : 0) && ground_collision_enabled && uses_ground_collision) {
         (nAdded > 0 ? sub[0] : 0)->CollideGround();
     }
-    if (!(FAbs(impW) <= __float_epsilon[0])) {
+    if (!(FAbs(impW) <= FLT_EPSILON)) {
 
         inv = 1.0f / impW;
         ScaleVector(&impF, impF, inv);
@@ -329,7 +329,7 @@ void RigidBody::Flush(RVec3* out_force, RVec3* out_torque) {
     if ((nAdded > 0 ? sub[0] : 0) && ground_collision_enabled && uses_ground_collision) {
         (nAdded > 0 ? sub[0] : 0)->CollideGround();
     }
-    if (!(FAbs(impW) <= __float_epsilon[0])) {
+    if (!(FAbs(impW) <= FLT_EPSILON)) {
         f32 inv = 1.0f / impW;
         ScaleVector(&impF, impF, inv);
         ScaleVector(&impT, impT, inv);

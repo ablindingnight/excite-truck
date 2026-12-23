@@ -4,14 +4,11 @@
 // an 8-byte object whose inline constructor links it into a global list, which
 // suggests a header-level static; the real names are unknown.
 #include <types.h>
+#include <float.h>
 #include "game/argb.h"
 #include "game/valvec3.h"
 
 class ModuleTag;
-
-extern "C" {
-extern f32 __float_epsilon[];
-}
 
 void RegisterModuleTag(ModuleTag* tag);
 

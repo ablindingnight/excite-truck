@@ -133,7 +133,7 @@ public:
             timer -= GetUIFrameTime();
             UIShowGroup(0x1E);
         }
-        if (timer < __float_epsilon[0]) {
+        if (timer < FLT_EPSILON) {
             Finish(0);
         }
     }

@@ -531,7 +531,7 @@ int CollideSpheresAt(CollShape* shape, const RVec3* sphere_center, CollShape* ot
     int hit = 0;
     if (AbsFloat(dd.x) < radius_sum && FAbs(dd.z) < radius_sum && FAbs(dd.y) < radius_sum) {
         f32 dist = PSVECMag(&dd);
-        if (!(FAbs(dist) <= __float_epsilon[0])) {
+        if (!(FAbs(dist) <= FLT_EPSILON)) {
             f32 pen = other_radius + (-dist + sphere_radius);
             if (pen > 0.0f) {
                 f32 inv = 1.0f / dist;
@@ -650,7 +650,7 @@ int CollideSphereTubeSide(CollShape* shape, const RVec3* sphere_center, TubeShap
     f32 len = tube->half;
     if (local_center.z < len && local_center.z > -len) {
         f32 dist = (f32)sqrt(Sq(local_center.x) + Sq(local_center.y));
-        if (!(FAbs(dist) <= __float_epsilon[0])) {
+        if (!(FAbs(dist) <= FLT_EPSILON)) {
             f32 R = tube->rad;
             sphere_radius += -dist + R;
             if (sphere_radius > 0.0f) {
@@ -1195,7 +1195,7 @@ int CollideTubes(TubeShape* tube, TubeShape* other_tube, int clamp, CollShape* w
         SubtractVec3(&w, mid, cb);
         t = PSVECDotProduct(&db, &w);
     } else {
-        if (!(FAbs(nn) <= __float_epsilon[0])) {
+        if (!(FAbs(nn) <= FLT_EPSILON)) {
         m.x.x = d.x;
         m.x.y = db.x;
         m.x.z = n.x;
@@ -1238,7 +1238,7 @@ int CollideTubes(TubeShape* tube, TubeShape* other_tube, int clamp, CollShape* w
     AddScaledVec3(&pb, cb, db, t);
     SubtractVec3(&diff, pb, pa);
     f32 dist = PSVECMag(&diff);
-    if (FAbs(dist) <= __float_epsilon[0]) {
+    if (FAbs(dist) <= FLT_EPSILON) {
         return 0;
     }
     f32 rb = other_tube->rad;
@@ -1367,7 +1367,7 @@ f32 CalculateContactImpulse(const RVec3* com, const RVec3* contact_velocity, con
 
 // Clips the ray parameter range [*tmin, *tmax] against the slab |o + t*d| <= r.
 int ClipRayToSlab(f32* tmin, f32* tmax, f32 origin, f32 direction, f32 half_extent) {
-    if (FAbs(direction) <= __float_epsilon[0]) {
+    if (FAbs(direction) <= FLT_EPSILON) {
         if (origin < -half_extent || origin > half_extent) {
             return 0;
         }

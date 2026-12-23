@@ -101,7 +101,6 @@ static inline int AnyOpen(int i) {
 }
 
 
-extern f32 __float_max[];  // FLT_MAX (MSL)
 
 #include "game/strcopy.h"
 
@@ -269,7 +268,7 @@ inline void FillTimeRecordRows(CarPickScreen* s) {
                 s2.Format(s->rows[k].value, 0x14);
                 s->rows[k].best = 2;
             } else {
-                FormatRaceTime(s->rows[k].value, 0x14, -__float_max[0]);
+                FormatRaceTime(s->rows[k].value, 0x14, -FLT_MAX);
                 s->rows[k].best = 0;
                 s->icons[k]->visible = 0;
             }

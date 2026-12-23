@@ -1046,7 +1046,7 @@ struct StuntCIter {
     StuntEvent* prev;  // offset 0xC
 };
 
-inline int NearEq(f32 a, f32 b) { return (f32)__fabs(a - b) <= __float_epsilon[0]; }
+inline int NearEq(f32 a, f32 b) { return (f32)__fabs(a - b) <= FLT_EPSILON; }
 // The star meter counts as full in mode 1, never in mode 0, otherwise when it reads 1.
 inline int BetaCar::IsMeterFull(void) const { return mode == 0 ? 0 : mode == 1 ? 1 : NearEq(meter, 1.0f); }
 inline u8 ColR(u32 color) { return color >> 24; }
@@ -1490,7 +1490,7 @@ static inline void SpawnEffect(const ValVec3& pos, const CarBody* car, int id) {
 // Whether the car takes this pickup now: a spin trigger it has driven through, or any other within 5 metres.
 inline int Pickup::Take(const CarBody* race_car) {
     if (kind == kPickupSpin) {
-        if (FAbs(respawn) <= __float_epsilon[0]) {
+        if (FAbs(respawn) <= FLT_EPSILON) {
             int index = race_car->index;
             if (hit[index]) {
                 if (big) {
@@ -1503,7 +1503,7 @@ inline int Pickup::Take(const CarBody* race_car) {
         }
         return 0;
     }
-    if (FAbs(respawn) <= __float_epsilon[0] && PSVECSquareDistance(&race_car->mtx.pos, &pos) < 25.0f) {
+    if (FAbs(respawn) <= FLT_EPSILON && PSVECSquareDistance(&race_car->mtx.pos, &pos) < 25.0f) {
         respawn = ActSeqGetResetTime(objs[which]);
         return 1;
     }
@@ -1522,7 +1522,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
     score += add + gain;
     // Flag whether the displayed score still needs to tick toward the actual score.
     f32 previousShown = shown;
-    int m = !(FAbs(score - previousShown) <= __float_epsilon[0]);
+    int m = !(FAbs(score - previousShown) <= FLT_EPSILON);
     moving = m;
     flash[0] = MaxF(flash[0] - 0.016683351f, 0.0f);
     flash[1] = MaxF(flash[1] - 0.016683351f, 0.0f);
@@ -1726,14 +1726,14 @@ inline void DrawBonanza(BetaMaster* master, int id) {
     mid_star = coins->obj->FindBox("star_1");
     end_star = coins->obj->FindBox("star_2");
     for (k = 0; k < ARRAY_COUNT(car->flash); k++) {
-        if (car->flash[k] > -__float_epsilon[0]) {
+        if (car->flash[k] > -FLT_EPSILON) {
             f32 u = 1.0f - car->flash[k] / 0.6f;
             f32 stage_times[4] = {0.0f, 0.166f, 0.416f, 1.0f};
             int seg = 0;
             f32 t = 0.0f;
             int j = 0;
             for (seg = 0; seg < 3; seg++) {
-                if (stage_times[seg] - __float_epsilon[0] < u && stage_times[seg + 1] > u) {
+                if (stage_times[seg] - FLT_EPSILON < u && stage_times[seg + 1] > u) {
                     break;
                 }
             }
@@ -1842,16 +1842,16 @@ void BetaCar::DrawHud(ILayout* layout, int view) const {
             const char* s;
             s = 0;
             a = 0.0f;
-            if (!(FAbs(flash[3]) <= __float_epsilon[0])) {
+            if (!(FAbs(flash[3]) <= FLT_EPSILON)) {
                 a = flash[3];
                 s = sThrown.Get();
-            } else if (!(FAbs(flash[2]) <= __float_epsilon[0])) {
+            } else if (!(FAbs(flash[2]) <= FLT_EPSILON)) {
                 a = flash[2];
                 s = sTurbo.Get();
-            } else if (!(FAbs(flash[1]) <= __float_epsilon[0])) {
+            } else if (!(FAbs(flash[1]) <= FLT_EPSILON)) {
                 a = flash[1];
                 s = sNice.Get();
-            } else if (!(FAbs(flash[4]) <= __float_epsilon[0])) {
+            } else if (!(FAbs(flash[4]) <= FLT_EPSILON)) {
                 a = flash[4];
                 s = sSpin.Get();
             }
@@ -3612,8 +3612,8 @@ inline void BetaMaster::b2Body(SurfBody* event, int car) {
             if (h == event_id) {
                 pickup = stars.data[i];
                 // __fabs returns double; convert its magnitude to f32 before the float tolerance test.
-                if ((f32)__fabs(pickup->respawn) <= __float_epsilon[0] &&
-                    FAbs(gCarBodies[car]->damage) <= __float_epsilon[0] && !IsTutorialDone()) {
+                if ((f32)__fabs(pickup->respawn) <= FLT_EPSILON &&
+                    FAbs(gCarBodies[car]->damage) <= FLT_EPSILON && !IsTutorialDone()) {
                     pickup->hit[car] = 1;
                 }
             }
@@ -3672,7 +3672,7 @@ inline int Token::TakeInv(Body* collider, int car) {
 inline void BetaMaster::Hit(Body* body, int car) {
     int i;
     CarBody* race_car = GetRaceCarRec(car);
-    if (race_car && FAbs(race_car->damage) <= __float_epsilon[0] && IsCarActive(car) && !IsTutorialDone() &&
+    if (race_car && FAbs(race_car->damage) <= FLT_EPSILON && IsCarActive(car) && !IsTutorialDone() &&
         race_car->def.type == kCarPlayer) {
         for (i = 0; i < bumps.count; i++) {
             f32 pts = bumps[i]->TakePoints(body);

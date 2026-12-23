@@ -110,7 +110,6 @@ struct ScoreRow {
 #include "game/eventtype.h"
 
 
-extern f32 __float_max[];  // FLT_MAX (MSL)
 
 extern "C" {
 
@@ -132,7 +131,7 @@ void ShowEventRecordsMenu(int event, int difficulty) {
     for (int i = 0; i < 5; i++) {
         SafeStrCopy(rows[i].score, "-", 20);
         rows[i].grade = "-";
-        f32 time = -__float_max[0];
+        f32 time = -FLT_MAX;
         HighScore* hs = StatsGetHighScore(IdentGetCurrentSlot(), event, difficulty, i);
         if (hs) {
             FormatIntegerBuffer(rows[i].score, 20, hs->score);

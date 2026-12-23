@@ -80,7 +80,7 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
     int n = GetPhysViewCount();
     bool multi = n > 1;
     CarBody* c = cam->car;
-    int done = !((f32)__fabs(c->damage) <= __float_epsilon[0]) && IsCarRacing(c->index);
+    int done = !((f32)__fabs(c->damage) <= FLT_EPSILON) && IsCarRacing(c->index);
     if (!done) {
         s->t = 0.0f;
         if (s->active) {

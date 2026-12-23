@@ -28,7 +28,6 @@ extern "C" {
 #define M_PI 3.141592653589793f
 #define M_SQRT3 1.73205f
 
-#define FLT_EPSILON 1.19209289550781e-7f
 
 #define fpclassify(x)                                                          \
     (sizeof(x) == sizeof(float)                                                \

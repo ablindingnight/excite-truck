@@ -1547,11 +1547,11 @@ int SpinCtl::HandleKey(int key) {
     switch (key) {
         case kKeyRight:
             target->Inc();
-            if (FAbs(old - target->GetFrac()) <= __float_epsilon[0]) SuppressKeySound();
+            if (FAbs(old - target->GetFrac()) <= FLT_EPSILON) SuppressKeySound();
             return 1;
         case kKeyLeft:
             target->Dec();
-            if (FAbs(old - target->GetFrac()) <= __float_epsilon[0]) SuppressKeySound();
+            if (FAbs(old - target->GetFrac()) <= FLT_EPSILON) SuppressKeySound();
             return 1;
         case kKeyUp:
             if (window->menuCount > 1) {
@@ -1642,7 +1642,7 @@ int SpinText::HandleKey(int key) {
         case kKeyRight:
             if (showArrows) {
                 target->Inc();
-                if (FAbs(old - target->GetFrac()) <= __float_epsilon[0]) SuppressKeySound();
+                if (FAbs(old - target->GetFrac()) <= FLT_EPSILON) SuppressKeySound();
                 return 1;
             } else if (window->menuCount > 1) {
                 MoveMenuHorizontalBack(window);
@@ -1652,7 +1652,7 @@ int SpinText::HandleKey(int key) {
         case kKeyLeft:
             if (showArrows) {
                 target->Dec();
-                if (FAbs(old - target->GetFrac()) <= __float_epsilon[0]) SuppressKeySound();
+                if (FAbs(old - target->GetFrac()) <= FLT_EPSILON) SuppressKeySound();
                 return 1;
             } else if (window->menuCount > 1) {
                 MoveMenuHorizontal(window);
@@ -2048,7 +2048,7 @@ void MutableMulti::Draw(void) {
     u32 previousColor = 0xffffffffu, nextColor = 0xffffffffu;
     if (!provider || !provider->HasPrevious()) previousColor = ObservedArrowColor(&previousTime);
     if (!provider || !provider->HasNext()) nextColor = ObservedArrowColor(&nextTime);
-    if ((!provider || provider->HasPrevious()) || FAbs(previousOffset) > __float_epsilon[0]) {
+    if ((!provider || provider->HasPrevious()) || FAbs(previousOffset) > FLT_EPSILON) {
         if (previousArrow) {
             float width = GetPictureWidth(previousArrow, previousFrame);
             float height = GetArtHeight(previousArrow, previousFrame);
@@ -2056,7 +2056,7 @@ void MutableMulti::Draw(void) {
                                previousColor);
         }
     }
-    if ((!provider || provider->HasNext()) || FAbs(nextOffset) > __float_epsilon[0]) {
+    if ((!provider || provider->HasNext()) || FAbs(nextOffset) > FLT_EPSILON) {
         if (nextArrow) {
             float width = GetPictureWidth(nextArrow, nextFrame);
             float height = GetArtHeight(nextArrow, nextFrame);
@@ -2510,7 +2510,7 @@ int Slider::HandleKey(int key) {
             if (value < minimum) value = minimum;
             if (value > maximum) value = maximum;
             *this->value = value;
-            if (FAbs(*this->value - old) <= __float_epsilon[0]) SuppressKeySound();
+            if (FAbs(*this->value - old) <= FLT_EPSILON) SuppressKeySound();
             return 1;
         }
         case kKeyLeft: {
@@ -2519,7 +2519,7 @@ int Slider::HandleKey(int key) {
             if (value < minimum) value = minimum;
             if (value > maximum) value = maximum;
             *this->value = value;
-            if (FAbs(*this->value - old) <= __float_epsilon[0]) SuppressKeySound();
+            if (FAbs(*this->value - old) <= FLT_EPSILON) SuppressKeySound();
             return 1;
         }
         case kKeyUp:
@@ -2653,8 +2653,8 @@ void SimpleSlider::Draw(void) {
     nextX = x + width;
     nextX = nextOffset + nextX;
     u32 previousColor = 0xffffffffu, nextColor = 0xffffffffu;
-    if (fraction <= __float_epsilon[0]) previousColor = ObservedArrowColor(&previousTime);
-    if (fraction >= (1.0f) - __float_epsilon[0]) nextColor = ObservedArrowColor(&nextTime);
+    if (fraction <= FLT_EPSILON) previousColor = ObservedArrowColor(&previousTime);
+    if (fraction >= (1.0f) - FLT_EPSILON) nextColor = ObservedArrowColor(&nextTime);
 
     if (previousArrow) {
         float arrowWidth = GetPictureWidth(previousArrow, previousFrame);
@@ -3838,7 +3838,7 @@ TextBox::TextBox(PtrInt context, UIDesc* desc) : UIWidget(desc) {
     memcpy(&x, &desc->fielda4, 4);
     memcpy(&y, &desc->fielda8, 4);
     memcpy(&z, &desc->fieldac, 4);
-    if (!(FAbs(x) <= __float_epsilon[0] && FAbs(y) <= __float_epsilon[0] && FAbs(z) <= __float_epsilon[0]))
+    if (!(FAbs(x) <= FLT_EPSILON && FAbs(y) <= FLT_EPSILON && FAbs(z) <= FLT_EPSILON))
         InitTextBoxRotation(this, x, y, z);
 }
 // Deletes its context when it owns it, releases the font and clears the text.
@@ -4120,7 +4120,7 @@ void ButtonList::Draw(void) {
     UpdateRollingRows(this);
     // Advance focus fade timer and build the 9 vertical alpha/gray interpolation bands.
     if ((int) this->enabled == 0) {
-        if ((FAbs(this->elapsed) <= *__float_epsilon) || (GetElapsedSeconds() < this->nextStamp)) {
+        if ((FAbs(this->elapsed) <= FLT_EPSILON) || (GetElapsedSeconds() < this->nextStamp)) {
             this->nextStamp = GetElapsedSeconds();
         }
         rising_raw = this->elapsed + ((4.0f) * (GetElapsedSeconds() - this->nextStamp));
@@ -4130,7 +4130,7 @@ void ButtonList::Draw(void) {
         this->elapsed = rising;
         this->nextStamp = GetElapsedSeconds();
     } else {
-        if ((FAbs(this->elapsed - (1.0f)) <= *__float_epsilon) || (GetElapsedSeconds() < this->nextStamp)) {
+        if ((FAbs(this->elapsed - (1.0f)) <= FLT_EPSILON) || (GetElapsedSeconds() < this->nextStamp)) {
             this->nextStamp = GetElapsedSeconds();
         }
         falling_raw = this->elapsed - ((4.0f) * (GetElapsedSeconds() - this->nextStamp));
@@ -4417,7 +4417,7 @@ ControlButton::ControlButton(UIDesc* desc) : UIWidget(desc) {
     memcpy(&x, &desc->fielda4, 4);
     memcpy(&y, &desc->fielda8, 4);
     memcpy(&z, &desc->fieldac, 4);
-    if (!(FAbs(x) <= __float_epsilon[0] && FAbs(y) <= __float_epsilon[0] && FAbs(z) <= __float_epsilon[0]))
+    if (!(FAbs(x) <= FLT_EPSILON && FAbs(y) <= FLT_EPSILON && FAbs(z) <= FLT_EPSILON))
         SetAssetRotation(this, x, y, z);
  }
  ControlButton::~ControlButton(void) {

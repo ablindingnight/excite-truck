@@ -56,7 +56,7 @@ extern "C" {
 // Adds one square to the draw list, only when white is non-zero and alpha is not zero; the corners are put on the
 // ground, and alpha (0 to 1) fades it.
 void DrawSFLineSquare(s16* h, V2* o, const V2* a, const V2* b, f32 size, f32 alpha, int white) {
-    if (white && !(FAbs(alpha) <= __float_epsilon[0])) {
+    if (white && !(FAbs(alpha) <= FLT_EPSILON)) {
         int al = ClampByte(Round(255.0f * alpha));
         u32 c = (u8)-white;
         for (int i = 0; i < 4; i++) {

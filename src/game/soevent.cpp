@@ -321,7 +321,7 @@ void SpawnEventChunks(SoSpawn* spawn_config, StaticCollObject* obj, const RVec3*
         p->OnHit(&f, &xf.pos, surf, 0);
         f.Set(GetRandomFloatInRange(4, 0.0f, 1.0f), GetRandomFloatInRange(4, 0.0f, 1.0f),
               GetRandomFloatInRange(4, 0.0f, 1.0f));
-        if (!(FAbs(PSVECDotProduct(&f, &f)) <= __float_epsilon[0])) {
+        if (!(FAbs(PSVECDotProduct(&f, &f)) <= FLT_EPSILON)) {
             PSVECNormalize(&f, &f);
             f32 r = GetRandomFloatInRange(4, 0.0f, chunk->randScale);
             ScaleVector(&f, f, r);

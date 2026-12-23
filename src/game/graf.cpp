@@ -504,7 +504,7 @@ void DrawSkyAndLightning(void) {
         }
         gModelHandlers[6]->Draw(0);
         CamView* view = &GetWorld()->views[GetCurrentViewIndex()];
-        if (!(FAbs(view->lightning) <= __float_epsilon[0])) {
+        if (!(FAbs(view->lightning) <= FLT_EPSILON)) {
             int brightness = ClampByte(255.0f * view->lightning);
             mrFullscreenAdd(ARGB(0xFF, brightness, brightness, brightness));
             ValMatrix* camera_frame = GetCameraMatrix();

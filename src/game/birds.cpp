@@ -80,7 +80,7 @@ static inline void InitBoid(Boid* bird, const BoidDesc* d, const RVec3& pos) {
     bird->pos.y = pos.y;
     bird->pos.z = pos.z;
     bird->vel.Set(EfxRandomFloat(-10.0f, 10.0f), 0.0f, EfxRandomFloat(-10.0f, 10.0f));
-    if (FAbs(GetVec3SquaredLength(bird->vel)) <= __float_epsilon[0]) {
+    if (FAbs(GetVec3SquaredLength(bird->vel)) <= FLT_EPSILON) {
         bird->vel.x = 1.0f;
     }
     PSVECNormalize(&bird->vel, &bird->vel);
@@ -208,7 +208,7 @@ inline void UpdateBoid(Boid* bird, const RVec3* target) {
     to.x = goal[0] - p[0];
     to.y = goal[1] - p[1];
     f32 d2 = to.x * to.x + to.y * to.y;
-    if (!(FAbs(d2) <= __float_epsilon[0])) {
+    if (!(FAbs(d2) <= FLT_EPSILON)) {
         f32 k = 1.0f / (f32)sqrt(d2);
         to.x *= k;
         to.y *= k;
@@ -277,7 +277,7 @@ inline void Flock::Draw(void) {
         frame.rot.z.x = bird->vel.x;
         frame.rot.z.y = bird->vel.y;
         frame.rot.z.z = bird->vel.z;
-        if (FAbs(GetVec3SquaredLength(frame.rot.z)) <= __float_epsilon[0]) {
+        if (FAbs(GetVec3SquaredLength(frame.rot.z)) <= FLT_EPSILON) {
             frame.rot.z.x = 0.0f;
             frame.rot.z.y = 0.0f;
             frame.rot.z.z = 1.0f;

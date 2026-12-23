@@ -288,7 +288,7 @@ void DrawWeatherEffects(void) {
         gSnowSystemPtr->Draw();
     }
     f32 f = GetWorld()->views[0].flash;
-    if (!(FAbs(f) <= __float_epsilon[0])) {
+    if (!(FAbs(f) <= FLT_EPSILON)) {
         int a = Alpha(0.5f * (255.0f * f));
         BeginWeatherDraw(gPrecipWhiteTexture);
         DrawTexturedScreenRect(0, 0, gScreenWidth, gScreenHeight, 0.0f, 0.0f, 1.0f, 1.0f, a << 24 | 0xFFFFFF);
@@ -300,13 +300,13 @@ void DrawWeatherEffects(void) {
 // view's angle.
 void DrawLightning(void) {
     CamView* s = &GetWorld()->views[GetCurrentViewIndex()];
-    if (!(FAbs(s->flash) <= __float_epsilon[0])) {
+    if (!(FAbs(s->flash) <= FLT_EPSILON)) {
         int a = Alpha(255.0f * s->flash);
         BeginWeatherDraw(gPrecipWhiteTexture);
         DrawTexturedScreenRect(0, 0, gScreenWidth, gScreenHeight, 0.0f, 0.0f, 1.0f, 1.0f, a << 24 | 0xE6F0FF);
         EndWeatherDraw();
     }
-    if (!(FAbs(s->lightning) <= __float_epsilon[0]) && gPrecipModel != -1) {
+    if (!(FAbs(s->lightning) <= FLT_EPSILON) && gPrecipModel != -1) {
         ValMatrix m;
         m.pos = GetCameraMatrix()->pos;
         m.rot.SetRotY(s->angle);
@@ -412,7 +412,7 @@ void SplashRainOnCars(const EfxEntry* hits, int n) {
     int m;
     int k2;
     Droplet* d;
-    if (FAbs(GetPrecipDeltaTime()) <= __float_epsilon[0] || !gRainDropletParticles) {
+    if (FAbs(GetPrecipDeltaTime()) <= FLT_EPSILON || !gRainDropletParticles) {
         return;
     }
     f32 maxDist = 56.25f;
@@ -629,7 +629,7 @@ void SnowSystem::Frustum(void) {
 
 // Picks a new random overlay drift in -1.5 to 1.5.
 void SnowSystem::Drift(void) {
-    if (FAbs(GetPrecipDeltaTime()) <= __float_epsilon[0]) {
+    if (FAbs(GetPrecipDeltaTime()) <= FLT_EPSILON) {
         return;
     }
     driftX = EfxRandomFloat(-1.5f, 1.5f);
@@ -923,8 +923,8 @@ void Mist::Update(void) {
     } else {
         a = density * (1.0f - (f32)sqrt(d2) / rad);
     }
-    bool off = FAbs(a) <= __float_epsilon[0];
-    if (off != (FAbs(alpha) <= __float_epsilon[0])) {
+    bool off = FAbs(a) <= FLT_EPSILON;
+    if (off != (FAbs(alpha) <= FLT_EPSILON)) {
         SetFogColor(color);
     }
     StoreAndSetFogRange(0.5f, 50.0f, a);

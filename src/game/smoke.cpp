@@ -158,7 +158,7 @@ void ResetSmoke(void) {
 void DrawSmoke(int mode) {}
 
 void UpdateSmoke(void) {
-    if (FAbs(GetWorldFrameTime()) <= __float_epsilon[0]) {
+    if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
         return;
     }
 }
@@ -177,7 +177,7 @@ void SpawnExplosionSmoke(const void*, const ValVec3*, f32) {}
 
 // For each active car closer than 10000, updates the engine, exhaust and radiator smoke for its state.
 void UpdateSmokeEffects(const EfxEntry* car_entry, int n) {
-    if (FAbs(GetWorldFrameTime()) <= __float_epsilon[0]) {
+    if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
         return;
     }
     const EfxEntry* p = car_entry;

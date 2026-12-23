@@ -461,7 +461,7 @@ void Obstacle::Init(BodyDesc* d) {
             }
         }
         ReleaseModelInfo(m);
-        if (ObAbsDiff(q->shape.b, q->shape.a) <= __float_epsilon[0]) {
+        if (ObAbsDiff(q->shape.b, q->shape.a) <= FLT_EPSILON) {
             shape =
                 new ("obstacle:cornerball") SphereShape(this, ObFrameOf(this), k, skin, q->shape.a, q->shape.centre);
         } else {

@@ -284,7 +284,7 @@ f32 GetRaceBestLap(int i, f32* rate) {
 
 // 0 when the two differ by no more than the float epsilon, else 1 if a is greater and -1 if it is smaller.
 int CompareFloatsEpsilon(f32 a, f32 b) {
-    if (FAbs(a - b) <= __float_epsilon[0]) {
+    if (FAbs(a - b) <= FLT_EPSILON) {
         return 0;
     }
     if (b < a) {

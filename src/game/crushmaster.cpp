@@ -106,7 +106,7 @@ extern "C" {
 
 static inline void SetLen(ValVec3* v, f32 len) {
     f32 m = PSVECMag(v);
-    if (!(FAbs(m) <= __float_epsilon[0])) {
+    if (!(FAbs(m) <= FLT_EPSILON)) {
         f32 k = len / m;
         ScaleVector(v, *v, k);
     }
@@ -716,7 +716,7 @@ inline void CrushMaster::Update(void) {
             f32 left = endTime - now;
             left = MaxF(0.0f, left);
             f32 mag = __fabs(left);
-            if (mag <= __float_epsilon[0] && AliveAI() > 0) {
+            if (mag <= FLT_EPSILON && AliveAI() > 0) {
                 SafeStrCopy(results.complete, GetLocalizedString("ResultsOverlay:TIMED_OUT"), 0x14);
                 SafeStrCopy(results.challenge_complete_1, "", 0x14);
                 SafeStrCopy(results.challenge_complete_2, "", 0x14);
@@ -1132,7 +1132,7 @@ inline void CrushTarget::PickTarget(int car, f32 base, f32 max_angle, f32 min_an
 
         {
             f32 len = sqrt(Len2(dir.x, dir.y));
-            if (!(FAbs(len) <= __float_epsilon[0])) {
+            if (!(FAbs(len) <= FLT_EPSILON)) {
                 f32 k = dist / len;
                 ScaleVector2f(&dir, &dir, k);
             }

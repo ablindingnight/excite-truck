@@ -243,7 +243,7 @@ static inline void LerpMtx(ValMatrix* out, const ValMatrix* a, const ValMatrix* 
 // the draw state.
 void MutPhob::FillDrawState(u8* buf) {
     MutPose* p = (MutPose*)(buf + draw_state_offset);
-    if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= __float_epsilon[0]) {
+    if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= FLT_EPSILON) {
         p->mtx = world;
     } else {
         ValMatrix m;

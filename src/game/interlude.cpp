@@ -1165,7 +1165,7 @@ void UpdateInterludeAiOrders(void) {
                 SetCarSteerInput(car, Clamp(order->x, -1.0f, 1.0f));
             } else if (order->kind != kIlHowFollow && order->kind != kIlHowLineFollow) {
                 f32 cur = car->speed;
-                if (!(FAbs(speed) <= __float_epsilon[0])) {
+                if (!(FAbs(speed) <= FLT_EPSILON)) {
                     SetCarThrottle(car, Clamp(0.5f * (speed - cur), 0.0f, 1.0f));
                     SetCarBrake(car, Clamp(0.5f * (cur - speed), 0.0f, 1.0f));
                 } else {
@@ -1282,7 +1282,7 @@ int ApplyInterludeCamera(CamView* view, int idx) {
             AddRotated(&view->pose.pos, &rel.pos, &view->pose.rot);
         }
     }
-    if (!(FAbs(gInterludePlayer.play.interpTime) <= __float_epsilon[0]) && dt < gInterludePlayer.play.interpTime) {
+    if (!(FAbs(gInterludePlayer.play.interpTime) <= FLT_EPSILON) && dt < gInterludePlayer.play.interpTime) {
         f32 u = dt / gInterludePlayer.play.interpTime;
         if (gInterludePlayer.play.interpType == kInterpHermite) {
             u = Ease(u);
@@ -1647,14 +1647,14 @@ static inline f32 Angle(const IV2& b, const IV2& a) {
     IV2 na;
     IV2 nb;
     f32 la = Len2(a.x, a.y);
-    if (!(FAbs(la - 1.0f) <= __float_epsilon[0])) {
+    if (!(FAbs(la - 1.0f) <= FLT_EPSILON)) {
         na = a;
         f32 inv = 1.0f / (f32)sqrt(la);
         ScaleVector2f(&na, &na, inv);
         pa = &na;
     }
     f32 lb = Len2(b.x, b.y);
-    if (!(FAbs(lb - 1.0f) <= __float_epsilon[0])) {
+    if (!(FAbs(lb - 1.0f) <= FLT_EPSILON)) {
         nb = b;
         f32 inv = 1.0f / (f32)sqrt(lb);
         ScaleVector2f(&nb, &nb, inv);

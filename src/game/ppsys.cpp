@@ -296,7 +296,7 @@ void InitPSys(PSys* sys, int vertex_count, const PanelVert* vertices, int edge_c
     }
     for (i = 0; i < edge_count; i++) {
         f32 stiff = edges[i].stiff;
-        if (FAbs(stiff) <= __float_epsilon[0]) {
+        if (FAbs(stiff) <= FLT_EPSILON) {
             stiff = 1.0f;
         }
         AddStick(sys, edges[i].a, edges[i].b, edges[i].extra, stiff);

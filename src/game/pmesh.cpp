@@ -190,7 +190,7 @@ int RaycastPMesh(PMesh* mesh, const ValVec3* org, const ValVec3* dir, f32* t, Va
                     ValVec3 v = mesh->verts[tr->v[k]];
                     ValVec3 e;
                     SubtractVec3(&e, p, v);
-                    if (PSVECDotProduct(&e, &tr->edge[k]) > __float_epsilon[0]) {
+                    if (PSVECDotProduct(&e, &tr->edge[k]) > FLT_EPSILON) {
                         in = 0;
                     }
                 }

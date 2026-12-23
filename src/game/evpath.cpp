@@ -1379,7 +1379,7 @@ inline void EvCupBar::Draw(void) {
         x = cx + radius * (f32)cos(a);
         y = cy + radius * (f32)sin(a);
         if (cup->Get(i)->Unlocked()) {
-            if (!(FAbs(fill[i] - 1.0f) <= __float_epsilon[0])) {
+            if (!(FAbs(fill[i] - 1.0f) <= FLT_EPSILON)) {
                 GetUIObjects()->DrawImage("star_small_empty", 20, -1, x, y);
                 GetUIObjects()->DrawImageScaled("star_small_full", 20, -1, x, y, 2.0f - fill[i]);
             } else {
@@ -1533,7 +1533,7 @@ inline int ScoreAccumulator::AnimsBusy(void) {
     }
     f32 t = wait - GetUIFrameTime();
     wait = MaxF(0.0f, t);
-    return wait > __float_epsilon[0];
+    return wait > FLT_EPSILON;
 }
 extern "C" {
 

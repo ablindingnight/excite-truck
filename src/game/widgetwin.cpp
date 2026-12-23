@@ -322,7 +322,7 @@ s32 RunWindow(Window* w) {
     UpdateUIFrameTime();
     UpdateUIFrameTime();
     rate = 1.0f / MaxF(fade[0], 0.01f);
-    t = FAbs(fade[0]) <= __float_epsilon[0] ? 1.0f : 0.0f;
+    t = FAbs(fade[0]) <= FLT_EPSILON ? 1.0f : 0.0f;
     started = 0;
     gWidgetWindowFade = t;
     // Run the active update/fade-in loop until a widget sets a result or the race aborts.
@@ -365,7 +365,7 @@ s32 RunWindow(Window* w) {
     CallWindowFade(w, 0, fade, 0.0f);
     rateOut = 1.0f / MaxF(fade[1], 0.01f);
     tOut = 1.0f;
-    if (FAbs(fade[1]) <= __float_epsilon[0]) {
+    if (FAbs(fade[1]) <= FLT_EPSILON) {
         tOut = 0.0f;
     }
     gWidgetWindowFade = tOut;

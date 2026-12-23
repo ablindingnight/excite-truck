@@ -601,7 +601,7 @@ void LinearPathTMH::Init(TObj* track_obj) {
 
 void LinearPathTMH::Update(void) {
     f32 dt = GetWorldFrameTime();
-    if ((f32)__fabs(dt) <= __float_epsilon[0]) {
+    if ((f32)__fabs(dt) <= FLT_EPSILON) {
         return;
     }
     LinearPathSlot* path_slot = paths;
@@ -753,7 +753,7 @@ template <class MAN, class P> DroneTMH<MAN, P>::~DroneTMH(void) {
 
 template <class D, class P, class PL, int M> void DroneMan<D, P, PL, M>::Update(MList* ctx) {
     f32 dt = GetWorldFrameTime();
-    if (FAbs(dt) <= __float_epsilon[0]) {
+    if (FAbs(dt) <= FLT_EPSILON) {
         return;
     }
     pools.Update(dt);

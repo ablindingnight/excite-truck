@@ -131,7 +131,7 @@ void UpdateShadowAlpha(void) {
         } else {
             alpha = s->alpha;
         }
-        if (!(FAbs(alpha) <= __float_epsilon[0])) {
+        if (!(FAbs(alpha) <= FLT_EPSILON)) {
             DrawModelShadowVolume(s->inst, &s->mtx, s->color, alpha);
         }
     }

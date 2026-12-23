@@ -110,7 +110,7 @@ void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
     AddVector2D(&corner, &origin, &size);
     // Build a horizontal camera basis in XZ for projecting car positions onto the radar.
     cam = GetViewCamera(GetCarPlayerIndex(GetRaceCarRec(self)));
-    if (FAbs(cam->rot.z.x) <= __float_epsilon[0] && FAbs(cam->rot.z.z) <= __float_epsilon[0]) {
+    if (FAbs(cam->rot.z.x) <= FLT_EPSILON && FAbs(cam->rot.z.z) <= FLT_EPSILON) {
         return;
     }    h.SetXZ(cam->rot.z);
 
@@ -151,7 +151,7 @@ void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
             alpha = LerpRange(2.0f * range, 6.0f * range, 1.0f, 0.3f, dist);
             if (dist > range) {
                 f32 mag = PSVECMag(&p);
-                if (!(FAbs(mag) <= __float_epsilon[0])) {
+                if (!(FAbs(mag) <= FLT_EPSILON)) {
                     f32 k = range / mag;
                     ScaleVector(&p, p, k);
                 }

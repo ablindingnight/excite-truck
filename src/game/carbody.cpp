@@ -952,7 +952,7 @@ void PreStepCarBody(CarBody* car) {
     }
     if (still && (car->type != 'PCAR' || car->src->v14())) {
         if (car->airborne <= 2 && car->mtx.rot.y.y < 0.35f) {
-            if (car->airborne == 0 || !(FAbs(car->self_right_time) <= __float_epsilon[0]) || car->mtx.rot.y.y < 0.0f) {
+            if (car->airborne == 0 || !(FAbs(car->self_right_time) <= FLT_EPSILON) || car->mtx.rot.y.y < 0.0f) {
                 car->self_right_time += 0.016683351f;
                 f32 t = car->self_right_time;
                 f32 speed = car->speed;
@@ -1076,7 +1076,7 @@ void PreStepCarBody(CarBody* car) {
         if (!IsOverWater(car->mtx.pos)) {
             if (ramp) {
                 if (tilt < 0.9f && car->airTime > 0.5f) {
-                    if (!(FAbs(gBadLandingBounceTime) <= __float_epsilon[0])) {
+                    if (!(FAbs(gBadLandingBounceTime) <= FLT_EPSILON)) {
                         car->car_sound->PlayBadLand();
                     }
                     car->bad_landing_bounce_time = gBadLandingBounceTime;
@@ -1191,7 +1191,7 @@ void PreStepCarBody(CarBody* car) {
         if (car->jump_boost_pending && car->airTime >= 0.3f) {
             car->jump_boost_pending = 0;
             if (car->vel.y > Mph(5.0f) &&
-                FAbs(car->overheatTime) <= __float_epsilon[0] && NearZero(car->damage)) {
+                FAbs(car->overheatTime) <= FLT_EPSILON && NearZero(car->damage)) {
                 car->jump_boost_active = 1;
                 s32 id = car->index;
                 AppendPhysEvent(13, &id, 4);
@@ -1259,15 +1259,15 @@ void PreStepCarBody(CarBody* car) {
                 car->AddForceAt(f, car->mtx.pos);
                 DebugPrint("%d: terrain morph pants-kick: %.2f MPH, terr %.2f MPH", gPhysicsFrame, push / 0.44444445f,
                            floor / 0.44444445f);
-                if (FAbs(car->terrain_launch_time) <= __float_epsilon[0]) {
+                if (FAbs(car->terrain_launch_time) <= FLT_EPSILON) {
                     AwardBetaCar(car->index, 8, 0.0f);
                 }
                 car->terrain_launch_time = 1.0f;
             }
-            if (!(FAbs(car->terrain_launch_time) <= __float_epsilon[0])) {
+            if (!(FAbs(car->terrain_launch_time) <= FLT_EPSILON)) {
                 car->terrain_launch_time = 1.0f;
             }
-        } else if (!(FAbs(car->terrain_launch_time) <= __float_epsilon[0])) {
+        } else if (!(FAbs(car->terrain_launch_time) <= FLT_EPSILON)) {
             if (car->vel.y > Mph(2.0f)) {
                 car->terrain_launch_time = 1.0f;
             }
@@ -1276,7 +1276,7 @@ void PreStepCarBody(CarBody* car) {
             }
         }
     }
-    if (car->boostTime > __float_epsilon[0] && !car->driveBoostActive && car->airTime < 0.1f &&
+    if (car->boostTime > FLT_EPSILON && !car->driveBoostActive && car->airTime < 0.1f &&
         car->speed > Mph(10.0f)) {
         s32 id = car->index;
         AppendPhysMsg(14, &id, 4);
@@ -1284,7 +1284,7 @@ void PreStepCarBody(CarBody* car) {
     car->overheatTime = MaxF(0.0f, car->overheatTime - 0.016683351f);
     car->bad_landing_bounce_time = MaxF(0.0f, car->bad_landing_bounce_time - 0.016683351f);
     car->boostTime = MaxF(-3.0f, car->boostTime - 0.016683351f);
-    if (car->turboTimeLeft > __float_epsilon[0]) {
+    if (car->turboTimeLeft > FLT_EPSILON) {
         car->boostTime = MaxF(car->boostTime, car->turboTimeLeft);
         car->turboTimeLeft = MaxF(car->turboTimeLeft - 0.016683351f, 0.0f);
         if (!GetBetaMeterTotal(car->index)) {
@@ -1323,7 +1323,7 @@ void PreStepCarBody(CarBody* car) {
         deep = 1;
     }
     if (car->timeInWater > 0.01f || (car->airborne > 0 && IsOverWater(car->mtx.pos) && deep)) {
-        if (FAbs(car->timeInWater) <= __float_epsilon[0]) {
+        if (FAbs(car->timeInWater) <= FLT_EPSILON) {
             car->car_sound->PlayWaterSink();
             if (NearZero(car->damage)) {
                 CrashCar(car);
@@ -2017,7 +2017,7 @@ void StepCarBodies(void) {
         GVec4 a = GVec4(x->drag_and_height);
         a.w = car->setupA.collideCmHeight - car->setupA.cmHeight;
         f32 zeroMagnitude = FAbs(car->spinout_time_left);
-        int isZero = zeroMagnitude <= __float_epsilon[0];
+        int isZero = zeroMagnitude <= FLT_EPSILON;
         if (!isZero) {
             a.w *= 0.0f;
         }
@@ -2138,7 +2138,7 @@ void CarBody::FillDrawState(u8* buf) {
     draw_state->damage[2] = this->min_damage;
     draw_state->damage_state = this->damage_state;
     f32 turbo_time = this->turboTimeLeft;
-    bool turbo = turbo_time > __float_epsilon[0];
+    bool turbo = turbo_time > FLT_EPSILON;
     if (turbo) {
         draw_state->turbo_time_left = turbo_time;
     } else {
@@ -2869,7 +2869,7 @@ void CarBody::Notify(const RVec3* v, const RVec3* at, int kind, void* c, void* b
 extern "C" {
 
 void SetCarBodyScale(CarBody* car, f32 scale) {
-    if (FAbs(car->scale - scale) <= __float_epsilon[0]) {
+    if (FAbs(car->scale - scale) <= FLT_EPSILON) {
         return;
     }
     car->scale = scale;

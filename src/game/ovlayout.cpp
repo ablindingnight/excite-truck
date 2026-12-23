@@ -697,8 +697,8 @@ public:
                         if (ev.flags & 1) {
                             drag_delta.x = p.x - edit_context->lastX;
                             drag_delta.y = p.y - edit_context->lastY;
-                            if (!(FAbs(drag_delta.x) <= __float_epsilon[0]) ||
-                                !(FAbs(drag_delta.y) <= __float_epsilon[0])) {
+                            if (!(FAbs(drag_delta.x) <= FLT_EPSILON) ||
+                                !(FAbs(drag_delta.y) <= FLT_EPSILON)) {
                                 edit_context->moved = 1;
                             }
                             edit_context->active->handler->Drag(&drag_delta, edit_context->active->target);

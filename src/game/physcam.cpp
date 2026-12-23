@@ -925,7 +925,7 @@ void CamRegion::Prepare(LineFollower* line) {
         f32 disc = Sq(b) - 4.0f * a * c;
         d = AbsD(a);
         m = (f32)d;
-        if (!(m <= __float_epsilon[0]) && disc > 0.0f) {
+        if (!(m <= FLT_EPSILON) && disc > 0.0f) {
             f32 q = (f32)sqrt(disc);
             n = 2;
             f32 denominator = 2.0f * a;

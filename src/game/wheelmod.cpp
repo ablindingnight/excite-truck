@@ -199,7 +199,7 @@ void LoadWheelModelFiles(WheelClass* wheel_class, ValueNode* node) {
             wheel_class->lods[i].fast[j] = mrModelLoad(path, wheel_class->fastRemap, 0);
         }
     }
-    if (!(FAbs(wheel_class->width) <= __float_epsilon[0])) {
+    if (!(FAbs(wheel_class->width) <= FLT_EPSILON)) {
         f32 b[6];
         GetModelBox(wheel_class->lods[0].slow[0], b);
         wheel_class->scale = wheel_class->width / (b[1] - b[0]);
@@ -372,7 +372,7 @@ void PoseWheelFromState(WheelMod* wheel, const CarDrawWheel* state, const ValMat
     wheel->mtx.rot = car_frame->rot;
     TurnEuler(&wheel->mtx.rot, RVec3(0.0f, 0.0f, state->camber_angle));
     TurnEuler(&wheel->mtx.rot, RVec3(0.0f, state->steer + (left ? 0.0f : 3.1415927f), 0.0f));
-    if (!(FAbs(scale - 1.0f) <= __float_epsilon[0])) {
+    if (!(FAbs(scale - 1.0f) <= FLT_EPSILON)) {
         ScaleVector(&wheel->mtx.rot.x, wheel->mtx.rot.x, scale);
         ScaleVector(&wheel->mtx.rot.y, wheel->mtx.rot.y, scale);
         ScaleVector(&wheel->mtx.rot.z, wheel->mtx.rot.z, scale);

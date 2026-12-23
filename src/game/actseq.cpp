@@ -1378,8 +1378,8 @@ int Obstacle_ASE::Begin(int reverse) {
                     Lerp(dir1.z, dir2.z, direction_fraction));
             f32 speed = Lerp(speed1, speed2, speed_fraction);
             ValV3 vel(0.0f, 0.0f, 0.0f);
-            if (FAbs(PSVECDotProduct(&dir, &dir)) <= __float_epsilon[0] ||
-                FAbs(speed) <= __float_epsilon[0]) {
+            if (FAbs(PSVECDotProduct(&dir, &dir)) <= FLT_EPSILON ||
+                FAbs(speed) <= FLT_EPSILON) {
                 bodies[i]->SetAwake(1);
             } else {
                 PSVECNormalize(&dir, &dir);

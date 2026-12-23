@@ -216,7 +216,7 @@ static inline void CreditUpdateGroup(CreditFontGroupFields* self, f32 delta) {
     for (int index = 0; index < self->glyphs.count;) {
         CreditGlyphFields* glyph = self->glyphs.At(index);
         glyph->remaining -= delta;
-        if (glyph->remaining < __float_epsilon[0])
+        if (glyph->remaining < FLT_EPSILON)
             self->glyphs.RemoveAt(index);
         else {
             f32& vx = glyph->velocity.x;
@@ -393,7 +393,7 @@ void CreditsFade::Enter(void) {
 }
 
 void CreditsFade::Update(void) {
-    if (FAbs(saved) <= __float_epsilon[0]) {
+    if (FAbs(saved) <= FLT_EPSILON) {
         Finish(0);
         SkipWindowCloseSound();
     }
@@ -421,7 +421,7 @@ CreditBackgroundFields::~CreditBackgroundFields() {
 extern "C" CreditBackgroundFields* GetCreditBackground(void) { return gCreditBackground; }
 
 extern "C" void SpawnCreditsFire(f32 x, f32 y) {
-    if ((f32)__fabs((f64)GetUIFrameTime()) <= __float_epsilon[0]) return;
+    if ((f32)__fabs((f64)GetUIFrameTime()) <= FLT_EPSILON) return;
     f32 screenX, screenY;
     CalculateScreenPosition(&screenX, &screenY, (int)x, (int)y);
     screenX += x - (f32)(int)x;
@@ -526,7 +526,7 @@ void CreditsKeyEnabler::Enter(void) {
 
 void CreditsKeyEnabler::Update(void) {
     ResetCreditsPageHoldTime();
-    if (remaining > __float_epsilon[0]) remaining -= GetUIFrameTime();
+    if (remaining > FLT_EPSILON) remaining -= GetUIFrameTime();
     else done = 1;
 }
 

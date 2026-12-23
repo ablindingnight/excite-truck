@@ -1163,7 +1163,7 @@ void UpdateAIDrivingConditions(AIDriver* driver) {
         driver->spinout_pending = 0;
         StartCarSpinout(driver->body);
     }
-    if (!(FAbs(driver->body->damage) <= __float_epsilon[0])) {
+    if (!(FAbs(driver->body->damage) <= FLT_EPSILON)) {
         LogAiDriverState(driver, "i am damaged");
     }
     PickAiSideOffset(driver, 0.0f);
@@ -2240,7 +2240,7 @@ void UpdateAiCarControls(AIDriver* d) {
         CarBody* c = d->body;
         f32 speed = PSVECDotProduct(&c->mtx.rot.z, &c->vel);
         grip = LerpRange(Mph(3.0f) + d->drive.target.speed, Mph(8.0f) + d->drive.target.speed, 0.0f, 1.0f, speed);
-        if (AbsFloat(d->drive.target.speed) <= __float_epsilon[0]) {
+        if (AbsFloat(d->drive.target.speed) <= FLT_EPSILON) {
             brake = 1.0f;
         }
     }

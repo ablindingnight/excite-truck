@@ -18,7 +18,7 @@
 // Scales the vector to the given length (unless it is nearly zero).
 static inline void SetLength(ValVec3* v, f32 len) {
     f32 m = PSVECMag(v);
-    if (FAbs(m) <= __float_epsilon[0]) {
+    if (FAbs(m) <= FLT_EPSILON) {
         return;
     }
     f32 s = len / m;

@@ -59,7 +59,7 @@ inline s32 CarBody::Air(void) const { return airborne; }
 // True when x is 0 but for rounding. nearzero.h has the same test in another spelling; both exist in the game.
 inline int NearZero(f32 x) {
     f64 d = __fabs(x);
-    if ((f32)d <= __float_epsilon[0]) {
+    if ((f32)d <= FLT_EPSILON) {
         return 1;
     }
     return 0;
@@ -989,7 +989,7 @@ public:
 
 struct CarHit {
     CarHit(void) { timer = 0.0f; }
-    bool Active(void) const { return timer > __float_epsilon[0]; }
+    bool Active(void) const { return timer > FLT_EPSILON; }
     f32 timer;  // offset 0x0
     f32 mag;    // offset 0x4
 };
@@ -1003,7 +1003,7 @@ public:
         if (wrecked) {
             return 0x7FFFFFFF;
         }
-        if (completed_hit_magnitude > __float_epsilon[0]) {
+        if (completed_hit_magnitude > FLT_EPSILON) {
             return completed_hit_magnitude;
         }
         return active_hit_magnitude;
@@ -1042,10 +1042,10 @@ public:
             }
         }
         r = 0.0f;
-        if (active_hit_magnitude > __float_epsilon[0]) {
+        if (active_hit_magnitude > FLT_EPSILON) {
             Show();
             Refresh();
-            if (completed_hit_magnitude > __float_epsilon[0]) {
+            if (completed_hit_magnitude > FLT_EPSILON) {
                 f32 pts = Points(Rank());
                 Score(&pts);
                 Hide();
@@ -1056,7 +1056,7 @@ public:
     }
     virtual void Stop(const CarBody* race_car) {
         s32 n;
-        if (active_hit_magnitude > __float_epsilon[0]) {
+        if (active_hit_magnitude > FLT_EPSILON) {
             f32 pts = Points(Rank());
             Score(&pts);
             Hide();
@@ -1410,7 +1410,7 @@ inline f32 ThrowTracker::Rate(const CarBody* race_car) {
 
 inline f32 SpinTracker::Rate(const CarBody* race_car) {
     f32 r;
-    if (!(FAbs(angle) <= __float_epsilon[0])) {
+    if (!(FAbs(angle) <= FLT_EPSILON)) {
         spins += rolls;
         if (Round(angle) > 0) {
             int add = rolls ? 0 : Round(angle);

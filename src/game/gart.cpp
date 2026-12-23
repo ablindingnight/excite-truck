@@ -31,7 +31,7 @@ const char* GetStringTableEntry(StringTable* t, int row, int lang);
 }
 
 static inline int NearZero(f32 x) {
-    if (FAbs(x) <= __float_epsilon[0]) {
+    if (FAbs(x) <= FLT_EPSILON) {
         return 1;
     }
     return 0;

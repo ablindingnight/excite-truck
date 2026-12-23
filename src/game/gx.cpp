@@ -246,7 +246,6 @@ GPMetric gGPMetrics[6] = {
     {5, "XF XFrm", 0x15, "Clock", 1},        {6, "XF Lit", 0x15, "Clock", 1},
 };
 
-#define FEPS (*(f32*)__float_epsilon)
 
 PointLight gGxPointLights[7];
 GXLightObj gGxLightObjs[7];
@@ -781,7 +780,7 @@ void BeginGxFrame(void) {
     GXInvalidateVtxCache();
     GXSetDrawSync(1);
     gGxFrame++;
-    if (!gGxFog.range && !(FAbs(gGxFog.depth) <= FEPS)) {
+    if (!gGxFog.range && !(FAbs(gGxFog.depth) <= FLT_EPSILON)) {
         gGxFog.range = 1;
         gGxFog.dirty = 1;
     }
@@ -869,7 +868,7 @@ void SetGxFogColor(u8 r, u8 g, u8 b) {
 
 void SetFogRange(f32 start, f32 end, f32 depth) {
     gGxFog.start = start;
-    if (!(FAbs(depth) <= FEPS)) {
+    if (!(FAbs(depth) <= FLT_EPSILON)) {
         gGxFog.range = 1;
         gGxFog.end = start + (end - start) / depth;
     } else {

@@ -47,7 +47,6 @@ struct HighScore;
 #include "game/gradesched.h"
 
 extern "C" {
-extern f32 __float_max[];  // FLT_MAX (MSL)
 }
 
 
@@ -565,7 +564,7 @@ void UpdateRecordAnimation(Results* r, StatsModule* m) {
         if (rec.HasValue()) {
             FormatRaceTime(r->recordTime.s, 20, rec.GetValue());
         } else {
-            FormatRaceTime(r->recordTime.s, 20, -__float_max[0]);
+            FormatRaceTime(r->recordTime.s, 20, -FLT_MAX);
         }
     }
     FormatIntegerBuffer(r->score.s, 20, gStatsModule->score);
@@ -573,7 +572,7 @@ void UpdateRecordAnimation(Results* r, StatsModule* m) {
     if (gStatsModule->hasTime) {
         FormatRaceTime(r->time.s, 20, gStatsModule->time);
     } else {
-        FormatRaceTime(r->time.s, 20, -__float_max[0]);
+        FormatRaceTime(r->time.s, 20, -FLT_MAX);
     }
     StatsGetHighScoreCount(IdentGetCurrentSlot(), m->desc.event, m->desc.difficulty);
     for (int i = 0; i < 5; i++) {
@@ -586,7 +585,7 @@ void UpdateRecordAnimation(Results* r, StatsModule* m) {
         } else {
             row->score.Set("-");
             row->grade.Set("-");
-            FormatRaceTime(row->time.s, 20, -__float_max[0]);
+            FormatRaceTime(row->time.s, 20, -FLT_MAX);
         }
     }
     r->name.Set(IdentGetSlotName(IdentGetCurrentSlot()));
@@ -630,7 +629,7 @@ void UpdateRecordAnimation(Results* r, StatsModule* m) {
         break;
     case 2: {
         r->t = MinF(1.0f, 5.0f / 59.94f + r->t);
-        if (FAbs(r->t - 1.0f) <= __float_epsilon[0]) {
+        if (FAbs(r->t - 1.0f) <= FLT_EPSILON) {
             r->state = 3;
         }
         break;

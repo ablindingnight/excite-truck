@@ -13,7 +13,7 @@ extern "C" {
 
 int HasOppositeSigns(f32 a, f32 b) { return a * b < 0.0f; }
 
-int IsCatchupNearZero(f32 x) { return FAbs(x) <= 10.0f * __float_epsilon[0]; }
+int IsCatchupNearZero(f32 x) { return FAbs(x) <= 10.0f * FLT_EPSILON; }
 
 
 int SolveQuadraticMotion(const Motion* m, f32* t, f32* miss) {

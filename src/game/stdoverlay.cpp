@@ -275,7 +275,7 @@ inline void OverheatOverlay::Draw(int player, int unused) {
 
     hot = truck->overheatTime > 0.0f;  // heat
     if (hot) {
-        if (!((f32)fabs(s->level - 1.0f) <= __float_epsilon[0])) {
+        if (!((f32)fabs(s->level - 1.0f) <= FLT_EPSILON)) {
             s->start = gPhysicsTime;
         }
         s->level = 1.0f;

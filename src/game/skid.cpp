@@ -107,7 +107,7 @@ void ResetSkidMarks(void) {
 
 void CompactActiveSkidStrips(void) {
     if (gSkidMarksReady) {
-        if (!(FAbs(GetWorldFrameTime()) <= __float_epsilon[0])) {
+        if (!(FAbs(GetWorldFrameTime()) <= FLT_EPSILON)) {
             CompactSkidStrips();
         }
     }
@@ -368,7 +368,7 @@ void UpdateWheelSkid(const EfxEntry* car_entry, int wi, f32 now) {
 }
 
 void UpdateSkidMarks(const EfxEntry* car_entry, int n) {
-    if (FAbs(GetWorldFrameTime()) <= __float_epsilon[0]) {
+    if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
         return;
     }
     f32 maxd = 40000.0f;

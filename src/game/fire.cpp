@@ -413,7 +413,7 @@ void DrawFireEffects(int) {
 }
 
 void UpdateFireEffects(void) {
-    if (FAbs(GetWorldFrameTime()) <= __float_epsilon[0]) {
+    if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
         return;
     }
     gEngineFireManager->Update();
@@ -508,8 +508,8 @@ int RingFireMan::Snap(FireRing* ring, const ValVec3* pos, const ValVec3* d1, con
     EndProfileZone();
     SubtractVec3(&e1, first_end, p);
     SubtractVec3(&e2, second_end, p);
-    if (FAbs(PSVECDotProduct(&e1, &e1)) <= __float_epsilon[0] ||
-        FAbs(PSVECDotProduct(&e2, &e2)) <= __float_epsilon[0]) {
+    if (FAbs(PSVECDotProduct(&e1, &e1)) <= FLT_EPSILON ||
+        FAbs(PSVECDotProduct(&e2, &e2)) <= FLT_EPSILON) {
         return 0;
     }
     ring->patch_center.x = p.x;
@@ -859,7 +859,7 @@ void BigRingMan::Free(BigRing* ring) {
 }
 
 void BigRingMan::Tick(BigRing* ring, f32 now) {
-    if (ring->t > 1.0f - __float_epsilon[0]) {
+    if (ring->t > 1.0f - FLT_EPSILON) {
         RVec3 velocity(0.0f, 0.0f, 0.0f);
         for (int i = 0; i < ring->count; i++) {
             f32 f = GetRandomFloatInRange(0, 0.0f, 1.0f);
@@ -1016,7 +1016,7 @@ void BoostFireMan::Reset(void) {
 
 void BoostFireMan::Update(int car_index, const EfxCar* car, f32 dt, f32 dist) {
     BoostEntry* boost_entry = Entry(car_index);
-    if (!((f32)__fabs(car->damage) <= __float_epsilon[0])) {
+    if (!((f32)__fabs(car->damage) <= FLT_EPSILON)) {
         boost_entry->active = 0;
         boost_entry->t = 0.0f;
     }
@@ -1399,7 +1399,7 @@ int HandleBoostFireEvent(const void* ev) {
 
 void UpdateFireCarEffects(const EfxEntry* car_entry, int n) {
     f32 dt = GetWorldFrameTime();
-    if (FAbs(dt) <= __float_epsilon[0]) {
+    if (FAbs(dt) <= FLT_EPSILON) {
         return;
     }
     for (int i = 0; i < n; car_entry++, i++) {

@@ -786,7 +786,7 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
             low = IntBitsToFloat((s32)(PtrInt)range->arg1);
             high = IntBitsToFloat((s32)(PtrInt)range->arg2);
         }
-        if (FAbs(low - high) <= __float_epsilon[0]) {
+        if (FAbs(low - high) <= FLT_EPSILON) {
             break;
         }
         if (!desc->field9c) {
