@@ -1506,8 +1506,7 @@ void ZoneMaster::DrawBonus(int p, ZoneCar* zone_car) const {
         {
             ArtElem star;
             star = *mainLyt->FindArt("bonus_star_art");
-            star.pos.x = pie->pos.x;
-            star.pos.y = pie->pos.y;
+            star.pos = pie->pos;
             CenterArtElem(&star);
             ScaleArtElemAroundCenter(&star, k);
             DrawArtElem(&star, LerpPackedColor(0xFFFFFF, 0xFFFFFFFF, LerpRange(0.2f, 0.0f, 1.0f, 0.0f, a)),

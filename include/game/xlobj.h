@@ -25,10 +25,8 @@ struct Item : BlockList<u16*, 4> {
 
 struct Shadow : Item {
     void GetBounds(V2* lo, V2* hi) {
-        lo->x = this->lo.x;
-        lo->y = this->lo.y;
-        hi->x = this->hi.x;
-        hi->y = this->hi.y;
+        *lo = this->lo;
+        *hi = this->hi;
     }
     void SetMatrix(const V2* side, const V2* along, const V2* origin);
     void SetFrame(const V2* side, const V2* along, const V2* origin);

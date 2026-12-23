@@ -256,8 +256,7 @@ inline void CreditFontGroupFields::Spawn(const ValPoint& position) {
     if (elapsed > (1.0f) && glyphs.HasRoom()) {
         elapsed -= (1.0f);
         CreditGlyphFields* glyph = glyphs.Add();
-        glyph->position.x = position.x;
-        glyph->position.y = position.y;
+        glyph->position = position;
         f32 angle = GetRandomFloatInRange(6, desc.angleMin, desc.angleMax);
         f32 speed = GetRandomFloatInRange(6, desc.speedMin, desc.speedMax);
         glyph->velocity.x = speed * (f32)cos((f64)angle);

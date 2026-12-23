@@ -590,8 +590,7 @@ inline void CrushMaster::LoadOverlays(void) {
                 {
                     ValPoint pt = spawn_node->GetPoint(name);
                     V2* spawn_pos = &spawns.data[spawns.count++];
-                    spawn_pos->x = pt.x;
-                    spawn_pos->y = pt.y;
+                    *spawn_pos = pt;
                 }
             }
         }

@@ -206,10 +206,8 @@ int LineFollower::Step(const V2* position) {
                 if (s->ilpos == 0) {
                     r = 0;
                 }
-                pos.x = s->pos.x;
-                pos.y = s->pos.y;
-                dir.x = s->dir.x;
-                dir.y = s->dir.y;
+                pos = s->pos;
+                dir = s->dir;
                 off.x = position->x - pos.x;
                 off.y = position->y - pos.y;
                 a = Dot2D(dir.x, dir.y, off.x, off.y) / s->len;

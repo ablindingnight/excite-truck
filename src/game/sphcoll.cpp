@@ -1730,7 +1730,7 @@ void AttachedSphereShape::UpdatePosition(void) {
     // Apply the attachment lift and the sphere's actual lateral offset.
     t.y += 0.06f + radius + attachmentHeight;
     t.x += this->attachment_offset_x;
-    this->center.Set(t.x, t.y, t.z);
+    this->center = t;
     if (this->owner) {
         AddCollVolumeOffset(this->owner, &this->center);
     }

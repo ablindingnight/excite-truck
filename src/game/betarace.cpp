@@ -2400,8 +2400,7 @@ inline void BetaMaster::LoadPuddles(void) {
                     break;
                 }
                 ValPoint pt = n->GetPoint(buf);
-                pts[k].x = pt.x;
-                pts[k].y = pt.y;
+                pts[k] = pt;
                 c.x += pts[k].x;
                 c.y += pts[k].y;
             }

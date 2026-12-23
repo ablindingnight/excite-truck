@@ -231,8 +231,7 @@ void TransformPoint2DToWorld(V2* out, const V2* in, const ValMatrix* frame) {
     r.y += dir.y * inputY;
     r.x += org.x;
     r.y += org.y;
-    out->x = r.x;
-    out->y = r.y;
+    *out = r;
 }
 
 void TransformPointToLocalXZ(V2* out, const V2* in, const ValMatrix* frame) {
@@ -1037,8 +1036,7 @@ static inline void ChaseLineTargets(AIDriver* driver, AITarget* target) {
 void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 t) {
     f32 ahead = InitialTargetDistance(driver, target);
     driver->TargetLineAhead(ahead, target, &target->speed, &driver->aim.offset);
-    driver->aim.pos.x = target->x;
-    driver->aim.pos.y = target->y;
+    driver->aim.pos = *target;
     driver->aim.valid = 1;
     driver->TargetLineAhead(0.65f * ahead, 0, &target->speed, 0);
     target->speed = target->speed * GetAiDriverSkill(driver);
@@ -1349,12 +1347,10 @@ void UpdateAiLineState(AIDriver* driver) {
         il.Dir(&dir);
         f32 inv = 1.0f / (f32)sqrt(Len2(dir.x, dir.y));
         ScaleVector2f(&dir, &dir, inv);
-        driver->drive.linePos.x = pos.x;
-        driver->drive.linePos.y = pos.y;
+        driver->drive.linePos = pos;
         driver->drive.lineSide.x = dir.y;
         driver->drive.lineSide.y = -dir.x;
-        driver->drive.lineDir.x = dir.x;
-        driver->drive.lineDir.y = dir.y;
+        driver->drive.lineDir = dir;
     }
 }
 
@@ -1791,8 +1787,7 @@ void SteerAIAroundObstacles(AIDriver* driver, V2* target_pos) {
             t = MaxF(t, lo);
             driver->times.last_obstacle_time = t;
             driver->obstacle_offset = DotVec2Difference(&dir, &hit, target_pos);
-            target_pos->x = hit.x;
-            target_pos->y = hit.y;
+            *target_pos = hit;
             if (driver->now.speed > 40.0f) {
                 driver->flags |= 0x40;
             }
