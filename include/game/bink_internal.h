@@ -360,7 +360,7 @@ typedef struct BinkAudio8011 {
 } BinkAudio8011;
 void BinkAudioDecompress(BinkAudio8011 *decoder, s16 **out, u32 *outLen, u8 *src, u8 **next);
 u32 ExpandBink(void *video, PtrInt blockMap, s32 blocksWide, s32 *data, s32 keyframe, PtrInt bufs, s32 flags, s32 videoFlags);
-void inittimer(void *arg0);
+void inittimer(StreamPlayer *p);
 void checksound(StreamPlayer *player);
 
 extern void *gBinkCallbackHandler;
@@ -372,8 +372,8 @@ void BinkNextFrame(StreamPlayer *player);
 void BinkClose(StreamPlayer *player);
 s32 BinkPause(StreamPlayer *player, s32 paused);
 s32 BinkSetSoundOnOff(StreamPlayer *player, s32 enabled);
-void timeframe(void *arg0, s32 arg1);
-void endframe(void *arg0, s32 arg1);
+void timeframe(StreamPlayer *p, s32 arg1);
+void endframe(StreamPlayer *p, s32 arg1);
 void GotoFrame(struct StreamPlayer *player, s32 next);
 u32 dosilence(struct StreamTrack *track);
 s32 RADTimerRead(void);
@@ -493,7 +493,7 @@ extern s32 gBinkReadBufferSize;     // read buffer size override (-1 = none)
 extern s32 gBinkReaderStartArgOverride;     // reader start argument override (-1 = none)
 extern s32 gBinkSoundTrackCount;     // number of requested sound tracks
 extern s32 gBinkSoundTrackIds[];   // requested sound track ids
-extern s32 (*gBinkOpenReader)(void *reader, void *name, u32 flags);  // one-shot reader override
+extern s32 (*gBinkOpenReader)(BinkIO8011 *io, const char *name, u32 flags);  // one-shot reader override
 typedef s32 (*BinkSoundOpen8011)(StreamTrack *t, u32 rate, s32 bits, s32 chans, u32 flags, struct StreamPlayer *p);
 
 #ifndef __cplusplus  /* PORT: C++ units get the C library's void* memset */

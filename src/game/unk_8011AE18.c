@@ -109,7 +109,7 @@ void read_rle_samples(f32 *arg0, s32 arg1, void *reader, f32 *arg3, PtrInt arg4)
         negativeScale = -scale;
     }
 
-    out = (f32 *)((u8 *)arg0 + 8);
+    out = arg0 + 2;
     sampleIndex = 2U;
     while (sampleIndex < (u32)arg1) {
         if (bitsLeft == 0) {
@@ -521,7 +521,7 @@ void call_callbacks(RadCbHandler *handler) {
 void RAD_callback_timer(OSAlarm *alarm) {
     RadCbHandler *h;
     s32 old;
-    h = (RadCbHandler *)((u8 *)alarm - 8);  // the handler holding this alarm (RadCbHandler::alarm)
+    h = (RadCbHandler *)((u8 *)alarm - offsetof(RadCbHandler, alarm));  // the handler holding this alarm
     if (h != 0 && h->list != 0) {
         old = OSEnableInterrupts();
         call_callbacks(h);

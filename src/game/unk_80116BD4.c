@@ -107,9 +107,9 @@ s32 RADTimerRead(void) {
     return delta + ms;
 }
 // Allocates `size` bytes for player p, counting them (plus allocator overhead) in its memory total.
-void *bpopmalloc(void *p, s32 size) {
+void *bpopmalloc(StreamPlayer *p, s32 size) {
     u32 overhead = GetBinkPushedTotal();
-    ((StreamPlayer *)p)->memUsed += size + overhead;
+    p->memUsed += size + overhead;
     return popmalloc(size);
 }
 
@@ -136,7 +136,7 @@ s32 BinkSetSoundSystem(PtrInt (*arg0)(PtrInt), PtrInt arg1) {
         func = arg0;
         gBinkSoundSystemOpen = arg0;
     }
-    if ((UPtrInt)func != (UPtrInt)arg0) {
+    if (func != arg0) {
         if (gBinkOpenCount == 0) {
             gBinkSoundSystemOpen = arg0;
         } else {
@@ -247,8 +247,7 @@ void checksound(StreamPlayer *player) {
     }
 }
 
-void inittimer(void* arg0) {
- StreamPlayer *p = (StreamPlayer *)arg0;
+void inittimer(StreamPlayer *p) {
  if(p->startTime==0) {
   s32 value=RADTimerRead();
   s32 count=p->decoded_frame_count;
@@ -374,7 +373,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     StreamPlayer local;
     s32 fromMemory;
     StreamPlayer *p;
-    s32 (*open)(void *reader, void *name, u32 flags);
+    s32 (*open)(BinkIO8011 *io, const char *name, u32 flags);
     s32 startArg;
     u32 i;
     u32 track;
@@ -384,7 +383,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     void *buf;
 
     // Open the Bink stream (or memory buffer) and validate its header.
-    open = (s32 (*)(void *, void *, u32))BinkFileOpen;
+    open = BinkFileOpen;
     if (!(flags & 0x4000)) {
         gBinkSoundTrackCount = 1;
         gBinkSoundTrackIds[0] = 0;
@@ -889,8 +888,7 @@ s32 BinkDoFrame(StreamPlayer *player) {
     return 0;
 }
 
-void timeframe(void *arg0, s32 arg1) {
-    StreamPlayer *p = (StreamPlayer *)arg0;
+void timeframe(StreamPlayer *p, s32 arg1) {
     s32 lastEnd = p->frameEnd;
     if (lastEnd != 0) {
         s32 total = p->between_frame_time;
@@ -979,8 +977,7 @@ void BinkClose(StreamPlayer *player) {
     }
 }
 
-void endframe(void *arg0, s32 arg1) {
-    StreamPlayer *p = (StreamPlayer *)arg0;
+void endframe(StreamPlayer *p, s32 arg1) {
     s32 start = p->frame_profile_start;
     if (start != 0) {
         u32 longest = p->slowest_frame_time;
@@ -1095,7 +1092,7 @@ u8 gBinkError[0x100];
 
 /* .sbss owned by this unit (0x8055DEC0-0x8055DEE0), in REVERSE address order: this C unit emits globals last-defined first. */
 s32 gBinkFrameRateDen;
-s32 (*gBinkOpenReader)(void *reader, void *name, u32 flags);
+s32 (*gBinkOpenReader)(BinkIO8011 *io, const char *name, u32 flags);
 void *gBinkCallbackHandler;
 s32 gBinkOpenCount;
 PtrInt gBinkSoundTrackOpen;
