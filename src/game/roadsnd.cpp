@@ -21,9 +21,6 @@ extern "C" {
 
 #include "game/roadsound.h"
 
-static char RoadSoundTag[] = "roadsnd";
-static char RoadSoundType[] = "sound";
-
 // Adds the voice one "sound" node of roadsnd.val describes. Name unproven.
 inline void RoadSound::AddSound(ValueNode* node) {
     RoadSoundEntry* e;
@@ -54,7 +51,7 @@ inline RoadSound::RoadSound(CarBody* car) {
     count = 0;
     table = LoadValueTable("roadsnd.val");
     for (i = 0; (node = table->GetChild(i)) != NULL; i++) {
-        if (strcmp(node->GetName(), RoadSoundType) == 0) {
+        if (strcmp(node->GetName(), "sound") == 0) {
             AddSound(node);
         }
     }
@@ -70,7 +67,7 @@ void RoadSoundShutdown(void) {}
 
 void RoadSoundRaceLoad(void) {}
 
-RoadSound* CreateRoadSound(CarBody* car) { return new (RoadSoundTag) RoadSound(car); }
+RoadSound* CreateRoadSound(CarBody* car) { return new ("roadsnd") RoadSound(car); }
 
 }  // extern "C"
 

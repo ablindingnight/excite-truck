@@ -155,16 +155,14 @@ void InitializeSoundMenu(void) {
 }
 
 void ShowSoundMenu(const char* layout) {
-    static char qualities[] = "Low\0Medium\0High\0";
-    static char raceMusic[] = "In-Game Music Off\0In-Game Music On\0\0";
     LoadAudioSettings();
     f32 music = gOptionsMusicVolume;
     if (!gOptionsMusicEnabled) {
         music = 0.0f;
         gOptionsMusicVolume = music;
     }
-    const char* qualityChoices = qualities;
-    const char* musicChoices = raceMusic;
+    const char* qualityChoices = "Low\0Medium\0High\0";
+    const char* musicChoices = "In-Game Music Off\0In-Game Music On\0\0";
     s32 mixer = GetCurrentMixerIndex();
     char mixerName[0x100];
     SoundOptions opts(&gOptionsEffectsVolume, &gOptionsMusicVolume, &gOptionsSoundQuality, &mixer, mixerName,
