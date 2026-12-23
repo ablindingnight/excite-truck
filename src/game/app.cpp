@@ -59,10 +59,10 @@ extern "C" {
 
 void InstallMemCardDialogs(void);
 void ZoneInit(void);
-void fn_802789A8(void);
-void fn_802789AC(void);
+void OnAppInit(void);
+void OnAppMemCardCallbacksSet(void);
 
-void fn_802789B0(void);
+void OnAppShutdown(void);
 void ZoneShutdown(void);
 void RemoveMemCardDialogs(void);
 void fn_8000D878(void);
@@ -160,7 +160,7 @@ void AppInit(void) {
     RecordManagerBegin();
     RepInit();
     UnlocksInit();
-    fn_802789A8();
+    OnAppInit();
     RoadSoundInit();
     KeepSystemAlive();
     LoadingInitHook();
@@ -173,7 +173,7 @@ void AppInit(void) {
     MemCardSetOutOfRoomCallback(ShowOutOfRoomDialog);
     MemCardSetNotFoundCallback(ShowMemoryCardNotFoundDialog);
     MemCardSetCorruptSettingsCallback(ShowSettingsCorruptDialog);
-    fn_802789AC();
+    OnAppMemCardCallbacksSet();
     KeepSystemAlive();
     ClearKeyQueue();
     PlayAttractMovie();
@@ -189,7 +189,7 @@ void AppShutdown(void) {
     UIEnd();
     LoadingShutdownHook();
     RoadSoundShutdown();
-    fn_802789B0();
+    OnAppShutdown();
     UnlocksShutdown();
     RepShutdown();
     HandleAppShutdown();

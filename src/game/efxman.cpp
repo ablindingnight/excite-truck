@@ -78,9 +78,9 @@ void UpdateSmoke(void);
 void InitializeSunFlare(void);
 void FreeSunFlare(void);
 void HideSunFlares(void);
-void fn_8029605C(void);
-void fn_80296060(void);
-void fn_80296064(void);
+void OnEfxInit(void);
+void OnEfxReset(void);
+void OnEfxFree(void);
 void InitFireModule(void);
 void InitializeFireSystems(void);
 void ReleaseFireResources(void);
@@ -138,7 +138,7 @@ void InitEfxSystems(RaceSetup* a) {
     ClearChunkSystems();
     InitShadowVolumes(a);
     InitFireModule();
-    fn_8029605C();
+    OnEfxInit();
     ResetArtTiming();
 }
 
@@ -194,7 +194,7 @@ void FreeAllEfx(void) {
     EndChunkSpins();
     ForgetLineTexture();
     FreeWaterPools();
-    fn_80296064();
+    OnEfxFree();
     ReleaseFireResources();
     FreeCarLights();
     ShutdownSkidMarks();
@@ -214,7 +214,7 @@ void ResetAllEfx(void) {
     ResetSkidMarks();
     HideSunFlares();
     ResetCarLights();
-    fn_80296060();
+    OnEfxReset();
     ResetEmittersAndTints();
     ResetChunkSystems();
     ResetTerrainTrails();

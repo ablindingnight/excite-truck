@@ -469,9 +469,9 @@ void CheckStackOverrun(void) {
     }
 }
 
-void fn_802E2A54(void) {}
+void OnKernelInit(void) {}
 
-void fn_802E2A58(void) {}
+void OnKernelShutdown(void) {}
 
 void CallHooksBegin(void);
 void InitScratchBuffer(void);
@@ -492,7 +492,7 @@ int KernelInit(void) {
     FileInit();
     InitScratchBuffer();
     LogBuildInfo();
-    fn_802E2A54();
+    OnKernelInit();
     InitializeMemorySystem(0x2000000);
     InitializeSystemConfig();
     InitStreamFile();
@@ -531,7 +531,7 @@ void ShutdownSystems(void) {
     StrmEnd();
     SystemConfigEnd();
     ShutdownMemorySystems();
-    fn_802E2A58();
+    OnKernelShutdown();
     CloseLogFile();
     ScratchEnd();
     FileShutdown();

@@ -10,10 +10,10 @@
 
 extern "C" {
 
-void fn_802789A8(void) {}
+void OnAppInit(void) {}
 
-void fn_802789AC(void) {}
+void OnAppMemCardCallbacksSet(void) {}
 
-void fn_802789B0(void) {}
+void OnAppShutdown(void) {}
 
 }  // extern "C"

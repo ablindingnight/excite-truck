@@ -12,11 +12,11 @@ LightSet::LightSet(void) {}
 
 extern "C" {
 
-void fn_8029605C(void) {}
+void OnEfxInit(void) {}
 
-void fn_80296060(void) {}
+void OnEfxReset(void) {}
 
-void fn_80296064(void) {}
+void OnEfxFree(void) {}
 
 int Mode11Key(int) { return 0; }
 
