@@ -2193,26 +2193,19 @@ Input::~Input(void) {
 void Input::DrawCanvas(void* context) {
     int cursorX;
     int cursorY;
-    int initialTop;
-    int imageTop;
-    int finalTop;
-    int initialLeft;
-    int imageLeft;
-    int finalLeft;
+    int x, y;
 
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
-    initialLeft = left;
-    initialTop = top;
-    SetCanvasClip(context, initialLeft, initialTop, initialLeft + Width(), bottom);
+    x = left;
+    y = top;
+    SetCanvasClip(context, x, y, x + Width(), bottom);
     UIWidget::DrawCanvas(context);
     if (second != 0) {
-        imageTop = top;
-        imageLeft = left;
-        DrawClippedImageH((gxCanvas*)context, second, imageLeft, imageTop, Width(), 0);
+        DrawClippedImageH((gxCanvas*)context, second, Left(), Top(), Width(), 0);
     }
-    finalLeft = left;
-    finalTop = top;
-    SetCanvasClip(context, finalLeft, finalTop, finalLeft + Width(), bottom);
+    x = left;
+    y = top;
+    SetCanvasClip(context, x, y, x + Width(), bottom);
     DrawStyledTextWithEffects(font, left, top, buffer, focused != 0);
     if ((int) focused != 0) {
         CalculateTextCursorPosition(font, buffer, cursor, &cursorX, &cursorY);
