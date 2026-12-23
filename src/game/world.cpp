@@ -1060,8 +1060,7 @@ void LoadRaceWalls(RaceSetup* setup) {
                         c.Set(Lerp(cur.x, prev.x, 0.5f),
                               Lerp(cur.y, prev.y, 0.5f),
                               Lerp(cur.z, prev.z, 0.5f));
-                        // Complete the real midpoint-to-origin operation before tangent installation,
-                        // as the freshly exact Path position producer/consumer operation does.
+                        // The midpoint is the origin; the tangent is set below.
                         mtx.pos = c;
                         mtx.rot.z.x = cur.x - prev.x;
                         mtx.rot.z.y = 0.0f;
