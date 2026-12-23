@@ -682,7 +682,7 @@ void ReleaseModelInfo(ModelInfo* model) {
     ReleaseResourceWithCallback(model, ReleaseModelSurfaces, model);
 }
 
-void fn_802C6C30(void) {}
+void OnDashboardGaugesInitialized(void) {}
 
 ModelInfo* GetModelInfo(s32 i) {
     return GetModelInfoByIndex(i);

@@ -1125,7 +1125,7 @@ int CheckKioskKeys(int*) {
     u16 keys[5] = {kKeyUp, kKeyDown, kKeyLeft, kKeyRight, 0};
     if (MatchKeySequence(keys)) {
         SetMenuMusicScale(0.0f);
-        fn_8020C918(1);
+        OnKioskKeySequenceMatched(1);
     }
     return 0;
 }

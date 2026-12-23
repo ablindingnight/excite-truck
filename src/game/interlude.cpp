@@ -821,7 +821,7 @@ void ResetInterlude(void) {
         gInterludeActive = 0;
     } else {
         if (gInterludeSongNonOverlapping) {
-            fn_8020C8FC();
+            OnInterludeSongCut();
             StopInterludeSong();
             gInterludeSongNonOverlapping = 0;
         }
@@ -958,7 +958,7 @@ void debug_event(void) {
             case kIlSoundMusic:
                 DebugPrint("interlude: song %u (I:%d, O:%d)", snd->sample, snd->imm, snd->overlap);
                 if (snd->imm) {
-                    fn_8020C8FC();
+                    OnInterludeSongCut();
                 }
                 if (snd->sample == 0xFFFFFFFF) {
                     StopInterludeSong();

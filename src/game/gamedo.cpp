@@ -71,7 +71,7 @@ int GetRollCallPlayerCount(void);
 void ResetRollCall(void);
 void GetRollCallPlayer(int id, u32* car, u32* color, s32* slot);
 
-void fn_8023B5E0(void);
+void OnRollCallPlayersInitialized(void);
 
 }
 
@@ -248,7 +248,7 @@ void LoadRaceModeEves(const char* name, int headToHead) {
     } else {
         while (MenuDoRollCall(headToHead) != 1) {
             InitializePlayers();
-            fn_8023B5E0();
+            OnRollCallPlayersInitialized();
         }
     }
     ResetLeaguePlayers();

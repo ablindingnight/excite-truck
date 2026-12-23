@@ -5,6 +5,6 @@
 
 extern "C" {
 
-void fn_8023B5E0(void) {}
+void OnRollCallPlayersInitialized(void) {}
 
 }  // extern "C"

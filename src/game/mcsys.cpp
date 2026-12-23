@@ -84,7 +84,7 @@ void AddMemCardChunk(u32 cookie, u32 version, void* data, s32 size, void (*cb)(i
     c->cb = cb;
 }
 
-void fn_802E6CA4(int) {}
+void OnLoadMemoryCardSystem(int) {}
 
 u32 GetMemCardFileSize(void);
 int FindMemCardChunk(u32 cookie, u32 version, s32 size);

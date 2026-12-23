@@ -12,10 +12,10 @@ void ResetRaceMusic(void);
 void UpdateMusicState(void);
 void PlayInterludeSong(u32 unused);
 void StopInterludeSong(void);
-void fn_8020C8FC(void);
+void OnInterludeSongCut(void);
 void SetMenuMusicVolume(f32 volume);
 void SetRaceMusicFadeTarget(f32 target);
-void fn_8020C918(int unused);
+void OnKioskKeySequenceMatched(int unused);
 void PlayMenuSong(int unused);
 void LoadTrackMusic(const RaceSetup* setup);
 }

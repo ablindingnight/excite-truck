@@ -8,8 +8,8 @@
 #include "game/rmemcard.h"
 #include "game/vec3_inl.h"
 
-// Address-only name kept private until the function has a proven role.
-extern "C" void fn_801282E8(void);
+// An empty hook in mem.cpp, called once a window is open.
+extern "C" void OnWindowOpened(void);
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/image.h"
@@ -313,7 +313,7 @@ s32 RunWindow(Window* w) {
     PushUiAnimeState();
     OpenWindowWidgets(w);
     CallWindowFade(w, 0, fade, 0.0f);
-    fn_801282E8();
+    OnWindowOpened();
     gWidgetWindowHasResult = 0;
     if (prev) {
         gWidgetWindowResult = 0;

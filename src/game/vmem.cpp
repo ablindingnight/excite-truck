@@ -27,7 +27,7 @@ void CopyStringWithLimit(char* dst, const char* src, int n) {
     SafeStrCopy(dst, src, n);
 }
 
-void fn_802E4CDC(void) {}
+void OnDebugCarLightRead(void) {}
 
 }  // extern "C"
 

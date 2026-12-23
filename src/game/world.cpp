@@ -167,7 +167,7 @@ void OnTrackMapFrame(void);
 void DrawSplitScreenOverlay(void);
 void DrawSunAndFlares(void);
 void DrawWeatherEffects(void);
-void fn_802DB2A4(void);
+void OnDrawWorldFocus(void);
 void DrawGlare(void);
 void DisableFog(void);
 void DrawBoats(void);
@@ -321,7 +321,7 @@ void WorldBeginCommon(RaceSetup* setup) {
     LoadTrackObjectVolumes();
     KeepSystemAlive();
     InitAllDashboardGauges();
-    fn_802C6C30();
+    OnDashboardGaugesInitialized();
     KeepSystemAlive();
     LoadTimerMark("Textures", 1000.0f);
     InitWorldRenderBatches();
@@ -519,7 +519,7 @@ void DrawWorld(int unused, void (*cb)(void)) {
         DrawWeatherEffects();
         k = OptPaTest() ? 0.5f : gWorld->views[0].focus_distance;
         if (k > 0.1f) {
-            fn_802DB2A4();
+            OnDrawWorldFocus();
         }
         DrawGlare();
     }

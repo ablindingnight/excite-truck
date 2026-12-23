@@ -260,7 +260,7 @@ void PlayInterludeSong(u32) {}
 
 void StopInterludeSong(void) {}
 
-void fn_8020C8FC(void) {}
+void OnInterludeSongCut(void) {}
 
 void SetPauseState(u8 paused) { gRaceMusicPaused = paused; }
 
@@ -271,7 +271,7 @@ void SetMenuMusicVolume(f32 volume) {
 
 void SetRaceMusicFadeTarget(f32 target) { gRaceMusicFadeTarget = target; }
 
-void fn_8020C918(int) {}
+void OnKioskKeySequenceMatched(int) {}
 
 void PlayMenuSong(int) {}
 

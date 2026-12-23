@@ -16,7 +16,7 @@ struct CarTint;
 #include "game/halfblack.h"
 
 extern "C" {
-void fn_802E4CDC(void);
+void OnDebugCarLightRead(void);
 }
 
 #include "game/unkstatics16.h"
@@ -136,11 +136,11 @@ int HandleDebugInput(int key) {
         break;
     case 11:
         GetCarLighting();
-        fn_802E4CDC();
+        OnDebugCarLightRead();
         break;
     case 4:
         GetCarDiffuseLightColor();
-        fn_802E4CDC();
+        OnDebugCarLightRead();
         break;
     case 9:
         break;

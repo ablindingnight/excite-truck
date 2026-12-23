@@ -30,7 +30,7 @@ extern "C" {
 
 void LoadMemoryCardSystem(void) {
     fn_802E712C();
-    fn_802E6CA4(1);
+    OnLoadMemoryCardSystem(1);
     MemCardSystemLoad();
 }
 

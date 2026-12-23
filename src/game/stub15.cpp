@@ -7,7 +7,7 @@ extern "C" {
 
 void FinishMListBatches(void) {}
 
-void fn_802DB2A4(void) {}
+void OnDrawWorldFocus(void) {}
 
 u8* AllocMListDL(s32) { return 0; }
 

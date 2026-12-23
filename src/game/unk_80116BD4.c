@@ -983,17 +983,17 @@ void endframe(void *arg0, s32 arg1) {
     StreamPlayer *p = (StreamPlayer *)arg0;
     s32 start = p->frame_profile_start;
     if (start != 0) {
-        u32 longest = p->unk278;
+        u32 longest = p->slowest_frame_time;
         u32 duration = arg1 - start;
         p->frame_profile_start = 0;
         if (duration > longest) {
-            p->unk280 = longest;
-            p->unk284 = p->unk27C;
-            p->unk278 = duration;
-            p->unk27C = p->curSet;
-        } else if (duration > p->unk280) {
-            p->unk280 = duration;
-            p->unk284 = p->curSet;
+            p->slowest2_frame_time = longest;
+            p->slowest2_frame = p->slowest_frame;
+            p->slowest_frame_time = duration;
+            p->slowest_frame = p->curSet;
+        } else if (duration > p->slowest2_frame_time) {
+            p->slowest2_frame_time = duration;
+            p->slowest2_frame = p->curSet;
         }
     }
 }

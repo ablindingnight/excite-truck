@@ -297,10 +297,10 @@ typedef struct StreamPlayer {
     s32 unk26C;                         // 0x26C
     s32 two_frame_duration_ms;                         // 0x270
     s32 frame_profile_start;                         // 0x274
-    u32 unk278;                         // 0x278
-    s32 unk27C;                         // 0x27C
-    u32 unk280;                         // 0x280
-    s32 unk284;                         // 0x284
+    u32 slowest_frame_time;                         // 0x278
+    s32 slowest_frame;                         // 0x27C
+    u32 slowest2_frame_time;                         // 0x280
+    s32 slowest2_frame;                         // 0x284
     s32 running;                        // 0x288
     s32 decode_video;                         // 0x28C
     u32 memUsed;                        // 0x290

@@ -178,7 +178,7 @@ void ShutdownMemorySystems(void) {
 // Stripped from ET; only its string remains.
 void MemVerifyAll(void) { MemDebugMark("MemVerify"); }
 
-void fn_801282E8(void) {}
+void OnWindowOpened(void) {}
 
 void SetMemAlignment(s32 align) { gNextAllocAlign = align; }
 
