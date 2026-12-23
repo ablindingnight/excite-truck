@@ -15,6 +15,7 @@
 
 #include "game/mapcell.h"
 #include "game/round.h"
+#include "game/byteswap.h"
 
 extern "C" {
 u32 GetLayerWeight(short x, short z, int layer);
@@ -70,15 +71,8 @@ void LoadFanInfoFile(void) {
 #else
             if (0 && swapped) {  // PORT: FINF data is little-endian on disc: already native on a little-endian host
 #endif
-                u8* bytes = (u8*)data;
                 for (u32 i = 0; i < size / sizeof(u32); i++) {
-                    u8 t = bytes[0];
-                    bytes[0] = bytes[3];
-                    bytes[3] = t;
-                    t = bytes[1];
-                    bytes[1] = bytes[2];
-                    bytes[2] = t;
-                    bytes += 4;
+                    SwapWord(&data[i]);
                 }
             }
             while (*rec != 0) {

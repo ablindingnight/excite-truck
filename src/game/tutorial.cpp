@@ -76,7 +76,7 @@ class IOverlayCmd;
 
 extern "C" {
 int FindStuntTypeByName(const char* name);  // stunt type by name
-void AddStuntWatcher(class StuntWatcher* w);          // add stunt watcher
+void AddStuntWatcher(StuntWatcher* w);          // add stunt watcher
 void RunEventByIndex(int event, RaceStandings* out);
 }
 
@@ -135,7 +135,7 @@ FixedSimpleArray<Task*, 16> gTutorialChallenges;
 extern "C" {
 void DrawTutorialPopup(const char* title, const char* msg);
 int GetTutorialLevelInEvent(void);
-void RemoveStuntWatcher(class StuntWatcher* w);  // remove stunt watcher
+void RemoveStuntWatcher(StuntWatcher* w);  // remove stunt watcher
 void StartRingChalSet(int a, int b, int set);
 
 

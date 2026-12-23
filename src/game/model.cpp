@@ -25,7 +25,7 @@
 
 extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-void DCStoreRangeNoSync(void* p, u32 n);
+void DCStoreRangeNoSync(const void* buf, u32 len);
 }
 
 struct MSphere {
@@ -588,7 +588,7 @@ void mrModelFixup(ModelInfo* info, const char* name) {
     int i;
     for (i = 0; i < info->nElems; i++) {
         MElem* elem = &info->elems[i];
-        SwapWord((u32*)&elem->bit);
+        SwapWord(&elem->bit);
         SwapWord(&elem->flags);
         SwapWord(&elem->list);
         SwapWord(&elem->prim);

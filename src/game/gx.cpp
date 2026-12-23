@@ -452,14 +452,14 @@ void StartGxBlink(s32 x, s32 y, s32 w, s32 h) {
 
 void CheckGpHangState(void) {
     u32 d0, c0, b0, a0, d1, c1, b1, a1;
-    u8 readIdle, cmdIdle, overhi, underlow, brk;
+    GXBool readIdle, cmdIdle, overhi, underlow, brk;
     GXReadXfRasMetric(&c0, &d0, &a0, &b0);
     GXReadXfRasMetric(&c1, &d1, &a1, &b1);
     int clocks = d0 == d1;
     int vtx = c0 == c1;
     int xfWaitIn = (b1 - b0) != 0;
     int xfWaitOut = (a1 - a0) != 0;
-    GXGetGPStatus((GXBool*)&overhi, (GXBool*)&underlow, (GXBool*)&readIdle, (GXBool*)&cmdIdle, (GXBool*)&brk);
+    GXGetGPStatus(&overhi, &underlow, &readIdle, &cmdIdle, &brk);
     OSReport("GP status (%c%c%c%c%c) metric (%d%d%d%d) --> ", overhi ? 'O' : '-', underlow ? 'U' : '-',
              readIdle ? '-' : 'R', cmdIdle ? '-' : 'C', brk ? 'B' : '-', clocks, vtx, xfWaitIn, xfWaitOut);
     if (!vtx && xfWaitIn) {
@@ -476,12 +476,12 @@ void CheckGpHangState(void) {
 }
 
 void CheckGraphicsHang(void) {
-    u8 overhi;
-    u8 dummy;
+    GXBool overhi;
+    GXBool dummy;
     if (gWaitingForDrawDone) {
         gRetracesWaited++;
     }
-    GXGetGPStatus((GXBool*)&overhi, (GXBool*)&dummy, (GXBool*)&dummy, (GXBool*)&dummy, (GXBool*)&dummy);
+    GXGetGPStatus(&overhi, &dummy, &dummy, &dummy, &dummy);
     u32 n = GXGetOverflowCount();
     if (overhi && n == gGxLastOverflowCount) {
         if (++gGxHangCount >= 10) {

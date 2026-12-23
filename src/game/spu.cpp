@@ -382,7 +382,7 @@ void SpuHandleWpadConnect(int channel, int result) {
 
 extern int OSRestoreInterrupts(int);
 
-extern int AXRmtGetSamples(int, short *, int);
+extern int AXRmtGetSamples(s32 chan, s16* out, s32 num);
 extern void WENCGetEncodeData(void *, int, short *, int, void *);
 
 extern void AXRmtAdvancePtr(int);

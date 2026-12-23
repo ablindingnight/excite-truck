@@ -95,7 +95,7 @@ void CollVolume::AddShape(CollShape* shape) {
 
 void CollVolume::vf18(void) {}
 
-extern "C" void CopyBytes(u8* dst, const u8* src, int n) { CopyBytesForward(dst, src, n); }
+extern "C" void CopyBytes(void* dst, const void* src, int n) { CopyBytesForward((u8*)dst, (const u8*)src, n); }
 
 
 static inline f32 Deq(u16 u, f32 lo, f32 hi) { return LerpRange(0.0f, 65535.0f, lo, hi, u); }
@@ -110,8 +110,8 @@ void CollVolume::ApplyPackets(const RPacket* cur, const RPacket* b, f32 t, s32* 
     ValMatrix prev_frame;
     RVec3 cur_rotation;
     RVec3 prev_rotation;
-    CopyBytes((u8*)&cur_frame.pos, (u8*)&cur->pos, 12);
-    CopyBytes((u8*)&prev_frame.pos, (u8*)&b->pos, 12);
+    CopyBytes(&cur_frame.pos, &cur->pos, 12);
+    CopyBytes(&prev_frame.pos, &b->pos, 12);
     cur_rotation.Set(Deq(cur->rot[0], -6.2831855f, 6.2831855f), Deq(cur->rot[1], -6.2831855f, 6.2831855f),
                      Deq(cur->rot[2], -6.2831855f, 6.2831855f));
     prev_rotation.Set(Deq(b->rot[0], -6.2831855f, 6.2831855f), Deq(b->rot[1], -6.2831855f, 6.2831855f),

@@ -592,7 +592,7 @@ static inline ListViewport* GetListViewport(UIStyle* style) {
 }
 
 static inline UIStyle* FindStyle(void* styles, const char* name, s32 kind) {
-    return (UIStyle*)FindMenuItemByName(styles, (char*)name, kind);
+    return (UIStyle*)FindMenuItemByName(styles, name, kind);
 }
 
 extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {

@@ -1501,10 +1501,10 @@ void SwapQuadtreeNodeBytes(QuadNode* tree, int i) {
     return;  // PC: the little-endian quadtree is already native (see byteswap.h)
 #endif
     QuadNode* n = tree + i;
-    SwapHalf((u8*)&n->first);
-    SwapHalf((u8*)&n->end);
-    SwapHalf((u8*)&n->child);
-    SwapHalf((u8*)&n->pad6);
+    SwapHalf(&n->first);
+    SwapHalf(&n->end);
+    SwapHalf(&n->child);
+    SwapHalf(&n->pad6);
     if (n->child) {
         for (int k = 0; k < 4; k++) {
             SwapQuadtreeNodeBytes(tree, n->child + k);
