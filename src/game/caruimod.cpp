@@ -1010,7 +1010,6 @@ static inline void SetFloorVertex(TVtx* dst, f32 x, f32 y, f32 z, u32 color) {
     dst->color = color;
 }
 void CarUIScreen::DrawFloor(f32 a, u32 color) {
-    f32 z0;
     FillScreen(-1);
     ValMatrix saved = *GetCameraMatrix();
     ValMatrix f = saved;
@@ -1058,8 +1057,7 @@ void CarUIScreen::DrawFloor(f32 a, u32 color) {
         f32 fi = i;
         f32 c = 1.333f * (f32)cos(fi * step);
         f32 s = 1.333f * (f32)sin(fi * step);
-        z0 = 2.5f * s;
-        SetFloorVertex(&vertices[1 + i * 2], 2.5f * c, y, z0, 0x20FFFFFF);
+        SetFloorVertex(&vertices[1 + i * 2], 2.5f * c, y, 2.5f * s, 0x20FFFFFF);
         SetFloorVertex(&vertices[2 + i * 2], 5.0f * c, y, 5.0f * s, 0x00FFFFFF);
     }
     u16* triangle_indices;

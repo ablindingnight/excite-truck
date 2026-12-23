@@ -158,8 +158,7 @@ FanCell* GetFanCell(short x, short z, int size) {
 // the dominant material is the layer with the largest total. Larger sizes combine their four half-size cells: the
 // dominant material is the one dominant in most of them (ties go to the lower layer number).
 void ComputeFanCellMaterial(short x, short z, int size) {
-    u32 mask;
-    mask = 0;
+    u32 mask = 0;
     int counts[6];
     memset(counts, 0, sizeof(counts));
     if (size == 4) {

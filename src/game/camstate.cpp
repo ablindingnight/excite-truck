@@ -315,8 +315,7 @@ void SetupFixedCameraPose(CamRec* cr) {
 // As SetupFixedCameraPose, but the offset follows the car's first point (0x2450) instead of the preset's.
 // The car point is read before the pose is replaced by the car frame.
 void SetupWheelCameraPose(CamRec* cr) {
-    const CamPreset k = {{1.7f, 0.4f, -0.3f}, {8.0f, -21.0f, 0.0f}, 65.25f};
-    CamPreset preset = k;
+    CamPreset preset = {{1.7f, 0.4f, -0.3f}, {8.0f, -21.0f, 0.0f}, 65.25f};
     ValMatrix local_frame;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose
     const RVec3 point = cr->car->wheels[1].local;
     cr->pose = cr->carFrame;
@@ -330,8 +329,7 @@ void SetupWheelCameraPose(CamRec* cr) {
 
 // As SetupFixedCameraPose, but the offset follows the car's second point (0x2538) instead of the preset's.
 void SetupReverseWheelCameraPose(CamRec* cr) {
-    const CamPreset k = {{1.9f, 0.7f, 0.1f}, {0.7f, 193.0f, -21.9f}, 64.3f};
-    CamPreset preset = k;
+    CamPreset preset = {{1.9f, 0.7f, 0.1f}, {0.7f, 193.0f, -21.9f}, 64.3f};
     ValMatrix local_frame;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose
     const RVec3 point = cr->car->wheels[3].local;
     cr->pose = cr->carFrame;

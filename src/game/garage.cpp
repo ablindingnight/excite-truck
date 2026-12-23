@@ -743,8 +743,7 @@ void DisplayCarUnlockScreen(SessionScreen* list, u32* color) {
         MenuItem("#stat_art_5", 2, &panel.stats.stats[4].value, 0, 0),
         sMenuEnd,
     };
-    MenuDesc desc = {"carunlock.lyt", 0, 0, 0, 0};
-    desc.items = items;
+    MenuDesc desc = {"carunlock.lyt", items, 0, 0, 0};
     for (int i = 0; i < list->Count(); i++) {
         screen.index = i;
         UIDoMappedDialog(&desc, -999, -999, 1);

@@ -209,9 +209,8 @@ void DrawSurfTwoTex(Surf* s) {
 }
 
 void DrawSkinnedSurfTwoTex(Surf* s) {
-    SkinVtx* v;
+    SkinVtx* v = (SkinVtx*)s->verts;
     int n = s->nverts;
-    v = (SkinVtx*)s->verts;
     ValVec3* out = (ValVec3*)AllocDynData(n * sizeof(ValVec3));
     if (out) {
         Skin2(v, out, n);
@@ -243,9 +242,8 @@ void DrawUnskinnedSurfNrmTex(Surf* s) {
 }
 
 void DrawSkinnedSurfNrmTex(Surf* s) {
-    SkinVtx* v;
+    SkinVtx* v = (SkinVtx*)s->verts;
     int n = s->nverts;
-    v = (SkinVtx*)s->verts;
     ValVec3* out = (ValVec3*)AllocDynData(n * sizeof(ValVec3));
     if (!out) {
         DrawUnskinnedSurfNrmTex(s);
@@ -259,9 +257,8 @@ void DrawSkinnedSurfNrmTex(Surf* s) {
 }
 
 void DrawSkinnedSurfClrTex(Surf* s) {
-    SkinVtx* v;
+    SkinVtx* v = (SkinVtx*)s->verts;
     int n = s->nverts;
-    v = (SkinVtx*)s->verts;
     ValVec3* out = (ValVec3*)AllocDynData(n * sizeof(ValVec3));
     if (out) {
         Skin2(v, out, n);
@@ -273,9 +270,8 @@ void DrawSkinnedSurfClrTex(Surf* s) {
 }
 
 void DrawDirectionalSurf(Surf* s) {
-    DirVtx* v;
+    DirVtx* v = (DirVtx*)s->verts;
     int n = s->nverts;
-    v = (DirVtx*)s->verts;
     ValVec3* out = (ValVec3*)AllocDynData(n * sizeof(ValVec3));
     if (out) {
         if (!Queue(&gBoneDeltaQueue, n, v, out)) {
@@ -310,9 +306,8 @@ static inline void ApplyMorph(ValVec3* o, const ValVec3& p, const Vertex* v) {
 }
 
 void DrawMorphSurf(Surf* s) {
-    MorphVtx* v;
+    MorphVtx* v = (MorphVtx*)s->verts;
     int n = s->nverts;
-    v = (MorphVtx*)s->verts;
     ValVec3* out = (ValVec3*)AllocDynData(n * sizeof(ValVec3));
     if (out) {
         MorphVtx* m = v;
@@ -378,9 +373,8 @@ static inline void SkinMorphVertex(ValVec3* o, const SkinMorphVtx* v) {
 }
 
 void DrawSkinMorphSurf(Surf* s) {
-    SkinMorphVtx* v;
+    SkinMorphVtx* v = (SkinMorphVtx*)s->verts;
     int n = s->nverts;
-    v = (SkinMorphVtx*)s->verts;
     ValVec3* out = (ValVec3*)AllocDynData(n * sizeof(ValVec3));
     if (out) {
         ValVec3* o = out;
@@ -409,9 +403,8 @@ static inline void SkinYMorphVertex(ValVec3* o, const SkinYMorphVtx* v) {
 }
 
 void DrawSkinYMorphSurf(Surf* s) {
-    SkinYMorphVtx* v;
+    SkinYMorphVtx* v = (SkinYMorphVtx*)s->verts;
     int n = s->nverts;
-    v = (SkinYMorphVtx*)s->verts;
     ValVec3* out = (ValVec3*)AllocDynData(n * sizeof(ValVec3));
     if (out) {
         ValVec3* o = out;
@@ -428,9 +421,8 @@ void DrawSkinYMorphSurf(Surf* s) {
 }
 
 void DrawDirYMorphSurf(Surf* s) {
-    DirYMorphVtx* v;
+    DirYMorphVtx* v = (DirYMorphVtx*)s->verts;
     int n = s->nverts;
-    v = (DirYMorphVtx*)s->verts;
     ValVec3* out = (ValVec3*)AllocDynData(n * sizeof(ValVec3));
     if (out) {
         if (!Queue(&gBoneDeltaYMorphQueue, n, v, out)) {
@@ -498,9 +490,8 @@ void DrawUnskinnedSurfNrm(Surf* s) {
 }
 
 void DrawSkinnedSurfNrm(Surf* s) {
-    SkinVtx* v;
+    SkinVtx* v = (SkinVtx*)s->verts;
     int n = s->nverts;
-    v = (SkinVtx*)s->verts;
     ValVec3* out = (ValVec3*)AllocDynData(n * sizeof(ValVec3));
     if (!out) {
         DrawUnskinnedSurfNrm(s);

@@ -420,8 +420,7 @@ void UpdateDebugCamera(int player) {
         f32 lift;
         gPadCamLastTime = now;
         dt = MaxF(0.001f * (f32)(now - last), 0.1f);
-        turn = dt;
-        turn *= DegToRad(30.0f);
+        turn = dt * DegToRad(30.0f);
         speed = 0.25f * (10.0f * dt);
         fovRate = dt * DegToRad(2.0f);
         lo = DegToRad(15.0f);

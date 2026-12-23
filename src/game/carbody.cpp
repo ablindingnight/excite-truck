@@ -951,7 +951,6 @@ void PreStepCarBody(CarBody* car) {
         if (car->airborne <= 2 && car->mtx.rot.y.y < 0.35f) {
             if (car->airborne == 0 || !(FAbs(car->self_right_time) <= FLT_EPSILON) || car->mtx.rot.y.y < 0.0f) {
                 car->self_right_time += 1.0f / 59.94f;
-                f32 t = car->self_right_time;
                 f32 speed = car->speed;
                 if (speed < 8.0f) {
                     car->self_right_time += 1.5f * (1.0f / 59.94f);
@@ -1923,8 +1922,7 @@ void StepCarBodies(void) {
             f32 t;
             sp = car->speed;
             if (sp > Mph(35.0f)) {
-                cl = sp;
-                cl = MinF(Mph(100.0f), cl);
+                cl = MinF(Mph(100.0f), sp);
                 // The factor falls from 1 at 35 mph to 0.5 at 100 mph.
                 steerK = steerK * Lerp(1.0f,
                                        (1.0f + 0.5f * Mph(35.0f) / (Mph(100.0f) - Mph(35.0f))) +
@@ -2786,9 +2784,8 @@ void CarBody::ApplyPackets(const RPacket* cur_, const RPacket* prev_, f32 t, s32
             a0 += 6.2831855f;
         }
         w->spin = Lerp(a1, a0, t);
-        f32 l1;
         f32 l0 = PkUnpack(prev_wheel[1], 255.0f, -100.0f, 100.0f);
-        l1 = PkUnpack(cur_wheel[1], 255.0f, -100.0f, 100.0f);
+        f32 l1 = PkUnpack(cur_wheel[1], 255.0f, -100.0f, 100.0f);
         w->load = Lerp(l1, l0, t);
         f32 k0 = PkUnpack(prev_wheel[3], 255.0f, 0.0f, 10.0f);
         f32 k1 = PkUnpack(cur_wheel[3], 255.0f, 0.0f, 10.0f);

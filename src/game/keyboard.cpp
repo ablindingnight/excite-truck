@@ -236,9 +236,8 @@ void NameChooser::Draw(void) {
         rowp = gKeyboardKeys[0];
         for (r = 0; r < 5; r++, rowp += 16) {
             k = rowp;
-            f32 ky;
+            f32 ky = py - 38.0f * r;
             f32 kx = px;
-            ky = py - 38.0f * r;
             for (int c = 0; c < 16; c++, k++) {
                 sel = r == row && c == col;
                 label = k->label;

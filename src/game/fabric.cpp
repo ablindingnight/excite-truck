@@ -501,8 +501,7 @@ void IntegrateFabric(Fabric* f, const ValVec3* force, f32 drag) {
     k1 = 2.0f - drag;
     ScaleVector(&a, *force, (1.0f / 60.0f) * (1.0f / 60.0f));
     for (i = 0; i < f->count; i++) {
-        RVec3* cur_vertex;
-        cur_vertex = &f->cur[i];
+        RVec3* cur_vertex = &f->cur[i];
         prev_vertex = &f->prev[i];
         AddScaledVec3(&t, a, *cur_vertex, k1);
         AddScaledVec3(prev_vertex, t, *prev_vertex, k2);

@@ -250,8 +250,7 @@ extern "C" void ShowControlsMenu(int controller) {
         CaptionItem("#profile_name", IdentGetSlotName(IdentGetCurrentSlot()), 0),
         sMenuEnd
     };
-    MenuDesc desc = {"controltab.lyt", 0, 0, 0, 0};
-    desc.items = items;
+    MenuDesc desc = {"controltab.lyt", items, 0, 0, 0};
     gSelectedControl = 0;
     HighlightControlsRow(gControlsTable, 0);
     UIDoMappedDialog(&desc, -999, -999, 1);
@@ -419,8 +418,7 @@ extern "C" int ShowControlPopup(int) {
         MenuItem(kKeyEnter, -2),
         sMenuEnd
     };
-    MenuDesc desc = {"controlpop.lyt", 0, 0, 0, 0};
-    desc.items = items;
+    MenuDesc desc = {"controlpop.lyt", items, 0, 0, 0};
     if (UIDoMappedDialog(&desc, -999, -999, 1) != -1) {
         Binding selected;
         selected.pad = gControlsController;

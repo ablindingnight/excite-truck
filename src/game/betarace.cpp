@@ -1987,8 +1987,7 @@ void BetaCar::Finish(const CarBody* race_car) {
         f32 left;
         DebugPrint("betarace: car %d finished at %d points", id, total);
         PushRaceScoreAndGrade(id, total, grade);
-        left = master->timer.limit - master->timer.now;
-        left = MaxF(0.0f, left);
+        left = master->timer.Left();
         RecordAwardRaceTime(id, 1, master->timer.limit - left);
     }
 }
@@ -2704,8 +2703,7 @@ inline void BetaMaster::Update(void) {
                         if (timer.Extend()) {
                             beta_car->result.SetFinish(timer.now);
                         } else {
-                            f32 left = timer.limit - timer.now;
-                            left = MaxF(0.0f, left);
+                            f32 left = timer.Left();
                             beta_car->result.SetFinish(timer.Limit() - (Floor(left) - 0.1f));
                         }
                     }

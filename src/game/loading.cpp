@@ -412,9 +412,8 @@ void DrawLoadingScreen(int alpha, f32 t) {
     // Slide in the 1P race-goals panel (stars, time limit, laps, or saved records).
     if (!gLoadingTutorial && show_goals && GetNumPlayers() == 1) {
         f32 eased = Ease(t);
-        f32 panelLeft = 160.0f;
-        f32 panel_x = gScreenWidth * (eased * 4.0f) - panelLeft;
-        DrawNineSliceBox((((alpha * 192) / 255) << 24) | 0xFFFFFF, panel_x, 40.0f, 320.0f, panelLeft,
+        f32 panel_x = gScreenWidth * (eased * 4.0f) - 160.0f;
+        DrawNineSliceBox((((alpha * 192) / 255) << 24) | 0xFFFFFF, panel_x, 40.0f, 320.0f, 160.0f,
                          gLoadingTipsBoxArt);
 
         int rows[3] = {10, 8, 9};

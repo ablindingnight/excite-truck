@@ -22,14 +22,10 @@ extern "C" {
 
 #include "game/grades.h"
 
-struct Schedule {
-    s32 score[5];
-};
-
-const Schedule gDefaultGradeScores = {{8000000, 5000000, 2000000, 1000000, 500000}};
+const s32 gDefaultGradeScores[5] = {8000000, 5000000, 2000000, 1000000, 500000};
 
 Grades* gGradeSchedule;
-Schedule gGradeScores;
+s32 gGradeScores[5];
 
 extern "C" {
 
@@ -38,14 +34,14 @@ extern "C" {
 void LoadGradeScheduleScores(ValueNode* node) {
     gGradeSchedule = new ("gradeschedule") Grades(node);
     for (int i = 0; i < 5; i++) {
-        gGradeScores.score[i] = node->GetInt(GetGradeDisplayName(i), -1);
+        gGradeScores[i] = node->GetInt(GetGradeDisplayName(i), -1);
     }
 }
 
 // Uses the built-in thresholds 8000000, 5000000, 2000000, 1000000 and 500000.
 void SetDefaultGradeScores(void) {
     for (int i = 0; i < 5; i++) {
-        gGradeScores.score[i] = gDefaultGradeScores.score[i];
+        gGradeScores[i] = gDefaultGradeScores[i];
     }
 }
 
@@ -55,7 +51,7 @@ void ShutdownGradeSchedule(void) {
         gGradeSchedule = 0;
     }
     for (int i = 0; i < 5; i++) {
-        gGradeScores.score[i] = -1;
+        gGradeScores[i] = -1;
     }
 }
 
@@ -98,7 +94,7 @@ int GetGradeScoreThreshold(int grade) {
     if (gGradeSchedule) {
         return gGradeSchedule->GetThreshold(grade);
     }
-    return gGradeScores.score[grade];
+    return gGradeScores[grade];
 }
 
 // The grade a score earns: from the grade table when there is one, else the first grade 0 to 4 with a threshold of 0
@@ -108,7 +104,7 @@ int FindGradeForScore(int score) {
         return gGradeSchedule->Find(score);
     }
     for (int i = 0; i < 5; i++) {
-        if (gGradeScores.score[i] >= 0 && score >= gGradeScores.score[i]) {
+        if (gGradeScores[i] >= 0 && score >= gGradeScores[i]) {
             return i;
         }
     }

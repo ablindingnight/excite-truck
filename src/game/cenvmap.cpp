@@ -224,9 +224,8 @@ void DrawEnvironmentRings(ValMatrix* m) {
             p.y = dist;
             Rotate2D(&p, a);
             p.x += m->pos.x;
-            f32 z = p.y + m->pos.z;
-            p.y = z;
-            w.Set(p.x, GetHeightfieldHeight(0, p.x, z), z);
+            p.y += m->pos.z;
+            w.Set(p.x, GetHeightfieldHeight(0, p.x, p.y), p.y);
             ValVec3 d;
             EnvProject(m, w, d, sx, sy);
             AddStripDrawVertex(sx, 0.0f, sy, 0.0f, 0.0f, 0xFF000000, 1);

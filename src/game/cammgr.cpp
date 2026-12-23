@@ -721,24 +721,22 @@ void UpdateIdealLineCamera(CamRec* c) {
         RVec3(gCamMounts[gCamMountTo].off[0], gCamMounts[gCamMountTo].off[1], gCamMounts[gCamMountTo].off[2]),
         RVec3(gCamMounts[gCamMountTo].look[0], gCamMounts[gCamMountTo].look[1], gCamMounts[gCamMountTo].look[2])};
     MountView out[2];
-    f32 zero;
     f32 t;
     f32 half = 0.5f;
-    zero = 0.0f;
     // Build averaged world-space offset, look-at, and up vectors for the source and target mounts.
     for (int i = 0; i < 2; i++) {
         int j;
         int k;
         MountView* o = &out[i];
-        o->a.x = zero;
-        o->a.y = zero;
-        o->a.z = zero;
-        o->b.x = zero;
-        o->b.y = zero;
-        o->b.z = zero;
-        o->up.x = zero;
-        o->up.y = zero;
-        o->up.z = zero;
+        o->a.x = 0.0f;
+        o->a.y = 0.0f;
+        o->a.z = 0.0f;
+        o->b.x = 0.0f;
+        o->b.y = 0.0f;
+        o->b.z = 0.0f;
+        o->up.x = 0.0f;
+        o->up.y = 0.0f;
+        o->up.z = 0.0f;
         ValMatrix fr[2];
         for (j = 0; j < 2; j++) {
             s32 hit;
