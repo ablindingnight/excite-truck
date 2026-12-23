@@ -12,6 +12,7 @@
 
 #include "game/rmtx.h"
 #include "game/common.h"
+#include "game/v2ops.h"
 #include "game/vec3_inl.h"
 #include "game/model.h"
 #include "game/efxman.h"
@@ -191,31 +192,29 @@ void InitBirdFlocks(void) {
 }
 
 inline void UpdateBoid(Boid* bird, const RVec3* target) {
-    f32 dir[2];
-    dir[0] = bird->vel.x;
-    dir[1] = bird->vel.z;
-    f32 inv = 1.0f / (f32)sqrt(dir[0] * dir[0] + dir[1] * dir[1]);
-    dir[0] *= inv;
-    dir[1] *= inv;
-    f32 to[2];
+    V2 dir;
+    dir.x = bird->vel.x;
+    dir.y = bird->vel.z;
+    f32 inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
+    dir.x *= inv;
+    dir.y *= inv;
+    V2 to;
     f32 p[2];
     f32 goal[2];
     p[0] = bird->pos.x;
     p[1] = bird->pos.z;
     goal[0] = target->x;
     goal[1] = target->z;
-    to[0] = goal[0] - p[0];
-    to[1] = goal[1] - p[1];
-    f32 d2 = to[0] * to[0] + to[1] * to[1];
+    to.x = goal[0] - p[0];
+    to.y = goal[1] - p[1];
+    f32 d2 = to.x * to.x + to.y * to.y;
     if (!(FAbs(d2) <= __float_epsilon[0])) {
         f32 k = 1.0f / (f32)sqrt(d2);
-        to[0] *= k;
-        to[1] *= k;
+        to.x *= k;
+        to.y *= k;
     }
     f32 steer;
-    f32 directionZ = dir[1];
-    f32 directionX = dir[0];
-    f32 dot = to[0] * directionX + to[1] * directionZ;
+    f32 dot = Dot(&to, &dir);
     steer = EfxRandomFloat(0.0f, 1.0f);
     f32 half = bird->desc.radius / 2.0f;
     if (d2 > Sq(half) && dot > (f32)cos(DegToRad(3.0f))) {

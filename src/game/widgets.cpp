@@ -801,8 +801,8 @@ int UILabel::Frame(void) {
 void UILabel::Draw(void) {
     const char* text;
     int frame, height, x, y;
-    y = top;
     x = left;
+    y = top;
     height = bottom - y;
     frame = Frame();
     text = Text();

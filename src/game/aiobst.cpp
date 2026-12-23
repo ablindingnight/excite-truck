@@ -541,9 +541,7 @@ inline f32 View::Ahead(const V2C* p, const V2& o) const {
 inline f32 View::Side(const V2C* p, const V2& o) const {
     V2 d;
     CalculateVectorDifference(&d, p, &o);
-    f32 sx = fwd.y;
-    f32 sz = -fwd.x;
-    return sx * d.x + sz * d.y;
+    return Dot2D(fwd.y, -fwd.x, d.x, d.y);
 }
 
 inline View::View(const ValMatrix& f) {
