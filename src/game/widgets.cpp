@@ -340,13 +340,7 @@ struct ModelFitBoundsNew {
 extern "C" {
 }
 inline float ModelFitBoundsNew::RadiusNew() const {
-    float dy = y.Span();
-    float dx = x.Span();
-    float dz = z.Span();
-    float xx = dx * dx;
-    float yy = dy * dy;
-    float zz = dz * dz;
-    return 0.5f * (float)sqrt(zz + (xx + yy));
+    return 0.5f * (float)sqrt(Sq(z.Span()) + Len2(x.Span(), y.Span()));
 }
 
 

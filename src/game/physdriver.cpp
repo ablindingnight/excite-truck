@@ -146,9 +146,7 @@ inline void PhysDriver::Update(f32 dt) {
         }
     } else {
         f32 prev = steer;
-        f32 r = GetJoystickAxisValue(&steerRightButton);
-        f32 l = GetJoystickAxisValue(&steerLeftButton);
-        f32 v = -l + r;
+        f32 v = -GetJoystickAxisValue(&steerLeftButton) + GetJoystickAxisValue(&steerRightButton);
         if (is_wii_remote) {
             steer = ApplyDeadzoneAndOvershoot(v, steerDead, steerOver);
         } else if (!linear_steering) {

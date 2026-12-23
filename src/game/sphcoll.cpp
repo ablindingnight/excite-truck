@@ -2467,8 +2467,8 @@ static inline void BoxCorners(RVec3* corners, f32 half_x, f32 half_y, f32 half_z
     f32 nz;
     f32 ny;
     f32 nx;
-    ny = -half_y;
     nx = -half_x;
+    ny = -half_y;
     nz = -half_z;
     corners[0].y = half_y;
     corners[0].x = half_x;

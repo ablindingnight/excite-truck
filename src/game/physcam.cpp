@@ -900,8 +900,6 @@ void CamRegion::Prepare(LineFollower* line) {
     V2 rel;
     f32 sol[2];
     V2 pt;
-    V2 d1;
-    V2 d2;
     f32 wrap;
     f32 rad = cam->radius;
     wrap = line->GetLine()->Length(0);
@@ -988,14 +986,10 @@ void CamRegion::Prepare(LineFollower* line) {
     }
     // Test the first midpoint. Rotate the crossings, swap the endpoints or drop the second interval as needed.
     GetLinePointAt(line, &pt.x, 0.5f * (longitudes[0] + longitudes[1]));
-    d1.y = pt.y - center.y;
-    d1.x = pt.x - center.x;
-    if (Len2(d1.x, d1.y) > r2) {
+    if (CalculateDistanceSquared(&pt, &center) > r2) {
         if (dual) {
             GetLinePointAt(line, &pt.x, 0.5f * (longitudes[1] + longitudes[2]));
-            d2.y = pt.y - center.y;
-            d2.x = pt.x - center.x;
-            if (Len2(d2.x, d2.y) > r2) {
+            if (CalculateDistanceSquared(&pt, &center) > r2) {
                 dual = 0;
             } else {
                 f32 first0 = longitudes[0];

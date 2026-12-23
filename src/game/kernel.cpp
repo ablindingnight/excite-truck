@@ -211,9 +211,7 @@ void CalculateVideoBufferOffsets(BinkFrameBuffers8011* i, u32* offU, u32* offV, 
     u32 sy = AlignUpTo128(wy * h);
     u32 sa = AlignUpTo128(wa * h);
     u32 sc = AlignUpTo128(wc * ch);
-    u32 r2 = AlignUpTo128(GetVideoTileCount(i->cWidth) << 3);
-    u32 r1 = AlignUpTo128(GetVideoTileCount(i->width) << 3);
-    *ramps = r1 + r2;
+    *ramps = AlignUpTo128(GetVideoTileCount(i->width) << 3) + AlignUpTo128(GetVideoTileCount(i->cWidth) << 3);
     u32 ya = sy + sa;
     *offA = sy;
     *offU = ya;

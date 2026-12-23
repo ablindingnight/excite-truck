@@ -1144,8 +1144,8 @@ void DrawNineSliceBox(u32 color, f32 x, f32 y, f32 w, f32 h, gArtSet* art) {
     DrawArtPictureRect(art, pos.x, pos.y, 0.0f, pw, b, 0, color);
 
     pw = GetPictureWidth(art, 1);
-    pos.y = y;
     pos.x = x + w - pw;
+    pos.y = y;
     DrawArtPictureRect(art, pos.x, pos.y, 0.0f, pw, GetArtHeight(art, 1), 1, color);
 
     pw = GetPictureWidth(art, 2);
@@ -1161,8 +1161,8 @@ void DrawNineSliceBox(u32 color, f32 x, f32 y, f32 w, f32 h, gArtSet* art) {
     DrawArtPictureRect(art, pos.x, pos.y, 0.0f, pw, GetArtHeight(art, 3), 3, color);
 
     f32 a = GetPictureWidth(art, 0);
-    pos.y = y;
     pos.x = x + a;
+    pos.y = y;
     pw = w - (a + GetPictureWidth(art, 1));
     DrawArtPictureRect(art, pos.x, pos.y, 0.0f, pw, GetArtHeight(art, 0), 4, color);
 

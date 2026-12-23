@@ -384,9 +384,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     sf = gStartFinishMarker;
     {
         ValMatrix m = *GetViewCamera(cameraPlayer);
-        f32 y = m.rot.z.x;
-        f32 x = m.rot.z.z;
-        sf->camera_angle_offset = Atan2F(y, x);
+        sf->camera_angle_offset = Atan2F(m.rot.z.x, m.rot.z.z);
     }
     sf->lap = GetCarInfo(view)->params.lap;
     draw = map->trucks;

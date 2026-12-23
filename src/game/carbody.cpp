@@ -2175,12 +2175,7 @@ void CarBody::FillDrawState(u8* buf) {
         ValVec3 c;
         f32 priorX = b.x;
         const f32 tWheel = gPhysicsTickAlpha;
-        const f32 wheelZ = Lerp(b.z, a.z, tWheel);
-        const f32 wheelY = Lerp(b.y, a.y, tWheel);
-        const f32 wheelX = Lerp(priorX, a.x, tWheel);
-        c.x = wheelX;
-        c.y = wheelY;
-        c.z = wheelZ;
+        c.Set(Lerp(priorX, a.x, tWheel), Lerp(b.y, a.y, tWheel), Lerp(b.z, a.z, tWheel));
         draw_wheel->pos.x = c.x;
         draw_wheel->pos.y = c.y;
         draw_wheel->pos.z = c.z;

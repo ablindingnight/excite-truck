@@ -1079,8 +1079,8 @@ void PlayerDriver::ReadControls(void) {
         boost = Clamp((body->speed - Mph(4.0f)) / Mph(8.0f), 0.0f, 1.0f);
         f32 low;
         f32 high;
-        high = 1.0f;
         low = 0.0f;
+        high = 1.0f;
         f32 range = high - low;
         f32 pr = steer * -body->avel.y;
         roll = Clamp(pr * -20.0f, 0.0f, 1.0f);
