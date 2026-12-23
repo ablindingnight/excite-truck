@@ -941,6 +941,7 @@ void StartBestMipLoad(TexCache* cache) {
     }
 }
 
+// The next two are not in the shipped game (stripped by the linker); kept for their strings.
 void TexCacheInflate(s32 kilobytes) { DebugPrint("texcache: won't inflate cache to %dK", kilobytes); }
 
 void TexZHint(s32 id) {

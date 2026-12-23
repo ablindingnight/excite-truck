@@ -3802,7 +3802,7 @@ void TextBox::Draw(void) {
         y = (((float)screenHeight / 2.0f)) - y;
         if (!localized && y < ((float)screenHeight / 2.0f) - (height + (float)this->top)) {
             DrawColoredText(this->text, font, x + width, y, style, 10, scale - (0.1f), (0.0f), (1.0f));
-            goto finish;
+            break;
         }
         int flags = this->flags;
         if (flags & 4) x += (width / 2.0f);
@@ -3811,7 +3811,6 @@ void TextBox::Draw(void) {
         else
             DrawColoredText(output, font, x, y, style, flags, scale, (0.0f), (1.0f));
     }
-finish:
     if (owned) PopUIContext();
 }
 // A rolling list of buttons: the count (1 to 3) comes from the layout, and lines are the font height plus 5 apart.

@@ -1067,6 +1067,7 @@ void LoadRaceWalls(RaceSetup* setup) {
     }
 }
 
+// Not in the shipped game (stripped by the linker); kept for its strings.
 static void FsBlendReport(const char* format, int a, int r, int g, int b, int component_count) {
     DebugPrint(format, "%d %d %d %d");
     if (component_count == 4) {

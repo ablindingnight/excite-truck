@@ -257,6 +257,7 @@ const char* MixerLocationName(int loc) {
     return "LOC_DONTCARE";
 }
 
+// Not in the shipped game (stripped by the linker); kept for its strings.
 const char* MixerQualityName(int quality) {
     if (quality == 0) {
         return "Sound:Quality:Great";

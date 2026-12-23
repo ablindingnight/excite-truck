@@ -52,13 +52,6 @@ inline void Mat3Mul(Mat3* o, const Mat3* ma, const Mat3* mb) {
     }
 }
 
-// out = a times the inverse of the rotation b (its transpose). Name unproven.
-inline void Mat3MulInv(Mat3* out, const Mat3* a, const Mat3* b) {
-    Mat3 t = *b;
-    t.Transpose();
-    Mat3Mul(out, a, &t);
-}
-
 // Turns m by the Euler angles e (applied first). Name unproven.
 inline void TurnEuler(Mat3* m, const ValVec3& e) {
     Mat3 r;

@@ -1468,6 +1468,7 @@ extern "C" void fn_zone_TextElem(int len, const char* fmt) {
     GamePanic(" oversized text elem (len %d, fmt \"%s\")", len, fmt);
 }
 
+// Stripped by the linker; keeps its literals in place.
 extern "C" void fn_zone_WideOpen(ILayout* layout, int mode, int mult, f32* out) {
     out[0] = out[1] * 0.25f;
     out[2] = out[3] * 255.0f;

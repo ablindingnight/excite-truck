@@ -1322,10 +1322,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             SolverVector wheelVelocityValue;
             AddVec(&wheelVelocityValue, &rigidWheelVelocity, &suspensionWheelVelocity);
             SolverVector wheelVelocity(wheelVelocityValue);
-            SCALE_XYZ_LOCAL(
-                steeringAxleOffset, basisZ,
-                wheelSteering
-                    .x); // plain scale at its use: the products are late-numbered temps, so the allocator spills all three across the cross product as in the target
+            SCALE_XYZ_LOCAL(steeringAxleOffset, basisZ, wheelSteering.x);
             SUBTRACT_XYZ_LOCAL(wheelAxleValue, basisX, steeringAxleOffset);
             SolverVector wheelAxle(wheelAxleValue);
             quaternionAndNormScratch.x = wheelAxle.x * wheelAxle.x;
