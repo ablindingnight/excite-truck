@@ -2452,16 +2452,12 @@ int CheckHitAreaBounds(Slider* self, int x, int y) {
 void Slider::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     UIWidget::DrawCanvas(context);
-    int top, left;
     int span = Width() - 11;
     int fill;
     int selected = 0;
     fill = (int)((float)span * (*value - minimum) / (maximum - minimum));
     if (focus && *focus == token) selected = 1;
-    top = this->top;
-    left = this->left;
-    int width = Width();
-    DrawClippedImageH((gxCanvas*)context, background, left, top, width, selected);
+    DrawClippedImageH((gxCanvas*)context, background, Left(), Top(), Width(), selected);
     DrawClippedImageH((gxCanvas*)context, marker, this->left + 5, this->top + 5, fill, selected);
 }
 void Slider::Draw(void) {
@@ -2672,16 +2668,12 @@ void IntSlider::PointerMove(int x, int y) {
     if (dragging) PressPrimary(x, y);
 }
 void IntSlider::DrawCanvas(void* context) {
-    int top, left;
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     int span = Width() - 11;
     int fill = (span * (*value - minimum)) / (maximum - minimum - 1);
     int selected = 0;
     if (focus && *focus == token) selected = 1;
-    top = this->top;
-    left = this->left;
-    int width = Width();
-    DrawClippedImageH((gxCanvas*)context, background, left, top, width, selected);
+    DrawClippedImageH((gxCanvas*)context, background, Left(), Top(), Width(), selected);
     DrawClippedImageH((gxCanvas*)context, marker, this->left + 5, this->top + 5, fill, selected);
 }
 void IntSlider::Draw(void) {
