@@ -847,7 +847,7 @@ void RainSystem::Spawn(void) {
     } else {
         while (count < max) {
             f32 r = EfxRandomFloat(0.0f, 1.0f);
-            f32 z = Lerp(near, far, r + -vel.z * (Sq(r) - r));
+            f32 z = Lerp(near, far, -vel.z * (Sq(r) - r) + r);
             f32 a = EfxRandomFloat(-z, z);
             f32 b = EfxRandomFloat(-z, z);
             ValVec3 p;

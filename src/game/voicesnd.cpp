@@ -206,7 +206,7 @@ public:
             gain = gVoiceVolumeScale * (unscaled ? v : v * gEffectsVolume);
         }
         if (handle1 != 0) {
-            side = 1.0f + -pan;
+            side = -pan + 1.0f;
             side = Clamp(side, 0.0f, 1.0f);
             SetSpuVoiceVolume(handle0, gain * side);
             SetSpuVoicePan(handle0, -1.0f);

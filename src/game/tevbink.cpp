@@ -695,7 +695,7 @@ void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
     EndTexturedDraw();
     StreamPlayer* b = m->bink;
     x = 320.0f + x;
-    y = 240.0f + -y;
+    y = -y + 240.0f;
     f32 sx = w / b->width;
     f32 sy = h / b->height;
     GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
