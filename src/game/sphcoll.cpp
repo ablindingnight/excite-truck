@@ -51,7 +51,6 @@ static inline RVec3 VMax(const ValVec3& a, const ValVec3& b) {
     return RVec3(MaxF(a.x, b.x), MaxF(a.y, b.y), MaxF(a.z, b.z));
 }
 
-#include "game/w3.h"
 #include "game/vec3_inl.h"
 #include "game/dbgdraw.h"
 #include "game/floatops.h"

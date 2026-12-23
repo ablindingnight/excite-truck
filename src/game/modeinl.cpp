@@ -13,7 +13,6 @@
 #include "game/mtx33.h"
 #include "game/rvec.h"
 #include "game/rmtx.h"
-#include "game/w3.h"
 #include "game/sound.h"
 #include "game/dot3.h"
 
@@ -168,7 +167,8 @@ void InverseTransformPoint(ValVec3* out, const ValVec3& p, const ValMatrix* m) {
     out->z = z;
 }
 
-DECL_WEAK void __ct__5RVec3FRC5RVec3(W3* out, const W3* v) { *out = *v; }
+// The copy constructor: the new vector is built where the caller wants the result.
+DECL_WEAK RVec3 __ct__5RVec3FRC5RVec3(const RVec3* v) { return *v; }
 
 void SetScaleMtx33(Mtx33* m, f32 x, f32 y, f32 z) {
     m->x.x = x;
