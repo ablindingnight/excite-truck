@@ -4176,7 +4176,8 @@ void ButtonList::Draw(void) {
             alpha_to = alpha_from;
             gray_from = 0;
             gray_to = 0;
-            // The ninth pass reads one float past the table, as the game does.
+            // Nine passes over nine entries: the last compares against positions[9], one float past the table,
+            // and so do the two reads after the loop when no band matches. The game does this.
             for (band = 0; band < 9; band++) {
                 if ((row_y <= positions[band]) && (row_y > positions[band + 1])) {
                     alpha_from = alpha_tab[band];

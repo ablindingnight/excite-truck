@@ -231,8 +231,8 @@ void DrawEnvironmentRings(ValMatrix* m) {
             EnvProject(m, w, d, sx, sy);
             AddStripDrawVertex(sx, 0.0f, sy, 0.0f, 0.0f, 0xFF000000, 1);
             w.y = -200.0f;
-            ValVec3 d2;
-            EnvProject(m, w, d2, sx, sy);
+            ValVec3 unused;
+            EnvProject(m, w, unused, sx, sy);
             AddStripDrawVertex(sx, 0.0f, sy, 0.0f, 0.0f, 0xFF000000, 1);
         }
     }
