@@ -689,8 +689,8 @@ void RacingOverlay::DrawNeedle(f32 x, f32 y, f32 len, f32 width, f32 angle) {
     BeginTriStrip(4);
     for (i = 0; i < 4; i++) {
         int back = i > 1;
-        f32 u = (i % 2) ? 0.91015625f : 1.0f;
-        f32 v = i < 2 ? 0.609375f : 1.0f;
+        f32 u = (i % 2) ? 233.0f / 256.0f : 1.0f;
+        f32 v = i < 2 ? 156.0f / 256.0f : 1.0f;
         AddStripVertex(pts[i].x, pts[i].y, pts[i].z, u, v, -1, back);
     }
     EndTriStrip();
@@ -725,10 +725,10 @@ void RacingOverlay::DrawHeat(void) {
     if (box) {
         if (blink || gRaceInfo->truck->overheat > 0.0f) {
             DrawOverlayArc(box->pos.x, box->pos.y, box->w, box->h, box->color, Round(80.0f * heat), start,
-                        (end - start) / 80.0f, zoneTex, 0.5f, 0.0f, 1.0859375f, 0.5859375f);
+                        (end - start) / 80.0f, zoneTex, 0.5f, 0.0f, 0.5f + 150.0f / 256.0f, 150.0f / 256.0f);
         } else {
             DrawOverlayArc(box->pos.x, box->pos.y, box->w, box->h, box->color, Round(80.0f * heat), start,
-                        (end - start) / 80.0f, zoneTex, 0.0f, 0.0f, 0.5859375f, 0.5859375f);
+                        (end - start) / 80.0f, zoneTex, 0.0f, 0.0f, 150.0f / 256.0f, 150.0f / 256.0f);
         }
     }
     DrawLayoutArt(layout, "temp_gauge", zoneArt, 0);

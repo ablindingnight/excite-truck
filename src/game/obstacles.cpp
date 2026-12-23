@@ -271,7 +271,8 @@ void Obstacle::Init(BodyDesc* d) {
     }
     case 7:
         shape =
-            new ("obstacle-post:tube") TubeShape(this, ObFrameOf(this), 437992.1f, 0.8f, q->shape.f[0], q->shape.f[1]);
+            new ("obstacle-post:tube") TubeShape(this, ObFrameOf(this), Lbf(2500.0f / In(1.0f)), 0.8f, q->shape.f[0],
+                                                 q->shape.f[1]);
         this->hold_rest_pose = 1;
         corners = 0;
         break;
