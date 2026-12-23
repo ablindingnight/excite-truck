@@ -191,7 +191,7 @@ public:
 };
 
 // A box ('BOX '; vtable __vt__8BoxShape): half sizes 0x24, bounding radius 0x30. Adds slot GetFrame. Each builder
-// inlines its own constructor form (overloads below; they differ, e.g. in the order of the radius sum).
+// inlines its own constructor form (overloads below).
 enum BoxWallForm { BOX_WALL };  // selects BoxShape's track wall constructor
 class BoxShape : public CollShape {
 public:
@@ -202,7 +202,7 @@ public:
         half.y = y;
         half.z = z;
         linked_ends = 0;
-        radius = 0.2f + (f32)sqrt(z * z + (x * x + y * y));
+        radius = 0.2f + (f32)sqrt(x * x + y * y + z * z);
     }
     // Frame-only form with the default stiffness and skin (collvol's box volume).
     BoxShape(const ValMatrix* m, f32 x, f32 y, f32 z) : CollShape(m, 0, 'BOX ', 50000.0f, 0.2f) {
@@ -226,7 +226,7 @@ public:
         half.y = y;
         half.z = z;
         linked_ends = 0;
-        radius = 0.2f + (f32)sqrt(x * x + (y * y + z * z));
+        radius = 0.2f + (f32)sqrt(x * x + y * y + z * z);
     }
     // Full sizes form, halved here (trackobj's object volumes).
     BoxShape(f32 k, f32 s, const f32* dims) : CollShape(0, 0, 'BOX ', k, s) {

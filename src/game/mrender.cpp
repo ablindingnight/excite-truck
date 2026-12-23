@@ -158,14 +158,13 @@ void SetDisplayType(int type) {
 s32 GetDisplayType(void) { return gDisplayType; }
 
 void InitializeRenderer(void) {
-    int n = 10;
     gRenderCamera.rot.Identity();
     gRenderCamera.pos.Set(0.0f, 0.0f, 0.0f);
     gViewportX = 0;
     gViewportY = 0;
-    gViewportWidth = n;
-    gViewportHeight = n;
-    gViewportAspect = (f32)n / (f32)n;
+    gViewportWidth = 10;
+    gViewportHeight = 10;
+    gViewportAspect = (f32)gViewportWidth / (f32)gViewportHeight;
     InitializeModelBuffers();
     lbl_8055FC34 = 0;
     SetupCameraProjection(1.0f, 100.0f, DegToRad(75.0f));

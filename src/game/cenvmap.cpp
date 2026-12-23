@@ -173,16 +173,16 @@ void DrawEnvMapSky(const ValVec3* v, const ValMatrix* f, ValMatrix* out) {
         h.y *= -1.0f;
         f32 angle = -(f32)atan2(-h.x, h.y);
         V2 p;
-        p.x = -181.01926f;
-        p.y = 181.01926f;
+        p.x = -128.0f * 1.414213f;
+        p.y = 128.0f * 1.414213f;
         Rotate2D(&p, angle);
-        AddStripDrawVertex(p.x, 0.0f, p.y, -0.20710647f, -0.20710647f, -1, 0);
+        AddStripDrawVertex(p.x, 0.0f, p.y, (0.5f - 0.5f * 1.414213f), (0.5f - 0.5f * 1.414213f), -1, 0);
         Rotate2D(&p, -1.5707964f);
-        AddStripDrawVertex(p.x, 0.0f, p.y, 1.2071065f, -0.20710647f, -1, 0);
+        AddStripDrawVertex(p.x, 0.0f, p.y, (0.5f + 0.5f * 1.414213f), (0.5f - 0.5f * 1.414213f), -1, 0);
         ScaleVector2f(&p, &p, -1.0f);
-        AddStripDrawVertex(p.x, 0.0f, p.y, -0.20710647f, 1.2071065f, -1, 1);
+        AddStripDrawVertex(p.x, 0.0f, p.y, (0.5f - 0.5f * 1.414213f), (0.5f + 0.5f * 1.414213f), -1, 1);
         Rotate2D(&p, 1.5707964f);
-        AddStripDrawVertex(p.x, 0.0f, p.y, 1.2071065f, 1.2071065f, -1, 1);
+        AddStripDrawVertex(p.x, 0.0f, p.y, (0.5f + 0.5f * 1.414213f), (0.5f + 0.5f * 1.414213f), -1, 1);
         EndStripDraw();
     }
     EndTexturedDraw();

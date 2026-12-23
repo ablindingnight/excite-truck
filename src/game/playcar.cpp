@@ -615,8 +615,8 @@ void HybridDriver::UpdateControls(void) {
             can_progress = 1;
         } else if (now - progress_time > kSix) {
             can_progress = 0;
-            progress_time = 1.0f + (now - kSix);
-            progress_distance = Mph(40.0f) + (dist - kSix * Mph(40.0f));
+            progress_time = now - kSix + 1.0f;
+            progress_distance = dist - kSix * Mph(40.0f) + Mph(40.0f);
         }
     }
     if (IsChalListOpen() || !gCheckCarProgress) {
