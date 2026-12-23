@@ -818,7 +818,7 @@ int CompareCarQualities(const s32* pa, const s32* pb) {
 
 extern "C" {
 f32 GetAiQualifyValue(s32 car);  // AI qualifying time
-int CompareCarQualities(const s32* pa, const s32* pb);
+
 
 // Race start: the intro timer (short in test mode), cleared race counters, every car on its line, and the
 // starting order from the qualifying times.

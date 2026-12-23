@@ -1287,7 +1287,7 @@ void UpdateRenderState(void) {
             GXSetAlphaUpdate((GXBool)((gGxRenderFlags >> 4) & 1));
         }
         if (d & 0x20) {
-            GXSetTevColor(GX_TEVREG1, (*(GXColor*)&gGxTevColor2));
+            GXSetTevColor(GX_TEVREG1, *(GXColor*)&gGxTevColor2);
         }
         if (d & 0x40) {
             if (gGxRenderFlags & 0x40) {

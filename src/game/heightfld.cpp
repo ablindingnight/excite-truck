@@ -410,7 +410,7 @@ GroundHeader* GenerateHeightField(void) {
     return g;
 }
 
-void DeleteHeightHeader(void* p) { operator delete(p); }
+void DeleteHeightHeader(void* p) { delete (GroundHeader*)p; }
 
 void load_ground(int fake) {
     lbl_8055E998 = 0;

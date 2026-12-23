@@ -125,7 +125,6 @@ void ResetControls(int controller, int reset, int write);
 void FillControlsTable(ControlsTable* self);
 void UnhighlightControlsRow(ControlsTable* self, int selectedRow);
 void HighlightControlsRow(ControlsTable* self, int selectedRow);
-void UpdateControlChoiceLabel(void* pointer);
 int GetControlCount(void*);
 
 
@@ -165,7 +164,7 @@ extern "C" {
 
 void HighlightControlsRow(ControlsTable* self, int selectedRow);
 void UnhighlightControlsRow(ControlsTable* self, int selectedRow);
-void UpdateControlChoiceLabel(void* pointer);
+void UpdateControlChoiceLabel(ControlsChoiceFields* self);
 
 
 extern const ControlActionDescriptorFields gDefaultControls[17];
@@ -503,8 +502,7 @@ extern "C" void FillControlsTable(ControlsTable* self) {
     self->Set(17, 0, "Restore Defaults", 0);
 }
 
-extern "C" void UpdateControlChoiceLabel(void* pointer) {
-    ControlsChoiceFields* self = (ControlsChoiceFields*)pointer;
+extern "C" void UpdateControlChoiceLabel(ControlsChoiceFields* self) {
     if (self->selected == -1) {
         SafeStrCopy(self->label, gNothingText, 20);
     } else {
