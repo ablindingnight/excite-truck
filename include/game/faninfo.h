@@ -9,12 +9,6 @@ struct Item;   // xlobj.cpp: a placed object
 struct TCell;  // tree.cpp: a tree draw cell
 
 struct FanCell {
-    ~FanCell(void) {
-        items = 0;
-        head = 0;
-        bits = 0;
-    }
-
     void Clear(void);
 
     Item** items;  // offset 0x0 (the default cell points it at gEmptyFanItems)

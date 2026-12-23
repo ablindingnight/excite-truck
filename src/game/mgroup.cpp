@@ -17,32 +17,20 @@
 #include "game/phystask.h"
 #include "game/floatops.h"
 
-namespace {
-extern char kOverlay[];
-extern char kStartTime[];
-extern char kStopTime[];
-extern char kRegionIndex[];
-extern char kGroupIndexFmt[];
-extern char kModelNameFmt[];
-extern char kGroupName[];
-extern char kTerrainRegion[];
-extern char kMissingRegion[];
-extern char kMorphRegion[];
-}
-
 extern "C" {
 }
 
+namespace {
 // One terrain region moved by a morph group.
 struct MorphRegion {
     MorphRegion(ValueNode* node, ValueTable* regions) {
-        start = node->GetFloat(kStartTime);
-        stop = node->GetFloat(kStopTime);
-        const char* name = node->GetValue(kTerrainRegion);
+        start = node->GetFloat("start_t");
+        stop = node->GetFloat("stop_t");
+        const char* name = node->GetValue("terr_region");
         if (!regions->HasChild(name)) {
-            GamePanic(kMissingRegion, name);
+            GamePanic("mgroup: mmorph.txt refers to nonexistent region \"%s\"", name);
         }
-        index = regions->FindChild(name)->GetIntValue(kRegionIndex);
+        index = regions->FindChild(name)->GetIntValue("index");
         next = NULL;
     }
     f32 start;          // offset 0x0
@@ -50,8 +38,9 @@ struct MorphRegion {
     int index;          // offset 0x8
     MorphRegion* next;  // offset 0xC
 };
-
 struct OmlList;
+}  // namespace
+
 
 struct MorphGroup;
 
@@ -60,9 +49,9 @@ extern "C" void ClearMorphRegions(MorphRegion** head);
 
 struct MorphGroup {
     MorphGroup(ValueNode* node, ValueTable* regionTable) {
-        SafeStrCopy(name, node->GetValue(kGroupName), sizeof(name));
+        SafeStrCopy(name, node->GetValue("name"), sizeof(name));
         regions = NULL;
-        AddMorphRegions(&regions, node, kMorphRegion, regionTable);
+        AddMorphRegions(&regions, node, "morph_region", regionTable);
         next = NULL;
         t = 0.0f;
     }
@@ -77,13 +66,14 @@ struct MorphGroup {
 
 extern "C" MorphGroup* GetMorphGroup(int i);
 
+namespace {
 // Models blended by the states of up to two morph groups.
 struct OmlList {
     OmlList(ValueNode* node) {
         char groupKey[0x20];
         char modelKey[0x20];
         for (int k = 0; k < groups.cap; k++) {
-            SafeSprintf(groupKey, sizeof(groupKey), kGroupIndexFmt, k);
+            SafeSprintf(groupKey, sizeof(groupKey), "gidx%d", k);
             int g = node->GetInt(groupKey, -1);
             if (g < 0) {
                 break;
@@ -93,7 +83,7 @@ struct OmlList {
         }
         int n = MinI(1 << groups.count, models.cap);
         for (int k = 0; k < n; k++) {
-            SafeSprintf(modelKey, sizeof(modelKey), kModelNameFmt, k);
+            SafeSprintf(modelKey, sizeof(modelKey), "model%d", k);
             s32 m = mrModelLoad(node->GetValue(modelKey), 0, 0);
             models.Push(m);
         }
@@ -109,21 +99,12 @@ struct OmlList {
     u8 dirty;          // offset 0x30
     OmlList* next;     // offset 0x34
 };
+}  // namespace
 
 s32 gWeightMapModel;            // wlmap model
 OmlList* gOverlayModelLists;       // overlay model lists
 u8 gMGroupsLocked;             // groups locked
 MorphGroup* gMorphGroups;    // morph groups
-
-namespace {
-char kOverlay[] = "oml";
-char kStartTime[] = "start_t";
-char kStopTime[] = "stop_t";
-char kRegionIndex[] = "index";
-char kGroupIndexFmt[] = "gidx%d";
-char kModelNameFmt[] = "model%d";
-char kGroupName[] = "name";
-}
 
 // The game keeps these strings from the morph-group debug commands.
 static char kLockedMessage[] = "mgroups are maxed and locked.";
@@ -173,7 +154,7 @@ void LoadMorphAndRegionData(void) {
             CreateMorphGroupFromKey(&gMorphGroups, morph->FindChild("morph_groups"), "morph_group", regions);
             ValueTable* table = TryLoadValueTable("wlmodels.val");
             if (table) {
-                LoadOmlLists(&gOverlayModelLists, table->FindChild("oml_lists"), kOverlay, 0);
+                LoadOmlLists(&gOverlayModelLists, table->FindChild("oml_lists"), "oml", 0);
                 LinkGroupsToLists();
                 FreeValueTable(table);
             }
@@ -219,12 +200,6 @@ void LoadOmlLists(OmlList** head, ValueNode* node, const char* key, int unused) 
 }
 
 }  // extern "C"
-
-namespace {
-char kTerrainRegion[] = "terr_region";
-char kMissingRegion[] = "mgroup: mmorph.txt refers to nonexistent region \"%s\"";
-char kMorphRegion[] = "morph_region";
-}
 
 extern "C" {
 

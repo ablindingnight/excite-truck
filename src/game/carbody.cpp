@@ -2385,9 +2385,6 @@ void CarBody::SetState(const CarPlace* state) {
 
 extern "C" {
 
-// CollShape::InvalidatePosition (empty; slot 0x48 of the sphcoll shape tables), by its linker name: carbody only forward-declares CollShape.
-extern "C" void InvalidatePosition__9CollShapeFv(void) {}
-
 void MarkCarPlacementTime(CarBody* car) { car->placement_time = PhysicsTime(); }
 
 void StartCarDriveBoost(CarBody* car, f32 duration) {

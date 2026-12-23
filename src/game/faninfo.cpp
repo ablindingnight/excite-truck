@@ -25,17 +25,7 @@ u32 gEmptyFanItems;
 
 u8 gFanInfoLoaded;            // loaded from faninfo.fnf
 FanCell* gFanInfoGrids[0x41];  // grids by cell size
-// Fallback ground cell returned for queries outside the track bounds. Name unproven.
-struct DefaultGroundData {
-    u32 bits;
-};
-struct DefaultFanCellData {
-    Item** items;
-    TCell* head;
-    DefaultGroundData ground;
-};
-typedef char AssertDefaultCellSize[sizeof(DefaultFanCellData) == sizeof(FanCell) ? 1 : -1];
-DefaultFanCellData gDefaultFanCell;        // cell outside the map (a FanCell)
+FanCell gDefaultFanCell;  // the cell returned for queries outside the map
 
 // Sets a cell's materials-present mask (bits 0 to 5) and dominant material (bits 6 to 8).
 static inline void SetMaterial(FanCell* c, u32 mask, int material_index) {
@@ -146,10 +136,10 @@ void InitFanGround(void) {
     InitFanInfo();
     gDefaultFanCell.items = (Item**)&gEmptyFanItems;
     gDefaultFanCell.head = 0;
-    gDefaultFanCell.ground.bits = 0x200;
+    gDefaultFanCell.bits = 0x200;
     // Materials present: bit 2; dominant material: 2.
-    gDefaultFanCell.ground.bits = (((gDefaultFanCell.ground.bits & ~0x3F) | 4) & ~0x1C0) | ((2 << 6) & 0x1C0);
-    gDefaultFanCell.ground.bits |= 0x800000;
+    SetMaterial(&gDefaultFanCell, 4, 2);
+    gDefaultFanCell.bits |= 0x800000;
 }
 
 void EndFanGround(void) {
@@ -159,7 +149,7 @@ void EndFanGround(void) {
 // The cell of that size at (x, z), or the default cell outside -0x200 to 0x200.
 FanCell* GetFanCell(short x, short z, int size) {
     if (x < -0x200 || x >= 0x200 || z < -0x200 || z >= 0x200) {
-        return (FanCell*)&gDefaultFanCell;
+        return &gDefaultFanCell;
     }
     return &gFanInfoGrids[size][GetFanCellIndex(x, z, size)];
 }
