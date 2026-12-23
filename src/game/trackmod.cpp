@@ -186,8 +186,8 @@ public:
         for (int i = 0; i < count; i++) {
             if (IsMListPieceVisible(ctx, scrolls[i].id)) {
                 f32 v = scrolls[i].v;
-                f32 u = scrolls[i].u;
                 uv[1] = v * t;
+                f32 u = scrolls[i].u;
                 uv[0] = u * t;
                 f32 fv = fmod(uv[1], 1.0);
                 DrawModelMasked(scrolls[i].model, &m,
