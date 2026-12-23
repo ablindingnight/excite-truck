@@ -33,6 +33,16 @@
 #include "game/plainvec.h"
 #include "macros.h"
 #include "game/tutorial.h"
+#include "game/mat3_inl.h"
+#include "game/eventtype.h"
+#include "game/cartypes.h"
+#include "game/vecmul.h"
+#include "game/lerpmtx.h"
+#include "game/vec3_inl.h"
+#include "game/gamemode.h"
+#include "game/nearzero.h"
+#include "game/deity.h"
+#include "game/ptrint.h"
 
 
 // One entry of the damageable part table.
@@ -80,16 +90,7 @@ LightPart gDamagePointHelpers[13] = {
     {"hood latch", 12, In(1.0f), -1},
 };
 
-#include "game/mat3_inl.h"
-#include "game/eventtype.h"
-#include "game/cartypes.h"
-#include "game/vecmul.h"
-#include "game/lerpmtx.h"
-#include "game/vec3_inl.h"
-#include "game/gamemode.h"
-#include "game/nearzero.h"
-#include "game/deity.h"
-#include "game/ptrint.h"
+
 
 
 extern "C" {

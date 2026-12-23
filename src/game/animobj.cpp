@@ -86,7 +86,7 @@ void AnimPoint::Draw(void) {
 
 void AnimPoint::Set(const AnimSlot* s) {
     AnimObj::Set(s);
-    point = *(const PointSlot*)s;
+    point = static_cast<const PointSlot&>(*s);
 }
 
 AnimPoint::~AnimPoint(void) {}

@@ -4,9 +4,8 @@
 #include "game/animobj.h"
 
 // Sprite-point render state copied from the physics state packet.
-struct PointSlot {
-    ValMatrix frame;    // offset 0x0
-    s16 flags;      // offset 0x30
+#include "game/animslot.h"
+struct PointSlot : AnimSlot {
     s32 sprite;     // offset 0x34
     s32 size;       // offset 0x38
     u32 color;      // offset 0x3C
