@@ -316,9 +316,8 @@ void ShowCareerDifficultyUnlocked(int level) {
         MenuItem(EvPathTick),
         sMenuEnd,
     };
-    // Template name unproven. Install the dynamic layout and items after copying the defaults.
-    static const MenuDesc defaults = {0, 0, (int (*)(int*))CheckCareerUnlockSound, 0, 0};
-    MenuDesc desc = defaults;
+    // Install the dynamic layout and items.
+    MenuDesc desc = {0, 0, (int (*)(int*))CheckCareerUnlockSound, 0, 0};
     desc.layout = NewModeLayout(index);
     desc.items = items;
     gEvPathScreenShown = 0;
