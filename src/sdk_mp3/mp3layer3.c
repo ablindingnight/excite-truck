@@ -536,8 +536,8 @@ void MP3_IMDCTLongCombine(s32* a, s32* b, s32* out) {
  * nine outputs equal), u comes after d35 (the statement order reproduces the original's instruction order in a
  * replay of both scheduling passes), and the declaration order is the one an exact replay of the register
  * allocator needs. The partial sum t is built up on its own (t = s26; t += s08) because the original numbers it
- * like a local, not like an expression temporary. Three spellings are forced by operand order alone:
- * d35 + d62 for g, "- -d80" in the argument of h, and -(x4 + x4) + u for out[6]. */
+ * like a local, not like an expression temporary. Two spellings are forced by operand order alone:
+ * d35 + d62 for g and "- -d80" in the argument of h. */
 #define MP3_Q20(x, k) ((s32)(((s64)(x) * (k)) >> 20))
 void MP3_IMDCT9Core(s32* in, s32* out) {
     s32 t;
@@ -604,8 +604,8 @@ void MP3_IMDCT9Core(s32* in, s32* out) {
     out[2] = d - (m + b);
     out[3] = h;
     out[4] = m - b - c;
-    out[6] = -(x4 + x4) + u;
     out[5] = a - e - f;
+    out[6] = u - (x4 + x4);
     out[7] = g + a + e;
     out[8] = d + m + c;
 }
@@ -806,109 +806,109 @@ void MP3_WindowMixedLongSubbands(s32* a, s32* b) {
 
 /* IMDCT overlap-add, all nine steps windowed: out1[i*64] = Q20(cur[i] * w[i][0]) + prev[i],
  * out2[-i*64] = Q20(cur[i] * w[i][1]) + prev[17-i]; the table holds one pair of window values per step
- * (walked as pairs through a cast; declaring the table itself as pairs lets the compiler fold the pointer away).
+ * (walked with a plain pointer, two values per step; the pointer is set through a cast, and without the cast
+ * the compiler folds the pointer away).
  * Shape notes (each one is needed for the match and follows from how the compiler treats the statements):
- * - the pair pointer steps once at the end of a step (a plain s32 pointer stepped by 2 is folded to constants);
+ * - the pointer steps once at the end of a step;
  * - the two products live in per-step locals, which the compiler folds into the two stores;
  * - a window local is folded into its use only where it is assigned for the last time. The original computes
  *   both products before the first store in steps 7 and 8 only, so the second window value must be assigned for
  *   the last time in both: odd steps use their own local (d1). */
 void MP3_OverlapLongEven(s32* cur, s32* prev, s32* out1, s32* out2) {
-    s32 (*w)[2] = (s32 (*)[2])gMp3LongEvenWindow;
+    const s32* w = (const s32*)gMp3LongEvenWindow;
     s32 x;
     s32 c0, c1;
     s32 d1;
 
     x = cur[0];
-    c0 = (*w)[0];
-    c1 = (*w)[1];
+    c0 = w[0];
+    c1 = w[1];
     {
         s32 y0 = (s32)(((s64)x * c0) >> 20);
         s32 y1 = (s32)(((s64)x * c1) >> 20);
         out1[0] = y0 + prev[0];
         out2[0] = y1 + prev[17];
     }
-    w++;
+    w += 2;
     x = cur[1];
-    c0 = (*w)[0];
-    d1 = (*w)[1];
+    c0 = w[0];
+    d1 = w[1];
     {
         s32 y0 = (s32)(((s64)x * c0) >> 20);
         s32 y1 = (s32)(((s64)x * d1) >> 20);
         out1[64] = y0 + prev[1];
         out2[-64] = y1 + prev[16];
     }
-    w++;
+    w += 2;
     x = cur[2];
-    c0 = (*w)[0];
-    c1 = (*w)[1];
+    c0 = w[0];
+    c1 = w[1];
     {
         s32 y0 = (s32)(((s64)x * c0) >> 20);
         s32 y1 = (s32)(((s64)x * c1) >> 20);
         out1[128] = y0 + prev[2];
         out2[-128] = y1 + prev[15];
     }
-    w++;
+    w += 2;
     x = cur[3];
-    c0 = (*w)[0];
-    d1 = (*w)[1];
+    c0 = w[0];
+    d1 = w[1];
     {
         s32 y0 = (s32)(((s64)x * c0) >> 20);
         s32 y1 = (s32)(((s64)x * d1) >> 20);
         out1[192] = y0 + prev[3];
         out2[-192] = y1 + prev[14];
     }
-    w++;
+    w += 2;
     x = cur[4];
-    c0 = (*w)[0];
-    c1 = (*w)[1];
+    c0 = w[0];
+    c1 = w[1];
     {
         s32 y0 = (s32)(((s64)x * c0) >> 20);
         s32 y1 = (s32)(((s64)x * c1) >> 20);
         out1[256] = y0 + prev[4];
         out2[-256] = y1 + prev[13];
     }
-    w++;
+    w += 2;
     x = cur[5];
-    c0 = (*w)[0];
-    d1 = (*w)[1];
+    c0 = w[0];
+    d1 = w[1];
     {
         s32 y0 = (s32)(((s64)x * c0) >> 20);
         s32 y1 = (s32)(((s64)x * d1) >> 20);
         out1[320] = y0 + prev[5];
         out2[-320] = y1 + prev[12];
     }
-    w++;
+    w += 2;
     x = cur[6];
-    c0 = (*w)[0];
-    c1 = (*w)[1];
+    c0 = w[0];
+    c1 = w[1];
     {
         s32 y0 = (s32)(((s64)x * c0) >> 20);
         s32 y1 = (s32)(((s64)x * c1) >> 20);
         out1[384] = y0 + prev[6];
         out2[-384] = y1 + prev[11];
     }
-    w++;
+    w += 2;
     x = cur[7];
-    c0 = (*w)[0];
-    d1 = (*w)[1];
+    c0 = w[0];
+    d1 = w[1];
     {
         s32 y0 = (s32)(((s64)x * c0) >> 20);
         s32 y1 = (s32)(((s64)x * d1) >> 20);
         out1[448] = y0 + prev[7];
         out2[-448] = y1 + prev[10];
     }
-    w++;
+    w += 2;
     x = cur[8];
-    c0 = (*w)[0];
-    c1 = (*w)[1];
+    c0 = w[0];
+    c1 = w[1];
     {
         s32 y0 = (s32)(((s64)x * c0) >> 20);
         s32 y1 = (s32)(((s64)x * c1) >> 20);
         out1[512] = y0 + prev[8];
         out2[-512] = y1 + prev[9];
     }
-    w++;
 }
 
 
@@ -916,101 +916,100 @@ void MP3_OverlapLongEven(s32* cur, s32* prev, s32* out1, s32* out2) {
  * add to out1 and subtract from out2, odd steps the reverse (verified against a simulation of the
  * original). Same shape as MP3_OverlapLongEven, see the notes there. */
 void MP3_OverlapLongOdd(s32* cur, s32* prev, s32* out1, s32* out2) {
-    s32 (*w)[2] = (s32 (*)[2])gMp3LongOddWindow;
+    const s32* w = (const s32*)gMp3LongOddWindow;
     s32 x;
     s32 c0, c1;
     s32 d1;
 
     x = cur[0];
-    c0 = (*w)[0];
-    c1 = (*w)[1];
+    c0 = w[0];
+    c1 = w[1];
     {
         s32 y0 = (s32)(((s64)x * c0) >> 20);
         s32 y1 = (s32)(((s64)x * c1) >> 20);
         out1[0] = y0 + prev[0];
         out2[0] = y1 - prev[17];
     }
-    w++;
+    w += 2;
     x = cur[1];
-    c0 = (*w)[0];
-    d1 = (*w)[1];
+    c0 = w[0];
+    d1 = w[1];
     {
         s32 y0 = (s32)(((s64)x * c0) >> 20);
         s32 y1 = (s32)(((s64)x * d1) >> 20);
         out1[64] = y0 - prev[1];
         out2[-64] = y1 + prev[16];
     }
-    w++;
+    w += 2;
     x = cur[2];
-    c0 = (*w)[0];
-    c1 = (*w)[1];
+    c0 = w[0];
+    c1 = w[1];
     {
         s32 y0 = (s32)(((s64)x * c0) >> 20);
         s32 y1 = (s32)(((s64)x * c1) >> 20);
         out1[128] = y0 + prev[2];
         out2[-128] = y1 - prev[15];
     }
-    w++;
+    w += 2;
     x = cur[3];
-    c0 = (*w)[0];
-    d1 = (*w)[1];
+    c0 = w[0];
+    d1 = w[1];
     {
         s32 y0 = (s32)(((s64)x * c0) >> 20);
         s32 y1 = (s32)(((s64)x * d1) >> 20);
         out1[192] = y0 - prev[3];
         out2[-192] = y1 + prev[14];
     }
-    w++;
+    w += 2;
     x = cur[4];
-    c0 = (*w)[0];
-    c1 = (*w)[1];
+    c0 = w[0];
+    c1 = w[1];
     {
         s32 y0 = (s32)(((s64)x * c0) >> 20);
         s32 y1 = (s32)(((s64)x * c1) >> 20);
         out1[256] = y0 + prev[4];
         out2[-256] = y1 - prev[13];
     }
-    w++;
+    w += 2;
     x = cur[5];
-    c0 = (*w)[0];
-    d1 = (*w)[1];
+    c0 = w[0];
+    d1 = w[1];
     {
         s32 y0 = (s32)(((s64)x * c0) >> 20);
         s32 y1 = (s32)(((s64)x * d1) >> 20);
         out1[320] = y0 - prev[5];
         out2[-320] = y1 + prev[12];
     }
-    w++;
+    w += 2;
     x = cur[6];
-    c0 = (*w)[0];
-    c1 = (*w)[1];
+    c0 = w[0];
+    c1 = w[1];
     {
         s32 y0 = (s32)(((s64)x * c0) >> 20);
         s32 y1 = (s32)(((s64)x * c1) >> 20);
         out1[384] = y0 + prev[6];
         out2[-384] = y1 - prev[11];
     }
-    w++;
+    w += 2;
     x = cur[7];
-    c0 = (*w)[0];
-    d1 = (*w)[1];
+    c0 = w[0];
+    d1 = w[1];
     {
         s32 y0 = (s32)(((s64)x * c0) >> 20);
         s32 y1 = (s32)(((s64)x * d1) >> 20);
         out1[448] = y0 - prev[7];
         out2[-448] = y1 + prev[10];
     }
-    w++;
+    w += 2;
     x = cur[8];
-    c0 = (*w)[0];
-    c1 = (*w)[1];
+    c0 = w[0];
+    c1 = w[1];
     {
         s32 y0 = (s32)(((s64)x * c0) >> 20);
         s32 y1 = (s32)(((s64)x * c1) >> 20);
         out1[512] = y0 + prev[8];
         out2[-512] = y1 - prev[9];
     }
-    w++;
 }
 
 
@@ -2028,8 +2027,8 @@ void MP3_SynthesizeGranule(MP3Decoder* d, s32* buf, s32* vb, s16* out, s8 channe
         st.n = 0x240;
     }
     st.w = vb;
-    i2 = 0;
     i1 = 0;
+    i2 = 0;
     for (k = 0; k < 18; k++) {
         if ((d->synth_pos -= 0x40) < 0) {
             d->synth_pos = 0x3C0;
