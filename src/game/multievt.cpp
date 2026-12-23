@@ -153,7 +153,7 @@ public:
     }
     virtual void Next(void) { cur = (cur + 1) % count; }
     // Fills the course list with the events at tracks in environment env.
-    virtual void SetEnv(EvPairs** pairs, const char* env_) {
+    virtual void SetEnv(EvPairs** pairs, const char* env_) {  // 0x30
         int i;
         EventInfo* ev;
         int offset;
@@ -177,15 +177,15 @@ public:
                 count++;
             }
         }
-    }  // 0x30
-    virtual void Select(s32 track, s32 eve) {
+    }
+    virtual void Select(s32 track, s32 eve) {  // 0x34
         for (int i = 0; i < count; i++) {
             if (track == ents[i].track && eve == ents[i].eve) {
                 cur = i;
                 return;
             }
         }
-    }               // 0x34
+    }
     virtual s32 Get(s32* track, s32* eve) {                 // 0x38
         EvPick* q = &ents[cur];
         s32 v1 = q->track;
