@@ -23,7 +23,8 @@
 #include "game/vec3_inl.h"
 
 extern "C" {
-s32 NewBoneFrameCmd(int a, const ValMatrix* m, s32 n);
+struct BoneCmd;
+BoneCmd* NewBoneFrameCmd(int a, const ValMatrix* m, int n);
 }
 
 extern "C" {
@@ -92,7 +93,7 @@ s32 ComputeBoneTransforms(const BoneSet* set, const RVec4* pose, int n, ValMatri
             skin[dest] = world[i];
         }
     }
-    return NewBoneFrameCmd(0, skin, nd);
+    return (s32)NewBoneFrameCmd(0, skin, nd);
 }
 
 inline void RotateBoneVector(RVec3* out, const RVec3* in, const ValMatrix* m) {
@@ -125,7 +126,7 @@ s32 UpdateBoneTransforms(const BoneSet* set, const ValMatrix* world, int n, ValM
             MakeSkinPose(&skin[d], *world_pose, bone->rest);
         }
     }
-    return NewBoneFrameCmd(0, skin, nd);
+    return (s32)NewBoneFrameCmd(0, skin, nd);
 }
 
 }  // extern "C"
