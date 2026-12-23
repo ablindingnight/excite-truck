@@ -1938,7 +1938,7 @@ void ApplyAiSideClearance(AIDriver* driver, AITarget* target) {
         tgt.y = line->drive.linePos.y + line->drive.lineSide.y * at;
         // The game copies the point here and never reads the copy (perhaps left from the blend tested above).
         ex = tgt;
-        *(V2*)target = LerpV2(*target, tgt, driver->avoid.weight);
+        static_cast<V2&>(*target) = LerpV2(*target, tgt, driver->avoid.weight);
     }
     if (decay) {
         driver->avoid.weight *= 0.99f * 0.99f;

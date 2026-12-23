@@ -945,51 +945,51 @@ void FixupVertexSurf(Surf* s, u32 base, const char* name) {
         SwapSurfaceFacingData((u8*)s);
     }
     if (s->fmt == 0x13) {
-        u8* v = (u8*)s->verts;
+        SkinVtx* v = (SkinVtx*)s->verts;
         for (int i = s->nverts; i > 0; i--) {
-            if (v[0xC] != 0x4C && v[0xC] != 0x4D) {
+            if (v->bone_vector_index_a != 0x4C && v->bone_vector_index_a != 0x4D) {
                 return;
             }
-            if (v[0xD] != 0) {
+            if (v->bone_vector_index_b != 0) {
                 return;
             }
-            v += 0x10;
+            v++;
         }
         GamePanic("surf: a color facing surf got through!");
         s->fmt = 0x1A;
-        v = (u8*)s->verts;
+        v = (SkinVtx*)s->verts;
         for (int i = 0; i < s->nverts; i++) {
             // The word at 0xC holds the colour tag bytes (0x4C/0x4D, 0, weight) until the signed weight replaces it.
-            f32 w = 10.0f * v[0xE] / 255.0f;
-            if (v[0xC] == 0x4C) {
-                ((ValVec4*)v)->w = w;
+            f32 w = 10.0f * v->bone_weight_a / 255.0f;
+            if (v->bone_vector_index_a == 0x4C) {
+                ((DirVtx*)v)->w = w;
             } else {
-                ((ValVec4*)v)->w = -w;
+                ((DirVtx*)v)->w = -w;
             }
-            v += 0x10;
+            v++;
         }
     }
     if (s->fmt == 0x19) {
-        u8* v = (u8*)s->verts;
+        SkinYMorphVtx* v = (SkinYMorphVtx*)s->verts;
         for (int i = s->nverts; i > 0; i--) {
-            if (v[0xC] != 0x4C && v[0xC] != 0x4D) {
+            if (v->bone_vector_index_a != 0x4C && v->bone_vector_index_a != 0x4D) {
                 return;
             }
-            if (v[0xD] != 0) {
+            if (v->bone_vector_index_b != 0) {
                 return;
             }
-            v += 0x18;
+            v++;
         }
         s->fmt = 0x1B;
-        v = (u8*)s->verts;
+        v = (SkinYMorphVtx*)s->verts;
         for (int i = 0; i < s->nverts; i++) {
-            f32 w = 10.0f * v[0xE] / 255.0f;
-            if (v[0xC] == 0x4C) {
-                ((ValVec4*)v)->w = w;
+            f32 w = 10.0f * v->bone_weight_a / 255.0f;
+            if (v->bone_vector_index_a == 0x4C) {
+                ((DirYMorphVtx*)v)->w = w;
             } else {
-                ((ValVec4*)v)->w = -w;
+                ((DirYMorphVtx*)v)->w = -w;
             }
-            v += 0x18;
+            v++;
         }
     }
 }

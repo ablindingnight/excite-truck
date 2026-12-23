@@ -50,11 +50,7 @@ struct ArtJustify {
     u8 horiz;          // offset 0x8
 };
 
-// A parent/attach transform: uniform scale and an offset.
-struct ArtXform {
-    f32 scale;   // offset 0x0
-    ValVec3 pos;  // offset 0x4
-};
+#include "game/artplayer.h"
 
 // One animated element ("animelem" allocations): a model (type 2) or a line of text (type 1).
 struct AnimElem {
@@ -122,7 +118,6 @@ struct ArtList : DynamicSimpleArray<ArtAnimEntry> {
     ArtList(int n) : DynamicSimpleArray<ArtAnimEntry>(n) {}
 };
 
-#include "game/artplayer.h"
 #include "game/ease.h"
 #include "game/round.h"
 #include "game/getenum.h"

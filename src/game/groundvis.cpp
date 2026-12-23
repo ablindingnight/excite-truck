@@ -665,16 +665,7 @@ void BuildVisibleGround(const ValMatrix* cam) {
     // Seed the quadtree stack with the full 1024x1024 root node and initialize its edge weights.
     u16* root = gGroundWeightTable + gGroundMaskOffsets[MaskLevel(0x400)];
     memset(root, -1, (0x400 + 1) * 8);
-    GroundNode* top = &gGroundNodeStack.nodes[gGroundNodeStack.count++];
-    top->x = 0;
-    top->y = 0;
-    top->size = 0x400;
-    top->morph_corner = 0;
-    top->scale = 1.0f;
-    top->edge[0] = root;
-    top->edge[1] = root + 0x401;
-    top->edge[2] = root + 0xC03;
-    top->edge[3] = root + 0x802;
+    PushGroundNode(&gGroundNodeStack, 0, 0, 0x400, 0, 1.0f, root, root + 0x401, root + 0x802, root + 0xC03);
 
     // Walk the quadtree on a stack. Skip hidden nodes and split only when a finer level is needed.
     FanCell* cell = 0;

@@ -98,7 +98,6 @@ class CarBody;
 
 
 // The results-screen art animation player.
-struct ArtXform;  // artanim.cpp
 #include "game/artplayer.h"
 #include "game/stopsound.h"
 #include "game/fixedstr.h"
@@ -1898,13 +1897,13 @@ void BetaCar::SetResultsView(FinishAnimation* animation) {
     if (!result.dnf) {
         if (GetNumPlayers() == 2) {
             ArtAnimManager* anim_manager = animation->anim;
-            f32 anim_xform[4];
-            anim_xform[0] = 1.5f;
-            anim_xform[1] = 8.5f;
-            anim_xform[2] = 39.0f;
-            anim_xform[3] = 0.0f;
+            ArtXform anim_xform;
+            anim_xform.scale = 1.5f;
+            anim_xform.pos.x = 8.5f;
+            anim_xform.pos.y = 39.0f;
+            anim_xform.pos.z = 0.0f;
             if (anim_manager) {
-                anim_manager->Draw((ArtXform*)anim_xform);
+                anim_manager->Draw(&anim_xform);
             }
         } else if (animation->anim) {
             animation->anim->Draw(0);

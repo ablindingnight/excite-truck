@@ -691,12 +691,6 @@ DeityCar::~DeityCar(void) {
 }
 
 DeityCar::DeityCar(void) {
-    ideal.seg = 0;
-    ideal.mode = 10000;
-    ideal.t = 0.0f;
-    racing.seg = 0;
-    racing.mode = 10000;
-    racing.t = 0.0f;
     memset(&state, 0, sizeof(state));
     car = 0;
     finishTime = 0.0f;

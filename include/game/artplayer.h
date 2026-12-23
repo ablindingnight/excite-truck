@@ -3,7 +3,11 @@
 
 #include "game/common.h"
 
-struct ArtXform;  // artanim.cpp
+// A parent/attach transform: uniform scale and an offset.
+struct ArtXform {
+    f32 scale;    // offset 0x0
+    ValVec3 pos;  // offset 0x4
+};
 struct ArtList;   // artanim.cpp
 struct ValueBinding;
 
