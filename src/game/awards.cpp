@@ -787,17 +787,11 @@ void FreeStatsModule(void) {
     gStatsModule = 0;
 }
 
-static inline int FindHandlerIndex(StatsModule* m, StatType type) {
-    for (int i = 0; i < m->handlers.count; i++) {
-        if (IsStatHandlerOfType(m->handlers[i], type)) {
-            return i;
-        }
-    }
-    return -1;
-}
+// Lets the handler array's own Find search by stat type.
+inline int operator==(StatHandler* handler, StatType type) { return IsStatHandlerOfType(handler, type); }
 
 static inline int FindHandler(StatsModule* m, StatType type) {
-    int i = FindHandlerIndex(m, type);
+    int i = m->handlers.Find(type);
     if (i < 0) {
         GamePanic("Awards: can't find stat info for type %d!", type);
     }
@@ -986,19 +980,6 @@ void GetAwardScoreAndGrade(s32* score, s32* grade) {
     }
 }
 
-/* Helper name unproven */
-static inline void PushRaceTime(StatsModule* m, f32 t) {
-    if (m->time < 0.0f) {
-        StatType type = kStatRaceTime;
-        m->handlers[FindHandler(m, type)]->PushReal(t);
-        m->time = t;
-        m->hasTime = 1;
-        UpdateRank(m);
-    } else {
-        GamePanic("Awards: race time was pushed to me twice: first %.2f, then %.2f!", m->time, t);
-    }
-}
-
 void PushCarRaceTime(int car, int valid, f32 t) {
     if (IsMultiplayer()) {
         return;
@@ -1016,7 +997,14 @@ void PushCarRaceTime(int car, int valid, f32 t) {
     if (!valid) {
         return;
     }
-    PushRaceTime(m, t);
+    if (m->time < 0.0f) {
+        m->handlers[FindHandler(m, kStatRaceTime)]->PushReal(t);
+        m->time = t;
+        m->hasTime = 1;
+        UpdateRank(m);
+    } else {
+        GamePanic("Awards: race time was pushed to me twice: first %.2f, then %.2f!", m->time, t);
+    }
 }
 
 // Live-update pop-up draw: the head of the queue slides in from the right for its first quarter second and
