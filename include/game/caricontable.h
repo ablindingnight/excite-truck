@@ -9,6 +9,7 @@
 #include "game/texture.h"
 #include "game/strcopy.h"
 #include "game/valtable.h"
+#include "game/uidraw.h"
 
 // A fixed-size name with a bounded append.
 template <int N> struct IconName {
@@ -36,6 +37,16 @@ struct CarIcon {
     f32 u2;             // offset 0x30
     f32 v2;             // offset 0x34
 };
+
+// Draws a car icon at a screen rectangle, then its overlay texture in the dimmed colour.
+inline void DrawCarIcon(f32 x, f32 y, f32 w, f32 h, const CarIcon* icon, u32 color) {
+    f32 u1 = icon->u1;
+    f32 v1 = icon->v1;
+    f32 u2 = icon->u2;
+    f32 v2 = icon->v2;
+    DrawTexturedQuad(x, y, w, h, icon->tex, u1, v1, u2, v2, -1);
+    DrawTexturedQuad(x, y, w, h, icon->overlay, u1, v1, u2, v2, DimColor(color));
+}
 
 class CarIconTable;
 

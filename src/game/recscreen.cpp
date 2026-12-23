@@ -221,34 +221,17 @@ void RecordIcon::Draw(void) {
     if (!visible) {
         return;
     }
-    u32 c;
-    CarIcon* e;
     f32 sx;
     f32 sy;
-    f32 x;
-    f32 y;
-    f32 v1;
-    f32 u1;
-    f32 v0;
-    f32 u0;
-    f32 fw;
-    f32 fh;
     CalculateScreenPosition(&sx, &sy, this->x, this->y);
-    c = valid;
-    fw = w;
-    fh = h;
+    u32 c = valid;
+    f32 fw = w;
+    f32 fh = h;
     f32 shadowY = 3.0f + sy;
     DrawArtPictureRect(art, sx - 3.0f, shadowY, 0.0f, 6.0f + fw, 6.0f + fh, c, -1);
-    e = &icons->icons[icon];
-    y = sy;
-    x = sx;
-    u0 = e->u1;
-    v0 = e->v1;
-    u1 = e->u2;
-    v1 = e->v2;
+    CarIcon* e = &icons->icons[icon];
     c = color;
-    DrawTexturedQuad(x, y, fw, fh, e->tex, u0, v0, u1, v1, -1);
-    DrawTexturedQuad(x, y, fw, fh, e->overlay, u0, v0, u1, v1, DimColor(c));
+    DrawCarIcon(sx, sy, fw, fh, e, c);
 }
 
 
