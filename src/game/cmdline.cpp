@@ -90,19 +90,17 @@ void ParseOptions(const char* cmdline) {
         if (opt->handler == NULL) {
             continue;
         }
-        {
-            char arg[0x100] = {0};
+        char arg[0x100] = {0};
 
-            if (option_text[strlen(opt->name)] == ':') {
-                SafeStrCopy(arg, option_text + strlen(opt->name) + 1, sizeof(arg));
-                char* end = arg;
-                while (*end != '\0' && !isspace(*end)) {
-                    end++;
-                }
-                *end = '\0';
+        if (option_text[strlen(opt->name)] == ':') {
+            SafeStrCopy(arg, option_text + strlen(opt->name) + 1, sizeof(arg));
+            char* end = arg;
+            while (*end != '\0' && !isspace(*end)) {
+                end++;
             }
-            opt->handler(arg);
+            *end = '\0';
         }
+        opt->handler(arg);
     }
     if (gCommandLineFlags & 0x24) {
         gCommandLineFlags |= 1;

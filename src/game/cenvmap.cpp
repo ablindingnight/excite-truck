@@ -193,14 +193,12 @@ void DrawEnvMapSky(const ValVec3* v, const ValMatrix* f, ValMatrix* out) {
 // at least 0.01), then x / (1 + y) and z / (1 + y), scaled by 256 / 3.46.
 static inline void EnvProject(const ValMatrix* m, const ValVec3& w, ValVec3& d, f32& sx, f32& sy) {
     InverseTransformPoint(&d, w, m);
-    {
-        f32 len = PSVECMag(&d);
-        if (0.01f > len) {
-            len = 0.01f;
-        }
-        f32 s = 1.0f / len;
-        ScaleVector(&d, d, s);
+    f32 len = PSVECMag(&d);
+    if (0.01f > len) {
+        len = 0.01f;
     }
+    f32 s = 1.0f / len;
+    ScaleVector(&d, d, s);
     sx = (256.0f / 3.46f) * d.x / (1.0f + d.y);
     sy = (256.0f / 3.46f) * d.z / (1.0f + d.y);
 }
@@ -229,10 +227,8 @@ void DrawEnvironmentRings(ValMatrix* m) {
             f32 z = p.y + m->pos.z;
             p.y = z;
             w.Set(p.x, GetHeightfieldHeight(0, p.x, z), z);
-            {
-                ValVec3 d;
-                EnvProject(m, w, d, sx, sy);
-            }
+            ValVec3 d;
+            EnvProject(m, w, d, sx, sy);
             AddStripDrawVertex(sx, 0.0f, sy, 0.0f, 0.0f, 0xFF000000, 1);
             w.y = -200.0f;
             {

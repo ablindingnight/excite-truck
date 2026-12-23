@@ -105,18 +105,16 @@ void UpdateFlyCam(void) {
                          speed * (dt * -ApplyFlyPadDeadzone(pad.ax2)));
         CamMove(&gFreeCamPose, &local_move);
     }
-    {
-        f32 rate = 100.0f;
-        f32 side = 0.0f;
-        f32 vert = 0.0f;
-        if (IsKeyDown(0x1E)) {
-            vert = 1.0f;
-        } else if (IsKeyDown(0x2C)) {
-            vert = -1.0f;
-        }
-        RVec3 in2(dt * (side * rate), 0.0f, dt * (vert * rate));
-        CamMove(&gFreeCamPose, &in2);
+    f32 rate = 100.0f;
+    f32 side = 0.0f;
+    f32 vert = 0.0f;
+    if (IsKeyDown(0x1E)) {
+        vert = 1.0f;
+    } else if (IsKeyDown(0x2C)) {
+        vert = -1.0f;
     }
+    RVec3 in2(dt * (side * rate), 0.0f, dt * (vert * rate));
+    CamMove(&gFreeCamPose, &in2);
     h = gFreeCamPose.pos.y - GetGroundHeightNoHint(gFreeCamPose.pos.x, gFreeCamPose.pos.z);
     if (free) {
         f32 t = Clamp(InvLerp(20.0f, 500.0f, h), 0.0f, 1.0f);
@@ -293,13 +291,11 @@ void UpdateDebugCamera(int player) {
         CamScl(&lastSpin, 0.7f);
         shift = IsKeyDown(0xFD);
         ctrl = IsKeyDown(0xFE) || IsKeyDown(0x3A);
-        {
-            moveRate = mr0;
-            turnRate = tr0;
-            f32 frames = dt / (1.0f / 30.0f);
-            speed = frames * moveRate.v[(shift << 1) | ctrl];
-            turn = frames * turnRate.v[(shift << 1) | ctrl];
-        }
+        moveRate = mr0;
+        turnRate = tr0;
+        f32 frames = dt / (1.0f / 30.0f);
+        speed = frames * moveRate.v[(shift << 1) | ctrl];
+        turn = frames * turnRate.v[(shift << 1) | ctrl];
         if (IsKeyDown(0x1E)) {
             move.z = speed;
         } else if (IsKeyDown(0x2C)) {
@@ -338,17 +334,15 @@ void UpdateDebugCamera(int player) {
         } else if (IsKeyDown(0x49)) {
             spin.z = -turn;
         }
-        {
-            f32 step = DegToRad(0.25f);
-            f32 lo = DegToRad(15.0f);
-            f32 hi = DegToRad(140.0f);
-            if (IsKeyDown(0x37)) {
-                gCameraFov += step;
-            } else if (IsKeyDown(0xB5)) {
-                gCameraFov -= step;
-            }
-            gCameraFov = Clamp(gCameraFov, lo, hi);
+        f32 step = DegToRad(0.25f);
+        f32 lo = DegToRad(15.0f);
+        f32 hi = DegToRad(140.0f);
+        if (IsKeyDown(0x37)) {
+            gCameraFov += step;
+        } else if (IsKeyDown(0xB5)) {
+            gCameraFov -= step;
         }
+        gCameraFov = Clamp(gCameraFov, lo, hi);
         if (!CamIsZero(&spin)) {
             lastSpin = spin;
         }

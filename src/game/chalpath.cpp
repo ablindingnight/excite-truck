@@ -605,12 +605,10 @@ extern "C" {
 void MenuDoChallengeMode(int arg) {
     EveModeScope eves(kEveCareer);
     gChallengePath = GetChallengePath(arg);
-    {
-    PathScreenBuf scr(arg);
-    while (scr.Run() != -1) {
-        RunChallengeEvent();
-    }
-    }
+PathScreenBuf scr(arg);
+while (scr.Run() != -1) {
+    RunChallengeEvent();
+}
 }
 
 }  // extern "C"

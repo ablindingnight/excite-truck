@@ -334,36 +334,34 @@ int direct_to_track(const char* name) {
     ClearRaceAbortRequest();
     ResetAllControls();
     InitDrivingOptions();
-    {
-        FlagGuard guard;
-        int eve = 0;
-        int track = GetNumTracks();
+    FlagGuard guard;
+    int eve = 0;
+    int track = GetNumTracks();
 
-        if (gDirectToTrackName[0] == '$' || gDirectToTrackName[0] == '@') {
-            found = FindContest(&track, &eve, gDirectToTrackName + 1);
-            if (!found) {
-                DebugPrint("direct_to_track: Can't find contest named \"%s\"", gDirectToTrackName + 1);
-            }
-        } else if (gDirectToTrackName[0] != '\0') {
-            found = FindTrack(&track, &eve, gDirectToTrackName);
-            if (!found) {
-                DebugPrint("direct_to_track: Can't find eve at track \"%s\"", gDirectToTrackName);
-            }
-        } else {
-            found = FindEve(&track, &eve, name);
-            if (!found) {
-                DebugPrint("direct_to_track: Can't find eve named \"%s\"", name);
-            }
+    if (gDirectToTrackName[0] == '$' || gDirectToTrackName[0] == '@') {
+        found = FindContest(&track, &eve, gDirectToTrackName + 1);
+        if (!found) {
+            DebugPrint("direct_to_track: Can't find contest named \"%s\"", gDirectToTrackName + 1);
         }
+    } else if (gDirectToTrackName[0] != '\0') {
+        found = FindTrack(&track, &eve, gDirectToTrackName);
+        if (!found) {
+            DebugPrint("direct_to_track: Can't find eve at track \"%s\"", gDirectToTrackName);
+        }
+    } else {
+        found = FindEve(&track, &eve, name);
+        if (!found) {
+            DebugPrint("direct_to_track: Can't find eve named \"%s\"", name);
+        }
+    }
 
-        if (found) {
-            PlayMusicTrack();
-            GameDoEve(track, eve);
-        } else if (gDirectToTrackName[0] != '\0') {
-            DebugPrint("no eves for \"%s\"", gDirectToTrackName);
-        } else {
-            DebugPrint("no eves are called \"%s\"", name);
-        }
+    if (found) {
+        PlayMusicTrack();
+        GameDoEve(track, eve);
+    } else if (gDirectToTrackName[0] != '\0') {
+        DebugPrint("no eves for \"%s\"", gDirectToTrackName);
+    } else {
+        DebugPrint("no eves are called \"%s\"", name);
     }
     return 0;
 }

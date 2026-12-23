@@ -88,10 +88,8 @@ void CollVolume::AddShape(CollShape* shape) {
     int n = nAdded;
     sub[n] = shape;
     nSub = nAdded = n + 1;
-    {
-        f32 r = shape->Radius();
-        radius = MaxF(radius, r);
-    }
+    f32 r = shape->Radius();
+    radius = MaxF(radius, r);
 }
 
 void CollVolume::vf18(void) {}

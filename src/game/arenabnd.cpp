@@ -134,17 +134,15 @@ int IsPointInBound(const Bound* b, f32 x, f32 y) {
                 continue;
             }
         }
-        {
-            V2 e;
-            CalculateVectorDifference(&e, to_point, from_point);
-            const f32 perp_x = e.y;
-            e.y = -e.x;
-            e.x = perp_x;
-            V2C a(x - from_point->x, y - from_point->y);
-            const f32 side = e.y;
-            if ((e.x * a.x + side * a.y < 0.0f) == up) {
-                crossings++;
-            }
+        V2 e;
+        CalculateVectorDifference(&e, to_point, from_point);
+        const f32 perp_x = e.y;
+        e.y = -e.x;
+        e.x = perp_x;
+        V2C a(x - from_point->x, y - from_point->y);
+        const f32 side = e.y;
+        if ((e.x * a.x + side * a.y < 0.0f) == up) {
+            crossings++;
         }
     }
     return crossings & 1;

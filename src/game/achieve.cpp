@@ -207,12 +207,10 @@ inline AchSchedule::AchSchedule(ValueNode* node) {
 void AchLoad(void) {
     ValueNode* node;
 
-    {
-        u32 n;
-        AchCategory* cat;
-        for (n = 0, cat = gAchievementCategoryTable; n < NUM_CATEGORIES; n++, cat++) {
-            cat->loc_name = GetLocalizedString(cat->loc_key);
-        }
+    u32 n;
+    AchCategory* cat;
+    for (n = 0, cat = gAchievementCategoryTable; n < NUM_CATEGORIES; n++, cat++) {
+        cat->loc_name = GetLocalizedString(cat->loc_key);
     }
 
     gAchievementsTable = TryLoadValueTable("achievements.val");

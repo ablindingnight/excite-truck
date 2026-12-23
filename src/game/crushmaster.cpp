@@ -416,21 +416,19 @@ void DrawArrowMarker(const ValVec3* at, u32 color, f32 size) {
         AddVec(&vertices[i].pos, &vertices[i].pos, at);
     }
     vertices[0].color = dark;
-    {
-        u16 idx[6] = {0, 1, 2, 0, 4, 3};
-        BeginTexturedDrawWorld(gCrushWhiteTexture);
-        mrDrawIndexedColorTriangles(vertices, 5, idx, 6);
-        EndTexturedDraw();
-        i = 5;
-        TVtx* vertex = vertices;
-        while (i--) {
-            vertex->color &= 0x3FFFFFFF;
-            vertex++;
-        }
-        BeginTexturedDrawWorld(-1);
-        mrDrawIndexedColorTriangles(vertices, 5, idx, 6);
-        EndTexturedDraw();
+    u16 idx[6] = {0, 1, 2, 0, 4, 3};
+    BeginTexturedDrawWorld(gCrushWhiteTexture);
+    mrDrawIndexedColorTriangles(vertices, 5, idx, 6);
+    EndTexturedDraw();
+    i = 5;
+    TVtx* vertex = vertices;
+    while (i--) {
+        vertex->color &= 0x3FFFFFFF;
+        vertex++;
     }
+    BeginTexturedDrawWorld(-1);
+    mrDrawIndexedColorTriangles(vertices, 5, idx, 6);
+    EndTexturedDraw();
 }
 
 
@@ -446,12 +444,10 @@ void DrawCarArrowMarker(int id) {
     p.x = car->mtx.pos.x;
     p.y = car->mtx.pos.y;
     p.z = car->mtx.pos.z;
-    {
-        f32 lo = 4.0f;
-        f32 h = 40.0f;
-        f32 now = gPhysicsTime;
-        p.y += lo + h * Parab(fmod(3.742f * (2.0f * id) + now, 2.0), 1.0f);
-    }
+    f32 lo = 4.0f;
+    f32 h = 40.0f;
+    f32 now = gPhysicsTime;
+    p.y += lo + h * Parab(fmod(3.742f * (2.0f * id) + now, 2.0), 1.0f);
     DrawArrowMarker(&p, 0xFFFFFF00, size);
 }
 
@@ -577,22 +573,18 @@ inline void CrushMaster::LoadOverlays(void) {
     gCrushTuningValues.killDist = node->GetFloat("killfactor_dist", 1.0f);
     gCrushTuningValues.killSpeed = node->GetFloat("killfactor_speed", 0.2f);
     spawns.count = 0;
-    {
-        ValueNode* spawn_node = GetRaceEventInfo()->node->FindChild("spawns");
-        if (spawn_node) {
-            int k;
-            for (k = 0;; k++) {
-                char name[0x20];
-                SafeSprintf(name, 0x20, "point%d", k);
-                if (!spawn_node->Has(name) || spawns.count + 1 > spawns.cap) {
-                    break;
-                }
-                {
-                    ValPoint pt = spawn_node->GetPoint(name);
-                    V2* spawn_pos = &spawns.data[spawns.count++];
-                    *spawn_pos = pt;
-                }
+    ValueNode* spawn_node = GetRaceEventInfo()->node->FindChild("spawns");
+    if (spawn_node) {
+        int k;
+        for (k = 0;; k++) {
+            char name[0x20];
+            SafeSprintf(name, 0x20, "point%d", k);
+            if (!spawn_node->Has(name) || spawns.count + 1 > spawns.cap) {
+                break;
             }
+            ValPoint pt = spawn_node->GetPoint(name);
+            V2* spawn_pos = &spawns.data[spawns.count++];
+            *spawn_pos = pt;
         }
     }
     results.Init();
@@ -951,20 +943,18 @@ inline void CrushMaster::DrawOverlay(int view) const {
             DrawRadar(layout.p, radarTex, car, range);
         }
         DrawKills(car);
-        {
-            if (gCrushTuningValues.timeInSeconds) {
-                f32 left = endTime - GetWorldTime();
-                left = MaxF(0.0f, left);
-                SafeSprintf(buf, 0x20, "%.0f", left);
-            } else {
-                f32 left = endTime - GetWorldTime();
-                left = MaxF(0.0f, left);
-                FormatRaceTime(buf, 0x20, left);
-            }
-            if (AliveAI() > 0) {
-                PrintLayoutText(layout.p, "timer", "%s", buf);
-                DrawLayoutArtByName(layout.p, "stop_watch_art", "stop_watch_artset", 0);
-            }
+        if (gCrushTuningValues.timeInSeconds) {
+            f32 left = endTime - GetWorldTime();
+            left = MaxF(0.0f, left);
+            SafeSprintf(buf, 0x20, "%.0f", left);
+        } else {
+            f32 left = endTime - GetWorldTime();
+            left = MaxF(0.0f, left);
+            FormatRaceTime(buf, 0x20, left);
+        }
+        if (AliveAI() > 0) {
+            PrintLayoutText(layout.p, "timer", "%s", buf);
+            DrawLayoutArtByName(layout.p, "stop_watch_art", "stop_watch_artset", 0);
         }
         if (lame_kill_message_timer.Active()) {
             UpdateTextElementFormat(layout.p, "lame_kill_msg_0", "lame_kill_msg",
@@ -1075,11 +1065,9 @@ inline int CrushMaster::DrawIntro(int view) {
                 char buf[0x14];
                 DrawBlendedTextElement(text_elem, heading, Ease(k), GetLocalizedString("PreRaceOverlay:STARS_NEEDED"));
                 FormatIntegerBuffer(buf, sizeof(buf), GetGradeScoreThreshold(GetPassingGrade()));
-                {
-                    TextElem e = *body;
-                    e.pos.x -= 0.5f * GetTextElemWidth(&e, buf);
-                    DrawBlendedTextElement(&e, denom, Ease(k), buf);
-                }
+                TextElem e = *body;
+                e.pos.x -= 0.5f * GetTextElemWidth(&e, buf);
+                DrawBlendedTextElement(&e, denom, Ease(k), buf);
             }
         }
         if (t < end1) {
@@ -1093,16 +1081,12 @@ inline int CrushMaster::DrawIntro(int view) {
             if (text_elem && heading && body && timer) {
                 char buf[0x14];
                 DrawBlendedTextElement(text_elem, heading, Ease(k), GetLocalizedString("PreRaceOverlay:TIME_LIMIT"));
-                {
-                    f32 left = endTime - GetWorldTime();
-                    left = MaxF(0.0f, left);
-                    FormatRaceTime(buf, sizeof(buf), left);
-                }
-                {
-                    TextElem e = *body;
-                    e.pos.x += 0.5f * GetTextElemWidth(&e, buf);
-                    DrawBlendedTextElement(&e, timer, Ease(k), buf);
-                }
+                f32 left = endTime - GetWorldTime();
+                left = MaxF(0.0f, left);
+                FormatRaceTime(buf, sizeof(buf), left);
+                TextElem e = *body;
+                e.pos.x += 0.5f * GetTextElemWidth(&e, buf);
+                DrawBlendedTextElement(&e, timer, Ease(k), buf);
             }
         }
     }
@@ -1262,15 +1246,11 @@ static inline void Punt(int attacker, int victim) {
     SubtractVec3(&imp, tgt, victim_car->mtx.pos);
     len = PSVECMag(&imp);
     len = MaxF(0.01f, len);
-    {
-        f32 inv = 1.0f / len;
-        ScaleVector(&imp, imp, inv);
-    }
-    {
-        f32 curFD4 = victim_car->mass;
-        f32 kk = 40.0f * curFD4 / (1.0f / 59.94f);
-        ScaleVector(&imp, imp, kk);
-    }
+    f32 inv = 1.0f / len;
+    ScaleVector(&imp, imp, inv);
+    f32 curFD4 = victim_car->mass;
+    f32 kk = 40.0f * curFD4 / (1.0f / 59.94f);
+    ScaleVector(&imp, imp, kk);
     f32 fD4v = victim_car->mass;
     imp.y = Mph(40.0f) * fD4v / (1.0f / 59.94f);
     RVec3 at = victim_car->mtx.pos;

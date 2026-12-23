@@ -424,23 +424,21 @@ static inline int FindGap(ValMatrix& f, Opts& opts, Obst* obstacle, const ValVec
         bins.bins[i].dist = range;
         bins.bins[i].type = 0;
     }
-    {
-        View v(f);
-        for (i = 0; i < 50; i++) {
-            bins.Add(obstacle, &v, opts.side, range);
-            obstacle++;
-            if (obstacle > gAiObstacles->At(gAiObstacles->Count() - 1)) {
-                obstacle = gAiObstacles->At(0);
-            }
+    View v(f);
+    for (i = 0; i < 50; i++) {
+        bins.Add(obstacle, &v, opts.side, range);
+        obstacle++;
+        if (obstacle > gAiObstacles->At(gAiObstacles->Count() - 1)) {
+            obstacle = gAiObstacles->At(0);
         }
-        for (i = 0; i < GetPhysPlayerCount(); i++) {
-            const ValVec3& p = GetRaceCarRec(GetPlayerCarIndex(i))->Mtx()->pos;
-            V2C xz;
-            xz.SetXZ(p);
-            Obst car = {0, 0, xz};
-            car.rad = 2.0f;
-            bins.Add(&car, &v, opts.side, range);
-        }
+    }
+    for (i = 0; i < GetPhysPlayerCount(); i++) {
+        const ValVec3& p = GetRaceCarRec(GetPlayerCarIndex(i))->Mtx()->pos;
+        V2C xz;
+        xz.SetXZ(p);
+        Obst car = {0, 0, xz};
+        car.rad = 2.0f;
+        bins.Add(&car, &v, opts.side, range);
     }
     int any = FillNarrowObstacleGaps(bins.bins, range);
     f32 nearest = SpreadObstacleDistances(bins.bins, range);
@@ -452,55 +450,53 @@ static inline int FindGap(ValMatrix& f, Opts& opts, Obst* obstacle, const ValVec
                 bins.bins[j].dist = bins.bins[j].dist >= range ? nearest : range;
             }
         }
-        {
-            V2C target(0.0f, 0.0f);
-            V2C dir(0.0f, 0.0f);
-            mid = GetLateralVelocityBin(64, vel, f.Right());
-            center_bin = mid + 32;
-            if (bins.bins[mid + 32].dist < range) {
-                int right_bin = FindOpenBinRight(bins.bins, center_bin, range);
-                int left_bin = FindOpenBinLeft(bins.bins, center_bin, range);
-                if (right_bin >= 0 && (left_bin < 0 || Abs(right_bin - center_bin) < Abs(left_bin - center_bin))) {
-                    target.Set(1.875f + (gObstBinWidth * (f32)right_bin - kWidth / 2.0f),
-                               bins.bins[right_bin - 1].dist);
-                    dir.Set(1.875f, 0.0f);
-                    found = 1;
-                } else if (left_bin >= 0 &&
-                           (right_bin < 0 || Abs(right_bin - center_bin) > Abs(left_bin - center_bin))) {
-                    target.Set(gObstBinWidth * (f32)left_bin - kWidth / 2.0f - 1.875f, bins.bins[left_bin + 1].dist);
+        V2C target(0.0f, 0.0f);
+        V2C dir(0.0f, 0.0f);
+        mid = GetLateralVelocityBin(64, vel, f.Right());
+        center_bin = mid + 32;
+        if (bins.bins[mid + 32].dist < range) {
+            int right_bin = FindOpenBinRight(bins.bins, center_bin, range);
+            int left_bin = FindOpenBinLeft(bins.bins, center_bin, range);
+            if (right_bin >= 0 && (left_bin < 0 || Abs(right_bin - center_bin) < Abs(left_bin - center_bin))) {
+                target.Set(1.875f + (gObstBinWidth * (f32)right_bin - kWidth / 2.0f),
+                           bins.bins[right_bin - 1].dist);
+                dir.Set(1.875f, 0.0f);
+                found = 1;
+            } else if (left_bin >= 0 &&
+                       (right_bin < 0 || Abs(right_bin - center_bin) > Abs(left_bin - center_bin))) {
+                target.Set(gObstBinWidth * (f32)left_bin - kWidth / 2.0f - 1.875f, bins.bins[left_bin + 1].dist);
+                dir.Set(-1.875f, 0.0f);
+                found = 1;
+            }
+        } else {
+            int left = 32 - Abs(mid);
+            int n = MinI(left, gObstBinsPerCar / 2 + Abs(mid) + 1);
+            int k;
+            for (k = 1; k < n; k++) {
+                if (bins.bins[center_bin + k].dist < range) {
+                    target.Set(gObstBinWidth * (f32)(center_bin + k - 1) - kWidth / 2.0f - 1.875f,
+                               bins.bins[center_bin + k].dist);
                     dir.Set(-1.875f, 0.0f);
                     found = 1;
+                    break;
                 }
-            } else {
-                int left = 32 - Abs(mid);
-                int n = MinI(left, gObstBinsPerCar / 2 + Abs(mid) + 1);
-                int k;
-                for (k = 1; k < n; k++) {
-                    if (bins.bins[center_bin + k].dist < range) {
-                        target.Set(gObstBinWidth * (f32)(center_bin + k - 1) - kWidth / 2.0f - 1.875f,
-                                   bins.bins[center_bin + k].dist);
-                        dir.Set(-1.875f, 0.0f);
-                        found = 1;
-                        break;
-                    }
-                    if (bins.bins[center_bin - k].dist < range) {
-                        target.Set(1.875f + (gObstBinWidth * (f32)(center_bin - k + 1) - kWidth / 2.0f),
-                                   bins.bins[center_bin - k].dist);
-                        dir.Set(1.875f, 0.0f);
-                        found = 1;
-                        break;
-                    }
+                if (bins.bins[center_bin - k].dist < range) {
+                    target.Set(1.875f + (gObstBinWidth * (f32)(center_bin - k + 1) - kWidth / 2.0f),
+                               bins.bins[center_bin - k].dist);
+                    dir.Set(1.875f, 0.0f);
+                    found = 1;
+                    break;
                 }
             }
-            if (found) {
-                V2C w;
-                TransformPoint2DToWorld(&w, &target, &f);
-                if (steer) {
-                    SetV2(*steer, w);
-                }
-                RVec3 spot;
-                ((Spot*)&spot)->From(w);
+        }
+        if (found) {
+            V2C w;
+            TransformPoint2DToWorld(&w, &target, &f);
+            if (steer) {
+                SetV2(*steer, w);
             }
+            RVec3 spot;
+            ((Spot*)&spot)->From(w);
         }
     }
     return found;

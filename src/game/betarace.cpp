@@ -1076,66 +1076,62 @@ inline void DrawStunts(const BetaCar* beta_car, ILayout* layout, int view) {
     StuntEvent* cur;
     CarHud* car_hud = beta_car->hud;
     layout->FindBox("stunt_column_info");
-    {
-        static LocString sAir("Stunt:AIR");
-        static LocString sOffroad("Stunt:OFFROAD");
-        static LocString sDrift("Stunt:DRIFT");
-        static LocString sTree("Stunt:TREE_RUN");
-        static LocString sTurboTree("Stunt:TURBO_TREE_RUN");
-        static LocString sRing("Stunt:RING");
-        static LocString s360("Stunt:360");
-    }
+    static LocString sAir("Stunt:AIR");
+    static LocString sOffroad("Stunt:OFFROAD");
+    static LocString sDrift("Stunt:DRIFT");
+    static LocString sTree("Stunt:TREE_RUN");
+    static LocString sTurboTree("Stunt:TURBO_TREE_RUN");
+    static LocString sRing("Stunt:RING");
+    static LocString s360("Stunt:360");
     // The stunt table is a static of this inline function: the target addresses it by its own symbol.
     static const StuntKind kinds[6] = {
         {kStuntAir, "air", 0}, {kStuntOffroad, "off", 0}, {kStuntDrift, "drift", 0},
         {kStuntTreeRun, "tree", 0}, {kStuntRing, "ring", 0}, {kStunt360, "360", 0},
     };
     pal = IsCameraRacerSlotActive(view);
-    {
-        u8 done[6];
-        for (int j = 0; j < sizeof(done); j++) {
-            done[j] = 0;
-        }
-        StuntCIter it(&car_hud->pending, 0);
-        for (; it.Valid(); it.Next()) {
-            if (it->Value() > 0.5f) {
-                for (i = 0; i < ARRAY_COUNT(kinds); i++) {
-                    char buf[0x20];
-                    ArtElem* a;
-                    SafeSprintf(buf, sizeof(buf), "%s_star", kinds[i].name);
-                    a = layout->FindArt(buf);
-                    if (a) {
-                        ArtElem e = *a;
-                        e.pos.x = e.pos.x - e.w / 2.0f - 4.0f * e.w / 2.0f;
-                        if (kinds[i].Is(it->Type()) && !done[i]) {
-                            char name[0x20];
-                            TextElem* t;
-                            f32 j;
-                            SafeSprintf(name, sizeof(name), "stunt_%s", kinds[i].name);
-                            t = layout->Find(name);
-                            if (t) {
-                                TextElem te = *t;
-                                te.color = pal ? 0x70FFFF00 : 0xFFFFFF00;
-                                DrawTextElemDefault(&te);
-                            }
-                            for (j = 0.0f; j <= it->Value(); j += 1.0f) {
-                                f32 f = Clamp(it->Value() - j, 0.0f, 1.0f);
-                                ArtElem s = e;
-                                ScaleArtElemAroundCenter(&s, LerpRange(0.0f, 1.0f, 3.0f, 1.0f, f));
-                                s.elemJust = 2;
-                                LerpPackedColor(0x00FFFFFF, 0x7FFFFFFF, f);
-                                if (NearEq(f, 1.0f)) {
-                                    u32 col = layout->Find("star_color_1")->color;
-                                    if (pal) {
-                                        col &= 0xFFFFFF;
-                                        col |= 0x70000000;
-                                    }
-                                    DrawArtElem(&s, col, tx);
-                                    e.pos.x += e.w;
-                                }
-                            }
-                            done[i] = 1;
+    u8 done[6];
+    for (int j = 0; j < sizeof(done); j++) {
+        done[j] = 0;
+    }
+    StuntCIter it(&car_hud->pending, 0);
+    for (; it.Valid(); it.Next()) {
+        if (it->Value() > 0.5f) {
+            for (i = 0; i < ARRAY_COUNT(kinds); i++) {
+                char buf[0x20];
+                ArtElem* a;
+                SafeSprintf(buf, sizeof(buf), "%s_star", kinds[i].name);
+                a = layout->FindArt(buf);
+                if (a) {
+                    ArtElem e = *a;
+                    e.pos.x = e.pos.x - e.w / 2.0f - 4.0f * e.w / 2.0f;
+                    if (kinds[i].Is(it->Type()) && !done[i]) {
+                        char name[0x20];
+                        TextElem* t;
+                        f32 j;
+                        SafeSprintf(name, sizeof(name), "stunt_%s", kinds[i].name);
+                        t = layout->Find(name);
+                        if (t) {
+                            TextElem te = *t;
+                            te.color = pal ? 0x70FFFF00 : 0xFFFFFF00;
+                            DrawTextElemDefault(&te);
                         }
+                        for (j = 0.0f; j <= it->Value(); j += 1.0f) {
+                            f32 f = Clamp(it->Value() - j, 0.0f, 1.0f);
+                            ArtElem s = e;
+                            ScaleArtElemAroundCenter(&s, LerpRange(0.0f, 1.0f, 3.0f, 1.0f, f));
+                            s.elemJust = 2;
+                            LerpPackedColor(0x00FFFFFF, 0x7FFFFFFF, f);
+                            if (NearEq(f, 1.0f)) {
+                                u32 col = layout->Find("star_color_1")->color;
+                                if (pal) {
+                                    col &= 0xFFFFFF;
+                                    col |= 0x70000000;
+                                }
+                                DrawArtElem(&s, col, tx);
+                                e.pos.x += e.w;
+                            }
+                        }
+                        done[i] = 1;
                     }
                 }
             }
@@ -1235,25 +1231,23 @@ inline void DrawStunts(const BetaCar* beta_car, ILayout* layout, int view) {
                         SetV2(st.pos, LerpV2(s3.pos, st.pos, fadeOut));
                     }
                 }
-                {
-                    ArtElem base = st;
-                    u32 col = layout->Find("star_color_1")->color;
-                    int i;
-                    for (i = 0; i < n; i++) {
-                        DrawArtElem(&base, col, tx);
-                        if (n >= 5) {
-                            f32 r = LerpRange(0.0f, 0.7f, 0.0f, 1.0f, fadeIn);
-                            ArtElem b2 = base;
-                            f32 red;
-                            u32 c2;
-                            ScaleArtElemAroundCenter(&b2, 1.0f + 6.0f * r);
-                            red = (1.0f - r) * ColR(col);
-                            c2 = PackRgba(red, ColG(col), ColB(col), ColA(col));
-                            b2.pos.x = b2.pos.x + 0.5f * ((i - 2) * (b2.w - base.w));
-                            DrawArtElem(&b2, c2, tx);
-                        }
-                        base.pos.x += base.w * (1.0f - fadeOut);
+                ArtElem base = st;
+                u32 col = layout->Find("star_color_1")->color;
+                int i;
+                for (i = 0; i < n; i++) {
+                    DrawArtElem(&base, col, tx);
+                    if (n >= 5) {
+                        f32 r = LerpRange(0.0f, 0.7f, 0.0f, 1.0f, fadeIn);
+                        ArtElem b2 = base;
+                        f32 red;
+                        u32 c2;
+                        ScaleArtElemAroundCenter(&b2, 1.0f + 6.0f * r);
+                        red = (1.0f - r) * ColR(col);
+                        c2 = PackRgba(red, ColG(col), ColB(col), ColA(col));
+                        b2.pos.x = b2.pos.x + 0.5f * ((i - 2) * (b2.w - base.w));
+                        DrawArtElem(&b2, c2, tx);
                     }
+                    base.pos.x += base.w * (1.0f - fadeOut);
                 }
             }
         }
@@ -1536,22 +1530,18 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
         f32 t = fade - (4.0f / 59.94f);
         fade = MaxF(0.0f, t);
     }
-    {
-        f32 d = score - shown;
-        if (d > 1000.0f * (1.0f / 59.94f)) {
-            d = 1000.0f * (1.0f / 59.94f) + 0.5f * (d - 1000.0f * (1.0f / 59.94f));
-        }
-        shown += d;
-        if (Round(shown) > shownInt) {
-            countUp += 1.0f / 59.94f;
-        }
+    f32 d = score - shown;
+    if (d > 1000.0f * (1.0f / 59.94f)) {
+        d = 1000.0f * (1.0f / 59.94f) + 0.5f * (d - 1000.0f * (1.0f / 59.94f));
     }
-    {
-        GameSound* snd = fullSnd;
-        if (snd) {
-            snd->stop = 1;
-            snd->restart = 0;
-        }
+    shown += d;
+    if (Round(shown) > shownInt) {
+        countUp += 1.0f / 59.94f;
+    }
+    GameSound* snd = fullSnd;
+    if (snd) {
+        snd->stop = 1;
+        snd->restart = 0;
     }
     race_car = GetRaceCarRec(id);
     if (HasGreenFlagStarted() && !master->IsCarActive(id)) {
@@ -1642,11 +1632,9 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
     }
     f58 = 0.0f;
     SetPlayerBoostFlag(id, meterObj->Count());
-    {
-        f32 v = 0.0f;
-        if (meterObj->Pending(&v)) {
-            StartCarDriveBoost(race_car, v);
-        }
+    f32 v = 0.0f;
+    if (meterObj->Pending(&v)) {
+        StartCarDriveBoost(race_car, v);
     }
     {
         int turbo = race_car->IsTurboOn();
@@ -1791,14 +1779,12 @@ void BetaCar::DrawHud(ILayout* layout, int view) const {
     if (!IsTutorialTaskActive()) {
         DrawScoreOverlays(id, pts);
     }
-    {
-        f32 lapLen = GetCenterLineLength();
-        f32 base = ideal->travel;
-        f32 d = (info->lap - 1) * lapLen;
-        d += base;
-        f32 y = MaxF(d, 0.0f);
-        f32 x = GetTotalLaps();
-    }
+    f32 lapLen = GetCenterLineLength();
+    f32 base = ideal->travel;
+    f32 d = (info->lap - 1) * lapLen;
+    d += base;
+    f32 y = MaxF(d, 0.0f);
+    f32 x = GetTotalLaps();
     if (!out || IsCameraRacerSlotActive(view)) {
         DrawStunts(this, layout, view);
     }
@@ -1864,32 +1850,30 @@ void BetaCar::DrawHud(ILayout* layout, int view) const {
     if (IsTutorialTaskActive()) {
         return;
     }
-    {
-        f32 lo = 0.6f + master->timer.FinishTimeout();
-        f32 k = Lerp(0.0f, 1.0f, Clamp((master->timer.Left() - lo) / (master->timer.FinishTimeout() - lo), 0.0f, 1.0f));
-        f32 limit = master->timer.limit;
-        f32 elapsed =
-            limit - (0.0f > master->timer.limit - master->timer.now ? 0.0f : master->timer.limit - master->timer.now);
-        int art;
-        TextElem* text_elem;
-        TextElem* finish_timer;
-        TextElem* time_limit;
-        art = TimeArtIndex();
-        DrawLayoutArtByName(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, "time_limit_art", "excite_artset",
-                            art);
-        time_limit = layout->Find("time_limit");
-        if (time_limit) {
-            FormatTimeDisplay(time_limit, limit);
-        }
-        DrawLayoutArtByName(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, "stop_watch_art",
-                            "stop_watch_artset", 0);
-        text_elem = layout->Find("time_counter");
-        finish_timer = layout->Find("finish_timer");
-        if (text_elem && finish_timer && !master->timer.Finishing()) {
-            TextElem e;
-            InterpolateTextElement(&e, text_elem, finish_timer, k);
-            FormatTimeDisplay(&e, elapsed);
-        }
+    f32 lo = 0.6f + master->timer.FinishTimeout();
+    f32 k = Lerp(0.0f, 1.0f, Clamp((master->timer.Left() - lo) / (master->timer.FinishTimeout() - lo), 0.0f, 1.0f));
+    f32 limit = master->timer.limit;
+    f32 elapsed =
+        limit - (0.0f > master->timer.limit - master->timer.now ? 0.0f : master->timer.limit - master->timer.now);
+    int art;
+    TextElem* text_elem;
+    TextElem* finish_timer;
+    TextElem* time_limit;
+    art = TimeArtIndex();
+    DrawLayoutArtByName(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, "time_limit_art", "excite_artset",
+                        art);
+    time_limit = layout->Find("time_limit");
+    if (time_limit) {
+        FormatTimeDisplay(time_limit, limit);
+    }
+    DrawLayoutArtByName(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, "stop_watch_art",
+                        "stop_watch_artset", 0);
+    text_elem = layout->Find("time_counter");
+    finish_timer = layout->Find("finish_timer");
+    if (text_elem && finish_timer && !master->timer.Finishing()) {
+        TextElem e;
+        InterpolateTextElement(&e, text_elem, finish_timer, k);
+        FormatTimeDisplay(&e, elapsed);
     }
     DrawLapTitleOverlay(id);
 }
@@ -2491,11 +2475,9 @@ inline Pickup::Pickup(ValueNode* node) {
             break;
         }
         k++;
-        {
-            ValPoint p = node->GetPoint(buf);
-            c.x += p.x;
-            c.y += p.y;
-        }
+        ValPoint p = node->GetPoint(buf);
+        c.x += p.x;
+        c.y += p.y;
     }
     c.x *= 1.0f / k;
     pos.x = c.x;
@@ -2551,17 +2533,15 @@ inline Pickup::Pickup(ValueNode* node) {
         m.pos = pos;
         V2C xz(pos.x, pos.z);
         const ILPos& ts = LocateOnRacingLine(trk, &xz);
-        {
-            IdealPoint* s0 = ts.seg;
-            f32 len;
-            dir.x = s0->dir.x + ts.t * (s0->next->dir.x - s0->dir.x);
-            dir.y = Lerp(s0->dir.y, s0->next->dir.y, ts.t);
-            len = sqrt(Len2(dir.x, dir.y));
-            dir.x *= 1.0f / len;
-            dir.y *= 1.0f / len;
-            fwd.x = m.rot.z.x;
-            fwd.y = m.rot.z.z;
-        }
+        IdealPoint* s0 = ts.seg;
+        f32 len;
+        dir.x = s0->dir.x + ts.t * (s0->next->dir.x - s0->dir.x);
+        dir.y = Lerp(s0->dir.y, s0->next->dir.y, ts.t);
+        len = sqrt(Len2(dir.x, dir.y));
+        dir.x *= 1.0f / len;
+        dir.y *= 1.0f / len;
+        fwd.x = m.rot.z.x;
+        fwd.y = m.rot.z.z;
         ValVec3 b;
         ValVec3 a;
         FromGround(&a, &dir);
@@ -3112,12 +3092,10 @@ inline void BetaMaster::DrawOverlay(int view) const {
         return;
     }
     (GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout)->Edit();
-    {
-        const BetaCar* beta_car = &cars[GetViewCar(view)];
-        if (beta_car) {
-            beta_car->DrawHud(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, view);
-            DrawAwardPopup(0);
-        }
+    const BetaCar* beta_car = &cars[GetViewCar(view)];
+    if (beta_car) {
+        beta_car->DrawHud(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, view);
+        DrawAwardPopup(0);
     }
 }
 
@@ -3233,11 +3211,9 @@ inline int BetaMaster::DrawIntro(int view) {
             char buf[0x14];
             Blend(text_elem, heading, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(k), Overlay());
             FormatIntegerBuffer(buf, sizeof(buf), GetCurrentGradeThreshold());
-            {
-                TextElem e = *body;
-                e.pos.x -= 0.5f * Width(&e, buf, Overlay());
-                Blend(&e, denom, buf, Ease(k), Overlay());
-            }
+            TextElem e = *body;
+            e.pos.x -= 0.5f * Width(&e, buf, Overlay());
+            Blend(&e, denom, buf, Ease(k), Overlay());
         }
     }
     if (t < end1) {
@@ -3268,11 +3244,9 @@ inline int BetaMaster::DrawIntro(int view) {
             Blend(text_elem, heading, GetLocalizedString("PreRaceOverlay:NUMBER_OF_LAPS"), Ease(k), Overlay());
             laps = GetRaceProgress()->laps;
             FormatIntWithPrefix(buf, sizeof(buf), laps);
-            {
-                TextElem e = *body;
-                e.pos.x -= 0.5f * Width(&e, buf, Overlay());
-                Blend(&e, unit, buf, Ease(k), Overlay());
-            }
+            TextElem e = *body;
+            e.pos.x -= 0.5f * Width(&e, buf, Overlay());
+            Blend(&e, unit, buf, Ease(k), Overlay());
             DrawPlayerLapCounter(view, 0, laps);
         }
     }
@@ -3384,13 +3358,11 @@ inline void BetaCar::Reset(void) {
     countUp = 0.0f;
     f5C = 0.0f;
     f60 = 0.0f;
-    {
-        HighScore* high_score = StatsGetHighScore(IdentGetCurrentSlot(), GetPhysicsRaceOpts()->event, GetPhysicsRaceOpts()->difficulty, 0);
-        if (high_score) {
-            shownInt = high_score->score;
-        } else {
-            shownInt = 0;
-        }
+    HighScore* high_score = StatsGetHighScore(IdentGetCurrentSlot(), GetPhysicsRaceOpts()->event, GetPhysicsRaceOpts()->difficulty, 0);
+    if (high_score) {
+        shownInt = high_score->score;
+    } else {
+        shownInt = 0;
     }
     meterSmooth = 0.0f;
     meter = 0.0f;
@@ -3402,26 +3374,22 @@ inline void BetaCar::Reset(void) {
     f58 = 0.0f;
     maxBoosts = 1;
     meterObj->Init();
-    {
-        CarHud* car_hud = hud;
-        SoundRoute pan;
-        {
-            StuntIter it(&car_hud->pending, 0);
-            for (; it.Valid(); it.Next()) {
-                it->age = 1000.0f;
-                it->elapsed = 0.0f;
-                it.Remove();
-                car_hud->free.PushBack(it.Get());
-            }
-        }
-        if (car_hud->current) {
-            car_hud->free.PushBack(car_hud->current);
-            car_hud->current = 0;
-        }
-        pan = IsReplayScreenActive() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER;
-        if (car_hud->bigSnd) {
-            RouteSoundToPlayer(car_hud->bigSnd, car_hud->racer, pan);
-        }
+    CarHud* car_hud = hud;
+    SoundRoute pan;
+    StuntIter it(&car_hud->pending, 0);
+    for (; it.Valid(); it.Next()) {
+        it->age = 1000.0f;
+        it->elapsed = 0.0f;
+        it.Remove();
+        car_hud->free.PushBack(it.Get());
+    }
+    if (car_hud->current) {
+        car_hud->free.PushBack(car_hud->current);
+        car_hud->current = 0;
+    }
+    pan = IsReplayScreenActive() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER;
+    if (car_hud->bigSnd) {
+        RouteSoundToPlayer(car_hud->bigSnd, car_hud->racer, pan);
     }
     crash_affects_meter = 0;
     crash_penalty_enabled = 1;
@@ -3535,27 +3503,25 @@ inline void BetaMaster::InitCar(int i) {
         cars[i].mode = !acar;
         cars[i].tex[0] = LoadTextureByName("zonetex.tex", 0);
         cars[i].tex[1] = LoadTextureByName("zonetex4.tex", 0);
-        {
-            const char* trackName = GetTrack(GetEvent(GetPhysicsRaceOpts()->event)->track)->name;
-            const char* star = "betatex2.tex";
-            s32 set = 0;
-            char key[0x40];
-            char file[0x40];
-            SafeSprintf(key, sizeof(key), "icon_set");
-            SyncOptionInt(IdentGetCurrentSlot() + 0xC, key, &set);
-            if (!set) {
-                cars[i].tex[2] = LoadTextureByName(star, 0);
+        const char* trackName = GetTrack(GetEvent(GetPhysicsRaceOpts()->event)->track)->name;
+        const char* star = "betatex2.tex";
+        s32 set = 0;
+        char key[0x40];
+        char file[0x40];
+        SafeSprintf(key, sizeof(key), "icon_set");
+        SyncOptionInt(IdentGetCurrentSlot() + 0xC, key, &set);
+        if (!set) {
+            cars[i].tex[2] = LoadTextureByName(star, 0);
+        } else {
+            char prefix[8];
+            memset(prefix, 0, sizeof(prefix));
+            strncpy(prefix, trackName, 3);
+            SafeSprintf(file, sizeof(file), "%sstar1.tex", prefix, set);
+            if (ResourceExists(file)) {
+                cars[i].tex[2] = LoadTextureByName(file, 0);
             } else {
-                char prefix[8];
-                memset(prefix, 0, sizeof(prefix));
-                strncpy(prefix, trackName, 3);
-                SafeSprintf(file, sizeof(file), "%sstar1.tex", prefix, set);
-                if (ResourceExists(file)) {
-                    cars[i].tex[2] = LoadTextureByName(file, 0);
-                } else {
-                    DebugPrint("Couldn't find star icon texture %s!", file);
-                    cars[i].tex[2] = LoadTextureByName(star, 0);
-                }
+                DebugPrint("Couldn't find star icon texture %s!", file);
+                cars[i].tex[2] = LoadTextureByName(star, 0);
             }
         }
         cars[i].meterObj = CreateTrackerArray(cars[i].hud, cars[i].id, &hispeedThresh);
@@ -3584,15 +3550,13 @@ inline void BetaMaster::Start(void) {
         Token* t = bumps2[i];
         GetGroundHeightAt(t->pos.x, t->pos.z, &t->pos.y, 1);
     }
-    {
-        EventDesc* d = GetPhysicsRaceOpts();
-        f32 lim = CalculateTimeLimit(GetPhysicsRaceOpts()->event, d->difficulty);
-        if (GetPhysicsRaceOpts()->flags & 1) {
-            lim = 3600.0f;
-        }
-        timer.limit = lim;
-        timer.limit0 = timer.limit;
+    EventDesc* d = GetPhysicsRaceOpts();
+    f32 lim = CalculateTimeLimit(GetPhysicsRaceOpts()->event, d->difficulty);
+    if (GetPhysicsRaceOpts()->flags & 1) {
+        lim = 3600.0f;
     }
+    timer.limit = lim;
+    timer.limit0 = timer.limit;
     if (GetPhysPlayerCount() > 1) {
         timer.finishTimeout = 30.99f;
     }

@@ -462,37 +462,35 @@ struct CreditTextBoundsNew {
 void CreditsFireText::Draw(void) {
     f32 elapsed = GetCreditsTextElapsedTime();
     if (elapsed < offset) return;
-    {
-        f32 progress = 30.0f * (elapsed - offset);
-        CreditTextBoundsNew full;
-        CalculateTextBounds(style_id, text, (f32)x, (f32)y, &full.left, &full.top, &full.right, &full.bottom);
-        int cutoff = (int)progress;
-        bool complete = cutoff > length;
-        if (complete)
-            cutoff = length;
-        else
-            ResetCreditsPageHoldTime();
-        char savedByte = text[cutoff];
-        text[cutoff] = 0;
-        int saved = savedByte;
-        CreditTextBoundsNew partial;
-        CalculateTextBounds(style_id, text, (f32)x, (f32)y, &partial.left, &partial.top, &partial.right,
-                            &partial.bottom);
-        f32 delta = (full.right - full.left) - (partial.right - partial.left);
-        f32 drawX = (f32)x;
-        u32 flags = GetUIStyleFlags(style_id);
-        if (flags & 2)
-            drawX -= delta;
-        else if (flags & 4)
-            drawX -= (0.5f) * delta;
-        DrawStyledLabel(style_id, drawX, (f32)y, (0.0f), full.right - full.left, full.bottom - full.top, (1.0f), text,
-                        0, 0);
-        text[cutoff] = saved;
-        if (!complete) {
-            f32 fraction = progress - (f32)cutoff;
-            f32 caret = (f32)(int)(10.0f * fraction) + (full.left + partial.right - partial.left);
-            SpawnCreditsFire(caret, (full.bottom + full.top) / 2.0f);
-        }
+    f32 progress = 30.0f * (elapsed - offset);
+    CreditTextBoundsNew full;
+    CalculateTextBounds(style_id, text, (f32)x, (f32)y, &full.left, &full.top, &full.right, &full.bottom);
+    int cutoff = (int)progress;
+    bool complete = cutoff > length;
+    if (complete)
+        cutoff = length;
+    else
+        ResetCreditsPageHoldTime();
+    char savedByte = text[cutoff];
+    text[cutoff] = 0;
+    int saved = savedByte;
+    CreditTextBoundsNew partial;
+    CalculateTextBounds(style_id, text, (f32)x, (f32)y, &partial.left, &partial.top, &partial.right,
+                        &partial.bottom);
+    f32 delta = (full.right - full.left) - (partial.right - partial.left);
+    f32 drawX = (f32)x;
+    u32 flags = GetUIStyleFlags(style_id);
+    if (flags & 2)
+        drawX -= delta;
+    else if (flags & 4)
+        drawX -= (0.5f) * delta;
+    DrawStyledLabel(style_id, drawX, (f32)y, (0.0f), full.right - full.left, full.bottom - full.top, (1.0f), text,
+                    0, 0);
+    text[cutoff] = saved;
+    if (!complete) {
+        f32 fraction = progress - (f32)cutoff;
+        f32 caret = (f32)(int)(10.0f * fraction) + (full.left + partial.right - partial.left);
+        SpawnCreditsFire(caret, (full.bottom + full.top) / 2.0f);
     }
 }
 
