@@ -5,6 +5,8 @@
 #include <string.h>
 #include <revolution/AX/AXPB.h>
 #include <revolution/AX/AXAlloc.h>
+#include <revolution/AX/AXCL.h>
+#include <revolution/AX/AXOut.h>
 #include <revolution/OS/OSAddress.h>
 #include <revolution/OS/OSTime.h>
 
@@ -384,10 +386,8 @@ void SpuHandleWpadConnect(int channel, int result) {
 
 extern int OSRestoreInterrupts(int);
 
-extern int AXRmtGetSamples(s32 chan, s16* out, s32 num);
 extern void WENCGetEncodeData(void *, int, short *, int, void *);
 
-extern void AXRmtAdvancePtr(int);
 extern short gSpuRemoteSamples[];
 extern volatile int gSpuPlayingRemotes;
 // Wii Remote speaker alarm: for each remote that can take data, pulls 40 samples from AX and, if the remote is ready
@@ -441,10 +441,8 @@ extern PtrInt gSpuZeroAram;  // ARAM address of the zero area
 
 extern void AIInit(void *);
 extern void AXInit(void);
-extern void AXSetMode(int);
 extern void AXSetVoiceState(AXVPB *vpb, u16 state);
 extern void AXSetVoiceType(AXVPB *vpb, u16 type);
-extern void AXRegisterCallback(void (*)(void));
 
 extern long long OSGetTime(void);
 
