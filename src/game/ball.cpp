@@ -230,7 +230,7 @@ extern "C" void PushNearbyBodies(f32 radius, f32 force, const RVec3* center, Rig
     CarBody* source_car = GetRaceCarRec(car);
     PhobCell* cells[5];
     int n = 5;
-    void FindCellNeighbors(PhobCell** out, int* n, const RVec3* center);
+    void FindCellNeighbors(PhobCell** out, int* n, const ValVec3* pos);
     FindCellNeighbors(cells, &n, center);
     PhobIter it(cells);
     for (int i = 0; i < n; it.w++, i++) {

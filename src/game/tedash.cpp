@@ -1084,8 +1084,8 @@ void DrawTedash(void) {
     FlushDashDrawing();
 }
 
-// Debug-dash key handler (keys arrive as unsigned codes).
-int HandleTedashKey(u32 key) {
+// Debug-dash key handler.
+int HandleTedashKey(int key) {
     ILayout* layout = gTedashLayout;
     if (layout) {
         switch (key) {

@@ -257,8 +257,8 @@ static inline f32 ClampExt(f32 v, f32 e) {
     return MaxF(v, -e);
 }
 
-void ProcessCollisionResponse(CollShape* a, CollShape* b, const ValVec3& at, const ValVec3& f,
-                              const ValVec3& n, int surface);     // collision sound
+void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& position, const RVec3& inputA,
+                              const RVec3& inputB, int kind);  // collision sound
 
 extern "C" {
 }
@@ -474,10 +474,6 @@ void DispatchSphereContact(CollShape* shape, CollShape* other_shape, const RVec3
         ResolveShapeContact(other_shape, shape, contact_point, &m, b, a, penetration, v, u);
     }
 }
-
-
-void ProcessCollisionResponse(CollShape* a, CollShape* b, const ValVec3& at, const ValVec3& f,
-                              const ValVec3& n, int surface);     // collision sound
 
 // Sphere (c, r) of p against the point at: a spring push along the normal, then friction from the body.
 int CollideSphereWithPoint(CollShape* shape, const RVec3* sphere_center, const RVec3* contact_point, int surface,
