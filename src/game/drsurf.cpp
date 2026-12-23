@@ -921,18 +921,10 @@ void FixupSurfaceHeader(Surf* s, u32 base) {  // one surface: header swap, file 
 }
 
 void SwapSurfaceFacingData(Surf* s) {
-    u8* n = (u8*)&s->nfacing;
-    u8 a = n[0];
-    u8* p = (u8*)&s->off0;
-    u8 b = n[1];
     int i;
-    n[0] = n[3];
-    n[3] = a;
-    n[1] = n[2];
-    n[2] = b;
+    SwapWord(&s->nfacing);
     for (i = 0; i < s->nfacing; i++) {
-        ReverseWordBytes(p);
-        p += 4;
+        SwapWord(&(&s->off0)[i]);
     }
 }
 
