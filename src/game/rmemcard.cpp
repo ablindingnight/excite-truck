@@ -69,7 +69,7 @@ inline void ReportNandFailure(const char* what, s32 err);
         result = 0;                                                                                                    \
         s32 r = call;                                                                                                  \
         if (r != 0) {                                                                                                  \
-            FailStart(name, r);                                                                                        \
+            Fail(name, r);                                                                                             \
             if (closeOnFail) {                                                                                         \
                 NANDClose((NANDFileInfo*)file);                                                                        \
             }                                                                                                          \
@@ -169,11 +169,6 @@ struct Writer {
         }
     }
     void Fail(const char* what, s32 error) {
-        ReportNandFailure(what, error);
-        err = error;
-        state = kWriterFailed;
-    }
-    void FailStart(const char* what, s32 error) {
         ReportNandFailure(what, error);
         state = kWriterFailed;
         err = error;

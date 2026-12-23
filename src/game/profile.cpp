@@ -454,8 +454,7 @@ int ShowProfileSelectionMenu(int* slot, int (*confirm)(int), int create) {
 int ValidateProfileOverwrite(int slot) {
     if (IdentIsSlotEmpty(slot)) return 1;
     const char* message = "Do you really want overwrite this profile?";
-    const char* title = "Create Profile";
-    return ShowYesNoDialogWithPoll(title, message, 0);
+    return ShowYesNoDialogWithPoll("Create Profile", message, 0);
 }
 
 int SelectProfileToOverwrite(int* slot) { return ShowProfileSelectionMenu(slot, ValidateProfileOverwrite, 1); }

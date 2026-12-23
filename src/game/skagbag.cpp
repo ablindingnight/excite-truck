@@ -299,7 +299,7 @@ SkagBag::SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used)
     }
 }
 
-inline SkagCell* SkagGrid::At(s16 x, s16 y) { return &cells[0][(x & 31) + ((y & 31) << 5)]; }
+inline SkagCell* SkagGrid::At(s16 x, s16 y) { return &cells[0][(y & 31) * 32 + (x & 31)]; }
 
 SkagPoint::SkagPoint(void) {}
 
