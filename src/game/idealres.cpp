@@ -49,6 +49,7 @@ void SwapResExtHeader(ResExt* extension) {
     SwapWord(&extension->data[1]);
 }
 
+// Byte-swaps three 32 bit words in place.
 void SwapThreeWords(u32* v) {
     SwapWord(&v[0]);
     SwapWord(&v[1]);
@@ -343,6 +344,7 @@ IdealLineRes* LoadIdealLineResource(const char* name) {
     return r;
 }
 
+// Frees the line info (blips), releases the resource and clears the pointer.
 void FreeIdealLineResources(IdealLineRes** line_resource) {
     FreeLineInfo((*line_resource)->blips);
     ReleaseResource(*line_resource);

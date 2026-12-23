@@ -236,6 +236,7 @@ void AchLoad(void) {
     }
 }
 
+// Frees each category's level list and the achievements table (nothing to do when it was not loaded).
 void AchFree(void) {
     if (gAchievementsTable == NULL) {
         return;
@@ -271,6 +272,7 @@ const char* AchGetLevelModel(int category, int level) {
     return NULL;
 }
 
+// The index of the category with that name (ignoring case), or -1.
 int AchFindCategory(const char* name) {
     AchCategory* cat;
     u32 i;
@@ -305,6 +307,8 @@ void AchIdentEvent(int slot, int event) {
     }
 }
 
+// Hooks up the 'ACHV' memory card chunk (version 3, with AchSaveEvent) and the identity callback, and clears the
+// session and the race records (AchClearSession).
 void AchRegister(void) {
     AddMemCardChunk('ACHV', 3, s_profiles, sizeof(s_profiles), AchSaveEvent);
     IdentRegisterCallback(AchIdentEvent);
@@ -443,6 +447,7 @@ s32 AchGetLevelThreshold(int category, int level) {
     return 0;
 }
 
+// The number of levels of a category, 0 for a bad category or one with no level list.
 s32 AchGetLevelCount(int category) {
     if (category >= 0 && (u32)category < NUM_CATEGORIES) {
         AchSchedule* sched = gAchievementCategoryTable[category].schedule;

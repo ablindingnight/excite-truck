@@ -159,12 +159,14 @@ void DrawPlayerLapCounter(int player, int lap, int total) {
     DrawLapCounter(gRacingOverlays[player]->layout, MaxI(1, lap), total, 0);
 }
 
+// Draws the number in the text element, formatted by FormatIntWithPrefix.
 static inline void PrintInt(TextElem* item, s32 value) {
     char buf[20];
     FormatIntWithPrefix(buf, sizeof(buf), value);
     DrawTextElementf(item, buf);
 }
 
+// Draws the time in the text element, formatted as a race time.
 static inline void PrintTime(TextElem* item, f32 value) {
     char buf[20];
     FormatRaceTime(buf, sizeof(buf), value);
@@ -285,6 +287,8 @@ RacingOverlay::RacingOverlay(int player) {
     Reset();
 }
 
+// Puts the overlay back to its starting state: fade 1 (the timer box is off screen at fade 1), state 0, and unk14,
+// unk1C, unk20 and unk28 at their starting values.
 void RacingOverlay::Reset(void) {
     unk14 = 6;
     unk1C = -1000.0f;
@@ -294,6 +298,7 @@ void RacingOverlay::Reset(void) {
     state = 0;
 }
 
+// Clears this player's slot in gRacingOverlays and frees the layout, track map, zone texture and the four art sets.
 RacingOverlay::~RacingOverlay(void) {
     gRacingOverlays[player] = 0;
     delete layout;
@@ -388,6 +393,8 @@ void RacingOverlay::DrawLapInfo(void) {
     DrawTimerBox(fade, title, showLaps, label1, time1, label2, time2);
 }
 
+// Draws the timer box titled "LAP  INFO" with one row labelled "TIMED  LAP" showing the last time in mode 3, else the
+// lap time.
 void RacingOverlay::DrawTimedLap(void) {
     DrawTimerBox(fade, "LAP  INFO", 0, "TIMED  LAP",
                  gRaceInfo->stats->mode == 3 ? gRaceInfo->stats->last
@@ -696,6 +703,7 @@ void RacingOverlay::DrawNeedle(f32 x, f32 y, f32 len, f32 width, f32 angle) {
     EndTexturedDraw();
 }
 
+// Sets m from rotations about Y by y, X by x and Z by z, combined by matrix products.
 inline void Mat3SetEuler(Mat3* m, f32 x, f32 y, f32 z) {
     Mat3 t;
     Mat3RotY(m, y);

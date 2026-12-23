@@ -92,6 +92,7 @@ void SetupTextureGeneration(void) {
     GXSetNumTevStages(5);
 }
 
+// Sets the swap tables of TEV stages 0 to 4 back to table 0.
 void ResetTevSwapModes(void) {
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
@@ -230,6 +231,7 @@ void ConfigureTextureAndTevStages(void) {
     GXLoadTexObj(gxGetTwoStageEnvMap(), GX_TEXMAP6);
 }
 
+// Sets the swap tables of stages 0 and 1 back to table 0, turns the indirect stages off and makes stage 1 direct.
 void ResetTevSwapAndIndirect(void) {
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
@@ -269,6 +271,7 @@ void ConfigureRenderPipeline(void) {
     GXLoadTexObj(gxGetThreeStageEnvMap(), GX_TEXMAP6);
 }
 
+// Sets the swap tables of stages 0, 1 and 2 back to table 0, turns the indirect stages off and makes stage 1 direct.
 void ResetTevSwap012AndIndirect(void) {
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
@@ -323,6 +326,7 @@ void SetupOceanTev(void) {
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
 }
 
+// Sets the swap tables of stages 0 and 1 back to table 0 and applies the current blend mode.
 void EndOceanTev(void) {
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
@@ -545,6 +549,7 @@ extern "C" {
 
 BinkMovie* fn_802E0BA4(BinkMovie* m) { return m; }
 
+// Allocates a movie and sets its magic to 0x10011001; the other fields are not set here.
 BinkMovie* CreateBinkMovie(void) {
     BinkMovie* m = new ("BinkMovie") BinkMovie;
     m->magic = 0x10011001;
@@ -558,6 +563,7 @@ void* AllocateMemory(u32 size) { return gBinkHeap->Alloc(size); }
 
 void FreeHeapBlock(void* p) { gBinkHeap->Free(p); }
 
+// When a Bink movie is open, frees its video memory and closes it.
 void CloseBinkMovie(BinkMovie* m) {
     if (m->bink) {
         FreeVideoMemory(&m->video);
@@ -602,6 +608,7 @@ void InitializeBinkAudioMemory(void) {
     gBinkHeap = new ("bheap") SimpleHeap(gBinkMemory, 0x600000, 0x20);
 }
 
+// Deletes the Bink heap and its memory block.
 void FreeBinkMemory(void) {
     delete gBinkHeap;
     gBinkHeap = 0;
@@ -627,6 +634,7 @@ BinkMovie* OpenBinkMovie(const char* name, int loop) {
     return r;
 }
 
+// Closes the movie and deletes it.
 void UnloadBinkMovie(BinkMovie* m) {
     DebugPrint("drMovieUnload");
     CloseBinkMovie(fn_802E0BA4(m));

@@ -143,6 +143,7 @@ void SetCanvasClip(gxCanvas* c, int x0, int y0, int x1, int y1) {
     c->bounds.bottom = MinI(y1, c->h);
 }
 
+// Sets the clip bounds to the whole canvas.
 void ResetCanvasClip(gxCanvas* c) {
     c->bounds.left = 0;
     c->bounds.top = 0;
@@ -150,6 +151,7 @@ void ResetCanvasClip(gxCanvas* c) {
     c->bounds.bottom = c->h;
 }
 
+// Makes c the canvas that drawing goes to and returns the previous one.
 gxCanvas* SetCurrentCanvas(gxCanvas* c) {
     gxCanvas* old = gCurrentCanvas;
     gCurrentCanvas = c;
@@ -187,6 +189,7 @@ int ClipRectCoordinates(gxCanvas* c, int* x0, int* y0, int* x1, int* y1) {
     return *y0 < *y1;
 }
 
+// Whether the point is inside the canvas's clip bounds.
 int IsPointInCanvas(gxCanvas* c, int x, int y) {
     if (x >= c->bounds.left && y >= c->bounds.top && x < c->bounds.right && y < c->bounds.bottom) {
         return 1;
@@ -266,6 +269,8 @@ static inline u32 gx565To8888(u32 color) {
     return 0xFF000000 | ((color & 0xF800) << 8) | ((color & 0x7E0) << 5) | ((color & 0x1F) << 3);
 }
 
+// Writes one pixel of the current canvas if it is inside the clip bounds; the top 16 bits of color are taken as a
+// 5-6-5 colour.
 void SetPixelColor(int x, int y, u32 color) {
     if (IsPointInCanvas(gCurrentCanvas, x, y)) {
         u32* dst_pixel = GetCanvasPixel32(gCurrentCanvas, x, y);
@@ -291,6 +296,8 @@ void FillCanvasRect(int x0, int y0, int x1, int y1, u32 color) {
     }
 }
 
+// Fills the clipped rectangle of the current canvas (16 bit pixels) with the top 16 bits of color, or its low 16 bits
+// for format 3.
 void FillCanvasRect16(int x0, int y0, int x1, int y1, u32 color) {
     if (x1 == x0 || y1 == y0) {
         return;
@@ -315,6 +322,7 @@ void FillCanvasRect16(int x0, int y0, int x1, int y1, u32 color) {
     } while (--h > 0);
 }
 
+// Fills the clipped rectangle of the current canvas (32 bit pixels) with the top 16 bits of color taken as 5-6-5.
 void FillCanvasRect32(int x0, int y0, int x1, int y1, u32 color) {
     if (x1 == x0 || y1 == y0) {
         return;
@@ -475,6 +483,7 @@ void copy_16_to_16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst,
     }
 }
 
+// Copies the region of src (32 bit pixels) to (dx, dy) of dst (also 32 bit), clipped to dst.
 void BlitCanvasRegion(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy) {
     int w = x1 - x0;
     int h = y1 - y0;
@@ -536,6 +545,8 @@ static inline u16 ConvertArgb8888ToRgb565(u32 pixel) {
     return gxPack565((pixel >> 16) & 0xFF, (pixel >> 8) & 0xFF, pixel & 0xFF);
 }
 
+// Copies a 32 bit ARGB region into a 16 bit canvas, converting to 5-5-5 (format 3) or 5-6-5 (format 4); any other
+// format is a fatal error.
 void CopyCanvas32To16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy) {
     int w = x1 - x0;
     int h = y1 - y0;
@@ -632,6 +643,8 @@ void BlitAlphaSourceOver(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas
 // Returns the destination blend weight (255 - alpha). Name unproven.
 static inline u32 RemainingOpacity(u32 alpha) { return 0xFF - alpha; }
 
+// Blends a 32 bit ARGB region over a 16 bit canvas by the source alpha (format 3 or 4); any other format is a fatal
+// error.
 void AlphaBlitCanvasTo16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy) {
     int w = x1 - x0;
     int h = y1 - y0;
@@ -709,6 +722,7 @@ static inline u32 BlendCanvasARGBPixel(u32 src_pixel, u32 dst_pixel) {
 }
 
 
+// Blends a 32 bit ARGB region over a 32 bit canvas.
 void AlphaBlitCanvas32(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy) {
     int w = x1 - x0;
     int h = y1 - y0;
@@ -797,6 +811,7 @@ gxStamp* LoadStampWithVersionCheck(const char* name) {
     return 0;
 }
 
+// Releases the stamp (nothing for NULL).
 void FreeStamp(gxStamp* st) {
     if (st) {
         ReleaseResource(st);
@@ -886,6 +901,7 @@ void DrawStampFrame(gxStamp* st, int x, int y, int frame, u16* pal) {
     }
 }
 
+// The stamp's width; 0 for NULL.
 s32 GetStampWidth(gxStamp* st) {
     if (st) {
         return st->w;
@@ -893,6 +909,7 @@ s32 GetStampWidth(gxStamp* st) {
     return 0;
 }
 
+// The stamp's height; 0 for NULL.
 s32 GetStampHeight(gxStamp* st) {
     if (st) {
         return st->h;
@@ -900,6 +917,7 @@ s32 GetStampHeight(gxStamp* st) {
     return 0;
 }
 
+// The stamp's frame count; 0 for NULL.
 s32 GetStampFrameCount(gxStamp* st) {
     if (st) {
         return st->frames;
@@ -907,6 +925,7 @@ s32 GetStampFrameCount(gxStamp* st) {
     return 0;
 }
 
+// The stamp's offset; (0, 0) for NULL.
 void GetStampOffset(gxStamp* st, s32* ox, s32* oy) {
     if (!st) {
         *oy = 0;

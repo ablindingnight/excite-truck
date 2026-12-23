@@ -134,6 +134,7 @@ Window::Window(const char* bg, s32 x, s32 y, s32 w, s32 h, s32 f) {
     DeleteUIContext(s);
 }
 
+// Deletes the widgets last to first and gives back the canvas pixels, stamp, canvas and background image.
 Window::~Window(void) {
     for (int i = count - 1; i >= 0; i--) {
         delete widgets[i];
@@ -152,6 +153,8 @@ Window::~Window(void) {
 
 extern "C" {
 
+// Opens every widget (when the window has a fade callback it also marks the widget's style in the UI animation
+// state), then calls the window's open callback if it has one.
 void OpenWindowWidgets(Window* win) {
     for (int i = 0; i < win->count; i++) {
         win->widgets[i]->Open();
@@ -164,6 +167,8 @@ void OpenWindowWidgets(Window* win) {
     }
 }
 
+// Calls the window's close callback if it has one, closes the widgets last to first and sets the key sound muted flag
+// (SuppressKeySound).
 void CloseWindowWidgets(Window* win) {
     if (win->close) {
         win->close(win);
@@ -207,6 +212,7 @@ void HandleWindowPress(Window* win, s32 x, s32 y) {
     }
 }
 
+// Releases the primary press on the pressed widget (position relative to the window) and clears the pressed widget.
 void HandleWindowPressRelease(Window* win, s32 x, s32 y) {
     UIWidget* pressed_widget = win->pressed;
     x -= win->x;
@@ -237,6 +243,7 @@ void WindowPressB(Window* win, s32 x, s32 y) {
     }
 }
 
+// Releases the secondary press on the pressed widget and clears the pressed widget.
 void HandleWindowRelease(Window* win, s32 x, s32 y) {
     UIWidget* pressed_widget = win->pressed;
     x -= win->x;
@@ -276,12 +283,14 @@ void UpdateWindowPointer(Window* win, s32 x, s32 y) {
     }
 }
 
+// Scrolls the hovered widget up.
 void ScrollWindowHoverUp(Window* win, s32 x, s32 y) {
     if (win->hover) {
         win->hover->ScrollUp(x, y);
     }
 }
 
+// Scrolls the hovered widget down.
 void ForwardPointerToHover(Window* win, s32 x, s32 y) {
     if (win->hover) {
         win->hover->ScrollDown(x, y);
@@ -323,6 +332,7 @@ void FocusNextWidget(Window* win) {
     }
 }
 
+// Like FocusNextWidget, but goes backward from the focused widget.
 void FocusPrevWidget(Window* win) {
     int i = win->focus ? FindWindowWidgetIndex(win, win->focus) : 0;
     for (int n = 0; n < win->count - 1; n++) {
@@ -502,6 +512,7 @@ void SetMenuIndex(Window* win, int i) {
     win->menuCur = win->menu[i].id;
 }
 
+// The position in the menu list of the entry the cursor is on (0, with a message, if it is not found).
 int GetWindowMenuIndex(Window* win) {
     for (int i = 0; i < win->menuCount; i++) {
         if (win->menuCur == win->menu[i].id) {
@@ -515,6 +526,8 @@ int GetWindowMenuIndex(Window* win) {
 // Clear the menu cursor (menuCur = -1: none selected).
 void ResetMenuCursor(Window* win) { win->menuCur = -1; }
 
+// Moves focus to the widget (or none): blurs the old one and focuses the new one; nothing happens when it is the
+// same.
 void UpdateWindowFocus(Window* win, UIWidget* widget) {
     if (widget != win->focus) {
         if (win->focus) {
@@ -538,6 +551,7 @@ int FindWidgetAtPosition(Window* win, s32 x, s32 y) {
     return -1;
 }
 
+// The widget's index in the window, or -1.
 int FindWindowWidgetIndex(Window* win, UIWidget* widget) {
     for (int i = 0; i < win->count; i++) {
         if (win->widgets[i] == widget) {
@@ -547,6 +561,7 @@ int FindWindowWidgetIndex(Window* win, UIWidget* widget) {
     return -1;
 }
 
+// The cursor image of the pressed widget, else of the hovered one, else none.
 gArtSet* GetWindowCursor(Window* win) {
     if (win->pressed) {
         return win->pressed->CursorImage();
@@ -578,12 +593,14 @@ void UpdateWindowWidgets(Window* win) {
     }
 }
 
+// Updates every widget's background.
 void TickWindowWidgets(Window* win) {
     for (int i = 0; i < win->count; i++) {
         win->widgets[i]->UpdateBackground();
     }
 }
 
+// Calls PreDraw on every visible widget.
 void DrawVisibleWidgets(Window* win) {
     for (int i = 0; i < win->count; i++) {
         if (Visible(win->widgets[i])) {

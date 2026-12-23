@@ -93,6 +93,7 @@ void DriverInit(void) {
                        ResetVehicleColors);
 }
 
+// Frees the vehicle and driver lists and the dirt and driver tables.
 void DriverShutdown(void) {
     gVehicleCount = 0;
     delete[] gVehicleInfoList;
@@ -181,6 +182,7 @@ int CountVehiclesNamed(const char* chassis) {
     return count;
 }
 
+// The n-th vehicle (counting from 0) with that chassis name, ignoring case; the first vehicle when there is none.
 VehicleInfo* FindVehicleNamed(const char* chassis, int n) {
     int k = 0;
     int i;
@@ -238,6 +240,7 @@ void SetNumPlayers(int n) {
     gNumPlayers = n;
 }
 
+// Whether the driver id is the one chosen by player slot (false for a slot beyond the player count).
 int IsPlayerDriver(s32 id, int slot) {
     if (slot < gNumPlayers && id == gPlayerDrivers[slot].id) {
         return 1;
@@ -273,6 +276,7 @@ void SetDriverColor(s32 id, u32 color) {
     }
 }
 
+// Sets the colour of the first listed driver with that id.
 void SetListDriverColor(s32 id, u32 color) {
     int i;
 

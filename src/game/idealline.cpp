@@ -48,6 +48,8 @@ LineFollower::LineFollower(void) { Init(); }
 
 LineFollower::~LineFollower(void) { line = 0; }
 
+// Forgets the line position: il.t, il.mode and the segment to 0, position and offset at 0, direction (1, 0), the wide
+// flag cleared and no line.
 void LineFollower::Clear(void) {
     il.t = 0.0f;
     il.seg = 0;
@@ -367,6 +369,8 @@ void TimeArray::Init(s32 count, s32 extra) {
     data = new ("dlatlong:times") f32[count + extra];
 }
 
+// Sets the line; when that works (1) the base and last are cleared and the times count is the line's total >> 16
+// (when there is a times array).
 int IdealFollower::SetLine(IdealLineRes* centerline) {
     int r = LineFollower::SetLine(centerline);
     if (r == 1) {
@@ -524,12 +528,15 @@ ILPos convert_meters_to_ilpos(LineFollower* follower, f32 distance) {
     return ILPos(s, t, mode);
 }
 
+// Finds the position's place on the follower's line.
 ILPos LocateOnRacingLine(LineFollower* follower, V2* position) {
     ILPos r;
     follower->Locate(position, 0, &r, 0);
     return r;
 }
 
+// The position measured from the follower's base along the line, wrapping at the line's total; unchanged when the
+// base is 0.
 static inline u32 RelativeIdealPosition(const IdealFollower* follower, IdealLineRes* line, u32 pos) {
     u32 base = follower->base;
     if (base) {
@@ -564,6 +571,7 @@ f32 CalculateTimeDifference(const IdealFollower* follower, const IdealFollower* 
     return b - a;
 }
 
+// Whether the velocity (x, z) along the line direction is below -threshold; 0 when there is no segment or no points.
 int IsMovingBackward(LineFollower* follower, ValVec3* velocity, f32 threshold) {
     if (!follower->il.seg || !follower->line->points) {
         return 0;

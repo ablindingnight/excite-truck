@@ -681,12 +681,14 @@ s32 PhysDriver::OptionSection(void) { return option_section; }
 
 s32 PhysDriver::DrivingOptionSection(void) { return driving_option_section; }
 
+// Stores the three values of rumble set A.
 void PhysDriver::SetRumbleA(f32 a, f32 b, f32 c) {
     rumA[0] = a;
     rumA[1] = b;
     rumA[2] = c;
 }
 
+// Stores the three values of rumble set B.
 void PhysDriver::SetRumbleB(f32 a, f32 b, f32 c) {
     rumB[0] = a;
     rumB[1] = b;
@@ -698,6 +700,7 @@ void PhysDriver::SetRumbleC(f32 a, f32 b) {
     rumC[1] = b;
 }
 
+// Sets the highest gear allowed and lowers the current gear to it if it is above.
 void PhysDriver::SetMaxGear(int gear_limit) {
     maxGear = gear_limit;
     if (gear > gear_limit) {
@@ -759,6 +762,7 @@ void PhysDriver::Buttons(void) {
     }
 }
 
+// Turns rumble on or off; turning it off calls StopRumble on the driver's channel when it has one (ch >= 0).
 void PhysDriver::SetRumble(u8 on) {
     rumble = on;
     if (!on && ch >= 0) {

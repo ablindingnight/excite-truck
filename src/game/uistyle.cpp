@@ -238,6 +238,7 @@ int GetStyleMargin(int i, int axis, int mode) {
     return 0;
 }
 
+// How many times the character value appears in the text.
 int CountCharacterOccurrences(const signed char* text, signed char value) {
     int n = 0;
     while (*text) {
@@ -550,6 +551,7 @@ void CalculateScreenPositionF(f32* px, f32* py, f32 x, f32 y) {
     *py -= y - (int)y;
 }
 
+// a at t = 0, b at t = 1, as a float.
 static inline f32 BlendStyleByte(u32 a, u32 b, f32 t) {
     f32 bf = b;
     f32 af = a;
