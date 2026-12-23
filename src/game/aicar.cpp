@@ -349,42 +349,36 @@ void AIDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) {
 void WakeAiDriver(AIDriver* driver);
 void TryPitAiCar(AIDriver* driver, const char* why);
 
-void AiDriverWake(AIDriver* driver) { WakeAiDriver(driver); }
+void AIDriver::Wake(void) { WakeAiDriver(this); }
 
-inline void PitAiCarCommand(AIDriver* driver) { TryPitAiCar(driver, "console"); }
+inline void AIDriver::Pit(void) { TryPitAiCar(this, "console"); }
 
-void ApplyAiWreckImpulse(AIDriver* driver);
-
-// AI debug console commands: name and handler (stored as a pointer to member: this delta, vtable slot).
+// AI debug console commands: name and handler.
 struct AICommand {
     const char* name;
-    s32 thisDelta;
-    s32 vtblSlot;
-    void (*fn)(AIDriver* d);
+    void (AIDriver::*fn)(void);
 };
-
-void AiDriverSleep(AIDriver* driver);
 
 AICommand gAICommands[4] = {
-    {"wake", 0, -1, AiDriverWake},
-    {"sleep", 0, -1, AiDriverSleep},
-    {"pit", 0, -1, PitAiCarCommand},
-    {"wreck", 0, -1, ApplyAiWreckImpulse},
+    {"wake", &AIDriver::Wake},
+    {"sleep", &AIDriver::Sleep},
+    {"pit", &AIDriver::Pit},
+    {"wreck", &AIDriver::Wreck},
 };
 
-void ApplyAiWreckImpulse(AIDriver* driver) {
+void AIDriver::Wreck(void) {
     RVec3 pos;
     RVec3 at;
     RVec3 imp;
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = Lbf(3000.0f);
-    CarBody* car = driver->body;
+    CarBody* car = body;
     imp.x = 10.0f;
     imp.y = 0.0f;
     imp.z = 0.0f;
     AddVec3(&at, car->world.pos, imp);
-    driver->body->AddImpulse(1.0f, pos, at);
+    body->AddImpulse(1.0f, pos, at);
 }
 
 
@@ -464,7 +458,7 @@ void AIDriver::Init(CarBody* car, CarDesc* desc) {
     AIDriver::Reset();
 }
 
-void AiDriverSleep(AIDriver* driver) { driver->asleep = 1; }
+void AIDriver::Sleep(void) { asleep = 1; }
 
 void WakeAiDriver(AIDriver* driver) {
     driver->Reset();
@@ -694,7 +688,6 @@ void UpdateAiLostTime(AIDriver* driver) {
 }
 
 void TryPitAiCar(AIDriver* driver, const char* why);
-void AiDriverSleep(AIDriver* driver);
 
 void UpdateAiDisabledState(AIDriver* driver) {
     DState* s = driver->now.state;
@@ -714,7 +707,7 @@ void UpdateAiDisabledState(AIDriver* driver) {
             }
             break;
         case 0:
-            AiDriverSleep(driver);
+            driver->Sleep();
             break;
         }
         driver->deity->Impair(-1);
@@ -1189,7 +1182,7 @@ void UpdateAIDrivingConditions(AIDriver* driver) {
     }
     case 2:
         if (driver->now.speed < Mph(1.0f)) {
-            AiDriverSleep(driver);
+            driver->Sleep();
         }
         break;
     }

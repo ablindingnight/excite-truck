@@ -68,6 +68,10 @@ struct SkillEntry;
 class AIDriver : public IDriver {
 public:
     AIDriver(void);
+    void Wake(void);
+    void Sleep(void);
+    void Pit(void);
+    void Wreck(void);
     virtual ~AIDriver(void);
     virtual void Init(CarBody* car, CarDesc* desc);
     virtual u32 Flags(void);
