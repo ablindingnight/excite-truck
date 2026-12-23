@@ -69,7 +69,6 @@ void DisplayThankYouScreen(void);
 
 
 extern "C" const ModeEntry gMainMenuModes[5];  // defined inside the extern "C" block below
-extern s32 gThankYouSlideOffset;
 
 extern "C" s32 gChallengeMenuMode;
 extern "C" s32 gMainMenuLastSlot;

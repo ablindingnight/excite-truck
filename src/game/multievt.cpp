@@ -54,12 +54,8 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing);
 
 // The difficulty names (Difficulty picker page and the replay movie path).
 extern const NameEntry gMultiDifficultyNames[3] = {{0, "Easy"}, {1, "Medium"}, {2, "Hard"}};
-extern char gCareerEventTextureName[0x24];  // defined after sMenuEnd (.bss order)
 
-extern PathEventList* gEventUnlockList;
 
-extern u8 gMultiEventTesting;
-extern char* gMultiEventStatsText;
 
 
 char gCareerEventTextureName[0x24];

@@ -34,8 +34,6 @@
 
 extern "C" {
 
-extern s32 gBlimpCamMode;
-extern u32 gBlimpCamFlags;
 extern CamGate gFlyCamGate;
 
 f32 ApplyFlyPadDeadzone(f32 f) {
@@ -45,7 +43,6 @@ f32 ApplyFlyPadDeadzone(f32 f) {
     return MinF(0.0f, (0.2f + f) / 1.2f);
 }
 
-extern s32 gBlimpCamCar;       // the car the replay camera follows (-1: none)
 
 extern u32 gFreeCamLastTime;        // the free camera's last update time (ms)
 extern f32 gFreeCamYaw;        // its yaw
@@ -174,7 +171,7 @@ s32 gBlimpCamMode;
 u32 gBlimpCamFlags;
 CamGate gFlyCamGate;
 s32 gDebugCamControlMode;
-s32 gBlimpCamCar;
+s32 gBlimpCamCar;  // the car the replay camera follows (-1: none)
 f32 gFreeCamYaw;
 f32 gFreeCamPitch;
 u32 gFreeCamLastTime;

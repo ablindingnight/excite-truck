@@ -1002,7 +1002,6 @@ void ExpandBundleSizes(void* arg0, u32 arg1) {
     out[8] = getbunsize(0x200, arg1, 4, 0x30);
 }
 
-extern const u8 gBinkHuffLookup0[];
 extern const u8 gBinkRunPatterns[16][64];
 // Huffman lookup table 0: bytes (a u32 initialiser would byte-reverse on a little-endian host).
 // DUMP_DATA gBinkHuffLookup0 u8
@@ -1751,8 +1750,6 @@ void RADSetMemory(void *malloc_callback, void *free_callback) {
 extern void *gRadUserMalloc;
 extern void *gRadUserFree;
 extern u32 gPushedCount;
-extern void ***gPushedSlots;
-extern u32 *gPushedSizes;
 extern void *malloc(size_t);
 extern void free(void *);
 extern void *radmalloc(s32);

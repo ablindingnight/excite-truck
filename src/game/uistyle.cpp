@@ -51,7 +51,6 @@ struct UIStyleNameFields {
 };
 extern "C" {
 extern UIStyleRecordFields gUIStyles[256];
-extern UIStyleNameFields gUIStyleNames[27];
 
 
 void FreeUIStyles(void);

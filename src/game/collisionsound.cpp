@@ -72,7 +72,6 @@ struct KeyInfo {
 };
 
 extern "C" {
-extern const SoundInfo gCollisionSoundInfo[13];
 extern const KeyInfo gCollisionKeyInfo[43];
 
 

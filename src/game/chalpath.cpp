@@ -58,10 +58,6 @@ struct PathScreenBuf;
 }  // namespace
 extern PathScreenBuf* gChallengeScreen;
 
-extern bool gChallengeScreenShown;
-extern u8 gChallengeUnlockSoundPlayed;
-extern u8 gShowingChallengeRecords;
-extern u8 gChallengePickingEvent;
 
 namespace {
 
@@ -162,8 +158,6 @@ public:
 
 
 extern "C" {
-extern u8 gChallengeUnlockPending;
-extern IPath* gChallengePath;
 }
 
 

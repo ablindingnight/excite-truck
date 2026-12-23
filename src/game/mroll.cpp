@@ -59,8 +59,6 @@ struct JoinSlot {
     u32 color;   // offset 0xC
 };
 
-extern JoinSlot gJoinSlots[2];
-extern s32 gColorPickCount;
 
 JoinSlot gJoinSlots[2];
 s32 gColorPickCount;

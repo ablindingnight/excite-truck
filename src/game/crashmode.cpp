@@ -51,11 +51,6 @@ namespace {
 class CrashMode;
 }
 extern CrashMode* gCrashMode;
-extern f32 gCrashStartDamage;
-extern f32 gCrashSpeedDamage;
-extern f32 gCrashSpinDamage;
-extern f32 gMinCrashScoreTime;
-extern f32 gCrashRecoveryWindow;
 
 struct CrashState {
     f32 pump;      // offset 0x0

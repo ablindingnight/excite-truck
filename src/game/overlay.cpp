@@ -114,7 +114,6 @@ namespace {
 struct OverlayConstant { f32 value; };
 
 extern const f32 kOverlayFullScale;
-extern const OverlayConstant kOverlayKioskLabelScale;
 extern const f32 kOverlayNoTime;
 extern const f32 kOverlayStartSoundThreshold;
 extern const f32 kOverlayOffscreen;

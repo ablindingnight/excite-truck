@@ -72,8 +72,6 @@ extern "C" {
 void BuildFixedCameraFrame(ValMatrix* rec, const IdealPoint* seg, f32 t, f32 angle);
 }
 
-extern ValMatrix gTracksideCamFrame;  // trackside camera frames
-extern ValMatrix gFixedCameraFrame;
 
 extern "C" {
 void PhysCameraEnd(void);
@@ -103,11 +101,7 @@ extern s32 gCamShakeMaxTime;
 extern ShakeEntry gCamShakeTable[];
 extern GameSound* gCameraCheerSound;
 extern VolumeHandle* gCrashVolumeHandle;
-extern s32 gCamMountFrom;
-extern s32 gCamMountTo;
-extern s16 gCamGroundHint[kWorldViewSlots];
 extern CamRec gCameraRecords[kWorldViewSlots];
-extern s32 gPendingCameraOffsets[];
 extern f32 gCamZoomTimers[];
 extern u8 gCrashCameraActive;
 extern f32 gCameraFarPlane;
@@ -695,7 +689,7 @@ u8 gShakeCamPosition;
 ValMatrix gFreeCamPose;
 CamRec gCameraRecords[kWorldViewSlots];
 ValMatrix gFixedCameraFrame;
-ValMatrix gTracksideCamFrame;
+ValMatrix gTracksideCamFrame;  // trackside camera frames
 f32 gCamZoomTimers[kRaceCarSlots];
 ShakeEntry gCamShakeTable[100];
 s32 gPendingCameraOffsets[kWorldViewSlots];

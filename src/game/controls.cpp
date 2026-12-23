@@ -107,11 +107,6 @@ extern const ControlKeyDefaultFields gDefaultControlOptions[8] = {
 };
 
 typedef int ControlValueTableHandle;
-extern int gControllerConfig;
-extern int gSavedControllerCount;
-extern int gSavedPlayerControllers[4];
-extern int gControlsController;
-extern int gSelectedControl;
 // The controls screen's table: a UITable (18 rows, 2 columns) plus the controller it edits. Names unproven.
 class ControlsTable : public UITable {
 public:
@@ -120,10 +115,8 @@ public:
     int controller;     // offset 0x30
     PhysDriver* inputConfig;  // offset 0x34
 };
-extern const int gControlsTableWidths[2];
 extern const char* gNothingText;
 
-extern ControlsTable* gControlsTable;
 extern const char* gControllerConfigNames[];
 
 

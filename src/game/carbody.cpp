@@ -164,11 +164,8 @@ CarBody* gCarBodies[kRaceCarSlots];             // the live car bodies (aicar an
 static LandingTune landingTune;  // 0x80434908
 static DriveTune driveTune;      // 0x80434930
 static HeatTune heatTune;        // 0x80434950
-extern u8 gHeatMode;
 
-extern F32Pair gTurboTimes;
 
-extern s32 lbl_8055E4D4;
 f32 lbl_8055A3A0 = 1.0f;  // physics writes it
 f32 gOffroadSpeedFactor = 0.9f;  // offroad speed factor
 f32 gWaterSpeedFactor = 0.9f;  // water speed factor

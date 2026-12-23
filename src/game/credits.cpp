@@ -43,14 +43,9 @@ extern "C" {
 struct CreditItemFields : MenuItem {
     CreditItemFields(void);
 };
-extern f32 gCreditsHoldTime;
 
 // Unsized address view reproduces original absolute access to the known 4-byte object.
 
-extern CreditsFade* gCreditsFade;
-extern CreditBackgroundFields* gCreditBackground;
-extern CreditsKeyEnabler* gCreditsKeyEnabler;
-extern u8 gCreditsSkippable;
 
 int CanSkipCredits(void);
 
@@ -194,8 +189,6 @@ typedef char CreditDescriptorSize[sizeof(CreditTextDescFields) == 0x3C ? 1 : -1]
 typedef char CreditGroupSize[sizeof(CreditFontGroupFields) == 0x60 ? 1 : -1];
 typedef char CreditBackgroundSize[sizeof(CreditBackgroundFields) == 0xD8 ? 1 : -1];
 #endif
-extern const CreditTextDescFields gCreditsFire;
-extern CreditTextDescFields gCreditsSmoke;
 
 }
 inline CreditFontGroupFields::CreditFontGroupFields(const CreditTextDescFields& d)
@@ -209,7 +202,6 @@ inline CreditFontGroupFields::CreditFontGroupFields(const CreditTextDescFields& 
 extern "C" {
 
 // Imported calls only; no reconstruction in the held AX/SPU range.
-extern const char* gCreditsMovie;
 
 }
 static inline void CreditUpdateGroup(CreditFontGroupFields* self, f32 delta) {

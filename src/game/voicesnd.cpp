@@ -73,7 +73,6 @@ public:
 extern "C" {
 extern VoiceSoundMixer* gVoiceSoundMixer;
 extern f32 gEffectsVolume;
-extern f32 gVoiceMasterVolume;
 extern f32 gVoiceVolumeScale;
 SoundSample* FindSoundSample(const char* name);
 }

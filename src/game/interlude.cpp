@@ -245,25 +245,6 @@ void PlaceCarOnLine(CarPlace* placement, LineFollower* follower, f32 side, f32 d
 }
 
 
-extern bool gInterludeEditorHidden;     // hidden
-extern u8 gInterludePausePending;
-extern u8 gInterludeActive;     // active
-extern u8 gInterludeDone;
-extern f32 gInterludeTimeOffset;    // start offset
-extern u8 gInterludeFading;
-extern s32 gInterludeFadeFrame;  // fade frame
-extern u8 gInterludeSongNonOverlapping;
-extern s32 gInterludeEventCount;    // events
-extern s32 gInterludeEventIndex;
-extern InterludeEvent* gInterludeActionList; // the event list
-extern u8 gInterludeResetting;
-extern s32 gInterludeResetFrames;
-extern s32 gInterludeCarCount;    // cars
-extern s32 gInterludeLeaderIndex;
-extern bool gInterludeCameraOff;
-extern u8 gGlobalEventTimeOn;     // global event time on
-extern f32 gInterludeGlobalEventTime;    // global event time
-extern s32 gInterludeNameOverride;
 extern s32 gInterludeMenuIndex;    // current menu
 extern s32 gInterludeMenuItemIndex;    // current item
 extern s32 gInterludeEditorKeySlot;    // editor key slot

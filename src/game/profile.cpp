@@ -165,17 +165,12 @@ typedef char CheckProfileKeyboardSize[sizeof(ProfileKeyboardState) == 0x8C ? 1 :
 
 extern "C" {
 int RunNameEntryMenu(char* name, int maxLen);
-extern char gProfileMenuSlotNames[kIdentitySlotCount][18];
-extern int gProfileMenuIcons[kIdentitySlotCount];
-extern char* gSelectedSlotName;
 
 // Forward declarations for bodies defined below.
 void UpdateSlotLabels(void);
 int DisplayProfileMenu(void);
 int ShowProfileSelectionMenu(int* slot, int (*confirm)(int), int create);
 
-extern u8 gProfileSlotAvailable[8];
-extern u8 gDemoProfileMenuShown;
 extern u8 gProfileMenuTransitionInEnabled;
 // Remember whether the profile screen needs an entrance after the previous dialog.
 class ProfileMenu {
@@ -222,8 +217,6 @@ extern "C" {
 extern "C" {
 
 
-extern char gProfileSelectSlotNames[kIdentitySlotCount][18];
-extern char gProfileSelectInfo[kIdentitySlotCount][100];
 // Achievement result is retained as an opaque register-sized word: both this
 // build's producer and consumer are four-byte stubs, so no pointee type is inferred.
 }

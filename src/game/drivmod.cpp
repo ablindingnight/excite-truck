@@ -32,7 +32,6 @@ extern "C" {
 
 // A position that starts at the origin.
 
-extern const char* gDriverModelName;
 
 const char* gDriverModelName;
 RVec3 gMissingHelperPos(0.0f, 0.0f, 0.0f);

@@ -354,7 +354,6 @@ public:
 
 }  // namespace
 
-extern RingChalMaster* gRingChalMaster;
 
 void RingResults::Update(int score, int rings, int bonus) {
     if (layout) {
