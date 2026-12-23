@@ -140,8 +140,7 @@ static inline int Sample(int x, int z, f32* out, s32* mat, s16* unused) {
     f32 h = t->base + t->scale * TileH(t, local_x, local_z);
     s32 layer_index = t->layer;
     if (layer_index >= 0) {
-        GroundHeader* gg = gTrackGround;
-        for (GLayer* l = &gg->layers[layer_index]; l; l = l->next >= 0 ? &gg->layers[l->next] : 0) {
+        for (GLayer* l = &gTrackGround->layers[layer_index]; l; l = l->next >= 0 ? &gTrackGround->layers[l->next] : 0) {
             f32 v = l->scale * l->h[local_x][local_z];
             h += gHeightMorphWeights[l->weight] * (l->base + v);
         }

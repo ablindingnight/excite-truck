@@ -76,10 +76,7 @@ struct IV2 : V2 {
         x = x_;
         y = y_;
     }
-    IV2(const IV2& o) {
-        x = o.x;
-        y = o.y;
-    }
+    IV2(const IV2& o) : V2(o) {}
 };
 
 static inline IV2 XZ(const ValVec3& v) { return IV2(v.x, v.z); }
@@ -1385,10 +1382,8 @@ void AddInterludeCameraEvent(void) {
         ValMatrix rel;  // the destination pose in the current camera's frame
         CalculateRelativeTransform(&rel, gInterludeCameraEnd, &gInterludeCameraStart);
         MtxToRotVec(rel.rot, &camera_event->av);
-        f32 inv1 = 1.0f / gInterludeCamTransitionTime;
-        ScaleVector(&camera_event->av, camera_event->av, inv1);
-        f32 inv2 = 1.0f / gInterludeCamTransitionTime;
-        ScaleVector(&camera_event->v, rel.pos, inv2);
+        ScaleVector(&camera_event->av, camera_event->av, 1.0f / gInterludeCamTransitionTime);
+        ScaleVector(&camera_event->v, rel.pos, 1.0f / gInterludeCamTransitionTime);
     } else {
         camera_event->av.x = 0.0f;
         camera_event->av.y = 0.0f;

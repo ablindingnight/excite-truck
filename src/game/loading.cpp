@@ -288,7 +288,7 @@ void GetTipsCamera(ValMatrix* out, f32* out_fov) {
     t = GetMilliseconds() - gLoadingStartTime;
     f32 phase = (t % 50000) / 50000.0f;
     f32 angle = 6.2831855f * phase;
-    k = 5.0f + 20.0f * (1.0f + -(f32)cos(angle));
+    k = 5.0f + 20.0f * (-(f32)cos(angle) + 1.0f);
     cam.pos.AddScaled(cam.rot.z, k);
     cam.pos.y = 10.0f + GetGroundHeightNoHint(cam.pos.x, cam.pos.z);
     fov = 1.5707964f;

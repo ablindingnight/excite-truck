@@ -191,7 +191,7 @@ void UpdateMinWorldSlots(void) {
         for (j = 0; j < 4; j++) {
             s->spin[j] = fmod(6.2831855f + s->spin[j], 6.2831855f);
             RVec3 p(c[j].x, c[j].y, c[j].z);
-            s->wheelY[j] = drop[j] + p.y;
+            s->wheelY[j] = p.y + drop[j];
         }
         w->wheel_angles = MVec4(s->spin.x, s->spin.y, s->spin.z, s->spin.w);
         s->valid = 1;
