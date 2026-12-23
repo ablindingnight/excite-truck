@@ -288,12 +288,8 @@ if (forced || dbrk || IsDigitalBinding(bb)) {
     if (IsBindingPressed(&mirrorControlButton)) {
         lookBackHeld = 1;
     }
-    f32 a = GetJoystickAxisValue(&pitchUpButton);
-    pitchInput = GetJoystickAxisValue(&pitchDownButton) - a;
-    {
-        f32 a = GetJoystickAxisValue(&rollLeftButton);
-        rollInput = GetJoystickAxisValue(&rollRightButton) - a;
-    }
+    pitchInput = GetJoystickAxisValue(&pitchDownButton) - GetJoystickAxisValue(&pitchUpButton);
+    rollInput = GetJoystickAxisValue(&rollRightButton) - GetJoystickAxisValue(&rollLeftButton);
     // Update manual gear selection (sequential or direct bindings) and controller rumble.
     if (!freeShift) {
         if (IsBindingPressed(&upshiftButton)) {

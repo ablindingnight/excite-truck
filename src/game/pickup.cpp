@@ -350,10 +350,7 @@ inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* manager, co
     for (k = 1; k < limit; k++) {
         len += Dist(&b->pts[k - 1], &b->pts[k]);
     }
-    {
-        int s = (int)(len / params[1]);
-        steps = MaxI(s, 1);
-    }
+    steps = MaxI((int)(len / params[1]), 1);
     spacing = len / (f32)steps;
     manager->BeginGroup(b, id);
     s32 rainbowTypes[5] = {1, 2, 3, 2, 1};
