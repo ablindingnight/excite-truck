@@ -2658,7 +2658,7 @@ void RestoreCarDamage(CarBody* car) {
     RestoreDamageState(car, !IsReplayPlaying() ? &car->state : &car->saved);
     GVec4 load;
     for (int i = 0; i < 4; i++) {
-        (&load.x)[i] = CbReattach(&car->wheels[i]);
+        load[i] = CbReattach(&car->wheels[i]);
     }
     CrossSet* x;
     GetMassListCx(car->index, &x);

@@ -875,7 +875,7 @@ void StartCarWipers(CarBody* car) {
     DamagePart* t = gDamageParts;
     CbJoint* w = car->joints;
     for (int i = 0; i < 17; i++) {
-        if (w->on && w->state == kPartIntact && (u32)(t->kind - 14) <= 2) {
+        if (w->on && w->state == kPartIntact && (t->kind == 14 || t->kind == 15 || t->kind == 16)) {
             w->state = kPartSwinging;
             w->valid = 0;
             w->angle = 0.0f;

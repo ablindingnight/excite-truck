@@ -251,12 +251,10 @@ CarModel::CarModel(CarDesc* r, const CarDef* d) {
     LoadCarModelDetails(this, d->vehicleName, d->vehicle, inst, dir);
     CreateCarWheels(this, r);
     LoadXrayModelData(this, r, d->vehicleName, dir);
-    s32 drv = d->driver;
     gCarModels[index] = this;
     r->lodModel = lodModels[1];
-    s32 c = FindDriver(drv)->color;
-    color = c;
-    r->color = c;
+    color = FindDriver(d->driver)->color;
+    r->color = color;
     Bind(&r->kind);
     drawWheel = 1;
     if (r->kind == 'PCAR') {

@@ -146,8 +146,7 @@ void LoadCarChassisParams(CarSetup* s, ValueTable* table) {
     f32 ride = In(node->GetFloat("ride_height", 5.0f));
     s->modelOffset.Set(0.0f, -s->collideCmHeight, -(s->balance - 0.5f) * s->wheelbase);
     if (node->Has("model_offset")) {
-        const ValVec3& model_offset = node->GetVec3("model_offset");
-        AddScaledVec3(&s->modelOffset, s->modelOffset, model_offset, 0.0254f);
+        AddScaledVec3(&s->modelOffset, s->modelOffset, node->GetVec3("model_offset"), In(1.0f));
     }
 
     table->FindChild("Front");
