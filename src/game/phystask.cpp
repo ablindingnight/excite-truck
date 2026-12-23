@@ -76,14 +76,11 @@ extern "C" {
 int IsPlaybackFinished(void);
 void SampleFenceRopes(void);
 void UpdateDebugCamera(int player);
-void NetworkPhysicsPreStep(void);
 void UpdateJumpCams(void);
 void UpdateDamageSlots(void);
 void ReplayHeldEffects(void);
 void ProcessAlarmEvents(void);
 void CollidePhobs(CollVolume** list, int n);
-void NetworkPhysicsPostStep(void);
-void SetPhobStatePacketOffset(CollVolume* p, s32 offset);
 int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3* outNormal, s32* outSurf,
                         CollVolume** outBody, CollVolume** list, int n, int (*filter)(s32 id));
 void MemStreamReadS32(MemStream* stream, s32* out);
@@ -133,7 +130,6 @@ void ClearAlarmEvents(void);
 void ResetCollisionSounds(void);
 void ClearJumpCamStates(void);
 void EnableTrackCollision(void);
-void NetworkResetRace(void);
 void InitializeDamageSlots(void);
 }
 

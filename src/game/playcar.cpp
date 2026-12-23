@@ -110,7 +110,6 @@ int IsSpotterStarted(void);
 void SpotterEnd(void);
 void SpotterBegin(void);
 s32 fn_801293A4(void);
-u32 GetDeityCarLap(int car);
 }
 
 

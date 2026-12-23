@@ -134,6 +134,7 @@ void ResetLineFollowerPosition(int car_index);
 void UpdateQualifyInfo(int i, s32 start, f32 qual);
 int DeityModeKey(int );
 void DeityModeDraw(void);
+u32 GetDeityCarLap(int car);
 }
 
 #endif

@@ -25,6 +25,9 @@ void Stub16ModeDraw(void);
 struct Blend* GetNetCarBlend(void);
 void NetworkRaceBegin(void);
 void NetworkRaceEnd(void);
+void NetworkPhysicsPreStep(void);
+void NetworkPhysicsPostStep(void);
+void NetworkResetRace(void);
 }
 
 #endif
