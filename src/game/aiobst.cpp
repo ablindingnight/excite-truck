@@ -31,7 +31,7 @@
 #include "game/v2ops.h"
 
 extern "C" {
-f32 PSVECDotProduct(const void* a, const void* b);
+f32 PSVECDotProduct(const Vec* a, const Vec* b);
 void SortArray(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));  // qsort
 }
 
