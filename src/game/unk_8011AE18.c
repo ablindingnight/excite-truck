@@ -81,14 +81,11 @@ void read_rle_samples(f32 *arg0, s32 arg1, void *reader, f32 *arg3, PtrInt arg4)
     f32 signedScale;
     f32 scale;
     f32 negativeScale;
-    u32 *firstEdge;
-    u32 *skippedEdge;
     f32 *nextScale;
     s32 bitsNeeded;
     int runSize;
     s32 highBits;
     s32 joinedBits;
-    struct { f32 *b; f32 *a; } rd;  /* Struct unproven: the two float read cursors as fields of a small local */
     s32 sampleBits;
     s32 runCode;
     s32 magnitude;
@@ -105,13 +102,9 @@ void read_rle_samples(f32 *arg0, s32 arg1, void *reader, f32 *arg3, PtrInt arg4)
     nextWord = ((BitReader8011 *)reader)->next;
     bits = ((BitReader8011 *)reader)->value;
     bitsLeft = ((BitReader8011 *)reader)->count;
-    rd.a = arg3;
-    firstEdge = (u32 *)arg4;
     bandIndex = 0;
-    while (*firstEdge * 2 < 2) {
-        scale = *rd.a;
-        rd.a++;
-        firstEdge++;
+    while (((u32 *)arg4)[bandIndex] * 2 < 2) {
+        scale = arg3[bandIndex];
         bandIndex++;
         negativeScale = -scale;
     }
@@ -168,14 +161,10 @@ void read_rle_samples(f32 *arg0, s32 arg1, void *reader, f32 *arg3, PtrInt arg4)
         if (sampleWidth == 0) {
             runSize = runEnd - sampleIndex;
             memset(out, 0, runSize * 4);
-            rd.b = arg3 + bandIndex;
             sampleIndex = runEnd;
             out += runSize;
-            skippedEdge = (u32 *)arg4 + bandIndex;
-            while (runEnd > (u32)(*skippedEdge * 2)) {
-                scale = *rd.b;
-                rd.b++;
-                skippedEdge++;
+            while (runEnd > (u32)(((u32 *)arg4)[bandIndex] * 2)) {
+                scale = arg3[bandIndex];
                 bandIndex++;
                 negativeScale = -scale;
             }
