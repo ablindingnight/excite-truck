@@ -589,9 +589,7 @@ void GenerateFabricForces(ValVec3* out, int n, f32 gravity, f32 wind, const ValV
 
 // Helper name unproven. Submit one vertex of the strip.
 static inline void SubmitVertex(const DrawVert& vertex, const RVec3& position, int column) {
-    const f32 v = vertex.v;
-    const f32 u = vertex.u;
-    AddStripDrawVertex(position.x, position.y, position.z, u, v, vertex.color, column > 0);
+    AddStripDrawVertex(position, vertex.u, vertex.v, vertex.color, column > 0);
 }
 
 void DrawFabricMesh(const Fabric* f) {

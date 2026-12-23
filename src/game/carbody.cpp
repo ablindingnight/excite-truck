@@ -1760,8 +1760,7 @@ void StepCarBodies(void) {
                 boost = boost * car->setupA.ebStrength * 9.81f;
                 f32 hi = 0.6f * boost;
                 f32 lo = 2.4f * boost;
-                f32 t = InvLerp(Mph(60.0f), Mph(140.0f), car->speed);
-                f32 boostScale = LerpClamped(lo, hi, t);
+                f32 boostScale = LerpRange(Mph(60.0f), Mph(140.0f), lo, hi, car->speed);
                 k = boostScale * (car->throttleInput * car->Mass());
                 AddScaledVec3(&force, force, car->mtx.rot.z, k);
             }

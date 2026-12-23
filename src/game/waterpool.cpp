@@ -805,9 +805,7 @@ void DrawWaterShallow(WaterShallow* shallow) {
             SetVec(&r, d.x, -d.y, d.z);
             PSVECNormalize(&r, &r);
             f32 m = 0.5f / (f32)sqrt(Sq(1.0f + r.y) + (Sq(r.x) + Sq(r.z)));
-            f32 t = 0.5f + r.z * m;
-            f32 u = 0.5f + r.x * m;
-            AddStripDrawVertex(corner->x, corner->y, corner->z, u, t, -1, i > 1);
+            AddStripDrawVertex(*corner, 0.5f + r.x * m, 0.5f + r.z * m, -1, i > 1);
         }
         EndStripDraw();
     }
