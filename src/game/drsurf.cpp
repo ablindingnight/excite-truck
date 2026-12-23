@@ -578,7 +578,8 @@ static inline void SurfFog(Surf* s, int n, u32* col, f32* uv) {
     const Vec* r = &gGxModelMatrix.rot.x;
     MulVecTSelf(&d, r);
     t = uv;
-    for (i = 0; i < n;) {
+    i = 0;
+    while (i < n) {
         f32 dist = PSVECSquareDistance(p, &d);
         u32 v = *src;
         int x = MAX((int)((u8)v * (1.0f - dist * k)), 0);

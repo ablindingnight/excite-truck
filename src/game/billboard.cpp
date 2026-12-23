@@ -31,7 +31,7 @@ void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z) {
         f32 horizontal_offset = size * ((2.0f * u - 1.0f) * sign[flags & 1]);
         ValVec3 corner;
         AddScaledVec3(&corner, pos, right->rot.x, horizontal_offset);
-        f32 vertical_offset = size * ((1.0f + -2.0f * v) * sign[flags & 2]);
+        f32 vertical_offset = size * ((-2.0f * v + 1.0f) * sign[flags & 2]);
         AddScaledVec3(&corner, corner, up->rot.y, vertical_offset);
         if (AddStripVertex(corner.x, corner.y, corner.z, u, v, color, i >= 2)) {
             break;

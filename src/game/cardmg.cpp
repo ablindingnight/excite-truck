@@ -625,9 +625,8 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
         ValVec3 dg;
         SubtractVec3(&dg, g0, *gb);
         f32 moved = AbsFloat(PSVECDotProduct(&nd, &dg));
-        gb = car->goal + best->id;
         ValVec3 c0;
-        AddVec3(&c0, best->center, *gb);
+        AddVec3(&c0, best->center, car->goal[best->id]);
         for (int i = 1; i < car->nPoints; i++) {
             const LayoutBone* point = &car->layout->bones[i];
             ValVec3 w;

@@ -812,7 +812,7 @@ f32 GetAiSideOffset(AIDriver* driver, f32 t, int steer) {
         push = -sign * over;
     }
     f32 bias = driver->pass.nudge;
-    f32 lim[2] = {0};
+    f32 lim[2] = {0.0f, 0.0f};
     out += push + driver->wander.cur * gain;
     out += bias * driver->tuning.cur.passout;
     if (steer) {
