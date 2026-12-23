@@ -201,14 +201,11 @@ FlipBook* FindFlipBookByName(const char* name) {
     return 0;
 }
 
-int LerpByte(u8 a, u8 b, f32 t) { return a + t * ((f32)b - (f32)a); }
+u8 LerpByte(u8 a, u8 b, f32 t) { return a + t * ((f32)b - (f32)a); }
 
 u32 LerpColorBytes(u32 c0, u32 c1, f32 t) {
-    int b = LerpByte(c0, c1, t);
-    int g = LerpByte(c0 >> 8, c1 >> 8, t);
-    int r = LerpByte(c0 >> 16, c1 >> 16, t);
-    int a = LerpByte(c0 >> 24, c1 >> 24, t);
-    return ARGB(a, r, g, b);
+    return ARGB(LerpByte(c0 >> 24, c1 >> 24, t), LerpByte(c0 >> 16, c1 >> 16, t),
+                LerpByte(c0 >> 8, c1 >> 8, t), LerpByte(c0, c1, t));
 }
 
 void InitializeFlipFrame(FlipFrame* f) {
@@ -327,7 +324,7 @@ int InterpolateFlipbookFrame(FlipBook* b, f32 t, const ValVec3* pos) {
     if (flags & 4) {
         u32 rgb;
         u32 alpha = color >> 24;
-        u8 draw_alpha = LerpByte(alpha, 0, k);
+        u32 draw_alpha = LerpByte(alpha, 0, k);
         rgb = color & 0xFFFFFF;
         DrawFlipbookQuad(&p, (draw_alpha << 24) | rgb, fr[0]->tex, size, u1, u2, v1, v2);
         DrawFlipbookQuad(&p, ((alpha - draw_alpha) << 24) | rgb, fr[1]->tex, size, u1, u2, v1, v2);

@@ -823,7 +823,7 @@ void PartSys::Integrate(ValVec3* out, const Particle* particle, f32 age) {
 }
 
 
-static inline u8 Byte(f32 x) {
+static inline int Byte(f32 x) {
     int v = (int)x;
     v = MaxI(v, 0);
     return MinI(v, 0xFF);
@@ -847,26 +847,22 @@ void PartSys::DrawSprites(Particle* particle, int n) {
     QuadBatch batch;
     for (i = 0; i < n; particle++, i++) {
         f32 t;
-        u8 a;
         age = t0 - particle->birth;
-        u8 g;
         t = age * invLife;
         size = 0.5f * (sizeConst + sizeRamp * age + 0.5f * sizeAccel * Sq(age));
         ValVec3 pos;
         Integrate(&pos, particle, age);
         f32 fade;
-        u8 b;
         m = *GetCameraMatrix();
         ValVec3 d;
         u32 color;
         SubtractVec3(&d, m.pos, pos);
         f32 ratio = GetVec3SquaredLength(d) / (1.0f + farDist * farDist);
         fade = Clamp(nearAlpha + ratio * (1.0f - nearAlpha), 0.0f, 1.0f);
-        b = Byte(255.0f * (blueConst + blueRamp * t));
-        g = Byte(255.0f * (greenConst + greenRamp * t));
-        const u32 r = Byte(255.0f * (redConst + redRamp * t));
-        a = Byte(particle->size * (fade * (255.0f * (alphaConst + alphaRamp * t))));
-        color = ARGB(a, r, g, b);
+        color = ARGB(Byte(particle->size * (fade * (255.0f * (alphaConst + alphaRamp * t)))),
+                     Byte(255.0f * (redConst + redRamp * t)),
+                     Byte(255.0f * (greenConst + greenRamp * t)),
+                     Byte(255.0f * (blueConst + blueRamp * t)));
         int rot = particle->rot;
         int turn[2] = {(rot >> 1) & 1, ((rot + 1) & 2) >> 1};
         TVtx q[4];
