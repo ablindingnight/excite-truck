@@ -714,6 +714,8 @@ void SplashBodyInPool(WaterPool* pool, const ValVec3* position, const ValVec3* v
     V2C v;
     ValPoint q;
     ValPoint dir;
+    // Skip unless the body's bottom is more than 0.1 below the surface, or if its horizontal speed is about 0;
+    // find the entry cell, skipping border cells.
     if (position->y - body_radius > pool->origin.y - 0.1f) {
         return;
     }
@@ -733,6 +735,7 @@ void SplashBodyInPool(WaterPool* pool, const ValVec3* position, const ValVec3* v
     if (gx < 1 || gx >= pool->nx - 1 || gy < 1 || gy >= pool->ny - 1) {
         return;
     }
+    // Set the hit cell of the current height grid to -32768 and emit min(speed / 4, 10) splash particles.
     pool->cur[gx + gy * pool->nx] = -32768;
     f32 dirx = v.y * inv;
     SetVec(&base, pool->origin.x + q.x, pool->origin.y + 0.25f, pool->origin.z + q.y);

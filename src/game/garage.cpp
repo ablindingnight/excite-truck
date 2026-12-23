@@ -844,6 +844,7 @@ int CarPick::Key(int key) {
     s32 sel = this->sel;
     CarEntry* entry = &entries[sel];
     VehicleColor* paint = GetVehicleColor(entry->vehicle, 0);
+    // Left/Right step the selected car within 0..count-1; at either end they play UI sound 1 (the error sound).
     switch (key) {
     case kKeyLeft:
         if (sel > 0) {
@@ -866,6 +867,8 @@ int CarPick::Key(int key) {
         }
         return 1;
     }
+    // Up/Down: for an extreme car whose slots[sel].t is a whole number, toggle its extreme paint; a car that is not
+    // extreme plays the error sound.
     case kKeyUp:
     case kKeyDown: {
         u8 extreme = entry->extreme;

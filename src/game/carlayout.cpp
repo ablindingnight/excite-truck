@@ -139,6 +139,7 @@ CarLayout* LoadCarLayoutBounds(const char* car, int unused) {
     ValueTable* mods;
     char path[0x80];
     char modPath[0x80];
+    // Load physics.val, bone.mvl (or bone.val), and optional bonemod.bvl, then parse the bone layout.
     l = new ("layout") CarLayout;
     sprintf(path, "%s.car/physics.val", car);
     char key[0x20];
@@ -156,6 +157,8 @@ CarLayout* LoadCarLayoutBounds(const char* car, int unused) {
     }
     ParseCarBoneLayout(l, bones, mods, car);
     memset(l->bounds, 0, sizeof(l->bounds));
+    // Read the 32 min_N / max_N bounds from the "bounds" node (if missing, log it and leave them zero), free the
+    // tables, and push the layout onto gCarLayouts with one reference.
     if (bones->HasChild("bounds")) {
         ValueNode* node = bones->FindChild("bounds");
         for (int i = 0; i < 32; i++) {

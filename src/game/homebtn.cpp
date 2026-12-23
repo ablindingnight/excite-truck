@@ -203,6 +203,8 @@ void HandleHomeButtonActivation(void) {
     if (!gHomeMenuReady) {
         return;
     }
+    // On request (unless a disc error is active): mark the menu showing, stop all 4 rumble motors, create the HOME
+    // menu sound, HBMInit and set its widescreen flag.
     if (gHomeMenuRequested) {
         gHomeMenuRequested = 0;
         if (!IsDiscErrorActive()) {
@@ -219,6 +221,8 @@ void HandleHomeButtonActivation(void) {
         }
     }
     GetMilliseconds();
+    // Feed KPAD state to HBMCalc; once it returns >= 0, refresh the WPAD settings, rumble and remote volumes, reset
+    // the system for buttons 1 and 2, and free the sound.
     if (gHomeMenuShowing) {
         for (int i = 0; i < 4; i++) {
             gHomeButtonControllers[i].kpad = GetRemoteKpadStatus(i);

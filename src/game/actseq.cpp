@@ -320,6 +320,7 @@ extern "C" void ActSeqStartForward(ActionSequence* s) { s->StartForward(); }
 extern "C" void ActSeqStartReverse(ActionSequence* s) { s->StartReverse(); }
 
 void ActionSequence::Update(void) {
+    // Running (state 2): update the events still in state 2; once none are, rearm to state 1 (autoReset) or finish (3).
     if (state == 2) {
         int busy = 0;
         for (int i = 0; i < events.count; i++) {
@@ -341,6 +342,8 @@ void ActionSequence::Update(void) {
             }
         }
     } else {
+        // Otherwise, once a player lap is known: state 1 goes to 4 outside [firstLap, lastLap] and 4 back to 1
+        // inside it (a negative bound is no bound).
         int lap = -1;
         for (int i = 0; i < GetRacerCount(); i++) {
             if (GetRaceCarRec(i)->def.type == kCarPlayer) {

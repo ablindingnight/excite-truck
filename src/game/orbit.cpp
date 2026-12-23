@@ -233,6 +233,8 @@ void LoadOrbitConfigParams(ValueNode* table) {
     const char* s;
     f32 v;
     ValueNode* node;
+    // Read the config distances and flags; freezeLon is the race length minus freeze_orbit_lon (times the center-line
+    // length when the value contains 'L').
     ValueNode* c = table->FindChild("config");
     gOrbitConfigParams.switchLon = c->GetFloat("switchline_lon");
     gOrbitConfigParams.crazyLon = c->GetFloat("crazyline_lon");
@@ -258,6 +260,8 @@ void LoadOrbitConfigParams(ValueNode* table) {
     gOrbitConfigParams.holdCycle = c->GetBool("hold_cycle_when_deviant", 1);
     gOrbitConfigParams.trackSpeed = c->GetBool("track_player_speed", 1);
     gOrbitConfigParams.turboTap = c->GetBool("turbo_tap_enabled", 0);
+    // Read the speedfactor limits (min/max lon and sf, set_freq, set_speed, close limits), the difficulty adjusts and
+    // the turtle time and speed (mph times 4/9).
     node = c->FindChild("speedfactor");
     gOrbitConfigParams.minLon = node->GetFloat("min_lon");
     gOrbitConfigParams.minSf = node->GetFloat("min_sf");
@@ -446,6 +450,8 @@ inline void UpdateOrbitRole(OrbitCarState* car_state, DeityCar* car) {
 }
 
 static inline void UpdateCar(OrbitCarState* car_state, DeityCar* car) {
+    // Update the role; with a role, diff (distance minus the role's target) drives the speed factor ramp, the lane
+    // switches and the flags; without one the flags clear and factor is 1.
     UpdateOrbitRole(car_state, car);
     if (car_state->role) {
         f32 d = car_state->dist = GetOrbitDistanceToPlayer(car);
@@ -486,6 +492,7 @@ static inline void UpdateCar(OrbitCarState* car_state, DeityCar* car) {
         } else {
             UpdateRampTarget(&car_state->lane, 0.0f);
         }
+        // Read current speed factor and set threshold flags (park, suicide, infTurbo, tree, lowGrav).
         car_state->factor = GetOrbitRampValue(&car_state->sf);
         car_state->park = diff > gOrbitConfigParams.parkLon;
         car_state->suicide = diff > gOrbitConfigParams.suicideLon;

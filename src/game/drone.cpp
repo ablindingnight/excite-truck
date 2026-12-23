@@ -330,6 +330,8 @@ void LinearDrone::Advance(f32 dt) {
     AddScaledVec3(&next_pos, frame.pos, d, step);
     ValVec3 rem;
     SubtractVec3(&rem, p1->pos, next_pos);
+    // Advance along the current segment; on reaching its end, carry the rest onto the next segment, or restock at the
+    // path end.
     if (PSVECDotProduct(&d, &rem) <= 0.0f) {
         seg++;
         if (seg >= path->count - 1) {
@@ -346,6 +348,8 @@ void LinearDrone::Advance(f32 dt) {
     } else {
         frame.pos = next_pos;
     }
+    // Up is lerped between the segment's two keys and forward turns toward the next segment's direction when one
+    // follows (else the key's up and this segment's direction); y is then z cross x.
     if (seg + 2 < path->count) {
         const ValVec3* p2 = &path->keys[seg + 2].pos;
         ValVec3 d2;

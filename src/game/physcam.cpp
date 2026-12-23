@@ -716,6 +716,8 @@ int GetCameraTypeIndex(const char* name) {
 int RegionSphere::Load(ValueNode* node) {
     int j;
     int i;
+    // Reset, require the position and radius, read group (default 2), then set one bit in events[0..1] for each
+    // "event*" key (not "event_*").
     Reset();
     if (!node->Has("location_x")) {
         CamRegionPrint(REGION_MISSING, "location_x");
@@ -750,6 +752,7 @@ int RegionSphere::Load(ValueNode* node) {
             }
         }
     }
+    // Read camera_count and each required camera0..cameraN-1 index for this region sphere.
     if (!node->Has("camera_count")) {
         CamRegionPrint(REGION_MISSING, "camera_count");
         return 0;

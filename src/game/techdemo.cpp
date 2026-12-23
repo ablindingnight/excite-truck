@@ -144,6 +144,7 @@ inline void TechDemoMaster::Start(void) {
     ValueNode* vals = GetEvent(GetPhysicsRaceOpts()->event)->node;
     int i;
     ValueNode* node;
+    // Load every "actzone" child from the event node and find the longest side of its bound's first 3 points.
     for (i = 0; (node = vals->GetChildAt(i)) != 0; i++) {
         if (strcmp(node->GetName(), ActZoneTag) == 0) {
             zone = &zones.data[zones.count++];
@@ -166,6 +167,7 @@ inline void TechDemoMaster::Start(void) {
                     start = edge;
                 }
             }
+            // Project the two endpoints of that longest edge onto the ground and store them on the zone.
             ResetGroundHint(h);
             p = &zone->pt[0];
             for (k = 0; k < 2; k++) {

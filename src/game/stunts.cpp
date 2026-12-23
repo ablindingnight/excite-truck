@@ -1609,6 +1609,7 @@ static inline void LoadStuntRankData(Tracker* t) {
     ValueTable* def = LoadValueTable("stuntdef.val");
     ValueNode* node;
     const char* name;
+    // Fall back from stunts.val to stuntdef.val and look up the tracker's child node (or "default").
     if (!table) {
         table = def;
     }
@@ -1620,6 +1621,7 @@ static inline void LoadStuntRankData(Tracker* t) {
     } else {
         node = def->FindChild("default");
     }
+    // Populate each rank slot's threshold, points (inheriting default if negative), and adjective string.
     if (node) {
         ValueNode* r;
         int i;

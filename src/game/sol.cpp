@@ -132,6 +132,7 @@ void add_object(StaticCollObject* phob, s32 index, QuadTree* tree, int depth, f3
     int n = 0;
     u8 hit[4] = {0, 0, 0, 0};
     int last = -1;
+    // Test gSolObjectBounds against all 4 child quadrants and count how many overlap.
     for (int i = 0; i < 4; i++) {
         if (gSolObjectBounds.x0 < rects[i].x1 && gSolObjectBounds.x1 > rects[i].x0 &&
             gSolObjectBounds.z0 < rects[i].z1 && gSolObjectBounds.z1 > rects[i].z0) {
@@ -149,6 +150,8 @@ void add_object(StaticCollObject* phob, s32 index, QuadTree* tree, int depth, f3
         add_object(phob, index, &tree->children[last], depth + 1, rects[last].x0, rects[last].z0, rects[last].x1,
                     rects[last].z1);
     } else {
+        // When overlapping several quadrants, keep it in this cell if the cell's longer side is < 50; else recurse
+        // into each hit.
         f32 dx = x1 - x0;
         f32 dz = z1 - z0;
         if ((MaxF(dx, dz)) < 50.0f) {

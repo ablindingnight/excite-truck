@@ -1306,6 +1306,7 @@ inline int FreestyleChallenge::DrawResults(int a) {
 }
 
 inline int ChalList::Key(int k) {
+    // Only when not fading: Up/Down wrap through the unlocked entries plus the last one, 'X' picks, Esc asks to skip.
     if (GetWorld()->fade == 0) {
         if (!exit) {
             switch (k) {
@@ -1341,6 +1342,7 @@ inline int ChalList::Key(int k) {
                 return 1;
             }
         } else {
+            // On the exit prompt, 'X' confirms the final exit slot and 'S' cancels back to the list.
             switch (k) {
             case 'X':
                 sel = gTutorialChallenges.count;
@@ -1539,6 +1541,7 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
             pos.y = 0.0f;
             dir.x = 0.0f;
             dir.y = 0.0f;
+            // Start at the midpoint of place_<idx>'s longest triangle side, facing the opposite corner.
             best = LongestTriangleSide(place, pts, &pos);
             {
                 f32 inv;
@@ -1547,6 +1550,7 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
                 inv = 1.0f / (f32)sqrt(Len2(dir.x, dir.y));
                 ScaleVector2f(&dir, &dir, inv);
             }
+            // Optionally snap to racing line 0, drop onto the ground, and apply the configured launch speed.
             if (place->GetBool("on_racingline", 1)) {
                 LineFollower it;
                 f32 inv;

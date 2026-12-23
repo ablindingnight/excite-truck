@@ -156,6 +156,8 @@ void NetCar::Update(void) {
     if (l != lastLink) {
         time = GetMilliseconds();
     }
+    // Not lost: stop waiting once the link object's mode is 0 (and set first). Lost: state 0, waiting, back at home
+    // with zero velocity and inputs.
     if (!Lost()) {
         if (waiting && linkObj->State()->mode == 0) {
             waiting = 0;
@@ -178,6 +180,8 @@ void NetCar::Update(void) {
         linkObj->v24();
         SetMassListMotion(index, &mtx, &vel, &avel);
     }
+    // Not waiting and in state 3: apply the packet's controls and gear, re-sort this car in the Proxer, and Predict()
+    // unless the link is 0 or just went from 0 to 2.
     if (!waiting && state == 3) {
         SetCarSteering(this, ptab[0].throttle);
         SetCarHandbrake(this, 0.0f);

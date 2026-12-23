@@ -180,6 +180,8 @@ void ParseEffectParameters(SoEffects* effects, ValueNode* node) {
 }
 
 void ParseSpawnConfig(SoSpawn* spawn_config, ValueNode* node) {
+    // If the spawn node exists: min_speed, phob config, effect_id, model and chunk1..chunk12 (up to the first missing
+    // one); otherwise model -1 and no chunks.
     if (SetTriggerMinSpeed(spawn_config, node)) {
         if (node->Has("phob_config")) {
             LoadPhobConfigByName(&spawn_config->config, node->GetValue("phob_config"));
@@ -213,6 +215,7 @@ void ParseSpawnConfig(SoSpawn* spawn_config, ValueNode* node) {
             chunk->forceScale = c->GetFloat("f_scale", 1.0f);
             chunk->randScale = c->GetFloat("rand_f_scale", 0.0f);
         }
+        // If no chunk nodes were listed, chunk 0 gets mask -1 and a zero offset, and the count is 1.
         if (spawn_config->count < 1) {
             spawn_config->chunks[0].mask = -1;
             spawn_config->chunks[0].offset.Set(0.0f, 0.0f, 0.0f);

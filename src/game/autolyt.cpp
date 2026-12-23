@@ -22,11 +22,14 @@ UILayout* LoadLayoutFile(const char* name) {
     u32 version;
     s32 size;
     bool swapped;
+    // Load a version-5 LAYT resource and panic if missing or the version mismatches.
     UILayout* f = (UILayout*)ResourceGet(name, 'LAYT', &version, &size, 0, &swapped);
     if (f) {
         if (version != 5) {
             GamePanic("Wrong layout version in %s: %x != %x", name, version, 5);
         }
+        // On the first fetch (ResourceGet's flag): swap unk0, point descs past the header, and swap each descriptor
+        // up to kWidgetEnd, replacing '|'-prefixed names with the localized string.
         if (swapped) {
             UIDesc* elem = f->descs = (UIDesc*)(f + 1);
             SwapWord(&f->unk0);

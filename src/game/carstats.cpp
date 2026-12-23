@@ -28,6 +28,7 @@ void CarStatsInit(void) {
     CarStats* cs;
 
     gCarStatsInitialized = 1;
+    // Load car_stats.val and count every "carstats" entry that specifies a chassis name.
     gCarStatsTable = LoadValueTable("car_stats.val");
     gCarStatsCount = 0;
     for (i = 0; (entry = gCarStatsTable->GetChild(i)) != NULL; i++) {
@@ -36,6 +37,8 @@ void CarStatsInit(void) {
         }
     }
 
+    // Allocate gCarStatsArray; for each chassis read stat_name_N / stat_value_N from N = 1 until a pair is missing
+    // (more than MAX_CAR_STATS, or none, is a fatal error).
     gCarStatsArray = new ("car_stats") CarStats[gCarStatsCount];
     int n = 0;
     for (i = 0; (entry = gCarStatsTable->GetChild(i)) != NULL; i++) {

@@ -100,6 +100,7 @@ void InitGlareStreaks(int n) {
     Streak* streak;
     int count;
     streak = gGlareStreaks.s;
+    // Assign horizontal screen/UV bounds (full width for 1-2 views, left/right halves for 3-4 views).
     for (i = 0; i < (count = gGlareStreaks.count); i++) {
         if (count < 3) {
             streak->x0 = -1.0f;
@@ -117,6 +118,7 @@ void InitGlareStreaks(int n) {
             streak->u0 = 0.5f;
             streak->u1 = 1.0f;
         }
+        // Assign vertical screen/UV bounds (full height for 1 view, top/bottom halves otherwise) and zero power.
         if (count == 1) {
             streak->y0 = 1.0f;
             streak->y1 = -1.0f;

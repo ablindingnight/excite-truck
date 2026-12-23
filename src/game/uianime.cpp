@@ -184,6 +184,7 @@ inline UiSpecialList::UiSpecialList(ValueTable* table) {
     if (table) {
         ValueNode* node;
         int i;
+        // First pass: count every "special" child nested under an "anim" node in the table.
         for (i = 0; (node = table->GetChild(i)) != 0; i++) {
             if (!strcasecmp(node->GetName(), "anim")) {
                 ValueNode* s;
@@ -195,6 +196,8 @@ inline UiSpecialList::UiSpecialList(ValueTable* table) {
             }
         }
         if (n > 0) {
+            // Second pass: allocate items; set auto_end, name, active = 0 and the track id from the parent's
+            // anim_index, and load the track.
             items = new ("ui_anim") UiSpecial[n];
             n = 0;
             for (i = 0; (node = table->GetChild(i)) != 0; i++) {
