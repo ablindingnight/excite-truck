@@ -73,6 +73,7 @@ extern const f32 kRaceStartLeadTime;
 
 #include "game/racingoverlay.h"
 #include "game/round.h"
+#include "game/units.h"
 
 // HUD colours (not referenced by the surviving code).
 extern const u32 gHudColors[15] = {
@@ -340,7 +341,7 @@ void RacingOverlay::Enter(void) { speed = gRaceInfo->truck->speedXZ; }
 void RacingOverlay::UpdateSpeed(void) {
     f32 k;
     engine_rpm = gRaceInfo->truck->engine_rpm;
-    k = 0.44444445f * ((f32)fabs(speed - gRaceInfo->truck->speedXZ) / 10.0f);
+    k = Mph((f32)fabs(speed - gRaceInfo->truck->speedXZ) / 10.0f);
     k = Clamp(k, 0.05f, 1.0f);
     speed = Lerp(speed, gRaceInfo->truck->speedXZ, k);
 }

@@ -44,9 +44,9 @@ void CarSetupEnd(void) {}
 void InitializeVehiclePhysicsParams(CarSetup* s) {
     memset(s, 0, sizeof(CarSetup));
     s->mass = Lb(3250.0f);
-    s->mx = 64000.0f * (0.4545f * 0.305f * 0.305f);
-    s->mz = 10000.0f * (0.4545f * 0.305f * 0.305f);
-    s->my = 64000.0f * (0.4545f * 0.305f * 0.305f);
+    s->mx = 64000.0f * Ft(Ft(Lb(1.0f)));
+    s->mz = 10000.0f * Ft(Ft(Lb(1.0f)));
+    s->my = 64000.0f * Ft(Ft(Lb(1.0f)));
     s->ftrack = In(60.0f);
     s->rtrack = In(60.0f);
     s->wheelbase = In(108.0f);
@@ -112,7 +112,7 @@ void LoadCarChassisParams(CarSetup* s, ValueTable* table) {
     s->cmHeight = In(node->GetFloat("cm_height"));
     s->collideCmHeight = In(node->GetFloat("collide_cm_height", In(30.0f) / 0.0254f));
     f32 drag = node->GetFloat("air_drag", 6.0f);
-    drag *= 0.305f * 0.305f;
+    drag *= Ft(Ft(1.0f));
     s->airDrag = drag;
 
     ValueNode* transmission = table->FindChild("Transmission");

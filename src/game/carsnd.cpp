@@ -349,7 +349,7 @@ void CarSound::Update() {
 
     if (waterDrive != 0 && HasWater()) {
         if (underwater) {
-            float splashSpeedScale = 0.44444445f;
+            float splashSpeedScale = Mph(1.0f);
             float verticalSpeed = vehicle->speed;
             float s = splashSpeedScale * verticalSpeed;
             waterDrive->SetVolume(LerpRange(0.0f, 20.0f, 0.0f, 0.9f, s));

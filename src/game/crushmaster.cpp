@@ -589,8 +589,8 @@ inline void CrushMaster::LoadOverlays(void) {
         }
     }
     results.Init();
-    DebugPrint("crush: timeout %.0f (%.0f->%.0f at (%.0f->%.0f)", timeout, gCrushTuningValues.speedA / 0.44444445f,
-                gCrushTuningValues.speedB / 0.44444445f, gCrushTuningValues.speedATime, gCrushTuningValues.speedBTime);
+    DebugPrint("crush: timeout %.0f (%.0f->%.0f at (%.0f->%.0f)", timeout, gCrushTuningValues.speedA / Mph(1.0f),
+                gCrushTuningValues.speedB / Mph(1.0f), gCrushTuningValues.speedATime, gCrushTuningValues.speedBTime);
 }
 
 

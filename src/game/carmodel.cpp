@@ -192,10 +192,10 @@ void SetupNeedleSliderFromNodes(NeedleSlider* s, ValueNode* node, const char* na
         ValVec3 p1 = slider_node->GetVec3("val2");
         p0.x = p0.x * scale - offset;
         p1.x = p1.x * scale - offset;
-        p0.y *= 0.0254f;
-        p1.y *= 0.0254f;
-        p0.z *= 0.0254f;
-        p1.z *= 0.0254f;
+        p0.y *= In(1.0f);
+        p1.y *= In(1.0f);
+        p0.z *= In(1.0f);
+        p1.z *= In(1.0f);
         s->ky = (p1.y - p0.y) / (p1.x - p0.x);
         s->kz = (p1.z - p0.z) / (p1.x - p0.x);
         s->by = p0.y - s->ky * p0.x;
@@ -608,8 +608,8 @@ void DrawDashboardOverlay(CarModel* m) {
             bone_vectors[i].z = 0.0f;
         }
         k.x = 0.0f;
-        k.y = 0.0254f;
-        k.z = 0.127f;
+        k.y = In(1.0f);
+        k.z = In(5.0f);
         f32 s = m->car->drive_throttle;
         ScaleVector(&bone_vectors[1], k, s);
         s = m->car->brake_input;

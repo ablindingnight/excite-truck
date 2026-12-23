@@ -1327,7 +1327,7 @@ void UpdateGxProjection(void) {
     f32 half = 0.5f * gGxViewSetup.fovy;
     f32 fovy = 2.0f * (f32)atan((f32)tan(half) / aspect);
     f32 m[4][4];
-    C_MTXPerspective(m, fovy / 0.017453292f, aspect, gGxViewSetup.nearZ, gGxViewSetup.farZ);
+    C_MTXPerspective(m, fovy / DegToRad(1.0f), aspect, gGxViewSetup.nearZ, gGxViewSetup.farZ);
     if (gRenderTargetTex == 0 && gScreenshotTile >= 0 && gScreenshotTile < gScreenshotTilesX * gScreenshotTilesY) {
         int tx = gScreenshotTile % gScreenshotTilesX;
         int ty = gScreenshotTile / gScreenshotTilesX;

@@ -41,6 +41,7 @@
 #include "game/uivertex.h"
 #include "game/vec3_inl.h"
 #include "game/v2ops.h"
+#include "game/units.h"
 
 // Start/finish marker shared by all maps.
 
@@ -382,7 +383,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     f32 dist = GetCarInfo(view)->draw->lapDist;
     scale = 1.0f / (map->width / 2.0f);
     f32 radius = LerpRange(map->minSpeed, map->maxSpeed, map->minWidth, map->maxWidth,
-                           GetCarInfo(view)->draw->speedXZ / 0.44444445f);
+                           GetCarInfo(view)->draw->speedXZ / Mph(1.0f));
     ILPos path = convert_meters_to_ilpos(GetUtilCenterline(), dist);  // unused
     CarBody* tr = GetRaceCarRec(view);
     CamRec* cam = GetCameraRec(map->player);

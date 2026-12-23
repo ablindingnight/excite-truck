@@ -436,8 +436,8 @@ void CarBody::Init(BodyDesc* d) {
     lookback_head_pos.z = head_pos.z;
     const ValVec3& back = chassis->GetVec3Or("lookback_head_pos", lookback_head_pos);
     lookback_head_pos.Set(back);
-    ScaleVector(&head_pos, head_pos, 0.0254f);
-    ScaleVector(&lookback_head_pos, lookback_head_pos, 0.0254f);
+    ScaleVector(&head_pos, head_pos, In(1.0f));
+    ScaleVector(&lookback_head_pos, lookback_head_pos, In(1.0f));
     head_pitch = 0.0174f * chassis->GetFloat("head_pitch");
     const char* treeClasses = "light\0medium\0heavy\0\0";
     treehit_class = GetEnumOr(chassis, "treehit_class", treeClasses, 1);
@@ -1255,8 +1255,8 @@ void PreStepCarBody(CarBody* car) {
                 f.x = 0.0f;
                 f.z = 0.0f;
                 car->AddForceAt(f, car->mtx.pos);
-                DebugPrint("%d: terrain morph pants-kick: %.2f MPH, terr %.2f MPH", gPhysicsFrame, push / 0.44444445f,
-                           floor / 0.44444445f);
+                DebugPrint("%d: terrain morph pants-kick: %.2f MPH, terr %.2f MPH", gPhysicsFrame, push / Mph(1.0f),
+                           floor / Mph(1.0f));
                 if (FAbs(car->terrain_launch_time) <= FLT_EPSILON) {
                     AwardBetaCar(car->index, 8, 0.0f);
                 }
@@ -1932,7 +1932,7 @@ void StepCarBodies(void) {
                                        g);
             }
             if (sp > 0.0f) {
-                t = Clamp((sp / 20.0f) * 0.44444445f, 0.0f, 1.0f);
+                t = Clamp(Mph(sp / 20.0f), 0.0f, 1.0f);
                 steerK *= 1.0f - 0.5f * t;
                 steerK *= 1.0f - 0.6f * t;
             }

@@ -76,6 +76,7 @@ struct PlacedObj {
 #include "game/tableref.h"
 #include "game/mathutil.h"
 #include "game/sunelev.h"
+#include "game/units.h"
 
 class ObjDesc;
 namespace {
@@ -435,7 +436,7 @@ extern "C" {
 void CalculateDropHeight(ValueNode* node, ObjDesc* object_desc) {
     if (object_desc->model[0]) {
         ModelInfo* info = LoadModelInfo(object_desc->model);
-        object_desc->drop = 0.0254f + -info->box[2];
+        object_desc->drop = In(1.0f) + -info->box[2];
         ReleaseModelInfo(info);
     } else {
         object_desc->drop = 0.0f;
