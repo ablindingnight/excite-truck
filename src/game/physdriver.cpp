@@ -679,7 +679,7 @@ void PhysDriver::SetMaxGear(int gear_limit) {
 }
 
 // Steering for the physics: the two steering inputs summed and clamped, or just the first when steering is digital.
-f32 PhysDriver::Steer(void) {
+f32 PhysDriver::Steer(f32 speed) {
     f32 result = Clamp(steer + steerAdd, MinF(steer, -1.0f), MaxF(steer, 1.0f));
     if (IsDigitalSteer()) {
         result = steer;
@@ -747,15 +747,15 @@ void PhysDriver::PushTiltHistory(void) {
     }
 }
 
-u8 PhysDriver::Horn(void) { return hornHeld; }
+int PhysDriver::Horn(void) { return hornHeld; }
 
-u8 PhysDriver::ThrottlePressed(void) { return throttleJustPressed; }
+int PhysDriver::ThrottlePressed(void) { return throttleJustPressed; }
 
-u8 PhysDriver::Airlift(void) { return airliftHeld; }
+int PhysDriver::Airlift(void) { return airliftHeld; }
 
-u8 PhysDriver::Reverse(void) { return reverseHeld; }
+int PhysDriver::Reverse(void) { return reverseHeld; }
 
-u8 PhysDriver::Help(void) { return helpHeld; }
+int PhysDriver::Help(void) { return helpHeld; }
 
 f32 PhysDriver::Look(void) { return lookInput; }
 
@@ -763,7 +763,7 @@ f32 PhysDriver::Pitch(void) { return pitchInput; }
 
 f32 PhysDriver::Roll(void) { return rollInput; }
 
-u8 PhysDriver::LookBack(void) { return lookBackHeld; }
+int PhysDriver::LookBack(void) { return lookBackHeld; }
 
 int PhysDriver::IsDigitalBrake(void) {
     return forced || IsDigitalBinding(&brakingButton);

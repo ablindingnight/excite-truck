@@ -17,7 +17,7 @@ class DriverInterface {
 public:
     DriverInterface(void);
     virtual void SetMaxGear(int g) = 0;  // 0x8
-    virtual f32 Steer(void) = 0;         // 0xC
+    virtual f32 Steer(f32 speed) = 0;         // 0xC
     virtual f32 Throttle(void) = 0;      // 0x10
     virtual f32 Brake(void) = 0;         // 0x14
     virtual f32 ClutchEngagement(void) = 0;  // 0x18
@@ -25,15 +25,15 @@ public:
     virtual s32 Gear(void) = 0;          // 0x20
     virtual void SetGear(s32 g) = 0;     // 0x24
     virtual void SetThrottle(f32 v) = 0;  // 0x28
-    virtual u8 Horn(void) = 0;           // 0x2C
-    virtual u8 ThrottlePressed(void) = 0;           // 0x30
-    virtual u8 Reverse(void) = 0;           // 0x34
-    virtual u8 Help(void) = 0;           // 0x38
-    virtual u8 Airlift(void) = 0;           // 0x3C
+    virtual int Horn(void) = 0;           // 0x2C
+    virtual int ThrottlePressed(void) = 0;           // 0x30
+    virtual int Reverse(void) = 0;           // 0x34
+    virtual int Help(void) = 0;           // 0x38
+    virtual int Airlift(void) = 0;           // 0x3C
     virtual f32 Look(void) = 0;          // 0x40
     virtual f32 Pitch(void) = 0;          // 0x44
     virtual f32 Roll(void) = 0;          // 0x48
-    virtual u8 LookBack(void) = 0;           // 0x4C
+    virtual int LookBack(void) = 0;           // 0x4C
     virtual void SetRumbleA(f32 a, f32 b, f32 c) = 0;  // 0x50
     virtual void SetRumbleB(f32 a, f32 b, f32 c) = 0;  // 0x54
     virtual void SetRumbleC(f32 a, f32 b) = 0;         // 0x58
@@ -55,7 +55,7 @@ public:
     void Init(void);
     void Update(f32 dt);
     virtual void SetMaxGear(int gear_limit);
-    virtual f32 Steer(void);
+    virtual f32 Steer(f32 speed);
     virtual f32 Throttle(void);
     virtual f32 Brake(void);
     virtual f32 ClutchEngagement(void);
@@ -63,15 +63,15 @@ public:
     virtual s32 Gear(void);
     virtual void SetGear(s32 requested_gear);
     virtual void SetThrottle(f32 throttle_input);
-    virtual u8 Horn(void);
-    virtual u8 ThrottlePressed(void);
-    virtual u8 Reverse(void);
-    virtual u8 Help(void);
-    virtual u8 Airlift(void);
+    virtual int Horn(void);
+    virtual int ThrottlePressed(void);
+    virtual int Reverse(void);
+    virtual int Help(void);
+    virtual int Airlift(void);
     virtual f32 Look(void);
     virtual f32 Pitch(void);
     virtual f32 Roll(void);
-    virtual u8 LookBack(void);
+    virtual int LookBack(void);
     virtual void SetRumbleA(f32 a, f32 b, f32 c);
     virtual void SetRumbleB(f32 a, f32 b, f32 c);
     virtual void SetRumbleC(f32 a, f32 b);

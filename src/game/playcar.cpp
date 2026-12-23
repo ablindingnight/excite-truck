@@ -9,6 +9,7 @@
 #include "game/amaster.h"
 #include "game/groundvis.h"
 #include "game/physreplay.h"
+#include "game/physdriver.h"
 #include "game/aidriver.h"
 
 class CarBody;
@@ -140,8 +141,8 @@ u8 gAirliftHeld;
 
 
 /* Class name unproven */
-// The car's input (physdriver.cpp's PhysDriver) and the replay Recorder that stands in for it, seen through one
-// interface: every slot pure, destructor last (0x80).
+// What the replay Recorder is built on: the slots of physdriver.h's DriverInterface, in the same order and with the
+// same types, every one pure, destructor last (0x80). It has no constructor and no defaults of its own.
 class RecorderIface {
 public:
     virtual void SetMaxGear(int gear) = 0;
@@ -150,8 +151,8 @@ public:
     virtual f32 Brake(void) = 0;
     virtual f32 ClutchEngagement(void) = 0;
     virtual f32 EBrake(void) = 0;
-    virtual int Gear(void) = 0;
-    virtual void SetGear(int v) = 0;
+    virtual s32 Gear(void) = 0;
+    virtual void SetGear(s32 v) = 0;
     virtual void SetThrottle(f32 t) = 0;
     virtual int Horn(void) = 0;
     virtual int ThrottlePressed(void) = 0;
@@ -165,14 +166,14 @@ public:
     virtual void SetRumbleA(f32 a, f32 b, f32 c) = 0;
     virtual void SetRumbleB(f32 strength, f32 turn, f32 coefficient) = 0;
     virtual void SetRumbleC(f32 a, f32 b) = 0;
-    virtual u8 IsDigitalSteer(void) = 0;
-    virtual u8 IsDigitalBrake(void) = 0;
+    virtual int IsDigitalSteer(void) = 0;
+    virtual int IsDigitalBrake(void) = 0;
     virtual int IsDigitalThrottle(void) = 0;
     virtual u8 IsWiiRemote(void) = 0;
-    virtual int DrivingOptionSection(void) = 0;
-    virtual int OptionSection(void) = 0;
+    virtual s32 DrivingOptionSection(void) = 0;
+    virtual s32 OptionSection(void) = 0;
     virtual void Buttons(void) = 0;
-    virtual void SetRumble(int a) = 0;
+    virtual void SetRumble(u8 a) = 0;
     virtual void PushTiltHistory(void) = 0;
     virtual ~RecorderIface(void) = 0;  // pure: the dead copy's last slot is null, so no weak dtor stays referenced
 };
@@ -335,13 +336,9 @@ HybridDriver::HybridDriver(IDriver* ai_driver, PlayerDriver* player_driver) {
 
 extern u8 gForceAiDriver;
 
-extern "C" {
-RecorderIface* GetOrCreatePhysDriver(s32 id);
-}
-
 // The car's replay recorder (0x24): writes packets into the car's replay buffer.
 struct Recorder : public RecorderIface {
-    RecorderIface* src;
+    DriverInterface* src;
     ReplayPkt* buf;
     s32 pos;
     u8 pad10;
@@ -357,8 +354,8 @@ struct Recorder : public RecorderIface {
     virtual f32 Brake(void);
     virtual f32 ClutchEngagement(void);
     virtual f32 EBrake(void);
-    virtual int Gear(void);
-    virtual void SetGear(int gear);
+    virtual s32 Gear(void);
+    virtual void SetGear(s32 gear);
     virtual void SetThrottle(f32 throttle);
     virtual int Horn(void);
     virtual int ThrottlePressed(void);
@@ -372,14 +369,14 @@ struct Recorder : public RecorderIface {
     virtual void SetRumbleA(f32 a, f32 b, f32 c);
     virtual void SetRumbleB(f32 strength, f32 turn, f32 coefficient);
     virtual void SetRumbleC(f32 a, f32 b);
-    virtual u8 IsDigitalSteer(void);
-    virtual u8 IsDigitalBrake(void);
+    virtual int IsDigitalSteer(void);
+    virtual int IsDigitalBrake(void);
     virtual int IsDigitalThrottle(void);
     virtual u8 IsWiiRemote(void);
-    virtual int DrivingOptionSection(void);
-    virtual int OptionSection(void);
+    virtual s32 DrivingOptionSection(void);
+    virtual s32 OptionSection(void);
     virtual void Buttons(void);
-    virtual void SetRumble(int a);
+    virtual void SetRumble(u8 a);
     virtual void PushTiltHistory(void);
 
     Recorder(s32 n) {
@@ -463,7 +460,7 @@ u32 HybridDriver::Flags(void) {
     return 0;
 }
 
-void Recorder::SetRumble(int a) {
+void Recorder::SetRumble(u8 a) {
     src->SetRumble(a); }
 
 void HybridDriver::Connect(void) {
@@ -840,12 +837,12 @@ void PlayerDriver::Connect(void) {
 void Recorder::SetThrottle(f32 throttle) {
     src->SetThrottle(throttle); }
 
-void Recorder::SetGear(int gear) {
+void Recorder::SetGear(s32 gear) {
     src->SetGear(gear);
     buf->gear = gear + 1;
 }
 
-int Recorder::DrivingOptionSection(void) {
+s32 Recorder::DrivingOptionSection(void) {
     return src->DrivingOptionSection(); }
 
 u8 Recorder::IsWiiRemote(void) {
@@ -872,7 +869,7 @@ void PlayerDriver::Init(CarBody* car, CarDesc* desc) {
     GetOrSetOptionFloat(input->OptionSection(), "ff_jolt", &joltScale);
 }
 
-int Recorder::OptionSection(void) {
+s32 Recorder::OptionSection(void) {
     return src->OptionSection(); }
 
 void PlayerDriver::SetCar(CarBody* car) {
@@ -1335,7 +1332,7 @@ void Recorder::SetRumbleA(f32 a, f32 b, f32 c) {
 int Recorder::Airlift(void) {
     return buf->airlift != 0; }
 
-int Recorder::Gear(void) {
+s32 Recorder::Gear(void) {
     return buf->gear - 1; }
 
 f32 Recorder::ClutchEngagement(void) {
@@ -1392,10 +1389,10 @@ void PlayerDriver::OnPlaced(void) {
 
 void PlayerDriver::vf50(void) {}
 
-u8 Recorder::IsDigitalSteer(void) {
+int Recorder::IsDigitalSteer(void) {
     return cfg[0]; }
 
-u8 Recorder::IsDigitalBrake(void) {
+int Recorder::IsDigitalBrake(void) {
     return cfg[2]; }
 
 
