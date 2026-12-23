@@ -902,10 +902,10 @@ public:
 
 class TextBox : public UIWidget {  // allocation tag "TextBox"
 public:
-    TextBox(PtrInt context, UIDesc* desc);
+    TextBox(const char* context, UIDesc* desc);
     virtual ~TextBox(void);
     virtual void Draw(void);
-    PtrInt context;              // 0x244 the text it draws (a const char*)
+    const char* context;         // 0x244 the text it draws
     GTextFont* font;             // 0x248
     int style, flags;            // 0x24C
     float scale;                 // 0x254

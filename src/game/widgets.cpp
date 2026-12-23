@@ -3793,7 +3793,7 @@ int FadeButton::WantsKey(int key) {
     return key == kKeyEnter || key == kKeyUp || key == kKeyDown;
 }
 // A block of text from the layout; fielda0 picks its source (0 a localized string, 1 a random "Continued on" code).
-TextBox::TextBox(PtrInt context, UIDesc* desc) : UIWidget(desc) {
+TextBox::TextBox(const char* context, UIDesc* desc) : UIWidget(desc) {
     strcpy(text, "");
     localized = 0;
     switch (desc->fielda0) {
@@ -3811,7 +3811,7 @@ TextBox::TextBox(PtrInt context, UIDesc* desc) : UIWidget(desc) {
     if (context)
         this->context = context;
     else
-        this->context = (PtrInt)GetLocalizedString(desc->style);
+        this->context = GetLocalizedString(desc->style);
     font = gTextGetFont(desc->name);
     style = desc->field90;
     flags = desc->flags;
@@ -3869,7 +3869,7 @@ void TextBox::Draw(void) {
     float width = (float)Width();
     int top = this->top;
     float height = (float)(bottom - top);
-    const char* text = (const char*)context;
+    const char* text = context;
     strlen(text);
     float left = (float)this->left;
     ResourceOrigin origin;
@@ -3903,7 +3903,7 @@ void TextBox::Draw(void) {
         origin.y = origin.y - scaledLineCount * fontHeight;
     }
     int line = 0;
-    text = (const char*)context;
+    text = context;
     // Word-wrap each line into output, replace '^' with spaces, and draw aligned or justified text.
     while (*text) {
         const char* begin = text;
