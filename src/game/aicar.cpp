@@ -681,9 +681,9 @@ void UpdateAiLostTime(AIDriver* driver) {
         }
     }
     if (!ok) {
-        driver->times.lost += 4.2375712f;
+        driver->times.lost += 254.0f / 59.94f;
     } else {
-        f32 v = driver->times.lost - 4.2375712f;
+        f32 v = driver->times.lost - 254.0f / 59.94f;
         driver->times.lost = MaxF(v, 0.0f);
     }
 }

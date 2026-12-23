@@ -1699,17 +1699,13 @@ inline void DrawBonanza(BetaMaster* master, int id) {
         return;
     }
     char buf[0x14];
-    GartElem* start_star = 0;
-    GartElem* mid_star = 0;
-    GartElem* end_star = 0;
-    int k = 0;
     DrawText(coins->obj, "bonanza_title");
     FormatIntegerBuffer(buf, sizeof(buf), car->count);
     DrawLayoutTextF(coins->obj, "bonanza_score", buf);
-    start_star = coins->obj->FindBox("star_0");
-    mid_star = coins->obj->FindBox("star_1");
-    end_star = coins->obj->FindBox("star_2");
-    for (k = 0; k < ARRAY_COUNT(car->flash); k++) {
+    GartElem* start_star = coins->obj->FindBox("star_0");
+    GartElem* mid_star = coins->obj->FindBox("star_1");
+    GartElem* end_star = coins->obj->FindBox("star_2");
+    for (int k = 0; k < ARRAY_COUNT(car->flash); k++) {
         if (car->flash[k] > -FLT_EPSILON) {
             f32 u = 1.0f - car->flash[k] / 0.6f;
             f32 stage_times[4] = {0.0f, 0.166f, 0.416f, 1.0f};

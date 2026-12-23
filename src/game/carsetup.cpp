@@ -69,7 +69,7 @@ void InitializeVehiclePhysicsParams(CarSetup* s) {
     s->powerRpm = 8000.0f;
     s->redline = 6000.0f;
     s->idleSpeed = 1000.0f;
-    s->drag = 0.21601303f;
+    s->drag = Ft(Lbf(1.0f / 6.2831855f));
     s->ebHeat = 1.0f;
     s->ebStrength = 1.0f;
     s->jbTime = 1.0f;
@@ -86,7 +86,7 @@ void InitializeVehiclePhysicsParams(CarSetup* s) {
         w->bumpstopHeight = In(11.0f);
         w->bumpstopRate = Lbf(600.0f) / 0.0254f;
         w->contact_stiffness = Lbf(2000.0f) / 0.0254f;
-        w->contact_damping = 8754.098f;
+        w->contact_damping = Lbf(600.0f / 0.305f);
         w->radius = In(14.0f);
     }
     s->grip = 1.0f;
@@ -110,7 +110,7 @@ void LoadCarChassisParams(CarSetup* s, ValueTable* table) {
     s->rtrack = In(node->GetFloat("rtrack"));
     s->balance = 0.5f;
     s->cmHeight = In(node->GetFloat("cm_height"));
-    s->collideCmHeight = In(node->GetFloat("collide_cm_height", 29.999998f));
+    s->collideCmHeight = In(node->GetFloat("collide_cm_height", In(30.0f) / 0.0254f));
     f32 drag = node->GetFloat("air_drag", 6.0f);
     drag *= 0.305f * 0.305f;
     s->airDrag = drag;

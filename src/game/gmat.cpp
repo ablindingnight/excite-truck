@@ -56,7 +56,7 @@ struct IdxBlock : SimpleArray<T> {
 template <class T, int N, int M>
 struct BlockAlloc {
     BlockAlloc(void) : blocks(M) {
-        pool = new ("idxbuf[]") T[blocks.cap << 9];
+        pool = new ("idxbuf[]") T[blocks.cap * N];
         for (int i = 0; i < blocks.cap; i++) {
             T* p = &pool[i * N];
             IdxBlock<T>* b = blocks.Add();

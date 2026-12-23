@@ -102,7 +102,7 @@ extern ShakeEntry gCamShakeTable[];
 extern GameSound* gCameraCheerSound;
 extern VolumeHandle* gCrashVolumeHandle;
 extern CamRec gCameraRecords[kWorldViewSlots];
-extern f32 gCamZoomTimers[];
+extern f32 gCamZoomTimers[kRaceCarSlots];
 extern u8 gCrashCameraActive;
 extern f32 gCameraFarPlane;
 
@@ -1182,7 +1182,7 @@ void GetCameraPoseAndFov(int view_index, ValMatrix* out, f32* fov) {
 void UpdateCamMode(CamRec* c, u8* own, int idx) { UpdateCameraMode(c, own, idx); }
 
 f32 GetCamZoomTimer(int i) {
-    if (i >= 0 && (u32)i < kRaceCarSlots) {
+    if (i >= 0 && i < sizeof(gCamZoomTimers) / sizeof(gCamZoomTimers[0])) {
         return gCamZoomTimers[i];
     }
     return 0.0f;
@@ -1193,7 +1193,7 @@ void SetCameraFarPlane(f32 farPlane) { gCameraFarPlane = farPlane; }
 int HandleCameraZoomEvent(const void* event_data) {
     const s32* car_index = (const s32*)event_data;
     s32 i = *car_index;
-    if (i >= 0 && (u32)i < kRaceCarSlots) {
+    if (i >= 0 && i < sizeof(gCamZoomTimers) / sizeof(gCamZoomTimers[0])) {
         gCamZoomTimers[i] = 0.5f;
     }
     return 4;

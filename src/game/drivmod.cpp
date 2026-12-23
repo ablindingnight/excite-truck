@@ -415,7 +415,7 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     } else {
         d->gear_gate_x = oldx;
     }
-    f32 lock = DegToRad(60.0f);  // pi/3; a local, so the negation is done at run time
+    f32 lock = DegToRad(60.0f);  // the steering wheel turns 60 degrees each way
     SetJointRotationZ(d->wheel, -lock * car->steer_amount);
     DrawJointModel(d->wheel, &m);
     cnt = 32;
