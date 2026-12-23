@@ -45,6 +45,7 @@ void FadeInWidget(UIWidget* self, f32 duration);
 
 u8 gKeySoundSuppressed;  // keys muted
 
+// A widget counts as visible while it is shown or still fading in.
 static inline BOOL Visible(const UIWidget* widget) {
     BOOL r = FALSE;
     if (widget->shown || widget->fade_in_remaining >= 0.0f) {
@@ -53,8 +54,10 @@ static inline BOOL Visible(const UIWidget* widget) {
     return r;
 }
 
+// Style slot of a widget: read through stylePtr when it has one, else its own style number.
 static inline s32 StyleOf(const UIWidget* widget) { return widget->stylePtr ? *(int*)widget->stylePtr : widget->style; }
 
+// Draw opacity: rises 0 to 1 while fading in, falls to 0 while fading out, else 1 when shown.
 static inline f32 Alpha(const UIWidget* widget) {
     if (widget->fade_in_remaining >= 0.0f) {
         return 1.0f - widget->fade_in_remaining;
@@ -74,6 +77,7 @@ static inline int Max0(int x) { return x < 0 ? 0 : x; }
 
 extern "C" {
 
+// Widget groups are bits in a 32-bit mask; a negative group means "no group".
 u32 GetWidgetGroupMask(int group) { return group < 0 ? 0 : 1 << group; }
 
 void SuppressKeySound(void) { gKeySoundSuppressed = 1; }
@@ -81,6 +85,8 @@ void SuppressKeySound(void) { gKeySoundSuppressed = 1; }
 void AllowKeySound(void) { gKeySoundSuppressed = 0; }
 }
 
+// bg ending in ".img" loads that image; the name "dialog" sets noSound (which later skips the black clear and
+// auto-focuses).
 Window::Window(const char* bg, s32 x, s32 y, s32 w, s32 h, s32 f) {
     UIContext* s;
     this->x = x;
@@ -170,12 +176,14 @@ void CloseWindowWidgets(Window* win) {
 
 void PlayWindowOpenSound(Window* win) {}
 
+// Run the window's fade callback, if it has one.
 void CallWindowFade(Window* win, int phase, f32* times, f32 t) {
     if (win->fade) {
         win->fade(phase, times, t);
     }
 }
 
+// Primary press: find the widget under the pointer, give it focus if it can take it, and forward the press.
 void HandleWindowPress(Window* win, s32 x, s32 y) {
     if (!win->pressed) {
         s32 lx = x - win->x;
@@ -209,6 +217,7 @@ void HandleWindowPressRelease(Window* win, s32 x, s32 y) {
     win->pressed = 0;
 }
 
+// Secondary press: same lookup as the primary press, but it only moves focus to a widget that can take it.
 void WindowPressB(Window* win, s32 x, s32 y) {
     if (!win->pressed) {
         s32 lx = x - win->x;
@@ -238,6 +247,7 @@ void HandleWindowRelease(Window* win, s32 x, s32 y) {
     win->pressed = 0;
 }
 
+// Track the pointer: swap Hover/Unhover between widgets, and keep sending moves to the pressed widget.
 void UpdateWindowPointer(Window* win, s32 x, s32 y) {
     s32 lx = x - win->x;
     s32 ly = y - win->y;
@@ -278,6 +288,7 @@ void ForwardPointerToHover(Window* win, s32 x, s32 y) {
     }
 }
 
+// Offer the key to the focused widget, then to every other shown, enabled widget; the first taker plays the key sound.
 void ProcessWindowInput(Window* win, u16 key) {
     AllowKeySound();
     if (!win->pressed) {
@@ -295,6 +306,7 @@ void ProcessWindowInput(Window* win, u16 key) {
     }
 }
 
+// Move focus to the next shown, enabled, focusable widget after the current one, wrapping around.
 void FocusNextWidget(Window* win) {
     int i = win->focus ? FindWindowWidgetIndex(win, win->focus) : 0;
     if (i >= 0) {
@@ -323,8 +335,10 @@ void FocusPrevWidget(Window* win) {
     }
 }
 
+// qsort order for the menu list: by entry id.
 int CompareMenuEntryIds(const void* a, const void* b) { return *(const s32*)a - *(const s32*)b; }
 
+// Add a menu item, keep the list sorted by id, put the cursor on the lowest id, and return the cursor's address.
 int* UpdateMenuEntries(Window* win, s32 id, UIWidget* widget) {
     win->menu[win->menuCount].id = id;
     win->menu[win->menuCount].w = widget;
@@ -334,6 +348,7 @@ int* UpdateMenuEntries(Window* win, s32 id, UIWidget* widget) {
     return &win->menuCur;
 }
 
+// Step the menu cursor forward to the next shown, enabled entry; it stays put if that wraps with 3 or fewer shown.
 void UpdateMenuSelection(Window* win) {
     int n = win->menuCount;
     int next;
@@ -372,6 +387,7 @@ void UpdateMenuSelection(Window* win) {
     win->menuCur = win->menu[next].id;
 }
 
+// Same as UpdateMenuSelection but steps backward.
 void UpdateWindowMenuSelection(Window* win) {
     UIWidget* widget;
     int n = win->menuCount;
@@ -408,6 +424,8 @@ void UpdateWindowMenuSelection(Window* win) {
     win->menuCur = win->menu[next].id;
 }
 
+// Spatial cursor move: only entries more than 10 units away along the chosen axis count, scored by that distance plus
+// 300 per unit of sideways offset past 10, and the lowest score wins.
 void MoveWindowMenuCursor(Window* win, int horizontal, int negative) {
     int n;
     int i;
@@ -475,6 +493,7 @@ void MoveMenuVertical(Window* win) { MoveWindowMenuCursor(win, 0, 0); }
 
 void MoveMenuVerticalBack(Window* win) { MoveWindowMenuCursor(win, 0, 1); }
 
+// Put the cursor on the i-th menu entry (list position, not id).
 void SetMenuIndex(Window* win, int i) {
     if (i < 0 || i >= win->menuCount) {
         DebugPrint("SetMenuIndex(%d) out of range (%d)", i, win->menuCount);
@@ -493,6 +512,7 @@ int GetWindowMenuIndex(Window* win) {
     return 0;
 }
 
+// Clear the menu cursor (menuCur = -1: none selected).
 void ResetMenuCursor(Window* win) { win->menuCur = -1; }
 
 void UpdateWindowFocus(Window* win, UIWidget* widget) {
@@ -507,6 +527,7 @@ void UpdateWindowFocus(Window* win, UIWidget* widget) {
     }
 }
 
+// Index of the last (topmost) enabled, visible widget that the point hits, or -1.
 int FindWidgetAtPosition(Window* win, s32 x, s32 y) {
     for (int i = win->count - 1; i >= 0; i--) {
         UIWidget* widget = win->widgets[i];
@@ -536,6 +557,7 @@ gArtSet* GetWindowCursor(Window* win) {
     return 0;
 }
 
+// Update every widget, then step the cursor backward if its current entry is hidden or disabled.
 void UpdateWindowWidgets(Window* win) {
     UIWidget* widget;
     for (int i = 0; i < win->count; i++) {
@@ -570,6 +592,9 @@ void DrawVisibleWidgets(Window* win) {
     }
 }
 
+// Draw the background (image, or a black clear for the first layout unless it is a dialog window), then each visible
+// widget under its style
+// context; a widget with alpha under 0.9 also gets the window's fadeStyle callback.
 void DrawWindowContent(Window* win) {
     if (win->image) {
         f32 x;
@@ -622,6 +647,7 @@ void DrawWindowContent(Window* win) {
 
 int IsWidgetGroupVisible(Window* win, int group) { return (win->hiddenGroups & GetWidgetGroupMask(group)) == 0; }
 
+// Mark the group hidden and fade out every widget in a hidden group over t.
 void HideWindowGroup(Window* win, int group, f32 t) {
     if (!(win->hiddenGroups & GetWidgetGroupMask(group))) {
         win->hiddenGroups |= GetWidgetGroupMask(group);
@@ -638,6 +664,7 @@ void HideWindowGroup(Window* win, int group, f32 t) {
     }
 }
 
+// Unhide the group and fade in the widgets that no longer sit in a hidden group.
 void ShowWindowGroup(Window* win, int group, f32 t) {
     if (win->hiddenGroups & GetWidgetGroupMask(group)) {
         int n = 0;
@@ -654,6 +681,7 @@ void ShowWindowGroup(Window* win, int group, f32 t) {
     }
 }
 
+// Re-enable the group's widgets (those left in no disabled group) and mark shown ones dirty for a redraw.
 void EnableWidgetGroup(Window* win, int group) {
     if (win->disabledGroups & GetWidgetGroupMask(group)) {
         UIWidget* widget;
@@ -670,6 +698,7 @@ void EnableWidgetGroup(Window* win, int group) {
     }
 }
 
+// Disable every widget in the group and mark shown ones dirty for a redraw.
 void DisableWidgetGroup(Window* win, int group) {
     if (!(win->disabledGroups & GetWidgetGroupMask(group))) {
         UIWidget* widget;
@@ -686,6 +715,7 @@ void DisableWidgetGroup(Window* win, int group) {
     }
 }
 
+// Shift every widget in the group by (a, b).
 void MoveWindowGroup(Window* win, int group, int a, int b) {
     u32 group_mask = GetWidgetGroupMask(group);
     for (int i = 0; i < win->count; i++) {
@@ -697,6 +727,7 @@ void MoveWindowGroup(Window* win, int group, int a, int b) {
 
 void SetWindowStyle(Window* win, int style_index, const UIContext* style) { win->styles[style_index] = *style; }
 
+// Append the widget and tag it with its group mask; in a "dialog" window the first focusable widget takes focus.
 void AddWidgetToWindow(Window* win, UIWidget* widget, int group) {
     win->widgets[win->count++] = widget;
     if (widget->CanFocus() && !win->focus && win->noSound) {
@@ -707,6 +738,7 @@ void AddWidgetToWindow(Window* win, UIWidget* widget, int group) {
     widget->OnAddedToWindow();
 }
 
+// Focus the first focusable widget whose FocusId matches.
 void FocusWindowWidgetById(Window* win, int id) {
     for (int i = 0; i < win->count; i++) {
         if (win->widgets[i]->CanFocus() && id == win->widgets[i]->FocusId()) {
@@ -716,6 +748,7 @@ void FocusWindowWidgetById(Window* win, int id) {
     }
 }
 
+// Enter and Pause play UI sound 2, Escape sound 3, other keys sound 0, unless keys are muted.
 void PlayWindowKeySound(Window* win, int key) {
     if (gKeySoundSuppressed) {
         return;

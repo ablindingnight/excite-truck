@@ -131,6 +131,7 @@ extern "C" {
 
 void OnLoadAllEffects(RaceSetup* a) {}
 
+// Race start: clears the callback list and prepares the track tables, particles, chunk systems and shadow volumes.
 void InitEfxSystems(RaceSetup* a) {
     gEfxCallbackCount = 0;
     InitTrackEffectTables();
@@ -142,6 +143,7 @@ void InitEfxSystems(RaceSetup* a) {
     ResetArtTiming();
 }
 
+// Race end counterpart of InitEfxSystems.
 void ShutdownEfxSystems(void) {
     ClearArtAnims();
     FreeShadowVolumes();
@@ -154,6 +156,8 @@ void InitializeEfxCars(RaceSetup* a);
 void LoadPlayerCarEffects(void);
 void SetRandomSeed(u32 seed);
 
+// Loads every effect subsystem for the race: per-car effect tables, birds, smoke, trails, sparks, skid marks, lights,
+// fire, water, weather, sun flare and particles. The second pass is enabled when the world view mode is above 1.
 void LoadAllEffects(RaceSetup* a) {
     OnLoadAllEffects(a);
     InitializeEfxCars(a);
@@ -183,6 +187,7 @@ void LoadAllEffects(RaceSetup* a) {
 void FreeEfxCarTable(void);
 void FreeEfxCars(void);
 
+// Frees every effect subsystem loaded by LoadAllEffects.
 void FreeAllEfx(void) {
     FreeStuntParts();
     CleanupParticleEffects();
@@ -206,6 +211,7 @@ void FreeAllEfx(void) {
     FreeEfxCars();
 }
 
+// Puts every effect back to its starting state (for a restart) and reseeds the effects random generator with 0.
 void ResetAllEfx(void) {
     InitBirdFlocks();
     ResetAllItems();
@@ -234,6 +240,7 @@ void SortEfxCars(void);
 void RunEfxCallbacks(void);
 void OnEfxSystemsUpdated(void);
 
+// Per-frame update: copy the car data, update each subsystem, then sort the cars by distance and run the callbacks.
 void UpdateAllEfx(void) {
     UpdateEfxCarData();
     UpdateFlocks();
@@ -255,6 +262,7 @@ void UpdateAllEfx(void) {
     OnEfxSystemsUpdated();
 }
 
+// Skid marks are drawn in both modes (mode 1 only with the second pass on); the rest only in the other mode.
 void DrawTrackObjectEffects(int mode) {
     if (mode == 1) {
         if (gEfxSecondaryPassEnabled) {
@@ -276,6 +284,7 @@ void DrawRaceGroundMarkings(int) {
     GetGameMode()->DrawGround();
 }
 
+// Draws each effect subsystem; in mode 1 nothing is drawn unless the second pass is enabled.
 void DrawAllEfx(int mode) {
     if (mode != 1 || gEfxSecondaryPassEnabled) {
         DrawCarLightEffects(mode);
@@ -302,6 +311,7 @@ s32 GetEfxCarCount(void) { return gEfxCars.count; }
 
 EfxCar* GetEfxCar(s32 i) { return &gEfxCars.cars[i]; }
 
+// Adds a function that runs each frame with the sorted car list (room for 16; not checked).
 void RegisterEfxCallback(EfxCallback cb) {
     int n = gEfxCallbackCount;
     gEfxCallbacks[n] = cb;
@@ -316,6 +326,7 @@ u32 EfxRandomMod(u32 n) { return EfxRandom() % n; }
 
 int EfxRandomInt(int lo, int hi) { return lo + EfxRandomMod(hi - lo); }
 
+// A float in lo..hi from the effects generator, using 17 random bits.
 f32 EfxRandomFloat(f32 lo, f32 hi) {
     u32 r = NextEfxRandom() & 0x1FFFF;
     f32 d = hi - lo;
@@ -341,6 +352,7 @@ extern "C" {
 
 void SetupExhaustEffects(EfxInfo* e, s32 model, u32 flags);
 
+// Loads the car's efx.val (if present) and finds its exhaust joints.
 void LoadEffectFile(EfxInfo* e, const char* car, s32 model, u32 flags) {
     char buf[64];
     sprintf(buf, "%s.car/efx.val", car);
@@ -350,6 +362,8 @@ void LoadEffectFile(EfxInfo* e, const char* car, s32 model, u32 flags) {
     SetupExhaustEffects(e, model, flags);
 }
 
+// Finds the model's exhaust joints in order (exhaust1, exhaust2 and so on, up to 8), stopping at the first missing one.
+// With flag 0x100000 the names end in _20.
 void SetupExhaustEffects(EfxInfo* e, s32 model, u32 flags) {
     const char* fmt = (flags & 0x100000) ? "exhaust%d_20" : "exhaust%d";
     char buf[32];
@@ -376,6 +390,7 @@ ValueNode* FindEffectNode(EfxInfo* model, const char* key) {
     return model->node->FindChild(buf);
 }
 
+// A vector value from the named efx.val node; it is an error if the car's file has no such node.
 ValVec3 GetEffectNodeVector(const EfxInfo* model, const char* node, const char* key) {
     if (!model->node || !model->node->FindChild(node)) {
         GamePanic("efx: this model doesn't support '%s'", node);
@@ -397,6 +412,7 @@ int FindEfxCarJoint(EfxInfo* model, const char* name, ValMatrix** out) {
     return FindJointMatrixByName(GetCarSecondLodModel(CarAt(idx)), name, out);
 }
 
+// Loads the efx data of each human player's car.
 void LoadPlayerCarEffects(void) {
     int n = GetHumanPlayerCount();
     gEfxCarTable = new ("efx car tab") EfxInfo[n];
@@ -434,6 +450,9 @@ void FreeEfxCars(void) {
     gEfxCars.flag = 0;
 }
 
+// Copies each car's draw state (body frame, velocity and its direction, speed, throttle, turbo, damage and
+// per-wheel data) into its EfxCar for the effect code. In flags, bit 0 is set for an active car, bit 1 when all four
+// wheels touch the ground, and bits 2 and 3 copy draw flags 0x40 and 0x20.
 void UpdateEfxCarData(void) {
     EfxCar* effect_car = gEfxCars.cars;
     gEfxCars.flag = 0;
@@ -497,10 +516,14 @@ void UpdateEfxCarData(void) {
 
 void OnEfxSystemsUpdated(void) {}
 
+// qsort order: nearest car first.
 int CompareEfxEntries(const void* a, const void* b) {
     return 128.0f * (((const EfxEntry*)a)->dist - ((const EfxEntry*)b)->dist);
 }
 
+// For each car, finds the squared distance to the nearest player view (scaled by that view's aspect scale squared)
+// and stores it in the sorted table. A car is marked inactive when a view that belongs to that car does not show
+// its body. Sorted nearest first, for the effect callbacks.
 void SortEfxCars(void) {
     int carOf[4];
     ValMatrix cams[4];
@@ -535,6 +558,7 @@ void SortEfxCars(void) {
     qsort(gEfxEntries, gEfxCars.count, sizeof(EfxEntry), CompareEfxEntries);
 }
 
+// Calls every registered callback with the sorted car table and its size.
 void RunEfxCallbacks(void) {
     for (int i = 0; i < gEfxCallbackCount; i++) {
         gEfxCallbacks[i](gEfxEntries, gEfxCars.count);
@@ -543,6 +567,7 @@ void RunEfxCallbacks(void) {
 
 void SetRandomSeed(u32 seed) { gEfxRandomSeed = seed; }
 
+// Linear congruential generator, kept to 31 bits.
 u32 NextEfxRandom(void) {
     gEfxRandomSeed = (gEfxRandomSeed * 0x12B9B0A1 + 0x1CCE8AC1) & 0x7FFFFFFF;
     return gEfxRandomSeed;

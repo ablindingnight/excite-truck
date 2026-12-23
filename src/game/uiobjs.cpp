@@ -24,8 +24,10 @@
 
 
 
+// Make an empty set of UI objects (images, styles and sounds are added by name afterwards).
 extern "C" UIObjectsImpl* CreateUIObjects(void) { return new ("UIObjects_impl") UIObjectsImpl; }
 
+// Give back every image, delete every style and every sound.
 UIObjectsImpl::~UIObjectsImpl(void) {
     for (int i = 0; i < images.count; i++) {
         gArtForget(images[i].img);
@@ -41,6 +43,7 @@ UIObjectsImpl::~UIObjectsImpl(void) {
     sounds.count = 0;
 }
 
+// Add a named image: an art file and which picture (frame) of it to show.
 void UIObjectsImpl::AddImage(const char* name, const char* file, int frame) {
     UIImageDef* e = images.Add();
     SafeStrCopy(e->name, name, sizeof(e->name));
@@ -49,12 +52,14 @@ void UIObjectsImpl::AddImage(const char* name, const char* file, int frame) {
     e->frame = frame;
 }
 
+// Add a named text style built from a font file.
 void UIObjectsImpl::AddFont(const char* name, const char* file) {
     UIFont* e = fonts.Add();
     SafeStrCopy(e->name, name, sizeof(e->name));
     e->style = new ("gText") GTextStyle(file);
 }
 
+// Add a named 2D UI sound at full volume; loop says whether PlaySound loops it.
 void UIObjectsImpl::AddSound(const char* name, const char* file, u8 loop) {
     UISound* e = sounds.Add();
     SafeStrCopy(e->name, name, sizeof(e->name));
@@ -63,6 +68,8 @@ void UIObjectsImpl::AddSound(const char* name, const char* file, u8 loop) {
     e->loop = loop;
 }
 
+// Draw the picture at its own size. flags move the anchor: 2 right-aligns, 4 centres across, 0x40 puts y at the
+// bottom, 0x10 at the middle (the same bits as the style alignment flags in uistyle.cpp).
 void UIObjectsImpl::DrawImage(const char* name, u32 flags, int color, f32 x, f32 y) {
     int i = FindImage(name);
     if (i >= 0) {
@@ -83,6 +90,7 @@ void UIObjectsImpl::DrawImage(const char* name, u32 flags, int color, f32 x, f32
     }
 }
 
+// DrawImage with the picture size multiplied by scale.
 void UIObjectsImpl::DrawImageScaled(const char* name, u32 flags, int color, f32 x, f32 y, f32 scale) {
     int i = FindImage(name);
     if (i >= 0) {
@@ -145,6 +153,7 @@ GTextStyle* UIObjectsImpl::GetStyle(const char* name) {
     return NULL;
 }
 
+// Set a style's alignment bits from flags, its size (pixels, kept as a scale of the font height) and its color.
 GTextStyle* UIObjectsImpl::SetStyle(const char* name, u32 flags, int size, u32 color) {
     int i = FindFont(name);
     if (i >= 0) {
@@ -159,6 +168,7 @@ GTextStyle* UIObjectsImpl::SetStyle(const char* name, u32 flags, int size, u32 c
     return NULL;
 }
 
+// Play at the sound's volume times the master effects volume: loops start a loop; others restart if still playing.
 void UIObjectsImpl::PlaySound(const char* name) {
     int i = FindSound(name);
     if (i >= 0) {

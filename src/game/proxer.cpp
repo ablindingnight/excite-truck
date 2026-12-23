@@ -32,6 +32,7 @@ inline void Pair::SetPos(const CarRec* a, const CarRec* b) {
 Proxer* gProxerPtr;
 Proxer* gProxer;
 
+// Allocates one pair record per unordered pair of cars and a record table per car, then links them (Build).
 Proxer::Proxer(s32 n) {
     s32 size;
     count = n;
@@ -58,6 +59,8 @@ Proxer::~Proxer(void) {
     gProxerPtr = 0;
 }
 
+// Marks every car active and points each car's three table rows at the shared Pair for every other car,
+// so cars i and j look up the same Pair from either side.
 void Proxer::Build(void) {
     int i;
     int j;
@@ -81,6 +84,7 @@ void Proxer::Build(void) {
     }
 }
 
+// Starts tracking a car: take its current position and clear its velocity and acceleration.
 void Proxer::Activate(int i) {
     Update(i);
     Rec(i)->ClearVel();
@@ -88,6 +92,11 @@ void Proxer::Activate(int i) {
 }
 
 
+// Refreshes one car's record from its ideal-line follower: pos.x is the lateral position across the track
+// (road offset plus the car's own), pos.y is the distance along the lap, and vel is the matching speeds.
+// accel is a smoothed (0.8 blend) acceleration of the forward speed (change over the 1/59.94 s frame time). An
+// inactive car
+// has only pos, vel and sec zeroed.
 void Proxer::Update(int i) {
     CarRec* r = Rec(i);
     IdealFollower* f = GetDeityCar(i)->Ideal();
@@ -137,10 +146,14 @@ void Proxer::Update(int i) {
     }
 }
 
+// Switches a car's tracking on or off.
 void Proxer::SetActive(int i, u8 on) { Rec(i)->active = on; }
 
+// Orders this car's pair list so the cars it is closest to reaching come first (see Compare).
 void Proxer::SortCar(int i) { Sort(&Rec(i)->table[count * 2], &Proxer::Compare, i); }
 
+// Variant of the update that takes world positions (x, z) and velocities straight from the car bodies,
+// then recomputes every pair's relative velocity, relative position and squared distance.
 void Proxer::UpdateAll(void) {
     int i;
     int n;
@@ -168,8 +181,10 @@ void Proxer::UpdateAll(void) {
 
 extern "C" {
 
+// True when both values point the same way (zero counts as either).
 bool HasSameSign(f32 a, f32 b) { return a * b >= 0.0f; }
 
+// True when point a, offset forward by ta, is ahead of point b offset by tb, measured along b's forward axis.
 bool WillBeAhead(const ValMatrix* a, const ValMatrix* b, f32 ta, f32 tb) {
     ValVec3 pa;
     ValVec3 pb;
@@ -180,6 +195,8 @@ bool WillBeAhead(const ValMatrix* a, const ValMatrix* b, f32 ta, f32 tb) {
     return PSVECDotProduct(&d, &b->rot.z) > 0.0f;
 }
 
+// Two cars overlap in the forward direction when each one's far edge is ahead of the other's near edge (model box[5]
+// against box[4]; front and rear are assumed).
 int DoCarsOverlap(int i, int j) {
     CarBody* car = GetRaceCarRec(i);
     CarBody* cb = GetRaceCarRec(j);
@@ -193,6 +210,11 @@ int DoCarsOverlap(int i, int j) {
 
 
 /* Helper name unproven */
+// The per-frame pair pass. For each pair: relative velocity, relative position (lap-wrapped), whether the cars
+// are close, and the time until one reaches the other. time starts at 123 (close pairs keep it); 8 is a stand-in for
+// within 5 car lengths and not closing faster than 2 mph, and a stored
+// time can be larger than 8.
+// aFlag says the first car is approaching the second, bFlag the reverse; cars heading toward each other get both.
 void Proxer::Process(void) {
     f32 d;
     f32 gap = GetLeague(-1)->carLen;
@@ -286,6 +308,9 @@ void Proxer::Process(void) {
     }
 }
 
+// Sort order for one car's pairs: pairs where this car is approaching come first; of those, pairs that are
+// not close come before close ones, two close pairs compare equal, and not-close pairs are ordered by the smaller time
+// to reach (times within 0.01 s are equal). A missing pair sorts last.
 int Proxer::Compare(Pair* pair, Pair* other_pair) {
     if (pair && other_pair) {
         u8 fp = key == pair->a ? pair->aFlag : pair->bFlag;
@@ -317,6 +342,7 @@ int Proxer::Compare(Pair* pair, Pair* other_pair) {
     }
 }
 
+// Bubble sort of a pair list on the car given by k, narrowing the range as the ends settle.
 void Proxer::Sort(Pair** list, PairCmp cmp, int k) {
     bool done;
     int lo;
@@ -364,6 +390,8 @@ static inline void CopyV(V2* o, const V2& v) {
     o->y = y;
 }
 
+// The pair's relative position as seen from the given car: reversed when the car is the pair's second car
+// (and the opposite when its record is flipped).
 void GetPairRelativePos(Pair* pair, int car, V2* out) {
     if ((car == pair->b) ^ gProxerPtr->Rec(car)->flipped) {
         ReversePairVector(out, pair->dpos);
@@ -372,6 +400,7 @@ void GetPairRelativePos(Pair* pair, int car, V2* out) {
     }
 }
 
+// Same as above for the relative velocity.
 void GetProxerPairVelocity(Pair* pair, int car, V2* out) {
     if ((car == pair->b) ^ gProxerPtr->Rec(car)->flipped) {
         ReversePairVector(out, pair->dvel);
@@ -380,6 +409,7 @@ void GetProxerPairVelocity(Pair* pair, int car, V2* out) {
     }
 }
 
+// Lateral position the other car will have when the pair's time to reach elapses, at its current sideways speed.
 f32 GetPredictedLineX(const NearCar* nearby_car) {
     CarRec* car_record = gProxerPtr->Rec(nearby_car->other);
     f32 t = nearby_car->pair->time;

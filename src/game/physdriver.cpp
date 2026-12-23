@@ -48,6 +48,8 @@ f32 gForceFeedbackOutbandSpring = 0.2f;
 
 extern "C" {
 
+// Map an axis in -1..1: output is 0 up to dead / (1 + dead + over), then rises linearly to full output at (1 + dead)
+// / (1 + dead + over).
 f32 ApplyDeadzoneAndOvershoot(f32 x, f32 dead, f32 over) {
     f32 t = (1.0f + dead + over) * AbsFloat(x) - dead;
     t = Clamp(t, 0.0f, 1.0f);
@@ -57,6 +59,7 @@ f32 ApplyDeadzoneAndOvershoot(f32 x, f32 dead, f32 over) {
     return -t;
 }
 
+// Forget all drivers (the pointers are cleared, not freed) and set the input up again.
 int ResetPhysicsFlagsAndState(void) {
     gPhysDriversReady = true;
     gDriverInputInitialized = false;
@@ -68,6 +71,7 @@ int ResetPhysicsFlagsAndState(void) {
     return 1;
 }
 
+// Turn force feedback off for every slot and delete the drivers.
 void FreePhysDrivers(void) {
     for (int i = 0; i < kLocalPlayerSlots; i++) {
         SetControllerForceFeedbackEnabled(0, i);
@@ -86,6 +90,12 @@ f32 ApplyDeadzoneAndOvershoot(f32 x, f32 dead, f32 over);
 inline void UpdateRumbleEffects(PhysDriver* driver);
 }
 
+// Per-frame read of one player's controls. Digital bindings ramp a value (steering at a net 2.5 * steerSpeed per
+// second,
+// throttle 6 * thrSpeed up and 1.5 times that down, brake gaining 12 * brkSpeed while pressed minus a 6 * brkSpeed
+// bleed that
+// always applies); analog axes go
+// through the dead zone and overshoot instead.
 inline void PhysDriver::Update(f32 dt) {
     u8 dthr;
     u8 dbrk;
@@ -343,6 +353,7 @@ inline void PhysDriver::Update(f32 dt) {
     UpdateRumbleEffects(this);
 }
 
+// Read this controller's options (with the defaults set here), bind the buttons, and set up force feedback.
 inline void PhysDriver::Init(void) {
     int k;
     bool pedals;
@@ -506,6 +517,8 @@ inline void PhysDriver::Init(void) {
 
 extern "C" {
 
+// Send the stored rumble values (most scaled by the torque gain) while the race runs and rumble is on; otherwise stop
+// it.
 inline void UpdateRumbleEffects(PhysDriver* driver) {
     f32 k = gForceFeedbackTorqueGain;
     if (!IsPhysicsPaused() && !IsPhysicsPacketPlayback() && !IsInterludePlaying() && driver->force_feedback_enabled &&
@@ -521,6 +534,7 @@ inline void UpdateRumbleEffects(PhysDriver* driver) {
 
 }  // extern "C"
 
+// Only runs before InitDriverInput; it panics, so the real update is UpdatePhysDrivers.
 extern "C" void PhysDriverUpdate(f32 dt) {
     if (!gDriverInputInitialized) {
         PhysDriver* d;
@@ -539,6 +553,7 @@ int PhysDriver::IsDigitalSteer(void) {
     return forced || IsDigitalBinding(&steerLeftButton) || IsDigitalBinding(&steerRightButton);
 }
 
+// Update every driver each frame; while paused or in playback, zero their rumble values and stop the motors instead.
 extern "C" void UpdatePhysDrivers(f32 dt) {
     if (gDriverInputInitialized) {
         if (!IsPhysicsPaused() && !IsPhysicsPacketPlayback()) {
@@ -574,6 +589,7 @@ extern "C" void UpdatePhysDrivers(f32 dt) {
 }
 
 
+// Read the "smoothing" option, mark input ready, and re-run Init on any driver that already exists.
 extern "C" void InitDriverInput(void) {
     PhysDriver* d;
     SyncOptionBool(8, "smoothing", &gDriverSmoothing);
@@ -586,6 +602,7 @@ extern "C" void InitDriverInput(void) {
     }
 }
 
+// Create the driver for player slot i; option_section is the controller's channel + 8.
 inline PhysDriver::PhysDriver(int i) {
     car = i;
     ch = GetPlayerController(i);
@@ -643,6 +660,7 @@ inline PhysDriver::PhysDriver(int i) {
     Init();
 }
 
+// The slot's driver, created on first use.
 extern "C" PhysDriver* GetOrCreatePhysDriver(int i) {
     if (!gPhysDrivers[i]) {
         gPhysDrivers[i] = new ("DriverInterface") PhysDriver(i);
@@ -691,6 +709,7 @@ void PhysDriver::SetMaxGear(int gear_limit) {
     }
 }
 
+// Steering for the physics: the two steering inputs summed and clamped, or just the first when steering is digital.
 f32 PhysDriver::Steer(void) {
     f32 result = Clamp(steer + steerAdd, MinF(steer, -1.0f), MaxF(steer, 1.0f));
     if (IsDigitalSteer()) {
@@ -703,6 +722,7 @@ f32 PhysDriver::Throttle(void) { return MinF(throttle + throttleAdd, 1.0f); }
 
 f32 PhysDriver::Brake(void) { return MinF(brake + brakeAdd, 1.0f); }
 
+// 1 (fully engaged) while the clutch input is under about 0.08, falling linearly to 0 by about 0.92.
 f32 PhysDriver::ClutchEngagement(void) {
     f32 t = 1.1f - 1.2f * clutchInput;
     t = MaxF(0.0f, t);
@@ -720,6 +740,8 @@ void PhysDriver::SetThrottle(f32 throttle_input) {
     throttle = throttle_input;
 }
 
+// Post one event per just-pressed button: 0 view, 1 car info, 2 race info, 3 mirror, 4 d-pad (with its direction
+// index).
 void PhysDriver::Buttons(void) {
     if (IsBindingJustPressed(&raceInfoButton)) {
         PostPlayerButtonEvent(car, 2, 0);
@@ -748,6 +770,7 @@ void PhysDriver::SetRumble(u8 on) {
     }
 }
 
+// Feed the Wii Remote tilt history, except in camera mode 0x11.
 void PhysDriver::PushTiltHistory(void) {
     if (ch >= 0 && GetCameraMode(car) != 0x11) {
         PushRemoteTiltHistory(ch);

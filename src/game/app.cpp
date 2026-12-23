@@ -100,6 +100,7 @@ void PlayAttractMovie(void) {
     }
 }
 
+// The language resource has no fixed name: its placeholder entry is swapped for the current language's file.
 const char* ResolveResName(const char* name) {
     if (name == gLanguageResPlaceholder) {
         return GetLanguageResName();
@@ -107,23 +108,29 @@ const char* ResolveResName(const char* name) {
     return name;
 }
 
+// Resource sets kept loaded for the whole run; the list ends at NULL.
 const char* gAppResources[] = {
     "genesis.res", gLanguageResPlaceholder, "common.res", "race.res", "uibig.res",
     "ghostcar.res", "hobbyset.res", "part.res", "mcbanner.res", NULL,
 };
 
+// Queue every resident resource set for loading.
 void LoadResidentRes(void) {
     for (const char** resource_name = gAppResources; *resource_name != NULL; resource_name++) {
         QueueResourceSet(ResolveResName(*resource_name));
     }
 }
 
+// Release every resident resource set.
 void FreeResidentRes(void) {
     for (const char** resource_name = gAppResources; *resource_name != NULL; resource_name++) {
         ReleaseResourceSet(ResolveResName(*resource_name));
     }
 }
 
+// Start-up in order: load genesis.res, options, video and sound, then common.res, the game databases and save-data
+// modules (drivers, race, ident, stats, achievements, flags, records ...), the UI and memory-card dialogs, and
+// finally the logos and an attract movie.
 void AppInit(void) {
     GetMilliseconds();
     LoadResidentRes();
@@ -179,6 +186,7 @@ void AppInit(void) {
     PlayAttractMovie();
 }
 
+// Shut everything down, roughly in the reverse of AppInit, ending with the resident resources.
 void AppShutdown(void) {
     StopMusicTrack();
     MemCardSetNotFoundCallback(NULL);
@@ -214,6 +222,7 @@ void AppShutdown(void) {
     fn_8000D878();
 }
 
+// Pass the switches to ParseOptions; "-interlude" or "/interlude" also sets the interlude option.
 int ParseCommandLine(const char* args) {
     if (args != NULL) {
         ParseOptions(args);
@@ -238,6 +247,8 @@ int ParseCommandLine(const char* args) {
 void PlayEves(void);
 void DirectToTrackDefault(void);
 
+// One run of the program: pick the mode from the switches (GX test, model viewer, PA test (PlayEves), direct to track),
+// else the normal front end, then shut down.
 void AppMain(void) {
     NetworkInit();
     BeginAppResources();
@@ -264,6 +275,7 @@ void SetDirectToTrackName(const char* name) {
     SafeStrCopy(gDirectToTrackName, name, sizeof(gDirectToTrackName));
 }
 
+// Find the track and eve whose event node is named name (case-insensitive).
 int FindContest(int* out_track, int* out_eve, const char* name) {
     int found = 0;
     for (int track_idx = 0; track_idx < GetNumTracks(); track_idx++) {
@@ -283,6 +295,7 @@ int FindContest(int* out_track, int* out_eve, const char* name) {
     return found;
 }
 
+// Find a track by name and use its first eve.
 int FindTrack(int* out_track, int* out_eve, const char* name) {
     int found = 0;
     for (int track_idx = 0; track_idx < GetNumTracks(); track_idx++) {
@@ -296,6 +309,7 @@ int FindTrack(int* out_track, int* out_eve, const char* name) {
     return found;
 }
 
+// Find a track by its title and use its first eve.
 int FindEve(int* out_track, int* out_eve, const char* name) {
     int found = 0;
     for (int track_idx = 0; track_idx < GetNumTracks(); track_idx++) {
@@ -312,6 +326,8 @@ int FindEve(int* out_track, int* out_eve, const char* name) {
 #include "game/flagguard.h"
 
 // The developers' name, from its "direct_to_track:" messages (Excitebike's twin prints the same). Was DirectToTrack.
+// Launch one eve without the menus: gDirectToTrackName picks it ("$" or "@" prefix = contest name, otherwise a
+// track name), or name is looked up as a title when that is empty. Always returns 0.
 int direct_to_track(const char* name) {
     int found;
 
@@ -356,6 +372,8 @@ void DirectToTrackDefault(void) {
     direct_to_track("DirectToTrack");  // the default eve's name, not this function's
 }
 
+// Run PA_Eve0, PA_Eve1, ... for as long as each returns nonzero; direct_to_track always returns 0, so only PA_Eve0
+// runs.
 void PlayEves(void) {
     char name[0x40];
 

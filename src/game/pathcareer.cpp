@@ -23,6 +23,7 @@ s32 gCareerPassingGrade = -1;
 
 extern "C" {
 
+// Memory card chunk event: the per-slot career save blocks are cleared before a load and when no chunk was found.
 void CareerSaveEvent(int event) {
     switch (event) {
     case kChunkLoaded:
@@ -34,6 +35,7 @@ void CareerSaveEvent(int event) {
     }
 }
 
+// When a slot's identity is cleared, its career save block is cleared too.
 void ClearCareerSlot(int slot, int event) {
     switch (event) {
     case kIdentCleared:
@@ -43,6 +45,8 @@ void ClearCareerSlot(int slot, int event) {
     }
 }
 
+// Recomputes the current slot's points (sum of the uncapped scores of the three difficulties) and its percent
+// (capped scores over their maximums, 0 to 100).
 void CalculateCareerPoints(void) {
     CareerSave* s = &gCareerSaves[IdentGetCurrentSlot()];
     s->points = 0;
@@ -62,11 +66,17 @@ void CalculateCareerPoints(void) {
     s->percent = MinI(MaxI(got * 100 / all, 0), 100);
 }
 
+// Adds the 'PCRR' memory card chunk for the four slots' career saves and hooks the identity clear callback.
 void RegisterCareerCallbacks(void) {
     AddMemCardChunk('PCRR', 1, gCareerSaves, sizeof(gCareerSaves), CareerSaveEvent);
     IdentRegisterCallback(ClearCareerSlot);
 }
 
+// Builds the list of cars offered for an event, from the unlockables of type CAR. Flag 1 treats every car as unlocked
+// flag 4 leaves locked cars out of the list, and flag 2 also changes the special-chassis check. Unless the career is
+// done
+// or flag 1 is set, cars needing more than GetMaxExcitePoints are hidden. The extreme and career-completed chassis
+// are added at the end when unlocked.
 SessionScreen* FilterAvailableCars(u32 flags) {
     bool limit;
     int unlocked;
@@ -130,6 +140,7 @@ SessionScreen* FilterAvailableCars(u32 flags) {
 
 void RunCareerPath(Path* (*getPath)(int), int which);
 
+// Runs the career path for difficulty which: loads the career event set first and puts the previous mode's back after.
 void RunCareer(int which) {
     gCareerPathRunning = 1;
     int mode = GetEveMode();
@@ -154,6 +165,7 @@ void RunCareer(int which) {
 
 int IsCareerDone(int i) { return IsCareerPathDone(i); }
 
+// Reloads the slot paths with the sneaker high scores added, then recomputes the career points.
 void AddSneakerScores(void) {
     UnloadAllSlotPaths();
     AddSneakerHighScores();
@@ -165,10 +177,12 @@ s32 GetCareerSlotPoints(int slot) { return gCareerSaves[slot].points; }
 
 s32 GetCurrentSlotPoints(void) { return GetCareerSlotPoints(IdentGetCurrentSlot()); }
 
+// The grade needed to pass the career event being run (-1 when none is running).
 s32 GetCareerPassingGrade(void) { return gCareerPassingGrade; }
 
 void CareerAdjustDamage(int, struct PlayerLook*) {}
 
+// Lets the player pick a car and color; a track whose vehicle_map names a default vehicle offers only that one.
 int LoadTrackVehicleMap(s32* vehicle, u32* color, int track, int which) {
     SetNumPlayers(1);
     TrackInfo* t = GetTrack(track);
@@ -188,6 +202,7 @@ int LoadTrackVehicleMap(s32* vehicle, u32* color, int track, int which) {
     return r;
 }
 
+// Starts the given event, looking up its position in its track's event list.
 void RunCareerEvent(RaceStandings* out, int event, int which) {
     CareerRun run;
     run.track = GetEvent(event)->track;
@@ -202,6 +217,8 @@ void RunCareerEvent(RaceStandings* out, int event, int which) {
     RunEventStart(&run);
 }
 
+// The career menu loop: browse events, choose a vehicle, run the race, then compare the path's state before and
+// after to report what changed (new best, newly unlocked contests, brackets, paths, chassis and career completion).
 void RunCareerPath(Path* (*getPath)(int), int which) {
     s32 sel = -1;
     s32 driver = GetDriver(0)->id;
@@ -247,7 +264,9 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
         bool hadSpecial = special && IsSpecialChassisUnlocked(v->chassis);
         int hadExtreme = IsExtremeChassisUnlocked();
         int hadCareer = IsCareerComplete();
-        // Configure player slot, score limiter, and passing grade, then run the selected career event.
+        // Configure player slot, score limiter, and passing grade (0 when the event's bracket is already unlocked,
+        // else the
+        // contest's own passing grade), then run the selected career event.
         FreeEvPathAssets();
         SetPlayer(0, driver, vehicle, color);
         SetPlayerName(IdentGetSlotName(IdentGetCurrentSlot()), 0);

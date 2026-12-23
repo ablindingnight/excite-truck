@@ -154,6 +154,7 @@ u32 BlendStyleARGB(u32 a, u32 b, f32 t);
 void ParseUIStyleColors(u32* out, ValueNode* node);
 void LoadInputFieldStyles(void);
 
+// Fill all 256 style slots with the default (alignment 9 = left + top), then load styles.val over them.
 void InitUIStyles(void) {
     memset(&gDefaultUIStyle, 0, sizeof(gDefaultUIStyle));
     gDefaultUIStyle.alignment_flags = 9;
@@ -172,6 +173,7 @@ int IsArtFileName(const char* name) {
     return strstr(name, ".art") != 0;
 }
 
+// An alpha of 1 to 31 is raised to 255 (opaque); 0 stays fully transparent.
 u32 FixLowColorAlpha(u32 color) {
     u8 alpha = color >> 24;
     if (alpha < 32 && alpha != 0) alpha = 255;
@@ -182,6 +184,7 @@ void SetUIStyle(int i, const UIStyleInputFields* input) {
     InitUIStyle(&gUIStyles[i], input);
 }
 
+// Build a style in the first unused slot and return its index; panics when all 256 are in use.
 int AllocUIStyle(const UIStyleInputFields* input) {
     UIStyleRecordFields* p = gUIStyles;
     for(int i=0;i<256;p++,i++) {
@@ -194,6 +197,7 @@ int AllocUIStyle(const UIStyleInputFields* input) {
     return -1;
 }
 
+// Release the slot's fonts, stamp, image and art sets, then reset it to the default style.
 void ReleaseUIStyleRecord(int i) {
     UIStyleRecordFields* s = &gUIStyles[i];
     if (s->bitmap_font) DeleteFont(s->bitmap_font);
@@ -208,6 +212,7 @@ void ReleaseUIStyleRecord(int i) {
 
 int GetUIStyleFlags(int i) {return GetUIStyle(i)->alignment_flags;}
 
+// Width of one line of text in the style's font at the style's scale; 0 without a text font.
 f32 GetStyledTextWidth(int i, const char* text) {
     UIStyleRecordFields* s = GetUIStyle(i);
     if (s->TextFont()) {
@@ -219,6 +224,7 @@ f32 GetStyledTextWidth(int i, const char* text) {
     return 0.0f;
 }
 
+// The style's text offset on axis 0 (x) or 1 (y): the "on" offset, or the "off" one when mode is 2.
 int GetStyleMargin(int i, int axis, int mode) {
     UIStyleRecordFields* s = GetUIStyle(i);
     if (axis == 0) {
@@ -241,6 +247,7 @@ int CountCharacterOccurrences(const signed char* text, signed char value) {
     return n;
 }
 
+// Width of the first n characters of text (one line cut out of a multi-line string).
 f32 CalculateMultilineTextWidth(GTextFont* font, const char* text, int n) {
     char buffer[2048];
     strncpy(buffer, text, n);
@@ -248,6 +255,7 @@ f32 CalculateMultilineTextWidth(GTextFont* font, const char* text, int n) {
     return CalculateTextWidth(font, buffer, 1.0f);
 }
 
+// Integer version of CalculateTextBounds: outputs are left, top, right, bottom truncated.
 void ConvertTextRect(int style, const char* text, int x, int y, int* a, int* b, int* c, int* d) {
     f32 fa, fb, fc, fd;
     CalculateTextBounds(style, text, x, y, &fa, &fb, &fc, &fd);
@@ -257,6 +265,8 @@ void ConvertTextRect(int style, const char* text, int x, int y, int* a, int* b, 
     *d = (int)fd;
 }
 
+// Bounding box of what the style draws at (x, y): its stamp or image plus the text, shifted by the alignment flags
+// (2 = right, 4 = centre; 64 = bottom, 16 = middle, 32 = baseline) and widened by the on/off offsets.
 void CalculateTextBounds(int style, const char* text, f32 x, f32 y, f32* outLeft, f32* outTop, f32* outRight,
                          f32* outBottom) {
     f32 width;
@@ -343,6 +353,7 @@ void CalculateTextBounds(int style, const char* text, f32 x, f32 y, f32* outLeft
     *outBottom = bottom;
 }
 
+// Index of the cursor position (0 to length) nearest the target point by taxicab distance, for click-to-place.
 int FindNearestCharacterIndex(int style, const char* text, int targetX, int targetY) {
     int bestIndex = 0;
     int bestDistance = -1;
@@ -358,6 +369,7 @@ int FindNearestCharacterIndex(int style, const char* text, int targetX, int targ
     return bestIndex;
 }
 
+// Pixel position of the cursor after n characters: widths add along a line, a newline drops one line and resets x.
 void CalculateTextCursorPosition(int style, const char* text, int n, int* outX, int* outY) {
     UIStyleRecordFields* s = GetUIStyle(style);
     char ch[2] = {0, 0};
@@ -382,6 +394,7 @@ void CalculateTextCursorPosition(int style, const char* text, int n, int* outX, 
     *outY = y;
 }
 
+// Width the style needs for the text: the larger of the stamp or image width and the text extent plus offset.
 int CalculateStyleTextWidth(int style, const char* text) {
     int flags;
     int left;
@@ -425,6 +438,8 @@ int CalculateStyleTextWidth(int style, const char* text) {
     return imageWidth;
 }
 
+// Height the style needs for the text, from the vertical alignment flags, the font metrics and the offsets;
+// the larger of that and the stamp or image height.
 int CalculateStyleTextHeight(int style, const char* text) {
     UIStyleRecordFields* s = GetUIStyle(style);
     int imageHeight = 0;
@@ -490,6 +505,7 @@ int CalculateStyleTextHeight(int style, const char* text) {
     return imageHeight;
 }
 
+// Old bitmap-font drawing path: draws the stamp frame, then panics if the style has no gtext font.
 void DrawStyledTextWithEffects(int style, int x, int y, const char* text, u32 frame) {
     UIStyleRecordFields* s = GetUIStyle(style);
     u32 alternate = frame & 1;
@@ -527,6 +543,7 @@ void DrawStyledText(int style, int x, int y, int depth, int width, int height, c
     DrawStyledLabel(style, x, y, depth, width, height, scale, text, q, flag);
 }
 
+// CalculateScreenPosition for fractional input: the fraction is added back to x and subtracted from y.
 void CalculateScreenPositionF(f32* px, f32* py, f32 x, f32 y) {
     CalculateScreenPosition(px, py, (int)x, (int)y);
     *px += x - (int)x;
@@ -541,12 +558,16 @@ static inline f32 BlendStyleByte(u32 a, u32 b, f32 t) {
 static inline u32 PackStyleARGB(u32 alpha, u32 red, u32 green, u32 blue) {
     return ARGB(alpha, red, green, blue);
 }
+// Blend two ARGB colors channel by channel; t = 0 gives a, 1 gives b.
 u32 BlendStyleARGB(u32 a, u32 b, f32 t) {
     return PackStyleARGB(
         (int)BlendStyleByte(a >> 24, b >> 24, t), (int)BlendStyleByte((a >> 16) & 255, (b >> 16) & 255, t),
         (int)BlendStyleByte((a >> 8) & 255, (b >> 8) & 255, t), (int)BlendStyleByte((a >> 0) & 255, (b >> 0) & 255, t));
 }
 
+// frame picks the colors: even is the "off" look, odd the "on" look (frame & 1), and 1 also draws the extension art
+// and the button picture. Text effects: 1 menu-button glow, 2 drop shadow, 5 and 6 color cycle (5 draws with a white
+// outline color).
 void DrawStyledLabel(int style, f32 x, f32 y, f32 depth, f32 width, f32 height, f32 unused, const char* text, u32 frame,
                      u8 initialShadow) {
     UIStyleRecordFields* s = GetUIStyle(style);
@@ -691,6 +712,8 @@ void DrawStyledLabel(int style, f32 x, f32 y, f32 depth, f32 width, f32 height, 
     }
 }
 
+// Read styles.val: each "style" node picks a slot by style_index or style_name and overrides the defaults
+// (font, size, alignment, "off" and "on" colors, stamp, ext_art, button picture and position).
 void LoadInputFieldStyles(void) {
     UIStyleInputFields defaults = {
         "uifnt.gtx", 25.0f, 20, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 4, 0, 0, 0, 0xFFFFFFFF, 0.0f, 0.0f, 0xFFFFFFFF};
@@ -764,6 +787,7 @@ void LoadInputFieldStyles(void) {
     }
 }
 
+// Release every slot that is in use.
 void FreeUIStyles(void) {
     UIStyleRecordFields* s = gUIStyles;
     for(int i=0;i<256;i++,s++) {
@@ -773,11 +797,14 @@ void FreeUIStyles(void) {
 
 UIStyleRecordFields* GetUIStyle(int i) {return &gUIStyles[i];}
 
+// A style height under 1 means "native font size"; otherwise the font is scaled to that height.
 f32 GetStyleTextScale(UIStyleRecordFields* style) {
     if (style->height < 1.0f) return 1.0f;
     return style->height/GetGTextFontHeight(style->TextFont());
 }
 
+// Fill a slot from the input fields. Foreground colors 0 to 3 are off, on, off-highlighted and on-highlighted.
+// The resource name picks the picture: ".img" an image, ".art" an art set, anything else a stamp.
 void InitUIStyle(UIStyleRecordFields* style, const UIStyleInputFields* input) {
     style->active = 1;
     style->bitmap_font = 0;
@@ -884,6 +911,7 @@ UIStyleNameFields gUIStyleNames[27] = {
     {kStyleMax, "STYLE_MAX_IS_NOT_A_VALID_STYLE"},
 };
 
+// Style number for a STYLE_ name (case-insensitive), or kStyleMax when unknown.
 int LookupStyleValue(const char* name) {
     const UIStyleNameFields* p = gUIStyleNames;
     for(u32 i=0;i<27;i++,p++) {
@@ -892,6 +920,7 @@ int LookupStyleValue(const char* name) {
     return kStyleMax;
 }
 
+// Accepts "0xAARRGGBB", "r, g, b" (opaque) or "a, r, g, b"; anything else gives magenta.
 u32 ParseUIStyleColor(const char* text) {
     u32 result;
     int c0, c1, c2, c3;
@@ -908,6 +937,7 @@ u32 ParseUIStyleColor(const char* text) {
     return result;
 }
 
+// Read one "off" or "on" block: colors, a text_effect name (an unknown name is read as 0x... hex) and an "x,y" offset.
 void ParseUIStyleColors(u32* out, ValueNode* node) {
     if (node) {
         if (node->Has("foreground")) out[0] = ParseUIStyleColor(node->GetValue("foreground"));

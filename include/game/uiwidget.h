@@ -80,15 +80,15 @@ public:
     int Top(void) const { return top; }
     int Height(void) const { return bottom - top; }
 
-    int left, top, right, bottom, kind;           // 0x04
-    unsigned char hovered, focused, shown, enabled;           // 0x18
-    float fade_out_remaining, fade_in_remaining, fade_out_rate, fade_in_rate;       // 0x1C
+    int left, top, right, bottom, kind;           // 0x04: bounds in layout pixels; kind is the constructor's last argument
+    unsigned char hovered, focused, shown, enabled;           // 0x18: pointer over it, has keyboard focus, drawn, accepts input
+    float fade_out_remaining, fade_in_remaining, fade_out_rate, fade_in_rate;       // 0x1C: fade timers run 1 to 0; -1 means no fade is running
     Window* window;                               // 0x2C
-    UIWidgetProperty properties[32];              // 0x30
+    UIWidgetProperty properties[32];              // 0x30: values watched for change (AddWidgetNotify)
     int propertyCount;                            // 0x230
-    unsigned char dirty, pad235[3];                          // 0x234
-    unsigned int group;                                    // 0x238
-    int style;                                    // 0x23C
+    unsigned char dirty, pad235[3];                          // 0x234: needs redrawing
+    unsigned int group;                                    // 0x238: the window group mask this widget belongs to
+    int style;                                    // 0x23C: UI style slot; stylePtr, when set, points at the number to use instead
     void* stylePtr;                               // 0x240
 };
 

@@ -84,37 +84,37 @@ public:
     virtual void Buttons(void);
     virtual void SetRumble(u8 on);
     virtual void PushTiltHistory(void);
-    s32 car;        // offset 0x4
-    s32 ch;         // offset 0x8
+    s32 car;        // offset 0x4: local player slot
+    s32 ch;         // offset 0x8: controller channel of that player (-1 when none)
     f32 steer;      // offset 0xC
-    f32 steerAdd;   // offset 0x10
+    f32 steerAdd;   // offset 0x10: second steering input (steer2 buttons), added to steer by Steer()
     f32 brake;      // offset 0x14
-    f32 brakeAdd;   // offset 0x18
-    f32 clutchInput;  // offset 0x1C
+    f32 brakeAdd;   // offset 0x18: second brake input (braking2 binding), added to brake
+    f32 clutchInput;  // offset 0x1C: clutch pedal 0 to 1; ClutchEngagement is 1 when it is nearly 0
     f32 throttle;   // offset 0x20
-    f32 throttleAdd;  // offset 0x24
+    f32 throttleAdd;  // offset 0x24: second throttle input (throttle2 binding), added to throttle
     f32 eBrakeInput;        // offset 0x28
-    f32 steerDead;    // offset 0x2C
-    f32 steerOver;    // offset 0x30
-    f32 steerSpeed;   // offset 0x34
-    f32 thrDead;      // offset 0x38
+    f32 steerDead;    // offset 0x2C: dead zone, option steer_dead_spot
+    f32 steerOver;    // offset 0x30: overshoot (full output reached early), option steer_overshoot
+    f32 steerSpeed;   // offset 0x34: how fast keys move the steering, option steer_speed
+    f32 thrDead;      // offset 0x38: throttle dead zone, option throttle_dead_spot
     f32 thrOver;      // offset 0x3C
     f32 thrSpeed;     // offset 0x40
-    f32 brkDead;      // offset 0x44
+    f32 brkDead;      // offset 0x44: brake dead zone, option brake_dead_spot
     f32 brkOver;      // offset 0x48
     f32 brkSpeed;     // offset 0x4C
-    s32 gear;       // offset 0x50
-    s32 maxGear;    // offset 0x54
+    s32 gear;       // offset 0x50: selected gear, -1 reverse, 0 when no gear is selected
+    s32 maxGear;    // offset 0x54: highest gear the car has (SetMaxGear)
     u8 hornHeld;         // offset 0x58
-    u8 shiftHeld;         // offset 0x59
+    u8 shiftHeld;         // offset 0x59: a shift button is down, so one press changes one gear
     u8 reverseHeld;         // offset 0x5A
     u8 helpHeld;         // offset 0x5B
-    u8 force_feedback_enabled;         // offset 0x5C
+    u8 force_feedback_enabled;         // offset 0x5C: set by Init, sent to the controller as the rumble enable
     u8 throttleJustPressed;         // offset 0x5D
     u8 b5E;         // offset 0x5E
     u8 pad5F;
-    f32 nonlin;     // offset 0x60
-    f32 nonlin2;    // offset 0x64
+    f32 nonlin;     // offset 0x60: steering curve strength 0 to 1, option nonlinear_steering
+    f32 nonlin2;    // offset 0x64: second curve term, from the part of the option above 1
     u8 airliftHeld;         // offset 0x68
     u8 pad69[0x6C - 0x69];
     DButton steerLeftButton;    // offset 0x6C
@@ -151,26 +151,26 @@ public:
     DButton rollLeftButton;   // offset 0x2AC
     DButton rollRightButton;   // offset 0x2BC
     DButton dpad[4];  // offset 0x2CC
-    f32 rumA[3];    // offset 0x30C
-    f32 rumB[3];    // offset 0x318
-    f32 rumC[2];    // offset 0x324
-    f32 lookInput;       // offset 0x32C
+    f32 rumA[3];    // offset 0x30C: rumble set by SetRumbleA, sent to the controller by UpdateRumbleEffects
+    f32 rumB[3];    // offset 0x318: rumble set by SetRumbleB
+    f32 rumC[2];    // offset 0x324: Wii Remote rumble set by SetRumbleC
+    f32 lookInput;       // offset 0x32C: look left/right axis, eased toward its target
     f32 pitchInput;       // offset 0x330
     f32 rollInput;       // offset 0x334
     u8 lookBackHeld;        // offset 0x338
     u8 pad339[3];
     f32 f33C;       // offset 0x33C
-    bool forced;      // offset 0x340
-    bool freeShift;   // offset 0x341
-    bool steering_gain_boost;        // offset 0x342
-    bool linear_steering;        // offset 0x343
+    bool forced;      // offset 0x340: option game_pad; steering, throttle and brake use the digital ramps
+    bool freeShift;   // offset 0x341: option free_shift; gears come from the freeG buttons directly
+    bool steering_gain_boost;        // offset 0x342: set per frame from the pad's flag 8; steering is scaled by 1.5 (linear analog branch, is_wii_remote 0)
+    bool linear_steering;        // offset 0x343: skip the steering curve (certain controller kinds)
     bool is_wii_remote;  // offset 0x344
-    bool digThrottle;  // offset 0x345
-    bool digBraking;  // offset 0x346
+    bool digThrottle;  // offset 0x345: option digital_throttle; cleared when the player has pedals
+    bool digBraking;  // offset 0x346: option digital_braking; cleared when the player has pedals
     u8 pad347;
-    s32 driving_option_section;       // offset 0x348
-    s32 option_section;       // offset 0x34C
-    u8 rumble;      // offset 0x350
+    s32 driving_option_section;       // offset 0x348: 0x10 with rivals, else player + 0xC
+    s32 option_section;       // offset 0x34C: option section for this controller, channel + 8
+    u8 rumble;      // offset 0x350: rumble allowed (SetRumble); off stops the motor
 };
 
 extern "C" {

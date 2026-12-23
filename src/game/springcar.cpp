@@ -45,6 +45,7 @@ static f32 PlaneDist(const RVec3* n, const RVec3* p, const ValVec3* o);
 
 SpringCar::SpringCar(IDriver* controller) { ctl = controller; }
 
+// Sets up the car body, then hands it to the controller and resets the lift. The walls are cleared in Reset.
 void SpringCar::Init(BodyDesc* desc) {
     CarBody::Init(desc);
     SpringCarInit(this, index);
@@ -57,6 +58,7 @@ void SpringCar::Init(BodyDesc* desc) {
     lifting = 0;
 }
 
+// Swaps the controller: stops the old one and connects the new one to this car.
 void SpringCar::SetController(IDriver* controller) {
     if (ctl) {
         ctl->Stop();
@@ -75,6 +77,8 @@ SpringCar::~SpringCar(void) {
     ctl = 0;
 }
 
+// Every 32 frames (every frame once lost), tries to snap the car to the ground; after more than 10 failed
+// checks in a row the game mode respawns the car.
 void SpringCar::CheckLost(void) {
     if (lost == 0 && ((gPhysicsFrame + index) & 0x1F)) {
         return;
@@ -93,6 +97,7 @@ void SpringCar::CheckLost(void) {
     }
 }
 
+// After each physics step: run the car body's step, the lost check, the controller, the lift, and every spring wall.
 void SpringCar::PostStep(void) {
     u32 i;
     CarBody::PostStep();
@@ -128,6 +133,11 @@ void SpringCar::PostRace(void) {
 }
 
 
+// Pushes the car away from the wall along the wall normal. While time is under ramp the push is a speed along the
+// normal that blends
+// from the entry speed to depth (a speed, not a distance) over ramp, plus a plane-distance term when d < 0. A wall
+// frees
+// itself (owner = 0) 0.2 s after the ramp ends.
 void SpringWall::Apply(SpringCar* car, RVec3* acc) {
     if (owner) {
         RVec3 v;
@@ -203,12 +213,17 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
     }
 }
 
+// Signed distance of point p from the plane through o with normal n.
 static f32 PlaneDist(const RVec3* n, const RVec3* p, const ValVec3* o) {
     RVec3 d;
     SubtractVec3(&d, *p, *o);
     return PSVECDotProduct(n, &d);
 }
 
+// Claims this wall for the collision shape w: the normal is the shape's x axis (flipped to agree with the other
+// wall's normal if given), the depth is 0.2 times the car's speed into the wall (the speed clamped to 2 to 40 mph, so
+// 0.4 to 8), and the ramp lasts 0.2 s.
+// If the wall is already owned by the same shape, it only restarts its timer.
 void SpringWall::Set(CollShape* w, SpringCar* car, const RVec3* other) {
     if (Free()) {
         RVec3 p;
@@ -231,6 +246,7 @@ void SpringWall::Set(CollShape* w, SpringCar* car, const RVec3* other) {
     }
 }
 
+// Finds the wall already owned by this shape, or a free one, among the eight and sets it; reports when none is left.
 void SpringCar::HitWall(CollShape* w) {
     SpringWall* found = 0;
     SpringWall* other = 0;
@@ -256,6 +272,7 @@ void SpringCar::HitWall(CollShape* w) {
     }
 }
 
+// Passes hits to the car body and the controller; kind 0x6D also clears the lift.
 void SpringCar::OnHit(const RVec3* applied_force, const RVec3* contact_point, int kind, void* c) {
     CarBody::OnHit(applied_force, contact_point, kind, c);
     ctl->OnHit(applied_force, contact_point, kind, (u8*)c);
@@ -277,6 +294,7 @@ void SpringCar::Lap(void) {
     ctl->Lap();
 }
 
+// Places the car (sets dead), tells the controller, and drops all spring walls.
 void SpringCar::SetState(const CarPlace* body_state) {
     int i;
     CarBody::SetState(body_state);
@@ -287,6 +305,7 @@ void SpringCar::SetState(const CarPlace* body_state) {
     }
 }
 
+// Replay packets are the car body's 0x44 bytes followed by the controller's own data.
 s32 SpringCar::GetPacketSize(const RPacket* packet) { return ctl->GetPacketSize((const u8*)packet + 0x44) + 0x44; }
 
 void SpringCar::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb) {
@@ -311,6 +330,9 @@ void SpringCar::FillDrawState(u8* buf) {
     r->raceFlags = ctl->Flags();
 }
 
+// Pushes straight up with force f at the car's center, or ahead of it along the car's forward axis (by 2 * (-0.1 -
+// forward.y), when positive)
+// when avel.x is above 15 degrees per second.
 void Lift::Apply(SpringCar* car) {
     RVec3 at;
     if (car->avel.x > DegToRad(15.0f)) {
@@ -325,6 +347,11 @@ void Lift::Apply(SpringCar* car) {
     car->AddForceAt(RVec3(0.0f, f, 0.0f), at);
 }
 
+// Watches for a car stuck on its rear wheels (wheels 0 and 1, assumed to be the front, off the ground, forward speed
+// above 0.6 of the line's
+// speed, rising slower than half its speed). After more than 4 such frames it starts lifting with a force
+// proportional to the speed shortfall; it resets once the car is airborne and more than a second has passed since the
+// lift began.
 void Lift::Step(SpringCar* car, f32 rate) {
     if (state) {
         int stop = 1;

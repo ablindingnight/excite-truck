@@ -211,6 +211,11 @@ static inline f32 SolverSqrt(f32 v) {
     return sqrt_float_value(v);
 }  // same shape (name unproven); NOT game/sqrtf.h's SqrtF ((f32)sqrt) - port trap
 // Row bases index the shared 16-byte scratch table.
+// Advance one car by one physics step. solverData is the shared table of 16-byte rows; the three starts say where
+// the body, wheel-contact and wheel-parameter rows begin (masslist.cpp passes 0, 0xB and 0x2A). The step is split into
+// 12 substeps. Each one integrates the body under the accumulated force, torque and gravity, then recomputes the
+// forces from controls, driveline, brakes, springs and the tyre contact of each wheel. The force and torque rows are
+// multiplied by 12 on entry and by 0.08333 (about 1/12) on exit.
 void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStart, s16 wheelParamRowStart) {
     MVec4* solverRows = (MVec4*)solverData;
     SolverSlipRow* slipRows = (SolverSlipRow*)solverData;
@@ -1899,9 +1904,13 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
 const f32 kSolverZero = 0.0f;
 const f32 kSolverOne = 1.0f;
 const f32 kSolverSubstepCount = 12.0f;
+// Substep length is kSolverStepDuration * kSolverSubstepFraction (1/12 of the step), about 1.6 ms.
 const f32 kSolverStepDuration = 0.0192f;
 const f32 kSolverSubstepFraction = 0.08333f;
+// Subtracted from the vertical acceleration each substep.
 const f32 kSolverGravity = 9.81f;
+// Linear velocity is clamped to +-200 and angular velocity to +-20 on each axis inside each substep, after the
+// acceleration and before the velocity is integrated.
 const f32 kSolverLinearVelocityUpperBound = 200.0f;
 const f32 kSolverLinearVelocityLowerBound = -200.0f;
 const f32 kSolverAngularVelocityUpperBound = 20.0f;

@@ -30,12 +30,12 @@ public:
     f32 Project(IdealPoint* segment, f32 t, const V2* position);
     int Step(const V2* position);
 
-    ILPos il;      // offset 0x4
-    V2 dir;        // offset 0x10
-    V2 off;        // offset 0x18
-    V2 pos;        // offset 0x20
-    u8 wide;       // offset 0x28
-    IdealLineRes* line;  // offset 0x2C
+    ILPos il;      // offset 0x4: the current position on the line (segment and fraction)
+    V2 dir;        // offset 0x10: unit direction of the line at il
+    V2 off;        // offset 0x18: from the line point at il to the followed position
+    V2 pos;        // offset 0x20: the line point at il
+    u8 wide;       // offset 0x28: set when the position is more than 15 ft plus half the width off the line
+    IdealLineRes* line;  // offset 0x2C: the line being followed
     LineFollower* link;  // offset 0x30
 };
 
@@ -83,15 +83,15 @@ public:
         return x;
     }
 
-    u32 base;       // offset 0x34
+    u32 base;       // offset 0x34: ilpos that Rel() counts from (0 = absolute)
     V2 perp;        // offset 0x38
-    f32 lateral;    // offset 0x40
-    f32 latSpeed;   // offset 0x44
-    f32 travel;     // offset 0x48
-    f32 speed;      // offset 0x4C
-    TimeArray times;  // offset 0x50
-    IdealPoint* last;  // offset 0x5C
-    IdealPoint* prev;  // offset 0x60
+    f32 lateral;    // offset 0x40: signed sideways offset from the line
+    f32 latSpeed;   // offset 0x44: smoothed sideways speed (per second)
+    f32 travel;     // offset 0x48: distance along the line (segment dist plus fraction of its length)
+    f32 speed;      // offset 0x4C: change of travel per second, corrected for the lap wrap
+    TimeArray times;  // offset 0x50: per-segment time stamp of the last pass, for CalculateTimeDifference
+    IdealPoint* last;  // offset 0x5C: segment at the end of the previous Track
+    IdealPoint* prev;  // offset 0x60: segment Track ended on (the next Track compares it to see if il.seg moved)
     u8 flag;        // offset 0x64
 };
 

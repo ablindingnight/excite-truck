@@ -37,6 +37,7 @@ KeyDef gKeyboardKeys[5][16] = {
 #include "dumpdata/gKeyboardKeys.inc"
 };
 
+// Moving between rows of different lengths remembers the column you came from, so going back returns to it.
 int gKeyboardSavedColumn = -1;  // the column remembered when moving between rows
 int gKeyboardMovedColumn = -1;  // the column it was moved to
 
@@ -50,6 +51,7 @@ int gKeyboardMovedColumn = -1;  // the column it was moved to
 
 extern "C" {
 
+// Number of keys in a row (a NULL label ends the row).
 int CountKeyboardEntries(int row) {
     KeyDef* k = gKeyboardKeys[row];
     int n = 0;
@@ -62,6 +64,7 @@ int CountKeyboardEntries(int row) {
     return n;
 }
 
+// Left edge of a key in key-width units (the sum of the widths before it).
 int CalculateKeyXPosition(int col, int row) {
     KeyDef* k = gKeyboardKeys[row];
     int x = 0;
@@ -71,6 +74,7 @@ int CalculateKeyXPosition(int col, int row) {
     return x;
 }
 
+// The key of the row that covers x, or the last key with a width when x is past the end.
 int FindKeyIndexFromXPosition(int x, int row) {
     KeyDef* k = gKeyboardKeys[row];
     int start = 0;
@@ -92,6 +96,8 @@ int IsKeyboardColumnValid(int col, int row) {
     return col >= 0 && col <= CountKeyboardEntries(row);
 }
 
+// Move the selection by (dx, dy), wrapping around the grid. A row change keeps the same horizontal position;
+// returns 1 if the selection moved.
 int UpdateKeyboardSelection(int* col, int* row, int dx, int dy) {
     int oldCol = *col;
     int oldRow = *row;
@@ -137,6 +143,7 @@ int UpdateKeyboardSelection(int* col, int* row, int dx, int dy) {
     return 0;
 }
 
+// The '_' on the end of the name is the cursor, not part of the name.
 void RemoveTrailingUnderscore(char* text) {
     int n = strlen(text);
     if (n > 0 && text[n - 1] == '_') {
@@ -144,6 +151,7 @@ void RemoveTrailingUnderscore(char* text) {
     }
 }
 
+// Put the cursor back on the end if there is room.
 void AppendUnderscoreIfNeeded(char* text, int max) {
     int n = strlen(text);
     if ((n == 0 || text[n - 1] != '_') && n + 1 < max) {
@@ -153,6 +161,7 @@ void AppendUnderscoreIfNeeded(char* text, int max) {
 
 }  // extern "C"
 
+// Edit buf in place; names are limited to 10 characters (max is capped at 11).
 NameChooser::NameChooser(char* buf, int max) {
     this->buf = buf;
     this->max = max;
@@ -164,6 +173,8 @@ NameChooser::NameChooser(char* buf, int max) {
     done = 0;
 }
 
+// Load the font and selector box, add the cursor, and fill in the localized CAPS, SPACE and DONE labels the table
+// lacks.
 void NameChooser::Enter(void) {
     font = gTextGetFont("uifnt_o.gtx");
     box = gxGetImage("namebox.img");
@@ -207,6 +218,8 @@ NameChooser::~NameChooser(void) {}
 
 void NameChooser::Changed(int key, void* value) { MarkParentWidgetDirty(this); }
 
+// Draw the key grid (table capacity 5 rows of 16; the data has up to 10 keys a row) (each key 32 units wide per unit
+// of width, 38 high), then the name with a blinking cursor.
 void NameChooser::Draw(void) {
     bool sel;
     KeyDef* rowp;
@@ -296,6 +309,8 @@ void NameChooser::Draw(void) {
     }
 }
 
+// Act on the selected key: backspace, caps toggle, Done (only with a name entered), or add its character.
+// A space is dropped while the name is empty, a full name replaces its last letter, and a full buffer jumps to Done.
 void NameChooser::Accept(void) {
     CalculateTextWidth(font, "WWWWWWWW", 1.0f);
     KeyDef* k = &gKeyboardKeys[row][col];
@@ -364,6 +379,8 @@ void NameChooser::Backspace(void) {
 
 void NameChooser::Caps(void) { caps = !caps; }
 
+// Arrows move the selection and Enter accepts; Escape deletes a letter, or returns 0 (unhandled) when the name is
+// empty.
 int NameChooser::Key(int key) {
     switch (key) {
     case kKeyLeft:
@@ -395,6 +412,7 @@ int NameChooser::Key(int key) {
 
 int NameChooser::IsDone(void) { return done; }
 
+// Length of the name without the cursor.
 int NameChooser::Length(void) {
     int n = strlen(buf);
     if (n > 0 && buf[n - 1] == '_') {

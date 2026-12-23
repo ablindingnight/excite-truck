@@ -36,9 +36,11 @@ struct gxStamp {
 };
 
 static inline s8 gxFmt(const gxCanvas* c) { return c->fmt; }
+// Formats other than 5 and 6 are 16-bit, 2 bytes a pixel; format 5 is 32-bit, 4 bytes (gxBpp).
 static inline int gxIs16(s8 fmt) { return fmt != 5 && fmt != 6; }
 static inline int gxBpp(s8 fmt) { return fmt == 5 ? 4 : 2; }
 
+// 5-5-5 and 5-6-5 packers; gxColor puts the 565 value in the high half of a color and the 555 value in the low half.
 static inline u16 gxPack555(int r, int g, int b) { return ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3); }
 static inline u16 gxPack565(int r, int g, int b) { return ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | ((b & 0xF8) >> 3); }
 static inline u32 gxColor(u32 r, u32 g, u32 b) { return (gxPack565(r, g, b) << 16) | gxPack555(r, g, b); }
@@ -68,6 +70,7 @@ void InitializeCanvasBuffer(gxCanvas* c, int w, int h, s8 fmt);
 void ResetCanvasClip(gxCanvas* c);
 void DrawDebugTextCharacter(int x, int y, int ch, u32 color);
 
+// Expand a 555 pixel to opaque 8888 (the low bits of each channel are left zero).
 u32 ConvertRgb5ToRgba8(u16 color) {
     return 0xFF000000 | ((color & 0x7C00) << 9) | ((color & 0x3E0) << 6) | ((color & 0x1F) << 3);
 }
@@ -76,8 +79,10 @@ u32 ConvertRgb565ToArgb8888(u16 color) {
     return 0xFF000000 | ((color & 0xF800) << 8) | ((color & 0x7E0) << 5) | ((color & 0x1F) << 3);
 }
 
+// Allocate a w by h pixel buffer in the default format (RGB555 unless changed).
 void SetCanvasSize(gxCanvas* c, int w, int h) { InitializeCanvasBuffer(c, w, h, gCanvasDefaultFormat.fmt); }
 
+// Every canvas made here gets flags 0x82; the stride is the row size in bytes; the clip starts as the whole canvas.
 void InitializeCanvasBuffer(gxCanvas* c, int w, int h, s8 fmt) {
     c->fmt = fmt;
     c->flags = 0x82;
@@ -93,6 +98,7 @@ void FreeCanvasPixels(gxCanvas* c) {
     memset(c, 0, sizeof(gxCanvas));
 }
 
+// Load a "CANV" resource (version 1); a byte-swapped one has its header and every 32-bit pixel rotated to native order.
 gxCanvas* gxCanvasGet(const char* name) {
     u32 ver;
     s32 size;
@@ -129,6 +135,7 @@ gxCanvas* gxCanvasGet(const char* name) {
 
 void ReleaseCanvas(gxCanvas* c) { ReleaseResource(c); }
 
+// Set the clip rectangle, held inside the canvas.
 void SetCanvasClip(gxCanvas* c, int x0, int y0, int x1, int y1) {
     c->bounds.left = x0 >= 0 ? x0 : 0;
     c->bounds.top = y0 >= 0 ? y0 : 0;
@@ -149,10 +156,12 @@ gxCanvas* SetCurrentCanvas(gxCanvas* c) {
     return old;
 }
 
+// Address of a pixel in a 16-bit canvas (the stride is in bytes).
 u16* GetPixelAddress(gxCanvas* c, int x, int y) { return (u16*)((u8*)c->data + x * 2 + c->stride * y); }
 
 u32* GetCanvasPixel32(gxCanvas* c, int x, int y) { return (u32*)((u8*)c->data + x * 4 + c->stride * y); }
 
+// Clip a rectangle to the canvas clip rect in place; returns 0 when nothing is left.
 int ClipRectCoordinates(gxCanvas* c, int* x0, int* y0, int* x1, int* y1) {
     if (*x0 >= c->bounds.right) {
         return 0;
@@ -226,6 +235,7 @@ int ClipBlitToCanvas(gxCanvas* c, int* dx, int* dy, int* sx, int* sy, int* w, in
 void SetCanvasPixel16(int x, int y, u32 color);
 void SetPixelColor(int x, int y, u32 color);
 
+// Plot a point on the current canvas; canvases with flag value 4 (treated as the display) ignore it.
 void gxPoint(int x, int y, u32 color) {
     gxCanvas* c = gCurrentCanvas;
     if (c->flags & 4) {
@@ -241,6 +251,7 @@ void gxPoint(int x, int y, u32 color) {
     }
 }
 
+// Colors carry both forms: the high half goes to 565 canvases and the low half to 555 (format 3) canvases.
 void SetCanvasPixel16(int x, int y, u32 color) {
     if (IsPointInCanvas(gCurrentCanvas, x, y)) {
         u16 pixel_color = color >> 16;
@@ -266,6 +277,7 @@ void FillCanvasRect16(int x0, int y0, int x1, int y1, u32 color);
 void FillCanvasRect32(int x0, int y0, int x1, int y1, u32 color);
 void FillCanvasRect4444(int x0, int y0, int x1, int y1, u32 color);
 
+// Fill a rectangle on the current canvas, by format: 16-bit, ARGB4444 (format 1) or 32-bit.
 void FillCanvasRect(int x0, int y0, int x1, int y1, u32 color) {
     gxCanvas* c = gCurrentCanvas;
     if (gxIs16(c->fmt)) {
@@ -358,6 +370,7 @@ void BlitAlphaSourceOver(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas
 void AlphaBlitCanvasTo16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy);
 void AlphaBlitCanvas32(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy);
 
+// Copy a rectangle between canvases by source and destination format: 16 to 16, 32 to 32, 16 to 32 and 32 to 16.
 void CopyCanvasRegion(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy) {
     if (gxIs16(src->fmt) && gxIs16(dst->fmt)) {
         copy_16_to_16(src, x0, y0, x1, y1, dst, dx, dy);
@@ -372,6 +385,7 @@ void CopyCanvasRegion(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* d
     }
 }
 
+// Alpha blit between canvases (16 to 16, 32 to 32, 32 to 16); a 16-bit source is read as ARGB4444.
 void BlitCanvasAlpha(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy) {
     if (gxIs16(src->fmt) && gxIs16(dst->fmt)) {
         BlitAlphaSourceOver(src, x0, y0, x1, y1, dst, dx, dy);
@@ -384,6 +398,7 @@ void BlitCanvasAlpha(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* ds
     }
 }
 
+// Clipped row-by-row copy of 16-bit pixels.
 void copy_16_to_16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst, int dx, int dy) {
     int w = x1 - x0;
     int h = y1 - y0;
@@ -554,6 +569,7 @@ void CopyCanvas32To16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* d
     }
 }
 
+// Copy to the current canvas, or hand over to the display blit when the current canvas is the display.
 void BlitCanvasToScreen(gxCanvas* src, int x, int y) {
     if (gCurrentCanvas->flags & 4) {
         BlitCanvasToDisplay(src, x, y);
@@ -562,6 +578,7 @@ void BlitCanvasToScreen(gxCanvas* src, int x, int y) {
     CopyCanvasRegion(src, 0, 0, src->w, src->h, gCurrentCanvas, x, y);
 }
 
+// Alpha-blit a whole canvas onto the current one.
 void DrawCanvasRegion(gxCanvas* src, int x, int y) { BlitCanvasAlpha(src, 0, 0, src->w, src->h, gCurrentCanvas, x, y); }
 
 // ARGB4444 source over a 555/565 destination.
@@ -668,6 +685,7 @@ void AlphaBlitCanvasTo16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas
     }
 }
 
+// Source-over for one 8888 pixel: alpha 0 keeps the destination, 0xFF takes the source color; destination alpha stays.
 static inline u32 BlendCanvasARGBPixel(u32 src_pixel, u32 dst_pixel) {
     u32 alpha = src_pixel >> 24;
     u32 out;
@@ -712,6 +730,7 @@ void AlphaBlitCanvas32(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* 
     } while (--h > 0);
 }
 
+// Line drawn by stepping along the longer axis one pixel at a time; the end point is not drawn.
 void DrawCanvasLine(int x0, int y0, int x1, int y1, u32 color) {
     int dx = x1 - x0;
     int dy = y1 - y0;
@@ -746,6 +765,7 @@ void DrawCanvasLine(int x0, int y0, int x1, int y1, u32 color) {
     }
 }
 
+// Load an "STMP" resource (version 3); if it was byte-swapped, fix its header and turn the row offsets into pointers.
 gxStamp* LoadStampWithVersionCheck(const char* name) {
     bool swapped = 0;
     s32 size = 0;
@@ -783,6 +803,8 @@ void FreeStamp(gxStamp* st) {
     }
 }
 
+// Draw one stamp frame at (x, y) on the current 16-bit canvas, shifted by the stamp's own offset. pal, if given, holds
+// the 555 palette then the 565 palette (256 entries each) in place of the stamp's.
 void DrawStampFrame(gxStamp* st, int x, int y, int frame, u16* pal) {
     int ox;
     int oy;
@@ -895,6 +917,7 @@ void GetStampOffset(gxStamp* st, s32* ox, s32* oy) {
     *oy = st->oy;
 }
 
+// Debug text, 8 pixels a character; characters outside 0x20 to 0x7F are drawn as '#'.
 void DrawCanvasText(int x, int y, const char* str, u32 color) {
     char ch;
     while ((ch = *str++) != 0) {

@@ -97,6 +97,7 @@ u8 gAnimateCockpit = 1;      // draw the cockpit
 
 extern "C" {
 
+// Default ambient (c0) and diffuse (c1) light colors for car models.
 void SetDefaultCarLighting(void) {
     gCarLighting.c0 = 0x00555766;
     gCarLighting.c1 = 0x00FFF5D9;
@@ -108,6 +109,9 @@ u32* GetCarDiffuseLightColor(void) { return &gCarLighting.c1; }
 
 #include "game/trigf.h"
 
+// Reads a gauge from the car's value file: the needle pivot "x, y" (named name) and up to 8 keys "value x,y". Each key
+// gives a reading and a point the needle aims at; the angle is taken from the pivot to that point. Needs 2 keys or
+// more.
 void ParseGaugeDefinition(Gauge* g, ValueNode* node, s32 model, const char* name, f32 scale, f32 offset,
                           const f32* src) {
     g->src = src;
@@ -156,6 +160,8 @@ Gauge::~Gauge(void) {
 
 extern "C" {
 
+// Draws the needle: clamps the source value to the gauge's range, finds the two keys around it and turns the needle
+// by interpolating their angles.
 void DrawGauge(Gauge* g, const ValMatrix* f) {
     if (g->bone) {
         f32 lo = g->min;
@@ -176,6 +182,8 @@ void DrawGauge(Gauge* g, const ValMatrix* f) {
     }
 }
 
+// Reads two sample points (val1 and val2) and fits straight lines for the slider's y and z position against the source
+// value; the position values look converted from inches (the constant is 0.0254). No node means a fixed slider at zero.
 void SetupNeedleSliderFromNodes(NeedleSlider* s, ValueNode* node, const char* name, const f32* src, f32 scale,
                                 f32 offset) {
     s->src = src;
@@ -201,6 +209,7 @@ void SetupNeedleSliderFromNodes(NeedleSlider* s, ValueNode* node, const char* na
     }
 }
 
+// The slider's y and z for the current source value.
 void CalculateSliderPosition(NeedleSlider* s, f32* y, f32* z) {
     *y = s->by + *s->src * s->ky;
     *z = s->bz + *s->src * s->kz;
@@ -216,6 +225,9 @@ void UnloadXrayModel(CarModel* m);
 void DrawCarModels(CarModel* m, u32 pass);
 }
 
+// Builds the car's models from "<car>.car": waits for the resource set, loads the LODs and details, wheels and xray
+// mesh, and takes the driver's color. Car 0 also sets the default lighting. The player's wheel follows the
+// draw_player_wheel option.
 CarModel::CarModel(CarDesc* r, const CarDef* d) {
     car = 0;
     index = r->index;
@@ -254,6 +266,7 @@ CarModel::CarModel(CarDesc* r, const CarDef* d) {
     }
 }
 
+// Unloads everything the constructor loaded.
 CarModel::~CarModel(void) {
     UnloadXrayModel(this);
     int i;
@@ -285,6 +298,8 @@ extern "C" {
 
 int IsCarModelBoosting(CarModel* m) { return m->car->turbo_time_left > __float_epsilon[0]; }
 
+// Picks the first LOD whose distance limit is beyond the car's aspect-scaled camera distance, never finer than minLod.
+// The car being viewed is limited to LOD 1 at most.
 void UpdateCarLodBasedOnDistance(CarModel* m) {
     f32 distance = GetDistanceToCamera(&m->frame.pos);
     distance *= GetViewAspectScale(-1);
@@ -308,6 +323,8 @@ void UpdateCarLodBasedOnDistance(CarModel* m) {
 
 f32 ApplyCarLightScale(CarModel* m) { return SetRenderLightScale(gCarLighting.alpha * m->car->alpha); }
 
+// 1 for a boosting car or the player's model (set only for a 'PCAR' in a Crush event; drawn in the second pass), else
+// 0.
 int GetCarModelDrawPass(CarModel* m) {
     return IsCarModelBoosting(m) || m == gPlayerCarModel;
 }
@@ -318,6 +335,8 @@ void DrawCarWheels(CarModel* m);
 void DrawViewCarDetails(CarModel* m);
 void DrawCarXrayMesh(CarModel* m);
 
+// Draws all cars in one call, from car 0's model: sets each LOD, then lights the cars and draws all other cars' riders,
+// then their body surfaces, then their wheels, and the car being viewed last.
 void DrawCarModels(CarModel* m, u32 pass) {
     if (m->index != 0) {
         return;
@@ -398,6 +417,7 @@ void DrawCarModels(CarModel* m, u32 pass) {
     SetRenderAmbientColor(old_ambient);
 }
 
+// Draws the driver model, shown only when the LOD allows a rider and the car's flag 0x100 is clear.
 void DrawCarRider(CarModel* m) {
     if (m->rider) {
         int show = m->lods[m->curLod].rider && !(m->car->raceFlags & 0x100);
@@ -406,6 +426,8 @@ void DrawCarRider(CarModel* m) {
     }
 }
 
+// Draws the body: for each body surface group, the dent vectors go in as bone data and each car part is drawn with its
+// frame. A mirrored race flips the x axis. Nothing is drawn while the car is blinking off.
 void DrawCarBoneSurfs(CarModel* m) {
     ValMatrix f;
     if (m->car->blink < 0.01f) {
@@ -452,6 +474,7 @@ void DrawCarBoneSurfs(CarModel* m) {
     DrawCarXrayMesh(m);
 }
 
+// Draws the four spinning wheels.
 void DrawCarWheels(CarModel* m) {
     ApplyCarLightScale(m);
     int mine = GetViewCar(-1) == m->index;
@@ -462,6 +485,8 @@ void DrawCarWheels(CarModel* m) {
 
 void DrawCarXraySusp(CarModel* m);
 
+// The viewed car: when the camera shows the body, the rider and body (and wheels for LODs without a mirror); when it
+// shows the suspension instead, the wheel spin is updated and the xray suspension is drawn.
 void DrawViewCarDetails(CarModel* m) {
     if (ViewShowsCarBody(-1)) {
         DrawCarRider(m);
@@ -480,6 +505,7 @@ void DrawViewCarDetails(CarModel* m) {
     }
 }
 
+// Draws the xray (x-ray style) mesh over the body, for LODs 0 to 2, posing it with the camera-facing vector.
 void DrawCarXrayMesh(CarModel* m) {
     if (m->xray != -1 && m->curLod <= 2) {
         CarDrawState* c = m->car;
@@ -510,6 +536,7 @@ void CarModel::DrawSecondPass(void) {
 
 extern "C" void DrawDashboardOverlay(CarModel* m);
 
+// For the car being viewed from the dashboard view, draws the dashboard on top of the scene.
 void CarModel::PostDraw(void) {
     if (index == GetViewCar(-1) && ViewShowsDashboard(-1)) {
         gCarLighting.alpha = SetRenderLightScale(car->alpha);
@@ -538,6 +565,7 @@ static inline void SetVtx(DashVtx* out, f32 x, f32 y, f32 s, f32 t) {
 
 extern "C" {
 
+// Moves the frame to where the dashboard sits in the car, by an offset given in the car's own axes.
 static inline void OffsetDashboardFrame(ValMatrix& f) {
     ValVec3 w;
     ValVec3 off;
@@ -548,6 +576,9 @@ static inline void OffsetDashboardFrame(ValMatrix& f) {
     AddVec3(&f.pos, f.pos, w);
 }
 
+// Draws the cockpit: the dashboard texture quad, the chassis with pedal and slider positions as bone data (or the
+// plain chassis when the cockpit is not animated), the seven gauges, the shift light and the steering wheel
+// turned by the steering amount.
 void DrawDashboardOverlay(CarModel* m) {
     SetupCameraProjection(0.1f, 20.0f, GetViewFov(-1));
     ClearRenderScreen(2);
@@ -613,6 +644,7 @@ void DrawCarXraySusp(CarModel* m) { DrawXraySusp(m->xraySusp, m->car, m->wheels)
 
 }  // extern "C"
 
+// Takes the car's pose, scales it by the car's scale, and poses the four wheels.
 void CarModel::Set(const AnimSlot* s) {
     f32 k;
     int i;
@@ -634,6 +666,8 @@ void CarModel::Set(const AnimSlot* s) {
     }
 }
 
+// Draws the car's shadow volume from the LOD set by distance (none when too far, or for the viewed car when the view
+// hides its shadow). The volume is stretched by how far the car is above the ground and by the light angle.
 void CarModel::DrawShadow(void) {
     f32 r = GetViewAspectScale(-1);
     f32 s = Sq(r);
@@ -675,6 +709,10 @@ s32 GetCarSecondLodModel(CarModel* m) { return m->lodModels[1]; }
 
 f32 GetWheelTireRadius(CarModel* m, int wheel_index) { return GetTireRadius(m->wheels[wheel_index]); }
 
+// Loads <name>.car/lod.val and finds its highest numbered detail node (detail5 down to detail1) and loads from the
+// table that node's use key names: the LOD
+// models (lodN gives a distance limit; a "y" flag means no mirror), the shadow models, the chassis, wheel and shift
+// light, the rider, the xray models, and the body surface groups from bone.mvl (or bone.val when that is missing).
 void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const char* dir) {
     char path[256];
     SafeSprintf(path, 256, "%s.car/lod.val", name);

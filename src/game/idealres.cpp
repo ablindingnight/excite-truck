@@ -29,6 +29,7 @@ enum { FALSE_, TRUE_ };
 
 extern "C" {
 
+// Byte-swap one point's fields (the four position and direction words first).
 void SwapIdealPointData(IdealPoint* point, IdealLineRes* res) {
     SwapWords(point, 4);
     SwapWord(&point->ilpos);
@@ -54,6 +55,7 @@ void SwapThreeWords(u32* v) {
     SwapWord(&v[2]);
 }
 
+// Type 2 extension: a count, two more words, then count points with 16-bit x and y and a 32-bit index.
 void SwapExtType2Data(ResExt* extension) {
     SwapWord(&extension->count);
     SwapWord(&extension->unkC);
@@ -66,6 +68,7 @@ void SwapExtType2Data(ResExt* extension) {
     }
 }
 
+// Type 3 extension: data[0] is a size N (swapped by hand), followed by N * N words.
 void SwapExtensionData(ResExt* extension) {
 #if !defined(__MWERKS__) && !defined(GAME_FILE_DATA_NEEDS_SWAP)
     return;  // PORT: this extension's hand-written swap; the data is already native on a little-endian host
@@ -85,6 +88,7 @@ void SwapExtensionData(ResExt* extension) {
     }
 }
 
+// Swap an extension in place according to its type (0 to 3); any other type panics.
 void ProcessResourceExtension(ResExt* extension) {
     SwapWord(&extension->type);
     switch (extension->type) {
@@ -108,6 +112,8 @@ void ProcessResourceExtension(ResExt* extension) {
 
 void SwapIdealArray(void* p);
 
+// Fix up a loaded line for the host: swap the header, apply the relocation list so stored offsets become pointers,
+// swap every point (by type 0 to 2, then the type 3 run at start), and swap each extension.
 void SwapIdealLineRes(IdealLineRes* res) {
     int i;
     int t;
@@ -155,6 +161,7 @@ void SwapIdealLineRes(IdealLineRes* res) {
 
 void SwapIdealArray(void* p) { SwapIdealArrayImpl(p); }
 
+// Walk the ring once and return the point with the largest ilpos.
 IdealPoint* FindHighestIdealPoint(IdealPoint* start) {
     IdealPoint* p = start->next;
     IdealPoint* best = start;
@@ -166,6 +173,7 @@ IdealPoint* FindHighestIdealPoint(IdealPoint* start) {
     return best;
 }
 
+// Walk the ring once and return the point with the smallest ilpos.
 IdealPoint* FindLowestIdealPoint(IdealPoint* start) {
     IdealPoint* p = start->next;
     IdealPoint* best = start;
@@ -177,6 +185,8 @@ IdealPoint* FindLowestIdealPoint(IdealPoint* start) {
     return best;
 }
 
+// Give every point of line an ilpos and lateral offset by driving an IdealFollower along ref, then make the
+// ilpos values never decrease going around the ring from the lowest point.
 void UpdateIdealLineFollower(IdealLineRes* line, IdealLineRes* ref) {
     IdealFollower f(1, ref);
     IdealPoint* p;
@@ -203,6 +213,7 @@ void UpdateIdealLineFollower(IdealLineRes* line, IdealLineRes* ref) {
 
 void ApplyIdealLineOffset(IdealLineRes* res, f32* offset_params);
 
+// Apply each type 1 extension (three floats: displacement, lap position, radius) as a local offset of the line.
 void ProcessTypeOneExtensions(IdealLineRes* res) {
     for (ResExt* e = res->ext; e; e = e->next) {
         if (e->type == 1) {
@@ -211,6 +222,8 @@ void ProcessTypeOneExtensions(IdealLineRes* res) {
     }
 }
 
+// Weight 0 to 1 for distance a from centre b on a closed lap of length lap: wraps the gap the short way round,
+// is 1 at the centre and eases to 0 at radius.
 f32 GetLapDistanceFalloff(f32 a, f32 lap, f32 b, f32 radius) {
     f32 d = a - b;
     f32 x;
@@ -226,6 +239,8 @@ static inline f32 NextDist(const IdealPoint* point) {
     return sqrt(Len2(d.x, d.y));
 }
 
+// Push the line sideways by lateral_displacement around lap_center, in steps of at most 0.02 weighted by the falloff,
+// recomputing directions and distances after each step. Returns 0 if a segment shrinks under 0.5 (the push failed).
 int OffsetIdealLine(IdealLineRes* line, f32 lateral_displacement, f32 lap_center, f32 radius) {
     IdealPoint* p;
     f32 t = 0.0f;
@@ -276,6 +291,7 @@ int OffsetIdealLine(IdealLineRes* line, f32 lateral_displacement, f32 lap_center
     return !fail;
 }
 
+// True when the next point's direction has a negative component along this point's perpendicular.
 int IdealPointTurnsCounterclockwise(IdealPoint* point) {
     V2 d = point->dir;
     Perpendicular(&d);
@@ -286,6 +302,8 @@ void ApplyIdealLineOffset(IdealLineRes* res, f32* offset_params) {
     OffsetIdealLine(res, offset_params[0], offset_params[1], offset_params[2]);
 }
 
+// Load an 'ILIN' resource; only version 30 with the expected point and header sizes is accepted. Byte-swapped
+// files get swapped and their type 1 offsets applied. Returns 0 on any mismatch.
 IdealLineRes* LoadIdealLineResource(const char* name) {
     u32 version;
     s32 size;
@@ -331,6 +349,7 @@ void FreeIdealLineResources(IdealLineRes** line_resource) {
     *line_resource = 0;
 }
 
+// First extension of type 0, or 0.
 ResExt* FindIdealLineExtType0(IdealLineRes* res) {
     ResExt* r = 0;
     ResExt* e;
@@ -343,6 +362,9 @@ ResExt* FindIdealLineExtType0(IdealLineRes* res) {
     return r;
 }
 
+// Next type 2 extension after prev (the first one when prev is 0; after the last one the search starts over from the
+// head),
+// or 0 when there is none.
 ResExt* FindNextIdealLineExtType2(IdealLineRes* res, ResExt* prev) {
     ResExt* r;
     ResExt* e = prev ? prev->next : 0;
@@ -357,6 +379,7 @@ ResExt* FindNextIdealLineExtType2(IdealLineRes* res, ResExt* prev) {
     return r;
 }
 
+// Fill a's ilpos values from b's line, unless they are the same line.
 void MapRacingLineToCenterLine(IdealLineRes* a, IdealLineRes* b) {
     if (a == b) {
         return;

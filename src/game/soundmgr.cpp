@@ -56,6 +56,7 @@ extern "C" {
 
 void OnSoundManagerInit(void) {}
 
+// Only UI sounds ignore the effects volume setting.
 int IsUnscaledSoundClass(int cls) {
     switch (cls) {
     case kSndClassUi:
@@ -71,6 +72,8 @@ SoundList::SoundList(void) {
     count = 0;
 }
 
+// Sets up the table of up to 240 sounds, grouped by class, the four listeners (all at the origin to start), and the
+// background task that runs Update.
 SoundManager::SoundManager(Mixer* mixer) {
     OnSoundManagerInit();
     all.first = new ("SoundManager::snd_tab") GameSound*[0xF0];
@@ -124,6 +127,8 @@ void SoundManager::SetListenerCount(s32 n) { numListeners = n; }
 
 void Mixer::StopAll(void) {}
 
+// One update: work out which sounds are active, sort each class, share out the voices, update every sound, check the
+// playing count, and free finished one-shot sounds.
 void SoundManager::Process(void) {
     int i;
     for (i = 0; i < all.count; i++) {
@@ -138,6 +143,7 @@ void SoundManager::Process(void) {
     ReapOneShots();
 }
 
+// Lets Update work at most once every 16 ms.
 int SoundManager::Throttle(void) {
     s32 now = GetMilliseconds();
     if (now - lastUpdate <= 16) {
@@ -162,6 +168,7 @@ void SoundManager::ClearOneShots(void) {
     numOneShots = 0;
 }
 
+// Deletes one-shot sounds that have stopped (device state 3).
 void SoundManager::ReapOneShots(void) {
     for (int i = 0; i < numOneShots;) {
         if (oneShots[i]->dev->State() == 3) {
@@ -174,6 +181,11 @@ void SoundManager::ReapOneShots(void) {
     }
 }
 
+// Shares the quality setting's voice budget among the classes. Each class asks for one voice per active sound and gets
+// its own limit per round; leftover voices are offered again to the classes that still want more, so a class can end
+// up above
+// its limit. Within a class the first sounds (loudest first in the sorted classes) get voices and the rest are
+// paused. With primaryOnly set, only the UI class is considered.
 void SoundManager::Allocate(void) {
     int q = GetSoundQuality();
     int avail = gVoiceBudgets[q].total;
@@ -232,6 +244,7 @@ void SoundManager::Allocate(void) {
     }
 }
 
+// Stops the game with an error if more sounds are playing than the quality setting allows.
 void SoundManager::CheckPlaying(void) {
     int max = gVoiceBudgets[GetSoundQuality()].total;
     int playing = 0;
@@ -245,6 +258,7 @@ void SoundManager::CheckPlaying(void) {
     }
 }
 
+// Sort order: louder first. Engine and tire squeal sounds of the camera's target car come first in their class.
 static int Louder(GameSound* a, GameSound* b) {
     f32 pb = ((Sound3D*)b)->gain;
     f32 pa = ((Sound3D*)a)->gain;
@@ -257,6 +271,7 @@ static int Louder(GameSound* a, GameSound* b) {
     return gt;
 }
 
+// Insertion sort of one class's sounds, loudest first.
 void SoundManager::SortClass(SoundList* sound_list) {
     int n;
     GameSound** a;
@@ -273,6 +288,8 @@ void SoundManager::SortClass(SoundList* sound_list) {
     }
 }
 
+// Sorts the engine, tire squeal, crash, engine start and wind classes; UI, countdown, 2D engine and gear change
+// sounds are never sorted.
 void SoundManager::SortClasses(void) {
     for (int c = 0; c < kSndClassCount; c++) {
         switch (c) {
@@ -297,6 +314,7 @@ void SoundManager::SortClasses(void) {
 
 void SoundManager::Check(void) {}
 
+// Inserts a sound at the start of its class's slice of the table and shifts the later classes up by one.
 void SoundManager::Add(GameSound* s) {
     const int cls = s->GetClass();
     memmove(classes[cls].first + 1, classes[cls].first,
@@ -314,6 +332,7 @@ void SoundManager::Add2(GameSound* s) { Add(s); }
 
 void SoundManager::Add3(GameSound* s) { Add(s); }
 
+// Engine, tire squeal, crash, engine start and wind sounds are placed in 3D space.
 int SoundManager::IsPositional(int cls) {
     switch (cls) {
     case kSndClassEngine:
@@ -326,6 +345,7 @@ int SoundManager::IsPositional(int cls) {
     return 0;
 }
 
+// Takes a sound out of its class slice; it is an error if it is not there.
 void SoundManager::Remove(GameSound* sound) {
     const int cls = sound->GetClass();
     GameSound** p = NULL;
@@ -347,6 +367,9 @@ void SoundManager::Remove(GameSound* sound) {
     }
 }
 
+// Makes the device sound for a class: 3D when the mixer supports it and the class is positional (mode 0), else
+// panned (mode 1) when the mixer can pan, else plain (mode 2). A mixer with noPositional set gets plain sounds for
+// non-positional classes.
 Sound* SoundManager::Create(const char* desc, int cls) {
     int mode = IsPositional(cls);
     int unscaled = IsUnscaledSoundClass(cls);  // UI sounds ignore the effects volume (VoiceSound::unscaled)

@@ -25,8 +25,8 @@
 #define NUM_PROFILES 4
 
 struct AchLevel {
-    s32 threshold;
-    const char* model;
+    s32 threshold;  // category value needed to reach this level
+    const char* model;  // model_name from achievements.val, used as the level's trophy model name (see AchGetLevelModel)
 };
 
 class ValueNode;
@@ -41,24 +41,24 @@ public:
         count = 0;
     }
 
-    AchLevel* levels;
-    s32 count;
+    AchLevel* levels;  // one entry per "level" table, in file order
+    s32 count;  // number of levels
 };
 
 struct AchCategory {
-    const char* name;
-    const char* loc_key;
-    const char* loc_name;
-    AchSchedule* schedule;
+    const char* name;  // key used in achievements.val
+    const char* loc_key;  // string-table key of the displayed name
+    const char* loc_name;  // the localized name, filled in by AchLoad
+    AchSchedule* schedule;  // level thresholds from the file; NULL when the file has none for this category
 };
 
 struct AchModelStat {
-    char name[0x20];
-    s32 values[2];
+    char name[0x20];  // base chassis name; an empty name marks an unused slot
+    s32 values[2];  // per-model counters, indexed by category (only 0 and 1 are used)
 };
 
 struct AchStats {
-    s32 totals[NUM_CATEGORIES];       // offset 0x0
+    s32 totals[NUM_CATEGORIES];       // offset 0x0: one running total per category
     u8 unk20[0x30];                   // offset 0x20
     AchModelStat models[NUM_MODELS];  // offset 0x50
 };
@@ -70,6 +70,7 @@ struct AchStats {
 ValueTable* gAchievementsTable;
 u8 gScoreLimiterOn;
 s32 gMaxExcitePoints;
+// Saved totals per profile ('ACHV' chunk); s_session holds finished races not yet saved, s_race the current race.
 static AchStats s_profiles[NUM_PROFILES];
 static AchStats s_session;
 static AchStats s_race;
@@ -169,6 +170,7 @@ void AchievementsClearSession(void) {
     AchClearSession();
 }
 
+// Free the level lists and forget the session.
 void AchievementsShutdown(void) {
     AchFree();
     AchClearSession();
@@ -176,6 +178,7 @@ void AchievementsShutdown(void) {
 
 int AchFindCategory(const char* name);
 
+// Count the "level" children of the node, then read each one's threshold and model name; none is a panic.
 inline AchSchedule::AchSchedule(ValueNode* node) {
     levels = NULL;
     count = 0;
@@ -200,6 +203,7 @@ inline AchSchedule::AchSchedule(ValueNode* node) {
     }
 }
 
+// Fetch the localized category names, then load the level list of each "achievement_schedule" table.
 void AchLoad(void) {
     ValueNode* node;
 
@@ -254,6 +258,7 @@ const char* AchGetCategoryName(int category) {
     return AchGetCategory(category)->loc_name;
 }
 
+// Trophy model name for a level (1-based), or NULL if there is none.
 const char* AchGetLevelModel(int category, int level) {
     AchSchedule* sched = AchGetCategory(category)->schedule;
 
@@ -278,6 +283,7 @@ int AchFindCategory(const char* name) {
     return -1;
 }
 
+// Memory-card chunk callback: clear all profile totals before a load or when nothing loaded.
 void AchSaveEvent(int event) {
     switch (event) {
     case kChunkPreLoad:
@@ -289,6 +295,7 @@ void AchSaveEvent(int event) {
     }
 }
 
+// Identity callback: a cleared profile loses its achievement totals.
 void AchIdentEvent(int slot, int event) {
     switch (event) {
     case kIdentCleared:
@@ -309,6 +316,7 @@ void AchClearSession(void) {
     memset(&s_race, 0, sizeof(AchStats));
 }
 
+// Add src into dst: category totals, and per-model counters matched by name (new models take an empty slot).
 void AchMerge(AchStats* dst, const AchStats* src) {
     const AchModelStat* src_model;
     AchModelStat* dst_model;
@@ -344,6 +352,7 @@ void AchMerge(AchStats* dst, const AchStats* src) {
     }
 }
 
+// Fold the finished race into the session totals and reset the race.
 void AchCommitRace(void) {
     AchMerge(&s_session, &s_race);
     memset(&s_race, 0, sizeof(AchStats));
@@ -353,6 +362,7 @@ void AchClearRace(void) {
     memset(&s_race, 0, sizeof(AchStats));
 }
 
+// Save the session and any uncommitted race into the current profile, and mark the profile used.
 void AchCommitSession(void) {
     AchStats* profile = &s_profiles[IdentGetCurrentSlot()];
 
@@ -364,6 +374,7 @@ void AchCommitSession(void) {
 
 BOOL AchIsRecording(void);
 
+// Add to the race total while recording; category 0 (score) is capped when the score limiter is on.
 void AchAddValue(int category, s32 value) {
     if (AchIsRecording()) {
         if (category == 0 && gScoreLimiterOn) {
@@ -376,6 +387,7 @@ void AchAddValue(int category, s32 value) {
     }
 }
 
+// A profile's saved total plus this session's (the current race is not included).
 s32 AchGetValue(int category, int slot) {
     if (slot >= 0 && (u32)slot < NUM_PROFILES) {
         return s_session.totals[category] + s_profiles[slot].totals[category];
@@ -384,6 +396,7 @@ s32 AchGetValue(int category, int slot) {
     return 0;
 }
 
+// Fill q with the current profile's saved total and the grand total including session and race.
 void AchQueryValue(AchQuery* q) {
     int slot = IdentGetCurrentSlot();
 
@@ -395,6 +408,7 @@ void AchQueryValue(AchQuery* q) {
     q->total = q->profile + s_session.totals[q->category] + s_race.totals[q->category];
 }
 
+// Number of levels whose threshold the value has reached (0 when none, or no level list).
 int AchGetLevel(int category, s32 value) {
     if (category >= 0 && (u32)category < NUM_CATEGORIES) {
         const AchSchedule* sched = gAchievementCategoryTable[category].schedule;
@@ -414,6 +428,7 @@ int AchGetLevel(int category, s32 value) {
     return 0;
 }
 
+// Threshold of a level (1-based): -1 when the level is out of range, 0 when the category has no level list.
 s32 AchGetLevelThreshold(int category, int level) {
     if (category >= 0 && (u32)category < NUM_CATEGORIES) {
         AchSchedule* sched = gAchievementCategoryTable[category].schedule;
@@ -438,6 +453,7 @@ s32 AchGetLevelCount(int category) {
     return 0;
 }
 
+// Sum a model's counter over the profile, session and race records.
 s32 AchGetModelStat(int category, const char* model) {
     const char* name = GetBaseChassisName(model);
     s32 total = 0;
@@ -462,6 +478,7 @@ s32 AchGetModelStat(int category, const char* model) {
 }
 
 
+// Add to the current race's counter for the model's base chassis, using the first empty slot for a new one.
 void AchAddModelStat(int category, const char* model, s32 value) {
     if (!AchIsRecording()) {
         return;
@@ -484,10 +501,12 @@ void AchAddModelStat(int category, const char* model, s32 value) {
     }
 }
 
+// Counting only happens when the world fade is fully clear.
 BOOL AchIsRecording(void) {
     return GetWorldFadeAlpha() == 0;
 }
 
+// Turn the score cap on or off and remember the maximum excite points.
 void AchSetScoreLimiter(u8 enable) {
     gScoreLimiterOn = enable;
     gMaxExcitePoints = GetMaxExcitePoints();

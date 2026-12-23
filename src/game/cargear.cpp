@@ -50,6 +50,8 @@ extern "C" void CreateCarGearMgr(void) { new ("carelmgr") CarGearMgr; }
 
 void CarGear::Update(int car) { Fetch(car); }
 
+// Reads the gear ratios and final drive from the car's setup and works out each gear's shift speeds.
+// rpm_to_speed turns rpm into speed: 2*pi/60 times the wheel radius (front/rear blend) over the final drive.
 void CarGear::Fetch(int car) {
     CarBody* race_car = gCarBodies[car];
     CarElem* e = &gCarElems[car];
@@ -71,6 +73,9 @@ void CarGear::Fetch(int car) {
         if (i < count - 1) {
             f32 next = gear_info[1].ratio;
             f32 x;
+            // Sweep rpm from 3500 up to the redline in steps of 50 until the next gear would pull harder at
+            // the
+            // resulting rpm; that rpm divided by this gear's ratio is the upshift speed.
             for (x = 3500.0f; x < max; x += 50.0f) {
                 f32 s = x / r;
                 f32 y = s * next;
@@ -81,6 +86,7 @@ void CarGear::Fetch(int car) {
             }
             gear_info->up = x / r;
         } else {
+            // The top gear never upshifts.
             gear_info->up = 100000.0f;
         }
         if (i - 1 >= 0) {
@@ -89,6 +95,7 @@ void CarGear::Fetch(int car) {
             if (v > top) {
                 v = top;
             }
+            // Downshift speeds: 85% (full load) and 90% (no load) of the lower gear's upshift speed, capped at redline.
             gear_info->down0 = 0.85f * v;
             gear_info->down1 = 0.9f * v;
         } else {
@@ -98,6 +105,7 @@ void CarGear::Fetch(int car) {
     }
 }
 
+// Back to neutral with no shift in progress.
 void CarGear::Clear(int car) {
     drive_ratio = 0.0f;
     shift_throttle_adjustment = 0.0f;
@@ -109,6 +117,8 @@ void CarGear::Clear(int car) {
     request = 0;
 }
 
+// Per-frame gear logic. request is a fixed gear (or reverse, negative), or -10 for automatic.
+// Automatic mode compares a blend of body and driven-wheel speed against this gear's up and down speeds.
 void CarGear::Compute(int car) {
     CarBody* race_car = gCarBodies[car];
     f32 load = race_car->drive_throttle;
@@ -151,6 +161,7 @@ void CarGear::Compute(int car) {
         target = selected_gear;
     }
     // Enforce shift cooldown timers, apply brief throttle cut/blip during shifts, and update drive ratio.
+    // A change is held off until sinceShift passes 0.5 s, or 2.5 s when it would drop back to the previous gear.
     if (selected_gear != gear) {
         int back = selected_gear == prev && selected_gear < gear;
         f32 wait = back ? 2.5f : 0.5f;
@@ -160,6 +171,7 @@ void CarGear::Compute(int car) {
         }
     }
     sinceShift += 0.016683351f;
+    // A shift takes up to 0.25 s; meanwhile shift_throttle_adjustment cuts (upshift) or blips (downshift) the throttle.
     if (gear != selected_gear) {
         shiftTime += 0.016683351f;
         if (selected_gear < 1 || gear < 1 || shiftTime > 0.25f) {
@@ -175,6 +187,7 @@ void CarGear::Compute(int car) {
     } else {
         shiftTime = 0.0f;
     }
+    // Reverse (negative gear) uses 0.67 of the matching gear ratio, with the sign flipped.
     drive_ratio = selected_gear ? final_drive * gears[abs(selected_gear) - 1].ratio : 0.0f;
     if (selected_gear < 0) {
         drive_ratio *= -0.67f;

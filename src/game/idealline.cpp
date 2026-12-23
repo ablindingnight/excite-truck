@@ -35,6 +35,7 @@ void FreeRacingLines(void);
 
 extern "C" {
 
+// How far p is along dir from origin (dot product with the offset).
 f32 DotFromOrigin2D(const V2* dir, const V2* p, const V2* origin) {
     V2 d;
     CalculateVectorDifference(&d, p, origin);
@@ -68,6 +69,7 @@ void LineFollower::Init(void) {
 
 int LineFollower::Update(V2* position) { return Step(position); }
 
+// Put the follower at a world position, starting the search from start when it is given, then take one step.
 void LineFollower::SetPosition(V2* position, V2* input_dir, IdealPoint* start) {
     il.seg = start;
     il.t = 0.0f;
@@ -77,6 +79,9 @@ void LineFollower::SetPosition(V2* position, V2* input_dir, IdealPoint* start) {
 
 extern "C" {
 
+// Find the segment the position lies beside: of those it has passed the start of but not the next point's,
+// the one with the least sideways offset; if none, the point nearest by squared distance.
+// 0 when no point is within squared distance 4,000,000.
 IdealPoint* FindClosestIdealPoint(V2* position, V2* d, IdealLineRes* line) {
     IdealPoint* found;
     f32 best = 1000.0f;
@@ -122,6 +127,8 @@ int TryLocateIdealLinePosition(const LineFollower* f, const V2* p, IdealPoint** 
 }  // extern "C"
 
 
+// Fill out with the position's place on the line: start from the nearest segment when out is not valid, then
+// refine up to 10 times by projecting onto the segment and moving along the ring.
 void LineFollower::Locate(V2* position, V2* input_dir, ILPos* out, int unused) const {
     out->mode = il.mode;
     if (TryLocateIdealLinePosition(this, position, &out->seg, &out->t)) {
@@ -159,6 +166,8 @@ void LineFollower::Locate(V2* position, V2* input_dir, ILPos* out, int unused) c
     }
 }
 
+// Set pos, dir, off and wide for fraction t of a segment; returns how far ahead of it (in segment lengths) the
+// position is.
 inline f32 LineFollower::Project(IdealPoint* segment, f32 t, const V2* position) {
     segment->PosAt(t, &pos);
     segment->DirAt(t, &dir);
@@ -174,6 +183,8 @@ inline f32 LineFollower::Project(IdealPoint* segment, f32 t, const V2* position)
     return Dot2D(dir.x, dir.y, off.x, off.y) / segment->len;
 }
 
+// Move il to the position, searching forward up to 1000 segments or back up to 10. Returns 2 for an ordinary step,
+// 0 when it crossed the line's first point going forward, 3 when it moved back, 1 when it moved back across it.
 int LineFollower::Step(const V2* position) {
 #ifndef __MWERKS__
     if (!il.seg) {  // PORT: no line near the car, nothing to step along (the Wii reads address 0 and survives)
@@ -249,6 +260,7 @@ int LineFollower::Step(const V2* position) {
 
 extern "C" {
 
+// The position at a distance from the start of the line, walking only through type 3 segments.
 ILPos GetILPosAtDistance(const LineFollower* follower, f32 distance) {
     ILPos r;
     r.seg = follower->line->start;
@@ -265,6 +277,8 @@ ILPos GetILPosAtDistance(const LineFollower* follower, f32 distance) {
     return r;
 }
 
+// Look ahead by distance along the line from the follower: position, unit direction, the line's speed value and place,
+// each optional. With no current segment it returns a default direction (0, 1) and position (0, 0).
 void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* outDir, f32* outSpeed, ILPos* outIl) {
     IdealPoint* segment = follower->il.seg;
     if (!segment) {
@@ -314,6 +328,7 @@ void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* 
 
 }  // extern "C"
 
+// Switch lines (clearing the follower). Returns 1 on a new line, 0 for none, 2 when it was already that line.
 int LineFollower::SetLine(IdealLineRes* centerline) {
     int result;
     if (centerline != line) {
@@ -330,6 +345,7 @@ int LineFollower::SetLine(IdealLineRes* centerline) {
     return result;
 }
 
+// Follow a line (the first racing line when none is given), keeping per-segment pass times if withTimes.
 IdealFollower::IdealFollower(int withTimes, IdealLineRes* centerline) {
     if (!centerline) {
         centerline = GetRacingLines()->GetLine(0);
@@ -346,6 +362,7 @@ IdealFollower::IdealFollower(int withTimes, IdealLineRes* centerline) {
     }
 }
 
+// Allocate count time slots plus extra spare ones.
 void TimeArray::Init(s32 count, s32 extra) {
     n = count;
     cap = count + extra;
@@ -366,6 +383,7 @@ int IdealFollower::SetLine(IdealLineRes* centerline) {
 
 void IdealFollower::Reset(void) { Start(&line->points->pos, &line->points->dir, 1, 0); }
 
+// Place the follower and clear its speeds; resetTimes also sets every segment's time to a value far in the future.
 void IdealFollower::Start(V2* position, V2* input_dir, int resetTimes, IdealPoint* start) {
     SetPosition(position, input_dir, start);
     UpdatePerp();
@@ -393,6 +411,9 @@ static inline bool Differ(const ILPos& a, const ILPos& b) {
     return a.seg->section != b.seg->section || a.seg->type != b.seg->type;
 }
 
+// Step to the position and keep the follower's statistics: stamp the passed segments with the physics time,
+// update travel, lateral offset and (unless the car jumped to another section) the speeds. When the step crosses
+// the line's first point, progress gets the share of a 1/59.94 s tick that came after the crossing.
 int IdealFollower::Track(V2* position, f32* progress) {
     bool moved;
     if (!line) {
@@ -449,6 +470,7 @@ int IdealFollower::Track(V2* position, f32* progress) {
 
 extern "C" {
 
+// The 16.16 ilpos of a position (the segment's own ilpos plus the fraction of the way to the next one).
 u32 GetAbsoluteIlpos(LineFollower* follower, const ILPos* position) {
     u32 a = position->seg->ilpos;
     u32 b = position->seg->next->ilpos;
@@ -458,6 +480,7 @@ u32 GetAbsoluteIlpos(LineFollower* follower, const ILPos* position) {
     return a + (u32)(position->t * (s32)(b - a));
 }
 
+// Unpack a position stored as segment index in the upper 16 bits and the fraction in the lower 16 (65535 = 1).
 ILPos DecodePackedLinePosition(const LineFollower* follower, u32 packed_position) {
     IdealPoint* segment = &follower->line->points[packed_position >> 16];
     f32 t = (packed_position & 0xFFFF) / 65535.0f;
@@ -517,6 +540,9 @@ static inline u32 RelativeIdealPosition(const IdealFollower* follower, IdealLine
     return pos;
 }
 
+// Time gap between two followers: when the other one passed the segment this one is on, against now (or against
+// this one's own time for it when both are on the same segment). 0 when there is no line or segment or the sample
+// counts differ.
 f32 CalculateTimeDifference(const IdealFollower* follower, const IdealFollower* other_follower) {
     IdealPoint* own;
     IdealPoint* theirs;

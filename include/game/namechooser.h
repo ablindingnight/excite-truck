@@ -23,14 +23,14 @@ public:
     int IsDone(void);
     int Length(void);
 
-    char* buf;    // offset 0x18
-    int max;      // offset 0x1C
-    GTextFont* font;  // offset 0x20
-    gArtSet* box;    // offset 0x24
-    u8 done;      // offset 0x28
-    bool caps;    // offset 0x29
-    int row;      // offset 0x2C
-    int col;      // offset 0x30
+    char* buf;    // offset 0x18: the name being edited, with a trailing '_' cursor while the keyboard is open
+    int max;      // offset 0x1C: buffer size including the terminator (at most 11)
+    GTextFont* font;  // offset 0x20: "uifnt_o.gtx", loaded in Enter
+    gArtSet* box;    // offset 0x24: "namebox.img", the selector box loaded in Enter
+    u8 done;      // offset 0x28: set when Done is accepted with a name entered
+    bool caps;    // offset 0x29: upper case on (starts on); picks which letter of a two-letter key label is used
+    int row;      // offset 0x2C: selected key row (0 to 4)
+    int col;      // offset 0x30: selected key column in that row
     int unk34;    // offset 0x34
 };
 

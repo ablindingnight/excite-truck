@@ -112,6 +112,7 @@ inline void ScaleVInto(const RVec3& p, float f, RVec3& result) {
     ScaleVector(&result, p, f);
 }
 
+// True when one side of a contact is a car (surface 109) and the other is surface 1 or 110.
 int IsCarAgainstWorld(const CollShape* self, int kind) {
     int result = 0;
     int kinds[2];
@@ -131,6 +132,7 @@ int IsCarAgainstWorld(const CollShape* self, int kind) {
     return result;
 }
 
+// The car that owns this shape, or 0 when the shape belongs to something else.
 CarBody* GetCarBodyFromContact(CollShape* self) {
     CollVolume* owner = self->owner;
     if (owner && IsCar(owner)) {
@@ -139,10 +141,12 @@ CarBody* GetCarBodyFromContact(CollShape* self) {
     return 0;
 }
 
+// Replay handler for recorded sound messages: nothing to play, just skips the 0x14 bytes of the record.
 s32 SkipCollisionSoundEvent(u8*, s32) {
     return 0x14;
 }
 
+// Replay handler for recorded collisions: queues the message again and skips its bytes.
 int SendCollisionMessage(const CollisionMessage* input) {
     CollisionMessage message = *input;
     AppendPhysMsg(1, &message, sizeof(message));
@@ -153,6 +157,7 @@ int SendCollisionMessage(const CollisionMessage* input) {
 extern const SoundInfo gCollisionSoundInfo[13]={
 #include "dumpdata/gCollisionSoundInfo.inc"
 };
+// Creates the manager and hooks the replay events for collision sounds and collision messages.
 void InitializeCollisionSoundManager() {
     CollisionSoundManager* manager = new ("CollisionSoundMan") CollisionSoundManager;
     gCollisionSoundManagerPtr = manager;
@@ -165,6 +170,12 @@ void ResetCollisionSounds() {
     memset(gCollisionEffectFrames, 0, sizeof(gCollisionEffectFrames));
 }
 
+// Handles one contact. The shape that has an owner goes first (swapped, with vectors negated, if needed). Then, in
+// order:
+// a collision message for hard hits (impact over 5000, relative speed over 8), a surface message for a car moving over
+// 5 units/s against surface 1 or 110, one trail effect per car per frame, car-to-car contact handling, and finally
+// the crash sound. Only the collision message is skipped for kinds of 8 or more other than 107, 109 and 110 (it also
+// needs a car shape).
 void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& position, const RVec3& inputA,
                               const RVec3& inputB, int kind) {
     RVec3 vectorA = inputA;
@@ -247,6 +258,8 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
     else
         magnitudeVector = vectorA;
     if (!IsCollisionSoundRecent(gCollisionSoundManagerPtr, first, second)) {
+        // Only contacts whose vector is longer than 500 make a sound; amplitude is 0.3 + 0.7 * length / 35000 (length
+        // capped at 35000; kind 110 is scaled by 0.65 first).
         bool loud = GetVec3SquaredLength(magnitudeVector) > 250000.0f;
         if (loud) {
             float magnitude = PSVECMag(&magnitudeVector);
@@ -261,6 +274,7 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
 
 void CollisionSoundWaterEntry(CollShape* shape, const RVec3* at, const RVec3* velocity) {}
 
+// Removes the two replay handlers and frees the manager.
 void UninstallCollisionSoundHandlers() {
     PhysReplayUninstallEventHandler(SkipCollisionSoundEvent);
     PhysReplayUninstallEventHandler((ReplayEventHandler)SendCollisionMessage);
@@ -284,6 +298,7 @@ inline Entry::~Entry(void) {
     }
 }
 
+// Builds the sound pools, the lookup tree over material pairs, and the 16 reusable sound slots.
 CollisionSoundManager::CollisionSoundManager(void) {
     InitializeSoundPools(this);
     BuildCollisionSoundTree(this);
@@ -300,6 +315,7 @@ void ResetCollisionSoundHistory(CollisionSoundManager* self) {
     ClearCollisionEntries(self);
 }
 
+// True if the same pair of shapes already played a sound within the last 0.5 s.
 int IsCollisionSoundRecent(CollisionSoundManager* self, const CollShape* first, const CollShape* second) {
     CollisionSoundSlot* entry = self->entries;
     int found = 0;
@@ -314,12 +330,15 @@ int IsCollisionSoundRecent(CollisionSoundManager* self, const CollShape* first, 
     return found;
 }
 
+// A key for an unordered pair of surface kinds: the smaller kind in the high 16 bits. Unknown kinds give -1.
 inline u32 PairKey(int first, int second) {
     if (first < 0 || second < 0) return (u32)-1;
     if (first < second) return (first << 16) | (second & 0xffff);
     return (second << 16) | (first & 0xffff);
 }
 
+// Picks the next sound for this pair of surfaces and plays it from the next of the 16 slots (round robin) at the
+// contact position; volume is the contact amplitude times the sound's own gain, capped at 1.
 void PlayCollisionSound(CollisionSoundManager* self, const RVec3* position, CollShape* first, CollShape* second,
                         int secondKind, float amplitude) {
     u32 key = PairKey(first->surface, secondKind);
@@ -349,6 +368,7 @@ void PlayCollisionSound(CollisionSoundManager* self, const RVec3* position, Coll
 
 extern "C" {
 
+// Splits the sound table into 6 pools of consecutive entries that share a pool number; every pool must have a sound.
 void InitializeSoundPools(CollisionSoundManager* self) {
     int pool = 0;
     unsigned int at = 0;
@@ -369,6 +389,7 @@ void InitializeSoundPools(CollisionSoundManager* self) {
     }
 }
 
+// Sorts the 43 material-pair entries by key and links them into a balanced binary search tree.
 void BuildCollisionSoundTree(CollisionSoundManager* self) {
     for (int i = 0; i < 43; i++) {
         self->nodes[i].key = PairKey(gCollisionKeyInfo[i].first, gCollisionKeyInfo[i].second);
@@ -380,6 +401,7 @@ void BuildCollisionSoundTree(CollisionSoundManager* self) {
     self->root = BuildCollisionSoundSubtree(self, self->nodes, 43);
 }
 
+// Creates the 16 3D sound slots with no pair assigned (time -5 so nothing counts as recent).
 void InitializeCollisionSounds(CollisionSoundManager* self) {
     const char* name = gCollisionSoundInfo[0].name;
     for (int i = 0; i < 16; i++) {
@@ -428,6 +450,7 @@ Node* FindNodeByKey(CollisionSoundManager* self, Node* node, u32 key) {
     return node;
 }
 
+// Finds the pool for this pair key (pool 0 when the pair has none) and returns its next sound in rotation.
 SoundTuple* NextCollisionSound(CollisionSoundManager* self, u32 key) {
     SndPool* pool = &self->pools[0];
     Node* node = FindNodeByKey(self, self->root, key);

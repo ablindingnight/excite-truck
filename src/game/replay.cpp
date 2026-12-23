@@ -91,6 +91,8 @@ ReplayClock gReplayClock;
 
 bool gReplayAdvancedOverlay = 1;  // advanced overlay
 
+// Rebuilds the list of actions the viewer accepts now: change car (with more than one player), then the basic or
+// advanced set, then the d-pad camera actions whenever action 1 is in the list.
 void BuildReplayActions(void) {
     static const s32 multi[] = {0xF};
     static const s32 basic[] = {0x1, 0x15, 0x14, 0x13};
@@ -124,6 +126,7 @@ void BuildReplayActions(void) {
     }
 }
 
+// True when the action is in the current list.
 int IsReplayActionAllowed(s32 action) {
     for (int i = 0; i < gReplayActionList.count; i++) {
         if (action == gReplayActionList[i]) {
@@ -133,6 +136,7 @@ int IsReplayActionAllowed(s32 action) {
     return 0;
 }
 
+// Flips one flag bit of the blimp camera.
 void ToggleBlimpCamFlag(u32 bit) {
     u32 flags = GetBlimpCamFlags();
     SetBlimpCamFlags(flags & bit ? flags & ~bit : flags | bit);
@@ -150,6 +154,9 @@ ActionPrompt gReplayPrompts[7] = {
     {0x10, "\\1", NULL},
     {0x11, "\\1", NULL},
 };
+// Draws the button legend from replaylyt.val: the prompts for the allowed actions slide in over 600 ms and slide out
+// again 3 seconds after the last key press. Also draws the title (the paused title blinks) and the name of the camera
+// in use, with left and right swapped when the race is mirrored.
 void DrawReplayPrompts(int camera) {
     // The prompt being listed and its action. The shipped game keeps the two together in a small record, one per
     // prompt, as it walks the list.
@@ -258,6 +265,8 @@ s32 gReplayMovieCount;
 
 enum { CAM_LEFT = 12, CAM_RIGHT = 13 };
 
+// Reads the d-pad to pick a camera: left, right, down and up give the camera modes 12, 13, 7 and 14, and releasing
+// goes back to default mode 4. A change is only accepted after the current mode has lasted a second.
 int GetReplayCameraInput(void) {
     static s32 camMode = 4;
     int prev = camMode;
@@ -288,6 +297,7 @@ int GetReplayCameraInput(void) {
     return camMode;
 }
 
+// Turns a keyboard key into a replay action number; 0 means none.
 int ReplayKeyToAction(int key) {
     switch (key) {
     case kKeyLeft:
@@ -340,6 +350,7 @@ int ReplayKeyToAction(int key) {
     return 0;
 }
 
+// Camera d-pad and pause actions work even while the prompts are hidden; other keys first bring the prompts up.
 int ReplayActionBypassesPrompts(int action) {
     switch (action) {
     case 2:
@@ -357,6 +368,10 @@ static void DrawContinuePrompt(void) { DebugPrint("Press START to continue"); }
 
 static void WarnDiverged(void) { DebugPrint("Replay has diverged!"); }
 
+// Developer tool (key 'T' during a replay): replays with the elapsed time and the A and B clip points on screen.
+// Keys: 1 and 2 set the A and B points, 0 records the clip as numbered .tga frames, '-' previews it, + aborts it,
+// r restarts, p pauses, s steps one frame, F and f turn freezing on and off, t and T turn forced camera movie off/on,
+// page up and down change the viewed car, F1 to F6 pick cameras, escape leaves.
 void RunDebugReplay(void) {
     char name[80];
     ValMatrix cam;
@@ -518,6 +533,7 @@ void RunDebugReplay(void) {
     SetForceCameraMovie(0);
 }
 
+// Notes a key press: restarts the slide-in of the prompts if they were hidden, and starts the 3 second timer.
 static inline void TouchPrompts(void) {
     int now = gReplayClock.time;
     if (now - gReplayPromptTimes.touched >= 3000) {
@@ -535,6 +551,10 @@ static inline int PromptsVisible(void) {
     return now - gReplayPromptTimes.touched < 3000 && now - gReplayPromptTimes.shown >= 600;
 }
 
+// The replay viewer loop. It restarts physics so the recorded inputs play back, then each frame handles the pause and
+// home-button state, keys (the results menu when it is up, otherwise the replay actions), draws the world, prompts and
+// overlay, and runs the exit fade. At the end it restores the camera and sound, and the menu choice made is passed
+// on through TakeRestartRequest and TakeReplayRequest.
 void RunReplay(void) {
     static u8 previousPadCapture;
     static u8 resumeAfterCapture;
@@ -837,12 +857,15 @@ void ReplayRun(void) { RunReplay(); }
 
 int IsReplayScreenActive(void) { return gReplayScreenActive; }
 
+// True once after the replay screen closes with menu selection 1.
 int TakeRestartRequest(void) {
     int result = !gReplayScreenActive && gReplayRequests[0];
     gReplayRequests[0] = 0;
     return result;
 }
 
+// True once after the replay screen closes with menu selection 2 (Enter on item 2 closes the menu, so this is not
+// seen in practice).
 int TakeReplayRequest(void) {
     int result = !gReplayScreenActive && gReplayRequests[1];
     gReplayRequests[1] = 0;

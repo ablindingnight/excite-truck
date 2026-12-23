@@ -36,6 +36,7 @@ extern "C" {
 extern "C" {
 }
 
+// Text keys for the four pause menu items, in menu order (item 3, quit, asks for confirmation).
 static const char* gEscapeMenuTextKeys[] = {
     "Pause:RESUME",
     "Pause:RESTART",
@@ -57,6 +58,7 @@ Sound2D* gPauseOnSound;
 Sound2D* gPauseOffSound;
 s32 gMissingController;  // missing controller index
 
+// The options item is hidden in the E3 demo build.
 static int AreEscapeOptionsAllowed(void) { return OptE3Demo() == 0; }
 
 static int IsEscapeMenuItemShown(int item) {
@@ -68,6 +70,8 @@ static int IsEscapeMenuItemShown(int item) {
 
 static int IsEscapeMenuItemEnabled(int item) { return 1; }
 
+// Keys for the quit confirmation: up and down switch between yes and no; escape, 'S' or no cancels the dialog;
+// 'X' or enter on yes sends the quit item to the callback. Returns 1 when the key was used.
 static int HandleEscapeConfirmKey(int key) {
     switch (key) {
     case kKeyUp:
@@ -105,6 +109,8 @@ static int HandleEscapeConfirmKey(int key) {
     return 1;
 }
 
+// Draws the quit confirmation: dimmed background, title (the chosen item's name), message, the two choices with the
+// selected one pulsing, and the cancel and ok prompts.
 static void DrawEscapeConfirm(void) {
     const char** text;
     int i;
@@ -156,6 +162,7 @@ static void DrawEscapeConfirm(void) {
     ResetTevAlpha();
 }
 
+// The first player whose controller is disconnected (and who can open the pause menu), or -1.
 static int FindMissingController(void) {
     for (int i = 0; i < LeagueGetPlayerCount(); i++) {
         if (PlayerOverlayAllowsEscapeMenu(i) && !GetControllerConnectionStatus(GetPlayerController(i))) {
@@ -165,6 +172,7 @@ static int FindMissingController(void) {
     return -1;
 }
 
+// Draws the popup that tells which controller (0 or 1) is missing.
 static void DrawMissingControllerPopup(void) {
     f32 x;
     f32 y;
@@ -185,6 +193,7 @@ static void DrawMissingControllerPopup(void) {
     }
 }
 
+// Loads the pause menu layout (esclyt.val), the pause on and off sounds and a volume handle, and resets the menu state.
 void InitEscapeMenu(void) {
     gEscapeMenuActive = 0;
     gEscapeConfirming = 0;
@@ -219,6 +228,8 @@ void FreeEscapeMenu(void) {
     gMissingControllerShown = 0;
 }
 
+// Opens the menu with the item callback and a background draw callback; the callback gets the chosen item, and a
+// nonzero return closes the menu.
 void OpenEscapeMenu(int (*callback)(int), void (*draw)(void), int item) {
     gEscapeMenuCallback = callback;
     gEscapeMenuActive = 1;
@@ -230,11 +241,14 @@ void OpenEscapeMenu(int (*callback)(int), void (*draw)(void), int item) {
     gMissingController = FindMissingController();
 }
 
+// Opens the menu in its missing-controller form, which shows the popup instead of the items.
 void ShowMissingControllerMenu(int (*callback)(int), void (*draw)(void), int item) {
     OpenEscapeMenu(callback, draw, item);
     gMissingControllerShown = 1;
 }
 
+// Pause: plays the pause-on sound, pauses physics unless a network session is active, sets the sound primary-only
+// flag, selects item 0 and sets the escape-menu volume handle to 0.
 void EnterEscapeMenu(void) {
     if (gPauseOnSound) {
         gPauseOnSound->SetVolume(GetEffectsVolume());
@@ -249,6 +263,7 @@ void EnterEscapeMenu(void) {
     UpdateUIPulse(1);
 }
 
+// Unpause: plays the pause-off sound, restores volume, and resumes physics unless the menu was still marked active.
 void LeaveEscapeMenu(void) {
     if (gPauseOffSound) {
         gPauseOffSound->SetVolume(GetEffectsVolume());
@@ -264,6 +279,7 @@ void LeaveEscapeMenu(void) {
     }
 }
 
+// While the popup is up, rechecks for a missing controller and dismisses the popup once every controller is back.
 void UpdateMissingController(void) {
     if (gMissingControllerShown) {
         gMissingController = FindMissingController();
@@ -273,6 +289,8 @@ void UpdateMissingController(void) {
     }
 }
 
+// Draws the menu: the confirmation if open, otherwise the game's background callback, dimmed screen and then either
+// the missing controller popup or the title and items (the selected item pulses). Items that are hidden are skipped.
 void DrawEscapeMenu(void) {
     ValMatrix cam;
     const char** text;
@@ -338,6 +356,9 @@ void DrawEscapeMenu(void) {
     ResetTevAlpha();
 }
 
+// Keys for the pause menu: escape picks item 0 (resume); up and down move the selection, skipping hidden or disabled
+// items; 'S' picks item 0; 'X' or enter picks the selected item. Quit asks for confirmation first unless a tutorial
+// task is active.
 int HandleEscapeMenuKey(int key) {
     if (gEscapeConfirming) {
         return HandleEscapeConfirmKey(key);
@@ -391,6 +412,7 @@ int HandleEscapeMenuKey(int key) {
 
 int IsEscapeMenuActive(void) { return gEscapeMenuActive; }
 
+// Index of a player with a missing controller, or -1 (also -1 while the menu is open).
 int CheckForMissingController(void) {
     if (gEscapeMenuActive) {
         return -1;

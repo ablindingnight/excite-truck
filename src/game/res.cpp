@@ -74,6 +74,7 @@ void CheckPendingResourceGet(const char* name);
 }
 
 /* Helper name unproven: the header swap uses a byte-swap loop (the target's code), unlike Swap4 . */
+// Turns a four-character type code into a printable string (for messages).
 static inline void FourCC(char* text, u32 type) {
     *(u32*)text = type;
     SwapWord(text);
@@ -125,6 +126,7 @@ public:
     void Reload(void);
 };
 
+// Loads a set's external table of contents (setname.toc, type 'ETOC') from the library and fixes its byte order.
 inline ResToc* GetToc(const char* name) {
     u32 i;
     char buf[0x80];
@@ -156,6 +158,7 @@ inline ResToc* GetToc(const char* name) {
     return toc;
 }
 
+// Rereads the table of contents of every *.res, *.trk and *.car file.
 inline void TocLib::Reload(void) {
     const char* patterns[] = {"*.res", "*.trk", "*.car"};
     u32 k;
@@ -198,6 +201,7 @@ inline void ResourceSet::Init(const char* set_name, const char* set_path, ResSet
     pending = 0;
 }
 
+// Frees a set's memory and releases its table of contents. A resource still extracted at this point is an error.
 inline void ResourceSet::Unload(void) {
     int i;
     for (i = 0; i < hdr.resCount; i++) {
@@ -224,6 +228,7 @@ Pool* gAsyncResourcePool;
 
 extern "C" {
 
+// Byte-swaps one table entry (the file stores them the other way round) and clears its runtime counters and flags.
 void FixResourceEntryHeader(ResEntry* entry) {
     SwapWord(&entry->type);
     SwapWord(&entry->info);
@@ -237,6 +242,7 @@ void FixResourceEntryHeader(ResEntry* entry) {
 
 void CheckResourceData(void* p, const char* what) {}
 
+// Points the entry at its data inside the loaded set and checks its CRC. On success it is marked resident (flag 8).
 int ValidateResourceChecksum(ResourceSet* set, int idx, ResEntry* entry, u8* base) {
     int ok;
     entry->data = (ResData*)(base + entry->offset - offsetof(ResData, body));
@@ -259,6 +265,7 @@ int ValidateResourceChecksum(ResourceSet* set, int idx, ResEntry* entry, u8* bas
 
 }  // extern "C"
 
+// AsyncResource objects come from a shared pool, created with the first one and freed with the last.
 void* AsyncResource::operator new(size_t size, const char* name) {
     void* p;
     if (gAsyncResourcePoolUsers == 0) {
@@ -292,6 +299,7 @@ void FreeAsyncResourcePool(void) {
     gAsyncResourcePool = 0;
 }
 
+// Checks the set header: cookie 'RST0', version 8, header size 0x34, and the file size when it is known.
 int ValidateResourceSetHeader(ResSetHeader* h, const char* name, u32 fileSize) {
     u32 magic;
     ComputeCrc32(h, 0x30);
@@ -312,6 +320,7 @@ int ValidateResourceSetHeader(ResSetHeader* h, const char* name, u32 fileSize) {
     return 0;
 }
 
+// Records that a read failed (the callers retry up to ten times), and waits 50 ms.
 void NoteResourceReadError(void) {
     gResourceReadFailed = 1;
     BusyWaitMilliseconds(50);
@@ -333,6 +342,8 @@ void SwapResSetHeader(ResSetHeader* h) {
     SwapWordLocal(&h->unk30);
 }
 
+// For a set with its own table of contents: checks the table's CRC, then each entry that lies within the loaded
+// size.
 int ValidateResourceSet(ResourceSet* set, s32 size) {
     ResEntry* e = set->entries;
     s32 count = set->hdr.resCount;
@@ -372,6 +383,7 @@ int OpenResourceSetFile(const char* path, ResSetHeader* h) {
     return fd;
 }
 
+// Start sector (and size) of a file on the disc image, or -1.
 int FindResourceSector(const char* name, s32* sizeOut) {
     char path[0x104];
     s32 sector = -1;
@@ -390,6 +402,8 @@ int FindResourceSector(const char* name, s32* sizeOut) {
 
 int FindResSector(const char* name) { return FindResourceSector(name, 0); }
 
+// For a set whose table of contents is kept in the tocres.res library: finds that table, checks that it matches the
+// set header (creation time, resource count, load size), and checks each entry that lies within the loaded size.
 int ValidateResourceToc(ResourceSet* set, u8* base, s32 size) {
     int ok;
     ResEntry* entries;
@@ -425,6 +439,9 @@ int ValidateResourceToc(ResourceSet* set, u8* base, s32 size) {
     return ok;
 }
 
+// Loads a whole set: reads the header, reads the body into aligned memory, and validates it. A set with header flag 1
+// takes its table of contents from the library, otherwise the table sits at the start of the body.
+// A failed check frees the set and gives back 0.
 ResourceSet* LoadResourceSet(const char* path, const char* name) {
     ResSetHeader hdr;
     ResourceSet* set = 0;
@@ -491,6 +508,7 @@ void LoadAsyncResourceFile(const char* path) {}
 
 void OnResSetOpened(ResourceSet* set) {}
 
+// Tries each candidate path for the set in turn until one loads.
 ResourceSet* LoadResourceSetByName(const char* name) {
     char buf[0x40];
     ResourceSet* set = 0;
@@ -512,6 +530,7 @@ ResourceSet* LoadResourceSetByName(const char* name) {
     return set;
 }
 
+// Splits "set/resource" at the last slash; a plain name has an empty set name.
 void ExtractResourcePath(char* setName, int setLen, char* resName, int resLen, const char* src) {
     char* p;
     SafeStrCopy(setName, src, setLen);
@@ -525,6 +544,7 @@ void ExtractResourcePath(char* setName, int setLen, char* resName, int resLen, c
     }
 }
 
+// A leading '*' marks a name that should be found even when it is not yet resident; the star is stripped off.
 const char* ParseStarPrefix(const char* name, bool* star) {
     *star = *name == '*';
     if (*name == '*') {
@@ -540,6 +560,9 @@ int IsResEntryOverride(ResEntry* a, ResEntry* b) {
     return 0;
 }
 
+// Finds a resource by "set/name" (or plain name) in the loaded sets. Without flag 1 or a star, the entry must already
+// be resident. A set that is still loading in the background is an error unless flag 2 (quiet) is given.
+// Returns the set and stores the entry's index in idx.
 ResourceSet* FindResourceEntry(const char* name, int* idx, int flags) {
     bool star;
     char resName[0x100];
@@ -583,6 +606,8 @@ ResourceSet* FindResourceEntry(const char* name, int* idx, int flags) {
     return found;
 }
 
+// Extracts one non-resident resource: reads it from the set file into its own aligned memory and checks its CRC.
+// Returns 1 when it is resident afterwards.
 int LoadResourceFile(ResourceSet* set, int idx) {
     ResEntry* e = &set->entries[idx];
     if (!(e->flags & 8)) {
@@ -620,6 +645,9 @@ int LoadResourceFile(ResourceSet* set, int idx) {
     return (e->flags >> 3) & 1;
 }
 
+// Gets a resource's data, extracting it first if needed, and counts a reference. The resource must have the expected
+// type. first is set when this is its first reference; got on the first fetch since the set was loaded or the
+// extracted memory was last freed.
 void* LoadResourceData(const char* name, u32 type, u32* info, s32* sizeOut, bool* first, bool* got) {
     int idx;
     void* data = 0;
@@ -661,6 +689,7 @@ void* LoadResourceData(const char* name, u32 type, u32* info, s32* sizeOut, bool
     return data;
 }
 
+// Before a set is unloaded, reports resources still in use and, for track sets, resources never referenced.
 void ValidateResourceSetReferences(ResourceSet* set) {
     int i;
     for (i = 0; i < set->hdr.resCount; i++) {
@@ -705,6 +734,8 @@ void RemoveResourceSetFromList(ResourceSet** list, ResourceSet* set) {
     }
 }
 
+// Drops one reference. At zero the callback runs and an extracted resource's memory is freed.
+// Returns 1 when no references remain.
 int DecrementResourceReference(void* data, void (*cb)(void*, void*), void* arg) {
     ResEntry* e = ((ResData*)((u8*)data - offsetof(ResData, body)))->entry;
     if (!e) {
@@ -741,6 +772,8 @@ ResourceSet* FindResourceByName(ResourceSet* list, const char* name) {
     return s;
 }
 
+// Finds a loaded set by name and counts a reference, or loads it (retrying up to 10 times after a bad read)
+// and adds it to the list. Quits the game if it cannot be loaded.
 ResourceSet* get_resource_set(const char* name, ResourceSet** list) {
     ResourceSet* set = FindResourceByName(*list, name);
     if (!set) {
@@ -772,6 +805,7 @@ ResourceSet* get_resource_set(const char* name, ResourceSet** list) {
 void CreateResourcePool(void);
 void CreateAsyncSetQueue(void);
 
+// Starts the resource system: the async resource pool, the table of contents library and the background set queue.
 int InitializeTocLib(void) {
     CreateResourcePool();
     gResourcesInitialized = 1;
@@ -781,6 +815,7 @@ int InitializeTocLib(void) {
 }
 
 
+// Queues a set and waits for it to finish.
 void LoadResourceSetNow(const char* name) {
     QueueResourceSet(name);
     WaitForResourceSet(name);
@@ -800,6 +835,7 @@ int ResourceExists(const char* name) {
     return FindResourceEntry(name, &idx, 0) != 0;
 }
 
+// Public get: LoadResourceData with up to 10 retries after a bad read. Give the data back with ReleaseResource.
 void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got) {
     void* data;
     int tries;
@@ -815,6 +851,7 @@ void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first,
     return data;
 }
 
+// Calls cb for each resident resource in the named set (or in every set when setName is 0), stopping when it returns 0.
 void ForEachResourceInSet(int (*cb)(ResEntry*, u32, ResourceSet*, void*), void* arg, const char* setName) {
     ResourceSet* set;
     for (set = gLoadedResourceSets; set; set = set->next) {
@@ -838,6 +875,7 @@ int ReleaseResourceWithCallback(void* p, void (*cb)(void*, void*), void* arg) {
 
 void DeleteAsyncSetQueue(void);
 
+// Shuts the resource system down; any set still loaded is an error.
 void ResourceEnd(void) {
     ResourceSet* s;
     DeleteAsyncSetQueue();
@@ -864,6 +902,7 @@ const char* GetResourceName(void* data) {
     return name;
 }
 
+// Looks up a resource for streaming instead of loading it whole.
 AsyncResource* ResourceGetStream(const char* name, u32 type, u32* info) {
     int idx;
     AsyncResource* r = 0;
@@ -888,11 +927,14 @@ AsyncResource* ResourceGetStream(const char* name, u32 type, u32* info) {
 
 }  // extern "C"
 
+// Bytes to read to cover the resource, counted in 2048-byte sectors.
 s32 AsyncResource::Span(void) {
     s32 start = entry->offset + set->hdr.baseOffset;
     return ((start + entry->size + 0x7FF) & ~0x7FF) - (start & ~0x7FF);
 }
 
+// Starts reading n bytes at offset offs of the resource into dst (read by sector). A resident resource is copied
+// instead.
 void AsyncResource::Load(u8* dst, s32 n, s32 offs) {
     if (!(entry->flags & 8)) {
         s32 pos = offs + Start();
@@ -908,6 +950,7 @@ void AsyncResource::Load(u8* dst, s32 n, s32 offs) {
     }
 }
 
+// Returns the data once the read is done and its CRC matches (a partial read skips the check), else 0.
 u8* AsyncResource::Poll(s32* sizeOut) {
     ResEntry* e;
     u8* data = 0;
@@ -946,6 +989,7 @@ extern "C" void DeleteAsyncResource(AsyncResource* resource) {
 }
 
 
+// A background-loaded set. state is 1 when idle, 2 while the file is read and 3 once it is loaded and in the list.
 inline AsyncResourceSet::AsyncResourceSet(s32 size, const char* name) {
     state = 1;
     handle = -1;
@@ -974,6 +1018,7 @@ inline void AsyncResourceSet::Reset(void) {
     state = 1;
 }
 
+// Starts reading the set file by sector and records a deadline of 500 ms plus the size divided by 3000.
 inline int AsyncResourceSet::Open(const char* name, char* path) {
     int ok = 0;
     s32 size;
@@ -1011,6 +1056,8 @@ inline int AsyncResourceSet::StartLoad(const char* name) {
     return ok;
 }
 
+// When the read has finished: swaps the header, validates the set like LoadResourceSet does, and adds it to the loaded
+// list. On failure it resets and tries the next path.
 inline void AsyncResourceSet::Update(void) {
     if (state == 2 && IsStreamReadDone(handle) && Ready()) {
         int ok;
@@ -1057,6 +1104,7 @@ inline void AsyncResourceSet::Finish(void) {
     Reset();
 }
 
+// 0 when idle, 1 while loading, 2 when loaded.
 inline int AsyncResourceSet::Status(void) {
     Update();
     switch (state) {

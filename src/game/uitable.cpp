@@ -52,6 +52,7 @@ static inline int NearEq(f32 a, f32 b) {
     return 0;
 }
 
+// A fixed-capacity list of strings; each item has one extra byte after the text that holds a flag.
 StringList::StringList(int capacity, int item_length) {
     count = capacity;
     len = item_length;
@@ -69,6 +70,7 @@ StringList::~StringList(void) {
     delete[] items;
 }
 
+// Appends a string (cut to item length - 1 characters) with its flag; does nothing when the list is full.
 extern "C" void StringListAdd(StringList* list, const char* text, int flag) {
     if (list->used < list->count) {
         strncpy(list->items[list->used], text, list->len);
@@ -100,6 +102,9 @@ extern "C" void StringListCheck(StringList* list, int i) {
     }
 }
 
+// A table of text cells in one buffer: each cell is a flag byte plus the column's width (which includes the
+// terminator).
+// offsets and rowSize give where each column starts in a row. changes is bumped on each edit.
 UITable::UITable(int row_count, int column_count, const int* column_widths) {
     rows = row_count;
     used = 0;
@@ -143,6 +148,7 @@ char* UITable::Get(int row, int col, int* flag) {
     return p + 1;
 }
 
+// Stores a cell's text and flag, growing the used row count if needed.
 void UITable::Set(int row, int col, const char* text, int flag) {
     char* cell = At(row, col);
     if (row + 1 > used) {
@@ -155,6 +161,7 @@ void UITable::Set(int row, int col, const char* text, int flag) {
     changes++;
 }
 
+// Sets how many rows fit on a page and keeps the selection's page in step.
 void UITable::SetVisible(int n) {
     visible = n;
     changes++;
@@ -168,6 +175,7 @@ void UITable::SetPage(int page_index) {
     changes++;
 }
 
+// Selects a row and shows the page that contains it.
 void UITable::SetSel(int selection) {
     sel = selection;
     changes++;
@@ -176,6 +184,9 @@ void UITable::SetSel(int selection) {
 
 TableEntry* GetTableEntry(EntryList* list, int i) { return &list->entries[i]; }
 
+// An option edited as a float. The stored value is a 0..1 fraction, shown as low + value * (high - low); minimum and
+// maximum only clamp it;
+// decimals is the number of decimal places needed to show step_size (up to 4).
 FloatValue::FloatValue(f32* target, f32 low, f32 high, f32 step_size, f32 minimum, f32 maximum) {
     value = target;
     lo = low;
@@ -195,6 +206,7 @@ void FloatValue::Format(char* buf, int size) { sprintf(buf, "%1.*f", decimals, 0
 
 f32 FloatValue::GetFrac(void) { return (*value - min) / (max - min); }
 
+// Sets the value from a 0..1 slider fraction, rounded to the step.
 void FloatValue::SetFrac(f32 fraction) {
     f32 s = step;
     *value = s * (int)(0.5f + Lerp(min, max, fraction) / s);
@@ -202,6 +214,7 @@ void FloatValue::SetFrac(f32 fraction) {
 
 void IntValue::Format(char* buf, int size) { sprintf(buf, fmt, *value); }
 
+// A list of names with matching values, one of them current; rows is the count repeated until it reaches at least 5.
 CycleList::CycleList(const char** n, const s32* v, int c, int (*f)(void*)) {
     names = n;
     values = v;
@@ -221,6 +234,7 @@ const char* CycleList::Name(void) { return names[cur]; }
 
 s32 CycleList::Value(void) { return values[cur]; }
 
+// Moves to the next entry, wrapping around.
 void CycleList::Next(void) {
     if (++cur >= count) {
         cur = 0;
@@ -248,6 +262,7 @@ const char* CycleList::NameAt(int i) {
     return r;
 }
 
+// Copies n names into fixed-size buffers and records the selected index.
 NameList::NameList(const char** src, int n, int a) {
     for (int i = 0; i < n; i++) {
         strcpy(names[i], src[i]);
@@ -298,6 +313,7 @@ void IntValue::GetPtr(void** target, int* size) {
     *size = 4;
 }
 
+// Steps up by 1, kept within min and max.
 void IntValue::Inc(void) {
     int cur;
     int hi;

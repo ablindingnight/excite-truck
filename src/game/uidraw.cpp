@@ -49,6 +49,8 @@ extern "C" {
 
 void WrapPairToRange(f32* a, f32* b, f32 lo, f32 hi, f32 range);
 
+// Starts the menu UI: seeds the random generator, creates the root UI context (identity transform) and sets up
+// fonts, backgrounds, art, the clock and animations.
 void InitializeUIDrawingContext(void) {
     ResetRandomGenerator(2);
     UIContextBegin();
@@ -66,6 +68,7 @@ void InitializeUIDrawingContext(void) {
     InitUiAnime();
 }
 
+// Undoes InitializeUIDrawingContext, mostly in reverse order.
 void CleanupUIResources(void) {
     PopUIContext();
     delete gRootUIContext;
@@ -76,6 +79,8 @@ void CleanupUIResources(void) {
     UIContextEnd();
 }
 
+// Draws a colored rectangle scrolling by t * speed. Flags: 1 scrolls in y, 2 in x, 4 in z, 8 widens the wrap bounds
+// by margin, and 8 or 16 wraps the rectangle around the 640x480 screen. The screen is centered on the origin.
 void DrawScrollingRect(f32 x, u32 color, int flags, f32 y, f32 z, f32 w, f32 h, f32 speed, f32 t, f32 margin) {
     f32 x0 = x;
     f32 y0 = y;
@@ -159,6 +164,8 @@ void DrawScrollingRect(f32 x, u32 color, int flags, f32 y, f32 z, f32 w, f32 h, 
     EndTexturedDraw();
 }
 
+// Text sliding sideways by t * speed, wrapping around the screen edges (plus margin); a second copy is
+// drawn on the far side while the text straddles an edge.
 void DrawTextScrollingX(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32 scale, u32 color, int align,
                  f32 speed, f32 t, f32 margin) {
     f32 width = CalculateTextWidth(font, text, 1.0f);
@@ -184,6 +191,7 @@ void DrawTextScrollingX(const char* text, GTextFont* font, f32 x, f32 y, f32 a, 
     DrawColoredText(text, font, x0, y, color, align, scale, a, 1.0f);
 }
 
+// Same wrap-around scroll for outlined text, moving along y and wrapping over +-(244 + margin) around the origin.
 void DrawMarqueeText(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32 scale, u32 color, int align,
                  f32 speed, f32 t, f32 margin) {
     f32 width = CalculateTextWidth(font, text, 1.0f);
@@ -210,6 +218,7 @@ void DrawMarqueeText(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32
     DrawTextWithOutlineAndAlignment(text, font, color, align, x, y0, scale, a);
 }
 
+// Same wrap-around scroll for text moving along y, wrapping over the 480-high screen plus margin.
 void DrawTextScrollingY(const char* text, GTextFont* font, f32 x, f32 y, f32 a, f32 scale, u32 color, int align,
                  f32 speed, f32 t, f32 margin) {
     int lines = GetGTextFontHeight(font);
@@ -236,6 +245,7 @@ void DrawTextScrollingY(const char* text, GTextFont* font, f32 x, f32 y, f32 a, 
     DrawColoredText(text, font, x, y0, color, align, scale, a, 1.0f);
 }
 
+// Fills an untextured rectangle, with the top context's alpha applied to the color.
 void DrawColoredQuad(u32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 z) {
     BeginTexturedDrawWithMatrix(-1, &GetTopUIContext()->xf);
     u32 draw_color = ApplyTopUIAlpha(color);
@@ -267,6 +277,7 @@ void ExtractColorComponents(u32 c, u8* a, u8* r, u8* g, u8* b) {
     *b = c;
 }
 
+// Starts a render frame for a loading screen: full viewport, cleared screen, given camera, 82.5 degree projection.
 void DrawLoadingScreenElements(const ValMatrix* camera_frame) {
     SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
     ClearRenderScreen(3);
@@ -283,6 +294,7 @@ void FinishUIFrame(void) {
 // Stripped from ET; only its constant remains.
 f32 UIDrawStrippedPeriod(void) { return 2.0f; }
 
+// Identity rotation with position z set to -365.
 void ResetTransformMatrix(ValMatrix* xform) {
     xform->rot.x.x = 1.0f;
     xform->rot.y.x = 0.0f;
@@ -299,6 +311,7 @@ void ResetTransformMatrix(ValMatrix* xform) {
 }
 
 
+// Scales the color's alpha by the alpha of the current top UI context.
 u32 ApplyTopUIAlpha(u32 color) {
     u8 a = 0;
     u8 r = 0;
@@ -309,11 +322,13 @@ u32 ApplyTopUIAlpha(u32 color) {
     return ARGB((int)(a * k), r, g, b);
 }
 
+// Converts a layout position (origin at the top left) to screen coordinates (origin at the center, y up).
 void CalculateScreenPosition(f32* x, f32* y, int lx, int ly) {
     *x = lx - gLayoutWidth / 2;
     *y = gLayoutHeight / 2 - ly;
 }
 
+// When both ends lie beyond the same edge of lo..hi, shifts both by whole multiples of range to bring them back.
 void WrapPairToRange(f32* a, f32* b, f32 lo, f32 hi, f32 range) {
     f32 x0 = *a;
     f32 x1 = *b;
@@ -337,6 +352,7 @@ f32 UIDrawStrippedRamp(void) { return 0.25f; }
 
 void UIDrawStrippedOverlay(void) {}
 
+// Restarts the shared UI pulse at time t, so the pulse cycle begins from this moment.
 void SetUIPulsePhase(f32 t, f32 period) {
     gUIPulseStartTime = t;
     gUIPulsePhase = fmod(t, period);
@@ -367,6 +383,7 @@ f32 GetUIPulseAt(f32 now, f32 period) {
     return GetUIPulseWave(now, period);
 }
 
+// Restarts the pulse with a 2 second period, timed by the real clock (real == 1) or the game clock.
 void UpdateUIPulse(int real) {
     if (real == 1) {
         SetUIPulsePhase(GetMilliseconds() / 1000.0f, 2.0f);
@@ -375,6 +392,7 @@ void UpdateUIPulse(int real) {
     }
 }
 
+// Current value of the shared UI pulse (period 2 s); 1 when pulsing is switched off.
 f32 GetUIPulse(int real) {
     if (!gUIPulseEnabled) {
         return 1.0f;
@@ -388,6 +406,8 @@ f32 GetUIPulse(int real) {
 void GetUIHighlightColor(u32* color) { *color = 0xFFFFCA44; }
 
 
+// Glow for a highlighted item: as the pulse goes from 0 to 0.25 the alpha fades from 255 to 0 and the growth rises
+// from 0 to 0.4. The color is the highlight color.
 void GetUIPulseGlow(u8* alpha, f32* grow, u32* color, int real) {
     f32 p = GetUIPulse(real);
     int a = (int)LerpRange(0.0f, 0.25f, 255.0f, 0.0f, p);
@@ -399,6 +419,8 @@ void GetUIPulseGlow(u8* alpha, f32* grow, u32* color, int real) {
 void SetUIPulseEnabled(int on) { gUIPulseEnabled = on; }
 
 
+// Screen margins for the UI. Percentage margins are computed first but then replaced by fixed
+// values (15 left and right, 24 top, 4 bottom); letterbox and widescreen reduce left and right for the wider screen.
 void CalculateScreenMargins(int* top, int* bottom, int* left, int* right) {
     f32 k = UseNarrowScreenMargins() ? 0.9f : 0.85f;
     f32 inv = 1.0f - k;
@@ -418,6 +440,7 @@ void CalculateScreenMargins(int* top, int* bottom, int* left, int* right) {
     }
 }
 
+// Draws texture tex over a rectangle with its top left at (x, y), mapping u0..u1 and v0..v1, tinted by color.
 void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, s32 tex, f32 u0, f32 v0, f32 u1, f32 v1, u32 color) {
     BeginTexturedDrawWithMatrix(tex, &GetTopUIContext()->xf);
     u32 draw_color = ApplyTopUIAlpha(color);
@@ -441,6 +464,8 @@ void SetUIVertex(TVtx* vertex, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w) {
     vertex->v = w;
 }
 
+// Writes value as decimal digits with a comma every three digits, filling the buffer from the end. Values too big
+// for size are clamped to a size-dependent maximum. Returns where the text starts inside buf.
 char* FormatNumberWithCommas(char* buf, int size, u32 value) {
     int n = size - 1;
     int digits = n - (n - 1) / 3;

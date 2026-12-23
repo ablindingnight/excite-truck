@@ -76,6 +76,8 @@ void GetDriverResPath(char* buf, u32 size) {
     SafeSprintf(buf, size, "*ct.res/");
 }
 
+// Load dirt.val, build the driver and vehicle lists (50 each at most), clear the four player slots, and hand
+// the per-profile body colors to the ident system as the 'Drvr' field.
 void DriverInit(void) {
     int i;
 
@@ -112,6 +114,7 @@ DriverInfo* GetDriver(int i) {
     return &gDriverInfoList[i];
 }
 
+// Look a driver up by number: the active player slots first, then the loaded list; an unknown id gives player slot 0.
 DriverInfo* FindDriver(s32 id) {
     int i;
 
@@ -132,6 +135,7 @@ int GetNumDrivers(void) {
     return gDriverCount;
 }
 
+// List vehicles come first; indices past the end reach the player slots' own vehicles.
 VehicleInfo* GetVehicle(int i) {
     if (i < gVehicleCount) {
         return &gVehicleInfoList[i];
@@ -139,6 +143,7 @@ VehicleInfo* GetVehicle(int i) {
     return &gPlayerVehicles[i - gVehicleCount];
 }
 
+// Look a vehicle up by id in the player slots, then the list; an unknown id gives the first list entry.
 VehicleInfo* FindVehicle(s32 id) {
     int i;
 
@@ -163,6 +168,7 @@ VehicleInfo* GetDriverVehicle(s32 id) {
     return GetVehicle(FindDriver(id)->vehicle);
 }
 
+// How many vehicles share a chassis name (extreme variants are named base_e and are not counted).
 int CountVehiclesNamed(const char* chassis) {
     int count = 0;
     int i;
@@ -190,6 +196,7 @@ VehicleInfo* FindVehicleNamed(const char* chassis, int n) {
     return &gVehicleInfoList[0];
 }
 
+// The chassis name of the non-extreme version of a vehicle (the name itself when it is not extreme).
 const char* GetBaseChassisName(const char* chassis) {
     VehicleInfo* vehicle = FindVehicleNamed(chassis, 0);
 
@@ -199,6 +206,7 @@ const char* GetBaseChassisName(const char* chassis) {
     return vehicle->chassis;
 }
 
+// The n-th vehicle whose flags include every bit of mask; the first list entry when there is none.
 VehicleInfo* FindVehicleByFlags(u32 mask, int n) {
     int k = 0;
     int i;
@@ -237,6 +245,7 @@ int IsPlayerDriver(s32 id, int slot) {
     return 0;
 }
 
+// Make the slot a copy of a listed driver (vehicle and color); the slot's vehicle entry is marked as the player's.
 void SetPlayerDriver(s32 id, int slot) {
     DriverInfo* src = FindDriver(id);
     DriverInfo* player_driver = &gPlayerDrivers[slot];
@@ -247,6 +256,7 @@ void SetPlayerDriver(s32 id, int slot) {
     gPlayerVehicles[slot].id = PLAYER_ID;
 }
 
+// Set the color of the driver with this number in the player slots and in the list.
 void SetDriverColor(s32 id, u32 color) {
     int i;
 
@@ -274,6 +284,7 @@ void SetListDriverColor(s32 id, u32 color) {
     }
 }
 
+// Fill a player slot from a driver number, a vehicle id (stored as its list index) and a color.
 void SetPlayer(int slot, s32 id, s32 vehicle, u32 color) {
     gPlayerDrivers[slot].id = id;
     gPlayerDrivers[slot].vehicle = FindVehicle(vehicle)->index;
@@ -289,6 +300,7 @@ void ClearPlayer(int slot) {
     ResetPlayer(slot);
 }
 
+// The look saved for the player driving this vehicle, or the default look if there is none.
 void GetPlayerLook(PlayerLook* out, s32 vehicle) {
     int found = -1;
     int i;
@@ -305,6 +317,7 @@ void GetPlayerLook(PlayerLook* out, s32 vehicle) {
     }
 }
 
+// The saved body and trim color choice for a vehicle and player slot; an extreme variant shares its base car's.
 VehicleColor* GetVehicleColor(VehicleInfo* vehicle, int slot) {
     if (vehicle->flags & VEHICLE_EXTREME) {
         vehicle = FindVehicle(vehicle->base);
@@ -318,6 +331,9 @@ void GetDriverTexName(char* buf, u32 size, const char* name, int n) {
     SafeSprintf(buf, size, "%s%d.tex", name, n);
 }
 
+// Read the driver and vehicle tables, then turn each driver's vehicle id into a list index (falling back to
+// the driver's list position modulo the vehicle count; in practice the fallback is always taken), and check that no
+// two numbers repeat.
 void LoadDriverLists(void) {
     int i;
 
@@ -354,6 +370,7 @@ void LoadDriverLists(void) {
     FreeCarClassFile();
 }
 
+// Load every "driver" and "vehicle" node of a table.
 void LoadDriverList(ValueTable* table) {
     ValueNode* node;
     int i;
@@ -367,6 +384,7 @@ void LoadDriverList(ValueTable* table) {
     }
 }
 
+// Accepts "0xAARRGGBB" or "r, g, b" (opaque); anything else gives DEFAULT_COLOR.
 u32 ParseColor(const char* text) {
     u32 color = DEFAULT_COLOR;
 
@@ -386,6 +404,7 @@ u32 ParseColor(const char* text) {
     return color;
 }
 
+// Read a driver: number (default its index), name (default "defname-N"), and rank (default its number).
 void LoadDriver(ValueNode* node) {
     DriverInfo* driver = &gDriverInfoList[gDriverCount];
     s32 id;
@@ -408,6 +427,7 @@ void LoadDriver(ValueNode* node) {
     gDriverCount++;
 }
 
+// Read a vehicle. Its id is its index with bit 0x40000000 set; the flags are trailer 1, extreme 2, magical 4, no AI 8.
 void LoadVehicle(ValueNode* node) {
     VehicleInfo* vehicle = &gVehicleInfoList[gVehicleCount];
     int extreme;
@@ -511,6 +531,7 @@ void LoadVehicle(ValueNode* node) {
     gVehicleCount++;
 }
 
+// Panic if two drivers or two vehicles share a number.
 void CheckDuplicateNumbers(void) {
     int j;
     int i;
@@ -533,6 +554,7 @@ void CheckDuplicateNumbers(void) {
     }
 }
 
+// Reset a player slot to a blank driver named "Player-N" with rank 1000.
 void ResetPlayer(int slot) {
     memset(&gPlayerDrivers[slot], 0, sizeof(DriverInfo));
     gPlayerDrivers[slot].id = PLAYER_ID;
@@ -542,6 +564,7 @@ void ResetPlayer(int slot) {
     gPlayerLooks[slot].valid = 0;
 }
 
+// Default color for a slot: the vehicle's default index plus the slot, else spread over its palette by id.
 void PickVehicleColor(const VehicleInfo* vehicle, int slot, VehicleColor* out) {
     int color_index;
 
@@ -559,6 +582,7 @@ void PickVehicleColor(const VehicleInfo* vehicle, int slot, VehicleColor* out) {
     }
 }
 
+// Give every non-extreme vehicle its default color for each of the four player slots.
 void ResetVehicleColors(void) {
     int i;
 

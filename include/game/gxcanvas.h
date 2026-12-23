@@ -7,13 +7,13 @@ struct gxClipRect {
 
 // Existing software canvas record; field names are reconstructed. The provider stores the new current canvas and returns the previous one.
 struct gxCanvas {
-    s8 fmt;     // offset 0x0
-    u8 flags;   // offset 0x1
-    void* data; // offset 0x4
+    s8 fmt;     // offset 0x0: pixel format, 1 ARGB4444, 3 RGB555, 4 RGB565, 5 ARGB8888
+    u8 flags;   // offset 0x1: 0x82 for canvases made in memory; flag value 4 is treated as the display canvas
+    void* data; // offset 0x4: the pixels
     s32 w;      // offset 0x8
     s32 h;      // offset 0xC
-    s32 stride; // offset 0x10
-    gxClipRect bounds;  // offset 0x14
+    s32 stride; // offset 0x10: bytes per row
+    gxClipRect bounds;  // offset 0x14: the clip rectangle drawing stays inside
 };
 // Sprite stamps are owned by gxcanvas.cpp.
 struct gxStamp;

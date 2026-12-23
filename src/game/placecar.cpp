@@ -45,6 +45,9 @@ void PlaceCarOnLine(CarPlace* placement, LineFollower* follower, f32 side, f32 d
 
 extern "C" {
 
+// Chooses the start mode (0 to 4) from the event type, the physics mode and the request code (0x50 to 0x54; 0x54
+// gives mode 1).
+// Modes 0, 3 and 4 put cars in start slots; modes 1 and 2 put them on the grid.
 int GetCarStartMode(int mode) {
     EventDesc* d = GetPhysicsRaceOpts();
     int r = 1;
@@ -82,6 +85,8 @@ int GetCarStartMode(int mode) {
 }
 
 
+// Position and heading for a point on the ideal line: interpolate between the segment's end points, step sideways by
+// side along the normal, turn the heading by angle, then drop the car onto the ground there.
 void CalculateCarPositionAndDirection(CarPlace* placement, const ILPos* line_pos, f32 side, f32 angle) {
     f32 nx;
     IdealPoint* segment = line_pos->seg;
@@ -111,6 +116,7 @@ void CalculateCarPositionAndDirection(CarPlace* placement, const ILPos* line_pos
     placement->line_start_point = 0;
 }
 
+// Places the car dist along the line (as an ilpos distance when byIlpos is set, otherwise in meters).
 void PlaceCarAlongLine(CarPlace* placement, LineFollower* follower, int byIlpos, f32 side, f32 dist, f32 angle) {
     ILPos p;
     if (byIlpos) {
@@ -124,6 +130,9 @@ void PlaceCarAlongLine(CarPlace* placement, LineFollower* follower, int byIlpos,
 f32 GetLeagueCarLength(void) { return GetLeague(-1)->carLen; }
 
 
+// Grid start: two columns (odd and even slots on opposite sides), one row for each pair of cars, behind the point
+// 100 units before the line's furthest ilpos point. When the respawn mode is 1 the car starts moving forward at the
+// pit speed. Race option flag 1 skips that base.
 void PlaceCarOnGrid(Respawn* respawn, int car, int mode) {
     LineFollower* f = GetDeityCar(car)->Line();
     f32 row = GetAiCarHalfLength();
@@ -162,6 +171,7 @@ void PlaceCarOnGrid(Respawn* respawn, int car, int mode) {
     }
 }
 
+// Builds the car's axes from the ground's up vector and a ground heading: right = up x forward, then forward is redone.
 void BuildOrthonormalBasis(ValMatrix* m, const ValVec3* up, const V2* direction) {
     ValVec3 u;
     u = *up;
@@ -196,6 +206,9 @@ static inline void Add2(V2* o, const V2* a, const V2* v, f32 k) {
     o->y = a->y + v->y * k;
 }
 
+// Puts a car at a ground position facing dir. The ground is sampled under three points (half a unit behind, and ahead
+// to the left and to the right); the up vector comes from the plane through them, or the ground normal at the center
+// if any sample fails. The car is lifted 0.6286 along up and starts at rest.
 void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
     V2 n = *dir;
     ValMatrix m;
@@ -246,6 +259,8 @@ void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
     placement->vel.z = 0.0f;
 }
 
+// Start slots are 20 units apart along the center line, from 210 units past its start point (200 plus a 10 unit
+// first-slot offset) when there is one, else from distance 0.
 void PlaceCarInStartSlot(Respawn* respawn, int slot, int mode) {
     f32 spacing = 20.0f;
     if (GetUtilCenterline()->line->start) {
@@ -270,6 +285,7 @@ void PlaceCarOnLine(CarPlace* placement, LineFollower* follower, f32 side, f32 d
 }
 
 
+// Places the car at a teleport object's position, facing its forward axis flattened to the ground.
 void PlaceCarAtTeleport(CarPlace* placement, const ObjTeleport* teleport) {
     V2C pos;
     V2C dir;
@@ -281,6 +297,9 @@ void PlaceCarAtTeleport(CarPlace* placement, const ObjTeleport* teleport) {
     PlaceCarOnGround(placement, &pos, &dir);
 }
 
+// Fills in a start or respawn for the car: from the respawn handler if it takes it (not asked while physics is frozen),
+// otherwise by start mode, either
+// a start slot or the grid.
 void InitCarStart(Respawn* respawn, int car, int mode) {
     memset(respawn, 0, sizeof(Respawn));
     if (IsPhysicsFrozen() || !HandleCarRespawn(respawn, car, mode)) {

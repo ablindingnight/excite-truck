@@ -1,5 +1,5 @@
 // Menu widgets (0x80218E98-0x8022A5E4): the widget classes a Window holds - buttons, sliders (SpinSldr),
-// multi-choice (Multi), list boxes, text input, art and 3D model views, MovieWidget (menu background movies,
+// multi-choice (Multi), list boxes, text input, art and 3D model views, MovieWidget (menu movies,
 // "SW2Movie") - and their fade animations and notifications. Names are guesses apart from the strings.
 // Talks to: window, uiapi, uistyle, gtext, gart, image, gxcanvas, swfanim, movieinfo.
 #include "game/argb.h"
@@ -631,6 +631,7 @@ void ClampBoundsToRegion(gxCanvas* self, int left, int top, int right, int botto
     if (self->bounds.bottom < bottom) bottom = self->bounds.bottom;
     self->bounds.bottom = bottom;
 }
+// Base of every menu widget: a rectangle, shown and enabled flags, fade timers, and a list of watched values.
 UIWidget::UIWidget(int l, int t, int r, int b, int k) {
     InitializeWidgetFragment(this, l, t, r, b, k);
     style = GetUIWidgetGroup();
@@ -641,6 +642,7 @@ UIWidget::UIWidget(UIDesc* desc) {
     style = GetUIWidgetGroup();
     stylePtr = 0;
 }
+// A new widget is shown and enabled, needs a first draw, and has no fade running (-1).
 void InitializeWidgetFragment(UIWidget* self, int left, int top, int right, int bottom, int kind) {
     self->shown = 1;
     self->enabled = 1;
@@ -660,6 +662,7 @@ void InitializeWidgetFragment(UIWidget* self, int left, int top, int right, int 
     self->focused = 0;
     self->window = 0;
 }
+// Count the fade timers down by the UI frame time; at 0.01 a fade out hides the widget and a fade in shows it.
 void UpdateWidgetFadeAnimation(UIWidget* self) {
     if (self->shown) {
         if (self->fade_out_remaining >= (0.0f)) {
@@ -703,6 +706,7 @@ void SetWidgetSize(UIWidget* self, int width, int height) {
 }
 void UIWidget::DrawCanvas(void*) {}
 int UIWidget::HandleKey(int) {return 0;}
+// Compare each watched value with its saved copy and call PropertyChanged for any that changed, then run the fades.
 void UIWidget::Update(void) {
     int bytes;
     void* value;
@@ -721,6 +725,7 @@ void UIWidget::Update(void) {
 void UIWidget::UpdateBackground(void) {
     UpdateWidgetFadeAnimation(this);
 }
+// Under 0.1 s the widget is shown at once; otherwise a fade-in timer starts at 1 and runs out in duration seconds.
 void FadeInWidget(UIWidget* self, float duration) {
     if (duration < (0.1f)) {
         WidgetShow(self);
@@ -733,6 +738,7 @@ void FadeInWidget(UIWidget* self, float duration) {
     }
     self->fade_out_remaining = (-1.0f);
 }
+// Same as FadeInWidget, for hiding.
 void AnimateWidgetFadeOut(UIWidget* self, float duration) {
     if (duration < (0.1f)) {
         WidgetHide(self);
@@ -745,6 +751,7 @@ void AnimateWidgetFadeOut(UIWidget* self, float duration) {
     }
     self->fade_in_remaining = (-1.0f);
 }
+// Watch bytes at value: keep a copy under a key. UIWidget::Update calls PropertyChanged(key, value) when they differ.
 int AddWidgetNotify(UIWidget* self, int key, void* value, int bytes) {
     void* previous = operator new[](bytes, "WidgetNotify::old_data");
     self->properties[self->propertyCount].key = key;
@@ -783,6 +790,7 @@ void UIDragArea::PointerMove(int x, int y) {
         window->y = (int)((unsigned int)wy + (unsigned int)dy);
     }
 }
+// A text label drawn in a UI style (style_id); the subclasses supply the text and the frame to use.
 UILabel::UILabel(int x, int y, int width, int style_id, int dx, int dy) : UIWidget(x, y, x + dx, y + dy, width) {
     textX = 0;
     textY = 0;
@@ -937,6 +945,9 @@ void ArtWidget::Update(void) {
             break;
     }
 }
+// Draws the widget according to its mode: scrolling strips, a bordered bar, pulsing or static art, scrolling text
+// (modes 2 and 5), a marquee (mode 4), or a filled rectangle (mode 7).
+// Art modes need an image and text modes need a font; without one the mode draws nothing.
 void ArtWidget::Draw(void) {
     float x;
     float y;
@@ -1092,6 +1103,7 @@ void BackWidget::Draw(void) {
         DrawBackgroundLayer(active);
     }
 }
+// Opening creates the background from the named texture; Close frees it.
 void BackWidget::Open(void) {
     flag250 = 1;
     flag251 = 1;
@@ -1103,12 +1115,14 @@ void BackWidget::Close(void) {
     FreeBackground(active);
     active = 0;
 }
+// An image button for one choice of the watched int: value is this button's choice number.
 RadioButton::RadioButton(int x, int y, int kind, void* watched, UIImage* child) : UIImageButton(x, y, 0, 0, 0, child) {
     this->watched = (int*)watched;
     value = kind;
     if (watched) AddWidgetNotify(this, 0, watched, 4);
 }
 int RadioButton::HandleKey(int key) {return UIWidget::HandleKey(key);}
+// Like RadioButton; the tab whose value equals the watched int shows its window group and the other tabs hide theirs.
 TabButton::TabButton(int x, int y, int kind, void* watched, UIImage* child) : UIImageButton(x, y, 0, 0, 0, child) {
     this->watched = (int*)watched;
     value = kind;
@@ -1266,6 +1280,7 @@ StaticText::StaticText(int x, int y, const char* label, int style_id, int* value
     this->value = value;
     UpdateWidgetBounds(this);
 }
+// Copy the label when its text changes, and resize the widget to fit.
 void StaticText::Update(void) {
     UIWidget::Update();
     const char* label = this->label;
@@ -1280,6 +1295,7 @@ int StaticText::Frame(void) {
     if (value) return *value;
     return 0;
 }
+// Fill a rectangle on the canvas with a flat color.
 void ColorRect::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     FillCanvasRect(rectX, rectY, rectW, rectH, color);
@@ -1345,6 +1361,7 @@ void CustomText::Draw(void) {
     UILabel::Draw();
     if (pose) PopUIContext();
 }
+// One column of a table widget: reads cells from the provider.
 Column::Column(UIDesc* desc, UITable* provider, int column) : UIWidget(desc) {
     InitColumnWidget(this, desc->dx, desc->dy, provider, column, desc->style, desc->flags, desc->field90,
                      desc->fielda4, desc->field94, desc->field98, (int)desc->scale, desc->field84);
@@ -1415,6 +1432,7 @@ void RichCaption::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     DrawTextWithFormatting(renderer, 0, 9, left, top, label);
 }
+// Shows *value * scale + bias through a printf format, and refreshes when the value changes.
 Numeric::Numeric(int x, int y, float* value, float scale, const char* format, float bias, int style_id)
     : UILabel(x, y, 0, style_id, 0, 0), value(value) {
     this->scale = scale;
@@ -1444,6 +1462,8 @@ SpinCtl::SpinCtl(int x, int y, OptionValue* target, int style_id, int left, int 
     focus = 0;
     token = MakeWidgetToken(x, y);
 }
+// Spin and choice controls become menu entries when the controller uses menu focus: the window hands back a cursor
+// pointer, and the widget is selected while the cursor equals its token.
 void SpinCtl::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
         focus = UpdateMenuEntries(window, token, this);
@@ -1619,6 +1639,7 @@ void SpinArrow::Step(void) {
     else
         target->Dec();
 }
+// A slider over an option value (the provider), drawn with HGSlider.img and the HGTab.img marker.
 SpinSldr::SpinSldr(int x, int y, int dx, int dy, OptionValue* provider) : UIWidget(x, y, x + dx, y + dy, 0) {
     this->provider = provider;
     active = 0;
@@ -1717,6 +1738,7 @@ void Multi::OnAddedToWindow(void) {
         AddWidgetNotify(this, 1, focus, 4);
     }
 }
+// Picture frame: 0 without focus, 1 when selected, 4 when disabled (with menu focus).
 int Multi::Frame(void) {
 
     if (!focus) return 0;
@@ -1896,6 +1918,9 @@ int MutableMulti::HandleKey(int key) {
     }
     return 0;
 }
+// Draws the label, then a previous arrow and a next arrow placed on either side of it according to the style alignment.
+// Arrow frame is 0 when idle, 1 when selected and 2 for 0.3 s after a press; an arrow with nothing to go to fades
+// from 255 to 0 over 0.15 s and is drawn only while the 0.3 s slide is non-zero.
 void MutableMulti::Draw(void) {
     int selected;
     if (provider->UsesOwnSelection())
@@ -1986,6 +2011,7 @@ ListBox::ListBox(int x, int y, int width, int height, StringList* list, int* sel
     AddWidgetNotify(this, 0, selected, 4);
     AddWidgetNotify(this, 0, &list->added, 4);
 }
+// The row under the pointer is the first visible row plus (y - top - 2) / rowHeight.
 void ListBox::PointerMove(int unusedX, int y) {
     direction = 0;
     if (active) {
@@ -2134,6 +2160,7 @@ DropdownList::DropdownList(int x, int y, int w, int h, StringList* list, int* se
     height = h;
 }
 
+// While open, draws the list just below the widget (moved there for the draw), then the closed box.
 void DropdownList::DrawCanvas(void* context) {
     if (active) {
         MoveTo(left, bottom + 3);
@@ -2231,6 +2258,9 @@ void Input::PropertyChanged(int, void*) {
     WidgetMarkDirty(this);
     HandleKey(0);
 }
+// Text entry for the input box: Home, End, Left, Right, Delete and Backspace edit the buffer at the cursor.
+// Tab moves focus to the next widget (the previous one while key 0xfd is held); printable keys insert a character.
+// Other keys go to the base widget handler; returns 1 when the key was used.
 int Input::HandleKey(int key) {
     char* text = buffer;
     if (cursor > (int)strlen(text)) cursor = strlen(text);
@@ -2314,6 +2344,7 @@ CDetect::CDetect(int x, int y, const char* action, Binding* value, int style_id)
     AddWidgetNotify(this, 0, value, 16);
     UpdateWidgetBounds(this);
 }
+// Control-detect field: shows the text of the binding being set.
 void CDetect::PropertyChanged(int, void*) {
     GetBindingText(buffer, 24, value);
     WidgetMarkDirty(this);
@@ -2377,6 +2408,7 @@ void Slider::OnAddedToWindow(void) {
         AddWidgetNotify(this, 1, focus, 4);
     }
 }
+// Handles keys only while selected; they step between rate evenly spaced values from minimum to maximum.
 int Slider::HandleKey(int key) {
     if (!focus) return 0;
     if (token != *focus) return 0;
@@ -2470,6 +2502,8 @@ SimpleSlider::SimpleSlider(UIDesc* desc, float* value, int divisions, float mini
     previousTime = nextTime;
 }
 SimpleSlider::~SimpleSlider(void) {ReleaseImage(image);}
+// Draws the slider image cropped to the current fraction of its range, then the previous and next arrows at its ends.
+// An arrow fades when the value is at that end of the range.
 void SimpleSlider::Draw(void) {
     int previousFrame;
     int nextFrame;
@@ -2674,10 +2708,13 @@ void IntSlider::Draw(void) {
     height = (float)GetImageHeight(marker);
     DrawImageWithParams(marker, selected, (5.0f) + x, y - (5.0f), (0.0f), (float)fill, height);
 }
+// Draws its canvas at the widget's position.
 void CanvasWidget::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     BlitCanvasToScreen(canvas, left, top);
 }
+// Scroll bar for a list view (total rows, first row shown, page size), vertical or horizontal, with track and thumb
+// images.
 ScrollBar::ScrollBar(int x, int y, int width, int height, ListViewport* view, int horizontal)
     : UIWidget(x, y, x + width, y + height, 0) {
     UIWidget* self = this;
@@ -2700,6 +2737,7 @@ ScrollBar::ScrollBar(int x, int y, int width, int height, ListViewport* view, in
     AddWidgetNotify(self, 0, view, 12);
     this->dragging = 0;
 }
+// Start dragging: pressing the thumb keeps the grab offset, pressing the track outside it pages toward the press.
 void ScrollBar::PressPrimary(int x, int y) {
     dragging = 1;
     float ratio;
@@ -2764,6 +2802,8 @@ void ScrollBar::PointerMove(int x, int y) {
 void ScrollBar::ReleasePrimary(int, int) {
     dragging = 0;
 }
+// Draws the scroll bar track and thumb onto the given canvas. The thumb spans view->start to view->start + view->page
+// out of the total; it uses the marker image when there is one, otherwise a gray beveled rectangle.
 void ScrollBar::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     if (horizontal == 0) {
@@ -2823,6 +2863,9 @@ void ScrollBar::DrawCanvas(void* context) {
         }
     }
 }
+// Same layout as DrawCanvas, drawn straight to the screen: the track image, then the thumb from the marker image
+// or a beveled rectangle. The bevel fallback still draws through FillCanvasRect. Does nothing extra when the whole
+// list fits in one page.
 void ScrollBar::Draw(void) {
     float x = (float)(left - gLayoutWidth / 2);
     float y = (float)(gLayoutHeight / 2 - top);
@@ -2909,6 +2952,7 @@ void MenuState::Finish(int result) { SetWidgetWindowResult(result); }
 extern "C" {
 extern const u32 gColorBlue;
 // Draws the menu grid cells, selection cursor, and item text onto the active canvas.
+// Menu grid (pull-down menu bar): a header bar, each column's label and, for the selected column, its list of entries.
 void MenuGrid::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     int l = left;
@@ -3107,6 +3151,7 @@ int AnimationPrefix::Hit(int x, int y, int testX, int testY) {
 int AnimationPrefix::Frames(void) {
     return GetImagePictureCount(handle);
 }
+// A list of strings drawn on a circle (radius from the layout); the layout names the font, and a missing font panics.
 CircleList::CircleList(UIDesc* desc, void* list) : UIWidget(desc), list((StringList*)list) {
     font = gTextGetFont(desc->name);
     if (!font) GamePanic("Widget CircleList: Invalid font %s", desc->name);
@@ -3199,6 +3244,9 @@ BottomBar::~BottomBar(void) {
     ReleaseGTextFont(font);
     font = 0;
 }
+// Draws a row of labels along the bottom of the screen with a drop shadow (offset 2); the selected label is skipped
+// in the loop
+// and redrawn last inside a translucent highlight box.
 void BottomBar::Draw(void) {
     float y, x, selectedX, half, shadow;
     x = speed;
@@ -3334,6 +3382,7 @@ void BarTab::Open(void) {
     UnlockSelectionPrefix(this);
     ResetMenuCursor(window);
 }
+// Show the window group of the selected tab and hide the others; mode 2 does it at once, otherwise over 0.3 s.
 void BarTab::PropertyChanged(int mode, void*) {
     Window* window;
     for (int i = 0; i < GetSelectionCount(this); i++) {
@@ -3410,6 +3459,8 @@ void MenuImage::Update(void) {
         alpha = (1.0f);
     UIWidget::Update();
 }
+// A menu movie (it can end the window when playback finishes). On a 4:3 screen a layout over 600 wide and 460 tall is
+// stretched 4/3 sideways about the centre.
 MovieWidget::MovieWidget(UIDesc* desc, const char* name) : UIWidget(desc) {
     this->name = 0;
     notify = 0;
@@ -3467,6 +3518,7 @@ void MovieWidget::UpdateBackground(void) {
 void MovieWidget::Draw(void) {
     if (movie) RenderMovieInfo(movie, x, y, width, height);
 }
+// Loads the layout's image from uibig.res when the widget is made.
 DynamicLoadBackground::DynamicLoadBackground(UIDesc* desc) : UIWidget(desc) {
     CalculateScreenPosition(&x, &y, desc->x, desc->y);
     width = (float)desc->dx;
@@ -3483,6 +3535,7 @@ DynamicLoadBackground::~DynamicLoadBackground(void) {
 void DynamicLoadBackground::Draw(void) {
     if (image) DrawImageWithParams(image, 0, x, y, (0.0f), width, height);
 }
+// A button that fades; the top bit of the layout's field9c picks the mode. It takes a callback and a frame pointer.
 FadeButton::FadeButton(void* context, UIDesc* desc, int (*callback)(void*), int* frame) : UIWidget(desc) {
     CalculateScreenPosition(&this->x, &this->y, desc->x, desc->y);
     this->width = (float)desc->dx;
@@ -3602,6 +3655,7 @@ int FadeButton::WantsKey(int key) {
     if (focus && token != *focus) return 0;
     return key == kKeyEnter || key == kKeyUp || key == kKeyDown;
 }
+// A block of text from the layout; fielda0 picks its source (0 a localized string, 1 a random "Continued on" code).
 TextBox::TextBox(PtrInt context, UIDesc* desc) : UIWidget(desc) {
     strcpy(text, "");
     localized = 0;
@@ -3658,6 +3712,10 @@ static inline const char* NextResourceTextGlyphNew(const char* text) {
 }
 // The text box's top edge, kept in a one-float struct as the shipped game has it. Name unproven.
 struct ResourceOrigin{float y;};
+// Word-wraps the text to the box width and draws it one line per row. Flag 16 centers the block vertically, flag 4
+// centers each line and flag 2 justifies it. A '^' in the text is drawn as a space.
+// If the box is not localized and a line would fall below the bottom, this->text is drawn once at that line, slightly
+// smaller, and drawing stops.
 void TextBox::Draw(void) {
 
 
@@ -3756,6 +3814,7 @@ void TextBox::Draw(void) {
 finish:
     if (owned) PopUIContext();
 }
+// A rolling list of buttons: the count (1 to 3) comes from the layout, and lines are the font height plus 5 apart.
 ButtonList::ButtonList(CycleList* list, UIDesc* desc) : UIWidget(desc), list(list) {
     font = gTextGetFont("uifnt.gtx");
     count = MinI(MaxI(desc->field9c, 1), 3);
@@ -3803,6 +3862,8 @@ void ButtonList::OnAddedToWindow(void) {
     AddWidgetNotify(this, 1, focus, 4);
 }
 void ButtonList::Update(void) {UIWidget::Update();}
+// Moves the rows of a rolling button list toward their target positions over 0.2 s. Direction 1 rolls rows toward
+// lower positions and 2 toward higher ones; a row that leaves the lower or upper bound wraps around by one period.
 void UpdateRollingRows(ButtonList* self) {
     if (self->direction) {
         float now = GetElapsedSeconds();
@@ -3859,6 +3920,9 @@ void UpdateRollingRows(ButtonList* self) {
         }
     }
 }
+// Draws a rolling list around its center line. Rows within three lines of the center get an alpha and gray level from a
+// nine-band table keyed by its position, so rows fade out toward the ends; the center row is fully opaque.
+// When another widget holds focus only the center row shows, in a darker gray. Each row gets a drop shadow.
 void ButtonList::Draw(void) {
     int unfocused;
     int *focus_token;
@@ -4072,6 +4136,7 @@ MenuBtn::MenuBtn(void* context, int x, int y, int dx, int dy, UIImage* child, in
     focus = 0;
 }
 
+// A button that is a menu entry: pressing selects it; releasing over it runs the callback and sets the window result.
 void MenuBtn::OnAddedToWindow(void) {
     focus = UpdateMenuEntries(window, token, this);
     AddWidgetNotify(this, 1, focus, 4);
@@ -4151,6 +4216,8 @@ void RotImage::Draw(void) {
         PopUIContext();
     }
 }
+// A controller-button picture; the layout's type is checked as 0 to 15 (only 0 to 14 are drawn), and old types 0 and
+// 1 are turned into 4 and 7.
 ControlButton::ControlButton(UIDesc* desc) : UIWidget(desc) {
     height = (float)(bottom - top);
     width = (float)Width();
@@ -4208,6 +4275,8 @@ void SetAssetRotation(ControlButton* self, float x, float y, float z) {
     rotation.z = DegToRad(z);
     TurnEuler(&self->matrix->xf.rot, rotation);
 }
+// Loads the named texture (a missing one is reported); the layout's field9c / 10 is the seconds one fade between the
+// layers takes.
 ColorBackground::ColorBackground(UIDesc* desc) : UIWidget(desc) {
     CalculateScreenPosition(&x, &y, left, top);
     height = (float)(bottom - top);
@@ -4284,6 +4353,9 @@ void DrawTabBoxBackground(float x, float y, float width, float height) {
     DrawColoredQuad(0x40ffffffu, x, y, x + width, y - height, (0.0f));
     DrawColoredQuad(0x99000000u, x, y, x + width, y - height, (0.0f));
 }
+// Draws a tab panel frame from the art set: top and bottom edges tile frames 8-9 and 10-11 across the width, the
+// left edge tiles frames 4-5 and the right edge starts with 4 and 5 then tiles 6-7 down the height, and frames 0 to 3
+// are the four corners.
 void DrawTabFrame(gArtSet* image, float x, float y, float width, float height) {
     if (image) {
         float offset = (0.0f);
@@ -4357,6 +4429,7 @@ void DrawTabBox(gArtSet* self, float x, float y, float width, float height) {
     DrawTabBoxBackground(x, y, width, height);
     DrawTabFrame(self, x, y, width, height);
 }
+// Draws the tab frame from "tab_box.art" and the tab box background.
 TabBox::TabBox(UIDesc* desc) : UIWidget(desc) {
     gArtSet* image = gArtGet("tab_box.art");
     this->image = image;
@@ -4394,6 +4467,9 @@ static inline const char* NameTabsTitleShared(const TopTabDisplay* tabs, int sel
     if (tabs->title) return tabs->title;
     return tabs->list->Name(selected);
 }
+// Draws the tab strip along the top (only when there is more than one tab), then the content box background, the
+// title bar,
+// and the frame. The selected tab's label is white and the others are gray.
 void TopTabDisplay::Draw(void) {
     float bottom;
     float firstWidth;
@@ -4481,6 +4557,7 @@ void TopTabDisplay::Draw(void) {
     }
     DrawTabFrame(panel, left, bottom, available, (float)(this->bottom - this->top));
 }
+// Plays an SW2 (SwfAnim) animation: the one given, or its own, loaded from the layout's name.
 UISW2Movie::UISW2Movie(UIDesc* desc, SwfAnim* movie) : UIWidget(desc), animation(0) {
     owned = 0;
     if (movie)
@@ -4502,6 +4579,7 @@ void UISW2Movie::Draw(void) {
 void UISW2Movie::Update(void) {
     animation->Update();
 }
+// Draws a dynamic texture, using *frame as the frame number when given.
 DynoTexWidget::DynoTexWidget(UIDesc* desc, DynoTex* texture, int* frame) : UIWidget(desc) {
     this->texture = texture;
     this->frame = frame;
@@ -4522,6 +4600,7 @@ void DynoTexWidget::Draw(void) {
         DrawColoredQuad(0x8FAFBFCFu, x, y, x + (float)width, y - (float)(bottom - top), (0.0f));
     }
 }
+// A 3D model view: it makes its own ModelView, or draws into a given MenuCustomView.
 ModelWidget::ModelWidget(UIDesc* desc, const char* name) : UIWidget(desc), name(name), target(0) {
     owned = 0;
     memset(lastName, 0, sizeof(lastName));

@@ -73,6 +73,7 @@ static inline int FindByName(const A& items, const char* name) {
 
 #include "game/strcopy.h"
 
+// Switches to the career event set, returning the previous mode so LeaveEves can restore it.
 static inline int EnterCareerEves(void) {
     int mode = GetEveMode();
     if (mode != kEveCareer) {
@@ -108,6 +109,10 @@ int IsBracketUnlocked(const char* name);
 void GetBracketPathText(const char* name, char* out, int n);
 bool IsPathFullyUnlocked(IPath* p);
 
+// Fills a contest from an event_goal node: finds the event whose name matches contest_name, loads its grade table for
+// the current difficulty, bestGrade (the table's top score cutoff), and reads the player's progress (passed, open,
+// top grade reached, best score).
+// Returns 0 for any other kind of node.
 int LoadContestEvent(Contest* c, ValueNode* n) {
     c->node = n;
     c->valid = 1;
@@ -161,6 +166,9 @@ int Contest::Unlocked(void) { return unlocked; }
 
 void InvalidateContest(Contest* c) { c->valid = 0; }
 
+// Fills a bracket from its node. A bracket is dropped when it has a minimum_difficulty above the current one or when
+// none of its contests load. For the rest it records the unlocked and open states, whether all contests are at top
+// grade, and the path text.
 int ValidateAndInitializeBracket(Bracket* b, ValueNode* n) {
     b->node = n;
     b->valid = 1;
@@ -211,6 +219,7 @@ void ClearBracket(Bracket* b) {
     b->name = 0;
 }
 
+// Loads a path's value file and builds its brackets; the table is freed again when no bracket is valid.
 void LoadPathBrackets(Path* p, const char* file, u8 career) {
     p->career = career;
     p->table = TryLoadValueTable(file);
@@ -244,6 +253,7 @@ void UnloadPath(Path* p) {
 void LoadCareerEventPath(Path* p, int slot, int difficulty);
 void LoadChallengeEventPath(Path* p, int slot, int difficulty);
 
+// Loads, for each of the four save slots, the three career paths (one per difficulty) and two challenge paths.
 void LoadAllSlotPaths(void) {
     int mode = EnterCareerEves();
     for (int s = 0; s < 4; s++) {
@@ -281,6 +291,7 @@ Path* GetChallengePath(int i) { return &gSlotPaths[IdentGetCurrentSlot()].chal[i
 
 bool IsCareerPathFullyUnlocked(int i) { return IsPathFullyUnlocked(GetCareerPath(i)); }
 
+// Checks the path in another slot by switching the current slot for the duration of the call.
 int IsCareerPathDoneInSlot(int i, int slot) {
     int cur = IdentGetCurrentSlot();
     IdentSelectSlot(slot);
@@ -310,6 +321,7 @@ bool IsPathFullyUnlocked(IPath* p) {
     return 1;
 }
 
+// A path is done when every bracket in it has all its contests at top grade.
 int IsEventPathDone(IPath* p) {
     for (int i = 0; i < p->Count(); i++) {
         if (!p->Get(i)->AllDone()) {
@@ -319,6 +331,8 @@ int IsEventPathDone(IPath* p) {
     return 1;
 }
 
+// Adds up the player's best scores over all contests of the career path for a difficulty, and the maximum grade scores.
+// With clamp set, each score is limited to its contest's maximum.
 void CalculateDifficultyScores(int difficulty, s32* total, s32* max, int clamp) {
     s32 sum = 0;
     s32 most = 0;
@@ -359,6 +373,7 @@ void CalculateCappedDifficultyScores(int difficulty, s32* total, s32* max) {
     CalculateDifficultyScores(difficulty, total, max, 1);
 }
 
+// Lists every event that appears on any career path once, noting if it is open on at least one of them.
 void BuildPathEventList(PathEventList* list) {
     for (int k = 0; k < 3; k++) {
         IPath* p = GetCareerPath(k);
@@ -387,6 +402,7 @@ void BuildPathEventList(PathEventList* list) {
     }
 }
 
+// Gives every event a 500 point "SNEAKER" high score at each difficulty.
 void AddSneakerHighScores(void) {
     int mode = EnterCareerEves();
     SetPlayerDriver(0, 0);
@@ -399,6 +415,7 @@ void AddSneakerHighScores(void) {
     LeaveEves(mode);
 }
 
+// Fills a contest reference and finds its event by matching contest_name to the event's name.
 void MatchContestNameToEventId(ContestRef* r, s32 type, const char* bracket, ValueNode* n) {
     r->type = type;
     r->bracket = bracket;
@@ -440,6 +457,7 @@ BracketRef* FindBracketRefByName(Oracle* o, const char* name) {
     return &o->brackets[i];
 }
 
+// Indexes every bracket and event_goal in a path file in the oracle.
 void LoadBracketEventGoals(Oracle* o, s32 type, const char* file) {
     BracketRef* br;
     ValueNode* b;
@@ -481,6 +499,7 @@ Oracle::~Oracle(void) {
 
 extern "C" {
 
+// The oracle is shared and reference counted; the first caller creates it for the given difficulty.
 void AcquireEventPathOracle(s32 difficulty) {
     if (!gEventPathOracle) {
         gEventPathOracle = new ("EventPathOracle") Oracle(difficulty);
@@ -497,6 +516,7 @@ void ReleaseEventPathOracle(void) {
     }
 }
 
+// Career rule: passed when the best grade is as good as or better than the table's passing grade (grade <= passing).
 int CheckGradeRequirement(ContestRef* r) {
     HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), r->event, GetOracleDifficulty(), 0);
     if (h) {
@@ -507,11 +527,13 @@ int CheckGradeRequirement(ContestRef* r) {
     return 0;
 }
 
+// True when the best grade is 0, the top grade.
 int CheckIfEventDone(ContestRef* r) {
     HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), r->event, GetOracleDifficulty(), 0);
     return h && h->grade == 0;
 }
 
+// A career bracket is passed when every one of its contests meets its grade requirement.
 int ValidateEventGoal(BracketRef* b) {
     ValueNode* c;
     for (int i = 0; (c = b->node->GetChildAt(i)) != 0; i++) {
@@ -524,6 +546,7 @@ int ValidateEventGoal(BracketRef* b) {
     return 1;
 }
 
+// The first bracket is always unlocked; each later one needs the bracket before it to be passed.
 int IsCareerBracketUnlocked(const BracketRef* b) {
     const char* name = b->name;
     int i = FindEventPathBracketIndex(gEventPathOracle, name);
@@ -536,6 +559,8 @@ int IsCareerBracketUnlocked(const BracketRef* b) {
 
 int IsCareerContestOpen(ContestRef* r) { return 1; }
 
+// Text for a bracket: empty when completed or unlocked; only the locked case gives a message (by the bracket's
+// identifier).
 void GetCareerPathString(BracketRef* b, char* out, int n) {
     if (ValidateEventGoal(b)) {
         SafeStrCopy(out, GetLocalizedString("EventPath:COMPLETED"), n);
@@ -550,6 +575,8 @@ void GetCareerPathString(BracketRef* b, char* out, int n) {
     }
 }
 
+// Challenge rule: passed when the best grade is as good as or better than the contest's passing_grade (grade <=
+// passing).
 int CheckContestPassStatus(ContestRef* r) {
     HighScore* h = StatsGetHighScore(IdentGetCurrentSlot(), r->event, GetOracleDifficulty(), 0);
     int passed = 0;
@@ -602,6 +629,7 @@ void GetEventPathCompletionString(BracketRef* b, char* out, int n) {
     }
 }
 
+// Loads one slot's career path for a difficulty from ep_career.val, with that slot selected and the oracle ready.
 void LoadCareerEventPath(Path* p, int slot, int difficulty) {
     int mode = EnterCareerEves();
     int cur = IdentGetCurrentSlot();
@@ -617,6 +645,7 @@ void LoadCareerEventPath(Path* p, int slot, int difficulty) {
     LeaveEves(mode);
 }
 
+// Same for a challenge path, from ep_chal.val.
 void LoadChallengeEventPath(Path* p, int slot, int difficulty) {
     int mode = EnterCareerEves();
     int cur = IdentGetCurrentSlot();
@@ -632,6 +661,7 @@ void LoadChallengeEventPath(Path* p, int slot, int difficulty) {
     LeaveEves(mode);
 }
 
+// The next functions look up a contest or bracket by name and answer by its type: 0 for career, 1 for challenge.
 int IsContestOpen(const char* name) {
     ContestRef* r = GetContestByString(gEventPathOracle, name);
     switch (r->type) {
@@ -671,6 +701,7 @@ int HasContestTopGrade(const char* name) {
     }
 }
 
+// The first score cutoff in the event's grade table that is set (0 or above); a score, not a grade.
 s32 GetEventTopGrade(const char* name) {
     ContestRef* r = GetContestByString(gEventPathOracle, name);
     const char* table = GetDifficultyString("grade_table", gEventPathOracle->difficulty, -1);

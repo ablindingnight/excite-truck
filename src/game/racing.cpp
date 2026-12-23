@@ -96,6 +96,7 @@ extern const u32 gHudColors[15] = {
 RacingOverlay* gRacingOverlays[4];
 
 
+// Draw "lap / total" from the layout's lap_* elements; the total is left out when showTotal is 0.
 void DrawLapCounter(ILayout* layout, int lap, int total, int showTotal) {
     char num[20];
     char den[20];
@@ -110,18 +111,21 @@ void DrawLapCounter(ILayout* layout, int lap, int total, int showTotal) {
     }
 }
 
+// Slide a 0-1 value up at 1/0.35 per second of world time.
 void FadeIn(f32* alpha) {
     if (GetWorldFrameTime() > 0.0f) {
         *alpha = MinF(*alpha + GetWorldFrameTime() / 0.35f, 1.0f);
     }
 }
 
+// Slide a 0-1 value down at 1/0.35 per second of world time.
 void FadeOut(f32* alpha) {
     if (GetWorldFrameTime() > 0.0f) {
         *alpha = MaxF(*alpha - GetWorldFrameTime() / 0.35f, 0.0f);
     }
 }
 
+// Ease the middle of a 0-1 fade; the ends pass through unchanged.
 f32 FadeCurve(f32 t) {
     f32 r;
     if (0.0f == t || 1.0f == t) {
@@ -142,6 +146,7 @@ TextElem* GetLapBody(int player) {
     return gRacingOverlays[player]->layout->Find("lap_body_0");
 }
 
+// The second lap text element: the widescreen layout has its own, otherwise the lap denominator is used.
 TextElem* GetLapBody1(int player) {
     if (IsWidescreen()) {
         return gRacingOverlays[player]->layout->Find("lap_body_1_ws");
@@ -166,6 +171,9 @@ static inline void PrintTime(TextElem* item, f32 value) {
     DrawTextElementf(item, buf);
 }
 
+// The lap panel on the right. It slides off screen as fade goes to 1. Rows from the top: laps to go (or "last lap"),
+// then label1 / time1 (the best-lap layout row; its label varies with the mode), then label2 / time2; title is not
+// drawn here.
 void RacingOverlay::DrawTimerBox(f32 fade, const char* title, int showLaps, const char* label1,
                                  f32 time1, const char* label2, f32 time2) {
     GartElem box;
@@ -256,6 +264,7 @@ void RacingOverlay::DrawTimerBox(f32 fade, const char* title, int showLaps, cons
     }
 }
 
+// Load the overlay's art, the track map and the layout (one-player or split-screen file), then Reset.
 RacingOverlay::RacingOverlay(int player) {
     gRacingOverlays[player] = this;
     useStartCamera = 0;
@@ -302,6 +311,7 @@ RacingOverlay::~RacingOverlay(void) {
     arrowsArt = 0;
 }
 
+// Request racing camera 0x17 while the time window below holds (useStartCamera picks which window).
 void RacingOverlay::ChooseCamera(void) {
     if (useStartCamera) {
         if (gRaceInfo->time - gRaceInfo->info->start < kRaceStartLeadTime - 0.25f) {
@@ -318,8 +328,10 @@ void RacingOverlay::ChooseCamera(void) {
     }
 }
 
+// Called when the drawn view changes: restart the speed easing from the new truck's speed.
 void RacingOverlay::Enter(void) { speed = gRaceInfo->truck->speedXZ; }
 
+// Ease the shown speed toward the truck's speed; the step is larger the further apart they are (5% to 100% a frame).
 void RacingOverlay::UpdateSpeed(void) {
     f32 k;
     engine_rpm = gRaceInfo->truck->engine_rpm;
@@ -328,6 +340,7 @@ void RacingOverlay::UpdateSpeed(void) {
     speed = Lerp(speed, gRaceInfo->truck->speedXZ, k);
 }
 
+// Pick the panel's title and rows from the race mode and lap stats, then draw it. Mode 1 is qualifying.
 void RacingOverlay::DrawLapInfo(void) {
     char title[64];
     char label1[64];
@@ -386,6 +399,9 @@ int RacingOverlay::IsTimedLap(void) { return 0; }
 
 
 
+// True in the first 5 s of a lap when the last lap time is over 1, or it is the final lap, or qualifying has begun
+// with a lap
+// done; also true once past the final lap.
 int RacingOverlay::ShowLapInfo(void) {
     RaceInfo* race = gRaceInfo;
     int q = (gRaceInfo->mode == 1 && gRaceInfo->stats->lap > 0);
@@ -396,6 +412,8 @@ int RacingOverlay::ShowLapInfo(void) {
 
 enum { STATE_IDLE, STATE_LAP, STATE_TIMED };
 
+// Run the lap panel's state machine: it slides out to show lap info or the timed lap, and back in when no longer
+// wanted.
 void RacingOverlay::UpdateLapInfo(void) {
     int timed = IsTimedLap();
     int show = ShowLapInfo();
@@ -440,6 +458,8 @@ void RacingOverlay::UpdateLapInfo(void) {
     }
 }
 
+// Per-frame overlay draw. gRaceInfo->flags bits pick the parts: 1 lap counter, 2 place, 0x10 damage bar, 0x20 hit bars,
+// 0x40 lap panel, 0x200 wrong way, 0x400 reset, 0x1000 map or progress, 0x2000 standings, 0x4000 score.
 void RacingOverlay::Draw(void) {
     int i;
     if (!gRaceInfo->flags) {
@@ -546,6 +566,7 @@ void RacingOverlay::Draw(void) {
     DrawActionText();
 }
 
+// Draw "reset" and "wrong_way" text; returns whether wrong-way was shown.
 int RacingOverlay::DrawWarnings(void) {
     int wrong;
     if ((gRaceInfo->flags & 0x400) && (gRaceInfo->truck->raceFlags & 0x10)) {
@@ -558,6 +579,7 @@ int RacingOverlay::DrawWarnings(void) {
     return wrong;
 }
 
+// Draw an arrow t (0-1) of the way along a bar; index -1 (inactive car) uses the flipped arrow below the bar.
 void RacingOverlay::DrawMarker(f32 t, int index, f32 x, f32 y, f32 w, f32 h) {
     int valid = index >= 0;
     f32 aw = GetPictureWidth(arrowsArt, 0);
@@ -569,6 +591,7 @@ void RacingOverlay::DrawMarker(f32 t, int index, f32 x, f32 y, f32 w, f32 h) {
     DrawSpriteWithSize(arrowsArt, flip, px, valid ? top : bottom, 0.0f, 0.0f);
 }
 
+// Fallback to the track map: a thin bar with one marker per human player, at its distance over all laps.
 void RacingOverlay::DrawProgress(void) {
     f32 y;
     int n;
@@ -596,6 +619,7 @@ void RacingOverlay::DrawProgress(void) {
     }
 }
 
+// List two places above and two below the player (shifted near the ends), the player's own line in another color.
 void RacingOverlay::DrawStandings(void) {
     int n = GetHumanPlayerCount();
     int place = gRaceInfo->stats->place;
@@ -628,6 +652,7 @@ void RacingOverlay::DrawStandings(void) {
     }
 }
 
+// Draw the two record scores in the score box (uielems.art picture 3) at the right of the player's view.
 void RacingOverlay::DrawScore(void) {
     u8 a;
     u8 b;
@@ -642,6 +667,7 @@ void RacingOverlay::DrawScore(void) {
 
 
 
+// Draw a textured quad strip as the gauge needle at (x, y), rotated by angle; it pivots 14 units in from its tail.
 void RacingOverlay::DrawNeedle(f32 x, f32 y, f32 len, f32 width, f32 angle) {
     ValMatrix frame;
     ValVec3 pts[4];
@@ -681,6 +707,7 @@ inline void Mat3SetEuler(Mat3* m, f32 x, f32 y, f32 z) {
 
 void Mat3FromEuler(Mat3* m, const ValVec3& r) { Mat3SetEuler(m, r.x, r.y, r.z); }
 
+// Temperature gauge: an arc filled to the truck's heat from 225 to 45 degrees, plus a needle; blinks above 0.66.
 void RacingOverlay::DrawHeat(void) {
     f32 heat;
     f32 start = DegToRad(225.0f);
@@ -722,6 +749,7 @@ void RacingOverlay::DrawHeat(void) {
     }
 }
 
+// Blink "Please try again" (on for half of each second) while the driver warning is up; returns 1 when drawn.
 int RacingOverlay::DrawTryAgain(void) {
     int on = (f32)fmod(gRaceInfo->time, 1.0) > 0.5f;
     if (on && gDriverWarningShown) {

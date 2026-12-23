@@ -20,15 +20,15 @@ struct IdealPoint {
         o->y = Lerp(dir.y, next->dir.y, t);
     }
     V2 pos;            // offset 0x0
-    V2 dir;            // offset 0x8
-    u32 ilpos;         // offset 0x10 (16.16)
+    V2 dir;            // offset 0x8: unit vector toward the next point (OffsetIdealLine recomputes it)
+    u32 ilpos;         // offset 0x10 (16.16): position along the line, read from the file
     IdealPoint* next;  // offset 0x14
-    f32 len;           // offset 0x18
-    f32 dist;          // offset 0x1C
+    f32 len;           // offset 0x18: distance to the next point
+    f32 dist;          // offset 0x1C: running distance from the first point
     f32 speed;         // offset 0x20
     f32 curvature;         // offset 0x24
     f32 width;         // offset 0x28
-    f32 lateral_offset;        // offset 0x2C (idealres: lateral)
+    f32 lateral_offset;        // offset 0x2C (idealres: lateral): sideways offset from the reference line
     f32 lon;           // offset 0x30
     u8 type;           // offset 0x34
     u8 section;        // offset 0x35

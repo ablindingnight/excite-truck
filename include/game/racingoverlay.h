@@ -36,26 +36,27 @@ public:
     void DrawHeat(void);
     int DrawTryAgain(void);
 
-    s32 player;  // offset 0x4
-    u8 useStartCamera;     // offset 0x8
-    f32 engine_rpm;    // offset 0xC
-    f32 speed;   // offset 0x10
+
+    s32 player;  // offset 0x4: which player's view this overlay draws
+    u8 useStartCamera;  // offset 0x8: picks which time window ChooseCamera uses
+    f32 engine_rpm;    // offset 0xC: copy of the truck's engine rpm, set by UpdateSpeed
+    f32 speed;   // offset 0x10: truck ground speed eased toward the real value by UpdateSpeed
     s32 unk14;   // offset 0x14
-    s32 view;    // offset 0x18
+    s32 view;    // offset 0x18: view index drawn last frame; Draw calls Enter when it changes
     f32 unk1C;   // offset 0x1C
     u8 unk20;    // offset 0x20
-    s32 state;   // offset 0x24
+    s32 state;   // offset 0x24: lap panel state, 0 idle, 1 lap info, 2 timed lap (see UpdateLapInfo)
     f32 unk28;   // offset 0x28
-    f32 fade;    // offset 0x2C
+    f32 fade;    // offset 0x2C: lap panel slide, 1 = off screen, 0 = fully in
     u8 pad30[0x34 - 0x30];
-    gArtSet* raceInfoArt;  // offset 0x34
-    gArtSet* arrowsArt;    // offset 0x38
-    gArtSet* uiArt;        // offset 0x3C
-    gArtSet* zoneArt;      // offset 0x40
-    s32 zoneTex;      // offset 0x44
-    TrackMap* map;    // offset 0x48
+    gArtSet* raceInfoArt;  // offset 0x34: "race_info.art"
+    gArtSet* arrowsArt;    // offset 0x38: "arrows.art", the progress-bar markers
+    gArtSet* uiArt;        // offset 0x3C: "uielems.art"; picture 3 is the score box
+    gArtSet* zoneArt;      // offset 0x40: "zonetex3.art", the temperature gauge art
+    s32 zoneTex;      // offset 0x44: texture handle of "zonetex3.tex" for the gauge arc and needle
+    TrackMap* map;    // offset 0x48: track map for this player; Draw falls back to DrawProgress without one
     bool units;       // offset 0x4C: synchronized boolean option
-    ILayout* layout;   // offset 0x50
+    ILayout* layout;   // offset 0x50: "raceovr.val" (one player) or "raceovr_2.val" (split screen)
 };
 
 #endif
