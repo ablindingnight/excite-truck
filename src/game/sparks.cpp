@@ -235,7 +235,7 @@ void DrawAllSystems(void) {
 
 // Starts the sequence at the position, noting the time; ignored without a sequence or when 16 are already running.
 void AddExplosionSequence(const ValVec3* pos, FXSequence* seq, f32 scale) {
-    if (seq && (u32)gExplosions.count < 16) {
+    if (seq && gExplosions.count < sizeof(gExplosions.ex) / sizeof(gExplosions.ex[0])) {
         gExplosions.ex[gExplosions.count].t = GetWorldTime();
         gExplosions.ex[gExplosions.count].pos = *pos;
         gExplosions.ex[gExplosions.count].seq = seq;

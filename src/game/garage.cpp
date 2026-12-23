@@ -482,16 +482,6 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
 }
 
 
-// Remembers colour c as the car's body (alt) or trim colour.
-static inline void SaveColor(ColorPick* cp, s32 color_index) {
-    VehicleInfo* vehicle = FindVehicleNamed(cp->chassis, 0);
-    if (gGarageSelections.alt) {
-        GetVehicleColor(vehicle, 0)->body = color_index;
-    } else {
-        GetVehicleColor(vehicle, 0)->trim = color_index;
-    }
-}
-
 // Saves the selected colour for the car and shows it (tint and "UICar:COLOR%d" label).
 static inline void DisplaySelectedColor(ColorPick* cp, VehicleInfo* vehicle) {
     *cp->out = vehicle->colors[cp->sel];
@@ -984,7 +974,13 @@ int ColorPick::Key(int key) {
     case kKeyLeft:
         if (sel > 0) {
             s32 color_index = --sel;
-            SaveColor(this, color_index);
+            // Remember the colour as the car's body (alt) or trim colour.
+            VehicleInfo* vehicle = FindVehicleNamed(chassis, 0);
+            if (gGarageSelections.alt) {
+                GetVehicleColor(vehicle, 0)->body = color_index;
+            } else {
+                GetVehicleColor(vehicle, 0)->trim = color_index;
+            }
             ShowChangedColor(this);
         } else {
             SuppressKeySound();
@@ -994,7 +990,13 @@ int ColorPick::Key(int key) {
     case kKeyRight:
         if (sel < count - 1) {
             s32 color_index = ++sel;
-            SaveColor(this, color_index);
+            // Remember the colour as the car's body (alt) or trim colour.
+            VehicleInfo* vehicle = FindVehicleNamed(chassis, 0);
+            if (gGarageSelections.alt) {
+                GetVehicleColor(vehicle, 0)->body = color_index;
+            } else {
+                GetVehicleColor(vehicle, 0)->trim = color_index;
+            }
             ShowChangedColor(this);
         } else {
             SuppressKeySound();

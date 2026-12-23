@@ -468,9 +468,7 @@ void DrawGroundFansAlpha(void* verts, int nverts, const u16* idx, int n) {
     if (a != gLastGroundTevAlpha) {
         GXColor c;
         c.a = a;
-        c.b = 0xFF;
-        c.g = 0xFF;
-        c.r = 0xFF;
+        c.r = c.g = c.b = 0xFF;
         gLastGroundTevAlpha = a;
         GXSetTevColor(GX_TEVREG0, c);
     }

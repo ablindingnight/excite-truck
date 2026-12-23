@@ -966,11 +966,6 @@ int Recorder::Horn(void) {
 
 }  // extern "C"
 
-struct BallInput {
-    u8 pressed;
-    u8 pad;
-};
-
 extern u8 gDisableLowSpeedSteeringAssist;
 extern u8 gAirliftEnabled;
 extern u8 gAirliftHeld;
@@ -1173,10 +1168,10 @@ void PlayerDriver::ReadControls(void) {
         if (DbgFlag(8)) {
             IBallListener* listener = static_cast<IBallListener*>(FindAssocEntry(index, 0));
             if (listener) {
-                BallInput msg = {0};
-                msg.pressed = input->Horn();
+                u8 msg[2] = {0};
+                msg[0] = input->Horn();
                 if (!body->src->State()->impaired) {
-                    listener->Input(body, &msg.pressed);
+                    listener->Input(body, msg);
                 }
             }
         }

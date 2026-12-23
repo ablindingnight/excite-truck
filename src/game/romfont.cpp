@@ -116,8 +116,8 @@ void DrawWrappedString(int x, int y, const char* str) {
     int col;
     int cy;
     int curX;
-    int sheetX = 0;
-    int sheetY = 0;
+    u32 sheetX = 0;
+    u32 sheetY = 0;
     int width = 0;
     void* sheet = NULL;
     cy = y;
@@ -142,7 +142,7 @@ void DrawWrappedString(int x, int y, const char* str) {
                 continue;
             }
         }
-        OSGetFontTexture(s, &sheet, (u32*)&sheetX, (u32*)&sheetY, (u32*)&width);
+        OSGetFontTexture(s, &sheet, &sheetX, &sheetY, (u32*)&width);
         image = (u8*)sheet;
         for (row = 0; row < 24; row++) {
             py = row + cy;

@@ -22,7 +22,6 @@
 #include <math.h>
 #include "game/vec3_inl.h"
 #include "game/v2ops.h"
-#include "game/nearzero.h"
 
 // Ring radius (name unproven).
 const f32 kMWRingRadius = 325;
@@ -31,8 +30,6 @@ struct MWSpeed {
     s32 f0;
     f32 speed;  // offset 0x4
 };
-
-#define NearZero(x) (FAbs(x) <= FLT_EPSILON)
 
 s32 gMinWorldBodyCount;      // body count
 MWSpeed gMinWorldTargetSpeed;  // target speed
@@ -85,7 +82,7 @@ void KeepBodyOnRing(MassSet* body, f32 speed) {
         d.y = 0.0f;
     }
     len = sqrt(Len2(d.x, d.y));
-    if (!NearZero(len)) {
+    if (!(FAbs(len) <= FLT_EPSILON)) {
         f32 k = kMWRingRadius / len;
         ScaleVector2f(&d, &d, k);
     }
@@ -98,7 +95,7 @@ void KeepBodyOnRing(MassSet* body, f32 speed) {
     V2 t = e;
     Perp(&t);
     len = SqrtF(Len2(t.x, t.y));
-    if (!NearZero(len)) {
+    if (!(FAbs(len) <= FLT_EPSILON)) {
         f32 k = speed / len;
         ScaleVector2f(&t, &t, k);
     }
