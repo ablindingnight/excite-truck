@@ -12,7 +12,7 @@ extern "C" {
 NWC24Err NWC24iFOpenNand(NWC24File* pFile, const char* pPath, u32 mode);
 NWC24Err NWC24iFOpenVF(NWC24File* pFile, const char* pPath, u32 mode);
 
-NWC24Err NWC24iFCloseNand(NWC24File* pFile) DECOMP_DONT_INLINE;
+NWC24Err NWC24iFCloseNand(NWC24File* pFile);
 NWC24Err NWC24iFCloseVF(NWC24File* pFile);
 
 #ifdef __cplusplus
