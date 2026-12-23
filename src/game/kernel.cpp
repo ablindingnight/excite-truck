@@ -102,6 +102,7 @@ void FreeVideoMemory(Video* video) {
     }
 }
 
+// The smallest power of two above x (an exact power of two gives the next one up).
 u32 NextPowerOfTwo(u32 x) { return 1 << (32 - __cntlzw(x)); }
 
 // A colour ramp: column k holds (k - 128, row - 128) in its two channels.
@@ -127,7 +128,7 @@ void FillVideoRampRows(u8* dst, u32 w, u32 pitch) {
     }
 }
 
-// Swizzles linear rows into 4-row tiles of 8 bytes.
+// Swizzles linear rows into tiles of 4 rows by 8 bytes (0x20 bytes per tile), stepping through the source row by row.
 void SwizzleRowsToTiles(u8* dst, const u8* src, int w, u32 h, int bpp) {
     u32 k;
     u32 y;
@@ -160,6 +161,7 @@ int InitVideoTexObj(u32 w, u32 h, int fmt, int wrap, GXTexObj* obj, void* image)
 
 u32 AlignUpTo128(u32 n) { return (n + 0x7F) & ~0x7F; }
 
+// The ramp texture width for width w: w >> 3 rounded up to a multiple of 4, then up to a power of two.
 u32 GetVideoTileCount(u32 w) {
     u32 n = ((w >> 3) + 3) & ~3;
     if (n & (n - 1)) {
@@ -168,6 +170,7 @@ u32 GetVideoTileCount(u32 w) {
     return n;
 }
 
+// Builds one 4-row ramp texture in buf and returns its size in bytes, rounded up to 128.
 u32 BuildVideoRampTexture(u8* buf, GXTexObj* obj, u32* outW, u32* outH, u32 w) {
     u8 tmp[0x800];
     u32 n = GetVideoTileCount(w);
@@ -186,6 +189,9 @@ void BuildVideoRampTextures(Video* video, u8* buf) {
     BuildVideoRampTexture(buf + size, &video->ramp2, &video->rampW2[0], &video->rampW2[1], video->info.cWidth);
 }
 
+// Lays out one frame's planes (luma, alpha, then the two chroma planes, each rounded up to 128 bytes; a plane
+// that is not wanted takes none) and the size of the two ramp textures. Outputs the plane offsets, the size
+// of one frame and the plane pitches.
 void CalculateVideoBufferOffsets(BinkFrameBuffers8011* i, u32* offU, u32* offV, u32* offA, u32* frame, u32* ramps,
                                  u32* lumaW, u32* chromaW) {
     u32 wy;
@@ -221,6 +227,8 @@ void CalculateVideoBufferOffsets(BinkFrameBuffers8011* i, u32* offU, u32* offV, 
     *chromaW = wc;
 }
 
+// Allocates one block for the ramp textures and every frame's planes, points each wanted plane at its place and makes
+// its texture object. Returns 0 (and frees the block) only if the allocation fails; otherwise 1.
 int AllocateVideoFrames(Video* video) {
     u32 offU, offV, offA, frame, ramps, lumaW, chromaW;
     CalculateVideoBufferOffsets(&video->info, &offU, &offV, &offA, &frame, &ramps, &lumaW, &chromaW);
@@ -268,6 +276,10 @@ fail:
     return 0;
 }
 
+// Draws the current video frame as a quad at (x, y), w * sx wide and h * sy high. alpha of 0.99 or more gives vertex
+// alpha 255 and 0.01 or less gives 0; in between it is scaled to 0..255. The planes are combined in four TEV stages
+// using indirect lookups into the two ramp textures; stage 3 multiplies in the vertex alpha (and the frame's own
+// alpha plane when it has one), and the blend is SRCALPHA unless alpha is 255 with no alpha plane.
 void DrawVideoFrame(Video* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f32 alpha) {
     int hasAlpha;
     int a;
@@ -421,6 +433,7 @@ void FlushVideoLumaPlane(Video* video) {
     DCStoreRange(video->info.frames[video->info.current_frame].y.buffer, video->frameSize);
 }
 
+// Clears the busy mark of the frame after the current one (wrapping to 0).
 void ClearNextVideoBusy(Video* video) {
     int next = video->info.current_frame + 1;
     if (next >= video->info.count) {
@@ -436,6 +449,7 @@ void KernelErrorHandler(u16 err) {
     DebugPrint("error_handler(%x)", err);
 }
 
+// Fills the stack below this call with 0x53FFEEDD, 0x7400 bytes on the Wii, and remembers the last word.
 void stack_check(void) {
     u32 here;
 #ifdef __MWERKS__
@@ -452,6 +466,7 @@ void stack_check(void) {
     gStackCheckState.bottom = &gStackCheckState.top[-(n - 1)];
 }
 
+// Finds the deepest word that no longer holds the fill value and logs the usage in K.
 void LogStackUsage(void) {
     u32* top = gStackCheckState.top;
     int size = gStackCheckState.size;
@@ -463,6 +478,7 @@ void LogStackUsage(void) {
     }
 }
 
+// Panics if the last word of the filled area has been overwritten.
 void CheckStackOverrun(void) {
     if (gStackCheckState.bottom && *gStackCheckState.bottom != 0x53FFEEDD) {
         GamePanic("STACK OVERRUN!");
@@ -484,6 +500,9 @@ void SystemConfigEnd(void);
 void ScratchEnd(void);
 void CallHooksEnd(void);
 
+// Brings up the systems in order: OS, video, file, memory, config, stream files, keyboard, background
+// tasks, memory card, profile, pads, SPU, stream banks, MP3, graphics and the HOME menu; then logs the
+// date and starts the stack check task.
 int KernelInit(void) {
     OSInit();
     VIInit();
@@ -515,6 +534,7 @@ int KernelInit(void) {
     return 1;
 }
 
+// Shuts down mostly in the reverse order of KernelInit.
 void ShutdownSystems(void) {
     RemoveBackgroundFunction(CheckStackOverrun);
     LogStackUsage();
@@ -538,6 +558,7 @@ void ShutdownSystems(void) {
     CallHooksEnd();
 }
 
+// Parses the command line and starts up; runs AppMain and shuts down. Reaching the end is a panic.
 int main(void) {
     char cmd[0x100] = {0};
     if (ParseCommandLine(cmd) && KernelInit()) {
@@ -550,6 +571,7 @@ int main(void) {
 
 #define OS_BUS_CLOCK (*(u32*)0x800000F8)
 
+// Milliseconds since the first call (OS_BUS_CLOCK / 4 is the time base rate).
 s32 GetMilliseconds(void) {
     s64 t = OSGetTime();
     if (!gStartTime) {
@@ -558,6 +580,7 @@ s32 GetMilliseconds(void) {
     return (t - gStartTime) / ((OS_BUS_CLOCK / 4) / 1000);
 }
 
+// Microseconds since the first GetMilliseconds call.
 s64 GetMicroseconds(void) {
     s64 t = OSGetTime();
     return ((t - gStartTime) * 8) / ((OS_BUS_CLOCK / 4) / 125000);
@@ -576,6 +599,7 @@ void GetCurrentDate(KDate* date) {
     date->msec = calendar.msec;
 }
 
+// Spins on the microsecond clock for ms milliseconds.
 void BusyWaitMilliseconds(int ms) {
     s64 wait = (s64)ms * 1000;
     s64 start = GetMicroseconds();
@@ -585,12 +609,17 @@ void BusyWaitMilliseconds(int ms) {
     } while (now - start < wait && now >= start);
 }
 
+// Adds a reset callback (at most 16, not checked). It is called with 0 to ask (return 1
+// vetoes) and then with 1 to carry out.
 void RegisterResetCallback(int (*cb)(int, int), const char* name) {
     int i = gResetCallbackCount++;
     gResetCallbacks[i] = cb;
     gResetCallbackNames[i] = name;
 }
 
+// Reset path. First asks every callback in order; a return of 1 cancels. Then calls them with 1 in reverse order and
+// cancels the DVD. Mode 0 restarts (or returns to the menu during a disc error), mode 2 powers down after the Wiimote
+// shuts down, any other mode returns to the menu.
 void ResetSystem(int mode) {
     DebugPrint("resetting system...");
     for (int i = 0; i < gResetCallbackCount; i++) {

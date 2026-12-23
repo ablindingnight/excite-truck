@@ -84,8 +84,10 @@ int gDirectToTrackPlayers = 1;  // players for direct-to-track starts
 
 extern "C" {
 
+// Reads the mirror_mode setting for a difficulty level and event (the parameters are named track and eve).
 int GetMirrorModeSetting(int track, int eve) { return GetDifficultyBool("mirror_mode", track, eve); }
 
+// Starts a blink (StartGxBlink) over a region of the loading screen; the 4:3 and widescreen positions differ.
 void StartLoadingBlink(void) {
     int left = 297;
     int right = 397;
@@ -98,6 +100,8 @@ void StartLoadingBlink(void) {
 
 void SetRaceTrackFromEvent(RaceSetup* setup, int track, int eve);
 
+// Shows the loading screen, unloads the menus, picks the track, builds the DAV map and a reversed copy, and
+// preloads the race with the reversed copy.
 void SetupGameDo(GameDoSetup* setup, int track, int eve, int difficulty) {
     SetUIActive(0);
     ShowKioskLoadScreen(track, eve, difficulty);
@@ -113,6 +117,7 @@ void SetupGameDo(GameDoSetup* setup, int track, int eve, int difficulty) {
     PreloadRace(setup, &rev);
 }
 
+// Unloads the race, ends the car states and brings the menus back.
 void ReturnFromRace(GameDoSetup* setup) {
     UnloadRace(setup);
     EndRaceCarStates(setup, &setup->dav);
@@ -125,6 +130,7 @@ void ReturnFromRace(GameDoSetup* setup) {
     PlayMusicTrack();
 }
 
+// Runs the race and copies the standings to out; with skip set it runs RunSoloRace instead and leaves out alone.
 void RunRaceOrSolo(GameDoSetup* setup, RaceStandings* out, int skip) {
     if (!skip) {
         ResultListener listener;
@@ -137,6 +143,8 @@ void RunRaceOrSolo(GameDoSetup* setup, RaceStandings* out, int skip) {
     }
 }
 
+// Sets up, runs and unloads one event; repeats while terrain edit mode is on. Mirror mode (flag 2)
+// is set when the settings ask for it.
 void RunSinglePlayerEvent(int track, int eve, RaceStandings* out, int difficulty, int skip) {
     int paused = HasPushedMovie();
     if (paused) {
@@ -164,6 +172,7 @@ void RunSinglePlayerEvent(int track, int eve, RaceStandings* out, int difficulty
     }
 }
 
+// Gives each roll call player a driver, pad, vehicle and color.
 void InitializePlayers(void) {
     int n = GetRollCallPlayerCount();
     SetNumPlayers(n);
@@ -179,6 +188,7 @@ void InitializePlayers(void) {
     }
 }
 
+// Loops: choose an event, roll call, race it; ends when no event is chosen.
 void RunMultiplayerEvents(void) {
     s32 track = 0;
     s32 eve = 0;
@@ -200,6 +210,7 @@ int ChooseRaceVehicle(s32* id, s32* vehicle, u32* color, int unused) {
     return dialog_result;
 }
 
+// Single race loop: choose an event and a vehicle, then race.
 void RunPlayerRace(void) {
     LeagueSetPlayerCount(1);
     SetPlayerController(GetLastKeyChannel(), 0);
@@ -265,6 +276,7 @@ void RunEventByIndex(int index, RaceStandings* out) {
 
 void RunEventStart(CareerRun* s) { RunSinglePlayerEvent(s->track, s->index, s->out, s->difficulty, 0); }
 
+// Reads the player count of a direct-to-track start; 0 or more than 4 (either sign) is a fatal error.
 void ValidatePlayerCount(const char* arg) {
     int n = atoi(arg);
     gDirectToTrackPlayers = n;
@@ -273,6 +285,8 @@ void ValidatePlayerCount(const char* arg) {
     }
 }
 
+// Direct-to-track start of one event. A negative player count gives each player the pad of the same number;
+// otherwise they all use the last key channel.
 void GameDoEve(int track, int eve) {
     TrackInfo* track_info = GetTrack(track);
     EventInfo* event_info = FindTrackEvent(track, eve);
@@ -294,6 +308,7 @@ void GameDoEve(int track, int eve) {
     }
 }
 
+// Uses the event's "track" value if it has one, else the track's name.
 void SetRaceTrackFromEvent(RaceSetup* setup, int track, int eve) {
     TrackInfo* track_info = GetTrack(track);
     EventInfo* event_info = FindTrackEvent(track, eve);

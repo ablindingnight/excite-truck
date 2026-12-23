@@ -237,6 +237,8 @@ void Mode6Draw(void) {}
 
 int Mode6Key(int key) { return 0; }
 
+// False for the race, escape menu and volume dash modes; the draw of every other mode runs with the text draw state
+// swapped to 0 and restored afterwards.
 int ShouldSaveTextStateForDraw(void) {
     switch (gCurrentGameMode - gGameModeTable) {
     case kModeRace:
@@ -247,6 +249,8 @@ int ShouldSaveTextStateForDraw(void) {
     return 1;
 }
 
+// True for the escape menu, volume dash and track music modes, which take keys only from gModeOwnerPad (set in
+// SetGameMode from the last key channel, or to the missing pad).
 int GameModeRestrictsInputToOwner(void) {
     switch (gCurrentGameMode - gGameModeTable) {
     case kModeEscapeMenu:
@@ -257,6 +261,7 @@ int GameModeRestrictsInputToOwner(void) {
     return 0;
 }
 
+// Leaves the current mode, enters the new one and remembers the last pad that pressed a key as its owner.
 void SetGameMode(int mode) {
     if (mode != kModeEscapeMenu && mode != kModeVolumeDash && mode != kModeTrackMusic) {
         gGameModeIndex = mode;
@@ -278,6 +283,7 @@ void SetBankVolumesForPause(int x) {
 
 void OnWorldResetOverlays(void) { ResetRaceOverlays(); }
 
+// True if cam is in racing_camera_tab.
 int IsRacingCamera(s32 cam) {
     for (int i = 0; i < gRacingCameraCount; i++) {
         if (cam == racing_camera_tab[i]) {
@@ -292,6 +298,8 @@ void InitRacingCameras(u32 flags) {
     gRacingCameraCount = 1;
 }
 
+// Starts a race: the world, the overlays and menus, then each of the 4 viewports gets its last used racing camera
+// (reset to the first in the table if out of range or not allowed); starts in race mode.
 void gameloop_begin(RaceSetup* setup) {
     ViewCam* view_cam;
     int i;
@@ -341,6 +349,8 @@ void gameloop_begin(RaceSetup* setup) {
     SetScanlineEffect(0);
 }
 
+// Saves each viewport's camera as an option, frees the tedash, track music and volume dashes, the escape menu,
+// overlays, tutorial assets, award display and UI text, and ends the world.
 void gameloop_end(RaceSetup* setup) {
     int i;
     ProfGetMilliseconds();
@@ -362,6 +372,7 @@ void gameloop_end(RaceSetup* setup) {
     EndWorld(setup);
 }
 
+// Starts the post-race physics and fills the standings; counts the races run in a row unless this one was aborted.
 void gameloop_postrace(RaceStandings* res) {
     int i;
     StartPostRacePhysics(1);
@@ -383,6 +394,7 @@ void gameloop_postrace(RaceStandings* res) {
 /* Helper name unproven: unused, so the linker strips the function, while the object keeps its string in .data */
 static const char* InterludeKey(void) { return "interlude_disabled"; }
 
+// Draws the current mode's overlay.
 void DrawActiveGameMode(void) {
     if (gCurrentGameMode->draw) {
         if (ShouldSaveTextStateForDraw()) {
@@ -400,6 +412,8 @@ void DrawGameModeAndPopup(void) {
     DrawPopup();
 }
 
+// Draws the world with the active mode's overlay (and the popup), the whiteout and letterbox
+// bars, the fade, then ends the frame.
 void DrawRaceFrame(void) {
     BeginRenderFrame();
     DrawWorld(1, IsPopupActive() ? DrawGameModeAndPopup : DrawActiveGameMode);
@@ -436,6 +450,9 @@ void EnterVolumeDash(u8 replay) {
     SetVolumeDashCallbacks(HandleVolumeDashChoice, gVolumeDashFromEscape ? DrawGameMode : NULL);
 }
 
+// Escape menu choices: 1 restarts the race (the host asks in a network session), 2 opens the volume
+// dash, 3 quits the race. A client in a network session asks the host to exit. Returns to the previous
+// mode unless the volume dash opened.
 int HandleEscapeMenuChoice(int choice) {
     int resume = 1;
     if (!HandleTutorialMenuChoice(choice)) {
@@ -502,6 +519,10 @@ int HandleVolumeDashChoice(int choice, int key) {
 int HandleCameraKey(int player, int key, s32* cam);
 int HandlePlayer1CameraKey(int key, s32* cam);
 
+// Routes a key: pads with no driver are dropped, then the popup, then (for restricted modes only the owner pad) the
+// mode. Shared keys: Escape opens the escape menu, P toggles pause outside network sessions and the escape menu, Home
+// resets the view target, a few keys do nothing (0x60, Enter, ~, PageUp, PageDown, \\), and any other key goes
+// to the player 1 camera.
 void HandleGameKey(int key, int pad) {
     int player = FindDriverIndex(pad);
     if (player < 0) {
@@ -557,6 +578,8 @@ void HandleGameKey(int key, int pad) {
     }
 }
 
+// Handles each viewport's button events: type 3 toggles the view mode, type 0 steps to the
+// next camera, others go to the overlay.
 void DispatchWorldPlayerButtonEvents(void) {
     ViewCam* view_cam;
     int i;
@@ -589,6 +612,7 @@ void DispatchWorldPlayerButtonEvents(void) {
     }
 }
 
+// Pauses with the HOME button, opens the missing controller menu, reads player input and keys.
 void UpdateGameInput(void) {
     u32 home_active = IsHomeButtonActive();
     if (home_active != gHomeButtonWasActive) {
@@ -631,6 +655,7 @@ void UpdateGameInput(void) {
     }
 }
 
+// Only in the E3 demo: true after 60000 ms without a button press on any pad.
 int IsPlayerSnoozing(void) {
     JoyStatus pad;
     if (OptE3Demo()) {
@@ -657,6 +682,8 @@ int IsPlayerSnoozing(void) {
     return 0;
 }
 
+// One frame: sets the viewports' cameras, updates the world and physics, reads input and ends
+// the race when it is over or aborted.
 void game_loop(void) {
     ViewCam* view_cam;
     int i;
@@ -700,6 +727,7 @@ void ResetRaceFrameStats(void) {
 
 void FinishRaceFrameStats(int frames) {}
 
+// Key 0 steps to the next camera in racing_camera_tab; F1 to F7 and two other keys pick a camera directly.
 int HandleCameraKey(int player, int key, s32* cam) {
     int n;
     int found;
@@ -751,6 +779,8 @@ int HandleCameraKey(int player, int key, s32* cam) {
 
 int HandlePlayer1CameraKey(int key, s32* cam) { return HandleCameraKey(0, key, cam); }
 
+// Runs a race: the inner loop repeats while a retry is chosen, then a chosen replay is run, and the outer loop
+// repeats while a restart is requested. The listener gets Begin once, End after each run and Finish at the end.
 void RunRace(RaceSetup* setup, GameListener* listener) {
     int terrEdit = IsTerrainEditMode();  // terrpick: start in the terrain editor (always 0)
     RaceStandings result;
@@ -809,6 +839,7 @@ void RunRace(RaceSetup* setup, GameListener* listener) {
     gameloop_end(setup);
 }
 
+// Runs a race with only the player's car in it.
 void RunSoloRace(RaceSetup* setup) {
     RaceSetupData copy;  // the game calls no RaceSetup constructor here
     copy = *setup;
@@ -833,6 +864,7 @@ void DrawDemoText(void) {
     ResetTevAlpha();
 }
 
+// Sets the camera for the next frame; player -1 means every viewport.
 void SetRacingCamera(s32 cam, int player) {
     if (player == -1) {
         for (int i = 0; i < 4; i++) {

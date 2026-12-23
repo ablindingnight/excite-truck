@@ -40,10 +40,12 @@ void ReleaseTextureHandle(s32* handle) {
     }
 }
 
+// World x and z (-512 to 511) map to weight map pixels 0 to 511, two world units to a pixel; z is flipped.
 short WorldToWeightPixelX(short x) { return (x + 512) / 2; }
 
 short WorldZToWeightMapY(short z) { return 511 - (z + 512) / 2; }
 
+// Writes the new weight of each layer that changed at this position into its texture.
 void WriteLayerWeightPixels(short x, short z, const u8* weights, const u8* old) {
     int px = WorldToWeightPixelX(x);
     int pz = WorldZToWeightMapY(z);
@@ -55,6 +57,7 @@ void WriteLayerWeightPixels(short x, short z, const u8* weights, const u8* old) 
     }
 }
 
+// Packs three layers into the low, next and third bytes of each pixel of a 512 by 512 .tga named after name.
 void SaveWeightImage(const char* name, int base) {
     SimpleTGA* img = CreateSimpleTGAImage(512, 512);
     if (img) {
@@ -82,6 +85,7 @@ void SaveWeightImage(const char* name, int base) {
     }
 }
 
+// Loads matmap_b/g/r.tex for layers 0 to 2 and matmap2_b/g/r.tex for layers 3 to 5; a missing one is a fatal error.
 void LoadLayerWeightMaps(void) {
     int i;
     const char* chans;
@@ -108,6 +112,8 @@ void ReleaseLayerWeightTextures(void) {
     }
 }
 
+// The layer's weight (0 to 255) at a world position. With fixed weights it is 255 for layer 1 and 0 for the others.
+// When the layer's texture is loaded, outside the map layer 2 gives 255 and the others 0.
 u32 GetLayerWeight(short x, short z, int layer) {
     if (gLayerWeightsFixed) {
         return layer == 1 ? 0xFF : 0;
@@ -127,6 +133,7 @@ u32 GetLayerWeight(short x, short z, int layer) {
     return w;
 }
 
+// Logs every pixel where the six weights do not add up to 255.
 void CheckWeightMapSums(void) {
     for (int x = 0; x < 512; x++) {
         for (int z = 0; z < 512; z++) {
@@ -163,6 +170,9 @@ void CheckWeightSum(const u8* w, int adj) {
 
 u8 RepeatHighNibble(u8 v) { return (v & 0xF0) | (v >> 4); }
 
+// Repeats each weight's high nibble in its low nibble. If the sum is not 255, the difference goes to
+// w[layer] when it can take it (a shortfall is added, an excess taken); otherwise the excess is taken from
+// layers 0 to 5 in order, skipping keep.
 void NormalizeLayerWeights(u8* w, int layer, int keep) {
     for (int i = 0; i < 6; i++) {
         w[i] = RepeatHighNibble(w[i]);
@@ -202,6 +212,9 @@ static inline void ReadLayers(u8* cur, short x, short z) {
 // function used them here.
 static f32 Clamp0(f32 f) { return (f < 0.0f) ? 0.0f : f; }
 
+// Editor brush: blends the weights at the position toward value for the layer by strength, keeping the water layer's
+// weight, and returns 1 whenever the checks pass. Does nothing on the water layer itself, outside the map, or where
+// the water layer's weight is 0x80 or more.
 int PaintLayerWeight(short x, short z, int layer, u8 value, f32 strength) {
     int done = 0;
     int locked = GetWaterLayer();

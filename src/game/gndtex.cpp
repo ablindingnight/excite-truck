@@ -41,6 +41,7 @@ extern "C" {
 
 }
 
+// The GX write-gather pipe: vertex and index data written here goes straight to the GPU.
 union WGPipe {
     u8 uc;
     u16 us;
@@ -100,6 +101,7 @@ Batch gGroundModelBatch;
 
 extern "C" {
 
+// Alpha test from the first ground texture's alpha reference.
 void SetupTextureAlphaTest(void) {
     gGroundTwoPass = 0;
     GXTex* t = gGroundTextures[0];
@@ -107,6 +109,7 @@ void SetupTextureAlphaTest(void) {
     GXSetAlphaCompare(GX_GREATER, t->alphaRef, GX_AOP_OR, GX_NEVER, 0);
 }
 
+// Which bound textures a mode uses: mode 0 one, mode 2 two, mode 1 three.
 void GetGroundLayerTextures(GXTex** out, int mode) {
     switch (mode) {
     case 0:
@@ -180,6 +183,8 @@ void LoadGroundTexMatrix(void) {
     GXLoadTexMtxImm(m, GX_TEXMTX0, GX_MTX_2x4);
 }
 
+// Binds each layer's texture (and obj2 to the next map when it has alpha) and its TEV
+// order; returns the number of stages.
 int SetupGroundLayerStages(GXTex** layers, int mode) {
     int stage = 0;
     int map = 0;
@@ -201,6 +206,7 @@ int SetupGroundLayerStages(GXTex** layers, int mode) {
     return stage;
 }
 
+// Sets up the TEV and texture coordinates for the bound layers; the work is done only when the setup is marked dirty.
 void SetupGroundTextureRendering(int mode) {
     if (gGroundTevDirty) {
         gGroundTevDirty = 0;
@@ -248,6 +254,7 @@ void SetupGroundTextureRendering(int mode) {
     }
 }
 
+// The first layer replaces what is below (dest factor zero) and the others add to it; skipped in the depth prepass.
 void SetGroundLayerBlend(int first) {
     if (gGroundDepthPrepass) {
         return;
@@ -334,6 +341,7 @@ void ClearGroundVertexArray(void) {
     gBoundGroundVertCount = 0;
 }
 
+// Binds a texture to slot i and counts the leading non-empty slots (at most 3) as the layers in use.
 void SetGroundTextureSlot(int i, GXTex* t) {
     if (t) {
         t->lastFrame = gGxFrame;
@@ -370,6 +378,8 @@ void EndGroundMaterial(void) {
     ResetTevSwapModes();
 }
 
+// Draws triangle fans from an index list in which each fan is a count followed by that many
+// indices; n is the total number of entries.
 void DrawGroundFans(const u16* idx, int n) {
     while (n > 0) {
         u16 vertex_count = *idx++;
@@ -381,6 +391,7 @@ void DrawGroundFans(const u16* idx, int n) {
     }
 }
 
+// Draws one ground layer; in the depth prepass it draws again with color writes off.
 void DrawGroundLayer(void* verts, int nverts, const u16* idx, int n, int first, int layer) {
     SetupTextureMatrices(gGroundDepthPrepass);
     SetGroundLayerBlend(first);
@@ -433,6 +444,7 @@ void DrawVertexStrip(void* verts, int nverts, const u16* idx, int n) {
     }
 }
 
+// Starts the ocean material with a base texture and the one given.
 void BeginOceanMaterial(s32 tex) {
     BeginGroundTextureState();
     LoadOceanTextureMatrix();
@@ -448,6 +460,7 @@ void EndOceanMaterial(void) {
     EndOceanTev();
 }
 
+// Draws fans with a constant alpha taken from gBoneVectors[1].z, rounded and clamped to 0..255.
 void DrawGroundFansAlpha(void* verts, int nverts, const u16* idx, int n) {
     SetupVertexAttributes(verts, nverts);
     f32 opacity = gBoneVectors[1].z;
@@ -475,6 +488,7 @@ void DrawGroundFansAlpha(void* verts, int nverts, const u16* idx, int n) {
 
 Surf* fn_802DC628(Surf* m) { return m; }
 
+// Takes the texel data of the first ground texture for CPU lighting; panics unless it is 512 wide and in format 6.
 void SetCpuLightTexture(void) {
     GXTex* t = gGroundTextures[0];
     if (GXGetTexObjFmt(&t->obj) != 6) {
@@ -486,6 +500,7 @@ void SetCpuLightTexture(void) {
     gLightmapTexels = (u8*)GXGetTexObjData(&t->obj) + 0x80000000;
 }
 
+// Reads one texel (x, y) of the 512 wide texture from its 4 by 4 tiles.
 u32 ReadGroundTexel(int x, int y) {
     u16* p = (u16*)(gLightmapTexels + ((x / 4) + (y / 4) * 128) * 64 + ((x % 4) + (y % 4) * 4) * 16 / 8);
 #ifdef __MWERKS__
@@ -496,6 +511,8 @@ u32 ReadGroundTexel(int x, int y) {
 #endif
 }
 
+// Starts drawing models over the ground. Batching is used when the model's format is 0x1D; otherwise the lighting
+// comes from the lightmap by CPU (when the first texture is 512 wide) or a texture matrix.
 void BeginGroundModelBatch(Surf* model, s32 tex) {
     BeginGroundTextureState();
     gLastGroundModel = 0;
@@ -590,6 +607,8 @@ void EndGroundModelBatch(void) {
     ClearGroundVertexArray();
 }
 
+// Draws one model. Batched ones are queued and flushed when the list is full; others are lit from the texel under the
+// model's x, z position (CPU) or a texture matrix built from it.
 void DrawGroundModel(Surf* model, const ValMatrix* xf, f32 alpha) {
     if (gGroundModelBatching) {
         gGroundModelBatch.model = model;
@@ -649,6 +668,7 @@ void DrawGroundModel(Surf* model, const ValMatrix* xf, f32 alpha) {
 
 static inline f32 Log2(f32 x) { return log2(x); }
 
+// Starts a water material; unless ind is -2 it sets up the indirect texture (ripple) scaled by scale.
 void BeginWaterMaterial(s32 target, s32 ind, f32 scale, f32 uvScale, s32 tex, u32) {
     gGroundTexUvScale = uvScale;
     BeginGroundTextureState();
@@ -691,6 +711,7 @@ void BeginWaterMaterial(s32 target, s32 ind, f32 scale, f32 uvScale, s32 tex, u3
     GXSetTevColor(GX_TEVREG1, c);
 }
 
+// Ends the water material and switches the indirect stages off.
 void EndWaterMaterial(void) {
     if (gWaterRippleOn) {
         ClearIndirectTexture();
@@ -702,6 +723,7 @@ void EndWaterMaterial(void) {
     GXSetTevDirect(GX_TEVSTAGE0);
 }
 
+// Draws count triangle indices from the vertex array (each index is also used for the color and texture coordinates).
 void DrawWaterGeometry(TVtx* verts, int n, const u16* idx, int count) {
     GXSetArray(GX_VA_POS, &verts->pos, (u8)sizeof(TVtx));
     GXSetArray(GX_VA_CLR0, &verts->color, (u8)sizeof(TVtx));

@@ -49,6 +49,7 @@ static inline void Perp(V2* v) {
 
 extern "C" {
 
+// A frame at a random angle on the ring (radius 325), 4 above the ground there.
 void GetRandomRingFrame(ValMatrix* ring_frame) {
     f32 a = GetRandomFloatInRange(0, 0.0f, 6.2831855f);
     V2 d;
@@ -64,6 +65,10 @@ void GetRandomRingFrame(ValMatrix* ring_frame) {
     PSVECCrossProduct(&ring_frame->rot.z, &ring_frame->rot.x, &ring_frame->rot.y);
 }
 
+// Puts the body back on the ring in x and z and sets its horizontal velocity to speed around the ring. Sets its spin
+// about y from its z axis against the radial direction; when more than 1.5 above the ground it also adds
+// axisX * u^3 + axisZ * v^3 (u is the ground normal's dot with its z axis, v minus its dot with its x axis) and damps
+// the spin by 0.98.
 void KeepBodyOnRing(MassSet* body, f32 speed) {
     RVec3 p(body->pos.x, body->pos.y, body->pos.z);
     ValVec3 velocity;
@@ -142,6 +147,7 @@ void ShutdownMinWorld(void) {
     gMinWorldBodyCount = 0;
 }
 
+// Adds a body with the default car setup and drops it on the ring.
 void CreateMinWorldCar(void) {
     int i = gMinWorldBodyCount++;
     AddMassListCar();
@@ -160,6 +166,8 @@ void ReleaseMinWorld(void) {
     gMinWorldBodyCount--;
 }
 
+// Keeps every body on the ring, runs PostUpdateAllCars, then copies each body's frame, velocities, wheel angles (0 to
+// 2 pi) and wheel heights into its slot.
 void UpdateMinWorldSlots(void) {
     ContactSet* w;
     MassSet* bodies;
@@ -201,6 +209,8 @@ void UpdateMinWorldSlots(void) {
     MassListPostStep();
 }
 
+// Adds 1.5 * dt to the step accumulator and runs one step for each 0.0192 it holds (rounded up); after the 11th step
+// it zeroes the accumulator and warns once.
 void UpdateMinWorld(f32 dt) {
     int n = 0;
     gMinWorldStepTime = gMinWorldStepTime + 1.5f * dt;
@@ -220,6 +230,8 @@ void UpdateMinWorld(f32 dt) {
 
 void GetMinWorldSlot(int i, MinWorldSlot* out) { *out = gMinWorldSlots[i]; }
 
+// Applies the car's setup; a slot with no valid body gets a ring frame, else the body is
+// reset 3 above the ground where it is.
 void SetupMinWorldCar(int i, const CarSetup* car) {
     gMinWorldSlots[i].model_offset = car->modelOffset;
     ApplyCarSetupToPhysics(i, car);

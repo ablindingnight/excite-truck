@@ -18,6 +18,7 @@ void SortArray(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*)
 }  // extern "C"
 
 
+// What a base chassis needs for its special chassis: races run or AAA grades (either is enough).
 struct UnlockReq {
     s32 races_run;        // offset 0x0
     s32 aaas;             // offset 0x4
@@ -38,6 +39,7 @@ struct ChassisTable {
 FixedSimpleArray<Unlockable, 32> gUnlockables;
 ChassisTable gChassisUnlocks;
 
+// The current slot's points (GetCurrentSlotPoints).
 s32 GetExcitePoints(void) {
     return GetCurrentSlotPoints();
 }
@@ -46,6 +48,7 @@ s32 GetCarPoints(void) {
     return AchievementsGet(0);
 }
 
+// Sort order: fewer points first, ties by order in the file.
 int CompareUnlockables(const void* a, const void* b) {
     const Unlockable* left = (const Unlockable*)a;
     const Unlockable* right = (const Unlockable*)b;
@@ -57,6 +60,7 @@ int CompareUnlockables(const void* a, const void* b) {
     return d;
 }
 
+// Reads each unlock entry node of unlock.val (type, name, points) and sorts by points.
 void LoadUnlockables(void) {
     Unlockable* u;
     int order;
@@ -97,6 +101,7 @@ static inline UnlockReq* FindUnlockReq(const char* name) {
     return i < 0 ? NULL : &gChassisUnlocks.list[i].req;
 }
 
+// Reads a special_chassis node: base_chassis, races_run, AAAs and the special chassis name.
 static inline void LoadChassisReq(ValueNode* node) {
     ChassisUnlock*c;
     int idx;
@@ -131,6 +136,8 @@ s32 GetExcitePoints2(void) {
     return GetExcitePoints();
 }
 
+// True when everything is unlocked or the entry is not listed; otherwise true when the entry's points are reached or
+// it is flagged unlocked. Cars compare with GetCarPoints (AchievementsGet 0), all other types with the excite points.
 BOOL IsUnlocked(const char* type, const char* name) {
     s32 points;
 
@@ -156,6 +163,7 @@ BOOL IsUnlocked(const char* type, const char* name) {
     return TRUE;
 }
 
+// Loads common.res/unlock.val and reads the unlockables and special chassis.
 void UnlocksInit(void) {
     gUnlockTable = LoadValueTable("common.res/unlock.val");
     LoadUnlockables();
@@ -172,6 +180,7 @@ BOOL IsCarUnlocked(const char* name) {
     return IsUnlocked("car", name);
 }
 
+// The points of the MAX_EXCITE_POINTS entry; it is a fatal error if there is none.
 s32 GetMaxExcitePoints(void) {
     const char* type = "MAX_EXCITE_POINTS";
 
@@ -204,6 +213,8 @@ const char* GetSpecialChassis(const char* name) {
     return NULL;
 }
 
+// A special chassis is unlocked once the base chassis has enough races run or AAA grades
+// (AchievementsGetModelStat 0 and 1).
 BOOL IsSpecialChassisUnlocked(const char* name) {
     UnlockReq* req = FindUnlockReq(name);
 
@@ -229,6 +240,7 @@ BOOL GetUnlockReq(const char* name, s32* races_run, s32* aaas) {
     return FALSE;
 }
 
+// Text saying why the special chassis unlocked: the AAA grades first, then races run, else congratulations.
 const char* GetUnlockReason(const char* name) {
     UnlockReq* req = FindUnlockReq(name);
 
@@ -249,6 +261,7 @@ extern "C" BOOL IsUnlockAllEnabled(void) {
     return FALSE;
 }
 
+// True when every CAR unlockable that has a special chassis has it unlocked.
 BOOL AllExtremeCarsUnlocked(void) {
     for (int i = 0; i < GetUnlockableCount(); i++) {
         Unlockable* u = GetUnlockable(i);
@@ -265,6 +278,7 @@ BOOL AllExtremeCarsUnlocked2(void) {
 }
 
 
+// The all-extremes chassis: unlocked when all are, or when the career is complete.
 BOOL IsExtremeChassisUnlocked(void) {
     if (gAllUnlocked) {
         return TRUE;
@@ -287,6 +301,7 @@ const char* GetExtremeUnlockReason(void) {
     }
 }
 
+// True when everything is unlocked or career path 2 is done.
 BOOL IsCareerComplete(void) {
     if (gAllUnlocked) {
         return TRUE;

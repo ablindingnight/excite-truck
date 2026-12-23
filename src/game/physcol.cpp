@@ -24,6 +24,8 @@
 
 typedef int (*RayFilter)(s32 id);
 
+// A ray (from, dir) for the static collision trees; t is the distance of the nearest hit
+// so far and filter may skip surfaces.
 struct RayQuery {
     RVec3 from;         // offset 0x0
     RVec3 dir;          // offset 0xC
@@ -51,6 +53,8 @@ static inline void CollideShapes(CollVolume* volume, CollShape* shape) {
     }
 }
 
+// Collides every shape of the other volume against the first volume's parts;
+// skipped when both start with surface 0x72.
 void CollideVolumes(CollVolume* volume, CollVolume* other_volume) {
     CollShape* shape;
     int j;
@@ -81,6 +85,7 @@ void LoadTrackSolution(void) { gTrackSolGroup = LoadSolFile("track.sol"); }
 
 void SetGameSolGroup(SolGroup* group) { gGameSolGroup = group; }
 
+// Sets the active flag, calls NotifySolGroupAdded on the track and game groups and passes them to InitAiObstacles.
 void StartTrackCollision(void) {
     gTrackCollisionActive = 1;
     SolGroup* group[2];
@@ -114,6 +119,8 @@ void EnableTrackCollision(void) {
 }
 
 
+// Walks the group's quadtree down to the volume's position (scaled by 10), colliding the
+// enabled objects of each node on the way.
 static inline void QuadCollide(SolGroup* group, CollVolume* volume, f32 scale) {
     int x = (int)(scale * volume->mtx.pos.x);
     int z = (int)(scale * volume->mtx.pos.z);
@@ -158,6 +165,8 @@ static inline void QuadCollide(SolGroup* group, CollVolume* volume, f32 scale) {
     }
 }
 
+// Updates every shape's position, then collides each volume with the volumes in its neighbouring cells (a pair is
+// collided once, by address order; inactive ones always) and with both static trees.
 void CollidePhobs(CollVolume** list, int n) {
     for (int i = 0; i < n; i++) {
         CollVolume* p = list[i];
@@ -192,6 +201,7 @@ void CollidePhobs(CollVolume** list, int n) {
     }
 }
 
+// Same walk as QuadCollide, for a ray starting at from.
 static inline void QuadRay(SolGroup* group, const RVec3* from, RayQuery* query, f32 scale) {
     int x = (int)(scale * from->x);
     int z = (int)(scale * from->z);
@@ -236,6 +246,9 @@ static inline void QuadRay(SolGroup* group, const RVec3* from, RayQuery* query, 
     }
 }
 
+// Casts a ray from from to to and returns 1 on a hit with the hit position, normal, surface and body (body 0 for
+// static ones). If |dir.y| is above 0.9 it tests the active objects in the nearby cells and the quadtrees; otherwise
+// it tests every active object in list and every enabled static one. The track mesh is tested last.
 int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3* outNormal, s32* outSurf,
                         CollVolume** outBody, CollVolume** list, int n, RayFilter filter) {
     RVec3 d;

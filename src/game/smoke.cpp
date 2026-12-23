@@ -51,6 +51,8 @@ public:
     PartSys* fire;      // offset 0x68
 };
 
+// Per-car exhaust state: t counts up to 1 for the next puff, idx steps through gExhaustSmokeOrder, count is the car's
+// exhaust parts, burst is a decaying amount and part is the exhaust part the dark puffs come from.
 struct ExhaustState {
     f32 t;        // offset 0x0
     u32 idx;      // offset 0x4
@@ -86,6 +88,7 @@ public:
     PartSys* large;  // offset 0x4
 };
 
+// A steam point on a car: position and direction in the car's frame.
 struct RadiatorPoint {
     ValVec3 pos;  // offset 0x0
     ValVec3 dir;  // offset 0xC
@@ -127,6 +130,7 @@ extern "C" {
 
 void UpdateSmokeEffects(const EfxEntry* car_entry, int n);
 
+// Creates the four smoke managers and hooks UpdateSmokeEffects into the effects update.
 void InitializeSmokeSystems(void) {
     gEngineSmokeManager = new ("engine smoke man") EngineSmokeMan;
     gMiscSmokeManager = new ("misc smoke man") MiscSmokeMan;
@@ -159,16 +163,19 @@ void UpdateSmoke(void) {
     }
 }
 
+// Emits one particle of the shared large fire smoke at the position and velocity.
 void SpawnLargeFireSmoke(const ValVec3* position, const ValVec3* velocity) {
     EmitParticles(gMiscSmokeManager->large, position, velocity);
 }
 
+// Same for the small fire smoke.
 void SpawnSmallFireSmoke(const ValVec3* position, const ValVec3* velocity) {
     EmitParticles(gMiscSmokeManager->small, position, velocity);
 }
 
 void SpawnExplosionSmoke(const void*, const ValVec3*, f32) {}
 
+// For each active car closer than 10000, updates the engine, exhaust and radiator smoke for its state.
 void UpdateSmokeEffects(const EfxEntry* car_entry, int n) {
     if (FAbs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
@@ -199,6 +206,8 @@ EngineSmokeMan::~EngineSmokeMan(void) {
     DestroyParticleSystem(light);
 }
 
+// Emits at the car's engine position: light smoke in state 2, heavy smoke in states 6
+// and 7, fire smoke in states 10 and 11.
 void EngineSmokeMan::Update(int i, int state) {
     if (state == 2) {
         const EfxCar* c = GetEfxCar(i);
@@ -221,6 +230,7 @@ void EngineSmokeMan::Update(int i, int state) {
     }
 }
 
+// Each car's engine position: the "engine" arm of its effect info, else (0, 2, 0).
 void EngineSmokeMan::InitPos(void) {
     ValVec3* p = pos;
     for (int i = 0; i < GetEfxCarCount(); p++, i++) {
@@ -333,6 +343,9 @@ ExhaustSmokeMan::~ExhaustSmokeMan(void) {
 
 void ExhaustSmokeMan::Reset(void) { Clear(); }
 
+// While a burst is above 0.05, emits dark puffs from one part (the puff rate follows the burst) and
+// multiplies the burst by 0.75 each call; otherwise emits a light puff from the next exhaust part
+// in gExhaustSmokeOrder every 2 calls.
 void ExhaustSmokeMan::Update(int i) {
     ExhaustState* s = &cars[i];
     if (s->count >= 1) {
@@ -415,6 +428,8 @@ void ExhaustSmokeMan::InitDark(void) {
     dark = CreateParticleSystem(&e, "dark exhaust", gSmokeTextureName);
 }
 
+// Emits at the exhaust part's position, rotated and offset by the car's pose (world space), with the car's
+// velocity plus 1.75 along the part's y axis.
 void ExhaustSmokeMan::Emit(PartSys* emitter, int car, int part) {
     const EfxCar* smoke_car = GetEfxCar(car);
     const ValMatrix* exhaust_frame = GetCarExhaustFrame(GetEffectInfo(car), part);
@@ -513,6 +528,7 @@ void RadiatorSmokeMan::Reset(void) {
     }
 }
 
+// In state 3 picks one random radiator point and emits from it every call; leaving the state clears it.
 void RadiatorSmokeMan::Update(int i, int state) {
     RadiatorCar* c = &cars[i];
     if (state == 3 && !c->cur && c->count > 0) {
@@ -554,6 +570,7 @@ void RadiatorSmokeMan::InitEmitter(void) {
     emitter = CreateParticleSystem(&e, "radiator smoke", gSmokeTextureName);
 }
 
+// Reads each car's "radiator" points (count, then arm and dir of each); a car without the key has none.
 void RadiatorSmokeMan::InitCars(void) {
     EfxInfo* model;
     cars = new ("smoke car tab") RadiatorCar[GetEfxCarCount()];
@@ -578,6 +595,7 @@ void RadiatorSmokeMan::InitCars(void) {
 
 RadiatorCar::RadiatorCar(void) {}
 
+// Emits at the chosen radiator point with its direction scaled by 0.7, added to the car's velocity.
 void RadiatorSmokeMan::Emit(int i) {
     const EfxCar* c = GetEfxCar(i);
     const RadiatorPoint* pt = cars[i].cur;

@@ -43,6 +43,9 @@ u8 gHasTrackResource;               // resource track used
 u8 gHasTrackWeather;               // weather track used
 EventInfo* gRaceEventInfo;
 
+// Fills each car's vehicle and driver names and type: computer, or player (with the player number in the low 2 bits
+// of flags) when the driver belongs to a league player. Option bit 0x1000 turns the second half into trailers and
+// 0x400 appends one trailer car per car.
 void FillCarDefs(RaceSetup* setup) {
     CarDef* s;
     CarDef tmp;
@@ -89,6 +92,7 @@ void FillCarDefs(RaceSetup* setup) {
     }
 }
 
+// Takes the driver and vehicle of each car from the map.
 void FillCarsFromDavMap(RaceSetup* setup, const DAVMap* map) {
     CarDef* car_def;
     RaceCars* list = &setup->cars;
@@ -108,6 +112,8 @@ void ForCarResource(void (*fn)(const char* name), const char* car) {
     fn(name);
 }
 
+// Panics if the event's weather value differs (ignoring case) from the "res" value of the "weather" node in
+// weather.val ("none" if the file is missing).
 void CheckWeatherResource(void) {
     const char* contest = gRaceEventInfo->node->GetValue("weather");
     const char* res = "none";
@@ -153,6 +159,8 @@ void WaitForTrackResources(void) {
     }
 }
 
+// Builds the file names: <track>.trk, <track>_<resource>.trk if the event has a resource (else <track>.trk), and
+// <track>_<weather>.trk if the weather is not "none". Starts the race sound samples and the speech bank loading.
 void PreloadTrack(RaceSetup* setup) {
     fn_802E3D00();
     SafeSprintf(gTrackFileName, sizeof(gTrackFileName), "%s.trk", setup->track);
@@ -215,6 +223,7 @@ void ReleaseCarResources(RaceSetup* setup) {
 
 void CheckRaceWeather(void) { CheckWeatherResource(); }
 
+// Starts loading everything for a race: the track, each car's .car resource, the overlays and the music.
 void PreloadRace(RaceSetup* setup, DAVMap* map) {
     PreloadTrack(setup);
     QueueRaceTrackRes(setup);
@@ -227,6 +236,7 @@ void PreloadRace(RaceSetup* setup, DAVMap* map) {
     MarkRaceMusicReady(setup);
 }
 
+// Releases the overlay, car and track resources, the race samples and the speech bank.
 void UnloadRace(RaceSetup* setup) {
     ReleaseResourceSet("overlays.res");
     ReleaseCarResources(setup);

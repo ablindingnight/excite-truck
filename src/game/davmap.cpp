@@ -28,6 +28,7 @@
 typedef FixedSimpleArray<s32, MAX_LIST> IdList;
 typedef FixedSimpleArray<u32, MAX_LIST> ColorList;
 
+// Swaps each entry with an entry picked at random by RandomInt(1, count).
 template <class T, int N>
 void Shuffle(FixedSimpleArray<T, N>* list) {
     for (int i = 0; i < list->count; i++) {
@@ -40,6 +41,7 @@ s32 gForcedRacers;           // forced racer count
 u8 gUseDefaultColors;            // -default_colors
 char gForceChassis[0x40];    // forced chassis
 
+// Warns when a player's vehicle has no car class (class 6, which the message calls unclassified).
 void CheckVehicleClass(s32 vehicle) {
     const char* chassis = FindVehicle(vehicle)->chassis;
 
@@ -48,6 +50,7 @@ void CheckVehicleClass(s32 vehicle) {
     }
 }
 
+// Appends a driver and a vehicle; the two lists grow together.
 void DAVMap::Add(s32 driver, s32 vehicle) {
     drivers[num_drivers++] = driver;
     vehicles[num_vehicles++] = vehicle;
@@ -63,6 +66,7 @@ void SetDriverColorFromVehicle(s32 driver, s32 vehicle) {
     SetDriverColor(driver, v->colors[v->default_color]);
 }
 
+// Starts the map with every player's driver and chosen vehicle.
 void AddPlayers(DAVMap* map) {
     int n = GetNumPlayers();
 
@@ -97,6 +101,7 @@ BOOL MapHasDriver(s32 id, DAVMap* map) {
     return ListContains(id, map->drivers, map->num_drivers);
 }
 
+// All drivers not already in the map, shuffled.
 void CollectDrivers(IdList* list, DAVMap* map) {
     for (int i = 0; i < GetNumDrivers(); i++) {
         s32 id = GetDriver(i)->id;
@@ -107,6 +112,7 @@ void CollectDrivers(IdList* list, DAVMap* map) {
     Shuffle(list);
 }
 
+// All vehicles that are not already in the map (by id or base) and have none of flags 2, 4 or 8, shuffled.
 void CollectVehicles(IdList* list, DAVMap* map) {
     for (int i = 0; i < GetNumVehicles(); i++) {
         VehicleInfo* vehicle = GetVehicle(i);
@@ -124,6 +130,7 @@ void CollectVehicles(IdList* list, DAVMap* map) {
     Shuffle(list);
 }
 
+// The colors of vehicle 0, minus the colors of the drivers already in the map, shuffled.
 void CollectColors(ColorList* list, DAVMap* map) {
     VehicleInfo* vehicle = GetVehicle(0);
 
@@ -140,6 +147,7 @@ void CollectColors(ColorList* list, DAVMap* map) {
     Shuffle(list);
 }
 
+// Picks n AI racers by walking the three shuffled lists (drivers, vehicles, colors) in step, wrapping with modulo.
 void BuildAIMap(DAVMap* map, int n, DAVMap* players) {
     map->num_drivers = map->num_vehicles = 0;
     if (n > 0) {
@@ -174,6 +182,8 @@ BOOL IsSinglePlayer(void) {
     return GetNumPlayers() == 1;
 }
 
+// Racer count for a track: the forced count (at least the player count) if set; the player count in a multiplayer
+// game; in single player the largest driver count among the track's events.
 int GetNumRacers(s32 track) {
     if (gForcedRacers != 0) {
         int n = GetNumPlayers();
@@ -195,6 +205,7 @@ int GetNumRacers(s32 track) {
     }
 }
 
+// If the track's force_chassis (or the command line chassis) is set, every vehicle in the map becomes that chassis.
 void ApplyForceChassis(DAVMap* map, s32 track) {
     const char* chassis = GetTrack(track)->node->GetString("force_chassis", gForceChassis);
 
@@ -206,6 +217,8 @@ void ApplyForceChassis(DAVMap* map, s32 track) {
     }
 }
 
+// If the track has a vehicle_map node, sets vehicles from it: player_vehicle for the players, otherwise carN (N is
+// the map slot, from 1) or default_vehicle. A name of "*" leaves the vehicle as it was.
 void ApplyVehicleMap(DAVMap* map, s32 track) {
     ValueNode* node = GetTrack(track)->node->FindChild("vehicle_map");
 
@@ -250,6 +263,7 @@ void DumpDAVMap(DAVMap* map) {
     }
 }
 
+// Adds the other map's entries after this one's.
 void DAVMap::Append(DAVMap* other) {
     for (int i = 0; i < other->num_drivers; i++) {
         drivers[num_drivers++] = other->drivers[i];
@@ -259,6 +273,8 @@ void DAVMap::Append(DAVMap* other) {
     }
 }
 
+// Builds the map for a race: the players, then AI racers to fill the racer count, joined with the AI entries first;
+// then the forced chassis and the vehicle map are applied.
 void BuildDAVMap(DAVMap* out, s32 track) {
     DAVMap players;
     DAVMap ai;
@@ -275,6 +291,7 @@ void BuildDAVMap(DAVMap* out, s32 track) {
     FreeCarClassFile();
 }
 
+// Same rule as GetNumRacers, from one event: in single player at least the player count and the event's driver count.
 int GetNumRacersForEve(EventInfo* eve) {
     if (gForcedRacers != 0) {
         int n = GetNumPlayers();
@@ -290,6 +307,7 @@ int GetNumRacersForEve(EventInfo* eve) {
     return result;
 }
 
+// Copies the last racer-count entries of src, newest first (src[num - 1 - i]).
 void BuildReversedMap(DAVMap* out, s32 event, const DAVMap* src) {
     int n = GetNumRacersForEve(GetEvent(event));
 

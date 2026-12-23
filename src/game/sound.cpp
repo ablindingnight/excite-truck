@@ -43,6 +43,8 @@ s32 gSoundGrabFailures;            // failed grabs
 
 extern "C" {
 
+// Starts the mixer and the sound manager; returns 0 and shuts the mixer down again if
+// the manager did not come up enabled.
 int InitializeSoundManager(void) {
     InitializeAudioMixer(gNoSoundDevices == 0);
     DebugPrint("using sound mixer %s", GetMixerByIndex(GetCurrentMixerIndex())->Name());
@@ -94,6 +96,7 @@ void SetSoundListenerCount(s32 n) { gSoundManagerPtr->SetListenerCount(n); }
 
 void SetSoundListener(const Listener& listener, int i) { gSoundManagerPtr->SetListener(listener, i); }
 
+// The SNDCLASS_ name of a sound class (0 to 9).
 const char* GetSoundClassName(int cls) {
     const char* names[10] = {
         "SNDCLASS_UI",           "SNDCLASS_COUNTDOWN",  "SNDCLASS_ENGINE_2D", "SNDCLASS_ENGINE",
@@ -145,6 +148,7 @@ GameSound::~GameSound(void) {
     }
 }
 
+// Sets the sound's mask to 1 << the player's index (sent with SetRemotes); an unknown player or off clears the mask.
 extern "C" void RouteSoundToPlayer(GameSound* sound, s32 player, int on) {
     int idx = -1;
     for (int i = 0; i < gSoundPlayerCount; i++) {
@@ -161,6 +165,7 @@ extern "C" void RouteSoundToPlayer(GameSound* sound, s32 player, int on) {
     }
 }
 
+// A playing sound is active if its volume is above 0.05 (class 0 is always); an active sound then runs its PreUpdate.
 extern "C" void UpdateSoundActive(GameSound* sound, Listener* listeners, int n) {
     int music = sound->cls == 0;
     int on = sound->playing && (sound->volume > 0.05f || music);
@@ -172,6 +177,8 @@ extern "C" void UpdateSoundActive(GameSound* sound, Listener* listeners, int n) 
 
 /* Helper name unproven */
 
+// Brings the device sound in step with the requested state (stop, pause, restart, start, resume) by the device state
+// it reports, passes on any event, and updates the sound unless paused.
 extern "C" void UpdateGameSound(GameSound* sound, Listener* listeners, int n) {
     int state = sound->dev->State();
     sound->playing = 1;
@@ -235,6 +242,7 @@ void GameSound::Apply(Listener* l, int n) {
     }
 }
 
+// Sends only the changed volume, pitch and mask to the device sound, then the parameters.
 void GameSound::Update(Listener* listeners, int n) {
     if (volumeDirty) {
         volumeDirty = 0;
@@ -270,11 +278,15 @@ void Sound3D::operator delete(void* p) {
     }
 }
 
+// Distance gain: 1 within radius, else radius divided by the distance (the distance is reduced by 0.75
+// of the z offset when z is positive).
 static f32 Attenuation(const ValVec3* listener_offset, f32 radius) {
     f32 dist = PSVECMag(listener_offset) - MaxF(0.0f, 0.75f * listener_offset->z);
     return radius / MaxF(dist, radius);
 }
 
+// A sound is audible if any listener is within 200 plus its radius; its gain is the best
+// attenuated volume over the listeners.
 void Sound3D::PreUpdate(const Listener* listeners, int n) {
     audible = 0;
     gain = 0.0f;
@@ -294,6 +306,8 @@ void Sound3D::PreUpdate(const Listener* listeners, int n) {
     }
 }
 
+// With a device that does 3D it passes the velocity and position on. Otherwise it sets the gain and, from the
+// listeners mixed with weight 1 / distance, the pan, depth and a doppler pitch (using the constant 339.97).
 void Sound3D::Update(Listener* listeners, int n) {
     int i;
     if (audible) {
@@ -386,6 +400,7 @@ SoundDash::SoundDash(const char* name, int cls, s32 player, int on) : Sound2D(na
     RouteSoundToPlayer(this, player, on);
 }
 
+// Stays active only if one of the listeners is the player it belongs to.
 void SoundDash::PreUpdate(const Listener* listeners, int n) {
     heard = false;
     for (int i = 0; i < n; i++) {
@@ -407,6 +422,7 @@ SoundDash* CreateSoundDash(const char* name, int cls, s32 player, int on) {
     return sound;
 }
 
+// Makes a 3D sound; returns NULL if the device sound could not be made.
 Sound3D* Create3DSound(const char* name, int cls, ValVec3* vel, ValVec3* pos) {
     Sound3D* s = new ("Sound3D") Sound3D(name, cls, vel, pos);
     if (s && !s->dev) {

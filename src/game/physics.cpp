@@ -66,6 +66,8 @@ struct PendingCall {
     u8 pad[0x30 - 0xC];
 };
 
+// The screen fade of the physics state. state: 0 idle, 1 fading in, 2 fading out, 3 fully faded out. alpha runs 0 to
+// 255; hold counts UpdateFadeState calls to stay at 255.
 struct Fader {
     s32 frame;          // offset 0x0
     s32 time;           // offset 0x4
@@ -130,6 +132,8 @@ void InitPhysListeners(void);
 void StartPhysListeners(void);
 void EndPhysListeners(void);
 
+// Starts a race's physics: stores the options, name and seed, sets the state to kPhysOff and the paused flag, sets
+// the clocks to frame 0, and opens the 0x10000 byte init stream that world objects write their messages into.
 void BeginPhysicsInit(const RaceOpts* opts, const char* name, const s32* seed) {
     gPhysicsActive = 1;
     gPhysicsSeed = *seed;
@@ -167,6 +171,7 @@ void BeginPhysicsInit(const RaceOpts* opts, const char* name, const s32* seed) {
     InitPhysListeners();
 }
 
+// Ends the listeners, frees the init stream and the physics drivers.
 void ShutdownPhysics(void) {
     EndPhysListeners();
     gPhysicsState = kPhysOff;
@@ -182,6 +187,8 @@ void ShutdownPhysics(void) {
 
 void PhysicsUpdate(void) { UpdatePhysicsState(); }
 
+// Closes the init stream (-1 marks its end) and runs UpdatePhysicsState until the init is done (at most 10 tries),
+// then starts running, fades in and starts the listeners.
 void FinishPhysicsInit(void) {
     gPhysicsState = kPhysInitRequested;
     WriteValueToStream(gPhysicsInitStream, -1);
@@ -199,6 +206,7 @@ void FinishPhysicsInit(void) {
     StartPhysListeners();
 }
 
+// Asks for the end and runs UpdatePhysicsState until it has ended (at most 10 tries).
 void EndPhysics(void) {
     int tries = 0;
     gPhysicsState = kPhysEndRequested;
@@ -211,6 +219,8 @@ void EndPhysics(void) {
     FreeVolumeHandle(&gPhysicsVolumeHandle);
 }
 
+// Requests a restart of the race through a fade out and fade in (the fade out is
+// skipped when already fully faded out).
 void RestartPhysics(void) {
     if (IsPhysFaderActive()) {
         DebugPrint("physics: hey, phys-fader was active (restart)");
@@ -224,6 +234,9 @@ void PrintPhysicsMode(int mode, u32 flags) {
     const char* flagNames[] = {"", "Restart Weekend", "Interlude", "No Pause", "Fade From Black", "PRACTICE"};
 }
 
+// Requests a new race mode. The low 8 bits are the mode and bits 8 to 16 are flags. Flag 0x1000 applies
+// the mode at once; 0x8000 fades out, restarts and resumes; 0x10000 goes to fully faded out first;
+// otherwise it fades out and restarts.
 void StartPhysicsMode(int mode, const u8* extra) {
     u32 flags = (mode & 0x1FF00) & ~(gPhysicsInitialized ? 0x100 : 0);
     mode &= 0xFF;
@@ -250,6 +263,7 @@ void StartPhysicsMode(int mode, const u8* extra) {
 
 void PhysicsFadeOutResume(void) { FadeOutAndResumePhysics(); }
 
+// Enters the post-race state (unless arg is 3) and then runs the post-race setup; each wait is at most 10 tries.
 void StartPostRacePhysics(int arg) {
     int tries;
     if (arg != 3) {
@@ -280,6 +294,8 @@ void FadeOutAndEndRaceIfIdle(void) {
     }
 }
 
+// Adds a message to the init stream; pos gets the message's offset (the running total of the message type sizes).
+// data[0] is the type and data[1] its size in bytes.
 void PhysicsAddMessage(s32* data, s32* pos) {
     s32 p = gPhysMessageSize;
     *pos = p;
@@ -320,6 +336,7 @@ void SetSlowMotionScale(f32 scale) { gSlowMotionScale = scale; }
 
 f32 GetSlowMotionScale(void) { return gSlowMotionScale; }
 
+// Sets the frame and the physics time (frame times 0.016683351).
 void SetPhysicsFrame(s32 frame) {
     gPhysicsFrame = frame;
     gPhysicsTime = 0.016683351f * frame;
@@ -327,6 +344,9 @@ void SetPhysicsFrame(s32 frame) {
 
 void PhysicsUpdateFade(void) { UpdateFadeState(); }
 
+// Runs the physics until the frame changes (it returns at once in slow motion, when paused or when
+// taking a screenshot), panicking after 10 s. Keeps a smoothed measure of how long the wait took, then
+// packs the state and the fade alpha.
 StatePacket* PhysicsGetStatePacked(void) {
     s32 frame = gPhysicsFrame;
     s32 t0 = GetMilliseconds();
@@ -361,6 +381,7 @@ void FormatRaceTimes(void) {
     const char* fmts[] = {"%s%s%01d:%02d%c%02d", "%s%02d%c%02d", "%s%s%01d:%02d%c%01d", "%s%02d%c%01d"};
 }
 
+// Updates the physics drivers with the time since the last call, limited to 0.01 to 0.25 s.
 void UpdatePhysicsDeltaTime(void) {
     f32 t = gPhysicsTime;
     f32 dt = t - gLastDriverUpdateTime;
@@ -385,6 +406,8 @@ void ApplyNextPhysicsMode(void) {
     gPhysicsState = kPhysRunning;
 }
 
+// One step of the state machine: applies a queued controller swap, then acts by gPhysicsState (init, run ticks, apply
+// the next mode, post-race, end), then does any pending race end and post-race work.
 void UpdatePhysicsState(void) {
     fn_802E4C14(1);
     if (gPendingControllerSwap.set) {
@@ -434,6 +457,7 @@ void UpdatePhysicsState(void) {
 
 void request_race_end_after_fade(void) { gRaceEndPending = 1; }
 
+// Starts a fade in, to begin 3 frames or 50 ms from now.
 static inline void FadeIn(void) {
     gPhysFader.state = 1;
     gPhysFader.done = 0;
@@ -474,6 +498,7 @@ void RestartPhysicsAndFadeIn(void) {
 
 int IsPhysFaderActive(void) { return gPhysFader.state != 0 && gPhysFader.state != 3; }
 
+// Starts a fade out that calls done when it finishes, and pauses the physics.
 static inline void FadeOut(void (*done)(void)) {
     gPhysFader.done = done;
     gPhysFader.state = 2;
@@ -511,6 +536,8 @@ void FadeOutAndResumePhysics(void) {
     ResumePhysics();
 }
 
+// Moves alpha toward 255 while fading. While the physics runs, it advances by up to 2 frames and takes 45 frames
+// divided by the slow-motion scale; while paused it uses real time, up to 33 ms a step, and takes 750 ms.
 static inline void FadeStep(void) {
     if (gPhysFader.state == 1 || gPhysFader.state == 2) {
         if (IsHomeButtonActive()) {
@@ -541,6 +568,8 @@ static inline void FadeStep(void) {
     }
 }
 
+// Steps the fade; at alpha 255 it counts down hold, then finishes: a fade in goes to state 0 and a fade out to
+// state 3, and done is called if set.
 void UpdateFadeState(void) {
     FadeStep();
     if (gPhysFader.alpha == 255 && gPhysFader.hold > 0) {
@@ -559,6 +588,7 @@ void UpdateFadeState(void) {
     }
 }
 
+// Steps the fade and returns the fade amount (255 = fully faded out); it also sets the physics volume to match.
 int UpdateFadeAlpha(void) {
     u8 a;
     FadeStep();
@@ -592,6 +622,7 @@ void InvokePhysicsListeners(void (*fn)(IRaceListener*)) {
     }
 }
 
+// Adds a race listener (at most 8, not checked); adding one twice is a fatal error.
 void RegisterPhysicsListener(IRaceListener* listener) {
     int n = gPhysicsListenerCount;
     for (int i = 0; i < n; i++) {

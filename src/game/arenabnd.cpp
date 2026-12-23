@@ -63,6 +63,8 @@ static inline s32 BoundBytes(s32 n) { return n * sizeof(BoundPt) + 8; }
 
 extern "C" {
 
+// Returns one more than the number of "boundN" entries counted from 0 (counting stops at
+// 10000); warns when that is above 0x400.
 int ValidateArenaBoundPoints(ValueNode* node) {
     char buf[0x10];
     int i = 0;
@@ -80,6 +82,7 @@ int ValidateArenaBoundPoints(ValueNode* node) {
     return i;
 }
 
+// Reads the "x, y" points of a bound; a bound with fewer than 3 points is emptied.
 Bound* ParseBoundPoints(ValueNode* node) {
     char buf[0x10];
     s32 cnt = ValidateArenaBoundPoints(node);
@@ -113,6 +116,8 @@ Bound* ParseBoundPoints(ValueNode* node) {
 
 int IsCarInBound(CarBody* car, Bound* b) { return IsPointInBound(b, car->mtx.pos.x, car->mtx.pos.z); }
 
+// Point-in-polygon test: counts the edges whose y range holds y that the point lies on one side
+// of, and answers true for an odd count.
 int IsPointInBound(const Bound* b, f32 x, f32 y) {
     const BoundPt* from_point = b->pts;
     int n = b->n;
@@ -145,6 +150,7 @@ int IsPointInBound(const Bound* b, f32 x, f32 y) {
     return crossings & 1;
 }
 
+// The middle of the polygon's bounding box.
 V2C CalculateBoundCenter(const Bound* b) {
     V2C lo;
     V2C hi;
@@ -163,6 +169,7 @@ V2C CalculateBoundCenter(const Bound* b) {
     return V2C(Lerp(lo.x, hi.x, 0.5f), Lerp(lo.y, hi.y, 0.5f));
 }
 
+// Loads a value table of bounds, or gives 0 when it is missing.
 BoundSet* LoadBoundSet(const char* name) {
     BoundSet* s = 0;
     ValueTable* table = TryLoadValueTable(name);
@@ -188,6 +195,9 @@ int IsPointInBoundSet(BoundSet* s, f32 x, f32 y) {
     return s->Contains(x, y);
 }
 
+// Looks for the event's external table: the node's external_table (else c_<event type>), used as given when
+// it contains '/', otherwise as "<track resource>/<name>.va0" and then ".val" if that is missing. Remembers
+// the event's own node as the fallback.
 void LoadEventTable(EventInfo* ev) {
     char buf[0x40];
     char path[0x80];
@@ -218,6 +228,7 @@ void FreeArenaBounds(void) {
 
 }  // extern "C"
 
+// Finds the named table in the external table first, and in the event's own node if it is not there.
 TableRef::TableRef(const char* what, const char* name) {
     node = 0;
     if (gArenaBoundTable && *name) {

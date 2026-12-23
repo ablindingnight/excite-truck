@@ -50,12 +50,14 @@ typedef void (*IdentCallback)(int slot, int event);
 
 #define COPY_STRING(dst_, src_, size_) SafeStrCopy((dst_), (src_), (size_))
 
+// One stored value of a stat; set is nonzero once a value has been recorded.
 struct StatValue {
     u32 value;    // offset 0x0
     u32 choice;   // offset 0x4, packed vehicle/color
     u8 set;       // offset 0x8
 };
 
+// One stat of one identity: a type, a contest name and NUM_STAT_SLOTS values.
 class StatEntry {
 public:
     StatEntry(void) { type = 0; }
@@ -94,6 +96,7 @@ public:
     StatList(StatEntry* storage, int n) : SimpleArray<StatEntry>(storage, n) {}
 };
 
+// Interned strings in a fixed buffer (StatsChunk::strings); a repeat name returns the existing copy.
 class StringPool {
 public:
     StringPool(char* buf, int n) {
@@ -311,6 +314,8 @@ void RealStatistic::SetValue(f32 v) {
     SetRaw(*(u32*)&v);
 }
 
+// True if v beats the stored value (or the default if none is stored) in the type's compare direction; always true if
+// neither exists. Race time compares higher for most events and lower for excite events.
 BOOL RealStatistic::IsNewRecord(f32 v) {
     if (HasValue() || HasDefault()) {
         f32 best;
@@ -361,6 +366,8 @@ void IntStatistic::SetValue(s32 v) {
     SetRaw(v);
 }
 
+// True if v beats the stored value (or the default if none is stored) by the type's STF_COMPARE
+// bits; always true if neither exists.
 BOOL IntStatistic::IsNewRecord(s32 v) {
     if (HasValue() || HasDefault()) {
         s32 best;
@@ -383,6 +390,7 @@ BOOL IntStatistic::IsNewRecord(s32 v) {
     return 1;
 }
 
+// Names match ignoring case; "*" matches anything.
 BOOL MatchContestName(const char* a, const char* b) {
 
     BOOL match = strcasecmp(a, b) == 0 || strcasecmp(a, "*") == 0 || strcasecmp(b, "*") == 0;
@@ -393,6 +401,7 @@ BOOL StatEntry::Matches(u32 type, const char* name) const {
     return this->type == type && MatchContestName(this->name, name);
 }
 
+// The identity's stat of this type and contest name, or NULL.
 StatEntry* FindStat(int identity, u32 type, const char* name) {
     int i;
 
@@ -405,6 +414,8 @@ StatEntry* FindStat(int identity, u32 type, const char* name) {
     return NULL;
 }
 
+// Adds an empty stat to the identity's list and keeps the saved count in step; it
+// is a fatal error if the list is full.
 StatEntry* CreateStat(int identity, u32 type, const char* name) {
     StatEntry* e;
 
@@ -456,6 +467,7 @@ const StatTypeInfo* GetStatTypeInfo(s32 type) {
     return NULL;
 }
 
+// Finds the list with this name and key (identity -1 is the shared set), or with create makes one in an unused slot.
 HighScoreList* FindHighScoreList(int identity, const char* name, s32 key, BOOL create) {
     HighScoreList* empty;
     int i;
@@ -492,6 +504,7 @@ const char* GetStatLabel(u32 type) {
     return GetLocalizedString(GetStatTypeInfo(type)->loc_key);
 }
 
+// Formats a stat for display by its data type (real or int) and unit bits; an air spin counts 360 per unit.
 char* FormatStatValue(u32 type, s32 value, char* buf, int size) {
     union {
         s32 i;
@@ -559,6 +572,7 @@ StatType GetStatTypeFromIndex(u32 index) {
     return kStatNone;
 }
 
+// Allocates the memory card chunk ('Stat'), the per-identity lists and the string pool, and loads stats.val.
 void StatsInitImpl(void) {
     int i;
 
@@ -588,6 +602,8 @@ void StatsShutdownImpl(void) {
     gStatsMemoryCard = NULL;
 }
 
+// Looks up the default for this contest in stats.val, falling back to default_default_stats; real distances are
+// divided by the current unit scale. Returns 0 when the name is NULL or the type has no default key.
 BOOL GetDefaultStat(u32 type, const char* name, u32* out) {
     const StatTypeInfo* info;
     ValueNode* node;
