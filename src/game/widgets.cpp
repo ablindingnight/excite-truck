@@ -3316,7 +3316,7 @@ void CircleList::Draw(void) {
                 ChoiceApplyOffsetNew(&dst->xf, &input);
                 float angleProduct = scale * pos;
                 Vec rotation = {0.0f, 0.0f, angleProduct + base};
-                TurnEuler(&dst->xf.rot, *(const ValVec3*)&rotation);
+                TurnEuler(&dst->xf.rot, rotation);
                 AppendNodeToUIList(dst);
                 DrawColoredText(one, font, (0.0f), radius, color, 9, (1.0f), (0.0f), (1.0f));
                 PopUIContext();

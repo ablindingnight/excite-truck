@@ -7,7 +7,7 @@
 typedef char Vec3Size12[sizeof(ValVec3) == 12 ? 1 : -1];
 typedef char Mat3Size36[sizeof(Mat3) == 36 ? 1 : -1];
 
-void Mat3FromEuler(Mat3* m, const ValVec3& r);
+void Mat3FromEuler(Mat3* m, const Vec& r);
 #include "game/mat3_inl.h"
 
 #endif

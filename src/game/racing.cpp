@@ -707,7 +707,7 @@ inline void Mat3SetEuler(Mat3* m, f32 x, f32 y, f32 z) {
     Mat3Mul(m, &t, m);
 }
 
-void Mat3FromEuler(Mat3* m, const ValVec3& r) { Mat3SetEuler(m, r.x, r.y, r.z); }
+void Mat3FromEuler(Mat3* m, const Vec& r) { Mat3SetEuler(m, r.x, r.y, r.z); }
 
 // Temperature gauge: an arc filled to the truck's heat from 225 to 45 degrees, plus a needle; blinks above 0.66.
 void RacingOverlay::DrawHeat(void) {
