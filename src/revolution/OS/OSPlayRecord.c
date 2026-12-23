@@ -1,9 +1,6 @@
 #include <revolution/NAND.h>
 #include <revolution/OS.h>
 
-// Why?!? :(
-#define MY_SEC_TO_TICKS(x) (x * (s64)OS_SEC_TO_TICKS(1))
-
 typedef enum {
     PLAY_RECORD_STATE_STARTED,   //!< __OSStartPlayRecord
     PLAY_RECORD_STATE_OPEN,      //!< Open play record
@@ -91,7 +88,7 @@ static void PlayRecordCallback(s32 result, NANDCommandBlock* block) {
             if (result == NAND_RESULT_MAXFD) {
                 PlayRecordRetry = TRUE;
                 OSCreateAlarm(&PlayRecordAlarm);
-                OSSetAlarm(&PlayRecordAlarm, MY_SEC_TO_TICKS(1),
+                OSSetAlarm(&PlayRecordAlarm, OS_SEC_TO_TICKS(1LL),
                            PlayRecordAlarmCallback);
                 return;
             } else if (result == NAND_RESULT_OK) {
@@ -130,7 +127,7 @@ static void PlayRecordCallback(s32 result, NANDCommandBlock* block) {
         case PLAY_RECORD_STATE_WRITE:
             if (result == sizeof(OSPlayRecord)) {
                 if (OSGetTime() - PlayRecordLastCloseTime >
-                    MY_SEC_TO_TICKS(300)) {
+                    OS_SEC_TO_TICKS(300LL)) {
                     PlayRecordState = PLAY_RECORD_STATE_CLOSE;
                 } else {
                     PlayRecordState = PLAY_RECORD_STATE_SEEK;
@@ -184,7 +181,7 @@ static void PlayRecordCallback(s32 result, NANDCommandBlock* block) {
 
     case PLAY_RECORD_STATE_SET_ALARM: {
         OSCreateAlarm(&PlayRecordAlarm);
-        OSSetAlarm(&PlayRecordAlarm, MY_SEC_TO_TICKS(60),
+        OSSetAlarm(&PlayRecordAlarm, OS_SEC_TO_TICKS(60LL),
                    PlayRecordAlarmCallback);
         break;
     }
@@ -210,7 +207,7 @@ static void PlayRecordCallback(s32 result, NANDCommandBlock* block) {
     if (error != NAND_RESULT_OK) {
         if (error == NAND_RESULT_BUSY) {
             OSCreateAlarm(&PlayRecordAlarm);
-            OSSetAlarm(&PlayRecordAlarm, MY_SEC_TO_TICKS(1),
+            OSSetAlarm(&PlayRecordAlarm, OS_SEC_TO_TICKS(1LL),
                        PlayRecordAlarmCallback);
             PlayRecordRetry = TRUE;
         } else {
@@ -225,7 +222,7 @@ static void PlayRecordCallback(s32 result, NANDCommandBlock* block) {
                 if (error == NAND_RESULT_BUSY) {
                     PlayRecordRetry = TRUE;
                     OSCreateAlarm(&PlayRecordAlarm);
-                    OSSetAlarm(&PlayRecordAlarm, MY_SEC_TO_TICKS(1),
+                    OSSetAlarm(&PlayRecordAlarm, OS_SEC_TO_TICKS(1LL),
                                PlayRecordAlarmCallback);
                 }
                 break;

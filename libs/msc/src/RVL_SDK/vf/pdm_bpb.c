@@ -4,7 +4,7 @@
 // ET's BPB parser fills the volume's PF_BPB directly (PDM_LE16/PDM_LE32 in pdm_bpb.h).
 
 void VFipdm_bpb_calculate_common_bpb_fields(struct PF_BPB* p_bpb) {
-    s32 val;
+    u16 val;
     u32 num_data_sectors;
     u32 temp;
 
@@ -23,7 +23,7 @@ void VFipdm_bpb_calculate_common_bpb_fields(struct PF_BPB* p_bpb) {
     val = ((p_bpb->bytes_per_sector + (p_bpb->num_root_dir_entries * 32)) - 1) >> p_bpb->log2_bytes_per_sector;
     p_bpb->num_root_dir_sectors = val;
 
-    p_bpb->first_data_sector = ((u16)val + p_bpb->num_reserved_sectors) + (p_bpb->num_FATs * p_bpb->sectors_per_FAT);
+    p_bpb->first_data_sector = (val + p_bpb->num_reserved_sectors) + (p_bpb->num_FATs * p_bpb->sectors_per_FAT);
 
     num_data_sectors = p_bpb->total_sectors - p_bpb->first_data_sector;
     p_bpb->num_clusters = num_data_sectors >> p_bpb->log2_sectors_per_cluster;
