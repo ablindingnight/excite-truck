@@ -962,8 +962,8 @@ void FillDeityStatus(StatePacket* status) {
     if (gAutoStartGreenFlag) {
         m = 0;
     }
-    status->progress.unk14 = m;
-    status->progress.unk18 = m;
+    status->progress.waitingForGreenFlag = m;
+    status->progress.waitingForGreenFlagCopy = m;
     status->progress.start = gGreenFlagTime;
     status->progress.time = GetTimeToGreenFlag();
     status->progress.laps = gTotalLaps;

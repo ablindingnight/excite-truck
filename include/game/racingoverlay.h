@@ -37,7 +37,7 @@ public:
     int DrawTryAgain(void);
 
     s32 player;  // offset 0x4
-    u8 unk8;     // offset 0x8
+    u8 useStartCamera;     // offset 0x8
     f32 engine_rpm;    // offset 0xC
     f32 speed;   // offset 0x10
     s32 unk14;   // offset 0x14

@@ -326,7 +326,7 @@ void AssertNoActiveVisibilityTests(void);
 void WriteScreenshotTile(s32 fd, int x, int y, int w, int h);
 void gxEndScreenshot(void);
 
-void fn_802CF5D0(void);
+void OnGxReset(void);
 void ResetAlphaCompare(void);
 int ResetDisplayAndFlush(int reset, int);
 void OnGxDrawDone(void);
@@ -591,7 +591,7 @@ void RegisterGxResetOnce(void) {
     }
 }
 
-void fn_802CF5D0(void) {}
+void OnGxReset(void) {}
 
 void ResetAlphaCompare(void) {
     gGxAlphaRef = 0;
@@ -838,7 +838,7 @@ void WaitGxFrame(void) {
 
 void ResetGraphicsState(void) {
     gGxRetraceCount = 0;
-    fn_802CF5D0();
+    OnGxReset();
     CopyDisplayToFrameBuffer();
     SetupViewportAndInvalidateCaches();
     gGxLightSetCount = 0;

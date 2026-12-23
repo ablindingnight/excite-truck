@@ -31,13 +31,13 @@ extern "C" {
 
 void PollKeyboardInput(void);
 
-void fn_802E46AC(void) {}
+void OnKeyboardInit(void) {}
 
 void KeyboardInit(void) {
     gLastKeyTime = 0;
     ClearKeyQueue();
     gKeyboardChannel[0] = -1;
-    fn_802E46AC();
+    OnKeyboardInit();
 }
 
 void ResetKeyboardChannel(void) { gKeyboardChannel[0] = -1; }

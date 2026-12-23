@@ -510,7 +510,7 @@ void UpdateStuntParts(f32 dt) {
     }
 }
 
-void fn_802AB6D0(void) {}
+void OnStuntPartTrackDraw(void) {}
 
 void DrawAllStuntParts(void) {
     int n = GetEfxCarCount();

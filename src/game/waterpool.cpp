@@ -179,7 +179,7 @@ extern "C" void CreateWaterSplashParticles(void);
 extern "C" void FreeWaterSplashParticles(void);
 extern "C" void SplashCarInWater(EfxCar* car);
 extern "C" void SplashCars(const EfxEntry* car_entry, int n);
-extern "C" void fn_8029C3EC(void);
+extern "C" void OnWaterPoolsFreed(void);
 
 extern "C" {
 int IsWaterPoolVisible(WaterPool* pool);
@@ -208,7 +208,7 @@ void FreeWaterPools(void) {
     FreeShallowWater();
     Free3DWaterPools();
     UnloadFlatWaterModel();
-    fn_8029C3EC();
+    OnWaterPoolsFreed();
 }
 
 void UpdateWaterPools(void) {
@@ -252,7 +252,7 @@ void DrawWaterPools(void) {
 
 }  // extern "C"
 
-extern "C" void fn_8029C3EC(void) {}
+extern "C" void OnWaterPoolsFreed(void) {}
 
 WaterIface::~WaterIface(void) { Close(); }
 

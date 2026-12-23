@@ -697,7 +697,7 @@ public:
     void SetTotal(int car) { cars[car].total = cars[car].score; }
     void DrawHits(const FixedSimpleArray<GateHit, 8>* hits);
 
-    s32 unk4;                                         // offset 0x4
+    s32 tabToggle;                                         // offset 0x4
     LayoutList layouts;  // offset 0x8
     void SaveLayouts(void);
     void ToggleLayoutEdit(void);
@@ -2259,7 +2259,7 @@ inline int ZoneMaster::HandleKey(int p, int key) {
     } else if (key == 'e') {
         ToggleLayoutEdit();
     } else if (key == 9) {
-        unk4 = (unk4 + 1) % 2;
+        tabToggle = (tabToggle + 1) % 2;
     }
     if (CanContinue() && key == 'X') {
         debugContinue = 1;

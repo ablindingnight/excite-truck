@@ -134,9 +134,9 @@ void ClearScratchOwner(void);
 void CopyFromScratchBuffer(void* dst);
 void CopyToScratchBuffer(const void* src);
 void DrawSurfWithState(MLPrim* p);
-void fn_802DB2A0(void);
+void FinishMListBatches(void);
 u8* AllocMListDL(s32 );
-void fn_802DB2B0(s32 );
+void FinishMListDL(s32 );
 }
 
 extern RenderCtx* gScratchBuffer;
@@ -473,11 +473,11 @@ void FlushRenderQueue(int pri) {
             }
         }
         if (open) {
-            fn_802DB2B0(cnt);
+            FinishMListDL(cnt);
             EndTexturedDraw();
         }
     }
-    fn_802DB2A0();
+    FinishMListBatches();
     ClearScratchOwner();
     for (o = r.first; o < r.end; o++) {
         m->objs[o]->Draw(m);

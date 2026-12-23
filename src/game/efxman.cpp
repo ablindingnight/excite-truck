@@ -19,7 +19,7 @@ struct RaceSetup;
 #include "game/stuntpart.h"
 
 // Address-only name kept private until the function has a proven role.
-extern "C" void fn_802AB6D0(void);
+extern "C" void OnStuntPartTrackDraw(void);
 #include "game/strfunc.h"
 #include "game/fence.h"
 #include "game/carlights.h"
@@ -81,7 +81,7 @@ void HideSunFlares(void);
 void fn_8029605C(void);
 void fn_80296060(void);
 void fn_80296064(void);
-void fn_80297ED4(void);
+void InitFireModule(void);
 void InitializeFireSystems(void);
 void ReleaseFireResources(void);
 void ResetFireEffects(void);
@@ -137,7 +137,7 @@ void InitEfxSystems(RaceSetup* a) {
     ResetParticleGlobals();
     ClearChunkSystems();
     InitShadowVolumes(a);
-    fn_80297ED4();
+    InitFireModule();
     fn_8029605C();
     ResetArtTiming();
 }
@@ -232,7 +232,7 @@ void EfxUpdateParticles(void) { UpdateParticleSystems(); }
 void UpdateEfxCarData(void);
 void SortEfxCars(void);
 void RunEfxCallbacks(void);
-void fn_802885C0(void);
+void OnEfxSystemsUpdated(void);
 
 void UpdateAllEfx(void) {
     UpdateEfxCarData();
@@ -252,7 +252,7 @@ void UpdateAllEfx(void) {
     UpdateStuntParts(GetWorldFrameTime());
     SortEfxCars();
     RunEfxCallbacks();
-    fn_802885C0();
+    OnEfxSystemsUpdated();
 }
 
 void DrawTrackObjectEffects(int mode) {
@@ -266,7 +266,7 @@ void DrawTrackObjectEffects(int mode) {
         DrawArenaModels();
         DrawTutorial3D();
         DrawBirds();
-        fn_802AB6D0();
+        OnStuntPartTrackDraw();
     }
 }
 
@@ -495,7 +495,7 @@ void UpdateEfxCarData(void) {
     }
 }
 
-void fn_802885C0(void) {}
+void OnEfxSystemsUpdated(void) {}
 
 int CompareEfxEntries(const void* a, const void* b) {
     return 128.0f * (((const EfxEntry*)a)->dist - ((const EfxEntry*)b)->dist);

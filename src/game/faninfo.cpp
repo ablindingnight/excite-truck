@@ -133,7 +133,7 @@ int GetFanCellIndex(int x, int z, int size) {
     return (x - size + 0x200) / (size * 2) + row * (0x400 / (size * 2));
 }
 
-void fn_802BE7F4(void) {}
+void OnFanVisibilityMasksSet(void) {}
 
 void InitFanGround(void) {
     InitFanInfo();
@@ -222,7 +222,7 @@ void FanInfoSetVisibilityMasks(void) {
                 }
             }
         }
-        fn_802BE7F4();
+        OnFanVisibilityMasksSet();
     }
 }
 

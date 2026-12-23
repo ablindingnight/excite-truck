@@ -173,7 +173,7 @@ extern char gDtkResetSeen;
 extern int gSpuOutputMode;  // SoundOutputMode: mono, stereo or surround
 extern void SpuHandleWpadConnect(int channel, int result);
 extern float gRemoteSpeakerVolumes[];
-extern void fn_802E7770(void);
+extern void OnDtkInit(void);
 extern int CallFunctionPointer(void (*fn)(void));
 
 int gSpuAppliedOutputMode = kSpuOutputModeUnapplied;  // output mode last applied
@@ -1127,7 +1127,7 @@ int DtkResetHandler(int arg0, int) {
 }
 
 void InitDtk(void) {
-    fn_802E7770();
+    OnDtkInit();
     RegisterResetCallback(DtkResetHandler, "DTK");
 }
 void DtkEnd(void) {

@@ -5,13 +5,13 @@
 
 extern "C" {
 
-void fn_802DB2A0(void) {}
+void FinishMListBatches(void) {}
 
 void fn_802DB2A4(void) {}
 
 u8* AllocMListDL(s32) { return 0; }
 
-void fn_802DB2B0(s32) {}
+void FinishMListDL(s32) {}
 
 void drSetWaterWavePeriod(void) {}
 

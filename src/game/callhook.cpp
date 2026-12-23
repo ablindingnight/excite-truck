@@ -6,7 +6,7 @@
 
 extern "C" {
 
-void fn_802E7770(void) {}
+void OnDtkInit(void) {}
 
 int CallFunctionPointer(void (*fn)(void)) {
     if (fn) {

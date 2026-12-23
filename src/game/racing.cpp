@@ -258,7 +258,7 @@ void RacingOverlay::DrawTimerBox(f32 fade, const char* title, int showLaps, cons
 
 RacingOverlay::RacingOverlay(int player) {
     gRacingOverlays[player] = this;
-    unk8 = 0;
+    useStartCamera = 0;
     raceInfoArt = gArtGet("race_info.art");
     arrowsArt = gArtGet("arrows.art");
     uiArt = gArtGet("uielems.art");
@@ -303,7 +303,7 @@ RacingOverlay::~RacingOverlay(void) {
 }
 
 void RacingOverlay::ChooseCamera(void) {
-    if (unk8) {
+    if (useStartCamera) {
         if (gRaceInfo->time - gRaceInfo->info->start < kRaceStartLeadTime - 0.25f) {
             SetRacingCamera(0x17, -1);
         }

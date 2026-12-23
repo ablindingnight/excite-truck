@@ -335,7 +335,7 @@ void InitializeTorchFire(void) {
     gTorchFireParticles = CreateParticleSystem(&particles, "torch fire", gFireTextureName);
 }
 
-void fn_80297ED4(void) {}
+void InitFireModule(void) {}
 
 void InitializeFireSystems(void) {
     gEngineFireManager = new ("EngineFireMan") EngineFireMan;
