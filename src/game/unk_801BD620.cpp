@@ -832,8 +832,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         SolverWheelRow* steeringLimitsRow = (SolverWheelRow*)&solverRows[wheelParamRowBase + kSteeringLimitsRow];
         dotScratch.y = dragVelocity.y * dragVelocity.y;
         dotScratch.z = dragVelocity.z * dragVelocity.z;
-        bodySpeedSquared.x = dotScratch.x;
-        bodySpeedSquared.x += dotScratch.y;
+        bodySpeedSquared.x = dotScratch.x + dotScratch.y;
         bodySpeedSquared.x += dotScratch.z;
         bodySpeed.x = zero + SolverSqrt(bodySpeedSquared.x);
         dragCoefficientInput.x = dragAndHeightRow->coefficient;
@@ -1276,8 +1275,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             wheelWorldPositionValue.x += suspensionOrigin.x;
             wheelWorldPositionValue.y = rotatedWheelAnchor.y;
             wheelWorldPositionValue.y += suspensionOrigin.y;
-            wheelWorldPositionValue.z = rotatedWheelAnchor.z;
-            wheelWorldPositionValue.z += suspensionOrigin.z;
+            wheelWorldPositionValue.z = rotatedWheelAnchor.z + suspensionOrigin.z;
             SolverVector wheelWorldPosition(wheelWorldPositionValue);
             int angularVelocityRowIndex = bodyRowBase + kBodyAngularVelocityRow;
             SolverVector bodyAngularVelocityInput(solverRows[angularVelocityRowIndex]);
@@ -1356,8 +1354,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             dotScratch.y = contactPlaneNormal.y * contactArm.y;
             dotScratch.z = contactPlaneNormal.z * contactArm.z;
             SolverVector contactDepthValue;
-            normalArmDistance.x = dotScratch.x;
-            normalArmDistance.x += dotScratch.y;
+            normalArmDistance.x = dotScratch.x + dotScratch.y;
             normalArmDistance.x += dotScratch.z;
             contactDepthValue.x = wheelRadius.x + normalArmDistance.x;
             SolverVector nonnegativeContactDepth;
@@ -1390,8 +1387,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             SolverVector normalDampingForce;
             dotScratch.z = (contactPlaneNormal.z * wheelVelocity.z);
             SolverVector normalForceValue;
-            normalContactSpeed.x = dotScratch.x;
-            normalContactSpeed.x += dotScratch.y;
+            normalContactSpeed.x = dotScratch.x + dotScratch.y;
             normalContactSpeed.x += dotScratch.z;
             SolverVector normalForceCeilingValue(zero + kSolverNormalForceUpperBound);
             maxNormalForce = zero + normalForceCeilingValue.x;
