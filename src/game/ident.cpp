@@ -59,6 +59,8 @@ void IdentResetAll(void);
 void IdentNotify(int event);
 void IdentSaveEvent(int event);
 
+// Reserves size bytes for every slot after the base block for another module; *ptr is pointed at the current slot's
+// copy whenever the slot changes.
 void IdentRegisterField(s32 a, s32 b, void** ptr, u32 size, IdentFieldClear clear) {
     IdentField* f = &gIdentFields[gIdentFieldCount];
 
@@ -72,6 +74,7 @@ void IdentRegisterField(s32 a, s32 b, void** ptr, u32 size, IdentFieldClear clea
     gIdentInfoSize += size * kIdentitySlotCount;
 }
 
+// Allocates the block, adds it to the memory card system as chunk 'Idnt', and clears every slot.
 void IdentInit(void) {
     gIdentInitialized = 1;
     gIdentInfoPtr = (IdentInfo*)MemAlloc("IdentInfo", gIdentInfoSize);
@@ -90,6 +93,8 @@ void IdentShutdown(void) {
     gIdentInfoPtr = NULL;
 }
 
+// Notifies "leaving", makes slot current, points every added field at that slot's copy, then notifies
+// "selected".
 void IdentSelectSlot(int slot) {
     IdentField* f;
     int i;
@@ -111,6 +116,7 @@ void IdentSetSlotName(const char* name) {
     SafeStrCopy(gIdentInfoData->slots[gIdentInfoData->current].name, name, NAME_LEN);
 }
 
+// Marks the current slot empty, notifies "cleared", zeroes every added field and calls its clear function.
 void IdentClearSlot(void) {
     IdentField* f;
     int i;
@@ -129,6 +135,7 @@ void IdentMarkSlotUsed(void) {
     gIdentInfoData->slots[gIdentInfoData->current].state = 2;
 }
 
+// The slot's name, or the localized "empty slot" text when it is empty.
 const char* IdentGetSlotName(int slot) {
     IsCareerModeActive();
     IdentSlot* s = &gIdentInfoData->slots[slot];
@@ -164,6 +171,9 @@ char* IdentGetDefaultName(int slot) {
     return gIdentInfoData->default_names[slot];
 }
 
+// Reacts to the memory card events: after a load it reselects the current slot; when the chunk was not loaded it
+// resets everything; before a save it notifies the callbacks and then, like after a save, sets every non-empty slot
+// to state 1; event 5 sets them to 2 (in use).
 void IdentSaveEvent(int event) {
     switch (event) {
     case kChunkLoaded:
@@ -191,6 +201,8 @@ void IdentSaveEvent(int event) {
     }
 }
 
+// Empties and blanks every slot, makes slot 0 current and sets each default name to the localized text of
+// "PlayerName:N" (N from 1).
 void IdentResetAll(void) {
     gIdentInfoData->current = 0;
     for (int i = 0; i < kIdentitySlotCount; i++) {
@@ -204,6 +216,7 @@ void IdentResetAll(void) {
     }
 }
 
+// Calls every callback with the current slot and the event.
 void IdentNotify(int event) {
     IdentCallback* cb;
     int i;

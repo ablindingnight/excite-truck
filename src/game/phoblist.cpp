@@ -13,6 +13,7 @@
 
 #include "game/phobnode.h"
 
+// The grid cell (0 to 99) of a coordinate: (v + 1000) / 20, clamped.
 static inline int CellIndex(f32 v) {
     int i;
     v += 1000.0f;
@@ -50,6 +51,8 @@ void FreePhobNode(PhobNode* n) {
     gFreePhobNodes = n;
 }
 
+// Allocates the pool of gPhobNodePoolSize nodes (initially 512), the 100 by 100 grid and the large-object list; every
+// node starts free.
 void InitPhobList(void) {
     gPhobNodePool = new ("phobnode_pool") PhobNode[gPhobNodePoolSize];
     gPhobGrid = new ("phoblist") PhobCell[100 * 100];
@@ -68,6 +71,7 @@ void FreePhobList(void) {
     delete[] gPhobGrid;
 }
 
+// The large-object list for a radius over 20, else the grid cell at the position (index z * 100 + x).
 PhobCell* GetPhobCell(const ValVec3* pos, f32 radius) {
     if (radius > 20.0f) {
         return gBigPhobList;
@@ -77,6 +81,8 @@ PhobCell* GetPhobCell(const ValVec3* pos, f32 radius) {
     return &gPhobGrid[z * 100 + x];
 }
 
+// Gives the cells that the box of the position +- 9.6 in x and z touches (1, 2 or 4), then the large-object list; n
+// counts that list too.
 void FindCellNeighbors(PhobCell** out, int* n, const ValVec3* pos) {
     int x0 = CellIndex(pos->x - 9.5999994f);
     int x1 = CellIndex(9.5999994f + pos->x);
@@ -105,6 +111,7 @@ void FindCellNeighbors(PhobCell** out, int* n, const ValVec3* pos) {
     out[(*n)++] = gBigPhobList;
 }
 
+// Pushes the object on the front of the cell's list.
 void AddPhobNodeToCell(PhobCell* c, CollVolume* p) {
     PhobNode* n = AllocPhobNode();
     n->phob = p;
@@ -112,6 +119,7 @@ void AddPhobNodeToCell(PhobCell* c, CollVolume* p) {
     c->head = n;
 }
 
+// Removes the object from the cell's list; an object that is not there is a fatal error.
 void RemovePhobFromCell(PhobCell* cell, CollVolume* phob) {
     PhobNode* prev = cell->head;
     PhobNode* n;

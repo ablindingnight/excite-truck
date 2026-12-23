@@ -25,6 +25,9 @@ u8 gSurfaceTypesLoaded;  // loaded
 
 extern "C" {
 
+// For each of the 8 surfaces, the "surface_N" node of trksurf.val (optional) or else of surftype.val replaces grip,
+// slip, drag, sound and effect where it has the key, and sets sound_surftype (default N); a surface with no node is
+// left as it is.
 void LoadSurfaceTypes(void) {
     ValueTable* def;
     ValueTable* trk;
@@ -58,6 +61,7 @@ void LoadSurfaceTypes(void) {
 
 void ResetSurfaceTypes(void) { gSurfaceTypesLoaded = 0; }
 
+// Surface i; a number out of range gives surface 0.
 SurfType* GetSurfType(int i) {
     if (i < 0 || i >= 8) {
         i = 0;
@@ -65,6 +69,8 @@ SurfType* GetSurfType(int i) {
     return &gSurfTypes[i];
 }
 
+// The id of a surface name from a fixed list of 13 (ignoring case; the ids are not in order, for example powerup is
+// 1000 and magic_concrete 114); an unknown name is a fatal error.
 s32 GetSurfaceTypeId(const char* name) {
     SurfName names[13] = {
         {"default", 100}, {"concrete", 101}, {"metal", 105},  {"plastic", 106},        {"rubber", 107},

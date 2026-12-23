@@ -41,6 +41,8 @@ struct PathKey {
 
 extern "C" {
 
+// Gets the 'PPth' resource (a missing file or a version other than 0 is a fatal error). On its first fetch it
+// converts the file in place: key offsets become pointers and the key words are byte-swapped where needed.
 PathFile* LoadPathFile(const char* name) {
     u32 version = 0;
     bool swapped = 0;
@@ -94,6 +96,7 @@ static inline PathKey* Last(RecPath* path) { return &path->keys[path->count - 1]
 
 extern "C" {
 
+// Starts at time 0 on the file's first path (none when the file has no paths).
 void InitializePathFollower(PathFollower* follower, PathFile* path_file) {
     follower->file = path_file;
     follower->idx = 0;
@@ -105,6 +108,7 @@ void InitializePathFollower(PathFollower* follower, PathFile* path_file) {
     }
 }
 
+// True if the file has a path of that name.
 int PathFileHasPath(PathFollower* follower, const char* name) {
     int n;
     PathFile* path_file = follower->file;
@@ -126,6 +130,7 @@ RecPath* GetFollowerPath(PathFollower* follower, int i) {
     return 0;
 }
 
+// Makes the path of that name the current one; returns 0 if there is none.
 int SelectPathByName(PathFollower* follower, const char* name) {
     PathFile* path_file = follower->file;
     int n = path_file->count;
@@ -140,6 +145,7 @@ int SelectPathByName(PathFollower* follower, const char* name) {
     return 0;
 }
 
+// Adds dt to the time and moves the key index forward (or back, for a negative dt) to the keys around the new time.
 void StepPathFollower(PathFollower* follower, f32 dt) {
     if (follower->path) {
         follower->t += dt;
@@ -156,6 +162,7 @@ void StepPathFollower(PathFollower* follower, f32 dt) {
     }
 }
 
+// Sets the time and searches the key index from the start.
 void SetPathFollowerTime(PathFollower* follower, f32 t) {
     follower->t = t;
     follower->idx = 0;
@@ -169,6 +176,8 @@ void SetPathFollowerTime(PathFollower* follower, f32 t) {
     }
 }
 
+// Gives the two keys around the time (the last pair once past the end) and the fraction of the way between them, with
+// the time capped at the second key's.
 int GetPathFollowerSegment(PathFollower* follower, PathKey** from, PathKey** to, f32* frac) {
     if (follower->path) {
         int i = MinI(follower->path->count - 2, follower->idx);
@@ -191,6 +200,9 @@ static inline void LerpPos(ValMatrix* m, const PathKey* a, const PathKey* b, f32
 }
 
 
+// The pose interpolates position and rotation (renormalised) between the two keys; the velocity is the position
+// difference over the segment's duration (at least 0.00001), and the angular velocity is the rotation vector of the
+// difference of the two rotations over that duration.
 int EvalPathFollower(PathFollower* follower, ValMatrix* pose, ValVec3* vel, ValVec3* angvel) {
     PathKey* a = 0;
     PathKey* b = 0;
@@ -221,6 +233,7 @@ int EvalPathFollower(PathFollower* follower, ValMatrix* pose, ValVec3* vel, ValV
     return 0;
 }
 
+// True when the time has reached the last key's time.
 int IsPathFollowerAtEnd(PathFollower* follower) {
     if (follower->path) {
         return follower->t >= Last(follower->path)->t;
@@ -235,6 +248,7 @@ int IsPathFollowerAtStart(PathFollower* follower) {
     return 0;
 }
 
+// The last key's time.
 f32 GetPathFollowerLength(PathFollower* follower) {
     if (follower->path) {
         return Last(follower->path)->t;

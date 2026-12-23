@@ -31,6 +31,8 @@ ValVec3 gSkySunPosition;                // sun position
 
 extern "C" {
 
+// When the direction's elevation above the horizon (atan of -y over the horizontal length) is below kMinSunElevation,
+// prints a message and raises it to that elevation, keeping the horizontal heading.
 void ClampSunElevation(ValVec3* d) {
     f32 h = sqrt(Sq(d->x) + Sq(d->z));
     f32 up = -d->y;
@@ -43,6 +45,8 @@ void ClampSunElevation(ValVec3* d) {
     }
 }
 
+// Makes inst the current sky, unless it already is. The sun is the model's "sun" joint position, else (0, 250, -150)
+// (also for -1); the light direction is the negated, normalised and clamped sun position.
 void SetCurrentSky(s32 inst) {
     if (gCurrentSkyModel != inst) {
         ValMatrix* sun;
@@ -65,6 +69,7 @@ void SetCurrentSky(s32 inst) {
     }
 }
 
+// Loads sky.mod when that resource exists (else, or if it fails to load, -1) and makes the result the current sky.
 void LoadSkyModel(void) {
     gLoadedSkyModel = -1;
     if (ResourceExists("sky.mod")) {
@@ -79,6 +84,8 @@ void UnloadModelInstance(s32* inst) { UnloadModelHandle(inst); }
 
 void UnloadSky(void) { UnloadModelInstance(&gLoadedSkyModel); }
 
+// Draws the current sky model, when there is one, centred on the camera position with no rotation; always draws the
+// lightning and gives the sun flare the sun position.
 void DrawSky(void) {
     if (gCurrentSkyModel != -1) {
         ValMatrix m;
@@ -102,6 +109,7 @@ void SkyUnload(void) { UnloadSky(); }
 
 void SkyDraw(void) { DrawSky(); }
 
+// Selects inst, or the loaded sky.mod when inst is -1.
 void SetSkyOrDefault(s32 inst) {
     if (inst == -1) {
         SetCurrentSky(gLoadedSkyModel);

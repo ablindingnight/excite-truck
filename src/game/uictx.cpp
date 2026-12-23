@@ -36,6 +36,7 @@ int gUIContextPoolUsers;             // UIContext pool users
 Pool* gUIContextPool;        // UIContext pool
 UIContextTracker* gUIContextTrackerPtr;
 
+// Nodes come from a pool that is made when the first one is needed and deleted with the last.
 void* cnode::operator new(size_t size, const char* tag) {
     if (gUIContextNodePoolUsers == 0) {
         gUIContextNodePool = new ("cnode::pool") Pool("cnode::pool", 0x20, sizeof(cnode));
@@ -55,6 +56,7 @@ void cnode::operator delete(void* p) {
     }
 }
 
+// Contexts are pooled the same way.
 void* UIContext::operator new(size_t size, const char* tag) {
     if (gUIContextPoolUsers == 0) {
         gUIContextPool = new ("UIContext::pool") Pool("UIContext::pool", 0x20, sizeof(UIContext));
@@ -74,6 +76,7 @@ void UIContext::operator delete(void* p) {
     }
 }
 
+// Starts the context stack; starting it twice is a fatal error.
 void UIContextBegin(void) {
     if (gUIContextTrackerPtr) {
         GamePanic("UIContextBegin called twice! UIContextBegin called twice! see how annoying it is?");
@@ -88,6 +91,7 @@ cnode* GetNodeBelowTop(void);
 void PopUIContextNode(cnode* n);
 }
 
+// Pops any stack nodes still left (with a message) and frees the stack; the contexts themselves are not freed.
 void UIContextEnd(void) {
     if (gUIContextTrackerPtr->top) {
         DebugPrint("UIcontext: Some contexts not popped.  Freeing memory now.");
@@ -127,6 +131,7 @@ cnode* CreateUIContextNode(UIContext* ctx) {
     return n;
 }
 
+// Pushes the context on top of the stack.
 void AppendNodeToUIList(UIContext* ctx) {
     cnode* n = CreateUIContextNode(ctx);
     if (gUIContextTrackerPtr->top == NULL) {
@@ -150,6 +155,7 @@ void PopUIContextNode(cnode* n) {
     delete n;
 }
 
+// Pops the top stack node (its context is not freed).
 void PopUIContext(void) { PopUIContextNode(gUIContextTrackerPtr->top); }
 
 UIContext* GetTopUIContext(void) {
@@ -159,6 +165,7 @@ UIContext* GetTopUIContext(void) {
     return NULL;
 }
 
+// Makes a context with the matrix and alpha and a height scale and scale of 1.
 UIContext* CreateUIContext(const ValMatrix* xform, f32 alpha) {
     UIContext* c = new ("UIContext") UIContext;
     c->xf = *xform;
@@ -179,6 +186,7 @@ UIContext* CreateIdentityUIContext(void) {
     return CreateUIContext(&xf, 1.0f);
 }
 
+// Multiplies the alphas, height scales and scales and the rotations, and adds the positions.
 void CombineUIContexts(UIContext* out, const UIContext* l, const UIContext* r) {
     out->alpha = l->alpha * r->alpha;
     out->height_scale = l->height_scale * r->height_scale;

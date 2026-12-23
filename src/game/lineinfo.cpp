@@ -36,6 +36,8 @@ LineCache gLineInfoCache;
 
 extern "C" {
 
+// Copies src into buf, then drops everything up to the first '/' and the extension (from the last '.'); returns where
+// the result starts in buf.
 char* ExtractFilenameFromPath(char* buf, s32 n, const char* src) {
     char* p = buf;
     SafeStrCopy(buf, src, n);
@@ -51,6 +53,7 @@ char* ExtractFilenameFromPath(char* buf, s32 n, const char* src) {
     return p;
 }
 
+// Defaults: minT 0.5, maxT 1.5, minDist 13, curvDist 60, curvT 0.
 void InitializeLineParams(LineParams* params) {
     params->minT = 0.5f;
     params->maxT = 1.5f;
@@ -59,6 +62,8 @@ void InitializeLineParams(LineParams* params) {
     params->curvT = 0.0f;
 }
 
+// Starts from the defaults and takes min_t, max_t, min_dist, curv_dist and curv_t from the node's "lookahead" child
+// when it has one.
 void ParseLookaheadParams(LineParams* params, ValueNode* node) {
     ValueNode* lookahead;
     InitializeLineParams(params);
@@ -78,6 +83,7 @@ ValueNode* FindLineInfoExitPath(ValueNode* node) {
     return n ? n->FindChild("exit_path") : 0;
 }
 
+// Makes a line info from a node: its "exceptions" child and its lookahead values.
 LineInfo* CreateLineInfo(ValueNode* node, const char* name) {
     LineInfo* li = new ("LineInfo") LineInfo;
     SafeStrCopy(li->name, name, 64);
@@ -89,6 +95,7 @@ LineInfo* CreateLineInfo(ValueNode* node, const char* name) {
 
 void LineParamsReset(LineParams* params) { InitializeLineParams(params); }
 
+// Makes a line info with the default values and no exceptions.
 LineInfo* CreateLineInfoStruct(const char* name) {
     LineInfo* li = new ("LineInfo") LineInfo;
     SafeStrCopy(li->name, name, 64);
@@ -139,6 +146,8 @@ static inline LineInfo* LoadLineInfo(const char* name) {
     return li;
 }
 
+// The cached line info for the name (its first 63 characters), loaded on first use; each call counts a reference. The
+// cache holds 8 entries.
 LineInfo* GetLineInfoByName(const char* full) {
     Name64 name;
     SafeStrCopy(name.s, full, 64);
@@ -179,6 +188,7 @@ static inline void ReleaseLine(LineInfo* line_info) {
     }
 }
 
+// Drops a reference; the last one frees the line info and its cache entry.
 void FreeLineInfo(LineInfo* line_info) {
     ReleaseLine(line_info);
 }

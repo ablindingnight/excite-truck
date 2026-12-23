@@ -50,6 +50,8 @@ extern "C" void CreateCarElemMgr(void) { new ("carelmgr") CarElemMgr; }
 
 void CarElem::Update(int car) { Fetch(car); }
 
+// Builds the engine torque curve from the car's setup: 1.25 times its engine power factor scales the power and torque
+// maxima, and its torque and power rpm factors scale the curve's rpm points; copies the redline.
 void CarElem::Fetch(int car) {
     CarBody* race_car = gCarBodies[car];
     CarSetup* src = &race_car->setupA;
@@ -77,6 +79,8 @@ inline void CarElem::ApplyCurve(f32 x, f32 k) {
     engine_torque = k * t - x * curve.drag;
 }
 
+// Sets the torque to the curve at the car's engine rpm times its drive throttle, minus the rpm times the curve's
+// drag.
 void CarElem::Compute(int car) {
     CarBody* race_car = gCarBodies[car];
     ApplyCurve(race_car->engineRpm, race_car->drive_throttle);  // rpm, load

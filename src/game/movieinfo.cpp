@@ -27,6 +27,7 @@ MovieStackEntry* gMovieStack;
 
 extern "C" {
 
+// Copies src without its extension, at most n characters including the end mark.
 void CopyMovieBaseName(char* dst, const char* src, int n) {
     const char* dot = strrchr(src, '.');
     if (dot) {
@@ -39,6 +40,8 @@ void CopyMovieBaseName(char* dst, const char* src, int n) {
     dst[n - 1] = 0;
 }
 
+// Clears the movie, stores its base name (up to 0x3F characters) and opens that Bink movie, falling back to the movie
+// "missing"; returns whether a movie was opened.
 int OpenMovieInfo(MovieInfo* movie, const char* name, int flag) {
     memset(movie, 0, sizeof(MovieInfo));
     CopyMovieBaseName(movie->name, name, 0x40);
@@ -50,6 +53,7 @@ int OpenMovieInfo(MovieInfo* movie, const char* name, int flag) {
     return h != 0;
 }
 
+// Unloads and removes the top pushed movie; returns 0 if there is none.
 int PopMovieStack(void) {
     if (gMovieStack) {
         UnloadBinkMovie(gMovieStack->handle);
@@ -61,6 +65,7 @@ int PopMovieStack(void) {
     return 0;
 }
 
+// Opens a movie on top of the stack; returns 0 (and drops it) if none could be opened.
 int PushMovieInfo(const char* name) {
     MovieStackEntry* m = (MovieStackEntry*)operator new(sizeof(MovieStackEntry), "single_movie_info");
     if (OpenMovieInfo(m, name, 1)) {
@@ -85,6 +90,7 @@ int PushMovie(const char* name) { return PushMovieInfo(name); }
 
 int PopMovie(void) { return PopMovieStack(); }
 
+// While a movie is pushed, returns that top movie instead of opening name.
 MovieInfo* OpenMoviePlayInfo(const char* name, int flag) {
     if (HasPushedMovie()) {
         return gMovieStack;
@@ -97,6 +103,7 @@ MovieInfo* OpenMoviePlayInfo(const char* name, int flag) {
     return m;
 }
 
+// True while a movie is pushed, else when the base name of name equals want (ignoring case).
 int MovieInfoMatchesName(const char* want, const char* name) {
     char buf[0x40];
     if (gMovieStack) {
@@ -108,6 +115,7 @@ int MovieInfoMatchesName(const char* want, const char* name) {
 
 void UpdateMovie(MovieInfo* movie) { UpdateBinkMovie(movie->handle); }
 
+// Unloads and frees the movie, unless a pushed movie is in use.
 void FreeMovieInfo(MovieInfo* movie) {
     if (!gMovieStack) {
         UnloadBinkMovie(movie->handle);

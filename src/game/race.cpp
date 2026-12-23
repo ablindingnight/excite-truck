@@ -57,6 +57,8 @@ int CompareTracks(const void* a, const void* b) {
     return strcasecmp(((const TrackEntry*)a)->name, ((const TrackEntry*)b)->name);
 }
 
+// Reads the "track" nodes of tracks.val (name, and friendly_name and environ, which default to ""; reaching 40 tracks
+// is a fatal error, so at most 39 load) and sorts them by name, ignoring case.
 void LoadTracks(void) {
     gTrackListData.table = LoadValueTable("tracks.val");
     gTrackListData.count = 0;
@@ -96,6 +98,7 @@ void RaceShutdown(void) {
     FreeTracks();
 }
 
+// The name of an event type id; an unknown id is a fatal error.
 const char* GetEventTypeName(u32 type) {
     for (EventType* e = gEventTypes; e->id != 0; e++) {
         if (e->id == type) {
@@ -106,6 +109,7 @@ const char* GetEventTypeName(u32 type) {
     return "?";
 }
 
+// The display name of an event type id; an unknown id is a fatal error.
 const char* GetEventTypeDisplayName(u32 type) {
     for (EventType* e = gEventTypes; e->id != 0; e++) {
         if (e->id == type) {
@@ -116,6 +120,7 @@ const char* GetEventTypeDisplayName(u32 type) {
     return "unknown";
 }
 
+// The id of the event type with that name, or 0 (with a message).
 u32 FindEventType(const char* name) {
     u32 id;
 
@@ -146,6 +151,7 @@ int GetTrackCount(void) {
 
 const char* GetTrackName(int idx);
 
+// The index of the track with that name (ignoring case), or -1.
 int FindTrack(const char* name) {
     for (int i = 0; i < GetTrackCount(); i++) {
         if (strcasecmp(name, GetTrackName(i)) == 0) {
@@ -170,6 +176,7 @@ const char* GetTrackEnviron(const char* name) {
     return gTrackListData.entries[FindTrack(name)].environment;
 }
 
+// The event's lap count, or 200 when the options' flags & 1 is set.
 extern "C" s32 GetEventLaps(const RaceOpts* obj) {
     if ((obj->flags & 1) == 0) {
         return GetEvent(obj->event)->laps;
@@ -178,6 +185,7 @@ extern "C" s32 GetEventLaps(const RaceOpts* obj) {
     }
 }
 
+// Sets the event to -1 and the type, flags, level and difficulty to 0.
 extern "C" void ClearEventRef(RaceOpts* obj) {
     obj->event = -1;
     obj->type = 0;
@@ -186,6 +194,7 @@ extern "C" void ClearEventRef(RaceOpts* obj) {
     obj->difficulty = 0;
 }
 
+// Clears the reference, then copies the id and type of event id.
 extern "C" void SetEventRefFromId(RaceOpts* obj, s32 id) {
     ClearEventRef(obj);
     EventInfo* src = GetEvent(id);

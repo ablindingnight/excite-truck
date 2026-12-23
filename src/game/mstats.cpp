@@ -58,6 +58,8 @@ static const int gEventRecordsWidths[2] = {32, 20};
 static const int gStatsTableWidths[2] = {20, 20};
 
 
+// Shows the records screen (mstats.lyt) until it is left; in career mode the career events are loaded while it is up
+// and the arcade events are loaded again afterwards.
 extern "C" void ShowStatsMenu(void) {
     if (IsCareerModeActive()) {
         UnloadEves();
@@ -88,6 +90,8 @@ RecordsState::RecordsState(void) : tracks(40, 2, gTrackRecordsWidths), events(64
 
 RecordsState::~RecordsState(void) {}
 
+// Lists one row for each environment that has a track with a named event (the track's friendly name and its
+// environment), and selects the first.
 void RecordsState::Enter(void) {
     int row;
     TrackInfo* track;
@@ -135,6 +139,8 @@ static inline void AddEventRow(RecordsState* s, EventInfo* ev, const char* env) 
     }
 }
 
+// When the track changed, lists the named events of the selected track's environment; when the event changed, shows
+// its statistics (or clears them). Then marks the selected rows, with 1 on the focused list and 2 on the other.
 void RecordsState::Update(void) {
     EventInfo* ev;
     const char* env;
@@ -168,6 +174,8 @@ void RecordsState::Update(void) {
 
 static void Wrap(int* v, int delta, int n);
 
+// Left and right move the focus between the lists (right only when there are events); up and down move the focused
+// list's selection, wrapping around.
 int RecordsState::Key(int k) {
     u32 key = k;
     switch (key) {
@@ -204,6 +212,7 @@ int RecordsState::Key(int k) {
 
 static void Wrap(int* v, int delta, int n) { *v = (*v + (n + delta)) % n; }
 
+// Fills 7 rows with each statistic's label and the current slot's value for the event, or "Not set!".
 void StatsTable::Refresh(void) {
     Clear();
     for (int i = 0; i < 7; i++) {

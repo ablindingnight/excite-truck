@@ -30,6 +30,7 @@ NameChooser* gNameChooserPtr;
 
 extern "C" {
 
+// Ends the dialog with result -2 once the name chooser is done.
 int CheckIfDone(int* result) {
     if (gNameChooserPtr->IsDone()) {
         *result = -2;
@@ -38,6 +39,8 @@ int CheckIfDone(int* result) {
     return 0;
 }
 
+// Hides layout group 12, shows the wireless warning (a dialog only when a controller reports it), hides group 31 and
+// shows group 12 again.
 void ShowNameEntryWarning(void) {
     UIHideGroup(12);
     ShowWirelessWarning();
@@ -45,6 +48,8 @@ void ShowNameEntryWarning(void) {
     UIShowGroup(12);
 }
 
+// Runs the keyboard dialog (namenter.lyt) on name, after appending a '_' to it; returns whether the dialog ended with
+// anything but -1.
 int RunNameEntryMenu(char* name, int maxLen) {
     strcat(name, "_");
     gNameChooserPtr = new ("name_chooser") NameChooser(name, maxLen);
@@ -68,6 +73,8 @@ int RunNameEntryMenu(char* name, int maxLen) {
     return ok;
 }
 
+// Edits the slot's default name with room for 19 characters, starting empty when the current one contains Player-,
+// Guest or Driver-; stores the result when it changed and is not empty.
 void EditDefaultPlayerName(int slot) {
     char name[32];
     strcpy(name, IdentGetDefaultName(slot));

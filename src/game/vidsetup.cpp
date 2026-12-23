@@ -49,6 +49,8 @@ ClearColor gFogSettings;
 extern "C" {
 
 
+// Stores the mode and takes the screen size, canvas format and row stride (bytes a pixel times width) from its info;
+// the layout size is set to 640 by 480 on every call.
 void SetVideoMode(s32 mode) {
     gVideoMode = mode;
     VideoModeInfo* info = VidGetVideoModeInfo(mode);
@@ -61,6 +63,8 @@ void SetVideoMode(s32 mode) {
     gScreenStride = stride;
 }
 
+// Sets video mode 2 and the GX video mode index, then brings up the texture list, joint pool and renderer, sets the
+// fog colour 0xFF00FF00, fog range (0, 1, 0) and fog on, and allocates the animation stream buffers.
 void InitVideo(int unused) {
     SetVideoMode(2);
     SetGxVideoModeIndex(VidGetVideoModeInfo(2)->index);
@@ -74,6 +78,7 @@ void InitVideo(int unused) {
     AllocAnimStreamBuffers();
 }
 
+// Frees the animation stream buffers, render state, joint pool and texture cache, and shuts down the GX video.
 void ShutdownVideo(void) {
     FreeAnimStreamBuffers();
     ShutdownRenderState();
@@ -89,6 +94,7 @@ void FinishVideoFrame(void) {
     fn_802E4C18(0);
 }
 
+// Keeps the values and sets the fog range; the third value is used only while fog is on (else 0).
 void StoreAndSetFogRange(f32 r, f32 g, f32 b) {
     gFogSettings.r = r;
     gFogSettings.g = g;
@@ -108,6 +114,7 @@ void GetFogRange(f32* r, f32* g, f32* b) {
     }
 }
 
+// Turns fog on or off (re-applying the range) and returns the old setting.
 int SetFogEnabled(int on) {
     u8 old = gFogSettings.on;
     gFogSettings.on = on;

@@ -28,6 +28,7 @@ void ClearCarClassNodes(void) {
     }
 }
 
+// The class with that name (ignoring case); the end entry (id 6) when there is none.
 CarClass* FindCarClassByName(const char* name) {
     CarClass* car_class;
     for (car_class = gCarClasses; car_class->name; car_class++) {
@@ -50,6 +51,8 @@ CarClass* FindCarClassById(s32 id) {
 
 CarClass* GetCarClassInfo(s32 id) { return FindCarClassById(id); }
 
+// Loads carclass.val and attaches each node whose name matches a class (ignoring case) to that class; other nodes are
+// skipped. A missing file is a fatal error.
 void LoadCarClassFile(void) {
     ClearCarClassNodes();
     gCarClassTable = LoadValueTable("carclass.val");
@@ -72,6 +75,7 @@ void FreeCarClassFile(void) {
     gCarClassTable = 0;
 }
 
+// The class (0 to 4) whose "chassis" list holds that chassis name, or 6 when none does.
 s32 FindCarClassByChassis(const char* chassis) {
     for (int i = 0; i < 5; i++) {
         CarClass* car_class = GetCarClassInfo(i);

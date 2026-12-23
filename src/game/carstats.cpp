@@ -22,6 +22,8 @@ ValueTable* gCarStatsTable;
 CarStats* gCarStatsArray;
 s32 gCarStatsCount;
 
+// Reads car_stats.val: every "carstats" node with a chassis becomes an entry holding its stat_name_N and stat_value_N
+// pairs (N from 1; the first missing name or value ends the list; more than 5 pairs, or none, is a fatal error).
 void CarStatsInit(void) {
     int i;
     ValueNode* entry;
@@ -70,6 +72,7 @@ void CarStatsInit(void) {
     }
 }
 
+// The entry for that chassis (ignoring case); a fatal error if there is none.
 CarStats* CarStatsLookup(const char* chassis) {
     for (int i = 0; i < gCarStatsCount; i++) {
         if (strcasecmp(gCarStatsArray[i].chassis, chassis) == 0) {
