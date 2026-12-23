@@ -844,7 +844,7 @@ void CreateWheelAnim(void) {
     w.stiffness = 500.0f;
     w.stiffness_scale = 0.6f;
     w.skin = 0.8f;
-    RegisterAnimObj(new ("wheel") WheelAnim((const char*)&w));
+    RegisterAnimObj(new ("wheel") WheelAnim(&w));
 }
 
 /* Helper names unproven: unused, so the linker strips their code, while the object keeps their strings in .data */
@@ -859,7 +859,7 @@ void AddPanelAnimPoint(void) {
     memset(&a, 0, sizeof(a));
     a.tag = 'Panl';
     a.size = sizeof(a);
-    RegisterAnimObj(new ("MutableWob") AnimPoint((const char*)&a));
+    RegisterAnimObj(new ("MutableWob") AnimPoint(&a));
 }
 
 void CreateMutableWob(void) {
@@ -868,7 +868,7 @@ void CreateMutableWob(void) {
     m.size = sizeof(MutSlot);
     m.body_mass = 100.0f;
     m.ix = m.iy = m.iz = 1000.0f;
-    RegisterAnimObj(new ("MutableWob") AnimPoint((const char*)&m));
+    RegisterAnimObj(new ("MutableWob") AnimPoint(&m));
 }
 
 CarTypeMap gCarTypeMaps[] = {

@@ -15,7 +15,7 @@ struct PointSlot {
 // World object that draws a textured sprite at a physics-driven pose (animobj.cpp).
 class AnimPoint : public AnimObj {
 public:
-    AnimPoint(const char* msg);
+    AnimPoint(const void* msg);
     virtual ~AnimPoint(void);
     virtual void Draw(void);
     virtual void Set(const AnimSlot* s);

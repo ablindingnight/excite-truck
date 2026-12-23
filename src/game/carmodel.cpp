@@ -255,7 +255,7 @@ CarModel::CarModel(CarDesc* r, const CarDef* d) {
     s32 c = FindDriver(drv)->color;
     color = c;
     r->color = c;
-    Bind((const char*)&r->kind);
+    Bind(&r->kind);
     drawWheel = 1;
     if (r->kind == 'PCAR') {
         SyncOptionBool(1, "draw_player_wheel", &drawWheel);

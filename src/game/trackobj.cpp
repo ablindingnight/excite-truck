@@ -215,7 +215,7 @@ struct ShadowRef {
 // A static object with a shadow, drawn as an animated model (0x58).
 class StaticObject : public AnimModel {
 public:
-public: StaticObject(const char* msg, const char* mdl, FacingFn fn, const ShadowDesc* s, int one_sided);
+public: StaticObject(const void* msg, const char* mdl, FacingFn fn, const ShadowDesc* s, int one_sided);
     virtual ~StaticObject(void);
     virtual void Draw(void);
     virtual void DrawShadow(void);
@@ -1457,7 +1457,7 @@ inline StaticOb::StaticOb(ObstacleObjDesc* obstacle_desc, const ValMatrix* place
     }
 }
 
-inline StaticObject::StaticObject(const char* msg, const char* mdl, FacingFn fn, const ShadowDesc* s, int one_sided)
+inline StaticObject::StaticObject(const void* msg, const char* mdl, FacingFn fn, const ShadowDesc* s, int one_sided)
     : AnimModel(msg, mdl) {
     facing = fn;
     if (InitShadow(s)) {
@@ -1552,7 +1552,7 @@ inline void ObstacleObjDesc::Create(const PlacedObj* placed_obj) {
             }
             bool one_sided = (flags >> 9) & 1;
             StaticObject* so =
-                new ("EWObject") StaticObject((const char*)&phys, model, PickFacing(flags), &shadow, one_sided);
+                new ("EWObject") StaticObject(&phys, model, PickFacing(flags), &shadow, one_sided);
             RegisterAnimObj(so);
         }
     } else {

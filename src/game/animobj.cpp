@@ -40,7 +40,7 @@ AnimObj::AnimObj(void) {
 }
 
 // Binds this object to a physics message block (passed as const char* rather than a string name).
-void AnimObj::Bind(const char* msg) { PhysicsAddMessage((s32*)msg, &offset); }
+void AnimObj::Bind(const void* msg) { PhysicsAddMessage((s32*)msg, &offset); }
 
 void AnimObj::Update(u8* data) { Set((const AnimSlot*)(data + offset)); }
 
@@ -51,7 +51,7 @@ void AnimObj::Set(const AnimSlot* s) {
 
 s16 AnimObj::Flags(void) { return flags; }
 
-AnimModel::AnimModel(const char* msg, const char* model) {
+AnimModel::AnimModel(const void* msg, const char* model) {
     this->model = mrModelLoad(model, 0, 0);
     Bind(msg);
 }
@@ -60,7 +60,7 @@ AnimModel::~AnimModel(void) { mrModelUnload(model); }
 
 void AnimModel::Draw(void) { DrawWholeModel(model, &frame); }
 
-AnimPoint::AnimPoint(const char* msg) {
+AnimPoint::AnimPoint(const void* msg) {
     Bind(msg);
     memset(&point, 0, sizeof(point));
     point.sprite = -1;

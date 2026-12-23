@@ -31,7 +31,7 @@ public:
     virtual f32 Depth(void);
     virtual void DrawShadow(void);
     virtual void Set(const AnimSlot* s);
-    void Bind(const char* msg);
+    void Bind(const void* msg);
     void Update(u8* data);
     s16 Flags(void);
 
@@ -42,7 +42,7 @@ public:
 
 class AnimModel : public AnimObj {
 public:
-    AnimModel(const char* msg, const char* model);  // msg: the physics message block
+    AnimModel(const void* msg, const char* model);  // msg: the physics message block
     virtual ~AnimModel(void);
     virtual void Draw(void);
 

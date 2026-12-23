@@ -525,8 +525,8 @@ u32 CreateModelMaskFromState(u32 state) {
 
 
 
-WheelAnim::WheelAnim(const char* name) {
-    Bind(name);
+WheelAnim::WheelAnim(const void* msg) {
+    Bind(msg);
     memset(&slot, 0, sizeof(WheelPose));
     wheel = 0;
     RegisterShadowCaster(this);

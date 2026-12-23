@@ -46,7 +46,7 @@ f32 GetTireRadius(WheelMod* w);
 // A loose wheel as the world draws it.
 class WheelAnim : public AnimObj {
 public:
-    WheelAnim(const char* name);
+    WheelAnim(const void* msg);  // msg: the physics message block
     virtual void Draw(void) {
         if (wheel) {
             DrawWheelModel(wheel, &frame);
