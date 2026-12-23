@@ -28,6 +28,7 @@
 #include <revolution/MTX/mtx.h>
 #include <revolution/MTX/vec.h>
 #include <revolution/OS/OSCache.h>
+#include <revolution/OS/OSFastCast.h>
 #include "game/math_types.h"
 #include "game/plainvec.h"
 #include "revolution/GX/GXTypes.h"
@@ -1109,13 +1110,6 @@ void ResetVertexFormatState(void) {
     gBoundVertexFormatB9 = 0;
 }
 
-static inline void SetGQR6(void) {
-#ifdef __MWERKS__
-    register u32 v = 0x08070807;
-    asm { mtspr 0x396, v }
-#endif
-}
-
 #define LC_BUF(i) ((u8*)0xE0000000 + ((i) << 13))
 
 // Skins one two-bone deform job from j->src into j->dst. Helper name unproven.
@@ -1150,8 +1144,8 @@ void ProcessDeformQueues(void) {
         SkinJob(&gTwoBoneQueue.jobs[k]);
     }
     gTwoBoneQueue.count = 0;
-    SetGQR6();
-    SetGQR6();
+    OSSetGQR6(OS_GQR_TYPE_S16, 8);
+    OSSetGQR6(OS_GQR_TYPE_S16, 8);
     // Stream Y-morph jobs via double-buffered locked-cache DMA and pack XYZ positions.
     q = &gYMorphQueue;
     int count = q->count;
@@ -1216,7 +1210,7 @@ void ProcessDeformQueues(void) {
         LCQueueWait(0);
         gYMorphQueue.count = 0;
     }
-    SetGQR6();
+    OSSetGQR6(OS_GQR_TYPE_S16, 8);
     // Stream directional Y-morph jobs via locked-cache DMA, adding side and Y-morph offsets.
     q = &gBoneDeltaYMorphQueue;
     count = q->count;
@@ -1304,7 +1298,7 @@ void ProcessDeformQueues(void) {
         LCQueueWait(0);
         gBoneDeltaYMorphQueue.count = 0;
     }
-    SetGQR6();
+    OSSetGQR6(OS_GQR_TYPE_S16, 8);
     // Stream bone-delta jobs via double-buffered locked-cache DMA and pack XYZ positions.
     q = &gBoneDeltaQueue;
     count = q->count;
