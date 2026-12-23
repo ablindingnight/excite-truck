@@ -664,7 +664,6 @@ void LoadInterlude(const char* name) {
             camera_event->pos.x = o.x;
             camera_event->pos.y = o.y;
             camera_event->pos.z = o.z;
-            // Bound here, not in a helper.
             const ValVec3& dir = node->GetVec3("dir");
             SetRotVec(&camera_event->rot, dir);
             camera_event->v = node->GetVec3Or("v", ValV3(0.0f, 0.0f, 0.0f));

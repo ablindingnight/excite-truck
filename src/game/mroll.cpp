@@ -640,7 +640,7 @@ extern "C" {
 }  // extern "C"
 
 StatPanel::StatPanel(void) {
-    memset(this, 0, sizeof(CarStats));
+    memset(&stats, 0, sizeof(stats));
     int i;
     for (i = 0; i < 5; i++) {
         text[i][0] = 0;

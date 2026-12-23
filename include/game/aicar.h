@@ -133,7 +133,6 @@ public:
         f32 dist;
         f32 nextDist;
         f32 side;
-        f32 CarSpeed(void) const { return carSpeed; }  // Name of the getter unproven
         f32 carSpeed;
         f32 prediction_time;
         s32 car;

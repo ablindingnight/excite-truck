@@ -73,7 +73,6 @@ extern const f32 kRaceStartLeadTime = 3.0f;
 f32 lbl_8055A468 = 7.5f;
 f32 lbl_8055A46C = 12.5f;
 
-#define kNegOne -1.0f
 #define k255 255.0f
 #define kTwo 2.0f
 #define kNegThree -3.0f
@@ -551,8 +550,8 @@ void HybridDriver::UpdateControls(void) {
         SetAirlift(rec, rec->src->Airlift());
         SetHorn(rec, rec->src->Horn());
         SetThrottlePressed(rec, rec->src->ThrottlePressed());
-        SetPitch(rec, ConvertRangeToByte(rec->src->Pitch(), kNegOne, 1.0f));
-        SetRoll(rec, ConvertRangeToByte(rec->src->Roll(), kNegOne, 1.0f));
+        SetPitch(rec, ConvertRangeToByte(rec->src->Pitch(), -1.0f, 1.0f));
+        SetRoll(rec, ConvertRangeToByte(rec->src->Roll(), -1.0f, 1.0f));
     }
     if (IsReplayPlaying() && frame >= rec->pos - 1) {
         PausePhysics();
@@ -1044,7 +1043,7 @@ void PlayerDriver::ReadControls(void) {
     if (!((GetPhysicsRaceOpts()->flags & 2))) {
         dir = 1.0f;
     } else {
-        dir = kNegOne;
+        dir = -1.0f;
     }
     input->SetMaxGear(GetCarGearCount(body));
     gProxerPtr->SortCar(index);
@@ -1074,7 +1073,7 @@ void PlayerDriver::ReadControls(void) {
         f32 g;
         f32 steer;
         f32 k;
-        steer = Clamp(body->SteerAmount(), kNegOne, 1.0f);
+        steer = Clamp(body->SteerAmount(), -1.0f, 1.0f);
         boost = Clamp((body->speed - Mph(4.0f)) / Mph(8.0f), 0.0f, 1.0f);
         f32 low;
         f32 high;
@@ -1099,7 +1098,7 @@ void PlayerDriver::ReadControls(void) {
         PcAddScaled(&at, &car->mtx.pos.x, &car->mtx.rot.z.x, -2.0f);
         if (GetCarGear(body) < 0) {
             if (FAbs(fwd) < Mph(10.0f)) {
-                ScaleVector(&rx, rx, kNegOne);
+                ScaleVector(&rx, rx, -1.0f);
             } else {
                 ScaleVector(&rx, rx, 0.0f);
             }
@@ -1203,7 +1202,7 @@ void PlayerDriver::ReadControls(void) {
     yaw = -PSVECDotProduct(&jolt, &body->mtx.rot.x);
     side = FAbs(PSVECDotProduct(&jolt, &body->mtx.rot.z));
     if (yaw < 0.0f) {
-        s = kNegOne;
+        s = -1.0f;
     } else {
         s = 1.0f;
     }
@@ -1216,7 +1215,7 @@ void PlayerDriver::ReadControls(void) {
         sum = sum + h;
         mag += AbsFloat(h);
     }
-    wob = (sum > 0.0f ? 1.0f : kNegOne) * mag;
+    wob = (sum > 0.0f ? 1.0f : -1.0f) * mag;
     CarBody* c5;
     int odd;
     f32 gb;
@@ -1242,7 +1241,7 @@ void PlayerDriver::ReadControls(void) {
         f32 airt;
         c5 = body;
         fmod(gPhysicsTime, 1.0);
-        buzz = (0.25f * ga + 0.25f * gb) * (odd ? kNegOne : 1.0f);
+        buzz = (0.25f * ga + 0.25f * gb) * (odd ? -1.0f : 1.0f);
         input->SetRumbleA(0.0f, GetCarBounceZ(c5) * 0.25f, wob + buzz);
         f32 turn;
         c5 = body;

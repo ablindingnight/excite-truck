@@ -540,7 +540,6 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
                     u = 1.0f - (1.0f - u) * (1.0f - u);
                 }
                 QuatSlerp(&q, &from_key->q, &to_key->q, u);
-                // Existing complete ValVec3 interpolation installation, as exact Path LerpPos.
                 pos.Set(Lerp(from_key->pos.x, to_key->pos.x, u),
                         Lerp(from_key->pos.y, to_key->pos.y, u),
                         Lerp(from_key->pos.z, to_key->pos.z, u));

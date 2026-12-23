@@ -24,9 +24,6 @@ struct CollisionMessage {
     s32 car;         // offset 0x30
     s32 kind;        // offset 0x34: the surface
     CollisionMessage() {}
-    CollisionMessage(const CollisionMessage& other)
-        : velocity(other.velocity), position(other.position), vectorA(other.vectorA), vectorB(other.vectorB),
-          car(other.car), kind(other.kind) {}
 };
 
 // Message 4: a car's exhaust bangs. carbody sends it, fire draws the flame.

@@ -1303,9 +1303,6 @@ void UpdateAiLinePosition(AIDriver* driver, f32 at_time) {
 
 // Re-anchors the AI on the ideal line: lane half-width and margin, track limits, the look-ahead point and
 // the line direction there.
-// Squared length (name unproven): retail evaluates the squares inside an inline, which is what orders them
-// against the caller's other float work.
-
 void UpdateAiLineState(AIDriver* driver) {
     if (driver->asleep) {
         return;
@@ -2148,7 +2145,7 @@ void UpdateAiPass(AIDriver* driver, AITarget* target) {
                 // Ease the speed and the line weight towards the pass, by how far into the pass zone the car is.
                 f32 target_speed = target->speed;
                 driver->pass.speed = target->speed =
-                    LerpRange(lo, hi, driver->pass.CarSpeed(), target_speed, driver->pass.nextDist);
+                    LerpRange(lo, hi, driver->pass.carSpeed, target_speed, driver->pass.nextDist);
                 target->k = LerpRange(lo, hi, driver->pass.prediction_time, target->k, driver->pass.nextDist);
                 if (driver->avoid.right.valid) {
                     driver->pass.hold = 30;
@@ -2158,7 +2155,7 @@ void UpdateAiPass(AIDriver* driver, AITarget* target) {
                     f32 top = 10.0f;
                     f32 span = top - 1.0f;
                     f32 lim = 4.0f * gAiCarWidth * gAiPushoutFactor;
-                    f32 r = 1.0f + Clamp(span * ((target_speed - driver->pass.CarSpeed()) - Mph(30.0f)) / Mph(60.0f),
+                    f32 r = 1.0f + Clamp(span * ((target_speed - driver->pass.carSpeed) - Mph(30.0f)) / Mph(60.0f),
                                          0.0f, span);
                     int go = driver->pass.nudgeTime < 0.0f || driver->now.time > driver->pass.nudgeTime;
                     if (go) {

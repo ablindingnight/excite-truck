@@ -54,7 +54,7 @@ DynamicSimpleArray<Obst*>* gAiObstacleIndex;  // per segment: the first obstacle
 extern "C" {
 
 void AssignObstacleSegment(Obst* obstacle, IdealFollower* trk) {
-    const ILPos& ts = LocateOnRacingLine(trk, &obstacle->pos);
+    ILPos ts = LocateOnRacingLine(trk, &obstacle->pos);
     obstacle->seg = ts.seg - trk->line->points;
 }
 
