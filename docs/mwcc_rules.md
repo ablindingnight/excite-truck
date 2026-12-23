@@ -604,6 +604,21 @@ like `subfc`/`subfe`, a variable used as its own dummy operand), the source had 
   restores carry the worst-case alias, so in pass 2 they may move above stores made through a `const T*` parameter
   but not above stores through a `T*` one. Restores sitting after the last stores in retail means that pointer was
   non-const.
+- **A statement with no effect can be the original's.** Developers leave do-nothing statements behind: a field
+  set twice, a local that is given a value and never read, an `Init()` whose result is overwritten at once. Many
+  of these still change the output through one of the rules above (a ghost store, a register held, a block
+  split). The test is one build: remove the statement and compare.
+
+  ```cpp
+  limit = limit0;
+  ...                 // nothing here reads or writes limit
+  limit = limit0;     // looks like a matching aid
+  ```
+
+  If the function becomes shorter than retail without it, or differs at the same size, the statement was in the
+  original source and should stay, with no comment excusing it. If the function is still exact without it, the
+  statement is yours and should go. Keep the measurement (the two instruction counts) in your notes, not in the
+  source.
 
 ### 3.10 Operand order of commutative operations
 
@@ -832,6 +847,23 @@ matters is the *kind* of each operand:
   caller, several of them in reverse first-use order. The same helper on a class without a destructor inlines.
 - **Base vptr stores** are dead-store-eliminated when the derived constructor reads no memory before its own vptr
   store.
+- **A destructor stores its own vtable pointer only if its body, as written, contains a call** (measured on about
+  fifteen forms of one destructor, and seen in two handlers in the game). It behaves as if the decision is made
+  before dead code is removed: a call in a branch that can never run still counts, and so does a call to an inline
+  function that leaves no code. A body with statements but no call is treated like an empty body.
+
+  ```cpp
+  ~A() {}                          // no store
+  ~A() { if (p) {} }               // no store: a statement, but no call
+  ~A() { if (false) { p = 0; } }   // no store
+  ~A() { if (false) { delete p; } }   // store kept: the dead branch holds a call
+  ~A() { if (!HasP()) {} }         // store kept: the test calls an inline accessor
+  ```
+
+  Symptom: retail's destructor is three instructions longer than yours (`lis`, `addi`, `stw` of the class's own
+  table before the base destructor runs) and no visible statement explains them. The original body had a call
+  that was switched off or compiled to nothing: a disabled `delete`, a debug hook, an empty inline. Write that,
+  not a trick that forces the store.
 - **`new` of an abstract class is always an error** (9a957827e0). `CanAllocObject` (CDecl.c) rejects any class with
   a pure virtual (set at `= 0` or inherited at class completion); no option or pragma skips it. A 0 in a retail
   vtable slot means a pure virtual in the unit that emitted the table. If another unit creates objects of that class
@@ -882,6 +914,23 @@ matters is the *kind* of each operand:
    are almost always wrong for most functions.
 6. **Verify every variant really differs.** A "no change" result from a variant that silently did not apply has
    misled us more than once.
+7. **Widen a declaration before you cast around it.** When a call site needs a cast to compile, the declaration
+   is often narrower than what the original code did with it, and the cast is covering that up. Two forms we
+   met, each fixed in the declaration with the output unchanged:
+   - A call through a function-pointer cast that passes one more argument than the prototype has. The function
+     took that argument and ignored it:
+
+     ```cpp
+     ((void (*)(const char*, int))TimerEnd)("load", 0);   // before
+     void TimerEnd(const char* name, int);                // the declaration it wanted
+     TimerEnd("load", 0);                                 // after
+     ```
+
+   - Several unrelated record types cast to `const char*` at every call of one function. The parameter was a
+     `const void*`; the casts go and only the mangled name in the symbol list changes.
+
+   A wider declaration changes the function's mangled name, so update the symbol list and anything else that
+   names the old one, and link to confirm.
 
 ---
 
