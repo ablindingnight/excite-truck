@@ -106,8 +106,8 @@ public:
     virtual int Draw(int a) = 0;                          // 0x44
     virtual int DrawResults(int a) = 0;                   // 0x48
     virtual void Draw3D(void) = 0;                        // 0x4C
-    virtual int AllowPause(void) = 0;                     // 0x50
-    virtual int AllowExit(void) = 0;                      // 0x54
+    virtual int AllowStunts(void) = 0;                    // 0x50
+    virtual int AllowPause(void) = 0;                     // 0x54
     virtual void Camera(void) = 0;                        // 0x58
     virtual const char* Title(void) = 0;                  // 0x5C
 };
@@ -268,7 +268,7 @@ public:
     virtual void Draw3D(void) {}
     virtual void Camera(void) {}
     virtual int Key(int k) { return 0; }
-    virtual int AllowPause(void) { return 1; }
+    virtual int AllowStunts(void) { return 1; }
     virtual void SetResult(int r) {  // 0x60
         if (!resultSet) {
             result = r;
@@ -354,7 +354,7 @@ public:
         }
         return 1;
     }
-    virtual int AllowExit(void) { return endTime < 0.5f; }
+    virtual int AllowPause(void) { return endTime < 0.5f; }
     void DrawResultsText(const char* body);
     virtual void Camera(void);
     virtual void Draw3D(void);
@@ -604,8 +604,8 @@ public:
         SetRacingCamera(0x15, -1);
     }
     virtual void Draw3D(void) {}
+    virtual int AllowStunts(void) { return 0; }
     virtual int AllowPause(void) { return 0; }
-    virtual int AllowExit(void) { return 0; }
     virtual const char* Title(void) { return "Challenge List"; }
 
     u8 pick;  // offset 0x4
@@ -877,14 +877,14 @@ int IsTutorialTaskActive(void) { return gCurrentTutorialTask != 0; }
 
 int TutorialAllowsStunts(void) {
     if (gCurrentTutorialTask) {
-        return gCurrentTutorialTask->AllowPause();
+        return gCurrentTutorialTask->AllowStunts();
     }
     return 1;
 }
 
 int TutorialAllowsPause(void) {
     if (gCurrentTutorialTask) {
-        return gCurrentTutorialTask->AllowExit();
+        return gCurrentTutorialTask->AllowPause();
     }
     return 1;
 }
