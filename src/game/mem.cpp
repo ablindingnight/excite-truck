@@ -363,15 +363,13 @@ void* StackHeap::Alloc(s32 size, const char* name, int type) {
         *c = STACK_COOKIE;
     }
     peak = peak < used ? used : peak;
-    {
-        u8* data = b->data;
-        u8* end = b->data + size;
-        if (end >= highest) {
-            highest = end;
-        }
-        if (data < lowest) {
-            lowest = data;
-        }
+    data = b->data;
+    u8* end = b->data + size;
+    if (end >= highest) {
+        highest = end;
+    }
+    if (data < lowest) {
+        lowest = data;
     }
     return b->data;
 }

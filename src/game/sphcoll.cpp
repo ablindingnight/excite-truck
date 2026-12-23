@@ -183,11 +183,8 @@ int CollideSpherePolyhedron(const ValVec3* sphere_center, PolyShape* shape, RVec
     dep = sphere_radius - m;
     *depth = dep;
     if (dep > 0.0f) {
-
-        hit->x = w.x;
-        hit->y = w.y;
+        *hit = w;
         k = -1.0f / m;
-        hit->z = w.z;
         ScaleVector(normal, contact_delta, k);
         return 1;
     }
@@ -905,8 +902,8 @@ int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, c
     }
     comp = 0.2f + (-len + sphere->Rad());
     fq = 0.0f;
-    if (comp > fq) {
-        fp = fq;
+    if (comp > 0.0f) {
+        fp = 0.0f;
         k = -1.0f / len;
         ScaleVector(&n, d, k);
         if (qb && pb) {
@@ -986,14 +983,13 @@ int CollideSphereCapsule(CollShape* shape, const RVec3* sphere_center, TubeShape
     if (CollideSphereTubeSide(shape, sphere_center, tube, sphere_radius)) {
         return 1;
     }
-    TubeShape* t = tube;
-    const ValMatrix* m = t->frame;
-    f32 h = t->Half();
+    const ValMatrix* m = tube->frame;
+    f32 h = tube->Half();
     RVec3 a;
     RVec3 b;
     RVec3 axis = m->rot.z;
     RVec3 org = m->pos;
-    f32 rad = t->Rad();
+    f32 rad = tube->Rad();
     AddScaledVec3(&a, org, axis, h);
     AddScaledVec3(&b, org, axis, -h);
     bool hit = false;

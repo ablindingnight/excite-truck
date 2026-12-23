@@ -315,11 +315,9 @@ void ResetCollisionSoundHistory(CollisionSoundManager* self) {
 int IsCollisionSoundRecent(CollisionSoundManager* self, const CollShape* first, const CollShape* second) {
     CollisionSoundSlot* entry = self->entries;
     int found = 0;
-    int i = 0;
-    while (found == 0 && i < 16) {
+    for (int i = 0; found == 0 && i < 16; i++) {
         found = entry->value.key1 == first && entry->value.key2 == second && entry->value.time > gPhysicsTime - 0.5f;
         entry++;
-        i++;
     }
     return found;
 }

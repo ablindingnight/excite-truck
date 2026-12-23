@@ -136,13 +136,11 @@ struct ChallengeResults : ResultsScreen {
     void UpdateScore(int score, int bonus) {
         FormatIntegerBuffer(finalScore, 0x14, score);
         FormatIntegerBuffer(noBonusScore, 0x14, score - bonus);
-        {
-            int g = FindGradeForScore(score);
-            if (g != -1) {
-                SafeStrCopy(grade, GetGradeDisplayName(g), 0xA);
-            } else {
-                SafeStrCopy(grade, "-", 0xA);
-            }
+        int g = FindGradeForScore(score);
+        if (g != -1) {
+            SafeStrCopy(grade, GetGradeDisplayName(g), 0xA);
+        } else {
+            SafeStrCopy(grade, "-", 0xA);
         }
         if (time_left_event) {
             accept_skip = 0;

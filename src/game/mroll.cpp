@@ -30,8 +30,6 @@ struct gArtSet;
 #include "game/clamp01.h"
 #include "game/controls.h"
 
-// Stat level thresholds (defined first: its .rodata precedes the unit's initialiser templates).
-extern "C" const s32 kStatLevelThresholds[3] = {0, 4, 7};  // stat level thresholds
 #include "game/menuwidget.h"
 #include "game/menuwidget_inl.h"
 #include "game/menustate.h"
@@ -49,6 +47,9 @@ extern "C" const s32 kStatLevelThresholds[3] = {0, 4, 7};  // stat level thresho
 #include "game/strcopy.h"
 #include "game/keycode.h"
 #include "game/caruimod.h"
+
+// A stat bar shows one more level at each of these values (statbar.h reads them).
+extern "C" const s32 kStatLevelThresholds[3] = {0, 4, 7};
 
 
 // One player's joined slot ("get_player_info").

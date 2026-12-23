@@ -579,10 +579,9 @@ public:
     virtual void Update(void) {
         AchView* o = owner;
         if (o->levelUp && !o->started) {
-            s32 lvl = o->level;
-            level = lvl;
-            s32 cat = category = o->q.category;
-            SetTrophy(view, cat, lvl);
+            level = o->level;
+            category = o->q.category;
+            SetTrophy(view, category, level);
             view->shown = 1;
         }
     }

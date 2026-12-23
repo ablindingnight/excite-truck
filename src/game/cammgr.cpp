@@ -375,9 +375,9 @@ int HandleCameraZoomEvent(const void* event_data);
 void InitializeCameraManager(int nViews) {
     GetPhysicsRaceOpts();
     CamRec* c = gCameraRecords;
-    for (int i = 0; i < kWorldViewSlots;) {
+    for (int i = 0; i < kWorldViewSlots; i++) {
         memset(c, 0, sizeof(CamRec));
-        c->view_index = i++;
+        c->view_index = i;
         c->zoomTime = 0.0f;
         c->blendTime = 0.0f;
         c->nextTarget = 0;
@@ -761,7 +761,7 @@ void UpdateIdealLineCamera(CamRec* c) {
             r->pos = v;
         }
         RVec3 in = m[i][0];
-        for (int k = 0; k < 2; k++) {
+        for (k = 0; k < 2; k++) {
             ValVec3 res;
             MulVecM(&res, &in, &fr[k].rot);
             AddVec3(&res, res, fr[k].pos);

@@ -272,21 +272,18 @@ s32 Unquant(s32 size, f32 gain, u32 channels, s32 flags, PtrInt arg3, PtrInt arg
             bits.value >>= 29;
         }
         p[0] = fxptof(index);
-        {
-            u32 value;
             if (bits.count < 29) {
-                u32 word = *bits.next;
-                value = bits.value | (word << bits.count);
-                bits.value = word >> (29 - bits.count);
-                index = value & 0x1fffffff;
-                bits.count += 3;
-                bits.next++;
-            } else {
-                bits.count -= 29;
-                value = bits.value;
-                index = value & 0x1fffffff;
-                bits.value >>= 29;
-            }
+            u32 word = *bits.next;
+            value = bits.value | (word << bits.count);
+            bits.value = word >> (29 - bits.count);
+            index = value & 0x1fffffff;
+            bits.count += 3;
+            bits.next++;
+        } else {
+            bits.count -= 29;
+            value = bits.value;
+            index = value & 0x1fffffff;
+            bits.value >>= 29;
         }
         p[1] = fxptof(index);
         q = factors;

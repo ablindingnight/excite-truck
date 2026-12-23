@@ -798,23 +798,19 @@ GenericTMH::~GenericTMH(void) {}
 
 void GenericTMH::Draw(TObj* list) { DrawModels(list); }
 
-void AxisFacingTMH::DrawTree(TNode* tree) {
-    ValMatrix f;
-    CalculateBillboardFrame(&f);
-    mrSetBillboardBoneVectors(&f);
-    if (tree) {
-        DrawTrackModelTree(tree->left);
-        mrModelDraw(tree->obj->model);
-        DrawTrackModelTree(tree->right);
-    }
-}
-
 extern "C" inline void DrawTrackModelTree(TNode* n) {
     if (n) {
         DrawTrackModelTree(n->left);
         mrModelDraw(n->obj->model);
         DrawTrackModelTree(n->right);
     }
+}
+
+void AxisFacingTMH::DrawTree(TNode* tree) {
+    ValMatrix f;
+    CalculateBillboardFrame(&f);
+    mrSetBillboardBoneVectors(&f);
+    DrawTrackModelTree(tree);
 }
 
 void AxisFacingTMH::Draw(TObj* list) {

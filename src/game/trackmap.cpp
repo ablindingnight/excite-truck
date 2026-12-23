@@ -374,10 +374,8 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     view = GetViewCar(map->player);
     int cameraPlayer = map->player;
     sf = gStartFinishMarker;
-    {
-        ValMatrix m = *GetViewCamera(cameraPlayer);
-        sf->camera_angle_offset = Atan2F(m.rot.z.x, m.rot.z.z);
-    }
+    ValMatrix camMtx = *GetViewCamera(cameraPlayer);
+    sf->camera_angle_offset = Atan2F(camMtx.rot.z.x, camMtx.rot.z.z);
     sf->lap = GetCarInfo(view)->params.lap;
     draw = map->trucks;
     PrepareTruckIcons(draw, map->player, view);
@@ -479,13 +477,11 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         DrawPlacedMarker(gTrackMapMarkers[j], &basis, x, y, w, h, radius);
     }
     map->Trucks()->DrawIcon(view, x + w / 2.0f, y - h / 2.0f, 1.0f);
-    {
-        CarBody* tr = GetRaceCarRec(GetViewCar(map->player));
-        m = gStartFinishMarker;
-        ValVec3 p = tr->mtx.pos;
-        V2C tp(p.x, p.z);
-        DrawFinalMarker(m, &basis, tp, x, y, w, h, radius);
-    }
+    tr = GetRaceCarRec(GetViewCar(map->player));
+    m = gStartFinishMarker;
+    ValVec3 p = tr->mtx.pos;
+    V2C tp(p.x, p.z);
+    DrawFinalMarker(m, &basis, tp, x, y, w, h, radius);
 }
 
 int AddTrackMapIcon(const V2* pos, gArtSet* art, int part) {

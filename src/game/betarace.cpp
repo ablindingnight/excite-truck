@@ -1623,27 +1623,25 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
     if (meterObj->Pending(&v)) {
         StartCarDriveBoost(race_car, v);
     }
-    {
-        int turbo = race_car->IsTurboOn();
-        if (gBetaTurboMode < 0 || gBetaTurboMode >= 4) {
-            gBetaTurboMode = 0;
+    int turbo = race_car->IsTurboOn();
+    if (gBetaTurboMode < 0 || gBetaTurboMode >= 4) {
+        gBetaTurboMode = 0;
+    }
+    crash_affects_meter = 0;
+    crash_penalty_enabled = 1;
+    if (turbo) {
+        if (gBetaTurboMode == 3 && !turbo_crash_seen) {
+            crash_affects_meter = 1;
+            crash_penalty_enabled = 0;
+        } else if (gBetaTurboMode == 1 || gBetaTurboMode == 2) {
+            crash_affects_meter = 1;
+            crash_penalty_enabled = 0;
+        } else if (gBetaTurboMode == 0) {
+            crash_penalty_enabled = 0;
         }
-        crash_affects_meter = 0;
-        crash_penalty_enabled = 1;
-        if (turbo) {
-            if (gBetaTurboMode == 3 && !turbo_crash_seen) {
-                crash_affects_meter = 1;
-                crash_penalty_enabled = 0;
-            } else if (gBetaTurboMode == 1 || gBetaTurboMode == 2) {
-                crash_affects_meter = 1;
-                crash_penalty_enabled = 0;
-            } else if (gBetaTurboMode == 0) {
-                crash_penalty_enabled = 0;
-            }
-        } else {
-            meter_fill_disabled = 0;
-            turbo_crash_seen = 0;
-        }
+    } else {
+        meter_fill_disabled = 0;
+        turbo_crash_seen = 0;
     }
 }
 
@@ -3366,11 +3364,9 @@ inline void BetaCar::Reset(void) {
     crash_affects_meter = 0;
     crash_penalty_enabled = 1;
     meter_fill_disabled = 0;
-    {
-        SoundRoute pan = IsReplayScreenActive() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER;
-        if (starSnd) {
-            RouteSoundToPlayer(starSnd, id, pan);
-        }
+    pan = IsReplayScreenActive() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER;
+    if (starSnd) {
+        RouteSoundToPlayer(starSnd, id, pan);
     }
 }
 

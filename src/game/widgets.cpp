@@ -4160,11 +4160,10 @@ void ButtonList::Draw(void) {
     alpha_tab = (focused != 0 ? &normal[0] : &alternate[0]);
     gray_tab = (focused != 0 ? &colorsA[0] : &colorsB[0]);
     t_max = (1.0f);
-    row = 0;
     t_min = (0.0f);
 
     // Draw each visible row with band-interpolated alpha, drop shadow, and foreground text.
-    for(;row<this->list->rows;row++){
+    for (row = 0; row < this->list->rows; row++) {
     alpha_scale = (255.0f);
     shadow_offset = (1.5f);
     reach_lines = (3.0f);

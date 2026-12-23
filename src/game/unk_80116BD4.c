@@ -859,6 +859,7 @@ s32 BinkDoFrame(StreamPlayer *player) {
     }
     now = RADTimerRead();
     if (player->decode_video && player->video) {
+        u32 set;
         if (player->preserve_frame_buffer == 0) {
             memset(player->frameBuffer, 0, player->frameBufferSize);
         }
@@ -868,11 +869,10 @@ s32 BinkDoFrame(StreamPlayer *player) {
                 player->reader.idle(&player->reader);
             }
         }
-        {
-            u32 set = player->curSet - 1;
-            player->videoResult = ExpandBink(player->video, (PtrInt)player->frameBuffer, (s32)player->blocksWide, (s32 *)data,
-                                         player->setIndex[set] & 1, (PtrInt)player->planeSizes, player->flags, player->videoFlags);
-        }
+        set = player->curSet - 1;
+        player->videoResult =
+            ExpandBink(player->video, (PtrInt)player->frameBuffer, (s32)player->blocksWide, (s32 *)data,
+                       player->setIndex[set] & 1, (PtrInt)player->planeSizes, player->flags, player->videoFlags);
     }
     if (player->numTracks != 0) {
         checksound(player);

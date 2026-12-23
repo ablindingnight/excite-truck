@@ -897,11 +897,11 @@ void Mist::Update(void) {
         f32 dt = GetPrecipDeltaTime();
         ValPoint back;
         ValVec3 dv;
-        back.x = v.x;
         dv.x = v.x * dt;
         dv.y = v.y * dt;
-        back.y = v.z;
         dv.z = v.z * dt;
+        back.x = v.x;
+        back.y = v.z;
         f32 k = -rad * (1.0f / (f32)sqrt(Len2(back.x, back.y)));
         ScaleVector2f(&back, &back, k);
         ValPoint side = back;

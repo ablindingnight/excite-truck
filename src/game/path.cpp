@@ -211,7 +211,7 @@ int EvalPathFollower(PathFollower* follower, ValMatrix* pose, ValVec3* vel, ValV
         LerpPos(pose, a, b, f);
         Quat q;
         LerpQ(&q, &a->rot, &b->rot, f);
-        f32 inv = 1.0f / (f32)sqrt(q.x * q.x + (q.y * q.y + (q.w*q.w + q.z*q.z)));
+        f32 inv = 1.0f / (f32)sqrt(q.w * q.w + q.z * q.z + q.y * q.y + q.x * q.x);
         q.x *= inv;
         q.y *= inv;
         q.z *= inv;

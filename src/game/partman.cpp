@@ -472,13 +472,11 @@ s32 FindSharedParticleTexture(SysList* first_bucket, SysList* second_bucket, s32
         texture = first_bucket->items[i]->tex;
         if (texture != tex) {
             found = 0;
-            j = 0;
             n = second_bucket->count;
             system_cursor = second_bucket->items;
-            while (!found && j < n) {
+            for (j = 0; !found && j < n; j++) {
                 found = texture == (*system_cursor)->Tex();
                 system_cursor++;
-                j++;
             }
             if (found) {
                 return texture;

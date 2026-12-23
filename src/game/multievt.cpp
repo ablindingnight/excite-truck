@@ -619,8 +619,7 @@ int SelectLocationMenu(const char** sel, PathEventList* list) {
         MenuItem(kKeyEscape, -1),
         sMenuEnd,
     };
-    MenuDesc desc = {"multi_country.lyt", 0, (int (*)(int*))ExitIfControllerMissing, 0, 0};
-    desc.items = items;
+    MenuDesc desc = {"multi_country.lyt", items, (int (*)(int*))ExitIfControllerMissing, 0, 0};
     int r = UIDoMappedDialog(&desc, -999, -999, 1);
     if (r != -1) {
         *sel = screen.Name(r - 1);
@@ -655,8 +654,7 @@ int DisplayCourseSelectionMenu(s32* key, const char* sel, PathEventList* list) {
         MenuItem(kKeyEscape, -1),
         sMenuEnd,
     };
-    MenuDesc desc = {"multi_course.lyt", 0, (int (*)(int*))ExitIfControllerMissing, 0, 0};
-    desc.items = items;
+    MenuDesc desc = {"multi_course.lyt", items, (int (*)(int*))ExitIfControllerMissing, 0, 0};
     int r = UIDoMappedDialog(&desc, -999, -999, 1);
     if (r != -1) {
         *key = r;
