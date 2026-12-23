@@ -299,7 +299,7 @@ void SpawnEventChunks(SoSpawn* spawn_config, StaticCollObject* obj, const RVec3*
     xf.rot = obj->pose.rot;
     RVec3 v;
     v = *vel;
-    ScaleVector(&v, v, mass / 0.016683351f);
+    ScaleVector(&v, v, mass / (1.0f / 59.94f));
     for (int i = 0; i < spawn_config->count; i++) {
         SoChunk* chunk = &spawn_config->chunks[i];
         RVec3 at;
@@ -316,7 +316,7 @@ void SpawnEventChunks(SoSpawn* spawn_config, StaticCollObject* obj, const RVec3*
         ScaleVector(&f, v, chunk->forceScale);
         RVec3 hit = *pos;
         p->OnHit(&f, &hit, surf, 0);
-        f32 pm = p->mass / 0.016683351f;
+        f32 pm = p->mass / (1.0f / 59.94f);
         ScaleVector(&f, chunk->throwVel, pm);
         p->OnHit(&f, &xf.pos, surf, 0);
         f.Set(GetRandomFloatInRange(4, 0.0f, 1.0f), GetRandomFloatInRange(4, 0.0f, 1.0f),

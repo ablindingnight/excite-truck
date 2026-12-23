@@ -167,8 +167,8 @@ void Wheel::Update(void) {
         if (mtx.pos.y < -500.0f) {
             mtx.pos.y = -500.0f;
         }
-        ScaleVector(&avel, avel, 1.0f - 0.002f * 0.016683351f);
-        ScaleVector(&vel, vel, 1.0f - 0.02f * 0.016683351f);
+        ScaleVector(&avel, avel, 1.0f - 0.002f * (1.0f / 59.94f));
+        ScaleVector(&vel, vel, 1.0f - 0.02f * (1.0f / 59.94f));
         f32 spin = PSVECMag(&avel);
         int park = 1;
         if (spin > 0.01f) {

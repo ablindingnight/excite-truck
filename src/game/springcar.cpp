@@ -155,7 +155,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
         t = time / ramp;
         t = Clamp(t, 0.0f, 1.0f);
         target = Lerp(vel, depth, t);
-        AddScaledVec3(&p, car->mtx.pos, v, 0.016683351f);
+        AddScaledVec3(&p, car->mtx.pos, v, 1.0f / 59.94f);
         dist = PlaneDist(&n, &p, &owner->frame->pos);
         // Unused, as in the game: only the compare of the stored distance is left (what it fed is unproven).
         f32 x = this->dist;
@@ -179,7 +179,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
             ScaleVector(&f, n, total);
             AddVec3(acc, *acc, f);
             {
-                f32 k = car->mass / 0.016683351f;
+                f32 k = car->mass / (1.0f / 59.94f);
                 ScaleVector(&imp, f, k);
             }
             climbMax = Mph(1.0f);
@@ -187,7 +187,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
                 f32 mass = car->mass;
                 f32 q = 0.1f * v.y;
                 q = MinF(climbMax, q);
-                imp.y = -q * (mass / 0.016683351f);
+                imp.y = -q * (mass / (1.0f / 59.94f));
             }
             pen += extra;
             RVec3 at = car->mtx.rot.z;
@@ -209,7 +209,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
             car->push.y = 0.0f;
             car->push.z = 0.0f;
         }
-        time += 0.016683351f;
+        time += 1.0f / 59.94f;
         if (time > 0.2f + ramp && !ramping) {
             owner = 0;
         }
@@ -232,7 +232,7 @@ void SpringWall::Set(CollShape* w, SpringCar* car, const RVec3* other) {
         RVec3 p;
         f32 k;
         n = w->frame->rot.x;
-        AddScaledVec3(&p, car->mtx.pos, car->vel, -0.016683351f);
+        AddScaledVec3(&p, car->mtx.pos, car->vel, -(1.0f / 59.94f));
         if (other && PSVECDotProduct(other, &n) < 0.0f) {
             ScaleVector(&n, n, -1.0f);
         }

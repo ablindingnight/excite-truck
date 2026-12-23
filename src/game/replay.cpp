@@ -292,7 +292,7 @@ int GetReplayCameraInput(void) {
         } else {
             camMode = prev;
         }
-        gReplayCameraModeTime += 0.016683351f;
+        gReplayCameraModeTime += 1.0f / 59.94f;
     }
     return camMode;
 }

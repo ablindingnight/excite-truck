@@ -2066,8 +2066,8 @@ inline void ZoneMaster::UpdateCars(void) {
                     }
                 }
                 // Tick down the remaining clock, check sudden-death timeout, and pop expired ring bonuses.
-                zone_car->clock = MaxF(Boosting(GetRaceCarRec(i)) ? 0.5f : 0.0f, zone_car->clock - 0.016683351f);
-                if (!zone_car->AddTime(-0.016683351f) && !missflag->Playing()) {
+                zone_car->clock = MaxF(Boosting(GetRaceCarRec(i)) ? 0.5f : 0.0f, zone_car->clock - 1.0f / 59.94f);
+                if (!zone_car->AddTime(-(1.0f / 59.94f)) && !missflag->Playing()) {
                     missflag->Play();
                 }
                 if (!gZoneSuddenDeath && NearZero(zone_car->clock)) {
@@ -2121,7 +2121,7 @@ inline void ZoneMaster::Update(void) {
     if (!IsDone()) {
         UpdateCars();
     } else {
-        results_delay = MaxF(0.0f, results_delay - 0.016683351f);
+        results_delay = MaxF(0.0f, results_delay - 1.0f / 59.94f);
         if (FAbs(results_delay) <= FLT_EPSILON) {
             int car = GetPlayerCarIndex(0);
             hud.Update(&cars[car]);

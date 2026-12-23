@@ -411,7 +411,7 @@ void UpdatePhysicsTick(void) {
         NormalizeNextPhob();
         gPhysicsTickMessageBuffer.queue.size = 0;
         ApplyPendingCarSetups();
-        UpdatePhysDrivers(0.016683351f);
+        UpdatePhysDrivers(1.0f / 59.94f);
         CollectActivePhobs();
         if (!net) {
             CollidePhobs(gActivePhobs, gActivePhobCount);
@@ -426,7 +426,7 @@ void UpdatePhysicsTick(void) {
         gExternalImpulseCount = 0;
         UpdateWeatherEffects();
     } else {
-        UpdatePhysDrivers(0.016683351f);
+        UpdatePhysDrivers(1.0f / 59.94f);
     }
     // Check lap crossings, advance the physics frame when unpaused, and restore screenshot pause.
     ProcessLapCrossings();
@@ -1075,7 +1075,7 @@ void ConvertPTimeToPhysicsTime(void) { GamePanic("ConvertPTimeToPhysicsTime: bad
 void ConvertPhysicsTickToPTime(void) { GamePanic("ConvertPhysicsTickToPTime: bad approximation"); }
 void ConvertPTimeToPhysicsTick(void) { GamePanic("ConvertPTimeToPhysicsTick: bad approximation"); }
 
-f32 GetPhysicsTimeDeviation(void) { return 0.016683351f * GetPhysicsTickDeviation(&gPhysicsClock); }
+f32 GetPhysicsTimeDeviation(void) { return (1.0f / 59.94f) * GetPhysicsTickDeviation(&gPhysicsClock); }
 
 void PhobPrint(const char* fmt, ...) {}
 
@@ -1108,7 +1108,7 @@ StatePacket* PackPhysicsState(void) {
     }
     SetSoundListenerCount(gPhysViewCount);
     f32 now = gPhysicsTime;
-    p->time = 0.016683351f * (gPhysicsTickAlpha - 1.0f) + now;
+    p->time = (1.0f / 59.94f) * (gPhysicsTickAlpha - 1.0f) + now;
     for (i = 0; i < gPhobCount; i++) {
         gPhobArray[i]->FillDrawState(buf);
     }
