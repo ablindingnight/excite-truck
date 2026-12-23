@@ -229,7 +229,8 @@ void BuildEngineTorqueCurve(EngineCurve* curve, const f32* v) {
     curve->loB = curve->drag + -2.0f * b * peakRpm;
     curve->loC = peak2 + b * Sq(peakRpm);
 }
-static f32 RpmFromRad(f32 angular_speed) { return angular_speed / (6.2831855f / 60.0f); } /* Helper name unproven */
+// Not called; it keeps its constant in place among the unit's constants. Helper name unproven.
+static f32 RpmFromRad(f32 angular_speed) { return angular_speed / (6.2831855f / 60.0f); }
 
 void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* cfg, f32 power_scale, f32 torque_rpm_scale,
                                 f32 power_rpm_scale) {

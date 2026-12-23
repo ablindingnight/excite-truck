@@ -159,7 +159,7 @@ public:
     int selected;
     char label[20];
 };
-#ifdef __MWERKS__
+#ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC
 typedef char CheckChoiceSize[sizeof(ControlsChoiceFields) == 0x28 ? 1 : -1];
 #endif
 void StepControlsChoice(ControlsChoiceFields* self, int direction);
