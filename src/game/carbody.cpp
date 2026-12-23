@@ -56,6 +56,7 @@
 #include "game/collvol.h"
 
 #include "game/carbody.h"
+#include "game/engsnd.h"
 #include "game/carmesh.h"
 #include "game/carres.h"
 #include "game/carelem.h"
@@ -387,7 +388,6 @@ extern "C" {
 DeityCar* InitDeityCarSlot(s32 car_index, CarBody* body);
 void OnCarBodyInit(CarBody* p, CarDesc* desc);
 void LoadCarBodyMesh(CarBody* car, const CarDesc* cfg);
-CbPart* CreateEngineSound(CarBody* p);
 TireSound* CreateTireSound(CarBody* p);
 CarSoundBase* CreateCarSound(CarBody* p);
 void NotifyCarInit(s32 car);
@@ -628,13 +628,6 @@ void BuildCarBodyCollision(CarBody* car, CarDesc* desc) {
 void OnCarBodyInit(CarBody* p, CarDesc* desc) {}
 
 }  // extern "C"
-
-// The engine sound as the body sees it (engsnd.cpp's EngineSound).
-class CbPart {
-public:
-    virtual ~CbPart(void);
-    virtual void Update(int impaired);  // 0x0C
-};
 
 extern "C" void NotifyCarDestroyed(s32 car);
 extern "C" void FreeCarFlappingParts(CarBody* car);

@@ -67,15 +67,6 @@ struct TCell {
 
 class CollShape;
 
-struct TreeRec {
-    u8 pad0[0x4];
-    Shadow* hit;      // offset 0x4
-    u8 pad8[0x4];
-    ValMatrix mtx;       // offset 0xC
-    ValMatrix* vol;   // offset 0x3C
-    f32 drop;       // offset 0x40
-};
-
 #include "game/simplearray.h"
 #include "game/safedelete.h"
 #include "game/vecmul.h"
@@ -722,8 +713,6 @@ TreeType* FindTreeForCell(TCell* cell) {
     }
     return 0;
 }
-
-typedef void (*TreeQuery)(s32 handle, const ValVec3* pos, u32 size, int n, f32 r, f32 h);
 
 void ForEachNearbyTree(const ValVec3* pos, TreeQuery cb) {
     s16 bx = ((s16)(pos->x / kTreeCellScale) / 128) * 128 + 0x40;

@@ -1,0 +1,57 @@
+#ifndef GAME_ENGSND_H
+#define GAME_ENGSND_H
+// The engine sound of one car (engsnd.cpp): up to 6 samples from the car's engine sound file, each with an rpm and a
+// throttle fade window.
+#include "game/common.h"
+
+class CarBody;
+class GameSound;
+
+// A fade window: full between lo and hi, fading out over 1/invLo below and 1/invHi above.
+struct FadeWindow {
+    void Init(f32 t1, f32 t2, f32 t3, f32 t4, f32 g) {
+        lo = t2;
+        hi = t3;
+        invLo = 1.0f / (t2 - t1);
+        invHi = 1.0f / (t4 - t3);
+        gain = g;
+    }
+
+    f32 lo;     // offset 0x0
+    f32 hi;     // offset 0x4
+    f32 invLo;  // offset 0x8
+    f32 invHi;  // offset 0xC
+    f32 gain;   // offset 0x10
+};
+
+struct EngineSample {
+    GameSound* snd;  // offset 0x0
+    f32 invRpm;      // offset 0x4
+    FadeWindow rpm;      // offset 0x8
+    FadeWindow throttle; // offset 0x1C
+    f32 level;       // offset 0x30
+};
+
+class EngineSound {
+public:
+    void UpdateSample(f32 engine_rpm, EngineSample* sample, f32 t, f32 vol);
+    EngineSound(CarBody* car);
+    virtual ~EngineSound(void);
+    static void StartFadeTask(void);
+    virtual void Update(int muted);
+
+    EngineSample samples[6];  // offset 0x4
+    s32 count;                // offset 0x13C
+    CarBody* car;             // offset 0x140
+    f32 focusVolume;          // offset 0x144
+    f32 otherVolume;          // offset 0x148
+    f32 rpmFactor;            // offset 0x14C
+    f32 rpm;                  // offset 0x150
+    f32 fadeIn;               // offset 0x154
+};
+
+extern "C" {
+EngineSound* CreateEngineSound(CarBody* car);
+}
+
+#endif

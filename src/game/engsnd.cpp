@@ -27,39 +27,15 @@ extern "C" {
 #include "game/carres.h"
 #include "game/cartypes.h"
 #include "game/carbody.h"
+#include "game/engsnd.h"
 #include "game/maxf.h"
 
-
-// A fade window: full between lo and hi, fading out over 1/invLo below and 1/invHi above.
-struct FadeWindow {
-    void Init(f32 t1, f32 t2, f32 t3, f32 t4, f32 g) {
-        lo = t2;
-        hi = t3;
-        invLo = 1.0f / (t2 - t1);
-        invHi = 1.0f / (t4 - t3);
-        gain = g;
-    }
-
-    f32 lo;     // offset 0x0
-    f32 hi;     // offset 0x4
-    f32 invLo;  // offset 0x8
-    f32 invHi;  // offset 0xC
-    f32 gain;   // offset 0x10
-};
 
 /* Helper name unproven */
 static inline void LoadWindow(FadeWindow* w, ValueNode* node) {
     w->Init(node->GetFloat("t1", -110000.0f), node->GetFloat("t2", -100000.0f), node->GetFloat("t3", 100000.0f),
             node->GetFloat("t4", 110000.0f), node->GetFloat("gain", 1.0f));
 }
-
-struct EngineSample {
-    GameSound* snd;  // offset 0x0
-    f32 invRpm;      // offset 0x4
-    FadeWindow rpm;      // offset 0x8
-    FadeWindow throttle; // offset 0x1C
-    f32 level;       // offset 0x30
-};
 
 extern "C" void UpdateEngineSoundFade(void);
 
@@ -68,73 +44,57 @@ f32 gEngineVolume = 0.63f;               // engine volume
 f32 gEngineSoundFade;  // engine fade
 s32 gEngineSoundCount;  // engine sounds
 
-class EngineSound {
-public:
-    void UpdateSample(f32 engine_rpm, EngineSample* sample, f32 t, f32 vol);
-    EngineSound(CarBody* car) {
-        if (gEngineSoundCount == 0) {
-            StartFadeTask();
-        }
-        gEngineSoundCount++;
-        ValueNode* child;
-        this->car = car;
-        count = 0;
-        ValueTable* table = LoadValueTable(
-            car->layout->physics->FindChild("EngineNormal")->GetString("engine_sound", gDefaultEngineSoundName));
-        ValueNode* global = table->FindChild("global");
-        rpmFactor = global->GetFloat("rpm_factor", 1.0f);
-        focusVolume = global->GetFloat("focus_volume");
-        otherVolume = 0.9f * focusVolume;
-        for (int i = 0; (child = table->GetChild(i)) != NULL; i++) {
-            if (strcmp(child->GetName(), "sample") == 0) {
-                EngineSample* sample = &samples[count++];
-                memset(sample, 0, sizeof(EngineSample));
-                const char* name = child->GetValue("sound");
-                if (this->car->def.type != kCarPlayer) {
-                    sample->snd = Create3DSound(name, kSndClassEngine, &this->car->vel, &car->mtx.pos);
-                } else {
-                    Sound2D* sound = CreateSound2D(name, kSndClassEngine2D);
-                    if (sound) {
-                        if (LeagueGetPlayerCount() == 2) {
-                            if (!(this->car->def.flags & 3)) {
-                                sound->SetPan(-1.0f);
-                            } else {
-                                sound->SetPan(1.0f);
-                            }
+inline EngineSound::EngineSound(CarBody* car) {
+    if (gEngineSoundCount == 0) {
+        StartFadeTask();
+    }
+    gEngineSoundCount++;
+    ValueNode* child;
+    this->car = car;
+    count = 0;
+    ValueTable* table = LoadValueTable(
+        car->layout->physics->FindChild("EngineNormal")->GetString("engine_sound", gDefaultEngineSoundName));
+    ValueNode* global = table->FindChild("global");
+    rpmFactor = global->GetFloat("rpm_factor", 1.0f);
+    focusVolume = global->GetFloat("focus_volume");
+    otherVolume = 0.9f * focusVolume;
+    for (int i = 0; (child = table->GetChild(i)) != NULL; i++) {
+        if (strcmp(child->GetName(), "sample") == 0) {
+            EngineSample* sample = &samples[count++];
+            memset(sample, 0, sizeof(EngineSample));
+            const char* name = child->GetValue("sound");
+            if (this->car->def.type != kCarPlayer) {
+                sample->snd = Create3DSound(name, kSndClassEngine, &this->car->vel, &car->mtx.pos);
+            } else {
+                Sound2D* sound = CreateSound2D(name, kSndClassEngine2D);
+                if (sound) {
+                    if (LeagueGetPlayerCount() == 2) {
+                        if (!(this->car->def.flags & 3)) {
+                            sound->SetPan(-1.0f);
+                        } else {
+                            sound->SetPan(1.0f);
                         }
-                        sound->SetDepth(0.0f);
                     }
-                    sample->snd = sound;
+                    sound->SetDepth(0.0f);
                 }
-                sample->level = 0.0f;
-                if (!sample->snd) {
-                    DebugPrint("engsnd: skipping %s", name);
-                    count--;
-                } else {
-                    sample->snd->player = car->index;
-                    LoadWindow(&sample->throttle, child->FindChild("throttle"));
-                    LoadWindow(&sample->rpm, child->FindChild("rpm"));
-                    sample->invRpm = 1.0f / child->GetFloat("sample_rpm");
-                }
+                sample->snd = sound;
+            }
+            sample->level = 0.0f;
+            if (!sample->snd) {
+                DebugPrint("engsnd: skipping %s", name);
+                count--;
+            } else {
+                sample->snd->player = car->index;
+                LoadWindow(&sample->throttle, child->FindChild("throttle"));
+                LoadWindow(&sample->rpm, child->FindChild("rpm"));
+                sample->invRpm = 1.0f / child->GetFloat("sample_rpm");
             }
         }
-        FreeValueTable(table);
-        rpm = 0.0f;
-        fadeIn = 0.0f;
     }
-    virtual ~EngineSound(void);
-    static void StartFadeTask(void);
-    virtual void Update(int muted);
-
-    EngineSample samples[6];  // offset 0x4
-    s32 count;                // offset 0x13C
-    CarBody* car;             // offset 0x140
-    f32 focusVolume;          // offset 0x144
-    f32 otherVolume;          // offset 0x148
-    f32 rpmFactor;            // offset 0x14C
-    f32 rpm;                  // offset 0x150
-    f32 fadeIn;               // offset 0x154
-};
+    FreeValueTable(table);
+    rpm = 0.0f;
+    fadeIn = 0.0f;
+}
 
 /* Helper name unproven */
 inline void EngineSound::StartFadeTask(void) {

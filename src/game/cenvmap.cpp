@@ -32,14 +32,8 @@ struct EnvTex {
 
 #include "game/simplearray.h"
 #include "game/vec3_inl.h"
+#include "game/faninfo.h"
 
-
-extern "C" {
-void ForEachNearbyTree(const ValVec3* pos, void (*cb)(s32, const ValVec3*, u32, int, f32, f32));
-
-
-
-}
 
 s32 gEnvMapRenderTarget;  // render target
 s32 gCarEnvMapTexture;  // cenvmap.tex / shwenv.tex
