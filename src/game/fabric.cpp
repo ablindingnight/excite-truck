@@ -492,7 +492,6 @@ void DeleteFabricResources(Fabric* f) {
 void IntegrateFabric(Fabric* f, const ValVec3* force, f32 drag) {
     f32 k1;
     ValVec3 a;
-    RVec3* cur_vertex;
     RVec3* prev_vertex;
     ValVec3 t;
     f32 k2;
@@ -506,7 +505,7 @@ void IntegrateFabric(Fabric* f, const ValVec3* force, f32 drag) {
         AddScaledVec3(&t, a, *cur_vertex, k1);
         AddScaledVec3(prev_vertex, t, *prev_vertex, k2);
     }
-    cur_vertex = f->cur;
+    RVec3* cur_vertex = f->cur;
     f->cur = f->prev;
     f->prev = cur_vertex;
 }
@@ -724,10 +723,7 @@ void NonUniformFabricMan::Add(Quad* quad, void* tex, ValueNode* node, s32 id) {
     f->f.gravity = 9.81f * node->GetFloat("gravity");
     f->f.wind = node->GetFloat("wind");
     f->f.drag = node->GetFloat("drag");
-    const ValVec3& r = node->GetVec3("random_wind");
-    f->random.x = r.x;
-    f->random.y = r.y;
-    f->random.z = r.z;
+    f->random = node->GetVec3("random_wind");
     count++;
 }
 
@@ -857,10 +853,10 @@ void AddFabricMesh(TObj* track_obj, const void* data, MList* scene, s32 id) {
 }
 
 void FabricTMH::Swap(TObj* track_obj) {
-    u8* bytes = (u8*)track_obj;
-    SwapBytesN(bytes + 0x2C, 16);
-    SwapVectorPairs(bytes + 0x3C, 3);
-    SwapBytesN(bytes + 0x84, 12);
+    FabricData* d = (FabricData*)track_obj->Data();
+    SwapBytesN(d->pad0, 16);
+    SwapVectorPairs((u8*)d->corners, 3);
+    SwapBytesN((u8*)d->indices, 12);
 }
 
 void FabricTMH::Init(TObj* o) {}

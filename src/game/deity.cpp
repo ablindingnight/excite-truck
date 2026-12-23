@@ -797,9 +797,9 @@ void ProcessLapCrossings(void) {
     }
 }
 
-int CompareCarQualities(const s32* pa, const s32* pb) {
-    DeityCar* ca = &gDeityProxyList[*pa];
-    DeityCar* cb = &gDeityProxyList[*pb];
+int CompareCarQualities(const void* pa, const void* pb) {
+    DeityCar* ca = &gDeityProxyList[*(const s32*)pa];
+    DeityCar* cb = &gDeityProxyList[*(const s32*)pb];
     f32 a = ca->State()->qual;
     f32 b = cb->State()->qual;
     if (a < 1.0f) {
@@ -864,7 +864,7 @@ void ResetDeity(void) {
     for (int i = 0; i < gDeityCarCount; i++) {
         order[i] = i;
     }
-    qsort(order, gDeityCarCount, 4, (int (*)(const void*, const void*))CompareCarQualities);
+    qsort(order, gDeityCarCount, 4, CompareCarQualities);
     for (int i = 0; i < gDeityCarCount; i++) {
         gDeityProxyList[order[i]].start = i;
     }

@@ -492,9 +492,10 @@ void DrawLoadingScreen(int alpha, f32 t) {
             }
             }
             y = -5.0f - 36.0f * i;
-            DrawColoredText(label, gLoadingFont, 20.0f + panel_x, y, color, 0x11, 0.6673333f, 0.0f, 1.0f);
+            DrawColoredText(label, gLoadingFont, 20.0f + panel_x, y, color, 0x11, 0.91 * (11.0 / 15.0), 0.0f, 1.0f);
             if (kind != 8) {
-                DrawColoredText(value, gLoadingFont, 320.0f + panel_x - 20.0f, y, color, 0x12, 0.6673333f, 0.0f, 1.0f);
+                DrawColoredText(value, gLoadingFont, 320.0f + panel_x - 20.0f, y, color, 0x12, 0.91 * (11.0 / 15.0),
+                                0.0f, 1.0f);
             } else {
                 DrawColoredText(value, gLoadingDigitFont, 5.0f + (320.0f + panel_x - 20.0f), 1.0f + y, color, 0x12,
                                 0.9009f, 0.0f, 1.0f);

@@ -135,7 +135,8 @@ void ApplyCarSetupToPhysics(int car, const CarSetup* setup) {
     gMassListFlags[car] = 0;
     m->mass = mass;
     m->invMass = inv;
-    f32 k5 = 0.189215347f;
+    // Inverse wheel inertia: 2/5 m r^2 for a 50 lb wheel of radius 2.5 ft.
+    f32 k5 = 1.0f / (0.4f * Lb(50.0f) * Ft(2.5f) * Ft(2.5f));
     x->inverse_wheel_mass = MVec4(1.0f / Lb(50.0f), 1.0f / Lb(50.0f), 1.0f / Lb(50.0f), 1.0f / Lb(50.0f));
     x->inverse_wheel_inertia = MVec4(k5, k5, k5, k5);
     for (i = 0; i < 4; i++) {
