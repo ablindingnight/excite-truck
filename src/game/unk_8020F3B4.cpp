@@ -307,14 +307,12 @@ void ChangeTrackMusicPage(long dir) {
         }
         return;
     }
-    {
-        long old = gTrackMusicPage;
-        page = MinI(MaxI(old + dir, 0), gTrackMusicPageCount - 1);
-        gTrackMusicPage = page;
-        count = gTrackMusicSongCount;
-        if (old == page) {
-            return;
-        }
+    long old = gTrackMusicPage;
+    page = MinI(MaxI(old + dir, 0), gTrackMusicPageCount - 1);
+    gTrackMusicPage = page;
+    count = gTrackMusicSongCount;
+    if (old == page) {
+        return;
     }
     if (count == 0) {
         gTrackMusicSelection = -2;
@@ -376,23 +374,21 @@ extern "C" void DrawThreePartBar(ILayout *panel, const char *art_name, long firs
     long i;
 
     if (panel == 0 || src == 0) return;
-    {
-        art = panel->FindSet(art_name);
-        i = 0;
-        b = *src;
-        do {
-            long idx = first_picture + i;
-            if (i == 1) {
-                float right = GetPictureWidth(art, first_picture + 2);
-                b.w = (src->w - GetPictureWidth(art, first_picture)) - right;
-            } else {
-                b.w = GetPictureWidth(art, idx);
-            }
-            DrawLayoutArtPart(panel, &b, art_name, idx);
-            i++;
-            b.pos.x += b.w;
-        } while (i < 3);
-    }
+    art = panel->FindSet(art_name);
+    i = 0;
+    b = *src;
+    do {
+        long idx = first_picture + i;
+        if (i == 1) {
+            float right = GetPictureWidth(art, first_picture + 2);
+            b.w = (src->w - GetPictureWidth(art, first_picture)) - right;
+        } else {
+            b.w = GetPictureWidth(art, idx);
+        }
+        DrawLayoutArtPart(panel, &b, art_name, idx);
+        i++;
+        b.pos.x += b.w;
+    } while (i < 3);
 }
   // ident.cpp
 extern "C" {
@@ -678,21 +674,19 @@ extern "C" void DrawTrackMusicMenu(void) {
             DrawTextElementf(&numBox, "%d.", i + 1);
         }
         // Draw the Default / Default All and (when MP3s exist) Random / Random All option buttons.
-        {
-            TextElem *opt = gTrackMusicLayout->Find("default_item");
-            if (opt != 0) {
-                long selected = 0;
-                long style;
-                TextElem box;
-                selected = gTrackMusicSelection == -2 && gTrackMusicDefaultAll == 0;
-                style = selected ? 3 : 6;
-                DrawThreePartBar(gTrackMusicLayout, "sdbar_art", style, gTrackMusicLayout->FindBox("default_box"));
-                box = *opt;
-                if (selected) {
-                    box.color = hilite;
-                }
-                DrawTextElemDefault(&box);
+        TextElem *opt = gTrackMusicLayout->Find("default_item");
+        if (opt != 0) {
+            long selected = 0;
+            long style;
+            TextElem box;
+            selected = gTrackMusicSelection == -2 && gTrackMusicDefaultAll == 0;
+            style = selected ? 3 : 6;
+            DrawThreePartBar(gTrackMusicLayout, "sdbar_art", style, gTrackMusicLayout->FindBox("default_box"));
+            box = *opt;
+            if (selected) {
+                box.color = hilite;
             }
+            DrawTextElemDefault(&box);
         }
         {
             TextElem *opt = gTrackMusicLayout->Find("default_all_item");
@@ -713,23 +707,21 @@ extern "C" void DrawTrackMusicMenu(void) {
             }
         }
         if (CountMp3Tracks() > 0) {
-            {
-                TextElem *opt = gTrackMusicLayout->Find("random_item");
-                if (opt != 0) {
-                    long selected = 0;
-                    long style;
-                    TextElem box;
-                    if (gTrackMusicSelection == -1 && gTrackMusicRandomAll == 0) {
-                        selected = 1;
-                    }
-                    style = selected ? 3 : 6;
-                    DrawThreePartBar(gTrackMusicLayout, "sdbar_art", style, gTrackMusicLayout->FindBox("random_box"));
-                    box = *opt;
-                    if (selected) {
-                        box.color = hilite;
-                    }
-                    DrawTextElemDefault(&box);
+            TextElem *opt = gTrackMusicLayout->Find("random_item");
+            if (opt != 0) {
+                long selected = 0;
+                long style;
+                TextElem box;
+                if (gTrackMusicSelection == -1 && gTrackMusicRandomAll == 0) {
+                    selected = 1;
                 }
+                style = selected ? 3 : 6;
+                DrawThreePartBar(gTrackMusicLayout, "sdbar_art", style, gTrackMusicLayout->FindBox("random_box"));
+                box = *opt;
+                if (selected) {
+                    box.color = hilite;
+                }
+                DrawTextElemDefault(&box);
             }
             {
                 TextElem *opt = gTrackMusicLayout->Find("random_all_item");

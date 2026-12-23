@@ -1498,15 +1498,13 @@ void ZoneMaster::DrawBonus(int p, ZoneCar* zone_car) const {
                            0.0f, 1.0f, 1.0f);
         }
         mainLyt->FindArt("score_star_art");
-        {
-            ArtElem star;
-            star = *mainLyt->FindArt("bonus_star_art");
-            star.pos = pie->pos;
-            CenterArtElem(&star);
-            ScaleArtElemAroundCenter(&star, k);
-            DrawArtElem(&star, LerpPackedColor(0xFFFFFF, 0xFFFFFFFF, LerpRange(0.2f, 0.0f, 1.0f, 0.0f, a)),
-                        tex[3]);
-        }
+        ArtElem star;
+        star = *mainLyt->FindArt("bonus_star_art");
+        star.pos = pie->pos;
+        CenterArtElem(&star);
+        ScaleArtElemAroundCenter(&star, k);
+        DrawArtElem(&star, LerpPackedColor(0xFFFFFF, 0xFFFFFFFF, LerpRange(0.2f, 0.0f, 1.0f, 0.0f, a)),
+                    tex[3]);
     }
 }
 
@@ -1553,18 +1551,16 @@ void ZoneMaster::DrawLevel(int p, ZoneCar* zone_car) const {
                 m.color = 0xFFFFFF;
                 DrawBlendedTextElement(it, &m, a, "PERFECT LEVEL");
             }
-            {
-                ArtElem* star = mainLyt->FindArt("perfect_star_art");
-                ArtElem* score = mainLyt->FindArt("score_star_art");
-                if (star) {
-                    ArtElem s;
-                    int i;
-                    s = *star;
-                    s.pos.x -= s.w / 2 * zone_car->prev.perfect;
-                    for (i = 0; i < zone_car->prev.perfect; i++) {
-                        DrawLerpedArtElem(&s, score, -1, -1, tex[3], a);
-                        s.pos.x += s.w;
-                    }
+            ArtElem* star = mainLyt->FindArt("perfect_star_art");
+            ArtElem* score = mainLyt->FindArt("score_star_art");
+            if (star) {
+                ArtElem s;
+                int i;
+                s = *star;
+                s.pos.x -= s.w / 2 * zone_car->prev.perfect;
+                for (i = 0; i < zone_car->prev.perfect; i++) {
+                    DrawLerpedArtElem(&s, score, -1, -1, tex[3], a);
+                    s.pos.x += s.w;
                 }
             }
         } else if (level_timer.Active()) {
@@ -1886,13 +1882,11 @@ int ZoneHud::Update(ZoneCar* zone_car) {
     SafeSprintf(finalText, 0x14, "%d", final);
     FormatIntegerBuffer(totalText, 0x14, total);
     FormatIntegerBuffer(noBonusText, 0x14, total - time_bonus);
-    {
-        int grade_index = FindGradeForScore(total);
-        if (grade_index != -1) {
-            SafeStrCopy(grade, GetGradeDisplayName(grade_index), 10);
-        } else {
-            SafeStrCopy(grade, "-", 10);
-        }
+    int grade_index = FindGradeForScore(total);
+    if (grade_index != -1) {
+        SafeStrCopy(grade, GetGradeDisplayName(grade_index), 10);
+    } else {
+        SafeStrCopy(grade, "-", 10);
     }
     if (show_time_left) {
         accept_skip = 0;
@@ -2144,12 +2138,10 @@ inline void ZoneMaster::Reset(void) {
         for (j = 0; j < level_data->n; j++) {
             gate = &level_data->gates[j];
             gate->Settle();
-            {
-                ZoneVec3 mid = gate->Center();
-                centerline = GetUtilCenterline();
-                V2C q(mid.x, mid.z);
-                gate->t = LocateOnRacingLine(centerline, &q).Dist();
-            }
+            ZoneVec3 mid = gate->Center();
+            centerline = GetUtilCenterline();
+            V2C q(mid.x, mid.z);
+            gate->t = LocateOnRacingLine(centerline, &q).Dist();
         }
         qsort(level_data->gates, level_data->n, sizeof(Gate), (int (*)(const void*, const void*))CompareGateTimes);
     }

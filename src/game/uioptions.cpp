@@ -545,97 +545,87 @@ extern "C" void ShowOptionsMenu(void) {
     int run;
     // Load current display, audio, track-music, volume, and icon-set settings into choice widgets.
     sCur.aspectOld = sCur.aspect = GetDisplayType();
-    {
-        VideoList aspect(&sCur.aspect, GetLocalizedString("Display:STANDARD"), GetLocalizedString("Display:WIDESCREEN"),
-                         0);
-        sCur.audioOld = sCur.audio = GetSoundMode();
-        {
-            ChoiceList audio(&sCur.audio, GetLocalizedString("Audio:MONO"), GetLocalizedString("Audio:STEREO"),
-                             GetLocalizedString("Audio:DOLBY_PRO_LOGIC_II"), 0);
-            sCur.trackOld = sCur.track = GetTrackMusicMode();
-            {
-                ChoiceListVar track(&sCur.track, GetLocalizedString("TrackMusic:DEFAULT_ALL"),
-                                    GetLocalizedString("TrackMusic:RANDOM_ALL"),
-                                    GetLocalizedString("TrackMusic:CUSTOMIZED"), 0);
-                sCur.music = 1.0f;
-                GetOrSetOptionFloat(4, "music_volume", &sCur.music);
-                sCur.sfx = 1.0f;
-                GetOrSetOptionFloat(4, "effects_volume", &sCur.sfx);
-                {
-                    EraseButton erase;
-                    gEraseButton = &erase;
-                    sCur.icon = 0;
-                    SyncOptionInt(IdentGetCurrentSlot() + 0xC, "icon_set", &sCur.icon);
-                    {
-                        ChoiceList icons(&sCur.icon, GetLocalizedString("IconSet:NORMAL"),
-                                         GetLocalizedString("IconSet:SPECIAL1"), 0);
-                        SfxCaption sfx;
-                        MusicCaption music;
-                        TrackCaption trackCap(&track);
-                        IconCaption iconCap;
-                        SoundCaption sound;
-                        // Bind all option rows, sliders, erase button, and hotkeys to options_uni.lyt.
-                        MenuItem items[] = {
-                            MenuItem(0, 5, &sound, 0, 0),
-                            MenuItem("cvideo", 5, &aspect, 0, 0),
-                            SliderRow("music_volume", &sCur.music, 0.0f, 1.0f),
-                            MenuItem("mvcustom", 5, &music, 0, 0),
-                            SliderRow("sfx_volume", &sCur.sfx, 0.0f, 1.0f),
-                            MenuItem("sfxcustom", 5, &sfx, 0, 0),
-                            MenuItem("audio", 16, 0, (MenuArg)&track, 0),
-                            MenuItem("ascustom", 5, &trackCap, 0, 0),
-                            MenuItem("iconset", 16, 0, (MenuArg)&icons, 0),
-                            MenuItem("iconcustom", 5, &iconCap, 0, 0),
-                            MenuItem("cerase", 5, &erase, 0, 0),
-                            MenuItem("decide", 0, 0, -2, 0),
-                            MenuItem(kKeyEscape, -1, ConfirmTrackMusicChange),
-                            MenuItem(kKeyPageUp, 0x10, SoundCaption::Dolby),
-                            sMenuEnd,
-                        };
-                        MenuDesc desc = gOptionsMenuDesc;
-                        desc.items = items;
-                        sSaved = sCur;
-                        run = 1;
-                        // Keep the menu open for adjustments, controls and credits. Exit on save or profile erase.
-                        while (run) {
-                            switch (UIDoMappedDialog(&desc, -999, -999, 1)) {
-                            case -2:
-                            case -1:
-                                SetOptionFloatValue(4, "music_volume", sCur.music);
-                                SetOptionFloatValue(4, "effects_volume", sCur.sfx);
-                                SetOptionInt(IdentGetCurrentSlot() + 0xC, "icon_set", sCur.icon);
-                                if (HasMp3Tracks()) {
-                                    SetTrackMusicMode(sCur.track);
-                                }
-                                if (IsMemCardPresent()) {
-                                    MemCardSystemSave();
-                                }
-                                run = 0;
-                                gEraseButton = 0;
-                                break;
-                            case 6:
-                                UnloadAllSlotPaths();
-                                IdentClearSlot();
-                                LoadAllSlotPaths();
-                                run = 0;
-                                break;
-                            case 4:
-                                aspect.Next();
-                                break;
-                            case 5:
-                                audio.Next();
-                                break;
-                            case 3:
-                                MenuDoControlUnified();
-                                break;
-                            case 16:
-                                ShowCredits(0, 1, 0);
-                                break;
-                            }
-                        }
-                    }
-                }
+    VideoList aspect(&sCur.aspect, GetLocalizedString("Display:STANDARD"), GetLocalizedString("Display:WIDESCREEN"),
+                     0);
+    sCur.audioOld = sCur.audio = GetSoundMode();
+    ChoiceList audio(&sCur.audio, GetLocalizedString("Audio:MONO"), GetLocalizedString("Audio:STEREO"),
+                     GetLocalizedString("Audio:DOLBY_PRO_LOGIC_II"), 0);
+    sCur.trackOld = sCur.track = GetTrackMusicMode();
+    ChoiceListVar track(&sCur.track, GetLocalizedString("TrackMusic:DEFAULT_ALL"),
+                        GetLocalizedString("TrackMusic:RANDOM_ALL"),
+                        GetLocalizedString("TrackMusic:CUSTOMIZED"), 0);
+    sCur.music = 1.0f;
+    GetOrSetOptionFloat(4, "music_volume", &sCur.music);
+    sCur.sfx = 1.0f;
+    GetOrSetOptionFloat(4, "effects_volume", &sCur.sfx);
+    EraseButton erase;
+    gEraseButton = &erase;
+    sCur.icon = 0;
+    SyncOptionInt(IdentGetCurrentSlot() + 0xC, "icon_set", &sCur.icon);
+    ChoiceList icons(&sCur.icon, GetLocalizedString("IconSet:NORMAL"),
+                     GetLocalizedString("IconSet:SPECIAL1"), 0);
+    SfxCaption sfx;
+    MusicCaption music;
+    TrackCaption trackCap(&track);
+    IconCaption iconCap;
+    SoundCaption sound;
+    // Bind all option rows, sliders, erase button, and hotkeys to options_uni.lyt.
+    MenuItem items[] = {
+        MenuItem(0, 5, &sound, 0, 0),
+        MenuItem("cvideo", 5, &aspect, 0, 0),
+        SliderRow("music_volume", &sCur.music, 0.0f, 1.0f),
+        MenuItem("mvcustom", 5, &music, 0, 0),
+        SliderRow("sfx_volume", &sCur.sfx, 0.0f, 1.0f),
+        MenuItem("sfxcustom", 5, &sfx, 0, 0),
+        MenuItem("audio", 16, 0, (MenuArg)&track, 0),
+        MenuItem("ascustom", 5, &trackCap, 0, 0),
+        MenuItem("iconset", 16, 0, (MenuArg)&icons, 0),
+        MenuItem("iconcustom", 5, &iconCap, 0, 0),
+        MenuItem("cerase", 5, &erase, 0, 0),
+        MenuItem("decide", 0, 0, -2, 0),
+        MenuItem(kKeyEscape, -1, ConfirmTrackMusicChange),
+        MenuItem(kKeyPageUp, 0x10, SoundCaption::Dolby),
+        sMenuEnd,
+    };
+    MenuDesc desc = gOptionsMenuDesc;
+    desc.items = items;
+    sSaved = sCur;
+    run = 1;
+    // Keep the menu open for adjustments, controls and credits. Exit on save or profile erase.
+    while (run) {
+        switch (UIDoMappedDialog(&desc, -999, -999, 1)) {
+        case -2:
+        case -1:
+            SetOptionFloatValue(4, "music_volume", sCur.music);
+            SetOptionFloatValue(4, "effects_volume", sCur.sfx);
+            SetOptionInt(IdentGetCurrentSlot() + 0xC, "icon_set", sCur.icon);
+            if (HasMp3Tracks()) {
+                SetTrackMusicMode(sCur.track);
             }
+            if (IsMemCardPresent()) {
+                MemCardSystemSave();
+            }
+            run = 0;
+            gEraseButton = 0;
+            break;
+        case 6:
+            UnloadAllSlotPaths();
+            IdentClearSlot();
+            LoadAllSlotPaths();
+            run = 0;
+            break;
+        case 4:
+            aspect.Next();
+            break;
+        case 5:
+            audio.Next();
+            break;
+        case 3:
+            MenuDoControlUnified();
+            break;
+        case 16:
+            ShowCredits(0, 1, 0);
+            break;
         }
     }
 }

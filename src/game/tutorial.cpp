@@ -1359,11 +1359,9 @@ inline void ChalList::Start(void) {
     V2 b;
     V2 a;
     SetChalListOpenRequest(1);
-    {
-        int n = GetTutorialLevelInEvent();
-        if (gTutorialPassedNewLevel && n <= gTutorialChallenges.count) {
-            sel = n;
-        }
+    int n = GetTutorialLevelInEvent();
+    if (gTutorialPassedNewLevel && n <= gTutorialChallenges.count) {
+        sel = n;
     }
     if (sel >= gTutorialChallenges.count) {
         sel = gTutorialChallenges.count;
@@ -1541,13 +1539,11 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
             dir.y = 0.0f;
             // Start at the midpoint of place_<idx>'s longest triangle side, facing the opposite corner.
             best = LongestTriangleSide(place, pts, &pos);
-            {
-                f32 inv;
-                dir.x = pts[(best + 2) % 3].x - pos.x;
-                dir.y = pts[(best + 2) % 3].y - pos.y;
-                inv = 1.0f / (f32)sqrt(Len2(dir.x, dir.y));
-                ScaleVector2f(&dir, &dir, inv);
-            }
+            f32 inv;
+            dir.x = pts[(best + 2) % 3].x - pos.x;
+            dir.y = pts[(best + 2) % 3].y - pos.y;
+            inv = 1.0f / (f32)sqrt(Len2(dir.x, dir.y));
+            ScaleVector2f(&dir, &dir, inv);
             // Optionally snap to racing line 0, drop onto the ground, and apply the configured launch speed.
             if (place->GetBool("on_racingline", 1)) {
                 LineFollower it;

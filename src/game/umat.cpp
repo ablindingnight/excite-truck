@@ -113,16 +113,14 @@ void LoadUmat(void) {
 
 // Releases the road textures and sky models and frees the tables.
 void FreeUMats(void) {
-    {
-        int i;
-        for (i = 0; i < gUMats.count; i++) {
-            UMat& material = gUMats[i];
-            for (int k = 0; k < 4; k++) {
-                ForgetRoadTexture(&material.road[k].tex);
-            }
-            if (material.sky != -1) {
-                mrModelUnload(material.sky);
-            }
+    int i;
+    for (i = 0; i < gUMats.count; i++) {
+        UMat& material = gUMats[i];
+        for (int k = 0; k < 4; k++) {
+            ForgetRoadTexture(&material.road[k].tex);
+        }
+        if (material.sky != -1) {
+            mrModelUnload(material.sky);
         }
     }
     for (int i = 0; i < gUMatTables.count; i++) {

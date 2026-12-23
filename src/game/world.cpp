@@ -232,14 +232,12 @@ void AssignPlayerCarIndices(RaceSetup* setup) {
     for (i = 0; i < n; i++) {
         SetSoundPlayerId(i, -1);
     }
-    {
-        RaceCars* race_cars = &setup->cars;
-        CarDef* d = race_cars->defs;
-        int j;
-        for (j = 0; j < race_cars->count; d++, j++) {
-            if (d->type == kCarPlayer) {
-                SetSoundPlayerId(d->flags & 3, j);
-            }
+    RaceCars* race_cars = &setup->cars;
+    CarDef* d = race_cars->defs;
+    int j;
+    for (j = 0; j < race_cars->count; d++, j++) {
+        if (d->type == kCarPlayer) {
+            SetSoundPlayerId(d->flags & 3, j);
         }
     }
 }
@@ -564,14 +562,12 @@ void DrawWorldView(void) {
         DrawAllTexPriorities();
         mrDrawFinalPriority();
         DrawOneSidedAnimObjects();
-        {
-            CarModel** pp = gCarModels;
-            int i;
-            for (i = 0; i < kRaceCarSlots; i++, pp++) {
-                CarModel* p = (u32)i < kRaceCarSlots ? *pp : 0;
-                if (p) {
-                    p->DrawSecondPass();
-                }
+        CarModel** pp = gCarModels;
+        int i;
+        for (i = 0; i < kRaceCarSlots; i++, pp++) {
+            CarModel* p = (u32)i < kRaceCarSlots ? *pp : 0;
+            if (p) {
+                p->DrawSecondPass();
             }
         }
         DrawWater();
@@ -913,22 +909,20 @@ void CreateRaceCars(const RaceSetup* setup) {
         sprintf(gCreateCarTimerLabel, "Create car %i", i);
         KeepSystemAlive();
         LoadTimerMark(gCreateCarTimerLabel, 500.0f);
-        {
-            rp->def = *d;
-            rp->index = i;
-            CarTypeMap* typeMap = FindCarTypeMap(d->type);
-            rp->size = typeMap->size;
-            rp->kind = typeMap->tag;
-            memset(&rp->start, 0, sizeof(rp->start));
-            ResetGroundHint(&rp->start.surface_flags);
-            switch (d->type) {
-            case 'S':
-                m = new ("GhostCarObject") PlayerCarModel(rp, (CarDef*)d);
-                break;
-            default:
-                m = new ("CarObject") CarModel(rp, d);
-                break;
-            }
+        rp->def = *d;
+        rp->index = i;
+        CarTypeMap* typeMap = FindCarTypeMap(d->type);
+        rp->size = typeMap->size;
+        rp->kind = typeMap->tag;
+        memset(&rp->start, 0, sizeof(rp->start));
+        ResetGroundHint(&rp->start.surface_flags);
+        switch (d->type) {
+        case 'S':
+            m = new ("GhostCarObject") PlayerCarModel(rp, (CarDef*)d);
+            break;
+        default:
+            m = new ("CarObject") CarModel(rp, d);
+            break;
         }
         RegisterAnimObj(m);
     }
@@ -963,14 +957,12 @@ void DrawRaceWall(void) {
         b = 0.0f;
         m.pos.y = CarAt(GetViewCar(gDrawnViewIndex))->frame.pos.y;
         b -= m.pos.y / GetRaceWallTextureHeight();
-        {
-            u32 f = GetWorldRaceOpts()->flags;
-            int mode = 2;
-            if (f & 2) {
-                mode = 1;
-            }
-            mrDrawScrollingModelInRange(gRaceWallModel, &m, mode, a, b, 50.0f);
+        u32 f = GetWorldRaceOpts()->flags;
+        int mode = 2;
+        if (f & 2) {
+            mode = 1;
         }
+        mrDrawScrollingModelInRange(gRaceWallModel, &m, mode, a, b, 50.0f);
     }
 }
 

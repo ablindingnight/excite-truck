@@ -1000,110 +1000,108 @@ void ArtWidget::Draw(void) {
     y = zero;
     CalculateScreenPosition(&x, &y, left, top);
     mode = this->mode;
-    {
-        // Modes 0 and 1 scroll solid strips. Mode 9 draws a bar with optional end caps and mode 8 pulses icons.
-        // Modes 3 and 6 draw static art, modes 2, 4 and 5 draw text, and mode 7 fills a rectangle.
-        switch (mode) {
-        case 0:
-        case 1:
-            solidFlags = 2;
-            if (mode == 0) {
-                solidFlags = 1;
-            }
-            solidHeight = bottom - top;
-            DrawScrollingRect(x, color, solidFlags | 8, y - (float)solidHeight, zero, (float)Width(),
-                              (float)solidHeight, (float)index, time, (60.0f));
-            return;
-        case 9:
-            borderImage = this->image;
-            if (borderImage != 0) {
-                borderWidth = gCurrentUnits.sys.ui.conv + (float) Width();
-                borderX = x - (borderWidth / 2.0f);
-                x = borderX;
-                borderHeight = (float) (bottom - top);
-                DrawArtPictureRect(borderImage, borderX, y, zero, borderWidth, borderHeight, 0, -1U);
-                frameCount = CountArtSetPictures(borderImage);
-                if (frameCount >= 2) {
-                    leftCapWidth = GetPictureWidth(borderImage, 1);
-                    DrawArtPictureRect(borderImage, x - leftCapWidth, y, zero, leftCapWidth, borderHeight, 1, -1U);
-                }
-                if (frameCount >= 3) {
-                    DrawArtPictureRect(borderImage, x + borderWidth, y, zero, GetPictureWidth(borderImage, 2),
-                                       borderHeight, 2, -1U);
-                    return;
-                }
-            }
-            break;
-        case 8:
-            // Even frame indices pulse gently in size on a 1-second sine cycle.
-            pulseImage = this->image;
-            if (pulseImage != 0) {
-                pulseWatch = watched;
-                if (pulseWatch != 0) {
-                    pulseFrame = *pulseWatch;
-                } else {
-                    pulseFrame = index;
-                }
-                if (pulseFrame % 2 == 0) {
-                    pulseSpan = (10.0f);
-                    double phase = fmod(GetElapsedSeconds(), 1.0);
-                    extra = (pulseSpan * ((0.5f) + ((0.5f) * (float)sin((double)((6.2831855f) * (float)phase))))) -
-                            (pulseSpan / 2.0f);
-
-                    DrawArtPictureRect(pulseImage, x - (0.5f) * extra, y + (0.5f) * extra, (0.0f),
-                                       extra + (float)Width(), extra + (float)(bottom - top), pulseFrame, -1U);
-                    return;
-                }
-                DrawArtPictureRect(pulseImage, x, y, (0.0f), (float) Width(), (float) (bottom - top), pulseFrame, -1U);
-                return;
-            }
-            break;
-        case 3:
-        case 6:
-            image = this->image;
-            if (image != 0) {
-                imageWatch = watched;
-                if (imageWatch != 0) {
-                    imageFrame = *imageWatch;
-                } else {
-                    imageFrame = index;
-                }
-                if ((int) nativeSize != 0) {
-                    nativeHeight = GetArtHeight(image, imageFrame);
-                    DrawArtPictureRect(image, x, y, (0.0f), GetPictureWidth(image, imageFrame), nativeHeight,
-                                       imageFrame, -1U);
-                    return;
-                }
-                DrawArtPictureRect(image, x, y, (0.0f), (float) Width(), (float) (bottom - top), imageFrame, -1U);
-                return;
-            }
-            break;
-        case 2:
-            // The remaining modes scroll text along either axis, draw a marquee or fill a rectangle.
-            shaderImage = font;
-            if (shaderImage != 0) {
-                DrawTextScrollingX(text, shaderImage, x, y, zero, scale, color, 9, (float) index, time, (60.0f));
-                return;
-            }
-            break;
-        case 4:
-            stretchImage = font;
-            if (stretchImage != 0) {
-                DrawMarqueeText(text, stretchImage, x, y, zero, scale, color, 0x41, (float) index, time, (40.0f));
-                return;
-            }
-            break;
-        case 5:
-            gradientImage = font;
-            if (gradientImage != 0) {
-                DrawTextScrollingY(text, gradientImage, x, y, zero, scale, color, 9, (float) index, time, (5.0f));
-                return;
-            }
-            break;
-        case 7:
-            DrawColoredQuad(color, x, y, x + (float) Width(), y - (float) (bottom - top), zero);
-            break;
+    // Modes 0 and 1 scroll solid strips. Mode 9 draws a bar with optional end caps and mode 8 pulses icons.
+    // Modes 3 and 6 draw static art, modes 2, 4 and 5 draw text, and mode 7 fills a rectangle.
+    switch (mode) {
+    case 0:
+    case 1:
+        solidFlags = 2;
+        if (mode == 0) {
+            solidFlags = 1;
         }
+        solidHeight = bottom - top;
+        DrawScrollingRect(x, color, solidFlags | 8, y - (float)solidHeight, zero, (float)Width(),
+                          (float)solidHeight, (float)index, time, (60.0f));
+        return;
+    case 9:
+        borderImage = this->image;
+        if (borderImage != 0) {
+            borderWidth = gCurrentUnits.sys.ui.conv + (float) Width();
+            borderX = x - (borderWidth / 2.0f);
+            x = borderX;
+            borderHeight = (float) (bottom - top);
+            DrawArtPictureRect(borderImage, borderX, y, zero, borderWidth, borderHeight, 0, -1U);
+            frameCount = CountArtSetPictures(borderImage);
+            if (frameCount >= 2) {
+                leftCapWidth = GetPictureWidth(borderImage, 1);
+                DrawArtPictureRect(borderImage, x - leftCapWidth, y, zero, leftCapWidth, borderHeight, 1, -1U);
+            }
+            if (frameCount >= 3) {
+                DrawArtPictureRect(borderImage, x + borderWidth, y, zero, GetPictureWidth(borderImage, 2),
+                                   borderHeight, 2, -1U);
+                return;
+            }
+        }
+        break;
+    case 8:
+        // Even frame indices pulse gently in size on a 1-second sine cycle.
+        pulseImage = this->image;
+        if (pulseImage != 0) {
+            pulseWatch = watched;
+            if (pulseWatch != 0) {
+                pulseFrame = *pulseWatch;
+            } else {
+                pulseFrame = index;
+            }
+            if (pulseFrame % 2 == 0) {
+                pulseSpan = (10.0f);
+                double phase = fmod(GetElapsedSeconds(), 1.0);
+                extra = (pulseSpan * ((0.5f) + ((0.5f) * (float)sin((double)((6.2831855f) * (float)phase))))) -
+                        (pulseSpan / 2.0f);
+
+                DrawArtPictureRect(pulseImage, x - (0.5f) * extra, y + (0.5f) * extra, (0.0f),
+                                   extra + (float)Width(), extra + (float)(bottom - top), pulseFrame, -1U);
+                return;
+            }
+            DrawArtPictureRect(pulseImage, x, y, (0.0f), (float) Width(), (float) (bottom - top), pulseFrame, -1U);
+            return;
+        }
+        break;
+    case 3:
+    case 6:
+        image = this->image;
+        if (image != 0) {
+            imageWatch = watched;
+            if (imageWatch != 0) {
+                imageFrame = *imageWatch;
+            } else {
+                imageFrame = index;
+            }
+            if ((int) nativeSize != 0) {
+                nativeHeight = GetArtHeight(image, imageFrame);
+                DrawArtPictureRect(image, x, y, (0.0f), GetPictureWidth(image, imageFrame), nativeHeight,
+                                   imageFrame, -1U);
+                return;
+            }
+            DrawArtPictureRect(image, x, y, (0.0f), (float) Width(), (float) (bottom - top), imageFrame, -1U);
+            return;
+        }
+        break;
+    case 2:
+        // The remaining modes scroll text along either axis, draw a marquee or fill a rectangle.
+        shaderImage = font;
+        if (shaderImage != 0) {
+            DrawTextScrollingX(text, shaderImage, x, y, zero, scale, color, 9, (float) index, time, (60.0f));
+            return;
+        }
+        break;
+    case 4:
+        stretchImage = font;
+        if (stretchImage != 0) {
+            DrawMarqueeText(text, stretchImage, x, y, zero, scale, color, 0x41, (float) index, time, (40.0f));
+            return;
+        }
+        break;
+    case 5:
+        gradientImage = font;
+        if (gradientImage != 0) {
+            DrawTextScrollingY(text, gradientImage, x, y, zero, scale, color, 9, (float) index, time, (5.0f));
+            return;
+        }
+        break;
+    case 7:
+        DrawColoredQuad(color, x, y, x + (float) Width(), y - (float) (bottom - top), zero);
+        break;
     }
 }
 BackWidget::BackWidget(const char* textureName, unsigned char a, unsigned char b, int option, float amount)
@@ -3386,10 +3384,8 @@ void BottomBar::Draw(void) {
     for (i = 0; i < count; i++) {
         if (i == *this->selected) {
             selectedX = x;
-            {
-                float w = widths[i];
-                x += period + w * half;
-            }
+            float w = widths[i];
+            x += period + w * half;
             if (i + 1 < count) {
                 float w = widths[i + 1];
                 x += w * half;
@@ -3398,10 +3394,8 @@ void BottomBar::Draw(void) {
             DrawColoredText(labels[i], font, shadow + x, y - shadow, 0xff000000u, 12, scale, (0.0f), (1.0f));
             u32 color = GetSelectionColor(this, i);
             DrawColoredText(labels[i], font, x, y, color, 12, scale, (0.0f), (1.0f));
-            {
-                float w = widths[i];
-                x += period + w * half;
-            }
+            float w = widths[i];
+            x += period + w * half;
             if (i + 1 < count) {
                 float w = widths[i + 1];
                 x += w * half;
@@ -4222,18 +4216,14 @@ void ButtonList::Draw(void) {
 
             gray = (int) ((float) gray_from + (t * ((float) gray_to - (float) gray_from)));
             shadow_gray = 0xFF - (unsigned char) gray;
-            {
-                unsigned int shadowColorWord =
-                    PackArgb(shadow_gray, shadow_gray, shadow_gray, (int)(alpha_scale * alpha));
-                DrawTextScaled1(this->list->NameAt(row), this->font, shadowColorWord, 0xC, shadow_offset + this->x,
-                                row_tab[row].current - shadow_offset, (0.0f));
-            }
-            {
-                unsigned int foregroundColorWord =
-                    PackArgb(gray, gray, gray, (int)(alpha_scale * alpha));
-                DrawTextScaled1(this->list->NameAt(row), this->font, foregroundColorWord, 0xC, this->x,
-                                this->rows[row].current, (0.0f));
-            }
+            unsigned int shadowColorWord =
+                PackArgb(shadow_gray, shadow_gray, shadow_gray, (int)(alpha_scale * alpha));
+            DrawTextScaled1(this->list->NameAt(row), this->font, shadowColorWord, 0xC, shadow_offset + this->x,
+                            row_tab[row].current - shadow_offset, (0.0f));
+            unsigned int foregroundColorWord =
+                PackArgb(gray, gray, gray, (int)(alpha_scale * alpha));
+            DrawTextScaled1(this->list->NameAt(row), this->font, foregroundColorWord, 0xC, this->x,
+                            this->rows[row].current, (0.0f));
         }
     }
 }

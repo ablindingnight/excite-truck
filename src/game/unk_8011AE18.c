@@ -259,21 +259,19 @@ s32 Unquant(s32 size, f32 gain, u32 channels, s32 flags, PtrInt arg3, PtrInt arg
     }
     p = buffer;
     for (i = 0; i < channels; i++) {
-        {
-            u32 value;
-            if (bits.count < 29) {
-                u32 word = *bits.next;
-                value = bits.value | (word << bits.count);
-                bits.value = word >> (29 - bits.count);
-                index = value & 0x1fffffff;
-                bits.count += 3;
-                bits.next++;
-            } else {
-                bits.count -= 29;
-                value = bits.value;
-                index = value & 0x1fffffff;
-                bits.value >>= 29;
-            }
+        u32 value;
+        if (bits.count < 29) {
+            u32 word = *bits.next;
+            value = bits.value | (word << bits.count);
+            bits.value = word >> (29 - bits.count);
+            index = value & 0x1fffffff;
+            bits.count += 3;
+            bits.next++;
+        } else {
+            bits.count -= 29;
+            value = bits.value;
+            index = value & 0x1fffffff;
+            bits.value >>= 29;
         }
         p[0] = fxptof(index);
         {
@@ -295,22 +293,20 @@ s32 Unquant(s32 size, f32 gain, u32 channels, s32 flags, PtrInt arg3, PtrInt arg
         p[1] = fxptof(index);
         q = factors;
         for (j = 0; j < bands; j++) {
-            {
-                u32 value;
-                u32 have = bits.count;
-                if (have < 8) {
-                    u32 word = *bits.next;
-                    value = bits.value | (word << have);
-                    bits.value = word >> (8 - have);
-                    index = value & 0xff;
-                    bits.count += 24;
-                    bits.next++;
-                } else {
-                    bits.count -= 8;
-                    value = bits.value;
-                    index = value & 0xff;
-                    bits.value >>= 8;
-                }
+            u32 value;
+            u32 have = bits.count;
+            if (have < 8) {
+                u32 word = *bits.next;
+                value = bits.value | (word << have);
+                bits.value = word >> (8 - have);
+                index = value & 0xff;
+                bits.count += 24;
+                bits.next++;
+            } else {
+                bits.count -= 8;
+                value = bits.value;
+                index = value & 0xff;
+                bits.value >>= 8;
             }
             if (index > 95) index = 95;
             *q++ = gBinkAudioBandScales[index];
