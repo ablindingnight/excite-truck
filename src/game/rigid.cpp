@@ -227,7 +227,6 @@ inline void RigidBody::NotifyAll(void) {
 void RigidBody::Update(void) {
     int i;
     ImpRec* p;
-    f32 k;
     Corner* c;
     int j;
     f32 inv;

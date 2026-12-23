@@ -93,7 +93,6 @@ void SetMemoryStreamPosition(MemStream* stream, s32 pos);
 MemStream* CreateMemStream(MemBuffer* buffer);
 void ResetMemStreamPosition(MemStream* stream);
 void DeleteMemStream(MemStream* stream);
-s64 __div2i(s64 a, s64 b);
 void ResetWorldMorphs(void);
 void InitializeCrashMode(void);
 void InitializePathManager(void);

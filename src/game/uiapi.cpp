@@ -483,7 +483,7 @@ extern "C" const char* gUIDefaultChoices;
 const char* gUIDefaultChoices = "MIN\0LOW\0MEDIUM\0HIGH\0MAX\0";
 
 extern "C" gArtSet* GetUIArrowImage(int dir, int set);
-extern "C" unsigned int CountNullTerminatedStrings(const char*);
+extern "C" int CountNullTerminatedStrings(const char*);
 extern "C" void GetSpinCtlLayout(s32 * arg0, s32 * arg1, s32 * arg2, s32 * arg3, s32 arg4, s32 arg5, s32 arg6);
 // Float parameter positions follow the call site's evaluation order (scale is read after the value pointer).
 

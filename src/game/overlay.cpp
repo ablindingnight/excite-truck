@@ -633,7 +633,6 @@ void EndRaceFromResults(bool restart, bool retry) {
 }
 
 void ClosureOverlay::Draw(void) {
-    const char* msg;
     if (!Finished()) {
         if (!HasArenaOverlay()) {
             gOverlaySet.players[gRaceInfo->player].active->Draw();

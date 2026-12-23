@@ -112,7 +112,6 @@ void SaveRoadOpacityTga(void);
 void SetRoadOpacityPixel(int x, int z, u32 opacity);
 
 
-void __register_global_object(void* obj, void* dtor, void* chain);
 }
 
 inline f32 Cooldown::Now(void) { return GetMilliseconds() / 1000.0f; }

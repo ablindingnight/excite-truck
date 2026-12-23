@@ -194,7 +194,7 @@ extern "C" {
 
 extern "C" {
 
-unsigned int CountNullTerminatedStrings(const char*);
+int CountNullTerminatedStrings(const char*);
 int MakeWidgetToken(int x, int y);
 void UpdateChoiceWidgetText(Multi* self);
 }

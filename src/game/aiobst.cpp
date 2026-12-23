@@ -533,9 +533,7 @@ int FindAIObstacleGap(CarBody* race_car, V2* steer, u8 side, int flatten) {
 inline f32 View::Ahead(const V2C* p, const V2& o) const {
     V2 d;
     CalculateVectorDifference(&d, p, &o);
-    f32 fx = fwd.x;
-    f32 fy = fwd.y;
-    return fx * d.x + fy * d.y;
+    return Dot2D(fwd.x, fwd.y, d.x, d.y);
 }
 
 inline f32 View::Side(const V2C* p, const V2& o) const {

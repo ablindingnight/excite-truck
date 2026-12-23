@@ -16,7 +16,6 @@
 
 extern "C" {
 int DecodeBase64String(void* out, s32 size, const char* in);  // base64 decode
-void __register_global_object(void* obj, void* dtor, void* chain);
 }
 
 // One key and its value, both strings.

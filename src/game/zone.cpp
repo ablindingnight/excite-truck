@@ -1264,7 +1264,6 @@ ZoneCar::ZoneCar(void)
       score_star_timer(0.5f) {}
 
 ZoneMaster::~ZoneMaster(void) {
-    int i;
     if (prerace) {
         delete prerace;
     }
@@ -1690,7 +1689,6 @@ void ZoneMaster::DrawTimer(int p, ZoneCar* zone_car) const {
     } else {
         int i;
         f32 now;
-        EventRing::Entry* e;
         DrawClock(this, zone_car->clock);
         if (time_gain_timer.Active()) {
             f32 t = Ease(time_gain_timer.Progress());
@@ -1719,7 +1717,6 @@ void ZoneMaster::DrawTimer(int p, ZoneCar* zone_car) const {
             f32 keys[3] = {0.0f, 0.7f, 1.0f};
             u32 col = -1;
             u32 k;
-            f32 u;
             for (k = 1; age > keys[k] && k < 2; k++) {
             }
             if (k == 2) {

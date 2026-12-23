@@ -212,7 +212,7 @@ void CheckReadRLEHuff4Bundle(Bundle8011 *bundle, BitReader8011 *reader) {
     u32 fill;
     u32 value, bitCount, count, code, len, s, w;
     u8 *dst, *lookup, *table;
-    u32 sym, runlen, j;
+    u32 sym;
     BitWin8011 win;
     if (bundle->cur != bundle->end) return;
     bitCount = reader->count;
@@ -4265,7 +4265,6 @@ void ReadBPLossless(s16 *block, BitReader8011 *bits) {
     s32 mask;
     u32 *next;
     s32 val;
-    s32 i;
     u32 value;
     u32 avail;
     s32 sign;
@@ -4824,8 +4823,6 @@ void ReadBPLossyWithMotion(u8 *dst, s32 dstStride, BitReader8011 *bits, u32 limi
     row[6] = block[62] + ref[6];
     row[7] = block[63] + ref[7];
 }
-
-extern void clear(void *, u32, u32);
 
 /* .sdata owned by this unit (0x80559948-0x80559954), in address order. */
 extern u8 gPushedSizeBuffer[0x20 * sizeof(u32)];

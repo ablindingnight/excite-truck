@@ -1802,8 +1802,7 @@ void SteerAIAroundObstacles(AIDriver* driver, V2* target_pos) {
 f32 DotVec2Difference(const V2* n, const V2* a, const V2* b) {
     V2 v;
     CalculateVectorDifference(&v, a, b);
-    f32 nx = n->x;
-    return nx * v.x + n->y * v.y;
+    return Dot2D(n->x, n->y, v.x, v.y);
 }
 
 void CheckAiCrowdedSides(AIDriver* driver);

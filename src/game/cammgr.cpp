@@ -809,17 +809,8 @@ void ResetCameraMountSelection(s32 mount_index) {
     ResetGroundHint(gCamGroundHint);
 }
 
-// Mode set as a bit mask over modes 4..23 (the original tests a mask, not a switch).
-#define CAM_MODE_BIT(m) (1 << ((m) - 4))
-
 int IsPushShakeCamMode(int mode) {
-    int r = 0;
-    u32 i = mode - 4;
-    if (i <= 19 && ((1 << i) & (CAM_MODE_BIT(4) | CAM_MODE_BIT(5) | CAM_MODE_BIT(6) | CAM_MODE_BIT(8) |
-                                CAM_MODE_BIT(9) | CAM_MODE_BIT(23)))) {
-        r = 1;
-    }
-    return r;
+    return mode == 4 || mode == 5 || mode == 6 || mode == 8 || mode == 9 || mode == 23;
 }
 
   // drop onto the ground

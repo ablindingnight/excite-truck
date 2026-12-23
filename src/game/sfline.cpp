@@ -76,9 +76,7 @@ void DrawSFLineSquare(s16* h, V2* o, const V2* a, const V2* b, f32 size, f32 alp
 f32 ProjectVectorOntoDirection(const V2* dir, const V2* a, const V2* b) {
     V2 d;
     CalculateVectorDifference(&d, a, b);
-    f32 dx = dir->x;
-    f32 dy = dir->y;
-    return dx * d.x + dy * d.y;
+    return Dot2D(dir->x, dir->y, d.x, d.y);
 }
 
 // True for race event types other than crush, unless the event turns "show_ground_sfline" off or a tutorial task is

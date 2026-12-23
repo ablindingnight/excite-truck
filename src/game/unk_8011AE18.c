@@ -194,7 +194,7 @@ void read_rle_samples(f32 *arg0, s32 arg1, void *reader, f32 *arg3, PtrInt arg4)
                     bandIndex++;
                     negativeScale = -scale;
                 }
-                if ((u32)bitsLeft < sampleWidth) {
+                if (bitsLeft < sampleWidth) {
                     sampleWord = *nextWord;
                     nextWord++;
                     sampleBits = bits | (sampleWord << bitsLeft);

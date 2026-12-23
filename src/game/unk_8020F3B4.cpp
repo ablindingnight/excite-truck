@@ -836,9 +836,6 @@ extern "C" void UpdateTrackMusicMenu(void) {
 }
 extern "C" void OpenTrackMusicMenu(void) {
     long mode;
-    long n;
-    long q;
-    long r;
     ValueNode *object;
 
     if (IsNetworkSessionActive() == 0) {
@@ -877,7 +874,6 @@ extern unsigned char gPreRaceMusicLoaded;
 
 extern void ShuffleTrackMusic(void);
 extern long FindFreeTrackMusicEntry(void);
-extern int stricmp(const char *, const char *);
 
 // The module's statics: tag, list terminator, marker, then the two lists. The __sinit of
 // this unit and the two weak list dtors follow it (they sat at the head of uiapi's split).

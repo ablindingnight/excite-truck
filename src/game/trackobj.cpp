@@ -1525,11 +1525,9 @@ inline void ObstacleObjDesc::Create(const PlacedObj* placed_obj) {
         if (placed_obj->node && placed_obj->node->Has("path")) {
             vol = 0;
         } else {
-            vol = 0;
-            u32 k = phys.type - kObstWall;
-            if (k <= 16 && ((1 << k) & 0x12319)) {
-                vol = 1;
-            }
+            vol = phys.type == kObstWall || phys.type == kObstRing || phys.type == kObstPolyhedra ||
+                  phys.type == kObstSoBall || phys.type == kObstSoWall || phys.type == kObstStaticSphere ||
+                  phys.type == kObstSoTube;
         }
         if (vol) {
             ValMatrix* collision_frame;

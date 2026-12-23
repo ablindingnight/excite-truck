@@ -122,7 +122,6 @@ inline Flock::Flock(ValueNode* node) {
 }
 
 void LoadBirdFlocks(void) {
-    int i;
     gBirdFlocks.Clear();
     ValueTable* table = TryLoadValueTable("birds.val");
     if (table) {

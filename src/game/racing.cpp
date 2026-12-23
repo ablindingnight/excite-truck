@@ -468,7 +468,6 @@ void RacingOverlay::UpdateLapInfo(void) {
 // Per-frame overlay draw. gRaceInfo->flags bits pick the parts: 1 lap counter, 2 place, 0x10 damage bar, 0x20 hit bars,
 // 0x40 lap panel, 0x200 wrong way, 0x400 reset, 0x1000 map or progress, 0x2000 standings, 0x4000 score.
 void RacingOverlay::Draw(void) {
-    int i;
     if (!gRaceInfo->flags) {
         return;
     }
