@@ -179,11 +179,6 @@ BlimpCam gBlimpCamState;
 // The applied frame and the keyboard camera's motion are three separate objects.
 ValMatrix gBlimpCamFrame;
 
-
-
-
-
-
 static __inline void CamScl(ValVec3* v, f32 k) {
     ScaleVector(v, *v, k);
 }

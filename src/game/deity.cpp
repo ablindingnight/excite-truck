@@ -363,13 +363,12 @@ int SortByLapTimeAndRank(const void* pa, const void* pb) {
     ar = a->rank;
     s32 br = b->rank;
     if (aFin && bFin) {
-        // Read both finish times before comparing them.
         f32 ta = a->finishTime;
         f32 tb = b->finishTime;
         if (FAbs(ta - tb) <= FLT_EPSILON) {
             return 0;
         }
-        if (b->finishTime < a->finishTime) {
+        if (tb < ta) {
             return 1;
         }
         return -1;
