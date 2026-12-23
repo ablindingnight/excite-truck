@@ -1087,9 +1087,8 @@ static inline int InitWrappedBoundaryIndex(const Bound* boundary, int index) {
 
 // Name unproven: squared length of the boundary edge ending at point index (wrapped).
 static inline f32 InitBoundaryEdgeSquaredLength(const V2* pts, const Bound* boundary, int index) {
-    const V2* c = &pts[InitWrappedBoundaryIndex(boundary, index)];
-    const V2* b = &pts[InitWrappedBoundaryIndex(boundary, index - 1)];
-    return CalculateDistanceSquared(b, c);
+    return CalculateDistanceSquared(&pts[InitWrappedBoundaryIndex(boundary, index - 1)],
+                                    &pts[InitWrappedBoundaryIndex(boundary, index)]);
 }
 
 }  // namespace
