@@ -20,6 +20,7 @@ struct KPADStatus;
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
+#include <revolution/OS/OSFastCast.h>
 #include <revolution/GX/GXAttr.h>
 #include <revolution/GX/GXFrameBuf.h>
 #include <revolution/GX/GXLight.h>
@@ -142,29 +143,10 @@ void HomeSoundCallback(int ev) { DebugPrint("homebtn: sound_callback(%d)\n", ev)
 
 void HomeEventCallback(int a, int b) { DebugPrint("homebtn: event_callback(%d, %d)\n", a, b); }
 
-static inline void InitFastCast(void) {
-#ifdef __MWERKS__
-    asm {
-        li r3, 4
-        oris r3, r3, 4
-        mtspr 0x392, r3
-        li r3, 5
-        oris r3, r3, 5
-        mtspr 0x393, r3
-        li r3, 6
-        oris r3, r3, 6
-        mtspr 0x394, r3
-        li r3, 7
-        oris r3, r3, 7
-        mtspr 0x395, r3
-    }
-#endif
-}
-
 void InitializeHomeButtonMenu(void) {
     gUIActive = 0;
     gHomeMenuRequested = 0;
-    InitFastCast();
+    OSInitFastCast();
     for (int i = 0; i < 4; i++) {
         gHomeButtonControllers[i].x = 0.0f;
         gHomeButtonControllers[i].y = 0.0f;
