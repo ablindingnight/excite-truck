@@ -569,9 +569,10 @@ void BuildCarBodyCollision(CarBody* car, CarDesc* desc) {
     // Populate the body's sphere group with 12 bumper/side spheres spanning rear, middle, and front rows.
     SphereGroup* shape = new ("car-volume") SphereGroup(&car->mtx, car);
     car->body_shape = shape;
-    f32 zRear = maxZ - 0.45000002f;
-    f32 yMid = 0.45000002f + minY;
-    f32 a = maxX - 0.45000002f;
+    const f32 midRadius = 0.36f * 1.25f;
+    f32 zRear = maxZ - midRadius;
+    f32 yMid = midRadius + minY;
+    f32 a = maxX - midRadius;
     f32 b = 0.8f * a;
     f32 yRear = 0.36f + minY;
     f32 h = 0.5f * (maxY - minY);
@@ -591,9 +592,9 @@ void BuildCarBodyCollision(CarBody* car, CarDesc* desc) {
     AddSpherePart(car->body_shape, BodyPoint(car, 0.0f, In(10.0f) + yRear, zRear), mid, 0.36f, stiff, damp, mass,
                   invMass);
     AddSpherePart(car->body_shape, BodyPoint(car, b, In(10.0f) + yRear, zRear), mid, 0.36f, stiff, damp, mass, invMass);
-    AddSpherePart(car->body_shape, BodyPoint(car, -a, In(10.0f) + yMid, zRearMid), mid, 0.45000002f, stiff, damp, mass,
+    AddSpherePart(car->body_shape, BodyPoint(car, -a, In(10.0f) + yMid, zRearMid), mid, midRadius, stiff, damp, mass,
                   invMass);
-    AddSpherePart(car->body_shape, BodyPoint(car, a, In(10.0f) + yMid, zRearMid), mid, 0.45000002f, stiff, damp, mass,
+    AddSpherePart(car->body_shape, BodyPoint(car, a, In(10.0f) + yMid, zRearMid), mid, midRadius, stiff, damp, mass,
                   invMass);
     AddSpherePart(car->body_shape, BodyPoint(car, 0.8f * -xSide, In(10.0f) + ySide, zMid), rear, h, stiff, damp, mass,
                   invMass);
