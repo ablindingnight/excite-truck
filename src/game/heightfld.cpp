@@ -372,7 +372,7 @@ GroundHeader* GenerateHeightField(void) {
     gFakeHeightfield.h = 256;
     gFakeHeightfield.w = 256;
     int w;
-    GroundHeader* g = (GroundHeader*)operator new(sizeof(GroundHeader), "fake-GroundHeader");
+    GroundHeader* g = new ("fake-GroundHeader") GroundHeader;
     memset(g, 0, sizeof(GroundHeader));
     int z;
     f32 size = 1024.0f;

@@ -275,7 +275,7 @@ void FreeDriverModel(DriverModel* p) {
         DeletePSysObj(p->sys);
         ReleaseBoneSet(p->skel);
         mrModelUnload(p->model);
-        operator delete(p);
+        delete p;
     }
 }
 

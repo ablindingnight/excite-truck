@@ -67,7 +67,7 @@ int PopMovieStack(void) {
 
 // Opens a movie on top of the stack; returns 0 (and drops it) if none could be opened.
 int PushMovieInfo(const char* name) {
-    MovieStackEntry* m = (MovieStackEntry*)operator new(sizeof(MovieStackEntry), "single_movie_info");
+    MovieStackEntry* m = new ("single_movie_info") MovieStackEntry;
     if (OpenMovieInfo(m, name, 1)) {
         m->next = gMovieStack;
         gMovieStack = m;
@@ -95,7 +95,7 @@ MovieInfo* OpenMoviePlayInfo(const char* name, int flag) {
     if (HasPushedMovie()) {
         return gMovieStack;
     }
-    MovieInfo* m = (MovieInfo*)operator new(sizeof(MovieInfo), "MoviePlayInfo");
+    MovieInfo* m = new ("MoviePlayInfo") MovieInfo;
     if (!OpenMovieInfo(m, name, flag)) {
         delete m;
         m = 0;

@@ -78,7 +78,7 @@ void InitializeLeagueData(void) {
     gLeaguesInitialized = 1;
     gCurrentLeagueIndex = -1;
     for (int i = 0; i < 4; i++) {
-        gLeagues[i] = (League*)operator new(sizeof(League), "league");
+        gLeagues[i] = new ("league") League;
         memset(gLeagues[i], 0, sizeof(League));
         strcpy(gLeagues[i]->name, GetLeagueName(i));
         SetCurrentLeagueIndex(i);

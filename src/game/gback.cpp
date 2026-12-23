@@ -99,7 +99,7 @@ void InitializeBackgroundTracker(Background* bg) {
     if (bg) {
         BackNode* n = gBackgroundTrackerList;
         if (!n) {
-            gBackgroundTrackerList = (BackNode*)operator new(sizeof(BackNode), "gBack tracker");
+            gBackgroundTrackerList = new ("gBack tracker") BackNode;
             gBackgroundTrackerList->bg = bg;
             gBackgroundTrackerList->refs = 1;
             gBackgroundTrackerList->next = 0;
@@ -108,7 +108,7 @@ void InitializeBackgroundTracker(Background* bg) {
         while (n->next) {
             n = n->next;
         }
-        BackNode* new_node = (BackNode*)operator new(sizeof(BackNode), "gBack tracker");
+        BackNode* new_node = new ("gBack tracker") BackNode;
         n->next = new_node;
         new_node->bg = bg;
         new_node->refs = 1;
@@ -168,7 +168,7 @@ Background* CreateBackgroundWithTexture(const char* tex, u8 spins, u8 drifts, s3
         return 0;
     }
     FindBackgroundNodeByName(tex);
-    Background* bg = (Background*)operator new(sizeof(Background), "gBack");
+    Background* bg = new ("gBack") Background;
     if (ResourceExists(tex)) {
         bg->tex = LoadTextureByName(tex, 0);
         bg->texScale = texScale;
@@ -216,14 +216,14 @@ void RemoveBackgroundNode(Background* bg) {
     n->refs = 0;
     n->next = 0;
     n->bg = 0;
-    operator delete(n);
+    delete n;
 }
 
 void FreeBackground(Background* bg) {
     SaveBackgroundState(bg);
     gxForgetTexture(bg->tex);
     RemoveBackgroundNode(bg);
-    operator delete(bg);
+    delete bg;
 }
 
 // m in camera space.

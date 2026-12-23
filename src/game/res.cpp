@@ -1557,7 +1557,7 @@ struct StreamBuf {
 };
 
 extern "C" StreamBuf* CreateResourceStreamBuf(s32 size) {
-    StreamBuf* b = (StreamBuf*)operator new(sizeof(StreamBuf), "resbuf");
+    StreamBuf* b = new ("resbuf") StreamBuf;
     u8* data;
     memset(b, 0, sizeof(StreamBuf));
     b->size = size;
@@ -1585,7 +1585,7 @@ extern "C" void FreeResourceStreamBuf(StreamBuf* stream) {
         }
     }
     delete[] stream->slots[0].buf;
-    operator delete(stream);
+    delete stream;
 }
 
 extern "C" int OpenStreamBuf(StreamBuf* stream, const char* name, u32 type, u32* info) {

@@ -1782,7 +1782,7 @@ Multi::Multi(int x, int y, int* value, const char* list, int style_id, int first
     this->arrow_y = arrow_y;
     this->value = value;
     count = 0;
-    choices = (const char**)operator new[](CountNullTerminatedStrings(list) * sizeof(const char*), "multi_vlist");
+    choices = new ("multi_vlist") const char*[CountNullTerminatedStrings(list)];
     while (*list) {
         choices[count++] = list;
         list += strlen(list) + 1;
@@ -1841,7 +1841,7 @@ int Multi::HandleKey(int key) {
     }
     return 0;
 }
-Multi::~Multi(void) {operator delete[](choices);}
+Multi::~Multi(void) {delete[] choices;}
 // Draws the label and, when the two arrow positions differ (first != second), an arrow at each (highlighted while
 // focused), their height scaled by the current context's height scale.
 void Multi::Draw(void) {
@@ -3981,7 +3981,7 @@ ButtonList::ButtonList(CycleList* list, UIDesc* desc) : UIWidget(desc), list(lis
     upper = y + (0.5f) * period;
     lower = y - (0.5f) * period;
     int row = 0;
-    rows = (RollingRow*)operator new[](this->list->rows * 12, "button_info");
+    rows = new ("button_info") RollingRow[this->list->rows];
     for (int i = this->list->cur; i < this->list->rows; i++) {
         rows[i].current = y - lineHeight * (float)row;
         if (rows[i].current < lower) rows[i].current += period;
@@ -4007,7 +4007,7 @@ ButtonList::ButtonList(CycleList* list, UIDesc* desc) : UIWidget(desc), list(lis
 }
 // Frees the rows and releases the font.
 ButtonList::~ButtonList(void) {
-    if (rows) operator delete[](rows);
+    if (rows) delete[] rows;
     rows = 0;
     if (font) ReleaseGTextFont(font);
     font = 0;

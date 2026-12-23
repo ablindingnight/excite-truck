@@ -97,14 +97,14 @@ void TrackArtSet(gArtSet* art_set) {
     if (art_set) {
         TrackNode* n = gArtSetTrackerList;
         if (n == NULL) {
-            gArtSetTrackerList = (TrackNode*)operator new(sizeof(TrackNode), "gArt tracker");
+            gArtSetTrackerList = new ("gArt tracker") TrackNode;
             gArtSetTrackerList->set = art_set;
             gArtSetTrackerList->next = NULL;
         } else {
             while (n->next != NULL) {
                 n = n->next;
             }
-            TrackNode* t = (TrackNode*)operator new(sizeof(TrackNode), "gArt tracker");
+            TrackNode* t = new ("gArt tracker") TrackNode;
             n->next = t;
             t->set = art_set;
             t->next = NULL;
@@ -130,7 +130,7 @@ void UntrackArtSet(gArtSet* art_set) {
     }
     n->next = NULL;
     n->set = NULL;
-    operator delete(n);
+    delete n;
 }
 
 // The open set with that name (ignoring case), or NULL.
@@ -153,7 +153,7 @@ void LoadArtSetFromTable(gArtSet* art_set, const char* file) {
         int rows = GetStringTableCount(t);
         Picture* prev = NULL;
         for (int i = 0; i < rows; i++) {
-            Picture* picture = (Picture*)operator new(sizeof(Picture), "gArt");
+            Picture* picture = new ("gArt") Picture;
             picture->u0 = atof(GetStringTableEntry(t, i, 0));
             picture->v0 = atof(GetStringTableEntry(t, i, 1));
             picture->u1 = atof(GetStringTableEntry(t, i, 2));
@@ -222,7 +222,7 @@ gArtSet* gArtGet(const char* name) {
         s->refs++;
         return s;
     }
-    s = (gArtSet*)operator new(sizeof(gArtSet), "gArtSet");
+    s = new ("gArtSet") gArtSet;
     s->tex = LoadTextureByName(path, 0);
     if (s->tex == -1) {
         GamePanic("gArt: Null texture from %s", path);
@@ -250,12 +250,12 @@ void gArtForget(gArtSet* art_set) {
         Picture* picture = art_set->pictures;
         while (picture != NULL) {
             Picture* next = picture->next;
-            operator delete(picture);
+            delete picture;
             picture = next;
         }
         gxForgetTexture(art_set->tex);
         UntrackArtSet(art_set);
-        operator delete(art_set);
+        delete art_set;
     }
 }
 
@@ -416,7 +416,7 @@ f32 GArtStrippedToFloat(int i) { return i; }
 
 DynoTex::DynoTex(int max, int flip) {
     this->max = max;
-    entries = (Entry*)operator new[](max * sizeof(Entry), "dynotex");
+    entries = new ("dynotex") Entry[max];
     count = 0;
     current = -2;
     this->flip = flip;
@@ -426,7 +426,7 @@ DynoTex::~DynoTex(void) {
     for (int i = 0; i < count; i++) {
         gxForgetTexture(entries[i].tex);
     }
-    operator delete[](entries);
+    delete[] entries;
     max = 0;
     count = 0;
     if (current != -2) {

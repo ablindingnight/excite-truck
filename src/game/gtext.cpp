@@ -203,7 +203,7 @@ void RegisterFontEntry(GTextFont* font, const char* name) {
     FontEntry* entry = &gFontTrackerPtr->e[gFontTrackerPtr->count++];
     entry->font = font;
     entry->refs = 1;
-    entry->name = (char*)operator new[](0x40, "font name");
+    entry->name = new ("font name") char[0x40];
     strcpy(entry->name, name);
 }
 
@@ -212,7 +212,7 @@ int ReleaseFontEntry(int idx) {
     if (--entry->refs < 1) {
         gxForgetTexture(entry->font->tex);
         ReleaseResource(entry->font);
-        operator delete[](entry->name);
+        delete[] entry->name;
         gFontTrackerPtr->e[idx] = gFontTrackerPtr->e[--gFontTrackerPtr->count];
         return 1;
     }
@@ -462,7 +462,7 @@ void InitializeFontSystem(void) {
     if (gFontTrackerPtr) {
         GamePanic("Font system already loaded! (gTextBegin() called twice)");
     }
-    gFontTrackerPtr = (FontTracker*)operator new(sizeof(FontTracker), "gtext:fontTracker");
+    gFontTrackerPtr = new ("gtext:fontTracker") FontTracker;
     memset(gFontTrackerPtr, 0, sizeof(FontTracker));
 }
 
@@ -515,9 +515,9 @@ void FreeFontTracker(void) {
         DebugPrint("gText: font %s gone but not forgotten", entry->name);
         DestroyTextureEntry(entry->font->tex);
         ReleaseResource(entry->font);
-        operator delete[](entry->name);
+        delete[] entry->name;
     }
-    operator delete(gFontTrackerPtr);
+    delete gFontTrackerPtr;
     gFontTrackerPtr = NULL;
 }
 
@@ -989,7 +989,7 @@ void AdjustTextAlignment(int idx, int align) {
 }
 
 GTextFont* LoadTextFont(const char* font) {
-    gIngameTextBuffer = (TextItem*)operator new[](0x60 * sizeof(TextItem), "gText ingame buffer");
+    gIngameTextBuffer = new ("gText ingame buffer") TextItem[0x60];
     gIngameText.font = gTextGetFont(font);
     gIngameText.count = 0;
     return gIngameText.font;
@@ -998,7 +998,7 @@ GTextFont* LoadTextFont(const char* font) {
 void FreeTextBuffer(void) {
     ReleaseGTextFont(gIngameText.font);
     gIngameText.font = NULL;
-    operator delete[](gIngameTextBuffer);
+    delete[] gIngameTextBuffer;
     gIngameTextBuffer = NULL;
 }
 
