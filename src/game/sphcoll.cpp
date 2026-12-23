@@ -858,11 +858,11 @@ int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, c
     c.y = sphere->world_center.y;
     c.z = sphere->world_center.z;
     InverseTransformPoint(&local_point, c, &f);
+    RVec3* p = &local_point;
     if (!dir || local_point.x * dir->x > 0.0f || FAbs(dir->y) > box->HalfY()) {
-        f32* localX = &local_point.x;
-        Clip(localX, box->half.x, &in, 1);
+        Clip(&p->x, box->half.x, &in, 1);
     }
-    Clip(&local_point.y, box->half.y, &in, 2);
+    Clip(&p->y, box->half.y, &in, 2);
     caps = box->linked_ends;
     if ((caps & 1) && local_point.z > box->HalfZ()) {
         return 0;
@@ -870,7 +870,7 @@ int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, c
     if ((caps & 2) && local_point.z < -box->half.z) {
         return 0;
     }
-    Clip(&local_point.z, box->half.z, &in, 4);
+    Clip(&p->z, box->half.z, &in, 4);
     if (in == 7) {
         if (pb) {
             pb->VelAt(&sphere_velocity, &c);
