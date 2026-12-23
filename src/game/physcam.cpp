@@ -819,8 +819,6 @@ void GetLinePointAt(LineFollower* src, f32* out, f32 at) {
 f32 FindTrackCircleIntersection(LineFollower* track, const f32* center, f32 a, f32 b, f32 radius_squared) {
     V2 qa;
     V2 qb;
-    V2 da;
-    V2 db;
     f32 wrap = track->line->Length(0);
     if (a > b) {
         f32 span = b - (a - wrap);
@@ -835,16 +833,14 @@ f32 FindTrackCircleIntersection(LineFollower* track, const f32* center, f32 a, f
     }
     const ILPos& pa = convert_meters_to_ilpos(track, a);
     pa.Pos(&qa);
-    da.y = qa.y - center[1];
-    da.x = qa.x - center[0];
+    V2C da(qa.x - center[0], qa.y - center[1]);
     f32 ea = (f32)AbsD(radius_squared - Len2(da.x, da.y));
     if (ea < kRegionEpsilonSq) {
         return a;
     }
     const ILPos& pb = convert_meters_to_ilpos(track, b);
     pb.Pos(&qb);
-    db.y = qb.y - center[1];
-    db.x = qb.x - center[0];
+    V2C db(qb.x - center[0], qb.y - center[1]);
     f32 eb = (f32)AbsD(radius_squared - Len2(db.x, db.y));
     if (eb < kRegionEpsilonSq) {
         return b;

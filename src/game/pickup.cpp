@@ -607,12 +607,7 @@ PickupCounts CollectPickups(int player) {
             lo.y = MinF(l.z, 0.0f) - 1.1f * dims->HalfZ();
             hi.x = MaxF(l.x, 0.0f) + 1.1f * dims->HalfX();
             hi.y = MaxF(l.z, 0.0f) + 1.1f * dims->HalfZ();
-            const f32 len = dims->half.z;
-            const f32 wid = dims->half.x;
-            const f32 lengthSquared = Sq(len);
-            const f32 widthSquared = Sq(wid);
-            const f32 radiusSquared = widthSquared + lengthSquared;
-            r = SqrtF(radiusSquared);
+            r = SqrtF(Sq(dims->HalfX()) + Sq(dims->HalfZ()));
         }
         for (i = 0; i < gPickupObjManager->groups.count; i++) {
             PickupGroup* g = &gPickupObjManager->groups[i];

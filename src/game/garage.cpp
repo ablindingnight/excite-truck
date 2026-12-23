@@ -899,11 +899,9 @@ static inline u32 TintColor(u32 color, u32 tint) {
     int a = tint >> 24;
     int r = (tint >> 16) & 0xFF;
     int g = (tint >> 8) & 0xFF;
-    s32 b = tint & 0xFF;
-    b = (int)(color & 0xFF) * b * b / 256 / 256;
-    g = (int)((color >> 8) & 0xFF) * g * g / 256 / 256;
-    r = (int)((color >> 16) & 0xFF) * r * a / 256 / 256;
-    return 0xFF000000 | ((r & 0xFF) << 16) | ((g & 0xFF) << 8) | (b & 0xFF);
+    int b = tint & 0xFF;
+    return ARGB(0xFF, (int)((color >> 16) & 0xFF) * r * a / 256 / 256, (int)((color >> 8) & 0xFF) * g * g / 256 / 256,
+                (int)(color & 0xFF) * b * b / 256 / 256);
 }
 
 extern "C" {
