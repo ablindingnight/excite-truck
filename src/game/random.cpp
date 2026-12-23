@@ -34,8 +34,11 @@ void ResetAllRandomGenerators(void) {
 
 void RandomEnd(void) {}
 
+// Seeds generator index with the fixed pair 23234, 17371.
 void ResetRandomGenerator(int index) { InitializeRandomGenerator(&gRandomGenerators[index], 23234, 17371); }
 
+// Seeds generator index with ij and kl; with the direct-to-track switch it uses the fixed pair 2721883, 1727101
+// instead.
 void SeedRandomGenerator(int index, int ij, int kl) {
     if (OptDirectToTrack()) {
         ij = 2721883;
@@ -46,13 +49,16 @@ void SeedRandomGenerator(int index, int ij, int kl) {
     InitializeRandomGenerator(&gRandomGenerators[index], ij, kl);
 }
 
+// A number from 0 to n - 1 from generator index.
 int RandomInt(int index, int n) {
     int r = n * RanmarNextFloat(&gRandomGenerators[index]);
     return r < n - 1 ? r : n - 1;
 }
 
+// A number from lo up to hi - 1.
 int RandomIntInRange(int index, int lo, int hi) { return lo + RandomInt(index, hi - lo); }
 
+// A float from lo to hi in steps of (hi - lo) / 99999 (it uses RandomInt(100000)).
 f32 GetRandomFloatInRange(int index, f32 lo, f32 hi) {
     int r = RandomInt(index, 100000);
     f32 range = hi - lo;
@@ -62,6 +68,7 @@ f32 GetRandomFloatInRange(int index, f32 lo, f32 hi) {
 // Stripped from ET; only its constant remains.
 f32 RandomZero(void) { return 0.0f; }
 
+// Fills the 97 entry table from the seeds, 24 bits an entry, and sets the counters.
 void InitializeRandomGenerator(Ranmar* generator, int ij, int kl) {
     int i = (int)(f32)fmod(ij / 177.0f, 177.0) + 2;
     int j = (int)(f32)fmod((f32)ij, 177.0) + 2;
@@ -93,6 +100,7 @@ void InitializeRandomGenerator(Ranmar* generator, int ij, int kl) {
     generator->ready = 1;
 }
 
+// Steps the generator once and returns a float from 0 to 1.
 f32 RanmarNextFloat(Ranmar* generator) {
     f32 uni = generator->u[generator->i97] - generator->u[generator->j97];
     if (uni < 0.0f) {

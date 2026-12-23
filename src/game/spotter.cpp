@@ -25,9 +25,9 @@ struct Phrase {
         this->delay = delay;
         range = 1000.0f;
     }
-    s32 id;            // offset 0x0
-    const char* file;  // offset 0x4
-    const char* text;  // offset 0x8
+    s32 id;            // offset 0x0: the table's phrase number
+    const char* file;  // offset 0x4: sound file names as the table lists them (a space between)
+    const char* text;  // offset 0x8: the table's text
     f32 delay;         // offset 0xC
     s32 last;          // offset 0x10
     s32 count;         // offset 0x14

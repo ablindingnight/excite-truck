@@ -26,6 +26,7 @@ const f32 kMapWorldSize = 1024.0f * kMapCellSize;
 
 extern "C" {
 
+// Loads swlmap.tex when it exists; otherwise makes a 512 by 512 render target to draw the map into.
 void LoadSwlMapTexture(void) {
     const char* name = "swlmap.tex";
     s32 tex;
@@ -38,6 +39,8 @@ void LoadSwlMapTexture(void) {
     gSwlMapTarget = tex == -2 ? CreateRenderTargetTexture(0x200, 0x200, 0, 1) : -2;
 }
 
+// Only when there is no swlmap.tex: draws the morph groups into the render target from above (camera looking straight
+// down, 90 degree projection, fog off) over a 0xFF00FF00 background.
 void RenderSwlMap(void) {
     ValMatrix cam;
     if (gSwlMapTexture == -2) {
@@ -79,6 +82,7 @@ void FreeSwlMap(void) {
     }
 }
 
+// The loaded texture, else the render target.
 s32 GetSwlMapTexture(void) {
     if (gSwlMapTexture != -2) {
         return gSwlMapTexture;

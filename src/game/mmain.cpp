@@ -34,6 +34,7 @@ void LoadMemoryCardSystem(void) {
     MemCardSystemLoad();
 }
 
+// Loads the save file, resets all controls and sets up the driving options.
 void InitFrontEndOptions(void) {
     LoadMemoryCardSystem();
     ResetAllControls();
@@ -45,6 +46,7 @@ void HandleDemoMode(void) {
     MenuDoDemo();
 }
 
+// The E3 kiosk flow: loads the demo events, runs the attract loop, then restores the arcade events.
 void InitDemoMode(void) {
     DebugPrint("mmain: e3 demo mode!");
     UnloadEves();
@@ -54,6 +56,9 @@ void InitDemoMode(void) {
     LoadArcadeEves();
 }
 
+// Starts on input channel 0 with the key and event queues cleared, sets up the options, loads all slot paths and
+// clears a pending race abort, then runs the E3 demo (with that switch) or the normal demo menu, and unloads the slot
+// paths and the single movie.
 void RunFrontEnd(void) {
     SetInputChannel(0);
     ClearKeyQueue();

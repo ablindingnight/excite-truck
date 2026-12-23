@@ -19,6 +19,7 @@ extern "C" {
 
 void ClearEventHandlers(void) { memset(gEventHandlers, 0, sizeof(gEventHandlers)); }
 
+// Adds a handler for the event type; each type has room for 4, and a fifth is silently dropped.
 void RegisterEventHandler(EventHandler h, u8 type) {
     for (int i = 0; i < 4; i++) {
         if (gEventHandlers[type][i] == 0) {
@@ -28,6 +29,7 @@ void RegisterEventHandler(EventHandler h, u8 type) {
     }
 }
 
+// Removes the handler from the first type that has it; not finding it is a fatal error.
 void EventUnInstallHandler(EventHandler h) {
     int found = 0;
     int t;
@@ -46,6 +48,9 @@ done:
     }
 }
 
+// Walks the queue: each event is a type byte followed by its payload. Every handler of that type gets its own copy of
+// 0x400 bytes starting at the payload, and the last handler's return value is the payload size; a return of -1 (no
+// handler) is a fatal error.
 void DispatchEventQueue(EventQueue* q) {
     EventHandler* handler;
     u8* payload;

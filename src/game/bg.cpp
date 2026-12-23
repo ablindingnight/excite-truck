@@ -74,6 +74,8 @@ s32 gBgLastRunTime;  // last run time
 
 extern "C" {
 
+// Runs every task in order (a function, or an object's Update), then removes the ones marked dead while it ran, and
+// stores the time.
 void UpdateBackgroundTasks(u32 time) {
     BgTask* t;
     int i;
@@ -98,6 +100,7 @@ void UpdateBackgroundTasks(u32 time) {
 
 void BgBegin(void) {}
 
+// Adds a function as a task; the 11th is a fatal error.
 void RegisterBackgroundTask(BgFunc fn, const char* name) {
     bool ok = gBackgroundTasks.count < 10;
     if (ok) {
@@ -112,6 +115,7 @@ void RegisterBackgroundTask(BgFunc fn, const char* name) {
     }
 }
 
+// Adds an object whose Update is called as a task; the 11th is a fatal error.
 void RegisterBgTaskObject(BgObject* obj, const char* name) {
     bool ok = gBackgroundTasks.count < 10;
     if (ok) {
@@ -130,6 +134,7 @@ void RemoveBackgroundFunction(BgFunc fn) { gBackgroundTasks.RemoveFunc(fn); }
 
 void RemoveBgObject(BgObject* obj) { gBackgroundTasks.RemoveObj(obj); }
 
+// Prints every task that is still added.
 void CheckForUnfreedHooks(void) {
     for (int i = 0; i < gBackgroundTasks.count; i++) {
         DebugPrint("bg: Unfreed hook! \"%s\"", gBackgroundTasks.tasks[i].name);
@@ -138,6 +143,7 @@ void CheckForUnfreedHooks(void) {
 
 void UpdateBackgroundTasksNow(void) { UpdateBackgroundTasks(GetMilliseconds()); }
 
+// Runs the tasks if more than 16 of GetMilliseconds' units have passed since the last run.
 void UpdateBackgroundTasksIfDue(void) {
     s32 now = GetMilliseconds();
     if (now - gBgLastRunTime > 16) {

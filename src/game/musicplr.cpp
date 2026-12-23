@@ -45,12 +45,15 @@ MusicTrack gMusicPlayerTracks[2];
 extern "C" {
 
 
+// Syncs the menu music volume with the music_volume option.
 void SetMusicVolume(void) {
     f32 v = GetMenuMusicVolume();
     GetOrSetOptionFloat(4, "music_volume", &v);
     SetMusicPlayerVolume(v);
 }
 
+// Keeps the music volume per profile, as the effects volume is kept: select loads player_music_vol (default 0.7),
+// leaving and saving store it, clear resets it.
 void SyncProfileMusicVolume(int ident, int event) {
     f32 v = 0.7f;
     switch (event) {
@@ -72,6 +75,10 @@ void SyncProfileMusicVolume(int ident, int event) {
 }
 
 const char* gMusicPlayerSongNames[2] = {"mus_ui", "mus_credits"};
+// Background task (run once more than 16 ms have passed, or at once by UpdateSystemNow). When another song is requested
+// the volume fades to 0 over 280 ms and the song switches at 400 ms, when the volume comes back at once. Loads each
+// song's .sng set when it is ready (and its voice from <name>.sfx), then sets each voice's volume (menu volume times
+// the fade) and loops the current song while music plays; the others are stopped.
 void UpdateMusicFadeAndLoad(void) {
     if (gMusicPlayerActive) {
         f32 fade = 1.0f;
@@ -116,6 +123,7 @@ void UpdateMusicFadeAndLoad(void) {
     }
 }
 
+// Allocates a buffer for each of the two songs, sets the volume to 0.7 and hooks the option and profile callbacks.
 void InitializeMusicBuffer(void) {
     for (int i = 0; i < 2; i++) {
         gMusicPlayerTracks[i].buf = new ("mus_buf") u8[sizeof(Sound2D)];
@@ -137,6 +145,7 @@ void ShutdownMusicPlayer(void) {
     }
 }
 
+// Starts on song 0, queues both songs' .sng sets, adds the "music" task and waits for the first set.
 void InitializeMusicPlayer(void) {
     DebugPrint("music: begin UI!");
     gCurrentSong = 0;
@@ -156,6 +165,7 @@ void InitializeMusicPlayer(void) {
     WaitForResourceSet(buf);
 }
 
+// Removes the task, destroys the voices and releases both sets.
 void ReleaseMusicPlayer(void) {
     RemoveBackgroundFunction(UpdateMusicFadeAndLoad);
     gMusicPlayerActive = 0;
@@ -184,6 +194,7 @@ void StopMusicTrack(void) { gMusicPlaying = 0; }
 
 int IsMusicTrackPlaying(void) { return gMusicPlaying; }
 
+// Requests another song and notes the time of the request.
 void UpdateMusicTrackIndex(int song) {
     if (song != gRequestedSong) {
         DebugPrint("music: setting song idx to %d", song);

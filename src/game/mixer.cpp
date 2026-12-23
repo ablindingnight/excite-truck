@@ -110,6 +110,7 @@ LocString gNoSoundName("Sound:NoSound");
 extern "C" {
 
 
+// Multiplies the volume by every volume handle in use.
 f32 ApplyVolumeModifiers(f32 volume) {
     VolumeHandle* volume_handle = gMixerVolumeHandles.h;
     for (int i = 0; i < gMixerVolumeHandles.count; i++, volume_handle++) {
@@ -122,6 +123,8 @@ f32 ApplyVolumeModifiers(f32 volume) {
 
 void UpdateEffectsVolume(void) { gEffectiveEffectsVolume = ApplyVolumeModifiers(gMixerEffectsVolume); }
 
+// Reads effects_volume and quality from option set 4 and applies them (volume clamped to 0 to 1; quality outside 0 to
+// 2 becomes 0).
 void LoadAudioSettingsFromConfig(void) {
     GetOrSetOptionFloat(4, "effects_volume", &gMixerEffectsVolume);
     SetEffectsVolume(gMixerEffectsVolume);
@@ -129,6 +132,8 @@ void LoadAudioSettingsFromConfig(void) {
     SetSoundQuality(gMixerSoundQuality);
 }
 
+// Keeps the effects volume per profile: on select it loads the profile's player_sfx_vol; on leaving and before a save
+// it stores the current volume there; on clear it resets to 1.
 void SyncProfileEffectsVolume(int ident, int event) {
     f32 v = 1.0f;
     switch (event) {
@@ -149,6 +154,9 @@ void SyncProfileEffectsVolume(int ident, int event) {
     }
 }
 
+// Takes the console sound mode (stereo unless it is surround or mono) and clears the volume handle count. With create
+// it makes the mixer list: the null mixer, then the voice mixer. Then reads the selected mixer (0 when out of range),
+// resets effects_volume to 1, loads the audio settings, and hooks the option and profile callbacks.
 void InitializeAudioMixer(int create) {
     switch (GetConsoleSoundMode()) {
     default:
@@ -188,6 +196,8 @@ void SetCurrentMixerIndex(s32 i) { gMixerListData.current = i; }
 
 s32 GetCurrentMixerIndex(void) { return gMixerListData.current; }
 
+// A volume handle that was never freed is a fatal error. Deletes the mixers when destroy is set, saves mixer,
+// effects_volume and quality to the options and removes the option callback.
 void ShutdownMixer(int destroy) {
     Mixer** m;
     VolumeHandle* h;
@@ -211,6 +221,8 @@ void ShutdownMixer(int destroy) {
     RemoveOptionCallback(gMixerOptionCallback, LoadAudioSettingsFromConfig);
 }
 
+// Adds a mixer (6 at most). A device named "Dream 9407,..." is thrown away; dontCare 0 keeps it, 1 keeps it only if
+// its Begin succeeds, anything else drops it; a full list drops it too.
 void AddSoundMixer(Mixer* m, int dontCare) {
     if (strncmp(m->Name(), "Dream 9407,", 11) == 0) {
         DebugPrint("tossing bogus mixer: %s", m->Name());
@@ -257,6 +269,7 @@ const char* MixerQualityName(int quality) {
 
 f32 GetEffectsVolume(void) { return gEffectiveEffectsVolume; }
 
+// Clamps the volume to 0 to 1, stores it in the options and updates the effective volume.
 void SetEffectsVolume(f32 volume) {
     f32 t = MinF(1.0f, volume);
     gMixerEffectsVolume = MaxF(t, 0.0f);
@@ -264,6 +277,7 @@ void SetEffectsVolume(f32 volume) {
     UpdateEffectsVolume();
 }
 
+// Quality 0 to 2; any other value becomes 0.
 void SetSoundQuality(s32 quality) {
     if (quality >= 0 && quality <= 2) {
         gMixerSoundQuality = quality;
@@ -281,6 +295,8 @@ const char* MixerSoundModeName(void) { return "Surround"; }
 
 s32 GetSoundMode(void) { return gSoundMode; }
 
+// Gives out the next of 8 handle slots (volume 1) for the owner; NULL once the slot count reaches 8 (freed slots are
+// reclaimed only from the end).
 VolumeHandle* AllocateVolumeHandle(const char* owner) {
     VolumeHandle* h = NULL;
     if ((u32)gMixerVolumeHandles.count < 8) {
@@ -291,6 +307,7 @@ VolumeHandle* AllocateVolumeHandle(const char* owner) {
     return h;
 }
 
+// Frees the handle, trims unused handles off the end, updates the effective volume and sets *ph to NULL.
 void FreeVolumeHandle(VolumeHandle** ph) {
     if (*ph) {
         (*ph)->owner = NULL;
@@ -305,6 +322,7 @@ void FreeVolumeHandle(VolumeHandle** ph) {
     }
 }
 
+// Sets the handle's volume, clamped to 0 to 1, and updates the effective volume; NULL is ignored.
 void SetVolumeClamped(VolumeHandle* volume_handle, f32 volume) {
     if (volume_handle) {
         f32 t = MinF(1.0f, volume);

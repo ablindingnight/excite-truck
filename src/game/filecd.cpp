@@ -76,6 +76,7 @@ public:
         }
     }
     virtual inline ~FileCD(void);
+    // Moves to position (0 up to the file size); returns 0 otherwise.
     virtual int Seek(s32 position) {
         if (position >= 0 && position <= size) {
             pos = position;
@@ -85,6 +86,9 @@ public:
     }
     virtual s32 Size(void) { return size; }
     virtual FileSystem* Disk(void) { return disk; }
+    // Reads len bytes from the current position through the shared 0x20000 byte buffer: whole 0x20 byte blocks from a
+    // 4 byte aligned position, at most 0x20000 a call. A failed read is retried while the drive status is not 0.
+    // Returns the bytes copied, 0 when len is 0 or nothing was read, or -1 on failure.
     virtual s32 Read(void* dst, s32 len) {
         if (len == 0) {
             return 0;
@@ -137,6 +141,7 @@ public:
         }
         return -1;
     }
+    // Starts an asynchronous read of len bytes into dst and advances the position; a failure is fatal.
     virtual int ReadAsync(void* dst, s32 len) {
         if (DVDReadAsyncPrio(&info, dst, len, pos, NULL, 2) <= 0) {
             GamePanic("filecd: DVDRead fails!");
@@ -182,6 +187,7 @@ void* FileDisk::operator new(size_t size, const char* tag) { return gFileDiskSto
 
 void FileDisk::operator delete(void* p) {}
 
+// File objects come from a fixed table of 16.
 void* FileCD::operator new(size_t size, const char* tag) {
     for (int i = 0; i < 0x10; i++) {
         if (!gFileNodes[i].used) {
@@ -212,6 +218,7 @@ extern "C" FileSystem* CreateFileDisk(void) {
     return NULL;
 }
 
+// Opens a file on the disc (a leading ".\" or "\" is dropped from the name); NULL when DVDOpen fails.
 inline FileCD* FileDisk::OpenCD(const char* name) {
     FileCD* file = new ("fdo") FileCD(this, name);
     if (file->open) {

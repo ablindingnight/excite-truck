@@ -128,6 +128,8 @@ public:
     bool focused;  // offset 0x29
 };
 
+// Left turns it on and starts a 0.5 second test rumble (it ends when the 0.5 seconds are up); right only turns it
+// off. Saved as force_feedback in option set pad + 8.
 class RumbleItem : public OptionItem {
 public:
     RumbleItem(void) { start = -1000.0f; }
@@ -171,6 +173,7 @@ public:
     f32 start;  // offset 0x2C
 };
 
+// Turning it on plays a_accept.sfx with mask 1 << pad. Saved as controller_speaker in option set pad + 8.
 class SpeakerItem : public OptionItem {
 public:
     SpeakerItem(void) {
@@ -229,6 +232,7 @@ public:
 
 extern "C" {
 
+// Moves the selected row up, not above the first.
 int PreviousControlPage(int) {
     if (--gControllerRow < 0) {
         gControllerRow = 0;
@@ -237,6 +241,7 @@ int PreviousControlPage(int) {
     return 0;
 }
 
+// Moves the selected row down, not past the last.
 int SelectNextControllerRow(int) {
     if (++gControllerRow > gLastControllerRow) {
         gControllerRow = gLastControllerRow;
@@ -247,6 +252,9 @@ int SelectNextControllerRow(int) {
 
 int IsLastControllerRow(int) { return gControllerRow == gLastControllerRow; }
 
+// Shows the dialog with a rumble row and a speaker row for each of the two controllers and the decide row. Enter on
+// the decide row saves the four settings (and the memory card when one is present) and stops the rumble; Escape
+// leaves without saving.
 void MenuDoControlUnified(void) {
     RumbleItem rumble[2];
     SpeakerItem speaker[2];

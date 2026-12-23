@@ -43,6 +43,8 @@ void ResetWeatherConditions(void) {
     gLightningEnabled = 0;
 }
 
+// Reads the track's "weather" node: precip ("rain" is 1, "snow" 2, else 0), lightning (on by default for rain),
+// is_night, and an optional "fog" child (color, start, stop, density).
 void InitializeWeatherSettings(void) {
     ResetWeatherConditions();
     if (FindTrackEffectNode("weather")) {
@@ -71,6 +73,11 @@ void InitializeWeatherSettings(void) {
     gWeatherLoaded = 1;
 }
 
+// A roll of 300 that comes up 0 while idle (state 1), or a forced strike in any state, starts a strike: state 2 (a
+// flash with a random angle) when RandomInt(4, 10) is under 6 or the strike is forced, else state 3 (a flash with
+// thunder due 0.5 to 1.5 later); otherwise, while a flash is above its target, such a roll only picks a new target. The
+// flash eases half the gap a call toward a random target of 1.5 to 3, then back to 0, then the state returns to 1. The
+// thunder plays once its time has come.
 void UpdateWeatherLightning(void) {
     WeatherState* w = &gWeatherStateData;
     f32 now = gPhysicsTime;
@@ -113,6 +120,7 @@ void ClearWeatherLoaded(void) { gWeatherLoaded = 0; }
 
 void InvalidateWeatherSettings(void) { gWeatherLoaded = 0; }
 
+// For rain only: creates rain.sfx and thunder.sfx.
 void InitializeWeatherSounds(void) {
     if (GetWeatherDef()->precip == 1) {
         gWeatherStateData.rain = CreateSound2D("rain.sfx", kSndClassEngine2D);
@@ -131,6 +139,7 @@ void ClearWeatherEffects(void) {
     }
 }
 
+// Sets the state to idle (1) when lightning is enabled, else 0, clears the flash and target and cancels the thunder.
 void ResetLightning(void) {
     gWeatherStateData.lightning = gLightningEnabled != 0;
     gWeatherStateData.flash = 0.0f;
@@ -138,6 +147,7 @@ void ResetLightning(void) {
     gWeatherStateData.thunderAt = -1.0f;
 }
 
+// Loops the rain sound and steps the lightning while it is on.
 void UpdateWeatherEffects(void) {
     if (gWeatherStateData.rain) {
         gWeatherStateData.rain->PlayLoop();
@@ -147,6 +157,8 @@ void UpdateWeatherEffects(void) {
     }
 }
 
+// Copies the lightning into every view: state 2 gives lightning 0.25 * flash, flash 0.1 * flash and the angle; state
+// 3 gives flash 0.15 * flash; otherwise all zero.
 void SetPlayerLightning(StatePacket* race) {
     for (int i = 0; i < race->numViews; i++) {
         CamView* view = &race->views[i];
@@ -170,6 +182,7 @@ void SetPlayerLightning(StatePacket* race) {
     }
 }
 
+// The weather settings, read again whenever they were marked not loaded.
 WeatherDef* GetWeatherDef(void) {
     if (!gWeatherLoaded) {
         InitializeWeatherSettings();

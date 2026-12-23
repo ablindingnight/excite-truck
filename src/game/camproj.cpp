@@ -33,11 +33,14 @@ ProjState gRaceCameraProjection;
 
 extern "C" {
 
+// Sets the default field of view, 61.5 degrees, as radians.
 void SetDefaultProjectionFov(void) {
     f32 degrees = kDefaultFovDegrees;
     gProjectionFov = DegToRad(degrees);
 }
 
+// Sets the projection from the view's near and far planes and fov; with gUseFixedNearFar it uses near 1, far 150 and
+// the stored field of view instead.
 void SetupViewProjectionWithFov(int cam, f32 fov) {
     if (!gUseFixedNearFar) {
         f32 nearPlane = GetViewNearPlane(cam);
@@ -52,6 +55,7 @@ void SetupProjectionForView(int cam, f32 fov) {
     SetupCameraProjection(nearPlane, GetViewFarPlane(cam), fov);
 }
 
+// Sets the default field of view and a projection with near 1, far 1000 and 67.5 degrees.
 void ResetCameraProjection(void) {
     SetDefaultProjectionFov();
     SetupCameraProjection(1.0f, 1000.0f, DegToRad(67.5f));
@@ -59,6 +63,7 @@ void ResetCameraProjection(void) {
 
 void CamProjectionEnd(void) {}
 
+// Race projection: near 1, far 2250 and 37.5 degrees; remembers whether the event's size class is 2.
 void InitRaceCameraProjection(s32* event) {
     gRaceCameraProjection.farPlane = 2250.0f;
     SetCameraFarPlane(gRaceCameraProjection.farPlane);
@@ -72,6 +77,7 @@ void InitWorldRenderBatches(void) { PrepareTrackRenderResources(); }
 
 void ReleaseTrackGrafLists(void) { ClearGrafLists(); }
 
+// Black for a size class 2 event, else 0xFFC9C9EA.
 void SetWorldClearColor(void) {
     if (gRaceCameraProjection.large) {
         SetRenderClearColor(0xFF000000);
@@ -80,6 +86,7 @@ void SetWorldClearColor(void) {
     }
 }
 
+// Fog colour 0x00C9C9EB, black clear colour, fog range (0, 100, 0); turns the race projection off.
 void ResetSkyAndFog(void) {
     SetFogColor(0x00C9C9EB);
     SetRenderClearColor(0xFF000000);
@@ -89,6 +96,9 @@ void ResetSkyAndFog(void) {
 
 void UpdateTrackModels(void) { UpdateModelHandlers(); }
 
+// Sets the projection and prepares the track view, sets the view's own near and far and draws the sky and lightning,
+// then sets the projection again and draws the track. Uses the view's field of view, except that with fixed near and
+// far enabled the first and last projections are near 1, far 150 and the stored field of view.
 void DrawSkyAndTrack(const ValMatrix* unused, int arg) {
     f32 fov = GetViewFov(-1);
     SetupViewProjectionWithFov(-1, fov);

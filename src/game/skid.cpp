@@ -82,6 +82,7 @@ void CompactSkidStrips(void);
 void DrawSkidType(int i);
 void UpdateSkidMarks(const EfxEntry* car_entry, int n);
 
+// Loads the per-terrain skid types; if there are any, makes the buffers and hooks UpdateSkidMarks.
 void InitSkidMarks(void) {
     if (LoadTerrainSkidData()) {
         InitializeSkidBuffers();
@@ -112,6 +113,7 @@ void CompactActiveSkidStrips(void) {
     }
 }
 
+// Draws each skid type that has more than one point, with a texture LOD bias and the camera depth scale 1.1.
 void DrawSkidMarks(void) {
     if (gSkidMarksReady) {
         f32 old = SwapTexLodBias(kSkidLodBias);
@@ -132,6 +134,7 @@ void DrawSkidMarks(void) {
     }
 }
 
+// Reads texture, alpha_bias, alpha_slope, skid_thresh and buffer_size (8 to 36, else a fatal error).
 void ParseSkidParameters(SkidType* t, ValueNode* n) {
     t->tex = LoadTextureByName(n->GetValue("texture"), 0);
     t->bias = n->GetFloat("alpha_bias");
@@ -143,6 +146,8 @@ void ParseSkidParameters(SkidType* t, ValueNode* n) {
     }
 }
 
+// For each of the 8 terrains reads the "skid" child of its "terrain_N" track effect node as a skid type;
+// gTerrainSkidTypes gets the type number, or -1 when there is none. Returns whether any type exists.
 int LoadTerrainSkidData(void) {
     gSkidTypeCount = 0;
     for (int i = 0; i < 8; i++) {
@@ -168,6 +173,7 @@ void ForgetSkidTextures(void) {
     }
 }
 
+// Makes one strip for each skid type and wheel (4 wheels a car), each with room for the type's buffer_size points.
 void InitializeSkidBuffers(void) {
     int total = 0;
     int i;
@@ -222,6 +228,8 @@ void ResetSkidSlots(void) {
     }
 }
 
+// Considers the newest len - 2 points (all when there are fewer); the first one considered is never kept on. Moves
+// the points that are on (or followed by one that is) to the front, lowering each one's alpha by 0x80 (not below 0).
 void CompactSkidStrip(SkidStrip* strip) {
     SkidPt* end = strip->pts + strip->n;
     SkidPt* p;
@@ -255,6 +263,7 @@ void CompactSkidStrips(void) {
     }
 }
 
+// Adds every point of every strip of the type to the ribbon, with alpha scaled by 1 / 65280.
 void DrawSkidType(int i) {
     SkidType* t = &gSkidTypes[i];
     for (int k = 0; k < gSkidWheelCount; k++) {

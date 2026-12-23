@@ -78,6 +78,7 @@ Streaks gGlareStreaks;
 
 extern "C" {
 
+// Allocates the half-size RGB565 texture for the render mode's frame width and EFB height.
 void InitializeBlurTexture(void) {
     GXRenderModeObj* render_mode = GetGxRenderMode();
     gBlurWidth = render_mode->fbWidth;
@@ -94,6 +95,8 @@ void ClearBlurTexture(void) {
     gBlurTexture = 0;
 }
 
+// Sets up n streak areas: 1 covers the whole screen, 2 the top and bottom halves, 3 or 4 the quadrants (left and
+// right alternate, the first (n + 1) / 2 on top); each starts with power 0.
 void InitGlareStreaks(int n) {
     gGlareStreaks.count = n;
     int i;
@@ -158,6 +161,8 @@ static inline int AnyGlare(void) {
     return 0;
 }
 
+// Does nothing unless a streak has power above 0.01. Then, in 5 passes, copies the screen into the blur texture and
+// draws every streak at scale 1 << pass.
 void DrawGlare(void) {
     BlurTex* t;
     int j;
