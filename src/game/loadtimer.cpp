@@ -70,8 +70,8 @@ void LoadTimerProgress(void) {
     LoadTimerMark("ProgressUpdate", 100.0f);
 }
 
-// Stores the name and stops the timer.
-void LoadTimerEnd(const char* name) {
+// Stores the name and stops the timer. The second argument is not used (callers pass 0 or 1).
+void LoadTimerEnd(const char* name, int) {
     strncpy(gLoadTimer.name, name, sizeof(gLoadTimer.name) - 1);
     gLoadTimer.name[sizeof(gLoadTimer.name) - 1] = '\0';
     gLoadTimer.active = 0;

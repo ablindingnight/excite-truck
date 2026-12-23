@@ -7,7 +7,7 @@ void LoadTimerInit(void);
 void LoadTimerBegin(const char* name, int, int, f32 duration);
 void LoadTimerMark(const char* name, f32 step);
 void LoadTimerProgress(void);
-void LoadTimerEnd(const char* name);
+void LoadTimerEnd(const char* name, int);
 void DrawFade2(f32 alpha);
 void LoadTimerShutdown(void);
 

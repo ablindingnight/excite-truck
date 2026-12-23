@@ -326,7 +326,7 @@ void WorldBeginCommon(RaceSetup* setup) {
     KeepSystemAlive();
     InitTerrainChunks();
     KeepSystemAlive();
-    ((void (*)(const char*, int))LoadTimerEnd)("-WorldBeginCommon", 1);  // retail passes a second argument (1)
+    LoadTimerEnd("-WorldBeginCommon", 1);
     fn_8000D878();
     VidInitGlare(1);
     fn_802C8218(0);
