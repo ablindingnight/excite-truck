@@ -536,8 +536,7 @@ public:
     // 0x30
     virtual void Unk30(void) {}
     virtual void Swap(TObj* track_obj) {
-        u8* p = (u8*)&track_obj->param0;
-        SwapWord(p);
+        SwapWord(&track_obj->param0);
         track_obj->param0 = 1 << (track_obj->param0 - 1);
     }
     virtual void Draw(TObj* list) {}

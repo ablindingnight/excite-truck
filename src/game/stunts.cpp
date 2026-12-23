@@ -797,7 +797,7 @@ inline f32 CloseCallTracker::Rate(const CarBody* race_car) {
         }
     } else if (race_car->airborne > 0) {
         for (int i = 0; i < 4; i++) {
-            if (((CarBody*)race_car)->wheels[i].groundH == 0) {  // carbody.h: the car body's wheel records
+            if (race_car->wheels[i].groundH == 0) {
                 b2D0 = 0;
                 break;
             }
