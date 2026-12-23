@@ -1518,12 +1518,9 @@ void UpdateFireCarEffects(const EfxEntry* car_entry, int n) {
         return;
     }
     for (int i = 0; i < n; car_entry++, i++) {
-        EfxCar* car;
-        s32 idx;
-        u8 on;
-        on = car_entry->active;
-        idx = car_entry->index;
-        car = car_entry->car;
+        EfxCar* car = car_entry->car;
+        s32 idx = car_entry->index;
+        u8 on = car_entry->active;
         gEngineFireManager->Set(idx, on && car->state == 11);
         gBackfireManager->Tick(idx, on);
         if (gGroundFire) {
