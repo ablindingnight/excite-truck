@@ -222,6 +222,13 @@ inline void ResourceSet::Unload(void) {
     loaded = 0;
 }
 
+// Unloads the set if it is loaded.
+inline ResourceSet::~ResourceSet(void) {
+    if (loaded) {
+        Unload();
+    }
+}
+
 inline s32 AsyncResource::Start(void) const { return entry->offset + set->hdr.baseOffset; }
 
 s32 gAsyncResourcePoolUsers;  // AsyncResource count
@@ -473,12 +480,7 @@ ResourceSet* LoadResourceSet(const char* path, const char* name) {
         }
         if (!ok) {
             NoteResourceReadError();
-            if (set) {
-                if (set->loaded) {
-                    set->Unload();
-                }
-                operator delete(set);
-            }
+            delete set;
             set = 0;
         }
         FileClose(&fd);
@@ -724,12 +726,7 @@ void UnloadResourceSet(ResourceSet** list, ResourceSet* set) {
     if (CanUnloadResourceSet(set)) {
         ValidateResourceSetReferences(set);
         RemoveResourceSetFromList(list, set);
-        if (set) {
-            if (set->loaded) {
-                set->Unload();
-            }
-            operator delete(set);
-        }
+        delete set;
     }
 }
 
@@ -1174,13 +1171,6 @@ void AsyncResourceSet::operator delete(void* p) {
 
 extern "C" AsyncResourceSet* CreateAsyncResourceSet(s32 size, const char* name) {
     return new ("arsb") AsyncResourceSet(size, name);
-}
-
-// Unloads the set if it is loaded.
-ResourceSet::~ResourceSet(void) {
-    if (loaded) {
-        Unload();
-    }
 }
 
 extern "C" int RestartAsyncResourceSet(AsyncResourceSet* resource_set, const char* name) {
