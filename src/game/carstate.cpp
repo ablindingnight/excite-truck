@@ -84,7 +84,6 @@ u8 LerpColorByte(u32 from, u32 to, f32 t) {
 // 0x80, byte 3 toward 0) by the fraction 1 - new damage / max(old damage, 0.001); clears the damage state and the 18
 // flags.
 void FadeCarStateColors(CarStateBlock* state, f32 dt) {
-    u8* dent_bytes;
     CarState* s;
     int i;
     s = &state->state;
@@ -94,11 +93,12 @@ void FadeCarStateColors(CarStateBlock* state, f32 dt) {
     f32 t = 1.0f - left / total;
     s->damage = left;
     s->damage_state = 0;
-    for (i = 0, dent_bytes = s->col.c[0]; i < 164; i++, dent_bytes += 4) {
-        dent_bytes[0] = LerpColorByte(dent_bytes[0], 0x80, t);
-        dent_bytes[1] = LerpColorByte(dent_bytes[1], 0x80, t);
-        dent_bytes[2] = LerpColorByte(dent_bytes[2], 0x80, t);
-        dent_bytes[3] = LerpColorByte(dent_bytes[3], 0, t);
+    for (i = 0; i < 164; i++) {
+        u8* c = s->col.c[i];
+        c[0] = LerpColorByte(c[0], 0x80, t);
+        c[1] = LerpColorByte(c[1], 0x80, t);
+        c[2] = LerpColorByte(c[2], 0x80, t);
+        c[3] = LerpColorByte(c[3], 0, t);
     }
     for (i = 0; i < 18; i++) {
         s->flags.f[i] = 0;
