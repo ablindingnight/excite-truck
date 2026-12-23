@@ -82,10 +82,8 @@ void InitializeVehiclePhysicsParams(CarSetup* s) {
         int front = (i & 2) == 0;
         w->rideHeight = In(5.0f);
         w->spring = front ? Lbf(400.0f) / 0.0254f : Lbf(250.0f) / 0.0254f;
-        f32 bmp = Lbf(130.0f) / 0.305f;
-        f32 reb = Lbf(420.0f) / 0.305f;
-        w->bump = bmp;
-        w->rebound = reb;
+        w->bump = front ? Lbf(130.0f) / 0.305f : Lbf(130.0f) / 0.305f;
+        w->rebound = front ? Lbf(420.0f) / 0.305f : Lbf(420.0f) / 0.305f;
         w->bumpstopHeight = In(11.0f);
         w->bumpstopRate = Lbf(600.0f) / 0.0254f;
         w->contact_stiffness = Lbf(2000.0f) / 0.0254f;
