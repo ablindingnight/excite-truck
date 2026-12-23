@@ -172,6 +172,7 @@ void EmitParticleEffect(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f3
 void EmitSpinningParticle(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 angVel);
 void LoadParticleParams(PartParams* params, ValueNode* node);
 
+// Empties the particle system lists and the type table, and marks the systems as needing a sort.
 void ResetParticleGlobals(void) {
     ClearPartSysList(&gPartSysList);
     ClearPartSysList(&gParamPartSysList);
@@ -181,6 +182,7 @@ void ResetParticleGlobals(void) {
     lbl_8055F748 = 0;
 }
 
+// Sorts the particle systems by priority (and texture) and notes the first one.
 void SortParticleSystems(void) {
     if (gPartSysList.count > 0) {
         SortPartSysByPriority(&gPartSysList);
@@ -207,6 +209,7 @@ void SetParticleTimeStep(f32 time) {
     allow_particle_add = 1;
 }
 
+// Updates every particle system with the particle time.
 void UpdateAllItems(void) {
     allow_particle_add = 0;
     for (int i = 0; i < gPartSysList.count; i++) {
@@ -214,6 +217,7 @@ void UpdateAllItems(void) {
     }
 }
 
+// Clears the type table and both system lists.
 void InitParticleManager(void) {
     OnParticleManagerInit();
     ClearTypeTable(&gPartTypes);
@@ -221,6 +225,7 @@ void InitParticleManager(void) {
     ClearSysList(&gPartSysList);
 }
 
+// Sets the particle time to 0 and resets every particle system.
 void ResetAllItems(void) {
     gParticleTime = 0.0f;
     for (int i = 0; i < gPartSysList.count; i++) {
@@ -240,6 +245,7 @@ void UpdateParticleSystems(void) {
     }
 }
 
+// Draws every particle system, starting a new textured draw when the texture changes.
 void DrawParticleSystems(int) {
     if (gFirstPartSys) {
         f32 old = SwapTexLodBias(0.0f);
@@ -261,6 +267,7 @@ void DrawParticleSystems(int) {
 
 static const char* gParticleTypeNames[3] = {"Simple", "Animated", "Rotating"};
 
+// Makes a particle system from the parameters and adds it to both lists.
 PartSys* CreateParticleSystem(const PartParams* params, const char* name, const char* tex) {
     PartSys* sys = new ("partman") PartSys(params, tex);
     AddToPartSysList(&gParamPartSysList, sys);
@@ -269,6 +276,7 @@ PartSys* CreateParticleSystem(const PartParams* params, const char* name, const 
     return sys;
 }
 
+// Removes the system from both lists and deletes it.
 void DestroyParticleSystem(PartSys* sys) {
     if (RemoveParticleSystem(&gParamPartSysList, sys)) {
         RemoveParticleSystem(&gPartSysList, sys);
@@ -276,6 +284,9 @@ void DestroyParticleSystem(PartSys* sys) {
     }
 }
 
+// Gives the system of that type name, counting a reference when it was loaded already; otherwise reads its parameters
+// from the track effect node of that name (not finding it is fatal), makes it and adds it to the type table and the
+// system list.
 PartSys* LoadParticleSystem(const char* name) {
     s32 idx = -1;
     if (FindPartTypeByName(&gPartTypes, name, &idx)) {
@@ -296,6 +307,7 @@ PartSys* LoadParticleSystem(const char* name) {
     return sys;
 }
 
+// Drops a reference to the system; when it was the last one, removes it from the list and deletes it.
 void ProcessPartSystemRelease(PartSys* sys) {
     if (gPartTypes.Release(sys)) {
         RemoveParticleSystem(&gPartSysList, sys);
@@ -313,6 +325,7 @@ void EmitParticleTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32
     EmitSpinningParticle(sys, pos, dir, angVel);
 }
 
+// The index of the particle type name (of 3); an unknown name is fatal.
 int FindParticleTypeIndex(const char* name) {
     for (int i = 0; i < 3; i++) {
         if (strcasecmp(name, gParticleTypeNames[i]) == 0) {
@@ -400,6 +413,7 @@ void AddToPartSysList(SysList* systems, PartSys* sys) {
     systems->count++;
 }
 
+// Clears the system's entry in the list and returns 1; not finding it is fatal.
 int RemoveParticleSystem(SysList* systems, PartSys* sys) {
     for (int i = 0; i < systems->count; i++) {
         if (systems->items[i] == sys) {
@@ -415,6 +429,8 @@ void ResetTypeTableCount(TypeTable* types) { types->count = 0; }
 
 void ClearTypeTable(TypeTable* types) { types->count = 0; }
 
+// Finds the type by its name (the first 15 characters, case ignored) and gives its index; returns whether it found
+// one.
 int FindPartTypeByName(TypeTable* types, const char* name, s32* idx) {
     for (int i = 0; i < types->count; i++) {
         if (strncasecmp(name, types->e[i].name, 15) == 0) {
@@ -427,6 +443,7 @@ int FindPartTypeByName(TypeTable* types, const char* name, s32* idx) {
 
 }  // extern "C"
 
+// Adds an entry for the system with one reference.
 void TypeTable::Add(PartSys* sys, const char* name) {
     strncpy(e[count].name, name, 16);
     e[count].name[15] = 0;
@@ -435,6 +452,7 @@ void TypeTable::Add(PartSys* sys, const char* name) {
     count++;
 }
 
+// Drops one reference of the system's entry and returns whether none are left; not finding it is fatal.
 int TypeTable::Release(PartSys* sys) {
     for (int i = 0; i < count; i++) {
         if (e[i].sys == sys) {
@@ -455,6 +473,7 @@ static void DumpTypeTable(const char* name, const TypeTable* types) {
 
 extern "C" {
 
+// Puts each system into the bucket of its priority (priority - 1).
 void BucketPartSystems(SysList* buckets, SysList* systems) {
     for (int i = 0; i < systems->count; i++) {
         AddToPartSysList(&buckets[systems->items[i]->priority - 1], systems->items[i]);
@@ -652,6 +671,7 @@ PartSys::~PartSys(void) {
     delete[] parts;
 }
 
+// Empties the particle ring and clears the spawn accumulator.
 void PartSys::Reset(void) {
     head = -1;
     tail = 0;
@@ -701,6 +721,7 @@ void PartSys::Update(f32 time) {
 
 static DrawFn gPartDrawFns[3] = {&PartSys::DrawSprites, &PartSys::DrawAnimated, &PartSys::DrawRotating};
 
+// Draws the live particles with the draw function of the system's type (two runs when the ring wraps).
 void PartSys::Draw(void) {
     if (head < 0) {
         return;
@@ -715,6 +736,8 @@ void PartSys::Draw(void) {
 
 extern "C" {
 
+// When the system can emit, adds a particle at the position with a velocity worked out from the direction and the
+// system's velocity scale, spread and upward kick, and the given size (no spin).
 void EmitSizedParticle(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 size) {
     if (sys->CanEmit()) {
         ValVec3 velocity;
@@ -731,6 +754,8 @@ void EmitParticleEffect(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f3
     }
 }
 
+// When the system can emit, adds a particle like EmitSizedParticle (size 1) with the spin angVel plus a random amount
+// within the system's angSpread.
 void EmitSpinningParticle(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 angVel) {
     if (sys->CanEmit()) {
         ValVec3 velocity;

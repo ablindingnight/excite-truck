@@ -135,6 +135,7 @@ void* gNewDisabledReturn;
 
 extern "C" {
 
+// The name of the allocation type (0 "new[]", 1 "MemAlloc", 2 "MemAllocPhys", 3 "new"), or "unknown".
 const char* GetAllocationTypeName(int type) {
     const char* table[4] = {"new[]", "MemAlloc", "MemAllocPhys", "new"};
     if (type >= 0 && type < sizeof(table) / sizeof(table[0])) {
@@ -184,6 +185,7 @@ void SetMemAlignment(s32 align) { gNextAllocAlign = align; }
 
 void UseMem2ForNextAlloc(void) { gNextAllocFromMem2 = gMem2Heap.size > 0; }
 
+// The bytes used in arena 0 or 1; 0 for any other arena.
 s32 GetHeapUsedBytes(int arena) {
     if (arena == 0) {
         return gMem1Heap.used;
@@ -194,6 +196,8 @@ s32 GetHeapUsedBytes(int arena) {
     return 0;
 }
 
+// Allocates from the second heap when gNextAllocFromMem2 is set, else from the first (after any pending alignment for
+// the next allocation), then clears that flag.
 void* MemAllocTyped(const char* name, s32 size, int type) {
     void* p;
     ProfOnMemOp();
@@ -238,6 +242,8 @@ void* operator new(size_t size) {
 
 extern "C" {
 
+// Frees the block in the first heap when it contains it, else in the second; a null pointer is ignored while memory is
+// enabled.
 void MemFree(void* p, int type) {
     if (gMemEnabled && !p) {
         return;
@@ -279,6 +285,8 @@ void MemAllowWhenDisabled(void) { gMemPanicIfDisabled = 0; }
 
 int IsMemAllowedWhenDisabled(void) { return gMemPanicIfDisabled == 0; }
 
+// Shrinks a stack block by the amount (rounded down to a multiple of 64), takes it off the first heap's used count and
+// writes the footer cookie at the new end.
 void ShrinkStackBlock(void* p, u32 amount) {
     StackBlock* b = (StackBlock*)p - 1;
     amount &= ~63;
@@ -377,6 +385,8 @@ void* StackHeap::Alloc(s32 size, const char* name, int type) {
     return b->data;
 }
 
+// Checks the block's cookies, its fill bytes after the data, its in-use flag and its type (any mismatch is fatal),
+// marks it free and releases the free blocks at the top of the stack.
 void StackHeap::Free(void* p, int type) {
     StackBlock* b = (StackBlock*)p - 1;
     if (b->cookie != STACK_COOKIE) {
@@ -448,6 +458,7 @@ void StackHeap::Dump(int flags) {
     }
 }
 
+// Walks every block and checks its header cookie (a bad one is fatal).
 void StackHeap::Verify(void) {
     for (s32 off = 0; off < used;) {
         StackBlock* b = (StackBlock*)(base + off);
@@ -458,6 +469,8 @@ void StackHeap::Verify(void) {
     }
 }
 
+// The address where a block of s bytes (rounded up to 64) would start at the end of the heap, or NULL when it would
+// not fit.
 void* StackHeap::Avail(u32 s) {
     s = MemAlignUp(s, 64);
     if (used < size - (s32)s) {
@@ -466,6 +479,7 @@ void* StackHeap::Avail(u32 s) {
     return 0;
 }
 
+// The name of the block, or "<unknown>" when its cookie is wrong.
 const char* StackHeap::GetName(void* p) {
     StackBlock* b = (StackBlock*)p - 1;
     if (b->cookie != STACK_COOKIE) {

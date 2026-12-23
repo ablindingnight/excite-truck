@@ -58,12 +58,15 @@ Sprite gSunSprite;
 
 extern "C" {
 
+// The far plane minus 1.
 f32 GetSunFlareDepth(void) {
     f32 fov, znear, zfar, aspect;
     GetProjectionParams(&fov, &znear, &zfar, &aspect);
     return zfar - 1.0f;
 }
 
+// Reads up to 8 flares from the node's children (texture; radius, alpha and slide default to random values) and the
+// set's pivot_depth and rod_length; notes the largest radius.
 void InitializeSunFlareSet(FlareSet* flare_set, ValueNode* node) {
     f32 maxR = 0.0f;
     flare_set->count = 0;
@@ -94,6 +97,7 @@ void InitializeSunFlareSet(FlareSet* flare_set, ValueNode* node) {
     flare_set->maxRadius = maxR;
 }
 
+// Forgets each flare's texture.
 void ForgetFlareTextures(FlareSet* flare_set) {
     SunFlare* flare = flare_set->flares;
     for (int i = 0; i < flare_set->count; flare++, i++) {
@@ -102,6 +106,8 @@ void ForgetFlareTextures(FlareSet* flare_set) {
     }
 }
 
+// Sets up the sun sprite: burst.tex, a visibility test, white, with the radius of the track's "sun" effect node
+// (default 300).
 void InitializeSunSprite(void) {
     f32 radius = 300.0f;
     ValueNode* node = FindTrackEffectNode("sun");
@@ -119,6 +125,7 @@ void InitializeSunSprite(void) {
     s->radius = radius;
 }
 
+// Forgets the sun sprite's texture and frees its visibility test.
 void FreeSunSprite(void) {
     Sprite* s = &gSunSprite;
     gxForgetTexture(s->tex);
@@ -135,6 +142,8 @@ void UpdateSunVisibility(const RVec3* sun_position, f32 depth) {
     gSunSprite.visible = IsScreenPointVisible(&gSunSprite.pos, gSunSprite.radius) && UpdateVisTest(gSunSprite.obj, &gSunSprite.pos);
 }
 
+// Stores the sun's world position and its screen position (at the given depth); when that point is on screen (with the
+// largest radius as margin) each flare, and the set when it has any, is visible, else none are.
 void UpdateSunFlareVisibility(FlareSet* flare_set, const RVec3* sun_position, f32 depth) {
     flare_set->sunPos = *sun_position;
     TransformWorldToScreen(sun_position, &flare_set->screen);
@@ -214,6 +223,7 @@ void DrawLensFlares(FlareSet* flare_set) {
     }
 }
 
+// Draws the sun sprite with its texture.
 void DrawSunSprite(void) {
     Begin2DDraw(gSunSprite.tex);
     DrawFlareSprite(&gSunSprite, 1);
@@ -221,6 +231,8 @@ void DrawSunSprite(void) {
 }
 
 
+// Enables the sun flare when the weather is clear; only then reads the "sun" flare set from flare.val (count 0 when the
+// file is missing, the set left as it was when it has no "sun" entry) and sets up the sun sprite.
 void InitializeSunFlare(void) {
     WeatherDef* w = GetWeatherDef();
     u8 on = 0;
@@ -242,6 +254,7 @@ void InitializeSunFlare(void) {
     }
 }
 
+// When enabled, frees the sun sprite and forgets the flare textures.
 void FreeSunFlare(void) {
     if (gSunFlareEnabled) {
         FreeSunSprite();
@@ -249,6 +262,7 @@ void FreeSunFlare(void) {
     }
 }
 
+// When enabled, marks the flares and the sun sprite as not visible.
 void HideSunFlares(void) {
     if (gSunFlareEnabled) {
         SunFlare* f = gSunFlareSet.flares;
@@ -278,6 +292,8 @@ void DrawSunAndFlares(void) {
     SetFogEnabled(old);
 }
 
+// When enabled, puts the sun at the camera position plus the direction times the sky parallax scale and updates the
+// visibility of the sun and of the flares.
 void SetSunFlareDirection(const ValVec3* dir) {
     if (gSunFlareEnabled) {
         f32 dist = GetSkyParallaxScale();
@@ -290,12 +306,14 @@ void SetSunFlareDirection(const ValVec3* dir) {
     }
 }
 
+// When enabled, sets the sun sprite's color, keeping its alpha.
 void SetSunColor(u32 rgb) {
     if (gSunFlareEnabled) {
         gSunSprite.color = (gSunSprite.color & 0xFF000000) | (rgb & 0xFFFFFF);
     }
 }
 
+// When enabled, sets the sun sprite's alpha to the intensity (0 to 1) and scales each flare's alpha by it.
 void SetSunFlareIntensity(f32 intensity) {
     if (gSunFlareEnabled) {
         intensity = Clamp01(intensity);

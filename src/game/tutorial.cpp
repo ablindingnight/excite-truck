@@ -700,6 +700,7 @@ void DrawTutorialPopup(const char* title, const char* msg) {
 
 int CountEventChallenges(int event);
 
+// The number of challenges in the first n tutorial events.
 int CountChallengesBeforeSet(int n) {
     int total = 0;
     int i;
@@ -732,6 +733,7 @@ void InitTutorial(void) {
     }
 }
 
+// Saves the tutorial level in the options, shuts down and deletes each challenge, and clears the current one.
 void ShutdownTutorialChallenges(void) {
     int i;
     SetOptionInt(IdentGetCurrentSlot() + 0xC, gTutorialLevelKey, gTutorialLevel);
@@ -743,6 +745,8 @@ void ShutdownTutorialChallenges(void) {
     gCurrentTutorialTask = 0;
 }
 
+// Loads the challenge list and tutorial overlay layouts, the bar, pass, fail and timer textures and the box art, and
+// loads each challenge.
 void LoadTutorialAssets(void) {
     int i;
     gChallengeListLayout = LoadOverlayLayout("challist.val");
@@ -777,6 +781,8 @@ void UnloadTutorialAssets(void) {
     }
 }
 
+// Takes the challenge at the current index (when valid) as the current one; starts the current one, if any; clears the
+// skip request.
 void StartTutorialChallenge(void) {
     if (gTutorialChallengeIndex >= 0 && gTutorialChallengeIndex < gTutorialChallenges.count) {
         gCurrentTutorialTask = gTutorialChallenges[gTutorialChallengeIndex];
@@ -787,18 +793,21 @@ void StartTutorialChallenge(void) {
     gTutorialSkipRequested = 0;
 }
 
+// Updates the current challenge, if any.
 void UpdateTutorial(void) {
     if (gCurrentTutorialTask) {
         gCurrentTutorialTask->Update();
     }
 }
 
+// Passes the event to the current challenge, if any.
 void TutorialEvent(int a, int b, int c) {
     if (gCurrentTutorialTask) {
         gCurrentTutorialTask->Event(a, b, c);
     }
 }
 
+// Draws the current challenge: its results when it is done, else its normal view. 0 without one.
 int DrawTutorial(void) {
     if (gCurrentTutorialTask) {
         if (gCurrentTutorialTask->IsDone()) {
@@ -809,6 +818,7 @@ int DrawTutorial(void) {
     return 0;
 }
 
+// Draws the current challenge's 3D part, if any.
 void DrawTutorial3D(void) {
     if (gCurrentTutorialTask) {
         gCurrentTutorialTask->Draw3D();
@@ -826,6 +836,7 @@ int HandleTutorialKey(int unused, int key) {
     return 0;
 }
 
+// The current challenge's time, or 0 without one.
 f32 GetTutorialTime(void) {
     if (gCurrentTutorialTask) {
         return gCurrentTutorialTask->Time();
@@ -840,6 +851,7 @@ int GetTutorialTaskState(void) {
     return 0;
 }
 
+// Whether the current challenge is done; 0 without one.
 int IsTutorialDone(void) {
     if (gCurrentTutorialTask) {
         return gCurrentTutorialTask->IsDone();
@@ -854,6 +866,7 @@ int QueryTutorialTask(Respawn* out, int car, int mode) {
     return 0;
 }
 
+// Lets the current challenge set the camera, if any.
 void UpdateTutorialCamera(void) {
     if (gCurrentTutorialTask) {
         gCurrentTutorialTask->Camera();
@@ -888,6 +901,7 @@ CSubTaskMgr* CreateChallengeSubTaskMgr(void) {
     return 0;
 }
 
+// The saved tutorial level of the current slot; when none is saved, stores and returns 1.
 s32 GetTutorialLevel(void) {
     s32 v;
     int slot = IdentGetCurrentSlot();
@@ -897,6 +911,7 @@ s32 GetTutorialLevel(void) {
 }
 
 
+// The number of challenges in the tutorial events marked mandatory.
 int CountMandatoryChallenges(void) {
     int n = CountTutorialEvents();
     int total = 0;
@@ -919,6 +934,7 @@ void CompleteAllTutorials(void) {
     SetOptionInt(IdentGetCurrentSlot() + 0xC, gTutorialLevelKey, bonus + 1);
 }
 
+// The index of the event whose "tutorial" value is n, or -1.
 int FindTutorialEvent(int n) {
     int i;
     for (i = 0; i < GetNumEvents(); i++) {
@@ -929,6 +945,7 @@ int FindTutorialEvent(int n) {
     return -1;
 }
 
+// The number of events with a "tutorial" value 0, 1, 2, ... in a row.
 int CountTutorialEvents(void) {
     int n = 0;
     while (FindTutorialEvent(n) >= 0) {
@@ -976,6 +993,7 @@ void RunTutorialEvent(int n) {
     SaveMemCard();
 }
 
+// The number of "challenge" children of the event's node.
 int CountEventChallenges(int event) {
     EventInfo* e = GetEvent(event);
     int count = 0;
@@ -1188,6 +1206,7 @@ inline void Challenge::Init(void) {
     }
 }
 
+// Frees the token paths, the sound, the texture and the model.
 inline void Challenge::Shutdown(void) {
     int i;
     for (i = 0; i < tokens.count; i++) {

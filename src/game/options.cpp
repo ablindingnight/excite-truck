@@ -76,6 +76,8 @@ extern "C" {
 
 int AreOptionsLoaded(void) { return gOptionsFilePtr != 0; }
 
+// Makes the options table, clears the callbacks, loads the default options file (not finding it is fatal), adds the
+// 'OPTs' memory card chunk and hooks up the identity clear handler.
 void LoadOptionsFile(void) {
     gOptionsInitialized = 1;
     gOptionsFilePtr = new ("OptionsFile") OptionsFile;
@@ -94,12 +96,14 @@ void LoadOptionsFile(void) {
 // Stripped from ET; only its string remains.
 void OptionsLoadFile(const char* name) { GamePanic("Couldn't load %s", name); }
 
+// Loads the section's options from the default options file; failing is fatal.
 void OptionsDefault(int section) {
     if (!ParseOptionsFile(gDefaultOptionsFileName, 0, section)) {
         GamePanic("OptionsDefault: can't load %s", GetSectionName(section));
     }
 }
 
+// A callback that was never removed is fatal; then deletes the options table.
 void CheckForLeakedCallbacks(void) {
     for (int i = 0; i < OPT_MAX_CALLBACKS; i++) {
         if (gOptionCallbacks[i].fn) {
@@ -110,6 +114,7 @@ void CheckForLeakedCallbacks(void) {
     gOptionsFilePtr = 0;
 }
 
+// Gives the option's value when it exists; otherwise creates it from *setting.
 void GetOrSetOptionFloat(int section, const char* name, f32* setting) {
     OptItem* it;
     if (FindOrCreateOptionItem(&it, section, name)) {
@@ -119,6 +124,7 @@ void GetOrSetOptionFloat(int section, const char* name, f32* setting) {
     }
 }
 
+// Stores the value as a float option, with its integer, boolean and text forms.
 void SetOptionFloatValue(int section, const char* name, f32 setting) {
     OptItem* it;
     FindOrCreateOptionItem(&it, section, name);
@@ -129,6 +135,7 @@ void SetOptionFloatValue(int section, const char* name, f32 setting) {
     it->type = 4;
 }
 
+// Gives the option's integer value when it exists; otherwise creates it from *setting.
 void SyncOptionInt(int section, const char* name, s32* setting) {
     OptItem* it;
     if (FindOrCreateOptionItem(&it, section, name)) {
@@ -138,6 +145,7 @@ void SyncOptionInt(int section, const char* name, s32* setting) {
     }
 }
 
+// Stores the value as an integer option, with its float, boolean and text forms.
 void SetOptionInt(int section, const char* name, s32 setting) {
     OptItem* it;
     FindOrCreateOptionItem(&it, section, name);
@@ -148,6 +156,7 @@ void SetOptionInt(int section, const char* name, s32 setting) {
     it->type = 2;
 }
 
+// Gives the option's boolean value when it exists; otherwise creates it from *setting.
 void SyncOptionBool(int section, const char* name, bool* setting) {
     OptItem* it;
     if (FindOrCreateOptionItem(&it, section, name)) {
@@ -157,6 +166,7 @@ void SyncOptionBool(int section, const char* name, bool* setting) {
     }
 }
 
+// Stores the value as a boolean option (text "yes" or "no"), with its integer and float forms.
 void SetOptionBooleanValue(int section, const char* name, bool setting) {
     OptItem* it;
     FindOrCreateOptionItem(&it, section, name);
@@ -167,6 +177,7 @@ void SetOptionBooleanValue(int section, const char* name, bool setting) {
     it->type = 1;
 }
 
+// Copies the option's text into buf when it exists; otherwise creates it from buf.
 void LoadOptionString(int section, const char* name, char* buf, int size) {
     OptItem* it;
     if (FindOrCreateOptionItem(&it, section, name)) {
@@ -177,6 +188,8 @@ void LoadOptionString(int section, const char* name, char* buf, int size) {
     }
 }
 
+// Stores the text as a string option (cut to the field size, with a warning when over 15 characters), with the
+// integer, float and boolean values parsed from it.
 void SetOptionString(int section, const char* name, const char* text) {
     OptItem* it;
     FindOrCreateOptionItem(&it, section, name);
@@ -191,6 +204,7 @@ void SetOptionString(int section, const char* name, const char* text) {
     }
 }
 
+// Takes the first free callback slot and returns its number; none free is fatal.
 int RegisterOptionCallback(const char* name, void (*fn)(void)) {
     for (int i = 0; i < OPT_MAX_CALLBACKS; i++) {
         if (!gOptionCallbacks[i].fn) {
@@ -203,6 +217,7 @@ int RegisterOptionCallback(const char* name, void (*fn)(void)) {
     return -1;
 }
 
+// Frees the callback slot; a slot that is empty or holds another function is fatal.
 void RemoveOptionCallback(int i, void (*fn)(void)) {
     if (!gOptionCallbacks[i].fn) {
         GamePanic("opt: removing non-existent callback %d", i);
@@ -219,6 +234,7 @@ void OptionsAddPatchup(const char* section, const char* name) {
     GamePanic("OptionsAddPatchup: can't find %s : %s", section, name);
 }
 
+// Orders by section, then by name (the first 19 characters, case ignored).
 int CompareOptionItems(const void* a, const void* b) {
     const OptItem* x = (const OptItem*)a;
     const OptItem* y = (const OptItem*)b;
@@ -233,6 +249,7 @@ void SortOptionItems(void) {
     qsort(gOptionsFilePtr->items, gOptionsFilePtr->count, sizeof(OptItem), CompareOptionItems);
 }
 
+// The text after any leading white space.
 const char* SkipWhitespace(const char* text) {
     while (*text && isspace(*text)) {
         text++;
@@ -240,6 +257,8 @@ const char* SkipWhitespace(const char* text) {
     return text;
 }
 
+// Text starting with a digit is true when its value is not 0; any other text is true only when it is "yes" (case
+// ignored).
 bool ParseOptionBool(const char* text) {
     text = SkipWhitespace(text);
     if (isdigit(*text)) {
@@ -248,6 +267,7 @@ bool ParseOptionBool(const char* text) {
     return !strcasecmp(text, "yes");
 }
 
+// The number when the text starts like one (a digit or minus), else the boolean value (1 or 0).
 s32 ParseOptionInt(const char* text) {
     text = SkipWhitespace(text);
     if (isdigit(*text) || *text == '-') {
@@ -256,6 +276,7 @@ s32 ParseOptionInt(const char* text) {
     return ParseOptionBool(text);
 }
 
+// The number when the text starts like one (a digit, minus or period), else the boolean value (1 or 0).
 f32 ParseOptionFloat(const char* text) {
     text = SkipWhitespace(text);
     if (isdigit(*text) || *text == '-' || *text == '.') {
@@ -264,6 +285,8 @@ f32 ParseOptionFloat(const char* text) {
     return ParseOptionBool(text);
 }
 
+// Skips white space, then copies the rest of the line (up to the end of data, a line break or the buffer size) into
+// buf; returns whether it copied anything.
 int ReadOptionsLine(const char** pp, s32 avail, char* buf, s32 size) {
     const char* p = *pp;
     char* start = buf;
@@ -280,6 +303,8 @@ int ReadOptionsLine(const char** pp, s32 avail, char* buf, s32 size) {
     return buf != start;
 }
 
+// The name of the option section by number (GLOBAL, GX, AI, MULTI, SOUND, GAME, PHYSICS, TRKEDIT, CONTROL, CONTROL1
+// to 3, PLAYER0 to 3, PLAYER_CAREER).
 const char* GetSectionName(int section) {
     const char* names[] = {
         "GLOBAL",   "GX",       "AI",       "MULTI",   "SOUND",   "GAME",    "PHYSICS", "TRKEDIT", "CONTROL",
@@ -288,6 +313,7 @@ const char* GetSectionName(int section) {
     return names[section];
 }
 
+// The number of the section of that name (case ignored); an unknown name is reported and gives OPT_SECTION_NONE.
 int FindOptionSectionIndex(const char* name) {
     for (int i = 0; i < 17; i++) {
         if (!strcasecmp(name, GetSectionName(i))) {
@@ -386,6 +412,7 @@ int FindOrCreateOptionItem(OptItem** out, int section, const char* name) {
     return 0;
 }
 
+// Removes every option of the section from the table.
 void RemoveOptionSection(int section) {
     for (int i = 0; i < gOptionsFilePtr->count; i++) {
         if (gOptionsFilePtr->items[i].section == section) {
@@ -421,6 +448,7 @@ void HandleOptionEvent(int event) {
     }
 }
 
+// When an identity slot is cleared (cleared 0), removes option section slot + 12.
 void HandleIdentityClear(int slot, int cleared) {
     switch (cleared) {
     case 0:

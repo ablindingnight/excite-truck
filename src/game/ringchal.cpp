@@ -488,6 +488,7 @@ inline Arena::~Arena(void) {
     delete stats;
 }
 
+// Counts the set's "object" children that are not teleports.
 static inline int CountInfos(ValueNode* set) {
     ValueNode* node;
     int n = 0;
@@ -500,6 +501,7 @@ static inline int CountInfos(ValueNode* set) {
     return n;
 }
 
+// Counts the set's "object" children that are teleports.
 static inline int CountTeles(ValueNode* set) {
     ValueNode* node;
     int n = 0;
@@ -565,6 +567,7 @@ inline u8 ObjSet::Load(ValueNode* set, ValueTable** dynos) {
     return ok;
 }
 
+// Counts the keys object_file_0, object_file_1, ... that the config has, in a row.
 inline int Arena::CountFiles(ValueNode* cfg) {
     char name[0x1E];
     int n = 0;
@@ -646,6 +649,8 @@ inline void Arena::Setup(void) {
 
 inline void Arena::Init(void) { Setup(); }
 
+// Makes a record for each car of the race, sets up the rings and the arena, and loads the pre-race sound
+// (chal_prerace.sfx).
 inline RingChalMaster::RingChalMaster(const RaceSetup* race) {
     int i;
     gRingChalMaster = this;
@@ -665,6 +670,7 @@ inline RingChalMaster::RingChalMaster(const RaceSetup* race) {
 
 extern "C" GameMode* CreateRingChalMaster(const RaceSetup* race) { return new ("ringchalmaster") RingChalMaster(race); }
 
+// Counts the set's objects of type 0.
 static inline int CountDynos(const ObjSet& set) {
     int c = 0;
     for (int j = 0; j < set.infos->count; j++) {
@@ -675,6 +681,7 @@ static inline int CountDynos(const ObjSet& set) {
     return c;
 }
 
+// The number of type 0 objects in all the sets.
 inline s32 Arena::Size(void) {
     int n = 0;
     for (int i = 0; i < sets->Count(); i++) {
@@ -684,6 +691,7 @@ inline s32 Arena::Size(void) {
 }
 
 
+// Makes a shadow entry for each of the set's type 0 objects.
 inline void ObjSet::CreateShadows(void) {
     for (int j = 0; j < infos->count; j++) {
         ObjInfo* o = infos->At(j);
@@ -693,12 +701,15 @@ inline void ObjSet::CreateShadows(void) {
     }
 }
 
+// Makes the shadows of every set.
 inline void Arena::Load(void) {
     for (int i = 0; i < sets->count; i++) {
         sets->At(i)->CreateShadows();
     }
 }
 
+// Writes the ring set name for the current set and difficulty: set_<n>_5, set_<n>_10 or set_<n>_15 for difficulty 0,
+// 1 or 2 (any other is fatal).
 inline void Arena::SetName(char* buf, int n) {
     switch (difficulty) {
     case 0:
@@ -732,6 +743,7 @@ static inline ObjSet* CurrentSet(Arena* arena) {
     return &arena->sets->data[arena->curSet];
 }
 
+// Resets the track map marker, if there is one.
 inline void Arena::ClearGems(void) {
     if (map_marker != -1) {
         ResetTrackMapMarker(map_marker);
@@ -739,6 +751,7 @@ inline void Arena::ClearGems(void) {
     }
 }
 
+// When the current set exists, marks it active at the current time, clears its teleport index and shows its objects.
 inline void Arena::ActivateObjSet(void) {
     if (curSet < nFiles) {
         ObjSet* s = sets->At(curSet);
@@ -749,6 +762,7 @@ inline void Arena::ActivateObjSet(void) {
     }
 }
 
+// Enables the ring set of the current set's name.
 inline void Arena::ActivateRingSet(void) {
     char name[0x1E];
     SetName(name, 0x1E);
@@ -794,6 +808,7 @@ extern "C" void StartRingChalSet(int a, int b, int set) {
     m->arena.ShowSetGems();
 }
 
+// Deletes the pre-race sound and the player records and shuts the rings down.
 inline RingChalMaster::~RingChalMaster(void) {
     int i;
     if (sPreRace) {
@@ -1009,6 +1024,7 @@ inline void Arena::Reset(void) {
     }
 }
 
+// Resets the players, the ring system, the arena and the results, and stops the pre-race sound.
 inline void RingChalMaster::Reset(void) {
     for (int i = 0; i < players.count; i++) {
         PlayerData* pd = players[i];
@@ -1024,6 +1040,7 @@ inline void RingChalMaster::Reset(void) {
 }
 
 
+// 5, 10 or 15 for difficulty 0, 1 or 2; any other is fatal.
 inline int Arena::PointValue(void) {
     switch (difficulty) {
     case 0:
@@ -1039,6 +1056,7 @@ inline int Arena::PointValue(void) {
 }
 
 
+// Marks the set not active and clears its teleport index and the triggered flag of each teleport.
 inline void ObjSet::Reset(void) {
     int i;
     active = 0;
@@ -1049,6 +1067,8 @@ inline void ObjSet::Reset(void) {
     }
 }
 
+// Disables the ring set of the current set's name and, for set i when it exists, marks it not active and disables its
+// objects; clears the gems.
 inline void Arena::Deactivate(int i) {
     char name[0x1E];
     SetName(name, 0x1E);
@@ -1066,6 +1086,7 @@ inline void ArenaTimer::Reset(void) { t = limit; }
 
 inline int RingChalMaster::IsCarActive(int car) const { return active; }
 
+// Fills the standings with each player's score, place 1 and status 0, and marks them as a ring challenge.
 inline void RingChalMaster::FillResults(RaceStandings* out_results) {
     int i;
     out_results->count = players.count;
@@ -1216,6 +1237,7 @@ inline void RingChalMaster::DrawModels(void) {
     arena.DrawModels();
 }
 
+// Draws all the ring sets unless some player is stuck.
 inline void RingChalMaster::DrawEffects(void) {
     int any = 0;
     int i;
@@ -1239,6 +1261,7 @@ inline int RingChalMaster::IsDone(void) const {
     return HasGreenFlagStarted() && arena.done && !active;
 }
 
+// Whether the challenge is done and the results are in state 2.
 inline int RingChalMaster::CanContinue(void) const {
     if (IsDone()) {
         return results.state == 2;
