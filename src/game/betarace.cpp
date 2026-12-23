@@ -328,8 +328,7 @@ public:
     f32 start;       // offset 0x14
     void Hide(void) {
         ValMatrix frame;
-        frame.rot.Identity();
-        frame.pos.Set(0.0f, 0.0f, 0.0f);
+        frame.Identity();
         frame.pos.y = -9999.0f;
         body->SetState(&frame, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
         body->SetAwake(0);
@@ -1533,11 +1532,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
     if (Round(shown) > shownInt) {
         countUp += 1.0f / 59.94f;
     }
-    GameSound* snd = fullSnd;
-    if (snd) {
-        snd->stop = 1;
-        snd->restart = 0;
-    }
+    StopSound(fullSnd);
     race_car = GetRaceCarRec(id);
     if (HasGreenFlagStarted() && !master->IsCarActive(id)) {
         shown = score;
@@ -1595,11 +1590,8 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
             Pickup* pickup = stars->data[i];
             if (pickup->Take(race_car)) {
                 if (pickup->big) {
-                    GameSound* snd = starSnd;
-                    if (snd) {
-                        snd->start = 1;
-                        snd->loop = 0;
-                        snd->stop = 0;
+                    if (starSnd) {
+                        starSnd->Play();
                     }
                 }
                 lastPos.Set(pickup->pos);
@@ -2746,10 +2738,7 @@ inline void BetaMaster::Update(void) {
                 timer.timeout_played = 1;
             }
         } else if (timer.tick && timer.Finishing() && !timer.tick->playing) {
-            GameSound* tick = timer.tick;
-            tick->stop = 0;
-            tick->loop = 1;
-            tick->start = 1;
+            timer.tick->PlayLoop();
         }
     }
     if (found) {
