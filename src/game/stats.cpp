@@ -315,7 +315,7 @@ void RealStatistic::SetValue(f32 v) {
 }
 
 // True if v beats the stored value (or the default if none is stored) in the type's compare direction; always true if
-// neither exists. Race time compares higher for most events and lower for excite events.
+// neither exists. Race time with an event compares higher for most events and lower for excite events.
 BOOL RealStatistic::IsNewRecord(f32 v) {
     if (HasValue() || HasDefault()) {
         f32 best;

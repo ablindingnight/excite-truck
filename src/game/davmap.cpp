@@ -273,7 +273,7 @@ void DAVMap::Append(DAVMap* other) {
     }
 }
 
-// Builds the map for a race: the players, then AI racers to fill the racer count, joined with the AI entries first;
+// Builds the map for a race: the AI racers (filling up to the racer count) first, then the players;
 // then the forced chassis and the vehicle map are applied.
 void BuildDAVMap(DAVMap* out, s32 track) {
     DAVMap players;
