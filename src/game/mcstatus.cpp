@@ -34,7 +34,7 @@
 
 extern "C" {
 int RunMemCardMenuCheck(int* p);
-int CheckMemCardRetries(void);
+int CheckMemCardRetries(int*);
 inline void SetupMemCardMenuItems(void);
 
   // key
@@ -457,7 +457,7 @@ public:
             sMenuEnd,
         };
         retries = 0;
-        MenuDesc desc = {"mc_status.lyt", 0, (int (*)(int*))CheckMemCardRetries, 0, 0};
+        MenuDesc desc = {"mc_status.lyt", 0, CheckMemCardRetries, 0, 0};
         desc.items = items;
         SkipWindowCloseSound();
         UIDoMappedDialog(&desc, -999, -999, 1);
@@ -486,7 +486,7 @@ int RunMemCardMenuCheck(int* p) {
     return check && check(p) == 1;
 }
 
-int CheckMemCardRetries(void) {
+int CheckMemCardRetries(int*) {
     SetUiAnimeForward();
     MemCardDialogMgr* m = gMemCardDialogMgr;
     if (m->retries > 7) {

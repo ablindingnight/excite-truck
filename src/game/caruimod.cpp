@@ -683,8 +683,7 @@ void CarUIScreen::LoadView(const char* view) {
         if (table->HasChild(view)) {
             ValueNode* node = table->FindChild(view);
             dist = node->GetFloat("camera_dist", 6.0f);
-            const ValVec3& v = node->GetVec3Or("camera_offset", ValV3(0.0f, 0.0f, 0.0f));
-            camOffset = v;
+            camOffset = node->GetVec3Or("camera_offset", ValV3(0.0f, 0.0f, 0.0f));
             ValueNode* w = node->FindChild("wheels");
             if (w) {
                 gCarUIWheelHits[0].hit = w->GetFloat("lf_hit", 0.0f);

@@ -727,7 +727,7 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
     if (!node) {
         GamePanic("Can't get detail table for %s", name);
     }
-    ValueNode* use = (ValueNode*)table->FindChild(node->GetValue("use"));
+    ValueNode* use = table->FindChild(node->GetValue("use"));
     m->minLod = node->GetIntValue("min");
     node->GetFloat("scale");
     m->mirrorLod = node->GetIntValue("mirror");

@@ -237,7 +237,7 @@ inline void UpdateBoid(Boid* bird, const RVec3* target) {
     m.z.x = s;
     m.z.y = 0.0f;
     m.z.z = c;
-    RotateVector(&bird->vel, (const f32*)&m, &bird->vel);
+    MulVecM(&bird->vel, &bird->vel, &m);
     PSVECNormalize(&bird->vel, &bird->vel);
     f32 spd = LerpRange(0.0f, Sq(bird->desc.radius), bird->desc.speedMin, bird->desc.speedMax, d2);
     ScaleVector(&bird->vel, bird->vel, spd);
