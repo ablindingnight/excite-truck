@@ -913,9 +913,7 @@ void PreStepCarBody(CarBody* car) {
                 f32 gain = LerpRange(Mph(10.0f), Mph(30.0f), 0.0f, 1.0f, car->speed);
                 f32 k = gain * (m * 100.0f * 9.81f * 0.305f * a);
                 RVec3 t;
-                t.x = car->mtx.rot.y.x * (roll > 0.0f ? k : -k);
-                t.y = car->mtx.rot.y.y * (roll > 0.0f ? k : -k);
-                t.z = car->mtx.rot.y.z * (roll > 0.0f ? k : -k);
+                ScaleVector(&t, car->mtx.rot.y, roll > 0.0f ? k : -k);
                 car->AddTorque(t);
             }
         }
@@ -1083,7 +1081,7 @@ void PreStepCarBody(CarBody* car) {
                     }
                     car->bad_landing_bounce_time = gBadLandingBounceTime;
                     AwardBetaCar(car->index, 2, 0.9f - tilt);
-                } else if (bad && !(!NearZero(car->damage))) {
+                } else if (bad && NearZero(car->damage)) {
                     car->driveBoostActive = 0;
                     f32 b2;
                     f32 boost = landingTune.v[0];

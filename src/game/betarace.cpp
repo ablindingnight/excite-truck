@@ -336,8 +336,7 @@ public:
     }
     void Show(void) {
         ValMatrix frame;
-        frame.rot.Identity();
-        frame.pos.Set(0.0f, 0.0f, 0.0f);
+        frame.Identity();
         frame.pos = pos;
         body->SetState(&frame, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
     }
@@ -866,8 +865,8 @@ struct RaceTimer {
         timeout = CreateSound2D("timeout.sfx", kSndClassCountdown);
         now = 0.0f;
         running = 0;
-            StopSound(tick);
-            StopSound(timeout);
+        StopSound(tick);
+        StopSound(timeout);
         timeout_played = 0;
         limit = limit0;
     }
@@ -1276,11 +1275,9 @@ int FinishAnimation::Update(const CarResult* result, const StuntList* stunts, s3
     if (!anim) {
         return 0;
     }
-    {
-        s32 finish_place = result->place;
-        SafeSprintf(place.s, sizeof(place.s), "%d", finish_place);
-        suffix.Set(GetOrdinalSuffix(finish_place));
-    }
+    s32 finish_place = result->place;
+    SafeSprintf(place.s, sizeof(place.s), "%d", finish_place);
+    suffix.Set(GetOrdinalSuffix(finish_place));
     if (GetPhysPlayerCount() == 1) {
         char buf[0x32];
         SafeSprintf(buf, sizeof(buf), "ResultsOverlay:FINISH_BONUS_%d", result->place);
@@ -1297,18 +1294,16 @@ int FinishAnimation::Update(const CarResult* result, const StuntList* stunts, s3
         shown = Lerp(0.0f, 0.5f + place_bonus, t);
     }
     FormatIntegerBuffer(bonus.s, sizeof(bonus.s), shown);
-    {
-        s32 tot = result->total;
-        s32 basePts = tot - place_bonus;
-        FormatIntegerBuffer(base.s, sizeof(base.s), basePts);
-        FormatOutOfBoundsScore(total.s, sizeof(total.s), tot);
-        SafeSprintf(count.s, sizeof(count.s), result->timeLeft ? "%d" : "-", result->timeLeft);
-        int grade_index = FindGradeForScore(basePts);
-        if (grade_index != -1) {
-            grade.Set(GetGradeDisplayName(grade_index));
-        } else {
-            grade.Set("");
-        }
+    s32 tot = result->total;
+    s32 basePts = tot - place_bonus;
+    FormatIntegerBuffer(base.s, sizeof(base.s), basePts);
+    FormatOutOfBoundsScore(total.s, sizeof(total.s), tot);
+    SafeSprintf(count.s, sizeof(count.s), result->timeLeft ? "%d" : "-", result->timeLeft);
+    int grade_index = FindGradeForScore(basePts);
+    if (grade_index != -1) {
+        grade.Set(GetGradeDisplayName(grade_index));
+    } else {
+        grade.Set("");
     }
     if (result->grade != -1) {
         grade2.Set(GetGradeDisplayName(result->grade));
@@ -3257,7 +3252,7 @@ inline int BetaMaster::DrawIntro(int view) {
         body = Overlay()->Find("time_body_0");
         limit = Overlay()->Find("time_limit");
         if (text_elem && heading && body && limit) {
-            f32 left = 0.0f > timer.limit - timer.now ? 0.0f : timer.limit - timer.now;
+            f32 left = timer.Left();
             TextElem e;
             InterpolateTextElement(&e, body, limit, Ease(k));
             Blend(text_elem, heading, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(k), Overlay());

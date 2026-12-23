@@ -2324,7 +2324,7 @@ void UpdateAiCarControls(AIDriver* d) {
             d->body->engineHeat = 0.0f;
         }
         f32 wait = 4.0f;
-        int on = ((s32)GetPhysicsRaceOpts()->type >> 19) & 1;
+        int on = (GetPhysicsRaceOpts()->type & 0x80000) != 0;
         int late = d->now.time > d->times.overheat && d->body->def.type != kCarPlayer;
         if (on && d->now.time - d->times.turbo > wait) {
             int tap = GetOrbitTurboTap();

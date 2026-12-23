@@ -658,7 +658,7 @@ void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, i
                 ValVec3* g = car->goal + joint_state->point;
                 if (PSVECDotProduct(g, g) > t->size * t->size) {
                     if (!(FAbs(PSVECDotProduct(&t->axis, &t->axis)) <= __float_epsilon[0])) {
-                        if ((u32)t->kind <= 1) {
+                        if (t->kind == 0 || t->kind == 1) {
                             if (joint_state->state != kPartHanging) {
                                 joint_state->state = kPartHanging;
                                 joint_state->valid = 0;

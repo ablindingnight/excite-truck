@@ -712,10 +712,7 @@ void BuildVisibleGround(const ValMatrix* cam) {
             draw = e >= gGroundLodDistances[lvl - 1];
             if (!draw) {
                 f32 f = InvLerp(gGroundLodDistances[lvl - 1], gGroundLodDistances[lvl - 2], e);
-                if (1.0f < f) {
-                    f = 1.0f;
-                }
-                f = MaxF(f, 0.0f);
+                f = Clamp(f, 0.0f, 1.0f);
                 blend = Lerp(0.0f, 1.0f, f);
             }
         }

@@ -362,7 +362,7 @@ void* StackHeap::Alloc(s32 size, const char* name, int type) {
     used += size + 64;
     if (used < this->size) {
         u32* c = (u32*)&b->data[MemAlignUp(b->request, 4)];
-        *c++ = STACK_COOKIE;
+        *c = STACK_COOKIE;
     }
     peak = peak < used ? used : peak;
     {

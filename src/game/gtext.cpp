@@ -275,7 +275,7 @@ void DrawUiArtItems(const ValMatrix* xform) {
                                inv_scale * art_item->h, escape->artIdx, color);
         } else {
             if (xform) {
-                BeginTexturedDrawWithMatrix(gTextEscapeSequences[art_item->esc].tex, xform);
+                BeginTexturedDrawWithMatrix(gTextEscapeSequences.data[art_item->esc].tex, xform);
             } else {
                 BeginTexturedDrawWithMatrix(gTextEscapeSequences.data[art_item->esc].tex, &GetTopUIContext()->xf);
             }

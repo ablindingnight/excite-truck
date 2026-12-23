@@ -837,7 +837,6 @@ inline void DeityCar::SetQual(void) { /* Name unproven */
     state.qual = v;
 }
 void ResetDeity(void) {
-    DeityCar* c;
     static u8 warned;
     s32 order[kRaceCarSlots];
     gWaitingForGreenFlag = 1;

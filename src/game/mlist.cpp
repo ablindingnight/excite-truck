@@ -96,10 +96,7 @@ struct MLRange {
 template <class T>
 struct MLArray {
     void SwapEndian(void) {
-        u8* bytes = (u8*)this;
-        for (int word = 0; word < 2; word++) {
-            SwapWord(bytes + word * 4);
-        }
+        SwapWords(this, 2);
     }
 
     s32 n;

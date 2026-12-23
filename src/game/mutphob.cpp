@@ -363,10 +363,7 @@ void SwingMutPhobUpright(MutPhob* chunk, f32 now) {
         RVec3 axis;
         PSVECCrossProduct(&chunk->mtx.rot.z, &chunk->home.rot.z, &axis);
         chunk->vel.Set(0.0f, 0.0f, 0.0f);
-        f32 k = d - 0.25f;
-        k = (0.0f < k) ? 0.0f : k;
-        k = 0.9f + k;
-        k = (0.0f > k) ? 0.0f : k;
+        f32 k = MaxF(0.0f, 0.9f + MinF(0.0f, d - 0.25f));
         ScaleVector(&chunk->avel, chunk->avel, k);
         AddScaledVec3(&chunk->avel, chunk->avel, axis, 0.2f);
         chunk->mtx.pos = chunk->home.pos;

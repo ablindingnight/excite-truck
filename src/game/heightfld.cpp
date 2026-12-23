@@ -578,7 +578,7 @@ void AddHeightDeform(f32* out, int fixed, f32 x, f32 z) {
                 int k = -1;
                 f32 m = 0.0f;
                 for (int j = 0; j < 3; j++) {
-                    if (k < 0 || (f32)AbsD(deform->terms[j].k) < (f32)AbsD(m)) {
+                    if (k < 0 || AbsFloat(deform->terms[j].k) < AbsFloat(m)) {
                         k = j;
                         m = deform->terms[j].k;
                     }

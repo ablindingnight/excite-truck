@@ -390,13 +390,13 @@ int RenderAchievementViewer(AchView* av) {
         MenuItem(0, 5, &frontFace, 0, 0),
         MenuItem(0, 5, &backFace, 0, 0),
         MenuItem("trophy", 0x13, &front, 0, 0),
-        CaptionItem("trophy", (const char*)&frontFace.owner->modelName, 0),
+        CaptionItem("trophy", frontFace.owner->modelName, 0),
         MenuItem("back_trophy", 0x13, &back, 0, 0),
-        CaptionItem("back_trophy", (const char*)&backFace.owner->modelName, 0),
+        CaptionItem("back_trophy", backFace.owner->modelName, 0),
         CaptionItem("achievement_icon", gAchievementCategories[av->index].name, 0),
         CaptionItem("achievement_title", AchievementsGetCategoryName(av->q.category), 0),
         CaptionItem("achievement_value", av->valueText, 0),
-        CaptionItem("next_level_value", (const char*)&av->nextText, 0),
+        CaptionItem("next_level_value", av->nextText, 0),
         CaptionItem("increment_amt", toNext, 0),
         MenuItem("back_1", 0x14, &barColor[0], 0, 0),
         MenuItem("icon_1", 0x14, &iconColor[0], 0, 0),
@@ -759,7 +759,7 @@ static inline void StepLevel(TrophyController* tc, int level_step) {
     tc->shownLevel = MinI(MaxI(tc->shownLevel, 1), tc->level);
     if (old != tc->shownLevel) {
         SetTrophy(tc->view, tc->category, tc->shownLevel);
-        SafeSprintf((char*)&tc->text, 0x50, "%s", AchievementsGetLevelModel(tc->category, tc->shownLevel));
+        SafeSprintf(tc->text, 0x50, "%s", AchievementsGetLevelModel(tc->category, tc->shownLevel));
     } else {
         SuppressKeySound();
         PlayUISound(1);

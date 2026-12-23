@@ -424,10 +424,7 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     OffsetOrigin(&d->body, &d->butt);
     f32 roll = -car->sway_angle.x;
     f32 lim = DegToRad(10.0f);
-    if (lim < roll) {
-        roll = lim;
-    }
-    roll = MaxF(roll, -lim);
+    roll = Clamp(roll, -lim, lim);
     SetRotVec(rot, RVec3(car->sway_angle.z + d->yaw, 0.0f, roll));
     Mat3Mul(&d->rest.rot, &rot, &d->body.rot);
     d->rest.pos = d->body.pos;

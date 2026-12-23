@@ -46,7 +46,8 @@ static inline void SetItem(MenuWidgetBase* w, u8 selected, s32 player) {
 }
 
 inline MenuWidgetBase::MenuWidgetBase(u8 f8) {
-    SetItem(this, 0, -1);
+    selected = 0;
+    id = -1;
     flag8 = f8;
 }
 

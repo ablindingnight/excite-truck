@@ -382,7 +382,7 @@ extern "C" f32 GetCreditsTextElapsedTime(void) {
     return (-1.0f);
 }
 
-extern "C" int IsCreditsTextDelayOver(void) { return NearZero((f64)gCreditsFade->value); }
+extern "C" int IsCreditsTextDelayOver(void) { return NearZero(gCreditsFade->value); }
 
 extern "C" void ResetCreditsPageHoldTime(void) { gCreditsFade->saved = gCreditsHoldTime; }
 

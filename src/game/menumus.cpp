@@ -228,9 +228,9 @@ void UpdateMusicState(void) {
     f32 d = Clamp(gRaceMusicFadeTarget - gRaceMusicFade, -0.2f, 0.2f);
     gRaceMusicFade = Clamp(gRaceMusicFade + d, 0.0f, 1.0f);
     UpdateMusicVolume();
-    t = gRaceMusicTracks;
     // Loop the active music track unless the finish sting is playing, and stop the other two.
-    for (int i = 0; i < 3; i++, t++) {
+    for (int i = 0; i < 3; i++) {
+        t = &gRaceMusicTracks[i];
         if (i == track) {
             int sting = 0;
             if (gMusicRaceOver && track == 2 && !IsReplayScreenActive()) {
