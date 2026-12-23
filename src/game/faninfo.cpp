@@ -37,6 +37,7 @@ struct DefaultFanCellData {
 typedef char AssertDefaultCellSize[sizeof(DefaultFanCellData) == sizeof(FanCell) ? 1 : -1];
 DefaultFanCellData gDefaultFanCell;        // cell outside the map (a FanCell)
 
+// Sets a cell's materials-present mask (bits 0 to 5) and dominant material (bits 6 to 8).
 static inline void SetMaterial(FanCell* c, u32 mask, int material_index) {
     c->bits = (((c->bits & ~0x3F) | mask) & ~0x1C0) | ((material_index << 6) & 0x1C0);
 }
@@ -55,11 +56,14 @@ void FanCell::Clear(void) {
 
 extern "C" {
 
+// Cells in a grid of this cell size: (0x400 / (size * 2)) squared; the map spans -0x200 to 0x200.
 int GetFanGridCellCount(short size) {
     int n = 0x400 / (size * 2);
     return n * n;
 }
 
+// Reads faninfo.fnf (version 2): records of a grid size, a count and that many cell words, which replace the cell
+// bits except the top 9 bits and bit 9.
 void LoadFanInfoFile(void) {
     const char* name = "faninfo.fnf";
     WaitForAsyncResourceSet(name);
@@ -104,6 +108,7 @@ void LoadFanInfoFile(void) {
     }
 }
 
+// Allocates and clears a grid for each cell size 4, 8, 16, 32 and 64, then loads the file.
 void InitFanInfo(void) {
     for (u32 s = 4; s < 0x41; s *= 2) {
         int n = GetFanGridCellCount(s);
@@ -128,6 +133,8 @@ void FreeFanCellGrid(FanCell** grid) {
     }
 }
 
+// Index of the cell holding (x, z) in a row-major grid; cells are size * 2 wide, centred on size plus a multiple of
+// size * 2 from -0x200.
 int GetFanCellIndex(int x, int z, int size) {
     int row = (z - size + 0x200) / (size * 2);
     return (x - size + 0x200) / (size * 2) + row * (0x400 / (size * 2));
@@ -149,6 +156,7 @@ void EndFanGround(void) {
     FreeFanGrids();
 }
 
+// The cell of that size at (x, z), or the default cell outside -0x200 to 0x200.
 FanCell* GetFanCell(short x, short z, int size) {
     if (x < -0x200 || x >= 0x200 || z < -0x200 || z >= 0x200) {
         return (FanCell*)&gDefaultFanCell;
@@ -156,6 +164,9 @@ FanCell* GetFanCell(short x, short z, int size) {
     return &gFanInfoGrids[size][GetFanCellIndex(x, z, size)];
 }
 
+// Size 4 sums the 6 layer weights over its sample points (5 by 5, spaced 2 apart) and marks the layers with weight;
+// the dominant material is the layer with the largest total. Larger sizes combine their four half-size cells: the
+// dominant material is the one dominant in most of them (ties go to the lower layer number).
 void ComputeFanCellMaterial(short x, short z, int size) {
     u32 mask;
     mask = 0;
@@ -209,6 +220,8 @@ void FillDefaultFanCells(void) {
     }
 }
 
+// Without a loaded file, stores each cell's height index (the heightfield height plus 12, rounded) in bits 14 to 22
+// and sets the 4 bit field in bits 10 to 13 to 1.
 void FanInfoSetVisibilityMasks(void) {
     if (!gFanInfoLoaded) {
         for (short s = 4; s <= 0x40; s *= 2) {

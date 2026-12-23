@@ -60,6 +60,8 @@ struct FXElemType {
     const char* name;
 };
 
+// One timed element of a sequence: it starts at start, lasts as long as the element, and is placed at offset from the
+// sequence's position.
 class FXSeqNode {
 public:
     FXSeqNode(void);
@@ -92,6 +94,7 @@ static FXElemType gFXElemTypes[] = {
     {CreateFlipBookElem, "FlipBookElem"},
 };
 
+// Makes the element named by the node's "name" (only FlipBookElem exists); another name is a fatal error.
 static FXElem* CreateElem(ValueNode* node) {
     int found = 0;
     FXElem* elem = NULL;
@@ -106,6 +109,7 @@ static FXElem* CreateElem(ValueNode* node) {
     return elem;
 }
 
+// Makes the element first, then reads start_t and the optional offset; returns 0 if the element could not be made.
 int FXSeqNode::Init(ValueNode* node) {
     FXElem* effect = CreateElem(node);
     if (effect) {
@@ -119,6 +123,7 @@ int FXSeqNode::Init(ValueNode* node) {
 
 static int IsSeqNode(ValueNode* node) { return strcasecmp(node->GetName(), "seq") == 0; }
 
+// The latest end time of its nodes.
 f32 FXSequence::GetLength(void) {
     f32 len = 0.0f;
     for (int i = 0; i < count; i++) {
@@ -128,6 +133,8 @@ f32 FXSequence::GetLength(void) {
     return len;
 }
 
+// Loads the value file and makes a node for each "seq" entry; returns NULL if the file is missing, has none, or one
+// fails.
 FXSequence* FXSequence::Load(const char* name) {
     int n;
     FXSequence* seq = NULL;
@@ -193,6 +200,8 @@ void FXSequence::Free(void) {
     delete this;
 }
 
+// Plays each node whose window holds t (passing the time since its start); returns 1 while t is before the end of the
+// sequence.
 int FXSequence::Play(f32 t, const ValVec3* pos) {
     for (int i = 0; i < count; i++) {
         FXSeqNode* n = &nodes[i];

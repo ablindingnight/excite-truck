@@ -42,6 +42,7 @@ struct ControlKeyDefaultFields {
 
 const char* gNothingText = "(nothing)";
 
+// Every control action: the name shown and the option key.
 extern const ControlActionInfoFields all_controls[29] = {
     {"Airlift", "airlift"},
     {"Alternate Reverse", "alt_reverse"},
@@ -73,6 +74,7 @@ extern const ControlActionInfoFields all_controls[29] = {
     {"Upshift", "upshift"},
     {"Help", "help"},
 };
+// Default binding of each action that has one, as the text the binding option stores.
 extern const ControlActionDescriptorFields gDefaultControls[17] = {
     {"steer_left", "Joy Left"},
     {"steer_right", "Joy Right"},
@@ -92,6 +94,7 @@ extern const ControlActionDescriptorFields gDefaultControls[17] = {
     {"view", "Button 4"},
     {"help", "Button 5"},
 };
+// Default values of the non-binding controller options.
 extern const ControlKeyDefaultFields gDefaultControlOptions[8] = {
     {"digital_throttle", "false"},
     {"digital_braking", "false"},
@@ -231,6 +234,8 @@ extern const int gControlsTableWidths[2] = {20, 20};
 int gSavedControllerCount = -1;
 
 // Definitions ordered by original owning identities, not ordinal pairing.
+// Shows the controls table for one controller, with row selection, a popup per row and key 0x6F to reset; saves and
+// restores the player controllers around it.
 extern "C" void ShowControlsMenu(int controller) {
     gControlsController = controller;
     SaveControllerAssignments();
@@ -265,6 +270,8 @@ extern "C" int GetControllerConfig(void) { return gControllerConfig; }
 
 extern "C" void SetControllerConfig(int value) { gControllerConfig = value; }
 
+// Creates the driving options (auto_shifting, arc_stability_help, arcade_braking_help, hardcore_mode, draft_meter)
+// with defaults in option tables 12 to 15 and 16.
 extern "C" void InitDrivingOptions(void) {
     for (int i = 0; i < 5; i++) {
         ControlValueTableHandle table = i < 4 ? i + 12 : 16;
@@ -277,6 +284,8 @@ extern "C" void InitDrivingOptions(void) {
     }
 }
 
+// Resets the bindings of the 4 controllers and then applies the changes for the current controller configuration (0
+// to 3).
 extern "C" void ResetAllControls(void) {
     ResetPlayerPads();
     for (int controller = 0; controller < 4; controller++) {
@@ -338,6 +347,8 @@ extern "C" void SetOrSyncOptionBool(ControlValueTableHandle object, const char* 
     else SyncOptionBool(object, key, &byteDefault);
 }
 
+// Writes each action's default binding (an empty one for actions with no default) and the default option values. With
+// reset 0 an existing binding is kept when it can be read.
 extern "C" void ResetControls(int controller, int reset, int write) {
 Binding input;
 ControlValueTableHandle table;
@@ -359,6 +370,7 @@ for (int i = 0; i < 29; i++) {
     SetOrSyncOptionBool(table, "force_feedback", 1, write);
 }
 
+// Remembers which controller each player uses.
 extern "C" void SaveControllerAssignments(void) {
     gSavedControllerCount = LeagueGetPlayerCount();
     for (int i = 0; i < gSavedControllerCount; i++) {
@@ -374,6 +386,7 @@ extern "C" void RestoreControllerAssignments(void) {
     gSavedControllerCount = -1;
 }
 
+// The all_controls entry for the key; a missing key is a fatal error.
 extern "C" ControlActionInfoFields* get_control_info(const char* key) {
     for (int i = 0; i < 29; i++) {
         if (!strcasecmp(all_controls[i].key, key)) return (ControlActionInfoFields*)&all_controls[i];
@@ -394,6 +407,7 @@ extern "C" void ResetControlsToDefault(void) {
     FillControlsTable(gControlsTable);
 }
 
+// Opens the binding popup for the selected row; the rows from 17 on reset the controls to default instead.
 extern "C" int ShowControlPopup(int) {
     if (gSelectedControl >= 17) {
         ResetControlsToDefault();
@@ -432,6 +446,7 @@ extern "C" int HandleResetControls(int) {
     return 0;
 }
 
+// Moves the selected row up, wrapping at the start of the table.
 extern "C" int SelectPrevControl(int) {
     UnhighlightControlsRow(gControlsTable, gSelectedControl);
     int columns = gControlsTable->used;
@@ -440,6 +455,7 @@ extern "C" int SelectPrevControl(int) {
     return 0;
 }
 
+// Moves the selected row down, wrapping at the end of the table.
 extern "C" int SelectNextControl(int) {
     UnhighlightControlsRow(gControlsTable, gSelectedControl);
     gSelectedControl = (gSelectedControl + 1) % gControlsTable->used;
@@ -473,6 +489,8 @@ extern "C" void UnhighlightControlsRow(ControlsTable* self, int selectedRow) {
     }
 }
 
+// Fills the table with the 17 actions of gDefaultControls (the name and the current binding, or "(nothing)"), and a
+// final "Restore Defaults" row (18 rows).
 extern "C" void FillControlsTable(ControlsTable* self) {
     self->Clear();
     Binding input;

@@ -67,6 +67,8 @@ f32 gCarRumbleLevels[kRaceCarSlots];
 
 extern "C" {
 
+// Makes the master for the event type (ZoneMaster, RingChalMaster, BetaMaster or CrushMaster, by the event type);
+// other types are a fatal error.
 GameMode* CreateArenaMaster(const RaceSetup* setup) {
     switch (setup->opts.type) {
     case kEventZone:
@@ -83,6 +85,8 @@ GameMode* CreateArenaMaster(const RaceSetup* setup) {
     }
 }
 
+// Makes the master (a real one only when the type has bit 0x200, else the null master), reads the event's
+// damage_factor, starts the tutorial and clears the green-flag flag and done timer.
 void InitializeArenaMaster(const RaceSetup* setup) {
     u32 type = setup->opts.type;
     gArenaEventType = type;
@@ -120,6 +124,8 @@ void ResetMasterState(void) {
     gTimeSinceArenaDone = 0.0f;
 }
 
+// Steps the master and the tutorial; while the master is done it adds one step (0.0167 s) per call to the time since
+// it was done, else zeroes it.
 void UpdateArenaMaster(void) {
     gCurrentArenaMaster->Update();
     UpdateTutorial();
@@ -147,6 +153,7 @@ void StartGreenFlag(void) {
 
 int HasGreenFlagStarted(void) { return gGreenFlagStarted; }
 
+// False once the tutorial is done; otherwise the master decides.
 int IsPlayerDrivingCar(int car) {
     if (IsTutorialDone()) {
         return 0;
@@ -164,6 +171,7 @@ void HandleCarContact(CarBody* car, CarBody* other_car, const ValVec3* contact, 
 
 void NotifyCarsCollided(int a, int b) { gCurrentArenaMaster->Collide(a, b); }
 
+// A tutorial task gets the first say about where a car respawns; otherwise the master does.
 int HandleCarRespawn(Respawn* out, int car, int mode) {
     if (QueryTutorialTask(out, car, mode)) {
         return 1;
@@ -173,12 +181,14 @@ int HandleCarRespawn(Respawn* out, int car, int mode) {
 
 void RespawnArenaCar(int car) { gCurrentArenaMaster->RespawnCar(car); }
 
+// The master adjusts the damage first, then it is scaled by the event's damage_factor and the career's adjustment.
 void ApplyDamageFactor(int car, PlayerLook* look) {
     gCurrentArenaMaster->AdjustDamage(car, look);
     look->damage_tweak *= damageFactor;
     CareerAdjustDamage(car, look);
 }
 
+// Has the master fill the results; returns 1 when the master does not use the default results.
 int FillArenaResults(RaceStandings* results) {
     gCurrentArenaMaster->FillResults(results);
     return gCurrentArenaMaster->UsesDefaultResults() == 0;
@@ -241,6 +251,7 @@ void UpdateArenaPage(void) { gCurrentArenaMaster->UpdatePage(); }
 
 int HandleArenaPageKey(int p) { return gCurrentArenaMaster->HandlePageKey(p); }
 
+// True once the master has been done for more than 4 seconds.
 int HasArenaFinishDelayElapsed(void) { return gTimeSinceArenaDone > 4.0f; }
 
 int IsArenaOver(void) { return gTimeSinceArenaDone > 4.0f; }

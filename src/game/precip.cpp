@@ -49,6 +49,8 @@ struct PartSys;
 #include "game/worldstate.h"
 #include "game/vec3_inl.h"
 
+// Snow flakes in camera space: pts holds up to max points in front of the view (between near and far, inside the view
+// frustum); vel and grav are camera-space vectors and driftX and driftY offset the screen overlay.
 class SnowSystem {
 public:
     SnowSystem(int n, int view_index);
@@ -82,6 +84,7 @@ public:
     ValVec3 wob[8];   // offset 0x5C
 };
 
+// Rain streaks kept in camera space the same way (pts, count, max), with their own velocity and direction.
 class RainSystem {
 public:
     RainSystem(int n, int view_index);
@@ -108,6 +111,7 @@ public:
     ValVec3 dir;      // offset 0x38
 };
 
+// A cloud of points read from a "mist" node of the track effect tables.
 class Mist {
 public:
     Mist(ValueNode* node);
@@ -175,6 +179,7 @@ static inline int Alpha(f32 a) {
 
 extern "C" {
 
+// Frame time in seconds; while loading it comes from the millisecond clock, limited to 0.05 s.
 f32 CalculateDeltaTime(void) {
     if (IsLoading()) {
         s32 now = GetMilliseconds();
@@ -191,6 +196,8 @@ void InitPrecipitation(WeatherDef* config);
 void SplashRainOnCars(const EfxEntry* hits, int n);
 void InitializeMistEffects(void);
 
+// Starts precipitation (one player only), the rain splash callback, the mists, the white flash texture and the
+// lightning model (the weather node's lightning_model, else litening.mod).
 void InitializeWeatherEffects(void) {
     WeatherDef* c = GetWeatherDef();
     if (GetNumPlayers() == 1) {
@@ -244,6 +251,7 @@ void ResetRainEffects(void) {
     ResetMists();
 }
 
+// Steps the rain, snow and mists.
 void UpdatePrecip(void) {
     gPrecipDeltaTime = CalculateDeltaTime();
     if (gRainSystemPtr) {
@@ -255,6 +263,7 @@ void UpdatePrecip(void) {
     UpdatePrecipSystems();
 }
 
+// Turns the fog on with the weather's colour and range, when the weather has fog.
 void ApplyWeatherFog(void) {
     WeatherDef* c = GetWeatherDef();
     if (c->hasFog) {
@@ -266,6 +275,7 @@ void ApplyWeatherFog(void) {
 
 void DisableFog(void) { SetFogEnabled(0); }
 
+// Draws the mists, the rain or snow, and a white screen flash whose alpha is half of 255 times the flash of view 0.
 void DrawWeatherEffects(void) {
     WeatherDef* c = GetWeatherDef();
     DrawMists();
@@ -286,6 +296,8 @@ void DrawWeatherEffects(void) {
     }
 }
 
+// Draws the lightning flash tint over the screen (alpha 255 times the flash) and the lightning model turned by the
+// view's angle.
 void DrawLightning(void) {
     CamView* s = &GetWorld()->views[GetCurrentViewIndex()];
     if (!(FAbs(s->flash) <= __float_epsilon[0])) {
@@ -310,6 +322,8 @@ static inline f32 Area(const ValVec3* a, const ValVec3* b) {
     return PSVECMag(&c);
 }
 
+// Reads a droplet source (normal, origin and two edge vectors sv and tv); a source with 2.5 times its area under 2 is
+// a fatal error.
 int ReadDroplet(Droplet* droplet, ValueNode* node) {
     if (node) {
         droplet->n = node->GetVec3("n");
@@ -324,6 +338,7 @@ int ReadDroplet(Droplet* droplet, ValueNode* node) {
     return 0;
 }
 
+// Makes the droplet particle system and reads up to 4 "droplet" sources (source1 to source4) of each car.
 void InitializeRainEffects(void) {
     PartParams pd;
     char key[32];
@@ -363,6 +378,7 @@ void InitializeRainEffects(void) {
     }
 }
 
+// Makes a rain system of 512 times the density (0 to 1) streaks, and the droplet effects (InitializeRainEffects).
 void InitializeRainSystem(f32 density) {
     f32 d = Clamp(density, 0.0f, 1.0f);
     int n = 512.0f * d;
@@ -376,6 +392,7 @@ void InitializeSnowSystem(f32 density) {
     gSnowSystemPtr = new ("snow system") SnowSystem(n, 0);
 }
 
+// Weather precip type 1 makes rain and 2 makes snow.
 void InitPrecipitation(WeatherDef* config) {
     switch (config->precip) {
     case 1:
@@ -387,6 +404,10 @@ void InitPrecipitation(WeatherDef* config) {
     }
 }
 
+// For each active car with dist (a squared distance, 7.5 squared) up to 56.25 and droplet sources, emits splash
+// particles from random points on each source facing into the rain: 1 to cnt particles, where cnt follows the
+// source's area and the angle to the rain. Their velocity is the car's velocity plus 3 times the rain direction
+// reflected off the surface.
 void SplashRainOnCars(const EfxEntry* hits, int n) {
     int m;
     int k2;
@@ -437,6 +458,7 @@ void SplashRainOnCars(const EfxEntry* hits, int n) {
     }
 }
 
+// One player only: makes a Mist for each node whose name starts with "mist" in the track effect tables.
 void InitializeMistEffects(void) {
     gMistCount = 0;
     if (GetNumPlayers() > 1) {
@@ -520,6 +542,7 @@ void SnowSystem::Reset(void) {
     Fill();
 }
 
+// Moves the flakes with the camera and wind and spawns new ones; after a view cut it refills them.
 void SnowSystem::Update(void) {
     ValMatrix cam;
     cam = *GetViewCamera(view);
@@ -551,6 +574,7 @@ static inline int ClipGridEdge(s32 limit, int edge) {
     return MinI(limit, edge);
 }
 
+// Draws the flakes as streaks, then a 64 pixel tiled overlay of snowquad.tex offset by the drift.
 void SnowSystem::Draw(void) {
     if (count < 1) {
         return;
@@ -603,6 +627,7 @@ void SnowSystem::Frustum(void) {
     far = (-b + (f32)sqrt(Sq(b) - 4.0f * s * c)) / (2.0f * s);
 }
 
+// Picks a new random overlay drift in -1.5 to 1.5.
 void SnowSystem::Drift(void) {
     if (FAbs(GetPrecipDeltaTime()) <= __float_epsilon[0]) {
         return;
@@ -611,6 +636,8 @@ void SnowSystem::Drift(void) {
     driftY = EfxRandomFloat(-1.5f, 1.5f);
 }
 
+// Moves every flake by the wind, gravity, wobble and the camera's motion, and drops the ones that leave the frustum
+// or the near and far range.
 void SnowSystem::Move(f32 turn, const ValMatrix* cam, const ValVec3* d) {
     f32 tx = tanHalf / GetWidescreenScale();
     f32 ty = tanHalf;
@@ -646,6 +673,7 @@ void SnowSystem::Add(const ValVec3* p) {
     count++;
 }
 
+// Fills the volume with randomly placed flakes between near and far.
 void SnowSystem::Fill(void) {
     count = 0;
     while (count < max) {

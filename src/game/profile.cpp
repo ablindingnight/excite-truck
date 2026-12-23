@@ -30,6 +30,7 @@ const f32 kProfileTextDepth = 1;
 // (ordinary pooled literals, not weak @STRING@ objects), and those rows sit after the vtables, i.e. Key is compiled in
 // the deferred phase (an inline method reached only through the vtable). Names unproven.
 namespace {
+// The name text being edited: text with a cursor, drawn in a font; active is set by the first edit or cursor move.
 class ProfileTextState : public MenuState {
 public:
     virtual ~ProfileTextState(void) {}
@@ -42,6 +43,9 @@ public:
     GTextStyle font;
     bool active;
 };
+// An on-screen keyboard of 4 rows by 10 columns: digits then letters (the top row is !@#$%^&*() with the upper case
+// set), then '.' and space; the last two cells of the bottom row are BS (backspace) and OK. The name holds up to 16
+// characters.
 class ProfileKeyboardState : public MenuState {
 public:
     virtual ~ProfileKeyboardState(void);
@@ -265,7 +269,8 @@ static void SetupNameEntry(int upper, const char* name, int len) {
 }
 
 extern "C" {
-// Slot label and selection-icon refresh, 8024C464-8024C524.
+// Slot label and selection-icon refresh, 8024C464-8024C524. Fills the 4 slot names and icons of the profile menu:
+// icon 0 is an empty slot or not the current slot, 1 is the current slot not yet used, 2 is the current slot used.
 void UpdateSlotLabels(void) {
     char* name = &gProfileMenuSlotNames[0][0];
     int* icon = gProfileMenuIcons;
@@ -278,6 +283,7 @@ void UpdateSlotLabels(void) {
     }
 }
 
+// Loads the memory card data and refreshes the slot labels.
 int LoadProfileData(void) {
     fn_802E712C();
     MemCardSystemLoad();
@@ -291,6 +297,7 @@ int SaveAndUpdateSlotLabels(void) {
     return 0;
 }
 
+// Selects a slot; an empty slot first asks for a name (cancelling returns 0) and then is cleared, named and saved.
 int SelectOrCreateProfileSlot(int slot) {
     if (IdentIsSlotEmpty(slot)) {
         char name[18] = {0};
@@ -310,6 +317,8 @@ int SelectOrCreateProfileSlot(int slot) {
     return 1;
 }
 
+// For each slot hides layout group slot + 1 when its 3 career paths and 2 challenge paths are all done, else group
+// slot + 11, and sets the current slot's menu index to (slot << 1) + that flag.
 void RefreshProfileSlotIcons(void) {
     int current = IdentGetCurrentSlot();
     
@@ -329,6 +338,7 @@ int ValidateProfileCreation(int slot) {
                                                               GetLocalizedString("Profile:CONFIRM_CREATE"), 0);
 }
 
+// The demo profile screen: select or create a slot, or load (4) or save (5); returns 1 unless cancelled.
 int DisplayProfileMenu(void) {
     MenuItem items[] = {
         MenuItem(RefreshProfileSlotIcons),
@@ -377,6 +387,8 @@ int DisplayProfileMenu(void) {
 
 u8 gProfileSlotAvailable[8];
 
+// Fills the slot names and info text (AchievementsGetForSlot(0, slot), a category 0 value) for the profile selection
+// menu, and which slots can be picked (empty ones only if emptyAvailable).
 void InitializePlayerProfiles(int emptyAvailable) {
     for (int slot = 0; slot < 4; slot++) {
         char* name = gProfileSelectSlotNames[slot];
@@ -407,6 +419,8 @@ void InitProfileSlotMenu(void) {
     UISetMenuIndex(IdentGetCurrentSlot());
 }
 
+// Shows the profile selection menu; confirm is called when a slot is chosen. Returns 1 and the slot, or 0 if
+// cancelled.
 int ShowProfileSelectionMenu(int* slot, int (*confirm)(int), int create) {
     MenuItem items[] = {
         MenuItem(InitProfileSlotMenu),
@@ -436,6 +450,7 @@ int ShowProfileSelectionMenu(int* slot, int (*confirm)(int), int create) {
     return 1;
 }
 
+// An empty slot is accepted at once; a used one asks for confirmation.
 int ValidateProfileOverwrite(int slot) {
     if (IdentIsSlotEmpty(slot)) return 1;
     const char* message = "Do you really want overwrite this profile?";
@@ -451,6 +466,8 @@ int RunDemoProfileMenu(void) {
     return DisplayProfileMenu();
 }
 
+// Picks a slot to overwrite, then clears it, gives it the default name and saves to the memory card if one is
+// present.
 void InitializeProfileSlot(void) {
     int slot;
     if (SelectProfileToOverwrite(&slot)) {

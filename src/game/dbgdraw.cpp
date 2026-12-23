@@ -15,6 +15,7 @@
 #include "game/mathutil.h"
 #include "game/vec3_inl.h"
 
+// Scales the vector to the given length (unless it is nearly zero).
 static inline void SetLength(ValVec3* v, f32 len) {
     f32 m = PSVECMag(v);
     if (FAbs(m) <= __float_epsilon[0]) {
@@ -34,6 +35,7 @@ extern "C" {
 
 
 
+// A basis whose z axis is dir; the helper axis is up (y), or z when dir is nearly vertical.
 void BuildBasisFromDirection(const ValVec3* dir, Mat3* out) {
     ValVec3 up;
     out->z.x = dir->x;
@@ -52,6 +54,7 @@ void BuildBasisFromDirection(const ValVec3* dir, Mat3* out) {
     PSVECCrossProduct(&out->z, &out->x, &out->y);
 }
 
+// Halves red, green and blue and keeps the alpha.
 u32 HalveColor(u32 color) { return ((color >> 1) & 0x7F7F7F) | (color & 0xFF000000); }
 
 // Wire box of the unit cube [-1,1]^3 placed by the frame: c0 for the -z face, c1 for the edges along z
@@ -96,6 +99,7 @@ void DrawDebugFrameAxes(const ValMatrix* m, u32 c0, u32 c1) {
     EndTexturedDraw();
 }
 
+// Loads the white texture and sphere.mod, and takes the sphere's radius as half its height.
 void LoadDebugGeometry(void) {
     f32 x0, y0, x1, y1, z0, z1;
     gDebugWhiteTexture = LoadTextureByName("white_zr.tex", 0);
@@ -140,6 +144,7 @@ void DrawDebugArrow(const ValVec3* pos, const ValVec3* dir, f32 size, u32 color)
     ResetTevAlpha();
 }
 
+// Draws sphere.mod scaled to the radius at the point.
 void DrawDebugSphere(const ValVec3* pos, f32 radius, u32) {
     ValMatrix frame;
     frame.rot.SetScale(radius / gDebugSphereRadius);
@@ -163,6 +168,7 @@ void DrawDebugBox(const ValVec3* a, const ValVec3* b, f32 width, u32 c0, u32 c1)
     DrawDebugFrameAxes(&f, c0, c1);
 }
 
+// A line as a thin box from a to b.
 void DrawLineSegment(const ValVec3* a, const ValVec3* b, u32 color, f32 width) {
     DrawDebugBox(a, b, width, color, color);
 }
@@ -209,6 +215,7 @@ void DrawAxisIndicator(const ValMatrix* m, f32 len, f32 width) {
     DrawLineSegment(&m->pos, &p, 0xFF0000FF, width);
 }
 
+// Draws the wire box of a frame with each axis scaled.
 void ScaleAndDrawDebugFrame(const ValMatrix* m, f32 sx, f32 sy, f32 sz, u32 color) {
     ValMatrix f;
     f.pos = m->pos;

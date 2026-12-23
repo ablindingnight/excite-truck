@@ -19,6 +19,7 @@ int DecodeBase64String(void* out, s32 size, const char* in);  // base64 decode
 void __register_global_object(void* obj, void* dtor, void* chain);
 }
 
+// One key and its value, both strings.
 struct ValuePair {
     const char* key;
     const char* value;
@@ -26,11 +27,14 @@ struct ValuePair {
 
 class ValueFile;
 
+// A named node of key/value pairs with an optional parent. Reads of a key missing here go to the parent chain; keys
+// beginning with '@' name child nodes.
 class ValueNodeImpl : public ValueNode {
 public:
     ValuePair* OrInherited(ValuePair* pair, const char* key);
 public:
     ValueNodeImpl(void) { parent = 0; }
+    // The name, without the 6 character prefix when it starts with '$'.
     virtual const char* GetName(void) {
         const char* n = name;
         if (*n == '$') {
@@ -69,12 +73,15 @@ public:
     virtual const char* GetValue(const char* key);
     virtual s32 GetIntValue(const char* key) { return atoi(GetValue(key)); }
     virtual f32 GetFloat(const char* key) { return atof(GetValue(key)); }
+    // True for "yes" or "true", ignoring case.
     virtual s32 GetBoolValue(const char* key) {
         int r;
         const char* s = GetValue(key);
         r = !strcasecmp(s, "yes") || !strcasecmp(s, "true");
         return r;
     }
+    // The position of the value among the names, a list of strings packed one after another; no match is a fatal
+    // error.
     virtual int GetEnum(const char* key, const char* names) {
         const char* s = GetValue(key);
         int i;
@@ -87,6 +94,7 @@ public:
         GamePanic("Can't find enum value \"%s\" for \"%s\" in \"%s\"", s, key, GetName());
         return -1;
     }
+    // Reads "a, b" and returns a blended toward b by t.
     virtual f32 GetScale(const char* key, f32 t) {
         f32 a;
         f32 b;
@@ -112,6 +120,7 @@ public:
         }
         return v;
     }
+    // A base64 matrix if the value decodes as one, else built from the basis_x, basis_y, basis_z and origin keys.
     virtual ValMatrix GetMatrix(const char* key) {
         ValMatrix m;
         if (DecodeBase64String(&m, sizeof(m), GetValue(key))) {
@@ -134,6 +143,7 @@ public:
         }
         return v;
     }
+    // The index-th child, counting the '@' keys of this node, then of its parent.
     virtual ValueNode* GetChildAt(int index) {
         int i;
         for (i = 0; i < count; i++) {
@@ -146,6 +156,7 @@ public:
         }
         return 0;
     }
+    // The child named by the key "@child", looked up in the file; 0 if there is no such key.
     virtual ValueNode* FindChild(const char* child) {
         char buf[0x40];
         sprintf(buf, "@%s", child);
@@ -239,6 +250,7 @@ public:
         }
         return 0;
     }
+    // Sets up each node and links it to its parent by name; a missing, ambiguous or self parent is a fatal error.
     void ResolveParents(void) {
         int i;
         for (i = 0; i < count; i++) {
@@ -307,6 +319,8 @@ public:
 
 extern "C" {
 
+// Gets the 'VALT' resource and panics if its version is not 11; on the first fetch (ResourceGet's flag) it converts
+// the file in place. A missing file is a fatal error unless quiet.
 ValueTable* LoadValueTableFile(const char* name, int quiet) {
     u32 version;
     bool swap;
@@ -343,6 +357,8 @@ ValueNode* GetEmptyValueNode(void) {
 
 }  // extern "C"
 
+// Swaps and relocates the node in place: stored offsets become pointers into the file. A value starting with '|' is
+// replaced by the localized string of that name; one starting with '~' has that first byte changed to 1.
 ValueFileNode::ValueFileNode(ValueFile* base) {
     SwapWord(&pairs);
     pairs = (ValuePair*)((u8*)pairs + (u32)base);

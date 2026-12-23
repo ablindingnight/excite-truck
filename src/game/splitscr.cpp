@@ -40,6 +40,7 @@ void DrawBarVertex(u32 color, int idx, f32 x, f32 y, f32 u, f32 v) {
     AddStripDrawVertex(p.x, p.y, p.z, u, v, color, idx);
 }
 
+// Draws two thin white strips across the divider at the ends of the progress bars (bar y 0 to 0.005 and 0.995 to 1).
 void DrawSplitBar(void) {
     Begin2DDrawUnscaled(-1);
     BeginStripDraw(0x20);
@@ -64,6 +65,8 @@ int IsAnyViewCarRacing(void) {
     return 0;
 }
 
+// For each view whose car is racing, draws a fading marker and the car icon at its progress along the whole race
+// (distance over laps times the lap length), on the left for view 0 and the right for the others.
 void DrawCarPositionIndicators(void) {
     f32 lapLen = GetCenterLineLength();
     f32 total = lapLen * GetRaceProgress()->laps;
@@ -122,6 +125,8 @@ static inline void DividerVertex(u32 color, int idx, f32 x, f32 y) {
     AddStripDrawVertex(p.x, p.y, p.z, 0.0f, 0.0f, color, idx);
 }
 
+// Draws the divider down the middle of the screen as strips that fade to clear toward the sides; it is 1.5 times as
+// wide at the ends as between 0.08 and 0.92 of the height.
 void DrawSplitScreenDivider(void) {
     Begin2DDrawUnscaled(-1);
     BeginStripDraw(0x10);
@@ -142,6 +147,7 @@ void DrawSplitScreenDivider(void) {
     EndTexturedDraw();
 }
 
+// Prints the START label at 0.07 of the screen height and the FINISH label at 0.93.
 void DrawSplitScreenMessages(void) {
     ValMatrix saved = *GetCameraMatrix();
     ValMatrix m;
@@ -166,6 +172,8 @@ void ForgetSplitScreenCarTexture(void) {
     }
 }
 
+// With more than one view: the divider, the bars and labels while any viewed car is racing, and the position markers,
+// with fog off.
 void DrawSplitScreenOverlay(void) {
     if (GetViewCount() > 1) {
         int old = SetFogEnabled(0);

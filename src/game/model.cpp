@@ -159,6 +159,7 @@ ModelNode* GetModelNodeSlot(s32 i) { return &gModelNodes.data[i]; }
 
 ModelInfo* GetModelInfoByIndex(s32 i) { return gModelNodes.data[i].info; }
 
+// Queues one primitive on a texture node's list; the bone command mat is kept only when the element's flag 1 is set.
 void SetupRenderNode(MElem* elem, TexNode* texture_node, u32 mtx, u32 mat, u8 clip) {
     RNode* n = gSurfaceNodes.Alloc();
     if (n) {
@@ -177,6 +178,7 @@ void SetupRenderNode(MElem* elem, TexNode* texture_node, u32 mtx, u32 mat, u8 cl
 
 void ClearSurfaceNodes(void) { gSurfaceNodes.count = 0; }
 
+// Orders texture nodes by priority, then by texture name.
 int CompareTextureNodes(const void* left, const void* right) {
     TexNode* right_node = *(TexNode**)right;
     TexNode* left_node = *(TexNode**)left;
@@ -188,8 +190,11 @@ int CompareTextureNodes(const void* left, const void* right) {
 
 Bin* GetTexPriorityBin(int pri) { return &gTexPriorityBins[pri - 1]; }
 
+// The band is the high byte of the priority.
 int GetTexPriorityBand(s16 prio) { return (u8)(prio >> 8); }
 
+// When the nodes changed, sorts the nodes in use and splits them into 9 bins by band (band 0 lands in bin 1; bin k
+// ends where the band exceeds k; a band above 9 would run past the array).
 void BuildTexturePriorityBins(void) {
     if (gTexNodesChanged) {
         TexNode* t;
@@ -223,6 +228,7 @@ void BuildTexturePriorityBins(void) {
     }
 }
 
+// Draws a node's queued primitives with its texture, then empties its list.
 void DrawTexNodeList(TexNode* texture_node) {
     if (texture_node->list) {
         BeginTexturedDraw(texture_node->tex);
@@ -239,6 +245,7 @@ void DrawTexNodeList(TexNode* texture_node) {
     }
 }
 
+// Draws the nodes of one bin; a priority of 0 or less draws them all.
 void DrawTexPriorityBin(int pri) {
     s32 n;
     TexNode** first;
@@ -261,6 +268,8 @@ void DrawTexPriorityBin(int pri) {
 MPrim* fn_802C57B0(MPrim* prim) { return prim; }
 
 /* Helper name unproven: draws the queued surfaces of one element. */
+// Queues each queued-type surface of the element on the texture node of this instance and notes the draw size for the
+// texture.
 static inline void DrawElemSurfs(MElem* elem, int inst, u32 mtx, u32 mat, u8 cl, f32 dist) {
     MSurfList* sl = elem->list;
     for (int j = 0; j < sl->n; j++) {
@@ -272,6 +281,8 @@ static inline void DrawElemSurfs(MElem* elem, int inst, u32 mtx, u32 mat, u8 cl,
     }
 }
 
+// Queues the elements of a model that are in the element mask and not culled by their sphere; draws them at once
+// unless queueing is on.
 void DrawModelElements(s32 i, u32 mtx, u32 mat, u8 clip, f32 dist) {
     ModelNode* slot;
     s32 inst;
@@ -302,6 +313,7 @@ void DrawModelElements(s32 i, u32 mtx, u32 mat, u8 clip, f32 dist) {
     }
 }
 
+// Gives the replacement name from the remap table for this name and instance, or copies the name.
 void RemapInstanceTexName(char* dst, int capacity, const char* name, s32 inst) {
     for (int i = 0; i < gTextureRemaps.count; i++) {
         Remap* r = &gTextureRemaps.data[i];
@@ -313,8 +325,11 @@ void RemapInstanceTexName(char* dst, int capacity, const char* name, s32 inst) {
     SafeStrCopy(dst, name, capacity);
 }
 
+// A priority has the band in the high byte and the priority in the low byte.
 u16 MakeTexturePriority(int band, int priority) { return band << 8 | priority; }
 
+// Finds the node in use with this texture, key and priority; otherwise reuses an unused node or adds one (a fatal
+// error if the table is full).
 TexNode* FindOrCreateTexNode(s32 tex, s32 key, u16 prio) {
     TexNode* empty = 0;
     TexNode* texture_node = gTextureNodes.data;

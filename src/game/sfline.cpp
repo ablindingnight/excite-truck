@@ -53,6 +53,8 @@ V2 gSFLineAcross;  // across the track
 
 extern "C" {
 
+// Adds one square to the draw list, only when white is non-zero and alpha is not zero; the corners are put on the
+// ground, and alpha (0 to 1) fades it.
 void DrawSFLineSquare(s16* h, V2* o, const V2* a, const V2* b, f32 size, f32 alpha, int white) {
     if (white && !(FAbs(alpha) <= __float_epsilon[0])) {
         int al = ClampByte(Round(255.0f * alpha));
@@ -70,7 +72,7 @@ void DrawSFLineSquare(s16* h, V2* o, const V2* a, const V2* b, f32 size, f32 alp
     }
 }
 
-// Projects (a - b) onto dir.
+// Dot product of dir with a - b.
 f32 ProjectVectorOntoDirection(const V2* dir, const V2* a, const V2* b) {
     V2 d;
     CalculateVectorDifference(&d, a, b);
@@ -79,6 +81,8 @@ f32 ProjectVectorOntoDirection(const V2* dir, const V2* a, const V2* b) {
     return dx * d.x + dy * d.y;
 }
 
+// True for race event types other than crush, unless the event turns "show_ground_sfline" off or a tutorial task is
+// active.
 int ShouldShowGroundSFLine(void) {
     EventInfo* event = GetRaceEventInfo();
     int show = event->node->GetBool("show_ground_sfline", 1);
@@ -86,6 +90,8 @@ int ShouldShowGroundSFLine(void) {
     return show && mode != kEventCrush && (mode & kEventRaceFlag) && !IsTutorialTaskActive();
 }
 
+// Walks along the racing line (at most 11 tries) to the segment that crosses the first point's plane; the walk goes
+// back when the segment is ahead of it.
 IdealPoint* FindStartLineSegment(IdealPoint* first, IdealPoint* n, IdealLineRes* path) {
     int i = 0;
     do {
@@ -107,6 +113,8 @@ IdealPoint* FindStartLineSegment(IdealPoint* first, IdealPoint* n, IdealLineRes*
     return n;
 }
 
+// The line's centre and direction: the direction of the first ideal-line point and the position on the racing line
+// where it crosses that point's plane.
 void GetStartLine(V2* pos, V2* dir) {
     IdealLineRes* path = GetRacingLines()->GetLine(0);
     IdealPoint* f = path->points;
@@ -127,6 +135,9 @@ void GetStartLine(V2* pos, V2* dir) {
     }
 }
 
+// Builds the draw list for a grid of 1.5 unit squares, 3 along by n across (n = 45 / 1.5, made odd): centred across
+// the start line and running 4.5 units along the track from it. Squares are drawn on alternate cells and fade out
+// toward the edge.
 void InitSFLine(void) {
     InitLapBanner();
     if (ShouldShowGroundSFLine()) {

@@ -74,6 +74,9 @@ MutPhob* SpawnMutPhob(int model, int mask, const ValMatrix* xf, const RVec3* off
     return chunk;
 }
 
+// Reads a chunk's settings: max_life, mass and mx/my/mz, spring (default 1.5 * 9.81 * mass / 0.03), friction,
+// surf_type (default 100), ground_test, effect_id and the shape type with its size keys (rad for sphere, tube and
+// hinged; len for tube and cube; hit for hinged).
 void LoadPhobConfig(PhobConfig* config, ValueNode* node) {
     config->maxLife = node->GetFloat("max_life");
     config->mass = node->GetFloat("mass");
@@ -112,6 +115,7 @@ void LoadPhobConfig(PhobConfig* config, ValueNode* node) {
     }
 }
 
+// Looks the named config up in trk_sobj.val, then race.res/sobj.val; a missing name is a fatal error.
 void LoadPhobConfigByName(PhobConfig* config, const char* name) {
     const char* files[2] = {"trk_sobj.val", "race.res/sobj.val"};
     for (u32 i = 0; i < 2; i++) {
@@ -152,6 +156,7 @@ struct MutKind {
     s32 kind;
 };
 
+// "sphere", "tube", "hinged" or "cube", ignoring case; anything else is a fatal error.
 extern "C" int ParseMutPhobType(const char* name) {
     MutKind kinds[4] = {
         {"sphere", MP_SPHERE},
@@ -188,6 +193,7 @@ void MutPhob::Init(BodyDesc* d) {
     gMutPhobCount++;
 }
 
+// Parks the chunk with no model at (0, -1000, 0) and an inactive shape.
 void MutPhob::Reset(void) {
     model = -1;
     mask = -1;
@@ -207,6 +213,8 @@ void MutPhob::Reset(void) {
     RigidBody::Reset();
 }
 
+// A hinged chunk swings upright. Others step the body, slowing velocity and spin by a factor of 1 - 0.01 *
+// 0.016683351 each step, until maxLife has passed and then are parked.
 void MutPhob::Update(void) {
     f32 now = gPhysicsTime;
     if (kind == MP_HINGED) {
@@ -231,6 +239,8 @@ static inline void LerpMtx(ValMatrix* out, const ValMatrix* a, const ValMatrix* 
     }
 }
 
+// Writes the chunk's matrix (interpolated between the previous and current by the tick alpha), model and mask into
+// the draw state.
 void MutPhob::FillDrawState(u8* buf) {
     MutPose* p = (MutPose*)(buf + draw_state_offset);
     if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= __float_epsilon[0]) {
@@ -246,6 +256,8 @@ void MutPhob::FillDrawState(u8* buf) {
     p->color = 0;
 }
 
+// Sends a spawn message for the chunk's effect (when it has one) at the hit; a hinged chunk hit by a different car
+// remembers that car and goes inactive.
 void MutPhob::OnHit(const RVec3* f, const RVec3* at, int hit_kind, void* c) {
     RigidBody::OnHit(f, at, hit_kind, c);
     RigidBody* o = (RigidBody*)c;

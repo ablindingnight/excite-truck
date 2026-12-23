@@ -26,6 +26,8 @@ public:
     virtual ~JointPool(void) {}
 };
 
+// A joint instance: the model it loaded (or -1), its parent, a local transform set by rotation and the base transform
+// from the model's joint entry.
 struct Joint {
     s32 inst;          // offset 0x0
     Joint* parent;     // offset 0x4
@@ -37,6 +39,7 @@ JointPool* gJointPoolPtr;  // joint pool
 
 extern "C" {
 
+// Gets joint number index from the model's MRJT chunk; returns 0 when no MRJT chunk has that index in range.
 int FindJointEntry(int model, int index, JointEntry** entry, ValMatrix** mtx) {
     ModelInfo* info = GetModelInfo(model);
     for (int i = 0; i < info->nExtras; i++) {
@@ -51,6 +54,8 @@ int FindJointEntry(int model, int index, JointEntry** entry, ValMatrix** mtx) {
     return 0;
 }
 
+// Finds a joint's matrix by name, ignoring case. A name without a space is compared with the first word of each
+// entry's name; one with a space is compared with the whole name.
 int FindJointMatrixByName(int model, const char* name, ValMatrix** out) {
     bool full;
     ValMatrix* mtx;
@@ -74,6 +79,8 @@ int FindJointMatrixByName(int model, const char* name, ValMatrix** out) {
     return 0;
 }
 
+// Finds the joint whose first word of the entry name matches; the second word (a model file name, if any) goes to
+// modelName.
 JointEntry* FindJointByName(int model, const char* name, char* modelName) {
     JointEntry* e;
     ModelInfo* info = GetModelInfo(model);
@@ -104,6 +111,8 @@ void DeleteJointPool(void) {
     gJointPoolPtr = NULL;
 }
 
+// Makes a joint from the pool; if the model has the named joint, its matrix becomes the base and the model file named
+// in the entry (if it exists and has a '.') is loaded as the joint's own model.
 Joint* CreateJoint(int model, const char* name, int flags) {
     Joint* j = (Joint*)gJointPoolPtr->Alloc();
     j->parent = NULL;
@@ -132,6 +141,7 @@ Joint* CreateJoint(int model, const char* name, int flags) {
     return j;
 }
 
+// A joint looked up in the parent's own model, with the parent set.
 Joint* CreateChildJoint(Joint* parent, const char* name, int flags) {
     Joint* j = CreateJoint(parent->inst, name, flags);
     j->parent = parent;
@@ -147,6 +157,7 @@ void FreeJoint(Joint* j) {
     gJointPoolPtr->Free(j);
 }
 
+// The local pose placed in the base pose, placed in the parent's world matrix (or root).
 void ComputeJointWorldMatrix(ValMatrix* out, const Joint* j, const ValMatrix* root) {
     ValMatrix m;
     if (j->parent) {
@@ -196,6 +207,7 @@ void SetJointRotationZ(Joint* j, f32 angle) {
     SetJointRotation(j, &r);
 }
 
+// Sets the local transform to a pure rotation (position zero).
 void SetJointRotation(Joint* joint, const Mat3* rotation) {
     joint->local.pos.x = 0.0f;
     joint->local.pos.y = 0.0f;

@@ -63,6 +63,7 @@ void DumpTextureInfo(void) {
     }
 }
 
+// Takes the first unused slot of the 450 (cleared, marked used); a full table lists the textures and panics.
 GXTex* AllocateTextureSlot(const char* name) {
     GXTex* t = gGxTextureList;
     for (int i = 0; i < 450; i++, t++) {
@@ -85,6 +86,7 @@ void ReleaseTexture(GXTex* t) {
     }
 }
 
+// True for the formats that carry alpha: 0x3, 0x40, 0x41, 0x43, 0x46, 0x47, 0x4A and 0x4B.
 int TextureFormatUsesAlpha(u32 fmt) {
     switch (fmt) {
     case 0x3:
@@ -109,6 +111,8 @@ int TextureFormatUsesAlpha(u32 fmt) {
     return 1;
 }
 
+// Sets the filter (nearest when mips & 2 is 0), wrap modes, z hint, alpha reference and the flag
+// bits from the descriptor.
 void InitializeTextureObject(GXTex* t, const GXTexDesc* d) {
     int wrap_s = d->wrap & 1;
     int wrap_t = (d->wrap & 2) >> 1 != 0;
@@ -149,6 +153,7 @@ static inline u16 To565(const u8* rgb) {
     return r | g | b;
 }
 
+// Splits a palette into an RGB565 table and an alpha table (alpha in the high byte, for the IA8 TLUT).
 void ConvertPaletteTo565Alpha(u16* rgb, u16* alpha, const u32* pal, int n) {
     for (int i = 0; i < n; i++) {
         union {
@@ -172,6 +177,8 @@ void ConvertPaletteTo565Alpha(u16* rgb, u16* alpha, const u32* pal, int n) {
     }
 }
 
+// Makes a 4-bit (formats 0 and 0x40) or 8-bit paletted texture with two TLUTs, a colour one (RGB565) and an alpha one
+// (IA8), and two texture objects that use them.
 GXTex* CreateTextureWithPalette(const GXTexDesc* d, const char* name) {
     int ci4 = d->format == 0 || d->format == 0x40;
     GXTex* t = d->user ? d->user : AllocateTextureSlot(name);
@@ -207,6 +214,8 @@ GXTex* CreateTextureWithPalette(const GXTexDesc* d, const char* name) {
     return t;
 }
 
+// Makes a plain texture: format 6 (RGBA8) from descriptor formats 0x47 and 3, format 4 (RGB565) from 0x45 and 2. Mode
+// 3 allocates its own buffer as a render target; mips are used when lods is above 2.
 GXTex* CreateTextureFromDescriptor(const GXTexDesc* d, const char* name) {
     int fmt = -1;
     if (d->format == 0x47 || d->format == 3) {
@@ -308,6 +317,7 @@ GXTex* create_generic_texture(const GXTexDesc* d, const char* name) {
 // CI4 indices and I4 intensities both occupy one nibble per texel.
 static inline int Packed4Bytes(int texels) { return texels / 2; }
 
+// Swaps the nibbles of each byte and the palette words, then rearranges the rows into 8 by 8 tiles of 32 bytes.
 void SwizzlePal4Texture(GXTexDesc* d, const char*) {
     s32 w = d->w;
     u8* tex;
@@ -336,6 +346,7 @@ void SwizzlePal4Texture(GXTexDesc* d, const char*) {
     delete[] tmp;
 }
 
+// Swaps the palette words and rearranges the rows into 8 by 4 tiles of 32 bytes.
 void SwizzlePal8Texture(GXTexDesc* d, const char*) {
     TexImage* img = d->data;
     int w = d->w;
@@ -396,6 +407,7 @@ GXTex* InitializeTextureWithAlpha(const GXTexDesc* d, const char* name) {
     return t;
 }
 
+// Allocates and clears the 450 texture slots and forgets the bound textures.
 void InitializeTextureArray(void) {
     gRenderTargetTex = 0;
     gBoundLightmapTex = 0;
@@ -478,6 +490,7 @@ GXTex* drCreateTexture(const GXTexDesc* d, const char* name) {
     return t;
 }
 
+// Frees the palette tables and the slot, clearing the bound base, environment map and lightmap pointers that used it.
 void ReleaseTextureResources(GXTex* t) {
     if (t->uses && gLastFinishedFrame - t->lastFrame >= (u32)-0x100) {
         WaitGxFrame();
@@ -513,6 +526,8 @@ GXTex* LoadTextureHandle(void) { return AllocateTextureSlot("handle"); }
 
 void drReleaseTexture(GXTex* t) { ReleaseTexture(t); }
 
+// Binds a base texture to TEXMAP0 (and its alpha companion to TEXMAP1), loading the TLUTs 0 and 1, and sets the blend
+// mode and alpha reference from it.
 void LoadTextureObject(GXTex* t, int unused) {
     ResetVertexFormatState();
     gBoundBaseTex = t;
@@ -534,6 +549,7 @@ void LoadTextureObject(GXTex* t, int unused) {
     gGxTexState.base2 = t->hasAlpha;
 }
 
+// Binds an environment map to TEXMAP2 (alpha companion to TEXMAP4); a paletted one is a fatal error.
 void LoadEnvironmentMapTexture(GXTex* t) {
     gBoundEnvMap = t;
     if (t->lut) {
@@ -548,6 +564,7 @@ void LoadEnvironmentMapTexture(GXTex* t) {
 
 void drReloadEnvMap(void) { LoadEnvironmentMapTexture(gBoundEnvMap); }
 
+// Binds a lightmap to TEXMAP3 with clamped wrapping; one with alpha or a palette is a fatal error.
 void BindLightmapTexture(GXTex* t) {
     gBoundLightmapTex = t;
     if (t->hasAlpha) {
@@ -560,6 +577,8 @@ void BindLightmapTexture(GXTex* t) {
     GXLoadTexObj(&t->obj, GX_TEXMAP3);
 }
 
+// Flushes the texture data and tables from the cache (redoing the palette conversion) and invalidates the GX texture
+// cache.
 void FlushTextureData(GXTex* t) {
     if (t->data && t->dataSize) {
         DCFlushRange(t->data, t->dataSize);
@@ -581,6 +600,7 @@ void SetRenderTargetTexture(GXTex* t) {
     gRenderTargetTex = t;
 }
 
+// Copies the frame buffer into the render target texture, then forgets the target.
 void CopyEfbToRenderTarget(void) {
     UpdateGxDrawState();
     GXTexObj* texture_obj = &gRenderTargetTex->obj;
@@ -621,6 +641,8 @@ static inline void BlendRun(u32* dst_pixel, u32* first_pixel, u32* second_pixel,
     }
 }
 
+// Writes a mix of the texel data of a and b into dst, a byte at a time: (a * (256 - k) + b * k) >> 8 with k = 256 *
+// t, over width * height / 2 words (it expects 16-bit textures).
 void BlendTextures(GXTex* dst, GXTex* a, GXTex* b, f32 t) {
     u32* dst_pixel;
     u32* first_pixel;
@@ -637,6 +659,7 @@ void BlendTextures(GXTex* dst, GXTex* a, GXTex* b, f32 t) {
     BlendRun(dst_pixel, first_pixel, second_pixel, n, __cvt_fp2unsigned(256.0f * t));
 }
 
+// Writes one texel of an I4 texture (format 0): the low byte of color, high nibble.
 void SetTexturePixelI4(GXTex* t, int x, int y, u32 color) {
     int w;
     int fmt = GXGetTexObjFmt(&t->obj);
@@ -654,6 +677,7 @@ void SetTexturePixelI4(GXTex* t, int x, int y, u32 color) {
     }
 }
 
+// Reads one texel of an I4 (format 0) or RGBA8 (format 6) texture as a packed 32 bit value; other formats give 0.
 u32 ReadTexturePixel(GXTex* t, int x, int y) {
     int fmt = GXGetTexObjFmt(&t->obj);
     int w = GXGetTexObjWidth(&t->obj);

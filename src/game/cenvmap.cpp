@@ -56,8 +56,10 @@ ValMatrix gEnvMapFrame;
 
 extern "C" {
 
+// Only mode 2 draws the surrounding terrain and objects into the map.
 int EnvMapSkipsObjectCapture(void) { return gEnvMapMode != 2; }
 
+// Debug view: draws a square of colour 0 and then the render target as a 256 by 256 square at (50, 50).
 void DrawEnvMapPreview(s32 rt) {
     s32 tex[2] = {-1, rt};
     u32 colors[2] = {0, 0xFFFFFFFF};
@@ -98,6 +100,9 @@ void DrawEnvMapPreview(s32 rt) {
 // Picks (and blends) the sky band for a view direction.
 }
 extern "C" {
+// Takes the view direction's elevation (0 to 90 degrees, from -y) and blends the two imapN.tex bands around it into
+// imap.tex, which becomes the bound environment map. At or above the last band it uses the last one; below the first
+// band the blend weight is clamped to 0, so it is band 0.
 void SelectSkyTextureByElevation(ValVec3 dir) {
     f32 m = PSVECMag(&dir);
     m = MaxF(m, 0.001f);
@@ -124,6 +129,10 @@ void SelectSkyTextureByElevation(ValVec3 dir) {
 
 /* Helper name unproven */
 
+// Draws the car environment texture as a quad turned to the light's heading. Unless the camera frame's z axis is
+// nearly vertical (|f->rot.z.y| of 0.999 or more), it picks the sky band for the direction from f to the position v
+// and uses a level frame whose z axis points from v back toward f; otherwise it picks the band for a level direction
+// and uses the world frame. out is that frame (with its x axis negated) or the identity.
 void DrawEnvMapSky(const ValVec3* v, const ValMatrix* f, ValMatrix* out) {
     if (FAbs(f->rot.z.y) < 0.999f) {
         ValVec3 d;
@@ -180,6 +189,8 @@ void DrawEnvMapSky(const ValVec3* v, const ValMatrix* f, ValMatrix* out) {
 }
 
 /* Helper name unproven */
+// Projects a world point onto the map: the direction from the frame's origin, normalised in the frame's space (length
+// at least 0.01), then x / (1 + y) and z / (1 + y), scaled by 256 / 3.46.
 static inline void EnvProject(const ValMatrix* m, const ValVec3& w, ValVec3& d, f32& sx, f32& sy) {
     InverseTransformPoint(&d, w, m);
     {
@@ -237,6 +248,8 @@ void DrawEnvironmentRings(ValMatrix* m) {
 
 // Object silhouettes: a camera-facing w x h quad over each of the n points.
 
+// Draws each point as a quad 2 * w wide and h high, turned to face gEnvMapFrame.pos; points within 0.1 of it in x
+// and z are skipped.
 void DrawEnvMapTreeBatch(s32 tex, const ValVec3* pts, u32 stride, int n, f32 w, f32 h) {
     if (tex != gEnvMapObjectTexture) {
         gEnvMapObjectTexture = tex;
@@ -296,6 +309,7 @@ void DrawEnvMapTrees(const ValMatrix* cam, const ValMatrix* m) {
     EndTexturedDraw();
 }
 
+// In mode 2 only: draws the nearby trees and the rings from 0.5 above the position, with destination alpha 90.
 void DrawEnvironmentRingsAtPosition(const ValVec3* position, const ValMatrix* cam, ValMatrix* m) {
     if (EnvMapSkipsObjectCapture() == 0) {
         SetGxAlphaUpdate(1);
@@ -308,6 +322,8 @@ void DrawEnvironmentRingsAtPosition(const ValVec3* position, const ValMatrix* ca
     }
 }
 
+// Redraws the 256 by 256 map on every second call (it toggles once per call): the sky and, when objects is set (mode
+// 2 only), the surroundings.
 void RenderEnvMap(const ValMatrix* cam, const ValVec3* position, int objects) {
     BeginRenderTarget(gEnvMapRenderTarget);
     if (gDrawEnvMapThisFrame) {
@@ -332,6 +348,8 @@ void RenderEnvMap(const ValMatrix* cam, const ValVec3* position, int objects) {
     gDrawEnvMapThisFrame = gDrawEnvMapThisFrame == 0;
 }
 
+// Loads cenvmap.tex (shwenv.tex in mode 1), ambmap.tex, imap.tex and every imapN.tex (N below 90 that exists), and
+// creates the 256 by 256 render target.
 void LoadEnvironmentMaps(int mode) {
     char buf[32];
     gEnvMapMode = mode;
