@@ -58,6 +58,13 @@ class Window;
 // Saves the viewport and sets a new one; the destructor restores it (mrender.cpp).
 #include "game/viewport.h"
 #include "game/floatops.h"
+#include "game/binding.h"
+#include "game/swfanim.h"
+#include "game/dynotex.h"
+#include "game/keycode.h"
+#include "game/uistyle.h"
+#include "game/uilists.h"
+#include "game/math_types.h"
 
 struct RotatingChoiceDescriptorNew;
 // value as a fraction of span, kept between 0 and 1, times screen.
@@ -68,7 +75,6 @@ static inline float MapScopeNew(float screen, float value, float span) {
     return Lerp(0.0f, screen, fraction);
 }
 // Anonymous widget-class fragment; no recovered TU or data ownership claim.
-#include "game/binding.h"
 typedef char BindingSize16[sizeof(Binding) == 16 ? 1 : -1];
 
 // Observed canvas member only; this prefix does not establish the complete widget size.
@@ -164,10 +170,6 @@ extern "C" {
 
 
 
-#include "game/swfanim.h"
-#include "game/dynotex.h"
-#include "game/keycode.h"
-
 
 extern "C" {
 void CopyClipBounds(const gxCanvas* self, gxClipRect* out);
@@ -214,7 +216,6 @@ extern "C" {
 }
 
 
-#include "game/uistyle.h"
 extern "C" {
 }
 
@@ -305,8 +306,6 @@ void RefreshNavSelection(UIWidget*);
 
 
 struct RollingRow;
-#include "game/uilists.h"
-#include "game/math_types.h"
 #ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC
 typedef char CycleListSize28_391[sizeof(CycleList) == 28 ? 1 : -1];
 #endif

@@ -53,6 +53,8 @@
 #include "game/keycode.h"
 #include "game/joy.h"
 #include "game/trackmod.h"
+#include "game/menucustomview.h"
+#include "game/viewport.h"
 
 extern UIObjectsImpl* gAchievementViewObjects;
 extern bool gAchViewShown;
@@ -94,8 +96,6 @@ struct TrophySizes {
 
 extern const TrophySizes gTrophySizes = {0.75f, 0.8f, 0.85f, 0.95f, 1.0f};
 extern const MenuDesc gTrophyPopupMenu = {"ep_trophy.lyt", 0, 0, 0, 0};
-
-#include "game/menucustomview.h"
 
 extern u8 gAchievementDemo;     // demo: show every category one step ahead
 extern f32 gTrophyAngle;     // trophy spin angle
@@ -644,8 +644,6 @@ inline void smooth_trophy_view_direction(Mat3* rot, ValVec3* out, const ValVec3*
 }
 
 }  // extern "C"
-
-#include "game/viewport.h"
 
 UIObjectsImpl* gAchievementViewObjects;
 f32 gTrophyAngle;

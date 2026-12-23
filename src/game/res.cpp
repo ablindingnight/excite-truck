@@ -41,6 +41,7 @@ extern "C" {
 struct ResEntry;
 
 #include "game/asyncresset.h"
+#include "game/asyncres.h"
 
 
 
@@ -220,8 +221,6 @@ inline void ResourceSet::Unload(void) {
     }
     loaded = 0;
 }
-
-#include "game/asyncres.h"
 
 inline s32 AsyncResource::Start(void) const { return entry->offset + set->hdr.baseOffset; }
 

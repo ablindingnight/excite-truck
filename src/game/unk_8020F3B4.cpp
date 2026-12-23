@@ -39,6 +39,9 @@
 #include "game/simplearray.h"
 #include "game/dashhelper.h"
 #include "game/v2ops.h"
+#include "game/ilayout.h"
+#include "game/replay.h"
+#include "game/loading.h"
 // One saved event selection: 64 entries per identity, four identities.
 // SetTrackMusicEntry writes both strings; mode 0 is off and 1 is shuffled.
 struct TrackMusicEntry {
@@ -410,7 +413,6 @@ void MarkRaceMusicReady(RaceSetup* setup) {
 }
 
 }  // extern "C"
-#include "game/ilayout.h"
 
 extern "C" void ShutdownTrackMusic(void) {
     SetMp3Volume(0.0f);
@@ -423,8 +425,6 @@ extern "C" void ShutdownTrackMusic(void) {
     delete gTrackMusicGoalLineSound;
     gTrackMusicGoalLineSound = 0;
 }
-#include "game/replay.h"
-#include "game/loading.h"
 extern "C" {
 extern unsigned char gTrackMusicSongCountChanged;
 extern unsigned char gTrackMusicRequestSuppressionEnabled;

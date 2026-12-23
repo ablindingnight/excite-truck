@@ -82,6 +82,10 @@
 #include "game/rpacket.h"
 #include "game/trailevent.h"
 #include "game/roadsound.h"
+#include "game/surftype.h"
+#include "game/springcar.h"
+#include "game/idriver.h"
+#include "game/ptrint.h"
 
 // Two tuning values set together.
 struct F32Pair {
@@ -840,11 +844,6 @@ void CarBody::PostRace(void) {
         }
     }
 }
-
-#include "game/surftype.h"
-#include "game/springcar.h"
-#include "game/idriver.h"
-#include "game/ptrint.h"
 
 extern "C" {
 void UpdatePlayerCarControls(void);

@@ -125,6 +125,7 @@ struct ArtList : DynamicSimpleArray<ArtAnimEntry> {
 #include "game/artplayer.h"
 #include "game/ease.h"
 #include "game/round.h"
+#include "game/getenum.h"
 
 
 extern "C" {
@@ -251,8 +252,6 @@ static inline void AxisQuat(Quat* q, const ValVec3& axis) {
         q->w = 1.0f;
     }
 }
-
-#include "game/getenum.h"
 
 ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
     ValueNode* elems[64];

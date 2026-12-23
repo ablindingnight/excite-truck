@@ -30,6 +30,9 @@
 #include "game/dashhelper.h"
 #include "game/lerpv2.h"
 #include "game/strcopy.h"
+#include "game/round.h"
+#include "game/safedelete.h"
+#include "game/layoutoffset.h"
 
 extern "C" {
   // screen height
@@ -92,9 +95,6 @@ static inline void StrCat(char* dest, int capacity, const char* src) {
         SafeStrCopy(dest, src, capacity);
     }
 }
-
-#include "game/round.h"
-#include "game/safedelete.h"
 
 extern "C" {
 
@@ -1227,8 +1227,6 @@ void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, int just) {
 }
 
 }  // extern "C"
-
-#include "game/layoutoffset.h"
 
 LayoutOffset::LayoutOffset(f32 dx, f32 dy) {
     ox = gOverlayOffsetX;

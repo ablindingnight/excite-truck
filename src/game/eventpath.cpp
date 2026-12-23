@@ -28,6 +28,7 @@ struct HighScore;
 #include "game/pathcareer.h"
 #include "game/haschild.h"
 #include "game/evemode.h"
+#include "game/strcopy.h"
 
 
 // HighScore: game/highscore.h.
@@ -70,8 +71,6 @@ static inline int FindByName(const A& items, const char* name) {
     }
     return -1;
 }
-
-#include "game/strcopy.h"
 
 // Switches to the career event set, returning the previous mode so LeaveEves can restore it.
 static inline int EnterCareerEves(void) {

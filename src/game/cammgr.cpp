@@ -63,6 +63,9 @@ struct IdealLineRes;
 
 // A position on the ideal line: the segment and how far along it.
 #include "game/ilpos.h"
+#include "game/ease.h"
+#include "game/dot.h"
+#include "game/v2.h"
 
 extern "C" {
   // Start longitude on the ideal line; a negative argument selects the default lead time.
@@ -132,8 +135,6 @@ void InitializeShakeEntries(void) {
         entry++;
     }
 }
-
-#include "game/ease.h"
 
 void UpdateCamShake(CamShake* s, s32 now, int paused) {
     if (paused) {
@@ -1207,9 +1208,6 @@ int HandleCameraZoomEvent(const void* event_data) {
 }  // extern "C"
 
 // Folded degree/radian constants (the initialisers are dynamic in the original, so they load these).
-
-#include "game/dot.h"
-#include "game/v2.h"
 
 // .sdata2 constants the start-up code reads (0x80563CF4-0x80563D08).
 

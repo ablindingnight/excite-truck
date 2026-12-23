@@ -57,6 +57,12 @@ inline UIImage::~UIImage(void) {}
 
 #include "game/locstring.h"
 #include "game/binding.h"
+#include "game/uitable.h"
+#include "game/strcopy.h"
+#include "game/keycode.h"
+#include "game/optionvalue.h"
+#include "game/floatvalue.h"
+#include "game/window.h"
 
 extern "C" void SetWindowStyle(Window* win, int style_index, const UIContext* style);
 extern "C" void UIPlayVideo(const char* movie);
@@ -100,8 +106,6 @@ extern "C" int gUILastFrameTime;
 extern "C" float gUIFrameTime;
 extern "C" int gUIMode;
 
-#include "game/uitable.h"
-
 // One button-sound slot with four voices for overlapping plays.
 struct UISoundSlot {
     const char* bank;
@@ -128,9 +132,6 @@ static inline void SetSound(UISoundSlot* slot, const char* bank, float volume) {
     slot->volume = volume;
     memset(slot->voices, 0, sizeof(slot->voices));
 }
-
-#include "game/strcopy.h"
-#include "game/keycode.h"
 
 // UIBegin: mode 0 = lite (only the two lite arrows), 1 = arcade-style sounds, else race-day sounds.
 extern "C" void UIBeginMode(int mode) {
@@ -554,9 +555,6 @@ public:
     }
 };
 
-#include "game/optionvalue.h"
-
-#include "game/floatvalue.h"
 
 struct DefaultBinding : Binding {
     DefaultBinding() {
@@ -1109,8 +1107,6 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
     }
     gUIWidgetGroup = -1;
 }
-
-#include "game/window.h"
 
 extern "C" const char* gLastMappedLayoutName;
 

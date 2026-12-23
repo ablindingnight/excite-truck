@@ -101,6 +101,32 @@ class CarBody;
 struct ArtXform;  // artanim.cpp
 #include "game/artplayer.h"
 #include "game/stopsound.h"
+#include "game/fixedstr.h"
+#include "game/clamp01.h"
+#include "game/round.h"
+#include "game/textelem.h"
+#include "game/layoutart.h"
+#include "game/cartypes.h"
+#include "game/stunttype.h"
+#include "game/idealline.h"
+// Layout elements (see ovlayout.cpp).
+#include "game/artelem.h"
+#include "game/raceresultentry.h"
+#include "game/vec3_inl.h"
+#include "game/carlisten.h"
+#include "game/physlistener.h"
+// One line of the stunt summary on the results screen.
+#include "game/stuntdisp.h"
+#include "game/rmtx.h"
+#include "game/body.h"
+#include "game/floor.h"
+#include "game/configroot.h"
+#include "game/partemit.h"
+#include "game/mathutil.h"
+// One named value the results animation can show: 1 = text, 2 = int, 3 = signal, 4 = model.
+#include "game/valuebinding.h"
+#include "game/tableref.h"
+#include "game/dot.h"
 
 
 
@@ -117,31 +143,13 @@ static inline void SafeDelete(T*& p) {
 }
 
 
-#include "game/fixedstr.h"
-#include "game/clamp01.h"
-#include "game/round.h"
-#include "game/textelem.h"
-#include "game/layoutart.h"
-#include "game/cartypes.h"
-#include "game/stunttype.h"
-#include "game/idealline.h"
-
-
-// Layout elements (see ovlayout.cpp).
-#include "game/artelem.h"
-#include "game/raceresultentry.h"
-#include "game/vec3_inl.h"
 
 // Race event listeners BetaMaster registers itself with.
 
 // A stunt reported by the stunt system.
 
 
-#include "game/carlisten.h"
 
-
-
-#include "game/physlistener.h"
 
 struct CoinCar {
     u8 active;     // offset 0x0
@@ -299,14 +307,8 @@ struct CarResult {
     u8 dnf;            // offset 0x34
 };
 
-// One line of the stunt summary on the results screen.
-#include "game/stuntdisp.h"
-
 class StuntLine;
 class StuntList;
-
-#include "game/rmtx.h"
-#include "game/body.h"
 
 // A point or invincibility token placed by the pickup system; spins once it is live.
 
@@ -419,8 +421,6 @@ public:
 
 static inline int SlowMotion(void) { return GetPhysicsSpeedMode() == kPhysicsSlowMotion; }
 static inline f32 FrameDt(void) { return (SlowMotion() ? GetSlowMotionScale() : 1.0f) * (1.0f / 59.94f); }
-
-#include "game/floor.h"
 
 class StuntEvent : public StuntDisplay {
 public:
@@ -833,10 +833,6 @@ public:
     s32 tex[3];          // offset 0xB4
 };
 
-
-#include "game/configroot.h"
-#include "game/partemit.h"
-#include "game/mathutil.h"
 
 extern "C" {
 }
@@ -2205,9 +2201,6 @@ inline BetaMaster::~BetaMaster(void) {
     ShutdownRings();
 }
 
-// One named value the results animation can show: 1 = text, 2 = int, 3 = signal, 4 = model.
-#include "game/valuebinding.h"
-
 
 
 // Creates one finish animation.
@@ -2288,8 +2281,6 @@ inline void FinishAnimation::Setup(void) {
     noBonusSnd = CreateSound2D("pr_score_nobonus.sfx", kSndClassCountdown);
     transitionSnd = CreateSound2D("pr_transition.sfx", kSndClassCountdown);
 }
-
-#include "game/tableref.h"
 
 class Trigger;
 
@@ -3078,8 +3069,6 @@ inline Color LerpColor(Color a, Color b, f32 t) {
     ((u8*)&c)[3] = Lerp(((u8*)&a)[3], ((u8*)&b)[3], t);
     return c;
 }
-
-#include "game/dot.h"
 
 inline Palette* Pickup::GetPalette(void) { return &((Palette*)colors)[kind + which]; }
 

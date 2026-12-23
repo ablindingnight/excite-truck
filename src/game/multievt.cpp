@@ -39,6 +39,7 @@ const char* gLastMpDifficultyKey = "last_mp_difficulty";
 #include "game/statstable.h"
 #include "game/eventtype.h"
 #include "game/mathutil.h"
+#include "game/keycode.h"
 
 struct NameEntry {
     s32 id;
@@ -117,8 +118,6 @@ struct EvPick {
     s32 eve;           // offset 0x4
     const char* name;  // offset 0x8
 };
-
-#include "game/keycode.h"
 
 // The preview movie of a track environment.
 inline void MoviePath(char* buf, const char* env);

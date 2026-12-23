@@ -58,6 +58,9 @@ struct CarIconTable;
 #include "game/simplearray.h"
 #include "game/evemode.h"
 #include "game/keycode.h"
+#include "game/statchoice.h"
+#include "game/mathutil.h"
+#include "game/statistic.h"
 
 // The HUD groups the stunt-records screen hides, a menu state built and torn down on the screen's stack
 // (gFriendlyNames points at it).
@@ -173,10 +176,6 @@ RecordLine::RecordLine(void) {
 
 
 
-#include "game/statchoice.h"
-#include "game/mathutil.h"
-
-#include "game/statistic.h"
 
 
 extern "C" {

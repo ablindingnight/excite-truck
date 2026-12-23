@@ -67,6 +67,17 @@
 #include "game/stopsound.h"
 #include "game/dashhelper.h"
 #include "game/v2ops.h"
+#include "game/floor.h"
+#include "game/vec3_inl.h"
+#include "game/carbody.h"
+// Interval timer on the race clock (0x8001DAE0..): length, start time.
+#include "game/timer.h"
+#include "game/cartypes.h"
+#include "game/artplayer.h"
+#include "game/resultscreen.h"
+#include "game/raceresultentry.h"
+#include "game/ease.h"
+#include "game/valuebinding.h"
 
 const char* GetTrackResourceFileName(void);
 extern "C" {
@@ -85,9 +96,6 @@ static inline int ClampI(int x, int lo, int hi) {
     }
     return hi;
 }
-#include "game/floor.h"
-#include "game/vec3_inl.h"
-#include "game/carbody.h"
 
 // One gate: two posts on the ground plane, an optional ring height.
 // The two end posts of a gate.
@@ -161,10 +169,6 @@ struct Tune {
         return LerpRange(0.0f, timeBonusLen, timeBonus, 0.0f, t - timeBonusStartT);
     }
 };
-
-// Interval timer on the race clock (0x8001DAE0..): length, start time.
-#include "game/timer.h"
-#include "game/cartypes.h"
 
 extern Tune gZoneTuning;
 struct Stats {
@@ -357,8 +361,6 @@ struct GateHit {
 
 // Plays a list of art animations (artanim.cpp); allocated with the "ArtAnimManager" tag.
 struct ArtXform;  // artanim.cpp
-#include "game/artplayer.h"
-#include "game/resultscreen.h"
 
 static inline void InitText(char* text) {
     memset(text, 'z', 3);
@@ -565,9 +567,6 @@ struct Wrap {
 
 extern "C" Gate* FindGateBefore(ZoneLevel* level_data, f32 path_distance);
 extern "C" u32 GetZoneLevelColor(u32 i);
-
-#include "game/raceresultentry.h"
-#include "game/ease.h"
 
 // Ideal-path walker from the track map unit (0x801352B8..).
 struct IdealLineRes;
@@ -2344,7 +2343,6 @@ inline void ZoneMaster::LoadOverlays(void) { hud.Open(); }
 
 inline void ZoneHud::Reset(void) { ResetState(); }
 
-#include "game/valuebinding.h"
 // A HUD value binding for ArtAnimManager::Add, built by value: the array is zero-filled and each entry copied in.
 /* Helper name unproven: the by-value builder is what the target shows (EXACT 2026-11-08); its name is a guess. */
 

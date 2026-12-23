@@ -41,6 +41,14 @@ extern "C" const s32 kStatLevelThresholds[3] = {0, 4, 7};  // stat level thresho
 
 
 #include "game/sessionscreen.h"
+// One stat bar (shared with garage.cpp).
+#include "game/statbar.h"
+#include "game/roll_strings.h"
+#include "game/vehcolor.h"
+#include "game/carstat.h"
+#include "game/strcopy.h"
+#include "game/keycode.h"
+#include "game/caruimod.h"
 
 
 // One player's joined slot ("get_player_info").
@@ -121,17 +129,7 @@ extern "C" {
 }
 
 
-// One stat bar (shared with garage.cpp).
-#include "game/statbar.h"
-#include "game/roll_strings.h"
 
-#include "game/vehcolor.h"
-
-#include "game/carstat.h"
-#include "game/strcopy.h"
-#include "game/keycode.h"
-
-#include "game/caruimod.h"
 
 
 

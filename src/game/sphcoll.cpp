@@ -40,6 +40,9 @@
 #include "game/carbody.h"
 #include "game/treehit.h"
 #include "game/masslist.h"
+#include "game/vec3_inl.h"
+#include "game/dbgdraw.h"
+#include "game/floatops.h"
 
 // Names unproven.
 
@@ -50,10 +53,6 @@ static inline RVec3 VMin(const ValVec3& a, const ValVec3& b) {
 static inline RVec3 VMax(const ValVec3& a, const ValVec3& b) {
     return RVec3(MaxF(a.x, b.x), MaxF(a.y, b.y), MaxF(a.z, b.z));
 }
-
-#include "game/vec3_inl.h"
-#include "game/dbgdraw.h"
-#include "game/floatops.h"
 
 extern "C" void OnCarHitStaticObject(u8* p, const RVec3* contact_point, void* f, const RVec3* impulse);
 

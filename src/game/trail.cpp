@@ -36,6 +36,7 @@ struct PartSys;
 
 #include "game/mtx33.h"
 #include "game/vec3_inl.h"
+#include "game/mat3_inl.h"
 
 // Ground-mark particle system description.
 struct PaintDesc {
@@ -124,8 +125,6 @@ static inline void Wrap(f32& v, f32 step) {
 }
 
 typedef Mat3 TBasis;
-
-#include "game/mat3_inl.h"
 
 class TrailSys {
 public:

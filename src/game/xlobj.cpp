@@ -49,14 +49,14 @@ s32 GetRoadOpacityTexture(void);
 #include "game/scopetimer.h"
 
 #include "game/blockalloc.h"
+#include "game/xlobj.h"
+#include "game/trigf.h"
 
 // The road texture matrix: world x/z (2048 units) to texture u/v around the centre.
 static inline void LoadRoadTexMtx(void) {
     f32 m[2][4] = {{1.0f / 2048, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 1.0f / 2048, 0.5f}};
     LoadTextureMatrix(2, m);
 }
-
-#include "game/xlobj.h"
 
 
 
@@ -565,8 +565,6 @@ Shadow* CreateShadowEntry(ValueNode* node, const ValMatrix* object_frame) {
     gXLObjectCount++;
     return shadow;
 }
-
-#include "game/trigf.h"
 
 void AllocTreeShadowList(int n) { gTreeShadowList = new ("treeshdwlst") DynamicSimpleArray<Shadow>(n, "treeshdwlst"); }
 

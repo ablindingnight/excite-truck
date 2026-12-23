@@ -47,6 +47,10 @@ class Window;
 #include "game/simplearray.h"
 #include "game/eventtype.h"
 #include "game/keycode.h"
+#include "game/statistic.h"
+// A set of named textures, one of which is drawn at a time (gart.cpp).
+#include "game/dynotex.h"
+#include "game/sessionscreen.h"
 
 extern "C" {
 void ShowEventRecordsMenu(int event, int difficulty);
@@ -750,8 +754,6 @@ void PlaySlotUnlockAnimation(void) {
 
 }  // extern "C"
 
-#include "game/statistic.h"
-
 
 
 
@@ -885,9 +887,6 @@ public:
 };
 
 }  // namespace
-
-// A set of named textures, one of which is drawn at a time (gart.cpp).
-#include "game/dynotex.h"
 
 
 
@@ -1122,8 +1121,6 @@ void LoadEvPathAssets(void) { LoadScreenAssets(); }
 void FreeEvPathAssets(void) { FreeEvPathUIObjects(); }
 
 }  // extern "C"
-
-#include "game/sessionscreen.h"
 
 const char* GetCareerCompletedReason(void);
 

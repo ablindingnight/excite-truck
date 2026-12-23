@@ -51,6 +51,12 @@
 // The 3D car view (caruimod.cpp).
 #include "game/caruimod.h"
 #include "game/pathcareer.h"
+#include "game/strcopy.h"
+#include "game/carstat.h"
+#include "game/keycode.h"
+#include "game/heapmark.h"
+#include "game/mathutil.h"
+#include "game/clamp01.h"
 
 
 // Two (0, 2) value pairs built by the constructor.
@@ -117,8 +123,6 @@ static inline void FreeIconPool(CarIconTable* pool) {
 
 
 
-#include "game/strcopy.h"
-
 
 // Animated slot: shown value chases the selected one.
 struct SlotAnim {
@@ -153,9 +157,6 @@ struct CarEntry {
     u32 value;             // offset 0x10
 };
 
-#include "game/carstat.h"
-#include "game/keycode.h"
-
 BOOL GetUnlockReq(const char* name, s32* races_run, s32* aaas);
 
 // The stat panel: the car's stats, one bar and caption per stat.
@@ -183,8 +184,6 @@ int CarChoose2bMenuCallback(int* item) { return PollFrontEndSelectionMenu(item);
 }  // extern "C"
 
 
-#include "game/heapmark.h"
-
 extern "C" {
 void ShowCarTuneMenu(const char* chassis);
 int ConfirmGarageCar(int);
@@ -192,10 +191,6 @@ int PickRandomGarageCar(int);
 }
 void CarStatsInit(void);
 void CarStatsShutdown(void);
-
-#include "game/strcopy.h"
-#include "game/mathutil.h"
-#include "game/clamp01.h"
 
 namespace {
 

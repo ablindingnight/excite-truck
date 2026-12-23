@@ -47,6 +47,7 @@
 #include "game/dbgdraw.h"
 #include "game/carlayout.h"
 #include "game/roadsound.h"
+#include "game/flagguard.h"
 
 void FlagsInit(void);
 void FlagsShutdown(void);
@@ -322,8 +323,6 @@ int FindEve(int* out_track, int* out_eve, const char* name) {
     }
     return found;
 }
-
-#include "game/flagguard.h"
 
 // The developers' name, from its "direct_to_track:" messages (Excitebike's twin prints the same). Was DirectToTrack.
 // Launch one eve without the menus: gDirectToTrackName picks it ("$" or "@" prefix = contest name, otherwise a

@@ -26,6 +26,8 @@
 #include "game/clamp01.h"
 #include "game/vec3_inl.h"
 #include "game/nearzero.h"
+// Shared easing for the camera height and zoom terms.
+#include "game/ease.h"
 
 extern f32 gCamLiftParams[];
 
@@ -145,9 +147,6 @@ f32 CalculateViewAngleScale(const CamRec* p, f32* scale) {
     }
     return fov;
 }
-
-// Shared easing for the camera height and zoom terms.
-#include "game/ease.h"
 
 // Applies the player's event zoom: lowers the eye according to the tracked height,
 // then increases its distance from the target as the zoom eases in.

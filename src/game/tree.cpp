@@ -80,6 +80,8 @@ struct TreeRec {
 #include "game/safedelete.h"
 #include "game/vecmul.h"
 #include "game/vec3_inl.h"
+#include "game/preload.h"
+#include "game/v2.h"
 
 // The arrays as stored in the file (count, then data offset).
 template <class T>
@@ -171,9 +173,6 @@ struct TRot {
     f32 scale;  // offset 0x10
 };
 
-
-#include "game/preload.h"
-#include "game/v2.h"
 
 class TreePreloader : public Preloader {
 public:

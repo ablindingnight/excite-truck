@@ -61,6 +61,10 @@ static f32 FarClip(void) { return 2250.0f; }
 #include "game/mat3_inl.h"
 #include "game/vec3_inl.h"
 #include "game/carmesh.h"
+#include "game/asyncresset.h"
+#include "game/menucustomview.h"
+// The menu state the car view sits in; it only tracks whether it is active.
+#include "game/caruimod.h"
 
 extern "C" {
 s32 mrCreateBoneVectorCommand(int a, ValVec3* p, s32 n);
@@ -367,15 +371,9 @@ void CarUIModel::DrawEfx(void) {
     }
 }
 
-#include "game/asyncresset.h"
-
 
 // The custom view: the zero-filled copy of its table is the 0x28 bytes after MenuState's.
 // Declared first: the compiler emits a unit's weak vtables in reverse declaration order.
-#include "game/menucustomview.h"
-
-// The menu state the car view sits in; it only tracks whether it is active.
-#include "game/caruimod.h"
 
 // A named async resource set shared between car views.
 struct ResourceLoader {

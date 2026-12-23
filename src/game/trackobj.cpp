@@ -71,6 +71,11 @@ struct PlacedObj {
 #include "game/cartypes.h"
 #include "game/obstshape.h"
 #include "game/trailevent.h"
+#include "game/animobj.h"
+#include "game/configroot.h"
+#include "game/tableref.h"
+#include "game/mathutil.h"
+#include "game/sunelev.h"
 
 class ObjDesc;
 namespace {
@@ -191,8 +196,6 @@ struct SolBuilder {
 
 struct AnimSlot;
 
-#include "game/animobj.h"
-
 struct ShadowRef {
     ShadowRef(void) {
         h = -1;
@@ -297,10 +300,6 @@ typedef RaceCars RaceSlotList;
 
 
 
-#include "game/configroot.h"
-
-#include "game/tableref.h"
-#include "game/mathutil.h"
 
 struct EWState {
     u8 cur;   // tag given to new objects
@@ -330,7 +329,6 @@ inline StaticCollObject* NewSolObj(s32 id, s32 event, CollShape* shape, const Va
 }
 
 
-#include "game/sunelev.h"
 RVec3 gZeroSoundVelocity(0.0f, 0.0f, 0.0f);
 ObjDesc* gObjDescs;
 u8 gTrackObjectsLoading;

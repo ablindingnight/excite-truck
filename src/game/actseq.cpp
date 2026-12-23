@@ -59,6 +59,12 @@ class SurfBody;
 
 // Told when surface-changing bodies appear or disappear.
 #include "game/carlisten.h"
+// A thrown or knocked object on the track.
+#include "game/body.h"
+#include "game/clamp01.h"
+#include "game/pathmover.h"
+#include "game/gamemode.h"
+#include "game/round.h"
 
 // Told when pickup bodies appear, disappear or are hit.
 
@@ -556,10 +562,6 @@ int HasActionSequenceRumble(ActionSequence* s) {
 }  // extern "C"
 
 
-// A thrown or knocked object on the track.
-#include "game/body.h"
-#include "game/clamp01.h"
-
 extern "C" {
 }
 
@@ -768,10 +770,6 @@ public:
 
 }  // namespace
 
-#include "game/pathmover.h"
-
-#include "game/gamemode.h"
-#include "game/round.h"
 
 extern "C" {
 PathMover* CreatePathGroup(const char* object, const char* path);

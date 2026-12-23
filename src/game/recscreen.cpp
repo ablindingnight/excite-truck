@@ -31,6 +31,10 @@ struct HighScore;
 #include "game/highscore.h"
 #include "game/menustate.h"
 #include "game/keycode.h"
+#include "game/strcopy.h"
+#include "game/mathutil.h"
+#include "game/statistic.h"
+#include "game/eventtype.h"
 
 
 
@@ -92,8 +96,6 @@ void HandleRecordsMenu(void) {
 // in the records screen.
 namespace {
 #include "game/recordicon.h"
-#include "game/strcopy.h"
-#include "game/mathutil.h"
 }  // namespace
 
 // One high score row: score, grade and time text.
@@ -104,10 +106,6 @@ struct ScoreRow {
 };
 
 // HighScore: game/highscore.h.
-#include "game/vehchoice.h"
-
-#include "game/statistic.h"
-#include "game/eventtype.h"
 
 
 

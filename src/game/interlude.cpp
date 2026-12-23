@@ -66,6 +66,7 @@ class LineFollower;
 #include "game/quat.h"
 #include <math.h>
 #include "game/keycode.h"
+#include "game/getenum.h"
 
 
 // A ground-plane (x, z) vector.
@@ -235,8 +236,6 @@ struct Menu {
     s32 count;          // offset 0x8
     s32 padC;
 };
-
-#include "game/valtable.h"
 
 
 extern "C" {
@@ -593,8 +592,6 @@ InterludeEvent* AddInterludeEvent(void) {
 }
 
 ValueNode* GetInterludeEventNode(void) { return GetEvent(GetPhysicsRaceOpts()->event)->node; }
-
-#include "game/getenum.h"
 
 // Loads the interlude for this event (or the override name) from the .val file: its duration and its
 // "action" tables.

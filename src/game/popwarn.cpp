@@ -50,6 +50,7 @@
 #include "game/pathcareer.h"
 #include "game/eventpath.h"
 #include "game/carlayout.h"
+#include "game/flagguard.h"
 
 struct gArtSet;
 
@@ -610,8 +611,6 @@ int PollFrontEndSelectionMenu(int* item) { return 0; }
 
 class LocString;
 
-
-#include "game/flagguard.h"
 
 void ClearUnlockAll(void);
 void UnlockAll(void);

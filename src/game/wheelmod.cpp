@@ -51,6 +51,8 @@ struct WheelLod {
 };
 
 #include "game/shadowlod.h"  // dist holds the squared distance here
+#include "game/animslot.h"
+#include "game/animobj.h"
 
 struct WheelShadow {
     ShadowLod lods[8];  // offset 0x0
@@ -520,9 +522,6 @@ u32 CreateModelMaskFromState(u32 state) {
 
 }  // extern "C"
 
-#include "game/animslot.h"
-
-#include "game/animobj.h"
 
 
 

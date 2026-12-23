@@ -19,6 +19,12 @@
 #include "game/uicontext.h"
 #include <math.h>
 #include <string.h>
+#include "game/strcat.h"
+#include "game/uivertex.h"
+#include "game/mathutil.h"
+#include "game/clamp01.h"
+// A set of named textures, one of which is drawn at a time.
+#include "game/dynotex.h"
 
 struct StringTable;
 
@@ -36,8 +42,6 @@ static inline int NearZero(f32 x) {
     }
     return 0;
 }
-
-#include "game/strcat.h"
 
 // One picture: its texture rectangle and its size on screen.
 struct Picture {
@@ -65,10 +69,6 @@ struct TrackNode {
 };
 }  // namespace
 
-
-#include "game/uivertex.h"
-#include "game/mathutil.h"
-#include "game/clamp01.h"
 
 
 extern "C" {
@@ -410,9 +410,6 @@ const char* GArtStrippedUnknownId(void) { return "<unknown-id>"; }
 f32 GArtStrippedToFloat(int i) { return i; }
 
 }  // extern "C"
-
-// A set of named textures, one of which is drawn at a time.
-#include "game/dynotex.h"
 
 DynoTex::DynoTex(int max, int flip) {
     this->max = max;

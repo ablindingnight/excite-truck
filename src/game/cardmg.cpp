@@ -86,6 +86,10 @@ LightPart gDamagePointHelpers[13] = {
 #include "game/vecmul.h"
 #include "game/lerpmtx.h"
 #include "game/vec3_inl.h"
+#include "game/gamemode.h"
+#include "game/nearzero.h"
+#include "game/deity.h"
+#include "game/ptrint.h"
 
 
 extern "C" {
@@ -451,11 +455,6 @@ void DentBodyPoint(CarBody* car, int i, const ValVec3* push, int from, int depth
 }
 
 }  // extern "C"
-
-#include "game/gamemode.h"
-#include "game/nearzero.h"
-#include "game/deity.h"
-#include "game/ptrint.h"
 
 extern "C" {
 void InitCrashState(int car);

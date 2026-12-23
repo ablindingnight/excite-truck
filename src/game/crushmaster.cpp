@@ -103,6 +103,7 @@ extern "C" {
 #include "game/round.h"
 #include "game/textelem.h"
 #include "game/vec3_inl.h"
+#include "game/ease.h"
 
 static inline void SetLen(ValVec3* v, f32 len) {
     f32 m = PSVECMag(v);
@@ -885,8 +886,6 @@ inline int CrushMaster::GetStartPosition(Respawn* out, int idx, int c) {
     }
     return 0;
 }
-
-#include "game/ease.h"
 
 extern "C" {
 static inline void UpdateTextElementFormat(ILayout* layout, const char* from, const char* to, f32 t, const char* fmt,

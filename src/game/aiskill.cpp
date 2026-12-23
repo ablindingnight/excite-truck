@@ -58,6 +58,7 @@ struct StrengthDef {
 };
 
 #include "game/resext.h"
+#include "game/aigrid.h"
 
 extern "C" ResExt* FindIdealLineExtType0(IdealLineRes* res);
 
@@ -270,8 +271,6 @@ void HandleSkillCommand(const char* arg) {
     }
 }
 
-
-#include "game/aigrid.h"
 
 void SetDroneSpeedSettings(const RaceCars* grid, const RaceSetup*) {
     s32 cars[kRaceCarSlots];

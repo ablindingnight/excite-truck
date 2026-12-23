@@ -34,6 +34,9 @@
 #include "game/trackinst.h"
 #include "game/vec3_inl.h"
 #include "game/floatops.h"
+// Every handler's base (vtable slots 0x8-0x2C).
+#include "game/trackmod.h"
+#include "game/mat3_inl.h"
 
 // One key of a linear path (0x20).
 struct LinearKey {
@@ -213,9 +216,6 @@ struct LinearPathSlot {
     f32 timer;             // offset 0x4
 };
 
-// Every handler's base (vtable slots 0x8-0x2C). It must be included here, after the drone managers.
-#include "game/trackmod.h"
-
 class LinearPathTMH : public TrackMod {
 public:
     LinearPathTMH(void);
@@ -262,8 +262,6 @@ typedef DroneTMH<HermiteDroneMan, HermitePathData> HermiteDroneTMH;
 extern "C" {
 void AddMListObject(MList* scene, TrackInst* inst);
 }
-
-#include "game/mat3_inl.h"
 
 
 

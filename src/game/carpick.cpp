@@ -43,6 +43,10 @@ struct EventRecordRow {
 // icon in a frame. Its vtable is lbl_80345A30 (__vt__13CarIconWidget), followed in .data by the zero-filled space
 // of this unit's weak MenuState copy.
 #include "game/statchoice.h"
+#include "game/strcopy.h"
+#include "game/mathutil.h"
+#include "game/statistic.h"
+#include "game/keycode.h"
 class Statistic;
 class CarIconWidget : public MenuState {
 public:
@@ -102,8 +106,6 @@ static inline int AnyOpen(int i) {
 
 
 
-#include "game/strcopy.h"
-
 
 typedef char CarIconNameSize32[(sizeof(IconName<32>) == 32) ? 1 : -1];
 
@@ -112,11 +114,6 @@ typedef char CarIconNameSize32[(sizeof(IconName<32>) == 32) ? 1 : -1];
 
 
 
-#include "game/statchoice.h"
-#include "game/mathutil.h"
-
-#include "game/statistic.h"
-#include "game/keycode.h"
 
 extern "C" CarIconTable* LoadCarIconTable(void);
 extern "C" int SelectNextRecordsCup(int);

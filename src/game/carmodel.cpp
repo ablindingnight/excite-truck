@@ -57,6 +57,7 @@ struct CarDrawState;
 #include "game/strcat.h"
 #include "game/vecmul.h"
 #include "game/eventtype.h"
+#include "game/trigf.h"
 
 struct Joint;
 
@@ -106,8 +107,6 @@ void SetDefaultCarLighting(void) {
 CarTint* GetCarLighting(void) { return &gCarLighting; }
 
 u32* GetCarDiffuseLightColor(void) { return &gCarLighting.c1; }
-
-#include "game/trigf.h"
 
 // Reads a gauge from the car's value file: the needle pivot "x, y" (named name) and up to 8 keys "value x,y". Each key
 // gives a reading and a point the needle aims at; the angle is taken from the pivot to that point. Needs 2 keys or

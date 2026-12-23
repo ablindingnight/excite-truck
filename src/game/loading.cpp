@@ -77,6 +77,8 @@ struct RaceGoals {
 
 #include "game/grades.h"
 #include "game/strcopy.h"
+#include "game/ease.h"
+#include "game/v2.h"
 
 class LocString;
 
@@ -258,9 +260,6 @@ void LoadTipsSequence(void) {
 void LoadingStop2(void) {
     LoadingStop();
 }
-
-#include "game/ease.h"
-#include "game/v2.h"
 
 
 void GetTipsCamera(ValMatrix* out, f32* out_fov) {

@@ -43,6 +43,11 @@ class CarBody;
 #include "game/units.h"
 #include "game/vecmul.h"
 #include <math.h>
+#include "game/clamp01.h"
+#include "game/springcar.h"
+#include "game/eventtype.h"
+#include "game/vec3_inl.h"
+#include "game/nearzero.h"
 
 // One recorded replay frame (8 bytes).
 struct ReplayPkt {
@@ -89,7 +94,6 @@ template <class O> static inline void PcAddScaled(O* o, const f32* a, const f32*
     o->y = a[1] + d[1] * k;
     o->z = a[2] + d[2] * k;
 }
-#include "game/clamp01.h"
 
 
 class IDriver;
@@ -134,10 +138,6 @@ u8 gDisableLowSpeedSteeringAssist;
 u8 gAirliftEnabled;
 u8 gAirliftHeld;
 
-#include "game/springcar.h"
-#include "game/eventtype.h"
-#include "game/vec3_inl.h"
-
 
 /* Class name unproven */
 // The car's input (physdriver.cpp's PhysDriver) and the replay Recorder that stands in for it, seen through one
@@ -180,7 +180,6 @@ public:
 inline RecorderIface::~RecorderIface(void) {}
 
 #include "game/idriver_inl.h"
-#include "game/nearzero.h"
 
 class FieldSaver;
 
