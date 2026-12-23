@@ -705,16 +705,14 @@ inline void CrushMaster::Update(void) {
             SafeStrCopy(results.challenge_complete_2, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_2"), 0x14);
             SafeStrCopy(results.complete, "", 0x14);
         }
-        {
-            f32 left = endTime - now;
-            left = MaxF(0.0f, left);
-            f32 mag = __fabs(left);
-            if (mag <= FLT_EPSILON && AliveAI() > 0) {
-                SafeStrCopy(results.complete, GetLocalizedString("ResultsOverlay:TIMED_OUT"), 0x14);
-                SafeStrCopy(results.challenge_complete_1, "", 0x14);
-                SafeStrCopy(results.challenge_complete_2, "", 0x14);
-                Finish(now);
-            }
+        f32 left = endTime - now;
+        left = MaxF(0.0f, left);
+        f32 mag = __fabs(left);
+        if (mag <= FLT_EPSILON && AliveAI() > 0) {
+            SafeStrCopy(results.complete, GetLocalizedString("ResultsOverlay:TIMED_OUT"), 0x14);
+            SafeStrCopy(results.challenge_complete_1, "", 0x14);
+            SafeStrCopy(results.challenge_complete_2, "", 0x14);
+            Finish(now);
         }
     } else if (!kill_message_timer.Active()) {
         CrushCar* player_car = &cars[GetPlayerCarIndex(0)];
@@ -1113,12 +1111,10 @@ inline void CrushTarget::PickTarget(int car, f32 base, f32 max_angle, f32 min_an
         pos.y = rec->mtx.pos.z;
         dir.SetXZ(rec->mtx.rot.z);
 
-        {
-            f32 len = sqrt(Len2(dir.x, dir.y));
-            if (!(FAbs(len) <= FLT_EPSILON)) {
-                f32 k = dist / len;
-                ScaleVector2f(&dir, &dir, k);
-            }
+        f32 len = sqrt(Len2(dir.x, dir.y));
+        if (!(FAbs(len) <= FLT_EPSILON)) {
+            f32 k = dist / len;
+            ScaleVector2f(&dir, &dir, k);
         }
         Rotate(&dir, GetRandomFloatInRange(3, DegToRad(min_angle), DegToRad(max_angle)));
         tgt.SetXZ(rec->mtx.pos);

@@ -686,39 +686,37 @@ public:
     virtual void Edit(void) {
         EditContext* edit_context;
         if (editing) {
-            {
-                CursorState ev;
-                while (PollQueuedEvent(&ev)) {
-                    edit_context = ctx;
-                    ValPoint t = ScreenToLayoutPoint(&ev);
-                    V2 drag_delta;
-                    ValPoint p = t;
-                    if (edit_context->active) {
-                        if (ev.flags & 1) {
-                            drag_delta.x = p.x - edit_context->lastX;
-                            drag_delta.y = p.y - edit_context->lastY;
-                            if (!(FAbs(drag_delta.x) <= FLT_EPSILON) ||
-                                !(FAbs(drag_delta.y) <= FLT_EPSILON)) {
-                                edit_context->moved = 1;
-                            }
-                            edit_context->active->handler->Drag(&drag_delta, edit_context->active->target);
-                        } else {
-                            if (!edit_context->moved && ev.op == 1) {
-                                edit_context->active->handler->Click();
-                            }
-                            edit_context->active = 0;
+            CursorState ev;
+            while (PollQueuedEvent(&ev)) {
+                edit_context = ctx;
+                ValPoint t = ScreenToLayoutPoint(&ev);
+                V2 drag_delta;
+                ValPoint p = t;
+                if (edit_context->active) {
+                    if (ev.flags & 1) {
+                        drag_delta.x = p.x - edit_context->lastX;
+                        drag_delta.y = p.y - edit_context->lastY;
+                        if (!(FAbs(drag_delta.x) <= FLT_EPSILON) ||
+                            !(FAbs(drag_delta.y) <= FLT_EPSILON)) {
+                            edit_context->moved = 1;
                         }
+                        edit_context->active->handler->Drag(&drag_delta, edit_context->active->target);
                     } else {
-                        EditRect* top = edit_context->HitTest(p);
-                        edit_context->hover = top;
-                        if (top && top->handler && ev.op == 0) {
-                            edit_context->active = top;
-                            edit_context->moved = 0;
+                        if (!edit_context->moved && ev.op == 1) {
+                            edit_context->active->handler->Click();
                         }
+                        edit_context->active = 0;
                     }
-                    edit_context->lastX = p.x;
-                    edit_context->lastY = p.y;
+                } else {
+                    EditRect* top = edit_context->HitTest(p);
+                    edit_context->hover = top;
+                    if (top && top->handler && ev.op == 0) {
+                        edit_context->active = top;
+                        edit_context->moved = 0;
+                    }
                 }
+                edit_context->lastX = p.x;
+                edit_context->lastY = p.y;
             }
             DrawRectangleEditor();
             DrawArtEditor();
