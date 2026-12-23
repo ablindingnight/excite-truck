@@ -1236,7 +1236,6 @@ void ShowUnlockedCarsBetweenPoints(int lo, int hi, SessionScreen* extra, u32* co
 }
 
 
-// Event screen setup: progress text ("%d/%d" of the cup's parts) and the event's title.
 }  // extern "C"
 
 // Refreshes the cup's caption: the "perfected" animation once, its style (6 when current), its "done/total"
@@ -1270,6 +1269,8 @@ static inline void RefreshCup(EvCupBar* cup_bar) {
     cup_bar->frame = GetUIObjects()->GetFrame(cup_bar->cup->Id());
 }
 
+// Starts the marker: the logo mover's Enter unless still; with a cup it sets m.vis to 0, jumps to its own position,
+// keeps it as baseX, clears the timer and refreshes the caption (RefreshCup); without a cup it sets m.vis to 1.
 inline void EvCupBar::Enter(void) {
     if (!still) {
         LogoMover::Enter();
@@ -1288,15 +1289,13 @@ inline void EvCupBar::Enter(void) {
 extern "C" {
 
 
-// Menu slot of a cup marker: the bonus slot (5) or its place in the registry.
-
 // Can the event be picked: it has a bracket that is open (or everything is unlocked).
 static inline int Selectable(EvCupBar* cup_bar) { return cup_bar->Cup() && (IsUnlockAll() || cup_bar->cup->Open()); }
 
-// The cup marker's frame: motion (unless still), caption, its menu items' visibility, the stars easing
-// toward done/not done, the highlight fade, and the end of its unlock animation.
 }  // extern "C"
 
+// The cup marker's frame: motion (unless still), caption, its menu items' visibility, the stars easing
+// toward done/not done, the highlight fade, and the end of its unlock animation.
 inline void EvCupBar::Update(void) {
     if (!still) {
         LogoMover::Update();
