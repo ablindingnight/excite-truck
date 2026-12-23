@@ -65,7 +65,7 @@ ProfWatch gProfWatches[16];
 FixedArray<s32, 16> gProfTraceSlots;
 struct ProfTraceBuffer {
     ProfTrace entries[3];
-} __attribute__((aligned(8)));
+} ALIGN(8);
 ProfTraceBuffer gProfileTraceBuffer;
 
 u64 gProfTotalTime;  // total time

@@ -666,6 +666,6 @@ void PlatExitProcess(int code) { GamePanic("PlatExitProcess(%d)", code); }
 // The indirect-texture matrix, then the texture matrix (16-byte aligned).
 namespace {
 const f32 gVideoIndTexMtx[2][3] = {{0.5f, 0.0f, 0.0f}, {0.0f, 0.0625f, 0.0f}};
-const f32 gVideoIdentityTexMtx[2][4] __attribute__((aligned(16))) =
+const f32 gVideoIdentityTexMtx[2][4] ALIGN(16) =
     {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}};
 }

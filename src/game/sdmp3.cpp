@@ -126,7 +126,7 @@ static u8 gSdDriveCacheBuffer[0x140];
 static u8 gSdDriveCacheBuffer2[0x1000];
 static Mp3Track gMp3ScannedTracks[100];  // scanned on the thread
 static Mp3Track gMp3Tracks[100];  // the main thread's copy
-static u8 gMp3ThreadStack[0x4000] __attribute__((aligned(32)));  // thread stack
+static u8 gMp3ThreadStack[0x4000] ALIGN(32);  // thread stack
 static OSMutex gMp3Mutex;
 static u8 gMp3Thread[0x328];   // OSThread
 static u8 gMp3Id3Tag[0x80];    // ID3v1 tag

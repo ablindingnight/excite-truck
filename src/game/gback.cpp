@@ -238,7 +238,7 @@ void DrawBackgroundLayer(Background* bg) {
     u32 color = ApplyTopUIAlpha(bg->tint);
     f32 w = bg->width;
     f32 h = bg->height;
-    TVtx verts[4] __attribute__((aligned(16)));
+    TVtx verts[4] ALIGN(16);
     verts[0] = CreateUIVertex(color, -w, h, dist, 0.0f, 0.0f);
     verts[1] = CreateUIVertex(color, w, h, dist, scale, 0.0f);
     verts[2] = CreateUIVertex(color, -w, -h, dist, 0.0f, scale);

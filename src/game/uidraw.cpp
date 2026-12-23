@@ -146,7 +146,7 @@ void DrawScrollingRect(f32 x, u32 color, int flags, f32 y, f32 z, f32 w, f32 h, 
                 wx1 = x1;
             }
         }
-        TVtx v[4] __attribute__((aligned(16)));
+        TVtx v[4] ALIGN(16);
         SetUIVertex(&v[0], color, wx0, wy0, z, 0.0f, 0.0f);
         SetUIVertex(&v[1], color, wx1, wy0, z, 1.0f, 0.0f);
         SetUIVertex(&v[2], color, wx0, wy1, z, 0.0f, 1.0f);
@@ -154,7 +154,7 @@ void DrawScrollingRect(f32 x, u32 color, int flags, f32 y, f32 z, f32 w, f32 h, 
         u16 idx[6] = {0, 3, 1, 0, 2, 3};
         mrDrawIndexedColorTriangles(v, 4, idx, 6);
     }
-    TVtx v[4] __attribute__((aligned(16)));
+    TVtx v[4] ALIGN(16);
     SetUIVertex(&v[0], color, x0, y0, z, 0.0f, 0.0f);
     SetUIVertex(&v[1], color, x1, y0, z, 1.0f, 0.0f);
     SetUIVertex(&v[2], color, x0, y1, z, 0.0f, 1.0f);
@@ -249,7 +249,7 @@ void DrawTextScrollingY(const char* text, GTextFont* font, f32 x, f32 y, f32 a, 
 void DrawColoredQuad(u32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 z) {
     BeginTexturedDrawWithMatrix(-1, &GetTopUIContext()->xf);
     u32 draw_color = ApplyTopUIAlpha(color);
-    TVtx vertices[4] __attribute__((aligned(16)));
+    TVtx vertices[4] ALIGN(16);
     SetUIVertex(&vertices[0], draw_color, x0, y0, z, 0.0f, 0.0f);
     SetUIVertex(&vertices[1], draw_color, x1, y0, z, 0.0f, 0.0f);
     SetUIVertex(&vertices[2], draw_color, x0, y1, z, 0.0f, 0.0f);
@@ -445,7 +445,7 @@ void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, s32 tex, f32 u0, f32 v0, f32 u
     BeginTexturedDrawWithMatrix(tex, &GetTopUIContext()->xf);
     u32 draw_color = ApplyTopUIAlpha(color);
     f32 z = 0.0f;
-    TVtx vertices[4] __attribute__((aligned(16)));
+    TVtx vertices[4] ALIGN(16);
     SetUIVertex(&vertices[0], draw_color, x, y, z, u0, v0);
     SetUIVertex(&vertices[1], draw_color, x + w, y, z, u1, v0);
     SetUIVertex(&vertices[2], draw_color, x, y - h, z, u0, v1);

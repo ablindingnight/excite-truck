@@ -365,7 +365,7 @@ inline void TruckDraw::DrawIcon(int i, f32 x, f32 y, f32 scale) {
 
 void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     SFMarker* m;
-    TVtx verts[41] __attribute__((aligned(16)));
+    TVtx verts[41] ALIGN(16);
     u16 idx[180];
     ValMatrix basis;
     V2C dir;
