@@ -55,18 +55,17 @@ public:
     s32 x;      // offset 0x4
     s32 y;      // offset 0x8
     s32 w;      // offset 0xC
+    int X(void) const { return x; }
+    int Y(void) const { return y; }
+    int W(void) const { return w; }
+    int H(void) const { return h; }
     s32 h;      // offset 0x10
     UIWidget* widget;  // offset 0x14
 };
 
 // Draws a localized string in the state's rectangle, offset by dx, dy (contmenu, uioptions).
 static inline void DrawText(const MenuState& menu, int style, int dx, int dy, const char* key, int color) {
-    int x, y, w, h;
-    h = menu.h;
-    w = menu.w;
-    y = menu.y;
-    x = menu.x;
-    DrawStyledText(style, x + dx, y + dy, 0, w, h, GetLocalizedString(key), color, 0, 1.0f);
+    DrawStyledText(style, menu.X() + dx, menu.Y() + dy, 0, menu.W(), menu.H(), GetLocalizedString(key), color, 0, 1.0f);
 }
 
 #endif

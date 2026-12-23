@@ -504,9 +504,7 @@ void ProfileTextState::Draw(void) {
     if (active) font.color = 0xFFFFFFFF;
     else {
         font.color = 0xFF000000;
-        int height = h;
-        f32 width = font.Width(text);
-        DrawColoredQuad(0xFFFFFFFF, x, y, x + width, y - (f32)height, 0.0f);
+        DrawColoredQuad(0xFFFFFFFF, x, y, x + font.Width(text), y - (f32)H(), 0.0f);
     }
     font.Draw(displayed, x, y, kProfileTextDepth);
     // Original prefix starts at sp+0x10; capacity 18 is inferred from slot names,
