@@ -522,8 +522,7 @@ void AIDriver::Reset(void) {
     times.airborne_start = -1000.0f;
     times.overheat = PickAiOverheatTime();
     obstacle_offset = 0.0f;
-    u8 on = (GetPhysicsFlags() & 0x800) && body->def.type != kCarPlayer;
-    asleep = on;
+    asleep = (GetPhysicsFlags() & 0x800) && body->def.type != kCarPlayer;
     wasAirborne = 0;
     memset(&now, 0, sizeof(now));
     now.state = deity->State();

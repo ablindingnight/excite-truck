@@ -413,8 +413,7 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
         c->eyeLift *= 0.97f;
     }
     f32 bumpv = c->eyeLift;
-    f32 v = Clamp(bumpv, 0.0f, Ft(30.0f));
-    c->eyeLift = v;
+    c->eyeLift = Clamp(bumpv, 0.0f, Ft(30.0f));
     c->pose.pos.y = c->pose.pos.y + c->eyeLift;
     UpdateCameraHeightTracking(c, &c->pose.pos, &tgt);
     SetupCameraLookAt(c->pose.pos, tgt, c, RVec3(0.0f, 1.0f, 0.0f));

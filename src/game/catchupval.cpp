@@ -93,8 +93,7 @@ void UpdateCatchupValue(void) {
             }
         }
         if (found && GetDeityCar(player_car_index)->State()->place > found->place) {
-            f32 d = CalculateRankDifference(player_car_index, id);
-            gCatchupState.dist = d;
+            gCatchupState.dist = CalculateRankDifference(player_car_index, id);
             gCatchupState.car = id;
             gCatchupState.active = gCatchupState.dist < 1000.0f;
         }

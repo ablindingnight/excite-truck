@@ -94,9 +94,8 @@ f32 ComputeCatchupAccelerationWithStop(const Motion* m) {
             if (stop <= t) {
                 f32 square = stop * stop;
                 f32 advance = m->p2 + stop * m->v2;
-                f32 p = advance + 0.5f * m->a2 * square;
                 Motion stopped_motion = *m;
-                stopped_motion.p2 = p;
+                stopped_motion.p2 = advance + 0.5f * m->a2 * square;
                 stopped_motion.a2 = 0.0f;
                 stopped_motion.v2 = 0.0f;
                 f32 r = ComputeCatchupAcceleration(&stopped_motion);

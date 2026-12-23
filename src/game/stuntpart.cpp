@@ -270,8 +270,7 @@ void UpdateStuntTrail(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
     // Grow opacity when triggered, not held and at power 0.35+; else fade; clear on wheel[2] contact or flag 8.
     if (stunt_part->power >= 0.35f && !stunt_part->hold && stunt_part->trig) {
         stunt_part->trig = 0;
-        f32 growth = MinF(stunt_part->grow + 2.0f * dt, 1.0f);
-        stunt_part->grow = growth;
+        stunt_part->grow = MinF(stunt_part->grow + 2.0f * dt, 1.0f);
         stunt_part->alpha = LerpRange(0.35f, 1.0f, 0.0f, stunt_part->grow, stunt_part->power);
     } else {
         stunt_part->grow = MaxF(stunt_part->grow - 5.0f * dt, 0.0f);

@@ -232,8 +232,7 @@ int PaintLayerWeight(short x, short z, int layer, u8 value, f32 strength) {
                 next[layer] = value;
                 for (int i = 0; i < 6; i++) {
                     f32 f = Lerp(cur[i], next[i], strength);
-                    int r = Round(f);
-                    next[i] = r;
+                    next[i] = Round(f);
                 }
                 if (locked != -1) {
                     u8 old = next[locked];

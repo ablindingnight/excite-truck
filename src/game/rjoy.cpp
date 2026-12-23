@@ -428,8 +428,7 @@ void PushRemoteTiltHistory(s32 chan) {
     Remote* r = &gRemoteControllers[chan];
     f32 lo = -DegToRad(30.0f);
     f32 hi = DegToRad(15.0f);
-    f32 a = Clamp(r->angle, lo, hi);
-    r->hist[r->histPos] = a;
+    r->hist[r->histPos] = Clamp(r->angle, lo, hi);
     r->histPos = (r->histPos + 1) % 16;
 }
 

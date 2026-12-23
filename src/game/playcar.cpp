@@ -1377,14 +1377,11 @@ void PlayerDriver::OnHit(const RVec3* dir, const RVec3* b, int kind, u8* other) 
 
 void PlayerDriver::Update(void) {
     GetPhysStats()->unk0 = 0;
-    s32 v = GetDeityCarLap(index);
-    GetPhysStats()->lap = v;
+    GetPhysStats()->lap = GetDeityCarLap(index);
     f32 a = body->driven_wheel_speed;
     GetPhysStats()->driven_wheel_speed = a;
-    f32 b = GetCarBounceX(body);
-    GetPhysStats()->bounce_x = b;
-    f32 c = GetCarBounceZ(body);
-    GetPhysStats()->bounce_z = c;
+    GetPhysStats()->bounce_x = GetCarBounceX(body);
+    GetPhysStats()->bounce_z = GetCarBounceZ(body);
 }
 
 u32 PlayerDriver::Flags(void) { return 0x20; }

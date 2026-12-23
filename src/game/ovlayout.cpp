@@ -1177,9 +1177,8 @@ void InterpolateTextElement(TextElem* out, const TextElem* from, const TextElem*
 }
 
 void InterpolateArtElement(ArtElem* out, const ArtElem* from, const ArtElem* to, f32 t) {
-    V2 position = LerpV2(from->pos, to->pos, t);
     *out = *from;
-    out->pos = position;
+    out->pos = LerpV2(from->pos, to->pos, t);
     out->u0 = Lerp(from->u0, to->u0, t);
     out->u1 = Lerp(from->u1, to->u1, t);
     out->v0 = Lerp(from->v0, to->v0, t);

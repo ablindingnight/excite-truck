@@ -282,8 +282,7 @@ void Get2DViewMatrix(ValMatrix* m) {
     if (!gIgnoreScreenScale) {
         d *= 1.0f / gWidescreenScale;
     }
-    f32 sq = gIgnoreScreenScale ? 1.0f : 1.0f / gWidescreenScale;
-    m->rot.x.x = sq;
+    m->rot.x.x = gIgnoreScreenScale ? 1.0f : 1.0f / gWidescreenScale;
     m->rot.x.y = 0.0f;
     m->rot.x.z = 0.0f;
     m->rot.y.x = 0.0f;
@@ -356,8 +355,7 @@ int BeginStripDraw(int prim) {
 extern "C" {
 
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int strip) {
-    u8 open = gStripDrawOpen && !AddStripVertex(x, y, z, u, v, color, strip);
-    gStripDrawOpen = open;
+    gStripDrawOpen = gStripDrawOpen && !AddStripVertex(x, y, z, u, v, color, strip);
 }
 
 void EndStripDraw(void) {

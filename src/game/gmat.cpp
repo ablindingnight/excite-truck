@@ -402,9 +402,8 @@ void EndGroundBatch(GMat* g, FanCell* ctx, GBatch* batch, s16 layer, f32 alpha) 
     int fade = layer == 4 && alpha < 1.0f;
     if (fade) {
         if (g->strips.HasRoom()) {
-            f32 a = 1.0f - alpha;
             GStrip* strip = g->strips.Add();
-            strip->alpha = a;
+            strip->alpha = 1.0f - alpha;
             strip->idx = idx;
         }
     }

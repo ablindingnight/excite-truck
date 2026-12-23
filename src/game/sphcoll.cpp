@@ -584,10 +584,9 @@ void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, 
     if (ProjectPointToGround(o->hint, sphere_center, &pt, &nrm, &surf, sphere_radius)) {
         f32 dx = sphere_center->x - pt.x;
         f32 dy = sphere_center->y - pt.y;
-        f32 dz = sphere_center->z - pt.z;
         dv.x = dx;
         dv.y = dy;
-        dv.z = dz;
+        dv.z = sphere_center->z - pt.z;
         f32 depth = sphere_radius - PSVECDotProduct(&nrm, &dv);
         o->VelAt(&v, &pt);
         f32 k = depth * shape->Stiff();

@@ -863,8 +863,7 @@ void* AllocFrameData(u32 size) { return AllocDynData(size); }
 void SetBlendMode(u32 blend) { gGxBlendMode = blend; }
 
 void SetGxFogColor(u8 r, u8 g, u8 b) {
-    GXColor col = CreateGXColor(r, g, b, 0);
-    gGxFog.color = col;
+    gGxFog.color = CreateGXColor(r, g, b, 0);
     gGxFog.dirty = 1;
 }
 
@@ -932,8 +931,7 @@ void SetGxViewport(s32 x, s32 y, s32 w, s32 h) {
 void ClearGxScreen(u32 color, u8 on) {
     gGxViewSetup.overlayC = on;
     gGxViewSetup.overlayZ = 1;
-    GXColor col = ConvertArgbToGxColor(color);
-    gGxViewSetup.overlay = col;
+    gGxViewSetup.overlay = ConvertArgbToGxColor(color);
 }
 
 void SetGxProjection(f32 n, f32 f, f32 fovy, f32 zoom) {

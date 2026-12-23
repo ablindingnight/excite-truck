@@ -1370,8 +1370,7 @@ void PreStepCarBody(CarBody* car) {
     } else {
         cool = heatTune.v[1];
     }
-    f32 heat = MaxF(0.0f, car->engineHeat - 0.016683351f * cool);
-    car->engineHeat = heat;
+    car->engineHeat = MaxF(0.0f, car->engineHeat - 0.016683351f * cool);
     car->usingBoost = 0;
     if (gHeatMode) {
         if (!NearZero(car->damage) && car->type == 'PCAR') {

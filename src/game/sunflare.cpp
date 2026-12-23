@@ -130,8 +130,7 @@ void FreeSunSprite(void) {
 void UpdateSunVisibility(const RVec3* sun_position, f32 depth) {
     TransformWorldToScreen(sun_position, &gSunSprite.pos);
     gSunSprite.pos.z = depth;
-    u8 vis = IsScreenPointVisible(&gSunSprite.pos, gSunSprite.radius) && UpdateVisTest(gSunSprite.obj, &gSunSprite.pos);
-    gSunSprite.visible = vis;
+    gSunSprite.visible = IsScreenPointVisible(&gSunSprite.pos, gSunSprite.radius) && UpdateVisTest(gSunSprite.obj, &gSunSprite.pos);
 }
 
 void UpdateSunFlareVisibility(FlareSet* flare_set, const RVec3* sun_position, f32 depth) {
