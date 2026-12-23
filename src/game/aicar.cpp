@@ -2248,10 +2248,7 @@ void UpdateAiCarControls(AIDriver* d) {
         brake = 0.0f;
         CarBody* c = d->body;
         f32 speed = PSVECDotProduct(&c->mtx.rot.z, &c->vel);
-        f32 hi = Mph(8.0f) + d->drive.target.speed;
-        f32 lo = Mph(3.0f) + d->drive.target.speed;
-        f32 t = Clamp(InvLerp(lo, hi, speed), 0.0f, 1.0f);
-        grip = Lerp(0.0f, 1.0f, t);
+        grip = LerpRange(Mph(3.0f) + d->drive.target.speed, Mph(8.0f) + d->drive.target.speed, 0.0f, 1.0f, speed);
         if (AbsFloat(d->drive.target.speed) <= __float_epsilon[0]) {
             brake = 1.0f;
         }

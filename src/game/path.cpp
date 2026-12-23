@@ -172,8 +172,8 @@ void SetPathFollowerTime(PathFollower* follower, f32 t) {
 int GetPathFollowerSegment(PathFollower* follower, PathKey** from, PathKey** to, f32* frac) {
     if (follower->path) {
         int i = MinI(follower->path->count - 2, follower->idx);
-        PathKey* k1 = &follower->path->keys[i + 1];
         PathKey* k0 = &follower->path->keys[i];
+        PathKey* k1 = &follower->path->keys[i + 1];
         f32 t = MinF(follower->t, k1->t);
         f32 len = MaxF(k1->t - k0->t, 0.0001f);
         f32 d = t - k0->t;

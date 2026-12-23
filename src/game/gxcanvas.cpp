@@ -582,9 +582,9 @@ void BlitAlphaSourceOver(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas
                 u16 pixel = *src_pixel++;
                 int alpha = ((pixel >> 8) & 0xF0) >> 4;
                 u32 inv_alpha = 15 - alpha;
-                u8 b = (inv_alpha * ((*dst_pixel & 0x1F) << 3) + alpha * ((pixel & 0xF) << 4)) / 15;
                 u8 r = (inv_alpha * ((*dst_pixel >> 7) & 0xF8) + alpha * ((pixel >> 4) & 0xF0)) / 15;
                 u8 g = (inv_alpha * ((*dst_pixel >> 2) & 0xF8) + alpha * (pixel & 0xF0)) / 15;
+                u8 b = (inv_alpha * ((*dst_pixel & 0x1F) << 3) + alpha * ((pixel & 0xF) << 4)) / 15;
                 *dst_pixel++ = gxPack555(r, g, b);
             } while (--n > 0);
             src_pixel += sskip;
@@ -598,9 +598,9 @@ void BlitAlphaSourceOver(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas
                 u32 inv_alpha;
                 int alpha = ((pixel >> 8) & 0xF0) >> 4;
                 inv_alpha = 15 - alpha;
-                u8 b = (inv_alpha * ((*dst_pixel & 0x1F) << 3) + alpha * ((pixel & 0xF) << 4)) / 15;
                 u8 r = (inv_alpha * ((*dst_pixel >> 8) & 0xF8) + alpha * ((pixel >> 4) & 0xF0)) / 15;
                 u8 g = (inv_alpha * ((*dst_pixel >> 3) & 0xFC) + alpha * (pixel & 0xF0)) / 15;
+                u8 b = (inv_alpha * ((*dst_pixel & 0x1F) << 3) + alpha * ((pixel & 0xF) << 4)) / 15;
                 *dst_pixel++ = gxPack565(r, g, b);
             } while (--n > 0);
             src_pixel += sskip;
@@ -634,9 +634,9 @@ void AlphaBlitCanvasTo16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas
                 pixel = *src_pixel++;
                 alpha = pixel >> 24;
                 u32 inv_alpha = 0xFF - alpha;
-                u8 b = (inv_alpha * ((*dst_pixel & 0x1F) << 3) + alpha * (pixel & 0xFF)) / 0xFF;
                 u8 r = (inv_alpha * ((*dst_pixel >> 7) & 0xF8) + alpha * ((pixel >> 16) & 0xFF)) / 0xFF;
                 u8 g = (inv_alpha * ((*dst_pixel >> 2) & 0xF8) + alpha * ((pixel >> 8) & 0xFF)) / 0xFF;
+                u8 b = (inv_alpha * ((*dst_pixel & 0x1F) << 3) + alpha * (pixel & 0xFF)) / 0xFF;
                 *dst_pixel++ = gxPack555(r, g, b);
             } while (--n > 0);
             src_pixel += sskip;
@@ -655,9 +655,9 @@ void AlphaBlitCanvasTo16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas
                 u8 dst_green = ((*dst_pixel >> 3) & 0xFC) + 1;
                 alpha = pixel >> 24;
                 inv_alpha = RemainingOpacity(alpha);
-                u32 b = ((inv_alpha * dst_blue + alpha * (pixel & 0xFF)) * 0x10101) >> 24;
                 u32 r = ((inv_alpha * dst_red + alpha * ((pixel >> 16) & 0xFF)) * 0x10101) >> 24;
                 u32 g = ((inv_alpha * dst_green + alpha * ((pixel >> 8) & 0xFF)) * 0x10101) >> 24;
+                u32 b = ((inv_alpha * dst_blue + alpha * (pixel & 0xFF)) * 0x10101) >> 24;
                 *dst_pixel++ = ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | ((b & 0xF8) >> 3);
             } while (--remaining > 0);
             src_pixel = (u32*)((u8*)src_pixel + sourceRowBytes);

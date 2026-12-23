@@ -869,8 +869,8 @@ void ResultsOverlay::DrawTimes(void) {
 
     for (i = 0; i < GetHumanPlayerCount(); i++) {
         r = GetCarInfoByOrder(i);
-        y = y0 - 54.0f * i;
         x = x0;
+        y = y0 - 54.0f * i;
         DrawSpriteWithSize(art, 0, x, y - 21.6f, 200.0f, 27.0f);
         x += 54.0f;
         if (r->params.flags & 1) {

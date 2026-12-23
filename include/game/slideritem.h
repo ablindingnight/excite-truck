@@ -6,8 +6,8 @@
 struct MenuRange {
     MenuRange(void) {}
     MenuRange(f32 a, f32 b) {
-        hi = b;
         lo = a;
+        hi = b;
     }
     f32 lo, hi;
 };

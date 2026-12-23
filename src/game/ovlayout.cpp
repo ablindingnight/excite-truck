@@ -348,11 +348,8 @@ void DrawTextElemString(const TextElem* text_elem, const char* text) {
 }
 
 void DrawGartElemPart(const GartElem* elem, gArtSet* art, int part) {
-    f32 y;
-    f32 w;
-    w = ScaleOverlayWidth(elem->w, elem->elemJust);
-    y = OverlayToScreenY(elem->pos.y);
-    DrawArtPictureRect(art, OverlayToScreenX(elem->pos.x, elem->elemJust), y, 0.0f, w, elem->h, part, elem->color);
+    DrawArtPictureRect(art, OverlayToScreenX(elem->pos.x, elem->elemJust), OverlayToScreenY(elem->pos.y), 0.0f,
+                       ScaleOverlayWidth(elem->w, elem->elemJust), elem->h, part, elem->color);
 }
 
 }  // extern "C"

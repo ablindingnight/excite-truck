@@ -482,11 +482,7 @@ public:
     virtual int Pending(f32* out) const {
         if (pending) {
             if (out) {
-                f32 hi, v;
-                v = last;
-                hi = MaxThresh();
-                f32 lo = MinThresh();
-                *out = LerpRange(lo, hi, 0.0f, 1.0f, v);
+                *out = LerpRange(MinThresh(), MaxThresh(), 0.0f, 1.0f, last);
             }
             return 1;
         }

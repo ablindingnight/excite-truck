@@ -349,9 +349,7 @@ int FindNearestCharacterIndex(int style, const char* text, int targetX, int targ
     for(int i=0;i==0||text[i-1];i++) {
         int x, y;
         CalculateTextCursorPosition(style, text, i, &x, &y);
-        int dy = abs(y - targetY);
-        int dx = abs(x - targetX);
-        int distance = dx + dy;
+        int distance = abs(x - targetX) + abs(y - targetY);
         if (bestDistance < 0 || distance < bestDistance) {
             bestIndex = i;
             bestDistance = distance;
@@ -513,9 +511,9 @@ void DrawStyledTextWithEffects(int style, int x, int y, const char* text, u32 fr
             for (; i < lines; i++) {
                 const char* end = strchr(text, 10);
                 int n = end ? (end - text) : (int)strlen(text);
-                int dy = alternate ? (int)s->on_offset_y : (int)s->off_offset_y;
-                int dx = alternate ? (int)s->on_offset_x : (int)s->off_offset_x;
-                FormatAndDrawText(s->bitmap_font, 0, s->alignment_flags, x + dx, y + dy, text, n);
+                FormatAndDrawText(s->bitmap_font, 0, s->alignment_flags,
+                                  x + (alternate ? (int)s->on_offset_x : (int)s->off_offset_x),
+                                  y + (alternate ? (int)s->on_offset_y : (int)s->off_offset_y), text, n);
                 y += height;
                 end = strchr(text, 10);
                 text = end;

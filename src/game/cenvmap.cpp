@@ -108,11 +108,9 @@ void SelectSkyTextureByElevation(ValVec3 dir) {
     GXTex* result = 0;
     for (int i = 1; i < gEnvTextures.count; i++) {
         if (gEnvTextures[i].idx > elev) {
-            EnvTex* to_texture = &gEnvTextures[i];
-            EnvTex* from_texture = &gEnvTextures[i - 1];
-            f32 t = LerpRange(from_texture->idx, to_texture->idx, 0.0f, 1.0f, elev);
-            BlendTextures(GetGxTexture(gImapTexture), GetGxTexture(from_texture->tex),
-                          GetGxTexture(to_texture->tex), t);
+            f32 t = LerpRange(gEnvTextures[i - 1].idx, gEnvTextures[i].idx, 0.0f, 1.0f, elev);
+            BlendTextures(GetGxTexture(gImapTexture), GetGxTexture(gEnvTextures[i - 1].tex),
+                          GetGxTexture(gEnvTextures[i].tex), t);
             result = GetGxTexture(gImapTexture);
             break;
         }

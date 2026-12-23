@@ -2059,12 +2059,7 @@ void ListBox::DrawCanvas(void* context) {
             x = left;
             y = this->top;
             int width = x + Width();
-            {
-                int h = rowHeight;
-                int bottom = (row + 1) * h;
-                int top = row * h;
-                FillCanvasRect(x + 2, y + top + 2, width - 2, y + bottom + 2, color);
-            }
+            FillCanvasRect(x + 2, y + row * rowHeight + 2, width - 2, y + (row + 1) * rowHeight + 2, color);
         }
         int disabled = flags != 0 ? 2 : 0;
         selected = selected != 0;
@@ -2198,8 +2193,6 @@ Input::~Input(void) {
 void Input::DrawCanvas(void* context) {
     int cursorX;
     int cursorY;
-    int caretY;
-    int caretX;
     int initialTop;
     int imageTop;
     int finalTop;
@@ -2223,9 +2216,7 @@ void Input::DrawCanvas(void* context) {
     DrawStyledTextWithEffects(font, left, top, buffer, focused != 0);
     if ((int) focused != 0) {
         CalculateTextCursorPosition(font, buffer, cursor, &cursorX, &cursorY);
-        caretY = cursorY + top;
-        caretX = cursorX + left;
-        DrawCanvasLine(caretX, caretY + 2, caretX, caretY + 0xC, gColorYellow);
+        DrawCanvasLine(cursorX + left, cursorY + top + 2, cursorX + left, cursorY + top + 0xC, gColorYellow);
     }
     ResetCanvasClip(context);
 }

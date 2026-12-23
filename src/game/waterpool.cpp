@@ -664,10 +664,10 @@ void UpdateWaterSimulation(WaterPool* pool) {
             const s16* center = &h[i];
             const s16 previous = previous_heights[i];
             const s16 height = *center;
-            const s16 right = center[1];
             const s16 left = center[-1];
-            const s16 belowHeight = h[x + (y + 1) * pool->nx];
+            const s16 right = center[1];
             const s16 aboveHeight = h[x + (y - 1) * pool->nx];
+            const s16 belowHeight = h[x + (y + 1) * pool->nx];
             int sum = aboveHeight + left + right + belowHeight;
             f32 f = damp * (a * height + c * sum - previous);
             int v = MAX((int)f, -32768);
@@ -692,8 +692,8 @@ int IsPointInWaterPool(WaterPool* pool, const ValVec3* position) {
     int in = 0;
     V2C d;
     d.Set(position->x - pool->origin.x, position->z - pool->origin.z);
-    f32 v = Dot2D(d.x, d.y, pool->dyx, pool->dyz);
     f32 u = Dot2D(d.x, d.y, pool->dxx, pool->dxz);
+    f32 v = Dot2D(d.x, d.y, pool->dyx, pool->dyz);
     int inside = 0;
     if (InRange(u, 0.5f, pool->nx - 1.5f) && InRange(v, 0.5f, pool->ny - 1.5f)) {
         inside = 1;
