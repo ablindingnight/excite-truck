@@ -24,6 +24,7 @@ s32 gCarStateBlockCount;
 
 extern "C" {
 
+// Clears the whole 0x2B4 byte state, then sets bytes 0 to 2 of all 164 colour entries to 0x80.
 void ResetCarStateStruct(CarState* s) {
     memset(s, 0, 0x2B4);
     s->damage_state = 0;
@@ -42,6 +43,7 @@ void ResetAllCarStates(void) {
     }
 }
 
+// Allocates one block per vehicle id in ids and resets them all.
 void InitializeCarStateBlocks(const s32* ids, int n) {
     gCarStateBlockCount = n;
     gCarStateBlocks = new ("cs_block") CarStateBlock[n];
@@ -58,6 +60,7 @@ void FreeCarStates(void) {
     gCarStateBlocks = 0;
 }
 
+// The block with that vehicle id, or 0 (with a debug message) when there is none.
 CarStateBlock* FindVehicleBlockById(s32 id) {
     for (int i = 0; i < gCarStateBlockCount; i++) {
         if (id == gCarStateBlocks[i].id) {
@@ -70,12 +73,16 @@ CarStateBlock* FindVehicleBlockById(s32 id) {
 
 f32 GetCarStateTime(CarStateBlock* state) { return state->state.damage; }
 
+// Interpolates one colour byte from from to to, rounded and clamped to 0 to 255.
 u8 LerpColorByte(u32 from, u32 to, f32 t) {
     int channel = ROUND(Lerp(from, to, t));
     channel = MAX(channel, 0);
     return MIN(channel, 255);
 }
 
+// Takes dt off the damage (not below min_damage) and moves every colour entry toward neutral (bytes 0 to 2 toward
+// 0x80, byte 3 toward 0) by the fraction 1 - new damage / max(old damage, 0.001); clears the damage state and the 18
+// flags.
 void FadeCarStateColors(CarStateBlock* state, f32 dt) {
     u8* dent_bytes;
     CarState* s;
@@ -98,6 +105,7 @@ void FadeCarStateColors(CarStateBlock* state, f32 dt) {
     }
 }
 
+// Copies the colours, damage, minimum damage, damage state, broken parts and flags out of the block.
 void CopyCarStateBlock(const CarStateBlock* block, CarState* out) {
     out->col = block->state.col;
     out->damage = block->state.damage;
@@ -107,6 +115,7 @@ void CopyCarStateBlock(const CarStateBlock* block, CarState* out) {
     out->flags = block->state.flags;
 }
 
+// Stores the same fields into the block.
 void StoreCarState(CarStateBlock* state, const CarState* in) {
     state->state.col = in->col;
     state->state.damage = in->damage;

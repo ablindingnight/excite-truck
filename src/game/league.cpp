@@ -23,6 +23,7 @@ s32 gPlayerControllers[4];
 
 extern "C" {
 
+// Name of league 0 to 3: Dirt, Modified, Truck, Cup; any other number is a fatal error.
 const char* GetLeagueName(int i) {
     switch (i) {
     case 3:
@@ -39,6 +40,7 @@ const char* GetLeagueName(int i) {
     }
 }
 
+// The current league; a fatal error when none is set.
 League* GetActiveLeague(void) {
     if (gCurrentLeagueIndex == -1) {
         GamePanic("AIDriver: league not set!");
@@ -46,6 +48,7 @@ League* GetActiveLeague(void) {
     return gLeagues[gCurrentLeagueIndex];
 }
 
+// Loads "<league name>.val" and reads car_wid and car_len from its "Info" node into the active league.
 void LoadCarDimensions(void) {
     char buf[0x100];
     League* l = GetActiveLeague();
@@ -69,6 +72,8 @@ void SetCurrentLeagueIndex(s32 i) { gCurrentLeagueIndex = i; }
 
 void ResetLeagueIndex(void) { gCurrentLeagueIndex = -1; }
 
+// Creates the four leagues, loads each one's car dimensions, sets every player controller entry to 4, and leaves
+// league 0 current.
 void InitializeLeagueData(void) {
     gLeaguesInitialized = 1;
     gCurrentLeagueIndex = -1;
@@ -97,6 +102,7 @@ void FreeLeagues(void) {
 
 s32 GetLeagueIndex(void) { return gCurrentLeagueIndex; }
 
+// League i, or the current league when i is -1.
 League* GetLeague(s32 i) {
     if (i == -1) {
         i = gCurrentLeagueIndex;
@@ -114,6 +120,7 @@ void LeagueClearPlayer(int player) { ClearPlayer(player); }
 
 void SetPlayerController(int player, int driver) { gPlayerControllers[driver] = driver; }
 
+// The index of the first player whose controller entry equals driver; -1 if none does.
 int FindDriverIndex(int driver) {
     int n = GetNumPlayers();
     for (int i = 0; i < n; i++) {
@@ -126,6 +133,7 @@ int FindDriverIndex(int driver) {
 
 s32 GetPlayerController(int player) { return gPlayerControllers[player]; }
 
+// Sets each of the 4 controller entries to its own index.
 void ResetPlayerPads(void) {
     for (int i = 0; i < 4; i++) {
         SetPlayerController(i, i);

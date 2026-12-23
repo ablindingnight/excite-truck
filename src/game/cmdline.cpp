@@ -29,6 +29,7 @@ void SetWMapGen(const char* );
 
 u32 gCommandLineFlags;
 
+// Switch table: name, flag bit, handler. Switches with flag 0 only call their handler.
 Option gCommandLineOptions[] = {
     {"-direct_to_track", 0x1, SetDirectToTrackName},
     {"-model_test", 0x2, NULL},
@@ -75,6 +76,9 @@ const char* FindOption(const char* cmdline, const char* opt) {
     return found;
 }
 
+// Clears the flags, then for each switch found ORs in its flag; a switch with a handler also calls it with the text
+// after ':' (up to the next space), or an empty string. Switches 0x4 (-pa_test) and 0x20 (-autogen_envmap) also set
+// 0x1 (direct to track).
 void ParseOptions(const char* cmdline) {
     gCommandLineFlags = 0;
     for (Option* opt = gCommandLineOptions; opt->name != NULL; opt++) {

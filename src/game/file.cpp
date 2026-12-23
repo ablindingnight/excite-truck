@@ -28,9 +28,9 @@ FileSystem* CreateFileDisk(void);  // disc file system
 }
 
 struct FileEntry {
-    char name[0x20];  // offset 0x0
-    u8 used;          // offset 0x20
-    File* f;          // offset 0x24
+    char name[0x20];  // offset 0x0: the file name (first 0x20 bytes)
+    u8 used;          // offset 0x20: 1 while the slot is in use
+    File* f;          // offset 0x24: the open file
 };
 
 FileSystem* gDiscFileSystem;  // disc
@@ -46,16 +46,19 @@ FileTable gOpenFiles;
 
 extern "C" {
 
+// True for a path that starts with "nand:".
 int IsNandPath(const char* path) {
     const char* prefix = "nand:";
     return strncmp(path, prefix, strlen(prefix)) == 0;
 }
 
+// True for a path that starts with "sd:".
 int IsPathOnSdCard(const char* path) {
     const char* prefix = "sd:";
     return strncmp(path, prefix, strlen(prefix)) == 0;
 }
 
+// The NAND or SD file system for a "nand:" or "sd:" path, if that file system exists; else NULL.
 FileSystem* GetSpecialFileSystem(const char* path) {
     if (path && IsNandPath(path) && gNandFileSystem) {
         return gNandFileSystem;
@@ -66,6 +69,7 @@ FileSystem* GetSpecialFileSystem(const char* path) {
     return NULL;
 }
 
+// The special file system for the path, else the disc.
 FileSystem* GetFileSystem(const char* path) {
     FileSystem* fs = GetSpecialFileSystem(path);
     if (fs) {
@@ -74,6 +78,7 @@ FileSystem* GetFileSystem(const char* path) {
     return gDiscFileSystem;
 }
 
+// The special file system for the path, else the writable one.
 FileSystem* GetFileSystemForPath(const char* path) {
     FileSystem* fs = GetSpecialFileSystem(path);
     if (fs) {
@@ -125,6 +130,7 @@ void ReportOpenFiles(void) {
     }
 }
 
+// Puts the file in the first free of the 16 slots and returns its number; a fatal error when all are in use.
 int AddFileEntry(const char* name, File* file) {
     for (int i = 0; i < 0x10; i++) {
         if (!gOpenFiles.e[i].used) {
@@ -138,6 +144,7 @@ int AddFileEntry(const char* name, File* file) {
     return -1;
 }
 
+// Creates the file through GetFileSystem; returns its number, or -1 on failure.
 int FileCreate(const char* name) {
     File* file = GetFileSystem(name)->Create(name);
     if (file) {
@@ -146,6 +153,7 @@ int FileCreate(const char* name) {
     return -1;
 }
 
+// Opens the file through GetFileSystem; returns its number, or -1 on failure.
 int LoadFileWithName(const char* name) {
     File* file = GetFileSystem(name)->Open(name);
     if (file) {
@@ -154,6 +162,7 @@ int LoadFileWithName(const char* name) {
     return -1;
 }
 
+// Closes the file, frees its slot and sets *id to -1.
 void FileClose(int* id) {
     FileEntry* entry = ValidateFileEntry(*id, "file.cpp", 228);
     File* file = entry->f;
@@ -167,6 +176,7 @@ s32 GetFileSize(int id) { return ValidateFileEntry(id, "file.cpp", 293)->f->Size
 
 void FileReadBytes(int id, void* buf, s32* len);
 
+// Reads exactly len bytes, or panics.
 void ReadFileBuffer(int id, void* buf, s32 len) {
     FileEntry* entry = ValidateFileEntry(id, "file.cpp", 304);
     s32 n = len;
@@ -176,6 +186,8 @@ void ReadFileBuffer(int id, void* buf, s32 len) {
     }
 }
 
+// Reads until *len bytes are read, the file ends or a read fails; *len gets the count read (negative after a failed
+// read).
 void FileReadBytes(int id, void* buf, s32* len) {
     FileEntry* entry = ValidateFileEntry(id, "file.cpp", 322);
     s32 want = *len;
@@ -199,6 +211,7 @@ int ReadFileAsync(int id, void* buf, s32 len) { return ValidateFileEntry(id, "fi
 
 int IsFileReadDone(int id) { return ValidateFileEntry(id, "file.cpp", 364)->f->IsDone(); }
 
+// True if all len bytes were read.
 int FileReadExact(int id, void* buf, s32 len) {
     s32 n = len;
     FileReadBytes(id, buf, &n);
@@ -211,6 +224,7 @@ int WriteFileData(int id, const void* buf, s32 len) {
     return ValidateFileEntry(id, "file.cpp", 451)->f->Write(buf, len) == len;
 }
 
+// Formats and writes to the file; id -666 prints through the disc file system's Print (if any) instead.
 void FilePrintf(int id, const char* fmt, ...) {
     char buf[0x400];
     va_list args;
@@ -223,6 +237,7 @@ void FilePrintf(int id, const char* fmt, ...) {
     }
 }
 
+// Directory search through the default file system's finder; -1 when it has none.
 s32 FindFirstFile(const char* pattern, char* name, s32 n) {
     FileFinder* finder = GetDefaultFileFinder();
     if (finder) {
@@ -251,6 +266,7 @@ void FileFindClose(s32 handle) {
 
 void fn_802E3D00(void) {}
 
+// Opens the file through GetFileSystemForPath (so a plain name goes to the writable file system); -1 on failure.
 int LoadFileFromSystem(const char* name) {
     FileSystem* fs = GetFileSystemForPath(name);
     if (fs) {
@@ -262,6 +278,7 @@ int LoadFileFromSystem(const char* name) {
     return -1;
 }
 
+// Creates the file through GetFileSystemForPath; -1 on failure.
 int CreateFileFromName(const char* name) {
     FileSystem* fs = GetFileSystemForPath(name);
     if (fs) {

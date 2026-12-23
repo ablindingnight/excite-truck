@@ -45,6 +45,7 @@ inline void RoadSound::AddSound(ValueNode* node) {
     e->pitch3 = node->GetFloat("pitch3");
 }
 
+// Reads every "sound" node of roadsnd.val as one entry.
 inline RoadSound::RoadSound(CarBody* car) {
     ValueTable* table;
     ValueNode* node;
@@ -73,6 +74,7 @@ RoadSound* CreateRoadSound(CarBody* car) { return new (RoadSoundTag) RoadSound(c
 
 }  // extern "C"
 
+// Deletes the entries' voices.
 RoadSound::~RoadSound(void) {
     for (int i = 0; i < count; i++) {
         if (entries[i].voice) {
@@ -85,6 +87,10 @@ static inline f32 BlendRoadVolume(f32 speed, f32 lo, f32 hi, f32 firstVol, f32 l
     return Lerp(firstVol, lastVol, Clamp(InvLerp(firstSpeed, lastSpeed, speed), lo, hi));
 }
 
+// The surface is the highest groundH of the 4 wheels (at least 0). Each entry with a voice whose surface matches that
+// surface's soundType loops, at a volume of 0.25 * the car's airborne value times a ramp (0 to vol2 across speed1 to
+// speed2, then vol2 to vol3 across speed2 to speed3) and a pitch interpolated from pitch1 to pitch3 over speed1 to
+// speed3; entries with a voice and another surface are stopped.
 void RoadSound::Update(void) {
     CarBody* c = car;
     f32 hi;

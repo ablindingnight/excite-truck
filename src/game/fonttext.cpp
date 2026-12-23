@@ -15,9 +15,9 @@ extern "C" {
 struct Font {
     ~Font(void) { FreeStamp(tex); }
     gxStamp* tex;       // offset 0x0
-    s16 glyph[256];     // offset 0x4
-    s16 advance[256];   // offset 0x204
-    s16 xOffset[256];   // offset 0x404
+    s16 glyph[256];     // offset 0x4: stamp frame of each character (negative: not drawn)
+    s16 advance[256];   // offset 0x204: x distance moved after each character
+    s16 xOffset[256];   // offset 0x404: x offset at which each character's frame is drawn
 };
 
 
@@ -25,6 +25,7 @@ extern "C" {
 
 void DeleteFont(Font* f) { delete f; }
 
+// The sum of the advances of the characters; the debug text width when there is no font.
 int GetFontTextWidth(Font* f, const char* text) {
     if (f) {
         const u8* character = (const u8*)text;
@@ -37,6 +38,7 @@ int GetFontTextWidth(Font* f, const char* text) {
     return GetDebugTextWidth(text);
 }
 
+// The same for the first n characters (the debug text width of the whole text when there is no font).
 int CalculateFontStringWidth(Font* f, const char* text, int n) {
     if (f) {
         const u8* character = (const u8*)text;
@@ -49,6 +51,7 @@ int CalculateFontStringWidth(Font* f, const char* text, int n) {
     return GetDebugTextWidth(text);
 }
 
+// The y offset of the stamp; the debug text height when there is no font.
 int GetFontAscentHeight(Font* f) {
     if (f) {
         s32 offset_x;
@@ -59,6 +62,7 @@ int GetFontAscentHeight(Font* f) {
     return GetDebugTextHeight();
 }
 
+// The stamp's height minus its y offset; 0 when there is no font.
 int GetFontDescentHeight(Font* f) {
     if (f) {
         s32 offset_x;
@@ -71,6 +75,10 @@ int GetFontDescentHeight(Font* f) {
 
 int GetFontTotalHeight(Font* f) { return GetFontAscentHeight(f) + GetFontDescentHeight(f); }
 
+// Formats the text and draws it a character at a time from (x, y). Horizontally flag 2 subtracts the text width from
+// x, else flag 4 subtracts half of it; vertically flag 8 adds the ascent to y, else flag 0x10 adds (ascent - descent)
+// / 2, else flag 0x40 subtracts the descent. Without a font it draws debug text in white over a black copy 1 pixel to
+// the right and below.
 void DrawTextWithFormatting(Font* f, u16* pal, u32 flags, int x, int y, const char* fmt, ...) {
     char buf[0x1000];
     va_list args;
@@ -103,6 +111,7 @@ void DrawTextWithFormatting(Font* f, u16* pal, u32 flags, int x, int y, const ch
     }
 }
 
+// Draws only the first n characters of text.
 void FormatAndDrawText(Font* f, u16* pal, u32 flags, int x, int y, const char* text, int n) {
     char buf[0x100];
     strncpy(buf, text, n);

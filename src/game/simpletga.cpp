@@ -11,10 +11,13 @@
 
 extern "C" {
 
+// Only 24 and 32 bits per pixel are supported.
 int IsTgaBppSupported(u32 bpp) {
     return bpp == 32 || bpp == 24;
 }
 
+// Reads the header of a TGA file; true (with its width and height) only for an uncompressed truecolor image (type 2)
+// of a supported depth.
 int GetTgaSize(const char* name, s32* width, s32* height) {
     int ok = 0;
     int fd = LoadFileFromSystem(name);
@@ -30,10 +33,13 @@ int GetTgaSize(const char* name, s32* width, s32* height) {
     return ok;
 }
 
+// True for a type 2 header of a supported depth whose width times height equals count.
 int IsTgaHeaderValid(const TGAHeader* hdr, s32 count) {
     return hdr->imageType == 2 && IsTgaBppSupported(hdr->bpp) && count == hdr->width * hdr->height;
 }
 
+// Reads count pixels from the file after its header: 32 bit files in one read, 24 bit files 3 bytes a pixel. Returns
+// 1 on success.
 int LoadTgaImageData(const char* name, u32* pixels, s32 count) {
     int ok = 0;
     int fd = LoadFileFromSystem(name);
@@ -59,6 +65,7 @@ int LoadTgaImageData(const char* name, u32* pixels, s32 count) {
     return ok;
 }
 
+// Allocates an image with its width * height 32 bit pixels in the same block, right after the SimpleTGA record.
 SimpleTGA* CreateSimpleTGAImage(s32 width, s32 height) {
     SimpleTGA* img = (SimpleTGA*)MemAlloc("SimpleTGA", width * height * 4 + sizeof(SimpleTGA));
     img->width = width;
@@ -67,6 +74,8 @@ SimpleTGA* CreateSimpleTGAImage(s32 width, s32 height) {
     return img;
 }
 
+// Loads a TGA file as a new image; 0 when GetTgaSize rejects the file (also a wrong type or depth). A failed pixel
+// read is not reported.
 SimpleTGA* LoadTextureImage(const char* name) {
     SimpleTGA* img = 0;
     s32 width;
@@ -83,6 +92,7 @@ void FreeSimpleTGA(SimpleTGA* img) {
     MemFreeType1(img);
 }
 
+// Writes the image as a 32 bit type 2 TGA file; returns 0 (after a debug message) when the file cannot be created.
 int save_simple_tga(const char* name, const SimpleTGA* img) {
     int ok = 0;
     TGAHeader hdr;

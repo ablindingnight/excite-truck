@@ -61,6 +61,7 @@ public:
     virtual void Stop(void) {}
 };
 
+// Holds its car still: full brake, no throttle, no steering. Its flags are 0x100 when it is made with true.
 class ParkDriver : public IDriver {
 public:
     ParkDriver(bool f) { flag = f; }
@@ -99,6 +100,7 @@ s32 GetCarNumber(int i);
 IDriver* CreateNullDriver(void);
 IDriver* NewParkDriver(void);
 
+// The "ai" child of the event's table.
 void FindEventAINode(void) {
     RaceOpts* ev = GetWorldRaceOpts();
     EventInfo* info = GetEvent(ev->event);
@@ -115,6 +117,10 @@ static inline f32 DefaultGreenFlag(void) {
     return GetCenterLineLength() - offset;
 }
 
+// Reads the event's ai tunables: the racing car count (the grid without trailing extra cars), greenflag_lon (default,
+// also for a negative value: the centre line length minus flag_offset, 350 in feet), pit_speed (default 20 mph) and
+// rtt_greenflag_lon (default half the centre line length). Then sets up the drone speed settings, proxer, widths,
+// catchup, orbit, one AICarInfo per car that is not an extra, the grid and obstacles, and loads the grade table.
 void InitRaceAi(RaceSetup* race) {
     const RaceCars* grid = &race->cars;
     int i;
@@ -171,6 +177,7 @@ void ResetRaceAi(void) {
     OnAiRaceReset();
 }
 
+// Activates every AI car in the proxer and marks it active.
 void ActivateAiCars(void) {
     AICarInfo* car_info;
     int i;
@@ -197,6 +204,8 @@ int EvaluateBuildQueryCase(int i) {
     }
 }
 
+// For each racing car: activates it in the proxer if it is marked active, else updates it, then clears the mark. On
+// odd physics frames it then runs the proxer's Process; always ticks catchup and updates the orbit positions.
 void UpdateAICarStates(void) {
     AICarInfo* car_info;
     int i;
@@ -221,6 +230,7 @@ void UpdateAICarStates(void) {
 
 void UpdateProxer(void) { gProxer->UpdateAll(); }
 
+// The number the event's ai node gives for key, else def.
 f32 GetAiTunable(const char* key, f32 def) {
     const char* text = GetEventAiString(key, 0);
     if (text) {
@@ -238,6 +248,7 @@ const char* GetEventAiString(const char* key, const char* def) {
 
 f32 GetAiPitSpeed(void) { return gAiPitSpeed; }
 
+// The driver number of car slot i; -1 for a slot out of range.
 s32 GetCarNumber(int i) {
     if (i >= 0 && i < kRaceCarSlots) {
         return GetRaceCarRec(i)->def.driver;
@@ -245,6 +256,7 @@ s32 GetCarNumber(int i) {
     return -1;
 }
 
+// Formats "#%3d" for n of 0 or more, "#GST" for -20, and "#---" for any other negative number.
 char* FormatCarNumber(int n, char* buf) {
     if (n >= 0) {
         sprintf(buf, "#%3d", n);
@@ -270,6 +282,7 @@ char* GetCarNumberString(int i, char* buf) {
     return buf;
 }
 
+// The rtt_ green flag distance (rtt_greenflag_lon) when physics flag 0x800 is set, else the normal one.
 f32 GetGreenFlagLon(void) {
     if (GetPhysicsFlags() & 0x800) {
         return gAiRttGreenFlagLon;
@@ -282,6 +295,8 @@ u32 GetGridStartExtraLead(void) {
     return 0;
 }
 
+// 4 plus the extra lead (always 0 here) times kGridStartLeadFactor plus (racing cars + 1) / 2 times
+// kGridRowStartDelay.
 f32 GetGridStartLeadTime(void) {
     u32 x = GetGridStartExtraLead();
     int n = (gRacingCarCount + 1) / 2;
@@ -290,6 +305,7 @@ f32 GetGridStartLeadTime(void) {
 
 f32 GetDefaultStartLeadTime(void) { return 4.0f; }
 
+// The grid start lead time when physics flag 0x100 is set, else 4.
 f32 GetStartLeadTime(void) {
     if ((GetPhysicsFlags() >> 8) & 1) {
         return GetGridStartLeadTime();
@@ -297,6 +313,7 @@ f32 GetStartLeadTime(void) {
     return GetDefaultStartLeadTime();
 }
 
+// The green flag distance minus the lead time (d, or the start lead time when d is negative) times the pit speed.
 f32 GetGridStartLongitude(f32 d) {
     f32 t = d < 0.0f ? GetStartLeadTime() : d;
     f32 speed = GetAiPitSpeed();
@@ -305,6 +322,8 @@ f32 GetGridStartLongitude(f32 d) {
 
 IDriver* CreateAIDriver(void) { return new ("AIDriver") AIDriver; }
 
+// The driver the game mode makes; if it makes none, an AI driver for a zone event, else a null driver (with a
+// warning).
 IDriver* GetArenaDriverByType(u32 type) {
     IDriver* driver = GetGameMode()->CreateDriver();
     if (!driver) {
@@ -321,6 +340,8 @@ IDriver* GetArenaDriverByType(u32 type) {
     return driver;
 }
 
+// Makes a car with the driver the event needs: a parked one when the car's def flags has flag 4, an AI driver in race
+// events, the arena driver when the event type has bit 0x200, else a null driver.
 CollVolume* CreateAICar(void) {
     EventDesc* desc = GetPhysicsRaceOpts();
     IDriver* driver;

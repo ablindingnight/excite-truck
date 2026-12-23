@@ -21,6 +21,7 @@ Fence* gChainLinkFences;
 
 extern "C" {
 
+// Stores the fence in the slot of its id (63 minus the id when its type is 1) and returns the size of the event data.
 int HandleFenceEvent(const void* event_data) {
     const Fence* e = (const Fence*)event_data;
     int i;
@@ -33,6 +34,7 @@ int HandleFenceEvent(const void* event_data) {
     return sizeof(Fence);
 }
 
+// Allocates 64 fences, loads fencepol.tex and registers the handler for event 6.
 void InitializeFenceArray(void) {
     gChainLinkFences = new ("chainlink") Fence[64];
     for (int i = 0; i < 64; i++) {
@@ -52,6 +54,8 @@ void CleanupFenceResources(void) {
 
 void UpdateFences(void) {}
 
+// Draws each fence with 2 or more posts as a strip: a vertex at every post and one 0.15 above it, u growing by 1 / 5
+// a post (times 1 + 6 * type), v from 0.25 * type to 0.25 above that.
 void DrawFences(void) {
     BeginTexturedDrawWorld(gFencePoleTexture);
     for (int i = 0; i < 64; i++) {

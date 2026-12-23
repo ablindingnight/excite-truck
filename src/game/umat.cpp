@@ -56,6 +56,8 @@ int IsGlobalParametersNode(ValueNode* node) { return !strcasecmp("global_paramet
 int IsUnifiedMaterialSet(ValueNode* node) { return !strcasecmp("unified_material_set", node->GetName()); }
 
 
+// Loads a table and keeps it; follows its "include" nodes and keeps the first global_parameters node. A table that
+// cannot be loaded is a fatal error.
 void LoadMaterialTable(const char* name) {
     ValueTable* table = LoadTableWithLoader(TryLoadValueTable, name);
     if (table) {
@@ -75,6 +77,8 @@ void LoadMaterialTable(const char* name) {
 
 ValueTable* LoadTableWithLoader(TableLoader loader, const char* name) { return loader(name); }
 
+// Fills one set from its node: name, ground material and set placer, four road textures (road_tex1 to road_tex4, each
+// defaulting to road_tex) and the sky model (sky_model; -1 when there is none or it fails to load).
 void InitUMatFromNode(UMat* material, ValueNode* node) {
     material->name = node->GetValue("name");
     CreateGMaterial(node, node->FindChild("ground_tex_params"));
@@ -97,6 +101,7 @@ void InitUMatFromNode(UMat* material, ValueNode* node) {
     }
 }
 
+// Loads umat.val and its includes; the global parameters default to an empty node.
 void LoadUmat(void) {
     const char* name = "umat.val";
     WaitForAsyncResourceSet(name);
@@ -106,6 +111,7 @@ void LoadUmat(void) {
     }
 }
 
+// Releases the road textures and sky models and frees the tables.
 void FreeUMats(void) {
     {
         int i;
@@ -127,6 +133,7 @@ void FreeUMats(void) {
     gUMatGlobalParams = 0;
 }
 
+// Makes a set from every unified_material_set node of the loaded tables.
 void LoadUMats(void) {
     for (int i = 0; i < gUMatTables.count; i++) {
         ValueTable* table = gUMatTables[i];
@@ -139,6 +146,7 @@ void LoadUMats(void) {
     }
 }
 
+// Set i, wrapped by the number of sets.
 UMat* GetUMat(u32 i) { return &gUMats[i % gUMats.count]; }
 
 ValueNode* GetUMatGlobalParams(void) { return gUMatGlobalParams; }

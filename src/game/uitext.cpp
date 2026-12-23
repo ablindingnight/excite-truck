@@ -27,6 +27,8 @@ u8 gUITextInitialized;
 
 extern "C" {
 
+// Draws text at pixel (x, y), counted from the top left, at scale 0.4: queued through the text buffer when there is
+// one and the text is under 63 characters, otherwise drawn directly with the font.
 void DrawUIOverlayText(int x, int y, const char* text, u32 color, int flags) {
     if (HasTextBuffer() && strlen(text) + 1 < 64) {
         QueueText(text, color, flags, 0, x - gScreenWidth / 2, gScreenHeight / 2 - y, 0.4f);
@@ -35,6 +37,7 @@ void DrawUIOverlayText(int x, int y, const char* text, u32 color, int flags) {
     }
 }
 
+// Loads uifnt.gtx, or uifnt_o.gtx when that does not exist.
 void LoadUiFont(void) {
     gUITextInitialized = 1;
     const char* names[2] = {"uifnt.gtx", "uifnt_o.gtx"};
@@ -54,6 +57,8 @@ void FreeUIText(void) {
     gUiFont = 0;
 }
 
+// Sets up pixel drawing: a projection of 82.5 degrees (near 1, far 1000) with the camera at z = -(screen width / 2) /
+// projection scale.
 void BeginUIText(void) {
     ValMatrix cam;
     SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
@@ -72,8 +77,10 @@ void EndUITextDraw(void) {
     SetGTextDrawing(0);
 }
 
+// The font height at the 0.4 scale.
 int GetUITextHeight(void) { return 0.4f * GetGTextFontHeight(gUiFont); }
 
+// Draws text 3 pixels above y with flags 9.
 void DrawUIText(int x, int y, const char* text, u32 color) { DrawUIOverlayText(x, y - 3, text, color, 9); }
 
 void DrawUITextF(int x, int y, u32 color, const char* fmt, ...) {
@@ -84,6 +91,7 @@ void DrawUITextF(int x, int y, u32 color, const char* fmt, ...) {
     DrawUIText(x, y, buf, color);
 }
 
+// Fills a rectangle given in pixels from the top left.
 void DrawUIRect(int x0, int y0, int x1, int y1, u32 color) {
     BeginTexturedDrawWorld(-1);
     DrawFilledRect(x0 - gScreenWidth / 2, gScreenHeight / 2 - y0, x1 - gScreenWidth / 2, gScreenHeight / 2 - y1,

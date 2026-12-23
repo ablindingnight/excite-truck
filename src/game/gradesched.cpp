@@ -33,6 +33,8 @@ Schedule gGradeScores;
 
 extern "C" {
 
+// Builds the grade table from node and reads the 5 score thresholds by grade display name (-1 where a name is
+// missing).
 void LoadGradeScheduleScores(ValueNode* node) {
     gGradeSchedule = new ("gradeschedule") Grades(node);
     for (int i = 0; i < 5; i++) {
@@ -40,6 +42,7 @@ void LoadGradeScheduleScores(ValueNode* node) {
     }
 }
 
+// Uses the built-in thresholds 8000000, 5000000, 2000000, 1000000 and 500000.
 void SetDefaultGradeScores(void) {
     for (int i = 0; i < 5; i++) {
         gGradeScores.score[i] = gDefaultGradeScores.score[i];
@@ -56,6 +59,8 @@ void ShutdownGradeSchedule(void) {
     }
 }
 
+// Picks the thresholds: the event's child named by the difficulty's grade_table if it has one, else the "grades" node
+// of grades.val, else the built-in defaults (failures print a debug message).
 void LoadGradeSchedule(void) {
     int ok;
     const char* file;
@@ -88,6 +93,7 @@ void LoadGradeSchedule(void) {
     }
 }
 
+// The score a grade needs: from the grade table when there is one, else from the loaded thresholds.
 int GetGradeScoreThreshold(int grade) {
     if (gGradeSchedule) {
         return gGradeSchedule->GetThreshold(grade);
@@ -95,6 +101,8 @@ int GetGradeScoreThreshold(int grade) {
     return gGradeScores.score[grade];
 }
 
+// The grade a score earns: from the grade table when there is one, else the first grade 0 to 4 with a threshold of 0
+// or more that the score reaches (4 if none).
 int FindGradeForScore(int score) {
     if (gGradeSchedule) {
         return gGradeSchedule->Find(score);
@@ -107,6 +115,7 @@ int FindGradeForScore(int score) {
     return 4;
 }
 
+// The grade table's passing grade, else 2.
 int GetPassingGrade(void) {
     if (gGradeSchedule) {
         return gGradeSchedule->passing;
@@ -115,8 +124,10 @@ int GetPassingGrade(void) {
 }
 
 
+// The score threshold of the needed grade.
 int GetCurrentGradeThreshold(void) { return GetGradeScoreThreshold(GetNeededGrade()); }
 
+// The career's passing grade if it has one (not -1), else the passing grade.
 int GetNeededGrade(void) {
     int career_grade = GetCareerPassingGrade();
     return career_grade != -1 ? career_grade : GetPassingGrade();

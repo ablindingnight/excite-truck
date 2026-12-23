@@ -54,12 +54,15 @@ void ResetCarTags(void) {}
 
 void DrawCarPlaceTags(void);
 
+// Draws the place tags, except while an interlude plays or in a crush event.
 void DrawCarTags(void) {
     if (!IsInterludePlaying() && GetWorldRaceOpts()->type != kEventCrush) {
         DrawCarPlaceTags();
     }
 }
 
+// Draws gem picture gem centred on the screen position of the car's position 2.5 higher, only when that point is on
+// screen; t (clamped to 0 to 1) gives a size of 14 (t = 0) to 24 (t = 1) and an opacity of 0 to 1.
 void DrawCarGemIcon(int car, int gem, f32 t) {
     CarDrawState* car_obj = GetCarInfo(car)->draw;
     ValVec3 position = car_obj->pose.pos;
@@ -75,6 +78,7 @@ void DrawCarGemIcon(int car, int gem, f32 t) {
     }
 }
 
+// Orders car indices by squared distance from the camera to a point 2 above each car, farthest first.
 int CompareCameraDistances(const void* pa, const void* pb) {
     ValMatrix* cam = GetCameraPose(GetCurrentViewIndex());
     ValVec3 p = GetCarInfo(*(const int*)pa)->draw->pose.pos;
@@ -91,6 +95,11 @@ int CompareCameraDistances(const void* pa, const void* pb) {
 
 // The game computes (far - near) and 3 * far at run time, so they come from plain float locals.
 
+// For cars 0 to the human player count - 1, farthest first (none in a replay; not the viewed car, cars flagged 0x40
+// or cars with a non-zero mode): draws its place as an ordinal ("3rd") above it when on screen, opaque at squared
+// distance 100 and clear at 7056. With rivals enabled it also draws a gem, only when the viewer's entry matches the
+// car's driver (picture 3 for the active user slot, 2 for a listed id), opaque at squared distance 7056 and clear at
+// 3 times that.
 void DrawCarPlaceTags(void) {
     int order[kRaceCarSlots];
     int i;

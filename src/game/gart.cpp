@@ -92,6 +92,7 @@ extern "C" {
 
 
 
+// Appends the set to the list of open sets.
 void TrackArtSet(gArtSet* art_set) {
     if (art_set) {
         TrackNode* n = gArtSetTrackerList;
@@ -111,6 +112,7 @@ void TrackArtSet(gArtSet* art_set) {
     }
 }
 
+// Removes the set from the list of open sets and frees its node.
 void UntrackArtSet(gArtSet* art_set) {
     TrackNode* prev = NULL;
     TrackNode* n = gArtSetTrackerList;
@@ -131,6 +133,7 @@ void UntrackArtSet(gArtSet* art_set) {
     operator delete(n);
 }
 
+// The open set with that name (ignoring case), or NULL.
 gArtSet* FindArtSetByName(const char* name) {
     TrackNode* n = gArtSetTrackerList;
     while (n != NULL && strcasecmp(name, n->set->name) != 0) {
@@ -142,6 +145,8 @@ gArtSet* FindArtSetByName(const char* name) {
     return n->set;
 }
 
+// Reads the .tab file: one row a picture, with the columns u0, v0, u1, v1, width and height. A missing file is a
+// fatal error.
 void LoadArtSetFromTable(gArtSet* art_set, const char* file) {
     if (ResourceExists(file)) {
         StringTable* t = LoadStringTable(file);
@@ -169,6 +174,7 @@ void LoadArtSetFromTable(gArtSet* art_set, const char* file) {
     }
 }
 
+// Picture number idx of the set's list (the first for 0 or less); NULL past the end.
 Picture* GetPictureAtIndex(gArtSet* art_set, int idx) {
     if (idx == 0) {
         return art_set->pictures;
@@ -191,6 +197,7 @@ void gArtStartCheck(void) {
     }
 }
 
+// Forgets every set still open, printing each one.
 void HandleArtCleanup(void) {
     if (gArtSetTrackerList) {
         DebugPrint("gArt: Doing some cleanup that you should've done yourself:");
@@ -201,6 +208,8 @@ void HandleArtCleanup(void) {
     }
 }
 
+// Opens the art set name (a texture such as x.art, whose pictures come from x.tab), counting a reference; a resource
+// that does not exist falls back to ugly_x.art.
 gArtSet* gArtGet(const char* name) {
     char path[128];
     SafeStrCopy(path, name, 128);
@@ -235,6 +244,7 @@ gArtSet* gArtGet(const char* name) {
     return s;
 }
 
+// Drops a reference; at 0 it frees the pictures and the texture and removes the set from the list.
 void gArtForget(gArtSet* art_set) {
     if (--art_set->refs <= 0) {
         Picture* picture = art_set->pictures;
@@ -249,6 +259,7 @@ void gArtForget(gArtSet* art_set) {
     }
 }
 
+// Draws picture idx at (x, y, z) at its own size.
 void DrawArtPictureAtPosition(gArtSet* art_set, int idx, f32 x, f32 y, f32 z) {
     if (idx >= 0) {
         Picture* picture = GetPictureAtIndex(art_set, idx);
@@ -276,6 +287,8 @@ inline void DrawPicturePart(gArtSet* art_set, int color, f32 x, f32 y, f32 z, f3
     DrawRect(draw_color, x, y, z, w, h, u0, v0, u1, v1);
 }
 
+// Draws picture idx into a w by h rectangle from (x, y) to (x + w, y - h), under the top UI context's transform,
+// scale and alpha (the rectangle holds only at scale 1).
 void DrawArtPictureRect(gArtSet* art_set, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, int color) {
     if (idx >= 0) {
         Picture* picture = GetPictureAtIndex(art_set, idx);
@@ -289,6 +302,8 @@ void DrawArtPictureRect(gArtSet* art_set, f32 x, f32 y, f32 z, f32 w, f32 h, int
 }
 
 
+// Draws only the part of picture idx between the fractions left, top, right and bottom of its texture rectangle, into
+// a w by h rectangle at (x, y), under the top UI context like DrawArtPictureRect.
 void DrawCroppedPicture(gArtSet* art_set, int idx, f32 x, f32 y, f32 w, f32 h, f32 left, f32 top, f32 right, f32 bottom,
                  int color) {
     if (idx >= 0) {
@@ -303,6 +318,7 @@ void DrawCroppedPicture(gArtSet* art_set, int idx, f32 x, f32 y, f32 w, f32 h, f
     }
 }
 
+// Draws picture idx as a w by h quad centred at (x, y, z) and turned by angle about z.
 void DrawRotatedPicture(gArtSet* art_set, int idx, u32 color, f32 x, f32 y, f32 z, f32 w, f32 h, f32 angle) {
     ValMatrix m;
     m.pos.x = x;
@@ -325,6 +341,7 @@ void DrawRotatedPicture(gArtSet* art_set, int idx, u32 color, f32 x, f32 y, f32 
     EndTexturedDraw();
 }
 
+// Draws picture idx into a w by h rectangle from (x, y) to (x + w, y - h) with the UI alpha applied.
 void DrawGArtPictureAt(gArtSet* art_set, int idx, f32 x, f32 y, f32 z, f32 w, f32 h, int color) {
     if (idx >= 0) {
         Picture* picture = GetPictureAtIndex(art_set, idx);
@@ -349,6 +366,7 @@ void DrawGArtPictureAt(gArtSet* art_set, int idx, f32 x, f32 y, f32 z, f32 w, f3
     }
 }
 
+// The picture's width; 0 for no set or a missing picture (with a debug message).
 f32 GetPictureWidth(gArtSet* art_set, int idx) {
     if (art_set == NULL) {
         return 0.0f;
@@ -373,6 +391,7 @@ f32 GetArtHeight(gArtSet* art_set, int idx) {
     return picture->height;
 }
 
+// The number of pictures in the set; 0 for no set.
 int CountArtSetPictures(gArtSet* art_set) {
     if (art_set == NULL) {
         return 0;
@@ -415,6 +434,7 @@ DynoTex::~DynoTex(void) {
     }
 }
 
+// Loads the texture name under id when that resource exists.
 void DynoTex::Add(int id, const char* name) {
     if (ResourceExists(name)) {
         s32 tex = LoadTextureByName(name, 0);
@@ -425,6 +445,9 @@ void DynoTex::Add(int id, const char* name) {
     }
 }
 
+// Draws the texture of the first entry with that id (else the current texture; nothing when there is no current one)
+// into a w by h rectangle at (x, y), under the top UI context, mirrored when flip is set, with the texture LOD bias at
+// -10 for the draw.
 void DynoTex::Draw(int id, int x, int y, int w, int h) {
     s32 tex = current;
     for (int i = 0; i < count; i++) {

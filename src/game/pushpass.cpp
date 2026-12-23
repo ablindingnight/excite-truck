@@ -15,6 +15,8 @@
 
 
 
+// Default tuning: pushpass_factor, moveout_factor, push_sensitivity and checks from the AI tunables (default 1.0,
+// 1.0, 1.0 and 10.0), lookahead and landing 1.0, onT 3.0.
 AIExceptions::AIExceptions(void) {
     tune.passout = GetAiTunable("pushpass_factor", 1.0f);
     tune.moveout = GetAiTunable("moveout_factor", 1.0f);
@@ -26,6 +28,8 @@ AIExceptions::AIExceptions(void) {
     list = 0;
 }
 
+// Reads each "exception" child: a range on_lon to off_lon plus its own tuning (each tuning key defaults to the
+// general tuning). If on_lon is above off_lon the range is split: on_lon to 10000, and 0 to off_lon with onT 0.1.
 void AIExceptions::Load(ValueNode* node) {
     if (node) {
         ValueNode* c;
@@ -66,6 +70,7 @@ AIExceptions::~AIExceptions(void) {
     }
 }
 
+// The tuning of the latest added exception whose range holds lon (both ends included), else the default tuning.
 AITune* AIExceptions::Find(f32 lon) {
     for (AIException* e = list; e; e = e->next) {
         bool in = lon >= e->onLon && lon <= e->offLon;
