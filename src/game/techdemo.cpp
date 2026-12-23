@@ -153,10 +153,8 @@ inline void TechDemoMaster::Start(void) {
             b = zone->bound;
             start = 2;
             zone->done = 0;
-            {
-                V2C e(b->pts[0].x - b->pts[2].x, b->pts[0].y - b->pts[2].y);
-                best = Len2(e.x, e.y);
-            }
+            V2C e(b->pts[0].x - b->pts[2].x, b->pts[0].y - b->pts[2].y);
+            best = Len2(e.x, e.y);
             V2C d;
             s16 h[4];
             for (int edge = 0; edge < 2; edge++) {

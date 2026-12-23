@@ -356,54 +356,52 @@ inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* manager, co
     }
     spacing = len / (f32)steps;
     manager->BeginGroup(b, id);
-    {
-        s32 rainbowTypes[5] = {1, 2, 3, 2, 1};
-        f32 along = 0.0f;
-        int last;
-        seg = b->pts;
-        int si = 1;
-        int i;
-        int c;
-        for (i = 0; i <= steps; i++) {
-            last = b->n - 1;
-            f32 t;
-            V2 dir;
-            f32 inv;
-            f32 d;
-            while (si < last && (d = Dist(&seg[0], &seg[1])) < along) {
-                along -= d;
-                seg++;
-                si++;
-            }
-            t = along / Dist(&seg[0], &seg[1]);
-            if (1.0f < t) {
-                t = 1.0f;
-            }
-            CalculateVectorDifference(&dir, &seg[1], &seg[0]);
-            // The unit normal of the segment. There is no third vector: perp starts as a copy of dir.
-            V2 perp = dir;
-            V2 base;
-            Perpendicular(&perp);
-            inv = 1.0f / (f32)sqrt(Len2(perp.x, perp.y));
-            ScaleVector2f(&perp, &perp, inv);
-            base.x = seg[0].x + dir.x * t;
-            base.y = seg[0].y + dir.y * t;
-            rt = rainbowTypes;
-            for (c = 0; c < count; c++) {
-                f32 off = params[2] * (0.5f + ((f32)c - 0.5f * (f32)count));
-                V2 p;
-                p.x = base.x + perp.x * off;
-                p.y = base.y + perp.y * off;
-                if (rainbow) {
-                    ty = *rt;
-                } else {
-                    ty = type;
-                }
-                manager->Add(ty, p, 0.0f);
-                rt++;
-            }
-            along += spacing;
+    s32 rainbowTypes[5] = {1, 2, 3, 2, 1};
+    f32 along = 0.0f;
+    int last;
+    seg = b->pts;
+    int si = 1;
+    int i;
+    int c;
+    for (i = 0; i <= steps; i++) {
+        last = b->n - 1;
+        f32 t;
+        V2 dir;
+        f32 inv;
+        f32 d;
+        while (si < last && (d = Dist(&seg[0], &seg[1])) < along) {
+            along -= d;
+            seg++;
+            si++;
         }
+        t = along / Dist(&seg[0], &seg[1]);
+        if (1.0f < t) {
+            t = 1.0f;
+        }
+        CalculateVectorDifference(&dir, &seg[1], &seg[0]);
+        // The unit normal of the segment. There is no third vector: perp starts as a copy of dir.
+        V2 perp = dir;
+        V2 base;
+        Perpendicular(&perp);
+        inv = 1.0f / (f32)sqrt(Len2(perp.x, perp.y));
+        ScaleVector2f(&perp, &perp, inv);
+        base.x = seg[0].x + dir.x * t;
+        base.y = seg[0].y + dir.y * t;
+        rt = rainbowTypes;
+        for (c = 0; c < count; c++) {
+            f32 off = params[2] * (0.5f + ((f32)c - 0.5f * (f32)count));
+            V2 p;
+            p.x = base.x + perp.x * off;
+            p.y = base.y + perp.y * off;
+            if (rainbow) {
+                ty = *rt;
+            } else {
+                ty = type;
+            }
+            manager->Add(ty, p, 0.0f);
+            rt++;
+        }
+        along += spacing;
     }
     manager->grouping = 0;
     MemFreeType1(b);
@@ -468,11 +466,9 @@ inline PickupObjMan::~PickupObjMan(void) {
     for (i = 0; i < 5; i++) {
         gPickupTypes[i].count = 0;
     }
-    {
-        int n = objs.count;
-        while (n-- > 0) {
-            objs[n].type = 0;
-        }
+    int n = objs.count;
+    while (n-- > 0) {
+        objs[n].type = 0;
     }
     objs.count = 0;
     groups.count = 0;
@@ -619,19 +615,17 @@ PickupCounts CollectPickups(int player) {
                         continue;
                     }
                 }
-                {
-                    for (int j = 0; j < g->count; j++) {
-                        if (gPickupObjManager->GroupPickup(i, j)->Live()) {
-                            Pickup* pickup = gPickupObjManager->GroupPickup(i, j);
-                            ValVec3 l;
-                            f32 rad;
-                            InverseTransformPoint(&l, pickup->pos, &rec->mtx);
-                            rad = pickup->type ? pickup->type->radius : 0.0f;
-                            if (l.x + rad > lo.x && l.x - rad < hi.x && l.z + rad > lo.y && l.z - rad < hi.y) {
-                                pickup->taken = 1;
-                                res.n[pickup->type ? pickup->type->type : 6]++;
-                                break;
-                            }
+                for (int j = 0; j < g->count; j++) {
+                    if (gPickupObjManager->GroupPickup(i, j)->Live()) {
+                        Pickup* pickup = gPickupObjManager->GroupPickup(i, j);
+                        ValVec3 l;
+                        f32 rad;
+                        InverseTransformPoint(&l, pickup->pos, &rec->mtx);
+                        rad = pickup->type ? pickup->type->radius : 0.0f;
+                        if (l.x + rad > lo.x && l.x - rad < hi.x && l.z + rad > lo.y && l.z - rad < hi.y) {
+                            pickup->taken = 1;
+                            res.n[pickup->type ? pickup->type->type : 6]++;
+                            break;
                         }
                     }
                 }
@@ -740,11 +734,9 @@ inline int CoinBoxPickupMaker::Make(ValueNode* node, PickupObjMan* manager, cons
     i0 = a % 4;
     w = 0.5f * (e[i0] + e[i2]);
     nx = 1;
-    {
-        int s = (int)(w / params[0]);
-        if (s > 1) {
-            nx = s;
-        }
+    int s = (int)(w / params[0]);
+    if (s > 1) {
+        nx = s;
     }
     rest = w - (f32)nx * params[0];
     pick = PickCoinRingSquare;
@@ -760,11 +752,9 @@ inline int CoinBoxPickupMaker::Make(ValueNode* node, PickupObjMan* manager, cons
         const V2C pb = LerpV2(b->pts[(a + 3) % 4], b->pts[i2], t);
         f32 l = Dist(&pb, &pa);
         ny = 1;
-        {
-            int s = (int)(l / params[0]);
-            if (s > 1) {
-                ny = s;
-            }
+        int s = (int)(l / params[0]);
+        if (s > 1) {
+            ny = s;
         }
         off = l - (f32)ny * params[0];
         for (j = 0; j <= ny; j++) {

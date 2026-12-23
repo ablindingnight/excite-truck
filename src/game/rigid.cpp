@@ -293,21 +293,17 @@ void RigidBody::Update(void) {
         PSVECNormalize(&avel, &avel);
         ScaleVector(&avel, avel, 10.0f);
     }
-    {
-        ValMatrix r;
+    ValMatrix r;
 
-        ScaleVector(&dr, avel, 1.0f / 59.94f);
-        SetRotVec(r.rot, dr);
-        Mat3Mul(&mtx.rot, &mtx.rot, &r.rot);
-    }
-    {
-        RMat33 tmp;
-        RMat33 rt;
-        rt = mtx.rot;
-        rt.Transpose();
-        Mat3Mul(&tmp, &rt, &invI);
-        Mat3Mul(&worldInvI, &tmp, &mtx.rot);
-    }
+    ScaleVector(&dr, avel, 1.0f / 59.94f);
+    SetRotVec(r.rot, dr);
+    Mat3Mul(&mtx.rot, &mtx.rot, &r.rot);
+    RMat33 tmp;
+    RMat33 rt;
+    rt = mtx.rot;
+    rt.Transpose();
+    Mat3Mul(&tmp, &rt, &invI);
+    Mat3Mul(&worldInvI, &tmp, &mtx.rot);
     force.x = 0.0f;
     force.y = 0.0f;
     force.z = 0.0f;
@@ -353,14 +349,12 @@ void RigidBody::Flush(RVec3* out_force, RVec3* out_torque) {
     torque.x = 0.0f;
     torque.y = 0.0f;
     torque.z = 0.0f;
-    {
-        RMat33 tmp;
-        RMat33 rt;
-        rt = mtx.rot;
-        rt.Transpose();
-        Mat3Mul(&tmp, &rt, &invI);
-        Mat3Mul(&worldInvI, &tmp, &mtx.rot);
-    }
+    RMat33 tmp;
+    RMat33 rt;
+    rt = mtx.rot;
+    rt.Transpose();
+    Mat3Mul(&tmp, &rt, &invI);
+    Mat3Mul(&worldInvI, &tmp, &mtx.rot);
     CollVolume::Update();
     UpdateCell();
 }

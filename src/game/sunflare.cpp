@@ -261,19 +261,17 @@ void DrawSunAndFlares(void) {
     if (!gSunFlareEnabled || !gSunFlareDrawEnabled) {
         return;
     }
-    {
-        int old = SetFogEnabled(0);
-        if (gSunSprite.visible) {
-            DrawVisibilityTest(gSunSprite.obj);
-        }
-        if (gSunSprite.visible) {
-            DrawSunSprite();
-        }
-        if (gSunFlareSet.visible) {
-            DrawLensFlares(&gSunFlareSet);
-        }
-        SetFogEnabled(old);
+    int old = SetFogEnabled(0);
+    if (gSunSprite.visible) {
+        DrawVisibilityTest(gSunSprite.obj);
     }
+    if (gSunSprite.visible) {
+        DrawSunSprite();
+    }
+    if (gSunFlareSet.visible) {
+        DrawLensFlares(&gSunFlareSet);
+    }
+    SetFogEnabled(old);
 }
 
 void SetSunFlareDirection(const ValVec3* dir) {

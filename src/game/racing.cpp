@@ -485,18 +485,16 @@ void RacingOverlay::Draw(void) {
     if (gRaceInfo->player == 0) {
         UpdateDashHelper();
     }
-    {
-        RaceInfo* ri = gRaceInfo;
-        int hidden = ri->view == GetViewCar(ri->player) && ViewShowsDashboard(ri->player);
-        GetWorldRaceOpts();
-        if (!hidden && (gRaceInfo->flags & 8)) {
-            if (!IsEscapeMenuActive()) {
-                UpdateSpeed();
-            }
-            if (gRaceInfo->event->type & 0x80000) {
-                DrawHeat();
-                DrawOverheatOverlay(gRaceInfo->view);
-            }
+    RaceInfo* ri = gRaceInfo;
+    int hidden = ri->view == GetViewCar(ri->player) && ViewShowsDashboard(ri->player);
+    GetWorldRaceOpts();
+    if (!hidden && (gRaceInfo->flags & 8)) {
+        if (!IsEscapeMenuActive()) {
+            UpdateSpeed();
+        }
+        if (gRaceInfo->event->type & 0x80000) {
+            DrawHeat();
+            DrawOverheatOverlay(gRaceInfo->view);
         }
     }
     // Draw place, lap counter, player damage bar, and recent opponent-hit damage bars.
@@ -541,14 +539,12 @@ void RacingOverlay::Draw(void) {
     if ((gRaceInfo->flags & 0x40) && gRaceInfo->numViews < 3) {
         UpdateLapInfo();
     }
-    {
-        int warned = 0;
-        if ((gRaceInfo->flags & 0x600) && DrawWarnings()) {
-            warned = 1;
-        }
-        if (GetRaceState() == 1 && !warned) {
-            DrawTryAgain();
-        }
+    int warned = 0;
+    if ((gRaceInfo->flags & 0x600) && DrawWarnings()) {
+        warned = 1;
+    }
+    if (GetRaceState() == 1 && !warned) {
+        DrawTryAgain();
     }
     if ((gRaceInfo->flags & 0x2000) && gRaceInfo->numViews == 1) {
         DrawStandings();

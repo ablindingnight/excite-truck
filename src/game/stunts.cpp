@@ -396,12 +396,10 @@ public:
             if (dur > minT) {
                 Show();
             }
-            {
-                f32 d = (1.0f / 59.94f) * race_car->Speed();
-                dur += d;
-                unreported_distance += d;
-                stuntDist += d;
-            }
+            f32 d = (1.0f / 59.94f) * race_car->Speed();
+            dur += d;
+            unreported_distance += d;
+            stuntDist += d;
             Refresh();
             if (dur > minT && Rank() > 0) {
                 since = 0.0f;

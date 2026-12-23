@@ -107,11 +107,9 @@ void DrawSoundDashMenu(void) {
         for (i = 0; i < 32; i++) {
             char buf[0x110];
             SpuFormatVoiceStatus(i, buf);
-            {
-                int col = i / 16;
-                int row = i % 16;
-                DrawUIText(col ? 290 : 20, row * 14 + 26, buf, 0xFFFFFF00);
-            }
+            int col = i / 16;
+            int row = i % 16;
+            DrawUIText(col ? 290 : 20, row * 14 + 26, buf, 0xFFFFFF00);
         }
     } else if (gSoundDashPage == 0) {
         int k;

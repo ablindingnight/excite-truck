@@ -1029,15 +1029,13 @@ void UpdateSpuVoices(void) {
                     } else {
                         GamePanic("spu: bad sample type %d", s->locked);
                     }
-                    {
-                        AXPBSRC src;
-                        memset(&src, 0, sizeof(src));
-                        src.ratioHi = 1;
-                        src.ratioLo = 0;
-                        src.currentAddressFrac = 0;
-                        AXSetVoiceSrcType(v->vpb, 1);
-                        AXSetVoiceSrc(v->vpb, &src);
-                    }
+                    AXPBSRC src;
+                    memset(&src, 0, sizeof(src));
+                    src.ratioHi = 1;
+                    src.ratioLo = 0;
+                    src.currentAddressFrac = 0;
+                    AXSetVoiceSrcType(v->vpb, 1);
+                    AXSetVoiceSrc(v->vpb, &src);
                 }
                 if (v->play) {
                     AXPBVE ve;

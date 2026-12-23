@@ -1396,14 +1396,12 @@ int IntersectRayBox(const RVec3* from, const RVec3* dir, f32* t, const ValMatrix
     f32 tmin;
     f32 tmax;
     SubtractVec3(&local_origin, *from, m->pos);
-    {
-        f32 x = Dot3(local_origin.x, m->rot.x.x, local_origin.y, m->rot.x.y, local_origin.z, m->rot.x.z);
-        f32 y = Dot3(local_origin.x, m->rot.y.x, local_origin.y, m->rot.y.y, local_origin.z, m->rot.y.z);
-        f32 z = Dot3(local_origin.x, m->rot.z.x, local_origin.y, m->rot.z.y, local_origin.z, m->rot.z.z);
-        local_origin.x = x;
-        local_origin.y = y;
-        local_origin.z = z;
-    }
+    f32 x = Dot3(local_origin.x, m->rot.x.x, local_origin.y, m->rot.x.y, local_origin.z, m->rot.x.z);
+    f32 y = Dot3(local_origin.x, m->rot.y.x, local_origin.y, m->rot.y.y, local_origin.z, m->rot.y.z);
+    f32 z = Dot3(local_origin.x, m->rot.z.x, local_origin.y, m->rot.z.y, local_origin.z, m->rot.z.z);
+    local_origin.x = x;
+    local_origin.y = y;
+    local_origin.z = z;
     MulVecT(&local_direction, dir, &m->rot);
     tmin = -1e8f;
     tmax = 1e8f;
@@ -2791,32 +2789,30 @@ void PolyShape::Collide(CollShape* other) {
     default:
         return;
     }
-    {
-        RigidBody* owner = (RigidBody*)other->owner;
-        if (owner) {
-            Corner* corner = owner->contacts;
-            if (corner) {
-                for (; corner; corner = corner->next) {
-                    RVec3* local_point = &corner->pos;
-                    MulVecM(&pt, local_point, &owner->mtx.rot);
-                    AddVec3(&pt, pt, owner->mtx.pos);
-                    pt.y += 0.25f;
-                    RVec3 n1;
-                    RVec3 hit1;
-                    f32 depth1;
-                    if (CollideSpherePolyhedron(&pt, this, &hit1, &depth1, &n1, RVec3(0.0f, 0.0f, 0.0f), 0.25f)) {
-                        DispatchSphereContact(other, this, &hit1, &n1, 0, 0, depth1, 0.0f, 0.0f);
-                    }
+    RigidBody* owner = (RigidBody*)other->owner;
+    if (owner) {
+        Corner* corner = owner->contacts;
+        if (corner) {
+            for (; corner; corner = corner->next) {
+                RVec3* local_point = &corner->pos;
+                MulVecM(&pt, local_point, &owner->mtx.rot);
+                AddVec3(&pt, pt, owner->mtx.pos);
+                pt.y += 0.25f;
+                RVec3 n1;
+                RVec3 hit1;
+                f32 depth1;
+                if (CollideSpherePolyhedron(&pt, this, &hit1, &depth1, &n1, RVec3(0.0f, 0.0f, 0.0f), 0.25f)) {
+                    DispatchSphereContact(other, this, &hit1, &n1, 0, 0, depth1, 0.0f, 0.0f);
                 }
             }
         }
-        RVec3 n2;
-        RVec3 hit2;
-        f32 depth2;
-        if (CollideSpherePolyhedron(&((SphereShape*)other)->world_center, this, &hit2, &depth2, &n2,
-                                    RVec3(0.0f, 0.0f, 0.0f), ((SphereShape*)other)->radius)) {
-            DispatchSphereContact(other, this, &hit2, &n2, 0, 0, depth2, 0.0f, 0.0f);
-        }
+    }
+    RVec3 n2;
+    RVec3 hit2;
+    f32 depth2;
+    if (CollideSpherePolyhedron(&((SphereShape*)other)->world_center, this, &hit2, &depth2, &n2,
+                                RVec3(0.0f, 0.0f, 0.0f), ((SphereShape*)other)->radius)) {
+        DispatchSphereContact(other, this, &hit2, &n2, 0, 0, depth2, 0.0f, 0.0f);
     }
 }
 
@@ -2884,14 +2880,12 @@ int MeshShape::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* 
     RVec3 local_normal;
     const ValMatrix* f = this->frame;
     SubtractVec3(&local_origin, *from, f->pos);
-    {
-        f32 x = Dot3(local_origin.x, f->rot.x.x, local_origin.y, f->rot.x.y, local_origin.z, f->rot.x.z);
-        f32 y = Dot3(local_origin.x, f->rot.y.x, local_origin.y, f->rot.y.y, local_origin.z, f->rot.y.z);
-        f32 z = Dot3(local_origin.x, f->rot.z.x, local_origin.y, f->rot.z.y, local_origin.z, f->rot.z.z);
-        local_origin.x = x;
-        local_origin.y = y;
-        local_origin.z = z;
-    }
+    f32 x = Dot3(local_origin.x, f->rot.x.x, local_origin.y, f->rot.x.y, local_origin.z, f->rot.x.z);
+    f32 y = Dot3(local_origin.x, f->rot.y.x, local_origin.y, f->rot.y.y, local_origin.z, f->rot.y.z);
+    f32 z = Dot3(local_origin.x, f->rot.z.x, local_origin.y, f->rot.z.y, local_origin.z, f->rot.z.z);
+    local_origin.x = x;
+    local_origin.y = y;
+    local_origin.z = z;
     MulVecT(&local_direction, dir, &this->frame->rot);
     if (RaycastPMesh(this->mesh, &local_origin, &local_direction, t, &local_normal)) {
         MulVecM(normal, &local_normal, &this->frame->rot);

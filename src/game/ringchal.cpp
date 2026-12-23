@@ -367,15 +367,13 @@ void RingResults::Update(int score, int rings, int bonus) {
             shown = bonus - n;
         }
         SafeSprintf(timeLeft, 0x14, "%d", n);
-        {
-            static LocString s("ResultsOverlay:TIME_BONUS_CAPS");
-            if (noBonus) {
-                SafeStrCopy(timeBonus, "", 0x14);
-                SafeStrCopy(bonusTitle, "", 0x14);
-            } else {
-                FormatTime(timeBonus, 0x14, 2, shown);
-                SafeStrCopy(bonusTitle, s.Get(), 0x14);
-            }
+        static LocString s("ResultsOverlay:TIME_BONUS_CAPS");
+        if (noBonus) {
+            SafeStrCopy(timeBonus, "", 0x14);
+            SafeStrCopy(bonusTitle, "", 0x14);
+        } else {
+            FormatTime(timeBonus, 0x14, 2, shown);
+            SafeStrCopy(bonusTitle, s.Get(), 0x14);
         }
         UpdateScore(score, bonus);
     }
@@ -516,49 +514,47 @@ inline u8 ObjSet::Load(ValueNode* set, ValueTable** dynos) {
     infos = new ("ObjectInfo") DynamicSimpleArray<ObjInfo>(CountInfos(set), "rc_object_info");
     teles = new ("ObjectTeleport") DynamicSimpleArray<ObjTeleport>(CountTeles(set), "rc_object_teleport");
     u8 ok = 1;
-    {
-        for (int i = 0; (node = set->GetChildAt(i)) != 0; i++) {
-            if (strcmp(node->GetName(), "object")) {
-                continue;
+    for (int i = 0; (node = set->GetChildAt(i)) != 0; i++) {
+        if (strcmp(node->GetName(), "object")) {
+            continue;
+        }
+        if (strcmp(node->GetValue("dyno"), "teleport")) {
+            ObjInfo* o = infos->Add();
+            const char* dyno = node->GetValue("dyno");
+            int j;
+            ValueNode* d;
+            for (j = 0; (d = (*dynos)->GetChild(j)) != 0; j++) {
+                if (!strcmp(d->GetName(), "dyno") && !strcmp(d->GetValue("name"), dyno)) {
+                    break;
+                }
             }
+            if (!d) {
+                GamePanic("freestyle: unknown dyno type %s", dyno);
+            }
+            if (HasChild(d, "xlo_info")) {
+                o->type = 0;
+                o->xlo = d->FindChild("xlo_info");
+            } else if (!strcmp(dyno, "teleport")) {
+                o->type = 2;
+            } else {
+                o->type = 1;
+                o->model = mrModelLoad(d->GetValue("model"), 0, 0);
+            }
+            o->mtx = node->GetMatrix("unfloat_frame64");
+            o->loaded = 1;
+            if (!o->loaded) {
+                ok = 0;
+            }
+        } else if (!strcmp(node->GetValue("dyno"), "teleport")) {
+            ObjTeleport* t = teles->Add();
             if (strcmp(node->GetValue("dyno"), "teleport")) {
-                ObjInfo* o = infos->Add();
-                const char* dyno = node->GetValue("dyno");
-                int j;
-                ValueNode* d;
-                for (j = 0; (d = (*dynos)->GetChild(j)) != 0; j++) {
-                    if (!strcmp(d->GetName(), "dyno") && !strcmp(d->GetValue("name"), dyno)) {
-                        break;
-                    }
-                }
-                if (!d) {
-                    GamePanic("freestyle: unknown dyno type %s", dyno);
-                }
-                if (HasChild(d, "xlo_info")) {
-                    o->type = 0;
-                    o->xlo = d->FindChild("xlo_info");
-                } else if (!strcmp(dyno, "teleport")) {
-                    o->type = 2;
-                } else {
-                    o->type = 1;
-                    o->model = mrModelLoad(d->GetValue("model"), 0, 0);
-                }
-                o->mtx = node->GetMatrix("unfloat_frame64");
-                o->loaded = 1;
-                if (!o->loaded) {
-                    ok = 0;
-                }
-            } else if (!strcmp(node->GetValue("dyno"), "teleport")) {
-                ObjTeleport* t = teles->Add();
-                if (strcmp(node->GetValue("dyno"), "teleport")) {
-                    GamePanic("Trying to load non-teleport object as teleport");
-                }
-                t->mtx = node->GetMatrix("unfloat_frame64");
-                t->radius = node->GetFloat("radius", 80.0f);
-                t->valid = 1;
-                if (!t->valid) {
-                    ok = 0;
-                }
+                GamePanic("Trying to load non-teleport object as teleport");
+            }
+            t->mtx = node->GetMatrix("unfloat_frame64");
+            t->radius = node->GetFloat("radius", 80.0f);
+            t->valid = 1;
+            if (!t->valid) {
+                ok = 0;
             }
         }
     }
@@ -1118,12 +1114,10 @@ inline int RingChalMaster::DrawIntro(int view) {
                 char buf[0x14];
                 DrawBlendedTextElement(text_elem, h1, Ease(k), GetLocalizedString("PreRaceOverlay:STARS_NEEDED"));
                 FormatIntegerBuffer(buf, sizeof(buf), GetGradeScoreThreshold(GetPassingGrade()));
-                {
-                    TextElem e;
-                    e = *body;
-                    e.pos.x -= 0.5f * GetTextElemWidth(&e, buf);
-                    DrawBlendedTextElement(&e, denom, Ease(k), buf);
-                }
+                TextElem e;
+                e = *body;
+                e.pos.x -= 0.5f * GetTextElemWidth(&e, buf);
+                DrawBlendedTextElement(&e, denom, Ease(k), buf);
             }
         }
         if (t < end1) {
@@ -1137,12 +1131,10 @@ inline int RingChalMaster::DrawIntro(int view) {
                 char buf[0x14];
                 DrawBlendedTextElement(text_elem, h1, Ease(k), GetLocalizedString("PreRaceOverlay:TIME_LIMIT"));
                 FormatRaceTime(buf, sizeof(buf), arena.timer.t);
-                {
-                    TextElem e;
-                    e = *body;
-                    e.pos.x += 0.5f * GetTextElemWidth(&e, buf);
-                    DrawBlendedTextElement(&e, timer, Ease(k), buf);
-                }
+                TextElem e;
+                e = *body;
+                e.pos.x += 0.5f * GetTextElemWidth(&e, buf);
+                DrawBlendedTextElement(&e, timer, Ease(k), buf);
             }
         }
     }
@@ -1426,10 +1418,8 @@ inline int RingChalMaster::GetStartPosition(Respawn* out, int idx, int c) {
                 Normalize(dir);
             }
             PlaceCarOnGround(out, &mid, &dir);
-            {
-                f32 s = (4.0f / 9.0f) * node->GetFloat("speed", 0.0f);
-                ScaleVector(&out->vel, out->place.rot.z, s);
-            }
+            f32 s = (4.0f / 9.0f) * node->GetFloat("speed", 0.0f);
+            ScaleVector(&out->vel, out->place.rot.z, s);
             return 1;
         }
     }
@@ -1585,86 +1575,82 @@ inline void RingChalMaster::DrawRings(void) const {
         }
         DrawLayoutArtPart(l, &arrow, "arrow_art", 0);
     }
-    {
-        if (IsWidescreen()) {
-            target = l->FindBox("target_ring_ws");
-        } else {
-            target = l->FindBox("target_ring");
+    if (IsWidescreen()) {
+        target = l->FindBox("target_ring_ws");
+    } else {
+        target = l->FindBox("target_ring");
+    }
+    next = l->FindBox("next_ring");
+    GartElem tr = *target;
+    s = arena.curSet;
+    // On set advance, play sound and animate next ring scaling and sliding to target.
+    if (arena.curSet > 0 && !arena.done) {
+        f32 k = 1.7f + 0.2f;
+        f32 a = Time() - arena.stats->At(arena.curSet - 1)->time;
+        f32 d = a - k;
+        if (Time() - arena.stats->At(arena.curSet - 1)->time > 0.0f && d <= 2.2f) {
+            s = arena.curSet - 1;
         }
-        next = l->FindBox("next_ring");
-        GartElem tr = *target;
-        s = arena.curSet;
-        // On set advance, play sound and animate next ring scaling and sliding to target.
-        if (arena.curSet > 0 && !arena.done) {
-            f32 k = 1.7f + 0.2f;
-            f32 a = Time() - arena.stats->At(arena.curSet - 1)->time;
-            f32 d = a - k;
-            if (Time() - arena.stats->At(arena.curSet - 1)->time > 0.0f && d <= 2.2f) {
-                s = arena.curSet - 1;
-            }
-            if (d >= 0.0f) {
-                GartElem nx = *next;
-                if (d <= 0.15f) {
-                    f32 k;
-                    if (arena.stats->At(arena.curSet - 1)->done) {
-                        if (!arena.sLevelUp->Playing()) {
-                            arena.sLevelUp->Play();
-                        }
-                    } else {
-                        if (!arena.sFail->Playing()) {
-                            arena.sFail->Play();
-                        }
+        if (d >= 0.0f) {
+            GartElem nx = *next;
+            if (d <= 0.15f) {
+                f32 k;
+                if (arena.stats->At(arena.curSet - 1)->done) {
+                    if (!arena.sLevelUp->Playing()) {
+                        arena.sLevelUp->Play();
                     }
-                    k = LerpRange(0.0f, 0.15f, 0.0f, 1.0f, d);
-                    ALPHA(nx.color, k);
-                    nx.w = Lerp(10.0f * next->w, next->w, k);
-                    nx.h = Lerp(10.0f * next->h, next->h, k);
-                    nx.pos.x = Lerp(next->pos.x - 10.0f * next->w / 2.0f, next->pos.x, k);
-                    nx.pos.y = Lerp(next->pos.y - 10.0f * next->h / 2.0f, next->pos.y, k);
+                } else {
+                    if (!arena.sFail->Playing()) {
+                        arena.sFail->Play();
+                    }
                 }
-                if (d > 1.35f) {
-                    f32 k = LerpRange(1.35f, 1.7f + 0.2f, 0.0f, 1.0f, d);
-                    nx.pos.x = Lerp(next->pos.x, target->pos.x, Ease(k));
-                    nx.pos.y = Lerp(next->pos.y, target->pos.y, Ease(k));
-                    ALPHA(tr.color, 1.0f - LerpRange(1.5f, 1.65f, 0.0f, 1.0f, d));
-                }
-                switch (arena.stats->At(arena.curSet)->best) {
-                case 15:
-                    DrawLayoutArtPart(l, &nx, "ring_15_art", 0);
-                    break;
-                case 10:
-                    DrawLayoutArtPart(l, &nx, "ring_10_art", 0);
-                    break;
-                case 5:
-                    DrawLayoutArtPart(l, &nx, "ring_5_art", 0);
-                    break;
-                }
+                k = LerpRange(0.0f, 0.15f, 0.0f, 1.0f, d);
+                ALPHA(nx.color, k);
+                nx.w = Lerp(10.0f * next->w, next->w, k);
+                nx.h = Lerp(10.0f * next->h, next->h, k);
+                nx.pos.x = Lerp(next->pos.x - 10.0f * next->w / 2.0f, next->pos.x, k);
+                nx.pos.y = Lerp(next->pos.y - 10.0f * next->h / 2.0f, next->pos.y, k);
             }
-        }
-        // Draw the active target ring graphic (5, 10, or 15) and its label.
-        if (!arena.done) {
-            switch (arena.stats->At(s)->best) {
+            if (d > 1.35f) {
+                f32 k = LerpRange(1.35f, 1.7f + 0.2f, 0.0f, 1.0f, d);
+                nx.pos.x = Lerp(next->pos.x, target->pos.x, Ease(k));
+                nx.pos.y = Lerp(next->pos.y, target->pos.y, Ease(k));
+                ALPHA(tr.color, 1.0f - LerpRange(1.5f, 1.65f, 0.0f, 1.0f, d));
+            }
+            switch (arena.stats->At(arena.curSet)->best) {
             case 15:
-                DrawLayoutArtPart(l, &tr, "ring_15_art", 0);
+                DrawLayoutArtPart(l, &nx, "ring_15_art", 0);
                 break;
             case 10:
-                DrawLayoutArtPart(l, &tr, "ring_10_art", 0);
+                DrawLayoutArtPart(l, &nx, "ring_10_art", 0);
                 break;
             case 5:
-                DrawLayoutArtPart(l, &tr, "ring_5_art", 0);
+                DrawLayoutArtPart(l, &nx, "ring_5_art", 0);
                 break;
             }
-            DrawText(l, "ring_label");
         }
+    }
+    // Draw the active target ring graphic (5, 10, or 15) and its label.
+    if (!arena.done) {
+        switch (arena.stats->At(s)->best) {
+        case 15:
+            DrawLayoutArtPart(l, &tr, "ring_15_art", 0);
+            break;
+        case 10:
+            DrawLayoutArtPart(l, &tr, "ring_10_art", 0);
+            break;
+        case 5:
+            DrawLayoutArtPart(l, &tr, "ring_5_art", 0);
+            break;
+        }
+        DrawText(l, "ring_label");
     }
 }
 
 inline void RingChalMaster::DrawOverlay(int view) const {
-    {
-        PlayerData* p = players.data[GetViewCar(view)];
-        if (p) {
-            DrawScoreOverlays(p->index, p->score);
-        }
+    PlayerData* p = players.data[GetViewCar(view)];
+    if (p) {
+        DrawScoreOverlays(p->index, p->score);
     }
     DrawRings();
 }
@@ -1716,13 +1702,11 @@ inline void RingChalMaster::Update(void) {
                     SafeStrCopy(results.challenge_complete_1, "", 0x14);
                     SafeStrCopy(results.challenge_complete_2, "", 0x14);
                 }
-                {
-                    // Remaining time in whole seconds (used for both grade and final score).
-                    int gradeSecs = (int)arena.timer.t;
-                    int secs = (int)arena.timer.t;
-                    int total = arena.total_score;
-                    PushRaceScoreAndGrade(i, total + secs, FindGradeForScore(total + gradeSecs));
-                }
+                // Remaining time in whole seconds (used for both grade and final score).
+                int gradeSecs = (int)arena.timer.t;
+                int secs = (int)arena.timer.t;
+                int total = arena.total_score;
+                PushRaceScoreAndGrade(i, total + secs, FindGradeForScore(total + gradeSecs));
                 RecordAwardRaceTime(i, 1, arena.timer.t);
                 active = 0;
             }

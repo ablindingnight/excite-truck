@@ -290,12 +290,10 @@ static inline void PrepareTruckIcons(TruckDraw* draw, int me, int view) {
             draw->icons[i].angle = -Atan2F(r->draw->pose.rot.z.x, r->draw->pose.rot.z.z);
         }
     }
-    {
-        ValMatrix m = *GetViewCamera(me);
-        f32 rot = -Atan2F(m.rot.z.x, m.rot.z.z);
-        for (int heading = 0; heading < draw->count; heading++) {
-            draw->icons[heading].angle -= rot;
-        }
+    ValMatrix m = *GetViewCamera(me);
+    f32 rot = -Atan2F(m.rot.z.x, m.rot.z.z);
+    for (int heading = 0; heading < draw->count; heading++) {
+        draw->icons[heading].angle -= rot;
     }
     draw->self = view;
 }
@@ -311,10 +309,8 @@ static inline void DrawPlacedMarker(const MapMarker& marker, ValMatrix* basis, f
         rel.Set(marker.pos.x, marker.pos.y, 0.0f);
         rel -= basis->pos;
         MulVecT(&rel, &rel, &basis->rot);
-        {
-            f32 s = w / 2.0f / radius;
-            ScaleVector(&rel, rel, s);
-        }
+        f32 s = w / 2.0f / radius;
+        ScaleVector(&rel, rel, s);
         if (PSVECDotProduct(&rel, &rel) > (w / 2.0f) * (w / 2.0f)) {
             PSVECNormalize(&rel, &rel);
             ScaleVector(&rel, rel, w / 2.0f);
@@ -337,10 +333,8 @@ static inline void DrawFinalMarker(SFMarker* marker, ValMatrix* basis, const V2&
     rel.Set(marker->pos.x, marker->pos.y, 0.0f);
     rel -= basis->pos;
     MulVecT(&rel, &rel, &basis->rot);
-    {
-        f32 s = w / 2.0f / radius;
-        ScaleVector(&rel, rel, s);
-    }
+    f32 s = w / 2.0f / radius;
+    ScaleVector(&rel, rel, s);
     if (PSVECDotProduct(&rel, &rel) < (w / 2.0f) * (w / 2.0f)) {
         f32 size;
         f32 fade;
@@ -392,26 +386,24 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     f32 radius = LerpRange(map->minSpeed, map->maxSpeed, map->minWidth, map->maxWidth,
                            GetCarInfo(view)->draw->speedXZ / 0.44444445f);
     ILPos path = convert_meters_to_ilpos(GetUtilCenterline(), dist);  // unused
-    {
-        CarBody* tr = GetRaceCarRec(view);
-        CamRec* cam = GetCameraRec(map->player);
-        dir.SetXZ(cam->pose.rot.z);
-        if (cam->car->look_back) {
-            dir.x *= -1.0f;
-            dir.y *= -1.0f;
-        }
-        tpos.x = tr->mtx.pos.x;
-        tpos.y = tr->mtx.pos.z;
-        ValVec3& right = basis.rot.x;
-        right.Set(1.0f, 0.0f, 0.0f);
-        basis.rot.z.x = 0.0f;
-        basis.rot.z.y = 0.0f;
-        basis.rot.z.z = 1.0f;
-        basis.pos.x = tpos.x;
-        basis.pos.y = tpos.y;
-        basis.pos.z = 0.0f;
-        SetVec(&basis.rot.y, dir.x, dir.y, 0.0f);
+    CarBody* tr = GetRaceCarRec(view);
+    CamRec* cam = GetCameraRec(map->player);
+    dir.SetXZ(cam->pose.rot.z);
+    if (cam->car->look_back) {
+        dir.x *= -1.0f;
+        dir.y *= -1.0f;
     }
+    tpos.x = tr->mtx.pos.x;
+    tpos.y = tr->mtx.pos.z;
+    ValVec3& right = basis.rot.x;
+    right.Set(1.0f, 0.0f, 0.0f);
+    basis.rot.z.x = 0.0f;
+    basis.rot.z.y = 0.0f;
+    basis.rot.z.z = 1.0f;
+    basis.pos.x = tpos.x;
+    basis.pos.y = tpos.y;
+    basis.pos.z = 0.0f;
+    SetVec(&basis.rot.y, dir.x, dir.y, 0.0f);
     PSVECNormalize(&basis.rot.y, &basis.rot.y);
     basis.rot.z.x = 0.0f;
     basis.rot.z.y = 0.0f;
@@ -445,19 +437,17 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
                         zero, tu, MapTextureV(map->origin, map->texSize, v.y, 0.5f * scale));
         }
     }
-    {
-        int k = 0;
-        for (i = 0; i < 20; i++) {
-            idx[k++] = 20;
-            idx[k++] = i;
-            idx[k++] = (i + 1) % 20;
-            idx[k++] = i;
-            idx[k++] = (i + 1) % 20;
-            idx[k++] = i + 21;
-            idx[k++] = (i + 1) % 20;
-            idx[k++] = i + 21;
-            idx[k++] = (i + 1) % 20 + 21;
-        }
+    int k = 0;
+    for (i = 0; i < 20; i++) {
+        idx[k++] = 20;
+        idx[k++] = i;
+        idx[k++] = (i + 1) % 20;
+        idx[k++] = i;
+        idx[k++] = (i + 1) % 20;
+        idx[k++] = i + 21;
+        idx[k++] = (i + 1) % 20;
+        idx[k++] = i + 21;
+        idx[k++] = (i + 1) % 20 + 21;
     }
     if (map->target != -2) {
         BeginTexturedDrawWorld(map->target);
@@ -477,10 +467,8 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         rel.y = rel.z;
         rel.z = 0.0f;
         MulVecT(&rel, &(rel -= basis.pos), &basis.rot);
-        {
-            f32 s = w / 2.0f / radius;
-            ScaleVector(&rel, rel, s);
-        }
+        f32 s = w / 2.0f / radius;
+        ScaleVector(&rel, rel, s);
         if (!(PSVECDotProduct(&rel, &rel) < (w / 2.0f) * (w / 2.0f))) {
             continue;
         }
@@ -566,14 +554,12 @@ void DrawIdealLineStrip(IdealLineRes* line, f32 width) {
         if (i % 4 == 0) {
             f32 t;
             NodeAt(node, 0.0f, &p, &d);
-            {
-                f32 inv = 1.0f / (f32)sqrt(Len2(d.x, d.y));
-                f32 dx;
-                ScaleVector2f(&d, &d, inv);
-                dx = d.x;
-                d.x = d.y;
-                d.y = -dx;
-            }
+            f32 inv = 1.0f / (f32)sqrt(Len2(d.x, d.y));
+            f32 dx;
+            ScaleVector2f(&d, &d, inv);
+            dx = d.x;
+            d.x = d.y;
+            d.y = -dx;
             if (node->dist < prev) {
                 t = vscale * (node->dist + len);
             } else {

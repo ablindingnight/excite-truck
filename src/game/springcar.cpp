@@ -84,13 +84,11 @@ void SpringCar::CheckLost(void) {
     if (lost == 0 && ((gPhysicsFrame + index) & 0x1F)) {
         return;
     }
-    {
-        RVec3 p = mtx.pos;
-        if (!SnapToGroundWithHint(hint, &p)) {
-            lost++;
-        } else {
-            lost = 0;
-        }
+    RVec3 p = mtx.pos;
+    if (!SnapToGroundWithHint(hint, &p)) {
+        lost++;
+    } else {
+        lost = 0;
     }
     if (lost > 10) {
         GetGameMode()->RespawnCar(index);
@@ -107,14 +105,12 @@ void SpringCar::PostStep(void) {
     if (lifting && gSpringCarLiftEnabled) {
         lift.Step(this, src->Line()->il.seg->speed);  // CarBody::src: the car's DeityCar
     }
-    {
-        RVec3 acc;
-        acc.x = 0.0f;
-        acc.y = 0.0f;
-        acc.z = 0.0f;
-        for (i = 0; i < 8; i++) {
-            walls[i].Apply(this, &acc);
-        }
+    RVec3 acc;
+    acc.x = 0.0f;
+    acc.y = 0.0f;
+    acc.z = 0.0f;
+    for (i = 0; i < 8; i++) {
+        walls[i].Apply(this, &acc);
     }
 }
 
@@ -178,10 +174,8 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
             total = extra + pen;
             ScaleVector(&f, n, total);
             AddVec3(acc, *acc, f);
-            {
-                f32 k = car->mass / (1.0f / 59.94f);
-                ScaleVector(&imp, f, k);
-            }
+            f32 k = car->mass / (1.0f / 59.94f);
+            ScaleVector(&imp, f, k);
             climbMax = Mph(1.0f);
             if (v.y > climbMax && car->airborne == 0) {
                 f32 mass = car->mass;
@@ -269,10 +263,8 @@ void SpringCar::HitWall(CollShape* w) {
     } else {
         DebugPrint("%5.5d: springwall: Out of walls!", gPhysicsFrame);
     }
-    {
-        RVec3 z(0.0f, 0.0f, 0.0f);
-        ctl->OnHit(&z, &z, 0x3EA, 0);
-    }
+    RVec3 z(0.0f, 0.0f, 0.0f);
+    ctl->OnHit(&z, &z, 0x3EA, 0);
 }
 
 // Passes hits to the car body and the controller; kind 0x6D also clears the lift.

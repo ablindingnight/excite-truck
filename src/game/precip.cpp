@@ -440,19 +440,17 @@ void SplashRainOnCars(const EfxEntry* hits, int n) {
             }
             AddScaledVec3(&vel, dir, nrm, -2.0f * dot);
             AddScaledVec3(&vel, hits->car->vel, vel, 3.0f);
-            {
-                m = EfxRandomMod(cnt) + 1;
-                k2 = 0;
-                if (m > 0) for (; k2 < m; k2++) {
-                    f32 a = EfxRandomFloat(0.0f, 1.0f);
-                    f32 b = EfxRandomFloat(0.0f, 1.0f);
-                    ValVec3 p;
-                    AddScaledVec3(&p, d->origin, d->sv, a);
-                    AddScaledVec3(&p, p, d->tv, b);
-                    MulVecM(&p, &p, &o->m.rot);
-                    AddVec3(&p, p, o->m.pos);
-                    EmitParticles(gRainDropletParticles, &p, &vel);
-                }
+            m = EfxRandomMod(cnt) + 1;
+            k2 = 0;
+            if (m > 0) for (; k2 < m; k2++) {
+                f32 a = EfxRandomFloat(0.0f, 1.0f);
+                f32 b = EfxRandomFloat(0.0f, 1.0f);
+                ValVec3 p;
+                AddScaledVec3(&p, d->origin, d->sv, a);
+                AddScaledVec3(&p, p, d->tv, b);
+                MulVecM(&p, &p, &o->m.rot);
+                AddVec3(&p, p, o->m.pos);
+                EmitParticles(gRainDropletParticles, &p, &vel);
             }
         }
     }

@@ -270,22 +270,20 @@ SolGroup* BuildStaticCollisionTable(StaticCollObject** head) {
     t->nodes = (QuadNode*)(t->index + t->index_count);
     t->release = FreeSolTable;
     CopyStaticCollObjectList(t->items, n, *head);
-    {
-        QuadTree root;
-        gSolEntriesUsed = 0;
-        gSolEntries = new ("sobjlnode") SolEntry[0x8000];
-        InsertSolObjects(&root, t->items, t->count);
-        memset(&gSolFlatten, 0, sizeof(gSolFlatten));
-        gSolFlatten.base = 0;
-        gSolFlatten.cellsMade = gSolCellCount;
-        gSolFlatten.cells = t->nodes;
-        gSolFlatten.entryMax = t->index_count;
-        gSolFlatten.entries = t->index;
-        FlattenSolQuadTree(&root, 0, 0);
-        delete[] gSolEntries;
-        gSolEntries = 0;
-        *head = 0;
-    }
+    QuadTree root;
+    gSolEntriesUsed = 0;
+    gSolEntries = new ("sobjlnode") SolEntry[0x8000];
+    InsertSolObjects(&root, t->items, t->count);
+    memset(&gSolFlatten, 0, sizeof(gSolFlatten));
+    gSolFlatten.base = 0;
+    gSolFlatten.cellsMade = gSolCellCount;
+    gSolFlatten.cells = t->nodes;
+    gSolFlatten.entryMax = t->index_count;
+    gSolFlatten.entries = t->index;
+    FlattenSolQuadTree(&root, 0, 0);
+    delete[] gSolEntries;
+    gSolEntries = 0;
+    *head = 0;
     return t;
 }
 

@@ -629,11 +629,9 @@ int GetPhysicsTicksToRun(PhysClock* clock) {
         if (!gPhysicsPaused) {
             gPhysicsTickAlpha += (f32)d / (f32)(ti < 1 ? 1 : ti);
         }
-        {
-            f32 acc = gPhysicsTickAlpha;
-            n = (int)acc;
-            gPhysicsTickAlpha = acc - n;
-        }
+        f32 acc = gPhysicsTickAlpha;
+        n = (int)acc;
+        gPhysicsTickAlpha = acc - n;
         clock->resync = 1;
         return gPhysicsPaused ? 1 : n;
     }

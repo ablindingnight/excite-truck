@@ -488,28 +488,26 @@ extern "C" {
 int HandleE3TrackSelection(void) {
     int r;
     ReplaceWithSingleMovie();
-    {
-        MenuTimer t(60000, 3);
-        t.fade = 3;
-        CupSelect w(0);
-        MenuItem items[] = {
-            MenuItem(0, 5, &t, 0, 0),
-            MenuItem(0, 5, &w, 0, 0),
-            sMenuEnd,
-        };
-        MenuDesc desc = {"e3_track.lyt", 0, 0, 0, 0};
-        desc.items = items;
-        int ret = UIDoMappedDialog(&desc, -999, -999, 1);
-        if (ret == -2) {
-            r = w.sel;
-        } else if (ret == -234) {
-            DisplayThankYouScreen();
-            r = -1;
-        } else {
-            r = -1;
-        }
-        PopSingleMovie();
+    MenuTimer t(60000, 3);
+    t.fade = 3;
+    CupSelect w(0);
+    MenuItem items[] = {
+        MenuItem(0, 5, &t, 0, 0),
+        MenuItem(0, 5, &w, 0, 0),
+        sMenuEnd,
+    };
+    MenuDesc desc = {"e3_track.lyt", 0, 0, 0, 0};
+    desc.items = items;
+    int ret = UIDoMappedDialog(&desc, -999, -999, 1);
+    if (ret == -2) {
+        r = w.sel;
+    } else if (ret == -234) {
+        DisplayThankYouScreen();
+        r = -1;
+    } else {
+        r = -1;
     }
+    PopSingleMovie();
     return r;
 }
 
