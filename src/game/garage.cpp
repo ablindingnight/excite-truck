@@ -109,17 +109,6 @@ CarIconTable* gCarIcons;
 s32 gCarIconsRefCount;
 CarPick* gGarageCarPick;
 
-static inline void FreeIconPool(CarIconTable* pool) {
-    if (pool) {
-        for (int i = 0; i < pool->count; i++) {
-            CarIcon* icon = &pool->icons[i];
-            gxForgetTexture(icon->tex);
-            gxForgetTexture(icon->overlay);
-        }
-        delete[] pool->icons;
-        operator delete(pool);
-    }
-}
 
 
 
@@ -223,7 +212,7 @@ public:
     virtual ~CarSlotList(void) {
         delete[] entries;
         if (--gCarIconsRefCount == 0) {
-            FreeIconPool(gCarIcons);
+            delete gCarIcons;
             gCarIcons = 0;
         }
     }

@@ -105,9 +105,6 @@ void PlayCollisionSound(CollisionSoundManager* self, const RVec3* position, Coll
 int CompareNodeKeys(const Node* a, const Node* b);
 Node* BuildCollisionSoundSubtree(CollisionSoundManager* self, Node* nodes, int count);
 SoundTuple* NextCollisionSound(CollisionSoundManager* self, u32 key);
-inline void ScaleVInto(const RVec3& p, float f, RVec3& result) {
-    ScaleVector(&result, p, f);
-}
 
 // True when one side of a contact is a car (surface 109) and the other is surface 1 or 110.
 int IsCarAgainstWorld(const CollShape* self, int kind) {
@@ -181,8 +178,8 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
         CollShape* temp = first;
         first = second;
         second = temp;
-        ScaleVInto(vectorA, -1.0f, vectorA);
-        ScaleVInto(vectorB, -1.0f, vectorB);
+        ScaleVector(&vectorA, vectorA, -1.0f);
+        ScaleVector(&vectorB, vectorB, -1.0f);
         if (second) kind = second->surface;
     }
     RVec3 firstVelocity, relative, secondVelocity;
@@ -207,7 +204,7 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
     if (firstCar && allowed && Sq(impact) > 25000000.0f && GetVec3SquaredLength(relative) > 64.0f) {
         CarBody* secondCar = second ? GetCarBodyFromContact(second) : 0;
         CollisionMessage message;
-        ScaleVInto(firstVelocity, 0.5f, message.velocity);
+        ScaleVector(&message.velocity, firstVelocity, 0.5f);
         AddScaledVec3(&message.velocity, message.velocity, secondVelocity, 0.5f);
         message.vectorA = vectorA;
         message.position = position;
@@ -218,7 +215,7 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
         CollisionMessage queued = message;
         PhysReplayRecordMessage(kReplayCollision, &queued, 0x38);
         if (secondCar) {
-            ScaleVInto(message.velocity, -1.0f, message.velocity);
+            ScaleVector(&message.velocity, message.velocity, -1.0f);
             message.car = secondCar->index;
             AppendPhysMsg(1, &message, 0x38);
             CollisionMessage queuedOther = message;
@@ -251,7 +248,7 @@ void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& 
     }
     RVec3 magnitudeVector;
     if (kind == 110)
-        ScaleVInto(vectorA, 0.65f, magnitudeVector);
+        ScaleVector(&magnitudeVector, vectorA, 0.65f);
     else
         magnitudeVector = vectorA;
     if (!IsCollisionSoundRecent(gCollisionSoundManagerPtr, first, second)) {

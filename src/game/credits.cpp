@@ -222,16 +222,13 @@ static inline void CreditUpdateGroup(CreditFontGroupFields* self, f32 delta) {
         }
     }
 }
-static inline f32 CreditDrawScaleObservedNew(const CreditFontGroupFields* self, const CreditGlyphFields* glyph) {
-    return self->desc.size + self->desc.sizeDelta * ((1.0f) - glyph->remaining * self->inverse_lifetime);
-}
 // Draws every glyph of one spray. A glyph fades in after it appears and out over its lifetime.
 static inline void CreditDrawGroup(CreditFontGroupFields* self) {
     for (int index = 0; index < self->glyphs.count; index++) {
         CreditGlyphFields* glyph = self->glyphs.At(index);
         f32 fade = Clamp(self->inverse_fade_time * (self->desc.lifetime - glyph->remaining), 0.0f, 1.0f);
         int opacity = ClampByte((int)(fade * (glyph->remaining * self->lifetime_alpha_scale)));
-        f32 scale = CreditDrawScaleObservedNew(self, glyph);
+        f32 scale = self->desc.size + self->desc.sizeDelta * (1.0f - glyph->remaining * self->inverse_lifetime);
         u32 code = glyph->glyph;
         DrawRotatedPicture(self->resource, code, (opacity << 24) | 0xFFFFFF, glyph->position.x, glyph->position.y, 0.0f,
                            scale * GetPictureWidth(self->resource, glyph->glyph),

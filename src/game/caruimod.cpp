@@ -953,20 +953,17 @@ void CarUIScreen::PreDraw(void) {
     ClearRenderScreen(-1);
 }
 
-struct LightDirs {
-    Vec d[3];
-};
 
 
 void CarUIScreen::DrawLights(void) {
-    LightDirs dirs = {{{0.7f, -0.7f, 0.0f}, {0.0f, -0.7f, 0.7f}, {-0.7f, -0.7f, 0.0f}}};
+    Vec dirs[3] = {{0.7f, -0.7f, 0.0f}, {0.0f, -0.7f, 0.7f}, {-0.7f, -0.7f, 0.0f}};
     ValMatrix f;
     ValVec3 l;
     ValVec3 up;
     ValVec3 z;
     ValVec3 y;
     ValVec3 x;
-    for (int i = 0; i < sizeof(dirs) / sizeof(dirs.d[0]) + 1; i++) {
+    for (int i = 0; i < sizeof(dirs) / sizeof(dirs[0]) + 1; i++) {
         f = *GetCameraMatrix();
         f.rot.y.y = 1.0f;
         f.rot.x.y = 0.0f;
@@ -982,7 +979,7 @@ void CarUIScreen::DrawLights(void) {
         f.rot.z = z;
         const Vec* d;
         if (i > 0) {
-            d = &dirs.d[i - 1];
+            d = &dirs[i - 1];
         } else {
             up.x = 0.0f;
             up.y = 1.0f;
