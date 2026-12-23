@@ -22,11 +22,6 @@
 #include <math.h>
 
 
-extern "C" {
-void* __construct_array(void* p, void* ctor, void* dtor, u32 size, u32 n);
-void __destroy_arr(void* p, void* dtor, u32 size, u32 n);
-}
-
 #include "game/quat.h"
 
 #include "game/mathutil.h"

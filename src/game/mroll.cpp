@@ -42,10 +42,6 @@ extern "C" const s32 kStatLevelThresholds[3] = {0, 4, 7};  // stat level thresho
 
 #include "game/sessionscreen.h"
 
-extern "C" {
-void __construct_array(void* p, void* ctor, void* dtor, u32 size, u32 n);
-}
-
 
 // One player's joined slot ("get_player_info").
 struct JoinSlot {
@@ -457,7 +453,6 @@ static inline void AddFocus(JoinLeaveWidget* w, CarSel* s, int join, int car, in
 void CarStatsInit(void);
 void CarStatsShutdown(void);
 extern "C" {
-void __destroy_arr(void* p, void* dtor, u32 size, u32 n);
 void AddCarSelectionItem(CarSel* p, CarSelItem* item);
 }  // extern "C"
 

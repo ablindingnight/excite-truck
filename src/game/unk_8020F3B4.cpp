@@ -471,7 +471,7 @@ void SetTrackMusicMode(long mode) {
     case kTrackMusicAllShuffle:
         SetAllTrackMusic(kTrackMusicShuffle, IdentGetCurrentSlot());
         break;
-    case 2:  /* an empty label: its jump to the end is the target's dead second b (which value is a guess) */
+    case kTrackMusicPerEvent:  // every event keeps its own setting
         break;
     }
 }

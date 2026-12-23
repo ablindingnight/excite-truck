@@ -308,11 +308,11 @@ void InitTreeRec(TreeRec* tr, const TRot* placement, const TreeType* tree_type) 
     tr->hit = 0;
 }
 
-static inline void ReadCyl(TreeType* tree_type, ValueNode* node, RVec3& center) {
+// Reads a tree class's trunk cylinder from its two end points.
+static inline void ReadCyl(TreeType* tree_type, ValueNode* node) {
     const ValVec3 p1 = node->GetVec3("cyl_p1");
     const ValVec3 p2 = node->GetVec3("cyl_p2");
-    center.Set(Lerp(p1.x, p2.x, 0.5f), Lerp(p1.y, p2.y, 0.5f), Lerp(p1.z, p2.z, 0.5f));
-    tree_type->cyl.center = center;
+    tree_type->cyl.center = RVec3(Lerp(p1.x, p2.x, 0.5f), Lerp(p1.y, p2.y, 0.5f), Lerp(p1.z, p2.z, 0.5f));
     SubtractVec3(&tree_type->cyl.axis, p1, p2);
     tree_type->cyl.half = PSVECMag(&tree_type->cyl.axis) / 2.0f;
     PSVECNormalize(&tree_type->cyl.axis, &tree_type->cyl.axis);
@@ -341,8 +341,7 @@ void LoadTreeClassData(void) {
                 t->run = node->GetBool("tree_run", 1);
                 t->surf = GetSurfaceTypeId(node->GetString("surf_type", "tree"));
                 t->cls = InitializeTreeClass(node);
-                RVec3 c;
-                ReadCyl(t, node, c);
+                ReadCyl(t, node);
                 t->cyl.rad = node->GetFloat("rad");
                 t->baseRad = node->GetFloat("base_rad");
                 t->set = 0;

@@ -616,7 +616,7 @@ public:
         }
         return gate;
     }
-    void DrawGateBar(const PlainVec3& from, const PlainVec3& to, f32 t);
+    void DrawGateBar(const ValVec3& from, const ValVec3& to, f32 t);
     void DrawNextGate(void);
     void DrawBonus(int p, ZoneCar* zone_car) const;
     void DrawLevel(int p, ZoneCar* zone_car) const;
@@ -1318,10 +1318,10 @@ inline void GateSeg::Settle(s16* ground_hint) {
     }
 }
 
-/* Helper name unproven: the bar drawn above the next gate (endpoints copied as plain vectors). */
-inline void ZoneMaster::DrawGateBar(const PlainVec3& from, const PlainVec3& to, f32 t) {
-    PlainVec3 a = from;
-    PlainVec3 b = to;
+/* Helper name unproven: the bar drawn above the next gate. */
+inline void ZoneMaster::DrawGateBar(const ValVec3& from, const ValVec3& to, f32 t) {
+    ValVec3 a = from;
+    ValVec3 b = to;
     f32 y = (MaxF(a.y, b.y)) + 10.0f;
     const s32 currentLevel = level;
     int lo;

@@ -31,7 +31,6 @@ class ValueFile;
 // beginning with '@' name child nodes.
 class ValueNodeImpl : public ValueNode {
 public:
-    ValuePair* OrInherited(ValuePair* pair, const char* key);
 public:
     ValueNodeImpl(void) { parent = 0; }
     // The name, without the 6 character prefix when it starts with '$'.
@@ -44,22 +43,23 @@ public:
     }
     virtual ~ValueNodeImpl(void) {}
 
-    ValuePair* FindPair(const char* key) {
-        // A search key that is filled in and never read: the game stores the name and a null value here
-        // (and again in every pasted-in copy), and then compares with the parameter.
-        ValuePair k = {key, 0};
+    // Searches this table, then the parents.
+    ValuePair* FindPairInherited(const char* key) {
+        ValuePair k = {key, 0};  // a search key the game fills in and never reads
         ValuePair* r = 0;
         int i;
         for (i = 0; i < count; i++) {
-            if (!strcasecmp(key, Key(i))) {
+            if (!strcasecmp(key, pairs[i].key)) {
                 r = &pairs[i];
                 break;
             }
         }
+        if (!r && parent) {
+            r = parent->FindPairInherited(key);
+        }
         return r;
     }
     virtual int Has(const char* key);
-    ValuePair* FindPairInherited(const char* key);
 
     virtual int GetPair(int index, const char** key, const char** value) {
         if (index >= 0 && index < count) {
@@ -184,17 +184,9 @@ public:
     ValueTable* file;          // offset 0x18
 };
 
-/* Helper name unproven: falls back to the parent tables when this one has no entry. */
-inline ValuePair* ValueNodeImpl::OrInherited(ValuePair* pair, const char* key) {
-    if (!pair && parent) {
-        pair = parent->FindPairInherited(key);
-    }
-    return pair;
-}
 
 inline const char* ValueNodeImpl::GetValue(const char* key) {
-    ValuePair* p = FindPair(key);
-    p = OrInherited(p, key);
+    ValuePair* p = FindPairInherited(key);
     if (!p) {
         GamePanic("ValueTable: Can't find entry \"%s\" in \"%s\"", key, GetName());
     }
@@ -386,24 +378,6 @@ ValueFileNode::ValueFileNode(ValueFile* base) {
 }
 
 inline int ValueNodeImpl::Has(const char* key) {
-    ValuePair* p = FindPair(key);
-    return OrInherited(p, key) != 0;
+    return FindPairInherited(key) != 0;
 }
 
-// Searches this table, then the parents. The search is written out here rather than through FindPair so the recursion
-// inlines one level deeper; defined after the class so its callers make a real call.
-inline ValuePair* ValueNodeImpl::FindPairInherited(const char* key) {
-    ValuePair k = {key, 0};  // filled in and never read, as in FindPair
-    ValuePair* r = 0;
-    int i;
-    for (i = 0; i < count; i++) {
-        if (!strcasecmp(key, pairs[i].key)) {
-            r = &pairs[i];
-            break;
-        }
-    }
-    if (!r && parent) {
-        r = parent->FindPairInherited(key);
-    }
-    return r;
-}

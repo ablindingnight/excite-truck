@@ -3,10 +3,8 @@
 
 #include "game/common.h"
 
-/* The vector without constructors: by-value copies of it are word copies (DrawNextGate). */
-typedef ValVec3 PlainVec3;
-
-struct ZoneVec3 : PlainVec3 {
+// A point of a gate or trigger zone.
+struct ZoneVec3 : ValVec3 {
     ZoneVec3(void) {}
     ZoneVec3(f32 x_, f32 y_, f32 z_) {
         x = x_;

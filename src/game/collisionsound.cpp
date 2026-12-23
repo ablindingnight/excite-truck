@@ -76,12 +76,10 @@ extern const SoundInfo gCollisionSoundInfo[13];
 extern const KeyInfo gCollisionKeyInfo[43];
 
 
-void __destroy_arr(void*, void*, int, int);
 void qsort(void*, size_t, size_t, int (*)(const void*, const void*));
 extern int gCollisionEffectFrames[kRaceCarSlots];
 extern CollisionSoundManager* gCollisionSoundManagerPtr;
 
-void __construct_array(void*, void*, void*, int, int);
 
 void ResetCollisionSoundHistory(CollisionSoundManager* self);
 void InitializeSoundPools(CollisionSoundManager* self);
