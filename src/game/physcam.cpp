@@ -220,10 +220,9 @@ void PrepareCameraRegions(LineFollower* line, u32 flags) {
         for (int i = 0; i < gCamRegionSphereCount; i++) {
             CamRegionPrint("  Region %d:", i);
             CamRegionPrint("  ...is ok for event type");
-            CamRegion* r = &gCamRegions[gCamRegionCount];
-            r->cam = cam;
+            gCamRegions[gCamRegionCount].cam = cam;
             if (check) {
-                r->CamRegion::Prepare(line);
+                gCamRegions[gCamRegionCount].Prepare(line);
             }
             gCamRegionCount++;
             cam++;

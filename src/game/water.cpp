@@ -688,7 +688,8 @@ void WaterSystem::Draw(void) {
         SubtractVec3(&rel, p, cam.pos);
         f32 depth = lc.z;
         NormalizePVec(&rel);
-        f32 f = Clamp(1.0f - -rel.y, 0.0f, 1.0f);
+        f32 down = -rel.y;
+        f32 f = Clamp(1.0f - down, 0.0f, 1.0f);
         u32 col = ArgbToRgba(LerpPackedColor(farWaterColor, nearWaterColor, Sq(f)));
         for (int c = 0; c < 16; c++) {
             TVtx* v = &verts[r * 16 + c];

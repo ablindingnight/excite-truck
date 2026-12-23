@@ -736,7 +736,7 @@ inline TexCache::TexCache(void) {
         discardPool[i].next = &discardPool[i + 1];
     }
     discardPool[i].next = 0;
-    memset(&loadedBytes, 0, 8);
+    memset(&loadedBytes, 0, sizeof(loadedBytes) + sizeof(startTime));
     best = 0;
     memset(slots, 0, sizeof(slots));
     s32 n = 0;

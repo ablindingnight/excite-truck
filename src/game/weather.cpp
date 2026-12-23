@@ -26,8 +26,6 @@ struct WeatherState {
     GameSound* thunder; // offset 0x18
 };
 
-#define NearZero(x) (FAbs(x) <= FLT_EPSILON)
-
 u8 gWeatherLoaded;  // loaded
 u8 gForceLightning;  // force a strike
 u8 gLightningEnabled;  // lightning enabled
@@ -98,7 +96,7 @@ void UpdateWeatherLightning(void) {
     gForceLightning = 0;
     if (w->lightning != 1) {
         if (FAbs(w->flash - w->target) < 0.001f) {
-            if (!NearZero(w->target)) {
+            if (!(FAbs(w->target) <= FLT_EPSILON)) {
                 w->target = 0.0f;
             } else {
                 w->lightning = 1;
