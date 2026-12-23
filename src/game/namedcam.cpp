@@ -134,9 +134,7 @@ void InterpolateCameraPose(ValMatrix* out, f32* fov, int slot) {
         f32 f;
         GetCamPose(slot, kind, &p, &f);
         MtxToQuat(p.rot, &gNamedCamTransitions[slot].q1);
-        gNamedCamTransitions[slot].p1.x = p.pos.x;
-        gNamedCamTransitions[slot].p1.y = p.pos.y;
-        gNamedCamTransitions[slot].p1.z = p.pos.z;
+        gNamedCamTransitions[slot].p1 = p.pos;
         gNamedCamTransitions[slot].fov1 = f;
     }
     if (t >= 1.0f || t < 0.0f) {

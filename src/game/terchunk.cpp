@@ -266,9 +266,7 @@ void DrawVisibleTerChunks(void) {
 }
 
 void RequestTerChunkPrefetch(const ValVec3* pos) {
-    gTerChunkPrefetchPos.x = pos->x;
-    gTerChunkPrefetchPos.y = pos->y;
-    gTerChunkPrefetchPos.z = pos->z;
+    gTerChunkPrefetchPos = *pos;
     gTerChunkPrefetchRequested = 1;
 }
 

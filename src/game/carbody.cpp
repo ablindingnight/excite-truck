@@ -473,9 +473,7 @@ void CarBody::Init(BodyDesc* d) {
     gravity_boost = chassis->GetFloat("gravity_boost", 0.0f);
     down_gravity_boost = chassis->GetFloat("down_gravity_boost", gravity_boost);
     squishy = chassis->GetBool("squishy", 0);
-    offset.x = setup.modelOffset.x;
-    offset.y = setup.modelOffset.y;
-    offset.z = setup.modelOffset.z;
+    offset = setup.modelOffset;
     CollVolume::PostUpdate();
     if (type == 'ACAR') {
         setup.torqueBalance = 0.75f;
@@ -1044,7 +1042,7 @@ void PreStepCarBody(CarBody* car) {
     bool stunt = ramp || jump;
     if (stunt && car->airborne && car->airTime > 0.35f) {
         f32 sink = -PSVECDotProduct(&car->ground_normal, &car->vel);
-        f32 lim = LerpClamped(landingTune.v[5], landingTune.v[4], InvLerp(2.9f, 3.0f, car->airTime));
+        f32 lim = LerpRange(2.9f, 3.0f, landingTune.v[5], landingTune.v[4], car->airTime);
         if (jump) {
             lim = driveTune.v[4];
         }

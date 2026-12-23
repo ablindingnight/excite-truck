@@ -866,10 +866,7 @@ void SetBlendMode(u32 blend) { gGxBlendMode = blend; }
 
 void SetGxFogColor(u8 r, u8 g, u8 b) {
     GXColor col = CreateGXColor(r, g, b, 0);
-    gGxFog.color.r = col.r;
-    gGxFog.color.g = col.g;
-    gGxFog.color.b = col.b;
-    gGxFog.color.a = col.a;
+    gGxFog.color = col;
     gGxFog.dirty = 1;
 }
 
@@ -914,9 +911,7 @@ void SetGxLightColor(u8 r, u8 g, u8 b) {
 }
 
 void SetGxLightDirection(const ValVec3* dir, f32 scale) {
-    gGxLight.state.dir.x = dir->x;
-    gGxLight.state.dir.y = dir->y;
-    gGxLight.state.dir.z = dir->z;
+    gGxLight.state.dir = *dir;
     gGxLight.state.scale = scale;
     gGxLight.dirty = 1;
 }
@@ -940,10 +935,7 @@ void ClearGxScreen(u32 color, u8 on) {
     gGxViewSetup.overlayC = on;
     gGxViewSetup.overlayZ = 1;
     GXColor col = ConvertArgbToGxColor(color);
-    gGxViewSetup.overlay.r = col.r;
-    gGxViewSetup.overlay.g = col.g;
-    gGxViewSetup.overlay.b = col.b;
-    gGxViewSetup.overlay.a = col.a;
+    gGxViewSetup.overlay = col;
 }
 
 void SetGxProjection(f32 n, f32 f, f32 fovy, f32 zoom) {

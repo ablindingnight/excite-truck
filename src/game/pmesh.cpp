@@ -51,9 +51,7 @@ void FindSphereMeshContacts(PMesh* mesh, const ValVec3* pos, RVec3* out, int* co
     if (mesh_frame) {
         InverseTransformPoint(&lp, *pos, mesh_frame);
     } else {
-        lp.x = pos->x;
-        lp.y = pos->y;
-        lp.z = pos->z;
+        lp = *pos;
     }
     int n = 0;
     int max = *count;
@@ -121,17 +119,13 @@ void FindSphereMeshContacts(PMesh* mesh, const ValVec3* pos, RVec3* out, int* co
                     }
                 }
                 if (outside == 0) {
-                    cp.x = proj.x;
-                    cp.y = proj.y;
-                    cp.z = proj.z;
+                    cp = proj;
                 } else if (outside == 2) {
                     int v = (inside + 2) % 3;
                     if (!(flags & (1 << v))) {
                         continue;
                     }
-                    cp.x = tv[v].x;
-                    cp.y = tv[v].y;
-                    cp.z = tv[v].z;
+                    cp = tv[v];
                 } else if (outside == 1) {
                     const int k0 = outIdx[0];
                     if (!(flags & (1 << (k0 + 3)))) {
@@ -147,9 +141,7 @@ void FindSphereMeshContacts(PMesh* mesh, const ValVec3* pos, RVec3* out, int* co
                         MulVecM(&w, &cp, &mesh_frame->rot);
                         AddVec3(&w, w, mesh_frame->pos);
                     } else {
-                        w.x = cp.x;
-                        w.y = cp.y;
-                        w.z = cp.z;
+                        w = cp;
                     }
                     out[n++] = w;
                 }
@@ -205,9 +197,7 @@ int RaycastPMesh(PMesh* mesh, const ValVec3* org, const ValVec3* dir, f32* t, Va
                 if (in) {
                     *t = s;
                     hit = 1;
-                    nrm->x = n->x;
-                    nrm->y = n->y;
-                    nrm->z = n->z;
+                    *nrm = *n;
                 }
             }
         }

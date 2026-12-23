@@ -1214,9 +1214,7 @@ int ApplyInterludeCamera(CamView* view, int idx) {
         gInterludeResetFrames++;
     }
     if (IsInterludePlaying() && !gInterludeCameraOff) {
-        gFreeCamPose.pos.x = gInterludePlayer.play.pos.x;
-        gFreeCamPose.pos.y = gInterludePlayer.play.pos.y;
-        gFreeCamPose.pos.z = gInterludePlayer.play.pos.z;
+        gFreeCamPose.pos = gInterludePlayer.play.pos;
         gFreeCamPose.rot = gInterludePlayer.play.rot;
         gCameraFov = gInterludePlayer.play.fov;
     }

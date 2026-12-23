@@ -280,8 +280,6 @@ struct CamPreset {
     f32 fov;
 };
 
-// A camera frame offset: rotation then translation (one 48-byte local; helper name unproven).
-
 
 // Rotation (0x58, 3x3) from the rotation vector w (axis * angle), Rodrigues' formula; identity for a
 // tiny angle. t goes to 0xBC.

@@ -233,11 +233,9 @@ void CarSound::Update() {
 
     if (this->heatBeep != 0) {
         float base;
-        float t;
         float step;
         base = vehicle->usingBoost == 0 ? 0.75f : 0.66f;
-        t = Clamp(InvLerp(base, 0.05f + base, vehicle->engineHeat), 0.0f, 1.0f);
-        step = Lerp(0.0f, 1.0f, t) - boostLevel;
+        step = LerpRange(base, 0.05f + base, 0.0f, 1.0f, vehicle->engineHeat) - boostLevel;
         step = Clamp(step, -0.1f, 0.1f);
         boostLevel += step;
         if (boostLevel > 0.01f) {

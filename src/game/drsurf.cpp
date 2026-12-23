@@ -531,9 +531,7 @@ void DrawShadowVolumeSurf(Surf* s) {
                 f32 e = gShadowExtrusion;
                 AddScaledVec3(o, *p, l, e);
             } else {
-                o->x = p->x;
-                o->y = p->y;
-                o->z = p->z;
+                *o = *p;
             }
             nrm++;
             p++;

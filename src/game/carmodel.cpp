@@ -486,9 +486,7 @@ void DrawCarXrayMesh(CarModel* m) {
         ValVec3 v;
         MulVecT(&v, &GetCameraMatrix()->rot.x, &c->pose.rot);
         ValVec3* facing_vector = &m->car->meshPoints[m->facingPos];
-        facing_vector->x = v.x;
-        facing_vector->y = v.y;
-        facing_vector->z = v.z;
+        *facing_vector = v;
         facing_vector = &m->car->meshPoints[m->facingNeg];
         ScaleVector(facing_vector, v, -1.0f);
         s32 h = mrCreateBoneVectorCommand(1, &m->car->meshPoints[1], m->xrayBones);

@@ -164,9 +164,7 @@ void PlaceCarOnGrid(Respawn* respawn, int car, int mode) {
 
 void BuildOrthonormalBasis(ValMatrix* m, const ValVec3* up, const V2* direction) {
     ValVec3 u;
-    u.x = up->x;
-    u.y = up->y;
-    u.z = up->z;
+    u = *up;
     ValVec3 f;
     FromGround(&f, direction);
     ValVec3 rt;

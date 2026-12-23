@@ -319,9 +319,7 @@ public:
         const RVec3* p;
         body = b;
         p = b->Position();
-        pos.x = p->x;
-        pos.y = p->y;
-        pos.z = p->z;
+        pos = *p;
     }
     Body* body;      // offset 0x0
     u8 active;       // offset 0x4
@@ -340,9 +338,7 @@ public:
         ValMatrix frame;
         frame.rot.Identity();
         frame.pos.Set(0.0f, 0.0f, 0.0f);
-        frame.pos.x = pos.x;
-        frame.pos.y = pos.y;
-        frame.pos.z = pos.z;
+        frame.pos = pos;
         body->SetState(&frame, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
     }
     virtual int Ready(void) { return 0; }  // vptr at 0x18
@@ -1489,9 +1485,7 @@ inline s32 Coins::Collect(int id) {
 // Sends effect `id` at a point, with the car's speed.
 static inline void SpawnEffect(const ValVec3& pos, const CarBody* car, int id) {
     Spawn ev;
-    ev.pos.x = pos.x;
-    ev.pos.y = pos.y;
-    ev.pos.z = pos.z;
+    ev.pos = pos;
     ev.vel.Set(car->vel);
     ev.slot = car->hint[0];
     ev.id = id;
@@ -2562,9 +2556,7 @@ inline Pickup::Pickup(ValueNode* node) {
         f32 hy;
         GetModelBox(gPickupBubbleModel, box);
         m.Identity();
-        m.pos.x = pos.x;
-        m.pos.y = pos.y;
-        m.pos.z = pos.z;
+        m.pos = pos;
         V2C xz(pos.x, pos.z);
         const ILPos& ts = LocateOnRacingLine(trk, &xz);
         {

@@ -684,9 +684,7 @@ void CarUIScreen::LoadView(const char* view) {
             ValueNode* node = table->FindChild(view);
             dist = node->GetFloat("camera_dist", 6.0f);
             const ValVec3& v = node->GetVec3Or("camera_offset", ValV3(0.0f, 0.0f, 0.0f));
-            camOffset.x = v.x;
-            camOffset.y = v.y;
-            camOffset.z = v.z;
+            camOffset = v;
             ValueNode* w = node->FindChild("wheels");
             if (w) {
                 gCarUIWheelHits[0].hit = w->GetFloat("lf_hit", 0.0f);
@@ -1137,9 +1135,7 @@ void CarUIScreen::Draw(void) {
         ValMatrix id;
         id.Identity();
         if (gCarUITrackScene) {
-            id.pos.x = cam.pos.x;
-            id.pos.y = cam.pos.y;
-            id.pos.z = cam.pos.z;
+            id.pos = cam.pos;
             DrawWholeModel(bg, &id);
         } else {
             DrawModelMasked(bg, &id, 0, 1);

@@ -634,9 +634,7 @@ void SnowSystem::Move(f32 turn, const ValMatrix* cam, const ValVec3* d) {
         v.AddScaled(*w, dt);
         v.x += turn * v.z;
         if (v.z > near && v.z < far && Sq(v.x) < Sq(v.z * tx) && Sq(v.y) < Sq(v.z * ty)) {
-            out->x = v.x;
-            out->y = v.y;
-            out->z = v.z;
+            *out = v;
             out++;
         }
     }
@@ -705,8 +703,6 @@ void RainSystem::Reset(void) {
     dir.z = 0.0f;
     Fill();
 }
-
-// Helper name unproven.
 
 void RainSystem::Update(void) {
     const ValMatrix* cam = GetViewCamera(view);
@@ -779,9 +775,7 @@ void RainSystem::Move(const ValVec3* d) {
         AddVec3(&v, *p, m);
         if (v.z > near && v.z < far && Sq(v.x) < Sq(0.25f + v.z * tx) &&
             Sq(v.y) < Sq(0.25f + v.z * ty)) {
-            out->x = v.x;
-            out->y = v.y;
-            out->z = v.z;
+            *out = v;
             out++;
         }
     }

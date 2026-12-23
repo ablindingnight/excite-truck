@@ -34,9 +34,7 @@ int ProjectToGroundPlane(const ValVec3* from, const ValVec3* at, ValVec3* outPos
     if (FAbs(dist) < maxDist) {
         f32 t = -dist;
         AddScaledVec3(outPos, *at, n, t);
-        outNormal->x = n.x;
-        outNormal->y = n.y;
-        outNormal->z = n.z;
+        *outNormal = n;
         return 1;
     }
     return 0;
@@ -82,9 +80,7 @@ int ProjectPointToGround(s16* flags, const ValVec3* at, ValVec3* outPos, ValVec3
     probe_pos = *at;
     probe_pos.y -= 0.5f + maxDist;
     if (ProjectToGroundPlane(&probe_pos, at, outPos, outNormal, flags, 0, maxDist)) {
-        probe_pos.x = outPos->x;
-        probe_pos.y = outPos->y;
-        probe_pos.z = outPos->z;
+        probe_pos = *outPos;
         if (ProjectToGroundPlane(&probe_pos, at, outPos, outNormal, flags, material, maxDist)) {
             return 1;
         }

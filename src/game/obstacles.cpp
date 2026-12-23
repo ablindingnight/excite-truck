@@ -881,9 +881,7 @@ void FencePole::Update(void) {
         if (mtx.rot.y.y < 0.92f) {
             AddScaledVec3(&avel, avel, c, 0.1f);
         }
-        mtx.pos.x = restPose.pos.x;
-        mtx.pos.y = restPose.pos.y;
-        mtx.pos.z = restPose.pos.z;
+        mtx.pos = restPose.pos;
     }
 }
 

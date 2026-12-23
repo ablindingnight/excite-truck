@@ -159,9 +159,7 @@ f32 gMListFarZ = 1000.0f;
 static inline u8 CullPoint(const ValVec3& center, f32 radius) {  // name unproven
     ValVec3 c;
     u8 clip;
-    c.x = center.x;
-    c.y = center.y;
-    c.z = center.z;
+    c = center;
     if (TestPointVisibility(&c, &clip, &gLastCullDistance, radius)) {
         gLastCullResult = clip ? 0x81 : 1;
     } else {

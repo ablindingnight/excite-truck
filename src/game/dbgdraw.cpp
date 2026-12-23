@@ -144,9 +144,7 @@ void DrawDebugSphere(const ValVec3* pos, f32 radius, u32) {
     ValMatrix frame;
     frame.rot.SetScale(radius / gDebugSphereRadius);
     frame.pos.Set(0.0f, 0.0f, 0.0f);
-    frame.pos.x = pos->x;
-    frame.pos.y = pos->y;
-    frame.pos.z = pos->z;
+    frame.pos = *pos;
     DrawWholeModel(gDebugSphereModel, &frame);
 }
 

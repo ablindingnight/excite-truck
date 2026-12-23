@@ -7,7 +7,7 @@
 #include <string.h>
 #include "game/common.h"
 #include "game/texture.h"
-#include "game/strcopy.h"
+#include "game/strcat.h"
 #include "game/valtable.h"
 #include "game/uidraw.h"
 
@@ -16,15 +16,7 @@ template <int N> struct IconName {
     char text[N];
     operator char*() { return text; }
     operator const char*() const { return text; }
-    void Append(const char* s) {
-        char* d = text;
-        int n = N;
-        while (*d) {
-            n--;
-            d++;
-        }
-        if (n > 0) { SafeStrCopy(d, s, n); }
-    }
+    void Append(const char* s) { StrNCat(text, s, N); }
 };
 
 // One icon (0x38).

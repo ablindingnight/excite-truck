@@ -329,12 +329,8 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
         return;
     }
     // Compute contact points, relative velocity, and penetration spring plus friction force.
-    pa.x = contact_point->x;
-    pa.y = contact_point->y;
-    pa.z = contact_point->z;
-    pq.x = contact_point->x;
-    pq.y = contact_point->y;
-    pq.z = contact_point->z;
+    pa = *contact_point;
+    pq = *contact_point;
     if (pb && qb) {
         f32 ha = Clamp(shape->frame->pos.y - contact_point->y, -In(60.0f), In(60.0f));
         f32 hb = Clamp(other_shape->frame->pos.y - contact_point->y, -In(60.0f), In(60.0f));
@@ -661,9 +657,7 @@ int CollideSphereTubeSide(CollShape* shape, const RVec3* sphere_center, TubeShap
             sphere_radius += -dist + R;
             if (sphere_radius > 0.0f) {
                 RVec3 cc;
-                cc.x = sphere_center->x;
-                cc.y = sphere_center->y;
-                cc.z = sphere_center->z;
+                cc = *sphere_center;
                 RVec3 ct;
                 ct.x = f->pos.x;
                 ct.y = f->pos.y;
@@ -1460,9 +1454,7 @@ int CollideTubeBoxEdges(TubeShape* tube, BoxShape* box) {
         BoxAxis* ab = &ax[(i + 2) % 3];
         int j;
         BoxAxis& ai = ax[i];
-        e.rot.z.x = ai.dir.x;
-        e.rot.z.y = ai.dir.y;
-        e.rot.z.z = ai.dir.z;
+        e.rot.z = ai.dir;
         e.rot.x.x = aa->dir.x;
         e.rot.x.y = aa->dir.y;
         e.rot.x.z = aa->dir.z;

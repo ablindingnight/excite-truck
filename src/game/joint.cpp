@@ -170,9 +170,7 @@ void GetJointMatrix(ValMatrix* out, const Joint* j) {
 void GetJointWorldPosition(ValVec3* out, const Joint* j, const ValMatrix* root) {
     ValMatrix w;
     ComputeJointWorldMatrix(&w, j, root);
-    out->x = w.pos.x;
-    out->y = w.pos.y;
-    out->z = w.pos.z;
+    *out = w.pos;
 }
 
 void GetJointPosition(ValVec3* out, const Joint* j) {
