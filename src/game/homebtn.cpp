@@ -93,8 +93,10 @@ static void* gHomeButtonCallbacks[8];  // callbacks
 
 extern "C" {
 
+// Whether the console's aspect ratio setting is 1 (widescreen).
 bool IsSystemWidescreen(void) { return GetSystemAspectRatio() == 1; }
 
+// Reads the whole file homeButton2/<name> into a new buffer; a file that cannot be opened is a fatal error.
 void* LoadHomeButtonFile(const char* name) {
     char path[0x40];
     SafeSprintf(path, sizeof(path), "homeButton2/%s", name);
@@ -117,6 +119,8 @@ void* LoadHomeButtonFile(const char* name) {
     return buf;
 }
 
+// The layout archive for the console language: 0 homeBtn.arc, then _ENG, _GER, _FRA, _SPA, _ITA and _NED for 1 to 6;
+// any other value is set to 0.
 const char* GetHomeButtonArchiveName(void) {
     switch (gHomeButtonData.region) {
     default:
@@ -143,6 +147,8 @@ void HomeSoundCallback(int ev) { DebugPrint("homebtn: sound_callback(%d)\n", ev)
 
 void HomeEventCallback(int a, int b) { DebugPrint("homebtn: event_callback(%d, %d)\n", a, b); }
 
+// Loads the layout archive for the console language, SpeakerSe.arc, home.csv, config.tx_ and the sound archive
+// HomeButtonSe.brsar, gives the menu 0x80000 bytes and a 0x19000 byte sound heap, creates it and marks it ready.
 void InitializeHomeButtonMenu(void) {
     gUIActive = 0;
     gHomeMenuRequested = 0;
@@ -176,6 +182,7 @@ void InitializeHomeButtonMenu(void) {
     gHomeMenuReady = 1;
 }
 
+// Deletes the menu and frees its buffers; a callback that was never removed is a fatal error.
 void CleanupHomeButtonResources(void) {
     gHomeMenuReady = 0;
     HBMDelete();
@@ -253,6 +260,8 @@ void HandleHomeButtonActivation(void) {
     }
 }
 
+// When the menu is showing: sets up flat colour drawing with the viewport and scissor of fbWidth by efbHeight and an
+// orthographic view 832 wide for widescreen (608 otherwise) by 456 high, and draws the menu.
 void DrawHomeMenu(void) {
     if (!gHomeMenuShowing) {
         return;
@@ -286,16 +295,20 @@ void DrawHomeMenu(void) {
     ResetGxState();
 }
 
+// Asks for the menu to open at the next HandleHomeButtonActivation, unless it is already showing.
 void RequestHomeMenu(void) {
     if (!gHomeMenuShowing) {
         gHomeMenuRequested = 1;
     }
 }
 
+// Whether the menu is showing.
 int IsHomeButtonActive(void) { return gHomeMenuShowing; }
 
+// Tells the menu whether the UI or world is up (see gUIActive).
 void SetUIActive(u8 idle) { gUIActive = idle; }
 
+// Draws one black frame, only when LoadingFrame() is false.
 void DrawBlackFrame(void) {
     if (!LoadingFrame()) {
         BeginGxFrame();
@@ -306,6 +319,8 @@ void DrawBlackFrame(void) {
     }
 }
 
+// When the menu was opened in kernel-idle mode, draws black frames and keeps the system alive until it closes; not
+// entered again while running.
 void RunHomeMenu(void) {
     if (gHomeMenuInLoop) {
         return;

@@ -188,6 +188,7 @@ static inline int NearEq(f32 a, f32 b) {
     return 0;
 }
 
+// The value now: from when t0 and t1 are nearly equal, else between from and to by the orbit time (clamped).
 inline f32 Ramp::Value() const {
     if (NearEq(t0, t1)) {
         return from;
@@ -196,6 +197,8 @@ inline f32 Ramp::Value() const {
     }
 }
 
+// The current value of the oscillator: its cycle position (the time since start) runs up for half a cycle and back
+// down for the other half, eased, between min and max.
 static inline f32 OscValue(const Osc* oscillator) {
     const f32 period = oscillator->Period();
     const f32 elapsed = gOrbitTime - oscillator->start;
@@ -210,11 +213,13 @@ static inline f32 OscValue(const Osc* oscillator) {
 
 extern "C" {
 
+// The center line length times the event's lap count.
 f32 GetOrbitRaceLength(const RaceOpts* race) {
     f32 len = GetCenterLineLength();
     return len * GetEventLaps(race);
 }
 
+// Makes a role of each "role" child: min_lon, max_lon and cycle_t, no owner, a random start in its cycle.
 void LoadOrbitRoles(ValueNode* table) {
     gOrbitRoles.count = 0;
     Role* r;
@@ -280,6 +285,7 @@ void LoadOrbitConfigParams(ValueNode* table) {
     gOrbitConfigParams.turtleSpeed *= 4.0f / 9.0f;
 }
 
+// Loads orbit.val and reads the subtable named by the difficulty's orbit_table: its roles, then its config.
 void LoadOrbitTable(void) {
     ValueTable* table = LoadValueTable("orbit.val");
     const char* name = GetDifficultyTuningString("orbit_table");
@@ -290,6 +296,7 @@ void LoadOrbitTable(void) {
     FreeValueTable(table);
 }
 
+// Gives the first role that has no owner to car id; NULL if none is free.
 Role* AcquireOrbitRole(s32 id) {
     Role* r = 0;
     for (int i = 0; i < gOrbitRoles.count; i++) {
@@ -302,8 +309,11 @@ Role* AcquireOrbitRole(s32 id) {
     return r;
 }
 
+// The deity car of the player car (index -1).
 DeityCar* GetOrbitPlayerCar(void) { return GetDeityCarByIndex(GetPlayerCarIndex(-1)); }
 
+// The player's distance along the whole race: whole laps done times the center line length plus the travel on this
+// lap, at least 0.
 f32 GetOrbitPlayerTotalLon(void) {
     DeityCar* p = GetOrbitPlayerCar();
     int lap = p->State()->lap - 1;
@@ -312,8 +322,11 @@ f32 GetOrbitPlayerTotalLon(void) {
     return MaxF(0.0f, v);
 }
 
+// Whether the player is past the freeze distance.
 int AreOrbitDistancesFrozen(void) { return gOrbitPlayerTotalLon > gOrbitConfigParams.freezeLon; }
 
+// The car's distance along the track from the player, wrapped by the center line length: between -length and 0 for a
+// car placed behind the player, between 0 and length for any other car. The difficulty's distAdjust is added.
 f32 GetOrbitDistanceToPlayer(DeityCar* car) {
     DeityCar* p = GetOrbitPlayerCar();
     f32 plon = p->Ideal()->travel;
@@ -333,6 +346,7 @@ f32 GetOrbitDistanceToPlayer(DeityCar* car) {
     return d + gOrbitConfigParams.distAdjust;
 }
 
+// The player's driven wheel speed over the top speed of its line segment (at least 1), but not below 0.7.
 f32 GetPlayerSpeedRatio(void) {
     LineFollower* line = GetDeityCarByIndex(GetPlayerCarIndex(-1))->Line();
     CarBody* rec = GetRaceCarRec(GetPlayerCarIndex(-1));
@@ -344,6 +358,8 @@ f32 GetPlayerSpeedRatio(void) {
     return MaxF(0.7f, r);
 }
 
+// Every 256th call, when the debug prints are on: prints the player's total distance, the hold distance and the
+// player's speed ratio, with the orbit speed factor first when it is not about 1.
 void LogSpeedFactorDebugInfo(void) {
     static s32 frame;
     if ((gOrbitDebugPrintDue = (u8)frame++ == 0xFF) && gOrbitDebugPrints) {
@@ -359,6 +375,8 @@ void LogSpeedFactorDebugInfo(void) {
 
 BoundSet* gOrbitBoostBounds;  // boost bounds
 
+// Takes the race length and the table, lets the event override orbit_max_sf, and makes a state for each of the n cars
+// (the human flag set for player cars). Orbit is enabled unless the event is a crush event, with turtle mode off.
 void InitializeOrbitParameters(int n, const CarDef* cars, const RaceOpts* race) {
     gOrbitRaceLength = GetOrbitRaceLength(race);
     LoadOrbitTable();
@@ -384,6 +402,7 @@ OrbitCarState::OrbitCarState(void) : sf(gOrbitConfigParams.setSpeed), lane(0.4f)
 
 extern "C" {
 
+// Whether orbit is enabled and the turtle mode is not on.
 int IsOrbitActive(void) { return gOrbitEnabled && !gOrbitTurtle; }
 
 void FreeOrbit(void) {
@@ -395,6 +414,8 @@ void FreeOrbit(void) {
     gOrbitCarStates = 0;
 }
 
+// Turtle off, time, player distance and speed factor to 0, every car state reset, and every role free with a new
+// random start.
 void ResetOrbit(void) {
     gOrbitTurtle = 0;
     gOrbitTime = 0.0f;
@@ -414,6 +435,8 @@ inline f32 GetOrbitRampValue(const Ramp* ramp) { return ramp->Value(); }
 
 inline void DelayRoleStart(Role* role) { role->start += 0.016683351f; }
 
+// When the target changed, restarts the ramp from its current value toward the target, taking |change| / rate in
+// time.
 inline void UpdateRampTarget(Ramp* ramp, f32 target) {
     if (!NearEq(target, ramp->to)) {
         f32 cur = ramp->Value();
@@ -430,6 +453,8 @@ inline int IsOrbitTimePast(f32* t) { return gOrbitTime > *t; }
 
 inline f32 get_role_target_distance(const Role* role) { return OscValue(role); }
 
+// Gives up the old role (it becomes free) and takes the new one (which may be none); setTime is 2 to 5 and laneTime 8
+// to 15 orbit-time units from now (laneTime gates the lane switch check).
 static inline void SetRole(OrbitCarState* car_state, Role* new_role) {
     if (car_state->role) {
         car_state->role->owner = -1;
@@ -439,6 +464,7 @@ static inline void SetRole(OrbitCarState* car_state, Role* new_role) {
     car_state->laneTime = gOrbitTime + GetRandomFloatInRange(3, 8.0f, 15.0f);
 }
 
+// For computer cars only: no role while the player is not racing; a free role when it has none and its mode is 0.
 inline void UpdateOrbitRole(OrbitCarState* car_state, DeityCar* car) {
     if (!car_state->human) {
         if (!IsCarRacing(GetPlayerCarIndex(-1))) {

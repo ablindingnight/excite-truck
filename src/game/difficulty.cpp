@@ -37,6 +37,9 @@ namespace {
 
 class Difficulty {
 public:
+    // Loads difficulty.val and takes the node of the level. For a valid event it also takes the event's own child
+    // node of that name (if it has one) and the event's prefix: excite, zone or fs by event type, none for other
+    // types.
     Difficulty(int level, int event) {
         this->level = level;
         table = NULL;
@@ -61,6 +64,8 @@ public:
         FreeValueTable(table);
         table = NULL;
     }
+    // The value of key from the event's own node if it has the key, else from the level's node; NULL if neither has
+    // it.
     const char* Find(const char* key) const {
         if (eventNode && eventNode->Has(key)) {
             return eventNode->GetValue(key);
@@ -70,6 +75,8 @@ public:
         }
         return NULL;
     }
+    // Tries "<prefix>_<key>" first when the event has a prefix, then the plain key; a key that is not found is a
+    // fatal error.
     const char* Get(const char* key) const {
         const char* v = NULL;
         if (prefix) {
@@ -101,6 +108,7 @@ Difficulty* gCurrentDifficulty;      // current difficulty
 
 extern "C" {
 
+// The key prefix for the event's type: "excite", "zone" or "fs"; NULL for any other type.
 const char* GetEventString(int event) {
     switch (GetEvent(event)->type) {
     case kEventExcite:
@@ -125,6 +133,7 @@ extern "C" {
 
 const DiffLevel* GetDiffLevel(int level) { return &gDifficultyLevels[level]; }
 
+// The index of the level called easy, medium or hard (ignoring case); any other name is a fatal error.
 int FindDifficultyLevelIndex(const char* name) {
     for (u32 i = 0; i < 3; i++) {
         if (strcasecmp(name, gDifficultyLevels[i].name) == 0) {
@@ -137,6 +146,7 @@ int FindDifficultyLevelIndex(const char* name) {
 
 int GetDifficultyLevelIndex(const char* name) { return FindDifficultyLevelIndex(name); }
 
+// Makes the current difficulty from the level and event of the world's race options.
 void InitializeDifficulty(void) {
     gDifficultyInitialized = 1;
     gCurrentDifficulty = NULL;
@@ -146,25 +156,31 @@ void InitializeDifficulty(void) {
 
 int GetDifficultyLevel(void) { return gCurrentDifficulty->level; }
 
+// The current difficulty's value for key as a number.
 f32 GetDifficultyFloat(const char* key) { return atof(gCurrentDifficulty->Get(key)); }
 
 const char* GetDifficultyTuningString(const char* key) { return gCurrentDifficulty->Get(key); }
 
+// The current difficulty's value for key as a flag: true for "yes" or "true", ignoring case.
 int GetDifficultyTuningBool(const char* key) {
     const char* text = gCurrentDifficulty->Get(key);
     return strcasecmp(text, "yes") == 0 || strcasecmp(text, "true") == 0;
 }
 
+// Frees the current difficulty.
 void FreeDifficulty(void) {
     gDifficultyInitialized = 0;
     delete gCurrentDifficulty;
 }
 
+// The value for key at the given level and event, from a temporary Difficulty (the current one is not touched) whose
+// table is released when the call returns.
 const char* GetDifficultyString(const char* key, int level, int event) {
     Difficulty d(level, event);
     return d.Get(key);
 }
 
+// Like GetDifficultyTuningBool, but for the given level and event.
 bool GetDifficultyBool(const char* key, int level, int event) {
     Difficulty d(level, event);
     const char* text = d.Get(key);

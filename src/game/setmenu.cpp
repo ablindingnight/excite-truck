@@ -67,6 +67,7 @@ int gDisplayMenuSlide;
 
 extern "C" {
 
+// Hides layout group 0x1F when rivals are not enabled.
 void HideRivalsOption(void) {
     if (!AreRivalsEnabled()) {
         UIHideGroup(0x1F);
@@ -75,6 +76,9 @@ void HideRivalsOption(void) {
 
 int AdjustMenuForward(int) { return AdvanceMenu(); }
 
+// With a non-NULL result it moves layout group 7 vertically by 5 a call (UIMoveGroup), the slide going toward 0 while
+// UIGetMenuIndex() is 2 and toward 70 otherwise (it stays between 0 and 70). Then applies the display type and the
+// sound mode when either was changed by its cycler.
 int UpdateDisplayAudioMenu(int* result) {
     if (result) {
         int left = UIGetMenuIndex() == 2;
@@ -107,6 +111,7 @@ int UpdateDisplayAudioMenu(int* result) {
 
 int AdjustMenuOnStep(int) { return 0; }
 
+// Shows the screen adjust page (s_adjust.lyt) until it is left with Escape.
 void ShowAdjustMenu(void) {
     MenuItem items[] = {
         MenuItem(kKeyEscape, -1, AdjustMenuForward),
@@ -122,6 +127,9 @@ void ShowAdjustMenu(void) {
     UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
+// Runs the display and audio menu on the given layout, with the cyclers starting at the current display type
+// (standard or widescreen) and sound mode (mono, stereo or Dolby Pro Logic II). Choosing the adjust entry (result 3)
+// opens the adjust page and then comes back; any other result ends it, applying the settings once more.
 void SetupDisplayAudioMenu(const char* layout) {
     gAppliedDisplayType = gMenuDisplayType = GetDisplayType();
     StringMulti display(&gMenuDisplayType, GetLocalizedString("Display:STANDARD"),

@@ -30,6 +30,7 @@ void NotifyListenersObjectRemoved(SurfBody* a) {
     }
 }
 
+// When body is a car, calls Hit(a, the car's index, b) on every car listener; other bodies are ignored.
 void ProcessCarEvent(SurfBody* a, const RVec3* unused, CollVolume* body, const RVec3* b) {
     if (IsCar(body)) {
         CarBody* car = (CarBody*)body;
@@ -44,24 +45,28 @@ void AddRaceListener(IPickupListener* l) { gRaceListeners.Push(l); }
 
 void RemoveRaceListener(IPickupListener* l) { gRaceListeners.Remove(l); }
 
+// Calls Added on every race listener.
 void NotifyAllListeners(Body* a) {
     for (int i = 0; i < gRaceListeners.count; i++) {
         gRaceListeners[i]->Added(a);
     }
 }
 
+// Calls Removed on every race listener.
 void NotifyObstacleRemoved(Body* a) {
     for (int i = 0; i < gRaceListeners.count; i++) {
         gRaceListeners[i]->Removed(a);
     }
 }
 
+// Calls Hit(a, b) on every race listener.
 void NotifyObstacleHitByCar(Body* a, int b) {
     for (int i = 0; i < gRaceListeners.count; i++) {
         gRaceListeners[i]->Hit(a, b);
     }
 }
 
+// Calls Impulse(a, b) on every race listener.
 void NotifyObstacleImpulse(Body* a, const RVec3* b) {
     for (int i = 0; i < gRaceListeners.count; i++) {
         gRaceListeners[i]->Impulse(a, b);

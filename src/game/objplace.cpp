@@ -217,6 +217,8 @@ void ObjDebug(void) { DebugPrint("gmat_set"); }
 
 s32 LoadObjPlaceTexture(const char* name) { return LoadOptionalTexture(name); }
 
+// The triangle count of an indexed surface ('SIND'), the vertex count minus 2 for an 'NDL2' surface, and 1000 for any
+// other kind.
 s32 GetModelDataTriCount(const MPrim* model) {
     switch (model->surface.magic) {
     case 'SIND':
@@ -227,8 +229,11 @@ s32 GetModelDataTriCount(const MPrim* model) {
     return 1000;
 }
 
+// Whether the node is called object (ignoring case).
 bool IsObjectValueNode(ValueNode* node) { return strcasecmp("object", node->GetName()) == 0; }
 
+// Adds the drawn-object and triangle counters to the debug stats and creates the instance block pool (0x60 blocks,
+// each of 64 instances).
 void InitGroundObjects(void) {
     AddTedashStat("gobjects", &gGroundObjectsDrawn);
     AddTedashStat("gobject-tris", &gGroundObjectTriangleCount);
@@ -237,6 +242,8 @@ void InitGroundObjects(void) {
 
 }  // extern "C"
 
+// Loads the node's model (the name "nul" means none) and the texture its first element names; a missing model or
+// texture, or a model without a surface, is a fatal error.
 inline ObjModel::ObjModel(ValueNode* source) {
     MPrim* prim;
     const char* file = source->GetValue("model");
@@ -267,6 +274,8 @@ inline ObjModel::ObjModel(ValueNode* source) {
     }
 }
 
+// Reads the model, weight (1), sway_radius (0), min_scale and max_scale (1) and axis_facing (off), then makes 16
+// entries, each a random Y rotation with a random scale between min and max.
 inline void ObjectPlacer::InitializeFromConfig(ValueNode* node) {
     list.Clear();
     weight = node->GetInt("weight", 1);
@@ -288,6 +297,7 @@ inline ObjectPlacer::ObjectPlacer(ValueNode* node) {
     InitializeFromConfig(node);
 }
 
+// Shuffles the 128 slot order, reads clumpy (on), makes an ObjectPlacer for each object child and fills the slots.
 inline void MatPlacer::InitializeFromConfig(ValueNode* node, int index) {
     clumpy = 0;
     wasClumpy = 0;
@@ -371,6 +381,7 @@ inline void MatPlacer::GetTweakers(SimpleArray<ObjItem>* out, u8** clumpyOut) {
 
 extern "C" {
 
+// Deletes the instance block pool and every set.
 void FreeObjectPlacerSets(void) {
     SafeDelete(gObjLocAllocator);
     for (int i = 0; i < gSetPlacers.count; i++) {
@@ -379,6 +390,7 @@ void FreeObjectPlacerSets(void) {
     gSetPlacers.count = 0;
 }
 
+// Makes a layer from each of mat1, mat2, ... up to the first one that is missing, and takes the set's name.
 inline NodeSetPlacer::NodeSetPlacer(ValueNode* node) {
     for (int i = 1;; i++) {
         char name[16];
@@ -392,6 +404,7 @@ inline NodeSetPlacer::NodeSetPlacer(ValueNode* node) {
     this->name = node->GetValue("name");
 }
 
+// Makes a set from the node and adds it; ignored once all 16 sets are there.
 void AddSetPlacer(ValueNode* node) {
     if (!gSetPlacers.HasRoom()) {
         return;

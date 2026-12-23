@@ -41,6 +41,8 @@ Catchup gCatchupSettings;
 
 extern "C" {
 
+// Reads catchup.val: the nodes Easy, Medium and Hard (ignoring case) fill entries 0 to 2 of tbl with begin_t,
+// effect_t, speed_factor and compare_car_pct times n. A missing file is a fatal error.
 void LoadCatchupValues(Catchup* tbl, s32 n) {
     Catchup* out;
     ValueTable* table;
@@ -68,6 +70,10 @@ void LoadCatchupValues(Catchup* tbl, s32 n) {
 
 int GetCatchupDistance(f32* dist);
 
+// Finds the car that is gCatchupPlaceFromLast from the back (1 is the last car; the first-place car if there are
+// fewer cars). If player 0 is placed behind it, the rank difference to that car becomes the distance, and the catch-
+// up is active when that distance is under 1000. The speed factor then goes from 1 to the setting's speed_factor as
+// the distance goes from begin to begin + effect (clamped); it is 1 when not active.
 void UpdateCatchupValue(void) {
     f32 dist;
     gCatchupState.active = 0;
@@ -102,6 +108,9 @@ void UpdateCatchupValue(void) {
     }
 }
 
+// Loads the three levels and blends their four settings between level lvl and the next by frac, both from the race
+// options' AI strength. The comparison place counts from the back (1 is the last car): compare rounded and raised to
+// at least 1, then capped at n - 1 (the cap wins). The speed factor is capped at 1.
 void CalculateCatchupValues(s32 n) {
     Catchup tbl[3];
     s32 lvl;
@@ -125,18 +134,21 @@ void CalculateCatchupValues(s32 n) {
     gCatchupSettings.speed_factor = MinF(gCatchupSettings.speed_factor, 1.0f);
 }
 
+// Sets the speed factor to 1, the frame counter to 0 and the catch-up to not active.
 void ResetCatchupState(void) {
     gCatchupState.speed_factor = 1.0f;
     gCatchupFrameCounter = 0;
     gCatchupState.active = 0;
 }
 
+// Runs UpdateCatchupValue on every eighth call.
 void TickCatchup(void) {
     if ((++gCatchupFrameCounter & 7) == 0) {
         UpdateCatchupValue();
     }
 }
 
+// Gives the stored distance and returns whether the catch-up is active.
 int GetCatchupDistance(f32* dist) {
     *dist = gCatchupState.dist;
     return gCatchupState.active;

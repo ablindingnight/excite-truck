@@ -156,14 +156,19 @@ struct Leaders {
 
 extern "C" {
 
+// Whether the driver type is kCarPlayer (a human player).
 int IsHumanDriverType(s32 type) { return type == kCarPlayer; }
 
+// Always 0.
 int GetRacePlaceBonus(s32 p, int place) { return 0; }
 
+// Flag 1 marks a finished result.
 int HasFinishedFlag(u32 flags) { return flags & 1; }
 
 int IsRaceResultFinished(RaceResult* result) { return HasFinishedFlag(result->flags); }
 
+// For each finished entry: sets x10 from GetRacePlaceBonus, and the bonus to 5 if it has any points, plus 5 more if
+// it has the most points of the finished entries (ties included).
 void CalculateRaceBonuses(s32 p) {
     Leaders l;
     int i;
@@ -196,10 +201,13 @@ void CalculateRaceBonuses(s32 p) {
     }
 }
 
+// The player number kept in the low 2 bits of the entry's flags.
 int GetEntryPlayerIndex(CarDef* entry) { return entry->flags & 3; }
 
 RaceResult* GetFinishedRaceResult(int i);
 
+// Only in mode 2 with more than 10 entries: passes the place of player 0's finished result (if 1 or more) to the
+// record manager's Bonus.
 void CheckAndApplyBonus(int mode) {
     int ok = mode == 2 && gRaceEntries.count > 10;
     if (ok) {
@@ -219,6 +227,7 @@ void CheckAndApplyBonus(int mode) {
     }
 }
 
+// Sets flag 1 (finished), and flag 4 when b is set.
 void MarkResultFinished(u16* flags, int b) {
     *flags |= 1;
     if (b) {
@@ -230,6 +239,8 @@ void MarkResultFinished(u16* flags, int b) {
 // its first user is the later GetRaceBestLap, so this unused function used it here.
 static f32 NoTime(void) { return 86400.0f; }
 
+// The rate is the time scale times laps over time, times laps over the total laps; -1 unless it has a lap and a time
+// over 1.
 void CalculateRaceRate(RaceResult* result) {
     if (result->laps > 0 && result->time > 1.0f) {
         result->rate = gRecordTimeScale * result->laps / result->time;
@@ -239,6 +250,8 @@ void CalculateRaceRate(RaceResult* result) {
     }
 }
 
+// For results 0 to the human count - 1 that are not finished: sets flags 1, 4 and 8, time -1 and the rate (which
+// comes out as -1).
 void FinishRemainingPlayers(void) {
     int n = GetHumanPlayerCount();
     for (int i = 0; i < n; i++) {
@@ -254,6 +267,7 @@ void FinishRemainingPlayers(void) {
     }
 }
 
+// The best lap of entry i's result when it is finished, else 86400; rate gets the time scale over that lap, or -1.
 f32 GetRaceBestLap(int i, f32* rate) {
     if (rate) {
         *rate = -1.0f;
@@ -268,6 +282,7 @@ f32 GetRaceBestLap(int i, f32* rate) {
     return 86400.0f;
 }
 
+// 0 when the two differ by no more than the float epsilon, else 1 if a is greater and -1 if it is smaller.
 int CompareFloatsEpsilon(f32 a, f32 b) {
     if (FAbs(a - b) <= __float_epsilon[0]) {
         return 0;
@@ -278,6 +293,8 @@ int CompareFloatsEpsilon(f32 a, f32 b) {
     return -1;
 }
 
+// qsort order for entry numbers: unfinished results last; among finished ones those with flag 8 after the rest; then
+// the lower score first, then the lower time.
 int CompareRaceResults(const void* pa, const void* pb) {
     s32 ia = *(const s32*)pa;
     s32 ib = *(const s32*)pb;
@@ -297,6 +314,7 @@ int CompareRaceResults(const void* pa, const void* pb) {
 
 f32 GetRaceEntryBestLap(int i, f32* b);
 
+// qsort order for entry numbers: the shorter best lap first; a best lap under 1 counts as 10000.
 int CompareBestLapOrder(const void* pa, const void* pb) {
     s32 ia = *(const s32*)pa;
     s32 ib = *(const s32*)pb;
@@ -311,6 +329,8 @@ int CompareBestLapOrder(const void* pa, const void* pb) {
     return CompareFloatsEpsilon(a, b);
 }
 
+// The total laps minus the points given out, split in three (whole numbers): every entry with a place under 4 (this
+// includes places 0 or less) gets a third, and first place also gets the remainder.
 void DistributeLeftoverPoints(void) {
     int left = gRecordTotalLaps;
     for (int i = 0; i < gRaceEntries.count; i++) {
@@ -334,6 +354,7 @@ void RecordManagerBegin(void) {}
 
 void HandleAppShutdown(void) {}
 
+// Stops ResetRecordManagers from clearing the results, and locks the arena results.
 void LockRaceResults(void) {
     gRaceResultsLocked = 1;
     LockArenaResults();
@@ -344,6 +365,7 @@ void UnlockRaceResults(void) {
     UnlockArenaResults();
 }
 
+// Clears the results and lap tables unless locked; always takes the total laps from the race.
 void ResetRecordManagers(void) {
     if (!gRaceResultsLocked) {
         gRaceResults->Reset();
@@ -354,6 +376,9 @@ void ResetRecordManagers(void) {
 
 RecordMgr* CreateRecordManager(RaceSetup* s);
 
+// Creates the lap tables, the result table and the record manager and copies the setup's cars up to the first one
+// that is not a real car. Each player gets a lap table; the order starts as 0, 1, 2, ...; best laps, lock, time scale
+// (1000) and total laps (-1) are set to their starting values.
 void BeginRaceResults(const RaceSetup* setup) {
     int i;
     gRaceResultsActive = 1;
@@ -387,6 +412,7 @@ void BeginRaceResults(const RaceSetup* setup) {
 
 void DeleteRecordManager(RecordMgr* manager);
 
+// Deletes the record manager, lap tables and results.
 void EndRaceResults(void) {
     gRaceResultsActive = 0;
     DeleteRecordManager(gRecordManager);
@@ -397,6 +423,7 @@ void EndRaceResults(void) {
     gRaceResults = 0;
 }
 
+// Sets flag 2 on each finished result whose car info (GetCarInfo) is marked active.
 void MarkFinishedActiveResults(void) {
     for (int i = 0; i < gRaceEntries.count; i++) {
         RaceResult* r = &gRaceResults->r[i];
@@ -406,6 +433,12 @@ void MarkFinishedActiveResults(void) {
     }
 }
 
+// The end-of-race pass. In mode 2 the unfinished players first get flags 1, 4 and 8 and time -1
+// (FinishRemainingPlayers). Then finished results of active cars get flag 2 and the lap tables are passed to the
+// record manager, which also gets the results (mode 2); in mode 1 each entry's best lap is read. Entries are sorted
+// (by best lap in mode 1, else CompareRaceResults) and given places 1 and up, then leftover points and bonuses are
+// worked out, the manager's final hook runs (mode 2), the bonus is applied and in mode 1 the qualifying info is
+// updated in order.
 void FinalizeRaceResults(void) {
     int i;
     int mode = GetPhysicsMode();
@@ -446,6 +479,7 @@ void FinalizeRaceResults(void) {
     }
 }
 
+// Result i when it is in the table and finished, else NULL.
 RaceResult* GetFinishedRaceResult(int i) {
     RaceResult* r = 0;
     if (i < gRaceResults->n) {
@@ -457,6 +491,8 @@ RaceResult* GetFinishedRaceResult(int i) {
     return r;
 }
 
+// Asks the arena results and then the deity snapshot for the standings. InitializeDeitySnapshot always returns 1, so
+// the rest (a list of every entry with its place when finished, -1 when not, score 0) is never reached.
 void FillRaceStandings(RaceStandings* standings) {
     if (FillArenaResults(standings) == 0 && InitializeDeitySnapshot(standings) == 0) {
         int n = gRaceEntries.count;
@@ -480,6 +516,7 @@ void FillRaceStandings(RaceStandings* standings) {
     }
 }
 
+// The stored best lap of entry i, and its rate in b.
 f32 GetRaceEntryBestLap(int i, f32* b) {
     if (b) {
         *b = gRaceBestLaps[i].b;

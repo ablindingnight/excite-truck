@@ -83,6 +83,7 @@ extern "C" {
 
 void ProfUpdate(void);
 
+// Marks every slot in the trace list as active.
 void ActivateProfTraces(void) {
     s32* p;
     for (int i = 0; (p = gProfTraceSlots.GetFromEnd(i)) != 0; i++) {
@@ -103,6 +104,8 @@ void ProfBegin(const char* name) { DebugPrint("prof: out of profs for %s", name)
 
 void ProfRestartTrace(void) { DebugPrint("prof: restarting trace system!"); }
 
+// Clears the slots and callbacks, takes a first time reading, adds ProfUpdate as a background task and clears the
+// totals; returns 1.
 int InitializeProfileData(void) {
     memset(gProfSlots, 0, sizeof(gProfSlots));
     memset(gProfCallbacks, 0, sizeof(gProfCallbacks));
@@ -114,6 +117,8 @@ int InitializeProfileData(void) {
     return 1;
 }
 
+// Removes the ProfUpdate task, then, if any traces were taken, prints each one's time, the time to the next entry and
+// its file and line.
 void PrintProfileTraceList(void) {
     RemoveBackgroundFunction(ProfUpdate);
     if (gProfileTraceCount) {
@@ -135,6 +140,8 @@ void ProfPrintLine(const char* indent, int width, const char* name, const char* 
 
 const char* ProfGetName(int index) { return index < 0 ? "Not Profiled" : 0; }
 
+// Clears every slot's used flag and 10 counters, the total time, the frame and tick counters and four more counters,
+// zeroes the value of each active watch, takes the frame start time and calls each callback that is set with 0.
 void ResetProfileSlots(void) {
     for (int i = 0; i < 16; i++) {
         ProfSlot* s = &gProfSlots[i];
@@ -170,6 +177,7 @@ void ResetProfileSlots(void) {
     }
 }
 
+// Resets the slots and activates the traced ones.
 void ResetProf(void) {
     ResetProfileSlots();
     ActivateProfTraces();
@@ -183,18 +191,21 @@ int ProfModeKey(int) { return 0; }
 
 void ProfOnMemOp(void) {}
 
+// Adds the microseconds since the last call to the total time.
 void ProfUpdate(void) {
     u64 now = GetMicroseconds();
     gProfTotalTime += now - gProfLastTime;
     gProfLastTime = now;
 }
 
+// Counts a render frame.
 void ProfAdvanceRenderFrame(void) {
     if (++gProfFrameCount == 0) {
         ProfGetMilliseconds();
     }
 }
 
+// Returns the physics tick count so far, then counts one more.
 s32 ProfAdvancePhysicsTick(void) { return gPhysicsTickCounter++; }
 
 }  // extern "C"

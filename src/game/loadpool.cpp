@@ -31,6 +31,8 @@ struct LoadSlot {
 
 extern "C" {
 
+// Allocates one buffer of count * slotSize bytes and count slots; every slot is free and owns its slotSize bytes of
+// the buffer.
 LoadPool* InitializeLoadPool(LoadPool* pool, s32 count, s32 slotSize) {
     pool->count = count;
     pool->slotSize = slotSize;
@@ -47,6 +49,7 @@ LoadPool* InitializeLoadPool(LoadPool* pool, s32 count, s32 slotSize) {
 
 }  // extern "C"
 
+// Cancels every slot that is still loading, then frees the slots and the buffer.
 LoadPool::~LoadPool(void) {
     for (int i = 0; i < count; i++) {
         LoadSlot* s = &slots[i];
@@ -65,6 +68,9 @@ LoadPool::~LoadPool(void) {
 
 extern "C" {
 
+// For each loading slot, checks its stream; once the data is in, the slot becomes done, the stream is deleted and the
+// callback (if any) is called with the data, its size and the slot's argument. A done slot stays taken until
+// FreeLoadPoolSlot.
 void PollLoadPool(LoadPool* pool) {
     for (int i = 0; i < pool->count; i++) {
         LoadSlot* s = &pool->slots[i];
@@ -83,6 +89,10 @@ void PollLoadPool(LoadPool* pool) {
     }
 }
 
+// Starts loading size bytes from offset of the named resource into the first free slot and returns the slot number;
+// -1 when 3 slots are already loading or none is free. A size of 0 or less means the resource's full length, so it is
+// the whole resource only for offset 0 (with an offset above 0 that is a fatal error). A missing resource, a size
+// above the slot size, or a range past the end of the resource is a fatal error.
 int StartPoolLoad(LoadPool* pool, const char* name, u32 type, u32* info, LoadCallback cb, void* arg, s32 offset,
                 s32 size) {
     int i;
@@ -124,6 +134,7 @@ int StartPoolLoad(LoadPool* pool, const char* name, u32 type, u32* info, LoadCal
     return -1;
 }
 
+// Frees slot i and returns 1; returns 0 and leaves it alone while it is still loading.
 int FreeLoadPoolSlot(LoadPool* pool, int i) {
     if (pool->slots[i].state == 1) {
         return 0;

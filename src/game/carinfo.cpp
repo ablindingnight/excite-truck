@@ -27,6 +27,7 @@ static inline int IsRemote(int car, s32 type) {
     return type == kCarRemote && IsRemoteCarConnected(car);
 }
 
+// Whether the car is a player car (kCarPlayer) or a remote car that IsRemoteCarConnected says is connected.
 static inline int IsDriven(int car, s32 type) {
     int r = 1;
     if (type != kCarPlayer && !IsRemote(car, type)) {
@@ -40,6 +41,7 @@ s32 gCarManagerInitialized;
 
 extern "C" {
 
+// Allocates the table, zeroed, with the race order starting as slot 0, 1, 2, ...
 void InitializeCarManager(void) {
     gCarManagerInitialized = 1;
     gCarManager = new ("CarMgr::info") CarMgr;
@@ -55,6 +57,8 @@ void FreeCarInfo(void) {
     gCarManagerInitialized = 0;
 }
 
+// Fills slot idx with a copy of the setup, its draw state and whether it is driven. The car count rises to idx + 1,
+// and so does the human count when the setup's type is a real car (CarTypeIsReal).
 void InitializeCarInfo(int idx, CarDrawState* draw, const CarDef* setup) {
     CarInfo* car_info = &gCarManager->cars[idx];
     s32 type = setup->type;
@@ -70,14 +74,18 @@ void InitializeCarInfo(int idx, CarDrawState* draw, const CarDef* setup) {
     }
 }
 
+// One more than the highest slot given a real car type.
 s32 GetHumanPlayerCount(void) { return gCarManager->humans; }
 
 CarInfo* GetCarInfo(int i) { return &gCarManager->cars[i]; }
 
+// The car in position i of the race order (position 0 is first place).
 CarInfo* GetCarInfoByOrder(int i) { return &gCarManager->cars[gCarManager->order[i]]; }
 
 CarInfo* GetCarInfoByIndex(int i) { return &gCarManager->cars[i]; }
 
+// Stores the car's race state (DState: place, score, time, lap and more) and puts it in the order position of its place
+// (place 1 is position 0); a place below 1 or past the last car goes to the last position.
 void SetCarParamsAndOrder(int idx, const DState* p) {
     gCarManager->cars[idx].params = *p;
     int pos = p->place - 1;
@@ -90,6 +98,7 @@ void SetCarParamsAndOrder(int idx, const DState* p) {
     gCarManager->order[pos] = idx;
 }
 
+// Changes the car's type and works out again whether it is driven.
 void SetCarSetupType(int idx, s32 type) {
     CarInfo* car_info = &gCarManager->cars[idx];
     car_info->setup.type = type;

@@ -20,10 +20,14 @@ f32 gWpadSpeakerVolume;  // speaker volume
 
 extern "C" {
 
+// Always returns NULL.
 FileSystem* CreateSdFileSystem(void) { return 0; }
 
 void UpdateWpadSettings(void);
 
+// Starts the system configuration and waits while its status is 1; status 2 is a fatal error. Reads the aspect ratio
+// (wide, else standard), the sound mode (mono or surround, else stereo) and whether progressive scan is on, then the
+// Wii Remote settings.
 void InitializeSystemConfig(void) {
     u32 status;
     SCInit();
@@ -61,6 +65,7 @@ void InitializeSystemConfig(void) {
 
 void SystemConfigEnd(void) {}
 
+// Rumble is on when the Wii Remote motor mode is 1; the speaker volume is the system's value divided by 127.
 void UpdateWpadSettings(void) {
     gRumbleEnabled = SCGetWpadMotorMode() == 1;
     gWpadSpeakerVolume = SCGetWpadSpeakerVolume() / 127.0f;

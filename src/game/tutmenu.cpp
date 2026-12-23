@@ -49,6 +49,8 @@ int GetCurrentLessonSet(void) {
     return 0;
 }
 
+// Highlights the remembered set, then for each set shows one of three layout groups: i + 10 when all its lessons are
+// passed, i + 14 for the set being worked on, and i + 18 (also disabling group i + 1) for the sets not yet reached.
 void RefreshTutorialMenu(void) {
     UISetMenuIndex(gTutorialChoice.index);
     int passed = GetTutorialLevel();
@@ -71,11 +73,15 @@ void RefreshTutorialMenu(void) {
     }
 }
 
+// Remembers the highlighted set; returns 0.
 int SaveTutorialMenuIndex(int* result) {
     gTutorialChoice.index = UIGetMenuIndex();
     return 0;
 }
 
+// Runs the menu: when the identity slot changed, the highlight starts on the current lesson set. A chosen set runs its
+// tutorial event; whenever that changes the current lesson set, the highlight follows. Repeats until the menu is left
+// (-1).
 void HandleTutorialMenu(void) {
     gNextLessonSet = GetCurrentLessonSet();
     int slot = IdentGetCurrentSlot();

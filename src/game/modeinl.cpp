@@ -63,6 +63,7 @@ DECL_WEAK GameMode::GameMode(void) {}
 
 
 
+// a * b + c * d + e * f.
 DECL_WEAK f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { return e * f + (a * b + c * d); }
 
 // Mat3Mul's body once more (mat3_inl.h). Including that header here would change the order of the linked functions.
@@ -102,6 +103,7 @@ static inline void MultiplyMat3(Mat3* pd, const Mat3* pa, const Mat3* pb) {
     }
 }
 
+// Sets this from rotations about Y by y, X by x and Z by z, combined by matrix products.
 DECL_WEAK void Mat3::SetEuler(f32 y, f32 x, f32 z) {
     Mat3 r;
     SetRotY(y);
@@ -122,6 +124,7 @@ DECL_WEAK void __ct__9ValMatrixFRC9ValMatrix(ValMatrix* out, const ValMatrix* m)
 
 }  // extern "C"
 
+// An ease curve, odd in x: -1 below -1, 1 above 1, else 3x^2 - 2x^3 for positive x and its mirror for negative x.
 DECL_WEAK f32 Ease(f32 x) {
     if (x < -1.0f) {
         return -1.0f;
@@ -137,19 +140,23 @@ DECL_WEAK f32 Ease(f32 x) {
 
 extern "C" {
 
+// Asks the sound to stop and clears its restart flag.
 void StopGameSound(GameSound* sound) {
     sound->stop = 1;
     sound->restart = 0;
 }
 
+// Packs the four bytes with red in the top byte and alpha in the lowest.
 u32 PackRgba(u8 r, u8 g, u8 b, u8 a) { return (r << 24) | (g << 16) | (b << 8) | a; }
 
 }  // extern "C"
 
+// a at t = 0, b at t = 1; t is not clamped.
 DECL_WEAK f32 Lerp(f32 a, f32 b, f32 t) { return a + t * (b - a); }
 
 extern "C" {
 
+// Rounds to the nearest integer, halves away from zero.
 int RoundToNearestInt(f32 x) { return x < 0.0f ? x - 0.5f : x + 0.5f; }
 
 f32 SquareFloat(f32 x) { return x * x; }

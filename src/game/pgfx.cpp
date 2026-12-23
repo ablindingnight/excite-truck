@@ -41,6 +41,9 @@ struct PGfxAxisEvent {
 
 extern "C" {
 
+// Draws one queued event by its type: 0 an arrow, 1 a box, 2 a sphere, 3 text at a world position (only when on
+// screen), 4 a triangle facing the camera, 5 an axis indicator. Returns the event's size in bytes; an unknown type is
+// a fatal error.
 int pgfx_handler(const void* event_data) {
     const PGfxEvent* ev = (const PGfxEvent*)event_data;
     switch (ev->type) {
@@ -75,6 +78,7 @@ int pgfx_handler(const void* event_data) {
     }
 }
 
+// Registers pgfx_handler for queued events whose leading type byte is 3 (the payload has its own pgfx type).
 void InstallPgfxHandler(void) { RegisterEventHandler(pgfx_handler, 3); }
 
 void UninstallPgfxHandler(void) { EventUnInstallHandler(pgfx_handler); }

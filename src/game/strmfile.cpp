@@ -27,8 +27,10 @@ u8 gStreamFileOpen;   // open
 
 extern "C" {
 
+// The number of 0x800 byte sectors that bytes take, rounded up.
 int BytesToSectors(int bytes) { return (bytes + 0x7FF) / 0x800; }
 
+// The entry whose sector range holds the sector; -1 if none does.
 int FindSectorIndex(s32 sector) {
     for (int i = 0; i < gStrmEntryCount; i++) {
         if (sector >= gStreamFiles[i].start && sector < gStreamFiles[i].end) {
@@ -38,17 +40,21 @@ int FindSectorIndex(s32 sector) {
     return -1;
 }
 
+// Empties the table (no entries, no sectors used) and marks the stream files open.
 void InitStreamFile(void) {
     gStrmSectorCount = 0;
     gStrmEntryCount = 0;
     gStreamFileOpen = 1;
 }
 
+// Marks the stream files closed and prints how many entries and sectors were used.
 void StrmEnd(void) {
     gStreamFileOpen = 0;
     DebugPrint("StrmEnd: used %d of %d entries, %d sectors", gStrmEntryCount, 0x100, gStrmSectorCount);
 }
 
+// The entry index for a file name (ignoring case). A new name is opened to get its size, then added after the sectors
+// used so far (the file is closed again); -1 if the file cannot be opened.
 int LoadStreamFile(const char* name) {
     for (int i = 0; i < gStrmEntryCount; i++) {
         if (strcasecmp(name, gStreamFiles[i].name) == 0) {
@@ -72,12 +78,16 @@ int LoadStreamFile(const char* name) {
     return -1;
 }
 
+// Gives an entry's first sector and its size in bytes.
 void GetStreamFileOffsetAndSize(int idx, s32* start, s32* size) {
     StrmFile* e = &gStreamFiles[idx];
     *start = e->start;
     *size = e->size;
 }
 
+// Starts reading, from the file that holds the sector, at that sector's position in it: the rest of the file rounded
+// up to a multiple of 0x20 bytes, at most len. Returns the open file's id (wait with IsStreamReadDone, then
+// CloseStreamFile), or -1 if no entry holds the sector or the file cannot be opened.
 s32 ReadStreamSector(s32 sector, void* buf, s32 len) {
     int idx = FindSectorIndex(sector);
     if (idx < 0) {

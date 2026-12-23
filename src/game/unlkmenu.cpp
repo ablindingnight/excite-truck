@@ -58,6 +58,10 @@ public:
     virtual void Exit(void);
     virtual int Key(int key);
     virtual void Update(void);
+    // Draws up to 3 rows from the first one shown (top), 33 apart: the name in yellow, the car class ("<class> Car")
+    // or "Track" at the left plus width / 2.8 (empty for other types), the points just left of the lock icon, and the
+    // icon at the right edge, in image frame 3 when the points are within the rating or the item is unlocked, else
+    // frame 2.
     virtual void Draw(void) {
         f32 textY;
         f32 px;
@@ -123,6 +127,7 @@ static inline MenuItem MakeRatingLabel(const UnlockList& list) {
     return CaptionItem("#rating", list.title, sizeof(list.title));
 }
 
+// Shows unlock.lyt: the rating caption and the unlockable list; Escape leaves.
 extern "C" void ShowUnlockMenu(void) {
     UnlockList list;
     int arrows = 1;
@@ -138,10 +143,13 @@ extern "C" void ShowUnlockMenu(void) {
     UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
+// Loads the car classes (for the class names) while the menu is up.
 void UnlockList::Enter(void) { LoadCarClassFile(); }
 
 void UnlockList::Exit(void) { FreeCarClassFile(); }
 
+// Up and down move the first shown row by one (and note the time for the arrow flash), kept between 0 and count - 3
+// (count - 3 wins when it is below 0); other keys are not taken (0).
 int UnlockList::Key(int key) {
     switch (key) {
     case kKeyUp:
@@ -160,6 +168,7 @@ int UnlockList::Key(int key) {
     return 1;
 }
 
+// Sets each arrow's flash for 250 ms after its key press.
 void UnlockList::Update(void) {
     s32 now = GetMilliseconds();
     upFlash = now <= upTime + 250;

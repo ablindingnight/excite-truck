@@ -194,10 +194,12 @@ inline SkagGrid::SkagGrid(ValueNode* node, int rad) {
 
 extern "C" {
 
+// Whether the node is called skagbag (ignoring case).
 bool IsSkagbagNode(ValueNode* node) { return strcasecmp("skagbag", node->GetName()) == 0; }
 
 u16 GetNextSkagPointId(void) { return gNextSkagPointId++; }
 
+// The first skagbag child with rad 1 (NULL when there is none).
 ValueNode* FindSkagbagWithRadOne(ValueNode* root) {
     ValueNode* n;
     for (int i = 0; (n = root->GetChildAt(i)) != 0; i++) {
@@ -208,6 +210,8 @@ ValueNode* FindSkagbagWithRadOne(ValueNode* root) {
     return n;
 }
 
+// The grid for a radius below 128, if there is one and the owner filter allows it (no filter, or the same owner);
+// else NULL.
 SkagGrid* GetSkagGrid(int rad, int owner) {
     if (rad >= 0 && (u32)rad < 128) {
         SkagGrid* g = gSkagGrids[rad];
@@ -230,6 +234,9 @@ void SkagDebug(SkagPoint* point) {
     DebugPrint("back-to-skagpoint %.2f,%.2f", out[0], out[1]);
 }
 
+// Reads skagbag.val; only when it has a skagbag_matrix node it makes root_skagbags root bags from the first node with
+// rad 1, the root grid (gSkagGrids[1]) from them, and a child grid for each other skagbag node under its rad (0 to
+// 127). The owner filter is always cleared.
 void LoadSkagBags(void) {
     ValueTable* table = TryLoadValueTable("skagbag.val");
     ValueNode* root = table->FindChild("skagbag_matrix");
@@ -256,6 +263,7 @@ void LoadSkagBags(void) {
     gSkagOwnerFilter = -1;
 }
 
+// A random bag of the array.
 SkagBag* GetRandomSkagBag(const DynamicSimpleArray<SkagBag*>* v) { return v->data[RandomIntInRange(0, 0, v->count)]; }
 
 }  // extern "C"
@@ -297,6 +305,7 @@ SkagPoint::SkagPoint(void) {}
 
 extern "C" {
 
+// Deletes all the grids, the root bags and the root bag table.
 void FreeSkagBags(void) {
     for (u32 i = 0; i < 128; i++) {
         SafeDelete(gSkagGrids[i]);
@@ -329,6 +338,7 @@ static inline void ResolveGrid(SkagGrid* grid, SetPlacer* ctx) {
     }
 }
 
+// Fills the 6 slots of every point of every grid with GetPlacedObjectList for its id.
 void ResolveSkagGrids(SetPlacer* ctx) {
     for (u32 r = 0; r < 128; r++) {
         if (gSkagGrids[r]) {
@@ -337,6 +347,8 @@ void ResolveSkagGrids(SetPlacer* ctx) {
     }
 }
 
+// The bag in cell (x, y) of that radius's grid (the coordinates wrap at 32), with the cell's used count in used; NULL
+// when there is no such grid or the bag is empty.
 SkagBag* GetSkagBag(s32* used, s16 x, s16 y, s16 rad, int owner) {
     SkagBag* bag = 0;
     SkagGrid* g = GetSkagGrid(rad, owner);

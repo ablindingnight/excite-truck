@@ -67,12 +67,16 @@ struct BodyDesc;
 
 extern "C" {
 
+// p + v * t + a * t * t / 2.
 f32 CalculatePositionWithAcceleration(f32 p, f32 v, f32 a, f32 t) { return p + v * t + t * (0.5f * a * t); }
 
+// The time for a - b frames at 0.016683351 seconds each.
 f32 FramesToSeconds(s32 a, s32 b) { return 0.016683351f * (a - b); }
 
+// The time for a - b frames at 0.0192 seconds each.
 f32 PacketFrameTime(s32 a, s32 b) { return 0.0192f * FramesToSeconds(a, b) / 0.016683351f; }
 
+// Blends from a to b with a weight for each axis.
 RVec3 InterpolatePosition(const RVec3& a, const RVec3& b, const RVec3& t) {
     return RVec3(Lerp(a.x, b.x, t.x), Lerp(a.y, b.y, t.y), Lerp(a.z, b.z, t.z));
 }
@@ -80,6 +84,7 @@ RVec3 InterpolatePosition(const RVec3& a, const RVec3& b, const RVec3& t) {
 
 ZVec::ZVec(void) { memset(this, 0, sizeof(*this)); }
 
+// Allocates the table for the last three packets.
 NetCar::NetCar(void) { ptab = new ("netcar:ptab") Packet[3]; }
 
 void NetCar::Reset(void) {
@@ -87,6 +92,8 @@ void NetCar::Reset(void) {
     Clear();
 }
 
+// Forgets the packets: sets lastLink to 4 and t and dt to 1, takes the time now, clears the state, the acceleration
+// and the velocities v[0] to v[2], empties the packet table, and starts again when waiting.
 void NetCar::Clear(void) {
     lastLink = 4;
     time = GetMilliseconds();
@@ -111,6 +118,8 @@ void NetCar::Clear(void) {
     }
 }
 
+// Sets up the body, takes the deity car of the same index as its link object, clears waiting and sets first, clears
+// the packets, puts home at the identity pose, calls NetCarInit and sets steerYawDamping to 1.
 void NetCar::Init(BodyDesc* desc) {
     CarBody::Init(desc);
     linkObj = GetDeityCarByIndex(index);
@@ -128,6 +137,8 @@ NetCar::~NetCar(void) {
     ptab = 0;
 }
 
+// With state above 0: whether more than 2 seconds of frames have passed since the newest packet's frame. With state
+// 0: whether the race state is 1 and more than 2000 ms have passed since the time was taken.
 int NetCar::Lost(void) const {
     int r;
     if (state > 0) {
@@ -138,6 +149,7 @@ int NetCar::Lost(void) const {
     return r;
 }
 
+// Sets state to 1 and vel.y to -1.
 void NetCar::Start(void) {
     state = 1;
     vel.y = -1.0f;
@@ -201,6 +213,8 @@ static inline double PositionSlope(double t, double t2, f32 p2, double t1, f32 p
     return w0 + (w2 + w1);
 }
 
+// Moves the position and velocity toward their predictions by the blend weights: the position from the newest packet
+// with the velocity and acceleration, and the velocity from the slope of the parabola through the three packets.
 void NetCar::Extrapolate(Blend* blend) {
     s32 now = gPhysicsFrame;
     f32 s = PacketFrameTime(now, ptab[0].frame);
@@ -248,6 +262,8 @@ extern "C" f32 InterpolatePacketRotation(Quat* out, const Packet* from_packet, c
     return k;
 }
 
+// Slerps the orientation from the current one toward the packets' orientation (the packet pairs slerped to the
+// present, then slerped between by t) by the blend's k; t then grows by dt.
 void NetCar::Rotate(Blend* blend) {
     s32 now = gPhysicsFrame;
     Quat q1;
@@ -265,6 +281,9 @@ void NetCar::Rotate(Blend* blend) {
     WriteQuaternionMatrix(mtx.rot, &q);
 }
 
+// Moves the car toward the predicted position, velocity and orientation, scales the angular velocity by 1 - k, sets
+// the velocity to (0, 1, 0) when its speed is over 150 mph, and hands the motion to the mass list. A packet's snap
+// flag then puts the car at the newest pose (and clears the flag).
 void NetCar::Predict(void) {
     Blend b;
     GetBlend(&b);
@@ -285,6 +304,7 @@ void NetCar::Predict(void) {
     }
 }
 
+// Full weight (all 1) when the link is 0 or on the first update, else the network car blend.
 void NetCar::GetBlend(Blend* blend) {
     if (link == 0 || first) {
         blend->at.x = 1.0f;

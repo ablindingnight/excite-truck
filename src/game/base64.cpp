@@ -10,6 +10,8 @@ u8 gBase64DecodeTable[256];
 
 extern "C" {
 
+// The value 0 to 63 of a character of the alphabet; 0xFF for any other character. The reverse table is built on the
+// first call.
 u8 DecodeBase64Char(char character) {
     static u8 init = 1;
     if (init) {
@@ -22,6 +24,7 @@ u8 DecodeBase64Char(char character) {
     return gBase64DecodeTable[character];
 }
 
+// Decodes 4 characters of 6 bits each into a 24 bit value; any character outside the alphabet gives 0xFF000000.
 u32 DecodeBase64Quad(const char* text) {
     u32 decoded = 0;
     for (int i = 0; i < 4; i++) {
@@ -37,6 +40,9 @@ u32 DecodeBase64Quad(const char* text) {
     return decoded;
 }
 
+// Decodes the string 4 characters (3 bytes) at a time into out, stopping once size bytes are written (characters
+// after that are not looked at). Returns 0 when the length is not a multiple of 4 or a group read has a bad
+// character, else 1.
 int DecodeBase64String(void* out, s32 size, const char* in) {
     s32 len = strlen(in);
     int ok = 1;

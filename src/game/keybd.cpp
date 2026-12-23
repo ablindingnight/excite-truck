@@ -33,6 +33,7 @@ void PollKeyboardInput(void);
 
 void OnKeyboardInit(void) {}
 
+// Clears the time of the last key and the key queue, and sets the keyboard channel to none (-1).
 void KeyboardInit(void) {
     gLastKeyTime = 0;
     ClearKeyQueue();
@@ -42,6 +43,9 @@ void KeyboardInit(void) {
 
 void ResetKeyboardChannel(void) { gKeyboardChannel[0] = -1; }
 
+// Takes the oldest queued key (0 if none) and returns its code, the low 12 bits; the top 4 bits are the channel (see
+// GetLastKeyChannel). F11 or F12 pressed right after Alt takes a screenshot to shot<NN>.tga instead and returns 0.
+// Also remembers the last non-zero key returned.
 int ReadKey(void) {
     PollKeyboardInput();
     u16 k = gKeyQueue[0];
@@ -69,15 +73,20 @@ int ReadKey(void) {
     return key;
 }
 
+// Whether a key is waiting in the queue.
 int IsKeyWaiting(void) {
     PollKeyboardInput();
     return gKeyQueue[0] != 0;
 }
 
+// Empties the key queue.
 void ClearKeyQueue(void) { memset(gKeyQueue, 0, sizeof(gKeyQueue)); }
 
+// Always 0.
 int ScanCodeToKey(int) { return 0; }
 
+// Ignored while IsHomeButtonActive is true. Otherwise notes the time, appends the key (low 12 bits) to the 32 key
+// history, and puts it in the first free slot of the 4 key queue; when the queue is full the oldest key is dropped.
 void QueueKey(int key) {
     if (IsHomeButtonActive()) {
         return;
@@ -99,6 +108,7 @@ void QueueKey(int key) {
     gKeyQueue[3] = key;
 }
 
+// Whether the most recent keys in the history equal the zero-ended list seq, where 0xFFFF in seq matches any key.
 int MatchKeySequence(const u16* seq) {
     const u16* p = seq;
     int n = 0;
@@ -116,16 +126,20 @@ int MatchKeySequence(const u16* seq) {
     return 1;
 }
 
+// The channel (top 4 bits) of the key ReadKey took last, including a read of an empty queue.
 int GetLastKeyChannel(void) { return (gLastKeyRead >> 12) & 0xF; }
 
+// Whether the key is marked held.
 int IsKeyDown(int key) { return gKeysHeld[key]; }
 
+// Has no effect in this build.
 void PollKeyboardInput(void) {
     if (gKeyboardChannel[0] >= 0) {
         u8 report[0x100] = {0};
     }
 }
 
+// Copies the stored keyboard state to out and returns 1 when there is one, else returns 0.
 int ReadKeyState(JoyStatus* out) {
     if (gKeyStateValid) {
         *out = gKeyState;

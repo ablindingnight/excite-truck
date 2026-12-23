@@ -27,12 +27,14 @@ u8 gLoadTimerInitialized;
 u8 lbl_80558AD0 = 1;
 LoadTimer gLoadTimer;
 
+// Covers the whole layout (and 20 beyond its edges) with black at the given opacity, 0 to 1.
 void DrawFade(f32 alpha) {
     Begin2DUntexturedDraw();
     DrawFilledRect(-20, -20, gLayoutWidth + 20, gLayoutHeight + 20, ClampByte(255.0f * alpha) << 24);
     End2DDraw();
 }
 
+// Clears the active flag, name, start, duration and progress.
 void LoadTimerInit(void) {
     gLoadTimer.active = 0;
     memset(gLoadTimer.name, 0, sizeof(gLoadTimer.name));
@@ -42,6 +44,7 @@ void LoadTimerInit(void) {
     gLoadTimerInitialized = 1;
 }
 
+// Starts a stage called name with its expected duration, taking the start time.
 void LoadTimerBegin(const char* name, int, int, f32 duration) {
     lbl_80558AD0 = 1;
     strncpy(gLoadTimer.name, name, sizeof(gLoadTimer.name) - 1);
@@ -52,6 +55,7 @@ void LoadTimerBegin(const char* name, int, int, f32 duration) {
     gLoadTimer.active = 1;
 }
 
+// Adds step to the progress, stores the name and the time since the stage began.
 void LoadTimerMark(const char* name, f32 step) {
     f32 progress = gLoadTimer.progress + step;
 
@@ -61,20 +65,24 @@ void LoadTimerMark(const char* name, f32 step) {
     gLoadTimer.elapsed = GetMilliseconds() - gLoadTimer.start;
 }
 
+// Marks a progress step of 100.
 void LoadTimerProgress(void) {
     LoadTimerMark("ProgressUpdate", 100.0f);
 }
 
+// Stores the name and stops the timer.
 void LoadTimerEnd(const char* name) {
     strncpy(gLoadTimer.name, name, sizeof(gLoadTimer.name) - 1);
     gLoadTimer.name[sizeof(gLoadTimer.name) - 1] = '\0';
     gLoadTimer.active = 0;
 }
 
+// Just DrawFade.
 void DrawFade2(f32 alpha) {
     DrawFade(alpha);
 }
 
+// Clears the active flag, name, start, duration and progress, and marks the timer as not initialised.
 void LoadTimerShutdown(void) {
     gLoadTimer.active = 0;
     memset(gLoadTimer.name, 0, sizeof(gLoadTimer.name));
