@@ -133,7 +133,7 @@ u8 gCheckCarProgress;
 u8 gShowDriverWarnings;
 s32 gRecordedFrameCount;
 u8 gForceAiDriver;
-u8 lbl_8055E529;
+u8 gForcePlayerDriver;
 u8 gDisableLowSpeedSteeringAssist;
 u8 gAirliftEnabled;
 u8 gAirliftHeld;
@@ -514,7 +514,7 @@ static inline void SetThrottlePressed(Recorder* recorder, u8 throttle_pressed) {
 static inline void SetPitch(Recorder* recorder, int pitch) { CurPkt(recorder).pitch = pitch; }
 static inline void SetRoll(Recorder* recorder, int roll) { CurPkt(recorder).roll = roll; }
 
-extern u8 lbl_8055E529;
+extern u8 gForcePlayerDriver;
 
 extern "C" {
 int QuantizeTo16Bits(f32 x, f32 lo, f32 hi);
@@ -561,7 +561,7 @@ void HybridDriver::UpdateControls(void) {
         this->rec->PushTiltHistory();
     }
     // Decide whether the human driver or AI driver currently controls this car.
-    if (!lbl_8055E529) {
+    if (!gForcePlayerDriver) {
         bool late = gPhysicsTime - body->placement_time < 0.4f;
         if (info->mode == 3 || gForceAiDriver || OptPaTest() || late) {
             SwitchActiveDriver(this, ai);

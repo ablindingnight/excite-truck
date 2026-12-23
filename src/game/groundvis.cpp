@@ -235,13 +235,13 @@ inline void PushGroundNodeSize(GroundStack* s, s16 size) {
     n->size = size;
 }
 
-inline void PushGroundNode(GroundStack* s, s16 x, s16 y, s16 size, int unk6, f32 scale, u16* e0, u16* e1, u16* e3,
-                           u16* e2) {
+inline void PushGroundNode(GroundStack* s, s16 x, s16 y, s16 size, int morph_corner, f32 scale, u16* e0, u16* e1,
+                           u16* e3, u16* e2) {
     GroundNode* n = &s->nodes[s->count++];
     n->x = x;
     n->y = y;
     n->size = size;
-    n->morph_corner = unk6;
+    n->morph_corner = morph_corner;
     n->scale = scale;
     n->edge[0] = e0;
     n->edge[1] = e1;
