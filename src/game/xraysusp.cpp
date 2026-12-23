@@ -27,7 +27,8 @@
 struct Joint;
 
 extern "C" {
-int mrCreateBoneVectorCommand(int start, const ValVec3* bone_vectors, int n);
+struct BoneCmd;
+BoneCmd* mrCreateBoneVectorCommand(int start, const ValVec3* bone_vectors, int n);
 }  // extern "C"
 
 #include "game/mat3_inl.h"
@@ -199,7 +200,7 @@ extern "C" void DrawXraySusp(XraySusp* x, const CarDrawState* car, WheelMod* con
     ends[1].x = -half;
     ends[1].y = 0.0f;
     ends[1].z = 0.0f;
-    DrawModelMasked(ctx->model, &m, mrCreateBoneVectorCommand(1, ends, 2), -1);
+    DrawModelMasked(ctx->model, &m, (u32)mrCreateBoneVectorCommand(1, ends, 2), -1);
     DrawXraySuspensionSide(&ctx->sides[0], &left, &wheels[0]->mtx);
     DrawXraySuspensionSide(&ctx->sides[1], &right, &wheels[1]->mtx);
 }

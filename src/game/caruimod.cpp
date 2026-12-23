@@ -67,8 +67,10 @@ static f32 FarClip(void) { return 2250.0f; }
 #include "game/caruimod.h"
 
 extern "C" {
-s32 mrCreateBoneVectorCommand(int a, ValVec3* p, s32 n);
-s32 mrCreateBoneVectorWordCommand(int a, ValVec3* p, s32 n, int b, s32* c, int d);
+struct BoneCmd;
+BoneCmd* mrCreateBoneVectorCommand(int start, const ValVec3* bone_vectors, int n);
+BoneCmd* mrCreateBoneVectorWordCommand(int start, const ValVec3* bone_vectors, int n, int wstart, const u32* words,
+                                       int word_count);
 }
 
 // Copies at most n - 1 characters and always terminates.
@@ -326,7 +328,7 @@ void CarUIModel::Draw(void) {
     memset(tmp, 0, sizeof(tmp));
     f32 t = LerpRange(0.0f, 0.25f, 0.0f, 1.0f, GetElapsedSeconds() - start);
     s32 frameNo = LerpPackedColor(animSet, anim, Ease(t));
-    s32 mat = mrCreateBoneVectorWordCommand(1, tmp, 0x50, 1, &frameNo, 1);
+    s32 mat = (s32)mrCreateBoneVectorWordCommand(1, tmp, 0x50, 1, (const u32*)&frameNo, 1);
     u32 flags;
     SetDefaultCarModelMask(&flags);
     flags |= 0x10000000;
@@ -367,7 +369,7 @@ void CarUIModel::DrawEfx(void) {
                 bones[bone_set->wheelPoint[i]].Set(0.0f, wheelY[i] - offset.y, 0.0f);
             }
         }
-        DrawModelMasked(efx, f, mrCreateBoneVectorCommand(1, &bones[1], numBones), groupMask);
+        DrawModelMasked(efx, f, (u32)mrCreateBoneVectorCommand(1, &bones[1], numBones), groupMask);
     }
 }
 

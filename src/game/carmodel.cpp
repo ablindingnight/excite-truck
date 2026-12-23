@@ -79,8 +79,10 @@ extern "C" {
 DriverModel* CreateDriverModel(const char* name, s32 model, s32 inst);
 void FreeDriverModel(DriverModel* p);
 void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show);
-s32 mrCreateBoneVectorCommand(int a, void* p, s32 n);
-s32 mrCreateBoneVectorWordCommand(int a, void* p, s32 n, int b, BoneArg* c, int d);
+struct BoneCmd;
+BoneCmd* mrCreateBoneVectorCommand(int start, const ValVec3* bone_vectors, int n);
+BoneCmd* mrCreateBoneVectorWordCommand(int start, const ValVec3* bone_vectors, int n, int wstart, const u32* words,
+                                       int word_count);
 }
 
 extern u8 gSkipLeftoverMaskedDraw;
@@ -444,8 +446,8 @@ void DrawCarBoneSurfs(CarModel* m) {
         if (FAbs(m->car->damage[0]) <= FLT_EPSILON) {
             MarkBoneMgrDirty();
         }
-        s32 h = mrCreateBoneVectorWordCommand(1, &m->car->dents[bone_surface->first + 1],
-                                              bone_surface->last - bone_surface->first, 1, &arg, 2);
+        s32 h = (s32)mrCreateBoneVectorWordCommand(1, &m->car->dents[bone_surface->first + 1],
+                                                   bone_surface->last - bone_surface->first, 1, (const u32*)&arg, 2);
         for (int j = 0; j < m->car->nParts; j++) {
             CarDrawPart* bone_frame = &m->car->parts[j];
             if (bone_frame->mask & mask) {
@@ -514,7 +516,7 @@ void DrawCarXrayMesh(CarModel* m) {
         *facing_vector = v;
         facing_vector = &m->car->meshPoints[m->facingNeg];
         ScaleVector(facing_vector, v, -1.0f);
-        s32 h = mrCreateBoneVectorCommand(1, &m->car->meshPoints[1], m->xrayBones);
+        s32 h = (s32)mrCreateBoneVectorCommand(1, &m->car->meshPoints[1], m->xrayBones);
         if (m->curLod <= 1 && !(m->car->flags & 0x20)) {
             DrawModelMasked(m->xray, &m->scaled, h, m->suspGroup);
         } else {
@@ -620,7 +622,7 @@ void DrawDashboardOverlay(CarModel* m) {
         bone_vectors[21] = bone_vectors[21];  // the target loads and rewrites both
         bone_vectors[22] = bone_vectors[22];
         CalculateSliderPosition(&m->speedoSlider, &bone_vectors[4].x, &bone_vectors[5].x);
-        DrawModelMasked(m->chassis, &m->frame, mrCreateBoneVectorCommand(1, &bone_vectors[1], 22), 0xFFFFFFFF);
+        DrawModelMasked(m->chassis, &m->frame, (u32)mrCreateBoneVectorCommand(1, &bone_vectors[1], 22), 0xFFFFFFFF);
         DrawModelMasked(m->models[1], &m->frame, 0, m->car->model_flags & 0xFFFDFF9F);
     }
     DrawGauge(&m->speedometer, &m->frame);

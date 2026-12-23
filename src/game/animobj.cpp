@@ -19,7 +19,9 @@
 
 extern "C" {
   // physics.cpp: adds the block to the init stream, returns its packet offset
-s32 mrCreateBoneVectorWordCommand(int a, void* buf, int size, int b, const void* src, int c);
+struct BoneCmd;
+BoneCmd* mrCreateBoneVectorWordCommand(int start, const ValVec3* bone_vectors, int n, int wstart, const u32* words,
+                                       int word_count);
 }
 
 extern const s16 kAnimObjectInitialFlags;  // no flags
@@ -79,7 +81,7 @@ void AnimPoint::Draw(void) {
         u32 src[2];
         src[0] = point.color;
         src[1] = 0xFFFFFF00;
-        tex = mrCreateBoneVectorWordCommand(1, gAnimPointColorTexBuffer, 0x50, 1, src, 2);
+        tex = (s32)mrCreateBoneVectorWordCommand(1, (const ValVec3*)gAnimPointColorTexBuffer, 0x50, 1, src, 2);
     }
     DrawModelMasked(point.sprite, &frame, tex, point.size);
 }
