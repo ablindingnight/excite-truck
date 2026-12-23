@@ -457,13 +457,13 @@ void FlushRenderQueue(int pri) {
                 if (cur != mt) {
                     cur = mt;
                     UseGxLightSet(mt);
-                    dl = 0x10 + dl;
+                    dl += 0x10;
                     cnt++;
                 }
                 pr = s.prim;
                 DrawSurfWithState(pr);
                 NoteTextureDrawSize(tex, gMListCullDistances[s.ref], pr->size);
-                dl = dl + 0x10;
+                dl += 0x10;
                 cnt++;
             }
         }

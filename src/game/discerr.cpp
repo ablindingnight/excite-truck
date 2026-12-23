@@ -130,7 +130,7 @@ void drIdle(void) {
             ResetSystem(2);
         }
         if (state == 1) {
-            int immediate = (gGxFrameInProgress == 0) ? 1 : 0;
+            int immediate = gGxFrameInProgress == 0;
             gResetRequestCount++;
             if (immediate) {
                 DebugPrint("dr: immediate reset");

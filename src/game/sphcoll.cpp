@@ -427,7 +427,7 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
         }
         // Handle destructible tree hits, apply impulses, and trigger collision sound.
         f32 w = 1.0f;
-        if (pb && IsCarObj(pb) && (u32)(other_surface - 0x73) <= 1) {
+        if (pb && IsCarObj(pb) && (other_surface == 0x73 || other_surface == 0x74)) {
             int fast = ((CarBody*)pb)->destroys_trees || ((CarBody*)pb)->IsTurboOn();
             if ((fast || other_surface == 0x74) && PSVECDotProduct(&J, &J) >= 10000.0f &&
                 ((CarBody*)pb)->speed > Mph(15.0f) && other_shape->GetData()) {

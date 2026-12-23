@@ -865,7 +865,7 @@ s32 BinkDoFrame(StreamPlayer *player) {
         }
         if (player->memoryData == 0 && player->reader.doingRead == 0) {
             u32 n = player->maxFrameSize < player->reader.curBufSize ? player->maxFrameSize : player->reader.curBufSize;
-            if (player->reader.curBufUsed < (n * 4 - n) >> 2) {
+            if (player->reader.curBufUsed < n * 3 / 4) {
                 player->reader.idle(&player->reader);
             }
         }

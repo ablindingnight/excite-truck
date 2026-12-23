@@ -199,7 +199,7 @@ GXTex* CreateTextureWithPalette(const GXTexDesc* d, const char* name) {
     GXGetTexBufferSize((u16)w, (u16)h, (u32)(ci4 ? GX_TF_C4 : GX_TF_C8), GX_FALSE, 1);
     TexImage* img = d->data;
     t->data = img->tex;
-    t->dataSize = w * h / ((ci4 != 0) + 1);
+    t->dataSize = w * h / (ci4 ? 2 : 1);
     DCFlushRange(t->data, t->dataSize);
     GXInitTexObjCI(&t->obj, img->tex, (u16)w, (u16)h, (GXTexFmt)(ci4 ? GX_TF_C4 : GX_TF_C8), GX_REPEAT, GX_REPEAT,
                    GX_FALSE, 0);

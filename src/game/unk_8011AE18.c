@@ -610,7 +610,7 @@ u32 RADCB_try_to_suspend_handler(void *handler) {
         h->holds = value + 1;
         OSRestoreInterrupts(oldInterrupts);
         value = h->state;
-        return (u32)((1 - value) | (value - 1)) >> 31;
+        return value != 1;
     }
     return 1;
 }

@@ -423,7 +423,7 @@ void InitializeRadiusScoreRings(void) {
     int i;
     radiusScoreMode = GetRaceEventInfo()->node->GetBool("radius_score_mode", 0);
     gRingTypes.Reserve(5);
-    for (i = 1; gRingTypes.count + 1 <= gRingTypes.cap && i < 100; i++) {
+    for (i = 1; gRingTypes.HasRoom() && i < 100; i++) {
         RingType* t = gRingTypes.Add();
         if (t->loaded) {
             mrModelUnload(t->model);
