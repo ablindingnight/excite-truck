@@ -1665,7 +1665,7 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
             if (gBetaTurboMode == 3 && !turbo_crash_seen) {
                 crash_affects_meter = 1;
                 crash_penalty_enabled = 0;
-            } else if ((u32)(gBetaTurboMode - 1) <= 1) {
+            } else if (gBetaTurboMode == 1 || gBetaTurboMode == 2) {
                 crash_affects_meter = 1;
                 crash_penalty_enabled = 0;
             } else if (gBetaTurboMode == 0) {

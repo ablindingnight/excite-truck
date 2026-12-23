@@ -45,7 +45,6 @@ void UninstallPgfxHandler(void);
 void ResetAssocEntries(void);
 void ShutdownAssocTable(void);
 void fn_802E4C14(int );
-f32 __cvt_sll_flt(s64 v);
 }
 
 struct RaceMode {

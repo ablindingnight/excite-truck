@@ -1713,7 +1713,7 @@ void StepCarBodies(void) {
             wet = 1.0f;
         }
         f32 slip;
-        grip = Mul(st->grip, wet);
+        grip = st->grip * wet;
         slip = st->slip * wet;
         f32 gas;
         f32 steerK;

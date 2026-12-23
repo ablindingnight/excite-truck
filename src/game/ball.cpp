@@ -65,9 +65,7 @@ static inline void PlaceBall(const ILPos& pos, V2* xz, f32 off) {
     dir.y = Lerp(pos.seg->dir.y, pos.seg->next->dir.y, pos.t);
     inv = 1.0f / (f32)sqrt(Len2(dir.x, dir.y));
     ScaleVector2f(&dir, &dir, inv);
-    {
-        Perpendicular(&dir);
-    }
+    Perpendicular(&dir);
     xz->x += dir.x * off;
     xz->y += dir.y * off;
 }

@@ -28,11 +28,7 @@
 
 // GXTlutObj: the SDK's.
 
-extern "C" {
 // GXCITexFmt: the SDK's.
-u32 __cvt_fp2unsigned(double v);
-
-}
 
 
 // What texture.cpp hands over (0x34).
@@ -633,14 +629,6 @@ static inline u32 BlendPixel(const u32* pa, const u32* pb, u32 ka, u32 kb) {
     return out;
 }
 
-static inline void BlendRun(u32* dst_pixel, u32* first_pixel, u32* second_pixel, int n,
-                            u32 second_weight) { /* name unproven */
-    u32 first_weight = 0x100 - second_weight;
-    for (int i = 0; i < n; i++) {
-        *dst_pixel++ = BlendPixel(first_pixel++, second_pixel++, first_weight, second_weight);
-    }
-}
-
 // Writes a mix of the texel data of a and b into dst, a byte at a time: (a * (256 - k) + b * k) >> 8 with k = 256 *
 // t, over width * height / 2 words (it expects 16-bit textures).
 void BlendTextures(GXTex* dst, GXTex* a, GXTex* b, f32 t) {
@@ -656,7 +644,11 @@ void BlendTextures(GXTex* dst, GXTex* a, GXTex* b, f32 t) {
     dst_pixel = (u32*)((u8*)GXGetTexObjData(&dst->obj) - 0x40000000);
     first_pixel = (u32*)((u8*)GXGetTexObjData(&a->obj) - 0x40000000);
     second_pixel = (u32*)((u8*)GXGetTexObjData(&b->obj) - 0x40000000);
-    BlendRun(dst_pixel, first_pixel, second_pixel, n, __cvt_fp2unsigned(256.0f * t));
+    u32 second_weight = (u32)(256.0f * t);
+    u32 first_weight = 0x100 - second_weight;
+    for (int i = 0; i < n; i++) {
+        *dst_pixel++ = BlendPixel(first_pixel++, second_pixel++, first_weight, second_weight);
+    }
 }
 
 // Writes one texel of an I4 texture (format 0): the low byte of color, high nibble.

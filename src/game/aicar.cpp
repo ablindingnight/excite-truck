@@ -1957,7 +1957,6 @@ int CheckFollowTarget(AIDriver* driver, const NearCar* nearby_car) {
     int r = 0;
     int same;
     int ok;
-    double ax;
     f32 v;
     f32 dist;
     f32 lim;
@@ -1976,11 +1975,9 @@ int CheckFollowTarget(AIDriver* driver, const NearCar* nearby_car) {
     }
     if (ok && id != driver->rival) {
         v = GetPredictedLineX(nearby_car);
-        ax = AbsD(v);
         lim = driver->now.lateral + nearby_car->rel.x;
-        dist = (f32)ax;
         w = 5.0f + driver->now.laneHalf;
-        dist = MinF(dist, lim);
+        dist = MinF(AbsFloat(v), lim);
         if (dist < w) {
             ConsiderFollowTarget(driver, id, nearby_car->pair->time, v, nearby_car->vel.y);
             r = 1;

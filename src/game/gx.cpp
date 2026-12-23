@@ -69,8 +69,6 @@
 
 extern "C" {
 int memcmp(const void* a, const void* b, size_t n);
-f32 __cvt_sll_flt(s64 v);
-u32 __cvt_fp2unsigned(f64 v);
 
 int IsProgressiveMode(void);
 void InitializeRomFont(void);
@@ -412,7 +410,7 @@ void HandleDrawSyncToken(u16 token) {
         gGxDrawDone = 0;
         break;
     case 2: {
-        f32 ms = 0.001f * __cvt_sll_flt(GetMicroseconds() - gDrawSyncTime);
+        f32 ms = 0.001f * (f32)(GetMicroseconds() - gDrawSyncTime);
         gDMALastDrawTime = ms;
         f32 avg = gDMADrawTime;
         gDMADrawTime = ms + 0.95f * (avg - ms);
@@ -1955,7 +1953,7 @@ int UpdateVisTest(VisTest* t, const ValVec3* p) {
         f32 n = gGxViewSetup.nearZ;
         f32 z = -p->z;
         f32 range = f - n;
-        t->z = __cvt_fp2unsigned(16777215.0f + 16777215.0f * ((z * (-n / range) - f * n / range) / -z));
+        t->z = (u32)(16777215.0f + 16777215.0f * ((z * (-n / range) - f * n / range) / -z));
         if (gVisTests.count < 0x40) {
             gVisTests.queue[gVisTests.count] = t;
             gVisTests.count++;

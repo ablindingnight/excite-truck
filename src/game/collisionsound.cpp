@@ -321,9 +321,7 @@ int IsCollisionSoundRecent(CollisionSoundManager* self, const CollShape* first, 
     int found = 0;
     int i = 0;
     while (found == 0 && i < 16) {
-        found = 0;
-        if (entry->value.key1 == first && entry->value.key2 == second && entry->value.time > gPhysicsTime - 0.5f)
-            found = 1;
+        found = entry->value.key1 == first && entry->value.key2 == second && entry->value.time > gPhysicsTime - 0.5f;
         entry++;
         i++;
     }

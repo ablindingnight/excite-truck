@@ -937,15 +937,13 @@ void SwapSurfaceFacingData(u8* s) {
     }
 }
 
-// Vertex format 0x1A: colour-facing surfaces (0x13 ones are converted to it below).
-enum SurfFmt { SURF_FMT_FACING = 0x1A };
-
 void FixupVertexSurf(Surf* s, u32 base, const char* name) {
     FixupSurfaceHeader(s, base);
     SwapWord(&s->dlSize);
     SwapWordLocal(&s->dl);
     Relocate(s->dl, base);
-    if ((SurfFmt)s->fmt == SURF_FMT_FACING) {
+    // Vertex format 0x1A: colour-facing surfaces (0x13 ones are converted to it below).
+    if ((int)s->fmt == 0x1A) {
         SwapSurfaceFacingData((u8*)s);
     }
     if (s->fmt == 0x13) {
@@ -1255,7 +1253,6 @@ void ProcessDeformQueues(void) {
             ValVec3* o = (ValVec3*)pout;
             for (int i = 0; i < pc; i++) {
                 ValVec3 d = gGxCameraSide;
-                // Same body as DrawDirYMorphSurf's (EXACT) unqueued dir-y-morph loop; wa must be declared before a.
                 f32 wa;
                 f32 a;
                 f32 wb;
@@ -1264,10 +1261,8 @@ void ProcessDeformQueues(void) {
                 ValVec3 p;
                 w = v->w;
                 AddScaledVec3(&p, v->pos, d, w);
-                const int ia = v->ia;
-                wa = gGxMorphWeights[ia];
-                const int ib = v->ib;
-                wb = gGxMorphWeights[ib];
+                wa = gGxMorphWeights[v->ia];
+                wb = gGxMorphWeights[v->ib];
                 a = (1.0f / 255) * v->da;
                 b = (1.0f / 255) * v->db;
                 o->x = p.x;

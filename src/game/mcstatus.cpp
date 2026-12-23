@@ -452,7 +452,7 @@ inline int MemCardDialogMgr::Run(const McDialogCfg* cfg) {
 
 extern "C" {
 
-inline void SetupMemCardMenuItems(void) {
+void SetupMemCardMenuItems(void) {
     gMemCardDialogMgr->bgShown = 0;
     s32 n = gMemCardDialogMgr->cfg->count;
     for (int i = 0; i < n; i++) {

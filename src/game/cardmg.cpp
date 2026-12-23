@@ -254,11 +254,11 @@ void UpdateHingedParts(CarBody* car) {
                     joint_state->state = kPartIntact;
                 } else {
                     joint_state->spin =
-                        joint_state->spin + 0.016683351f * (2000.0f * (0.044999998f - joint_state->angle));
+                        joint_state->spin + 0.016683351f * (2000.0f * (0.9f * 0.05f - joint_state->angle));
                 }
             }
             joint_state->angle = joint_state->angle + 0.016683351f * joint_state->spin;
-            joint_state->angle = MaxF(joint_state->angle, -0.044999998f);
+            joint_state->angle = MaxF(joint_state->angle, -(0.9f * 0.05f));
             ValMatrix m;
             m.pos = joint_state->on->pos;
             ValVec3* hub = car->ease + joint_state->hub;

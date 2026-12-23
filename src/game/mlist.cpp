@@ -344,11 +344,11 @@ void CalcMList(MList* list, int unused, const ValMatrix* mats, int n, f32 a, f32
     GetProjectionParams(&gMListTanHalfFov, &gMListNearZ, &gMListFarZ, &aspect);
     f32 zn = gMListNearZ;
     f32 zf = gMListFarZ;
-    RVec4 p1;
-    p1.x = gMListTanHalfFov;
+    f32 t = gMListTanHalfFov;
     f32 ar = aspect;
     f32 c = (zf + zn) / (zf - zn);
-    p1.x = 1.0f / p1.x;
+    RVec4 p1;
+    p1.x = 1.0f / t;
     p1.y = p1.x;
     p1.z = c;
     RVec4 p2(0.0f, 0.0f, zf * (1.0f - c));

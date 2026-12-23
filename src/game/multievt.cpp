@@ -357,9 +357,8 @@ inline LocPicker::LocPicker(EvPairs** p, EvPicker* e, s32 lastTrack, s32 lastEve
     cur = 0;
     // One row per track environment of the pairs.
     list.count = 0;
-    EvPairs* current;
-    for (int i = 0; i < (current = *pairs)->count; i++) {
-        const char* name = current->data[i].track;
+    for (int i = 0; i < (*pairs)->count; i++) {
+        const char* name = (*pairs)->data[i].track;
         const char* env = GetTrackEnviron(name);
         int found = 0;
         for (int j = 0; j < list.count; j++) {
@@ -849,9 +848,7 @@ static inline void AddIfInGroup(const char* group, PathEvent* e, CourseScreen* s
 }
 
 CourseScreen::CourseScreen(const char* group, PathEventList* l) : tex(10, 0) {
-    PathEvent* e;
-    int i;
-    for (i = 0; i < l->count; i++) {
+    for (int i = 0; i < l->count; i++) {
         AddIfInGroup(group, &l->data[i], this);
     }
     name[0] = 0;
