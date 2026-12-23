@@ -128,7 +128,7 @@ static inline f32 AiRamp(f32 v, f32 lo, f32 range) { return (v - lo) / range; }
 #include "game/idriver_inl.h"
 
 /* Class name unproven */
-// A driver that keeps itself in gAiDriverList: its out-of-line destructor (retail fn_80198DD0) unregisters it, which
+// A driver that keeps itself in gAiDriverList: its out-of-line destructor unregisters it, which
 // is what makes this unit emit its table (retail lbl_80333390). Init/Start/Stop stay pure (null slots).
 class ListedDriver : public IDriver {
 public:
@@ -391,7 +391,7 @@ void ApplyAiWreckImpulse(AIDriver* driver) {
 
 }  // extern "C"
 
-// AIDriver::AIDriver (fn_801938F4; aidriver.cpp's new AIDriver calls it).
+// AIDriver::AIDriver (aidriver.cpp's new AIDriver calls it).
 AIDriver::AIDriver(void) {
     Followers* m = &lines;
     m->switchTime = -999.0f;

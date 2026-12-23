@@ -18,7 +18,7 @@ static inline s32 Pow43(s32 x, const s32* c) {
     return q;
 }
 
-/* Dequantization of one granule for every channel (fn_800BF048). On first use, copies the scalefactor-band edges for
+/* Dequantization of one granule for every channel. On first use, copies the scalefactor-band edges for
  * the stream's MPEG version and sample rate into the decoder; then per channel picks the long, short or mixed
  * path from the block flags, builds the line-to-band map on first use, and dequantizes each line:
  * |x| < 256 via the pow43 table, larger via the 32-segment quadratic table, scaled by the scalefactor exponent.

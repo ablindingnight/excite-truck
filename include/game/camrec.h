@@ -52,7 +52,7 @@ struct FunkyFov {
 
 // One player's camera record.
 struct CamRec {
-    CamRec(void);  // fn_8026A600 (inline definition below)
+    CamRec(void);  // inline definition below
     s32 view_index;             // offset 0x0
     s32 prevMode;       // offset 0x4, the mode last frame
     f32 zoomTime;       // offset 0x8, how long mode 23 has been moving closer

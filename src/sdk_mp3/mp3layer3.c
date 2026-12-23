@@ -269,7 +269,7 @@ void MP3_DecodeQuadsB(BitStream* bs, s32 end, u8* buf, s16* out, s32 i, s32 trac
     }
 }
 
-/* Peek up to 16 bits from the main-data ring without consuming them past n (fn_800C0DF8): reads three bytes
+/* Peek up to 16 bits from the main-data ring without consuming them past n: reads three bytes
  * (wrapping at 0x2000) and advances *pos by n. Matches. */
 u32 MP3_PeekBitsRing(u8* buf, u32 n, u32* pos) {
     u8 b0;
@@ -308,14 +308,14 @@ static inline void MP3_ShortRotate(s32* in, s32* tmp) {
     tmp[7] = (s32)(((s64)t0 * c1) >> 20) + (s32)(((s64)t1 * -c0) >> 20);
 }
 
-/* IMDCT and overlap-add for one granule of every channel (fn_800C0E7C): per subband the 18-point IMDCT, the
- * long/start/stop window stages, or for short and mixed blocks three 6-point transforms per window
- * (fn_800C1E88 plus an inline butterfly) and fn_800C3088; then the overlap pass into prev. Behaviour verified
- * identical to the original in a PPC simulation (callees run from the original). Matching. What the target shows
- * (allocator replay): no hand-stepped pointers - every buffer is indexed by ch and sb (work[ch][sb],
- * prev[ch][sb], outbuf[ch][sb]) and strength-reduced by the compiler; the subband row index of the long-block
- * loops sits in a reused local (t0), which is why it is not folded into the first call; the rotation after each
- * 6-point transform is an inlined helper (its locals are numbered above the loop temporaries). */
+/* IMDCT and overlap-add for one granule of every channel: per subband the 18-point IMDCT, the long/start/stop window
+ * stages, or for short and mixed blocks three 6-point transforms per window (MP3_IMDCTShortDotProducts plus an inline
+ * butterfly) and MP3_WindowShortBlocks; then the overlap pass into prev. Behaviour verified identical to the original
+ * in a PPC simulation (callees run from the original). Matching. What the target shows (allocator replay): no hand-
+ * stepped pointers - every buffer is indexed by ch and sb (work[ch][sb], prev[ch][sb], outbuf[ch][sb]) and strength-
+ * reduced by the compiler; the subband row index of the long-block loops sits in a reused local (t0), which is why it
+ * is not folded into the first call; the rotation after each 6-point transform is an inlined helper (its locals are
+ * numbered above the loop temporaries). */
 void MP3_IMDCT(MP3Decoder* d, s32 (*work)[32][36], s32 (*prev)[32][18], s32 (*outbuf)[32], u32* block_flags,
                MP3ChannelBuf* out) {
     s32* pa;
@@ -681,7 +681,7 @@ void MP3_OverlapAddEven(s32* dst, s32* a, s32* b) {
     dst[1088] = a[17] + b[17];
 }
 
-/* Like fn_800C1F6C, but odd entries are negated. */
+/* Like MP3_OverlapAddEven, but odd entries are negated. */
 void MP3_OverlapAddOdd(s32* dst, s32* a, s32* b) {
     dst[0] = a[0] + b[0];
     dst[64] = -(a[1] + b[1]);
@@ -912,9 +912,9 @@ void MP3_OverlapLongEven(s32* cur, s32* prev, s32* out1, s32* out2) {
 }
 
 
-/* Like fn_800C2590 with the other window table (lbl_8031D6B8) and alternating signs on prev: even steps
+/* Like MP3_OverlapLongEven with the other window table (lbl_8031D6B8) and alternating signs on prev: even steps
  * add to out1 and subtract from out2, odd steps the reverse (verified against a simulation of the
- * original). Same shape as fn_800C2590, see the notes there. */
+ * original). Same shape as MP3_OverlapLongEven, see the notes there. */
 void MP3_OverlapLongOdd(s32* cur, s32* prev, s32* out1, s32* out2) {
     s32 (*w)[2] = (s32 (*)[2])gMp3LongOddWindow;
     s32 x;
@@ -1051,7 +1051,7 @@ void MP3_OverlapStopEven(s32* cur, s32* prev, s32* out1, s32* out2) {
     out2[-512] = y1 + *pp--;
 }
 
-/* Second window half: like fn_800C2A88 with lbl_8031D718 and alternating signs (verified 100/100 against
+/* Second window half: like MP3_OverlapStopEven with lbl_8031D718 and alternating signs (verified 100/100 against
  * a simulation of the original), with the same downward prev pointer and *w++ coefficients. NonMatching:
  * 105/105, same instructions; the original keeps prev + 17 as the base for prev[10]/prev[9]. */
 void MP3_OverlapStopOdd(s32* cur, s32* prev, s32* out1, s32* out2) {
@@ -1575,7 +1575,7 @@ void MP3_SynthesizeSamples0And16(s32* v, const s32* w, s32 pos, u8* out, s32 mas
     }
 }
 
-/* TMCCMP3Init (fn_800C3CDC), formerly MP3_Create: API name from the game's "mp3: TMCCMP3Init fails"
+/* TMCCMP3Init, formerly MP3_Create: API name from the game's "mp3: TMCCMP3Init fails"
  * diagnostic at the verified caller (strongly supported, not an original linker symbol). */
 MP3Decoder* TMCCMP3Init(u8* header, u32 b, s32 buf, s32 size) {
     MP3Decoder* d;
@@ -1607,7 +1607,7 @@ void MP3_Delete(u32 p) {
     MP3_ArenaSet(p);
 }
 
-/* Scalefactor decode (fn_800C3DA0): MPEG-1 scalefactors with scfsi reuse from granule 0, or MPEG-2 LSF
+/* Scalefactor decode: MPEG-1 scalefactors with scfsi reuse from granule 0, or MPEG-2 LSF
  * scalefactors with the scalefac_compress partitions (separate intensity-stereo table for the right channel),
  * for long, short and mixed blocks; also sets the region counts, preflag and intensity scale. Rewritten from
  * the original's structure (math from ChatGPT round 24); behaviour verified against the original in a PPC
@@ -2010,7 +2010,7 @@ void MP3_Fill(u32* p, u32 value, u32 size) {
 }
 
 /* Synthesis for one granule: 18 steps; each moves the window position (decoder +0x27C) back by 0x40
- * (wrapping to 0x3C0), runs fn_800C4E5C per channel, then fn_800C34B4 per output channel (stereo
+ * (wrapping to 0x3C0), runs MP3_SynthesisDCT32 per channel, then MP3_Synthesize32 per output channel (stereo
  * interleaved when mode == 0, else planar with the second channel n samples later).
  * The first call per channel indexes out[k * 64] / out[k * 32] and the second out[i2 + 1] / out[i1 + n], which gives
  * the original's four counters. NonMatching: 90/90, same instructions; registers differ. */
@@ -2193,9 +2193,7 @@ void MP3_DCTButterflies8(s32* dst, s32* src, s32* c) {
 }
 
 
-/* Q24 butterfly stage: words 0-3 of four 8-word blocks, coefficients c[0..3].
- * The last step keeps d - s in its own variable, the others reuse s: that is what reproduces the
- * original's register pairs (same in fn_800C5430/5508/55D8). */
+/* Q24 butterfly stage: words 0-3 of four 8-word blocks, coefficients c[0..3]. */
 void MP3_DCTButterflies4(s32* dst, s32* src, s32* c) {
     s32 m0 = c[0];
     s32 m1 = c[1];
@@ -2214,9 +2212,7 @@ void MP3_DCTButterflies4(s32* dst, s32* src, s32* c) {
     }
 }
 
-/* Q24 butterfly stage: words 0,1,4,5 of four 8-word blocks, coefficients c[0], c[1].
- * The last step keeps d - s in its own variable, the others reuse s: that is what reproduces the
- * original's register pairs (same in fn_800C5430/5508/55D8). */
+/* Q24 butterfly stage: words 0,1,4,5 of four 8-word blocks, coefficients c[0], c[1]. */
 void MP3_DCTButterflies2(s32* dst, s32* src, s32* c) {
     s32 m0 = c[0];
     s32 m1 = c[1];
@@ -2233,9 +2229,7 @@ void MP3_DCTButterflies2(s32* dst, s32* src, s32* c) {
     }
 }
 
-/* Q24 butterfly stage: even words of four 8-word blocks, coefficient *c.
- * The last step keeps d - s in its own variable, the others reuse s: that is what reproduces the
- * original's register pairs (same in fn_800C5430/5508/55D8). */
+/* Q24 butterfly stage: even words of four 8-word blocks, coefficient *c. */
 void MP3_DCTButterflies1(s32* dst, s32* src, s32* c) {
     s32 m = *c;
     s32 i;

@@ -882,7 +882,7 @@ extern void ShuffleTrackMusic(void);
 extern long FindFreeTrackMusicEntry(void);
 extern int stricmp(const char *, const char *);
 
-// The module's statics: tag, list terminator, marker, then the two lists. fn_802114F4 is the __sinit of
+// The module's statics: tag, list terminator, marker, then the two lists. The __sinit of
 // this unit and the two weak list dtors follow it (they sat at the head of uiapi's split).
 }  // extern "C"
 // ModuleTag comes from game/common.h (via game/ilayout.h).

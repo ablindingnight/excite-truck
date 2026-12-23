@@ -6,7 +6,7 @@
 static s16* gMp3Output;
 static s32 lbl_8055DD8C;
 
-/* Frame decode (fn_800BDF4C), TMCCMP3Decode (formerly MP3_DecodeFrame; API name from the game's
+/* Frame decode, TMCCMP3Decode (formerly MP3_DecodeFrame; API name from the game's
  * "mp3: TMCCMP3Decode returns ..." diagnostic at the verified caller, not a linker symbol): header, side info, main data, then per granule the scalefactors, Huffman
  * decode, dequantization, stereo processing, antialias, IMDCT and synthesis. Draft: 931 of 933; behaviour verified against the original in a PPC simulation
  * (200 random frames, heavy stages stubbed, bit readers from the original). */
@@ -244,7 +244,7 @@ s32 TMCCMP3Decode(MP3Decoder* d, s16* out, const u8* buf, u32 ctx, s32 unused, s
     return 0;
 }
 
-/* TMCCMP3GetInfo (fn_800BEDE0), formerly MP3_GetInfo: name from the Photo Channel counterpart ("TMCCMP3GetInfo()
+/* TMCCMP3GetInfo, formerly MP3_GetInfo: name from the Photo Channel counterpart ("TMCCMP3GetInfo()
  * failed."), not an ET symbol; ET's void signature and behaviour are kept. */
 void TMCCMP3GetInfo(MP3Decoder* d, MP3Info* info) {
     s32 rate = 44100;
@@ -266,7 +266,7 @@ void TMCCMP3GetInfo(MP3Decoder* d, MP3Info* info) {
     info->frame_bytes = d->frame_bytes;
 }
 
-/* Parse a frame header into the decoder (fn_800BEE64): MPEG version, sample rate, channels, frame and output
+/* Parse a frame header into the decoder: MPEG version, sample rate, channels, frame and output
  * sizes. Matches. */
 s32 MP3_ParseHeader(MP3Decoder* d, u8* buf) {
     s32 pos = 0;

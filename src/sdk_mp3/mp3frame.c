@@ -9,8 +9,8 @@
 #include "mp3dec.h"
 #include "mp3frame_tables.inc"
 
-/* Intensity stereo (fn_800BC538): for lines at or above the intensity bound, rebuild the right channel from the
- * left with fn_800BD710. Long, short and mixed layouts; the band-limit tables are copied into the decoder on first
+/* Intensity stereo: for lines at or above the intensity bound, rebuild the right channel from the left with
+ * MP3_IntensityStereoPair. Long, short and mixed layouts; the band-limit tables are copied into the decoder on first
  * use (short rows from twelve pooled arrays at 0x8031BFA8). Behaviour verified identical to the original in a PPC
  * simulation (60 random cases). NonMatching: 1142/1142, same opcodes. */
 void MP3_IntensityStereo(MP3Decoder* d, u8* long_map, s16* long_edges, u32 flags, MP3ChannelBuf* out, s16* sf_long,
@@ -273,7 +273,7 @@ void MP3_Antialias(s32 sblim, s32 start, s8 channels, s32 mixed, MP3ChannelBuf* 
     }
 }
 
-/* Find the next frame sync word (fn_800BDD7C): twelve 1 bits after at least four 0 bits. Matches. */
+/* Find the next frame sync word: twelve 1 bits after at least four 0 bits. Matches. */
 s32 MP3_FindSync(u32 ctx, const u8* buf, s32* pos) {
     s32 word = MP3_GetBits(ctx, buf, 12, pos);
 
@@ -313,7 +313,7 @@ u32 MP3_GetBits(u32 unused, const u8* buf, s16 n, s32* pos) {
     return result;
 }
 
-/* Read n bits from the main-data ring buffer (fn_800BDEB4). Matches (in-place shift of the masked byte from
+/* Read n bits from the main-data ring buffer. Matches (in-place shift of the masked byte from
  * DeepSeek, round 52). */
 u32 MP3_GetBitsRing(u8* buf, s32 n, u32* pos) {
     u16 result = 0;
