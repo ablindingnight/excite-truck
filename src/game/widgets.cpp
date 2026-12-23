@@ -4071,10 +4071,8 @@ void ButtonList::Draw(void) {
     int *focus_token;
     int focused;
     int row;
-    unsigned int left;
     float *alpha_tab;
     RollingRow *row_tab;
-    const float *band_top;
     unsigned int gray_from;
     unsigned int gray_to;
     int band;
@@ -4175,21 +4173,18 @@ void ButtonList::Draw(void) {
         float bound = margin + reach;
         if (!((float)AbsD(row_y-this->y) > bound)) {
             alpha_from = (0.0f);
-            band_top = &positions[0];
             alpha_to = alpha_from;
             gray_from = 0;
             gray_to = 0;
-            band = 0;
-            for (left = 9; left != 0; --left) {
-                if ((row_y <= band_top[0]) && (row_y > band_top[1])) {
+            // The ninth pass reads one float past the table, as the game does.
+            for (band = 0; band < 9; band++) {
+                if ((row_y <= positions[band]) && (row_y > positions[band + 1])) {
                     alpha_from = alpha_tab[band];
                     gray_from = gray_tab[band];
                     alpha_to = alpha_tab[band + 1];
                     gray_to = gray_tab[band + 1];
                     break;
                 }
-                band_top++;
-                band++;
             }
             band_low = positions[band];
             float band_high = positions[band + 1];

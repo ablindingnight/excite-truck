@@ -2428,42 +2428,13 @@ RVec3 GetShapePosition(BoxShape* box) {
 }
 
 // Axis-aligned bounds of the box: its 8 corners (+-hx, +-hy, +-hz) through the volume's frame.
-static inline void BoxCorners(RVec3* corners, f32 half_x, f32 half_y, f32 half_z) {
-    f32 nz;
-    f32 ny;
-    f32 nx;
-    nx = -half_x;
-    ny = -half_y;
-    nz = -half_z;
-    corners[0].y = half_y;
-    corners[0].x = half_x;
-    corners[0].z = half_z;
-    corners[1].x = nx;
-    corners[1].y = half_y;
-    corners[1].z = half_z;
-    corners[2].x = half_x;
-    corners[2].y = ny;
-    corners[2].z = half_z;
-    corners[3].x = nx;
-    corners[3].y = ny;
-    corners[3].z = half_z;
-    corners[4].x = half_x;
-    corners[4].y = half_y;
-    corners[4].z = nz;
-    corners[5].x = nx;
-    corners[5].y = half_y;
-    corners[5].z = nz;
-    corners[6].x = half_x;
-    corners[6].y = ny;
-    corners[6].z = nz;
-    corners[7].x = nx;
-    corners[7].y = ny;
-    corners[7].z = nz;
-}
-
 void BoxShape::GetBounds(RVec3* lo, RVec3* hi) const {
-    RVec3 corners[8];
-    BoxCorners(corners, this->half.x, this->half.y, this->half.z);
+    RVec3 corners[8] = {
+        RVec3(half.x, half.y, half.z),   RVec3(-half.x, half.y, half.z),
+        RVec3(half.x, -half.y, half.z),  RVec3(-half.x, -half.y, half.z),
+        RVec3(half.x, half.y, -half.z),  RVec3(-half.x, half.y, -half.z),
+        RVec3(half.x, -half.y, -half.z), RVec3(-half.x, -half.y, -half.z),
+    };
     RVec3 w;
     *lo = GetFrame()->pos;
     *hi = GetFrame()->pos;
