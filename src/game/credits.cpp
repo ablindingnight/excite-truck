@@ -421,7 +421,7 @@ CreditBackgroundFields::~CreditBackgroundFields() {
 extern "C" CreditBackgroundFields* GetCreditBackground(void) { return gCreditBackground; }
 
 extern "C" void SpawnCreditsFire(f32 x, f32 y) {
-    if ((f32)__fabs((f64)GetUIFrameTime()) <= FLT_EPSILON) return;
+    if (FAbs(GetUIFrameTime()) <= FLT_EPSILON) return;
     f32 screenX, screenY;
     CalculateScreenPosition(&screenX, &screenY, (int)x, (int)y);
     screenX += x - (f32)(int)x;

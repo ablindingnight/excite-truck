@@ -245,10 +245,10 @@ void DrawLightStreakEffect(Streak* s, int pass, f32 scale, f32 k) {
 void ClearGlareStreaks(void) { gGlareStreaks.count = 0; }
 
 void SetupGlareDraw(void) {
-    GXVtxDescList desc[4] = {{(GXAttr)9, (GXAttrType)2}, {(GXAttr)0xD, (GXAttrType)2}, {(GXAttr)0xB, (GXAttrType)2}, {(GXAttr)0xFF, (GXAttrType)0}};
+    GXVtxDescList desc[4] = {{GX_VA_POS, GX_INDEX8}, {GX_VA_TEX0, GX_INDEX8}, {GX_VA_CLR0, GX_INDEX8}, {GX_VA_NULL, GX_NONE}};
     GXClearVtxDesc();
     GXSetVtxDescv(desc);
-    GXVtxAttrFmtList fmt[4] = {{(GXAttr)9, (GXCompCnt)1, (GXCompType)4, 0}, {(GXAttr)0xD, (GXCompCnt)1, (GXCompType)4, 0}, {(GXAttr)0xB, (GXCompCnt)1, (GXCompType)5, 0}, {(GXAttr)0xFF, (GXCompCnt)0, (GXCompType)0, 0}};
+    GXVtxAttrFmtList fmt[4] = {{GX_VA_POS, GX_POS_XYZ, GX_F32, 0}, {GX_VA_TEX0, GX_TEX_ST, GX_F32, 0}, {GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0}, {GX_VA_NULL, (GXCompCnt)0, (GXCompType)0, 0}};
     GXSetVtxAttrFmtv(GX_VTXFMT0, fmt);
     GXSetViewport(0.0f, 0.0f, gBlurWidth, gBlurHeight, 0.0f, 1.0f);
     f32 proj[4][4] = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f, -0.5f},

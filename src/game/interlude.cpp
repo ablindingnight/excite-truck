@@ -2450,7 +2450,7 @@ void DrawInterludeEventDetails(const InterludeEvent* event, int x, int y, int h)
         sprintf(buf, "Except: %s", t->except);
         DrawInterludeText(x, y, buf, -1);
         y += h;
-        sprintf(buf, "Speed: %.2f", t->speed / 0.44444445f);
+        sprintf(buf, "Speed: %.2f", t->speed / Mph(1.0f));
         DrawInterludeText(x, y, buf, -1);
         break;
     }
@@ -2465,7 +2465,7 @@ void DrawInterludeEventDetails(const InterludeEvent* event, int x, int y, int h)
         sprintf(buf, "Except: %s", t->except);
         DrawInterludeText(x, y, buf, -1);
         y += h;
-        sprintf(buf, "Speed: %.2f", t->speed / 0.44444445f);
+        sprintf(buf, "Speed: %.2f", t->speed / Mph(1.0f));
         DrawInterludeText(x, y, buf, -1);
         break;
     }
@@ -2544,7 +2544,7 @@ void DrawInterludeEditor(void) {
     DrawUIText(10, 50, buf, -1);
     sprintf(buf, "R: %5.2f, %5.2f, %5.2f", rot.x, rot.y, rot.z);
     DrawUIText(10, 65, buf, 0xFFC0C0C0);
-    sprintf(buf, "F: %3.0f", gCameraFov / 0.017453292f);
+    sprintf(buf, "F: %3.0f", gCameraFov / DegToRad(1.0f));
     DrawUIText(200, 65, buf, 0xFFFFFF00);
     if (gInterludeEventCount) {
         DrawUIRect(10, 90, 260, 105, 0x40000000);

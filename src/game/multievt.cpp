@@ -767,8 +767,6 @@ void CountryScreen::Refresh(void) {
     }
 }
 
-extern "C" int CompareGroupEntries(const GroupEntry* a, const GroupEntry* b);
-
 CountryScreen::CountryScreen(PathEventList* events) {
     list = events;
     anyNew = 0;

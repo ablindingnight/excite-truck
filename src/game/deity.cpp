@@ -427,7 +427,7 @@ void SetFlagBit(u32* flags, u32 bit, int on) {
 }
 
 void UpdateStuckTimer(DeityCar* c) {
-    if (IsMovingBackward(c->follower, &((RigidBody*)c->car)->vel, 16.0f / 3.6f)) {
+    if (IsMovingBackward(c->follower, &c->car->vel, 16.0f / 3.6f)) {
         c->stuck++;
     } else {
         c->stuck = 0;
@@ -480,7 +480,7 @@ void RecordLapCrossing(DeityCar* c, f32 t) {
                 c->finished = 1;
                 c->state.mode = 3;
                 SetCarLink(c->car, 3);
-                GetGameMode()->OnCarFinish((CarBody*)c->car, c->state.place);
+                GetGameMode()->OnCarFinish(c->car, c->state.place);
                 RecordFinishPlace(c->index, c->state.place);
                 DisableAwardsForCar(c->index);
                 if (c->car->type == 'PCAR') {

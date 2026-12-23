@@ -178,7 +178,6 @@ typedef struct StreamTrack {
     u32 interval;    // 0xD0
     u8 padD4[0x17C - 0xD4];
 } StreamTrack;
-#define STREAM_TRACKS(p) (*(StreamTrack **)((u8 *)(p) + 0x2F0))
 
 // An audio track's type word in the Bink header (StreamPlayer::audioFlags). Macro names unproven.
 #define AUDIO_VALID(type) ((type) >> 31)

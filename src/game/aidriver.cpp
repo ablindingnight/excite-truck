@@ -135,7 +135,7 @@ void InitRaceAi(RaceSetup* race) {
         gGreenFlagLon = DefaultGreenFlag();
     }
     gAiPitSpeed = Mph(GetAiTunable("pit_speed", 20.0f));
-    DebugPrint("ai: pit_speed = %1.1f mph", gAiPitSpeed / 0.44444445f);
+    DebugPrint("ai: pit_speed = %1.1f mph", gAiPitSpeed / Mph(1.0f));
     gAiRttGreenFlagLon = GetAiTunable("rtt_greenflag_lon", GetCenterLineLength() / 2);
     CreateProxer(gRacingCarCount);
     AiWidthBeginRace(GetWorldRaceOpts());

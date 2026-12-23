@@ -26,7 +26,7 @@ extern "C" {
 
 // Clears the whole 0x2B4 byte state, then sets bytes 0 to 2 of all 164 colour entries to 0x80.
 void ResetCarStateStruct(CarState* s) {
-    memset(s, 0, 0x2B4);
+    memset(s, 0, sizeof(CarState));
     s->damage_state = 0;
     s->damage = 0.0f;
     s->min_damage = 0.0f;

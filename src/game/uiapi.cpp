@@ -91,7 +91,7 @@ gArtSet* GetBlinkerArt(s32 arg0) {
 }
 
 s32 StartsWithDollar(u8 *text) {
-    return ((s8) *text - 0x24) == 0;
+    return (s8)*text == '$';
 }
 
 extern "C" void UIBeginMode(int mode);
