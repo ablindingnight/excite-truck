@@ -1790,8 +1790,7 @@ void BetaCar::DrawHud(ILayout* layout, int view) const {
             t = layout->Find("finish_timer");
             if (t) {
                 TextElem e = *t;
-                f32 left =
-                    0.0f > master->timer.limit - master->timer.now ? 0.0f : master->timer.limit - master->timer.now;
+                f32 left = MaxF(0.0f, master->timer.limit - master->timer.now);
                 f32 k =
                     LerpRange(1.0f, 0.8f, 0.0f, 1.0f, (f32)fmod(left, 1.0)); // flash over the last 0.2 of each second
                 char buf[8];
@@ -1845,7 +1844,7 @@ void BetaCar::DrawHud(ILayout* layout, int view) const {
     f32 k = Lerp(0.0f, 1.0f, Clamp((master->timer.Left() - lo) / (master->timer.FinishTimeout() - lo), 0.0f, 1.0f));
     f32 limit = master->timer.limit;
     f32 elapsed =
-        limit - (0.0f > master->timer.limit - master->timer.now ? 0.0f : master->timer.limit - master->timer.now);
+        limit - MaxF(0.0f, master->timer.limit - master->timer.now);
     int art;
     TextElem* text_elem;
     TextElem* finish_timer;

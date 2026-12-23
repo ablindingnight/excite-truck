@@ -52,6 +52,7 @@ struct TNode {
 void Mat3RotY(Mat3* m, f32 a);
 void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b);
 extern "C" {
+struct BoneCmd;
 void SetSunColor(u32 rgb);
 void SetSunFlareDirection(const ValVec3* dir);
 void SetSunFlareIntensity(f32 intensity);
@@ -60,7 +61,7 @@ void SetMListPieceVisible(MList* list, int piece_index, int on);
 void UpdateMatrixSlot(MList* m, int i, const ValMatrix* mtx);
 int IsMListPieceVisible(MList* list, s32 piece_index);
 void HideMListPiece(MList* list, s32 piece_index);
-void* mrCreateTextureScrollCommand(f32 u, f32 v, f32 w);
+BoneCmd* mrCreateTextureScrollCommand(f32 u, f32 v, f32 w);
 }
 
 extern "C" {

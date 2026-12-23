@@ -43,7 +43,7 @@ void BinkGetFrameBuffersInfo(StreamPlayer* player, BinkFrameBuffers8011* frame_b
 void BinkRegisterFrameBuffers(StreamPlayer* player, BinkFrameBuffers8011* frame_buffers);
 s32 BinkDoFrame(StreamPlayer* player);
 void BinkSetMemory(void* (*malloc_callback)(u32), void (*free_callback)(void*));
-void BinkSetSoundSystem(void* fn, void* arg);
+s32 BinkSetSoundSystem(void* fn, void* arg);
 struct StreamAllocator;
 void* BinkOpenAX(StreamAllocator *allocator);
 }
