@@ -1266,7 +1266,6 @@ void PlayerDriver::ReadControls(void) {
         f32 sl;
         f32 ref;
         v = &body->mtx.rot.x;
-        CarBody* c6;
         MulVec(&u, v, &spin.x);
         f32 sr2 = c5->wheels[1].comp;
         f32 sl2 = c5->wheels[0].comp;
@@ -1276,11 +1275,10 @@ void PlayerDriver::ReadControls(void) {
         ref = MaxF(ref, body->speed);
         turn = PSVECDotProduct(&body->vel, &u) / ref;
         turn = Clamp(10.0f * turn, -0.9f, 0.9f);
-        c6 = body;
-        sl = Clamp((f32)__fabs(c6->SteerAmount()) / 0.25f, 0.0f, 1.0f);
+        sl = Clamp((f32)__fabs(body->SteerAmount()) / 0.25f, 0.0f, 1.0f);
         turn *= sl;
         f32 coefficient = 0.9f;
-        airt = MaxF(c6->wheels[0].slip, 0.0f) + MaxF(c6->wheels[1].slip, 0.0f);
+        airt = MaxF(body->wheels[0].slip, 0.0f) + MaxF(body->wheels[1].slip, 0.0f);
         str *= MinF(1.0f / In(2.0f) * airt, 1.0f);
         input->SetRumbleB(str, turn, coefficient);
         input->SetRumbleC(ga, gb);

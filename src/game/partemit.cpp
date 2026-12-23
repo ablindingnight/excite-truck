@@ -33,15 +33,6 @@ struct PartSys;
 #include "game/round.h"
 
 
-// chunks.cpp's class, with its slots.
-class Chunks {
-public:
-    virtual ~Chunks(void) {}
-    virtual void Reset(void) = 0;
-    virtual void Update(void) = 0;
-    virtual void Draw(void) = 0;
-    virtual void Spawn(const RVec3* pos, const RVec3* vel, int slot, int a) = 0;
-};
 
 struct ParticleRef {
     u8 enabled;  // offset 0x0

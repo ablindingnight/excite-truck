@@ -329,7 +329,7 @@ int ReadNamedCameraBlock(ValueNode* reader) {
 // Identity pose at the origin with the default fov.
 static inline void ResetCam(NamedCam* camera) {
     camera->pose.Identity();
-    camera->fov = 1.5707964f;
+    camera->fov = DegToRad(90.0f);
     camera->name[0] = 0;
 }
 

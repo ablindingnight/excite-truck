@@ -264,14 +264,17 @@ extern "C" {
 // Slot label and selection-icon refresh, 8024C464-8024C524. Fills the 4 slot names and icons of the profile menu:
 // icon 0 is an empty slot or not the current slot, 1 is the current slot not yet used, 2 is the current slot used.
 void UpdateSlotLabels(void) {
-    char* name = &gProfileMenuSlotNames[0][0];
-    int* icon = gProfileMenuIcons;
-    for (int slot = 0; slot < 4; slot++, name += 18, icon++) {
-        SafeSprintf(name, 18, "%s", IdentGetSlotName(slot));
+    for (int slot = 0; slot < kIdentitySlotCount; slot++) {
+        SafeSprintf(gProfileMenuSlotNames[slot], sizeof(gProfileMenuSlotNames[slot]), "%s", IdentGetSlotName(slot));
         if (!IdentIsSlotEmpty(slot) && slot == IdentGetCurrentSlot()) {
-            if (IdentIsSlotUsed(slot)) *icon = 2;
-            else *icon = 1;
-        } else *icon = 0;
+            if (IdentIsSlotUsed(slot)) {
+                gProfileMenuIcons[slot] = 2;
+            } else {
+                gProfileMenuIcons[slot] = 1;
+            }
+        } else {
+            gProfileMenuIcons[slot] = 0;
+        }
     }
 }
 
