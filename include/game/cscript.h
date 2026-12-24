@@ -6,7 +6,6 @@
 
 struct CamRec;
 
-extern "C" {
 void InitializeScriptNodeVariables(void);
 void FreeCameraScript(void);
 void StartRecordingOnTick(void);
@@ -24,6 +23,5 @@ void SetForceCameraMovie(u8 v);
 void SetScriptMovieStart(f32 sec);
 void SetMovieEndFrame(f32 sec);
 int GetScriptMovieRange(f32* start, f32* end);
-}
 
 #endif

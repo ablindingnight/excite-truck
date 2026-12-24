@@ -24,8 +24,8 @@
 #include "game/vmem.h"
 #include "game/strmfile.h"
 
-extern "C" {
 u32 ComputeCrc32(const void* data, s32 len);   // crc
+extern "C" {
 char* strlwr(char* s);
                       // MemFree
 }

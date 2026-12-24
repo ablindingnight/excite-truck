@@ -46,7 +46,7 @@ struct PlayerUnk8 {
     u8 pad[7];
 };
 
-extern "C" void SetDefaultPlayerLook(PlayerLook* p);
+void SetDefaultPlayerLook(PlayerLook* p);
 
 DriverInfo gPlayerDrivers[MAX_PLAYERS];
 VehicleInfo gPlayerVehicles[MAX_PLAYERS];

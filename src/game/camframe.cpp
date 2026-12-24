@@ -21,9 +21,6 @@
 
 
 
-extern "C" {
-
-
 void InterpolateCameraMatrix(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t) {
     Quat qa;
     Quat qb;
@@ -55,6 +52,4 @@ void CalculateCameraMatrix(ValMatrix* out, const ValVec3& eye, const ValVec3& ta
 void AimCamera(const ValVec3& eye, const ValVec3& target, CamRec* cam, const ValVec3& up) {
     CalculateCameraMatrix(&cam->pose, eye, target, up);
 }
-
-}  // extern "C"
 

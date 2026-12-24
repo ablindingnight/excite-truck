@@ -25,8 +25,6 @@ static inline void SetInches(ValVec3* dst, const ValVec3& v) {
     ScaleVector(dst, *dst, 0.0254f);
 }
 
-extern "C" {
-
 int PlayMovieFile(const char*) { return 0; }
 
 void ShowOptionsCredits(void) {}
@@ -214,5 +212,3 @@ void DecrementLayoutReference(CarLayout* l) {
         delete l;
     }
 }
-
-}  // extern "C"

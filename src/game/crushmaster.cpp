@@ -173,7 +173,7 @@ struct LayoutRef {
     ILayout* p;  // offset 0x0
 };
 
-extern "C" int IsPlayerCar(int id);
+int IsPlayerCar(int id);
 
 
 namespace {
@@ -292,8 +292,6 @@ public:
 static CrushTuning gCrushTuningValues;
 BoundSet* gCrushNoGoBounds;
 s32 gCrushWhiteTexture;
-
-extern "C" {
 
 static inline void Rotate(V2* v, f32 a) {
     f32 cs;
@@ -473,8 +471,6 @@ int CalculateKillRating(int killer, int victim) {
     return r;
 }
 
-}  // extern "C"
-
 CSubTaskMgr* CrushMaster::CreateDeityTaskMgr(void) {
     return new ("subtaskmgr") CrushSubTaskMgr(this);
 }
@@ -519,7 +515,7 @@ inline CrushMaster::CrushMaster(void)
     prerace_sound_started = 0;
 }
 
-extern "C" GameMode* CreateCrushMaster(const RaceSetup*) { return new ("crushmaster") CrushMaster; }
+GameMode* CreateCrushMaster(const RaceSetup*) { return new ("crushmaster") CrushMaster; }
 
 inline CrushMaster::~CrushMaster(void) {
     if (sPreRace) {
@@ -887,10 +883,8 @@ inline int CrushMaster::GetStartPosition(Respawn* out, int idx, int c) {
     return 0;
 }
 
-extern "C" {
 static inline void UpdateTextElementFormat(ILayout* layout, const char* from, const char* to, f32 t, const char* fmt,
                                            ...);
-}
 
 // Helper name unproven: the kill icon column (its locals colour as an inlined body).
 inline void CrushMaster::DrawKills(int car) const {

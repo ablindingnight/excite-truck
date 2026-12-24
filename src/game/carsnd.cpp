@@ -28,10 +28,6 @@
 
 // Free exports use C linkage; CarSound members and the unit's ModuleTag static initializer use C++ linkage.
 
-extern "C" {
-
-
-
 namespace {  // private to this file: CarBody reaches it only through CreateCarSound and CarSoundBase
 class CarSound : public CarSoundBase {  /* Helper name unproven */
 public:
@@ -172,7 +168,7 @@ inline CarSound::CarSound(CarBody *vehicle) {
     this->is_magical_car = (FindVehicle(vehicle->def.vehicle)->flags >> 2) & 1;
 }
 
-extern "C" CarSoundBase* CreateCarSound(CarBody* vehicle) {
+CarSoundBase* CreateCarSound(CarBody* vehicle) {
     return new ("carsnd") CarSound(vehicle);
 }
 
@@ -465,7 +461,3 @@ void CarSound::QueueInvulnerableSound() {
 
 // .data (0x8033C7A0-0x8033C940): the constructor's sound-name strings, then the vtables for CarSound
 // (0x8033C8C4) and the abstract CarSoundBase (0x8033C900), then 4 bytes of alignment padding.
-
-
-
-}  // extern "C"

@@ -13,8 +13,6 @@ u8 gReplayRecording = 1;
 u8 gReplayPlaying;
 u8 lbl_8055E8A1;
 
-extern "C" {
-
 void InitReplayFlags(void) {
     gReplayRecording = 1;
     gReplayPlaying = 0;
@@ -48,5 +46,3 @@ void EndReplayPlayback(void) {
 int IsReplayRecording(void) { return gReplayRecording != 0; }
 
 int IsReplayPlaying(void) { return gReplayPlaying != 0; }
-
-}  // extern "C"

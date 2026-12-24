@@ -13,10 +13,8 @@ enum CarType {
 
 struct RaceOpts;
 
-extern "C" {
 void ResetTiresAndTweaks(void);
 void CarTypeEnd(void);
 int CarTypeIsReal(int type, const RaceOpts* opts);
-}
 
 #endif

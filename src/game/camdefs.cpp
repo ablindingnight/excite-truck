@@ -4,7 +4,7 @@
 #include "game/playerlook.h"
 #include "game/moduletag.h"
 
-extern "C" void SetDefaultPlayerLook(PlayerLook* p) {
+void SetDefaultPlayerLook(PlayerLook* p) {
     memset(p, 0, sizeof(*p));
     p->unk0 = 1;
     p->speed_limiter_offset = 0.0f;

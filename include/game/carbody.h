@@ -322,7 +322,6 @@ public:
     virtual void Add(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step) = 0;
 };
 
-extern "C" {
 void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* cfg, f32 power_scale, f32 torque_rpm_scale,
                                 f32 power_rpm_scale);
 void InitCarBodyModule(void);
@@ -358,13 +357,10 @@ u32 GetCarGearCount(CarBody* car);
 void SetDefaultCarModelMask(u32* flags);
 int CarBodyModeKey(int key);
 void CarBodyModeDraw(void);
-}
 void RegisterRaceCar(CarBody* race_car, int i);
 CarBody* GetRaceCarRec(int i);
-extern "C" {
 int CanCarBeDamaged(CarBody* car);
 void SetCarLink(CarBody* car, u32 v);
-}
 
 // Construction order. GetRaceCarRec uses a separate table indexed by car number.
 extern CarBody* gCarBodies[kRaceCarSlots];

@@ -48,8 +48,6 @@ char gScriptMovieName[0x100];  // movie name
 static inline ScriptNode* NodeAt(int i) { return &gScriptCamNodes[i]; }
 
 
-extern "C" {
-
 void InitializeScriptNodeVariables(void) {
     gScriptCamNodeCount = 0;
     gFreezeRequested = 0;
@@ -201,5 +199,3 @@ int GetScriptMovieRange(f32* start, f32* end) {
     *end = (1.0f / 59.94f) * gScriptMovieEndFrame;
     return gScriptMovieStartFrame >= 0 && gScriptMovieEndFrame >= gScriptMovieStartFrame;
 }
-
-}  // extern "C"

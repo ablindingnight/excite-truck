@@ -12,9 +12,7 @@
 #include "game/mcchunk.h"
 #include "game/rmemcard.h"
 
-extern "C" {
 u32 ComputeCrc32(const void* data, s32 len);  // checksum
-}
 
 // A registered chunk; cb gets the MemCardChunkEvents (mcchunk.h).
 struct MemCardChunk {

@@ -77,9 +77,7 @@ public:
 
 #include "game/corner.h"
 
-extern "C" {
 Corner* AllocateCornerFromPool(void);
-}
 void AllocExternalImpulseTable(int n);
 void FreeExternalImpulseTable(void);
 

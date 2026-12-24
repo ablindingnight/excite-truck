@@ -10,7 +10,7 @@ static const u32 gCrcTable[256] = {
 #include "dumpdata/gCrcTable.inc"
 };
 
-extern "C" u32 ComputeCrc32(const void* data, s32 len) {
+u32 ComputeCrc32(const void* data, s32 len) {
     const u8* src_byte = (const u8*)data;
     u32 crc;
     if (len >= 4) {

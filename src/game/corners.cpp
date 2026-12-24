@@ -139,8 +139,6 @@ void Corner::Stop(void) {
     vel = RVec3(0.0f, 0.0f, 0.0f);
 }
 
-extern "C" {
-
 Corner* AllocateCornerFromPool(void) {
     CornerPool* pool = gCornerAllocator;
     if (!pool->head || pool->head->count == 64) {
@@ -162,5 +160,3 @@ void DestroyCornerPool(void) {
     }
     gCornerAllocator = 0;
 }
-
-}  // extern "C"

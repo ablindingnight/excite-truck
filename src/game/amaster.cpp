@@ -52,8 +52,8 @@ public:
 
 extern "C" {
 GameMode* CreateBetaMaster(const RaceSetup* s);
-GameMode* CreateCrushMaster(const RaceSetup* s);
 }
+GameMode* CreateCrushMaster(const RaceSetup* s);
 
 GameMode* gCurrentArenaMaster;     // current master
 u8 gGreenFlagStarted;            // race started

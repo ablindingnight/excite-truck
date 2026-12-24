@@ -10,8 +10,6 @@
 
 
 
-extern "C" {
-
 void ResetTiresAndTweaks(void) {
     ResetAllPlayerTires();
     ClearCarTweaks();
@@ -40,5 +38,3 @@ int CarTypeIsReal(int type, const RaceOpts* opts) {
         return 0;
     }
 }
-
-}  // extern "C"
