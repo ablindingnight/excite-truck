@@ -117,6 +117,8 @@ extern "C" CarTypeMap* FindCarTypeMap(int type);
 #include "game/stub15.h"
 #include "game/stubs.h"
 #include "game/sunflare.h"
+#include "game/terchunk.h"
+#include "game/trackgrf.h"
 
 // Unit-local (port ODR: other units define a different WheelSlot).
 namespace {
@@ -155,15 +157,9 @@ extern "C" {
 void InitFabricManagers(void);
 }  // extern "C"
 extern "C" {
-int LoadTrackGrafForRace(RaceSetup* s);
-void InitTerrainChunks(void);
 void fn_8000D878(void);
-void FreeTerChunks(void);
 void FreeFabricManagers(void);
-void UnloadTrackGrafForRace(void);
 void UpdateManualFabric(void);
-void RequestTerChunkPrefetch(const ValVec3* pos);
-void UpdateTerrainChunkStreaming(void);
 void OnTrackMapFrame(void);
 
 }

@@ -3,6 +3,7 @@
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/tirelist.h"
 
 
 struct Tire {

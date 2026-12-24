@@ -86,6 +86,7 @@ struct StatePacket;
 #include "game/obstshape.h"
 #include "game/soevent.h"
 #include "game/stub7.h"
+#include "game/tirelist.h"
 
 extern "C" {
 int IsPlaybackFinished(void);
@@ -94,14 +95,12 @@ int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3
                         CollVolume** outBody, CollVolume** list, int n, int (*filter)(s32 id));
 void ResetWorldMorphs(void);
 void InitializeCollisionSoundManager(void);
-void InitializeTireList(void);
 void LoadGarageValues(void);
   // deity.cpp
 void InitializeCornerPool(void);
   // camera manager start-up; the callee ignores the view count
 void StopAllRumble(void);
 void DestroyCornerPool(void);
-void FreeTireList(void);
 void FreeGarageTweak(void);
 void UninstallCollisionSoundHandlers(void);
 void ResetCollisionSounds(void);

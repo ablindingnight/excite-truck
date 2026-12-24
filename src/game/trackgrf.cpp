@@ -5,6 +5,7 @@
 #include "game/graf.h"
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/trackgrf.h"
 
 struct RaceSetup;
 

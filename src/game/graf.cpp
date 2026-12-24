@@ -71,6 +71,7 @@ public:
 };
 
 #include "game/trackmod.h"
+#include "game/terchunk.h"
 
 struct GrafFactory {
     const char* name;
@@ -78,7 +79,6 @@ struct GrafFactory {
 };
 
 extern "C" {
-void DrawTerChunks(void);
 void DrawManualFabric(void);
 
 }

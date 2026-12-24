@@ -12,12 +12,8 @@
 #include "game/mrender.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"
+#include "game/trackgrf.h"
 
-
-extern "C" {
-void PrepareTrackGrafView(void);
-void DrawTrackGrafView(int );
-}
 
 struct ProjState {
     f32 farPlane;  // offset 0x0

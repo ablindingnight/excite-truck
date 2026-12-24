@@ -25,6 +25,7 @@
 #include <math.h>
 #include "game/vec3_inl.h"
 #include "game/heightfld.h"
+#include "game/terchunk.h"
 
 struct BoneCmd;
 extern "C" {

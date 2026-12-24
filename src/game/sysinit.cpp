@@ -3,6 +3,7 @@
 #include "game/moduletag.h"
 #include "game/random.h"
 #include "game/res.h"
+#include "game/sysinit.h"
 
 extern "C" {
 }

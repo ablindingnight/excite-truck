@@ -8,6 +8,7 @@
 #include "game/carbody.h"
 
 #include "game/roadsound.h"
+#include "game/tiresnd.h"
 
 
 inline TireSound::TireSound(CarBody* car) {

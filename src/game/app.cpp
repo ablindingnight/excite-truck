@@ -56,6 +56,7 @@
 #include "game/gamedo.h"
 #include "game/stub17.h"
 #include "game/stub18.h"
+#include "game/sysinit.h"
 
 void FlagsInit(void);
 void FlagsShutdown(void);
@@ -70,8 +71,6 @@ void ZoneShutdown(void);
 void fn_8000D878(void);
 
 void NetworkInit(void);
-void BeginAppResources(void);
-void CleanUpResources(void);
 void NetworkShutdown(void);
 }
 

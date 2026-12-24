@@ -67,9 +67,9 @@ struct GroundStack {
 #include "game/scopetimer.h"
 #include "game/mathutil.h"
 #include "game/sky.h"
+#include "game/terchunk.h"
 
 extern "C" {
-void DrawTerChunks(void);
 #ifdef __MWERKS__
 u32 AddGMatVertex(GMat* t,
                   const ValVec3* p);  // defined u16 in gmat.cpp; keep the 32-bit return declaration on Wii builds

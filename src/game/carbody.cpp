@@ -90,6 +90,7 @@
 #include "game/springcar.h"
 #include "game/idriver.h"
 #include "game/ptrint.h"
+#include "game/tiresnd.h"
 
 // Two tuning values set together.
 struct F32Pair {
@@ -390,7 +391,6 @@ extern "C" {
   // carlayout.cpp
 void OnCarBodyInit(CarBody* p, CarDesc* desc);
 void LoadCarBodyMesh(CarBody* car, const CarDesc* cfg);
-TireSound* CreateTireSound(CarBody* p);
 CarSoundBase* CreateCarSound(CarBody* p);
 void NotifyCarInit(s32 car);
 void BuildCarBodyCollision(CarBody* car, CarDesc* desc);

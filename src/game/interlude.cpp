@@ -69,6 +69,7 @@ class LineFollower;
 #include "game/keycode.h"
 #include "game/getenum.h"
 #include "game/spubank.h"
+#include "game/terchunk.h"
 
 
 // A ground-plane (x, z) vector.
@@ -809,7 +810,6 @@ void ResetInterlude(void) {
 }
 
 extern "C" {
-int CountLoadingTerChunks(void);
 void ResetTrailer(int slot);
 }
 
