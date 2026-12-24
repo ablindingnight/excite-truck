@@ -49,7 +49,6 @@ struct OptCallback {
     void (*fn)(void);
 };
 
-extern "C" {
 void RemoveOptionSection(int section);
 void HandleOptionEvent(int event);
 void HandleIdentityClear(int slot, int cleared);
@@ -59,11 +58,10 @@ int FindOrCreateOptionItem(OptItem** out, int section, const char* name);
 bool ParseOptionBool(const char* text);
 s32 ParseOptionInt(const char* text);
 f32 ParseOptionFloat(const char* text);
-}
 
 
 // Stripped from ET; only its string remains.
-extern "C" void OptionsSave(void) { DebugPrint("options.dat"); }
+void OptionsSave(void) { DebugPrint("options.dat"); }
 
 const char* gDefaultOptionsFileName = "default.opt";
 s32 gOptionsInitialized;           // initialised
@@ -71,8 +69,6 @@ OptionsFile* gOptionsFilePtr;
 s32 gOptionPatchUpCount;           // patch-up count
 OptItem gOptionPatchUps[8];    // patch-ups re-applied after a save loads
 OptCallback gOptionCallbacks[OPT_MAX_CALLBACKS];
-
-extern "C" {
 
 int AreOptionsLoaded(void) { return gOptionsFilePtr != 0; }
 
@@ -457,5 +453,3 @@ void HandleIdentityClear(int slot, int cleared) {
         break;
     }
 }
-
-}  // extern "C"

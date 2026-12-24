@@ -65,8 +65,6 @@ struct RVec3;
 struct RPacket;
 struct BodyDesc;
 
-extern "C" {
-
 // p + v * t + a * t * t / 2.
 f32 CalculatePositionWithAcceleration(f32 p, f32 v, f32 a, f32 t) { return p + v * t + t * (0.5f * a * t); }
 
@@ -79,7 +77,6 @@ f32 PacketFrameTime(s32 a, s32 b) { return 0.0192f * FramesToSeconds(a, b) / (1.
 // Blends from a to b with a weight for each axis.
 RVec3 InterpolatePosition(const RVec3& a, const RVec3& b, const RVec3& t) {
     return RVec3(Lerp(a.x, b.x, t.x), Lerp(a.y, b.y, t.y), Lerp(a.z, b.z, t.z));
-}
 }
 
 ZVec::ZVec(void) { memset(this, 0, sizeof(*this)); }
@@ -253,7 +250,7 @@ void NetCar::Snap(void) {
     v[0] = v[1] = v[2];
 }
 
-extern "C" f32 InterpolatePacketRotation(Quat* out, const Packet* from_packet, const Packet* to_packet, s32 frame) {
+f32 InterpolatePacketRotation(Quat* out, const Packet* from_packet, const Packet* to_packet, s32 frame) {
     f32 d = PacketFrameTime(to_packet->frame, from_packet->frame);
     f32 k = PacketFrameTime(frame, from_packet->frame) / d;
     QuatSlerp(out, &from_packet->pose.rot, &to_packet->pose.rot, k);

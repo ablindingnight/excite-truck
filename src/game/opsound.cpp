@@ -97,8 +97,6 @@ inline void SoundOptions::ResetPreview(f32 param) {
     sound->SetVolume(gOptionsSpotterVolume);
 }
 
-extern "C" {
-
 void HideSoundMenuGroups(void) {
     if (gSoundMenuOpenMode == 0) {
         UIHideGroup(0x1F);
@@ -205,9 +203,8 @@ void ShowSoundMenu(const char* layout) {
     SetOptionFloatValue(4, "video_volume", gOptionsVideoVolume);
     SetOptionInt(4, "race_music_enabled", gOptionsRaceMusicEnabled);
 }
-}
 
-extern "C" void ShowSoundOptions(void) {
+void ShowSoundOptions(void) {
     gSoundMenuOpenMode = 0;
     ShowSoundMenu("sound.lyt");
     gSoundMenuOpenMode = 2;

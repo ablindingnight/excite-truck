@@ -36,8 +36,6 @@ struct PathKey {
 #endif
 
 
-extern "C" {
-
 // Gets the 'PPth' resource (a missing file or a version other than 0 is a fatal error). On its first fetch it
 // converts the file in place: key offsets become pointers and the key words are byte-swapped where needed.
 PathFile* LoadPathFile(const char* name) {
@@ -77,8 +75,6 @@ PathFile* LoadPathFile(const char* name) {
 
 void ReleasePathFile(PathFile* path_file) { ReleaseResource(path_file); }
 
-}  // extern "C"
-
 PathFollower::PathFollower(void) {
     file = 0;
     path = 0;
@@ -90,8 +86,6 @@ PathFollower::~PathFollower(void) {}
 
 static inline PathKey* Last(RecPath* path) { return &path->keys[path->count - 1]; }
 
-
-extern "C" {
 
 // Starts at time 0 on the file's first path (none when the file has no paths).
 void InitializePathFollower(PathFollower* follower, PathFile* path_file) {
@@ -252,5 +246,3 @@ f32 GetPathFollowerLength(PathFollower* follower) {
     }
     return 0.0f;
 }
-
-}  // extern "C"

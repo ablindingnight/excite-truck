@@ -8,7 +8,6 @@
 struct PartParams;
 struct PartSys;
 
-extern "C" {
 void ResetParticleGlobals(void);
 void SortParticleSystems(void);
 void BeginMenuParticles(void);
@@ -27,7 +26,6 @@ void ProcessPartSystemRelease(PartSys* sys);
 void EmitParticles(PartSys* sys, const ValVec3* pos, const ValVec3* dir);
 void EmitDustTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 size);
 void EmitParticleTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 angVel);
-}
 
 extern u8 allow_particle_add;
 

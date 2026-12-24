@@ -3,7 +3,6 @@
 // options.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
-extern "C" {
 int AreOptionsLoaded(void);
 void LoadOptionsFile(void);
 void OptionsDefault(int section);
@@ -18,6 +17,5 @@ void LoadOptionString(int section, const char* name, char* buf, int size);
 void SetOptionString(int section, const char* name, const char* text);
 int RegisterOptionCallback(const char* name, void(*fn)(void));
 void RemoveOptionCallback(int i, void(*fn)(void));
-}
 
 #endif

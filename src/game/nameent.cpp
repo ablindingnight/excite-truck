@@ -25,8 +25,6 @@
 
 NameChooser* gNameChooserPtr;
 
-extern "C" {
-
 // Ends the dialog with result -2 once the name chooser is done.
 int CheckIfDone(int* result) {
     if (gNameChooserPtr->IsDone()) {
@@ -82,5 +80,3 @@ void EditDefaultPlayerName(int slot) {
         IdentSetDefaultName(name, slot);
     }
 }
-
-}  // extern "C"

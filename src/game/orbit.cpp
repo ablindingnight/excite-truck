@@ -207,8 +207,6 @@ static inline f32 OscValue(const Osc* oscillator) {
     return Lerp(oscillator->min, oscillator->max, factor);
 }
 
-extern "C" {
-
 // The center line length times the event's lap count.
 f32 GetOrbitRaceLength(const RaceOpts* race) {
     f32 len = GetCenterLineLength();
@@ -390,13 +388,9 @@ void InitializeOrbitParameters(int n, const CarDef* cars, const RaceOpts* race) 
     gOrbitBoostBounds = 0;
 }
 
-}  // extern "C"
-
 OrbitCarState::OrbitCarState(void) : sf(gOrbitConfigParams.setSpeed), lane(0.4f) {
     wander.Set(-gOrbitConfigParams.crazyWid, gOrbitConfigParams.crazyWid, GetRandomFloatInRange(3, 8.0f, 15.0f));
 }
-
-extern "C" {
 
 // Whether orbit is enabled and the turtle mode is not on.
 int IsOrbitActive(void) { return gOrbitEnabled && !gOrbitTurtle; }
@@ -648,5 +642,3 @@ int IsWithinOrbitRjDistance(int i) { return gOrbitCarStates->data[i].dist < gOrb
 int GetOrbitTurboTap(void) { return gOrbitConfigParams.turboTap; }
 
 int IsAboveOrbitThrottle(f32 throttle) { return throttle > gOrbitConfigParams.throttle; }
-
-}  // extern "C"

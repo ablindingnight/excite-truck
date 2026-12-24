@@ -77,13 +77,11 @@ NamedCam* gDefaultCam;
 NamedCam* gHouseNamedCam;
 s32 gNamedCamCount;
 
-extern "C" {
-
 int IsCameraModeAllowed(int mode) {
     return mode == 4 || mode == 5 || mode == 6 || mode == 9 || mode == 23;
 }
 
-extern "C" f32 GetCamTransitionProgress(int i);
+f32 GetCamTransitionProgress(int i);
 
 // Starts transition `slot` from pose a to pose b over `dur` (nothing to do when they already match).
 void StartNamedCamTransition(const ValMatrix* from, const ValMatrix* to, int slot, int kind, f32 fovA, f32 fovB,
@@ -230,11 +228,7 @@ void ActivateNamedCamera(const char* name, int mode) {
     }
 }
 
-}  // extern "C"
-
 // loading.cpp's tips camera.
-
-extern "C" {
 
 f32 gNamedCamPitch[kWorldViewSlots];  // smoothed pitch per slot
 
@@ -471,8 +465,6 @@ void LoadCameraPose(NamedCam* camera, ValueNode* reader, int n) {
     strncpy(camera->name, reader->GetString("name", ""), 0x10);
     camera->valid = 1;
 }
-
-}  // extern "C"
 
 // Named camera offset (.rodata), defined after its user.
 extern const CamOffset kReturnToCarCamOffset = {{-3.2f, 3.5f, 9.1f}, {13.4f, 158.2f, -22.8f}, 42.3f};

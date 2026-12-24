@@ -114,8 +114,6 @@ EmitterName gTrackEmitterNames[64];
 EmitterName gEmitterNames[256];
 FixedSimpleArray<EmitterInst, 256> gEmitterInsts;
 
-extern "C" {
-
 void ProcessTrackEffects(void);
 void SortEmitterDefinitions(void);
 void LoadParticleEmitters(void);
@@ -523,5 +521,3 @@ void FireEmitterInst(EmitterInst* instance) {
     }
     instance->slot = s.slot;
 }
-
-}  // extern "C"

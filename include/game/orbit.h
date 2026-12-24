@@ -7,7 +7,6 @@
 struct CarDef;
 struct RaceOpts;
 
-extern "C" {
 void InitializeOrbitParameters(int n, const CarDef* cars, const RaceOpts* race);
 int IsOrbitActive(void);
 void FreeOrbit(void);
@@ -24,6 +23,5 @@ void CheckTurtleEnabled(f32 left);
 int IsWithinOrbitRjDistance(int i);
 int GetOrbitTurboTap(void);
 int IsAboveOrbitThrottle(f32 throttle);
-}
 
 #endif

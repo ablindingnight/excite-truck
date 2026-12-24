@@ -155,8 +155,6 @@ TypeTable gPartTypes;  // systems shared by table name
 // the section start.
 u8 lbl_804B3CC0[0x200];
 
-extern "C" {
-
 void ClearPartSysList(SysList* systems);
 void ClearSysList(SysList* systems);
 void AddToPartSysList(SysList* systems, PartSys* sys);
@@ -336,11 +334,7 @@ int FindParticleTypeIndex(const char* name) {
     return 3;
 }
 
-}  // extern "C"
-
 PartParams::PartParams(void) { memset(this, 0, sizeof(PartParams)); }
-
-extern "C" {
 
 void LoadParticleParams(PartParams* params, ValueNode* node) {
     memset(params, 0, sizeof(PartParams));
@@ -441,8 +435,6 @@ int FindPartTypeByName(TypeTable* types, const char* name, s32* idx) {
     return 0;
 }
 
-}  // extern "C"
-
 // Adds an entry for the system with one reference.
 void TypeTable::Add(PartSys* sys, const char* name) {
     strncpy(e[count].name, name, 16);
@@ -470,8 +462,6 @@ static void DumpTypeTable(const char* name, const TypeTable* types) {
         DebugPrint("\t%2d: %d, %d", i, types->e[i].refs, types->e[i].sys);
     }
 }
-
-extern "C" {
 
 // Puts each system into the bucket of its priority (priority - 1).
 void BucketPartSystems(SysList* buckets, SysList* systems) {
@@ -612,8 +602,6 @@ void OnPartSysCreated(const char* name, PartSys* s) {}
 
 void OnParticleManagerInit(void) {}
 
-}  // extern "C"
-
 struct PartTweak : TweakBase {
     virtual ~PartTweak(void);
     virtual s32 vf0C(void);
@@ -631,7 +619,7 @@ struct PartTweak : TweakBase {
     u8 on;                // offset 0x11C: set by Enable, cleared by Disable
 };
 
-extern "C" void ReleasePartTweak(PartTweak* t);
+void ReleasePartTweak(PartTweak* t);
 
 PartTweak::~PartTweak(void) { ReleasePartTweak(this); }
 
@@ -646,7 +634,7 @@ static inline f32 Wave(f32 a) {
     return -(1.0f - t * t);
 }
 
-extern "C" void RotateParticleAxes(ValVec3* right_axis, ValVec3* up_axis, f32 angle, const ValMatrix* camera_frame) {
+void RotateParticleAxes(ValVec3* right_axis, ValVec3* up_axis, f32 angle, const ValMatrix* camera_frame) {
     f32 s = Wave(angle);
     f32 c = Wave(M_PI / 2.0f + angle);
     right_axis->x = c * camera_frame->rot.x.x + s * camera_frame->rot.y.x;
@@ -734,8 +722,6 @@ void PartSys::Draw(void) {
     }
 }
 
-extern "C" {
-
 // When the system can emit, adds a particle at the position with a velocity worked out from the direction and the
 // system's velocity scale, spread and upward kick, and the given size (no spin).
 void EmitSizedParticle(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 size) {
@@ -763,8 +749,6 @@ void EmitSpinningParticle(PartSys* sys, const ValVec3* pos, const ValVec3* dir, 
         sys->Add(pos, &velocity, angVel + EfxRandomFloat(-sys->angSpread, sys->angSpread), 1.0f);
     }
 }
-
-}  // extern "C"
 
 void PartSys::SetParams(const PartParams* params) {
     *(PartParams*)this = *params;
@@ -1016,11 +1000,7 @@ PartTweak2::~PartTweak2(void) {}
 
 int PartTweak::vf14(void) { return 0; }
 
-extern "C" {
-
 void ReleasePartTweak(PartTweak* t) {}
-
-}  // extern "C"
 
 void TweakBase::vf18(void) {}
 

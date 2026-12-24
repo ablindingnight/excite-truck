@@ -8,7 +8,6 @@ struct PathFile;
 struct PathFollower;
 struct RecPath;
 
-extern "C" {
 PathFile* LoadPathFile(const char* name);
 void ReleasePathFile(PathFile* path_file);
 void InitializePathFollower(PathFollower* follower, PathFile* path_file);
@@ -21,6 +20,5 @@ int EvalPathFollower(PathFollower* follower, ValMatrix* pose, ValVec3* vel, ValV
 int IsPathFollowerAtEnd(PathFollower* follower);
 int IsPathFollowerAtStart(PathFollower* follower);
 f32 GetPathFollowerLength(PathFollower* follower);
-}
 
 #endif

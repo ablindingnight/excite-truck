@@ -5,7 +5,6 @@
 
 struct CamRec;
 
-extern "C" {
 void ClearNamedCamTransitions(void);
 void GetCurrentNamedCamPose(ValMatrix* out, f32* fov);
 void SetNamedCamera(const char* name, int blend);
@@ -16,6 +15,5 @@ int ReadNamedCameraBlock(ValueNode* reader);
 void InitDefaultNamedCams(void);
 int GetNamedCameraPose(const char* name, ValMatrix* out, f32* fov);
 void CalculateNamedCameraBlend(CamRec* camera, int slot);
-}
 
 #endif
