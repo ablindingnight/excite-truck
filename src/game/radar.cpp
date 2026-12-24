@@ -47,8 +47,6 @@ static inline void RadarScreenPos(V2& out, const ValVec3& p, f32 range, const V2
     out.y = LerpRange(range, -range, lo.y, hi.y, p.z);
 }
 
-extern "C" {
-
 void DrawRadarBlip(ILayout* layout, V2* pos, V2* dir, int focus, f32 scale, f32 alpha) {
     ArtElem* art = layout->FindArt(focus ? "focus_blip" : "other_blip");
     f32 h = scale * art->h / 2;
@@ -80,11 +78,6 @@ int GetCarPlayerIndex(CarBody* car) {
     }
     return 0;
 }
-
-}  // extern "C"
-
-extern "C" {
-
 
 void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
     ValMatrix m;
@@ -162,5 +155,3 @@ void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
     }
     EndTexturedDraw();
 }
-
-}  // extern "C"

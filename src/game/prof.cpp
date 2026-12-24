@@ -76,8 +76,6 @@ s32 lbl_8055DF3C;
 u32 gProfFrameStart;  // frame start time
 s32 gProfileTraceCount;  // trace count
 
-extern "C" {
-
 void ProfUpdate(void);
 
 // Marks every slot in the trace list as active.
@@ -204,8 +202,6 @@ void ProfAdvanceRenderFrame(void) {
 
 // Returns the physics tick count so far, then counts one more.
 s32 ProfAdvancePhysicsTick(void) { return gPhysicsTickCounter++; }
-
-}  // extern "C"
 
 // PC keyboard scan codes (A, B, F, Space, Left, Right, Up, Down, Enter) and 0xFF (the use is unproven). Their
 // user was stripped; the linker keeps the table because this unit addresses its .data from the section start.

@@ -5,9 +5,7 @@
 
 struct CamRec;
 
-extern "C" {
 int UpdateCrashOrbitCamera(CamRec* cam, int i);
 int IsCameraRacerSlotActive(int i);
-}
 
 #endif

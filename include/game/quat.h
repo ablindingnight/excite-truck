@@ -117,8 +117,6 @@ static inline void MtxToRotVec(const Mat3& r, ValVec3* out) {
     QuatToRotVec(q, out);
 }
 
-extern "C" {
 void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t);
-}
 
 #endif

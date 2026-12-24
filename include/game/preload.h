@@ -15,9 +15,7 @@ public:
     virtual ~Preloader(void);     // 0x10
 };
 
-extern "C" {
 void LoadAllPreloaders(void);
 void ResetPreloaders(void);
-}
 
 #endif

@@ -171,8 +171,6 @@ static inline int Alpha(f32 a) {
     return MinI(i, 0xFF);
 }
 
-extern "C" {
-
 // Frame time in seconds; while loading it comes from the millisecond clock, limited to 0.05 s.
 f32 CalculateDeltaTime(void) {
     if (IsLoading()) {
@@ -491,7 +489,6 @@ void DrawMists(void) {
     for (int i = 0; i < gMistCount; i++) {
         gMists[i]->Draw();
     }
-}
 }
 
 SnowSystem::SnowSystem(int n, int view_index) {

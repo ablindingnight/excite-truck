@@ -27,8 +27,6 @@ Preloader::~Preloader(void) {
     }
 }
 
-extern "C" {
-
 void LoadAllPreloaders(void) {
     int total = 0;
     for (Preloader* p = gPreloadList; p; p = p->next) {
@@ -42,5 +40,3 @@ void LoadAllPreloaders(void) {
 }
 
 void ResetPreloaders(void) { gPreloadersLoaded = 0; }
-
-}  // extern "C"

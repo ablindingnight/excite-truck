@@ -5,8 +5,6 @@
 
 class ILayout;
 
-extern "C" {
 void DrawRadar(ILayout* layout, s32 tex, int self, f32 range);
-}
 
 #endif

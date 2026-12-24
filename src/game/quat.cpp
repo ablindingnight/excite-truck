@@ -9,7 +9,7 @@
 #include "game/quat.h"
 #include "game/mathutil.h"
 
-extern "C" void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t) {
+void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t) {
     f32 cosom = a->w * b->w + a->x * b->x + a->y * b->y + a->z * b->z;
     if (cosom < 0.0f) {
         cosom = -cosom;

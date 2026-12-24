@@ -34,8 +34,6 @@ const f32 kRacerSlotSlowMotionScale = 3;
 
 CameraRacerSlot gCameraRacerSlots[4];
 
-extern "C" {
-
 f32 DistanceAlongAxis(const ValVec3* a, const ValVec3* b, const ValVec3* axis) {
     ValVec3 d;
     SubtractVec3(&d, *a, *b);
@@ -45,8 +43,6 @@ f32 DistanceAlongAxis(const ValVec3* a, const ValVec3* b, const ValVec3* axis) {
 // Crash orbit camera: while the player car is crashed and still racing, save the camera frame,
 // check scenery on both sides, then orbit the car and blend into that view.
 // Returns 1 while it owns the camera.
-}
-extern "C" {
 
 // name unproven
 static inline void AddRotated(ValVec3* o, const Mat3& m, const ValVec3& v) {
@@ -189,5 +185,3 @@ int UpdateCrashOrbitCamera(CamRec* cam, int i) {
 }
 
 int IsCameraRacerSlotActive(int i) { return gCameraRacerSlots[i].active; }
-
-}  // extern "C"

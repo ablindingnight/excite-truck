@@ -53,10 +53,7 @@
 
 class TrackMap;
 
-extern "C" {
-
 extern u8 gDriverWarningShown;
-}
 
 
 

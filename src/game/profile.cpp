@@ -164,8 +164,6 @@ typedef char CheckProfileKeyboardSize[sizeof(ProfileKeyboardState) == 0x8C ? 1 :
 #endif
 
 
-extern "C" {
-
 // Forward declarations for bodies defined below.
 void UpdateSlotLabels(void);
 int DisplayProfileMenu(void);
@@ -204,14 +202,8 @@ void* FindNameWidget(void* lyt, const char* name);
 void SetNameText(void* w, const char* fmt, ...);
 
 
-}
 
 
-
-
-
-
-extern "C" {
 
 
 // Original BSS is exactly the following physical spans, without dummy data.
@@ -227,14 +219,8 @@ u8 gProfileMenuTransitionInEnabled;
 // Five-word menu item records for the profile screens.
 
 
-}
-
-
 // Definitions in address order.
-extern "C" {
 void ShowSoundtrackMenu(void) {}
-
-}
 
 ProfileKeyboardState::~ProfileKeyboardState(void) {}
 
@@ -251,7 +237,6 @@ static void SetupNameEntry(int upper, const char* name, int len) {
     new ProfileKeyboardState;
 }
 
-extern "C" {
 // Slot label and selection-icon refresh, 8024C464-8024C524. Fills the 4 slot names and icons of the profile menu:
 // icon 0 is an empty slot or not the current slot, 1 is the current slot not yet used, 2 is the current slot used.
 void UpdateSlotLabels(void) {
@@ -470,8 +455,6 @@ void SelectAndLoadProfile(void) {
     if (SelectProfileToLoad(&slot)) {
         IdentSelectSlot(slot);
     }
-}
-
 }
 
 void ProfileTextState::Enter(void) {
