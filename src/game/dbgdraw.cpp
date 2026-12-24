@@ -31,10 +31,6 @@ s32 gDebugSphereModel;
 f32 gDebugSphereRadius;
 s32 gDebugWhiteTexture;
 
-extern "C" {
-
-
-
 // A basis whose z axis is dir; the helper axis is up (y), or z when dir is nearly vertical.
 void BuildBasisFromDirection(const ValVec3* dir, Mat3* out) {
     ValVec3 up;
@@ -224,5 +220,3 @@ void ScaleAndDrawDebugFrame(const ValMatrix* m, f32 sx, f32 sy, f32 sz, u32 colo
     ScaleVector(&f.rot.z, m->rot.z, sz);
     DrawDebugFrameAxes(&f, color, color);
 }
-
-}  // extern "C"

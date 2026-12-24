@@ -22,11 +22,8 @@
 #include <revolution/VI/vi.h>
 #include "game/rjoy.h"
 
-extern "C" {
 typedef void (*VIRetraceCallback)(u32 count);
 typedef void (*OSStateCallback)(void);
-
-}
 
 // Screen text for each disc state.
 static const char* sDiscStateMessages[] = {
@@ -59,8 +56,6 @@ u8 gPowerButtonPressed;   // power button pressed
 int gLastDiscState;  // last reported state
 u8 gDiscErrorGxActive;   // private GX active
 int gResetRequestCount;  // reset requests
-
-extern "C" {
 
 void ReportPowerButtonPress(void) {
     OSReport("POWER BUTTON!\n");
@@ -182,5 +177,3 @@ static void QueueReset(void) {  /* Helper name unproven */
 void ClearPostRetraceCallback(void) {
     VISetPostRetraceCallback((VIRetraceCallback)NULL);
 }
-
-}  // extern "C"

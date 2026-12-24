@@ -11,8 +11,6 @@
 
 s32 gEfxLineTexture = -1;
 
-extern "C" {
-
 int IsValidTextureIndex(s32 tex);
 
 void LoadLineTexture(void) {
@@ -34,5 +32,3 @@ int IsValidTextureIndex(s32 tex) {
     }
     return 1;
 }
-
-}  // extern "C"

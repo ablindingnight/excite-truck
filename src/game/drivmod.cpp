@@ -35,8 +35,6 @@
 const char* gDriverModelName;
 RVec3 gMissingHelperPos(0.0f, 0.0f, 0.0f);
 
-extern "C" {
-
 ValVec3* GetDriverHelperPos(int skel, const char* name) {
     ValMatrix* bone;
     if (!FindJointMatrixByName(skel, name, &bone)) {
@@ -49,8 +47,6 @@ ValVec3* GetDriverHelperPos(int skel, const char* name) {
 void DriverModelBegin(void) {}
 
 void DriverModelEnd(void) {}
-
-}  // extern "C"
 
 // Particle-system descriptors (ppsys.cpp).
 
@@ -77,8 +73,6 @@ struct DriverModel {
 
 
 // out = in * m (row vector), safe when out aliases in.
-
-extern "C" {
 
 // Builds the driver model on skeleton skel: finds the wheel/hand helpers, poses the model and turns its hips,
 // knees and feet (relative to the seat) into a 7-point ragdoll pinned to the bike.
@@ -276,8 +270,6 @@ void FreeDriverModel(DriverModel* p) {
     }
 }
 
-}  // extern "C"
-
 // A bone's rotation, as three rows.
 typedef Mat3 BRot;
 
@@ -291,8 +283,6 @@ struct BoneLink {
 };
 
 
-
-extern "C" {
 
 // Poses the rider's bones on the skeleton points: each bone sits on its point (in the model's frame f)
 // and, when it has a child, is turned from its bind direction to aim at the child.
@@ -331,14 +321,11 @@ void ComputeRiderBonePoses(ValMatrix* out, const RVec3* pts, const BoneLink* lin
     }
 }
 
-}  // extern "C"
-
 // The six rider bones aimed by the ragdoll (ComputeRiderBonePoses).
 struct RiderLinks {
     BoneLink l[6];
 };
 
-extern "C" {
 extern const RiderLinks gRiderLinks;
 
 // Per-frame rider update for car state `car`: steering lean, seat frame, the body twist from yaw and roll,
@@ -469,8 +456,6 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     OffsetOrigin(&m2, &root);
     DrawModelMasked(d->model, &m2, bone_command, -1);
 }
-
-}  // extern "C"
 
 // Rider bone links (bone, point, child), owned .rodata after the pose templates.
 extern const RiderLinks gRiderLinks = {{{7, 0, 1}, {8, 1, 2}, {9, 2, -1}, {4, 3, 4}, {5, 4, 5}, {6, 5, -1}}};

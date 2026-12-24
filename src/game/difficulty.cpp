@@ -27,10 +27,8 @@ struct DiffLevel {
     const char* node;     // offset 0x8
 };
 
-extern "C" {
 const char* GetEventString(int event);
 const DiffLevel* GetDiffLevel(int level);
-}
 
 
 namespace {
@@ -106,8 +104,6 @@ u8 gDifficultyInitialized;
 Difficulty* gCurrentDifficulty;      // current difficulty
 
 
-extern "C" {
-
 // The key prefix for the event's type: "excite", "zone" or "fs"; NULL for any other type.
 const char* GetEventString(int event) {
     switch (GetEvent(event)->type) {
@@ -121,15 +117,11 @@ const char* GetEventString(int event) {
     return NULL;
 }
 
-}  // extern "C"
-
 const DiffLevel gDifficultyLevels[3] = {
     {"easy", "Easy", "easy_difficulty"},
     {"medium", "Medium", "medium_difficulty"},
     {"hard", "Hard", "hard_difficulty"},
 };
-
-extern "C" {
 
 const DiffLevel* GetDiffLevel(int level) { return &gDifficultyLevels[level]; }
 
@@ -186,5 +178,3 @@ bool GetDifficultyBool(const char* key, int level, int event) {
     const char* text = d.Get(key);
     return !strcasecmp(text, "yes") || !strcasecmp(text, "true");
 }
-
-}  // extern "C"

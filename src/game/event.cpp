@@ -15,8 +15,6 @@
 
 static EventHandler gEventHandlers[18][4];
 
-extern "C" {
-
 void ClearEventHandlers(void) { memset(gEventHandlers, 0, sizeof(gEventHandlers)); }
 
 // Adds a handler for the event type; each type has room for 4, and a fifth is silently dropped.
@@ -77,5 +75,3 @@ void DispatchEventQueue(EventQueue* q) {
 }
 
 void EventEndWorld(void) {}
-
-}  // extern "C"

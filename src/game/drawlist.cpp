@@ -20,8 +20,6 @@ Drawable::Drawable(void) { gDrawList[gDrawListCount++] = this; }
 
 Drawable::~Drawable(void) { gDrawList[--gDrawListCount] = 0; }
 
-extern "C" {
-
 void NotifyCarInit(s32 car) {
     for (int i = 0; i < gDrawListCount; i++) {
         gDrawList[i]->OnCarInit(car);
@@ -33,5 +31,3 @@ void NotifyCarDestroyed(s32 car) {
         gDrawList[i]->OnCarDestroyed(car);
     }
 }
-
-}  // extern "C"

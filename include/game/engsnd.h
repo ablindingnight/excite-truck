@@ -50,8 +50,6 @@ public:
     f32 fadeIn;               // offset 0x154
 };
 
-extern "C" {
 EngineSound* CreateEngineSound(CarBody* car);
-}
 
 #endif

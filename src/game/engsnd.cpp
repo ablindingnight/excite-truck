@@ -35,7 +35,7 @@ static inline void LoadWindow(FadeWindow* w, ValueNode* node) {
             node->GetFloat("t4", 110000.0f), node->GetFloat("gain", 1.0f));
 }
 
-extern "C" void UpdateEngineSoundFade(void);
+void UpdateEngineSoundFade(void);
 
 const char* gDefaultEngineSoundName = "Mus68.val";  // default engine sound file
 f32 gEngineVolume = 0.63f;               // engine volume
@@ -104,8 +104,6 @@ static inline f32 Smooth(f32 a) {
     return (3.0f - 2.0f * a) * Sq(a);
 }
 
-extern "C" {
-
 EngineSound* CreateEngineSound(CarBody* car) { return new ("eng_snd") EngineSound(car); }
 
 void UpdateEngineSoundFade(void) {
@@ -116,8 +114,6 @@ void UpdateEngineSoundFade(void) {
         gEngineSoundFade = MinF(gEngineVolume, gEngineSoundFade + 1.0f / 59.94f);
     }
 }
-
-}  // extern "C"
 
 EngineSound::~EngineSound(void) {
     for (int i = 0; i < count; i++) {

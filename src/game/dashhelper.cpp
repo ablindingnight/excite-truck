@@ -94,7 +94,6 @@ struct ViewLayout {
 #include "game/mathutil.h"
 #include "game/clamp01.h"
 
-extern "C" {
   // gtext.cpp: returns the loaded font (GTextFont*)
 
 
@@ -112,10 +111,6 @@ int ScaleDashTextSize(int size);
 f32 GetTextScaleForSize(int size);
 void DrawGoText(void);
 void DrawQueuedRectangles(void);
-
-
-
-}
 
 // Art box with eight measured parts (init_box_info).
 class BoxInfo {
@@ -205,16 +200,11 @@ public:
     GameSound* sounds[2][3];  // offset 0x4
 };
 
-extern "C" {
-
 // DUMP_DATA gDashRowTypes {s32,s32,s32} count=11
 DashRowType gDashRowTypes[11] = {
 #include "dumpdata/gDashRowTypes.inc"
 };
 
-}  // extern "C"
-
-extern "C" {
 u32 gDashBevelLight = ARGB(100, 0xFF, 0xFF, 0xFF);
 u32 gDashBevelDark = ARGB(100, 0, 0, 0);
 u32 gDashBarColor = ARGB(0xFF, 0xA6, 0xB3, 0xB3);
@@ -1469,5 +1459,3 @@ char* FormatIntegerWithSuffix(s32 value, char* out) {
     strcpy(out, num.text);
     return out;
 }
-
-}  // extern "C"

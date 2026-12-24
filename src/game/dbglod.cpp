@@ -47,8 +47,6 @@ bool gShowDebugLog;  // show log
 bool gDebugWireframe;  // wireframe
 DbgLog gDbgLog;
 
-extern "C" {
-
 // The DMA test progress line: never called in this build (the linker strips its code, while the object keeps its string).
 static void DmaTestStatus(char* buf, int i, int n, f32 lon, f32 lat) {  /* Helper name unproven */
     sprintf(buf, "test %d of %d from lon %8.1f / %.1f", i, n, lon, lat);
@@ -155,5 +153,3 @@ int HandleDebugInput(int key) {
     }
     return handled;
 }
-
-}  // extern "C"

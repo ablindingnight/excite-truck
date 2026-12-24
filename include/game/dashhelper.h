@@ -4,7 +4,6 @@
 #include "game/gart.h"
 #include "types.h"
 
-extern "C" {
 void LoadDashFonts(const char* font);
 void FreeDashText(void);
 void LoadDashboardAssets(void);
@@ -55,6 +54,5 @@ void PlayNextSound(void);
 void PlayDashSounds(void);
 void UpdateDashSoundVolume(void);
 char* FormatIntegerWithSuffix(s32 value, char* out);
-}
 
 #endif
