@@ -34,8 +34,6 @@ PhobCell* gPhobGrid;  // grid
 PhobNode* gFreePhobNodes;  // free nodes
 PhobCell* gBigPhobList;  // large objects
 
-extern "C" {
-
 PhobNode* AllocPhobNode(void) {
     if (gFreePhobNodes) {
         PhobNode* n = gFreePhobNodes;
@@ -139,5 +137,3 @@ void RemovePhobFromCell(PhobCell* cell, CollVolume* phob) {
     }
     GamePanic("PhobList: removing unknown phob");
 }
-
-}  // extern "C"
