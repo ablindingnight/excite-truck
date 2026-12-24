@@ -3,7 +3,6 @@
 // Handles computer driver events during race state changes.
 #include "game/common.h"
 
-extern "C" {
 void OnAiGridSetup(int n);
 void OnAiRaceDataFreed(void);
 void OnAiRaceReset(void);
@@ -12,6 +11,5 @@ int AiStubModeKey(int key);
 void OnAiCarActivated(s32 idx);
 void OnAiCarDeactivated(s32 idx);
 void OnAiPhysicsResumed(void);
-}
 
 #endif

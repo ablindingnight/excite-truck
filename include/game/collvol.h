@@ -92,6 +92,6 @@ static inline int IsCar(const CollVolume* o) {
     return t == 'CAR ' || t == 'PCAR' || t == 'ACAR' || t == 'NCAR';
 }
 
-extern "C" void SetPhobStatePacketOffset(CollVolume* p, s32 offset);
+void SetPhobStatePacketOffset(CollVolume* p, s32 offset);
 
 #endif

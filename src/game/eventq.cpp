@@ -14,8 +14,6 @@ s32 gMouseX;
 s32 gMouseY;
 s32 gMouseButtons;
 
-extern "C" {
-
 int PopQueuedEvent(CursorState* out);
 
 void ResetEventQueue(void) {
@@ -45,5 +43,3 @@ int PopQueuedEvent(CursorState* out) {
     }
     return 0;
 }
-
-}  // extern "C"

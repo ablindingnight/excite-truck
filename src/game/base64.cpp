@@ -9,8 +9,6 @@
 char gBase64Chars[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789,.";
 u8 gBase64DecodeTable[256];
 
-extern "C" {
-
 // The value 0 to 63 of a character of the alphabet; 0xFF for any other character. The reverse table is built on the
 // first call.
 u8 DecodeBase64Char(char character) {
@@ -63,5 +61,3 @@ int DecodeBase64String(void* out, s32 size, const char* in) {
     }
     return ok;
 }
-
-}  // extern "C"

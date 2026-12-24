@@ -37,8 +37,6 @@ s32 gCatchupFrameCounter;  // frame counter
 CatchupState gCatchupState;
 Catchup gCatchupSettings;
 
-extern "C" {
-
 // Reads catchup.val: the nodes Easy, Medium and Hard (ignoring case) fill entries 0 to 2 of tbl with begin_t,
 // effect_t, speed_factor and compare_car_pct times n. A missing file is a fatal error.
 void LoadCatchupValues(Catchup* tbl, s32 n) {
@@ -150,5 +148,3 @@ int GetCatchupDistance(f32* dist) {
     *dist = gCatchupState.dist;
     return gCatchupState.active;
 }
-
-}  // extern "C"

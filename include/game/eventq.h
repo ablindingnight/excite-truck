@@ -12,10 +12,8 @@ struct CursorState {
     s32 w10;    // offset 0x10
 };
 
-extern "C" {
 void ResetEventQueue(void);
 int PollQueuedEvent(CursorState* out);
 void GetMouseState(s32* mouse_x, s32* mouse_y, s32* buttons);
-}
 
 #endif

@@ -72,8 +72,6 @@ public:
 BgTasks gBackgroundTasks;
 s32 gBgLastRunTime;  // last run time
 
-extern "C" {
-
 // Runs every task in order (a function, or an object's Update), then removes the ones marked dead while it ran, and
 // stores the time.
 void UpdateBackgroundTasks(u32 time) {
@@ -150,5 +148,3 @@ void UpdateBackgroundTasksIfDue(void) {
         UpdateBackgroundTasks(now);
     }
 }
-
-}  // extern "C"

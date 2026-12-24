@@ -10,12 +10,8 @@
 
 
 
-extern "C" {
-
 void AiWidthBeginRace(const RaceOpts* race_options) {}
 
 f32 GetAiCarHalfLength(void) { return 0.305f + GetLeague(-1)->carLen * 0.5f; }
-
-}  // extern "C"
 
 

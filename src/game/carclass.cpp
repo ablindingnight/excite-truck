@@ -20,8 +20,6 @@ CarClass gCarClasses[] = {
     {"SUV", 0, 0}, {"Truck", 1, 0}, {"Featherweight", 2, 0}, {"Heavyweight", 3, 0}, {"Extreme", 4, 0}, {0, 6, 0},
 };
 
-extern "C" {
-
 void ClearCarClassNodes(void) {
     for (CarClass* car_class = gCarClasses; car_class->name; car_class++) {
         car_class->node = 0;
@@ -94,5 +92,3 @@ s32 FindCarClassByChassis(const char* chassis) {
 s32 GetCarClassIdByName(const char* name) { return FindCarClassByName(name)->id; }
 
 const char* GetCarClassNameById(s32 id) { return GetCarClassInfo(id)->name; }
-
-}  // extern "C"

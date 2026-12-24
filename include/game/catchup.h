@@ -16,8 +16,6 @@ struct Motion {
     f32 Dv(void) const { return v2 - v1; }
 };
 
-extern "C" {
 f32 CalculateCatchupAcceleration(Motion* m);
-}
 
 #endif

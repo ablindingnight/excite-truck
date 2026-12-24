@@ -14,11 +14,7 @@
 
 FixedSimpleArray<void*, 20> lbl_8042FD84;
 
-extern "C" {
-
 void FreeArenaBound(void* p) { MemFreeType1(p); }
-
-}  // extern "C"
 
 void NormalizeVector(V2* v) {
     f32 inv = 1.0f / (f32)sqrt(Len2(v->x, v->y));
@@ -52,12 +48,8 @@ f32 CalculateDistanceSquared(const V2* a, const V2* b) {
     return Len2(d.x, d.y);
 }
 
-extern "C" {
-
 int GameMode::IsDone(void) const { return 0; }
 
 f32 GameMode::GetIntroTime(void) { return 5.0f; }
 
 void GameMode::DrawEffects(void) {}
-
-}  // extern "C"

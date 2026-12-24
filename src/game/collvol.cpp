@@ -47,7 +47,7 @@ CollVolume::CollVolume(void) {
     ResetGroundHint(hint);
 }
 
-extern "C" void SetPhobStatePacketOffset(CollVolume* v, s32 offset) { v->draw_state_offset = offset; }
+void SetPhobStatePacketOffset(CollVolume* v, s32 offset) { v->draw_state_offset = offset; }
 
 void CollVolume::Init(BodyDesc* d) {
     desc = d;
@@ -95,7 +95,7 @@ void CollVolume::AddShape(CollShape* shape) {
 
 void CollVolume::vf18(void) {}
 
-extern "C" void CopyBytes(void* dst, const void* src, int n) { CopyBytesForward((u8*)dst, (const u8*)src, n); }
+void CopyBytes(void* dst, const void* src, int n) { CopyBytesForward((u8*)dst, (const u8*)src, n); }
 
 
 static inline f32 Deq(u16 u, f32 lo, f32 hi) { return LerpRange(0.0f, 65535.0f, lo, hi, u); }
@@ -103,7 +103,7 @@ static inline f32 Deq(u16 u, f32 lo, f32 hi) { return LerpRange(0.0f, 65535.0f, 
 
 
 
-extern "C" void LerpRMtx(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t);
+void LerpRMtx(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t);
 
 void CollVolume::ApplyPackets(const RPacket* cur, const RPacket* b, f32 t, s32* cur_size, s32* prev_size) {
     ValMatrix cur_frame;
@@ -178,7 +178,7 @@ void PhobStatic::Init(BodyDesc* d) {
     }
 }
 
-extern "C" void LerpRMtx(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t) {
+void LerpRMtx(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t) {
     int i;
     f32* o = &out->rot.x.x;
     const f32* p = &a->rot.x.x;

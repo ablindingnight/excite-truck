@@ -8,8 +8,6 @@
 #include "game/halfblack.h"
 
 
-extern "C" {
-
 void OnAiGridSetup(int n) {}
 
 void OnAiRaceDataFreed(void) {}
@@ -25,5 +23,3 @@ void OnAiCarActivated(s32 idx) {}
 void OnAiCarDeactivated(s32 idx) {}
 
 void OnAiPhysicsResumed(void) {}
-
-}  // extern "C"

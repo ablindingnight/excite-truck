@@ -12,9 +12,6 @@ typedef struct BgObject BgObject;
 #endif
 
 typedef void (*BgFunc)(void);
-#ifdef __cplusplus
-extern "C" {
-#endif
 void BgBegin(void);
 void RegisterBackgroundTask(BgFunc fn, const char* name);
 void RegisterBgTaskObject(BgObject* obj, const char* name);
@@ -23,8 +20,5 @@ void RemoveBgObject(BgObject* obj);
 void CheckForUnfreedHooks(void);
 void UpdateBackgroundTasksNow(void);
 void UpdateBackgroundTasksIfDue(void);
-#ifdef __cplusplus
-}
-#endif
 
 #endif

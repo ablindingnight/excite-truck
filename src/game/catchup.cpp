@@ -9,8 +9,6 @@
 
 s32 gCatchupCase;  // solver case
 
-extern "C" {
-
 int HasOppositeSigns(f32 a, f32 b) { return a * b < 0.0f; }
 
 int IsCatchupNearZero(f32 x) { return FAbs(x) <= 10.0f * FLT_EPSILON; }
@@ -114,5 +112,3 @@ f32 CalculateCatchupAcceleration(Motion* m) {
     gCatchupCase = -6;
     return ComputeCatchupAccelerationWithStop(m);
 }
-
-}  // extern "C"
