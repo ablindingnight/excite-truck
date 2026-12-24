@@ -10,7 +10,6 @@
 #include "game/mat3_inl.h"
 #include "game/vec3_inl.h"
 
-extern "C" {
 // out = the pose a placed in the frame b.
 inline void MulRigidMtx(ValMatrix* out, const ValMatrix& a, const ValMatrix* b) {
     TransformPointByMtx(&out->pos, a.pos, b);
@@ -23,7 +22,6 @@ inline void CalculateRelativeTransform(ValMatrix* out, const ValMatrix& a, const
     t.Transpose();
     Mat3Mul(&out->rot, &a.rot, &t);
     InverseTransformPoint(&out->pos, a.pos, b);
-}
 }
 
 // A rotation from three angles: about y, then x, then z. Names unproven.

@@ -7,7 +7,6 @@
 #include "game/math_types.h"
 #include "game/vecmul.h"
 
-extern "C" {
 inline void AddVec3(ValVec3* out, const ValVec3& a, const ValVec3& b) { AddVec(out, &a, &b); }
 
 inline void SubtractVec3(ValVec3* out, const ValVec3& a, const ValVec3& b) {
@@ -40,6 +39,7 @@ inline void TransformPointByMtx(ValVec3* out, const ValVec3& v, const ValMatrix*
     AddVec3(out, *out, m->pos);
 }
 
+extern "C" {
 // out = p in m's frame: subtract the origin, then dot with each axis. out may be p.
 inline void InverseTransformPoint(ValVec3* out, const ValVec3& p, const ValMatrix* m) {
     const ValVec3& origin = m->pos;

@@ -99,10 +99,10 @@ inline PanelVol::PanelVol(void) {
 }
 
 extern "C" {
-
 // Stands in for a function the linker stripped: the unit's constant pool starts with 0 and 1, which nothing before
 // ShedPanel's -1 uses. What it did is unknown.
 int fn_panelvol_Consts(f32 x) { return (x == 0.0f) + (x == 1.0f); }
+}
 
 CollVolume* CreatePanelVolume(void) { return new ("panel") PanelVol; }
 
@@ -281,8 +281,6 @@ int ShedPanel(CarBody* car, s32 part, const ValVec3* off, const ValVec3* lo, con
     }
     return 0;
 }
-
-}  // extern "C"
 
 PanelVol::~PanelVol(void) {
     gPanelVolCount--;

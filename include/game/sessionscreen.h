@@ -23,7 +23,7 @@ void ShowUnlockedCarsBetweenPoints(int lo, int hi, SessionScreen* extra, u32* co
 int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* screen, int bar);
 void DisplayCarUnlockScreen(SessionScreen* list, u32* color);
 SessionScreen* CreateChassisList(int n);
-SessionScreen* FilterAvailableCars(u32 flags);
 }
+SessionScreen* FilterAvailableCars(u32 flags);
 
 #endif

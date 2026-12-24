@@ -5,8 +5,6 @@
 
 class CollVolume;
 
-extern "C" {
 CollVolume* CreatePanelVolume(void);
-}
 
 #endif

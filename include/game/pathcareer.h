@@ -127,7 +127,9 @@ Path* GetCareerPath(int i);
 Path* GetChallengePath(int i);
 bool IsCareerPathFullyUnlocked(int i);
 int IsCareerPathDone(int i);
+}
 int IsCareerDone(int i);
+extern "C" {
 int IsEventPathDone(IPath* p);
 void CalculateUncappedDifficultyScores(int difficulty, s32* total, s32* max);
 void CalculateCappedDifficultyScores(int difficulty, s32* total, s32* max);
@@ -138,15 +140,12 @@ void FreeEvPathAssets(void);
 
 int GetLastKeyChannel(void);
 void AddMemCardChunk(u32 tag, u32 version, void* data, s32 size, void (*reset)(int));
-
-extern "C" {
 void RegisterCareerCallbacks(void);
 void RunCareer(int which);
 void AddSneakerScores(void);
 s32 GetCareerPassingGrade(void);
 void CareerAdjustDamage(int, struct PlayerLook*);
 s32 GetCurrentSlotPoints(void);
-}
 
 void AchievementsCommitSession(void);
 void AchSetScoreLimiter(unsigned char enable);

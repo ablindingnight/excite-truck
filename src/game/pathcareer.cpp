@@ -21,8 +21,6 @@ static CareerSave gCareerSaves[4];
 u8 gCareerPathRunning;
 s32 gCareerPassingGrade = -1;
 
-extern "C" {
-
 // Memory card chunk event: the per-slot career save blocks are cleared before a load and when no chunk was found.
 void CareerSaveEvent(int event) {
     switch (event) {
@@ -338,5 +336,3 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
     }
     FreeEvPathAssets();
 }
-
-}  // extern "C"

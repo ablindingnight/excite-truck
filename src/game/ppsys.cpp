@@ -37,12 +37,10 @@ struct PAnchor {
 
 
 
-extern "C" {
 void IntegratePSys(PSys* sys);
 void RelaxPhysicsConstraints(PSys* sys);
 void ResetPSysAccel(PSys* sys);
 void StepPSys(PSys* sys);
-}
 
 PSys::PSys(int nPart, int nStick, int nAnchor, int nLink) {
     int stick_bytes = nStick * sizeof(PStick);
@@ -147,8 +145,6 @@ static inline void AddAnchorAt(PSys* sys, s32 part_index, const ValMatrix* ancho
     InverseTransformPoint(&d, *world_point, anchor_frame);
     AddAnchor(sys, part_index, anchor_frame, &d);
 }
-
-extern "C" {
 
 void IntegratePSys(PSys* sys) {
     for (int i = 0; i < sys->nPart; i++) {
@@ -481,5 +477,3 @@ void DrawPSysSticks(PSys* sys, const ValMatrix* draw_frame) {
         }
     }
 }
-
-}  // extern "C"

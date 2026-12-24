@@ -89,7 +89,6 @@ struct PSysDesc {
     s32 nLinks;         // offset 0x1C
 };
 
-extern "C" {
 void PSysBegin(void);
 void PSysEnd(void);
 PSysObj* CreatePSysObj(int nPart, int nStick, int nAnchor);
@@ -108,6 +107,5 @@ void PushPSysFromBox(PSys* sys, const ValMatrix* box_frame, const RVec3& half, c
                      int first, int last, RVec3* center, RVec3* push);
 void GetPSysParticles(PSys* sys, s32* part_count, RVec3** pos, RVec3** old);
 void DrawPSysSticks(PSys* sys, const ValMatrix* draw_frame);
-}
 
 #endif
