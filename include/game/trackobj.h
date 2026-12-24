@@ -10,7 +10,6 @@ class CollShape;
 struct AnimInst;
 struct AnimRes;
 
-extern "C" {
 AnimInst* CreateAnimationInstance(const char* name, int streaming, int flags);
 AnimRes* LoadAnimationResource(const char* name);
 void ReleaseAnimRes(AnimRes* r);
@@ -19,7 +18,6 @@ void InitializeAnimationInstance(AnimInst* a, AnimRes* r, f32 t);
 void LoadAnimationFrameData(AnimInst* a, f32 dt);
 void DrawAnimInst(AnimInst* a, const ValMatrix* m);
 int IsAnimInstFinished(AnimInst* a);
-}
 void InitTrackObjects(RaceSetup* race);
 void ShutdownTrackObjects(void);
 void ResetTrackObjects(void);

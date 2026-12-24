@@ -58,8 +58,6 @@ extern UIObjectsImpl* gAchievementViewObjects;
 extern bool gAchViewShown;
 extern f32 gAchViewFade;
 
-extern "C" {
-
 void LoadAchievementSounds(void) {
     gAchievementViewObjects = CreateUIObjects();
     gAchievementViewObjects->AddSound("achieve_enter", "a_achieve.sfx", 0);
@@ -73,8 +71,6 @@ void DeleteAchievementView(void) {
 }
 
 u32 ShowAllTrophyLevels(void) { return 0; }
-
-}  // extern "C"
 
 // Achievement categories in viewer order.
 struct AchCategoryRef {
@@ -110,14 +106,17 @@ template<int N> struct NameBuffer {
 typedef char AchievementNameSize20[(sizeof(NameBuffer<20>) == 20) ? 1 : -1];
 typedef char AchievementNameSize50[(sizeof(NameBuffer<50>) == 50) ? 1 : -1];
 
-extern "C" {
 inline void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
 inline f32 TrophyDotProduct(const ValVec3* a, const ValVec3* b);
 inline void smooth_trophy_view_direction(Mat3* rot, ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
+
+// C name: still an address name (fn_XXXXXXXX); it can switch once it has a real name.
+extern "C" {
 inline const Mat3* fn_8025B134(const Mat3* m);
+}
+
 inline void CopyTrophyRotation(Mat3* d, const Mat3* s);
 inline f32 GetRangeMidpoint(f32* r);
-}  // extern "C"
 
 namespace {
 
@@ -595,7 +594,6 @@ public:
 
 }  // namespace
 
-extern "C" {
 void AchViewTick(int x, f32* out, f32 v);
 
 // The trophy viewer for one achievement row: its model, level and the five level thresholds.
@@ -642,10 +640,6 @@ void AchViewTick(int x, f32* out, f32 v) {
     gAchViewFade = v;
     gAchViewShown = x == 2;
 }
-
-}  // extern "C"
-
-extern "C" {
 
 // The achievement viewer for one row (with the level-up "new" effect while tallying): the trophy front and
 // back, the progress towards the next level and every category's level bar.
@@ -762,9 +756,6 @@ int RenderAchievementViewer(AchView* av) {
     return dialog_result;
 }
 
-}  // extern "C"
-
-extern "C" {
 void LoadAchievementSounds(void);
 void DeleteAchievementView(void);
 int RenderAchievementViewer(AchView* av);
@@ -829,9 +820,6 @@ void MenuDoAchievementsViewer(void) {
     DeleteAchievementView();
 }
 
-}  // extern "C"
-
-extern "C" {
 inline void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t) {
     SetVec(&out->x, Lerp(a->x, b->x, t), Lerp(a->y, b->y, t), Lerp(a->z, b->z, t));
 }
@@ -846,8 +834,6 @@ inline void smooth_trophy_view_direction(Mat3* rot, ValVec3* out, const ValVec3*
     out->z = Lerp(a->z, b->z, k);
 }
 
-}  // extern "C"
-
 UIObjectsImpl* gAchievementViewObjects;
 f32 gTrophyAngle;
 extern const f32 kTrophyViewFov = DegToRad(15.0f);  // trophy view field of view
@@ -855,7 +841,6 @@ bool gAchViewShown;
 f32 gAchViewFade;
 ValVec3 gTrophyViewDir;
 
-extern "C" {
 inline f32 GetRangeMidpoint(f32* r) {
     f32 d = r[1] - r[0];
     f32 out = r[0];
@@ -865,7 +850,8 @@ inline f32 GetRangeMidpoint(f32* r) {
 
 inline void CopyTrophyRotation(Mat3* d, const Mat3* s) { *d = *s; }
 
+// C name: still an address name (fn_XXXXXXXX); it can switch once it has a real name.
+extern "C" {
 inline const Mat3* fn_8025B134(const Mat3* m) { return m; }
-
-}  // extern "C"
+}
 

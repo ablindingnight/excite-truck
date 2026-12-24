@@ -70,8 +70,6 @@ u8 gAnimStreamBufferUsed[8];  // buffer in use
 s32 gAnimLoadErrorCount;    // load error throttle
 StreamBuf* gAnimStreamBuffers[8];
 
-extern "C" {
-
 StreamBuf* AllocAnimStreamBuffer(void) {
     for (int i = 0; i < 8; i++) {
         if (!gAnimStreamBufferUsed[i]) {
@@ -349,5 +347,3 @@ int IsAnimInstFinished(AnimInst* a) {
 }
 
 int GetMaxStreamedAnims(void) { return 8; }
-
-}  // extern "C"

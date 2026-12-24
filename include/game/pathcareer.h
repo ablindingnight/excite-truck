@@ -115,9 +115,7 @@ public:
     u8 career;                   // offset 0xBCC
 };
 
-extern "C" {
 void TallyRunAchievements(void);
-}
 void InvalidateContest(Contest* c);
 
 void ClearBracket(Bracket* b);

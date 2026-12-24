@@ -5,7 +5,6 @@
 
 struct BoneCmd;
 
-extern "C" {
 void InitializeBoneManager(void);
 void FreeBoneMgr(void);
 void ResetBoneMgr(void);
@@ -17,7 +16,6 @@ void ApplyBoneCmd(BoneCmd* command);
 void SetBillboardBoneVectors(const ValMatrix* frame);
 void MarkBoneMgrDirty(void);
 int BoneMgrUsesUnskinnedSurfaces(void);
-}
 
 extern ValMatrix gBoneMatrices[22];
 extern u8 gBoneWordsChanged;

@@ -3,8 +3,6 @@
 // Achievements viewer (achview.cpp): its functions, as it defines them.
 #include "game/common.h"
 
-extern "C" {
 void MenuDoAchievementsViewer(void);
-}
 
 #endif

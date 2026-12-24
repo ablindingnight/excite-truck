@@ -128,8 +128,6 @@ RVec3 gBoneVectors[81];
 Mtx33 gBoneIdentityMatrix;
 u32 gBoneWords[4];
 
-extern "C" {
-
 void CopyBoneVectors(int start, const RVec3* src, int n) {
     for (int i = 0; i < n; i++) {
         gBoneVectors[start + i] = src[i];
@@ -242,5 +240,3 @@ void SetBillboardBoneVectors(const ValMatrix* frame) {
 void MarkBoneMgrDirty(void) { gBoneManager->dirty = 1; }
 
 int BoneMgrUsesUnskinnedSurfaces(void) { return gBoneManager->flag; }
-
-}  // extern "C"

@@ -9,12 +9,10 @@ typedef int (*CamGate)(s32 x, s32 y);
 class CarBody;
 struct CamView;
 
-extern "C" {
 s32 GetBlimpCamMode(void);
 void SetBlimpCamFlags(u32 hi);
 u32 GetBlimpCamFlags(void);
 CamGate SetFlyCamGate(CamGate value);
-}
 void UpdateTracksideCamera(CamRec* c, const ValVec3& w, const ValVec3* eye, f32 fov);
 void InitializeCameraManager(int nViews);
 void ResetCameraManager(void);

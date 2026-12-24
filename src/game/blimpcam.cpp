@@ -33,8 +33,6 @@
 // The unit's module tag, registered by its static initializer (the 8-byte function after the code, formerly the
 // separate split unk_8026E224).
 
-extern "C" {
-
 extern CamGate gFlyCamGate;
 
 f32 ApplyFlyPadDeadzone(f32 f) {
@@ -672,5 +670,3 @@ CamGate SetFlyCamGate(CamGate value) {
     gFlyCamGate = value;
     return old;
 }
-
-}  // extern "C"

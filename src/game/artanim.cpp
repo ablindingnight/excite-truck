@@ -136,8 +136,6 @@ u32 gArtTimingElapsed;
 bool gArtTimingRunning;  // debug clock running
 ArtAnim* gArtAnims[64];
 
-extern "C" {
-
 ValueBinding* FindArtMapEntry(ValueBinding* tab, const char* name, int id) {
     if (!tab) {
         return 0;
@@ -451,11 +449,7 @@ ArtAnim* LoadArtAnim(const char* name, ValueBinding* map) {
     return a;
 }
 
-}  // extern "C"
-
 ArtKey::ArtKey(void) {}
-
-extern "C" {
 
 void ReleaseArtAnim(ArtAnim* a) {
     if (--a->refs > 0) {
@@ -626,8 +620,6 @@ int HandleArtTimingKey(int key) {
     }
     return 0;
 }
-
-}  // extern "C"
 
 ArtAnimManager::ArtAnimManager(int n) {
     list = new ("anim_list") ArtList(n);

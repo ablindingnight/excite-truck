@@ -5,11 +5,9 @@
 
 struct AnimInst;
 
-extern "C" {
 void AllocAnimStreamBuffers(void);
 void FreeAnimStreamBuffers(void);
 void FreeAnimationInstance(AnimInst* a);
 int GetMaxStreamedAnims(void);
-}
 
 #endif

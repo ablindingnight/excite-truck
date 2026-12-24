@@ -16,8 +16,6 @@
 #include "game/uiapi.h"
 
 
-extern "C" {
-
 UILayout* LoadLayoutFile(const char* name) {
     u32 version;
     s32 size;
@@ -226,6 +224,4 @@ void FreeLytFile(UILayout* f) {
     delete[] f->descs;
     delete f;
 }
-
-}  // extern "C"
 

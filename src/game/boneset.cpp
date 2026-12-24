@@ -22,8 +22,6 @@
 #include "game/quat.h"
 #include "game/vec3_inl.h"
 
-extern "C" {
-
 BoneSet* GetModelBoneSet(s32 model) {
     ModelInfo* model_info = GetModelInfo(model);
     for (int i = 0; i < model_info->nExtras; i++) {
@@ -125,5 +123,3 @@ s32 UpdateBoneTransforms(const BoneSet* set, const ValMatrix* world, int n, ValM
     }
     return (s32)NewBoneFrameCmd(0, skin, nd);
 }
-
-}  // extern "C"

@@ -149,9 +149,7 @@ static inline int MaskLevel(int n) {
     return 0;
 }
 
-extern "C" {
 void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
-}
 
 static inline int NodeVisible(const ValVec3* center, f32 radius, f32 k, f32* dist) {
     // How far outside each cone a node may still lie and count as seen.

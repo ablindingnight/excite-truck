@@ -5,10 +5,8 @@
 
 struct CamRec;
 
-extern "C" {
 void UpdateDebugCamera(int player);
 void UpdateBlimpCamera(CamRec* c);
 void SetDebugCameraMode(s32 mode);
-}
 
 #endif

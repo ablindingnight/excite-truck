@@ -105,12 +105,10 @@ struct UIMapping {
 
 class UIContext;
 
-extern "C" {
 UILayout* LoadLayoutFile(const char* name);
 void ReleaseLytFile(UILayout* f);
 UILayout* BuildMenuLayout(const UIMapping* desc);
 void FreeLytFile(UILayout* f);
-}
 // popwarn.cpp: front-end dialog poller; a nonzero result closes the dialog.
 int PollFrontEndSelectionMenu(int* item);
 gArtSet* UIGetArrowImage(int dir, int set);
