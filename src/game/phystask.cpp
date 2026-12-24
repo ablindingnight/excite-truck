@@ -30,6 +30,7 @@
 #include "game/alarm.h"
 #include "game/garagetweak.h"
 #include "game/collisionsound.h"
+#include "game/blimpcam.h"
 
 struct StatePacket;
 #include "game/sphcoll.h"
@@ -92,7 +93,6 @@ struct StatePacket;
 
 extern "C" {
 int IsPlaybackFinished(void);
-void UpdateDebugCamera(int player);
 int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3* outNormal, s32* outSurf,
                         CollVolume** outBody, CollVolume** list, int n, int (*filter)(s32 id));
 void ResetWorldMorphs(void);

@@ -18,6 +18,7 @@
 #include "game/collshape.h"
 #include "game/collvol.h"
 #include "game/mathutil.h"
+#include "game/aiobst.h"
 
 
 
@@ -37,7 +38,6 @@ struct RayQuery {
 };
 
 extern "C" {
-void InitAiObstacles(SolGroup** groups, int n);
   // terrain
 }
 

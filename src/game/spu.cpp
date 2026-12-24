@@ -15,6 +15,7 @@
 #include <revolution/AX/AXOut.h>
 #include <revolution/OS/OSAddress.h>
 #include <revolution/OS/OSTime.h>
+#include "game/callhook.h"
 
 #include "game/common.h"
 #include "game/ptrint.h"
@@ -182,8 +183,6 @@ extern char gDtkResetSeen;
 extern int gSpuOutputMode;  // SoundOutputMode: mono, stereo or surround
 extern void SpuHandleWpadConnect(int channel, int result);
 extern float gRemoteSpeakerVolumes[];
-extern void OnDtkInit(void);
-extern int CallFunctionPointer(void (*fn)(void));
 
 int gSpuAppliedOutputMode = kSpuOutputModeUnapplied;  // output mode last applied
 extern void AXQuit(void);

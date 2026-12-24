@@ -50,6 +50,7 @@
 #include "game/centerline.h"
 #include "game/math_types.h"
 #include "game/clamp01.h"
+#include "game/blimpcam.h"
 
 #include "game/sound.h"
 #include "game/listener.h"
@@ -887,7 +888,6 @@ void UpdateChaseCameraShake(CamRec* c, int idx) {
     }
 }
 
-void UpdateBlimpCamera(CamRec* c);
 int IsPushShakeCamMode(int mode);
 void ApplyFreeCamPose(CamRec* c);
 void UpdateIdealLineCamera(CamRec* c);

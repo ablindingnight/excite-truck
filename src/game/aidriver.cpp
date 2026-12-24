@@ -30,11 +30,7 @@
 #include "game/gradesched.h"
 #include "game/aiskill.h"
 #include "game/catchupval.h"
-
-extern "C" {
-void AiObstaclesBeginRace(void);
-void FreeAiObstacles(void);
-}
+#include "game/aiobst.h"
 
 class IDriver;
 

@@ -4,6 +4,7 @@
 #include "game/vidsetup.h"
 #include "game/valmatrix_mul.h"
 #include "types.h"
+#include "game/blimpcam.h"
 
 #include "game/common.h"
 #include "game/camframe.h"

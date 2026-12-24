@@ -34,6 +34,7 @@
 #include "game/raceopts.h"
 #include "game/joy.h"
 #include "macros.h"
+#include "game/blimpcam.h"
 
 #include "game/layoutoffset.h"
 #include "game/clamp01.h"
@@ -49,7 +50,6 @@
 extern "C" {
 
 
-void SetDebugCameraMode(int cam);
 
 int IsPlaybackFinished(void);
 }

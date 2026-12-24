@@ -43,6 +43,7 @@
 #include "game/sysconfig.h"
 #include "game/scratch.h"
 #include "game/app.h"
+#include "game/callhook.h"
 
 extern "C" {
 void* radmalloc(s32 bytes);
@@ -492,8 +493,6 @@ void OnKernelInit(void) {}
 
 void OnKernelShutdown(void) {}
 
-void CallHooksBegin(void);
-void CallHooksEnd(void);
 
 // Brings up the systems in order: OS, video, file, memory, config, stream files, keyboard, background
 // tasks, memory card, profile, pads, SPU, stream banks, MP3, graphics and the HOME menu; then logs the

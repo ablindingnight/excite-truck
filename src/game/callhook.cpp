@@ -2,6 +2,7 @@
 // Called by: kernel, spu. Names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/callhook.h"
 
 
 extern "C" {
