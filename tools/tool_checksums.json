@@ -1,0 +1,18 @@
+{
+  "_comment": "SHA-256 of each downloaded file, by tool, tag and file name. For a zip it is the hash of the zip itself. Tools not listed here are fetched without a check, with a warning; --require-checksum turns that into an error.",
+  "dtk": {
+    "v1.8.0": {
+      "dtk-windows-x86_64.exe": "acc6e62d2ef94e73fd3f076c9bab04c84831298d6aa1475361ed0ae1ebf2c2ca"
+    }
+  },
+  "objdiff-cli": {
+    "v3.8.3": {
+      "objdiff-cli-windows-x86_64.exe": "dd12dfb5e9e94a7f6c949a37e1815963cf2cffe4c87b4999b7ebc8c15b398a1f"
+    }
+  },
+  "sjiswrap": {
+    "v1.2.2": {
+      "sjiswrap-windows-x86.exe": "01d50fa1148cfc3c3b16658c6c9b1c0d9f5324cde79ed6c09ef8353af9d63adf"
+    }
+  }
+}

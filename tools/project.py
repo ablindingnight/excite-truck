@@ -15,6 +15,7 @@ import json
 import math
 import os
 import platform
+import re
 import sys
 from pathlib import Path
 from typing import (
@@ -283,8 +284,30 @@ def is_windows() -> bool:
     return os.name == "nt"
 
 
+def cmd_arg(value: Any) -> str:
+    """Quotes one path or argument for a ninja command line when it holds a
+    space or another character the shell would split or interpret."""
+    text = ninja_syntax.serialize_path(value) if isinstance(value, Path) else str(value)
+    if text and not re.search(r"[\s\"'&|<>^();`!*?\[\]{}~]", text):
+        return text
+    if is_windows():
+        # a backslash run before the closing quote would escape it, so double that run
+        return '"' + re.sub(r"(\\+)$", r"\1\1", text.replace('"', '\\"')) + '"'
+    import shlex
+
+    return shlex.quote(text)
+
+
 # On Windows, we need this to use && in commands
 CHAIN = "cmd /c " if is_windows() else ""
+
+
+def chain(command: str, *paths: Any) -> str:
+    """Runs a `a && b` command line through cmd on Windows. cmd drops the first and last quote of a line that holds
+    more than two, so when a path had to be quoted the whole line gets one more pair."""
+    if CHAIN and any(cmd_arg(p) != ninja_syntax.serialize_path(p) for p in paths):
+        return f'{CHAIN}"{command}"'
+    return CHAIN + command
 # Native executable extension
 EXE = ".exe" if is_windows() else ""
 
@@ -489,7 +512,7 @@ def generate_build_ninja(
     python_lib = Path(os.path.relpath(__file__))
     python_lib_dir = python_lib.parent
     n.comment("The arguments passed to configure.py, for rerunning it.")
-    n.variable("configure_args", sys.argv[1:])
+    n.variable("configure_args", " ".join(cmd_arg(a) for a in sys.argv[1:]))
     n.variable("python", f'"{sys.executable}"')
     n.newline()
 
@@ -515,14 +538,14 @@ def generate_build_ninja(
     download_tool = config.tools_dir / "download_tool.py"
     n.rule(
         name="download_tool",
-        command=f"$python {download_tool} $tool $out --tag $tag",
+        command=f"$python {cmd_arg(download_tool)} $tool $out --tag $tag",
         description="TOOL $out",
     )
 
     decompctx = config.tools_dir / "decompctx.py"
     n.rule(
         name="decompctx",
-        command=f"$python {decompctx} $in -o $out -d $out.d $includes",
+        command=f"$python {cmd_arg(decompctx)} $in -o $out -d $out.d $includes",
         description="CTX $in",
         depfile="$out.d",
         deps="gcc",
@@ -632,7 +655,7 @@ def generate_build_ninja(
                 "tag": config.wibo_tag,
             },
         )
-    wrapper_cmd = f"{wrapper} " if wrapper else ""
+    wrapper_cmd = f"{cmd_arg(wrapper)} " if wrapper else ""
 
     compilers = config.compilers()
     compilers_implicit: Optional[Path] = None
@@ -686,29 +709,28 @@ def generate_build_ninja(
 
     # MWCC
     mwcc = compiler_path / "mwcceppc.exe"
-    mwcc_cmd = f"{wrapper_cmd}{mwcc} $cflags -MMD -c $in -o $basedir"
+    mwcc_cmd = f"{wrapper_cmd}{cmd_arg(mwcc)} $cflags -MMD -c $in -o $basedir"
     mwcc_implicit: List[Optional[Path]] = [compilers_implicit or mwcc, wrapper_implicit]
 
     # MWCC with UTF-8 to Shift JIS wrapper
-    mwcc_sjis_cmd = f"{wrapper_cmd}{sjiswrap} {mwcc} $cflags -MMD -c $in -o $basedir"
+    mwcc_sjis_cmd = f"{wrapper_cmd}{cmd_arg(sjiswrap)} {cmd_arg(mwcc)} $cflags -MMD -c $in -o $basedir"
     mwcc_sjis_implicit: List[Optional[Path]] = [*mwcc_implicit, sjiswrap]
 
     # MWCC with extab post-processing
-    mwcc_extab_cmd = f"{CHAIN}{mwcc_cmd} && {dtk} extab clean --padding \"$extab_padding\" $out $out"
+    wrapped = [wrapper] if wrapper else []
+    mwcc_extab_cmd = chain(f"{mwcc_cmd} && {cmd_arg(dtk)} extab clean --padding \"$extab_padding\" $out $out", *wrapped, mwcc, dtk)
     mwcc_extab_implicit: List[Optional[Path]] = [*mwcc_implicit, dtk]
-    mwcc_sjis_extab_cmd = f"{CHAIN}{mwcc_sjis_cmd} && {dtk} extab clean --padding \"$extab_padding\" $out $out"
+    mwcc_sjis_extab_cmd = chain(f"{mwcc_sjis_cmd} && {cmd_arg(dtk)} extab clean --padding \"$extab_padding\" $out $out", *wrapped, sjiswrap, mwcc, dtk)
     mwcc_sjis_extab_implicit: List[Optional[Path]] = [*mwcc_sjis_implicit, dtk]
 
     # MWLD
     mwld = compiler_path / "mwldeppc.exe"
-    mwld_cmd = f"{wrapper_cmd}{mwld} $ldflags -o $out @$out.rsp"
+    mwld_cmd = f"{wrapper_cmd}{cmd_arg(mwld)} $ldflags -o $out @$out.rsp"
     mwld_implicit: List[Optional[Path]] = [compilers_implicit or mwld, wrapper_implicit]
 
     # GNU as
     gnu_as = binutils / f"powerpc-eabi-as{EXE}"
-    gnu_as_cmd = (
-        f"{CHAIN}{gnu_as} $asflags -o $out $in" + f" && {dtk} elf fixup $out $out"
-    )
+    gnu_as_cmd = chain(f"{cmd_arg(gnu_as)} $asflags -o $out $in && {cmd_arg(dtk)} elf fixup $out $out", gnu_as, dtk)
     gnu_as_implicit = [binutils_implicit or gnu_as, dtk]
     # As a workaround for https://github.com/encounter/dtk-template/issues/51
     # include macros.inc directly as an implicit dependency
@@ -738,7 +760,7 @@ def generate_build_ninja(
     n.comment("Generate DOL")
     n.rule(
         name="elf2dol",
-        command=f"{dtk} elf2dol $in $out",
+        command=f"{cmd_arg(dtk)} elf2dol $in $out",
         description="DOL $out",
     )
     n.newline()
@@ -1174,7 +1196,7 @@ def generate_build_ninja(
             flags += " -q"
         n.rule(
             name="makerel",
-            command=f"{dtk} rel make {flags} -c $config $names @$rspfile",
+            command=f"{cmd_arg(dtk)} rel make {flags} -c $config $names @$rspfile",
             description="REL",
             rspfile="$rspfile",
             rspfile_content="$in_newline",
@@ -1250,7 +1272,7 @@ def generate_build_ninja(
         quiet = "-q " if len(link_steps) > 3 else ""
         n.rule(
             name="check",
-            command=f"{dtk} shasum {quiet} -c $in -o $out",
+            command=f"{cmd_arg(dtk)} shasum {quiet} -c $in -o $out",
             description="CHECK $in",
         )
         n.build(
@@ -1268,7 +1290,7 @@ def generate_build_ninja(
         n.comment("Calculate progress")
         n.rule(
             name="progress",
-            command=f"$python {configure_script} $configure_args progress",
+            command=f"$python {cmd_arg(configure_script)} $configure_args progress",
             description="PROGRESS",
         )
         n.build(
@@ -1289,7 +1311,7 @@ def generate_build_ninja(
         n.comment("Generate progress report")
         n.rule(
             name="report",
-            command=f"{objdiff} report generate $objdiff_report_args -o $out",
+            command=f"{cmd_arg(objdiff)} report generate $objdiff_report_args -o $out",
             description="REPORT",
         )
         n.build(
@@ -1334,7 +1356,7 @@ def generate_build_ninja(
         n.comment("Will fail if no baseline has been created")
         n.rule(
             name="report_changes",
-            command=f"{objdiff} report changes --format json-pretty {report_baseline_path} $in -o $out",
+            command=f"{cmd_arg(objdiff)} report changes --format json-pretty {report_baseline_path} $in -o $out",
             description="CHANGES",
         )
         n.build(
@@ -1383,7 +1405,7 @@ def generate_build_ninja(
         n.comment("Check for mismatching symbols")
         n.rule(
             name="dol_diff",
-            command=f"{dtk} -L error dol diff $in",
+            command=f"{cmd_arg(dtk)} -L error dol diff $in",
             description=f"DIFF {dol_elf_path}",
         )
         n.build(
@@ -1401,7 +1423,7 @@ def generate_build_ninja(
         n.comment("Apply symbols from linked ELF")
         n.rule(
             name="dol_apply",
-            command=f"{dtk} dol apply $in",
+            command=f"{cmd_arg(dtk)} dol apply $in",
             description=f"APPLY {dol_elf_path}",
         )
         n.build(
@@ -1430,7 +1452,7 @@ def generate_build_ninja(
     n.comment("Split DOL into relocatable objects")
     n.rule(
         name="split",
-        command=f"{dtk} dol split $in $out_dir",
+        command=f"{cmd_arg(dtk)} dol split $in $out_dir",
         description="SPLIT $in",
         depfile="$out_dir/dep",
         deps="gcc",
@@ -1450,7 +1472,7 @@ def generate_build_ninja(
     n.comment("Reconfigure on change")
     n.rule(
         name="configure",
-        command=f"$python {configure_script} $configure_args",
+        command=f"$python {cmd_arg(configure_script)} $configure_args",
         generator=True,
         description=f"RUN {configure_script}",
     )
