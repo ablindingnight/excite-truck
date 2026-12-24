@@ -128,9 +128,8 @@ struct RenderCtx {
     s32 mtx[256];      // renderer light-set indices, offset 0x64
 };
 
-extern "C" {
-void DrawSurfWithState(MLPrim* p);
-}
+struct Surf;
+void DrawSurfWithState(Surf* p);
 
 u8 gMListScratch[0x4000];
 f32 gMListCullDistances[100];     // on-screen size per visibility slot
@@ -453,7 +452,7 @@ void FlushRenderQueue(int pri) {
                     cnt++;
                 }
                 pr = s.prim;
-                DrawSurfWithState(pr);
+                DrawSurfWithState((Surf*)pr);
                 NoteTextureDrawSize(tex, gMListCullDistances[s.ref], pr->size);
                 dl += 0x10;
                 cnt++;

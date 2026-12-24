@@ -175,8 +175,6 @@ static inline void Skin2(const SkinVtx* v, ValVec3* out, int n) {
     }
 }
 
-extern "C" {
-
 void DrawSurfClr16Tex(Surf* s) {
     GXSetArray(GX_VA_POS, s->verts, 0xC);
     GXSetArray(GX_VA_CLR0, s->attr, 2);
@@ -1323,5 +1321,3 @@ void ProcessDeformQueues(void) {
 void SetDrawMirrored(u8 on) { gDrawMirrored = on; }
 
 void SetEnvMapActive(u8 on) { gGxEnvMapActive = on; }
-
-}  // extern "C"

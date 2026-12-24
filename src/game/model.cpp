@@ -99,8 +99,8 @@ struct ItemPool {
     T* data;    // offset 0x8
 };
 
-extern "C" {
 void DrawSurfWithState(Surf* p);
+extern "C" {
 f32 PSVECSquareDistance(const ValVec3* a, const ValVec3* b);
 f32 PSVECDistance(const ValVec3* a, const ValVec3* b);
 }
