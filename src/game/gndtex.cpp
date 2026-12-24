@@ -468,6 +468,7 @@ void DrawGroundFansAlpha(void* verts, int nverts, const u16* idx, int n) {
     }
 }
 
+// C name: still an address name (fn_XXXXXXXX); it can switch once it has a real name.
 extern "C" {
 Surf* fn_802DC628(Surf* m) { return m; }
 }

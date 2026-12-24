@@ -101,6 +101,7 @@ LineInfo* CreateLineInfoStruct(const char* name) {
     return li;
 }
 
+// C name: still address names (fn_XXXXXXXX); they can switch once they have real names.
 extern "C" {
 void fn_8013BFE0(LineInfo* li) {}
 

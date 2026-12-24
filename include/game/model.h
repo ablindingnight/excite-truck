@@ -47,6 +47,7 @@ void mrSetWaterWavePeriod(f32);
 void mrSetWaterWaveAmplitude(f32);
 void OnDashboardGaugesInitialized(void);
 
+// C name: still an address name (fn_XXXXXXXX); it can switch once it has a real name.
 extern "C" {
 void fn_802C8218(int on);
 }
