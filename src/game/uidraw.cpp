@@ -27,7 +27,6 @@
 
 
 extern "C" {
-UIContext* CreateUIContext(const ValMatrix* xform, f32 alpha = 1.0f);
 
 
 

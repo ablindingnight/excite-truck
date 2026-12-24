@@ -30,6 +30,7 @@
 #include "game/mathutil.h"
 #include "game/rjoy.h"
 #include "game/round.h"
+#include <revolution/AX/AXVPB.h>
 
 // Compiled as C++ (2026-11-03): the unit owns a ModuleTag registered by its static initializer (the 8-byte function
 // after the code, formerly the separate split unk_802E6B48) and the globals after it (.sbss 0x8055FF70..0x8055FFB8,
@@ -438,7 +439,6 @@ extern void *gSpuAramAllocation;
 extern void *gSpuAramBase;
 extern PtrInt gSpuZeroAram;  // ARAM address of the zero area
 
-extern void AXSetVoiceState(AXVPB *vpb, u16 state);
 extern void AXSetVoiceType(AXVPB *vpb, u16 type);
 
 extern long long OSGetTime(void);
@@ -850,7 +850,6 @@ extern int gSpuAppliedOutputMode;  // output mode last applied
 extern int gSpuRemotesUsedIndex;
 extern unsigned int gSpuRemotesUsed[10];  // remotes used in each of the last 10 updates
 extern void AXSetVoiceVe(AXVPB *vpb, AXPBVE *ve);
-extern void AXSetVoiceAddr(AXVPB *vpb, AXPBADDR *addr);
 extern void AXSetVoiceAdpcm(AXVPB *vpb, AXPBADPCM *adpcm);
 extern void AXSetVoiceSrcType(AXVPB *vpb, u32 type);
 extern void AXSetVoiceSrc(AXVPB *vpb, AXPBSRC *src);

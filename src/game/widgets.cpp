@@ -352,7 +352,6 @@ extern "C" {
 extern "C" {
 
 void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int width, int);
-extern const u32 gColorYellow;
 }
 
 
@@ -3047,7 +3046,6 @@ int GetControlGroup(MenuState* self) {
 void MenuState::Finish(int result) { SetWidgetWindowResult(result); }
 
 extern "C" {
-extern const u32 gColorBlue;
 // Draws the menu grid cells, selection cursor, and item text onto the active canvas.
 // Menu grid (pull-down menu bar): a header bar, each column's label and, for the selected column, its list of entries.
 void MenuGrid::DrawCanvas(void* context) {

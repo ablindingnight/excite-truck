@@ -53,6 +53,8 @@ void ResetCanvasClip(gxCanvas*);
 void SetCanvasClip(gxCanvas*, int, int, int, int);
 void SetCanvasSize(gxCanvas* canvas, int w, int h);
 void FreeCanvasPixels(gxCanvas* canvas);
+extern const u32 gColorYellow;
+extern const u32 gColorBlue;
 }
 
 extern CanvasDefault gCanvasDefaultFormat;

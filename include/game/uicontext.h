@@ -19,7 +19,7 @@ extern "C" {
 void AppendNodeToUIList(UIContext*);
 void PopUIContext(void);
 UIContext* GetTopUIContext(void);
-UIContext* CreateUIContext(const ValMatrix* xform, float alpha);
+UIContext* CreateUIContext(const ValMatrix* xform, float alpha = 1.0f);
 void DeleteUIContext(UIContext*);
 UIContext* CreateIdentityUIContext(void);
 // Either input may alias out; the producer explicitly handles those cases.
