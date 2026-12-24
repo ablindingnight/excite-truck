@@ -9,6 +9,218 @@ It complements [compiler.md](compiler.md), which records *which* compiler and fl
 project uses. This document is about *how* that compiler turns source into the exact instructions you are
 trying to reproduce.
 
+If you are writing or fixing code and want the short version, start with the quick guide just below. The numbered
+sections after it are the reference.
+
+## Quick guide: writing code that this compiler keeps matching
+
+### G1. What counts as a trick
+
+The test, from the README and the team rule: *would a developer at the original studio plausibly have typed this, for a
+reason of their own?*
+
+- **Trick**: it is only there to steer the compiler. Example: `x = x;` to keep a register, a hand-made byte walker with
+  casts where a plain loop would do, a type invented only to change numbering.
+- **Fine**: ordinary code whose exact spelling we cannot prove. Named locals, declaration order, small readable helpers,
+  `MIN`/`MAX` macros, cleanup `goto`s.
+
+Being hard to fix does not make a trick fine. When in doubt, write it the plain way first, and keep it only if it matches.
+
+### G2. Look at the neighbours before you invent a helper
+
+If a function nearby or a header already has the thing you are about to write (a clamp, a blend, an endian swap, a
+vector step, a unit macro), that is the team's own habit and it is not a trick. Search the headers first. Sometimes only that
+exact helper gives the right registers, because the helper's own parameter order sets the order of the values.
+
+```cpp
+// Instead of three named locals for a fade...
+float a = 0.0f, b = 1.0f, r = hi - lo;
+...
+// ...use the clamp helper the team already has, and pass the expressions straight in:
+alpha = LerpRange(lo, hi, from, to, x);
+```
+
+### G3. Names, numbers and registers
+
+The compiler gives every value a number, and the registers are handed out in an order that follows those numbers (section 1
+has the details). If the instructions are right but two registers are swapped, the numbering is usually the cause. These parts of the order are measured:
+
+1. Arguments come first, then your named locals, then the compiler's own temporaries.
+2. Among named locals, the one declared **first** gets the **higher** number (so it is served first and tends to get
+   the higher saved register). The last declared gets the lowest.
+3. A temporary made by the compiler (from an inline call's result, a `new`, a `?:`) sits above every named local.
+
+```cpp
+int a = Read();   // declared first
+int b = Read();   // declared last
+```
+Swapping these two declarations can swap their registers. Try the other order before trying anything exotic.
+
+### G4. A local used once disappears
+
+With the optimiser on, `x = expr;` is folded into its single later use when all of this holds: the use is in the
+**same block**, x is read **once**, x is not used in another block, and nothing in between (a store, a call) changes what
+`expr` depends on. After that the local no longer exists, so naming it changes nothing. (From the compiler source, and
+agreeing with measurements.)
+
+```cpp
+int t = a * b;      // assigned once...
+out = t + c;        // ...read once, same block: this is the same code as out = a * b + c;
+```
+
+What *keeps* a local: a second read, a read in another block, or a second assignment. So if the original has a named
+value where your version has an expression, a second assignment in one variable is the form to try:
+
+```cpp
+int i = h - 1 - z;
+i = x + i * w;      // i assigned twice: it stays a real variable
+px[i] = c;
+```
+
+A plain copy `x = y;` between variables of the same type is different: every read of x becomes y.
+
+### G5. A copy between different whole-number types stays
+
+`int b = a;` costs nothing (the compiler just uses `a`). `u32 b = a;` or an enum from an int does not vanish: `b` gets its
+own register. If the original code has a value sitting in two registers, look for two named variables of different types
+(an enum and the int it came from). Changing the type directly on a call result, or in the middle of an expression, does
+not do it. (Measured. Note that the code never says which type it was; pick one that has a reason in the file.)
+
+### G6. Inlining has a size limit, and it counts the source tree
+
+Only functions marked `inline` (or defined inside their class) are pasted in. An inline call written directly in your
+function is always pasted, whatever its size. The limit decides something else: when an inline F is pasted, the inline
+calls *inside* F are pasted too only if F's size estimate, with everything it calls counted in, is at most 512 (section
+5.1; in a very big function the compiler lowers this cutoff). Over the limit, F's own body still goes in, but every
+inline call inside it stays a call, even an empty constructor.
+
+The estimate counts the source tree, not the generated code. The weights, as measured:
+
+- each operator costs 1 (`+`, `=`, `+=`, `++`, `<`, `*p`, `?:`, a call);
+- a variable or a constant costs 0;
+- each expression statement, `if` and jump costs 1; a `return` costs 0;
+- a call to an inline function costs 1 plus that function's whole estimate.
+
+So small rewrites change the count: `a = a + b` costs one more than `a += b`, and a named local that only holds a value
+adds its assignment and its statement.
+
+```cpp
+inline int Next(int a) { return a + 1; }                  // estimate 1
+inline int NextNamed(int a) { int b = a + 1; return b; }  // estimate 3: the named local adds 2
+```
+
+Two things to remember: moving code into a non-inline function removes its weight from the estimate, but moving it into
+another inline function does **not** (the callee is added back); and in a very large function only one level of
+inlining is pasted (section 5 has the budgets). If a call stayed a call and you expected it pasted, find the inline it
+sits inside and measure that one's estimate before changing anything else.
+
+### G7. An inline function that was not pasted in sits behind its caller, in reverse order
+
+When the compiler decides not to paste an inline function, it writes the function out of line, **right behind the
+function that called it**, and the last call comes first. So a run of small functions behind one caller, in reverse
+call order, was a group of inline methods; they are not separate free functions. (A function template that is not
+`inline` sits right behind its *first* caller instead, in first-use order; section 4.3.)
+
+```cpp
+void Run(Queue* q) { q->Push(1); q->Pop(); }
+// A build that did not paste the methods lays out:  Run, Queue::Pop, Queue::Push
+```
+Check against one more sign: an out-of-line copy of an inline function has its own copy of its strings, while a plain
+function's strings sit in the file's shared pool. (From measurement; not a proof for a single pair.)
+
+### G8. `const T&` bound to an expression is a temporary
+
+`const float& angle = 6.28f * x;` makes `angle` a compiler temporary (numbered above every named local), while
+`float angle = 6.28f * x;` makes a named local (numbered below). If registers swap in a function with a const reference,
+this is the first thing to compare. (Measured; the cause is item G3's numbering.)
+
+### G9. Plain vector steps
+
+Three lines that do the same to x, y and z give the same code as one step on the whole vector, so write the step
+(`a += b`, `a -= b`, `a *= s`, `a = b`). For the forms with two operands the team's own helpers in `vec3_inl.h`
+(add, subtract, scale, add-scaled) match where operators did not, in a sample of 40 places. Use the helper.
+
+```cpp
+// not three lines of floats:
+out.x = a.x + b.x;  out.y = a.y + b.y;  out.z = a.z + b.z;
+// the vector helper:
+AddVec3(&out, a, b);
+```
+
+### G10. Copy, then update (one thing to try, not a rule)
+
+Where `r.x = a.x + b.x` gives the right instructions but the wrong registers or order, try copying the whole vector first
+and then updating in place:
+
+```cpp
+r = a;
+r += b;
+```
+It matched or clearly improved several places, and the copy's stores are deleted late, after the scheduler and register
+allocation have seen them. It did not help everywhere, so treat it as a try-first, not a fix.
+
+### G11. A sum nested to the right in an odd order is the compiler's grouping
+
+For `+` and `*` on ints and floats, the compiler moves the cheaper operand to the left (a plain name costs 1, a product
+more, a sum one more than its dearest part). So a decompiled `x*x + (y*y + (w*w + z*z))` was typed by a person as one
+flat sum in the order `w*w + z*z + y*y + x*x`. Read the terms from the innermost pair outwards and type them as one
+flat sum in that order before you look for a lost helper.
+
+### G12. Yes/no functions are `bool`
+
+If the callee says it returns a `char` but the caller does not extend the result again, it is a `bool`. A `bool`
+function returning a `bool` variable does no conversion; one reading a `u8` field does. The variable or field that takes
+the answer should be `bool` too. This also tells you the type of the field.
+
+```cpp
+bool IsReady(void) { return state == 2; }   // callers use the register as it is
+```
+
+### G13. A subscript in a loop turns into a walking pointer, but not always
+
+An integer counter changed exactly once per loop pass by `++`, `--`, `+=`, `-=` is an induction variable. The compiler
+turns `base + counter * size` into a pointer that steps along, whatever the base. It does **not** for
+`invariant + counter` when the invariant side is one plain variable, and it stops when the counter is converted to a
+different signedness at the same size (`values[(unsigned)i]` with an `int i`; see 3.5). If a loop has the right instructions but
+one extra register copy or a different address sum, check the counter's type against the offset's type. (From the
+compiler source, measured on two loops.)
+
+### G14. One block is at most 100 instructions
+
+When a block holds more than 100 instructions, the next statement starts a new one. Values stored before the cut and
+read after it come back as a fresh load, because store-to-read forwarding works inside a block. In a long table of
+rows (about 12 instructions each) this cuts around row 8, so a form that is exact for a short function can differ by
+one instruction in a long one for this reason alone. Do not read it as a wrong form.
+
+### G15. A two-way 1/0 flag has no branch
+
+An `if/else` or `?:` that sets a 1/0 flag, each arm one assignment, always becomes branch-free code.
+Only a `switch`, a real one-pass loop, or an inline helper that returns from inside the `if`
+(`if (c) return 1; return 0;`, section 3.8) keeps a branch. So when retail has a branch for such a flag, look for one of
+those and not for another way to spell the `if`.
+
+### G16. A constant stored and read back
+
+A constant assigned to a local flows straight into its use. It does not flow if the types differ, if it is `volatile`
+or a bit field, or if the read goes through an address that is not a bare object. A pointer cast is the plain way to
+make that happen, which is why a cast `*(int*)&size` can be the real code where a union, reference or accessor changes it.
+When you cite such a habit, say whether it reinterprets bits (a float read as an int) or only moves a whole number
+through memory; those are different cases.
+
+### Working a near miss
+
+1. Say what differs: instructions, registers only, or order. Registers only: items G3, G4, G5, G8 and G10.
+   Extra or missing copies: items G4, G5, G13. A call that stayed a call or a function that moved: items G6 and G7.
+2. Change **one** thing at a time and rebuild. When it matches, check that the result is a thing the developers would type
+   (item G1). A compiler setting or pragma in one function is a *suspect*: remove it and try the plain form first.
+3. Look for one shared cause across several files before you try one-off spellings in one row.
+4. Never add lines only to reach an inline limit. Check first that the new form gives the right code where the function is
+   also written out.
+5. Write down what you tried, including the misses. The next person starts from your list.
+
+The numbered sections below are the full reference: what each symptom looks like in a diff, why the compiler does it, and
+the measurements behind it.
+
 ## Scope and how the rules were established
 
 - **Compiler:** GC/3.0a5 (`mwcc` 4.2 build 60422), at `-O4,p`. Game code here uses
