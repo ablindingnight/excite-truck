@@ -29,6 +29,7 @@
 #include "game/trackobj.h"
 #include "game/vec3_inl.h"
 #include "game/fabric.h"
+
 class MList;  // mlist.cpp: the batched render lists
 
 struct GKid {
@@ -77,10 +78,6 @@ struct GrafFactory {
     const char* name;
     TrackMod* (*create)(void);
 };
-
-extern "C" {
-
-}
 
 
 
