@@ -6,8 +6,13 @@ Every kind of help is welcome: a fix, a better name, a clearer comment, or a bug
 
 ## Build it
 
-Follow "Building" in the [README](../README.md). You need your own copy of the game. To try changed code, see
-"Building with changes" in [porting.md](porting.md).
+Follow "Building" in the [README](../README.md). You need your own copy of the game.
+
+To fix a trick, use the normal build. It must still end with the `main.dol: OK` line. ("Building with changes" in
+[porting.md](porting.md) is for people who want to change the game itself, not for trick fixes.)
+
+To see how far off a form is, open the project in [objdiff](https://github.com/encounter/objdiff) (the build writes
+`objdiff.json`). It shows each function side by side and how many instructions differ.
 
 ## Real match, or matching trick?
 
@@ -47,6 +52,23 @@ The maintainers do the rest before a change lands:
 
 Small changes are best: one idea per change, with a line saying why.
 
+To run the same check before you commit, run `python tools/install_hooks.py` once. It installs a hook that rebuilds
+the game and checks the SHA-1 before each commit (it needs `sh`, which Git for Windows has; `git commit --no-verify`
+skips it). It also installs a second hook that, after each commit, saves a copy of the whole history in a `backups`
+folder next to the clone, about 46 MB each time. If you do not want that, copy only `tools/hooks/pre-commit` into
+`.git/hooks/`. [ci.md](ci.md) lists checks that need no game file.
+
+## How to send a change
+
+1. Fork the repository and make a branch from `runtime-decomp`.
+2. Make your change and build it. The build must end with `main.dol: OK`.
+3. Open a pull request against `runtime-decomp`. Say which file and line, what the old code did, what you changed,
+   and for a trick fix what plain forms you tried and how far off each one was.
+4. A maintainer reads every pull request and runs the checks above. The project owner decides what merges, and
+   the maintainer will say what to change if something needs it.
+
+Issues are welcome too. If you are not ready to write a change, [open an issue](https://github.com/ablindingnight/excite-truck/issues).
+
 ## Names
 
 - **Evidence first.** Give a real name only when the code shows what the thing is: how it is read, a string the
@@ -65,5 +87,5 @@ belong in the source.
 
 ## Where to ask
 
-Open an issue on the repository. For small questions, use the contact in the [README](../README.md). Say which
+[Open an issue](https://github.com/ablindingnight/excite-truck/issues). For small questions, use the contact in the [README](../README.md). Say which
 file and line you mean, and what you tried.

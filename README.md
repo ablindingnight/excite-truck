@@ -5,29 +5,29 @@ to the game's exact `main.dol`.
 This project is for educational and research purposes only. It contains no game assets, executables or disc images;
 you need your own legally obtained copy of the game to build it.
 
-### Status
+### Where it stands
 
-As of 2026-12-15 (objdiff `report.json`, exact matches only):
+**Matching is done.** The whole game builds from source and is byte-for-byte the same as the retail `main.dol`
+(754 files). Every commit rebuilds the game and checks the SHA-1 first.
 
-| | Code | Functions | Data |
+| objdiff, 2026-12-23 | Code | Functions | Data |
 | :--- | :--- | :--- | :--- |
-| **Whole game** | **100%** (3,050,236 / 3,050,236 bytes) | 13,779 / 13,779 | **100%** |
-| Excite Truck's own code | 100% (2,045,232 bytes) | 10,144 / 10,144 | |
-| Nintendo SDK libraries | 100% (1,005,004 bytes) | 3,635 / 3,635 | |
+| **Whole game** | **100%** (3,050,236 / 3,050,236 bytes) | 13,779 / 13,779 | 99.98% (2,585,718 / 2,586,334 bytes) |
+| Excite Truck's own code | 100% (2,045,232 bytes) | 10,144 / 10,144 | 99.96% (1,570,756 / 1,571,372) |
+| Nintendo SDK libraries | 100% (1,005,004 bytes) | 3,635 / 3,635 | 100% (1,014,962 bytes) |
 
-Every function and every data object matches, and every unit (754 files) is built from source and linked; the
-result is byte-identical to the retail DOL. Every commit on this branch rebuilds the game and checks the DOL's SHA-1
-before it is accepted.
+The 616 data bytes that objdiff does not count are not a mismatch: the linked game is byte-identical. They sit in two
+files (`voicesnd`, `garage`) whose compiled data differs from the split only in shared copies that the linker merges
+away (a second copy of one class's function table and one repeated constant).
 
-**Matching is done; clean-up is not.** A function can match byte for byte and still not look like code a person
-wrote. We call such a spot a *trick*: something the original developers would not have typed, there only to make
-this compiler produce the right bytes. Examples are a temporary that exists only to change register use, a
-`volatile` or `register` that the data doesn't need, a cast, a helper function or a `const&` parameter that only
-steers code generation, statements in an unnatural order, or an optimisation `#pragma` switched around a single
-function. Ordinary code that the original could have had (an unused function, a real helper, a project-wide
-compiler setting) is not a trick.
+**Readable code is the work now.** A function can match and still not look like code a person wrote. We call that
+a *trick*: something the original developers would not have typed, there only to make this compiler give the right
+bytes. Examples: a variable copied only to move registers, a statement that does nothing, a loop that walks raw
+bytes with casts, an optimisation `#pragma` around one function. Ordinary code is not a trick, even when it looks
+odd: an unused function, a real helper, a `volatile` for hardware.
 
 **2,437** such sites have been found so far. As of 2026-12-23, **1,539 are fixed, 0 are open** and 898 were cleared after a second look.
+No site is open now. The hardest one we cleared is in the physics solver (`unk_801BD620`).
 Of the open ones, 0 are tricks and 0 are suspected: every site found so far is fixed or cleared. None are
 approved but artificial any more: the last two were fixed or proven to be the developers' own code. The open number went up on 2026-12-16 because a fresh reading of the source added 41 sites, nearly
 half of them already fixed, and again on 2026-12-17, when a reading of the 320 files no audit had covered added 80 more (such as a test
@@ -43,34 +43,54 @@ took a site as fixed when its line had moved or been reworded, and some sites we
 the number at 749 of 983; the work since then is on top of that. Earlier checks on 2026-12-09 reopened 18 sites we had called fixed
 and 147 we had called real code. Every site and what became of it is in the [audit list](docs/audit.md).
 
-Casts between our own look-alike vector and matrix types are counted separately: 983 became 278 on 2026-12-09.
-
-Fixing the open sites, without changing a single byte of the built game, is the remaining work.
+Names: Excite Truck shipped without symbols, so most names are our best reading of the code, not the developers'
+own. We rename a thing only when the code shows what it is. About 1,460 functions that only had address names
+(`fn_XXXXXXXX`) were named from their code and callers, proposed by a local model and then reviewed. Comments say
+"name unproven" where a name is a guess. About 20 hook functions still have address names, and so do some unknown
+fields and globals (`unk_...`, `lbl_...`, `field80`). A placeholder is better than a wrong name.
 
 PC port: [Nice Crash](https://github.com/ablindingnight/nice-crash) builds this source as a native Windows game
 (you supply your own disc). See its [latest release](https://github.com/ablindingnight/nice-crash/releases/latest).
 
-Names: about 1,460 functions that only had address names (`fn_XXXXXXXX`) were given descriptive names, proposed by
-a local model from each function's code and callers and then reviewed. Most names in the game code are our guesses,
-not the developers' names (Excite Truck shipped without symbols); comments say "name unproven" where it matters.
+Want to help? Read [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 
 ### Building
 
-1. Install Python 3 and ninja (see [docs/dependencies.md](docs/dependencies.md); on macOS or non-x86 Linux also wine).
-2. Put your own copy of the game's `main.dol` at `orig/REXE01/sys/main.dol`. Only this one file from the disc is
-   needed. Its SHA-1 must be `e51685814152f377e5c76a50067d8132e25f672b`.
-3. Run `python configure.py`, then `ninja`.
+You need your own copy of the game. Other regions or versions will not work: this builds the USA release, `REXE01`.
 
-The first build downloads its tools: decomp-toolkit (dtk), the Metrowerks CodeWarrior compilers (GC 3.0a5, from
-files.decomp.dev), sjiswrap and objdiff-cli, and on x86 Linux wibo. Success ends with:
+1. Install git, Python 3 and ninja (see [docs/dependencies.md](docs/dependencies.md); on macOS or non-x86 Linux
+   also wine).
+2. Get the code: `git clone https://github.com/ablindingnight/excite-truck.git`. The default branch,
+   `runtime-decomp`, is the one to use.
+3. Take `main.dol` out of your own copy of the game. In Dolphin: right-click the game, choose Properties, then the
+   Filesystem tab, right-click the Data Partition and choose "Extract System Data...". The `sys` folder it makes holds
+   `main.dol`. Only this one file is needed. (We have not clicked through this on a test machine, so the menu
+   names may differ a little by Dolphin version.)
+4. Make the folder `orig/REXE01/sys/` in the clone (it does not exist yet) and put `main.dol` in it.
+5. Check the file's SHA-1. It must be `e51685814152f377e5c76a50067d8132e25f672b`. On Windows:
+   `certutil -hashfile orig\REXE01\sys\main.dol SHA1`. On Linux and macOS: `sha1sum orig/REXE01/sys/main.dol`.
+   A different value means a different version of the game, which will not work.
+6. Run `python configure.py`. It prints nothing and writes `build.ninja`. (On some systems the command is
+   `python3` or `py`.)
+7. Run `ninja`.
+
+The first build downloads its tools from GitHub and files.decomp.dev: decomp-toolkit (dtk), PowerPC binutils, the
+Metrowerks CodeWarrior compilers (GC 3.0a5), sjiswrap and objdiff-cli, and on x86 Linux wibo. That is about 200 MB,
+and the whole clone with a finished build takes about 350 MB. A first build took one to two minutes on a modern PC.
+If you are offline or already have the tools, `python configure.py --help` lists options such as `--dtk` and
+`--compilers`; keep those paths free of spaces.
+
+When it works you see this line near the end of the output, followed by a short progress report:
 
     build/REXE01/main.dol: OK
+
+The report lists "Data" at 99.98%; that is the 616 bytes explained above, and the `OK` line is what counts.
 
 To build the game with your own changes, see "Building with changes" in [docs/porting.md](docs/porting.md).
 
 Some data tables (and the MP3 decoder's tables) are not in the repository: the build generates them from your
-`main.dol` (`tools/datagen.py`, `tools/mp3/gentables.py`), which keeps game data out of the source. A few compiler
-`# Warning:` lines and six linker warnings about `FORCEACTIVE` symbols are expected.
+`main.dol` (`tools/datagen.py`, `tools/mp3/gentables.py`), which keeps game data out of the source. About a dozen
+compiler `# Warning:` lines and six linker warnings about `FORCEACTIVE` symbols are expected.
 
 To compare functions, open the project folder in [objdiff](https://github.com/encounter/objdiff); the build writes
 `objdiff.json`.
@@ -88,7 +108,7 @@ To compare functions, open the project folder in [objdiff](https://github.com/en
 - **Documentation** (`docs/`): how this compiler (MWCC GC 3.0a5) behaves ([compiler.md](docs/compiler.md)), the
   code-generation rules found while matching, such as register numbering, constant pools, template and vtable
   placement ([mwcc_rules.md](docs/mwcc_rules.md), useful for other GameCube/Wii decompilations), and porting notes
-  ([porting.md](docs/porting.md)).
+  ([porting.md](docs/porting.md)), and how to help ([CONTRIBUTING.md](docs/CONTRIBUTING.md)).
 - **Tools** (`tools/`): the build's own scripts (`project.py`, `datagen.py`, `mp3/gentables.py`). `tools/refmatch/`
   holds one-off scripts used to import matching units from other decompilations; they are kept for the record.
 

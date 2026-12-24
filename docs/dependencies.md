@@ -1,6 +1,13 @@
 Dependencies
 ============
 
+Everywhere
+----------
+
+- Install [git](https://git-scm.com/downloads) to clone the repository.
+- The first build downloads its other tools (decomp-toolkit, PowerPC binutils, compilers, sjiswrap, objdiff-cli).
+  You do not install them by hand.
+
 Windows
 --------
 
