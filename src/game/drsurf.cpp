@@ -1071,7 +1071,7 @@ void ResetVertexFormatState(void) {
     gBoundVertexFormatB9 = 0;
 }
 
-#define LC_BUF(i) ((u8*)0xE0000000 + ((i) << 13))
+#define LC_BUF(i) ((u8*)OS_CACHE_BASE + ((i) << 13))
 
 // Skins one two-bone deform job from j->src into j->dst. Helper name unproven.
 static inline void SkinJob(DeformJob* j) {

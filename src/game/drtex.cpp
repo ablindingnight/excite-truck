@@ -19,6 +19,7 @@
 #include <revolution/GX/GXFrameBuf.h>
 #include <revolution/GX/GXPixel.h>
 #include <revolution/GX/GXTexture.h>
+#include <revolution/OS/OSAddress.h>
 #include <revolution/OS/OSCache.h>
 #include "game/byteswap.h"
 #include "game/strcopy.h"
@@ -641,9 +642,9 @@ void BlendTextures(GXTex* dst, GXTex* a, GXTex* b, f32 t) {
     w = GXGetTexObjWidth(&dst->obj);
     h = GXGetTexObjHeight(&dst->obj);
     n = h * w * 16 / 32;
-    dst_pixel = (u32*)((u8*)GXGetTexObjData(&dst->obj) - 0x40000000);
-    first_pixel = (u32*)((u8*)GXGetTexObjData(&a->obj) - 0x40000000);
-    second_pixel = (u32*)((u8*)GXGetTexObjData(&b->obj) - 0x40000000);
+    dst_pixel = (u32*)OSPhysicalToUncached((u32)GXGetTexObjData(&dst->obj));
+    first_pixel = (u32*)OSPhysicalToUncached((u32)GXGetTexObjData(&a->obj));
+    second_pixel = (u32*)OSPhysicalToUncached((u32)GXGetTexObjData(&b->obj));
     u32 second_weight = (u32)(256.0f * t);
     u32 first_weight = 0x100 - second_weight;
     for (int i = 0; i < n; i++) {
@@ -657,7 +658,7 @@ void SetTexturePixelI4(GXTex* t, int x, int y, u32 color) {
     int fmt = GXGetTexObjFmt(&t->obj);
     w = GXGetTexObjWidth(&t->obj);
     GXGetTexObjHeight(&t->obj);
-    u8* data = (u8*)GXGetTexObjData(&t->obj) - 0x40000000;
+    u8* data = (u8*)OSPhysicalToUncached((u32)GXGetTexObjData(&t->obj));
     if (fmt == 0) {
         u8* pixel_byte = data + (x / 8 + (y / 8) * (w / 8)) * 32 + ((y % 8) * 8 + x % 8) * 4 / 8;
         u8 intensity = color;
@@ -674,7 +675,7 @@ u32 ReadTexturePixel(GXTex* t, int x, int y) {
     int fmt = GXGetTexObjFmt(&t->obj);
     int w = GXGetTexObjWidth(&t->obj);
     GXGetTexObjHeight(&t->obj);
-    u8* data = (u8*)GXGetTexObjData(&t->obj) - 0x40000000;
+    u8* data = (u8*)OSPhysicalToUncached((u32)GXGetTexObjData(&t->obj));
     if (fmt == 0) {
         u8* pixel_ptr = data + (x / 8 + (y / 8) * (w / 8)) * 32 + ((y % 8) * 8 + x % 8) * 4 / 8;
         u32 v = (x & 1) == 0 ? *pixel_ptr >> 4 & 0xF : *pixel_ptr & 0xF;

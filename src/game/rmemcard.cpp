@@ -335,31 +335,34 @@ void ValidateMemoryCardSpace(s32 size) {
     u32 answer = 0;
     s32 r = NANDCheck((u32)((size + 0x3FFF) / 0x4000 + 4), 2, &answer);
     if (r == 0) {
-    retry:
-        if (answer & 1) {
-            DebugPrint("rmemcard: exceeded maximum file size in home dir");
-        }
-        if (answer & 2) {
-            DebugPrint("rmemcard: exceeded maximum files/directories in home dir");
-        }
-        if (answer & 0xF) {
-            int which = 3;
-            if (answer & 5) {
-                which = 2;
+        for (;;) {
+            if (answer & 1) {
+                DebugPrint("rmemcard: exceeded maximum file size in home dir");
             }
-            if (ShowNandDialog(which)) {
-                ReturnToWiiMenu();
-                return;
+            if (answer & 2) {
+                DebugPrint("rmemcard: exceeded maximum files/directories in home dir");
             }
-            if (!ConfirmDisableSaving()) {
-                goto retry;
-            }
-        } else {
-            if (ShowNandDialog(7)) {
-                return;
-            }
-            if (!ConfirmDisableSaving()) {
-                goto retry;
+            if (answer & 0xF) {
+                int which = 3;
+                if (answer & 5) {
+                    which = 2;
+                }
+                if (ShowNandDialog(which)) {
+                    ReturnToWiiMenu();
+                    return;
+                }
+                if (!ConfirmDisableSaving()) {
+                    continue;
+                }
+                break;
+            } else {
+                if (ShowNandDialog(7)) {
+                    return;
+                }
+                if (!ConfirmDisableSaving()) {
+                    continue;
+                }
+                break;
             }
         }
     } else {
