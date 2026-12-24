@@ -1,6 +1,7 @@
 // The "swlmap" top-down map texture: loads swlmap.tex, or makes a 512x512 render target to draw it
 // into. Called by: gmat, groundvis, objplace, tree, world, xlobj. Names are guesses.
 #include "game/common.h"
+#include "game/mgroup.h"
 #include "game/vidsetup.h"
 #include "game/mrender.h"
 #include "game/res.h"
@@ -10,13 +11,6 @@
 #include "game/red.h"
 #include "game/mathutil.h"
 #include "game/mapcell.h"
-
-extern "C" {
-
-
-void DrawMorphGroups(void);
-
-}  // extern "C"
 
 s32 gSwlMapTarget;  // render target
 s32 gSwlMapTexture;  // loaded texture

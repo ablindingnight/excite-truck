@@ -4,6 +4,7 @@
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/modelpool.h"
 #include "game/modelinfo.h"
 #include "game/model.h"
 #include "game/log.h"

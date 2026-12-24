@@ -15,6 +15,7 @@
 class CarBody;
 #include "game/mem.h"
 #include "game/common.h"
+#include "game/jumpcam.h"
 #include "game/playertires.h"
 #include "game/csreplay.h"
 #include "game/league.h"
@@ -509,7 +510,6 @@ extern "C" {
 int QuantizeTo16Bits(f32 x, f32 lo, f32 hi);
 int ConvertRangeToByte(f32 x, f32 lo, f32 hi);
 int QuantizeTo4Bits(f32 x, f32 lo, f32 hi);
-int IsPlayerActive(s32 car);
 
 
 void HybridDriver::UpdateControls(void) {

@@ -5,6 +5,7 @@
 #include "game/mem.h"
 #include <stdio.h>
 #include "game/common.h"
+#include "game/modelpool.h"
 #include "game/res.h"
 #include "game/world.h"
 #include "game/model.h"
@@ -27,20 +28,6 @@
 
 struct BoneCmd;
 extern "C" {
-}
-
-struct ModelPool;
-struct ModelSlot;
-
-extern "C" {
-ModelPool* CreateModelPool(s32 count, s32 max, s32 slotSize);
-void DeleteModelPool(ModelPool* pool);
-void UpdateModelPool(ModelPool* pool);
-ModelSlot* AcquireModelSlot(ModelPool* pool, const char* name, s32 arg);
-void ReleaseModelSlot(ModelSlot* slot);
-s32 GetModelSlotInstance(ModelSlot* slot);
-void RequestModelSlot(ModelSlot* slot, int );
-int GetModelSlotState(ModelSlot* slot);
 }
 
 

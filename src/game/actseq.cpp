@@ -13,6 +13,7 @@
 #include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/mgroup.h"
 #include "game/cartypes.h"
 #include "game/cammgr.h"
 #include "game/carbody.h"
@@ -637,14 +638,6 @@ extern "C" {
 extern "C" {
   // switch a ring set on
   // switch a ring set off
-}
-
-extern "C" {
-struct MorphGroup;  // mgroup.cpp
-MorphGroup* FindMorphGroupByName(const char* name);     // find morph group
-void SetMorphGroupPosition(MorphGroup* group, f32 t);    // set morph group position
-int CheckRegionExists(MorphGroup* group, int index);  // morph group contains index
-                                 
 }
 
 namespace {

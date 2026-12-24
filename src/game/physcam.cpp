@@ -13,6 +13,7 @@
 #include <stdio.h>
 
 #include "game/common.h"
+#include "game/physcam.h"
 #include "game/physreplay.h"
 #include "game/physics.h"
 #include "game/random.h"

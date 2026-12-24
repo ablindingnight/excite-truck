@@ -35,6 +35,8 @@ struct StatePacket;
 #include <string.h>
 #include "game/common.h"
 #include "game/memstream.h"
+#include "game/jumpcam.h"
+#include "game/mgroup.h"
 #include "game/vecmul.h"
 #include "game/physreplay.h"
 #include "game/csreplay.h"
@@ -77,7 +79,6 @@ extern "C" {
 int IsPlaybackFinished(void);
 void SampleFenceRopes(void);
 void UpdateDebugCamera(int player);
-void UpdateJumpCams(void);
 void UpdateDamageSlots(void);
 void ReplayHeldEffects(void);
 void ProcessAlarmEvents(void);
@@ -95,9 +96,7 @@ void InitializeAlarmEvents(void);
 void InitializeDamageInfo(void);
 void LoadGarageValues(void);
   // deity.cpp
-void InitializeSoundEffects(void);
 void LoadSoEvents(void);
-void LoadMorphAndRegionData(void);
 void CreateBoostManager(void);
 void LoadTrackSolution(void);
 void InitializeCornerPool(void);
@@ -108,9 +107,7 @@ void StopAllRumble(void);
 void DestroyCornerPool(void);
 void ReleaseSolGroups(void);
 void ClearBoostManager(void);
-void UnloadMorphGroups(void);
 void SoEventEnd(void);
-void FreeJumpCams(void);
 void FreeTireList(void);
 void OnRacePhysicsCleanup(void);
 void FreeGarageTweak(void);
@@ -119,10 +116,8 @@ void FreeAlarmEvents(void);
 void UninstallCollisionSoundHandlers(void);
 void FreePhobList(void);
 void SetGameSolGroup(SolGroup* group);
-void ResetAllMorphGroups(void);
 void ClearAlarmEvents(void);
 void ResetCollisionSounds(void);
-void ClearJumpCamStates(void);
 void EnableTrackCollision(void);
 void InitializeDamageSlots(void);
 }

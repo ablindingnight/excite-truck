@@ -10,6 +10,7 @@
 extern "C" void SetJumpCamGlare(int , int );
 #include <string.h>
 #include "game/common.h"
+#include "game/jumpcam.h"
 #include "game/carbody.h"
 #include "game/cammgr.h"
 #include "game/phystask.h"

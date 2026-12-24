@@ -6,6 +6,7 @@
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/mgroup.h"
 #include "game/model.h"
 #include "game/mrender.h"
 #include "game/valtable.h"

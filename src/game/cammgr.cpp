@@ -22,6 +22,8 @@
 #include "game/matrixutil.h"
 #include "game/mat3_inl.h"
 #include "game/common.h"
+#include "game/jumpcam.h"
+#include "game/physcam.h"
 #include "game/lerpmtx.h"
 #include "game/mixer.h"
 #include "game/ground.h"
@@ -74,9 +76,6 @@ void BuildFixedCameraFrame(ValMatrix* rec, const IdealPoint* seg, f32 t, f32 ang
 
 
 extern "C" {
-void PhysCameraEnd(void);
-void SetPrimaryCameraCycleRequest(int view, u8 requested);
-u32 GetCameraModeFlags(int mode);
 int GetCamModeFlags(int mode);
 void ResetCamShake(CamShake* s);
 void ResetFunkyFov(FunkyFov* f);
@@ -367,7 +366,6 @@ void AdjustCameraNearPlane(CamView* p) {
 
 void InitFixedCameraFrame(void);
 void UpdateIdealFollower(void);
-void InitCamCycles(void);
 int HandleCameraZoomEvent(const void* event_data);
 
 // Camera manager start-up: initialises the four camera records, the named/fixed cameras, the crash
@@ -421,7 +419,6 @@ void InitializeCameraManager(int nViews) {
     ResetCameraManager();
 }
 
-void ResetTvCamera(void);
 void ResetCameraMountSelection(s32 mount_index);
 extern f32 gCrashCameraStartTime;
 
@@ -493,8 +490,6 @@ ValMatrix* GetCameraPose(int i) { return &GetCameraRecord(i)->pose; }
 
 CamRec* GetCameraRec(int i) { return GetCameraRecord(i); }
 
-int SelectJumpCam(int target, int idx);
-int GetJumpCamBlend(int target, f32* out);
 void UpdateCameraMode(CamRec* c, u8* own, int idx);
 void UpdateChaseCameraShake(CamRec* c, int idx);
 
@@ -892,10 +887,7 @@ void UpdateChaseCameraShake(CamRec* c, int idx) {
     }
 }
 
-void AdvanceCameraCycle(CamRec* camera);
 void UpdateBlimpCamera(CamRec* c);
-void UpdateTvCameraMode(int mode, CamRec* camera);
-void camera_car(CamRec* camera, int ci);
 int IsPushShakeCamMode(int mode);
 void ApplyFreeCamPose(CamRec* c);
 void UpdateIdealLineCamera(CamRec* c);
