@@ -4,6 +4,7 @@
 #include "game/carstate.h"
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/fwd1ea4b4.h"
 
 extern "C" {
 }

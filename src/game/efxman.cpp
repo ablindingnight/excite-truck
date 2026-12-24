@@ -18,6 +18,7 @@
 #include "game/cartags.h"
 #include "game/boostman.h"
 #include "game/artanim.h"
+#include "game/drawline.h"
 
 struct RaceSetup;
 #include "game/amaster.h"
@@ -73,8 +74,6 @@ struct EfxGlobals {
 extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 
-void LoadLineTexture(void);
-void ForgetLineTexture(void);
 }
 
 

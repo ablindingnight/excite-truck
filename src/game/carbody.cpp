@@ -53,6 +53,7 @@
 #include "game/nearzero.h"
 #include "game/betarace.h"
 #include "game/boostman.h"
+#include "game/drawlist.h"
 
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
@@ -392,7 +393,6 @@ extern "C" {
 void OnCarBodyInit(CarBody* p, CarDesc* desc);
 void LoadCarBodyMesh(CarBody* car, const CarDesc* cfg);
 CarSoundBase* CreateCarSound(CarBody* p);
-void NotifyCarInit(s32 car);
 void BuildCarBodyCollision(CarBody* car, CarDesc* desc);
 }  // extern "C"
 struct BodyDesc;
@@ -631,7 +631,6 @@ void OnCarBodyInit(CarBody* p, CarDesc* desc) {}
 
 }  // extern "C"
 
-extern "C" void NotifyCarDestroyed(s32 car);
 extern "C" void FreeCarFlappingParts(CarBody* car);
 
 CarBody::~CarBody(void) {

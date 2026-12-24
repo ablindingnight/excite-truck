@@ -4,12 +4,7 @@
 #include "game/davmap.h"
 #include "game/racesetup.h"
 #include "game/moduletag.h"
-
-extern "C" {
-void InitCarStateBlocks(const s32* ids, int n);
-void FreeCarStateBlocks(void);
-}
-
+#include "game/fwd1ea4b4.h"
 
 extern "C" void BeginRaceCarStates(RaceSetup*, DAVMap* dav, int, int) {
     InitCarStateBlocks(dav->vehicles, dav->num_vehicles);

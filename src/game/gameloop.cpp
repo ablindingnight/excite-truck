@@ -28,6 +28,7 @@
 #include "game/crashmode.h"
 #include "game/artanim.h"
 #include "game/garagetweak.h"
+#include "game/dbglod.h"
 
 // Address-only name kept private until the function has a proven role.
 #include "game/carbody.h"
@@ -106,8 +107,6 @@ extern "C" {
 extern "C++" {
 }
 
-void DrawLodDebugInfo(void);
-int HandleDebugInput(int key);
 int HandleTedashKey(int key);
 }
 

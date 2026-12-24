@@ -30,6 +30,7 @@
 #include "game/mathutil.h"
 #include <math.h>
 #include "game/boostman.h"
+#include "game/aiutil.h"
 
 
 
@@ -109,7 +110,6 @@ class BoostMan;
 extern "C" {
   // add race listener
   // remove race listener
-void FreeArenaBound(void* p);
   // ground height
 void RenderBoostArea(BoostArea* area, u32 color);
 }

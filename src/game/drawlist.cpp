@@ -4,6 +4,7 @@
 #include "game/common.h"
 #include "game/updlist.h"
 #include "game/moduletag.h"
+#include "game/drawlist.h"
 
 extern "C" {
 }

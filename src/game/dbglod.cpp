@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include "game/texture.h"
 #include "game/carmodel.h"
+#include "game/dbglod.h"
 
 struct CarTint;
 #include "game/common.h"

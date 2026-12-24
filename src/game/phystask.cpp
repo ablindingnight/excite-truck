@@ -31,6 +31,7 @@
 #include "game/garagetweak.h"
 #include "game/collisionsound.h"
 #include "game/blimpcam.h"
+#include "game/corners.h"
 
 struct StatePacket;
 #include "game/sphcoll.h"
@@ -97,10 +98,8 @@ int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3
                         CollVolume** outBody, CollVolume** list, int n, int (*filter)(s32 id));
 void ResetWorldMorphs(void);
   // deity.cpp
-void InitializeCornerPool(void);
   // camera manager start-up; the callee ignores the view count
 void StopAllRumble(void);
-void DestroyCornerPool(void);
 }
 
 

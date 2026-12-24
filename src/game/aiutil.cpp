@@ -9,6 +9,7 @@
 #include "game/simplearray.h"
 #include "game/mathutil.h"
 #include <math.h>
+#include "game/aiutil.h"
 
 
 FixedSimpleArray<void*, 20> lbl_8042FD84;

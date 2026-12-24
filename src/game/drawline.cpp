@@ -6,6 +6,7 @@
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
+#include "game/drawline.h"
 
 
 s32 gEfxLineTexture = -1;
