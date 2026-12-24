@@ -12,6 +12,7 @@ class Window;
 #include "game/mem.h"
 #include "game/uiobjs.h"
 #include "game/common.h"
+#include "game/recscreen.h"
 #include "game/pathcareer.h"
 #include "game/stattype.h"
 #include "game/uidraw.h"
@@ -53,7 +54,6 @@ class Window;
 #include "game/sessionscreen.h"
 
 extern "C" {
-void ShowEventRecordsMenu(int event, int difficulty);
 void LoadScreenAssets(void);
 }
 

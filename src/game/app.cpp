@@ -15,6 +15,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "game/common.h"
+#include "game/rep.h"
 #include "game/mcstatus.h"
 #include "game/controls.h"
 #include "game/res.h"
@@ -54,8 +55,6 @@
 
 void FlagsInit(void);
 void FlagsShutdown(void);
-void RepInit(void);
-void RepShutdown(void);
 void UnlocksShutdown(void);
 void UnlocksInit(void);
 

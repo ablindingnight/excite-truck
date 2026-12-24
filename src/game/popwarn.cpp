@@ -10,6 +10,7 @@
 #include "game/dbgflag.h"
 #include "game/simplearray.h"
 #include "game/common.h"
+#include "game/recscreen.h"
 #include "game/popwarn.h"
 #include "game/profile.h"
 #include "game/mroll.h"
@@ -622,7 +623,6 @@ int ShowChallengeDifficultyMenu(void);
 void MenuDoChallengeMode(int arg);
 void ShowOptionsMenu(void);
 void HandleTutorialMenu(void);
-void HandleRecordsMenu(void);
 
 // Demo main menu loop: dispatches the demo menu's choices until the title screen is left.
 void MenuDoDemo(void) {

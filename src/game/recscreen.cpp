@@ -10,6 +10,7 @@
 struct HighScore;
 #include <string.h>
 #include "game/common.h"
+#include "game/recscreen.h"
 #include "game/stattype.h"
 #include "game/texture.h"
 #include "game/uidraw.h"

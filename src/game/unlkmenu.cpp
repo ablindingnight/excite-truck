@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/rep.h"
 #include "game/mathutil.h"
 #include "game/uidraw.h"
 #include "game/carclass.h"
@@ -24,11 +25,6 @@
 
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.
-extern "C" {
-int RepGetRating(void);                   // reputation rating
-
-}
-
 
 namespace {
 

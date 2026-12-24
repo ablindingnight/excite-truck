@@ -7,6 +7,7 @@
 #include "game/mem.h"
 #include "game/simplearray.h"
 #include "game/common.h"
+#include "game/recscreen.h"
 #include "game/gtext.h"
 #include "game/uidraw.h"
 #include "game/gamelistener.h"
@@ -46,7 +47,6 @@
 
 
 extern "C" {
-void ShowEventRecordsMenu(int event, int difficulty);
 }
 
 
@@ -696,10 +696,6 @@ void LevelNode::Update(void) {
         pulse_pending = 0;
     }
 }
-
-extern "C" {
-
-}  // extern "C"
 
 // Difficulty node: its tile and label; while selected, a highlight frame grows and shrinks around it, unless the
 // focus is shown, when it stays big.
