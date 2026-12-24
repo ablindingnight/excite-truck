@@ -9,6 +9,7 @@
 #include "game/rigid.h"
 #include "game/vecmul.h"
 #include "game/common.h"
+#include "game/pathman.h"
 #include "game/obstacles.h"
 #include "game/model.h"
 #include "game/fence.h"
@@ -195,7 +196,6 @@ void CreateBoxCollisionCorners(RigidBody* body, f32 x, f32 y, f32 z, f32 spring)
 
 // The other sphcoll shapes built here, likewise declared as far as their construction needs.
 extern "C" {
-void RegisterPathClient(RigidBody* obj, const char* id, const char* path);
 }
 
 
@@ -805,10 +805,6 @@ void CreateObstacleParticles(void) {
 
 // Cloth setup records for ppsys.
 
-
-extern "C" {
-
-}  // extern "C"
 
 // Once the last fence pole of the course has registered, builds the rope cloth that joins them: one particle
 // pinned at each pole top, four free particles strung between neighbouring bound poles (slack sticks), and the

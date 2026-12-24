@@ -35,6 +35,7 @@ class CarBody;
 #include <math.h>
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/racing.h"
 #include "game/modelinfo.h"
 #include "game/gtext.h"
 #include "game/trackobj.h"
@@ -3143,9 +3144,6 @@ inline int BetaMaster::DrawTimesPage(void) const { return 1; }
 extern "C" {
                  
 }  // extern "C"
-TextElem* GetLapBody(int player);
-TextElem* GetLapBody1(int player);
-void DrawPlayerLapCounter(int player, int lap, int total);
 
 static inline ILayout* Overlay(void) { return GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout; }
 

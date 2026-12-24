@@ -13,6 +13,7 @@
 #include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/pathman.h"
 #include "game/mgroup.h"
 #include "game/cartypes.h"
 #include "game/cammgr.h"
@@ -768,7 +769,6 @@ public:
 
 
 extern "C" {
-PathMover* CreatePathGroup(const char* object, const char* path);
 }
 
 namespace {
@@ -1038,10 +1038,6 @@ public:
 };
 
 }  // namespace
-
-extern "C" {
-  // lightning flash
-}
 
 struct SurfEntry {
     SurfBody* obj;  // offset 0x0

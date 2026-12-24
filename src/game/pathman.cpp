@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/pathman.h"
 #include "game/ground.h"
 #include "game/log.h"
 #include "game/moduletag.h"

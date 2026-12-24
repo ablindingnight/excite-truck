@@ -39,6 +39,7 @@ struct StatePacket;
 #include "game/carelem.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/pathman.h"
 #include "game/physcol.h"
 #include "game/obstacles.h"
 #include "game/phoblist.h"
@@ -90,7 +91,6 @@ void ReplayHeldEffects(void);
 int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3* outNormal, s32* outSurf,
                         CollVolume** outBody, CollVolume** list, int n, int (*filter)(s32 id));
 void ResetWorldMorphs(void);
-void InitializePathManager(void);
 void InitializeCollisionSoundManager(void);
 void InitializeTireList(void);
 void OnRacePhysicsInit(void);

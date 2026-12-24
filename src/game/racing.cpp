@@ -8,6 +8,7 @@
 #include <string.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/racing.h"
 #include "game/records.h"
 #include "game/ease.h"
 #include "game/layoutart.h"
