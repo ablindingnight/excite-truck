@@ -7,6 +7,7 @@
 #include "game/moduletag.h"
 #include "game/asyncres.h"
 #include "game/res.h"
+#include "game/loadpool.h"
 
 
 extern "C" {
@@ -14,8 +15,6 @@ extern "C" {
                                  // ResourceStreamClose
 }
 
-
-typedef void (*LoadCallback)(u8* data, s32 size, void* arg);
 
 struct LoadSlot {
     s32 state;           // offset 0x0 (0 free, 1 loading, 2 done)
@@ -25,8 +24,6 @@ struct LoadSlot {
     void* arg;           // offset 0x10
     s32 size;            // offset 0x14
 };
-
-#include "game/loadpool.h"
 
 
 extern "C" {

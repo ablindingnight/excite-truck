@@ -107,12 +107,6 @@ struct Cmd2 {
     int (*fn)(int d, const char* name);
 };
 
-extern "C" {
-void ExtractTweakersFromLayer(SimpleArray<ObjItem>* out, u8** clumpy, SetPlacer* set, int layer);
-
-
-}
-
 inline f32 Cooldown::Now(void) { return GetMilliseconds() / 1000.0f; }
 
 CamGate gTedashSavedFlyCamGate;

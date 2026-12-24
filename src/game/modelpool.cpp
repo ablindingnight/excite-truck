@@ -12,13 +12,6 @@
 
 #include "game/loadpool.h"
 
-typedef void (*LoadCallback)(u8* data, s32 size, void* arg);
-
-extern "C" {
-int StartPoolLoad(LoadPool* pool, const char* name, u32 type, u32* info, LoadCallback cb, void* arg, s32 offset,
-                s32 size);
-}
-
 
 namespace {
 extern char kModelPoolTag[];
