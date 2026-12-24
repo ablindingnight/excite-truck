@@ -135,6 +135,8 @@ void UpdateQualifyInfo(int i, s32 start, f32 qual);
 int DeityModeKey(int );
 void DeityModeDraw(void);
 u32 GetDeityCarLap(int car);
+DeityCar* InitDeityCarSlot(int car_index, CarBody* car);
+void NotifyDeityCarContact(CarBody* a, CarBody* b, const RVec3* point, const RVec3* vector);
 }
 
 #endif

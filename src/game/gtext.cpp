@@ -93,7 +93,6 @@ struct IngameText {
 
 #include "game/simplearray.h"
 
-typedef void (*XformFn)(f32 x, f32 y, f32* ox, f32* oy);
 typedef void (*DrawFn)(const char* s, GTextFont* f, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs, f32 spacing);
 
 extern "C" {

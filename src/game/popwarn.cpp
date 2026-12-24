@@ -1087,13 +1087,6 @@ void RestartThankYouLogo(void) {
     }
 }
 
-}  // extern "C"
-
-
-typedef void (*XformFn)(f32 x, f32 y, f32* ox, f32* oy);
-
-extern "C" {
-void SetTextTransform(XformFn fn);
 void CalculateAttractModeCursorDrift(f32 x, f32 y, f32* outX, f32* outY);
 
 // "Thank you" screen at the end of the demo: the logo drifts in, closes after 5 s.

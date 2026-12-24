@@ -22,6 +22,7 @@
 #include "game/carbody.h"
 #include "game/collshape.h"
 #include "game/sound.h"
+#include "game/deity.h"
 
 // A collision-sound value (vtable lbl_80335DAC; class name unproven).
 struct Entry {
@@ -98,7 +99,6 @@ struct SoundMessage {
     }
 };
 typedef char SoundMessageSize[(sizeof(SoundMessage) == 0x14) ? 1 : -1];
-void NotifyDeityCarContact(CarBody*, CarBody*, const RVec3*, const RVec3*);
 int IsCollisionSoundRecent(CollisionSoundManager* self, const CollShape* first, const CollShape* second);
 void PlayCollisionSound(CollisionSoundManager* self, const RVec3* position, CollShape* first, CollShape* second,
                         int secondKind, float amplitude);

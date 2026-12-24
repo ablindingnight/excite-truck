@@ -385,7 +385,6 @@ CarBody::CarBody(void) {
 extern "C" {
 
   // carlayout.cpp
-DeityCar* InitDeityCarSlot(s32 car_index, CarBody* body);
 void OnCarBodyInit(CarBody* p, CarDesc* desc);
 void LoadCarBodyMesh(CarBody* car, const CarDesc* cfg);
 TireSound* CreateTireSound(CarBody* p);
@@ -2217,13 +2216,6 @@ void CarBody::FillDrawState(u8* buf) {
         draw_state->nMeshPoints = 0;
     }
 }
-
-extern "C" {
-
-// Declared here: no header carries it.
-void ApplyCarImpactDamage(CarBody* p, const ValVec3* imp, const ValVec3* at, int a, s32 id, int kind, u8* other, PtrInt c);
-
-}  // extern "C"
 
 // Collision response: scales the impulse `imp` at the world point `at` by the mass ratio of the two cars
 // for a car-on-car hit (and drops it when this car is the heavier one hit from the front), by the body

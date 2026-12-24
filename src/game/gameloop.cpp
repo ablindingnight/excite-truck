@@ -60,6 +60,7 @@
 #include "game/racesetup.h"
 #include "game/carinfo.h"
 #include "game/joy.h"
+#include "game/gtext.h"
 
 const f32 DemoNear = 1;
 const f32 DemoFar = 1000;
@@ -94,7 +95,6 @@ void SpuSetBankPauseVolume(int mode, int on);
 
 void LoadCarTexture(void);
 void ForgetSplitScreenCarTexture(void);
-int SwapTextDrawState(int );
 void DrawWhiteout(void);
 
 // overlay.cpp / escape.cpp / replay.cpp / raceload.cpp (C++ linkage; this part of the file sits in an extern "C" block)

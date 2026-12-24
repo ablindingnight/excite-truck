@@ -3,6 +3,7 @@
 #define GAME_CARDMG_H
 
 #include "game/common.h"
+#include "game/ptrint.h"
 
 class CarBody;
 struct CarDesc;
@@ -21,6 +22,8 @@ void SaveDamageState(CarBody* car, CarState* q);
 void StartCarWipers(CarBody* car);
 void DetachWheelFromCar(CarBody* car, int wheel_index);
 void BreakOffDetachedParts(CarBody* car);
+void ApplyCarImpactDamage(CarBody* car, const ValVec3* imp, const ValVec3* at, int flip, s32 other, int kind, u8*,
+                          PtrInt);
 int ShedPanel(CarBody* car, s32 part, const ValVec3* off, const ValVec3* lo, const ValVec3* hi, int n, const s32* ids);
 }
 

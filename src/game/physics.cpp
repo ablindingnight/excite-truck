@@ -29,6 +29,7 @@
 #include "game/deity.h"
 #include "game/vmem.h"
 #include "game/weather.h"
+#include "game/carbody.h"
 
 extern "C" {
 MemBuffer* CreateMemBuffer(s32 size);
@@ -110,9 +111,6 @@ LocString gDnfText("High_Scores:DNF");
 u8 lbl_80430454[0x104];  // unreferenced bytes after the DNF string (symbols.txt had them inside gDnfText)
 Fader gPhysFader;
 IRaceListener* gPhysicsListeners[8];
-
-extern f32 lbl_8055A3A0;
-
 
 extern "C" {
 

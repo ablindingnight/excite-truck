@@ -367,5 +367,6 @@ void SetCarLink(CarBody* car, u32 v);
 // Construction order. GetRaceCarRec uses a separate table indexed by car number.
 extern CarBody* gCarBodies[kRaceCarSlots];
 extern s32 gCarBodyCount;
+extern f32 lbl_8055A3A0;  // physics writes it
 
 #endif
