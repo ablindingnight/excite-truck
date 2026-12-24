@@ -8,7 +8,6 @@ class ObjDesc;
 struct PlacedObj;
 struct RaceSetup;
 
-extern "C" {
 f32 GetRaceWallTextureHeight(void);
 void TerrainPickEnd(void);
 void TerrainPickBegin(void);
@@ -31,6 +30,5 @@ void TerrainExcavateEnd(void);
 int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* surface_flags, const ValMatrix* cam, int sx, int sy);
 void TerrainPickAfterSolLoad(void);
 void OnTrackAnimsAndSoundsUpdated(void);
-}
 
 #endif

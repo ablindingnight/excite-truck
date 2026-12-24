@@ -58,8 +58,6 @@ VisibleList gVisibleTerChunks;          // drawn chunk models
 ValVec3 gTerChunkPrefetchPos;              // prefetch position
 
 
-extern "C" {
-
 int GetTerChunkRange(void) { return GetViewCount() == 1 ? gSingleViewTerChunkRange : gMultiViewTerChunkRange; }
 
 s32 CreateFarModelInstance(const char* name) {
@@ -268,6 +266,4 @@ int CountLoadingTerChunks(void) {
     }
     return 0;
 }
-
-}  // extern "C"
 

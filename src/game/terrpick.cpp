@@ -23,8 +23,6 @@ struct RaceSetup;
 
 
 
-extern "C" {
-
 f32 GetRaceWallTextureHeight(void) { return 16.0f; }
 void TerrainPickEnd(void) {}
 void TerrainPickBegin(void) {}
@@ -41,12 +39,10 @@ void TerrainPickBeginObjects(RaceSetup* race) {}
 void TerrainPickEndObjects(void) {}
 int IsTerrainEditMode(void) { return 0; }
 int IsTrackObjectsLoaded(void) { return 0; }
-}  // extern "C"
 
 void ObjDesc::Props(void* p, PlacedObj* o) {}
 void ObjDesc::Draw(const ValMatrix* f) const {}
 
-extern "C" {
 int AreTreesEnabled(void) { return 1; }
 void TerrainExcavateCell(s32, f32, f32) {}
 void TerrainExcavateBegin(V2* min_corner, V2* max_corner) {}
@@ -115,6 +111,3 @@ int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* surface_flags, co
     }
     return !fail;
 }
-
-
-}  // extern "C"

@@ -11,8 +11,6 @@ struct RaceSetup;
 
 
 
-extern "C" {
-
 void LoadTrackGraf(void) {
     SetGrafCullDistanceBias(2.0f);
     LoadGrafResource("track.grf");
@@ -30,5 +28,3 @@ void UnloadTrackGrafForRace(void) { UnloadTrackGraf(); }
 void PrepareTrackGrafView(void) { PrepareGroundForView(); }
 
 void DrawTrackGrafView(int) { DrawTrackGraf(); }
-
-}  // extern "C"

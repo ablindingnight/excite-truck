@@ -255,8 +255,6 @@ static inline void Xform(RVec3* p, const EfxCar* body) {
     p->z = p->z + body->m.pos.z;
 }
 
-extern "C" {
-
 TrailSys* CreateTrailSystem(ValueNode* cfg);
 void EmitWheelTrails(const EfxEntry* racers, int n);
 int HandleTrailSurfaceInteraction(const void* event_data);
@@ -298,11 +296,10 @@ void FreeTerrainTrails(void) {
         }
     }
 }
-}
 
 inline TrailSys::~TrailSys(void) {}
 
-extern "C" void ResetTerrainTrails(void) {
+void ResetTerrainTrails(void) {
     int i;
     for (i = 0; i < 8; i++) {
         if (gTerrainTrails[i]) {
@@ -311,7 +308,7 @@ extern "C" void ResetTerrainTrails(void) {
     }
 }
 
-extern "C" void UpdateTerrainTrails(void) {
+void UpdateTerrainTrails(void) {
     int i;
     for (i = 0; i < 8; i++) {
         if (gTerrainTrails[i]) {
@@ -320,7 +317,7 @@ extern "C" void UpdateTerrainTrails(void) {
     }
 }
 
-extern "C" void DrawTerrainTrails(int) {
+void DrawTerrainTrails(int) {
     int i;
     for (i = 0; i < 8; i++) {
         if (gTerrainTrails[i]) {
@@ -328,8 +325,6 @@ extern "C" void DrawTerrainTrails(int) {
         }
     }
 }
-
-extern "C" {
 
 // The trail type number for a name (dust 1, asphalt 2, grass 3, sand 4, water 5, mud 6, ignoring case); an unknown
 // name is fatal.
@@ -412,9 +407,6 @@ int HandleTrailSurfaceInteraction(const void* event_data) {
     }
     return sizeof(TrailEvent);
 }
-}
-
-extern "C" {
 
 // When debug flag 8 is set, creates the "paint trail" particle system (128 particles, life 0.35, yellow, from
 // splash.tex); otherwise there is none.
@@ -456,7 +448,6 @@ void FreeTrailParticles(void) {
         DestroyParticleSystem(gPaintTrailParticles);
         gPaintTrailParticles = 0;
     }
-}
 }
 
 // Makes the small, medium, event and paint effects from the node's texture.

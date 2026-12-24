@@ -47,8 +47,6 @@ static inline void AddTri(int n) {
     }
 }
 
-extern "C" {
-
 void FlushTriStrip(void) {
     if (gTriStripVertexCount > 2) {
         if (gTriStripIndexCount > 2) {
@@ -236,5 +234,3 @@ void EndTriStripMode(void) {
     FlushTriStrip();
     gTriStripMode = 0;
 }
-
-}  // extern "C"

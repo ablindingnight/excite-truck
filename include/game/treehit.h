@@ -6,7 +6,6 @@
 
 class SurfBody;
 
-extern "C" {
 void InitializeTreeHitSystem(void);
 void CleanUpTreeData(void);
 int InitializeTreeClass(ValueNode* cfg);
@@ -17,6 +16,5 @@ void UpdateTreeShakeAnimations(f32 time);
 void ResetTreeHits(void);
 void DestroyTree(SurfBody* tree, int car);
 void ResetTreeHitState(void);
-}
 
 #endif

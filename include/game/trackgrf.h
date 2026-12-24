@@ -5,11 +5,9 @@
 
 struct RaceSetup;
 
-extern "C" {
 int LoadTrackGrafForRace(RaceSetup*);
 void UnloadTrackGrafForRace(void);
 void PrepareTrackGrafView(void);
 void DrawTrackGrafView(int);
-}
 
 #endif

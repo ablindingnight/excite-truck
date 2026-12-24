@@ -76,11 +76,9 @@ LastHit gLastTreeHits[kRaceCarSlots];
 
 #include "game/carlisten.h"
 
-extern "C" {
 TreeClass* FindTreeClassById(int id);
 void EndTreeShake(Shake* shake);
 Shake* GetNextTreeShake(void);
-}
 
 // Unnamed namespace: TreeHit's inline Added shares its "name" string with InitializeTreeObstacles.
 namespace {
@@ -160,8 +158,6 @@ public:
 }  // namespace
 
 TreeHit gTreeHitListener;
-
-extern "C" {
 
 TreeClass* FindTreeClassById(int id) {
     for (int i = 0; i < gTreeClassCount; i++) {
@@ -364,5 +360,3 @@ void DestroyTree(SurfBody* tree, int car) {
         }
     }
 }
-
-}  // extern "C"

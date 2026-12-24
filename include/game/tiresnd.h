@@ -6,8 +6,6 @@
 class CarBody;
 class TireSound;
 
-extern "C" {
 TireSound* CreateTireSound(CarBody* car);
-}
 
 #endif

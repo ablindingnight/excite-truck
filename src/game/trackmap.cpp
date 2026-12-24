@@ -155,8 +155,6 @@ TrackMap gTrackMaps[4];
 SFMarker* gStartFinishMarker;
 s32 gTrackMapRefCount;
 
-extern "C" {
-
 void RenderTrackMapTexture(TrackMap* map);
 
 void InitTrackMapCircle(void) {
@@ -617,5 +615,3 @@ void RenderTrackMapTexture(TrackMap* map) {
     SetFogEnabled(old);
     SetRenderToTexture(-2, 0);
 }
-
-}  // extern "C"

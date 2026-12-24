@@ -21,7 +21,7 @@ inline TireSound::TireSound(CarBody* car) {
 }
 
 
-extern "C" TireSound* CreateTireSound(CarBody* car) { return new ("tiresnd") TireSound(car); }
+TireSound* CreateTireSound(CarBody* car) { return new ("tiresnd") TireSound(car); }
 
 TireSound::~TireSound(void) {
     if (squeal) {

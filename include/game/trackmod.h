@@ -35,7 +35,6 @@ protected:
     }
 };
 
-extern "C" {
 void CalculateBillboardFrame(ValMatrix* billboard_frame);
 TrackMod* CreateGenericTrackModifier(void);
 TrackMod* CreatePointFacingHandler(void);
@@ -56,6 +55,5 @@ TrackMod* CreatePinkTriangleManager(void);
 TrackMod* CreateFacingTestTrackModifier(void);
 TrackMod* CreateScrollingTrackModifier(void);
 void NormalizeVec3(ValVec3* v);
-}
 
 #endif

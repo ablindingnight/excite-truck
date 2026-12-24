@@ -51,17 +51,12 @@ struct TNode {
 #include "game/clamp01.h"
 #include "game/sunflare.h"
 
-extern "C" {
 struct BoneCmd;
-}
 
-extern "C" {
 u8* GetTObjData(TObj* track_obj);
 int IsFaceFacingCamera(const ValMatrix* face_frame);
 void DrawTrackModelTree(TNode* n);
-}
 
-extern "C" {
 inline void CopyTrackVertex(TVtx* dst, const TVtx* src) { *dst = *src; }
 
 inline void CopyVector3Components(f32* dst, const ValVec3& src) {
@@ -73,7 +68,6 @@ inline void CopyVector3Components(f32* dst, const ValVec3& src) {
 inline f32 TrackAtan2(f32 y, f32 x) { return atan2(y, x); }
 
 inline void NormalizeVec3(ValVec3* v) { PSVECNormalize(v, v); }
-}
 
 static inline f32 MidOf(f32 lo, f32 hi, f32 s) {
     f32 d = hi - lo;
@@ -698,7 +692,6 @@ public:
 
 // One scrolling-texture model (0x10).
 
-extern "C" {
 // Billboard frame facing the camera, upright.
 void CalculateBillboardFrame(ValMatrix* billboard_frame) {
     ValMatrix* cam = GetCameraMatrix();
@@ -767,7 +760,6 @@ TrackMod* CreatePinkTriangleManager(void) { return new ("PinkTriangle") PinkTria
 TrackMod* CreateFacingTestTrackModifier(void) { return new ("FacingTest") FacingTestTMH; }
 
 TrackMod* CreateScrollingTrackModifier(void) { return new ("Scrolling") ScrollingTMH; }
-}
 
 FacingTestTMH::~FacingTestTMH(void) {}
 
@@ -789,7 +781,7 @@ GenericTMH::~GenericTMH(void) {}
 
 void GenericTMH::Draw(TObj* list) { DrawModels(list); }
 
-extern "C" inline void DrawTrackModelTree(TNode* n) {
+inline void DrawTrackModelTree(TNode* n) {
     if (n) {
         DrawTrackModelTree(n->left);
         mrModelDraw(n->obj->model);

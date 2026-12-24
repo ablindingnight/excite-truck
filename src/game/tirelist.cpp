@@ -15,8 +15,6 @@ struct Tire {
 
 Tire* gTireArray;
 
-extern "C" {
-
 void InitializeTireList(void) {
     gTireArray = new ("tire_list") Tire[32];
     for (int i = 0; i < 32; i++) {
@@ -28,5 +26,3 @@ void FreeTireList(void) {
     delete[] gTireArray;
     gTireArray = 0;
 }
-
-}  // extern "C"
