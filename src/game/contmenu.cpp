@@ -21,6 +21,7 @@
 #include "game/menustate.h"
 #include "game/keycode.h"
 #include "game/joy.h"
+#include "game/contmenu.h"
 
 
 // MenuItem: game/menu.h.

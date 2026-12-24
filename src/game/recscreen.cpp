@@ -6,6 +6,9 @@
 #include "game/mem.h"
 #include "game/widgetwin.h"
 #include "game/stats.h"
+#include "game/achview.h"
+#include "game/frname.h"
+#include "game/carpick.h"
 
 struct HighScore;
 #include <string.h>
@@ -49,9 +52,6 @@ void SaveRecordsMenuIndex(struct Window*) { gRecordsMenuIndex = UIGetMenuIndex()
 
 void RestoreRecordsMenuIndex(void) { UISetMenuIndex(gRecordsMenuIndex); }
 
-void MenuDoAchievementsViewer(void);
-void RunStuntRecordsScreen(void);
-void RunTimeRecordsScreen(void);
 
 // Records menu: achievements, tricks or times until backed out.
 void HandleRecordsMenu(void) {

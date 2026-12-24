@@ -22,6 +22,7 @@
 #include "game/menustate.h"
 #include "game/evemode.h"
 #include "game/eventpath.h"
+#include "game/carpick.h"
 
 
 // One cup name in the header.

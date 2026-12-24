@@ -59,6 +59,7 @@
 #include "game/tutmenu.h"
 #include "game/uioptions.h"
 #include "game/unlocks.h"
+#include "game/chalpath.h"
 
 struct gArtSet;
 
@@ -621,7 +622,6 @@ extern "C" {
 int ShowMainMenu(void);
 int ShowCareerDifficultyMenu(void);
 int ShowChallengeDifficultyMenu(void);
-void MenuDoChallengeMode(int arg);
 
 // Demo main menu loop: dispatches the demo menu's choices until the title screen is left.
 void MenuDoDemo(void) {

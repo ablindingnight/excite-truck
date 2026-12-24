@@ -43,6 +43,7 @@
 #include "game/sessionscreen.h"
 #include "game/keycode.h"
 #include "game/pathcareer.h"
+#include "game/chalpath.h"
 
 
 

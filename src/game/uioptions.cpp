@@ -36,6 +36,7 @@
 #include "game/menuwidget.h"
 #include "game/menuwidget_inl.h"
 #include "game/carlayout.h"
+#include "game/contmenu.h"
 
 #include "game/menustate.h"
 
@@ -48,7 +49,6 @@
 #include "game/unlkmenu.h"
 
 extern "C" {
-void MenuDoControlUnified(void);
 int ConfirmEraseBody(int unused);
 int AreSpecialIconsUnlocked(void);
 }

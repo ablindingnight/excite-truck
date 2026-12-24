@@ -6,6 +6,7 @@
 #include "game/credits.h"
 #include "game/uiapi.h"
 #include "game/keybd.h"
+#include "game/evpath.h"
 
 class Window;
 #include "game/difficulty.h"

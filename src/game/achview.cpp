@@ -40,6 +40,8 @@
 #include "game/vec3_inl.h"
 #include "game/uicontext.h"
 #include <math.h>
+#include "game/achview.h"
+#include "game/evpath.h"
 
 
 // Interface of UIObjectsImpl (uiobjs.cpp).
@@ -93,7 +95,6 @@ struct TrophySizes {
 extern const TrophySizes gTrophySizes = {0.75f, 0.8f, 0.85f, 0.95f, 1.0f};
 extern const MenuDesc gTrophyPopupMenu = {"ep_trophy.lyt", 0, 0, 0, 0};
 
-extern u8 gAchievementDemo;     // demo: show every category one step ahead
 extern f32 gTrophyAngle;     // trophy spin angle
 extern ValVec3 gTrophyViewDir;  // smoothed view direction
 extern const f32 kTrophyViewFov;

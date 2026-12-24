@@ -22,6 +22,7 @@
 #include "game/caricontable.h"
 #include "game/gamedb.h"
 #include "game/menustate.h"
+#include "game/frname.h"
 
 
 
