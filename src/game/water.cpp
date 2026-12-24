@@ -167,8 +167,6 @@ Skybox* gWaterSkybox;
 f32 lbl_8055FB04;
 WaterBase* gWaterSystems[4];
 
-extern "C" {
-
 u32 ParseWaterColor(const char* text, u32 def) {
     int r = 0;
     int g = 0;
@@ -287,11 +285,8 @@ void FreeWaterSystems(void) {
         gSurfWaveModel = -1;
     }
 }
-}
 
 inline WaterBase::~WaterBase(void) {}
-
-extern "C" {
 
 int HasWater(void) { return gWaterSystems != 0; }
 
@@ -313,7 +308,6 @@ void ReflectWaterCamera(const ValMatrix* cam, f32 fov) {
         gWaterSystems[v]->Reflect(cam, fov);
     }
 }
-}
 
 void EnvBase::Mirror(ValMatrix* out, const ValMatrix* in, const ValVec3& up) {
     *out = *in;
@@ -324,7 +318,7 @@ void EnvBase::Mirror(ValMatrix* out, const ValMatrix* in, const ValVec3& up) {
     out->pos.y = out->pos.y + 2.0f * waterHeight;
 }
 
-extern "C" EnvBase* CreateWaterEnvMap(void) {
+EnvBase* CreateWaterEnvMap(void) {
     EnvBase* e = new ("waterenvmap") WaterEnvMap;
     if (e && !e->IsValid()) {
         delete e;
@@ -458,11 +452,11 @@ WaterEnvMap::~WaterEnvMap(void) {
     }
 }
 
-extern "C" inline void CopySkyboxRotation(Mat3* out, const Mat3* in) { *out = *in; }
+inline void CopySkyboxRotation(Mat3* out, const Mat3* in) { *out = *in; }
 
-extern "C" inline void AdjustEnvMapFov(f32* fov) {}
+inline void AdjustEnvMapFov(f32* fov) {}
 
-extern "C" inline void DrawEnvMapSun(const Skybox* skybox, const ValMatrix* view, f32 scale) {
+inline void DrawEnvMapSun(const Skybox* skybox, const ValMatrix* view, f32 scale) {
     if (skybox->sun == -2) {
         return;
     }
@@ -552,8 +546,6 @@ void WaterEnvMap::Render(const ValMatrix* cam, f32 fov) {
     SetRenderCamera(&save);
 }
 
-extern "C" {
-
 WaterBase* CreateWaterSystem(void) {
     WaterBase* w = new ("water_quad") WaterSystem;
     if (w && !w->IsValid()) {
@@ -561,7 +553,6 @@ WaterBase* CreateWaterSystem(void) {
         w = 0;
     }
     return w;
-}
 }
 
 /* Helper names and scoped auto-inline setting unproven. */
@@ -624,7 +615,7 @@ void WaterSystem::Reflect(const ValMatrix* cam, f32 fov) {
     }
 }
 
-extern "C" u32 ArgbToRgba(u32 color) {
+u32 ArgbToRgba(u32 color) {
     u32 a = (color >> 24) & 0xFF;
     u32 r = (color >> 16) & 0xFF;
     u32 g = (color >> 8) & 0xFF;

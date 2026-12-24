@@ -23,7 +23,6 @@
 #include "game/soundsample.h"
 #include "game/voicesnd.h"
 
-extern "C" {
 extern MixerCaps gVoiceMixerCaps;
 extern int gVoiceUpdateCount;
 extern int gVoicePauseCount;
@@ -33,7 +32,6 @@ extern int gVoiceSoundPoolUsers;
 extern Pool* gVoiceSoundPool;
 
 extern SoundSample gSoundSamples[64];
-}
 
 class VoiceSound;
 
@@ -68,12 +66,10 @@ public:
     s32 lastTime;         // offset 0x8: last update time (ms)
 };
 
-extern "C" {
 extern VoiceSoundMixer* gVoiceSoundMixer;
 extern f32 gEffectsVolume;
 extern f32 gVoiceVolumeScale;
 SoundSample* FindSoundSample(const char* name);
-}
 
 // A voice: a stream played through one sound handle, or two (left and right) for stereo samples.
 class VoiceSound : public Sound {
@@ -272,7 +268,6 @@ public:
     u32 elapsed;          // offset 0x50
 };
 
-extern "C" {
 f32 gEffectsVolume = 1.0f;
 f32 gVoiceMasterVolume = 1.0f;
 f32 gVoiceVolumeScale = 1.0f;
@@ -302,8 +297,6 @@ s32 GetSoundSampleCount(void) {
 }
 
 SoundSample* GetSoundSample(int i) { return &gSoundSamples[i]; }
-
-}  // extern "C"
 
 // Voices are 0x54-byte blocks from a shared pool, created on first use and deleted with its last block.
 void* VoiceSound::operator new(size_t size, const char* tag) {
@@ -543,11 +536,9 @@ int VoiceSound::IsValid(void) { return stream0 != 0; }
 // Empties a sound's slot (the sound is being destroyed).
 void VoiceSoundMixer::FreeSlot(Sound* s, int slot) { voices[slot] = 0; }
 
-extern "C" {
 /* .bss owned by this unit (0x804892D0-0x80489BE0). */
 SoundSample gSoundSamples[64];  // the sample table
 MixerCaps gVoiceMixerCaps;        // Caps() result
-}
 
 /* Module statics (.sbss 0x8055EDF0-0x8055EE18, in address order); their constructors are this unit's __sinit. */
 int gVoiceUpdateCount;

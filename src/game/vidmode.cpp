@@ -12,7 +12,7 @@ VideoModeInfo gVideoModes[7] = {
 #include "dumpdata/gVideoModes.inc"
 };
 
-extern "C" VideoModeInfo* VidGetVideoModeInfo(int mode) {
+VideoModeInfo* VidGetVideoModeInfo(int mode) {
     if (mode >= 0 && mode < 7) {
         return &gVideoModes[mode];
     }

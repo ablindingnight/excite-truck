@@ -33,13 +33,13 @@
 
 // gameloop.cpp (these have C++ linkage).
 
-extern "C" {
-
 extern VolumeHandle* gVolumeDashHandle;
 extern int gVolumeDashSelection;
 extern ILayout *gVolumeDashLayout;
+extern "C" {
 extern int (*gVolumeDashKeyCallback)(int, int);
 extern void (*gVolumeDashDrawCallback)(void);
+}
 extern bool gVolumeDashOpen;
 extern float gVolumeDashStartMusicVolume, gVolumeDashStartEffectsVolume,
     gVolumeDashMusicVolume, gVolumeDashEffectsVolume, gVolumeDashLeftTime, gVolumeDashRightTime;
@@ -381,8 +381,10 @@ int HandleVolumeDashKey(int key) {
     }
     return 1;
 }
+extern "C" {
 extern int (*gVolumeDashKeyCallback)(int, int);
 extern void (*gVolumeDashDrawCallback)(void);
+}
 void SetVolumeDashCallbacks(int (*key_callback)(int, int), void (*draw_callback)(void)) {
     gVolumeDashKeyCallback = key_callback;
     gVolumeDashDrawCallback = draw_callback;
@@ -394,7 +396,6 @@ bool IsVolumeDashOpen(void) {
 }
 
 // The module's statics, the same trio as achview and others: tag, list terminator, marker.
-}  // extern "C"
 
 VolumeHandle* gVolumeDashHandle;
 int gVolumeDashSelection;

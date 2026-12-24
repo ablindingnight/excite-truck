@@ -255,7 +255,7 @@ const char* GetUnlockReason(const char* name) {
     return GetLocalizedString("EventPath:CONGRATULATIONS");
 }
 
-extern "C" BOOL IsUnlockAllEnabled(void) {
+BOOL IsUnlockAllEnabled(void) {
     return FALSE;
 }
 

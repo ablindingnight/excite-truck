@@ -306,8 +306,6 @@ public:
 };
 
 
-extern "C" {
-
 // Gets the 'VALT' resource and panics if its version is not 11; on the first fetch (ResourceGet's flag) it converts
 // the file in place. A missing file is a fatal error unless quiet.
 ValueTable* LoadValueTableFile(const char* name, int quiet) {
@@ -343,8 +341,6 @@ ValueNode* GetEmptyValueNode(void) {
     static ValueNodeStatic s_empty;
     return &s_empty;
 }
-
-}  // extern "C"
 
 // Swaps and relocates the node in place: stored offsets become pointers into the file. A value starting with '|' is
 // replaced by the localized string of that name; one starting with '~' has that first byte changed to 1.

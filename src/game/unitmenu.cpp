@@ -50,7 +50,7 @@ public:
     int* out;                   // offset 0x20
 };
 
-extern "C" void ShowUnitsMenu(void) {
+void ShowUnitsMenu(void) {
     bool kph = false;
     SyncOptionBool(5, "units", &kph);
     int units = kph != 0;

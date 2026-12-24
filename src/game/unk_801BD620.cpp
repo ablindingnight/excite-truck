@@ -175,7 +175,7 @@ typedef char SolverRowLaneCheck[
 
 // The unit's float constants are named objects defined after IntegrateCarDynamics, so that they are not folded: the
 // game adds 0 + 12 at run time.
-extern "C" const f32 kSolverZero, kSolverOne, kSolverSubstepCount, kSolverStepDuration, kSolverSubstepFraction,
+extern const f32 kSolverZero, kSolverOne, kSolverSubstepCount, kSolverStepDuration, kSolverSubstepFraction,
     kSolverGravity, kSolverLinearVelocityUpperBound, kSolverLinearVelocityLowerBound, kSolverAngularVelocityUpperBound,
     kSolverAngularVelocityLowerBound, kSolverHalf, kSolverSqrtTwo, kSolverNegativeOne, kSolverClutchTorqueScale,
     kSolverGearEngagementScale, kSolverEngineTorqueScale, kSolverInverseEngineInertia, kSolverBrakeRateScale,
@@ -186,9 +186,9 @@ extern "C" const f32 kSolverZero, kSolverOne, kSolverSubstepCount, kSolverStepDu
     kSolverHighSlipInverseSquareCoefficient, kSolverHighSlipInverseCoefficient, kSolverHighSlipConstant,
     kSolverSlipBlendSlope, kSolverSlipBlendThreshold;
 extern "C" {
-
 float abs_float_value(double x);  // fabsf wrapper
 float sqrt_float_value(double x);  // sqrtf wrapper (out of line in the original)
+}
 
 // Absolute value through a by-value f32 parameter (helper name unproven).
 static inline f32 ScalarAbs(f32 v) {
@@ -1909,5 +1909,3 @@ const f32 kSolverHighSlipInverseCoefficient = 0.79f;
 const f32 kSolverHighSlipConstant = 0.833f;
 const f32 kSolverSlipBlendSlope = -100.0f;
 const f32 kSolverSlipBlendThreshold = 2.68f;
-
-}  // extern "C"

@@ -32,8 +32,6 @@ u8 gLightningEnabled;  // lightning enabled
 WeatherState gWeatherStateData;
 WeatherDef gWeatherSettings;
 
-extern "C" {
-
 void ResetWeatherConditions(void) {
     gWeatherSettings.precip = 0;
     gWeatherSettings.hasFog = 0;
@@ -189,5 +187,3 @@ WeatherDef* GetWeatherDef(void) {
 }
 
 void ForceLightning(void) { gForceLightning = 1; }
-
-}  // extern "C"

@@ -5,10 +5,8 @@
 
 struct SoundSample;
 
-extern "C" {
 void CreateVoiceSoundMixer(void);
 s32 GetSoundSampleCount(void);
 SoundSample* GetSoundSample(int i);
-}
 
 #endif

@@ -3,13 +3,11 @@
 // valtable.cpp: loading and freeing .val value tables. Names are guesses.
 #include "game/common.h"
 
-extern "C" {
 ValueTable* LoadValueTableFile(const char* name, int quiet);
 ValueTable* LoadValueTable(const char* name);     // load a .val table; stops the game if it is missing
 ValueTable* TryLoadValueTable(const char* name);  // the same, but quiet if it is missing
 void FreeValueTable(ValueTable* table);
 ValueTable* ValueFileLoadHumanReadable(const char* name, const char*, const char*);
 ValueNode* GetEmptyValueNode(void);
-}
 
 #endif

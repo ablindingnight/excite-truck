@@ -116,7 +116,7 @@ public:
 }  // namespace
 
 
-extern "C" int UnlockMenuForward(int) { return AdvanceMenu(); }
+int UnlockMenuForward(int) { return AdvanceMenu(); }
 
 // Build the rating caption from the title buffer and its capacity.
 // The helper's original structure and name are unconfirmed.
@@ -125,7 +125,7 @@ static inline MenuItem MakeRatingLabel(const UnlockList& list) {
 }
 
 // Shows unlock.lyt: the rating caption and the unlockable list; Escape leaves.
-extern "C" void ShowUnlockMenu(void) {
+void ShowUnlockMenu(void) {
     UnlockList list;
     int arrows = 1;
     MenuItem items[] = {

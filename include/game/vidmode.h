@@ -5,8 +5,6 @@
 
 struct VideoModeInfo;
 
-extern "C" {
 VideoModeInfo* VidGetVideoModeInfo(int mode);
-}
 
 #endif
