@@ -2,6 +2,7 @@
 // distance from the camera, plus a single fading textured gate between two points.
 // Called by: tutorial, zone. Names are guesses.
 #include "game/common.h"
+#include "game/lightwall.h"
 #include "game/world.h"
 #include "game/tristrip.h"
 #include "game/mrender.h"

@@ -34,6 +34,7 @@ struct StatePacket;
 #include "game/carelem.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/obstacles.h"
 #include "game/phoblist.h"
 #include "game/memstream.h"
 #include "game/jumpcam.h"
@@ -78,7 +79,6 @@ struct StatePacket;
 
 extern "C" {
 int IsPlaybackFinished(void);
-void SampleFenceRopes(void);
 void UpdateDebugCamera(int player);
 void UpdateDamageSlots(void);
 void ReplayHeldEffects(void);
@@ -102,7 +102,6 @@ void LoadTrackSolution(void);
 void InitializeCornerPool(void);
 void StartTrackCollision(void);
   // camera manager start-up; the callee ignores the view count
-void InitObstacleParticles(void);
 void StopAllRumble(void);
 void DestroyCornerPool(void);
 void ReleaseSolGroups(void);
@@ -456,7 +455,6 @@ CollVolume* CreateMutablePhob(void) { return new ("MutablePhob") MutPhob; }
 CollVolume* BuildLocalPlayerCar(void);
 CollVolume* CreateTrailer(void);
 CollVolume* CreateBall(void);
-CollVolume* CreateTrackObstacle(void);
 CollVolume* CreatePanelVolume(void);
 
 PhobType gPhobTypes[] = {

@@ -9,6 +9,7 @@
 #include "game/rigid.h"
 #include "game/vecmul.h"
 #include "game/common.h"
+#include "game/obstacles.h"
 #include "game/model.h"
 #include "game/fence.h"
 

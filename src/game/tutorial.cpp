@@ -28,6 +28,7 @@ class IOverlayCmd;
 #include "game/lerpv2.h"
 #include "game/units.h"
 #include "game/common.h"
+#include "game/lightwall.h"
 #include "game/placecar.h"
 #include "game/layoutart.h"
 #include "game/interlude.h"
@@ -148,10 +149,6 @@ extern "C" {
 void SetLapBannerLine(const V2* pos, const V2* dir);
 
 }  // extern "C"
-extern "C" {
-void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2);
-}
-
 
 // A help page: its text and its optional overlay layout.
 struct HelpPage {
