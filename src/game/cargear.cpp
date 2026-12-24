@@ -47,7 +47,7 @@ public:
     virtual void Init(void) { gCarGears = new ("carelem") CarGear[gCarElemCount]; }
 };
 
-extern "C" void CreateCarGearMgr(void) { new ("carelmgr") CarGearMgr; }
+void CreateCarGearMgr(void) { new ("carelmgr") CarGearMgr; }
 
 void CarGear::Update(int car) { Fetch(car); }
 

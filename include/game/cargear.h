@@ -33,9 +33,7 @@ struct CarGear {
     Gear gears[7];  // offset 0x2C
 };
 
-extern "C" {
 void CreateCarGearMgr(void);
-}
 
 extern CarGear* gCarGears;
 

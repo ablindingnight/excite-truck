@@ -28,8 +28,6 @@ struct Boat {
 
 FixedSimpleArray<Boat, 32> gBoats;
 
-extern "C" {
-
 void LoadBoatData(void) {
     ValueTable* table;
     gBoats.count = 0;
@@ -88,5 +86,3 @@ void DrawBoats(void) {
         DrawWholeModel(boat.model, &frame);
     }
 }
-
-}  // extern "C"

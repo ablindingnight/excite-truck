@@ -5,8 +5,6 @@
 #include "game/callhook.h"
 
 
-extern "C" {
-
 void OnDtkInit(void) {}
 
 int CallFunctionPointer(void (*fn)(void)) {
@@ -19,5 +17,3 @@ int CallFunctionPointer(void (*fn)(void)) {
 void CallHooksBegin(void) {}
 
 void CallHooksEnd(void) {}
-
-}  // extern "C"

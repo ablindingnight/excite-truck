@@ -86,8 +86,6 @@ static inline void InitBoid(Boid* bird, const BoidDesc* d, const RVec3& pos) {
     ScaleVector(&bird->vel, bird->vel, speed);
 }
 
-extern "C" {
-
 inline Flock::Flock(ValueNode* node) {
     int i;
     models.Clear();
@@ -154,8 +152,6 @@ void FreeFlocks(void) {
     gBirdFlocks.Clear();
 }
 
-}
-
 inline void Flock::Init(void) {
     Boid* bird;
     BoidDesc desc;
@@ -179,8 +175,6 @@ inline void Flock::Init(void) {
         InitBoid(bird, &desc, pos);
     }
 }
-
-extern "C" {
 
 void InitBirdFlocks(void) {
     for (int i = 0; i < gBirdFlocks.count; i++) {
@@ -243,16 +237,12 @@ inline void UpdateBoid(Boid* bird, const RVec3* target) {
     bird->pos.AddScaled(bird->vel, dt);
 }
 
-}  // extern "C"
-
 inline void Flock::Update(void) {
     UpdateBoid(&lead, &pt);
     for (int j = 0; j < birds.Count(); j++) {
         UpdateBoid(birds.At(j), &lead.pos);
     }
 }
-
-extern "C" {
 
 void UpdateFlocks(void) {
     f32 now = gPhysicsTime;
@@ -266,7 +256,6 @@ void UpdateFlocks(void) {
     }
 }
 
-}
 // Draws each bird's model (the models are used in turn) facing along its velocity, with up as (0, 1, 0).
 inline void Flock::Draw(void) {
     Boid* bird;
@@ -293,11 +282,8 @@ inline void Flock::Draw(void) {
     }
 }
 
-extern "C" {
 void DrawBirds(void) {
     for (int i = 0; i < gBirdFlocks.count; i++) {
         gBirdFlocks[i]->Draw();
     }
 }
-
-}  // extern "C"

@@ -44,7 +44,7 @@ public:
 
 CarElem* gCarElems;
 
-extern "C" void CreateCarElemMgr(void) { new ("carelmgr") CarElemMgr; }
+void CreateCarElemMgr(void) { new ("carelmgr") CarElemMgr; }
 
 void CarElem::Update(int car) { Fetch(car); }
 

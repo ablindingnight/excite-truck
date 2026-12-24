@@ -20,8 +20,6 @@ struct AlarmEvent {
 AlarmEvent* gAlarmEvents;
 s32 gAlarmEventCount;
 
-extern "C" {
-
 void InitializeAlarmEvents(void) {
     gAlarmEvents = new ("alarm_event") AlarmEvent[64];
     gAlarmEventCount = 0;
@@ -48,5 +46,3 @@ void ProcessAlarmEvents(void) {
         }
     }
 }
-
-}  // extern "C"

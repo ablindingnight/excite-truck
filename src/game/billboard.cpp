@@ -9,8 +9,6 @@
 #include "game/billboard.h"
 
 
-extern "C" {
-
 int BeginBillboards(int n) { return BeginTriStrip(n * 4); }
 
 void EndBillboards(void) { EndTriStrip(); }
@@ -39,5 +37,3 @@ void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z) {
         }
     }
 }
-
-}  // extern "C"

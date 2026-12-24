@@ -14,8 +14,6 @@ static AssocEntry gAssocEntries[16];
 s32 gAssocEntryCount;
 s32 lbl_8055E8DC;
 
-extern "C" {
-
 void ResetAssocEntries(void) {
     gAssocEntryCount = 0;
     lbl_8055E8DC = 0;
@@ -49,5 +47,3 @@ void RemoveAssocValue(void* value) {
         }
     }
 }
-
-}  // extern "C"

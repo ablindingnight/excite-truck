@@ -32,8 +32,6 @@ u8 gRivalsEnabled;   // rivals enabled
 s32 gRivalRatingThreshold;  // rating threshold
 u8 gInterludeOption;
 
-extern "C" {
-
 int AreRivalsEnabled(void) { return gRivalsEnabled; }
 
 void AssignRivalCars(void) {
@@ -58,5 +56,3 @@ void AssignRivalCars(void) {
         }
     }
 }
-
-}  // extern "C"

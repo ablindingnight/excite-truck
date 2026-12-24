@@ -18,8 +18,6 @@ static inline void Fix(T*& p, u32 base) {
     }
 }
 
-extern "C" {
-
 void FixMeshHeaders(PSysDesc* m, u32 base) {
     Fix(m->verts, base);
     Fix(m->edges, base);
@@ -60,5 +58,3 @@ CarMesh* LoadCarMesh(const char* name) {
 }
 
 void ReleaseCarMesh(CarMesh* mesh) { ReleaseResource(mesh); }
-
-}  // extern "C"
