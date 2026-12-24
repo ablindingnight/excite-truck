@@ -34,7 +34,7 @@ inline void Mat3SetEulerOuter(Mat3* m, f32 x, f32 y, f32 z) {
     Mat3Mul(m, m, &t);
 }
 
-extern "C" inline void ApplyEulerAngles(Mat3* out, const ValVec3* a) { Mat3SetEulerOuter(out, a->x, a->y, a->z); }
+inline void ApplyEulerAngles(Mat3* out, const ValVec3* a) { Mat3SetEulerOuter(out, a->x, a->y, a->z); }
 
 // Turns m by the angles a around the outer axes (TurnEuler turns around m's own). Name unproven.
 inline void TurnOuter(Mat3* m, const ValVec3& a) {
