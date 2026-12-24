@@ -6,6 +6,7 @@
 // Talks to: ilresmgr and idealres (line data); used by aicar, deity, aiobst.
 #include "game/mem.h"
 #include "game/common.h"
+#include "game/ilresmgr.h"
 #include "game/physics.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -20,11 +21,6 @@
 #include "game/ptrint.h"
 #include "game/v2ops.h"
 #include "game/floatops.h"
-
-extern "C" {
-void LoadRacingLines(void);
-void FreeRacingLines(void);
-}
 
 
 

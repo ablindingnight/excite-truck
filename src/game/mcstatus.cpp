@@ -7,6 +7,7 @@
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/mcstatus.h"
 #include "game/mcdialog.h"
 #include "game/gtext.h"
 #include "game/image.h"

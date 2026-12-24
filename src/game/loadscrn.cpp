@@ -2,6 +2,7 @@
 // over its duration. Names are guesses apart from the layout name.
 #include "game/loading.h"
 #include "game/common.h"
+#include "game/loadscrn.h"
 #include "game/uidraw.h"
 #include "game/res.h"
 #include "game/musicplr.h"

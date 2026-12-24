@@ -4,6 +4,7 @@
 // Talks to: valtable, idealres.
 #include <string.h>
 #include "game/common.h"
+#include "game/lineinfo.h"
 #include "game/mem.h"
 #include "game/valtable.h"
 #include "game/log.h"

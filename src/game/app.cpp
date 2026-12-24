@@ -15,6 +15,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "game/common.h"
+#include "game/mcstatus.h"
 #include "game/controls.h"
 #include "game/res.h"
 #include "game/eve.h"
@@ -59,14 +60,12 @@ void UnlocksInit(void);
 
 extern "C" {
 
-void InstallMemCardDialogs(void);
 void ZoneInit(void);
 void OnAppInit(void);
 void OnAppMemCardCallbacksSet(void);
 
 void OnAppShutdown(void);
 void ZoneShutdown(void);
-void RemoveMemCardDialogs(void);
 void fn_8000D878(void);
 
 void NetworkInit(void);

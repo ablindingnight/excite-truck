@@ -5,6 +5,7 @@
 // Talks to: res, idealline, lineinfo.
 #include "game/byteswap.h"
 #include "game/common.h"
+#include "game/lineinfo.h"
 #include "game/idealres.h"
 
 #include "game/res.h"
@@ -18,11 +19,6 @@
 #include "game/ease.h"
 #include "game/mathutil.h"
 #include <math.h>
-
-extern "C" {
-LineInfo* GetLineInfoByName(const char* name);
-void FreeLineInfo(LineInfo* line_info);
-}
 
 #include "game/resext.h"
 

@@ -11,6 +11,7 @@ struct RaceSetup;
 #include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/ilresmgr.h"
 #include "game/idealres.h"
 #include "game/mathutil.h"
 #include "game/res.h"
