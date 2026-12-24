@@ -101,12 +101,6 @@ struct ViewCam {
 #include "game/stub6.h"
 
 extern "C" {
-
-
-// overlay.cpp / escape.cpp / replay.cpp / raceload.cpp (C++ linkage; this part of the file sits in an extern "C" block)
-extern "C++" {
-}
-
 int HandleTedashKey(int key);
 }
 
