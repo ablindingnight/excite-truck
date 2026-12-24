@@ -32,7 +32,7 @@
 #include "game/safedelete.h"
 
 
-extern "C" void FreeU16Array(s16** p);
+void FreeU16Array(u16** p);
 
 #include "game/simplearray.h"
 #include "game/haschild.h"
@@ -61,7 +61,7 @@ struct BlockAlloc {
         }
         blocks.count = 0;
     }
-    ~BlockAlloc(void) { FreeU16Array(&pool); }
+    ~BlockAlloc(void) { FreeU16Array((u16**)&pool); }
     IdxBlock<T>* Get(void) {
         IdxBlock<T>* b = 0;
         if (blocks.HasRoom()) {

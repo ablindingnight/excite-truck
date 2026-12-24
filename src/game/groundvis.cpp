@@ -125,8 +125,7 @@ struct GroundView {
 static f32 gGroundLodDistances[8];      // LOD switch distances
 static GroundView gGroundView;
 
-// C name: gmat.cpp declares it with s16** (its pool's type), so the two only meet under the C name.
-extern "C" void FreeU16Array(u16** p);
+void FreeU16Array(u16** p);
 
 // Forward declarations for the inline quadtree helpers below.
 void AllocGroundWeightTable(int n);
