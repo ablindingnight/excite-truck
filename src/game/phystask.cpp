@@ -24,6 +24,8 @@
 #include "game/psys.h"
 #include "game/random.h"
 #include "game/ball.h"
+#include "game/boostman.h"
+#include "game/dmginfo.h"
 
 struct StatePacket;
 #include "game/sphcoll.h"
@@ -81,7 +83,6 @@ struct StatePacket;
 extern "C" {
 int IsPlaybackFinished(void);
 void UpdateDebugCamera(int player);
-void UpdateDamageSlots(void);
 void ReplayHeldEffects(void);
 void ProcessAlarmEvents(void);
 void CollidePhobs(CollVolume** list, int n);
@@ -94,11 +95,9 @@ void InitializeCollisionSoundManager(void);
 void InitializeTireList(void);
 void OnRacePhysicsInit(void);
 void InitializeAlarmEvents(void);
-void InitializeDamageInfo(void);
 void LoadGarageValues(void);
   // deity.cpp
 void LoadSoEvents(void);
-void CreateBoostManager(void);
 void LoadTrackSolution(void);
 void InitializeCornerPool(void);
 void StartTrackCollision(void);
@@ -106,19 +105,16 @@ void StartTrackCollision(void);
 void StopAllRumble(void);
 void DestroyCornerPool(void);
 void ReleaseSolGroups(void);
-void ClearBoostManager(void);
 void SoEventEnd(void);
 void FreeTireList(void);
 void OnRacePhysicsCleanup(void);
 void FreeGarageTweak(void);
-void FreeDamageInfo(void);
 void FreeAlarmEvents(void);
 void UninstallCollisionSoundHandlers(void);
 void SetGameSolGroup(SolGroup* group);
 void ClearAlarmEvents(void);
 void ResetCollisionSounds(void);
 void EnableTrackCollision(void);
-void InitializeDamageSlots(void);
 }
 
 

@@ -52,6 +52,7 @@
 #include "game/corner.h"
 #include "game/nearzero.h"
 #include "game/betarace.h"
+#include "game/boostman.h"
 
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
@@ -844,7 +845,6 @@ extern "C" {
 f32 GetLandingAirTimeBoostFactor(void);
 f32 GetLandingBoostTime(void);
 int HasCarReachedJumpAirTime(CarBody* car);
-int IsCarInBoostArea(s32 id);
 }
 
 extern "C" {

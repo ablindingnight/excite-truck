@@ -16,6 +16,7 @@
 #include "game/fire.h"
 #include "game/birds.h"
 #include "game/cartags.h"
+#include "game/boostman.h"
 
 struct RaceSetup;
 #include "game/amaster.h"
@@ -61,7 +62,6 @@ struct EfxGlobals {
 // CarInfo: game/carinfo.h (GetCarInfo; was a local CarDef view).
 
 extern "C" {
-void DrawBoostAreas(void);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 
 void InitializeSparkEffects(void);

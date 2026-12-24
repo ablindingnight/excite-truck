@@ -32,12 +32,11 @@
 #include "game/weather.h"
 #include "game/carbody.h"
 #include "game/memstream.h"
+#include "game/assoc.h"
 
 extern "C" {
 void OnPhysicsInit(void);
 void OnPhysicsShutdown(void);
-void ResetAssocEntries(void);
-void ShutdownAssocTable(void);
 }
 
 struct RaceMode {

@@ -6,6 +6,7 @@
 #include "game/mem.h"
 #include "game/physics.h"
 #include "game/idealline.h"
+#include "game/assoc.h"
 
 #include "game/vecmul.h"
 #include "game/common.h"
@@ -41,12 +42,6 @@
 #include "game/vec3_inl.h"
 #include "game/v2ops.h"
 #include "game/floatops.h"
-
-extern "C" {
-
-void AddAssocEntry(void* l, int car, int a);  // register listener
-void RemoveAssocValue(void* value);                  // unregister listener
-}
 
 extern "C" inline void SetRMtxIdentity(ValMatrix* m) {
     m->Identity();

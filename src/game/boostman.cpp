@@ -29,6 +29,7 @@
 #include "game/plainvec.h"
 #include "game/mathutil.h"
 #include <math.h>
+#include "game/boostman.h"
 
 
 

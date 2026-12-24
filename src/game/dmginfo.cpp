@@ -7,6 +7,7 @@
 #include "game/moduletag.h"
 #include "game/carbody.h"
 #include "game/mathutil.h"
+#include "game/dmginfo.h"
 
 
 struct DmgInfoSlot {

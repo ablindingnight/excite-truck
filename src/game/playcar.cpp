@@ -11,6 +11,7 @@
 #include "game/physreplay.h"
 #include "game/physdriver.h"
 #include "game/aidriver.h"
+#include "game/assoc.h"
 
 class CarBody;
 #include "game/mem.h"
@@ -975,7 +976,6 @@ RVec3* fn_8018AE5C(CarBody* car);
 // Kept private until tutorial's TCar view shares CarBody's type.
 // Kept private until tutorial's TCar view shares CarBody's type.
 f32 fn_8018AE54(CarBody* );
-void* FindAssocEntry(s32 a, s32 b);
 
 
 // The player driver's frame: reads the controller into steering, throttle, brake and clutch, applies the

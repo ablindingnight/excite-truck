@@ -2,6 +2,7 @@
 // insert and remove-by-value. Called by: ball, physics, playcar. Names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/assoc.h"
 
 struct AssocEntry {
     s32 a;        // offset 0x0
