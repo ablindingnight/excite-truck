@@ -16,9 +16,7 @@ struct CarTint;
 #include "game/blendpair.h"
 #include "game/halfblack.h"
 
-extern "C" {
 void OnDebugCarLightRead(void);
-}
 
 
 struct DbgLog {

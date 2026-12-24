@@ -11,8 +11,6 @@
 static Updatable* gUpdateList[16];
 s32 gUpdateListCount;
 
-extern "C" {
-
 void ClearUpdateList(void) { gUpdateListCount = 0; }
 
 void DeleteAllUpdatables(void) {
@@ -21,11 +19,6 @@ void DeleteAllUpdatables(void) {
     }
     gUpdateListCount = 0;
 }
-
-
-}  // extern "C"
-
-extern "C" {
 
 void RegisterUpdatable(Updatable* updatable) { gUpdateList[gUpdateListCount++] = updatable; }
 
@@ -54,5 +47,3 @@ void UpdateUpdatables(void) {
         gUpdateList[i]->Update();
     }
 }
-
-}  // extern "C"

@@ -68,7 +68,7 @@ StringList::~StringList(void) {
 }
 
 // Appends a string (cut to item length - 1 characters) with its flag; does nothing when the list is full.
-extern "C" void StringListAdd(StringList* list, const char* text, int flag) {
+void StringListAdd(StringList* list, const char* text, int flag) {
     if (list->used < list->count) {
         strncpy(list->items[list->used], text, list->len);
         int last = list->len - 1;
@@ -93,7 +93,7 @@ char* StringList::Get(int i, int* flag) const {
 }
 
 // Not in the shipped game (stripped by the linker); kept for its string.
-extern "C" void StringListCheck(StringList* list, int i) {
+void StringListCheck(StringList* list, int i) {
     if (i >= list->used) {
         DebugPrint("Entry %d does not exist", i);
     }

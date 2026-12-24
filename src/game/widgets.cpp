@@ -84,7 +84,6 @@ typedef char BindingSize16[sizeof(Binding) == 16 ? 1 : -1];
 struct gxCanvas;
 // Prefix only. Factory allocation is 0x368 for StaticText and 0x374 for CustomText.
 // String storage starts at +0x268; its declared capacity and the unknown fields remain unproved.
-extern "C" {
 void DrawTabBoxBackground(float x, float y, float width, float height);
 void SelectNextNavItem(BottomBar* f);
 void UpdateNavigationSelection(BottomBar* f);
@@ -129,7 +128,6 @@ void UpdateWidgetBounds(UILabel* self);
 
 
 
-}
 
 
 
@@ -140,37 +138,23 @@ void UpdateWidgetBounds(UILabel* self);
 
 
 
-
-
-
-
-extern "C" {
 void CopyClipBounds(const gxCanvas* self, gxClipRect* out);
 void SetBoundsFromRect(gxCanvas* self, const gxClipRect* in);
 void ClampBoundsToRegion(gxCanvas* self, int left, int top, int right, int bottom);
-}
-
-extern "C" {
 
 void UpdateNumericDisplay(IntNumeric* self);
 void UpdateNumericDisplay(IntNumeric* self);
-}
 
 
 
 
 
-
-extern "C" {
 
 int MakeWidgetToken(int x, int y);
 void UpdateChoiceWidgetText(Multi* self);
-}
 
 
-extern "C" {
 void UpdateChoiceWidgetText(Multi* self);
-}
 
 
 
@@ -189,18 +173,14 @@ static inline void SetListViewport(ListViewport* view, int position) {
 static inline void SetListViewportValue(int position, ListViewport* view) {
     SetListViewport(view, position);
 }
-extern "C" {
 void UpdateListSelection(ListBox* self);
 
 void UpdateListSelection(ListBox* self);
-}
 
 
 
 
-extern "C" {
 int MakeWidgetToken(int x, int y);
-}
 
 
 struct RotatingChoiceDescriptorNew {
@@ -212,13 +192,11 @@ struct RotatingChoiceDescriptorNew {
     float rx, ry, rz;
 };
 
-extern "C" {
 // Adds the input vector, turned by the pose's rotation, to the pose's position.
 static inline void ChoiceApplyOffsetNew(ValMatrix* pose, const Vec* input) {
     ValVec3 translated;
     MulVecM(&translated, input, pose->rot);
     AddVec3(&pose->pos, pose->pos, translated);
-}
 }
 
 // 10 times a fraction that falls from 1 to 0 over the 0.3 seconds after the stamp time.
@@ -234,17 +212,13 @@ static inline u32 ObservedArrowColor(const float* stamp) {
     int alpha = (int)Lerp(255.0f, 0.0f, fraction);
     return ((u32)alpha << 24) | 0x00ffffffu;
 }
-extern "C" {
-
 void DrawClippedImageV(gxCanvas* context, gArtSet* image, int x, int y, int height, int);
 void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int width, int);
 
 typedef UIContext CircularPoseTypedNew;
 
 
-extern "C" {
 u32 GetSelectionColor(BottomBar* self, int index);
-}
 
 void RefreshNavSelection(UIWidget*);
 
@@ -258,19 +232,17 @@ typedef char CycleListSize28_391[sizeof(CycleList) == 28 ? 1 : -1];
 // Observed initialized foreign address view only; no storage or original container ownership.
 
 
-extern "C" {void UpdateRollingRows(ButtonList* self);
+void UpdateRollingRows(ButtonList* self);
 // How far current is from low, as a fraction of the distance from low to high (absolute values).
 static inline float BandFraction(float current, float low, float high) {
     float extent = high - low;
     float offset = current - low;
     return (float)AbsD(offset) / (float)AbsD(extent);
 }
-}
 
 
 void DrawTabFrame(gArtSet* image, float x, float y, float width, float height);
 void UpdateViewportDimensions(ModelWidget* widget, float dt);
-}
 struct ModelAxisRangeNew {
     float minimum, maximum;
     inline float Span() const { return maximum - minimum; }
@@ -290,42 +262,27 @@ inline float ModelFitBoundsNew::RadiusNew() const {
 
 
 
-extern "C" {
-
 void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int width, int);
-}
 
 
 
 
-extern "C" {
 void UpdateViewportDimensions(ModelWidget* widget, float dt);
-}
 
-
-
-extern "C" {
 
 
 void LockSelectionPrefix(BottomBar* self);
 void UnlockSelectionPrefix(BottomBar* self);
 int GetSelectionCount(BottomBar* self);
 int GetSelectionGroup(BottomBar* self, int index);
-}
-
-extern "C" {
 
 void UpdateFloatWidgetText(Numeric* self);
 void RefreshSpinCtlText(SpinCtl* self);
 void UpdateFormatWidgetText(SpinText* self);
 u32 GetSelectionColor(BottomBar* self, int index);
-}
 
-
-extern "C" {
 
 int CheckHitAreaBounds(Slider* self, int x, int y);
-}
 
 
 
@@ -339,27 +296,20 @@ struct KeyDetect {
 #ifdef __MWERKS__  // the Wii size: the pointers make it larger on a 64-bit PC
 typedef char KeyDetectSize28[sizeof(KeyDetect) == 28 ? 1 : -1];
 #endif
-extern "C" {
 extern KeyDetect gKeyDetect;
 int UpdateKeyDetect(int* result);
 void DrawTabBox(gArtSet* self, float x, float y, float width, float height);
-}
 
 
 struct RollingRow {
     float current, previous, target;
 };
-extern "C" {
-
 void ScrollRollingRows(ButtonList* self, int delta);
-}
 
 
-extern "C" {
 void InitTextBoxRotation(TextBox* self, float x, float y, float z);
 void SetAssetRotation(ControlButton* self, float x, float y, float z);
 void DrawTabBoxBackground(float x, float y, float width, float height);
-}
 
 typedef UIContext FullDrawStatePrefix;
 typedef char DrawContextSize60_Normal392[sizeof(FullDrawStatePrefix) == 60 ? 1 : -1];
@@ -367,32 +317,23 @@ typedef char DrawContextSize60_Normal392[sizeof(FullDrawStatePrefix) == 60 ? 1 :
 
 
 
-extern "C" {
-
 void DrawClippedImageV(gxCanvas* context, gArtSet* image, int x, int y, int height, int);
-}
 
-extern "C" {
 void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int width, int);
-}
 
 
 
-extern "C" {
 void InitColumnWidget(Column* self, int width, int height, UITable* list, int column, const char* font, int flags,
                       int value, int unused, int first, int second, int rowHeight, int third);
 static inline int InlineWidgetAbsolute(int value) {
     return value < 0 ? -value : value;
-}
 }
 
 
 static inline float InlineWidgetInterpolate(float first, float last, float position, float duration) {
     return first + (position / duration) * (last - first);
 }
-extern "C" {
 void UpdateRollingRows(ButtonList* self);
-}
 
 
 
@@ -468,46 +409,30 @@ virtual void Draw(void) {
 
 // Observed timed-image prefix: byte 0x264 is the fade direction, and 0x270 reverses angular motion.
 
-extern "C" {
 extern unsigned char gControlButtonHackWarned;
-}
 
 
-extern "C" {
 void DrawTabFrame(gArtSet* image, float x, float y, float width, float height);
-}
-
-extern "C" {
 
 void InitializeArtWidget(ArtWidget* self, int mode, const char* text, int index, void* value, int color,
                          bool nativeSize);
-}
 
 
 
 
-extern "C" {
 void SetAssetRotation(ControlButton* self, float x, float y, float z);
-}
 
-extern "C" {
 void InitTextBoxRotation(TextBox* self, float x, float y, float z);
-}
 
 
 
 
-extern "C" {
 void InitColumnWidget(Column* self, int width, int height, UITable* list, int column, const char* font, int flags,
                       int value, int unused, int first, int second, int rowHeight, int third);
-}
 
 
 
-extern "C" {
 int GetControlGroup(MenuState* self);
-
-}
 
 // A menu bar: the drop-down menus side by side, each with its label.
 struct MenuHitEntryNew {
@@ -519,16 +444,13 @@ struct MenuHitTableNew {
     int count;
 };
 
-extern "C" {
 void UpdateViewportDimensions(ModelWidget* widget, float dt);
-}
 
 
 
 
 
 
-extern "C" {
 void CopyClipBounds(const gxCanvas* self, gxClipRect* out) {
     *out = self->bounds;
 }
@@ -2353,7 +2275,7 @@ int UpdateKeyDetect(int* result) {
     }
     return 0;
 }
-extern "C" {int UpdateKeyDetect(int* result);}
+int UpdateKeyDetect(int* result);
 // Opens the "cancel.lyt" dialog (title "Set Control") and waits for a binding; when one is found (result -2) its text
 // becomes the widget's text. Focus is cleared afterwards.
 void CDetect::ReleasePrimary(int, int) {
@@ -2956,14 +2878,12 @@ int GetControlGroup(MenuState* self) {
     GamePanic("UICustomControl::GetGroup can't find group for %x!", group);
     return 0;
 }
-}  // extern "C"
 
 // MenuState::Finish (loadscrn and the menu states call it as a member): ends the running menu with result r.
 // Its shared class declaration is in game/menustate.h.
 
 void MenuState::Finish(int result) { SetWidgetWindowResult(result); }
 
-extern "C" {
 // Draws the menu grid cells, selection cursor, and item text onto the active canvas.
 // Menu grid (pull-down menu bar): a header bar, each column's label and, for the selected column, its list of entries.
 void MenuGrid::DrawCanvas(void* context) {
@@ -4949,7 +4869,6 @@ inline int CDetect::Frame(void) {
     int result = 0;
     if (hovered) result = 2;
     return result;
-}
 }
 
 // Allocation/offset guards for observed storage views, not recovered class declarations.

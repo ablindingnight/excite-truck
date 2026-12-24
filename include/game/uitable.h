@@ -14,7 +14,7 @@ struct EntryList {
     int count;            // offset 0x8
 };
 
-extern "C" TableEntry* GetTableEntry(EntryList* list, int i);
+TableEntry* GetTableEntry(EntryList* list, int i);
 
 // Shared actual owner710 declaration. Setter definitions remain out of line.
 class UITable {

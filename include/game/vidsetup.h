@@ -13,7 +13,6 @@ struct VideoModeInfo {
     u32 magic;         // offset 0x14
 };
 
-extern "C" {
 void InitVideo(int unused);
 void ShutdownVideo(void);
 void FinishVideoFrame(void);
@@ -23,7 +22,6 @@ int SetFogEnabled(int on);
 void VidInitGlare(int n);
 void VidSetGlarePower(int i, f32 power);
 void VidClearGlare(void);
-}
 
 extern s32 gLayoutWidth;
 extern s32 gLayoutHeight;

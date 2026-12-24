@@ -50,7 +50,6 @@ struct TrackMusicEntry {
     char song_name[0x40];
 };
 
-extern "C" {
 extern FixedSimpleArray<const char*, 128> gTrackMusicSongs;
 extern unsigned char gRaceMusicLoaded;
 extern unsigned char gPostRaceMusicLoaded;
@@ -184,9 +183,6 @@ void LoadTrackMusicSongs(void) {
     }
     ShuffleTrackMusic();
 }
-
-}  // extern "C"
-extern "C" {
 long FindFreeTrackMusicEntry(void) {
     TrackMusicEntry* e = GetTrackMusicEntries(IdentGetCurrentSlot());
     long i;
@@ -250,8 +246,7 @@ extern long gTrackMusicSongCount;
 extern long gTrackMusicSelection;
 extern long gTrackMusicPage;
 extern long gTrackMusicPageCount;
-}  // extern "C"
-extern "C" void SelectEventTrackMusic(void) {
+void SelectEventTrackMusic(void) {
     ValueNode *object = GetEvent(GetPhysicsRaceOpts()->event)->node;
     const char *name = object->GetString("name", "invalid_contest");
     long idx = GetContestSongIndex(name);
@@ -269,8 +264,6 @@ extern "C" void SelectEventTrackMusic(void) {
     }
     gTrackMusicIndex = idx;
 }
-extern "C" {
-
 void SetTrackMusicEntry(long arg0, const char *label, const char *name) {
     TrackMusicEntry* e = FindTrackMusicEntry(name);
     memset(e, 0, 4);
@@ -346,8 +339,7 @@ void ChangeTrackMusicSelection(long step) {
 
 extern unsigned char gTrackMusicDefaultAll;
 extern unsigned char gTrackMusicRandomAll;
-}  // extern "C"
-extern "C" void SaveTrackMusicChoice(void) {
+void SaveTrackMusicChoice(void) {
     ValueNode *ev;
     ClearMp3TrackRequest();
     if (gTrackMusicSelection == -2) {
@@ -369,7 +361,7 @@ extern "C" void SaveTrackMusicChoice(void) {
         gTrackMusicIndex = idx;
     }
 }
-extern "C" void DrawThreePartBar(ILayout *panel, const char *art_name, long first_picture, const GartElem *src) {
+void DrawThreePartBar(ILayout *panel, const char *art_name, long first_picture, const GartElem *src) {
     GartElem b;
     gArtSet* art;
     long i;
@@ -390,7 +382,6 @@ extern "C" void DrawThreePartBar(ILayout *panel, const char *art_name, long firs
     }
 }
   // ident.cpp
-extern "C" {
 void RegisterTrackMusicSaveData(void) {
     memset(&gTrackMusicSaveData, 0, sizeof(gTrackMusicSaveData));
     AddMemCardChunk('Tmus', 0, gTrackMusicSaveData, sizeof(gTrackMusicSaveData), 0);
@@ -408,9 +399,7 @@ void MarkRaceMusicReady(RaceSetup* setup) {
     MarkRaceMusicLoaded();
 }
 
-}  // extern "C"
-
-extern "C" void ShutdownTrackMusic(void) {
+void ShutdownTrackMusic(void) {
     SetMp3Volume(0.0f);
     ClearMp3TrackRequest();
     WaitForMp3TrackAbort();
@@ -421,7 +410,6 @@ extern "C" void ShutdownTrackMusic(void) {
     delete gTrackMusicGoalLineSound;
     gTrackMusicGoalLineSound = 0;
 }
-extern "C" {
 extern unsigned char gTrackMusicSongCountChanged;
 extern unsigned char gTrackMusicRequestSuppressionEnabled;
 extern long gTrackMusicRequestWindowStartTime;
@@ -494,9 +482,7 @@ long GetTrackMusicMode(void) {
  
 extern VolumeHandle* gTrackMusicVolumeHandle;
 extern long gTrackMusicRequestWindowStartTime;
-
-}  // extern "C"
-extern "C" void UpdateTrackMusic(unsigned char muted) {
+void UpdateTrackMusic(unsigned char muted) {
     long count;
     long loading;
     long busy;
@@ -567,34 +553,28 @@ extern "C" void UpdateTrackMusic(unsigned char muted) {
     }
     gTrackMusicMuted = muted;
 }
-extern "C" {
-
 void InitTrackMusicDash(void) {
     gTrackMusicLayout = LoadOverlayLayout("tmuslyt.val");
     gTrackMusicVolumeHandle = AllocateVolumeHandle("TrkMusDash");
 }
- 
-}  // extern "C"
-extern "C" void FreeTrackMusicDash(void) {
+void FreeTrackMusicDash(void) {
     FreeVolumeHandle(&gTrackMusicVolumeHandle);
     // The game calls the layout's deleting destructor. Written as a delete through the real type: an explicit call of
     // the first slot on a view class only destroyed it on the PC (Itanium splits complete/deleting dtors).
     delete gTrackMusicLayout;
     gTrackMusicLayout = 0;
 }
-extern "C" {
 extern int (*gTrackMusicKeyCallback)(int);
 extern void (*gTrackMusicDrawCallback)(void);
 void SetTrackMusicCallbacks(int (*key_callback)(int), void (*draw_callback)(void)) {
     gTrackMusicKeyCallback = key_callback;
     gTrackMusicDrawCallback = draw_callback;
 }
-}  // extern "C"
 
 // Draws the custom-course menu: a page of 10 names with their numbers, the cursor, the option buttons,
 // the page counter and the page arrows.
 /* Helper name unproven */
-extern "C" void DrawTrackMusicMenu(void) {
+void DrawTrackMusicMenu(void) {
     ValMatrix camera;
 
     if (gTrackMusicDrawCallback != 0) {
@@ -752,8 +732,6 @@ extern "C" void DrawTrackMusicMenu(void) {
     FlushDashDrawing();
     ResetTevAlpha();
 }
-extern "C" {
-
 extern void ChangeTrackMusicPage(long dir);
 extern void SaveTrackMusicChoice(void);
 int HandleTrackMusicKey(int key) {
@@ -788,8 +766,7 @@ int HandleTrackMusicKey(int key) {
 
 extern unsigned char gTrackMusicDefaultAll;
 extern unsigned char gTrackMusicRandomAll;
-}  // extern "C"
-extern "C" void UpdateTrackMusicMenu(void) {
+void UpdateTrackMusicMenu(void) {
     long mode;
     long count;
     ValueNode *object;
@@ -820,7 +797,7 @@ extern "C" void UpdateTrackMusicMenu(void) {
         gTrackMusicPage = 0;
     }
 }
-extern "C" void OpenTrackMusicMenu(void) {
+void OpenTrackMusicMenu(void) {
     long mode;
     ValueNode *object;
 
@@ -845,8 +822,6 @@ extern "C" void OpenTrackMusicMenu(void) {
         }
     }
 }
-extern "C" {
-
 void CloseTrackMusicMenu(void) {
     SetVolumeClamped(gTrackMusicVolumeHandle, 1.0f);
     ClearSoundPrimaryOnly();
@@ -863,14 +838,11 @@ extern long FindFreeTrackMusicEntry(void);
 
 // The module's statics: tag, list terminator, marker, then the two lists. The __sinit of
 // this unit and the two weak list dtors follow it (they sat at the head of uiapi's split).
-}  // extern "C"
 // ModuleTag comes from game/common.h (via game/ilayout.h).
 TrackMusicEntry gTrackMusicSaveData[kIdentitySlotCount * kTrackMusicEntriesPerIdentity];
 FixedSimpleArray<const char*, 128> gTrackMusicSongs;
 FixedSimpleArray<long, 128> gTrackMusicShuffle;
 char gRaceSongName[0x40];
-extern "C" {
-
 // The unit's .sbss (0x8055EEBC-0x8055EEF7).
 long gTrackMusicSongCount;
 unsigned char gTrackMusicSongCountChanged;
@@ -890,4 +862,3 @@ VolumeHandle* gTrackMusicVolumeHandle;
 unsigned char gRaceMusicLoaded;
 unsigned char gPostRaceMusicLoaded;
 unsigned char gPreRaceMusicLoaded;
-}  // extern "C"

@@ -9,8 +9,6 @@
 #include <revolution/OS/OSAlarm.h>
 #include "game/kernel.h"
 
-extern "C" {
-
 #include "game/callbacklist.h"
 
 extern u8 gRaceAbortRequested;
@@ -63,8 +61,6 @@ void ExitWithCallbacks(s32 exit_code) {
 
 /* .bss owned by this unit (0x8041D728-0x8041D78C): callback lists -1..3. */
 CallbackList gCallbackLists[5];
-
-}  // extern "C"
 
 /* .sbss owned by this unit (0x8055DF00-0x8055DF09). */
 u8 gRaceAbortRequested;

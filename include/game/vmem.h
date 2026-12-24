@@ -17,12 +17,12 @@ public:
     s32 size;  // offset 0x8
 };
 
-extern "C" {
 VirtualMemory* AllocateVirtualMemory(int n);
 VirtualMemory* VirtualMemoryCreate(int n);
+extern "C" {
 void fn_802E4C18(int);
 void fn_802E4C14(int);
-void CopyStringWithLimit(char* dst, const char* src, int n);
 }
+void CopyStringWithLimit(char* dst, const char* src, int n);
 
 #endif

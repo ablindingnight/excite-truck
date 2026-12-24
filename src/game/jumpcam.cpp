@@ -7,7 +7,7 @@
 #include "game/deity.h"
 
 // Address-only name kept private until the function has a proven role.
-extern "C" void SetJumpCamGlare(int , int );
+void SetJumpCamGlare(int , int );
 #include <string.h>
 #include "game/common.h"
 #include "game/jumpcam.h"

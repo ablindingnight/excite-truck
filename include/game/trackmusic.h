@@ -25,7 +25,6 @@ enum TrackMusicLimits {
 
 class RaceSetup;
 
-extern "C" {
 void RegisterTrackMusicSaveData(void);
 void InitTrackMusic(void);
 void MarkRaceMusicReady(RaceSetup* setup);
@@ -46,6 +45,5 @@ int HandleTrackMusicKey(int key);
 void UpdateTrackMusicMenu(void);
 void OpenTrackMusicMenu(void);
 void CloseTrackMusicMenu(void);
-}
 
 #endif

@@ -38,9 +38,6 @@ s32 gVideoMode;
 u8 lbl_8055FBA8;
 ClearColor gFogSettings;
 
-extern "C" {
-
-
 // Stores the mode and takes the screen size, canvas format and row stride (bytes a pixel times width) from its info;
 // the layout size is set to 640 by 480 on every call.
 void SetVideoMode(s32 mode) {
@@ -121,5 +118,3 @@ void VidSetGlarePower(int i, f32 power) { SetGlarePower(i, power); }
 void SetJumpCamGlare(int, int) { SetGlareForJumpCam(); }
 
 void VidClearGlare(void) { ClearGlareStreaks(); }
-
-}  // extern "C"

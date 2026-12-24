@@ -14,7 +14,6 @@ public:
 };
 typedef char UIContextSize60[sizeof(UIContext) == 60 ? 1 : -1];
 
-extern "C" {
 // Push borrows the mutable context until pop; the producer stores this pointer, not a copy.
 void AppendNodeToUIList(UIContext*);
 void PopUIContext(void);
@@ -24,7 +23,6 @@ void DeleteUIContext(UIContext*);
 UIContext* CreateIdentityUIContext(void);
 // Either input may alias out; the producer explicitly handles those cases.
 void CombineUIContexts(UIContext* out, const UIContext* l, const UIContext* r);
-}
 
 void UIContextBegin(void);
 void UIContextEnd(void);

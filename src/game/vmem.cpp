@@ -14,10 +14,10 @@ inline VirtualMemory::VirtualMemory(int n) {
 }
 
 extern "C" {
-
 void fn_802E4C14(int) {}
 
 void fn_802E4C18(int) {}
+}
 
 VirtualMemory* AllocateVirtualMemory(int n) { return new ("vmem") VirtualMemory(n); }
 
@@ -28,8 +28,6 @@ void CopyStringWithLimit(char* dst, const char* src, int n) {
 }
 
 void OnDebugCarLightRead(void) {}
-
-}  // extern "C"
 
 VirtualMemory::~VirtualMemory(void) {
     delete[] buf;

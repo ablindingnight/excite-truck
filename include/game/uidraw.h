@@ -5,7 +5,6 @@ struct GTextFont;
 // uidraw.cpp's functions, as it defines them.
 #include "game/common.h"
 
-extern "C" {
 void InitializeUIDrawingContext(void);
 void CleanupUIResources(void);
 void DrawScrollingRect(float x, unsigned long color, int flags, float y, float z, float w, float h, float speed,
@@ -36,6 +35,5 @@ void DrawTexturedQuad(float x, float y, float w, float h, long tex, float u0, fl
 char* FormatNumberWithCommas(char* buf, int size, u32 value);
 void UIDrawStrippedOverlay(void);
 extern u8 lbl_8055F024;
-}
 
 #endif

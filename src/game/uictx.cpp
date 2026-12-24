@@ -86,10 +86,8 @@ void UIContextBegin(void) {
     gUIContextTrackerPtr->top = gUIContextTrackerPtr->head;
 }
 
-extern "C" {
 cnode* GetNodeBelowTop(void);
 void PopUIContextNode(cnode* n);
-}
 
 // Pops any stack nodes still left (with a message) and frees the stack; the contexts themselves are not freed.
 void UIContextEnd(void) {
@@ -105,8 +103,6 @@ void UIContextEnd(void) {
     delete gUIContextTrackerPtr;
     gUIContextTrackerPtr = NULL;
 }
-
-extern "C" {
 
 // Returns the node below the top of the stack.
 cnode* GetNodeBelowTop(void) {
@@ -194,5 +190,3 @@ void CombineUIContexts(UIContext* out, const UIContext* l, const UIContext* r) {
     Mat3Mul(&out->xf.rot, &l->xf.rot, &r->xf.rot);
     AddVec3(&out->xf.pos, l->xf.pos, r->xf.pos);
 }
-
-}  // extern "C"

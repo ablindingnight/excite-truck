@@ -154,7 +154,7 @@ PartSys* gSplashParticles;         // splash emitter
 s32 lbl_8055F7FC;
 
 // Editing interface hooks; dead-stripped from the game but their strings remain.
-extern "C" void LoadFlatWaterSettings(ValueNode* node, WaterIface* w) {
+void LoadFlatWaterSettings(ValueNode* node, WaterIface* w) {
     GamePanic("water iface");
     GamePanic("Flat Water");
     node->GetReal("amplitude");
@@ -166,20 +166,19 @@ extern "C" void LoadFlatWaterSettings(ValueNode* node, WaterIface* w) {
     FindTrackEffectNode("flat_water");
 }
 
-extern "C" void LoadFlatWaterModel(void);
-extern "C" void UnloadFlatWaterModel(void);
-extern "C" void CheckWaterPoolSpacing(void);
-extern "C" void Load3DWaterPools(void);
-extern "C" void Free3DWaterPools(void);
-extern "C" void LoadShallowWater(void);
-extern "C" void FreeShallowWater(void);
-extern "C" void CreateWaterSplashParticles(void);
-extern "C" void FreeWaterSplashParticles(void);
-extern "C" void SplashCarInWater(EfxCar* car);
-extern "C" void SplashCars(const EfxEntry* car_entry, int n);
-extern "C" void OnWaterPoolsFreed(void);
+void LoadFlatWaterModel(void);
+void UnloadFlatWaterModel(void);
+void CheckWaterPoolSpacing(void);
+void Load3DWaterPools(void);
+void Free3DWaterPools(void);
+void LoadShallowWater(void);
+void FreeShallowWater(void);
+void CreateWaterSplashParticles(void);
+void FreeWaterSplashParticles(void);
+void SplashCarInWater(EfxCar* car);
+void SplashCars(const EfxEntry* car_entry, int n);
+void OnWaterPoolsFreed(void);
 
-extern "C" {
 int IsWaterPoolVisible(WaterPool* pool);
 void GetWaterPoolSphere(WaterPool* pool, ValVec3* center, f32* radius);
 void UpdateWaterPool(WaterPool* pool);
@@ -249,9 +248,7 @@ void DrawWaterPools(void) {
     }
 }
 
-}  // extern "C"
-
-extern "C" void OnWaterPoolsFreed(void) {}
+void OnWaterPoolsFreed(void) {}
 
 WaterIface::~WaterIface(void) { Close(); }
 
@@ -263,7 +260,7 @@ static f32 RippleDamp(f32 a, f32 b) {
     return d + 0.1f;
 }
 
-extern "C" void SplashCars(const EfxEntry* car_entry, int n) {
+void SplashCars(const EfxEntry* car_entry, int n) {
     f32 far = 2500.0f;
     if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {
         return;
@@ -283,7 +280,7 @@ extern "C" void SplashCars(const EfxEntry* car_entry, int n) {
     }
 }
 
-extern "C" void LoadFlatWaterModel(void) {
+void LoadFlatWaterModel(void) {
     f32 period = 2.0f;
     f32 amplitude = 0.025f;
     const char* table = "flat_water";
@@ -302,13 +299,13 @@ extern "C" void LoadFlatWaterModel(void) {
     mrSetWaterWaveAmplitude(amplitude);
 }
 
-extern "C" void UnloadFlatWaterModel(void) {
+void UnloadFlatWaterModel(void) {
     if (gFlatWaterModel != -1) {
         mrModelUnload(gFlatWaterModel);
     }
 }
 
-extern "C" void CheckWaterPoolSpacing(void) {
+void CheckWaterPoolSpacing(void) {
     for (int i = 0; i < gWaterPoolCount; i++) {
         ValVec3 c ;
         f32 r;
@@ -324,7 +321,7 @@ extern "C" void CheckWaterPoolSpacing(void) {
     }
 }
 
-extern "C" void Load3DWaterPools(void) {
+void Load3DWaterPools(void) {
     gWaterPoolCount = 0;
     ValueTable* table = TryLoadValueTable("water3d.val");
     if (table) {
@@ -357,14 +354,14 @@ extern "C" void Load3DWaterPools(void) {
     }
 }
 
-extern "C" void Free3DWaterPools(void) {
+void Free3DWaterPools(void) {
     for (int i = 0; i < gWaterPoolCount; i++) {
         delete gWaterPools[i];
     }
     gWaterPoolCount = 0;
 }
 
-extern "C" void LoadShallowWater(void) {
+void LoadShallowWater(void) {
     gShallowWaterCount = 0;
     ValueTable* table = TryLoadValueTable("water2d.val");
     if (table) {
@@ -386,14 +383,14 @@ extern "C" void LoadShallowWater(void) {
     }
 }
 
-extern "C" void FreeShallowWater(void) {
+void FreeShallowWater(void) {
     for (int i = 0; i < gShallowWaterCount; i++) {
         delete gWaterShallows[i];
     }
     gShallowWaterCount = 0;
 }
 
-extern "C" void CreateWaterSplashParticles(void) {
+void CreateWaterSplashParticles(void) {
     const char* tex = "splash.tex";
     f32 shading = 0.75f;
     ValueNode* node = FindTrackEffectNode("water");
@@ -428,14 +425,14 @@ extern "C" void CreateWaterSplashParticles(void) {
     }
 }
 
-extern "C" void FreeWaterSplashParticles(void) {
+void FreeWaterSplashParticles(void) {
     if (gSplashParticles) {
         DestroyParticleSystem(gSplashParticles);
         gSplashParticles = 0;
     }
 }
 
-extern "C" void SplashCarInWater(EfxCar* car) {
+void SplashCarInWater(EfxCar* car) {
     for (int i = 0; i < 4; i++) {
         if (car->wheels[i].flags & 8) {
             continue;
@@ -515,7 +512,7 @@ WaterPool::WaterPool(const PoolDesc* pool_desc, const PoolGeom* geometry, const 
 }
 
 // More editing interface hooks.
-extern "C" void HandleWaterEditCommand(ValueNode* n, f32 theta, f32 x, f32 y) {
+void HandleWaterEditCommand(ValueNode* n, f32 theta, f32 x, f32 y) {
     GamePanic("theta %f", theta);
     GamePanic("origin %f %f", x, y);
     GamePanic("origin = (%0.2f, %0.2f), theta = %0.2f", x, y, theta);
@@ -528,8 +525,6 @@ WaterPool::~WaterPool(void) {
     delete[] verts;
     delete[] buf;
 }
-
-extern "C" {
 
 int IsWaterPoolVisible(WaterPool* pool) {
     f32 z = GetViewAspectScale(-1);
@@ -772,8 +767,6 @@ void SplashWheelInPool(WaterPool* pool, EfxCar* car, int wheel) {
     }
 }
 
-}  // extern "C"
-
 WaterShallow::WaterShallow(const PoolGeom* geometry, const char* texName) {
     ValVec3 r ;
     FromGround(&r, &geometry->right);
@@ -794,8 +787,6 @@ WaterShallow::WaterShallow(const PoolGeom* geometry, const char* texName) {
 }
 
 WaterShallow::~WaterShallow(void) { gxForgetTexture(tex); }
-
-extern "C" {
 
 void DrawWaterShallow(WaterShallow* shallow) {
     BeginTexturedDrawWorld(shallow->tex);
@@ -869,8 +860,6 @@ void SplashWheelInShallow(WaterShallow* shallow, EfxCar* car, int wheel) {
         EmitParticleTrail(gSplashParticles, &at, &v, -dir * EfxRandomFloat(0.0f, M_PI));
     }
 }
-
-}  // extern "C"
 
 // Creates the editing interface. Stripped from the game, but it is why the abstract base's vtable is there.
 // Helper name unproven.

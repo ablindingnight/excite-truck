@@ -32,8 +32,6 @@ f32 gUIPulsePhase;         // pulse phase offset
 f32 gUIPulseStartTime;         // pulse start time
 u8 gUIPulseEnabled = 1;      // pulsing enabled
 
-extern "C" {
-
 void WrapPairToRange(f32* a, f32* b, f32 lo, f32 hi, f32 range);
 
 // Starts the menu UI: seeds the random generator, creates the root UI context (identity transform) and sets up
@@ -481,5 +479,3 @@ char* FormatNumberWithCommas(char* buf, int size, u32 value) {
     } while (value);
     return write_ptr + 1;
 }
-
-}  // extern "C"
