@@ -106,6 +106,7 @@ extern "C" CarTypeMap* FindCarTypeMap(int type);
 #include "game/wheelmod.h"
 
 #include "game/animpoint.h"
+#include "game/treehit.h"
 
 // Unit-local (port ODR: other units define a different WheelSlot).
 namespace {
@@ -155,7 +156,6 @@ void FreeFabricManagers(void);
 void DriverModelEnd(void);
 void UnloadTrackGrafForRace(void);
 void OnWorldTeardown(RaceSetup* s);
-StatePacket* PhysicsGetStatePacked(void);
 void UpdateManualFabric(void);
 void RequestTerChunkPrefetch(const ValVec3* pos);
 void UpdateTerrainChunkStreaming(void);
@@ -171,7 +171,6 @@ void DrawGlare(void);
 void DisableFog(void);
 void DrawBoats(void);
 void ResetSmoke(void);
-void ResetTreeHitState(void);
 }
 
 StatePacket* gWorld;  // the world being run

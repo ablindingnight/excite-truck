@@ -13,6 +13,7 @@ enum PhysicsSpeedMode {
 
 
 class IRaceListener;
+struct StatePacket;
 
 extern "C" {
 void BeginPhysicsInit(const RaceOpts* opts, const char* name, const s32* seed);
@@ -45,6 +46,7 @@ void NotifyPhysicsPaused(void);
 void AddPhysicsListener(IRaceListener* l);
 void RemovePhysicsListener(IRaceListener* listener);
 void FormatRaceTimes(void);
+StatePacket* PhysicsGetStatePacked(void);
 }
 
 extern f32 gPhysicsTime;

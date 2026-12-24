@@ -16,6 +16,7 @@ void InitializeTreeObstacles(void);
 void UpdateTreeShakeAnimations(f32 time);
 void ResetTreeHits(void);
 void DestroyTree(SurfBody* tree, int car);
+void ResetTreeHitState(void);
 }
 
 #endif

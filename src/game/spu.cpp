@@ -6,8 +6,11 @@
 #include "game/spu.h"
 #include <stdio.h>
 #include <string.h>
+#include <revolution/OS/OSInterrupt.h>
 #include <revolution/AX/AXPB.h>
 #include <revolution/AX/AXAlloc.h>
+#include <revolution/AI/ai.h>
+#include <revolution/AX/AX.h>
 #include <revolution/AX/AXCL.h>
 #include <revolution/AX/AXOut.h>
 #include <revolution/OS/OSAddress.h>
@@ -205,7 +208,6 @@ extern int gSpuActiveVoiceCount;
 extern OSAlarm gSpuAlarm;  // the Spu alarm
 extern void *gSpuAramBuffer;
 extern unsigned int gSpuAramBufferSize;  // ARAM buffer size
-extern int OSDisableInterrupts(void);
 // Copies `size` bytes to "ARAM" (main memory here) and flushes them.
 void CopyToAram(void *dst, void *src, int size, int dir) {
     u8* d = (u8*)dst;
@@ -214,8 +216,6 @@ void CopyToAram(void *dst, void *src, int size, int dir) {
 }
 
 extern unsigned char gSpuRunning;
-extern int OSEnableInterrupts(void);
-extern int OSRestoreInterrupts(int);
 
 // Copies at most n - 1 characters of src to dst and terminates it.
 
@@ -384,7 +384,6 @@ void SpuHandleWpadConnect(int channel, int result) {
     if (result >= 0) WPADControlSpeaker(channel, 1, SpuRemotePlayCallback);
 }
 
-extern int OSRestoreInterrupts(int);
 
 extern void WENCGetEncodeData(void *, int, short *, int, void *);
 
@@ -439,8 +438,6 @@ extern void *gSpuAramAllocation;
 extern void *gSpuAramBase;
 extern PtrInt gSpuZeroAram;  // ARAM address of the zero area
 
-extern void AIInit(void *);
-extern void AXInit(void);
 extern void AXSetVoiceState(AXVPB *vpb, u16 state);
 extern void AXSetVoiceType(AXVPB *vpb, u16 type);
 
@@ -755,7 +752,6 @@ float GetSpuSampleLength(SpuSample *sample) {
 }
 
 extern struct SpuVoice* gSpuVoices;
-extern int OSDisableInterrupts(void);
 extern struct SpuVoice* gSpuVoices;
 // Starts a voice for sample `s` on the first free voice (stopped, centered, full volume); returns it, or 0 when
 // all 32 are busy.

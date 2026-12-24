@@ -15,6 +15,7 @@ struct RVec3;
 class CollVolume;
 class MemBuffer;  // memstream.cpp
 class MemStream;  // memstream.cpp
+struct SolGroup;
 
 extern "C" {
 int CheckRayActivePhobs(const RVec3* from, const RVec3* to, RVec3* hit, RVec3* n, s32* tri, CollVolume** body,
@@ -50,6 +51,7 @@ void PostPlayerButtonEvent(int i, u32 hi, u32 lo);
 StatePacket* PackPhysicsState(void);
 u8* GetPhysMessagePhobs(void);
 BodyDesc* GetCurrentPhobMsg(void);
+void PhysTaskSetSolGroup(SolGroup* group);
 }
 
 extern f32 gPhysicsTickAlpha;  // render interpolation factor between the last two physics steps (1 = current frame)

@@ -77,6 +77,7 @@ struct PlacedObj {
 #include "game/mathutil.h"
 #include "game/sunelev.h"
 #include "game/units.h"
+#include "game/phystask.h"
 
 class ObjDesc;
 namespace {
@@ -318,7 +319,6 @@ int DecodeBase64String(void* out, s32 size, const char* text);
 
 int GetMaxStreamedAnims(void);
 SolGroup* BuildStaticCollisionTable(StaticCollObject** head);
-void PhysTaskSetSolGroup(SolGroup* group);
 void SpawnBigRing(const ValMatrix* frame, f32 radius);
 void AddManualFabric(const char* table, const ValMatrix* frame);
 }
