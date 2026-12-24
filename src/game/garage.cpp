@@ -874,8 +874,6 @@ static inline u32 TintColor(u32 color, u32 tint) {
 }
 
 
-// v mapped from a..b to 0..1 and clamped (as in ring.cpp).
-
 // Draws car slot `i`: its frame (greyed when locked), the two pulsing extreme stars, and the car icon painted
 // with its colour.
 void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha) {

@@ -290,8 +290,6 @@ f32 GetLandingBoostTime(void) {
 
 f32 GetDriveBoostScale(void) { return driveTune.v[3]; }
 
-  // cmdline.cpp (C++ linkage; this part of the file sits in an extern "C" block)
-
 // Resets the car body tunables (when asked) and registers them with the debug tuner.
 void RegisterCarBodyTunables(void) {
     static bool firstTime = true;  // reset the tunables to their defaults
