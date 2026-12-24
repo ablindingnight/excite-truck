@@ -5,11 +5,9 @@
 
 class GenericDrawList;
 
-extern "C" {
 GenericDrawList* CreateGenericDrawList(s32 max);
 void DeleteGenericDrawList(GenericDrawList* list);
 void AddTriangleStrip(GenericDrawList* list, f32 x, f32 y, f32 z, u32 color, f32 u, f32 v, int strip);
 void DrawGenericDrawList(GenericDrawList* list);
-}
 
 #endif

@@ -10,7 +10,7 @@
 
 
 
-extern "C" void GetMemoryArena(int id, void** start, u32* size) {
+void GetMemoryArena(int id, void** start, u32* size) {
     UPtrInt hi = 0;
     UPtrInt lo = 0;
     if (id == 0) {

@@ -65,8 +65,6 @@ void GenericDrawList::Add(f32 x, f32 y, f32 z, u32 color, f32 u, f32 v, int stri
 
 void GenericDrawList::Draw(void) { DrawColVtxTriangles(verts, count, idx, nidx); }
 
-extern "C" {
-
 GenericDrawList* CreateGenericDrawList(s32 max) { return new ("GenericDrawList") GenericDrawList(max); }
 
 void DeleteGenericDrawList(GenericDrawList* list) { delete list; }
@@ -76,5 +74,3 @@ void AddTriangleStrip(GenericDrawList* list, f32 x, f32 y, f32 z, u32 color, f32
 }
 
 void DrawGenericDrawList(GenericDrawList* list) { list->Draw(); }
-
-}  // extern "C"

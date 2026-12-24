@@ -5,9 +5,7 @@
 
 struct LineInfo;
 
-extern "C" {
 LineInfo* GetLineInfoByName(const char* full);
 void FreeLineInfo(LineInfo* line_info);
-}
 
 #endif

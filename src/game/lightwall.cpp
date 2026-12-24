@@ -28,8 +28,6 @@ struct LSeg {
 
 
 
-extern "C" {
-
 // Draws a 105 high strip standing on each point that is under 225 from the camera, across the camera's right
 // direction, scrolling the texture with the world time. Width is 5 * (distance - 25) / 200 (at least 1). The bottom
 // edge has alpha 196 * (1 - k^2), k = 2 * distance / 225 - 1, kept between 16 and 196; the top edge has alpha 0 (the
@@ -142,5 +140,3 @@ void DrawGateBarSegment(const ValVec3* from, const ValVec3* to, s32 tex, f32 fad
     EndTriStrip();
     EndTexturedDraw();
 }
-
-}  // extern "C"

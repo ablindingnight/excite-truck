@@ -20,8 +20,6 @@
 #include "game/keycode.h"
 
 
-extern "C" {
-
 // The model/texture test viewer: draws leather.tex on a unit quad until ESC is pressed.
 // Each vertex starts as a copy of an earlier one (v[1] = v[0], v[2] = v[0], v[3] = v[2]), then takes its own
 // position and u/v.
@@ -70,5 +68,3 @@ void RunModelTextureViewer(void) {
     gxForgetTexture(tex);
     DebugPrint("-ModelTest");
 }
-
-}  // extern "C"

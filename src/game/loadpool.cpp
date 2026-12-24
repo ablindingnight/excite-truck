@@ -22,8 +22,6 @@ struct LoadSlot {
 };
 
 
-extern "C" {
-
 // Allocates one buffer of count * slotSize bytes and count slots; every slot is free and owns its slotSize bytes of
 // the buffer.
 LoadPool* InitializeLoadPool(LoadPool* pool, s32 count, s32 slotSize) {
@@ -39,8 +37,6 @@ LoadPool* InitializeLoadPool(LoadPool* pool, s32 count, s32 slotSize) {
     }
     return pool;
 }
-
-}  // extern "C"
 
 // Cancels every slot that is still loading, then frees the slots and the buffer.
 LoadPool::~LoadPool(void) {
@@ -58,8 +54,6 @@ LoadPool::~LoadPool(void) {
     delete[] slots;
     delete[] buf;
 }
-
-extern "C" {
 
 // For each loading slot, checks its stream; once the data is in, the slot becomes done, the stream is deleted and the
 // callback (if any) is called with the data, its size and the slot's argument. A done slot stays taken until
@@ -135,5 +129,3 @@ int FreeLoadPoolSlot(LoadPool* pool, int i) {
     pool->slots[i].state = 0;
     return 1;
 }
-
-}  // extern "C"

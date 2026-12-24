@@ -35,8 +35,6 @@ static inline bool StrEq(const char* a, const char* b) { return strcmp(a, b) == 
 
 LineCache gLineInfoCache;
 
-extern "C" {
-
 // Copies src into buf, then drops everything up to the first '/' and the extension (from the last '.'); returns where
 // the result starts in buf.
 char* ExtractFilenameFromPath(char* buf, s32 n, const char* src) {
@@ -103,11 +101,11 @@ LineInfo* CreateLineInfoStruct(const char* name) {
     return li;
 }
 
+extern "C" {
 void fn_8013BFE0(LineInfo* li) {}
 
 void fn_8013BFE4(LineInfo* li) {}
-
-}  // extern "C"
+}
 
 static inline LineCacheEntry* CacheAdd(LineInfo* line_info, Name64 name) {
     LineCacheEntry* entry = &gLineInfoCache.e[gLineInfoCache.count++];
@@ -116,8 +114,6 @@ static inline LineCacheEntry* CacheAdd(LineInfo* line_info, Name64 name) {
     entry->refs = 0;
     return entry;
 }
-
-extern "C" {
 
 /* Helper name unproven: builds a track's line info from lineinfo.val, or the default one. */
 static inline LineInfo* LoadLineInfo(const char* name) {
@@ -191,5 +187,3 @@ static inline void ReleaseLine(LineInfo* line_info) {
 void FreeLineInfo(LineInfo* line_info) {
     ReleaseLine(line_info);
 }
-
-}  // extern "C"

@@ -6,7 +6,6 @@
 struct ModelPool;
 struct ModelSlot;
 
-extern "C" {
 ModelPool* CreateModelPool(s32 count, s32 max, s32 slotSize);
 void DeleteModelPool(ModelPool* pool);
 void UpdateModelPool(ModelPool* pool);
@@ -15,6 +14,5 @@ void ReleaseModelSlot(ModelSlot* slot);
 s32 GetModelSlotInstance(ModelSlot* slot);
 void RequestModelSlot(ModelSlot* slot, int);
 s32 GetModelSlotState(ModelSlot* slot);
-}
 
 #endif

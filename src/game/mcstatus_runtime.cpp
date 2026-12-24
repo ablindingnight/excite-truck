@@ -9,7 +9,7 @@
 
 
 
-extern "C" void ShowWirelessWarning(void) {
+void ShowWirelessWarning(void) {
     JoyStatus all;
     JoyStatus one;
     int ch = GetInputChannel();

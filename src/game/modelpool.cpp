@@ -84,8 +84,6 @@ char kLoadPoolTag[] = "loadpool";
 }
 
 
-extern "C" {
-
 ModelPool* CreateModelPool(s32 count, s32 max, s32 slotSize) { return new ("modpool") ModelPool(count, max, slotSize); }
 
 void DeleteModelPool(ModelPool* pool) { delete pool; }
@@ -187,5 +185,3 @@ void OnModelSlotLoaded(u8* data, s32 size, void* arg) {
 }
 
 s32 GetModelSlotState(ModelSlot* slot) { return slot->state; }
-
-}  // extern "C"

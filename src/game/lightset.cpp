@@ -11,9 +11,6 @@
 
 PlayerTires gPlayerTires[4];
 
-extern "C" {
-
-
 void ResetAllPlayerTires(void) {
     for (int i = 0; i < 4; i++) {
         ResetPlayerTires(i);
@@ -32,5 +29,3 @@ void ResetPlayerTires(int i) {
         s->parts[k].b = 35.0f;
     }
 }
-
-}  // extern "C"

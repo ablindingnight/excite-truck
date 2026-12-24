@@ -69,7 +69,7 @@ public:
 // MenuDesc: game/menu.h.
 
 
-extern "C" void ShowKioskLoadScreen(int track, int eve, int difficulty) {
+void ShowKioskLoadScreen(int track, int eve, int difficulty) {
     LoadScreenState state(FindTrackEvent(track, eve), difficulty);
     MenuItem items[] = {
         MenuItem(NULL, 5, &state, 0, 0),
@@ -79,7 +79,7 @@ extern "C" void ShowKioskLoadScreen(int track, int eve, int difficulty) {
     UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
-extern "C" void FinishLoadingScreen(void) {
+void FinishLoadingScreen(void) {
     LoadingFinish();
     ValMatrix view;
     ResetTransformMatrix(&view);
