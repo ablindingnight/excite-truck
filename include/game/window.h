@@ -56,7 +56,6 @@ public:
 
 // window.cpp's functions, as it defines them.
 
-extern "C" {
 void SuppressKeySound(void);
 void OpenWindowWidgets(Window* win);
 void CloseWindowWidgets(Window* win);
@@ -97,6 +96,5 @@ void AddWidgetToWindow(Window* win, UIWidget* widget, int group);
 void FocusWindowWidgetById(Window* win, int id);
 void PlayWindowOpenSound(Window* win);
 void SetWindowStyle(Window* win, int style_index, const UIContext* style);
-}
 
 #endif

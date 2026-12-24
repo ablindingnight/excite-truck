@@ -78,8 +78,6 @@ WheelClass* gWheelClasses;  // class table
 s32 gWheelClassCount;          // classes loaded
 WheelMod* gWheelMods[64];   // by car * 4 + wheel
 
-extern "C" {
-
 void InitializeWheelClassTabs(void);
 void UnloadWheelLodModels(void);
 void ClearWheelModTable(void);
@@ -309,8 +307,6 @@ void UnloadWheelLodModels(void) {
     gWheelClassCount = 0;
 }
 
-}  // extern "C"
-
 WheelMod::WheelMod(const char* name, s32 car_index, s32 i) {
     cls = FindOrCreateWheel(name);
     int left = 0;
@@ -341,11 +337,6 @@ WheelMod::~WheelMod(void) {
         ValidateWheelEntry(this);
     }
 }
-
-extern "C" {
-
-
-
 
 // Poses wheel 'w' from its state 's' in the car frame 'm', scaled by 'scale'.
 void PoseWheelFromState(WheelMod* wheel, const CarDrawWheel* state, const ValMatrix* car_frame, f32 scale) {
@@ -516,8 +507,6 @@ u32 CreateModelMaskFromState(u32 state) {
     }
     return mask;
 }
-
-}  // extern "C"
 
 
 

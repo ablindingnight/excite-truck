@@ -43,8 +43,6 @@ class UIWidget;
 #include "game/window.h"
 #include "game/vecmul.h"
 
-extern "C" {
-
 void ProcessWidgetWindowUpdate(void);
 
 
@@ -52,7 +50,6 @@ void RenderWidgetWindows(void);
 void DrawWindowCursor(void);
 void RunWidgetWindowFrame(void);
 void PresentWindowCloseFrames(void);
-}
 
 
 static Window* gOpenWindows[16];
@@ -76,8 +73,6 @@ static f32 CursorCoord(int n) {
     return (f32)n;
 }
 
-
-extern "C" {
 
 void DrawWindowCursor(void) {
     gArtSet* cursor = gActiveWindow ? GetWindowCursor(gActiveWindow) : 0;
@@ -415,4 +410,3 @@ s32 RunWindow(Window* w) {
 void SkipWindowCloseSound(void) { gSkipWindowCloseSound = 1; }
 
 f32 GetWidgetWindowFade(void) { return gWidgetWindowFade; }
-}

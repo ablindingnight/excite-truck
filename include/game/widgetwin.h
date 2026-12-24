@@ -6,7 +6,6 @@ class Window;
 // widgetwin.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
-extern "C" {
 u8* GetUiWindowOpenedFlag(void);
 void InitWidgetWindows(void);
 void WidgetWindowsEnd(void);
@@ -25,6 +24,5 @@ void WidgetWindowAddWidget(Window* w, UIWidget* widget, int group);
 s32 RunWindow(Window* w);
 void SkipWindowCloseSound(void);
 f32 GetWidgetWindowFade(void);
-}
 
 #endif

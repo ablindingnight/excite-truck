@@ -26,9 +26,7 @@
 
 struct Joint;
 
-extern "C" {
 struct BoneCmd;
-}  // extern "C"
 
 #include "game/mat3_inl.h"
 #include "game/vec3_inl.h"
@@ -53,8 +51,6 @@ struct XrayContext {
 
 
 
-extern "C" {
-
 // A model's height (0.1 when there is none).
 f32 GetModelHeight(int model) {
     if (model == -1) {
@@ -71,8 +67,6 @@ f32 GetModelHeight(int model) {
 }
 
 void DrawXraySuspensionSide(XraySide* suspension_side, const ValMatrix* root, const ValMatrix* wheel);
-
-}  // extern "C"
 
 XraySusp::XraySusp(const char* model) {
     ctx = new ("xray_context") XrayContext;
@@ -117,8 +111,6 @@ XraySusp::~XraySusp(void) {
     ctx = 0;
 }
 
-
-extern "C" {
 
 // Poses side 's': its hub at the wheel and the suspension joints aimed at it.
 
@@ -176,11 +168,9 @@ void DrawXraySuspensionSide(XraySide* suspension_side, const ValMatrix* root, co
     DrawJointModel(suspension_side->shock, root);
 }
 
-}  // extern "C"
 
 
-
-extern "C" void DrawXraySusp(XraySusp* x, const CarDrawState* car, WheelMod* const* wheels) {
+void DrawXraySusp(XraySusp* x, const CarDrawState* car, WheelMod* const* wheels) {
     XrayContext*& ctx = x->ctx;
     f32 back = car->wheels[1].pos.z - In(55.0f);
     ValMatrix m = car->pose;

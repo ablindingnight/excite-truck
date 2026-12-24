@@ -6,10 +6,8 @@
 class GameMode;
 struct RaceSetup;
 
-extern "C" {
 void ZoneInit(void);
 void ZoneShutdown(void);
 GameMode* CreateZoneMaster(const RaceSetup* race);
-}
 
 #endif

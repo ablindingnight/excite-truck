@@ -87,7 +87,7 @@
 
 
 
-extern "C" f32 GetZonePhysicsTime(void);
+f32 GetZonePhysicsTime(void);
 extern u8 gZoneSuddenDeath;
 
 static inline int ClampI(int x, int lo, int hi) {
@@ -562,8 +562,8 @@ struct Wrap {
 
   // amaster.cpp: nonzero while the race is running
 
-extern "C" Gate* FindGateBefore(ZoneLevel* level_data, f32 path_distance);
-extern "C" u32 GetZoneLevelColor(u32 i);
+Gate* FindGateBefore(ZoneLevel* level_data, f32 path_distance);
+u32 GetZoneLevelColor(u32 i);
 
 // Ideal-path walker from the track map unit (0x801352B8..).
 struct IdealLineRes;
@@ -751,8 +751,6 @@ ZoneMaster* gZoneMaster;
 extern const u32 gZoneTimerColor = ARGB(0xFF, 0x2A, 0x85, 0xF0);
 Tune gZoneTuning;
 
-extern "C" {
-
 int IsSlowMotionPhysics(int p) { return GetPhysicsSpeedMode() == kPhysicsSlowMotion; }
 
 f32 GetZonePhysicsTime(void) { return gPhysicsTime; }
@@ -925,8 +923,6 @@ int CompareFloats(f32 a, f32 b) {
 
 int CompareGateTimes(Gate* gate, Gate* other_gate) { return CompareFloats(gate->t, other_gate->t); }
 
-}  // extern "C"
-
 class ZoneSubTask : public CSubTaskMgr {
 public:
     virtual ~ZoneSubTask(void) {}
@@ -936,10 +932,10 @@ public:
     virtual int vf1C(int x) { return x; }
 };
 
-extern "C" CSubTaskMgr* CreateZoneSubTask(void) { return new ("zstm") ZoneSubTask; }
+CSubTaskMgr* CreateZoneSubTask(void) { return new ("zstm") ZoneSubTask; }
 
 extern Tune gZoneTuning;
-extern "C" void LoadZoneTuneParams(Tune* tuning, ValueNode* node);
+void LoadZoneTuneParams(Tune* tuning, ValueNode* node);
 
 ZoneMaster::ZoneMaster(const RaceSetup* race)
     : level_timer(0.8f), perfect_level_timer(0.8f), time_gain_timer(1.0f), time_penalty_timer(1.0f),
@@ -1014,14 +1010,10 @@ ZoneMaster::ZoneMaster(const RaceSetup* race)
     prerace_started = 0;
 }
 
-extern "C" {
-
 int CountMatchingChildren(ValueTable* table, const char* name);
 int CountZoneChildren(ValueNode* node, const char* name);
 void ProjectGateOntoLine(Gate* gate, Gate* prev, Gate* next);
 f32 V2Length(const V2* v);
-
-}  // extern "C"
 
 /* Helper name unproven */
 
@@ -1117,8 +1109,6 @@ ZoneLevels::ZoneLevels(ValueTable* table) {
     }
 }
 
-extern "C" {
-
 int CountMatchingChildren(ValueTable* table, const char* name) {
     int n = 0;
     int i;
@@ -1177,8 +1167,6 @@ void ProjectGateOntoLine(Gate* gate, Gate* prev, Gate* next) {
     }
 }
 
-}  // extern "C"
-
 void Gate::Init(ValueNode* node, f32 width) {
     V2C center = node->GetPoint("center");
     V2C tangent = node->GetPoint("tan");
@@ -1220,7 +1208,7 @@ Gate& Gate::operator=(const Gate& gate) {
     return *this;
 }
 
-extern "C" f32 V2Length(const V2* v) { return sqrt(Len2(v->x, v->y)); }
+f32 V2Length(const V2* v) { return sqrt(Len2(v->x, v->y)); }
 
 Gate::Gate(void) {}
 
@@ -1228,8 +1216,6 @@ ZoneLevel::~ZoneLevel(void) {
     delete[] gates;
     gates = 0;
 }
-
-extern "C" {
 
 void LoadZoneTuneParams(Tune* tuning, ValueNode* node) {
     tuning->awesomeComboX = node ? node->GetInt("awesome_combo_x", 25) : 25;
@@ -1250,8 +1236,6 @@ void LoadZoneTuneParams(Tune* tuning, ValueNode* node) {
     tuning->basePerfectScore = tuning->basePerfectScore * GetDifficultyFloat("score_scale");
     tuning->timeBonusStartT = -100.0f;
 }
-
-}  // extern "C"
 
 ZoneCar::ZoneCar(void)
     : bonus_timer(1.0f), miss_timer(1.25f), time_missed_timer(1.25f), gate_hit_timer(1.25f),
@@ -1288,7 +1272,7 @@ ZoneMaster::~ZoneMaster(void) {
     gZoneMaster = 0;
 }
 
-extern "C" void ZoneSetHumanRating(ZoneMaster* master, int car) {
+void ZoneSetHumanRating(ZoneMaster* master, int car) {
     ZoneCar* zone_car = &master->cars[car];
     if (zone_car->human) {
         zone_car->rating = 1;
@@ -1424,9 +1408,9 @@ void ZoneMaster::DrawEffects(void) {
 // Stripped by the linker; keeps its constant in place.
 extern "C" f32 fn_zone_StubM2(f32 x) { return x * -2.0f; }
 
-extern "C" f32 ScreenToCenteredX(f32 x) { return x - 320.0f; }
+f32 ScreenToCenteredX(f32 x) { return x - 320.0f; }
 
-extern "C" f32 ScreenToCenteredY(f32 y) { return 240.0f - y; }
+f32 ScreenToCenteredY(f32 y) { return 240.0f - y; }
 
 int ZoneMaster::DrawClosure(int view) const {
     if (FAbs(results_delay) <= FLT_EPSILON) {
@@ -1501,9 +1485,9 @@ void ZoneMaster::DrawBonus(int p, ZoneCar* zone_car) const {
 
 void ZoneMaster::DrawNothing(int p, ZoneCar* c) const {}
 
-extern "C" int GetMissedTextAlpha(f32 t) { return LerpRange(0.2f, 0.8f, 200.0f, 0.0f, t); }
+int GetMissedTextAlpha(f32 t) { return LerpRange(0.2f, 0.8f, 200.0f, 0.0f, t); }
 
-extern "C" void GetZoneGateEnds(f32 t, V2* from, V2* to) {
+void GetZoneGateEnds(f32 t, V2* from, V2* to) {
     f32 s = LerpRange(0.0f, 1.0f, 150.0f, 50.0f, t);
     f32 h = s / 4;
     V2 c;
@@ -1931,11 +1915,11 @@ extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 }
 
-extern "C" void ZoneInit(void) {}
+void ZoneInit(void) {}
 
-extern "C" void ZoneShutdown(void) {}
+void ZoneShutdown(void) {}
 
-extern "C" GameMode* CreateZoneMaster(const RaceSetup* race) { return new ("ZoneMaster") ZoneMaster(race); }
+GameMode* CreateZoneMaster(const RaceSetup* race) { return new ("ZoneMaster") ZoneMaster(race); }
 
 Glow::Glow(void) {
     lite = LoadTextureByName("zonelite.tex", 0);

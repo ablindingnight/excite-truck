@@ -47,10 +47,8 @@ s32 gLooseWheelCount;  // wheels in the pool
 s32 gNextLooseWheel;  // next wheel to throw
 Wheel* gLooseWheels[16];
 
-extern "C" void InitLooseWheel(Wheel* wheel, const ValMatrix* pose, const RVec3* linear_velocity,
+void InitLooseWheel(Wheel* wheel, const ValMatrix* pose, const RVec3* linear_velocity,
                                const RVec3* angular_velocity, const s16* hint);
-
-extern "C" {
 
 void ResetLooseWheels(void) {
     gLooseWheelCount = 0;
@@ -78,8 +76,6 @@ void SpawnLooseWheel(int car, int index, const ValMatrix* pose, const RVec3* lin
         }
     }
 }
-
-}  // extern "C"
 
 Wheel::Wheel(void) {
     index = 0;
@@ -191,7 +187,7 @@ void Wheel::Update(void) {
     }
 }
 
-extern "C" void InitLooseWheel(Wheel* wheel, const ValMatrix* pose, const RVec3* linear_velocity,
+void InitLooseWheel(Wheel* wheel, const ValMatrix* pose, const RVec3* linear_velocity,
                                const RVec3* angular_velocity, const s16* hint) {
     wheel->mtx = *pose;
     wheel->CollVolume::Transform();

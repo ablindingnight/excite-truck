@@ -24,7 +24,6 @@ struct WheelMod {
 
 struct CarDrawWheel;
 
-extern "C" {
 void InitWheelMods(void);
 void FreeWheelMods(void);
 WheelMod* CreateWheelMod(const char* cls, s32 car, s32 index);
@@ -41,7 +40,6 @@ void DrawWheelModel(WheelMod* wheel, const ValMatrix* wheel_frame);
 void DrawWheelShadowLod(WheelMod* wheel, f32 d2, f32 height);
 void DrawWheelShadow(WheelMod* wheel, const ValMatrix* wheel_frame, f32 height);
 f32 GetTireRadius(WheelMod* w);
-}
 
 // A loose wheel as the world draws it.
 class WheelAnim : public AnimObj {

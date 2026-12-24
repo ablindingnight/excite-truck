@@ -31,14 +31,12 @@ void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void
 
 class Window;
 
-extern "C" {
 u32 GetWidgetGroupMask(int group);
 void AllowKeySound(void);
 int FindWidgetAtPosition(Window* win, s32 x, s32 y);
 void PlayWindowKeySound(Window* win, int key);
 int FindWindowWidgetIndex(Window* win, UIWidget* widget);
 void MoveWindowMenuCursor(Window* win, int horizontal, int negative);
-}
 
 u8 gKeySoundSuppressed;  // keys muted
 
@@ -72,15 +70,12 @@ static inline int Sign(int negative) { return negative ? -1 : 1; }
 
 static inline int Max0(int x) { return x < 0 ? 0 : x; }
 
-extern "C" {
-
 // Widget groups are bits in a 32-bit mask; a negative group means "no group".
 u32 GetWidgetGroupMask(int group) { return group < 0 ? 0 : 1 << group; }
 
 void SuppressKeySound(void) { gKeySoundSuppressed = 1; }
 
 void AllowKeySound(void) { gKeySoundSuppressed = 0; }
-}
 
 // bg ending in ".img" loads that image; the name "dialog" sets noSound (which later skips the black clear and
 // auto-focuses).
@@ -147,8 +142,6 @@ Window::~Window(void) {
         ReleaseImage(image);
     }
 }
-
-extern "C" {
 
 // Opens every widget (when the window has a fade callback it also marks the widget's style in the UI animation
 // state), then calls the window's open callback if it has one.
@@ -774,5 +767,4 @@ void PlayWindowKeySound(Window* win, int key) {
     } else {
         PlayUISound(0);
     }
-}
 }

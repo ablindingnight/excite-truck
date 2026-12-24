@@ -95,7 +95,7 @@ struct Obj : Item {
     f32 mtx[2][4];  // offset 0x34
 };
 
-extern "C" s32 LoadXLObjTexture(const char* name);
+s32 LoadXLObjTexture(const char* name);
 
 static inline s32 LoadTex(const char* name) { return *name ? LoadTextureWithLoader(LoadXLObjTexture, name) : -2; }
 
@@ -127,7 +127,6 @@ inline void Shadow::SetFrame(const V2* side, const V2* along, const V2* origin) 
     hi.y = MaxF(origin->y, MaxF(origin->y + side->y, MaxF(origin->y + along->y, along->y + (origin->y + side->y))));
 }
 
-extern "C" {
 inline void RotateV2By90(V2* v) {
     f32 x = v->x;
     v->x = v->y;
@@ -187,7 +186,6 @@ inline void FillB(Shadow* shadow, ValueNode* node, const V2* pos, f32 scale) {
     shadow->SetFrame(&side, &along, &org);
     shadow->type = 1;
 }
-}  // extern "C"
 
 // The items that touch one square.
 struct Cell : BlockList<Item*, 4> {
@@ -273,8 +271,6 @@ static inline TexEntry* FindTex(const char* name, int prio) {
     }
     return *gXLTexEntries.Add() = new ("xlte") TexEntry(name, prio);
 }
-
-extern "C" {
 
 s32 LoadXLObjTexture(const char* name) { return LoadOptionalTexture(name); }
 
@@ -781,8 +777,6 @@ void SetDecalTextureName(const char* name, int slot) {
         te->SetName(name);
     }
 }
-
-}  // extern "C"
 
 namespace {
 
