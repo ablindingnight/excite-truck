@@ -52,11 +52,9 @@ struct PopupDef {
 };
 }  // namespace
 
-extern "C" {
 void ReleaseBuiltinPopup(int id);
 void DrawBuiltinPopup(int id);
 void DismissPopup(void);
-}
 
 
 PopupDef gPopupDefs[9];
@@ -73,8 +71,6 @@ s64 gPopupStartTime = -1;     // when the current popup came up
 
 static inline int Prefs(void) { return IdentGetCurrentSlot() + 0xC; }
 
-
-extern "C" {
 
 void LoadPopupLayouts(int id) {
     switch (id) {
@@ -315,5 +311,3 @@ void QueuePopup(const char* arg, const char* text, PopupDrawFn draw, IOverlayCmd
     d->text = text;
     d->repeat = 0;
 }
-
-}  // extern "C"

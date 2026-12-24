@@ -34,8 +34,6 @@
 // Respawn, CarPlace: game/respawn.h.
 
 
-extern "C" {
-
 // Chooses the start mode (0 to 4) from the event type, the physics mode and the request code (0x50 to 0x54; 0x54
 // gives mode 1).
 // Modes 0, 3 and 4 put cars in start slots; modes 1 and 2 put them on the grid.
@@ -184,9 +182,6 @@ void BuildOrthonormalBasis(ValMatrix* m, const ValVec3* up, const V2* direction)
     m->rot.z.y = f.y;
     m->rot.z.z = f.z;
 }
-
-}
-extern "C" {
 // Distance from the start mark to the first start slot (half the 20-unit slot spacing; name unproven). A whole
 // number, so it is loaded, not folded.
 const f32 kFirstSlotOffset = 10;
@@ -312,5 +307,3 @@ void InitCarStart(Respawn* respawn, int car, int mode) {
         }
     }
 }
-
-}  // extern "C"

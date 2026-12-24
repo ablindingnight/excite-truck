@@ -15,7 +15,6 @@ typedef s32 (*ReplayEventHandler)(u8* data, s32 arg);
 
 class CollVolume;
 
-extern "C" {
 void ProcessReplayData(CollVolume** list, int n);
 int IsPhysicsPacketPlayback(void);
 void ResetPhysReplay(void);
@@ -27,6 +26,5 @@ void SetEventHandler(int type, ReplayEventHandler handler);
 void PhysReplayUninstallEventHandler(ReplayEventHandler handler);
 void PhysReplayRecordMessage(int type, const void* data, int size);
 void PhysReplayAddBody(void* p);
-}
 
 #endif

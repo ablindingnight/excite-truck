@@ -43,11 +43,9 @@
 #include "game/v2ops.h"
 #include "game/floatops.h"
 
-extern "C" {
 void TileCamRegionLongitudes(LineFollower* line, u32 id);
 void LoadCameraFile(const char* path);
 void UpdateTvCamera(int mode, CamRec* r);
-}
 
 
 // One selectable camera view.
@@ -188,14 +186,12 @@ static CamCycle gCamCycles[5];
 static TvCamera gTvCameras[200];
 static RegionSphere gCamRegionSpheres[32];
 static CamRegion gCamRegions[32];
-extern "C" const f32 kRegionEpsilonSq;
-extern "C" u8 gCamRegionsUseLongitude;
-extern "C" f32 gCamRegionLongitude;
+extern const f32 kRegionEpsilonSq;
+extern u8 gCamRegionsUseLongitude;
+extern f32 gCamRegionLongitude;
 
-extern "C" int CameraModeToCycleIndex(int x);
+int CameraModeToCycleIndex(int x);
 
-
-extern "C" {
 
 void CamRegionPrint(const char* fmt, ...) {}
 
@@ -303,7 +299,9 @@ void MeetAdjacentAngleWindows(AngleRef* a, AngleRef* b, f32 wrap) {
     *AngleLo(b) = v;
 }
 
+extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
+}
 
 // Collects the usable regions for `line` (PrepareCameraRegions), then (when id bit 8 is set) makes each camera group's
 // heading windows tile the full circle: sorted by start, neighbours meet halfway.
@@ -481,11 +479,7 @@ f32 GetTvCameraFov(TvCamera* tv) {
     return MaxF(x, gTvCameraMinFov);
 }
 
-}  // extern "C"
-
 #include "game/ease.h"
-extern "C" {
-
 
 // The track's pit/route mode (3 = none).
 static inline int PitMode(LineFollower* track) {
@@ -709,8 +703,6 @@ int GetCameraTypeIndex(const char* name) {
     return kTvCamMax;
 }
 
-}  // extern "C"
-
 #define REGION_MISSING "can't load region sphere - value '%s' is missing!"
 
 int RegionSphere::Load(ValueNode* node) {
@@ -803,7 +795,6 @@ void RegionSphere::Reset(void) {
     cameraCount = 0;
     group = 2;
 }
-extern "C" {
 
 void GetLinePointAt(LineFollower* src, f32* out, f32 at) {
     ILPos pos = convert_meters_to_ilpos(src, at);
@@ -879,15 +870,11 @@ int IsStrictlyBetween(f32 x, f32 a, f32 b) {
 int IsBetweenInclusive(f32 x, f32 a, f32 b) {
     return x == a || x == b || IsStrictlyBetween(x, a, b);
 }
-
-}  // extern "C"
 // V2, ILPos and LineFollower: game/idealline.h.
 
-extern "C" {
 int IsBetweenInclusive(f32 x, f32 a, f32 b);
 void GetLinePointAt(LineFollower* src, f32* out, f32 at);
 void LogCamLongitude(const char* name, LineFollower* src, f32 x);
-}
 
 // Works out this region's heading windows on `line`: where the sphere's circle crosses the line
 // (two crossings = one window, four = two), falling back to the nearest line point +- radius.
@@ -1010,7 +997,6 @@ void CamRegion::Prepare(LineFollower* line) {
         LogCamLongitude("end_long_2", line, longitudes[3]);
     }
 }
-extern "C" {
 
 int IsInWrappedRange(f32 x, f32 a, f32 b, f32 m) {
     if (a == b) {
@@ -1025,9 +1011,6 @@ int IsInWrappedRange(f32 x, f32 a, f32 b, f32 m) {
     }
     return x >= a && x <= b;
 }
-
-
-}  // extern "C"
 // How strongly this region applies to the car, into *weight (0 when it has no cameras or the type does not match).
 // When longitudes are used and the car is inside them the weight is 1 and the region is usable; otherwise the weight
 // is 1 within the camera's radius and falls as 1 / (1 + distance past it). Returns whether the region is usable (0
@@ -1161,7 +1144,6 @@ static void SaveTvCamera(void* file, const TvCamera* camera) {
     }
     WriteText(file, "NICE_CAMERA_NAME");
 }
-extern "C" {
 
 void InitCamCycles(void) {
     memset(gCamCycles, 0, sizeof(gCamCycles));
@@ -1304,8 +1286,6 @@ void camera_car(CamRec* camera, int ci) {
         break;
     }
 }
-
-}  // extern "C"
 // Saving the edited camera set (dead in the shipped build; only its strings remain).
 /* Helper names unproven */
 void SaveCameraFiles(const char* qrs, const char* val, const char* txt);

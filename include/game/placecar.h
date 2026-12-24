@@ -9,13 +9,11 @@ struct ILPos;
 struct ObjTeleport;
 class LineFollower;
 
-extern "C" {
 void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir);
 void PlaceCarOnLine(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);
 void PlaceCarAtLinePos(CarPlace* placement, const ILPos* line_pos, f32 side);
 void PlaceCarAtLineOffset(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);
 void PlaceCarAtTeleport(CarPlace* placement, const ObjTeleport* teleport);
 void InitCarStart(Respawn* respawn, int car, int mode);
-}
 
 #endif

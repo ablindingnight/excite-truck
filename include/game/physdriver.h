@@ -173,13 +173,11 @@ public:
     u8 rumble;      // offset 0x350: rumble allowed (SetRumble); off stops the motor
 };
 
-extern "C" {
 int ResetPhysicsFlagsAndState(void);
 void FreePhysDrivers(void);
 void PhysDriverUpdate(f32 dt);
 void UpdatePhysDrivers(f32 dt);
 void InitDriverInput(void);
 PhysDriver* GetOrCreatePhysDriver(int i);
-}
 
 #endif

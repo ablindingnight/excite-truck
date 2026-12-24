@@ -5,7 +5,6 @@
 
 struct CamRec;
 
-extern "C" {
 void PhysCameraEnd(void);
 void SetPrimaryCameraCycleRequest(int view, u8 requested);
 u32 GetCameraModeFlags(int mode);
@@ -14,6 +13,5 @@ void ResetTvCamera(void);
 void AdvanceCameraCycle(CamRec* camera);
 void UpdateTvCameraMode(int mode, CamRec* camera);
 void camera_car(CamRec* camera, int ci);
-}
 
 #endif

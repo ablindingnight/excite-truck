@@ -7,7 +7,6 @@ struct PickupCounts {
     s32 n[6];  // offset 0x0: per-type counts, [5] = all groups done
 };
 
-extern "C" {
 void InitPickups(void);
 void FreePickupObjMan(void);
 void ResetPickups(void);
@@ -16,6 +15,5 @@ void UpdatePickups(void);
 PickupCounts CollectPickups(int player);
 void EnablePickupGroups(int id);
 void DisablePickupGroups(int id);
-}
 
 #endif

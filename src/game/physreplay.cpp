@@ -122,8 +122,6 @@ FramePool::~FramePool(void) {
     count = head = tail = 0;
 }
 
-extern "C" {
-
 void ResetFramePool(FramePool* pool);
 
 void InitializeFramePool(FramePool* pool, u32 frame_count, s32 size) {
@@ -365,5 +363,3 @@ void PhysReplayUninstallEventHandler(ReplayEventHandler handler) {
     }
     GamePanic("PhysReplayUninstallEventHandler: couldn't find handler 0x%x!", handler);
 }
-
-}  // extern "C"

@@ -105,8 +105,6 @@ public:
 u8 gPathMemoryWarned;
 PathMan* gPathMan;
 
-extern "C" {
-
 void InitializePathManager(void) { new ("pathman") PathMan(); }
 
 void RegisterPathClient(RigidBody* obj, const char* name, const char* file) {
@@ -166,8 +164,6 @@ inline PathMover* PathMan::CreateGroup(const char* object, const char* path) {
 }
 
 PathMover* CreatePathGroup(const char* object, const char* path) { return gPathMan->CreateGroup(object, path); }
-
-}  // extern "C"
 
 inline PathGroup::~PathGroup(void) { delete[] data; }
 

@@ -93,7 +93,7 @@ struct PickupTrack {
 };
 
 
-extern "C" PickupType* get_pickup_type_info(int type);
+PickupType* get_pickup_type_info(int type);
 
 struct PickupObjMan {
     PickupObjMan(void);
@@ -255,8 +255,6 @@ inline PickupObjMan::PickupObjMan(void) {
     grouping = 0;
 }
 
-extern "C" {
-
 // The table entry for the pickup type; an unknown type is fatal.
 PickupType* get_pickup_type_info(int type) {
     PickupType* t;
@@ -268,8 +266,6 @@ PickupType* get_pickup_type_info(int type) {
     GamePanic("get_pickup_type_info: invalid type %d passed!", type);
     return gPickupTypes;
 }
-
-}  // extern "C"
 
 struct StripName {
     const char* prefix;  // offset 0x0
@@ -413,8 +409,6 @@ inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* manager, co
     return 1;
 }
 
-extern "C" {
-
 // Sets the 16 pickup spin frames to rotations about Y that turn once a second (from the physics frame plus the tick
 // alpha), each offset by 1/16 of a turn.
 void UpdatePickupSpinFrames(void) {
@@ -466,8 +460,6 @@ void InitPickups(void) {
     ResetPickups();
 }
 
-}  // extern "C"
-
 // Clears the pickup types' counts, the objects' types and the groups, and unloads each type's model.
 inline PickupObjMan::~PickupObjMan(void) {
     int i;
@@ -488,8 +480,6 @@ inline PickupObjMan::~PickupObjMan(void) {
         }
     }
 }
-
-extern "C" {
 
 void FreePickupObjMan(void) { delete gPickupObjManager; }
 
@@ -654,14 +644,10 @@ void DisablePickupGroups(int id) {
     gPickupObjManager->DisableGroups(id);
 }
 
-}  // extern "C"
-
 inline int CoinBoxPickupMaker::Match(const char* name) {
     const char* p = "coin_box";
     return strncasecmp(name, p, strlen(p)) == 0;
 }
-
-extern "C" {
 
 static inline int PickCoinRingRound(int j, int i, int ny, int nx) {
     int lo;
@@ -706,8 +692,6 @@ static inline int PickCoinRingSquare(int j, int i, int ny, int nx) {
     }
     return r;
 }
-
-}  // extern "C"
 
 inline int CoinBoxPickupMaker::Make(ValueNode* node, PickupObjMan* manager, const f32* params) {
     f32 off;

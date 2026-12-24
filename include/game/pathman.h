@@ -6,10 +6,8 @@
 class PathMover;
 class RigidBody;
 
-extern "C" {
 PathMover* CreatePathGroup(const char* object, const char* path);
 void RegisterPathClient(RigidBody* obj, const char* name, const char* file);
 void InitializePathManager(void);
-}
 
 #endif

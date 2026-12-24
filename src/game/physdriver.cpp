@@ -44,8 +44,6 @@ f32 gForceFeedbackOutbandSpring = 0.2f;
 
 
 
-extern "C" {
-
 // Map an axis in -1..1: output is 0 up to dead / (1 + dead + over), then rises linearly to full output at (1 + dead)
 // / (1 + dead + over).
 f32 ApplyDeadzoneAndOvershoot(f32 x, f32 dead, f32 over) {
@@ -81,11 +79,7 @@ void FreePhysDrivers(void) {
     gPhysDriversReady = false;
 }
 
-}  // extern "C"
-
-extern "C" {
 inline void UpdateRumbleEffects(PhysDriver* driver);
-}
 
 // Per-frame read of one player's controls. Digital bindings ramp a value (steering at a net 2.5 * steerSpeed per
 // second,
@@ -478,8 +472,6 @@ inline void PhysDriver::Init(void) {
     is_wii_remote = 1;
 }
 
-extern "C" {
-
 // Send the stored rumble values (most scaled by the torque gain) while the race runs and rumble is on; otherwise stop
 // it.
 inline void UpdateRumbleEffects(PhysDriver* driver) {
@@ -497,10 +489,8 @@ inline void UpdateRumbleEffects(PhysDriver* driver) {
     }
 }
 
-}  // extern "C"
-
 // Only runs before InitDriverInput; it panics, so the real update is UpdatePhysDrivers.
-extern "C" void PhysDriverUpdate(f32 dt) {
+void PhysDriverUpdate(f32 dt) {
     if (!gDriverInputInitialized) {
         PhysDriver* d;
         GamePanic("I don't expect PhysDriverUpdate (fg) to be used");
@@ -519,7 +509,7 @@ int PhysDriver::IsDigitalSteer(void) {
 }
 
 // Update every driver each frame; while paused or in playback, zero their rumble values and stop the motors instead.
-extern "C" void UpdatePhysDrivers(f32 dt) {
+void UpdatePhysDrivers(f32 dt) {
     if (gDriverInputInitialized) {
         if (!IsPhysicsPaused() && !IsPhysicsPacketPlayback()) {
             PhysDriver* d;
@@ -555,7 +545,7 @@ extern "C" void UpdatePhysDrivers(f32 dt) {
 
 
 // Read the "smoothing" option, mark input ready, and re-run Init on any driver that already exists.
-extern "C" void InitDriverInput(void) {
+void InitDriverInput(void) {
     PhysDriver* d;
     SyncOptionBool(8, "smoothing", &gDriverSmoothing);
     gDriverInputInitialized = true;
@@ -626,7 +616,7 @@ inline PhysDriver::PhysDriver(int i) {
 }
 
 // The slot's driver, created on first use.
-extern "C" PhysDriver* GetOrCreatePhysDriver(int i) {
+PhysDriver* GetOrCreatePhysDriver(int i) {
     if (!gPhysDrivers[i]) {
         gPhysDrivers[i] = new ("DriverInterface") PhysDriver(i);
     }
