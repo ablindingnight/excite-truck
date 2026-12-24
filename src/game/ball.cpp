@@ -38,16 +38,18 @@
 #include <revolution/MTX/vec.h>
 #include "game/units.h"
 #include "game/phobnode.h"
+#include "game/phoblist.h"
 #include <math.h>
 #include "game/vec3_inl.h"
 #include "game/v2ops.h"
 #include "game/floatops.h"
 
+// C name: panelvol.cpp still declares it as a C function.
 extern "C" inline void SetRMtxIdentity(ValMatrix* m) {
     m->Identity();
 }
 
-extern "C" f32 GetBallPhysicsTime(void);
+f32 GetBallPhysicsTime(void);
 RVec3 Home(int car);
 
 
@@ -209,7 +211,7 @@ public:
     RVec3 launch;       // offset 0x224
 };
 
-extern "C" f32 GetBallPhysicsTime(void) { return gPhysicsTime; }
+f32 GetBallPhysicsTime(void) { return gPhysicsTime; }
 
 // A parked position for the car: the first point of the track center line, at height -1000 + 2 * car.
 RVec3 Home(int car) {
@@ -221,11 +223,10 @@ RVec3 Home(int car) {
     return v;
 }
 
-extern "C" void PushNearbyBodies(f32 radius, f32 force, const RVec3* center, RigidBody* self, int car) {
+void PushNearbyBodies(f32 radius, f32 force, const RVec3* center, RigidBody* self, int car) {
     CarBody* source_car = GetRaceCarRec(car);
     PhobCell* cells[5];
     int n = 5;
-    void FindCellNeighbors(PhobCell** out, int* n, const ValVec3* pos);
     FindCellNeighbors(cells, &n, center);
     PhobIter it(cells);
     for (int i = 0; i < n; it.w++, i++) {
@@ -261,7 +262,7 @@ extern "C" void PushNearbyBodies(f32 radius, f32 force, const RVec3* center, Rig
     }
 }
 
-extern "C" CollVolume* CreateBall(void) { return new ("Ball") Ball; }
+CollVolume* CreateBall(void) { return new ("Ball") Ball; }
 
 // The status text and whether it flashes for the state: 0 "Arming", 1 none, 2 "Press  " (flashing), 3 "Exploded";
 // anything else "UNK".

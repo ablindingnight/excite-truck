@@ -14,6 +14,6 @@ public:
     virtual bool GetPos(f32* xz, f32* vxz) = 0;
 };
 
-extern "C" CollVolume* CreateBall(void);
+CollVolume* CreateBall(void);
 
 #endif
