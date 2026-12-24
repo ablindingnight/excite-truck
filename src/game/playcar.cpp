@@ -52,6 +52,7 @@ class CarBody;
 #include "game/eventtype.h"
 #include "game/vec3_inl.h"
 #include "game/nearzero.h"
+#include "game/sndrate.h"
 
 // One recorded replay frame (8 bytes).
 struct ReplayPkt {
@@ -111,7 +112,6 @@ void SpotterReset(void);
 int IsSpotterStarted(void);
 void SpotterEnd(void);
 void SpotterBegin(void);
-s32 fn_801293A4(void);
 }
 
 

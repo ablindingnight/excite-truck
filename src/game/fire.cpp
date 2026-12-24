@@ -39,11 +39,7 @@ struct EfxInfo;
 #include "game/fxseq.h"
 #include "game/clamp01.h"
 #include "game/vecmul.h"
-
-extern "C" {
-void SpawnLargeFireSmoke(const ValVec3* position, const ValVec3* velocity);
-void SpawnSmallFireSmoke(const ValVec3* position, const ValVec3* velocity);
-}
+#include "game/smoke.h"
 
 #include "game/mat3_inl.h"
 #include "game/eventtype.h"

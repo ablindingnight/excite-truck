@@ -42,11 +42,9 @@
 #include "game/slideritem.h"
 #include "game/keycode.h"
 #include "game/controls.h"
+#include "game/setmenu.h"
 
 extern "C" {
-void LoadDisplayLayout(void);
-void LoadAudioLayout(void);
-void ShowAdjustMenu(void);
 void ShowUnlockMenu(void);
 void ShowUnitsMenu(void);
 void MenuDoControlUnified(void);

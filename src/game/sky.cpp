@@ -17,6 +17,7 @@
 #include "game/mathutil.h"
 #include <math.h>
 #include "game/vec3_inl.h"
+#include "game/sky.h"
 
 extern "C" {
 void SetSunFlareDirection(const ValVec3* dir);

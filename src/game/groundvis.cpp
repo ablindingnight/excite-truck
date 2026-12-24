@@ -66,6 +66,7 @@ struct GroundStack {
 
 #include "game/scopetimer.h"
 #include "game/mathutil.h"
+#include "game/sky.h"
 
 extern "C" {
 void DrawTerChunks(void);
@@ -80,10 +81,6 @@ void LoadTrees(void);
 void FreeTrees(void);
 void DrawTrees(void);
 void UpdateAndDrawTrees(void);
-void InitSky(void);
-void SkyUnload(void);
-void SkyDraw(void);
-void SetSkyOrDefault(s32 inst);
 }
 
 

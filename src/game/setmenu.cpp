@@ -20,6 +20,7 @@
 #include "game/halfblack.h"
 #include "game/menuwidget_inl.h"
 #include "game/keycode.h"
+#include "game/setmenu.h"
 
 
 // MenuItem: game/menu.h.

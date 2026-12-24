@@ -52,6 +52,8 @@ extern "C" void OnStuntPartTrackDraw(void);
 #include "game/mathutil.h"
 #include <math.h>
 #include "game/vec3_inl.h"
+#include "game/skid.h"
+#include "game/smoke.h"
 
 
 struct EfxGlobals {
@@ -71,15 +73,6 @@ void ResetSparkSystems(void);
 void UpdateSparkSystems(void);
 void DrawSparkEffects(int );
 void DrawAllSystems(void);
-void InitSkidMarks(void);
-void ShutdownSkidMarks(void);
-void ResetSkidMarks(void);
-void CompactActiveSkidStrips(void);
-void DrawSkidMarks(void);
-void InitializeSmokeSystems(void);
-void CleanUpSmokeEffects(void);
-void DrawSmoke(int mode);
-void UpdateSmoke(void);
 void InitializeSunFlare(void);
 void FreeSunFlare(void);
 void HideSunFlares(void);

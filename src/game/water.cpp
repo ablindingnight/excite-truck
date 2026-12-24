@@ -41,6 +41,7 @@
 #include "game/world.h"
 #include "game/gx.h"
 #include "game/tree.h"
+#include "game/sky.h"
 
 // A 2x4 texture matrix.
 struct TexMtx {
@@ -49,7 +50,6 @@ struct TexMtx {
 
 extern "C" {
 
-void SkyDraw(void);
 }
 
 struct PtTable {

@@ -21,6 +21,7 @@
 #include "game/maxf.h"
 #include "game/vec3_inl.h"
 #include "game/tristrip.h"
+#include "game/skid.h"
 
 struct SkidPt {
     SkidPt(void);

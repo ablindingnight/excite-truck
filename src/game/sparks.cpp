@@ -31,10 +31,7 @@
 #include "game/fxseq.h"
 #include "game/vecmul.h"
 #include "game/trkefx.h"
-
-extern "C" {
-void SpawnExplosionSmoke(const void* , const ValVec3* , f32 );
-}
+#include "game/smoke.h"
 
 
 #include "game/mat3_inl.h"
