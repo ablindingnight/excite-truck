@@ -885,9 +885,7 @@ SunTMH::~SunTMH(void) { SetRenderLightColor(-1); }
 void SunTMH::Init(TObj* track_obj) {
     u8* d = GetTObjData(track_obj);
     color = *(u32*)d;
-    dir.x = ((f32*)d)[1];
-    dir.y = ((f32*)d)[2];
-    dir.z = ((f32*)d)[3];
+    dir = *(ValVec3*)(d + 4);
 }
 
 /* Helper name unproven */
