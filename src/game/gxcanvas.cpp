@@ -15,10 +15,7 @@
 #include "game/gxcanvas.h"
 #include "game/byteswap.h"
 #include "game/mathutil.h"
-
-extern "C" {
-void BlitCanvasToDisplay(void* , int , int );
-}
+#include "game/stub15.h"
 
 
 // An RLE stamp: per frame and row, a byte stream of runs (bit 7 set = opaque run of palette indices).

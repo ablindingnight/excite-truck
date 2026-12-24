@@ -36,6 +36,7 @@ struct MSphere {
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 #include <revolution/OS/OSCache.h>
+#include "game/stub15.h"
 
 // One render request: a prim queued on a texture node (0x14).
 struct RNode {
@@ -100,9 +101,6 @@ struct ItemPool {
 
 extern "C" {
 void DrawSurfWithState(Surf* p);
-void drSetWaterWavePeriod(void);
-void drSetWaterWaveAmplitude(void);
-void SetModelClip(u8 );
 f32 PSVECSquareDistance(const ValVec3* a, const ValVec3* b);
 f32 PSVECDistance(const ValVec3* a, const ValVec3* b);
 }

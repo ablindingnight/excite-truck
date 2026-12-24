@@ -114,6 +114,7 @@ extern "C" CarTypeMap* FindCarTypeMap(int type);
 #include "game/treehit.h"
 #include "game/smoke.h"
 #include "game/splitscr.h"
+#include "game/stub15.h"
 
 // Unit-local (port ODR: other units define a different WheelSlot).
 namespace {
@@ -167,7 +168,6 @@ void OnWorldUpdate(void);
 void OnTrackMapFrame(void);
 
 void DrawSunAndFlares(void);
-void OnDrawWorldFocus(void);
 }
 
 StatePacket* gWorld;  // the world being run

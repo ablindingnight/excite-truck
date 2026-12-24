@@ -95,6 +95,7 @@ struct ViewCam {
 #include "game/sounddash.h"
 #include "game/splitscr.h"
 #include "game/spubank.h"
+#include "game/stub12.h"
 
 extern "C" {
 
@@ -107,8 +108,6 @@ void Stub6ModeDraw(void);
 int Stub6ModeKey(int );
 void DrawLodDebugInfo(void);
 int HandleDebugInput(int key);
-void Mode11Draw(void);
-int Mode11Key(int );
 void DrawGarageTweaks(void);
 int HandleGarageInput(int key);
 void ResetTweakFadeTimer(void);

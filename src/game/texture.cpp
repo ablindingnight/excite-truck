@@ -21,6 +21,7 @@
 #include "game/strcopy.h"
 #include "game/floatops.h"
 #include "game/gndtex.h"
+#include "game/stub15.h"
 
 
 // A tt_texture header ("TEX " resource, version 15).
@@ -56,11 +57,6 @@ struct TexListEntry {
     void* mip0Mem;    // offset 0x44
     s32 uses;         // offset 0x48
 };
-
-extern "C" {
-void BeginTextureRenderTarget(void* );
-void EndTextureRenderTarget(void* );
-}
 
 namespace {
 

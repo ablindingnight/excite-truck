@@ -12,6 +12,7 @@
 #include "game/moduletag.h"
 #include "game/strcopy.h"
 #include "game/gamedo.h"
+#include "game/stub14.h"
 
 typedef void (*OptionHandler)(const char* arg);
 
@@ -22,10 +23,6 @@ struct Option {
 };
 
 void SetDirectToTrackName(const char* name);
-
-extern "C" {
-void SetWMapGen(const char* );
-}
 
 u32 gCommandLineFlags;
 

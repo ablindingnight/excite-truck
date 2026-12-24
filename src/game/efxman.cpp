@@ -55,6 +55,7 @@ extern "C" void OnStuntPartTrackDraw(void);
 #include "game/skid.h"
 #include "game/smoke.h"
 #include "game/sparks.h"
+#include "game/stub12.h"
 
 
 struct EfxGlobals {
@@ -71,9 +72,6 @@ void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void
 void InitializeSunFlare(void);
 void FreeSunFlare(void);
 void HideSunFlares(void);
-void OnEfxInit(void);
-void OnEfxReset(void);
-void OnEfxFree(void);
 void InitWaterPools(void);
 void FreeWaterPools(void);
 void UpdateWaterPools(void);

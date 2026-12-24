@@ -57,6 +57,7 @@ struct UMat;
 #include "game/keycode.h"
 #include "game/floatops.h"
 #include "game/dashhelper.h"
+#include "game/stub13.h"
 
 struct Brush {
     char name[0x20];  // offset 0x0
@@ -108,7 +109,6 @@ struct Cmd2 {
 
 extern "C" {
 void ExtractTweakersFromLayer(SimpleArray<ObjItem>* out, u8** clumpy, SetPlacer* set, int layer);
-void WriteRacingLine(int , void* );
 
 
 }

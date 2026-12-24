@@ -28,6 +28,7 @@ void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void
 #include "game/mathutil.h"
 #include "game/swap.h"
 #include "game/trackinst.h"
+#include "game/stub15.h"
 
 
 class MList;
@@ -132,9 +133,6 @@ void ClearScratchOwner(void);
 void CopyFromScratchBuffer(void* dst);
 void CopyToScratchBuffer(const void* src);
 void DrawSurfWithState(MLPrim* p);
-void FinishMListBatches(void);
-u8* AllocMListDL(s32 );
-void FinishMListDL(s32 );
 }
 
 extern RenderCtx* gScratchBuffer;

@@ -1,6 +1,7 @@
 // A stripped unit: 10 empty functions and its statics. Called by: gxcanvas, model, texture.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/stub15.h"
 
 
 extern "C" {

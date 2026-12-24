@@ -6,6 +6,7 @@
 
 // Constructor of the car light sets (game/carlights.h).
 #include "game/carlights.h"
+#include "game/stub12.h"
 
 LightSet::LightSet(void) {}
 

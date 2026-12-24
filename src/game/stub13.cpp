@@ -2,6 +2,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/dropsource.h"
+#include "game/stub13.h"
 
 
 DropSource::DropSource(void) {}

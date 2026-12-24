@@ -64,13 +64,13 @@ public:
 
 #include "game/heapmark.h"
 #include "game/evemode.h"
+#include "game/stub10.h"
 
 
 extern "C" {
 void BeginRaceCarStates(RaceSetup* rs, DAVMap* dav, int a, int b);
 void EndRaceCarStates(RaceSetup* rs, DAVMap* dav);
 
-void OnRollCallPlayersInitialized(void);
 
 }
 
