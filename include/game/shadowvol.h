@@ -6,7 +6,6 @@
 struct RaceSetup;
 class AnimObj;
 
-extern "C" {
 void InitShadowVolumes(RaceSetup* setup);
 void FreeShadowVolumes(void);
 void DrawShadowVolumePass(int unused);
@@ -15,6 +14,5 @@ void ResetShadowVolumes(void);
 void RegisterShadowCaster(AnimObj* caster);
 void AddStaticShadow(const char* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius);
 void SetShadowColor(u32 color);
-}
 
 #endif

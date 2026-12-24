@@ -29,7 +29,7 @@ namespace {
 const f32 kSkagRootSpan = 2;
 
 }  // namespace (C functions defined below must not be declared inside it)
-extern "C" u16 GetNextSkagPointId(void);
+u16 GetNextSkagPointId(void);
 namespace {
 
 static inline bool Retry(int& t, int n) { return t++ < n; }
@@ -85,7 +85,7 @@ struct SkagCell {
 };
 
 }  // namespace (C functions defined below must not be declared inside it)
-extern "C" SkagBag* GetRandomSkagBag(const DynamicSimpleArray<SkagBag*>* v);
+SkagBag* GetRandomSkagBag(const DynamicSimpleArray<SkagBag*>* v);
 namespace {
 
 struct SkagGrid {
@@ -188,8 +188,6 @@ inline SkagGrid::SkagGrid(ValueNode* node, int rad) {
     owns = 1;
 }
 
-extern "C" {
-
 // Whether the node is called skagbag (ignoring case).
 bool IsSkagbagNode(ValueNode* node) { return strcasecmp("skagbag", node->GetName()) == 0; }
 
@@ -262,8 +260,6 @@ void LoadSkagBags(void) {
 // A random bag of the array.
 SkagBag* GetRandomSkagBag(const DynamicSimpleArray<SkagBag*>* v) { return v->data[RandomIntInRange(0, 0, v->count)]; }
 
-}  // extern "C"
-
 SkagBag::SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used)
     : DynamicSimpleArray<SkagPoint>(ChildCount(node, rad)) {
     f32 half = rad / 2 * kSkagRootSpan;
@@ -298,8 +294,6 @@ SkagBag::SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used)
 inline SkagCell* SkagGrid::At(s16 x, s16 y) { return &cells[0][(y & 31) * 32 + (x & 31)]; }
 
 SkagPoint::SkagPoint(void) {}
-
-extern "C" {
 
 // Deletes all the grids, the root bags and the root bag table.
 void FreeSkagBags(void) {
@@ -356,5 +350,3 @@ SkagBag* GetSkagBag(s32* used, s16 x, s16 y, s16 rad, int owner) {
     }
     return bag;
 }
-
-}  // extern "C"

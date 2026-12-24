@@ -125,8 +125,6 @@ const char* gSmokeTextureName = "smoke.tex";
 
 static const int gExhaustSmokeOrder[8] = {0, 7, 3, 2, 5, 4, 6, 1};
 
-extern "C" {
-
 void UpdateSmokeEffects(const EfxEntry* car_entry, int n);
 
 // Creates the four smoke managers and hooks UpdateSmokeEffects into the effects update.
@@ -189,8 +187,6 @@ void UpdateSmokeEffects(const EfxEntry* car_entry, int n) {
         }
     }
 }
-
-}  // extern "C"
 
 EngineSmokeMan::EngineSmokeMan(void) {
     InitPos();

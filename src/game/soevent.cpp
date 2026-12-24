@@ -34,8 +34,8 @@ extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 void* search_sorted_array(const void* key, const void* base, u32 count, u32 size,
                           int (*compare)(const void*, const void*));  // bsearch
-  // racer count
 }
+  // racer count
 
 // A hit effect kept playing on a car, at a point in the car's frame, until 'time'.
 struct HeldEffect {
@@ -88,8 +88,6 @@ HeldEffect gHeldEffects[8];
 SoEvent gSoEvents[32];
 
 // Starts holding effect 'e' until 't' at world point 'p', kept in the car's frame.
-
-extern "C" {
 
 void ProcessSoEventEntries(const char* file);
 void UnloadSpawnedModels(void);
@@ -326,6 +324,4 @@ void SpawnEventChunks(SoSpawn* spawn_config, StaticCollObject* obj, const RVec3*
             p->OnHit(&f, &xf.pos, surf, 0);
         }
     }
-}
-
 }

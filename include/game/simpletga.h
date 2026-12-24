@@ -23,11 +23,9 @@ struct TGAHeader {
     u8 descriptor;    // offset 0x11
 };
 
-extern "C" {
 SimpleTGA* CreateSimpleTGAImage(s32 width, s32 height);
 SimpleTGA* LoadTextureImage(const char* name);
 void FreeSimpleTGA(SimpleTGA* img);
 int save_simple_tga(const char* name, const SimpleTGA* img);
-}
 
 #endif

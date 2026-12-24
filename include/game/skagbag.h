@@ -25,13 +25,11 @@ struct SkagBag : DynamicSimpleArray<SkagPoint> {
     SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used);
 };
 
-extern "C" {
 void LoadSkagBags(void);
 void FreeSkagBags(void);
 void ClearSkagOwnerFilter(void);
 void SetSkagOwnerFilter(s32 owner);
 void ResolveSkagGrids(SetPlacer* ctx);
 SkagBag* GetSkagBag(s32* used, s16 x, s16 y, s16 rad, int owner);
-}
 
 #endif

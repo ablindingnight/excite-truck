@@ -24,8 +24,6 @@ s32 gCurrentSkyModel;                    // current sky instance
 s32 gLoadedSkyModel;                    // loaded sky instance
 ValVec3 gSkySunPosition;                // sun position
 
-extern "C" {
-
 // When the direction's elevation above the horizon (atan of -y over the horizontal length) is below kMinSunElevation,
 // prints a message and raises it to that elevation, keeping the horizontal heading.
 void ClampSunElevation(ValVec3* d) {
@@ -112,5 +110,3 @@ void SetSkyOrDefault(s32 inst) {
         SetCurrentSky(inst);
     }
 }
-
-}  // extern "C"

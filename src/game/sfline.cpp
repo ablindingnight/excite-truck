@@ -46,8 +46,6 @@ V2 gSFLineCenter;  // line centre
 V2 gSFLineAlong;  // along the track
 V2 gSFLineAcross;  // across the track
 
-extern "C" {
-
 // Adds one square to the draw list, only when white is non-zero and alpha is not zero; the corners are put on the
 // ground, and alpha (0 to 1) fades it.
 void DrawSFLineSquare(s16* h, V2* o, const V2* a, const V2* b, f32 size, f32 alpha, int white) {
@@ -183,4 +181,3 @@ void DrawSFLine(void) {
 }
 
 void DrawLapBanner(void) { UpdateAndDrawLapBanner(); }
-}

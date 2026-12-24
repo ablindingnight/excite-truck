@@ -9,8 +9,6 @@
 #include "game/log.h"
 #include "game/moduletag.h"
 
-extern "C" {
-
 // Only 24 and 32 bits per pixel are supported.
 int IsTgaBppSupported(u32 bpp) {
     return bpp == 32 || bpp == 24;
@@ -112,5 +110,3 @@ int save_simple_tga(const char* name, const SimpleTGA* img) {
     }
     return ok;
 }
-
-}  // extern "C"

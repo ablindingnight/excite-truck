@@ -6,11 +6,9 @@
 class CarBody;
 class StaticCollObject;
 
-extern "C" {
 void LoadSoEvents(void);
 void SoEventEnd(void);
 void ReplayHeldEffects(void);
 void HandleCarHitSObj(StaticCollObject* obj, const RVec3* pos, CarBody* car);
-}
 
 #endif

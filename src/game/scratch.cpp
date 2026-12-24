@@ -9,8 +9,6 @@ u8 gScratchMemory[0x4000];
 const char* gScratchOwner;  // who is using the buffer
 u8* gScratchBuffer;
 
-extern "C" {
-
 void InitScratchBuffer(void) { gScratchBuffer = gScratchMemory; }
 
 void ScratchEnd(void) {}
@@ -22,5 +20,3 @@ void ClearScratchOwner(void) { gScratchOwner = 0; }
 void CopyFromScratchBuffer(void* dst) { memcpy(dst, gScratchBuffer, sizeof(gScratchMemory)); }
 
 void CopyToScratchBuffer(const void* src) { memcpy(gScratchBuffer, src, sizeof(gScratchMemory)); }
-
-}  // extern "C"

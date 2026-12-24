@@ -63,8 +63,6 @@ int gAppliedSoundMode;  // sound mode applied
 int gAppliedDisplayType;  // widescreen mode applied
 int gDisplayMenuSlide;
 
-extern "C" {
-
 // Hides layout group 0x1F when rivals are not enabled.
 void HideRivalsOption(void) {
     if (!AreRivalsEnabled()) {
@@ -158,5 +156,3 @@ void SetupDisplayAudioMenu(const char* layout) {
 void LoadAudioLayout(void) { SetupDisplayAudioMenu("audio.lyt"); }
 
 void LoadDisplayLayout(void) { SetupDisplayAudioMenu("display.lyt"); }
-
-}  // extern "C"

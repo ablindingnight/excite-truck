@@ -70,8 +70,6 @@ SkidType gSkidTypes[4];
 s32 gTerrainSkidTypes[8];      // skid type of each terrain
 u32 gCarLastSurfaces[kRaceCarSlots];      // last surface of each car
 
-extern "C" {
-
 int LoadTerrainSkidData(void);
 void ForgetSkidTextures(void);
 void InitializeSkidBuffers(void);
@@ -199,11 +197,7 @@ void InitializeSkidBuffers(void) {
     }
 }
 
-}  // extern "C"
-
 SkidPt::SkidPt(void) {}
-
-extern "C" {
 
 void FreeSkidBuffers(void) {
     delete[] gSkidWheelSlots;
@@ -391,5 +385,3 @@ void UpdateSkidMarks(const EfxEntry* car_entry, int n) {
         gCarLastSurfaces[car_entry->index] = car_entry->car->placement_serial;
     }
 }
-
-}  // extern "C"

@@ -3,10 +3,8 @@
 // setmenu.cpp's functions that other files use, as it defines them.
 #include "game/common.h"
 
-extern "C" {
 void ShowAdjustMenu(void);
 void LoadAudioLayout(void);
 void LoadDisplayLayout(void);
-}
 
 #endif

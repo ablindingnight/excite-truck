@@ -39,8 +39,6 @@ u32 gShadowColor;            // shadow colour
 u8 gShadowVolumesFailed;             // failure reported
 AnimObj* gShadowCasters[64];
 
-extern "C" {
-
 void ClearShadowVolumes(void);
 void InitializeStaticShadows(void);
 void UnloadModelInstances(void);
@@ -147,6 +145,4 @@ void StoreStaticShadow(const char* model, const ValMatrix* mtx, u32 color, f32 a
         gStaticShadowCount++;
     }
 }
-
-}  // extern "C"
 
