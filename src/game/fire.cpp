@@ -5,6 +5,7 @@
 // Talks to: efxman, event, partman, mrender, texture, ground.
 #include "game/event.h"
 #include "game/vec3_inl.h"
+#include "game/fire.h"
 
 struct EfxInfo;
 #include "game/ground.h"

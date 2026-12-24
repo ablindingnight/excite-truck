@@ -12,10 +12,7 @@
 #include "game/deity.h"
 #include "game/raceopts.h"
 #include "game/mathutil.h"
-
-extern "C" {
-void ParseAIStrength(s32* lvl, f32* frac, s32 strength);
-}
+#include "game/aiskill.h"
 
 
 

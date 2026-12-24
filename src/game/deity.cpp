@@ -43,6 +43,7 @@
 #include "game/statepacket.h"
 #include "game/vec3_inl.h"
 #include "game/awards.h"
+#include "game/aiskill.h"
 
 extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
@@ -817,8 +818,6 @@ int CompareCarQualities(const void* pa, const void* pb) {
 }  // extern "C"
 
 extern "C" {
-f32 GetAiQualifyValue(s32 car);  // AI qualifying time
-
 
 // Race start: the intro timer (short in test mode), cleared race counters, every car on its line, and the
 // starting order from the qualifying times.

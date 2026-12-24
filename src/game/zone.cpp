@@ -71,6 +71,7 @@
 #include "game/floor.h"
 #include "game/vec3_inl.h"
 #include "game/carbody.h"
+#include "game/fire.h"
 // Interval timer on the race clock (0x8001DAE0..): length, start time.
 #include "game/timer.h"
 #include "game/cartypes.h"
@@ -1301,8 +1302,6 @@ extern "C" void ZoneSetHumanRating(ZoneMaster* master, int car) {
 
 extern "C" {
 void DrawGateBarSegment(const ValVec3* from, const ValVec3* to, s32 tex, f32 fade, int u0, int v0, int u1, int v1);
-
-void SpawnFireAt(const ValVec3* pos);
 }  // extern "C"
 extern "C" {
 }

@@ -5,6 +5,7 @@
 // Talks to: difficulty and eve (event values), driver, aidriver, random, valtable.
 #include "game/driver.h"
 #include "game/world.h"
+#include "game/aiskill.h"
 
 struct RaceSetup;
 #include <stdio.h>

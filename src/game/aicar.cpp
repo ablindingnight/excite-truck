@@ -7,6 +7,7 @@
 #include "game/orbit.h"
 #include "game/vec3_inl.h"
 #include "game/v2ops.h"
+#include "game/aiskill.h"
 
 struct ILPos;
 #include "game/amaster.h"
@@ -52,12 +53,6 @@ struct ILPos;
 #include "game/cartypes.h"
 
 extern "C" {
-void SetAISpeedFactor(s32 car, f32 speed_factor);
-struct SkillEntry;
-SkillEntry* GetSkillEntry(int i);
-// Kept private until tutorial's TCar view shares CarBody's type.
-// Kept private until tutorial's TCar view shares CarBody's type.
-f32 GetAiRaceSkill(s32 car);
 struct NearCar;
 struct DeityBlob;
 

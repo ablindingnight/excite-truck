@@ -13,6 +13,7 @@
 #include "game/partemit.h"
 #include "game/sfline.h"
 #include "game/trkefx.h"
+#include "game/fire.h"
 
 struct RaceSetup;
 #include "game/amaster.h"
@@ -82,12 +83,6 @@ void HideSunFlares(void);
 void OnEfxInit(void);
 void OnEfxReset(void);
 void OnEfxFree(void);
-void InitFireModule(void);
-void InitializeFireSystems(void);
-void ReleaseFireResources(void);
-void ResetFireEffects(void);
-void DrawFireEffects(int );
-void UpdateFireEffects(void);
 void InitWaterPools(void);
 void FreeWaterPools(void);
 void UpdateWaterPools(void);

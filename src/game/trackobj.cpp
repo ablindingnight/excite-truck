@@ -8,6 +8,7 @@
 #include "game/racesetup.h"
 #include "game/sphcoll.h"
 #include "game/vec3_inl.h"
+#include "game/fire.h"
 
 struct RaceSetup;
 #include "game/solgroup.h"
@@ -319,7 +320,6 @@ int DecodeBase64String(void* out, s32 size, const char* text);
 
 int GetMaxStreamedAnims(void);
 SolGroup* BuildStaticCollisionTable(StaticCollObject** head);
-void SpawnBigRing(const ValMatrix* frame, f32 radius);
 void AddManualFabric(const char* table, const ValMatrix* frame);
 }
 

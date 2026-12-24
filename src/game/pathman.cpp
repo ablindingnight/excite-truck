@@ -21,13 +21,13 @@
 #include "game/heightfld.h"
 #include "game/vec3_inl.h"
 #include "game/partemit.h"
+#include "game/aiskill.h"
 
 struct PathFile;
 struct ValMatrix;
 struct RVec3;
 
 extern "C" {
-void PrintConsoleMessage(const char* fmt, ...);  // console print
   // ground height
 }
 
