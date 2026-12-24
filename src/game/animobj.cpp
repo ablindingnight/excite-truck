@@ -17,13 +17,6 @@
 #include "game/physics.h"
 #include "game/vec3_inl.h"
 
-extern "C" {
-  // physics.cpp: adds the block to the init stream, returns its packet offset
-struct BoneCmd;
-BoneCmd* mrCreateBoneVectorWordCommand(int start, const ValVec3* bone_vectors, int n, int wstart, const u32* words,
-                                       int word_count);
-}
-
 extern const s16 kAnimObjectInitialFlags;  // no flags
 extern u8 gAnimPointColorTexBuffer[];
 

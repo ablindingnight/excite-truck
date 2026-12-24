@@ -17,6 +17,7 @@
 #include "game/joy.h"
 #include <revolution/KPAD/KPAD.h>
 #include <revolution/WPAD/WPAD.h>
+#include <revolution/WPAD/WPADInternal.h>
 #include "game/mathutil.h"
 #include <math.h>
 #include "game/joydir.h"
@@ -29,8 +30,6 @@ bool IsRumbleEnabled(void);
 typedef void (*WPADConnectCallback)(s32 chan, s32 result);
 typedef void (*WPADInfoCallback)(s32 chan, s32 result);
 void PADInit(void);
-void __WPADShutdown(void);
-void __WPADReconnect(void);
 u8 WPADGetRadioSensitivity(s32 chan);
 }
 

@@ -23,11 +23,6 @@
 #include "game/vec3_inl.h"
 
 extern "C" {
-struct BoneCmd;
-BoneCmd* NewBoneFrameCmd(int a, const ValMatrix* m, int n);
-}
-
-extern "C" {
 
 BoneSet* GetModelBoneSet(s32 model) {
     ModelInfo* model_info = GetModelInfo(model);

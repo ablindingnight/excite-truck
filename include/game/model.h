@@ -50,6 +50,10 @@ void OnDashboardGaugesInitialized(void);
 void fn_802C8218(int on);
 BoneCmd* mrCreateTextureScrollCommand(f32 a, f32 b, f32 c);
 BoneCmd* mrCreateBoneVectorCommand(int start, const ValVec3* bone_vectors, int n);
+// Adds the block to the init stream, returns its packet offset.
+BoneCmd* mrCreateBoneVectorWordCommand(int start, const ValVec3* bone_vectors, int n, int wstart, const u32* words,
+                                       int word_count);
+BoneCmd* NewBoneFrameCmd(int start, const ValMatrix* bone_frames, int n);
 }
 
 static inline void UnloadModelHandle(s32* inst) {

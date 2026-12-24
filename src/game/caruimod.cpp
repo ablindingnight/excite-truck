@@ -66,13 +66,6 @@ static f32 FarClip(void) { return 2250.0f; }
 // The menu state the car view sits in; it only tracks whether it is active.
 #include "game/caruimod.h"
 
-extern "C" {
-struct BoneCmd;
-BoneCmd* mrCreateBoneVectorCommand(int start, const ValVec3* bone_vectors, int n);
-BoneCmd* mrCreateBoneVectorWordCommand(int start, const ValVec3* bone_vectors, int n, int wstart, const u32* words,
-                                       int word_count);
-}
-
 // Copies at most n - 1 characters and always terminates.
 
 static inline int IsFront(int i) { return i == 0 || i == 1; }

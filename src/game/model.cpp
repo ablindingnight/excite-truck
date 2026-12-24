@@ -25,7 +25,6 @@
 
 extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-void DCStoreRangeNoSync(const void* buf, u32 len);
 }
 
 struct MSphere {
@@ -36,6 +35,7 @@ struct MSphere {
 #include "game/mtx33.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
+#include <revolution/OS/OSCache.h>
 
 // One render request: a prim queued on a texture node (0x14).
 struct RNode {

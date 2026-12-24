@@ -79,10 +79,6 @@ extern "C" {
 DriverModel* CreateDriverModel(const char* name, s32 model, s32 inst);
 void FreeDriverModel(DriverModel* p);
 void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show);
-struct BoneCmd;
-BoneCmd* mrCreateBoneVectorCommand(int start, const ValVec3* bone_vectors, int n);
-BoneCmd* mrCreateBoneVectorWordCommand(int start, const ValVec3* bone_vectors, int n, int wstart, const u32* words,
-                                       int word_count);
 }
 
 extern u8 gSkipLeftoverMaskedDraw;
