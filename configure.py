@@ -126,6 +126,12 @@ parser.add_argument(
     action="store_false",
     help="disable progress calculation",
 )
+parser.add_argument(
+    "--no-disc",
+    dest="no_disc",
+    action="store_true",
+    help="CI check without a game disc: compile every source with all-zero data tables (no matching, no link)",
+)
 args = parser.parse_args()
 
 config = ProjectConfig()
@@ -141,7 +147,14 @@ config.compilers_path = args.compilers
 config.generate_map = args.map
 config.non_matching = args.non_matching
 config.sjiswrap_path = args.sjiswrap
-config.progress = args.progress
+config.progress = args.progress and not args.no_disc
+config.no_disc = args.no_disc
+if args.no_disc and (Path("orig") / args.version / "sys" / "main.dol").exists():
+    sys.exit("--no-disc would fill build/ with zero tables, but orig/%s/sys/main.dol exists; use a normal build" % args.version)
+if args.no_disc:
+    for leftover in ("config.json", "asm", "obj"):  # dtk split output of a real build
+        if (args.build_dir / args.version / leftover).exists():
+            sys.exit("--no-disc would put zero tables beside the real build in %s (%s is there); use a clean checkout" % (args.build_dir / args.version, leftover))
 if not is_windows():
     config.wrapper = args.wrapper
 # Don't build asm unless we're --non-matching
@@ -1384,7 +1397,9 @@ def dumpdata_steps() -> None:
         *(config.custom_build_rules or []),
         {
             "name": "datagen",
-            "command": f"$python {datagen} --version {config.version} --dol $dol --symbols $symbols --out $outdir --stamp $stamp",
+            "command": f"$python {datagen} --version {config.version} "
+            + ("--zero" if config.no_disc else "--dol $dol")
+            + " --symbols $symbols --out $outdir --stamp $stamp",
             "description": "DATAGEN $outdir",
             "restat": True,
         },
@@ -1396,7 +1411,7 @@ def dumpdata_steps() -> None:
             "outputs": stamp,
             "implicit_outputs": [out_dir / f"{label}.inc" for label in labels],
             "rule": "datagen",
-            "inputs": [dol, symbols],
+            "inputs": [symbols] if config.no_disc else [dol, symbols],
             "implicit": [datagen, *sources],
             "variables": {
                 "dol": dol,
@@ -1423,7 +1438,7 @@ def mp3tables_steps() -> None:
     symbols = Path("config") / config.version / "symbols.txt"
     config.custom_build_rules = [
         *(config.custom_build_rules or []),
-        {"name": "mp3tables", "command": f"$python {gen} $outdir", "description": "MP3TABLES $outdir", "restat": True},
+        {"name": "mp3tables", "command": f"$python {gen} $outdir" + (" --zero" if config.no_disc else ""), "description": "MP3TABLES $outdir", "restat": True},
     ]
     steps = config.custom_build_steps or {}
     steps.setdefault("pre-compile", []).append(
@@ -1431,7 +1446,7 @@ def mp3tables_steps() -> None:
             "outputs": out_dir / names[0],
             "implicit_outputs": [out_dir / n for n in names[1:]],
             "rule": "mp3tables",
-            "inputs": [dol, symbols],
+            "inputs": [symbols] if config.no_disc else [dol, symbols],
             "implicit": [gen],
             "variables": {"outdir": out_dir},
         }

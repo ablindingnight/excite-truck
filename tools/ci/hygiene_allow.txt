@@ -1,0 +1,1 @@
+config/REXE01/symbols.txt  # symbol names, addresses and sizes only; no game bytes

@@ -3,6 +3,7 @@
 
 // The vector and frame helpers as header inlines. The linker keeps the first copy of each. Names unproven.
 #include <revolution/MTX/vec.h>
+#include "game/common.h"
 #include "game/math_types.h"
 #include "game/vecmul.h"
 
