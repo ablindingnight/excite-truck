@@ -38,8 +38,6 @@ int FindWidgetAtPosition(Window* win, s32 x, s32 y);
 void PlayWindowKeySound(Window* win, int key);
 int FindWindowWidgetIndex(Window* win, UIWidget* widget);
 void MoveWindowMenuCursor(Window* win, int horizontal, int negative);
-void AnimateWidgetFadeOut(UIWidget* self, float duration);
-void FadeInWidget(UIWidget* self, float duration);
 }
 
 u8 gKeySoundSuppressed;  // keys muted

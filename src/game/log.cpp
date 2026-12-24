@@ -6,13 +6,13 @@
 #include "game/log.h"
 #include "game/moduletag.h"
 #include <stdarg.h>
+#include "game/version.h"
 
 extern "C" {
   // open file
 void exit(int code);
 }
 
-const char* GetBuildString(void);
 
 int gLogFile = -1;
 

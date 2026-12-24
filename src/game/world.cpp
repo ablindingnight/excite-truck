@@ -120,6 +120,7 @@ extern "C" CarTypeMap* FindCarTypeMap(int type);
 #include "game/terchunk.h"
 #include "game/trackgrf.h"
 #include "game/trackmap.h"
+#include "game/version.h"
 
 // Unit-local (port ODR: other units define a different WheelSlot).
 namespace {
@@ -158,7 +159,6 @@ extern "C" {
 void InitFabricManagers(void);
 }  // extern "C"
 extern "C" {
-void fn_8000D878(void);
 void FreeFabricManagers(void);
 void UpdateManualFabric(void);
 

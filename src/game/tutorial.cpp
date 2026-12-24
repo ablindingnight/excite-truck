@@ -83,6 +83,7 @@ class IOverlayCmd;
 
 #include "game/keycode.h"
 #include "game/readbound.h"
+#include "game/zonelite.h"
 
 // One challenge (and the list screen): the interface the tutorial drives.
 class Task {
@@ -141,7 +142,6 @@ int GetTutorialLevelInEvent(void);
 
 extern "C" {
 
-void SetLapBannerLine(const V2* pos, const V2* dir);
 
 }  // extern "C"
 

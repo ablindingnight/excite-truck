@@ -16,11 +16,7 @@
 #include "game/file.h"
 #include "game/spu.h"
 #include "game/sounddash.h"
-
-extern "C" {
-s32 GetSoundSampleCount(void);
-SoundSample* GetSoundSample(int i);
-}
+#include "game/voicesnd.h"
 
 
 

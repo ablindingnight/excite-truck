@@ -26,6 +26,7 @@
 #include "game/awards.h"
 #include "game/pathcareer.h"
 #include "game/subtask.h"
+#include "game/zone.h"
 
 // The master for events without one of their own.
 class NullArenaMaster : public GameMode {
@@ -50,7 +51,6 @@ public:
 };
 
 extern "C" {
-GameMode* CreateZoneMaster(const RaceSetup* s);
 GameMode* CreateBetaMaster(const RaceSetup* s);
 GameMode* CreateCrushMaster(const RaceSetup* s);
 }

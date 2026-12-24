@@ -1035,4 +1035,12 @@ public:
     int viewX, viewY, viewWidth, viewHeight;  // 0x270: the widget's place in screen pixels
 };
 
+// widgets.cpp's functions that other files use, as it defines them.
+class MenuState;
+extern "C" {
+void FadeInWidget(UIWidget* self, float duration);
+void AnimateWidgetFadeOut(UIWidget* self, float duration);
+void MenuStateWatchValue(MenuState* self, int key, void* value, int size);
+}
+
 #endif

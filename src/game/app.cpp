@@ -58,16 +58,15 @@
 #include "game/stub18.h"
 #include "game/sysinit.h"
 #include "game/unlocks.h"
+#include "game/version.h"
+#include "game/zone.h"
 
 void FlagsInit(void);
 void FlagsShutdown(void);
 
 extern "C" {
 
-void ZoneInit(void);
 
-void ZoneShutdown(void);
-void fn_8000D878(void);
 
 void NetworkInit(void);
 void NetworkShutdown(void);

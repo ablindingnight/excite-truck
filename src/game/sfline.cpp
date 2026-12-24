@@ -21,6 +21,7 @@ struct DrawListWrapper;
 #include <math.h>
 #include "game/eventtype.h"
 #include "game/v2.h"
+#include "game/zonelite.h"
 
 // Ideal-line walker (idealline.cpp).
 struct V2;
@@ -30,9 +31,6 @@ struct DrawListWrapper;
 
 extern "C" {
 
-void InitLapBanner(void);
-void UnloadLapModels(void);
-void UpdateAndDrawLapBanner(void);
 }
 
 

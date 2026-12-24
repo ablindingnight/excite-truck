@@ -23,6 +23,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/eventtype.h"
 #include "game/vec3_inl.h"
+#include "game/zonelite.h"
 
 
 struct LapModel {

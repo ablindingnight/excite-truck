@@ -19,6 +19,7 @@
 #include "game/slideritem.h"
 #include "game/stringlist.h"
 #include "game/keycode.h"
+#include "game/uiwidget.h"
 
 // The slider range lives in the item's two int argument words: the float bits are copied as ints (the target
 // builds the range on the stack and reads it back with lwz, 2026-11-08).
@@ -33,7 +34,6 @@ inline MenuItem::MenuItem(const char* label, f32* volume, const MenuRange& range
 extern "C" {
 
                 
-void MenuStateWatchValue(MenuState* self, int key, void* value, int size);
 }
 
 // GameSound options state behind the menu items.

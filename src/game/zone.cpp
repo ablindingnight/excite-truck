@@ -82,6 +82,7 @@
 #include "game/raceresultentry.h"
 #include "game/ease.h"
 #include "game/valuebinding.h"
+#include "game/zone.h"
 
 extern "C" {
 }

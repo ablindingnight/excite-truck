@@ -3,6 +3,7 @@
 #include <string.h>
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/version.h"
 
 ModuleTag* gModuleTags;
 

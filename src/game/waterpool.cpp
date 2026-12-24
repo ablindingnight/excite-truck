@@ -35,6 +35,7 @@
 #include "game/v2.h"
 #include "game/v2ops.h"
 #include "game/betarace.h"
+#include "game/waterpool.h"
 
 struct PoolDesc {
     f32 scale;      // offset 0x0

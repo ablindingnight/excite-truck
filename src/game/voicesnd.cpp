@@ -24,6 +24,7 @@ extern "C" {
 }
 
 #include "game/soundsample.h"
+#include "game/voicesnd.h"
 
 extern "C" {
 extern MixerCaps gVoiceMixerCaps;

@@ -58,6 +58,8 @@ extern "C" void OnStuntPartTrackDraw(void);
 #include "game/stub12.h"
 #include "game/sunflare.h"
 #include "game/trail.h"
+#include "game/waterpool.h"
+#include "game/zonelite.h"
 
 
 struct EfxGlobals {
@@ -71,13 +73,8 @@ struct EfxGlobals {
 extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 
-void InitWaterPools(void);
-void FreeWaterPools(void);
-void UpdateWaterPools(void);
-void DrawWaterPools(void);
 void LoadLineTexture(void);
 void ForgetLineTexture(void);
-void ResetLapStates(void);
 }
 
 

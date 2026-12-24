@@ -17,10 +17,7 @@
 #include "macros.h"
 #include "game/identevent.h"
 #include "game/sysconfig.h"
-
-extern "C" {
-void CreateVoiceSoundMixer(void);
-}
+#include "game/voicesnd.h"
 
 
 class LocString;
