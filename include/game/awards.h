@@ -4,7 +4,6 @@
 #include "game/common.h"
 #include "game/stattype.h"
 
-extern "C" {
 void InitAwards(void);
 void ResetAwardsForRace(void);
 void DisableAwardsForCar(int car);
@@ -26,6 +25,5 @@ void DrawAwards(void);
 int IsAwardRecordAnimationDone(void);
 void ClearAwardDisplay(void);
 int HasEarnedGrade(void);
-}
 
 #endif

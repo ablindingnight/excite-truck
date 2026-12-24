@@ -254,8 +254,6 @@ static inline u8 CarOff(StatsModule* m, int car) {
     return slot >= 0 ? m->off[slot] : 1;
 }
 
-extern "C" {
-
 void CreateStatsModule(void);
 void ResetStatsModule(void);
 void DisableCarAwards(int car);
@@ -514,8 +512,6 @@ StatHandler* StatHandler_Create(u32 type, const StatDesc* desc) {
     }
 }
 
-}  // extern "C"
-
 // The live update element for the current difficulty.
 static inline const char* LiveValueName(void) {
     const char* names[3] = {
@@ -526,12 +522,6 @@ static inline const char* LiveValueName(void) {
     int mode = GetDifficultyLevel();
     return names[mode];
 }
-
-
-extern "C" {
-
-
-
 
 
 // Records animation update: fills the texts once, then plays the bar in, pauses it at the new place and
@@ -859,14 +849,10 @@ void PushAwardIntStat(StatType type, int car, long v) {
     }
 }
 
-}  // extern "C"
-
 int StatHandler::PushInt(long v) {
     GamePanic("StatHandler: data type \"int\" is not accepted here!");
     return 0;
 }
-
-extern "C" {
 
 void PushStatReal(StatType type, int car, f32 v) {
     if (IsMultiplayer()) {
@@ -885,8 +871,6 @@ void PushStatReal(StatType type, int car, f32 v) {
     }
 }
 
-}  // extern "C"
-
 int StatHandler::PushReal(f32 v) {
     GamePanic("StatHandler: data type \"real\" is not accepted here!");
     return 0;
@@ -900,8 +884,6 @@ static inline void UpdateRank(StatsModule* m) {
         }
     }
 }
-
-extern "C" {
 
 void PushFinishPlace(int car, long place) {
     if (IsMultiplayer()) {
@@ -1215,5 +1197,3 @@ int HasEarnedRequiredGrade(void) {
     }
     return 0;
 }
-
-}  // extern "C"

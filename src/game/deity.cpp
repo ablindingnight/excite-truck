@@ -83,8 +83,6 @@ f32 gGreenFlagMessageTime;
 CrossQueue gCrossingQueue;
 s32 gCarsByPlace[kRaceCarSlots];  // cars by place
 
-extern "C" {
-
 int IsDeityCarPlayer(int i);
 
 int IsTeleportSpotBlocked(const V2* pos, const V2* dir) {
@@ -190,8 +188,6 @@ void TeleportDeityCar(DeityCar* c, CarPlace* t) {
     c->state.flags &= ~4;
 }
 
-}  // extern "C"
-
 void DeityCar::ClearImpaired(void) {
     state.impaired = 0;
     state.impairedTime = -1.0f;
@@ -200,8 +196,6 @@ void DeityCar::ClearImpaired(void) {
 CarBody* DeityCar::Car(void) { return car; }
 
 IdealFollower* DeityCar::Ideal(void) { return follower; }
-
-extern "C" {
 
 // Where the follower is on its line, moved back when that is too close to the finish line.
 ILPos GetSafeLinePlace(LineFollower* follower) {
@@ -250,13 +244,9 @@ void TeleportCarToTrack(int car_index) {
     TeleportDeityCar(c, &teleport);
 }
 
-}  // extern "C"
-
 LineFollower* DeityCar::Line(void) { return line; }
 
 DState* DeityCar::State(void) { return &state; }
-
-extern "C" {
 
 int IsDeityCarPlayer(int i) { return gDeityProxyList[i].Car()->type == 'PCAR'; }
 
@@ -381,11 +371,7 @@ int SortByLapTimeAndRank(const void* pa, const void* pb) {
     return bp - ap;
 }
 
-}  // extern "C"
-
 DState* DeityCar::State2(void) { return &state; }
-
-extern "C" {
 
 void SortAndAssignPlaces(void) {
     qsort(gCarsByPlace, gDeityCarCount, 4, SortByLapTimeAndRank);
@@ -436,8 +422,6 @@ void UpdateStuckTimer(DeityCar* c) {
     SetFlagBit(&c->state.flags, 4, over);
 }
 
-}  // extern "C"
-
 void DeityCar::Impair(int who) {
     state.impaired = 1;
     state.impairedTime = gPhysicsTime;
@@ -445,8 +429,6 @@ void DeityCar::Impair(int who) {
         AwardsCarCollision(index, who, 2);
     }
 }
-
-extern "C" {
 
 void RecordLapCrossing(DeityCar* c, f32 t) {
     if (!c->locked && !c->finished) {
@@ -572,8 +554,6 @@ void UpdateCarPathData(DeityCar* c) {
     c->racing.mode = l->il.mode;
 }
 
-}  // extern "C"
-
 // Per-car update: tracks the car along the centre and racing lines from a point just ahead of it, keeps the last
 // good line positions, records start/finish crossings in order, takes back a lap when it ran the line backwards,
 // runs the finish check and, with several players, scales the catch-up boost by how far the leader is ahead.
@@ -659,8 +639,6 @@ void DeityCar::GetGridTarget(V2* pos, f32* speed, u32* flags) {
     }
 }
 
-extern "C" {
-
 void InitDeity(EventDesc* race_desc) {
     gBadTeleportBounds = LoadBoundSet("bad_teleport.val");
     gBridgeTeleportBounds = LoadBoundSet("bridge_teleport.val");
@@ -680,8 +658,6 @@ void InitDeity(EventDesc* race_desc) {
     gForcePlayerCrossing = 0;
 }
 
-}  // extern "C"
-
 DeityCar::~DeityCar(void) {
     delete follower;
     delete line;
@@ -696,8 +672,6 @@ DeityCar::DeityCar(void) {
     follower = 0;
     line = 0;
 }
-
-extern "C" {
 
 void FreeDeity(void) {
     delete[] gDeityProxyList;
@@ -808,10 +782,6 @@ int CompareCarQualities(const void* pa, const void* pb) {
     return a > b;
 }
 
-}  // extern "C"
-
-extern "C" {
-
 // Race start: the intro timer (short in test mode), cleared race counters, every car on its line, and the
 // starting order from the qualifying times.
 inline void DeityCar::SetQual(void) { /* Name unproven */
@@ -903,8 +873,6 @@ void ResetDeityRace(void) {
     GetRacingLines()->Assign();
 }
 
-}  // extern "C"
-
 void DeityCar::Reset(void) {
     memset(&state, 0, sizeof(state));
     state.place = start + 1;
@@ -919,8 +887,6 @@ void DeityCar::Reset(void) {
     DisableAwardsForCar(index);
     state.mode = 1;
 }
-
-extern "C" {
 
 void DeityEnterPostRace(void) {}
 
@@ -1079,8 +1045,6 @@ void UpdateQualifyInfo(int i, s32 start, f32 qual) {
 int DeityModeKey(int) { return 0; }
 
 void DeityModeDraw(void) {}
-
-}  // extern "C"
 
 int DeityCar::IsImpaired(void) { return state.impaired; }
 

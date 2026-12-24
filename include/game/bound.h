@@ -17,11 +17,9 @@ struct Bound {
 
 struct BoundSet;
 
-extern "C" {
 BoundSet* LoadBoundSet(const char* name);
 void DeleteBoundSet(BoundSet* s);
 int IsPointInBoundSet(BoundSet* s, f32 x, f32 y);
-}
 
 // Allocates an outline with room for n points and marks all of them as used. Name unproven.
 inline Bound* NewBound(s32 n) {

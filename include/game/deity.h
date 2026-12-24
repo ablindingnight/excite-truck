@@ -104,7 +104,6 @@ public:
     s32 ai;                // offset 0x7C
 };
 
-extern "C" {
 void TeleportCarToTrack(int car_index);
 void TeleportCarNearPlace(int car_index, s32 place);
 void InitDeity(EventDesc* race_desc);
@@ -137,6 +136,5 @@ void DeityModeDraw(void);
 u32 GetDeityCarLap(int car);
 DeityCar* InitDeityCarSlot(int car_index, CarBody* car);
 void NotifyDeityCarContact(CarBody* a, CarBody* b, const RVec3* point, const RVec3* vector);
-}
 
 #endif

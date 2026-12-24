@@ -107,12 +107,10 @@ namespace {
 class BoostMan;
 }
 
-extern "C" {
   // add race listener
   // remove race listener
   // ground height
 void RenderBoostArea(BoostArea* area, u32 color);
-}
 
 
 inline void BoostVtx::Emit(u32 draw_color, int idx) {
@@ -261,17 +259,11 @@ inline void BoostMan::LoadAreas(void) {
 
 BoostMan* gBoostManager;
 
-extern "C" {
-
 void CreateBoostManager(void) {
     if (GetPhysicsRaceOpts()->type & 0x200000) {
         gBoostManager = new ("BoostMan") BoostMan();
     }
 }
-
-}  // extern "C"
-
-extern "C" {
 
 static inline int InArea(BoostMan* m, CarBody* rec) {
     int hit;
@@ -339,13 +331,9 @@ void DrawBoostAreas(void) {
     }
 }
 
-}  // extern "C"
-
 inline int BoostAreaArray::Count(void) const {
     return this->count;
 }
-
-extern "C" {
 
 void RenderBoostArea(BoostArea* area, u32 color) {
     if (area->bound) {
@@ -371,13 +359,9 @@ void RenderBoostArea(BoostArea* area, u32 color) {
     }
 }
 
-}  // extern "C"
-
 inline BoostArea* BoostAreaArray::At(int i) {
     return &this->data[i];
 }
-
-extern "C" {
 
 void ClearBoostManager(void) {
     if (gBoostManager) {
@@ -385,8 +369,6 @@ void ClearBoostManager(void) {
         gBoostManager = 0;
     }
 }
-
-}  // extern "C"
 
 BoostMan::~BoostMan(void) {
     RemovePhysicsListener(this);

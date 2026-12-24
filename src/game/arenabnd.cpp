@@ -61,8 +61,6 @@ static inline s32 BoundBytes(s32 n) { return n * sizeof(BoundPt) + 8; }
 
 
 
-extern "C" {
-
 // Returns one more than the number of "boundN" entries counted from 0 (counting stops at
 // 10000); warns when that is above 0x400.
 int ValidateArenaBoundPoints(ValueNode* node) {
@@ -223,8 +221,6 @@ void FreeArenaBounds(void) {
     gArenaEventNode = 0;
     gExternalBoundTablePath[0] = 0;
 }
-
-}  // extern "C"
 
 // Finds the named table in the external table first, and in the event's own node if it is not there.
 TableRef::TableRef(const char* what, const char* name) {

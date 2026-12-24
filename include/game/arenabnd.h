@@ -9,13 +9,11 @@ struct Bound;
 class CarBody;
 struct EventInfo;
 
-extern "C" {
 Bound* ParseBoundPoints(ValueNode* node);
 int IsCarInBound(CarBody* car, Bound* b);
 int IsPointInBound(const Bound* b, f32 x, f32 y);
 V2C CalculateBoundCenter(const Bound* b);
 void LoadEventTable(EventInfo* ev);
 void FreeArenaBounds(void);
-}
 
 #endif
