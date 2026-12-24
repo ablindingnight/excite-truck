@@ -120,8 +120,6 @@ inline void WidgetHide(UIWidget* self) {
     }
 }
 void UpdateWidgetFadeAnimation(UIWidget* self);
-void FadeInWidget(UIWidget* self, float duration);
-void AnimateWidgetFadeOut(UIWidget* self, float duration);
 
 
 void UpdateWidgetBounds(UILabel* self);
@@ -353,7 +351,6 @@ void UpdateViewportDimensions(ModelWidget* widget, float dt);
 extern "C" {
 
 
-void MenuStateWatchValue(MenuState* self, int key, void* value, int size);
 void LockSelectionPrefix(BottomBar* self);
 void UnlockSelectionPrefix(BottomBar* self);
 int GetSelectionCount(BottomBar* self);

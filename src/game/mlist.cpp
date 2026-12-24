@@ -132,8 +132,6 @@ extern "C" {
 void DrawSurfWithState(MLPrim* p);
 }
 
-extern RenderCtx* gScratchBuffer;
-
 u8 gMListScratch[0x4000];
 f32 gMListCullDistances[100];     // on-screen size per visibility slot
 ValMatrix gMListCamera;         // camera of the last calc
@@ -319,7 +317,7 @@ void CalcMList(MList* list, int unused, const ValMatrix* mats, int n, f32 a, f32
     ValMatrix ident;
     gDrawnMList = list;
     ident.Identity();
-    RenderCtx* ctx = gScratchBuffer;
+    RenderCtx* ctx = (RenderCtx*)gScratchBuffer;
     s32 id = AddLightSet(&ident);
     ctx->mtx[0] = id;
     for (int i = 0; i < n; i++) {
@@ -384,13 +382,13 @@ void CalcMList(MList* list, int unused, const ValMatrix* mats, int n, f32 a, f32
 void ClearDrawnMList(void) { gDrawnMList = 0; }
 
 void UpdateMatrixSlot(MList* m, int i, const ValMatrix* mtx) {
-    RenderCtx* ctx = gScratchBuffer;
+    RenderCtx* ctx = (RenderCtx*)gScratchBuffer;
     ctx->mtx[i] = AddLightSet(mtx);
 }
 
 void HideMListPiece(MList* list, int piece_index) {
     int k = list->b.n + list->a.n + piece_index + 1;
-    gScratchBuffer->vis[k] = 0;
+    ((RenderCtx*)gScratchBuffer)->vis[k] = 0;
 }
 
 int IsMListPieceVisible(MList* list, int piece_index) {
@@ -398,7 +396,7 @@ int IsMListPieceVisible(MList* list, int piece_index) {
         return 0;
     }
     int k = list->b.n + list->a.n + piece_index + 1;
-    return gScratchBuffer->vis[k] != 0;
+    return ((RenderCtx*)gScratchBuffer)->vis[k] != 0;
 }
 
 void FlushRenderQueue(int pri) {
@@ -423,7 +421,7 @@ void FlushRenderQueue(int pri) {
     MLArray<MLBatch> ea = m->e;
     ValMatrix ident;
     ident.Identity();
-    ctx = gScratchBuffer;
+    ctx = (RenderCtx*)gScratchBuffer;
     id = AddLightSet(&ident);
     UseGxLightSet(id);
     ctx->mtx[0] = id;
