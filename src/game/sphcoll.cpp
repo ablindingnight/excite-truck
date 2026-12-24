@@ -43,6 +43,7 @@
 #include "game/vec3_inl.h"
 #include "game/dbgdraw.h"
 #include "game/floatops.h"
+#include "game/soevent.h"
 
 // Names unproven.
 
@@ -60,10 +61,6 @@ extern "C" void OnCarHitStaticObject(StaticCollObject* p, const RVec3* contact_p
 
 extern "C" {
 void DropAttachedVolumeToGround(StaticCollObject* obj);
-}
-
-extern "C" {
-void HandleCarHitSObj(StaticCollObject* obj, const RVec3* pos, CarBody* car);
 }
 
 

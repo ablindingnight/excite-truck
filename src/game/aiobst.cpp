@@ -29,10 +29,10 @@
 #include "game/safedelete.h"
 #include <math.h>
 #include "game/v2ops.h"
+#include "game/sortwrap.h"
 
 extern "C" {
 f32 PSVECDotProduct(const Vec* a, const Vec* b);
-void SortArray(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));  // qsort
 }
 
 // Returns the racer's transform matrix (CarBody declared in carbody.h).

@@ -15,6 +15,7 @@
 #include "game/floatops.h"
 #include "game/file.h"
 #include "game/spu.h"
+#include "game/sounddash.h"
 
 extern "C" {
 s32 GetSoundSampleCount(void);

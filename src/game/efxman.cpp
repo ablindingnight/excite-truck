@@ -54,6 +54,7 @@ extern "C" void OnStuntPartTrackDraw(void);
 #include "game/vec3_inl.h"
 #include "game/skid.h"
 #include "game/smoke.h"
+#include "game/sparks.h"
 
 
 struct EfxGlobals {
@@ -67,12 +68,6 @@ struct EfxGlobals {
 extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 
-void InitializeSparkEffects(void);
-void FreeSparkEffects(void);
-void ResetSparkSystems(void);
-void UpdateSparkSystems(void);
-void DrawSparkEffects(int );
-void DrawAllSystems(void);
 void InitializeSunFlare(void);
 void FreeSunFlare(void);
 void HideSunFlares(void);

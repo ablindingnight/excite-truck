@@ -92,6 +92,7 @@ struct ViewCam {
 #include "game/gamelistener.h"
 #include "game/cartypes.h"
 #include "game/keycode.h"
+#include "game/sounddash.h"
 
 extern "C" {
 void SpuSetBankPauseVolume(int mode, int on);
@@ -107,8 +108,6 @@ void Stub6ModeDraw(void);
 int Stub6ModeKey(int );
 void DrawLodDebugInfo(void);
 int HandleDebugInput(int key);
-void DrawSoundDashMenu(void);
-int HandleSoundControlInput(int key);
 void Mode11Draw(void);
 int Mode11Key(int );
 void DrawGarageTweaks(void);

@@ -28,6 +28,7 @@
 #include "game/floatops.h"
 #include "game/deity.h"
 #include "game/vec3_inl.h"
+#include "game/soevent.h"
 
 extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));

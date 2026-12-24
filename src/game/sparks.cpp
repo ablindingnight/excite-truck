@@ -36,6 +36,7 @@
 
 #include "game/mat3_inl.h"
 #include "game/vec3_inl.h"
+#include "game/sparks.h"
 
 struct Spark {
     Spark(void);

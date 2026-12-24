@@ -12,10 +12,7 @@
 #include "game/simplearray.h"
 #include "game/gamedb.h"
 #include "game/pathcareer.h"
-
-extern "C" {
-void SortArray(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
-}  // extern "C"
+#include "game/sortwrap.h"
 
 
 // What a base chassis needs for its special chassis: races run or AAA grades (either is enough).

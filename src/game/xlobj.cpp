@@ -41,10 +41,7 @@
 #include "game/gx.h"
 #include "game/gmat.h"
 #include "game/gndtex.h"
-
-extern "C" {
-void SortArray(void* base, u32 num, u32 size, int (*cmp)(const void*, const void*));  // qsort
-}
+#include "game/sortwrap.h"
 
 #include "game/scopetimer.h"
 

@@ -2,6 +2,7 @@
 // The function is SortArray. Called from: aiobst, multievt, unlocks, xlobj.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/sortwrap.h"
 
 extern "C" void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 

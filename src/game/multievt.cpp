@@ -41,6 +41,7 @@ const char* gLastMpDifficultyKey = "last_mp_difficulty";
 #include "game/eventtype.h"
 #include "game/mathutil.h"
 #include "game/keycode.h"
+#include "game/sortwrap.h"
 
 struct NameEntry {
     s32 id;
@@ -111,7 +112,6 @@ struct EvPick {
 };
 
 extern "C" {
-void SortArray(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 int CompareStrings(const char** a, const char** b);
 }
 

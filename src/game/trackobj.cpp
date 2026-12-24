@@ -81,6 +81,7 @@ struct PlacedObj {
 #include "game/sunelev.h"
 #include "game/units.h"
 #include "game/phystask.h"
+#include "game/sol.h"
 
 class ObjDesc;
 namespace {
@@ -313,7 +314,6 @@ extern "C" {
 
 
 
-SolGroup* BuildStaticCollisionTable(StaticCollObject** head);
 void AddManualFabric(const char* table, const ValMatrix* frame);
 }
 

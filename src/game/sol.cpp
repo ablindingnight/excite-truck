@@ -15,6 +15,7 @@
 #include "game/maxf.h"
 #include "game/solgroup.h"
 #include "game/vec3_inl.h"
+#include "game/sol.h"
 
 
 
