@@ -5,6 +5,7 @@
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/lweight.h"
 #include "game/res.h"
 #include "game/heightfld.h"
 #include "game/log.h"
@@ -16,10 +17,6 @@
 #include "game/mapcell.h"
 #include "game/round.h"
 #include "game/byteswap.h"
-
-extern "C" {
-u32 GetLayerWeight(short x, short z, int layer);
-}
 
 
 Item* gEmptyFanItems;

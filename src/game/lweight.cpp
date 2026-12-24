@@ -9,6 +9,7 @@
 #include "game/res.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/lweight.h"
 #include "game/simpletga.h"
 #include "game/mem.h"
 

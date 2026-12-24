@@ -7,6 +7,7 @@
 #include "game/sphcoll.h"
 #include "game/physics.h"
 #include "game/common.h"
+#include "game/phoblist.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -35,7 +36,6 @@ struct RayQuery {
 };
 
 extern "C" {
-void FindCellNeighbors(PhobCell** out, int* n, const ValVec3* pos);
 void InitAiObstacles(SolGroup** groups, int n);
   // terrain
 }

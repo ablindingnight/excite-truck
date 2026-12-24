@@ -34,6 +34,7 @@ struct StatePacket;
 #include "game/carelem.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/phoblist.h"
 #include "game/memstream.h"
 #include "game/jumpcam.h"
 #include "game/mgroup.h"
@@ -88,7 +89,6 @@ int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3
 void ResetWorldMorphs(void);
 void InitializeCrashMode(void);
 void InitializePathManager(void);
-void InitPhobList(void);
 void InitializeCollisionSoundManager(void);
 void InitializeTireList(void);
 void OnRacePhysicsInit(void);
@@ -114,7 +114,6 @@ void FreeGarageTweak(void);
 void FreeDamageInfo(void);
 void FreeAlarmEvents(void);
 void UninstallCollisionSoundHandlers(void);
-void FreePhobList(void);
 void SetGameSolGroup(SolGroup* group);
 void ClearAlarmEvents(void);
 void ResetCollisionSounds(void);

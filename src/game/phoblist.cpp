@@ -4,6 +4,7 @@
 // physcol uses it to find nearby objects. Talks to: physcol, phystask.
 #include "game/mem.h"
 #include "game/common.h"
+#include "game/phoblist.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"

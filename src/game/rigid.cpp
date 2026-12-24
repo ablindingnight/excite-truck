@@ -7,6 +7,7 @@
 #include "game/dot.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/phoblist.h"
 #include "game/mem.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"
@@ -21,12 +22,6 @@
 #include "game/rotvec.h"
 #include "game/units.h"
 #include <math.h>
-
-extern "C" {
-PhobCell* GetPhobCell(const ValVec3* pos, f32 r);                            // grid cell at
-void RemovePhobFromCell(PhobCell* cell, CollVolume* phob);                             // cell remove
-void AddPhobNodeToCell(PhobCell* cell, CollVolume* body);                             // cell add
-}
 
 
 

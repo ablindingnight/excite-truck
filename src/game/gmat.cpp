@@ -12,6 +12,7 @@
 #include "game/res.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/lweight.h"
 #include "game/vidsetup.h"
 #include "game/gx.h"
 
@@ -29,12 +30,6 @@
 #include "game/moduletag.h"
 #include "game/plainvec.h"
 #include "game/safedelete.h"
-
-extern "C" {
-                      
-// BeginGroundMaterial accepts IsCrystalMode's word result; gndtex stores it in a byte.
-s32 GetWeightTexture(int i);
-}
 
 
 extern "C" void FreeU16Array(s16** p);

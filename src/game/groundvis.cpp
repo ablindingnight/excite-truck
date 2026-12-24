@@ -20,6 +20,7 @@ struct UMat;
 #include "game/valmatrix_mul.h"
 #include "game/plainvec.h"
 #include "game/common.h"
+#include "game/lweight.h"
 #include "game/gndtex.h"
 #include "game/kernel.h"
 #include "game/res.h"
@@ -72,9 +73,6 @@ u32 AddGMatVertex(GMat* t,
 #else
 u16 AddGMatVertex(GMat* g, const ValVec3* v);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
-void LoadLayerWeightMaps(void);
-void ReleaseLayerWeightTextures(void);
-u32 GetLayerWeight(short x, short z, int layer);
 void InitTrees(void);
 void LoadTrees(void);
 void FreeTrees(void);

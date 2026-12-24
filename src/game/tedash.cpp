@@ -15,6 +15,7 @@ struct UMat;
 #include <stdio.h>
 #include "game/strcat.h"
 #include "game/common.h"
+#include "game/lweight.h"
 #include "game/mathutil.h"
 #include "game/umat.h"
 #include "game/ovlayout.h"
@@ -107,7 +108,6 @@ struct Cmd2 {
 extern "C" {
 void ExtractTweakersFromLayer(SimpleArray<ObjItem>* out, u8** clumpy, SetPlacer* set, int layer);
 void WriteRacingLine(int , void* );
-void SaveMaterialMapTgas(void);
 void SaveRoadOpacityTga(void);
 void SetRoadOpacityPixel(int x, int z, u32 opacity);
 
