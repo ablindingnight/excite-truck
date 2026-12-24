@@ -41,8 +41,6 @@ ILayout* gTuneDashLayout;       // layout
 s32 gTuneLastInputTime;            // time of the last input
 TuneItem gTuneDashItems[0x40];
 
-extern "C" {
-
 void TouchTuneDash(void) { gTuneLastInputTime = GetMilliseconds(); }
 
 s32 GetTuneDashIdleTime(void) { return GetMilliseconds() - gTuneLastInputTime; }
@@ -202,5 +200,3 @@ void AddTuneSwitch(const char* name, u8* value) {
 }
 
 void EnterTuneDash(void) { TouchTuneDash(); }
-
-}  // extern "C"

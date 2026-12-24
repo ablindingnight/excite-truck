@@ -48,10 +48,8 @@
 #include "game/unitmenu.h"
 #include "game/unlkmenu.h"
 
-extern "C" {
 int ConfirmEraseBody(int unused);
 int AreSpecialIconsUnlocked(void);
-}
 
 // The options values behind the universal page, with the values on entry.
 struct OptValues {
@@ -396,8 +394,6 @@ public:
     bool dolby;  // offset 0x18
 };
 
-extern "C" {
-
 int AreSpecialIconsUnlocked(void) { return IsChallengePathDone(1) != 0; }
 
 int ConfirmEraseBody(int unused) {
@@ -536,11 +532,10 @@ int UpdateOptionsScreen(int* result) {
     }
     return 0;
 }
-}
 
 static const MenuDesc gOptionsMenuDesc = {"options_uni.lyt", 0, UpdateOptionsScreen, 0, 0};
 
-extern "C" void ShowOptionsMenu(void) {
+void ShowOptionsMenu(void) {
     int run;
     // Load current display, audio, track-music, volume, and icon-set settings into choice widgets.
     sCur.aspectOld = sCur.aspect = GetDisplayType();

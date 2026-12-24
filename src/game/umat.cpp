@@ -23,9 +23,7 @@
 typedef s32 (*TexLoader)(const char* name);
 typedef ValueTable* (*TableLoader)(const char* name);
 
-extern "C" {
 void ForgetRoadTexture(s32* tex);
-}
 
 inline void UMat::Free(void) {
         int k;
@@ -40,8 +38,6 @@ inline void UMat::Free(void) {
 ValueNode* gUMatGlobalParams;  // global_parameters
 FixedSimpleArray<ValueTable*, 16> gUMatTables;
 FixedSimpleArray<UMat, 16> gUMats;
-
-extern "C" {
 
 s32 LoadUMatRoadTexture(const char* name) { return LoadOptionalTexture(name); }
 
@@ -146,5 +142,3 @@ void LoadUMats(void) {
 UMat* GetUMat(u32 i) { return &gUMats[i % gUMats.count]; }
 
 ValueNode* GetUMatGlobalParams(void) { return gUMatGlobalParams; }
-
-}  // extern "C"

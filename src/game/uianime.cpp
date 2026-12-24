@@ -286,8 +286,6 @@ inline void UiAnimTrack::Apply(f32 time) {
     DeleteUIContext(obj);
 }
 
-extern "C" {
-
 AnimState* CreateAnimSetState(void);
 void FreeAnimationState(AnimState* state);
 void SetUiAnimFileName(const char* name);
@@ -543,8 +541,6 @@ inline int UiSpecialList::State(const char* name) {
 }
 
 int GetSpecialUiAnimeStateImpl(const char* name) { return gCurrentUiAnimeState->special->State(name); }
-
-}  // extern "C"
 
 // The class methods come after the C interface.
 UiAnimList::~UiAnimList(void) {

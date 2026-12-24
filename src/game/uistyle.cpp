@@ -49,7 +49,6 @@ struct UIStyleNameFields {
     int value;
     const char* name;
 };
-extern "C" {
 extern UIStyleRecordFields gUIStyles[256];
 
 
@@ -112,29 +111,9 @@ void LoadInputFieldStyles(void);
 
 // .data (in retail order): defined before the functions so the per-string pieces can be static.
 
-
-
-
-
-
-
-
-}
-
 template <class T> static inline T StyleMinimum(const T& a, const T& b) {
     return a < b ? a : b;
 }
-
-extern "C" {
-
-
-
-
-
-
-
-
-
 
 int IsImgFileName(const char* name);
 int IsArtFileName(const char* name);
@@ -961,21 +940,7 @@ void ParseUIStyleColors(UIStyleBlock* out, ValueNode* node) {
         if (node->Has("offset")) sscanf(node->GetValue("offset"), "%d,%d", &out->offset_x, &out->offset_y);
     }
 }
-}
-
-extern "C" {
 
 extern UIStyleNameFields gUIStyleNames[27];
 UIStyleRecordFields gUIStyles[256];
 UIStyleRecordFields gDefaultUIStyle;
-
-
-
-
-
-
-
-
-
-
-}

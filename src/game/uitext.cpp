@@ -22,8 +22,6 @@ GTextFont* gUiFont;  // font
 u8 gUITextDrawing;
 u8 gUITextInitialized;
 
-extern "C" {
-
 // Draws text at pixel (x, y), counted from the top left, at scale 0.4: queued through the text buffer when there is
 // one and the text is under 63 characters, otherwise drawn directly with the font.
 void DrawUIOverlayText(int x, int y, const char* text, u32 color, int flags) {
@@ -95,5 +93,3 @@ void DrawUIRect(int x0, int y0, int x1, int y1, u32 color) {
                 color);
     EndTexturedDraw();
 }
-
-}  // extern "C"

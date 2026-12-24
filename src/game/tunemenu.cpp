@@ -10,7 +10,7 @@
 
 
 
-extern "C" void ShowCarTuneMenu(const char* chassis) {
+void ShowCarTuneMenu(const char* chassis) {
     TweakMul* t = FindOrAddTweakMultiplier(chassis);
     int steps = 30;
     f32 lo = 0.25f;

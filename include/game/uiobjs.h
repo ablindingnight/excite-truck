@@ -78,8 +78,6 @@ public:
     FixedSimpleArray<UISound, 32> sounds;  // offset 0xD9C
 };
 
-extern "C" {
 UIObjectsImpl* CreateUIObjects(void);
-}
 
 #endif

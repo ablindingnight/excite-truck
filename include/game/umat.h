@@ -34,13 +34,11 @@ struct UMat {
     s32 sky;           // offset 0x2C
 };
 
-extern "C" {
 ValueTable* LoadTableWithLoader(ValueTable* (*loader)(const char*), const char* name);
 void LoadUmat(void);
 void FreeUMats(void);
 void LoadUMats(void);
 UMat* GetUMat(u32 i);
 ValueNode*GetUMatGlobalParams(void);
-}
 
 #endif

@@ -12,8 +12,6 @@ u8 gTrackEffectsLoaded;  // tables loaded
 u8 gTrackEffectsInitialized;
 FixedSimpleArray<ValueTable*, 4> gTrackEffectTables;
 
-extern "C" {
-
 void RegisterValueTable(const char* name) {
     ValueTable* table = TryLoadValueTable(name);
     if (table) {
@@ -64,5 +62,3 @@ ValueTable* GetTrackEffectTable(int index) {
     }
     return 0;
 }
-
-}  // extern "C"

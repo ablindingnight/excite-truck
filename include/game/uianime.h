@@ -3,7 +3,6 @@
 // uianime.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
-extern "C" {
 void InitUiAnime(void);
 void ResetUiAnime(void);
 void PushUiAnimeState(void);
@@ -20,7 +19,6 @@ void StartSpecialUiAnime(const char* name);
 void StopSpecialUiAnime(const char* name);
 int GetSpecialUiAnimeState(const char* name);
 void FinishUiAnimsForLayout(void);
-}
 
 static inline int AdvanceMenu(void) {
     SetUiAnimeForward();

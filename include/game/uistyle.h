@@ -35,7 +35,6 @@ typedef char UIStyleInputSize88[sizeof(UIStyleInputFields) == 0x58 ? 1 : -1];
 // uistyle.cpp's functions, as it defines them.
 #include "game/common.h"
 
-extern "C" {
 void InitUIStyles(void);
 void UIStyleEnd(void);
 int AllocUIStyle(const UIStyleInputFields* input);
@@ -55,6 +54,5 @@ void DrawStyledText(int style, int x, int y, int depth, int width, int height, c
                     f32 scale);
 void DrawStyledLabel(int style, f32 x, f32 y, f32 depth, f32 width, f32 height, f32 unused, const char* text, u32 frame,
                      u8 initialShadow);
-}
 
 #endif

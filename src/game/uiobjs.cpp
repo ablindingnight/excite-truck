@@ -25,7 +25,7 @@
 
 
 // Make an empty set of UI objects (images, styles and sounds are added by name afterwards).
-extern "C" UIObjectsImpl* CreateUIObjects(void) { return new ("UIObjects_impl") UIObjectsImpl; }
+UIObjectsImpl* CreateUIObjects(void) { return new ("UIObjects_impl") UIObjectsImpl; }
 
 // Give back every image, delete every style and every sound.
 UIObjectsImpl::~UIObjectsImpl(void) {

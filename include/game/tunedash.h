@@ -9,7 +9,6 @@ enum TuneItemType {
 };
 
 
-extern "C" {
 void InitTuneDash(void);
 void FreeTuneDash(void);
 int DrawTuneDash(void);
@@ -17,6 +16,5 @@ int HandleTuneInput(u32 key);
 void AddTuneFloat(const char* name, f32* value, f32 min, f32 max, f32 step);
 void AddTuneSwitch(const char* name, u8* value);
 void EnterTuneDash(void);
-}
 
 #endif

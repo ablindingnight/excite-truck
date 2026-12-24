@@ -30,8 +30,6 @@ struct TutorialChoice {
 int gNextLessonSet;  // set holding the next lesson
 TutorialChoice gTutorialChoice;
 
-extern "C" {
-
 // Returns the set that holds the first lesson not yet passed.
 int GetCurrentLessonSet(void) {
     int passed = GetTutorialLevel();
@@ -110,5 +108,3 @@ void HandleTutorialMenu(void) {
         }
     } while (result != -1);
 }
-
-}  // extern "C"
