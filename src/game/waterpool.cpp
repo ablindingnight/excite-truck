@@ -34,6 +34,7 @@
 #include "game/vec3_inl.h"
 #include "game/v2.h"
 #include "game/v2ops.h"
+#include "game/betarace.h"
 
 struct PoolDesc {
     f32 scale;      // offset 0x0
@@ -135,10 +136,6 @@ public:
     s32 data;  // offset 0x64
     u8 shown;  // offset 0x68
 };
-
-extern "C" {
-void AddBetaRacePuddle(const ValVec3* pos, f32 radius);
-}
 
 
 

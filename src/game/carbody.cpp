@@ -51,6 +51,7 @@
 #include "game/rvec.h"
 #include "game/corner.h"
 #include "game/nearzero.h"
+#include "game/betarace.h"
 
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
@@ -842,10 +843,8 @@ void UpdatePlayerCarControls(void);
 extern "C" {
 f32 GetLandingAirTimeBoostFactor(void);
 f32 GetLandingBoostTime(void);
-void AwardBetaCar(int id, int kind, f32 v);
 int HasCarReachedJumpAirTime(CarBody* car);
 int IsCarInBoostArea(s32 id);
-int GetBetaMeterTotal(s32 id);
 }
 
 extern "C" {

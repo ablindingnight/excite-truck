@@ -40,10 +40,7 @@
 #include "game/carbody.h"
 #include "game/plainvec.h"
 #include <math.h>
-
-extern "C" {
-void AwardBetaCar(int id, int kind, f32 v);
-}
+#include "game/betarace.h"
 
 #include "game/updatable.h"
 

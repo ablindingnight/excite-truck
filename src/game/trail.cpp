@@ -13,6 +13,7 @@
 #include "game/common.h"
 #include "game/trailevent.h"
 #include "game/efxcar.h"
+#include "game/billboard.h"
 
 struct PartSys;
 #include "game/efxman.h"
@@ -106,12 +107,6 @@ struct Paint {
     s32 tex;         // offset 0x60
     f32 pointSize;   // offset 0x64
 };
-
-extern "C" {
-int BeginBillboards(int n);
-void EndBillboards(void);
-void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z);
-}
 
 #define NearZero(x) ((f32)__fabs(x) <= FLT_EPSILON)
 

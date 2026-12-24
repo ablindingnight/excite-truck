@@ -11,6 +11,7 @@
 #include "game/actseq.h"
 #include "game/stats.h"
 #include "game/v2ops.h"
+#include "game/betarace.h"
 
 struct Remap;
 

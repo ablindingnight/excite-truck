@@ -6,6 +6,7 @@
 #include "game/mrender.h"
 #include "game/moduletag.h"
 #include "game/vec3_inl.h"
+#include "game/billboard.h"
 
 
 extern "C" {

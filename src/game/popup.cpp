@@ -27,6 +27,7 @@
 #include "game/v2.h"
 #include "game/simplearray.h"
 #include "game/dashhelper.h"
+#include "game/betarace.h"
 
 typedef void (*PopupDrawFn)(const char* arg, const char* text);
 
@@ -52,7 +53,6 @@ struct PopupDef {
 }  // namespace
 
 extern "C" {
-void DrawBetaPopupStub(int , int , int );
 void ReleaseBuiltinPopup(int id);
 void DrawBuiltinPopup(int id);
 void DismissPopup(void);

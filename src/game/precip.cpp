@@ -9,6 +9,7 @@
 #include "game/gx.h"
 #include "game/tristrip.h"
 #include "game/v2ops.h"
+#include "game/billboard.h"
 
 struct EfxInfo;
 #include "game/ground.h"
@@ -134,14 +135,6 @@ public:
     f32 density;      // offset 0x38
     f32 alpha;        // offset 0x3C
 };
-
-
-extern "C" {
-
-int BeginBillboards(int n);
-void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z);
-void EndBillboards(void);
-}
 
 const char* gSnowQuadTexName = "snowquad.tex";
 const char* gSnowTexName = "snow.tex";

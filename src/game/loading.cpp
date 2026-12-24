@@ -6,6 +6,7 @@
 #include "game/namedcam.h"
 #include "game/cammgr.h"
 #include "game/pathcareer.h"
+#include "game/betarace.h"
 
 struct HighScore;
 #include "game/vidsetup.h"
@@ -81,11 +82,6 @@ struct RaceGoals {
 #include "game/v2.h"
 
 class LocString;
-
-extern "C" {
-f32 CalculateTimeLimit(s32 event, s32 difficulty);
-}
-
 
 #define MAX_TIP_CAMS 8
 #define NO_TEXTURE -2
