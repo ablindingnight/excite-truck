@@ -45,13 +45,10 @@ struct NamePair {
 
 
 // This unit's data, in the target's order (names from the symbol map).
-extern "C" {
-
 // DUMP_DATA gBindingNameAliases {cstr,cstr}
 extern const NamePair gBindingNameAliases[21] = {
 #include "dumpdata/gBindingNameAliases.inc"
 };
-}
 
 u8 gKeyboardBindingsDisabled;          // keyboard disabled
 BindEntry* gBindableControls;  // the bindable controls
@@ -118,8 +115,6 @@ static LocString s_keyDOWN("ControlStrings:KeyDOWN");
 static LocString s_keyLEFT("ControlStrings:KeyLEFT");
 static LocString s_keyRIGHT("ControlStrings:KeyRIGHT");
 static LocString s_unknown("ControlStrings:Unknown\0");
-
-extern "C" {
 
 void InitializeInputBindings(void);
 f32 GetPrevBindingAxis(const Binding* binding);
@@ -591,5 +586,4 @@ BindEntry* FindMatchingBindingEntry(Binding* binding) {
         }
     }
     return 0;
-}
 }

@@ -46,13 +46,8 @@ MVec4 gMassListWork[0x100];
 #include "game/mathutil.h"
 #include "game/unk_801BD620.h"
 
-extern "C" {
-
 s32 gMassListUpdatingCar = -1;
-}
 
-
-extern "C" {
 
 int IsPositionSane(const ValVec3* position) {
     return position->x >= -100000.0f && position->x <= 100000.0f && position->y >= -100000.0f &&
@@ -70,15 +65,11 @@ void AllocMassLists(int n) {
     lbl_8055E7A8 = 1;
 }
 
-}  // extern "C"
-
 CrossSet::CrossSet(void) {}
 
 ContactSet::ContactSet(void) {}
 
 MassSet::MassSet(void) {}
-
-extern "C" {
 
 void FreeMassList(void) {
     delete[] gMassLists;
@@ -284,9 +275,6 @@ void GetMassListCx(int car, CrossSet** out) { *out = &gCrossContactLists[car]; }
 
 // Blends the anchor and normal toward the new contact as its plane rises through the old plane.
 // For parallel normals, replacement is complete 0.2 above the old plane and zero 0.2 below it.
-}
-extern "C" {
-
 void BlendCarContact(int car, int i, const RVec3* pt, const RVec3* n) {
     ContactSet* cs = &gContactSetLists[car];
     RVec3 p(cs->wheel[i].x, cs->wheel[i].y, cs->wheel[i].z);
@@ -386,5 +374,3 @@ void PostUpdateAllCars(void) {
 void MassListPostStep(void) {}
 
 void SetMassListFlag(int car, u8 on) { gMassListFlags[car] = on; }
-
-}  // extern "C"

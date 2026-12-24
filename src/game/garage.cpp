@@ -151,19 +151,13 @@ struct StatPanel {
 
 };
 
-extern "C" {
-
 int CarChooseMenuCallback(int* item) { return PollFrontEndSelectionMenu(item); }
 
 int CarChoose2bMenuCallback(int* item) { return PollFrontEndSelectionMenu(item); }
 
-}  // extern "C"
 
-
-extern "C" {
 int ConfirmGarageCar(int);
 int PickRandomGarageCar(int);
-}
 
 namespace {
 
@@ -321,13 +315,11 @@ public:
 
 }  // namespace
 
-extern "C" {
 void ShowSelectionColor(ColorPick* picker);
 s32 GetCarSlotCount(CarSlotList* slots);
 CarEntry* GetCarSlotEntry(CarSlotList* slots, int entry_index);
 void SetCarSlotSelection(CarSlotList* slots, s32 selection, int set);
 u32 GetGarageSelectedColor(CarSlotList* slots);
-}
 
 
 struct BarArts { const char* art[3]; };
@@ -484,8 +476,6 @@ static inline void DisplaySelectedColor(ColorPick* cp, VehicleInfo* vehicle) {
     GetColorName(cp->colorText, sizeof(cp->colorText), cp->sel);
 }
 
-extern "C" {
-
 void ShowSelectionColor(ColorPick* picker) {
     VehicleInfo* vehicle = FindVehicleNamed(picker->chassis, 0);
     if (gGarageSelections.alt) {
@@ -584,8 +574,6 @@ CarSlotList::CarSlotList(SessionScreen* list, s32* color, s32* car, StatPanel* p
     ShowCar(sel);
     locker = 1;
 }
-
-}  // extern "C"
 
 
 // The menu screens' shared UI objects (uiobjs.cpp).
@@ -707,8 +695,6 @@ public:
     u8 revealed;           // offset 0x19C
 };
 
-extern "C" {
-
 // The car unlock screen: shows every car of `list` in turn ("carunlock.lyt").
 void DisplayCarUnlockScreen(SessionScreen* list, u32* color) {
     LoadCarClassFile();
@@ -791,9 +777,6 @@ public:
 };
 
 SessionScreen* CreateChassisList(int n) { return new ("ChassisList") ChassisList(n); }
-
-
-}  // extern "C"
 
 void SlotStrip::Update(void) {
     f32 dt = GetUIFrameTime();
@@ -931,8 +914,6 @@ void ColorPick::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha
     DrawArtPictureRect(art, x, y, 0.0f, w, h, 6, -1);
 }
 
-extern "C" {
-
 static inline void SetVehicleColor(VehicleInfo* vehicle, int i, int color) {
     if (i == 0) {
         GetVehicleColor(vehicle, 0)->body = color;
@@ -950,8 +931,6 @@ static inline void ShowChangedColor(ColorPick* cp) {
     }
     DisplaySelectedColor(cp, vehicle);
 }
-
-}  // extern "C"
 
 // Colour list input: left/right pick the previous/next colour; bumping an end plays the error cue.
 int ColorPick::Key(int key) {

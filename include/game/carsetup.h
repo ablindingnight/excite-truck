@@ -66,9 +66,10 @@ void LoadCarChassisParams(CarSetup* s, ValueTable* table);
 void LoadCarPhysicsValues(CarSetup* s, const char* name);
 TweakMul* FindOrAddTweakMultiplier(const char* name);
 void ApplyTweakMultipliers(CarSetup* s, const TweakMul* m);
+}
+
 // masslist.cpp
 void InitCarPhysicsParams(CarSetup* out);
 void ApplyCarSetupToPhysics(int car, const CarSetup* setup);
-}
 
 #endif

@@ -27,8 +27,6 @@ u8 gLayerWeightsFixed;        // weights fixed (one layer everywhere)
 s32 gLayerWeightTextureHandles[6];    // weight texture handles
 GXTex* gGroundWeightTextures[6];  // weight textures
 
-extern "C" {
-
 s32 LoadWeightTexture(const char* name) { return LoadOptionalTexture(name); }
 
 void ReleaseTextureHandle(s32* handle) {
@@ -252,5 +250,3 @@ int PaintLayerWeight(short x, short z, int layer, u8 value, f32 strength) {
 }
 
 s32 GetWeightTexture(int i) { return gLayerWeightTextureHandles[i]; }
-
-}  // extern "C"

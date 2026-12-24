@@ -25,7 +25,8 @@ FanCell*GetFanCell(short x, short z, int size);
 void ComputeFanCellMaterial(short x, short z, int size);
 void FillDefaultFanCells(void);
 void FanInfoSetVisibilityMasks(void);
-int PaintLayerWeight(short x, short z, int layer, u8 value, f32 strength);
 }
+
+int PaintLayerWeight(short x, short z, int layer, u8 value, f32 strength);
 
 #endif

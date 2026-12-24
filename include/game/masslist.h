@@ -81,7 +81,6 @@ struct CxEntry {
     s32 surface[4];  // offset 0x4, per wheel
 };
 
-extern "C" {
 void AllocMassLists(int n);
 void FreeMassList(void);
 void AddMassListCar(void);
@@ -95,6 +94,5 @@ void PostUpdateAllCars(void);
 void SetMassListFlag(int car, u8 on);
 void MassListPostStep(void);
 void GetMassListWheelPos(int car, int i, ValVec3* out);
-}
 
 #endif

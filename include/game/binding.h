@@ -16,7 +16,6 @@ struct Binding {
     unsigned char latched;  // offset 0xC
 };
 
-extern "C" {
 void InitializeJoyStatus(int reset);
 void SaveInputBinding(Binding* binding, const char* key, int section);
 void SaveBinding(Binding* binding, const char* key, int section);
@@ -32,6 +31,5 @@ int IsDigitalBinding(Binding* binding);
 int ControlExists(const Binding* binding);
 void BindInputByIndex(Binding* binding, int i);  // the i-th input the controls screen offers
 void BindInputToDevice(Binding* binding, const char* name);
-}
 
 #endif

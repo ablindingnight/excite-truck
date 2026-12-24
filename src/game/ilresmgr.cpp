@@ -38,8 +38,6 @@ struct RaceSetup;
 struct IdealLineRes;
 struct Bound;
 
-extern "C" {
-
 void RemoveFileExtension(char* filename) {
     char* extension = strrchr(filename, '.');
     if (extension) {
@@ -67,8 +65,6 @@ char* BuildGhostCarResourcePath(char* buf, int size, const char* name, int ghost
     return buf;
 }
 
-}  // extern "C"
-
 // One source of lines (centre line, one racing line or a set of them).
 class LineSource {
 public:
@@ -81,7 +77,7 @@ public:
     virtual void Assign(void) {}                           // 0x20
 };
 
-extern "C" IdealLineRes* LoadRacingLine(const char* name, LineSource* center);
+IdealLineRes* LoadRacingLine(const char* name, LineSource* center);
 
 namespace {
 class CenterSource : public LineSource {
@@ -278,8 +274,6 @@ public:
 
 static PathSet* gRacingLinesPtr;
 
-extern "C" {
-
 IdealLineRes* LoadRacingLine(const char* name, LineSource* center) {
     char buf[0x40];
     BuildGhostCarResourcePath(buf, sizeof(buf), name, 0);
@@ -297,8 +291,6 @@ IdealLineRes* LoadRacingLine(const char* name, LineSource* center) {
     }
     return r;
 }
-
-}  // extern "C"
 
 inline CenterSource::CenterSource(void) {
     char buf[0x40];
@@ -366,8 +358,6 @@ inline LineSet::LineSet(ValueNode* set, LineSource* center) {
     Reset();
 }
 
-extern "C" {
-
 void LoadRacingLines(void) {
     LineSource* center;
     LineSource* racing;
@@ -382,8 +372,6 @@ void LoadRacingLines(void) {
     gRacingLinesPtr = new ("ilresmgr") RacingLines(racing, center);
 }
 
-}  // extern "C"
-
 void LineSet::Reset(void) {
     f32 now = gPhysicsTime;
     LineEntry e;
@@ -395,13 +383,9 @@ void LineSet::Reset(void) {
     }
 }
 
-extern "C" {
-
 void FreeRacingLines(void) {
     delete gRacingLinesPtr;
     gRacingLinesPtr = 0;
 }
 
 PathSet* GetRacingLines(void) { return gRacingLinesPtr; }
-
-}  // extern "C"
