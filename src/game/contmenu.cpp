@@ -229,8 +229,6 @@ public:
     GameSound* sound;  // offset 0x30
 };
 
-extern "C" {
-
 // Moves the selected row up, not above the first.
 int PreviousControlPage(int) {
     if (--gControllerRow < 0) {
@@ -295,5 +293,3 @@ void MenuDoControlUnified(void) {
         break;
     }
 }
-
-}  // extern "C"

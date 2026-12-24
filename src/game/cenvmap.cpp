@@ -48,8 +48,6 @@ s32 gEnvMapObjectTexture;  // current object texture
 FixedSimpleArray<EnvTex, 64> gEnvTextures;
 ValMatrix gEnvMapFrame;
 
-extern "C" {
-
 // Only mode 2 draws the surrounding terrain and objects into the map.
 int EnvMapSkipsObjectCapture(void) { return gEnvMapMode != 2; }
 
@@ -92,8 +90,6 @@ void DrawEnvMapPreview(s32 rt) {
 }
 
 // Picks (and blends) the sky band for a view direction.
-}
-extern "C" {
 // Takes the view direction's elevation (0 to 90 degrees, from -y) and blends the two imapN.tex bands around it into
 // imap.tex, which becomes the bound environment map. At or above the last band it uses the last one; below the first
 // band the blend weight is clamped to 0, so it is band 0.
@@ -406,5 +402,3 @@ void DrawEnvMapDebug(void) {
 }
 
 void SetAutogenEnvMap(const char*) {}
-
-}  // extern "C"

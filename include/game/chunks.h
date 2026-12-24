@@ -13,7 +13,6 @@ public:
     virtual void Spawn(const ValVec3* pos, const ValVec3* vel, int slot, int a) = 0;
 };
 
-extern "C" {
 void ClearChunkSystems(void);
 void InitChunkSpins(void);
 void EndChunkSpins(void);
@@ -24,6 +23,5 @@ void DrawAllChunkSystems(void);
 Chunks* CreateDefaultChunkSystem(int type, const char* base, int inst, const char* remap);
 Chunks* GetOrCreateChunkSystem(const char* name);
 void ReleaseChunkSystem(Chunks* sys);
-}
 
 #endif

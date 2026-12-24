@@ -121,8 +121,6 @@ public:
     ValMatrix wheels[4];   // offset 0x5D8
 };
 
-extern "C" {
-
 void SetCarUiLight(void) {
     ValVec3 d;
     ValVec3 v;
@@ -131,8 +129,6 @@ void SetCarUiLight(void) {
     PSVECNormalize(&d, &d);
     SetRenderLightDirection(&d);
 }
-
-}  // extern "C"
 
 void CarUIModel::Reset(void) {
     loaded = 0;
@@ -478,14 +474,10 @@ static inline int LoaderReady(const char* name) {
 }
 
 
-extern "C" {
-
 ValVec3 GetFramePosition(s32 model, const char* name) {
     ValMatrix* joint_frame = 0;
     FindJointMatrixByName(model, name, &joint_frame);
     return joint_frame->pos;
-}
-
 }
 // The game keeps this diagnostic. The accessor name and invalid-index fallback are unverified.
 inline const ValVec3& CarUIModel::WheelPosition(int index) const {
@@ -495,8 +487,6 @@ inline const ValVec3& CarUIModel::WheelPosition(int index) const {
     }
     return wheelPos[index];
 }
-
-extern "C" {
 
 void InitializeCarSlotView(MinWorldSlot* slot_view, s32 model, CarUIModel* ui_model) {
     memset(slot_view, 0, sizeof(MinWorldSlot));
@@ -542,8 +532,6 @@ void InitializeCarSlotView(MinWorldSlot* slot_view, s32 model, CarUIModel* ui_mo
         slot_view->frame.Identity();
     }
 }
-
-}  // extern "C"
 
 
 // Positions the vehicle preview camera and viewport for the given yaw and pitch.
@@ -697,8 +685,6 @@ void CarUIScreen::LoadView(const char* view) {
     }
 }
 
-extern "C" {
-
 void LoadCarUIResources(int environment_maps) {
     WaitForResourceSet("hobbyset.res");
     WaitForResourceSet("part.res");
@@ -720,8 +706,6 @@ void FreeCarUIAssets(void) {
     FreeEnvMaps();
     ClearTextureRemaps();
 }
-
-}  // extern "C"
 
 CarUIScreen::CarUIScreen(int m) {
     mode = m;

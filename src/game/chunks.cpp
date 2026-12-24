@@ -174,8 +174,6 @@ Bucket gChunkSystems;
 
 static inline f32 Rand(f32 lo, f32 hi) { return GetRandomFloatInRange(0, lo, hi); }
 
-extern "C" {
-
 void ClearChunkSystems(void) { gChunkSystems.Clear(); }
 
 static inline f32 Rest(f32 x, f32 used) { return sqrt(1.0f - Sq(x) - used); }
@@ -309,7 +307,6 @@ int ParseChunkTypeName(const char* name) {
     }
     GamePanic("chunk: invalid type '%s'", name);
     return 0;
-}
 }
 
 void Bucket::Clear(void) { count = 0; }
@@ -505,7 +502,7 @@ void CarChunks::Step(void) {
     EndProfileZone();
 }
 
-extern "C" void RemapModelTexture(const char* model, int id, const char* tex);
+void RemapModelTexture(const char* model, int id, const char* tex);
 
 TerrainChunks::TerrainChunks(ValueNode* node, const char* base, int inst, const char* remap) {
     LoadModels(base, inst, remap);

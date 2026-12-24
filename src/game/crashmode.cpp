@@ -145,8 +145,6 @@ inline f32 Fmod(f32 a, f32 b) { return fmod(a, b); }
 
 inline CarBody* Car(int i) { return gCarBodies[i]; }
 
-extern "C" {
-
 void InitializeCrashMode(void) { new ("crashmode") CrashMode(); }
 
 // Stripped helper (name unproven): the game has 3.0f as this unit's first constant, so a never-called function
@@ -279,8 +277,6 @@ void DrawWhiteout(void) {
         }
     }
 }
-
-}  // extern "C"
 
 CrashMode::~CrashMode(void) {
     if (failSnd) {

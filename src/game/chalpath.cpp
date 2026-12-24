@@ -178,7 +178,7 @@ public:
     UnlockFlash flash;  // offset 0x18
 };
 
-extern "C" int ResetPathFlags(int*);
+int ResetPathFlags(int*);
 IPath* gChallengePath;  // the challenge path
 u8 gChallengeUnlockPending;
 bool gChallengeScreenShown;
@@ -493,8 +493,6 @@ public:
     int mode;
 };
 
-extern "C" {
-
 int ResetPathFlags(int*) {
     if (gChallengeScreenShown && !gChallengeUnlockSoundPlayed) {
         gChallengeScreen->sound->Play();
@@ -503,8 +501,6 @@ int ResetPathFlags(int*) {
     return 0;
 }
 
-}  // extern "C"
-
 s32 gChallengeVehicleOverride = -1;
 // The difficulty node's highlight frame (used by LevelNode::Draw).
 static f32 sStart = -100.0f;
@@ -512,8 +508,6 @@ static f32 kSmall = 0.05f;
 static f32 kBig = 0.1f;
 static f32 kGrow = 0.5f;
 static f32 kShrink = 0.5f;
-
-extern "C" {
 
 // Challenge mode: picks the vehicle through the garage, limited to the track's default vehicle.
 int ChooseChallengeVehicle(s32* vehicle, u32* color, int track, int bar) {
@@ -589,9 +583,6 @@ void RunChallengeEvent(void) {
     }
 }
 
-}  // extern "C"
-
-extern "C" {
 // The challenge map screen: unlock popups, then the map menu until backed out.
 void MenuDoChallengeMode(int arg) {
     EveModeScope eves(kEveCareer);
@@ -601,8 +592,6 @@ while (scr.Run() != -1) {
     RunChallengeEvent();
 }
 }
-
-}  // extern "C"
 
 void EventNode::Enter(void) {}
 

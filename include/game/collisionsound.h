@@ -6,13 +6,11 @@
 class CollShape;
 struct RVec3;
 
-extern "C" {
 void InitializeCollisionSoundManager();
 void ResetCollisionSounds();
 void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& position, const RVec3& inputA,
                               const RVec3& inputB, int kind);
 void CollisionSoundWaterEntry(CollShape* shape, const RVec3* at, const RVec3* velocity);
 void UninstallCollisionSoundHandlers();
-}
 
 #endif

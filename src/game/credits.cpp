@@ -38,7 +38,6 @@ class CreditsKeyEnabler;
 
 
 
-extern "C" {
 // A menu item built one field at a time (the default one ends a list).
 struct CreditItemFields : MenuItem {
     CreditItemFields(void);
@@ -65,9 +64,6 @@ void CreditsFadeOutTick(int which, f32* out, f32 t);
 int CanSkipCredits(void);
 
 void AddCreditsQuitHotkey(CreditItemFields* self);
-}
-extern "C" {
-
 void FadeInCredits(void);
 void FadeOutCredits(void);
 
@@ -80,8 +76,6 @@ u8 gCreditsSkippable;
 
 
 void ParseCreditItem(CreditItemFields* self, ValueNode* node);
-}
-extern "C" {
 int ShowCreditsPage(ValueNode* node);
 
 void ParseCreditItem(CreditItemFields* self, ValueNode* node);
@@ -189,8 +183,6 @@ typedef char CreditDescriptorSize[sizeof(CreditTextDescFields) == 0x3C ? 1 : -1]
 typedef char CreditGroupSize[sizeof(CreditFontGroupFields) == 0x60 ? 1 : -1];
 typedef char CreditBackgroundSize[sizeof(CreditBackgroundFields) == 0xD8 ? 1 : -1];
 #endif
-
-}
 inline CreditFontGroupFields::CreditFontGroupFields(const CreditTextDescFields& d)
     : desc(d), resource(gArtGet(desc.resource)), glyphs(d.capacity) {
     inverse_lifetime = (1.0f) / MaxF((0.001f), desc.lifetime);
@@ -232,11 +224,7 @@ static inline void CreditDrawGroup(CreditFontGroupFields* self) {
                            scale * GetArtHeight(self->resource, glyph->glyph), glyph->angle);
     }
 }
-extern "C" {
-
-
 void SpawnCreditsFire(f32 x, f32 y);
-}
 inline void CreditFontGroupFields::Spawn(const ValPoint& position) {
     elapsed += desc.emissionRate;
     if (elapsed > (1.0f) && glyphs.HasRoom()) {
@@ -253,7 +241,6 @@ inline void CreditFontGroupFields::Spawn(const ValPoint& position) {
         glyph->glyph = RandomInt(6, CountArtSetPictures(resource));
     }
 }
-extern "C" {
 void SpawnCreditsFire(f32 x, f32 y);
 
 
@@ -261,10 +248,9 @@ const char* gCreditsMovie = "credits.bik";
 extern const CreditTextDescFields gCreditsFire={"cred_fire.art",M_PI/3.0f,2.0f*M_PI/3.0f,100.0f,200.0f,0.0f,200.0f,0.0f,0.0f,128,0.3f,0.5f,0.01f,1.5f,0.8f};
 CreditTextDescFields gCreditsSmoke={"cred_smoke.art",3.0f*M_PI/7.0f,4.0f*M_PI/7.0f,30.0f,40.0f,-50.0f,0.0f,-M_PI/6.0f,M_PI/6.0f,1024,0.4f,1.5f,0.3f,0.5f,1.0f};
 f32 gCreditsHoldTime = 1.5f;
-}
 
 // Definitions ordered by validated original identity, not pair position.
-extern "C" void ShowCredits(int before, int allowSkip, int after) {
+void ShowCredits(int before, int allowSkip, int after) {
     gCreditsSkippable = allowSkip;
     int previous = GetCurrentSong();
     UpdateMusicTrackIndex(1);
@@ -294,11 +280,11 @@ extern "C" void ShowCredits(int before, int allowSkip, int after) {
     UpdateMusicTrackIndex(previous);
 }
 
-extern "C" void SetCreditItemType(CreditItemFields* self, int kind) { self->type = kind; }
+void SetCreditItemType(CreditItemFields* self, int kind) { self->type = kind; }
 
 CreditItemFields::CreditItemFields(void) : MenuItem("", 123, 0, 0, 0) {}
 
-extern "C" void ParseCreditItem(CreditItemFields* self, ValueNode* node) {
+void ParseCreditItem(CreditItemFields* self, ValueNode* node) {
     const char* type = node->GetValue("type");
     if (!strcasecmp(type, "string")) {
         self->name = node->GetValue("name");
@@ -330,26 +316,26 @@ extern "C" void ParseCreditItem(CreditItemFields* self, ValueNode* node) {
         GamePanic("ValTable_UIDialogMapping: can't handle item type '%s'", type);
 }
 
-extern "C" void SetupCreditAnimeItem(CreditItemFields* self) {
+void SetupCreditAnimeItem(CreditItemFields* self) {
     self->name = "";
     SetCreditItemType(self, 8);
     self->data = (void*)UiAnimeTick;
     self->arg0 = kMenuCallbackFade;
 }
 
-extern "C" void SetupCreditBackgroundItem(CreditItemFields* self) {
+void SetupCreditBackgroundItem(CreditItemFields* self) {
     self->name = 0;
     SetCreditItemType(self, 5);
     self->data = GetCreditBackground();
 }
 
-extern "C" void SetupCreditFadeItem(CreditItemFields* self) {
+void SetupCreditFadeItem(CreditItemFields* self) {
     self->name = 0;
     SetCreditItemType(self, 5);
     self->data = GetCreditsFade();
 }
 
-extern "C" void AddCreditsQuitHotkey(CreditItemFields* self) {
+void AddCreditsQuitHotkey(CreditItemFields* self) {
     CreditsQuitHotkey* state = new ("QuitHotkey") CreditsQuitHotkey;
     gCreditStates.Push(state);
     self->name = 0;
@@ -361,16 +347,16 @@ CreditsFade::CreditsFade(void) { gCreditsFade = this; }
 
 CreditsFade::~CreditsFade(void) { gCreditsFade = 0; }
 
-extern "C" CreditsFade* GetCreditsFade(void) { return gCreditsFade; }
+CreditsFade* GetCreditsFade(void) { return gCreditsFade; }
 
-extern "C" f32 GetCreditsTextElapsedTime(void) {
+f32 GetCreditsTextElapsedTime(void) {
     if (IsCreditsTextDelayOver()) return gCreditsFade->result;
     return (-1.0f);
 }
 
-extern "C" int IsCreditsTextDelayOver(void) { return NearZero(gCreditsFade->value); }
+int IsCreditsTextDelayOver(void) { return NearZero(gCreditsFade->value); }
 
-extern "C" void ResetCreditsPageHoldTime(void) { gCreditsFade->saved = gCreditsHoldTime; }
+void ResetCreditsPageHoldTime(void) { gCreditsFade->saved = gCreditsHoldTime; }
 
 void CreditsFade::Enter(void) {
     value = (0.5f);
@@ -406,9 +392,9 @@ CreditBackgroundFields::~CreditBackgroundFields() {
     gCreditBackground = 0;
 }
 
-extern "C" CreditBackgroundFields* GetCreditBackground(void) { return gCreditBackground; }
+CreditBackgroundFields* GetCreditBackground(void) { return gCreditBackground; }
 
-extern "C" void SpawnCreditsFire(f32 x, f32 y) {
+void SpawnCreditsFire(f32 x, f32 y) {
     if (FAbs(GetUIFrameTime()) <= FLT_EPSILON) return;
     f32 screenX, screenY;
     CalculateScreenPosition(&screenX, &screenY, (int)x, (int)y);
@@ -530,7 +516,7 @@ int CreditsQuitHotkey::Key(int key) {
     return 0;
 }
 
-extern "C" int ShowCreditsPage(ValueNode* node) {
+int ShowCreditsPage(ValueNode* node) {
     int count = 0, index = 0;
     ValueNode* child;
     while ((child = node->GetChildAt(index)) != 0) {
@@ -560,9 +546,9 @@ extern "C" int ShowCreditsPage(ValueNode* node) {
     return result != -1;
 }
 
-extern "C" void StartCreditsFadeIn(void) { StartSpecialUiAnime("fade_in"); }
+void StartCreditsFadeIn(void) { StartSpecialUiAnime("fade_in"); }
 
-extern "C" void CreditsFadeInTick(int which, f32* out, f32 t) {
+void CreditsFadeInTick(int which, f32* out, f32 t) {
     UiAnimeTick(which, out, t);
     if (GetSpecialUiAnimeState("fade_in") == 2) {
         SkipWindowCloseSound();
@@ -570,7 +556,7 @@ extern "C" void CreditsFadeInTick(int which, f32* out, f32 t) {
     }
 }
 
-extern "C" void FadeInCredits(void) {
+void FadeInCredits(void) {
     MenuItem items[]={
       MenuItem(StartCreditsFadeIn),
       MenuItem(CreditsFadeInTick),
@@ -580,9 +566,9 @@ extern "C" void FadeInCredits(void) {
     UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
-extern "C" void StartCreditsFadeOut(void) { StartSpecialUiAnime("fade_out"); }
+void StartCreditsFadeOut(void) { StartSpecialUiAnime("fade_out"); }
 
-extern "C" void CreditsFadeOutTick(int which, f32* out, f32 t) {
+void CreditsFadeOutTick(int which, f32* out, f32 t) {
     UiAnimeTick(which, out, t);
     if (GetSpecialUiAnimeState("fade_out") == 2) {
         SkipWindowCloseSound();
@@ -590,7 +576,7 @@ extern "C" void CreditsFadeOutTick(int which, f32* out, f32 t) {
     }
 }
 
-extern "C" void FadeOutCredits(void) {
+void FadeOutCredits(void) {
     MenuItem items[]={
       MenuItem(StartCreditsFadeOut),
       MenuItem(CreditsFadeOutTick),
@@ -600,6 +586,6 @@ extern "C" void FadeOutCredits(void) {
     UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
-extern "C" int CanSkipCredits(void) {
+int CanSkipCredits(void) {
     return (gCreditsKeyEnabler && gCreditsKeyEnabler->done) || gCreditsSkippable;
 }

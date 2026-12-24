@@ -73,11 +73,10 @@ struct KeyInfo {
     int pool, first, second;
 };
 
-extern "C" {
 extern const KeyInfo gCollisionKeyInfo[43];
-
-
+extern "C" {
 void qsort(void*, size_t, size_t, int (*)(const void*, const void*));
+}
 extern int gCollisionEffectFrames[kRaceCarSlots];
 extern CollisionSoundManager* gCollisionSoundManagerPtr;
 
@@ -357,10 +356,6 @@ void PlayCollisionSound(CollisionSoundManager* self, const RVec3* position, Coll
     }
 }
 
-}  // extern "C"
-
-extern "C" {
-
 // Splits the sound table into 6 pools of consecutive entries that share a pool number; every pool must have a sound.
 void InitializeSoundPools(CollisionSoundManager* self) {
     int pool = 0;
@@ -459,17 +454,11 @@ SoundTuple* NextCollisionSound(CollisionSoundManager* self, u32 key) {
     return result;
 }
 
-}  // extern "C"
-
 // Collision sound pools and the table of material pairs.
-extern "C" {
 // DUMP_DATA gCollisionKeyInfo {s32,s32,s32}
 extern const KeyInfo gCollisionKeyInfo[43]={
 #include "dumpdata/gCollisionKeyInfo.inc"
 };
-}
 
-extern "C" {
 int gCollisionEffectFrames[kRaceCarSlots];
 CollisionSoundManager* gCollisionSoundManagerPtr;
-}

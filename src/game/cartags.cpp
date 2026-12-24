@@ -37,8 +37,6 @@ GTextFont* gCarTagFont;    // font
 gArtSet* gCarTagGemArt;  // gem art
 TagSlot lbl_804BD5D8[kRaceCarSlots];
 
-extern "C" {
-
 void LoadUiFontAndMapGems(void) {
     gCarTagFont = gTextGetFont("uifnt_o.gtx");
     gCarTagGemArt = gArtGet("mapgems.art");
@@ -162,5 +160,3 @@ void DrawCarPlaceTags(void) {
         }
     }
 }
-
-}  // extern "C"
