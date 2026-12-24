@@ -3,7 +3,6 @@
 // ground.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
-extern "C" {
 // The legacy Hint names refer to the optional 16-bit flags output, not a cached triangle index.
 // ProjectToGround clears those flags; the height samplers do not read them.
 // Signed storage preserves the negative sentinels and the Wii callers' sign-extending loads.
@@ -27,6 +26,5 @@ void BeginHeightDeforms(void);
 void EndHeightDeforms(void);
 void GetGroundHeightAt(f32 x, f32 z, f32* y, int fixed);
 void UpdateHeightDeforms(void);
-}
 
 #endif

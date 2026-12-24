@@ -151,8 +151,6 @@ static inline void Transform(ValVec3* out, const ValVec3* in, const ValMatrix* f
     AddVec(out, out, &frame->pos);
 }
 
-extern "C" {
-
 ModelNode* GetModelNodeSlot(s32 i) { return &gModelNodes.data[i]; }
 
 ModelInfo* GetModelInfoByIndex(s32 i) { return gModelNodes.data[i].info; }
@@ -1084,5 +1082,3 @@ void mrSetWaterWavePeriod(f32) {
 void mrSetWaterWaveAmplitude(f32) {
     drSetWaterWaveAmplitude();
 }
-
-}  // extern "C"

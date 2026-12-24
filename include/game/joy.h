@@ -27,7 +27,6 @@ struct JoyStatus {
 
 // joy.cpp's functions, as it defines them.
 
-extern "C" {
 void JoyInit(void);
 s32* GetJoyButtonMap(void);
 int GetButtonState(int chan, int button);
@@ -40,6 +39,5 @@ s32 GetInputChannel(void);
 void UpdateMenuJoyPads(void);
 void ProcessPlayerInput(void);
 int JoyUsesMenuFocus(void);
-}
 
 #endif

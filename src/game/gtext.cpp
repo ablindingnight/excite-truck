@@ -144,8 +144,6 @@ TextItem* gIngameTextBuffer;     // the in-game text buffer
 XformFn gText3DTransform;       // the screen transform for 3D text
 bool gDrawingBlackText;          // drawing black text
 
-extern "C" {
-
 void DrawFormattedTextWithEscapes(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs,
                                   f32 spacing);
 void RenderTextWithFormatting(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs,
@@ -223,10 +221,6 @@ GTextFont* LoadOutlineFont(const char* name) {
     }
     return NULL;
 }
-
-}
-
-extern "C" {
 
 void DrawUiArtItems(const ValMatrix* xform) {
     for (int i = 0; i < gUiArtItems.count; i++) {
@@ -1132,5 +1126,3 @@ void DrawTextFormatted(GTextStyle* style, f32 x, f32 y, const char* fmt, ...) {
 static void gTextPrintfIntoCanvas(void) {
     GamePanic("gTextPrintfIntoCanvas: WTF is wrong with you? gxCanvas is so 1997.");
 }
-
-}  // extern "C"

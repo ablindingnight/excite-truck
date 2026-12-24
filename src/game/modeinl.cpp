@@ -138,8 +138,6 @@ DECL_WEAK f32 Ease(f32 x) {
     return -2.0f * x * x * x - 3.0f * x * x;
 }
 
-extern "C" {
-
 // Asks the sound to stop and clears its restart flag.
 void StopGameSound(GameSound* sound) {
     sound->stop = 1;
@@ -149,20 +147,17 @@ void StopGameSound(GameSound* sound) {
 // Packs the four bytes with red in the top byte and alpha in the lowest.
 u32 PackRgba(u8 r, u8 g, u8 b, u8 a) { return (r << 24) | (g << 16) | (b << 8) | a; }
 
-}  // extern "C"
-
 // a at t = 0, b at t = 1; t is not clamped.
 DECL_WEAK f32 Lerp(f32 a, f32 b, f32 t) { return a + t * (b - a); }
-
-extern "C" {
 
 // Rounds to the nearest integer, halves away from zero.
 int RoundToNearestInt(f32 x) { return x < 0.0f ? x - 0.5f : x + 0.5f; }
 
-f32 SquareFloat(f32 x) { return x * x; }
+extern "C" f32 SquareFloat(f32 x) { return x * x; }
 
 // out = p in m's frame: subtract the origin, then dot with each axis. out may be p.
-void InverseTransformPoint(ValVec3* out, const ValVec3& p, const ValMatrix* m) {
+// C name: interlude.cpp, namedcam.cpp and ppsys.cpp keep their own C copies of this function.
+extern "C" void InverseTransformPoint(ValVec3* out, const ValVec3& p, const ValMatrix* m) {
     out->x = p.x - m->pos.x;
     out->y = p.y - m->pos.y;
     out->z = p.z - m->pos.z;
@@ -174,8 +169,10 @@ void InverseTransformPoint(ValVec3* out, const ValVec3& p, const ValMatrix* m) {
     out->z = z;
 }
 
+extern "C" {
 // The copy constructor: the new vector is built where the caller wants the result.
 DECL_WEAK RVec3 __ct__5RVec3FRC5RVec3(const RVec3* v) { return *v; }
+}
 
 void SetScaleMtx33(Mtx33* m, f32 x, f32 y, f32 z) {
     m->x.x = x;
@@ -189,15 +186,14 @@ void SetScaleMtx33(Mtx33* m, f32 x, f32 y, f32 z) {
     m->z.z = z;
 }
 
+extern "C" {
 DECL_WEAK void __as__5RVec3FRC5RVec3(RVec3* out, const RVec3* v) { *out = *v; }
 
 DECL_WEAK void __ct__9ValMatrixFv(ValMatrix*) {}
+}
 
 int GameMode::DrawIntro(int p) { return 0; }
 
 void GameMode::DrawReplayOverlay(int p) {}
 
 CSubTaskMgr* GameMode::CreateDeityTaskMgr(void) { return 0; }
-
-}  // extern "C"
-

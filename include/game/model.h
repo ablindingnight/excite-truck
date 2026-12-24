@@ -8,7 +8,6 @@ struct Remap;
 struct ModelInfo;
 struct BoneCmd;
 
-extern "C" {
 void InitializeModelBuffers(void);
 void mrModelEnd(void);
 void mrModelFixup(ModelInfo* info, const char* name);
@@ -47,14 +46,17 @@ void mrDrawScrollingModelInRange(s32 i, const ValMatrix* frame, s32 cull_mode, f
 void mrSetWaterWavePeriod(f32);
 void mrSetWaterWaveAmplitude(f32);
 void OnDashboardGaugesInitialized(void);
+
+extern "C" {
 void fn_802C8218(int on);
+}
+
 BoneCmd* mrCreateTextureScrollCommand(f32 a, f32 b, f32 c);
 BoneCmd* mrCreateBoneVectorCommand(int start, const ValVec3* bone_vectors, int n);
 // Adds the block to the init stream, returns its packet offset.
 BoneCmd* mrCreateBoneVectorWordCommand(int start, const ValVec3* bone_vectors, int n, int wstart, const u32* words,
                                        int word_count);
 BoneCmd* NewBoneFrameCmd(int start, const ValMatrix* bone_frames, int n);
-}
 
 static inline void UnloadModelHandle(s32* inst) {
     if (*inst != -1) {

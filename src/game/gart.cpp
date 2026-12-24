@@ -80,10 +80,6 @@ static inline void DrawRect(u32 color, f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0
 
 TrackNode* gArtSetTrackerList;  // the open art sets
 
-extern "C" {
-
-
-
 // Appends the set to the list of open sets.
 void TrackArtSet(gArtSet* art_set) {
     if (art_set) {
@@ -400,8 +396,6 @@ const char* GArtStrippedUnknownId(void) { return "<unknown-id>"; }
 
 // Stripped from ET; only its int-to-float constant remains (it pools ahead of DynoTex::Draw's -10.0f).
 f32 GArtStrippedToFloat(int i) { return i; }
-
-}  // extern "C"
 
 // Makes room for max entries, none used yet, with no current texture (-2); keeps the flip flag.
 DynoTex::DynoTex(int max, int flip) {

@@ -39,8 +39,6 @@ s32 gJoyButtonMap[14];  // key slot -> button index
 u8 gStickArrowsEnabled;      // stick arrows enabled
 s32 gInputChannel;     // owning pad (-1: any)
 
-extern "C" {
-
 void JoyUpdate(void) {
     UpdateRemoteControllerStatus();
     for (int i = 0; i < 4; i++) {
@@ -215,5 +213,3 @@ void ProcessPlayerInput(void) {
 }
 
 int JoyUsesMenuFocus(void) { return 1; }
-
-}  // extern "C"

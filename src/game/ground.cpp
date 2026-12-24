@@ -15,8 +15,6 @@
 extern const s16 kAnimObjectInitialFlags = -2;  // initial signed surface state for animation slots
 
 
-extern "C" {
-
 int ProjectToGroundPlane(const ValVec3* from, const ValVec3* at, ValVec3* outPos, ValVec3* outNormal, s16* flags,
                          s32* material, f32 maxDist) {
     ValVec3 ground_pos = *from;
@@ -135,5 +133,3 @@ void EndHeightDeforms(void) { ClearHeightDeforms(); }
 void GetGroundHeightAt(f32 x, f32 z, f32* y, int fixed) { AddHeightDeform(y, fixed != 0, x, z); }
 
 void UpdateHeightDeforms(void) { ApplyHeightDeforms(); }
-
-}  // extern "C"

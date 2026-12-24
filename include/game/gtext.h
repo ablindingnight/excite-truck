@@ -14,10 +14,8 @@ struct GTextFont {
     TTHeader* texName;
 };
 typedef char FontSize28[sizeof(GTextFont) == 0x1C ? 1 : -1];
-extern "C" {
 GTextFont* gTextGetFont(const char* name);
 void ReleaseGTextFont(GTextFont* font);
-}
 // gtext.cpp's functions, as it defines them.
 #include "game/common.h"
 
@@ -25,7 +23,6 @@ struct GTextStyle;
 
 typedef void (*XformFn)(f32 x, f32 y, f32* ox, f32* oy);
 
-extern "C" {
 void InitializeFontSystem(void);
 void LoadEscapeSequenceData(void);
 void FreeEscSequences(void);
@@ -62,7 +59,6 @@ void ClearIngameText(void);
 void DrawTextFormatted(GTextStyle* style, f32 x, f32 y, const char* fmt, ...);
 int SwapTextDrawState(int);
 void SetTextTransform(XformFn fn);
-}
 
 // A font with the look of its text: DrawTextFormatted and the profile screen draw with it. Names unproven.
 struct GTextStyle {
