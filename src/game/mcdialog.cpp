@@ -37,8 +37,6 @@ void (*gMemCardDialogPoll)(void);  // called every poll
 u8 gMemCardRemoved;          // the card was removed
 s32 gMemCardStatusCloseTime;         // when the status box closes
 
-extern "C" {
-
 const char* GetMemoryLayoutFile(void) { return "mem3line.lyt"; }
 
 void saving_dialog_exit(struct Window*);
@@ -455,5 +453,3 @@ int ConfirmDontEverSave(int) { return ShowYesNoDialogWithPoll("Don't Ever Save",
 
 // Stripped from ET; only its string remains.
 void McDialogStrippedImageError(void) { DebugPrint("mmemcard: image %s not found"); }
-
-}  // extern "C"

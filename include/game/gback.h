@@ -5,13 +5,11 @@
 
 struct Background;
 
-extern "C" {
 void InitializeBackgroundSystem(void);
 void DeallocateBackgrounds(void);
 Background* CreateBackgroundWithTexture(const char* tex, u8 spins, u8 drifts, s32 texScale, f32 dist);
 void FreeBackground(Background* bg);
 void DrawBackgroundLayer(Background* bg);
 void UpdateBackgroundWidgets(Background* bg);
-}
 
 #endif

@@ -50,8 +50,6 @@ struct MutPose : PhobPose {
 s32 gMutPhobCount;  // chunks in the pool
 MutPhob* gMutPhobs[64];
 
-extern "C" {
-
 MutPhob* GetFreeOrOldestMutPhob(void);
 void PlaceChunkWithSettings(MutPhob* chunk, int model, int mask, const ValMatrix* xf, const RVec3* offset,
                             const PhobConfig* config, StaticCollObject* src);
@@ -146,15 +144,13 @@ MutPhob* GetFreeOrOldestMutPhob(void) {
     return oldest;
 }
 
-}  // extern "C"
-
 struct MutKind {
     const char* name;
     s32 kind;
 };
 
 // "sphere", "tube", "hinged" or "cube", ignoring case; anything else is a fatal error.
-extern "C" int ParseMutPhobType(const char* name) {
+int ParseMutPhobType(const char* name) {
     MutKind kinds[4] = {
         {"sphere", MP_SPHERE},
         {"tube", MP_TUBE},
@@ -272,8 +268,6 @@ void MutPhob::OnHit(const RVec3* f, const RVec3* at, int hit_kind, void* c) {
     }
 }
 
-extern "C" {
-
 // Places chunk 'p' at 'xf' with the settings in 'c'.
 void PlaceChunkWithSettings(MutPhob* chunk, int model, int mask, const ValMatrix* xf, const RVec3* offset,
                             const PhobConfig* config, StaticCollObject* src) {
@@ -369,8 +363,6 @@ void SwingMutPhobUpright(MutPhob* chunk, f32 now) {
         ParkMutPhob(chunk);
     }
 }
-
-}  // extern "C"
 
 s32 MutPhob::GetPacketSize(const RPacket* p) { return 0; }
 

@@ -39,8 +39,6 @@ public:
 };
 
 
-extern "C" {
-
 MemBuffer* CreateMemBuffer(s32 size) { return new ("MemStream") MemBuffer(size); }
 
 void DeleteMemoryBuffer(MemBuffer* buffer) { delete buffer; }
@@ -74,5 +72,3 @@ void MemStreamMap(MemStream* stream, void** out, s32 bytes) {
     *out = stream->buf->data + stream->pos;
     stream->pos += bytes;
 }
-
-}  // extern "C"

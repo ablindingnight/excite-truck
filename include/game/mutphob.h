@@ -43,13 +43,11 @@ public:
 #endif
 };
 
-extern "C" {
 void ClearMutPhobs(void);
 void MutPhobEnd(void);
 MutPhob* SpawnMutPhob(int model, int mask, const ValMatrix* xf, const RVec3* offset, const PhobConfig* config,
                       StaticCollObject* src);
 void LoadPhobConfig(PhobConfig* config, ValueNode* node);
 void LoadPhobConfigByName(PhobConfig* config, const char* name);
-}
 
 #endif

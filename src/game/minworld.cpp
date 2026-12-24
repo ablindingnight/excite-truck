@@ -44,8 +44,6 @@ static inline void Perp(V2* v) {
     v->y = t;
 }
 
-extern "C" {
-
 // A frame at a random angle on the ring (radius 325), 4 above the ground there.
 void GetRandomRingFrame(ValMatrix* ring_frame) {
     f32 a = GetRandomFloatInRange(0, 0.0f, 2.0f * M_PI);
@@ -232,5 +230,4 @@ void SetupMinWorldCar(int i, const CarSetup* car) {
         m.pos.y = 3.0f + GetHeightfieldHeight(0, m.pos.x, m.pos.z);
         ResetMassListCar(i, &m, 30.0f);
     }
-}
 }

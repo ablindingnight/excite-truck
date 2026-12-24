@@ -30,7 +30,6 @@ public:
 
 class CardTask;
 
-extern "C" {
 void InitializeSaveMenu(CardTask* task);
 void ShowMemCardStatus(int status);
 void ShowSettingsCorruptDialog(void);
@@ -39,6 +38,7 @@ int ShowFormatMemCardDialog(void);
 int ShowMemoryCardNotFoundDialog(void);
 int ShowSaveToCardPrompt(void);
 int ShowOverwriteSaveDialog(void);
+extern "C" {
 void SetNandDialogHost(IMcDialog* h);
 }
 

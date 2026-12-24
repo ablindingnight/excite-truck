@@ -18,13 +18,11 @@ struct MinWorldSlot {
     ValVec3 avel;          // offset 0x6C
 };
 
-extern "C" {
 void ShutdownMinWorld(void);
 void CreateMinWorldCar(void);
 void ReleaseMinWorld(void);
 void UpdateMinWorld(f32 dt);
 void GetMinWorldSlot(int i, MinWorldSlot* out);
 void SetupMinWorldCar(int i, const CarSetup* car);
-}
 
 #endif

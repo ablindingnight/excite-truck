@@ -59,8 +59,6 @@ struct BackNode {
 BackNode* gBackgroundTrackerList;     // the backgrounds
 Background gSavedBackground;    // the state of the last freed background
 
-extern "C" {
-
 int CountBackNodes(void);
 void InitializeBackgroundMatrix(Background* bg);
 
@@ -351,5 +349,3 @@ int CountBackNodes(void) {
     }
     return n;
 }
-
-}  // extern "C"

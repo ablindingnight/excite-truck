@@ -75,8 +75,6 @@ s32 gBlurHeight;  // frame height
 BlurTex* gBlurTexture;
 Streaks gGlareStreaks;
 
-extern "C" {
-
 // Allocates the half-size RGB565 texture for the render mode's frame width and EFB height.
 void InitializeBlurTexture(void) {
     GXRenderModeObj* render_mode = GetGxRenderMode();
@@ -271,5 +269,3 @@ void EndGlare(void) {
     EndGlareTev();
     ResetGxState();
 }
-
-}  // extern "C"

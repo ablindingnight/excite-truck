@@ -33,13 +33,11 @@
 #include "game/keycode.h"
 #include "game/keybd.h"
 
-extern "C" {
 int RunMemCardMenuCheck(int* p);
 int CheckMemCardRetries(int*);
 inline void SetupMemCardMenuItems(void);
 
   // key
-}
 
 namespace {
 
@@ -477,8 +475,6 @@ public:
 
 static MemCardDialogMgr gMemCardDialogs;
 
-extern "C" {
-
 int RunMemCardMenuCheck(int* p) {
     int (*check)(int* p) = gMemCardDialogMgr->cfg->check;
     return check && check(p) == 1;
@@ -498,10 +494,6 @@ void InstallMemCardDialogs(void) { SetNandDialogHost(&gMemCardDialogs); }
 
 void RemoveMemCardDialogs(void) { SetNandDialogHost(0); }
 
-}  // extern "C"
-
-extern "C" {
-
 void SetupMemCardMenuItems(void) {
     gMemCardDialogMgr->bgShown = 0;
     s32 n = gMemCardDialogMgr->cfg->count;
@@ -514,6 +506,3 @@ void SetupMemCardMenuItems(void) {
     }
     UISetMenuIndex(gMemCardDialogMgr->cfg->select);
 }
-
-}  // extern "C"
-

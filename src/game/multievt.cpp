@@ -48,9 +48,7 @@ struct NameEntry {
     const char* name;
 };
 
-extern "C" {
 int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing);
-}
 
 
 // The difficulty names (Difficulty picker page and the replay movie path).
@@ -64,8 +62,6 @@ char* gMultiEventStatsText;
 u8 gMultiCourseChosen;
 s32 gMultiEventMenuIndex = -1;
 
-extern "C" {
-
 int CheckTrackUnlock(EventInfo* event, const char* track) {
     u32 ok = event->type == kEventExcite;
     if (ok) {
@@ -78,8 +74,6 @@ int CheckTrackUnlock(EventInfo* event, const char* track) {
 }
 
 int AllowAnyTrack(EventInfo* ev, const char* track) { return 1; }
-
-}  // extern "C"
 
 
 struct EvPair {
@@ -111,9 +105,7 @@ struct EvPick {
     const char* name;  // offset 0x8
 };
 
-extern "C" {
 int CompareStrings(const char** a, const char** b);
-}
 
 // The name an event is listed under.
 inline const char* EventFriendlyName(EventInfo* event) {
@@ -418,8 +410,6 @@ void MultiEvtTestingCheck(void) {
     }
 }
 
-extern "C" {
-
 int UpdateMultiplayerEventMenu(s32* out) {
     const char* names[3] = {"Select Location", "Select Event", "Select Difficulty"};
     const char* src = names[UIGetMenuIndex()];
@@ -519,17 +509,10 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
     return 1;
 }
 
-}  // extern "C"
-
-extern "C" {
-
 int CompareStrings(const char** a, const char** b) { return strcasecmp(*a, *b); }
 
 int ChooseSingleRaceEvent(s32* track, s32* eve, s32* diff) { return ChooseMultiplayerEvent(track, eve, diff, 0); }
 
-}  // extern "C"
-
-extern "C" {
 int ChooseMultiplayerCourse(s32* key, const PathEventList* list);
 
 // Multiplayer event choice: starts from the remembered track/event, runs the pickers and remembers the
@@ -700,9 +683,6 @@ int CompareGroupEntries(const GroupEntry* a, const GroupEntry* b) {
     }
     return strcasecmp(a->name, b->name);
 }
-
-
-}  // extern "C"
 
 
 // Fills the five course rows of the selected location.

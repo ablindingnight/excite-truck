@@ -23,8 +23,6 @@
 
 
 
-extern "C" {
-
 void LoadMemoryCardSystem(void) {
     MemCardSystemPrepare();
     OnLoadMemoryCardSystem(1);
@@ -73,5 +71,3 @@ void RunFrontEnd(void) {
     UnloadAllSlotPaths();
     PopSingleMovie();
 }
-
-}  // extern "C"

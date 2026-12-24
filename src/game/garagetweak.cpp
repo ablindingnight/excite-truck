@@ -39,10 +39,8 @@ struct Tweak {
 };
 }  // namespace
 
-extern "C" {
   // visit the car's tweaks
 void RegisterTweakVariable(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step);
-}
 
 s32 gGarageTweakSelection;      // selected row (-1: restore defaults)
 ILayout* gGarageLayout;  // garage.val
@@ -57,8 +55,6 @@ public:
         RegisterTweakVariable(name, value, unit, min, max, step);
     }
 };
-
-extern "C" {
 
 CarBody* GetLocalRaceCar(void) { return gCarBodies[GetPlayerCarIndex(0)]; }
 
@@ -214,5 +210,3 @@ int HandleGarageInput(int key) {
     }
     return 0;
 }
-
-}  // extern "C"
