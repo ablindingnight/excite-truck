@@ -46,8 +46,6 @@ struct HighScore;
 s32 gRecordsMenuIndex = -1;
 
 
-extern "C" {
-
 void SaveRecordsMenuIndex(struct Window*) { gRecordsMenuIndex = UIGetMenuIndex(); }
 
 void RestoreRecordsMenuIndex(void) { UISetMenuIndex(gRecordsMenuIndex); }
@@ -86,8 +84,6 @@ void HandleRecordsMenu(void) {
     }
 }
 
-}  // extern "C"
-
 // Copies at most n - 1 characters and always terminates.
 
 
@@ -105,10 +101,6 @@ struct ScoreRow {
 };
 
 // HighScore: game/highscore.h.
-
-
-
-extern "C" {
 
 
 
@@ -207,11 +199,6 @@ void ShowEventRecordsMenu(int event, int difficulty) {
 }
 
 
-}  // extern "C"
-
-
-extern "C" {
-
 // The chosen car icon in a frame, the overlay tinted with the player's colour.
 void RecordIcon::Draw(void) {
     if (!visible) {
@@ -229,6 +216,3 @@ void RecordIcon::Draw(void) {
     c = color;
     DrawCarIcon(sx, sy, fw, fh, e, c);
 }
-
-
-}  // extern "C"

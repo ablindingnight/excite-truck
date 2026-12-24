@@ -154,8 +154,6 @@ struct Leaders {
     s32 best;
 };
 
-extern "C" {
-
 // Whether the driver type is kCarPlayer (a human player).
 int IsHumanDriverType(s32 type) { return type == kCarPlayer; }
 
@@ -527,8 +525,6 @@ f32 GetRaceEntryBestLap(int i, f32* b) {
 RecordMgr* CreateRecordManager(RaceSetup* s) { return new ("RecordMgr") RecordMgr(-1); }
 
 void DeleteRecordManager(RecordMgr* manager) { delete manager; }
-
-}  // extern "C"
 
 RecordMgr::RecordMgr(int a) { x0 = 0; }
 

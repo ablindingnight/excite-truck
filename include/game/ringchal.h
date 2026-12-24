@@ -6,9 +6,7 @@
 class GameMode;
 struct RaceSetup;
 
-extern "C" {
 GameMode* CreateRingChalMaster(const RaceSetup* race);
 void StartRingChalSet(int a, int b, int set);
-}
 
 #endif

@@ -58,8 +58,6 @@ static inline void Replace(char* text, char from, char to) {
     }
 }
 
-extern "C" {
-
 void InitializeRomFont(void) {
     SetMemAlignment(32);
     gRomFontData = (OSFontHeader*)MemAlloc("OSFontData", OSGetFontEncode() == 0 ? 0x20120 : 0x120F00);
@@ -195,5 +193,3 @@ void RenderLoadingScreen(void) {
     UpdateFrameBuffer();
     StartGxBlink(450, 380, 120, 30);
 }
-
-}  // extern "C"

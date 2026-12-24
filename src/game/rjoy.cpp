@@ -69,8 +69,6 @@ WPADConnectCallback gOldWpadConnectCallbacks[4];
 s32 gRemoteDeviceTypes[4];
 
 
-extern "C" {
-
 int IsResetComboEnabled(s32 chan) { return 0; }
 
 const char* GetControllerErrorString(s32 err) {
@@ -445,5 +443,3 @@ KPADStatus* GetRemoteKpadStatus(s32 chan) {
 int HasNunchuk(s32 chan) { return gRemoteControllers[chan].kpad[0].dev_type == 1; }
 
 u8 GetRemoteSensitivity(s32 chan) { return gRemoteControllers[chan].sens; }
-
-}  // extern "C"

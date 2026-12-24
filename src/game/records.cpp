@@ -14,8 +14,6 @@ struct Records {
 u8 gShowScore;
 Records* gRecords;
 
-extern "C" {
-
 inline s32 Records::GetScore(int i, int level, u8* best) {
     if (best) {
         *best = 1;
@@ -38,5 +36,3 @@ s32 CheckIfScoreIsBest(int i, int level, u8* best) {
 int IsScoreShown(void) { return gShowScore; }
 
 s32 RecordsGetScore(int i, int level, u8* best) { return CheckIfScoreIsBest(i, level, best); }
-
-}  // extern "C"

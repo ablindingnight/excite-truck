@@ -283,8 +283,6 @@ inline int Ring::Check(CarBody* rec) {
     return hit;
 }
 
-extern "C" {
-
 void InitializeRadiusScoreRings(void);
 void LoadRingSetsFromTable(void);
 void FreeRingResources(void);
@@ -330,9 +328,6 @@ void FindAndDisableRingSet(const char* name) {
         }
     }
 }
-
-}
-extern "C" {
 
 // How many live rings the player's car is passing now (Ring::Check counts only live rings and marks them passed); 0
 // without a car.
@@ -506,5 +501,3 @@ void UnloadRingData(void) {
     }
     gRingTypes.Free();
 }
-
-}  // extern "C"

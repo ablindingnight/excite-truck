@@ -7,7 +7,6 @@ struct KPADStatus;
 // rjoy.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
-extern "C" {
 void UpdateRumbleAllowed(void);
 void InitializeWiiControllers(void);
 void ShutdownWpadControllers(void);
@@ -27,6 +26,5 @@ void SetRemoteHorizontalGrip(int);
 KPADStatus* GetRemoteKpadStatus(s32 chan);
 int HasNunchuk(s32 chan);
 u8 GetRemoteSensitivity(s32 chan);
-}
 
 #endif

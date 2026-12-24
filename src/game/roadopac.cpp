@@ -18,9 +18,6 @@
 s32 gRoadOpacityTexture;
 SimpleTGA* gRoadOpacityImage;
 
-extern "C" {
-
-
 s32 LoadTextureIfExists(const char* name) { return LoadOptionalTexture(name); }
 
 void ForgetRoadOpacityTexture(s32* tex) { ForgetOptionalTexture(tex); }
@@ -62,5 +59,3 @@ void SetRoadOpacityPixel(int x, int z, u32 opacity) {
         SetTexturePixelI4(GetGxTexture(gRoadOpacityTexture), px, pz, c);
     }
 }
-
-}  // extern "C"

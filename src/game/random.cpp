@@ -21,8 +21,6 @@ struct Ranmar {
 
 Ranmar gRandomGenerators[7];
 
-extern "C" {
-
 void InitializeRandomGenerator(Ranmar* generator, int ij, int kl);
 f32 RanmarNextFloat(Ranmar* generator);
 
@@ -123,5 +121,3 @@ f32 RanmarNextFloat(Ranmar* generator) {
     }
     return res;
 }
-
-}  // extern "C"

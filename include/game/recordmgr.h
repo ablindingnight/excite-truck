@@ -7,7 +7,6 @@ struct RaceSetup;
 
 struct RaceStandings;
 
-extern "C" {
 void RecordManagerBegin(void);
 void HandleAppShutdown(void);
 void LockRaceResults(void);
@@ -17,6 +16,5 @@ void BeginRaceResults(const RaceSetup* setup);
 void EndRaceResults(void);
 void FinalizeRaceResults(void);
 void FillRaceStandings(RaceStandings* standings);
-}
 
 #endif

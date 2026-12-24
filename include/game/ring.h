@@ -4,7 +4,6 @@
 
 #include "game/common.h"
 
-extern "C" {
 void InitRings(void);
 void ResetRingSystem(void);
 int ActivateRingSetByName(const char* name);
@@ -15,6 +14,5 @@ void ShutdownRings(void);
 V2 FindRingPosition(const char* name, int radius);
 int CountRingsPassedByPlayer(const char* name, int player);
 int CountRingsNamed(const char* name);
-}
 
 #endif

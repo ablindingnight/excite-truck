@@ -648,7 +648,7 @@ inline RingChalMaster::RingChalMaster(const RaceSetup* race) {
     prerace_sound_started = 0;
 }
 
-extern "C" GameMode* CreateRingChalMaster(const RaceSetup* race) { return new ("ringchalmaster") RingChalMaster(race); }
+GameMode* CreateRingChalMaster(const RaceSetup* race) { return new ("ringchalmaster") RingChalMaster(race); }
 
 // Counts the set's objects of type 0.
 static inline int CountDynos(const ObjSet& set) {
@@ -777,7 +777,7 @@ inline void Arena::ShowSetGems(void) {
     }
 }
 
-extern "C" void StartRingChalSet(int a, int b, int set) {
+void StartRingChalSet(int a, int b, int set) {
     RingChalMaster* m = gRingChalMaster;
     if (!m || b != 0) {
         return;

@@ -14,6 +14,6 @@ void RepInit(void) {
 
 void RepShutdown(void) {}
 
-extern "C" int RepGetRating(void) {
+int RepGetRating(void) {
     return 0;
 }
