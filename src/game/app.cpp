@@ -15,6 +15,8 @@
 #include <string.h>
 #include <stdio.h>
 #include "game/common.h"
+#include "game/mmain.h"
+#include "game/modeltest.h"
 #include "game/rep.h"
 #include "game/mcstatus.h"
 #include "game/controls.h"
@@ -71,8 +73,6 @@ void fn_8000D878(void);
 void NetworkInit(void);
 void BeginAppResources(void);
 void RunGxTest(void);
-void RunModelTextureViewer(void);
-void RunFrontEnd(void);
 void CleanUpResources(void);
 void NetworkShutdown(void);
 }

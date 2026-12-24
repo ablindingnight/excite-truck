@@ -6,6 +6,7 @@
 #include "game/vidsetup.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/inputbind.h"
 #include "game/keybd.h"
 #include "game/eventq.h"
 #include "game/log.h"

@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/memarena.h"
 #include "game/ptrint.h"
 #include "game/kernel.h"
 #include "game/mem.h"
@@ -15,10 +16,6 @@
 
 #define STACK_COOKIE 'STKA'  // 'STKA'
 #define FILL_BYTE 0xE3
-
-extern "C" {
-void GetMemoryArena(int id, void** start, u32* size);
-}
 
 struct StackBlock {
     u32 cookie;          // offset 0x0

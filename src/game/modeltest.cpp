@@ -5,6 +5,7 @@
 #include <math.h>
 #include "game/matrixutil.h"
 #include "game/common.h"
+#include "game/modeltest.h"
 #include "game/tvtx.h"
 #include "game/mrender.h"
 

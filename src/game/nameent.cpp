@@ -4,6 +4,7 @@
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/mcstatus_runtime.h"
 #include "game/nameent.h"
 #include "game/uiapi.h"
 #include "game/ident.h"
@@ -21,11 +22,6 @@
 #include "game/stringlist.h"
 #include "game/keycode.h"
 #include "game/menucaption.h"
-
-extern "C" {
-void ShowWirelessWarning(void);
-
-}
 
 NameChooser* gNameChooserPtr;
 

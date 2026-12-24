@@ -5,6 +5,7 @@
 // Talks to: popwarn, mcsys, eventpath, eve.
 #include "game/eventq.h"
 #include "game/common.h"
+#include "game/mmain.h"
 #include "game/popwarn.h"
 #include "game/controls.h"
 #include "game/eventpath.h"

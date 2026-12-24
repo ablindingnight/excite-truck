@@ -8,6 +8,7 @@
 #include <string.h>
 #include "game/binding.h"
 #include "game/common.h"
+#include "game/inputbind.h"
 #include "game/controls.h"
 #include "game/league.h"
 #include "game/ident.h"
@@ -125,7 +126,6 @@ void ResetControls(int controller, int reset, int write);
 void FillControlsTable(ControlsTable* self);
 void UnhighlightControlsRow(ControlsTable* self, int selectedRow);
 void HighlightControlsRow(ControlsTable* self, int selectedRow);
-int GetControlCount(void*);
 
 
 void SetOrSyncOptionBool(ControlValueTableHandle object, const char* key, bool value, int write);

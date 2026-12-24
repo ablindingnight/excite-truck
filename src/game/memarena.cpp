@@ -2,6 +2,7 @@
 // Names are guesses apart from the message.
 // Main function: GetMemoryArena ("mem: bad memory id %d"). Called from: mem.
 #include "game/common.h"
+#include "game/memarena.h"
 #include "game/ptrint.h"
 #include "game/log.h"
 #include "game/moduletag.h"
