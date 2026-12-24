@@ -50,8 +50,6 @@ struct BlendFlag {
 
 FlipBook* gFlipBooks;
 
-extern "C" {
-
 static inline void FlipCornerAdd(ValVec3* o, const ValVec3* a, const ValVec3* b) {
     o->x = a->x + b->x;
     o->y = a->y + b->y;
@@ -350,5 +348,3 @@ f32 GetFlipBookDuration(FlipBook* b) {
     }
     return total;
 }
-
-}  // extern "C"

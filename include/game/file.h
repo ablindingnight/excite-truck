@@ -33,7 +33,6 @@ public:
     virtual class FileFinder* Finder(void) { return NULL; }
 };
 
-extern "C" {
 void FileInit(void);
 void FileShutdown(void);
 int FileCreate(const char* name);
@@ -46,7 +45,12 @@ int IsFileReadDone(int id);
 int FileSeekToPosition(int id, s32 pos);
 int WriteFileData(int id, const void* buf, s32 len);
 void FilePrintf(int id, const char* fmt, ...);
+
+// C name: still an address name (fn_XXXXXXXX); it can switch once it has a real name.
+extern "C" {
 void fn_802E3D00(void);
+}
+
 int LoadFileFromSystem(const char* name);
 int CreateFileFromName(const char* name);
 int FileReadExact(int id, void* buf, s32 len);
@@ -54,7 +58,6 @@ s32 FindFirstFile(const char* pattern, char* name, s32 n);
 s32 FileFindNext(s32 handle, char* name, s32 n);
 void FileFindClose(s32 handle);
 void InitSdFileSystem(void);
-}
 FileSystem* CreateSdFileSystem(void);
 
 #endif

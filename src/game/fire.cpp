@@ -273,7 +273,6 @@ const char* gBoostFireTextureName = "fireboost.tex";
 
 static const int gBackfireFrameOrder[8] = {0, 7, 3, 2, 5, 4, 6, 1};
 
-extern "C" {
 int HandleBackfireEvent(const void* ev);
 int HandleEventSetT(const void* ev);
 int HandleBoostFireEvent(const void* ev);
@@ -450,13 +449,14 @@ void SpawnFireAt(const ValVec3* pos) {
     SpawnLargeFireSmoke(pos, &velocity);
 }
 
+// C name: still a placeholder name for a stripped function; it can switch once it has a real name.
+extern "C" {
 // Ground fire manager setup; dead-stripped from the game but its name remains.
 void fn_ground_dead(RingFireMan* m) {
     PartParams e;
     m->emitter = CreateParticleSystem(&e, "ground fire", gFireTextureName);
 }
-
-}  // extern "C"
+}
 
 RingFireMan::~RingFireMan(void) { DestroyParticleSystem(emitter); }
 
@@ -574,7 +574,7 @@ FireRing* RingFireMan::FindFree(void) {
     return 0;
 }
 
-extern "C" void CreateEngineFireEmitter(EngineFireMan* m);
+void CreateEngineFireEmitter(EngineFireMan* m);
 
 EngineFireMan::EngineFireMan(void) {
     int n = GetEfxCarCount();
@@ -673,7 +673,7 @@ static f32 SparkFade(f32 a) {
     return d + 0.05f;
 }
 
-extern "C" void CreateEngineFireEmitter(EngineFireMan* m) {
+void CreateEngineFireEmitter(EngineFireMan* m) {
     PartParams particles;
     particles.maxParticles = 0x80;
     particles.maxLife = 0.4f;
@@ -1486,8 +1486,6 @@ void TorchFireMan::InitEmitter(void) {
     emitter = CreateParticleSystem(&particles, "torch fire", gFireTextureName);
 }
 
-extern "C" {
-
 // Passes the event to the backfire manager. Returns 0x10.
 int HandleBackfireEvent(const void* ev) {
     gBackfireManager->Event((const BackfireEvt*)ev);
@@ -1534,5 +1532,3 @@ int HandleFireEvent(const void* ev) {
     gTorchFireManager->Add((const TorchFire*)ev);
     return sizeof(TorchFire);
 }
-
-}  // extern "C"

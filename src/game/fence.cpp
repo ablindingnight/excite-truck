@@ -16,8 +16,6 @@ s32 gFencePoleTexture = -2;  // fence texture
 
 Fence* gChainLinkFences;
 
-extern "C" {
-
 // Stores the fence in the slot of its id (63 minus the id when its type is 1) and returns the size of the event data.
 int HandleFenceEvent(const void* event_data) {
     const Fence* e = (const Fence*)event_data;
@@ -90,5 +88,3 @@ void DrawFences(void) {
     }
     EndTexturedDraw();
 }
-
-}  // extern "C"

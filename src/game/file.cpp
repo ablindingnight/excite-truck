@@ -44,8 +44,6 @@ struct FileTable {
 
 FileTable gOpenFiles;
 
-extern "C" {
-
 // True for a path that starts with "nand:".
 int IsNandPath(const char* path) {
     const char* prefix = "nand:";
@@ -88,10 +86,6 @@ FileSystem* GetFileSystemForPath(const char* path) {
 }
 
 FileFinder* GetDefaultFileFinder(void) { return GetFileSystem(NULL)->Finder(); }
-
-}  // extern "C"
-
-extern "C" {
 
 FileEntry* ValidateFileEntry(int id, const char* file, int line) {
     if (id < 0 || id == -1 || id > 0x10) {
@@ -264,7 +258,10 @@ void FileFindClose(s32 handle) {
     }
 }
 
+// C name: still an address name (fn_XXXXXXXX); it can switch once it has a real name.
+extern "C" {
 void fn_802E3D00(void) {}
+}
 
 // Opens the file through GetFileSystemForPath (so a plain name goes to the writable file system); -1 on failure.
 int LoadFileFromSystem(const char* name) {
@@ -291,5 +288,3 @@ int CreateFileFromName(const char* name) {
 }
 
 void InitSdFileSystem(void) { gSdFileSystem = CreateSdFileSystem(); }
-
-}  // extern "C"

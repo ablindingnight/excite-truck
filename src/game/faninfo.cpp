@@ -30,10 +30,8 @@ static inline void SetMaterial(FanCell* c, u32 mask, int material_index) {
     c->bits = (((c->bits & ~0x3F) | mask) & ~0x1C0) | ((material_index << 6) & 0x1C0);
 }
 
-extern "C" {
 void FreeFanCellGrid(FanCell** grid);
 int GetFanCellIndex(int x, int z, int size);
-}
 
 
 void FanCell::Clear(void) {
@@ -41,8 +39,6 @@ void FanCell::Clear(void) {
     items = 0;
     bits = 0;
 }
-
-extern "C" {
 
 // Cells in a grid of this cell size: (0x400 / (size * 2)) squared; the map spans -0x200 to 0x200.
 int GetFanGridCellCount(short size) {
@@ -218,5 +214,3 @@ void FanInfoSetVisibilityMasks(void) {
         OnFanVisibilityMasksSet();
     }
 }
-
-}  // extern "C"

@@ -6,11 +6,9 @@
 struct FlipBook;
 class ValueNode;
 
-extern "C" {
 FlipBook* LoadFlipBookResource(const char* res, ValueNode* cfg);
 void ForgetFlipBook(FlipBook* b);
 int InterpolateFlipbookFrame(FlipBook* b, f32 t, const ValVec3* pos);
 f32 GetFlipBookDuration(FlipBook* b);
-}
 
 #endif

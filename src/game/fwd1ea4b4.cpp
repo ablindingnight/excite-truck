@@ -8,10 +8,6 @@
 
 
 
-extern "C" {
-
 void InitCarStateBlocks(const s32* ids, int n) { InitializeCarStateBlocks(ids, n); }
 
 void FreeCarStateBlocks(void) { FreeCarStates(); }
-
-}  // extern "C"

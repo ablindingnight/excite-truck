@@ -19,8 +19,6 @@ struct Font {
 };
 
 
-extern "C" {
-
 void DeleteFont(Font* f) { delete f; }
 
 // The sum of the advances of the characters; the debug text width when there is no font.
@@ -116,5 +114,3 @@ void FormatAndDrawText(Font* f, u16* pal, u32 flags, int x, int y, const char* t
     buf[n] = 0;
     DrawTextWithFormatting(f, pal, flags, x, y, "%s", buf);
 }
-
-}  // extern "C"

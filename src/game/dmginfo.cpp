@@ -41,9 +41,6 @@ struct DmgCar {
 
 DmgCar* gDamageCarInfo;
 
-extern "C" {
-
-
 void InitializeDamageInfo(void) {
     gDamageCarInfo = new ("dmg_car_info") DmgCar[kRaceCarSlots];
     InitializeDamageSlots();
@@ -93,5 +90,3 @@ void FillDamageInfo(StatePacket* race) {
     }
     FillTrailerDamageEntries(race);
 }
-
-}  // extern "C"

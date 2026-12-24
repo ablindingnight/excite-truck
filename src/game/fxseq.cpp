@@ -71,11 +71,11 @@ public:
 #include "game/fxseq.h"
 #include "game/mathutil.h"
 
-extern "C" FXElem* CreateFlipBookElem(ValueNode* node);
+FXElem* CreateFlipBookElem(ValueNode* node);
 
 
 
-extern "C" FXElem* CreateFlipBookElem(ValueNode* node) {
+FXElem* CreateFlipBookElem(ValueNode* node) {
     FXElem* elem = new ("FlipBookElem") FlipBookElem(node);
     if (elem && !elem->IsValid()) {
         delete elem;

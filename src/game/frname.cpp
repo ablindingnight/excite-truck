@@ -74,7 +74,7 @@ public:
     FixedSimpleArray<int, 30> names;  // offset 0x18
 };
 
-extern "C" void FindBestRecordLine(RecordLine* r, u32 type);
+void FindBestRecordLine(RecordLine* r, u32 type);
 
 // Hides the HUD groups of the two difficulties a stunt record was not set on.
 static inline void HideOtherDifficulties(int line, RecordLine* l) {
@@ -86,8 +86,6 @@ static inline void HideOtherDifficulties(int line, RecordLine* l) {
     }
 }
 
-
-extern "C" {
 
 // The stunt records screen ("tricks.lyt"): the best of five stunt stats, each with where it was set and
 // the car it was set with; the difficulty columns that did not set a record are hidden.
@@ -158,8 +156,6 @@ void RunStuntRecordsScreen(void) {
     }
 }
 
-}  // extern "C"
-
 
 
 RecordLine::RecordLine(void) {
@@ -175,9 +171,6 @@ RecordLine::RecordLine(void) {
 
 
 
-
-
-extern "C" {
 
 
 // Fills one record line for stat `type`: the best value over every event and difficulty, where it was
@@ -231,11 +224,7 @@ void FindBestRecordLine(RecordLine* r, u32 type) {
     r->difficulty = bestD;
 }
 
-}  // extern "C"
 
-
-
-extern "C" {
 
 // The chosen car icon in a frame, the overlay tinted with the player's colour.
 void RecordIcon::Draw(void) {
@@ -260,5 +249,3 @@ void FriendlyNames::Enter(void) {
         UIHideGroup(names[i]);
     }
 }
-
-}  // extern "C"

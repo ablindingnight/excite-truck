@@ -42,9 +42,7 @@ struct StatePacket {
     u8 phobs[1];               // offset 0x2EE8
 };
 
-extern "C" {
 void FillDamageInfo(StatePacket* race);
-}
 PhysStats* GetPhysStats(void);
 void FillTrailerDamageEntries(StatePacket* damage_entries);
 
