@@ -17,6 +17,7 @@
 #include "game/moduletag.h"
 #include "game/rvec.h"
 #include "game/mathutil.h"
+#include "game/collisionsound.h"
 
 #include "game/rigid.h"
 #include "game/carbody.h"

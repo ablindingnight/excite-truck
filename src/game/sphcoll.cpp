@@ -29,6 +29,7 @@
 #include <string.h>
 #include "game/byteswap.h"
 #include "game/fixedtable.h"
+#include "game/collisionsound.h"
 
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
 
@@ -253,9 +254,6 @@ static inline f32 ClampExt(f32 v, f32 e) {
     }
     return MaxF(v, -e);
 }
-
-void ProcessCollisionResponse(CollShape* first, CollShape* second, const RVec3& position, const RVec3& inputA,
-                              const RVec3& inputB, int kind);  // collision sound
 
 extern "C" {
 }
@@ -1748,8 +1746,6 @@ void BoxSphereShape::Reset(void) {
         slip[i].z = 0.0f;
     }
 }
-
-extern "C" void CollisionSoundWaterEntry(CollShape* shape, const RVec3* at, const RVec3* velocity);
 
 // Box (half extents at 0x58) on the ground: each of the eight corners below the track height gets a spring
 // impulse, clamped friction (with its own slip accumulator at 0x64) and the bounce event. In water (surface 7)

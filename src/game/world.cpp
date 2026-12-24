@@ -21,6 +21,7 @@
 #include "game/glare.h"
 #include "game/drivmod.h"
 #include "game/boats.h"
+#include "game/fabric.h"
 
 struct RaceOpts;
 
@@ -156,11 +157,8 @@ struct MutSlot {
 
 
 extern "C" {
-void InitFabricManagers(void);
 }  // extern "C"
 extern "C" {
-void FreeFabricManagers(void);
-void UpdateManualFabric(void);
 
 }
 

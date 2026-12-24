@@ -23,6 +23,7 @@
 #include "game/round.h"
 #include "game/keycode.h"
 #include "game/dashhelper.h"
+#include "game/garagetweak.h"
 
 // A tunable value of the car.
 // Unit-local (port ODR: other units define a different Tweak).

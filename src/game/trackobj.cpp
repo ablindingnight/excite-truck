@@ -11,6 +11,7 @@
 #include "game/fire.h"
 #include "game/animstream.h"
 #include "game/base64.h"
+#include "game/fabric.h"
 
 struct RaceSetup;
 #include "game/solgroup.h"
@@ -314,7 +315,6 @@ extern "C" {
 
 
 
-void AddManualFabric(const char* table, const ValMatrix* frame);
 }
 
 // A new solid object, tagged for the allocator.

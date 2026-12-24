@@ -26,6 +26,7 @@
 #include "game/vecmul.h"
 #include <math.h>
 #include "game/base64.h"
+#include "game/fabric.h"
 
 struct Quad {
     TVtx c[4];     // offset 0x0: ul, ur, ll, lr

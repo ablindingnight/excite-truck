@@ -27,6 +27,7 @@
 #include "game/replay.h"
 #include "game/crashmode.h"
 #include "game/artanim.h"
+#include "game/garagetweak.h"
 
 // Address-only name kept private until the function has a proven role.
 #include "game/carbody.h"
@@ -107,10 +108,6 @@ extern "C++" {
 
 void DrawLodDebugInfo(void);
 int HandleDebugInput(int key);
-void DrawGarageTweaks(void);
-int HandleGarageInput(int key);
-void ResetTweakFadeTimer(void);
-void LeaveGarageTweaks(void);
 int HandleTedashKey(int key);
 }
 
