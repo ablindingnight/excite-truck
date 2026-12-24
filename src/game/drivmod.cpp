@@ -25,6 +25,7 @@
 #include "game/mat3_inl.h"
 #include <math.h>
 #include "game/vec3_inl.h"
+#include "game/drivmod.h"
 
 extern "C" {
 }

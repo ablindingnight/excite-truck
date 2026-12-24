@@ -14,6 +14,8 @@
 #include "game/sfline.h"
 #include "game/trkefx.h"
 #include "game/fire.h"
+#include "game/birds.h"
+#include "game/cartags.h"
 
 struct RaceSetup;
 #include "game/amaster.h"
@@ -94,15 +96,6 @@ void FreeTerrainTrails(void);
 void ResetTerrainTrails(void);
 void UpdateTerrainTrails(void);
 void DrawTerrainTrails(int );
-void LoadUiFontAndMapGems(void);
-void FreeCarTags(void);
-void ResetCarTags(void);
-void DrawCarTags(void);
-void LoadBirdFlocks(void);
-void FreeFlocks(void);
-void InitBirdFlocks(void);
-void UpdateFlocks(void);
-void DrawBirds(void);
 void ResetLapStates(void);
 void ResetArtTiming(void);
 void ClearArtAnims(void);

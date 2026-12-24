@@ -9,6 +9,7 @@
 #include "game/simplearray.h"
 #include "game/vecmul.h"
 #include <string.h>
+#include "game/birds.h"
 
 #include "game/rmtx.h"
 #include "game/common.h"

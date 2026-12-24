@@ -19,6 +19,7 @@
 #include "game/recordmgr.h"
 #include "game/vec3_inl.h"
 #include "game/glare.h"
+#include "game/drivmod.h"
 
 struct RaceOpts;
 
@@ -146,7 +147,6 @@ struct MutSlot {
 extern "C" {
 void OnWorldSetup(RaceSetup* s);
 void InitFabricManagers(void);
-void DriverModelBegin(void);
 }  // extern "C"
 void WaitForTrackResources(void);
 extern "C" {
@@ -155,7 +155,6 @@ void InitTerrainChunks(void);
 void fn_8000D878(void);
 void FreeTerChunks(void);
 void FreeFabricManagers(void);
-void DriverModelEnd(void);
 void UnloadTrackGrafForRace(void);
 void OnWorldTeardown(RaceSetup* s);
 void UpdateManualFabric(void);

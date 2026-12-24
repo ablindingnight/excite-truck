@@ -22,6 +22,7 @@
 #include "game/eventtype.h"
 #include "game/dashhelper.h"
 #include "game/mrender.h"
+#include "game/cartags.h"
 
 struct TagSlot {
     TagSlot(void) {}

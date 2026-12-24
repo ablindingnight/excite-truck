@@ -12,6 +12,7 @@
 #include "game/phystask.h"
 #include "game/carinfo.h"
 #include "game/vec3_inl.h"
+#include "game/drivmod.h"
 
 struct CarDef;
 struct CarDrawState;
@@ -72,14 +73,6 @@ struct BoneArg {
     s32 a;
     s32 b;
 };
-
-extern "C" {
-
-  // carinfo.cpp
-DriverModel* CreateDriverModel(const char* name, s32 model, s32 inst);
-void FreeDriverModel(DriverModel* p);
-void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show);
-}
 
 extern u8 gSkipLeftoverMaskedDraw;
 
