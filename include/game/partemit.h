@@ -3,6 +3,8 @@
 
 #include "game/rvec.h"
 
+class CollVolume;
+
 // Physics message 10 fires an emitter at this position and velocity.
 struct Spawn {
     RVec3 pos;   // offset 0x0
@@ -18,6 +20,7 @@ void ResetEmittersAndTints(void);
 void UpdateParticleEmitters(void);
 void DrawScreenTints(void);
 s32 FindParticleIdByName(const char* name);
+void AttachEffectEmitter(const char* name, CollVolume* obj);
 }
 
 #endif

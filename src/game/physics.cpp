@@ -27,6 +27,7 @@
 #include "game/physstate.h"
 #include "game/physdriver.h"
 #include "game/deity.h"
+#include "game/vmem.h"
 #include "game/weather.h"
 
 extern "C" {
@@ -44,7 +45,6 @@ void InstallPgfxHandler(void);
 void UninstallPgfxHandler(void);
 void ResetAssocEntries(void);
 void ShutdownAssocTable(void);
-void fn_802E4C14(int );
 }
 
 struct RaceMode {

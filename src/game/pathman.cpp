@@ -20,6 +20,7 @@
 #include "game/mathutil.h"
 #include "game/heightfld.h"
 #include "game/vec3_inl.h"
+#include "game/partemit.h"
 
 struct PathFile;
 struct ValMatrix;
@@ -28,7 +29,6 @@ struct RVec3;
 extern "C" {
 void PrintConsoleMessage(const char* fmt, ...);  // console print
   // ground height
-void AttachEffectEmitter(const char* name, CollVolume* obj);
 }
 
 

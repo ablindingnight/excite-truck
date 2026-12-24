@@ -21,6 +21,8 @@ extern "C" {
 VirtualMemory* AllocateVirtualMemory(int n);
 VirtualMemory* VirtualMemoryCreate(int n);
 void fn_802E4C18(int);
+void fn_802E4C14(int);
+void CopyStringWithLimit(char* dst, const char* src, int n);
 }
 
 #endif

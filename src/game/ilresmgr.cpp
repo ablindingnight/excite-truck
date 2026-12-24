@@ -28,6 +28,7 @@ struct RaceSetup;
 #include "game/gamedb.h"
 #include "game/carbody.h"
 #include "game/strcat.h"
+#include "game/idealline.h"
 
 #define ARRAY_COUNT(a) (sizeof(a) / sizeof((a)[0]))
 
@@ -40,7 +41,6 @@ extern "C" {
 IdealLineRes* LoadIdealLineResource(const char* name);
 void FreeIdealLineResources(IdealLineRes** line_resource);
 void MapRacingLineToCenterLine(IdealLineRes* a, IdealLineRes* b);
-IdealPoint* FindClosestIdealPoint(V2* position, V2* d, IdealLineRes* line);
 }
 
 extern "C" {
