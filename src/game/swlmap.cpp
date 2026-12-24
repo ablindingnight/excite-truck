@@ -18,8 +18,6 @@ s32 gSwlMapTexture;  // loaded texture
 const f32 kMapWorldSize = 1024.0f * kMapCellSize;
 
 
-extern "C" {
-
 // Loads swlmap.tex when it exists; otherwise makes a 512 by 512 render target to draw the map into.
 void LoadSwlMapTexture(void) {
     const char* name = "swlmap.tex";
@@ -83,5 +81,3 @@ s32 GetSwlMapTexture(void) {
     }
     return gSwlMapTarget;
 }
-
-}  // extern "C"

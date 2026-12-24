@@ -64,7 +64,7 @@ public:
 
 inline TechDemoMaster::TechDemoMaster(void) { AddPhysicsListener(this); }
 
-extern "C" TriggerMaster* CreateTriggerMaster(void) { return new ("TriggerMaster") TechDemoMaster; }
+TriggerMaster* CreateTriggerMaster(void) { return new ("TriggerMaster") TechDemoMaster; }
 
 inline TechDemoMaster::~TechDemoMaster(void) {
     int i;

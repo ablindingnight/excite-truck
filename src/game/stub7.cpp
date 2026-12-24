@@ -4,10 +4,6 @@
 #include "game/stub7.h"
 
 
-extern "C" {
-
 void OnRacePhysicsInit(void) {}
 
 void OnRacePhysicsCleanup(void) {}
-
-}  // extern "C"

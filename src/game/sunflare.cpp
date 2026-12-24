@@ -55,8 +55,6 @@ u8 gSunFlareDrawEnabled = 1;
 FlareSet gSunFlareSet;
 Sprite gSunSprite;
 
-extern "C" {
-
 // The far plane minus 1.
 f32 GetSunFlareDepth(void) {
     f32 fov, znear, zfar, aspect;
@@ -323,5 +321,3 @@ void SetSunFlareIntensity(f32 intensity) {
         }
     }
 }
-
-}  // extern "C"

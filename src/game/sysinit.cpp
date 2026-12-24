@@ -7,8 +7,6 @@
 
 
 
-extern "C" {
-
 void BeginAppResources(void) {
     ResetAllRandomGenerators();
     InitializeTocLib();
@@ -18,5 +16,3 @@ void CleanUpResources(void) {
     ResourceEnd();
     RandomEnd();
 }
-
-}  // extern "C"

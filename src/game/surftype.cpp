@@ -23,8 +23,6 @@ SurfType gSurfTypes[8] = {
 
 u8 gSurfaceTypesLoaded;  // loaded
 
-extern "C" {
-
 // For each of the 8 surfaces, the "surface_N" node of trksurf.val (optional) or else of surftype.val replaces grip,
 // slip, drag, sound and effect where it has the key, and sets sound_surftype (default N); a surface with no node is
 // left as it is.
@@ -85,5 +83,3 @@ s32 GetSurfaceTypeId(const char* name) {
     GamePanic("surftype: invalid surface type '%s'", name);
     return 100;
 }
-
-}  // extern "C"

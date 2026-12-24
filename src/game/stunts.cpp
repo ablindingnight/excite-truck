@@ -114,9 +114,7 @@ struct Rank {
     char adj[0x20];  // offset 0x18
 };
 
-extern "C" {
 void NotifyAllRacers(s32 type, int car, int rank);
-}
 
 // Excitebots keeps these rank operations in one class with its own vtable (Score, the two sums and Dump among them).
 // Method names unproven.
@@ -435,7 +433,7 @@ public:
 // A stunt that is counted: close calls, car hits, rings... Each one extends a short window; the count is
 // scored when the window runs out.
 
-extern "C" int IsAiCar(int car);
+int IsAiCar(int car);
 
 // Air time. Doubled when both wheels... (flags from the landing), zero in modes that need a boost.
 namespace {
@@ -1585,7 +1583,6 @@ inline CountSound::CountSound(const char* loop_name, const char* end_name, int c
     on = 1;
 }
 
-extern "C" {
 static inline void LoadStuntRankData(Tracker* t) {
     ValueTable* table = TryLoadValueTable("stunts.val");
     ValueTable* def = LoadValueTable("stuntdef.val");
@@ -1631,7 +1628,6 @@ static inline void LoadStuntRankData(Tracker* t) {
         FreeValueTable(table);
     }
     FreeValueTable(def);
-}
 }
 
 namespace {
@@ -1788,18 +1784,12 @@ public:
 };
 }  // namespace
 
-extern "C" {
-
 int IsAiCar(int car) { return (u32)gCarBodies[car]->type == 'ACAR'; }
 
 Meter* CreateTrackerArray(StuntFactory* hud, int car, f32* hispeed) {
     gStuntScoreScale[car] = 1.0f;
     return new ("arraytracker") TrackerArray(hud, car, hispeed);
 }
-
-}  // extern "C"
-
-extern "C" {
 
 void NotifyAllRacers(s32 type, int car, int rank) {
     int i;
@@ -1829,5 +1819,3 @@ int FindStuntTypeByName(const char* name) {
     }
     return -1;
 }
-
-}  // extern "C"

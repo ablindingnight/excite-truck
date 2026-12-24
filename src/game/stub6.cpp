@@ -7,8 +7,6 @@
 
 u8 gSkipLeftoverMaskedDraw;
 
-extern "C" {
-
 int Stub6ModeKey(int) { return 0; }
 
 void Stub6ModeDraw(void) {}
@@ -16,5 +14,3 @@ void Stub6ModeDraw(void) {}
 void OnPhysicsInit(void) {}
 
 void OnPhysicsShutdown(void) {}
-
-}  // extern "C"

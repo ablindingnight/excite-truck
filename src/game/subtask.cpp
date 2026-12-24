@@ -27,8 +27,6 @@ public:
 
 
 
-extern "C" {
-
 CSubTaskMgr* CreateSubTaskManager(int type) {
     if (type == 0) {
         return new ("csubtasktmgr") CSubTaskMgr;
@@ -41,8 +39,6 @@ CSubTaskMgr* CreateSubTaskManager(int type) {
 }
 
 void SetCarRival(int, int) {}
-
-}  // extern "C"
 
 CSubTaskMgr::~CSubTaskMgr(void) {}
 int CSubTaskMgr::GetDriveTarget(V2* pos, f32* speed, int car, s32* ai, u32* flags) { return 0; }

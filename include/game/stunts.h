@@ -7,11 +7,9 @@ class Meter;
 class StuntFactory;
 class StuntWatcher;
 
-extern "C" {
 Meter* CreateTrackerArray(StuntFactory* hud, int car, f32* hispeed);
 void AddStuntWatcher(StuntWatcher* w);
 void RemoveStuntWatcher(StuntWatcher* w);
 int FindStuntTypeByName(const char* name);
-}
 
 #endif

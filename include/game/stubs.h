@@ -5,11 +5,9 @@
 
 struct RaceSetup;
 
-extern "C" {
 void OnWorldSetup(RaceSetup*);
 void OnWorldTeardown(RaceSetup*);
 void OnDeityCarUpdate(int, f32);
 void OnWorldUpdate(void);
-}
 
 #endif

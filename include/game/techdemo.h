@@ -9,8 +9,6 @@ public:
     virtual void Draw(void) = 0;
 };
 
-extern "C" {
 TriggerMaster* CreateTriggerMaster(void);
-}
 
 #endif

@@ -5,9 +5,7 @@
 
 class CSubTaskMgr;
 
-extern "C" {
 CSubTaskMgr* CreateSubTaskManager(int type);
 void SetCarRival(int, int);  // empty in the shipped game
-}
 
 #endif

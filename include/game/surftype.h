@@ -15,11 +15,9 @@ struct SurfType {
 
 // surftype.cpp's functions, as it defines them.
 
-extern "C" {
 void LoadSurfaceTypes(void);
 void ResetSurfaceTypes(void);
 SurfType* GetSurfType(int i);
 s32 GetSurfaceTypeId(const char* name);
-}
 
 #endif

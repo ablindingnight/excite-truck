@@ -7,10 +7,10 @@
 
 struct RaceSetup;
 
-extern "C" void OnWorldSetup(RaceSetup*) {}
+void OnWorldSetup(RaceSetup*) {}
 
-extern "C" void OnWorldTeardown(RaceSetup*) {}
+void OnWorldTeardown(RaceSetup*) {}
 
-extern "C" void OnDeityCarUpdate(int, f32) {}
+void OnDeityCarUpdate(int, f32) {}
 
-extern "C" void OnWorldUpdate(void) {}
+void OnWorldUpdate(void) {}
