@@ -68,6 +68,9 @@ struct ModelPool {
     // Ages the slots and unloads the oldest loaded model when every slot is busy.
     void Update(void);
 
+    // Takes the first free slot for the named model; returns 0 when every slot is taken.
+    ModelSlot* Acquire(const char* name, s32 arg);
+
     ModelSlot* slots;  // offset 0x0
     LoadPool* loads;   // offset 0x4
     s32 count;         // offset 0x8
@@ -124,22 +127,21 @@ inline void ModelPool::Update(void) {
 
 void UpdateModelPool(ModelPool* pool) { pool->Update(); }
 
-ModelSlot* AcquireModelSlot(ModelPool* pool, const char* name, s32 arg) {
-    ModelSlot* s;
-    for (int i = 0; i < pool->count; i++) {
-        s = &pool->slots[i];
+inline ModelSlot* ModelPool::Acquire(const char* name, s32 arg) {
+    for (int i = 0; i < count; i++) {
+        ModelSlot* s = &slots[i];
         if (!s->used && s->state == 0) {
             s->used = 1;
-            s->pool = pool;
+            s->pool = this;
             strcpy(s->name, name);
             s->arg = arg;
-            goto found;
+            return s;
         }
     }
-    s = 0;
-found:
-    return s;
+    return 0;
 }
+
+ModelSlot* AcquireModelSlot(ModelPool* pool, const char* name, s32 arg) { return pool->Acquire(name, arg); }
 
 void ReleaseModelSlot(ModelSlot* slot) {
     if (slot->state == 2) {
