@@ -9,6 +9,7 @@
 #include <string.h>
 
 #include "game/common.h"
+#include "game/panelvol.h"
 #include "game/cardmg.h"
 #include "game/ground.h"
 #include "game/valmatrix_mul.h"

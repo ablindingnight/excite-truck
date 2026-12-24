@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/radar.h"
 #include "game/placecar.h"
 #include "game/tvtx.h"
 #include "game/artelem.h"
@@ -657,7 +658,6 @@ inline int CrushMaster::IsPlayerDriving(int car) { return AliveAI() != 0; }
 extern "C" {
 }  // extern "C"
 extern "C" {
-void DrawRadar(ILayout* layout, s32 tex, int self, f32 range);  // radar
 }  // extern "C"
 
 extern "C" {
@@ -1113,9 +1113,6 @@ inline int CrushMaster::DrawIntro(int view) {
 }
 
 struct RVec3;
-extern "C" {
-}
-
 
 
 

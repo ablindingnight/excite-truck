@@ -8,6 +8,8 @@
 #include "game/mrender.h"
 #include "game/mem.h"
 #include "game/common.h"
+#include "game/mstats.h"
+#include "game/opsound.h"
 #include "game/nameent.h"
 #include "game/profile.h"
 #include "game/pathcareer.h"
@@ -42,13 +44,11 @@
 #include "game/controls.h"
 
 extern "C" {
-void ShowSoundOptions(void);
 void LoadDisplayLayout(void);
 void LoadAudioLayout(void);
 void ShowAdjustMenu(void);
 void ShowUnlockMenu(void);
 void ShowUnitsMenu(void);
-void ShowStatsMenu(void);
 void MenuDoControlUnified(void);
 int ConfirmEraseBody(int unused);
 int AreSpecialIconsUnlocked(void);

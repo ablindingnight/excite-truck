@@ -4,6 +4,7 @@
 // Used by the crush mode. Talks to: mrender, ovlayout, phystask, world, crushmaster.
 #include "game/amaster.h"
 #include "game/common.h"
+#include "game/radar.h"
 #include "game/layoutart.h"
 #include "game/world.h"
 #include "game/ovlayout.h"

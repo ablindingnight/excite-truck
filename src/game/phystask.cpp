@@ -39,6 +39,7 @@ struct StatePacket;
 #include "game/carelem.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/panelvol.h"
 #include "game/pathman.h"
 #include "game/physcol.h"
 #include "game/obstacles.h"
@@ -443,7 +444,6 @@ CollVolume* CreateMutablePhob(void) { return new ("MutablePhob") MutPhob; }
 
 CollVolume* BuildLocalPlayerCar(void);
 CollVolume* CreateTrailer(void);
-CollVolume* CreatePanelVolume(void);
 
 PhobType gPhobTypes[] = {
     {'CAR ', 0xFA8, 0},

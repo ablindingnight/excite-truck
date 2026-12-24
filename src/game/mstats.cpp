@@ -4,6 +4,7 @@
 // Main type: RecordsState. Talks to: stats, eve, race, ident, uitable, opsound.
 #include <string.h>
 #include "game/common.h"
+#include "game/mstats.h"
 #include "game/popwarn.h"
 #include "game/stats.h"
 #include "game/eve.h"

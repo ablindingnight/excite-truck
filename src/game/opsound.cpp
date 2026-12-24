@@ -4,6 +4,7 @@
 // Talks to: options, mixer.
 #include <string.h>
 #include "game/common.h"
+#include "game/opsound.h"
 #include "game/uiapi.h"
 #include "game/options.h"
 #include "game/musicplr.h"
