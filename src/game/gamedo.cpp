@@ -9,6 +9,7 @@
 #include "game/multievt.h"
 #include <stdlib.h>
 #include "game/common.h"
+#include "game/raceload.h"
 #include "game/loadscrn.h"
 #include "game/mroll.h"
 #include "game/achieve.h"
@@ -74,8 +75,6 @@ void OnRollCallPlayersInitialized(void);
 }
 
 // gameloop.cpp / raceload.cpp (C++ linkage)
-void PreloadRace(RaceSetup* setup, DAVMap* map);
-void UnloadRace(RaceSetup* setup);
 
 
 int gDirectToTrackPlayers = 1;  // players for direct-to-track starts

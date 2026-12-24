@@ -39,6 +39,7 @@ struct StatePacket;
 #include "game/carelem.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/physcol.h"
 #include "game/obstacles.h"
 #include "game/phoblist.h"
 #include "game/memstream.h"
@@ -86,7 +87,6 @@ extern "C" {
 int IsPlaybackFinished(void);
 void UpdateDebugCamera(int player);
 void ReplayHeldEffects(void);
-void CollidePhobs(CollVolume** list, int n);
 int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3* outNormal, s32* outSurf,
                         CollVolume** outBody, CollVolume** list, int n, int (*filter)(s32 id));
 void ResetWorldMorphs(void);
@@ -97,21 +97,16 @@ void OnRacePhysicsInit(void);
 void LoadGarageValues(void);
   // deity.cpp
 void LoadSoEvents(void);
-void LoadTrackSolution(void);
 void InitializeCornerPool(void);
-void StartTrackCollision(void);
   // camera manager start-up; the callee ignores the view count
 void StopAllRumble(void);
 void DestroyCornerPool(void);
-void ReleaseSolGroups(void);
 void SoEventEnd(void);
 void FreeTireList(void);
 void OnRacePhysicsCleanup(void);
 void FreeGarageTweak(void);
 void UninstallCollisionSoundHandlers(void);
-void SetGameSolGroup(SolGroup* group);
 void ResetCollisionSounds(void);
-void EnableTrackCollision(void);
 }
 
 

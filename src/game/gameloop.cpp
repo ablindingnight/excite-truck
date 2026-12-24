@@ -35,6 +35,7 @@
 #include "game/interlude.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/raceload.h"
 #include "game/uidraw.h"
 #include "game/res.h"
 #include "game/league.h"
@@ -100,7 +101,6 @@ void ForgetSplitScreenCarTexture(void);
 
 // overlay.cpp / escape.cpp / replay.cpp / raceload.cpp (C++ linkage; this part of the file sits in an extern "C" block)
 extern "C++" {
-void CheckRaceWeather(void);
 }
 
 void Stub6ModeDraw(void);

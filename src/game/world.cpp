@@ -46,6 +46,7 @@ struct RaceSetup;
 
 #include <string.h>
 #include "game/common.h"
+#include "game/raceload.h"
 #include "game/precip.h"
 #include "game/carinfo.h"
 #include "game/ground.h"
@@ -149,7 +150,6 @@ extern "C" {
 void OnWorldSetup(RaceSetup* s);
 void InitFabricManagers(void);
 }  // extern "C"
-void WaitForTrackResources(void);
 extern "C" {
 int LoadTrackGrafForRace(RaceSetup* s);
 void InitTerrainChunks(void);

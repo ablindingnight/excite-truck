@@ -8,6 +8,7 @@
 #include "game/driver.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/raceload.h"
 #include "game/res.h"
 #include "game/league.h"
 #include "game/file.h"

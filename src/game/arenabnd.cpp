@@ -6,6 +6,7 @@
 #include <string.h>
 #include "game/simplearray.h"
 #include "game/common.h"
+#include "game/raceload.h"
 #include "game/race.h"
 #include "game/mem.h"
 #include "game/valtable.h"
@@ -17,7 +18,6 @@
 #include "game/v2ops.h"
 
 
-const char* GetTrackResourceFileName(void);
 
 
 #include "game/bound.h"

@@ -11,6 +11,7 @@
 #include <math.h>
 #include "game/simplearray.h"
 #include "game/common.h"
+#include "game/raceload.h"
 #include "game/lightwall.h"
 #include "game/placecar.h"
 #include "game/layoutart.h"
@@ -82,7 +83,6 @@
 #include "game/ease.h"
 #include "game/valuebinding.h"
 
-const char* GetTrackResourceFileName(void);
 extern "C" {
 }
 

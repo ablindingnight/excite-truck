@@ -7,6 +7,7 @@
 #include "game/sphcoll.h"
 #include "game/physics.h"
 #include "game/common.h"
+#include "game/physcol.h"
 #include "game/phoblist.h"
 #include "game/log.h"
 #include "game/moduletag.h"
