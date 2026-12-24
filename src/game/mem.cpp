@@ -17,6 +17,11 @@
 #define STACK_COOKIE 'STKA'  // 'STKA'
 #define FILL_BYTE 0xE3
 
+// The light stack's block marks. The names are ours (no symbol or string names them).
+static const u32 kLightStackHeadMark = 0xAAAA5555;   // in front of each block
+static const u32 kLightStackTailMark = 0xFEEDFACE;   // behind each block
+static const u32 kLightStackFreedMark = 0x06630216;  // written over the head mark of a freed block
+
 struct StackBlock {
     u32 cookie;          // offset 0x0
     char name[0x20];     // offset 0x4
@@ -501,7 +506,7 @@ void LightStack::Align(s32 align) {
     }
     b = base;
     Alloc(pad - 0x30, "internal", 3);
-    *(u32*)(b + old) = 0x06630216;
+    *(u32*)(b + old) = kLightStackFreedMark;
 }
 
 void LightStack::Shutdown(void) { DebugPrint("LightStackAllocator: Max alloc %dK/%dK", peak / 1024, size / 1024); }
@@ -509,8 +514,8 @@ void LightStack::Shutdown(void) { DebugPrint("LightStackAllocator: Max alloc %dK
 // First free byte: used when allocating a block and when collapsing the stack.
 inline u8* LightStack::Top(void) { return base + used; }
 
-// Allocates from the top of the light stack: the size rounded up to 16 plus 0x20 for the marks 0xAAAA5555 (before)
-// and 0xFEEDFACE (after); running out of room is fatal. The data is filled with the fill byte and the peak updated.
+// Allocates from the top of the light stack: the size rounded up to 16 plus 0x20 for the head mark (before)
+// and the tail mark (after); running out of room is fatal. The data is filled with the fill byte and the peak updated.
 void* LightStack::Alloc(s32 s, const char* name, int type) {
     u32 total;
     s32 aligned = MemAlignUp(s, 16);
@@ -519,12 +524,12 @@ void* LightStack::Alloc(s32 s, const char* name, int type) {
         GamePanic("LightStackAlloc: Out of room for %s:%dK", name, aligned / 1024);
     }
     u8* blk = Top();
-    *(u32*)blk = 0xAAAA5555;
+    *(u32*)blk = kLightStackHeadMark;
     ((s32*)blk)[1] = type;
     u8* data = blk + 0x10;
     u8* end = Top();
     end += aligned;
-    ((u32*)end)[4] = 0xFEEDFACE;
+    ((u32*)end)[4] = kLightStackTailMark;
     ((u32*)end)[5] = aligned;
     used += total;
     memset(data, FILL_BYTE, aligned);
@@ -537,7 +542,7 @@ void LightStack::Collapse(void) {
     while (Used() > 0) {
         u8* blk = Top();
         blk = blk - 0x20 - *(u32*)(blk - 0xC);
-        if (*(u32*)blk == 0xAAAA5555) {
+        if (*(u32*)blk == kLightStackHeadMark) {
             return;
         }
         used = blk - base;
@@ -545,7 +550,7 @@ void LightStack::Collapse(void) {
 }
 
 void LightStack::Free(void* p, int type) {
-    *(u32*)((u8*)p - 0x10) = 0x06630216;
+    *(u32*)((u8*)p - 0x10) = kLightStackFreedMark;
     Collapse();
 }
 
