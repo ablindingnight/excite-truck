@@ -29,7 +29,7 @@ void HandleKioskAttractLoop(void);
 extern "C" {
 
 void LoadMemoryCardSystem(void) {
-    fn_802E712C();
+    MemCardSystemPrepare();
     OnLoadMemoryCardSystem(1);
     MemCardSystemLoad();
 }

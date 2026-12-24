@@ -212,7 +212,7 @@ int MemCardSystemSave(void) {
 
 int SaveMemCard(void) { return MemCardSystemSave(); }
 
-void fn_802E712C(void) {}
+void MemCardSystemPrepare(void) {}
 
 u32 GetMemCardFileSize(void) {
     s32 total = 0x20D0;

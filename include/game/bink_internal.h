@@ -293,7 +293,7 @@ typedef struct StreamPlayer {
     s32 frameStart;                     // 0x260
     s32 frameEnd;                       // 0x264
     s32 startTime;                      // 0x268
-    s32 unk26C;                         // 0x26C
+    s32 timerStartFrame;                // 0x26C  decoded_frame_count - 1 when the timer started
     s32 two_frame_duration_ms;                         // 0x270
     s32 frame_profile_start;                         // 0x274
     u32 slowest_frame_time;                         // 0x278

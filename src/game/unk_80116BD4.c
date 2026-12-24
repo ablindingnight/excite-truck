@@ -252,7 +252,7 @@ void inittimer(StreamPlayer *p) {
   s32 value=RADTimerRead();
   s32 count=p->decoded_frame_count;
   p->startTime=value;
-  p->unk26C=count-1;
+  p->timerStartFrame=count-1;
   p->pauseTime=0;
  }
 }

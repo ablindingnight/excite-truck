@@ -10,7 +10,7 @@ void MemCardSystemEndOperation(void);
 int MemCardSystemLoad(void);
 int MemCardSystemSave(void);
 int SaveMemCard(void);
-void fn_802E712C(void);
+void MemCardSystemPrepare(void);
 void OnLoadMemoryCardSystem(int);
 }
 

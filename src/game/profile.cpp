@@ -280,7 +280,7 @@ void UpdateSlotLabels(void) {
 
 // Loads the memory card data and refreshes the slot labels.
 int LoadProfileData(void) {
-    fn_802E712C();
+    MemCardSystemPrepare();
     MemCardSystemLoad();
     UpdateSlotLabels();
     return 0;

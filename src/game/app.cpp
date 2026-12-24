@@ -143,7 +143,7 @@ void AppInit(void) {
     InitializeUIDrawingContext();
     InitializeLanguageSettings();
     InstallMemCardDialogs();
-    fn_802E712C();
+    MemCardSystemPrepare();
     LoadTimerInit();
     LoadTimerBegin("app_begin", 1, 1, 12538.0f);
     KeepSystemAlive();

@@ -547,7 +547,8 @@ u8* gBinkMemory;
 
 extern "C" {
 
-BinkMovie* fn_802E0BA4(BinkMovie* m) { return m; }
+// Checks a movie handle; the movie's magic is never read, so in this build it only returns the movie.
+BinkMovie* CheckBinkMovie(BinkMovie* m) { return m; }
 
 // Allocates a movie and sets its magic to 0x10011001; the other fields are not set here.
 BinkMovie* CreateBinkMovie(void) {
@@ -556,7 +557,7 @@ BinkMovie* CreateBinkMovie(void) {
     return m;
 }
 
-void DeleteBinkMovie(BinkMovie* m) { operator delete(fn_802E0BA4(m)); }
+void DeleteBinkMovie(BinkMovie* m) { operator delete(CheckBinkMovie(m)); }
 
 // Memory callbacks for the Bink library: take from and give back to the movie heap.
 void* AllocateMemory(u32 size) { return gBinkHeap->Alloc(size); }
@@ -621,7 +622,7 @@ void FreeBinkMemory(void) {
 // Open "video/<name>.bik"; any extension on name is replaced.
 BinkMovie* OpenBinkMovie(const char* name, int loop) {
     BinkMovie* r = CreateBinkMovie();
-    BinkMovie* m = fn_802E0BA4(r);
+    BinkMovie* m = CheckBinkMovie(r);
     m->bink = 0;
     m->loop = loop;
     SafeSprintf(m->name, 0x40, "video/%s", name);
@@ -637,14 +638,14 @@ BinkMovie* OpenBinkMovie(const char* name, int loop) {
 // Closes the movie and deletes it.
 void UnloadBinkMovie(BinkMovie* m) {
     DebugPrint("drMovieUnload");
-    CloseBinkMovie(fn_802E0BA4(m));
+    CloseBinkMovie(CheckBinkMovie(m));
     DeleteBinkMovie(m);
 }
 
 // Decode a frame, reopening the movie if it ended in error. The clock steps 32 ms a frame: it shows the next frame
 // once 30 ms have passed (not while the Home menu is up) and resyncs when more than 150 ms behind.
 void UpdateBinkMovie(BinkMovie* r) {
-    BinkMovie* m = fn_802E0BA4(r);
+    BinkMovie* m = CheckBinkMovie(r);
     if (m->bink && m->bink->done) {
         DebugPrint("bmovie: movie has error");
         CloseBinkMovie(m);
@@ -675,7 +676,7 @@ const GXColorS10 gBinkZeroTevColor = {0, 0, 0, 0};
 // Draw the current frame scaled to w by h with its top-left corner at (x, y) from the centre of the 640 by 480
 // screen, y up.
 void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
-    BinkMovie* m = fn_802E0BA4(r);
+    BinkMovie* m = CheckBinkMovie(r);
     ResetGxState();
     if (!m->bink) {
         return;
