@@ -26,8 +26,6 @@
 #include "game/vec3_inl.h"
 
 
-extern "C" {
-}
 
 
 extern "C" {

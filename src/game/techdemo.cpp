@@ -39,8 +39,6 @@ extern "C" {
 #include "game/physlistener.h"
 #include "game/techdemo.h"
 
-extern "C" {
-}
 
 struct ActZone {
     void Load(ValueNode* node);

@@ -124,8 +124,6 @@ struct ArtList : DynamicSimpleArray<ArtAnimEntry> {
 #include "game/getenum.h"
 
 
-extern "C" {
-}
 
 
 

@@ -48,9 +48,6 @@ struct TexMtx {
     f32 m[2][4];
 };
 
-extern "C" {
-
-}
 
 struct PtTable {
     V2 p[7];

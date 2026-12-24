@@ -27,8 +27,6 @@ struct EfxInfo;
 #include "game/vec3_inl.h"
 #include "game/smoke.h"
 
-extern "C" {
-}
 
 
 

@@ -808,10 +808,6 @@ void SlotStrip::Update(void) {
     }
 }
 
-extern "C" {
-
-
-}  // extern "C"
 
 // Car list input: left/right step through the cars (bumping an end plays the error cue); up/down toggle an extreme
 // car's extreme paint once its slot has settled (its t is a whole number); a car that is not extreme plays the error
@@ -1027,10 +1023,6 @@ void CarSlotList::Update(void) {
     }
 }
 
-extern "C" {
-
-
-}  // extern "C"
 
 // Draws the slot strip: the backdrop, each slot sliding/fading by its distance from the cursor, and the frame.
 void SlotStrip::Draw(void) {

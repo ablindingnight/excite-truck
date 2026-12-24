@@ -51,8 +51,6 @@ public:
     StatsTable stats;     // offset 0x18C
 };
 
-extern "C" {
-}
 
 static const int gTrackRecordsWidths[2] = {32, 32};
 static const int gEventRecordsWidths[2] = {32, 20};

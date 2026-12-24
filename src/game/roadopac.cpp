@@ -13,8 +13,6 @@
 #include "game/moduletag.h"
 #include "game/mathutil.h"
 
-extern "C" {
-}
 
 
 s32 gRoadOpacityTexture;

@@ -33,9 +33,6 @@ extern "C" void SetJumpCamGlare(int , int );
 #include "game/mathutil.h"
 #include "game/cartypes.h"
 
-extern "C" {
-
-}
 
 struct JumpPt {
     JumpPt(void) {}

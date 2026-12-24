@@ -9,8 +9,6 @@
 #include "game/carbody.h"
 #include "game/mathutil.h"
 
-extern "C" {
-}
 
 #include "game/updatable.h"
 

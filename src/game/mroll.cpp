@@ -126,8 +126,6 @@ typedef MenuWidgetBase CarSelItem;
 // Copies at most n - 1 characters and always terminates.
 
 
-extern "C" {
-}
 
 
 
@@ -883,9 +881,6 @@ void JoinLeaveWidget::Enter(void) {
     this->UpdateFocus();
 }
 
-extern "C" {
-
-}  // extern "C"
 
 // Every tenth frame, drops players whose controller is gone back to the join prompt.
 void JoinLeaveWidget::Update(void) {
@@ -905,10 +900,6 @@ void JoinLeaveWidget::Update(void) {
     }
 }
 
-extern "C" {
-
-
-}  // extern "C"
 
 // Join/leave input for the first two key channels. Escape: a player who owns a group steps it back one state (when
 // that returns it to the first step, the group's state becomes 2 and player 0's ends the roll call with result 0,

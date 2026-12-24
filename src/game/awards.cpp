@@ -46,8 +46,6 @@ struct HighScore;
 #include "game/clamp01.h"
 #include "game/gradesched.h"
 
-extern "C" {
-}
 
 
 

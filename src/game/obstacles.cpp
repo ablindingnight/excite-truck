@@ -195,8 +195,6 @@ void CreateBoxCollisionCorners(RigidBody* body, f32 x, f32 y, f32 z, f32 spring)
 
 
 // The other sphcoll shapes built here, likewise declared as far as their construction needs.
-extern "C" {
-}
 
 
 static inline f32 ObAbsDiff(f32 a, f32 b) { return FAbs(a - b); }

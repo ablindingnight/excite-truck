@@ -29,9 +29,6 @@ struct IdealLineRes;
 
 struct DrawListWrapper;
 
-extern "C" {
-
-}
 
 
 

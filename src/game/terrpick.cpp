@@ -17,9 +17,6 @@ struct RaceSetup;
 #include "game/mathutil.h"
 #include <revolution/MTX/vec.h>
 
-extern "C" {
-
-}
 
 // The track object class (trackobj.cpp); its default Props/Draw slots are defined here.
 #include "game/objdesc.h"

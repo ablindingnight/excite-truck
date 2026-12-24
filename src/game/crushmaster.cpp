@@ -81,8 +81,6 @@ extern "C" {
 
 struct BoundSet;
 
-extern "C" {
-}
 
 
 
@@ -95,8 +93,6 @@ extern "C" {
 // Respawn, CarPlace: game/respawn.h.
 #include "game/raceresultentry.h"
 
-extern "C" {
-}
 
 // Interval timer on the race clock (0x8001DAE0..), shared with zone and stdoverlay.
 #include "game/timer.h"
@@ -655,10 +651,6 @@ inline void CrushMaster::UnloadOverlays(void) {
 inline int CrushMaster::IsPlayerDriving(int car) { return AliveAI() != 0; }
 
 
-extern "C" {
-}  // extern "C"
-extern "C" {
-}  // extern "C"
 
 extern "C" {
   // race time

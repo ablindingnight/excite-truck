@@ -9,8 +9,6 @@
 #include "game/strcopy.h"
 #include "game/strmfile.h"
 
-extern "C" {
-}
 
 struct StrmFile {
     s32 start;  // offset 0x0

@@ -138,21 +138,12 @@ extern "C" {
 }
 
 
-extern "C" {
-
-}
-
-
-extern "C" {
-}
 
 
 
 
-extern "C" {
 
 
-}
 
 
 
@@ -170,13 +161,8 @@ void UpdateNumericDisplay(IntNumeric* self);
 }
 
 
-extern "C" {
-
-}
 
 
-extern "C" {
-}
 
 
 extern "C" {
@@ -191,17 +177,10 @@ void UpdateChoiceWidgetText(Multi* self);
 }
 
 
-extern "C" {
-
-}
 
 // Console layout witness: pointer fields are typed; prefix ownership and a 64-bit layout remain open.
-extern "C" {
-}
 
 
-extern "C" {
-}
 
 
 // Moves the first shown row to position, kept between 0 and total - page.
@@ -221,10 +200,6 @@ void UpdateListSelection(ListBox* self);
 }
 
 
-extern "C" {
-
-
-}
 
 
 extern "C" {
@@ -254,9 +229,6 @@ static inline void ChoiceApplyOffsetNew(ValMatrix* pose, const Vec* input) {
 }
 }
 
-extern "C" {
-
-}
 // 10 times a fraction that falls from 1 to 0 over the 0.3 seconds after the stamp time.
 static inline float ObservedArrowOffset(const float* stamp) {
     float now = GetElapsedSeconds();
@@ -322,16 +294,11 @@ struct ModelFitBoundsNew {
     ModelAxisRangeNew x, y, z;
     inline float RadiusNew() const;
 };
-extern "C" {
-}
 inline float ModelFitBoundsNew::RadiusNew() const {
     return 0.5f * (float)sqrt(Sq(z.Span()) + Len2(x.Span(), y.Span()));
 }
 
 
-extern "C" {
-
-}
 
 
 extern "C" {
@@ -374,12 +341,7 @@ int CheckHitAreaBounds(Slider* self, int x, int y);
 
 
 
-extern "C" {
-}
 
-extern "C" {
-
-}
 
 struct KeyDetect {
     char label[24];
@@ -413,15 +375,8 @@ void DrawTabBoxBackground(float x, float y, float width, float height);
 typedef UIContext FullDrawStatePrefix;
 typedef char DrawContextSize60_Normal392[sizeof(FullDrawStatePrefix) == 60 ? 1 : -1];
 
-extern "C" {
-}
 
-extern "C" {
-}
 
-extern "C" {
-
-}
 
 extern "C" {
 
@@ -452,8 +407,6 @@ void UpdateRollingRows(ButtonList* self);
 
 
 
-extern "C" {
-}
 
 
 
@@ -588,9 +541,6 @@ extern "C" {
 
 
 
-extern "C" {
-
-}
 
 
 extern "C" {
@@ -2418,7 +2368,6 @@ int UpdateKeyDetect(int* result) {
     }
     return 0;
 }
-extern "C" {}
 extern "C" {int UpdateKeyDetect(int* result);}
 // Opens the "cancel.lyt" dialog (title "Set Control") and waits for a binding; when one is found (result -2) its text
 // becomes the widget's text. Focus is cleared afterwards.

@@ -7,8 +7,6 @@
 #include "game/joy.h"
 #include "game/uiapi.h"
 
-extern "C" {
-}
 
 
 extern "C" void ShowWirelessWarning(void) {

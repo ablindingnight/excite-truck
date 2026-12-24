@@ -38,8 +38,6 @@
 extern "C" {
                 // laps
 }  // extern "C"
-extern "C" {
-}
 
 
 

@@ -1352,9 +1352,6 @@ inline void EvCupBar::Update(void) {
 
 
 
-extern "C" {
-
-}  // extern "C"
 
 // When the bar has a cup and shows stars, draws the event's stars on an arc under its icon: a star that is not
 // unlocked is empty; an unlocked one is full when its fill is 1, else the empty star with the full star drawn over
@@ -1462,9 +1459,6 @@ inline void EvEventBar::Enter(void) {
     }
 }
 
-extern "C" {
-
-}  // extern "C"
 
 // Event bar frame: motion, refresh, slides out while current (its menu items follow), state markers.
 inline void EvEventBar::Update(void) {

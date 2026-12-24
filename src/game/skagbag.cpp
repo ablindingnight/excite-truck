@@ -17,9 +17,6 @@
 #include "game/v2.h"
 #include "game/safedelete.h"
 
-extern "C" {
-}
-
 // Quadrant tables: four separate arrays; names unproven.
 static const s32 kDx[4] = {0, 1, 1, 0};
 static const s32 kDy[4] = {0, 0, 1, 1};

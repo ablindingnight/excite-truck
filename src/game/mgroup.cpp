@@ -18,8 +18,6 @@
 #include "game/phystask.h"
 #include "game/floatops.h"
 
-extern "C" {
-}
 
 namespace {
 // One terrain region moved by a morph group.

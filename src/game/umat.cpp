@@ -19,8 +19,6 @@
 #include "game/simplearray.h"
 #include "game/gmat.h"
 
-extern "C" {
-}
 
 typedef s32 (*TexLoader)(const char* name);
 typedef ValueTable* (*TableLoader)(const char* name);

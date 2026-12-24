@@ -11,9 +11,6 @@
 #include "game/plainvec.h"
 #include "game/vec3_inl.h"
 
-extern "C" {
-
-}
 
 extern const s16 kAnimObjectInitialFlags = -2;  // initial signed surface state for animation slots
 

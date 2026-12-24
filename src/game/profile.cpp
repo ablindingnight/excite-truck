@@ -208,10 +208,6 @@ void SetNameText(void* w, const char* fmt, ...);
 
 
 
-extern "C" {
-
-
-}
 
 
 extern "C" {

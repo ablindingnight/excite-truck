@@ -16,9 +16,6 @@
 #include "game/mathutil.h"
 #include <math.h>
 
-extern "C" {
-
-}
 
 #include "game/quat.h"
 #include "game/vec3_inl.h"

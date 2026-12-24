@@ -11,10 +11,6 @@
 #include "game/moduletag.h"
 #include "game/menu.h"
 
-extern "C" {
-
-}
-
 #include "game/stringlist.h"
 
 #include "game/uitable.h"

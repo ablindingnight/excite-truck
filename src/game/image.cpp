@@ -11,10 +11,6 @@
 #include "game/image.h"
 #include "game/round.h"
 
-extern "C" {
-
-
-}  // extern "C"
 
 u8 gImageNameWarned;
 

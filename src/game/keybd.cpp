@@ -12,10 +12,6 @@
 #include "game/keycode.h"
 #include "game/gx.h"
 
-extern "C" {
-                    
-}
-
 u16 gKeyQueue[4];   // queued keys
 u8 gKeyStateValid;
 u16 gLastKeyRead;      // last key read

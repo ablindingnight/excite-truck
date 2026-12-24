@@ -15,9 +15,6 @@
 #include "game/mathutil.h"
 #include <stdarg.h>
 
-extern "C" {
-
-}
 
 
 

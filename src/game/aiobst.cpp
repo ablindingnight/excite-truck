@@ -39,9 +39,6 @@ f32 PSVECDotProduct(const Vec* a, const Vec* b);
 // Returns the racer's transform matrix (CarBody declared in carbody.h).
 inline ValMatrix* CarBody::Mtx(void) { return &mtx; }
 
-extern "C" {
-}
-
 struct Obst {
     u16 seg;   // offset 0x0
     s16 type;  // offset 0x2 (0 circle, 1 left arrow, 2 right arrow)

@@ -84,14 +84,6 @@ struct RetryFlags {
     u8 retry;    // offset 0x2
 };
 
-extern "C" {
-}  // extern "C"
-extern "C" {
-}  // extern "C"
-extern "C" {
-}  // extern "C"
-extern "C" {
-}
 
 
 extern RetryFlags gResultsChoice;

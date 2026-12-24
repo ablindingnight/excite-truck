@@ -26,9 +26,6 @@
 #include "game/shapes.h"
 #include "game/mathutil.h"
 
-extern "C" {
-}
-
 struct RPacket;
 struct BodyDesc;
 class CollVolume;

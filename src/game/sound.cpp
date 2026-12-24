@@ -28,9 +28,6 @@ extern "C" {
 
 class GameSound;
 
-extern "C" {
-}
-
 class GameSound;
 
 SoundManager* gSoundManagerPtr;  // sound manager

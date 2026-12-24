@@ -375,8 +375,6 @@ void DrawGartElemPart(const GartElem* elem, gArtSet* art, int part) {
 
 }  // extern "C"
 
-extern "C" {
-}
 
 
 namespace { class Layout; }

@@ -30,9 +30,6 @@ const f32 kRacerSlotSlowMotionScale = 3;
 
 
 
-extern "C" {
-
-}
 
 
 CameraRacerSlot gCameraRacerSlots[4];

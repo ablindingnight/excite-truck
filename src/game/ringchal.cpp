@@ -76,16 +76,8 @@ struct ArtXform;  // artanim.cpp
 #include "game/trackmap.h"
 
 
-extern "C" {
-}  // extern "C"
-extern "C" {
-}
 
 // Respawn, CarPlace: game/respawn.h.
-extern "C" {
-}  // extern "C"
-extern "C" {
-}
 
 
 #include "game/nearzero.h"
@@ -93,11 +85,6 @@ extern "C" {
 
 struct IdealLineRes;
 
-extern "C" {
-}  // extern "C"
-extern "C" {
-
-}
 
 static inline f32 Time(void);
 

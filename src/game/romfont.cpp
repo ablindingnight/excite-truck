@@ -15,10 +15,6 @@
 #include "game/unkstatics16.h"
 #include "game/gx.h"
 
-extern "C" {
-
-}
-
 OSFontHeader* gRomFontData;  // font data
 void* gRomFontSheet;  // font sheet
 GXTex* gRomFontTexture;  // font texture

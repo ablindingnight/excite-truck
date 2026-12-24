@@ -28,10 +28,6 @@ public:
     virtual void Step(void);          // 0x14
 };
 
-extern "C" {
-
-}
-
 u8 gSaveSpinnerLit[3];       // which circles are lit
 CardTask* gSaveSpinnerTask;   // the task the saving spinner waits on
 s32 gSaveSpinnerCloseTime;         // when the spinner may close

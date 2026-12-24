@@ -37,9 +37,6 @@ void* search_sorted_array(const void* key, const void* base, u32 count, u32 size
   // racer count
 }
 
-extern "C" {
-}
-
 // A hit effect kept playing on a car, at a point in the car's frame, until 'time'.
 struct HeldEffect {
     u8 active;   // offset 0x0

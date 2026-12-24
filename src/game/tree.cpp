@@ -52,8 +52,6 @@ extern "C" {
        // resource exists
 }
 
-extern "C" {
-}
 
 // A fan-grid draw cell (0x10): which placed trees it covers.
 struct TCell {

@@ -21,8 +21,6 @@
 #include "game/glare.h"
 #include <revolution/GX/GXHardware.h>
 
-extern "C" {
-}
 
 
 

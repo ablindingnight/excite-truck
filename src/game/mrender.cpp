@@ -33,13 +33,6 @@
 #include "game/sysconfig.h"
 
 
-extern "C" {
-                                  
-
-
-
-
-}
 
 
 

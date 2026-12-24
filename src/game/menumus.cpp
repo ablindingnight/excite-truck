@@ -23,9 +23,6 @@
 
 
 extern "C" {
-
-}  // extern "C"
-extern "C" {
    // race over
 }
 

@@ -47,8 +47,6 @@
 
 
 
-extern "C" {
-}
 
 
 
@@ -158,8 +156,6 @@ public:
 
 
 
-extern "C" {
-}
 
 
 /* Class name unproven */
@@ -627,9 +623,6 @@ void EventNode::Update(void) {
 }
 
 
-extern "C" {
-
-}  // extern "C"
 
 // Event node: its tile (pulsing while selected, unless the challenge records are showing), name, grade and
 // "score/target".

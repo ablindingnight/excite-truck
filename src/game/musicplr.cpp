@@ -20,8 +20,6 @@
 #include "game/identevent.h"
 
 
-extern "C" {
-}
 
 
 // Unit-local (port ODR: other units define a different MusicTrack).

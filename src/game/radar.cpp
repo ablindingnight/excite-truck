@@ -29,8 +29,6 @@
 #include "game/vec3_inl.h"
 #include "game/v2ops.h"
 
-extern "C" {
-}
 
 
 

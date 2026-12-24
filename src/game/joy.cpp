@@ -31,9 +31,6 @@ struct KeyMap {
     u16 keys[14];   // offset 0x4
 };
 
-extern "C" {
-
-}
 
 JoyPad gJoyPads[4];
 KeyMap gGameKeyMap;  // game keys

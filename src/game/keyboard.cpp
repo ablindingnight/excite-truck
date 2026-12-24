@@ -19,9 +19,6 @@
 #include "game/strcopy.h"
 #include <math.h>
 
-extern "C" {
-
-}
 
 
 

@@ -19,9 +19,6 @@ struct RaceSetup;
 #include "game/mathutil.h"
 #include <math.h>
 
-extern "C" {
-
-}
 
 
 class StaticShadow {

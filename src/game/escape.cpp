@@ -31,10 +31,6 @@
 #include "game/keycode.h"
 #include "game/dashhelper.h"
 
-extern "C" {
-}  // extern "C"
-extern "C" {
-}
 
 // Text keys for the four pause menu items, in menu order (item 3, quit, asks for confirmation).
 static const char* gEscapeMenuTextKeys[] = {

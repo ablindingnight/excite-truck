@@ -43,8 +43,6 @@ struct NamePair {
     const char* text;
 };
 
-extern "C" {
-}
 
 // This unit's data, in the target's order (names from the symbol map).
 extern "C" {

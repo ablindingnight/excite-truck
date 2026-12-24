@@ -17,8 +17,6 @@
 #include "game/byteswap.h"
 #include "game/uivertex.h"
 
-extern "C" {
-}
 
 struct Sw2Texture {
     s32 handle;     // offset 0x0

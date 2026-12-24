@@ -133,8 +133,6 @@ int FindNearestDamagePoint(CarBody* car, const ValVec3* pos) {
 
 // The car's paint/flag state block (carstate.cpp).
 
-extern "C" {
-}
 
 extern "C" {
 

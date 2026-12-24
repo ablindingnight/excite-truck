@@ -33,10 +33,6 @@
 #include "game/mathutil.h"
 #include "game/layoutart.h"
 
-extern "C" {
-
-}
-
 // Interval timer on the race clock; its inline methods are shared with zone and crushmaster.
 #include "game/timer.h"
 #include "game/clamp01.h"

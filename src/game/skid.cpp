@@ -57,8 +57,6 @@ struct SkidSlot {
     f32 time;  // offset 0x4
 };
 
-extern "C" {
-}
 
 
 extern const f32 kSkidLodBias = log2(20.0f / 9.0f);

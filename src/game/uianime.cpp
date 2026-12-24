@@ -26,8 +26,6 @@
 
 
 
-extern "C" {
-}
 
 extern char gUiAnimFileName[100];  // anim file for the next push (defined after sMenuEnd)
 

@@ -19,10 +19,6 @@
 #include "game/moduletag.h"
 #include "game/keycode.h"
 
-extern "C" {
-
-
-}
 
 extern "C" {
 

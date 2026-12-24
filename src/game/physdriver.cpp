@@ -24,8 +24,6 @@
 struct DButton;
 
 
-extern "C" {
-}
 
 #include "game/physdriver.h"
 

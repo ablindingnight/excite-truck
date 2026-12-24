@@ -15,8 +15,6 @@
 #include "game/surftype.h"
 
 
-extern "C" {
-}
 
 
 #include "game/roadsound.h"

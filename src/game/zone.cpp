@@ -85,8 +85,6 @@
 #include "game/zone.h"
 #include "game/techdemo.h"
 
-extern "C" {
-}
 
 
 extern "C" f32 GetZonePhysicsTime(void);
@@ -1297,10 +1295,6 @@ extern "C" void ZoneSetHumanRating(ZoneMaster* master, int car) {
     }
 }
 
-extern "C" {
-}  // extern "C"
-extern "C" {
-}
 
 /* Helper name unproven: puts both posts on the ground, half a unit up. */
 inline void GateSeg::Settle(s16* ground_hint) {

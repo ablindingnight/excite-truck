@@ -30,9 +30,6 @@
 #include <math.h>
 #include "game/v2.h"
 
-extern "C" {
-
-}
 
 
 // Struct boundary unproven: 16-byte copied movement configuration; position is separate.

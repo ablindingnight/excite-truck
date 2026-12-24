@@ -475,9 +475,6 @@ public:
 
 }  // namespace
 
-extern "C" {
-}
-
 static MemCardDialogMgr gMemCardDialogs;
 
 extern "C" {
@@ -519,7 +516,4 @@ void SetupMemCardMenuItems(void) {
 }
 
 }  // extern "C"
-
-extern "C" {
-}
 

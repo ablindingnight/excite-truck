@@ -15,8 +15,6 @@
 #include "game/haschild.h"
 #include "game/pathcareer.h"
 
-extern "C" {
-}
 
 
 

@@ -23,9 +23,6 @@
 #include "game/strcopy.h"
 #include "game/round.h"
 
-extern "C" {
-}
-
 u8 gLayerWeightsFixed;        // weights fixed (one layer everywhere)
 s32 gLayerWeightTextureHandles[6];    // weight texture handles
 GXTex* gGroundWeightTextures[6];  // weight textures

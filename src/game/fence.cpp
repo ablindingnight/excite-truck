@@ -12,9 +12,6 @@
 #include "game/red.h"
 #include "game/rvec.h"
 
-extern "C" {
-}
-
 s32 gFencePoleTexture = -2;  // fence texture
 
 Fence* gChainLinkFences;

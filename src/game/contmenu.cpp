@@ -26,8 +26,6 @@
 
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.
-extern "C" {
-}
 
 int gControllerRow;      // the selected row
 int gLastControllerRow = 4;  // the last row

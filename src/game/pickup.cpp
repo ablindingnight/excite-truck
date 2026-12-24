@@ -33,9 +33,6 @@
 #include <math.h>
 #include "game/v2ops.h"
 
-extern "C" {
-
-}
 
 
 
@@ -43,8 +40,6 @@ extern "C" {
 #include "game/bound.h"
 #include "game/vec3_inl.h"
 
-extern "C" {
-}
 
 
 

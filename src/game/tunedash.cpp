@@ -22,8 +22,6 @@
 #include "game/keycode.h"
 #include "game/dashhelper.h"
 
-extern "C" {
-}
 
 
 

@@ -31,11 +31,6 @@ inline MenuItem::MenuItem(const char* label, f32* volume, const MenuRange& range
     arg1 = *(const int*)&range.hi;
 }
 
-extern "C" {
-
-                
-}
-
 // GameSound options state behind the menu items.
 class SoundOptions : public MenuState {
 public:

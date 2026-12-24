@@ -29,13 +29,8 @@
 #include "game/trackobj.h"
 #include "game/vec3_inl.h"
 
-extern "C" {
-}
 
 
-extern "C" {
-
-}
 
 
 

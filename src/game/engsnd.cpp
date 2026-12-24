@@ -20,8 +20,6 @@
 #include "game/sound.h"
 #include "game/mathutil.h"
 
-extern "C" {
-}
 
 
 #include "game/carres.h"

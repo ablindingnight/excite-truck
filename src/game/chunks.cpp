@@ -160,9 +160,6 @@ struct TypeName {
 
 // A texture remap request (0x2C).
 
-extern "C" {
-
-}
 
 
 

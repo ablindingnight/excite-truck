@@ -31,8 +31,6 @@ char* strlwr(char* s);
 }
 
 
-extern "C" {
-}
 
 struct ResEntry;
 

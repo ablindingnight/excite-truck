@@ -27,8 +27,6 @@
 #include "game/vec3_inl.h"
 #include "game/drivmod.h"
 
-extern "C" {
-}
 
 
 // A position that starts at the origin.
@@ -77,8 +75,6 @@ struct DriverModel {
     f32 gear_gate_y;         // offset 0xCC
 };
 
-extern "C" {
-}
 
 // out = in * m (row vector), safe when out aliases in.
 

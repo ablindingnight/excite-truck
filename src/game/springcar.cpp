@@ -34,9 +34,6 @@ struct RVec3;
 struct RPacket;
 struct BodyDesc;
 
-extern "C" {
-
-}
 
 #include "game/sphcoll.h"
 

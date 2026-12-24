@@ -48,8 +48,6 @@ struct NamedCam {
 };
 
 // Camera definition reader (only the slot used here is named).
-extern "C" {
-}
 
 // A timed camera transition slot (0x50).
 // A timed camera transition: the start and end rotations as quaternions (x, y, z, w), positions and

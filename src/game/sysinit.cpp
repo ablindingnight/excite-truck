@@ -5,8 +5,6 @@
 #include "game/res.h"
 #include "game/sysinit.h"
 
-extern "C" {
-}
 
 
 extern "C" {

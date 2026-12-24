@@ -521,9 +521,6 @@ struct Joint;
 
 extern "C" {
 
-}  // extern "C"
-extern "C" {
-
 // A point in body space, made relative to the centre of mass.
 static inline RVec3 BodyPoint(const CarBody* car, f32 x, f32 y, f32 z) {
     RVec3 at(x, y, z);
@@ -2799,9 +2796,6 @@ static inline int Pack(f32 x, f32 lo, f32 hi, f32 range) {
     return (int)(0.5f + LerpRange(lo, hi, 0.0f, range, x));
 }
 
-extern "C" {
-
-}  // extern "C"
 
 // Writes the car's state into a network/replay packet: rpm, steer, throttle and brake (once for the car), the boost
 // (always full), the ideal line position, the flags and gear, then per wheel its spin, load, slip, compression and

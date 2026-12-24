@@ -11,8 +11,6 @@
 #include "game/cartypes.h"
 #include "game/stub16.h"
 
-extern "C" {
-}
 
 
 // CarInfo: game/carinfo.h.

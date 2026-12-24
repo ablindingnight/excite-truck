@@ -8,8 +8,6 @@
 #include "game/gxcanvas.h"
 #include <stdarg.h>
 
-extern "C" {
-}
 
 
 struct Font {

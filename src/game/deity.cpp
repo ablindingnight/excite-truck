@@ -578,9 +578,6 @@ void UpdateCarPathData(DeityCar* c) {
 
 }  // extern "C"
 
-extern "C" {
-}
-
 // Per-car update: tracks the car along the centre and racing lines from a point just ahead of it, keeps the last
 // good line positions, records start/finish crossings in order, takes back a lap when it ran the line backwards,
 // runs the finish check and, with several players, scales the catch-up boost by how far the leader is ahead.

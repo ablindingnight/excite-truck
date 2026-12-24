@@ -21,9 +21,6 @@
 #include "game/mathutil.h"
 #include "game/round.h"
 
-extern "C" {
-
-}
 
 
 struct ScriptNode {
@@ -33,8 +30,6 @@ struct ScriptNode {
     s32 tick;        // offset 0x34
 };
 
-extern "C" {
-}
 
 
 ScriptNode* gScriptCamNodes;  // nodes

@@ -55,9 +55,6 @@ struct ProfTrace {
     s32 time;          // offset 0x8
 };
 
-extern "C" {
-}
-
 ProfSlot gProfSlots[16];
 // Two separate arrays, not one.
 ProfCallback gProfCallbacks[4];

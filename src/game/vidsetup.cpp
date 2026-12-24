@@ -27,10 +27,6 @@ struct ClearColor {
     u8 on;
 };
 
-extern "C" {
-
-
-}  // extern "C"
 
 s32 gScreenWidth = 640;  // screen width
 s32 gScreenHeight = 480;  // screen height

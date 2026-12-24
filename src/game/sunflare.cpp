@@ -49,8 +49,6 @@ struct FlareSet {
     u8 visible;       // offset 0x148
 };
 
-extern "C" {
-}
 
 static u8 gSunFlareEnabled;
 u8 gSunFlareDrawEnabled = 1;

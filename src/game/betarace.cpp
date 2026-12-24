@@ -837,8 +837,6 @@ public:
 };
 
 
-extern "C" {
-}
 
 
 inline Coins::Coins(void) {
@@ -1053,8 +1051,6 @@ inline u8 ColA(u32 color) { return color; }
 inline u8 ColB(u32 color) { return color >> 8; }
 inline u8 ColG(u32 color) { return color >> 16; }
 
-extern "C" {
-}  // extern "C"
 
 ILayout* gBetaLayout;
 ILayout* gBetaLayout2Player;
@@ -2377,9 +2373,6 @@ inline void BetaMaster::Load(void) {
     LoadPuddles();
 }
 
-extern "C" {
-
-}
 
 static inline void RemapModelTexture(const char* model, int id, const char* tex) {
     ModelInfo* info = LoadModelInfo(model);
@@ -2551,8 +2544,6 @@ inline void BetaMaster::Reset(void) {
 }
 
 
-extern "C" {
-}  // extern "C"
 
 extern f32 gSpinTriggerWobbleSpeed;  // spin trigger wobble speed
 
@@ -3036,8 +3027,6 @@ inline Color LerpColor(Color a, Color b, f32 t) {
 
 inline Palette* Pickup::GetPalette(void) { return &colors[kind + which]; }
 
-extern "C" {
-}  // extern "C"
 
 // Draws the times page when it is showing; otherwise edits the 1 or 2 player layout and draws the HUD of the view's
 // car and the award popup.
@@ -3124,9 +3113,6 @@ inline void BetaMaster::DrawPlayerClosure(int view) {
 
 inline int BetaMaster::DrawTimesPage(void) const { return 1; }
 
-extern "C" {
-                 
-}  // extern "C"
 
 static inline ILayout* Overlay(void) { return GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout; }
 
@@ -3223,8 +3209,6 @@ inline void BetaMaster::FillResults(RaceStandings* results) {
 }
 
 
-extern "C" {
-}
 
 inline int BetaMaster::IsDone(void) const {
     CarBody** race_car_slot = gCarBodies;

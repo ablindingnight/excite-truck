@@ -9,8 +9,6 @@
 
 struct RaceSetup;
 
-extern "C" {
-}
 
 
 extern "C" {

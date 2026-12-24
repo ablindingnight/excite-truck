@@ -140,10 +140,6 @@ int GetTutorialLevelInEvent(void);
 }
 
 
-extern "C" {
-
-
-}  // extern "C"
 
 // A help page: its text and its optional overlay layout.
 struct HelpPage {

@@ -421,9 +421,6 @@ void ShowWiiStrap(void) {
 }  // extern "C"
 
 
-extern "C" {
-
-}  // extern "C"
 
 // The E3 track picker: cup tiles, track images and their names.
 class CupSelect : public MenuState {

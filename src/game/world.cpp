@@ -156,11 +156,6 @@ struct MutSlot {
 // The track walls are shapes.h's BoxShape (wall form).
 
 
-extern "C" {
-}  // extern "C"
-extern "C" {
-
-}
 
 StatePacket* gWorld;  // the world being run
 u8 lbl_8055EB08;

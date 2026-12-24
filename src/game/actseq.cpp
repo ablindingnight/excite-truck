@@ -567,8 +567,6 @@ int HasActionSequenceRumble(ActionSequence* s) {
 }  // extern "C"
 
 
-extern "C" {
-}
 
 struct ObstacleEffect {
     s32 id;     // offset 0x0
@@ -768,8 +766,6 @@ public:
 }  // namespace
 
 
-extern "C" {
-}
 
 namespace {
 

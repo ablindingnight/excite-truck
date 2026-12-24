@@ -37,12 +37,8 @@ struct Remap;
 
 class AnimObj;
 
-extern "C" {
-}
 
 
-extern "C" {
-}
 
 struct WheelLod {
     s32 slow[2];  // offset 0x0: left/right model, slow-spin remap

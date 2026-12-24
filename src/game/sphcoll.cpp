@@ -255,8 +255,6 @@ static inline f32 ClampExt(f32 v, f32 e) {
     return MaxF(v, -e);
 }
 
-extern "C" {
-}
 
 // Resolves one contact between volumes p and q at point x along normal n (pointing into p) with compression s:
 // volumes tagged 1000+ only report the touch; otherwise a spring push at heights clamped to +-5 ft, and while

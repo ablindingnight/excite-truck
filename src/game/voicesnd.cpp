@@ -20,9 +20,6 @@
 #include "game/strcopy.h"
 #include "game/spu.h"
 
-extern "C" {
-}
-
 #include "game/soundsample.h"
 #include "game/voicesnd.h"
 

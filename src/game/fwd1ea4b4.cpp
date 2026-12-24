@@ -6,8 +6,6 @@
 #include "game/moduletag.h"
 #include "game/fwd1ea4b4.h"
 
-extern "C" {
-}
 
 
 extern "C" {

@@ -28,8 +28,6 @@
 #include "game/terchunk.h"
 
 struct BoneCmd;
-extern "C" {
-}
 
 
 // CarInfo: game/carinfo.h.

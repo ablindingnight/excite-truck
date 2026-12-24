@@ -6,9 +6,6 @@
 #include "game/moduletag.h"
 #include "game/drawlist.h"
 
-extern "C" {
-}
-
 #include "game/updatable.h"
 
 class Drawable;

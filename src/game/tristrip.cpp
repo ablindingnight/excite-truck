@@ -30,9 +30,6 @@ struct SkidSpline {
     f32 scale;    // offset 0x34
 };
 
-extern "C" {
-}
-
 s32 gTriStripVertexCount;  // vertices
 s32 gTriStripIndexCount;  // indices
 s32 gTriStripMode;  // mode

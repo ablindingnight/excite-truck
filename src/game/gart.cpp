@@ -29,9 +29,6 @@
 
 struct StringTable;
 
-extern "C" {
-
-}
 
 // Whether x is within FLT_EPSILON of 0.
 static inline int NearZero(f32 x) {
@@ -69,9 +66,6 @@ struct TrackNode {
 
 
 
-extern "C" {
-
-}
 
 static inline void DrawRect(u32 color, f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1) {
     TVtx vertices[4] ALIGN(16);

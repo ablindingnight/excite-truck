@@ -22,17 +22,9 @@ struct Listener;
 #include "game/math_types.h"
 #include "macros.h"
 
-extern "C" {
-                                   
-                           
-}
 
 
-extern "C" {
-}
 
-extern "C" {
-}
 
 #include "game/listener.h"
 

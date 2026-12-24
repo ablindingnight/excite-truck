@@ -308,14 +308,6 @@ struct EWState {
 };
 
 
-extern "C" {
-
-
-
-
-
-
-}
 
 // A new solid object, tagged for the allocator.
 inline StaticCollObject* NewSolObj(s32 id, s32 event, CollShape* shape, const ValMatrix* placement_frame,
