@@ -38,6 +38,8 @@
 #include "game/joy.h"
 #include "game/file.h"
 #include "game/rmemcard.h"
+#include "game/strmbank.h"
+#include "game/strmfile.h"
 
 extern "C" {
 void* radmalloc(s32 bytes);
@@ -492,10 +494,6 @@ void OnKernelShutdown(void) {}
 void CallHooksBegin(void);
 void InitScratchBuffer(void);
 void InitializeSystemConfig(void);
-void InitStreamFile(void);
-void InitStreamBanks(void);
-void FreeStreamBankManager(void);
-void StrmEnd(void);
 void SystemConfigEnd(void);
 void ScratchEnd(void);
 void CallHooksEnd(void);

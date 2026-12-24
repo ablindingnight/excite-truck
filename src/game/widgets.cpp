@@ -67,6 +67,7 @@ class Window;
 #include "game/uistyle.h"
 #include "game/uilists.h"
 #include "game/math_types.h"
+#include "game/strlist.h"
 
 struct RotatingChoiceDescriptorNew;
 // value as a fraction of span, kept between 0 and 1, times screen.
@@ -182,7 +183,6 @@ extern "C" {
 
 extern "C" {
 
-int CountNullTerminatedStrings(const char*);
 int MakeWidgetToken(int x, int y);
 void UpdateChoiceWidgetText(Multi* self);
 }

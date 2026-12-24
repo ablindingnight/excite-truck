@@ -18,11 +18,10 @@
 #include "game/menu.h"
 #include "game/event.h"
 #include "game/strcopy.h"
+#include "game/strlist.h"
 
 extern "C" {
 void qsort(void* base, size_t num, size_t size, int (*cmp)(const void*, const void*));
-void ClearStringList(char* list, int );
-void AppendStringToList(char* list0, int size0, const char* text);
 }
 
 #include "game/league.h"

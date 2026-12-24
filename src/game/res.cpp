@@ -22,14 +22,10 @@
 #include "game/strcopy.h"
 #include "game/strcat.h"
 #include "game/vmem.h"
+#include "game/strmfile.h"
 
 extern "C" {
 u32 ComputeCrc32(const void* data, s32 len);   // crc
-int LoadStreamFile(const char* name);
-void GetStreamFileOffsetAndSize(int idx, s32* start, s32* size);
-int ReadStreamSector(s32 sector, void* buf, s32 size);  // start read
-int IsStreamReadDone(int id);                            // read done
-void CloseStreamFile(int file);                           // finish read
 char* strlwr(char* s);
                       // MemFree
 }

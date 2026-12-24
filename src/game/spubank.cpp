@@ -6,11 +6,10 @@
 #include "game/common.h"
 #include "game/log.h"
 #include "game/moduletag.h"
+#include "game/spubank.h"
+#include "game/strmbank.h"
 
 extern "C" {
-int LoadStreamBank(const char* name);
-void UnloadAudioBank(s32 bank);
-void StrmPlayBankSample(s32 a, s32 b, s32 c);
 #ifdef __MWERKS__
 void StrmSetBankPauseVolume(f32 volume);
 #else

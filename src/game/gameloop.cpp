@@ -93,12 +93,11 @@ struct ViewCam {
 #include "game/cartypes.h"
 #include "game/keycode.h"
 #include "game/sounddash.h"
+#include "game/splitscr.h"
+#include "game/spubank.h"
 
 extern "C" {
-void SpuSetBankPauseVolume(int mode, int on);
 
-void LoadCarTexture(void);
-void ForgetSplitScreenCarTexture(void);
 
 // overlay.cpp / escape.cpp / replay.cpp / raceload.cpp (C++ linkage; this part of the file sits in an extern "C" block)
 extern "C++" {

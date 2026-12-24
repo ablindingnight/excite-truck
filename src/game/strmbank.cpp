@@ -6,6 +6,7 @@
 #include "game/log.h"
 #include "game/moduletag.h"
 #include <revolution/OS/OS.h>
+#include "game/strmbank.h"
 
 
 

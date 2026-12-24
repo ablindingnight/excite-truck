@@ -22,6 +22,7 @@
 #include "game/clamp01.h"
 #include "game/dashhelper.h"
 #include "game/vec3_inl.h"
+#include "game/splitscr.h"
 
 // CarInfo: game/carinfo.h; its draw state: game/carbody.h (0x2C8 = distance along this lap).
 extern "C" {

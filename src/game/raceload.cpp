@@ -28,11 +28,7 @@
 #include "game/sound.h"
 #include "game/heightfld.h"
 #include "game/roadsound.h"
-
-extern "C" {
-s32 SpuQueueLoadBank(const char* name);
-void UnloadAudioBankQueue(s32 );
-}
+#include "game/spubank.h"
 
 
 static char gTrackFileName[64];  // track

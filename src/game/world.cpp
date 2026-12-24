@@ -113,6 +113,7 @@ extern "C" CarTypeMap* FindCarTypeMap(int type);
 #include "game/animpoint.h"
 #include "game/treehit.h"
 #include "game/smoke.h"
+#include "game/splitscr.h"
 
 // Unit-local (port ODR: other units define a different WheelSlot).
 namespace {
@@ -165,7 +166,6 @@ void UpdateTerrainChunkStreaming(void);
 void OnWorldUpdate(void);
 void OnTrackMapFrame(void);
 
-void DrawSplitScreenOverlay(void);
 void DrawSunAndFlares(void);
 void OnDrawWorldFocus(void);
 }

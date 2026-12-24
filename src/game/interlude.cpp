@@ -68,6 +68,7 @@ class LineFollower;
 #include <math.h>
 #include "game/keycode.h"
 #include "game/getenum.h"
+#include "game/spubank.h"
 
 
 // A ground-plane (x, z) vector.
@@ -809,7 +810,6 @@ void ResetInterlude(void) {
 
 extern "C" {
 int CountLoadingTerChunks(void);
-void SpuPlayBankSpeech(s32 sample, int a);
 void ResetTrailer(int slot);
 }
 

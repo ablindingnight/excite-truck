@@ -7,6 +7,7 @@
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/strcopy.h"
+#include "game/strmfile.h"
 
 extern "C" {
 }

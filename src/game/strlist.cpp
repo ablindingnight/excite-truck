@@ -5,6 +5,7 @@
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/strcopy.h"
+#include "game/strlist.h"
 
 
 
