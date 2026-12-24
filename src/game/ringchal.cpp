@@ -14,6 +14,7 @@
 #include <stddef.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/ringchal.h"
 #include "game/placecar.h"
 #include "game/ovlayout.h"
 #include "game/carbody.h"

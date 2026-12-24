@@ -11,6 +11,7 @@
 #include "game/playerlook.h"
 #include "game/raceresultentry.h"
 #include "game/common.h"
+#include "game/ringchal.h"
 #include "game/driver.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -53,7 +54,6 @@ public:
 
 extern "C" {
 GameMode* CreateZoneMaster(const RaceSetup* s);
-GameMode* CreateRingChalMaster(const RaceSetup* s);
 GameMode* CreateBetaMaster(const RaceSetup* s);
 GameMode* CreateCrushMaster(const RaceSetup* s);
 }

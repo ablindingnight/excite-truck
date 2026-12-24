@@ -2,15 +2,11 @@
 // Called by: carinfo, interlude, race, recordmgr. Names are guesses apart from the message.
 #include "game/carsetup.h"
 #include "game/common.h"
+#include "game/lightset.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/raceopts.h"
 #include "game/cartypes.h"
-
-extern "C" {
-void ResetAllPlayerTires(void);
-void LightSetEnd(void);
-}
 
 
 

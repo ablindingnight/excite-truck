@@ -28,6 +28,7 @@ class IOverlayCmd;
 #include "game/lerpv2.h"
 #include "game/units.h"
 #include "game/common.h"
+#include "game/ringchal.h"
 #include "game/lightwall.h"
 #include "game/placecar.h"
 #include "game/layoutart.h"
@@ -138,7 +139,6 @@ extern "C" {
 void DrawTutorialPopup(const char* title, const char* msg);
 int GetTutorialLevelInEvent(void);
 void RemoveStuntWatcher(StuntWatcher* w);  // remove stunt watcher
-void StartRingChalSet(int a, int b, int set);
 
 
 }

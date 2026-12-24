@@ -15,6 +15,7 @@
 class CarBody;
 #include "game/mem.h"
 #include "game/common.h"
+#include "game/lightset.h"
 #include "game/jumpcam.h"
 #include "game/playertires.h"
 #include "game/csreplay.h"
@@ -103,7 +104,6 @@ void SpotterOnLap(HybridDriver* p);
 void SwitchActiveDriver(HybridDriver* driver, IDriver* next);
 void InitPlayerTires(HybridDriver* driver);
 void SpotterSetCar(CarBody* car);
-void ResetPlayerTires(int pad);
 IDriver* GetHybridPlayerDriver(HybridDriver* driver);
 void SpotterOnApplyPackets(void);
 void SpotterReset(void);
