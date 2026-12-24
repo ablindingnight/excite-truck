@@ -37,8 +37,6 @@ struct Joint {
 
 JointPool* gJointPoolPtr;  // joint pool
 
-extern "C" {
-
 // Gets joint number index from the model's MRJT chunk; returns 0 when no MRJT chunk has that index in range.
 int FindJointEntry(int model, int index, JointEntry** entry, ValMatrix** mtx) {
     ModelInfo* info = GetModelInfo(model);
@@ -216,5 +214,3 @@ void SetJointRotation(Joint* joint, const Mat3* rotation) {
 }
 
 ValVec3* GetJointBaseOrigin(Joint* j) { return &j->base.pos; }
-
-}  // extern "C"

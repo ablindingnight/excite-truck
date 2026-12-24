@@ -116,7 +116,7 @@ inline GTile* GroundHeader::TileAt(int tx, int tz) {
     return &tiles[i];
 }
 
-extern "C" int SampleFakeHeightfield(int x, int z, f32* out, s32* mat, s16* unused);
+int SampleFakeHeightfield(int x, int z, f32* out, s32* mat, s16* unused);
 
 // TileH: name unproven.
 static inline u16 TileH(const GTile* t, int local_x, int local_z) { return t->h[local_x][local_z]; }
@@ -167,8 +167,6 @@ static inline int Sample(int x, int z, f32* out, s32* mat, s16* unused) {
     }
     return 0;
 }
-
-extern "C" {
 
 int SampleFakeHeightfield(int x, int z, f32* out, s32* mat, s16* unused) {
     if (mat) {
@@ -712,5 +710,3 @@ f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z) {  // q: the caller passes bod
     }
     return h;
 }
-
-}  // extern "C"

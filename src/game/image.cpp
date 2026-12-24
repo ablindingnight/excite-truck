@@ -14,8 +14,6 @@
 
 u8 gImageNameWarned;
 
-extern "C" {
-
 gArtSet* gxGetImage(const char* name) {
     if (strlen(name) > 15) {
         if (!gImageNameWarned) {
@@ -82,5 +80,3 @@ void DrawCroppedImage(gArtSet* img, int frame, f32 x, f32 y, f32 unusedZ,
                      left, top, right, bottom, -1);
     }
 }
-
-}  // extern "C"

@@ -97,7 +97,6 @@ public:
 
 // idealline.cpp's functions, as it defines them.
 
-extern "C" {
 ILPos GetILPosAtDistance(const LineFollower* follower, f32 distance);
 void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* outDir, f32* outSpeed, ILPos* outIl);
 u32 GetAbsoluteIlpos(LineFollower* follower, const ILPos* position);
@@ -109,9 +108,12 @@ int IsMovingBackward(LineFollower* follower, ValVec3* velocity, f32 threshold);
 f32 GetCenterLineLength(void);
 void BeginRacingLines(void);
 void EndRacingLines(void);
+
+extern "C" {
 // The follower the game keeps on the centre line for lookups (phystask.cpp).
 IdealFollower* GetUtilCenterline(void);
-IdealPoint* FindClosestIdealPoint(V2* position, V2* d, IdealLineRes* line);
 }
+
+IdealPoint* FindClosestIdealPoint(V2* position, V2* d, IdealLineRes* line);
 
 #endif

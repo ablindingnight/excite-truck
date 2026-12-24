@@ -3,7 +3,6 @@
 // heightfld.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
-extern "C" {
 void FreeTrackHeightfield(void);
 void HeightfieldBegin(int fake);
 void HeightfieldEnd(void);
@@ -21,6 +20,5 @@ f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z);
 void QueueTrackHeightfield(void);
 int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 min_height, int capacity);
 void OnHeightfieldFallback(int );
-}
 
 #endif

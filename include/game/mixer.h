@@ -38,7 +38,6 @@ struct VolumeHandle;
 
 // mixer.cpp's functions, as it defines them.
 
-extern "C" {
 void InitializeAudioMixer(int create);
 s32 GetMixerCount(void);
 Mixer* GetMixerByIndex(int i);
@@ -56,6 +55,5 @@ VolumeHandle* AllocateVolumeHandle(const char* owner);
 void FreeVolumeHandle(VolumeHandle** ph);
 void SetVolumeClamped(VolumeHandle* volume_handle, f32 volume);
 f32 GetMasterVolumeModifier(void);
-}
 
 #endif

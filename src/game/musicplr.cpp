@@ -40,9 +40,6 @@ volatile int gRequestedSong;      // requested song
 s32 gSongRequestTime;               // time of the request
 MusicTrack gMusicPlayerTracks[2];
 
-extern "C" {
-
-
 // Syncs the menu music volume with the music_volume option.
 void SetMusicVolume(void) {
     f32 v = GetMenuMusicVolume();
@@ -202,5 +199,3 @@ void UpdateMusicTrackIndex(int song) {
 }
 
 int GetCurrentSong(void) { return gCurrentSong; }
-
-}  // extern "C"

@@ -29,16 +29,12 @@
 // Squared length (name unproven).
 
 
-extern "C" {
-
 // How far p is along dir from origin (dot product with the offset).
 f32 DotFromOrigin2D(const V2* dir, const V2* p, const V2* origin) {
     V2 d;
     CalculateVectorDifference(&d, p, origin);
     return Dot2D(dir->x, dir->y, d.x, d.y);
 }
-
-}  // extern "C"
 
 LineFollower::LineFollower(void) { Init(); }
 
@@ -74,8 +70,6 @@ void LineFollower::SetPosition(V2* position, V2* input_dir, IdealPoint* start) {
     Locate(position, input_dir, &il, 0);
     Step(position);
 }
-
-extern "C" {
 
 // Find the segment the position lies beside: of those it has passed the start of but not the next point's,
 // the one with the least sideways offset; if none, the point nearest by squared distance.
@@ -121,8 +115,6 @@ IdealPoint* FindClosestIdealPoint(V2* position, V2* d, IdealLineRes* line) {
 }
 
 int TryLocateIdealLinePosition(const LineFollower* f, const V2* p, IdealPoint** seg, f32* t) { return 0; }
-
-}  // extern "C"
 
 
 // Fill out with the position's place on the line: start from the nearest segment when out is not valid, then
@@ -254,8 +246,6 @@ int LineFollower::Step(const V2* position) {
 }
 
 
-extern "C" {
-
 // The position at a distance from the start of the line, walking only through type 3 segments.
 ILPos GetILPosAtDistance(const LineFollower* follower, f32 distance) {
     ILPos r;
@@ -321,8 +311,6 @@ void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* 
         *outSpeed = Lerp(segment->speed, segment->next->speed, t);
     }
 }
-
-}  // extern "C"
 
 // Switch lines (clearing the follower). Returns 1 on a new line, 0 for none, 2 when it was already that line.
 int LineFollower::SetLine(IdealLineRes* centerline) {
@@ -466,8 +454,6 @@ int IdealFollower::Track(V2* position, f32* progress) {
     return r;
 }
 
-extern "C" {
-
 // The 16.16 ilpos of a position (the segment's own ilpos plus the fraction of the way to the next one).
 u32 GetAbsoluteIlpos(LineFollower* follower, const ILPos* position) {
     u32 a = position->seg->ilpos;
@@ -575,21 +561,15 @@ int IsMovingBackward(LineFollower* follower, ValVec3* velocity, f32 threshold) {
     return velocity->x * follower->dir.x + velocity->z * follower->dir.y < -threshold;
 }
 
-}  // extern "C"
-
 void IdealFollower::UpdatePerp(void) {
     perp.x = dir.y;
     perp.y = -dir.x;
 }
-
-extern "C" {
 
 f32 GetCenterLineLength(void) { return GetRacingLines()->GetLine(0)->Length(0); }
 
 void BeginRacingLines(void) { LoadRacingLines(); }
 
 void EndRacingLines(void) { FreeRacingLines(); }
-
-}  // extern "C"
 
 

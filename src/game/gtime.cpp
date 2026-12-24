@@ -17,9 +17,6 @@ s32 gGameTimePrevTick;  // previous tick
 s32 gTimeNow;  // current tick
 u8 gGameTimePaused;   // paused
 
-extern "C" {
-
-
 void CheckTimePrecisionReset(void) {
     if (gTimeNow - gTimeBase > 10000000) {
         DebugPrint("gTime: auto-reset, running out of float precision");
@@ -58,5 +55,3 @@ void UpdateGlobalTime(void) {
         gTimeNow = now;
     }
 }
-
-}  // extern "C"

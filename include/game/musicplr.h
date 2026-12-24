@@ -6,6 +6,8 @@
 
 extern "C" {
 void SetPauseState(u8 paused);
+}
+
 void InitializeMusicBuffer(void);
 void ShutdownMusicPlayer(void);
 void InitializeMusicPlayer(void);
@@ -17,6 +19,5 @@ void StopMusicTrack(void);
 int IsMusicTrackPlaying(void);
 void UpdateMusicTrackIndex(int song);
 int GetCurrentSong(void);
-}
 
 #endif

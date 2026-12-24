@@ -104,9 +104,6 @@ MixerList gMixerListData;
 VolumeHandles gMixerVolumeHandles;
 LocString gNoSoundName("Sound:NoSound");
 
-extern "C" {
-
-
 // Multiplies the volume by every volume handle in use.
 f32 ApplyVolumeModifiers(f32 volume) {
     VolumeHandle* volume_handle = gMixerVolumeHandles.h;
@@ -330,8 +327,6 @@ void SetVolumeClamped(VolumeHandle* volume_handle, f32 volume) {
 }
 
 f32 GetMasterVolumeModifier(void) { return ApplyVolumeModifiers(1.0f); }
-
-}  // extern "C"
 
 NullMixer::~NullMixer(void) {}
 

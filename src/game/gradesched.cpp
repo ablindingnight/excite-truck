@@ -25,8 +25,6 @@ const s32 gDefaultGradeScores[5] = {8000000, 5000000, 2000000, 1000000, 500000};
 Grades* gGradeSchedule;
 s32 gGradeScores[5];
 
-extern "C" {
-
 // Builds the grade table from node and reads the 5 score thresholds by grade display name (-1 where a name is
 // missing).
 void LoadGradeScheduleScores(ValueNode* node) {
@@ -128,5 +126,3 @@ int GetNeededGrade(void) {
 }
 
 void EndGradeSchedule(void) { ShutdownGradeSchedule(); }
-
-}  // extern "C"

@@ -5,7 +5,6 @@
 
 struct Joint;
 
-extern "C" {
 int FindJointMatrixByName(int model, const char* name, ValMatrix** out);
 void CreateJointPool(void);
 void DeleteJointPool(void);
@@ -22,6 +21,5 @@ s32 GetJointInstance(const Joint* j);
 void SetJointRotationZ(Joint* j, f32 angle);
 void SetJointRotation(Joint* joint, const Mat3* rotation);
 ValVec3* GetJointBaseOrigin(Joint* j);
-}
 
 #endif
