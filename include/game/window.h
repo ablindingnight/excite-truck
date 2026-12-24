@@ -96,6 +96,7 @@ void MoveWindowGroup(Window* win, int group, int a, int b);
 void AddWidgetToWindow(Window* win, UIWidget* widget, int group);
 void FocusWindowWidgetById(Window* win, int id);
 void PlayWindowOpenSound(Window* win);
+void SetWindowStyle(Window* win, int style_index, const UIContext* style);
 }
 
 #endif

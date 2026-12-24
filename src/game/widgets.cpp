@@ -18,6 +18,7 @@ class Window;
 #include "game/menustate.h"
 #include "game/vidsetup.h"
 #include "game/locale.h"
+#include <stdio.h>
 #include <string.h>
 #include <stddef.h>
 #include "game/common.h"
@@ -92,7 +93,6 @@ void UpdateWidgetBounds(UILabel* self);
 void InitializeWidgetFragment(UIWidget* self, int left, int top, int right, int bottom, int kind);
 
 void UpdateWidgetFadeAnimation(UIWidget* self);
-int memcmp(const void*, const void*, size_t);
 
 void SetWidgetSize(UIWidget* self, int width, int height);
 int AddWidgetNotify(UIWidget* self, int key, void* value, int bytes);
@@ -179,7 +179,6 @@ void ClampBoundsToRegion(gxCanvas* self, int left, int top, int right, int botto
 
 extern "C" {
 
-int sprintf(char*, const char*, ...);
 void UpdateNumericDisplay(IntNumeric* self);
 void UpdateNumericDisplay(IntNumeric* self);
 }
@@ -377,7 +376,6 @@ int GetSelectionGroup(BottomBar* self, int index);
 
 extern "C" {
 
-int sprintf(char*, const char*, ...);
 void UpdateFloatWidgetText(Numeric* self);
 void RefreshSpinCtlText(SpinCtl* self);
 void UpdateFormatWidgetText(SpinText* self);

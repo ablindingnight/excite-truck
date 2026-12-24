@@ -27,7 +27,6 @@
 
 
 extern "C" {
-void UIUpdateAnimeContext(s32 style_index, const UIContext* style);
 }
 
 extern char gUiAnimFileName[100];  // anim file for the next push (defined after sMenuEnd)

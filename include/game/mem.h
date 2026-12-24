@@ -18,6 +18,7 @@ void MemForbidWhenDisabled(void);
 void MemAllowWhenDisabled(void);
 int IsMemAllowedWhenDisabled(void);
 void ShrinkStackBlock(void* p, u32 amount);
+void OnWindowOpened(void);
 }
 
 void* operator new[](size_t size, const char* name);

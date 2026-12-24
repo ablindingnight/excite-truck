@@ -19,6 +19,7 @@ void LoadUiAnimsForLayout(const char* name);
 void StartSpecialUiAnime(const char* name);
 void StopSpecialUiAnime(const char* name);
 int GetSpecialUiAnimeState(const char* name);
+void FinishUiAnimsForLayout(void);
 }
 
 static inline int AdvanceMenu(void) {

@@ -103,6 +103,8 @@ struct UIMapping {
     mutable UILayout* back;     // 0x10 cached background layout
 };
 
+class UIContext;
+
 extern "C" {
 UILayout* LoadLayoutFile(const char* name);
 void ReleaseLytFile(UILayout* f);
@@ -133,6 +135,7 @@ int ShowYesNoDialogSimple(const char* title, const char* message, int defaultNo)
 int IsFirstLayout(void);
 int GetUIWidgetGroup(void);
 const char* GetLastLayoutName(void);
+void UIUpdateAnimeContext(s32 style_index, const UIContext* style);
 }
 
 extern "C++" gArtSet* GetBlinkerArt(s32 arg0);

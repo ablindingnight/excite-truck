@@ -64,7 +64,6 @@ inline UIImage::~UIImage(void) {}
 #include "game/floatvalue.h"
 #include "game/window.h"
 
-extern "C" void SetWindowStyle(Window* win, int style_index, const UIContext* style);
 extern "C" void UIPlayVideo(const char* movie);
 
 class Window;
@@ -1241,7 +1240,6 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
 }
 
 
-extern "C" void FinishUiAnimsForLayout(void);
 
 // UIDoMappedDialog: builds the mapped window, runs it until it returns a result, then tears it down.
 extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {

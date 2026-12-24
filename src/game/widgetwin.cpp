@@ -9,7 +9,6 @@
 #include "game/vec3_inl.h"
 
 // An empty hook in mem.cpp, called once a window is open.
-extern "C" void OnWindowOpened(void);
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/image.h"
