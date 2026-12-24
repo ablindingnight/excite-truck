@@ -87,8 +87,6 @@ EfxGlobals gEfxCars;
 EfxEntry gEfxEntries[kRaceCarSlots];
 EfxCallback gEfxCallbacks[16];
 
-extern "C" {
-
 void OnLoadAllEffects(RaceSetup* a) {}
 
 // Race start: clears the callback list and prepares the track tables, particles, chunk systems and shadow volumes.
@@ -293,8 +291,6 @@ f32 EfxRandomFloat(f32 lo, f32 hi) {
     return lo + d * (r / 131071.0f);
 }
 
-}  // extern "C"
-
 EfxInfo::EfxInfo(void) {
     node = 0;
     memset(ex, 0, sizeof(ex));
@@ -307,8 +303,6 @@ EfxInfo::~EfxInfo(void) {
         node = 0;
     }
 }
-
-extern "C" {
 
 void SetupExhaustEffects(EfxInfo* e, s32 model, u32 flags);
 
@@ -397,11 +391,7 @@ void InitializeEfxCars(RaceSetup* a) {
     memset(gEfxCars.cars, 0, gEfxCars.count * sizeof(EfxCar));
 }
 
-}  // extern "C"
-
 EfxCar::EfxCar(void) {}
-
-extern "C" {
 
 void FreeEfxCars(void) {
     delete[] gEfxCars.cars;
@@ -532,5 +522,3 @@ u32 NextEfxRandom(void) {
     gEfxRandomSeed = (gEfxRandomSeed * 0x12B9B0A1 + 0x1CCE8AC1) & 0x7FFFFFFF;
     return gEfxRandomSeed;
 }
-
-}  // extern "C"

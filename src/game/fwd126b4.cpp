@@ -6,10 +6,10 @@
 #include "game/moduletag.h"
 #include "game/fwd1ea4b4.h"
 
-extern "C" void BeginRaceCarStates(RaceSetup*, DAVMap* dav, int, int) {
+void BeginRaceCarStates(RaceSetup*, DAVMap* dav, int, int) {
     InitCarStateBlocks(dav->vehicles, dav->num_vehicles);
 }
 
-extern "C" void EndRaceCarStates(RaceSetup*, DAVMap*) {
+void EndRaceCarStates(RaceSetup*, DAVMap*) {
     FreeCarStateBlocks();
 }

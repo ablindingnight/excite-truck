@@ -96,8 +96,6 @@ static inline void LeaveEves(int mode) {
     }
 }
 
-extern "C" {
-
 s32 GetOracleDifficulty(void);
 s32 GetEventTopGrade(const char* name);
 int IsContestPassed(const char* name);
@@ -479,8 +477,6 @@ void LoadBracketEventGoals(Oracle* o, s32 type, const char* file) {
     }
 }
 
-}  // extern "C"
-
 Oracle::Oracle(s32 d) {
     difficulty = d;
     LoadBracketEventGoals(this, 0, "ep_career.val");
@@ -495,8 +491,6 @@ Oracle::~Oracle(void) {
     }
     tables.count = 0;
 }
-
-extern "C" {
 
 // The oracle is shared and reference counted; the first caller creates it for the given difficulty.
 void AcquireEventPathOracle(s32 difficulty) {
@@ -756,6 +750,4 @@ void GetBracketPathText(const char* name, char* out, int n) {
 }
 
 s32 GetOracleDifficulty(void) { return gEventPathOracle->difficulty; }
-
-}  // extern "C"
 

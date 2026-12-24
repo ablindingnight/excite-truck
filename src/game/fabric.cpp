@@ -172,8 +172,6 @@ static inline int ClampI(int v, int lo, int hi) {
 }
 
 
-extern "C" {
-
 void InitFabricManagers(void) {
     gUniformFabricManager = new ("UniformFabricMan") UniformFabricMan;
     gNonUniformFabricManager = new ("NonUniformFabricMan") NonUniformFabricMan;
@@ -367,7 +365,6 @@ void InitializeFabricAnchors(Fabric* f, int style) {
     f->anchors = a;
     f->numAnchors = n;
 }
-}
 
 Anchor::Anchor(void) {}
 
@@ -399,7 +396,7 @@ static inline void LerpVert2(DrawVert* out, const DrawVert& a, const DrawVert& b
 }
 
 // Allocates cloth vertices and interpolates initial positions across the quad.
-extern "C" void AllocFabricVerts(Fabric* f, const Quad* quad) {
+void AllocFabricVerts(Fabric* f, const Quad* quad) {
     int n = f->rows * f->cols;
     int r;
     f->verts = new ("fabric verts") RVec3[n * 2];
@@ -429,8 +426,6 @@ extern "C" void AllocFabricVerts(Fabric* f, const Quad* quad) {
         }
     }
 }
-
-extern "C" {
 
 void InitFabric(Fabric* f, const Quad* quad, const char* tex, int style, u32 flags) {
     f32 w = PSVECDistance(&quad->c[2].pos, &quad->c[3].pos);
@@ -598,7 +593,6 @@ void DrawFabricMesh(const Fabric* f) {
     }
     EndTexturedDraw();
     SwapTexLodBias(old);
-}
 }
 
 UniformFabricMan::UniformFabricMan(void) {
@@ -796,8 +790,6 @@ void NonUniformFabricInst::Update(MList* ctx) { gNonUniformFabricManager->Update
 
 void NonUniformFabricInst::Draw(MList* ctx) { gNonUniformFabricManager->Draw(); }
 
-extern "C" {
-
 void ReadFabricQuad(Quad* quad, const void* data, ValueNode* node) {
     const FabricData* mesh = (const FabricData*)data;
     const TVtx& c0 = mesh->corners[mesh->indices[0]];
@@ -846,7 +838,6 @@ void AddFabricMesh(TObj* track_obj, const void* data, MList* scene, s32 id) {
         }
     }
 }
-}
 
 void FabricTMH::Swap(TObj* track_obj) {
     FabricData* d = (FabricData*)track_obj->Data();
@@ -861,4 +852,4 @@ void FabricTMH::Add(MList* scene, const TObj* track_obj, s32 id) {
     AddFabricMesh(const_cast<TObj*>(track_obj), track_obj->Data(), scene, id);
 }
 
-extern "C" TrackMod* CreateFabricTMH(void) { return new ("FabricTMH") FabricTMH; }
+TrackMod* CreateFabricTMH(void) { return new ("FabricTMH") FabricTMH; }

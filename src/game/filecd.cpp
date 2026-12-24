@@ -229,7 +229,7 @@ void FileCD::operator delete(void* p) {
     GamePanic("FileDisk: can't find node 0x%p", p);
 }
 
-extern "C" FileSystem* CreateFileDisk(void) {
+FileSystem* CreateFileDisk(void) {
     FileDisk* disk = new ("fds") FileDisk;
     if (disk->ok) {
         return disk;

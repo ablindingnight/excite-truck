@@ -14,7 +14,6 @@ struct EfxInfo {
     s32 n;            // offset 0x24
 };
 
-extern "C" {
 void InitEfxSystems(RaceSetup* a);
 void ShutdownEfxSystems(void);
 void LoadAllEffects(RaceSetup* a);
@@ -38,6 +37,5 @@ ValVec3 GetNodeVector3(const EfxInfo* model, const char* node, const char* key, 
 ValMatrix* GetCarExhaustFrame(EfxInfo* model, int exhaust_index);
 EfxInfo* GetEffectInfo(s32 i);
 int FindEfxCarJoint(EfxInfo* model, const char* name, ValMatrix** out);
-}
 
 #endif

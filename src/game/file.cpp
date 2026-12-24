@@ -23,9 +23,7 @@ public:
     virtual void FindClose(s32 handle);
 };
 
-extern "C" {
 FileSystem* CreateFileDisk(void);  // disc file system
-}
 
 struct FileEntry {
     char name[0x20];  // offset 0x0: the file name (first 0x20 bytes)

@@ -117,6 +117,7 @@ public:
 
 extern "C" {
 void TallyRunAchievements(void);
+}
 void InvalidateContest(Contest* c);
 
 void ClearBracket(Bracket* b);
@@ -127,16 +128,13 @@ Path* GetCareerPath(int i);
 Path* GetChallengePath(int i);
 bool IsCareerPathFullyUnlocked(int i);
 int IsCareerPathDone(int i);
-}
 int IsCareerDone(int i);
-extern "C" {
 int IsEventPathDone(IPath* p);
 void CalculateUncappedDifficultyScores(int difficulty, s32* total, s32* max);
 void CalculateCappedDifficultyScores(int difficulty, s32* total, s32* max);
 void AddSneakerHighScores(void);
 void LoadEvPathAssets(void);
 void FreeEvPathAssets(void);
-}
 
 int GetLastKeyChannel(void);
 void AddMemCardChunk(u32 tag, u32 version, void* data, s32 size, void (*reset)(int));

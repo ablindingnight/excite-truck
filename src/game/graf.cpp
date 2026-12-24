@@ -82,13 +82,11 @@ struct GrafFactory {
 
 
 
-extern "C" {
 TrackMod* CreateLinearPathTMH(void);
 TrackMod* CreateLinearDroneTMH(void);
 TrackMod* CreateHermitePathTMH(void);
 TrackMod* CreateHermiteDroneTMH(void);
 TrackMod* CreateFabricTMH(void);
-}
 TrackMod* CreateSanityTMH(void);
 
 // By TObj::type. Only the first 24 are ever made (gModelHandlers); "Sanity" is in the table but out of reach.

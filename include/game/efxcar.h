@@ -45,9 +45,7 @@ struct EfxEntry {
 };
 typedef void (*EfxCallback)(const EfxEntry* e, int n);
 
-extern "C" {
 EfxCar* GetEfxCar(s32 i);
 void RegisterEfxCallback(EfxCallback cb);
-}
 
 #endif

@@ -55,9 +55,7 @@ class Window;
 #include "game/sessionscreen.h"
 #include "game/unlocks.h"
 
-extern "C" {
 void LoadScreenAssets(void);
-}
 
 
 
@@ -196,8 +194,6 @@ static inline void SelectEvent(int i) {
     }
 }
 
-extern "C" {
-
 // Loads the screen's images, fonts and sounds.
 void LoadScreenAssets(void) {
     gEventPathObjects = CreateUIObjects();
@@ -241,10 +237,6 @@ void FreeEvPathUIObjects(void) {
 
 UIObjectsImpl* GetUIObjects(void) { return gEventPathObjects; }
 
-}  // extern "C"
-
-
-extern "C" {
 
 // Shows the "event unlocked" message box.
 void ShowEventUnlockedMessage(const char* title, const char* message) {
@@ -272,10 +264,6 @@ int CheckCareerUnlockSound(void) {
     return 0;
 }
 
-}  // extern "C"
-
-
-extern "C" {
 
 // Per-difficulty (excite, super, mirror) names and art.
 static inline const char* NewModeLayout(int difficulty) {
@@ -326,9 +314,6 @@ void ShowCareerDifficultyUnlocked(int level) {
     gCareerUnlockSoundPlayed = 0;
     UIDoMappedDialog(&desc, -999, -999, 1);
 }
-
-
-}  // extern "C"
 
 struct ScoreTally {
     s32 from;   // offset 0x0
@@ -419,8 +404,6 @@ public:
     int AnimsBusy(void);       // name unproven
 };
 }
-
-extern "C" {
 
 // "Career difficulty N unlocked" message box.
 void ShowCareerDifficultyUnlockMessage(int difficulty) {
@@ -606,10 +589,6 @@ int CanLeaveCupScreen(int) {
     return 1;
 }
 
-}  // extern "C"
-
-extern "C" {
-
 // Moves the cursor to the current event's slot; returns whether it is selectable.
 int ConfirmCup(int) {
     int i = gCupBars.Find(gSelectedCupBar);
@@ -632,11 +611,7 @@ int ConfirmCup(int) {
     return 0;
 }
 
-}  // extern "C"
 
-
-
-extern "C" {
 
 // From a gated cup (one that needs a minimum difficulty), goes back to the ungated cup selected last, or the first.
 int SelectUngatedCup(int) {
@@ -659,10 +634,6 @@ int SelectUngatedCup(int) {
     return 0;
 }
 
-}  // extern "C"
-
-
-extern "C" {
 
 // From an ungated cup, goes to the gated cup selected last, or the first.
 int SelectGatedCup(int) {
@@ -752,8 +723,6 @@ void PlaySlotUnlockAnimation(void) {
         StartSpecialUiAnime(buf);
     }
 }
-
-}  // extern "C"
 
 
 
@@ -892,7 +861,6 @@ public:
 
 
 
-extern "C" {
 int ShowSelectedEventRecords(int);
 int CanLeaveEventScreen(int);
 int CheckContestEvent(int);
@@ -1078,10 +1046,6 @@ int CheckContestEvent(int) {
     return 0;
 }
 
-}  // extern "C"
-
-
-extern "C" {
 
 // Selects the next bar that holds an event and shows its title, description and best time.
 int SelectNextEventBar(int) {
@@ -1121,10 +1085,6 @@ void LoadEvPathAssets(void) { LoadScreenAssets(); }
 
 void FreeEvPathAssets(void) { FreeEvPathUIObjects(); }
 
-}  // extern "C"
-
-
-extern "C" {
 
 int ShowCupSelectionScreen(s32* sel, IPath* path);
 int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath* path);
@@ -1210,10 +1170,6 @@ int BrowseCareerEvent(s32* sel, IPath* path, const CareerResult* res) {
     return ok;
 }
 
-}  // extern "C"
-
-extern "C" {
-
 // Shows the cars unlocked between two point totals (plus the event's extra vehicles).
 void ShowUnlockedCarsBetweenPoints(int lo, int hi, SessionScreen* extra, u32* color) {
     SessionScreen* list = CreateChassisList(GetUnlockableCount() + (extra ? extra->Count() : 0));
@@ -1234,9 +1190,6 @@ void ShowUnlockedCarsBetweenPoints(int lo, int hi, SessionScreen* extra, u32* co
     }
     delete list;
 }
-
-
-}  // extern "C"
 
 // Refreshes the cup's caption: the "perfected" animation once, its style (6 when current), its "done/total"
 // progress when it is open, and its icon.
@@ -1286,13 +1239,8 @@ inline void EvCupBar::Enter(void) {
     }
 }
 
-extern "C" {
-
-
 // Can the event be picked: it has a bracket that is open (or everything is unlocked).
 static inline int Selectable(EvCupBar* cup_bar) { return cup_bar->Cup() && (IsUnlockAll() || cup_bar->cup->Open()); }
-
-}  // extern "C"
 
 // The cup marker's frame: motion (unless still), caption, its menu items' visibility, the stars easing
 // toward done/not done, the highlight fade, and the end of its unlock animation.
@@ -1385,9 +1333,6 @@ inline void EvCupBar::Draw(void) {
     }
 }
 
-extern "C" {
-
-
 // Plays the bar's animation `<anim><slot>` and waits for it.
 static inline void PlayBarAnim(EvEventBar* event_bar, const char* anim) {
     char buf[100];
@@ -1440,8 +1385,6 @@ static inline void RefreshEvent(EvEventBar* event_bar) {
         event_bar->perfected = 0;
     }
 }
-
-}  // extern "C"
 
 // Event bar setup: jumps into place and takes the event's passed/perfected state as already seen.
 inline void EvEventBar::Enter(void) {
@@ -1526,14 +1469,11 @@ inline int ScoreAccumulator::AnimsBusy(void) {
     wait = MaxF(0.0f, t);
     return wait > FLT_EPSILON;
 }
-extern "C" {
-
 void ShowEventUnlockedMessage(const char* title, const char* message);
 
 // Score tally frame: counts up (stopping the tally sound at the target), waits for the queued animations,
 // then selects the event and shows what the result opened (cup done, difficulty unlocked, career done);
 // unlockables whose points the count passes pop up as it goes.
-}  // extern "C"
 
 // Pops up every unlockable the count passed (name unproven).
 static inline void ShowPassedUnlocks(ScoreTally* t, s32 lo) {

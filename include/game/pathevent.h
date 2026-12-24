@@ -16,8 +16,6 @@ struct PathEvent {
 
 typedef SimpleArray<PathEvent> PathEventList;
 
-extern "C" {
 void BuildPathEventList(PathEventList* list);
-}
 
 #endif

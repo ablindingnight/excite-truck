@@ -67,12 +67,8 @@ public:
 #include "game/stub10.h"
 
 
-extern "C" {
 void BeginRaceCarStates(RaceSetup* rs, DAVMap* dav, int a, int b);
 void EndRaceCarStates(RaceSetup* rs, DAVMap* dav);
-
-
-}
 
 // gameloop.cpp / raceload.cpp (C++ linkage)
 

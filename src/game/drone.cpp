@@ -267,13 +267,13 @@ template <> HermitePools* HermitePools::sInst = 0;
 
 
 
-extern "C" TrackMod* CreateLinearPathTMH(void) { return new ("LinearPathTMH") LinearPathTMH; }
+TrackMod* CreateLinearPathTMH(void) { return new ("LinearPathTMH") LinearPathTMH; }
 
-extern "C" TrackMod* CreateLinearDroneTMH(void) { return new ("LinearDroneTMH") LinearDroneTMH; }
+TrackMod* CreateLinearDroneTMH(void) { return new ("LinearDroneTMH") LinearDroneTMH; }
 
-extern "C" TrackMod* CreateHermitePathTMH(void) { return new ("HermitePathTMH") HermitePathTMH; }
+TrackMod* CreateHermitePathTMH(void) { return new ("HermitePathTMH") HermitePathTMH; }
 
-extern "C" TrackMod* CreateHermiteDroneTMH(void) { return new ("HermiteDroneTMH") HermiteDroneTMH; }
+TrackMod* CreateHermiteDroneTMH(void) { return new ("HermiteDroneTMH") HermiteDroneTMH; }
 
 LinearDrone::~LinearDrone(void) {}
 
@@ -621,7 +621,7 @@ void HermitePathTMH::Swap(TObj* track_obj) {
     SwapWord(&path_data->count);
 }
 
-extern "C" void ReadHermitePathEntry(HermitePathTMH* t, HermiteEntry* e);
+void ReadHermitePathEntry(HermitePathTMH* t, HermiteEntry* e);
 
 void HermitePathTMH::Init(TObj* track_obj) {
     HermitePathData* path_data = (HermitePathData*)track_obj->Data();
@@ -656,7 +656,6 @@ void HermitePathTMH::Update(void) {
     }
 }
 
-extern "C" {
 void ReadHermitePathEntry(HermitePathTMH* t, HermiteEntry* e) {
     const char* starts = "init\0interval";
     const char* finishes = "loop\0reverse\0restock";
@@ -673,7 +672,6 @@ void ReadHermitePathEntry(HermitePathTMH* t, HermiteEntry* e) {
         e->intervalMax = node->GetFloat("interval_max");
         e->timer = 0.0f;
     }
-}
 }
 
 HermitePathTMH::~HermitePathTMH(void) {}
