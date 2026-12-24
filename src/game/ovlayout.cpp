@@ -977,6 +977,7 @@ IOverlayCmd* CreateOverlayLayoutCmd(ILayout* layout, ValueNode* desc) {
     return new ("OverlayLayoutCmd") OverlayCmd(layout, desc);
 }
 
+// C name: still a placeholder name for a stripped function; it can switch once it has a real name.
 extern "C" {
 // Stripped by the linker; only its warning string survives in .data.
 void fn_ovlayout_DrawTexturedRect(void) { GamePanic("warning: OVDrawTexturedRect is not widescreen-safe"); }

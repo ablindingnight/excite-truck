@@ -39,6 +39,8 @@ inline void TransformPointByMtx(ValVec3* out, const ValVec3& v, const ValMatrix*
     AddVec3(out, *out, m->pos);
 }
 
+// C name: modeinl.cpp defines InverseTransformPoint with a C name; this inline copy must have the same name, or
+// the game ends up with two copies.
 extern "C" {
 // out = p in m's frame: subtract the origin, then dot with each axis. out may be p.
 inline void InverseTransformPoint(ValVec3* out, const ValVec3& p, const ValMatrix* m) {

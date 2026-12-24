@@ -83,6 +83,8 @@ static const PEdgeDesc kPanelEdges[6] = {
 #include "dumpdata/kPanelEdges.inc"
 };
 
+// C name: modeinl.cpp defines SquareFloat with a C name; this inline copy must have the same name, or the game
+// ends up with two copies.
 extern "C" {
 inline f32 SquareFloat(f32 x) { return x * x; }
 }
@@ -96,6 +98,7 @@ inline PanelVol::PanelVol(void) {
     strip = CreatePSysObj(4, 6, 2);
 }
 
+// C name: still a placeholder name for a stripped function; it can switch once it has a real name.
 extern "C" {
 // Stands in for a function the linker stripped: the unit's constant pool starts with 0 and 1, which nothing before
 // ShedPanel's -1 uses. What it did is unknown.

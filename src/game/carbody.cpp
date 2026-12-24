@@ -2541,6 +2541,8 @@ f32 GetCarBounceX(CarBody*) { return 0.0f; }
 f32 GetCarBounceY(CarBody*) { return 0.0f; }
 
 f32 GetCarBounceZ(CarBody*) { return 0.0f; }
+
+// C name: still address names (fn_XXXXXXXX); they can switch once they have real names.
 extern "C" {
 f32 fn_8018AE54(CarBody*) { return 0.0f; }
 

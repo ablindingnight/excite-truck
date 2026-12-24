@@ -946,6 +946,7 @@ extern u8 gDisableLowSpeedSteeringAssist;
 extern u8 gAirliftEnabled;
 extern u8 gAirliftHeld;
 
+// C name: still address names (fn_XXXXXXXX, carbody.cpp); they can switch once they have real names.
 extern "C" {
 RVec3* fn_8018AE5C(CarBody* car);
 // Kept private until tutorial's TCar view shares CarBody's type.
