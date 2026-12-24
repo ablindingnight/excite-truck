@@ -1,0 +1,2438 @@
+file	line	read at	kind	status	fixed by	line now	cleared because
+include/game/aicar.h	136	dfc88fe8a6	helper	fixed	c3b32a2673	-	
+include/game/animobj.h	18	e49b44af75	invented-type	cleared		18	the shipped game does it
+include/game/argb.h	10	cf785c0795	backwards-color-pack	fixed	f2d616b571	-	
+include/game/arraybase.h	38	25b54f432b	const-reference	fixed	841ebd765c	-	
+include/game/arraybase.h	54	25b54f432b	const-reference	fixed	83556cdd51	-	
+include/game/axisrow.h	7	c42a6183a7	helper-unproven	fixed	c9b2cccb39	-	
+include/game/bink_internal.h	181	dfc88fe8a6	raw-word	fixed	e6022bd363	-	
+include/game/blendpair.h	8	83f0e394c3	helper-unproven	cleared		8	the shipped game does it
+include/game/byteswap.h	17	ad554b475e	one-use-wrapper	fixed	3b052103c5	-	
+include/game/byteswap.h	38	4f1afd5b6e	local-alias-wrapper	cleared		38	the shipped game does it
+include/game/camframe.h	12	83556cdd51	duplicate-fabs-helper	fixed	f9d0714fe9	-	
+include/game/camframe.h	16	f9d0714fe9	cast	cleared		16	the shipped game does it
+include/game/camrec.h	18	f1434061ed	helper-unproven	cleared		18	a real function
+include/game/camrec.h	106	f1434061ed	helper-unproven	cleared		106	a real function
+include/game/camrect.h	11	9a345b1c44	one-use-odd	cleared		-	the shipped game does it
+include/game/captionctx.h	22	1aa94dc506	enum-barrier	cleared		-	the shipped game does it
+include/game/carelem.h	38	80648f301c	split-decl-yoda-clamp	fixed	5c9392c395	-	
+include/game/caricontable.h	18	22f7b0d64d	open-coded-strcat	fixed	8fd7e4f3c2	-	
+include/game/caricontable.h	37	c42a6183a7	gen-helper	fixed	3f2829d2e7	-	
+include/game/carmodel.h	102	fa0fea362c	helper	cleared		102	a real function
+include/game/carstat.h	5	22f7b0d64d	other	fixed	277212ab5b	-	
+include/game/centerline.h	11	5bc683dcbe	param-order-lerp-dup	fixed	bb22cfe328	-	
+include/game/common.h	84	c42a6183a7	gen-helper	fixed	8815345fd4	-	
+include/game/gamemodector.h	8	e8048ff767	other	cleared		7	the shipped game does it
+include/game/glow.h	7	6351e617db	helper	fixed	8c9fba1364	-	
+include/game/gridtune.h	8	c42a6183a7	scan-missed	fixed	8028ba27ae	-	
+include/game/gvec4.h	18	654b2c5367	one-use-local	cleared		18	the shipped game does it
+include/game/gvec4.h	29	4a97c76a76	cross-member-index+duplicate-body	fixed	2ae41413a2	-	
+include/game/gxcanvas.h	23	6f1028ae78	data-placement	cleared		23	the shipped game does it
+include/game/ilayout.h	10	b7f4daef11	helper	cleared		10	a real function
+include/game/logomover.h	7	444d0f414c	duplicate-ease-helper	fixed	2ec148b99b	-	
+include/game/logomover.h	59	2ec148b99b	comment-admits	cleared		-	the shipped game does it
+include/game/mathutil.h	24	82fe6b599b	helper-unproven+raw-float-ptr-helper+wrapper	fixed	0f4b6e5629	-	
+include/game/mathutil.h	25	87fc73edf3	folded-literal	fixed	80545a7581	-	
+include/game/mcdialog.h	17	eaeaf7f889	narrow-decl-cast	fixed	bb4802e3e2	-	
+include/game/mem.h	156	68018a9b5f	split-decl-flag-dance	cleared		157	the shipped game does it
+include/game/menustate.h	64	eaeaf7f889	backwards-ui-draw+reverse-read-first	fixed	c1312492a9	-	
+include/game/menuwidget.h	43	eaeaf7f889	helper-unproven	cleared		43	a real function
+include/game/obstshape.h	51	1f483303b9	byte-walker	fixed	46e7e72a6c	-	
+include/game/pathevent.h	19	83556cdd51	const-ref	fixed	d424c8c81e	-	
+include/game/phobnode.h	23	c42a6183a7	helper-unproven	cleared		23	ordinary code
+include/game/plainvec.h	28	c42a6183a7	word-copy	fixed	9f0b364714	-	
+include/game/proxer.h	52	c42a6183a7	helper-unproven	fixed	8bda72d87f	-	
+include/game/quat.h	69	42a3b60c80	own-type-cast+suspect	cleared		69	the shipped game does it
+include/game/quat.h	92	7947d8c9fa	one-use-helper-qualifier+one-use-odd	fixed	0cecfd8448 7947d8c9fa	-	
+include/game/racesetup.h	9	5bc683dcbe	suspect	cleared		9	the shipped game does it
+include/game/racesetup.h	10	5bc683dcbe	invented-type	cleared		10	the shipped game does it
+include/game/resultscreen.h	139	e13853f94f	bare-block	fixed	cd2f636eee	-	
+include/game/roadsound.h	23	c42a6183a7	helper-unproven	fixed	0de0b8d2a2	-	
+include/game/roadsound.h	24	c42a6183a7	helper-unproven	fixed	0de0b8d2a2	-	
+include/game/roadsound.h	25	c42a6183a7	helper-unproven	fixed	0de0b8d2a2	-	
+include/game/roll_strings.h	5	c42a6183a7	helper-unproven	fixed	cde5dfe377	-	
+include/game/shapes.h	35	b2b8444f53	double-field-store	cleared		35	the shipped game does it
+include/game/shapes.h	71	c42a6183a7	helper-unproven	fixed	14e80bef47	-	
+include/game/shapes.h	92	9106bbed5b	narrow-decl-cast	cleared		92	the shipped game does it
+include/game/shapes.h	205	9106bbed5b	odd-arith	fixed	5855114a09	-	
+include/game/shapes.h	236	6351e617db	early-read-order	fixed	841ebd765c	-	
+include/game/slideritem.h	9	001184ba25	backwards-misc	fixed	f2d616b571	-	
+include/game/statbar.h	15	f87c5efb35	pool-labels	fixed	26c01083e8	-	
+include/game/strcopy.h	8	c42a6183a7	helper-unproven	cleared		-	ordinary code
+include/game/trailevent.h	27	235cc22600	suspect	fixed	c3b32a2673	-	
+include/game/uiapi.h	102	233a39d073	invented-type	cleared		102	the shipped game does it
+include/game/uiobjs.h	59	90b74d7d1a	forwarding-helper	fixed	ef8fb8fbbd	-	
+include/game/uiwidget.h	255	6f1028ae78	narrow-decl-cast	fixed	1ee039a0ec	-	
+include/game/uiwidget.h	338	6f1028ae78	suspect	cleared		338	the shipped game does it
+include/game/uiwidget.h	908	6f1028ae78	narrow-decl-cast	fixed	530da6ce51	-	
+include/game/v2.h	42	b2b8444f53	reverse-read-first-locals	fixed	60deccd531	-	
+include/game/v2ops.h	46	841ebd765c	split-decl-reverse-read	fixed	87fc73edf3	-	
+include/game/valvec3.h	90	e320319348	alias-type	fixed	4da7355b1a	-	
+include/game/vec2.h	20	f548609c9e	downcast-copy	fixed	841ebd765c	-	
+include/game/vecmul.h	115	b2b8444f53	raw-float-ptr-and-dup	cleared		115	the shipped game does it
+include/game/w3.h	6	b2b8444f53	raw-word-copy-struct	fixed	e938c4ee98	-	
+include/game/xlobj.h	22	68018a9b5f	string-order-inline	fixed	6f958b720e	-	
+src/game/achieve.cpp	206	6f1028ae78	other	fixed	1ccdd341af	-	
+src/game/achieve.cpp	229	2adb007203	redundant-test	cleared		227	the shipped game does it
+src/game/achieve.cpp	339	6f1028ae78	other	cleared		341	the shipped game does it
+src/game/achview.cpp	64	c42a6183a7	gen-helper	fixed	fff16efc3a	-	
+src/game/achview.cpp	233	a9d1c7c11a	raw-word	fixed	9c4fc998f4	-	
+src/game/achview.cpp	256	627a3c4a67	invented-type	cleared		256	the shipped game does it
+src/game/achview.cpp	259	c42a6183a7	helper-unproven	fixed	db6123a330	-	
+src/game/achview.cpp	387	4d63b7e8b8	addr-cast	fixed	45ad2cb01f	-	
+src/game/achview.cpp	393	a9d1c7c11a	addr-cast	fixed	3ded549296	-	
+src/game/achview.cpp	450	4d63b7e8b8	one-pass-loop	cleared		746	the shipped game does it
+src/game/achview.cpp	512	c42a6183a7	form-unproven	fixed	32f5ba0e8a	-	
+src/game/achview.cpp	532	a9d1c7c11a	other	fixed	627a3c4a67	-	
+src/game/achview.cpp	571	a9d1c7c11a	helper-unproven	cleared		113	a real function
+src/game/achview.cpp	582	627a3c4a67	param-copy	fixed	cd2f636eee	-	
+src/game/achview.cpp	596	a9d1c7c11a	cast	cleared		212	the shipped game does it
+src/game/achview.cpp	618	3bcca13b63	dead-code	cleared		223	the shipped game does it
+src/game/achview.cpp	658	a9d1c7c11a	helper-unproven	cleared		116	a real function
+src/game/achview.cpp	762	a9d1c7c11a	addr-cast	fixed	3ded549296	-	
+src/game/achview.cpp	834	627a3c4a67	extern-above-def	fixed	cdb314f407	-	
+src/game/achview.cpp	862	627a3c4a67	odd-arith	cleared		858	the shipped game does it
+src/game/achview.cpp	893	83f0e394c3	word-copy	fixed	cab57bb55c	-	
+src/game/actseq.cpp	40	f82ffa6206	type	fixed	27980fe166	-	
+src/game/actseq.cpp	277	c42a6183a7	helper-unproven	fixed	4fca0b864b	-	
+src/game/actseq.cpp	279	c42a6183a7	helper-unproven	fixed	4fca0b864b	-	
+src/game/actseq.cpp	811	c42a6183a7	helper-unproven	fixed	d5e37ceb03	-	
+src/game/actseq.cpp	1130	6351e617db	const-ref+forwarding-helper	fixed	83556cdd51	-	
+src/game/actseq.cpp	1210	c42a6183a7	scan-missed	fixed	e41884dc9c	-	
+src/game/actseq.cpp	1661	1ccdd341af	one-use-local	cleared		1660	the shipped game does it
+src/game/aicar.cpp	54	43e8dde200	raw-byte-macro	fixed	dbf7c6bf49	-	
+src/game/aicar.cpp	175	c42a6183a7	mangled-call	fixed	a272c19ef2	-	
+src/game/aicar.cpp	262	1a2446519b	narrow-decl-cast	cleared		258	the shipped game does it
+src/game/aicar.cpp	279	ac494655a4	helper-unproven	fixed	251fef42b6	-	
+src/game/aicar.cpp	309	43e8dde200	one-use-pointer	fixed	624e5abdcf	-	
+src/game/aicar.cpp	360	f1434061ed	literal-spelled-oddly	fixed	31ed79fa8a	-	
+src/game/aicar.cpp	395	1a2446519b	this-copy	cleared		385	the shipped game does it
+src/game/aicar.cpp	412	ac494655a4	helper-unproven	fixed	503a06cb55	-	
+src/game/aicar.cpp	550	1a2446519b	one-use-local	cleared		540	the shipped game does it
+src/game/aicar.cpp	686	f1434061ed	literal-spelled-oddly	fixed	30d2ea2ea2	-	
+src/game/aicar.cpp	810	1a2446519b	other	cleared		-	the shipped game does it
+src/game/aicar.cpp	864	f1434061ed	helper-unproven	cleared		856	a real function
+src/game/aicar.cpp	897	ac494655a4	helper-unproven	fixed	f0a192c343	-	
+src/game/aicar.cpp	939	f1434061ed	helper-unproven	cleared		931	a real function
+src/game/aicar.cpp	993	f1434061ed	comment-admits	cleared		985	the shipped game does it
+src/game/aicar.cpp	1028	e320319348	provisional	fixed	e4186eed16	-	
+src/game/aicar.cpp	1032	e320319348	const-ref	fixed	2c76037602	-	
+src/game/aicar.cpp	1043	e320319348	const-ref	fixed	2c76037602	-	
+src/game/aicar.cpp	1066	e320319348	provisional	fixed	2c76037602	-	
+src/game/aicar.cpp	1126	1a2446519b	folded-literal	fixed	342ebe2692	-	
+src/game/aicar.cpp	1151	6351e617db	one-use-wrapper	fixed	6b01bee791	-	
+src/game/aicar.cpp	1216	1a2446519b	one-use-local	cleared		1215	the shipped game does it
+src/game/aicar.cpp	1255	0a5c9f9822	other	cleared		1253	the shipped game does it
+src/game/aicar.cpp	1264	1a2446519b	folded-literal	fixed	342ebe2692	-	
+src/game/aicar.cpp	1307	0a5c9f9822	comment-admits	fixed	c3b32a2673	-	
+src/game/aicar.cpp	1311	d3c6792aac	helper-unproven+one-use-forwarder	fixed	d185517dfb	-	
+src/game/aicar.cpp	1321	d3c6792aac	one-use-forwarder	fixed	2b30c85f5e	-	
+src/game/aicar.cpp	1325	ac494655a4	helper-unproven	fixed	28ae3a2aea	-	
+src/game/aicar.cpp	1331	43e8dde200	copy-forward	cleared		-	the shipped game does it
+src/game/aicar.cpp	1348	d3c6792aac	one-use-odd	cleared		-	the shipped game does it
+src/game/aicar.cpp	1432	e320319348	const-ref	fixed	78925752d4	-	
+src/game/aicar.cpp	1475	43e8dde200	constant-carrier	fixed	f1de510019	-	
+src/game/aicar.cpp	1573	0a5c9f9822	link-name	cleared		1569	the shipped game does it
+src/game/aicar.cpp	1590	1a2446519b	other	cleared		1590	the shipped game does it
+src/game/aicar.cpp	1607	0f4b6e5629	backwards-dot2d	fixed	26a786ffd3	-	
+src/game/aicar.cpp	1772	00c319e705	boolean-built-in-temporaries	cleared		1735	the shipped game does it
+src/game/aicar.cpp	1847	1a2446519b	comment-admits	cleared		1855	the shipped game does it
+src/game/aicar.cpp	1861	5bc683dcbe	one-use-odd	fixed	3e44b1b857	-	
+src/game/aicar.cpp	1891	0a5c9f9822	cast	cleared		1894	the shipped game does it
+src/game/aicar.cpp	1961	f1434061ed	addr-cast	fixed	d13e81b6a6	-	
+src/game/aicar.cpp	1996	5bc683dcbe	cast+one-use-odd	fixed	3e44b1b857 b131fd2e54	-	
+src/game/aicar.cpp	2020	0f4b6e5629	backwards-dot2d	fixed	26a786ffd3	-	
+src/game/aicar.cpp	2036	f1434061ed	addr-cast	cleared		2031	the shipped game does it
+src/game/aicar.cpp	2099	0a5c9f9822	helper	cleared		2098	a real function
+src/game/aicar.cpp	2115	f85874e01c	duplicate-branch	cleared		2067	the shipped game does it
+src/game/aicar.cpp	2195	1a2446519b	split-decl	cleared		2203	the shipped game does it
+src/game/aicar.cpp	2247	ac494655a4	helper-unproven	fixed	28ae3a2aea	-	
+src/game/aicar.cpp	2272	1a2446519b	folded-literal	fixed	342ebe2692	-	
+src/game/aicar.cpp	2277	0f4b6e5629	backwards-lerp-range	fixed	f2d616b571	-	
+src/game/aicar.cpp	2312	43e8dde200	constant-carrier	cleared		-	the shipped game does it
+src/game/aicar.cpp	2313	f85874e01c	identity-lerp	cleared		-	the shipped game does it
+src/game/aicar.cpp	2327	ac494655a4	helper-unproven+pragma	fixed	3e44b1b857 6ee0001e83	-	
+src/game/aicar.cpp	2335	f1434061ed	addr-cast	fixed	3ded549296	-	
+src/game/aicar.cpp	2341	c42a6183a7	helper-unproven	fixed	a89dc15088	-	
+src/game/aicar.cpp	2391	6351e617db	dead-branch	cleared		1936	the shipped game does it
+src/game/aicar.cpp	2452	5bc683dcbe	reference-alias	fixed	c261d733e7	-	
+src/game/aicar.cpp	2489	d3c6792aac	one-use-odd	fixed	3522fde978	-	
+src/game/aicar.cpp	2579	ac494655a4	helper-unproven	fixed	3c6f83eab3	-	
+src/game/aicar.cpp	2590	d3c6792aac	one-use-odd	fixed	54f61aeea1	-	
+src/game/aicar.cpp	2637	c42a6183a7	goto	fixed	ac494655a4	-	
+src/game/aicar.cpp	2656	d3c6792aac	one-use-forwarder	fixed	2b30c85f5e	-	
+src/game/aicar.cpp	2665	ac494655a4	helper-unproven	fixed	4fdb5bf6f2	-	
+src/game/aicar.cpp	2673	e320319348	helper-unproven	fixed	54f61aeea1	-	
+src/game/aicar.cpp	2735	ac494655a4	helper-unproven	fixed	251fef42b6	-	
+src/game/aicar.cpp	2744	d3c6792aac	one-use-odd	fixed	651e6f7336	-	
+src/game/aicar.cpp	2772	e320319348	provisional	fixed	e4186eed16	-	
+src/game/aidriver.cpp	132	c0b4fb1de6	raw-word	fixed	e6022bd363	-	
+src/game/aidriver.cpp	242	c42a6183a7	pragma	fixed	6582c504ac	-	
+src/game/aidriver.cpp	284	00c319e705	dead-call	cleared		-	the shipped game does it
+src/game/aiobst.cpp	34	68a339e42c	link-name	fixed	fbea4d31bd	-	
+src/game/aiobst.cpp	39	68a339e42c	helper	cleared		39	a real function
+src/game/aiobst.cpp	57	68a339e42c	other	fixed	c3b32a2673	-	
+src/game/aiobst.cpp	220	c42a6183a7	helper-unproven	fixed	8815345fd4	-	
+src/game/aiobst.cpp	246	83f0e394c3	const-ref	fixed	baeb295c9f	-	
+src/game/aiobst.cpp	250	68a339e42c	link-name	cleared		250	the shipped game does it
+src/game/aiobst.cpp	348	83f0e394c3	const-ref	fixed	93bf166e9d	-	
+src/game/aiobst.cpp	355	68a339e42c	no-effect	cleared		355	the shipped game does it
+src/game/aiobst.cpp	412	c42a6183a7	pragma	fixed	074cf065d1	-	
+src/game/aiobst.cpp	427	68a339e42c	other	fixed	bac33c549c	-	
+src/game/aiobst.cpp	440	c42a6183a7	helper-unproven	fixed	babc5791f8	-	
+src/game/aiobst.cpp	467	6351e617db	split-helper	fixed	93bf166e9d	-	
+src/game/aiobst.cpp	501	dccb86e27b	self-cast-to-own-type	cleared		499	the shipped game does it
+src/game/aiobst.cpp	532	c42a6183a7	helper-unproven	fixed	b161d3cbca	-	
+src/game/aiobst.cpp	553	83f0e394c3	order-helper	fixed	48a3c44767	-	
+src/game/aiobst.cpp	555	c42a6183a7	helper-unproven	cleared		-	ordinary code
+src/game/aiskill.cpp	27	1ccdd341af	link-name	cleared		29	the shipped game does it
+src/game/aiskill.cpp	332	1b79bc0c7a	bare-block	fixed	94410622ca	-	
+src/game/animobj.cpp	22	e49b44af75	link-name	fixed	62c43ebf58	-	
+src/game/animobj.cpp	25	d5bf148ef9	link-name	cleared		20	the shipped game does it
+src/game/animobj.cpp	43	e49b44af75	narrow-decl-cast	cleared		38	the shipped game does it
+src/game/animobj.cpp	88	e49b44af75	odd-cast	fixed	023c913f4b	-	
+src/game/animstream.cpp	140	6733c9fa8f	other	cleared		140	the shipped game does it
+src/game/animstream.cpp	272	6733c9fa8f	split-decl	cleared		272	the shipped game does it
+src/game/animstream.cpp	318	6733c9fa8f	odd-arith	fixed	cd2f636eee	-	
+src/game/arenabnd.cpp	139	9904c92c97	one-use-local	cleared		139	the shipped game does it
+src/game/arenabnd.cpp	187	83556cdd51	one-use-body	fixed	098faac117	-	
+src/game/artanim.cpp	120	3a65725c17	comment-admits	cleared		116	the shipped game does it
+src/game/artanim.cpp	326	b131fd2e54	folded-literal	fixed	342ebe2692	-	
+src/game/artanim.cpp	373	b131fd2e54	odd-cast	cleared		373	the shipped game does it
+src/game/artanim.cpp	453	3a65725c17	one-use-odd	fixed	70287e4688	-	
+src/game/artanim.cpp	543	3a65725c17	comment-admits	fixed	c3b32a2673	-	
+src/game/artanim.cpp	562	4a187439c7	reload-held	fixed	3a65725c17	-	
+src/game/artanim.cpp	600	c42a6183a7	helper-unproven	fixed	9fe0a45bb9	-	
+src/game/artanim.cpp	611	c42a6183a7	helper-unproven	fixed	9da1019e10	-	
+src/game/artanim.cpp	786	c42a6183a7	helper-unproven	fixed	83556cdd51	-	
+src/game/autolyt.cpp	125	c42a6183a7	helper-unproven	cleared		76	the shipped game does it
+src/game/autolyt.cpp	126	c42a6183a7	helper-unproven	cleared		77	the shipped game does it
+src/game/awards.cpp	194	8bffc7175a	byte-walk+loop-shape	fixed	977cd5c171	-	
+src/game/awards.cpp	225	642eee6736	own-structure-prefix-cast	fixed	e555612b1a	-	
+src/game/awards.cpp	654	48ddbfbf0f	addr-cast	cleared		653	the shipped game does it
+src/game/awards.cpp	668	48ddbfbf0f	helper-unproven	cleared		667	a real function
+src/game/awards.cpp	1076	8bffc7175a	redundant-test	cleared		1064	the shipped game does it
+src/game/awards.cpp	1141	c42a6183a7	helper-unproven+pragma	fixed	473a65d48c 9c48a87b16	-	
+src/game/awards.cpp	1171	c42a6183a7	scan-missed	fixed	a7fd83de23	-	
+src/game/awards.cpp	1177	c42a6183a7	goto	fixed	a7fd83de23	-	
+src/game/ball.cpp	51	b2b8444f53	helper-unproven	cleared		51	a real function
+src/game/ball.cpp	59	b2b8444f53	no-effect	fixed	d13e81b6a6	-	
+src/game/ball.cpp	212	21d4b561a4	helper-unproven	fixed	8815345fd4	-	
+src/game/ball.cpp	232	b2b8444f53	link-name	cleared		-	the shipped game does it
+src/game/ball.cpp	243	b2b8444f53	one-use-odd	fixed	ea125aa3df	-	
+src/game/ball.cpp	258	c42a6183a7	scan-missed	fixed	4f6535bc6a	-	
+src/game/ball.cpp	423	b2b8444f53	addr-cast	cleared		428	the shipped game does it
+src/game/ball.cpp	443	c42a6183a7	addr-cast	fixed	9192a1d379	-	
+src/game/ball.cpp	460	b2b8444f53	helper-unproven	cleared		465	a real function
+src/game/ball.cpp	497	c42a6183a7	helper-unproven	fixed	1ec3dbb097	-	
+src/game/ball.cpp	568	c42a6183a7	helper-unproven	fixed	a8349cf132	-	
+src/game/betarace.cpp	69	f5ecb4f837	wrapper	cleared		132	the shipped game does it
+src/game/betarace.cpp	72	c42a6183a7	scan-missed	fixed	1e7bcefce3	-	
+src/game/betarace.cpp	241	8bffc7175a	bare-block	fixed	8b2c79d669	-	
+src/game/betarace.cpp	331	97af93784d	dead-statement	fixed	c5b5a663a0	-	
+src/game/betarace.cpp	340	8fd7e4f3c2	no-effect	fixed	3ded549296	-	
+src/game/betarace.cpp	422	8fd7e4f3c2	literal-spelled-oddly	fixed	a089950d84	-	
+src/game/betarace.cpp	429	c42a6183a7	gen-helper+helper-unproven	fixed	494fcfb151	-	
+src/game/betarace.cpp	802	68e49465e9	unrolled	cleared		791	the shipped game does it
+src/game/betarace.cpp	869	8fd7e4f3c2	no-effect	cleared		862	the shipped game does it
+src/game/betarace.cpp	986	8bffc7175a	needless-boolean-temporary	cleared		970	the shipped game does it
+src/game/betarace.cpp	1018	8fd7e4f3c2	helper-unproven	cleared		1011	a real function
+src/game/betarace.cpp	1050	0a5c9f9822	cast	cleared		-	the shipped game does it
+src/game/betarace.cpp	1113	c42a6183a7	helper-unproven	fixed	cbe9f0dda6	-	
+src/game/betarace.cpp	1168	0a5c9f9822	no-effect	cleared		1157	the shipped game does it
+src/game/betarace.cpp	1279	8fd7e4f3c2	no-effect	fixed	3ded549296	-	
+src/game/betarace.cpp	1519	3ded549296	no-effect	cleared		1507	the shipped game does it
+src/game/betarace.cpp	1519	8fd7e4f3c2	one-use-odd	cleared		1502	the shipped game does it
+src/game/betarace.cpp	1536	97af93784d	forwarding-helper+no-effect	fixed	9904c92c97 c5b5a663a0	-	
+src/game/betarace.cpp	1539	8bffc7175a	bare-block	fixed	68e49465e9	-	
+src/game/betarace.cpp	1553	c42a6183a7	helper-unproven	fixed	9b1d50a170	-	
+src/game/betarace.cpp	1580	8fd7e4f3c2	order-aid	fixed	ea125aa3df	-	
+src/game/betarace.cpp	1598	97af93784d	forwarding-helper	fixed	c5b5a663a0	-	
+src/game/betarace.cpp	1610	8fd7e4f3c2	other	cleared		1584	the shipped game does it
+src/game/betarace.cpp	1634	97af93784d	bare-block	fixed	cd2f636eee	-	
+src/game/betarace.cpp	1668	8fd7e4f3c2	addr-cast	fixed	d13e81b6a6	-	
+src/game/betarace.cpp	1677	9b3eae437a	variable-reuse	fixed	841ebd765c	-	
+src/game/betarace.cpp	1709	c42a6183a7	pragma	fixed	17b3707fab	-	
+src/game/betarace.cpp	1716	c42a6183a7	pragma+scratch-struct	fixed	2f80a44990 813abe1a51	-	
+src/game/betarace.cpp	1724	8fd7e4f3c2	no-effect	fixed	30d2ea2ea2	-	
+src/game/betarace.cpp	1802	68e49465e9	dead-code	cleared		-	the shipped game does it
+src/game/betarace.cpp	1812	f5ecb4f837	byte-walk	fixed	9f8f161d5a	-	
+src/game/betarace.cpp	1822	8fd7e4f3c2	other	cleared		-	the shipped game does it
+src/game/betarace.cpp	1835	e0b436af07	index-only	fixed	1394d1ecbf	-	
+src/game/betarace.cpp	1884	68e49465e9	identity-lerp	cleared		1834	the shipped game does it
+src/game/betarace.cpp	1930	0a5c9f9822	cast	fixed	4f068bdfa7	-	
+src/game/betarace.cpp	1955	3ded549296	no-effect	cleared		1921	the shipped game does it
+src/game/betarace.cpp	1958	c42a6183a7	addr-cast	cleared		1611	the shipped game does it
+src/game/betarace.cpp	1998	97af93784d	forwarding-helper	fixed	c5b5a663a0	-	
+src/game/betarace.cpp	2088	68e49465e9	redundant-test	cleared		2038	the shipped game does it
+src/game/betarace.cpp	2118	c42a6183a7	pragma	fixed	5e75bc0ac4	-	
+src/game/betarace.cpp	2395	c42a6183a7	helper-unproven	fixed	4fca0b864b	-	
+src/game/betarace.cpp	2418	531c75e488	backwards-dist2d	fixed	4ddb21f4d1	-	
+src/game/betarace.cpp	2427	8bffc7175a	one-use-odd	cleared		-	the shipped game does it
+src/game/betarace.cpp	2452	946e1f13cc	helper-unproven	fixed	946e1f13cc	-	
+src/game/betarace.cpp	2495	8bffc7175a	const-ref	fixed	1410b3b5b5	-	
+src/game/betarace.cpp	2565	8fd7e4f3c2	other	cleared		2514	the shipped game does it
+src/game/betarace.cpp	2597	531c75e488	backwards-dot2d	fixed	26a786ffd3	-	
+src/game/betarace.cpp	2607	531c75e488	backwards-dot2d	fixed	26a786ffd3	-	
+src/game/betarace.cpp	2694	c42a6183a7	pragma	fixed	742535a76d	-	
+src/game/betarace.cpp	2749	97af93784d	forwarding-helper	fixed	c5b5a663a0	-	
+src/game/betarace.cpp	2793	2e17cbd5d6	type	fixed	946e1f13cc	-	
+src/game/betarace.cpp	2797	c42a6183a7	helper-unproven	fixed	68018a9b5f	-	
+src/game/betarace.cpp	2941	8fd7e4f3c2	comment-admits	cleared		2885	the shipped game does it
+src/game/betarace.cpp	2982	8bffc7175a	no-effect+this-copy	fixed	2f20deda5d	-	
+src/game/betarace.cpp	2995	8fd7e4f3c2	one-use-odd	cleared		2939	the shipped game does it
+src/game/betarace.cpp	3032	9b3eae437a	second-pointer	cleared		-	the shipped game does it
+src/game/betarace.cpp	3103	8fd7e4f3c2	addr-cast	cleared		3047	the shipped game does it
+src/game/betarace.cpp	3111	0a5c9f9822	cast	fixed	c8ca02696a	-	
+src/game/betarace.cpp	3118	68e49465e9	zero-local	cleared		3022	the shipped game does it
+src/game/betarace.cpp	3211	8fd7e4f3c2	helper-unproven	cleared		3153	a real function
+src/game/betarace.cpp	3239	8bffc7175a	one-use-odd	fixed	dd5603affe	-	
+src/game/betarace.cpp	3244	c42a6183a7	helper-unproven	fixed	b0fcf32a5f	-	
+src/game/betarace.cpp	3273	8fd7e4f3c2	no-effect	cleared		3213	the shipped game does it
+src/game/betarace.cpp	3293	c42a6183a7	helper-unproven	fixed	0f399cd58f	-	
+src/game/betarace.cpp	3298	c42a6183a7	helper-unproven	fixed	fad9147d59	-	
+src/game/betarace.cpp	3347	c42a6183a7	helper-unproven	fixed	7c376c921f	-	
+src/game/betarace.cpp	3380	97af93784d	bare-block	fixed	cd2f636eee	-	
+src/game/betarace.cpp	3443	97af93784d	split-decl	cleared		3434	the shipped game does it
+src/game/betarace.cpp	3445	8bffc7175a	one-use-odd	fixed	c8544f56ac	-	
+src/game/betarace.cpp	3507	f5ecb4f837	const-ref	fixed	4da7355b1a	-	
+src/game/betarace.cpp	3537	c42a6183a7	addr-cast+helper-unproven	fixed	38f6bc337c f77702c8ee	-	
+src/game/betarace.cpp	3539	c42a6183a7	addr-cast	fixed	38f6bc337c	-	
+src/game/betarace.cpp	3540	c42a6183a7	addr-cast	fixed	38f6bc337c	-	
+src/game/betarace.cpp	3548	c42a6183a7	pragma	fixed	7bf22e9539	-	
+src/game/betarace.cpp	3565	f5ecb4f837	const-ref	fixed	c0c728eb09	-	
+src/game/betarace.cpp	3610	8fd7e4f3c2	addr-cast	cleared		3542	the shipped game does it
+src/game/betarace.cpp	3610	c42a6183a7	pragma	fixed	7b2c50391c	-	
+src/game/betarace.cpp	3623	8fd7e4f3c2	addr-cast+odd-cast	fixed	9c4fc998f4	-	
+src/game/betarace.cpp	3644	68e49465e9	duplicate-call	cleared		3529	the shipped game does it
+src/game/betarace.cpp	3816	c42a6183a7	helper-unproven	fixed	38f6bc337c	-	
+src/game/betarace.cpp	3832	f5ecb4f837	wrapper	cleared		-	the shipped game does it
+src/game/betarace.cpp	4452	c42a6183a7	scan-missed	fixed	62980e49c9	-	
+src/game/betarace.cpp	4488	c42a6183a7	helper-unproven	cleared		-	a real function
+src/game/betarace.cpp	4498	c42a6183a7	helper-unproven	cleared		-	a real function
+src/game/billboard.cpp	22	c42a6183a7	helper-unproven	fixed	992f58edbe	-	
+src/game/billboard.cpp	34	e7dc3e7ca6	odd-arith	cleared		-	the shipped game does it
+src/game/birds.cpp	59	83556cdd51	one-use-forwarder	fixed	651e6f7336	-	
+src/game/birds.cpp	138	c42a6183a7	helper-unproven	cleared		76	ordinary code
+src/game/birds.cpp	180	8bffc7175a	compiled-out	cleared		165	the shipped game does it
+src/game/birds.cpp	201	066b8e14ca	invented-type	cleared		205	the shipped game does it
+src/game/birds.cpp	216	56d6650a39	backwards-dot2d	fixed	68a339e42c	-	
+src/game/birds.cpp	236	066b8e14ca	odd-cast	fixed	62998fdb5f	-	
+src/game/birds.cpp	241	c42a6183a7	helper-unproven	fixed	0581c9d428	-	
+src/game/birds.cpp	246	c42a6183a7	helper-unproven	fixed	5cfff608e5	-	
+src/game/birds.cpp	395	c42a6183a7	scan-missed	fixed	b814e2f8fc	-	
+src/game/blimpcam.cpp	67	cc34863f47	comment-admits	cleared		-	the shipped game does it
+src/game/blimpcam.cpp	183	627a3c4a67	extern-above-def	fixed	cdb314f407	-	
+src/game/blimpcam.cpp	209	cc34863f47	helper-unproven	cleared		195	a real function
+src/game/blimpcam.cpp	227	cc34863f47	helper-unproven	cleared		213	a real function
+src/game/blimpcam.cpp	235	cc34863f47	helper-unproven	cleared		221	a real function
+src/game/blimpcam.cpp	351	627a3c4a67	folded-literal	cleared		-	the shipped game does it
+src/game/blimpcam.cpp	374	627a3c4a67	split-decl	cleared		367	the shipped game does it
+src/game/blimpcam.cpp	447	627a3c4a67	odd-arith	cleared		439	the shipped game does it
+src/game/blimpcam.cpp	467	2506feeb6f	helper-unproven	fixed	36fac5d3ec	-	
+src/game/blimpcam.cpp	468	2506feeb6f	helper-unproven	fixed	841ebd765c	-	
+src/game/blimpcam.cpp	474	74495f357a	other	fixed	c9de8110f4	-	
+src/game/blimpcam.cpp	547	74495f357a	double-cast	fixed	c9de8110f4	-	
+src/game/blimpcam.cpp	702	74495f357a	dummy	fixed	78dbe35d4f	-	
+src/game/bonemgr.cpp	18	4a187439c7	link-name	cleared		18	the shipped game does it
+src/game/bonemgr.cpp	37	646c937c8e	helper-unproven	fixed	68041e2e5c	-	
+src/game/bonemgr.cpp	48	994aded17c	const-ref	fixed	646c937c8e	-	
+src/game/bonemgr.cpp	177	c42a6183a7	helper-unproven	cleared		174	a real function
+src/game/bonemgr.cpp	241	c42a6183a7	helper-unproven	fixed	e387a86335	-	
+src/game/boneset.cpp	26	d5bf148ef9	link-name	fixed	a83f48ac6e	-	
+src/game/boneset.cpp	98	d5bf148ef9	helper-unproven	cleared		94	a real function
+src/game/boneset.cpp	103	d5bf148ef9	helper-unproven	cleared		99	a real function
+src/game/boneset.cpp	119	6351e617db	scratch-aliases	fixed	4da7355b1a	-	
+src/game/boneset.cpp	130	c42a6183a7	gen-helper	fixed	8d9166c571	-	
+src/game/boostman.cpp	43	c42a6183a7	helper-unproven	fixed	75b4ee7bfe	-	
+src/game/boostman.cpp	54	c42a6183a7	helper-unproven	fixed	fdac4f5bf6	-	
+src/game/boostman.cpp	79	c42a6183a7	helper-unproven	fixed	83556cdd51	-	
+src/game/boostman.cpp	124	79e6f07581	forwarding-helper	cleared		124	a real function
+src/game/boostman.cpp	171	c42a6183a7	this-copy	fixed	841ebd765c	-	
+src/game/boostman.cpp	189	8bffc7175a	redundant-modulo	cleared		180	the shipped game does it
+src/game/boostman.cpp	360	87fc73edf3	one-use-odd	cleared		360	the shipped game does it
+src/game/boostman.cpp	393	c42a6183a7	helper-unproven	fixed	88a534a91e	-	
+src/game/camfov.cpp	62	f9d0714fe9	other	fixed	066b8e14ca	-	
+src/game/camfov.cpp	109	c42a6183a7	helper-unproven	fixed	27c11dd1e2	-	
+src/game/camfov.cpp	230	c42a6183a7	helper-unproven	fixed	ce83e8b884	-	
+src/game/camfov.cpp	242	c42a6183a7	helper-unproven	cleared		-	a real function
+src/game/camfov.cpp	258	c42a6183a7	helper-unproven	fixed	d2a9b232c6	-	
+src/game/camfov.cpp	322	c42a6183a7	scan-missed	cleared		252	ordinary code
+src/game/camfov.cpp	461	f9d0714fe9	no-effect	cleared		450	the shipped game does it
+src/game/camfov.cpp	580	1ccdd341af	split-decl	cleared		580	the shipped game does it
+src/game/camfov.cpp	650	c42a6183a7	addr-cast	fixed	f6850f0814	-	
+src/game/camfov.cpp	688	c42a6183a7	addr-cast	fixed	f6850f0814	-	
+src/game/camfov.cpp	782	c42a6183a7	addr-cast	fixed	f6850f0814	-	
+src/game/camframe.cpp	26	fc5bf5da51	wrapper	fixed	93cb38ee65	-	
+src/game/cammgr.cpp	17	c42a6183a7	scan-missed	fixed	19a7083d83	-	
+src/game/cammgr.cpp	114	c42a6183a7	pragma	fixed	19a7083d83	-	
+src/game/cammgr.cpp	246	19a7083d83	helper-unproven	fixed	19a7083d83	-	
+src/game/cammgr.cpp	257	6392df62a2	identity-lerp	cleared		-	the shipped game does it
+src/game/cammgr.cpp	313	6392df62a2	identity-lerp	cleared		-	the shipped game does it
+src/game/cammgr.cpp	378	d7466bd3cc	loop-shape	fixed	cd2f636eee	-	
+src/game/cammgr.cpp	457	d7466bd3cc	dead-statement	cleared		454	the shipped game does it
+src/game/cammgr.cpp	543	d7466bd3cc	dead-statement	cleared		538	the shipped game does it
+src/game/cammgr.cpp	705	b2a47c3fb0	link-name	fixed	47211e4ea5	-	
+src/game/cammgr.cpp	724	d7466bd3cc	split-decl	fixed	c5b5a663a0	-	
+src/game/cammgr.cpp	752	c42a6183a7	pragma	fixed	58b7298468	-	
+src/game/cammgr.cpp	783	b2a47c3fb0	addr-cast	cleared		771	the shipped game does it
+src/game/cammgr.cpp	871	c42a6183a7	pragma	fixed	b381453c37	-	
+src/game/cammgr.cpp	916	6392df62a2	wrong-name	fixed	51a842e522	-	
+src/game/cammgr.cpp	922	b2a47c3fb0	literal-spelled-oddly	fixed	d7466bd3cc	-	
+src/game/cammgr.cpp	934	c42a6183a7	goto	fixed	bedc61c246	-	
+src/game/cammgr.cpp	1035	6392df62a2	zero-local	fixed	d238a0b207	-	
+src/game/cammgr.cpp	1043	6351e617db	borrowed-scratch	fixed	2973e5067c	-	
+src/game/cammgr.cpp	1083	6392df62a2	identity-lerp	cleared		1036	the shipped game does it
+src/game/cammgr.cpp	1089	19a7083d83	helper-unproven	fixed	44af12af48	-	
+src/game/cammgr.cpp	1109	19a7083d83	helper-unproven	fixed	949b31a3d3	-	
+src/game/cammgr.cpp	1117	6392df62a2	constant-local	fixed	bdb41cffcf	-	
+src/game/cammgr.cpp	1169	c42a6183a7	pragma	fixed	58b7298468	-	
+src/game/cammgr.cpp	1173	19a7083d83	addr-cast+other	fixed	407e7ab655 cd2f636eee	-	
+src/game/cammgr.cpp	1184	19a7083d83	addr-cast	fixed	407e7ab655	-	
+src/game/cammgr.cpp	1199	b2a47c3fb0	addr-cast	fixed	30d2ea2ea2	-	
+src/game/cammgr.cpp	1220	b2a47c3fb0	no-effect	fixed	bac33c549c	-	
+src/game/cammgr.cpp	1623	19a7083d83	addr-cast	fixed	0dc3f6b3b7	-	
+src/game/camproj.cpp	27	39186c1b9a	odd-cast	cleared		27	the shipped game does it
+src/game/camproj.cpp	42	994aded17c	const-ref	fixed	80a79960e4	-	
+src/game/camstate.cpp	14	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/camstate.cpp	38	74495f357a	zero-local	cleared		39	the shipped game does it
+src/game/camstate.cpp	179	8fd7e4f3c2	cast	cleared		179	the shipped game does it
+src/game/camstate.cpp	188	c42a6183a7	addr-cast	fixed	61c7174209	-	
+src/game/camstate.cpp	208	c42a6183a7	addr-cast	fixed	61c7174209	-	
+src/game/camstate.cpp	316	8fd7e4f3c2	comment-admits	cleared		-	the shipped game does it
+src/game/camstate.cpp	318	30039a38a8	one-use-local	fixed	c5b5a663a0	-	
+src/game/camstate.cpp	508	c42a6183a7	addr-cast	fixed	61c7174209	-	
+src/game/camstate.cpp	526	c42a6183a7	addr-cast	fixed	61c7174209	-	
+src/game/camstate.cpp	542	c42a6183a7	addr-cast	fixed	61c7174209	-	
+src/game/camstate.cpp	554	c42a6183a7	addr-cast	fixed	61c7174209	-	
+src/game/camstate.cpp	610	c42a6183a7	addr-cast	fixed	61c7174209	-	
+src/game/camstate.cpp	634	c42a6183a7	addr-cast	fixed	61c7174209	-	
+src/game/carbody.cpp	27	e904a67601	const-ref+helper-unproven+wrapper	fixed	2b30c85f5e 2dce2978c3 489c4803fd	-	
+src/game/carbody.cpp	43	f82ffa6206	helper-unproven	fixed	7aeefb9554	-	
+src/game/carbody.cpp	196	de0da689d6	folded-literal	cleared		198	the shipped game does it
+src/game/carbody.cpp	200	de0da689d6	folded-literal	cleared		202	the shipped game does it
+src/game/carbody.cpp	201	de0da689d6	folded-literal	cleared		203	the shipped game does it
+src/game/carbody.cpp	216	de0da689d6	folded-literal	cleared		218	the shipped game does it
+src/game/carbody.cpp	220	de0da689d6	folded-literal	cleared		222	the shipped game does it
+src/game/carbody.cpp	281	e904a67601	helper-unproven	fixed	b99a966baa	-	
+src/game/carbody.cpp	317	e904a67601	helper-unproven	fixed	b4860a2b1a	-	
+src/game/carbody.cpp	318	c42a6183a7	scan-missed	cleared		-	the shipped game does it
+src/game/carbody.cpp	333	e904a67601	form-unproven	fixed	28da74dbc2	-	
+src/game/carbody.cpp	341	e904a67601	form-unproven	cleared		-	the shipped game does it
+src/game/carbody.cpp	344	c42a6183a7	tag	cleared		-	the shipped game does it
+src/game/carbody.cpp	369	e904a67601	helper-unproven	cleared		-	a real function
+src/game/carbody.cpp	382	e904a67601	helper-unproven	cleared		249	a real function
+src/game/carbody.cpp	389	32b232eb91	other	fixed	3eb50419ec	-	
+src/game/carbody.cpp	432	de0da689d6	split-decl	cleared		432	the shipped game does it
+src/game/carbody.cpp	573	32b232eb91	literal-spelled-oddly	cleared		-	the shipped game does it
+src/game/carbody.cpp	598	c42a6183a7	this-copy	fixed	e904a67601	-	
+src/game/carbody.cpp	605	5b08746249	literal-odd	cleared		-	the shipped game does it
+src/game/carbody.cpp	613	e904a67601	addr-cast	fixed	6189ebe97d	-	
+src/game/carbody.cpp	616	e904a67601	addr-cast	fixed	6189ebe97d	-	
+src/game/carbody.cpp	689	e904a67601	addr-cast	fixed	79a500d4a8	-	
+src/game/carbody.cpp	690	e904a67601	addr-cast	fixed	79a500d4a8	-	
+src/game/carbody.cpp	739	29a771df4d	raw-word	cleared		733	the shipped game does it
+src/game/carbody.cpp	772	5b08746249	redundant-zeroing	cleared		756	the shipped game does it
+src/game/carbody.cpp	915	8fd7e4f3c2	other	fixed	3ded549296	-	
+src/game/carbody.cpp	953	de0da689d6	dead-statement	fixed	c5b5a663a0	-	
+src/game/carbody.cpp	957	29a771df4d	other	cleared		-	the shipped game does it
+src/game/carbody.cpp	969	de0da689d6	other	fixed	cdb314f407	-	
+src/game/carbody.cpp	970	3bfd884482	statement-hidden-in-comma	fixed	fd81d69aa6	-	
+src/game/carbody.cpp	1085	8fd7e4f3c2	no-effect	fixed	3ded549296	-	
+src/game/carbody.cpp	1257	de0da689d6	folded-literal	fixed	901665b180	-	
+src/game/carbody.cpp	1306	de0da689d6	other	cleared		1298	the shipped game does it
+src/game/carbody.cpp	1315	e320319348	wrapper	cleared		853	a real function
+src/game/carbody.cpp	1318	e320319348	wrapper	fixed	2c1831d591	-	
+src/game/carbody.cpp	1320	e320319348	wrapper	cleared		856	the shipped game does it
+src/game/carbody.cpp	1328	e904a67601	helper-unproven	cleared		-	the shipped game does it
+src/game/carbody.cpp	1336	e904a67601	helper-unproven	fixed	489c4803fd	-	
+src/game/carbody.cpp	1344	e904a67601	helper-unproven	fixed	72ed272bd0	-	
+src/game/carbody.cpp	1346	e904a67601	helper-unproven	fixed	72ed272bd0	-	
+src/game/carbody.cpp	1357	e904a67601	helper-unproven	fixed	9f8f161d5a	-	
+src/game/carbody.cpp	1364	e904a67601	helper-unproven	fixed	489c4803fd	-	
+src/game/carbody.cpp	1433	e904a67601	helper-unproven	fixed	802028e9b7	-	
+src/game/carbody.cpp	1485	cc34863f47	reload-held	fixed	195bb8a9c4	-	
+src/game/carbody.cpp	1497	e904a67601	helper-unproven	fixed	d4dfb237dc	-	
+src/game/carbody.cpp	1503	c42a6183a7	helper-unproven	fixed	aa463fdf3b	-	
+src/game/carbody.cpp	1507	e904a67601	helper-unproven	fixed	5366a7736c	-	
+src/game/carbody.cpp	1513	e904a67601	helper-unproven	fixed	5366a7736c	-	
+src/game/carbody.cpp	1521	e904a67601	helper-unproven	cleared		-	ordinary code
+src/game/carbody.cpp	1529	e904a67601	helper-unproven	cleared		-	a real function
+src/game/carbody.cpp	1547	e320319348	provisional	fixed	4f94c71ba4	-	
+src/game/carbody.cpp	1547	e904a67601	helper-unproven	fixed	2dce2978c3	-	
+src/game/carbody.cpp	1549	e904a67601	helper-unproven	fixed	2dce2978c3	-	
+src/game/carbody.cpp	1605	8fd7e4f3c2	helper-unproven	cleared		1592	a real function
+src/game/carbody.cpp	1629	6351e617db	order-local	fixed	841ebd765c	-	
+src/game/carbody.cpp	1742	de0da689d6	folded-literal	cleared		1734	the shipped game does it
+src/game/carbody.cpp	1747	5b08746249	zero-local	cleared		-	the shipped game does it
+src/game/carbody.cpp	1761	87fc73edf3	backwards-lerp-range	cleared		1746	the shipped game does it
+src/game/carbody.cpp	1903	8fd7e4f3c2	literal-spelled-oddly	fixed	d7466bd3cc	-	
+src/game/carbody.cpp	1923	e320319348	const-ref	fixed	ee93cea75c	-	
+src/game/carbody.cpp	1925	de0da689d6	literal-spelled-oddly+split-decl	fixed	c5b5a663a0 d7466bd3cc	-	
+src/game/carbody.cpp	1934	de0da689d6	folded-literal	fixed	6a99b5c127	-	
+src/game/carbody.cpp	1940	8fd7e4f3c2	addr-cast	cleared		1930	the shipped game does it
+src/game/carbody.cpp	1974	8fd7e4f3c2	addr-cast	cleared		1964	the shipped game does it
+src/game/carbody.cpp	1980	d3c6792aac	one-use-odd	fixed	dd8ca6a247	-	
+src/game/carbody.cpp	2071	5b08746249	zero-local	fixed	083851bc9a	-	
+src/game/carbody.cpp	2098	e320319348	const-ref	fixed	0440fee280	-	
+src/game/carbody.cpp	2136	5b08746249	backwards-codex-read+order-aid	fixed	e36402e2bc	-	
+src/game/carbody.cpp	2178	87fc73edf3	backwards-codex-read	fixed	ccca819573	-	
+src/game/carbody.cpp	2190	de0da689d6	other	cleared		2183	the shipped game does it
+src/game/carbody.cpp	2231	8fd7e4f3c2	comment-admits	cleared		-	the shipped game does it
+src/game/carbody.cpp	2242	3bfd884482	addr-cast+own-object-cast-back	fixed	8cff302e04	-	
+src/game/carbody.cpp	2265	32b232eb91	no-effect	cleared		2251	the shipped game does it
+src/game/carbody.cpp	2286	de0da689d6	folded-literal	fixed	86d8f0147e	-	
+src/game/carbody.cpp	2322	6351e617db	redundant-copy	fixed	841ebd765c	-	
+src/game/carbody.cpp	2347	c42a6183a7	helper-unproven	fixed	2dce2978c3	-	
+src/game/carbody.cpp	2349	e904a67601	helper-unproven	fixed	2cbae3748c	-	
+src/game/carbody.cpp	2390	8fd7e4f3c2	link-name	fixed	32b232eb91	-	
+src/game/carbody.cpp	2405	5b08746249	order-aid	fixed	959e8c6146	-	
+src/game/carbody.cpp	2455	3bfd884482	impossible-local-alias-branch	fixed	bdcfb4916a	-	
+src/game/carbody.cpp	2470	c42a6183a7	self-assign	fixed	e522ab44a8	-	
+src/game/carbody.cpp	2491	c42a6183a7	self-assign	fixed	e522ab44a8	-	
+src/game/carbody.cpp	2545	de0da689d6	folded-literal	cleared		2531	the shipped game does it
+src/game/carbody.cpp	2579	5b08746249	comment-admits+dup-read	fixed	277212ab5b 4a1045b465	-	
+src/game/carbody.cpp	2589	8fd7e4f3c2	addr-cast	cleared		2570	the shipped game does it
+src/game/carbody.cpp	2660	de0da689d6	byte-walker	cleared		-	the shipped game does it
+src/game/carbody.cpp	2742	e320319348	const-ref+one-use-local+one-use-odd	fixed	566289ce2f	-	
+src/game/carbody.cpp	2769	de0da689d6	byte-walk	cleared		2755	the shipped game does it
+src/game/carbody.cpp	2786	de0da689d6	split-decl	fixed	c5b5a663a0	-	
+src/game/carbody.cpp	2812	5b08746249	dead-local	cleared		2731	the shipped game does it
+src/game/carbody.cpp	2842	5b08746249	order-aid	fixed	700a8357af	-	
+src/game/carbody.cpp	2844	de0da689d6	byte-walk	cleared		2830	the shipped game does it
+src/game/carbody.cpp	2920	e904a67601	addr-cast	fixed	8cff302e04	-	
+src/game/carbody.cpp	2925	e904a67601	addr-cast	fixed	e621dba89c	-	
+src/game/carbody.cpp	3026	3bfd884482	constant-built-in-stages	cleared		-	the shipped game does it
+src/game/carbody.cpp	3056	3bfd884482	identity-construction-and-alias	fixed	cbda529cae	-	
+src/game/carbody.cpp	3612	c42a6183a7	pragma	fixed	ed96a5c792	-	
+src/game/carbody.cpp	3716	e904a67601	helper-unproven	fixed	977a2d2172	-	
+src/game/cardmg.cpp	83	1ccdd341af	midfile-include	fixed	023c913f4b	-	
+src/game/cardmg.cpp	95	87fc73edf3	addr-cast	cleared		100	the shipped game does it
+src/game/cardmg.cpp	106	f86a797fa0	helper-unproven	fixed	0bf0034c4c	-	
+src/game/cardmg.cpp	111	40b16fb140	order-helper	fixed	0ee4bd5042	-	
+src/game/cardmg.cpp	257	74495f357a	literal-spelled-oddly	fixed	fe6762852a	-	
+src/game/cardmg.cpp	327	87fc73edf3	cast	cleared		335	the shipped game does it
+src/game/cardmg.cpp	336	32a2617238	one-use-odd	fixed	3fc4bf029e	-	
+src/game/cardmg.cpp	417	87fc73edf3	backwards-codex-try	cleared		425	the shipped game does it
+src/game/cardmg.cpp	431	f86a797fa0	helper-unproven	fixed	cc6e0cc8cf	-	
+src/game/cardmg.cpp	469	f86a797fa0	helper-unproven	fixed	89644ea68d	-	
+src/game/cardmg.cpp	502	74495f357a	needless-copy-of-literal	fixed	ea7f950d66	-	
+src/game/cardmg.cpp	504	c42a6183a7	pragma	fixed	cc6e0cc8cf	-	
+src/game/cardmg.cpp	591	32a2617238	one-use-wrapper	fixed	0b8394cbb6	-	
+src/game/cardmg.cpp	621	87fc73edf3	no-effect	cleared		624	the shipped game does it
+src/game/cardmg.cpp	661	87fc73edf3	addr-cast	fixed	3ded549296	-	
+src/game/cardmg.cpp	757	f86a797fa0	helper-unproven	fixed	142f4eb01a	-	
+src/game/cardmg.cpp	772	f86a797fa0	helper-unproven+scan-missed	fixed	d205179e33 da816e01f7	-	
+src/game/cardmg.cpp	779	c42a6183a7	scan-missed	fixed	5f2f332bd0	-	
+src/game/cardmg.cpp	874	1ccdd341af	odd-cast	cleared		-	the shipped game does it
+src/game/cardmg.cpp	940	87fc73edf3	helper-unproven	cleared		942	a real function
+src/game/cardmg.cpp	956	ea7f950d66	dead-code	cleared		-	the shipped game does it
+src/game/cardmg.cpp	1086	ac41d1a6f9	type	fixed	48ea6260da	-	
+src/game/cardmg.cpp	1124	c42a6183a7	scan-missed	fixed	f86a797fa0	-	
+src/game/cardmg.cpp	1183	ac41d1a6f9	pool-labels	fixed	c4a2f19470	-	
+src/game/cardmg.cpp	1187	f86a797fa0	helper-unproven	fixed	51165dc076	-	
+src/game/carelem.cpp	59	c42a6183a7	helper-unproven	cleared		-	a real function
+src/game/carlights.cpp	62	2d100bf2a3	copied-constant-record	fixed	7b007d1f13	-	
+src/game/carlights.cpp	72	c42a6183a7	helper-unproven	fixed	58bebb909c	-	
+src/game/carlights.cpp	89	b2a47c3fb0	one-use-local	cleared		89	the shipped game does it
+src/game/carlights.cpp	139	6351e617db	scalar-schedule	fixed	32a2617238	-	
+src/game/carlights.cpp	370	6351e617db	copy-type	fixed	841ebd765c	-	
+src/game/carmesh.cpp	13	e7dc3e7ca6	no-effect	cleared		13	the shipped game does it
+src/game/carmodel.cpp	90	3b088d2d37	extern-alias	cleared		90	the shipped game does it
+src/game/carmodel.cpp	170	c42a6183a7	scan-missed	fixed	1cad359102	-	
+src/game/carmodel.cpp	171	c42a6183a7	scan-missed	fixed	1c152e35d9	-	
+src/game/carmodel.cpp	195	e49b44af75	folded-literal	fixed	901665b180	-	
+src/game/carmodel.cpp	252	e49b44af75	one-use-local	cleared		-	the shipped game does it
+src/game/carmodel.cpp	491	48ddbfbf0f	constant-carrier	fixed	f5afe92dbc	-	
+src/game/carmodel.cpp	546	e900bf3301	staging	fixed	9efc68a05a	-	
+src/game/carmodel.cpp	617	3b088d2d37	self-assign	cleared		616	the shipped game does it
+src/game/carmodel.cpp	647	e900bf3301	addr-cast	fixed	de749bbfc4	-	
+src/game/carmodel.cpp	689	3b088d2d37	fake-struct	fixed	e900bf3301	-	
+src/game/carmodel.cpp	730	e49b44af75	odd-cast	fixed	b629b81284	-	
+src/game/carmodel.cpp	908	e900bf3301	dead-store	cleared		911	the shipped game does it
+src/game/carmodel.cpp	948	e49b44af75	folded-literal	fixed	80545a7581	-	
+src/game/carpick.cpp	213	c42a6183a7	helper-unproven	fixed	225df685c4	-	
+src/game/carpick.cpp	220	c42a6183a7	helper-unproven	fixed	225df685c4	-	
+src/game/carpick.cpp	321	c42a6183a7	pragma	cleared		224	the shipped game does it
+src/game/carpick.cpp	362	1ccdd341af	one-use-local	cleared		362	the shipped game does it
+src/game/carpick.cpp	382	a9d1c7c11a	backwards-ui-draw	fixed	e6ef5e8c24	-	
+src/game/carpick.cpp	429	c42a6183a7	pragma	fixed	3e31719c4b	-	
+src/game/carpick.cpp	442	c42a6183a7	pragma	fixed	3e31719c4b	-	
+src/game/carrival.cpp	29	5646aa2e46	data-placement	cleared		29	the shipped game does it
+src/game/carsetup.cpp	18	32a2617238	one-use-odd	fixed	67121917c7	-	
+src/game/carsetup.cpp	47	30d2ea2ea2	odd-arith	fixed	901665b180	-	
+src/game/carsetup.cpp	72	e7dc3e7ca6	literal-spelled-oddly	fixed	30d2ea2ea2	-	
+src/game/carsetup.cpp	82	30d2ea2ea2	one-use-local	fixed	6306c69b79	-	
+src/game/carsetup.cpp	113	e7dc3e7ca6	literal-spelled-oddly	cleared		-	the shipped game does it (nothing plainer to build)
+src/game/carsetup.cpp	114	30d2ea2ea2	odd-arith	fixed	901665b180	-	
+src/game/carsetup.cpp	148	30d2ea2ea2	odd-cast	cleared		-	the shipped game does it
+src/game/carsnd.cpp	23	3dcb6a2a62	pool-labels	fixed	122440ee6e	-	
+src/game/carsnd.cpp	238	4a5c789ff6	identity-lerp	cleared		-	the shipped game does it
+src/game/carsnd.cpp	339	92ec3a0626	self-assign	cleared		339	the shipped game does it
+src/game/carsnd.cpp	352	92ec3a0626	folded-literal	fixed	901665b180	-	
+src/game/carstate.cpp	29	c0b4fb1de6	raw-word	fixed	e6022bd363	-	
+src/game/carstate.cpp	80	5646aa2e46	addr-cast	fixed	072cade59d	-	
+src/game/cartags.cpp	26	c0b4fb1de6	raw-word	cleared		26	the shipped game does it
+src/game/cartags.cpp	125	c0b4fb1de6	other	fixed	1ccdd341af	-	
+src/game/cartags.cpp	139	0fc8eb83b9	literal-spelled-in-odd-way	fixed	fe6762852a	-	
+src/game/caruimod.cpp	22	1519d09a1b	helper-unproven	cleared		-	ordinary code
+src/game/caruimod.cpp	75	3b088d2d37	needless-boolean-temporary	cleared		72	the shipped game does it
+src/game/caruimod.cpp	118	1519d09a1b	helper-unproven	fixed	26064f63ad	-	
+src/game/caruimod.cpp	145	6b2429734f	wrapper	fixed	5ec6ca27ee	-	
+src/game/caruimod.cpp	149	ffbe4ce96c	byte-walker	cleared		144	the shipped game does it
+src/game/caruimod.cpp	260	1519d09a1b	addr-cast	fixed	7c483e578b	-	
+src/game/caruimod.cpp	329	c42a6183a7	scan-missed	fixed	1519d09a1b	-	
+src/game/caruimod.cpp	417	8fd7e4f3c2	helper-unproven	cleared		410	a real function
+src/game/caruimod.cpp	560	ffbe4ce96c	odd-cast	cleared		555	the shipped game does it
+src/game/caruimod.cpp	561	3b088d2d37	one-use-odd	cleared		535	the shipped game does it
+src/game/caruimod.cpp	582	4d63b7e8b8	zero-local	fixed	91e5bdb34a	-	
+src/game/caruimod.cpp	601	ffbe4ce96c	folded-literal	cleared		596	the shipped game does it (nothing plainer to build)
+src/game/caruimod.cpp	622	ffbe4ce96c	split-decl	cleared		617	the shipped game does it
+src/game/caruimod.cpp	658	c42a6183a7	scan-missed	fixed	337421ecbc	-	
+src/game/caruimod.cpp	684	ffbe4ce96c	odd-cast	fixed	62998fdb5f	-	
+src/game/caruimod.cpp	691	1519d09a1b	helper-unproven	fixed	a954de1f30	-	
+src/game/caruimod.cpp	806	1519d09a1b	addr-cast	fixed	a954de1f30	-	
+src/game/caruimod.cpp	811	1519d09a1b	helper-unproven	fixed	26064f63ad	-	
+src/game/caruimod.cpp	826	6351e617db	scratch-alias	fixed	b0e586c190	-	
+src/game/caruimod.cpp	851	ffbe4ce96c	one-use-local	cleared		845	the shipped game does it
+src/game/caruimod.cpp	889	1519d09a1b	helper-unproven	fixed	786375d217	-	
+src/game/caruimod.cpp	910	3b088d2d37	dead-code	cleared		879	the shipped game does it
+src/game/caruimod.cpp	934	4d63b7e8b8	dead-local	cleared		-	the shipped game does it
+src/game/caruimod.cpp	958	8fd7e4f3c2	helper-unproven	fixed	ffbe4ce96c	-	
+src/game/caruimod.cpp	1010	ffbe4ce96c	split-decl	fixed	c5b5a663a0	-	
+src/game/caruimod.cpp	1037	ffbe4ce96c	self-assign	cleared		1033	the shipped game does it
+src/game/caruimod.cpp	1160	ffbe4ce96c	other	fixed	cdb314f407	-	
+src/game/caruimod.cpp	1162	4d63b7e8b8	self-alias	fixed	d2845e36c4	-	
+src/game/caruimod.cpp	1193	1519d09a1b	helper-unproven	fixed	8a989c2ab0	-	
+src/game/catchup.cpp	16	4a187439c7	raw-word	fixed	9c4fc998f4	-	
+src/game/catchup.cpp	22	6351e617db	one-use-forwarder	fixed	fb3e72c702	-	
+src/game/catchup.cpp	90	4a187439c7	one-use-odd	cleared		93	the shipped game does it
+src/game/catchupval.cpp	102	dbb75b79fc	odd-arith	cleared		99	the shipped game does it
+src/game/cenvmap.cpp	38	9904c92c97	prototype	fixed	3eb50419ec	-	
+src/game/cenvmap.cpp	82	c42a6183a7	scan-missed	fixed	337421ecbc	-	
+src/game/cenvmap.cpp	110	8bffc7175a	byte-walk	fixed	c7c6eb04cd	-	
+src/game/cenvmap.cpp	111	a7787b8c8f	backwards-lerp-range	fixed	f2d616b571	-	
+src/game/cenvmap.cpp	176	9904c92c97	folded-literal	fixed	5855114a09	-	
+src/game/cenvmap.cpp	177	9904c92c97	folded-literal	fixed	5855114a09	-	
+src/game/cenvmap.cpp	179	9904c92c97	folded-literal	fixed	5855114a09	-	
+src/game/cenvmap.cpp	181	9904c92c97	folded-literal	fixed	5855114a09	-	
+src/game/cenvmap.cpp	183	9904c92c97	folded-literal	fixed	5855114a09	-	
+src/game/cenvmap.cpp	185	9904c92c97	folded-literal	fixed	5855114a09	-	
+src/game/cenvmap.cpp	194	c42a6183a7	helper-unproven	fixed	848e91f846	-	
+src/game/cenvmap.cpp	227	9904c92c97	one-use-local	fixed	c5b5a663a0	-	
+src/game/cenvmap.cpp	234	9904c92c97	bare-block	fixed	cd2f636eee	-	
+src/game/cenvmap.cpp	320	c42a6183a7	helper-unproven+pragma	fixed	7ce14a29d3 dd2dcb40b4	-	
+src/game/cenvmap.cpp	405	c42a6183a7	pragma	fixed	dd2dcb40b4	-	
+src/game/chalpath.cpp	205	a9d1c7c11a	helper-unproven	cleared		199	a real function
+src/game/chalpath.cpp	323	c42a6183a7	form-unproven	fixed	83556cdd51	-	
+src/game/chalpath.cpp	335	c42a6183a7	form-unproven	fixed	83556cdd51	-	
+src/game/chalpath.cpp	347	c42a6183a7	form-unproven	fixed	203be55134	-	
+src/game/chalpath.cpp	555	c42a6183a7	helper-unproven	fixed	9f7c4c1a62	-	
+src/game/chalpath.cpp	568	a9d1c7c11a	no-effect	cleared		562	the shipped game does it
+src/game/chalpath.cpp	706	c42a6183a7	goto	fixed	7fe272a63b	-	
+src/game/chalpath.cpp	739	c42a6183a7	addr-cast	fixed	68bfa90c5a	-	
+src/game/chalpath.cpp	1065	c42a6183a7	pragma	fixed	46d1382ce6	-	
+src/game/chalpath.cpp	1069	c42a6183a7	this-copy	fixed	90f40ed97b	-	
+src/game/chalpath.cpp	1159	c42a6183a7	this-copy	fixed	90f40ed97b	-	
+src/game/chunks.cpp	199	56d6650a39	redundant-helper-call	fixed	b1d81a62b0	-	
+src/game/chunks.cpp	259	c42a6183a7	form-unproven	fixed	e39b9fe44b	-	
+src/game/chunks.cpp	553	c42a6183a7	addr-cast	fixed	130355d5ca	-	
+src/game/chunks.cpp	700	c42a6183a7	addr-cast	fixed	130355d5ca	-	
+src/game/collisionsound.cpp	46	6b94554578	wrapper	cleared		48	a real function
+src/game/collisionsound.cpp	79	6f1028ae78	link-name	fixed	8c9fba1364	-	
+src/game/collisionsound.cpp	110	fbea4d31bd	invented-type	cleared		110	the shipped game does it
+src/game/collisionsound.cpp	111	6f1028ae78	helper-unproven	fixed	ffbe4ce96c	-	
+src/game/collisionsound.cpp	128	d3c6792aac	one-use-wrapper	fixed	370841216c	-	
+src/game/collisionsound.cpp	154	c42a6183a7	pragma	fixed	ada99d7acc	-	
+src/game/collisionsound.cpp	204	6f1028ae78	other	cleared		198	the shipped game does it
+src/game/collisionsound.cpp	211	4a187439c7	order-and-const-local	fixed	a3839d7981	-	
+src/game/collisionsound.cpp	214	fbea4d31bd	other	fixed	cdb314f407	-	
+src/game/collisionsound.cpp	215	fbea4d31bd	one-use-local	cleared		215	the shipped game does it
+src/game/collisionsound.cpp	248	c42a6183a7	pragma	fixed	0b8ccd628c	-	
+src/game/collisionsound.cpp	278	d3c6792aac	one-use-odd	fixed	8cca5fe588	-	
+src/game/collisionsound.cpp	311	6f1028ae78	link-name	fixed	fbea4d31bd	-	
+src/game/collisionsound.cpp	319	fbea4d31bd	loop-shape	cleared		-	the shipped game does it
+src/game/collisionsound.cpp	324	6f1028ae78	no-effect	fixed	d13e81b6a6	-	
+src/game/collisionsound.cpp	342	c42a6183a7	attribute	fixed	42aaea5972	-	
+src/game/collisionsound.cpp	359	6b94554578	zero-local	fixed	86d42c8786	-	
+src/game/collvol.cpp	107	3dcb6a2a62	byte-walk	cleared		-	the shipped game does it
+src/game/collvol.cpp	159	6351e617db	mixed-view	fixed	bf526ed605	-	
+src/game/collvol.cpp	184	a8e844597d	cast	cleared		183	the shipped game does it
+src/game/collvol.cpp	328	c42a6183a7	helper-unproven	fixed	364b6bc1ad	-	
+src/game/contmenu.cpp	315	c42a6183a7	addr-cast	fixed	de312be758	-	
+src/game/controls.cpp	135	2f02ca356e	helper-unproven	cleared		-	a real function
+src/game/controls.cpp	253	9faa200c19	split-decl	fixed	c5b5a663a0	-	
+src/game/controls.cpp	338	9faa200c19	param-copy	cleared		336	the shipped game does it
+src/game/controls.cpp	373	c42a6183a7	attribute+pragma	fixed	084decabd8	-	
+src/game/controls.cpp	387	f557cf7e96	addr-cast	fixed	b32e1fa1cf	-	
+src/game/controls.cpp	493	cb226b500c	byte-walk	fixed	4ddfebf7eb	-	
+src/game/controls.cpp	508	9faa200c19	narrow-decl-cast	fixed	b11d5c76f2	-	
+src/game/controls.cpp	529	2f02ca356e	order-aid	cleared		518	the shipped game does it
+src/game/controls.cpp	535	cb226b500c	this-copy	fixed	b1b2c97e96	-	
+src/game/corners.cpp	63	721e393c69	const-ref	cleared		63	the shipped game does it
+src/game/corners.cpp	113	a8e844597d	same-source	fixed	7684dcbebc	-	
+src/game/corners.cpp	166	721e393c69	zero-local	fixed	86d42c8786	-	
+src/game/crashmode.cpp	146	a03fa03b94	forwarding-helper	cleared		146	a real function
+src/game/crashmode.cpp	161	e8048ff767	never-called-helper	cleared		156	a real function
+src/game/crashmode.cpp	221	c42a6183a7	helper-unproven	fixed	d10921ba10	-	
+src/game/crashmode.cpp	229	a03fa03b94	odd-arith	cleared		229	the shipped game does it
+src/game/crashmode.cpp	274	b2a47c3fb0	order-aid	cleared		273	the shipped game does it
+src/game/crashmode.cpp	339	b2a47c3fb0	literal-spelled-oddly	fixed	bac33c549c	-	
+src/game/crashmode.cpp	411	c42a6183a7	helper-unproven	fixed	0cf854eaa7	-	
+src/game/credits.cpp	102	6211a39e8c	one-field-record	fixed	16b0b922af	-	
+src/game/credits.cpp	116	c42a6183a7	addr-cast	fixed	d07b4c0d89	-	
+src/game/credits.cpp	215	491e414398	scalar-order	fixed	2a8315dc21	-	
+src/game/credits.cpp	222	16b0b922af	one-use-odd	cleared		216	the shipped game does it
+src/game/credits.cpp	232	ffbe4ce96c	one-use-local	cleared		234	the shipped game does it
+src/game/credits.cpp	233	16b0b922af	helper-unproven	fixed	ffbe4ce96c	-	
+src/game/credits.cpp	251	83556cdd51	duplicate-body	fixed	491e414398	-	
+src/game/credits.cpp	386	16b0b922af	addr-cast	fixed	3ded549296	-	
+src/game/credits.cpp	406	c42a6183a7	attribute	fixed	11b4061f96	-	
+src/game/credits.cpp	429	3f63b6c0d0	redundant-reassign	fixed	6cbad4040f	-	
+src/game/credits.cpp	460	16b0b922af	helper-unproven	cleared		452	a real function
+src/game/credits.cpp	476	16b0b922af	one-use-odd	cleared		471	the shipped game does it
+src/game/crushmaster.cpp	424	bac33c549c	loop-shape	cleared		429	the shipped game does it
+src/game/crushmaster.cpp	482	c42a6183a7	scan-missed	fixed	424a0f745f	-	
+src/game/crushmaster.cpp	592	bac33c549c	folded-literal	fixed	901665b180	-	
+src/game/crushmaster.cpp	630	bac33c549c	forwarding-helper	cleared		641	a real function
+src/game/crushmaster.cpp	710	bac33c549c	odd-cast	cleared		726	the shipped game does it
+src/game/crushmaster.cpp	765	bac33c549c	dead-statement	cleared		781	the shipped game does it
+src/game/crushmaster.cpp	810	c42a6183a7	helper-unproven	cleared		542	a real function
+src/game/crushmaster.cpp	816	c42a6183a7	helper-unproven	fixed	8b2a587d40	-	
+src/game/crushmaster.cpp	821	3f63b6c0d0	bare-block	fixed	1733f9555f	-	
+src/game/crushmaster.cpp	965	c5890176cd	helper-unproven	fixed	2902e8c363	-	
+src/game/crushmaster.cpp	1100	c42a6183a7	helper-unproven	fixed	8815345fd4	-	
+src/game/crushmaster.cpp	1141	c42a6183a7	addr-cast	fixed	6351e617db	-	
+src/game/crushmaster.cpp	1246	bac33c549c	one-use-local	cleared		-	the shipped game does it
+src/game/crushmaster.cpp	1257	531c75e488	one-use-odd	cleared		1263	the shipped game does it
+src/game/crushmaster.cpp	1272	bac33c549c	param-copy	cleared		1300	the shipped game does it
+src/game/crushmaster.cpp	1391	83f0e394c3	wrapper	fixed	7a87ea5f10	-	
+src/game/crushmaster.cpp	1393	83f0e394c3	wrapper	fixed	7a87ea5f10	-	
+src/game/crushmaster.cpp	1578	c42a6183a7	helper-unproven	fixed	37e211de1e	-	
+src/game/crushmaster.cpp	1584	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/crushmaster.cpp	1629	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/crushmaster.cpp	1663	c42a6183a7	addr-cast	fixed	e219064128	-	
+src/game/cscript.cpp	155	92ec3a0626	folded-literal	fixed	80545a7581	-	
+src/game/dashhelper.cpp	487	26c3a171da	dummy	cleared		497	the shipped game does it
+src/game/dashhelper.cpp	512	337f3d4e1f	dead-call	cleared		523	the shipped game does it
+src/game/dashhelper.cpp	522	ccca819573	no-effect	cleared		528	the shipped game does it
+src/game/dashhelper.cpp	611	4b9f3c5cec	folded-literal	fixed	342ebe2692	-	
+src/game/dashhelper.cpp	721	4b9f3c5cec	no-effect	cleared		743	the shipped game does it
+src/game/dashhelper.cpp	737	4b9f3c5cec	odd-arith	cleared		759	the shipped game does it
+src/game/dashhelper.cpp	1147	b2a47c3fb0	backwards-codex-try	fixed	ccca819573	-	
+src/game/dashhelper.cpp	1164	b2a47c3fb0	backwards-codex-try	fixed	ccca819573	-	
+src/game/dashhelper.cpp	1174	4b9f3c5cec	one-use-local	cleared		1226	the shipped game does it
+src/game/dashhelper.cpp	1225	83556cdd51	one-use-odd	fixed	06f00d3c7f	-	
+src/game/dashhelper.cpp	1411	7bb5b441f6	dead-result-field	cleared		1463	the shipped game does it
+src/game/dbglod.cpp	23	c42a6183a7	scan-missed	fixed	337421ecbc	-	
+src/game/dbglod.cpp	32	87fc73edf3	raw-word	fixed	277212ab5b	-	
+src/game/deity.cpp	94	b131fd2e54	folded-literal	fixed	342ebe2692	-	
+src/game/deity.cpp	153	b131fd2e54	split-decl	cleared		154	the shipped game does it
+src/game/deity.cpp	271	f6e097915b	helper-unproven	cleared		-	a real function
+src/game/deity.cpp	340	f5bffd25b6	other	cleared		341	the shipped game does it
+src/game/deity.cpp	360	b131fd2e54	split-decl	cleared		363	the shipped game does it
+src/game/deity.cpp	430	f5bffd25b6	cast	fixed	e6022bd363	-	
+src/game/deity.cpp	509	f6e097915b	comment-admits+form-unproven	cleared		-	the shipped game does it
+src/game/deity.cpp	523	f85874e01c	redundant-reassign	fixed	93263ef265	-	
+src/game/deity.cpp	538	f85874e01c	redundant-reassign	fixed	b04c4d34b8	-	
+src/game/deity.cpp	694	f5bffd25b6	other	fixed	b131fd2e54	-	
+src/game/deity.cpp	740	f6e097915b	pragma	fixed	999185662d	-	
+src/game/deity.cpp	772	f5bffd25b6	other	cleared		770	the shipped game does it
+src/game/deity.cpp	816	b131fd2e54	narrow-decl-cast	fixed	b11d5c76f2	-	
+src/game/deity.cpp	840	f5bffd25b6	no-effect	fixed	3ded549296	-	
+src/game/deity.cpp	1008	f6e097915b	helper-unproven	cleared		-	the shipped game does it
+src/game/deity.cpp	1016	f85874e01c	redundant-arith	cleared		1008	the shipped game does it
+src/game/deity.cpp	1062	f6e097915b	helper-unproven	fixed	175b83d7e0	-	
+src/game/deity.cpp	1098	0c0b2dd696	single-field-local-record	fixed	ac0f1b761a	-	
+src/game/deity.cpp	1221	994aded17c	const-ref	fixed	f6fcdf3b74	-	
+src/game/deity.cpp	1227	f6e097915b	helper-unproven	fixed	f6fcdf3b74	-	
+src/game/deity.cpp	1230	f6e097915b	pragma	cleared		-	the shipped game does it
+src/game/difficulty.cpp	149	6351e617db	compiler-setting	fixed	ccadc03db9	-	
+src/game/discerr.cpp	133	dfe3e78646	odd-arith	fixed	620becc189	-	
+src/game/driver.cpp	43	fc5bf5da51	type	fixed	e43c5877b5	-	
+src/game/driver.cpp	50	cb226b500c	byte-walk	fixed	4ddfebf7eb	-	
+src/game/driver.cpp	583	c42a6183a7	pragma	fixed	17a6f957f7	-	
+src/game/drivmod.cpp	91	a8e844597d	helper-unproven	cleared		90	a real function
+src/game/drivmod.cpp	121	cdf335a36a	dead-statement+plain-copy	fixed	53d3c917c8	-	
+src/game/drivmod.cpp	158	c42a6183a7	gen-helper	fixed	4081077bf0	-	
+src/game/drivmod.cpp	419	a8e844597d	comment-admits	fixed	30d2ea2ea2	-	
+src/game/drivmod.cpp	426	a8e844597d	other	fixed	3ded549296	-	
+src/game/drivmod.cpp	435	6351e617db	variable-reuse	cleared		-	the shipped game does it
+src/game/drivmod.cpp	453	a8e844597d	one-use-odd	fixed	ea125aa3df	-	
+src/game/drivmod.cpp	465	a8e844597d	other	cleared		459	the shipped game does it
+src/game/drivmod.cpp	477	c42a6183a7	helper-unproven	fixed	a0012e4a70	-	
+src/game/drivmod.cpp	479	c42a6183a7	helper-unproven	fixed	e39b9fe44b	-	
+src/game/drivmod.cpp	534	c42a6183a7	addr-cast	fixed	33b118dba4	-	
+src/game/drivmod.cpp	560	6351e617db	reference-aliases	fixed	19e3d35651	-	
+src/game/drivmod.cpp	744	c42a6183a7	addr-cast+scan-missed	fixed	4081077bf0	-	
+src/game/drivmod.cpp	745	c42a6183a7	addr-cast	fixed	4081077bf0	-	
+src/game/drivmod.cpp	746	c42a6183a7	addr-cast	fixed	4081077bf0	-	
+src/game/drone.cpp	26	caf1d21db9	link-name	fixed	8c9fba1364	-	
+src/game/drone.cpp	221	caf1d21db9	comment-admits	fixed	1ccdd341af	-	
+src/game/drone.cpp	323	caf1d21db9	addr-cast	cleared		312	the shipped game does it
+src/game/drone.cpp	479	1ccdd341af	one-use-local	cleared		475	the shipped game does it
+src/game/drone.cpp	483	83556cdd51	one-use-odd	fixed	d761907472	-	
+src/game/drone.cpp	484	1ccdd341af	other	cleared		480	the shipped game does it
+src/game/drone.cpp	520	1ccdd341af	other	cleared		516	the shipped game does it
+src/game/drone.cpp	545	1ccdd341af	split-decl	cleared		541	the shipped game does it
+src/game/drone.cpp	570	88de9856b7	param-alias	cleared		518	the shipped game does it
+src/game/drone.cpp	609	caf1d21db9	cast+odd-cast	cleared		601	the shipped game does it
+src/game/drone.cpp	653	c42a6183a7	helper-unproven	fixed	51892f7614	-	
+src/game/drone.cpp	658	c42a6183a7	helper-unproven	fixed	51892f7614	-	
+src/game/drone.cpp	692	c42a6183a7	helper-unproven	fixed	cba40be310	-	
+src/game/drone.cpp	705	c42a6183a7	helper-unproven	fixed	311512ed52	-	
+src/game/drone.cpp	719	c42a6183a7	helper-unproven	fixed	2024cdad43	-	
+src/game/drone.cpp	747	c42a6183a7	helper-unproven	cleared		-	a real function
+src/game/drone.cpp	1018	c42a6183a7	const-if	cleared		746	the shipped game does it
+src/game/drsurf.cpp	212	de0da689d6	split-decl	fixed	c5b5a663a0	-	
+src/game/drsurf.cpp	333	cdf335a36a	param-alias	cleared		313	the shipped game does it
+src/game/drsurf.cpp	354	b66836b7bc	backwards-vec3	fixed	b9c66ee4d3	-	
+src/game/drsurf.cpp	365	c42a6183a7	helper-unproven	fixed	5593d50a49	-	
+src/game/drsurf.cpp	439	8fd7e4f3c2	one-use-odd	fixed	ea125aa3df	-	
+src/game/drsurf.cpp	448	c42a6183a7	helper-unproven	fixed	5593d50a49	-	
+src/game/drsurf.cpp	504	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/drsurf.cpp	514	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/drsurf.cpp	590	de0da689d6	loop-shape	cleared		-	the shipped game does it
+src/game/drsurf.cpp	603	4b475c813e	raw-float-ptr-alias	fixed	eebd41ee3f	-	
+src/game/drsurf.cpp	715	c42a6183a7	helper-unproven	fixed	68bfa90c5a	-	
+src/game/drsurf.cpp	925	8fd7e4f3c2	literal-spelled-oddly	fixed	de0da689d6	-	
+src/game/drsurf.cpp	941	8fd7e4f3c2	addr-cast	fixed	d13e81b6a6	-	
+src/game/drsurf.cpp	945	de0da689d6	odd-cast	cleared		934	the shipped game does it
+src/game/drsurf.cpp	952	8fd7e4f3c2	raw-word	fixed	4328f8aba5	-	
+src/game/drsurf.cpp	958	c4a2f19470	one-use-odd	fixed	7282793d0e	-	
+src/game/drsurf.cpp	972	4b475c813e	typed-byte-offset	fixed	b66836b7bc	-	
+src/game/drsurf.cpp	975	c42a6183a7	helper-unproven	fixed	97acafcd2b	-	
+src/game/drsurf.cpp	1258	8fd7e4f3c2	comment-admits	fixed	d13e81b6a6	-	
+src/game/drsurf.cpp	1285	c42a6183a7	asm+register	fixed	b0fdb63478	-	
+src/game/drsurf.cpp	1292	c42a6183a7	helper-unproven	cleared		-	a real function
+src/game/drsurf.cpp	1313	c42a6183a7	helper-unproven	fixed	4a37ace1b5	-	
+src/game/drsurf.cpp	1384	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/drsurf.cpp	1385	c42a6183a7	gen-helper	cleared		-	the shipped game does it
+src/game/drtex.cpp	33	2f02ca356e	link-name	fixed	d13e81b6a6	-	
+src/game/drtex.cpp	81	c42a6183a7	scan-missed	fixed	337421ecbc	-	
+src/game/drtex.cpp	114	d13e81b6a6	odd-arith	cleared		114	the shipped game does it
+src/game/drtex.cpp	161	d13e81b6a6	split-decl	cleared		161	the shipped game does it
+src/game/drtex.cpp	193	6351e617db	odd-cast	fixed	a4dc32d25d	-	
+src/game/drtex.cpp	202	d13e81b6a6	odd-arith	fixed	620becc189	-	
+src/game/drtex.cpp	348	c42a6183a7	helper-unproven	fixed	e9b239e372	-	
+src/game/drtex.cpp	350	c42a6183a7	helper-unproven	fixed	5790212487	-	
+src/game/drtex.cpp	386	c42a6183a7	helper-unproven	fixed	d346565775	-	
+src/game/drtex.cpp	474	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/drtex.cpp	485	c42a6183a7	pragma	cleared		432	the shipped game does it
+src/game/drtex.cpp	639	c4a2f19470	one-use-odd	cleared		-	the shipped game does it
+src/game/efxman.cpp	59	7d9f6a65f2	fake-struct	fixed	13fd66d3f8	-	
+src/game/efxman.cpp	304	c42a6183a7	scan-missed	fixed	c8903be758	-	
+src/game/efxman.cpp	304	c8903be758	helper-unproven+scan-missed	fixed	337421ecbc	-	
+src/game/engsnd.cpp	158	c42a6183a7	helper-unproven	fixed	2f866e240b	-	
+src/game/engsnd.cpp	195	4b475c813e	odd-arith	cleared		155	the shipped game does it
+src/game/engsnd.cpp	202	c42a6183a7	helper-unproven	cleared		148	a real function
+src/game/engsnd.cpp	204	4b475c813e	one-use-odd	cleared		164	the shipped game does it
+src/game/eve.cpp	91	f4e49a3b21	dummy	cleared		91	the shipped game does it
+src/game/event.cpp	73	39186c1b9a	odd-cast	cleared		73	the shipped game does it
+src/game/eventpath.cpp	937	c42a6183a7	pragma	fixed	3a9d3a9834	-	
+src/game/evpath.cpp	73	c42a6183a7	gen-helper	fixed	96dcb9cd82	-	
+src/game/evpath.cpp	300	87fc73edf3	addr-cast	cleared		304	the shipped game does it
+src/game/evpath.cpp	316	87fc73edf3	other	fixed	c77ac05789	-	
+src/game/evpath.cpp	379	c42a6183a7	form-unproven+pragma	fixed	902a3260ef	-	
+src/game/evpath.cpp	520	c42a6183a7	helper-unproven+scan-missed	fixed	8cfbe047c2	-	
+src/game/evpath.cpp	759	6351e617db	duplicate-helper	fixed	83556cdd51	-	
+src/game/evpath.cpp	1069	c42a6183a7	helper-unproven	cleared		903	a real function
+src/game/evpath.cpp	1245	87fc73edf3	helper-unproven	fixed	d13e81b6a6	-	
+src/game/evpath.cpp	1250	c42a6183a7	helper-unproven	fixed	25b54f432b	-	
+src/game/evpath.cpp	1437	c42a6183a7	this-copy	fixed	8bdfdd543a	-	
+src/game/evpath.cpp	1476	83f0e394c3	wrapper	cleared		-	a real function
+src/game/evpath.cpp	1541	c42a6183a7	this-copy	fixed	8bdfdd543a	-	
+src/game/evpath.cpp	1597	c77ac05789	self-assign	cleared		1598	the shipped game does it
+src/game/evpath.cpp	1697	c42a6183a7	this-copy	fixed	8bdfdd543a	-	
+src/game/evpath.cpp	1725	c42a6183a7	this-copy	fixed	8bdfdd543a	-	
+src/game/fabric.cpp	281	c42a6183a7	helper-unproven	fixed	60e99160b2	-	
+src/game/fabric.cpp	285	c42a6183a7	addr-cast	fixed	60e99160b2	-	
+src/game/fabric.cpp	362	60e99160b2	helper-unproven	fixed	8b791b76b7	-	
+src/game/fabric.cpp	367	60e99160b2	helper-unproven	cleared		-	a real function
+src/game/fabric.cpp	495	24d2fb9642	split-decl	fixed	c5b5a663a0	-	
+src/game/fabric.cpp	540	ad541ed973	one-use-odd	fixed	ea125aa3df	-	
+src/game/fabric.cpp	570	caaaf86738	one-use-odd	fixed	3a9559367e	-	
+src/game/fabric.cpp	626	24d2fb9642	split-decl	cleared		623	the shipped game does it
+src/game/fabric.cpp	656	60e99160b2	addr-cast	fixed	cd4711393f	-	
+src/game/fabric.cpp	685	60e99160b2	backwards-ui-draw+helper-unproven	fixed	ad541ed973 cd493cb1ed	-	
+src/game/fabric.cpp	726	24d2fb9642	odd-cast	fixed	8ac956f17d	-	
+src/game/fabric.cpp	859	24d2fb9642	byte-walker	fixed	8ac956f17d	-	
+src/game/faninfo.cpp	24	32b232eb91	narrow-decl-cast	fixed	bb4802e3e2	-	
+src/game/faninfo.cpp	29	2f02ca356e	helper-unproven	fixed	32b232eb91	-	
+src/game/faninfo.cpp	73	32b232eb91	hand-byteswap	fixed	485736639e	-	
+src/game/faninfo.cpp	161	32b232eb91	split-decl	fixed	c5b5a663a0	-	
+src/game/faninfo.cpp	162	c42a6183a7	one-use-odd+pragma	fixed	58afaf031e 9e2ff2132b	-	
+src/game/faninfo.cpp	175	6351e617db	one-use-odd	fixed	574c2b93f9	-	
+src/game/faninfo.cpp	186	6351e617db	one-use-odd	fixed	9e2ff2132b	-	
+src/game/faninfo.cpp	215	2f02ca356e	no-effect	cleared		195	the shipped game does it
+src/game/faninfo.cpp	221	32b232eb91	odd-arith	cleared		211	the shipped game does it
+src/game/faninfo.cpp	222	f4e49a3b21	compile-time-constant-built-in	cleared		214	the shipped game does it
+src/game/filecd.cpp	86	c42a6183a7	pragma	cleared		32	the shipped game does it
+src/game/filecd.cpp	99	e8048ff767	always-false-flag-in-loop	cleared		83	the shipped game does it
+src/game/filecd.cpp	118	c42a6183a7	helper-unproven	fixed	3849639631	-	
+src/game/filecd.cpp	215	b459a537e0	link-name	cleared		-	the shipped game does it
+src/game/filecd.cpp	266	c42a6183a7	one-use-wrappers+pragma	fixed	555580489e 8815345fd4	-	
+src/game/fire.cpp	655	f4e49a3b21	unused-helper-to-pin-float-con	cleared		675	the shipped game does it
+src/game/fire.cpp	731	f5bffd25b6	other	cleared		771	the shipped game does it
+src/game/fire.cpp	911	f5bffd25b6	helper-unproven	cleared		969	a real function
+src/game/fire.cpp	1019	f5bffd25b6	cast	cleared		-	the shipped game does it
+src/game/fire.cpp	1021	c42a6183a7	tag	fixed	4da7355b1a	-	
+src/game/fire.cpp	1078	c42a6183a7	addr-cast	fixed	38f6bc337c	-	
+src/game/fire.cpp	1135	c42a6183a7	addr-cast	fixed	38f6bc337c	-	
+src/game/fire.cpp	1221	c42a6183a7	helper-unproven	fixed	e3eb999dd1	-	
+src/game/fire.cpp	1384	6351e617db	helper-unproven+one-use-wrapper	fixed	68018a9b5f	-	
+src/game/fire.cpp	1397	6351e617db	redundant-branch	cleared		1354	the shipped game does it
+src/game/fire.cpp	1405	9c4fc998f4	split-decl	cleared		1521	the shipped game does it
+src/game/fire.cpp	1419	c42a6183a7	helper-unproven	fixed	6e7b3311d8	-	
+src/game/flipbook.cpp	54	1a2446519b	forwarding-helper	cleared		54	a real function
+src/game/flipbook.cpp	59	f1a3a8e1d9	type	fixed	f45a050eaa	-	
+src/game/flipbook.cpp	156	5b3d6d01cb	own-type-cast	fixed	d4fddfe960	-	
+src/game/flipbook.cpp	207	a8e844597d	backwards-color-pack	fixed	72bf490d08	-	
+src/game/flipbook.cpp	216	1a2446519b	folded-literal	fixed	342ebe2692	-	
+src/game/flipbook.cpp	268	72bf490d08	other	cleared		268	the shipped game does it
+src/game/flipbook.cpp	311	83556cdd51	one-use-odd	fixed	d8562376cf	-	
+src/game/flipbook.cpp	317	72bf490d08	addr-cast	fixed	1a2446519b	-	
+src/game/flipbook.cpp	401	c42a6183a7	addr-cast	fixed	0212cd3a93	-	
+src/game/frname.cpp	32	1ccdd341af	narrow-decl-cast	cleared		32	the shipped game does it
+src/game/frname.cpp	36	1ccdd341af	midfile-include	fixed	2fa37b7199	-	
+src/game/frname.cpp	67	f788970b88	addr-cast	fixed	8c323c2098	-	
+src/game/frname.cpp	168	3f63b6c0d0	needless-temporary-alias	fixed	f788970b88	-	
+src/game/frname.cpp	170	1ccdd341af	one-use-local	cleared		168	the shipped game does it
+src/game/frname.cpp	266	a9d1c7c11a	backwards-ui-draw	fixed	e6ef5e8c24	-	
+src/game/fxseq.cpp	32	c42a6183a7	helper-unproven	fixed	4fca0b864b	-	
+src/game/fxseq.cpp	99	2f02ca356e	other	cleared		99	the shipped game does it
+src/game/fxseq.cpp	111	3c09774862	const-ref	fixed	570767acea	-	
+src/game/gameloop.cpp	66	96c8aefc9b	other	cleared		-	the shipped game does it
+src/game/gameloop.cpp	293	c42a6183a7	scan-missed	fixed	935820890a	-	
+src/game/gameloop.cpp	410	6351e617db	function-cast	fixed	841ebd765c	-	
+src/game/gameloop.cpp	432	96c8aefc9b	other	cleared		432	the shipped game does it
+src/game/gameloop.cpp	645	96c8aefc9b	addr-cast	cleared		645	the shipped game does it
+src/game/gameloop.cpp	652	f4e49a3b21	redundant-condition	cleared		674	the shipped game does it
+src/game/gameloop.cpp	720	96c8aefc9b	odd-arith	cleared		720	the shipped game does it
+src/game/gameloop.cpp	818	f4e49a3b21	constant-built-in-stages	cleared		846	the shipped game does it
+src/game/gameloop.cpp	862	96c8aefc9b	other	cleared		862	the shipped game does it
+src/game/garage.cpp	39	caf1d21db9	comment-admits	cleared		-	the shipped game does it
+src/game/garage.cpp	106	caf1d21db9	helper-unproven	fixed	ffbe4ce96c	-	
+src/game/garage.cpp	114	caf1d21db9	other	fixed	ffbe4ce96c	-	
+src/game/garage.cpp	156	a343be74e7	gen-helper	fixed	c2543b78dd	-	
+src/game/garage.cpp	313	caf1d21db9	helper-unproven	cleared		348	a real function
+src/game/garage.cpp	328	0ef418541b	helper-unproven+wrapper	fixed	d8ab72405c	-	
+src/game/garage.cpp	386	a343be74e7	addr-cast	cleared		342	the shipped game does it
+src/game/garage.cpp	389	c42a6183a7	scan-missed	cleared		344	the shipped game does it
+src/game/garage.cpp	458	caf1d21db9	helper-unproven	fixed	70287e4688	-	
+src/game/garage.cpp	619	627a3c4a67	redundant-reassign	cleared		609	the shipped game does it
+src/game/garage.cpp	756	627a3c4a67	split-decl	fixed	c5b5a663a0	-	
+src/game/garage.cpp	859	32a2617238	duplicate-body+one-use-odd	fixed	b0714a80fa	-	
+src/game/garage.cpp	901	a9d1c7c11a	backwards-color-pack	fixed	4406e0b00d	-	
+src/game/garage.cpp	923	627a3c4a67	odd-arith	cleared		913	the shipped game does it
+src/game/garage.cpp	984	c42a6183a7	this-copy	fixed	a343be74e7	-	
+src/game/garage.cpp	1076	caf1d21db9	comment-admits	cleared		-	the shipped game does it
+src/game/garage.cpp	1087	6351e617db	one-field-struct	fixed	4b9ded911c	-	
+src/game/garage.cpp	1158	c42a6183a7	this-copy	fixed	a343be74e7	-	
+src/game/garage.cpp	1218	c42a6183a7	this-copy	fixed	a343be74e7	-	
+src/game/garage.cpp	1258	c42a6183a7	this-copy	fixed	a343be74e7	-	
+src/game/garagetweak.cpp	147	c42a6183a7	pragma	fixed	53dd4c1dc3	-	
+src/game/gart.cpp	33	4b9f3c5cec	helper	cleared		40	a real function
+src/game/gart.cpp	296	83556cdd51	one-use-forwarder	fixed	175727153b	-	
+src/game/gart.cpp	307	26c3a171da	param-alias	fixed	88529c5d55	-	
+src/game/gback.cpp	39	226d22c350	storage-type-pun	fixed	b706e6ed7c	-	
+src/game/gback.cpp	76	226d22c350	one-pass-loop	cleared		79	the shipped game does it
+src/game/gback.cpp	254	c42a6183a7	attribute	cleared		-	the shipped game does it
+src/game/glare.cpp	15	c42a6183a7	helper-unproven	fixed	d94a3673a0	-	
+src/game/glare.cpp	103	4799724bda	assignment-in-loop-condition	cleared		108	the shipped game does it
+src/game/glare.cpp	237	c42a6183a7	helper-unproven	fixed	d94a3673a0	-	
+src/game/glare.cpp	248	39186c1b9a	raw-word	fixed	e6022bd363	-	
+src/game/gmat.cpp	40	30d2ea2ea2	prototype	cleared		35	the shipped game does it
+src/game/gmat.cpp	59	81091d4023	literal-spelled-oddly	fixed	30d2ea2ea2	-	
+src/game/gmat.cpp	127	9477378ea5	base-call	cleared		120	the shipped game does it
+src/game/gmat.cpp	146	81091d4023	no-effect	cleared		141	the shipped game does it
+src/game/gmat.cpp	348	9a1565432b	own-base-cast	fixed	9477378ea5	-	
+src/game/gmat.cpp	379	c42a6183a7	helper-unproven	cleared		259	a real function
+src/game/gmat.cpp	420	30d2ea2ea2	odd-arith	cleared		418	the shipped game does it
+src/game/gmat.cpp	504	9477378ea5	byte-walk	fixed	2042e834c9	-	
+src/game/gmat.cpp	627	994aded17c	byte-walk	fixed	4172d3bfa4	-	
+src/game/gmat.cpp	650	994aded17c	const-ref	fixed	4172d3bfa4	-	
+src/game/gndtex.cpp	106	c42a6183a7	scan-missed	fixed	337421ecbc	-	
+src/game/gndtex.cpp	469	96c8aefc9b	odd-arith	fixed	70287e4688	-	
+src/game/gndtex.cpp	576	96c8aefc9b	cast	cleared		575	the shipped game does it
+src/game/gndtex.cpp	669	96c8aefc9b	forwarding-helper	cleared		668	a real function
+src/game/gndtex.cpp	700	cb107e2e81	pragma	fixed	b0e383e3c8	-	
+src/game/gradesched.cpp	25	c0b4fb1de6	invented-type	fixed	c5b5a663a0	-	
+src/game/graf.cpp	94	6351e617db	class-view	fixed	1de26edca1	-	
+src/game/graf.cpp	159	c42a6183a7	scan-missed	fixed	45d9c523be	-	
+src/game/graf.cpp	220	4a187439c7	address-of-member-index	fixed	d66c86d6f4	-	
+src/game/graf.cpp	274	c42a6183a7	pragma	fixed	c1ead95d7c	-	
+src/game/graf.cpp	507	cea6126873	raw-word	fixed	9c4fc998f4	-	
+src/game/graf.cpp	512	cea6126873	other	fixed	277212ab5b	-	
+src/game/ground.cpp	88	6e37e7aefa	reverse-zyx-read-first	fixed	1476b4878c	-	
+src/game/groundvis.cpp	12	c42a6183a7	scan-missed	fixed	357eb91c67	-	
+src/game/groundvis.cpp	69	82bcb36910	link-name	cleared		72	the shipped game does it
+src/game/groundvis.cpp	238	82bcb36910	helper-unproven	cleared		-	a real function
+src/game/groundvis.cpp	245	c4a2f19470	one-use-odd	cleared		-	the shipped game does it
+src/game/groundvis.cpp	269	83f0e394c3	const-ref	fixed	805da49f2a	-	
+src/game/groundvis.cpp	283	c42a6183a7	helper-unproven	fixed	bd22ab4a5e	-	
+src/game/groundvis.cpp	418	a9d688aaf8	loop-shape	fixed	6ac980027d	-	
+src/game/groundvis.cpp	515	82a65e51a4	constant-built-in-stages	fixed	74e73d6439	-	
+src/game/groundvis.cpp	616	82bcb36910	helper-unproven	cleared		614	a real function
+src/game/groundvis.cpp	622	82bcb36910	helper-unproven	fixed	a9d688aaf8	-	
+src/game/groundvis.cpp	629	83f0e394c3	order-helper	cleared		-	ordinary code
+src/game/groundvis.cpp	657	a9d688aaf8	folded-literal	fixed	80545a7581	-	
+src/game/groundvis.cpp	666	82bcb36910	other	fixed	4f068bdfa7	-	
+src/game/groundvis.cpp	682	a9d688aaf8	dead-statement	cleared		680	the shipped game does it
+src/game/groundvis.cpp	686	82bcb36910	no-effect	cleared		675	the shipped game does it
+src/game/groundvis.cpp	706	a9d688aaf8	odd-arith	cleared		704	the shipped game does it
+src/game/groundvis.cpp	715	82bcb36910	other	fixed	3ded549296	-	
+src/game/groundvis.cpp	804	a9d688aaf8	odd-arith	cleared		802	the shipped game does it
+src/game/groundvis.cpp	831	82bcb36910	cast	cleared		816	the shipped game does it
+src/game/gtext.cpp	60	cc34863f47	helper-unproven	cleared		60	a real function
+src/game/gtext.cpp	66	cee268bd60	helper-unproven	fixed	e8ab82fc3d	-	
+src/game/gtext.cpp	131	cc34863f47	addr-cast	fixed	a9d688aaf8	-	
+src/game/gtext.cpp	135	994aded17c	const-ref	fixed	1f9e1e4d60	-	
+src/game/gtext.cpp	215	cee268bd60	helper-unproven+scan-missed	fixed	337421ecbc	-	
+src/game/gtext.cpp	278	cc34863f47	other	cleared		-	the shipped game does it
+src/game/gtext.cpp	329	c42a6183a7	forwarding-helper+helper-unproven	fixed	6ac980027d cee268bd60	-	
+src/game/gtext.cpp	338	c42a6183a7	scan-missed	fixed	cee268bd60	-	
+src/game/gtext.cpp	347	c4a2f19470	one-use-odd	fixed	de0e2dfbf0	-	
+src/game/gtext.cpp	372	cc34863f47	other	cleared		352	the shipped game does it
+src/game/gtext.cpp	395	a9d688aaf8	split-decl	cleared		401	the shipped game does it
+src/game/gtext.cpp	398	994aded17c	const-ref	fixed	e422e52248	-	
+src/game/gtext.cpp	421	cee268bd60	helper-unproven	fixed	c10f51ae1e	-	
+src/game/gtext.cpp	658	994aded17c	const-ref	fixed	de0e2dfbf0	-	
+src/game/gtext.cpp	735	cee268bd60	helper-unproven	cleared		-	the shipped game does it
+src/game/gtext.cpp	790	3ded549296	no-effect	cleared		777	the shipped game does it
+src/game/gtext.cpp	810	cee268bd60	helper-unproven	fixed	bad9f37238	-	
+src/game/gtext.cpp	921	c42a6183a7	pragma	fixed	f935629034	-	
+src/game/gtext.cpp	1024	cc34863f47	one-use-odd	cleared		1025	the shipped game does it
+src/game/gtext.cpp	1026	a9d688aaf8	invented-type	cleared		1054	the shipped game does it
+src/game/gtext.cpp	1184	cee268bd60	helper-unproven	cleared		-	the shipped game does it
+src/game/gtext.cpp	1187	cee268bd60	helper-unproven	fixed	f8df9166c6	-	
+src/game/gx.cpp	72	8fd7e4f3c2	link-name	fixed	d13e81b6a6	-	
+src/game/gx.cpp	251	8fd7e4f3c2	raw-word	fixed	9c4fc998f4	-	
+src/game/gx.cpp	305	c42a6183a7	scan-missed	fixed	337421ecbc	-	
+src/game/gx.cpp	668	8fd7e4f3c2	other	cleared		672	the shipped game does it
+src/game/gx.cpp	948	c42a6183a7	pragma	fixed	007382cffa	-	
+src/game/gx.cpp	986	9c4fc998f4	one-use-local	cleared		1016	the shipped game does it
+src/game/gx.cpp	1046	d13e81b6a6	no-effect	cleared		1076	the shipped game does it
+src/game/gx.cpp	1100	c42a6183a7	addr-cast	fixed	6dd4a4fc7f	-	
+src/game/gx.cpp	1101	c42a6183a7	addr-cast	fixed	a4e56bc3ab	-	
+src/game/gx.cpp	1114	c42a6183a7	addr-cast	fixed	6dd4a4fc7f	-	
+src/game/gx.cpp	1115	c42a6183a7	addr-cast	fixed	a4e56bc3ab	-	
+src/game/gx.cpp	1246	9c4fc998f4	addr-cast+odd-cast	fixed	b11d5c76f2	-	
+src/game/gx.cpp	1330	9c4fc998f4	folded-literal	fixed	901665b180	-	
+src/game/gx.cpp	1492	c42a6183a7	helper-unproven	fixed	9419994e28	-	
+src/game/gx.cpp	1495	c42a6183a7	helper-unproven	fixed	607060220f	-	
+src/game/gx.cpp	1518	226d22c350	unnecessary-local-alias	fixed	6457e1ecf3	-	
+src/game/gx.cpp	1521	8fd7e4f3c2	one-use-odd	cleared		1563	the shipped game does it
+src/game/gx.cpp	1635	c42a6183a7	addr-cast	fixed	012ea1bf1f	-	
+src/game/gx.cpp	1651	c42a6183a7	helper-unproven	fixed	aa1114e887	-	
+src/game/gx.cpp	1668	c42a6183a7	helper-unproven	fixed	aa1114e887	-	
+src/game/gx.cpp	1837	c42a6183a7	pragma	fixed	94ce91ed0e	-	
+src/game/gxcanvas.cpp	38	6f1028ae78	helper	cleared		38	a real function
+src/game/gxcanvas.cpp	56	c42a6183a7	scan-missed	fixed	337421ecbc	-	
+src/game/gxcanvas.cpp	84	c42a6183a7	attribute	fixed	21f2984be2	-	
+src/game/gxcanvas.cpp	265	6f1028ae78	helper-unproven	cleared		268	a real function
+src/game/gxcanvas.cpp	410	6f1028ae78	no-effect	cleared		418	the shipped game does it
+src/game/gxcanvas.cpp	517	ec11be9851	trivial-deref-helper	fixed	a4fab85990	-	
+src/game/gxcanvas.cpp	585	a4fab85990	backwards-color-pack	fixed	f2d616b571	-	
+src/game/gxcanvas.cpp	601	a4fab85990	backwards-color-pack	fixed	f2d616b571	-	
+src/game/gxcanvas.cpp	633	6f1028ae78	helper-unproven	cleared		644	a real function
+src/game/gxcanvas.cpp	637	a4fab85990	backwards-color-pack	fixed	f2d616b571	-	
+src/game/gxcanvas.cpp	658	a4fab85990	backwards-color-pack	fixed	f2d616b571	-	
+src/game/gxcanvas.cpp	663	6f1028ae78	addr-cast	cleared		676	the shipped game does it
+src/game/heightfld.cpp	15	c42a6183a7	scan-missed	fixed	00c101dc4f	-	
+src/game/heightfld.cpp	143	dcf95226af	one-use-local	cleared		-	the shipped game does it
+src/game/heightfld.cpp	183	fc5bf5da51	wrapper	fixed	c435ecd855	-	
+src/game/heightfld.cpp	227	a7787b8c8f	backwards-spline	cleared		226	the shipped game does it
+src/game/heightfld.cpp	238	c42a6183a7	helper-unproven	fixed	c435ecd855	-	
+src/game/heightfld.cpp	261	c42a6183a7	helper-unproven	fixed	c435ecd855	-	
+src/game/heightfld.cpp	278	fc5bf5da51	const-ref	fixed	a6bb13f488	-	
+src/game/heightfld.cpp	302	c4a2f19470	one-use-forwarder	fixed	bc2d5d0092	-	
+src/game/heightfld.cpp	306	c42a6183a7	scan-missed	cleared		-	the shipped game does it
+src/game/heightfld.cpp	377	c42a6183a7	helper-unproven+pragma	fixed	22d20e3786 44f7c66890	-	
+src/game/heightfld.cpp	401	dcf95226af	folded-literal	fixed	80545a7581	-	
+src/game/heightfld.cpp	411	dcf95226af	named-new-delete	fixed	b11d5c76f2	-	
+src/game/heightfld.cpp	581	a7787b8c8f	addr-cast	fixed	3ded549296	-	
+src/game/heightfld.cpp	590	a7787b8c8f	no-effect	cleared		595	the shipped game does it
+src/game/heightfld.cpp	594	c42a6183a7	helper-unproven+one-use-body	fixed	0418e56e14 909f51a899	-	
+src/game/idealline.cpp	40	83f0e394c3	wrapper	fixed	e15158125c	-	
+src/game/idealline.cpp	170	f6e097915b	helper-unproven	fixed	e283302637	-	
+src/game/idealline.cpp	203	c42a6183a7	pragma	fixed	56cb74f34e	-	
+src/game/idealline.cpp	204	4fc2760028	dead-statement	cleared		204	the shipped game does it
+src/game/idealline.cpp	321	1a669cf7d6	pointer-switch	fixed	463a616259	-	
+src/game/idealline.cpp	394	6f1028ae78	no-effect	cleared		396	the shipped game does it
+src/game/idealline.cpp	432	4fc2760028	other	cleared		432	the shipped game does it
+src/game/idealline.cpp	454	f6e097915b	helper-unproven	fixed	d333fa0bab	-	
+src/game/idealline.cpp	503	4fc2760028	other	cleared		503	the shipped game does it
+src/game/idealline.cpp	540	4fc2760028	forwarding-helper	cleared		540	a real function
+src/game/idealres.cpp	28	6f1028ae78	other	cleared		29	the shipped game does it
+src/game/idealres.cpp	40	065ec0cba7	address-of-member-index	fixed	6c315504e5	-	
+src/game/idealres.cpp	76	6f1028ae78	addr-cast	cleared		78	the shipped game does it
+src/game/idealres.cpp	125	4fc2760028	other	cleared		126	the shipped game does it
+src/game/idealres.cpp	252	5bc683dcbe	one-use-odd	fixed	c9898db205	-	
+src/game/idealres.cpp	359	82a65e51a4	pointer-used-as-integer	fixed	e52dbf7e5c	-	
+src/game/ilresmgr.cpp	119	24d2fb9642	invented-type	cleared		113	the shipped game does it
+src/game/ilresmgr.cpp	205	c42a6183a7	helper-unproven	cleared		-	a real function
+src/game/ilresmgr.cpp	230	6351e617db	scratch-struct	fixed	370841216c	-	
+src/game/ilresmgr.cpp	340	572525f8d9	other	fixed	bac33c549c	-	
+src/game/ilresmgr.cpp	391	24d2fb9642	one-use-local	cleared		388	the shipped game does it
+src/game/image.cpp	62	ec1217c86f	needless-boolean-temporaries	fixed	ec1217c86f	-	
+src/game/inputbind.cpp	121	d3d238add8	other	cleared		121	the shipped game does it
+src/game/interlude.cpp	72	8fd7e4f3c2	helper-unproven	cleared		74	a real function
+src/game/interlude.cpp	312	a03fa03b94	narrow-decl-cast	fixed	bb4802e3e2	-	
+src/game/interlude.cpp	318	c4a2f19470	one-field-struct	cleared		-	the shipped game does it
+src/game/interlude.cpp	414	6351e617db	second-view	cleared		-	the shipped game does it
+src/game/interlude.cpp	419	a03fa03b94	odd-arith	cleared		415	the shipped game does it
+src/game/interlude.cpp	663	8fd7e4f3c2	comment-admits	fixed	c3b32a2673	-	
+src/game/interlude.cpp	681	e968db7510	type	fixed	0cd2177076	-	
+src/game/interlude.cpp	685	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/interlude.cpp	686	c42a6183a7	gen-helper	cleared		-	the shipped game does it
+src/game/interlude.cpp	762	a03fa03b94	extern-above-def	fixed	cdb314f407	-	
+src/game/interlude.cpp	807	c42a6183a7	gen-helper	fixed	2e9286783f	-	
+src/game/interlude.cpp	879	07b1cbd238	self-alias	fixed	0e90176628	-	
+src/game/interlude.cpp	1009	07b1cbd238	redundant-test	cleared		983	the shipped game does it
+src/game/interlude.cpp	1057	a03fa03b94	split-decl	cleared		1053	the shipped game does it
+src/game/interlude.cpp	1067	c42a6183a7	helper-unproven	fixed	aa1bdda365	-	
+src/game/interlude.cpp	1141	6351e617db	const-alias	fixed	841ebd765c	-	
+src/game/interlude.cpp	1169	c42a6183a7	helper-unproven	fixed	012ea1bf1f	-	
+src/game/interlude.cpp	1175	c42a6183a7	gen-helper	fixed	012ea1bf1f	-	
+src/game/interlude.cpp	1338	c42a6183a7	addr-cast	fixed	e968db7510	-	
+src/game/interlude.cpp	1386	a03fa03b94	one-use-local	cleared		-	the shipped game does it
+src/game/interlude.cpp	1480	a03fa03b94	param-copy	cleared		1474	the shipped game does it
+src/game/interlude.cpp	1644	8fd7e4f3c2	helper	cleared		1615	a real function
+src/game/interlude.cpp	1658	6733c9fa8f	backwards-dot2d	fixed	26a786ffd3	-	
+src/game/interlude.cpp	1670	c42a6183a7	addr-cast	fixed	012ea1bf1f	-	
+src/game/interlude.cpp	1836	c42a6183a7	addr-cast	fixed	012ea1bf1f	-	
+src/game/interlude.cpp	1958	c42a6183a7	helper-unproven	fixed	bd5aed4a69	-	
+src/game/interlude.cpp	2152	a03fa03b94	split-decl	cleared		2146	the shipped game does it
+src/game/interlude.cpp	2200	8fd7e4f3c2	addr-cast	cleared		2171	the shipped game does it
+src/game/interlude.cpp	2453	8fd7e4f3c2	raw-word	fixed	e6022bd363	-	
+src/game/interlude.cpp	2565	07b1cbd238	loop-reload	fixed	a46c8c6fe3	-	
+src/game/interlude.cpp	2661	c42a6183a7	pragma	cleared		2164	the shipped game does it
+src/game/interlude.cpp	2696	6351e617db	one-use-wrapper	fixed	83556cdd51	-	
+src/game/interlude.cpp	2743	6351e617db	constant-enum	fixed	ecba8d3b96	-	
+src/game/joint.cpp	40	83556cdd51	private-shared-function	fixed	552acbee7f	-	
+src/game/joint.cpp	159	226d22c350	temp-copy	cleared		170	the shipped game does it
+src/game/kernel.cpp	84	96c8aefc9b	link-name	cleared		84	the shipped game does it
+src/game/kernel.cpp	147	30039a38a8	byte-walker	cleared		147	the shipped game does it
+src/game/kernel.cpp	190	c42a6183a7	helper-unproven	fixed	0418e56e14	-	
+src/game/kernel.cpp	214	3cf9f5a0eb	backwards-codex-read	fixed	ccca819573	-	
+src/game/kernel.cpp	291	96c8aefc9b	comment-admits	cleared		-	the shipped game does it
+src/game/kernel.cpp	326	96c8aefc9b	no-effect	cleared		326	the shipped game does it
+src/game/kernel.cpp	352	c42a6183a7	scan-missed	fixed	6351e617db	-	
+src/game/kernel.cpp	407	30039a38a8	split-decl	cleared		407	the shipped game does it
+src/game/kernel.cpp	728	c42a6183a7	attribute	cleared		-	ordinary code
+src/game/keybd.cpp	67	c42a6183a7	goto+scan-missed	fixed	f8b5ef7dc6	-	
+src/game/keyboard.cpp	119	fb7d0fad53	one-use-local	cleared		119	the shipped game does it
+src/game/keyboard.cpp	168	fb7d0fad53	self-assign	cleared		168	the shipped game does it
+src/game/keyboard.cpp	239	fb7d0fad53	split-decl	fixed	c5b5a663a0	-	
+src/game/keyboard.cpp	306	fb7d0fad53	odd-arith	cleared		305	the shipped game does it
+src/game/league.cpp	80	f91242f2fc	dead-code	cleared		85	the shipped game does it
+src/game/lineinfo.cpp	17	07b1cbd238	wrapper	cleared		17	the shipped game does it
+src/game/lineinfo.cpp	137	c42a6183a7	helper-unproven	cleared		-	a real function
+src/game/lineinfo.cpp	175	7d6735b744	helper	cleared		173	a real function
+src/game/loading.cpp	75	6351e617db	type-view	fixed	841ebd765c	-	
+src/game/loading.cpp	89	ee00d557e6	byte-walk	fixed	5cc45ae57e	-	
+src/game/loading.cpp	181	d7466bd3cc	folded-literal	fixed	342ebe2692	-	
+src/game/loading.cpp	282	43e8dde200	other	cleared		-	the shipped game does it
+src/game/loading.cpp	382	43e8dde200	literal-spelled-oddly	fixed	d7466bd3cc	-	
+src/game/loading.cpp	394	d7466bd3cc	folded-literal	fixed	6a99b5c127	-	
+src/game/loading.cpp	400	d7466bd3cc	one-use-local	fixed	c5b5a663a0	-	
+src/game/loading.cpp	405	5cc45ae57e	byte-walk	fixed	0117b782bd	-	
+src/game/loading.cpp	481	d7466bd3cc	folded-literal	fixed	8ac956f17d	-	
+src/game/loading.cpp	483	d7466bd3cc	folded-literal	fixed	8ac956f17d	-	
+src/game/loadpool.cpp	53	c71939af00	redundant-condition	fixed	c880ade442	-	
+src/game/loadscrn.cpp	69	c42a6183a7	addr-cast	fixed	de312be758	-	
+src/game/locale.cpp	23	b2a47c3fb0	link-name	fixed	9c4fc998f4	-	
+src/game/locale.cpp	63	24d2fb9642	invented-type	cleared		63	the shipped game does it
+src/game/locale.cpp	271	24d2fb9642	odd-arith	cleared		287	the shipped game does it
+src/game/locale.cpp	272	63ec0b535a	integer-pointer-arithmetic	fixed	5b3e8b5841	-	
+src/game/locale.cpp	385	b2a47c3fb0	no-effect	cleared		-	the shipped game does it
+src/game/lweight.cpp	90	dbb75b79fc	loop-shape	cleared		91	the shipped game does it
+src/game/lweight.cpp	97	960e449a66	dead-branch-impossible-conditi	cleared		103	the shipped game does it
+src/game/lweight.cpp	250	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/masslist.cpp	25	c42a6183a7	scan-missed	cleared		30	the shipped game does it
+src/game/masslist.cpp	33	b2a47c3fb0	comment-admits	cleared		33	the shipped game does it
+src/game/masslist.cpp	37	c42a6183a7	helper-unproven	fixed	72ed272bd0	-	
+src/game/masslist.cpp	39	c4a2f19470	one-use-forwarder	fixed	4a97c76a76	-	
+src/game/masslist.cpp	41	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/masslist.cpp	57	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/masslist.cpp	138	30039a38a8	folded-literal	cleared		-	the shipped game does it
+src/game/masslist.cpp	142	4a97c76a76	identity-expression	cleared		144	the shipped game does it
+src/game/masslist.cpp	316	c42a6183a7	helper-unproven	fixed	01b885bdd0	-	
+src/game/masslist.cpp	365	c42a6183a7	helper-unproven	fixed	01b885bdd0	-	
+src/game/masslist.cpp	366	c42a6183a7	helper-unproven	fixed	01b885bdd0	-	
+src/game/masslist.cpp	373	c42a6183a7	helper-unproven	fixed	01b885bdd0	-	
+src/game/masslist.cpp	410	c42a6183a7	addr-cast	fixed	01b885bdd0	-	
+src/game/masslist.cpp	486	c42a6183a7	addr-cast	fixed	01b885bdd0	-	
+src/game/mcdialog.cpp	57	95320ac698	one-use-odd	fixed	19e3d35651	-	
+src/game/mcdialog.cpp	65	b2a47c3fb0	one-use-odd	fixed	ea125aa3df	-	
+src/game/mcdialog.cpp	95	c42a6183a7	form-unproven	fixed	b08178629f	-	
+src/game/mcdialog.cpp	115	c42a6183a7	form-unproven	cleared		-	the shipped game does it
+src/game/mcdialog.cpp	211	ea125aa3df	no-effect	cleared		211	the shipped game does it
+src/game/mcdialog.cpp	228	e8048ff767	byte-walk	fixed	2042e834c9	-	
+src/game/mcstatus.cpp	38	627a3c4a67	other	cleared		38	the shipped game does it
+src/game/mcstatus.cpp	81	c42a6183a7	helper-unproven	fixed	fa55280667	-	
+src/game/mcstatus.cpp	121	c42a6183a7	helper-unproven	fixed	df42f1cf51	-	
+src/game/mcstatus.cpp	133	c42a6183a7	helper-unproven	fixed	fa55280667	-	
+src/game/mcstatus.cpp	170	87fc73edf3	link-name	cleared		-	the shipped game does it
+src/game/mcstatus.cpp	214	87fc73edf3	helper-unproven	cleared		-	a real function
+src/game/mcstatus.cpp	305	c42a6183a7	pragma	fixed	702633f83c	-	
+src/game/mcstatus.cpp	312	c42a6183a7	helper-unproven	fixed	9ef38cf555	-	
+src/game/mcstatus.cpp	314	c42a6183a7	helper-unproven	fixed	9ef38cf555	-	
+src/game/mcstatus.cpp	317	c42a6183a7	helper-unproven	fixed	9ef38cf555	-	
+src/game/mcstatus.cpp	329	c42a6183a7	helper-unproven	fixed	63df012916	-	
+src/game/mcstatus.cpp	401	87fc73edf3	cast	cleared		-	the shipped game does it
+src/game/mcstatus.cpp	422	c42a6183a7	helper-unproven	fixed	fa55280667	-	
+src/game/mcstatus.cpp	448	c42a6183a7	helper-unproven	fixed	fa55280667	-	
+src/game/mcstatus.cpp	450	c42a6183a7	helper-unproven	fixed	fa55280667	-	
+src/game/mcstatus.cpp	452	c42a6183a7	helper-unproven	fixed	fa55280667	-	
+src/game/mcstatus.cpp	455	c42a6183a7	helper-unproven	fixed	fa55280667	-	
+src/game/mcstatus.cpp	457	c42a6183a7	helper-unproven	fixed	fa55280667	-	
+src/game/mcstatus.cpp	459	c42a6183a7	helper-unproven	fixed	fa55280667	-	
+src/game/mcstatus.cpp	461	c42a6183a7	helper-unproven	fixed	fa55280667	-	
+src/game/mcstatus.cpp	463	c42a6183a7	helper-unproven	fixed	fa55280667	-	
+src/game/mcstatus.cpp	528	960e449a66	order-aid	fixed	cdda9fdd08	-	
+src/game/mcstatus.cpp	538	c42a6183a7	helper-unproven	fixed	df42f1cf51	-	
+src/game/mcstatus_runtime.cpp	14	803afb2d4f	one-use-local	cleared		14	the shipped game does it
+src/game/mcsys.cpp	113	0fc8eb83b9	redundant-test	cleared		112	the shipped game does it
+src/game/mem.cpp	61	d9393b45cf	helper	cleared		61	a real function
+src/game/mem.cpp	296	960e449a66	one-use-helper	fixed	85d453e730	-	
+src/game/mem.cpp	365	d9393b45cf	no-effect	fixed	3ded549296	-	
+src/game/mem.cpp	366	24d2fb9642	bare-block	fixed	cd2f636eee	-	
+src/game/mem.cpp	386	d9393b45cf	other	cleared		395	the shipped game does it
+src/game/mem.cpp	508	24d2fb9642	byte-walker	cleared		525	the shipped game does it
+src/game/mem.cpp	535	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/menumus.cpp	69	1cede191b8	loop-that-runs-exactly-one-ite	fixed	7775ce3ce0	-	
+src/game/menumus.cpp	74	c42a6183a7	pragma	fixed	ccc095dbb7	-	
+src/game/menumus.cpp	82	1cede191b8	loop-that-runs-exactly-one-ite	fixed	7775ce3ce0	-	
+src/game/menumus.cpp	231	b2a47c3fb0	other	fixed	3ded549296	-	
+src/game/menumus.cpp	276	7775ce3ce0	param-alias	fixed	d052b32df8	-	
+src/game/menumus.cpp	284	1cede191b8	loop-that-runs-one-pass	fixed	7775ce3ce0	-	
+src/game/meshswap.cpp	66	c42a6183a7	pragma	fixed	eaeb3b0191	-	
+src/game/meshswap.cpp	97	c42a6183a7	scan-missed	fixed	eaeb3b0191	-	
+src/game/mgroup.cpp	21	0bffeadcbc	link-name	fixed	32b232eb91	-	
+src/game/mgroup.cpp	165	c42a6183a7	pragma	fixed	5ae72240be	-	
+src/game/minworld.cpp	28	96c8aefc9b	comment-admits	cleared		27	the shipped game does it
+src/game/minworld.cpp	30	30039a38a8	invented-type	cleared		29	the shipped game does it
+src/game/minworld.cpp	35	96c8aefc9b	other	fixed	70287e4688	-	
+src/game/minworld.cpp	54	30039a38a8	folded-literal	fixed	80545a7581	-	
+src/game/minworld.cpp	88	c42a6183a7	helper-unproven	fixed	042b388ff5	-	
+src/game/minworld.cpp	99	e8048ff767	bare-block	fixed	5619b36321	-	
+src/game/minworld.cpp	107	96c8aefc9b	no-effect	fixed	bac33c549c	-	
+src/game/minworld.cpp	121	96c8aefc9b	helper-unproven	cleared		114	a real function
+src/game/minworld.cpp	128	c4a2f19470	unread-snapshot	cleared		74	the shipped game does it
+src/game/minworld.cpp	196	30039a38a8	one-use-local	cleared		193	the shipped game does it
+src/game/minworld.cpp	221	c42a6183a7	helper-unproven	fixed	a260e4ab32	-	
+src/game/mixer.cpp	82	8ee9d1614e	narrow-decl-cast	fixed	bb4802e3e2	-	
+src/game/mixer.cpp	153	d3f6d3c647	redundant-switch	cleared		161	the shipped game does it
+src/game/mlist.cpp	62	3ded549296	invented-type	cleared		63	the shipped game does it
+src/game/mlist.cpp	99	8fd7e4f3c2	addr-cast	fixed	3ded549296	-	
+src/game/mlist.cpp	133	3ded549296	prototype	cleared		134	the shipped game does it (nothing plainer to build)
+src/game/mlist.cpp	177	83556cdd51	one-use-wrapper	fixed	23226fbf09	-	
+src/game/mlist.cpp	193	c42a6183a7	helper-unproven	fixed	23226fbf09	-	
+src/game/mlist.cpp	222	6351e617db	repeated-copy	cleared		-	the shipped game does it
+src/game/mlist.cpp	223	c42a6183a7	addr-cast	fixed	38f6bc337c	-	
+src/game/mlist.cpp	233	c42a6183a7	addr-cast+repeated-copy	fixed	6605d7d93c	-	
+src/game/mlist.cpp	348	8fd7e4f3c2	source-order	fixed	d13e81b6a6	-	
+src/game/mlist.cpp	351	946b6b043c	needless-copy-of-constant+source-order	fixed	841ebd765c cee9fcf197	-	
+src/game/mlist.cpp	406	6b2429734f	addr-cast+order-helper	fixed	012ea1bf1f 23226fbf09	-	
+src/game/mlist.cpp	412	c42a6183a7	addr-cast	fixed	012ea1bf1f	-	
+src/game/mlist.cpp	460	3ded549296	odd-arith	fixed	620becc189	-	
+src/game/mlist.cpp	565	6351e617db	split-loop	fixed	841ebd765c	-	
+src/game/modeinl.cpp	34	e938c4ee98	helper-unproven	cleared		34	the shipped game does it
+src/game/modeinl.cpp	58	e938c4ee98	comment-admits	cleared		58	the shipped game does it
+src/game/modeinl.cpp	62	e938c4ee98	link-name	cleared		62	the shipped game does it
+src/game/modeinl.cpp	69	e938c4ee98	comment-admits	cleared		70	the shipped game does it
+src/game/modeinl.cpp	105	841ebd765c	mangled-definition	cleared		121	the shipped game does it
+src/game/modeinl.cpp	184	c42a6183a7	pragma	fixed	0c9584a2a2	-	
+src/game/model.cpp	45	4e3ce88bd0	narrow-decl-cast	cleared		45	the shipped game does it
+src/game/model.cpp	60	4e3ce88bd0	forwarding-helper	cleared		60	a real function
+src/game/model.cpp	106	4e3ce88bd0	prototype	cleared		106	the shipped game does it
+src/game/model.cpp	129	a584220359	hand-flag-chain	fixed	fe0013bc59	-	
+src/game/model.cpp	374	4e3ce88bd0	odd-arith	cleared		374	the shipped game does it
+src/game/model.cpp	453	994aded17c	wrapper	fixed	a7fd781810	-	
+src/game/model.cpp	486	4e3ce88bd0	hand-swap	cleared		486	the shipped game does it
+src/game/model.cpp	503	4e3ce88bd0	hand-byteswap	cleared		503	the shipped game does it
+src/game/model.cpp	531	4e3ce88bd0	hand-byteswap	cleared		531	the shipped game does it
+src/game/model.cpp	536	2f02ca356e	other	cleared		536	the shipped game does it
+src/game/model.cpp	543	4e3ce88bd0	hand-swap	cleared		543	the shipped game does it
+src/game/model.cpp	567	c42a6183a7	helper-unproven	fixed	b4fc2ce3e1	-	
+src/game/model.cpp	571	c42a6183a7	helper-unproven	fixed	b4fc2ce3e1	-	
+src/game/model.cpp	586	994aded17c	byte-walk	fixed	91d601eee1	-	
+src/game/model.cpp	610	c42a6183a7	helper-unproven	fixed	b4fc2ce3e1	-	
+src/game/model.cpp	924	c42a6183a7	helper-unproven	fixed	d5fdd7d8d5	-	
+src/game/modelpool.cpp	23	b56a4bdf36	other	cleared		24	the shipped game does it
+src/game/modelpool.cpp	64	b56a4bdf36	helper-unproven	cleared		65	a real function
+src/game/modeltest.cpp	26	fc5bf5da51	type	fixed	f45a050eaa	-	
+src/game/modeltest.cpp	41	b56a4bdf36	folded-literal	fixed	80545a7581	-	
+src/game/modeltest.cpp	67	c42a6183a7	helper-unproven	fixed	83556cdd51	-	
+src/game/mrender.cpp	91	994aded17c	wrapper	fixed	93cb38ee65	-	
+src/game/mrender.cpp	161	9c4fc998f4	odd-arith	fixed	5855114a09	-	
+src/game/mrender.cpp	371	fe6524125c	raw-float-ptr-and-reverse-zyx	fixed	e1b5ef18a4	-	
+src/game/mrender.cpp	385	10062051a4	raw-word	fixed	9c4fc998f4	-	
+src/game/mrender.cpp	538	9c4fc998f4	folded-literal	fixed	80545a7581	-	
+src/game/mrender.cpp	567	b0fd700590	one-use-odd	fixed	0d4f7d20ec	-	
+src/game/mroll.cpp	1	63ec0b535a	compiler-setting	cleared		1	the shipped game does it
+src/game/mroll.cpp	34	a03fa03b94	data-placement	fixed	cd2f636eee	-	
+src/game/mroll.cpp	46	39ff680260	link-name	fixed	8c9fba1364	-	
+src/game/mroll.cpp	71	0ef418541b	byte-walk	fixed	d7975129de	-	
+src/game/mroll.cpp	117	c42a6183a7	helper-unproven	fixed	94bf00f698	-	
+src/game/mroll.cpp	163	c7ad0bb0c1	pool-labels	fixed	26c01083e8	-	
+src/game/mroll.cpp	207	39ff680260	no-effect	cleared		201	the shipped game does it
+src/game/mroll.cpp	330	c42a6183a7	helper-unproven	fixed	925ccf7e94	-	
+src/game/mroll.cpp	371	d7975129de	one-pass-loop	cleared		365	the shipped game does it
+src/game/mroll.cpp	481	39ff680260	addr-cast	cleared		474	the shipped game does it
+src/game/mroll.cpp	495	39ff680260	addr-cast	cleared		488	the shipped game does it
+src/game/mroll.cpp	599	c42a6183a7	form-unproven	fixed	39ff680260	-	
+src/game/mroll.cpp	616	c42a6183a7	form-unproven	cleared		-	the shipped game does it
+src/game/mroll.cpp	648	39ff680260	other	fixed	c3b32a2673	-	
+src/game/mroll.cpp	695	39ff680260	other	cleared		689	the shipped game does it
+src/game/mroll.cpp	718	39ff680260	other	cleared		712	the shipped game does it
+src/game/mroll.cpp	932	c42a6183a7	helper-unproven	fixed	c7ad0bb0c1	-	
+src/game/mroll.cpp	950	c42a6183a7	helper-unproven	fixed	78a838e9b7	-	
+src/game/mroll.cpp	1061	c42a6183a7	this-copy	fixed	3d4d9be977	-	
+src/game/mstats.cpp	28	40524a7726	mangled-call	fixed	01878d4c16	-	
+src/game/mstats.cpp	47	83f0e394c3	wrapper	fixed	6b1f332c0b	-	
+src/game/mstats.cpp	110	c42a6183a7	addr-cast	fixed	de312be758	-	
+src/game/mstats.cpp	172	a9d1c7c11a	addr-cast	cleared		180	the shipped game does it
+src/game/multievt.cpp	56	a9d1c7c11a	comment-admits	fixed	a03fa03b94	-	
+src/game/multievt.cpp	77	a9d1c7c11a	other	cleared		69	the shipped game does it
+src/game/multievt.cpp	124	a9d1c7c11a	comment-admits	fixed	627a3c4a67	-	
+src/game/multievt.cpp	126	c42a6183a7	scan-missed	fixed	4bd764c7ac	-	
+src/game/multievt.cpp	294	4bd764c7ac	helper-unproven	fixed	a22b84c04f	-	
+src/game/multievt.cpp	360	a9d1c7c11a	other	fixed	d13e81b6a6	-	
+src/game/multievt.cpp	514	a9d1c7c11a	helper-unproven	cleared		124	a real function
+src/game/multievt.cpp	532	c42a6183a7	helper-unproven	fixed	627a3c4a67	-	
+src/game/multievt.cpp	549	c42a6183a7	form-unproven	fixed	b9c8ec2841	-	
+src/game/multievt.cpp	585	4bd764c7ac	helper-unproven	fixed	272da267e1	-	
+src/game/multievt.cpp	606	c42a6183a7	pragma	fixed	44cb5ccf49	-	
+src/game/multievt.cpp	622	4cd7417cb6	other	fixed	cd2f636eee	-	
+src/game/multievt.cpp	716	c42a6183a7	this-copy	fixed	a18dab95cc	-	
+src/game/multievt.cpp	726	c42a6183a7	scan-missed	cleared		166	the shipped game does it
+src/game/multievt.cpp	761	4cd7417cb6	folded-literal	fixed	342ebe2692	-	
+src/game/multievt.cpp	771	a9d1c7c11a	other	fixed	e6022bd363	-	
+src/game/multievt.cpp	844	a9d1c7c11a	helper-unproven	cleared		808	a real function
+src/game/multievt.cpp	852	a9d1c7c11a	no-effect	fixed	d13e81b6a6	-	
+src/game/multievt.cpp	965	4bd764c7ac	helper-unproven	fixed	0aa7b996ed	-	
+src/game/musicplr.cpp	76	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/musicplr.cpp	94	c42a6183a7	volatile	cleared		-	the shipped game does it
+src/game/mutphob.cpp	240	c4a2f19470	order-local	fixed	e6bdb956b7	-	
+src/game/mutphob.cpp	246	2f02ca356e	cast+odd-cast	cleared		246	the shipped game does it
+src/game/mutphob.cpp	366	2f02ca356e	other	fixed	3ded549296	-	
+src/game/namedcam.cpp	111	c42a6183a7	gen-helper	fixed	d11bbeab45	-	
+src/game/namedcam.cpp	180	9c4fc998f4	extern-above-def	fixed	b72ac0ff21	-	
+src/game/namedcam.cpp	333	9c4fc998f4	folded-literal	fixed	d4c934ad25	-	
+src/game/namedcam.cpp	341	6351e617db	single-use-helper	fixed	83556cdd51	-	
+src/game/namedcam.cpp	371	6351e617db	param-alias+second-pointer	fixed	c1f2625c95 dc88cb8a18	-	
+src/game/namedcam.cpp	404	e9d900217b	const-ref	fixed	1fc3dd790e	-	
+src/game/namedcam.cpp	405	e9d900217b	const-ref	fixed	1fc3dd790e	-	
+src/game/namedcam.cpp	406	e9d900217b	const-ref	fixed	1fc3dd790e	-	
+src/game/namedcam.cpp	424	16426ab9f0	backwards-codex-try	fixed	c77e5092f0	-	
+src/game/namedcam.cpp	593	c42a6183a7	pragma	fixed	d10921ba10	-	
+src/game/nameent.cpp	37	c42a6183a7	helper-unproven	fixed	19e3d35651	-	
+src/game/netcar.cpp	72	caf1d21db9	link-name	fixed	ca12dfd826	-	
+src/game/netcar.cpp	242	07b1cbd238	zero-local	fixed	2d646831a2	-	
+src/game/netcar.cpp	269	c42a6183a7	helper-unproven	fixed	4d2bf9169b	-	
+src/game/netcar.cpp	271	24d2fb9642	split-decl	cleared		-	the shipped game does it
+src/game/netcar.cpp	354	c42a6183a7	pragma	fixed	b75827b7f5	-	
+src/game/netcar.cpp	398	c42a6183a7	helper-unproven	fixed	bf526ed605	-	
+src/game/objplace.cpp	155	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/objplace.cpp	197	770a221a0a	invented-type	cleared		186	the shipped game does it
+src/game/objplace.cpp	355	c42a6183a7	helper-unproven	fixed	7b71e0ced0	-	
+src/game/objplace.cpp	369	c4a2f19470	one-use-odd	fixed	28a58e93ac	-	
+src/game/objplace.cpp	402	40b16fb140	provisional	cleared		-	the shipped game does it
+src/game/objplace.cpp	413	c42a6183a7	helper-unproven	fixed	7b71e0ced0	-	
+src/game/objplace.cpp	424	40b16fb140	const-ref	fixed	5925129520	-	
+src/game/objplace.cpp	447	2c92f32ab1	this-copy	fixed	c75677f5e3	-	
+src/game/objplace.cpp	461	6351e617db	single-use-getter	fixed	370841216c	-	
+src/game/objplace.cpp	471	770a221a0a	other	fixed	1b804b452c	-	
+src/game/objplace.cpp	577	2c92f32ab1	redundant-assignment	cleared		584	the shipped game does it
+src/game/objplace.cpp	599	c42a6183a7	helper-unproven	cleared		-	a real function
+src/game/objplace.cpp	697	c42a6183a7	scan-missed	fixed	ed0443a9df	-	
+src/game/objplace.cpp	701	c42a6183a7	scan-missed	fixed	ed0443a9df	-	
+src/game/obstacles.cpp	201	92ec3a0626	forwarding-helper	cleared		202	a real function
+src/game/obstacles.cpp	204	92ec3a0626	forwarding-helper	cleared		205	a real function
+src/game/obstacles.cpp	231	c42a6183a7	pragma	fixed	4305a0d1dc	-	
+src/game/obstacles.cpp	238	c42a6183a7	scan-missed	fixed	f8e1e25a19	-	
+src/game/obstacles.cpp	320	f8e1e25a19	helper-unproven	fixed	66c376f306	-	
+src/game/obstacles.cpp	497	92ec3a0626	narrow-decl-cast	fixed	b72ac0ff21	-	
+src/game/obstacles.cpp	534	92ec3a0626	odd-arith	cleared		536	the shipped game does it
+src/game/obstacles.cpp	590	7cab7f9781	needless-boolean-temporary	fixed	92d4ecec82	-	
+src/game/obstacles.cpp	656	f8e1e25a19	addr-cast	fixed	da52c3e90c	-	
+src/game/obstacles.cpp	658	f8e1e25a19	addr-cast	fixed	da52c3e90c	-	
+src/game/obstacles.cpp	701	92d4ecec82	literal-built	cleared		693	the shipped game does it
+src/game/obstacles.cpp	752	c42a6183a7	this-copy	fixed	899cdd157a	-	
+src/game/obstacles.cpp	796	f8e1e25a19	addr-cast	fixed	6556b6a983 899cdd157a	-	
+src/game/obstacles.cpp	951	f8e1e25a19	addr-cast	fixed	6556b6a983	-	
+src/game/obstacles.cpp	953	c42a6183a7	this-copy	fixed	899cdd157a	-	
+src/game/obstacles.cpp	976	8fd7e4f3c2	dead-store	cleared		978	the shipped game does it
+src/game/obstacles.cpp	980	c42a6183a7	pragma	fixed	4305a0d1dc	-	
+src/game/obstacles.cpp	985	c42a6183a7	this-copy	fixed	899cdd157a	-	
+src/game/obstacles.cpp	1006	92d4ecec82	invented-type	cleared		986	the shipped game does it
+src/game/obstacles.cpp	1037	92d4ecec82	one-use-odd	cleared		1015	the shipped game does it
+src/game/obstacles.cpp	1074	c42a6183a7	pragma	fixed	d578637fd4	-	
+src/game/obstacles.cpp	1076	c42a6183a7	this-copy	fixed	899cdd157a	-	
+src/game/obstacles.cpp	1213	f8e1e25a19	dead-code+odd-name	cleared		-	the shipped game does it
+src/game/obstacles.cpp	1216	c42a6183a7	this-copy	fixed	899cdd157a	-	
+src/game/obstacles.cpp	1217	f8e1e25a19	odd-name	fixed	d9ab7cd692	-	
+src/game/obstacles.cpp	1220	f8e1e25a19	odd-name	fixed	7b14402e93	-	
+src/game/obstacles.cpp	1221	f8e1e25a19	odd-name	fixed	7b14402e93	-	
+src/game/opsound.cpp	86	83f0e394c3	const-ref	fixed	b145188eac	-	
+src/game/opsound.cpp	179	c42a6183a7	addr-cast	fixed	de312be758	-	
+src/game/orbit.cpp	187	86535c0193	backwards-lerp-range	fixed	4ddb21f4d1	-	
+src/game/orbit.cpp	214	5bc683dcbe	one-use-odd	fixed	99e9adf866	-	
+src/game/orbit.cpp	283	c42a6183a7	helper-unproven	fixed	d6e7bce4df	-	
+src/game/orbit.cpp	355	92ec3a0626	one-use-local	cleared		356	the shipped game does it
+src/game/orbit.cpp	406	53f3c4b598	sole-forward	cleared		-	a real function
+src/game/orbit.cpp	476	c42a6183a7	helper-unproven	fixed	444210042e	-	
+src/game/orbit.cpp	553	caf1d21db9	odd-type	cleared		580	the shipped game does it
+src/game/orbit.cpp	553	fd33656501	other	cleared		586	the shipped game does it
+src/game/overlay.cpp	116	f2d616b571	suspect	cleared		116	the shipped game does it
+src/game/overlay.cpp	196	c42a6183a7	scan-missed	cleared		114	the shipped game does it
+src/game/overlay.cpp	320	b1591d2235	static-init-helper	cleared		320	the shipped game does it
+src/game/overlay.cpp	335	f2d616b571	no-effect	cleared		334	the shipped game does it
+src/game/overlay.cpp	418	c42a6183a7	helper-unproven+pragma	fixed	a7fd781810	-	
+src/game/overlay.cpp	650	7bb5b441f6	own-class-cross-cast	fixed	b6a47621e6	-	
+src/game/overlay.cpp	745	48f093307e	dead-call	cleared		748	the shipped game does it
+src/game/overlay.cpp	760	f2d616b571	suspect	cleared		774	the shipped game does it
+src/game/overlay.cpp	793	c42a6183a7	pragma	fixed	fd4a241e00	-	
+src/game/overlay.cpp	801	48f093307e	one-use-odd	cleared		804	the shipped game does it
+src/game/overlay.cpp	872	d9393b45cf	backwards-ui-draw+copy-then-update	fixed	f2d616b571	-	
+src/game/overlay.cpp	1003	a03fa03b94	folded-literal	cleared		1020	the shipped game does it
+src/game/ovlayout.cpp	86	2c92f32ab1	one-use-helper	fixed	4ddfebf7eb	-	
+src/game/ovlayout.cpp	159	2c92f32ab1	extern-alias	cleared		149	the shipped game does it
+src/game/ovlayout.cpp	264	f2d616b571	unused-local	fixed	ca12dfd826	-	
+src/game/ovlayout.cpp	353	dfc88fe8a6	backwards-ui-draw	fixed	f2d616b571	-	
+src/game/ovlayout.cpp	357	2c92f32ab1	other	fixed	8ff48a3eb9	-	
+src/game/ovlayout.cpp	392	2c92f32ab1	extern-alias	cleared		395	the shipped game does it
+src/game/ovlayout.cpp	696	f2d616b571	one-use-copy	cleared		717	the shipped game does it
+src/game/ovlayout.cpp	1096	c42a6183a7	helper-unproven	fixed	12ee2f38fb	-	
+src/game/panelvol.cpp	113	aa00f9a044	wrapper	cleared		-	a real function
+src/game/panelvol.cpp	172	6e37e7aefa	sole-forward	fixed	74ec93b412	-	
+src/game/panelvol.cpp	222	2e47f7dbf8	redundant-reassign	cleared		223	the shipped game does it
+src/game/panelvol.cpp	250	6e37e7aefa	ptr-ref-param	fixed	1b90df293b	-	
+src/game/panelvol.cpp	256	aa00f9a044	wrapper	fixed	2e47f7dbf8	-	
+src/game/panelvol.cpp	289	2e47f7dbf8	invented-type	fixed	c02ef927ca	-	
+src/game/panelvol.cpp	310	2e47f7dbf8	unused-local	cleared		307	the shipped game does it
+src/game/panelvol.cpp	335	08b17cac96	pointer-as-int	fixed	ce395bb032	-	
+src/game/panelvol.cpp	335	fd33656501	dead-branch-after-assignment	cleared		318	the shipped game does it
+src/game/panelvol.cpp	368	c42a6183a7	addr-cast	fixed	22c05bf3b7	-	
+src/game/panelvol.cpp	369	9c4fc998f4	one-use-local	cleared		366	the shipped game does it
+src/game/panelvol.cpp	400	fd33656501	dead-code	cleared		383	the shipped game does it
+src/game/partemit.cpp	37	92ec3a0626	invented-type	fixed	d4c934ad25	-	
+src/game/partemit.cpp	212	d10c5d4a80	helper-unproven	fixed	68bfa90c5a	-	
+src/game/partemit.cpp	215	c42a6183a7	scan-missed	fixed	d10c5d4a80	-	
+src/game/partemit.cpp	312	d10c5d4a80	helper-unproven	fixed	e9ee3474ef	-	
+src/game/partemit.cpp	346	d10c5d4a80	addr-cast	fixed	ca1f03ccf5	-	
+src/game/partemit.cpp	353	d10c5d4a80	addr-cast	fixed	ca1f03ccf5	-	
+src/game/partman.cpp	259	d315e04ef4	helper-unproven	fixed	6d8978efeb	-	
+src/game/partman.cpp	478	9c4fc998f4	loop-shape	fixed	cd2f636eee	-	
+src/game/partman.cpp	544	d315e04ef4	helper-unproven	fixed	6d8978efeb	-	
+src/game/partman.cpp	865	cea6126873	backwards-color-pack	fixed	72bf490d08	-	
+src/game/partman.cpp	891	83556cdd51	two-field-struct	fixed	3399afc74e	-	
+src/game/partman.cpp	998	fc5bf5da51	const-ref	fixed	d0e66900ec	-	
+src/game/path.cpp	46	c42a6183a7	helper-unproven	fixed	4c23944d9c	-	
+src/game/path.cpp	66	7d6735b744	suspect	cleared		66	the shipped game does it
+src/game/path.cpp	113	f2d616b571	byte-offset	cleared		117	the shipped game does it
+src/game/path.cpp	114	c42a6183a7	helper-unproven	fixed	30790d5d59	-	
+src/game/path.cpp	134	f2d616b571	byte-offset	cleared		139	the shipped game does it
+src/game/path.cpp	175	53f3c4b598	backwards-lerp-range	fixed	f2d616b571	-	
+src/game/path.cpp	214	7d6735b744	odd-arith	fixed	cd2f636eee	-	
+src/game/path.cpp	261	c42a6183a7	helper-unproven	fixed	f1c540291a	-	
+src/game/pathman.cpp	49	6351e617db	type-view	fixed	48b8cc4d98	-	
+src/game/pathman.cpp	138	396cd6922c	dead-code-via-constant-zero-fl	cleared		139	the shipped game does it
+src/game/pathman.cpp	172	c42a6183a7	helper-unproven	fixed	d10921ba10	-	
+src/game/pathman.cpp	179	c42a6183a7	helper-unproven	fixed	d10921ba10	-	
+src/game/phob.cpp	490	c42a6183a7	scan-missed	fixed	9b4547040e	-	
+src/game/phob.cpp	1224	c42a6183a7	scan-missed	fixed	e6ef45cb42	-	
+src/game/phoblist.cpp	87	7d6735b744	literal-spelled-oddly	fixed	4f068bdfa7	-	
+src/game/physcam.cpp	132	2cff818bb9	helper-unproven	fixed	1d5f5b25c5	-	
+src/game/physcam.cpp	226	caf1d21db9	suspect	cleared		-	the shipped game does it
+src/game/physcam.cpp	360	e401c7ff23	param-alias	cleared		366	the shipped game does it
+src/game/physcam.cpp	378	caf1d21db9	suspect	cleared		378	the shipped game does it
+src/game/physcam.cpp	402	226d22c350	own-array-byte-arithmetic	cleared		413	the shipped game does it
+src/game/physcam.cpp	527	2cff818bb9	helper-unproven	fixed	51f3d9f5ab	-	
+src/game/physcam.cpp	535	c42a6183a7	helper-unproven	fixed	6212ec3dd6	-	
+src/game/physcam.cpp	809	9c4fc998f4	odd-cast	fixed	724e430769	-	
+src/game/physcam.cpp	838	87fc73edf3	backwards-codex-try	fixed	4406e0b00d	-	
+src/game/physcam.cpp	846	87fc73edf3	backwards-codex-try	fixed	4406e0b00d	-	
+src/game/physcam.cpp	926	9c4fc998f4	odd-cast	cleared		926	the shipped game does it
+src/game/physcam.cpp	931	32a2617238	one-use-forwarder	fixed	2b30c85f5e	-	
+src/game/physcam.cpp	980	2cff818bb9	helper-unproven	fixed	e30fb21bcd	-	
+src/game/physcam.cpp	991	87fc73edf3	backwards-codex-try	fixed	ccca819573	-	
+src/game/physcam.cpp	996	87fc73edf3	backwards-codex-try	fixed	ccca819573	-	
+src/game/physcam.cpp	1136	c42a6183a7	this-copy	fixed	2cff818bb9	-	
+src/game/physcam.cpp	1167	2cff818bb9	helper-unproven	fixed	79eb15830c	-	
+src/game/physcam.cpp	1174	2cff818bb9	helper-unproven+scan-missed	fixed	4f8875c25f 79eb15830c	-	
+src/game/physcam.cpp	1176	2cff818bb9	helper-unproven	fixed	4f8875c25f	-	
+src/game/physcol.cpp	59	96c8aefc9b	unused-local	fixed	ca12dfd826	-	
+src/game/physcol.cpp	336	e401c7ff23	one-use-odd	cleared		344	the shipped game does it
+src/game/physdriver.cpp	90	4a95336e35	other	cleared		89	the shipped game does it
+src/game/physdriver.cpp	102	6f1028ae78	suspect	fixed	e49b44af75	-	
+src/game/physdriver.cpp	124	e401c7ff23	hidden-assign	cleared		132	the shipped game does it
+src/game/physdriver.cpp	149	43e8dde200	backwards-codex-keep	fixed	ccca819573	-	
+src/game/physdriver.cpp	168	e401c7ff23	hidden-assign	fixed	c1de1d06f6	-	
+src/game/physdriver.cpp	201	4fc2760028	no-effect	cleared		194	the shipped game does it
+src/game/physdriver.cpp	278	6f1028ae78	needless-temporary	fixed	ca12dfd826	-	
+src/game/physdriver.cpp	295	6f1028ae78	bare-block+temporary	fixed	ca12dfd826	-	
+src/game/physdriver.cpp	493	4a95336e35	one-use-local	cleared		493	the shipped game does it
+src/game/physdriver.cpp	493	e401c7ff23	dead-code-overwritten-result	cleared		477	the shipped game does it
+src/game/physdriver.cpp	645	c42a6183a7	addr-cast	fixed	d39de500e3	-	
+src/game/physdriver.cpp	646	c42a6183a7	addr-cast	fixed	d39de500e3	-	
+src/game/physics.cpp	101	a089950d84	other	cleared		95	the shipped game does it
+src/game/physics.cpp	110	a089950d84	data-placement	cleared		104	the shipped game does it
+src/game/physics.cpp	121	c42a6183a7	volatile	cleared		-	the shipped game does it
+src/game/physics.cpp	136	e401c7ff23	own-type-cast	cleared		130	the shipped game does it
+src/game/physics.cpp	255	c42a6183a7	scan-missed	cleared		223	the shipped game does it
+src/game/physreplay.cpp	107	457b56f7aa	suspect	cleared		107	the shipped game does it
+src/game/physreplay.cpp	134	fc5bf5da51	const-ref	fixed	05f6ae4325	-	
+src/game/physreplay.cpp	140	fc5bf5da51	const-ref	fixed	05f6ae4325	-	
+src/game/physreplay.cpp	145	fc5bf5da51	const-ref	fixed	05f6ae4325	-	
+src/game/physreplay.cpp	150	fc5bf5da51	const-ref	fixed	05f6ae4325	-	
+src/game/physreplay.cpp	269	fe6524125c	pool-order-consts	cleared		269	the shipped game does it
+src/game/phystask.cpp	87	77ec9e91e3	prototype	fixed	56da08cd26	-	
+src/game/phystask.cpp	458	77ec9e91e3	hand-byteswap	cleared		441	the shipped game does it
+src/game/phystask.cpp	633	b2a47c3fb0	suspect	fixed	77ec9e91e3	-	
+src/game/phystask.cpp	644	88d0434506	bare-block	fixed	8018dd4c51	-	
+src/game/phystask.cpp	716	685d15abdb	other	cleared		692	the shipped game does it
+src/game/phystask.cpp	717	685d15abdb	link-name	fixed	45a440a177	-	
+src/game/pickup.cpp	125	c42a6183a7	helper-unproven	fixed	1a751a1be2	-	
+src/game/pickup.cpp	142	c42a6183a7	helper-unproven	cleared		124	the shipped game does it
+src/game/pickup.cpp	149	c42a6183a7	helper-unproven	fixed	ef306e2a16	-	
+src/game/pickup.cpp	159	2c92f32ab1	dead-store	cleared		167	the shipped game does it
+src/game/pickup.cpp	276	4a95336e35	invented-type	cleared		285	the shipped game does it
+src/game/pickup.cpp	331	c42a6183a7	helper-unproven	fixed	0418e56e14	-	
+src/game/pickup.cpp	333	4406e0b00d	suspect	cleared		346	the shipped game does it
+src/game/pickup.cpp	339	c42a6183a7	helper-unproven	fixed	5b07828f50	-	
+src/game/pickup.cpp	351	c42a6183a7	helper-unproven	fixed	272da267e1	-	
+src/game/pickup.cpp	353	4406e0b00d	suspect	fixed	4a95336e35	-	
+src/game/pickup.cpp	471	4406e0b00d	suspect	fixed	bac33c549c	-	
+src/game/pickup.cpp	521	2c92f32ab1	redundant-null-check	cleared		528	the shipped game does it
+src/game/pickup.cpp	527	2c92f32ab1	addr-cast	cleared		-	the shipped game does it
+src/game/pickup.cpp	580	c42a6183a7	helper-unproven	fixed	be3d94ec19	-	
+src/game/pickup.cpp	590	6351e617db	numbering-struct	fixed	83556cdd51	-	
+src/game/pickup.cpp	593	c42a6183a7	scan-missed	fixed	37983bf145	-	
+src/game/pickup.cpp	605	4406e0b00d	one-use-local	fixed	ca12dfd826	-	
+src/game/pickup.cpp	607	c42a6183a7	helper-unproven	cleared		-	a real function
+src/game/pickup.cpp	610	6211a39e8c	backwards-dot2d	fixed	4406e0b00d	-	
+src/game/pickup.cpp	623	4406e0b00d	suspect	fixed	6a99b5c127	-	
+src/game/pickup.cpp	657	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/pickup.cpp	694	c42a6183a7	helper-unproven	fixed	19e3d35651	-	
+src/game/pickup.cpp	730	4406e0b00d	split-test	cleared		736	the shipped game does it
+src/game/pickup.cpp	977	c42a6183a7	addr-cast	fixed	e968db7510	-	
+src/game/placecar.cpp	33	6f1028ae78	invented-type	fixed	dd1aae2b4c	-	
+src/game/placecar.cpp	145	c42a6183a7	pragma	fixed	071333d4fa	-	
+src/game/placecar.cpp	162	6f1028ae78	odd-arith	cleared		158	the shipped game does it
+src/game/playcar.cpp	30	c42a6183a7	volatile	cleared		-	the shipped game does it
+src/game/playcar.cpp	58	9fd6ea64bb	helper-unproven	fixed	1cdfc5efcf	-	
+src/game/playcar.cpp	81	4f068bdfa7	other	fixed	cdb314f407	-	
+src/game/playcar.cpp	145	4f068bdfa7	invented-type	cleared		139	the shipped game does it
+src/game/playcar.cpp	341	ca12dfd826	other	fixed	5a930f4c51	-	
+src/game/playcar.cpp	433	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/playcar.cpp	435	c42a6183a7	pragma	fixed	fed8eaa845	-	
+src/game/playcar.cpp	503	cc34863f47	trivial-setter-cluster	fixed	2e47f7dbf8	-	
+src/game/playcar.cpp	531	ccca819573	suspect	cleared		518	the shipped game does it
+src/game/playcar.cpp	576	ca12dfd826	no-effect	cleared		563	the shipped game does it
+src/game/playcar.cpp	601	4f068bdfa7	other	cleared		590	the shipped game does it
+src/game/playcar.cpp	605	e401c7ff23	redundant-reassign	fixed	652697dc2f	-	
+src/game/playcar.cpp	621	4f068bdfa7	odd-arith	fixed	5855114a09	-	
+src/game/playcar.cpp	703	4f068bdfa7	odd-arith	cleared		692	the shipped game does it
+src/game/playcar.cpp	801	cc34863f47	one-use-pointer	fixed	6d02b11b2a	-	
+src/game/playcar.cpp	802	4f068bdfa7	other	cleared		791	the shipped game does it
+src/game/playcar.cpp	956	e401c7ff23	redundant-reassign	fixed	e02fe61568	-	
+src/game/playcar.cpp	1021	ccca819573	unused-local	fixed	ca12dfd826	-	
+src/game/playcar.cpp	1043	ccca819573	dead-statement+no-effect+suspect	fixed	c3b32a2673	-	
+src/game/playcar.cpp	1060	e401c7ff23	redundant-reassign	fixed	7202d6cef3	-	
+src/game/playcar.cpp	1064	e401c7ff23	one-use-odd	cleared		1035	the shipped game does it
+src/game/playcar.cpp	1069	ccca819573	redundant-reassign	fixed	773aa1d0a3	-	
+src/game/playcar.cpp	1071	ca12dfd826	no-effect	cleared		-	the shipped game does it
+src/game/playcar.cpp	1076	4f068bdfa7	odd-arith	cleared		1061	the shipped game does it
+src/game/playcar.cpp	1082	2e47f7dbf8	backwards-codex-keep	fixed	ccca819573	-	
+src/game/playcar.cpp	1089	e401c7ff23	this-copy	fixed	26a2a78af5	-	
+src/game/playcar.cpp	1186	4f068bdfa7	invented-type	fixed	70287e4688	-	
+src/game/playcar.cpp	1217	4f068bdfa7	one-use-local	cleared		1202	the shipped game does it
+src/game/playcar.cpp	1231	ca12dfd826	literal-spelled-oddly	fixed	4f068bdfa7	-	
+src/game/playcar.cpp	1242	fc2e0ac255	backwards-wheels+other+redundant-reassign	fixed	d2845e36c4	-	
+src/game/playcar.cpp	1246	4f068bdfa7	odd-arith	cleared		1231	the shipped game does it
+src/game/playcar.cpp	1248	ca12dfd826	no-effect	cleared		1230	the shipped game does it
+src/game/playcar.cpp	1290	2e47f7dbf8	backwards-wheels	cleared		1270	the shipped game does it
+src/game/playcar.cpp	1378	c42a6183a7	helper-unproven	fixed	2b30c85f5e	-	
+src/game/playcar.cpp	1413	c42a6183a7	helper-unproven+scan-missed	fixed	b4bf17b7d4	-	
+src/game/playcar.cpp	1445	83f0e394c3	order-helper	cleared		-	ordinary code
+src/game/pmesh.cpp	99	9c4fc998f4	bare-block	cleared		99	the shipped game does it
+src/game/pmesh.cpp	197	83556cdd51	one-use-forwarder	fixed	19e3d35651	-	
+src/game/pmesh.cpp	269	c42a6183a7	helper-unproven	fixed	9f8f161d5a	-	
+src/game/pmesh.cpp	278	c42a6183a7	helper-unproven	cleared		-	ordinary code
+src/game/pmesh.cpp	297	c42a6183a7	helper-unproven	fixed	9f8f161d5a	-	
+src/game/pmesh.cpp	303	c42a6183a7	scan-missed	fixed	9f8f161d5a	-	
+src/game/pmesh.cpp	308	c42a6183a7	helper-unproven	fixed	9f8f161d5a	-	
+src/game/pmesh.cpp	333	c42a6183a7	helper-unproven	fixed	112aac0bfe	-	
+src/game/pmesh.cpp	339	c42a6183a7	helper-unproven	fixed	9f8f161d5a	-	
+src/game/pool.cpp	39	770a221a0a	forwarding-helper	cleared		39	a real function
+src/game/popup.cpp	91	83556cdd51	one-use-odd	fixed	651e6f7336	-	
+src/game/popwarn.cpp	82	a03fa03b94	forwarding-helper	cleared		84	a real function
+src/game/popwarn.cpp	190	c42a6183a7	helper-unproven	fixed	272da267e1	-	
+src/game/popwarn.cpp	197	c42a6183a7	helper-unproven	fixed	9ba89a622e	-	
+src/game/popwarn.cpp	201	ab644505e8	callback-signature-casts	fixed	d740445d73	-	
+src/game/popwarn.cpp	317	87fc73edf3	self-cast	fixed	ca12dfd826	-	
+src/game/popwarn.cpp	361	c42a6183a7	helper-unproven	fixed	32da14634a	-	
+src/game/popwarn.cpp	454	0ef418541b	param-alias	fixed	f8f07f1c65	-	
+src/game/popwarn.cpp	992	83556cdd51	one-use-odd	fixed	02ab39618e	-	
+src/game/popwarn.cpp	1184	c42a6183a7	helper-unproven	fixed	c003334620	-	
+src/game/ppsys.cpp	54	9c4fc998f4	folded-literal	fixed	342ebe2692	-	
+src/game/ppsys.cpp	153	9c4fc998f4	split-decl	cleared		-	the shipped game does it
+src/game/ppsys.cpp	235	c42a6183a7	helper-unproven	fixed	86b03eb549	-	
+src/game/ppsys.cpp	261	34b64d8329	literal-spelled-in-odd-way	fixed	ca2a9e1bb6	-	
+src/game/ppsys.cpp	262	c42a6183a7	helper-unproven	cleared		131	the shipped game does it
+src/game/ppsys.cpp	309	9c4fc998f4	one-use-local	cleared		306	the shipped game does it
+src/game/ppsys.cpp	317	9c4fc998f4	narrow-decl-cast	cleared		314	the shipped game does it
+src/game/ppsys.cpp	375	87fc73edf3	helper-one-user	cleared		372	a real function
+src/game/ppsys.cpp	375	c42a6183a7	addr-cast	fixed	38f6bc337c	-	
+src/game/ppsys.cpp	417	9c4fc998f4	param-copy	cleared		414	the shipped game does it
+src/game/ppsys.cpp	421	9c4fc998f4	odd-arith	cleared		418	the shipped game does it
+src/game/ppsys.cpp	507	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/ppsys.cpp	523	c42a6183a7	helper-unproven	fixed	2e6c56461e	-	
+src/game/ppsys.cpp	530	c42a6183a7	helper-unproven	fixed	e8f98b419b	-	
+src/game/ppsys.cpp	536	c42a6183a7	helper-unproven	fixed	65a4596030	-	
+src/game/ppsys.cpp	582	c42a6183a7	helper-unproven	cleared		-	a real function
+src/game/precip.cpp	164	77ec9e91e3	narrow-decl-cast	cleared		165	the shipped game does it
+src/game/precip.cpp	224	c42a6183a7	helper-unproven	fixed	14bf368c39	-	
+src/game/precip.cpp	430	2f02ca356e	suspect	cleared		431	the shipped game does it
+src/game/precip.cpp	601	83556cdd51	forwarding-helper+helper-one-user+one-use-wrapper	fixed	19e3d35651	-	
+src/game/precip.cpp	606	caaaf86738	literal-spelled-in-odd-way	fixed	1a2c8a8bb0	-	
+src/game/precip.cpp	781	c42a6183a7	addr-cast	fixed	8ad12e8b4f	-	
+src/game/precip.cpp	850	77ec9e91e3	odd-arith	cleared		-	the shipped game does it
+src/game/precip.cpp	898	77ec9e91e3	other	fixed	cd2f636eee	-	
+src/game/precip.cpp	944	c42a6183a7	addr-cast	fixed	8ad12e8b4f	-	
+src/game/precip.cpp	1004	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/prof.cpp	13	770a221a0a	invented-type	cleared		13	the shipped game does it
+src/game/prof.cpp	68	c42a6183a7	attribute	cleared		-	the shipped game does it
+src/game/prof.cpp	142	4b9f3c5cec	suspect	cleared		149	the shipped game does it
+src/game/profile.cpp	10	c42a6183a7	scan-missed	fixed	6c4ab04e3e	-	
+src/game/profile.cpp	20	a03fa03b94	comment-admits	fixed	b72ac0ff21	-	
+src/game/profile.cpp	72	a03fa03b94	split-decl	cleared		72	the shipped game does it
+src/game/profile.cpp	96	841ebd765c	one-field-struct	fixed	3e10aedb31	-	
+src/game/profile.cpp	115	2f02ca356e	suspect	cleared		115	the shipped game does it
+src/game/profile.cpp	122	21a46dbd5f	no-effect	cleared		122	the shipped game does it
+src/game/profile.cpp	268	a03fa03b94	byte-walker	fixed	d4c934ad25	-	
+src/game/profile.cpp	384	c42a6183a7	goto	fixed	cd4fcfc311	-	
+src/game/profile.cpp	411	172aa8f4e3	pasted-step	fixed	145e095515	-	
+src/game/profile.cpp	456	2f02ca356e	order-aid	fixed	21a46dbd5f	-	
+src/game/profile.cpp	507	d9393b45cf	backwards-codex-try	fixed	c1312492a9	-	
+src/game/profile.cpp	518	34b64d8329	order-aid	fixed	4e23268cca	-	
+src/game/proxer.cpp	40	fb7d0fad53	folded-literal	fixed	342ebe2692	-	
+src/game/proxer.cpp	100	5b3d6d01cb	needless-copy-of-just-assigned	cleared		111	the shipped game does it
+src/game/proxer.cpp	113	fb7d0fad53	one-use-local	cleared		113	the shipped game does it
+src/game/proxer.cpp	217	5b3d6d01cb	bare-block	fixed	5619b36321	-	
+src/game/proxer.cpp	226	5b3d6d01cb	constant-in-a-named-local	cleared		243	the shipped game does it
+src/game/proxer.cpp	230	fb7d0fad53	other	cleared		230	the shipped game does it
+src/game/proxer.cpp	235	6f1028ae78	one-use-copy	cleared		236	the shipped game does it
+src/game/proxer.cpp	415	c42a6183a7	form-unproven	fixed	e05a272f67	-	
+src/game/proxer.cpp	423	c42a6183a7	gen-helper	cleared		387	the shipped game does it
+src/game/quat.cpp	32	4a187439c7	suspect	cleared		32	the shipped game does it
+src/game/quat.cpp	41	fc5bf5da51	wrapper	fixed	93cb38ee65	-	
+src/game/quat.cpp	43	6f605d443d	const-cast	cleared		-	the shipped game does it
+src/game/quat.cpp	47	c42a6183a7	pragma	fixed	28c5f6b9ec	-	
+src/game/racerslot.cpp	55	a089950d84	forwarding-helper	cleared		55	a real function
+src/game/racerslot.cpp	82	87fc73edf3	duplicate-alias	cleared		82	the shipped game does it
+src/game/racerslot.cpp	168	a089950d84	odd-arith	cleared		168	the shipped game does it
+src/game/racing.cpp	80	74495f357a	fake-struct	fixed	120d43df3a	-	
+src/game/racing.cpp	99	e22a9eec27	pool-labels	cleared		-	ordinary code
+src/game/racing.cpp	106	c42a6183a7	scan-missed	fixed	51181d6623	-	
+src/game/racing.cpp	343	77ec9e91e3	folded-literal	fixed	901665b180	-	
+src/game/racing.cpp	356	77ec9e91e3	one-use-local	fixed	ef8fb8fbbd	-	
+src/game/radar.cpp	50	c42a6183a7	helper-unproven	fixed	18962c7a27	-	
+src/game/radar.cpp	125	b2a47c3fb0	bare-block	fixed	ca12dfd826	-	
+src/game/random.cpp	80	39186c1b9a	loop-shape	cleared		80	the shipped game does it
+src/game/random.cpp	114	465f731af4	bare-block	fixed	5dc68d5506	-	
+src/game/recordmgr.cpp	240	9c4fc998f4	comment-admits	cleared		240	the shipped game does it
+src/game/recordmgr.cpp	347	9c4fc998f4	other	cleared		347	the shipped game does it
+src/game/records.cpp	17	c4a2f19470	one-use-body	fixed	2cfda4ab8c	-	
+src/game/records.cpp	20	803afb2d4f	duplicate-test	cleared		20	the shipped game does it
+src/game/recscreen.cpp	98	1ccdd341af	midfile-include	cleared		97	the shipped game does it
+src/game/recscreen.cpp	120	6ff457209b	enum-constant	fixed	508ee5bb38	-	
+src/game/recscreen.cpp	130	6ff457209b	copy-terminator-object	fixed	508ee5bb38	-	
+src/game/recscreen.cpp	135	6ff457209b	one-use-odd	fixed	508ee5bb38	-	
+src/game/recscreen.cpp	142	c42a6183a7	helper-unproven	fixed	6ff457209b	-	
+src/game/recscreen.cpp	224	1ccdd341af	one-use-local	cleared		222	the shipped game does it
+src/game/recscreen.cpp	243	a9d1c7c11a	backwards-ui-draw	fixed	e6ef5e8c24	-	
+src/game/replay.cpp	66	6f1028ae78	helper-one-user	cleared		66	the shipped game does it
+src/game/replay.cpp	101	cc34863f47	rodata-struct-split	fixed	e2cc579407	-	
+src/game/replay.cpp	198	a089950d84	invented-type	cleared		198	the shipped game does it
+src/game/replay.cpp	251	c42a6183a7	helper-unproven	cleared		163	the shipped game does it
+src/game/replay.cpp	283	2c92f32ab1	other	fixed	770fa917c2	-	
+src/game/replay.cpp	416	a089950d84	odd-arith	cleared		416	the shipped game does it
+src/game/replay.cpp	691	a089950d84	odd-arith	cleared		691	the shipped game does it
+src/game/res.cpp	285	c4a2f19470	order-helper	cleared		-	a real function
+src/game/res.cpp	301	dc90877de0	named-new-delete	cleared		301	the shipped game does it
+src/game/res.cpp	474	6f1028ae78	hand-delete	fixed	dc90877de0	-	
+src/game/res.cpp	579	34b64d8329	redundant-test	cleared		608	the shipped game does it
+src/game/res.cpp	721	6f1028ae78	hand-delete	fixed	dc90877de0	-	
+src/game/res.cpp	1057	dc90877de0	forwarding-helper	cleared		1057	a real function
+src/game/res.cpp	1228	c42a6183a7	helper-unproven	fixed	c4e524f5b0	-	
+src/game/res.cpp	1272	c42a6183a7	helper-unproven	fixed	d10921ba10	-	
+src/game/res.cpp	1295	dc90877de0	forwarding-helper	cleared		1295	a real function
+src/game/res.cpp	1439	c42a6183a7	helper-unproven	fixed	bdfd5a8bb0	-	
+src/game/res.cpp	1541	dc90877de0	forwarding-helper	cleared		1541	a real function
+src/game/res.cpp	1626	c42a6183a7	pragma	fixed	1c7b2f4a5d	-	
+src/game/rigid.cpp	144	c42a6183a7	helper-unproven	fixed	5b3fdcf5ff	-	
+src/game/rigid.cpp	149	c42a6183a7	helper-unproven	fixed	5b3fdcf5ff	-	
+src/game/rigid.cpp	244	82bcb36910	suspect	fixed	c8ca02696a	-	
+src/game/rigid.cpp	296	c8ca02696a	other	cleared		292	the shipped game does it
+src/game/rigid.cpp	297	c42a6183a7	helper-unproven	cleared		-	ordinary code
+src/game/rigid.cpp	302	c42a6183a7	helper-unproven	cleared		-	ordinary code
+src/game/rigid.cpp	333	82bcb36910	unused-local	fixed	ca12dfd826	-	
+src/game/rigid.cpp	434	34b64d8329	byte-walk	fixed	7a0d93c517	-	
+src/game/rigid.cpp	471	02f8f0e9d1	byte-walk	cleared		-	the shipped game does it
+src/game/ring.cpp	223	a0bb2b038b	odd-cast	fixed	1c52ff53eb	-	
+src/game/ring.cpp	362	c42a6183a7	helper-unproven	fixed	f51ba0bcc3	-	
+src/game/ring.cpp	383	c42a6183a7	helper-unproven	fixed	51942de629	-	
+src/game/ring.cpp	426	a0bb2b038b	odd-arith+other	fixed	620becc189 cdb314f407	-	
+src/game/ringchal.cpp	137	9b3eae437a	mangled-call	fixed	841ebd765c	-	
+src/game/ringchal.cpp	444	6f7f0a3d4e	helper-unproven	fixed	9a0e24c5db	-	
+src/game/ringchal.cpp	519	60deccd531	suspect	fixed	bac33c549c	-	
+src/game/ringchal.cpp	547	2c92f32ab1	always-true-condition	cleared		546	the shipped game does it
+src/game/ringchal.cpp	558	2c92f32ab1	redundant-test	cleared		557	the shipped game does it
+src/game/ringchal.cpp	720	c42a6183a7	helper-unproven	cleared		-	a real function
+src/game/ringchal.cpp	809	9b3eae437a	numbering-struct	fixed	83556cdd51	-	
+src/game/ringchal.cpp	926	60deccd531	redundant-reassign	cleared		936	the shipped game does it
+src/game/ringchal.cpp	979	c42a6183a7	helper-unproven	fixed	ae485863b0	-	
+src/game/ringchal.cpp	1049	c42a6183a7	helper-unproven	fixed	fe7114ba37	-	
+src/game/ringchal.cpp	1185	2c92f32ab1	addr-cast	fixed	1a743acec2	-	
+src/game/ringchal.cpp	1199	c42a6183a7	helper-unproven	fixed	6f7f0a3d4e	-	
+src/game/ringchal.cpp	1201	60deccd531	redundant-test	cleared		1213	the shipped game does it
+src/game/ringchal.cpp	1285	c42a6183a7	helper-unproven	fixed	dfe4cdcb3d	-	
+src/game/ringchal.cpp	1327	60deccd531	suspect	cleared		1341	the shipped game does it
+src/game/ringchal.cpp	1340	2c92f32ab1	one-use-odd	fixed	ec112002f9	-	
+src/game/ringchal.cpp	1430	c42a6183a7	scan-missed	fixed	3139f735db	-	
+src/game/ringchal.cpp	1602	83f0e394c3	byte-walk	fixed	6ce12c1de3	-	
+src/game/ringchal.cpp	1605	83f0e394c3	byte-walk	fixed	6ce12c1de3	-	
+src/game/ringchal.cpp	1619	83f0e394c3	byte-walk	fixed	6ce12c1de3	-	
+src/game/ringchal.cpp	1721	60deccd531	duplicate-local	cleared		1729	the shipped game does it
+src/game/ringchal.cpp	1791	c42a6183a7	helper-unproven	fixed	6ee2432a00	-	
+src/game/ringchal.cpp	1850	c42a6183a7	helper-unproven	fixed	5696cd8b6f	-	
+src/game/ringchal.cpp	1856	c42a6183a7	helper-unproven	fixed	ed4c07e879	-	
+src/game/ringchal.cpp	1916	c42a6183a7	pragma	fixed	4bdbb1874c	-	
+src/game/ringchal.cpp	2288	83f0e394c3	wrapper	cleared		1785	the shipped game does it
+src/game/rjoy.cpp	107	3bcca13b63	identity-lerp	cleared		-	the shipped game does it
+src/game/rjoy.cpp	112	82bcb36910	param-copy	cleared		111	the shipped game does it
+src/game/rjoy.cpp	237	82bcb36910	suspect	cleared		236	the shipped game does it
+src/game/rjoy.cpp	457	c42a6183a7	addr-cast	fixed	ca7a1c9773	-	
+src/game/rmemcard.cpp	29	21a46dbd5f	link-name	fixed	724e430769	-	
+src/game/rmemcard.cpp	67	21a46dbd5f	dead-statement	cleared		67	the shipped game does it
+src/game/rmemcard.cpp	86	21a46dbd5f	invented-type+narrow-decl-cast	fixed	724e430769	-	
+src/game/rmemcard.cpp	112	c42a6183a7	pragma	fixed	7d7b75311a	-	
+src/game/rmemcard.cpp	125	21a46dbd5f	self-assign	cleared		125	the shipped game does it
+src/game/rmemcard.cpp	176	2f3e2c06c7	order-helper	fixed	21a46dbd5f	-	
+src/game/rmemcard.cpp	652	6705b93cd9	other	cleared		-	the shipped game does it
+src/game/rmemcard.cpp	670	c42a6183a7	pragma	fixed	eeee92e12e	-	
+src/game/rmemcard.cpp	675	c42a6183a7	pragma	fixed	eeee92e12e	-	
+src/game/rmemcard.cpp	678	c42a6183a7	attribute	fixed	6705b93cd9	-	
+src/game/rmemcard.cpp	684	c42a6183a7	pragma	fixed	eeee92e12e	-	
+src/game/roadopac.cpp	54	6351e617db	compiler-setting	fixed	18eceea431	-	
+src/game/roadsnd.cpp	24	c0b4fb1de6	suspect	cleared		-	the shipped game does it
+src/game/romfont.cpp	18	c42a6183a7	scan-missed	fixed	337421ecbc	-	
+src/game/romfont.cpp	127	63b91a3919	redundant-test	cleared		128	the shipped game does it
+src/game/romfont.cpp	145	2f3e2c06c7	suspect	fixed	70287e4688	-	
+src/game/sdmp3.cpp	30	4b9f3c5cec	prototype	cleared		31	the shipped game does it
+src/game/sdmp3.cpp	32	4b9f3c5cec	prototype	cleared		33	the shipped game does it
+src/game/sdmp3.cpp	36	4b9f3c5cec	prototype	cleared		37	the shipped game does it
+src/game/sdmp3.cpp	131	4b9f3c5cec	suspect	cleared		129	the shipped game does it
+src/game/sdmp3.cpp	547	4b9f3c5cec	comment-admits	fixed	a46be71a35	-	
+src/game/sdmp3.cpp	553	4b9f3c5cec	forwarding-helper+helper-unproven	fixed	f3e20e7a48	-	
+src/game/sdmp3.cpp	561	7f6d0c5484	helper-unproven	fixed	9a600e1e0b	-	
+src/game/sdmp3.cpp	579	c42a6183a7	form-unproven	fixed	7f6d0c5484	-	
+src/game/sdmp3.cpp	623	7f6d0c5484	gen-helper+helper-unproven	fixed	dd95ec3ac5	-	
+src/game/sdmp3.cpp	624	7f6d0c5484	gen-helper	fixed	dd95ec3ac5	-	
+src/game/sdmp3.cpp	636	7f6d0c5484	gen-helper+helper-unproven	fixed	6478d8b546	-	
+src/game/sdmp3.cpp	637	7f6d0c5484	gen-helper	fixed	6478d8b546	-	
+src/game/sdmp3.cpp	649	7f6d0c5484	gen-helper+helper-unproven	fixed	877c38fffc	-	
+src/game/sdmp3.cpp	650	7f6d0c5484	gen-helper	fixed	877c38fffc	-	
+src/game/sdmp3.cpp	662	7f6d0c5484	helper-unproven	cleared		620	the shipped game does it
+src/game/sdmp3.cpp	695	c42a6183a7	pragma	cleared		650	the shipped game does it
+src/game/sdmp3.cpp	734	4b9f3c5cec	suspect	cleared		729	the shipped game does it
+src/game/sdmp3.cpp	759	4b9f3c5cec	one-use-local	cleared		754	the shipped game does it
+src/game/sdmp3.cpp	856	4b9f3c5cec	suspect	cleared		851	the shipped game does it
+src/game/sdmp3.cpp	916	c42a6183a7	goto+volatile	fixed	4fca0b864b	-	
+src/game/sdmp3.cpp	977	fc5bf5da51	wrapper	fixed	2e2e2324b7	-	
+src/game/sdmp3.cpp	1003	c42a6183a7	volatile	fixed	68bfa90c5a	-	
+src/game/sdmp3.cpp	1041	4b9f3c5cec	odd-cast	fixed	b72ac0ff21	-	
+src/game/setmenu.cpp	127	c42a6183a7	addr-cast	fixed	de312be758	-	
+src/game/setmenu.cpp	146	c42a6183a7	addr-cast	fixed	de312be758	-	
+src/game/sfline.cpp	61	0a5c9f9822	suspect	cleared		61	the shipped game does it
+src/game/sfline.cpp	124	066b8e14ca	odd-cast	fixed	b72ac0ff21	-	
+src/game/sfline.cpp	153	6211a39e8c	const-lit-locals-in-loop	fixed	ddfdec29b0	-	
+src/game/shadowvol.cpp	53	c42a6183a7	scan-missed	fixed	7fe31142cc	-	
+src/game/shadowvol.cpp	169	4a187439c7	pool-order-consts	fixed	802389d2f8	-	
+src/game/skagbag.cpp	58	83556cdd51	one-use-odd	fixed	21c8f34351	-	
+src/game/skagbag.cpp	74	e8048ff767	redundant-bounds-check	cleared		74	the shipped game does it
+src/game/skagbag.cpp	100	e8048ff767	modulo-that-cannot-fail	cleared		100	the shipped game does it
+src/game/skagbag.cpp	196	c42a6183a7	form-unproven	cleared		-	ordinary code
+src/game/skagbag.cpp	209	c42a6183a7	form-unproven	fixed	eab6fc747f	-	
+src/game/skagbag.cpp	270	e8048ff767	redundant-guard-before-loop	cleared		278	the shipped game does it
+src/game/skagbag.cpp	294	2f3e2c06c7	manual-index	fixed	21a46dbd5f	-	
+src/game/skagbag.cpp	336	c42a6183a7	helper-unproven	fixed	127051bd39	-	
+src/game/skagbag.cpp	344	6351e617db	copy-overwrite	fixed	370841216c	-	
+src/game/skid.cpp	63	9c4fc998f4	folded-literal	fixed	342ebe2692	-	
+src/game/skid.cpp	358	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/skid.cpp	370	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/skid.cpp	379	c42a6183a7	helper-unproven	fixed	9dcdc8b003	-	
+src/game/skid.cpp	440	c42a6183a7	pragma	fixed	3ffaf9c469	-	
+src/game/smoke.cpp	40	e3ca916e2a	type	fixed	3fa2c0b347	-	
+src/game/smoke.cpp	176	07b1cbd238	param-alias	cleared		183	the shipped game does it
+src/game/smoke.cpp	645	c42a6183a7	addr-cast	fixed	38f6bc337c	-	
+src/game/smoke.cpp	646	c42a6183a7	addr-cast	fixed	38f6bc337c	-	
+src/game/soevent.cpp	95	c42a6183a7	helper-unproven	fixed	1cbb605757	-	
+src/game/soevent.cpp	167	a089950d84	loop-shape	cleared		167	the shipped game does it
+src/game/soevent.cpp	274	c42a6183a7	addr-cast	fixed	38f6bc337c	-	
+src/game/soevent.cpp	395	fc5bf5da51	const-ref	fixed	ec7ed0d2d7	-	
+src/game/soevent.cpp	417	c42a6183a7	addr-cast	fixed	38f6bc337c	-	
+src/game/sound.cpp	161	96c8aefc9b	hand-inlined-setter	fixed	ca12dfd826	-	
+src/game/sound.cpp	195	fc5bf5da51	helper-unproven	fixed	c14e818a95	-	
+src/game/sound.cpp	220	c42a6183a7	goto	fixed	2c3f4f1196	-	
+src/game/sounddash.cpp	26	83f0e394c3	wrapper	fixed	7a87ea5f10	-	
+src/game/sounddash.cpp	105	c42a6183a7	pragma	fixed	468631982d	-	
+src/game/sounddash.cpp	109	41455573fd	unused-local	fixed	ca12dfd826	-	
+src/game/sounddash.cpp	112	41455573fd	suspect	fixed	77ec9e91e3	-	
+src/game/sounddash.cpp	125	41455573fd	suspect	cleared		121	the shipped game does it
+src/game/soundmgr.cpp	61	c42a6183a7	gen-helper	cleared		-	the shipped game does it
+src/game/soundmgr.cpp	91	6f1028ae78	suspect	cleared		91	the shipped game does it
+src/game/sparks.cpp	228	9c4fc998f4	addr-cast+odd-cast	fixed	10d00d1da0 70287e4688	-	
+src/game/sparks.cpp	365	c42a6183a7	addr-cast	fixed	10d00d1da0	-	
+src/game/sparks.cpp	588	4a187439c7	one-use-reference	fixed	71c7a449e7	-	
+src/game/sparks.cpp	620	c42a6183a7	form-unproven	cleared		482	ordinary code
+src/game/sparks.cpp	629	9c4fc998f4	split-decl	cleared		-	the shipped game does it
+src/game/sparks.cpp	682	6351e617db	needless-pointer	fixed	8815345fd4	-	
+src/game/sparks.cpp	849	c42a6183a7	helper-unproven	fixed	3a502b5e37	-	
+src/game/sphcoll.cpp	36	83f0e394c3	helper-unproven+wrapper	fixed	aa7eaf7eb8 f75caf92c1	-	
+src/game/sphcoll.cpp	187	1ccdd341af	other	fixed	cd2f636eee	-	
+src/game/sphcoll.cpp	249	027a5f4080	plain-copy	fixed	b66c92a3b8	-	
+src/game/sphcoll.cpp	263	1ccdd341af	prototype	fixed	6a99b5c127	-	
+src/game/sphcoll.cpp	278	1ccdd341af	narrow-decl-cast	fixed	a0afe2683a	-	
+src/game/sphcoll.cpp	347	c42a6183a7	addr-cast	fixed	01cc57a0a0	-	
+src/game/sphcoll.cpp	409	027a5f4080	dummy-local	cleared		365	the shipped game does it
+src/game/sphcoll.cpp	427	1ccdd341af	odd-arith	cleared		424	the shipped game does it
+src/game/sphcoll.cpp	433	1ccdd341af	odd-arith	fixed	620becc189	-	
+src/game/sphcoll.cpp	482	1ccdd341af	prototype	fixed	6a99b5c127	-	
+src/game/sphcoll.cpp	503	0a5c9f9822	suspect	cleared		495	the shipped game does it
+src/game/sphcoll.cpp	532	0a5c9f9822	suspect	cleared		524	the shipped game does it
+src/game/sphcoll.cpp	584	1ccdd341af	one-use-local	fixed	ef8fb8fbbd	-	
+src/game/sphcoll.cpp	602	87fc73edf3	backwards-vec3	fixed	5e6d38a723	-	
+src/game/sphcoll.cpp	617	43e8dde200	const-lit-local	fixed	66202743f9	-	
+src/game/sphcoll.cpp	658	e938c4ee98	unused-local	cleared		645	the shipped game does it
+src/game/sphcoll.cpp	669	0a5c9f9822	suspect	cleared		656	the shipped game does it
+src/game/sphcoll.cpp	728	039e901b37	helper-unproven	fixed	b99a966baa	-	
+src/game/sphcoll.cpp	838	c9af994ac3	literal-built	cleared		717	the shipped game does it
+src/game/sphcoll.cpp	871	e938c4ee98	one-use-pointer	fixed	db6930a34c	-	
+src/game/sphcoll.cpp	911	1ccdd341af	other	fixed	cd2f636eee	-	
+src/game/sphcoll.cpp	993	1ccdd341af	param-copy	fixed	cd2f636eee	-	
+src/game/sphcoll.cpp	1153	1ccdd341af	forwarding-helper	fixed	ef8fb8fbbd	-	
+src/game/sphcoll.cpp	1199	0a5c9f9822	suspect	cleared		-	the shipped game does it
+src/game/sphcoll.cpp	1233	c42a6183a7	form-unproven+helper-unproven	fixed	1cbf9eda82 5bbd52147d	-	
+src/game/sphcoll.cpp	1400	0a5c9f9822	suspect	fixed	6a99b5c127	-	
+src/game/sphcoll.cpp	1424	1ccdd341af	data-placement	cleared		1405	the shipped game does it
+src/game/sphcoll.cpp	1480	1ccdd341af	invented-type	cleared		1461	the shipped game does it
+src/game/sphcoll.cpp	1494	1ccdd341af	split-decl	cleared		1475	the shipped game does it
+src/game/sphcoll.cpp	1514	1ccdd341af	narrow-decl-cast	fixed	a0afe2683a	-	
+src/game/sphcoll.cpp	1619	027a5f4080	one-use-wrapper	fixed	2f19d5ab8e	-	
+src/game/sphcoll.cpp	1649	c42a6183a7	helper-unproven	fixed	58080e2f0d	-	
+src/game/sphcoll.cpp	1652	c42a6183a7	helper-unproven	fixed	579131b715	-	
+src/game/sphcoll.cpp	1700	60cb1fffbc	one-use-odd	fixed	2f0ce48547	-	
+src/game/sphcoll.cpp	1743	0a5c9f9822	suspect	cleared		1720	the shipped game does it
+src/game/sphcoll.cpp	1748	0a5c9f9822	no-effect	cleared		1725	the shipped game does it
+src/game/sphcoll.cpp	1982	c42a6183a7	helper-unproven	fixed	36cc6f706f	-	
+src/game/sphcoll.cpp	1995	c42a6183a7	addr-cast	fixed	5480931c59	-	
+src/game/sphcoll.cpp	1997	c42a6183a7	addr-cast	fixed	5480931c59	-	
+src/game/sphcoll.cpp	1999	c42a6183a7	addr-cast	fixed	5480931c59	-	
+src/game/sphcoll.cpp	2025	1ccdd341af	split-decl	fixed	ef8fb8fbbd	-	
+src/game/sphcoll.cpp	2081	1ccdd341af	dead-statement	cleared		2061	the shipped game does it
+src/game/sphcoll.cpp	2199	a7fd781810	order-getter	fixed	841ebd765c	-	
+src/game/sphcoll.cpp	2201	a7fd781810	order-getter	fixed	841ebd765c	-	
+src/game/sphcoll.cpp	2320	c42a6183a7	helper-unproven	fixed	a7fd781810	-	
+src/game/sphcoll.cpp	2329	c42a6183a7	pragma	fixed	e32c7ca9da	-	
+src/game/sphcoll.cpp	2373	c42a6183a7	helper-unproven	fixed	ab376b617f	-	
+src/game/sphcoll.cpp	2408	1ccdd341af	hand-byteswap	fixed	b72ac0ff21	-	
+src/game/sphcoll.cpp	2440	c42a6183a7	pragma	fixed	d4fad2eb7a	-	
+src/game/sphcoll.cpp	2448	1ccdd341af	other	fixed	22fbd71920	-	
+src/game/sphcoll.cpp	2470	0a5754e4fb	backwards-codex-keep	fixed	ccca819573	-	
+src/game/sphcoll.cpp	2839	43e8dde200	raw-float-ptr-stride	fixed	702d375e0d	-	
+src/game/sphcoll.cpp	2938	1ccdd341af	narrow-decl-cast	fixed	a0afe2683a	-	
+src/game/sphcoll.cpp	2952	e938c4ee98	one-use-copy	cleared		2895	the shipped game does it
+src/game/sphcoll.cpp	3012	1ccdd341af	narrow-decl-cast	fixed	a0afe2683a	-	
+src/game/sphcoll.cpp	3015	c9af994ac3	one-pass-loop	cleared		-	the shipped game does it
+src/game/sphcoll.cpp	3048	a50013f5dc	one-use-forwarder	fixed	19e3d35651	-	
+src/game/sphcoll.cpp	3116	83f0e394c3	order-helper	fixed	19e3d35651	-	
+src/game/sphcoll.cpp	3261	027a5f4080	own-type-cast	fixed	5d102f19c8	-	
+src/game/sphcoll.cpp	3324	027a5f4080	addr-cast	fixed	46de0fbf97	-	
+src/game/sphcoll.cpp	3589	c42a6183a7	helper-unproven	fixed	88d0de274a	-	
+src/game/sphcoll.cpp	3746	c42a6183a7	addr-cast	fixed	58080e2f0d	-	
+src/game/sphcoll.cpp	3748	c42a6183a7	addr-cast	fixed	58080e2f0d	-	
+src/game/sphcoll.cpp	3835	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/splitscr.cpp	37	2f02ca356e	odd-arith	cleared		37	the shipped game does it
+src/game/splitscr.cpp	38	367d4da6ff	dummy-local	cleared		39	the shipped game does it
+src/game/splitscr.cpp	94	2f02ca356e	odd-cast	cleared		94	the shipped game does it
+src/game/splitscr.cpp	120	367d4da6ff	dummy-local	cleared		124	the shipped game does it
+src/game/springcar.cpp	159	6f1028ae78	no-effect	cleared		158	the shipped game does it
+src/game/springcar.cpp	178	c42a6183a7	pragma	fixed	10a75bfc9b	-	
+src/game/springcar.cpp	196	c42a6183a7	helper-unproven	fixed	5d9abdd0cc	-	
+src/game/springcar.cpp	207	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/springcar.cpp	270	c42a6183a7	addr-cast	fixed	012d9af0d8	-	
+src/game/spu.cpp	312	945d1cd552	address-cast+odd-cast	fixed	2c30ffb8ab	-	
+src/game/spu.cpp	386	77ec9e91e3	prototype	fixed	a46be71a35	-	
+src/game/spu.cpp	445	77ec9e91e3	prototype	fixed	a46be71a35	-	
+src/game/spu.cpp	635	6351e617db	fake-struct+numbering-struct	fixed	76d7c9fc19 80083afed0	-	
+src/game/spu.cpp	655	2c30ffb8ab	hidden-assign	fixed	88eb6fadfd	-	
+src/game/spu.cpp	664	77ec9e91e3	folded-literal	cleared		657	the shipped game does it
+src/game/spu.cpp	766	2c30ffb8ab	redundant-test	cleared		760	the shipped game does it
+src/game/spu.cpp	932	77ec9e91e3	narrow-decl-cast	cleared		923	the shipped game does it
+src/game/spu.cpp	932	994aded17c	byte-walk	cleared		899	the shipped game does it
+src/game/spubank.cpp	15	2f3e2c06c7	prototype	cleared		15	the shipped game does it
+src/game/stats.cpp	358	2d5f69b753	addr-cast	fixed	4f068bdfa7	-	
+src/game/stats.cpp	509	4f068bdfa7	invented-type	cleared		509	the shipped game does it
+src/game/stats.cpp	580	2d5f69b753	other	cleared		580	the shipped game does it
+src/game/stats.cpp	604	c42a6183a7	addr-cast	fixed	bd19eef2b8	-	
+src/game/stdoverlay.cpp	271	c42a6183a7	helper-unproven	fixed	4d765bb8f1	-	
+src/game/stdoverlay.cpp	325	c42a6183a7	pragma	fixed	778b399ad2	-	
+src/game/stdoverlay.cpp	442	2f3e2c06c7	no-effect+suspect	cleared		460	the shipped game does it
+src/game/strlist.cpp	20	6351e617db	param-alias	cleared		-	the shipped game does it
+src/game/stub16.cpp	15	a7787b8c8f	suspect	cleared		15	the shipped game does it
+src/game/stub18.cpp	6	c42a6183a7	scan-missed	fixed	337421ecbc	-	
+src/game/stub19.cpp	4	c42a6183a7	pragma	fixed	afeabaa5e5	-	
+src/game/stuntpart.cpp	53	d3c6792aac	one-use-forwarder	cleared		-	a real function
+src/game/stuntpart.cpp	120	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/stuntpart.cpp	302	c42a6183a7	helper-unproven	fixed	8e9e3ce1d5	-	
+src/game/stuntpart.cpp	321	f5bffd25b6	constant-local	cleared		320	the shipped game does it
+src/game/stuntpart.cpp	384	c42a6183a7	addr-cast	fixed	69a1f939ae	-	
+src/game/stuntpart.cpp	404	c42a6183a7	addr-cast	fixed	796c7ba87e	-	
+src/game/stuntpart.cpp	414	c42a6183a7	addr-cast+helper-unproven	fixed	0295a3d1df	-	
+src/game/stuntpart.cpp	415	c42a6183a7	addr-cast	fixed	0295a3d1df	-	
+src/game/stuntpart.cpp	416	c42a6183a7	addr-cast	fixed	cc5bc8269c	-	
+src/game/stuntpart.cpp	440	c42a6183a7	addr-cast+suspect	fixed	2c8c2514ac 80545a7581	-	
+src/game/stuntpart.cpp	442	c42a6183a7	addr-cast	fixed	68bfa90c5a	-	
+src/game/stuntpart.cpp	572	5c880c1565	hand-flag-chain	fixed	7c19388872	-	
+src/game/stuntpart.cpp	638	5c880c1565	hand-flag-chain	fixed	fe0013bc59	-	
+src/game/stuntpart.cpp	683	c42a6183a7	helper-unproven	cleared		347	the shipped game does it
+src/game/stuntpart.cpp	685	c42a6183a7	addr-cast	cleared		-	the shipped game does it
+src/game/stuntpart.cpp	686	c42a6183a7	addr-cast	fixed	2c8c2514ac	-	
+src/game/stuntpart.cpp	687	c42a6183a7	addr-cast	fixed	2c8c2514ac	-	
+src/game/stuntpart.cpp	697	c42a6183a7	addr-cast	fixed	68bfa90c5a	-	
+src/game/stunts.cpp	42	caf1d21db9	suspect	cleared		42	the shipped game does it
+src/game/stunts.cpp	320	c42a6183a7	scan-missed	fixed	0e2c72753e	-	
+src/game/stunts.cpp	399	caf1d21db9	suspect	fixed	77ec9e91e3	-	
+src/game/stunts.cpp	487	87fc73edf3	backwards-lerp-range	fixed	f2d616b571	-	
+src/game/stunts.cpp	520	d1076b0846	dummy-call	cleared		515	the shipped game does it
+src/game/stunts.cpp	590	c42a6183a7	helper-unproven	fixed	1f57f5544b	-	
+src/game/stunts.cpp	629	c42a6183a7	helper-unproven	fixed	321b80cd2b	-	
+src/game/stunts.cpp	694	ca12dfd826	no-effect	cleared		692	the shipped game does it
+src/game/stunts.cpp	750	c42a6183a7	helper-unproven	fixed	321b80cd2b	-	
+src/game/stunts.cpp	777	caf1d21db9	unused-local	fixed	ca12dfd826	-	
+src/game/stunts.cpp	803	caf1d21db9	suspect	fixed	c44554110f	-	
+src/game/stunts.cpp	1038	d1076b0846	redundant-test	cleared		1025	the shipped game does it
+src/game/stunts.cpp	1044	c42a6183a7	helper-unproven	fixed	321b80cd2b	-	
+src/game/stunts.cpp	1066	caf1d21db9	bare-block	fixed	ca12dfd826	-	
+src/game/stunts.cpp	1069	d1076b0846	bare-block	fixed	ca12dfd826	-	
+src/game/stunts.cpp	1137	c42a6183a7	addr-cast	cleared		-	the shipped game does it
+src/game/stunts.cpp	1204	d1076b0846	redundant-test	cleared		1188	the shipped game does it
+src/game/stunts.cpp	1287	caf1d21db9	unused-local	fixed	ca12dfd826	-	
+src/game/stunts.cpp	1345	d1076b0846	redundant-test	cleared		1328	the shipped game does it
+src/game/stunts.cpp	1389	caf1d21db9	unused-local	fixed	ca12dfd826	-	
+src/game/stunts.cpp	1419	caf1d21db9	unused-local	fixed	ca12dfd826	-	
+src/game/stunts.cpp	1461	caf1d21db9	unused-local	fixed	ca12dfd826	-	
+src/game/stunts.cpp	1534	c42a6183a7	helper-unproven	fixed	00df6754a3	-	
+src/game/stunts.cpp	1580	d1076b0846	compiled-out	cleared		1560	the shipped game does it
+src/game/stunts.cpp	1652	ca12dfd826	no-effect	cleared		1644	the shipped game does it
+src/game/stunts.cpp	1667	c42a6183a7	helper-unproven	fixed	a29a32bb2f	-	
+src/game/stunts.cpp	1705	c42a6183a7	helper-unproven	fixed	321b80cd2b	-	
+src/game/stunts.cpp	1820	c44554110f	hand-inline	fixed	b72ac0ff21	-	
+src/game/stunts.cpp	2095	c42a6183a7	pragma	fixed	1aa94dc506	-	
+src/game/subtask.cpp	13	803afb2d4f	invented-type	cleared		13	the shipped game does it
+src/game/sunflare.cpp	166	77ec9e91e3	split-decl	cleared		177	the shipped game does it
+src/game/sunflare.cpp	225	07b1cbd238	param-alias	fixed	454ff19506	-	
+src/game/sunflare.cpp	265	0bd31e56cc	suspect	fixed	6a99b5c127	-	
+src/game/swfanim.cpp	149	c42a6183a7	helper-unproven	fixed	0bec557007	-	
+src/game/swfanim.cpp	172	5b6597a61e	hand-guard	fixed	e388912856	-	
+src/game/swlmap.cpp	31	6351e617db	one-element-array	fixed	33059c31ea	-	
+src/game/sysconfig.cpp	36	b081f995fb	early-default	fixed	748e39d684	-	
+src/game/techdemo.cpp	28	caf1d21db9	other	cleared		-	the shipped game does it
+src/game/techdemo.cpp	133	77ec9e91e3	data-placement	cleared		132	the shipped game does it
+src/game/techdemo.cpp	150	77ec9e91e3	hand-inline	cleared		149	the shipped game does it
+src/game/techdemo.cpp	164	d18ea36cd6	backwards-codex-try	fixed	4ddb21f4d1	-	
+src/game/tedash.cpp	188	066b8e14ca	narrow-decl-cast	cleared		187	the shipped game does it
+src/game/tedash.cpp	386	369c6803fc	staged-boolean-test	fixed	971699c60b	-	
+src/game/tedash.cpp	521	c42a6183a7	helper-unproven	fixed	e036c6cb52	-	
+src/game/tedash.cpp	551	994aded17c	const-ref	fixed	42fb5c6460	-	
+src/game/tedash.cpp	564	c42a6183a7	helper-unproven	fixed	82ccfa5de3	-	
+src/game/tedash.cpp	578	994aded17c	const-ref	fixed	56a1774951	-	
+src/game/tedash.cpp	579	457b56f7aa	suspect	cleared		577	the shipped game does it
+src/game/tedash.cpp	584	457b56f7aa	no-effect	cleared		582	the shipped game does it
+src/game/tedash.cpp	584	c42a6183a7	gen-helper	fixed	83e7c2975f	-	
+src/game/tedash.cpp	632	457b56f7aa	dead-store	cleared		630	the shipped game does it
+src/game/tedash.cpp	645	cc34863f47	pool-label-const	cleared		644	the shipped game does it
+src/game/tedash.cpp	652	994aded17c	provisional	fixed	4345df88d7	-	
+src/game/tedash.cpp	866	c42a6183a7	gen-helper	cleared		729	the shipped game does it
+src/game/tedash.cpp	947	c42a6183a7	pragma	fixed	b7f4daef11	-	
+src/game/tedash.cpp	955	457b56f7aa	suspect	cleared		953	the shipped game does it
+src/game/tedash.cpp	967	d321907dee	wrapper	cleared		-	a real function
+src/game/tedash.cpp	1086	c42a6183a7	pragma+type	fixed	c1e038ead8	-	
+src/game/terchunk.cpp	28	8fd7e4f3c2	other	fixed	97af93784d	-	
+src/game/terchunk.cpp	236	c42a6183a7	helper-unproven	fixed	bcc918511f	-	
+src/game/terrpick.cpp	60	c42a6183a7	pragma	fixed	4848fbe25a	-	
+src/game/tevbink.cpp	46	4fc2760028	other	fixed	97af93784d	-	
+src/game/tevbink.cpp	540	c4a2f19470	order-helper	cleared		-	a real function
+src/game/texture.cpp	120	6351e617db	order-helper	cleared		-	a real function
+src/game/texture.cpp	271	c42a6183a7	scan-missed	fixed	337421ecbc	-	
+src/game/texture.cpp	572	8ee9d1614e	one-use-local	cleared		572	the shipped game does it
+src/game/texture.cpp	739	8ee9d1614e	suspect	cleared		-	the shipped game does it
+src/game/texture.cpp	741	fdde953d87	counter	cleared		742	the shipped game does it
+src/game/texture.cpp	762	dfc88fe8a6	hand-delete	cleared		762	the shipped game does it
+src/game/texture.cpp	876	c42a6183a7	helper-unproven	fixed	a812e4269a	-	
+src/game/texture.cpp	877	8ee9d1614e	forwarding-helper	cleared		877	the shipped game does it
+src/game/texture.cpp	1018	8ee9d1614e	odd-cast	fixed	b72ac0ff21	-	
+src/game/texture.cpp	1100	dfc88fe8a6	by-ref-helper	cleared		1101	a real function
+src/game/texture.cpp	1277	83f0e394c3	const-ref	fixed	621d6cab54	-	
+src/game/texture.cpp	1308	c42a6183a7	helper-unproven	cleared		-	a real function
+src/game/trackmap.cpp	187	0a5c9f9822	suspect	cleared		188	the shipped game does it
+src/game/trackmap.cpp	302	6351e617db	order-helper	fixed	68018a9b5f	-	
+src/game/trackmap.cpp	307	6351e617db	pointer-view-helper	fixed	9f673d76ef	-	
+src/game/trackmap.cpp	316	0a5c9f9822	suspect	fixed	6a99b5c127	-	
+src/game/trackmap.cpp	338	6351e617db	borrowed-scratch	fixed	841ebd765c	-	
+src/game/trackmap.cpp	373	6351e617db	borrowed-scratch	fixed	83556cdd51	-	
+src/game/trackmap.cpp	387	77ec9e91e3	folded-literal+no-effect	fixed	901665b180	-	
+src/game/trackmap.cpp	387	a7787b8c8f	backwards-codex-keep+bare-block	fixed	ccca819573 cd2f636eee	-	
+src/game/trackmap.cpp	398	c4a2f19470	one-use-odd	fixed	2196e5898d	-	
+src/game/trackmap.cpp	419	a7787b8c8f	backwards-vec3	fixed	b9c66ee4d3	-	
+src/game/trackmap.cpp	426	b9c66ee4d3	constant-local	cleared		415	the shipped game does it
+src/game/trackmap.cpp	481	0a5c9f9822	suspect	fixed	6a99b5c127	-	
+src/game/trackmap.cpp	482	77ec9e91e3	bare-block	fixed	cd2f636eee	-	
+src/game/trackmap.cpp	535	6351e617db	needless-pointer	fixed	8815345fd4	-	
+src/game/trackmap.cpp	657	c42a6183a7	addr-cast	fixed	2f8dfe758b	-	
+src/game/trackmap.cpp	701	c42a6183a7	addr-cast	fixed	7f537e0da7	-	
+src/game/trackmod.cpp	63	98eba97f0d	other	fixed	97af93784d	-	
+src/game/trackmod.cpp	73	98eba97f0d	suspect	cleared		67	the shipped game does it
+src/game/trackmod.cpp	86	98eba97f0d	suspect	cleared		80	the shipped game does it
+src/game/trackmod.cpp	188	cea6126873	backwards-codex-keep	fixed	98eba97f0d	-	
+src/game/trackmod.cpp	331	98eba97f0d	one-use-local	cleared		325	the shipped game does it
+src/game/trackmod.cpp	362	c42a6183a7	scan-missed	fixed	5dfd4ead37	-	
+src/game/trackmod.cpp	539	98eba97f0d	suspect	fixed	c44554110f	-	
+src/game/trackmod.cpp	564	83785f61d6	compiled-out	cleared		545	the shipped game does it
+src/game/trackmod.cpp	583	5dfd4ead37	helper-unproven	cleared		-	the shipped game does it
+src/game/trackmod.cpp	608	98eba97f0d	other+suspect	fixed	c8ca02696a	-	
+src/game/trackmod.cpp	649	c42a6183a7	pragma	fixed	2497132127	-	
+src/game/trackmod.cpp	748	c42a6183a7	helper-unproven	cleared		897	a real function
+src/game/trackmod.cpp	805	97af93784d	other	fixed	cd2f636eee	-	
+src/game/trackmod.cpp	872	98eba97f0d	suspect	cleared		861	the shipped game does it
+src/game/trackmod.cpp	899	97af93784d	byte-walk	cleared		888	the shipped game does it
+src/game/trackmod.cpp	929	c42a6183a7	scan-missed	fixed	fd9c3f269a	-	
+src/game/trackmod.cpp	982	5dfd4ead37	helper-unproven	cleared		-	a real function
+src/game/trackmod.cpp	1204	5dfd4ead37	helper-unproven	fixed	4fca0b864b	-	
+src/game/trackobj.cpp	98	a7787b8c8f	suspect	cleared		106	the shipped game does it
+src/game/trackobj.cpp	235	a7787b8c8f	suspect	cleared		241	the shipped game does it
+src/game/trackobj.cpp	429	994aded17c	wrapper	fixed	3186b39124	-	
+src/game/trackobj.cpp	438	e49b44af75	folded-literal	fixed	901665b180	-	
+src/game/trackobj.cpp	488	caaaf86738	trivial-wrapper-function	fixed	8ff48a3eb9	-	
+src/game/trackobj.cpp	504	8ff48a3eb9	static-copy	cleared		508	the shipped game does it
+src/game/trackobj.cpp	606	8ff48a3eb9	one-use-odd	cleared		614	the shipped game does it
+src/game/trackobj.cpp	693	a7787b8c8f	byte-walker+suspect	fixed	c8ca02696a	-	
+src/game/trackobj.cpp	695	e49b44af75	byte-walker	fixed	46e7e72a6c	-	
+src/game/trackobj.cpp	1237	e49b44af75	split-decl	cleared		1284	the shipped game does it
+src/game/trackobj.cpp	1283	a7787b8c8f	suspect	cleared		1328	the shipped game does it
+src/game/trackobj.cpp	1448	a7787b8c8f	suspect	cleared		1493	the shipped game does it
+src/game/trackobj.cpp	1524	a7787b8c8f	suspect	cleared		1569	the shipped game does it
+src/game/trackobj.cpp	1530	8ff48a3eb9	one-use-odd	cleared		1568	the shipped game does it
+src/game/trackobj.cpp	1559	a7787b8c8f	suspect	fixed	e49b44af75	-	
+src/game/trackobj.cpp	1606	c2d162673c	helper-unproven	fixed	b207db817f	-	
+src/game/trackobj.cpp	1608	c2d162673c	helper-unproven	fixed	b207db817f	-	
+src/game/trackobj.cpp	1609	c2d162673c	helper-unproven	fixed	b207db817f	-	
+src/game/trackobj.cpp	1617	8ff48a3eb9	constant-local	cleared		1653	the shipped game does it
+src/game/trackobj.cpp	1637	c42a6183a7	helper-unproven	cleared		1526	the shipped game does it
+src/game/trackobj.cpp	1721	994aded17c	wrapper	cleared		-	the shipped game does it
+src/game/trackobj.cpp	1723	c2d162673c	helper-unproven	fixed	b207db817f	-	
+src/game/trackobj.cpp	1729	c2d162673c	helper-unproven	fixed	b207db817f	-	
+src/game/trackobj.cpp	1735	c2d162673c	helper-unproven	fixed	b207db817f	-	
+src/game/trackobj.cpp	1742	c2d162673c	helper-unproven	fixed	b207db817f	-	
+src/game/trackobj.cpp	1749	c2d162673c	helper-unproven	fixed	b207db817f	-	
+src/game/trackobj.cpp	1796	c42a6183a7	scan-missed	cleared		1666	the shipped game does it
+src/game/trackobj.cpp	1828	c2d162673c	helper-unproven	fixed	b207db817f	-	
+src/game/trackobj.cpp	1831	c42a6183a7	addr-cast	fixed	bc3dfd5cec	-	
+src/game/trail.cpp	522	4a187439c7	no-effect+suspect	cleared		548	the shipped game does it
+src/game/trail.cpp	554	caaeb4d212	own-type-cast	fixed	4259cf87cf	-	
+src/game/trail.cpp	579	f7b029957b	unnecessary-local-alias	fixed	8eae62f9eb	-	
+src/game/trail.cpp	723	c42a6183a7	helper-unproven	fixed	1cbf9eda82	-	
+src/game/trail.cpp	878	1ccdd341af	split-decl	cleared		929	the shipped game does it
+src/game/trailer.cpp	90	0bd31e56cc	dead-store	cleared		90	the shipped game does it
+src/game/trailer.cpp	91	a089950d84	this-copy	cleared		91	the shipped game does it
+src/game/trailer.cpp	219	9b0fe086a7	temp-copy	cleared		209	the shipped game does it
+src/game/tree.cpp	291	0bd31e56cc	suspect	cleared		282	the shipped game does it
+src/game/tree.cpp	311	0bd31e56cc	suspect	fixed	8c9fba1364	-	
+src/game/tree.cpp	415	d321907dee	loop-reload	fixed	66caf97616	-	
+src/game/tree.cpp	453	c42a6183a7	helper-unproven	fixed	d51c98e37e	-	
+src/game/tree.cpp	485	c42a6183a7	helper-unproven	fixed	32a69b02bc	-	
+src/game/tree.cpp	525	c42a6183a7	helper-unproven	fixed	26c8cfbb7a	-	
+src/game/tree.cpp	612	c42a6183a7	helper-unproven	cleared		467	a real function
+src/game/tree.cpp	641	c42a6183a7	pragma	fixed	c6490008e8	-	
+src/game/tree.cpp	665	c42a6183a7	helper-unproven	fixed	d114db99c6	-	
+src/game/tree.cpp	700	1ccdd341af	byte-walker	cleared		694	the shipped game does it
+src/game/tree.cpp	707	1ccdd341af	other	cleared		701	the shipped game does it
+src/game/tree.cpp	727	1ccdd341af	odd-cast	fixed	b72ac0ff21	-	
+src/game/tree.cpp	819	c42a6183a7	helper-unproven	fixed	96308f9bbb	-	
+src/game/treehit.cpp	162	c42a6183a7	tag	fixed	d52d66888d	-	
+src/game/treehit.cpp	309	531c75e488	folded-literal	cleared		-	the shipped game does it
+src/game/treehit.cpp	318	c42a6183a7	helper-unproven	fixed	668068cdc3	-	
+src/game/treehit.cpp	329	531c75e488	odd-arith	cleared		330	the shipped game does it
+src/game/tristrip.cpp	216	367d4da6ff	byte-walk+one-use-local	fixed	a0dd3a279b	-	
+src/game/tutmenu.cpp	101	c42a6183a7	addr-cast	fixed	de312be758	-	
+src/game/tutorial.cpp	376	6351e617db	borrowed-counter	fixed	83556cdd51	-	
+src/game/tutorial.cpp	381	6351e617db	borrowed-counter	fixed	83556cdd51	-	
+src/game/tutorial.cpp	458	42bea52479	one-use-local	cleared		455	the shipped game does it
+src/game/tutorial.cpp	947	42bea52479	invented-type	fixed	a0afe2683a	-	
+src/game/tutorial.cpp	965	c3f0e9a3ab	index-returned-as-pointer	fixed	6730576d16	-	
+src/game/tutorial.cpp	1010	42bea52479	comment-admits	cleared		1025	the shipped game does it
+src/game/tutorial.cpp	1032	caf1d21db9	redundant-test	cleared		1047	the shipped game does it
+src/game/tutorial.cpp	1064	c42a6183a7	form-unproven	cleared		-	the shipped game does it
+src/game/tutorial.cpp	1090	065ec0cba7	backwards-dist2d	fixed	26a786ffd3	-	
+src/game/tutorial.cpp	1181	caf1d21db9	bare-block	fixed	ca12dfd826	-	
+src/game/tutorial.cpp	1236	83f0e394c3	order-helper	cleared		-	the shipped game does it
+src/game/tutorial.cpp	1239	6351e617db	redundant-local	fixed	7c59ff8827	-	
+src/game/tutorial.cpp	1286	6351e617db	declaration-order	fixed	ef9c303284	-	
+src/game/tutorial.cpp	1364	caf1d21db9	suspect	fixed	6a99b5c127	-	
+src/game/tutorial.cpp	1385	d321907dee	bare-block	fixed	8018dd4c51	-	
+src/game/tutorial.cpp	1450	caf1d21db9	odd-mask	cleared		1465	the shipped game does it
+src/game/tutorial.cpp	1540	caf1d21db9	suspect	fixed	6a99b5c127	-	
+src/game/tutorial.cpp	1724	c42a6183a7	helper-unproven	fixed	bebe03e52f	-	
+src/game/uianime.cpp	35	c4a2f19470	empty-base	fixed	a966098986	-	
+src/game/uianime.cpp	130	7fce4ce9e2	one-use-local	fixed	37a76ae685	-	
+src/game/uianime.cpp	285	c42a6183a7	gen-helper	fixed	4307f3deca	-	
+src/game/uianime.cpp	350	37a76ae685	redundant-test	cleared		353	the shipped game does it
+src/game/uianime.cpp	451	caf1d21db9	one-use-local	cleared		450	the shipped game does it
+src/game/uiapi.cpp	53	ecc1aa855d	other	cleared		54	the shipped game does it
+src/game/uiapi.cpp	94	a7787b8c8f	suspect	fixed	e6022bd363	-	
+src/game/uiapi.cpp	99	1ccdd341af	narrow-decl-cast	cleared		98	the shipped game does it
+src/game/uiapi.cpp	107	c42a6183a7	pragma	fixed	76b5fd82b9	-	
+src/game/uiapi.cpp	123	ecc1aa855d	link-name	cleared		-	the shipped game does it
+src/game/uiapi.cpp	125	1b3d5933b7	pool-labels	fixed	cc30bc09a9	-	
+src/game/uiapi.cpp	143	1ccdd341af	redundant-test	cleared		142	the shipped game does it
+src/game/uiapi.cpp	187	76b5fd82b9	gen-helper	fixed	73181b4619	-	
+src/game/uiapi.cpp	246	a7787b8c8f	suspect	fixed	b9dbdea7f7	-	
+src/game/uiapi.cpp	407	a7787b8c8f	named-array-for-literal	cleared		407	the shipped game does it
+src/game/uiapi.cpp	560	ecc1aa855d	fake-struct	fixed	50bdd4a9ef	-	
+src/game/uiapi.cpp	746	1ccdd341af	narrow-decl-cast	fixed	a0afe2683a	-	
+src/game/uiapi.cpp	1260	1ccdd341af	odd-cast	fixed	a0afe2683a	-	
+src/game/uiapi.cpp	1452	1ccdd341af	odd-cast	fixed	a0afe2683a	-	
+src/game/uiapi.cpp	1571	c42a6183a7	pragma	fixed	b08178629f	-	
+src/game/uictx.cpp	86	7d6735b744	self-assign	cleared		86	the shipped game does it
+src/game/uictx.cpp	145	aa6e932413	self-assign	cleared		150	the shipped game does it
+src/game/uidraw.cpp	110	4b9f3c5cec	suspect	cleared		97	the shipped game does it
+src/game/uidraw.cpp	115	fb7d0fad53	odd-arith	cleared		102	the shipped game does it
+src/game/uidraw.cpp	300	fb7d0fad53	other	cleared		287	the shipped game does it
+src/game/uioptions.cpp	22	c42a6183a7	addr-cast	fixed	d0e41b5ae0	-	
+src/game/uioptions.cpp	23	c42a6183a7	addr-cast	fixed	d0e41b5ae0	-	
+src/game/uioptions.cpp	267	d120825020	one-use-odd	fixed	ad6e83aa25	-	
+src/game/uioptions.cpp	275	c42a6183a7	pragma	fixed	afeabaa5e5	-	
+src/game/uioptions.cpp	323	d120825020	one-use-odd	fixed	ad6e83aa25	-	
+src/game/uioptions.cpp	380	d120825020	one-use-odd	fixed	ad6e83aa25	-	
+src/game/uioptions.cpp	653	c42a6183a7	addr-cast	fixed	de312be758	-	
+src/game/uistyle.cpp	27	6f1028ae78	suspect	cleared		27	the shipped game does it
+src/game/uistyle.cpp	35	a03fa03b94	narrow-decl-cast	fixed	a0afe2683a	-	
+src/game/uistyle.cpp	117	83f0e394c3	wrapper	fixed	7a87ea5f10	-	
+src/game/uistyle.cpp	122	c42a6183a7	attribute	fixed	ab11e8d0dd	-	
+src/game/uistyle.cpp	265	6351e617db	one-use-odd	fixed	67121917c7	-	
+src/game/uistyle.cpp	281	6351e617db	one-use-odd	fixed	651e6f7336	-	
+src/game/uistyle.cpp	337	a03fa03b94	split-decl	cleared		-	the shipped game does it
+src/game/uistyle.cpp	352	43e8dde200	backwards-ui-draw	fixed	f2d616b571	-	
+src/game/uistyle.cpp	509	2ec8da8353	redundant-guard-before-loop	cleared		522	the shipped game does it
+src/game/uistyle.cpp	516	43e8dde200	backwards-ui-draw	fixed	f2d616b571	-	
+src/game/uistyle.cpp	559	a03fa03b94	forwarding-helper	cleared		555	a real function
+src/game/uistyle.cpp	583	a03fa03b94	folded-literal	fixed	80545a7581	-	
+src/game/uistyle.cpp	627	a03fa03b94	one-use-local	cleared		-	the shipped game does it
+src/game/uistyle.cpp	651	2ec8da8353	bitwise-copy-via-or	fixed	5f99cdbf09	-	
+src/game/uistyle.cpp	931	a03fa03b94	one-use-local	fixed	ef8fb8fbbd	-	
+src/game/uitable.cpp	304	c42a6183a7	pragma	fixed	5608dc5102	-	
+src/game/uitable.cpp	308	6211a39e8c	backwards-clamp	cleared		325	the shipped game does it
+src/game/uitable.cpp	314	c42a6183a7	pragma	fixed	5608dc5102	-	
+src/game/uitable.cpp	325	6211a39e8c	backwards-clamp	cleared		342	the shipped game does it
+src/game/unitmenu.cpp	54	57aedc4ea8	compiler-setting	fixed	4b8eca6087	-	
+src/game/unitmenu.cpp	67	c42a6183a7	addr-cast	fixed	de312be758	-	
+src/game/unk_80116BD4.c	322	7389ef8d75	addr-cast	cleared		320	the shipped game does it
+src/game/unk_80116BD4.c	417	6e7cbb1096	pragma	fixed	d10921ba10	-	
+src/game/unk_80116BD4.c	814	e8048ff767	pointer-arithmetic-via-integer	fixed	7389ef8d75	-	
+src/game/unk_80116BD4.c	830	e8048ff767	addr-cast	fixed	7389ef8d75	-	
+src/game/unk_80116BD4.c	1124	6e7cbb1096	addr-cast	fixed	4f74034626	-	
+src/game/unk_80116BD4.c	1158	6e7cbb1096	addr-cast	fixed	4b9ded911c	-	
+src/game/unk_80116BD4.c	1207	6e7cbb1096	helper-unproven	fixed	42bfbb7fbd	-	
+src/game/unk_80119214.c	113	c42a6183a7	pragma	fixed	e26300501c	-	
+src/game/unk_80119214.c	273	ca12dfd826	folded-literal	cleared		274	the shipped game does it
+src/game/unk_80119214.c	313	fc8c3c75db	own-field-address	cleared		314	the shipped game does it
+src/game/unk_80119214.c	531	c42a6183a7	volatile	fixed	d3f5b8f283	-	
+src/game/unk_80119214.c	660	fc8c3c75db	bare-block	fixed	ca12dfd826	-	
+src/game/unk_8011AE18.c	42	c42a6183a7	pragma	fixed	ade7bd8cfb	-	
+src/game/unk_8011AE18.c	69	c42a6183a7	pragma	fixed	ade7bd8cfb	-	
+src/game/unk_8011AE18.c	91	cc621fdf87	invented-type+unused-local	fixed	56da08cd26 ca12dfd826	-	
+src/game/unk_8011AE18.c	151	c42a6183a7	goto	fixed	3e5f512f10	-	
+src/game/unk_8011AE18.c	591	6351e617db	integer-handles	fixed	841ebd765c	-	
+src/game/unk_8011AE18.c	692	c42a6183a7	volatile	fixed	ff35a7d254	-	
+src/game/unk_8011AE18.c	698	c58c027576	volatile	fixed	de7e95543e	-	
+src/game/unk_8011C3A8.c	49	c4a2f19470	staged-byte-copy	fixed	9f2c77e8fa	-	
+src/game/unk_8011C3A8.c	214	c4a2f19470	erased-existing-structure-types	fixed	c0185b539e	-	
+src/game/unk_8011C3A8.c	310	dff8cef3db	odd-order	fixed	a5780a29ec	-	
+src/game/unk_8011C3A8.c	375	c4a2f19470	encoded-loop-sentinel	cleared		370	the shipped game does it
+src/game/unk_8011C3A8.c	600	dff8cef3db	odd-order	fixed	a5780a29ec	-	
+src/game/unk_8011C3A8.c	683	dff8cef3db	odd-order	fixed	544ca1ba4f	-	
+src/game/unk_8011C3A8.c	1207	c42a6183a7	pragma	cleared		-	the shipped game does it
+src/game/unk_8011C3A8.c	1230	6351e617db	parameter-copies	cleared		-	the shipped game does it
+src/game/unk_8011C3A8.c	1235	c4a2f19470	erased-callback-types	fixed	021ef1ba79	-	
+src/game/unk_8011C3A8.c	4073	c4a2f19470	forced-evaluation-order	fixed	23dec3bc75	-	
+src/game/unk_8011C3A8.c	4091	c4a2f19470	integer-parameter-as-pointer	fixed	13d708de84	-	
+src/game/unk_8011C3A8.c	4106	c42a6183a7	pragma	cleared		4122	the shipped game does it
+src/game/unk_8011C3A8.c	4117	c4a2f19470	byte-indexing-typed-table	fixed	723129c48f	-	
+src/game/unk_8011C3A8.c	4130	c4a2f19470	reassociation-cast	fixed	254b308630	-	
+src/game/unk_8011C3A8.c	4831	1ccfd862c0	suspect	fixed	c8ca02696a	-	
+src/game/unk_80127398.cpp	70	86b82ad4eb	extern-above-def	fixed	b72ac0ff21	-	
+src/game/unk_801BD620.cpp	33	c42a6183a7	helper-unproven	fixed	aa820b5c44	-	
+src/game/unk_801BD620.cpp	46	1aa94dc506	scalar-order	cleared		-	the shipped game does it
+src/game/unk_801BD620.cpp	47	1aa94dc506	pool-labels	cleared		-	the shipped game does it
+src/game/unk_801BD620.cpp	58	fc5bf5da51	helper-unproven	fixed	493a540320	-	
+src/game/unk_801BD620.cpp	59	c42a6183a7	helper-unproven+wrapper	cleared		-	the shipped game does it
+src/game/unk_801BD620.cpp	127	8eeca69742	copy-chain+other	cleared		-	the shipped game does it
+src/game/unk_801BD620.cpp	254	8ee9d1614e	suspect	cleared		241	the shipped game does it (nothing plainer to build)
+src/game/unk_801BD620.cpp	281	8ee9d1614e	no-effect	cleared		256	the shipped game does it
+src/game/unk_801BD620.cpp	920	4d900a0a74	comment-aid	cleared		-	the shipped game does it
+src/game/unk_801BD620.cpp	1030	4d900a0a74	zero-built	cleared		1005	the shipped game does it
+src/game/unk_801BD620.cpp	1380	4d900a0a74	zero-built	cleared		1352	the shipped game does it
+src/game/unk_801BD620.cpp	1435	4d900a0a74	zero-built	cleared		1405	the shipped game does it
+src/game/unk_801BD620.cpp	1628	4d900a0a74	zero-built	cleared		1600	the shipped game does it
+src/game/unk_801BD620.cpp	1794	95320ac698	byte-addressing	cleared		-	the shipped game does it
+src/game/unk_8020CF68.cpp	22	c42a6183a7	attribute	fixed	6437434f9f	-	
+src/game/unk_8020DE74.cpp	27	c42a6183a7	pragma	fixed	6437434f9f	-	
+src/game/unk_8020DE74.cpp	255	c42a6183a7	attribute	fixed	6437434f9f	-	
+src/game/unk_8020DE74.cpp	319	6437434f9f	this-copy	fixed	5ef496f837	-	
+src/game/unk_8020F3B4.c	7	c42a6183a7	pragma	fixed	59b70e2502	-	
+src/game/unk_8020F3B4.c	172	c42a6183a7	helper-unproven	fixed	d10921ba10	-	
+src/game/unk_8020F3B4.c	826	c42a6183a7	helper-unproven	fixed	4094ddae98	-	
+src/game/unk_8020F3B4.cpp	76	1ccdd341af	param-copy	fixed	cd2f636eee	-	
+src/game/unk_8020F3B4.cpp	310	f1434061ed	suspect	fixed	bac33c549c	-	
+src/game/unk_8020F3B4.cpp	379	f1434061ed	suspect	fixed	bac33c549c	-	
+src/game/unk_8020F3B4.cpp	383	1ccdd341af	loop-shape	fixed	cd2f636eee	-	
+src/game/unk_8020F3B4.cpp	443	d321907dee	link-name	fixed	0ff63c997e	-	
+src/game/unk_8020F3B4.cpp	474	f1434061ed	suspect	fixed	8c9fba1364	-	
+src/game/unk_8020F3B4.cpp	530	d321907dee	link-name	fixed	0ff63c997e	-	
+src/game/unk_8020F3B4.cpp	691	1ccdd341af	bare-block	fixed	cd2f636eee	-	
+src/game/unk_8020F3B4.cpp	859	f1434061ed	one-use-locals	fixed	ca12dfd826	-	
+src/game/unk_8026B844.cpp	116	c42a6183a7	helper-unproven	fixed	ff7ee9b424	-	
+src/game/unk_8026B844.cpp	139	c42a6183a7	helper-unproven	fixed	fff75d8384	-	
+src/game/unk_8026B844.cpp	142	c42a6183a7	helper-unproven	fixed	1fb64ad7dd	-	
+src/game/unk_8026B844.cpp	408	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/unk_8026B844.cpp	451	c42a6183a7	helper-unproven	fixed	e32657c70c	-	
+src/game/unk_8026B844.cpp	456	c42a6183a7	helper-unproven	cleared		213	the shipped game does it
+src/game/unk_802E4D84.cpp	39	c42a6183a7	pragma	fixed	6437434f9f	-	
+src/game/unk_802E4D84.cpp	42	c42a6183a7	attribute	fixed	6437434f9f	-	
+src/game/unk_802E4D84.cpp	919	c42a6183a7	scan-missed	fixed	f4a900955b	-	
+src/game/unk_802E4D84.cpp	1152	c42a6183a7	scan-missed	fixed	8a363c43d8	-	
+src/game/unlkmenu.cpp	87	770a221a0a	split-decl	cleared		-	the shipped game does it
+src/game/unlkmenu.cpp	135	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/unlkmenu.cpp	141	c42a6183a7	helper-unproven	fixed	430b533b66	-	
+src/game/unlocks.cpp	36	96c8aefc9b	suspect	cleared		36	the shipped game does it
+src/game/unlocks.cpp	225	96c8aefc9b	odd-cast	fixed	b72ac0ff21	-	
+src/game/valtable.cpp	43	83556cdd51	unused-scratch-struct	cleared		-	the shipped game does it
+src/game/valtable.cpp	50	2f02ca356e	no-effect	cleared		-	the shipped game does it
+src/game/valtable.cpp	259	c42a6183a7	scan-missed	fixed	ec48fb3d2d	-	
+src/game/valtable.cpp	388	83556cdd51	unused-scratch-struct	cleared		-	the shipped game does it
+src/game/valtable.cpp	395	2f02ca356e	suspect	fixed	8c9fba1364	-	
+src/game/version.cpp	16	143ad9fdc8	compiled-out	cleared		16	the shipped game does it
+src/game/vidsetup.cpp	7	c42a6183a7	scan-missed	fixed	337421ecbc	-	
+src/game/voicesnd.cpp	209	a03fa03b94	odd-arith	cleared		-	the shipped game does it
+src/game/voicesnd.cpp	446	9e2ac70c65	one-use-odd	cleared		442	the shipped game does it
+src/game/voicesnd.cpp	566	7c943b6413	dummy	fixed	da078d86fa	-	
+src/game/voldash.cpp	150	bfe6b19e5f	copied-constant-record	fixed	238ea86583	-	
+src/game/voldash.cpp	234	bfe6b19e5f	redundant-bounds-test	cleared		224	the shipped game does it
+src/game/water.cpp	13	c42a6183a7	scan-missed	fixed	e8a499c003	-	
+src/game/water.cpp	430	4f068bdfa7	one-use-local	cleared		430	the shipped game does it
+src/game/water.cpp	432	1a2c8a8bb0	bare-block	fixed	6538fd07aa	-	
+src/game/water.cpp	442	c42a6183a7	helper-unproven	fixed	d45c248b01	-	
+src/game/water.cpp	497	b2a47c3fb0	empty-helper	cleared		497	the shipped game does it
+src/game/water.cpp	571	b2a47c3fb0	literal-spelled-oddly	fixed	4f068bdfa7	-	
+src/game/water.cpp	609	c42a6183a7	mangled-call	fixed	a754d680ca	-	
+src/game/water.cpp	656	1a2c8a8bb0	literal-built	cleared		650	the shipped game does it
+src/game/water.cpp	664	6351e617db	redundant-casts	fixed	134eb1a223	-	
+src/game/water.cpp	691	4f068bdfa7	odd-arith	cleared		-	the shipped game does it
+src/game/water.cpp	710	c42a6183a7	helper-unproven	cleared		570	the shipped game does it
+src/game/water.cpp	712	b2a47c3fb0	no-effect	cleared		713	the shipped game does it
+src/game/water.cpp	713	c42a6183a7	helper-unproven+pragma	fixed	a78d9b083d d3ed84bb33	-	
+src/game/water.cpp	731	caaaf86738	literal-spelled-in-odd-way	fixed	1a2c8a8bb0	-	
+src/game/water.cpp	788	c42a6183a7	helper-unproven	fixed	6452eaf536	-	
+src/game/water.cpp	798	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/water.cpp	799	c42a6183a7	helper-unproven	fixed	ba0d3a73c3	-	
+src/game/water.cpp	807	c42a6183a7	helper-unproven	fixed	aa463fdf3b	-	
+src/game/water.cpp	817	c42a6183a7	helper-unproven	fixed	3cb83f7125	-	
+src/game/water.cpp	825	c42a6183a7	helper-unproven	fixed	8d4f67812c	-	
+src/game/waterpool.cpp	144	07b1cbd238	boolean-built-via-temporary-fl	fixed	ec1217c86f	-	
+src/game/waterpool.cpp	529	c42a6183a7	helper-unproven	fixed	bec33621ac	-	
+src/game/waterpool.cpp	594	c42a6183a7	helper-unproven	fixed	bec33621ac	-	
+src/game/waterpool.cpp	609	c42a6183a7	pragma	fixed	fa3e2c246b	-	
+src/game/waterpool.cpp	667	4a187439c7	backwards-misc	fixed	f2d616b571	-	
+src/game/waterpool.cpp	695	4a187439c7	backwards-dot2d	fixed	f2d616b571	-	
+src/game/waterpool.cpp	697	caf1d21db9	needless-flag	cleared		700	the shipped game does it
+src/game/waterpool.cpp	710	c42a6183a7	helper-unproven	fixed	7729c26ec6	-	
+src/game/waterpool.cpp	799	a5dee74cec	helper-unproven	fixed	b99a966baa	-	
+src/game/waterpool.cpp	808	4a187439c7	backwards-ui-draw	fixed	ad541ed973	-	
+src/game/waterpool.cpp	832	07b1cbd238	temp-copy	cleared		790	the shipped game does it
+src/game/waterpool.cpp	839	caf1d21db9	needless-flag	cleared		842	the shipped game does it
+src/game/weather.cpp	29	39186c1b9a	suspect	cleared		-	the shipped game does it
+src/game/weather.cpp	82	9c4fc998f4	this-copy	cleared		80	the shipped game does it
+src/game/wheel.cpp	179	e320319348	helper-unproven	fixed	8854dd87a7	-	
+src/game/wheel.cpp	211	c42a6183a7	addr-cast	fixed	d9c61c82ef	-	
+src/game/wheel.cpp	215	a089950d84	byte-walk	cleared		215	the shipped game does it
+src/game/wheel.cpp	230	a089950d84	byte-walk	cleared		230	the shipped game does it
+src/game/wheelmod.cpp	143	c42a6183a7	scan-missed	fixed	86089e4183	-	
+src/game/wheelmod.cpp	318	4a187439c7	odd-local	fixed	ca12dfd826	-	
+src/game/wheelmod.cpp	504	4a187439c7	suspect	cleared		507	the shipped game does it
+src/game/widgets.cpp	32	418775b66c	pool-labels	fixed	56b15f25e7	-	
+src/game/widgets.cpp	225	8ee9d1614e	suspect	cleared		216	the shipped game does it
+src/game/widgets.cpp	255	4f068bdfa7	invented-type	cleared		241	the shipped game does it
+src/game/widgets.cpp	277	4f068bdfa7	forwarding-helper	cleared		263	a real function
+src/game/widgets.cpp	317	4f068bdfa7	forwarding-helper	fixed	ef8fb8fbbd	-	
+src/game/widgets.cpp	321	418775b66c	type	fixed	4f38124eb1	-	
+src/game/widgets.cpp	323	32a2617238	one-use-odd	fixed	a557517494	-	
+src/game/widgets.cpp	331	8ee9d1614e	suspect	cleared		318	the shipped game does it
+src/game/widgets.cpp	343	e979a8bf06	backwards-codex-read	fixed	ccca819573	-	
+src/game/widgets.cpp	361	4f068bdfa7	prototype	fixed	6a99b5c127	-	
+src/game/widgets.cpp	363	4f068bdfa7	prototype	fixed	6d870c92c5	-	
+src/game/widgets.cpp	383	f5ecb4f837	wrapper	fixed	93cb38ee65	-	
+src/game/widgets.cpp	411	f5ecb4f837	const-ref	fixed	5bc0e81548	-	
+src/game/widgets.cpp	498	4f068bdfa7	folded-literal	fixed	6a99b5c127	-	
+src/game/widgets.cpp	548	f5ecb4f837	byte-walk	fixed	8f8e08fb5b	-	
+src/game/widgets.cpp	551	94b2face2f	odd-copy	fixed	3c76c38e33	-	
+src/game/widgets.cpp	748	f5ecb4f837	wrapper	fixed	725ed79c32	-	
+src/game/widgets.cpp	756	f5ecb4f837	wrapper	fixed	bd53fd1f3f	-	
+src/game/widgets.cpp	785	6f1028ae78	self-cast	fixed	ca12dfd826	-	
+src/game/widgets.cpp	802	f5ecb4f837	wrapper	fixed	9c8e85a668	-	
+src/game/widgets.cpp	810	a9d1c7c11a	backwards-ui-draw	fixed	b39de2859a	-	
+src/game/widgets.cpp	828	f5ecb4f837	const-ref	fixed	eb88304262	-	
+src/game/widgets.cpp	860	6f1028ae78	unused-local	fixed	ca12dfd826	-	
+src/game/widgets.cpp	979	ac9ddbbb70	one-use-odd	cleared		965	the shipped game does it
+src/game/widgets.cpp	1330	6f1028ae78	memcpy-float	cleared		1340	the shipped game does it
+src/game/widgets.cpp	1334	6351e617db	pointer-integer-reuse	fixed	bd684d0660	-	
+src/game/widgets.cpp	1371	4f068bdfa7	folded-literal	cleared		-	the shipped game does it
+src/game/widgets.cpp	1372	4f068bdfa7	folded-literal	fixed	80545a7581	-	
+src/game/widgets.cpp	1373	4f068bdfa7	folded-literal	fixed	80545a7581	-	
+src/game/widgets.cpp	1383	c42a6183a7	pragma	fixed	6734594533	-	
+src/game/widgets.cpp	1407	43e8dde200	named-constant	fixed	e897595e41	-	
+src/game/widgets.cpp	1453	94b2face2f	odd-flag-block	fixed	3c76c38e33	-	
+src/game/widgets.cpp	1598	ccabb6e64a	no-effect+odd-name	cleared		1984	the shipped game does it
+src/game/widgets.cpp	1660	8ee9d1614e	suspect	cleared		1690	the shipped game does it
+src/game/widgets.cpp	1719	4fc2760028	no-effect	cleared		1693	the shipped game does it
+src/game/widgets.cpp	1756	c42a6183a7	pragma	fixed	6734594533	-	
+src/game/widgets.cpp	1862	f5ecb4f837	const-ref	fixed	5223691c99	-	
+src/game/widgets.cpp	1930	f5ecb4f837	const-ref	fixed	5223691c99	-	
+src/game/widgets.cpp	1938	8ee9d1614e	suspect	cleared		1986	the shipped game does it
+src/game/widgets.cpp	2076	a9d1c7c11a	backwards-ui-draw	fixed	f2d616b571	-	
+src/game/widgets.cpp	2083	a9d1c7c11a	backwards-ui-draw	cleared		2136	the shipped game does it
+src/game/widgets.cpp	2099	a9d1c7c11a	backwards-ui-draw	cleared		2153	the shipped game does it
+src/game/widgets.cpp	2158	4f068bdfa7	dead-statement+other	cleared		2135	the shipped game does it
+src/game/widgets.cpp	2213	c42a6183a7	pragma+scan-missed	fixed	ccabb6e64a	-	
+src/game/widgets.cpp	2228	a9d1c7c11a	backwards-ui-draw	fixed	bf90d9bf36	-	
+src/game/widgets.cpp	2238	a9d1c7c11a	backwards-ui-draw	fixed	f2d616b571	-	
+src/game/widgets.cpp	2280	c42a6183a7	this-copy	fixed	ccabb6e64a	-	
+src/game/widgets.cpp	2352	4f068bdfa7	odd-arith	cleared		2329	the shipped game does it
+src/game/widgets.cpp	2476	e979a8bf06	backwards-codex-try	fixed	a4a3235d2b	-	
+src/game/widgets.cpp	2482	c42a6183a7	scan-missed	fixed	00f90521b5	-	
+src/game/widgets.cpp	2535	ccabb6e64a	helper-unproven	cleared		-	the shipped game does it
+src/game/widgets.cpp	2696	e979a8bf06	backwards-codex-try	fixed	a4a3235d2b	-	
+src/game/widgets.cpp	2818	c42a6183a7	goto	fixed	00f90521b5	-	
+src/game/widgets.cpp	2824	4f068bdfa7	this-copy	fixed	a0afe2683a	-	
+src/game/widgets.cpp	3201	6f1028ae78	address-cast	fixed	a3be218625	-	
+src/game/widgets.cpp	3414	4fc2760028	no-effect	cleared		3382	the shipped game does it
+src/game/widgets.cpp	3426	4f068bdfa7	narrow-decl-cast	fixed	a0afe2683a	-	
+src/game/widgets.cpp	3605	4f068bdfa7	folded-literal	cleared		3578	the shipped game does it
+src/game/widgets.cpp	3607	4f068bdfa7	folded-literal	cleared		3580	the shipped game does it
+src/game/widgets.cpp	3654	6f1028ae78	one-use-copy	fixed	ca12dfd826	-	
+src/game/widgets.cpp	3746	4fc2760028	literal-spelled-oddly	fixed	4f068bdfa7	-	
+src/game/widgets.cpp	3831	4f068bdfa7	odd-cast	cleared		3804	the shipped game does it
+src/game/widgets.cpp	3863	4f068bdfa7	invented-type	cleared		3836	the shipped game does it
+src/game/widgets.cpp	4060	6f1028ae78	address-index+loop-shape	fixed	22fbd71920 ca12dfd826	-	
+src/game/widgets.cpp	4119	4f068bdfa7	split-decl	fixed	ef8fb8fbbd	-	
+src/game/widgets.cpp	4181	4f068bdfa7	loop-shape	fixed	cd2f636eee	-	
+src/game/widgets.cpp	4719	e979a8bf06	backwards-codex-try	fixed	b39de2859a	-	
+src/game/widgetwin.cpp	103	9c4fc998f4	loop-shape	cleared		102	the shipped game does it
+src/game/widgetwin.cpp	132	c42a6183a7	helper-unproven	fixed	a33624ef3a	-	
+src/game/widgetwin.cpp	161	c42a6183a7	pragma	fixed	afeabaa5e5	-	
+src/game/widgetwin.cpp	380	b0fd700590	zero-local	cleared		376	the shipped game does it
+src/game/window.cpp	409	4fc2760028	loop-shape	cleared		408	the shipped game does it
+src/game/window.cpp	461	4fc2760028	other	cleared		460	the shipped game does it
+src/game/window.cpp	490	c42a6183a7	helper-unproven	fixed	112ed59a1b	-	
+src/game/window.cpp	615	348aa53553	argument-staging-block+backwards-ui-draw	fixed	6152ac5e48	-	
+src/game/window.cpp	726	07b1cbd238	double-cast	fixed	87d64e445f	-	
+src/game/world.cpp	118	d315e04ef4	scan-missed	fixed	64ca166a4d	-	
+src/game/world.cpp	124	d3c6792aac	one-use-wrapper	fixed	370841216c	-	
+src/game/world.cpp	235	8ee9d1614e	suspect	fixed	bac33c549c	-	
+src/game/world.cpp	334	07b1cbd238	call-cast	cleared		-	the shipped game does it
+src/game/world.cpp	429	e49b44af75	odd-cast	cleared		427	the shipped game does it
+src/game/world.cpp	576	07b1cbd238	redundant-test	cleared		569	the shipped game does it
+src/game/world.cpp	789	ae931ac5ff	copied-constant-record	fixed	9507132c37	-	
+src/game/world.cpp	916	8ee9d1614e	suspect	fixed	bac33c549c	-	
+src/game/world.cpp	1017	6351e617db	pointer-alias	cleared		-	the shipped game does it
+src/game/world.cpp	1024	e49b44af75	comment-admits	fixed	4c0cde4fd4	-	
+src/game/world.cpp	1026	a7787b8c8f	backwards-codex-keep	cleared		1053	the shipped game does it
+src/game/world.cpp	1030	07b1cbd238	dead-store	cleared		1052	the shipped game does it
+src/game/world.cpp	1056	d315e04ef4	form-unproven	fixed	6222bc9bbd	-	
+src/game/xlobj.cpp	142	6f958b720e	suspect	cleared		-	the shipped game does it
+src/game/xlobj.cpp	158	d321907dee	constant-local	cleared		156	the shipped game does it
+src/game/xlobj.cpp	171	065ec0cba7	ref-cast-addr-temp	cleared		172	the shipped game does it
+src/game/xlobj.cpp	180	c4a2f19470	one-use-forwarder	cleared		-	ordinary code
+src/game/xlobj.cpp	234	1ccdd341af	comment-admits	cleared		234	the shipped game does it
+src/game/xlobj.cpp	246	1ccdd341af	dead-store	cleared		246	the shipped game does it
+src/game/xlobj.cpp	277	1ccdd341af	other	fixed	cdb314f407	-	
+src/game/xlobj.cpp	308	1ccdd341af	folded-literal	cleared		307	the shipped game does it
+src/game/xlobj.cpp	346	c42a6183a7	addr-cast	fixed	e968db7510	-	
+src/game/xlobj.cpp	354	c42a6183a7	addr-cast	fixed	012ea1bf1f	-	
+src/game/xlobj.cpp	356	c42a6183a7	addr-cast	fixed	012ea1bf1f	-	
+src/game/xlobj.cpp	358	c42a6183a7	addr-cast	fixed	3d1e4fb35f	-	
+src/game/xlobj.cpp	422	d321907dee	needless-boolean-temporary	cleared		-	the shipped game does it
+src/game/xlobj.cpp	457	6f958b720e	unused-local	fixed	ca12dfd826	-	
+src/game/xlobj.cpp	460	c42a6183a7	scan-missed	fixed	270e045ca7	-	
+src/game/xlobj.cpp	522	065ec0cba7	one-use-reference	fixed	9ea0e0707d	-	
+src/game/xlobj.cpp	566	c42a6183a7	helper-unproven+one-use-forwarder	fixed	841ebd765c	-	
+src/game/xlobj.cpp	591	c42a6183a7	helper-unproven	fixed	89d3ad59fa	-	
+src/game/xlobj.cpp	838	c42a6183a7	helper-unproven	fixed	b212892125	-	
+src/game/xlobj.cpp	841	c42a6183a7	helper-unproven	cleared		-	the shipped game does it
+src/game/xlobj.cpp	865	c42a6183a7	helper-unproven	fixed	07f42bbc80	-	
+src/game/xlobj.cpp	945	83f0e394c3	order-helper	fixed	0d1402e571	-	
+src/game/xlobj.cpp	961	c42a6183a7	helper-unproven	fixed	c7aef37b88	-	
+src/game/xraysusp.cpp	186	bcee40329e	reference-alias	cleared		184	the shipped game does it
+src/game/zone.cpp	79	0a5c9f9822	suspect	cleared		93	the shipped game does it
+src/game/zone.cpp	137	83f0e394c3	wrapper	fixed	7a87ea5f10	-	
+src/game/zone.cpp	219	d321907dee	redundant-test	cleared		225	the shipped game does it
+src/game/zone.cpp	252	e968db7510	pool-labels	fixed	a910b4884a	-	
+src/game/zone.cpp	473	c1fa014b7a	helper-one-user	cleared		478	the shipped game does it
+src/game/zone.cpp	560	d321907dee	wrapper	cleared		563	a real function
+src/game/zone.cpp	795	1ccdd341af	folded-literal	fixed	342ebe2692	-	
+src/game/zone.cpp	854	0a5c9f9822	suspect	cleared		855	the shipped game does it
+src/game/zone.cpp	859	c1fa014b7a	one-use-local+reorder	cleared		860	the shipped game does it
+src/game/zone.cpp	934	d321907dee	literal-odd	cleared		929	the shipped game does it
+src/game/zone.cpp	987	c1fa014b7a	bare-block	fixed	ca12dfd826	-	
+src/game/zone.cpp	1028	d321907dee	bare-block	fixed	15919874ea	-	
+src/game/zone.cpp	1143	c42a6183a7	helper-unproven	fixed	eb19818117	-	
+src/game/zone.cpp	1158	c42a6183a7	helper-unproven	fixed	be6561c599	-	
+src/game/zone.cpp	1185	c42a6183a7	helper-unproven+order-helper	fixed	55641cc07b fe3e292229	-	
+src/game/zone.cpp	1222	531c75e488	backwards-vec3	fixed	c1fa014b7a	-	
+src/game/zone.cpp	1317	0a5c9f9822	suspect	cleared		1312	the shipped game does it
+src/game/zone.cpp	1324	1ccdd341af	param-copy	cleared		1325	the shipped game does it
+src/game/zone.cpp	1424	c1fa014b7a	bare-block	fixed	ca12dfd826	-	
+src/game/zone.cpp	1473	c42a6183a7	helper-unproven	fixed	130be59db6	-	
+src/game/zone.cpp	1476	c42a6183a7	helper-unproven	fixed	db378e6ac6	-	
+src/game/zone.cpp	1520	c42a6183a7	helper-unproven	cleared		1364	a real function
+src/game/zone.cpp	1594	1ccdd341af	folded-literal	fixed	6d870c92c5	-	
+src/game/zone.cpp	1821	1ccdd341af	one-use-local	cleared		1819	the shipped game does it
+src/game/zone.cpp	2256	1ccdd341af	one-use-accessor	cleared		2254	the shipped game does it
+src/game/zone.cpp	2263	0a5c9f9822	suspect	cleared		2245	the shipped game does it
+src/game/zone.cpp	2269	c42a6183a7	goto	fixed	a8b7eb4faf	-	
+src/game/zone.cpp	2380	c42a6183a7	scan-missed	fixed	37b2d27772	-	
+src/game/zone.cpp	2408	c42a6183a7	scan-missed	fixed	4d8fc5b6ab	-	
+src/game/zone.cpp	2445	d321907dee	addr-cast	cleared		-	the shipped game does it
+src/game/zonelite.cpp	100	81c3647db4	one-use-local	cleared		100	the shipped game does it
+src/game/zonelite.cpp	104	83f0e394c3	const-ref	fixed	2f6dd0a273	-	
+src/game/zonelite.cpp	109	c42a6183a7	helper-unproven	fixed	b0042404a9	-	
+src/game/zonelite.cpp	151	81c3647db4	one-use-accessor	cleared		151	the shipped game does it
+src/game/zonelite.cpp	181	81c3647db4	odd-cast	cleared		181	the shipped game does it
+src/game/zonelite.cpp	191	81c3647db4	loop-shape	cleared		191	the shipped game does it
+src/game/zonelite.cpp	197	c42a6183a7	helper-unproven	fixed	3d50a5d0fb	-	
+src/game/zonelite.cpp	201	c42a6183a7	helper-unproven	cleared		-	a real function
