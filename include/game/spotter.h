@@ -6,7 +6,6 @@
 class CarBody;
 class HybridDriver;
 
-extern "C" {
 void SpotterBegin(void);
 void SpotterSetCar(CarBody*);
 void SpotterEnd(void);
@@ -15,6 +14,5 @@ void SpotterUpdate(void);
 void SpotterOnApplyPackets(void);
 void SpotterOnLap(HybridDriver*);
 int IsSpotterStarted(void);
-}
 
 #endif

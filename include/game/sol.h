@@ -6,8 +6,6 @@
 class StaticCollObject;
 struct SolGroup;
 
-extern "C" {
 SolGroup* BuildStaticCollisionTable(StaticCollObject** head);
-}
 
 #endif

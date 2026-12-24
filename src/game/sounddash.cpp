@@ -23,8 +23,6 @@
 s32 gSoundDashPage;  // page
 s32 gSoundDashSelection;  // selection
 
-extern "C" {
-
 void SaveSoundSampleData(void) {
     int fd = CreateFileFromName("sounds.txt");
     if (fd != -1) {
@@ -132,5 +130,3 @@ void DrawSoundDashMenu(void) {
     }
     EndUITextDraw();
 }
-
-}  // extern "C"

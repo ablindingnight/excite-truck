@@ -123,8 +123,6 @@ PartSys* gPaintSplatParticles;        // paint splat emitter
 TerChunk gTerChunkSystems[8];
 ExplosionSet gExplosions;
 
-extern "C" {
-
 void LoadTerrainChunkData(void);
 void FreeTerChunkSystems(void);
 void CreatePaintSplashEffect(void);
@@ -502,8 +500,6 @@ int HandlePaintSplatEvent(const void* evp) {
     }
     return sizeof(SparkEv);
 }
-
-}  // extern "C"
 
 // Makes room for n sparks with the lifetime and loads spark.tex.
 SparkSys::SparkSys(int n, f32 lifetime) {

@@ -10,8 +10,6 @@
 
 
 
-extern "C" {
-
 void SafeSprintf(char* buf, int size, const char* fmt, ...) {
     va_list args;
     va_start(args, fmt);
@@ -29,5 +27,3 @@ void CopyWithUnderscores(char* dst, int size, const char* src) {
     }
     dst[size - 1 < i ? size - 1 : i] = 0;
 }
-
-}  // extern "C"

@@ -10,8 +10,6 @@
 
 
 
-extern "C" {
-
 void ClearStringList(char* list, int) {
     list[1] = 0;
     list[0] = 0;
@@ -49,5 +47,3 @@ int CountNullTerminatedStrings(const char* list) {
     } while (*list != 0);
     return n;
 }
-
-}  // extern "C"

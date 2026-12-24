@@ -19,7 +19,6 @@ enum SoundOutputMode {
 struct SpuSample;
 struct SpuVoice;
 
-extern "C" {
 void SpuResetRemoteVolumes(void);
 void SpuBegin(void);
 void SpuShutdown(void);
@@ -51,10 +50,11 @@ void InitDtk(void);
 void DtkEnd(void);
 void SpuFormatVoiceStatus(int arg0, char* arg1);
 void SpuNotifyRemoteConnection(int channel, int result);
+extern "C" {
 void fn_802E5824(void);
 void fn_802E5828(void);
+}
 void LoadSpuSampleSet(const char* name);
 extern volatile u8 gSpuRefilling;
-}
 
 #endif

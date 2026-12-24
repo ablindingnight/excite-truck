@@ -72,8 +72,6 @@ SolEntry* gSolEntries;
 SolRect gSolObjectBounds;  // bounds of the object being added
 SolFlatten gSolFlatten;
 
-extern "C" {
-
 int IsLinkableStaticBox(CollShape* shape) {
     return shape->type == 'BOX ' && shape->surface == 0x6E;
 }
@@ -287,5 +285,3 @@ SolGroup* BuildStaticCollisionTable(StaticCollObject** head) {
     *head = 0;
     return t;
 }
-
-}  // extern "C"

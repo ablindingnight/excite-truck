@@ -44,8 +44,6 @@ ValMatrix gDefaultListenerMtx;
 ValVec3 gDefaultListenerVel;
 
 
-extern "C" {
-
 void OnSoundManagerInit(void) {}
 
 // Only UI sounds ignore the effects volume setting.
@@ -56,8 +54,6 @@ int IsUnscaledSoundClass(int cls) {
     }
     return 0;
 }
-
-}  // extern "C"
 
 SoundList::SoundList(void) {
     first = NULL;

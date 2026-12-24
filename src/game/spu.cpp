@@ -36,8 +36,7 @@
 
 // Compiled as C++ (2026-11-03): the unit owns a ModuleTag registered by its static initializer (the 8-byte function
 // after the code, formerly the separate split unk_802E6B48) and the globals after it (.sbss 0x8055FF70..0x8055FFB8,
-// definition order = address order). The functions keep C linkage.
-extern "C" {
+// definition order = address order).
 struct SpuSample;
 int gSpuPackageCount;
 void* gSpuAramAllocation;
@@ -59,7 +58,6 @@ void* gSpuAramBuffer;
 volatile unsigned char gSpuRefilling;
 char gDtkResetSeen;
 
-extern "C" {
 
 extern struct SpuVoice* gSpuVoices;  // holds the voice table pointer
 #define SPU_VOICES gSpuVoices
@@ -185,7 +183,7 @@ extern void SpuHandleWpadConnect(int channel, int result);
 extern float gRemoteSpeakerVolumes[];
 
 int gSpuAppliedOutputMode = kSpuOutputModeUnapplied;  // output mode last applied
-extern void AXQuit(void);
+extern "C" void AXQuit(void);
 
 extern void SpuRemotePlayCallback(s32 channel, s32 result);
 void MarkRemoteSpeakerReady(s32 chan, s32 result);
@@ -277,7 +275,7 @@ typedef struct SpuAdpcmLoop {
 extern volatile unsigned char gSpuUpdatePending;
 extern volatile unsigned char gSpuUpdating;
 
-extern void AXSetVoiceAdpcmLoop(AXVPB *vpb, SpuAdpcmLoop *loop);
+extern "C" void AXSetVoiceAdpcmLoop(AXVPB *vpb, SpuAdpcmLoop *loop);
 
 // Never called (stripped from the game): ARQ and Spu test functions, kept because the game has their messages.
 // Names and bodies are guesses.
@@ -385,7 +383,7 @@ void SpuHandleWpadConnect(int channel, int result) {
 }
 
 
-extern void WENCGetEncodeData(void *, int, short *, int, void *);
+extern "C" void WENCGetEncodeData(void *, int, short *, int, void *);
 
 extern short gSpuRemoteSamples[];
 extern volatile int gSpuPlayingRemotes;
@@ -438,9 +436,9 @@ extern void *gSpuAramAllocation;
 extern void *gSpuAramBase;
 extern PtrInt gSpuZeroAram;  // ARAM address of the zero area
 
-extern void AXSetVoiceType(AXVPB *vpb, u16 type);
+extern "C" void AXSetVoiceType(AXVPB *vpb, u16 type);
 
-extern long long OSGetTime(void);
+extern "C" long long OSGetTime(void);
 
 extern void RefillStreamingVoiceBuffers(void);
 extern void SendRemoteSpeakerAudio(OSAlarm*, OSContext*);
@@ -500,8 +498,8 @@ void SpuBegin(void) {
 
 extern unsigned char gSpuRunning;
 
-extern void AXQuit(void);
-extern void AIReset(void);
+extern "C" void AXQuit(void);
+extern "C" void AIReset(void);
 // Shuts the Spu down: stops its alarm, frees the 32 voices (reporting any still playing), reports samples still
 // referenced, frees the tables and quits AX.
 void SpuShutdown(void) {
@@ -536,10 +534,10 @@ void SpuShutdown(void) {
     }
 }
 
-void fn_802E5824(void) {
+extern "C" void fn_802E5824(void) {
 }
 
-void fn_802E5828(void) {
+extern "C" void fn_802E5828(void) {
 }
 
 // Loads sample `name` into the next cache slot (256 at most); returns whether it loaded.
@@ -848,14 +846,14 @@ void SetSpuOutputMode(int mode) {
 extern int gSpuAppliedOutputMode;  // output mode last applied
 extern int gSpuRemotesUsedIndex;
 extern unsigned int gSpuRemotesUsed[10];  // remotes used in each of the last 10 updates
-extern void AXSetVoiceVe(AXVPB *vpb, AXPBVE *ve);
-extern void AXSetVoiceAdpcm(AXVPB *vpb, AXPBADPCM *adpcm);
-extern void AXSetVoiceSrcType(AXVPB *vpb, u32 type);
-extern void AXSetVoiceSrc(AXVPB *vpb, AXPBSRC *src);
-extern void AXSetVoiceSrcRatio(AXVPB *vpb, float ratio);
-extern void AXSetVoiceMix(AXVPB *vpb, AXPBMIX *mix);
-extern void AXSetVoiceRmtOn(AXVPB *vpb, u16 on);
-extern void AXSetVoiceRmtMix(AXVPB *vpb, AXPBRMTMIX *mix);
+extern "C" void AXSetVoiceVe(AXVPB *vpb, AXPBVE *ve);
+extern "C" void AXSetVoiceAdpcm(AXVPB *vpb, AXPBADPCM *adpcm);
+extern "C" void AXSetVoiceSrcType(AXVPB *vpb, u32 type);
+extern "C" void AXSetVoiceSrc(AXVPB *vpb, AXPBSRC *src);
+extern "C" void AXSetVoiceSrcRatio(AXVPB *vpb, float ratio);
+extern "C" void AXSetVoiceMix(AXVPB *vpb, AXPBMIX *mix);
+extern "C" void AXSetVoiceRmtOn(AXVPB *vpb, u16 on);
+extern "C" void AXSetVoiceRmtMix(AXVPB *vpb, AXPBRMTMIX *mix);
 
 // Per-frame voice update (from the AX callback): applies output-mode changes, stops and starts voices (setting up
 // their addresses for in-memory or streaming PCM16/ADPCM samples), and sets pitch, volume, pan and remote-speaker
@@ -1128,9 +1126,6 @@ void SpuFormatVoiceStatus(int arg0, char* arg1) {
 void SpuNotifyRemoteConnection(int channel, int result) {
     SpuHandleWpadConnect(channel, result);
 }
-}
-
-}  // extern "C"
 
 // .bss owned by this unit (0x804FC558-0x804FC8B0), in address order.
 char gSpuPackageNames[8][0x20];

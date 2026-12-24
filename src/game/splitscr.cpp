@@ -28,8 +28,6 @@
 
 s32 gSplitScreenCarTexture;  // car icon texture
 
-extern "C" {
-
 // One vertex at (x, y) in bar space: x in [-1, 1] across the divider, y in [0, 1] down the screen.
 void DrawBarVertex(u32 color, int idx, f32 x, f32 y, f32 u, f32 v) {
     f32 px = gScreenWidth * Lerp(0.49f, 0.51f, (x - -1.0f) / 2.0f);
@@ -184,5 +182,3 @@ void DrawSplitScreenOverlay(void) {
         SetFogEnabled((u8)old);
     }
 }
-
-}  // extern "C"

@@ -127,8 +127,6 @@ Phrase gSpotterPhrases[129] = {
     Phrase(0, NULL, NULL, 0.0f),
 };
 
-extern "C" {
-
 void SpotterBegin(void) {}
 
 void SpotterSetCar(CarBody*) {}
@@ -144,5 +142,3 @@ void SpotterOnApplyPackets(void) {}
 void SpotterOnLap(HybridDriver*) {}
 
 int IsSpotterStarted(void) { return 0; }
-
-}  // extern "C"

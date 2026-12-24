@@ -7,11 +7,9 @@
 // Whether two names are the same, ignoring case. Helper name unproven
 inline int SameName(const char* a, const char* b) { return strcasecmp(a, b) == 0; }
 
-extern "C" {
 // Formats with vsprintf, then panics if the result overflows size bytes.
 void SafeSprintf(char* buf, int size, const char* fmt, ...);
 // A bounded copy that turns spaces into underscores.
 void CopyWithUnderscores(char* dst, int size, const char* src);
-}
 
 #endif
