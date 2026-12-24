@@ -9,6 +9,7 @@
 #include "game/mem.h"
 #include "game/matrixutil.h"
 #include "game/common.h"
+#include "game/mlist.h"
 #include "game/trkefx.h"
 #include "game/weather.h"
 #include "game/model.h"
@@ -54,11 +55,6 @@ struct BoneCmd;
 void SetSunColor(u32 rgb);
 void SetSunFlareDirection(const ValVec3* dir);
 void SetSunFlareIntensity(f32 intensity);
-void AddMListObject(MList* scene, TrackInst* inst);
-void SetMListPieceVisible(MList* list, int piece_index, int on);
-void UpdateMatrixSlot(MList* m, int i, const ValMatrix* mtx);
-int IsMListPieceVisible(MList* list, s32 piece_index);
-void HideMListPiece(MList* list, s32 piece_index);
 }
 
 extern "C" {

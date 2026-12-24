@@ -5,6 +5,7 @@
 // Talks to: mrender, texture, gx, drsurf; graf (owner).
 #include <string.h>
 #include "game/common.h"
+#include "game/mlist.h"
 #include "game/rvec4.h"
 #include "game/mrender.h"
 #include "game/texture.h"

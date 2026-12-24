@@ -8,6 +8,7 @@
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/mlist.h"
 #include "game/model.h"
 #include "game/random.h"
 #include "game/trkefx.h"
@@ -257,11 +258,6 @@ public:
 
 typedef DroneTMH<LinearDroneMan, LinearPathData> LinearDroneTMH;
 typedef DroneTMH<HermiteDroneMan, HermitePathData> HermiteDroneTMH;
-
-
-extern "C" {
-void AddMListObject(MList* scene, TrackInst* inst);
-}
 
 
 

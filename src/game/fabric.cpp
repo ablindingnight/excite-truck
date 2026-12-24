@@ -8,6 +8,7 @@
 #include <revolution/MTX/vec.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/mlist.h"
 #include "game/tvtx.h"
 #include "game/v2.h"
 #include "game/mrender.h"
@@ -155,8 +156,6 @@ public:
 
 extern "C" {
 int DecodeBase64String(void* out, s32 size, const char* text);
-int IsMListPieceVisible(MList* ctx, s32 id);
-void AddMListObject(MList* scene, TrackInst* inst);
 
 }
 
