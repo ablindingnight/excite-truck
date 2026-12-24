@@ -34,6 +34,7 @@ struct StatePacket;
 #include "game/carelem.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/memstream.h"
 #include "game/vecmul.h"
 #include "game/physreplay.h"
 #include "game/csreplay.h"
@@ -83,13 +84,6 @@ void ProcessAlarmEvents(void);
 void CollidePhobs(CollVolume** list, int n);
 int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3* outNormal, s32* outSurf,
                         CollVolume** outBody, CollVolume** list, int n, int (*filter)(s32 id));
-void MemStreamReadS32(MemStream* stream, s32* out);
-s32 GetStreamPosition(MemStream* stream);
-void MemStreamMap(MemStream* stream, void** out, s32 bytes);
-void SetMemoryStreamPosition(MemStream* stream, s32 pos);
-MemStream* CreateMemStream(MemBuffer* buffer);
-void ResetMemStreamPosition(MemStream* stream);
-void DeleteMemStream(MemStream* stream);
 void ResetWorldMorphs(void);
 void InitializeCrashMode(void);
 void InitializePathManager(void);

@@ -3,6 +3,7 @@
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/memstream.h"
 #include "game/moduletag.h"
 
 

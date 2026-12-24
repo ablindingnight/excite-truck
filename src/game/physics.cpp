@@ -30,16 +30,9 @@
 #include "game/vmem.h"
 #include "game/weather.h"
 #include "game/carbody.h"
+#include "game/memstream.h"
 
 extern "C" {
-MemBuffer* CreateMemBuffer(s32 size);
-MemStream* CreateMemStream(MemBuffer* buffer);
-void ResetMemStreamPosition(MemStream* stream);
-void DeleteMemoryBuffer(MemBuffer* buffer);
-void DeleteMemStream(MemStream* stream);
-void WriteValueToStream(MemStream* stream, s32 v);
-s32 GetStreamPosition(MemStream* stream);
-void MemStreamWrite(MemStream* stream, const void* src, s32 bytes);
 void OnPhysicsInit(void);
 void OnPhysicsShutdown(void);
 void InstallPgfxHandler(void);
