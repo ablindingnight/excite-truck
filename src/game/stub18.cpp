@@ -9,12 +9,8 @@
 #include "game/stub18.h"
 
 
-extern "C" {
-
 void OnAppInit(void) {}
 
 void OnAppMemCardCallbacksSet(void) {}
 
 void OnAppShutdown(void) {}
-
-}  // extern "C"

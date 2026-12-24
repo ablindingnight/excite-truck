@@ -4,8 +4,4 @@
 #include "game/stub10.h"
 
 
-extern "C" {
-
 void OnRollCallPlayersInitialized(void) {}
-
-}  // extern "C"

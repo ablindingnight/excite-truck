@@ -4,8 +4,6 @@
 #include "game/stub15.h"
 
 
-extern "C" {
-
 void FinishMListBatches(void) {}
 
 void OnDrawWorldFocus(void) {}
@@ -25,5 +23,3 @@ void BeginTextureRenderTarget(void*) {}
 void EndTextureRenderTarget(void*) {}
 
 void BlitCanvasToDisplay(void*, int, int) {}
-
-}  // extern "C"

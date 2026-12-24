@@ -18,8 +18,6 @@ struct StringTable {
 
 
 
-extern "C" {
-
 StringTable* LoadStringTable(const char* name) {
     bool swap;
     u32 version;
@@ -46,5 +44,3 @@ u32 GetStringTableCount(StringTable* t) { return t->count; }
 const char* GetStringTableEntry(StringTable* t, int row, int lang) {
     return t->data + t->stride * row + t->column[lang];
 }
-
-}  // extern "C"

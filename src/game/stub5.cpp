@@ -7,8 +7,6 @@
 class CarBody;
 
 
-extern "C" {
-
 void OnBetaMasterInit(void) {}
 
 void OnBetaMasterShutdown(void) {}
@@ -18,5 +16,3 @@ void OnBetaMasterReset(void) {}
 void OnBetaMasterUpdatePlayerCar(CarBody*) {}
 
 void OnBetaMasterDrawEffects(void) {}
-
-}  // extern "C"

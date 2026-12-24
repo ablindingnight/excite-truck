@@ -11,8 +11,6 @@
 LightSet::LightSet(void) {}
 
 
-extern "C" {
-
 void OnEfxInit(void) {}
 
 void OnEfxReset(void) {}
@@ -22,5 +20,3 @@ void OnEfxFree(void) {}
 int Mode11Key(int) { return 0; }
 
 void Mode11Draw(void) {}
-
-}  // extern "C"

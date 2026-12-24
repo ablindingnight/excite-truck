@@ -24,8 +24,6 @@ s32 gStrmSectorCount;  // sectors used
 u8 gStreamFileOpen;   // open
 
 
-extern "C" {
-
 // The number of 0x800 byte sectors that bytes take, rounded up.
 int BytesToSectors(int bytes) { return (bytes + 0x7FF) / 0x800; }
 
@@ -110,5 +108,3 @@ s32 ReadStreamSector(s32 sector, void* buf, s32 len) {
 int IsStreamReadDone(int id) { return IsFileReadDone(id); }
 
 void CloseStreamFile(int file) { FileClose(&file); }
-
-}  // extern "C"

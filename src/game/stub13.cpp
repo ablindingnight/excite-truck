@@ -7,8 +7,4 @@
 
 DropSource::DropSource(void) {}
 
-extern "C" {
-
 void WriteRacingLine(int, void*) {}
-
-}  // extern "C"

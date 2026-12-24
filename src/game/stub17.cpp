@@ -7,8 +7,4 @@
 
 
 
-extern "C" {
-
 void RunGxTest(void) {}
-
-}  // extern "C"

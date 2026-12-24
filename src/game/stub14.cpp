@@ -4,8 +4,4 @@
 #include "game/stub14.h"
 
 
-extern "C" {
-
 void SetWMapGen(const char*) {}
-
-}  // extern "C"
