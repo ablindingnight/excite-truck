@@ -132,12 +132,8 @@ Task* gCurrentTutorialTask;  // current task
 s32 gTutorialChallengeIndex;    // current challenge index
 FixedSimpleArray<Task*, 16> gTutorialChallenges;
 
-extern "C" {
 void DrawTutorialPopup(const char* title, const char* msg);
 int GetTutorialLevelInEvent(void);
-
-
-}
 
 
 
@@ -629,8 +625,6 @@ namespace {
 
 }  // namespace
 
-extern "C" {
-
 int GetTutorialLevelInEvent(void) { return gTutorialLevel - gTutorialFirstLevel; }
 
 void CreateTutorialChallenges(void) {
@@ -876,10 +870,6 @@ int TutorialAllowsPause(void) {
     return 1;
 }
 
-}  // extern "C"
-
-extern "C" {
-
 CSubTaskMgr* CreateChallengeSubTaskMgr(void) {
     ValueNode* v = GetEvent(GetPhysicsRaceOpts()->event)->node;
     if (HasChild(v, "challenge")) {
@@ -999,8 +989,6 @@ int CountEventChallenges(int event) {
 }
 
 int HandleTutorialMenuChoice(int key) { return handle_tutorial_restart_key(key); }
-
-}  // extern "C"
 
 namespace {
 

@@ -9,7 +9,6 @@ class CarBody;
 
 struct Blend;
 
-extern "C" {
 void SpringCarInit(CarBody*, s32);
 void SpringCarDestroy(CarBody*);
 void NetCarInit(CarBody*, s32);
@@ -28,6 +27,5 @@ void NetworkRaceEnd(void);
 void NetworkPhysicsPreStep(void);
 void NetworkPhysicsPostStep(void);
 void NetworkResetRace(void);
-}
 
 #endif

@@ -5,7 +5,6 @@ struct EventInfo;
 // tutorial.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
-extern "C" {
 void InitTutorial(void);
 void ShutdownTutorialChallenges(void);
 void LoadTutorialAssets(void);
@@ -31,6 +30,5 @@ int CountTutorialEvents(void);
 void RunTutorialEvent(int n);
 int HandleTutorialMenuChoice(int key);
 int CountEventChallenges(int event);
-}
 
 #endif

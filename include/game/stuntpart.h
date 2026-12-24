@@ -16,7 +16,6 @@ struct StuntSparkEv {
     bool flip;
 };
 
-extern "C" {
 void InitializeStuntEffects(void);
 void FreeStuntParts(void);
 void ResetStuntParts(void);
@@ -33,6 +32,5 @@ void UpdateMenuStuntFloorEffect(f32* t, f32* out, u32* color, f32 dt);
 void SetStuntFog(f32 z, u32 color);
 void RestoreUIStuntFog(void);
 void EmitUIStuntSpin(const ValMatrix* frame, const ValVec3* vel, f32 radius_x, f32 radius_y, f32 radius_z);
-}
 
 #endif

@@ -5,9 +5,7 @@
 #include "game/common.h"
 #include "game/mem.h"
 
-extern "C" {
 int GetHeapMarkExtra(void);
-}
 
 // Heap use at the start of an event, for leak checks.
 class HeapMark {

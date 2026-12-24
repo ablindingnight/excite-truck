@@ -184,7 +184,6 @@ enum SoundClass {
     kSndClassCount = 9
 };
 
-extern "C" {
 int InitializeSoundManager(void);
 void ShutdownSound(void);
 int IsSoundActive(void);
@@ -206,6 +205,5 @@ void DestroyGameSound(GameSound* sound);
 void LogSoundGrabFailure(const char* name);
 void RouteSoundToPlayer(GameSound* sound, s32 player, int on);
 void LoadSoundSamples(const char* name);
-}
 
 #endif

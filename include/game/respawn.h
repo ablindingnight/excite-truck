@@ -24,7 +24,7 @@ struct Respawn : CarPlace {
 extern "C" {
 int HandleCarRespawn(Respawn* out, int car, int mode);
 int GetMasterRespawn(int car, Respawn* out, int mode);
-int QueryTutorialTask(Respawn* out, int car, int mode);
 }
+int QueryTutorialTask(Respawn* out, int car, int mode);
 
 #endif

@@ -36,8 +36,6 @@
 #include "game/eventtype.h"
 #include "game/vec3_inl.h"
 
-extern "C" {
-
 // The stunt effects hand the emitters copies of the position and velocity (the Wii passes them as
 // by-value aggregates); partman takes const pointers.
 static inline void EmitCopy(PartSys* emitter, ValVec3 position, ValVec3 velocity) {
@@ -45,7 +43,6 @@ static inline void EmitCopy(PartSys* emitter, ValVec3 position, ValVec3 velocity
 }
 static inline void EmitCopySpin(PartSys* emitter, ValVec3 position, ValVec3 velocity, f32 spin) {
     EmitParticleTrail(emitter, &position, &velocity, spin);
-}
 }
 
 
@@ -184,8 +181,6 @@ s32 gStuntTrailRed = 150;
 s32 gStuntTrailBlue = 255;
 s32 gStuntTrailGreen = 150;
 
-extern "C" {
-
 int HandleStuntPowerEvent(const void* ev) {
     const StuntPowerEv* event = (const StuntPowerEv*)ev;
     gStuntParts[event->index].trig = 1;
@@ -252,11 +247,6 @@ void MeasureStuntPart(int idx) {
     p->sizeY = box[3] - box[2];
     p->sizeZ = box[5] - box[4];
 }
-
-
-}
-extern "C" {
-
 // Helper unproven: a function nothing calls, known only by its constants (-1, 1, 3, 2). The body (clamp to -1..1,
 // then the 3 - 2t smoothing) is a guess.
 static f32 Smooth(f32 t) {
@@ -470,11 +460,7 @@ void InitializeStuntEffects(void) {
     gStuntForceTurboFog = GetWorldRaceOpts()->type == kEventCrush;
 }
 
-}  // extern "C"
-
 StuntPart::StuntPart(void) {}
-
-extern "C" {
 
 void FreeStuntParts(void) {
     gStuntForceTurboFog = 0;
@@ -626,5 +612,3 @@ void RestoreUIStuntFog(void) {
     StoreAndSetFogRange(gSavedStuntFog.a, gSavedStuntFog.b, gSavedStuntFog.c);
     SetFogEnabled(gSavedStuntFogEnabled);
 }
-
-}  // extern "C"

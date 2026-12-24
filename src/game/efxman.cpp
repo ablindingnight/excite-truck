@@ -25,7 +25,7 @@ struct RaceSetup;
 #include "game/stuntpart.h"
 
 // Address-only name kept private until the function has a proven role.
-extern "C" void OnStuntPartTrackDraw(void);
+void OnStuntPartTrackDraw(void);
 #include "game/strfunc.h"
 #include "game/fence.h"
 #include "game/carlights.h"

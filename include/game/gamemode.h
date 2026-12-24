@@ -120,7 +120,7 @@ public:
 
 extern "C" {
 GameMode* GetGameMode(void);
-CSubTaskMgr* CreateChallengeSubTaskMgr(void);
 }
+CSubTaskMgr* CreateChallengeSubTaskMgr(void);
 
 #endif

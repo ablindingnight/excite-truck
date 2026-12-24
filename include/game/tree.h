@@ -20,11 +20,9 @@ struct TreeRec {
 // texture, the first tree's position, the record size, the tree count, half the model's width and its height.
 typedef void (*TreeQuery)(s32 handle, const ValVec3* pos, u32 size, int n, f32 r, f32 h);
 
-extern "C" {
 void SetFanCellTreeFade(FanCell* fan_cell, s16 lod, f32 blend);
 void SetTreeShadowOn(ValMatrix* m, u8 on);
 void ForEachNearbyTree(const ValVec3* pos, TreeQuery cb);
 void RenderFarTreeBatch(f32 range);
-}
 
 #endif

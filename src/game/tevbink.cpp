@@ -44,12 +44,12 @@ void BinkRegisterFrameBuffers(StreamPlayer* player, BinkFrameBuffers8011* frame_
 s32 BinkDoFrame(StreamPlayer* player);
 void BinkSetMemory(void* (*malloc_callback)(u32), void (*free_callback)(void*));
 s32 BinkSetSoundSystem(void* fn, void* arg);
+}
 struct StreamAllocator;
+extern "C" {
 void* BinkOpenAX(StreamAllocator *allocator);
 }
 
-
-extern "C" {
 
 // Five stages on maps 1, 2, 3, 0 and 4. Four texture coordinates are generated from the vertex position through
 // texture matrices 1, 2, 3 and 0.
@@ -529,8 +529,6 @@ void ResetTevEnvMapModulation(void) {
     GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
 }
 
-}  // extern "C"
-
 // One open movie: Bink stream, name ("video/<name>.bik"), loop flag, frame clock in milliseconds, video textures.
 struct BinkMovie {
     u32 magic;        // offset 0x0
@@ -544,8 +542,6 @@ struct BinkMovie {
 
 SimpleHeap* gBinkHeap;
 u8* gBinkMemory;
-
-extern "C" {
 
 // Checks a movie handle; the movie's magic is never read, so in this build it only returns the movie.
 BinkMovie* CheckBinkMovie(BinkMovie* m) { return m; }
@@ -719,5 +715,3 @@ void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
 }
 
 int IsBinkPlaybackFinished(BinkMovie*) { return 0; }
-
-}  // extern "C"

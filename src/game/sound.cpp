@@ -33,8 +33,6 @@ s32 gSound3DPoolUsers;            // live 3D sounds
 Pool* gSound3DPool;          // 3D sound pool
 s32 gSoundGrabFailures;            // failed grabs
 
-extern "C" {
-
 // Starts the mixer and the sound manager; returns 0 and shuts the mixer down again if
 // the manager did not come up enabled.
 int InitializeSoundManager(void) {
@@ -70,19 +68,15 @@ void SetSoundPlayerCount(s32 n) { gSoundPlayerCount = n; }
 
 void SetSoundPlayerId(int i, s32 id) { gSoundPlayerIds[i] = id; }
 
-}  // extern "C"
-
 void Mixer::vf3C(void) {}
 
-extern "C" void LoadSoundSamples(const char* name) { GetMixerByIndex(GetCurrentMixerIndex())->LoadSamples(name); }
+void LoadSoundSamples(const char* name) { GetMixerByIndex(GetCurrentMixerIndex())->LoadSamples(name); }
 
 void Mixer::CacheSample(const char* package, const char* sample) {}
 
-extern "C" void LoadSoundPackage(const char* package) { GetMixerByIndex(GetCurrentMixerIndex())->LoadPackage(package); }
+void LoadSoundPackage(const char* package) { GetMixerByIndex(GetCurrentMixerIndex())->LoadPackage(package); }
 
-extern "C" void ReleaseSoundSamples(void) { GetMixerByIndex(GetCurrentMixerIndex())->ReleaseSamples(); }
-
-extern "C" {
+void ReleaseSoundSamples(void) { GetMixerByIndex(GetCurrentMixerIndex())->ReleaseSamples(); }
 
 void SetSoundListenerCount(s32 n) { gSoundManagerPtr->SetListenerCount(n); }
 
@@ -100,8 +94,6 @@ const char* GetSoundClassName(int cls) {
     }
     return "<invalid>";
 }
-
-}  // extern "C"
 
 GameSound::GameSound(const char* name, int cls) {
     strncpy(this->name, name, 0xC);
@@ -141,7 +133,7 @@ GameSound::~GameSound(void) {
 }
 
 // Sets the sound's mask to 1 << the player's index (sent with SetRemotes); an unknown player or off clears the mask.
-extern "C" void RouteSoundToPlayer(GameSound* sound, s32 player, int on) {
+void RouteSoundToPlayer(GameSound* sound, s32 player, int on) {
     int idx = -1;
     for (int i = 0; i < gSoundPlayerCount; i++) {
         if (player == gSoundPlayerIds[i]) {
@@ -157,7 +149,7 @@ extern "C" void RouteSoundToPlayer(GameSound* sound, s32 player, int on) {
 }
 
 // A playing sound is active if its volume is above 0.05 (class 0 is always); an active sound then runs its PreUpdate.
-extern "C" void UpdateSoundActive(GameSound* sound, Listener* listeners, int n) {
+void UpdateSoundActive(GameSound* sound, Listener* listeners, int n) {
     int music = sound->cls == 0;
     int on = sound->playing && (sound->volume > 0.05f || music);
     sound->active = on;
@@ -170,7 +162,7 @@ extern "C" void UpdateSoundActive(GameSound* sound, Listener* listeners, int n) 
 
 // Brings the device sound in step with the requested state (stop, pause, restart, start, resume) by the device state
 // it reports, passes on any event, and updates the sound unless paused.
-extern "C" void UpdateGameSound(GameSound* sound, Listener* listeners, int n) {
+void UpdateGameSound(GameSound* sound, Listener* listeners, int n) {
     int state = sound->dev->State();
     sound->playing = 1;
     switch (state) {
@@ -402,8 +394,6 @@ void SoundDash::PreUpdate(const Listener* listeners, int n) {
 
 void SoundDash::Update(Listener* listeners, int n) { Sound2D::Update(listeners, n); }
 
-extern "C" {
-
 SoundDash* CreateSoundDash(const char* name, int cls, s32 player, int on) {
     SoundDash* sound = new ("SoundDash") SoundDash(name, cls, player, on);
     if (sound && !sound->dev) {
@@ -432,10 +422,6 @@ Sound2D* CreateSound2D(const char* name, int cls) {
     return s;
 }
 
-}  // extern "C"
-
-extern "C" {
-
 Sound2D* CreateSound2DInPlace(const char* name, int cls, void* mem, int) {
     Sound2D* s = new (mem) Sound2D(name, cls);
     if (s->dev) {
@@ -447,5 +433,3 @@ Sound2D* CreateSound2DInPlace(const char* name, int cls, void* mem, int) {
 void DestroyGameSound(GameSound* sound) { sound->~GameSound(); }
 
 void LogSoundGrabFailure(const char* name) { DebugPrint("sound: %08d: grab failed (%s)", ++gSoundGrabFailures, name); }
-
-}  // extern "C"

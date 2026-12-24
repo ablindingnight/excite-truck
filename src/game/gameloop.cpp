@@ -100,9 +100,7 @@ struct ViewCam {
 #include "game/stub12.h"
 #include "game/stub6.h"
 
-extern "C" {
 int HandleTedashKey(int key);
-}
 
 
 void Mode23Draw(void);

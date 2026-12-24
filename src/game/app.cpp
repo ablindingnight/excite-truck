@@ -64,13 +64,8 @@
 #include "game/flags.h"
 
 
-extern "C" {
-
-
-
 void NetworkInit(void);
 void NetworkShutdown(void);
-}
 
 int gInitialVideoMode = 2;
 const char* gLanguageResPlaceholder = "winky";

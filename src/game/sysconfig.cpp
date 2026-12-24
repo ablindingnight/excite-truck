@@ -19,8 +19,6 @@ bool gProgressiveMode;  // progressive
 bool gRumbleEnabled;  // rumble
 f32 gWpadSpeakerVolume;  // speaker volume
 
-extern "C" {
-
 // Always returns NULL.
 FileSystem* CreateSdFileSystem(void) { return 0; }
 
@@ -80,5 +78,3 @@ int IsProgressiveMode(void) { return gProgressiveMode; }
 bool IsRumbleEnabled(void) { return gRumbleEnabled; }
 
 f32 GetWpadSpeakerVolume(void) { return gWpadSpeakerVolume; }
-
-}  // extern "C"

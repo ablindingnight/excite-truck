@@ -54,7 +54,7 @@ s32 FindFirstFile(const char* pattern, char* name, s32 n);
 s32 FileFindNext(s32 handle, char* name, s32 n);
 void FileFindClose(s32 handle);
 void InitSdFileSystem(void);
-FileSystem* CreateSdFileSystem(void);
 }
+FileSystem* CreateSdFileSystem(void);
 
 #endif

@@ -4,7 +4,6 @@
 
 #include "game/common.h"
 
-extern "C" {
 void SetupTextureGeneration(void);
 void ResetTevSwapModes(void);
 void SetupTextureStage0(void);
@@ -32,6 +31,5 @@ void SetupGroundCpuLitAlphaTev(void);
 void SetupGroundLayersTev(void);
 void SetupTevEnvMapModulation(void);
 void ResetTevEnvMapModulation(void);
-}
 
 #endif

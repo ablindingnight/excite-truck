@@ -76,13 +76,12 @@ u32 AddGMatVertex(GMat* t,
 u16 AddGMatVertex(GMat* g, const ValVec3* v);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 
-extern "C" {
+// tree.cpp
 void InitTrees(void);
 void LoadTrees(void);
 void FreeTrees(void);
 void DrawTrees(void);
 void UpdateAndDrawTrees(void);
-}
 
 
 UMat* gActiveGroundSet;   // active ground set

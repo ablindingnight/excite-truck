@@ -110,7 +110,7 @@ struct Cmd2 {
 inline f32 Cooldown::Now(void) { return GetMilliseconds() / 1000.0f; }
 
 CamGate gTedashSavedFlyCamGate;
-extern "C" const f32 lbl_80564C88;
+extern const f32 lbl_80564C88;
 Cooldown gLayerListCooldown(lbl_80564C88);  // layer list
 Cooldown gBrushListCooldown(lbl_80564C88);  // brush list
 Cooldown gBrushRescanCooldown(5.0f);  // brush rescan
@@ -141,8 +141,6 @@ bool gDebugGroundLayerDraw;
 FixedSimpleArray<Brush, 16> gTedashBrushes;
 FixedSimpleArray<Stat, 32> gTedashStats;
 Cursor gTedashCursor;
-
-extern "C" {
 
 const char* GetTedashModeName(int mode) {
     const char* names[4] = {"Objects", "Advanced", "Material-Map", "Road-Opacity"};
@@ -1134,5 +1132,3 @@ void EnterTedash(void) {
 }
 
 void LeaveTedash(void) { gTedashActive = 0; }
-
-}  // extern "C"

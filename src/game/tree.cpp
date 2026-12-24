@@ -177,8 +177,6 @@ TreePreloader* gTreePreloaderPtr;
 
 FixedSimpleArray<TreeType, 16> gTreeTypes;
 
-extern "C" {
-
 s32 CheckResourceExists(const char* name) { return LoadOptionalTexture(name); }
 
 int IsTreeDynoNode(ValueNode* node) { return strcasecmp("dyno", node->GetName()) == 0; }
@@ -221,10 +219,6 @@ f32 ScaledHorizontalLength(const RVec3* v, f32 k) {
     return k * (f32)sqrt(Sq(v->x) + Sq(v->z));
 }
 
-}  // extern "C"
-
-
-extern "C" {
 
 void TransformTreeMatrix(ValMatrix* src, ValMatrix* dst, RVec3* normal, const TRot* placement,
                          const TreeType* tree_type) {
@@ -603,11 +597,7 @@ void FreeTreePreloader(TreePreloader** preloader) {
     }
 }
 
-}  // extern "C"
-
 TreePreloader::~TreePreloader(void) {}
-
-extern "C" {
 
 void DrawTrees(void) { DrawAllTrees(); }
 
@@ -729,8 +719,6 @@ void ForEachNearbyTree(const ValVec3* pos, TreeQuery cb) {
         }
     }
 }
-
-}  // extern "C"
 
 s32 TreePreloader::Size(void) {
     s32 n = 0;

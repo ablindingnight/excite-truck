@@ -10,6 +10,6 @@ struct Listener {
     const ValVec3* vel;    // offset 0x8
 };
 
-extern "C" void SetSoundListener(const Listener& listener, int i);
+void SetSoundListener(const Listener& listener, int i);
 
 #endif

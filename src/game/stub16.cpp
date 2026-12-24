@@ -14,8 +14,6 @@ class CarBody;
 // unproven.
 extern char gStackAllocOutOfMemoryFormat[] = "StackAlloc(%s:%d)::insufficient memory (max %dK)";
 
-extern "C" {
-
 void SpringCarInit(CarBody*, s32) {}
 
 void SpringCarDestroy(CarBody*) {}
@@ -57,5 +55,3 @@ void OnWorldEnd(void) {}
 void Stub16ModeDraw(void) {}
 
 Blend* GetNetCarBlend(void) { return 0; }
-
-}  // extern "C"
