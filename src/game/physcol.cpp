@@ -42,8 +42,6 @@ u8 gTrackCollisionActive;      // collision active
 SolGroup* gTrackSolGroup;  // track.sol
 SolGroup* gGameSolGroup;  // game-supplied
 
-extern "C" {
-
 static inline void CollideShapes(CollVolume* volume, CollShape* shape) {
     int j;
     for (j = 0; j < volume->nAdded; j++) {
@@ -344,5 +342,3 @@ int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3
     }
     return hit;
 }
-
-}  // extern "C"

@@ -47,12 +47,7 @@
 #include "game/awards.h"
 #include "game/loadtimer.h"
 
-extern "C" {
-
-
-
 int IsPlaybackFinished(void);
-}
 
 struct ActionPrompt {
     s32 action;         // offset 0x0

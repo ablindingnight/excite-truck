@@ -101,11 +101,9 @@ class PlayerDriver;
 class RecorderIface;
 struct Recorder;
 
-extern "C" {
 void SwitchActiveDriver(HybridDriver* driver, IDriver* next);
 void InitPlayerTires(HybridDriver* driver);
 IDriver* GetHybridPlayerDriver(HybridDriver* driver);
-}
 
 
 
@@ -247,8 +245,6 @@ public:
 
 
 
-extern "C" {
-
 // Builds the local player's car: driver, hybrid controller and the car itself.
 CollVolume* BuildLocalPlayerCar(void) {
     PlayerDriver* drv;
@@ -295,8 +291,6 @@ int IsPlaybackFinished(void) {
 
 // Nothing calls this: it only keeps the int-to-float constant in its place in the data. Name unproven.
 static f32 TickCountAsFloat(s32 ticks) { return (f32)ticks; }
-
-}  // extern "C"
 
 HybridDriver::HybridDriver(IDriver* ai_driver, PlayerDriver* player_driver) {
     if (gHybridDriverCount == 0) {
@@ -400,8 +394,6 @@ HybridDriver::~HybridDriver(void) {
 }
 
 
-extern "C" {
-
 void HybridDriver::Init(CarBody* car, CarDesc* desc) {
     pad = car->def.flags & 3;
     Recorder* recorder = new ("repl_di") Recorder(pad);
@@ -477,9 +469,7 @@ int is_road_surface(int surface) {
     return surface == PLAY_MODE_1 || surface == PLAY_MODE_0;
 }
 
-}  // extern "C"
-
-extern "C" ReplayPkt* GetRecorderPacket(Recorder* recorder);
+ReplayPkt* GetRecorderPacket(Recorder* recorder);
 
 static inline ReplayPkt& CurPkt(Recorder* recorder) { return *GetRecorderPacket(recorder); }
 static inline void SetSteer(Recorder* recorder, int steer) { CurPkt(recorder).steer = steer; }
@@ -500,7 +490,6 @@ static inline void SetRoll(Recorder* recorder, int roll) { CurPkt(recorder).roll
 
 extern u8 gForcePlayerDriver;
 
-extern "C" {
 int QuantizeTo16Bits(f32 x, f32 lo, f32 hi);
 int ConvertRangeToByte(f32 x, f32 lo, f32 hi);
 int QuantizeTo4Bits(f32 x, f32 lo, f32 hi);
@@ -895,8 +884,6 @@ void InitPlayerTires(HybridDriver* driver) {
     }
 }
 
-}  // extern "C"
-
 // One saved option: where it lives, its size and its key.
 struct SaveField {
     void* data;        // offset 0x0
@@ -908,8 +895,6 @@ class FieldSaver {
 public:
     virtual void Save(SaveField* fields);  // 0x08
 };
-
-extern "C" {
 
 void PlayerDriver::SaveOptions(FieldSaver* saver) {
     SaveField fields[3] = {
@@ -957,8 +942,6 @@ void UpdatePlayerAutoReverse(PlayerDriver* driver) {
 int Recorder::Horn(void) {
     return buf->horn != 0; }
 
-}  // extern "C"
-
 extern u8 gDisableLowSpeedSteeringAssist;
 extern u8 gAirliftEnabled;
 extern u8 gAirliftHeld;
@@ -969,6 +952,7 @@ RVec3* fn_8018AE5C(CarBody* car);
 // Kept private until tutorial's TCar view shares CarBody's type.
 // Kept private until tutorial's TCar view shares CarBody's type.
 f32 fn_8018AE54(CarBody* );
+}
 
 
 // The player driver's frame: reads the controller into steering, throttle, brake and clutch, applies the
@@ -1374,8 +1358,3 @@ int Recorder::IsDigitalSteer(void) {
 
 int Recorder::IsDigitalBrake(void) {
     return cfg[2]; }
-
-
-
-}  // extern "C"
-

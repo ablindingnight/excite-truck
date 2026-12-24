@@ -92,7 +92,6 @@ struct StatePacket;
 #include "game/stub7.h"
 #include "game/tirelist.h"
 
-extern "C" {
 int IsPlaybackFinished(void);
 int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3* outNormal, s32* outSurf,
                         CollVolume** outBody, CollVolume** list, int n, int (*filter)(s32 id));
@@ -100,7 +99,6 @@ void ResetWorldMorphs(void);
   // deity.cpp
   // camera manager start-up; the callee ignores the view count
 void StopAllRumble(void);
-}
 
 
 struct RPacket;
@@ -171,7 +169,6 @@ u8 gPhysFrozen;
 u8 gChalListOpenRequest;
 u8 gChalListOpen;
 f32 gPhysicsTickAlpha;
-extern "C" {
 void MakeRandomSeeds(s32* out) {
     static s32 seed;
     s32 t = GetMilliseconds();
@@ -180,7 +177,6 @@ void MakeRandomSeeds(s32* out) {
     t = GetMilliseconds();
     out[1] = (seed + t) % 30000;
     seed += 0x2F1CD;
-}
 }
 
 s32 gActivePhobCount;
@@ -204,8 +200,6 @@ EventQueue gPhysEventBuffer;
 MsgBuf2 gPhysicsTickMessageBuffer;
 HistEntry gPhysMessageHistory[8];
 CollVolume* gActivePhobs[0x200];
-
-extern "C" {
 
 void CollectActivePhobs(void) {
     int i;
@@ -1087,5 +1081,3 @@ StatePacket* PackPhysicsState(void) {
 }
 
 u8* GetPhysMessagePhobs(void) { return gPhysMessage->phobs; }
-
-}  // extern "C"

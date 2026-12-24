@@ -108,12 +108,8 @@ int IsMovingBackward(LineFollower* follower, ValVec3* velocity, f32 threshold);
 f32 GetCenterLineLength(void);
 void BeginRacingLines(void);
 void EndRacingLines(void);
-
-extern "C" {
 // The follower the game keeps on the centre line for lookups (phystask.cpp).
 IdealFollower* GetUtilCenterline(void);
-}
-
 IdealPoint* FindClosestIdealPoint(V2* position, V2* d, IdealLineRes* line);
 
 #endif

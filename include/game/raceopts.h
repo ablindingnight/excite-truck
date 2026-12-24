@@ -23,8 +23,8 @@ struct EventDesc : RaceOpts {
     u8 pad14[0x18 - 0x14];
 };
 
-extern "C" {
 EventDesc* GetPhysicsRaceOpts(void);
+extern "C" {
 RaceOpts* GetWorldRaceOpts(void);
 }
 

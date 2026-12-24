@@ -191,7 +191,6 @@ u8 gCarHardLandingEnabled;  // only ever cleared at init: never set on retail, s
 u8 gZoneLimiterShown;  // the zone-mode limiter message was shown
 
 extern "C" {
-
 // v holds horsepower, power rpm, peak torque, torque rpm, idle rpm and drag.
 // The low side fits 30% of peak torque at idle. The high side fits the power point.
 // Both sides add back the linear drag term. Extra falloff starts at the power rpm.
@@ -236,9 +235,11 @@ void BuildEngineTorqueCurve(EngineCurve* curve, const f32* v) {
     curve->loB = curve->drag + -2.0f * b * peakRpm;
     curve->loC = peak2 + b * Sq(peakRpm);
 }
+}
 // Not called; it keeps its constant in place among the unit's constants. Helper name unproven.
 static f32 RpmFromRad(f32 angular_speed) { return angular_speed / (2.0f * M_PI / 60.0f); }
 
+extern "C" {
 void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* cfg, f32 power_scale, f32 torque_rpm_scale,
                                 f32 power_rpm_scale) {
     f32 v[6];
@@ -250,8 +251,10 @@ void BuildTorqueCurveFromConfig(EngineCurve* curve, const CarSetup* cfg, f32 pow
     v[5] = cfg->drag;
     BuildEngineTorqueCurve(curve, v);
 }
+}
 static f32 SafeInv(f32 x) { return 1.0f / MaxF(x, 0.01f); } /* Helper name unproven */
 
+extern "C" {
 f32 GetCarBoostStrength(CarBody* car) {
     f32 boost_strength;
     if (car->driveBoostActive) {
@@ -373,8 +376,7 @@ void CreateCarManagers(void) {
     CreateCarElemMgr();
     CreateCarGearMgr();
 }
-
-}  // extern "C"
+}
 
 CarBody::CarBody(void) {
     block.surface_flags = -1;
@@ -514,8 +516,6 @@ void CarBody::Init(BodyDesc* d) {
 
 struct Joint;
 
-extern "C" {
-
 // A point in body space, made relative to the centre of mass.
 static inline RVec3 BodyPoint(const CarBody* car, f32 x, f32 y, f32 z) {
     RVec3 at(x, y, z);
@@ -524,6 +524,7 @@ static inline RVec3 BodyPoint(const CarBody* car, f32 x, f32 y, f32 z) {
     return r;
 }
 
+extern "C" {
 // Builds the body's collision: two wheel contact corners at the "wheel" joint, then a group of twelve spheres
 // sized from the model's bounding box (front, middle and rear rows) and a box around the whole body.
 void BuildCarBodyCollision(CarBody* car, CarDesc* desc) {
@@ -620,8 +621,7 @@ void BuildCarBodyCollision(CarBody* car, CarDesc* desc) {
 }
 
 void OnCarBodyInit(CarBody* p, CarDesc* desc) {}
-
-}  // extern "C"
+}
 
 extern "C" void FreeCarFlappingParts(CarBody* car);
 
@@ -827,9 +827,7 @@ void CarBody::PostRace(void) {
     }
 }
 
-extern "C" {
 void UpdatePlayerCarControls(void);
-}
 
 extern "C" {
 f32 GetLandingAirTimeBoostFactor(void);
@@ -837,7 +835,6 @@ f32 GetLandingBoostTime(void);
 int HasCarReachedJumpAirTime(CarBody* car);
 }
 
-extern "C" {
 // Current simulation time; helper name unproven.
 static inline f32 PhysicsTime() { return gPhysicsTime; }
 
@@ -849,6 +846,7 @@ static inline const Vec* RightOf(CarBody* car) {
     return &m->rot.x;
 }
 
+extern "C" {
 // Before a physics step: copy the solver's wheel ground points/normals in, run the timers (stun, wheelie, air,
 // boost, heat, spin), apply the self-righting, stunt, landing, ramp, water, slope and steering forces/torques,
 // track boost/overheat state and tricks (flips and spins counted while airborne), and drive the sound/FX hooks.
@@ -1570,19 +1568,17 @@ void PreStepCarBody(CarBody* car) {
         }
     }
 }
-
-}  // extern "C"
+}
 
 void CarBody::PostStep(void) {
     UpdateFlappingParts(this); }
-
-extern "C" {
 
 static inline void ReadWheelVector(GVec4& dst, MVec4 s) {
     RVec3 p(s.x, s.y, s.z);
     dst.Set(p.x, p.y, p.z, s.W());
 }
 
+extern "C" {
 // One physics step for every live car: run each body's pre-step (PreStepCarBody), feed contacts, accumulated forces
 // and the body state into the solver records, step the solver, then per car apply drag, boost, lift and
 // air-control forces, read the solved pose and velocities back, rebuild the four wheels' contact state, and work
@@ -2029,8 +2025,7 @@ void StepCarBodies(void) {
     }
     MassListPostStep();
 }
-
-}  // extern "C"
+}
 
 // After the physics step: updates the engine, tire and car sounds; after 0.5 s (counted in frames of 1 / 59.94) the
 // displayed damage rises toward the damage by 0.5 / 59.94 per call (or drops to it at once when it is lower); and the
@@ -2619,8 +2614,6 @@ f32 GetTreeHitImpulseScale(CarBody* car) {
 void CarBody::Lap(void) {
     }
 
-extern "C" {
-
 // Puts the car back in one piece: restores the saved damage state (the alternate copy when IsReplayPlaying says so),
 // clears the wheels' detached flags and resets the matching cross-link state.
 // Clears a wheel's detached flag and returns its saved radius. /* Helper name unproven */
@@ -2628,6 +2621,7 @@ static inline f32 CbReattach(CbWheel* w) {
     w->flags &= ~8;
     return w->radius;
 }
+extern "C" {
 void RestoreCarDamage(CarBody* car) {
     RestoreDamageState(car, !IsReplayPlaying() ? &car->state : &car->saved);
     GVec4 load;
@@ -2654,8 +2648,7 @@ void RestoreCarDamage(CarBody* car) {
 s32 GetCarGear(CarBody* body) { return gCarGears[body->index].gear; }
 
 u32 GetCarGearCount(CarBody* car) { return gCarGears[car->index].count; }
-
-}  // extern "C"
+}
 
 void CarBody::OnHit(const RVec3* a, const RVec3* b, int c, void* d) {
     RigidBody::OnHit(a, b, c, d);
@@ -2663,8 +2656,8 @@ void CarBody::OnHit(const RVec3* a, const RVec3* b, int c, void* d) {
 }
 
 extern "C" {
-
 void SetCarLink(CarBody* car, u32 v) { car->link = v; }
+}
 
 // A car's network/replay state packet (quantized).
 struct CbPacket : RPacket {
@@ -2693,8 +2686,6 @@ static inline void PkCopy(void* dst, const void* src, int n) {
 
 // Kept private until tutorial's TCar view shares CarBody's type.
 // Kept private until tutorial's TCar view shares CarBody's type.
-
-}  // extern "C"
 
 // CarBody::ApplyPackets: applies a state packet interpolated between `cur` and `prev` (t = 0 is cur): the rigid body
 // part, engine speed, steering, pedals, gear and the four wheels (suspension, spin with 2 pi wrap, slip, skid,

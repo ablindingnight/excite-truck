@@ -358,8 +358,10 @@ u32 GetCarGearCount(CarBody* car);
 void SetDefaultCarModelMask(u32* flags);
 int CarBodyModeKey(int key);
 void CarBodyModeDraw(void);
+}
 void RegisterRaceCar(CarBody* race_car, int i);
 CarBody* GetRaceCarRec(int i);
+extern "C" {
 int CanCarBeDamaged(CarBody* car);
 void SetCarLink(CarBody* car, u32 v);
 }

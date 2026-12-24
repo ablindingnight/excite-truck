@@ -6,13 +6,11 @@
 class CollVolume;
 struct SolGroup;
 
-extern "C" {
 void CollidePhobs(CollVolume** list, int n);
 void LoadTrackSolution(void);
 void StartTrackCollision(void);
 void ReleaseSolGroups(void);
 void SetGameSolGroup(SolGroup* group);
 void EnableTrackCollision(void);
-}
 
 #endif

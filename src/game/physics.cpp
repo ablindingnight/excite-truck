@@ -99,8 +99,6 @@ u8 lbl_80430454[0x104];  // unreferenced bytes after the DNF string (symbols.txt
 Fader gPhysFader;
 IRaceListener* gPhysicsListeners[8];
 
-extern "C" {
-
 void UpdatePhysicsState(void);
 void PhysicsFadeIn(void);
 int IsPhysFaderActive(void);
@@ -645,5 +643,3 @@ void EndPhysListeners(void) { InvokePhysicsListeners(EndPhysListener); }
 void AddPhysicsListener(IRaceListener* l) { RegisterPhysicsListener(l); }
 
 void RemovePhysicsListener(IRaceListener* listener) { UnregisterPhysicsListener(listener); }
-
-}  // extern "C"
