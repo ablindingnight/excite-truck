@@ -18,6 +18,7 @@
 #include <revolution/GX/GXTev.h>
 #include <revolution/GX/GXTexture.h>
 #include <revolution/GX/GXTransform.h>
+#include "game/glare.h"
 
 extern "C" {
 }

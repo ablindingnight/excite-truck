@@ -14,6 +14,7 @@
 #include "game/gtext.h"
 #include "game/uidraw.h"
 #include <math.h>
+#include "game/gback.h"
 
 #include "game/uicontext.h"
 
@@ -24,19 +25,6 @@
 #include "game/round.h"
 #include "game/random.h"
 #include "game/uianime.h"
-
-
-extern "C" {
-
-
-
-void InitializeBackgroundSystem(void);
-void DeallocateBackgrounds(void);
-
-
-
-
-}
 
 u8 lbl_8055F024;
 UIContext* gRootUIContext;  // the root UI context

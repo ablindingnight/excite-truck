@@ -7,6 +7,7 @@
 #include "game/res.h"
 #include "game/joy.h"
 #include "game/vec3_inl.h"
+#include "game/gback.h"
 
 struct gArtSet;
 #include "game/mem.h"
@@ -138,26 +139,12 @@ extern "C" {
 }
 
 
-struct Background;
-extern "C" {
-
-void UpdateBackgroundWidgets(Background* bg);
-void DrawBackgroundLayer(Background* bg);
-void FreeBackground(Background* bg);
-}
-
-
 extern "C" {
 
 }
 
 
 extern "C" {
-}
-
-
-extern "C" {
-Background* CreateBackgroundWithTexture(const char*, unsigned char, unsigned char, int, float);
 }
 
 

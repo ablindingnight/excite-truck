@@ -10,6 +10,7 @@
 #include "game/mrender.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
+#include "game/glare.h"
 
 #include "game/unkstatics16.h"
 #include "game/gx.h"
@@ -29,10 +30,6 @@ extern "C" {
 VideoModeInfo* VidGetVideoModeInfo(int mode);
 void AllocAnimStreamBuffers(void);
 void FreeAnimStreamBuffers(void);
-void InitGlareStreaks(int n);
-void SetGlarePower(int i, f32 power);
-void SetGlareForJumpCam(void);
-void ClearGlareStreaks(void);
 
 }  // extern "C"
 

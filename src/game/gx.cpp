@@ -14,6 +14,7 @@
 #include "game/vidsetup.h"
 #include "game/valmatrix_mul.h"
 #include <stdio.h>
+#include "game/glare.h"
 
 #include <string.h>
 #include "game/common.h"
@@ -74,8 +75,6 @@ int IsProgressiveMode(void);
 void InitializeRomFont(void);
 void FreeRomFont(void);
 void RenderLoadingScreen(void);
-void InitializeBlurTexture(void);
-void ClearBlurTexture(void);
 
 extern GXRenderModeObj GXNtsc480IntDf;
 extern GXRenderModeObj GXNtsc480Prog;

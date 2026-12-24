@@ -18,6 +18,7 @@
 #include "game/stub16.h"
 #include "game/recordmgr.h"
 #include "game/vec3_inl.h"
+#include "game/glare.h"
 
 struct RaceOpts;
 
@@ -166,7 +167,6 @@ void OnTrackMapFrame(void);
 void DrawSplitScreenOverlay(void);
 void DrawSunAndFlares(void);
 void OnDrawWorldFocus(void);
-void DrawGlare(void);
 void DrawBoats(void);
 void ResetSmoke(void);
 }
