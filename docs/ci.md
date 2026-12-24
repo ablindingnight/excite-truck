@@ -1,6 +1,7 @@
 # Checks that need no game disc
 
-Everything below runs without `orig/REXE01/sys/main.dol`, so it can run on a public CI machine.
+Everything below runs without `orig/REXE01/sys/main.dol`, so it can run on a public CI machine. These checks are not
+switched on anywhere yet (the repository has no CI workflow), so run them by hand.
 
     python tools/ci_hygiene.py                 # nothing that looks like game data is committed
     python configure.py --no-disc              # configure; data tables are filled with zeros

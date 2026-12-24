@@ -10,15 +10,17 @@ you need your own legally obtained copy of the game to build it.
 **Matching is done.** The whole game builds from source and is byte-for-byte the same as the retail `main.dol`
 (754 files). Every commit rebuilds the game and checks the SHA-1 first.
 
-| objdiff, 2026-12-23 | Code | Functions | Data |
+| objdiff, 2026-12-24 | Code | Functions | Data |
 | :--- | :--- | :--- | :--- |
-| **Whole game** | **100%** (3,050,236 / 3,050,236 bytes) | 13,779 / 13,779 | 99.98% (2,585,718 / 2,586,334 bytes) |
-| Excite Truck's own code | 100% (2,045,232 bytes) | 10,144 / 10,144 | 99.96% (1,570,756 / 1,571,372) |
+| **Whole game** | **100%** (3,050,236 / 3,050,236 bytes) | 13,779 / 13,779 | 99.9957% (2,586,222 / 2,586,334 bytes) |
+| Excite Truck's own code | 100% (2,045,232 bytes) | 10,144 / 10,144 | 99.9929% (1,571,260 / 1,571,372) |
 | Nintendo SDK libraries | 100% (1,005,004 bytes) | 3,635 / 3,635 | 100% (1,014,962 bytes) |
 
-The 616 data bytes that objdiff does not count are not a mismatch: the linked game is byte-identical. They sit in two
-files (`voicesnd`, `garage`) whose compiled data differs from the split only in shared copies that the linker merges
-away (a second copy of one class's function table and one repeated constant).
+The 112 data bytes that objdiff does not count are not a mismatch: the linked game is byte-identical. They are
+in one file (`garage`), in its table of float constants, which objdiff scores at 96%. The likely cause is a small function
+(`StatBar::Draw`) that the original build compiled a second time in that file, and whose constants its linker then
+dropped: the split cannot hold bytes that are not in the game, so the comparison is off by a few bytes. This is our own
+reading of the build, not a tool's verdict.
 
 **Readable code is the work now.** A function can match and still not look like code a person wrote. We call that
 a *trick*: something the original developers would not have typed, there only to make this compiler give the right
@@ -79,7 +81,8 @@ When it works you see this line near the end of the output, followed by a short 
 
     build/REXE01/main.dol: OK
 
-The report lists "Data" at 99.98%; that is the 616 bytes explained above, and the `OK` line is what counts.
+The report lists "Data" just under 100% for the game's own code (99.99%); that is the 112 bytes explained above, and the
+`OK` line is what counts.
 
 To build the game with your own changes, see "Building with changes" in [docs/porting.md](docs/porting.md).
 
@@ -129,7 +132,7 @@ case the work here is useful to the original project. It is not affiliated with,
 Rebuilding Excite Truck line by line means reading the code the way its makers wrote it. Along the way we got to know their habits, their jokes, and a few things they left behind.
 
 #### How they built it
-- **The tools.** The game was compiled with Metrowerks CodeWarrior for GameCube (version 3.0a5 is the best match so far), against the Wii SDK of September 2006. We use the same compiler, so every function we write has to come out byte for byte the same as theirs. [configure.py, docs/compiler.md]
+- **The tools.** The game was compiled with Metrowerks CodeWarrior for GameCube (version 3.0a5 gives the exact bytes; a few library files use 1.3.2 or 3.0a3), against the Wii SDK of September 2006. We use the same compiler, so every function we write has to come out byte for byte the same as theirs. [configure.py, docs/compiler.md]
 - **They thought in miles per hour.** Speeds, weights and lengths go through small unit macros: `Mph`, `Lb`, `Ft`, `In`. One mile per hour is stored as exactly 4/9 of a metre per second, slightly rounded. [include/game/units.h]
 - **One fade, written the same way everywhere.** When something should fade or ramp between two limits, the team almost always reached for one small helper, `LerpRange`. It turns up in more than 50 files. Matching their code often came down to using it the way they did. [include/game/floatops.h]
 - **Little walkers.** For stepping through lists they liked tiny helper objects: a stunt walker, a garage-slot walker, a physics-object walker. [betarace.cpp, garage.cpp, phobnode.h]

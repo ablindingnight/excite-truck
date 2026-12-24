@@ -1,8 +1,8 @@
 # Porting plan
 
-The decompilation reached 100% by 2026-12-08 (every function and data byte matches), and a **legal recompile / PC port** of Excite Truck, [Nice Crash](https://github.com/ablindingnight/nice-crash), now exists beside it. This page is the original plan; the status notes below say what changed. The port will contain code only. Players supply their own copy of the game, and an extractor pulls the assets from it.
+The decompilation reached 100% by 2026-12-08 (every function matches, and the built `main.dol` is byte-identical to the retail one), and a **legal recompile / PC port** of Excite Truck, [Nice Crash](https://github.com/ablindingnight/nice-crash), now exists beside it. This page began as the plan; the status notes below say what has been done. The port contains code only. Players supply their own copy of the game, and an extractor pulls the assets from it.
 
-A matching decompilation is necessary for this, but not sufficient. The work below makes the eventual port much easier, so prefer it during decomp work whenever a match allows.
+A matching decompilation is necessary for this, but not sufficient. The work below made the port much easier, so prefer it during decomp work whenever a match allows.
 
 ## 1. Real types instead of raw offsets
 
@@ -59,7 +59,7 @@ The Wii is big-endian with 32-bit pointers; typical PC targets are little-endian
 
 - **Decomp port (our main route).** The finished decompilation is compiled natively for the PC, with the Wii SDK
   replaced by a host layer (section 7). The result is readable, moddable source.
-- **Static recompilation (a possible earlier route).** A tool translates the game's machine code (PowerPC, from the
+- **Static recompilation (an alternative route, not the one taken).** A tool translates the game's machine code (PowerPC, from the
   player's DOL) into C automatically and compiles it with the same host layer. Hookshot
   (https://git.notrexed.dev/Hookshot/Hookshot, a Switch 2 game recompiled to Windows/Linux) and woohoo-flight-school
   (Pilotwings Resort, 3DS) work this way. It does not need 100% decomp, but the code is not human-readable.

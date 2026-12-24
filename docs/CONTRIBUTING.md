@@ -8,7 +8,7 @@ Every kind of help is welcome: a fix, a better name, a clearer comment, or a bug
 
 Follow "Building" in the [README](../README.md). You need your own copy of the game.
 
-To fix a trick, use the normal build. It must still end with the `main.dol: OK` line. ("Building with changes" in
+To fix a trick, use the normal build. It must still print the `main.dol: OK` line. ("Building with changes" in
 [porting.md](porting.md) is for people who want to change the game itself, not for trick fixes.)
 
 To see how far off a form is, open the project in [objdiff](https://github.com/encounter/objdiff) (the build writes
@@ -42,7 +42,7 @@ Keep the code as it is. That is not a trick.
 ## How a change is checked
 
 You run `python configure.py` and `ninja`. The build checks the result against the game's `main.dol` for you and
-ends with `main.dol: OK`. One byte off fails the change.
+prints `main.dol: OK`. One byte off fails the change.
 
 The maintainers do the rest before a change lands:
 
@@ -61,7 +61,7 @@ folder next to the clone, about 46 MB each time. If you do not want that, copy o
 ## How to send a change
 
 1. Fork the repository and make a branch from `runtime-decomp`.
-2. Make your change and build it. The build must end with `main.dol: OK`.
+2. Make your change and build it. The build must print `main.dol: OK`.
 3. Open a pull request against `runtime-decomp`. Say which file and line, what the old code did, what you changed,
    and for a trick fix what plain forms you tried and how far off each one was.
 4. A maintainer reads every pull request and runs the checks above. The project owner decides what merges, and
@@ -77,7 +77,7 @@ Issues are welcome too. If you are not ready to write a change, [open an issue](
   a placeholder, because it misleads the next reader.
 - **Some names are marked `// name unproven`.** They are good guesses we kept on purpose. Leave the marker.
 - If you are not sure, say so in a comment and keep what is there.
-- New real names get an extra look, and the maintainers have the last word.
+- New real names get an extra look, and the project owner (one of the maintainers) has the last word.
 - Keep the offset comment on a field whose layout is proven.
 
 ## Comments

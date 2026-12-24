@@ -5,6 +5,8 @@ Everywhere
 ----------
 
 - Install [git](https://git-scm.com/downloads) to clone the repository.
+- Install Python 3; `configure.py` and the tools are Python scripts. On macOS and Linux it is usually
+  already there (the command may be `python3`).
 - The first build downloads its other tools (decomp-toolkit, PowerPC binutils, compilers, sjiswrap, objdiff-cli).
   You do not install them by hand.
 
