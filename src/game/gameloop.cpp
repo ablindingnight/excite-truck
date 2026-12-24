@@ -96,6 +96,7 @@ struct ViewCam {
 #include "game/splitscr.h"
 #include "game/spubank.h"
 #include "game/stub12.h"
+#include "game/stub6.h"
 
 extern "C" {
 
@@ -104,8 +105,6 @@ extern "C" {
 extern "C++" {
 }
 
-void Stub6ModeDraw(void);
-int Stub6ModeKey(int );
 void DrawLodDebugInfo(void);
 int HandleDebugInput(int key);
 void DrawGarageTweaks(void);

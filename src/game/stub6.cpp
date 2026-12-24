@@ -3,6 +3,7 @@
 #include "game/moduletag.h"
 #include "game/halfblack.h"
 #include "game/menu.h"
+#include "game/stub6.h"
 
 u8 gSkipLeftoverMaskedDraw;
 

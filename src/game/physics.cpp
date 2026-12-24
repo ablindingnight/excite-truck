@@ -33,11 +33,7 @@
 #include "game/carbody.h"
 #include "game/memstream.h"
 #include "game/assoc.h"
-
-extern "C" {
-void OnPhysicsInit(void);
-void OnPhysicsShutdown(void);
-}
+#include "game/stub6.h"
 
 struct RaceMode {
     void Clear(void) {

@@ -6,6 +6,7 @@
 #include "game/halfblack.h"
 
 #include "game/unkstatics16.h"
+#include "game/stub18.h"
 
 
 extern "C" {

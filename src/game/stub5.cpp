@@ -2,6 +2,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"
+#include "game/stub5.h"
 
 class CarBody;
 

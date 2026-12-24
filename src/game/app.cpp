@@ -54,6 +54,8 @@
 #include "game/flagguard.h"
 #include "game/carrival.h"
 #include "game/gamedo.h"
+#include "game/stub17.h"
+#include "game/stub18.h"
 
 void FlagsInit(void);
 void FlagsShutdown(void);
@@ -63,16 +65,12 @@ void UnlocksInit(void);
 extern "C" {
 
 void ZoneInit(void);
-void OnAppInit(void);
-void OnAppMemCardCallbacksSet(void);
 
-void OnAppShutdown(void);
 void ZoneShutdown(void);
 void fn_8000D878(void);
 
 void NetworkInit(void);
 void BeginAppResources(void);
-void RunGxTest(void);
 void CleanUpResources(void);
 void NetworkShutdown(void);
 }

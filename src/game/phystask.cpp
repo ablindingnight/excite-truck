@@ -85,6 +85,7 @@ struct StatePacket;
 #include "game/physdriver.h"
 #include "game/obstshape.h"
 #include "game/soevent.h"
+#include "game/stub7.h"
 
 extern "C" {
 int IsPlaybackFinished(void);
@@ -94,7 +95,6 @@ int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3
 void ResetWorldMorphs(void);
 void InitializeCollisionSoundManager(void);
 void InitializeTireList(void);
-void OnRacePhysicsInit(void);
 void LoadGarageValues(void);
   // deity.cpp
 void InitializeCornerPool(void);
@@ -102,7 +102,6 @@ void InitializeCornerPool(void);
 void StopAllRumble(void);
 void DestroyCornerPool(void);
 void FreeTireList(void);
-void OnRacePhysicsCleanup(void);
 void FreeGarageTweak(void);
 void UninstallCollisionSoundHandlers(void);
 void ResetCollisionSounds(void);

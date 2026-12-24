@@ -129,6 +129,7 @@ class CarBody;
 #include "game/valuebinding.h"
 #include "game/tableref.h"
 #include "game/dot.h"
+#include "game/stub5.h"
 
 
 
@@ -1992,10 +1993,6 @@ void BetaCar::Finish(const CarBody* race_car) {
     }
 }
 
-extern "C" {
-void OnBetaMasterInit(void);
-}
-
 BetaMaster* gBetaMaster;
 extern ILayout* gBetaLayout;
 extern ILayout* gBetaLayout2Player;
@@ -2124,10 +2121,6 @@ f32 CalculateTimeLimit(int event, int difficulty) {
 }
 
 }  // extern "C"
-
-extern "C" {
-void OnBetaMasterShutdown(void);
-}
 
 inline BetaMaster::~BetaMaster(void) {
     ReleaseGTextFont(gBetaDigitFont);
@@ -2544,10 +2537,6 @@ inline Pickup::Pickup(ValueNode* node) {
     }
 }
 
-extern "C" {
-void OnBetaMasterReset(void);
-}
-
 inline void BetaMaster::Reset(void) {
     OnBetaMasterReset();
     if (coins.enabled) {
@@ -2563,9 +2552,6 @@ inline void BetaMaster::Reset(void) {
 
 extern "C" {
 }  // extern "C"
-extern "C" {
-void OnBetaMasterUpdatePlayerCar(CarBody* rc);
-}
 
 extern f32 gSpinTriggerWobbleSpeed;  // spin trigger wobble speed
 
@@ -2743,10 +2729,6 @@ inline void BetaMaster::Update(void) {
         f32 left = timer.limit - timer.now;
         CheckTurtleEnabled(MaxF(0.0f, left));
     }
-}
-
-extern "C" {
-void OnBetaMasterDrawEffects(void);
 }
 
 inline int BetaMaster::GetOverlayFlags(int p) {

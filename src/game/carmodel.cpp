@@ -59,6 +59,7 @@ struct CarDrawState;
 #include "game/vecmul.h"
 #include "game/eventtype.h"
 #include "game/trigf.h"
+#include "game/stub6.h"
 
 struct Joint;
 
@@ -74,7 +75,6 @@ struct BoneArg {
     s32 b;
 };
 
-extern u8 gSkipLeftoverMaskedDraw;
 
 CarModel* gCarModels[kRaceCarSlots];
 CarTint gCarLighting;

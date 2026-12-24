@@ -3,6 +3,7 @@
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/halfblack.h"
+#include "game/stub17.h"
 
 
 
