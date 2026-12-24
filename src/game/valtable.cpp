@@ -13,10 +13,7 @@
 #include "game/locale.h"
 #include "game/moduletag.h"
 #include "game/byteswap.h"
-
-extern "C" {
-int DecodeBase64String(void* out, s32 size, const char* in);  // base64 decode
-}
+#include "game/base64.h"
 
 // One key and its value, both strings.
 struct ValuePair {

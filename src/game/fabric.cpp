@@ -25,6 +25,7 @@
 #include "game/mathutil.h"
 #include "game/vecmul.h"
 #include <math.h>
+#include "game/base64.h"
 
 struct Quad {
     TVtx c[4];     // offset 0x0: ul, ur, ll, lr
@@ -153,11 +154,6 @@ public:
     virtual void Init(TObj* o);
     virtual void Add(MList* scene, const TObj* track_obj, s32 id);
 };
-
-extern "C" {
-int DecodeBase64String(void* out, s32 size, const char* text);
-
-}
 
 UniformFabricMan* gUniformFabricManager;
 NonUniformFabricMan* gNonUniformFabricManager;

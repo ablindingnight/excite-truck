@@ -13,6 +13,7 @@
 #include "game/raceopts.h"
 #include "game/mathutil.h"
 #include "game/aiskill.h"
+#include "game/catchupval.h"
 
 
 

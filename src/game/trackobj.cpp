@@ -10,6 +10,7 @@
 #include "game/vec3_inl.h"
 #include "game/fire.h"
 #include "game/animstream.h"
+#include "game/base64.h"
 
 struct RaceSetup;
 #include "game/solgroup.h"
@@ -306,7 +307,6 @@ struct EWState {
 
 
 extern "C" {
-int DecodeBase64String(void* out, s32 size, const char* text);
 
 
 

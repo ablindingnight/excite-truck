@@ -8,6 +8,7 @@
 #include "game/world.h"
 #include "game/trackobj.h"
 #include "game/heightfld.h"
+#include "game/boats.h"
 
 struct UMat;
 #include "game/terrpick.h"
@@ -83,8 +84,6 @@ void InitSky(void);
 void SkyUnload(void);
 void SkyDraw(void);
 void SetSkyOrDefault(s32 inst);
-void LoadBoatData(void);
-void UnloadBoatModels(void);
 }
 
 

@@ -20,6 +20,7 @@
 #include "game/vec3_inl.h"
 #include "game/glare.h"
 #include "game/drivmod.h"
+#include "game/boats.h"
 
 struct RaceOpts;
 
@@ -166,7 +167,6 @@ void OnTrackMapFrame(void);
 void DrawSplitScreenOverlay(void);
 void DrawSunAndFlares(void);
 void OnDrawWorldFocus(void);
-void DrawBoats(void);
 void ResetSmoke(void);
 }
 

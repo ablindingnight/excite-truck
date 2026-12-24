@@ -3,6 +3,7 @@
 #include <string.h>
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/base64.h"
 
 
 char gBase64Chars[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789,.";

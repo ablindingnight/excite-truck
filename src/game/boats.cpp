@@ -14,6 +14,7 @@
 #include <math.h>
 #include "game/vec3_inl.h"
 #include "game/mathutil.h"
+#include "game/boats.h"
 
 
 // Mtx33: mtx33.h.

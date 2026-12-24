@@ -29,13 +29,11 @@
 #include "game/springcar.h"
 #include "game/gradesched.h"
 #include "game/aiskill.h"
+#include "game/catchupval.h"
 
 extern "C" {
-void CalculateCatchupValues(s32 n);
 void AiObstaclesBeginRace(void);
 void FreeAiObstacles(void);
-void ResetCatchupState(void);
-void TickCatchup(void);
 }
 
 class IDriver;
