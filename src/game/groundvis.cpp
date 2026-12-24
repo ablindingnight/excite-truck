@@ -20,6 +20,7 @@ struct UMat;
 #include "game/valmatrix_mul.h"
 #include "game/plainvec.h"
 #include "game/common.h"
+#include "game/roadopac.h"
 #include "game/lweight.h"
 #include "game/gndtex.h"
 #include "game/kernel.h"
@@ -82,8 +83,6 @@ void InitSky(void);
 void SkyUnload(void);
 void SkyDraw(void);
 void SetSkyOrDefault(s32 inst);
-void LoadRoadOpacityTexture(void);
-void FreeRoadOpacity(void);
 void LoadBoatData(void);
 void UnloadBoatModels(void);
 }

@@ -11,6 +11,8 @@
 #include "game/v2.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/roadopac.h"
+#include "game/idealres.h"
 #include "game/pathset.h"
 #include "game/kernel.h"
 #include "game/mem.h"
@@ -42,8 +44,6 @@
 
 extern "C" {
 void SortArray(void* base, u32 num, u32 size, int (*cmp)(const void*, const void*));  // qsort
-ResExt* FindNextIdealLineExtType2(IdealLineRes* line, ResExt* prev);
-s32 GetRoadOpacityTexture(void);
 }
 
 #include "game/scopetimer.h"

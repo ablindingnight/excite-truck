@@ -16,6 +16,7 @@ struct ILPos;
 #include "game/buildquery.h"
 #include "game/lerpv2.h"
 #include "game/common.h"
+#include "game/idealres.h"
 #include "game/ease.h"
 #include "game/gamemode.h"
 #include "game/league.h"
@@ -1267,7 +1268,6 @@ void UpdateAiStuckState(AIDriver* driver) {
 }  // extern "C"
 
 extern "C" {
-int IdealPointTurnsCounterclockwise(IdealPoint* point);
 
 // Tracks the car's race-line position; re-aims the line follower at most every 1.5 s.
 // True when the driver had a line segment and the car has moved onto a different one.

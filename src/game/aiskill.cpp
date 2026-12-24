@@ -11,6 +11,7 @@ struct RaceSetup;
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/idealres.h"
 #include "game/carrival.h"
 #include "game/aidriver.h"
 #include "game/random.h"
@@ -61,7 +62,6 @@ struct StrengthDef {
 #include "game/resext.h"
 #include "game/aigrid.h"
 
-extern "C" ResExt* FindIdealLineExtType0(IdealLineRes* res);
 
 
 u8 gAiSkillActive;  // active

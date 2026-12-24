@@ -6,6 +6,7 @@
 #include "game/texture.h"
 #include "game/res.h"
 #include "game/common.h"
+#include "game/roadopac.h"
 #include "game/simpletga.h"
 
 

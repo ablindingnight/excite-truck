@@ -11,6 +11,7 @@ struct RaceSetup;
 #include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/idealres.h"
 #include "game/mathutil.h"
 #include "game/res.h"
 #include "game/random.h"
@@ -35,13 +36,6 @@ struct RaceSetup;
 
 struct IdealLineRes;
 struct Bound;
-
-extern "C" {
-  // track name
-IdealLineRes* LoadIdealLineResource(const char* name);
-void FreeIdealLineResources(IdealLineRes** line_resource);
-void MapRacingLineToCenterLine(IdealLineRes* a, IdealLineRes* b);
-}
 
 extern "C" {
 

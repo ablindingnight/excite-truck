@@ -5,6 +5,7 @@
 // Talks to: res, idealline, lineinfo.
 #include "game/byteswap.h"
 #include "game/common.h"
+#include "game/idealres.h"
 
 #include "game/res.h"
 #include "game/log.h"
