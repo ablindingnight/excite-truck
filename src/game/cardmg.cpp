@@ -43,6 +43,7 @@
 #include "game/nearzero.h"
 #include "game/deity.h"
 #include "game/ptrint.h"
+#include "game/crashmode.h"
 
 
 // One entry of the damageable part table.
@@ -461,7 +462,6 @@ void DentBodyPoint(CarBody* car, int i, const ValVec3* push, int from, int depth
 }  // extern "C"
 
 extern "C" {
-void InitCrashState(int car);
 
 
 void CrashCar(CarBody* car) {

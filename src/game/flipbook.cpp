@@ -19,6 +19,7 @@
 #include "game/mathutil.h"
 #include "game/ease.h"
 #include "game/vec3_inl.h"
+#include "game/flipbook.h"
 
 // One frame (0x30).
 struct FlipFrame {

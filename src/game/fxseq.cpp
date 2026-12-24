@@ -11,17 +11,11 @@
 #include "game/moduletag.h"
 #include "game/plainvec.h"
 #include "game/vec3_inl.h"
+#include "game/flipbook.h"
 
 struct FlipBook;
 
 
-
-extern "C" {
-FlipBook* LoadFlipBookResource(const char* res, ValueNode* cfg);
-void ForgetFlipBook(FlipBook* b);
-int InterpolateFlipbookFrame(FlipBook* b, f32 t, const ValVec3* pos);
-f32 GetFlipBookDuration(FlipBook* b);
-}
 
 // One kind of effect a sequence can place.
 class FXElem {

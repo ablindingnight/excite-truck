@@ -25,6 +25,8 @@
 #include "game/tedash.h"
 #include "game/ovlayout.h"
 #include "game/replay.h"
+#include "game/crashmode.h"
+#include "game/artanim.h"
 
 // Address-only name kept private until the function has a proven role.
 #include "game/carbody.h"
@@ -95,7 +97,6 @@ void SpuSetBankPauseVolume(int mode, int on);
 
 void LoadCarTexture(void);
 void ForgetSplitScreenCarTexture(void);
-void DrawWhiteout(void);
 
 // overlay.cpp / escape.cpp / replay.cpp / raceload.cpp (C++ linkage; this part of the file sits in an extern "C" block)
 extern "C++" {
@@ -110,8 +111,6 @@ void DrawSoundDashMenu(void);
 int HandleSoundControlInput(int key);
 void Mode11Draw(void);
 int Mode11Key(int );
-void DrawArtAnimViewer(void);
-int HandleArtTimingKey(int key);
 void DrawGarageTweaks(void);
 int HandleGarageInput(int key);
 void ResetTweakFadeTimer(void);

@@ -8,6 +8,7 @@
 #include "game/mem.h"
 #include "game/vec3_inl.h"
 #include "game/v2ops.h"
+#include "game/artanim.h"
 
 struct GTextFont;
 #include "game/physics.h"

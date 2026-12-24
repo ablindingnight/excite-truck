@@ -17,6 +17,7 @@
 #include "game/birds.h"
 #include "game/cartags.h"
 #include "game/boostman.h"
+#include "game/artanim.h"
 
 struct RaceSetup;
 #include "game/amaster.h"
@@ -97,8 +98,6 @@ void ResetTerrainTrails(void);
 void UpdateTerrainTrails(void);
 void DrawTerrainTrails(int );
 void ResetLapStates(void);
-void ResetArtTiming(void);
-void ClearArtAnims(void);
 }
 
 

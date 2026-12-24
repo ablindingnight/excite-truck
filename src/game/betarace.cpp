@@ -12,6 +12,7 @@
 #include "game/stats.h"
 #include "game/v2ops.h"
 #include "game/betarace.h"
+#include "game/crashmode.h"
 
 struct Remap;
 
@@ -1648,9 +1649,6 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
 
 
 
-extern "C" {
-int DrawBoostGauge(int view);
-}  // extern "C"
 extern ILayout* gBetaLayout;
 extern ILayout* gBetaLayout2Player;
 

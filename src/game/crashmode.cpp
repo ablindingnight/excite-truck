@@ -41,6 +41,7 @@
 #include "game/plainvec.h"
 #include <math.h>
 #include "game/betarace.h"
+#include "game/crashmode.h"
 
 #include "game/updatable.h"
 

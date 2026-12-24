@@ -44,6 +44,7 @@
 #include "game/mat3_inl.h"
 #include "game/mathutil.h"
 #include "game/vec3_inl.h"
+#include "game/crashmode.h"
 
 // CarInfo: game/carinfo.h.
 
@@ -54,9 +55,6 @@ extern "C" {
 TrackMap* CreateTrackMap(int player);
 void FreeTrackMap(TrackMap* map);
 void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h);
-}  // extern "C"
-extern "C" {
-int DrawBoostGauge(int view);
 }  // extern "C"
 extern "C" {
 
