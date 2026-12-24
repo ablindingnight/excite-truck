@@ -20,17 +20,16 @@
 extern "C" {
 }
 
-
-namespace {
-
-// Side of the root square. A whole number, so it is loaded, not folded.
-const f32 kSkagRootSpan = 2;
-
 // Quadrant tables: four separate arrays; names unproven.
 static const s32 kDx[4] = {0, 1, 1, 0};
 static const s32 kDy[4] = {0, 0, 1, 1};
 static const f32 kAxes[4][2] = {{1.0f, 1.0f}, {-1.0f, 1.0f}, {-1.0f, -1.0f}, {1.0f, -1.0f}};
 static const f32 kScales[4][2] = {{1.5f, 1.0f}, {1.0f, 1.5f}, {1.0f, 0.5f}, {0.5f, 1.0f}};
+
+namespace {
+
+// Side of the root square. A whole number, so it is loaded, not folded.
+const f32 kSkagRootSpan = 2;
 
 }  // namespace (C functions defined below must not be declared inside it)
 extern "C" u16 GetNextSkagPointId(void);
