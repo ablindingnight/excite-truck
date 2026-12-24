@@ -44,8 +44,7 @@
 #include "game/v2ops.h"
 #include "game/floatops.h"
 
-// C name: panelvol.cpp still declares it as a C function.
-extern "C" inline void SetRMtxIdentity(ValMatrix* m) {
+inline void SetRMtxIdentity(ValMatrix* m) {
     m->Identity();
 }
 

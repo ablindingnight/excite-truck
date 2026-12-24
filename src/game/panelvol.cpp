@@ -85,11 +85,9 @@ static const PEdgeDesc kPanelEdges[6] = {
 
 extern "C" {
 inline f32 SquareFloat(f32 x) { return x * x; }
-void SetRMtxIdentity(ValMatrix* m);
-
-
-
 }
+
+void SetRMtxIdentity(ValMatrix* m);
 
 inline PanelVol::PanelVol(void) {
     owner = 0;
