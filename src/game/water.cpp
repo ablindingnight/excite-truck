@@ -513,7 +513,7 @@ inline void Skybox::RenderSides(void) {
         for (int i = 0; i < 6; i++) {
             BeginRenderTarget(faces[i]);
             SetRenderToTexture(faces[i], 0);
-            Perspective p(1.0f, 2000.0f, M_PI / 2.0f);
+            Perspective p(1.0f, 2000.0f, DegToRad(90.0f));
             Viewport vp(0, 0, 0x100, 0x100);
             ValMatrix save;
             GetRenderCamera(&save);

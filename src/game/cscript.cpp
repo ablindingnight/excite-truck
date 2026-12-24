@@ -153,7 +153,7 @@ void InterpolateCameraAnimation(CamRec* cam) {
         }
     } else {
         cam->pose.Identity();
-        cam->fov = M_PI / 2.0f;
+        cam->fov = DegToRad(90.0f);
     }
 }
 

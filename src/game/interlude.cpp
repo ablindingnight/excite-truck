@@ -790,9 +790,9 @@ void ResetInterlude(void) {
     memset(&gInterludePlayer, 0, sizeof(gInterludePlayer));
     PlayerState* player_state = &gInterludePlayer;
     player_state->play.rot.Identity();
-    player_state->play.fov = M_PI / 2.0f;
+    player_state->play.fov = DegToRad(90.0f);
     player_state->prev.Identity();
-    player_state->prevFov = M_PI / 2.0f;
+    player_state->prevFov = DegToRad(90.0f);
     gInterludeMessage.time = -999.0f;
     gInterludeMessage.title = 0;
     if (gInterludeEventCount == 0) {

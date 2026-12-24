@@ -322,7 +322,7 @@ void RenderEnvMap(const ValMatrix* cam, const ValVec3* position, int objects) {
         SetOverheadBasis(view.rot);
         SetRenderCamera(&view);
         SetRenderViewport(0, 0, 0x100, 0x100);
-        SetupCameraProjection(1.0f, 512.0f, M_PI / 2.0f);
+        SetupCameraProjection(1.0f, 512.0f, DegToRad(90.0f));
         SetRenderClearColor(0xFF00FF00);
         ClearRenderScreen(-1);
         ValMatrix out;

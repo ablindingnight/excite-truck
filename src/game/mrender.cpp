@@ -630,7 +630,7 @@ void DrawLetterboxBars(int bars) {
     if (gLetterbox) {
         SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
         ClearRenderScreen(2);
-        SetupCameraProjection(gCameraNear, gCameraFar, M_PI / 2.0f);
+        SetupCameraProjection(gCameraNear, gCameraFar, DegToRad(90.0f));
     }
     if ((gWidescreenDisplay || gLetterbox) && bars) {
         int side = (gScreenWidth - (int)(0.5f + gScreenWidth * gWidescreenScale)) / 2;

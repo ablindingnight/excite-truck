@@ -459,7 +459,7 @@ void ResetCameraManager(void) {
         ResetGroundHint(&c->camGroundHint);
         c->prev.pose.rot.Identity();
         c->prev.pose.pos.Set(0.0f, 0.0f, 0.0f);
-        c->prev.fov = M_PI / 2.0f;
+        c->prev.fov = DegToRad(90.0f);
         c->prev.start = -1000.0f;
         c++;
     }

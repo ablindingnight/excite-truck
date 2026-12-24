@@ -287,7 +287,7 @@ void GetTipsCamera(ValMatrix* out, f32* out_fov) {
     k = 5.0f + 20.0f * (-(f32)cos(angle) + 1.0f);
     cam.pos.AddScaled(cam.rot.z, k);
     cam.pos.y = 10.0f + GetGroundHeightNoHint(cam.pos.x, cam.pos.z);
-    fov = M_PI / 2.0f;
+    fov = DegToRad(90.0f);
     if (gTipCamCount > 0) {
         TipCam* tc = &gTipCams[gCurrentTipCam];
         f32 s = 0.001f * (s32)(GetMilliseconds() - gTipCameraStartTime);
