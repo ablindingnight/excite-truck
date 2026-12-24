@@ -54,6 +54,7 @@
 #include "game/eventpath.h"
 #include "game/carlayout.h"
 #include "game/flagguard.h"
+#include "game/gamedo.h"
 
 struct gArtSet;
 
@@ -529,8 +530,6 @@ void FadeOutMenuMusic(void) {
 
 extern "C" {
 int ShowKioskMenuScreen(void);
-void GameDoEve(int track, int eve);
-
 }  // extern "C"
 
 extern "C" {
@@ -621,9 +620,7 @@ int ShowMainMenu(void);
 int ShowCareerDifficultyMenu(void);
 int ShowChallengeDifficultyMenu(void);
 void MenuDoChallengeMode(int arg);
-void StartHeadToHeadMode(void);
 void ShowOptionsMenu(void);
-void RunPlayerRace(void);
 void HandleTutorialMenu(void);
 void HandleRecordsMenu(void);
 

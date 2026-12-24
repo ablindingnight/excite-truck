@@ -10,6 +10,7 @@
 #include "game/options.h"
 #include "game/vec3_inl.h"
 #include "game/v2ops.h"
+#include "game/gamedo.h"
 
 struct EventInfo;
 
@@ -80,7 +81,6 @@ class IOverlayCmd;
 extern "C" {
 int FindStuntTypeByName(const char* name);  // stunt type by name
 void AddStuntWatcher(StuntWatcher* w);          // add stunt watcher
-void RunEventByIndex(int event, RaceStandings* out);
 }
 
 

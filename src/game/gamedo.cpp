@@ -37,6 +37,7 @@
 #include "game/uiapi.h"
 #include "game/res.h"
 #include "game/heapmark.h"
+#include "game/gamedo.h"
 
 #include "game/raceresultentry.h"
 

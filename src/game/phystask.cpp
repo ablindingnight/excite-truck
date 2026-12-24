@@ -23,6 +23,7 @@
 #include "game/carinfo.h"
 #include "game/psys.h"
 #include "game/random.h"
+#include "game/ball.h"
 
 struct StatePacket;
 #include "game/sphcoll.h"
@@ -454,7 +455,6 @@ CollVolume* CreateMutablePhob(void) { return new ("MutablePhob") MutPhob; }
 
 CollVolume* BuildLocalPlayerCar(void);
 CollVolume* CreateTrailer(void);
-CollVolume* CreateBall(void);
 CollVolume* CreatePanelVolume(void);
 
 PhobType gPhobTypes[] = {

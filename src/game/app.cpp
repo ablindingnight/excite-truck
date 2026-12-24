@@ -50,6 +50,7 @@
 #include "game/roadsound.h"
 #include "game/flagguard.h"
 #include "game/carrival.h"
+#include "game/gamedo.h"
 
 void FlagsInit(void);
 void FlagsShutdown(void);
@@ -75,8 +76,6 @@ void RunModelTextureViewer(void);
 void RunFrontEnd(void);
 void CleanUpResources(void);
 void NetworkShutdown(void);
-
-void GameDoEve(int track, int eve);
 }
 
 int gInitialVideoMode = 2;

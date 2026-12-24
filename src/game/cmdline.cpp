@@ -11,6 +11,7 @@
 #include "game/locale.h"
 #include "game/moduletag.h"
 #include "game/strcopy.h"
+#include "game/gamedo.h"
 
 typedef void (*OptionHandler)(const char* arg);
 
@@ -23,7 +24,6 @@ struct Option {
 void SetDirectToTrackName(const char* name);
 
 extern "C" {
-void ValidatePlayerCount(const char* arg);
 void SetWMapGen(const char* );
 }
 
