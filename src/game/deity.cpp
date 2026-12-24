@@ -44,6 +44,8 @@
 #include "game/vec3_inl.h"
 #include "game/awards.h"
 #include "game/aiskill.h"
+#include "game/stubs.h"
+#include "game/subtask.h"
 
 extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
@@ -83,9 +85,7 @@ s32 gCarsByPlace[kRaceCarSlots];  // cars by place
 
 extern "C" {
   // physics.cpp: the race seed
-CSubTaskMgr* CreateSubTaskManager(int a);
 
-void OnDeityCarUpdate(int , f32 );
 }  // extern "C"
 extern "C" {
 

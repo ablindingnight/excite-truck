@@ -130,6 +130,7 @@ class CarBody;
 #include "game/tableref.h"
 #include "game/dot.h"
 #include "game/stub5.h"
+#include "game/stunts.h"
 
 
 
@@ -3393,10 +3394,6 @@ inline void BetaMaster::Restart(void) {
     for (i = 0; i < ARRAY_COUNT(anims); i++) {
         anims[i].Reset();
     }
-}
-
-extern "C" {
-Meter* CreateTrackerArray(StuntFactory* hud, int car, f32* hispeed);
 }
 
 

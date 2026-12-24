@@ -22,9 +22,9 @@
 #include <math.h>
 #include "game/joydir.h"
 #include "game/spu.h"
+#include "game/sysconfig.h"
 
 extern "C" {
-bool IsRumbleEnabled(void);
 
 
 typedef void (*WPADConnectCallback)(s32 chan, s32 result);

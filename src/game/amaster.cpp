@@ -25,10 +25,7 @@
 #include "game/tutorial.h"
 #include "game/awards.h"
 #include "game/pathcareer.h"
-
-extern "C" {
-CSubTaskMgr* CreateSubTaskManager(int a);
-}
+#include "game/subtask.h"
 
 // The master for events without one of their own.
 class NullArenaMaster : public GameMode {

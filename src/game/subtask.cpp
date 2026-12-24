@@ -9,6 +9,7 @@
 #include "game/halfblack.h"
 #include "game/red2.h"
 #include "game/respawn.h"
+#include "game/subtask.h"
 
 // The same class as in game/gamemode.h, but with its destructor defined here, as the shipped game has it.
 class CSubTaskMgr {

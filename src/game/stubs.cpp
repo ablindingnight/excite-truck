@@ -2,6 +2,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
+#include "game/stubs.h"
 
 
 struct RaceSetup;

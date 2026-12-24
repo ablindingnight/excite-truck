@@ -49,12 +49,10 @@ struct TNode {
 
 #include "game/trackinst.h"
 #include "game/clamp01.h"
+#include "game/sunflare.h"
 
 extern "C" {
 struct BoneCmd;
-void SetSunColor(u32 rgb);
-void SetSunFlareDirection(const ValVec3* dir);
-void SetSunFlareIntensity(f32 intensity);
 }
 
 extern "C" {

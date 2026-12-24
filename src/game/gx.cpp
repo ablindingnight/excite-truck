@@ -58,6 +58,7 @@
 #include "game/mrender.h"
 #include "game/discerr.h"
 #include "game/vec3_inl.h"
+#include "game/sysconfig.h"
 
 // GXColor: the SDK's.
 
@@ -72,7 +73,6 @@
 extern "C" {
 int memcmp(const void* a, const void* b, size_t n);
 
-int IsProgressiveMode(void);
 
 extern GXRenderModeObj GXNtsc480IntDf;
 extern GXRenderModeObj GXNtsc480Prog;

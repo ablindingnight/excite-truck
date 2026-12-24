@@ -9,6 +9,7 @@
 #include "game/moduletag.h"
 #include <revolution/SC/scapi.h>
 #include <revolution/SC/scsystem.h>
+#include "game/sysconfig.h"
 
 
 u8 gSysConfigRead;   // read

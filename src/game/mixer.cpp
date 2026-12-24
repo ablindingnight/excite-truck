@@ -16,9 +16,9 @@
 #include "game/locstring.h"
 #include "macros.h"
 #include "game/identevent.h"
+#include "game/sysconfig.h"
 
 extern "C" {
-int GetConsoleSoundMode(void);                   // sound mode
 void CreateVoiceSoundMixer(void);
 }
 

@@ -115,6 +115,8 @@ extern "C" CarTypeMap* FindCarTypeMap(int type);
 #include "game/smoke.h"
 #include "game/splitscr.h"
 #include "game/stub15.h"
+#include "game/stubs.h"
+#include "game/sunflare.h"
 
 // Unit-local (port ODR: other units define a different WheelSlot).
 namespace {
@@ -150,7 +152,6 @@ struct MutSlot {
 
 
 extern "C" {
-void OnWorldSetup(RaceSetup* s);
 void InitFabricManagers(void);
 }  // extern "C"
 extern "C" {
@@ -160,14 +161,11 @@ void fn_8000D878(void);
 void FreeTerChunks(void);
 void FreeFabricManagers(void);
 void UnloadTrackGrafForRace(void);
-void OnWorldTeardown(RaceSetup* s);
 void UpdateManualFabric(void);
 void RequestTerChunkPrefetch(const ValVec3* pos);
 void UpdateTerrainChunkStreaming(void);
-void OnWorldUpdate(void);
 void OnTrackMapFrame(void);
 
-void DrawSunAndFlares(void);
 }
 
 StatePacket* gWorld;  // the world being run

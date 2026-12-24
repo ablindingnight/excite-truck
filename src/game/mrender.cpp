@@ -30,10 +30,10 @@
 #include "game/texture.h"
 #include "game/model.h"
 #include "game/vec3_inl.h"
+#include "game/sysconfig.h"
 
 
 extern "C" {
-int GetSystemAspectRatio(void);                   // console widescreen setting
                                   
 
 

@@ -40,6 +40,7 @@
 #include "game/rmemcard.h"
 #include "game/strmbank.h"
 #include "game/strmfile.h"
+#include "game/sysconfig.h"
 
 extern "C" {
 void* radmalloc(s32 bytes);
@@ -493,8 +494,6 @@ void OnKernelShutdown(void) {}
 
 void CallHooksBegin(void);
 void InitScratchBuffer(void);
-void InitializeSystemConfig(void);
-void SystemConfigEnd(void);
 void ScratchEnd(void);
 void CallHooksEnd(void);
 

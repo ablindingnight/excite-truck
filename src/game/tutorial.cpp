@@ -77,11 +77,7 @@ class IOverlayCmd;
 #include "game/dashhelper.h"
 #include "game/deity.h"
 #include "game/raceresultentry.h"
-
-extern "C" {
-int FindStuntTypeByName(const char* name);  // stunt type by name
-void AddStuntWatcher(StuntWatcher* w);          // add stunt watcher
-}
+#include "game/stunts.h"
 
 
 
@@ -138,7 +134,6 @@ FixedSimpleArray<Task*, 16> gTutorialChallenges;
 extern "C" {
 void DrawTutorialPopup(const char* title, const char* msg);
 int GetTutorialLevelInEvent(void);
-void RemoveStuntWatcher(StuntWatcher* w);  // remove stunt watcher
 
 
 }

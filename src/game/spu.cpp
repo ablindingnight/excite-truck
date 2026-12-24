@@ -31,6 +31,7 @@
 #include "game/rjoy.h"
 #include "game/round.h"
 #include <revolution/AX/AXVPB.h>
+#include "game/sysconfig.h"
 
 // Compiled as C++ (2026-11-03): the unit owns a ModuleTag registered by its static initializer (the 8-byte function
 // after the code, formerly the separate split unk_802E6B48) and the globals after it (.sbss 0x8055FF70..0x8055FFB8,
@@ -186,7 +187,6 @@ extern int CallFunctionPointer(void (*fn)(void));
 
 int gSpuAppliedOutputMode = kSpuOutputModeUnapplied;  // output mode last applied
 extern void AXQuit(void);
-extern float GetWpadSpeakerVolume(void);
 
 extern void SpuRemotePlayCallback(s32 channel, s32 result);
 void MarkRemoteSpeakerReady(s32 chan, s32 result);

@@ -9,14 +9,11 @@
 #include "game/halfblack.h"
 #include "game/racesetup.h"
 #include "game/carreg.h"
+#include "game/subtask.h"
 
 // RegPair: game/carreg.h.
 // Stripped from the game. Its delete[] is why RegTable's weak destructor sits here, at the start of the unit.
 void fn_RegTableUser(RegTable* t) { delete[] t; }  /* Helper name unproven */
-
-extern "C" {
-void SetCarRival(int , int );  // empty in the shipped game
-}
 
 // One car of the race setup (8 of them from 0x20): world.cpp's CarDef (0x78), not the 0x25F8 car of
 // carelem/cargear.

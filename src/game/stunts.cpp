@@ -55,6 +55,7 @@ inline s32 CarBody::Air(void) const { return airborne; }
 #include "game/clamp01.h"
 #include "game/cartypes.h"
 #include "game/stunttype.h"
+#include "game/stunts.h"
 
 // True when x is 0 but for rounding. nearzero.h has the same test in another spelling; both exist in the game.
 inline int NearZero(f32 x) {

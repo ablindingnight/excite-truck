@@ -19,6 +19,7 @@
 #include <math.h>
 #include "game/vec3_inl.h"
 #include "game/gx.h"
+#include "game/sunflare.h"
 
 // WeatherDef: game/weather.h.
 struct VisTest;  // visibility handle defined by gx.cpp

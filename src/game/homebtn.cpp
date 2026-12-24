@@ -28,12 +28,11 @@ struct KPADStatus;
 #include <revolution/GX/GXTev.h>
 #include <revolution/GX/GXTransform.h>
 #include <revolution/MTX/mtx44.h>
+#include "game/sysconfig.h"
 
 extern "C" {
-int GetSystemAspectRatio(void);                   // aspect
 u8 SCGetLanguage(void);
   // KPAD status
-void UpdateWpadSettings(void);
 void WPADControlMotor(s32 chan, u32 cmd);
   // render mode
 
