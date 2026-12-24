@@ -28,6 +28,7 @@ class IOverlayCmd;
 #include "game/lerpv2.h"
 #include "game/units.h"
 #include "game/common.h"
+#include "game/placecar.h"
 #include "game/layoutart.h"
 #include "game/interlude.h"
 #include "game/tutorial.h"
@@ -139,7 +140,6 @@ void RemoveStuntWatcher(StuntWatcher* w);  // remove stunt watcher
 void StartRingChalSet(int a, int b, int set);
 
 
-void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir);
 }
 
 

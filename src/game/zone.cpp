@@ -11,6 +11,7 @@
 #include <math.h>
 #include "game/simplearray.h"
 #include "game/common.h"
+#include "game/placecar.h"
 #include "game/layoutart.h"
 #include "game/modelinfo.h"
 #include "game/mrender.h"
@@ -570,7 +571,6 @@ extern "C" u32 GetZoneLevelColor(u32 i);
 
 // Ideal-path walker from the track map unit (0x801352B8..).
 struct IdealLineRes;
-extern "C" void PlaceCarAtLineOffset(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);  // placecar.cpp
 
 static inline int Boosting(CarBody* truck) { return !NearZero(truck->damage); }
 

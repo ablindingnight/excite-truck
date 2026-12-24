@@ -14,6 +14,7 @@
 #include <stddef.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/placecar.h"
 #include "game/ovlayout.h"
 #include "game/carbody.h"
 #include "game/replay.h"
@@ -95,10 +96,6 @@ extern "C" {
 struct IdealLineRes;
 
 extern "C" {
-void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir);
-}
-
-extern "C" {
 }  // extern "C"
 extern "C" {
 
@@ -107,7 +104,6 @@ extern "C" {
 static inline f32 Time(void);
 
 extern "C" int AddTrackMapIcon(const V2* pos, gArtSet* art, int part);
-extern "C" void PlaceCarAtTeleport(CarPlace* placement, const struct ObjTeleport* teleport);
 
 
 #include "game/configroot.h"

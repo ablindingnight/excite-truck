@@ -3,6 +3,7 @@
 // The model is "sky.mod". Talks to: model, joint, res, mrender, sunflare, precip.
 #include "game/matrixutil.h"
 #include "game/common.h"
+#include "game/precip.h"
 #include "game/modelinfo.h"
 #include "game/joint.h"
 #include "game/mrender.h"
@@ -16,10 +17,6 @@
 #include "game/mathutil.h"
 #include <math.h>
 #include "game/vec3_inl.h"
-
-extern "C" {
-void DrawLightning(void);
-}
 
 extern "C" {
 void SetSunFlareDirection(const ValVec3* dir);

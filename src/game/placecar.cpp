@@ -7,6 +7,7 @@
 #include "game/aidriver.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/placecar.h"
 #include "game/eventtype.h"
 #include "game/aiwidth.h"
 #include "game/phystask.h"

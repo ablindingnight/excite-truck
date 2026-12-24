@@ -23,6 +23,7 @@ class LineFollower;
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/placecar.h"
 #include "game/catchup.h"
 #include "game/eventtype.h"
 #include "game/league.h"
@@ -237,8 +238,6 @@ struct Menu {
 
 extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir);
-void PlaceCarOnLine(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);
 }
 
 
@@ -811,8 +810,6 @@ void ResetInterlude(void) {
 extern "C" {
 int CountLoadingTerChunks(void);
 void SpuPlayBankSpeech(s32 sample, int a);
-void InitCarStart(Respawn* respawn, int car, int mode);
-void PlaceCarAtLineOffset(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);
 void ResetTrailer(int slot);
 }
 

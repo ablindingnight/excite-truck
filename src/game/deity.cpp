@@ -11,6 +11,7 @@
 #include "game/bound.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/placecar.h"
 #include "game/nearzero.h"
 #include "game/physreplay.h"
 #include "game/cammgr.h"
@@ -80,7 +81,6 @@ CrossQueue gCrossingQueue;
 s32 gCarsByPlace[kRaceCarSlots];  // cars by place
 
 extern "C" {
-void PlaceCarAtLinePos(CarPlace* placement, const ILPos* line_pos, f32 side);
   // physics.cpp: the race seed
 CSubTaskMgr* CreateSubTaskManager(int a);
 

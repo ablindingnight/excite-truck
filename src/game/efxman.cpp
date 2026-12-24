@@ -27,6 +27,7 @@ extern "C" void OnStuntPartTrackDraw(void);
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/precip.h"
 #include "game/gamemode.h"
 #include "game/joint.h"
 #include "game/valtable.h"
@@ -98,10 +99,6 @@ void FreeTerrainTrails(void);
 void ResetTerrainTrails(void);
 void UpdateTerrainTrails(void);
 void DrawTerrainTrails(int );
-void InitializeWeatherEffects(void);
-void ShutdownPrecip(void);
-void ResetRainEffects(void);
-void UpdatePrecip(void);
 void LoadUiFontAndMapGems(void);
 void FreeCarTags(void);
 void ResetCarTags(void);

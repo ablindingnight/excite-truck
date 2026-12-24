@@ -19,6 +19,7 @@ struct EfxInfo;
 #include "game/vecmul.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/precip.h"
 #include "game/v2.h"
 #include "game/weather.h"
 #include "game/mrender.h"

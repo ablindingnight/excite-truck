@@ -43,6 +43,7 @@ struct RaceSetup;
 
 #include <string.h>
 #include "game/common.h"
+#include "game/precip.h"
 #include "game/carinfo.h"
 #include "game/ground.h"
 #include "game/v2.h"
@@ -160,15 +161,12 @@ void UpdateManualFabric(void);
 void RequestTerChunkPrefetch(const ValVec3* pos);
 void UpdateTerrainChunkStreaming(void);
 void OnWorldUpdate(void);
-void ApplyWeatherFog(void);
 void OnTrackMapFrame(void);
 
 void DrawSplitScreenOverlay(void);
 void DrawSunAndFlares(void);
-void DrawWeatherEffects(void);
 void OnDrawWorldFocus(void);
 void DrawGlare(void);
-void DisableFog(void);
 void DrawBoats(void);
 void ResetSmoke(void);
 }

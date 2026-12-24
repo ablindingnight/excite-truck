@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/placecar.h"
 #include "game/tvtx.h"
 #include "game/artelem.h"
 #include "game/ovlayout.h"
@@ -660,7 +661,6 @@ void DrawRadar(ILayout* layout, s32 tex, int self, f32 range);  // radar
 }  // extern "C"
 
 extern "C" {
-void PlaceCarOnGround(CarPlace* r, const V2* pos, const V2* dir);
   // race time
 }  // extern "C"
 

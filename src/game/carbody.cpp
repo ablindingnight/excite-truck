@@ -19,6 +19,7 @@
 #include "game/physics.h"
 #include "game/rigid.h"
 #include "game/common.h"
+#include "game/placecar.h"
 #include "game/valtable.h"
 #include "game/getenum.h"
 #include "game/stuntpart.h"
@@ -655,7 +656,6 @@ void CarBody::Reset(void) {
 extern "C" {
 void SetCarBodyScale(CarBody* car, f32 scale);
 void SetCarLink(CarBody* car, u32 v);
-void InitCarStart(Respawn* pose, int car, int player);
 
 // Puts the body back to its start state: clears the suspension/sway/damage state, the joints and the
 // wheels, re-places the car on its start pose and reapplies the tuned setup.
