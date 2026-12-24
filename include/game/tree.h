@@ -24,6 +24,7 @@ extern "C" {
 void SetFanCellTreeFade(FanCell* fan_cell, s16 lod, f32 blend);
 void SetTreeShadowOn(ValMatrix* m, u8 on);
 void ForEachNearbyTree(const ValVec3* pos, TreeQuery cb);
+void RenderFarTreeBatch(f32 range);
 }
 
 #endif

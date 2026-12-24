@@ -25,7 +25,6 @@
 extern "C" {
       // sequence by name
                   // car count
-u32 GetDeityCarLap(int car);               // lap
 
 }
 

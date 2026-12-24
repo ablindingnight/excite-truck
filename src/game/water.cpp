@@ -40,6 +40,7 @@
 #include "game/vec3_inl.h"
 #include "game/world.h"
 #include "game/gx.h"
+#include "game/tree.h"
 
 // A 2x4 texture matrix.
 struct TexMtx {
@@ -49,7 +50,6 @@ struct TexMtx {
 extern "C" {
 
 void SkyDraw(void);
-void RenderFarTreeBatch(f32 range);
 }
 
 struct PtTable {

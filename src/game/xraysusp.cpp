@@ -28,7 +28,6 @@ struct Joint;
 
 extern "C" {
 struct BoneCmd;
-BoneCmd* mrCreateBoneVectorCommand(int start, const ValVec3* bone_vectors, int n);
 }  // extern "C"
 
 #include "game/mat3_inl.h"

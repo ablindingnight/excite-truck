@@ -27,7 +27,6 @@
 
 struct BoneCmd;
 extern "C" {
-BoneCmd* mrCreateTextureScrollCommand(f32 a, f32 b, f32 c);
 }
 
 struct ModelPool;

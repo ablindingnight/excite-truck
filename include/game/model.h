@@ -6,6 +6,7 @@ struct Remap;
 #include "game/common.h"
 
 struct ModelInfo;
+struct BoneCmd;
 
 extern "C" {
 void InitializeModelBuffers(void);
@@ -47,6 +48,8 @@ void mrSetWaterWavePeriod(f32);
 void mrSetWaterWaveAmplitude(f32);
 void OnDashboardGaugesInitialized(void);
 void fn_802C8218(int on);
+BoneCmd* mrCreateTextureScrollCommand(f32 a, f32 b, f32 c);
+BoneCmd* mrCreateBoneVectorCommand(int start, const ValVec3* bone_vectors, int n);
 }
 
 static inline void UnloadModelHandle(s32* inst) {
