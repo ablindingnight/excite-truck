@@ -162,8 +162,6 @@ FixedSimpleArray<GMat*, 32> gGroundMaterials;
 static ValVec3 gOceanCorners[8];  // ocean corners
 const f32 kWorldScale = 2;
 
-extern "C" {
-
 s32 LoadGroundTexture(const char* name) { return LoadOptionalTexture(name); }
 
 void ForgetGroundTexture(s32* tex) { ForgetOptionalTexture(tex); }
@@ -306,11 +304,7 @@ void GMatDebug2(void) {
 
 s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name) { return load(name); }
 
-}  // extern "C"
-
 GLayer::GLayer(void) {}
-
-extern "C" {
 
 GMat* FindGMatByName(const char* name) {
     GMat* g = 0;
@@ -573,5 +567,3 @@ s32 GetGMatLayerSurface(GMat* g, int layer, int offroad) {
     }
     return 0;
 }
-
-}  // extern "C"

@@ -17,7 +17,6 @@ struct GBatch {
     }
 };
 
-extern "C" {
 void InitGmat(void);
 void FreeGroundMaterials(void);
 void CreateGMaterial(ValueNode* node, ValueNode* tune);
@@ -31,6 +30,5 @@ void GetGMatVertex(GMat* g, ValVec3* out, int vertex_index);
 int GetLayerCount(GMat* g);
 const char* GetGMatLayerName(GMat* g, int layer_index);
 s32 GetGMatLayerSurface(GMat* g, int layer, int offroad);
-}
 
 #endif

@@ -51,8 +51,6 @@ char gTrackMusicSongName[0x20];  // track song
 const char* gPreraceSongName = "mus_prerace.sng";
 const char* gPostraceSongName = "mus_postrace.sng";
 
-extern "C" {
-
 void UpdateMusicVolume(void) {
     f32 v = gRaceMusicVolume * gRaceMusicFade;
     if (gRaceMusicMuted) {
@@ -293,5 +291,3 @@ void LoadTrackMusic(const RaceSetup* setup) {
         }
     }
 }
-
-}  // extern "C"

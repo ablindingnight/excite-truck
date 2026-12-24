@@ -7,7 +7,6 @@ struct UMat;
 
 // groundvis.cpp's functions, as it defines them.
 
-extern "C" {
 void InitGroundVis(void);
 void ShutdownGroundVis(void);
 void PrepareGroundSceneResources(void);
@@ -27,6 +26,5 @@ s32 GetWaterLayer(void);
 int HasSwlmap(void);
 int IsCrystalMode(void);
 int GetGroundSurfaceType(const ValVec3* p);
-}
 
 #endif

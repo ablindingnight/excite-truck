@@ -51,7 +51,7 @@ struct gArtSet;
 #include "game/caruimod.h"
 
 // A stat bar shows one more level at each of these values (statbar.h reads them).
-extern "C" const s32 kStatLevelThresholds[3] = {0, 4, 7};
+extern const s32 kStatLevelThresholds[3] = {0, 4, 7};
 
 
 // One player's joined slot ("get_player_info").
@@ -68,8 +68,6 @@ s32 gColorPickCount;
 s32 gJoinLeaveFrames;
 u8 gRollCallDone;
 u32 gRollCallResult;
-
-extern "C" {
 
 // Clears both join slots.
 void ClearJoinSlots(void) {
@@ -115,8 +113,6 @@ void GetPlayerInfoByIndex(int id, u32* car, u32* color, s32* slot) {
     }
     GamePanic("mroll.cpp: get_player_info got bad index %d (there are only %d players set up)", id, n);
 }
-
-}  // extern "C"
 
 // One row of a player's car choice list: a menu value widget (selected flag, value = id).
 typedef MenuWidgetBase CarSelItem;
@@ -447,15 +443,11 @@ static inline void AddFocus(JoinLeaveWidget* w, CarSel* s, int join, int car, in
     GamePanic("JoinLeaveWidget: tried to add too many focii! (%d is the max)", 2);
 }
 
-extern "C" {
 void AddCarSelectionItem(CarSel* p, CarSelItem* item);
-}  // extern "C"
 
 
-extern "C" {
 void SetStatPanelFlag(StatPanel* p, int v);
 int PollRollCallDone(int* out);
-}
 
 // One player's half of the roll-call screen: the car view, colour chooser, stat panel, car picker and the
 // choice list over them. The chooser and stat panel are built by their (out-of-line) constructors.
@@ -485,8 +477,6 @@ struct RollPanels {
     char* Text(int player, int i) { return (&p1)[player].stats.text[i]; }
     s32* Value(int player, int i) { return &(&p1)[player].stats.stats.stats[i].value; }
 };
-
-extern "C" {
 
 // MenuDoRollCall: both players pick a car and colour ("rollcall2.lyt"); returns 1 to go on, 0 to go back.
 int MenuDoRollCall(int flag) {
@@ -568,16 +558,8 @@ int MenuDoRollCall(int flag) {
     return result;
 }
 
-}  // extern "C"
-
-
-extern "C" {
 
 void SetStatPanelFlag(StatPanel* p, int v) { p->flag = v; }
-
-}  // extern "C"
-
-extern "C" {
 
 void AddCarSelectionItem(CarSel* p, CarSelItem* item) {
     int n = p->count;
@@ -585,9 +567,6 @@ void AddCarSelectionItem(CarSel* p, CarSelItem* item) {
     p->count = n + 1;
     p->Refresh();
 }
-
-
-}  // extern "C"
 
 CarSel::CarSel(s32* slot, u8* car) {
     this->car = (CarUIScreen*)car;
@@ -651,8 +630,6 @@ ColorPick::ColorPick(u32* rgb, s32* sel, CarUIScreen* scr) : MenuWidgetBase(1) {
     label[0] = 0;
 }
 
-extern "C" {
-
 int PollRollCallDone(int* out) {
     if (gRollCallDone) {
         *out = gRollCallResult;
@@ -675,8 +652,6 @@ int AreFirstTwoControllersConnected(void) {
     return r;
 }
 
-}  // extern "C"
-
 // Helper unproven (not in the game): it decides where the StatBar virtuals land.
 void StatBarRefresh(StatBar* stat_bar) {
     stat_bar->Draw();
@@ -686,8 +661,6 @@ void StatBarRefresh(StatBar* stat_bar) {
 
 
 
-
-extern "C" {
 
 // Colour chooser input: right/left step through the car's colours; bumping an end leaves the menu.
 int ColorPick::Key(int key) {
@@ -736,12 +709,7 @@ int ColorPick::Key(int key) {
     }
     return handled;
 }
-
-}  // extern "C"
   // uiapi.cpp: the lite-mode blinker art
-extern "C" {
-
-
 // Colour chooser: a sliding strip of colour swatches (faded and clipped at the edges) with arrows that
 // flash when stepped; without a car (or hidden) it shows its label instead.
 
@@ -815,8 +783,6 @@ void ColorPick::Draw(void) {
         DrawStyledLabel(0xCC, x + 0.5f * w, y + 0.5f * h, 0.0f, w, h, 1.0f, this->label, 0, 0);
     }
 }
-
-}  // extern "C"
 
 void CarSel::Enter(void) { Refresh(); }
 
@@ -958,4 +924,3 @@ int JoinLeaveWidget::Key(int key) {
     }
     return 1;
 }
-

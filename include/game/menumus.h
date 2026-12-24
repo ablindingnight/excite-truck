@@ -5,7 +5,6 @@
 
 struct RaceSetup;
 
-extern "C" {
 void LoadGoalLineSound(void);
 void FreeRaceMusic(void);
 void ResetRaceMusic(void);
@@ -18,6 +17,5 @@ void SetRaceMusicFadeTarget(f32 target);
 void OnKioskKeySequenceMatched(int unused);
 void PlayMenuSong(int unused);
 void LoadTrackMusic(const RaceSetup* setup);
-}
 
 #endif

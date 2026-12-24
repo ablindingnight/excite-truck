@@ -134,8 +134,12 @@ void CalculateCappedDifficultyScores(int difficulty, s32* total, s32* max);
 void AddSneakerHighScores(void);
 void LoadEvPathAssets(void);
 void FreeEvPathAssets(void);
+}
+
 int GetLastKeyChannel(void);
 void AddMemCardChunk(u32 tag, u32 version, void* data, s32 size, void (*reset)(int));
+
+extern "C" {
 void RegisterCareerCallbacks(void);
 void RunCareer(int which);
 void AddSneakerScores(void);

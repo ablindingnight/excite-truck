@@ -106,11 +106,7 @@ struct FovState {
 
 FovState gCameraProjection;
 
-extern "C" {
 void ApplyRenderLightScale(void);
-}
-
-extern "C" {
 
 void render_options_changed(void) {}
 
@@ -211,8 +207,6 @@ ValMatrix* GetCameraMatrix(void) { return &gRenderCamera; }
 
 void SetRenderClearColor(u32 color) { gRenderClearColor = color; }
 
-}  // extern "C"
-
 // Saves the current viewport and sets the given one.
 Viewport::Viewport(int x, int y, int w, int h) {
     this->x = gViewportX;
@@ -223,8 +217,6 @@ Viewport::Viewport(int x, int y, int w, int h) {
 }
 
 Viewport::~Viewport(void) { SetRenderViewport(x, y, w, h); }
-
-extern "C" {
 
 void SetRenderViewport(int x, int y, int w, int h) {
     if (!gIgnoreScreenScale && gLetterbox) {
@@ -249,10 +241,6 @@ void mrClearColorAndDepth(u32 color) { ClearGxScreen(color, 1); }
 f32 GetDistanceToCamera(const ValVec3* point) { return PSVECDistance(&gRenderCamera.pos, point); }
 
 f32 GetSquaredDistanceToCamera(const ValVec3* point) { return PSVECSquareDistance(&gRenderCamera.pos, point); }
-
-}  // extern "C"
-
-extern "C" {
 
 void GetScreenCameraFrame(ValMatrix* m) {
     f32 d = 0.5f * gViewportWidth / gCameraTanHalfFov;
@@ -349,10 +337,6 @@ int BeginStripDraw(int prim) {
     }
     return 0;
 }
-
-}  // extern "C"
-
-extern "C" {
 
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int strip) {
     gStripDrawOpen = gStripDrawOpen && !AddStripVertex(x, y, z, u, v, color, strip);
@@ -504,8 +488,6 @@ void RestoreCameraProjection(void) {
     SetupCameraProjection(gCameraProjection.near, gCameraProjection.far, gCameraProjection.fov);
 }
 
-}  // extern "C"
-
 Perspective::Perspective(f32 near, f32 far, f32 fov) {
     this->near = gCameraNear;
     this->far = gCameraFar;
@@ -514,8 +496,6 @@ Perspective::Perspective(f32 near, f32 far, f32 fov) {
 }
 
 Perspective::~Perspective(void) { SetupCameraProjection(near, far, fov); }
-
-extern "C" {
 
 f32 GetEffectiveFov(void) { return gEffectiveFov; }
 
@@ -681,8 +661,6 @@ void CopyScreenTexture(void) {
     gRenderDrawState = 1;
 }
 
-}  // extern "C"
-
 void* DrawListWrapper::operator new(size_t size, const char* tag) {
     if (gDrawListWrapperPoolUsers == 0) {
         gDrawListWrapperPool = new ("DrawListWrapper::pool") Pool("DrawListWrapper::pool", 0x10, sizeof(DrawListWrapper));
@@ -745,8 +723,6 @@ void DrawListWrapper::Draw(void) {
     }
 }
 
-extern "C" {
-
 DrawListWrapper* CreateMrDrawList(int id) { return new ("mrDrawList") DrawListWrapper(id); }
 
 void DeleteMrDrawList(DrawListWrapper* draw_list) { delete draw_list; }
@@ -756,6 +732,3 @@ void AddMrDrawListVertex(DrawListWrapper* draw_list, int a, int b, f32 x, f32 y,
 }
 
 void DrawMrDrawList(DrawListWrapper* draw_list) { draw_list->Draw(); }
-
-}  // extern "C"
-

@@ -23,8 +23,6 @@ JoyStatus gKeyState;
 u16 gKeyHistory[0x20];  // key history
 u8 gKeysHeld[0x100];  // keys held
 
-extern "C" {
-
 void PollKeyboardInput(void);
 
 void OnKeyboardInit(void) {}
@@ -143,5 +141,3 @@ int ReadKeyState(JoyStatus* out) {
     }
     return 0;
 }
-
-}  // extern "C"

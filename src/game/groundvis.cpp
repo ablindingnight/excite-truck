@@ -69,13 +69,14 @@ struct GroundStack {
 #include "game/sky.h"
 #include "game/terchunk.h"
 
-extern "C" {
 #ifdef __MWERKS__
 u32 AddGMatVertex(GMat* t,
                   const ValVec3* p);  // defined u16 in gmat.cpp; keep the 32-bit return declaration on Wii builds
 #else
 u16 AddGMatVertex(GMat* g, const ValVec3* v);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
+
+extern "C" {
 void InitTrees(void);
 void LoadTrees(void);
 void FreeTrees(void);
@@ -124,9 +125,8 @@ struct GroundView {
 static f32 gGroundLodDistances[8];      // LOD switch distances
 static GroundView gGroundView;
 
-extern "C" {
-
-void FreeU16Array(u16** p);
+// C name: gmat.cpp declares it with s16** (its pool's type), so the two only meet under the C name.
+extern "C" void FreeU16Array(u16** p);
 
 // Forward declarations for the inline quadtree helpers below.
 void AllocGroundWeightTable(int n);
@@ -151,14 +151,9 @@ static inline int MaskLevel(int n) {
     return 0;
 }
 
-
-
-
-
+extern "C" {
 void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
 }
-
-extern "C" {
 
 static inline int NodeVisible(const ValVec3* center, f32 radius, f32 k, f32* dist) {
     // How far outside each cone a node may still lie and count as seen.
@@ -823,5 +818,3 @@ s32 GetWaterLayer(void) { return waterLayer; }
 int HasSwlmap(void) { return gHasSwellMap; }
 
 int IsCrystalMode(void) { return crystalMode; }
-
-}  // extern "C"

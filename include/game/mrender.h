@@ -5,7 +5,6 @@ struct DrawListWrapper;
 // mrender.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
-extern "C" {
 void SetDisplayType(int type);
 s32 GetDisplayType(void);
 void InitializeRenderer(void);
@@ -80,7 +79,6 @@ DrawListWrapper* CreateMrDrawList(int id);
 void DeleteMrDrawList(DrawListWrapper* draw_list);
 void AddMrDrawListVertex(DrawListWrapper* draw_list, int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t);
 void DrawMrDrawList(DrawListWrapper* draw_list);
-}
 
 extern f32 gProjectionScale;
 extern u8 gWidescreenDisplay;

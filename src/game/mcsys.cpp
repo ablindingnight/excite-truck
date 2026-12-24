@@ -50,8 +50,6 @@ char gCookieText[8];  // cookie as text
 const char* gSaveFileName[2] = {"foo.bar", NULL};  // save file
 MemCardChunk gMemCardChunks[10];
 
-extern "C" {
-
 void ResetMemCardChunks(void) {
     memset(gMemCardChunks, 0, sizeof(gMemCardChunks));
     gMemCardChunkCount = 0;
@@ -235,5 +233,3 @@ int FindMemCardChunk(u32 cookie, u32 version, s32 size) {
     }
     return -1;
 }
-
-}  // extern "C"
