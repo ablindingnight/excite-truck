@@ -30,8 +30,6 @@ struct Tweak {
 
 Tweak gCarTweaks[32];
 
-extern "C" {
-
 void ResetTweakMultipliers(TweakMul* m);
 
 void ClearCarTweaks(void) {
@@ -230,5 +228,3 @@ void ApplyTweakMultipliers(CarSetup* s, const TweakMul* m) {
         s->wheels[i].rebound *= m->rebound;
     }
 }
-
-}  // extern "C"

@@ -58,7 +58,6 @@ struct TweakMul {
     f32 slip;     // offset 0x20
 };
 
-extern "C" {
 void ClearCarTweaks(void);
 void CarSetupEnd(void);
 void InitializeVehiclePhysicsParams(CarSetup* s);
@@ -66,7 +65,6 @@ void LoadCarChassisParams(CarSetup* s, ValueTable* table);
 void LoadCarPhysicsValues(CarSetup* s, const char* name);
 TweakMul* FindOrAddTweakMultiplier(const char* name);
 void ApplyTweakMultipliers(CarSetup* s, const TweakMul* m);
-}
 
 // masslist.cpp
 void InitCarPhysicsParams(CarSetup* out);
