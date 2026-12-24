@@ -6,6 +6,7 @@
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/byteswap.h"
+#include "game/strtab.h"
 
 struct StringTable {
     u32 count;        // offset 0x0

@@ -25,14 +25,11 @@
 #include "game/clamp01.h"
 // A set of named textures, one of which is drawn at a time.
 #include "game/dynotex.h"
+#include "game/strtab.h"
 
 struct StringTable;
 
 extern "C" {
-StringTable* LoadStringTable(const char* name);
-int ReleaseStringTable(StringTable* t);
-u32 GetStringTableCount(StringTable* t);
-const char* GetStringTableEntry(StringTable* t, int row, int lang);
 
 }
 

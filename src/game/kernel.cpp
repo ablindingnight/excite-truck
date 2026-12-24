@@ -41,6 +41,7 @@
 #include "game/strmbank.h"
 #include "game/strmfile.h"
 #include "game/sysconfig.h"
+#include "game/scratch.h"
 
 extern "C" {
 void* radmalloc(s32 bytes);
@@ -493,8 +494,6 @@ void OnKernelInit(void) {}
 void OnKernelShutdown(void) {}
 
 void CallHooksBegin(void);
-void InitScratchBuffer(void);
-void ScratchEnd(void);
 void CallHooksEnd(void);
 
 // Brings up the systems in order: OS, video, file, memory, config, stream files, keyboard, background

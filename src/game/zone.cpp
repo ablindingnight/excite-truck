@@ -83,6 +83,7 @@
 #include "game/ease.h"
 #include "game/valuebinding.h"
 #include "game/zone.h"
+#include "game/techdemo.h"
 
 extern "C" {
 }
@@ -350,13 +351,7 @@ struct ZoneCar {
 };
 
 // The map's triggers (techdemo.cpp).
-class TriggerMaster {
-public:
-    virtual ~TriggerMaster(void) {}
-    virtual void Draw(void) = 0;
-};
 
-extern "C" TriggerMaster* CreateTriggerMaster(void);
 
 struct GateHit {
     Gate* gate;

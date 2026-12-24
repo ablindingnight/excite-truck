@@ -5,6 +5,7 @@
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/vidsetup.h"
+#include "game/vidmode.h"
 
 // DUMP_DATA gVideoModes {s32,s32,s32,u8,s32,u32}
 VideoModeInfo gVideoModes[7] = {

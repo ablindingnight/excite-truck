@@ -2,6 +2,7 @@
 #include <string.h>
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/scratch.h"
 
 
 u8 gScratchMemory[0x4000];

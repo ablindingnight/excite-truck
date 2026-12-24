@@ -37,15 +37,10 @@ extern "C" {
 }
 
 #include "game/physlistener.h"
+#include "game/techdemo.h"
 
 extern "C" {
 }
-
-class TriggerMaster {
-public:
-    virtual ~TriggerMaster(void) {}
-    virtual void Draw(void) = 0;
-};
 
 struct ActZone {
     void Load(ValueNode* node);

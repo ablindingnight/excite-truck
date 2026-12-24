@@ -6,6 +6,7 @@
 #include "game/common.h"
 #include "game/log.h"
 #include "game/moduletag.h"
+#include "game/spotter.h"
 
 class CarBody;
 class HybridDriver;

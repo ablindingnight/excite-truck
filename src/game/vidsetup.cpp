@@ -18,6 +18,7 @@
 #include "game/texture.h"
 #include "game/unk_80127398.h"
 #include "game/vmem.h"
+#include "game/vidmode.h"
 
 struct ClearColor {
     f32 r;
@@ -28,7 +29,6 @@ struct ClearColor {
 
 extern "C" {
 
-VideoModeInfo* VidGetVideoModeInfo(int mode);
 
 }  // extern "C"
 

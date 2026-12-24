@@ -29,6 +29,7 @@ void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void
 #include "game/swap.h"
 #include "game/trackinst.h"
 #include "game/stub15.h"
+#include "game/scratch.h"
 
 
 class MList;
@@ -128,10 +129,6 @@ struct RenderCtx {
 };
 
 extern "C" {
-void SetScratchOwner(const char* name);
-void ClearScratchOwner(void);
-void CopyFromScratchBuffer(void* dst);
-void CopyToScratchBuffer(const void* src);
 void DrawSurfWithState(MLPrim* p);
 }
 

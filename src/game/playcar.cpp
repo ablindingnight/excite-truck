@@ -53,6 +53,7 @@ class CarBody;
 #include "game/vec3_inl.h"
 #include "game/nearzero.h"
 #include "game/sndrate.h"
+#include "game/spotter.h"
 
 // One recorded replay frame (8 bytes).
 struct ReplayPkt {
@@ -101,17 +102,9 @@ class RecorderIface;
 struct Recorder;
 
 extern "C" {
-void SpotterUpdate(void);
-void SpotterOnLap(HybridDriver* p);
 void SwitchActiveDriver(HybridDriver* driver, IDriver* next);
 void InitPlayerTires(HybridDriver* driver);
-void SpotterSetCar(CarBody* car);
 IDriver* GetHybridPlayerDriver(HybridDriver* driver);
-void SpotterOnApplyPackets(void);
-void SpotterReset(void);
-int IsSpotterStarted(void);
-void SpotterEnd(void);
-void SpotterBegin(void);
 }
 
 
