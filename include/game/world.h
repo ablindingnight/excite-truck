@@ -12,7 +12,6 @@ struct RaceSetup;
 
 class AnimObj;
 
-extern "C" {
 void BeginWorld(RaceSetup* setup);
 void EndWorld(RaceSetup* setup);
 s32 GetWorldViewMode(int i);
@@ -53,6 +52,5 @@ void SetRaceState(s32 state);
 void GetWindVelocity(ValVec3* out);
 void GetWind(ValVec3* dir, f32* strength);
 void MarkWorldResumed(void);
-}
 
 #endif

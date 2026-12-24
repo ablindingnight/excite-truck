@@ -14,8 +14,6 @@ struct RaceProgress {
     s32 waitingForGreenFlagCopy;      // offset 0x18: the same value
 };
 
-extern "C" {
 RaceProgress* GetRaceProgress(void);
-}
 
 #endif

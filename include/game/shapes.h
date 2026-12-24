@@ -15,9 +15,9 @@
 
 class PSys;
 
-extern "C" {
 void AddCollVolumeOffset(CollVolume* owner,
                          RVec3* position);  // adds the owner's offset (CollVolume 0x30) to a centre (sphcoll)
+extern "C" {
 double sqrt(double x);
 }
 
@@ -404,10 +404,8 @@ void SwapPMesh(PMesh* mesh);
 PMesh* LoadPMesh(const char* name);
 void ReleasePMesh(PMesh* mesh);
 void DrawPMeshWireframe(PMesh* mesh, const ValMatrix* xf);
-extern "C" {
 void AddSpherePart(CollShape* grp, const RVec3& center, const RVec3& mat, f32 sphere_radius, f32 stiffness, f32 skin,
                    f32 m, f32 im); // adds a sphere to a group
 void SetSphereGroupBox(CollShape* grp, OrientedBoxShape* box);  // sets the group's box
-}
 
 #endif

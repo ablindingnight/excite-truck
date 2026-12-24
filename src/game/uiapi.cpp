@@ -65,32 +65,32 @@ inline UIImage::~UIImage(void) {}
 #include "game/window.h"
 #include "game/strlist.h"
 
-extern "C" void UIPlayVideo(const char* movie);
+void UIPlayVideo(const char* movie);
 
 class Window;
 
 
-extern "C" gArtSet* GetUIArrowImage(int dir, int set);
+gArtSet* GetUIArrowImage(int dir, int set);
 s32 StartsWithDollar(u8* text);
 // Name of the last layout UIBegin saw (first .data object of the unit).
-extern "C" char gLastLayoutName[100];
+extern char gLastLayoutName[100];
 char gLastLayoutName[100] = "__OOPS_NO_LAST_LAYOUT__";
 // Layout names that are copied and compared: the first layout and the "no layout" name.
-extern "C" char* gFirstLayoutName;
+extern char* gFirstLayoutName;
 char* gFirstLayoutName = "__first";
-extern "C" const char* gNullLayoutName;
+extern const char* gNullLayoutName;
 const char* gNullLayoutName = "__null";
-extern "C" void ShowOkDialogWithPoll(const char* title, const char* message, int (*poll)(int*));
-extern "C" int ShowYesNoDialog(const char* title, const char* message, int (*poll)(int*), int defaultNo);
-extern "C" int gUISoundVoiceIndex;
+void ShowOkDialogWithPoll(const char* title, const char* message, int (*poll)(int*));
+int ShowYesNoDialog(const char* title, const char* message, int (*poll)(int*), int defaultNo);
+extern int gUISoundVoiceIndex;
 
-extern "C" s32 (*gUIDialogPoll)(s32 *);
-extern "C" gArtSet* UIGetArrowImage(int dir, int set) {
+extern s32 (*gUIDialogPoll)(s32 *);
+gArtSet* UIGetArrowImage(int dir, int set) {
     return GetUIArrowImage(dir, set);
 }
 
-extern "C" gArtSet* gBlinkerLeftArt;
-extern "C" gArtSet* gBlinkerRightArt;
+extern gArtSet* gBlinkerLeftArt;
+extern gArtSet* gBlinkerRightArt;
 // The lite-mode blinker art (0 = left, else right).
 gArtSet* GetBlinkerArt(s32 arg0) {
     return arg0 == 0 ? gBlinkerLeftArt : gBlinkerRightArt;
@@ -100,11 +100,11 @@ s32 StartsWithDollar(u8 *text) {
     return (s8)*text == '$';
 }
 
-extern "C" void UIBeginMode(int mode);
-extern "C" void UIEndMode(int mode);
-extern "C" int gUILastFrameTime;
-extern "C" float gUIFrameTime;
-extern "C" int gUIMode;
+void UIBeginMode(int mode);
+void UIEndMode(int mode);
+extern int gUILastFrameTime;
+extern float gUIFrameTime;
+extern int gUIMode;
 
 // One button-sound slot with four voices for overlapping plays.
 struct UISoundSlot {
@@ -112,20 +112,20 @@ struct UISoundSlot {
     float volume;
     GameSound* voices[4];
 };
-extern "C" UISoundSlot gUISounds[8];
-extern "C" gArtSet* gUIArrowImages[3][4];
-extern "C" StringList* gGenericList;
-extern "C" StringList* gGenericMenuList;
-extern "C" UITable* gGenericUITable;
-extern "C" CycleList* gGenericButtonList;
-extern "C" NameList* gGenericTabList;
-extern "C" int gUIStartMemory;
+extern UISoundSlot gUISounds[8];
+extern gArtSet* gUIArrowImages[3][4];
+extern StringList* gGenericList;
+extern StringList* gGenericMenuList;
+extern UITable* gGenericUITable;
+extern CycleList* gGenericButtonList;
+extern NameList* gGenericTabList;
+extern int gUIStartMemory;
 
-extern "C" int gUIBegun;
-extern "C" int lbl_8055EF3C;
-extern "C" StringList* gGenericList;
-extern "C" StringList* gGenericMenuList;
-extern "C" int gUIWidgetGroup;
+extern int gUIBegun;
+extern int lbl_8055EF3C;
+extern StringList* gGenericList;
+extern StringList* gGenericMenuList;
+extern int gUIWidgetGroup;
 
 static inline void SetSound(UISoundSlot* slot, const char* bank, float volume) {
     slot->bank = bank;
@@ -134,7 +134,7 @@ static inline void SetSound(UISoundSlot* slot, const char* bank, float volume) {
 }
 
 // UIBegin: mode 0 = lite (only the two lite arrows), 1 = arcade-style sounds, else race-day sounds.
-extern "C" void UIBeginMode(int mode) {
+void UIBeginMode(int mode) {
     bool lite;
     int i;
     InitializeBinkAudioMemory();
@@ -253,7 +253,7 @@ extern "C" void UIBeginMode(int mode) {
 }
 
 // UIEnd: tears down what UIBegin set up (mode 0 = lite: only the two lite arrows were loaded).
-extern "C" void UIEndMode(int mode) {
+void UIEndMode(int mode) {
     int j;
     bool lite;
     int i;
@@ -320,13 +320,13 @@ extern "C" void UIEndMode(int mode) {
     FreeBinkMemory();
 }
 
-extern "C" void UIBegin(void) { UIBeginMode(1); }
+void UIBegin(void) { UIBeginMode(1); }
 
-extern "C" void UIEnd(void) { UIEndMode(1); }
+void UIEnd(void) { UIEndMode(1); }
 
-extern "C" int UIIsLite(void) { return gUIMode == 0; }
+int UIIsLite(void) { return gUIMode == 0; }
 
-extern "C" void UpdateUIFrameTime(void) {
+void UpdateUIFrameTime(void) {
     int now = GetMilliseconds();
     if (IsHomeButtonActive() == 0) {
         // frame time in seconds, capped at a quarter second
@@ -338,7 +338,7 @@ extern "C" void UpdateUIFrameTime(void) {
     gUILastFrameTime = now;
 }
 
-extern "C" void PollMappedDialog(Window*) {
+void PollMappedDialog(Window*) {
     s32 result;
     s32 (*cb)(s32 *);
     cb = gUIDialogPoll;
@@ -403,7 +403,7 @@ public:
     s32 divisor;  // 0xC
 };
 
-extern "C" UIImage* make_image(char *path, s32 arg1, s32 width, s32 height) {
+UIImage* make_image(char *path, s32 arg1, s32 width, s32 height) {
     char *name = strrchr(path, 0x2e);
     static char canvasSuffix[] = "cvs";
     if (strcasecmp(name + 1, "stp") == 0) {
@@ -425,19 +425,19 @@ extern "C" UIImage* make_image(char *path, s32 arg1, s32 width, s32 height) {
 
 
 extern s32 (*gUIDialogPoll)(s32 *);
-extern "C" s32 UICopyArgumentWord(s32 arg0) {
+s32 UICopyArgumentWord(s32 arg0) {
     s32 value;
     memcpy(&value, &arg0, 4);
     return value;
 }
 
-extern "C" float IntBitsToFloat(s32 bits) {
+float IntBitsToFloat(s32 bits) {
     float value;
     memcpy(&value, &bits, 4);
     return value;
 }
 
-extern "C" void *FindMenuItemByName(void *entry, const char *name, s32 type) {
+void *FindMenuItemByName(void *entry, const char *name, s32 type) {
     char buf[0x100];
     if (*name == '#') {
         name = name + 1;
@@ -451,9 +451,9 @@ extern "C" void *FindMenuItemByName(void *entry, const char *name, s32 type) {
     return 0;
 }
 
-extern "C" s32 default_button_action(void) { return 0; }
+s32 default_button_action(void) { return 0; }
 
-extern "C" void FreeMappedLayouts(const UIMapping* map) {
+void FreeMappedLayouts(const UIMapping* map) {
     if (map->back) {
         ReleaseLytFile(map->back);
         map->back = 0;
@@ -471,20 +471,20 @@ extern "C" void FreeMappedLayouts(const UIMapping* map) {
 // Widget factory: builds the widget(s) for one parsed UI descriptor and adds them to the window.
 // Constructors live in widgets.cpp (plain functions returning the object); styles are looked up by name and kind
 // in the window's style table (FindMenuItemByName). Cross-checked against the PS2 Test Drive: Eve of Destruction twin.
-extern "C" StringList* gGenericList;
-extern "C" StringList* gGenericMenuList;
-extern "C" int gUIWidgetGroup;
-extern "C" int gUIDefaultCheckValue;
-extern "C" int gUIDefaultIntValue;
-extern "C" float gUIDefaultFloatValue;
-extern "C" int gUIDefaultTabValue;
-extern "C" int gUICustomHandlerIndex;
+extern StringList* gGenericList;
+extern StringList* gGenericMenuList;
+extern int gUIWidgetGroup;
+extern int gUIDefaultCheckValue;
+extern int gUIDefaultIntValue;
+extern float gUIDefaultFloatValue;
+extern int gUIDefaultTabValue;
+extern int gUICustomHandlerIndex;
 // Default option list (NUL-separated) for Multi widgets without a style.
-extern "C" const char* gUIDefaultChoices;
+extern const char* gUIDefaultChoices;
 const char* gUIDefaultChoices = "MIN\0LOW\0MEDIUM\0HIGH\0MAX\0";
 
-extern "C" gArtSet* GetUIArrowImage(int dir, int set);
-extern "C" void GetSpinCtlLayout(s32 * arg0, s32 * arg1, s32 * arg2, s32 * arg3, s32 arg4, s32 arg5, s32 arg6);
+gArtSet* GetUIArrowImage(int dir, int set);
+void GetSpinCtlLayout(s32 * arg0, s32 * arg1, s32 * arg2, s32 * arg3, s32 arg4, s32 arg5, s32 arg6);
 // Float parameter positions follow the call site's evaluation order (scale is read after the value pointer).
 
 
@@ -594,7 +594,7 @@ static inline UIStyle* FindStyle(void* styles, const char* name, s32 kind) {
     return (UIStyle*)FindMenuItemByName(styles, name, kind);
 }
 
-extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
+void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles) {
     UIStyle* value = 0;
     int count = 0;
     UIWidget* widgets[4] = {0, 0, 0, 0};
@@ -1107,12 +1107,12 @@ extern "C" void CreateWidgetFromDesc(Window* window, UIDesc* desc, void* styles)
     gUIWidgetGroup = -1;
 }
 
-extern "C" const char* gLastMappedLayoutName;
+extern const char* gLastMappedLayoutName;
 
 
 
 // Builds a window from a mapping: layout widgets, the optional back layout, hot keys and mapped functions.
-extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int y, int flags, int widgetWindow) {
+void OpenMappedWindow(Window** out, const UIMapping* map, int x, int y, int flags, int widgetWindow) {
     UIStyle* styles = map->styles;
     UILayout* layout;
     // Load or build the layout, apply its optional camera, and size the window to any background image.
@@ -1242,7 +1242,7 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
 
 
 // UIDoMappedDialog: builds the mapped window, runs it until it returns a result, then tears it down.
-extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
+int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
     int result;
     fn_802D08C4(1);
     int mem = GetHeapUsedBytes(0);
@@ -1275,7 +1275,7 @@ extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
 }
 
 // Plays a movie inside the playvid layout (skipped while a movie cannot play).
-extern "C" void UIPlayVideo(const char* movie) {
+void UIPlayVideo(const char* movie) {
     if (HasPushedMovie() == 0) {
         DebugPrint("UI: playing video '%s' in a layout", movie);
         MenuItem items[] = {
@@ -1289,7 +1289,7 @@ extern "C" void UIPlayVideo(const char* movie) {
     }
 }
 
-extern "C" void MakeTransitionName(const char *directory, const char* filename, char *dest, s32 capacity) {
+void MakeTransitionName(const char *directory, const char* filename, char *dest, s32 capacity) {
     const char* end = strrchr(filename, 0x2e);
     if (end == 0) {
         end = filename + strlen(filename);
@@ -1297,18 +1297,18 @@ extern "C" void MakeTransitionName(const char *directory, const char* filename, 
     SafeSprintf(dest, capacity, "%s\\%.*s", directory, end - filename, filename);
 }
 
-extern "C" void UIPlayTransitionIn(const char* filename) {
+void UIPlayTransitionIn(const char* filename) {
     char transition_name[0x64];
     MakeTransitionName("transin", filename, transition_name, 0x64);
     UIPlayVideo(transition_name);
 }
-extern "C" void UIPlayTransitionOut(const char* filename) {
+void UIPlayTransitionOut(const char* filename) {
     char transition_name[0x64];
     MakeTransitionName("transout", filename, transition_name, 0x64);
     UIPlayVideo(transition_name);
 }
 
-extern "C" s32 UIGroupIsVisible(s32 group) {
+s32 UIGroupIsVisible(s32 group) {
     s32 result = 0;
     Window* check = GetActiveWidgetWindow();
     if (check != 0) result = WidgetWindowIsGroupVisible(check, group);
@@ -1316,7 +1316,7 @@ extern "C" s32 UIGroupIsVisible(s32 group) {
     return result;
 }
 
-extern "C" void UIHideGroup(s32 group) {
+void UIHideGroup(s32 group) {
     Window* temp = GetActiveWidgetWindow();
     if (temp != 0) {
         HideWidgetGroup(temp, group, 0.0f);
@@ -1324,7 +1324,7 @@ extern "C" void UIHideGroup(s32 group) {
         GamePanic("UIHideGroup(): No active window");
     }
 }
-extern "C" void UIShowGroup(s32 group) {
+void UIShowGroup(s32 group) {
     Window* temp = GetActiveWidgetWindow();
     if (temp != 0) {
         ShowWidgetGroup(temp, group, 0.0f);
@@ -1333,7 +1333,7 @@ extern "C" void UIShowGroup(s32 group) {
     }
 }
 
-extern "C" void UIDisableGroup(s32 group) {
+void UIDisableGroup(s32 group) {
     Window* temp = GetActiveWidgetWindow();
     if (temp != 0) {
         WidgetWindowDisableGroup(temp, group);
@@ -1341,7 +1341,7 @@ extern "C" void UIDisableGroup(s32 group) {
         GamePanic("UIDisableGroup(): No active window");
     }
 }
-extern "C" void UIEnableGroup(s32 group) {
+void UIEnableGroup(s32 group) {
     Window* temp = GetActiveWidgetWindow();
     if (temp != 0) {
         WidgetWindowEnableGroup(temp, group);
@@ -1351,7 +1351,7 @@ extern "C" void UIEnableGroup(s32 group) {
 }
 
 // UIMoveGroup
-extern "C" void UIMoveGroup(s32 group, s32 x, s32 y) {
+void UIMoveGroup(s32 group, s32 x, s32 y) {
     Window* temp = GetActiveWidgetWindow();
     if (temp != 0) {
         WidgetWindowMoveGroup(temp, group, x, y);
@@ -1375,7 +1375,7 @@ static void UIRefocus(void) {
     }
 }
 
-extern "C" void UIUpdateAnimeContext(s32 style_index, const UIContext* style) {
+void UIUpdateAnimeContext(s32 style_index, const UIContext* style) {
     Window* w = GetActiveWidgetWindow();
     if (w != 0) {
         SetWindowStyle(w, style_index, style);
@@ -1384,7 +1384,7 @@ extern "C" void UIUpdateAnimeContext(s32 style_index, const UIContext* style) {
     }
 }
 
-extern "C" void UISetMenuIndex(s32 menu_index) {
+void UISetMenuIndex(s32 menu_index) {
     Window* temp = GetActiveWidgetWindow();
     if (temp != 0) {
         SetMenuIndex(temp, menu_index);
@@ -1393,7 +1393,7 @@ extern "C" void UISetMenuIndex(s32 menu_index) {
     }
 }
 
-extern "C" s32 UIGetMenuIndex(void) {
+s32 UIGetMenuIndex(void) {
     Window* w = GetActiveWidgetWindow();
     if (w != 0) {
         return GetWindowMenuIndex(w);
@@ -1402,11 +1402,11 @@ extern "C" s32 UIGetMenuIndex(void) {
     return 0;
 }
 
-extern "C" f32 GetUIFrameTime(void) {
+f32 GetUIFrameTime(void) {
     return gUIFrameTime;
 }
 
-extern "C" void PlayUISound(s32 sound_index) {
+void PlayUISound(s32 sound_index) {
     s32 index;
     GameSound *obj;
     float value;
@@ -1425,10 +1425,10 @@ extern "C" void PlayUISound(s32 sound_index) {
     }
 }
 
-extern "C" int default_ok_dialog_poll(int*);
+int default_ok_dialog_poll(int*);
 
 // UIOkBox: title + message with a single OK button (group 31 is hidden while it shows).
-extern "C" void ShowOkDialogWithPoll(const char* title, const char* message, int (*poll)(int*)) {
+void ShowOkDialogWithPoll(const char* title, const char* message, int (*poll)(int*)) {
     int result = 2;
     const char* caption = "Button - OK";
     Window* active = GetActiveWidgetWindow();
@@ -1456,7 +1456,7 @@ extern "C" void ShowOkDialogWithPoll(const char* title, const char* message, int
     }
 }
 
-extern "C" void ShowOkDialog(const char* title, const char* message) {
+void ShowOkDialog(const char* title, const char* message) {
     ShowOkDialogWithPoll(title, message, 0);
 }
 
@@ -1471,7 +1471,7 @@ public:
 };
 
 // UIYesNoBox: returns 1 for yes.
-extern "C" int ShowYesNoDialog(const char* title, const char* message, int (*poll)(int*), int defaultNo) {
+int ShowYesNoDialog(const char* title, const char* message, int (*poll)(int*), int defaultNo) {
     Window* active = GetActiveWidgetWindow();
     if (active) {
         UIHideGroup(0x1F);
@@ -1496,46 +1496,46 @@ extern "C" int ShowYesNoDialog(const char* title, const char* message, int (*pol
 
 
 
-extern "C" int ShowYesNoDialogWithPoll(const char* title, const char* message, int (*poll)(int*)) {
+int ShowYesNoDialogWithPoll(const char* title, const char* message, int (*poll)(int*)) {
     return ShowYesNoDialog(title, message, poll, 1);
 }
 
-extern "C" int ShowYesNoDialogSimple(const char* title, const char* message, int defaultNo) {
+int ShowYesNoDialogSimple(const char* title, const char* message, int defaultNo) {
     return ShowYesNoDialog(title, message, 0, defaultNo);
 }
 
 // Returns nonzero if gLastLayoutName still equals gFirstLayoutName ("__first", before any dialog layout).
-extern "C" int IsFirstLayout(void) { return strcasecmp(gLastLayoutName, gFirstLayoutName) == 0; }
+int IsFirstLayout(void) { return strcasecmp(gLastLayoutName, gFirstLayoutName) == 0; }
 
-extern "C" int gUIWidgetGroup;
-extern "C" int GetUIWidgetGroup(void) {
+extern int gUIWidgetGroup;
+int GetUIWidgetGroup(void) {
     return gUIWidgetGroup;
 }
 
-extern "C" const char* GetLastLayoutName(void) {
+const char* GetLastLayoutName(void) {
     return gLastLayoutName;
 }
 
 // Arrow/scroll button art: [set][direction], sets 0-2 (out-of-range sets fall back to set 1).
-extern "C" gArtSet* GetUIArrowImage(int dir, int set) {
+gArtSet* GetUIArrowImage(int dir, int set) {
     if (set >= 3) {
         set = 1;
     }
     return gUIArrowImages[set][dir];
 }
 
-extern "C" void GetSpinCtlLayout(s32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 arg4, s32 arg5, s32 arg6) {
+void GetSpinCtlLayout(s32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 arg4, s32 arg5, s32 arg6) {
     *arg0 = arg4;
     *arg2 = arg4 + arg6 - 0x1A;
     *arg1 = arg4 + arg6 / 2;
     *arg3 = arg5 + 4;
 }
 
-extern "C" void OnDefaultOkDialogPoll(void) {
+void OnDefaultOkDialogPoll(void) {
 }
 
-extern "C" void OnDefaultOkDialogPoll(void);
-extern "C" int default_ok_dialog_poll(int*) {
+void OnDefaultOkDialogPoll(void);
+int default_ok_dialog_poll(int*) {
     OnDefaultOkDialogPoll();
     return 0;
 }
@@ -1741,7 +1741,6 @@ inline int UIYesNoHandler::Key(int key) {
 }
 
 /* .sbss owned by this unit (0x8055EEF8-0x8055EF60), in address order. */
-extern "C" {
 int gUIBegun;
 s32 (*gUIDialogPoll)(s32 *);
 float gUIFrameTime;
@@ -1764,6 +1763,5 @@ float gUIDefaultFloatValue;
 int gUIDefaultTabValue;
 int gUICustomHandlerIndex;
 int gUISoundVoiceIndex;
-}
 
 // Handler and widget vtables are emitted from the native C++ classes.

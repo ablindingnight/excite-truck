@@ -7,7 +7,6 @@ struct TTHeader;
 
 // Defined in res.cpp. achview and betarace use it to check for optional resources.
 int ResourceExists(const char* name);
-extern "C" {
 void InitializeTextureList(void);
 void ReleaseTextureCache(void);
 struct GXTex* GetGxTexture(s32 id);
@@ -37,7 +36,6 @@ void SetTextureCacheEnabled(int on);
 int IsTextureCacheEnabled(void);
 int HasFreeMipLoads(void);
 void UpdateTextureCache(void);
-}
 
 // A missing optional texture uses the engine's -2 handle.
 static inline s32 LoadOptionalTexture(const char* name) {

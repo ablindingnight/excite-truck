@@ -43,12 +43,10 @@ struct LogoMotion {
     u8 moveOn;     // offset 0x5C
 };
 
-extern "C" {
 void UIHideGroup(s32 group);
 void UIShowGroup(s32 group);
 void UIMoveGroup(s32 group, s32 x, s32 y);
 f32 GetUIFrameTime(void);
-}
 int GetControlGroup(MenuState* self);  // the menu group that holds an item
 
 // A menu widget that eases into place over `time` seconds (0x60 bytes): the thank-you screen's logo

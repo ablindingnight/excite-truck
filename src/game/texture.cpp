@@ -163,12 +163,10 @@ TexListEntry* gTextureList;
 s32 gNullTexture;     // null texture
 s32 gBoundTexture;     // bound texture
 TexCache* gTextureCache;
-extern "C" f32 gTextureSizeScale;
+extern f32 gTextureSizeScale;
 
 const char* gNullTextureName = "null.tex";
 s32 gLightMapTexture = -1;  // lightmap
-
-extern "C" {
 
 void InitTexCache(void);
 void DestroyTextureCache(void);
@@ -704,8 +702,6 @@ s32 GetTextureMaxDimension(s32 id) {
     return w;
 }
 
-}  // extern "C"
-
 inline TexCache::TexCache(void) {
     mip.mem = 0;
     mip.heap = 0;
@@ -743,8 +739,6 @@ inline TexCache::TexCache(void) {
     }
     frame = 0;
 }
-
-extern "C" {
 
 void InitTexCache(void) {
     gTextureCache = new ("texcache") TexCache;
@@ -1103,5 +1097,3 @@ void UpdateTextureCache(void) {
     cache->frame++;
     gBoundTexture = -2;
 }
-
-}  // extern "C"

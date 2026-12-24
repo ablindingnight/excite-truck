@@ -46,8 +46,6 @@ extern "C" {
 void FillDamageInfo(StatePacket* race);
 }
 PhysStats* GetPhysStats(void);
-extern "C" {
 void FillTrailerDamageEntries(StatePacket* damage_entries);
-}
 
 #endif

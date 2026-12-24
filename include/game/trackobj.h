@@ -19,6 +19,7 @@ void InitializeAnimationInstance(AnimInst* a, AnimRes* r, f32 t);
 void LoadAnimationFrameData(AnimInst* a, f32 dt);
 void DrawAnimInst(AnimInst* a, const ValMatrix* m);
 int IsAnimInstFinished(AnimInst* a);
+}
 void InitTrackObjects(RaceSetup* race);
 void ShutdownTrackObjects(void);
 void ResetTrackObjects(void);
@@ -33,6 +34,5 @@ ValMatrix* AddSolObj(CollShape* shape, const ValMatrix* placement_frame, s32 eve
 void FinishTrackObjects(void);
 void LoadTrackObjectVolumes(void);
 s32 AllocObjectHandles(s32 count);
-}
 
 #endif

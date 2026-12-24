@@ -373,8 +373,6 @@ static inline int FacingMode(const ValMatrix* object_frame, const ValVec3* axis)
     return (behind ? 0x10 : 0x20) | 1;
 }
 
-extern "C" {
-
 int IsTrackObjDrawEnabled(void) { return 1; }
 
 // Make the basis right-handed.
@@ -408,7 +406,6 @@ void ReadOFrameTransform(ValMatrix* object_frame, ValueNode* node, const char* k
     }
     FixRightHandedBasis(object_frame);
 }
-}
 
 // Reads a placed object's frame (lifted by the drop height) when the node has unfloat_frame64, its difficulty level
 // (the current one when none is given) and its node.
@@ -424,8 +421,6 @@ void ObjDesc::Read(PlacedObj* placed_obj, ValueNode* node) {
     }
     placed_obj->node = node;
 }
-
-extern "C" {
 
 // Sets the drop: 0.0254 plus the model's box bottom (0 with no model), unless the node gives drop_height.
 void CalculateDropHeight(ValueNode* node, ObjDesc* object_desc) {
@@ -591,7 +586,6 @@ int IsTypeInSkipList(ValueNode* node) {
     }
     return 0;
 }
-}
 
 // The index of the node's "type" in the obstacle type names; an unknown type is fatal.
 static inline u32 FindShape(ValueNode* node) {
@@ -704,8 +698,6 @@ static inline void ReadShape(ObstacleDesc* obstacle_desc, ValueNode* node) {
     }
 }
 
-extern "C" {
-
 int ParseObstacleData(ObstacleDesc* obstacle_desc, ValueNode* node) {
     if (!IsSkipType(node)) {
         obstacle_desc->kind = 'OBST';
@@ -731,7 +723,6 @@ int ParseObstacleData(ObstacleDesc* obstacle_desc, ValueNode* node) {
     obstacle_desc->kind = 0;
     return 0;
 }
-}
 
 ObstacleDesc::ObstacleDesc(void) {}
 
@@ -748,8 +739,6 @@ ObjDesc::ObjDesc(void) {
     memset(model, 'a', sizeof(model));
     handle = -1;
 }
-
-extern "C" {
 
 // Reads the node's "object" children, in the node's local frame when it has one, as a list linked through sibling
 // (the last one read comes first).
@@ -1411,7 +1400,6 @@ void ParseObstacleShapeData(ObstacleDesc* obstacle_desc, ValueNode* node) {
 }
 
 s32 AllocObjectHandles(s32 count) { return gNextObjectHandle -= count; }
-}
 
 SoundDesc::~SoundDesc(void) {}
 
@@ -1441,7 +1429,6 @@ void ObstacleObjDesc::Props(void* p, PlacedObj* o) { TerrainPickObjectProps(p, o
 static int FacingNone(const ValMatrix* f);
 static int FacingZ(const ValMatrix* object_frame);
 static int FacingX(const ValMatrix* object_frame);
-extern "C" {
 ValMatrix* CreateCollisionFrame(SolBuilder* builder, s32 id, s32 event, CollShape* shape,
                                 const ValMatrix* placement_frame, ValueNode* node);
 static CollShape* CreateTubeCollisionShape(const ObstacleDesc* obstacle_desc);
@@ -1449,7 +1436,6 @@ static CollShape* CreateRingVol(const ObstacleDesc* obstacle_desc);
 static CollShape* CreatePolyShapeCollision(ObstacleDesc* obstacle_desc);
 static CollShape* CreateObstacleCollisionShape(const ObstacleDesc* obstacle_desc);
 static CollShape* CreateWallCollisionShape(const ObstacleDesc* obstacle_desc);
-}
 
 static inline FacingFn PickFacing(u32 flags) {
     if (flags & 0x20) {
@@ -1612,8 +1598,6 @@ static inline int FacingZ(const ValMatrix* object_frame) { return FacingMode(obj
 
 static inline int FacingX(const ValMatrix* object_frame) { return FacingMode(object_frame, &object_frame->rot.x); }
 
-extern "C" {
-
 inline ValMatrix* CreateCollisionFrame(SolBuilder* builder, s32 id, s32 event, CollShape* shape,
                                        const ValMatrix* placement_frame, ValueNode* node) {
     StaticCollObject* obj = NewSolObj(id, event, shape, placement_frame, node);
@@ -1643,7 +1627,6 @@ static inline CollShape* CreateObstacleCollisionShape(const ObstacleDesc* obstac
 static inline CollShape* CreateWallCollisionShape(const ObstacleDesc* obstacle_desc) {
     f32 k = 50000.0f;
     return new ("ewcv:wallvol") BoxShape(k, 0.2f, obstacle_desc->shape.f);
-}
 }
 
 // The release build compiles this destructor's debug report out, as in JSystem's JSUInputStream::~JSUInputStream; the

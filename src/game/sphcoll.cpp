@@ -56,16 +56,13 @@ static inline RVec3 VMax(const ValVec3& a, const ValVec3& b) {
     return RVec3(MaxF(a.x, b.x), MaxF(a.y, b.y), MaxF(a.z, b.z));
 }
 
-extern "C" void OnCarHitStaticObject(StaticCollObject* p, const RVec3* contact_point, void* f, const RVec3* impulse);
+void OnCarHitStaticObject(StaticCollObject* p, const RVec3* contact_point, void* f, const RVec3* impulse);
 
 // A bounding plane: unit normal plus distance.
 
-extern "C" {
 void DropAttachedVolumeToGround(StaticCollObject* obj);
-}
 
 
-extern "C" {
 int CollideSphereWithPoint(CollShape* shape, const RVec3* sphere_center, const RVec3* contact_point, int surface,
                            CollShape* other_shape, f32 sphere_radius);
 int CollideSpheresAt(CollShape* shape, const RVec3* sphere_center, CollShape* other_shape, const RVec3* other_center,
@@ -79,8 +76,6 @@ int IntersectRaySphere(const RVec3* from, const RVec3* dir, f32* t, RVec3* norma
 void NotifyStaticObjectAdded(StaticCollObject* obj);
 void NotifySolGroupRemoved(void* resource, void* user);
 
-}
-
 
 PMesh* gTrackCollisionMesh;  // track collision mesh
 u8 gRingVsBoxWarned;
@@ -91,8 +86,6 @@ struct PolyPush {
     RVec3 n;  // offset 0x0
     f32 d;    // offset 0xC
 };
-
-extern "C" {
 
 // Sphere (centre c, radius r, moving along vel) against a polyhedron volume. In the volume's frame it
 // collects every face the sphere reaches (allowing for its motion) and every rounded edge it cuts into,
@@ -1402,9 +1395,6 @@ u8 gBoxEdgeTube[sizeof(TubeShape)];
 
 // p against box q's edges: the four edges along each of q's x and z axes are tested as tubes of
 // radius 0.75 inset by that radius.
-}
-extern "C" {
-
 int CollideTubeBoxEdges(TubeShape* tube, BoxShape* box) {
     TubeShape* t;
     ValMatrix fr = *box->GetFrame();
@@ -3024,5 +3014,3 @@ int RaycastTrackMesh(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal,
 }
 
 u8 gSpringCarLiftEnabled = 1;  // read by springcar.cpp; last object of .sdata
-
-}  // extern "C"

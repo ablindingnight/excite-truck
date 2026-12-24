@@ -113,7 +113,6 @@ void FreeLytFile(UILayout* f);
 }
 // popwarn.cpp: front-end dialog poller; a nonzero result closes the dialog.
 int PollFrontEndSelectionMenu(int* item);
-extern "C" {
 gArtSet* UIGetArrowImage(int dir, int set);
 void UIBegin(void);
 void UIEnd(void);
@@ -138,7 +137,6 @@ int IsFirstLayout(void);
 int GetUIWidgetGroup(void);
 const char* GetLastLayoutName(void);
 void UIUpdateAnimeContext(s32 style_index, const UIContext* style);
-}
 
 extern "C++" gArtSet* GetBlinkerArt(s32 arg0);
 

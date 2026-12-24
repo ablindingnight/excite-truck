@@ -24,8 +24,6 @@ struct EventDesc : RaceOpts {
 };
 
 EventDesc* GetPhysicsRaceOpts(void);
-extern "C" {
 RaceOpts* GetWorldRaceOpts(void);
-}
 
 #endif

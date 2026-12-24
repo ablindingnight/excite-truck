@@ -3,12 +3,10 @@
 // zonelite.cpp's functions that other files use, as it defines them.
 #include "game/common.h"
 
-extern "C" {
 void InitLapBanner(void);
 void UnloadLapModels(void);
 void UpdateAndDrawLapBanner(void);
 void ResetLapStates(void);
 void SetLapBannerLine(const V2* pos, const V2* dir);
-}
 
 #endif

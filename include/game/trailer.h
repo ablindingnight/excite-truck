@@ -5,9 +5,7 @@
 
 class CollVolume;
 
-extern "C" {
 CollVolume* CreateTrailer(void);
 void ResetTrailer(int slot);
-}
 
 #endif

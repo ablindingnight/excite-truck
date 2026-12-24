@@ -29,11 +29,9 @@
 #include "game/trailer.h"
 
 
-extern "C" {
                    
 struct Joint;
   // joint position
-}
 
 class CarBody;
 
@@ -107,8 +105,6 @@ inline void Trailer::Reglue(void) {
     }
 }
 
-extern "C" {
-
 // The result is returned through a hidden pointer; this spelling is unproven.
 RVec3 GetTrailerJointPosition(int model, const char* name, RVec3 def) {
     RVec3 out = def;
@@ -168,8 +164,6 @@ void FillTrailerDamageEntries(StatePacket* damage_entries) {
         }
     }
 }
-
-}  // extern "C"
 
 Trailer::~Trailer(void) {
     gTrailers[slot] = 0;

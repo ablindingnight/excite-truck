@@ -107,7 +107,7 @@ struct CarTypeMap {
     s32 size;  // of the start message
 };
 
-extern "C" CarTypeMap* FindCarTypeMap(int type);
+CarTypeMap* FindCarTypeMap(int type);
 
 #include "game/wheelmod.h"
 
@@ -186,8 +186,6 @@ char gCreateCarTimerLabel[0x40];
 s32 gRaceState = 4;
 s32 gDrawnViewIndex = -1;  // the view being drawn
 s32 gRaceWallModel = -1;
-
-extern "C" {
 
 void WorldBeginCommon(RaceSetup* setup);
 void WorldEndCommon(RaceSetup* setup);
@@ -1095,5 +1093,4 @@ void UnloadRaceWallModel(void) {
         mrModelUnload(gRaceWallModel);
     }
     gRaceWallModel = -1;
-}
 }
