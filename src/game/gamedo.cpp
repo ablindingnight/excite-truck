@@ -9,6 +9,7 @@
 #include "game/multievt.h"
 #include <stdlib.h>
 #include "game/common.h"
+#include "game/mroll.h"
 #include "game/achieve.h"
 #include "game/eventpath.h"
 #include "game/eve.h"
@@ -67,9 +68,6 @@ void ShowKioskLoadScreen(int track, int eve, int difficulty);
 void BeginRaceCarStates(RaceSetup* rs, DAVMap* dav, int a, int b);
 void EndRaceCarStates(RaceSetup* rs, DAVMap* dav);
 void FinishLoadingScreen(void);
-int GetRollCallPlayerCount(void);
-void ResetRollCall(void);
-void GetRollCallPlayer(int id, u32* car, u32* color, s32* slot);
 
 void OnRollCallPlayersInitialized(void);
 

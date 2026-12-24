@@ -10,6 +10,7 @@
 #include "game/dbgflag.h"
 #include "game/simplearray.h"
 #include "game/common.h"
+#include "game/mroll.h"
 #include "game/gart.h"
 #include "game/gtext.h"
 #include "game/image.h"
@@ -63,7 +64,6 @@ struct ModeEntry {
 
 extern "C" {
 void ShowBootLogoLayout(const char* lyt);
-int AreFirstTwoControllersConnected(void);
 void DisplayThankYouScreen(void);
 }
 

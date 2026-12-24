@@ -11,6 +11,7 @@ struct gArtSet;
 #include "game/mem.h"
 #include "game/mrender.h"
 #include "game/common.h"
+#include "game/mroll.h"
 #include "game/gtext.h"
 #include "game/uidraw.h"
 #include "game/uiapi.h"

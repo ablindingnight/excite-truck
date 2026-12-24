@@ -18,6 +18,7 @@
 
 #include <string.h>
 #include "game/common.h"
+#include "game/romfont.h"
 #include "game/tvtx.h"
 #include "revolution/MTX.h"
 #include "game/file.h"
@@ -72,9 +73,6 @@ extern "C" {
 int memcmp(const void* a, const void* b, size_t n);
 
 int IsProgressiveMode(void);
-void InitializeRomFont(void);
-void FreeRomFont(void);
-void RenderLoadingScreen(void);
 
 extern GXRenderModeObj GXNtsc480IntDf;
 extern GXRenderModeObj GXNtsc480Prog;

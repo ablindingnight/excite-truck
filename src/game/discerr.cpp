@@ -6,6 +6,7 @@
 #include "game/vidsetup.h"
 #include "game/spu.h"
 #include "game/common.h"
+#include "game/romfont.h"
 #include "game/joy.h"
 #include "game/kernel.h"
 #include "game/discerr.h"
@@ -24,7 +25,6 @@
 extern "C" {
 typedef void (*VIRetraceCallback)(u32 count);
 typedef void (*OSStateCallback)(void);
-void DisplayMessageCentered(const char* msg);  // shows a message on the ROM-font screen
 
 }
 

@@ -3,6 +3,7 @@
 // Also error messages ("dr: can't init ROM font!"). Talks to: gx, drtex, gxcanvas; used by discerr.
 #include <string.h>
 #include "game/common.h"
+#include "game/romfont.h"
 #include "game/drtex.h"
 #include "game/mem.h"
 #include "game/log.h"

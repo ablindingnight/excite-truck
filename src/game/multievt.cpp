@@ -6,6 +6,7 @@
 #include "game/multievt.h"
 #include "game/pathevent.h"
 #include "game/common.h"
+#include "game/mroll.h"
 #include "game/controls.h"
 #include "game/uiapi.h"
 #include "game/eve.h"
@@ -47,7 +48,6 @@ struct NameEntry {
 };
 
 extern "C" {
-int AreFirstTwoControllersConnected(void);
 int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing);
 }
 
