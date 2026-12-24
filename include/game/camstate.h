@@ -7,7 +7,6 @@
 
 struct CamRec;
 
-extern "C" {
 void CalculateCameraPoseFromCar(CamRec* c);
 void UpdateCameraFrame(CamRec* cr);
 void UpdateCarMountedCamera(CamRec* p);
@@ -27,6 +26,5 @@ void CalculateCameraPoseFromCarFrame(CamRec* cr);
 void RestoreSavedCameraPose(CamRec* cr);
 void UpdateNamedCameraView(CamRec* p);
 void UpdateChaseCameraFromPreviousMode(CamRec* p);
-}
 
 #endif

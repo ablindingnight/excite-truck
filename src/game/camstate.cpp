@@ -28,8 +28,6 @@
 
 
 
-extern "C" {
-
 void TurnCameraForLookBack(CamRec* cr) {
     CarBody* car = cr->car;
     if (car) {
@@ -408,5 +406,3 @@ void RestoreSavedCameraPose(CamRec* cr) {
 void UpdateNamedCameraView(CamRec* p) { GetCurrentNamedCamPose(&p->pose, &p->fov); }
 
 void UpdateChaseCameraFromPreviousMode(CamRec* p) { UpdateChaseCameraUsingPreviousMode(4, p); }
-
-}  // extern "C"

@@ -14,6 +14,7 @@ s32 GetBlimpCamMode(void);
 void SetBlimpCamFlags(u32 hi);
 u32 GetBlimpCamFlags(void);
 CamGate SetFlyCamGate(CamGate value);
+}
 void UpdateTracksideCamera(CamRec* c, const ValVec3& w, const ValVec3* eye, f32 fov);
 void InitializeCameraManager(int nViews);
 void ResetCameraManager(void);
@@ -38,7 +39,6 @@ void UpdateCamMode(CamRec* c, u8* own, int idx);
 f32 GetCamZoomTimer(int i);
 void SetCameraFarPlane(f32 farPlane);
 void UpdateCameraTracking(CamView* view, int idx);
-}
 
 extern u8 gTvCamInCar;
 

@@ -70,19 +70,15 @@ struct IdealLineRes;
 #include "game/dot.h"
 #include "game/v2.h"
 
-extern "C" {
   // Start longitude on the ideal line; a negative argument selects the default lead time.
 void BuildFixedCameraFrame(ValMatrix* rec, const IdealPoint* seg, f32 t, f32 angle);
-}
 
 
-extern "C" {
 int GetCamModeFlags(int mode);
 void ResetCamShake(CamShake* s);
 void ResetFunkyFov(FunkyFov* f);
 CamRec* GetCameraRecord(int i);
 int HandleCameraZoomEvent(const void* event_data);
-}
 
 // One random shake sample.
 struct ShakeEntry {
@@ -105,8 +101,6 @@ extern CamRec gCameraRecords[kWorldViewSlots];
 extern f32 gCamZoomTimers[kRaceCarSlots];
 extern u8 gCrashCameraActive;
 extern f32 gCameraFarPlane;
-
-extern "C" {
 
 CamShake* InitCamShake(CamShake* p) {
     ResetCamShake(p);
@@ -196,10 +190,6 @@ void CalculateEasedPosition(FunkyFov* f, ValVec3* out, const ValVec3* from, cons
     f32 t = Lerp(0.0f, d, k);
     AddScaledVec3(out, *from, *dir, t);
 }
-
-}  // extern "C"
-
-extern "C" {
 
 extern f32 gPassByRangeSq;  // pass-by range squared
 extern u8 gShakeCamPosition;   // shake position
@@ -602,9 +592,6 @@ void SetCameraShake(CarBody* car, f32 strength) {
 int GetCamModeFlags(int mode) { return GetCameraModeFlags(mode); }
 
 CamRec* GetCameraRecord(int i) { return &gCameraRecords[i]; }
-
-}  // extern "C"
-extern "C" {
 extern f32 gCrashCameraStartTime;
 
 // Crash camera: for three seconds after a crash, fade the crash volume out and back in (the cheer the
@@ -664,8 +651,6 @@ void ApplyFreeCamPose(CamRec* c) {
 extern f32 gCamMountBlendTime;  // mount blend time (aim, up, fov)
 extern f32 gCamMountPosBlendTime;  // mount blend time (position)
 
-}  // extern "C"
-
 // A fixed camera mount: offset and look point in the car frame, field of view, enabled.
 struct CamMount {
     f32 off[3];  // offset 0x0
@@ -699,7 +684,6 @@ const CamMount gCamMounts[3] = {
     {{0.1f, 1.1f, -0.2f}, {-9.5f, 2.5f, 4.2f}, DegToRad(60.0f), 0},
 };
 
-extern "C" {
 // Mount camera points averaged over the ideal-line frames: two points in the frame, and its up vector.
 struct MountView {
     ValVec3 a;   // offset 0x0
@@ -1190,8 +1174,6 @@ int HandleCameraZoomEvent(const void* event_data) {
     }
     return 4;
 }
-
-}  // extern "C"
 
 // Folded degree/radian constants (the initialisers are dynamic in the original, so they load these).
 
