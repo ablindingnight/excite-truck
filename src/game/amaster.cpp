@@ -50,9 +50,7 @@ public:
     virtual int vfD4(int car) { return 0; }
 };
 
-extern "C" {
 GameMode* CreateBetaMaster(const RaceSetup* s);
-}
 GameMode* CreateCrushMaster(const RaceSetup* s);
 
 GameMode* gCurrentArenaMaster;     // current master
@@ -61,8 +59,6 @@ u32 gArenaEventType;           // event type
 f32 gTimeSinceArenaDone;           // time since the master finished
 f32 damageFactor = 1.0f;    // damage factor
 f32 gCarRumbleLevels[kRaceCarSlots];
-
-extern "C" {
 
 // Makes the master for the event type (ZoneMaster, RingChalMaster, BetaMaster or CrushMaster, by the event type);
 // other types are a fatal error.
@@ -252,8 +248,6 @@ int HandleArenaPageKey(int p) { return gCurrentArenaMaster->HandlePageKey(p); }
 int HasArenaFinishDelayElapsed(void) { return gTimeSinceArenaDone > 4.0f; }
 
 int IsArenaOver(void) { return gTimeSinceArenaDone > 4.0f; }
-
-}  // extern "C"
 
 void GameMode::Collide(int a, int b) { AwardsCarCollision(a, b, 2); }
 

@@ -84,7 +84,7 @@ public:
     virtual void Stop(void) = 0;                   // 0x34
 };
 
-extern "C" ActionSequenceEvent* CreateActionSequenceEvent(ValueNode* node);  // event factory
+ActionSequenceEvent* CreateActionSequenceEvent(ValueNode* node);  // event factory
 
 class ActionSequence {
 public:
@@ -140,7 +140,6 @@ ASText gActionText;
 FixedSimpleArray<ActionSequence*, 64> gActionSequences;
 u8 gActionSequencesStarted;  // started
 
-extern "C" {
 void LoadActionSequences(const char* file);
 void UpdateActionSequences(void);
 void UpdateRumbleSound(void);
@@ -195,9 +194,6 @@ void StartActionSequenceWithRumble(ActionSequence* s, int forward, int rumble, c
     }
 }
 
-}  // extern "C"
-
-extern "C" {
 f32 GetActionSequenceResetTime(ActionSequence* s);
 int GetActSeqTriggerResets(ActionSequence* s);
 int IsActionSequenceRunning(ActionSequence* s);
@@ -216,8 +212,6 @@ int ActSeqCanStart(ActionSequence* s) { return IsActionSequenceReady(s); }
 int ActSeqOutsideActiveLaps(ActionSequence* s) { return IsActionSequenceOutsideActiveLaps(s); }
 
 int ActSeqFindHandle(ActionSequence* s, const int* ids, int n) { return FindActionSequenceHandle(s, ids, n); }
-
-}  // extern "C"
 
 // Method name unproven.
 inline void ASText::Draw(void) {
@@ -253,7 +247,7 @@ inline void ASText::Draw(void) {
     }
 }
 
-extern "C" void DrawActionText(void) {
+void DrawActionText(void) {
     gActionText.Draw();
 }
 
@@ -320,9 +314,9 @@ int ActionSequence::Handles(const int* ids, int n) {
     return 0;
 }
 
-extern "C" void ActSeqStartForward(ActionSequence* s) { s->StartForward(); }
+void ActSeqStartForward(ActionSequence* s) { s->StartForward(); }
 
-extern "C" void ActSeqStartReverse(ActionSequence* s) { s->StartReverse(); }
+void ActSeqStartReverse(ActionSequence* s) { s->StartReverse(); }
 
 void ActionSequence::Update(void) {
     // Running (state 2): update the events still in state 2; once none are, rearm to state 1 (autoReset) or finish (3).
@@ -403,8 +397,6 @@ void ActionSequence::Start(int forward_direction) {
         state = 2;
     }
 }
-
-extern "C" {
 
 void AddRumbleSoundTime(ActionSequence* s, const ValVec3* pos) {
     gRumbleSound.pos = *pos;
@@ -560,8 +552,6 @@ int HasActionSequenceRumble(ActionSequence* s) {
     }
     return 0;
 }
-
-}  // extern "C"
 
 
 
@@ -1731,7 +1721,7 @@ void RingMaster_ASE::Stop(void) {
     active = 0;
 }
 
-extern "C" ActionSequenceEvent* CreateActionSequenceEvent(ValueNode* node) {
+ActionSequenceEvent* CreateActionSequenceEvent(ValueNode* node) {
     const char* type = node->GetValue("type");
     ActionSequenceEvent* event = 0;
     if (strcasecmp(type, "obstacle") == 0) {
@@ -1769,7 +1759,7 @@ extern "C" ActionSequenceEvent* CreateActionSequenceEvent(ValueNode* node) {
 }
 
 // Debug console command (stripped from the game): restarts every sequence, or starts one by name.
-extern "C" void ActionSequenceCommand(const char* name) {
+void ActionSequenceCommand(const char* name) {
     if (!name) {
         DebugPrint("actseqs resetting");
         ResetActionSequences();

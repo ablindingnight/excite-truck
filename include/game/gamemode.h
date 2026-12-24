@@ -118,9 +118,7 @@ public:
     CSubTaskMgr* CreateSubTaskMgr(void);
 };
 
-extern "C" {
 GameMode* GetGameMode(void);
-}
 CSubTaskMgr* CreateChallengeSubTaskMgr(void);
 
 #endif

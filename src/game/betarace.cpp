@@ -187,8 +187,6 @@ struct Coins {
 }  // namespace
 
 
-extern "C" {
-
 // .sdata in address order (tuning values before the first function's strings).
 f32 gBetaTimeLimitScale = 1.5f;
 f32 scoreFactor = 1.0f;  // score factor
@@ -205,8 +203,6 @@ void FormatTimeDisplay(TextElem* text_elem, f32 secs) {
 f32 GetSinePulse(int period) { return SinePulse(gPhysicsFrame, period); }
 
 f32 GetPickupColorPulse(void) { return GetSinePulse(64); }
-
-}  // extern "C"
 
 namespace {
 class BetaMaster;
@@ -2016,10 +2012,8 @@ inline BetaMaster::BetaMaster(void) {
 }
 
 
-extern "C" GameMode* CreateBetaMaster(const RaceSetup*) { return new ("betamaster") BetaMaster; }
+GameMode* CreateBetaMaster(const RaceSetup*) { return new ("betamaster") BetaMaster; }
 
-
-extern "C" {
 
 void AwardBetaCar(int id, int kind, f32 v) {
     BetaMaster* master = gBetaMaster;
@@ -2071,11 +2065,7 @@ void AddBetaRacePuddle(const ValVec3* pos, f32 radius) {
 
 void DrawBetaPopupStub(int, int, int) {}
 
-}  // extern "C"
-
 extern f32 gBetaTimeLimitScale;
-
-extern "C" {
 
 // The game's data keeps this track name before the lap-limit strings.
 namespace {
@@ -2112,8 +2102,6 @@ f32 CalculateTimeLimit(int event, int difficulty) {
     }
     return event_info->node->GetFloat(key);
 }
-
-}  // extern "C"
 
 inline BetaMaster::~BetaMaster(void) {
     ReleaseGTextFont(gBetaDigitFont);
@@ -2821,9 +2809,7 @@ inline void BetaMaster::DrawGround(void) {
 // gadget. The small colour/palette helpers are defined after their users, so the users call their weak
 // copies.
 
-extern "C" {
 f32 GetPickupColorPulse(void);
-}
 
 inline Color LerpColor(Color a, Color b, f32 t);
 inline void DrawMorph(const RVec3& pos, int tex, int realClock);
@@ -3257,10 +3243,8 @@ inline void BetaMaster::Impulse(Body* unused_body, const RVec3* unused_point) {}
 inline void BetaMaster::Pause(void) {}
 
 
-extern "C" {
 // Where a car's sound plays: shared mix (0) or routed to that player's own output (2); sound.cpp tests it as a flag.
 enum SoundRoute { SOUND_ROUTE_MIX = 0, SOUND_ROUTE_PLAYER = 2 };
-}
 
 
 // HighScore: game/highscore.h.

@@ -6,7 +6,6 @@
 
 class ActionSequence;
 
-extern "C" {
 void InitializeRumbleSound(void);
 void ActSeqResetAll(void);
 void UpdateActionSequencesAndRumble(void);
@@ -21,6 +20,5 @@ int ActSeqCanStart(ActionSequence* s);
 int ActSeqOutsideActiveLaps(ActionSequence* s);
 int ActSeqFindHandle(ActionSequence* s, const int* ids, int n);
 void DrawActionText(void);
-}
 
 #endif

@@ -11,7 +11,6 @@ struct RaceSetup;
 struct RaceStandings;
 struct StatePacket;
 
-extern "C" {
 void InitializeArenaMaster(const RaceSetup* setup);
 void LoadArenaMaster(void);
 void ShutdownArenaMaster(void);
@@ -52,6 +51,5 @@ void UpdateArenaPage(void);
 int HandleArenaPageKey(int p);
 int HasArenaFinishDelayElapsed(void);
 int IsArenaOver(void);
-}
 
 #endif
