@@ -5,6 +5,7 @@
 #include "game/physics.h"
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/alarm.h"
 
 
 struct AlarmEvent {

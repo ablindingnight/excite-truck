@@ -11,6 +11,7 @@
 #include "game/moduletag.h"
 #include "game/blendpair.h"
 #include "game/glare.h"
+#include "game/animstream.h"
 
 #include "game/unkstatics16.h"
 #include "game/gx.h"
@@ -28,8 +29,6 @@ struct ClearColor {
 extern "C" {
 
 VideoModeInfo* VidGetVideoModeInfo(int mode);
-void AllocAnimStreamBuffers(void);
-void FreeAnimStreamBuffers(void);
 
 }  // extern "C"
 

@@ -27,6 +27,7 @@
 #include "game/boostman.h"
 #include "game/dmginfo.h"
 #include "game/crashmode.h"
+#include "game/alarm.h"
 
 struct StatePacket;
 #include "game/sphcoll.h"
@@ -85,7 +86,6 @@ extern "C" {
 int IsPlaybackFinished(void);
 void UpdateDebugCamera(int player);
 void ReplayHeldEffects(void);
-void ProcessAlarmEvents(void);
 void CollidePhobs(CollVolume** list, int n);
 int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3* outNormal, s32* outSurf,
                         CollVolume** outBody, CollVolume** list, int n, int (*filter)(s32 id));
@@ -94,7 +94,6 @@ void InitializePathManager(void);
 void InitializeCollisionSoundManager(void);
 void InitializeTireList(void);
 void OnRacePhysicsInit(void);
-void InitializeAlarmEvents(void);
 void LoadGarageValues(void);
   // deity.cpp
 void LoadSoEvents(void);
@@ -109,10 +108,8 @@ void SoEventEnd(void);
 void FreeTireList(void);
 void OnRacePhysicsCleanup(void);
 void FreeGarageTweak(void);
-void FreeAlarmEvents(void);
 void UninstallCollisionSoundHandlers(void);
 void SetGameSolGroup(SolGroup* group);
-void ClearAlarmEvents(void);
 void ResetCollisionSounds(void);
 void EnableTrackCollision(void);
 }

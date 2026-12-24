@@ -5,6 +5,7 @@
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/gendrawlist.h"
 
 
 // One vertex of the list. Not a TVtx: its position is plain, so a new array of them needs no setup.

@@ -19,6 +19,7 @@
 #include "game/valmatrix_mul.h"
 #include "game/quat.h"
 #include <math.h>
+#include "game/animstream.h"
 
 
 

@@ -14,6 +14,7 @@
 #include "game/matrixutil.h"
 #include "game/common.h"
 #include "game/modelinfo.h"
+#include "game/gendrawlist.h"
 
 #include "game/options.h"
 #include "game/tristrip.h"
@@ -38,11 +39,6 @@ int GetSystemAspectRatio(void);                   // console widescreen setting
 
 
 
-class GenericDrawList;
-GenericDrawList* CreateGenericDrawList(s32 max);
-void DeleteGenericDrawList(GenericDrawList* list);
-void AddTriangleStrip(GenericDrawList* list, f32 x, f32 y, f32 z, u32 color, f32 u, f32 v, int strip);
-void DrawGenericDrawList(GenericDrawList* list);
 }
 
 

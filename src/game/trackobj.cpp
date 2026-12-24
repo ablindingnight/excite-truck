@@ -9,6 +9,7 @@
 #include "game/sphcoll.h"
 #include "game/vec3_inl.h"
 #include "game/fire.h"
+#include "game/animstream.h"
 
 struct RaceSetup;
 #include "game/solgroup.h"
@@ -112,12 +113,6 @@ static const TypeList sTypes = {{
     "horse", "ring",    "polyhedra", "barrier",     "wobble",    "tube",        "so_ball", "so_wall",
     "torch", "do_ball", "do_tube", "static_sphere", "phys_mesh", "corner_ball", "so_tube", "void",
 }};
-
-extern "C" {
-
-
-void FreeAnimationInstance(AnimInst* anim);
-}
 
 // A loaded class file (8).
 struct ClassFile {
@@ -318,7 +313,6 @@ int DecodeBase64String(void* out, s32 size, const char* text);
 
 
 
-int GetMaxStreamedAnims(void);
 SolGroup* BuildStaticCollisionTable(StaticCollObject** head);
 void AddManualFabric(const char* table, const ValMatrix* frame);
 }
