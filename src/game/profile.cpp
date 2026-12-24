@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/profile.h"
 #include "game/gtext.h"
 #include "game/uidraw.h"
 #include "game/uiapi.h"

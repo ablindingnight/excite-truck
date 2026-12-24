@@ -4,6 +4,7 @@
 // Main type: RecordsState. Talks to: stats, eve, race, ident, uitable, opsound.
 #include <string.h>
 #include "game/common.h"
+#include "game/popwarn.h"
 #include "game/stats.h"
 #include "game/eve.h"
 #include "game/race.h"
@@ -19,7 +20,6 @@
 #include "game/statistic.h"
 
 
-extern "C" int IsCareerModeActive(void);  // career mode active
 
 // A text grid shown by a menu list element.
 #include "game/uitable.h"

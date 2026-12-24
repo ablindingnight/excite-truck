@@ -5,6 +5,7 @@
 // Talks to: popwarn, mcsys, eventpath, eve.
 #include "game/eventq.h"
 #include "game/common.h"
+#include "game/popwarn.h"
 #include "game/controls.h"
 #include "game/eventpath.h"
 #include "game/eve.h"
@@ -18,11 +19,6 @@
 #include "game/menu.h"
 #include "game/halfblack.h"
 #include "game/unk_80127398.h"
-
-extern "C" {
-void MenuDoDemo(void);
-void HandleKioskAttractLoop(void);
-}
 
 
 

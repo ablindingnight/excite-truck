@@ -10,6 +10,8 @@
 #include "game/dbgflag.h"
 #include "game/simplearray.h"
 #include "game/common.h"
+#include "game/popwarn.h"
+#include "game/profile.h"
 #include "game/mroll.h"
 #include "game/gart.h"
 #include "game/gtext.h"
@@ -618,15 +620,12 @@ extern "C" {
 int ShowMainMenu(void);
 int ShowCareerDifficultyMenu(void);
 int ShowChallengeDifficultyMenu(void);
-void InitializeProfileSlot(void);
-void SelectAndLoadProfile(void);
 void MenuDoChallengeMode(int arg);
 void StartHeadToHeadMode(void);
 void ShowOptionsMenu(void);
 void RunPlayerRace(void);
 void HandleTutorialMenu(void);
 void HandleRecordsMenu(void);
-int RunDemoProfileMenu(void);
 
 // Demo main menu loop: dispatches the demo menu's choices until the title screen is left.
 void MenuDoDemo(void) {

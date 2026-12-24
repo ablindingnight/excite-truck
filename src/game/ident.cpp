@@ -5,6 +5,7 @@
 // Talks to: mcsys (save), locale; used by driver, achieve, stats and the menus.
 #include <string.h>
 #include "game/common.h"
+#include "game/popwarn.h"
 #include "game/ident.h"
 #include "game/mem.h"
 #include "game/log.h"
@@ -15,10 +16,6 @@
 #include "game/identevent.h"
 #include "game/mcchunk.h"
 #include "game/mcsys.h"
-
-extern "C" {
-int IsCareerModeActive(void);
-}
 
 
 

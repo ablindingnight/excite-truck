@@ -8,6 +8,7 @@
 #include "game/mrender.h"
 #include "game/mem.h"
 #include "game/common.h"
+#include "game/profile.h"
 #include "game/pathcareer.h"
 #include "game/gtext.h"
 #include "game/credits.h"
@@ -47,7 +48,6 @@ void LoadAudioLayout(void);
 void ShowAdjustMenu(void);
 void ShowUnlockMenu(void);
 void ShowUnitsMenu(void);
-void ShowSoundtrackMenu(void);
 void ShowStatsMenu(void);
 void MenuDoControlUnified(void);
 int ConfirmEraseBody(int unused);
