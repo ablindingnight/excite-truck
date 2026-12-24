@@ -88,7 +88,6 @@ AICarInfo::AICarInfo(s32 i) {
     active = 1;
 }
 
-extern "C" {
 const char* GetEventAiString(const char* key, const char* def);
 s32 GetCarNumber(int i);
 IDriver* CreateNullDriver(void);
@@ -365,5 +364,3 @@ IDriver* NewParkDriver(void) { return new ("ParkDriver") ParkDriver(true); }
 const char* NewParkDriver_rtt_pack_lon(void) { return GetEventAiString("rtt_pack_lon", 0); }
 
 s32 GetRacingCarCount(void) { return gRacingCarCount; }
-
-}  // extern "C"

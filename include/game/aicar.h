@@ -8,12 +8,10 @@
 #include "game/carbody.h"
 #include "game/proxer.h"
 
-extern "C" {
 void TransformPoint2DToWorld(V2* out, const V2* in, const ValMatrix* frame);
 void UpdateAiDriversHook(void);
 void OnAiCarThrown(int car);
 int FindAIObstacleGap(CarBody* race_car, V2* steer, u8 side, int flatten);
-}
 void GetPairRelativePos(Pair* pair, int car, V2* out);
 void GetProxerPairVelocity(Pair* pair, int car, V2* out);
 

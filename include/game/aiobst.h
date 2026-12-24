@@ -5,10 +5,8 @@
 
 struct SolGroup;
 
-extern "C" {
 void AiObstaclesBeginRace(void);
 void FreeAiObstacles(void);
 void InitAiObstacles(SolGroup** groups, int n);
-}
 
 #endif

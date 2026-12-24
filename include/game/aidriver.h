@@ -8,7 +8,6 @@ class CollVolume;
 
 class RaceSetup;
 
-extern "C" {
 void InitRaceAi(RaceSetup* race);
 void FreeAIRaceData(void);
 void ResetRaceAi(void);
@@ -26,6 +25,5 @@ IDriver* CreateParkDriver(void);
 s32 GetRacingCarCount(void);
 CollVolume* CreateAICar(void);
 void UpdateRaceAi(void);
-}
 
 #endif

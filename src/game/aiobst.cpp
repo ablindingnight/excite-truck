@@ -46,8 +46,6 @@ struct Obst {
 DynamicSimpleArray<Obst>* gAiObstacles;   // all obstacles, by segment
 DynamicSimpleArray<Obst*>* gAiObstacleIndex;  // per segment: the first obstacle at or after it
 
-extern "C" {
-
 void AssignObstacleSegment(Obst* obstacle, IdealFollower* trk) {
     ILPos ts = LocateOnRacingLine(trk, &obstacle->pos);
     obstacle->seg = ts.seg - trk->line->points;
@@ -206,10 +204,6 @@ void BuildObstacleSegmentIndex(IdealFollower* trk) {
 
 void AiObstaclesBeginRace(void) {}
 
-}  // extern "C"
-
-extern "C" {
-
 void FreeAiObstacles(void) {
     SafeDelete(gAiObstacleIndex);
     SafeDelete(gAiObstacles);
@@ -239,8 +233,6 @@ int GetLateralVelocityBin(int n, const ValVec3* vel, const ValVec3* right) {
     return LerpRange(-Mph(30.0f), Mph(30.0f), -half, half, PSVECDotProduct(vel, right));
 }
 
-}  // extern "C"
-
 const f32 kWidth = 18;  // the lane width covered by the obstacle bins
 extern const f32 kBin;
 const f32 gObstBinWidth = kWidth * kBin;
@@ -252,8 +244,6 @@ struct ObstBin {
     f32 dist;  // offset 0x0
     s32 type;  // offset 0x4
 };
-
-extern "C" {
 
 int FillNarrowObstacleGaps(ObstBin* bins, f32 range) {
     int i;
@@ -334,8 +324,6 @@ ValMatrix CopyFrameAhead(const ValMatrix& m) {
     TAddS(&f.pos, &f.pos, &f.rot.z, 3.1f);
     return f;
 }
-
-}  // extern "C"
 
 // The driver's view: forward and right in the ground plane, and where it is.
 struct View {
@@ -497,8 +485,6 @@ static inline int FindGap(ValMatrix& f, Opts& opts, Obst* obstacle, const ValVec
     return found;
 }
 
-extern "C" {
-
 // Picks a gap for the car to steer into; returns whether it had to.
 int FindAIObstacleGap(CarBody* race_car, V2* steer, u8 side, int flatten) {
     int found = 0;
@@ -518,8 +504,6 @@ int FindAIObstacleGap(CarBody* race_car, V2* steer, u8 side, int flatten) {
     }
     return found;
 }
-
-}  // extern "C"
 
 // How far p is ahead of o along the view's forward direction: fwd . (p - o).
 inline f32 View::Ahead(const V2C* p, const V2& o) const {

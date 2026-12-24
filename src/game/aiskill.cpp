@@ -69,8 +69,6 @@ u8 gAiAttractMode;
 f32 gDroneSpeed = 1.0f;  // drone speed
 SkillTable gSkillOverrides;
 
-extern "C" {
-
 void CheckTableElementExists(ValueNode* node, const char* key, const char* table) {
     if (!node->Has(key)) {
         GamePanic("AI: Warning: table \"%s\" has no element \"%s\"", table, key);
@@ -331,5 +329,3 @@ f32 GetAiRaceSkill(int car) {
     f32 r = GetSkillEntry(car)->race;
     return r * gDroneSpeed;
 }
-
-}  // extern "C"

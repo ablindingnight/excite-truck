@@ -53,11 +53,8 @@ struct ILPos;
 #include "game/eventtype.h"
 #include "game/cartypes.h"
 
-extern "C" {
 struct NearCar;
 struct DeityBlob;
-
-}
 
 
 
@@ -142,8 +139,6 @@ public:
 // The AI driver (aidriver.cpp's new AIDriver). Field names unproven; fXX names are offsets.
 #include "game/aicar.h"
 #include "game/floatops.h"
-
-extern "C" {
 
 int RequestAIYield(AIDriver* driver, int car, int v) {
     AIDriver* other_driver = gAiDrivers[car];
@@ -377,9 +372,6 @@ void AIDriver::Wreck(void) {
     body->AddImpulse(1.0f, pos, at);
 }
 
-
-}  // extern "C"
-
 // AIDriver::AIDriver (aidriver.cpp's new AIDriver calls it).
 AIDriver::AIDriver(void) {
     Followers* m = &lines;
@@ -389,8 +381,6 @@ AIDriver::AIDriver(void) {
     body = 0;
     index = -1000;
 }
-
-extern "C" {
 
 void SetAiSteerDamping(AIDriver* driver, int on);
 void LogAiDriverEvent(AIDriver* d, const char* why);
@@ -840,11 +830,9 @@ f32 PingPongSmoothStep(f32 a, f32 b, f32 p, f32 x) {
 }
 
 
-extern "C" {
 class LineFollower;
 
 void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 t);
-}
 
 // Fills the drive targets: steering point, then the target speed (start ramp, following the leader of the
 // group or drafting the first free car), a per-car wobble, and finally hands it all to the control sink.
@@ -913,14 +901,10 @@ void ComputeAiGridTarget(AIDriver* driver, AITarget* target, f32 t) {
 
 f32 GetAiDriverSkill(AIDriver* driver) { return GetAiRaceSkill(driver->index); }
 
-}  // extern "C"
-
 f32 CalculateAiLookaheadTime(f32 t, f32 a, f32 b, f32 len);
 f32 GetAiSideOffset(AIDriver* driver, f32 t, int steer);
 f32 GetAiDriverSkill(AIDriver* driver);
 
-
-extern "C" {
 
 // The AI's driving target: how far ahead to look (from the line's curvature speed), the line point and
 // speed there, ramp-ups after a start or restart, the steering offset, and (debug) chasing the car ahead.
@@ -1265,10 +1249,6 @@ void UpdateAiStuckState(AIDriver* driver) {
     driver->tick++;
 }
 
-}  // extern "C"
-
-extern "C" {
-
 // Tracks the car's race-line position; re-aims the line follower at most every 1.5 s.
 // True when the driver had a line segment and the car has moved onto a different one.
 static inline bool SegChanged(AIDriver* driver, IdealLineRes* seg) {
@@ -1501,16 +1481,12 @@ void FinishAiDriverUpdate(AIDriver* driver) {
     driver->f254 = MinF(1.0f, v);
 }
 
-}  // extern "C"
-
 // AI drivers gathered for one update pass.
 struct CarList {
     s32 count;   // offset 0x0
     AIDriver* cars[kRaceCarSlots]; // offset 0x4
     void Add(AIDriver* driver) { cars[count++] = driver; }
 };
-
-extern "C" {
 
 // Updates every active AI driver: paused/scripted ones only get the base update and path step, the rest
 // run the full pipeline; then each listed driver's v48.
@@ -2396,11 +2372,7 @@ static inline void RemoveFromList(ListedDriver* d) {
     }
 }
 
-}  // extern "C"
-
 ListedDriver::~ListedDriver(void) { RemoveFromList(this); }
-
-extern "C" {
 
 void AiCarThrown(int car) {
     AIDriver* driver = gAiDrivers[car];
@@ -2410,8 +2382,6 @@ void AiCarThrown(int car) {
 }
 
 void OnAiCarThrown(int car) { AiCarThrown(car); }
-
-}  // extern "C"
 
 u32 AIDriver::Flags(void) { return 0; }
 
