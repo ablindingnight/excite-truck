@@ -13,6 +13,7 @@
 #include "game/strcopy.h"
 #include "game/gamedo.h"
 #include "game/stub14.h"
+#include "game/app.h"
 
 typedef void (*OptionHandler)(const char* arg);
 
@@ -22,7 +23,6 @@ struct Option {
     OptionHandler handler;
 };
 
-void SetDirectToTrackName(const char* name);
 
 u32 gCommandLineFlags;
 

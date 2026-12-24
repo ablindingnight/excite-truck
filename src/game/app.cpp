@@ -60,9 +60,9 @@
 #include "game/unlocks.h"
 #include "game/version.h"
 #include "game/zone.h"
+#include "game/app.h"
+#include "game/flags.h"
 
-void FlagsInit(void);
-void FlagsShutdown(void);
 
 extern "C" {
 

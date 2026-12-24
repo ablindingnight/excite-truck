@@ -3,6 +3,7 @@
 #include "game/dbgflag.h"
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/flags.h"
 
 u32 gGameFlags;
 

@@ -10,6 +10,7 @@
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
+#include "game/carstats.h"
 
 
 

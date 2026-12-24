@@ -5,6 +5,7 @@
 // Talks to: carstats, driver, carclass, gart, gtext, interlude.
 #include "game/driver.h"
 #include "game/keybd.h"
+#include "game/carstats.h"
 
 struct gArtSet;
 #include "game/uistyle.h"
@@ -448,8 +449,6 @@ static inline void AddFocus(JoinLeaveWidget* w, CarSel* s, int join, int car, in
     GamePanic("JoinLeaveWidget: tried to add too many focii! (%d is the max)", 2);
 }
 
-void CarStatsInit(void);
-void CarStatsShutdown(void);
 extern "C" {
 void AddCarSelectionItem(CarSel* p, CarSelItem* item);
 }  // extern "C"

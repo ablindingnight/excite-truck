@@ -42,6 +42,7 @@
 #include "game/strmfile.h"
 #include "game/sysconfig.h"
 #include "game/scratch.h"
+#include "game/app.h"
 
 extern "C" {
 void* radmalloc(s32 bytes);
@@ -57,8 +58,6 @@ s32 WPADGetStatus(void);
 // GXColorS10: the SDK's.
 
 
-int ParseCommandLine(const char* args);
-void AppMain(void);
 
 
 

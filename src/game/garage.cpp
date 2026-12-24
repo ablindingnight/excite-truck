@@ -40,6 +40,7 @@
 #include "game/roll_strings.h"
 #include "game/caricontable.h"
 #include "game/vehcolor.h"
+#include "game/carstats.h"
 
 #include <string.h>
 #include "game/widgetwin.h"
@@ -167,8 +168,6 @@ extern "C" {
 int ConfirmGarageCar(int);
 int PickRandomGarageCar(int);
 }
-void CarStatsInit(void);
-void CarStatsShutdown(void);
 
 namespace {
 
