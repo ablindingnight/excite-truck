@@ -42,6 +42,7 @@
 #include "game/vec3_inl.h"
 #include "game/v2ops.h"
 #include "game/units.h"
+#include "game/trackmap.h"
 
 // Start/finish marker shared by all maps.
 

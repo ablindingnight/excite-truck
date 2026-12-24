@@ -153,6 +153,7 @@ struct BodyDesc;
 
 // A rigid body whose shape can be mutated at run time (mutphob.cpp).
 #include "game/mutphob.h"
+#include "game/trailer.h"
 
 IdealFollower* gUtilCenterLine;
 s32 gRandomSeeds4[2];
@@ -439,7 +440,6 @@ CollVolume* CreateWheelPhob(void) { return new ("WheelPhob") Wheel; }
 CollVolume* CreateMutablePhob(void) { return new ("MutablePhob") MutPhob; }
 
 CollVolume* BuildLocalPlayerCar(void);
-CollVolume* CreateTrailer(void);
 
 PhobType gPhobTypes[] = {
     {'CAR ', 0xFA8, 0},

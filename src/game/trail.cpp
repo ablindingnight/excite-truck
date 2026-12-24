@@ -38,6 +38,7 @@ struct PartSys;
 #include "game/mtx33.h"
 #include "game/vec3_inl.h"
 #include "game/mat3_inl.h"
+#include "game/trail.h"
 
 // Ground-mark particle system description.
 struct PaintDesc {

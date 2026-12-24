@@ -6,6 +6,7 @@
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/keycode.h"
+#include "game/tunemenu.h"
 
 
 

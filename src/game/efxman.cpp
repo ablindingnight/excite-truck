@@ -57,6 +57,7 @@ extern "C" void OnStuntPartTrackDraw(void);
 #include "game/sparks.h"
 #include "game/stub12.h"
 #include "game/sunflare.h"
+#include "game/trail.h"
 
 
 struct EfxGlobals {
@@ -76,11 +77,6 @@ void UpdateWaterPools(void);
 void DrawWaterPools(void);
 void LoadLineTexture(void);
 void ForgetLineTexture(void);
-void InitializeTerrainTrails(void);
-void FreeTerrainTrails(void);
-void ResetTerrainTrails(void);
-void UpdateTerrainTrails(void);
-void DrawTerrainTrails(int );
 void ResetLapStates(void);
 }
 

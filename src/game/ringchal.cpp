@@ -73,11 +73,8 @@ struct ArtXform;  // artanim.cpp
 #include "game/resultscreen.h"
 #include "game/textelem.h"
 #include "game/layoutart.h"
+#include "game/trackmap.h"
 
-
-extern "C" {
-void ResetTrackMapMarker(s32 h);
-}
 
 extern "C" {
 }  // extern "C"
@@ -104,7 +101,6 @@ extern "C" {
 
 static inline f32 Time(void);
 
-extern "C" int AddTrackMapIcon(const V2* pos, gArtSet* art, int part);
 
 
 #include "game/configroot.h"

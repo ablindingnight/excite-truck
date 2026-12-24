@@ -54,6 +54,7 @@
 #include "game/heapmark.h"
 #include "game/mathutil.h"
 #include "game/clamp01.h"
+#include "game/tunemenu.h"
 
 
 // Two (0, 2) value pairs built by the constructor.
@@ -163,7 +164,6 @@ int CarChoose2bMenuCallback(int* item) { return PollFrontEndSelectionMenu(item);
 
 
 extern "C" {
-void ShowCarTuneMenu(const char* chassis);
 int ConfirmGarageCar(int);
 int PickRandomGarageCar(int);
 }

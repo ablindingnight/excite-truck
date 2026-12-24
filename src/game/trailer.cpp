@@ -26,6 +26,7 @@
 #include "game/mathutil.h"
 #include "game/units.h"
 #include "game/vec3_inl.h"
+#include "game/trailer.h"
 
 
 extern "C" {

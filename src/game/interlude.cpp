@@ -70,6 +70,7 @@ class LineFollower;
 #include "game/getenum.h"
 #include "game/spubank.h"
 #include "game/terchunk.h"
+#include "game/trailer.h"
 
 
 // A ground-plane (x, z) vector.
@@ -807,10 +808,6 @@ void ResetInterlude(void) {
             GetRaceCarRec(GetPlayerCarIndex(0));
         }
     }
-}
-
-extern "C" {
-void ResetTrailer(int slot);
 }
 
 // Name unproven.

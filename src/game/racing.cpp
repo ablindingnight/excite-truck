@@ -46,17 +46,13 @@
 #include "game/mathutil.h"
 #include "game/vec3_inl.h"
 #include "game/crashmode.h"
+#include "game/trackmap.h"
 
 // CarInfo: game/carinfo.h.
 
 
 class TrackMap;
 
-extern "C" {
-TrackMap* CreateTrackMap(int player);
-void FreeTrackMap(TrackMap* map);
-void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h);
-}  // extern "C"
 extern "C" {
 
 extern u8 gDriverWarningShown;

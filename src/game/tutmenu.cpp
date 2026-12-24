@@ -11,6 +11,7 @@ struct EventInfo;
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/keycode.h"
+#include "game/tutmenu.h"
 
 
 // MenuItem: game/menu.h.

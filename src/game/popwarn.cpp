@@ -56,6 +56,7 @@
 #include "game/carlayout.h"
 #include "game/flagguard.h"
 #include "game/gamedo.h"
+#include "game/tutmenu.h"
 
 struct gArtSet;
 
@@ -622,7 +623,6 @@ int ShowCareerDifficultyMenu(void);
 int ShowChallengeDifficultyMenu(void);
 void MenuDoChallengeMode(int arg);
 void ShowOptionsMenu(void);
-void HandleTutorialMenu(void);
 
 // Demo main menu loop: dispatches the demo menu's choices until the title screen is left.
 void MenuDoDemo(void) {
