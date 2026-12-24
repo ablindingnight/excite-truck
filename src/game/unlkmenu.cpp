@@ -21,6 +21,7 @@
 #include "game/keycode.h"
 #include "game/gtext.h"
 #include "game/image.h"
+#include "game/unlkmenu.h"
 
 
 // MenuItem: game/menu.h.

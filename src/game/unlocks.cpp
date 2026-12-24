@@ -13,6 +13,7 @@
 #include "game/gamedb.h"
 #include "game/pathcareer.h"
 #include "game/sortwrap.h"
+#include "game/unlocks.h"
 
 
 // What a base chassis needs for its special chassis: races run or AAA grades (either is enough).

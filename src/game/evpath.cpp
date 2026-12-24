@@ -52,6 +52,7 @@ class Window;
 // A set of named textures, one of which is drawn at a time (gart.cpp).
 #include "game/dynotex.h"
 #include "game/sessionscreen.h"
+#include "game/unlocks.h"
 
 extern "C" {
 void LoadScreenAssets(void);
@@ -1121,7 +1122,6 @@ void FreeEvPathAssets(void) { FreeEvPathUIObjects(); }
 
 }  // extern "C"
 
-const char* GetCareerCompletedReason(void);
 
 extern "C" {
 

@@ -10,6 +10,7 @@
 #include "game/menuwidget.h"
 #include "game/keycode.h"
 #include "game/fixedtable.h"
+#include "game/unitmenu.h"
 
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.

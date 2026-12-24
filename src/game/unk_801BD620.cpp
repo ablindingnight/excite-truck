@@ -9,6 +9,7 @@
 #include "game/mathutil.h"
 #include "game/vecmul.h"
 #include <stddef.h>
+#include "game/unk_801BD620.h"
 
 // Row offsets in masslist.cpp's MassSet, ContactSet and CrossSet scratch records.
 // Spatial rows use MVec4; SolverWheelRow lanes are front-left, front-right, rear-left, rear-right.

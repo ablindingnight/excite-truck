@@ -44,10 +44,10 @@ MVec4 gMassListWork[0x100];
 
 #include "game/carsetup.h"
 #include "game/mathutil.h"
+#include "game/unk_801BD620.h"
 
 extern "C" {
 
-void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStart, s16 wheelParamRowStart);
 s32 gMassListUpdatingCar = -1;
 }
 

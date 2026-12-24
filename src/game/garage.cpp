@@ -55,6 +55,7 @@
 #include "game/mathutil.h"
 #include "game/clamp01.h"
 #include "game/tunemenu.h"
+#include "game/unlocks.h"
 
 
 // Two (0, 2) value pairs built by the constructor.
@@ -136,7 +137,6 @@ struct CarEntry {
     u32 value;             // offset 0x10
 };
 
-BOOL GetUnlockReq(const char* name, s32* races_run, s32* aaas);
 
 // The stat panel: the car's stats, one bar and caption per stat.
 struct StatPanel {

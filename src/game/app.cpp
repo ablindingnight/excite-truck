@@ -57,11 +57,10 @@
 #include "game/stub17.h"
 #include "game/stub18.h"
 #include "game/sysinit.h"
+#include "game/unlocks.h"
 
 void FlagsInit(void);
 void FlagsShutdown(void);
-void UnlocksShutdown(void);
-void UnlocksInit(void);
 
 extern "C" {
 

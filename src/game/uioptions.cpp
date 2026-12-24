@@ -43,10 +43,11 @@
 #include "game/keycode.h"
 #include "game/controls.h"
 #include "game/setmenu.h"
+#include "game/uioptions.h"
+#include "game/unitmenu.h"
+#include "game/unlkmenu.h"
 
 extern "C" {
-void ShowUnlockMenu(void);
-void ShowUnitsMenu(void);
 void MenuDoControlUnified(void);
 int ConfirmEraseBody(int unused);
 int AreSpecialIconsUnlocked(void);
