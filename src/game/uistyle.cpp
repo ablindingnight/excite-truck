@@ -150,7 +150,7 @@ void InitUIStyle(UIStyleRecordFields* style, const UIStyleInputFields* input);
 u32 ParseUIStyleColor(const char* text);
 void CalculateScreenPositionF(f32* px, f32* py, f32 x, f32 y);
 u32 BlendStyleARGB(u32 a, u32 b, f32 t);
-void ParseUIStyleColors(u32* out, ValueNode* node);
+void ParseUIStyleColors(UIStyleBlock* out, ValueNode* node);
 void LoadInputFieldStyles(void);
 
 // Fill all 256 style slots with the default (alignment 9 = left + top), then load styles.val over them.
@@ -713,15 +713,15 @@ void DrawStyledLabel(int style, f32 x, f32 y, f32 depth, f32 width, f32 height, 
 // (font, size, alignment, "off" and "on" colors, stamp, ext_art, button picture and position).
 void LoadInputFieldStyles(void) {
     UIStyleInputFields defaults = {
-        "uifnt.gtx", 25.0f, 20, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 4, 0, 0, 0, 0xFFFFFFFF, 0.0f, 0.0f, 0xFFFFFFFF};
-    defaults.words0C[0] = 0xFFD6003C;
-    defaults.words0C[1] = 0xFFD6003C;
-    defaults.words0C[2] = 0xFF2DC82D;
-    defaults.words0C[3] = 0xFF2DC82D;
-    defaults.words0C[7] = 0xFF2D2DC8;
-    defaults.words0C[8] = 0xFF2D2DC8;
-    defaults.words0C[9] = 0xFFD6003C;
-    defaults.words0C[10] = 0xFFD6003C;
+        "uifnt.gtx", 25.0f, 20, {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 4, 0, 0}, 0, 0xFFFFFFFF, 0.0f, 0.0f, 0xFFFFFFFF};
+    defaults.off.foreground = 0xFFD6003C;
+    defaults.off.foreground_highlighted = 0xFFD6003C;
+    defaults.off.background = 0xFF2DC82D;
+    defaults.off.background_highlighted = 0xFF2DC82D;
+    defaults.on.foreground = 0xFF2D2DC8;
+    defaults.on.foreground_highlighted = 0xFF2D2DC8;
+    defaults.on.background = 0xFFD6003C;
+    defaults.on.background_highlighted = 0xFFD6003C;
     ValueTable* table = TryLoadValueTable("styles.val");
     if (table) {
         ValueNode* node;
@@ -771,8 +771,8 @@ void LoadInputFieldStyles(void) {
                     DebugPrint("UI: unexpected vertical alignment '%s', ignoring", value);
             }
             input.alignment_flags = horizontal | vertical;
-            ParseUIStyleColors(&input.words0C[0], node->FindChild("off"));
-            ParseUIStyleColors(&input.words0C[7], node->FindChild("on"));
+            ParseUIStyleColors(&input.off, node->FindChild("off"));
+            ParseUIStyleColors(&input.on, node->FindChild("on"));
             if (node->Has("stamp")) input.resource = node->GetValue("stamp");
             input.ext_art = node->GetInt("ext_art", input.ext_art);
             input.button_picture = node->GetInt("button", input.button_picture);
@@ -810,24 +810,24 @@ void InitUIStyle(UIStyleRecordFields* style, const UIStyleInputFields* input) {
     const char* font = input->fontName;
     if (strstr(font, ".gtx")) style->text_font = gTextGetFont(font);
     style->height = input->height;
-    style->foreground_colors[0] = FixLowColorAlpha(input->words0C[0]);
-    style->foreground_colors[1] = FixLowColorAlpha(input->words0C[7]);
-    style->foreground_colors[2] = FixLowColorAlpha(input->words0C[1]);
-    style->foreground_colors[3] = FixLowColorAlpha(input->words0C[8]);
-    style->foreground_colors[4] = FixLowColorAlpha(input->words0C[4]);
-    style->background_colors[0] = FixLowColorAlpha(input->words0C[2]);
-    style->background_colors[1] = FixLowColorAlpha(input->words0C[9]);
-    style->background_colors[2] = FixLowColorAlpha(input->words0C[3]);
-    style->background_colors[3] = FixLowColorAlpha(input->words0C[10]);
-    style->background_colors[4] = FixLowColorAlpha(input->words0C[2]);
+    style->foreground_colors[0] = FixLowColorAlpha(input->off.foreground);
+    style->foreground_colors[1] = FixLowColorAlpha(input->on.foreground);
+    style->foreground_colors[2] = FixLowColorAlpha(input->off.foreground_highlighted);
+    style->foreground_colors[3] = FixLowColorAlpha(input->on.foreground_highlighted);
+    style->foreground_colors[4] = FixLowColorAlpha(input->off.text_effect);  // yes, the text_effect word
+    style->background_colors[0] = FixLowColorAlpha(input->off.background);
+    style->background_colors[1] = FixLowColorAlpha(input->on.background);
+    style->background_colors[2] = FixLowColorAlpha(input->off.background_highlighted);
+    style->background_colors[3] = FixLowColorAlpha(input->on.background_highlighted);
+    style->background_colors[4] = FixLowColorAlpha(input->off.background);
     const char* resource = input->resource;
     style->alignment_flags = input->alignment_flags;
-    style->off_text_effect = input->words0C[4];
-    style->on_text_effect = input->on_text_effect;
-    style->off_offset_x = input->words0C[5];
-    style->off_offset_y = input->words0C[6];
-    style->on_offset_x = input->on_offset_x;
-    style->on_offset_y = input->on_offset_y;
+    style->off_text_effect = input->off.text_effect;
+    style->on_text_effect = input->on.text_effect;
+    style->off_offset_x = input->off.offset_x;
+    style->off_offset_y = input->off.offset_y;
+    style->on_offset_x = input->on.offset_x;
+    style->on_offset_y = input->on.offset_y;
     style->ext_art = input->ext_art;
     style->button_picture = input->button_picture;
     style->button_x = input->button_x;
@@ -933,30 +933,32 @@ u32 ParseUIStyleColor(const char* text) {
 }
 
 // Read one "off" or "on" block: colors, a text_effect name (an unknown name is read as 0x... hex) and an "x,y" offset.
-void ParseUIStyleColors(u32* out, ValueNode* node) {
+void ParseUIStyleColors(UIStyleBlock* out, ValueNode* node) {
     if (node) {
-        if (node->Has("foreground")) out[0] = ParseUIStyleColor(node->GetValue("foreground"));
-        if (node->Has("foreground_highlighted")) out[1] = ParseUIStyleColor(node->GetValue("foreground_highlighted"));
-        if (node->Has("background")) out[2] = ParseUIStyleColor(node->GetValue("background"));
-        if (node->Has("background_highlighted")) out[3] = ParseUIStyleColor(node->GetValue("background_highlighted"));
+        if (node->Has("foreground")) out->foreground = ParseUIStyleColor(node->GetValue("foreground"));
+        if (node->Has("foreground_highlighted"))
+            out->foreground_highlighted = ParseUIStyleColor(node->GetValue("foreground_highlighted"));
+        if (node->Has("background")) out->background = ParseUIStyleColor(node->GetValue("background"));
+        if (node->Has("background_highlighted"))
+            out->background_highlighted = ParseUIStyleColor(node->GetValue("background_highlighted"));
         if (node->Has("text_effect")) {
             const char* value = node->GetValue("text_effect");
             if (strcasecmp(value, "normal") == 0)
-                out[4] = 0;
+                out->text_effect = 0;
             else if (strcasecmp(value, "pulse") == 0)
-                out[4] = 4;
+                out->text_effect = 4;
             else if (strcasecmp(value, "shadow") == 0)
-                out[4] = 2;
+                out->text_effect = 2;
             else if (strcasecmp(value, "menu_button") == 0)
-                out[4] = 1;
+                out->text_effect = 1;
             else if (strcasecmp(value, "color_cycle") == 0)
-                out[4] = 5;
+                out->text_effect = 5;
             else if (strcasecmp(value, "color_cycle_black_outline") == 0)
-                out[4] = 6;
+                out->text_effect = 6;
             else
-                out[4] = ParseUIStyleColor(value);
+                out->text_effect = ParseUIStyleColor(value);
         }
-        if (node->Has("offset")) sscanf(node->GetValue("offset"), "%d,%d", &out[5], &out[6]);
+        if (node->Has("offset")) sscanf(node->GetValue("offset"), "%d,%d", &out->offset_x, &out->offset_y);
     }
 }
 }

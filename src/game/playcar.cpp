@@ -208,7 +208,7 @@ public:
     CarBody* body;          // offset 0x20
     u8 help_held;                 // offset 0x24
     bool manualStart;       // offset 0x25
-    bool f26;               // offset 0x26
+    bool handedToAi;        // offset 0x26
     s32 pad;                // offset 0x28
     f32 progress_time;                // offset 0x2C
     f32 progress_distance;                // offset 0x30
@@ -413,7 +413,7 @@ void HybridDriver::Init(CarBody* car, CarDesc* desc) {
     rec = recorder;
     player->input = recorder;
     manualStart = desc->start.mode == 0;
-    f26 = desc->start.mode != 0;
+    handedToAi = desc->start.mode != 0;
     body = car;
     index = car->index;
     deity = GetDeityCarByIndex(index);
@@ -555,7 +555,7 @@ void HybridDriver::UpdateControls(void) {
         if (info->mode == 3 || gForceAiDriver || OptPaTest() || late) {
             SwitchActiveDriver(this, ai);
         } else if (manualStart) {
-            if (!f26) {
+            if (!handedToAi) {
                 SwitchActiveDriver(this, player);
             } else {
                 SwitchActiveDriver(this, ai);
@@ -620,10 +620,10 @@ void HybridDriver::UpdateControls(void) {
         progress_time = MaxF(progress_time, now);
         RespawnArenaCar(index);
     }
-    if (!f26) {
+    if (!handedToAi) {
         IdealPoint* seg = ideal->il.seg;
         if ((seg ? seg->type : 3) == 0) {
-            f26 = 1;
+            handedToAi = 1;
             ideal->il.mode = 0;
         }
     }
@@ -690,7 +690,7 @@ void HybridDriver::Update(void) {
 void HybridDriver::Reset(void) {
     this->help_held = 1;
     this->manualStart = 0;
-    this->f26 = !this->manualStart;
+    this->handedToAi = !this->manualStart;
     gDriverWarningShown = 0;
     Recorder* recorder = rec;
     if (IsReplayRecording()) {

@@ -1,12 +1,18 @@
 #ifndef GAME_UISTYLE_H
 #define GAME_UISTYLE_H
-// Input contract read by the native-matching style producer. Unknown fields remain unnamed.
+// One "off" or "on" block of a styles.val style, in the order ParseUIStyleColors fills it (the field names are the
+// game's own keys; offset is read as "x,y").
+struct UIStyleBlock {
+    unsigned long foreground, foreground_highlighted, background, background_highlighted;
+    unsigned long text_effect, offset_x, offset_y;
+};
+// Input contract read by the native-matching style producer.
 struct UIStyleInputFields {
     const char* fontName;
     float height;
     unsigned long alignment_flags;
-    unsigned long words0C[11];
-    unsigned long on_text_effect, on_offset_x, on_offset_y;
+    UIStyleBlock off;  // offset 0x0C
+    UIStyleBlock on;   // offset 0x28
     const char* resource;
     unsigned long button_picture;
     float button_x, button_y;

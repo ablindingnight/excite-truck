@@ -56,8 +56,8 @@ struct CamCycleView {
     Vec off;        // offset 0x8, mount offset in the car frame
     Vec rot;        // offset 0x14, rotation vector (degrees)
     f32 fov;        // offset 0x20 (degrees)
-    u8 b24;         // offset 0x24
-    u8 b25;         // offset 0x25
+    u8 hidesCarBody; // offset 0x24, 0 sets camera flag 1 (ViewShowsCarBody)
+    u8 b25;          // offset 0x25
     u8 pad26[0x2];
 };
 
@@ -1228,7 +1228,7 @@ u32 GetCameraModeFlags(int mode) {
     } else if (t != 6 && t != 0) {
         CamCycle* c = &gCamCycles[t];
         CamCycleView* v = &gCamCycleViews[c->cur + c->first];
-        if (!v->b24) {
+        if (!v->hidesCarBody) {
             f |= 1;
         } else if (v->type == 2) {
             f |= 2;

@@ -727,7 +727,7 @@ static void DeleteItemByID(SCItemID id) {
     u16* confLut;
     u16* confItemsBegin;
     u16* confItemsEnd;
-    u32 sp14;
+    u32 moveSize;
     u16* it;
     int i;
 
@@ -765,8 +765,8 @@ static void DeleteItemByID(SCItemID id) {
     // Offset from next item
     itemSize = itemOfs[1] - itemOfs[0] + sizeof(u16);
 
-    sp14 = *itemOfs - (itemOfsOfs + sizeof(u16));
-    memmove(conf + itemOfsOfs, conf + itemOfsOfs + sizeof(u16), sp14);
+    moveSize = *itemOfs - (itemOfsOfs + sizeof(u16));
+    memmove(conf + itemOfsOfs, conf + itemOfsOfs + sizeof(u16), moveSize);
 
     // Adjust item offsets
     for (it = confItemsEnd - 1; it >= confItemsBegin; it--) {

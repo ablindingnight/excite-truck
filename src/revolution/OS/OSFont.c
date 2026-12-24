@@ -231,7 +231,7 @@ static u32 ReadFont(void* dst, u16 encode, OSFontHeader* font) {
     Decode(dst, (u8*)font);
 
     if (encode == OS_FONT_ENCODE_SJIS) {
-        u16 sp28[] = {0x2ABE, 0x003D, 0x003D, 0x003D};
+        u16 tGlyphPatchRows[] = {0x2ABE, 0x003D, 0x003D, 0x003D};
 
         /**
          * Find 'T' texture (See OSGetFontTexture)
@@ -257,7 +257,7 @@ static u32 ReadFont(void* dst, u16 encode, OSFontHeader* font) {
             tmp += (col / 8) * 16;
             tmp += ((row + i) % 8) * 2;
             tmp += (col % 8) / 4;
-            *(u16*)tmp = sp28[i - 4];
+            *(u16*)tmp = tGlyphPatchRows[i - 4];
         }
     }
 
@@ -394,11 +394,11 @@ const char* OSGetFontTexel(const char* str, void* dst, s32 xOfs, s32 arg3,
                            u32* widthOut) {
     OSFontHeader* font;
     s32 numRestTex;
-    u8* local_24;
+    u8* dstByte;
     s32 row;
-    u8* local_20;
+    u8* srcByte;
     s32 col;
-    s32 local_48;
+    s32 dstOddPixel;
     u32 code;
     int j;
     int i;
@@ -406,7 +406,7 @@ const char* OSGetFontTexel(const char* str, void* dst, s32 xOfs, s32 arg3,
     u8* palette;
     u8* widthTable;
     u8* tex;
-    s32 local_44;
+    s32 srcPixelInByte;
 
     str = (const char*)ParseString(OSGetFontEncode(), (const u8*)str, &font,
                                    &code);
@@ -431,24 +431,24 @@ const char* OSGetFontTexel(const char* str, void* dst, s32 xOfs, s32 arg3,
 
     for (i = 0; i < font->cellHeight; i++) {
         for (j = 0; j < font->cellWidth; j++) {
-            local_20 =
+            srcByte =
                 tex + (((font->sheetWidth / 8) * 32) / 2) * ((row + i) / 8);
-            local_20 += ((col + j) / 8) * 16;
-            local_20 += ((row + i) % 8) * 2;
-            local_20 += ((col + j) % 8) / 4;
+            srcByte += ((col + j) / 8) * 16;
+            srcByte += ((row + i) % 8) * 2;
+            srcByte += ((col + j) % 8) / 4;
 
-            local_44 = (col + j) % 4;
+            srcPixelInByte = (col + j) % 4;
 
-            local_24 = (u8*)dst + ((i / 8) * (((arg3 * 4) / 8) * 32));
-            local_24 += (((xOfs + j) / 8) * 32);
-            local_24 += ((i % 8) * 4);
-            local_24 += ((xOfs + j) % 8) / 2;
+            dstByte = (u8*)dst + ((i / 8) * (((arg3 * 4) / 8) * 32));
+            dstByte += (((xOfs + j) / 8) * 32);
+            dstByte += ((i % 8) * 4);
+            dstByte += ((xOfs + j) % 8) / 2;
 
-            local_48 = (xOfs + j) % 2;
+            dstOddPixel = (xOfs + j) % 2;
 
-            *local_24 |=
-                (u8)(palette[(*local_20 >> (6 - (local_44 * 2))) & 3] &
-                     (local_48 != 0 ? 0x0F : 0xF0));
+            *dstByte |=
+                (u8)(palette[(*srcByte >> (6 - (srcPixelInByte * 2))) & 3] &
+                     (dstOddPixel != 0 ? 0x0F : 0xF0));
         }
     }
 
