@@ -12,7 +12,7 @@
 /* Intensity stereo: for lines at or above the intensity bound, rebuild the right channel from the left with
  * MP3_IntensityStereoPair. Long, short and mixed layouts; the band-limit tables are copied into the decoder on first
  * use (short rows from twelve pooled arrays at 0x8031BFA8). Behaviour verified identical to the original in a PPC
- * simulation (60 random cases). NonMatching: 1142/1142, same opcodes. */
+ * simulation (60 random cases). */
 void MP3_IntensityStereo(MP3Decoder* d, u8* long_map, s16* long_edges, u32 flags, MP3ChannelBuf* out, s16* sf_long,
                          s16 (*sf_short)[3], s16* is_scale, s16 bound) {
     s32 b;

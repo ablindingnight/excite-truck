@@ -471,8 +471,7 @@ void MP3_IMDCTLong(s32* in, s32* out) {
     out[26] = -tmp[0];
 }
 
-/* 9 Q20 butterflies (in[i] with in[17 - i]) into sum/difference halves for MP3_IMDCTLongCombine.
- * NonMatching: only the order of the first two loads differs. */
+/* 9 Q20 butterflies (in[i] with in[17 - i]) into sum/difference halves for MP3_IMDCTLongCombine. */
 void MP3_IMDCTLongButterflies(s32* in, s32* out) {
     s32 a[9];
     s32 b[9];
@@ -1051,8 +1050,7 @@ void MP3_OverlapStopEven(s32* cur, s32* prev, s32* out1, s32* out2) {
 }
 
 /* Second window half: like MP3_OverlapStopEven with lbl_8031D718 and alternating signs (verified 100/100 against
- * a simulation of the original), with the same downward prev pointer and *w++ coefficients. NonMatching:
- * 105/105, same instructions; the original keeps prev + 17 as the base for prev[10]/prev[9]. */
+ * a simulation of the original), with the same downward prev pointer and *w++ coefficients. */
 void MP3_OverlapStopOdd(s32* cur, s32* prev, s32* out1, s32* out2) {
     s32* pp = prev + 17;
     s32* w = gMp3StopOddWindow;
@@ -2012,7 +2010,7 @@ void MP3_Fill(u32* p, u32 value, u32 size) {
  * (wrapping to 0x3C0), runs MP3_SynthesisDCT32 per channel, then MP3_Synthesize32 per output channel (stereo
  * interleaved when mode == 0, else planar with the second channel n samples later).
  * The first call per channel indexes out[k * 64] / out[k * 32] and the second out[i2 + 1] / out[i1 + n], which gives
- * the original's four counters. NonMatching: 90/90, same instructions; registers differ. */
+ * the original's four counters. */
 void MP3_SynthesizeGranule(MP3Decoder* d, s32* buf, s32* vb, s16* out, s8 channels, s32 mode) {
     struct { s32* w; s32 n; } st;  /* Struct unproven: window pointer and second-channel offset as fields of a small local */
     s32 i1;
@@ -2128,8 +2126,7 @@ s32 MP3_SynthesisDCT32(s32* in, s32* out) {
     return 0;
 }
 
-/* Q24 butterfly stage with a coefficient per word (c advances with the data, 4 words per block).
- * NonMatching: same opcodes, register pairs differ (42 diff lines; per-step forms don't change it). */
+/* Q24 butterfly stage with a coefficient per word (c advances with the data, 4 words per block). */
 void MP3_DCTButterflies16(s32* dst, s32* src, s32* c) {
     s32 i;
     s64 wide_difference;
